@@ -21,7 +21,7 @@ SORA Nexus သည် Iroha 3 အနီးတွင် app-facing service planes 
 | ဒေတာရရှိနိုင်မှု (DA) | SORA Nexus ၏ lane များ၊ SoraFS ၏ manifest များနှင့် သက်သေလုပ်ငန်းစဉ်များက ရည်ညွှန်းသော payload များအတွက် ရရှိနိုင်မှုအထောက်အထား၊ ကတိပြုတန်ဖိုးနှင့် သိမ်းဆည်းချည်နှောင်ရန် ရည်ရွယ်ချက် အလွှာ။ | `/v1/da/*`၊ `FindDaPinIntent*`၊ `[nexus.da]` |
 | SoraFS | Manifest များ၊ CAR payload များ၊ pin လုပ်ထားသော အကြောင်းအရာ၊ gateway မှ ရယူမှုများနှင့် ပြန်လည်ရယူနိုင်ကြောင်း proof လုပ်ငန်းစဉ်များအတွက် အကြောင်းအရာအလိုက် လိပ်စာသတ်မှတ်သည့် သိုလှောင်မှုစနစ်။ | `/v1/sorafs/*`၊ `/sorafs/*`၊ `FindSorafsProviderOwner` |
 | SoraDNS | SORA Nexus ပေါ် တည်ခင်းထားသော ဝန်ဆောင်မှုနှင့် အကြောင်းအရာများအတွက် တစ်သမတ်တည်းအမည်ပေးမှုနှင့် resolver အတည်ပြုချက် အလွှာ။ | `/v1/soradns/*`၊ resolver စာရင်း ဖြစ်ရပ်များ |
-| Aitai | သီးခြားလယ်ဂျာအစား မူလ escrow မှတ်တမ်းများကို အခြေခံသော အက်ပ်အဆင့် ငွေကြေးနှင့် ပိုင်ဆိုင်မှု ငွေရှင်းလမ်းကြောင်း။ | `OpenAssetEscrow`၊ `FindAssetEscrow*`၊ `EscrowEventFilter`၊ Kotodama ၏ `escrow_*` builtin များ |
+| Aitai | သီးခြားလယ်ဂျာအစား မူလ escrow မှတ်တမ်းများကို အခြေခံသော အက်ပ်အဆင့် တရားဝင်သုံးငွေနှင့် ပိုင်ဆိုင်မှု ငွေရှင်းလမ်းကြောင်း။ | `OpenAssetEscrow`၊ `FindAssetEscrow*`၊ `EscrowEventFilter`၊ Kotodama ၏ `escrow_*` builtin များ |
 
 ```mermaid
 flowchart LR

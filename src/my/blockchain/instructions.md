@@ -246,7 +246,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## ပိုင်ဆိုင်မှု ထပ်မံထုတ်ဝေခြင်းနှင့် ဖျက်သိမ်းခြင်း {#mint-burn}
+## ထုတ်ဝေခြင်းနှင့် ဖျက်သိမ်းခြင်း {#mint-burn}
 
 ထုတ်ဝေခြင်းနှင့် ဖျက်ဆီးခြင်းသည် ကိန်းဂဏန်းအရင်းအမြစ်များကို ရည်ညွှန်းနိုင်ပြီး အကြိမ်ကြိမ်ပြုလုပ်မှု အနည်းအကျဉ်းရှိသည့် trigger များဖြစ်သည်။ asset တစ်ချို့ကို non-mintable အဖြစ်ကြေညာနိုင်သည်မှာ မှတ်ပုံတင်ပြီးနောက်တစ်ကြိမ်သာ ထုတ်ပြန်နိုင်ခြင်းဖြစ်သည်။
 
@@ -327,7 +327,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 စျေးကွက် escrow သည် `OpenAssetEscrow`၊ `AcceptAssetEscrow`၊ `MarkEscrowPaymentSent`၊ `ReleaseAssetEscrow`၊ `CancelAssetEscrow`၊ `OpenEscrowDispute` နှင့် `ResolveEscrowDispute` ကို အသုံးပြုသည်။ ယေဘုယျ ပိုင်ဆိုင်မှု lock များသည် `OpenAssetLock`၊ `DrawdownAssetLock`၊ `CancelAssetLock` နှင့် `ExpireAssetLock` ကို အသုံးပြုသည်။ အခြေအနေအလိုက် escrow သည် `OpenConditionalEscrow`၊ `AttestEscrowCondition` နှင့် `ExpireConditionalEscrow` ကို အသုံးပြုသည်။
 
-ဤ ISIs များမှာ လက်ရှိတွင်ပထမတန်းစား CLI commands မရှိပါ။ ရိုက်နှိပ်ထားသော SDK builders သို့မဟုတ် serialized instruction payloads ကိုအသုံးပြုပြီး ဘဝပတ်လည် အသေးစိတ်၊ ခွင့်ပြုချက်များ၊ မေးမြန်းမှုများ၊ အဖြစ်အပျက်များနှင့် Rust နမူနာများအတွက် [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md) ကိုကြည့်ပါ။
+ဤ ISIs များမှာ လက်ရှိတွင်ပထမတန်းစား CLI commands မရှိပါ။ အမျိုးအစားသတ်မှတ်ထားသော SDK builder များ သို့မဟုတ် serialize လုပ်ထားသော ညွှန်ကြားချက် payload များကို အသုံးပြုပြီး သက်တမ်းစက်ဝန်း အသေးစိတ်၊ ခွင့်ပြုချက်များ၊ မေးမြန်းမှုများ၊ အဖြစ်အပျက်များနှင့် Rust နမူနာများအတွက် [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md) ကိုကြည့်ပါ။
 
 ## Atomic ပုဂ္ဂလိက ဘဏ္ဍာရေး ငွေပေးချေမှု ဖြေရှင်းခြင်း {#atomic-private-settlement}
 

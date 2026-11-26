@@ -84,17 +84,17 @@ iroha --config ./user.client.toml \
 | --- | --- |
 | `program_not_found` | Ծրագրի ճշգրիտ կանոնական նույնությունը։ |
 | `revision_not_active`, `program_not_active` | Տարբերակի ակտիվացումը և ծրագրի կյանքի ցիկլը։ |
-| `beneficiary_not_eligible` | Գրանցումը կամ թույլատրված լռելյայն երթուղու համապատասխանությունը։ |
-| `operation_not_allowed`, `operation_denied` | Յուրաքանչյուր ճշգրիտ ստորագրված գործողությունը և արգելքի կանոնը։ |
+| `beneficiary_not_eligible` | Շահառուի գրանցումը կամ երթուղու լռելյայն կարգավորմամբ շահառու համարվելու իրավունքը, եթե ծրագրի գործող տարբերակը դա թույլ է տալիս։ |
+| `operation_not_allowed`, `operation_denied` | Ստորագրված յուրաքանչյուր գործողության ճշգրիտ բովանդակությունը և արգելքի կանոնը։ |
 | `invalid_gas_limit`, `signed_limit_exceeded` | Գազի սահմանը և ստորագրված առավելագույնները՝ նոր գնառաջարկի նկատմամբ։ |
 | `vault_insufficient` | Այս ծրագրի ճշգրիտ արժութային պահոցի ֆինանսավորված մնացորդը։ |
-| Բյուջեի սպառման կոդեր | Գործարքի, բլոկի, ծրագրի դարաշրջանի և շահառուի դարաշրջանի կարողությունը։ |
+| Բյուջեի սպառման կոդեր | Մեկ գործարքի, մեկ բլոկի, ծրագրի մեկ ժամանակաշրջանի և շահառուի մեկ ժամանակաշրջանի համար հասանելի բյուջեն։ |
 
 Անորոշ արդյունքով ուղարկումը հետաքննելիս պահեք սկզբնական գործարքի հեշը և վճարի մերժման մանրամասները։ Փոխարինող գործարք կառուցելուց առաջ հաստատեք դրա վիճակը։
 
 ## Ամրագրված աղբյուրներ {#pinned-sources}
 
 - [Վճարի քաղաքականություն, ծրագրի կյանքի ցիկլ և գնառաջարկի արձանագրություն](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_fee_model.md)
-- [Տիպավորված հովանավոր ծրագրի հրահանգներ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/nexus.rs)
+- [Հովանավորության ծրագրի տիպավորված հրահանգներ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/nexus.rs)
 - [CLI վճարի աղբյուրի դրոշակներ և ակտիվի փոխանցում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
 - [Տվյալների տարածքի կարգավորում](/hy/get-started/sora-nexus-dataspaces.md)

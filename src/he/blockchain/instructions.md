@@ -22,7 +22,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 | [אבטחה מקומית ומנעול נכסים ](#native-escrow-and-asset-locks) |סגור נכסים מספרים בפיקוח פרוטוקול. |
 | [סליקה פרטית אטומית](#atomic-private-settlement) | מנהלת מאגרים חסויים וחבילות אטומיות. |
 | [ExecuteTrigger](#executetrigger) |הפעלת טריגרים.|
-| [Log/Custom/Upgrade](#other-instructions) |רשום, להרחיב או לשפר את ההתנהגות של זמן ההפעלה. |
+| [Log/Custom/Upgrade](#other-instructions) |רישום ביומן, הרחבה או שדרוג של התנהגות סביבת הריצה. |
 
 בואו נתחיל עם סיכום של Iroha הוראות מיוחדות; אילו אובייקטים כל הוראה יכולה להתקשר אליהם ומה הוראות זמינות עבור כל אובייקט.
 

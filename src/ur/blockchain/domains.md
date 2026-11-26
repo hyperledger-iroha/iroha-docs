@@ -44,7 +44,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
-ارادہ `payments.universal`، اس کی عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی/ادائیگی کے تخمینے کی حفاظتی شرط متعین کرتا ہے۔ منصوبہ ساز اینڈ پوائنٹ `POST /v1/aliases/setup/plan` ہے؛ اس کا واپس کردہ منصوبہ چین، اختیار، حالت اور آخری وقت سے بندھا ہوتا ہے۔ ڈومین ہٹانے کے لیے اب بھی [`Unregister`](/ur/blockchain/instructions.md#un-register) استعمال ہوتا ہے۔
+ارادہ `payments.universal`، اس کی عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی/ادائیگی کی بتائی گئی رقم کی حفاظتی شرط متعین کرتا ہے۔ منصوبہ ساز اینڈ پوائنٹ `POST /v1/aliases/setup/plan` ہے؛ اس کا واپس کردہ منصوبہ چین، مجاز اکاؤنٹ، حالت اور آخری وقت سے بندھا ہوتا ہے۔ ڈومین ہٹانے کے لیے اب بھی [`Unregister`](/ur/blockchain/instructions.md#un-register) استعمال ہوتا ہے۔
 
 ڈومین بنانے یا ہٹانے کے لئے فعال رن ٹائم ویلیڈیٹر کے تحت مناسب ڈومین مینجمنٹ اجازت کی ضرورت ہوتی ہے۔ ڈومین میٹا ڈیٹا کو [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کے ساتھ اپ ڈیٹ کیا جاسکتا ہے جب اتھارٹی کو اس ڈومین میں ترمیم کرنے کا اختیار حاصل ہو۔
 

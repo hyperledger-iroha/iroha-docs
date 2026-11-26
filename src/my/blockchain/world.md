@@ -61,12 +61,12 @@ Kura သိုလှောင်မှု၏ root သည် [`kura.store_dir`](/
 
 |လမ်းကြောင်း|ရည်ရွယ်ချက်|
 | --- | --- |
-|`blocks/canonical/blocks.data` |Norito ဖွဲ့စည်းထားသော လက်မှတ်ထိုးထားတဲ့ အစုအဝေး အသုံးဝင်ပစ္စည်းများ။ |
+|`blocks/canonical/blocks.data` |Norito ဘောင်များဖြင့် ထုပ်ပိုးပြီး ဆက်တိုက်သိမ်းထားသော လက်မှတ်ထိုးပြီးသား ဘလော့ခ်များ၏ ဒေတာ။ |
 | `blocks/canonical/blocks.index` | ဘလော့ခ်အမြင့်ကို `blocks.data` ထဲရှိ byte များနှင့် ချိတ်ဆက်ပေးသော အရွယ်အစားပုံသေ `(start, length)` မှတ်တမ်းများ။ |
-|`blocks/canonical/blocks.hashes` |အမြန်ရှာဖွေခြင်းနှင့် စတင်စစ်ဆေးမှုအတွက်အမြင့်အလိုက် cryptographic hashes ကိုပိတ်ပါ။ |
+|`blocks/canonical/blocks.hashes` |အမြန်ရှာဖွေရန်နှင့် စတင်ချိန်တွင် စစ်ဆေးအတည်ပြုရန် ဘလော့ခ်အမြင့်အလိုက် သိမ်းထားသော ဘလော့ခ်ဟက်ရှ်များ။ |
 | `blocks/canonical/blocks.count.norito` | ဘလော့ခ်အညွှန်း မှတ်တမ်း မည်မျှကို ဘေးကင်းစွာ သုံးနိုင်ကြောင်း မှတ်သားထားသော တည်မြဲသည့် commit အမှတ်အသား။ |
-|`blocks/canonical/da_blocks/` |`blocks.data` အပြင်မှာ ထိန်းသိမ်းထားသော block payloads ကို disk-budget enforcement သည် hot ဖိုင်မှအဟောင်းအလောင်းများကိုပြောင်းတဲ့အခါတွင်။ |
-|`blocks/canonical/pipeline/sidecars.norito` နှင့် `sidecars.index` |ဆော့ဖ်ဝဲ စီမံခန့်ခွဲမှု အလုပ်ခွင် ပြန်လည်ထူထောင်ရေး အထောက်အပံ့ မှတ်တမ်းများကို ဘလော့ အမြင့်ဖြင့် ကီးတပ်ထားသည်။ |
+|`blocks/canonical/da_blocks/` |သတ်မှတ်ထားသော ဒစ်နေရာပမာဏကို မကျော်စေရန် လက်ရှိအသုံးပြုနေသည့် `blocks.data` ဖိုင်မှ ဖယ်ထုတ်ပြီး သီးခြားသိမ်းထားသော ဘလော့ခ်အဟောင်းများ၏ ဒေတာ။ |
+|`blocks/canonical/pipeline/sidecars.norito` နှင့် `sidecars.index` |လုပ်ဆောင်မှုအဆင့်ဆင့်ကို ပြန်လည်ထူထောင်ရန် ဘလော့ခ်အမြင့်ကို အညွှန်းအဖြစ် သုံးထားသော တွဲဖက်ဖိုင်များ။ |
 
 Kura ကွင်းဆက်အတွက် memory vector တစ်ခုကို ထိန်းထားပါတယ် အမြင့်တစ်ခုစီမှာ block cryptographic hash နဲ့ optionally block body ပါပါတယ်။ blockchain ဘလော့ကုတ်ကို ကေရှ်ထားဆဲဖြစ်ပြီး [`kura.blocks_in_memory`](/my/reference/peer-config/params.md#param-kura-blocks-in-memory) non-genesis blocks တွေက သူတို့ရဲ့ ကိုယ်ခန္ဓာတွေကို မှတ်ဉာဏ်ထဲမှာ ထိန်းထားတယ်။ ပိုကြီးတဲ့ ကိုယ်ခန္ဓာတွေဟာ မှတ်ဉာဏ်ကနေ ပစ်ချပြီး Kura လိုအပ်တဲ့အခါမှာ ဖိုင်တွေပါ။
 

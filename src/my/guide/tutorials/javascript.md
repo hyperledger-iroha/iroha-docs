@@ -87,7 +87,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 ## စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း {#native-escrow}
 
-JavaScript နှင့် TypeScript Applications များသည် native escrow ကိုအသုံးပြုနိုင်သည်။ Kotodama စာချုပ်များ - အီလက်ထရောနစ် `@iroha/iroha-js/kotodama-compiler`; Direct native escrow transaction builders တွေကို လက်ရှိမှာ JavaScript SDK. ကြည့်ပါ။ [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) အငှားလက်ခံနည်းပညာခေါ်ဆိုမှုဥပမာအတွက်။
+JavaScript နှင့် TypeScript အက်ပ်များသည် Kotodama စာချုပ်များမှတစ်ဆင့် native escrow ကို အသုံးပြုနိုင်သည်။ escrow ဆိုင်ရာ host ခေါ်ဆိုချက်များကို `@iroha/iroha-js/kotodama-compiler` ဖြင့် ကွန်ပိုင်လုပ်ပါ။ JavaScript SDK တွင် native escrow transaction များကို တိုက်ရိုက်တည်ဆောက်ရန် ကိရိယာများကို လက်ရှိ မပံ့ပိုးသေးပါ။ escrow ဆိုင်ရာ host ခေါ်ဆိုချက် နမူနာအတွက် [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) ကို ကြည့်ပါ။
 
 ## လက်ရှိအကာအကွယ် {#current-coverage}
 

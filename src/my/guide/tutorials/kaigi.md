@@ -9,7 +9,7 @@ translation_engine: nllb-200-ct2
 
 Kaigi သည် Iroha တွင် အစည်းအဝေးတစ်ခု၏သက်တမ်းလည်ပတ်မှုကို မှတ်တမ်းတင်ထားပြီး ရှာဖွေရေးကိရိယာသည် audio နှင့် video ကို WebRTC ပေါ်တွင် သိမ်းဆည်းထားသည်။ blockchain ledger သည်ခေါ်ဆိုမှု, roster အပြောင်းအလဲများ, encrypted signaling metadata များနှင့် နောက်ဆုံးအခြေအနေကိုသိမ်းဆည်းထားသည်; ၎င်းသည်မီဒီယာဆက်သွယ်ခြင်းမဟုတ်ပါ။
 
-ဤသင်ခန်းစာသည် လက်ရှိ [Iroha JavaScript သရုပ်ပြစနစ်](https://github.com/soramitsu/iroha-demo-javascript) ကိုလိုက်နာသည်။ demo သည်ပထမဦးဆုံးထုတ်ဝေမှုလျှောက်လွှာ profile တစ်ခုကို အကောင်အထည်ဖော်ထားပါသည်။
+ဤသင်ခန်းစာသည် လက်ရှိ [Iroha JavaScript သရုပ်ပြစနစ်](https://github.com/soramitsu/iroha-demo-javascript) ကိုလိုက်နာသည်။ demo သည် ပထမထုတ်ဝေမှုအတွက် အက်ပ်ပရိုဖိုင်တစ်ခုကို အကောင်အထည်ဖော်ထားပါသည်။
 
 - အိမ်ရှင်တစ်ယောက်နဲ့ ဧည့်သည်တစ်ဦး
 - `transparent` Kaigi လျှို့ဝှက်ချက်စနစ်
