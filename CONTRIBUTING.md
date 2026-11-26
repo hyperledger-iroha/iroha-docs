@@ -115,6 +115,29 @@ pnpm build
 pnpm cli validate-links .vitepress/dist
 ```
 
+For Kotodama documentation, also compile every `kotodama`, `ko`, and `koto`
+fence and every static contract source embedded in JavaScript or TypeScript:
+
+```bash
+pnpm validate:kotodama --koto /absolute/path/to/koto
+```
+
+This optional qualification uses the explicitly supplied compiler and checks
+formatting with the same executable. It does not fetch or build Iroha, and the
+normal site checks remain independent of an Iroha checkout. A fence can declare
+`zk` or `chain=369` when it needs that compilation context; otherwise it uses
+the ordinary compiler surface and chain discriminant `753`. Identical programs
+across translations are compiled once. Use complete compilable examples in
+language fences and `text` for intentionally partial syntax explanations.
+
+For examples spanning files, add `file=counter.ko` to the contract fence and
+`file=counter.test.ko test` to its test fence. Named files on one page form an
+isolated source directory; paths must be canonical relative `.ko` paths without
+traversal or duplicate names. The checker runs `koto test --format json` for
+`test` fences and checks formatting for every example. Translations share a
+validation run only when the entire named-file context and compiler capabilities
+match. Unnamed fences remain standalone examples.
+
 For pull requests, explain what changed and why, link related issues, and list
 the commands run. Use DCO sign-off for commits. Maintainers are listed in
 [MAINTAINERS.md](MAINTAINERS.md), and ownership is configured in
