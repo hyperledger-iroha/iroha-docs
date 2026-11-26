@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # פילטרים {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: nllb-200-ct2
 |`Configuration` |אירועי תיקון שרשרת |
 |`Executor` |אירועים ביצועים בזמן ההפעלה |
 |`Proof` |אירועי מחזור חיים של אימות ראיות |
-|`Confidential` |אירועים של נכסים סודיים |
 |`VerifyingKey` |אירועי רישום מפתח לאמת |
 |`RuntimeUpgrade` |אירועי שיפור בזמן ההפעלה |
 |`Soradns` |תפתור אירועים של ממשל תיווך |
 |`Sorafs` |SoraFS אירועי אימות שערות |
+| `Musubi` | אירועי מרשם החבילות של Musubi ומחזור החיים של ארכיונים |
 |`SpaceDirectory` |תיקיית החלל מופשטת אירועים מחזור החיים |
 |`Escrow` |אירועי מחזור החיים של נכסים מקומיים שחשופים |
-| `Offline` | אירועי סליקה לא מקוונת |
 |`Oracle` |אירועי תזמון Oracle |
 |`Social` |אירועים מעודדים ויראליים |
 |`Bridge` |אירועי גשר |
-|`Governance` |אירועי ממשל כאשר תכונה השלטון מופעלת |
+| `Governance` | אירועי מחזור החיים של הממשל |
+| `GameSession` | אירועי מרוצים מובנים, ובאופן אופציונלי עבור מרוץ אחד |
+| `Sccp` | אירועי SCCP חוצי־שרשראות |
+| `KagemushaLoadCommitted` | אירועי ביצוע של פעולות Load ב־KAGEMUSHA, ובאופן אופציונלי עבור תקציר קבלה אחד |
+| `Bond` | אירועי שירות מובנים של אגרות חוב, ובאופן אופציונלי עבור אגרת חוב אחת |
 
 מרבית סוגי המסננים הספציפיים מאפשרים גם תאימה אופציונלית ID ומסכה של סדרת אירועים. לדוגמה, מסנן נכסים יכול להתאים נכס אחד או סוג אחד של אירועי נכסים, בעוד מסנן פוטר יכול להתאים פוטר ID ואת קבוצת אירוע פוטר.
 

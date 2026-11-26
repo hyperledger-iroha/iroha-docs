@@ -1,15 +1,15 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-source-title-amendment
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-source-title-amendment+reviewed-delta
 ---
 # 發布準備 {#release-readiness}
 
-在將 Iroha 應用程式或網路變更推進到下一階段前，先在足以暴露相關風險的最小環境中驗證其行為，再審慎透過共享測試網與正式環境的關卡。
+在推進 Iroha 應用或網路變更之前，先在能夠暴露相關風險的最小環境中演練該變更。本地網路、迴歸、共享測試網、演練和浸泡測試執行都屬於診斷手段，而不是部署前提：Iroha 網路發布不需要完整的迴歸執行、四驗證者演練，也不需要諸如 24 小時測試之類的固定時長故障執行。請從已簽名原始碼進行部署，並保持其製品的保管；部署工作流仍會執行其預檢、經過認證的引導、最終性和就緒檢查。請參閱固定版本的 [Taira 發布準備契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md)。
 
-## 本機網路關卡 {#localnet-gate}
+## 可選的本地網路診斷 {#localnet-gate}
 
 - 啟動可拋棄的本機網路，使用相同的 Iroha 發行軌道，並採用實務上最接近正式環境的驗證者數量。
 - 對交易建構器、查詢解析、拒絕處理與設定載入執行單元測試。
@@ -18,7 +18,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-source-title-ame
 
 請參閱[啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)與 [SDK 教學](/zh-hant/guide/tutorials/)。
 
-## 共享測試閘道器卡 {#shared-testnet-gate}
+## 可選的共享測試網診斷 {#shared-testnet-gate}
 
 - 使用 Taira 或其他共享測試網，驗證端點行為、費用、帳戶資金、延遲，並演練維運程式。
 - 即時測試網寫入應保持為選擇啟用，避免一般測試執行依賴網路可用性或耗用測試網資金。
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-source-title-ame
 
 請參閱[在 SORA Nexus 上建置：Taira 與 Minamoto](/zh-hant/get-started/sora-nexus-dataspaces.md)。
 
-## 主網或正式環境關卡 {#mainnet-or-production-gate}
+## 主網或生產環境部署 {#mainnet-or-production-gate}
 
 - 正式環境須使用獨立的簽署者、資金、網域與設定路徑。不得沿用測試網金鑰或水龍頭相關假設。
-- 使用[相容性矩陣](/zh-hant/reference/compatibility-matrix.md)確認所需的跨 SDK 情境。另外固定並測試部署實際使用的 CLI、對等節點執行檔、設定與網路版本。
+- 固定部署使用的確切 CLI、對等節點執行檔、設定與已簽署原始碼。使用[相容性矩陣](/zh-hant/reference/compatibility-matrix.md)進行可選的跨 SDK 診斷。
 - 在發布時段前審查許可權、費用贊助、速率限制、監控、備份狀態與回滾條件。
 - 高影響寫入必須具備書面的交易或移轉計畫。
 

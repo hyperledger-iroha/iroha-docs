@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 Iroha 查詢可讀取分類帳狀態而不加以變更。目前的資料模型公開兩種主要查詢形式：
 
 - **單一查詢**：傳回一個物件或單一值
-- **可迭代查詢**：傳回資料流或集合；若查詢型別支援，還可搭配篩選、排序、投影及分頁
+- **可迭代查詢**：回傳由完整條目組成的批次
 
 請使用 SDK 的強型別建構器或 CLI，不要手動組裝查詢封套。下列名稱是 `iroha_data_model::query` 目前公開的查詢型別。
+
+對於應用中的清單，請使用 [Torii 集合查詢](/zh-hant/cookbook/query-ledger-state.md)，它們提供篩選、排序、欄位選擇、聚合和游標分頁。已簽名的 `POST /v1/query` 接受單項查詢以及十種可迭代查詢的起始請求。`FindPeers`、`FindAssetFiTransferReceiptV1`、`FindAssetFiContextV1` 和 `FindAssetEscrowsByAssetDefinitionV1` 要求使用臨時游標模式，該模式只回傳第一批結果，不提供續接。`FindAccountIds`、`FindTriggers`、`FindActiveTriggerIds`、`FindAssetUidPoliciesV1`、`FindAssetUidEnrollmentV1` 和 `FindAssetFiLinkV1` 還接受儲存游標。這十種查詢都要求使用全匹配謂詞、有界計數和零偏移量，且不按中繼資料排序。對於其他任何可迭代查詢形式，Torii 都會以 HTTP 400 `query_validation_failed` 拒絕，並回傳一條以 `signed_query_shape_not_admitted` 開頭的訊息，其中會指明該查詢並列出集合端點。下方目錄還涵蓋鏈上執行所使用的查詢；某個查詢出現在此處，並不意味著已簽名的 `/v1/query` 接受它。
 
 ## 執行階段與組態 {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Iroha 查詢可讀取分類帳狀態而不加以變更。目前的資料模型�
 
 ## 篩選與分頁 {#filtering-and-pagination}
 
-可迭代查詢可提供述詞與選取器支援。請使用 SDK 中各查詢專用的強型別篩選器，確保篩選輸入符合查詢輸出型別。結果集很大時，請使用遊標與上限等查詢引數，不要一次擷取所有資料列。
+使用集合 SDK 建構器或 CLI `list` 命令來篩選、排序、選擇欄位並跟隨清單游標。已簽名的可迭代查詢回傳完整條目：其選擇器只有一種不含資料的佈局，並且從不進行投影。JSON 編寫封裝會拒絕未知參數，包括 `ids_projection`、`lane_id` 和 `dsid`。儲存游標僅存在於處理首個請求的 Torii 程序中，因此請將每個續接請求傳送到同一實例，直到不再回傳游標；重啟或故障轉移之後，請重新開始查詢。

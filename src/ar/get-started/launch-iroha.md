@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # تشغيل Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
 
 بنينا الحزمة واختبرناها باستخدام عدد قليل من المعاملات الاصطناعية على VM مزودة بست وحدات vCPU وذاكرة RAM بسعة 32 GiB. حدّد سعة التخزين وفقاً لحجم العمل ومدة الاحتفاظ بالبيانات. استخدم نسخة واحدة من الحزمة لكل محرك Docker، واترك المنافذ من 18080 إلى 18083 متاحة على واجهة الاسترجاع المحلية.
 
-[نزّل حزمة عُقَد التحقق الأربع](/downloads/iroha-trade-poc.zip). تضم الحزمة برنامج التشغيل، وقائمة بإصدارات التبعيات المثبّتة، والتعديلات المستخدمة لبناء عقدة التحقق والعميل من المراجعة نفسها لشيفرة Iroha. من دليل التنزيل، تحقق من بصمة الملف ثم فك ضغطه.
+[نزّل حزمة عُقَد التحقق الأربع](/downloads/iroha-trade-poc.zip). تتضمن الحزمة برنامج التشغيل وقائمة تبعيات مقفلة ورقعتين. تبني الحزمة عقدة التحقق والعميل من الإيداع البرمجي `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` في Iroha، وتشغّل كل عقدة تحقق البرنامج الخفي `irohad` من ذلك الإيداع. هذا البناء منفصل عن الإيداع `c8c872461e92f04325c350cdd952f4276e96f9dc` الذي يوثّقه [مرجع `iroha3d`](/ar/reference/iroha3d-cli.md) وبقية هذا الموقع. من الدليل الذي يحتوي على الملف المنزَّل، تحقّق منه ثم فكّ ضغطه.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

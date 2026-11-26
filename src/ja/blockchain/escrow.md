@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 現在、JavaScript SDK は直接的なネイティブエスクロートランザクションビルダーを公開していません。Kotodama コントラクトをデプロイする JavaScript または TypeScript アプリケーションの場合、Kotodama コンパイラーを使用してエスクローのホスト関数呼び出しをコンパイルしてください。
 
-ネイティブのエスクロー・ホスト呼び出しでは、不透明なエスクロー ISIs からコンパイラーがより狭いアクセス集合を導出できないため、明示的なアクセスヒントが必要です。`escrow_*` ビルトインを呼び出す公開エントリーポイントには、ワイルドカードのヒントを使用してください。
+コンパイラは各エントリポイントのアクセスメタデータをその操作から生成するため、ソースにアクセスヒントを書く必要はありません。すべての `kotoage` エントリポイントは `authorize(...)` ポリシーを指定します。エントリポイントを呼び出しても、各エスクロー操作に必要な台帳の権限は付与されません。それらの権限は別途チェックされます。
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-紛争の場合は、`escrow_open_dispute(offer, evidence)` および `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` を使用してください。
+その他のマーケットプレイス呼び出しは、`ledger::escrow::accept(offer: offer)`、`ledger::escrow::mark_payment_sent(offer: offer)`、`ledger::escrow::release(offer: offer)`、`ledger::escrow::cancel(offer: offer)`、`ledger::escrow::open_dispute(offer: offer)`、`ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)` です。`open_offer`、`open_dispute`、`resolve_dispute` は、Norito でエンコードされた証拠ハッシュを含む任意の `evidence` 引数も受け付けます。各呼び出しは対応するマーケットプレイス ISI をキューに追加し、上記のライフサイクル規則はそのまま適用されます。
 
 ### Kotlin と JVM {#kotlin-and-jvm}
 

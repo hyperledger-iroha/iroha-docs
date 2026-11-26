@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1d7f1e54fa01550ad5de65b18a725bc98452dcff8f9c08ebe427fb5ae857968
+translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Создать и развернуть смарт-контракт {#build-and-deploy-a-smart-contract}
 
@@ -149,6 +149,8 @@ iroha --config "$IROHA_CONFIG" --machine contract view \
 jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
+
+Для контракта, изменяющего состояние, с объявленными разрешениями и хуком активации `hajimari` следуйте руководству [Пакеты Kotodama в Musubi](/ru/guide/tutorials/musubi.md#bind-a-network-and-deploy). Этот процесс выдаёт точное разрешение экземпляра до вызова изменяющей точки входа.
 
 ## Проверить {#verify}
 

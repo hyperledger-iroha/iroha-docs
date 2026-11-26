@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1d7f1e54fa01550ad5de65b18a725bc98452dcff8f9c08ebe427fb5ae857968
+translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
 translation_status: machine-validated
-translation_engine: human-reviewed+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: human-reviewed+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # རིག་རྩལ་ཅན་གྱི་ཆིངས་ཡིག་བཟོ་ནི་དང་ ལག་ལེན་འཐབ་ནི་ {#build-and-deploy-a-smart-contract}
 
@@ -149,6 +149,8 @@ iroha --config "$IROHA_CONFIG" --machine contract view \
 jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
+
+གསལ་བསྒྲགས་འབད་ཡོད་པའི་ གནང་བ་ཚུ་དང་ `hajimari` ཤུགས་ལྡན་བཟོ་ནིའི་ ཧུཀ་ཡོད་པའི་ གནས་སྟངས་བསྒྱུར་མི་ གན་རྒྱ་ཅིག་གི་དོན་ལུ་ [Musubi Kotodama ཐུམ་སྒྲིལ་ཚུ་](/dz/guide/tutorials/musubi.md#bind-a-network-and-deploy) ལུ་ རྗེས་སུ་འབྲང་། ལཱ་རིམ་དེ་གིས་ གནས་སྟངས་བསྒྱུར་མི་ འཛུལ་སྒོ་འདི་ མ་འབོ་བའི་ཧེ་མ་ གཞི་བཙུགས་ཀྱི་ གནང་བ་ངེས་བདེན་འདི་ བྱིནམ་ཨིན།
 
 ## བརྟག་དཔྱད་འབད་ {#verify}
 

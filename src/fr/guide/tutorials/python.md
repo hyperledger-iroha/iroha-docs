@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Les routes de mise à niveau à l'exécution sont des générateurs d'instructions authentifiés par l'opérateur. Une réponse réussie à une proposition, activation ou annulation renvoie `tx_instructions` ; elle n'effectue pas la mise à niveau. Soumettez ce lot via le processus normal de transaction signée et de gouvernance. Les méthodes épinglées Python, `propose_runtime_upgrade`, `activate_runtime_upgrade` et `cancel_runtime_upgrade` émettent actuellement des requêtes simples au lieu d'appliquer le `OperatorSigningContext` du client, donc ce tutoriel ne les présente pas comme un flux opérateur fonctionnel.
+Un réseau modifie son environnement d'exécution au moyen d'ensembles de modifications que le Parlement SORA planifie. Le client signe ces requêtes d'opérateur avec son `OperatorSigningContext`. Les appels de liste et de consultation de la version renvoient des rapports. Les appels de proposition, d'annulation et d'attestation ne font que préparer des instructions : signez et soumettez les `tx_instructions` renvoyées dans une transaction distincte.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+La signature de l'opérateur n'accorde aucune autorisation sur la chaîne. La transaction de proposition nécessite `CanProposeRuntimeChangeSet`, et la `runtime_upgrade_policy_v1` validée fixe son préavis. Une proposition approuvée nécessite le seuil de signataires de confiance que spécifie la `runtime_provenance_policy_v1` validée. Imposer des approbations pour chaque proposition exige également d'activer l'instruction de proposition approuvée et de restreindre la proposition de base. Le nœud n'atteste qu'une sélection successeur que sa version exécute, et seulement tant que sa clé est membre du comité. Il n'existe pas d'appel d'activation. À la hauteur effective, l'activation exige des attestations valides de l'ensemble du comité actuel, l'écoulement du préavis et des transitions prises en charge qui s'appliquent toujours à la sélection actuelle et préservent les obligations en cours ; sinon, l'ensemble de modifications devient caduc. Un nœud s'arrête avant d'exécuter le bloc si sa version ne peut pas exécuter la sélection résultante.
 
 ## Statut, Consensus et Télémétrie Réseau {#status-consensus-and-network-telemetry}
 

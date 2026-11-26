@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK གིས་ ད་རེས་ ཐད་ཀར་དུ་ རང་སོའི་བར་གཏོགས་བདག་ཉར གི་ཚོང་འབྲེལ་བཟོ་སྐྲུན་འབད་མི་ཚུ་ལུ་ གསལ་སྟོན་མ་འབདཝ་ཨིན། JavaScript ཡང་ན་ TypeScript གི་ལག་ལེན་ཚུ་གི་དོན་ལུ་ Kotodama ཀྱི་འཆིང་ཡིག་ཚུ་སྤེལ་འབད་ནིའི་དོན་ལས་ Kotodama སྒྲིག་སྒྲོམ་དང་གཅིག་ཁར་བར་གཏོགས་བདག་ཉར གི་མགྲོན་པོ་གི་འབོ་ནི་ཚུ་ བསྡུ་སྒྲིག་འབད།
 
-ནང་སྐྱེས བར་གཏོགས་བདག་ཉར མགྲོན་སྐྱོང་གློག་འཕྲུལ ལས་རིམ་འབོད་ཚུ གིས་ གསལ་བཀོད འཛུལ་སྤྱོད བརྡ་སྟོན་ཚུ དགོཔ་ཨིན་ ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ སྒྱུར་བྱེད གིས་ མཐོང་མེད བར་གཏོགས་བདག་ཉར ISIs གི་དོན་ལུ་ ཁྱབ་ཚད་ཆུང་བ འཛུལ་སྤྱོད ཚན ཚུ་བཏོན་མ་ཚུགསཔ་ཨིན། ཕྱིར་འདྲེན འཛུལ་ས ལུ་ ག་ར་མཚོན་རྟགས བརྡ་སྟོན་ཚུ ལག་ལེན་འཐབ་ནི་ འདི་གིས་ `escrow_*` ནང་སྐྱེས་བྱ་རིམ བཏོན་འོང་།
+ཀོམ་པའི་ལར་གྱིས་ འཛུལ་སྒོ་རེ་རེའི་འཛུལ་སྤྱོད་ཀྱི་ མེ་ཊ་ཌེ་ཊ་འདི་ དེ་གིས་འབད་མི་ལཱ་ཚུ་ནང་ལས་ བཟོ་བཏོན་འབདཝ་ཨིན། དེ་འབདཝ་ལས་ འབྱུང་ཁུངས་ནང་ འཛུལ་སྤྱོད་ཀྱི་བརྡ་སྟོན་ག་ནི་ཡང་མེད། `kotoage` འཛུལ་སྒོ་རེ་རེ་གིས་ `authorize(...)` སྲིད་བྱུས་གཅིག་ མིང་བཏགསཔ་ཨིན། འཛུལ་སྒོ་འདི་འབོ་མི་དེ་གིས་ བར་གཏོགས་བདག་ཉར་གྱི་ལཱ་རེ་རེ་ལུ་དགོ་པའི་ རྩིས་དེབ་ཀྱི་གནང་བ་ཚུ་ མི་བྱིན། གནང་བ་དེ་ཚུ་ སོ་སོ་སྦེ་ བརྟག་ཞིབ་འབདཝ་ཨིན།
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-རྩོད་གཞི་ཚུ་གི་དོན་ལུ་ `escrow_open_dispute(offer, evidence)` དང་ `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` ལག་ལེན་འཐབ།
+ཚོང་ར་གི་འབོད་བརྡ་གཞན་ཚུ་ `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` དང་ `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)` ཚུ་ཨིན། `open_offer`, `open_dispute` དང་ `resolve_dispute` གིས་ Norito གིས་ཨང་སྒྲིག་འབད་ཡོད་པའི་ སྒྲུབ་བྱེད་ཧེཤ་ཚུ་ཡོད་པའི་ གདམ་ཁ་ཅན་གྱི་ `evidence` ནང་འཇུག་གནས་གོང་ཡང་ ངོས་ལེན་འབདཝ་ཨིན། འབོད་བརྡ་རེ་རེ་གིས་ མཐུན་སྒྲིག་ཅན་གྱི་ཚོང་ར་ ISI འདི་ གྲལ་རིམ་ནང་བཙུགསཔ་ཨིན། གོང་གི་ཚེ་རིམ་གྱི་ལམ་ལུགས་ཚུ་ བསྒྱུར་བཅོས་མེད་པར་ ལག་ལེན་འཐབ་ཨིན།
 
 ### Kotlin དང་ JVM {#kotlin-and-jvm}
 

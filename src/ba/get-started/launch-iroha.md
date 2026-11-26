@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm+reviewed-delta
 ---
 # Башлау Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 системаһында Docker Engine, Buildx, Compose v2, Python 
 
 Беҙ ҡорамалдар комплектын VM өҫтөндә алты vCPU һәм 32 GiB RAM менән төҙөнөбөҙ һәм тест үткәрҙебеҙ, бер нисә синтетик транзакциялар ҡулланылды. Үҙ эш ауырлығығыҙға һәм һаҡлау осорона яраҡлы һаҡлау күләмен билдәләгеҙ. Һәр Docker двигателе өсөн комплекттың бер нөсхәһен файҙаланығыҙ һәм 18080–18083 циклды порттарҙы буш тотоғоҙ.
 
-[Дүрт-валидация комплектын йөкләгеҙ](/downloads/iroha-trade-poc.zip). Унда лаунчер, блокланған бәйлелектәр исемлеге һәм шул уҡ билдәле Iroha версияһынан валидатор һәм клиент төҙөү өсөн ҡулланылған patch-тар инә. Йөкләп алынған директориянан уны тикшерегеҙ һәм пакеты асылығыҙ.
+[Дүрт валидаторлы комплектты йөкләп алығыҙ](/downloads/iroha-trade-poc.zip). Унда эшләтеп ебәреүсе, бикләнгән бәйлелектәр исемлеге һәм ике патч бар. Комплект үҙенең валидаторын һәм клиентын Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` коммитынан төҙөй, ә һәр валидатор шул коммиттың `irohad` демонын эшләтә. Был төҙөлөш [`iroha3d` белешмәһе](/ba/reference/iroha3d-cli.md) һәм был сайттың ҡалған өлөшө тасуирлаған `c8c872461e92f04325c350cdd952f4276e96f9dc` коммитынан айырым. Йөкләп алынған файл урынлашҡан каталогта уны тикшерегеҙ һәм асығыҙ.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

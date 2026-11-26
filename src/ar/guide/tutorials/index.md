@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK دروس {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift و iOS](/ar/guide/tutorials/swift.md)
 4. راجع [تطبيقات تجريبية](/ar/guide/tutorials/sample-apps.md) عندما تريد مرجعًا كاملًا لتطبيق العميل.
 5. استخدم [تضمين Kaigi](/ar/guide/tutorials/kaigi.md) عندما تريد إضافة اجتماعات صوتية/مرئية مدعومة بالمحفظة إلى تطبيقك الخاص.
-6. استخدم [Musubi الحزم](/ar/guide/tutorials/musubi.md) عندما تحتاج إلى مكتبات مصدرية قابلة لإعادة الاستخدام Kotodama مع تبعيات مسجلة على السلسلة مثبتة.
+6. ابدأ [الجولة التعريفية بلغة Kotodama](/ar/guide/tutorials/kotodama.md) لكتابة العقود، ثم استخدم [حزم Musubi](/ar/guide/tutorials/musubi.md) لمكتبات مصدر Kotodama القابلة لإعادة الاستخدام مع تبعيات مثبّتة من السجل على السلسلة.
 
 ## عينات {#samples}
 

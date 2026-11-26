@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3-i işə sal {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 sistemində Docker Engine, Buildx, Compose v2, Python 3.8 və ya da
 
 Biz dəsti altı vCPU və 32 GiB RAM olan VM-də bəzi süni əməliyyatlarla qurub sınaqdan keçirdik. Öz iş yükünüz və saxlama müddətiniz üçün yaddaş ölçüsünü təyin edin. Hər Docker mühərriki üçün dəstin bir nüsxəsini istifadə edin və loopback portlarını 18080–18083 açıq saxlayın.
 
-[Dörd-təsdiqləyici dəstini yükləyin](/downloads/iroha-trade-poc.zip). Buna işə salıcı, kilidli asılılıqlar siyahısı və eyni pinlənmiş Iroha versiyasından təsdiqləyiciu və müştərini yaratmaq üçün istifadə olunan yamalar daxildir. Yükləməni ehtiva edən kataloqdan onu yoxlayın və açın.
+[Dörd təsdiqləyicili dəsti yükləyin](/downloads/iroha-trade-poc.zip). Ona işə salıcı, kilidlənmiş asılılıqlar siyahısı və iki yamaq daxildir. Dəst öz təsdiqləyicisini və müştərisini Iroha-nın `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` kommitindən qurur və hər təsdiqləyici həmin kommitin `irohad` demonunu işlədir. Bu quruluş [`iroha3d` arayışının](/az/reference/iroha3d-cli.md) və bu saytın qalan hissəsinin sənədləşdirdiyi `c8c872461e92f04325c350cdd952f4276e96f9dc` kommitindən ayrıdır. Yükləmənin olduğu kataloqdan onu yoxlayın və arxivdən çıxarın.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

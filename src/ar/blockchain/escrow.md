@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 لا يكشف JavaScript SDK حاليًا عن منشئي معاملات الضمان الأصليين المباشرة. بالنسبة لتطبيقات JavaScript أو TypeScript التي تقوم بنشر عقود Kotodama، قم بترجمة استدعاءات وظائف الاستضافة للضمان باستخدام مترجم Kotodama.
 
-تتطلب استدعاءات دالة الاستضافة الأصلية للضمانات وصولاً صريحًا للإيحاءات لأن المترجم لا يمكنه اشتقاق مجموعات وصول أضيق للضمانات غير الشفافة ISIs. استخدم إيحاءات البدل على نقاط الدخول المصدرة التي قام الاستدعاء الفني `escrow_*` ببنائها.
+يولّد المصرّف بيانات الوصول الوصفية لكل نقطة دخول من عملياتها، لذلك لا تحمل الشيفرة المصدرية أي تلميحات للوصول. تُسمّي كل نقطة دخول `kotoage` سياسة `authorize(...)`. لا يمنح استدعاء نقطة الدخول أذونات دفتر السجل التي تحتاجها كل عملية ضمان؛ إذ يُتحقق منها بشكل منفصل.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-للنزاعات، استخدم `escrow_open_dispute(offer, evidence)` و`escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`.
+استدعاءات السوق الأخرى هي `ledger::escrow::accept(offer: offer)` و`ledger::escrow::mark_payment_sent(offer: offer)` و`ledger::escrow::release(offer: offer)` و`ledger::escrow::cancel(offer: offer)` و`ledger::escrow::open_dispute(offer: offer)` و`ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`. تقبل `open_offer` و`open_dispute` و`resolve_dispute` أيضًا وسيطة `evidence` اختيارية تحمل تجزئات أدلة مرمّزة بصيغة Norito. يضع كل استدعاء تعليمة ISI المطابقة للسوق في قائمة الانتظار، وتنطبق قواعد دورة الحياة الموضحة أعلاه دون تغيير.
 
 ### Kotlin و JVM {#kotlin-and-jvm}
 

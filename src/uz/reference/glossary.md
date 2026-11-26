@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 Bu yerda Iroha bilan bog‘liq tushuncha va obyektlarning ta’riflari berilgan.
 
 - [Tugun](#peer)
+- [Ma’lumotlar makoni](#data-space)
+- [Yo‘lak](#lane)
 - [Aktiv](#asset)
 - [Vizantiya xatolariga chidamlilik (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha komponentlari](#iroha-components)
@@ -46,6 +48,20 @@ Tarmoq tuguni — boshqa tugunlar va mijoz ilovalaridan ulanishlarni qabul qilad
 Boshqa blokcheynlarda ayni tushuncha tugun yoki tasdiqlovchi deb atalishi mumkin.
 
 Tugun mezbon tizimdagi jarayon bo‘lishi, Docker konteynerida yoki Kubernetes podida ishlashi mumkin.
+
+## Ma’lumotlar makoni {#data-space}
+
+Ma’lumotlar makoni — muassasa yoki ilovaning holati, vakolati, boshqaruvi, maxfiylik va kirish siyosati hamda ilovalari uchun SORA Nexus muhiti. Uni `DataSpaceId` identifikatsiya qiladi, ma’lumotlar makoni katalogi (`[[nexus.dataspace_catalog]]`) esa uni belgilaydi. Yo‘laklar ma’lumotlar makoni katalogi yozuvlariga havola qiladi, lekin ularni hech qachon yaratmaydi.
+
+Ma’lumotlar makoni va uning [yo‘laklari](#lane) bir-biridan farq qiladi: bitta ma’lumotlar makoniga bir nechta yo‘lak xizmat qilishi mumkin va yo‘lak qo‘shish ma’lumotlar makonini yaratmaydi. Masalan, [SORA Nexus’ning standart sozlamasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) `core`, `governance` va `zk` yo‘laklarini `universal` ma’lumotlar makoniga biriktiradi.
+
+Mustaqil imzolangan ma’lumotlar makoni ildizi — o‘zining imzolangan genezisi, holati (State), konsensus nusxasi va mahalliy yakuniyligiga ega alohida bajarish chegarasi. Ma’lumotlar makoni katalogidagi yozuvning o‘zi bunday ildizni yaratmaydi. [Ko‘p yo‘lakli konsensus](/uz/blockchain/consensus.md#multilane-consensus) bo‘limiga qarang.
+
+## Yo‘lak {#lane}
+
+Yo‘lak — [ma’lumotlar makoni](#data-space)ning yo‘naltirish, tarqatish va sertifikatlash mexanizmi. Yo‘laklarni yo‘lak katalogi (`[[nexus.lane_catalog]]`) belgilaydi. Har bir yo‘lakning `LaneConfig` sozlamasida `id` — uning `LaneId` qiymati, `dataspace_id` esa uning ma’lumotlar makonining `DataSpaceId` qiymati. Hatto har bir ma’lumotlar makoniga bittadan yo‘lak to‘g‘ri keladigan joylashtirishda ham bu ikki identifikator bir-birining o‘rnini bosa olmaydi.
+
+Global zanjir `0` yo‘lakni bevosita tartiblaydi; boshqa faol ochiq yo‘laklar esa global zanjir birlashtiradigan va umumiy holatga nisbatan bajaradigan tartiblangan paketlarni sertifikatlaydi. Yo‘lak sertifikati holatni (State) o‘zgartirmaydi va holatning (State) yakuniyligi hisoblanmaydi. [Ko‘p yo‘lakli konsensus](/uz/blockchain/consensus.md#multilane-consensus) bo‘limiga qarang.
 
 ## Aktiv {#asset}
 

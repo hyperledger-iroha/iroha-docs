@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Las rutas de actualización en tiempo de ejecución son constructores de instrucciones autenticados por el operador. Una propuesta, activación o cancelación exitosa devuelve `tx_instructions`; no realiza la actualización. Envíe ese paquete a través de la ruta normal de transacción firmada y gobernanza. Los métodos fijados Python `propose_runtime_upgrade`, `activate_runtime_upgrade` y `cancel_runtime_upgrade` actualmente emiten solicitudes simples en lugar de aplicar el `OperatorSigningContext` del cliente, por lo que este tutorial no los presenta como un flujo de operador funcional.
+Una red cambia su tiempo de ejecución mediante conjuntos de cambios que programa el Parlamento de SORA. El cliente firma estas solicitudes de operador con su `OperatorSigningContext`. Las llamadas de listado y de versión devuelven informes. Las llamadas de propuesta, cancelación y atestación solo preparan instrucciones: firme y envíe las `tx_instructions` devueltas en una transacción independiente.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+La firma del operador no otorga ningún permiso en cadena. La transacción de propuesta necesita `CanProposeRuntimeChangeSet`, y el `runtime_upgrade_policy_v1` confirmado establece su plazo de aviso. Una propuesta respaldada necesita el umbral de firmantes de confianza que especifica el `runtime_provenance_policy_v1` confirmado. Exigir respaldos para cada propuesta también requiere activar la instrucción de propuesta respaldada y restringir la propuesta de base. El nodo solo atestigua una selección sucesora que su versión ejecuta, y solo mientras su clave sea miembro del comité. No existe ninguna llamada de activación. En la altura efectiva, la activación requiere atestaciones válidas de todo el comité actual, que haya transcurrido el plazo de aviso y transiciones admitidas que sigan aplicándose a la selección actual y preserven las obligaciones vigentes; de lo contrario, el conjunto de cambios caduca. Un nodo se detiene antes de ejecutar el bloque si su versión no puede ejecutar la selección resultante.
 
 ## Estado, Consenso y Telemetría de Red {#status-consensus-and-network-telemetry}
 

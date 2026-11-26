@@ -1,15 +1,15 @@
 ---
 translation_locale: fr
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Préparation à la mise en production {#release-readiness}
 
-Avant de promouvoir une application ou un changement de réseau Iroha, prouvez le comportement dans l'environnement le plus petit pouvant exposer le risque pertinent, puis passez délibérément par les étapes du testnet partagé et de la production.
+Avant de promouvoir une application Iroha ou une modification de réseau, mettez-la à l'épreuve dans le plus petit environnement capable de révéler le risque concerné. Les exécutions sur réseau local, de régression, sur réseau de test partagé, de répétition et d'endurance sont des diagnostics et non des prérequis au déploiement : une version de réseau Iroha n'exige ni exécution complète de régression, ni répétition à quatre validateurs, ni exécution de pannes à durée fixe telle qu'un test de 24 heures. Déployez à partir de sources signées et conservez la garde de leurs artefacts ; le flux de déploiement exécute toujours ses vérifications préalables, d'amorçage authentifié, de finalité et de disponibilité. Consultez la version épinglée du [contrat de préparation des versions Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
 
-## Passerelle Localnet {#localnet-gate}
+## Diagnostics facultatifs sur réseau local {#localnet-gate}
 
 - Lancer un réseau local jetable avec la même piste Iroha et le nombre de validateurs praticable le plus proche.
 - Exécutez des tests unitaires pour les constructeurs de transactions, l'analyse des requêtes, la gestion des rejets et le chargement de la configuration.
@@ -18,7 +18,7 @@ Avant de promouvoir une application ou un changement de réseau Iroha, prouvez l
 
 Voir [Lancer Iroha 3](/fr/get-started/launch-iroha.md) et [SDK Tutoriels](/fr/guide/tutorials/).
 
-## Passerelle Testnet Partagée {#shared-testnet-gate}
+## Diagnostics facultatifs sur réseau de test partagé {#shared-testnet-gate}
 
 - Utilisez Taira ou un autre testnet partagé pour le comportement du point de terminaison , les frais, le financement des comptes, la latence et les répétitions opérationnelles.
 - Gardez les écritures sur le testnet en direct optionnelles afin que les tests ordinaires ne dépendent pas de la disponibilité du réseau ou ne dépensent des fonds du testnet.
@@ -27,10 +27,10 @@ Voir [Lancer Iroha 3](/fr/get-started/launch-iroha.md) et [SDK Tutoriels](/fr/gu
 
 Consultez [Développer sur SORA Nexus : Taira et Minamoto](/fr/get-started/sora-nexus-dataspaces.md).
 
-## Réseau principal ou passerelle de production {#mainnet-or-production-gate}
+## Déploiement sur le réseau principal ou en production {#mainnet-or-production-gate}
 
 - Séparez en production les signataires, fonds, domaines et chemins de configuration. Ne réutilisez ni les clés de test ni les hypothèses relatives au distributeur.
-- Confirmez les scénarios inter-SDK requis avec le [Matrice de compatibilité](/fr/reference/compatibility-matrix.md). Épinglez séparément et testez le CLI exact, le binaire du pair réseau, la configuration et la version réseau utilisés par le déploiement.
+- Fixez précisément la CLI, le binaire du nœud, la configuration et le code source signé utilisés pour le déploiement. Utilisez la [Matrice de compatibilité](/fr/reference/compatibility-matrix.md) pour des diagnostics facultatifs entre SDK.
 - Vérifiez les autorisations, le parrainage des frais, les limites de débit, la surveillance, l'état des sauvegardes et les critères de rétablissement avant la fenêtre de publication.
 - Exiger un plan écrit de transaction ou de migration pour les écritures à fort impact.
 

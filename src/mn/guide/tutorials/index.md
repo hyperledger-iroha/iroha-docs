@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK Сургалтууд {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift ба iOS](/mn/guide/tutorials/swift.md)
 4. Бүтэн клиент програмын лавлах хүсвэл [туршилтын аппликейшнүүд](/mn/guide/tutorials/sample-apps.md)-ыг нягтална уу.
 5. Өөрийн апп-д түрийвчээр баталгаажсан аудио/видео уулзалтуудыг нэмэхийг хүсвэл [Оруулах Kaigi](/mn/guide/tutorials/kaigi.md)-г ашиглаарай.
-6. Давтан ашиглах боломжтой Kotodama эх сурвалжын сангуудыг дотоод бүртгэлд тодорхойлогдсон хамааралттайгаар ашиглах хэрэгтэй бол [Musubi багц](/mn/guide/tutorials/musubi.md) хэрэглэх.
+6. Гэрээ бичихийн тулд [Kotodama хэлтэй танилцах аялал](/mn/guide/tutorials/kotodama.md)-аас эхэлж, дараа нь блокчэйн дээрх бүртгэлд бэхэлсэн хамааралтай, дахин ашиглах боломжтой Kotodama эх кодын сангуудад [Musubi багцууд](/mn/guide/tutorials/musubi.md)-ыг ашиглана.
 
 ## Дээжүүд {#samples}
 

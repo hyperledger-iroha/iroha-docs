@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha sorğuları blokçeyn dəftərxana vəziyyətini dəyişdirmədən oxuyur. Mövcud məlumat modeli iki əsas sorğu formasını ortaya qoyur:
 
 - tək sorğular, bir obyekt və ya bir dəyər qaytaran
-- təkrarlana bilən sorğular, axın və ya kolleksiya qaytaran və sorğu növü dəstəklədikdə filtrasiya, sıralama, proyeksiya və səhifələmə ilə birləşdirilə bilən
+- **iterasiya olunan sorğular**, tam elementlərdən ibarət paketlər qaytaran
 
 Sorğu məlumat konteynerlərini əl ilə qurmaq əvəzinə SDK tipli yaradıcılarından və ya CLI istifadə edin. Aşağıdakı adlar `iroha_data_model::query` tərəfindən təqdim olunan mövcud sorğu növləridir.
+
+Tətbiq siyahıları üçün filtrləmə, sıralama, seçilmiş sahələr, aqreqatlar və kursorla səhifələmə təmin edən [Torii kolleksiya sorğularından](/az/cookbook/query-ledger-state.md) istifadə edin. İmzalı `POST /v1/query` tək sorğuları və on iterasiya olunan başlanğıcı qəbul edir. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` və `FindAssetEscrowsByAssetDefinitionV1` ilk paketi davam nöqtəsi olmadan qaytaran müvəqqəti kursor rejimini tələb edir. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` və `FindAssetFiLinkV1` həmçinin saxlanılan kursorları qəbul edir. Hər on sorğu hamısına uyğun gələn predikat, məhdud sayma, sıfır sürüşmə və metadata üzrə sıralamanın olmamasını tələb edir. Torii bütün digər iterasiya olunan formaları HTTP 400 `query_validation_failed` və `signed_query_shape_not_admitted` ilə başlayan, sorğunun adını çəkən və kolleksiya son nöqtələrini sadalayan mesajla rədd edir. Aşağıdakı kataloq zəncirdaxili icrada istifadə olunan sorğuları da əhatə edir; sorğunun burada olması imzalı `/v1/query`-nin onu qəbul etdiyi anlamına gəlmir.
 
 ## proqram təminatı icra mühiti və Konfiqurasiya {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Eskrou sorğuları [yerli aktiv eskrou ISIs](/az/blockchain/escrow.md) tərəfin
 
 ## Filtrləmə və Səhifələmə {#filtering-and-pagination}
 
-Təkrarlana bilən sorğular predicate və selector dəstəyini göstərə bilər. Filtr girişinin sorğu çıxış tipi ilə uyğun gəlməsi üçün SDK tərəfindən təmin edilmiş sorğuya xas tipli filtrləri istifadə edin. Böyük nəticə dəstləri üçün hər sətri bir-bir götürmək əvəzinə cursor və limit kimi sorğu parametrlərindən istifadə edin.
+Filtrləmək, sıralamaq, sahələri seçmək və siyahı kursorlarını izləmək üçün kolleksiya SDK qurucularından və ya CLI `list` əmrlərindən istifadə edin. İmzalı iterasiya olunan sorğular tam elementləri qaytarır: onların selektoru məlumatsız tək bir struktura malikdir və heç vaxt proyeksiya etmir. JSON hazırlama zərfi naməlum parametrləri, o cümlədən `ids_projection`, `lane_id` və `dsid` parametrlərini rədd edir. Saxlanılan kursor yalnız ilk sorğuya xidmət edən Torii prosesində mövcuddur, buna görə hər davam sorğusunu kursor qalmayana qədər həmin nüsxəyə göndərin; yenidən başlatma və ya ehtiyat nüsxəyə keçiddən sonra sorğunu yenidən başlayın.

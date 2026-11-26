@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 Iroha query တွေက blockchain ledger state ကို မပြောင်းဘဲ ဖတ်တယ်။ လက်ရှိ data model က query ပုံစံ နှစ်မျိုးကို ဖော်ပြပါတယ်။
 
 - **တစ်ခုတည်းပြန်ပေးသော မေးမြန်းချက်များ** သည် အရာဝတ္ထုတစ်ခု သို့မဟုတ် တန်ဖိုးတစ်ခုကို ပြန်ပေးသည်။
-- iterable queries တွေဟာ stream (သို့) collection ကိုပြန်ပို့ပေးပြီး filter, sorting, projection နဲ့ pagination တို့နဲ့ ပေါင်းစပ်နိုင်ပါတယ်။ query type က ထောက်ပံ့တဲ့နေရာမှာ
+- **ထပ်ခါတလဲလဲ ဖတ်နိုင်သော (iterable) မေးမြန်းချက်များ** သည် item အပြည့်အစုံများ၏ batch များကို ပြန်ပေးသည်။
 
 SDK typeed builders (သို့) CLI ကို လက်နဲ့ query data container တွေကို တည်ဆောက်မယ့်အစား သုံးပါ။ အောက်ပါအမည်တွေက `iroha_data_model::query` က ဖော်ပြထားတဲ့ လက်ရှိ query အမျိုးအစားတွေပါ။
+
+အက်ပ်စာရင်းများအတွက် filter လုပ်ခြင်း၊ sorting၊ ရွေးချယ်ထားသော field များ၊ aggregate များနှင့် cursor ဖြင့် စာမျက်နှာခွဲခြင်းကို ပံ့ပိုးသော [Torii collection query များ](/my/cookbook/query-ledger-state.md) ကို အသုံးပြုပါ။ လက်မှတ်ထိုးထားသော `POST /v1/query` သည် singular query များနှင့် iterable စတင်မှု ဆယ်မျိုးကို လက်ခံသည်။ `FindPeers`၊ `FindAssetFiTransferReceiptV1`၊ `FindAssetFiContextV1` နှင့် `FindAssetEscrowsByAssetDefinitionV1` တို့သည် ephemeral cursor mode လိုအပ်ပြီး ယင်းသည် ပထမ batch ကို ဆက်လက်ဖတ်ရှုမှုမပါဘဲ ပြန်ပေးသည်။ `FindAccountIds`၊ `FindTriggers`၊ `FindActiveTriggerIds`၊ `FindAssetUidPoliciesV1`၊ `FindAssetUidEnrollmentV1` နှင့် `FindAssetFiLinkV1` တို့သည် သိမ်းဆည်းထားသော cursor များကိုလည်း လက်ခံသည်။ ဆယ်မျိုးလုံးသည် အားလုံးကိုက်ညီသော predicate၊ ကန့်သတ်ထားသော ရေတွက်မှု၊ သုည offset နှင့် metadata sorting မရှိခြင်းတို့ကို လိုအပ်သည်။ Torii သည် အခြား iterable ပုံစံတိုင်းကို HTTP 400 `query_validation_failed` နှင့် `signed_query_shape_not_admitted` ဖြင့် စတင်ပြီး query ကို အမည်ဖော်ပြကာ collection endpoint များကို ဖော်ပြသော မက်ဆေ့ချ်ဖြင့် ငြင်းပယ်သည်။ အောက်ပါ ကတ်တလောက်တွင် ကွင်းဆက်ပေါ် လုပ်ဆောင်မှုက အသုံးပြုသော query များလည်း ပါဝင်သည်။ ဤနေရာတွင် query တစ်ခု ပါဝင်ခြင်းသည် လက်မှတ်ထိုးထားသော `/v1/query` က ၎င်းကို လက်ခံသည်ဟု မဆိုလိုပါ။
 
 ## ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်နှင့် ဖွဲ့စည်းပုံ {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Escrow မေးမြန်းချက်များသည် [မူလပ�
 
 ## စစ်ဆေးခြင်းနှင့် စာမျက်နှာတင်ခြင်း {#filtering-and-pagination}
 
-Iterable query များတွင် predicate နှင့် selector support ကို ဖော်ပြနိုင်သည်။ SDK မှ query-specific typeed filter များကို အသုံးပြု၍ filter input သည် query output type နှင့် ကိုက်ညီစေရန်။ ကြီးမားသော ရလဒ် set များအတွက်ဆိုလျှင် row တစ်ခုစီကို တစ်ပြိုင်နက်ရယူခြင်းအစား cursor နှင့် limit ကဲ့သို့သော query parameters များကိုအသုံးပြုပါ။
+Filter လုပ်ရန်၊ sort လုပ်ရန်၊ field များကို ရွေးချယ်ရန်နှင့် စာရင်း cursor များကို လိုက်ရန် collection SDK builder များ သို့မဟုတ် CLI `list` command များကို သုံးပါ။ လက်မှတ်ထိုးထားသော iterable query များသည် item အပြည့်အစုံကို ပြန်ပေးသည်- ၎င်းတို့၏ selector တွင် ဒေတာမပါသော layout တစ်မျိုးတည်းသာ ရှိပြီး ဘယ်သောအခါမျှ project မလုပ်ပါ။ JSON ရေးသားမှု envelope သည် `ids_projection`၊ `lane_id` နှင့် `dsid` အပါအဝင် မသိသော parameter များကို ပယ်ချသည်။ သိမ်းဆည်းထားသော cursor သည် ပထမတောင်းဆိုမှုကို ဝန်ဆောင်မှုပေးခဲ့သော Torii process ထဲတွင်သာ တည်ရှိသောကြောင့် cursor မကျန်တော့သည်အထိ ဆက်လက်တောင်းဆိုမှုတိုင်းကို ထို instance ထံသို့သာ ပို့ပါ။ ပြန်လည်စတင်ခြင်း သို့မဟုတ် failover ဖြစ်ပြီးနောက် query ကို ပြန်စပါ။

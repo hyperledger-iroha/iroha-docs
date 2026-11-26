@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iniciar Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Utilice Linux x86_64 con Docker Engine, Buildx, Compose v2, Python 3.8 o posteri
 
 Compilamos y probamos el kit en una VM con seis vCPU y 32 GiB de RAM, utilizando unas pocas transacciones sintéticas. Dimensione el almacenamiento según la carga de trabajo y el plazo de conservación de los datos. Use una copia del kit por cada instancia de Docker Engine y deje libres los puertos 18080–18083 de la interfaz de loopback.
 
-[Descargue el kit de cuatro validadores](/downloads/iroha-trade-poc.zip). Incluye el programa de inicio, una lista de dependencias con versiones fijadas y los parches para compilar el validador y el cliente a partir de la misma revisión de Iroha. Desde el directorio de descarga, compruebe la suma de verificación del archivo y descomprímalo.
+[Descargue el kit de cuatro validadores](/downloads/iroha-trade-poc.zip). Incluye el programa de inicio, una lista de dependencias con versiones fijadas y dos parches. El kit compila su validador y su cliente a partir de la revisión `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` de Iroha, y cada validador ejecuta el demonio `irohad` de esa revisión. Esta compilación es independiente de la revisión `c8c872461e92f04325c350cdd952f4276e96f9dc`, que documentan la [referencia de `iroha3d`](/es/reference/iroha3d-cli.md) y el resto de este sitio. Desde el directorio que contiene la descarga, verifíquela y descomprímala.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

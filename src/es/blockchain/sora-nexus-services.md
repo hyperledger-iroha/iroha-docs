@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Para el ciclo de vida completo, bloqueos de activos genéricos, depósito en gar
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                |Entrada de disputa y resolución al estilo judicial.|
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` |Páginas de estado de la aplicación, trabajos de conciliación y herramientas de soporte.|
 | `EscrowEventFilter` |Suscripciones de depósito en garantía en vivo por ID de depósito, vendedor, comprador, estado o tipo de evento.|
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` | Kotodama contratos llaman respaldados por los V1 syscalls de depósito en garantía. |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | Llamadas de contrato de Kotodama respaldadas por las llamadas al sistema de depósito en garantía de V1. |
 
 Para el uso público Taira o Minamoto, trata la vía de pago fuera de la cadena y cualquier flujo de trabajo de soporte o judicial como política de aplicación. Iroha registra el estado de custodia, los eventos del ciclo de vida, los hashes criptográficos de evidencia y el movimiento final de activos; no verifica la liquidación en moneda fiduciaria por sí mismo.
 

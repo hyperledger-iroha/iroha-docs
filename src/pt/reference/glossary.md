@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Aqui você pode encontrar definições de todas as entidades relacionadas a Iroha.
 
 - [par de rede](#peer)
+- [Espaço de dados](#data-space)
+- [Faixa](#lane)
 - [Ativo](#asset)
 - [Tolerância a falhas bizantinas (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Componentes](#iroha-components)
@@ -46,6 +48,20 @@ Um nó par é um processo de nó Iroha que aceita conexões de outros nós pares
 Outras blockchains podem se referir ao mesmo conceito como um nó ou um validador.
 
 Um par de rede pode ser um processo em seu sistema host. Ele também pode estar contido em um contêiner Docker e em um pod do Kubernetes.
+
+## Espaço de dados {#data-space}
+
+Um espaço de dados é um ambiente do SORA Nexus para o estado, a autoridade, a governança, a política de privacidade e acesso e os aplicativos de uma instituição ou de uma aplicação. `DataSpaceId` o identifica, e o catálogo de espaços de dados (`[[nexus.dataspace_catalog]]`) o define. As faixas fazem referência a entradas do catálogo de espaços de dados, mas nunca as criam.
+
+Um espaço de dados e suas [faixas](#lane) são distintos: várias faixas podem servir a um mesmo espaço de dados, e adicionar uma faixa não cria um espaço de dados. A [configuração padrão do SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml), por exemplo, atribui as faixas `core`, `governance` e `zk` ao espaço de dados `universal`.
+
+Uma raiz de espaço de dados assinada de forma independente é uma fronteira de execução separada, com sua própria gênese assinada, seu próprio State, sua instância de consenso e sua finalidade local. Uma entrada do catálogo de espaços de dados não cria, por si só, uma raiz desse tipo. Consulte [Consenso multifaixa](/pt/blockchain/consensus.md#multilane-consensus).
+
+## Faixa {#lane}
+
+Uma faixa é um mecanismo de roteamento, disseminação e certificação de um [espaço de dados](#data-space). O catálogo de faixas (`[[nexus.lane_catalog]]`) define as faixas. No `LaneConfig` de cada faixa, `id` é seu `LaneId` e `dataspace_id` é o `DataSpaceId` de seu espaço de dados. Os dois identificadores não são intercambiáveis, nem mesmo em uma implantação com uma faixa por espaço de dados.
+
+A cadeia global sequencia diretamente a faixa `0`; as demais faixas públicas ativas certificam lotes ordenados que a cadeia global mescla e executa sobre o estado compartilhado. Um certificado de faixa não altera o State e não constitui a finalidade do State. Consulte [Consenso multifaixa](/pt/blockchain/consensus.md#multilane-consensus).
 
 ## Ativo {#asset}
 

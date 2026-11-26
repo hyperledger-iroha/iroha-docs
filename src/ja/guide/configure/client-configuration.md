@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain`は、送信された取引が属するチェーンを選択します。
 - `network_id` はジェネシスから導出されるネットワーク識別子であり、すべての署名付きリクエストがこの識別子に結び付けられます。`network_id` と `network_id_file` のどちらか一方だけを設定してください。ノードは `GET /v1/accounts/capabilities` でこの値を公開します。
 - `torii_url` がネットワークピア Torii HTTP API を指しています。
-- `[account].chain_discriminant` は、そのネットワークの I105 アカウント接頭辞を選択します。公開ネットワークでは、代わりに `[account].profile = "taira"` または `"minamoto"` を指定できます。接頭辞の選択にはこの二つの方法のどちらかが必要です。正規の `AccountId` 自体はドメインを含みません。
+- `[account].chain_discriminant` はネットワークの I105 アカウントプレフィックスを選択します。公開ネットワークでは、代わりに `[account].profile = "taira"` または `"minamoto"` を使用できます。どちらか一方が必須で、両方を設定する場合は一致している必要があります。正規の `AccountId` 自体はドメインを持ちません。
 - `[account].public_key` と `[account].private_key` は、トランザクション署名に使う鍵ペアを指定します。`private_key` の代わりに `private_key_file` を使用できます。
 
 アカウントはすでにオンチェーン上に存在している必要があります。デフォルトのローカルネットワークでは、これはバンドルされたブロックチェーンジェネシス技術マニフェストによって処理されます。

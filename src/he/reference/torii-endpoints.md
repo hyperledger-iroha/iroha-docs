@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii האם זה HTTP, SSE, ו WebSocket שער ל Iroha 3. זה משרת שנ�
 הכללים הנוכחיים של הפרוטוקול הם:
 
 - פורמט בינארי קנוני הוא Norito
-- הרבה נקודות קצה תומכות גם JSON כאשר אתה שולח `Accept: application/json`
+- נקודות קצה שמציעות את שני הייצוגים עונות ב־JSON כאשר לבקשה אין כותרת `Accept` או שיש בה רק טווחי `*/*` או `application/*` עם איכות שאינה אפס; שלחו `Accept: application/x-norito` כדי לקבל Norito
 - מדדים נחשפים בצורת Prometheus.
 
 לפרטים על הפורמט, משא ומתן על תוכן, דגלי פריסה, גיבובי סכמה והנחיות Norito RPC, עיינו ב[הפניית Norito](/he/reference/norito.md).
@@ -31,7 +31,7 @@ Torii האם זה HTTP, SSE, ו WebSocket שער ל Iroha 3. זה משרת שנ�
 | `GET /readyz`                    | טקסט           | מוכן כאשר הקבלה לקונצנזוס ומשמורת משואת האקראיות זמינות; `503` במהלך אתחול חירום במצב Fast או כאשר גשר ISO 20022 מוגדר אינו יכול לשמור רשומות ביקורת |
 | `GET /health`                    | טקסט           | חיוּת Torii; מחזיר `Healthy`             |
 |`GET /v1/api/version` |טקסט |גרסת פורמט ההעברה הקנוני של בלוק חתום; `503` לפני ה־genesis |
-|`GET /status` |Norito או JSON |מצב דיאגנוסטי ברמה גבוהה; בקשת JSON מפורשת |
+| `GET /status` | Norito או JSON | מצב אבחון ברמה גבוהה |
 |`GET /metrics` |פרומטהיאוס |נקודת הסיום של Prometheus scrape.|
 |`GET /v1/schema` |JSON |תמונת גיליון של מודל נתונים שמשרתת על ידי הערך כאשר היא פעילה. |
 |`GET /openapi.json` |JSON |חוזה OpenAPI השמור במאגר, מצומצם למסלולי הקטלוג של בנייה זו |
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active` |JSON |מתאר זמן תפעול פעיל ABI |
 | `GET /v1/runtime/abi/hash` | JSON | גיבוב ABI של סביבת הריצה הפעילה |
 |`GET /v1/runtime/metrics` |JSON |תמונת מצב של מדדי סביבת הריצה |
-|`GET /v1/runtime/upgrades` |JSON |רשימת עדכונים בזמן הפעלה |
+| `GET /v1/runtime/upgrades` | JSON | בחירת סביבת הריצה שנרשמה, הוועדה המאשרת וערכות השינויים המתועדות |
 |`POST /v1/runtime/upgrades/propose` |JSON |ניסוח הצעה ל־SORA Parliament המתזמנת קבוצת שינויים של סביבת הריצה |
 | `POST /v1/runtime/upgrades/attest/{id}`   | JSON           | חתימה על האישור של צומת זה עבור קבוצת שינויים מתוזמנת |
 | `GET /v1/runtime/release`                | JSON           | גיבוב הגרסה של צומת זה, והאם הוא מבצע את בחירות סביבת הריצה המאושרות והמתוזמנות |
 | `GET /v1/runtime/containments`           | JSON           | הכלות חירום מתועדות של הגדרות סביבת הריצה |
 |`POST /v1/runtime/upgrades/cancel/{id}` |JSON |ניסוח הצעה ל־SORA Parliament המבטלת קבוצת שינויים מתוזמנת |
+
+מסלולי ההצעה, הביטול והאישור מחזירים הוראות שהמפעיל צריך לחתום עליהן ולשלוח; הם אינם מפעילים ממשל בעצמם. ערכת שינויים מתוזמנת מופעלת בגובה הכניסה לתוקף שלה רק אם כל חבר ועדה אישר עבור הוועדה הנוכחית ותקופת ההודעה המוקדמת חלפה לפי הזמן שנרשם בשרשרת; אחרת היא פוקעת ולעולם אינה חלה. הכלת חירום נכנסת לתוקף בבלוק שאחרי רישום ההרשאה שלה. היא יכולה לסגור את הקבלה תוך שמירה על השלמה בהיקף מצומצם.
 
 ## משפחות מסלולים ליישומים ול־SORA Nexus {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`/v1/operator/*`, `/v1/mcp` |אימות המפעיל והגשר המקומי MCP JSON-RPC |
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*`   | הרשמה ל־KAGEMUSHA וקריאות של סופיות הארנקים, הסכמי מכר חוזר, מניפסטים של מרחבי נתונים ו־[כלי עזר של RAM-LFE](/he/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*` |שיתוף פעולה, קישור אינטרנט, הודעות דחיפה ואינטגרציות טלמטריה חי |
+
+## שאילתות אוספים {#collection-queries}
+
+האוספים האלה חולקים שפת שאילתות אחת ומעטפת עמודים אחת. כאשר שתי השיטות קיימות, `GET` ו־`POST …/query` חולקים את אותה סמנטיקה של שאילתות, ורק `POST` מקבל `aggregate`. עבור הסכמי ריפו, `POST` מחייב חתימת חשבון קנונית, ואילו `GET` מתיר קריאות לא חתומות:
+
+| אוסף | רשימה | שאילתה |
+| --- | --- | --- |
+| דומיינים | `GET /v1/domains` | `POST /v1/domains/query` |
+|חשבונות |`GET /v1/accounts` |`POST /v1/accounts/query` |
+|הגדרות נכסים |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| מנות RWA | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| יתרות חשבון | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+|בעלי נכסים |`GET /v1/assets/{definition_id}/holders` |`POST /v1/assets/{definition_id}/holders/query` |
+| תנועות נכסים | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|עסקאות | — |`POST /v1/transactions/query` |
+|עסקאות חשבונות |`GET /v1/accounts/{account_id}/transactions` |`POST /v1/accounts/{account_id}/transactions/query` |
+| הסכמי ריפו | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| הרשאות חשבון | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| תוכניות מינוי | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+| מינויים | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| מניפסטים של UAID | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|תנועות חשבונות |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+| פעילות חוזים | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| אירועי חוזים | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| אגרות חוב | `GET /v1/bonds` | — |
+| זכאויות אגרות חוב | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+בקשות מקבלות `filter` (לדוגמה `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`), `sort` (`-quantity,id`, לכל היותר 8 מפתחות), `select` (לכל היותר 64 שדות), `limit`, `cursor` ו־`include_total`. עמודים מכילים `items`, `next_cursor` חובה (אסימון שאינו ריק או `null`), ואת `total` רק כשהוא מתבקש. פרמטרים וחברי גוף לא מוכרים נדחים עם `invalid_query`.
+
+שורות הרשאה מכילות `name` ו־`payload`, כולל הענקות ישירות והענקות שעברו בירושה מתפקידים. תוכניות מינוי מכילות `id`, `provider`, `billing` ו־`pricing`. מינויים הם שורות שטוחות עם `id`, `owned_by`, `status` באותיות קטנות, שדות המצב שלהם, `invoice` ו־`plan`. רשומות המניפסט של UAID נמצאות ב־`items`; ה־UAID קובע את היקף הנתיב והסמן.
+
+עסקאות, עסקאות חשבון, תנועות חשבון, תנועות נכסים, פעילות חוזים ואירועי חוזים הם אוספי היסטוריה. השורות שלהם מגיעות מהחדשה לישנה, והם דוחים מיון מותאם, `include_total=true` וצבירה. לכל עמוד יש תקציב סריקה מוגבל, ולכן הוא יכול להיות קצר או ריק ועדיין לשאת המשך; עקבו אחר `next_cursor` עד שהוא `null`.
+
+הזנות Explorer משתמשות ב־`GET /v1/explorer/{collection}` וב־`POST /v1/explorer/{collection}/query` עם אותם פקדי `filter`, `select`, `limit` ו־`cursor` ואותה מעטפת עמודים. ההזנות הן `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` ו־`instructions/latest`. מגבלת ברירת המחדל שלהן היא 25 והמקסימום הוא 100. הן שומרות על סדר קבוע שנקבע בשרת, ולכן מיון מותאם, `include_total=true` וצבירה נדחים. מסנני חברות סינתטיים מקבלים שוויון מחרוזת אחד בצירוף החיצוני: `domain` ו־`with_asset` עבור חשבונות, `domain` עבור NFTs ו־RWAs, `asset_id` עבור עסקאות, ו־`account` או `asset_id` עבור הוראות.
+
+ראו [שאילתת מצב ספר החשבונות](/he/cookbook/query-ledger-state.md) לדוגמאות, ואת [חוזה שאילתות האוספים](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) לשדות של כל אוסף.
 
 ## אימות החשבונות, תצפיות וקרסורים של Explorer {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ WebAuthn ההרשמה והגישה משתמשים בארבע נקודות הסי
 
 שישה אוסף Explorer תומכים בעולם משתמשים בקורסורים קנוניים לא ברורים בסיס 64url. הגבול המקובל של דף הוא 25, מקסימום הוא 100, ודף אחד בודק לכל הפחות 512 מפתחות מועמדות. כל קורסר מחובר לאוסף, פילטרים, מפתח קנוני אחרון, ודיגסט המסלול הנראה של המתקשר, כך שהוא לא יכול להופיע שוב בשאילתה אחרת או לאחר שינויים בהראות של המתקשר.
 
-סמני העימוד של היסטוריית בלוקים, עסקאות, עסקאות אחרונות, הוראות והוראות אחרונות מקבעים גם את גובה תמונת המצב שקובעה ואת גיבוב הבלוק. התשובות חושפות את `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor` ו־`pagination.has_more`. סמן המתייחס לנתיב אחר או לקבוצת מסננים אחרת, תקציר נראות שהשתנה, או תמונת מצב שהצומת כבר אינו יכול לאמת, נדחים ללא מתן גישה. סריקת ההיסטוריה נשארת תחת היתר קבלת השאילתות של Torii כל עוד העובד החוסם פועל.
+סמני ההיסטוריה של בלוקים, עסקאות, עסקאות אחרונות, הוראות והוראות אחרונות מקבעים בנוסף את גובה תמונת המצב שנרשמה ואת גיבוב הבלוק. התגובות משתמשות במעטפת העמודים המשותפת: `items` ו־`next_cursor` חובה שערכו `null` כשהסריקה הושלמה. הקואורדינטות של תמונת המצב נשארות בתוך הסמן האטום. סמן של מסלול או של קבוצת מסננים אחרת, תקציר נראות שהשתנה או תמונת מצב שהצומת כבר אינו יכול לאמת נדחים בצורה בטוחה. סריקת ההיסטוריה נשארת בתוך היתר קבלת השאילתות של Torii בזמן שהעובד החוסם פועל.
 
-זרמי WebSocket של Explorer פולטים סיכומים מסוננים ומחשבים מחדש את הנראוּת כשההרשאות בספר החשבונות משתנות. המסלול הניטיבי `GET /v1/blocks/stream` שונה: הוא פולט בלוקים חתומים מלאים, מחייב `CanReadAllLedgerData` במהלך לחיצת היד ונסגר אם ההרשאה מבוטלת בהמשך. אל תשתמשו בזרם הניטיבי עבור סייר המוגבל למרחבי נתונים.
+זרמי WebSocket של Explorer פולטים סיכומים מסוננים ומחשבים מחדש את הנראות כאשר הרשאות ספר החשבונות משתנות: אובדן גישה שהייתה קיימת בעת הקבלה סוגר את ההזנה, וביטול הענקה למרחב נתונים שנרכשה מאוחר יותר מצמצם את הפלט שבא אחריו. זרמי אירועים כגון `GET /v1/events/sse` מסתיימים ברגע שהקורא מאבד היקף כלשהו של מרחב נתונים שהזרם צפה בו. המסלול המובנה `GET /v1/blocks/stream` שונה: הוא פולט בלוקים חתומים מלאים, מחייב `CanReadAllLedgerData` במהלך לחיצת היד, ונסגר אם ההרשאה הזו נשללת מאוחר יותר. אל תשתמשו בזרם המובנה עבור סייר בלוקים המוגבל להיקף של מרחבי נתונים.
 
 ## ISO גשר 20022 {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 
 ## JSON לעומת Norito {#json-vs-norito}
 
-מספר נקודות הסיום של המפעיל חוזרות Norito באופן מקובל. כאשר נקודת הסיום תומכת JSON, לשלוח את:
+נקודות קצה שמציעות את שני הייצוגים, כגון `/status` ו־`/v1/sumeragi/status`, עונות ב־JSON כאשר לבקשה אין כותרת `Accept` או שיש בה רק טווחי `*/*` או `application/*` עם איכות שאינה אפס. בקשו Norito במפורש:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-זה מועיל במיוחד עבור:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-כאשר נקודת סוף מקבלת או חוזרת בטופס Norito ישירות, השתמשו ב- `application/x-norito` כטיפוס התוכן או ערך מועדף `Accept`. ראה את פרטי התחבורה של [Norito ](/he/reference/norito.md#torii-and-norito-rpc).
+נקודת קצה שמפיקה ייצוג אחד בלבד דוחה ערך `Accept` שאינו כולל אותו עם `406`. כאשר נקודת קצה מקבלת Norito בעל טיפוס ישירות, השתמשו ב־`application/x-norito` כסוג התוכן של הבקשה. ראו [Norito](/he/reference/norito.md#torii-and-norito-rpc) לפרטי התעבורה.
 
 ## פרופיל טלמטריה {#telemetry-profiles}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1d7f1e54fa01550ad5de65b18a725bc98452dcff8f9c08ebe427fb5ae857968
+translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # 建立和部署智能合同 {#build-and-deploy-a-smart-contract}
 
@@ -149,6 +149,8 @@ iroha --config "$IROHA_CONFIG" --machine contract view \
 jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
+
+对于声明了权限并带有 `hajimari` 激活钩子的状态变更合约，请按照 [Musubi Kotodama 包](/zh-hans/guide/tutorials/musubi.md#bind-a-network-and-deploy)操作。该工作流会在调用变更入口点之前授予确切的实例权限。
 
 ## 验证 {#verify}
 

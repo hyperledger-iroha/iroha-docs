@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 דרישות Iroha קוראים את מצב הספר הגדול ללא שינוי בו. מודל הנתונים הנוכחי חושף שני צורות חיפוש רחבות:
 
 - **שאילתות יחידניות**, המחזירות אובייקט אחד או ערך אחד
-- **שאילתות איטרטיביות**, המחזירות זרם או אוסף ואפשר לשלב אותן עם סינון, מיון, projection ועימוד כאשר סוג השאילתה תומך בכך
+- **שאילתות איטרביליות**, המחזירות אצוות של פריטים שלמים
 
 השתמשו בבוני SDK בעלי טיפוס או ב־CLI במקום להרכיב מעטפות שאילתה ידנית. השמות להלן הם טיפוסי השאילתה הנוכחיים מתוך `iroha_data_model::query`.
+
+לרשימות ביישומים, השתמשו ב[שאילתות אוסף של Torii](/he/cookbook/query-ledger-state.md), המספקות סינון, מיון, בחירת שדות, צבירות ועימוד באמצעות סמן. `POST /v1/query` החתום מקבל שאילתות של פריט יחיד ועשר התחלות של שאילתות איטרביליות. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` ו־`FindAssetEscrowsByAssetDefinitionV1` מחייבות מצב סמן זמני, שמחזיר את האצווה הראשונה ללא המשך. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` ו־`FindAssetFiLinkV1` מקבלות גם סמנים שמורים. כל העשר מחייבות פרדיקט התאמה־לכול, ספירה מוגבלת, היסט אפס והיעדר מיון לפי מטא־נתונים. Torii דוחה כל צורה איטרבילית אחרת עם HTTP 400 `query_validation_failed` והודעה שמתחילה ב־`signed_query_shape_not_admitted`, נוקבת בשם השאילתה ומפרטת את נקודות הקצה של האוספים. הקטלוג שלהלן מכסה גם שאילתות שבהן משתמש הביצוע על השרשרת; הופעת שאילתה כאן אינה אומרת ש־`/v1/query` החתום מקבל אותה.
 
 ## זמן ההפעלה וההסדר {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 
 ## סינון ושידור עמודים {#filtering-and-pagination}
 
-שאילתות איטרטיביות יכולות לתמוך ב-predicate וב-selector. השתמשו במסננים בעלי טיפוסים הייחודיים לשאילתה מתוך ה-SDK, כדי שקלט המסנן יתאים לסוג הפלט של השאילתה. עבור קבוצות תוצאות גדולות, השתמשו בפרמטרי שאילתה כגון cursor ו-limit במקום לאחזר את כל השורות בבת אחת.
+השתמשו בבוני האוספים של ה־SDK או בפקודות `list` של ה־CLI כדי לסנן, למיין, לבחור שדות ולעקוב אחר סמני רשימות. שאילתות איטרביליות חתומות מחזירות פריטים שלמים: לבורר שלהן יש פריסה אחת ללא נתונים, והוא לעולם אינו מטיל שדות. מעטפת הכתיבה של JSON דוחה פרמטרים לא מוכרים, כולל `ids_projection`, `lane_id` ו־`dsid`. סמן שמור קיים רק בתהליך Torii ששירת את הבקשה הראשונה, ולכן שלחו כל המשך לאותו מופע עד שלא נותר סמן; לאחר הפעלה מחדש או מעבר לגיבוי, התחילו את השאילתה מחדש.

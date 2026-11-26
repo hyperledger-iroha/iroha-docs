@@ -1369,14 +1369,54 @@ operator_client = create_torii_client(
 )
 ```
 
-Runtime-upgrade routes are operator-authenticated instruction builders. A
-successful propose, activate, or cancel response returns `tx_instructions`;
-it does not enact the upgrade. Submit that bundle through the normal signed
-transaction and governance path. The pinned Python methods
-`propose_runtime_upgrade`, `activate_runtime_upgrade`, and
-`cancel_runtime_upgrade` currently issue plain requests instead of applying
-the client's `OperatorSigningContext`, so this tutorial does not present
-them as a working operator flow.
+A network changes its runtime through change sets that SORA Parliament
+schedules. The client signs these operator requests with its
+`OperatorSigningContext`. The list and release calls return reports. The
+propose, cancel, and attest calls only draft instructions: sign and submit
+the returned `tx_instructions` in a separate transaction.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+The operator signature grants no on-chain permission. The proposal
+transaction needs `CanProposeRuntimeChangeSet`, and the committed
+`runtime_upgrade_policy_v1` sets its notice. An endorsed proposal needs the
+threshold of trusted signers that the committed `runtime_provenance_policy_v1`
+specifies. Enforcing endorsements for every proposal also requires
+activating the endorsed proposal instruction and restricting the baseline
+proposal. The node attests only a successor selection that its release
+executes, and only while its key is a committee member. There is no
+activation call. At the effective height, activation requires valid
+attestations from the entire current committee, elapsed notice, and
+supported transitions that still apply to the current selection and
+preserve live obligations; otherwise the change set lapses. A node stops
+before executing the block if its release cannot execute the resulting
+selection.
 
 ## Status, Consensus, and Network Telemetry
 

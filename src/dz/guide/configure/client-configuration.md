@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` གིས་ བཙུགས་ཡོད་པའི་ཚོང་འབྲེལ་ཚུ་ ག་ལུ་ཚུདཔ་ཨིན་ན་ རིམ་སྒྲིག་འདི་སེལ་འཐུ་འབདཝ་ཨིན།
 - `network_id` འདི་ འགོ་ཐོག་གནས་སྟངས་ལས་བཏོན་པའི་དྲ་ལམ་ངོ་རྟགས་ཨིནམ་དང་ མིང་རྟགས་ཅན་གྱི་ཞུ་བ་རེ་རེ་འདི་ལུ་བཅིངསཔ་ཨིན། `network_id` ཡང་ན་ `network_id_file` གཅིག་རྐྱངམ་ཅིག་རིམ་སྒྲིག་འབད། མཐུད་གནས་ཀྱིས་གནས་གོང་འདི་ `GET /v1/accounts/capabilities` ལུ་ཁྱབ་བསྒྲགས་འབདཝ་ཨིན།
 - `torii_url` མཐུད་མཚམས་གི་ཐིག་ཚད་ Torii HTTP API
-- `[account].chain_discriminant` གིས་དྲ་ལམ་གྱི་ I105 རྩིས་ཐོའི་སྔོན་འཇུག་གདམ་ཁ་རྐྱབཔ་ཨིན། མི་མང་དྲ་ལམ་ཚུ་གིས་དེའི་ཚབ་ལུ་ `[account].profile = "taira"` ཡང་ན་ `"minamoto"` ལག་ལེན་འཐབ་ཚུགས། གཉིས་ལས་གཅིག་དགོཔ་ཨིནམ་དང་ ཚད་ལྡན་ `AccountId` རང་ལུ་མངའ་ཁོངས་མེད།
+- `[account].chain_discriminant` གིས་ ཡོངས་འབྲེལ་གྱི་ I105 རྩིས་ཐོ་སྔོན་འཇུག་ གདམ་ཁ་རྐྱབ་ཨིན། མི་མང་ཡོངས་འབྲེལ་ཚུ་གིས་ དེའི་ཚབ་ལུ་ `[account].profile = "taira"` ཡང་ན་ `"minamoto"` ལག་ལེན་འཐབ་ཚུགས། གཉིས་ལས་ གཅིག་ དགོཔ་ཨིནམ་དང་ གཉིས་ཆ་ར་ གཞི་སྒྲིག་འབད་བ་ཅིན་ མཐུན་དགོ། ཚད་ལྡན་ `AccountId` རང་ མངའ་ཁོངས་མེདཔ་ཨིན།
 - `[account].public_key` དང་ `[account].private_key` གིས་ཚོང་འབྲེལ་ལུ་མིང་རྟགས་བཀོདཔ་ཨིན། `private_key_file` གིས་ `private_key` གི་ཚབ་འབད་ཚུགས།
 
 རྩིས་ཐོ་འདི་ ཧེ་མ་ལས་རང་ རིམ་སྒྲིག་ནང་ཡོདཔ་དགོ། སྔོན་སྒྲིག་ཉེ་གནས་ཡོངས་འབྲེལ་གྱི་དོན་ལུ་ འ་ནི་འདི་ བང་སྒྲིག་འབད་ཡོད་པའི་རིགས་མཚན་གསལ་སྟོན་གྱིས་ འཛིན་སྐྱོང་འཐབ་ཨིན།

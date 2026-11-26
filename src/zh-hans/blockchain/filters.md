@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # 过滤器 {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: nllb-200-ct2
 |`Configuration`|链上配置事件|
 |`Executor`|运行时执行器事件|
 |`Proof`|证明验证生命周期事件|
-|`Confidential`|机密资产事件|
 |`VerifyingKey`|验证密钥登记事件|
 |`RuntimeUpgrade`|运行时升级事件|
 |`Soradns`|解决目录管理事件|
 |`Sorafs`|SoraFS 门户合规事件|
+| `Musubi` | Musubi 包注册表和归档生命周期事件 |
 |`SpaceDirectory`|空间目录表现生命周期事件|
 |`Escrow`|透明的本地资产托管生命周期事件 |
-|`Offline`|线下结算活动|
 |`Oracle`|Oracle的源事件|
 |`Social`|病毒激励活动|
 |`Bridge`|桥梁活动|
-|`Governance`|管理功能启用时的治理事件 |
+| `Governance` | 治理生命周期事件 |
+| `GameSession` | 原生竞赛事件，可限定为单场竞赛 |
+| `Sccp` | SCCP 跨链事件 |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load 执行事件，可限定为单个回执摘要 |
+| `Bond` | 原生债券服务事件，可限定为单只债券 |
 
 大多数具体过滤器还允许可选的 ID 匹配器和事件设置面具.例如,资产过滤器可以匹配一个资产或一类资产事件,而触发器过滤器则可以匹配触发器 ID 和触发事件集.
 

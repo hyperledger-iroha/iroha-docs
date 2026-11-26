@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # الفلاتر {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: bing-translator-llm
 | `Configuration` |أحداث تكوين على السلسلة|
 | `Executor` |أحداث منفذ تنفيذ وقت تشغيل البرنامج|
 | `Proof` |أحداث دورة حياة التحقق من الإثبات|
-| `Confidential` |أحداث الأصول السرية|
 | `VerifyingKey` |أحداث سجل مفتاح التحقق|
 | `RuntimeUpgrade` |أحداث ترقية وقت تشغيل البرنامج|
 | `Soradns` |أحداث حوكمة دليل Resolver|
 | `Sorafs` |SoraFS أحداث الامتثال للبوابة|
+| `Musubi` | أحداث سجل حزم Musubi ودورة حياة الأرشيفات |
 | `SpaceDirectory` |أحداث دورة حياة البيان الفني لدليل الفضاء|
 | `Escrow` |أحداث دورة حياة الضمان للأصول المحلية الشفافة|
-| `Offline` |أحداث التسوية دون اتصال|
 | `Oracle` |أحداث تغذية أوراكل|
 | `Social` |فعاليات الحوافز الفيروسية|
 | `Bridge` |فعاليات الجسر|
-| `Governance` |أحداث الحوكمة عند تمكين ميزة الحوكمة|
+| `Governance` | أحداث دورة حياة الحوكمة |
+| `GameSession` | أحداث السباقات الأصلية، ويمكن قصرها اختياريًا على سباق واحد |
+| `Sccp` | أحداث SCCP العابرة للسلاسل |
+| `KagemushaLoadCommitted` | أحداث تنفيذ عمليات Load في KAGEMUSHA، ويمكن قصرها اختياريًا على ملخص إيصال واحد |
+| `Bond` | أحداث خدمة السندات الأصلية، ويمكن قصرها اختياريًا على سند واحد |
 
 تسمح معظم الفلاتر الملموسة أيضًا بوجود مطابقة اختيارية للهوية وقناع مجموعة الأحداث. على سبيل المثال، يمكن لفلتر الأصول مطابقة أصل واحد أو فئة واحدة من أحداث الأصول، بينما يمكن لفلتر الزناد مطابقة معرف الزناد ومجموعة أحداث الزناد.
 

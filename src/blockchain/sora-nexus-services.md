@@ -114,7 +114,7 @@ events, and Rust examples, see
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                | Dispute entry and court-style resolution.                                                 |
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus`                                                      | App status pages, reconciliation jobs, and support tooling.                               |
 | `EscrowEventFilter`                                                                                                                                           | Live transparent escrow subscriptions by escrow id, seller, buyer, status, or event kind. |
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` | Kotodama contract calls backed by the V1 escrow syscalls.                                 |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | Kotodama contract calls backed by the V1 escrow syscalls.                                 |
 
 For public Taira or Minamoto usage, treat the off-chain payment rail and
 any support or court workflow as application policy. Iroha records the

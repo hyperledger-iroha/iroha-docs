@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai هو مسار تطبيقات SORA Nexus للتسوية بأسلوب الأ
 | `OpenEscrowDispute`، `ResolveEscrowDispute` | تسجيل النزاع وحلّه بأسلوب المحكمة. |
 | `FindAssetEscrowById`، `FindAssetEscrowsBySeller`، `FindAssetEscrowsByBuyer`، `FindAssetEscrowsByStatus` |صفحات حالة التطبيقات، وظائف التسوية، وأدوات الدعم.|
 | `EscrowEventFilter` |اشترك في الضمانات الشفافة مباشرة حسب معرف الضمان، البائع، المشتري، الحالة، أو نوع الحدث.|
-|Kotodama `escrow_open_offer`، `escrow_accept`، `escrow_mark_payment_sent`، `escrow_release`، `escrow_cancel`، `escrow_open_dispute`، `escrow_resolve_dispute`|استدعاءات العقود Kotodama مدعومة بنظام الحجز V1.|
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | استدعاءات عقود Kotodama المدعومة باستدعاءات النظام الخاصة بالضمان في V1. |
 
 بالنسبة للاستخدام العام Taira أو Minamoto، اعتبر خط الدفع خارج السلسلة وأي دعم أو سير عمل للمحكمة كسياسة تطبيق. يسجل Iroha حالة الحضانة، أحداث دورة الحياة، تجزئة الأدلة التشفيرية، والحركة النهائية للأصول؛ لا يتحقق من تسوية المعاملات المالية بالعملة الرسمية بمفرده.
 

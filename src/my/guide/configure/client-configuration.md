@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` သည် တင်ပြထားသော ငွေကြေးပူးပေါင်းဆောင်ရွက်မှုများ ပါဝင်သည့် ချုပ်ဆက်ကို ရွေးချယ်သည်။
 - `network_id` သည် genesis မှ ဆင်းသက်ရယူသော ကွန်ရက် identity ဖြစ်ပြီး လက်မှတ်ထိုးထားသော တောင်းဆိုမှုတိုင်းနှင့် ချည်နှောင်ထားသည်။ `network_id` သို့မဟုတ် `network_id_file` နှစ်ခုအနက် တစ်ခုအတိအကျကို သတ်မှတ်ပါ။ နိုဒ်သည် တန်ဖိုးကို `GET /v1/accounts/capabilities` တွင် ဖော်ပြသည်။
 - `torii_url` သည် peer ၏ Torii HTTP API ကို ညွှန်သည်။
-- `[account].chain_discriminant` သည် ကွန်ရက်၏ I105 အကောင့်ရှေ့ဆက်ကို ရွေးချယ်သည်။ အများသုံးကွန်ရက်များတွင် ၎င်းအစား `[account].profile = "taira"` သို့မဟုတ် `"minamoto"` ကို သုံးနိုင်သည်။ နှစ်မျိုးအနက် တစ်မျိုး လိုအပ်ပြီး စံ `AccountId` ကိုယ်တိုင်တွင် domain မပါဝင်ပါ။
+- `[account].chain_discriminant` သည် ကွန်ရက်၏ I105 အကောင့်ရှေ့ဆက်ကို ရွေးချယ်သည်။ အများသုံးကွန်ရက်များသည် ယင်းအစား `[account].profile = "taira"` သို့မဟုတ် `"minamoto"` ကို သုံးနိုင်သည်။ နှစ်ခုအနက် တစ်ခု လိုအပ်ပြီး နှစ်ခုစလုံး သတ်မှတ်ထားပါက ၎င်းတို့ ကိုက်ညီရမည်။ စံ `AccountId` ကိုယ်တိုင်တွင် domain မပါဝင်ပါ။
 - `[account].public_key` နှင့် `[account].private_key` သည် transaction များကို လက်မှတ်ထိုးသည်။ `private_key_file` ကို `private_key` အစား သုံးနိုင်သည်။
 
 အွန်လိုင်းမှာ ရှိပြီးသား ဖြစ်ရပါမယ်။ ပုံမှန် ဒေသတွင်းကွန်ရက်အတွက်တော့ ဒါက ဘူးတွဲထားတဲ့ blockchain genesis technical manifest ကနေ ကိုင်တွယ်ပါတယ်။

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-လည်ပတ်စနစ်အဆင့်မြှင့်ရေးလမ်းကြောင်းများသည် အော်ပရေတာအထောက်အထားစစ်ဆေးသော ညွှန်ကြားချက်တည်ဆောက်ကိရိယာများ ဖြစ်သည်။ အောင်မြင်သော အဆိုပြု၊ အသက်ဝင်စေ သို့မဟုတ် ပယ်ဖျက် တုံ့ပြန်ချက်က `tx_instructions` ကို ပြန်ပေးသော်လည်း အဆင့်မြှင့်မှုကို မလုပ်ဆောင်သေးပါ။ ထိုအစုကို ပုံမှန်လက်မှတ်ထိုး transaction နှင့် အုပ်ချုပ်မှုလမ်းကြောင်းမှတစ်ဆင့် တင်သွင်းပါ။ ပုံသေချိတ်ထားသော Python နည်းလမ်းများဖြစ်သည့် `propose_runtime_upgrade`၊ `activate_runtime_upgrade` နှင့် `cancel_runtime_upgrade` သည် လက်ရှိတွင် client ၏ `OperatorSigningContext` ကို အသုံးမပြုဘဲ ရိုးရိုးတောင်းဆိုမှုများ ပို့သောကြောင့် ဤသင်ခန်းစာ၌ အလုပ်လုပ်နိုင်သော အော်ပရေတာလုပ်ငန်းစဉ်အဖြစ် မဖော်ပြထားပါ။
+ကွန်ရက်တစ်ခုသည် SORA ပါလီမန်က အချိန်ဇယားဆွဲထားသော ပြောင်းလဲမှုအစုများ (change set) မှတစ်ဆင့် ၎င်း၏ runtime ကို ပြောင်းလဲသည်။ Client သည် ဤ operator တောင်းဆိုမှုများကို ၎င်း၏ `OperatorSigningContext` ဖြင့် လက်မှတ်ထိုးသည်။ List နှင့် release ခေါ်ဆိုမှုများသည် အစီရင်ခံစာများကို ပြန်ပေးသည်။ Propose၊ cancel နှင့် attest ခေါ်ဆိုမှုများသည် ညွှန်ကြားချက်များကို မူကြမ်းရေးဆွဲရုံသာ ပြုလုပ်သည်- ပြန်ပေးလာသော `tx_instructions` ကို သီးခြား transaction တစ်ခုတွင် လက်မှတ်ထိုး၍ တင်သွင်းပါ။
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Operator လက်မှတ်သည် ကွင်းဆက်ပေါ် ခွင့်ပြုချက် တစ်စုံတစ်ရာကို မပေးပါ။ အဆိုပြုချက် transaction သည် `CanProposeRuntimeChangeSet` လိုအပ်ပြီး commit လုပ်ထားသော `runtime_upgrade_policy_v1` သည် ၎င်း၏ ကြိုတင်အသိပေးကာလကို သတ်မှတ်သည်။ ထောက်ခံထားသော အဆိုပြုချက်သည် commit လုပ်ထားသော `runtime_provenance_policy_v1` က သတ်မှတ်သည့် ယုံကြည်ရသော လက်မှတ်ထိုးသူများ၏ အနိမ့်ဆုံးအရေအတွက် လိုအပ်သည်။ အဆိုပြုချက်တိုင်းအတွက် ထောက်ခံချက်များကို မဖြစ်မနေ ပြဋ္ဌာန်းရန် ထောက်ခံထားသော အဆိုပြုချက် ညွှန်ကြားချက်ကို အသက်သွင်းပြီး အခြေခံ အဆိုပြုချက်ကို ကန့်သတ်ရန်လည်း လိုအပ်သည်။ နိုဒ်သည် ၎င်း၏ ထုတ်ဝေမှုက လုပ်ဆောင်နိုင်သော ဆက်ခံ selection ကိုသာ attest လုပ်ပြီး ၎င်း၏ ကီးသည် ကော်မတီဝင်ဖြစ်နေစဉ်သာ ပြုလုပ်သည်။ အသက်သွင်းရန် ခေါ်ဆိုမှု မရှိပါ။ အကျိုးသက်ရောက်သည့် အမြင့်တွင် အသက်သွင်းခြင်းသည် လက်ရှိကော်မတီတစ်ခုလုံးထံမှ မှန်ကန်သော attestation များ၊ ကုန်ဆုံးပြီးသော ကြိုတင်အသိပေးကာလနှင့် လက်ရှိ selection တွင် ဆက်လက်သက်ရောက်ပြီး အသက်ဝင်နေဆဲ လိုအပ်ချက်များကို ထိန်းသိမ်းသော ပံ့ပိုးထားသည့် အကူးအပြောင်းများ လိုအပ်သည်။ မဟုတ်ပါက change set သည် ပျက်ပြယ်သွားသည်။ ၎င်း၏ ထုတ်ဝေမှုက ရလဒ် selection ကို မလုပ်ဆောင်နိုင်ပါက နိုဒ်သည် ဘလော့ခ်ကို မလုပ်ဆောင်မီ ရပ်တန့်သည်။
 
 ## အခြေအနေ၊ သဘောတူညီချက်နှင့် ကွန်ရက် တယ်လီမီထရီ {#status-consensus-and-network-telemetry}
 

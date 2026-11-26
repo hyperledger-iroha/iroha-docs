@@ -98,7 +98,12 @@ Torii exposes one Kagemusha mutation route, `POST /v1/kagemusha/enrollment`. It
 accepts account-authenticated `application/x-norito` enrollment frames and
 returns private responses that must not be cached. Account-signed SDK read
 routes under `/v1/kagemusha/{scheme}/wallets/{wallet}/` return Load receipts
-and finality evidence; they are not listed in `/openapi.json`. The ledger side of the
+and finality evidence for Loads and for the caller's Activate and Unload
+attempts; they are not listed in `/openapi.json`. A response alone does not
+establish finality: the native wallet core shared by the Swift and Android
+SDKs verifies the Sumeragi commit certificate against its independently
+authenticated genesis and validator epochs before it uses a Load or confirms
+an attempt. The ledger side of the
 lifecycle uses ordinary signed transactions that carry a
 `KagemushaWalletLedgerV1` instruction:
 
@@ -124,13 +129,28 @@ The typical flow is:
 4. When the wallet is online again, submit its Unload claim and wait for
    finality.
 
-Kagemusha is not release-qualified: live monetary qualification and phone
-registration, activation, and payment on physical devices remain open.
+A committed Send permanently debits the payer. There is no refund,
+cancellation, or timeout reversal; after a lost delivery acknowledgement the
+payer can only present the same Payment bytes to the bound receiver again.
+Receive makes the value durably owned by the receiver with no later
+reconciliation or settlement. The receiver can spend it onward offline once
+its local lineage proof reaches its current wallet state; that proof needs no
+network or counterparty. A canonical Payment is at most 10,034 bytes,
+independent of payment history. Optional regulatory controls, such as daily
+or monthly limits and attestation expiry, are disabled by default, and only
+an enabled control can require an offline wallet to reconnect.
 
-The ledger cannot observe a conflicting offline handoff until note state
-returns through the online lifecycle. Wallet and operator policy should
-therefore enforce value limits, expiry, accepted issuers, durable local
-storage, and reconciliation windows.
+These guarantees assume the released wallet app on a stock, uncompromised
+phone OS. Hardware-backed payment keys protect signing-key custody, while the
+app's durable software state enforces balances and replay protection. See the
+pinned
+[Kagemusha design](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md).
+
+Kagemusha is not release-qualified: live monetary qualification, review of
+the composed proof-privacy argument, iOS state durability and restore
+behavior, and phone registration, activation, and payment on physical
+devices remain open. See the pinned
+[qualification goals](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md).
 
 Here is an example of creating a new transaction with the `Grant`
 instruction. In this transaction, Mouse is granting Alice the specified

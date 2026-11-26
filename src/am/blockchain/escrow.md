@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 የ JavaScript SDK በአሁኑ ጊዜ ቀጥተኛ ቤተኛ escrow ግብይት ገንቢዎችን አያጋልጥም። ለ JavaScript ወይም TypeScript የሚያሰማሩ መተግበሪያዎች Kotodama ኮንትራቶች፣ የ ESCROW አስተናጋጅ-ተግባር ጥሪዎችን ከ ጋር ያጠናቅቁ Kotodama አቀናባሪ።
 
-ቤተኛ የማስያዣ አስተናጋጅ-ተግባር ጥሪዎች ግልጽ የመዳረሻ ፍንጮችን ይፈልጋሉ ምክንያቱም አቀናባሪው ግልጽ ያልሆነ escrow ISIs ጠባብ የመዳረሻ ስብስቦችን ማግኘት አይችልም። ቴክኒካል ጥሪ `escrow_*` አብሮገነብ በሚላኩ የመግቢያ ነጥቦች ላይ የዱር ካርድ ፍንጮችን ይጠቀሙ።
+አቀናባሪው የእያንዳንዱን መግቢያ ነጥብ የመዳረሻ ሜታዳታ ከሚያከናውናቸው ሥራዎች ያመነጫል፤ ስለዚህ ምንጩ ምንም የመዳረሻ ፍንጭ አይይዝም። እያንዳንዱ `kotoage` መግቢያ ነጥብ አንድ የ`authorize(...)` ፖሊሲ ይሰይማል። መግቢያ ነጥቡን መጥራት እያንዳንዱ የማስያዣ ሥራ የሚያስፈልገውን የመዝገብ ፈቃዶች አይሰጥም፤ እነዚያ ፈቃዶች ለብቻቸው ይፈተሻሉ።
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-ለአለመግባባቶች፣ `escrow_open_dispute(offer, evidence)` እና `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` ይጠቀሙ።
+ሌሎቹ የገበያ ቦታ ጥሪዎች `ledger::escrow::accept(offer: offer)`፣ `ledger::escrow::mark_payment_sent(offer: offer)`፣ `ledger::escrow::release(offer: offer)`፣ `ledger::escrow::cancel(offer: offer)`፣ `ledger::escrow::open_dispute(offer: offer)` እና `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)` ናቸው። `open_offer`፣ `open_dispute` እና `resolve_dispute` በNorito ቅርጸት የተቀመጡ የማስረጃ ሃሾችን የያዘ አማራጭ `evidence` ነጋሪ እሴትም ይቀበላሉ። እያንዳንዱ ጥሪ ተዛማጁን የገበያ ቦታ ISI ወረፋ ውስጥ ያስገባል፤ ከላይ የተገለጹት የሕይወት ዑደት ደንቦችም ሳይለወጡ ይተገበራሉ።
 
 ### Kotlin እና JVM {#kotlin-and-jvm}
 

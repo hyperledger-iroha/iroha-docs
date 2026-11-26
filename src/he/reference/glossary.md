@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 כאן תוכלו למצוא הגדרות של ישויות ומונחים הקשורים ל־Iroha.
 
 - [עמית](#peer)
+- [מרחב נתונים](#data-space)
+- [נתיב](#lane)
 - [נכס](#asset)
 - [סובלנות פגמים ביזנטית (BFT) ](#byzantine-fault-tolerance-bft)
 - [רכיבי Iroha](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 רשתות בלוקצ׳יין אחרות עשויות לכנות אותו מושג צומת או מאמת.
 
 עמית יכול לפעול כתהליך במערכת המארחת. הוא יכול גם לפעול בתוך קונטיינר Docker או pod של Kubernetes.
+
+## מרחב נתונים {#data-space}
+
+מרחב נתונים הוא סביבה של SORA Nexus עבור המצב, הסמכות, הממשל, מדיניות הפרטיות והגישה והיישומים של מוסד או של יישום. `DataSpaceId` מזהה אותו, וקטלוג מרחבי הנתונים (`[[nexus.dataspace_catalog]]`) מגדיר אותו. נתיבים מפנים לרשומות בקטלוג מרחבי הנתונים, אך לעולם אינם יוצרים אותן.
+
+מרחב נתונים וה[נתיבים](#lane) שלו הם דברים נפרדים: כמה נתיבים יכולים לשרת מרחב נתונים אחד, והוספת נתיב אינה יוצרת מרחב נתונים. לדוגמה, [תצורת ברירת המחדל של SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) משייכת את הנתיבים `core`, `governance` ו־`zk` למרחב הנתונים `universal`.
+
+שורש מרחב נתונים החתום באופן עצמאי הוא גבול ביצוע נפרד, עם בלוק בראשית חתום, מצב, מופע קונצנזוס וסופיות מקומית משלו. רשומה בקטלוג מרחבי הנתונים אינה יוצרת כשלעצמה שורש כזה. ראו [קונצנזוס רב־נתיבי](/he/blockchain/consensus.md#multilane-consensus).
+
+## נתיב {#lane}
+
+נתיב הוא מנגנון ניתוב, הפצה ואישור של [מרחב נתונים](#data-space). קטלוג הנתיבים (`[[nexus.lane_catalog]]`) מגדיר נתיבים. ב־`LaneConfig` של כל נתיב, `id` הוא ה־`LaneId` שלו ו־`dataspace_id` הוא ה־`DataSpaceId` של מרחב הנתונים שלו. שני המזהים אינם ניתנים להחלפה זה בזה, גם בפריסה עם נתיב אחד לכל מרחב נתונים.
+
+השרשרת הגלובלית מסדרת את נתיב `0` ישירות; נתיבים ציבוריים פעילים אחרים מאשרים אצוות מסודרות שהשרשרת הגלובלית ממזגת ומבצעת מול המצב המשותף. תעודת נתיב אינה משנה את המצב ואינה סופיות של המצב. ראו [קונצנזוס רב־נתיבי](/he/blockchain/consensus.md#multilane-consensus).
 
 ## נכסים {#asset}
 

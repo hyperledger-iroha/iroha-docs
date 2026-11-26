@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: human-reviewed+reviewed-supplemental-naming-link+google-translate
+translation_engine: human-reviewed+reviewed-supplemental-naming-link+google-translate+reviewed-delta
 ---
 # འགོ་བཙུགས Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 གུ་ Docker Engine དང་ Buildx, Compose v2, Python 3.8 �
 
 ང་བཅས་ཀྱིས་ vCPU དྲུག་དང་ RAM 32 GiB ཡོད་པའི་ VM གུ་ ལག་ཆས་འདི་བཟོ་ཞིནམ་ལས་ བརྟག་དཔྱད་ཀྱི་སྤྲོད་ལེན་དག་པ་ཅིག་གིས་ཚོད་བལྟ་འབད་ཡི། གསོག་སྟོར་གྱི་ཚད་འདི་ ལཱ་གི་འབོར་ཚད་དང་གནས་སྡུད་བཞག་ནིའི་དུས་ཡུན་ལུ་བལྟ་སྟེ་ཐག་བཅད། Docker Engine རེ་ལུ་ལག་ཆས་ཚར་རེ་ལག་ལེན་འཐབ་སྟེ་ loopback འདྲེན་ལམ་ 18080–18083 སྟོངམ་བཞག།
 
-[བདེན་དཔྱད་འབད་མི་བཞི་གི་ལག་ཆས་ཕབ་ལེན་འབད](/downloads/iroha-trade-poc.zip)། འདི་ནང་འགོ་བཙུགས་མིའི་ལས་རིམ་དང་ ཐོན་རིམ་ངེས་གཏན་བཟོ་ཡོད་པའི་རྟེན་ཆའི་ཐོ་ཡིག་ དེ་ལས་ Iroha གི་ཐོན་རིམ་གཅིག་ལས་བདེན་དཔྱད་འབད་མི་དང་ཞབས་ཏོག་ལེན་མི་གཉིས་ཆ་རང་བཟོ་ནིའི་བཅོས་ཁ་ཚུ་ཡོད། ཕབ་ལེན་འབད་སའི་སྣོད་ཐོ་ནང་ཡིག་སྣོད་ཀྱི་ཞིབ་དཔྱད་གནས་གོང་བལྟ་ཞིནམ་ལས་ཐུམ་ཁ་ཕྱེ།
+[བདེན་དཔྱད་པ་བཞི་གི་ལག་ཆས་ཕབ་ལེན་འབད](/downloads/iroha-trade-poc.zip)། འདི་ནང་ འགོ་བཙུགས་མིའི་ལས་རིམ་དང་ ཐོན་རིམ་ངེས་གཏན་བཟོ་ཡོད་པའི་ རྟེན་ཆའི་ཐོ་ཡིག་ དེ་ལས་ བཅོས་ཁ་གཉིས་ཡོད། ལག་ཆས་འདི་གིས་ དེའི་བདེན་དཔྱད་པ་དང་ མཁོ་སྤྲོད་པ་ Iroha ཁས་ལེན་ `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` ལས་ བཟོཝ་ཨིནམ་དང་ བདེན་དཔྱད་པ་རེ་རེ་གིས་ ཁས་ལེན་དེའི་ `irohad` རྒྱབ་ལྗོངས་ལས་རིམ་ གཡོག་བཀོལཝ་ཨིན། བཟོ་བསྐྲུན་འདི་ [`iroha3d` གཞི་བསྟུན་](/dz/reference/iroha3d-cli.md) དང་ ཡོངས་འབྲེལ་ས་ཚིགས་འདི་གི་ ལྷག་ལུས་ཚུ་གིས་ ཡིག་ཐོག་ལུ་བཀོད་མི་ ཁས་ལེན་ `c8c872461e92f04325c350cdd952f4276e96f9dc` ལས་ སོ་སོ་ཨིན། ཕབ་ལེན་ཡོད་པའི་ སྣོད་ཐོ་ནང་ལས་ དེ་ བདེན་དཔྱད་འབད་ཞིནམ་ལས་ ཁ་ཕྱེ།
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

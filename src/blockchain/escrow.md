@@ -351,42 +351,51 @@ The JavaScript SDK does not currently expose direct native escrow transaction
 builders. For JavaScript or TypeScript applications that deploy Kotodama
 contracts, compile escrow host calls with the Kotodama compiler.
 
-Native escrow host calls require explicit access hints because the compiler
-cannot derive narrower access sets for opaque escrow ISIs. Use wildcard hints on
-exported entrypoints that call `escrow_*` builtins.
+The compiler generates each entrypoint's access metadata from its
+operations, so the source carries no access hints. Every `kotoage`
+entrypoint names an `authorize(...)` policy. Invoking the entrypoint does
+not grant the ledger permissions that each escrow operation needs; those
+are checked separately.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-For disputes, use `escrow_open_dispute(offer, evidence)` and
-`escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`.
+The other marketplace calls are `ledger::escrow::accept(offer: offer)`,
+`ledger::escrow::mark_payment_sent(offer: offer)`,
+`ledger::escrow::release(offer: offer)`,
+`ledger::escrow::cancel(offer: offer)`,
+`ledger::escrow::open_dispute(offer: offer)`, and
+`ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`.
+`open_offer`, `open_dispute`, and `resolve_dispute` also accept an optional
+`evidence` argument with Norito-encoded evidence hashes. Each call queues
+the matching marketplace ISI, and the lifecycle rules above apply
+unchanged.
 
 ### Kotlin and JVM
 

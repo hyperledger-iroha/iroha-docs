@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 تُنتج إصدارات النشر `dist/NoritoBridge.xcframework` باستخدام `make bridge-xcframework`، الذي يتطلب `SOURCE_DATE_EPOCH` و`NORITO_BRIDGE_OUT_DIR` و`NORITO_BRIDGE_BUILD_DIR` و`NORITO_BRIDGE_ARCHIVE_OUTPUT` و`MOBILE_SDK_CARGO_LOCKFILE`. ويشير `IrohaSwift/Package.swift` إلى الجسر باسم `../dist/NoritoBridge.xcframework`.
+
+لاستخدام جسر منشور بدلًا من ذلك، ثبّت أرشيف `NoritoBridge` المطابق باستخدام أداة التحقق الخاصة بالمستهلك قبل أن يحلّ SwiftPM الحزمة. يتطلب ذلك نسخة نظيفة من الإيداع المُنتِج أو من الإيداع الابن الذي يثبّته آليًا بدقة، ونسخة خارجية للقراءة فقط من ملف `Cargo.lock` الخاص بتلك النسخة، وPython 3.10+، وأدوات سطر الأوامر من Apple، لكنه لا يتطلب سلسلة أدوات Rust الخاصة بالمُنتِج. خذ قيمة SHA-256 للأرشيف والإيداع المُنتِج الكامل من أدلة إصدار موثّقة بشكل مستقل، لا من الملف المنزَّل نفسه:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+يحدّد `IrohaSwift/VERSION` إصدار الحزمة والأرشيف. لم تتم ترقية أول إصدار عام موقّع بعد. راجع [تثبيت NoritoBridge لدى المستهلك](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation).
 
 ## البدء السريع {#quickstart}
 
@@ -172,6 +187,7 @@ let session = try ConnectSession(
 ## المراجع المصدرية {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

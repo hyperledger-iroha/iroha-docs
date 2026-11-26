@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Запуск Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
 
 Мы собрали и проверили комплект на VM с шестью vCPU и 32 GiB RAM оперативной памяти, выполнив несколько тестовых транзакций. Подберите объём хранилища под вашу нагрузку и срок хранения данных. Используйте одну копию комплекта на экземпляр Docker Engine и оставьте свободными порты 18080–18083 на интерфейсе обратной петли.
 
-[Скачайте комплект для четырёх валидаторов](/downloads/iroha-trade-poc.zip). В него входят сценарий запуска, список зависимостей с фиксированными версиями и исправления для сборки валидатора и клиента из одной и той же ревизии Iroha. В каталоге загрузки проверьте контрольную сумму архива и распакуйте его.
+[Скачайте комплект для четырёх валидаторов](/downloads/iroha-trade-poc.zip). В него входят сценарий запуска, зафиксированный список зависимостей и два исправления. Комплект собирает свой валидатор и клиент из коммита Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb`, и каждый валидатор запускает демон `irohad` этого коммита. Эта сборка отличается от коммита `c8c872461e92f04325c350cdd952f4276e96f9dc`, который описывают [справочник по `iroha3d`](/ru/reference/iroha3d-cli.md) и остальная часть этого сайта. В каталоге, содержащем загруженный файл, проверьте его и распакуйте.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

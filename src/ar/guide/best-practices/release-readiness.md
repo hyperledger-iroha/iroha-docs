@@ -1,15 +1,15 @@
 ---
 translation_locale: ar
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # جاهزية الإصدار {#release-readiness}
 
-قبل الترويج لتطبيق Iroha أو تغيير الشبكة، يجب إثبات السلوك في أصغر بيئة يمكن أن تكشف عن المخاطر ذات الصلة، ثم الانتقال من خلال شبكة الاختبار المشتركة وبوابات الإنتاج بشكل متعمد.
+قبل ترقية تطبيق Iroha أو تغيير في الشبكة، جرّبه في أصغر بيئة يمكنها كشف الخطر المعني. عمليات التشغيل على الشبكة المحلية، والاختبارات الانحدارية، وشبكات الاختبار المشتركة، والتدريبات، واختبارات التحمّل هي تشخيصات وليست شروطًا مسبقة للنشر: لا يتطلب إصدار شبكة Iroha تشغيل اختبار انحداري كامل، أو تدريبًا على أربع عُقَد تحقق، أو تشغيل اختبار أعطال لمدة ثابتة مثل اختبار مدته 24 ساعة. انشر من مصدر موقّع وحافظ على حفظ عناصره الناتجة؛ إذ لا يزال سير عمل النشر يُجري فحوصه المسبقة، والتمهيد الموثّق، والتحقق من النهائية والجاهزية. راجع [عقد التحضير لإصدار Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) المثبّت.
 
-## بوابة الشبكة المحلية {#localnet-gate}
+## تشخيصات اختيارية على الشبكة المحلية {#localnet-gate}
 
 - إطلاق شبكة محلية قابلة للتخلص منها بنفس مسار Iroha وأقرب عدد عملي من المحققين.
 - تشغيل اختبارات الوحدة لبناة المعاملات، تحليل الاستعلامات، معالجة الرفض، وتحميل الإعدادات.
@@ -18,7 +18,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment
 
 انظر [إطلاق Iroha 3](/ar/get-started/launch-iroha.md) و [SDK دروس](/ar/guide/tutorials/).
 
-## بوابة الشبكة الاختبارية المشتركة {#shared-testnet-gate}
+## تشخيصات اختيارية على شبكة اختبار مشتركة {#shared-testnet-gate}
 
 - استخدم Taira أو شبكة اختبار مشتركة أخرى لسلوك نقطة النهاية والرسوم وتمويل الحسابات والكمون والبروفات التشغيلية.
 - اجعل كتابة شبكة الاختبار الحية اختيارية حتى لا تعتمد الاختبارات العادية على توفر الشبكة أو تنفق أموال شبكة الاختبار.
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment
 
 راجع [التطوير على SORA Nexus: Taira وMinamoto](/ar/get-started/sora-nexus-dataspaces.md).
 
-## الشبكة الرئيسية أو بوابة الإنتاج {#mainnet-or-production-gate}
+## النشر على الشبكة الرئيسية أو في بيئة الإنتاج {#mainnet-or-production-gate}
 
 - استخدم مواقع توقيع تشفير إنتاجية منفصلة، وتمويلًا، ونطاقات، ومسارات تكوين. لا تروّج لمفاتيح الشبكة التجريبية أو افتراضات خدمة تمويل الشبكة التجريبية.
-- تأكيد السيناريوهات العابرة المطلوبة SDK مع [مصفوفة التوافق](/ar/reference/compatibility-matrix.md). قم بشكل منفصل بتثبيت واختبار CLI الدقيق، والنسخة الثنائية لنظير الشبكة، والتكوين، وإصدار الشبكة المستخدم في النشر.
+- ثبّت الإصدارات الدقيقة من CLI وملف العقدة التنفيذي والتكوين والمصدر الموقّع المستخدمة في النشر. استخدم [مصفوفة التوافق](/ar/reference/compatibility-matrix.md) لتشخيصات اختيارية بين SDK.
 - راجع الأذونات، رعاية الرسوم، حدود المعدل، المراقبة، حالة النسخ الاحتياطي، ومعايير التراجع قبل نافذة الإصدار.
 - يتطلب خطة مكتوبة للمعاملات أو الهجرة للكتابات عالية التأثير.
 

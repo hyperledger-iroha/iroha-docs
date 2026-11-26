@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha interroge l'état du grand livre blockchain sans le modifier. Le modèle de données actuel expose deux grandes formes de requêtes :
 
 - requêtes singulières, qui renvoient un objet ou une valeur
-- requêtes itérables, qui renvoient un flux ou une collection et peuvent être combinées avec le filtrage, le tri, la projection et la pagination lorsque le type de requête le prend en charge
+- **requêtes itérables**, qui renvoient des lots d'éléments entiers
 
 Utilisez les constructeurs typés SDK ou le CLI au lieu de construire manuellement des conteneurs de données de requête. Les noms ci-dessous sont les types de requête actuellement exposés par `iroha_data_model::query`.
+
+Pour les listes d'application, utilisez les [requêtes de collection Torii](/fr/cookbook/query-ledger-state.md), qui offrent le filtrage, le tri, la sélection de champs, les agrégats et la pagination par curseur. Le `POST /v1/query` signé admet les requêtes singulières et dix démarrages itérables. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` et `FindAssetEscrowsByAssetDefinitionV1` exigent le mode curseur éphémère, qui renvoie le premier lot sans continuation. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` et `FindAssetFiLinkV1` admettent aussi les curseurs stockés. Ces dix requêtes exigent toutes le prédicat qui correspond à tout, un comptage borné, un décalage nul et aucun tri par métadonnées. Torii refuse toute autre forme itérable avec HTTP 400 `query_validation_failed` et un message qui commence par `signed_query_shape_not_admitted`, nomme la requête et liste les points de terminaison de collection. Le catalogue ci-dessous couvre aussi les requêtes utilisées par l'exécution sur la chaîne ; la présence d'une requête ici ne signifie pas que le `/v1/query` signé l'admet.
 
 ## Exécution et configuration logicielle {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Les requêtes d'entiercement inspectent les enregistrements créés par [séques
 
 ## Filtrage et pagination {#filtering-and-pagination}
 
-Les requêtes itérables peuvent exposer le support des prédicats et des sélecteurs. Utilisez des filtres typés spécifiques à la requête à partir du SDK afin que l'entrée du filtre corresponde au type de sortie de la requête. Pour les grands ensembles de résultats, utilisez des paramètres de requête tels que cursor et limit au lieu de récupérer toutes les lignes à la fois.
+Utilisez les constructeurs SDK de collection ou les commandes `list` du CLI pour filtrer, trier, sélectionner des champs et suivre les curseurs de liste. Les requêtes itérables signées renvoient des éléments entiers : leur sélecteur a une seule disposition sans données et ne projette jamais. L'enveloppe de rédaction JSON rejette les paramètres inconnus, y compris `ids_projection`, `lane_id` et `dsid`. Un curseur stocké ne vit que dans le processus Torii qui a servi la première requête ; envoyez donc chaque continuation à cette même instance jusqu'à ce qu'il ne reste plus de curseur. Après un redémarrage ou un basculement, relancez la requête.

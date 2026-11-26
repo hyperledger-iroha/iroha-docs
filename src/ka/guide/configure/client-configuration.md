@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` ირჩევს ჯაჭვს, რომელშიც შედის წარმოდგენილი ოპერაციები.
 - `network_id` არის გენეზისიდან მიღებული ქსელური იდენტობა, რომელსაც ყოველი ხელმოწერილი მოთხოვნა ებმის. დააკონფიგურირეთ ზუსტად ერთი: `network_id` ან `network_id_file`; კვანძი მნიშვნელობას `GET /v1/accounts/capabilities`-ზე აქვეყნებს.
 - `torii_url` პუნქტები ქსელის კვანძზე Torii HTTP API.
-- `[account].chain_discriminant` ირჩევს ქსელის I105 ანგარიშის პრეფიქსს. საჯარო ქსელებში მის ნაცვლად შეიძლება `[account].profile = "taira"` ან `"minamoto"` გამოიყენოთ. ამ ორი მიდგომიდან ერთი სავალდებულოა; თავად კანონიკური `AccountId` დომენს არ შეიცავს.
+- `[account].chain_discriminant` ქსელის I105 ანგარიშის პრეფიქსს ირჩევს. საჯარო ქსელებს ამის ნაცვლად შეუძლიათ გამოიყენონ `[account].profile = "taira"` ან `"minamoto"`. ამ ორიდან ერთი სავალდებულოა, ხოლო თუ ორივე მითითებულია, ისინი ერთმანეთს უნდა ემთხვეოდეს. თავად კანონიკური `AccountId` დომენს არ შეიცავს.
 - `[account].public_key` და `[account].private_key` ტრანზაქციების ხელმოწერისთვის გამოიყენება; `private_key_file`-ს შეუძლია `private_key` ჩაანაცვლოს.
 
 ანგარიში უკვე უნდა არსებობდეს ჯაჭვზე. დეფოლტური ადგილობრივი ქსელისათვის ეს ხორციელდება ბუნდლირებული ბლოკჩეინის გენეზისის ტექნიკური მანიფესტით.

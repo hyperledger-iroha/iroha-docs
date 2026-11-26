@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 Iroha 查询可以读取账本状态而不对其进行更改。当前数据模型公开两种主要查询形式：
 
 - **单项查询**：返回一个对象或一个值
-- **可迭代查询**：返回数据流或集合；如果查询类型支持，还可以结合筛选、排序、投影和分页
+- **可迭代查询**：返回由完整条目组成的批次
 
 请使用 SDK 的强类型构建器或 CLI，不要手动构造查询封装。以下名称是 `iroha_data_model::query` 当前公开的查询类型。
+
+对于应用中的列表，请使用 [Torii 集合查询](/zh-hans/cookbook/query-ledger-state.md)，它们提供筛选、排序、字段选择、聚合和游标分页。已签名的 `POST /v1/query` 接受单项查询以及十种可迭代查询的起始请求。`FindPeers`、`FindAssetFiTransferReceiptV1`、`FindAssetFiContextV1` 和 `FindAssetEscrowsByAssetDefinitionV1` 要求使用临时游标模式，该模式只返回第一批结果，不提供续接。`FindAccountIds`、`FindTriggers`、`FindActiveTriggerIds`、`FindAssetUidPoliciesV1`、`FindAssetUidEnrollmentV1` 和 `FindAssetFiLinkV1` 还接受存储游标。这十种查询都要求使用全匹配谓词、有界计数和零偏移量，且不按元数据排序。对于其他任何可迭代查询形式，Torii 都会以 HTTP 400 `query_validation_failed` 拒绝，并返回一条以 `signed_query_shape_not_admitted` 开头的消息，其中会指明该查询并列出集合端点。下方目录还涵盖链上执行所使用的查询；某个查询出现在此处，并不意味着已签名的 `/v1/query` 接受它。
 
 ## 运行时与配置 {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Iroha 查询可以读取账本状态而不对其进行更改。当前数据模�
 
 ## 筛选与分页 {#filtering-and-pagination}
 
-可迭代查询可以提供谓词和选择器支持。请使用 SDK 中针对具体查询的强类型筛选器，确保筛选输入与查询输出类型匹配。对于大型结果集，请使用游标和限制等查询参数，而不要一次提取所有数据行。
+使用集合 SDK 构建器或 CLI `list` 命令来筛选、排序、选择字段并跟随列表游标。已签名的可迭代查询返回完整条目：其选择器只有一种不含数据的布局，并且从不进行投影。JSON 编写封装会拒绝未知参数，包括 `ids_projection`、`lane_id` 和 `dsid`。存储游标仅存在于处理首个请求的 Torii 进程中，因此请将每个续接请求发送到同一实例，直到不再返回游标；重启或故障转移之后，请重新开始查询。

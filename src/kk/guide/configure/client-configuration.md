@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` жіберілген транзакциялардың қай тізбекке жататынын таңдайды.
 - `network_id` — әр қол қойылған сұрау байланатын, генезистен туындайтын желілік сәйкестік. `network_id` не `network_id_file` параметрінің дәл біреуін баптаңыз; түйін мәнді `GET /v1/accounts/capabilities` арқылы жариялайды.
 - `torii_url` желідегі әріптес Torii HTTP API көрсетеді.
-- `[account].chain_discriminant` желінің I105 есептік жазба префиксін таңдайды. Ашық желілер оның орнына `[account].profile = "taira"` не `"minamoto"` пайдалана алады. Осы екі тәсілдің бірі міндетті; канондық `AccountId` өзі доменсіз.
+- `[account].chain_discriminant` желінің I105 есептік жазба префиксін таңдайды. Ашық желілер оның орнына `[account].profile = "taira"` не `"minamoto"` пайдалана алады. Осы екеуінің бірі міндетті, ал екеуі де берілсе, олар бір-біріне сәйкес келуі керек. Канондық `AccountId` өзі доменсіз.
 - `[account].public_key` және `[account].private_key` транзакцияларға қол қоюға қолданылады; `private_key_file` параметрі `private_key` орнына беріле алады.
 
 Аккаунт қазірдің өзінде блокчейнде болуы керек. Әдепкі жергілікті желі үшін бұл жинақталған блокчейн генезисінің техникалық манифесті арқылы жүзеге асырылады.

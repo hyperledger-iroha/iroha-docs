@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # 過濾器 {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: nllb-200-ct2
 |`Configuration`|鏈上配置事件|
 |`Executor`|執行階段執行器事件|
 |`Proof`|證明驗證生命週期事件|
-|`Confidential`|機密資產事件|
 |`VerifyingKey`|驗證金鑰登記事件|
 |`RuntimeUpgrade`|執行階段升級事件|
 |`Soradns`|解決目錄管理事件|
 |`Sorafs`|SoraFS 門戶合規事件|
+| `Musubi` | Musubi 套件註冊表和歸檔生命週期事件 |
 |`SpaceDirectory`|空間目錄表現生命週期事件|
 |`Escrow`|透明的本地資產託管生命週期事件 |
-|`Offline`|線下結算活動|
 |`Oracle`|Oracle的源事件|
 |`Social`|病毒激勵活動|
 |`Bridge`|橋樑活動|
-|`Governance`|管理功能啟用時的治理事件 |
+| `Governance` | 治理生命週期事件 |
+| `GameSession` | 原生競賽事件，可限定為單場競賽 |
+| `Sccp` | SCCP 跨鏈事件 |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load 執行事件，可限定為單個收據摘要 |
+| `Bond` | 原生債券服務事件，可限定為單一債券 |
 
 大多數具體篩選器還允許可選的 ID 匹配器和事件設定面具.例如,資產過濾器可以匹配一個資產或一類資產事件,而觸發器過濾器則可以匹配觸發器 ID 和觸發事件集.
 

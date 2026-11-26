@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # أفضل الممارسات {#best-practices}
 
@@ -29,7 +29,7 @@ translation_engine: bing-translator-llm
 - نمذج حالة دفتر الأستاذ الدائم لسلسلة الكتل عن قصد. لا تستخدم البيانات الوصفية كمكب للبيانات الكبيرة أو الخاصة أو عالية التغير.
 - قدّم المعاملات من خلال سير العمل المتكافئ الذي يمكنه التعامل مع الرفض والانتهاء والمحاولات المتكررة والحالة المؤجلة.
 - فضل الأذونات الضيقة، والحسابات التقنية المخصصة، وكتيبات التشغيل العملية الواضحة على الوصول الإداري الواسع.
-- قم بإثبات السلوك على شبكة محلية قابلة للتصرف أولاً، ثم تدرب على Taira أو شبكة اختبار مشتركة أخرى قبل أي عملية على الشبكة الرئيسية.
+- استخدم شبكات محلية مؤقتة وشبكات اختبار مشتركة لإجراء تشخيصات اختيارية. لا تُعدّ عمليات الاختبار الانحداري الكاملة والتدريبات وفترات اختبار التحمّل شروطًا مسبقة للنشر؛ لكن حفظ المصدر الموقّع وفحوص سير عمل النشر نفسه تظل سارية.
 
 ## المراجع ذات الصلة {#related-references}
 

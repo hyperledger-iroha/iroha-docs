@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 ထုတ်ဝေရေး build များသည် `make bridge-xcframework` ဖြင့် `dist/NoritoBridge.xcframework` ကို ထုတ်လုပ်ပြီး ၎င်းအတွက် `SOURCE_DATE_EPOCH`၊ `NORITO_BRIDGE_OUT_DIR`၊ `NORITO_BRIDGE_BUILD_DIR`၊ `NORITO_BRIDGE_ARCHIVE_OUTPUT` နှင့် `MOBILE_SDK_CARGO_LOCKFILE` လိုအပ်သည်။ `IrohaSwift/Package.swift` သည် bridge ကို `../dist/NoritoBridge.xcframework` အဖြစ် ရည်ညွှန်းသည်။
+
+ယင်းအစား ထုတ်ဝေထားသော bridge ကို သုံးလိုပါက SwiftPM က package ကို မဖြေရှင်းမီ ကိုက်ညီသော `NoritoBridge` archive ကို consumer verifier ဖြင့် ထည့်သွင်းပါ။ ၎င်းအတွက် ထုတ်လုပ်သည့် commit သို့မဟုတ် ၎င်း၏ စက်ပိုင်းဆိုင်ရာ pin child အတိအကျ၏ သန့်ရှင်းသော checkout၊ ထို checkout ၏ `Cargo.lock` ကို ဖတ်ရှုရန်သာ ခွင့်ပြုထားသော ပြင်ပမိတ္တူ၊ Python 3.10+ နှင့် Apple command-line ကိရိယာများ လိုအပ်သော်လည်း ထုတ်လုပ်သူ၏ Rust toolchain မလိုအပ်ပါ။ Archive ၏ SHA-256 နှင့် ထုတ်လုပ်သည့် commit အပြည့်အစုံကို ဒေါင်းလုဒ်ဖိုင်ကိုယ်တိုင်မှ မဟုတ်ဘဲ သီးခြား အထောက်အထားစစ်ဆေးထားသော ထုတ်ဝေမှု အထောက်အထားမှ ယူပါ:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` သည် package နှင့် archive ဗားရှင်းကို သတ်မှတ်သည်။ ပထမဆုံး လက်မှတ်ထိုးထားသော အများသုံး ထုတ်ဝေမှုကို မထုတ်ပြန်ရသေးပါ။ [NoritoBridge consumer ထည့်သွင်းခြင်း](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) ကို ကြည့်ပါ။
 
 ## အမြန်စတင်ခြင်း {#quickstart}
 
@@ -172,6 +187,7 @@ Swift အရင်းအမြစ်မှာ လက်ရှိတွင်:
 ## အရင်းအမြစ် ကိုးကားချက်များ {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

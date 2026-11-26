@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm+reviewed-delta
 ---
 # השקה Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translat
 
 בנינו ובדקנו את הערכה על VM עם שישה vCPUs ו-32 GiB RAM בעזרת כמה עסקאות סינתטיות. כוונן את גודל האחסון עבור העומס והתקופת השמירה שלך. השתמש בעותק אחד של הערכה לכל מנוע Docker ותשמור על פורטים 18080–18083 זמינים.
 
-[הורד את ערכת הארבעה-מאמתים](/downloads/iroha-trade-poc.zip). זה כולל את הפעלן, רשימת תלות נעולה ואת התיקונים המשמשים לבניית המאמת והלקוח מאותה גרסת Iroha שנקבעה. מתוך התיקייה שמכילה את ההורדה, אמת ופרוס אותה.
+[הורידו את ערכת ארבעת המאמתים](/downloads/iroha-trade-poc.zip). היא כוללת את המפעיל, רשימת תלויות נעולה ושני טלאים. הערכה בונה את המאמת ואת הלקוח שלה מה־commit `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` של Iroha, וכל מאמת מריץ את דמון ה־`irohad` של אותו commit. בנייה זו נפרדת מה־commit `c8c872461e92f04325c350cdd952f4276e96f9dc`, שאותו מתעדים [המדריך ל־`iroha3d`](/he/reference/iroha3d-cli.md) ושאר האתר. מתוך התיקייה שמכילה את הקובץ שהורד, אמתו אותו ופרסו אותו.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

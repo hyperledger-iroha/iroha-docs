@@ -1,15 +1,15 @@
 ---
 translation_locale: he
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-source-title-amendment
+translation_engine: nllb-200-ct2+reviewed-source-title-amendment+reviewed-delta
 ---
 # מוכן לשחרר {#release-readiness}
 
-לפני קידום יישום Iroha או שינוי רשת, להוכיח את ההתנהגות בסביבה הקטנה ביותר שיכולה לחשוף את הסיכון הרלוונטי, ולאחר מכן לעבור באמצעות רשת ניסוי משותפת ושער הייצור במכוון.
+לפני קידום יישום Iroha או שינוי ברשת, תרגלו אותו בסביבה הקטנה ביותר שיכולה לחשוף את הסיכון הרלוונטי. הרצות ברשת מקומית, רגרסיה, רשת בדיקה משותפת, חזרות ובדיקות עומס ממושכות הן אבחונים, ולא תנאים מוקדמים לפריסה: שחרור של רשת Iroha אינו מחייב הרצת רגרסיה מלאה, חזרה עם ארבעה מאמתים או הרצת תקלות לפרק זמן קבוע, כגון בדיקה של 24 שעות. פרסו ממקור חתום ושמרו על המשמורת של התוצרים שלו; תהליך הפריסה עדיין מריץ את הבדיקות המקדימות, האתחול המאומת, בדיקות הסופיות ובדיקות המוכנות שלו. ראו את [חוזה ההכנה לשחרור של Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) המקובע.
 
-## שער רשת מקומית {#localnet-gate}
+## אבחון אופציונלי ברשת מקומית {#localnet-gate}
 
 - הפעילו רשת מקומית חד־פעמית עם אותו נתיב Iroha ועם המספר המעשי הקרוב ביותר של מאמתים.
 - תפעילו בדיקות יחידות לבניית עסקאות, לנתח שאילת, ניהול דחייה, וטעינת הגדרות.
@@ -18,7 +18,7 @@ translation_engine: nllb-200-ct2+reviewed-source-title-amendment
 
 ראו [שיגור Iroha 3](/he/get-started/launch-iroha.md) ו [SDK הדרכים ](/he/guide/tutorials/).
 
-## שער טסטנט משותף {#shared-testnet-gate}
+## אבחון אופציונלי ברשת בדיקה משותפת {#shared-testnet-gate}
 
 - השתמש Taira או רשת בדיקה משותפת אחרת לתנהגות נקודת הסיום, דמי, מימון חשבון, איחור, וניסויים מבצעיים.
 - Keep live testnet כותב opt-in כך שפעולות הבדיקה הרגילות לא תלויות בת זמינות הרשת או בהוצאה של כספי רשת הבדיקה.
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2+reviewed-source-title-amendment
 
 ראו [פיתוח על SORA Nexus: Taira ו־Minamoto](/he/get-started/sora-nexus-dataspaces.md).
 
-## רשת הראשית או שער הייצור {#mainnet-or-production-gate}
+## פריסה ברשת הראשית או בסביבת ייצור {#mainnet-or-production-gate}
 
 - השתמשו בחותמי ייצור, מימון, דומיינים ונתיבי תצורה נפרדים. אל תקדמו מפתחות של רשת בדיקה או הנחות המבוססות על הברז.
-- אישר את הסצנות הנדרשות בין SDK ל- [ מתריסת התאימות ](/he/reference/compatibility-matrix.md). לחץ ולבדוק בנפרד את ה- CLI המדויק, בינרי הדוגמאות, ההשפנה והשידור לרשת המשמשים על ידי הפעלת.
+- קבעו את הגרסאות המדויקות של CLI, קובץ הצומת הבינרי, התצורה וקוד המקור החתום המשמשים בפריסה. השתמשו ב[מטריצת התאימות](/he/reference/compatibility-matrix.md) לאבחון אופציונלי בין SDK.
 - רשיונות ביקורת, תמיכה בתשלום, גבולות שיעור, מעקב, מצב גיבוי וקריטריונים לאחזור לפני חלון השחרור.
 - נדרש תוכנית עסקה כתובה או מיגרציה עבור רשומות בעלות השפעה גבוהה.
 

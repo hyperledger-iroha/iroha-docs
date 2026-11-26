@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Маршруты обновления во время выполнения являются инструкторами по сборке, аутентифицированными оператором. Успешный ответ на предложение, активацию или отмену возвращает `tx_instructions`; это не выполняет обновление. Отправьте этот пакет через обычную подписанную транзакцию и путь управления. Закрепленные методы Python `propose_runtime_upgrade`, `activate_runtime_upgrade` и `cancel_runtime_upgrade` в настоящее время выполняют обычные запросы вместо применения `OperatorSigningContext` клиента, поэтому этот учебник не представляет их как рабочий поток оператора.
+Сеть изменяет свою среду выполнения через наборы изменений, которые планирует Парламент SORA. Клиент подписывает эти операторские запросы своим `OperatorSigningContext`. Вызовы получения списка и сведений о выпуске возвращают отчёты. Вызовы предложения, отмены и аттестации лишь подготавливают инструкции: подпишите и отправьте возвращённые `tx_instructions` в отдельной транзакции.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Подпись оператора не предоставляет никаких разрешений в блокчейне. Транзакции предложения требуется `CanProposeRuntimeChangeSet`, а зафиксированная `runtime_upgrade_policy_v1` задаёт срок её уведомления. Одобренному предложению требуется пороговое число доверенных подписантов, указанное в зафиксированной `runtime_provenance_policy_v1`. Чтобы требовать одобрения для каждого предложения, необходимо также активировать инструкцию одобренного предложения и ограничить базовое предложение. Узел аттестует только тот последующий выбор, который исполняет его выпуск, и только пока его ключ входит в комитет. Вызова активации нет. На эффективной высоте активация требует действительных аттестаций от всего текущего комитета, истечения срока уведомления и поддерживаемых переходов, которые по-прежнему применимы к текущему выбору и сохраняют действующие обязательства; в противном случае набор изменений утрачивает силу. Узел останавливается перед исполнением блока, если его выпуск не может исполнить итоговый выбор.
 
 ## Статус, консенсус и телеметрия сети {#status-consensus-and-network-telemetry}
 

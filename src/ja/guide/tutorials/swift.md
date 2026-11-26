@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 リリースビルドでは、`make bridge-xcframework` で `dist/NoritoBridge.xcframework` を生成します。これには `SOURCE_DATE_EPOCH`、`NORITO_BRIDGE_OUT_DIR`、`NORITO_BRIDGE_BUILD_DIR`、`NORITO_BRIDGE_ARCHIVE_OUTPUT`、`MOBILE_SDK_CARGO_LOCKFILE` が必要です。`IrohaSwift/Package.swift` はブリッジを `../dist/NoritoBridge.xcframework` として参照します。
+
+代わりに公開済みのブリッジを利用する場合は、SwiftPM がパッケージを解決する前に、対応する `NoritoBridge` アーカイブをコンシューマー検証ツールでインストールします。これには、生成元コミットまたはその正確な機械的ピン子コミットのクリーンなチェックアウト、そのチェックアウトの `Cargo.lock` の外部読み取り専用コピー、Python 3.10 以降、Apple のコマンドラインツールが必要ですが、生成側の Rust ツールチェーンは不要です。アーカイブの SHA-256 と生成元コミットの完全な値は、ダウンロード自体からではなく、独立して認証されたリリースの証拠から取得してください:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` はパッケージとアーカイブのバージョンを設定します。最初の署名付き公開リリースはまだ昇格されていません。[NoritoBridge のコンシューマー向けインストール](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation)を参照してください。
 
 ## クイックスタート {#quickstart}
 
@@ -172,6 +187,7 @@ let session = try ConnectSession(
 ## 参考文献 {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

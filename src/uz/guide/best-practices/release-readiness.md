@@ -1,15 +1,15 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Chiqarishga tayyorgarlik {#release-readiness}
 
-Iroha ilovasini yoki tarmoq o'zgarishini ilgari surishdan oldin, tegishli xavfni ochib beradigan eng kichik muhitda xulq-atvorni isbotlang, so'ngra ulashilgan testnet va ishlab chiqarish darvozalari orqali ongli tarzda harakat qiling.
+Iroha ilovasi yoki tarmoq o‘zgarishini keyingi bosqichga o‘tkazishdan oldin uni tegishli xavfni ochib bera oladigan eng kichik muhitda sinab ko‘ring. Mahalliy tarmoq, regressiya, umumiy sinov tarmog‘i, mashq va uzoq muddatli sinovlar diagnostikadir, joylashtirish uchun majburiy shartlar emas: Iroha tarmog‘ini reliz qilish to‘liq regressiya sinovini, to‘rt validatorli mashqni yoki 24 soatlik sinov kabi belgilangan muddatli nosozlik sinovini talab qilmaydi. Imzolangan manbadan joylashtiring va uning artefaktlarini saqlashni ta’minlang; joylashtirish ish jarayoni baribir o‘zining dastlabki tekshiruvi, autentifikatsiya qilingan ishga tushirish, yakuniylik va tayyorlik tekshiruvlarini bajaradi. Mahkamlangan [Taira relizga tayyorlash shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ga qarang.
 
-## Localnet Shlyuzi {#localnet-gate}
+## Ixtiyoriy mahalliy tarmoq diagnostikasi {#localnet-gate}
 
 - Vaqtinchalik mahalliy tarmoqni ayni Iroha yo‘nalishi va amalda imkon qadar yaqin tasdiqlovchilar soni bilan ishga tushiring.
 - Tranzaksiya tuzuvchilari, so'rovni tahlil qilish, rad etishni boshqarish va konfiguratsiyani yuklash uchun birlik testlarini ishga tushiring.
@@ -18,7 +18,7 @@ Iroha ilovasini yoki tarmoq o'zgarishini ilgari surishdan oldin, tegishli xavfni
 
 Buni [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) va [SDK Darsliklar](/uz/guide/tutorials/) ko‘ring.
 
-## Ulashilgan Testnet Darvoza {#shared-testnet-gate}
+## Umumiy sinov tarmog‘ida ixtiyoriy diagnostika {#shared-testnet-gate}
 
 - Ulanish nuqtasining ishlashi, to‘lovlar, hisobni mablag‘ bilan ta’minlash, kechikish va amaliy mashqlar uchun Taira yoki boshqa umumiy test tarmog‘idan foydalaning.
 - Jonli testnet yozuvlarini ixtiyoriy qilganda, odatiy test ishlari tarmoq mavjudligiga bog‘liq bo‘lmaydi yoki testnet mablag‘larini sarflamaydi.
@@ -27,10 +27,10 @@ Buni [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) va [SDK Darslikl
 
 [SORA Nexus ustida ishlab chiqish: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md) bo‘limiga qarang.
 
-## Asosiy tarmoq yoki Ishlab chiqarish eshigi {#mainnet-or-production-gate}
+## Asosiy tarmoqqa yoki ishlab chiqarish muhitiga joylashtirish {#mainnet-or-production-gate}
 
 - Ishlab chiqarish uchun alohida imzolovchilar, mablag‘lar, domenlar va konfiguratsiya yo‘llaridan foydalaning. Sinov tarmog‘i kalitlari yoki kran haqidagi taxminlarni ishlab chiqarishga ko‘chirmang.
-- Zarur SDK o‘rtasidagi ssenariylarni [Moslik matritsasi](/uz/reference/compatibility-matrix.md) yordamida tasdiqlang. Joylashtirishda ishlatiladigan aniq CLI, tugun ikkilik fayli, konfiguratsiya va tarmoq relizini alohida mahkamlang va sinang.
+- Joylashtirishda ishlatiladigan aniq CLI, tugun binari, konfiguratsiya va imzolangan manbani mahkamlang. SDK’lar orasidagi ixtiyoriy diagnostika uchun [Moslik matritsasi](/uz/reference/compatibility-matrix.md) dan foydalaning.
 - Chiqarish oynasidan oldin ruxsatlarni, to‘lov homiyligini, stavka cheklovlarini, monitoringni, zaxira holatini va qaytarish mezonlarini ko‘rib chiqing.
 - Yuqori ta’sirga ega yozuvlar uchun yozma tranzaksiya yoki migratsiya rejasini talab qiling.
 

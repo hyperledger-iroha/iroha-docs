@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # ማጣሪያዎች {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: bing-translator-llm
 |`Configuration`|በሰንሰለት ላይ የውቅረት ክስተቶች|
 |`Executor`|የሶፍትዌር ማስፈጸሚያ አካባቢ አስፈፃሚ ክስተቶች|
 |`Proof`|የማረጋገጫ ማረጋገጫ የሕይወት ዑደት ክስተቶች|
-|`Confidential`|ሚስጥራዊ የንብረት ክስተቶች|
 |`VerifyingKey`|የማረጋገጫ ቁልፍ የመመዝገቢያ ክስተቶች|
 |`RuntimeUpgrade`|የሶፍትዌር ማስፈጸሚያ አካባቢ አሻሽል ክስተቶች|
 |`Soradns`|የማውጫ አስተዳደር ክስተቶችን ይፍቱ|
 |`Sorafs`|SoraFS የጌትዌይ ተገዢነት ክስተቶች|
+| `Musubi` | የMusubi ጥቅል መዝገብ እና የማህደር የሕይወት ዑደት ክስተቶች |
 |`SpaceDirectory`|የጠፈር ማውጫ ቴክኒካዊ አንጸባራቂ የሕይወት ዑደት ክስተቶች|
 |`Escrow`|ግልጽ ቤተኛ ንብረት escrow የሕይወት ዑደት ክስተቶች|
-|`Offline`|ከመስመር ውጭ የፋይናንስ ግብይት ማጠናቀቂያ ክስተቶች|
 |`Oracle`|Oracle ምግብ ክስተቶች|
 |`Social`|የቫይረስ ማበረታቻ ዝግጅቶች|
 |`Bridge`|የድልድይ ክስተቶች|
-|`Governance`|የአስተዳደር ባህሪው ሲነቃ የአስተዳደር ክስተቶች|
+| `Governance` | የአስተዳደር የሕይወት ዑደት ክስተቶች |
+| `GameSession` | የቤተኛ ውድድር ክስተቶች፣ እንደ አማራጭ ለአንድ ውድድር |
+| `Sccp` | የSCCP ሰንሰለት ተሻጋሪ ክስተቶች |
+| `KagemushaLoadCommitted` | የKAGEMUSHA የእሴት መጫኛ (Load) አፈጻጸም ክስተቶች፣ እንደ አማራጭ ለአንድ የደረሰኝ ዳይጀስት |
+| `Bond` | የቤተኛ ቦንድ አገልግሎት ክስተቶች፣ እንደ አማራጭ ለአንድ ቦንድ |
 
 አብዛኛዎቹ የኮንክሪት ማጣሪያዎች አማራጭ መታወቂያ ተዛማጅ እና በክስተት የተቀመጠ ጭንብል ይፈቅዳሉ። ለምሳሌ፣ የንብረት ማጣሪያ ከአንድ ንብረት ወይም ከአንድ የንብረት ክስተቶች ክፍል ጋር ሊዛመድ ይችላል፣ ቀስቅሴ ማጣሪያ ደግሞ ቀስቅሴ መታወቂያ እና ቀስቅሴ ክስተት ስብስብ ጋር ሊዛመድ ይችላል።
 

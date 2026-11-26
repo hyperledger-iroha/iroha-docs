@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 እዚህ ሁሉንም Iroha ተዛማጅ አካላት ፍቺዎችን ማግኘት ይችላሉ።
 
 - [የአውታረ መረብ አቻ](#peer)
+- [የውሂብ ቦታ](#data-space)
+- [መስመር](#lane)
 - [ንብረት](#asset)
 - [የባይዛንታይን ስህተት-መቻቻል (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha አካላት](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 ሌሎች blockchains እንደ ኖድ ወይም አረጋጋጭ ተመሳሳይ ጽንሰ-ሐሳብ ሊያመለክቱ ይችላሉ።
 
 የአውታረ መረብ አቻ በአስተናጋጅ ስርዓቱ ላይ ሂደት ሊሆን ይችላል። እንዲሁም በ Docker ኮንቴይነር እና በ Kubernetes ፖድ ውስጥ ሊካተት ይችላል።
+
+## የውሂብ ቦታ {#data-space}
+
+የውሂብ ቦታ ለአንድ ተቋም ወይም መተግበሪያ ሁኔታ፣ ሥልጣን፣ አስተዳደር፣ የግላዊነት እና የመዳረሻ ፖሊሲ እንዲሁም መተግበሪያዎች የሚያገለግል የSORA Nexus አካባቢ ነው። `DataSpaceId` ይለየዋል፤ የውሂብ ቦታ ካታሎጉ (`[[nexus.dataspace_catalog]]`) ደግሞ ይገልጸዋል። መስመሮች የውሂብ ቦታ ካታሎግ ግቤቶችን ይጠቅሳሉ፤ ነገር ግን ፈጽሞ አይፈጥሯቸውም።
+
+የውሂብ ቦታ እና [መስመሮቹ](#lane) የተለያዩ ናቸው፦ ብዙ መስመሮች አንድ የውሂብ ቦታን ሊያገለግሉ ይችላሉ፤ መስመር መጨመርም የውሂብ ቦታ አይፈጥርም። ለምሳሌ [ነባሪው የSORA Nexus ውቅር](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) `core`፣ `governance` እና `zk` መስመሮችን ለ`universal` የውሂብ ቦታ ይመድባል።
+
+ለብቻው የተፈረመ የውሂብ ቦታ ሥር የራሱ የተፈረመ ጀነሲስ፣ ሁኔታ (State)፣ የጋራ መግባባት ኢንስታንስ እና የአካባቢ መጨረሻነት ያለው የተለየ የአፈጻጸም ወሰን ነው። የውሂብ ቦታ ካታሎግ ግቤት በራሱ እንዲህ ያለ ሥር አይፈጥርም። [የባለብዙ መስመር የጋራ መግባባት](/am/blockchain/consensus.md#multilane-consensus)ን ይመልከቱ።
+
+## መስመር {#lane}
+
+መስመር የአንድ [የውሂብ ቦታ](#data-space) የመንገድ ምርጫ፣ የማሰራጨት እና የማረጋገጥ ዘዴ ነው። የመስመር ካታሎጉ (`[[nexus.lane_catalog]]`) መስመሮችን ይገልጻል። በእያንዳንዱ መስመር `LaneConfig` ውስጥ `id` የመስመሩ `LaneId` ሲሆን `dataspace_id` ደግሞ የውሂብ ቦታው `DataSpaceId` ነው። በአንድ የውሂብ ቦታ አንድ መስመር ባለው ማሰማራት ውስጥ እንኳ ሁለቱ መታወቂያዎች እርስ በርስ ሊተካኩ አይችሉም።
+
+ዓለም አቀፉ ሰንሰለት መስመር `0`ን በቀጥታ በቅደም ተከተል ያስቀምጣል፤ ሌሎች ንቁ ይፋዊ መስመሮች ዓለም አቀፉ ሰንሰለት የሚያዋህዳቸውን እና በጋራ ሁኔታ ላይ የሚያስፈጽማቸውን ቅደም ተከተል ያላቸው ስብስቦች ያረጋግጣሉ። የመስመር ሰርተፊኬት ሁኔታን (State) አይቀይርም፤ የሁኔታ መጨረሻነትም አይደለም። [የባለብዙ መስመር የጋራ መግባባት](/am/blockchain/consensus.md#multilane-consensus)ን ይመልከቱ።
 
 ## ንብረት {#asset}
 

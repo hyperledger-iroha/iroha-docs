@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-مسارات ترقية وقت التشغيل هي لبنّاء تعليمات يتم التحقق من هوية المشغل فيها. يسترجع الرد الناجح للاقتراح أو التفعيل أو الإلغاء `tx_instructions`؛ ولكنه لا ينفذ الترقية. قدم هذه الحزمة من خلال مسار المعاملة الموقعة والحوكمة المعتاد. الطرق المثبتة Python، `propose_runtime_upgrade`، `activate_runtime_upgrade`، و `cancel_runtime_upgrade` تقوم حاليا بإصدار طلبات عادية بدلاً من تطبيق `OperatorSigningContext` الخاص بالعميل، لذلك لا يقدم هذا الدليل هذه الطرق كجزء من سير تشغيل عامل عملي.
+تغيّر الشبكة بيئة التشغيل الخاصة بها عبر مجموعات تغييرات يجدولها برلمان SORA. يوقّع العميل طلبات المشغّل هذه باستخدام `OperatorSigningContext` الخاص به. تُعيد استدعاءات عرض القائمة والإصدارات تقارير. أما استدعاءات الاقتراح والإلغاء والشهادة فتقتصر على صياغة مسودات التعليمات: وقّع `tx_instructions` المُعادة وأرسلها في معاملة منفصلة.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+لا يمنح توقيع المشغّل أي إذن على السلسلة. تحتاج معاملة الاقتراح إلى `CanProposeRuntimeChangeSet`، وتحدّد السياسة `runtime_upgrade_policy_v1` المثبّتة في السجل فترة الإشعار الخاصة به. ويحتاج الاقتراح المؤيَّد إلى الحد الأدنى من الموقّعين الموثوقين الذي تحدّده السياسة `runtime_provenance_policy_v1` المثبّتة في السجل. ويتطلب فرض التأييدات على كل اقتراح أيضًا تفعيل تعليمة الاقتراح المؤيَّد وتقييد الاقتراح الأساسي. لا تُصدر العقدة شهادة إلا لاختيار لاحق ينفّذه إصدارها، وفقط ما دام مفتاحها عضوًا في اللجنة. لا يوجد استدعاء للتفعيل. عند ارتفاع السريان، يتطلب التفعيل شهادات صالحة من اللجنة الحالية بأكملها، وانقضاء فترة الإشعار، وانتقالات مدعومة لا تزال تنطبق على الاختيار الحالي وتحافظ على الواجبات القائمة؛ وإلا تسقط مجموعة التغييرات. تتوقف العقدة قبل تنفيذ الكتلة إذا تعذّر على إصدارها تنفيذ الاختيار الناتج.
 
 ## الحالة، الإجماع، ورصد الشبكة {#status-consensus-and-network-telemetry}
 

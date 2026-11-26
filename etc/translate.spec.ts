@@ -831,10 +831,10 @@ describe('Markdown translation protection', () => {
     }
   })
 
-  test('uses reviewed Hebrew wording where Bing mixes Arabic into a table row', () => {
-    expect(curatedExactTranslation('| `Offline` | Offline settlement events |', hebrew)).toBe(
-      '| `Offline` | אירועי סליקה לא מקוונת |',
-    )
+  test('retires the reviewed Hebrew Offline row together with its English source row', () => {
+    // The pinned DataEventFilter has no Offline selector, so the English filter table dropped this row and the
+    // reviewed Hebrew wording for it must not linger as an unreachable curated unit.
+    expect(curatedExactTranslation('| `Offline` | Offline settlement events |', hebrew)).toBeUndefined()
   })
 
   test('uses reviewed Myanmar wording where NLLB inserts an Oriya mark into the domain row', () => {

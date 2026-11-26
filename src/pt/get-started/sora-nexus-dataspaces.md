@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 96ca67b9bbf9d743de2f640e09487176f62a8a31052e4f1e15e15a771e985c48
+translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -52,7 +52,9 @@ O livro de receitas mantém cada fluxo de trabalho focado e retorna aqui quando 
 
 ## 1. Entenda o que você está configurando {#_1-understand-what-you-are-setting-up}
 
-No SORA Nexus, o catálogo de espaços de dados define os espaços de dados. O catálogo de faixas de execução define as faixas separadamente: cada faixa referencia um espaço de dados, e um espaço de dados pode ter várias faixas. Um cliente não cria um novo espaço de dados público apenas alterando `client.toml`. A configuração do cliente faz duas coisas:
+No SORA Nexus, um espaço de dados é o ambiente para o estado, a autoridade, a governança, a política de privacidade e acesso e os aplicativos de uma instituição ou de uma aplicação. Uma faixa roteia, dissemina e certifica lotes de transações para um espaço de dados. O catálogo de espaços de dados define os espaços de dados. O catálogo de faixas define as faixas separadamente: cada faixa pertence a um espaço de dados (seu `LaneConfig.dataspace_id`), e um espaço de dados pode ter várias faixas. `LaneId` e `DataSpaceId` são identificadores distintos. A cadeia global sequencia diretamente a faixa `0`; as demais faixas públicas ativas certificam lotes ordenados que a cadeia global mescla e executa sobre o estado compartilhado. Uma raiz de espaço de dados assinada de forma independente, com sua própria gênese assinada, seu próprio State, sua instância de consenso e sua finalidade local, é uma fronteira de execução separada; uma entrada de catálogo ou uma faixa, por si sós, não criam uma. Consulte o [glossário](/pt/reference/glossary.md#data-space).
+
+Um cliente não cria um novo espaço de dados público apenas alterando `client.toml`. A configuração do cliente faz duas coisas:
 
 1. aponta o cliente para o endpoint correto do Torii
 2. seleciona o contexto de rede e a chave de assinatura de sua conta canônica
@@ -63,7 +65,7 @@ No SORA Nexus, o catálogo de espaços de dados define os espaços de dados. O c
 wonderland.universal
 ```
 
-Se você precisar de um novo espaço de dados organizacional, prepare um catálogo e uma proposta de roteamento em vez de tentar registrá-lo a partir de uma conta de cliente comum. Veja [Provisionar um Novo Espaço de Dados](#_8-provision-a-new-dataspace) abaixo.
+Se você precisar de um novo espaço de dados para uma aplicação privada, registre-o com uma definição de espaço de dados em vez de alterar a configuração do cliente. Consulte [Provisionar um novo espaço de dados](#_8-provision-a-new-dataspace) abaixo.
 
 ## 2. Verificar o endpoint público do Torii {#_2-check-the-public-torii-endpoint}
 
@@ -488,73 +490,43 @@ Campos de conta estritos ainda usam IDs de conta canônicos I105. Trate alias co
 
 ## 8. Provisionar um Novo Espaço de Dados {#_8-provision-a-new-dataspace}
 
-Um novo espaço de dados exige uma mudança de operação e governança. O endpoint público do Torii pode rotear tráfego para espaços de dados configurados, mas rejeita aliases de espaços de dados desconhecidos.
+Um novo espaço de dados é uma alteração de catálogo confirmada na sua rede-mãe, não uma configuração do cliente. O comando suportado é `iroha dataspace plan|apply|status`. Ele registra um espaço de dados para uma aplicação privada nos validadores existentes da rede-mãe. Este tempo de execução exige uma rede-mãe HTTPS com quatro validadores NPoS atuais que correspondam à lista assinada da gênese, e rejeita comitês fornecidos pelo proprietário, provisionamento por SSH ou na borda e configurações `[monitor]`. Os validadores da rede-mãe certificam blocos na faixa do novo espaço de dados; a cadeia global mescla esses blocos por referência e executa suas transações sobre o estado compartilhado, portanto o espaço de dados não é uma raiz de espaço de dados assinada de forma independente. A visibilidade restrita filtra as leituras e a disseminação entre pares do Torii, mas todo validador e todo observador da rede-mãe ainda executam e armazenam os dados dessa faixa: restrito não significa confidencial.
 
-Antes de preparar uma alteração, capture o catálogo atual em tempo real:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-Para uma conta de operador, verifique também a postura do manifesto técnico da pista de execução:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-Não promova um novo alias sem que o ID da faixa de execução, o ID do espaço de dados, o conjunto de validadores, a tolerância a falhas, o manifesto, as regras de roteamento e o responsável operacional tenham sido revisados em conjunto. Uma conta de usuário comum com as permissões necessárias pode adquirir um domínio e sua locação SNS dentro de um espaço de dados existente por meio do planejador de aliases; ela não pode adicionar com segurança um novo espaço de dados público.
-
-Para um espaço de dados privado ou organizacional, prepare uma alteração de catálogo com:
-
-- um alias exclusivo do espaço de dados e um `id` numérico
-- uma entrada de linha de execução correspondente ou uma atribuição de linha de execução existente
-- o `fault_tolerance` do espaço de dados
-- regras de roteamento para as instruções ou escopos de conta que devem chegar lá
-- um manifesto do Diretório de Espaços ou evidência de implantação equivalente, quando o espaço de dados expõe capacidades UAID
-- aprovação de governança para política de validador, conformidade, liquidação e monitoramento
-
-Um fragmento de configuração revisável se parece com isto:
+Crie uma definição como `dpn.toml`, espelhando a [definição DPN incluída no repositório](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml):
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-A aceitação pelo operador deve incluir estes portões:
+A definição contém apenas as decisões do proprietário: o nome, a rede-mãe, a chave do proprietário, um rótulo `account_alias` opcional como `admin` (registrado como `admin@dpn` neste exemplo) e o limite total de taxas. A visibilidade restrita, o comitê da rede-mãe e uma locação de espaço de nomes de um ano são padrões. A conta do proprietário é derivada da chave Ed25519 em `owner_key`; a definição contém o caminho da chave, nunca a chave. No Unix, os arquivos de chave do proprietário e do operador devem ser, cada um, um arquivo regular com um único vínculo, pertencente ao usuário atual e com modo exatamente `0600`; no Windows, cada um precisa de uma ACL protegida restrita ao usuário atual. `max_fee` é um único limite para os aluguéis exatos de espaços de nomes e as três transações de implantação, incluindo a recuperação, no ativo de taxa que a política de espaços de nomes da rede-mãe seleciona. Um limite zero é rejeitado.
 
-- `iroha3d --sora --config <config.toml> --check-config` transmite a configuração do nó resolvido
-- o manifesto técnico gerado ou revisado é arquivado com hashes e assinaturas criptográficas
-- os testes de fumaça passam em Taira antes de qualquer promoção de Minamoto
-- o catálogo de `/status` após a mudança mostra a faixa de execução e o espaço de dados pretendidos
-- `iroha app nexus lane-report --summary` não relata manifestos técnicos obrigatórios ausentes
+Os comandos também precisam de um perfil de confiança público. O operador da rede o exporta para cada rede-mãe com `iroha dataspace export-profile`, a partir da gênese assinada, da chave pública da gênese, dos quatro registros de pares validadores e do ID de rede, do ID de cadeia e do discriminante de conta selecionados de forma independente. Obtenha-o do operador por um canal confiável: as próprias respostas de um endpoint não podem selecionar sua raiz de confiança. Reutilize o perfil para novas implantações nessa rede-mãe enquanto as identidades dos validadores e as impressões digitais de sua compilação e configuração ainda corresponderem. As leituras autenticadas da rede também precisam de uma credencial de operador separada, que os validadores selecionados devem incluir em sua lista de permissões; mantenha-a separada da chave do proprietário.
+
+Antes do planejamento, o operador da rede-mãe deve registrar e ativar credenciais `Committee` para os validadores selecionados, com as mesmas chaves e provas de posse confiáveis. Credenciais globais `Validator`, por si sós, não autorizam a assinatura em faixas. A conta do proprietário também precisa da permissão exata `CanSetParameters` para a gravação no catálogo. O planejamento verifica ambos os pré-requisitos.
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-Promova o mesmo espaço de dados para o Minamoto somente depois de concluir a implantação no Taira, os testes básicos, o monitoramento e as evidências de governança.
+`plan` autentica os quatro validadores, verifica as permissões e os fundos do proprietário, aloca uma faixa não utilizada, deriva o comitê e os preços exatos dos aliases e salva um plano revisável sem enviar nenhuma transação. `apply` planeja se necessário e, depois, avança o registro no catálogo, a concessão de propriedade e o registro pago de espaços de nomes. `status` nunca envia nada; ele verifica as transações retidas em relação a um estado autenticado recente. Nenhuma configuração de cliente, manifesto manual ou ID de faixa é necessário.
+
+O diário privado fica em `~/.iroha-dataspaces`; se você o substituir, passe o mesmo diretório `--state` para todos os comandos e preserve-o durante toda a operação. Cada transação assinada é retida antes do envio. Após um tempo limite ou uma resposta ausente, execute novamente o mesmo comando com a mesma definição, o mesmo perfil de confiança e o mesmo estado: ele retoma a observação dessa transação e nunca envia uma substituta. Cada invocação compartilha um único orçamento `--timeout-ms` (180000 ms por padrão). As provas de finalidade verificadas são retidas mesmo antes de existir um plano e são reautenticadas localmente na próxima execução. Um plano salvo exige as mesmas entradas de operação resolvidas e as mesmas âncoras de confiança; mover a definição, ou apontar `owner_key` para outro arquivo que contenha a mesma chave, mantém a vinculação. Se o planejamento falhar antes de salvar um plano, corrija apenas `max_fee` e execute `plan` novamente; as provas verificadas são mantidas. Se as cotações de espaços de nomes expirarem antes que qualquer fase seja assinada, execute `plan` novamente antes de `apply`. Depois que uma fase anterior tiver sido assinada, `apply` pode estender o prazo da transação de alias não assinada, preservando seus nomes, proprietário, termos, política e aluguel exato.
+
+A faixa é ativada na altura de bloco da transação de catálogo mais dois. As transações de catálogo, propriedade e espaço de nomes usam a cadeia global; as transações de aplicação têm como destino o novo espaço de dados assim que sua faixa estiver ativa. A implantação só está concluída quando o estado confirmado do catálogo e do espaço de nomes corresponde ao plano e todo validador selecionado executa a instância de faixa ativa esperada. Uma entrada de catálogo, por si só, não estabelece um espaço de dados operacional. Um ensaio com quatro validadores, uma execução completa de regressão ou um teste de resistência de duração fixa é um diagnóstico opcional, não um pré-requisito de implantação.
+
+A identidade da operação deriva da rede, do proprietário e do nome do espaço de dados, portanto um espaço de dados em outra rede-mãe, como Minamoto, precisa de sua própria definição, de seu próprio perfil de confiança e de sua própria operação; uma operação do Taira não pode ser promovida. Consulte o [contrato de implantação](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) para ver as regras completas de planejamento e recuperação.
 
 ## Páginas Relacionadas {#related-pages}
 

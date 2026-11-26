@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-የአሂድ ጊዜ-ማሻሻያ መንገዶች በኦፕሬተር የተረጋገጡ መመሪያ ገንቢዎች ናቸው። የተሳካ ሀሳብ ማቅረብ፣ ማግበር ወይም መሰረዝ ምላሽ ይመለሳል `tx_instructions`; ማሻሻያውን አያወጣም። ያንን ጥቅል በተለመደው የተፈረመ የግብይት እና የአስተዳደር መንገድ ያስገቡ። የተሰካው Python ዘዴዎች `propose_runtime_upgrade`፣ `activate_runtime_upgrade` እና `cancel_runtime_upgrade` በአሁኑ ጊዜ የደንበኛውን `OperatorSigningContext` ከመተግበር ይልቅ ግልጽ ጥያቄዎችን ይሰጣሉ፣ ስለዚህ ይህ አጋዥ ስልጠና እንደ የሚሰራ ኦፕሬተር ፍሰት አያቀርባቸውም።
+አውታረ መረብ የሩጫ ጊዜ አካባቢውን የሚቀይረው SORA ፓርላማ በሚያዘጋጃቸው የለውጥ ስብስቦች አማካኝነት ነው። ደንበኛው እነዚህን የኦፕሬተር ጥያቄዎች በ`OperatorSigningContext` ይፈርማል። የዝርዝር እና የልቀት ጥሪዎች ሪፖርቶችን ይመልሳሉ። የማቅረብ፣ የመሰረዝ እና የማረጋገጥ ጥሪዎች መመሪያዎችን ብቻ ያዘጋጃሉ፦ የተመለሱትን `tx_instructions` በተለየ ግብይት ፈርመው ያስገቡ።
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+የኦፕሬተሩ ፊርማ ምንም በሰንሰለት ላይ ያለ ፈቃድ አይሰጥም። የሀሳብ ግብይቱ `CanProposeRuntimeChangeSet` ይፈልጋል፤ ኮሚት የተደረገው `runtime_upgrade_policy_v1` ደግሞ የማሳወቂያ ጊዜውን ያዘጋጃል። የተደገፈ ሀሳብ ኮሚት የተደረገው `runtime_provenance_policy_v1` የሚገልጸውን የታመኑ ፈራሚዎች ዝቅተኛ ቁጥር ይፈልጋል። ለእያንዳንዱ ሀሳብ ድጋፎችን ማስፈጸም የተደገፈውን የሀሳብ መመሪያ ማንቃት እና መሠረታዊውን የሀሳብ መመሪያ መገደብንም ይጠይቃል። ኖዱ የሚያረጋግጠው ልቀቱ የሚያስፈጽመውን ተተኪ ምርጫ ብቻ ነው፤ ይህንንም የሚያደርገው ቁልፉ የኮሚቴ አባል እስከሆነ ድረስ ብቻ ነው። የማንቃት ጥሪ የለም። በሚጸናበት ከፍታ ላይ ማንቃት ከመላው የአሁኑ ኮሚቴ የሚመጡ ትክክለኛ ማረጋገጫዎችን፣ ያለፈ የማሳወቂያ ጊዜን እና አሁንም በአሁኑ ምርጫ ላይ የሚተገበሩ እና ቀጥታ ኃላፊነቶችን የሚጠብቁ የሚደገፉ ሽግግሮችን ይጠይቃል፤ አለበለዚያ የለውጥ ስብስቡ ይቋረጣል። ልቀቱ የሚመጣውን ምርጫ ማስፈጸም ካልቻለ ኖዱ ብሎኩን ከማስፈጸሙ በፊት ይቆማል።
 
 ## ሁኔታ፣ መግባባት እና የአውታረ መረብ ቴሌሜትሪ {#status-consensus-and-network-telemetry}
 

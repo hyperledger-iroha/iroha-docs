@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-מסלולים לשיפור זמן הפעלה הם בונים של הוראות מאושרים על ידי המפעיל. הצעה מוצלחת, פעולת או ביטול תשובות `tx_instructions`; זה לא מייצג את ההתקדמות. תשלח את החבילה דרך העסקה הנחתם הרגיל ודרך הממשל. Python שיטות `propose_runtime_upgrade`, `activate_runtime_upgrade`, ו `cancel_runtime_upgrade` כיום יוצרים בקשות פשוטות במקום ליישם את `OperatorSigningContext`, כך שהטוריאליון הזה לא מציג אותם כזרם מבצע עבודה.
+רשת משנה את סביבת זמן הריצה שלה באמצעות ערכות שינויים שהפרלמנט של SORA מתזמן. הלקוח חותם על בקשות המפעיל האלה באמצעות ה־`OperatorSigningContext` שלו. קריאות הרשימה והגרסאות מחזירות דוחות. קריאות ההצעה, הביטול והעדות רק מנסחות טיוטת הוראות: חתמו על `tx_instructions` שהוחזרו ושלחו אותן בעסקה נפרדת.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+חתימת המפעיל אינה מעניקה שום הרשאה על השרשרת. עסקת ההצעה זקוקה ל־`CanProposeRuntimeChangeSet`, ו־`runtime_upgrade_policy_v1` שנרשמה בשרשרת קובעת את תקופת ההודעה המוקדמת שלה. הצעה בעלת תמיכה זקוקה לסף החותמים המהימנים ש־`runtime_provenance_policy_v1` שנרשמה בשרשרת מגדירה. אכיפת תמיכות לכל הצעה מחייבת גם הפעלה של הוראת ההצעה בעלת התמיכה והגבלה של הצעת הבסיס. הצומת מעיד רק על בחירת המשך שהגרסה שלו מבצעת, ורק כל עוד המפתח שלו חבר בוועדה. אין קריאת הפעלה. בגובה הכניסה לתוקף, ההפעלה מחייבת עדויות תקפות מכל הוועדה הנוכחית, חלוף תקופת ההודעה המוקדמת ומעברים נתמכים שעדיין חלים על הבחירה הנוכחית ושומרים על חובות פעילות; אחרת ערכת השינויים פוקעת. צומת נעצר לפני ביצוע הבלוק אם הגרסה שלו אינה יכולה לבצע את הבחירה המתקבלת.
 
 ## מצב, הסכמה וטלמטריה של הרשת {#status-consensus-and-network-telemetry}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm+reviewed-delta
 ---
 # 启动 Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translat
 
 我们在配备 6 个 vCPU 和 32 GiB RAM 内存的 VM 上构建了套件，并用少量模拟交易进行了测试。请根据工作负载和数据保留期限确定存储容量。每个 Docker Engine 实例只使用一份套件，并确保回环接口上的 18080–18083 端口可用。
 
-[下载四节点验证套件](/downloads/iroha-trade-poc.zip)。套件包含启动脚本、锁定版本的依赖项清单，以及从同一固定版本的 Iroha 源代码构建验证节点和客户端所用的补丁。在下载目录中校验压缩包，然后解压。
+[下载四验证节点套件](/downloads/iroha-trade-poc.zip)。套件包含启动脚本、锁定版本的依赖项清单和两个补丁。套件从 Iroha 提交 `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` 构建其验证节点和客户端，每个验证节点都运行该提交的 `irohad` 守护进程。此构建独立于提交 `c8c872461e92f04325c350cdd952f4276e96f9dc`，后者是 [`iroha3d` 参考](/zh-hans/reference/iroha3d-cli.md)和本站其余内容所记录的版本。在下载文件所在的目录中，校验并解压该套件。
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

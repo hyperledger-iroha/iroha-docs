@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 發布建置透過 `make bridge-xcframework` 產生 `dist/NoritoBridge.xcframework`，該命令需要 `SOURCE_DATE_EPOCH`、`NORITO_BRIDGE_OUT_DIR`、`NORITO_BRIDGE_BUILD_DIR`、`NORITO_BRIDGE_ARCHIVE_OUTPUT` 和 `MOBILE_SDK_CARGO_LOCKFILE`。`IrohaSwift/Package.swift` 以 `../dist/NoritoBridge.xcframework` 參照該橋接程式庫。
+
+如需改為使用已發布的橋接，請在 SwiftPM 解析該套件之前，使用消費方驗證器安裝匹配的 `NoritoBridge` 歸檔。這需要生成該歸檔的提交或其確切機械固定子提交的乾淨檢出、該檢出中 `Cargo.lock` 的外部唯讀副本、Python 3.10+ 以及 Apple 命令列工具，但不需要生產方的 Rust 工具鏈。請從經過獨立認證的發布證據中取得歸檔的 SHA-256 和完整的生成提交，而不是從下載內容本身取得：
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` 設定套件和歸檔的版本。首個已簽名的公開發布尚未推出。請參閱 [NoritoBridge 消費方安裝](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation)。
 
 ## 快速開始 {#quickstart}
 
@@ -172,6 +187,7 @@ let session = try ConnectSession(
 ## 來源引用 {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

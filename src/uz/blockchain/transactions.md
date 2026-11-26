@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/transactions.md
-translation_source_hash: d9227effcdb4d54ac76f6288ba213de20f2574e1585e13b96a5202c44b69f3be
+translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -71,7 +71,7 @@ Iroha ikki xil oflayn tranzaksiya jarayoniga ega:
 - **Oflayn imzolash** imzolash qurilmasi uzilgan paytda odatiy imzolangan tranzaksiya yaratadi. Onlayn mijoz imzolangan qadoqni Torii ga yubormaguncha tranzaksiya qayta ishlanmaydi, shu sabab unga to‘g‘ri zanjir identifikatori, vakolat, ruxsatlar, haqlar va tranzaksiya amal muddati baribir kerak.
 - **Kagemusha oflayn naqd puli** ro‘yxatdan o‘tgan, apparat bilan himoyalangan hamyonga onlayn paytda qiymat yuklaydi, ikkala hamyon oflayn bo‘lganda ular o‘rtasida to‘lovni qo‘llaydi va hamyon yana onlayn bo‘lganda qolgan qiymatni reyestr hisobiga qaytaradi.
 
-Torii bitta Kagemusha o‘zgartirish marshrutini taqdim etadi: `POST /v1/kagemusha/enrollment`. U hisob orqali autentifikatsiyalangan `application/x-norito` ro‘yxatdan o‘tish freymlarini qabul qiladi va keshlanmasligi kerak bo‘lgan maxfiy javoblar qaytaradi. `/v1/kagemusha/{scheme}/wallets/{wallet}/` ostidagi hisob imzosi bilan ishlaydigan SDK o‘qish marshrutlari Load kvitansiyalari va yakuniylik dalillarini qaytaradi; ular `/openapi.json` ro‘yxatiga kiritilmagan. Hayotiy davrning reyestr tomoni `KagemushaWalletLedgerV1` ko‘rsatmasini olib yuruvchi oddiy imzolangan tranzaksiyalardan foydalanadi:
+Torii bitta Kagemusha o‘zgartirish marshrutini taqdim etadi: `POST /v1/kagemusha/enrollment`. U hisob orqali autentifikatsiyalangan `application/x-norito` ro‘yxatdan o‘tish freymlarini qabul qiladi va keshlanmasligi kerak bo‘lgan maxfiy javoblar qaytaradi. `/v1/kagemusha/{scheme}/wallets/{wallet}/` ostidagi hisob imzosi bilan ishlaydigan SDK o‘qish marshrutlari Load amallari hamda chaqiruvchining Activate va Unload urinishlari uchun Load kvitansiyalari va yakuniylik dalillarini qaytaradi; ular `/openapi.json` ro‘yxatiga kiritilmagan. Javobning o‘zi yakuniylikni isbotlamaydi: Swift va Android SDKs umumiy foydalanadigan nativ hamyon yadrosi Load’dan foydalanishdan yoki urinishni tasdiqlashdan oldin Sumeragi commit sertifikatini o‘zi mustaqil autentifikatsiya qilgan genezis va validator davrlariga nisbatan tekshiradi. Hayot siklining reyestr tomoni `KagemushaWalletLedgerV1` ko‘rsatmasini olib yuruvchi oddiy imzolangan tranzaksiyalardan foydalanadi:
 
 | Amal | Maqsad |
 | --- | --- |
@@ -88,9 +88,11 @@ Oddiy oqim quyidagicha:
 3. Hamyonlar oflayn bo‘lganda ular orasida to‘lovlarni mahalliy almashing va tekshiring; har bir o‘tkazmani tasdiqlashdan oldin hamyon holatini mustahkam saqlang.
 4. Hamyon yana onlayn bo‘lganda uning Unload talabini yuboring va yakuniylikni kuting.
 
-Kagemusha reliz uchun malakalanmagan: real pul bilan jonli tarmoqda malaka sinovi, shuningdek jismoniy qurilmalarda telefonni ro‘yxatdan o‘tkazish, faollashtirish va to‘lov hali ochiq masala bo‘lib qolmoqda.
+Tasdiqlangan Send to‘lovchining hisobidan mablag‘ni butunlay yechadi. Pulni qaytarish, bekor qilish yoki vaqt tugashi sababli orqaga qaytarish yo‘q; yetkazib berish tasdig‘i yo‘qolgandan keyin to‘lovchi faqat ayni Payment baytlarini bog‘langan qabul qiluvchiga qayta taqdim etishi mumkin. Receive qiymatni keyinchalik hech qanday solishtirish yoki hisob-kitobsiz qabul qiluvchining doimiy mulkiga aylantiradi. Qabul qiluvchi o‘zining mahalliy kelib chiqish isboti joriy hamyon holatiga yetgach, uni oflayn holda keyingi to‘lovga sarflashi mumkin; bu isbot uchun tarmoq ham, kontragent ham kerak emas. Kanonik Payment to‘lovlar tarixidan qat’i nazar ko‘pi bilan 10,034 baytni tashkil etadi. Kunlik yoki oylik limitlar va attestatsiya muddati tugashi kabi ixtiyoriy tartibga solish nazoratlari standart holatda o‘chirilgan va faqat yoqilgan nazorat oflayn hamyondan qayta ulanishni talab qilishi mumkin.
 
-Banknota holati onlayn hayot sikliga qaytmaguncha reyestr ziddiyatli oflayn topshirishni kuzata olmaydi. Shu sababli hamyon va operator siyosati qiymat chegaralari, amal qilish muddati, qabul qilinadigan emitentlar, ishonchli mahalliy saqlash va solishtirish muddatlarini majburiy qo‘llashi kerak.
+Bu kafolatlar chiqarilgan hamyon ilovasi zavod holatidagi, buzilmagan telefon OS da ishlashini nazarda tutadi. Apparat bilan himoyalangan to‘lov kalitlari imzolash kalitining saqlanishini himoya qiladi, ilovaning doimiy dasturiy holati esa qoldiqlar va takroriy yuborishdan himoyani ta’minlaydi. Mahkamlangan [Kagemusha dizayni](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md) bilan tanishing.
+
+Kagemusha reliz uchun malakalanmagan: jonli pul bo‘yicha malaka sinovi, tarkibiy isbot maxfiyligi asoslanishini ko‘rib chiqish, iOS holatining barqarorligi va tiklash xatti-harakati hamda jismoniy qurilmalarda telefonni ro‘yxatdan o‘tkazish, faollashtirish va to‘lov hali ochiq masala bo‘lib qolmoqda. Mahkamlangan [malaka maqsadlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md) bilan tanishing.
 
 Bu yerda `Grant` ko‘rsatmasi bilan yangi tranzaksiya yaratish misoli berilgan. Bu tranzaksiyada Mouse Alice’ga belgilangan rolni (`role_id`) beradi. [To‘liq misolni](./permissions.md#register-a-new-role) ko‘ring.
 

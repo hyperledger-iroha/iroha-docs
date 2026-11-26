@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha consultas leem o estado do livro-razão da blockchain sem modificá-lo. O modelo de dados atual expõe dois formatos amplos de consulta:
 
 - consultas singulares, que retornam um objeto ou um valor
-- consultas iteráveis, que retornam um fluxo ou coleção e podem ser combinadas com filtragem, ordenação, projeção e paginação quando o tipo de consulta suporta isso
+- **consultas iteráveis**, que retornam lotes de itens inteiros
 
 Use os construtores digitados SDK ou o CLI em vez de construir manualmente contêineres de dados de consulta. Os nomes abaixo são os tipos de consulta atualmente expostos por `iroha_data_model::query`.
+
+Para listagens de aplicações, use as [consultas de coleção do Torii](/pt/cookbook/query-ledger-state.md), que oferecem filtragem, ordenação, campos selecionados, agregações e paginação por cursor. O `POST /v1/query` assinado admite consultas singulares e dez inícios iteráveis. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` e `FindAssetEscrowsByAssetDefinitionV1` exigem o modo de cursor efêmero, que retorna o primeiro lote sem continuação. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` e `FindAssetFiLinkV1` também admitem cursores armazenados. As dez exigem o predicado que corresponde a tudo, contagem limitada, deslocamento zero e nenhuma ordenação por metadados. O Torii recusa qualquer outra forma iterável com HTTP 400 `query_validation_failed` e uma mensagem que começa com `signed_query_shape_not_admitted`, nomeia a consulta e lista os endpoints de coleção. O catálogo abaixo também abrange consultas usadas pela execução na cadeia; a presença de uma consulta aqui não significa que o `/v1/query` assinado a admita.
 
 ## tempo de execução de software e configuração {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ As consultas de escrow inspecionam os registros criados pelas [ISIs de custódia
 
 ## Filtragem e Paginação {#filtering-and-pagination}
 
-Consultas iteráveis podem expor suporte a predicados e seletores. Use filtros tipados específicos da consulta do SDK para que a entrada do filtro corresponda ao tipo de saída da consulta. Para conjuntos de resultados grandes, use parâmetros de consulta como cursor e limite em vez de buscar todas as linhas de uma vez.
+Use os construtores de coleção do SDK ou os comandos `list` do CLI para filtrar, ordenar, selecionar campos e seguir cursores de listagem. Consultas iteráveis assinadas retornam itens inteiros: seu seletor tem um único formato sem dados e nunca projeta. O envelope de autoria JSON rejeita parâmetros desconhecidos, incluindo `ids_projection`, `lane_id` e `dsid`. Um cursor armazenado existe apenas no processo do Torii que atendeu à primeira solicitação, portanto envie cada continuação para essa mesma instância até que não reste nenhum cursor; após uma reinicialização ou uma comutação por falha, inicie a consulta novamente.

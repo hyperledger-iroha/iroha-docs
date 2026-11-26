@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iniciar o Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Use Linux x86_64 com Docker Engine, Buildx, Compose v2, Python 3.8 ou posterior 
 
 Compilamos e testamos o kit em uma VM com seis vCPUs e 32 GiB de RAM, usando algumas transações sintéticas. Dimensione o armazenamento conforme a carga de trabalho e o período de retenção dos dados. Use uma cópia do kit por instância do Docker Engine e deixe livres as portas de loopback 18080–18083.
 
-[Baixe o kit de quatro validadores](/downloads/iroha-trade-poc.zip). Ele contém o programa de inicialização, uma lista de dependências com versões fixas e os patches usados para compilar o validador e o cliente a partir da mesma revisão do Iroha. No diretório do download, confira a soma de verificação do arquivo e descompacte-o.
+[Baixe o kit de quatro validadores](/downloads/iroha-trade-poc.zip). Ele contém o programa de inicialização, uma lista de dependências com versões fixas e dois arquivos de correção. O kit compila seu validador e seu cliente a partir da revisão `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` do Iroha, e cada validador executa o daemon `irohad` dessa revisão. Essa compilação é separada da revisão `c8c872461e92f04325c350cdd952f4276e96f9dc`, que a [referência do `iroha3d`](/pt/reference/iroha3d-cli.md) e o restante deste site documentam. No diretório que contém o download, verifique-o e descompacte-o.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

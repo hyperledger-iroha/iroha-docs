@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai ገዢና ሻጭ ከሰንሰለት ውጭ ክፍያን ሲያስተባብ
 |`OpenEscrowDispute`፣ `ResolveEscrowDispute`|ክርክር ማስገባት እና የፍርድ ቤት አይነት አፈታት።|
 |`FindAssetEscrowById`፣ `FindAssetEscrowsBySeller`፣ `FindAssetEscrowsByBuyer`፣ `FindAssetEscrowsByStatus`|የመተግበሪያ ሁኔታ ገፆች፣ የማስታረቅ ስራዎች እና የድጋፍ መሳሪያዎች።|
 |`EscrowEventFilter`|በ escrow መታወቂያ፣ ሻጭ፣ ገዢ፣ ሁኔታ ወይም የክስተት አይነት የቀጥታ ግልጽ የማስያዣ ምዝገባዎች።|
-|Kotodama `escrow_open_offer`፣ `escrow_accept`፣ `escrow_mark_payment_sent`፣ `escrow_release`፣ `escrow_cancel`፣ `escrow_open_dispute`፣ `escrow_resolve_dispute`|Kotodama በ V1 escrow syscalls የተደገፉ የኮንትራት ጥሪዎች።|
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | በV1 የማስያዣ የሥርዓት ጥሪዎች የሚደገፉ የKotodama ኮንትራት ጥሪዎች። |
 
 ለህዝብ Taira ወይም Minamoto አጠቃቀም፣ ከሰንሰለት ውጪ ያለውን የክፍያ ሀዲድ እና ማንኛውንም ድጋፍ ወይም የፍርድ ቤት የስራ ፍሰት እንደ ማመልከቻ ፖሊሲ ይያዙት። Iroha ይመዘግባል የጥበቃ ሁኔታ፣ የህይወት ኡደት ክስተቶች፣ የማስረጃ ምስጠራ ሃሽ እና የመጨረሻ የንብረት እንቅስቃሴ; የ fiat የፋይናንሺያል ግብይት ማጠናቀቂያን በራሱ አያረጋግጥም።
 

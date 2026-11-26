@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` בוחר את שרשרת העסקאות המוצעות אליהן.
 - `network_id` הוא זהות הרשת הנגזרת מה־genesis, שאליה נקשרת כל בקשה חתומה. הגדירו בדיוק אחד מבין `network_id` ו־`network_id_file`; צומת מפרסם את הערך ב־`GET /v1/accounts/capabilities`.
 - `torii_url` מצביע על ה־API של Torii בצומת, הזמין דרך HTTP.
-- `[account].chain_discriminant` בוחר את קידומת חשבונות I105 של הרשת. ברשתות הציבוריות אפשר להשתמש במקום זאת ב־`[account].profile = "taira"` או ב־`"minamoto"`. אחד מהשניים נדרש, וה־`AccountId` הקנוני עצמו נטול דומיין.
+- `[account].chain_discriminant` בוחר את קידומת החשבונות I105 של הרשת. הרשתות הציבוריות יכולות להשתמש במקום זאת ב־`[account].profile = "taira"` או ב־`"minamoto"`. אחד מהשניים נדרש, וכאשר שניהם מוגדרים הם חייבים להתאים זה לזה. ה־`AccountId` הקנוני עצמו נטול דומיין.
 - `[account].public_key` ו־`[account].private_key` משמשים לחתימה על עסקאות; `private_key_file` יכול להחליף את `private_key`.
 
 החשבון חייב כבר להתקיים בשרשרת. ברשת המקומית המוגדרת כברירת מחדל, מניפסט ה־genesis המצורף מטפל בכך.

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/transactions.md
-translation_source_hash: d9227effcdb4d54ac76f6288ba213de20f2574e1585e13b96a5202c44b69f3be
+translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -71,7 +71,7 @@ Iroha 有兩種離線交易工作流程:
 - **離線簽署**會在簽署裝置中斷連線時建立一般的已簽署交易。線上上使用者端將已簽署封包提交給 Torii 之前，交易不會被處理，因此它仍需正確的鏈 ID、許可權主體、許可權、費用和交易生命週期。
 - **Kagemusha 離線現金**可在已註冊且受硬體保護的錢包連線時載入價值，支援兩個錢包都離線時的錢包間付款，並在錢包再次連線時將剩餘價值卸載至帳本帳戶。
 
-Torii 提供一條 Kagemusha 變更路由：`POST /v1/kagemusha/enrollment`。它接受經帳戶驗證的 `application/x-norito` 註冊框架，並傳回不得快取的私密回應。`/v1/kagemusha/{scheme}/wallets/{wallet}/` 下由帳戶簽署的 SDK 讀取路由會傳回 Load 收據與最終性證據；這些路由未列於 `/openapi.json`。生命週期的帳本部分使用一般簽署交易，內含 `KagemushaWalletLedgerV1` 指令：
+Torii 提供一條 Kagemusha 變更路由：`POST /v1/kagemusha/enrollment`。它接受經過帳戶認證的 `application/x-norito` 註冊訊框，並回傳不得快取的私有回應。`/v1/kagemusha/{scheme}/wallets/{wallet}/` 下由帳戶簽名的 SDK 讀取路由會回傳 Load 收據，以及 Load 和呼叫方 Activate、Unload 嘗試的最終性證據；這些路由未列入 `/openapi.json`。僅憑回應本身並不能確立最終性：Swift 和 Android SDKs 共用的原生錢包核心會先根據其經過獨立認證的創世和驗證者紀元驗證 Sumeragi 提交證書，然後才會使用某次 Load 或確認某次嘗試。生命週期的帳本側使用攜帶 `KagemushaWalletLedgerV1` 指令的普通簽名交易：
 
 | 動作 | 用途 |
 | --- | --- |
@@ -88,9 +88,11 @@ Torii 提供一條 Kagemusha 變更路由：`POST /v1/kagemusha/enrollment`。�
 3. 在錢包離線期間，於本機交換並驗證錢包間付款，且在確認每筆轉帳之前持久儲存錢包狀態。
 4. 錢包再次連線後，提交其 Unload 申領並等待最終性。
 
-Kagemusha 尚未通過發布資格認證：真實資金環境下的資格認證，以及在實體裝置上進行的手機註冊、啟用與付款，仍未完成。
+已提交的 Send 會永久扣除付款方的價值。不存在退款、取消或逾時撤銷；投遞確認丟失後，付款方只能再次向繫結的接收方出示相同的 Payment 位元組。Receive 會使價值持久地歸接收方所有，此後無需任何對帳或結算。一旦接收方的本地譜系證明追溯到其目前錢包狀態，接收方即可離線繼續花費該價值；該證明不需要網路或交易對手。規範的 Payment 最多為 10,034 位元組，與支付歷史無關。可選的監管控制（例如每日或每月限額以及證明到期）預設處於禁用狀態，只有已啟用的控制才可能要求離線錢包重新連線。
 
-在票據狀態透過線上生命週期回傳之前，帳本無法發現互相衝突的離線交接。因此，錢包與營運方原則應強制執行價值上限、到期時間、核准發行方、持久化本機儲存與對帳時限。
+這些保證的前提是：已發布的錢包應用程式在未經修改、未遭入侵的原廠手機 OS 上執行。由硬體支援的支付金鑰保護簽署金鑰的保管，而應用程式的持久化軟體狀態負責強制執行餘額與重放保護。請參閱固定版本的 [Kagemusha 設計](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md)。
+
+Kagemusha 尚未通過發布資格認證：真實資金環境下的資格認證、組合式證明隱私論證的審查、iOS 狀態持久性和恢復行為，以及在實體裝置上進行的手機註冊、啟用和支付，仍未完成。請參閱固定版本的[資格認證目標](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md)。
 
 以下範例使用 `Grant` 指令建立新交易。在該交易中，Mouse 將指定角色（`role_id`）授予 Alice。請參閱[完整範例](./permissions.md#register-a-new-role)。
 

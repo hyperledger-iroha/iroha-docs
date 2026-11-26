@@ -1,10 +1,16 @@
 # Release Readiness
 
-Before promoting an Iroha application or network change, prove the behavior
-in the smallest environment that can expose the relevant risk, then move
-through shared testnet and production gates deliberately.
+Before promoting an Iroha application or network change, exercise it in the
+smallest environment that can expose the relevant risk. Localnet, regression,
+shared-testnet, rehearsal, and soak runs are diagnostics, not deployment
+prerequisites: an Iroha network release does not require a full regression
+run, a four-validator rehearsal, or a fixed-duration fault run such as a
+24-hour test. Deploy from signed source and keep its artifact custody; the
+deployment workflow still runs its preflight, authenticated bootstrap,
+finality, and readiness checks. See the pinned
+[Taira release preparation contract](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
 
-## Localnet Gate
+## Optional Localnet Diagnostics {#localnet-gate}
 
 - Launch a disposable local network with the same Iroha track and the
   closest practical validator count.
@@ -18,7 +24,7 @@ through shared testnet and production gates deliberately.
 See [Launch Iroha 3](/get-started/launch-iroha.md) and
 [SDK Tutorials](/guide/tutorials/).
 
-## Shared Testnet Gate
+## Optional Shared Testnet Diagnostics {#shared-testnet-gate}
 
 - Use Taira or another shared testnet for endpoint behavior, fees, account
   funding, latency, and operational rehearsals.
@@ -32,14 +38,14 @@ See [Launch Iroha 3](/get-started/launch-iroha.md) and
 See
 [Build on SORA Nexus: Taira and Minamoto](/get-started/sora-nexus-dataspaces.md).
 
-## Mainnet or Production Gate
+## Mainnet or Production Deployment {#mainnet-or-production-gate}
 
 - Use separate production signers, funding, domains, and config paths. Do
   not promote testnet keys or faucet assumptions.
-- Confirm required cross-SDK scenarios with the
-  [Compatibility Matrix](/reference/compatibility-matrix.md). Separately pin
-  and test the exact CLI, peer binary, configuration, and network release used
-  by the deployment.
+- Pin the exact CLI, peer binary, configuration, and signed source used by
+  the deployment. Use the
+  [Compatibility Matrix](/reference/compatibility-matrix.md) for optional
+  cross-SDK diagnostics.
 - Review permissions, fee sponsorship, rate limits, monitoring, backup
   status, and rollback criteria before the release window.
 - Require a written transaction or migration plan for high-impact writes.

@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # Filters များ {#filters}
 
@@ -36,18 +36,21 @@ event streams တွေကို ကျဉ်းမြောင်းစေပ�
 |`Configuration` |ကွင်းဆက်ပေါ်က ဖွဲ့စည်းမှုဖြစ်ရပ်များ |
 |`Executor` |ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်ရေး ပတ်ဝန်းကျင် အကောင်အ ထည်ဖော်မှု ဖြစ်ရပ်များ |
 |`Proof` |အထောက်အထား စစ်ဆေးမှု သက်တမ်းပတ်ဝန်းကျင် ဖြစ်ရပ်များ |
-|`Confidential` |လျှို့ဝှက်သော အရင်းအမြစ်ဖြစ်စဉ်များ |
 |`VerifyingKey` |Verifying-key မှတ်ပုံတင်ဖြစ်ရပ်များ |
 |`RuntimeUpgrade` |ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်ရေး ပတ်ဝန်းကျင် အဆင့်မြှင့်တင်မှု ဖြစ်ရပ်များ |
 | `Soradns` | Resolver လမ်းညွှန်စာရင်း အုပ်ချုပ်မှု ဖြစ်ရပ်များ |
 |`Sorafs` |SoraFS gateway လိုက်နာမှုဖြစ်ရပ်များ |
+| `Musubi` | Musubi ပက်ကေ့ချ် မှတ်ပုံတင်စာရင်းနှင့် archive သက်တမ်းစက်ဝန်း ဖြစ်ရပ်များ |
 | `SpaceDirectory` | Data space လမ်းညွှန်၏ manifest သက်တမ်းစက်ဝန်း ဖြစ်ရပ်များ |
 |`Escrow` |ပွင့်လင်းမြင်သာသော Native Assets Escrow Lifecycle ဖြစ်ရပ်များ |
-|`Offline` |Offline ဘဏ္ဍာရေး ငွေကြေးငွေချေမှုပွဲများ |
 |`Oracle` |Oracle feed ဖြစ်ရပ်များ |
 |`Social` |ဗိုင်းရပ်စ် လှုံ့ဆော်မှု ဖြစ်စဉ်များ |
 |`Bridge` |တံတားပွဲများ |
-| `Governance` | အုပ်ချုပ်မှုလုပ်ဆောင်ချက် ဖွင့်ထားစဉ် ထုတ်ပေးသည့် အုပ်ချုပ်မှု ဖြစ်ရပ်များ |
+| `Governance` | အုပ်ချုပ်မှု သက်တမ်းစက်ဝန်း ဖြစ်ရပ်များ |
+| `GameSession` | မူလ (native) ပြိုင်ပွဲ ဖြစ်ရပ်များ၊ လိုအပ်ပါက ပြိုင်ပွဲတစ်ခုအတွက်သာ |
+| `Sccp` | SCCP ကွင်းဆက်ဖြတ်ကျော် ဖြစ်ရပ်များ |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load လုပ်ဆောင်မှု ဖြစ်ရပ်များ၊ လိုအပ်ပါက ပြေစာ digest တစ်ခုအတွက်သာ |
+| `Bond` | မူလ ငွေချေးစာချုပ် (bond) ဝန်ဆောင်မှု ဖြစ်ရပ်များ၊ လိုအပ်ပါက ငွေချေးစာချုပ်တစ်ခုအတွက်သာ |
 
 ကွန်ကရစ်စစ်ဆေးမှု အများစုသည် ရွေးချယ်စရာ ID ကိုက်ညီခြင်းနှင့် ဖြစ်ရပ်အစီအစဉ် နှာခေါင်းစည်းကိုလည်းခွင့်ပြုသည်။ ဥပမာ၊ အရင်းအမြစ်စစ်ဆေးမှုတစ်ခုသည်အရင်းအမြစ်တစ်ခုသို့မဟုတ်အရင်းအမြတ်ဖြစ်ရပ်တန်းတစ်ခုနှင့် ကိုက်ညီနိုင်ပြီး trigger filter သည် trigger ID နှင့် trigger event set တို့ကို ကိုက်ညီစေသည်။
 

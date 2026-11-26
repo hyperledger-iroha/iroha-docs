@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain`選擇所提交交易屬於的鏈.
 - `network_id` 是由創世資料衍生、每個簽署請求都會綁定的網路身分。請在 `network_id` 與 `network_id_file` 之間恰好設定其中一項；節點會透過 `GET /v1/accounts/capabilities` 公布此值。
 - `torii_url`點在對等節點 Torii HTTP API.
-- `[account].chain_discriminant` 選擇網路的 I105 帳戶前綴。公開網路也可改用 `[account].profile = "taira"` 或 `"minamoto"`。兩種選擇方式必須設定其中一種；標準 `AccountId` 本身不含網域。
+- `[account].chain_discriminant` 選擇網路的 I105 帳戶字首。公共網路可以改用 `[account].profile = "taira"` 或 `"minamoto"`。兩者必須設定其一，如果同時設定，二者必須一致。規範的 `AccountId` 本身不含域。
 - `[account].public_key` 與 `[account].private_key` 用於簽署交易；`private_key_file` 可取代 `private_key`。
 
 帳戶必須已經在鏈上存在.對於預設的本地網路,這是由捆綁的創世表處理的.

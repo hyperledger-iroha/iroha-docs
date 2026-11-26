@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -314,39 +314,38 @@ Para un bloqueo de dos partes, omita `release_authority`; la cuenta de destino l
 
 El JavaScript SDK actualmente no expone constructores de transacciones de escrow nativos directos. Para aplicaciones JavaScript o TypeScript que despliegan contratos Kotodama, compile las llamadas del host de escrow con el compilador Kotodama.
 
-Las llamadas nativas al anfitrión de depósito en garantía requieren indicaciones de acceso explícitas porque el compilador no puede derivar conjuntos de acceso más restringidos para depósitos opacos ISIs. Use indicaciones comodín en los puntos de entrada exportados que llamen a las funciones incorporadas `escrow_*`.
+El compilador genera los metadatos de acceso de cada punto de entrada a partir de sus operaciones, por lo que el código fuente no incluye indicaciones de acceso. Cada punto de entrada `kotoage` nombra una política `authorize(...)`. Invocar el punto de entrada no otorga los permisos del libro mayor que necesita cada operación de depósito en garantía; esos permisos se comprueban por separado.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-Para disputas, use `escrow_open_dispute(offer, evidence)` y `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`.
+Las demás llamadas del mercado son `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` y `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`. `open_offer`, `open_dispute` y `resolve_dispute` también aceptan un argumento opcional `evidence` con hashes de evidencia codificados con Norito. Cada llamada pone en cola la ISI de mercado correspondiente, y las reglas del ciclo de vida descritas arriba se aplican sin cambios.
 
 ### Kotlin y JVM {#kotlin-and-jvm}
 

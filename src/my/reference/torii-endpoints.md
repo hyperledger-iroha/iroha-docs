@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii သည် Iroha 3 အတွက် HTTP၊ SSE နှင့် WebSocket �
 လက်ရှိ စည်းမျဉ်းစည်းကမ်းများမှာ-
 
 - Single protocol standard binary format ကို Norito လို့ သတ်မှတ်ထားပါတယ်။
-- `Accept: application/json` ပို့သည့်အခါ endpoint အများအပြားက JSON ကိုလည်း ပံ့ပိုးသည်
+- ကိုယ်စားပြုပုံစံ နှစ်မျိုးလုံးကို ပေးသော endpoint များသည် တောင်းဆိုမှုတွင် `Accept` header မပါလျှင် သို့မဟုတ် သုညမဟုတ်သော quality ရှိသည့် `*/*` သို့မဟုတ် `application/*` range များသာ ပါလျှင် JSON ဖြင့် တုံ့ပြန်သည်။ Norito အတွက် `Accept: application/x-norito` ကို ပို့ပါ
 - metrics တွေကို Prometheus format မှာ ဖော်ပြထားပါတယ်
 
 ပုံစံ အသေးစိတ်၊ အကြောင်းအရာ ညှိနှိုင်းမှု၊ စီစဉ်ချက် အလံများ၊ စကေမကာကွယ်ရေး hash များနှင့် Norito RPC လမ်းညွှန်ချက်များကို [Norito ကိုးကားချက်](/my/reference/norito.md) ကို ကြည့်ပါ။
@@ -31,7 +31,7 @@ Torii သည် Iroha 3 အတွက် HTTP၊ SSE နှင့် WebSocket �
 | `GET /readyz` | စာသား | Consensus လက်ခံမှုနှင့် beacon ထိန်းသိမ်းမှု ရရှိနိုင်သည့်အခါ အသင့်ဖြစ်သည်။ Emergency Fast စတင်ချိန်အတွင်း သို့မဟုတ် ပြင်ဆင်သတ်မှတ်ထားသော ISO 20022 bridge က စာရင်းစစ်မှတ်တမ်းများကို သိမ်းဆည်း၍ မရသည့်အခါ `503` |
 | `GET /health` | စာသား | Torii အသက်ဝင်မှု၊ `Healthy` ကို ပြန်ပေးသည် |
 | `GET /v1/api/version` | စာသား | စံ လက်မှတ်ထိုးဘလော့ခ် wire ဗားရှင်း၊ genesis မတိုင်မီ `503` |
-|`GET /status` |Norito သို့မဟုတ် JSON |အဆင့်မြင့် ရောဂါစစ်ဆေးမှုအခြေအနေ၊ JSON ကို ရှင်းလင်းစွာ တောင်းဆိုခြင်း |
+| `GET /status` | Norito သို့မဟုတ် JSON | အဆင့်မြင့် ပြဿနာရှာဖွေရေး အခြေအနေ |
 | `GET /metrics` | Prometheus | Prometheus က ဒေတာဆွဲယူရန် endpoint |
 |`GET /v1/schema` |JSON |Data-model schema point-in-time data view ကို node က activated လုပ်တဲ့အခါမှာ ပြသပေးပါတယ်။ |
 | `GET /openapi.json` | JSON | ဤ build ၏ catalog လမ်းကြောင်းများအထိ ဖြတ်တောက်ထားသော repository တွင် သိမ်းဆည်းထားသည့် OpenAPI သတ်မှတ်ချက် |
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active` |JSON |တက်ကြွတဲ့ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင် ABI သရုပ်ဖော်ချက် |
 |`GET /v1/runtime/abi/hash` |JSON |Active software execution environment ABI cryptographic hash |
 |`GET /v1/runtime/metrics` |JSON |ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင် မက်ထရစ်များ point-in-time ဒေတာမြင်ကွင်း |
-|`GET /v1/runtime/upgrades` |JSON |ဆော့ဝဲ အကောင်အထည်ဖော်ရေး ပတ်ဝန်းကျင် အဆင့်မြှင့်တင်ခြင်း စာရင်း |
+| `GET /v1/runtime/upgrades` | JSON | Commit လုပ်ထားသော runtime ၏ selection၊ attest လုပ်သော ကော်မတီနှင့် မှတ်တမ်းတင်ထားသော change set များ |
 | `POST /v1/runtime/upgrades/propose` | JSON | လည်ပတ်ချိန် ပြောင်းလဲမှုအစုကို အချိန်ဇယားသတ်မှတ်သည့် SORA Parliament အဆိုပြုချက်ကို မူကြမ်းရေးဆွဲသည် |
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | အချိန်ဇယားသတ်မှတ်ထားသော ပြောင်းလဲမှုအစုအတွက် ဤ node ၏ သက်သေခံအတည်ပြုချက်ကို လက်မှတ်ထိုးသည် |
 | `GET /v1/runtime/release` | JSON | ဤ node ၏ ထုတ်ဝေမှု digest နှင့် ၎င်းသည် commit လုပ်ပြီးသော နှင့် အချိန်ဇယားသတ်မှတ်ထားသော လည်ပတ်ချိန် ရွေးချယ်မှုများကို လုပ်ဆောင်ခြင်း ရှိမရှိ |
 | `GET /v1/runtime/containments` | JSON | လည်ပတ်ချိန် အဓိပ္ပါယ်ဖွင့်ဆိုချက်များ၏ မှတ်တမ်းတင်ထားသော အရေးပေါ် ထိန်းချုပ်ကန့်သတ်မှုများ |
 | `POST /v1/runtime/upgrades/cancel/{id}` | JSON | အချိန်ဇယားသတ်မှတ်ထားသော ပြောင်းလဲမှုအစုကို ပြန်ရုပ်သိမ်းသည့် SORA Parliament အဆိုပြုချက်ကို မူကြမ်းရေးဆွဲသည် |
+
+အဆိုပြုချက်၊ ပယ်ဖျက်ချက်နှင့် attestation route များသည် operator က လက်မှတ်ထိုး၍ တင်သွင်းရန် ညွှန်ကြားချက်များကို ပြန်ပေးသည်။ ၎င်းတို့ကိုယ်တိုင် အုပ်ချုပ်မှုကို အကောင်အထည်မဖော်ပါ။ အချိန်ဇယားဆွဲထားသော change set သည် လက်ရှိကော်မတီအတွက် ကော်မတီဝင်တိုင်း attest လုပ်ပြီး commit လုပ်ထားသော အချိန်အတိုင်း ကြိုတင်အသိပေးကာလ ကုန်ဆုံးပြီးမှသာ ၎င်း၏ အကျိုးသက်ရောက်သည့် အမြင့်တွင် အသက်ဝင်သည်။ မဟုတ်ပါက ၎င်းသည် ပျက်ပြယ်ပြီး ဘယ်သောအခါမျှ မသက်ရောက်ပါ။ အရေးပေါ် ထိန်းချုပ်မှု (containment) သည် ၎င်း၏ ခွင့်ပြုချက် commit ဖြစ်ပြီးနောက် ဘလော့ခ်တွင် အကျိုးသက်ရောက်သည်။ ၎င်းသည် ကျဉ်းမြောင်းစွာ နယ်ပယ်သတ်မှတ်ထားသော ပြီးဆုံးမှုကို ဆက်ထားလျက် ဝင်ခွင့်ကို ပိတ်နိုင်သည်။
 
 ## အက်ပ်နှင့် SORA Nexus လမ်းကြောင်းအစုများ {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ Torii ကို အက်ပ်အတွက်လုပ်ဆောင်ချ�
 |`/v1/operator/*`၊ `/v1/mcp`|Operator authentication နှင့် native MCP JSON-RPC bridge ကို|
 | `/v1/kagemusha/*`၊ `/v1/repo/*`၊ `/v1/space-directory/*`၊ `/v1/ram-lfe/*` | KAGEMUSHA စာရင်းသွင်းမှုနှင့် wallet အပြီးသတ်အတည်ဖြစ်မှု ဖတ်ရှုမှုများ၊ ပြန်လည်ဝယ်ယူရေး သဘောတူညီချက်များ၊ data space ၏ manifest များနှင့် [RAM-LFE အကူလုပ်ဆောင်ချက်များ](/my/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`၊ `/v1/telemetry/*` |ပူးပေါင်းဆောင်ရွက်မှု, webhook, push အသိပေးချက်များနှင့် live telemetry ပေါင်းစပ်ခြင်း |
+
+## Collection query များ {#collection-queries}
+
+ဤ collection များသည် query ဘာသာစကားတစ်ခုနှင့် စာမျက်နှာ envelope တစ်ခုကို မျှဝေသုံးသည်။ Method နှစ်ခုလုံး ရှိသည့်နေရာတွင် `GET` နှင့် `POST …/query` သည် query အဓိပ္ပာယ်ကို မျှဝေပြီး `POST` သာ `aggregate` ကို လက်ခံသည်။ Repo သဘောတူညီချက်များအတွက် `POST` သည် canonical အကောင့်လက်မှတ် လိုအပ်ပြီး `GET` သည် လက်မှတ်မထိုးထားသော ဖတ်ရှုမှုများကို ခွင့်ပြုသည်:
+
+| Collection | စာရင်း | Query လုပ်ခြင်း |
+| --- | --- | --- |
+| domain များ | `GET /v1/domains` | `POST /v1/domains/query` |
+|အကောင့်များ|`GET /v1/accounts` |`POST /v1/accounts/query` |
+| ပိုင်ဆိုင်မှု သတ်မှတ်ချက်များ | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| RWA lot များ | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| အကောင့် လက်ကျန်ငွေများ | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| ပိုင်ဆိုင်မှု ကိုင်ဆောင်သူများ | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| ပိုင်ဆိုင်မှု လှုပ်ရှားမှုများ | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| transaction များ | — | `POST /v1/transactions/query` |
+| အကောင့် transaction များ | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+|repo သဘောတူညီချက်များ |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+| အကောင့် ခွင့်ပြုချက်များ | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| subscription အစီအစဉ်များ | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+| subscription များ | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| UAID manifest များ | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| အကောင့် လှုပ်ရှားမှုများ | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+| စာချုပ် လှုပ်ရှားမှု | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| စာချုပ် ဖြစ်ရပ်များ | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| ငွေချေးစာချုပ်များ (bonds) | `GET /v1/bonds` | — |
+| ငွေချေးစာချုပ် ရပိုင်ခွင့်များ | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+တောင်းဆိုမှုများသည် `filter` (ဥပမာ `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`)၊ `sort` (`-quantity,id`၊ ကီး အများဆုံး 8 ခု)၊ `select` (field အများဆုံး 64 ခု)၊ `limit`၊ `cursor` နှင့် `include_total` တို့ကို လက်ခံသည်။ စာမျက်နှာများတွင် `items`၊ မဖြစ်မနေပါရမည့် `next_cursor` (ဗလာမဟုတ်သော token သို့မဟုတ် `null`) နှင့် တောင်းဆိုမှသာ `total` ပါဝင်သည်။ မသိသော parameter များနှင့် body အဖွဲ့ဝင်များကို `invalid_query` ဖြင့် ပယ်ချသည်။
+
+ခွင့်ပြုချက် row များတွင် တိုက်ရိုက်နှင့် role မှ အမွေဆက်ခံသော ခွင့်ပြုချက်များ အပါအဝင် `name` နှင့် `payload` ပါဝင်သည်။ Subscription အစီအစဉ်များတွင် `id`၊ `provider`၊ `billing` နှင့် `pricing` ပါဝင်သည်။ Subscription များသည် `id`၊ `owned_by`၊ စာလုံးအသေး `status`၊ ၎င်းတို့၏ အခြေအနေ field များ၊ `invoice` နှင့် `plan` ပါသော ပြားချပ်သည့် row များ ဖြစ်သည်။ UAID manifest မှတ်တမ်းများသည် `items` ထဲတွင် ရှိသည်။ UAID သည် path နှင့် cursor ကို နယ်ပယ်သတ်မှတ်သည်။
+
+Transaction များ၊ အကောင့် transaction များ၊ အကောင့် လှုပ်ရှားမှုများ၊ ပိုင်ဆိုင်မှု လှုပ်ရှားမှုများ၊ စာချုပ်လှုပ်ရှားမှုနှင့် စာချုပ်ဖြစ်ရပ်များသည် မှတ်တမ်း collection များ ဖြစ်သည်။ ၎င်းတို့၏ row များသည် အသစ်ဆုံးမှ စတင်လာပြီး စိတ်ကြိုက် sorting၊ `include_total=true` နှင့် aggregation ကို ပယ်ချသည်။ စာမျက်နှာတစ်ခုစီတွင် ကန့်သတ်ထားသော scan ဘတ်ဂျက် ရှိသောကြောင့် ဆက်လက်ဖတ်ရှုမှုကို သယ်ဆောင်လျက် တိုတောင်းခြင်း သို့မဟုတ် ဗလာဖြစ်ခြင်း ဖြစ်နိုင်သည်။ `next_cursor` ကို `null` မဖြစ်မချင်း ဆက်လိုက်ပါ။
+
+Explorer feed များသည် တူညီသော `filter`၊ `select`၊ `limit` နှင့် `cursor` ထိန်းချုပ်မှုများနှင့် စာမျက်နှာ envelope ဖြင့် `GET /v1/explorer/{collection}` နှင့် `POST /v1/explorer/{collection}/query` ကို သုံးသည်။ Feed များမှာ `accounts`၊ `domains`၊ `asset-definitions`၊ `assets`၊ `nfts`၊ `rwas`၊ `blocks`၊ `transactions`၊ `transactions/latest`၊ `instructions` နှင့် `instructions/latest` တို့ ဖြစ်သည်။ ၎င်းတို့၏ ပုံသေ ကန့်သတ်ချက်မှာ 25 ဖြစ်ပြီး အများဆုံးမှာ 100 ဖြစ်သည်။ ၎င်းတို့သည် ပုံသေ server အစီအစဉ်ကို ထိန်းထားသောကြောင့် စိတ်ကြိုက် sorting၊ `include_total=true` နှင့် aggregation ကို ပယ်ချသည်။ ဖန်တီးထားသော အဖွဲ့ဝင်ဖြစ်မှု filter များသည် အပြင်ဘက် conjunction အတွင်း string ညီမျှမှုတစ်ခုကို လက်ခံသည်- အကောင့်များအတွက် `domain` နှင့် `with_asset`၊ NFTs နှင့် RWAs အတွက် `domain`၊ transaction များအတွက် `asset_id` နှင့် ညွှန်ကြားချက်များအတွက် `account` သို့မဟုတ် `asset_id`။
+
+ဥပမာများအတွက် [လယ်ဂျာအခြေအနေကို Query လုပ်ခြင်း](/my/cookbook/query-ledger-state.md) ကို ကြည့်ပြီး collection တစ်ခုစီ၏ field များအတွက် [collection query သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) ကို ကြည့်ပါ။
 
 ## Account Authentication, Visibility နှင့် Explorer Cursors များ {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO 20022 လမ်းကြောင်းတွေမှာ လွတ်လပ
 
 ကမ္ဘာ့အခြေအနေအပေါ် အခြေခံသော Explorer အစုခြောက်ခုသည် အတွင်းအဓိပ္ပာယ်မဖော်ပြသော စံသတ်မှတ် base64url ကီးအစု cursor များကို အသုံးပြုသည်။ ပုံမှန်စာမျက်နှာကန့်သတ်ချက်မှာ ၂၅၊ အများဆုံးမှာ ၁၀၀ ဖြစ်ပြီး စာမျက်နှာတစ်ခုက ဖြစ်နိုင်သည့်ကီး အများဆုံး ၅၁၂ ခုကို စစ်ဆေးသည်။ cursor တစ်ခုချင်းစီကို ၎င်း၏အစု၊ စစ်ထုတ်ချက်များ၊ စံသတ်မှတ်နောက်ဆုံးကီးနှင့် ခေါ်ယူသူမြင်နိုင်သောလမ်းကြောင်းအစု digest တို့နှင့် ချိတ်ထားသောကြောင့် အခြား query တွင် သို့မဟုတ် ခေါ်ယူသူ၏မြင်နိုင်ခွင့် ပြောင်းပြီးနောက် ပြန်အသုံးမပြုနိုင်ပါ။
 
-Block, transaction, latest-transaction, instruction နှင့် latest-instruction history cursors များကို အသုံးပြုပါ။ ထို့အပြင် အပြီးသတ်မှတ်ထားသော point-in-time data view အမြင့်ကို pin နှင့် cryptographic hash ကိုပိတ်ပါ။ တုံ့ပြန်မှု ထုတ်ဖော် `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor`, နှင့် `pagination.has_more`. အခြားလမ်းကြောင်း (သို့) စစ် filter set တစ်ခုအတွက် cursor, changed visibility cryptographic digest value၊ (သို့) node က validate မလုပ်နိုင်တော့တဲ့ point-in-time data view ကို ပိတ်ထားတယ်။ Torii ရဲ့ query-admission ခွင့်ပြုချက်အတွင်းမှာ မှတ်တမ်းကို စကင်လုပ်နေတုန်း blocking worker က run လုပ်နေတာပါ။
+ဘလော့ခ်၊ transaction၊ နောက်ဆုံး transaction၊ ညွှန်ကြားချက်နှင့် နောက်ဆုံး ညွှန်ကြားချက် မှတ်တမ်း cursor များသည် commit လုပ်ထားသော snapshot အမြင့်နှင့် ဘလော့ခ်ဟက်ရှ်ကိုလည်း ပုံသေချိတ်ထားသည်။ တုံ့ပြန်မှုများသည် မျှဝေသုံး စာမျက်နှာ envelope ကို သုံးသည်- `items` နှင့် scan ပြီးဆုံးသည့်အခါ `null` ဖြစ်သော မဖြစ်မနေပါရမည့် `next_cursor`။ Snapshot ကိုဩဒိနိတ်များသည် opaque cursor အတွင်း၌သာ ရှိသည်။ အခြား route သို့မဟုတ် filter အစုအတွက် cursor၊ ပြောင်းလဲသွားသော မြင်နိုင်ခွင့် digest သို့မဟုတ် နိုဒ်က မစစ်ဆေးနိုင်တော့သော snapshot သည် ဘေးကင်းစွာ ပိတ်၍ မအောင်မြင်ပါ။ Blocking worker လည်ပတ်နေစဉ် မှတ်တမ်း scan လုပ်ခြင်းသည် Torii ၏ query ဝင်ခွင့် permit အတွင်း၌ ဆက်ရှိနေသည်။
 
-Explorer WebSocket stream များသည် စစ်ထုတ်ထားသော အကျဉ်းချုပ်များကို ထုတ်ပေးပြီး လယ်ဂျာခွင့်ပြုချက်များ ပြောင်းသောအခါ မြင်နိုင်မှုကို ပြန်တွက်သည်။ မူရင်း `GET /v1/blocks/stream` လမ်းကြောင်းမှာ မတူပါ။ ၎င်းက လက်မှတ်ထိုးထားသော ဘလော့ခ်အပြည့်အစုံကို ထုတ်ပေးပြီး လက်ဆွဲနှုတ်ဆက်ချိန်တွင် `CanReadAllLedgerData` လိုအပ်ကာ နောက်ပိုင်း ထိုခွင့်ပြုချက် ရုပ်သိမ်းခံရပါက ပိတ်သည်။ Data space များအလိုက် နယ်ပယ်သတ်မှတ်ထားသော explorer အတွက် မူရင်း stream ကို မသုံးပါနှင့်။
+Explorer WebSocket stream များသည် filter လုပ်ထားသော အကျဉ်းချုပ်များကို ထုတ်လွှတ်ပြီး လယ်ဂျာ ခွင့်ပြုချက်များ ပြောင်းလဲသည်နှင့်အမျှ မြင်နိုင်ခွင့်ကို ပြန်လည်တွက်ချက်သည်- ဝင်ခွင့်ပြုစဉ်က ရှိခဲ့သော ဝင်ရောက်ခွင့် ဆုံးရှုံးပါက feed ကို ပိတ်ပြီး နောက်မှ ရရှိခဲ့သော data space ခွင့်ပြုချက်ကို ရုပ်သိမ်းပါက နောက်ဆက်တွဲ output ကို ကျဉ်းမြောင်းစေသည်။ `GET /v1/events/sse` ကဲ့သို့ ဖြစ်ရပ် stream များသည် stream က တွေ့ရှိခဲ့သော data space နယ်ပယ် တစ်ခုခုကို ဖတ်ရှုသူ ဆုံးရှုံးသည်နှင့် ရပ်ဆိုင်းသည်။ Native `GET /v1/blocks/stream` route မှာမူ ကွဲပြားသည်- ၎င်းသည် လက်မှတ်ထိုးထားသော ဘလော့ခ်အပြည့်အစုံများကို ထုတ်လွှတ်ပြီး handshake အတွင်း `CanReadAllLedgerData` လိုအပ်ကာ ထိုခွင့်ပြုချက်ကို နောက်မှ ရုပ်သိမ်းပါက ပိတ်သွားသည်။ Data space များအလိုက် နယ်ပယ်သတ်မှတ်ထားသော explorer အတွက် native stream ကို မသုံးပါနှင့်။
 
 ## ISO 20022 တံတား {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ SORA Nexus လမ်းကြောင်းရွေးချယ်မှုသ
 
 ## JSON vs Norito {#json-vs-norito}
 
-အော်ပရေတာ endpoint အများအပြားသည် ပုံသေအားဖြင့် Norito ကို ပြန်ပေးသည်။ Endpoint က JSON ကို ပံ့ပိုးပါက အောက်ပါအတိုင်း ပို့ပါ:
+`/status` နှင့် `/v1/sumeragi/status` ကဲ့သို့ ကိုယ်စားပြုပုံစံ နှစ်မျိုးလုံးကို ပေးသော endpoint များသည် တောင်းဆိုမှုတွင် `Accept` header မပါလျှင် သို့မဟုတ် သုညမဟုတ်သော quality ရှိသည့် `*/*` သို့မဟုတ် `application/*` range များသာ ပါလျှင် JSON ဖြင့် တုံ့ပြန်သည်။ Norito ကို အတိအလင်း တောင်းဆိုပါ:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-ဒါက အထူးသဖြင့် အသုံးဝင်ပါတယ်။
-
-- `/v1/sumeragi/status`
-- `/status`
-
-Endpoint က အမျိုးအစားသတ်မှတ်ထားသော Norito ကို တိုက်ရိုက် လက်ခံ သို့မဟုတ် ပြန်ပေးပါက `application/x-norito` ကို အကြောင်းအရာအမျိုးအစား သို့မဟုတ် ဦးစားပေး `Accept` တန်ဖိုးအဖြစ် သုံးပါ။ ပို့ဆောင်မှုအသေးစိတ်ကို [Norito](/my/reference/norito.md#torii-and-norito-rpc) တွင် ကြည့်ပါ။
+ကိုယ်စားပြုပုံစံ တစ်မျိုးတည်းကိုသာ ထုတ်ပေးသော endpoint သည် ၎င်းကို ဖယ်ထုတ်ထားသော `Accept` တန်ဖိုးကို `406` ဖြင့် ပယ်ချသည်။ Endpoint က typed Norito ကို တိုက်ရိုက် လက်ခံသည့်အခါ တောင်းဆိုမှု content type အဖြစ် `application/x-norito` ကို သုံးပါ။ ပို့ဆောင်မှု အသေးစိတ်အတွက် [Norito](/my/reference/norito.md#torii-and-norito-rpc) ကို ကြည့်ပါ။
 
 ## Telemetry Profiles များ {#telemetry-profiles}
 

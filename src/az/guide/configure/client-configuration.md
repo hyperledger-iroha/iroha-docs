@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` göndərilən əməliyyatların aid olduğu zənciri seçir.
 - `network_id` genezisdən törəyən və hər imzalanmış sorğunun bağlandığı şəbəkə kimliyidir. `network_id` və ya `network_id_file` seçimlərindən dəqiq birini konfiqurasiya edin; qovşaq qiyməti `GET /v1/accounts/capabilities` ünvanında elan edir.
 - `torii_url` şəbəkə yoldaşı Torii HTTP API-ə işarə edir.
-- `[account].chain_discriminant` şəbəkənin I105 hesab prefiksini seçir. Açıq şəbəkələr əvəzində `[account].profile = "taira"` və ya `"minamoto"` istifadə edə bilər. Bu iki seçimdən biri tələb olunur və kanonik `AccountId` özü domen daşımır.
+- `[account].chain_discriminant` şəbəkənin I105 hesab prefiksini seçir. İctimai şəbəkələr bunun əvəzinə `[account].profile = "taira"` və ya `"minamoto"` istifadə edə bilər. İkisindən biri tələb olunur və hər ikisi təyin edildikdə onlar uyğun gəlməlidir. Kanonik `AccountId` özü domensizdir.
 - `[account].public_key` və `[account].private_key` əməliyyatları imzalayır; `private_key_file` sahəsi `private_key` sahəsini əvəz edə bilər.
 
 Hesabın artıq zəncirdə mövcud olması lazımdır. Varsayılan yerli şəbəkə üçün bu, daxil edilmiş blokçeyn başlanğıc texniki manifesti tərəfindən idarə olunur.

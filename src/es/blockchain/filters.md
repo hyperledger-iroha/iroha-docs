@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # Filtros {#filters}
 
@@ -36,18 +36,21 @@ Utilice el filtro más estrecho que coincida con el flujo de trabajo. Los filtro
 | `Configuration` |Eventos de configuración en cadena|
 | `Executor` |eventos del ejecutor de tiempo de ejecución de software|
 | `Proof` |Eventos del ciclo de vida de verificación de pruebas|
-| `Confidential` |Eventos de activos confidenciales|
 | `VerifyingKey` |Eventos del registro de clave de verificación|
 | `RuntimeUpgrade` |eventos de actualización del tiempo de ejecución del software|
 | `Soradns` |Resolver eventos de gobernanza de directorio|
 | `Sorafs` |SoraFS eventos de cumplimiento de la pasarela|
+| `Musubi` | Eventos del ciclo de vida del registro de paquetes y de los archivos de Musubi |
 | `SpaceDirectory` |Eventos del ciclo de vida del manifiesto técnico del Directorio Espacial|
 | `Escrow` |Eventos del ciclo de vida de fideicomisos de activos nativos transparentes|
-| `Offline` |Eventos de liquidación fuera de línea|
 | `Oracle` |Eventos de alimentación de Oracle|
 | `Social` |Eventos de incentivo viral|
 | `Bridge` |Eventos de bridge|
-| `Governance` |Eventos de gobernanza cuando la funcionalidad de gobernanza está habilitada|
+| `Governance` | Eventos del ciclo de vida de la gobernanza |
+| `GameSession` | Eventos nativos de carreras, opcionalmente de una sola carrera |
+| `Sccp` | Eventos entre cadenas de SCCP |
+| `KagemushaLoadCommitted` | Eventos de ejecución de KAGEMUSHA Load, opcionalmente para un único resumen criptográfico de recibo |
+| `Bond` | Eventos nativos del servicio de bonos, opcionalmente de un solo bono |
 
 La mayoría de los filtros concretos también permiten un coincidente de ID opcional y una máscara de conjunto de eventos. Por ejemplo, un filtro de activos puede coincidir con un activo o con una clase de eventos de activos, mientras que un filtro de disparadores puede coincidir con un ID de disparador y un conjunto de eventos de disparador.
 

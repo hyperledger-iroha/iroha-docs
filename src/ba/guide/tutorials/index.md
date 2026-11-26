@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # SDK Дәреслектәре {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift һәм iOS](/ba/guide/tutorials/swift.md)
 4. [ өлгөләге ҡушымталарҙы](/ba/guide/tutorials/sample-apps.md) тикшереп ҡарағыҙ, әгәр тулы клиент ҡушымтаһы шиғырын теләйһегеҙ икән.
 5. [Kaigi-ҙы индереү](/ba/guide/tutorials/kaigi.md) ҡуллан, әгәр һеҙ үҙ ҡушымтаһына аҡса янсығы менән тәьмин ителгән аудио / видео осрашыуҙар өҫтәргә теләйһегеҙ.
-6. Ҡулланығыҙ [Musubi пакеттары](/ba/guide/tutorials/musubi.md), әгәр һеҙ кәрәк ҡабаттан ҡулланыла торған Kotodama сығанаҡ китапханалары менән бәйләнгән сылбырлы реестр бәйлелектәре.
+6. Контракттар яҙыу өсөн [Kotodama теле буйынса күҙәтеүҙән](/ba/guide/tutorials/kotodama.md) башлағыҙ, һуңынан сылбырҙағы реестрҙа беркетелгән бәйлелектәре булған, ҡабаттан ҡулланыла торған Kotodama сығанаҡ код китапханалары өсөн [Musubi пакеттарын](/ba/guide/tutorials/musubi.md) ҡулланығыҙ.
 
 ## Үлсәүҙәр {#samples}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # አስጀምር Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 ን ከDocker Engine፣ Buildx፣ Compose v2፣ Python 3.8 ወይ�
 
 ጥቂት ሰው ሠራሽ ግብይቶችን በመጠቀም ኪቱን በ VM በስድስት ቪሲፒዩዎች እና 32 GiB RAM ገንብተን ሞክረናል። ለራስዎ የስራ ጫና እና የማቆያ ጊዜ የመጠን ማከማቻ። በ Docker ሞተር አንድ የኪት ቅጂ ይጠቀሙ እና የ loopback ወደቦች 18080-18083 እንዲገኙ ያድርጉ።
 
-[ባለአራት-አረጋጋጭ ኪት ያውርዱ](/downloads/iroha-trade-poc.zip)። አስጀማሪውን፣ የተቆለፈ የጥገኝነት ዝርዝርን እና አረጋጋጩን እና ደንበኛውን ከተመሳሳይ የተሰካ Iroha ክለሳ ለመገንባት የሚያገለግሉ ጥገናዎችን ያካትታል። ማውረዱን ከያዘው ማውጫ ውስጥ ያረጋግጡ እና ይንቀሉት።
+[ባለአራት-አረጋጋጭ ኪት ያውርዱ](/downloads/iroha-trade-poc.zip)። አስጀማሪውን፣ የተቆለፈ የጥገኝነት ዝርዝርን እና ሁለት ጥገናዎችን ያካትታል። ኪቱ አረጋጋጩን እና ደንበኛውን ከIroha ኮሚት `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` ይገነባል፤ እያንዳንዱ አረጋጋጭም የዚያን ኮሚት `irohad` ዴሞን ያሂዳል። ይህ ግንባታ [የ`iroha3d` ማጣቀሻ](/am/reference/iroha3d-cli.md) እና የቀረው የዚህ ድረ-ገጽ ክፍል ከሚገልጹት ኮሚት `c8c872461e92f04325c350cdd952f4276e96f9dc` የተለየ ነው። ማውረዱን ከያዘው ማውጫ ውስጥ ያረጋግጡ እና ይንቀሉት።
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

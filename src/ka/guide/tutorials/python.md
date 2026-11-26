@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-განახლების მარშრუტები ოპერატორის მიერ ავტორიზებული ინსტრუქციების შემქმნელია. წარმატებული წინადადება, გააქტიურება ან გაუქმება პასუხის დაბრუნება `tx_instructions`; ეს არ ახორციელებს განახლებას. წარუდგინეთ ეს ბუნდელი ჩვეულებრივი ხელმოწერილი ტრანზაქციის და მმართველობის გზაზე. ამჟამად ჩასმული Python მეთოდები `propose_runtime_upgrade`, `activate_runtime_upgrade` და `cancel_runtime_upgrade` კლიენტის `OperatorSigningContext` გამოყენების ნაცვლად უბრალო მოთხოვნებს აძლევენ. ამიტომ ეს სახელმძღვანელო მათ სამუშაო ოპერატორის ნაკადად არ წარმოადგენს.
+ქსელი თავის runtime-ს ცვლის ცვლილებების ნაკრებებით (change set), რომლებსაც SORA-ს პარლამენტი გეგმავს. კლიენტი ოპერატორის ამ მოთხოვნებს თავისი `OperatorSigningContext`-ით ხელს აწერს. list და release გამოძახებები ანგარიშებს აბრუნებს. propose, cancel და attest გამოძახებები მხოლოდ ინსტრუქციების პროექტს ამზადებს: დაბრუნებულ `tx_instructions`-ს ხელი მოაწერეთ და ცალკე ტრანზაქციით წარადგინეთ.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+ოპერატორის ხელმოწერა ჯაჭვზე არანაირ ნებართვას არ ანიჭებს. წინადადების ტრანზაქციას სჭირდება `CanProposeRuntimeChangeSet`, ხოლო დადასტურებული `runtime_upgrade_policy_v1` მის შეტყობინების ვადას ადგენს. მხარდაჭერილ წინადადებას სჭირდება სანდო ხელმომწერების ის ზღვრული რაოდენობა, რომელსაც დადასტურებული `runtime_provenance_policy_v1` განსაზღვრავს. იმისთვის, რომ მხარდაჭერა ყველა წინადადებისთვის აუცილებელი გახდეს, ასევე საჭიროა მხარდაჭერილი წინადადების ინსტრუქციის გააქტიურება და საბაზისო წინადადების შეზღუდვა. კვანძი ადასტურებს (attest) მხოლოდ ისეთ მომდევნო შერჩევას, რომელსაც მისი გამოშვება ასრულებს, და მხოლოდ მაშინ, როცა მისი გასაღები კომიტეტის წევრია. გააქტიურების გამოძახება არ არსებობს. ძალაში შესვლის სიმაღლეზე გააქტიურებას სჭირდება მთელი მიმდინარე კომიტეტის ვალიდური ატესტაციები, გასული შეტყობინების ვადა და მხარდაჭერილი გადასვლები, რომლებიც კვლავ ეხება მიმდინარე შერჩევას და ინარჩუნებს ჯერ კიდევ შესასრულებელ მოთხოვნებს; წინააღმდეგ შემთხვევაში ცვლილებების ნაკრები ძალას კარგავს. კვანძი ბლოკის შესრულებამდე ჩერდება, თუ მის გამოშვებას მიღებული შერჩევის შესრულება არ შეუძლია.
 
 ## სტატუსი, კონსენსუსი და ქსელის ტელემეტრია {#status-consensus-and-network-telemetry}
 

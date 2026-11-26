@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai 是 SORA Nexus 面向市场交易结算的应用路径：买卖双方协�
 | `OpenEscrowDispute`、`ResolveEscrowDispute` |提起争议以及法庭式裁决。|
 |`FindAssetEscrowById`, `FindAssetEscrowsBySeller`,`FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` |应用程序状态页面,调整工作和支持工具.|
 |`EscrowEventFilter`|按托管身份,卖家,买家,状态或事件类型的透明托管订阅.|
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` |Kotodama 合同通话由 V1 托管系统支持. |
+| Kotodama `ledger::escrow::open_offer`、`ledger::escrow::accept`、`ledger::escrow::mark_payment_sent`、`ledger::escrow::release`、`ledger::escrow::cancel`、`ledger::escrow::open_dispute`、`ledger::escrow::resolve_dispute` | 由 V1 托管系统调用支持的 Kotodama 合约调用。 |
 
 对于公开使用的 Taira 或 Minamoto,请将离链支付轨道和任何支持或法院工作流程视为应用程序政策. Iroha 记录保管状态,生命周期事件,证据哈希以及最终资产移动;它不会自行验证法定结算.
 

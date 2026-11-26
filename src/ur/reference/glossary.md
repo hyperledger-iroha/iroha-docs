@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 یہاں آپ کو Iroha سے متعلق تمام اداروں کی تعریفیں مل سکتی ہیں۔
 
 - [پیئر](#peer)
+- [ڈیٹا اسپیس](#data-space)
+- [لین](#lane)
 - [اثاثہ](#asset)
 - [بازنطینی غلطی کی رواداری (BFT) ](#byzantine-fault-tolerance-bft)
 - [Iroha اجزاء](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 دیگر بلاکچینز ایک نوڈ یا توثیق کنندہ کے طور پر ایک ہی تصور سے رجوع کرسکتے ہیں۔
 
 ایک نیٹ ورک نوڈ اس کے میزبان نظام پر ایک عمل ہو سکتا ہے. یہ بھی Docker کنٹینر اور Kubernetes پوڈ میں شامل کیا جا سکتا.
+
+## ڈیٹا اسپیس {#data-space}
+
+ڈیٹا اسپیس کسی ادارے یا ایپلیکیشن کی حالت، اختیار، گورننس، رازداری اور رسائی کی پالیسی، اور ایپلیکیشنز کے لیے SORA Nexus کا ماحول ہے۔ `DataSpaceId` اس کی شناخت کرتا ہے، اور ڈیٹا اسپیس کیٹلاگ (`[[nexus.dataspace_catalog]]`) اس کی تعریف کرتا ہے۔ لینز ڈیٹا اسپیس کیٹلاگ کے اندراجات کا حوالہ دیتی ہیں لیکن انہیں کبھی نہیں بناتیں۔
+
+ڈیٹا اسپیس اور اس کی [لینز](#lane) الگ الگ ہیں: کئی لینز ایک ڈیٹا اسپیس کی خدمت کر سکتی ہیں، اور لین شامل کرنے سے ڈیٹا اسپیس نہیں بنتی۔ مثال کے طور پر، [SORA Nexus کی طے شدہ ترتیب](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) `core`، `governance` اور `zk` لینز کو `universal` ڈیٹا اسپیس کو تفویض کرتی ہے۔
+
+آزادانہ طور پر دستخط شدہ ڈیٹا اسپیس روٹ ایک الگ نفاذی حد ہے جس کی اپنی دستخط شدہ جینیسس، اسٹیٹ، اتفاق رائے کی مثال اور مقامی حتمیت ہوتی ہے۔ ڈیٹا اسپیس کیٹلاگ کا اندراج بذاتِ خود ایسا روٹ نہیں بناتا۔ [کثیر لین اتفاق رائے](/ur/blockchain/consensus.md#multilane-consensus) دیکھیں۔
+
+## لین {#lane}
+
+لین کسی [ڈیٹا اسپیس](#data-space) کی روٹنگ، ترسیل اور تصدیق کا طریقۂ کار ہے۔ لین کیٹلاگ (`[[nexus.lane_catalog]]`) لینز کی تعریف کرتا ہے۔ ہر لین کی `LaneConfig` میں `id` اس کا `LaneId` اور `dataspace_id` اس کی ڈیٹا اسپیس کا `DataSpaceId` ہے۔ یہ دونوں شناخت کنندہ ایک دوسرے کی جگہ استعمال نہیں ہو سکتے، حتیٰ کہ ایسی تعیناتی میں بھی جہاں ہر ڈیٹا اسپیس کی ایک ہی لین ہو۔
+
+عالمی چین لین `0` کو براہ راست ترتیب دیتی ہے؛ دیگر فعال عوامی لینز ترتیب شدہ بیچز کی تصدیق کرتی ہیں جنہیں عالمی چین ضم کرتی ہے اور مشترکہ حالت پر نافذ کرتی ہے۔ لین سرٹیفکیٹ اسٹیٹ کو نہیں بدلتا اور اسٹیٹ کی حتمیت نہیں ہے۔ [کثیر لین اتفاق رائے](/ur/blockchain/consensus.md#multilane-consensus) دیکھیں۔
 
 ## اثاثہ {#asset}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # SDK သင်တန်းများ {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift နှင့် iOS](/my/guide/tutorials/swift.md)
 4. ပြည့်စုံသော ကလိုင်းယင့်အက်ပ် အကိုးအကားလိုအပ်သည့်အခါ [နမူနာအက်ပ်များ](/my/guide/tutorials/sample-apps.md) ကို လေ့လာပါ။
 5. [Embedded Kaigi](/my/guide/tutorials/kaigi.md) ကို သုံးပြီး သင့်ရဲ့ app ထဲမှာ ပိုက်ဆံအိတ်ကို ထောက်ပံ့ထားတဲ့ အသံ/ဗီဒီယို အစည်းအဝေးတွေ ထည့်ချင်တဲ့အခါမှာ သုံးပါ။
-6. [Musubi ထုတ်ကုန်များ](/my/guide/tutorials/musubi.md) ကို ချိတ်ဆက်ထားသော ကွင်းဆက်ပေါ်က မှတ်ပုံတင် မှီခိုချက်များနှင့်အတူ ပြန်လည်အသုံးပြုနိုင်သော Kotodama အရင်းအမြစ်စာကြည့်တိုက်များလိုအပ်ပါက အသုံးပြုပါ။
+6. စာချုပ်များ ရေးသားရန် [Kotodama ဘာသာစကား လမ်းညွှန်ခရီး](/my/guide/tutorials/kotodama.md) ကို စတင်ပါ။ ထို့နောက် ကွင်းဆက်ပေါ်ရှိ registry dependency များကို ပုံသေသတ်မှတ်ထားသည့် ပြန်လည်အသုံးပြုနိုင်သော Kotodama source စာကြည့်တိုက်များအတွက် [Musubi ပက်ကေ့ချ်များ](/my/guide/tutorials/musubi.md) ကို အသုံးပြုပါ။
 
 ## နမူနာများ {#samples}
 

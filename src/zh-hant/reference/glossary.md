@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 在此,您可以找到所有與 Iroha 有關的實體的定義.
 
 - [對等節點](#peer)
+- [資料空間](#data-space)
+- [通道](#lane)
 - [資產](#asset)
 - [拜占庭的故障耐受性 (BFT) ](#byzantine-fault-tolerance-bft)
 - [Iroha 元件](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 其他區塊鏈可能與節點或驗證符相同的概念.
 
 一個對等節點可以是其主機系統上的過程. 它也可以包含在一個 Docker 容器和 Kubernetes 子中.
+
+## 資料空間 {#data-space}
+
+資料空間是 SORA Nexus 中承載機構或應用的狀態、權限、治理、隱私與存取策略以及應用程式的環境。它由 `DataSpaceId` 標識，並由資料空間目錄（`[[nexus.dataspace_catalog]]`）定義。通道引用資料空間目錄條目，但從不建立這些條目。
+
+資料空間與其[通道](#lane)是不同的概念：多個通道可以服務於同一個資料空間，而新增通道並不會建立資料空間。例如，[預設 SORA Nexus 設定](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml)將 `core`、`governance` 和 `zk` 通道分配給 `universal` 資料空間。
+
+獨立簽名的資料空間根是一個單獨的執行邊界，擁有自己的已簽名創世、狀態、共識實例和本地最終性。資料空間目錄條目本身並不會建立這樣的根。請參閱[多通道共識](/zh-hant/blockchain/consensus.md#multilane-consensus)。
+
+## 通道 {#lane}
+
+通道是[資料空間](#data-space)的一種路由、分發和認證機制。通道目錄（`[[nexus.lane_catalog]]`）定義通道。在每個通道的 `LaneConfig` 中，`id` 是其 `LaneId`，`dataspace_id` 是其所屬資料空間的 `DataSpaceId`。即使在每個資料空間只有一個通道的部署中，這兩個識別碼也不可互換。
+
+全域鏈直接對通道 `0` 進行排序；其他活躍的公共通道認證有序批次，由全域鏈合併這些批次並針對共享狀態執行。通道證書不會改變狀態，也不構成狀態最終性。請參閱[多通道共識](/zh-hant/blockchain/consensus.md#multilane-consensus)。
 
 ## 資產 {#asset}
 

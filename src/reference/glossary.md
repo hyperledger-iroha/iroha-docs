@@ -3,6 +3,8 @@
 Here you can find definitions of all Iroha-related entities.
 
 - [Peer](#peer)
+- [Data space](#data-space)
+- [Lane](#lane)
 - [Asset](#asset)
 - [Byzantine fault-tolerance (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Components](#iroha-components)
@@ -39,6 +41,20 @@ A peer is an Iroha node process that accepts connections from other peers and cl
 Other blockchains may refer to the same concept as a node or a validator.
 
 A peer can be a process on its host system. It also can be contained in a Docker container and a Kubernetes pod.
+
+## Data space
+
+A data space is a SORA Nexus environment for an institution's or application's state, authority, governance, privacy and access policy, and applications. `DataSpaceId` identifies it, and the data space catalog (`[[nexus.dataspace_catalog]]`) defines it. Lanes reference data space catalog entries but never create them.
+
+A data space and its [lanes](#lane) are distinct: several lanes can serve one data space, and adding a lane does not create a data space. The [default SORA Nexus configuration](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml), for example, assigns the `core`, `governance`, and `zk` lanes to the `universal` data space.
+
+An independently signed data space root is a separate execution boundary with its own signed genesis, State, consensus instance, and local finality. A data space catalog entry does not by itself create such a root. See [Multilane consensus](/blockchain/consensus.md#multilane-consensus).
+
+## Lane
+
+A lane is a routing, dissemination, and certification mechanism of a [data space](#data-space). The lane catalog (`[[nexus.lane_catalog]]`) defines lanes. In each lane's `LaneConfig`, `id` is its `LaneId` and `dataspace_id` is the `DataSpaceId` of its data space. The two identifiers are not interchangeable, even in a deployment with one lane per data space.
+
+The global chain sequences lane `0` directly; other active public lanes certify ordered batches that the global chain merges and executes against shared state. A lane certificate does not change State and is not State finality. See [Multilane consensus](/blockchain/consensus.md#multilane-consensus).
 
 ## Asset
 

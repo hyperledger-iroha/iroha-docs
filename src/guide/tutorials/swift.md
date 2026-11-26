@@ -48,6 +48,30 @@ Release builds produce `dist/NoritoBridge.xcframework` with
 `IrohaSwift/Package.swift` references the bridge as
 `../dist/NoritoBridge.xcframework`.
 
+To consume a published bridge instead, install the matching
+`NoritoBridge` archive with the consumer verifier before SwiftPM resolves
+the package. It needs a clean checkout of the producing commit or its exact
+mechanical pin child, an external read-only copy of that checkout's
+`Cargo.lock`, Python 3.10+, and Apple command-line tools, but not the
+producer's Rust toolchain. Take the archive's
+SHA-256 and full producing commit from independently authenticated release
+evidence, not from the download itself:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` sets the package and archive version. The first signed
+public release has not been promoted yet. See
+[NoritoBridge consumer installation](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation).
+
 ## Quickstart
 
 ```swift
@@ -209,6 +233,7 @@ source revision.
 ## Source References
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

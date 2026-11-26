@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Native escrow-ը պահում է պահպանումը գլխավոր գրքու�
 |`OpenEscrowDispute`, `ResolveEscrowDispute` |Վեճի բացում և դատական ոճի լուծում։ |
 |`FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` |Հավելվածների վիճակագրության էջեր, համատեղման աշխատանքներ եւ աջակցության գործիքներ: |
 |`EscrowEventFilter` |Կայուն թափանցիկ վարկային բաժանորդագրություններ՝ ըստ վարկային ID-ի, վաճառողի, գնորդի, կարգավիճակի կամ միջոցառման տեսակի: |
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` |Kotodama պայմանագրային զանգեր, որոնք աջակցվում են V1 հանձնառու համակարգերի կողմից: |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | V1 էսկրոուի համակարգային կանչերով ապահովված Kotodama պայմանագրային կանչեր։ |
 
 Հանրային Taira կամ Minamoto օգտագործման համար դիմումի քաղաքականությունը պետք է դիտարկվի վճարային փաթեթից դուրս եւ ցանկացած աջակցության կամ դատարանի աշխատանքային հոսքի հետ: Iroha արձանագրում է պահպանումների վիճակը, կյանքի շրջանակի իրադարձությունները, ապացույցների քաշը եւ վերջնական ակտիվների շարժումը. այն ինքնուրույն չի ստուգում ֆիատային հաշվետվությունը:
 

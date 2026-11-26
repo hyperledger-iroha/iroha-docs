@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1d7f1e54fa01550ad5de65b18a725bc98452dcff8f9c08ebe427fb5ae857968
+translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Construir e Implantar um Contrato Inteligente {#build-and-deploy-a-smart-contract}
 
@@ -149,6 +149,8 @@ iroha --config "$IROHA_CONFIG" --machine contract view \
 jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
+
+Para um contrato que altera o estado, com permissões declaradas e um hook de ativação `hajimari`, siga [pacotes Kotodama do Musubi](/pt/guide/tutorials/musubi.md#bind-a-network-and-deploy). Esse fluxo de trabalho concede a permissão exata da instância antes de chamar o ponto de entrada que altera o estado.
 
 ## Verificar {#verify}
 

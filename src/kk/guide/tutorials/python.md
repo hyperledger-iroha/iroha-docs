@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Уақытты-арттыру бағыттары - оператор растамасымен нұсқаулық құрастырушылар. Сәтті ұсыну, іске қосу немесе болдырмау жауабы `tx_instructions` қайтарылады; бұл жаңартуды жүзеге асырмайды. Сол топтаманы әдеттегі қол қойылған транзакция және басқару жолы арқылы жіберіңіз. Қосылған Python әдістері `propose_runtime_upgrade`, `activate_runtime_upgrade`, және `cancel_runtime_upgrade` қазіргі уақытта клиенттің `OperatorSigningContext` пайдалану орнына қарапайым сұраулар жасайды, сондықтан бұл оқулық оларды жұмыс істейтін оператор ағыны ретінде көрсетпейді.
+Желі өзінің орындау ортасын SORA Парламенті жоспарлайтын өзгерістер жиынтықтары арқылы өзгертеді. Клиент бұл оператор сұрауларына өзінің `OperatorSigningContext` арқылы қол қояды. Тізім және шығарылым шақырулары есептерді қайтарады. Ұсыну, болдырмау және аттестаттау шақырулары тек нұсқаулардың жобасын жасайды: қайтарылған `tx_instructions` нұсқауларына бөлек транзакцияда қол қойып, жіберіңіз.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Оператордың қолтаңбасы тізбектегі ешқандай рұқсат бермейді. Ұсыныс транзакциясына `CanProposeRuntimeChangeSet` қажет, ал бекітілген `runtime_upgrade_policy_v1` оның хабарлама мерзімін белгілейді. Мақұлданған ұсынысқа бекітілген `runtime_provenance_policy_v1` көрсететін сенімді қол қоюшылардың шекті саны қажет. Әр ұсыныс үшін мақұлдауды міндетті ету үшін сондай-ақ мақұлданған ұсыныс нұсқауын белсендіріп, базалық ұсынысты шектеу қажет. Түйін өзінің шығарылымы орындайтын мұрагер таңдауын ғана және тек оның кілті комитет мүшесі болған кезде ғана аттестаттайды. Белсендіру шақыруы жоқ. Күшіне енетін биіктікте белсендіру бүкіл ағымдағы комитеттің жарамды аттестацияларын, хабарлама мерзімінің өтуін және ағымдағы таңдауға әлі де қолданылатын әрі белсенді міндеттемелерді сақтайтын қолдау көрсетілетін ауысуларды талап етеді; әйтпесе өзгерістер жиынтығы күшін жояды. Егер түйіннің шығарылымы нәтижесіндегі таңдауды орындай алмаса, түйін блокты орындамас бұрын тоқтайды.
 
 ## Күйі, Келісім және Желілік Телеметрия {#status-consensus-and-network-telemetry}
 

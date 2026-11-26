@@ -1,9 +1,9 @@
 ---
 translation_locale: ka
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3-ის გაშვება {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link
 
 ნაკრები ავაწყვეთ და რამდენიმე სინთეზური ტრანზაქციით გამოვცადეთ ვირტუალურ მანქანაზე (VM), რომელსაც ჰქონდა ექვსი vCPU და 32 GiB RAM ოპერატიული მეხსიერება. საცავის მოცულობა შეარჩიეთ დატვირთვისა და მონაცემთა შენახვის ვადის მიხედვით. Docker Engine-ის თითოეულ ეგზემპლარზე გამოიყენეთ ნაკრების ერთი ასლი და ადგილობრივ ინტერფეისზე 18080–18083 პორტები თავისუფალი დატოვეთ.
 
-[ჩამოტვირთეთ ოთხი ვალიდატორის ნაკრები](/downloads/iroha-trade-poc.zip). მასში შედის გამშვები პროგრამა, დამოკიდებულებების ფიქსირებული ვერსიების სია და შესწორებები, რომლებითაც ვალიდატორი და კლიენტი Iroha-ს ერთი და იმავე რევიზიიდან აიწყობა. ჩამოტვირთვის საქაღალდეში შეამოწმეთ არქივის საკონტროლო ჯამი და გახსენით არქივი.
+[ჩამოტვირთეთ ოთხი ვალიდატორის ნაკრები](/downloads/iroha-trade-poc.zip). მასში შედის გამშვები პროგრამა, დამოკიდებულებების ფიქსირებული სია და ორი შესწორება (patch). ნაკრები თავის ვალიდატორსა და კლიენტს Iroha-ს `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` კომიტიდან აგებს, ხოლო თითოეული ვალიდატორი ამ კომიტის `irohad` დემონს უშვებს. ეს აწყობა განსხვავდება `c8c872461e92f04325c350cdd952f4276e96f9dc` კომიტისგან, რომელსაც აღწერს [`iroha3d` ცნობარი](/ka/reference/iroha3d-cli.md) და ამ საიტის დანარჩენი ნაწილი. ჩამოტვირთული ფაილის შემცველ საქაღალდეში შეამოწმეთ და გახსენით იგი.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

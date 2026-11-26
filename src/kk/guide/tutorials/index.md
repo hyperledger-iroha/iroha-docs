@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK Оқулықтар {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift және iOS](/kk/guide/tutorials/swift.md)
 4. Толық клиенттік қосымшаның анықтамасын қажет етсеңіз, [мысал қолданбалар](/kk/guide/tutorials/sample-apps.md) қараңыз.
 5. Өз қолданбаңызға әмиянмен қамтамасыз етілген аудио/видео кездесулерді қосқыңыз келгенде [Орнату Kaigi](/kk/guide/tutorials/kaigi.md) пайдаланыңыз.
-6. Қайта қолдануға болатын Kotodama бастапқы кітапханаларға қажет болғанда тізімге тіркелген блокчейн тәуелділіктерімен бірге [Musubi қаптамалар](/kk/guide/tutorials/musubi.md) қолданыңыз.
+6. Келісімшарттар жазу үшін [Kotodama тілі бойынша шолудан](/kk/guide/tutorials/kotodama.md) бастаңыз, содан кейін тізбектегі тізілімде бекітілген тәуелділіктері бар, қайта қолданылатын Kotodama бастапқы код кітапханалары үшін [Musubi пакеттерін](/kk/guide/tutorials/musubi.md) пайдаланыңыз.
 
 ## Үлгілер {#samples}
 

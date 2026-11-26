@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Para o ciclo de vida completo, bloqueios de ativos genéricos, custódia condici
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                |Entrada de disputa e resolução no estilo judicial.|
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus`                                                      |Páginas de status do aplicativo, trabalhos de reconciliação e ferramentas de suporte.|
 | `EscrowEventFilter` |Assinaturas de depósito em garantia ao vivo por ID do depósito em garantia, vendedor, comprador, status ou tipo de evento.|
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` | Kotodama chamadas de contrato garantidas pelos syscalls de escrow V1.                                 |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | Chamadas de contrato do Kotodama respaldadas pelas chamadas de sistema de custódia da V1. |
 
 Para uso público Taira ou Minamoto, trate o sistema de pagamento off-chain e qualquer fluxo de trabalho de suporte ou judicial como política do aplicativo. Iroha registra o estado de custódia, eventos do ciclo de vida, hashes criptográficos de evidências e o movimento final de ativos; ele não verifica a liquidação em moeda fiduciária por si só.
 

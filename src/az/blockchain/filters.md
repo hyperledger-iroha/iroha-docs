@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # Filtrlər {#filters}
 
@@ -36,18 +36,21 @@ Filtrlər hadisə axınlarını daraldır və tetik şərtlərini işə salır. 
 | `Configuration` |Zəncirdaxili konfiqurasiya hadisələri|
 | `Executor` |proqram icra mühiti icraçı hadisələr|
 | `Proof` |Sübutun yoxlanılması həyat dövrü hadisələri|
-| `Confidential` |Gizli aktiv hadisələri|
 | `VerifyingKey` |Doğrulama açarı qeydiyyatı hadisələri|
 | `RuntimeUpgrade` |proqram icra mühiti yeniləmə hadisələri|
 | `Soradns` |Həll edici qovluq idarəetmə hadisələri|
 | `Sorafs` |SoraFS keçid uyğunluq hadisələri|
+| `Musubi` | Musubi paket reyestri və arxiv həyat dövrü hadisələri |
 | `SpaceDirectory` |Kosmik Qovluq texniki manifest həyat dövrü hadisələri|
 | `Escrow` |Şəffaf yerli aktiv etibarnamə həyat dövrü hadisələri|
-| `Offline` |Offline maliyyə əməliyyatı hesablaşma hadisələri|
 | `Oracle` |Oracle xəbər feedləri|
 | `Social` |Viruslu təşviq tədbirləri|
 | `Bridge` |Körpü tədbirləri|
-| `Governance` |İdarəetmə xüsusiyyəti aktiv olduqda idarəetmə hadisələri|
+| `Governance` | İdarəetmənin həyat dövrü hadisələri |
+| `GameSession` | Yerli yarış hadisələri, istəyə görə bir yarış üçün |
+| `Sccp` | SCCP zəncirlərarası hadisələri |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load icra hadisələri, istəyə görə bir qəbz xülasəsi üçün |
+| `Bond` | Yerli istiqraz xidməti hadisələri, istəyə görə bir istiqraz üçün |
 
 Əksər konkret filtrlər həmçinin isteğe bağlı ID uyğunlaşdırıcısı və hadisə dəsti maskasına imkan verir. Məsələn, aktiv filtri bir aktiv və ya aktiv hadisələrinin bir sinifinə uyğunlaşa bilər, trigger filtri isə bir trigger ID-sinə və trigger hadisə dəstinə uyğunlaşa bilər.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/transactions.md
-translation_source_hash: d9227effcdb4d54ac76f6288ba213de20f2574e1585e13b96a5202c44b69f3be
+translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -71,7 +71,7 @@ Iroha a deux flux de travail de transaction hors ligne :
 - La signature hors ligne crée une transaction signée normale tandis que le dispositif de signature est déconnecté. La transaction n'est pas traitée tant qu'un client en ligne ne soumet pas le conteneur de données signé à Torii, elle nécessite donc toujours l'ID de chaîne correct, le principal d'autorisation, les permissions, les frais, et durée de vie de la transaction.
 - **Le paiement en espèces hors ligne Kagemusha** charge de la valeur dans un portefeuille inscrit et protégé par du matériel lorsqu'il est en ligne, permet des paiements entre deux portefeuilles tous deux hors ligne, puis décharge la valeur restante vers un compte du registre lorsque le portefeuille est de nouveau en ligne.
 
-Torii expose une seule route Kagemusha de modification, `POST /v1/kagemusha/enrollment`. Elle accepte des trames d'inscription `application/x-norito` authentifiées par le compte et renvoie des réponses privées qui ne doivent pas être mises en cache. Les routes de lecture SDK signées par le compte sous `/v1/kagemusha/{scheme}/wallets/{wallet}/` renvoient les reçus Load et les preuves de finalité ; elles ne figurent pas dans `/openapi.json`. La partie du cycle de vie gérée par le registre utilise des transactions signées ordinaires contenant une instruction `KagemushaWalletLedgerV1` :
+Torii expose une seule route Kagemusha de modification, `POST /v1/kagemusha/enrollment`. Elle accepte des trames d'inscription `application/x-norito` authentifiées par le compte et renvoie des réponses privées qui ne doivent pas être mises en cache. Les routes de lecture SDK signées par le compte sous `/v1/kagemusha/{scheme}/wallets/{wallet}/` renvoient les reçus Load et les preuves de finalité pour les Load ainsi que pour les tentatives Activate et Unload de l'appelant ; elles ne figurent pas dans `/openapi.json`. Une réponse seule n'établit pas la finalité : le cœur de portefeuille natif partagé par les SDKs Swift et Android vérifie le certificat de validation Sumeragi par rapport à sa genèse et à ses époques de validateurs, authentifiées de manière indépendante, avant d'utiliser un Load ou de confirmer une tentative. La partie du cycle de vie gérée par le registre utilise des transactions signées ordinaires contenant une instruction `KagemushaWalletLedgerV1` :
 
 | Action | Objectif |
 | --- | --- |
@@ -88,9 +88,11 @@ Le flux typique est :
 3. Échangez et vérifiez les paiements localement entre les portefeuilles hors ligne, et enregistrez durablement l'état du portefeuille avant d'accuser réception de chaque transfert.
 4. Lorsque le portefeuille est de nouveau en ligne, soumettez sa demande Unload et attendez la finalité.
 
-Kagemusha n'est pas encore qualifié pour une version publiée : la qualification monétaire sur le réseau réel ainsi que l'enregistrement des téléphones, l'activation et le paiement sur des appareils physiques restent en suspens.
+Un Send validé débite définitivement le payeur. Il n'existe ni remboursement, ni annulation, ni annulation automatique à l'expiration d'un délai ; après la perte d'un accusé de livraison, le payeur peut seulement présenter de nouveau les mêmes octets de Payment au destinataire lié. Avec Receive, la valeur devient durablement la propriété du destinataire, sans rapprochement ni règlement ultérieur. Le destinataire peut la dépenser à son tour hors ligne dès que sa preuve de lignée locale atteint l'état actuel de son portefeuille ; cette preuve ne nécessite ni réseau ni contrepartie. Un Payment canonique fait au plus 10 034 octets, indépendamment de l'historique des paiements. Les contrôles réglementaires facultatifs, comme les plafonds journaliers ou mensuels et l'expiration de l'attestation, sont désactivés par défaut, et seul un contrôle activé peut obliger un portefeuille hors ligne à se reconnecter.
 
-Le registre blockchain ne peut pas observer un transfert hors ligne conflictuel tant que l'état de la note ne revient pas à travers le cycle de vie en ligne. La politique du portefeuille et de l'opérateur doit donc appliquer des limites de valeur, des dates d'expiration, des émetteurs acceptés, un stockage local durable et des fenêtres de réconciliation.
+Ces garanties supposent l'application de portefeuille publiée, exécutée sur le système d'exploitation (OS) d'origine et non compromis d'un téléphone. Les clés de paiement adossées au matériel protègent la garde des clés de signature, tandis que l'état logiciel durable de l'application fait respecter les soldes et la protection contre le rejeu. Consultez la version épinglée de la [conception de Kagemusha](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md).
+
+Kagemusha n'est pas qualifié pour une version publiée : la qualification monétaire sur le réseau réel, l'examen de l'argument composé de confidentialité des preuves, la durabilité et la restauration de l'état sur iOS, ainsi que l'enregistrement des téléphones, l'activation et le paiement sur des appareils physiques restent en suspens. Consultez la version épinglée des [objectifs de qualification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md).
 
 Voici un exemple de création d'une nouvelle transaction avec l'instruction `Grant`. Dans cette transaction, Mouse accorde à Alice le rôle spécifié (`role_id`). Vérifiez [l'exemple complet](./permissions.md#register-a-new-role).
 

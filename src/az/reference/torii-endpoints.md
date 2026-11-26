@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii Iroha 3 üçün HTTP, SSE və WebSocket keçididir. O, həm reyestrlə iş
 Hazırkı protokol qaydaları bunlardır:
 
 - tək protokol-standart ikili format Norito
-- `Accept: application/json` göndərdikdə bir çox son nöqtə JSON-u da dəstəkləyir
+- hər iki təqdimatı təklif edən son nöqtələr sorğuda `Accept` başlığı olmadıqda və ya yalnız sıfırdan fərqli keyfiyyətli `*/*` və ya `application/*` diapazonları olduqda JSON ilə cavab verir; Norito üçün `Accept: application/x-norito` göndərin
 - metrikanlar Prometheus formatında göstərilir
 
 Format detalları, məzmun vasitəsi, yerləşdirmə bayraqları, sxema kriptoqrafik xesləri və Norito RPC qaydaları üçün [Norito istinad](/az/reference/norito.md)-a baxın.
@@ -31,7 +31,7 @@ Format detalları, məzmun vasitəsi, yerləşdirmə bayraqları, sxema kriptoqr
 | `GET /readyz` | Mətn | Konsensus qəbulu və mayak mühafizəsi əlçatan olduqda hazırdır; fövqəladə Fast başlanğıcı zamanı və ya konfiqurasiya edilmiş ISO 20022 körpüsü audit qeydlərini davamlı saxlaya bilmədikdə `503` |
 | `GET /health` | Mətn | Torii-nin canlılığı; `Healthy` qaytarır |
 | `GET /v1/api/version`            |Mətn|Kanonik imzalanmış blokun ötürmə formatı versiyası; genezisdən əvvəl `503`|
-| `GET /status`                    | Norito və ya JSON |Yüksək səviyyəli diaqnostik vəziyyət; sorğu JSON açıq şəkildə|
+| `GET /status` | Norito və ya JSON | Yüksək səviyyəli diaqnostik status |
 | `GET /metrics` | Prometheus | Prometheus metrik toplama son nöqtəsi |
 | `GET /v1/schema`                 | JSON           |Node tərəfindən aktivləşdirildikdə təqdim olunan məlumat modeli sxemi zaman nöqtəsi məlumat baxışı|
 | `GET /openapi.json`              | JSON           | Repozitoriyada saxlanılan, bu yığımın kataloq marşrutlarına qədər azaldılmış OpenAPI müqaviləsi |
@@ -102,12 +102,14 @@ Aşağıdakı hər Sumeragi marşrutu operator sorğusunun imzasını tələb ed
 | `GET /v1/runtime/abi/active`              | JSON           |Aktiv proqram təminatı icra mühiti ABI təsviri|
 | `GET /v1/runtime/abi/hash`                | JSON           |Aktiv proqram təminatı icra mühiti ABI kriptoqrafik xəş|
 | `GET /v1/runtime/metrics`                 | JSON           |proqram təminatı icra mühiti metrikləri vaxt nöqtəsinə dair məlumat görünüşü|
-| `GET /v1/runtime/upgrades`                | JSON           |proqram təminatı icra mühiti yeniləmə siyahısı|
+| `GET /v1/runtime/upgrades` | JSON | İcra mühitinin təsdiqlənmiş seçimi, attestasiya edən komitə və qeydə alınmış dəyişiklik dəstləri |
 | `POST /v1/runtime/upgrades/propose`       | JSON           |İcra mühiti dəyişiklik dəstini planlaşdıran SORA Parliament təklifinin layihəsini hazırlayın|
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | Planlaşdırılmış dəyişiklik dəsti üçün bu qovşağın attestasiyasını imzalamaq |
 | `GET /v1/runtime/release` | JSON | Bu qovşağın buraxılış həşi və onun təsdiqlənmiş və planlaşdırılmış icra mühiti seçimlərini icra edib-etmədiyi |
 | `GET /v1/runtime/containments` | JSON | İcra mühiti təriflərinin qeydə alınmış fövqəladə təcridetmələri |
 | `POST /v1/runtime/upgrades/cancel/{id}` | JSON           |Planlaşdırılmış dəyişiklik dəstini geri götürən SORA Parliament təklifinin layihəsini hazırlayın|
+
+Təklif, ləğv və attestasiya marşrutları operatorun imzalayıb təqdim etməsi üçün təlimatlar qaytarır; onlar özləri idarəetmə qərarlarını həyata keçirmir. Planlaşdırılmış dəyişiklik dəsti qüvvəyə minmə hündürlüyündə yalnız komitənin hər üzvü cari komitə üçün attestasiya etdikdə və xəbərdarlıq müddəti təsdiqlənmiş zamanla bitdikdə aktivləşir; əks halda o, qüvvədən düşür və heç vaxt tətbiq olunmur. Təcili məhdudlaşdırma onun səlahiyyətləndirilməsi təsdiqləndikdən sonrakı blokda qüvvəyə minir. O, dar əhatəli tamamlanmanı saxlamaqla qəbulu bağlaya bilər.
 
 ## Tətbiq və SORA Nexus marşrut ailələri {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ Torii tətbiqlərə xidmət edən funksiyalar dəsti ilə yığıldıqda blok t�
 | `/v1/operator/*`, `/v1/mcp`                                               |Operator autentifikasiyası və yerli MCP JSON-RPC körpü|
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | KAGEMUSHA qeydiyyatı və pul kisəsi yekunluğu oxumaları, geri satınalma müqavilələri, məlumat məkanı manifestləri və [RAM-LFE köməkçiləri](/az/blockchain/ram-lfe.md#torii-routes) |
 | `/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*`        |Əməkdaşlıq, webhook, push bildirişləri və canlı telemetriya inteqrasiyaları|
+
+## Kolleksiya sorğuları {#collection-queries}
+
+Bu kolleksiyalar vahid sorğu dili və səhifə zərfindən istifadə edir. Hər iki metod mövcud olduqda `GET` və `POST …/query` eyni sorğu semantikasına malikdir və `aggregate` parametrini yalnız `POST` qəbul edir. Repo müqavilələri üçün `POST` kanonik hesab imzası tələb edir, `GET` isə imzasız oxumalara icazə verir:
+
+| Kolleksiya | Siyahı | Sorğu |
+| --- | --- | --- |
+| domenlər | `GET /v1/domains` | `POST /v1/domains/query` |
+| hesablar | `GET /v1/accounts` | `POST /v1/accounts/query` |
+|aktivlərin tərifləri |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| RWA lotları | `GET /v1/rwas` | `POST /v1/rwas/query` |
+|Hesab balansları |`GET /v1/accounts/{account_id}/assets` |`POST /v1/accounts/{account_id}/assets/query` |
+|aktivlərin sahibləri |`GET /v1/assets/{definition_id}/holders` |`POST /v1/assets/{definition_id}/holders/query` |
+| aktiv hərəkətləri | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|əməliyyatlar | — |`POST /v1/transactions/query` |
+|Hesab əməliyyatları |`GET /v1/accounts/{account_id}/transactions` |`POST /v1/accounts/{account_id}/transactions/query` |
+|repo müqavilələri |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+|Hesab icazələri |`GET /v1/accounts/{account_id}/permissions` |`POST /v1/accounts/{account_id}/permissions/query` |
+|abunə planları |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+| abunəliklər | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+|UAID manifestləri |`GET /v1/space-directory/uaids/{uaid}/manifests` |`POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|Hesab hərəkətləri |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+|müqavilə fəaliyyəti |`GET /v1/contracts/activity` |`POST /v1/contracts/activity/query` |
+| müqavilə hadisələri | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| istiqrazlar | `GET /v1/bonds` | — |
+| istiqraz hüquqları | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+Sorğular `filter` (məsələn, `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`), `sort` (`-quantity,id`, ən çox 8 açar), `select` (ən çox 64 sahə), `limit`, `cursor` və `include_total` qəbul edir. Səhifələr `items`, məcburi `next_cursor` (boş olmayan token və ya `null`) və yalnız tələb edildikdə `total` ehtiva edir. Naməlum parametrlər və gövdə üzvləri `invalid_query` ilə rədd edilir.
+
+İcazə sətirləri birbaşa və rollardan miras alınmış icazələr də daxil olmaqla `name` və `payload` ehtiva edir. Abunə planları `id`, `provider`, `billing` və `pricing` ehtiva edir. Abunəliklər `id`, `owned_by`, kiçik hərfli `status`, onların vəziyyət sahələri, `invoice` və `plan` olan düz sətirlərdir. UAID manifest qeydləri `items` daxilindədir; UAID yolu və kursoru məhdudlaşdırır.
+
+Əməliyyatlar, hesab əməliyyatları, hesab hərəkətləri, aktiv hərəkətləri, müqavilə fəaliyyəti və müqavilə hadisələri tarixçə kolleksiyalarıdır. Onların sətirləri ən yenidən başlayaraq gəlir və onlar fərdi sıralamanı, `include_total=true` parametrini və aqreqasiyanı rədd edir. Hər səhifənin məhdud skan büdcəsi var, buna görə o, davam nöqtəsi daşıyaraq qısa və ya boş ola bilər; `next_cursor` `null` olana qədər onu izləyin.
+
+Explorer lentləri `GET /v1/explorer/{collection}` və `POST /v1/explorer/{collection}/query` marşrutlarından eyni `filter`, `select`, `limit` və `cursor` idarəetmə parametrləri və səhifə zərfi ilə istifadə edir. Lentlər bunlardır: `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` və `instructions/latest`. Onların standart limiti 25, maksimumu isə 100-dür. Onlar sabit server sırasını saxlayır, buna görə fərdi sıralama, `include_total=true` parametri və aqreqasiya rədd edilir. Sintetik üzvlük filtrləri xarici konyunksiyada bir sətir bərabərliyi qəbul edir: hesablar üçün `domain` və `with_asset`, NFTs və RWAs üçün `domain`, əməliyyatlar üçün `asset_id`, təlimatlar üçün isə `account` və ya `asset_id`.
+
+Nümunələr üçün [Reyestr vəziyyətini sorğulamaq](/az/cookbook/query-ledger-state.md), hər kolleksiyanın sahələri üçün isə [kolleksiya sorğuları müqaviləsi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) bölməsinə baxın.
 
 ## Hesab Doğrulaması, Görünürlük və Explorer Kursorları {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ Eyni görünmə obyekti hesab, domen, aktiv tərifi, aktiv, NFT, RWA, sahib və 
 
 Altı dünya tərəfindən dəstəklənən Explorer kolleksiyaları şəffaf olmayan tək protokol-standart base64url açar dəsti kursorlarından istifadə edir. Defolt səhifə limiti 25-dir, maksimum limit 100-dür və bir səhifə ən çox 512 namizəd açarı yoxlayır. Hər kursor öz kolleksiyasına, filtrlərinə, tək protokol-standart son açara və zəng edən tərəfindən görünən marşrut dəsti kriptoqrafik xülasə dəyərinə bağlıdır, buna görə də başqa bir sorğuda və ya zəng edən tərəfindən görünürlük dəyişdikdən sonra təkrar istifadə edilə bilməz.
 
-Blok, əməliyyat, son əməliyyat, təlimat və son təlimat tarixi kursorları əlavə olaraq yekunlaşdırılmış zaman-məqam məlumat baxışı hündürlüyünü və blok kriptoqrafik xəşini pinləyir. Cavablar `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor` və `pagination.has_more`-ü göstərir. Başqa bir marşrut və ya filtr dəsti üçün kursor, dəyişdirilmiş görünənlik kriptoqrafik xülasə dəyəri və ya node-un artıq doğrulaya bilmədiyi zaman-nöqtəsi məlumat baxışı qapalı vəziyyətdə uğursuz olur. Tarix taraması bloklayan işçi işlədiyi zaman Torii-in sorğu-qəbul icazəsinin içərisində qalır.
+Blok, əməliyyat, son əməliyyat, təlimat və son təlimat tarixçə kursorları əlavə olaraq təsdiqlənmiş anlıq görüntünün hündürlüyünü və blok heşini sabitləyir. Cavablar ortaq səhifə zərfindən istifadə edir: `items` və skan tamamlandıqda `null` olan məcburi `next_cursor`. Anlıq görüntü koordinatları qeyri-şəffaf kursorun daxilində qalır. Başqa marşrut və ya filtr dəsti üçün kursor, dəyişmiş görünürlük xülasəsi və ya qovşağın artıq yoxlaya bilmədiyi anlıq görüntü təhlükəsiz şəkildə rədd edilir. Bloklayıcı işçi prosesi işləyərkən tarixçə skanı Torii-nin sorğu qəbulu icazəsi daxilində qalır.
 
-Explorer WebSocket axınları süzgəcdən keçirilmiş xülasələr verir və reyestr icazələri dəyişdikcə görünməni yenidən hesablayır. Protokolun öz `GET /v1/blocks/stream` marşrutu fərqlidir: o, tam imzalanmış blokları ötürür, əl sıxması zamanı `CanReadAllLedgerData` tələb edir və həmin icazə sonradan ləğv olunarsa bağlanır. Məlumat məkanları ilə məhdudlaşdırılmış tədqiqatçı üçün bu birbaşa axından istifadə etməyin.
+Explorer WebSocket axınları filtrlənmiş xülasələr göndərir və reyestr icazələri dəyişdikcə görünürlüyü yenidən hesablayır: qəbul zamanı mövcud olan girişin itirilməsi lenti bağlayır, sonradan əldə edilmiş məlumat məkanı icazəsinin ləğvi isə sonrakı çıxışı daraldır. `GET /v1/events/sse` kimi hadisə axınları oxucu axının müşahidə etdiyi hər hansı məlumat məkanı əhatəsini itirdikdə sona çatır. Yerli `GET /v1/blocks/stream` marşrutu fərqlidir: o, tam imzalanmış bloklar göndərir, əl sıxma zamanı `CanReadAllLedgerData` tələb edir və bu icazə sonradan ləğv edilərsə bağlanır. Məlumat məkanları ilə məhdudlaşan blok kəşfiyyatçısı üçün yerli axından istifadə etməyin.
 
 ## ISO 20022 Körpü {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ SORA Nexus marşrutlaşdırması məcburidir. Vəziyyət çıxışı konfiqurasi
 
 ## JSON və Norito {#json-vs-norito}
 
-Bir neçə operator son nöqtəsi standart olaraq Norito qaytarır. Son nöqtə JSON-u dəstəkləyirsə, bunu göndərin:
+Hər iki təqdimatı təklif edən son nöqtələr, məsələn, `/status` və `/v1/sumeragi/status`, sorğuda `Accept` başlığı olmadıqda və ya yalnız sıfırdan fərqli keyfiyyətli `*/*` və ya `application/*` diapazonları olduqda JSON ilə cavab verir. Norito-nu açıq şəkildə tələb edin:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-Bu xüsusilə bunlar üçün faydalıdır:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-Son nöqtə birbaşa tipləşdirilmiş Norito qəbul edir və ya qaytarırsa, məzmun növü və ya üstün tutulan `Accept` qiyməti kimi `application/x-norito` istifadə edin. Ötürmə detalları üçün [Norito](/az/reference/norito.md#torii-and-norito-rpc) bölməsinə baxın.
+Yalnız bir təqdimat yaradan son nöqtə onu istisna edən `Accept` dəyərini `406` ilə rədd edir. Son nöqtə tipli Norito-nu birbaşa qəbul etdikdə sorğunun məzmun növü kimi `application/x-norito` istifadə edin. Nəqliyyat təfərrüatları üçün [Norito](/az/reference/norito.md#torii-and-norito-rpc) bölməsinə baxın.
 
 ## Telemetriya Profilləri {#telemetry-profiles}
 

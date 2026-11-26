@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` выбирает цепочку, к которой относятся отправленные транзакции.
 - `network_id` — это полученный из генезиса идентификатор сети, к которому привязан каждый подписанный запрос. Настройте ровно одно из полей `network_id` или `network_id_file`. Узел публикует значение через `GET /v1/accounts/capabilities`.
 - `torii_url` указывает на сетевого узла Torii HTTP API.
-- `[account].chain_discriminant` выбирает сетевой префикс учётной записи I105. Для публичных сетей вместо него можно использовать `[account].profile = "taira"` или `"minamoto"`. Один из этих двух способов выбора обязателен; сам канонический `AccountId` не содержит домен.
+- `[account].chain_discriminant` выбирает префикс аккаунта I105 для сети. Публичные сети могут вместо этого использовать `[account].profile = "taira"` или `"minamoto"`. Требуется одно из двух, а если заданы оба, они должны совпадать. Сам канонический `AccountId` не содержит домена.
 - `[account].public_key` и `[account].private_key` задают пару ключей для подписи транзакций; вместо `private_key` можно указать `private_key_file`.
 
 Учётная запись уже должна существовать в цепочке. Для сети по умолчанию это обеспечивается с помощью встроенного технического манифеста генезиса блокчейна.

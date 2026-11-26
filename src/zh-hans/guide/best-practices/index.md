@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # 最好的做法 {#best-practices}
 
@@ -29,7 +29,7 @@ translation_engine: nllb-200-ct2
 - 模型的持久账本状态是故意的.不要使用元数据作为大型,私人或高率数据的倾倒场地.
 - 通过幂等工作流程提交交易,可处理拒绝,过期,重新尝试和延迟状态.
 - 偏好狭窄的权限,专用的技术账户和明确的操作运行簿,而不是宽泛的管理员访问.
-- 首先在一次性本地网络上证明行为,然后在任何主要网络操作之前在 Taira 或其他共享测试网上练习.
+- 使用一次性本地网络和共享测试网进行可选诊断。完整的回归运行、演练和浸泡测试时长都不是部署前提；已签名源码的保管以及部署工作流自身的检查仍然适用。
 
 ## 相关引用 {#related-references}
 

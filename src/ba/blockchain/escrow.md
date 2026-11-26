@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK әлеге ваҡытта туранан-тура урындағы эскроу транзакция төҙөүселәрҙе асыҡламай. Kotodama килешеүҙәрен урынлаштырыусы JavaScript йәки TypeScript ҡушымталары өсөн, Kotodama компиляторы менән экстроу хостинг саҡырыуҙарын төҙөгеҙ.
 
-Протоколға индерелгән эскроу host-саҡырыуҙарына асыҡ инеү күрһәткестәре кәрәк, сөнки компилятор opaque escrow ISIs өсөн тарыраҡ инеү йыйылмаларын сығара алмай. `escrow_*` built-in-дарын саҡырған экспортланған инеү нөктәләрендә wildcard күрһәткестәр ҡулланығыҙ.
+Компилятор һәр инеү нөктәһенең инеү метамәғлүмәттәрен уның операцияларынан булдыра, шуға күрә сығанаҡ кодта инеү күрһәткестәре юҡ. Һәр `kotoage` инеү нөктәһе `authorize(...)` сәйәсәтен атай. Инеү нөктәһен саҡырыу һәр эскроу операцияһына кәрәкле реестр рөхсәттәрен бирмәй; улар айырым тикшерелә.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-Бәхәстәр өсөн `escrow_open_dispute(offer, evidence)` һәм `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` ҡулланығыҙ.
+Баҙарҙың башҡа саҡырыуҙары: `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` һәм `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`. `open_offer`, `open_dispute` һәм `resolve_dispute` шулай уҡ Norito менән кодланған иҫбатлау хештары булған мотлаҡ булмаған `evidence` аргументын ҡабул итә. Һәр саҡырыу тап килгән баҙар ISI инструкцияһын сиратҡа ҡуя, ә өҫтә тасуирланған йәшәү циклы ҡағиҙәләре үҙгәрешһеҙ ҡулланыла.
 
 ### Kotlin һәм JVM {#kotlin-and-jvm}
 

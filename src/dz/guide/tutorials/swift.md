@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 གསར་བཏོན་བཟོ་བསྐྲུན་ཚུ་གིས་ `make bridge-xcframework` གིས་ `dist/NoritoBridge.xcframework` ཐོན་སྐྱེད་འབདཝ་ཨིན། དེ་ལུ་ `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT`, དང་ `MOBILE_SDK_CARGO_LOCKFILE` དགོཔ་ཨིན། `IrohaSwift/Package.swift` གིས་ ཟམ་འདི་ `../dist/NoritoBridge.xcframework` སྦེ་གཞི་བསྟུན་འབདཝ་ཨིན།
+
+དེའི་ཚབ་ལུ་ དཔར་བསྐྲུན་འབད་ཡོད་པའི་ ཟམ་པ་ཅིག་ ལག་ལེན་འཐབ་ནིའི་དོན་ལུ་ SwiftPM གིས་ ཐུམ་སྒྲིལ་འདི་ མ་སེལ་བའི་ཧེ་མ་ མཐུན་སྒྲིག་ཅན་གྱི་ `NoritoBridge` ཡིག་མཛོད་འདི་ ལག་ལེན་པའི་ བདེན་དཔྱད་ལག་ཆས་དང་གཅིག་ཁར་ གཞི་བཙུགས་འབད། དེ་ལུ་ བཟོ་བཏོན་འབད་མི་ཁས་ལེན་ ཡང་ན་ དེའི་ འཕྲུལ་ཆས་ཀྱི་ ཚད་བཟུང་བུ་ཁས་ལེན་ངེས་བདེན་གྱི་ འདྲ་བཤུས་གཙང་མ་ཅིག་ འདྲ་བཤུས་དེའི་ `Cargo.lock` གི་ ཕྱི་ཁའི་ ལྷག་ནི་རྐྱངམ་གཅིག་གི་ འདྲ་བཤུས་ Python 3.10+ དེ་ལས་ Apple བཀའ་རྒྱ་གྲལ་ཐིག་ལག་ཆས་ཚུ་ དགོཔ་ཨིན་རུང་ བཟོ་བཏོན་པའི་ Rust ལག་ཆས་རིམ་པ་ མི་དགོ། ཡིག་མཛོད་ཀྱི་ SHA-256 དང་ བཟོ་བཏོན་འབད་མི་ཁས་ལེན་ཆ་ཚང་འདི་ ཕབ་ལེན་རང་ལས་མེན་པར་ སོ་སོ་སྦེ་ བདེན་དཔྱད་འབད་ཡོད་པའི་ གསར་བཏོན་སྒྲུབ་བྱེད་ལས་ ལེན་:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` གིས་ ཐུམ་སྒྲིལ་དང་ ཡིག་མཛོད་ཀྱི་ ཐོན་རིམ་ གཞི་སྒྲིག་འབདཝ་ཨིན། མིང་རྟགས་བཀོད་ཡོད་པའི་ མི་མང་གསར་བཏོན་དང་པ་འདི་ ད་ལྟོ་ཚུན་ ཡར་སེང་མ་འབད་བས། [NoritoBridge ལག་ལེན་པའི་ གཞི་བཙུགས་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) ལུ་བལྟ།
 
 ## མགྱོགས་པ་རང་འགོ་བཙུགས་ {#quickstart}
 
@@ -172,6 +187,7 @@ Swift ཐོན་ཁུངས་འདི་ ད་ལྟོ་གི་ནང�
 ## གཞི་རྟེན་ཁ་བྱང་ཚུ་ {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Runtime шинэчлэлтийн чиглүүлэгчүүд нь операторын баталгаажуулсан зааварчилгааны бүтээгчид юм. Амжилттай санал болгох, идэвхжүүлэх, эсвэл цуцлах хариу нь `tx_instructions`-ийг буцаадаг; энэ нь шинэчлэлтийг хэрэгжүүлдэггүй. Тэр багцыг энгийн гарын үсэгтэй гүйлгээ болон захиргааны замаар илгээгээрэй. Одоогоор наалттай Python аргууд `propose_runtime_upgrade`, `activate_runtime_upgrade`, болон `cancel_runtime_upgrade` хэрэглэгчийн `OperatorSigningContext` хэрэгжүүлэлтийг ашиглахын оронд энгийн хүсэлтүүдийг гүйцэтгэж байгаа тул энэ зааварчилгаа тэдгээрийг ажиллах оператор урсгал болгон харуулдаггүй.
+Сүлжээ нь SORA Парламентын хуваарьт оруулсан өөрчлөлтийн багцуудаар дамжуулан гүйцэтгэлийн орчноо өөрчилнө. Клиент эдгээр операторын хүсэлтэд өөрийн `OperatorSigningContext`-ээр гарын үсэг зурна. Жагсаалт болон хувилбарын дуудлагууд тайлан буцаана. Санал гаргах, цуцлах болон баталгаажуулах дуудлагууд зөвхөн зааврын төслийг бэлтгэнэ: буцаасан `tx_instructions`-д тусдаа гүйлгээнд гарын үсэг зурж, илгээнэ.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Операторын гарын үсэг блокчэйн дээр ямар ч зөвшөөрөл олгохгүй. Саналын гүйлгээнд `CanProposeRuntimeChangeSet` шаардлагатай бөгөөд түүний мэдэгдлийн хугацааг бүртгэгдсэн `runtime_upgrade_policy_v1` тогтооно. Дэмжигдсэн саналд бүртгэгдсэн `runtime_provenance_policy_v1`-ийн заасан итгэмжлэгдсэн гарын үсэг зурагчдын босго шаардлагатай. Санал бүрт дэмжлэгийг заавал болгохын тулд дэмжигдсэн саналын зааврыг идэвхжүүлж, суурь саналыг хязгаарлах шаардлагатай. Зангилаа зөвхөн өөрийн хувилбарын гүйцэтгэдэг залгамжлагч сонголтыг, мөн зөвхөн түүний түлхүүр хорооны гишүүн байх үед л баталгаажуулна. Идэвхжүүлэх дуудлага байхгүй. Хүчин төгөлдөр болох өндөрт идэвхжүүлэлт нь одоогийн хороо бүхэлдээ хүчинтэй баталгаажуулалт өгсөн, мэдэгдлийн хугацаа өнгөрсөн, мөн одоогийн сонголтод хамаарсаар байгаа бөгөөд идэвхтэй үүргүүдийг хадгалдаг дэмжигдсэн шилжилтүүдийг шаардана; эс тэгвээс өөрчлөлтийн багц хүчингүй болно. Зангилааны хувилбар үр дүнд гарах сонголтыг гүйцэтгэж чадахгүй бол зангилаа блокийг гүйцэтгэхээс өмнө зогсоно.
 
 ## Төлөв, Нийтлэг ойлголт, Сүлжээний телеметри {#status-consensus-and-network-telemetry}
 

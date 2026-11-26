@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` ընտրում է այն շղթան, որին պատկանում են ներկայացված գործարքները:
 - `network_id`-ը ծագման վիճակից ստացված ցանցային նույնությունն է, որին կապվում է յուրաքանչյուր ստորագրված հարցում։ Կարգավորեք ճշգրիտ մեկը՝ `network_id` կամ `network_id_file`․ հանգույցը արժեքը հրապարակում է `GET /v1/accounts/capabilities`-ում։
 - `torii_url` կետերը հանգույց Torii HTTP API:
-- `[account].chain_discriminant`-ն ընտրում է ցանցի I105 հաշվի նախածանցը։ Հանրային ցանցերը կարող են փոխարենը օգտագործել `[account].profile = "taira"` կամ `"minamoto"`։ Այս երկուսից մեկը պարտադիր է, իսկ կանոնական `AccountId`-ն ինքնին տիրույթ չի պարունակում։
+- `[account].chain_discriminant`-ը ընտրում է ցանցի I105 հաշվի նախածանցը։ Հանրային ցանցերը փոխարենը կարող են օգտագործել `[account].profile = "taira"` կամ `"minamoto"`։ Երկուսից մեկը պարտադիր է, և երբ երկուսն էլ սահմանված են, դրանք պետք է համապատասխանեն միմյանց։ Կանոնական `AccountId`-ն ինքնին առանց տիրույթի է։
 - `[account].public_key`-ը և `[account].private_key`-ը ստորագրում են գործարքները․ `private_key_file`-ը կարող է փոխարինել `private_key`-ին։
 
 Հաշիվը պետք է արդեն գոյություն ունենա շղթայի վրա: Սովորական տեղական ցանցի համար դա կարգավորվում է փաթեթավորված գենեզիսային մանիֆեստում:

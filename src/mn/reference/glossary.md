@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Энд та бүх Iroha-тай холбоотой объектуудын тодорхойлолтыг олох боломжтой.
 
 - [сүлжээний хамтрагч](#peer)
+- [Өгөгдлийн орон зай](#data-space)
+- [Эгнээ](#lane)
 - [Хөрөнгө](#asset)
 - [Византийн алдаанд тэсвэртэй байдал (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Компонууд](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Бусад блокчэйнүүд нэг утгыг зангилаа эсвэл нотлогч хэмээх ойлголттой адил гэж үзэж болох юм.
 
 Сүлжээний түнш нь өөрийн хост систем дээрх процесс байж болно. Мөн энэ нь Docker контейнер болон Kubernetes pod-д агуулагдаж болно.
+
+## Өгөгдлийн орон зай {#data-space}
+
+Өгөгдлийн орон зай нь байгууллага эсвэл аппликейшний төлөв, эрх мэдэл, засаглал, нууцлал ба хандалтын бодлого болон аппликейшнүүдэд зориулсан SORA Nexus-ийн орчин юм. Үүнийг `DataSpaceId` таних бөгөөд өгөгдлийн орон зайн каталог (`[[nexus.dataspace_catalog]]`) үүнийг тодорхойлно. Эгнээнүүд өгөгдлийн орон зайн каталогийн оруулгуудыг заадаг боловч тэдгээрийг хэзээ ч үүсгэдэггүй.
+
+Өгөгдлийн орон зай болон түүний [эгнээнүүд](#lane) ялгаатай: нэг өгөгдлийн орон зайд хэд хэдэн эгнээ үйлчилж болох бөгөөд эгнээ нэмэх нь өгөгдлийн орон зай үүсгэхгүй. Жишээлбэл, [SORA Nexus-ийн анхдагч тохиргоо](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) нь `core`, `governance` болон `zk` эгнээнүүдийг `universal` өгөгдлийн орон зайд хуваарилна.
+
+Бие даан гарын үсэг зурсан өгөгдлийн орон зайн үндэс нь өөрийн гарын үсэгтэй генезис, төлөв (State), зөвшилцлийн инстанц болон дотоод эцэслэлттэй тусдаа гүйцэтгэлийн хил юм. Өгөгдлийн орон зайн каталогийн оруулга өөрөө ийм үндсийг үүсгэхгүй. [Олон эгнээний зөвшилцөл](/mn/blockchain/consensus.md#multilane-consensus)-ийг үзнэ үү.
+
+## Эгнээ {#lane}
+
+Эгнээ нь [өгөгдлийн орон зай](#data-space)-н чиглүүлэх, тараах болон баталгаажуулах механизм юм. Эгнээний каталог (`[[nexus.lane_catalog]]`) эгнээнүүдийг тодорхойлно. Эгнээ бүрийн `LaneConfig` дотор `id` нь түүний `LaneId`, `dataspace_id` нь түүний өгөгдлийн орон зайн `DataSpaceId` юм. Өгөгдлийн орон зай бүрт нэг эгнээтэй байршуулалтад ч гэсэн хоёр танигч бие биеэ орлохгүй.
+
+Глобал гинж `0` эгнээг шууд дараалуулна; бусад идэвхтэй нийтийн эгнээнүүд глобал гинжний нэгтгэж, хуваалцсан төлөвийн эсрэг гүйцэтгэдэг эрэмбэлэгдсэн багцуудыг баталгаажуулна. Эгнээний гэрчилгээ төлөвийг (State) өөрчлөхгүй бөгөөд төлөвийн (State) эцэслэлт биш юм. [Олон эгнээний зөвшилцөл](/mn/blockchain/consensus.md#multilane-consensus)-ийг үзнэ үү.
 
 ## Хөрөнгө {#asset}
 

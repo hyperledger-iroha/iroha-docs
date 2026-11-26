@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai — сатып алушы мен сатушы тізбектен тыс т
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                |Дауларды тіркеу және сот үлгісіндегі шешім.|
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus`|Қосымша күй беттері, салық есептері жұмыстары және қолдау құралдары.|
 | `EscrowEventFilter` |Эскроу идентификаторы, сатушы, сатып алушы, мәртебе немесе іс-шара түрі бойынша тікелей ашық эскроу жазылымдары.|
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` | Kotodama келісімшарт шақырулары V1 эскроу жүйелік шақырулары арқылы қолдаулы. |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | V1 эскроу жүйелік шақыруларына негізделген Kotodama келісімшарт шақырулары. |
 
 Қоғамдық Taira немесе Minamoto пайдалану үшін, оффчейн төлем жүйесін және кез келген қолдау немесе сот жұмыс процесін қолданба саясаты ретінде қарастырыңыз. Iroha тіркейді қамауда ұстау күйі, өмірлік цикл оқиғалары, дәлелдердің криптографиялық хэштері және соңғы активтің қозғалысы; ол өздігімен фиат қаржылық транзакцияны есеп айырысуын растамайды.
 

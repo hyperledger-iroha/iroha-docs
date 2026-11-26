@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 ریلیز بلڈز `make bridge-xcframework` کے ذریعے `dist/NoritoBridge.xcframework` تیار کرتی ہیں، جس کے لیے `SOURCE_DATE_EPOCH`، `NORITO_BRIDGE_OUT_DIR`، `NORITO_BRIDGE_BUILD_DIR`، `NORITO_BRIDGE_ARCHIVE_OUTPUT` اور `MOBILE_SDK_CARGO_LOCKFILE` درکار ہیں۔ `IrohaSwift/Package.swift` برج کا حوالہ `../dist/NoritoBridge.xcframework` کے طور پر دیتا ہے۔
+
+اس کے بجائے شائع شدہ برج استعمال کرنے کے لیے، SwiftPM کے پیکیج حل کرنے سے پہلے مطابقت رکھنے والا `NoritoBridge` آرکائیو صارف کے تصدیقی آلے کے ساتھ انسٹال کریں۔ اس کے لیے تیار کرنے والے کمٹ یا اس کے عین میکانکی پن چائلڈ کا صاف چیک آؤٹ، اس چیک آؤٹ کی `Cargo.lock` کی ایک بیرونی صرف پڑھنے کے قابل نقل، Python 3.10+ اور Apple کمانڈ لائن ٹولز درکار ہیں، لیکن تیار کنندہ کی Rust ٹول چین نہیں۔ آرکائیو کا SHA-256 اور مکمل تیار کرنے والا کمٹ آزادانہ طور پر تصدیق شدہ ریلیز کے ثبوت سے لیں، خود ڈاؤن لوڈ سے نہیں:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` پیکیج اور آرکائیو کا ورژن مقرر کرتا ہے۔ پہلی دستخط شدہ عوامی ریلیز ابھی آگے نہیں بڑھائی گئی۔ [NoritoBridge صارف کی تنصیب](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) دیکھیں۔
 
 ## فوری آغاز {#quickstart}
 
@@ -172,6 +187,7 @@ Swift ذریعہ میں فی الحال شامل ہیں:
 ## ذرائع کے حوالہ جات {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

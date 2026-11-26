@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/transactions.md
-translation_source_hash: d9227effcdb4d54ac76f6288ba213de20f2574e1585e13b96a5202c44b69f3be
+translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -71,7 +71,7 @@ Iroha-ın iki oflayn əməliyyat iş axını var:
 - Offline imzalama cihaz bağlandıqda normal imzalanmış əməliyyat yaradır. Əməliyyat, imzalanmış məlumat konteynerini Torii ünvanına göndərən onlayn müştəri təqdim edənə qədər işlənmir, buna görə də hələ də düzgün zəncir ID-si, avtorizasiya prinsipi, icazələr, ödənişlər tələb olunur, və əməliyyat ömrü.
 - **Kagemusha oflayn nağd pul** qeydiyyatdan keçmiş, aparatla qorunan pul kisəsi onlayn olduqda ona dəyər yükləyir, hər iki pul kisəsi oflayn olduqda kisələrarası ödənişləri dəstəkləyir və pul kisəsi yenidən onlayn olduqda qalan dəyəri reyestr hesabına boşaldır.
 
-Torii bir Kagemusha dəyişiklik marşrutu təqdim edir: `POST /v1/kagemusha/enrollment`. O, hesabla autentifikasiya edilmiş `application/x-norito` qeydiyyat çərçivələrini qəbul edir və keşlənməməli olan özəl cavablar qaytarır. `/v1/kagemusha/{scheme}/wallets/{wallet}/` altındakı hesabla imzalanan SDK oxuma marşrutları Load qəbzlərini və yekunluq sübutlarını qaytarır; onlar `/openapi.json` siyahısına daxil edilməyib. Həyat dövrünün reyestr tərəfi `KagemushaWalletLedgerV1` təlimatı daşıyan adi imzalanmış əməliyyatlardan istifadə edir:
+Torii bir Kagemusha dəyişiklik marşrutu təqdim edir: `POST /v1/kagemusha/enrollment`. O, hesabla autentifikasiya edilmiş `application/x-norito` qeydiyyat çərçivələrini qəbul edir və keşlənməməli olan özəl cavablar qaytarır. `/v1/kagemusha/{scheme}/wallets/{wallet}/` altındakı hesabla imzalanan SDK oxuma marşrutları Load-lar, habelə çağıranın Activate və Unload cəhdləri üçün Load qəbzlərini və yekunluq sübutlarını qaytarır; onlar `/openapi.json` siyahısına daxil edilməyib. Təkcə cavab yekunluğu təsdiqləmir: Swift və Android SDKs-in ortaq yerli pul kisəsi nüvəsi Load-dan istifadə etməzdən və ya cəhdi təsdiqləməzdən əvvəl Sumeragi təsdiqləmə sertifikatını öz müstəqil autentifikasiya edilmiş genezisi və təsdiqləyici epoxaları ilə müqayisə edərək yoxlayır. Həyat dövrünün reyestr tərəfi `KagemushaWalletLedgerV1` təlimatı daşıyan adi imzalanmış əməliyyatlardan istifadə edir:
 
 | Əməl | Məqsəd |
 | --- | --- |
@@ -88,9 +88,11 @@ Tipik axın belədir:
 3. Pul kisələri oflayn olduqda ödənişləri onların arasında yerli şəkildə mübadilə edin və yoxlayın; hər köçürməni təsdiqləməzdən əvvəl pul kisəsinin vəziyyətini davamlı saxlayın.
 4. Pul kisəsi yenidən onlayn olduqda onun Unload tələbini göndərin və yekunluğu gözləyin.
 
-Kagemusha buraxılış üçün kvalifikasiyadan keçməyib: canlı monetar kvalifikasiya, həmçinin fiziki cihazlarda telefon qeydiyyatı, aktivləşdirmə və ödəniş hələ açıq məsələ olaraq qalır.
+Təsdiqlənmiş Send ödəyicinin hesabından məbləği birdəfəlik silir. Geri ödəniş, ləğv və ya vaxt aşımı ilə geri qaytarma yoxdur; çatdırılma təsdiqi itdikdən sonra ödəyici yalnız eyni Payment baytlarını bağlı alıcıya yenidən təqdim edə bilər. Receive dəyəri sonradan heç bir uzlaşdırma və ya hesablaşma olmadan alıcının davamlı mülkiyyətinə keçirir. Alıcı yerli mənşə zənciri sübutu cari pul kisəsi vəziyyətinə çatdıqdan sonra onu oflayn şəkildə başqasına xərcləyə bilər; bu sübut nə şəbəkə, nə də qarşı tərəf tələb edir. Kanonik Payment ödəniş tarixçəsindən asılı olmayaraq ən çox 10,034 baytdır. Gündəlik və ya aylıq limitlər və attestasiya müddətinin bitməsi kimi ixtiyari tənzimləyici nəzarətlər standart olaraq söndürülüb və yalnız aktivləşdirilmiş nəzarət oflayn pul kisəsindən yenidən qoşulmağı tələb edə bilər.
 
-Blokçeyn dəftəri, qeyd vəziyyəti onlayn həyat dövrü vasitəsilə qayıtmayana qədər ziddiyyətli oflayn ötürməni görə bilməz. Buna görə də, cüzdan və operator siyasəti dəyər məhdudiyyətlərini, müddət bitməsini, qəbul edilmiş buraxanları, davamlı yerli saxlama və uyğunlaşdırma pəncərələrini tətbiq etməlidir.
+Bu zəmanətlər buraxılmış pul kisəsi tətbiqinin zavod vəziyyətində olan, təhlükəyə məruz qalmamış telefon OS-ində işlədiyini nəzərdə tutur. Aparatla qorunan ödəniş açarları imza açarının saxlanmasını qoruyur, tətbiqin davamlı proqram vəziyyəti isə balansları və təkrar göndərmədən qorunmanı təmin edir. Sabitlənmiş [Kagemusha dizaynına](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md) baxın.
+
+Kagemusha buraxılış üçün kvalifikasiyadan keçməyib: canlı monetar kvalifikasiya, birləşdirilmiş sübut məxfiliyi arqumentinin nəzərdən keçirilməsi, iOS-da vəziyyətin davamlılığı və bərpa davranışı, həmçinin fiziki cihazlarda telefon qeydiyyatı, aktivləşdirmə və ödəniş hələ açıq qalır. Sabitlənmiş [kvalifikasiya məqsədlərinə](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md) baxın.
 
 Burada `Grant` təlimatı ilə yeni bir əməliyyat yaratmaq nümunəsi var. Bu əməliyyatda, Mouse Alice-ə müəyyən edilmiş rol (`role_id`) verir. [tam nümunə](./permissions.md#register-a-new-role)-ni yoxlayın.
 

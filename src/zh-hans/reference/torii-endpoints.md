@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 网关。它同时提供面向账
 目前的协议规则是:
 
 - 规范二进制格式为 Norito
-- 在发送 `Accept: application/json`时,许多终端也支持 JSON
+- 同时提供两种表示形式的端点，在请求没有 `Accept` 标头，或只包含品质值非零的 `*/*` 或 `application/*` 范围时，以 JSON 响应；如需 Norito，请发送 `Accept: application/x-norito`
 - 在Prometheus格式中显示了指标.
 
 对于格式细节,内容谈判,布局标志,方案哈希和 Norito RPC 指导,请参见[Norito 参考](/zh-hans/reference/norito.md).
@@ -31,7 +31,7 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 网关。它同时提供面向账
 | `GET /readyz` | 文本 | 当共识准入和信标保管可用时就绪；在紧急 Fast 启动期间，或已配置的 ISO 20022 桥接无法持久化审计记录时返回 `503` |
 | `GET /health` | 文本 | Torii 存活性；返回 `Healthy` |
 |`GET /v1/api/version`|文本|规范已签名区块的传输格式版本；创世之前返回 `503`|
-|`GET /status`|Norito 或 JSON |高级诊断状态; 明确请求 JSON |
+| `GET /status` | Norito 或 JSON | 高层级诊断状态 |
 |`GET /metrics`|普罗梅蒂乌斯|普罗梅斯的剪伤端点|
 |`GET /v1/schema`|JSON|当启用时,节点服务的数据模型方案快照|
 |`GET /openapi.json`|JSON|已签入仓库的 OpenAPI 契约，已裁剪为此构建的目录路由|
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active`|JSON|活跃运行时描述器 ABI |
 |`GET /v1/runtime/abi/hash`|JSON|活跃运行时 ABI 哈希|
 |`GET /v1/runtime/metrics`|JSON|运行时指标快照|
-|`GET /v1/runtime/upgrades`|JSON|运行时升级列表|
+| `GET /v1/runtime/upgrades` | JSON | 已提交的运行时选择、提供证明的委员会以及已记录的变更集 |
 |`POST /v1/runtime/upgrades/propose`|JSON|起草安排运行时变更集的 SORA 议会提案|
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | 为已排期的变更集签署本节点的证明 |
 | `GET /v1/runtime/release` | JSON | 本节点的发行版摘要，以及它是否执行已提交和已排期的运行时选择 |
 | `GET /v1/runtime/containments` | JSON | 已记录的运行时定义紧急遏制措施 |
 |`POST /v1/runtime/upgrades/cancel/{id}`|JSON|起草撤回已排期变更集的 SORA 议会提案|
+
+提案、取消和证明路由会返回供运维人员签名并提交的指令；它们本身并不实施治理。已排期的变更集只有在当前委员会的每位成员都已提供证明，且通知期已按已提交时间届满时，才会在其生效高度激活；否则它会失效且永不生效。紧急遏制措施会在其授权提交后的下一个区块生效。它可以关闭准入，同时保留范围严格限定的完成操作。
 
 ## 应用与 SORA Nexus 路由族 {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`/v1/operator/*`, `/v1/mcp` |运营商认证和本地 MCP JSON-RPC 桥梁 |
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | KAGEMUSHA 注册与钱包最终性读取、回购协议、数据空间清单及 [RAM-LFE 辅助操作](/zh-hans/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`, `/v1/webhooks/*`,`/v1/notify/*`, `/v1/telemetry/*` |合作,网络连接,推送通知和直播远程测量集成|
+
+## 集合查询 {#collection-queries}
+
+这些集合共享同一种查询语言和分页封装。在两种方法都存在的情况下，`GET` 和 `POST …/query` 共享相同的查询语义，且只有 `POST` 接受 `aggregate`。对于回购协议，`POST` 需要规范账户签名，而 `GET` 允许未签名读取：
+
+| 集合 | 列表 | 查询 |
+| --- | --- | --- |
+| 域 | `GET /v1/domains` | `POST /v1/domains/query` |
+| 账户 | `GET /v1/accounts` | `POST /v1/accounts/query` |
+| 资产定义 | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+| NFTs | `GET /v1/nfts` | `POST /v1/nfts/query` |
+| RWA 批次 | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| 账户余额 | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| 资产持有人 | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| 资产变动 | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| 交易 | — | `POST /v1/transactions/query` |
+| 账户交易 | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+| 回购协议 | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| 账户权限 | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| 订阅计划 | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+| 订阅 | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| UAID 清单 | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| 账户变动 | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+| 合约活动 | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| 合约事件 | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| 债券 | `GET /v1/bonds` | — |
+| 债券权益 | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+请求接受 `filter`（例如 `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`）、`sort`（`-quantity,id`，最多 8 个键）、`select`（最多 64 个字段）、`limit`、`cursor` 和 `include_total`。页面包含 `items`、必需的 `next_cursor`（非空令牌或 `null`），以及仅在请求时才提供的 `total`。未知参数和请求体成员会以 `invalid_query` 被拒绝。
+
+权限行包含 `name` 和 `payload`，其中包括直接授予和从角色继承的授权。订阅计划包含 `id`、`provider`、`billing` 和 `pricing`。订阅是扁平的行，包含 `id`、`owned_by`、小写的 `status`、其状态字段、`invoice` 和 `plan`。UAID 清单记录位于 `items` 中；UAID 限定路径和游标的作用域。
+
+交易、账户交易、账户变动、资产变动、合约活动和合约事件都是历史集合。它们的行按从新到旧排列，并且拒绝自定义排序、`include_total=true` 和聚合。每一页都有有限的扫描预算，因此页面可能较短或为空，但仍附带续接；请持续跟随 `next_cursor`，直到它为 `null`。
+
+Explorer 数据源使用 `GET /v1/explorer/{collection}` 和 `POST /v1/explorer/{collection}/query`，支持相同的 `filter`、`select`、`limit` 和 `cursor` 控制参数及分页封装。可用的数据源包括 `accounts`、`domains`、`asset-definitions`、`assets`、`nfts`、`rwas`、`blocks`、`transactions`、`transactions/latest`、`instructions` 和 `instructions/latest`。其默认上限为 25，最大值为 100。它们保持固定的服务器端顺序，因此会拒绝自定义排序、`include_total=true` 和聚合。合成成员过滤器在外层合取中接受一个字符串相等比较：账户可用 `domain` 和 `with_asset`，NFTs 和 RWAs 可用 `domain`，交易可用 `asset_id`，指令可用 `account` 或 `asset_id`。
+
+示例请参阅[查询账本状态](/zh-hans/cookbook/query-ledger-state.md)，各集合的字段请参阅[集合查询契约](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)。
 
 ## 账户身份验证、可见性和 Explorer 游标 {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO 20022路线采用两个独立的检查. 要求必须首先通过运营商许
 
 由世界状态支持的六个 Explorer 集合使用不透明的规范 base64url 键集游标。默认页面限制为 25，最大值为 100，每页最多检查 512 个候选键。每个游标都绑定到其集合、筛选条件、规范最后键以及调用者的可见路由集摘要，因此不能在另一个查询中重放，也不能在调用者可见性发生变化后重放。
 
-区块,交易,最新交易,指令和最新指令的历史游标还会固定已提交快照的高度和区块哈希.响应显示`pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor`,和 `pagination.has_more`.另一个路线或过滤器设置的导向器,改变的可见性摘要,或者节点不再可以验证的快照被关闭.在阻塞工作者运行时,历史扫描仍然存在于 Torii 的查询录取许可中.
+区块、交易、最新交易、指令和最新指令的历史游标还会固定已提交快照的高度和区块哈希。响应使用共享的分页封装：`items` 和必需的 `next_cursor`，扫描完成时后者为 `null`。快照坐标保留在不透明的游标内部。用于其他路由或过滤器集合的游标、发生变化的可见性摘要，或节点已无法验证的快照，都会以失败关闭方式处理。阻塞工作线程运行期间，历史扫描始终处于 Torii 的查询准入许可范围之内。
 
-Explorer WebSocket 流会发出经过筛选的摘要，并随着账本权限变化重新计算可见性。原生 `GET /v1/blocks/stream` 路由有所不同：它会发出完整的已签名区块，在握手期间要求 `CanReadAllLedgerData`，并在该权限后来被撤销时关闭。不要将原生流用于限定在数据空间范围内的 Explorer。
+Explorer WebSocket 流会发出经过筛选的摘要，并随着账本权限变化重新计算可见性：失去准入时持有的访问权限会关闭该数据源，而撤销之后才获得的数据空间授权会缩小后续输出。诸如 `GET /v1/events/sse` 之类的事件流，一旦读取方失去该流已观察到的任何数据空间范围，就会结束。原生 `GET /v1/blocks/stream` 路由有所不同：它会发出完整的已签名区块，在握手期间要求 `CanReadAllLedgerData`，并在该权限后来被撤销时关闭。不要将原生流用于限定在数据空间范围内的 Explorer。
 
 ## ISO 20022 桥 {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ SORA Nexus 路由为强制要求。状态输出包含已配置的数据空间和
 
 ## JSON vs Norito {#json-vs-norito}
 
-几个运营商端点默认返回 Norito.当端点支持 JSON,发送:
+同时提供两种表示形式的端点（例如 `/status` 和 `/v1/sumeragi/status`），在请求没有 `Accept` 标头，或只包含品质值非零的 `*/*` 或 `application/*` 范围时，以 JSON 响应。请显式请求 Norito：
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-这对于以下情况尤其有用:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-当端点接收或直接输入 Norito 时,使用`application/x-norito`作为内容类型或首选 `Accept`值.查看 [Norito](/zh-hans/reference/norito.md#torii-and-norito-rpc)的运输详细信息.
+只产生一种表示形式的端点，会以 `406` 拒绝排除该表示形式的 `Accept` 值。当端点直接接受带类型的 Norito 时，请使用 `application/x-norito` 作为请求内容类型。传输细节请参阅 [Norito](/zh-hans/reference/norito.md#torii-and-norito-rpc)。
 
 ## 远程测量个人资料 {#telemetry-profiles}
 

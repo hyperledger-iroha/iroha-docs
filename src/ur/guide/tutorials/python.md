@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-رن ٹائم اپ گریڈ روٹس آپریٹر کی طرف سے تصدیق شدہ ہدایات کے بلڈر ہیں۔ ایک کامیاب تجویز ، چالو یا منسوخ جواب کی واپسی `tx_instructions`؛ یہ اپ گریڈ کو نافذ نہیں کرتا ہے۔ عام طور پر دستخط شدہ لین دین اور گورننس راستے کے ذریعے اس بنڈل کو جمع کروانا۔ پنڈ Python طریقوں `propose_runtime_upgrade`، `activate_runtime_upgrade`، اور `cancel_runtime_upgrade` فی الحال کلائنٹ کی `OperatorSigningContext` کا اطلاق کرنے کے بجائے سادہ درخواستیں جاری کرتے ہیں، لہذا یہ سبق انہیں کام کرنے والے آپریٹر بہاؤ کے طور پر پیش نہیں کرتا ہے.
+نیٹ ورک اپنا رن ٹائم ان تبدیلی سیٹس کے ذریعے بدلتا ہے جنہیں SORA Parliament شیڈول کرتی ہے۔ کلائنٹ ان آپریٹر درخواستوں پر اپنے `OperatorSigningContext` سے دستخط کرتا ہے۔ فہرست اور ریلیز کالز رپورٹس واپس کرتی ہیں۔ تجویز، منسوخی اور تصدیق کی کالز صرف ہدایات کا مسودہ تیار کرتی ہیں: واپس آنے والی `tx_instructions` پر دستخط کریں اور انہیں الگ ٹرانزیکشن میں جمع کرائیں۔
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+آپریٹر کا دستخط کوئی آن چین اجازت نہیں دیتا۔ تجویز والی ٹرانزیکشن کو `CanProposeRuntimeChangeSet` درکار ہے، اور کمٹ شدہ `runtime_upgrade_policy_v1` اس کی پیشگی اطلاع کی مدت مقرر کرتی ہے۔ توثیق شدہ تجویز کو قابل اعتماد دستخط کنندگان کی اس حد کی ضرورت ہے جو کمٹ شدہ `runtime_provenance_policy_v1` بیان کرتی ہے۔ ہر تجویز کے لیے توثیق لازمی کرنے کے لیے توثیق شدہ تجویز کی ہدایت کو فعال کرنا اور بنیادی تجویز کو محدود کرنا بھی ضروری ہے۔ نوڈ صرف اس جانشین انتخاب کی تصدیق کرتا ہے جسے اس کی ریلیز نافذ کرتی ہو، اور صرف اس وقت تک جب تک اس کی چابی کمیٹی کی رکن ہو۔ فعال کرنے کی کوئی کال نہیں ہے۔ مؤثر بلندی پر فعال ہونے کے لیے پوری موجودہ کمیٹی کی درست تصدیقات، اطلاع کی مدت کا گزر جانا، اور ایسی معاون منتقلیاں درکار ہیں جو اب بھی موجودہ انتخاب پر لاگو ہوں اور جاری واجبات کو برقرار رکھیں؛ ورنہ تبدیلی سیٹ کالعدم ہو جاتا ہے۔ اگر نوڈ کی ریلیز نتیجے میں بننے والے انتخاب کو نافذ نہ کر سکے تو نوڈ بلاک نافذ کرنے سے پہلے رک جاتا ہے۔
 
 ## حیثیت، اتفاق رائے، اور نیٹ ورک ٹیلی میٹری {#status-consensus-and-network-telemetry}
 

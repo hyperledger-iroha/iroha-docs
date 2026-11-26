@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK Tutoriels {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ Ces pages résument les points d'entrée client Iroha 3 expédiés depuis l'espa
    - [Swift et iOS](/fr/guide/tutorials/swift.md)
 4. Consultez le [applications d'exemple](/fr/guide/tutorials/sample-apps.md) lorsque vous souhaitez une référence complète de l'application client.
 5. Utilisez [Intégrer Kaigi](/fr/guide/tutorials/kaigi.md) pour ajouter à votre application des réunions audio/vidéo adossées à un portefeuille.
-6. Utilisez [Musubi colis](/fr/guide/tutorials/musubi.md) lorsque vous avez besoin de bibliothèques sources réutilisables Kotodama avec des dépendances du registre en chaîne fixées.
+6. Commencez la [visite guidée du langage Kotodama](/fr/guide/tutorials/kotodama.md) pour écrire des contrats, puis utilisez les [paquets Musubi](/fr/guide/tutorials/musubi.md) pour des bibliothèques de sources Kotodama réutilisables, avec des dépendances de registre sur la chaîne épinglées.
 
 ## Échantillons {#samples}
 

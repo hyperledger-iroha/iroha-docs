@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Pour le cycle de vie complet, les verrous d'actifs génériques, le séquestre c
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                |Saisie de litige et résolution de type judiciaire.|
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` |Pages de statut des applications, travaux de réconciliation et outils de support.|
 | `EscrowEventFilter` |Afficher les abonnements de séquestre transparents par identifiant de séquestre, vendeur, acheteur, statut ou type d'événement.|
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` | Kotodama appels de contrat garantis par les appels système d'entiercement V1. |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | Appels de contrat Kotodama reposant sur les appels système d'entiercement V1. |
 
 Pour un usage public Taira ou Minamoto, considérez le rail de paiement hors chaîne et tout processus de support ou judiciaire comme faisant partie de la politique de l'application. Iroha enregistre l'état de garde, les événements du cycle de vie, les hachages cryptographiques des preuves et le mouvement final des actifs ; il ne vérifie pas la liquidation en monnaie fiduciaire par lui-même.
 

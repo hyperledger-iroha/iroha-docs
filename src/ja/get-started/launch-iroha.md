@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3 を起動する {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ x86_64 版 Linux に Docker Engine、Buildx、Compose v2、Python 3.8 以降、`
 
 このキットは、6 vCPU、メモリ 32 GiB RAM の VM でビルドし、少数の模擬トランザクションで動作を確認しました。ストレージは想定する負荷とデータの保存期間に応じて確保してください。Docker Engine のインスタンスごとにキットを 1 組だけ使用し、ループバックインターフェースのポート 18080～18083 を空けておきます。
 
-[4 台構成のバリデータキットをダウンロード](/downloads/iroha-trade-poc.zip)します。キットには起動スクリプト、バージョンを固定した依存パッケージ一覧、バリデータとクライアントを同じ Iroha リビジョンからビルドするためのパッチが含まれています。ダウンロード先のディレクトリでチェックサムを確認し、アーカイブを展開します。
+[4 バリデータ構成のキットをダウンロード](/downloads/iroha-trade-poc.zip)します。キットには、起動スクリプト、バージョンを固定した依存パッケージ一覧、二つのパッチが含まれています。キットはバリデータとクライアントを Iroha のコミット `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` からビルドし、各バリデータはそのコミットの `irohad` デーモンを実行します。このビルドは、[`iroha3d` リファレンス](/ja/reference/iroha3d-cli.md)とこのサイトのその他のページが説明しているコミット `c8c872461e92f04325c350cdd952f4276e96f9dc` とは別のものです。ダウンロードしたファイルがあるディレクトリで、チェックサムを検証して展開します。
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
@@ -30,7 +30,7 @@ python3 poc.py up
 python3 poc.py verify
 ```
 
-初回起動時に Docker イメージがビルドされ、VM 上でチェーン ID、鍵、署名済みのジェネシスブロックが生成されます。各バリデータは専用の永続ボリュームを使用します。検証スクリプトはテスト用トランザクションに署名し、4 台すべてが接続先のピア数を 3 と報告し、新しいブロックのハッシュ値が 4 台で一致するまで待ちます。ジェネシスブロックにはサンプルアカウントが含まれるため、テスト用データを使用し、APIs はループバックインターフェースでのみ公開してください。
+初回起動時にイメージがビルドされ、VM 上でチェーン ID、鍵、署名済みのジェネシスブロックが生成されます。各バリデータは専用の永続ボリュームを使用します。検証スクリプトはテスト用トランザクションに署名し、4 台すべてが接続先のピア数を 3 と報告し、新しいブロックのハッシュ値が 4 台で一致するまで待ちます。ジェネシスブロックにはサンプルアカウントが含まれるため、テスト用データを使用し、APIs はループバックインターフェースでのみ公開してください。
 
 VM から 1 台目のバリデータの状態を取得するには、応答形式に JSON を明示します。
 

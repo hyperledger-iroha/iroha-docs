@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Ishga tushurish Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 tizimida Docker Engine, Buildx, Compose v2, Python 3.8 yoki undan y
 
 Biz to‘plamni VM da, olti vCPU va 32 ta GiB RAM bilan bir necha sun’iy tranzaksiyalar yordamida qurdik va sinovdan o‘tkazdik. O‘z ish yukingiz va saqlash muddatingiz uchun xotira hajmini aniqlang. Har bir Docker dvigateli uchun to‘plamning bitta nusxasini ishlating va loopback portlari 18080–18083 ni mavjud holda saqlang.
 
-[To'rt-tasdiqlovchi to'plamini yuklab oling](/downloads/iroha-trade-poc.zip). Bu ishga tushirish dasturini, qulflangan bog‘liqliklar ro‘yxatini va bir xil qayd qilingan Iroha versiyasidan validator va klientni yaratishda ishlatilgan patchlarni o‘z ichiga oladi. Yuklab olingan fayl joylashgan papkadan, tekshirib ko‘ring va arxivdan chiqaring.
+[To‘rt validatorli to‘plamni yuklab oling](/downloads/iroha-trade-poc.zip). U ishga tushirish dasturi, qulflangan bog‘liqliklar ro‘yxati va ikkita patchni o‘z ichiga oladi. To‘plam o‘zining validatori va mijozini Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` commitidan yig‘adi va har bir validator shu commitning `irohad` demonini ishga tushiradi. Bu yig‘ma [`iroha3d` ma’lumotnomasi](/uz/reference/iroha3d-cli.md) va ushbu saytning qolgan qismi hujjatlashtiradigan `c8c872461e92f04325c350cdd952f4276e96f9dc` commitidan alohida. Yuklab olingan fayl joylashgan papkada uni tekshiring va arxivdan chiqaring.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

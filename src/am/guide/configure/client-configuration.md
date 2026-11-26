@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` የቀረቡትን ግብይቶች ያሉበትን ሰንሰለት ይመርጣል።
 - `network_id` ከgenesis የተመነጨ፣ እያንዳንዱ የተፈረመ ጥያቄ የሚያያዝበት የአውታረ መረብ ማንነት ነው። `network_id` ወይም `network_id_file` ከሁለቱ አንዱን ብቻ ያዋቅሩ፤ ኖድ እሴቱን በ`GET /v1/accounts/capabilities` ያሳውቃል።
 - `torii_url` በኔትወርክ አቻ Torii HTTP API ላይ ይጠቁማል።
-- `[account].chain_discriminant` የአውታረ መረቡን I105 የመለያ ቅድመ ቅጥያ ይመርጣል። ክፍት አውታረ መረቦች በምትኩ `[account].profile = "taira"` ወይም `"minamoto"` ሊጠቀሙ ይችላሉ። ከሁለቱ አንዱ ያስፈልጋል፣ ቀኖናዊው `AccountId` ራሱ ግን ጎራ የለውም።
+- `[account].chain_discriminant` የአውታረ መረቡን I105 የመለያ ቅድመ ቅጥያ ይመርጣል። ይፋዊ አውታረ መረቦች በምትኩ `[account].profile = "taira"` ወይም `"minamoto"` መጠቀም ይችላሉ። ከሁለቱ አንዱ ያስፈልጋል፤ ሁለቱም ሲዘጋጁ መስማማት አለባቸው። ቀኖናዊው `AccountId` ራሱ ጎራ የለውም።
 - `[account].public_key` እና `[account].private_key` ግብይቶችን ይፈርማሉ፤ `private_key_file` የ`private_key` ምትክ ሊሆን ይችላል።
 
 መለያው አስቀድሞ በሰንሰለት ላይ መኖር አለበት። ለነባሪው የአካባቢ አውታረመረብ፣ ይህ የሚስተናገደው በተጠቀለለው blockchain ጀነሲስ ቴክኒካል ማኒፌስት ነው።

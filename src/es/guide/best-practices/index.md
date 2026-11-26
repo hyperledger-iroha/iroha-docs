@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # Mejores prácticas {#best-practices}
 
@@ -29,7 +29,7 @@ Esta sección recopila orientación orientada a la producción para aplicaciones
 - Modela intencionalmente el estado del libro mayor de la blockchain de manera duradera. No uses los metadatos como un vertedero para datos grandes, privados o de alta rotación.
 - Envíe transacciones a través de flujos de trabajo idempotentes que puedan manejar rechazos, expiración, reintentos y estado diferido.
 - Prefiera permisos restringidos, cuentas técnicas dedicadas y libros de operaciones explícitos en lugar de acceso amplio de administrador.
-- Prueba el comportamiento en una red local desechable primero, luego ensaya en Taira u otra testnet compartida antes de cualquier operación en la mainnet.
+- Use redes locales desechables y testnets compartidas para diagnósticos opcionales. Las ejecuciones de regresión completas, los ensayos y las duraciones de las pruebas de resistencia no son requisitos previos del despliegue; la custodia del código fuente firmado y las comprobaciones propias del flujo de trabajo de despliegue siguen aplicándose.
 
 ## Referencias relacionadas {#related-references}
 

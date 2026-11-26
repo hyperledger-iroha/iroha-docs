@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` اس سلسلے کو منتخب کرتا ہے جس میں پیش کردہ ٹرانزیکشنز شامل ہیں۔
 - `network_id` جینیسس سے اخذ کردہ نیٹ ورک شناخت ہے، جس سے ہر دستخط شدہ درخواست بندھی ہوتی ہے۔ `network_id` یا `network_id_file` میں سے عین ایک ترتیب دیں؛ نوڈ یہ قدر `GET /v1/accounts/capabilities` پر فراہم کرتا ہے۔
 - `torii_url` پیئر پر پوائنٹس Torii HTTP API.
-- `[account].chain_discriminant` نیٹ ورک کے I105 اکاؤنٹ سابقے کو منتخب کرتا ہے۔ عوامی نیٹ ورکس اس کے بجائے `[account].profile = "taira"` یا `"minamoto"` استعمال کر سکتے ہیں۔ ان دونوں میں سے ایک لازم ہے، اور خود کینونیکل `AccountId` ڈومین سے آزاد ہے۔
+- `[account].chain_discriminant` نیٹ ورک کا I105 اکاؤنٹ سابقہ منتخب کرتا ہے۔ عوامی نیٹ ورکس اس کے بجائے `[account].profile = "taira"` یا `"minamoto"` استعمال کر سکتے ہیں۔ دونوں میں سے ایک لازمی ہے، اور جب دونوں مقرر ہوں تو ان کا متفق ہونا ضروری ہے۔ کینونیکل `AccountId` بذاتِ خود ڈومین سے آزاد ہے۔
 - `[account].public_key` اور `[account].private_key` لین دین پر دستخط کرتے ہیں؛ `private_key_file`، `private_key` کی جگہ لے سکتا ہے۔
 
 اکاؤنٹ پہلے ہی on-chain موجود ہونا چاہیے۔ ڈیفالٹ مقامی نیٹ ورک میں bundled genesis manifest یہ کام کرتا ہے۔

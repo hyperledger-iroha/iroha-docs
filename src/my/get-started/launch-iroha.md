@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3 ကို စတင်ခြင်း {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 တွင် Docker Engine၊ Buildx၊ Compose v2၊ Python 3.8 �
 
 ဤကိရိယာအစုံကို vCPU ခြောက်ခုနှင့် RAM 32 GiB ရှိသည့် VM တစ်လုံးပေါ်တွင် တည်ဆောက်ပြီး စမ်းသပ်ရန် ဖန်တီးထားသော transaction အနည်းငယ်ဖြင့် စစ်ဆေးခဲ့သည်။ သိုလှောင်မှုပမာဏကို လုပ်ငန်းဝန်နှင့် ဒေတာသိမ်းဆည်းမည့် ကာလအလိုက် သတ်မှတ်ပါ။ Docker Engine တစ်ခုစီအတွက် ကိရိယာအစုံတစ်စုံသာသုံးပြီး စက်တွင်းရှိ loopback ပေါက် 18080–18083 ကို အခြားလုပ်ငန်းများအတွက် မသုံးဘဲထားပါ။
 
-[အတည်ပြုနိုဒ်လေးခုအတွက် ကိရိယာအစုံကို ဒေါင်းလုဒ်ရယူပါ](/downloads/iroha-trade-poc.zip)။ ယင်းတွင် စတင်ပေးသည့် ပရိုဂရမ်၊ ဗားရှင်းအတိအကျ သတ်မှတ်ထားသော လိုအပ်သည့်ဆော့ဖ်ဝဲစာရင်းနှင့် အတည်ပြုနိုဒ်၊ ကလိုင်းယင့် နှစ်မျိုးလုံးကို Iroha ရင်းမြစ်ကုဒ်၏ အတိအကျ သတ်မှတ်ထားသည့် တစ်ခုတည်းသော revision မှ တည်ဆောက်ရန် သုံးသည့် ပြင်ဆင်ချက်များ ပါဝင်သည်။ ဒေါင်းလုဒ်ဖိုင်ရှိသော ဖိုင်တွဲထဲတွင် ဖိုင်၏ စစ်ဆေးတန်ဖိုးကို အတည်ပြုပြီး ဖိုင်ကို ဖြည်ပါ။
+[အတည်ပြုနိုဒ်လေးခုအတွက် ကိရိယာအစုံကို ဒေါင်းလုဒ်ရယူပါ](/downloads/iroha-trade-poc.zip)။ ယင်းတွင် စတင်ပေးသည့် ပရိုဂရမ်၊ ဗားရှင်းအတိအကျ သတ်မှတ်ထားသော dependency စာရင်းနှင့် patch နှစ်ခု ပါဝင်သည်။ ကိရိယာအစုံသည် ၎င်း၏ အတည်ပြုနိုဒ်နှင့် client ကို Iroha commit `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` မှ တည်ဆောက်ပြီး အတည်ပြုနိုဒ်တစ်ခုစီသည် ထို commit ၏ `irohad` daemon ကို လည်ပတ်စေသည်။ ဤ build သည် [`iroha3d` အကိုးအကား](/my/reference/iroha3d-cli.md) နှင့် ဤဆိုက်၏ ကျန်စာမျက်နှာများက ဖော်ပြသော commit `c8c872461e92f04325c350cdd952f4276e96f9dc` နှင့် သီးခြားဖြစ်သည်။ ဒေါင်းလုဒ်ဖိုင်ရှိသော ဖိုင်တွဲမှ ၎င်းကို စစ်ဆေးအတည်ပြုပြီး ဖြည်ပါ။
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

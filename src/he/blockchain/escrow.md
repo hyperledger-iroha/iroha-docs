@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK אינה מספקת כיום בוני עסקאות ישירים לנאמנות מובנית. ביישומי JavaScript או TypeScript שפורסים חוזי Kotodama, הידרו את קריאות המארח לנאמנות באמצעות המהדר של Kotodama.
 
-קריאות המארח לנאמנות מובנית דורשות רמזי גישה מפורשים, מפני שהמהדר אינו יכול להסיק קבוצות גישה מצומצמות יותר ל־ISIs אטומות של נאמנות. השתמשו ברמזי wildcard בנקודות כניסה מיוצאות שקוראות לפונקציות המובנות `escrow_*`.
+המהדר מפיק את מטא־נתוני הגישה של כל נקודת כניסה מתוך הפעולות שלה, ולכן קוד המקור אינו נושא רמזי גישה. כל נקודת כניסה מסוג `kotoage` מציינת מדיניות `authorize(...)`. הפעלת נקודת הכניסה אינה מעניקה את הרשאות ספר החשבונות שכל פעולת נאמנות זקוקה להן; הן נבדקות בנפרד.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-למחלוקות השתמשו ב־`escrow_open_dispute(offer, evidence)` וב־`escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`.
+קריאות השוק האחרות הן `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` ו־`ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`. `open_offer`, `open_dispute` ו־`resolve_dispute` מקבלות גם ארגומנט `evidence` אופציונלי עם גיבובי ראיות המקודדים ב־Norito. כל קריאה מכניסה לתור את הוראת ה־ISI התואמת של השוק, וכללי מחזור החיים שתוארו לעיל חלים ללא שינוי.
 
 ### Kotlin ו JVM {#kotlin-and-jvm}
 

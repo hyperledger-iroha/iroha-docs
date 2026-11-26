@@ -1,15 +1,15 @@
 ---
 translation_locale: pt
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Preparação para Lançamento {#release-readiness}
 
-Antes de promover uma aplicação ou mudança de rede Iroha, prove o comportamento no menor ambiente que possa expor o risco relevante, e então avance cuidadosamente através dos portões de testnet compartilhada e produção.
+Antes de promover uma alteração em uma aplicação ou rede Iroha, exercite-a no menor ambiente capaz de expor o risco relevante. Execuções em Localnet, de regressão, em testnets compartilhadas, de ensaio e de resistência são diagnósticos, não pré-requisitos de implantação: uma versão de rede Iroha não exige uma execução completa de regressão, um ensaio com quatro validadores nem uma execução de falhas de duração fixa, como um teste de 24 horas. Implante a partir de código-fonte assinado e mantenha a custódia de seus artefatos; o fluxo de trabalho de implantação ainda executa suas verificações prévias, de inicialização autenticada, de finalidade e de prontidão. Consulte o [contrato de preparação de versões do Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) fixado.
 
-## Porta Localnet {#localnet-gate}
+## Diagnósticos opcionais em Localnet {#localnet-gate}
 
 - Lance uma rede local descartável com o mesmo rastreamento Iroha e a contagem de validadores prática mais próxima.
 - Execute testes unitários para construtores de transações, análise de consultas, tratamento de rejeições e carregamento de configuração.
@@ -18,7 +18,7 @@ Antes de promover uma aplicação ou mudança de rede Iroha, prove o comportamen
 
 Veja [Iniciar Iroha 3](/pt/get-started/launch-iroha.md) e [Tutoriais de SDK](/pt/guide/tutorials/).
 
-## Gateway de Testnet Compartilhada {#shared-testnet-gate}
+## Diagnósticos opcionais em testnet compartilhada {#shared-testnet-gate}
 
 - Use Taira ou outro testnet compartilhado para o comportamento do endpoint , taxas, financiamento de conta, latência e ensaios operacionais.
 - Mantenha as gravações na testnet ao vivo como opcional para que execuções de teste comuns não dependam da disponibilidade da rede nem gastem fundos da testnet.
@@ -27,10 +27,10 @@ Veja [Iniciar Iroha 3](/pt/get-started/launch-iroha.md) e [Tutoriais de SDK](/pt
 
 Consulte [Desenvolver sobre SORA Nexus: Taira e Minamoto](/pt/get-started/sora-nexus-dataspaces.md).
 
-## Gate da Mainnet ou Produção {#mainnet-or-production-gate}
+## Implantação na mainnet ou em produção {#mainnet-or-production-gate}
 
 - Use signatários, fundos, domínios e caminhos de configuração separados em produção. Não reutilize chaves da rede de testes nem pressupostos sobre o dispensador.
-- Confirme os cenários necessários entre implementações de SDK com a [Matriz de Compatibilidade](/pt/reference/compatibility-matrix.md). Fixe e teste separadamente a CLI exata, o binário do par, a configuração e a versão da rede usadas na implantação.
+- Fixe a CLI, o binário do nó, a configuração e o código-fonte assinado exatos usados na implantação. Use a [Matriz de compatibilidade](/pt/reference/compatibility-matrix.md) para diagnósticos opcionais entre SDK diferentes.
 - Revise permissões, patrocínio de taxas, limites de taxa, monitoramento, status de backup e critérios de reversão antes da janela de lançamento.
 - Exigir um plano de transação ou migração por escrito para gravações de alto impacto.
 

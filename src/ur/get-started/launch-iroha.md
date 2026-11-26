@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm+reviewed-delta
 ---
 # لانچ Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 کو Docker Engine، Buildx، Compose v2، Python 3.8 یا بعد �
 
 ہم نے کٹ کو ایک VM پر بنایا اور ٹیسٹ کیا جس میں چھ vCPU اور 32 GiB RAM تھے، چند مصنوعی ٹرانزیکشنز استعمال کرتے ہوئے۔ اپنے اپنے ورک لوڈ اور برقرار رکھنے کی مدت کے لیے اسٹوریج کا سائز کریں۔ ہر Docker انجن کے لیے کٹ کی ایک کاپی استعمال کریں اور لوپ بیک پورٹس 18080–18083 دستیاب رکھیں۔
 
-[چار ویلیڈیٹر کٹ ڈاؤن لوڈ کریں](/downloads/iroha-trade-poc.zip)۔ اس میں لانچر، ایک لاک شدہ انحصاری فہرست اور پیچ شامل ہیں جو ایک ہی محفوظ کردہ Iroha ریویژن سے ویلیڈیٹر اور کلائنٹ بنانے کے لئے استعمال ہوئے۔ ڈاؤن لوڈ والے ڈائریکٹری سے اسے تصدیق کریں اور ان پیک کریں۔
+[چار تصدیق کنندگان والی کٹ ڈاؤن لوڈ کریں](/downloads/iroha-trade-poc.zip)۔ اس میں لانچر، مقفل انحصار کی فہرست اور دو پیچ شامل ہیں۔ کٹ اپنا تصدیق کنندہ اور کلائنٹ Iroha کمٹ `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` سے بناتی ہے، اور ہر تصدیق کنندہ اسی کمٹ کا `irohad` ڈیمن چلاتا ہے۔ یہ بلڈ کمٹ `c8c872461e92f04325c350cdd952f4276e96f9dc` سے الگ ہے، جسے [`iroha3d` کا حوالہ](/ur/reference/iroha3d-cli.md) اور اس سائٹ کا باقی حصہ دستاویز کرتا ہے۔ ڈاؤن لوڈ والی ڈائریکٹری سے اس کی تصدیق کریں اور اسے کھولیں۔
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

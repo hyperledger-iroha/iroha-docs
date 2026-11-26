@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK Darsliklar {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ Ushbu sahifalar asosiy ish maydonidan yuborilgan Iroha 3 mijoz kirish nuqtalarin
    - [Swift va iOS](/uz/guide/tutorials/swift.md)
 4. To‘liq mijoz dasturi havolasini xohlaganingizda [namuna ilovalar](/uz/guide/tutorials/sample-apps.md) ni ko‘rib chiqing.
 5. Oʻz ilovangizga hamyon bilan qoʻllab-quvvatlanadigan audio/video uchrashuvlarni qoʻshmoqchi boʻlsangiz, [Joylashtirish Kaigi](/uz/guide/tutorials/kaigi.md) dan foydalaning.
-6. [Musubi paketlar](/uz/guide/tutorials/musubi.md) dan qayta ishlatiladigan Kotodama manba kutubxonalari va zanjir ustidagi ro‘yxatga olingan bog‘liqliklar kerak bo‘lganda foydalaning.
+6. Shartnomalar yozish uchun [Kotodama tili bilan tanishuv](/uz/guide/tutorials/kotodama.md) dan boshlang, so‘ng zanjirdagi reyestrga mahkamlangan bog‘liqliklarga ega qayta ishlatiladigan Kotodama manba kutubxonalari uchun [Musubi paketlari](/uz/guide/tutorials/musubi.md) dan foydalaning.
 
 ## Namuna {#samples}
 

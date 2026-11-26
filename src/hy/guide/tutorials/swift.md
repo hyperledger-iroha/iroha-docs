@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 Թողարկման կառուցումները `dist/NoritoBridge.xcframework`-ը ստեղծում են `make bridge-xcframework`-ով, որը պահանջում է `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT` և `MOBILE_SDK_CARGO_LOCKFILE`։ `IrohaSwift/Package.swift`-ը կամուրջին հղում է անում որպես `../dist/NoritoBridge.xcframework`։
+
+Փոխարենը հրապարակված կամուրջն օգտագործելու համար տեղադրեք համապատասխան `NoritoBridge` արխիվը սպառողի ստուգիչով՝ նախքան SwiftPM-ի կողմից փաթեթի լուծումը։ Դրա համար անհրաժեշտ են արտադրող commit-ի կամ դրա ճշգրիտ մեխանիկական ամրագրման զավակ commit-ի մաքուր աշխատանքային պատճենը, այդ պատճենի `Cargo.lock`-ի արտաքին՝ միայն ընթերցման պատճենը, Python 3.10+ և Apple-ի հրամանային տողի գործիքները, բայց ոչ արտադրողի Rust գործիքակազմը։ Արխիվի SHA-256-ը և արտադրող commit-ի ամբողջական հեշը վերցրեք անկախ նույնականացված թողարկման ապացույցներից, այլ ոչ թե բուն ներբեռնումից․
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION`-ը սահմանում է փաթեթի և արխիվի տարբերակը։ Առաջին ստորագրված հանրային թողարկումը դեռ չի հրապարակվել։ Տե՛ս [NoritoBridge-ի տեղադրումը սպառողի համար](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation)։
 
 ## Արագ սկիզբ {#quickstart}
 
@@ -172,6 +187,7 @@ Swift աղբյուրը ներկայումս ներառում է:
 ## Աղբյուրի հղումներ {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

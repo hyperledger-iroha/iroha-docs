@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 Релизные сборки создают `dist/NoritoBridge.xcframework` с помощью `make bridge-xcframework`, для чего требуются `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT` и `MOBILE_SDK_CARGO_LOCKFILE`. `IrohaSwift/Package.swift` ссылается на мост как на `../dist/NoritoBridge.xcframework`.
+
+Чтобы вместо этого использовать опубликованный мост, установите соответствующий архив `NoritoBridge` с помощью верификатора потребителя до того, как SwiftPM разрешит пакет. Для этого нужны чистая рабочая копия коммита-производителя или его точного дочернего коммита механического закрепления, внешняя копия `Cargo.lock` этой рабочей копии только для чтения, Python 3.10+ и инструменты командной строки Apple, но не набор инструментов Rust производителя. Берите SHA-256 архива и полный коммит-производитель из независимо аутентифицированных свидетельств выпуска, а не из самой загрузки:
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` задаёт версию пакета и архива. Первый подписанный публичный выпуск ещё не продвинут. См. [Установка NoritoBridge для потребителей](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation).
 
 ## Быстрый старт {#quickstart}
 
@@ -172,6 +187,7 @@ let session = try ConnectSession(
 ## Источник ссылок {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

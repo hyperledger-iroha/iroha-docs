@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Ici, vous pouvez trouver des définitions de toutes les entités liées à Iroha.
 
 - [pair réseau](#peer)
+- [Espace de données](#data-space)
+- [Voie](#lane)
 - [Actif](#asset)
 - [Tolérance aux fautes byzantines (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Composants](#iroha-components)
@@ -46,6 +48,20 @@ Un pair est un processus de nœud Iroha qui accepte les connexions d’autres pa
 D'autres blockchains peuvent se référer au même concept en tant que nœud ou validateur.
 
 Un pair réseau peut être un processus sur son système hôte. Il peut également être contenu dans un conteneur Docker et un pod Kubernetes.
+
+## Espace de données {#data-space}
+
+Un espace de données est un environnement SORA Nexus destiné à l'état, à l'autorité, à la gouvernance, à la politique de confidentialité et d'accès ainsi qu'aux applications d'une institution ou d'une application. `DataSpaceId` l'identifie, et le catalogue des espaces de données (`[[nexus.dataspace_catalog]]`) le définit. Les voies font référence aux entrées du catalogue des espaces de données, mais ne les créent jamais.
+
+Un espace de données et ses [voies](#lane) sont distincts : plusieurs voies peuvent desservir un même espace de données, et l'ajout d'une voie ne crée pas d'espace de données. La [configuration SORA Nexus par défaut](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml), par exemple, attribue les voies `core`, `governance` et `zk` à l'espace de données `universal`.
+
+Une racine d'espace de données signée indépendamment est une frontière d'exécution distincte, avec sa propre genèse signée, son propre état (State), sa propre instance de consensus et sa propre finalité locale. Une entrée du catalogue des espaces de données ne crée pas à elle seule une telle racine. Voir [Consensus multivoie](/fr/blockchain/consensus.md#multilane-consensus).
+
+## Voie {#lane}
+
+Une voie est un mécanisme de routage, de diffusion et de certification d'un [espace de données](#data-space). Le catalogue des voies (`[[nexus.lane_catalog]]`) définit les voies. Dans la `LaneConfig` de chaque voie, `id` est son `LaneId` et `dataspace_id` est le `DataSpaceId` de son espace de données. Les deux identifiants ne sont pas interchangeables, même dans un déploiement comportant une voie par espace de données.
+
+La chaîne globale ordonne directement la voie `0` ; les autres voies publiques actives certifient des lots ordonnés que la chaîne globale fusionne et exécute sur l'état partagé. Un certificat de voie ne modifie pas l'état (State) et ne constitue pas la finalité de l'état. Voir [Consensus multivoie](/fr/blockchain/consensus.md#multilane-consensus).
 
 ## Actif {#asset}
 

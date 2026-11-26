@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # フィルター {#filters}
 
@@ -36,18 +36,21 @@ translation_engine: bing-translator-llm
 | `Configuration` |オンチェーン構成イベント|
 | `Executor` |ソフトウェアランタイム実行イベント|
 | `Proof` |証明検証のライフサイクルイベント|
-| `Confidential` |機密資産イベント|
 | `VerifyingKey` |検証キー登録イベント|
 | `RuntimeUpgrade` |ソフトウェアランタイムアップグレードイベント|
 | `Soradns` |リゾルバディレクトリのガバナンスイベント|
 | `Sorafs` | SoraFS ゲートウェイコンプライアンスイベント|
+| `Musubi` | Musubi のパッケージレジストリとアーカイブのライフサイクルイベント |
 | `SpaceDirectory` |宇宙ディレクトリ技術マニフェストライフサイクルイベント|
 | `Escrow` |透明なネイティブ資産エスクローライフサイクルイベント|
-| `Offline` |オフラインの金融取引決済イベント|
 | `Oracle` |オラクルフィードイベント|
 | `Social` |ウイルス的インセンティブイベント|
 | `Bridge` |橋のイベント|
-| `Governance` |ガバナンス機能が有効になっているときのガバナンスイベント|
+| `Governance` | ガバナンスのライフサイクルイベント |
+| `GameSession` | ネイティブのレースイベント（任意で一つのレースに限定可能） |
+| `Sccp` | SCCP のクロスチェーンイベント |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load の実行イベント（任意で一つのレシートダイジェストに限定可能） |
+| `Bond` | ネイティブの債券サービシングイベント（任意で一つの債券に限定可能） |
 
 ほとんどの具体的なフィルターは、オプションのIDマッチャーおよびイベントセットマスクも許可します。たとえば、アセットフィルターは1つのアセットまたは1つのアセットイベントのクラスに一致させることができ、トリガーフィルターはトリガーIDおよびトリガーイベントセットに一致させることができます。
 

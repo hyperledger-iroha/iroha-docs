@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Aquí puedes encontrar definiciones de todas las entidades relacionadas con Iroha.
 
 - [par de red](#peer)
+- [Espacio de datos](#data-space)
+- [Carril](#lane)
 - [Activo](#asset)
 - [Tolerancia a fallos bizantina (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Componentes](#iroha-components)
@@ -46,6 +48,20 @@ Un par es un proceso de nodo Iroha que acepta conexiones de otros pares y aplica
 Otras cadenas de bloques pueden referirse al mismo concepto como un nodo o un validador.
 
 Un par de red puede ser un proceso en su sistema host. También puede estar contenido en un contenedor Docker y en un pod de Kubernetes.
+
+## Espacio de datos {#data-space}
+
+Un espacio de datos es un entorno de SORA Nexus para el estado, la autoridad, la gobernanza, la política de privacidad y acceso y las aplicaciones de una institución o de una aplicación. `DataSpaceId` lo identifica y el catálogo de espacios de datos (`[[nexus.dataspace_catalog]]`) lo define. Los carriles hacen referencia a entradas del catálogo de espacios de datos, pero nunca las crean.
+
+Un espacio de datos y sus [carriles](#lane) son distintos: varios carriles pueden servir a un mismo espacio de datos, y añadir un carril no crea un espacio de datos. Por ejemplo, la [configuración predeterminada de SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) asigna los carriles `core`, `governance` y `zk` al espacio de datos `universal`.
+
+Una raíz de espacio de datos firmada de forma independiente es un límite de ejecución separado con su propio génesis firmado, su propio State, su instancia de consenso y su finalidad local. Una entrada del catálogo de espacios de datos no crea por sí sola una raíz de ese tipo. Consulte [Consenso multicarril](/es/blockchain/consensus.md#multilane-consensus).
+
+## Carril {#lane}
+
+Un carril es un mecanismo de enrutamiento, difusión y certificación de un [espacio de datos](#data-space). El catálogo de carriles (`[[nexus.lane_catalog]]`) define los carriles. En el `LaneConfig` de cada carril, `id` es su `LaneId` y `dataspace_id` es el `DataSpaceId` de su espacio de datos. Los dos identificadores no son intercambiables, ni siquiera en un despliegue con un carril por espacio de datos.
+
+La cadena global secuencia directamente el carril `0`; los demás carriles públicos activos certifican lotes ordenados que la cadena global fusiona y ejecuta sobre el estado compartido. Un certificado de carril no cambia el State y no constituye la finalidad del State. Consulte [Consenso multicarril](/es/blockchain/consensus.md#multilane-consensus).
 
 ## Activo {#asset}
 

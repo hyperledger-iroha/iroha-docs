@@ -251,6 +251,14 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
           link: '/guide/tutorials/musubi',
         },
         {
+          text: 'Kotodama',
+          link: '/guide/tutorials/kotodama',
+        },
+        {
+          text: 'Determinism and Randomness',
+          link: '/guide/tutorials/randomness',
+        },
+        {
           text: 'Compatibility Matrix',
           link: '/reference/compatibility-matrix',
         },
@@ -503,6 +511,10 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
         {
           text: 'Consensus',
           link: '/blockchain/consensus',
+        },
+        {
+          text: 'Staking Rewards',
+          link: '/blockchain/staking-rewards',
         },
         {
           text: 'FastPQ',

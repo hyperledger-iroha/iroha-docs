@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-ランタイムアップグレードルートは、オペレーター認証済みの指示ビルダーです。提案、アクティブ化、またはキャンセルの応答が成功すると `tx_instructions` が返されますが、アップグレードは実行されません。そのバンドルは、通常の署名済みトランザクションおよびガバナンスの経路を通して提出してください。固定された Python メソッド`propose_runtime_upgrade`、`activate_runtime_upgrade`、および`cancel_runtime_upgrade`は現在、クライアントの`OperatorSigningContext`を適用するのではなく、通常のリクエストを発行するため、このチュートリアルではそれらを動作するオペレーターフローとして示していません。
+ネットワークは、SORA Parliament がスケジュールする変更セットを通じてランタイムを変更します。クライアントはこれらのオペレーター要求に `OperatorSigningContext` で署名します。一覧取得とリリースの呼び出しはレポートを返します。提案、取り消し、証明の呼び出しは命令の下書きを作成するだけです。返された `tx_instructions` に署名し、別のトランザクションで送信してください。
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+オペレーターの署名はオンチェーンの権限を一切付与しません。提案トランザクションには `CanProposeRuntimeChangeSet` が必要で、コミット済みの `runtime_upgrade_policy_v1` がその予告期間を設定します。承認付きの提案には、コミット済みの `runtime_provenance_policy_v1` が指定するしきい値の数の信頼された署名者が必要です。すべての提案に承認を義務付けるには、承認付き提案の命令を有効化し、基本の提案を制限する必要もあります。ノードが証明するのは、自身のリリースが実行できる後継の選択だけであり、それも自身の鍵が委員会のメンバーである間に限られます。有効化のための呼び出しはありません。有効高さにおいて、有効化には、現在の委員会全体からの有効な証明、予告期間の経過、そして現在の選択に引き続き適用でき、進行中の義務を維持するサポート対象の遷移が必要です。これらがそろわない場合、変更セットは失効します。ノードは、結果として得られる選択を自身のリリースで実行できない場合、そのブロックを実行する前に停止します。
 
 ## ステータス、コンセンサス、およびネットワークテレメトリ {#status-consensus-and-network-telemetry}
 

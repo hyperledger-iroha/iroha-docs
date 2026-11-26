@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3 іске қосу {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 жүйесінде Docker Engine, Buildx, Compose v2, Python 3.8 н
 
 Біз VM құрамында алты vCPU және 32 GiB RAM бар жинақты бірнеше синтетикалық транзакциялар арқылы құрып, сынадық. Өз жұмысыңызға арналған жүктеме және сақтау мерзіміне сәйкес сақтау көлемін анықтаңыз. Әр Docker қозғалтқышқа жинақтың бір көшірмесін пайдаланыңыз және loopback порттарын 18080–18083 қолжетімді етіп сақтаңыз.
 
-[Төрт тексеруші жиынтығын жүктеп алыңыз](/downloads/iroha-trade-poc.zip). Бұл іске қосқышты, құлыпталған тәуелділік тізімін және дәл сол Iroha нұсқасынан валидатор мен клиентті құру үшін қолданылатын патчтарды қамтиды. Жүктелген қалтадан тексеріп, оны шығарып алыңыз.
+[Төрт валидаторлы жинақты жүктеп алыңыз](/downloads/iroha-trade-poc.zip). Оған іске қосқыш, құлыпталған тәуелділіктер тізімі және екі патч кіреді. Жинақ өзінің валидаторы мен клиентін Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` коммитінен құрастырады, ал әрбір валидатор сол коммиттің `irohad` демонын іске қосады. Бұл құрастыру [`iroha3d` анықтамалығы](/kk/reference/iroha3d-cli.md) мен осы сайттың қалған бөлігі сипаттайтын `c8c872461e92f04325c350cdd952f4276e96f9dc` коммитінен бөлек. Жүктелген файл орналасқан каталогта оны тексеріп, ашыңыз.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

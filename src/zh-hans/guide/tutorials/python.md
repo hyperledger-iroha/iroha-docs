@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-运行时升级路线是操作员认证的指令构建器.成功提出,激活或取消响应回报 `tx_instructions`; 通过正常签署的交易和管理路径提交该捆绑. Python 方法 `propose_runtime_upgrade`, `activate_runtime_upgrade`, 和 `cancel_runtime_upgrade` 目前发出简单的请求,而不是应用客户的 `OperatorSigningContext`, 因此,这本教程并没有将它们作为一个工作操作器流.
+网络通过由 SORA 议会排期的变更集来变更其运行时。客户端使用其 `OperatorSigningContext` 对这些操作员请求签名。列出和发布调用返回报告。提议、取消和证明调用只会起草指令：请在单独的交易中签名并提交返回的 `tx_instructions`。
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+操作员签名不授予任何链上权限。提案交易需要 `CanProposeRuntimeChangeSet`，已提交的 `runtime_upgrade_policy_v1` 设定其通知期。经背书的提案需要达到已提交的 `runtime_provenance_policy_v1` 所规定的可信签名者阈值。要对每个提案强制执行背书，还需要激活经背书的提案指令并限制基线提案。节点只会为其发行版能够执行的后继选择提供证明，且仅在其密钥属于委员会成员时才会这样做。不存在激活调用。到达生效高度时，激活需要当前整个委员会的有效证明、通知期已满，以及仍适用于当前选择、且不会使现行待履行责任落空的受支持转换；否则该变更集失效。如果节点的发行版无法执行由此产生的选择，节点会在执行该区块之前停止。
 
 ## 状态,共识和网络电测 {#status-consensus-and-network-telemetry}
 

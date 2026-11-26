@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # SDK 教程 {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift 和iOS](/zh-hans/guide/tutorials/swift.md)
 4. 当您想要一个完整的客户端应用参考时,请查看[样本应用程序](/zh-hans/guide/tutorials/sample-apps.md).
 5. 使用 [嵌入 Kaigi](/zh-hans/guide/tutorials/kaigi.md)当您想在自己的应用程序中添加支持钱包的音频/视频会议时.
-6. 使用 [Musubi 包](/zh-hans/guide/tutorials/musubi.md),当您需要可重复使用的 Kotodama 源库,具有连锁链上注册表依赖.
+6. 从 [Kotodama 语言之旅](/zh-hans/guide/tutorials/kotodama.md)开始编写合约，然后使用 [Musubi 包](/zh-hans/guide/tutorials/musubi.md)管理可复用的 Kotodama 源码库，并固定其链上注册表依赖。
 
 ## 样本 {#samples}
 

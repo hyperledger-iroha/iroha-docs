@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-དུས་ཡུན་ཡར་དྲག་གཏང་ནིའི་ལམ་ཚུ་ ལག་ལེན་པ་གིས་ བདེན་ཁུངས་བཀོད་མི་ བརྡ་སྟོན་བཟོ་སྐྲུན་འབད་མི་ཚུ་ཨིན། གྲུབ་འབྲས་ཅན་ཅིག་གིས་ གྲོས་འདེབས་ལོག་གཏང་། སླར་ལོག་འབད་ནི་དང་ ཡང་ན་ ཆ་མེད་གཏང་ནི་ `tx_instructions`; འདི་ཡང་ ད་ལྟོའི་གནས་གོང་འདི་ བསྒྱུར་བཅོས་འབད་མ་ཚུགསཔ་ཨིན། ཟུར་ཤོག་འདི་ རང་བཞིན་གྱི་བཀོད་སྒྲིག་གི་ཐོག་ལས་དང་ གཞུང་སྐྱོང་ལམ་བརྒྱུད་དེ་གཏང་དགོ། Python ཐབས་ལམ་ཚུ་ `propose_runtime_upgrade`, `activate_runtime_upgrade`, དང་ `cancel_runtime_upgrade` ད་ལྟོའི་བར་ན་ཡང་ མགྲིན་ཚབ་ཀྱི་ཞུ་ཡིག་ཚུ་ལག་ལེན་གྱི་ཚབ་ལུ་ རང་བཞིན་གྱི་ཞུ་ཡིག་ཚུ་སྤྲོད་ནི་ཨིན་མས། `OperatorSigningContext`, འདི་འབདཝ་ལས་ འ་ནི་ལྷབ་སྦྱང་འདི་ ལཱ་འབད་ཐངས་ཀྱི་ལག་ལེན་པ་ཅིག་སྦེ་སྟོན་མི་ཚུགས།
+ཡོངས་འབྲེལ་ཅིག་གིས་ དེའི་རན་ཊའིམ་འདི་ SORA Parliament གིས་ དུས་ཚོད་བཀོད་མི་ འགྱུར་བའི་ཚན་ཚུ་བརྒྱུད་དེ་ བསྒྱུར་བཅོས་འབདཝ་ཨིན། མཁོ་སྤྲོད་པ་གིས་ བཀོལ་སྤྱོད་པའི་ ཞུ་བ་འདི་ཚུ་ དེའི་ `OperatorSigningContext` གིས་ མིང་རྟགས་བཀོདཔ་ཨིན། ཐོ་ཡིག་དང་ གསར་བཏོན་འབོད་བརྡ་ཚུ་གིས་ སྙན་ཞུ་ཚུ་ སླར་ལོག་འབདཝ་ཨིན། གྲོས་འཆར་བཀོད་ནི་ ཆ་མེད་གཏང་ནི་ དེ་ལས་ ངོས་སྦྱོར་འབད་ནིའི་ འབོད་བརྡ་ཚུ་གིས་ བཀོད་རྒྱ་ཚུ་ ཟིན་བྲིས་རྐྱངམ་ཅིག་ བཟོཝ་ཨིན། སླར་ལོག་འབད་མི་ `tx_instructions` འདི་ ཚོང་འབྲེལ་སོ་སོ་ཅིག་ནང་ མིང་རྟགས་བཀོད་དེ་ ཕུལ།
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+བཀོལ་སྤྱོད་པའི་ མིང་རྟགས་ཀྱིས་ ལྕགས་ཐག་གུའི་ གནང་བ་ག་ནི་ཡང་ མི་བྱིན། གྲོས་འཆར་ཚོང་འབྲེལ་ལུ་ `CanProposeRuntimeChangeSet` དགོཔ་དང་ ཁས་ལེན་འབད་ཡོད་པའི་ `runtime_upgrade_policy_v1` གིས་ དེའི་ བརྡ་བསྐུལ་དུས་ཡུན་ གཞི་སྒྲིག་འབདཝ་ཨིན། རྒྱབ་སྐྱོར་ཐོབ་ཡོད་པའི་ གྲོས་འཆར་ཅིག་ལུ་ ཁས་ལེན་འབད་ཡོད་པའི་ `runtime_provenance_policy_v1` གིས་ གསལ་བཀོད་འབད་མི་ བློ་གཏད་ཅན་གྱི་ མིང་རྟགས་བཀོད་མི་ཚུ་གི་ ཉུང་མཐའི་གྲངས་ དགོཔ་ཨིན། གྲོས་འཆར་རེ་རེ་ལུ་ རྒྱབ་སྐྱོར་ ལག་ལེན་འཐབ་ནི་ལུ་ རྒྱབ་སྐྱོར་ཅན་གྱི་ གྲོས་འཆར་བཀོད་རྒྱ་ ཤུགས་ལྡན་བཟོ་ནི་དང་ གཞི་རྟེན་གྲོས་འཆར་ ཚད་འཛིན་འབད་ནི་ཡང་ དགོཔ་ཨིན། མཐུད་མཚམས་འདི་གིས་ དེའི་གསར་བཏོན་གྱིས་ ལག་ལེན་འཐབ་མི་ རྗེས་འཛིན་གདམ་ཁ་རྐྱངམ་ཅིག་ ངོས་སྦྱོར་འབདཝ་ཨིནམ་དང་ དེ་ཡང་ དེའི་ལྡེ་མིག་འདི་ ཚོགས་ཆུང་གི་འཐུས་མི་ཨིན་པའི་སྐབས་རྐྱངམ་ཅིག་ཨིན། ཤུགས་ལྡན་བཟོ་ནིའི་ འབོད་བརྡ་ མེད། ལག་ལེན་འགོ་བཙུགས་པའི་ མཐོ་ཚད་ལུ་ ཤུགས་ལྡན་བཟོ་ནི་ལུ་ ད་ལྟོའི་ཚོགས་ཆུང་ཧྲིལ་བུ་ལས་ ནུས་ཅན་ངོས་སྦྱོར་ཚུ་ བརྡ་བསྐུལ་དུས་ཡུན་ ཚང་ཚར་མི་ དེ་ལས་ ད་ལྟོའི་གདམ་ཁ་ལུ་ ད་ལྟོ་ཡང་ འཁྲིལ་ཚུགས་ཤིང་ ད་ལྟོ་ཡོད་པའི་ འགན་འཁྲི་ཚུ་ ཉམས་སྲུང་འབད་མི་ རྒྱབ་སྐྱོར་ཅན་གྱི་ འགྱུར་སྤོ་ཚུ་ དགོཔ་ཨིན། དེ་མེན་པ་ཅིན་ འགྱུར་བའི་ཚན་འདི་ ནུས་མེད་འགྱོཝ་ཨིན། མཐུད་མཚམས་ཅིག་གི་ གསར་བཏོན་གྱིས་ གྲུབ་འབྲས་ཐོན་མི་ གདམ་ཁ་འདི་ ལག་ལེན་འཐབ་མ་ཚུགས་པ་ཅིན་ སྡེབ་ཚན་འདི་ ལག་ལེན་མ་འཐབ་པའི་ཧེ་མ་ མཚམས་འཇོགཔ་ཨིན།
 
 ## གནས་གོང་དང་ གྲོས་འཆམ་ དེ་ལས་ འགྲུལ་འཕྲིན་འཕྲུལ་ཆས་ཚུ་ {#status-consensus-and-network-telemetry}
 

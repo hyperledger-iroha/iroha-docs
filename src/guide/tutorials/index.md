@@ -18,8 +18,10 @@ starting points.
    complete client application reference.
 5. Use [Embed Kaigi](/guide/tutorials/kaigi.md) when you want to add
    wallet-backed audio/video meetings to your own app.
-6. Use [Musubi packages](/guide/tutorials/musubi.md) when you need reusable
-   Kotodama source libraries with pinned on-chain registry dependencies.
+6. Start the [Kotodama language tour](/guide/tutorials/kotodama.md) to
+   write contracts, then use [Musubi packages](/guide/tutorials/musubi.md)
+   for reusable Kotodama source libraries with pinned on-chain registry
+   dependencies.
 
 ## Samples
 

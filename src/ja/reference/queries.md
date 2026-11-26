@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha は、ブロックチェーンの台帳状態を変更せずに読み取るクエリです。現在のデータモデルでは、2つの大まかなクエリ形態が公開されています。
 
 - 1つのオブジェクトまたは1つの値を返す単一のクエリ
-- イテラブルなクエリは、ストリームやコレクションを返し、クエリの種類がサポートする場合に、フィルタリング、並べ替え、投影、ページングと組み合わせることができます
+- **イテラブルなクエリ**: アイテム全体をバッチで返すクエリ
 
 クエリデータコンテナを手動で構築するのではなく、SDK 型のビルダーまたは CLI を使用してください。以下の名前は、`iroha_data_model::query`によって現在公開されているクエリタイプです。
+
+アプリケーションの一覧表示には、フィルタリング、ソート、フィールド選択、集計、カーソルによるページングを提供する [Torii コレクションクエリ](/ja/cookbook/query-ledger-state.md)を使用してください。署名付きの `POST /v1/query` が受け付けるのは、単一のクエリと十種類のイテラブルクエリの開始だけです。`FindPeers`、`FindAssetFiTransferReceiptV1`、`FindAssetFiContextV1`、`FindAssetEscrowsByAssetDefinitionV1` には一時カーソルモードが必要で、最初のバッチを継続なしで返します。`FindAccountIds`、`FindTriggers`、`FindActiveTriggerIds`、`FindAssetUidPoliciesV1`、`FindAssetUidEnrollmentV1`、`FindAssetFiLinkV1` は保存カーソルも受け付けます。十種類すべてで、全件一致の述語、上限付きのカウント、ゼロのオフセットが必要で、メタデータによるソートは使えません。Torii はそれ以外のイテラブルな形をすべて、HTTP 400 の `query_validation_failed` で拒否します。そのメッセージは `signed_query_shape_not_admitted` で始まり、クエリ名とコレクションエンドポイントの一覧を示します。以下のカタログにはオンチェーン実行で使われるクエリも含まれます。ここに掲載されていても、署名付きの `/v1/query` がそのクエリを受け付けるとは限りません。
 
 ## ソフトウェアのランタイムと構成 {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Iroha は、ブロックチェーンの台帳状態を変更せずに読み取�
 
 ## フィルタリングとページネーション {#filtering-and-pagination}
 
-反復可能なクエリは、述語およびセレクタのサポートを公開することができます。SDK からクエリ固有の型付きフィルタを使用して、フィルタ入力がクエリ出力の型に一致するようにしてください。大きな結果セットの場合は、すべての行を一度に取得するのではなく、カーソルや制限などのクエリパラメータを使用してください。
+フィルタリング、ソート、フィールド選択、一覧カーソルの追跡には、コレクション用の SDK ビルダーか CLI の `list` コマンドを使用してください。署名付きのイテラブルクエリはアイテム全体を返します。そのセレクターはデータを持たない単一のレイアウトで、投影は行いません。JSON 作成用エンベロープは、`ids_projection`、`lane_id`、`dsid` を含む不明なパラメーターを拒否します。保存カーソルは最初のリクエストを処理した Torii プロセス内にのみ存在するため、カーソルがなくなるまで、各継続を同じインスタンスに送信してください。再起動やフェイルオーバーの後は、クエリを最初からやり直してください。

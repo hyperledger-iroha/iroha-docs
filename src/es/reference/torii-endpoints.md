@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii es la puerta de enlace HTTP, SSE y WebSocket de Iroha 3. Ofrece tanto APIs
 Las reglas actuales del protocolo son:
 
 - el formato binario canónico es Norito
-- muchos puntos de acceso también admiten JSON cuando se envía `Accept: application/json`
+- los puntos de acceso que ofrecen ambas representaciones responden en JSON cuando la solicitud no tiene encabezado `Accept` o solo incluye los rangos `*/*` o `application/*` con una calidad distinta de cero; envíe `Accept: application/x-norito` para Norito
 - las métricas se exponen en formato Prometheus
 
 Para detalles del formato, negociación de contenido, indicadores de diseño, hashes criptográficos del esquema y la guía Norito RPC, consulte el [Norito referencia](/es/reference/norito.md).
@@ -31,7 +31,7 @@ Para detalles del formato, negociación de contenido, indicadores de diseño, ha
 | `GET /readyz` | Texto | Listo cuando la admisión de consenso y la custodia de balizas están disponibles; `503` durante el arranque Fast de emergencia o cuando un puente ISO 20022 configurado no puede conservar los registros de auditoría |
 | `GET /health` | Texto | Actividad de Torii; devuelve `Healthy` |
 | `GET /v1/api/version`            |Texto|Versión canónica del formato de transmisión de bloques firmados; `503` antes del génesis|
-| `GET /status`                    | Norito o JSON |Estado de diagnóstico de alto nivel; solicitud JSON explícitamente|
+| `GET /status`                    | Norito o JSON | Estado de diagnóstico de alto nivel |
 | `GET /metrics` | Prometheus | Punto de acceso de recopilación de métricas de Prometheus |
 | `GET /v1/schema`                 | JSON           |Vista de datos puntuales del esquema del modelo de datos servida por el nodo cuando está habilitada|
 | `GET /openapi.json`              | JSON           | Contrato OpenAPI versionado en el repositorio, reducido a las rutas del catálogo de esta compilación |
@@ -102,12 +102,14 @@ Todas las rutas de Sumeragi indicadas a continuación requieren la firma de soli
 | `GET /v1/runtime/abi/active`              | JSON           |Descriptor de tiempo de ejecución de software activo ABI|
 | `GET /v1/runtime/abi/hash`                | JSON           |Tiempo de ejecución de software activo ABI hash criptográfico|
 | `GET /v1/runtime/metrics`                 | JSON           |vista de datos de métricas de tiempo de ejecución de software en un momento específico|
-| `GET /v1/runtime/upgrades`                | JSON           |lista de actualizaciones de tiempo de ejecución de software|
+| `GET /v1/runtime/upgrades`                | JSON           | Selección del entorno de ejecución confirmada, comité que atestigua y conjuntos de cambios registrados |
 | `POST /v1/runtime/upgrades/propose`       | JSON           |Redactar la propuesta de SORA Parliament que programa un conjunto de cambios del entorno de ejecución|
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | Firmar la atestación de este nodo para un conjunto de cambios programado |
 | `GET /v1/runtime/release` | JSON | Resumen criptográfico de la versión de este nodo e indicación de si ejecuta las selecciones del entorno de ejecución confirmadas y programadas |
 | `GET /v1/runtime/containments` | JSON | Contenciones de emergencia registradas de definiciones del entorno de ejecución |
 | `POST /v1/runtime/upgrades/cancel/{id}`   | JSON           |Redactar la propuesta de SORA Parliament que retira un conjunto de cambios programado|
+
+Las rutas de propuesta, cancelación y atestación devuelven instrucciones para que un operador las firme y envíe; no ejecutan la gobernanza por sí mismas. Un conjunto de cambios programado se activa en su altura efectiva solo si todos los miembros del comité han atestiguado para el comité actual y el período de aviso ha transcurrido en el tiempo confirmado; de lo contrario, caduca y nunca se aplica. Una contención de emergencia entra en vigor en el bloque posterior a la confirmación de su autorización. Puede cerrar la admisión y mantener a la vez una finalización de alcance limitado.
 
 ## Familias de rutas de aplicaciones y SORA Nexus {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ Cuando Torii se compila con las funciones orientadas a aplicaciones, expone fami
 | `/v1/operator/*`, `/v1/mcp`                                               |Autenticación del operador y puente nativo MCP JSON-RPC|
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | Registro de KAGEMUSHA y lecturas de finalidad de billeteras, acuerdos de recompra, manifiestos de espacios de datos y [funciones auxiliares de RAM-LFE](/es/blockchain/ram-lfe.md#torii-routes) |
 | `/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*`        |Colaboración, webhook, notificación push e integraciones de telemetría en vivo|
+
+## Consultas de colección {#collection-queries}
+
+Estas colecciones comparten un mismo lenguaje de consulta y un mismo sobre de página. Donde existen ambos métodos, `GET` y `POST …/query` comparten la semántica de consulta, y solo `POST` acepta `aggregate`. Para los acuerdos de repo, `POST` requiere una firma de cuenta canónica, mientras que `GET` permite lecturas sin firmar:
+
+| Colección | Lista | Consulta |
+| --- | --- | --- |
+|dominios |`GET /v1/domains` |`POST /v1/domains/query` |
+|cuentas |`GET /v1/accounts` |`POST /v1/accounts/query` |
+|definiciones de activos |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| lotes RWA | `GET /v1/rwas` | `POST /v1/rwas/query` |
+|Saldos de cuentas |`GET /v1/accounts/{account_id}/assets` |`POST /v1/accounts/{account_id}/assets/query` |
+|los titulares de activos |`GET /v1/assets/{definition_id}/holders` |`POST /v1/assets/{definition_id}/holders/query` |
+| movimientos de activos | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|transacciones | — |`POST /v1/transactions/query` |
+|transacciones de cuentas |`GET /v1/accounts/{account_id}/transactions` |`POST /v1/accounts/{account_id}/transactions/query` |
+|acuerdos de repo |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+|permisos de cuentas |`GET /v1/accounts/{account_id}/permissions` |`POST /v1/accounts/{account_id}/permissions/query` |
+|planes de suscripción |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+|suscripciones |`GET /v1/subscriptions` |`POST /v1/subscriptions/query` |
+| manifiestos UAID | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|movimientos de cuentas |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+| actividad de contratos | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| eventos de contratos | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| bonos | `GET /v1/bonds` | — |
+| derechos de bonos | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+Las solicitudes aceptan `filter` (por ejemplo, `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`), `sort` (`-quantity,id`, como máximo 8 claves), `select` (como máximo 64 campos), `limit`, `cursor` e `include_total`. Las páginas contienen `items`, un `next_cursor` obligatorio (un token no vacío o `null`) y `total` solo cuando se solicita. Los parámetros y miembros del cuerpo desconocidos se rechazan con `invalid_query`.
+
+Las filas de permisos contienen `name` y `payload`, incluidas las concesiones directas y las heredadas de roles. Los planes de suscripción contienen `id`, `provider`, `billing` y `pricing`. Las suscripciones son filas planas con `id`, `owned_by`, un `status` en minúsculas, sus campos de estado, `invoice` y `plan`. Los registros de manifiesto UAID están en `items`; el UAID delimita la ruta y el cursor.
+
+Las transacciones, las transacciones de cuenta, los movimientos de cuenta, los movimientos de activos, la actividad de contratos y los eventos de contratos son colecciones de historial. Sus filas llegan de la más reciente a la más antigua, y rechazan la ordenación personalizada, `include_total=true` y la agregación. Cada página tiene un presupuesto de recorrido limitado, por lo que puede ser corta o estar vacía aunque incluya una continuación; siga `next_cursor` hasta que sea `null`.
+
+Las fuentes de Explorer usan `GET /v1/explorer/{collection}` y `POST /v1/explorer/{collection}/query` con los mismos controles `filter`, `select`, `limit` y `cursor` y el mismo sobre de página. Las fuentes son `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` e `instructions/latest`. Su límite predeterminado es 25 y su máximo es 100. Mantienen un orden fijo del servidor, por lo que se rechazan la ordenación personalizada, `include_total=true` y la agregación. Los filtros sintéticos de pertenencia admiten una única igualdad de cadena en la conjunción exterior: `domain` y `with_asset` para cuentas, `domain` para NFTs y RWAs, `asset_id` para transacciones y `account` o `asset_id` para instrucciones.
+
+Consulte [Consultar el estado del libro mayor](/es/cookbook/query-ledger-state.md) para ver ejemplos y el [contrato de consultas de colección](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) para conocer los campos de cada colección.
 
 ## Autenticación de cuenta, visibilidad y cursores del explorador {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ El mismo objeto de visibilidad filtra las lecturas de cuentas, dominios, definic
 
 Las seis colecciones Explorer respaldadas por el mundo usan cursores de conjuntos de claves canónicas base64url opacas. El límite de página predeterminado es 25, el máximo es 100, y una página inspecciona como máximo 512 claves candidatas. Cada cursor está vinculado a su colección, filtros, clave última canónica y al valor de resumen criptográfico del conjunto de rutas visibles del llamador, por lo que no puede reproducirse en otra consulta ni después de que cambie la visibilidad del llamador.
 
-Los cursores de historial de bloque, transacción, última transacción, instrucción y última instrucción además fijan la altura de la vista de datos del punto en el tiempo comprometido y el hash criptográfico del bloque. Las respuestas exponen `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor` y `pagination.has_more`. Un cursor para otra ruta o conjunto de filtros, un valor de resumen criptográfico de visibilidad cambiado, o una vista de datos en un momento determinado que el nodo ya no puede validar falla de manera cerrada. La exploración del historial permanece dentro del permiso de admisión de consultas de Torii mientras el trabajador bloqueante se ejecuta.
+Los cursores de historial de bloques, transacciones, últimas transacciones, instrucciones y últimas instrucciones fijan además la altura de la instantánea confirmada y el hash del bloque. Las respuestas usan el sobre de página compartido: `items` y un `next_cursor` obligatorio que es `null` cuando el recorrido ha terminado. Las coordenadas de la instantánea permanecen dentro del cursor opaco. Un cursor para otra ruta u otro conjunto de filtros, un resumen criptográfico de visibilidad modificado o una instantánea que el nodo ya no puede validar fallan de forma cerrada. El recorrido del historial permanece dentro del permiso de admisión de consultas de Torii mientras se ejecuta el trabajador bloqueante.
 
-Los flujos WebSocket de Explorer emiten resúmenes filtrados y recalculan la visibilidad cuando cambian los permisos del libro mayor. La ruta nativa `GET /v1/blocks/stream` es distinta: emite bloques firmados completos, exige `CanReadAllLedgerData` durante la negociación y se cierra si ese permiso se revoca posteriormente. No utilice el flujo nativo para un explorador limitado a espacios de datos.
+Los flujos WebSocket de Explorer emiten resúmenes filtrados y recalculan la visibilidad a medida que cambian los permisos del libro mayor: perder un acceso que se tenía en la admisión cierra el flujo, y revocar una concesión de espacio de datos adquirida posteriormente restringe la salida siguiente. Los flujos de eventos como `GET /v1/events/sse` terminan en cuanto el lector pierde cualquier alcance de espacio de datos que el flujo haya observado. La ruta nativa `GET /v1/blocks/stream` es distinta: emite bloques firmados completos, exige `CanReadAllLedgerData` durante la negociación y se cierra si ese permiso se revoca posteriormente. No utilice el flujo nativo para un explorador limitado a espacios de datos.
 
 ## ISO Puente 20022 {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ El enrutamiento de SORA Nexus es obligatorio. La salida de estado incluye los es
 
 ## JSON frente a Norito {#json-vs-norito}
 
-Varios puntos de acceso del operador devuelven Norito de forma predeterminada. Cuando el punto de acceso admita JSON, envíe:
+Los puntos de acceso que ofrecen ambas representaciones, como `/status` y `/v1/sumeragi/status`, responden en JSON cuando la solicitud no tiene encabezado `Accept` o solo incluye los rangos `*/*` o `application/*` con una calidad distinta de cero. Solicite Norito explícitamente:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-Esto es especialmente útil para:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-Cuando un punto de acceso acepte o devuelva datos Norito tipados directamente, utilice `application/x-norito` como tipo de contenido o valor preferido de `Accept`. Consulte [Norito](/es/reference/norito.md#torii-and-norito-rpc) para conocer los detalles del transporte.
+Un punto de acceso que produce una sola representación rechaza con `406` un valor de `Accept` que la excluya. Cuando un punto de acceso acepte Norito tipado directamente, use `application/x-norito` como tipo de contenido de la solicitud. Consulte [Norito](/es/reference/norito.md#torii-and-norito-rpc) para conocer los detalles del transporte.
 
 ## Perfiles de telemetría {#telemetry-profiles}
 

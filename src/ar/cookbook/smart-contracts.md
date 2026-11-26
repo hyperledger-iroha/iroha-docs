@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1d7f1e54fa01550ad5de65b18a725bc98452dcff8f9c08ebe427fb5ae857968
+translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # بناء ونشر عقد ذكي {#build-and-deploy-a-smart-contract}
 
@@ -149,6 +149,8 @@ iroha --config "$IROHA_CONFIG" --machine contract view \
 jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
+
+بالنسبة إلى عقد يغيّر الحالة ويتضمن أذونات مُعلنة وخطاف تفعيل `hajimari`، اتبع [حزم Musubi لـ Kotodama](/ar/guide/tutorials/musubi.md#bind-a-network-and-deploy). يمنح سير العمل هذا إذن النسخة الدقيق قبل استدعاء نقطة الدخول التي تغيّر الحالة.
 
 ## تحقق {#verify}
 

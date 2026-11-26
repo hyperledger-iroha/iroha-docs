@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 96ca67b9bbf9d743de2f640e09487176f62a8a31052e4f1e15e15a771e985c48
+translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -52,7 +52,9 @@ Resept kitabı hər iş axınını mərkəzləşdirilmiş halda saxlayır və Ta
 
 ## 1. Quraşdırdığınız şeyi anlayın {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus daxilində məlumat məkanı kataloqu məlumat məkanlarını müəyyən edir. Zolaq kataloqu zolaqları ayrıca müəyyən edir: hər zolaq bir məlumat məkanına istinad edir və bir məlumat məkanında bir neçə zolaq ola bilər. Müştəri yalnız `client.toml` dəyişməklə yeni açıq məlumat məkanı yaratmır. Müştəri qurulması iki iş görür:
+SORA Nexus-da məlumat məkanı bir qurumun və ya tətbiqin vəziyyəti, səlahiyyəti, idarəetməsi, məxfilik və giriş siyasəti, habelə tətbiqləri üçün mühitdir. Zolaq məlumat məkanı üçün əməliyyat paketlərini marşrutlaşdırır, yayır və sertifikatlaşdırır. Məlumat məkanı kataloqu məlumat məkanlarını müəyyən edir. Zolaq kataloqu zolaqları ayrıca müəyyən edir: hər zolaq bir məlumat məkanına aiddir (onun `LaneConfig.dataspace_id` sahəsi), bir məlumat məkanının isə bir neçə zolağı ola bilər. `LaneId` və `DataSpaceId` fərqli identifikatorlardır. Qlobal zəncir `0` zolağını birbaşa sıralayır; digər aktiv ictimai zolaqlar qlobal zəncirin birləşdirdiyi və ortaq vəziyyətə qarşı icra etdiyi sıralanmış paketləri sertifikatlaşdırır. Öz imzalanmış genezisi, vəziyyəti, konsensus nüsxəsi və lokal yekunluğu olan müstəqil imzalanmış məlumat məkanı kökü ayrıca icra sərhədidir; təkcə kataloq qeydi və ya zolaq belə kök yaratmır. [Lüğətə](/az/reference/glossary.md#data-space) baxın.
+
+Müştəri sadəcə `client.toml` faylını dəyişməklə yeni ictimai məlumat məkanı yaratmır. Müştəri quraşdırması iki iş görür:
 
 1. müştərini düzgün Torii son nöqtəsinə yönəldir
 2. kanonik hesabı üçün şəbəkə kontekstini və imzalama açarını seçir
@@ -63,7 +65,7 @@ SORA Nexus daxilində məlumat məkanı kataloqu məlumat məkanlarını müəyy
 wonderland.universal
 ```
 
-Yeni təşkilati məlumat məkanı lazımdırsa, onu adi müştəri hesabından qeydiyyata almağa çalışmaq əvəzinə kataloq və marşrutlaşdırma təklifi hazırlayın. Aşağıdakı [Yeni məlumat məkanı qurun](#_8-provision-a-new-dataspace) bölməsinə baxın.
+Özəl tətbiq üçün yeni məlumat məkanı lazımdırsa, müştəri konfiqurasiyasını dəyişmək əvəzinə onu məlumat məkanı tərifi ilə qeydiyyatdan keçirin. Aşağıdakı [Yeni məlumat məkanı qurun](#_8-provision-a-new-dataspace) bölməsinə baxın.
 
 ## 2. Açıq Torii son nöqtəsini yoxlayın {#_2-check-the-public-torii-endpoint}
 
@@ -488,73 +490,43 @@ Sərt hesab sahələri hələ də tək protokol-standart I105 hesab identifikato
 
 ## 8. Yeni məlumat məkanı qurun {#_8-provision-a-new-dataspace}
 
-Yeni məlumat məkanı operator və idarəetmə dəyişikliyidir. Açıq Torii son nöqtəsi trafiki konfiqurasiya edilmiş məlumat məkanlarına yönləndirə bilər, lakin naməlum məlumat məkanı ləqəblərini rədd edəcək.
+Yeni məlumat məkanı müştəri parametri deyil, öz ana şəbəkəsində təsdiqlənən kataloq dəyişikliyidir. Dəstəklənən əmr `iroha dataspace plan|apply|status` əmridir. O, ana şəbəkənin mövcud təsdiqləyiciləri üzərində özəl tətbiq üçün bir məlumat məkanını qeydiyyatdan keçirir. Bu icra mühiti imzalanmış genezis siyahısına uyğun dörd cari NPoS təsdiqləyicisi olan HTTPS ana şəbəkə tələb edir və sahibin təqdim etdiyi komitələri, SSH və ya kənar qovşaqlar vasitəsilə təminatı və `[monitor]` parametrlərini rədd edir. Ana şəbəkənin təsdiqləyiciləri yeni məlumat məkanının zolağındakı blokları sertifikatlaşdırır; qlobal zəncir həmin blokları istinadla birləşdirir və onların əməliyyatlarını ortaq vəziyyətə qarşı icra edir, buna görə məlumat məkanı müstəqil imzalanmış məlumat məkanı kökü deyil. Məhdud görünürlük Torii oxumalarını və qovşaqlararası yayımı filtrləyir, lakin hər ana şəbəkə təsdiqləyicisi və müşahidəçisi həmin zolağın məlumatlarını yenə də icra edir və saxlayır: məhdud məxfi demək deyil.
 
-Dəyişikliyi hazırlamadan əvvəl mövcud canlı kataloqu qeyd edin:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-Operator hesabı üçün icra zolağı texniki manifesto vəziyyətini də yoxlayın:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-Zolaq ID-si, məlumat məkanı ID-si, təsdiqləyicilər dəsti, nasazlığa dözümlülük, manifest, marşrutlaşdırma qaydaları və istismar üzrə məsul tərəf birlikdə nəzərdən keçirilməyibsə, yeni ləqəbi istifadəyə verməyin. Lazımi icazələri olan adi istifadəçi hesabı ləqəb planlayıcısı vasitəsilə mövcud məlumat məkanı daxilində domen və onun SNS icarəsini əldə edə bilər; həmin hesab təhlükəsiz şəkildə yeni açıq məlumat məkanı əlavə edə bilməz.
-
-Özəl və ya təşkilati məlumat məkanı üçün aşağıdakıları ehtiva edən kataloq dəyişikliyi hazırlayın:
-
-- unikal məlumat məkanı ləqəbi və ədədi `id`
-- uyğun icra yol giriş və ya mövcud icra yolu təyini
-- məlumat məkanının `fault_tolerance` qiyməti
-- orada yerləşməli təlimatlar və ya hesab sahələri üçün yönləndirmə qaydaları
-- məlumat məkanı UAID imkanları təqdim edirsə, Məkan Kataloqu manifesti və ya bərabər səviyyəli yerləşdirmə sübutu
-- təsdiqçi üçün idarəetmə təsdiqi, uyğunluq, maliyyə əməliyyatlarının həlli və izləmə siyasəti
-
-İcmal edilə bilən konfiqurasiya fraqmenti belə görünür:
+[Repozitoriyaya əlavə edilmiş DPN tərifini](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml) əks etdirən `dpn.toml` kimi bir tərif yaradın:
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-Operatorun qəbulu bu qapıları əhatə etməlidir:
+Tərif yalnız sahibin qərarlarını saxlayır: ad, ana şəbəkə, sahib açarı, `admin` kimi ixtiyari `account_alias` etiketi (bu nümunədə `admin@dpn` kimi qeydiyyatdan keçir) və ümumi ödəniş həddi. Məhdud görünürlük, ana şəbəkənin komitəsi və bir illik ad sahəsi icarəsi standart dəyərlərdir. Sahib hesabı `owner_key` yolundakı Ed25519 açarından törədilir; tərif açarın özünü deyil, yalnız yolunu saxlayır. Unix-də sahib və operator açar fayllarının hər biri cari istifadəçiyə məxsus, yalnız bir keçidi olan adi fayl olmalı və rejimi məhz `0600` olmalıdır; Windows-da hər biri yalnız cari istifadəçi üçün qorunan ACL tələb edir. `max_fee` dəqiq ad sahəsi icarə haqları və bərpa da daxil olmaqla bütün üç yerləşdirmə əməliyyatı üçün ana şəbəkənin ad sahəsi siyasətinin seçdiyi ödəniş aktivində vahid həddir. Sıfır həddi rədd edilir.
 
-- `iroha3d --sora --config <config.toml> --check-config` həll edilmiş düyün konfiqurasiyasını ötürür
-- yaradılmış və ya nəzərdən keçirilmiş texniki manifesto kriptoqrafik xəş və imzalar ilə arxivləşdirilir
-- təqdim olunmadan əvvəl Taira-da sınaq yanğınları Minamoto təbliğindən əvvəl uğurla keçdi
-- dəyişiklikdən sonrakı `/status` kataloqu nəzərdə tutulan zolağı və məlumat məkanını göstərir
-- `iroha app nexus lane-report --summary` tələb olunan texniki manifeslərin çatışmadığını bildirmir
+Əmrlərə həmçinin ictimai etibar profili lazımdır. Şəbəkə operatoru onu hər ana şəbəkə üçün `iroha dataspace export-profile` ilə imzalanmış genezisdən, genezisin açıq açarından, dörd təsdiqləyici qovşaq qeydindən və müstəqil seçilmiş şəbəkə ID-si, zəncir ID-si və hesab diskriminantından ixrac edir. Onu operatordan etibarlı kanal vasitəsilə əldə edin: son nöqtənin öz cavabları onun etibar kökünü seçə bilməz. Təsdiqləyici identiklikləri və onların quruluş və konfiqurasiya barmaq izləri hələ də uyğun gəldikcə həmin ana şəbəkədə yeni yerləşdirmələr üçün profildən təkrar istifadə edin. Autentifikasiya olunmuş şəbəkə oxumaları üçün həmçinin seçilmiş təsdiqləyicilərin icazə siyahısına daxil etməli olduğu ayrıca operator etimadnaməsi lazımdır; onu sahib açarından ayrı saxlayın.
+
+Planlaşdırmadan əvvəl ana şəbəkə operatoru seçilmiş təsdiqləyicilər üçün eyni açarlar və etibarlı sahiblik sübutları ilə `Committee` etimadnamələrini qeydiyyatdan keçirməli və aktivləşdirməlidir. Təkcə qlobal `Validator` etimadnamələri zolaq imzalamasına icazə vermir. Sahib hesabına həmçinin kataloqa yazmaq üçün məhz `CanSetParameters` icazəsi lazımdır. Planlaşdırma hər iki ilkin şərti yoxlayır.
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-Eyni məlumat məkanını Minamoto-ya yalnız Taira yerləşdirməsi, ilkin işləkliyə dair sınaqlar, monitorinq və idarəetmə sübutları tamamlandıqdan sonra keçirin.
+`plan` bütün dörd təsdiqləyicinin autentifikasiyasını edir, sahib icazələrini və maliyyələşdirməni yoxlayır, istifadə olunmamış zolaq ayırır, komitəni və dəqiq ləqəb qiymətlərini müəyyən edir və əməliyyat təqdim etmədən nəzərdən keçirilə bilən plan saxlayır. `apply` lazım olduqda planlaşdırır, sonra kataloq qeydiyyatını, sahiblik verilməsini və ödənişli ad sahəsi qeydiyyatını irəlilədir. `status` heç vaxt heç nə təqdim etmir; o, saxlanılan əməliyyatları təzə autentifikasiya olunmuş vəziyyətə qarşı yoxlayır. Heç bir müştəri konfiqurasiyası, əl ilə manifest və ya zolaq ID-si tələb olunmur.
+
+Özəl jurnal `~/.iroha-dataspaces` altında saxlanılır; onu dəyişdirirsinizsə, hər əmrə eyni `--state` kataloqunu ötürün və bütün proses boyu onu qoruyun. Hər imzalanmış əməliyyat təqdim edilməzdən əvvəl saxlanılır. Vaxt aşımı və ya cavabın olmamasından sonra eyni əmri eyni tərif, etibar profili və vəziyyətlə yenidən işə salın: o, həmin əməliyyatın müşahidəsini davam etdirir və heç vaxt əvəzedici əməliyyat təqdim etmir. Hər çağırış bir ortaq `--timeout-ms` büdcəsindən istifadə edir (standart olaraq 180000 ms). Yoxlanılmış yekunluq sübutları hələ plan olmadan da saxlanılır və növbəti işə salmada lokal olaraq yenidən autentifikasiya edilir. Saxlanılmış plan eyni həll edilmiş proses girişlərini və etibar sabitləmələrini tələb edir; tərifin köçürülməsi və ya `owner_key`-in eyni açarı saxlayan başqa fayla yönəldilməsi bağlantını saxlayır. Planlaşdırma plan saxlanılmazdan əvvəl uğursuz olarsa, yalnız `max_fee`-ni düzəldin və `plan`-ı yenidən işə salın; yoxlanılmış sübutlar saxlanılır. Ad sahəsi qiymət təklifləri hər hansı mərhələ imzalanmazdan əvvəl bitərsə, `apply`-dan əvvəl `plan`-ı yenidən işə salın. Əvvəlki mərhələ imzalandıqdan sonra `apply` imzalanmamış ləqəb əməliyyatının son tarixini onun adlarını, sahibini, şərtlərini, siyasətini və dəqiq icarə haqqını saxlayaraq uzada bilər.
+
+Zolaq kataloq əməliyyatının blok hündürlüyündən iki blok sonra aktivləşir. Kataloq, sahiblik və ad sahəsi əməliyyatları qlobal zəncirdən istifadə edir; tətbiq əməliyyatları isə zolağı aktiv olduqdan sonra yeni məlumat məkanını hədəfləyir. Yerləşdirmə yalnız təsdiqlənmiş kataloq və ad sahəsi vəziyyəti plana uyğun gəldikdə və hər seçilmiş təsdiqləyici gözlənilən aktiv zolaq nüsxəsini işlətdikdə tamamlanır. Təkcə kataloq qeydi işlək məlumat məkanı yaratmır. Dörd təsdiqləyicili məşq, tam reqressiya işi və ya sabit müddətli dözümlülük testi yerləşdirmə üçün ilkin şərt deyil, könüllü diaqnostikadır.
+
+Prosesin identikliyi şəbəkədən, sahibdən və məlumat məkanının adından törədilir, buna görə başqa ana şəbəkədəki, məsələn, Minamoto-dakı məlumat məkanı öz tərifini, etibar profilini və prosesini tələb edir; Taira prosesi irəli çəkilə bilməz. Tam planlaşdırma və bərpa qaydaları üçün [yerləşdirmə müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) baxın.
 
 ## Əlaqəli Səhifələr {#related-pages}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK нь одоогоор шууд нутгийн зуучлалын гүйлгээ бүтээх үйлчилгээ үзүүлдэггүй. JavaScript эсвэл TypeScript програмуудын хувьд Kotodama гэрээг байрлуулдаг бол зуучлалын host-function дуудлагыг Kotodama компайлераар бүрдүүлээрэй.
 
-Эндэхийн эскроу хост-функцийн дуудах үед компилятор нь харанхуй эскроуд зориулсан нарийн хандалтын багцыг олох боломжгүй учир тодорхой хандалтын заавар шаардлагатай байдаг ISIs. Техникийн дуудах `escrow_*` хэрэгслүүдэд зориулсан экспортлогдсон орцонд wildcard заавар ашиглаарай.
+Хөрвүүлэгч оролтын цэг бүрийн хандалтын метаөгөгдлийг түүний үйлдлүүдээс үүсгэдэг тул эх кодод хандалтын зөвлөмж агуулагдахгүй. `kotoage` оролтын цэг бүр `authorize(...)` бодлогыг заана. Оролтын цэгийг дуудах нь эскроугийн үйлдэл бүрт шаардлагатай бүртгэлийн зөвшөөрлийг олгохгүй; тэдгээрийг тусад нь шалгана.
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-Маргааны хувьд `escrow_open_dispute(offer, evidence)` болон `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`-ийг ашиглана уу.
+Зах зээлийн бусад дуудлагууд нь `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` болон `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)` юм. `open_offer`, `open_dispute` болон `resolve_dispute` нь Norito-оор кодлогдсон нотлох баримтын хэшүүдийг агуулсан нэмэлт `evidence` аргументийг мөн хүлээн авна. Дуудлага бүр тохирох зах зээлийн ISI-г дараалалд оруулах бөгөөд дээрх амьдралын мөчлөгийн дүрмүүд өөрчлөлтгүй хэрэгжинэ.
 
 ### Kotlin ба JVM {#kotlin-and-jvm}
 

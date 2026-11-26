@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai འདི་ ཚོང་རའི་བཟོ་རྣམ་གྱི་�
 | `OpenEscrowDispute`, `ResolveEscrowDispute` | རྩོད་གཞི་བཙུགས་ནི་དང་ ཁྲིམས་ཁང་བཟོ་རྣམ་གྱི་ཐག་གཅོད། |
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` | གློག་རིམ་གནས་ཚད་ཤོག་ལེབ་ཚུ་དང་ མཐུན་སྒྲིག་ལཱ་ཚུ་ དེ་ལས་ རྒྱབ་སྐྱོར་ལག་ཆས་ཚུ། |
 | `EscrowEventFilter` | དྭངས་གསལ་གྱི་ཨེསི་ཀོརོ་མིང་རྟགས་བཀོད་མི་ཚུ་ ཨེསི་ཀོརོ་ཨའི་ཌི་ བཙོང་མི་ ཉོ་མི་ གནས་རིམ་ ཡང་ན་ བྱུང་རིམ་གྱི་རིགས་ཚུ་གིས་ འཚོ་བ་སྐྱེལ་དགོ། |
-| Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute` |Kotodama སྦ་སྒོའི་བརྡ་དོན་འདི་ V1 བར་གཏོགས་བདག་ཉར རིམ་ལུགས་འབོད གིས་རྒྱབ་སྐྱོར་འབད་ཡོདཔ་ཨིན།|
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | V1 བར་གཏོགས་བདག་ཉར་གྱི་ རིམ་ལུགས་འབོད་བརྡ་ཚུ་གིས་ རྒྱབ་སྐྱོར་འབད་མི་ Kotodama གན་རྒྱའི་འབོད་བརྡ་ཚུ། |
 
 མི་མང་ Taira ཡང་ན་ Minamoto ལག་ལེན་གྱི་ མཐུད་མཚམས་ཕྱི་ཁའི་ དངུལ་སྤྲོད་ལྕགས་ལམ་དང་ རྒྱབ་སྐྱོར་གང་རུང་ ཡང་ན་ ཁྲིམས་ཁང་གི་ ལཱ་གི་རྒྱུན་རིམ་ཚུ་ ཞུ་ཡིག་སྲིད་བྱུས་སྦེ་ བརྩི་འཇོག་འབད། Iroha བདག་འཛིན་གནས་སྟངས་དང་ མི་ཚེའི་འཁོར་རིམ་གྱི་བྱུང་རིམ་ སྒྲུབ་བྱེད་ཀྱི་གསང་ཡིག་ཧ་ཤི་དང་ མཐའ་མའི་རྒྱུ་དངོས་འགུལ་སྐྱོད་ཚུ་ཐོ་བཀོད་འབདཝ་ཨིན། དེ་གིས་ ཕིཊ་གཞི་ཆགས་འདི་ རང་གིས་སྦེ་ བདེན་དཔྱད་མི་འབད།
 

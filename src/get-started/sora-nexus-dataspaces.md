@@ -55,7 +55,22 @@ Taira funding or SORA Nexus network context.
 
 ## 1. Understand What You Are Setting Up
 
-In SORA Nexus, the data space catalog defines data spaces. The lane catalog defines lanes separately: each lane references one data space, and a data space can have multiple lanes. A client does not create a new public data space just by changing `client.toml`. Client setup does two things:
+In SORA Nexus, a data space is the environment for an institution's or
+application's state, authority, governance, privacy and access policy, and
+applications. A lane routes, disseminates, and certifies transaction batches
+for a data space. The data space catalog defines data spaces. The lane catalog
+defines lanes separately: each lane belongs to one data space (its
+`LaneConfig.dataspace_id`), and a data space can have multiple lanes.
+`LaneId` and `DataSpaceId` are distinct identifiers. The global chain
+sequences lane `0` directly; other active public lanes certify ordered
+batches that the global chain merges and executes against shared state. An
+independently signed data space root, with its own signed genesis, State,
+consensus instance, and local finality, is a separate execution boundary; a
+catalog entry or lane alone does not create one. See the
+[glossary](/reference/glossary.md#data-space).
+
+A client does not create a new public data space just by changing
+`client.toml`. Client setup does two things:
 
 1. points the client at the right Torii endpoint
 2. selects the network context and signing key for its canonical account
@@ -70,9 +85,9 @@ context uses `domain.dataspace` form, for example:
 wonderland.universal
 ```
 
-If you need a new organizational data space, prepare a catalog and routing
-proposal instead of trying to register it from an ordinary client account.
-See [Provision a New Data space](#_8-provision-a-new-dataspace) below.
+If you need a new data space for a private application, register it with a
+data space definition instead of changing client configuration. See
+[Provision a New Data Space](#_8-provision-a-new-dataspace) below.
 
 ## 2. Check the Public Torii Endpoint
 
@@ -615,85 +630,111 @@ as human-readable bindings that resolve to canonical account IDs.
 
 ## 8. Provision a New Data Space {#_8-provision-a-new-dataspace}
 
-A new data space is an operator and governance change. The public Torii
-endpoint can route traffic to configured data spaces, but it will reject
-unknown data space aliases.
+A new data space is a catalog change committed on its parent network, not a
+client setting. The supported command is `iroha dataspace plan|apply|status`.
+It registers one data space for a private application on the parent network's
+existing validators. This runtime requires an HTTPS parent with four current
+NPoS validators matching the signed genesis roster, and it rejects
+owner-provided committees, SSH or edge provisioning, and `[monitor]`
+settings. The parent's validators certify blocks on the new data space's
+lane; the global chain merges those blocks by reference and executes their
+transactions against shared state, so the data space is not an
+independently signed data space root. Restricted visibility filters
+Torii reads and gossip, but every parent validator and observer still
+executes and stores that lane's data: restricted does not mean confidential.
 
-Before preparing a change, capture the current live catalog:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-For an operator account, also check the lane manifest posture:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-Do not promote a new alias unless the lane ID, data space ID, validator set,
-fault tolerance, manifest, routing rules, and operational owner have been
-reviewed together. A normal user account with the required permissions can
-acquire a domain and its SNS lease inside an existing data space through the
-alias planner; it cannot safely add a new public data space.
-
-For a private or organizational data space, prepare a catalog change with:
-
-- a unique data space alias and numeric `id`
-- a matching lane entry or an existing lane assignment
-- the data space `fault_tolerance`
-- routing rules for the instructions or account scopes that should land
-  there
-- a Space Directory manifest or equivalent rollout evidence, when the
-  data space exposes UAID capabilities
-- governance approval for validator, compliance, settlement, and monitoring
-  policy
-
-A reviewable config fragment looks like this:
+Create a definition such as `dpn.toml`, mirroring the
+[checked-in DPN definition](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml):
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-Operator acceptance should include these gates:
+The definition holds only owner decisions: the name, the parent network, the
+owner key, an optional `account_alias` label such as `admin` (registered as
+`admin@dpn` in this example), and the total fee cap. Restricted visibility,
+the parent's committee, and a one-year namespace lease are defaults. The
+owner account is derived from the Ed25519 key at `owner_key`; the definition
+holds the key's path, never the key. On Unix, the owner and operator key
+files must each be a singly linked regular file owned by the current user
+with mode exactly `0600`; on Windows, each needs a protected
+current-user-only ACL. `max_fee` is one cap for the exact namespace rents
+and all three deployment transactions, including recovery, in the fee asset
+that the parent's namespace policy selects. A zero cap is rejected.
 
-- `iroha3d --sora --config <config.toml> --check-config` passes on the
-  resolved node configuration
-- the generated or reviewed manifest is archived with hashes and signatures
-- smoke tests pass on Taira before any Minamoto promotion
-- the post-change `/status` catalog shows the intended lane and data space
-- `iroha app nexus lane-report --summary` does not report missing required
-  manifests
+The commands also need a public trust profile. The network operator exports
+it per parent network with `iroha dataspace export-profile`, from the
+signed genesis, the genesis public key, the four validator peer records, and
+the independently selected network ID, chain ID, and account discriminant.
+Obtain it from the operator through a trusted channel: an endpoint's own
+responses cannot select its trust root. Reuse the profile for new
+deployments on that parent while the validator identities and their build
+and configuration fingerprints still match. Authenticated network reads also
+need a separate operator credential, which the selected validators must
+allowlist; keep it separate from the owner key.
+
+Before planning, the parent operator must register and activate `Committee`
+credentials for the selected validators, with the same keys and trusted
+proofs of possession. Global `Validator` credentials alone do not authorize
+lane signing. The owner account also needs the exact `CanSetParameters`
+permission for the catalog write. Planning checks both prerequisites.
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-Promote the same data space to Minamoto only after the Taira deployment,
-smoke tests, monitoring, and governance evidence are complete.
+`plan` authenticates all four validators, checks owner permissions and
+funding, allocates an unused lane, derives the committee and exact alias
+prices, and saves a reviewable plan without submitting a transaction.
+`apply` plans if needed, then advances catalog registration, the ownership
+grant, and paid namespace registration. `status` never submits; it checks the
+retained transactions against fresh authenticated state. No client
+configuration, manual manifest, or lane ID is required.
+
+The private journal lives under `~/.iroha-dataspaces`; pass the same
+`--state` directory to every command if you override it, and preserve it for
+the whole operation. Each signed transaction is retained before submission.
+After a timeout or a missing response, run the same command again with the
+same definition, trust profile, and state: it resumes observing that
+transaction and never submits a replacement. Each invocation shares one
+`--timeout-ms` budget (180000 ms by default). Verified finality proofs are
+retained even before a plan exists and are reauthenticated locally on the
+next run. A saved plan requires the same resolved operation inputs and trust
+pins; moving the definition, or pointing `owner_key` at another file holding
+the same key, keeps the binding. If planning fails before saving a plan,
+correct only `max_fee` and run `plan` again; the verified proofs are kept. If
+the namespace quotes expire before any phase is signed, rerun `plan` before
+`apply`. After an earlier phase has been signed, `apply` can extend the
+unsigned alias transaction's deadline while preserving its names, owner,
+terms, policy, and exact rent.
+
+The lane activates at the catalog transaction's block height plus two. The
+catalog, ownership, and namespace transactions use the global chain;
+application transactions target the new data space once its lane is active.
+The deployment is complete only when the committed catalog and namespace
+state match the plan and every selected validator runs the expected active
+lane instance. A catalog entry alone does not establish an operational data
+space. A four-validator rehearsal, a full regression run, or a fixed-duration
+soak is an optional diagnostic, not a deployment prerequisite.
+
+The operation identity derives from the network, owner, and data space name,
+so a data space on another parent, such as Minamoto, needs its own
+definition, trust profile, and operation; a Taira operation cannot be
+promoted. See the
+[deployment contract](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md)
+for the complete planning and recovery rules.
 
 ## Related Pages
 

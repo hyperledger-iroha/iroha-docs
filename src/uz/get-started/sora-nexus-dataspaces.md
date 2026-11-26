@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 96ca67b9bbf9d743de2f640e09487176f62a8a31052e4f1e15e15a771e985c48
+translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -52,7 +52,9 @@ Oziq-ovqat kitobi har bir ish oqimiga e'tibor qaratadi va Taira mablag' yoki SOR
 
 ## 1. Qaysi maqsadlar sari intilayotganingizni tushuning {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus tizimida ma’lumotlar makoni katalogi ma’lumotlar makonlarini belgilaydi. Yo‘lak katalogi yo‘laklarni alohida belgilaydi: har bir yo‘lak bitta ma’lumotlar makoniga havola qiladi, ma’lumotlar makonida esa bir nechta yo‘lak bo‘lishi mumkin. Mijoz faqat `client.toml`ni o‘zgartirib yangi ochiq ma’lumotlar makonini yaratmaydi. Mijozni sozlash ikki ishni bajaradi:
+SORA Nexus tizimida ma’lumotlar makoni — muassasa yoki ilovaning holati, vakolati, boshqaruvi, maxfiylik va kirish siyosati hamda ilovalari uchun muhit. Yo‘lak ma’lumotlar makoni uchun tranzaksiya paketlarini yo‘naltiradi, tarqatadi va sertifikatlaydi. Ma’lumotlar makoni katalogi ma’lumotlar makonlarini belgilaydi. Yo‘lak katalogi yo‘laklarni alohida belgilaydi: har bir yo‘lak bitta ma’lumotlar makoniga tegishli (uning `LaneConfig.dataspace_id` qiymati), ma’lumotlar makonida esa bir nechta yo‘lak bo‘lishi mumkin. `LaneId` va `DataSpaceId` — alohida identifikatorlar. Global zanjir `0` yo‘lakni bevosita tartiblaydi; boshqa faol ochiq yo‘laklar esa global zanjir birlashtiradigan va umumiy holatga nisbatan bajaradigan tartiblangan paketlarni sertifikatlaydi. O‘zining imzolangan genezisi, holati (State), konsensus nusxasi va mahalliy yakuniyligiga ega mustaqil imzolangan ma’lumotlar makoni ildizi alohida bajarish chegarasidir; katalog yozuvi yoki yo‘lakning o‘zi bunday ildizni yaratmaydi. [Atamalar lug‘ati](/uz/reference/glossary.md#data-space) ga qarang.
+
+Mijoz faqat `client.toml` ni o‘zgartirish bilan yangi ochiq ma’lumotlar makonini yaratmaydi. Mijozni sozlash ikki ishni bajaradi:
 
 1. mijozni o'ng Torii oxirgi nuqtaga ko'rsatadi
 2. kanonik hisobi uchun tarmoq konteksti va imzolash kalitini tanlaydi
@@ -63,7 +65,7 @@ SORA Nexus tizimida ma’lumotlar makoni katalogi ma’lumotlar makonlarini belg
 wonderland.universal
 ```
 
-Tashkilot uchun yangi ma’lumotlar makoni kerak bo‘lsa, uni oddiy mijoz hisobidan ro‘yxatdan o‘tkazishga urinish o‘rniga katalog va marshrutlash taklifini tayyorlang. Quyidagi [Yangi ma’lumotlar makonini yaratish](#_8-provision-a-new-dataspace) bo‘limiga qarang.
+Agar xususiy ilova uchun yangi ma’lumotlar makoni kerak bo‘lsa, mijoz sozlamasini o‘zgartirish o‘rniga uni ma’lumotlar makoni ta’rifi bilan ro‘yxatdan o‘tkazing. Quyidagi [Yangi ma’lumotlar makonini yaratish](#_8-provision-a-new-dataspace) bo‘limiga qarang.
 
 ## 2. Umumiy Torii yakuniy nuqtani tekshiring. {#_2-check-the-public-torii-endpoint}
 
@@ -488,73 +490,43 @@ Katta hisob maydonlari hali ham kanonikdan foydalanadi I105 hisob IDs. Aliaslarn
 
 ## 8. Yangi ma’lumotlar makonini yaratish {#_8-provision-a-new-dataspace}
 
-Yangi ma’lumotlar makoni operator va boshqaruv darajasidagi o‘zgarishdir. Ochiq Torii endpointi trafikni sozlangan ma’lumotlar makonlariga yo‘naltira oladi, lekin noma’lum ma’lumotlar makoni taxalluslarini rad etadi.
+Yangi ma’lumotlar makoni — mijoz sozlamasi emas, balki o‘zining ota tarmog‘ida qayd etiladigan katalog o‘zgarishi. Qo‘llab-quvvatlanadigan buyruq — `iroha dataspace plan|apply|status`. U ota tarmoqning mavjud validatorlarida xususiy ilova uchun bitta ma’lumotlar makonini ro‘yxatdan o‘tkazadi. Bu bajarish muhiti imzolangan genezis ro‘yxatiga mos keladigan to‘rtta joriy NPoS validatoriga ega HTTPS ota tarmog‘ini talab qiladi va egasi taqdim etgan qo‘mitalar, SSH yoki chekka tugunlarda tayyorlash hamda `[monitor]` sozlamalarini rad etadi. Ota tarmoq validatorlari yangi ma’lumotlar makoni yo‘lagidagi bloklarni sertifikatlaydi; global zanjir bu bloklarni havola orqali birlashtiradi va ularning tranzaksiyalarini umumiy holatga nisbatan bajaradi, shuning uchun bu ma’lumotlar makoni mustaqil imzolangan ma’lumotlar makoni ildizi emas. Cheklangan ko‘rinish Torii o‘qishlari va gossip tarqatishni filtrlaydi, ammo ota tarmoqning har bir validatori va kuzatuvchisi baribir shu yo‘lak ma’lumotlarini bajaradi va saqlaydi: cheklangan degani maxfiy degani emas.
 
-O'zgarishlarni tayyorlashdan oldin, amaldagi jonli katalogni o'qing:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-Operator hisobini ko'rsatish uchun yo'l manifesti holatini ham tekshiring:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-Yo‘lak ID si, ma’lumotlar makoni ID si, validatorlar to‘plami, xatoga chidamlilik, manifest, marshrutlash qoidalari va amaliy mas’ul birgalikda ko‘rib chiqilmaguncha yangi taxallusni ishga kiritmang. Kerakli ruxsatlarga ega oddiy foydalanuvchi hisobi taxallus rejalashtiruvchisi orqali mavjud ma’lumotlar makoni ichida domen va uning SNS ijarasini olishi mumkin; u xavfsiz tarzda yangi ochiq ma’lumotlar makonini qo‘sha olmaydi.
-
-Xususiy yoki tashkilot ma’lumotlar makoni uchun quyidagilarni o‘z ichiga olgan katalog o‘zgarishini tayyorlang:
-
-- noyob ma’lumotlar makoni taxallusi va raqamli `id`
-- to'g'ri yo'nalishdagi kirish yoki mavjud yo'nalishda berilgan vazifa
-- ma’lumotlar makonining `fault_tolerance` qiymati
-- yo'naltirish qoidalari u yerga tushishi kerak bo'lgan ko'rsatmalar yoki hisob maydonlari uchun
-- ma’lumotlar makoni UAID imkoniyatlarini taqdim etsa, makonlar katalogi manifesti yoki unga teng joriy qilish dalillari
-- validatorlar, muvofiqlik, hisob-kitob va kuzatuv siyosati uchun boshqaruv tasdig‘i
-
-Tekshirilishi mumkin boʻlgan konfig fragment quyidagicha koʻrinadi:
+[Repozitoriydagi DPN ta’rifi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml) asosida `dpn.toml` kabi ta’rif yarating:
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-Operatorning qabul qilishida quyidagi darvozalar bo'lishi kerak:
+Ta’rif faqat egasining qarorlarini o‘z ichiga oladi: nom, ota tarmoq, ega kaliti, `admin` kabi ixtiyoriy `account_alias` yorlig‘i (bu misolda `admin@dpn` sifatida ro‘yxatdan o‘tadi) va komissiyaning umumiy yuqori chegarasi. Cheklangan ko‘rinish, ota tarmoq qo‘mitasi va nomlar makonini bir yilga ijaraga olish sukut bo‘yicha qo‘llanadi. Ega hisobi `owner_key` dagi Ed25519 kalitidan hosil qilinadi; ta’rifda kalitning o‘zi emas, faqat uning yo‘li saqlanadi. Unix tizimida ega va operator kalit fayllarining har biri joriy foydalanuvchiga tegishli, yagona havolali oddiy fayl bo‘lishi va ruxsat rejimi aynan `0600` bo‘lishi kerak; Windows tizimida har biriga faqat joriy foydalanuvchiga ruxsat beruvchi himoyalangan ACL kerak. `max_fee` — aniq nomlar makoni ijara haqlari va tiklashni ham qo‘shgan holda barcha uchta joylashtirish tranzaksiyasi uchun, ota tarmoqning nomlar makoni siyosati tanlaydigan komissiya aktivida belgilanadigan yagona yuqori chegara. Nol chegara rad etiladi.
 
-- `iroha3d --sora --config <config.toml> --check-config` hal qilingan nod konfiguratsiyasini o'tkazadi
-- hosil qilingan yoki ko'rib chiqilgan manifest hash va imzolar bilan arxivlanadi.
-- tutun sinovlari oʻtadi Taira har qanday Minamoto rag'batlantirish
-- o‘zgarishdan keyingi `/status` katalogi ko‘zlangan yo‘lak va ma’lumotlar makonini ko‘rsatishi
-- `iroha app nexus lane-report --summary` talab qilingan manifestlar yo'qolganligini bildirmaydi
+Buyruqlar uchun ochiq ishonch profili ham kerak. Tarmoq operatori uni har bir ota tarmoq uchun `iroha dataspace export-profile` yordamida imzolangan genezis, genezis ochiq kaliti, to‘rtta validator tuguni yozuvi hamda mustaqil tanlangan tarmoq ID, zanjir ID va hisob diskriminantidan eksport qiladi. Uni operatordan ishonchli kanal orqali oling: oxirgi nuqtaning o‘z javoblari uning ishonch ildizini tanlay olmaydi. Validator identifikatorlari hamda ularning yig‘ma va sozlama barmoq izlari hali mos kelar ekan, profildan shu ota tarmoqdagi yangi joylashtirishlar uchun qayta foydalaning. Autentifikatsiya qilingan tarmoq o‘qishlari uchun alohida operator hisob ma’lumoti ham kerak bo‘lib, uni tanlangan validatorlar ruxsat ro‘yxatiga kiritishi shart; uni ega kalitidan alohida saqlang.
+
+Rejalashtirishdan oldin ota tarmoq operatori tanlangan validatorlar uchun ayni kalitlar va ishonchli egalik isbotlari bilan `Committee` hisob ma’lumotlarini ro‘yxatdan o‘tkazishi va faollashtirishi kerak. Global `Validator` hisob ma’lumotlarining o‘zi yo‘lakni imzolashga vakolat bermaydi. Ega hisobiga katalogga yozish uchun aynan `CanSetParameters` ruxsati ham kerak. Rejalashtirish ikkala shartni ham tekshiradi.
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-Ayni ma’lumotlar makonini Minamoto tarmog‘iga faqat Taira joylashtirishi, dastlabki sinovlar, monitoring va boshqaruvga oid dalillar to‘liq bo‘lgach o‘tkazing.
+`plan` to‘rtala validatorni autentifikatsiya qiladi, ega ruxsatlari va mablag‘ini tekshiradi, foydalanilmagan yo‘lakni ajratadi, qo‘mita va taxalluslarning aniq narxlarini hisoblaydi hamda tranzaksiya yubormasdan ko‘rib chiqiladigan rejani saqlaydi. `apply` kerak bo‘lsa reja tuzadi, so‘ng katalogda ro‘yxatdan o‘tkazish, egalik huquqini berish va pullik nomlar makonini ro‘yxatdan o‘tkazish bosqichlarini oldinga suradi. `status` hech qachon yubormaydi; u saqlangan tranzaksiyalarni yangi autentifikatsiya qilingan holatga nisbatan tekshiradi. Mijoz sozlamasi, qo‘lda tuzilgan manifest yoki yo‘lak ID talab qilinmaydi.
+
+Xususiy jurnal `~/.iroha-dataspaces` ostida joylashadi; agar uni o‘zgartirsangiz, har bir buyruqqa ayni `--state` katalogini bering va uni butun operatsiya davomida saqlang. Har bir imzolangan tranzaksiya yuborishdan oldin saqlab qo‘yiladi. Vaqt tugashi yoki javob kelmay qolganidan keyin ayni buyruqni ayni ta’rif, ishonch profili va holat bilan qayta ishga tushiring: u o‘sha tranzaksiyani kuzatishni davom ettiradi va hech qachon uning o‘rniga boshqasini yubormaydi. Har bir chaqiruv bitta umumiy `--timeout-ms` budjetidan foydalanadi (sukut bo‘yicha 180000 ms). Tekshirilgan yakuniylik isbotlari reja hali mavjud bo‘lmasa ham saqlanadi va keyingi ishga tushirishda mahalliy ravishda qayta autentifikatsiya qilinadi. Saqlangan reja ayni aniqlangan operatsiya kirishlari va ishonch pinlarini talab qiladi; ta’rifni boshqa joyga ko‘chirish yoki `owner_key` ni ayni kalitni saqlovchi boshqa faylga yo‘naltirish bog‘lanishni saqlab qoladi. Reja saqlanishidan oldin rejalashtirish muvaffaqiyatsiz tugasa, faqat `max_fee` ni tuzating va `plan` ni qayta ishga tushiring; tekshirilgan isbotlar saqlanib qoladi. Agar biror bosqich imzolanishidan oldin nomlar makoni narx takliflarining muddati tugasa, `apply` dan oldin `plan` ni qayta ishga tushiring. Oldingi bosqich imzolangandan keyin `apply` imzolanmagan taxallus tranzaksiyasining muddatini uning nomlari, egasi, shartlari, siyosati va aniq ijara haqini saqlagan holda uzaytirishi mumkin.
+
+Yo‘lak katalog tranzaksiyasining blok balandligiga ikki qo‘shilgan balandlikda faollashadi. Katalog, egalik va nomlar makoni tranzaksiyalari global zanjirdan foydalanadi; ilova tranzaksiyalari esa yo‘lak faollashgach, yangi ma’lumotlar makoniga yo‘naltiriladi. Joylashtirish faqat qayd etilgan katalog va nomlar makoni holati rejaga mos kelganda hamda har bir tanlangan validator kutilgan faol yo‘lak nusxasini ishga tushirganda yakunlangan hisoblanadi. Katalog yozuvining o‘zi ishlaydigan ma’lumotlar makonini yaratmaydi. To‘rt validatorli mashq, to‘liq regressiya sinovi yoki belgilangan muddatli uzoq sinov ixtiyoriy diagnostika bo‘lib, joylashtirish uchun majburiy shart emas.
+
+Operatsiya identifikatori tarmoq, ega va ma’lumotlar makoni nomidan hosil qilinadi, shuning uchun Minamoto kabi boshqa ota tarmoqdagi ma’lumotlar makoniga o‘z ta’rifi, ishonch profili va operatsiyasi kerak; Taira operatsiyasini asosiy tarmoqqa ko‘tarib bo‘lmaydi. To‘liq rejalashtirish va tiklash qoidalari uchun [joylashtirish shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) ga qarang.
 
 ## Bogʻliq sahifalar {#related-pages}
 

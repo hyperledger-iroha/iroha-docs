@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 Burada siz bütün Iroha-ilə əlaqəli obyektlərin təriflərini tapa bilərsiniz.
 
 - [şəbəkə əlaqəsi](#peer)
+- [Məlumat məkanı](#data-space)
+- [Zolaq](#lane)
 - [Əmlak](#asset)
 - [Bizans səhv-dözümlülüyü (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Komponentlər](#iroha-components)
@@ -46,6 +48,20 @@ Qovşaq digər qovşaqlardan və müştəri tətbiqlərindən bağlantıları q�
 Digər blok zəncirləri eyni anlayışı bir node və ya təsdiqçi kimi istinad edə bilər.
 
 Şəbəkə tərəfdaşı onun host sistemində olan bir proses ola bilər. O həmçinin Docker konteynerində və Kubernetes podunda saxlanıla bilər.
+
+## Məlumat məkanı {#data-space}
+
+Məlumat məkanı bir qurumun və ya tətbiqin vəziyyəti, səlahiyyəti, idarəetməsi, məxfilik və giriş siyasəti, habelə tətbiqləri üçün SORA Nexus mühitidir. Onu `DataSpaceId` identifikasiya edir və məlumat məkanı kataloqu (`[[nexus.dataspace_catalog]]`) müəyyən edir. Zolaqlar məlumat məkanı kataloqu qeydlərinə istinad edir, lakin heç vaxt onları yaratmır.
+
+Məlumat məkanı və onun [zolaqları](#lane) fərqlidir: bir neçə zolaq bir məlumat məkanına xidmət edə bilər və zolaq əlavə etmək məlumat məkanı yaratmır. Məsələn, [standart SORA Nexus konfiqurasiyası](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) `core`, `governance` və `zk` zolaqlarını `universal` məlumat məkanına təyin edir.
+
+Müstəqil imzalanmış məlumat məkanı kökü öz imzalanmış genezisi, vəziyyəti, konsensus nüsxəsi və lokal yekunluğu olan ayrıca icra sərhədidir. Məlumat məkanı kataloqu qeydi özlüyündə belə kök yaratmır. [Çoxzolaqlı konsensusa](/az/blockchain/consensus.md#multilane-consensus) baxın.
+
+## Zolaq {#lane}
+
+Zolaq [məlumat məkanının](#data-space) marşrutlaşdırma, yayım və sertifikatlaşdırma mexanizmidir. Zolaqları zolaq kataloqu (`[[nexus.lane_catalog]]`) müəyyən edir. Hər zolağın `LaneConfig` strukturunda `id` onun `LaneId` dəyəri, `dataspace_id` isə onun məlumat məkanının `DataSpaceId` dəyəridir. Hər məlumat məkanına bir zolaq düşən yerləşdirmədə belə bu iki identifikator bir-birini əvəz edə bilməz.
+
+Qlobal zəncir `0` zolağını birbaşa sıralayır; digər aktiv ictimai zolaqlar qlobal zəncirin birləşdirdiyi və ortaq vəziyyətə qarşı icra etdiyi sıralanmış paketləri sertifikatlaşdırır. Zolaq sertifikatı vəziyyəti dəyişmir və vəziyyətin yekunluğu deyil. [Çoxzolaqlı konsensusa](/az/blockchain/consensus.md#multilane-consensus) baxın.
 
 ## Əmlak {#asset}
 

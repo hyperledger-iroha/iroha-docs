@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 0c6392deb9ddca84e262c699c777276b3a6ca731154b66e7a8418f38dca52021
+translation_source_hash: 8e9ef953467e1566f5fdac4714aabcea1189a3caebda11ed2f5104fcba53cbe1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-delta
 ---
 # Aqlli shartnomalar {#smart-contracts}
 
@@ -19,6 +19,45 @@ Kotodama — Iroha yuqori darajadagi aqlli shartnoma tili. `.ko` manba fayli det
 Har bir kompilyator diagnostikasining barqaror kodi bor; kodlar [Kotodama diagnostikasi](/uz/reference/kotodama-diagnostics.md) ma’lumotnomasida tushuntirilgan.
 
 Birinchi reliz faqat ABI ning 1-versiyasini qo‘llab-quvvatlaydi. Tizim chaqiruvlari va ko‘rsatkich-ABI siyosati qabul qilish hamda bajarishda majburiy qo‘llanadigan yagona shartsiz V1 shartnomasidir; muqobil bajarish muhiti rejimi yo‘q.
+
+## Yozuvlar bilan ishlash {#working-with-records}
+
+Har bir saqlanadigan obyektni yozuvda saqlang. Uni bir marta `var` bog‘lanishiga o‘qing, maydonlarini yangilang va yozuvni aniq tarzda qayta saqlang.
+
+```kotodama
+seiyaku Counters {
+    permission CounterAdmin;
+
+    struct Counter {
+        int value,
+    }
+
+    state StateMap<Name, Counter> Values;
+    error enum CounterError {
+        Missing = 1,
+        AlreadyExists = 2,
+    }
+
+    const int STEP = 1;
+
+    fn add(int current, int step) -> int {
+        return current + step;
+    }
+
+    kotoage fn create(Name id) authorize(CounterAdmin) {
+        require(!Values.contains(key: id), CounterError::AlreadyExists);
+        Values[id] = Counter { value: 0 };
+    }
+
+    kotoage fn increment(Name id) authorize(CounterAdmin) {
+        var counter = Values.get(key: id).expect(CounterError::Missing);
+        counter.value = add(current: counter.value, step: STEP);
+        Values[id] = counter;
+    }
+}
+```
+
+`expect(CounterError::Missing)` mavjud bo‘lmagan qiymatni shu xato bilan rad etadi. Xarita yozuvining maydoniga joyida qiymat berib bo‘lmaydi, shuning uchun `Values[id].value = ...` rad etiladi; buning o‘rniga yozuvdan nusxa oling, uni o‘zgartiring va saqlang. Ikkala yozish amalini ham nusxa doirasidagi `CounterAdmin` ruxsati himoya qiladi. Nusxaning joriy egasi bo‘lgan hisob yoki aynan shu ruxsat egasi uni chaqiruvchilarga joylashtirilgan `contract` manzili va `permission: "CounterAdmin"` bilan `CanUseContractPermission` sifatida berishi mumkin.
 
 ## Aqlli shartnomalardan qachon foydalanish kerak {#when-to-use-smart-contracts}
 
@@ -64,17 +103,21 @@ ivm-syscalls
 
 ## Shartnoma hayot davri va egalik {#contract-lifecycle-and-ownership}
 
-Har bir joylashtirilgan manzil shartnoma faol bo‘lmaganida ham `ContractLifecycleControlV1` yozuvini saqlaydi. Yozuvda birinchi joylashtirishning o‘zgarmas kelib chiqishi, joriy va kutilayotgan ega, bekor qilinadigan Parlament vakolati, faol kod xeshi, noldan farqli solishtirish-va-almashtirish tahriri hamda saqlanayotgan favqulodda cheklov bo‘ladi. Bevosita joylashtirish joylashtiruvchi hisobni qayd etadi. Parlament joylashtirishi esa taklifchi, taklif kontenti identifikatori va muvaffaqiyatli boshqaruv urinish identifikatorini qayd etadi.
+Har bir joylashtirilgan manzil shartnoma faol bo‘lmaganida ham `ContractLifecycleControlV1` yozuvini saqlaydi. Yozuvda birinchi joylashtirishning o‘zgarmas kelib chiqishi, joriy va kutilayotgan ega, bekor qilinadigan Parlament vakolati (agar bo‘lsa), faol kod xeshi, noldan farqli solishtirish-va-almashtirish tahriri hamda saqlanayotgan favqulodda cheklov (agar bo‘lsa) bo‘ladi. Bevosita joylashtirish joylashtiruvchi hisobni ega qiladi va uni joylashtirish manbai sifatida qayd etadi. Parlament joylashtirishi Parlamentni ega qiladi va kelib chiqish sifatida taklifchi, taklif mazmuni identifikatori va muvaffaqiyatli boshqaruv urinishi identifikatorini qayd etadi.
 
-Hayot davri egasi bitta hisob yoki Parlament bo‘ladi. Hisob egaligini o‘zgartirish alohida taklif va qabul qilishdan iborat; taklif qabul qilinsa, Parlamentga berilgan har qanday vakolat bekor qilinadi. Hisob egasi Parlamentga shartnomani faollashtirish yoki faolsizlantirish huquqini berib, keyin bu vakolatni bekor qilishi mumkin, ammo vakolat Parlamentga egalikni o‘tkazishga hech qachon ruxsat bermaydi. Parlamentga tegishli o‘zgarishlar va Parlamentning qabul qilishi sertifikatlangan boshqaruv ta’sirlari orqali amalga oshiriladi.
+Himoyalangan nomlar makoniga xom joylashtirish rad etiladi. U yerdagi manzillar faqat sertifikatlangan Parlament joylashtirish yo‘li orqali yaratiladi.
+
+Hayot davri egasi yo bitta hisob, yo Parlament bo‘ladi. Hisob egasi `OfferContractOwnership` dan foydalanadi va taklifni `CancelContractOwnershipOffer` bilan qaytarib olishi mumkin. Parlament egasi sertifikatlangan `OfferOwnership` va `CancelOwnershipOffer` amallaridan foydalanadi. Kutilayotgan hisob `AcceptContractOwnership` bilan, kutilayotgan Parlament esa sertifikatlangan `AcceptParliamentOwnership` orqali qabul qiladi. Taklifni qabul qilish Parlamentga berilgan har qanday vakolatni bekor qiladi. Hisob shartnomaga egalik qilayotgan yoki ochiq taklifda kutilayotgan ega bo‘lib turgan paytda uni ro‘yxatdan chiqarib bo‘lmaydi.
+
+Hisob egasi Parlamentga shartnomani faollashtirish yoki faolsizlantirishga ruxsat berib, keyin bu vakolatni bekor qilishi mumkin, ammo vakolat Parlamentga hech qachon egalikni o‘tkazish yoki vakolatni o‘zgartirish imkonini bermaydi. Parlamentga tegishli o‘zgarishlar va Parlamentning qabul qilishi sertifikatlangan boshqaruv ta’sirlari orqali amalga oshiriladi.
 
 Xom `ActivateContractInstance` va `DeactivateContractInstance` ko‘rsatmalari faqat joriy hisob egasiga ochiq. Ular yozuvning aniq `expected_revision` qiymatini olib yurishi shart; eskirgan yoki nol tahrir xavfsiz tarzda rad etiladi. Xom faollashtirish hayot davri yozuvini yarata olmaydi va `active_code_hash` ni o‘zgartirishdan avval ro‘yxatdan o‘tgan artefakt, manifest va ABI ni tekshiradi. Faolsizlantirish faol kod xeshini tozalaydi, ammo egalik va kelib chiqishni saqlaydi. Har bir muvaffaqiyatli hayot davri o‘tishi tahrirni oshiradi va amaldan keyingi butun holatni chiqaradi.
 
 Faollashtirish manifest e’lon qilgan bitta hayot davri ilgagini ham tayyorlashi mumkin. Manifestida `EntryPointKind::Hajimari` kirish nuqtasi (`hajimari`/`始まり`) bo‘lgan dastlabki faollashtirish `Hajimari` ni tayyorlaydi. Faol manzilni manifestida `EntryPointKind::Kaizen` kirish nuqtasi (`kaizen`/`改善`) bo‘lgan kodga qayta bog‘lash `Kaizen` ni tayyorlaydi. Bog‘lanish darhol o‘zgaradi, ammo shartnoma hali tayyor emas: aynan tayyorlangan ilgak muvaffaqiyatli tugamaguncha har bir `Kotoage` va `View` chaqiruvi rad etiladi. Ilgak kutilayotganida boshqa faollashtirish ham rad etiladi.
 
-Tayyorlangan ilgakni ayni shartnoma manzili va yangi kod xeshida `Executable::ContractCall` bilan, manifest e’lon qilgan aniq `hajimari` yoki `kaizen` kirish nuqtasi va argumentlardan foydalanib chaqiring. Bajarish muhiti manzil va selektor doirasidagi `CanInvokeContractEntrypoint` ruxsatini o‘zi beradi; chaqiruvchilar bu ruxsatni yaratmasligi yoki bermasligi kerak. Kutilayotgan belgi bajarish muhiti hosil qilgan deterministik `transition_id` va yangi `code_hash` ni, `Kaizen` belgisi esa `previous_code_hash` ni ham o‘z ichiga oladi. Mijozlar `transition_id` ni hisoblamaydi ham, yubormaydi ham. Muvaffaqiyatli ilgak belgini atomik sarflaydi, muvaffaqiyatsiz ilgak esa keyinroq qayta urinish uchun uni kutilayotgan holatda qoldiradi.
+Tayyorlangan ilgakni ayni shartnoma manzili va yangi kod xeshida `Executable::ContractCall` bilan, aynan `hajimari` yoki `kaizen` kirish nuqtasi va uning manifestida e’lon qilingan argumentlardan foydalanib chaqiring. Chaqiruvchi shu ilgak uchun manzil va selektor doirasidagi `CanInvokeContractEntrypoint` ruxsatiga ega bo‘lishi kerak; egalikning o‘zi chaqiruvga vakolat bermaydi. Bu ruxsatni hayot davrining joriy egasi bo‘lgan hisob, aynan shu ruxsat egasi, aqlli shartnoma kodi menejeri yoki genezis berishi mumkin. Kutilayotgan belgi bajarish muhiti hosil qilgan deterministik `transition_id` va yangi `code_hash` ni, `Kaizen` belgisi esa `previous_code_hash` ni ham o‘z ichiga oladi. Mijozlar `transition_id` ni hisoblamaydi ham, yubormaydi ham. Muvaffaqiyatli ilgak belgini atomik sarflaydi, muvaffaqiyatsiz ilgak esa keyinroq qayta urinish uchun uni kutilayotgan holatda qoldiradi.
 
-Parlamentning favqulodda darajadagi taklifi joriy tahrir, kod xeshi va nol bo‘lmagan hodisa dayjestini bog‘lasa, ko‘pi bilan 3 600 blokka cheklov joriy qilishi mumkin. Chaqiruvlar cheklov joriy qilingan balandlikdan uning amal qilish muddati tugaydigan balandlikkacha, oxirgi balandlikni kiritmagan holda, bloklanadi. Muddat tugashi bajarilishni tiklaydi, ammo cheklov yozuvini o‘chirmaydi. Yozuvni tozalashdan oldin sertifikatlangan `CompleteEmergencyHoldRetrospective` amali aynan shu cheklov identifikatorlari va dayjestini hamda nol bo‘lmagan xulosa ildizini bog‘lashi shart; retrospektiva yakunlanmaguncha boshqa cheklov joriy qilib bo‘lmaydi.
+Parlamentning favqulodda darajadagi taklifi joriy tahrir, kod xeshi va noldan farqli hodisa dayjestini bog‘lasa, ko‘pi bilan 3,600 blokka cheklov joriy qilishi mumkin. Uning Siyosat hakamlar hay’ati sertifikati uchun dastlabki o‘rinlarning kamida uchdan ikki qismidan «Aye» (yoqlash) ovozlari kerak. Cheklov kodni, egalikni yoki vakolatni o‘zgartirmaydi. Bevosita va trigger asosidagi chaqiruvlar cheklov joriy qilingan balandlikdan muddat tugash balandligigacha, oxirgisini kiritmagan holda, bloklanadi. Muddat tugashi bajarilishni tiklaydi, ammo cheklovni o‘chirmaydi. Yozuv tozalanishidan oldin sertifikatlangan `CompleteEmergencyHoldRetrospective` amali keyinroq aynan shu cheklov identifikatorlari va dayjestini hamda noldan farqli xulosa ildizini bog‘lashi shart; bu retrospektiva yakunlanmaguncha boshqa cheklov joriy qilib bo‘lmaydi.
 
 Ilova API si yoqilganda saqlanayotgan holatni `GET /v1/gov/contracts/{contract_address}` bilan o‘qing. Uning `found` maydoni hayot davri yozuvi mavjudligini bildiradi, manzilda hozir faol kod borligini emas.
 

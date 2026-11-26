@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` илгээсэн гүйлгээг ямар гинжид хамаарахыг сонгодог.
 - `network_id` нь эхлэл төлөвөөс үүссэн, гарын үсэгтэй хүсэлт бүр холбогдох сүлжээний таних тэмдэг юм. `network_id` эсвэл `network_id_file`-ийн яг нэгийг тохируулна; зангилаа утгыг `GET /v1/accounts/capabilities` дээр зарлана.
 - `torii_url` сүлжээний түнш Torii HTTP API руу зааж байна.
-- `[account].chain_discriminant` нь сүлжээний I105 дансны угтварыг сонгоно. Нийтэд нээлттэй сүлжээнүүд оронд нь `[account].profile = "taira"` эсвэл `"minamoto"` ашиглаж болно. Энэ хоёр сонголтын нэг шаардлагатай бөгөөд каноник `AccountId` өөрөө домэйнгүй.
+- `[account].chain_discriminant` нь сүлжээний I105 дансны угтварыг сонгоно. Нийтийн сүлжээнүүд оронд нь `[account].profile = "taira"` эсвэл `"minamoto"`-г ашиглаж болно. Хоёрын аль нэг нь заавал байх ёстой бөгөөд хоёуланг нь тохируулсан бол тэдгээр нь тохирч байх ёстой. Каноник `AccountId` өөрөө домэйнгүй.
 - `[account].public_key` ба `[account].private_key` нь гүйлгээнд гарын үсэг зурна; `private_key_file` нь `private_key`-г орлож болно.
 
 Тооцоо аль хэдийн блокчейн дээр байх ёстой. Анхдагч локал сүлжээнд үүнийг багцлагдсан блокчейн генезис техникийн manifest-аар удирддаг.

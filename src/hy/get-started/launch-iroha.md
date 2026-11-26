@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Iroha 3-ի գործարկում {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link
 
 Հավաքակազմը կազմարկել և փորձարկել ենք վեց vCPU և 32 GiB RAM օպերատիվ հիշողություն ունեցող վիրտուալ մեքենայում (VM)՝ մի քանի արհեստական գործարքներով։ Պահեստի ծավալն ընտրեք ըստ ծանրաբեռնվածության և տվյալների պահպանման ժամկետի։ Docker Engine-ի յուրաքանչյուր օրինակի համար օգտագործեք հավաքակազմի մեկ պատճեն և տեղային միջերեսի 18080–18083 պորտերը թողեք ազատ։
 
-[Ներբեռնեք չորս հանգույցի հավաքակազմը](/downloads/iroha-trade-poc.zip)։ Այն ներառում է գործարկման ծրագիրը, կախվածությունների հաստատված տարբերակների ցանկը և ուղղումները, որոնց միջոցով վավերացնող հանգույցն ու հաճախորդը կազմարկվում են Iroha-ի նույն ամրագրված տարբերակից։ Ներբեռնման պանակում ստուգեք արխիվի ստուգիչ գումարը և ապա ապասեղմեք այն։
+[Ներբեռնեք չորս վավերացնողի հավաքակազմը](/downloads/iroha-trade-poc.zip)։ Այն ներառում է գործարկման ծրագիրը, կախվածությունների ամրագրված ցանկը և երկու ուղղում։ Հավաքակազմն իր վավերացնողն ու հաճախորդը կառուցում է Iroha-ի `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` commit-ից, և յուրաքանչյուր վավերացնող գործարկում է այդ commit-ի `irohad` դեմոնը։ Այս կառուցումն առանձին է `c8c872461e92f04325c350cdd952f4276e96f9dc` commit-ից, որը նկարագրում են [`iroha3d`-ի տեղեկատուն](/hy/reference/iroha3d-cli.md) և այս կայքի մնացած մասը։ Ներբեռնումը պարունակող պանակից ստուգեք և ապասեղմեք այն։
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

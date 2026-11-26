@@ -6,7 +6,9 @@ ledger-facing APIs and operator endpoints.
 The current protocol rules are:
 
 - the canonical binary format is **Norito**
-- many endpoints also support JSON when you send `Accept: application/json`
+- endpoints that offer both representations answer in JSON when the request
+  has no `Accept` header or only `*/*` or `application/*` ranges with a
+  nonzero quality; send `Accept: application/x-norito` for Norito
 - metrics are exposed in Prometheus format
 
 For format details, content negotiation, layout flags, schema hashes, and
@@ -26,7 +28,7 @@ Norito RPC guidance, see the [Norito reference](/reference/norito.md).
 | `GET /readyz`                    | Text           | Ready when consensus admission and beacon custody are available; `503` during Emergency Fast startup or when a configured ISO 20022 bridge cannot persist audit records |
 | `GET /health`                    | Text           | Torii liveness; returns `Healthy`             |
 | `GET /v1/api/version`            | Text           | Canonical signed-block wire version; `503` before genesis        |
-| `GET /status`                    | Norito or JSON | High-level diagnostic status; request JSON explicitly            |
+| `GET /status`                    | Norito or JSON | High-level diagnostic status                                     |
 | `GET /metrics`                   | Prometheus     | Prometheus scrape endpoint                                       |
 | `GET /v1/schema`                 | JSON           | Data-model schema snapshot served by the node when enabled       |
 | `GET /openapi.json`              | JSON           | Checked-in OpenAPI contract, pruned to this build's catalog routes |
@@ -124,12 +126,20 @@ account request signature, and `GET /v1/runtime/abi/hash` is public.
 | `GET /v1/runtime/abi/active`              | JSON           | Active runtime ABI descriptor                           |
 | `GET /v1/runtime/abi/hash`                | JSON           | Active runtime ABI hash                                 |
 | `GET /v1/runtime/metrics`                 | JSON           | Runtime metrics snapshot                                |
-| `GET /v1/runtime/upgrades`                | JSON           | Runtime upgrade list                                    |
+| `GET /v1/runtime/upgrades`                | JSON           | Committed runtime selection, attesting committee, and recorded change sets |
 | `POST /v1/runtime/upgrades/propose`       | JSON           | Draft the SORA Parliament proposal that schedules a runtime change set |
 | `POST /v1/runtime/upgrades/attest/{id}`   | JSON           | Sign this node's attestation for a scheduled change set |
 | `GET /v1/runtime/release`                | JSON           | This node's release digest and whether it executes the committed and scheduled runtime selections |
 | `GET /v1/runtime/containments`           | JSON           | Recorded emergency containments of runtime definitions  |
 | `POST /v1/runtime/upgrades/cancel/{id}`   | JSON           | Draft the SORA Parliament proposal that withdraws a scheduled change set |
+
+The proposal, cancellation, and attestation routes return instructions for
+an operator to sign and submit; they do not enact governance themselves. A
+scheduled change set activates at its effective height only if every
+committee member has attested for the current committee and the notice
+period has elapsed in committed time; otherwise it lapses and never applies.
+An emergency containment takes effect in the block after its authorization
+commits. It can close admission while keeping narrowly scoped completion.
 
 ## App and SORA Nexus Route Families {#app-and-sora-route-families}
 
@@ -168,6 +178,72 @@ directly.
 | `/v1/operator/*`, `/v1/mcp`                                               | Operator authentication and native MCP JSON-RPC bridge                                                                    |
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*`   | KAGEMUSHA enrollment and wallet finality reads, repurchase agreements, data space manifests, and [RAM-LFE helpers](/blockchain/ram-lfe.md#torii-routes) |
 | `/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*`        | Collaboration, webhook, push notification, and live telemetry integrations                                                |
+
+## Collection Queries
+
+These collections share one query language and page envelope. Where both
+methods exist, `GET` and `POST …/query` share query semantics, and only
+`POST` accepts `aggregate`. For repo agreements, `POST` requires a
+canonical account signature, while `GET` permits unsigned reads:
+
+| Collection | List | Query |
+| --- | --- | --- |
+| domains | `GET /v1/domains` | `POST /v1/domains/query` |
+| accounts | `GET /v1/accounts` | `POST /v1/accounts/query` |
+| asset definitions | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+| NFTs | `GET /v1/nfts` | `POST /v1/nfts/query` |
+| RWA lots | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| account balances | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| asset holders | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| asset movements | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| transactions | — | `POST /v1/transactions/query` |
+| account transactions | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+| repo agreements | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| account permissions | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| subscription plans | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+| subscriptions | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| UAID manifests | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| account movements | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+| contract activity | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| contract events | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| bonds | `GET /v1/bonds` | — |
+| bond entitlements | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+Requests take `filter` (for example
+`owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`), `sort` (`-quantity,id`,
+at most 8 keys), `select` (at most 64 fields), `limit`, `cursor`, and
+`include_total`. Pages contain `items`, a mandatory `next_cursor` (a nonempty
+token or `null`), and `total` only when requested. Unknown parameters and
+body members are rejected with `invalid_query`.
+
+Permission rows contain `name` and `payload`, including direct and
+role-inherited grants. Subscription plans contain `id`, `provider`,
+`billing`, and `pricing`. Subscriptions are flat rows with `id`, `owned_by`,
+a lower-case `status`, their state fields, `invoice`, and `plan`. UAID
+manifest records are in `items`; the UAID scopes the path and cursor.
+
+Transactions, account transactions, account movements, asset movements,
+contract activity, and contract events are history collections. Their rows
+come newest first, and they reject custom sorting, `include_total=true`, and
+aggregation.
+Each page has a bounded scan budget, so it can be short or empty while
+carrying a continuation; follow `next_cursor` until it is `null`.
+
+Explorer feeds use `GET /v1/explorer/{collection}` and
+`POST /v1/explorer/{collection}/query` with the same `filter`, `select`,
+`limit`, and `cursor` controls and page envelope. The feeds are `accounts`,
+`domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`,
+`transactions`, `transactions/latest`, `instructions`, and
+`instructions/latest`. Their default limit is 25 and their maximum is 100.
+They keep a fixed server order, so custom sorting, `include_total=true`, and
+aggregation are rejected. Synthetic membership filters accept one string equality in the
+outer conjunction: `domain` and `with_asset` for accounts, `domain` for NFTs
+and RWAs, `asset_id` for transactions, and `account` or `asset_id` for
+instructions.
+
+See [Query Ledger State](/cookbook/query-ledger-state.md) for examples and
+the [collection query contract](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
+for each collection's fields.
 
 ## Account Authentication, Visibility, and Explorer Cursors
 
@@ -322,18 +398,22 @@ visibility changes.
 
 Block, transaction, latest-transaction, instruction, and latest-instruction
 history cursors additionally pin the committed snapshot height and block
-hash. Responses expose `pagination.limit`, `pagination.snapshot_height`,
-`pagination.snapshot_hash`, `pagination.next_cursor`, and
-`pagination.has_more`. A cursor for another route or filter set, a changed
-visibility digest, or a snapshot that the node can no longer validate fails
-closed. History scanning remains inside Torii's query-admission permit
-while the blocking worker runs.
+hash. Responses use the shared page envelope: `items` and a mandatory
+`next_cursor` that is `null` when the scan is complete. The snapshot
+coordinates stay inside the opaque cursor. A cursor for another route or
+filter set, a changed visibility digest, or a snapshot that the node can
+no longer validate fails closed. History scanning remains inside Torii's
+query-admission permit while the blocking worker runs.
 
 Explorer WebSocket streams emit filtered summaries and recompute visibility
-as ledger permissions change. The native `GET /v1/blocks/stream` route is
-different: it emits complete signed blocks, requires `CanReadAllLedgerData`
-during the handshake, and closes if that permission is later revoked. Do
-not use the native stream for an explorer scoped to data spaces.
+as ledger permissions change: losing access held at admission closes the
+feed, and revoking a data space grant acquired later narrows subsequent
+output. Event streams such as `GET /v1/events/sse` end once the reader loses
+any data space scope the stream has observed. The native
+`GET /v1/blocks/stream` route is different: it emits complete signed
+blocks, requires `CanReadAllLedgerData` during the handshake, and closes if
+that permission is later revoked. Do not use the native stream for an
+explorer scoped to data spaces.
 
 ## ISO 20022 Bridge
 
@@ -604,20 +684,18 @@ the reported topology.
 
 ## JSON vs. Norito
 
-Several operator endpoints return Norito by default. When the endpoint
-supports JSON, send:
+Endpoints that offer both representations, such as `/status` and
+`/v1/sumeragi/status`, answer in JSON when the request has no `Accept`
+header or only `*/*` or `application/*` ranges with a nonzero quality. Ask
+for Norito explicitly:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-This is especially useful for:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-When an endpoint accepts or returns typed Norito directly, use
-`application/x-norito` as the content type or preferred `Accept` value. See
+An endpoint that produces only one representation rejects an `Accept` value
+that excludes it with `406`. When an endpoint accepts typed Norito directly,
+use `application/x-norito` as the request content type. See
 [Norito](/reference/norito.md#torii-and-norito-rpc) for the transport
 details.
 

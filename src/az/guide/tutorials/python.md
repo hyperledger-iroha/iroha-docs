@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-İcra-vaxtı yeniləmə marşrutları operator tərəfindən təsdiqlənmiş təlimat qurucularıdır. Uğurlu təklif, aktivləşdirmə və ya ləğv cavabı `tx_instructions` qaytarır; bu, yeniləməni həyata keçirmir. O paketi normal imzalanmış əməliyyat və idarəetmə yolu ilə təqdim edin. Sabitlənmiş Python üsullar `propose_runtime_upgrade`, `activate_runtime_upgrade` və `cancel_runtime_upgrade` hazırda müştərinin `OperatorSigningContext` tətbiq edilmək əvəzinə sadə sorğular göndərir, buna görə bu təlim onları işlək operator axını kimi təqdim etmir.
+Şəbəkə öz icra mühitini SORA Parlamentinin planlaşdırdığı dəyişiklik dəstləri vasitəsilə dəyişir. Müştəri bu operator sorğularını öz `OperatorSigningContext` konteksti ilə imzalayır. Siyahı və buraxılış çağırışları hesabatlar qaytarır. Təklif, ləğv və attestasiya çağırışları yalnız təlimat layihələri hazırlayır: qaytarılan `tx_instructions` təlimatlarını imzalayın və ayrıca əməliyyatda təqdim edin.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Operator imzası heç bir zəncirdaxili icazə vermir. Təklif əməliyyatı üçün `CanProposeRuntimeChangeSet` lazımdır, təsdiqlənmiş `runtime_upgrade_policy_v1` isə onun xəbərdarlıq müddətini təyin edir. Dəstəklənmiş təklif təsdiqlənmiş `runtime_provenance_policy_v1` siyasətinin müəyyən etdiyi etibarlı imzalayanlar həddini tələb edir. Hər təklif üçün dəstəklərin məcburi tətbiqi həmçinin dəstəklənmiş təklif təlimatının aktivləşdirilməsini və baza təklifinin məhdudlaşdırılmasını tələb edir. Qovşaq yalnız öz buraxılışının icra etdiyi növbəti seçimi və yalnız açarı komitə üzvü olduğu müddətdə attestasiya edir. Aktivləşdirmə çağırışı yoxdur. Qüvvəyə minmə hündürlüyündə aktivləşdirmə bütün cari komitənin etibarlı attestasiyalarını, xəbərdarlıq müddətinin bitməsini və cari seçimə hələ də tətbiq olunan və canlı öhdəlikləri qoruyan dəstəklənən keçidləri tələb edir; əks halda dəyişiklik dəsti qüvvədən düşür. Qovşaq buraxılışı nəticədə yaranan seçimi icra edə bilmirsə, bloku icra etməzdən əvvəl dayanır.
 
 ## Status, Konsensus və Şəbəkə Telemetriyası {#status-consensus-and-network-telemetry}
 

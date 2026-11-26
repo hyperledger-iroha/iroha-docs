@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK አጋዥ ሥልጠናዎች {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift እና iOS](/am/guide/tutorials/swift.md)
 4. የተሟላ የደንበኛ ማመልከቻ ማጣቀሻ ሲፈልጉ [ናሙና መተግበሪያዎች](/am/guide/tutorials/sample-apps.md) ን ይገምግሙ።
 5. በኪስ ቦርሳ የተደገፉ የድምጽ/ቪዲዮ ስብሰባዎችን ወደ እራስዎ መተግበሪያ ማከል ሲፈልጉ [መክተት Kaigi](/am/guide/tutorials/kaigi.md) ን ይጠቀሙ።
-6. እንደገና ጥቅም ላይ ሊውሉ የሚችሉ Kotodama የምንጭ ቤተ-መጻሕፍት በሰንሰለት ላይ በተሰኩ የመመዝገቢያ ጥገኞች ሲፈልጉ [Musubi ጥቅሎች](/am/guide/tutorials/musubi.md) ይጠቀሙ።
+6. ኮንትራቶችን ለመጻፍ [የKotodama ቋንቋ ጉብኝት](/am/guide/tutorials/kotodama.md)ን ይጀምሩ፤ ከዚያም በሰንሰለት ላይ ካለው መዝገብ የተሰኩ ጥገኝነቶች ላሏቸው እንደገና ጥቅም ላይ ሊውሉ የሚችሉ የKotodama ምንጭ ቤተ-መጻሕፍት [የMusubi ጥቅሎችን](/am/guide/tutorials/musubi.md) ይጠቀሙ።
 
 ## ናሙናዎች {#samples}
 

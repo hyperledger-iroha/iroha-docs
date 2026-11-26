@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii هو بوابة HTTP وSSE وWebSocket لـIroha 3. يقدّم واجها�
 قواعد البروتوكول الحالية هي:
 
 - تنسيق الباينري الموحد للبروتوكول هو Norito
-- تدعم نقاط نهاية عديدة أيضًا JSON عند إرسال `Accept: application/json`
+- تجيب نقاط النهاية التي توفر كلا التمثيلين بصيغة JSON عندما لا يحتوي الطلب على ترويسة `Accept` أو يحتوي فقط على نطاقات `*/*` أو `application/*` بجودة غير صفرية؛ أرسل `Accept: application/x-norito` للحصول على Norito
 - يتم عرض المقاييس بتنسيق بروميثيوس
 
 للحصول على تفاصيل التنسيق، والتفاوض على المحتوى، وأعلام التخطيط، وتجميعات التشفير للمخطط، وإرشادات Norito RPC، راجع [Norito مرجع](/ar/reference/norito.md).
@@ -31,7 +31,7 @@ Torii هو بوابة HTTP وSSE وWebSocket لـIroha 3. يقدّم واجها�
 | `GET /readyz` | نص | جاهز عندما يكون قبول الإجماع وحفظ بيانات المنارة متاحين؛ `503` أثناء بدء التشغيل الطارئ بنمط Fast أو عندما لا يستطيع جسر ISO 20022 المُعدّ حفظ سجلات التدقيق |
 | `GET /health` | نص | حيوية Torii؛ يعيد `Healthy` |
 | `GET /v1/api/version` | نص | إصدار صيغة النقل القياسية للكتلة الموقعة؛ `503` قبل التكوين الأولي |
-| `GET /status`                    | Norito أو JSON |حالة تشخيصية عالية المستوى؛ طلب JSON صراحة|
+| `GET /status` | Norito أو JSON | حالة تشخيصية عالية المستوى |
 | `GET /metrics` | Prometheus | نقطة نهاية جمع مقاييس Prometheus |
 | `GET /v1/schema`                 | JSON           |عرض بيانات نقطة الوقت في مخطط نموذج البيانات يتم تقديمه بواسطة العقدة عند تمكينه|
 | `GET /openapi.json` | JSON | عقد OpenAPI المحفوظ في المستودع، مقتصرًا على مسارات الكتالوج في هذا البناء |
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 | `GET /v1/runtime/abi/active`              | JSON           |وصف بيئة تنفيذ البرمجيات النشطة ABI|
 | `GET /v1/runtime/abi/hash`                | JSON           |بيئة تنفيذ البرمجيات النشطة ABI التجزئة التشفيرية|
 | `GET /v1/runtime/metrics`                 | JSON           |عرض بيانات نقطة زمنية لمقاييس بيئة تنفيذ البرمجيات|
-| `GET /v1/runtime/upgrades`                |JSON|قائمة ترقية بيئة تنفيذ البرمجيات|
+| `GET /v1/runtime/upgrades` | JSON | اختيار بيئة التشغيل المثبّت في السجل، واللجنة التي تُصدر الإقرارات، ومجموعات التغييرات المسجّلة |
 | `POST /v1/runtime/upgrades/propose` | JSON | صياغة مقترح برلمان SORA الذي يجدول مجموعة تغييرات لبيئة التشغيل |
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | توقيع إقرار هذه العقدة لمجموعة تغييرات مجدولة |
 | `GET /v1/runtime/release` | JSON | بصمة إصدار هذه العقدة، وما إذا كانت تنفّذ اختيارات بيئة التشغيل المثبتة والمجدولة |
 | `GET /v1/runtime/containments` | JSON | حالات الاحتواء الطارئة المسجلة لتعريفات بيئة التشغيل |
 | `POST /v1/runtime/upgrades/cancel/{id}` | JSON | صياغة مقترح برلمان SORA الذي يسحب مجموعة تغييرات مجدولة |
+
+تُعيد مسارات الاقتراح والإلغاء والإقرار تعليمات ليوقّعها المشغّل ويرسلها؛ ولا تنفّذ الحوكمة بنفسها. لا تُفعَّل مجموعة التغييرات المجدولة عند ارتفاع سريانها إلا إذا أصدر كل عضو في اللجنة إقراره للجنة الحالية وانقضت فترة الإشعار وفق الزمن المثبّت في السجل؛ وإلا فإنها تسقط ولا تُطبَّق أبدًا. يسري الاحتواء الطارئ في الكتلة التالية لتثبيت تفويضه. ويمكنه إغلاق القبول مع الإبقاء على إكمال محدود النطاق بدقة.
 
 ## عائلات مسارات التطبيقات وSORA Nexus {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 | `/v1/operator/*`, `/v1/mcp`                                               |مصادقة المشغل والجسر الأصلي MCP JSON-RPC|
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | التسجيل في KAGEMUSHA وقراءات نهائية المحافظ، واتفاقيات إعادة الشراء، وبيانات مساحات البيانات، و[أدوات RAM-LFE المساعدة](/ar/blockchain/ram-lfe.md#torii-routes) |
 | `/v1/kaigi/*`، `/v1/webhooks/*`، `/v1/notify/*`، `/v1/telemetry/*`        |التعاون، واجهة الويب هوك، إشعارات الدفع، وتكاملات القياس عن بُعد الحي|
+
+## استعلامات المجموعات {#collection-queries}
+
+تتشارك هذه المجموعات لغة استعلام واحدة وحاوية صفحات واحدة. حيثما توجد الطريقتان، يتشارك `GET` و`POST …/query` دلالات الاستعلام نفسها، ولا يقبل `aggregate` إلا `POST`. بالنسبة إلى اتفاقيات إعادة الشراء، يتطلب `POST` توقيعًا معياريًا للحساب، بينما يسمح `GET` بالقراءات غير الموقّعة:
+
+| المجموعة | القائمة | الاستعلام |
+| --- | --- | --- |
+| النطاقات | `GET /v1/domains` | `POST /v1/domains/query` |
+|الحسابات |`GET /v1/accounts` |`POST /v1/accounts/query` |
+|تعريفات الأصول |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| دفعات RWA | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| أرصدة الحساب | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+|أصحاب الأصول |`GET /v1/assets/{definition_id}/holders` |`POST /v1/assets/{definition_id}/holders/query` |
+| حركات الأصول | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|المعاملات | — |`POST /v1/transactions/query` |
+| معاملات الحساب | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+| اتفاقيات إعادة الشراء | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| أذونات الحساب | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+|خطط الاشتراك |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+|الاشتراكات |`GET /v1/subscriptions` |`POST /v1/subscriptions/query` |
+| البيانات الفنية لـ UAID | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|تحركات الحساب |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+| نشاط العقود | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+|أحداث العقد |`GET /v1/contracts/events` |`POST /v1/contracts/events/query` |
+| السندات | `GET /v1/bonds` | — |
+| استحقاقات السندات | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+تأخذ الطلبات `filter` (على سبيل المثال `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`) و`sort` (`-quantity,id`، بحد أقصى 8 مفاتيح) و`select` (بحد أقصى 64 حقلًا) و`limit` و`cursor` و`include_total`. تحتوي الصفحات على `items` و`next_cursor` إلزامي (رمز غير فارغ أو `null`)، ولا تحتوي على `total` إلا عند طلبه. تُرفض المعلمات وأعضاء المتن غير المعروفة بالخطأ `invalid_query`.
+
+تحتوي صفوف الأذونات على `name` و`payload`، بما في ذلك المنح المباشرة والموروثة من الأدوار. تحتوي خطط الاشتراك على `id` و`provider` و`billing` و`pricing`. الاشتراكات صفوف مسطحة تحتوي على `id` و`owned_by` و`status` بأحرف صغيرة وحقول حالتها و`invoice` و`plan`. توجد سجلات البيانات الفنية لـ UAID في `items`؛ ويحدد UAID نطاق المسار والمؤشر.
+
+المعاملات ومعاملات الحساب وحركات الحساب وحركات الأصول ونشاط العقود وأحداث العقود هي مجموعات سجل تاريخي. تأتي صفوفها من الأحدث إلى الأقدم، وترفض الفرز المخصص و`include_total=true` والتجميع. لكل صفحة ميزانية مسح محدودة، لذا يمكن أن تكون قصيرة أو فارغة مع حملها استمرارًا؛ تتبّع `next_cursor` حتى يصبح `null`.
+
+تستخدم موجزات Explorer `GET /v1/explorer/{collection}` و`POST /v1/explorer/{collection}/query` مع عناصر التحكم نفسها `filter` و`select` و`limit` و`cursor` وحاوية الصفحات نفسها. الموجزات هي `accounts`، `domains`، `asset-definitions`، `assets`، `nfts`، `rwas`، `blocks`، `transactions`، `transactions/latest`، `instructions` و`instructions/latest`. حدها الافتراضي 25 وحدها الأقصى 100. تحافظ على ترتيب ثابت يحدده الخادم، لذا يُرفض الفرز المخصص و`include_total=true` والتجميع. تقبل فلاتر العضوية الاصطناعية مساواة نصية واحدة في العطف الخارجي: `domain` و`with_asset` للحسابات، و`domain` لـ NFTs وRWAs، و`asset_id` للمعاملات، و`account` أو `asset_id` للتعليمات.
+
+راجع [استعلام حالة دفتر السجل](/ar/cookbook/query-ledger-state.md) للاطلاع على أمثلة، و[عقد استعلامات المجموعات](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) للاطلاع على حقول كل مجموعة.
 
 ## مصادقة الحساب، الرؤية، ومؤشرات المستعرض {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO ٢٠٠٢٢ المسارات تطبق فحصين مستقلين. يجب عل�
 
 تستخدم مجموعات المستكشف الست المدعومة عالميًا مؤشرات مجموعة مفاتيح base64url بمعيار بروتوكول واحد غير شفافة. الحد الافتراضي للصفحة هو 25، والحد الأقصى هو 100، وتفحص الصفحة الواحدة ما يصل إلى 512 مفتاحًا مرشحًا كحد أقصى. كل مؤشر مرتبط بمجموعته، الفلاتر، مفتاح البروتوكول الموحد الأخير، وقيمة هضم تشفير مجموعة المسارات المرئية للمتصل، لذلك لا يمكن إعادة تشغيله على استعلام آخر أو بعد تغير رؤية المتصل.
 
-مؤشرات التاريخ للكتل والمعاملات وأحدث المعاملات والتعليمات وأحدث التعليمات تثبت أيضًا ارتفاع عرض البيانات في نقطة زمنية نهائية والهاش التشفيري للكتلة. تعرض الاستجابات `pagination.limit`، `pagination.snapshot_height`، `pagination.snapshot_hash`، `pagination.next_cursor`، و `pagination.has_more`. مؤشر لمسار آخر أو مجموعة مرشحات، قيمة ملخص تشفيرية للرؤية تم تغييرها، أو عرض بيانات لحظة زمنية لم يعد بإمكان العقدة التحقق منه يفشل مغلقًا. يظل فحص التاريخ داخل تصريح قبول الاستعلام Torii بينما يعمل العامل المانِع.
+تثبّت مؤشرات سجل الكتل والمعاملات وأحدث المعاملات والتعليمات وأحدث التعليمات أيضًا ارتفاع اللقطة المثبّتة في السجل وتجزئة الكتلة. تستخدم الاستجابات حاوية الصفحات المشتركة: `items` و`next_cursor` إلزامي تكون قيمته `null` عند اكتمال المسح. تبقى إحداثيات اللقطة داخل المؤشر الغامض. ويُرفض رفضًا آمنًا كل مؤشر يخص مسارًا أو مجموعة فلاتر أخرى، أو ملخص رؤية تغيّر، أو لقطة لم تعد العقدة قادرة على التحقق منها. يظل مسح السجل التاريخي ضمن تصريح قبول الاستعلامات في Torii أثناء تشغيل العامل الحاجب.
 
-تبث تدفقات WebSocket الخاصة بـExplorer ملخصات مصفّاة وتعيد حساب نطاق الرؤية مع تغيّر أذونات دفتر السجل. يختلف المسار الأصلي `GET /v1/blocks/stream`: فهو يبث كتلًا موقّعة كاملة، ويتطلب `CanReadAllLedgerData` أثناء المصافحة، ويغلق الاتصال إذا أُلغي هذا الإذن لاحقًا. لا تستخدم البث الأصلي لمستكشف مقيّد بمساحات البيانات.
+تُصدر تدفقات WebSocket الخاصة بـ Explorer ملخصات مفلترة وتعيد حساب نطاق الرؤية كلما تغيّرت أذونات دفتر السجل: فقدان وصول كان قائمًا عند القبول يغلق الموجز، وإلغاء منحة لمساحة بيانات اكتُسبت لاحقًا يضيّق المخرجات اللاحقة. تنتهي تدفقات الأحداث مثل `GET /v1/events/sse` بمجرد أن يفقد القارئ أي نطاق مساحة بيانات رصده التدفق. أما المسار الأصلي `GET /v1/blocks/stream` فمختلف: إذ يُصدر كتلًا موقّعة كاملة، ويتطلب `CanReadAllLedgerData` أثناء المصافحة، ويُغلق إذا أُلغي ذلك الإذن لاحقًا. لا تستخدم التدفق الأصلي لمستكشف مقيّد بنطاق مساحات بيانات.
 
 ## ISO جسر 20022 {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 
 ## JSON مقابل Norito {#json-vs-norito}
 
-تعيد عدة نقاط نهاية للمشغّل بيانات Norito افتراضيًا. عندما تدعم نقطة النهاية JSON، أرسل:
+تجيب نقاط النهاية التي توفر كلا التمثيلين، مثل `/status` و`/v1/sumeragi/status`، بصيغة JSON عندما لا يحتوي الطلب على ترويسة `Accept` أو يحتوي فقط على نطاقات `*/*` أو `application/*` بجودة غير صفرية. اطلب Norito صراحةً:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-هذا مفيد بشكل خاص لـ:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-عندما تقبل نقطة نهاية بيانات Norito ذات أنواع محددة أو تعيدها مباشرة، استخدم `application/x-norito` كنوع المحتوى أو القيمة المفضلة لـ`Accept`. راجع [Norito](/ar/reference/norito.md#torii-and-norito-rpc) لتفاصيل النقل.
+ترفض نقطة النهاية التي تُنتج تمثيلًا واحدًا فقط قيمة `Accept` التي تستبعده بالرمز `406`. عندما تقبل نقطة النهاية Norito محدد النوع مباشرة، استخدم `application/x-norito` نوعًا لمحتوى الطلب. راجع [Norito](/ar/reference/norito.md#torii-and-norito-rpc) للاطلاع على تفاصيل النقل.
 
 ## ملفات التعقب عن بعد {#telemetry-profiles}
 

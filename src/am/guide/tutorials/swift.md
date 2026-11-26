@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 የልቀት ግንባታዎች `dist/NoritoBridge.xcframework`ን በ`make bridge-xcframework` ያመነጫሉ፤ ይህ `SOURCE_DATE_EPOCH`፣ `NORITO_BRIDGE_OUT_DIR`፣ `NORITO_BRIDGE_BUILD_DIR`፣ `NORITO_BRIDGE_ARCHIVE_OUTPUT` እና `MOBILE_SDK_CARGO_LOCKFILE` ይፈልጋል። `IrohaSwift/Package.swift` ድልድዩን እንደ `../dist/NoritoBridge.xcframework` ይጠቅሳል።
+
+በምትኩ የታተመ ድልድይ ለመጠቀም፣ SwiftPM ጥቅሉን ከመፍታቱ በፊት ተዛማጁን የ`NoritoBridge` ማህደር በተጠቃሚው አረጋጋጭ ይጫኑ። የሚያመርተውን ኮሚት ወይም ትክክለኛውን ሜካኒካዊ የፒን ልጅ ኮሚት ንጹህ ቅጂ፣ የዚያን ቅጂ `Cargo.lock` ውጫዊ ተነባቢ-ብቻ ቅጂ፣ Python 3.10+ እና የApple የትዕዛዝ መስመር መሣሪያዎችን ይፈልጋል፤ የአምራቹን የRust መሣሪያ ሰንሰለት ግን አይፈልግም። የማህደሩን SHA-256 እና ሙሉውን የሚያመርተውን ኮሚት ከማውረዱ ራሱ ሳይሆን ለብቻው ትክክለኛነቱ ከተረጋገጠ የልቀት ማስረጃ ይውሰዱ፦
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` የጥቅሉን እና የማህደሩን ስሪት ያዘጋጃል። የመጀመሪያው የተፈረመ ይፋዊ ልቀት ገና አልተዋወቀም። [የNoritoBridge የተጠቃሚ ጭነት](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation)ን ይመልከቱ።
 
 ## ፈጣን ጅምር {#quickstart}
 
@@ -172,6 +187,7 @@ let session = try ConnectSession(
 ## የምንጭ ማጣቀሻዎች {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

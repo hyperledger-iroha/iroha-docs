@@ -3,9 +3,11 @@
 Iroha queries read ledger state without mutating it. The current data model exposes two broad query shapes:
 
 - **singular queries**, which return one object or one value
-- **iterable queries**, which return a stream or collection and can be combined with filtering, sorting, projection, and pagination where the query type supports it
+- **iterable queries**, which return batches of whole items
 
 Use SDK typed builders or the CLI instead of constructing query envelopes by hand. The names below are the current query types exposed by `iroha_data_model::query`.
+
+For application listings, use [Torii collection queries](/cookbook/query-ledger-state.md), which provide filtering, sorting, selected fields, aggregates, and cursor paging. Signed `POST /v1/query` admits singular queries and ten iterable starts. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1`, and `FindAssetEscrowsByAssetDefinitionV1` require ephemeral cursor mode, which returns the first batch without a continuation. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1`, and `FindAssetFiLinkV1` also admit stored cursors. All ten require the match-all predicate, bounded counting, a zero offset, and no metadata sorting. Torii refuses every other iterable shape with HTTP 400 `query_validation_failed` and a message that starts with `signed_query_shape_not_admitted`, names the query, and lists the collection endpoints. The catalog below also covers queries used by on-chain execution; a query's presence here does not mean signed `/v1/query` admits it.
 
 ## Runtime and Configuration
 
@@ -111,4 +113,4 @@ Escrow queries inspect the records created by [native asset escrow ISIs](/blockc
 
 ## Filtering and Pagination
 
-Iterable queries can expose predicate and selector support. Use query-specific typed filters from the SDK so the filter input matches the query output type. For large result sets, use query parameters such as cursor and limit instead of fetching every row at once.
+Use the collection SDK builders or the CLI `list` commands to filter, sort, select fields, and follow listing cursors. Signed iterable queries return whole items: their selector has one data-free layout and never projects. The JSON authoring envelope rejects unknown parameters, including `ids_projection`, `lane_id`, and `dsid`. A stored cursor lives only in the Torii process that served the first request, so send each continuation to that same instance until no cursor remains; after a restart or failover, start the query again.

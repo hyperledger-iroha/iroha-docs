@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 在此,您可以找到所有与 Iroha 有关的实体的定义.
 
 - [对等节点](#peer)
+- [数据空间](#data-space)
+- [通道](#lane)
 - [资产](#asset)
 - [拜占庭的故障耐受性 (BFT) ](#byzantine-fault-tolerance-bft)
 - [Iroha 组件](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 其他区块链可能与节点或验证符相同的概念.
 
 一个对等节点可以是其主机系统上的过程. 它也可以包含在一个 Docker 容器和 Kubernetes 子中.
+
+## 数据空间 {#data-space}
+
+数据空间是 SORA Nexus 中承载机构或应用的状态、权限、治理、隐私与访问策略以及应用程序的环境。它由 `DataSpaceId` 标识，并由数据空间目录（`[[nexus.dataspace_catalog]]`）定义。通道引用数据空间目录条目，但从不创建这些条目。
+
+数据空间与其[通道](#lane)是不同的概念：多个通道可以服务于同一个数据空间，而添加通道并不会创建数据空间。例如，[默认 SORA Nexus 配置](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml)将 `core`、`governance` 和 `zk` 通道分配给 `universal` 数据空间。
+
+独立签名的数据空间根是一个单独的执行边界，拥有自己的已签名创世、状态、共识实例和本地最终性。数据空间目录条目本身并不会创建这样的根。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
+
+## 通道 {#lane}
+
+通道是[数据空间](#data-space)的一种路由、分发和认证机制。通道目录（`[[nexus.lane_catalog]]`）定义通道。在每个通道的 `LaneConfig` 中，`id` 是其 `LaneId`，`dataspace_id` 是其所属数据空间的 `DataSpaceId`。即使在每个数据空间只有一个通道的部署中，这两个标识符也不可互换。
+
+全局链直接对通道 `0` 进行排序；其他活跃的公共通道认证有序批次，由全局链合并这些批次并针对共享状态执行。通道证书不会改变状态，也不构成状态最终性。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
 
 ## 资产 {#asset}
 

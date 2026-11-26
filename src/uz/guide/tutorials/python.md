@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: b862cfaa66da6dee6a0f9e057f42928270ed1738945b524ef4782ffb7e489f1d
+translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1240,7 +1240,37 @@ operator_client = create_torii_client(
 )
 ```
 
-Ish vaqti yangilanish yo'llari operator tomonidan tasdiqlangan ko'rsatma quruvchilardir. Muvaffaqiyatli taklif qilish, faollashtirish yoki bekor qilish javob qaytaradi `tx_instructions`; u yangilanishni amalga oshirmaydi. Ushbu paketni normal imzolangan tranzaksiya va boshqaruv yo'li orqali taqdim eting. Python pinning usullari `propose_runtime_upgrade`, `activate_runtime_upgrade` va `cancel_runtime_upgrade` hozirda mijozning `OperatorSigningContext` iltimosini qo'llash o'rniga oddiy so'rovlarni beradilar, shuning uchun ushbu dars ularni ishchi operator oqimi sifatida taqdim etmaydi.
+Tarmoq o‘z bajarish muhitini SORA Parlamenti rejalashtiradigan o‘zgarishlar to‘plamlari orqali o‘zgartiradi. Mijoz bu operator so‘rovlarini o‘zining `OperatorSigningContext` bilan imzolaydi. Ro‘yxat va reliz chaqiruvlari hisobotlar qaytaradi. Taklif qilish, bekor qilish va attestatsiya chaqiruvlari faqat ko‘rsatmalar loyihasini tayyorlaydi: qaytarilgan `tx_instructions` ni alohida tranzaksiyada imzolang va yuboring.
+
+```python
+import json
+from pathlib import Path
+
+# The committed selection, its validator committee, and every recorded change set.
+upgrades = operator_client.list_runtime_upgrades_typed()
+print(upgrades.selection_id_hex, len(upgrades.committee), len(upgrades.items))
+# The node's release and whether it executes each committed or scheduled selection.
+print(operator_client.get_runtime_release())
+
+# The predecessor is the selection projected for this change set's effective
+# height. The proposal supplies endorsements separately (an empty list when the
+# root has no provenance policy).
+change_set = json.loads(Path("change-set.json").read_text())
+endorsements = json.loads(Path("endorsements.json").read_text())
+proposal = operator_client.propose_runtime_upgrade_typed(change_set, endorsements)
+print(proposal.tx_instructions)
+
+# For a scheduled change set: draft its withdrawal, or have this node sign its
+# support with its own validator key.
+scheduled = next(
+    (item for item in upgrades.items if item.status.kind == "Scheduled"), None
+)
+if scheduled is not None:
+    cancellation = operator_client.cancel_runtime_upgrade_typed(scheduled.id_hex)
+    attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
+```
+
+Operator imzosi zanjirda hech qanday ruxsat bermaydi. Taklif tranzaksiyasi `CanProposeRuntimeChangeSet` ni talab qiladi, uning ogohlantirish muddatini esa qayd etilgan `runtime_upgrade_policy_v1` belgilaydi. Ma’qullangan taklif uchun qayd etilgan `runtime_provenance_policy_v1` ko‘rsatgan ishonchli imzolovchilar chegarasi kerak. Har bir taklif uchun ma’qullashlarni majburiy qilish, shuningdek, ma’qullangan taklif ko‘rsatmasini faollashtirish va bazaviy taklifni cheklashni talab qiladi. Tugun faqat o‘z relizi bajaradigan voris tanlovni va faqat uning kaliti qo‘mita a’zosi bo‘lgan paytdagina attestatsiya qiladi. Faollashtirish chaqiruvi yo‘q. Kuchga kirish balandligida faollashtirish butun joriy qo‘mitadan yaroqli attestatsiyalarni, ogohlantirish muddati o‘tganini hamda joriy tanlovga hali ham taalluqli va amaldagi majburiyatlarni saqlaydigan qo‘llab-quvvatlanadigan o‘tishlarni talab qiladi; aks holda o‘zgarishlar to‘plami bekor bo‘ladi. Agar tugunning relizi natijaviy tanlovni bajara olmasa, tugun blokni bajarishdan oldin to‘xtaydi.
 
 ## Status, konsensus va tarmoq telemetriyasi {#status-consensus-and-network-telemetry}
 

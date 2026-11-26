@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/sora-nexus-services.md
-translation_source_hash: dff2584fd47d6e1426ec18aca2d2003a7fdca4b9882296de484418f8c17806fe
+translation_source_hash: b54408e1b08d23267d776f27b0884ce246aaad79fc0e8cd44672d18a9f7dc607
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -98,7 +98,7 @@ Aitai — прикладной коридор SORA Nexus для расчётов
 | `OpenEscrowDispute`, `ResolveEscrowDispute`                                                                                                                                |Внесение споров и разрешение в судебном стиле.|
 | `FindAssetEscrowById`, `FindAssetEscrowsBySeller`, `FindAssetEscrowsByBuyer`, `FindAssetEscrowsByStatus` |Страницы статуса приложений, задачи согласования и инструменты поддержки.|
 | `EscrowEventFilter` |Просматривайте прозрачные подписки эскроу по идентификатору эскроу, продавцу, покупателю, статусу или типу события.|
-|Kotodama `escrow_open_offer`, `escrow_accept`, `escrow_mark_payment_sent`, `escrow_release`, `escrow_cancel`, `escrow_open_dispute`, `escrow_resolve_dispute`| Kotodama вызовы контрактов поддерживаются V1 системными вызовами условного депонирования. |
+| Kotodama `ledger::escrow::open_offer`, `ledger::escrow::accept`, `ledger::escrow::mark_payment_sent`, `ledger::escrow::release`, `ledger::escrow::cancel`, `ledger::escrow::open_dispute`, `ledger::escrow::resolve_dispute` | Вызовы контрактов Kotodama на основе системных вызовов эскроу V1. |
 
 Для общественного Taira или Minamoto использования относитесь к внецепочечному платежному каналу и любому поддерживающему или судебному процессу как к политике приложения. Iroha записывает состояние хранения, события жизненного цикла, криптографические хэши доказательств и окончательное перемещение активов; само по себе оно не проверяет расчет фиатных финансовых транзакций.
 

@@ -1,15 +1,15 @@
 ---
 translation_locale: am
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # የመልቀቂያ ዝግጁነት {#release-readiness}
 
-የ Iroha መተግበሪያን ወይም የአውታረ መረብ ለውጥን ከማስተዋወቅዎ በፊት ተገቢውን አደጋ ሊያጋልጥ በሚችል ትንሽ አካባቢ ያለውን ባህሪ ያረጋግጡ እና ከዚያ ሆን ብለው በጋራ ቴስትኔት እና የምርት በሮች ውስጥ ይሂዱ።
+የIroha መተግበሪያን ወይም የአውታረ መረብ ለውጥን ከማስተዋወቅዎ በፊት ተገቢውን አደጋ ሊያጋልጥ በሚችል በጣም ትንሽ አካባቢ ውስጥ ይሞክሩት። የአካባቢ አውታረ መረብ፣ የሪግሬሽን፣ የጋራ የሙከራ አውታረ መረብ፣ የልምምድ እና የጽናት ሩጫዎች ምርመራዎች ናቸው እንጂ የማሰማራት ቅድመ ሁኔታዎች አይደሉም፦ የIroha አውታረ መረብ ልቀት ሙሉ የሪግሬሽን ሩጫ፣ የባለአራት-አረጋጋጭ ልምምድ ወይም እንደ 24 ሰዓት ሙከራ ያለ የተወሰነ ቆይታ ያለው የስህተት ሩጫ አይፈልግም። ከተፈረመ ምንጭ ያሰማሩ፤ የአርቲፋክቱን ጥበቃም ይጠብቁ፤ የማሰማራቱ የሥራ ሂደት አሁንም የቅድመ-በረራ፣ የተረጋገጠ የማስነሻ፣ የመጨረሻነት እና የዝግጁነት ፍተሻዎቹን ያሂዳል። የተሰካውን [የTaira ልቀት ዝግጅት ውል](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ይመልከቱ።
 
-## Localnet በር {#localnet-gate}
+## አማራጭ የአካባቢ አውታረ መረብ ምርመራዎች {#localnet-gate}
 
 - ተመሳሳይ Iroha ትራክ እና በጣም ቅርብ በሆነው ተግባራዊ አረጋጋጭ ብዛት ሊጣል የሚችል የአካባቢ አውታረ መረብ ያስጀምሩ።
 - ለግብይት ግንበኞች፣ ለጥያቄ ትንተና፣ ላለመቀበል አያያዝ እና ለማዋቀር ጭነት የክፍል ሙከራዎችን ያሂዱ።
@@ -18,7 +18,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment
 
 [አስጀምር Iroha 3](/am/get-started/launch-iroha.md) እና [SDK አጋዥ ሥልጠናዎች](/am/guide/tutorials/) ተመልከት።
 
-## የተጋራ የቴስትኔት በር {#shared-testnet-gate}
+## አማራጭ የጋራ የሙከራ አውታረ መረብ ምርመራዎች {#shared-testnet-gate}
 
 - ለ የመጨረሻ ነጥብ ባህሪ፣ ክፍያዎች፣ የመለያ የገንዘብ ድጋፍ፣ መዘግየት እና የአሠራር ልምምዶች Taira ወይም ሌላ የጋራ የሙከራ መረብ ይጠቀሙ።
 - ተራ የሙከራ ሩጫዎች በአውታረ መረብ ተገኝነት ላይ የተመሰረቱ እንዳይሆኑ ወይም የቴስትኔት ገንዘቦችን እንዳያወጡ የቀጥታ ቴስትኔት መርጦ መግባትን ይቀጥሉ።
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment
 
 [በ SORA Nexus ላይ ይገንቡ፦ Taira እና Minamoto](/am/get-started/sora-nexus-dataspaces.md) ይመልከቱ።
 
-## ዋና መረብ ወይም ፕሮዳክሽን በር {#mainnet-or-production-gate}
+## የዋናው አውታረ መረብ ወይም የምርት ማሰማራት {#mainnet-or-production-gate}
 
 - የተለየ የምርት ምስጠራ ፈራሚዎችን፣ የገንዘብ ድጋፍን፣ ጎራዎችን እና የማዋቀር መንገዶችን ይጠቀሙ። የቴስትኔት ቁልፎችን ወይም የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ግምቶችን አያስተዋውቁ።
-- የሚፈለጉትን የመስቀል-SDK ሁኔታዎችን በ[የተኳኋኝነት ማትሪክስ](/am/reference/compatibility-matrix.md) ያረጋግጡ። በማሰማራቱ ጥቅም ላይ የሚውለውን ትክክለኛውን CLI፣ የአውታረ መረብ አቻ ሁለትዮሽ፣ ውቅር እና የአውታረ መረብ ልቀትን በተናጠል ይሰኩ እና ይሞክሩ።
+- በማሰማራቱ ጥቅም ላይ የሚውሉትን ትክክለኛ CLI፣ የአቻ ባይነሪ፣ ውቅር እና የተፈረመ ምንጭ ይሰኩ። ለአማራጭ የSDK-ተሻጋሪ ምርመራዎች [የተኳሃኝነት ማትሪክስ](/am/reference/compatibility-matrix.md) ይጠቀሙ።
 - ከመልቀቅ መስኮቱ በፊት ፈቃዶችን፣ የክፍያ ስፖንሰርሺፕን፣ የዋጋ ገደቦችን፣ ክትትልን፣ የመጠባበቂያ ሁኔታን እና የመመለሻ መስፈርቶችን ይገምግሙ።
 - ከፍተኛ ተጽዕኖ ላላቸው የመጻፍ ክዋኔዎች የተጻፈ የግብይት ወይም የፍልሰት እቅድ ያስፈልግ።
 

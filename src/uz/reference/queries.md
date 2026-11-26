@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha so‘rovlari reyestr holatini o‘zgartirmasdan o‘qiydi. Joriy ma’lumot modeli ikki keng so‘rov shaklini taqdim etadi:
 
 - bir obyekt yoki bitta qiymatni qaytaradigan yagona so‘rovlar
-- iterable so‘rovlar, ular oqim yoki to‘plamni qaytaradi va agar so‘rov turi qo‘llab-quvvatlasa filtratsiya, saralash, projektsiya va sahifalash bilan birlashtirilishi mumkin
+- **iteratsiyali so‘rovlar**, ular to‘liq elementlardan iborat paketlarni qaytaradi
 
 SDK tipidagi quruvchilar yoki CLI dan foydalaning, so‘rov ma’lumotlari konteynerlarini qo‘lda qurish o‘rniga. Quyida keltirilgan nomlar `iroha_data_model::query` tomonidan taqdim etilgan joriy so‘rov turlari hisoblanadi.
+
+Ilova ro‘yxatlari uchun filtrlash, saralash, tanlangan maydonlar, agregatlar va kursor bo‘yicha sahifalashni ta’minlaydigan [Torii to‘plam so‘rovlari](/uz/cookbook/query-ledger-state.md) dan foydalaning. Imzolangan `POST /v1/query` yagona so‘rovlarni va o‘nta iteratsiyali so‘rov boshlanishini qabul qiladi. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` va `FindAssetEscrowsByAssetDefinitionV1` vaqtinchalik kursor rejimini talab qiladi; bu rejim birinchi paketni davomsiz qaytaradi. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` va `FindAssetFiLinkV1` saqlanadigan kursorlarni ham qabul qiladi. O‘ntasining hammasi barchasiga mos keluvchi predikatni, cheklangan sanashni, nol siljishni va metama’lumot bo‘yicha saralash yo‘qligini talab qiladi. Torii boshqa har qanday iteratsiyali shaklni HTTP 400 `query_validation_failed` va `signed_query_shape_not_admitted` bilan boshlanadigan, so‘rov nomini ko‘rsatadigan hamda to‘plam oxirgi nuqtalarini sanab o‘tadigan xabar bilan rad etadi. Quyidagi katalog zanjirdagi bajarilishda ishlatiladigan so‘rovlarni ham qamrab oladi; so‘rovning bu yerda mavjudligi imzolangan `/v1/query` uni qabul qilishini anglatmaydi.
 
 ## dasturiy ta'minotni bajarish muhiti va sozlamalar {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Eskrou so‘rovlari [mahalliy aktiv eskrousi ISIs](/uz/blockchain/escrow.md) tom
 
 ## Filtrlash va sahifalash {#filtering-and-pagination}
 
-Takrorlanuvchi so‘rovlar predikat va selektor qo‘llab-quvvatlashini ko‘rsatishi mumkin. Filtrlash kirishi so‘rov natijasining turiga mos kelishi uchun SDK dan so‘rovga xos turdagi filtrlardan foydalaning. Katta natija to‘plamlari uchun har bir qatorni bir vaqtning o‘zida olish o‘rniga kursor va limit kabi so‘rov parametrlaridan foydalaning.
+Filtrlash, saralash, maydonlarni tanlash va ro‘yxat kursorlariga amal qilish uchun to‘plam SDK quruvchilaridan yoki CLI `list` buyruqlaridan foydalaning. Imzolangan iteratsiyali so‘rovlar to‘liq elementlarni qaytaradi: ularning selektori ma’lumotsiz yagona tuzilishga ega va hech qachon proyeksiya qilmaydi. JSON muallif konverti noma’lum parametrlarni, jumladan `ids_projection`, `lane_id` va `dsid` ni rad etadi. Saqlangan kursor faqat birinchi so‘rovga xizmat ko‘rsatgan Torii jarayonida yashaydi, shuning uchun kursor qolmaguncha har bir davom so‘rovini o‘sha nusxaga yuboring; qayta ishga tushirish yoki zaxiraga o‘tishdan keyin so‘rovni qaytadan boshlang.

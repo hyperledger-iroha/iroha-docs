@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translator-llm+reviewed-delta
 ---
 # 啟動 Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+bing-translat
 
 我們在配有 6 個 vCPU 和 32 GiB RAM 記憶體的 VM 上建置套件，並用少量模擬交易完成測試。請根據工作負載及資料保留期限決定儲存容量。每個 Docker Engine 執行個體只使用一份套件，並保持回送介面上的 18080–18083 連接埠可用。
 
-[下載四節點驗證套件](/downloads/iroha-trade-poc.zip)。套件內含啟動指令碼、鎖定版本的相依套件清單，以及從同一固定版本的 Iroha 原始碼建置驗證節點和用戶端所使用的修補檔。在下載目錄中驗證壓縮檔的校驗碼，然後解壓縮。
+[下載四驗證節點套件](/downloads/iroha-trade-poc.zip)。套件包含啟動指令碼、鎖定版本的依賴項清單和兩個修補程式。套件從 Iroha 提交 `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` 建置其驗證節點和用戶端，每個驗證節點都執行該提交的 `irohad` 守護程序。此建置獨立於提交 `c8c872461e92f04325c350cdd952f4276e96f9dc`，後者是 [`iroha3d` 參考](/zh-hant/reference/iroha3d-cli.md)和本站其餘內容所記錄的版本。在下載檔案所在的目錄中，校驗並解壓縮該套件。
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

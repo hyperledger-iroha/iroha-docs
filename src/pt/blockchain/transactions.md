@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/transactions.md
-translation_source_hash: d9227effcdb4d54ac76f6288ba213de20f2574e1585e13b96a5202c44b69f3be
+translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -71,7 +71,7 @@ Iroha possui dois fluxos de trabalho de transações offline:
 - A assinatura offline cria uma transação assinada normal enquanto o dispositivo de assinatura está desconectado. A transação não é processada até que um cliente online envie o contêiner de dados assinado para Torii, portanto, ainda precisa do ID correto da cadeia, do principal de autorização, das permissões e das taxas, e tempo de vida da transação.
 - **Dinheiro offline Kagemusha** carrega valor em uma carteira cadastrada com proteção por hardware enquanto ela está online, permite pagamentos entre carteiras quando ambas estão offline e descarrega o valor restante para uma conta no registro quando a carteira volta a ficar online.
 
-Torii expõe uma única rota de mutação Kagemusha, `POST /v1/kagemusha/enrollment`. Ela aceita frames de cadastro `application/x-norito` autenticados pela conta e retorna respostas privadas que não devem ser armazenadas em cache. As rotas de leitura do SDK assinadas pela conta em `/v1/kagemusha/{scheme}/wallets/{wallet}/` retornam recibos de Load e evidências de finalização; elas não estão listadas em `/openapi.json`. O lado do registro nesse ciclo de vida usa transações assinadas comuns que contêm uma instrução `KagemushaWalletLedgerV1`:
+Torii expõe uma única rota de mutação Kagemusha, `POST /v1/kagemusha/enrollment`. Ela aceita quadros de cadastro `application/x-norito` autenticados pela conta e retorna respostas privadas que não devem ser armazenadas em cache. As rotas de leitura do SDK assinadas pela conta em `/v1/kagemusha/{scheme}/wallets/{wallet}/` retornam recibos de Load e evidências de finalização das operações Load e das tentativas de Activate e Unload do chamador; elas não estão listadas em `/openapi.json`. Uma resposta por si só não estabelece a finalização: o núcleo nativo da carteira, compartilhado pelos SDKs Swift e Android, verifica o certificado de confirmação do Sumeragi em relação à sua gênese e às suas épocas de validadores autenticadas de forma independente antes de usar uma Load ou confirmar uma tentativa. O lado do livro-razão nesse ciclo de vida usa transações assinadas comuns que contêm uma instrução `KagemushaWalletLedgerV1`:
 
 |Ação|Propósito|
 | --- | --- |
@@ -88,9 +88,11 @@ O fluxo típico é:
 3. Troque e verifique pagamentos entre carteiras localmente enquanto estiverem offline e persista o estado da carteira antes de confirmar cada transferência.
 4. Quando a carteira voltar a ficar online, envie sua solicitação Unload e aguarde a finalização definitiva.
 
-O Kagemusha não está qualificado para lançamento: continuam pendentes a qualificação monetária em operação real e o registro, a ativação e o pagamento de telefones em dispositivos físicos.
+Uma operação Send confirmada debita o pagador de forma permanente. Não há reembolso, cancelamento nem reversão por tempo limite; após a perda de uma confirmação de entrega, o pagador só pode apresentar novamente os mesmos bytes de Payment ao recebedor vinculado. Uma operação Receive torna o valor propriedade durável do recebedor, sem reconciliação nem liquidação posteriores. O recebedor pode gastá-lo adiante offline assim que sua prova de linhagem local alcançar o estado atual da carteira; essa prova não precisa de rede nem de contraparte. Um Payment canônico tem no máximo 10,034 bytes, independentemente do histórico de pagamentos. Controles regulatórios opcionais, como limites diários ou mensais e expiração de atestação, ficam desativados por padrão, e somente um controle habilitado pode exigir que uma carteira offline se reconecte.
 
-O livro-razão da blockchain não pode observar uma transferência offline conflitante até que o estado da nota retorne através do ciclo de vida online. Portanto, a política da carteira e do operador deve impor limites de valor, validade, emissores aceitos, armazenamento local durável e janelas de reconciliação.
+Essas garantias pressupõem o aplicativo de carteira lançado em um sistema operacional (OS) de telefone original e não comprometido. As chaves de pagamento protegidas por hardware protegem a custódia das chaves de assinatura, enquanto o estado de software durável do aplicativo impõe os saldos e a proteção contra repetição. Consulte o [projeto do Kagemusha](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md) fixado.
+
+O Kagemusha não está qualificado para lançamento: continuam pendentes a qualificação monetária em operação real, a revisão do argumento composto de privacidade das provas, a durabilidade e o comportamento de restauração do estado no iOS, e o registro, a ativação e o pagamento de telefones em dispositivos físicos. Consulte os [objetivos de qualificação](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md) fixados.
 
 Aqui está um exemplo de criação de uma nova transação com a instrução `Grant`. Nesta transação, Mouse está concedendo a Alice a função especificada (`role_id`). Verifique [o exemplo completo](./permissions.md#register-a-new-role).
 

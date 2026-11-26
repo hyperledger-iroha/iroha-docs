@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii は Iroha 3 の HTTP、SSE、WebSocket ゲートウェイです。台帳�
 現在のプロトコルの規則は次の通りです：
 
 - 標準の二進形式は Norito です
-- 多くの エンドポイントは、`Accept: application/json` を送信するときに JSON もサポートします
+- 両方の表現を提供するエンドポイントは、リクエストに `Accept` ヘッダーがない場合、またはゼロでない品質値を持つ `*/*` か `application/*` の範囲だけが指定されている場合に JSON で応答します。Norito を受け取るには `Accept: application/x-norito` を送信してください
 - メトリクスは Prometheus 形式で公開されます
 
 形式の詳細、コンテンツ交渉、レイアウトフラグ、スキーマの暗号ハッシュ、および Norito RPC のガイダンスについては、[Norito 参照](/ja/reference/norito.md) を参照してください。
@@ -31,7 +31,7 @@ Torii は Iroha 3 の HTTP、SSE、WebSocket ゲートウェイです。台帳�
 | `GET /readyz` | テキスト | 合意形成への参加受け入れとビーコンの保管が利用可能になると準備完了。緊急用 Fast 起動中、または設定済みの ISO 20022 ブリッジが監査記録を永続化できない場合は `503` |
 | `GET /health` | テキスト | Torii の稼働確認。`Healthy` を返す |
 |`GET /v1/api/version`|テキスト|正規の署名済みブロックのワイヤ形式バージョン。ジェネシス前は `503`|
-| `GET /status`                    | Norito または JSON |高レベルの診断ステータス；リクエスト JSON を明示的に|
+| `GET /status` | Norito または JSON | 概要レベルの診断ステータス |
 | `GET /metrics` | Prometheus | Prometheus のスクレイプ用エンドポイント |
 |`GET /v1/schema`| JSON           |有効にすると、ノードによって提供されるデータモデルスキーマのデータスナップショット|
 | `GET /openapi.json`              | JSON           | リポジトリに登録済みの OpenAPI 契約。このビルドのカタログルートに絞り込まれています|
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 | `GET /v1/runtime/abi/active`              |JSON|アクティブソフトウェアランタイム ABI ディスクリプタ|
 | `GET /v1/runtime/abi/hash`                |JSON|アクティブソフトウェアランタイム ABI 暗号ハッシュ|
 | `GET /v1/runtime/metrics`                 | JSON           |ソフトウェア実行時メトリクスデータのスナップショット|
-| `GET /v1/runtime/upgrades`                | JSON           |ソフトウェア実行時アップグレードリスト|
+| `GET /v1/runtime/upgrades` | JSON | コミット済みのランタイム選択、アテステーションを行う委員会、記録された変更セット |
 |`POST /v1/runtime/upgrades/propose`| JSON           |ランタイムの変更セットをスケジュールする SORA Parliament の提案を作成する|
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | スケジュール済みの変更セットに対する、このノードのアテステーションに署名する |
 | `GET /v1/runtime/release` | JSON | このノードのリリースダイジェストと、コミット済みおよびスケジュール済みのランタイム選択を実行しているかどうか |
 | `GET /v1/runtime/containments` | JSON | 記録されたランタイム定義の緊急封じ込め |
 | `POST /v1/runtime/upgrades/cancel/{id}`   | JSON           |スケジュール済みの変更セットを取り下げる SORA Parliament の提案を作成する|
+
+提案、取り消し、アテステーションの経路は、オペレーターが署名して送信するための命令を返すだけで、それ自体がガバナンスを実施するわけではありません。スケジュール済みの変更セットが有効高さで有効になるのは、現在の委員会のすべてのメンバーがアテステーションを行い、コミット済みの時刻で予告期間が経過している場合だけです。そうでない場合は失効し、適用されることはありません。緊急封じ込めは、その承認がコミットされた次のブロックで発効します。封じ込めでは、範囲を狭く限定した完了処理を残しながら、受け付けを停止できます。
 
 ## アプリと SORA Nexus の経路群 {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 | `/v1/operator/*`, `/v1/mcp`                                               |オペレーター認証およびネイティブ MCP JSON-RPC ブリッジ|
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | KAGEMUSHA の登録とウォレットのファイナリティ読み取り、レポ取引契約、データスペースのマニフェスト、[RAM-LFE の補助機能](/ja/blockchain/ram-lfe.md#torii-routes) |
 | `/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*`        |コラボレーション、ウェブフック、プッシュ通知、ライブテレメトリー統合|
+
+## コレクションクエリ {#collection-queries}
+
+これらのコレクションは、一つのクエリ言語とページエンベロープを共有します。両方のメソッドがある場合、`GET` と `POST …/query` のクエリの意味は同じで、`aggregate` を受け付けるのは `POST` だけです。レポ契約では、`POST` には正規のアカウント署名が必要ですが、`GET` では署名なしの読み取りが許可されます:
+
+| コレクション | 一覧 | クエリ |
+| --- | --- | --- |
+| ドメイン | `GET /v1/domains` | `POST /v1/domains/query` |
+| アカウント | `GET /v1/accounts` | `POST /v1/accounts/query` |
+| 資産定義 | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+|NFTs|`GET /v1/nfts`|`POST /v1/nfts/query`|
+| RWA ロット | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| アカウント残高 | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+|資産保有者|`GET /v1/assets/{definition_id}/holders`|`POST /v1/assets/{definition_id}/holders/query`|
+| 資産の移動 | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| トランザクション | — | `POST /v1/transactions/query` |
+| アカウントのトランザクション | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+| レポ契約 | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| アカウントの権限 | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| サブスクリプションプラン | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+|サブスクリプション|`GET /v1/subscriptions`|`POST /v1/subscriptions/query`|
+| UAID マニフェスト | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| アカウントの入出金履歴 | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+| コントラクトのアクティビティ | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| コントラクトのイベント | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| 債券 | `GET /v1/bonds` | — |
+| 債券の受給権 | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+リクエストは `filter`（例: `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`）、`sort`（`-quantity,id`、最大 8 キー）、`select`（最大 64 フィールド）、`limit`、`cursor`、`include_total` を受け付けます。ページには `items`、必須の `next_cursor`（空でないトークンまたは `null`）、そして要求した場合にのみ `total` が含まれます。不明なパラメーターや本文メンバーは `invalid_query` で拒否されます。
+
+権限の行には、直接の付与とロールから継承した付与を含め、`name` と `payload` が含まれます。サブスクリプションプランには `id`、`provider`、`billing`、`pricing` が含まれます。サブスクリプションは、`id`、`owned_by`、小文字の `status`、状態フィールド、`invoice`、`plan` を持つフラットな行です。UAID マニフェストのレコードは `items` に含まれ、UAID がパスとカーソルのスコープを決めます。
+
+トランザクション、アカウントのトランザクション、アカウントの入出金履歴、資産の移動、コントラクトのアクティビティ、コントラクトのイベントは履歴コレクションです。行は新しい順に返され、任意のソート、`include_total=true`、集計は拒否されます。各ページのスキャン予算には上限があるため、継続を伴ったまま短いページや空のページになることがあります。`next_cursor` が `null` になるまでたどってください。
+
+Explorer フィードは、同じ `filter`、`select`、`limit`、`cursor` の制御とページエンベロープで、`GET /v1/explorer/{collection}` と `POST /v1/explorer/{collection}/query` を使用します。フィードは `accounts`、`domains`、`asset-definitions`、`assets`、`nfts`、`rwas`、`blocks`、`transactions`、`transactions/latest`、`instructions`、`instructions/latest` です。デフォルトの上限は 25、最大は 100 です。サーバー側の固定順序を保つため、任意のソート、`include_total=true`、集計は拒否されます。合成メンバーシップフィルターは、外側の論理積の中で一つの文字列の等値条件を受け付けます。アカウントでは `domain` と `with_asset`、NFTs と RWAs では `domain`、トランザクションでは `asset_id`、命令では `account` または `asset_id` です。
+
+例については[ブロックチェーン台帳の状態を照会する](/ja/cookbook/query-ledger-state.md)を、各コレクションのフィールドについては[コレクションクエリ契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)を参照してください。
 
 ## アカウント認証、可視性、エクスプローラーカーソル {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO 20022 のルートは、2つの独立したチェックを適用します。
 
 六つの世界対応のExplorerコレクションは、不透明な標準的base64urlキーセットカーソルを使用します。デフォルトのページ制限は25で、最大は100であり、1ページで最大512の候補キーを検査します。各カーソルは、そのコレクション、フィルター、標準的な最後のキー、および呼び出し元の可視ルートセットの暗号ダイジェスト値に結び付けられているため、別のクエリで再利用したり、呼び出し元の可視性が変化した後に再生することはできません。
 
-ブロック、トランザクション、最新トランザクション、インストラクション、および最新インストラクションの履歴カーソルは、最終確定済みデータのスナップショットの高さとブロックの暗号化ハッシュも固定します。レスポンスは `pagination.limit`、`pagination.snapshot_height`、`pagination.snapshot_hash`、`pagination.next_cursor`、および `pagination.has_more` を公開します。別のルートやフィルターセットのカーソル、変更された可視性の暗号ダイジェスト値、またはノードがもはや検証できないデータスナップショットはクローズドして失敗します。ブロッキングワーカーが実行されている間、履歴スキャンは Torii のクエリ許可内に留まります。
+ブロック、トランザクション、最新トランザクション、命令、最新命令の履歴カーソルは、さらにコミット済みスナップショットの高さとブロックハッシュを固定します。レスポンスは共有のページエンベロープを使用します。つまり、`items` と、スキャンが完了すると `null` になる必須の `next_cursor` です。スナップショットの座標は不透明なカーソルの内部に保持されます。別の経路やフィルターセット用のカーソル、変更された可視性ダイジェスト、またはノードがもう検証できないスナップショットは、フェイルクローズで拒否されます。ブロッキングワーカーの実行中も、履歴スキャンは Torii のクエリ受け付け許可の範囲内にとどまります。
 
-Explorer の WebSocket ストリームは、絞り込み済みの要約を出力し、台帳の権限が変わると可視性を再計算します。ネイティブの `GET /v1/blocks/stream` 経路はこれとは異なり、完全な署名済みブロックを出力します。ハンドシェイク時に `CanReadAllLedgerData` を要求し、その後この権限が取り消された場合は接続を閉じます。特定のデータスペースに範囲を限定したエクスプローラーには、このネイティブストリームを使わないでください。
+Explorer の WebSocket ストリームは、絞り込み済みの要約を出力し、台帳の権限が変わると可視性を再計算します。受け付け時に保持していたアクセス権を失うとフィードは閉じられ、後から取得したデータスペースの付与が取り消されると、それ以降の出力が絞り込まれます。`GET /v1/events/sse` などのイベントストリームは、ストリームが観測したいずれかのデータスペースのスコープを読み手が失った時点で終了します。ネイティブの `GET /v1/blocks/stream` 経路はこれとは異なり、完全な署名済みブロックを出力します。ハンドシェイク時に `CanReadAllLedgerData` を要求し、その後この権限が取り消された場合は接続を閉じます。データスペースに範囲を限定したエクスプローラーには、このネイティブストリームを使わないでください。
 
 ## ISO 20022 ブリッジ {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ SORA Nexus のルーティングは必須です。状態の出力には、設定
 
 ## JSON 対 Norito {#json-vs-norito}
 
-運用担当者向けのエンドポイントの中には、デフォルトで Norito を返すものがあります。エンドポイントが JSON に対応している場合は、次を送信します。
+`/status` や `/v1/sumeragi/status` のように両方の表現を提供するエンドポイントは、リクエストに `Accept` ヘッダーがない場合、またはゼロでない品質値を持つ `*/*` か `application/*` の範囲だけが指定されている場合に JSON で応答します。Norito は明示的に要求してください:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-これは特に次の場合に役立ちます:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-エンドポイントが型付き Norito を直接受け付ける、または返す場合は、コンテンツタイプか優先する `Accept` の値として `application/x-norito` を指定します。通信形式の詳細は [Norito](/ja/reference/norito.md#torii-and-norito-rpc) を参照してください。
+一つの表現しか生成しないエンドポイントは、その表現を除外する `Accept` 値を `406` で拒否します。エンドポイントが型付きの Norito を直接受け付ける場合は、リクエストのコンテンツタイプとして `application/x-norito` を使用してください。転送の詳細は [Norito](/ja/reference/norito.md#torii-and-norito-rpc) を参照してください。
 
 ## テレメトリープロファイル {#telemetry-profiles}
 

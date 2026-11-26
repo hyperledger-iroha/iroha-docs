@@ -143,6 +143,8 @@ jq -e '.ok == true and .result == ["3", "5"]' \
   ./build/deployed-view.json
 ```
 
+For a state-changing contract with declared permissions and a `hajimari` activation hook, follow [Musubi Kotodama Packages](/guide/tutorials/musubi.md#bind-a-network-and-deploy). That workflow grants the exact instance permission before calling the mutating entrypoint.
+
 ## Verify
 
 Resolve the alias, fetch the on-chain manifest by the code hash Torii reports for the deployed view, and run the same view by canonical address:

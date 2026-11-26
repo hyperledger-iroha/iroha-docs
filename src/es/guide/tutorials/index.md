@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 # SDK Tutoriales {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ Estas páginas resumen los puntos de entrada del cliente Iroha 3 enviados desde 
    - [Swift y iOS](/es/guide/tutorials/swift.md)
 4. Consulta el [aplicaciones de ejemplo](/es/guide/tutorials/sample-apps.md) cuando quieras una referencia completa de la aplicación cliente.
 5. Usa [Incrustar Kaigi](/es/guide/tutorials/kaigi.md) cuando quieras agregar reuniones de audio/video respaldadas por billetera a tu propia aplicación.
-6. Use [Musubi paquetes](/es/guide/tutorials/musubi.md) cuando necesite bibliotecas de origen Kotodama reutilizables con dependencias de registro en cadena fijadas.
+6. Comience el [recorrido por el lenguaje Kotodama](/es/guide/tutorials/kotodama.md) para escribir contratos y, después, use los [paquetes de Musubi](/es/guide/tutorials/musubi.md) para bibliotecas reutilizables de código fuente Kotodama con dependencias fijadas del registro en cadena.
 
 ## Muestras {#samples}
 

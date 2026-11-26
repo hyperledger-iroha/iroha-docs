@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 هنا يمكنك العثور على تعريفات لجميع الكيانات المتعلقة بـ Iroha.
 
 - [نظير الشبكة](#peer)
+- [مساحة البيانات](#data-space)
+- [مسار](#lane)
 - [أصل](#asset)
 - [تحمل خطأ البيزنطي (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha مكونات](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 قد تشير سلاسل الكتل الأخرى إلى نفس المفهوم كعقدة أو مدقق.
 
 يمكن أن يكون النظير الشبكي عملية على نظامه المضيف. كما يمكن أن يكون contained في حاوية Docker و pod في Kubernetes.
+
+## مساحة البيانات {#data-space}
+
+مساحة البيانات هي بيئة في SORA Nexus لحالة مؤسسة أو تطبيق، وسلطتها، وحوكمتها، وسياسة الخصوصية والوصول، وتطبيقاتها. يحدد `DataSpaceId` هويتها، ويعرّفها كتالوج مساحات البيانات (`[[nexus.dataspace_catalog]]`). تشير المسارات إلى إدخالات كتالوج مساحات البيانات لكنها لا تنشئها أبدًا.
+
+مساحة البيانات و[مساراتها](#lane) مختلفة: يمكن لعدة مسارات أن تخدم مساحة بيانات واحدة، وإضافة مسار لا تنشئ مساحة بيانات. على سبيل المثال، يُسند [تكوين SORA Nexus الافتراضي](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) المسارات `core` و`governance` و`zk` إلى مساحة البيانات `universal`.
+
+جذر مساحة البيانات الموقّع بشكل مستقل هو حد تنفيذ منفصل له كتلة تكوين موقّعة وحالة ونسخة إجماع ونهائية محلية خاصة به. لا يُنشئ إدخال كتالوج مساحات البيانات بحد ذاته مثل هذا الجذر. راجع [إجماع متعدد المسارات](/ar/blockchain/consensus.md#multilane-consensus).
+
+## مسار {#lane}
+
+المسار آلية توجيه ونشر ومصادقة تابعة لـ[مساحة بيانات](#data-space). يعرّف كتالوج المسارات (`[[nexus.lane_catalog]]`) المسارات. في `LaneConfig` الخاص بكل مسار، يمثّل `id` معرّف `LaneId` الخاص به، ويمثّل `dataspace_id` معرّف `DataSpaceId` لمساحة البيانات التابع لها. المعرّفان غير قابلين للتبادل، حتى في نشر يضم مسارًا واحدًا لكل مساحة بيانات.
+
+ترتّب السلسلة العالمية المسار `0` مباشرة؛ أما المسارات العامة النشطة الأخرى فتصادق على دفعات مرتبة تدمجها السلسلة العالمية وتنفذها على الحالة المشتركة. لا تغيّر شهادة المسار الحالة، وليست نهائيةً للحالة. راجع [إجماع متعدد المسارات](/ar/blockchain/consensus.md#multilane-consensus).
 
 ## أصل {#asset}
 

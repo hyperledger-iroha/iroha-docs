@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/queries.md
-translation_source_hash: baa9726c7ce7d14b8dd17e77447ef72233ca9ed779367d9a190aa8dde7da41ac
+translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -10,9 +10,11 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
 Iroha መጠይቆች የብሎክቼይን መዝገብ ሁኔታን ሳይቀይሩ ያነባሉ። አሁን ያለው የውሂብ ሞዴል ሁለት ዋና ዋና የመጠይቅ ዓይነቶችን ያቀርባል -
 
 - ነጠላ ጥያቄዎች፣ አንድ እቃ ወይም አንድ ዋጋ የሚመልሱ
-- ሊደጋገሙ የሚችሉ መጠይቆች፣ ዥረት ወይም ስብስብ የሚመልሱ እና የመጠይቁ አይነት ከሚደግፈው ከማጣራት፣ ከመደርደር፣ ከትንበያ እና ከገጽ ጋር ሊጣመሩ ይችላሉ።
+- **ሊደጋገሙ የሚችሉ መጠይቆች**፣ ሙሉ እቃዎችን በቡድን የሚመልሱ
 
 የመጠይቅ ውሂብ መያዣዎችን በእጅ ከመገንባት ይልቅ SDK የተተየቡ ግንበኞችን ወይም CLI ን ይጠቀሙ። ከታች ያሉት ስሞች በ`iroha_data_model::query` የተጋለጡ ወቅታዊ የመጠይቅ ዓይነቶች ናቸው።
+
+ለመተግበሪያ ዝርዝሮች ማጣራትን፣ መደርደርን፣ የተመረጡ መስኮችን፣ ድምር ውጤቶችን እና የጠቋሚ ገጽ አሰጣጥን የሚያቀርቡትን [የTorii ስብስብ መጠይቆች](/am/cookbook/query-ledger-state.md) ይጠቀሙ። የተፈረመው `POST /v1/query` ነጠላ መጠይቆችን እና አሥር ሊደጋገሙ የሚችሉ የመጠይቅ ጅማሬዎችን ይቀበላል። `FindPeers`፣ `FindAssetFiTransferReceiptV1`፣ `FindAssetFiContextV1` እና `FindAssetEscrowsByAssetDefinitionV1` የመጀመሪያውን ስብስብ ያለ ቀጣይ ክፍል የሚመልሰውን ጊዜያዊ የጠቋሚ ሁነታ ይፈልጋሉ። `FindAccountIds`፣ `FindTriggers`፣ `FindActiveTriggerIds`፣ `FindAssetUidPoliciesV1`፣ `FindAssetUidEnrollmentV1` እና `FindAssetFiLinkV1` የተከማቹ ጠቋሚዎችንም ይቀበላሉ። አሥሩም ሁሉንም የሚያዛምድ መስፈርት፣ የተገደበ ቆጠራ፣ ዜሮ ማካካሻ እና የሜታዳታ መደርደር አለመኖርን ይፈልጋሉ። Torii ሌላ ማንኛውንም ሊደጋገም የሚችል ቅርጽ በHTTP 400 `query_validation_failed` እና በ`signed_query_shape_not_admitted` በሚጀምር፣ መጠይቁን በሚሰይም እና የስብስብ መገናኛ ነጥቦችን በሚዘረዝር መልእክት ውድቅ ያደርጋል። ከታች ያለው ካታሎግ በሰንሰለት ላይ በሚደረግ አፈጻጸም የሚጠቀሙ መጠይቆችንም ይሸፍናል፤ አንድ መጠይቅ እዚህ መኖሩ የተፈረመው `/v1/query` ይቀበለዋል ማለት አይደለም።
 
 ## የሶፍትዌር ማስፈጸሚያ አካባቢ እና ውቅር {#runtime-and-configuration}
 
@@ -118,4 +120,4 @@ Iroha መጠይቆች የብሎክቼይን መዝገብ ሁኔታን ሳይቀ�
 
 ## ማጣራት እና አምልኮ {#filtering-and-pagination}
 
-ሊደጋገሙ የሚችሉ መጠይቆች ቅድመ -ተባይ እና መራጭ ድጋፍን ሊያጋልጡ ይችላሉ። የማጣሪያው ግቤት ከጥያቄው ውፅዓት አይነት ጋር እንዲዛመድ ከ SDK በጥያቄ ላይ የተተየቡ ማጣሪያዎችን ይጠቀሙ። ለትልቅ የውጤት ስብስቦች እያንዳንዱን ረድፍ በአንድ ጊዜ ከማምጣት ይልቅ እንደ ጠቋሚ እና ገደብ ያሉ የመጠይቅ መለኪያዎችን ይጠቀሙ።
+ለማጣራት፣ ለመደርደር፣ መስኮችን ለመምረጥ እና የዝርዝር ጠቋሚዎችን ለመከተል የስብስብ SDK ገንቢዎችን ወይም የCLI `list` ትዕዛዞችን ይጠቀሙ። የተፈረሙ ሊደጋገሙ የሚችሉ መጠይቆች ሙሉ እቃዎችን ይመልሳሉ፦ መራጫቸው አንድ ውሂብ-አልባ አቀማመጥ አለው፤ ፈጽሞም መስኮችን አይመርጥም። የJSON የማዘጋጃ ኤንቨሎፕ `ids_projection`፣ `lane_id` እና `dsid`ን ጨምሮ ያልታወቁ መለኪያዎችን ውድቅ ያደርጋል። የተከማቸ ጠቋሚ የሚኖረው የመጀመሪያውን ጥያቄ ባገለገለው የTorii ሂደት ውስጥ ብቻ ነው፤ ስለዚህ ምንም ጠቋሚ እስኪቀር ድረስ እያንዳንዱን ቀጣይ ጥያቄ ወደዚያው ኢንስታንስ ይላኩ፤ ከዳግም ማስጀመር ወይም ከመጠባበቂያ ሽግግር በኋላ መጠይቁን እንደገና ይጀምሩ።

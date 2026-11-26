@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 Iroha နှင့် သက်ဆိုင်သော အဖွဲ့အစည်းအားလုံး၏ အဓိပ္ပါယ်ဖွင့်ဆိုချက်များကို ဤနေရာတွင် တွေ့ရှိနိုင်ပါသည်။
 
 - [ကွန်ရက်နိုဒ်](#peer)
+- [ဒေတာနေရာ (data space)](#data-space)
+- [Lane (လမ်းကြော)](#lane)
 - [အရင်းအမြစ်များ](#asset)
 - [Byzantine ချို့ယွင်းမှုခံနိုင်ရည် (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha ပါဝင်ပစ္စည်းများ](#iroha-components)
@@ -46,6 +48,20 @@ Peer သည် အခြား peer များနှင့် client အက်
 အခြားဘလော့ခ်ချိန်းများတွင် တူညီသောအယူအဆကို နိုဒ် သို့မဟုတ် အတည်ပြုနိုဒ်ဟု ခေါ်နိုင်သည်။
 
 နိုဒ်တစ်ခုသည် ၎င်းကို လက်ခံလည်ပတ်ပေးသည့် စနစ်ပေါ်ရှိ လုပ်ငန်းစဉ်တစ်ခု ဖြစ်နိုင်သည်။ Docker ကွန်တိန်နာနှင့် Kubernetes ပေါ့ဒ်အတွင်း၌လည်း ရှိနိုင်သည်။
+
+## ဒေတာနေရာ (data space) {#data-space}
+
+Data space ဆိုသည်မှာ အဖွဲ့အစည်းတစ်ခု သို့မဟုတ် အက်ပ်တစ်ခု၏ အခြေအနေ (state)၊ authority၊ အုပ်ချုပ်မှု၊ ကိုယ်ရေးလုံခြုံမှုနှင့် ဝင်ရောက်ခွင့် မူဝါဒနှင့် အက်ပ်များအတွက် SORA Nexus ပတ်ဝန်းကျင်တစ်ခု ဖြစ်သည်။ `DataSpaceId` က ၎င်းကို ခွဲခြားသတ်မှတ်ပြီး data space ကတ်တလောက် (`[[nexus.dataspace_catalog]]`) က ၎င်းကို သတ်မှတ်သည်။ Lane များသည် data space ကတ်တလောက် entry များကို ရည်ညွှန်းသော်လည်း ၎င်းတို့ကို ဘယ်သောအခါမျှ မဖန်တီးပါ။
+
+Data space နှင့် ၎င်း၏ [lane များ](#lane) သည် ကွဲပြားသည်- lane အများအပြားသည် data space တစ်ခုကို ဝန်ဆောင်မှုပေးနိုင်ပြီး lane တစ်ခု ထည့်ခြင်းဖြင့် data space ကို မဖန်တီးပါ။ ဥပမာ [ပုံသေ SORA Nexus ပြင်ဆင်သတ်မှတ်မှု](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) သည် `core`၊ `governance` နှင့် `zk` lane များကို `universal` data space သို့ သတ်မှတ်ပေးသည်။
+
+သီးခြားလက်မှတ်ထိုးထားသော data space root သည် ၎င်း၏ ကိုယ်ပိုင် လက်မှတ်ထိုးထားသော genesis၊ State၊ consensus instance နှင့် ဒေသတွင်း finality ပါရှိသော သီးခြား လုပ်ဆောင်မှု နယ်နိမိတ်တစ်ခု ဖြစ်သည်။ Data space ကတ်တလောက် entry တစ်ခုတည်းဖြင့် ထိုကဲ့သို့သော root ကို မဖန်တီးနိုင်ပါ။ [Multilane သဘောတူညီမှု](/my/blockchain/consensus.md#multilane-consensus) ကို ကြည့်ပါ။
+
+## Lane (လမ်းကြော) {#lane}
+
+Lane ဆိုသည်မှာ [ဒေတာနေရာ](#data-space) တစ်ခု၏ လမ်းကြောင်းပို့ဆောင်ခြင်း၊ ဖြန့်ဝေခြင်းနှင့် အသိအမှတ်ပြုခြင်း ယန္တရားတစ်ခု ဖြစ်သည်။ Lane ကတ်တလောက် (`[[nexus.lane_catalog]]`) က lane များကို သတ်မှတ်သည်။ Lane တစ်ခုစီ၏ `LaneConfig` တွင် `id` သည် ၎င်း၏ `LaneId` ဖြစ်ပြီး `dataspace_id` သည် ၎င်း၏ data space ၏ `DataSpaceId` ဖြစ်သည်။ Data space တစ်ခုလျှင် lane တစ်ခုစီရှိသော ဖြန့်ချိမှုတွင်ပင် identifier နှစ်ခုကို အပြန်အလှန် အစားထိုး၍ မရပါ။
+
+Global chain သည် lane `0` ကို တိုက်ရိုက် အစီအစဉ်ချသည်။ အခြား အသက်ဝင်နေသော အများသုံး lane များသည် global chain က ပေါင်းစည်းပြီး မျှဝေထားသော အခြေအနေ (state) အပေါ်တွင် လုပ်ဆောင်သည့် အစီအစဉ်ချထားသော batch များကို အသိအမှတ်ပြုသည်။ Lane လက်မှတ်သည် State ကို မပြောင်းလဲသလို State finality လည်း မဟုတ်ပါ။ [Multilane သဘောတူညီမှု](/my/blockchain/consensus.md#multilane-consensus) ကို ကြည့်ပါ။
 
 ## အရင်းအမြစ်များ {#asset}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` taqdim etilgan bitimlar tegishli bo'lgan zanjirni tanlaydi.
 - `network_id` — har bir imzolangan so‘rov bog‘lanadigan, genesisdan hosil qilingan tarmoq identifikatori. `network_id` yoki `network_id_file`dan aniq bittasini sozlang; tugun bu qiymatni `GET /v1/accounts/capabilities`da e’lon qiladi.
 - `torii_url` tenglikdagi nuqtalar Torii HTTP API.
-- `[account].chain_discriminant` tarmoqning I105 hisob prefiksini tanlaydi. Ochiq tarmoqlar uning o‘rniga `[account].profile = "taira"` yoki `"minamoto"`dan foydalanishi mumkin. Ikkisidan biri zarur, kanonik `AccountId`ning o‘zi esa domensiz.
+- `[account].chain_discriminant` tarmoqning I105 hisob prefiksini tanlaydi. Ochiq tarmoqlar uning o‘rniga `[account].profile = "taira"` yoki `"minamoto"` dan foydalanishi mumkin. Ikkalasidan biri majburiy, ikkalasi ham ko‘rsatilganda esa ular bir-biriga mos kelishi kerak. Kanonik `AccountId` ning o‘zi domensiz.
 - `[account].public_key` va `[account].private_key` tranzaksiyalarni imzolaydi; `private_key_file` `private_key` o‘rnini bosa oladi.
 
 Hisobot allaqachon zanjirda mavjud bo'lishi kerak. andoza mahalliy tarmoq uchun bu to'plamlangan genesis manifest tomonidan boshqariladi.

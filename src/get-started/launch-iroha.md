@@ -8,7 +8,7 @@ Use Linux x86_64 with Docker Engine, Buildx, Compose v2, Python 3.8 or later, an
 
 We built and tested the kit on a VM with six vCPUs and 32 GiB RAM using a few synthetic transactions. Size storage for your own workload and retention period. Use one copy of the kit per Docker engine and keep loopback ports 18080–18083 available.
 
-[Download the four-validator kit](/downloads/iroha-trade-poc.zip). It includes the launcher, a locked dependency list and the patches used to build the validator and client from the same pinned Iroha revision. From the directory containing the download, verify and unpack it.
+[Download the four-validator kit](/downloads/iroha-trade-poc.zip). It includes the launcher, a locked dependency list and two patches. The kit builds its validator and client from Iroha commit `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb`, and each validator runs that commit's `irohad` daemon. This build is separate from commit `c8c872461e92f04325c350cdd952f4276e96f9dc`, which the [`iroha3d` reference](/reference/iroha3d-cli.md) and the rest of this site document. From the directory containing the download, verify and unpack it.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝ�
 አሁን ያሉት የፕሮቶኮል ህጎች -
 
 - ነጠላ ፕሮቶኮል-መደበኛ ሁለትዮሽ ቅርጸት Norito ነው።
-- ብዙ የመጨረሻ ነጥቦችም ይደግፋሉ JSON ሲልኩ `Accept: application/json`
+- ሁለቱንም ውክልናዎች የሚያቀርቡ የመገናኛ ነጥቦች ጥያቄው የ`Accept` ራስጌ ከሌለው ወይም ዜሮ ያልሆነ ጥራት ያላቸው `*/*` ወይም `application/*` ክልሎች ብቻ ካሉት በJSON ይመልሳሉ፤ ለNorito `Accept: application/x-norito` ይላኩ
 - መለኪያዎች በፕሮሜቲየስ ቅርጸት ይጋለጣሉ
 
 ለቅርጸት ዝርዝሮች፣ የይዘት ድርድር፣ የአቀማመጥ ባንዲራዎች፣ የመርሃግብር ምስጠራ ሃሽ እና Norito RPC መመሪያ [Norito ማጣቀሻ](/am/reference/norito.md) ይመልከቱ።
@@ -31,7 +31,7 @@ Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝ�
 | `GET /readyz` | ጽሑፍ | የመግባባት መቀበል እና የbeacon ጥበቃ ሲገኙ ዝግጁ ነው፤ በአደጋ ጊዜ Fast ጅምር ወቅት ወይም የተዋቀረ ISO 20022 ድልድይ የኦዲት መዝገቦችን በቋሚነት ማስቀመጥ በማይችልበት ጊዜ `503` |
 | `GET /health` | ጽሑፍ | የTorii ሕያውነት፤ `Healthy` ይመልሳል |
 |`GET /v1/api/version`|ጽሑፍ|ቀኖናዊ የተፈረመ-ብሎክ የማስተላለፊያ ቅርጸት ስሪት፤ ከgenesis በፊት `503`|
-|`GET /status`|Norito ወይም JSON|የከፍተኛ ደረጃ የምርመራ ሁኔታ; ይጠይቁ JSON በግልፅ|
+| `GET /status` | Norito ወይም JSON | የከፍተኛ ደረጃ የምርመራ ሁኔታ |
 | `GET /metrics` | Prometheus | የPrometheus መለኪያ ሰብሳቢ መገናኛ ነጥብ |
 |`GET /v1/schema`|JSON|የውሂብ-ሞዴል መርሃግብር ነጥብ-በ-ጊዜ ውሂብ እይታ ሲነቃ በኖድ ያገለግላል|
 |`GET /openapi.json`|JSON|በማከማቻው ውስጥ የተቀመጠ OpenAPI ውል፣ ወደዚህ ግንባታ የካታሎግ መንገዶች የተከረከመ|
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active`|JSON|ንቁ የሶፍትዌር ማስፈጸሚያ አካባቢ ABI ገላጭ|
 |`GET /v1/runtime/abi/hash`|JSON|ንቁ የሶፍትዌር ማስፈጸሚያ አካባቢ ABI ምስጠራ ሃሽ|
 |`GET /v1/runtime/metrics`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ መለኪያዎች ነጥብ-በ-ጊዜ የውሂብ እይታ|
-|`GET /v1/runtime/upgrades`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻያ ዝርዝር|
+| `GET /v1/runtime/upgrades` | JSON | ኮሚት የተደረገ የማስፈጸሚያ አካባቢ ምርጫ፣ የሚያረጋግጥ ኮሚቴ እና የተመዘገቡ የለውጥ ስብስቦች |
 |`POST /v1/runtime/upgrades/propose`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ ለውጥ ስብስብን የሚያቅድ የSORA ፓርላማ ሀሳብ ረቂቅ ያዘጋጁ|
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | ለታቀደ የለውጥ ስብስብ የዚህን ኖድ ምስክርነት ይፈርሙ |
 | `GET /v1/runtime/release` | JSON | የዚህ ኖድ የልቀት ማጠቃለያ ሃሽ እና commit የተደረጉትን እና የታቀዱትን የሶፍትዌር ማስፈጸሚያ አካባቢ ምርጫዎች ይፈጽም እንደሆነ |
 | `GET /v1/runtime/containments` | JSON | የሶፍትዌር ማስፈጸሚያ አካባቢ ፍቺዎች የተመዘገቡ የአደጋ ጊዜ መገደቦች |
 |`POST /v1/runtime/upgrades/cancel/{id}`|JSON|የታቀደ የለውጥ ስብስብን የሚያነሳ የSORA ፓርላማ ሀሳብ ረቂቅ ያዘጋጁ|
+
+የሀሳብ፣ የመሰረዝ እና የማረጋገጫ መንገዶች ኦፕሬተሩ እንዲፈርም እና እንዲያስገባ መመሪያዎችን ይመልሳሉ፤ ራሳቸው አስተዳደርን አይፈጽሙም። የታቀደ የለውጥ ስብስብ በሚጸናበት ከፍታ የሚነቃው እያንዳንዱ የኮሚቴ አባል ለአሁኑ ኮሚቴ ማረጋገጫ ከሰጠ እና የማሳወቂያ ጊዜው በኮሚት በተደረገ ጊዜ ካለፈ ብቻ ነው፤ አለበለዚያ ይቋረጣል፤ ፈጽሞም አይተገበርም። የአስቸኳይ ጊዜ መቆጣጠሪያ ፈቃዱ ኮሚት ከተደረገ በኋላ ባለው ብሎክ ውስጥ ተግባራዊ ይሆናል። በጠባብ ወሰን የተገደበ ማጠናቀቅን እየጠበቀ መቀበልን ሊዘጋ ይችላል።
 
 ## የመተግበሪያና የSORA Nexus መንገድ ቤተሰቦች {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ Torii የመተግበሪያ መዳረሻ ባህሪያትን ይዞ ሲገነባ 
 |`/v1/operator/*`፣ `/v1/mcp`|የኦፕሬተር ማረጋገጫ እና ቤተኛ MCP JSON-RPC ድልድይ|
 | `/v1/kagemusha/*`፣ `/v1/repo/*`፣ `/v1/space-directory/*`፣ `/v1/ram-lfe/*` | የKAGEMUSHA ምዝገባ እና የቦርሳ የመጨረሻነት ንባቦች፣ የዳግም ግዥ ስምምነቶች፣ የውሂብ ቦታ ማኒፌስቶች እና [የRAM-LFE ረዳቶች](/am/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`፣ `/v1/webhooks/*`፣ `/v1/notify/*`፣ `/v1/telemetry/*`|ትብብር፣ ዌብ መንጠቆ፣ የግፋ ማሳወቂያ እና የቀጥታ የቴሌሜትሪ ውህደቶች|
+
+## የስብስብ መጠይቆች {#collection-queries}
+
+እነዚህ ስብስቦች አንድ የመጠይቅ ቋንቋ እና የገጽ ኤንቨሎፕ ይጋራሉ። ሁለቱም ዘዴዎች ባሉበት `GET` እና `POST …/query` የመጠይቅ ትርጉምን ይጋራሉ፤ `aggregate`ን የሚቀበለው `POST` ብቻ ነው። ለሬፖ ስምምነቶች `POST` ቀኖናዊ የመለያ ፊርማ ይፈልጋል፤ `GET` ደግሞ ያልተፈረሙ ንባቦችን ይፈቅዳል፦
+
+| ስብስብ | ዝርዝር | መጠይቅ |
+| --- | --- | --- |
+|ጎራዎች|`GET /v1/domains` |`POST /v1/domains/query` |
+|መለያዎች |`GET /v1/accounts` |`POST /v1/accounts/query` |
+| የንብረት ፍቺዎች | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| የRWA ዕጣዎች | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| የመለያ ቀሪ ሒሳቦች | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| የንብረት ያዢዎች | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| የንብረት እንቅስቃሴዎች | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|ግብይቶች | — |`POST /v1/transactions/query` |
+| የመለያ ግብይቶች | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+|የሬፖ ስምምነቶች |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+|የመለያ ፈቃዶች |`GET /v1/accounts/{account_id}/permissions` |`POST /v1/accounts/{account_id}/permissions/query` |
+|የደንበኝነት ምዝገባ ዕቅዶች |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+| የደንበኝነት ምዝገባዎች | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| የUAID ማኒፌስቶች | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| የመለያ እንቅስቃሴዎች | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+|የውል እንቅስቃሴ |`GET /v1/contracts/activity` |`POST /v1/contracts/activity/query` |
+|የውል ክስተቶች |`GET /v1/contracts/events` |`POST /v1/contracts/events/query` |
+| ቦንዶች | `GET /v1/bonds` | — |
+| የቦንድ መብቶች | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+ጥያቄዎች `filter` (ለምሳሌ `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`)፣ `sort` (`-quantity,id`፣ ቢበዛ 8 ቁልፎች)፣ `select` (ቢበዛ 64 መስኮች)፣ `limit`፣ `cursor` እና `include_total` ይቀበላሉ። ገጾች `items`ን፣ አስገዳጅ `next_cursor`ን (ባዶ ያልሆነ ቶከን ወይም `null`) እና ሲጠየቅ ብቻ `total`ን ይይዛሉ። ያልታወቁ መለኪያዎች እና የአካል አባላት በ`invalid_query` ውድቅ ይደረጋሉ።
+
+የፈቃድ ረድፎች ቀጥተኛ እና ከሚና የተወረሱ ስጦታዎችን ጨምሮ `name` እና `payload` ይይዛሉ። የደንበኝነት ዕቅዶች `id`፣ `provider`፣ `billing` እና `pricing` ይይዛሉ። የደንበኝነት ምዝገባዎች `id`፣ `owned_by`፣ በትንሽ ፊደል የተጻፈ `status`፣ የሁኔታ መስኮቻቸው፣ `invoice` እና `plan` ያሏቸው ጠፍጣፋ ረድፎች ናቸው። የUAID ማኒፌስት መዝገቦች በ`items` ውስጥ ናቸው፤ UAID ዱካውን እና ጠቋሚውን ይገድባል።
+
+ግብይቶች፣ የመለያ ግብይቶች፣ የመለያ እንቅስቃሴዎች፣ የንብረት እንቅስቃሴዎች፣ የኮንትራት እንቅስቃሴ እና የኮንትራት ክስተቶች የታሪክ ስብስቦች ናቸው። ረድፎቻቸው አዲሶቹ ቀድመው ይመጣሉ፤ ብጁ መደርደርን፣ `include_total=true`ን እና ድምርን ውድቅ ያደርጋሉ። እያንዳንዱ ገጽ የተገደበ የቅኝት በጀት አለው፤ ስለዚህ ቀጣይነት እየያዘ አጭር ወይም ባዶ ሊሆን ይችላል፤ `next_cursor` `null` እስኪሆን ድረስ ይከተሉት።
+
+የExplorer ምግቦች `GET /v1/explorer/{collection}`ን እና `POST /v1/explorer/{collection}/query`ን በተመሳሳይ የ`filter`፣ `select`፣ `limit` እና `cursor` መቆጣጠሪያዎች እና የገጽ ኤንቨሎፕ ይጠቀማሉ። ምግቦቹ `accounts`፣ `domains`፣ `asset-definitions`፣ `assets`፣ `nfts`፣ `rwas`፣ `blocks`፣ `transactions`፣ `transactions/latest`፣ `instructions` እና `instructions/latest` ናቸው። ነባሪ ገደባቸው 25፣ ከፍተኛው ደግሞ 100 ነው። ቋሚ የአገልጋይ ቅደም ተከተል ይጠብቃሉ፤ ስለዚህ ብጁ መደርደር፣ `include_total=true` እና ድምር ውድቅ ይደረጋሉ። ሰው ሰራሽ የአባልነት ማጣሪያዎች በውጫዊው ጥምረት ውስጥ አንድ የሕብረቁምፊ እኩልነት ይቀበላሉ፦ ለመለያዎች `domain` እና `with_asset`፣ ለNFTs እና ለRWAs `domain`፣ ለግብይቶች `asset_id`፣ ለመመሪያዎች ደግሞ `account` ወይም `asset_id`።
+
+ለምሳሌዎች [የመዝገብ ሁኔታን መጠየቅ](/am/cookbook/query-ledger-state.md)ን፣ ለእያንዳንዱ ስብስብ መስኮች ደግሞ [የስብስብ መጠይቅ ውሉን](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) ይመልከቱ።
 
 ## የመለያ ማረጋገጫ፣ ታይነት እና አሳሽ ጠቋሚዎች {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO የ20022 መንገዶች ሁለት ገለልተኛ ቼኮችን ይተገብ
 
 ስድስቱ በአለም የሚደገፉ የኤክስፕሎረር ስብስቦች ግልጽ ያልሆነ ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ base64url ቁልፍ ስብስብ ጠቋሚዎችን ይጠቀማሉ። ነባሪው የገጽ ገደብ 25 ነው፣ ከፍተኛው 100 ነው፣ እና አንድ ገጽ ቢበዛ 512 የእጩ ቁልፎችን ይመረምራል። እያንዳንዱ ጠቋሚ ከስብስቡ፣ ማጣሪያዎች፣ ነጠላ ፕሮቶኮል-መደበኛ የመጨረሻ ቁልፍ እና የደዋዩ ከሚታየው መንገድ ከተዘጋጀው ክሪፕቶግራፊያዊ ዳይጀስት ጋር የተሳሰረ ነው፣ ስለዚህ በሌላ መጠይቅ ላይ ወይም የደዋዩ ታይነት ከተቀየረ በኋላ እንደገና ጥቅም ላይ ሊውል አይችልም።
 
-ብሎክ፣ ግብይት፣ የቅርብ ጊዜ-ግብይት፣ መመሪያ እና የቅርብ ጊዜ መመሪያ ታሪክ ጠቋሚዎች በተጨማሪ የተጠናቀቀውን የነጥብ-በ-ጊዜ የውሂብ እይታ ቁመት ይሰኩ እና የብሎክ ምስጠራ ሃሽ። ምላሾች `pagination.limit`፣ `pagination.snapshot_height`፣ `pagination.snapshot_hash`፣ `pagination.next_cursor` እና `pagination.has_more` ያጋልጣሉ። ለሌላ መንገድ ወይም የማጣሪያ ስብስብ ጠቋሚ፣ የተለወጠ የታይነት ምስጠራ ዳይጀስት እሴት፣ ወይም ኖዱ ከአሁን በኋላ ማረጋገጥ የማይችለው የጊዜ ነጥብ ውሂብ እይታ ተዘግቷል። የታሪክ ቅኝት በ Torii የጥያቄ-መግቢያ ፍቃድ ውስጥ ይቆያል የሚያግድ ሰራተኛው በሚሰራበት ጊዜ።
+የብሎክ፣ የግብይት፣ የቅርብ ጊዜ ግብይት፣ የመመሪያ እና የቅርብ ጊዜ መመሪያ የታሪክ ጠቋሚዎች በተጨማሪ ኮሚት የተደረገውን የቅጽበታዊ ቅጂ ከፍታ እና የብሎክ ሃሽ ይሰካሉ። ምላሾች የጋራውን የገጽ ኤንቨሎፕ ይጠቀማሉ፦ `items` እና ቅኝቱ ሲጠናቀቅ `null` የሚሆን አስገዳጅ `next_cursor`። የቅጽበታዊ ቅጂው መጋጠሚያዎች ግልጽ ባልሆነው ጠቋሚ ውስጥ ይቆያሉ። ለሌላ መንገድ ወይም የማጣሪያ ስብስብ የተሰጠ ጠቋሚ፣ የተቀየረ የታይነት ዳይጀስት ወይም ኖዱ ከእንግዲህ ሊያረጋግጠው የማይችል ቅጽበታዊ ቅጂ በዝግ ሁኔታ ውድቅ ይደረጋል። ተጠባቂው የሥራ ክር በሚሠራበት ጊዜ የታሪክ ቅኝት በTorii የመጠይቅ መቀበያ ፈቃድ ውስጥ ይቆያል።
 
-የExplorer WebSocket ዥረቶች የተጣሩ ማጠቃለያዎችን ያወጣሉ፣ የመዝገብ ፈቃዶች ሲቀየሩ ታይነትን እንደገና ያስላሉ። ናቲቭ `GET /v1/blocks/stream` መንገድ የተለየ ነው፦ ሙሉ የተፈረሙ ብሎኮችን ያወጣል፣ ግንኙነት ሲመሠረት `CanReadAllLedgerData` ይፈልጋል፣ ያ ፈቃድ በኋላ ከተሻረም ይዘጋል። በውሂብ ቦታዎች ወሰን ለተገደበ አሳሽ ናቲቭ ዥረቱን አይጠቀሙ።
+የExplorer WebSocket ዥረቶች የተጣሩ ማጠቃለያዎችን ያወጣሉ፤ የመዝገብ ፈቃዶች ሲቀየሩም ታይነትን እንደገና ያሰላሉ፦ በመቀበያ ጊዜ የነበረ መዳረሻ መጥፋት ምግቡን ይዘጋል፤ በኋላ የተገኘ የውሂብ ቦታ ፈቃድ መሻር ደግሞ ቀጣዩን ውጤት ያጠባል። እንደ `GET /v1/events/sse` ያሉ የክስተት ዥረቶች አንባቢው ዥረቱ ያየውን ማንኛውንም የውሂብ ቦታ ወሰን ሲያጣ ያበቃሉ። ቤተኛው `GET /v1/blocks/stream` መንገድ የተለየ ነው፦ ሙሉ የተፈረሙ ብሎኮችን ያወጣል፣ በግንኙነት ማቋቋሚያው ጊዜ `CanReadAllLedgerData` ይፈልጋል፣ ያ ፈቃድ በኋላ ከተሻረም ይዘጋል። በውሂብ ቦታዎች ለተገደበ ኤክስፕሎረር ቤተኛውን ዥረት አይጠቀሙ።
 
 ## ISO 20022 ድልድይ {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 
 ## JSON ከ Norito {#json-vs-norito}
 
-በርካታ ኦፕሬተር የመጨረሻ ነጥቦች በነባሪነት Norito ይመለሳሉ። የመጨረሻ ነጥብ JSON ን ሲደግፍ ላክ
+እንደ `/status` እና `/v1/sumeragi/status` ያሉ ሁለቱንም ውክልናዎች የሚያቀርቡ የመገናኛ ነጥቦች ጥያቄው የ`Accept` ራስጌ ከሌለው ወይም ዜሮ ያልሆነ ጥራት ያላቸው `*/*` ወይም `application/*` ክልሎች ብቻ ካሉት በJSON ይመልሳሉ። Noritoን በግልጽ ይጠይቁ፦
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-ይህ በተለይ ለሚከተሉት ጠቃሚ ነው-
-
-- `/v1/sumeragi/status`
-- `/status`
-
-የ የመጨረሻ ነጥብ የተተየበውን Norito በቀጥታ ሲቀበል ወይም ሲመልስ፣ `application/x-norito`ን እንደ የይዘት አይነት ወይም ተመራጭ `Accept` እሴት ይጠቀሙ። ለማጓጓዣ ዝርዝሮች [Norito](/am/reference/norito.md#torii-and-norito-rpc)ን ይመልከቱ።
+አንድ ውክልና ብቻ የሚያመርት የመገናኛ ነጥብ ያንን ውክልና የሚያገልል የ`Accept` እሴትን በ`406` ውድቅ ያደርጋል። የመገናኛ ነጥብ ዓይነት ያለው Noritoን በቀጥታ ሲቀበል `application/x-norito`ን እንደ የጥያቄ ይዘት ዓይነት ይጠቀሙ። ለማስተላለፊያ ዝርዝሮች [Norito](/am/reference/norito.md#torii-and-norito-rpc)ን ይመልከቱ።
 
 ## የቴሌሜትሪ መገለጫዎች {#telemetry-profiles}
 

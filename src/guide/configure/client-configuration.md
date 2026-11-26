@@ -35,8 +35,8 @@ private_key = "802620..."
 - `torii_url` points at the peer Torii HTTP API.
 - `[account].chain_discriminant` selects the network's I105 account
   prefix. The public networks can use `[account].profile = "taira"` or
-  `"minamoto"` instead. One of the two is required, and the canonical
-  `AccountId` itself is domainless.
+  `"minamoto"` instead. One of the two is required, and when both are set
+  they must agree. The canonical `AccountId` itself is domainless.
 - `[account].public_key` and `[account].private_key` sign transactions;
   `private_key_file` can replace `private_key`.
 

@@ -1,15 +1,15 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 75fccfa00f1582a8081df3e00331eee7ab21c108c8727a9d73129738cc4940cb
+translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Buraxılış Hazırlığı {#release-readiness}
 
-Bir Iroha tətbiqini və ya şəbəkə dəyişikliklərini təşviq etməzdən əvvəl müvafiq riski aşkar edə biləcək ən kiçik mühitdə davranışı sübut edin, sonra paylaşılmış test şəbəkəsi və istehsal qapılarından diqqətlə keçin.
+Iroha tətbiqini və ya şəbəkə dəyişikliyini irəli çəkməzdən əvvəl onu müvafiq riski üzə çıxara biləcək ən kiçik mühitdə sınaqdan keçirin. Lokal şəbəkə, reqressiya, ortaq test şəbəkəsi, məşq və uzunmüddətli dözümlülük işləri yerləşdirmə üçün ilkin şərt deyil, diaqnostikadır: Iroha şəbəkə buraxılışı tam reqressiya işini, dörd təsdiqləyicili məşqi və ya 24 saatlıq test kimi sabit müddətli nasazlıq işini tələb etmir. İmzalanmış mənbədən yerləşdirin və onun artefaktlarının saxlanmasını qoruyun; yerləşdirmə iş axını yenə də öz ilkin, autentifikasiya edilmiş başlanğıc yükləmə, yekunluq və hazırlıq yoxlamalarını icra edir. Sabitlənmiş [Taira buraxılış hazırlığı müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) baxın.
 
-## Localnet Qapısı {#localnet-gate}
+## Könüllü lokal şəbəkə diaqnostikası {#localnet-gate}
 
 - Eyni Iroha trayla və ən yaxın praktik doğrulayıcı sayı ilə istifadə olunacaq müvəqqəti lokal şəbəkəni işə salın.
 - Əməliyyat qurucuları, sorğu təhlili, rədd etmə idarəsi və konfiqurasiya yükləməsi üçün vahid testləri işə salın.
@@ -18,7 +18,7 @@ Bir Iroha tətbiqini və ya şəbəkə dəyişikliklərini təşviq etməzdən �
 
 Baxın [Başlat Iroha 3](/az/get-started/launch-iroha.md) və [SDK Dərsliklər](/az/guide/tutorials/).
 
-## Paylaşılan Testnet Qapısı {#shared-testnet-gate}
+## Könüllü ortaq test şəbəkəsi diaqnostikası {#shared-testnet-gate}
 
 - son nöqtə davranışı, ödəniş haqları, hesabın maliyyələşdirilməsi, gecikmə və əməliyyat məşqləri üçün Taira və ya başqa bir paylaşılan testnet-dən istifadə edin.
 - Canlı testnet yazılarını könüllü saxlayın ki, adi test işləri şəbəkənin mövcudluğuna bağlı olmayacaq və testnet vəsaitlərini xərcləməyəcək.
@@ -27,10 +27,10 @@ Baxın [Başlat Iroha 3](/az/get-started/launch-iroha.md) və [SDK Dərsliklər]
 
 [SORA Nexus üzərində qurun: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md) bölməsinə baxın.
 
-## Əsas şəbəkə və ya İstehsal Qapısı {#mainnet-or-production-gate}
+## Əsas şəbəkədə və ya istehsal mühitində yerləşdirmə {#mainnet-or-production-gate}
 
 - İstehsal mühiti üçün ayrıca imzalayıcılar, maliyyələşdirmə, domenlər və konfiqurasiya yolları istifadə edin. Test şəbəkəsinin açarlarını və ya test vəsaiti paylama xidməti ilə bağlı fərziyyələri istehsal mühitinə keçirməyin.
-- Tələb olunan çarpaz-SDK ssenariləri [Uyğunluq Matrisi](/az/reference/compatibility-matrix.md) ilə təsdiqləyin. Ayrı-ayrılıqda yerləşdirmədə istifadə olunan dəqiq CLI, şəbəkə həmkarı ikili faylı, konfiqurasiya və şəbəkə buraxılışını pinləyin və test edin.
+- Yerləşdirmədə istifadə olunan dəqiq CLI, qovşaq binarı, konfiqurasiya və imzalanmış mənbəni sabitləyin. SDK-lar arasında könüllü diaqnostika üçün [Uyğunluq Matrisindən](/az/reference/compatibility-matrix.md) istifadə edin.
 - Buraxılış pəncərəsindən əvvəl icazələri, ödəniş sponsorluğunu, tarif limitlərini, monitorinqi, ehtiyat nüsxə vəziyyətini və geri qaytarma kriteriyalarını nəzərdən keçirin.
 - Yüksək təsirə malik yazılar üçün yazılı əməliyyat və ya miqrasiya planı tələb edin.
 

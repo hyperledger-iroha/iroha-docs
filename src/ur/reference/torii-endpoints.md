@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 32f53c1fad49ecd320c46636f707e105db86b2080a4500f6006a3a91e97b9c7f
+translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -12,7 +12,7 @@ Torii ہے HTTP, SSE, اور WebSocket گیٹ وے Iroha 3. یہ دونوں لی
 موجودہ پروٹوکول کے قواعد یہ ہیں:
 
 - کینونیکل بائنری فارمیٹ Norito ہے
-- بہت سے اختتامی پوائنٹس بھی JSON کی حمایت کرتے ہیں جب آپ `Accept: application/json` بھیجتے ہیں۔
+- دونوں نمائندگیاں فراہم کرنے والے اینڈ پوائنٹس JSON میں جواب دیتے ہیں جب درخواست میں `Accept` ہیڈر نہ ہو یا صرف غیر صفر معیار والی `*/*` یا `application/*` حدود ہوں؛ Norito کے لیے `Accept: application/x-norito` بھیجیں
 - میٹرکس پر Prometheus فارمیٹ میں اشارہ کیا جاتا ہے
 
 فارمیٹ کی تفصیلات کے لئے، مواد مذاکرات، ترتیب پرچم، شیما ہیشز، اور Norito RPC رہنمائی، دیکھیں [Norito حوالہ](/ur/reference/norito.md).
@@ -31,7 +31,7 @@ Torii ہے HTTP, SSE, اور WebSocket گیٹ وے Iroha 3. یہ دونوں لی
 | `GET /readyz` | متن | تیار، جب اتفاقِ رائے میں داخلہ اور بیکن کی تحویل دستیاب ہوں؛ ہنگامی Fast آغاز کے دوران یا جب ترتیب دیا گیا ISO 20022 برج آڈٹ ریکارڈ محفوظ نہ کر سکے تو `503` |
 | `GET /health` | متن | Torii کے زندہ ہونے کی جانچ؛ `Healthy` واپس کرتا ہے |
 | `GET /v1/api/version` | متن | کینونیکل دستخط شدہ بلاک کا وائر ورژن؛ جینیسس سے پہلے `503` |
-|`GET /status` |Norito یا JSON |اعلیٰ سطح کی تشخیصی حیثیت؛ صریح طور پر درخواست JSON |
+| `GET /status` | Norito یا JSON | اعلیٰ سطحی تشخیصی حیثیت |
 |`GET /metrics` |Prometeus |Prometheus سکریپ اختتام نقطہ |
 |`GET /v1/schema` |JSON |ڈیٹا ماڈل شیما snapshot نوڈ کی طرف سے خدمت جب فعال کیا جاتا ہے |
 | `GET /openapi.json` | JSON | ریپوزٹری میں محفوظ OpenAPI معاہدہ، جسے اس بلڈ کے کیٹلاگ راستوں تک محدود کیا گیا ہے |
@@ -102,12 +102,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active` |JSON |فعال رن ٹائم ABI ڈیسکرپٹر |
 |`GET /v1/runtime/abi/hash` |JSON |فعال رن ٹائم ABI ہیش |
 |`GET /v1/runtime/metrics` |JSON |رن ٹائم میٹرکس سنیپ شاٹ |
-|`GET /v1/runtime/upgrades` |JSON |رن ٹائم اپ گریڈ کی فہرست |
+| `GET /v1/runtime/upgrades` | JSON | کمٹ شدہ رن ٹائم انتخاب، تصدیق کرنے والی کمیٹی، اور درج شدہ تبدیلی سیٹس |
 | `POST /v1/runtime/upgrades/propose` | JSON | SORA پارلیمنٹ کی وہ تجویز تیار کریں جو رن ٹائم تبدیلیوں کا سیٹ شیڈول کرتی ہے |
 | `POST /v1/runtime/upgrades/attest/{id}` | JSON | شیڈول شدہ تبدیلیوں کے سیٹ کے لیے اس نوڈ کی تصدیق پر دستخط کریں |
 | `GET /v1/runtime/release` | JSON | اس نوڈ کی ریلیز ڈائجسٹ اور یہ کہ آیا یہ کمیٹ شدہ اور شیڈول شدہ رن ٹائم انتخاب نافذ کرتا ہے |
 | `GET /v1/runtime/containments` | JSON | رن ٹائم تعریفوں کی درج شدہ ہنگامی تحدیدات |
 | `POST /v1/runtime/upgrades/cancel/{id}` | JSON | SORA پارلیمنٹ کی وہ تجویز تیار کریں جو شیڈول شدہ تبدیلیوں کا سیٹ واپس لیتی ہے |
+
+تجویز، منسوخی اور تصدیق کے راستے آپریٹر کے دستخط کرنے اور جمع کرانے کے لیے ہدایات واپس کرتے ہیں؛ وہ خود گورننس نافذ نہیں کرتے۔ شیڈول شدہ تبدیلی سیٹ اپنی مؤثر بلندی پر صرف اس صورت میں فعال ہوتا ہے جب موجودہ کمیٹی کے ہر رکن نے تصدیق کر دی ہو اور کمٹ شدہ وقت میں اطلاع کی مدت گزر چکی ہو؛ ورنہ وہ کالعدم ہو جاتا ہے اور کبھی لاگو نہیں ہوتا۔ ہنگامی روک تھام اپنی منظوری کے کمٹ ہونے کے بعد والے بلاک میں نافذ ہوتی ہے۔ یہ محدود دائرے کی تکمیل کو برقرار رکھتے ہوئے داخلہ بند کر سکتی ہے۔
 
 ## ایپ اور SORA Nexus کے راستوں کے خاندان {#app-and-sora-route-families}
 
@@ -138,6 +140,43 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`/v1/operator/*`، `/v1/mcp` |آپریٹر کی تصدیق اور مقامی MCP JSON-RPC پل |
 | `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | KAGEMUSHA اندراج اور والیٹ حتمیت کی پڑھنے کی کارروائیاں، دوبارہ خریداری کے معاہدے، ڈیٹا اسپیس مانیفیسٹس اور [RAM-LFE معاون افعال](/ur/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*` ، `/v1/webhooks/*`، `/v1/notify/*`، `/v1/telemetry/*`|تعاون، ویب ہوک، پش نوٹیفکیشن، اور لائیو ٹیلی میٹری انضمام |
+
+## مجموعہ استفسارات {#collection-queries}
+
+یہ مجموعے ایک ہی استفساری زبان اور صفحے کا لفافہ استعمال کرتے ہیں۔ جہاں دونوں طریقے موجود ہوں، `GET` اور `POST …/query` کی استفساری معنویت ایک ہی ہے، اور صرف `POST` `aggregate` قبول کرتا ہے۔ ریپو معاہدوں کے لیے `POST` کو کینونیکل اکاؤنٹ دستخط درکار ہے، جبکہ `GET` غیر دستخط شدہ پڑھائی کی اجازت دیتا ہے:
+
+| مجموعہ | فہرست | استفسار |
+| --- | --- | --- |
+|ڈومینز|`GET /v1/domains` |`POST /v1/domains/query` |
+|اکاؤنٹس |`GET /v1/accounts` |`POST /v1/accounts/query` |
+|اثاثوں کی تعریفیں |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| RWA لاٹس | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| اکاؤنٹ بیلنس | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| اثاثے کے حاملین | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| اثاثوں کی نقل و حرکت | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| ٹرانزیکشنز | — | `POST /v1/transactions/query` |
+|اکاؤنٹ ٹرانزیکشن |`GET /v1/accounts/{account_id}/transactions` |`POST /v1/accounts/{account_id}/transactions/query` |
+| ریپو معاہدے | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+|اکاؤنٹ کی اجازتیں |`GET /v1/accounts/{account_id}/permissions` |`POST /v1/accounts/{account_id}/permissions/query` |
+|رکنیت کے منصوبے |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+| رکنیتیں | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| UAID مینی فیسٹ | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|اکاؤنٹ کی نقل و حرکت |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+|معاہدے کی سرگرمی |`GET /v1/contracts/activity` |`POST /v1/contracts/activity/query` |
+|معاہدے کے واقعات |`GET /v1/contracts/events` |`POST /v1/contracts/events/query` |
+| بانڈز | `GET /v1/bonds` | — |
+| بانڈ کے حقوق | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+درخواستیں `filter` (مثلاً `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`)، `sort` (`-quantity,id`، زیادہ سے زیادہ 8 کلیدیں)، `select` (زیادہ سے زیادہ 64 فیلڈز)، `limit`، `cursor` اور `include_total` لیتی ہیں۔ صفحات میں `items`، لازمی `next_cursor` (غیر خالی ٹوکن یا `null`)، اور صرف درخواست کرنے پر `total` ہوتا ہے۔ نامعلوم پیرامیٹرز اور باڈی اراکین `invalid_query` کے ساتھ مسترد کیے جاتے ہیں۔
+
+اجازت کی قطاروں میں `name` اور `payload` ہوتے ہیں، جن میں براہ راست اور رول سے وراثت میں ملنے والی اجازتیں شامل ہیں۔ رکنیت کے منصوبوں میں `id`، `provider`، `billing` اور `pricing` ہوتے ہیں۔ رکنیتیں سادہ قطاریں ہیں جن میں `id`، `owned_by`، چھوٹے حروف والا `status`، ان کے حالت کے فیلڈز، `invoice` اور `plan` ہوتے ہیں۔ UAID مینی فیسٹ ریکارڈز `items` میں ہوتے ہیں؛ UAID راستے اور کرسر کا دائرہ طے کرتا ہے۔
+
+ٹرانزیکشنز، اکاؤنٹ کی ٹرانزیکشنز، اکاؤنٹ کی نقل و حرکت، اثاثوں کی نقل و حرکت، معاہدے کی سرگرمی اور معاہدے کے واقعات تاریخی مجموعے ہیں۔ ان کی قطاریں سب سے نئی پہلے آتی ہیں، اور یہ حسبِ منشا ترتیب، `include_total=true` اور مجموعی حساب کو مسترد کرتے ہیں۔ ہر صفحے کا اسکین بجٹ محدود ہوتا ہے، اس لیے وہ تسلسل کے ساتھ مختصر یا خالی ہو سکتا ہے؛ `next_cursor` کی پیروی کریں یہاں تک کہ وہ `null` ہو جائے۔
+
+Explorer فیڈز یہی `filter`، `select`، `limit` اور `cursor` کنٹرولز اور صفحے کا لفافہ استعمال کرتے ہوئے `GET /v1/explorer/{collection}` اور `POST /v1/explorer/{collection}/query` استعمال کرتی ہیں۔ فیڈز `accounts`، `domains`، `asset-definitions`، `assets`، `nfts`، `rwas`، `blocks`، `transactions`، `transactions/latest`، `instructions` اور `instructions/latest` ہیں۔ ان کی طے شدہ حد 25 اور زیادہ سے زیادہ حد 100 ہے۔ یہ سرور کی ایک مقررہ ترتیب رکھتی ہیں، اس لیے حسبِ منشا ترتیب، `include_total=true` اور مجموعی حساب مسترد کیے جاتے ہیں۔ مصنوعی رکنیت کے فلٹرز بیرونی عطفی شرط میں ایک اسٹرنگ مساوات قبول کرتے ہیں: اکاؤنٹس کے لیے `domain` اور `with_asset`، NFTs اور RWAs کے لیے `domain`، ٹرانزیکشنز کے لیے `asset_id`، اور ہدایات کے لیے `account` یا `asset_id`۔
+
+مثالوں کے لیے [لیجر کی حالت کا استفسار](/ur/cookbook/query-ledger-state.md) اور ہر مجموعے کے فیلڈز کے لیے [مجموعہ استفسار کا معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) دیکھیں۔
 
 ## اکاؤنٹ کی توثیق، مرئیت اور Explorer کرسرز {#account-authentication-visibility-and-explorer-cursors}
 
@@ -225,9 +264,9 @@ ISO 20022 روٹس دو آزاد چیک پر لاگو ہوتے ہیں۔ درخو
 
 چھ عالمی سطح پر حمایت یافتہ ایکسپلورر مجموعے غیر شفاف کینونیکل بیس 64url کی سیٹ کرسرز کا استعمال کرتے ہیں۔ ڈیفالٹ صفحہ کی حد 25 ہے ، زیادہ سے زیادہ 100 ہے ، اور ایک صفحہ زیادہ سے زیادہ 512 امیدوار چابیاں چیک کرتا ہے۔ ہر کرسر اس کے مجموعہ، فلٹرز، کینونیکل آخری کلید، اور کال کرنے والے کی مرئی روٹ سیٹ ڈائجسٹ سے منسلک ہے، لہذا اسے کسی دوسرے استفسار پر یا کال کرنے والے کے مشاہدہ میں تبدیلیوں کے بعد دوبارہ نہیں کیا جا سکتا.
 
-بلاک، لین دین، تازہ ترین ٹرانزیکشن، ہدایات، اور تازہ ترین ہدایات کی تاریخ cursors کے علاوہ مقرر سنیپ شاٹ کی اونچائی اور بلاک hash. جوابات ظاہر `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor`, اور `pagination.has_more`. ایک اور روٹ یا فلٹر سیٹ کے لئے ایک کرسر، نظر ثانی شدہ مرئیت ڈائجسٹ یا ایک اسنیپ شاٹ کہ نوڈ اب توثیق نہیں کر سکتے ہیں بند ہو جاتا ہے. Torii جب بلاک کرنے والا کارکن بھاگتا ہے تو انکوائری کا اجازت نامہ۔
+بلاک، ٹرانزیکشن، تازہ ترین ٹرانزیکشن، ہدایت اور تازہ ترین ہدایت کے تاریخی کرسرز اضافی طور پر کمٹ شدہ اسنیپ شاٹ کی بلندی اور بلاک ہیش کو مقرر کرتے ہیں۔ جوابات مشترکہ صفحے کا لفافہ استعمال کرتے ہیں: `items` اور ایک لازمی `next_cursor` جو اسکین مکمل ہونے پر `null` ہوتا ہے۔ اسنیپ شاٹ کے کوآرڈینیٹس غیر شفاف کرسر کے اندر رہتے ہیں۔ کسی دوسرے راستے یا فلٹر سیٹ کا کرسر، بدلا ہوا مرئیت ڈائجسٹ، یا ایسا اسنیپ شاٹ جس کی نوڈ اب توثیق نہیں کر سکتا، بند حالت میں ناکام ہو جاتا ہے۔ جب تک بلاک کرنے والا ورکر چلتا ہے، تاریخی اسکیننگ Torii کے استفسار داخلے کے اجازت نامے کے اندر رہتی ہے۔
 
-Explorer WebSocket اسٹریمز فلٹر شدہ خلاصے دیتی ہیں اور لیجر کی اجازتیں بدلنے پر مرئیت دوبارہ حساب کرتی ہیں۔ نَیٹو `GET /v1/blocks/stream` راستہ مختلف ہے: یہ مکمل دستخط شدہ بلاکس دیتا ہے، ہینڈ شیک کے وقت `CanReadAllLedgerData` مانگتا ہے اور بعد میں یہ اجازت واپس لیے جانے پر بند ہو جاتا ہے۔ ڈیٹا اسپیسز تک محدود کسی ایکسپلورر کے لیے نَیٹو اسٹریم استعمال نہ کریں۔
+Explorer WebSocket اسٹریمز فلٹر شدہ خلاصے دیتی ہیں اور لیجر کی اجازتیں بدلنے پر مرئیت دوبارہ حساب کرتی ہیں: داخلے کے وقت حاصل رسائی کھو دینے سے فیڈ بند ہو جاتی ہے، اور بعد میں حاصل کی گئی ڈیٹا اسپیس کی اجازت منسوخ ہونے سے آگے کا آؤٹ پٹ محدود ہو جاتا ہے۔ `GET /v1/events/sse` جیسی واقعاتی اسٹریمز اس وقت ختم ہو جاتی ہیں جب پڑھنے والا کسی بھی ایسی ڈیٹا اسپیس کا دائرہ کھو دے جس کا اسٹریم نے مشاہدہ کیا ہو۔ نیٹو `GET /v1/blocks/stream` راستہ مختلف ہے: یہ مکمل دستخط شدہ بلاکس دیتا ہے، ہینڈ شیک کے وقت `CanReadAllLedgerData` مانگتا ہے اور بعد میں یہ اجازت واپس لیے جانے پر بند ہو جاتا ہے۔ ڈیٹا اسپیسز تک محدود کسی ایکسپلورر کے لیے نیٹو اسٹریم استعمال نہ کریں۔
 
 ## ISO 20022 برج {#iso-20022-bridge}
 
@@ -397,18 +436,13 @@ SORA Nexus روٹنگ لازم ہے۔ حیثیت کے آؤٹ پٹ میں ترت�
 
 ## JSON بمقابلہ Norito {#json-vs-norito}
 
-کئی آپریٹر اختتامی پوائنٹس ڈیفالٹ کے طور پر Norito واپس کرتے ہیں۔ جب اختتامی نقطہ JSON کی حمایت کرتا ہے تو، بھیجیں:
+دونوں نمائندگیاں فراہم کرنے والے اینڈ پوائنٹس، جیسے `/status` اور `/v1/sumeragi/status`، JSON میں جواب دیتے ہیں جب درخواست میں `Accept` ہیڈر نہ ہو یا صرف غیر صفر معیار والی `*/*` یا `application/*` حدود ہوں۔ Norito کو واضح طور پر طلب کریں:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-یہ خاص طور پر مفید ہے:
-
-- `/v1/sumeragi/status`
-- `/status`
-
-جب ایک اختتامی نقطہ Norito براہ راست ٹائپ کیا جاتا ہے یا واپس کرتا ہے تو، `application/x-norito` کو مواد کی قسم کے طور پر یا ترجیحی `Accept` قدر کے طور پر استعمال کریں. نقل و حمل کی تفصیلات کے لئے [Norito](/ur/reference/norito.md#torii-and-norito-rpc) دیکھیں.
+صرف ایک نمائندگی تیار کرنے والا اینڈ پوائنٹ ایسی `Accept` قدر کو، جو اس نمائندگی کو خارج کرے، `406` کے ساتھ مسترد کرتا ہے۔ جب کوئی اینڈ پوائنٹ ٹائپ شدہ Norito براہ راست قبول کرے تو درخواست کے مواد کی قسم کے طور پر `application/x-norito` استعمال کریں۔ ترسیل کی تفصیلات کے لیے [Norito](/ur/reference/norito.md#torii-and-norito-rpc) دیکھیں۔
 
 ## ٹیلی میٹری پروفائلز {#telemetry-profiles}
 

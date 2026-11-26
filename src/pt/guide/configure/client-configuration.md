@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` seleciona a cadeia à qual as transações enviadas pertencem.
 - `network_id` é a identidade da rede derivada da gênese, à qual toda solicitação assinada se vincula. Configure exatamente um dos campos `network_id` ou `network_id_file`; um nó anuncia o valor em `GET /v1/accounts/capabilities`.
 - `torii_url` aponta para o par de rede Torii HTTP API.
-- `[account].chain_discriminant` seleciona o prefixo I105 das contas da rede. Nas redes públicas, pode-se usar `[account].profile = "taira"` ou `"minamoto"` em seu lugar. É obrigatório definir um desses dois campos, e o próprio `AccountId` canônico não contém domínio.
+- `[account].chain_discriminant` seleciona o prefixo de conta I105 da rede. As redes públicas podem usar `[account].profile = "taira"` ou `"minamoto"` em vez disso. Um dos dois é obrigatório e, quando ambos estão definidos, eles devem concordar. O próprio `AccountId` canônico não tem domínio.
 - `[account].public_key` e `[account].private_key` assinam transações; `private_key_file` pode substituir `private_key`.
 
 A conta já deve existir na blockchain. Para a rede local padrão, isso é gerenciado pelo manifesto técnico de gênese da blockchain incluído.

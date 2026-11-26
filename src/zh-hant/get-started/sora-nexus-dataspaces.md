@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 96ca67b9bbf9d743de2f640e09487176f62a8a31052e4f1e15e15a771e985c48
+translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -52,7 +52,9 @@ SORA Nexus 以 Iroha 3 為基礎。請先在 Taira 上開發和測試應用程�
 
 ## 1. 瞭解你設定的目標 {#_1-understand-what-you-are-setting-up}
 
-在 SORA Nexus 中，資料空間目錄定義資料空間。通道目錄則另外定義通道：每個通道參照一個資料空間，而一個資料空間可以包含多個通道。用戶端無法只靠修改 `client.toml` 就建立新的公用資料空間。用戶端設定執行兩件事：
+在 SORA Nexus 中，資料空間是承載機構或應用的狀態、權限、治理、隱私與存取策略以及應用程式的環境。通道為資料空間路由、分發和認證交易批次。資料空間目錄定義資料空間。通道目錄則單獨定義通道：每個通道屬於一個資料空間（即其 `LaneConfig.dataspace_id`），而一個資料空間可以擁有多個通道。`LaneId` 和 `DataSpaceId` 是不同的識別碼。全域鏈直接對通道 `0` 進行排序；其他活躍的公共通道認證有序批次，由全域鏈合併這些批次並針對共享狀態執行。獨立簽名的資料空間根擁有自己的已簽名創世、狀態、共識實例和本地最終性，是一個單獨的執行邊界；僅有目錄條目或通道並不會建立這樣的根。請參閱[詞彙表](/zh-hant/reference/glossary.md#data-space)。
+
+用戶端不會僅因修改 `client.toml` 就建立新的公開資料空間。用戶端設定執行兩項工作：
 
 1. 向客戶指向右端點 Torii
 2. 為其規範帳戶選擇網路環境與簽署金鑰
@@ -63,7 +65,7 @@ SORA Nexus 以 Iroha 3 為基礎。請先在 Taira 上開發和測試應用程�
 wonderland.universal
 ```
 
-若需要新的組織資料空間，請準備目錄與路由提案，而非嘗試從一般用戶端帳戶註冊。請參閱下方的[佈建新的資料空間](#_8-provision-a-new-dataspace)。
+如果您需要為私有應用建立新的資料空間，請使用資料空間定義進行註冊，而不是修改用戶端設定。請參閱下文的[佈建新的資料空間](#_8-provision-a-new-dataspace)。
 
 ## 2. 檢查公眾 Torii 端點 {#_2-check-the-public-torii-endpoint}
 
@@ -488,73 +490,43 @@ alice@universal
 
 ## 8. 佈建新的資料空間 {#_8-provision-a-new-dataspace}
 
-新增資料空間涉及營運與治理變更。公用 Torii 端點可以將流量路由至已設定的資料空間，但會拒絕未知的資料空間別名。
+新的資料空間是在其父網路上提交的目錄變更，而不是用戶端設定。受支援的命令是 `iroha dataspace plan|apply|status`。它會在父網路現有的驗證者上，為私有應用註冊一個資料空間。該執行階段要求父網路使用 HTTPS，並擁有四個與已簽名創世名冊相符的目前 NPoS 驗證者；它會拒絕由所有者提供的委員會、SSH 或邊緣佈建以及 `[monitor]` 設定。父網路的驗證者為新資料空間的通道認證區塊；全域鏈透過引用合併這些區塊，並針對共享狀態執行其中的交易，因此該資料空間並不是獨立簽名的資料空間根。受限可見性會過濾 Torii 讀取和對等節點間的訊息傳播，但每個父網路驗證者和觀察者仍會執行並儲存該通道的資料：受限並不意味著機密。
 
-在準備更改之前,捕捉當前的現場目錄:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-對於運營商帳戶,請檢查通道表姿勢:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-只有在通道 ID、資料空間 ID、驗證者集合、容錯能力、清單、路由規則及營運負責方已一併審查後，才可正式啟用新別名。具備所需權限的一般使用者帳戶，可以透過別名規劃器在既有資料空間內取得網域及其 SNS 租約；該帳戶無法安全地新增公用資料空間。
-
-對於私有或組織資料空間，請準備包含下列項目的目錄變更：
-
-- 唯一的資料空間別名與數值 `id`
-- 一個相匹配的通道入口或現有通道分配
-- 資料空間的 `fault_tolerance`
-- 路由指令或帳戶範圍的規則,應在此登陸
-- 若資料空間提供 UAID 能力，則需提供空間目錄清單或等效的部署證據
-- 對驗證器,合規性,結算和監測政策的治理批准
-
-一個可檢視的配置片段是這樣的:
+建立一個定義檔案，例如 `dpn.toml`，參照[已簽入的 DPN 定義](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml)編寫：
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-運營商的接受應包括以下門戶:
+該定義只包含所有者的決策：名稱、父網路、所有者金鑰、可選的 `account_alias` 標籤（例如 `admin`，在本例中註冊為 `admin@dpn`），以及總費用上限。受限可見性、父網路的委員會以及一年期名稱空間租約均為預設值。所有者帳戶由 `owner_key` 處的 Ed25519 金鑰派生；定義中儲存的是金鑰的路徑，而不是金鑰本身。在 Unix 上，所有者和運營方金鑰檔案都必須是由目前使用者擁有、僅有單個連結的常規檔案，且權限模式必須恰好為 `0600`；在 Windows 上，每個檔案都需要僅限目前使用者存取的受保護 ACL。`max_fee` 是一個統一上限，涵蓋確切的名稱空間租金以及全部三筆部署交易（包括恢復），以父網路名稱空間策略所選的費用資產計價。上限為零會被拒絕。
 
-- `iroha3d --sora --config <config.toml> --check-config` 傳輸已解決的節點配置
-- 生成或檢查的清單是用雜湊和簽名存檔的
-- 在任何 Minamoto 促銷之前,冒煙測試透過 Taira
-- 變更後的 `/status` 目錄顯示預期的通道與資料空間
-- `iroha app nexus lane-report --summary` 沒有報告缺失所需的清單
+這些命令還需要一個公共信任設定檔。網路運營方使用 `iroha dataspace export-profile` 為每個父網路匯出該檔案，其依據是已簽名創世、創世公鑰、四個驗證者的對等節點記錄，以及獨立選定的網路 ID、鏈 ID 和帳戶判別符。請透過可信管道從運營方取得該檔案：端點自身的回應不能選擇其信任根。只要驗證者身份及其建置和設定指紋仍然相符，就可以在該父網路上的新部署中重複使用此設定檔。經過認證的網路讀取還需要一個單獨的運營方憑據，所選驗證者必須將其列入允許清單；請將它與所有者金鑰分開保管。
+
+在規劃之前，父網路運營方必須使用相同的金鑰和可信的持有證明，為所選驗證者註冊並啟用 `Committee` 憑據。僅有全域 `Validator` 憑據並不能授權通道簽名。所有者帳戶還需要用於目錄寫入的確切 `CanSetParameters` 權限。規劃階段會檢查這兩項前提條件。
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-只有在 Taira 部署、冒煙測試、監控及治理證據皆已完成後，才將相同的資料空間推進至 Minamoto。
+`plan` 會認證全部四個驗證者，檢查所有者權限和資金，分配一個未使用的通道，推導委員會和確切的別名價格，並在不提交交易的情況下儲存一份可審查的計劃。`apply` 會在需要時先進行規劃，然後依次推進目錄註冊、所有權授予和付費名稱空間註冊。`status` 從不提交交易；它會根據最新的已認證狀態檢查保留的交易。無需任何用戶端設定、手動清單或通道 ID。
+
+私有日誌位於 `~/.iroha-dataspaces` 下；如果覆蓋該位置，請向每條命令傳入相同的 `--state` 目錄，並在整個操作期間保留它。每筆已簽名交易在提交之前都會被保留。在逾時或回應缺失後，請使用相同的定義、信任設定檔和狀態再次執行同一命令：它會繼續觀察該交易，絕不會提交替代交易。每次呼叫共享一個 `--timeout-ms` 預算（預設 180000 ms）。已驗證的最終性證明即使在計劃存在之前也會被保留，並在下一次執行中於本地重新認證。已儲存的計劃要求相同的已解析操作輸入和信任固定值；移動定義檔案，或將 `owner_key` 指向儲存同一金鑰的另一個檔案，都會保持繫結。如果規劃在儲存計劃之前失敗，只需更正 `max_fee` 並再次執行 `plan`；已驗證的證明會被保留。如果名稱空間報價在任何階段簽名之前過期，請先重新執行 `plan`，再執行 `apply`。在較早的階段已簽名之後，`apply` 可以延長尚未簽名的別名交易的截止時間，同時保留其名稱、所有者、條款、策略和確切租金。
+
+通道在目錄交易所在區塊高度加二時啟用。目錄、所有權和名稱空間交易使用全域鏈；通道啟用後，應用交易以新資料空間為目標。只有當已提交的目錄和名稱空間狀態與計劃相符，且每個所選驗證者都執行預期的活躍通道實例時，部署才算完成。僅有目錄條目並不能確立一個可正常運作的資料空間。四驗證者演練、完整迴歸執行或固定時長的浸泡測試都是可選診斷，而不是部署前提。
+
+操作身份由網路、所有者和資料空間名稱派生，因此另一個父網路（例如 Minamoto）上的資料空間需要自己的定義、信任設定檔和操作；Taira 操作不能被推廣。完整的規劃與恢復規則請參閱[部署契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md)。
 
 ## 相關頁面 {#related-pages}
 

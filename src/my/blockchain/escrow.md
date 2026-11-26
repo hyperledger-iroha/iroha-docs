@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK တွင် လက်ရှိတွင် တိုက်ရိုက်ရင်းနှီးမြှုပ်နှံမှု ငွေကြေးပေးချေမှု တည်ဆောက်သူများကို ဖော်ပြခြင်းမရှိပါ။ Kotodama စာချုပ်များ ဖြန့်ဖြူးသော JavaScript သို့မဟုတ် TypeScript အက်ပ်များအတွက် Kotodama စာရေးသူနှင့်အတူ ငွေကြေးထောက်ပံ့မှု အိမ်ရှင် လုပ်ဆောင်ချက်ဖောက်သည်များကို စုစည်းပါ။
 
-Compiler သည် အတွင်းပိုင်းကို မသိနိုင်သော escrow ISIs များအတွက် ပိုမိုကျဉ်းမြောင်းသော ဝင်ရောက်သုံးစွဲမည့် အစုများကို မတွက်ထုတ်နိုင်သောကြောင့် native escrow host ခေါ်ဆိုမှုများတွင် ဝင်ရောက်သုံးစွဲမှုဆိုင်ရာ အညွှန်းများကို ရှင်းလင်းစွာ ပေးရသည်။ `escrow_*` builtin များကို ခေါ်ဆိုသည့် ပြင်ပမှ ခေါ်သုံးနိုင်သော ဝင်ပေါက်များတွင် wildcard အညွှန်းများကို သုံးပါ။
+Compiler သည် entrypoint တစ်ခုစီ၏ ဝင်ရောက်ခွင့် metadata ကို ၎င်း၏ လုပ်ဆောင်ချက်များမှ ထုတ်ပေးသောကြောင့် source တွင် ဝင်ရောက်ခွင့်ဆိုင်ရာ အရိပ်အမြွက်များ မပါဝင်ပါ။ `kotoage` entrypoint တိုင်းသည် `authorize(...)` မူဝါဒတစ်ခုကို အမည်ဖော်ပြသည်။ Entrypoint ကို ခေါ်ဆိုခြင်းသည် escrow လုပ်ဆောင်ချက်တစ်ခုစီအတွက် လိုအပ်သော လယ်ဂျာခွင့်ပြုချက်များကို မပေးအပ်ပါ။ ထိုခွင့်ပြုချက်များကို သီးခြားစစ်ဆေးသည်။
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-အငြင်းပွားမှုများအတွက် `escrow_open_dispute(offer, evidence)` နှင့် `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` ကို အသုံးပြုပါ။
+အခြား စျေးကွက် escrow ခေါ်ဆိုမှုများမှာ `ledger::escrow::accept(offer: offer)`၊ `ledger::escrow::mark_payment_sent(offer: offer)`၊ `ledger::escrow::release(offer: offer)`၊ `ledger::escrow::cancel(offer: offer)`၊ `ledger::escrow::open_dispute(offer: offer)` နှင့် `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)` တို့ ဖြစ်သည်။ `open_offer`၊ `open_dispute` နှင့် `resolve_dispute` တို့သည် Norito ဖြင့် ကုဒ်သွင်းထားသော အထောက်အထား ဟက်ရှ်များပါသည့် ရွေးချယ်နိုင်သော `evidence` argument ကိုလည်း လက်ခံသည်။ ခေါ်ဆိုမှုတစ်ခုစီသည် ကိုက်ညီသော စျေးကွက် ISI ကို တန်းစီထားပြီး အထက်ပါ သက်တမ်းစက်ဝန်း စည်းမျဉ်းများသည် မပြောင်းလဲဘဲ ဆက်လက်သက်ရောက်သည်။
 
 ### Kotlin နှင့် JVM {#kotlin-and-jvm}
 

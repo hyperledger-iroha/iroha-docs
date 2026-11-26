@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # SDK הדרכים {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift ו-iOS](/he/guide/tutorials/swift.md)
 4. עיינו ב[יישומים לדוגמה](/he/guide/tutorials/sample-apps.md) כדי לראות דוגמה מלאה ליישום לקוח.
 5. השתמש [הטמעת Kaigi](/he/guide/tutorials/kaigi.md) כאשר אתה רוצה להוסיף פגישות אוודיו / וידאו תומכות בארנק שלך אפליקציה משלך.
-6. השתמשו בקבוצות [Musubi ](/he/guide/tutorials/musubi.md) כאשר אתם צריכים ספריות מקורות Kotodama שניתן להשתמש בהן שוב עם תלונות רישום על שרשרת.
+6. התחילו את [סיור השפה Kotodama](/he/guide/tutorials/kotodama.md) כדי לכתוב חוזים, ולאחר מכן השתמשו ב[חבילות Musubi](/he/guide/tutorials/musubi.md) לספריות מקור של Kotodama הניתנות לשימוש חוזר, עם תלויות מקובעות במרשם שעל השרשרת.
 
 ## דגימות {#samples}
 

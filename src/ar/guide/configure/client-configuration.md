@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` يحدد السلسلة التي تنتمي إليها المعاملات المقدمة.
 - `network_id` هو هوية الشبكة المشتقة من التكوين الأولي التي يرتبط بها كل طلب موقّع. اضبط واحدًا بالضبط من `network_id` أو `network_id_file`؛ وتعلن العقدة القيمة عند `GET /v1/accounts/capabilities`.
 - `torii_url` يشير إلى نظيره في الشبكة Torii HTTP API.
-- يحدد `[account].chain_discriminant` بادئة حسابات I105 للشبكة. يمكن للشبكات العامة استخدام `[account].profile = "taira"` أو `"minamoto"` بدلًا منه. يلزم أحد الخيارين، ولا يتضمن معرّف الحساب المعياري `AccountId` نفسه نطاقًا.
+- يحدّد `[account].chain_discriminant` بادئة حسابات I105 الخاصة بالشبكة. ويمكن للشبكات العامة استخدام `[account].profile = "taira"` أو `"minamoto"` بدلًا منه. يلزم تعيين أحد الاثنين، وإذا عُيّن كلاهما فيجب أن يتطابقا. أما `AccountId` المعياري نفسه فلا يتضمن نطاقًا.
 - `[account].public_key` و `[account].private_key` يوقعان المعاملات؛ يمكن لـ `private_key_file` استبدال `private_key`.
 
 يجب أن يكون الحساب موجودًا مسبقًا على السلسلة. وفي الشبكة المحلية الافتراضية، يتولى بيان genesis المضمّن ذلك.

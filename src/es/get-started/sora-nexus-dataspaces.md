@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 96ca67b9bbf9d743de2f640e09487176f62a8a31052e4f1e15e15a771e985c48
+translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -52,7 +52,9 @@ El libro de cocina mantiene cada flujo de trabajo enfocado y vuelve aquí cuando
 
 ## 1. Comprende lo que estás configurando {#_1-understand-what-you-are-setting-up}
 
-En SORA Nexus, el catálogo de espacios de datos define los espacios de datos. El catálogo de carriles define los carriles por separado: cada carril referencia un espacio de datos, y un espacio de datos puede tener varios carriles. Un cliente no crea un nuevo espacio de datos público simplemente cambiando `client.toml`. La configuración del cliente hace dos cosas:
+En SORA Nexus, un espacio de datos es el entorno para el estado, la autoridad, la gobernanza, la política de privacidad y acceso y las aplicaciones de una institución o de una aplicación. Un carril enruta, difunde y certifica lotes de transacciones para un espacio de datos. El catálogo de espacios de datos define los espacios de datos. El catálogo de carriles define los carriles por separado: cada carril pertenece a un espacio de datos (su `LaneConfig.dataspace_id`), y un espacio de datos puede tener varios carriles. `LaneId` y `DataSpaceId` son identificadores distintos. La cadena global secuencia directamente el carril `0`; los demás carriles públicos activos certifican lotes ordenados que la cadena global fusiona y ejecuta sobre el estado compartido. Una raíz de espacio de datos firmada de forma independiente, con su propio génesis firmado, su propio State, su instancia de consenso y su finalidad local, es un límite de ejecución separado; una entrada de catálogo o un carril por sí solos no crean una. Consulte el [glosario](/es/reference/glossary.md#data-space).
+
+Un cliente no crea un nuevo espacio de datos público simplemente cambiando `client.toml`. La configuración del cliente hace dos cosas:
 
 1. dirige el cliente al punto de acceso correcto de Torii
 2. selecciona el contexto de red y la clave de firma de su cuenta canónica
@@ -63,7 +65,7 @@ En SORA Nexus, el catálogo de espacios de datos define los espacios de datos. E
 wonderland.universal
 ```
 
-Si necesita un nuevo espacio de datos para una organización, prepare una propuesta de catálogo y enrutamiento en lugar de intentar registrarlo desde una cuenta de cliente ordinaria. Consulte [Crear un nuevo espacio de datos](#_8-provision-a-new-dataspace) más adelante.
+Si necesita un nuevo espacio de datos para una aplicación privada, regístrelo con una definición de espacio de datos en lugar de cambiar la configuración del cliente. Consulte [Crear un nuevo espacio de datos](#_8-provision-a-new-dataspace) más adelante.
 
 ## 2. Comprobar el punto de acceso público de Torii {#_2-check-the-public-torii-endpoint}
 
@@ -488,73 +490,43 @@ Los campos de cuenta estrictos todavía utilizan IDs de cuenta canónicas I105. 
 
 ## 8. Crear un nuevo espacio de datos {#_8-provision-a-new-dataspace}
 
-Un nuevo espacio de datos requiere un cambio de operación y gobernanza. El punto de acceso público de Torii puede enrutar tráfico a los espacios de datos configurados, pero rechazará los alias de espacios de datos desconocidos.
+Un nuevo espacio de datos es un cambio de catálogo confirmado en su red matriz, no un ajuste del cliente. El comando admitido es `iroha dataspace plan|apply|status`. Registra un espacio de datos para una aplicación privada en los validadores existentes de la red matriz. Este entorno de ejecución requiere una red matriz HTTPS con cuatro validadores NPoS actuales que coincidan con la lista firmada del génesis, y rechaza los comités proporcionados por el propietario, el aprovisionamiento por SSH o en el borde y los ajustes `[monitor]`. Los validadores de la red matriz certifican bloques en el carril del nuevo espacio de datos; la cadena global fusiona esos bloques por referencia y ejecuta sus transacciones sobre el estado compartido, por lo que el espacio de datos no es una raíz de espacio de datos firmada de forma independiente. La visibilidad restringida filtra las lecturas y la difusión entre pares de Torii, pero cada validador y cada observador de la red matriz siguen ejecutando y almacenando los datos de ese carril: restringido no significa confidencial.
 
-Antes de preparar un cambio, captura el catálogo activo actual:
-
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
-
-Para una cuenta de operador, también verifique la postura técnica del manifiesto del carril de ejecución:
-
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
-
-No habilite un nuevo alias hasta que se hayan revisado conjuntamente el ID del carril, el ID del espacio de datos, el conjunto de validadores, la tolerancia a fallos, el manifiesto, las reglas de enrutamiento y el responsable operativo. Una cuenta de usuario normal con los permisos necesarios puede adquirir un dominio y su arrendamiento SNS dentro de un espacio de datos existente mediante el planificador de alias; no puede añadir de forma segura un nuevo espacio de datos público.
-
-Para un espacio de datos privado u organizacional, prepare un cambio de catálogo con:
-
-- un alias único del espacio de datos y un `id` numérico
-- una entrada de carril de ejecución coincidente o una asignación de carril de ejecución existente
-- el valor de `fault_tolerance` del espacio de datos
-- reglas de enrutamiento para las instrucciones o ámbitos de cuenta que deberían llegar allí
-- un manifiesto del directorio de espacios o evidencia equivalente de despliegue, si el espacio de datos expone capacidades UAID
-- aprobación de la gobernanza para la política de validadores, cumplimiento, liquidación y monitoreo
-
-Un fragmento de configuración que se puede revisar se ve así:
+Cree una definición como `dpn.toml`, siguiendo la [definición DPN incluida en el repositorio](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml):
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments data space"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-instruction = "transfer::asset"
-description = "Route asset transfers to the payments data space"
+[dataspace]
+name = "dpn"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/dpn-owner.key"
+account_alias = "admin"
+max_fee = "25000" # Total cap, in the parent's fee asset
 ```
 
-La aceptación por parte del operador debería incluir estas etapas:
+La definición contiene solo las decisiones del propietario: el nombre, la red matriz, la clave del propietario, una etiqueta `account_alias` opcional como `admin` (registrada como `admin@dpn` en este ejemplo) y el límite total de tarifas. La visibilidad restringida, el comité de la red matriz y un arrendamiento de espacio de nombres de un año son valores predeterminados. La cuenta del propietario se deriva de la clave Ed25519 en `owner_key`; la definición contiene la ruta de la clave, nunca la clave. En Unix, los archivos de clave del propietario y del operador deben ser cada uno un archivo normal con un único enlace, propiedad del usuario actual y con el modo exactamente `0600`; en Windows, cada uno necesita una ACL protegida exclusiva del usuario actual. `max_fee` es un único límite para las rentas exactas de los espacios de nombres y las tres transacciones de despliegue, incluida la recuperación, en el activo de tarifa que selecciona la política de espacios de nombres de la red matriz. Se rechaza un límite de cero.
 
-- `iroha3d --sora --config <config.toml> --check-config` transmite la configuración del nodo resuelta
-- El manifiesto técnico generado o revisado se archiva con hashes y firmas criptográficas
-- las pruebas de humo pasan en Taira antes de cualquier promoción Minamoto
-- el catálogo de `/status` posterior al cambio muestra el carril y el espacio de datos previstos
-- `iroha app nexus lane-report --summary` no informa la falta de manifiestos técnicos requeridos
+Los comandos también necesitan un perfil de confianza público. El operador de la red lo exporta para cada red matriz con `iroha dataspace export-profile`, a partir del génesis firmado, la clave pública del génesis, los cuatro registros de pares validadores y el ID de red, el ID de cadena y el discriminante de cuenta seleccionados de forma independiente. Obténgalo del operador a través de un canal de confianza: las propias respuestas de un punto de acceso no pueden seleccionar su raíz de confianza. Reutilice el perfil para nuevos despliegues en esa red matriz mientras las identidades de los validadores y las huellas de su compilación y configuración sigan coincidiendo. Las lecturas autenticadas de la red también necesitan una credencial de operador independiente, que los validadores seleccionados deben incluir en su lista de permitidos; manténgala separada de la clave del propietario.
+
+Antes de planificar, el operador de la red matriz debe registrar y activar credenciales `Committee` para los validadores seleccionados, con las mismas claves y pruebas de posesión de confianza. Las credenciales globales `Validator` por sí solas no autorizan la firma en carriles. La cuenta del propietario también necesita el permiso exacto `CanSetParameters` para la escritura en el catálogo. La planificación comprueba ambos requisitos previos.
 
 ```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace plan dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace apply dpn.toml --trust ./parent-trust.json
+
+iroha --operator-private-key-file ~/.iroha/keys/operator.key \
+  dataspace status dpn.toml --trust ./parent-trust.json
 ```
 
-Lleve el mismo espacio de datos a Minamoto solo cuando se hayan completado el despliegue en Taira, las pruebas básicas, la supervisión y la evidencia de gobernanza.
+`plan` autentica a los cuatro validadores, comprueba los permisos y los fondos del propietario, asigna un carril no utilizado, deriva el comité y los precios exactos de los alias, y guarda un plan revisable sin enviar ninguna transacción. `apply` planifica si es necesario y, después, avanza el registro en el catálogo, la concesión de propiedad y el registro de pago de los espacios de nombres. `status` nunca envía nada; comprueba las transacciones conservadas con un estado autenticado reciente. No se requiere configuración de cliente, manifiesto manual ni ID de carril.
+
+El diario privado se encuentra en `~/.iroha-dataspaces`; si lo sustituye, pase el mismo directorio `--state` a cada comando y consérvelo durante toda la operación. Cada transacción firmada se conserva antes de enviarse. Tras agotarse el tiempo de espera o faltar una respuesta, vuelva a ejecutar el mismo comando con la misma definición, el mismo perfil de confianza y el mismo estado: reanuda la observación de esa transacción y nunca envía un reemplazo. Cada invocación comparte un único presupuesto `--timeout-ms` (180000 ms de forma predeterminada). Las pruebas de finalidad verificadas se conservan incluso antes de que exista un plan y se vuelven a autenticar localmente en la siguiente ejecución. Un plan guardado requiere las mismas entradas de operación resueltas y los mismos anclajes de confianza; mover la definición, o hacer que `owner_key` apunte a otro archivo que contenga la misma clave, mantiene la vinculación. Si la planificación falla antes de guardar un plan, corrija solo `max_fee` y vuelva a ejecutar `plan`; las pruebas verificadas se conservan. Si las cotizaciones de los espacios de nombres caducan antes de que se firme cualquier fase, vuelva a ejecutar `plan` antes de `apply`. Después de que se haya firmado una fase anterior, `apply` puede ampliar el plazo de la transacción de alias no firmada, conservando sus nombres, su propietario, sus condiciones, su política y su renta exacta.
+
+El carril se activa en la altura de bloque de la transacción de catálogo más dos. Las transacciones de catálogo, propiedad y espacio de nombres usan la cadena global; las transacciones de aplicaciones se dirigen al nuevo espacio de datos una vez que su carril está activo. El despliegue solo está completo cuando el estado confirmado del catálogo y del espacio de nombres coincide con el plan y cada validador seleccionado ejecuta la instancia de carril activa esperada. Una entrada de catálogo por sí sola no establece un espacio de datos operativo. Un ensayo con cuatro validadores, una ejecución de regresión completa o una prueba de resistencia de duración fija es un diagnóstico opcional, no un requisito previo del despliegue.
+
+La identidad de la operación se deriva de la red, el propietario y el nombre del espacio de datos, por lo que un espacio de datos en otra red matriz, como Minamoto, necesita su propia definición, su propio perfil de confianza y su propia operación; una operación de Taira no se puede promover. Consulte el [contrato de despliegue](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) para conocer las reglas completas de planificación y recuperación.
 
 ## Páginas relacionadas {#related-pages}
 

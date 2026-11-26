@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 2be7788e2aaf422b34739028ee64a127cad67ac0293b32d93f0be959c94aea87
+translation_source_hash: 773119b3a47ec36ea1bc78ee3e7761fab5b6125387af53b972de41f75e2dc822
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 # Эхлүүлэх Iroha 3 {#launch-iroha-3}
 
@@ -15,7 +15,7 @@ Linux x86_64 дээр Docker Engine, Buildx, Compose v2, Python 3.8 буюу т�
 
 Бид хэд хэдэн нийцсэн гүйлгээг ашиглан зургаан vCPU ба 32 GiB RAM бүхий VM-д төхөөрөмжийг бүтээж тестлэсэн. Өөрийн ачаалал ба хадгалах хугацаанд зориулж агуулахын хэмжээ гарга. Docker хөдөлгүүр бүрт төхөөрөмжийн нэг хувилбарыг ашиглаж, loopback портууд 18080–18083-г чөлөөлсөн байлга.
 
-[Дөрвөн баталгаажуулагчийн багцыг татаж авах](/downloads/iroha-trade-poc.zip). Үүнд лаунчер, түгжээтэй хамааралтын жагсаалт болон хэвлэсэн Iroha хувилбараас баталгаажуулагч ба клиентийг бүтээхэд ашигласан засварууд орно. Татаж авсан хавтсанд очиж, үүнийг шалгаж, задлаарай.
+[Дөрвөн баталгаажуулагчийн багцыг татаж авах](/downloads/iroha-trade-poc.zip). Үүнд эхлүүлэгч, түгжсэн хамаарлын жагсаалт болон хоёр засвар багтана. Багц нь өөрийн баталгаажуулагч болон клиентийг Iroha-ийн `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` commit-оос бүтээх ба баталгаажуулагч бүр тухайн commit-ын `irohad` демоныг ажиллуулна. Энэ бүтээлт нь [`iroha3d` лавлагаа](/mn/reference/iroha3d-cli.md) болон энэ сайтын бусад хэсгийн баримтжуулдаг `c8c872461e92f04325c350cdd952f4276e96f9dc` commit-оос тусдаа юм. Татаж авсан файл байгаа хавтаснаас түүнийг шалгаж, задална.
 
 ```sh
 echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check

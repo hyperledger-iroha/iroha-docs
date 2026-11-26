@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/escrow.md
-translation_source_hash: f3c943ba5d18278382876db7bd7b3b116522811353d4318aafe1023d4b04ce03
+translation_source_hash: 6098908ecd247e630a7b71014bf8b305ec5ca5b5db569658ce39a4bae1c95cac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -314,39 +314,38 @@ client.expire_asset_lock_and_wait(
 
 JavaScript SDK-ը ներկայումս չի տրամադրում ներկառուցված էսկրոու գործարքների անմիջական կառուցիչներ։ Kotodama պայմանագրեր տեղակայող JavaScript կամ TypeScript ծրագրերի համար էսկրոուի հոսթային կանչերը կազմեք Kotodama կոմպիլյատորով։
 
-Native escrow հյուրընկալող զանգերը պահանջում են բացասական մուտքի ակնարկներ, քանի որ կոմպիլյատորը չի կարող ստանալ ոչ թափանցիկ escrow ISIs համար ավելի նեղ մուտքի հավաքածուներ: Օգտագործեք արտահանված մուտքային կետերի վրա վայլդքարտի ակնարկեր, որոնք կանչում են `escrow_*` կառուցվածքներ:
+Կոմպիլյատորը յուրաքանչյուր մուտքի կետի հասանելիության մետատվյալները ստեղծում է դրա գործողություններից, ուստի սկզբնական կոդը հասանելիության հուշումներ չի պարունակում։ Յուրաքանչյուր `kotoage` մուտքի կետ նշում է `authorize(...)` քաղաքականություն։ Մուտքի կետի կանչը չի տրամադրում մատյանի այն թույլտվությունները, որոնք անհրաժեշտ են էսկրոուի յուրաքանչյուր գործողության համար։ Դրանք ստուգվում են առանձին։
 
 ```js
-import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
+import { compileKotodamaProgram } from '@iroha/iroha-js/kotodama-compiler'
 
-const source = `
-seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+const source = `seiyaku MarketplaceEscrow {
+    permission OpenEscrow;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
-
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
-  }
+    kotoage fn open(
+        Name offer,
+        AssetDefinitionId asset_definition,
+        quantity amount,
+    ) authorize(OpenEscrow) {
+        ledger::escrow::open_offer(
+            offer: offer,
+            asset_definition: asset_definition,
+            amount: amount,
+        );
+    }
 }
-`;
+`
 
-const compiled = compileKotodamaProgram(source, {
-  sourceName: "escrow.ko",
-});
+const compiled = await compileKotodamaProgram(source, {
+  sourceName: 'escrow.ko',
+})
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!compiled.ok) {
+  throw new Error(JSON.stringify(compiled.diagnostics, null, 2))
 }
 ```
 
-Վեճերի համար օգտագործեք `escrow_open_dispute(offer, evidence)` և `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`։
+Շուկայի մյուս կանչերն են՝ `ledger::escrow::accept(offer: offer)`, `ledger::escrow::mark_payment_sent(offer: offer)`, `ledger::escrow::release(offer: offer)`, `ledger::escrow::cancel(offer: offer)`, `ledger::escrow::open_dispute(offer: offer)` և `ledger::escrow::resolve_dispute(offer: offer, buyer_amount: buyer_amount, seller_amount: seller_amount)`։ `open_offer`, `open_dispute` և `resolve_dispute` կանչերը նաև ընդունում են ոչ պարտադիր `evidence` արգումենտ՝ Norito-ով կոդավորված ապացույցների հեշերով։ Յուրաքանչյուր կանչ հերթագրում է համապատասխան շուկայական ISI-ն, և վերևում նկարագրված կյանքի ցիկլի կանոնները կիրառվում են անփոփոխ։
 
 ### Kotlin եւ JVM {#kotlin-and-jvm}
 

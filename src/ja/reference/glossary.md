@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/glossary.md
-translation_source_hash: 4d3a8e3aa88291edbaac5b52039d2aad160d89fb83c085c21030a531c93258f4
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 ここでは、すべての Iroha 関連のエンティティの定義を見つけることができます。
 
 - [ネットワークピア](#peer)
+- [データスペース](#data-space)
+- [レーン](#lane)
 - [資産](#asset)
 - [ビザンチン障害耐性（BFT）](#byzantine-fault-tolerance-bft)
 - [Iroha コンポーネント](#iroha-components)
@@ -46,6 +48,20 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 他のブロックチェーンでは、同じ概念をノードやバリデーターと呼ぶことがあります。
 
 ネットワークピアは、そのホストシステム上のプロセスであることがあります。また、Docker コンテナや Kubernetes ポッドに含まれることもあります。
+
+## データスペース {#data-space}
+
+データスペースは、機関やアプリケーションの状態、権限、ガバナンス、プライバシーとアクセスのポリシー、そしてアプリケーションのための SORA Nexus の環境です。`DataSpaceId` がそれを識別し、データスペースカタログ（`[[nexus.dataspace_catalog]]`）がそれを定義します。レーンはデータスペースカタログのエントリを参照しますが、それを作成することはありません。
+
+データスペースとその[レーン](#lane)は別物です。複数のレーンが一つのデータスペースに対応でき、レーンを追加してもデータスペースは作成されません。たとえば、[SORA Nexus のデフォルト設定](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml)では、`core`、`governance`、`zk` のレーンを `universal` データスペースに割り当てています。
+
+独立して署名されたデータスペースルートは、独自の署名付きジェネシス、ステート、コンセンサスインスタンス、ローカルファイナリティを持つ別個の実行境界です。データスペースカタログのエントリだけでは、そのようなルートは作成されません。[マルチレーンコンセンサス](/ja/blockchain/consensus.md#multilane-consensus)を参照してください。
+
+## レーン {#lane}
+
+レーンは、[データスペース](#data-space)のルーティング、配信、認証の仕組みです。レーンカタログ（`[[nexus.lane_catalog]]`）がレーンを定義します。各レーンの `LaneConfig` では、`id` がその `LaneId` で、`dataspace_id` がそのデータスペースの `DataSpaceId` です。データスペースごとにレーンが一つしかないデプロイでも、二つの識別子を入れ替えて使うことはできません。
+
+グローバルチェーンはレーン `0` を直接順序付けします。その他のアクティブなパブリックレーンは順序付けられたバッチを認証し、グローバルチェーンがそれらをマージして共有状態に対して実行します。レーン証明書はステートを変更せず、ステートのファイナリティでもありません。[マルチレーンコンセンサス](/ja/blockchain/consensus.md#multilane-consensus)を参照してください。
 
 ## 資産 {#asset}
 

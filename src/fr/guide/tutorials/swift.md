@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: 753ce1b5e0de4eae56b38e77962566b23fee56d4662a432a7bbe6ea807261422
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,21 @@ python3.12 scripts/test_swift_local.py
 ```
 
 Les compilations de publication produisent `dist/NoritoBridge.xcframework` avec `make bridge-xcframework`, qui requiert `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT` et `MOBILE_SDK_CARGO_LOCKFILE`. `IrohaSwift/Package.swift` référence le pont comme `../dist/NoritoBridge.xcframework`.
+
+Pour consommer plutôt un pont publié, installez l'archive `NoritoBridge` correspondante avec le vérificateur consommateur avant que SwiftPM ne résolve le paquet. Il nécessite une extraction propre du commit producteur ou de son enfant exact d'épinglage mécanique, une copie externe en lecture seule du `Cargo.lock` de cette extraction, Python 3.10+ et les outils en ligne de commande Apple, mais pas la chaîne d'outils Rust du producteur. Prenez le SHA-256 de l'archive et le commit producteur complet dans des preuves de publication authentifiées de manière indépendante, et non dans le téléchargement lui-même :
+
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` définit la version du paquet et de l'archive. La première version publique signée n'a pas encore été promue. Consultez [Installation de NoritoBridge côté consommateur](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation).
 
 ## Démarrage rapide {#quickstart}
 
@@ -172,6 +187,7 @@ Utilisez `IrohaSwift/Sources/IrohaSwift` pour l'implémentation publique et `Iro
 ## Références de source {#source-references}
 
 - `IrohaSwift/Package.swift`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

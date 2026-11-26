@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain`选择所提交交易属于的链.
 - `network_id` 是从创世配置派生的网络身份，每个已签名请求都与其绑定。必须且只能配置 `network_id` 或 `network_id_file` 之一；节点通过 `GET /v1/accounts/capabilities` 公布该值。
 - `torii_url`点在对等节点 Torii HTTP API.
-- `[account].chain_discriminant` 选择网络的 I105 账户前缀。公开网络也可改用 `[account].profile = "taira"` 或 `"minamoto"`。这两种方式必须选择其一，规范 `AccountId` 本身不包含域。
+- `[account].chain_discriminant` 选择网络的 I105 账户前缀。公共网络可以改用 `[account].profile = "taira"` 或 `"minamoto"`。两者必须设置其一，如果同时设置，二者必须一致。规范的 `AccountId` 本身不含域。
 - `[account].public_key` 和 `[account].private_key` 签署交易；`private_key_file` 可以替代 `private_key`。
 
 帐户必须已经在链上存在.对于默认的本地网络,这是由捆绑的创世表处理的.

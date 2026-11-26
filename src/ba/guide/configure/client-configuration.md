@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: b3cfc8d8bf51a43b88cefb5ac7fe641717b347f7c89d983bf4c2de80944f1bb8
+translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -33,7 +33,7 @@ private_key = "802620..."
 - `chain` тапшырылған операцияларҙың үҙ эсенә алған селтәрҙе һайлай.
 - `network_id` — genesis-тан алынған һәм һәр ҡул ҡуйылған һорау бәйләнгән селтәр идентификаторы. `network_id` йәки `network_id_file`-дың теүәл береһен генә көйләгеҙ; төйөн был ҡиммәтте `GET /v1/accounts/capabilities` нөктәһендә иғлан итә.
 - `torii_url` тигеҙлектәге мәрәйҙәр Torii HTTP API.
-- `[account].chain_discriminant` селтәрҙең I105 иҫәп префиксын һайлай. Асыҡ селтәрҙәр уның урынына `[account].profile = "taira"` йәки `"minamoto"` ҡуллана ала. Икеһенең береһе талап ителә, ә каноник `AccountId` үҙе доменһыҙ.
+- `[account].chain_discriminant` селтәрҙең I105 иҫәп префиксын һайлай. Асыҡ селтәрҙәр уның урынына `[account].profile = "taira"` йәки `"minamoto"` ҡуллана ала. Икеһенең береһе талап ителә, ә икеһе лә бирелһә, улар бер-береһенә тап килергә тейеш. Каноник `AccountId` үҙе доменһыҙ.
 - `[account].public_key` һәм `[account].private_key` транзакцияларға ҡул ҡуйыу өсөн ҡулланыла; `private_key_file` `private_key`-ты алмаштыра ала.
 
 Хисап индерештең селтәрендә булыуы мотлаҡ. Тулай булмаған урындағы селтәр өсөн был тупланған генез манифесты менән эшләнә.
