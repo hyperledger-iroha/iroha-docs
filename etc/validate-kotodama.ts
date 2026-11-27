@@ -160,7 +160,11 @@ export async function validateKotodamaExamples(
 ): Promise<{ examples: number; uniquePrograms: number; issues: string[] }> {
   const issues: string[] = []
   const programs = new Map<string, { owners: KotodamaExample[]; files: KotodamaExample[] }>()
+  // Generated references quote compiler diagnostics, including deliberately rejected fragments; the
+  // provenance refresh that wrote them from the pinned source is their check.
+  const generated = path.join(repositoryRoot, 'src', 'snippets') + path.sep
   for (const filename of await markdownFiles(path.join(repositoryRoot, 'src'))) {
+    if (filename.startsWith(generated)) continue
     const route = path.relative(repositoryRoot, filename).split(path.sep).join('/')
     const found = collectKotodamaExamples(route, await readFile(filename, 'utf8'))
     issues.push(...found.issues)

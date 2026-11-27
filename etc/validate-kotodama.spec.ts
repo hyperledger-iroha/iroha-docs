@@ -92,6 +92,20 @@ describe('Kotodama documentation compilation', () => {
     ])
   })
 
+  test('leaves generated reference snippets to the provenance refresh that wrote them', async () => {
+    const root = await fixture()
+    await mkdir(path.join(root, 'src', 'snippets'), { recursive: true })
+    await writeFile(path.join(root, 'src', 'snippets', 'diagnostics.md'), '```kotodama\n始まり（） {\n}\n```\n')
+    await writeFile(path.join(root, 'src', 'guide.md'), '```ko\n' + SOURCE + '```\n')
+    const compiled: string[] = []
+    const result = await validateKotodamaExamples(root, '/tool/koto', async (_compiler, args, cwd) => {
+      if (args[0] !== 'fmt') compiled.push(await readFile(path.join(cwd, 'example.ko'), 'utf8'))
+    })
+    expect(result.issues).toEqual([])
+    expect(result.examples).toBe(1)
+    expect(compiled).toEqual([SOURCE])
+  })
+
   test('reports compiler and formatting failures at every owning source location', async () => {
     const root = await fixture()
     await writeFile(path.join(root, 'src', 'guide.md'), '```ko\n' + SOURCE + '```\n')

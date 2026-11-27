@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: d399284a2baec507e4c979c762d6e216d8c3fbc5b4b4fe221b6bbb0049ee9fd9
+translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
 translation_status: machine-validated
-translation_engine: human-reviewed+claude-opus-5-5
+translation_engine: human-reviewed+claude-opus-5-5+reviewed-delta
 ---
 # རང་སོའི་རྒྱུ་དངོས་ཚུ་གི་ ཉེན་སྲུང་འབད་ཐབས། {#native-asset-escrow}
 
@@ -190,7 +190,7 @@ seiyaku NativeEscrowAitai {
     kotoage fn open_offer(
         Name offer,
         AssetDefinitionId asset_definition,
-        quantity amount
+        quantity amount,
     ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(

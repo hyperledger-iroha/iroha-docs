@@ -221,7 +221,7 @@ seiyaku NativeEscrowAitai {
     kotoage fn open_offer(
         Name offer,
         AssetDefinitionId asset_definition,
-        quantity amount
+        quantity amount,
     ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
