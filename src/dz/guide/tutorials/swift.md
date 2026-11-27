@@ -53,7 +53,7 @@ python3 -I -S -B scripts/validate_norito_bridge_archive.py \
   --install-dir /absolute/path/to/clean-release-checkout/dist
 ```
 
-`IrohaSwift/VERSION` གིས་ ཐུམ་སྒྲིལ་དང་ ཡིག་མཛོད་ཀྱི་ ཐོན་རིམ་ གཞི་སྒྲིག་འབདཝ་ཨིན། མིང་རྟགས་བཀོད་ཡོད་པའི་ མི་མང་གསར་བཏོན་དང་པ་འདི་ ད་ལྟོ་ཚུན་ ཡར་སེང་མ་འབད་བས། [NoritoBridge ལག་ལེན་པའི་ གཞི་བཙུགས་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) ལུ་བལྟ།
+`IrohaSwift/VERSION` གིས་ ཐུམ་སྒྲིལ་དང་ ཡིག་མཛོད་ཀྱི་ ཐོན་རིམ་ གཞི་སྒྲིག་འབདཝ་ཨིན། མིང་རྟགས་བཀོད་ཡོད་པའི་ མི་མང་གསར་བཏོན་དང་པ་འདི་ ད་ལྟོ་ཚུན་ མི་མང་ལུ་སྤེལ་ནིའི་གནས་རིམ་ལུ་ མ་ལྷོད་པས། [NoritoBridge ལག་ལེན་པའི་ གཞི་བཙུགས་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) ལུ་བལྟ།
 
 ## མགྱོགས་པ་རང་འགོ་བཙུགས་ {#quickstart}
 
