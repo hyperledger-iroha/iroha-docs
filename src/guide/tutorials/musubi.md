@@ -243,7 +243,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` arguments are canonical decimal strings, so `step` is `"1"`. `--args-file PATH` reads the same named-argument object from a file. When the configured caller may grant it, the activation call first prepares the exact `CanInvokeContractEntrypoint` self-grant for `hajimari`; the call workflow never grants `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` deploys and activates in one command. For this scaffold, the `Increment` grant can follow activation.
+JSON `int` arguments are canonical decimal strings, so `step` is `"1"`. `--args-file PATH` reads the same named-argument object from a file. When the configured caller does not yet hold it, the activation call first prepares the exact `CanInvokeContractEntrypoint` self-grant for `hajimari`; the call workflow never grants `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` deploys and activates in one command. For this scaffold, the `Increment` grant can follow activation.
 
 Mutable calls require finite aggregate fee authorization. The network binding above records a fee payer but no fee maxima, so pass the fee-cap flags: set `FEE_ASSET` to the charged asset-definition ID and `MAX_FEE` to a positive aggregate cap covering the call and any lifecycle self-grant. `musubi call` simulates on current state before signing and derives the gas limit from the simulated gas with headroom; `--gas-limit` sets it explicitly. A call that first grants its own lifecycle permission cannot be simulated beforehand and uses 1,500,000 gas unless `--gas-limit` is given.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-source-amendment
 ---
@@ -266,7 +266,7 @@ Les six collections Explorer soutenues par le monde utilisent des curseurs de cl
 
 Les curseurs d'historique des blocs, des transactions, des dernières transactions, des instructions et des dernières instructions épinglent en outre la hauteur de l'instantané validé et le hachage du bloc. Les réponses utilisent l'enveloppe de page partagée : `items` et un `next_cursor` obligatoire qui vaut `null` lorsque le parcours est terminé. Les coordonnées de l'instantané restent à l'intérieur du curseur opaque. Un curseur destiné à une autre route ou à un autre ensemble de filtres, un condensé de visibilité modifié ou un instantané que le nœud ne peut plus valider provoque un échec en mode fermé. Le parcours de l'historique reste couvert par le permis d'admission des requêtes de Torii pendant l'exécution du travailleur bloquant.
 
-Les flux WebSocket de l'Explorer émettent des résumés filtrés et recalculent la visibilité à mesure que les autorisations du registre changent : la perte d'un accès détenu lors de l'admission ferme le flux, et la révocation d'un octroi d'espace de données acquis ultérieurement restreint la sortie suivante. Les flux d'événements tels que `GET /v1/events/sse` se terminent dès que le lecteur perd une portée d'espace de données que le flux a observée. La route native `GET /v1/blocks/stream` est différente : elle émet des blocs signés complets, exige `CanReadAllLedgerData` pendant la négociation et se ferme si cette autorisation est ultérieurement révoquée. N'utilisez pas le flux natif pour un explorateur limité à des espaces de données.
+Les flux SSE de l'Explorer émettent des résumés filtrés et recalculent la visibilité à mesure que les autorisations du registre changent : la perte d'un accès détenu lors de l'admission ferme le flux, et la révocation d'un octroi d'espace de données acquis ultérieurement restreint la sortie suivante. Les flux d'événements tels que `GET /v1/events/sse` se terminent dès que le lecteur perd une portée d'espace de données que le flux a observée. La route native `GET /v1/blocks/stream` est différente : elle émet des blocs signés complets, exige `CanReadAllLedgerData` pendant la négociation et se ferme si cette autorisation est ultérieurement révoquée. N'utilisez pas le flux natif pour un explorateur limité à des espaces de données.
 
 ## ISO Pont 20022 {#iso-20022-bridge}
 

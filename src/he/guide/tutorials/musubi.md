@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-ארגומנטים מסוג `int` ב־JSON הם מחרוזות עשרוניות קנוניות, ולכן `step` הוא `"1"`. `--args-file PATH` קורא את אותו אובייקט ארגומנטים בעלי שם מקובץ. כאשר המתקשר המוגדר רשאי להעניק אותה, קריאת ההפעלה מכינה תחילה את ההענקה העצמית המדויקת `CanInvokeContractEntrypoint` עבור `hajimari`; תהליך הקריאה לעולם אינו מעניק `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` פורס ומפעיל בפקודה אחת. בשלד הזה, ההענקה של `Increment` יכולה לבוא אחרי ההפעלה.
+ארגומנטים מסוג `int` ב־JSON הם מחרוזות עשרוניות קנוניות, ולכן `step` הוא `"1"`. `--args-file PATH` קורא את אותו אובייקט ארגומנטים בעלי שם מקובץ. כאשר המתקשר המוגדר עדיין אינו מחזיק בה, קריאת ההפעלה מכינה תחילה את ההענקה העצמית המדויקת `CanInvokeContractEntrypoint` עבור `hajimari`; תהליך הקריאה לעולם אינו מעניק `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` פורס ומפעיל בפקודה אחת. בשלד הזה, ההענקה של `Increment` יכולה לבוא אחרי ההפעלה.
 
 קריאות משנות מצב מחייבות הרשאת עמלה מצטברת סופית. קישור הרשת שלעיל רושם משלם עמלות אך לא מקסימום עמלות, ולכן העבירו את דגלי תקרת העמלות: הגדירו את `FEE_ASSET` למזהה הגדרת הנכס שבו נגבית העמלה ואת `MAX_FEE` לתקרה מצטברת חיובית שמכסה את הקריאה ואת כל הענקה עצמית של מחזור החיים. `musubi call` מבצע הדמיה על המצב הנוכחי לפני החתימה וגוזר את מגבלת הגז מהגז בהדמיה, עם מרווח; `--gas-limit` קובע אותה במפורש. קריאה שמעניקה תחילה את הרשאת מחזור החיים שלה אינה ניתנת להדמיה מראש ומשתמשת ב־1,500,000 יחידות גז, אלא אם ניתן `--gas-limit`.
 

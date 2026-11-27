@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -266,7 +266,7 @@ Altı dünya tərəfindən dəstəklənən Explorer kolleksiyaları şəffaf olm
 
 Blok, əməliyyat, son əməliyyat, təlimat və son təlimat tarixçə kursorları əlavə olaraq təsdiqlənmiş anlıq görüntünün hündürlüyünü və blok heşini sabitləyir. Cavablar ortaq səhifə zərfindən istifadə edir: `items` və skan tamamlandıqda `null` olan məcburi `next_cursor`. Anlıq görüntü koordinatları qeyri-şəffaf kursorun daxilində qalır. Başqa marşrut və ya filtr dəsti üçün kursor, dəyişmiş görünürlük xülasəsi və ya qovşağın artıq yoxlaya bilmədiyi anlıq görüntü təhlükəsiz şəkildə rədd edilir. Bloklayıcı işçi prosesi işləyərkən tarixçə skanı Torii-nin sorğu qəbulu icazəsi daxilində qalır.
 
-Explorer WebSocket axınları filtrlənmiş xülasələr göndərir və reyestr icazələri dəyişdikcə görünürlüyü yenidən hesablayır: qəbul zamanı mövcud olan girişin itirilməsi lenti bağlayır, sonradan əldə edilmiş məlumat məkanı icazəsinin ləğvi isə sonrakı çıxışı daraldır. `GET /v1/events/sse` kimi hadisə axınları oxucu axının müşahidə etdiyi hər hansı məlumat məkanı əhatəsini itirdikdə sona çatır. Yerli `GET /v1/blocks/stream` marşrutu fərqlidir: o, tam imzalanmış bloklar göndərir, əl sıxma zamanı `CanReadAllLedgerData` tələb edir və bu icazə sonradan ləğv edilərsə bağlanır. Məlumat məkanları ilə məhdudlaşan blok kəşfiyyatçısı üçün yerli axından istifadə etməyin.
+Explorer SSE axınları filtrlənmiş xülasələr göndərir və reyestr icazələri dəyişdikcə görünürlüyü yenidən hesablayır: qəbul zamanı mövcud olan girişin itirilməsi lenti bağlayır, sonradan əldə edilmiş məlumat məkanı icazəsinin ləğvi isə sonrakı çıxışı daraldır. `GET /v1/events/sse` kimi hadisə axınları oxucu axının müşahidə etdiyi hər hansı məlumat məkanı əhatəsini itirdikdə sona çatır. Yerli `GET /v1/blocks/stream` marşrutu fərqlidir: o, tam imzalanmış bloklar göndərir, əl sıxma zamanı `CanReadAllLedgerData` tələb edir və bu icazə sonradan ləğv edilərsə bağlanır. Məlumat məkanları ilə məhdudlaşan blok kəşfiyyatçısı üçün yerli axından istifadə etməyin.
 
 ## ISO 20022 Körpü {#iso-20022-bridge}
 

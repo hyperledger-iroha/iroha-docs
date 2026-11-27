@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -266,7 +266,7 @@ As seis coleções Explorer apoiadas mundialmente usam cursores de conjunto de c
 
 Os cursores de histórico de blocos, transações, últimas transações, instruções e últimas instruções fixam adicionalmente a altura do instantâneo confirmado e o hash do bloco. As respostas usam o envelope de página compartilhado: `items` e um `next_cursor` obrigatório que é `null` quando a varredura termina. As coordenadas do instantâneo permanecem dentro do cursor opaco. Um cursor para outra rota ou outro conjunto de filtros, um resumo criptográfico de visibilidade alterado ou um instantâneo que o nó não consegue mais validar falham de forma fechada. A varredura do histórico permanece dentro da permissão de admissão de consultas do Torii enquanto o trabalhador bloqueante é executado.
 
-Os fluxos WebSocket do Explorer emitem resumos filtrados e recalculam a visibilidade conforme mudam as permissões do livro-razão: perder um acesso detido na admissão encerra o fluxo, e revogar uma concessão de espaço de dados adquirida posteriormente restringe a saída subsequente. Fluxos de eventos como `GET /v1/events/sse` terminam assim que o leitor perde qualquer escopo de espaço de dados que o fluxo tenha observado. A rota nativa `GET /v1/blocks/stream` é diferente: emite blocos assinados completos, exige `CanReadAllLedgerData` durante a negociação inicial e encerra a conexão se essa permissão for posteriormente revogada. Não use o fluxo nativo para um explorador limitado a espaços de dados.
+Os fluxos SSE do Explorer emitem resumos filtrados e recalculam a visibilidade conforme mudam as permissões do livro-razão: perder um acesso detido na admissão encerra o fluxo, e revogar uma concessão de espaço de dados adquirida posteriormente restringe a saída subsequente. Fluxos de eventos como `GET /v1/events/sse` terminam assim que o leitor perde qualquer escopo de espaço de dados que o fluxo tenha observado. A rota nativa `GET /v1/blocks/stream` é diferente: emite blocos assinados completos, exige `CanReadAllLedgerData` durante a negociação inicial e encerra a conexão se essa permissão for posteriormente revogada. Não use o fluxo nativo para um explorador limitado a espaços de dados.
 
 ## ISO Ponte 20022 {#iso-20022-bridge}
 

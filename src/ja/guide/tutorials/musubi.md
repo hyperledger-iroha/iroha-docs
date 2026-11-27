@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON の `int` 引数は正規の 10 進数文字列なので、`step` は `"1"` です。`--args-file PATH` は同じ名前付き引数オブジェクトをファイルから読み取ります。設定された呼び出し元が付与できる場合、有効化の呼び出しはまず `hajimari` に対する `CanInvokeContractEntrypoint` の自己付与そのものを準備します。呼び出しワークフローが `Increment` を付与することはありません。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` は一つのコマンドでデプロイと有効化を行います。このスキャフォールドでは、`Increment` の付与は有効化の後でもかまいません。
+JSON の `int` 引数は正規の 10 進数文字列なので、`step` は `"1"` です。`--args-file PATH` は同じ名前付き引数オブジェクトをファイルから読み取ります。設定された呼び出し元がまだ保持していない場合、有効化の呼び出しはまず `hajimari` に対する `CanInvokeContractEntrypoint` の自己付与そのものを準備します。呼び出しワークフローが `Increment` を付与することはありません。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` は一つのコマンドでデプロイと有効化を行います。このスキャフォールドでは、`Increment` の付与は有効化の後でもかまいません。
 
 状態を変更する呼び出しには、有限の合計手数料の承認が必要です。上記のネットワークバインディングには手数料支払者は記録されていますが手数料の上限は記録されていないため、手数料上限フラグを渡してください。`FEE_ASSET` には課金される資産定義 ID を、`MAX_FEE` には呼び出しとライフサイクルの自己付与をまかなう正の合計上限を設定します。`musubi call` は署名前に現在の状態でシミュレーションを行い、シミュレーションで得たガスに余裕を持たせてガス上限を導出します。`--gas-limit` で明示的に設定することもできます。最初に自身のライフサイクル権限を付与する呼び出しは事前にシミュレーションできないため、`--gas-limit` を指定しない限り 1,500,000 ガスを使用します。
 

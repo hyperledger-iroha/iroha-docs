@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` argument များသည် canonical ဒဿမ string များ ဖြစ်သောကြောင့် `step` သည် `"1"` ဖြစ်သည်။ `--args-file PATH` သည် တူညီသော အမည်ပါ argument object ကို ဖိုင်မှ ဖတ်သည်။ ပြင်ဆင်သတ်မှတ်ထားသော ခေါ်ဆိုသူက ပေးအပ်ခွင့်ရှိသည့်အခါ အသက်သွင်း ခေါ်ဆိုမှုသည် `hajimari` အတွက် `CanInvokeContractEntrypoint` ကိုယ်တိုင်ပေးအပ်မှု အတိအကျကို ဦးစွာ ပြင်ဆင်သည်။ ခေါ်ဆိုမှု လုပ်ငန်းစဉ်သည် `Increment` ကို ဘယ်သောအခါမျှ မပေးအပ်ပါ။ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` သည် command တစ်ခုတည်းဖြင့် ဖြန့်ချိပြီး အသက်သွင်းသည်။ ဤ scaffold အတွက် `Increment` ပေးအပ်မှုကို အသက်သွင်းပြီးနောက် ပြုလုပ်နိုင်သည်။
+JSON `int` argument များသည် canonical ဒဿမ string များ ဖြစ်သောကြောင့် `step` သည် `"1"` ဖြစ်သည်။ `--args-file PATH` သည် တူညီသော အမည်ပါ argument object ကို ဖိုင်မှ ဖတ်သည်။ ပြင်ဆင်သတ်မှတ်ထားသော ခေါ်ဆိုသူထံတွင် ၎င်း မရှိသေးသည့်အခါ အသက်သွင်း ခေါ်ဆိုမှုသည် `hajimari` အတွက် `CanInvokeContractEntrypoint` ကိုယ်တိုင်ပေးအပ်မှု အတိအကျကို ဦးစွာ ပြင်ဆင်သည်။ ခေါ်ဆိုမှု လုပ်ငန်းစဉ်သည် `Increment` ကို ဘယ်သောအခါမျှ မပေးအပ်ပါ။ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` သည် command တစ်ခုတည်းဖြင့် ဖြန့်ချိပြီး အသက်သွင်းသည်။ ဤ scaffold အတွက် `Increment` ပေးအပ်မှုကို အသက်သွင်းပြီးနောက် ပြုလုပ်နိုင်သည်။
 
 ပြောင်းလဲမှုပြုသော ခေါ်ဆိုမှုများသည် အကန့်အသတ်ရှိသော စုစုပေါင်း အခကြေးငွေ ခွင့်ပြုချက် လိုအပ်သည်။ အထက်ပါ ကွန်ရက် binding သည် အခကြေးငွေပေးသူကို မှတ်တမ်းတင်သော်လည်း အခကြေးငွေ အမြင့်ဆုံးတန်ဖိုးများကို မမှတ်တမ်းတင်သောကြောင့် အခကြေးငွေ ကန့်သတ်ချက် flag များကို ပေးပါ- `FEE_ASSET` ကို ကောက်ခံမည့် ပိုင်ဆိုင်မှု သတ်မှတ်ချက် ID အဖြစ်၊ `MAX_FEE` ကို ခေါ်ဆိုမှုနှင့် သက်တမ်းစက်ဝန်း ကိုယ်တိုင်ပေးအပ်မှု မှန်သမျှကို ခြုံငုံသော အပေါင်း စုစုပေါင်း ကန့်သတ်ချက်အဖြစ် သတ်မှတ်ပါ။ `musubi call` သည် လက်မှတ်မထိုးမီ လက်ရှိအခြေအနေပေါ်တွင် simulate လုပ်ပြီး simulate လုပ်ထားသော gas မှ အပိုနေရာချန်ကာ gas ကန့်သတ်ချက်ကို ဆင်းသက်တွက်ချက်သည်။ `--gas-limit` သည် ၎င်းကို အတိအလင်း သတ်မှတ်သည်။ ၎င်း၏ ကိုယ်ပိုင် သက်တမ်းစက်ဝန်း ခွင့်ပြုချက်ကို ဦးစွာ ပေးအပ်သော ခေါ်ဆိုမှုကို ကြိုတင် simulate လုပ်၍ မရသောကြောင့် `--gas-limit` မပေးထားပါက gas 1,500,000 ကို သုံးသည်။
 

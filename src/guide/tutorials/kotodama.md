@@ -125,7 +125,8 @@ updated record back to its scalar state slot or `StateMap` entry.
 
 Use `int` for checked integers, `decimal` for signed decimal values, and
 `quantity` for nonnegative quantities. Arithmetic never silently wraps or
-switches to floating point. An exact division that cannot be represented
+switches to floating point. `int` division truncates toward zero. A
+`decimal` or `quantity` division whose exact result cannot be represented
 terminates with a typed numeric fault; use an explicit rounding operation
 when rounding is part of the application rule. At JSON API boundaries,
 these numeric values are decimal strings.

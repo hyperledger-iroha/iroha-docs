@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` cria uma vinculação imutável; `var` permite atribuição. Atualizar um registro local lido do estado não o salva automaticamente. Grave o registro atualizado de volta em sua posição de estado escalar ou em sua entrada `StateMap`.
 
-Use `int` para inteiros verificados, `decimal` para valores decimais com sinal e `quantity` para quantidades não negativas. A aritmética nunca transborda silenciosamente nem muda para ponto flutuante. Uma divisão exata que não pode ser representada termina com uma falha numérica tipada; use uma operação de arredondamento explícita quando o arredondamento fizer parte da regra da aplicação. Nas fronteiras de uma API JSON, esses valores numéricos são strings decimais.
+Use `int` para inteiros verificados, `decimal` para valores decimais com sinal e `quantity` para quantidades não negativas. A aritmética nunca transborda silenciosamente nem muda para ponto flutuante. A divisão de `int` trunca em direção a zero. Uma divisão de `decimal` ou `quantity` cujo resultado exato não pode ser representado termina com uma falha numérica tipada; use uma operação de arredondamento explícita quando o arredondamento fizer parte da regra da aplicação. Nas fronteiras de uma API JSON, esses valores numéricos são strings decimais.
 
 ## Enumerações nominais {#nominal-enums}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` 建立不可變繫結；`var` 允許賦值。更新從狀態讀取的本地記錄不會自動儲存它。請將更新後的記錄寫回其純量狀態槽或 `StateMap` 條目。
 
-`int` 用於經過檢查的整數，`decimal` 用於有符號十進位值，`quantity` 用於非負數量。算術運算絕不會靜默迴繞或切換為浮點數。無法精確表示的除法會以帶型別的數值故障終止；當舍入屬於應用規則的一部分時，請使用顯式的舍入操作。在 JSON API 邊界上，這些數值為十進位字串。
+`int` 用於經過檢查的整數，`decimal` 用於有符號十進位值，`quantity` 用於非負數量。算術運算絕不會靜默迴繞或切換為浮點數。`int` 除法會向零截斷。精確結果無法表示的 `decimal` 或 `quantity` 除法會以帶型別的數值故障終止；當舍入屬於應用規則的一部分時，請使用顯式的舍入操作。在 JSON API 邊界上，這些數值為十進位字串。
 
 ## 名義列舉 {#nominal-enums}
 

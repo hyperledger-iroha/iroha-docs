@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` は不変の束縛を作成し、`var` は代入を許可します。状態から読み取ったローカルレコードを更新しても、自動的には保存されません。更新したレコードを、そのスカラー状態スロットまたは `StateMap` エントリに書き戻してください。
 
-検査付きの整数には `int`、符号付きの 10 進数値には `decimal`、非負の数量には `quantity` を使用します。算術演算が暗黙のうちにラップアラウンドしたり、浮動小数点に切り替わったりすることはありません。表現できない厳密な除算は、型付きの数値フォールトで終了します。丸めがアプリケーションの規則に含まれる場合は、明示的な丸め操作を使用してください。JSON API の境界では、これらの数値は 10 進数の文字列です。
+検査付きの整数には `int`、符号付きの 10 進数値には `decimal`、非負の数量には `quantity` を使用します。算術演算が暗黙のうちにラップアラウンドしたり、浮動小数点に切り替わったりすることはありません。`int` の除算はゼロ方向に切り捨てられます。厳密な結果を表現できない `decimal` または `quantity` の除算は、型付きの数値フォールトで終了します。丸めがアプリケーションの規則に含まれる場合は、明示的な丸め操作を使用してください。JSON API の境界では、これらの数値は 10 進数の文字列です。
 
 ## 公称型の列挙型 {#nominal-enums}
 

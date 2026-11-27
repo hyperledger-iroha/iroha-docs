@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 26795fe2c139a2cefc5434dcc8ab42e7daed8ab36d84b0dafae81f090a09c574
+translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
 ---
@@ -236,7 +236,7 @@ console.log(permissions.total, blocks.items.map((block) => block.height))
 ```python [Python]
 from iroha_python import ToriiClient
 
-with ToriiClient("https://taira.sora.org") as client:
+with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
     permissions = client.accounts.permissions("<I105_ACCOUNT>").list(include_total=True)
     plans = client.subscription_plans.list(limit=10)
     manifests = client.uaid_manifests("<UAID>").list(filter="dataspace_id = 11")

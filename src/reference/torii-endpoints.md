@@ -405,7 +405,7 @@ filter set, a changed visibility digest, or a snapshot that the node can
 no longer validate fails closed. History scanning remains inside Torii's
 query-admission permit while the blocking worker runs.
 
-Explorer WebSocket streams emit filtered summaries and recompute visibility
+Explorer SSE streams emit filtered summaries and recompute visibility
 as ledger permissions change: losing access held at admission closes the
 feed, and revoking a data space grant acquired later narrows subsequent
 output. Event streams such as `GET /v1/events/sse` end once the reader loses

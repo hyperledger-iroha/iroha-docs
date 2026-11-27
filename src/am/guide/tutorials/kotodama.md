@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` የማይለወጥ ትስስር ይፈጥራል፤ `var` መመደብን ይፈቅዳል። ከሁኔታ የተነበበን የአካባቢ መዝገብ ማዘመን በራስ-ሰር አያስቀምጠውም። የዘመነውን መዝገብ ወደ ስካላር የሁኔታ ቦታው ወይም ወደ `StateMap` ግቤቱ መልሰው ይጻፉ።
 
-ለተፈተሹ ኢንቲጀሮች `int`ን፣ ምልክት ላላቸው የአስርዮሽ እሴቶች `decimal`ን እና አሉታዊ ላልሆኑ ብዛቶች `quantity`ን ይጠቀሙ። ስሌት በጭራሽ በጸጥታ አይጠቀለልም ወይም ወደ ተንሳፋፊ ነጥብ አይቀየርም። ሊወከል የማይችል ትክክለኛ ክፍፍል ዓይነት ባለው የቁጥር ስህተት ይቋረጣል፤ ማጠጋጋት የመተግበሪያ ደንቡ አካል ሲሆን ግልጽ የማጠጋጋት ክዋኔ ይጠቀሙ። በJSON API ወሰኖች ላይ እነዚህ የቁጥር እሴቶች የአስርዮሽ ሕብረቁምፊዎች ናቸው።
+ለተፈተሹ ኢንቲጀሮች `int`ን፣ ምልክት ላላቸው የአስርዮሽ እሴቶች `decimal`ን እና አሉታዊ ላልሆኑ ብዛቶች `quantity`ን ይጠቀሙ። ስሌት በጭራሽ በጸጥታ አይጠቀለልም ወይም ወደ ተንሳፋፊ ነጥብ አይቀየርም። የ`int` ክፍፍል ውጤቱን ወደ ዜሮ ይቆርጣል። ትክክለኛ ውጤቱ ሊወከል የማይችል የ`decimal` ወይም የ`quantity` ክፍፍል ዓይነት ባለው የቁጥር ስህተት ይቋረጣል፤ ማጠጋጋት የመተግበሪያ ደንቡ አካል ሲሆን ግልጽ የማጠጋጋት ክዋኔ ይጠቀሙ። በJSON API ወሰኖች ላይ እነዚህ የቁጥር እሴቶች የአስርዮሽ ሕብረቁምፊዎች ናቸው።
 
 ## ስም-ተኮር የዝርዝር ዓይነቶች {#nominal-enums}
 

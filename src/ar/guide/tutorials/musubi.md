@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-وسائط JSON من نوع `int` سلاسل عشرية معيارية، لذا فإن `step` هو `"1"`. يقرأ `--args-file PATH` كائن الوسائط المسماة نفسه من ملف. عندما يجوز للمستدعي المُعدّ منحه، يُعدّ استدعاء التفعيل أولًا المنح الذاتي الدقيق `CanInvokeContractEntrypoint` لـ`hajimari`؛ ولا يمنح سير عمل الاستدعاء `Increment` أبدًا. يُنفّذ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` النشر والتفعيل بأمر واحد. بالنسبة إلى هذا الهيكل الأولي، يمكن أن يأتي منح `Increment` بعد التفعيل.
+وسائط JSON من نوع `int` سلاسل عشرية معيارية، لذا فإن `step` هو `"1"`. يقرأ `--args-file PATH` كائن الوسائط المسماة نفسه من ملف. عندما لا يمتلكه المستدعي المُعدّ بعد، يُعدّ استدعاء التفعيل أولًا المنح الذاتي الدقيق `CanInvokeContractEntrypoint` لـ`hajimari`؛ ولا يمنح سير عمل الاستدعاء `Increment` أبدًا. يُنفّذ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` النشر والتفعيل بأمر واحد. بالنسبة إلى هذا الهيكل الأولي، يمكن أن يأتي منح `Increment` بعد التفعيل.
 
 تتطلب الاستدعاءات المغيِّرة للحالة تفويضًا محدودًا لإجمالي الرسوم. يسجّل ربط الشبكة أعلاه دافع الرسوم لكن من دون حدود قصوى للرسوم، لذا مرّر خيارات الحد الأقصى للرسوم: عيّن `FEE_ASSET` إلى معرّف تعريف الأصل الذي تُفرض به الرسوم، و`MAX_FEE` إلى حد أقصى إجمالي موجب يغطي الاستدعاء وأي منح ذاتي لدورة الحياة. يُجري `musubi call` محاكاة على الحالة الحالية قبل التوقيع، ويشتق حد الغاز من الغاز المحاكى مع هامش إضافي؛ ويضبطه `--gas-limit` صراحةً. لا يمكن محاكاة الاستدعاء الذي يمنح أولًا إذن دورة الحياة الخاص به مسبقًا، ويستخدم 1,500,000 وحدة غاز ما لم يُحدَّد `--gas-limit`.
 

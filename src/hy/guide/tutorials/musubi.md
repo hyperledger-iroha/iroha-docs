@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON-ի `int` արգումենտները կանոնական տասնորդական տողեր են, ուստի `step`-ը `"1"` է։ `--args-file PATH`-ը նույն անվանված արգումենտների օբյեկտը կարդում է ֆայլից։ Երբ կազմաձևված կանչողը կարող է այն շնորհել, ակտիվացման կանչը նախ պատրաստում է `hajimari`-ի համար ճշգրիտ `CanInvokeContractEntrypoint` ինքնաշնորհումը․ կանչի աշխատանքային հոսքը երբեք չի շնորհում `Increment`։ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"`-ը տեղակայում և ակտիվացնում է մեկ հրամանով։ Այս կմախքի համար `Increment`-ի շնորհումը կարող է կատարվել ակտիվացումից հետո։
+JSON-ի `int` արգումենտները կանոնական տասնորդական տողեր են, ուստի `step`-ը `"1"` է։ `--args-file PATH`-ը նույն անվանված արգումենտների օբյեկտը կարդում է ֆայլից։ Երբ կազմաձևված կանչողը դեռ չունի այն, ակտիվացման կանչը նախ պատրաստում է `hajimari`-ի համար ճշգրիտ `CanInvokeContractEntrypoint` ինքնաշնորհումը․ կանչի աշխատանքային հոսքը երբեք չի շնորհում `Increment`։ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"`-ը տեղակայում և ակտիվացնում է մեկ հրամանով։ Այս կմախքի համար `Increment`-ի շնորհումը կարող է կատարվել ակտիվացումից հետո։
 
 Վիճակը փոփոխող կանչերը պահանջում են վճարների վերջավոր ընդհանուր թույլտվություն։ Վերևի ցանցային կապը գրանցում է վճարը վճարող հաշիվը, բայց ոչ վճարների առավելագույն արժեքները, ուստի փոխանցեք վճարի սահմանի դրոշակները․ `FEE_ASSET`-ին տվեք գանձվող ակտիվի սահմանման ID-ն, իսկ `MAX_FEE`-ին՝ դրական ընդհանուր սահման, որը ծածկում է կանչը և կյանքի ցիկլի ցանկացած ինքնաշնորհում։ `musubi call`-ը նախքան ստորագրելը սիմուլյացիա է կատարում ընթացիկ վիճակի վրա և գազի սահմանը ստանում է սիմուլյացված գազից՝ պաշարով․ `--gas-limit`-ը այն սահմանում է բացահայտորեն։ Կանչը, որը նախ շնորհում է իր սեփական կյանքի ցիկլի թույլտվությունը, չի կարող նախապես սիմուլյացվել և օգտագործում է 1,500,000 գազ, եթե `--gas-limit` տրված չէ։
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -266,7 +266,7 @@ Las seis colecciones Explorer respaldadas por el mundo usan cursores de conjunto
 
 Los cursores de historial de bloques, transacciones, últimas transacciones, instrucciones y últimas instrucciones fijan además la altura de la instantánea confirmada y el hash del bloque. Las respuestas usan el sobre de página compartido: `items` y un `next_cursor` obligatorio que es `null` cuando el recorrido ha terminado. Las coordenadas de la instantánea permanecen dentro del cursor opaco. Un cursor para otra ruta u otro conjunto de filtros, un resumen criptográfico de visibilidad modificado o una instantánea que el nodo ya no puede validar fallan de forma cerrada. El recorrido del historial permanece dentro del permiso de admisión de consultas de Torii mientras se ejecuta el trabajador bloqueante.
 
-Los flujos WebSocket de Explorer emiten resúmenes filtrados y recalculan la visibilidad a medida que cambian los permisos del libro mayor: perder un acceso que se tenía en la admisión cierra el flujo, y revocar una concesión de espacio de datos adquirida posteriormente restringe la salida siguiente. Los flujos de eventos como `GET /v1/events/sse` terminan en cuanto el lector pierde cualquier alcance de espacio de datos que el flujo haya observado. La ruta nativa `GET /v1/blocks/stream` es distinta: emite bloques firmados completos, exige `CanReadAllLedgerData` durante la negociación y se cierra si ese permiso se revoca posteriormente. No utilice el flujo nativo para un explorador limitado a espacios de datos.
+Los flujos SSE de Explorer emiten resúmenes filtrados y recalculan la visibilidad a medida que cambian los permisos del libro mayor: perder un acceso que se tenía en la admisión cierra el flujo, y revocar una concesión de espacio de datos adquirida posteriormente restringe la salida siguiente. Los flujos de eventos como `GET /v1/events/sse` terminan en cuanto el lector pierde cualquier alcance de espacio de datos que el flujo haya observado. La ruta nativa `GET /v1/blocks/stream` es distinta: emite bloques firmados completos, exige `CanReadAllLedgerData` durante la negociación y se cierra si ese permiso se revoca posteriormente. No utilice el flujo nativo para un explorador limitado a espacios de datos.
 
 ## ISO Puente 20022 {#iso-20022-bridge}
 

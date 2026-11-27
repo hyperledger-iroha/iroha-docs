@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` аргументтары — каноник унарлы юл ҡиммәттәре, шуға күрә `step` `"1"` була. `--args-file PATH` шул уҡ исемле аргументтар объектын файлдан уҡый. Көйләнгән саҡырыусы уны бирә алһа, әүҙемләштереү саҡырыуы башта `hajimari` өсөн теүәл `CanInvokeContractEntrypoint` рөхсәтен үҙенә биреүҙе әҙерләй; саҡырыу эш барышы бер ҡасан да `Increment` бирмәй. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` бер команда менән урынлаштыра һәм әүҙемләштерә. Был әҙер ҡалып өсөн `Increment` рөхсәтен әүҙемләштереүҙән һуң бирергә мөмкин.
+JSON `int` аргументтары — каноник унарлы юл ҡиммәттәре, шуға күрә `step` `"1"` була. `--args-file PATH` шул уҡ исемле аргументтар объектын файлдан уҡый. Көйләнгән саҡырыусыла ул әлегә булмаһа, әүҙемләштереү саҡырыуы башта `hajimari` өсөн теүәл `CanInvokeContractEntrypoint` рөхсәтен үҙенә биреүҙе әҙерләй; саҡырыу эш барышы бер ҡасан да `Increment` бирмәй. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` бер команда менән урынлаштыра һәм әүҙемләштерә. Был әҙер ҡалып өсөн `Increment` рөхсәтен әүҙемләштереүҙән һуң бирергә мөмкин.
 
 Торошто үҙгәртеүсе саҡырыуҙар сикле дөйөм комиссия рөхсәтен талап итә. Өҫтәге селтәр бәйләнеше комиссия түләүсене теркәй, әммә комиссияның максималь ҡиммәттәрен теркәмәй, шуға күрә комиссия сиге флагтарын бирегеҙ: `FEE_ASSET`-ҡа түләү алынған актив билдәләмәһе ID-һын, ә `MAX_FEE`-ға саҡырыуҙы һәм теләһә ниндәй йәшәү циклы рөхсәтен үҙенә биреүҙе ҡаплаған ыңғай дөйөм сикте ҡуйығыҙ. `musubi call` ҡул ҡуйғансы ағымдағы торошта симуляция яһай һәм газ сиген симуляцияланған газдан запас ҡалдырып сығара; `--gas-limit` уны асыҡ ҡуя. Башта үҙенең йәшәү циклы рөхсәтен биргән саҡырыуҙы алдан симуляциялап булмай, һәм `--gas-limit` бирелмәһә, ул 1,500,000 газ ҡуллана.
 

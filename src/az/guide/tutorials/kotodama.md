@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` dəyişməz bağlama yaradır; `var` mənimsətməyə icazə verir. Vəziyyətdən oxunan lokal qeydin yenilənməsi onu avtomatik saxlamır. Yenilənmiş qeydi öz skalyar vəziyyət yuvasına və ya `StateMap` elementinə geri yazın.
 
-Yoxlanılan tam ədədlər üçün `int`, işarəli onluq dəyərlər üçün `decimal`, mənfi olmayan miqdarlar üçün isə `quantity` istifadə edin. Arifmetika heç vaxt səssizcə dövri daşmaya və ya sürüşən nöqtəyə keçmir. Təmsil edilə bilməyən dəqiq bölmə tipli ədədi xəta ilə dayanır; yuvarlaqlaşdırma tətbiq qaydasının bir hissəsi olduqda açıq yuvarlaqlaşdırma əməliyyatından istifadə edin. JSON API sərhədlərində bu ədədi dəyərlər onluq sətirlərdir.
+Yoxlanılan tam ədədlər üçün `int`, işarəli onluq dəyərlər üçün `decimal`, mənfi olmayan miqdarlar üçün isə `quantity` istifadə edin. Arifmetika heç vaxt səssizcə dövri daşmaya və ya sürüşən nöqtəyə keçmir. `int` bölməsi nəticəni sıfıra doğru kəsir. Dəqiq nəticəsi təmsil edilə bilməyən `decimal` və ya `quantity` bölməsi tipli ədədi xəta ilə dayanır; yuvarlaqlaşdırma tətbiq qaydasının bir hissəsi olduqda açıq yuvarlaqlaşdırma əməliyyatından istifadə edin. JSON API sərhədlərində bu ədədi dəyərlər onluq sətirlərdir.
 
 ## Nominal sadalamalar {#nominal-enums}
 

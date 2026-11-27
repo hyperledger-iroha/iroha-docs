@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` crée une liaison immuable ; `var` autorise l'affectation. Mettre à jour un enregistrement local lu depuis l'état ne l'enregistre pas automatiquement. Réécrivez l'enregistrement mis à jour dans son emplacement d'état scalaire ou dans son entrée `StateMap`.
 
-Utilisez `int` pour les entiers vérifiés, `decimal` pour les valeurs décimales signées et `quantity` pour les quantités non négatives. L'arithmétique ne boucle jamais silencieusement et ne passe jamais en virgule flottante. Une division exacte qui ne peut pas être représentée se termine par une erreur numérique typée ; utilisez une opération d'arrondi explicite lorsque l'arrondi fait partie de la règle applicative. Aux frontières des API JSON, ces valeurs numériques sont des chaînes décimales.
+Utilisez `int` pour les entiers vérifiés, `decimal` pour les valeurs décimales signées et `quantity` pour les quantités non négatives. L'arithmétique ne boucle jamais silencieusement et ne passe jamais en virgule flottante. La division des valeurs `int` est tronquée vers zéro. Une division de valeurs `decimal` ou `quantity` dont le résultat exact ne peut pas être représenté se termine par une erreur numérique typée ; utilisez une opération d'arrondi explicite lorsque l'arrondi fait partie de la règle applicative. Aux frontières des API JSON, ces valeurs numériques sont des chaînes décimales.
 
 ## Énumérations nominales {#nominal-enums}
 

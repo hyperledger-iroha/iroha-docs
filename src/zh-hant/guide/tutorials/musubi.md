@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` 參數是規範的十進位字串，因此 `step` 為 `"1"`。`--args-file PATH` 從檔案讀取同樣的具名參數物件。當設定的呼叫方有權授予時，啟用呼叫會先為 `hajimari` 準備確切的 `CanInvokeContractEntrypoint` 自我授權；呼叫工作流絕不會授予 `Increment`。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` 可透過一條命令完成部署和啟用。對於此範本，`Increment` 授權可以在啟用之後進行。
+JSON `int` 參數是規範的十進位字串，因此 `step` 為 `"1"`。`--args-file PATH` 從檔案讀取同樣的具名參數物件。當設定的呼叫方尚未持有該權限時，啟用呼叫會先為 `hajimari` 準備確切的 `CanInvokeContractEntrypoint` 自我授權；呼叫工作流絕不會授予 `Increment`。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` 可透過一條命令完成部署和啟用。對於此範本，`Increment` 授權可以在啟用之後進行。
 
 可變呼叫需要有限的總費用授權。上面的網路繫結記錄了費用支付方，但沒有記錄費用上限，因此請傳入費用上限旗標：將 `FEE_ASSET` 設定為被收費的資產定義 ID，將 `MAX_FEE` 設定為一個正數總上限，覆蓋該呼叫以及任何生命週期自我授權。`musubi call` 會在簽名前基於目前狀態進行模擬，並根據模擬消耗的 gas 加上餘量推導 gas 上限；`--gas-limit` 可顯式設定該值。首先授予自身生命週期權限的呼叫無法預先模擬，除非指定 `--gas-limit`，否則會使用 1,500,000 gas。
 

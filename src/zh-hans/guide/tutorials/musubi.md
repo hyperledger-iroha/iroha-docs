@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` 参数是规范的十进制字符串，因此 `step` 为 `"1"`。`--args-file PATH` 从文件读取同样的具名参数对象。当配置的调用方有权授予时，激活调用会先为 `hajimari` 准备确切的 `CanInvokeContractEntrypoint` 自我授权；调用工作流绝不会授予 `Increment`。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` 可通过一条命令完成部署和激活。对于此模板，`Increment` 授权可以在激活之后进行。
+JSON `int` 参数是规范的十进制字符串，因此 `step` 为 `"1"`。`--args-file PATH` 从文件读取同样的具名参数对象。当配置的调用方尚未持有该权限时，激活调用会先为 `hajimari` 准备确切的 `CanInvokeContractEntrypoint` 自我授权；调用工作流绝不会授予 `Increment`。`musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` 可通过一条命令完成部署和激活。对于此模板，`Increment` 授权可以在激活之后进行。
 
 可变调用需要有限的总费用授权。上面的网络绑定记录了费用支付方，但没有记录费用上限，因此请传入费用上限标志：将 `FEE_ASSET` 设置为被收费的资产定义 ID，将 `MAX_FEE` 设置为一个正数总上限，覆盖该调用以及任何生命周期自我授权。`musubi call` 会在签名前基于当前状态进行模拟，并根据模拟消耗的 gas 加上余量推导 gas 上限；`--gas-limit` 可显式设置该值。首先授予自身生命周期权限的调用无法预先模拟，除非指定 `--gas-limit`，否则会使用 1,500,000 gas。
 

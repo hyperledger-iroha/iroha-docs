@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` arqumentləri kanonik onluq sətirlərdir, buna görə `step` dəyəri `"1"`-dir. `--args-file PATH` eyni adlandırılmış arqument obyektini fayldan oxuyur. Konfiqurasiya edilmiş çağıran onu verə bildikdə, aktivləşdirmə çağırışı əvvəlcə `hajimari` üçün dəqiq `CanInvokeContractEntrypoint` özünə icazə verməni hazırlayır; çağırış iş axını heç vaxt `Increment` vermir. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` bir əmrlə yerləşdirir və aktivləşdirir. Bu şablon üçün `Increment` icazəsinin verilməsi aktivləşdirmədən sonra edilə bilər.
+JSON `int` arqumentləri kanonik onluq sətirlərdir, buna görə `step` dəyəri `"1"`-dir. `--args-file PATH` eyni adlandırılmış arqument obyektini fayldan oxuyur. Konfiqurasiya edilmiş çağıranda o hələ olmadıqda, aktivləşdirmə çağırışı əvvəlcə `hajimari` üçün dəqiq `CanInvokeContractEntrypoint` özünə icazə verməni hazırlayır; çağırış iş axını heç vaxt `Increment` vermir. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` bir əmrlə yerləşdirir və aktivləşdirir. Bu şablon üçün `Increment` icazəsinin verilməsi aktivləşdirmədən sonra edilə bilər.
 
 Dəyişdirici çağırışlar sonlu ümumi ödəniş icazəsi tələb edir. Yuxarıdakı şəbəkə bağlaması ödəniş ödəyicisini qeyd edir, lakin ödəniş maksimumlarını qeyd etmir, buna görə ödəniş həddi bayraqlarını ötürün: `FEE_ASSET` dəyərini tutulan aktiv tərifi ID-sinə, `MAX_FEE` dəyərini isə çağırışı və istənilən həyat dövrü özünə icazə verməni əhatə edən müsbət ümumi həddə təyin edin. `musubi call` imzalamadan əvvəl cari vəziyyət üzərində simulyasiya aparır və qaz limitini simulyasiya edilmiş qazdan ehtiyatla müəyyən edir; `--gas-limit` onu açıq şəkildə təyin edir. Əvvəlcə öz həyat dövrü icazəsini verən çağırış əvvəlcədən simulyasiya edilə bilməz və `--gas-limit` verilmədikdə 1,500,000 qaz istifadə edir.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-Аргументы JSON `int` — это канонические десятичные строки, поэтому `step` равен `"1"`. `--args-file PATH` читает тот же объект именованных аргументов из файла. Если настроенный вызывающий может выдать его, вызов активации сначала подготавливает точную самовыдачу `CanInvokeContractEntrypoint` для `hajimari`; процесс вызова никогда не выдаёт `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` развёртывает и активирует контракт одной командой. Для этой заготовки выдача `Increment` может следовать за активацией.
+Аргументы JSON `int` — это канонические десятичные строки, поэтому `step` равен `"1"`. `--args-file PATH` читает тот же объект именованных аргументов из файла. Если у настроенного вызывающего его ещё нет, вызов активации сначала подготавливает точную самовыдачу `CanInvokeContractEntrypoint` для `hajimari`; процесс вызова никогда не выдаёт `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` развёртывает и активирует контракт одной командой. Для этой заготовки выдача `Increment` может следовать за активацией.
 
 Изменяющие вызовы требуют конечной агрегированной авторизации комиссий. Привязка к сети выше записывает плательщика комиссий, но не максимумы комиссий, поэтому передайте флаги ограничения комиссии: задайте `FEE_ASSET` как идентификатор определения взимаемого актива, а `MAX_FEE` — как положительный агрегированный предел, покрывающий вызов и любую самовыдачу разрешения жизненного цикла. `musubi call` перед подписанием выполняет симуляцию на текущем состоянии и выводит лимит газа из симулированного расхода газа с запасом; `--gas-limit` задаёт его явно. Вызов, который сначала выдаёт собственное разрешение жизненного цикла, нельзя заранее симулировать, и он использует 1 500 000 единиц газа, если не указан `--gas-limit`.
 

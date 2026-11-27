@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-የJSON `int` ነጋሪ እሴቶች ቀኖናዊ የአስርዮሽ ሕብረቁምፊዎች ናቸው፤ ስለዚህ `step` `"1"` ነው። `--args-file PATH` ተመሳሳዩን በስም የተሰየመ የነጋሪ እሴት ነገር ከፋይል ያነባል። የተዋቀረው ጠሪ ሊሰጠው በሚችልበት ጊዜ የማንቃት ጥሪው በመጀመሪያ ለ`hajimari` ትክክለኛውን የ`CanInvokeContractEntrypoint` ራስን የመስጠት ፈቃድ ያዘጋጃል፤ የጥሪው የሥራ ሂደት `Increment`ን ፈጽሞ አይሰጥም። `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` በአንድ ትዕዛዝ ያሰማራል እና ያነቃል። ለዚህ የመነሻ አብነት የ`Increment` ፈቃድ ማንቃትን ተከትሎ ሊሰጥ ይችላል።
+የJSON `int` ነጋሪ እሴቶች ቀኖናዊ የአስርዮሽ ሕብረቁምፊዎች ናቸው፤ ስለዚህ `step` `"1"` ነው። `--args-file PATH` ተመሳሳዩን በስም የተሰየመ የነጋሪ እሴት ነገር ከፋይል ያነባል። የተዋቀረው ጠሪ ፈቃዱን እስካሁን ካልያዘ የማንቃት ጥሪው በመጀመሪያ ለ`hajimari` ትክክለኛውን የ`CanInvokeContractEntrypoint` ራስን የመስጠት ፈቃድ ያዘጋጃል፤ የጥሪው የሥራ ሂደት `Increment`ን ፈጽሞ አይሰጥም። `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` በአንድ ትዕዛዝ ያሰማራል እና ያነቃል። ለዚህ የመነሻ አብነት የ`Increment` ፈቃድ ማንቃትን ተከትሎ ሊሰጥ ይችላል።
 
 ሁኔታ የሚቀይሩ ጥሪዎች የተወሰነ የድምር ክፍያ ፈቃድ ይፈልጋሉ። ከላይ ያለው የአውታረ መረብ ትስስር የክፍያ ከፋይን ይመዘግባል፤ ነገር ግን የክፍያ ከፍተኛ ገደቦችን አይመዘግብም፤ ስለዚህ የክፍያ ጣሪያ አማራጮቹን ያስተላልፉ፦ `FEE_ASSET`ን ወደሚከፈልበት የንብረት ፍቺ መታወቂያ፣ `MAX_FEE`ን ደግሞ ጥሪውን እና ማንኛውንም የሕይወት ዑደት ራስን የመስጠት ፈቃድ የሚሸፍን አዎንታዊ የድምር ጣሪያ ያዘጋጁ። `musubi call` ከመፈረሙ በፊት በአሁኑ ሁኔታ ላይ ያስመስላል፤ የጋዝ ገደቡንም ከተመሰለው ጋዝ በተጨማሪ ትርፍ ቦታ ያወጣል፤ `--gas-limit` በግልጽ ያዘጋጀዋል። በመጀመሪያ የራሱን የሕይወት ዑደት ፈቃድ የሚሰጥ ጥሪ አስቀድሞ ሊመሰል አይችልም፤ `--gas-limit` ካልተሰጠ 1,500,000 ጋዝ ይጠቀማል።
 

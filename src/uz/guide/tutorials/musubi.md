@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` argumentlari kanonik o‘nli satrlardir, shuning uchun `step` qiymati `"1"`. `--args-file PATH` xuddi shu nomlangan argumentlar obyektini fayldan o‘qiydi. Sozlangan chaqiruvchi uni bera olsa, faollashtirish chaqiruvi avval `hajimari` uchun aynan `CanInvokeContractEntrypoint` ruxsatini o‘ziga berishni tayyorlaydi; chaqiruv ish jarayoni hech qachon `Increment` ni bermaydi. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` bitta buyruq bilan joylashtiradi va faollashtiradi. Ushbu karkas uchun `Increment` ruxsati faollashtirishdan keyin berilishi mumkin.
+JSON `int` argumentlari kanonik o‘nli satrlardir, shuning uchun `step` qiymati `"1"`. `--args-file PATH` xuddi shu nomlangan argumentlar obyektini fayldan o‘qiydi. Sozlangan chaqiruvchida u hali bo‘lmasa, faollashtirish chaqiruvi avval `hajimari` uchun aynan `CanInvokeContractEntrypoint` ruxsatini o‘ziga berishni tayyorlaydi; chaqiruv ish jarayoni hech qachon `Increment` ni bermaydi. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` bitta buyruq bilan joylashtiradi va faollashtiradi. Ushbu karkas uchun `Increment` ruxsati faollashtirishdan keyin berilishi mumkin.
 
 Holatni o‘zgartiruvchi chaqiruvlar cheklangan umumiy komissiya avtorizatsiyasini talab qiladi. Yuqoridagi tarmoq bog‘lamasi komissiya to‘lovchisini qayd etadi, ammo komissiya maksimumlarini qayd etmaydi, shuning uchun komissiya chegarasi bayroqlarini bering: `FEE_ASSET` ni undiriladigan aktiv ta’rifi ID siga, `MAX_FEE` ni esa chaqiruv va har qanday hayot davri ruxsatini o‘ziga berishni qoplaydigan musbat umumiy chegaraga o‘rnating. `musubi call` imzolashdan oldin joriy holatda simulyatsiya qiladi va gaz limitini simulyatsiya qilingan gazdan zaxira bilan hisoblaydi; `--gas-limit` uni aniq belgilaydi. Avval o‘zining hayot davri ruxsatini beradigan chaqiruvni oldindan simulyatsiya qilib bo‘lmaydi va `--gas-limit` berilmasa, 1,500,000 gaz ishlatadi.
 

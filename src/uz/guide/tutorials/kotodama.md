@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 2b6017c3c3e03b6e5e28b4362b2222485a3d136c3566ae40e0543861716c85ad
+translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -101,7 +101,7 @@ seiyaku Quotes {
 
 `let` o‘zgarmas bog‘lanish yaratadi; `var` qiymat berishga ruxsat beradi. Holatdan o‘qilgan mahalliy yozuvni yangilash uni avtomatik saqlamaydi. Yangilangan yozuvni o‘zining skalyar holat katagiga yoki `StateMap` yozuviga qayta yozing.
 
-Tekshiriladigan butun sonlar uchun `int`, ishorali o‘nli qiymatlar uchun `decimal` va manfiy bo‘lmagan miqdorlar uchun `quantity` dan foydalaning. Arifmetika hech qachon jimgina to‘lib qaytmaydi yoki suzuvchi nuqtali songa o‘tmaydi. Ifodalab bo‘lmaydigan aniq bo‘lish tiplashtirilgan sonli xato bilan to‘xtaydi; yaxlitlash ilova qoidasining bir qismi bo‘lsa, aniq yaxlitlash amalidan foydalaning. JSON API chegaralarida bu sonli qiymatlar o‘nli satrlar ko‘rinishida bo‘ladi.
+Tekshiriladigan butun sonlar uchun `int`, ishorali o‘nli qiymatlar uchun `decimal` va manfiy bo‘lmagan miqdorlar uchun `quantity` dan foydalaning. Arifmetika hech qachon jimgina to‘lib qaytmaydi yoki suzuvchi nuqtali songa o‘tmaydi. `int` bo‘lishi natijani nol tomon kesadi. Aniq natijasini ifodalab bo‘lmaydigan `decimal` yoki `quantity` bo‘lishi tiplashtirilgan sonli xato bilan to‘xtaydi; yaxlitlash ilova qoidasining bir qismi bo‘lsa, aniq yaxlitlash amalidan foydalaning. JSON API chegaralarida bu sonli qiymatlar o‘nli satrlar ko‘rinishida bo‘ladi.
 
 ## Nominal enum turlari {#nominal-enums}
 

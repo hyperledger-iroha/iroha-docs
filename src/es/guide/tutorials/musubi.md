@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-Los argumentos JSON `int` son cadenas decimales canónicas, por lo que `step` es `"1"`. `--args-file PATH` lee el mismo objeto de argumentos con nombre desde un archivo. Cuando el llamador configurado puede concederla, la llamada de activación prepara primero la autoconcesión exacta de `CanInvokeContractEntrypoint` para `hajimari`; el flujo de llamada nunca concede `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` despliega y activa en un solo comando. Para esta plantilla, la concesión de `Increment` puede realizarse después de la activación.
+Los argumentos JSON `int` son cadenas decimales canónicas, por lo que `step` es `"1"`. `--args-file PATH` lee el mismo objeto de argumentos con nombre desde un archivo. Cuando el llamador configurado aún no la tiene, la llamada de activación prepara primero la autoconcesión exacta de `CanInvokeContractEntrypoint` para `hajimari`; el flujo de llamada nunca concede `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` despliega y activa en un solo comando. Para esta plantilla, la concesión de `Increment` puede realizarse después de la activación.
 
 Las llamadas mutables requieren una autorización de tarifa agregada finita. La vinculación de red anterior registra un pagador de tarifas pero ningún máximo de tarifas, así que pase las opciones de límite de tarifa: establezca `FEE_ASSET` en el ID de definición de activo cobrado y `MAX_FEE` en un límite agregado positivo que cubra la llamada y cualquier autoconcesión del ciclo de vida. `musubi call` simula sobre el estado actual antes de firmar y deriva el límite de gas del gas simulado con un margen; `--gas-limit` lo establece explícitamente. Una llamada que primero se concede su propio permiso de ciclo de vida no puede simularse de antemano y usa 1,500,000 de gas a menos que se indique `--gas-limit`.
 

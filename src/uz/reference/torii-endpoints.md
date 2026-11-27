@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -266,7 +266,7 @@ Olti butun dunyo tomonidan qo'llab-quvvatlanadigan Explorer kolleksiyalarida sha
 
 Blok, tranzaksiya, so‘nggi tranzaksiya, ko‘rsatma va so‘nggi ko‘rsatma tarix kursorlari qo‘shimcha ravishda qayd etilgan oniy tasvir balandligi va blok xeshini mahkamlaydi. Javoblar umumiy sahifa konvertidan foydalanadi: `items` va skanerlash tugaganda `null` bo‘ladigan majburiy `next_cursor`. Oniy tasvir koordinatalari shaffof bo‘lmagan kursor ichida qoladi. Boshqa marshrut yoki filtrlar to‘plami uchun kursor, o‘zgargan ko‘rinish dayjesti yoki tugun endi tekshira olmaydigan oniy tasvir xavfsiz tarzda rad etiladi. Bloklovchi ishchi ishlayotgan paytda tarix skanerlash Torii ning so‘rovlarni qabul qilish ruxsati doirasida qoladi.
 
-Explorer WebSocket oqimlari filtrlangan xulosalarni chiqaradi va reyestr ruxsatlari o‘zgarganda ko‘rinishni qayta hisoblaydi: qabul qilish paytida mavjud bo‘lgan kirish huquqining yo‘qolishi lentani yopadi, keyinroq olingan ma’lumotlar makoni ruxsatining bekor qilinishi esa keyingi chiqishni toraytiradi. `GET /v1/events/sse` kabi hodisa oqimlari o‘quvchi oqim kuzatgan biror ma’lumotlar makoni doirasini yo‘qotishi bilan tugaydi. Nativ `GET /v1/blocks/stream` marshruti boshqacha: u to‘liq imzolangan bloklarni chiqaradi, qo‘l siqish vaqtida `CanReadAllLedgerData` ni talab qiladi va bu ruxsat keyinchalik bekor qilinsa yopiladi. Ma’lumotlar makonlari doirasidagi Explorer uchun nativ oqimdan foydalanmang.
+Explorer SSE oqimlari filtrlangan xulosalarni chiqaradi va reyestr ruxsatlari o‘zgarganda ko‘rinishni qayta hisoblaydi: qabul qilish paytida mavjud bo‘lgan kirish huquqining yo‘qolishi lentani yopadi, keyinroq olingan ma’lumotlar makoni ruxsatining bekor qilinishi esa keyingi chiqishni toraytiradi. `GET /v1/events/sse` kabi hodisa oqimlari o‘quvchi oqim kuzatgan biror ma’lumotlar makoni doirasini yo‘qotishi bilan tugaydi. Nativ `GET /v1/blocks/stream` marshruti boshqacha: u to‘liq imzolangan bloklarni chiqaradi, qo‘l siqish vaqtida `CanReadAllLedgerData` ni talab qiladi va bu ruxsat keyinchalik bekor qilinsa yopiladi. Ma’lumotlar makonlari doirasidagi Explorer uchun nativ oqimdan foydalanmang.
 
 ## ISO 20022 ko'prik {#iso-20022-bridge}
 

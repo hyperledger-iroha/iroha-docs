@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` دلائل کینونیکل اعشاری اسٹرنگز ہوتے ہیں، اس لیے `step` کی قدر `"1"` ہے۔ `--args-file PATH` یہی نامزد دلائل والا آبجیکٹ فائل سے پڑھتا ہے۔ جب ترتیب دیا گیا کال کرنے والا اسے دے سکتا ہو تو فعال کاری کی کال پہلے `hajimari` کے لیے عین `CanInvokeContractEntrypoint` خود اجازت تیار کرتی ہے؛ کال ورک فلو کبھی `Increment` نہیں دیتا۔ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` ایک ہی کمانڈ میں تعینات اور فعال کرتا ہے۔ اس ابتدائی ڈھانچے کے لیے `Increment` کی اجازت فعال کاری کے بعد دی جا سکتی ہے۔
+JSON `int` دلائل کینونیکل اعشاری اسٹرنگز ہوتے ہیں، اس لیے `step` کی قدر `"1"` ہے۔ `--args-file PATH` یہی نامزد دلائل والا آبجیکٹ فائل سے پڑھتا ہے۔ جب ترتیب دیے گئے کال کرنے والے کے پاس یہ ابھی موجود نہ ہو تو فعال کاری کی کال پہلے `hajimari` کے لیے عین `CanInvokeContractEntrypoint` خود اجازت تیار کرتی ہے؛ کال ورک فلو کبھی `Increment` نہیں دیتا۔ `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` ایک ہی کمانڈ میں تعینات اور فعال کرتا ہے۔ اس ابتدائی ڈھانچے کے لیے `Increment` کی اجازت فعال کاری کے بعد دی جا سکتی ہے۔
 
 تبدیلی والی کالز کے لیے فیس کی محدود مجموعی اجازت درکار ہے۔ اوپر کا نیٹ ورک بندھن فیس ادا کنندہ تو درج کرتا ہے لیکن فیس کی زیادہ سے زیادہ حدیں نہیں، اس لیے فیس کی حد کے فلیگز دیں: `FEE_ASSET` کو وصول کیے جانے والے اثاثے کی تعریف کی ID پر اور `MAX_FEE` کو ایسی مثبت مجموعی حد پر مقرر کریں جو کال اور کسی بھی لائف سائیکل خود اجازت کا احاطہ کرے۔ `musubi call` دستخط سے پہلے موجودہ حالت پر سمیولیشن چلاتا ہے اور سمیولیٹ شدہ گیس سے گنجائش کے ساتھ گیس کی حد اخذ کرتا ہے؛ `--gas-limit` اسے واضح طور پر مقرر کرتا ہے۔ جو کال پہلے اپنی لائف سائیکل اجازت دیتی ہے اس کی پیشگی سمیولیشن نہیں ہو سکتی، اور جب تک `--gas-limit` نہ دیا جائے وہ 1,500,000 گیس استعمال کرتی ہے۔
 

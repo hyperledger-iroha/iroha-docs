@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -266,7 +266,7 @@ ISO 20022路線採用兩個獨立的檢查. 要求必須首先透過運營商許
 
 區塊、交易、最新交易、指令和最新指令的歷史游標還會固定已提交快照的高度和區塊雜湊。回應使用共享的分頁封裝：`items` 和必需的 `next_cursor`，掃描完成時後者為 `null`。快照座標保留在不透明的游標內部。用於其他路由或過濾器集合的游標、發生變化的可見性摘要，或節點已無法驗證的快照，都會以失敗關閉方式處理。阻塞工作執行緒執行期間，歷史掃描始終處於 Torii 的查詢准入許可範圍之內。
 
-Explorer WebSocket 串流會發出經過篩選的摘要，並隨著帳本權限變化重新計算可見性：失去准入時持有的存取權限會關閉該資料來源，而撤銷之後才獲得的資料空間授權會縮小後續輸出。諸如 `GET /v1/events/sse` 之類的事件串流，一旦讀取方失去該串流已觀察到的任何資料空間範圍，就會結束。原生 `GET /v1/blocks/stream` 路由有所不同：它會發出完整的已簽名區塊，在握手期間要求 `CanReadAllLedgerData`，並在該權限後來被撤銷時關閉。不要將原生串流用於限定在資料空間範圍內的 Explorer。
+Explorer SSE 串流會發出經過篩選的摘要，並隨著帳本權限變化重新計算可見性：失去准入時持有的存取權限會關閉該資料來源，而撤銷之後才獲得的資料空間授權會縮小後續輸出。諸如 `GET /v1/events/sse` 之類的事件串流，一旦讀取方失去該串流已觀察到的任何資料空間範圍，就會結束。原生 `GET /v1/blocks/stream` 路由有所不同：它會發出完整的已簽名區塊，在握手期間要求 `CanReadAllLedgerData`，並在該權限後來被撤銷時關閉。不要將原生串流用於限定在資料空間範圍內的 Explorer。
 
 ## ISO 20022 橋 {#iso-20022-bridge}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 2c8b48b7b40f2bb095a713f162b127d824add46efe0401904ee1ebcbfd902a6f
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -266,7 +266,7 @@ ISO 20022路线采用两个独立的检查. 要求必须首先通过运营商许
 
 区块、交易、最新交易、指令和最新指令的历史游标还会固定已提交快照的高度和区块哈希。响应使用共享的分页封装：`items` 和必需的 `next_cursor`，扫描完成时后者为 `null`。快照坐标保留在不透明的游标内部。用于其他路由或过滤器集合的游标、发生变化的可见性摘要，或节点已无法验证的快照，都会以失败关闭方式处理。阻塞工作线程运行期间，历史扫描始终处于 Torii 的查询准入许可范围之内。
 
-Explorer WebSocket 流会发出经过筛选的摘要，并随着账本权限变化重新计算可见性：失去准入时持有的访问权限会关闭该数据源，而撤销之后才获得的数据空间授权会缩小后续输出。诸如 `GET /v1/events/sse` 之类的事件流，一旦读取方失去该流已观察到的任何数据空间范围，就会结束。原生 `GET /v1/blocks/stream` 路由有所不同：它会发出完整的已签名区块，在握手期间要求 `CanReadAllLedgerData`，并在该权限后来被撤销时关闭。不要将原生流用于限定在数据空间范围内的 Explorer。
+Explorer SSE 流会发出经过筛选的摘要，并随着账本权限变化重新计算可见性：失去准入时持有的访问权限会关闭该数据源，而撤销之后才获得的数据空间授权会缩小后续输出。诸如 `GET /v1/events/sse` 之类的事件流，一旦读取方失去该流已观察到的任何数据空间范围，就会结束。原生 `GET /v1/blocks/stream` 路由有所不同：它会发出完整的已签名区块，在握手期间要求 `CanReadAllLedgerData`，并在该权限后来被撤销时关闭。不要将原生流用于限定在数据空间范围内的 Explorer。
 
 ## ISO 20022 桥 {#iso-20022-bridge}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: d13d0e805b0433e763337df02cd031e6a5a4726dc6aee5272ddd386f6b806e3b
+translation_source_hash: 7c07af7d7ab690e9fc9902af5c283e56502367be04be12280bbbb68a44022bd6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -250,7 +250,7 @@ musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
 musubi view --contract counter --entrypoint current
 ```
 
-JSON `int` аргументууд нь каноник аравтын мөр тэмдэгтүүд тул `step` нь `"1"` байна. `--args-file PATH` нь ижил нэрлэсэн аргументийн объектыг файлаас уншина. Тохируулсан дуудагч олгох эрхтэй бол идэвхжүүлэх дуудлага эхлээд `hajimari`-д зориулсан яг `CanInvokeContractEntrypoint`-г өөртөө олгохыг бэлтгэнэ; дуудлагын ажлын урсгал `Increment`-г хэзээ ч олгохгүй. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` нь нэг командаар байршуулж, идэвхжүүлнэ. Энэ суурь загварын хувьд `Increment`-ийн олголтыг идэвхжүүлэлтийн дараа хийж болно.
+JSON `int` аргументууд нь каноник аравтын мөр тэмдэгтүүд тул `step` нь `"1"` байна. `--args-file PATH` нь ижил нэрлэсэн аргументийн объектыг файлаас уншина. Тохируулсан дуудагчид энэ эрх хараахан байхгүй бол идэвхжүүлэх дуудлага эхлээд `hajimari`-д зориулсан яг `CanInvokeContractEntrypoint`-г өөртөө олгохыг бэлтгэнэ; дуудлагын ажлын урсгал `Increment`-г хэзээ ч олгохгүй. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` нь нэг командаар байршуулж, идэвхжүүлнэ. Энэ суурь загварын хувьд `Increment`-ийн олголтыг идэвхжүүлэлтийн дараа хийж болно.
 
 Төлөв өөрчлөх дуудлагууд хязгаартай нийт шимтгэлийн зөвшөөрөл шаардана. Дээрх сүлжээний холболт шимтгэл төлөгчийг бүртгэдэг ч шимтгэлийн дээд хэмжээг бүртгэдэггүй тул шимтгэлийн дээд хязгаарын тугуудыг дамжуулна: `FEE_ASSET`-г төлбөр авах хөрөнгийн тодорхойлолтын ID-д, `MAX_FEE`-г дуудлага болон амьдралын мөчлөгийн аливаа өөртөө олголтыг хамрах эерэг нийт хязгаарт тохируулна. `musubi call` нь гарын үсэг зурахаас өмнө одоогийн төлөв дээр симуляци хийж, газын хязгаарыг симуляцийн газаас нөөцтэйгөөр гаргана; `--gas-limit` нь үүнийг илэрхий тогтооно. Эхлээд өөрийн амьдралын мөчлөгийн зөвшөөрлийг олгодог дуудлагыг урьдчилан симуляци хийх боломжгүй бөгөөд `--gas-limit` өгөөгүй бол 1,500,000 газ ашиглана.
 
