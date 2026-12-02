@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha нь блокчэйн бүртгэлийн төлөвийг өөрчлөл
 | `FindAssetsByAccountId` |Дансанд хадгалагдаж буй хөрөнгийг жагсаа.|
 | `FindAssetById` | `AssetId` дугаараар нэг хөрөнгийн үлдэгдлийг олно уу.|
 | `FindAssetDefinitionById` |ID-аар нэг хөрөнгийн тодорхойлолтыг олно уу.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Нэг хөрөнгийн тодорхойлолтод хамаарах UID бодлогуудыг жагсаана. Хүсвэл UID утгаар шүүнэ. Эдгээр бодлогыг зөвхөн тухайн тодорхойлолтын эзэмшигч унших эрхтэй. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Хөрөнгө баригч бүрийг UID бүртгэлд заавал хамруулах горим идэвхтэй эсэхийг хөрөнгийн тодорхойлолтын эзэмшигчид харуулна. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Санхүүгийн байгууллага шаардлага хангаж буй эсэх, агуулга нь ил харагддаггүй лавлагаанд тус байгууллагаас өгсөн баталгаа болон хэтэвчийн одоогийн холбоосыг уншина. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Хөрөнгийн тодорхойлолт, тухайн хөрөнгийн тодорхой хувилбар, илгээгч хэтэвч, гүйцэтгэлийн дуудлагын хэш болон гүйцэтгэлийн тэмдэглэл дэх шилжүүлгийн индексээр өөрчлөгдөшгүй шилжүүлгийн баримтыг олно. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Хөрөнгийн хүлээгдэж буй хувилбар болон UID утгыг зааж, тодорхой холбоосыг зөвшөөрөх эсвэл шилжүүлэг хийхэд хамаарах санхүүгийн байгууллагын одоогийн нөхцөл мэдээллийг уншина. |
 | `FindNfts` |Жагсаалт NFTs.|
 | `FindNftsByAccountId` |Нэг аккаунт эзэмшдэг NFTs жагсаалт.|
 | `FindRwas` |Бүртгэгдсэн бодит хөрөнгийн багцыг жагсаа.|
@@ -77,6 +82,7 @@ Iroha нь блокчэйн бүртгэлийн төлөвийг өөрчлөл
 | `FindAssetEscrowsBySeller` |Борлуулагчийн даатгуулсан хөрөнгийг жагсаах.|
 | `FindAssetEscrowsByBuyer` |Худалдан авагчаар хөрөнгийн хадгаламжийг жагсаах.|
 | `FindAssetEscrowsByStatus` |Хөрөнгө зуучлалын процессын статусын дагуу жагсаах.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Нэг хөрөнгийн тухайн хувилбарт үүсгэсэн эскроугийн хамрах хүрээ болон түүний бүх бичлэгийг, бичлэгийн тоо тэг байсан ч уншина. |
 | `FindProofRecordById` |Нэг баримтын бичлэгийг ID-аар олно уу.|
 | `FindProofRecords` |Баримт нотлох бичгүүдийг жагсаа.|
 | `FindProofRecordsByBackend` |Нотолгооны арын процессын нотолгооны бүртгэлийг жагсаана уу.|

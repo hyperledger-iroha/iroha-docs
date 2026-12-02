@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 El perfil de compilación predeterminado es `dev`, y las salidas se guardan en `target/kotodama/dev`: `counter.to`, `counter.manifest.json` y archivos complementarios indexados por hash que incluyen el mapa de código fuente. El artefacto `.to` vincula la interfaz que admite el nodo. Su manifiesto y su mapa de código fuente permiten a las herramientas codificar llamadas y explicar fallos con respecto a ese artefacto exacto.
 
-La instancia desplegada permanece pendiente hasta que se completa su gancho `hajimari`; la cuenta que ejecuta el gancho necesita para ello el permiso `CanInvokeContractEntrypoint` con alcance de dirección. La cuenta propietaria actual de la instancia o un titular de ese permiso exacto puede conceder `Increment` como `CanUseContractPermission` para la dirección desplegada a las cuentas que puedan llamar a `increment`. Cualquiera puede invocar `current`, porque su declaración indica explícitamente `authorize(anyone)`. Una concesión para una dirección desplegada no abre otra dirección, aunque ambas ejecuten un bytecode idéntico.
+La instancia desplegada permanece pendiente hasta que se completa su gancho `hajimari`; la cuenta que ejecuta el gancho necesita para ello el permiso [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) para la dirección desplegada y el selector exacto del gancho. La cuenta propietaria actual de la instancia puede conceder `Increment` como `CanUseContractPermission` para la dirección desplegada a las cuentas que puedan llamar a `increment`. Quien ya posea esa misma concesión también puede delegarla. Cualquiera puede invocar `current`, porque su declaración indica explícitamente `authorize(anyone)`. Una concesión para una dirección desplegada no abre otra dirección, aunque ambas ejecuten un bytecode idéntico.
 
 ## Las palabras clave de marca {#the-branded-keywords}
 

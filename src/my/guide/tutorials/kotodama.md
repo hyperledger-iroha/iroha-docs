@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 ပုံသေ build ၏ profile မှာ `dev` ဖြစ်ပြီး output များသည် `target/kotodama/dev` အောက်သို့ ရောက်သည်- `counter.to`၊ `counter.manifest.json` နှင့် source map ပါဝင်သော ဟက်ရှ်ကီးဖြင့် အမည်ပေးထားသည့် sidecar ဖိုင်များ။ `.to` artifact သည် နိုဒ်က လက်ခံသော interface ကို ချိတ်ဆက်သည်။ ၎င်း၏ manifest နှင့် source map တို့သည် ကိရိယာများအား ထို artifact အတိအကျအပေါ် ခေါ်ဆိုမှုများကို ကုဒ်သွင်းရန်နှင့် မအောင်မြင်မှုများကို ရှင်းပြရန် ခွင့်ပြုသည်။
 
-ဖြန့်ချိထားသော instance သည် ၎င်း၏ `hajimari` hook ပြီးဆုံးသည်အထိ စောင့်ဆိုင်းဆဲ အခြေအနေတွင် ရှိနေသည်။ Hook ကို လုပ်ဆောင်သော အကောင့်သည် ၎င်းအတွက် လိပ်စာနယ်ပယ်ရှိ `CanInvokeContractEntrypoint` ခွင့်ပြုချက် လိုအပ်သည်။ Instance ၏ လက်ရှိ အကောင့်ပိုင်ရှင် သို့မဟုတ် ထိုခွင့်ပြုချက်အတိအကျကို ကိုင်ဆောင်သူသည် `increment` ကို ခေါ်နိုင်သော အကောင့်များထံ ဖြန့်ချိထားသော လိပ်စာအတွက် `Increment` ကို `CanUseContractPermission` အဖြစ် ပေးအပ်နိုင်သည်။ `current` ၏ ကြေညာချက်တွင် `authorize(anyone)` ဟု အတိအလင်း ဖော်ပြထားသောကြောင့် မည်သူမဆို ၎င်းကို ခေါ်နိုင်သည်။ ဖြန့်ချိထားသော လိပ်စာတစ်ခုအတွက် ပေးအပ်ချက်သည် bytecode တူညီစွာ လည်ပတ်နေသော်လည်း အခြားလိပ်စာကို မဖွင့်ပေးပါ။
+ဖြန့်ချိထားသော စာချုပ်မိတ္တူ သည် ၎င်း၏ `hajimari` အစပြုလုပ်ဆောင်ချက် ပြီးဆုံးသည်အထိ စောင့်ဆိုင်းဆဲ အခြေအနေတွင် ရှိနေသည်။ ထိုလုပ်ဆောင်ချက် ကို လုပ်ဆောင်သော အကောင့်သည် ဖြန့်ချိထားသော စာချုပ်လိပ်စာနှင့် ထိုလုပ်ဆောင်ချက်၏ အတိအကျ သတ်မှတ်ထားသော ရွေးချယ်အမည်အတွက် [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ခွင့်ပြုချက် လိုအပ်သည်။ စာချုပ်မိတ္တူ ၏ လက်ရှိ အကောင့်ပိုင်ရှင်သည် `increment` ကို ခေါ်နိုင်သော အကောင့်များထံ ဖြန့်ချိထားသော လိပ်စာအတွက် `Increment` ကို `CanUseContractPermission` အဖြစ် ပေးအပ်နိုင်သည်။ ထိုသို့ ပေးအပ်ထားသည့် ခွင့်ပြုချက်ကို ကိုင်ဆောင်သူကလည်း ၎င်းကို အခြားအကောင့်သို့ လွှဲအပ်နိုင်သည်။ `current` ၏ ကြေညာချက်တွင် `authorize(anyone)` ဟု အတိအလင်း ဖော်ပြထားသောကြောင့် မည်သူမဆို ၎င်းကို ခေါ်နိုင်သည်။ ဖြန့်ချိထားသော လိပ်စာတစ်ခုအတွက် ပေးအပ်ချက်သည် ဘိုက်ကုဒ် တူညီစွာ လည်ပတ်နေသော်လည်း အခြားလိပ်စာကို မဖွင့်ပေးပါ။
 
 ## တံဆိပ်တပ်ထားတဲ့ စကားလုံးများ {#the-branded-keywords}
 

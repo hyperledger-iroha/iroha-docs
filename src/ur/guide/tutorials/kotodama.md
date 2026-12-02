@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 طے شدہ بلڈ پروفائل `dev` ہے، اور آؤٹ پٹس `target/kotodama/dev` کے تحت جاتے ہیں: `counter.to`، `counter.manifest.json`، اور ہیش کلید والی معاون فائلیں جن میں سورس میپ شامل ہے۔ `.to` آرٹیفیکٹ اس انٹرفیس کو باندھتا ہے جسے نوڈ قبول کرتا ہے۔ اس کا مینی فیسٹ اور سورس میپ ٹولز کو اسی عین آرٹیفیکٹ کے مطابق کالز انکوڈ کرنے اور ناکامیوں کی وضاحت کرنے دیتے ہیں۔
 
-تعینات شدہ انسٹینس اس وقت تک زیر التواء رہتی ہے جب تک اس کا `hajimari` ہک مکمل نہ ہو؛ ہک چلانے والے اکاؤنٹ کو اس کے لیے ایڈریس کے دائرے والی `CanInvokeContractEntrypoint` اجازت درکار ہے۔ انسٹینس کا موجودہ اکاؤنٹ مالک یا اسی عین اجازت کا حامل ان اکاؤنٹس کو جو `increment` کال کر سکتے ہیں، تعینات شدہ ایڈریس کے لیے `CanUseContractPermission` کے طور پر `Increment` دے سکتا ہے۔ کوئی بھی `current` کو کال کر سکتا ہے، کیونکہ اس کے اعلان میں واضح طور پر `authorize(anyone)` لکھا ہے۔ ایک تعینات شدہ ایڈریس کے لیے دی گئی اجازت کسی دوسرے ایڈریس کو نہیں کھولتی، چاہے دونوں یکساں بائٹ کوڈ چلاتے ہوں۔
+تعینات شدہ انسٹینس اس وقت تک زیر التواء رہتی ہے جب تک اس کا `hajimari` ہک مکمل نہ ہو؛ ہک چلانے والے اکاؤنٹ کو تعینات شدہ ایڈریس اور ہک کے عین سلیکٹر کے لیے [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) اجازت درکار ہے۔ انسٹینس کا موجودہ اکاؤنٹ مالک ان اکاؤنٹس کو جو `increment` کال کر سکتے ہیں، تعینات شدہ ایڈریس کے لیے `CanUseContractPermission` کے طور پر `Increment` دے سکتا ہے۔ جس کے پاس یہی اجازت پہلے سے ہو وہ بھی اسے کسی اور اکاؤنٹ کو دے سکتا ہے۔ کوئی بھی `current` کو کال کر سکتا ہے، کیونکہ اس کے اعلان میں واضح طور پر `authorize(anyone)` لکھا ہے۔ ایک تعینات شدہ ایڈریس کے لیے دی گئی اجازت کسی دوسرے ایڈریس کو نہیں کھولتی، چاہے دونوں یکساں بائٹ کوڈ چلاتے ہوں۔
 
 ## برانڈ شدہ کلیدی الفاظ {#the-branded-keywords}
 

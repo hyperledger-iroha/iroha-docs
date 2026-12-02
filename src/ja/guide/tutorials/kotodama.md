@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 デフォルトのビルドプロファイルは `dev` で、出力は `target/kotodama/dev` 配下に置かれます。`counter.to`、`counter.manifest.json`、そしてソースマップを含む、ハッシュをキーとする付随ファイルです。`.to` アーティファクトは、ノードが受け入れるインターフェースを固定します。そのマニフェストとソースマップにより、ツールはそのアーティファクトに対して呼び出しをエンコードし、失敗の原因を説明できます。
 
-デプロイされたインスタンスは、`hajimari` フックが完了するまで保留状態のままです。フックを実行するアカウントには、そのフックに対するアドレススコープの `CanInvokeContractEntrypoint` 権限が必要です。インスタンスの現在のアカウント所有者、またはその権限そのものの保有者は、`increment` を呼び出してよいアカウントに対し、デプロイ済みアドレスの `CanUseContractPermission` として `Increment` を付与できます。`current` は宣言で明示的に `authorize(anyone)` と記述されているため、誰でも呼び出せます。あるデプロイ済みアドレスへの付与は、同一のバイトコードを実行していても、別のアドレスには適用されません。
+デプロイされたインスタンスは、`hajimari` フックが完了するまで保留状態のままです。フックを実行するアカウントには、デプロイ先のアドレスとフックの正確なセレクターに対応する [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) 権限が必要です。インスタンスの現在のアカウント所有者は、`increment` を呼び出してよいアカウントに対し、デプロイ済みアドレスの `CanUseContractPermission` として `Increment` を付与できます。この権限をすでに持つアカウントも、別のアカウントに付与できます。`current` は宣言で明示的に `authorize(anyone)` と記述されているため、誰でも呼び出せます。あるデプロイ済みアドレスへの付与は、同一のバイトコードを実行していても、別のアドレスには適用されません。
 
 ## ブランドのキーワード {#the-branded-keywords}
 

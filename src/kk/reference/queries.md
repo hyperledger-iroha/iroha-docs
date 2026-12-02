@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha сұраулар блокчейн тіркелімінің күйін өз
 | `FindAssetsByAccountId` |Есепшотта сақталатын активтерді тізімдеңіз.|
 | `FindAssetById` |`AssetId` бойынша бір актив қалдығын табыңыз.|
 | `FindAssetDefinitionById` |ID бойынша бір актив анықтамасын табыңыз.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Бір актив анықтамасының UID саясаттарын тізімдеңіз. Қажет болса, оларды UID бойынша сүзіңіз. Бұл саясаттарды актив анықтамасының иесі ғана оқи алады. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Активті ұстаушылардың барлығы үшін міндетті UID тіркеуі қосылғанын не қосылмағанын актив анықтамасының иесіне көрсетіңіз. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Қаржы ұйымының талаптарға сәйкестігін, мазмұны ашылмайтын сілтеме бойынша берген растауын және әмиянның ағымдағы байланысын оқыңыз. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Актив анықтамасы, активтің нақты данасы, жіберуші әмиян, орындау шақыруының хэші және аударымның орындау хаттамасындағы индексі бойынша өзгермейтін аударым түбіртегін табыңыз. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Активтің күтілетін данасы мен UID мәнін көрсетіп, нақты байланысты мақұлдауға немесе аударымға қатысты қаржы ұйымының ағымдағы контекстін оқыңыз. |
 | `FindNfts` |Тізім NFTs.|
 | `FindNftsByAccountId` |Есептік жазбаға тиесілі NFTs тізімі.|
 | `FindRwas` |Тіркелген нақты активтерді тізімдеңіз.|
@@ -77,6 +82,7 @@ Iroha сұраулар блокчейн тіркелімінің күйін өз
 | `FindAssetEscrowsBySeller` |Сатушы бойынша активтік кепілдіктерді тізімдеу.|
 | `FindAssetEscrowsByBuyer` |Сатып алушы бойынша активтер депозиттерін тізімдеу.|
 | `FindAssetEscrowsByStatus` |Активтердің сенімхаттарын мәртебесіне қарай тізімдеңіз.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Активтің бір данасына арналған, бастапқы күйі орнатылған эскроу ауқымын және оның барлық жазбаларын, тіпті жазбалар саны нөл болғанда да, оқыңыз. |
 | `FindProofRecordById` |ID бойынша бір дәлел жазбасын табыңыз.|
 | `FindProofRecords` |Дәлелдеу жазбаларын тізімдеңіз.|
 | `FindProofRecordsByBackend` |Дәлелдің артқы бөлімі үшін дәлел жазбаларын тізімдеңіз.|

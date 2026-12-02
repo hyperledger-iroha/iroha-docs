@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 預設建置設定為 `dev`，輸出位於 `target/kotodama/dev` 下：`counter.to`、`counter.manifest.json`，以及包含原始碼對應在內的、以雜湊為鍵的附屬檔案。`.to` 製品繫結節點所接納的介面。其清單和原始碼對應使工具能夠針對該確切製品編碼呼叫並解釋失敗原因。
 
-已部署的實例在其 `hajimari` 鉤子完成之前一直處於待定狀態；執行該鉤子的帳戶需要針對它、按地址限定作用域的 `CanInvokeContractEntrypoint` 權限。實例的目前帳戶所有者或持有該確切權限的帳戶，可以針對已部署地址，將 `Increment` 作為 `CanUseContractPermission` 授予可以呼叫 `increment` 的帳戶。任何人都可以呼叫 `current`，因為其宣告明確寫有 `authorize(anyone)`。針對一個已部署地址的授權不會開放另一個地址，即使兩者執行完全相同的位元組碼。
+已部署的實例在其 `hajimari` 鉤子完成之前一直處於待定狀態；執行該鉤子的帳戶需要適用於部署地址及該鉤子確切選擇器的 [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) 權限。實例的目前帳戶所有者可以針對已部署地址，將 `Increment` 作為 `CanUseContractPermission` 授予可以呼叫 `increment` 的帳戶。已取得這項授權的帳戶也可以將它授予其他帳戶。任何人都可以呼叫 `current`，因為其宣告明確寫有 `authorize(anyone)`。針對一個已部署地址的授權不會開放另一個地址，即使兩者執行完全相同的位元組碼。
 
 ## 品牌關鍵字 {#the-branded-keywords}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 Le profil de compilation par défaut est `dev`, et les sorties sont placées sous `target/kotodama/dev` : `counter.to`, `counter.manifest.json` et des fichiers annexes indexés par hachage qui incluent la carte des sources. L'artefact `.to` lie l'interface que le nœud admet. Son manifeste et sa carte des sources permettent aux outils d'encoder les appels et d'expliquer les échecs par rapport à cet artefact exact.
 
-L'instance déployée reste en attente jusqu'à ce que son hook `hajimari` se termine ; le compte qui exécute le hook a besoin pour cela de l'autorisation `CanInvokeContractEntrypoint` limitée à l'adresse. Le compte propriétaire actuel de l'instance ou un détenteur de cette autorisation exacte peut accorder `Increment` sous la forme `CanUseContractPermission`, pour l'adresse déployée, aux comptes autorisés à appeler `increment`. Tout le monde peut invoquer `current`, car sa déclaration indique explicitement `authorize(anyone)`. Un octroi pour une adresse déployée n'ouvre pas une autre adresse, même si les deux exécutent un bytecode identique.
+L'instance déployée reste en attente jusqu'à ce que sa fonction d’initialisation `hajimari` se termine ; le compte qui exécute cette fonction a besoin pour cela de l'autorisation [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) pour l’adresse déployée et le sélecteur exact de la fonction. Le compte propriétaire actuel de l'instance peut accorder `Increment` sous la forme `CanUseContractPermission`, pour l'adresse déployée, aux comptes autorisés à appeler `increment`. Quiconque détient déjà cette même autorisation peut la déléguer. Tout le monde peut invoquer `current`, car sa déclaration indique explicitement `authorize(anyone)`. Un octroi pour une adresse déployée n'ouvre pas une autre adresse, même si les deux exécutent un bytecode identique.
 
 ## Les mots clés de marque {#the-branded-keywords}
 

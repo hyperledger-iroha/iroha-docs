@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 Standart quruluş profili `dev`-dir və çıxışlar `target/kotodama/dev` altına yazılır: `counter.to`, `counter.manifest.json` və mənbə xəritəsini ehtiva edən heşlə açarlanmış müşayiətedici fayllar. `.to` artefaktı qovşağın qəbul etdiyi interfeysi bağlayır. Onun manifesti və mənbə xəritəsi alətlərə məhz həmin artefakta qarşı çağırışları kodlaşdırmağa və xətaları izah etməyə imkan verir.
 
-Yerləşdirilmiş nüsxə onun `hajimari` qarmağı tamamlanana qədər gözləmədə qalır; qarmağı işə salan hesaba bunun üçün ünvanla məhdudlaşan `CanInvokeContractEntrypoint` icazəsi lazımdır. Nüsxənin cari hesab sahibi və ya məhz həmin icazənin sahibi `increment` çağıra bilən hesablara yerləşdirilmiş ünvan üçün `Increment` icazəsini `CanUseContractPermission` kimi verə bilər. `current` funksiyasını hər kəs çağıra bilər, çünki onun elanında açıq şəkildə `authorize(anyone)` göstərilib. Bir yerləşdirilmiş ünvan üçün verilən icazə başqa ünvanı açmır, hətta hər ikisi eyni bayt kodu işlətsə belə.
+Yerləşdirilmiş nüsxə onun `hajimari` qarmağı tamamlanana qədər gözləmədə qalır; qarmağı işə salan hesaba bunun üçün yerləşdirilmiş müqavilənin ünvanı və qarmağın dəqiq selektoru ilə məhdudlaşan [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) icazəsi lazımdır. Nüsxənin cari hesab sahibi `increment` çağıra bilən hesablara yerləşdirilmiş ünvan üçün `Increment` icazəsini `CanUseContractPermission` kimi verə bilər. Məhz bu icazəyə malik olan hesab da onu başqa hesaba verə bilər. `current` funksiyasını hər kəs çağıra bilər, çünki onun elanında açıq şəkildə `authorize(anyone)` göstərilib. Bir yerləşdirilmiş ünvan üçün verilən icazə başqa ünvanı açmır, hətta hər ikisi eyni bayt kodu işlətsə belə.
 
 ## Brend açar sözləri {#the-branded-keywords}
 

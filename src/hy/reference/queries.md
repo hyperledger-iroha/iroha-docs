@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha հարցումները կարդում են գլխավոր գրքի վիճ�
 |`FindAssetsByAccountId` |Հաշվեի կողմից պահվող ակտիվների ցուցակում: |
 |`FindAssetById` |Գտեք մեկ ակտիվի մնացորդը `AssetId`: |
 |`FindAssetDefinitionById` |Գտեք ID կողմից ակտիվի մեկ սահմանումը: |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Ցուցադրել մեկ ակտիվի սահմանման UID քաղաքականությունները՝ ցանկության դեպքում զտելով ըստ UID-ի։ Դրանք կարող է կարդալ միայն ակտիվի սահմանման սեփականատերը։ |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Ակտիվի սահմանման սեփականատիրոջը ցույց տալ՝ արդյոք բոլոր տիրապետողների համար գործում է UID-ի պարտադիր գրանցումը։ |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Կարդալ ֆինանսական հաստատության իրավասության տվյալները, անթափանց հղման վերաբերյալ այդ հաստատության հավաստումը և դրամապանակի ընթացիկ կապը։ |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Գտնել փոխանցման անփոփոխ անդորրագիրը՝ ըստ ակտիվի սահմանման, ակտիվի կոնկրետ օրինակի, ուղարկող դրամապանակի, կատարման կանչի հեշի և արձանագրության մեջ փոխանցման դիրքի։ |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Օգտագործելով ակտիվի ակնկալվող օրինակը և UID-ը՝ կարդալ ֆինանսական հաստատության ընթացիկ համատեքստը կոնկրետ կապի հաստատման կամ փոխանցման համար։ |
 |`FindNfts` |Ցուցակ NFTs. |
 |`FindNftsByAccountId` |NFTs ցուցակ, որը պատկանում է հաշվին: |
 |`FindRwas` |Ցուցակում գրանցված իրական աշխարհի ակտիվների տեղերը: |
@@ -77,6 +82,7 @@ Iroha հարցումները կարդում են գլխավոր գրքի վիճ�
 |`FindAssetEscrowsBySeller` |Հաշվարկեք վաճառողի կողմից ստացված ակտիվները: |
 |`FindAssetEscrowsByBuyer` |Գնորդի կողմից գրավված ակտիվների ցուցակը: |
 |`FindAssetEscrowsByStatus` |Հաշվարկային ակտիվների ցուցակը ըստ վիճակի: |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Կարդալ ակտիվի մեկ օրինակի համար սկզբնարժեքավորված էսկրոուի տիրույթը և դրա բոլոր գրառումները, նույնիսկ երբ գրառումների քանակը զրո է։ |
 |`FindProofRecordById` |Գտեք մեկ ապացույցի արձանագրություն ID: |
 |`FindProofRecords` |Ցուցադրեք ապացույցների փաստաթղթերը: |
 |`FindProofRecordsByBackend` |Ցուցադրեք ապացույցների փաստաթղթերը ապացույցի հետագա վերջի համար: |

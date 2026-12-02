@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 ነባሪው የግንባታ መገለጫ `dev` ነው፤ ውጤቶች በ`target/kotodama/dev` ስር ይቀመጣሉ፦ `counter.to`፣ `counter.manifest.json` እና የምንጭ ካርታውን የሚያካትቱ በሃሽ ቁልፍ የተሰየሙ ተጓዳኝ ፋይሎች። የ`.to` አርቲፋክት ኖዱ የሚቀበለውን በይነገጽ ያስራል። ማኒፌስቱ እና የምንጭ ካርታው መሣሪያዎች ጥሪዎችን እንዲያዘጋጁ እና ውድቀቶችን ከዚያው ትክክለኛ አርቲፋክት አንጻር እንዲያብራሩ ያስችላሉ።
 
-የተሰማራው ኢንስታንስ የ`hajimari` መንጠቆው እስኪጠናቀቅ ድረስ በመጠባበቅ ላይ ይቆያል፤ መንጠቆውን የሚያሂደው መለያ ለእሱ በአድራሻ ወሰን የተገደበውን `CanInvokeContractEntrypoint` ፈቃድ ይፈልጋል። የኢንስታንሱ የአሁኑ የመለያ ባለቤት ወይም ያንኑ ትክክለኛ ፈቃድ የያዘ `increment`ን ሊጠሩ ለሚችሉ መለያዎች `Increment`ን ለተሰማራው አድራሻ እንደ `CanUseContractPermission` ሊሰጥ ይችላል። መግለጫው `authorize(anyone)` ብሎ በግልጽ ስለሚገልጽ ማንም ሰው `current`ን ሊጠራ ይችላል። ለአንድ የተሰማራ አድራሻ የተሰጠ ፈቃድ ሁለቱም ተመሳሳይ ባይትኮድ ቢያሄዱም እንኳ ሌላ አድራሻ አይከፍትም።
+የተሰማራው ኢንስታንስ የ`hajimari` መንጠቆው እስኪጠናቀቅ ድረስ በመጠባበቅ ላይ ይቆያል፤ መንጠቆውን የሚያሂደው መለያ በተሰማራው ኮንትራት አድራሻና በመንጠቆው ትክክለኛ መራጭ የተገደበውን [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ፈቃድ ይፈልጋል። የኢንስታንሱ የአሁኑ የመለያ ባለቤት `increment`ን ሊጠሩ ለሚችሉ መለያዎች `Increment`ን ለተሰማራው አድራሻ እንደ `CanUseContractPermission` ሊሰጥ ይችላል። ይህንኑ ፈቃድ ያገኘ መለያም ለሌላ መለያ ሊሰጠው ይችላል። መግለጫው `authorize(anyone)` ብሎ በግልጽ ስለሚገልጽ ማንም ሰው `current`ን ሊጠራ ይችላል። ለአንድ የተሰማራ አድራሻ የተሰጠ ፈቃድ ሁለቱም ተመሳሳይ ባይትኮድ ቢያሄዱም እንኳ ሌላ አድራሻ አይከፍትም።
 
 ## የምርት ስም ያላቸው ቁልፍ ቃላት {#the-branded-keywords}
 

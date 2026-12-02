@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Pour les listes d'application, utilisez les [requêtes de collection Torii](/fr/
 | `FindAssetsByAccountId` |Lister les actifs détenus par un compte.|
 | `FindAssetById` |Trouvez le solde d'un actif par `AssetId`.|
 | `FindAssetDefinitionById` |Trouver une définition d’actif par ID.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Lister les politiques d’UID d’une définition d’actif, avec un filtre facultatif par UID. Seul le propriétaire de la définition peut les consulter. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Indiquer au propriétaire de la définition d’actif si l’inscription obligatoire par UID est active pour tous les détenteurs. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Consulter l’admissibilité d’un établissement financier, son attestation pour une référence opaque et le lien actuel du portefeuille. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Rechercher un reçu de transfert immuable à partir de la définition et de l’incarnation de l’actif, du portefeuille source, du hachage de l’appel d’exécution et de l’indice dans la trace de cet appel. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Consulter le contexte actuel de l’établissement financier pour une approbation de lien ou un transfert précis, en indiquant l’incarnation de l’actif et l’UID attendus. |
 | `FindNfts` |Liste NFTs.|
 | `FindNftsByAccountId` |Liste NFTs détenue par un compte.|
 | `FindRwas` |Lister les lots d’actifs réels enregistrés.|
@@ -77,6 +82,7 @@ Les requêtes d'entiercement inspectent les enregistrements créés par [séques
 | `FindAssetEscrowsBySeller` |Lister les séquestres d'actifs par vendeur.|
 | `FindAssetEscrowsByBuyer` |Lister les séquestres d'actifs par acheteur.|
 | `FindAssetEscrowsByStatus` |Lister les séquestres d'actifs par statut.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Consulter le périmètre de séquestre initialisé et tous ses enregistrements pour une incarnation de l’actif, même si le nombre d’enregistrements est nul. |
 | `FindProofRecordById` |Trouver un enregistrement de preuve par ID.|
 | `FindProofRecords` |Lister les dossiers de preuve.|
 | `FindProofRecordsByBackend` |Lister les enregistrements de preuve pour un backend de preuve.|

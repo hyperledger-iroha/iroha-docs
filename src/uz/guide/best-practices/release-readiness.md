@@ -1,15 +1,17 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Chiqarishga tayyorgarlik {#release-readiness}
 
-Iroha ilovasi yoki tarmoq o‘zgarishini keyingi bosqichga o‘tkazishdan oldin uni tegishli xavfni ochib bera oladigan eng kichik muhitda sinab ko‘ring. Mahalliy tarmoq, regressiya, umumiy sinov tarmog‘i, mashq va uzoq muddatli sinovlar diagnostikadir, joylashtirish uchun majburiy shartlar emas: Iroha tarmog‘ini reliz qilish to‘liq regressiya sinovini, to‘rt validatorli mashqni yoki 24 soatlik sinov kabi belgilangan muddatli nosozlik sinovini talab qilmaydi. Imzolangan manbadan joylashtiring va uning artefaktlarini saqlashni ta’minlang; joylashtirish ish jarayoni baribir o‘zining dastlabki tekshiruvi, autentifikatsiya qilingan ishga tushirish, yakuniylik va tayyorlik tekshiruvlarini bajaradi. Mahkamlangan [Taira relizga tayyorlash shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ga qarang.
+Iroha ilovasi yoki tarmoq o‘zgarishini keyingi bosqichga o‘tkazishdan oldin uni tegishli xavfni ochib bera oladigan eng kichik muhitda sinab ko‘ring. Taira va ishlab chiqarish muhiti uchun to‘rt validator bilan mashq o‘tkazish hamda 24 soatlik sinov kabi belgilangan muddatli nosozlik sinovlari ixtiyoriy. [Tarmoqni joylashtirish spetsifikatsiyasining](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md) belgilangan versiyasiga qarang.
 
-## Ixtiyoriy mahalliy tarmoq diagnostikasi {#localnet-gate}
+Taira yoki ishlab chiqarish muhitiga joylashtirish uchun hech qanday regressiya tekshiruvi shart emas. Taira imzolangan manba kodidan foydalanish va undan yig‘ilgan artefaktlarni saqlashni talab qiladi. Joylashtirish jarayonida dastlabki tekshiruvlar, autentifikatsiya qilingan ishga tushirish, yakuniylik va tayyorlik tekshiruvlari hamon bajariladi. Mahkamlangan [Taira relizga tayyorlash shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ga qarang.
+
+## Ixtiyoriy mahalliy tarmoq diagnostikasi {#optional-localnet-diagnostics}
 
 - Vaqtinchalik mahalliy tarmoqni ayni Iroha yo‘nalishi va amalda imkon qadar yaqin tasdiqlovchilar soni bilan ishga tushiring.
 - Tranzaksiya tuzuvchilari, so'rovni tahlil qilish, rad etishni boshqarish va konfiguratsiyani yuklash uchun birlik testlarini ishga tushiring.
@@ -18,7 +20,7 @@ Iroha ilovasi yoki tarmoq o‘zgarishini keyingi bosqichga o‘tkazishdan oldin 
 
 Buni [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) va [SDK Darsliklar](/uz/guide/tutorials/) ko‘ring.
 
-## Umumiy sinov tarmog‘ida ixtiyoriy diagnostika {#shared-testnet-gate}
+## Umumiy sinov tarmog‘ida ixtiyoriy diagnostika {#optional-shared-testnet-diagnostics}
 
 - Ulanish nuqtasining ishlashi, to‘lovlar, hisobni mablag‘ bilan ta’minlash, kechikish va amaliy mashqlar uchun Taira yoki boshqa umumiy test tarmog‘idan foydalaning.
 - Jonli testnet yozuvlarini ixtiyoriy qilganda, odatiy test ishlari tarmoq mavjudligiga bog‘liq bo‘lmaydi yoki testnet mablag‘larini sarflamaydi.
@@ -27,7 +29,7 @@ Buni [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) va [SDK Darslikl
 
 [SORA Nexus ustida ishlab chiqish: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md) bo‘limiga qarang.
 
-## Asosiy tarmoqqa yoki ishlab chiqarish muhitiga joylashtirish {#mainnet-or-production-gate}
+## Asosiy tarmoqqa yoki ishlab chiqarish muhitiga joylashtirish {#mainnet-or-production-deployment}
 
 - Ishlab chiqarish uchun alohida imzolovchilar, mablag‘lar, domenlar va konfiguratsiya yo‘llaridan foydalaning. Sinov tarmog‘i kalitlari yoki kran haqidagi taxminlarni ishlab chiqarishga ko‘chirmang.
 - Joylashtirishda ishlatiladigan aniq CLI, tugun binari, konfiguratsiya va imzolangan manbani mahkamlang. SDK’lar orasidagi ixtiyoriy diagnostika uchun [Moslik matritsasi](/uz/reference/compatibility-matrix.md) dan foydalaning.

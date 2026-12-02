@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Para listados de aplicaciones, use las [consultas de colección de Torii](/es/co
 | `FindAssetsByAccountId` |Enumere los activos que posee una cuenta.|
 | `FindAssetById` |Encuentre un saldo de activo por `AssetId`.|
 | `FindAssetDefinitionById` |Busca una definición de activo por ID.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Enumera las políticas de UID de una definición de activo, con un filtro opcional por UID. Solo puede consultarlas el propietario de la definición. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Indica al propietario de la definición del activo si la inscripción obligatoria mediante UID está activa para todos los titulares. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Consulta la habilitación de una institución financiera, su certificación de una referencia opaca y el vínculo actual de la cartera. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Busca un comprobante inmutable de transferencia por definición e instancia del activo, cartera de origen, hash de la llamada de ejecución e índice en el registro de la llamada. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Consulta el contexto actual de la institución financiera para una aprobación de vínculo o una transferencia concreta, dadas la instancia esperada del activo y el UID esperado. |
 | `FindNfts` | Lista NFTs. |
 | `FindNftsByAccountId` | Lista NFTs propiedad de una cuenta. |
 | `FindRwas` |Listar lotes de activos del mundo real registrados.|
@@ -77,6 +82,7 @@ Las consultas de depósito en garantía inspeccionan los registros creados por [
 | `FindAssetEscrowsBySeller` |Listado de depósitos en garantía de activos por vendedor.|
 | `FindAssetEscrowsByBuyer` |Listado de depósitos en garantía de activos por comprador.|
 | `FindAssetEscrowsByStatus` |Listado de depósitos en garantía de activos por estado.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Consulta el ámbito de depósito en garantía inicializado y todos sus registros para una instancia del activo, incluso cuando el número de registros es cero. |
 | `FindProofRecordById` |Busca un registro de prueba por ID.|
 | `FindProofRecords` |Listar registros de prueba.|
 | `FindProofRecordsByBackend` |Listar registros de prueba para un backend de prueba.|

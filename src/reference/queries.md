@@ -55,6 +55,11 @@ For application listings, use [Torii collection queries](/cookbook/query-ledger-
 | `FindAssetsByAccountId` | List assets held by an account. |
 | `FindAssetById` | Find one asset balance by `AssetId`. |
 | `FindAssetDefinitionById` | Find one asset definition by ID. |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | List UID policies for one asset definition, optionally filtered by UID. Only the asset definition owner can read them. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Show the asset definition owner whether mandatory UID enrollment is active for all holders. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Read a financial institution’s eligibility, its attestation for an opaque reference, and the wallet’s current link. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Find an immutable transfer receipt by asset definition, incarnation, source wallet, execution call hash, and transcript index. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Read the current financial institution context for a specific link approval or transfer, given the expected asset incarnation and UID. |
 | `FindNfts` | List NFTs. |
 | `FindNftsByAccountId` | List NFTs owned by an account. |
 | `FindRwas` | List registered real-world-asset lots. |
@@ -70,6 +75,7 @@ Escrow queries inspect the records created by [native asset escrow ISIs](/blockc
 | `FindAssetEscrowsBySeller` | List asset escrows by seller. |
 | `FindAssetEscrowsByBuyer` | List asset escrows by buyer. |
 | `FindAssetEscrowsByStatus` | List asset escrows by status. |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Read the initialized escrow scope and all its records for one asset incarnation, even when the record count is zero. |
 | `FindProofRecordById` | Find one proof record by ID. |
 | `FindProofRecords` | List proof records. |
 | `FindProofRecordsByBackend` | List proof records for a proof backend. |

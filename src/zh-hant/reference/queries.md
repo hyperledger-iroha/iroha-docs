@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha 查詢可讀取分類帳狀態而不加以變更。目前的資料模型�
 | `FindAssetsByAccountId` | 列出某帳戶持有的資產。 |
 | `FindAssetById` | 依 `AssetId` 尋找單一資產餘額。 |
 | `FindAssetDefinitionById` | 依 ID 尋找單一資產定義。 |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | 列出某個資產定義的 UID 政策，可依 UID 篩選。只有該資產定義的擁有者可以讀取這些政策。 |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | 向資產定義的擁有者顯示是否已對所有持有者啟用強制 UID 登記。 |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | 讀取金融機構的資格、該機構對不透明參照提供的證明，以及錢包目前的連結。 |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | 依資產定義、資產實例、來源錢包、執行呼叫的雜湊值及移轉在執行記錄中的索引，查找不可變更的移轉收據。 |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | 指定預期的資產實例及 UID，讀取與特定連結核准或移轉相關的金融機構目前的情境資料。 |
 | `FindNfts` | 列出 NFTs。 |
 | `FindNftsByAccountId` | 列出某帳戶擁有的 NFTs。 |
 | `FindRwas` | 列出已註冊的實體資產批次。 |
@@ -77,6 +82,7 @@ Iroha 查詢可讀取分類帳狀態而不加以變更。目前的資料模型�
 | `FindAssetEscrowsBySeller` | 依賣方列出資產託管。 |
 | `FindAssetEscrowsByBuyer` | 依買方列出資產託管。 |
 | `FindAssetEscrowsByStatus` | 依狀態列出資產託管。 |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | 讀取單一資產實例已初始化的託管範圍及其中所有記錄，即使記錄數為零亦然。 |
 | `FindProofRecordById` | 依 ID 尋找單一證明記錄。 |
 | `FindProofRecords` | 列出證明記錄。 |
 | `FindProofRecordsByBackend` | 列出某證明後端的證明記錄。 |

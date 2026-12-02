@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha መጠይቆች የብሎክቼይን መዝገብ ሁኔታን ሳይቀ�
 |`FindAssetsByAccountId`|በመለያ የተያዙ ንብረቶችን ይዘርዝሩ።|
 |`FindAssetById`|አንድ የንብረት ቀሪ ሂሳብ በ `AssetId` ያግኙ።|
 |`FindAssetDefinitionById`|አንድ ያግኙ የንብረት ፍቺ በመታወቂያ.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | ለአንድ የንብረት ፍቺ የሚሠሩትን የ UID ፖሊሲዎች ይዘርዝሩ። ከፈለጉ በ UID ማጣራት ይችላሉ። ፖሊሲዎቹን ማንበብ የሚችለው የንብረት ፍቺው ባለቤት ብቻ ነው። |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | ለሁሉም የንብረቱ ይዞታ ባለቤቶች የግዴታ UID ምዝገባ ሥራ ላይ መዋሉን ወይም አለመዋሉን ለንብረት ፍቺው ባለቤት ያሳዩ። |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | የፋይናንስ ተቋሙን ብቁነት፣ ይዘቱን ለማይገልጽ ማጣቀሻ የሰጠውን ማረጋገጫ እና የኪስ ቦርሳውን ወቅታዊ ትስስር ያንብቡ። |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | የንብረቱን ፍቺ፣ የንብረቱን ተናጥል ቅጂ፣ ላኪውን የኪስ ቦርሳ፣ የአፈጻጸም ጥሪውን ሃሽ እና በአፈጻጸም መዝገቡ ውስጥ ያለውን የዝውውሩን ተራ ቁጥር በመጠቀም የማይለወጠውን የዝውውር ደረሰኝ ያግኙ። |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | የሚጠበቀውን የንብረቱን ተናጥል ቅጂ እና UID በመጥቀስ፣ ለተወሰነ የትስስር ማጽደቅ ወይም ዝውውር የሚሠራውን የፋይናንስ ተቋሙን ወቅታዊ አውድ ያንብቡ። |
 |`FindNfts`|ዝርዝር NFTs።|
 |`FindNftsByAccountId`|በመለያ ባለቤትነት የተያዘው NFTs ይዘረዝሩ።|
 |`FindRwas`|የተመዘገቡ የገሃዱ ዓለም የንብረት ዕጣዎችን ይዘርዝሩ።|
@@ -77,6 +82,7 @@ Iroha መጠይቆች የብሎክቼይን መዝገብ ሁኔታን ሳይቀ�
 |`FindAssetEscrowsBySeller`|የንብረት ማስያዣዎችን በሻጭ ይዘርዝሩ።|
 |`FindAssetEscrowsByBuyer`|የንብረት ማስያዣዎችን በገዢ ይዘርዝሩ።|
 |`FindAssetEscrowsByStatus`|የንብረት ማስያዣዎችን በሁኔታ ይዘርዝሩ።|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | የመዝገቦቹ ብዛት ዜሮ ቢሆንም ለአንድ የንብረት ተናጥል ቅጂ የተጀመረውን የማስያዣ ወሰን እና በውስጡ ያሉትን መዝገቦች በሙሉ ያንብቡ። |
 |`FindProofRecordById`|አንድ የማረጋገጫ መዝገብ በ መታወቂያ.|
 |`FindProofRecords`|የማረጋገጫ መዝገቦችን ይዘርዝሩ።|
 |`FindProofRecordsByBackend`|ለማረጋገጫ ጀርባ የማረጋገጫ መዝገቦችን ይዘርዝሩ።|

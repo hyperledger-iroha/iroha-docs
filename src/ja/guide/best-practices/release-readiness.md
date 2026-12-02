@@ -1,15 +1,17 @@
 ---
 translation_locale: ja
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # リリース準備 {#release-readiness}
 
-Iroha アプリケーションやネットワークの変更を昇格させる前に、関連するリスクを明らかにできる最小の環境でそれを検証してください。ローカルネット、回帰テスト、共有テストネット、リハーサル、ソークテストの実行は診断であり、デプロイの前提条件ではありません。Iroha ネットワークのリリースには、完全な回帰テスト、4 バリデータでのリハーサル、24 時間テストのような一定期間の障害テストは必要ありません。署名済みソースからデプロイし、その成果物の保管を維持してください。デプロイワークフローは引き続き、事前チェック、認証付きブートストラップ、ファイナリティ、準備状況のチェックを実行します。固定された [Taira リリース準備契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md)を参照してください。
+Iroha アプリケーションやネットワークの変更を昇格させる前に、関連するリスクを明らかにできる最小の環境でそれを検証してください。Taira と本番環境では、四つのバリデータを使ったリハーサルや、24 時間テストのように時間を決めて行う障害テストは任意です。固定版の[ネットワークのデプロイ仕様](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md)を参照してください。
 
-## 任意のローカルネット診断 {#localnet-gate}
+Taira や本番環境へのデプロイに回帰テストは不要です。Taira では署名済みのソースとビルド成果物の保管管理が必要です。デプロイワークフローは引き続き、事前チェック、認証付きブートストラップ、ファイナリティと準備状況のチェックを実行します。固定された [Taira リリース準備契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md)を参照してください。
+
+## 任意のローカルネット診断 {#optional-localnet-diagnostics}
 
 - 同じ Iroha トラックと、実用上最も近いバリデータ数で使い捨てのローカルネットワークを起動します。
 - トランザクションビルダー、クエリ解析、拒否処理、および設定の読み込みのユニットテストを実行します。
@@ -18,7 +20,7 @@ Iroha アプリケーションやネットワークの変更を昇格させる�
 
 [Iroha 3 を起動](/ja/get-started/launch-iroha.md) と [SDK チュートリアル](/ja/guide/tutorials/) を参照してください。
 
-## 任意の共有テストネット診断 {#shared-testnet-gate}
+## 任意の共有テストネット診断 {#optional-shared-testnet-diagnostics}
 
 - エンドポイントの動作、手数料、アカウントへの資金供給、レイテンシ、および運用リハーサルのために、Taira またはその他の共有テストネットを使用してください。
 - 通常のテスト実行がネットワークの可用性に依存したり、テストネットの資金を消費したりしないように、ライブテストネットの書き込みはオプトインにしておく。
@@ -27,7 +29,7 @@ Iroha アプリケーションやネットワークの変更を昇格させる�
 
 [SORA Nexus 上で開発する：Taira と Minamoto](/ja/get-started/sora-nexus-dataspaces.md)を参照してください。
 
-## メインネットまたは本番環境へのデプロイ {#mainnet-or-production-gate}
+## メインネットまたは本番環境へのデプロイ {#mainnet-or-production-deployment}
 
 - 別々の本番用暗号署名者、資金、ドメイン、および設定パスを使用してください。テストネットのキーやテストネット資金サービスの仮定を推奨しないでください。
 - デプロイで使用する正確な CLI、ピアバイナリ、設定、署名済みソースを固定してください。SDK 間の任意の診断には[互換性マトリックス](/ja/reference/compatibility-matrix.md)を使用します。

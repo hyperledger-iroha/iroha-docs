@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha は、ブロックチェーンの台帳状態を変更せずに読み取�
 | `FindAssetsByAccountId` |アカウントが保有する資産を一覧表示する。|
 | `FindAssetById` |`AssetId`によって1つの資産残高を見つける。|
 | `FindAssetDefinitionById` |IDで資産の定義を1つ見つける。|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | 資産定義に対応する UID ポリシーを一覧表示する。特定の UID で絞り込むこともできる。閲覧できるのは資産定義の所有者のみ。 |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | すべての保有者を対象とする UID の必須登録が有効かどうかを資産定義の所有者に示す。 |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | 金融機関の適格性、不透明な参照値に対するその金融機関の証明、およびウォレットの現在の紐付けを確認する。 |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | 資産定義、その世代、送金元ウォレット、実行呼び出しのハッシュ、および呼び出し記録内のインデックスを指定して、変更不能な送金受領書を検索する。 |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | 想定する資産の世代と UID を指定して、特定の紐付けの承認または送金に対応する金融機関の現在のコンテキストを読み取る。 |
 | `FindNfts` |リスト NFTs。|
 | `FindNftsByAccountId` |アカウントが所有するリスト NFTs。|
 | `FindRwas` |登録された実物資産ロットを一覧表示します。|
@@ -77,6 +82,7 @@ Iroha は、ブロックチェーンの台帳状態を変更せずに読み取�
 | `FindAssetEscrowsBySeller` |売り手ごとに資産エスクローを一覧表示する。|
 | `FindAssetEscrowsByBuyer` |買い手ごとに資産エスクローを一覧表示する。|
 | `FindAssetEscrowsByStatus` |ステータス別に資産エスクローを一覧表示する。|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | 資産の特定の世代について、初期化されたエスクローの範囲とそこに含まれるすべての記録を読み取る。記録件数がゼロの場合も対象となる。 |
 | `FindProofRecordById` |IDで1つの証明記録を見つける。|
 | `FindProofRecords` |証明記録を一覧表示します。|
 | `FindProofRecordsByBackend` |プルーフバックエンドのプルーフ記録を一覧表示する。|

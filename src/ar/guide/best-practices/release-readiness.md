@@ -1,15 +1,17 @@
 ---
 translation_locale: ar
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # جاهزية الإصدار {#release-readiness}
 
-قبل ترقية تطبيق Iroha أو تغيير في الشبكة، جرّبه في أصغر بيئة يمكنها كشف الخطر المعني. عمليات التشغيل على الشبكة المحلية، والاختبارات الانحدارية، وشبكات الاختبار المشتركة، والتدريبات، واختبارات التحمّل هي تشخيصات وليست شروطًا مسبقة للنشر: لا يتطلب إصدار شبكة Iroha تشغيل اختبار انحداري كامل، أو تدريبًا على أربع عُقَد تحقق، أو تشغيل اختبار أعطال لمدة ثابتة مثل اختبار مدته 24 ساعة. انشر من مصدر موقّع وحافظ على حفظ عناصره الناتجة؛ إذ لا يزال سير عمل النشر يُجري فحوصه المسبقة، والتمهيد الموثّق، والتحقق من النهائية والجاهزية. راجع [عقد التحضير لإصدار Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) المثبّت.
+قبل ترقية تطبيق Iroha أو تغيير في الشبكة، جرّبه في أصغر بيئة يمكنها كشف الخطر المعني. في Taira وفي بيئة الإنتاج، يُعدّ التدريب على أربع عُقَد تحقق واختبار الأعطال لمدة ثابتة، مثل اختبار مدته 24 ساعة، اختياريين. راجع النسخة المثبّتة من [مواصفة نشر الشبكة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md).
 
-## تشخيصات اختيارية على الشبكة المحلية {#localnet-gate}
+لا يشترط النشر في Taira أو في بيئة الإنتاج إجراء أي اختبار انحداري. تتطلب Taira شفرة مصدرية موقّعة والحفاظ على حيازة نواتج البناء. ولا يزال سير عمل النشر يُجري الفحوص المسبقة والتمهيد الموثّق وفحوص النهائية والجاهزية. راجع [عقد التحضير لإصدار Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) المثبّت.
+
+## تشخيصات اختيارية على الشبكة المحلية {#optional-localnet-diagnostics}
 
 - إطلاق شبكة محلية قابلة للتخلص منها بنفس مسار Iroha وأقرب عدد عملي من المحققين.
 - تشغيل اختبارات الوحدة لبناة المعاملات، تحليل الاستعلامات، معالجة الرفض، وتحميل الإعدادات.
@@ -18,7 +20,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed
 
 انظر [إطلاق Iroha 3](/ar/get-started/launch-iroha.md) و [SDK دروس](/ar/guide/tutorials/).
 
-## تشخيصات اختيارية على شبكة اختبار مشتركة {#shared-testnet-gate}
+## تشخيصات اختيارية على شبكة اختبار مشتركة {#optional-shared-testnet-diagnostics}
 
 - استخدم Taira أو شبكة اختبار مشتركة أخرى لسلوك نقطة النهاية والرسوم وتمويل الحسابات والكمون والبروفات التشغيلية.
 - اجعل كتابة شبكة الاختبار الحية اختيارية حتى لا تعتمد الاختبارات العادية على توفر الشبكة أو تنفق أموال شبكة الاختبار.
@@ -27,7 +29,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed
 
 راجع [التطوير على SORA Nexus: Taira وMinamoto](/ar/get-started/sora-nexus-dataspaces.md).
 
-## النشر على الشبكة الرئيسية أو في بيئة الإنتاج {#mainnet-or-production-gate}
+## النشر على الشبكة الرئيسية أو في بيئة الإنتاج {#mainnet-or-production-deployment}
 
 - استخدم مواقع توقيع تشفير إنتاجية منفصلة، وتمويلًا، ونطاقات، ومسارات تكوين. لا تروّج لمفاتيح الشبكة التجريبية أو افتراضات خدمة تمويل الشبكة التجريبية.
 - ثبّت الإصدارات الدقيقة من CLI وملف العقدة التنفيذي والتكوين والمصدر الموقّع المستخدمة في النشر. استخدم [مصفوفة التوافق](/ar/reference/compatibility-matrix.md) لتشخيصات اختيارية بين SDK.

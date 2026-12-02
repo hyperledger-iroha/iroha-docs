@@ -1,15 +1,17 @@
 ---
 translation_locale: am
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # የመልቀቂያ ዝግጁነት {#release-readiness}
 
-የIroha መተግበሪያን ወይም የአውታረ መረብ ለውጥን ከማስተዋወቅዎ በፊት ተገቢውን አደጋ ሊያጋልጥ በሚችል በጣም ትንሽ አካባቢ ውስጥ ይሞክሩት። የአካባቢ አውታረ መረብ፣ የሪግሬሽን፣ የጋራ የሙከራ አውታረ መረብ፣ የልምምድ እና የጽናት ሩጫዎች ምርመራዎች ናቸው እንጂ የማሰማራት ቅድመ ሁኔታዎች አይደሉም፦ የIroha አውታረ መረብ ልቀት ሙሉ የሪግሬሽን ሩጫ፣ የባለአራት-አረጋጋጭ ልምምድ ወይም እንደ 24 ሰዓት ሙከራ ያለ የተወሰነ ቆይታ ያለው የስህተት ሩጫ አይፈልግም። ከተፈረመ ምንጭ ያሰማሩ፤ የአርቲፋክቱን ጥበቃም ይጠብቁ፤ የማሰማራቱ የሥራ ሂደት አሁንም የቅድመ-በረራ፣ የተረጋገጠ የማስነሻ፣ የመጨረሻነት እና የዝግጁነት ፍተሻዎቹን ያሂዳል። የተሰካውን [የTaira ልቀት ዝግጅት ውል](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ይመልከቱ።
+የIroha መተግበሪያን ወይም የአውታረ መረብ ለውጥን ከማስተዋወቅዎ በፊት ተገቢውን አደጋ ሊያጋልጥ በሚችል በጣም ትንሽ አካባቢ ውስጥ ይሞክሩት። በTaira እና በምርት አካባቢ ከአራት አረጋጋጮች ጋር የሚደረግ ልምምድ እና እንደ 24 ሰዓት ፈተና ያሉ የተወሰነ ቆይታ ያላቸው የብልሽት ሙከራዎች አማራጭ ናቸው። የተወሰነውን [የአውታረ መረብ ማሰማሪያ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md) ይመልከቱ።
 
-## አማራጭ የአካባቢ አውታረ መረብ ምርመራዎች {#localnet-gate}
+በTaira ወይም በምርት አካባቢ ለማሰማራት ምንም የሪግሬሽን ፍተሻ ቅድመ ሁኔታ አይደለም። Taira የተፈረመ ምንጭ ኮድ እንዲጠቀሙ እና ከእሱ የተገነቡትን ፋይሎች በጥበቃ ሥር እንዲያቆዩ ይጠይቃል። የማሰማራት ሂደቱ አሁንም የቅድሚያ ፍተሻዎችን፣ ማንነቱ የተረጋገጠ ማስነሳትን፣ የመጨረሻነት እና የዝግጁነት ፍተሻዎችን ያከናውናል። የተሰካውን [የTaira ልቀት ዝግጅት ውል](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) ይመልከቱ።
+
+## አማራጭ የአካባቢ አውታረ መረብ ምርመራዎች {#optional-localnet-diagnostics}
 
 - ተመሳሳይ Iroha ትራክ እና በጣም ቅርብ በሆነው ተግባራዊ አረጋጋጭ ብዛት ሊጣል የሚችል የአካባቢ አውታረ መረብ ያስጀምሩ።
 - ለግብይት ግንበኞች፣ ለጥያቄ ትንተና፣ ላለመቀበል አያያዝ እና ለማዋቀር ጭነት የክፍል ሙከራዎችን ያሂዱ።
@@ -18,7 +20,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed
 
 [አስጀምር Iroha 3](/am/get-started/launch-iroha.md) እና [SDK አጋዥ ሥልጠናዎች](/am/guide/tutorials/) ተመልከት።
 
-## አማራጭ የጋራ የሙከራ አውታረ መረብ ምርመራዎች {#shared-testnet-gate}
+## አማራጭ የጋራ የሙከራ አውታረ መረብ ምርመራዎች {#optional-shared-testnet-diagnostics}
 
 - ለ የመጨረሻ ነጥብ ባህሪ፣ ክፍያዎች፣ የመለያ የገንዘብ ድጋፍ፣ መዘግየት እና የአሠራር ልምምዶች Taira ወይም ሌላ የጋራ የሙከራ መረብ ይጠቀሙ።
 - ተራ የሙከራ ሩጫዎች በአውታረ መረብ ተገኝነት ላይ የተመሰረቱ እንዳይሆኑ ወይም የቴስትኔት ገንዘቦችን እንዳያወጡ የቀጥታ ቴስትኔት መርጦ መግባትን ይቀጥሉ።
@@ -27,7 +29,7 @@ translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed
 
 [በ SORA Nexus ላይ ይገንቡ፦ Taira እና Minamoto](/am/get-started/sora-nexus-dataspaces.md) ይመልከቱ።
 
-## የዋናው አውታረ መረብ ወይም የምርት ማሰማራት {#mainnet-or-production-gate}
+## የዋናው አውታረ መረብ ወይም የምርት ማሰማራት {#mainnet-or-production-deployment}
 
 - የተለየ የምርት ምስጠራ ፈራሚዎችን፣ የገንዘብ ድጋፍን፣ ጎራዎችን እና የማዋቀር መንገዶችን ይጠቀሙ። የቴስትኔት ቁልፎችን ወይም የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ግምቶችን አያስተዋውቁ።
 - በማሰማራቱ ጥቅም ላይ የሚውሉትን ትክክለኛ CLI፣ የአቻ ባይነሪ፣ ውቅር እና የተፈረመ ምንጭ ይሰኩ። ለአማራጭ የSDK-ተሻጋሪ ምርመራዎች [የተኳሃኝነት ማትሪክስ](/am/reference/compatibility-matrix.md) ይጠቀሙ።

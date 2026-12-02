@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Ilova ro‘yxatlari uchun filtrlash, saralash, tanlangan maydonlar, agregatlar v
 | `FindAssetsByAccountId` |Hisobda saqlanayotgan aktivlarni ro'yxatlang.|
 | `FindAssetById` |`AssetId` bo‘yicha bitta aktiv balansini toping.|
 | `FindAssetDefinitionById` |ID bo‘yicha bitta aktiv ta’rifini toping.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Bitta aktiv ta’rifiga tegishli UID siyosatlarini ro‘yxatlang. Istasangiz, ro‘yxatni UID bo‘yicha filtrlang. Bu siyosatlarni faqat aktiv ta’rifining egasi o‘qiy oladi. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Barcha aktiv egalari uchun majburiy UID ro‘yxatidan o‘tish talabi amal qilishini yoki qilmasligini aktiv ta’rifining egasiga ko‘rsating. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Moliya muassasasining talablarga muvofiqligi, mazmuni oshkor qilinmaydigan havola bo‘yicha bergan tasdig‘i va hamyonning joriy bog‘lanishi haqidagi ma’lumotlarni o‘qing. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Aktiv ta’rifi, aktivning muayyan nusxasi, jo‘natuvchi hamyon, ijro chaqiruvining xeshi va o‘tkazmaning ijro bayonnomasidagi indeksi bo‘yicha o‘zgarmas o‘tkazma kvitansiyasini toping. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Aktivning kutilgan nusxasi va UID qiymatini ko‘rsatib, muayyan bog‘lanishni tasdiqlash yoki o‘tkazmani amalga oshirish uchun moliya muassasasining joriy kontekstini o‘qing. |
 | `FindNfts` | Roʻyxat NFTs. |
 | `FindNftsByAccountId` |Hisobga tegishli NFTs roʻyxati.|
 | `FindRwas` |Ro‘yxatga olingan real dunyo aktivlari partiyalarini ko‘rsatish.|
@@ -77,6 +82,7 @@ Eskrou so‘rovlari [mahalliy aktiv eskrousi ISIs](/uz/blockchain/escrow.md) tom
 | `FindAssetEscrowsBySeller` |Aktivlarni sotuvchi bo‘yicha ro‘yxatlang.|
 | `FindAssetEscrowsByBuyer` |Mijoz bo‘yicha aktivlarni garovga ro‘yxatlang.|
 | `FindAssetEscrowsByStatus` |Aktivlarni garov holatiga ko'ra ro‘yxatlang.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Yozuvlar soni nol bo‘lsa ham, aktivning bitta nusxasi uchun ishga tushirilgan eskrou doirasini va undagi barcha yozuvlarni o‘qing. |
 | `FindProofRecordById` |ID bo‘yicha bitta tasdiqlash yozuvini toping.|
 | `FindProofRecords` |Isbot yozuvlarini ro‘yxatlang.|
 | `FindProofRecordsByBackend` |Isbot orqa tizimi uchun isbot yozuvlarini roʻyxatlash.|

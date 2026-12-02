@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 ملف البناء التعريفي الافتراضي هو `dev`، وتُكتب المخرجات ضمن `target/kotodama/dev`: `counter.to` و`counter.manifest.json` وملفات مرافقة مفهرسة بالتجزئة تتضمن خريطة المصدر. يربط الأثر `.to` الواجهة التي تقبلها العقدة. ويتيح بيانه الفني وخريطة المصدر للأدوات ترميز الاستدعاءات وشرح الإخفاقات بالنسبة إلى ذلك الأثر نفسه.
 
-تبقى النسخة المنشورة معلّقة حتى يكتمل خطاف `hajimari` الخاص بها؛ ويحتاج الحساب الذي يشغّل الخطاف إلى الإذن `CanInvokeContractEntrypoint` المحصور في نطاق العنوان لذلك الخطاف. يمكن لمالك الحساب الحالي للنسخة أو لحائز ذلك الإذن نفسه بالضبط منح `Increment` بوصفه `CanUseContractPermission` للعنوان المنشور إلى الحسابات التي يجوز لها استدعاء `increment`. يمكن لأي شخص استدعاء `current`، لأن إعلانه ينص صراحةً على `authorize(anyone)`. لا يفتح المنح لعنوان منشور واحد عنوانًا آخر، حتى إذا كان كلاهما يشغّل شيفرة البايت نفسها.
+تبقى النسخة المنشورة معلّقة حتى يكتمل خطاف `hajimari` الخاص بها؛ ويحتاج الحساب الذي يشغّل الخطاف إلى الإذن [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) المقيّد بعنوان العقد المنشور والمحدِّد الدقيق لذلك الخطاف. يمكن لمالك الحساب الحالي للنسخة منح `Increment` بوصفه `CanUseContractPermission` للعنوان المنشور إلى الحسابات التي يجوز لها استدعاء `increment`. ويجوز لمن يحمل الإذن الممنوح بهذه الصفة أن يمنحه لغيره. يمكن لأي شخص استدعاء `current`، لأن إعلانه ينص صراحةً على `authorize(anyone)`. لا يفتح المنح لعنوان منشور واحد عنوانًا آخر، حتى إذا كان كلاهما يشغّل شيفرة البايت نفسها.
 
 ## الكلمات المفتاحية المميزة {#the-branded-keywords}
 

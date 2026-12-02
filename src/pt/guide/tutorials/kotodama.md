@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 O perfil de compilação padrão é `dev`, e as saídas ficam em `target/kotodama/dev`: `counter.to`, `counter.manifest.json` e arquivos auxiliares indexados por hash que incluem o mapa de código-fonte. O artefato `.to` vincula a interface que o nó admite. Seu manifesto e seu mapa de código-fonte permitem que as ferramentas codifiquem chamadas e expliquem falhas em relação a esse artefato exato.
 
-A instância implantada permanece pendente até que seu gancho `hajimari` seja concluído; a conta que executa o gancho precisa, para isso, da permissão `CanInvokeContractEntrypoint` com escopo de endereço. A conta proprietária atual da instância ou um detentor dessa permissão exata pode conceder `Increment` como `CanUseContractPermission` para o endereço implantado às contas que possam chamar `increment`. Qualquer pessoa pode invocar `current`, porque sua declaração diz explicitamente `authorize(anyone)`. Uma concessão para um endereço implantado não abre outro endereço, mesmo que ambos executem bytecode idêntico.
+A instância implantada permanece pendente até que seu gancho `hajimari` seja concluído; a conta que executa o gancho precisa, para isso, da permissão [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) para o endereço implantado e o seletor exato do gancho. A conta proprietária atual da instância pode conceder `Increment` como `CanUseContractPermission` para o endereço implantado às contas que possam chamar `increment`. Quem já detém essa mesma permissão também pode delegá-la. Qualquer pessoa pode invocar `current`, porque sua declaração diz explicitamente `authorize(anyone)`. Uma concessão para um endereço implantado não abre outro endereço, mesmo que ambos executem bytecode idêntico.
 
 ## As palavras-chave da marca {#the-branded-keywords}
 

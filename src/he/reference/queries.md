@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 |`FindAssetsByAccountId` |רשימה של נכסים שנחזיקו בחשבון. |
 |`FindAssetById` |מצא סכום נכס אחד על ידי `AssetId`. |
 |`FindAssetDefinitionById` |מצא הגדרה אחת של נכס על ידי ID. |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | הצגת כללי המדיניות של UID עבור הגדרת נכס אחת, עם אפשרות לסנן לפי UID. רק הבעלים של הגדרת הנכס רשאי לקרוא אותם. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | הצגה לבעלים של הגדרת הנכס אם חובת הרישום באמצעות UID פעילה עבור כל המחזיקים בנכס. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | בדיקת הכשירות של מוסד פיננסי, האישור שנתן לאסמכתה אטומה והקישור הנוכחי של הארנק. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | איתור קבלה בלתי ניתנת לשינוי על העברה לפי הגדרת הנכס, המופע שלו, ארנק המקור, ערך הגיבוב של קריאת הביצוע והמיקום בתיעוד הקריאה. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | קריאת ההקשר הנוכחי של המוסד הפיננסי עבור אישור קישור מסוים או העברה מסוימת, לפי מופע הנכס הצפוי וערך UID הצפוי. |
 |`FindNfts` |רשימה NFTs. |
 |`FindNftsByAccountId` |רשימה NFTs בבעלות חשבון. |
 |`FindRwas` |רשימה רשומה של נכסים אמיתיים. |
@@ -77,6 +82,7 @@ translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delt
 |`FindAssetEscrowsBySeller` |מציג נאמנויות נכסים לפי מוכר. |
 |`FindAssetEscrowsByBuyer` |מציג נאמנויות נכסים לפי קונה. |
 |`FindAssetEscrowsByStatus` |מציג נאמנויות נכסים לפי מצב. |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | קריאת תחום הנאמנות שאותחל עבור מופע מסוים של הנכס וכל הרשומות שבו, גם כאשר מספר הרשומות הוא אפס. |
 |`FindProofRecordById` |מוצא רשומת הוכחה אחת לפי ID. |
 |`FindProofRecords` |מציג רשומות הוכחה.|
 |`FindProofRecordsByBackend` |מציג רשומות הוכחה עבור מנגנון הוכחה. |

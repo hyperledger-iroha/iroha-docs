@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Tətbiq siyahıları üçün filtrləmə, sıralama, seçilmiş sahələr, aqreq
 | `FindAssetsByAccountId` |Hesab tərəfindən saxlanılan aktivlərin siyahısını verin.|
 | `FindAssetById` |`AssetId` ilə bir əmlak balansını tapın.|
 | `FindAssetDefinitionById` |Bir aktivin tərifini ID üzrə tapın.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Bir aktiv tərifi üçün UID siyasətlərini siyahıya alın. Siyahını istəyə görə UID əsasında süzmək olar. Bu siyasətləri yalnız aktiv tərifinin sahibi oxuya bilər. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Bütün sahiblər üçün məcburi UID qeydiyyatının aktiv olub-olmadığını aktiv tərifinin sahibinə göstərin. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Maliyyə qurumunun tələblərə uyğunluğunu, qeyri-şəffaf istinada dair verdiyi təsdiqi və pul kisəsinin cari əlaqəsini oxuyun. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Aktiv tərifi, aktivin konkret nüsxəsi, göndərən pul kisəsi, icra çağırışının heşi və köçürmənin icra qeydindəki sıra nömrəsi üzrə dəyişməz köçürmə qəbzini tapın. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Aktivin gözlənilən nüsxəsini və UID dəyərini göstərərək konkret əlaqənin təsdiqi və ya köçürmə üçün maliyyə qurumunun cari kontekstini oxuyun. |
 | `FindNfts` | Siyahı NFTs. |
 | `FindNftsByAccountId` |Hesaba aid NFTs siyahısı.|
 | `FindRwas` |Qeydiyyatdan keçmiş real dünya əmlak lotlarını siyahıya alın.|
@@ -77,6 +82,7 @@ Eskrou sorğuları [yerli aktiv eskrou ISIs](/az/blockchain/escrow.md) tərəfin
 | `FindAssetEscrowsBySeller` |Müəssisəci tərəfindən aktiv girovları siyahıya alın.|
 | `FindAssetEscrowsByBuyer` |Alıcıya görə aktiv depozitləri siyahıya al.|
 | `FindAssetEscrowsByStatus` |Aktiv əmanətləri statusa görə siyahıya alın.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Qeydlərin sayı sıfır olduqda belə, aktivin bir nüsxəsi üçün ilkin vəziyyətə gətirilmiş eskrou sahəsini və həmin sahədəki bütün qeydləri oxuyun. |
 | `FindProofRecordById` |Bir sübut qeydini ID ilə tapın.|
 | `FindProofRecords` |Sənəd qeydlərini siyahıya alın.|
 | `FindProofRecordsByBackend` |Bir sübut backend-i üçün sübut qeydlərini siyahıya alın.|

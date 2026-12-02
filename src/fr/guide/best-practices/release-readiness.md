@@ -1,15 +1,17 @@
 ---
 translation_locale: fr
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Préparation à la mise en production {#release-readiness}
 
-Avant de promouvoir une application Iroha ou une modification de réseau, mettez-la à l'épreuve dans le plus petit environnement capable de révéler le risque concerné. Les exécutions sur réseau local, de régression, sur réseau de test partagé, de répétition et d'endurance sont des diagnostics et non des prérequis au déploiement : une version de réseau Iroha n'exige ni exécution complète de régression, ni répétition à quatre validateurs, ni exécution de pannes à durée fixe telle qu'un test de 24 heures. Déployez à partir de sources signées et conservez la garde de leurs artefacts ; le flux de déploiement exécute toujours ses vérifications préalables, d'amorçage authentifié, de finalité et de disponibilité. Consultez la version épinglée du [contrat de préparation des versions Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
+Avant de promouvoir une application Iroha ou une modification de réseau, mettez-la à l'épreuve dans le plus petit environnement capable de révéler le risque concerné. Pour Taira et pour la production, la répétition à quatre validateurs et les tests de panne à durée fixe, comme un test de 24 heures, sont facultatifs. Consultez la version épinglée de la [spécification de déploiement du réseau](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md).
 
-## Diagnostics facultatifs sur réseau local {#localnet-gate}
+Aucune vérification de régression n’est exigée pour déployer sur Taira ou en production. Taira exige des sources signées et la garde des artefacts issus de la compilation. Le processus de déploiement exécute toujours les vérifications préalables, l’amorçage authentifié et les vérifications de finalité et de disponibilité. Consultez la version épinglée du [contrat de préparation des versions Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
+
+## Diagnostics facultatifs sur réseau local {#optional-localnet-diagnostics}
 
 - Lancer un réseau local jetable avec la même piste Iroha et le nombre de validateurs praticable le plus proche.
 - Exécutez des tests unitaires pour les constructeurs de transactions, l'analyse des requêtes, la gestion des rejets et le chargement de la configuration.
@@ -18,7 +20,7 @@ Avant de promouvoir une application Iroha ou une modification de réseau, mettez
 
 Voir [Lancer Iroha 3](/fr/get-started/launch-iroha.md) et [SDK Tutoriels](/fr/guide/tutorials/).
 
-## Diagnostics facultatifs sur réseau de test partagé {#shared-testnet-gate}
+## Diagnostics facultatifs sur réseau de test partagé {#optional-shared-testnet-diagnostics}
 
 - Utilisez Taira ou un autre testnet partagé pour le comportement du point de terminaison , les frais, le financement des comptes, la latence et les répétitions opérationnelles.
 - Gardez les écritures sur le testnet en direct optionnelles afin que les tests ordinaires ne dépendent pas de la disponibilité du réseau ou ne dépensent des fonds du testnet.
@@ -27,7 +29,7 @@ Voir [Lancer Iroha 3](/fr/get-started/launch-iroha.md) et [SDK Tutoriels](/fr/gu
 
 Consultez [Développer sur SORA Nexus : Taira et Minamoto](/fr/get-started/sora-nexus-dataspaces.md).
 
-## Déploiement sur le réseau principal ou en production {#mainnet-or-production-gate}
+## Déploiement sur le réseau principal ou en production {#mainnet-or-production-deployment}
 
 - Séparez en production les signataires, fonds, domaines et chemins de configuration. Ne réutilisez ni les clés de test ni les hypothèses relatives au distributeur.
 - Fixez précisément la CLI, le binaire du nœud, la configuration et le code source signé utilisés pour le déploiement. Utilisez la [Matrice de compatibilité](/fr/reference/compatibility-matrix.md) pour des diagnostics facultatifs entre SDK.

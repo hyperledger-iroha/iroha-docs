@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha запросы считывают состояние распределё�
 | `FindAssetsByAccountId` |Перечислите активы, находящиеся на счету.|
 | `FindAssetById` |Найдите один баланс актива по `AssetId`.|
 | `FindAssetDefinitionById` |Найти определение одного актива по ID.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Получить список политик UID для одного определения актива с необязательной фильтрацией по UID. Читать их может только владелец определения. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Показать владельцу определения актива, действует ли обязательная регистрация по UID для всех держателей. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Проверить допуск финансовой организации, выданное ею подтверждение для непрозрачного идентификатора и текущую привязку кошелька. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Найти неизменяемую квитанцию о переводе по определению и экземпляру актива, исходному кошельку, хешу вызова и индексу в протоколе его выполнения. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Прочитать текущий контекст финансовой организации для конкретного одобрения привязки или перевода, указав ожидаемый экземпляр актива и ожидаемый UID. |
 | `FindNfts` |Список NFTs.|
 | `FindNftsByAccountId` |Список NFTs, принадлежащий аккаунту.|
 | `FindRwas` |Список зарегистрированных лотов реальных активов.|
@@ -77,6 +82,7 @@ Iroha запросы считывают состояние распределё�
 | `FindAssetEscrowsBySeller` |Перечислить эскроу-активы по продавцу.|
 | `FindAssetEscrowsByBuyer` |Список условных депозитов активов по покупателю.|
 | `FindAssetEscrowsByStatus` |Список условных депозитов активов по статусу.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Прочитать инициализированную область условного депонирования и все её записи для одного экземпляра актива, даже если число записей равно нулю. |
 | `FindProofRecordById` |Найдите одну запись доказательства по идентификатору.|
 | `FindProofRecords` |Список записей доказательств.|
 | `FindProofRecordsByBackend` |Список записей доказательств для подсистемы доказательств.|

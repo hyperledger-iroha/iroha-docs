@@ -66,12 +66,12 @@ hash-keyed sidecars that include the source map. The `.to` artifact binds
 the interface that the node admits. Its manifest and source map let tools
 encode calls and explain failures against that exact artifact.
 
-The deployed instance remains pending until its `hajimari` hook completes;
-the account that runs the hook needs the address-scoped
-`CanInvokeContractEntrypoint` permission for it. The instance's current
-account owner or a holder of that exact permission can grant `Increment` as
-`CanUseContractPermission` for the deployed address to accounts that may
-call `increment`. Anyone may invoke `current`, because its declaration
+The deployed instance remains pending until its `hajimari` hook completes.
+The account that runs the hook needs [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
+for the deployed address and the hook's exact selector. The instance's current
+account owner can grant `Increment` as `CanUseContractPermission` for the
+deployed address to accounts that may call `increment`. A holder of that
+same grant can delegate it. Anyone may invoke `current`, because its declaration
 explicitly says `authorize(anyone)`. A grant for one deployed address does
 not open another address, even if both run identical bytecode.
 

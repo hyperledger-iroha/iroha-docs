@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ SDK typeed builders (သို့) CLI ကို လက်နဲ့ query data c
 |`FindAssetsByAccountId` |အကောင့်တစ်ခုမှာရှိတဲ့ အရင်းအမြစ်တွေကို စာရင်းပေးပါ။ |
 |`FindAssetById` |`AssetId` ကနေ အရင်းအမြစ်စာရင်းတစ်ခုရှာပါ။ |
 |`FindAssetDefinitionById` |ID နဲ့ အရင်းအမြစ် အဓိပ္ပါယ်ဖွင့်ဆိုချက် တစ်ခု ရှာပါ။ |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | ပိုင်ဆိုင်မှု သတ်မှတ်ချက်တစ်ခုအတွက် UID မူဝါဒများကို စာရင်းပြပါ။ လိုအပ်ပါက UID အလိုက် စစ်ထုတ်နိုင်သည်။ ထိုမူဝါဒများကို ပိုင်ဆိုင်မှု သတ်မှတ်ချက်၏ ပိုင်ရှင်သာ ဖတ်ရှုနိုင်သည်။ |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | ပိုင်ဆိုင်မှု ကိုင်ဆောင်သူအားလုံးအတွက် UID မဖြစ်မနေ စာရင်းသွင်းရသည့် စနစ်ကို ဖွင့်ထားခြင်း ရှိမရှိ ပိုင်ဆိုင်မှု သတ်မှတ်ချက်၏ ပိုင်ရှင်အား ပြသပါ။ |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | ဘဏ္ဍာရေးအဖွဲ့အစည်း၏ အရည်အချင်းပြည့်မီမှု၊ အချက်အလက်ကို မဖော်ပြသော ရည်ညွှန်းချက်တစ်ခုအတွက် ထိုအဖွဲ့အစည်း၏ အတည်ပြုချက်နှင့် ပိုက်ဆံအိတ်၏ လက်ရှိချိတ်ဆက်မှုကို ဖတ်ရှုပါ။ |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | ပိုင်ဆိုင်မှု သတ်မှတ်ချက်၊ ၎င်း၏ သီးခြားမူ၊ ငွေလွှဲသည့် ပိုက်ဆံအိတ်၊ လုပ်ဆောင်ရန် ခေါ်ဆိုမှု၏ ဟက်ရှ်တန်ဖိုးနှင့် ခေါ်ဆိုမှုမှတ်တမ်းရှိ အစဉ်ညွှန်းတို့ဖြင့် ပြောင်းလဲ၍မရသော ငွေလွှဲပြေစာကို ရှာပါ။ |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | မျှော်မှန်းထားသော ပိုင်ဆိုင်မှုမူနှင့် UID ကို ပေးပြီး သီးခြားချိတ်ဆက်မှု အတည်ပြုချက်တစ်ခု သို့မဟုတ် ငွေလွှဲမှုတစ်ခုအတွက် ဘဏ္ဍာရေးအဖွဲ့အစည်း၏ လက်ရှိအခြေအနေကို ဖတ်ရှုပါ။ |
 |`FindNfts` |စာရင်း NFTs. |
 |`FindNftsByAccountId` |စာရင်းပိုင်ဆိုင်သူ NFTs ။ |
 |`FindRwas` |မှတ်ပုံတင်ထားတဲ့ ကမ္ဘာစစ် အရင်းအမြစ်တွေကို စာရင်းပေးပါ။|
@@ -77,6 +82,7 @@ Escrow မေးမြန်းချက်များသည် [မူလပ�
 |`FindAssetEscrowsBySeller` |ရောင်းသူအလိုက် အရင်းအမြစ်တွေကို မှတ်ပုံတင်ပါ။ |
 |`FindAssetEscrowsByBuyer` |အရင်းအမြစ်များကို ဝယ်ယူသူအလိုက် မှတ်တမ်းတင်ပါ။ |
 |`FindAssetEscrowsByStatus` |အရင်းအမြစ်များကို အခြေအနေအလိုက် စာရင်းပေးပါ။ |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | ပိုင်ဆိုင်မှု၏ သီးခြားမူတစ်ခုအတွက် စတင်သတ်မှတ်ထားသော ကြားခံအပ်နှံမှု နယ်ပယ်နှင့် ၎င်း၏ မှတ်တမ်းအားလုံးကို ဖတ်ရှုပါ။ မှတ်တမ်းအရေအတွက် သုညဖြစ်ချိန်တွင်လည်း ဖတ်ရှုနိုင်သည်။ |
 |`FindProofRecordById` |အထောက်အထား မှတ်တမ်း တစ်ခုကို ID နဲ့ ရှာပါ။|
 |`FindProofRecords` |အထောက်အထား မှတ်တမ်းတွေကို စာရင်းပေးပါ။|
 |`FindProofRecordsByBackend` |အထောက်အထား backend တစ်ခုအတွက် သက်သေခံ မှတ်တမ်းတွေကို စာရင်းပေးပါ။ |

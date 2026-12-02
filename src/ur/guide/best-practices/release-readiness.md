@@ -1,15 +1,17 @@
 ---
 translation_locale: ur
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-source-title-amendment+reviewed-delta
 ---
 # آزاد کرنے کی تیاری {#release-readiness}
 
-کسی Iroha ایپلیکیشن یا نیٹ ورک کی تبدیلی کو آگے بڑھانے سے پہلے اسے اس سب سے چھوٹے ماحول میں آزمائیں جو متعلقہ خطرے کو ظاہر کر سکے۔ لوکل نیٹ، ریگریشن، مشترکہ ٹیسٹ نیٹ، ریہرسل اور سوک رنز تشخیص ہیں، تعیناتی کی پیشگی شرائط نہیں: Iroha نیٹ ورک کی ریلیز کے لیے مکمل ریگریشن رن، چار تصدیق کنندگان کی ریہرسل، یا 24 گھنٹے کے ٹیسٹ جیسے مقررہ دورانیے کے فالٹ رن کی ضرورت نہیں۔ دستخط شدہ سورس سے تعینات کریں اور اس کے آرٹیفیکٹ کی تحویل برقرار رکھیں؛ تعیناتی ورک فلو پھر بھی اپنی پیشگی جانچ، تصدیق شدہ بوٹ اسٹریپ، حتمیت اور تیاری کی جانچیں چلاتا ہے۔ مقررہ [Taira ریلیز کی تیاری کا معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) دیکھیں۔
+کسی Iroha ایپلیکیشن یا نیٹ ورک کی تبدیلی کو آگے بڑھانے سے پہلے اسے اس سب سے چھوٹے ماحول میں آزمائیں جو متعلقہ خطرے کو ظاہر کر سکے۔ Taira اور پروڈکشن میں چار تصدیق کنندگان کے ساتھ ریہرسل اور مقررہ دورانیے کے خرابی کے ٹیسٹ، مثلاً 24 گھنٹے کا ٹیسٹ، اختیاری ہیں۔ [نیٹ ورک کی تعیناتی کی تصریح](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md) کا مقررہ نسخہ دیکھیں۔
 
-## اختیاری لوکل نیٹ تشخیص {#localnet-gate}
+Taira یا پروڈکشن میں تعیناتی کے لیے کوئی ریگریشن جانچ پیشگی شرط نہیں ہے۔ Taira کے لیے دستخط شدہ سورس کوڈ اور اس سے تیار کردہ فائلوں کی تحویل ضروری ہے۔ تعیناتی کا عمل اب بھی پیشگی جانچ، تصدیق شدہ بوٹ اسٹریپ، حتمیت اور تیاری کی جانچ کرتا ہے۔ مقررہ [Taira ریلیز کی تیاری کا معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) دیکھیں۔
+
+## اختیاری لوکل نیٹ تشخیص {#optional-localnet-diagnostics}
 
 - ایک ہی ٹریک Iroha اور قریب ترین عملی تصدیق کنندہ گنتی کے ساتھ disposable مقامی نیٹ ورک شروع کریں.
 - ٹرانزیکشن بلڈرز کے لئے یونٹ ٹیسٹ چلائیں، استفسار تجزیہ، ردعمل کا انتظام، اور ترتیب لوڈنگ۔
@@ -18,7 +20,7 @@ translation_engine: nllb-200-ct2+reviewed-source-title-amendment+reviewed-delta
 
 [شروع Iroha 3](/ur/get-started/launch-iroha.md) اور [SDK ٹیوٹوریلز ](/ur/guide/tutorials/) دیکھیں.
 
-## اختیاری مشترکہ ٹیسٹ نیٹ تشخیص {#shared-testnet-gate}
+## اختیاری مشترکہ ٹیسٹ نیٹ تشخیص {#optional-shared-testnet-diagnostics}
 
 - اختتامی پوائنٹ کے رویے، فیسوں، اکاؤنٹ فنڈنگ، تاخیر اور آپریشنل rehearsals کے لئے Taira یا ایک اور مشترکہ ٹیسٹ نیٹ استعمال کریں.
 - براہ راست ٹیسٹ نیٹ لکھتا ہے تاکہ عام ٹیسٹ رن نیٹ ورک کی دستیابی پر منحصر نہ ہوں یا ٹیسٹ نیٹ فنڈز خرچ کریں.
@@ -27,7 +29,7 @@ translation_engine: nllb-200-ct2+reviewed-source-title-amendment+reviewed-delta
 
 [SORA Nexus پر تعمیر کریں: Taira اور Minamoto](/ur/get-started/sora-nexus-dataspaces.md) دیکھیں۔
 
-## مین نیٹ یا پروڈکشن تعیناتی {#mainnet-or-production-gate}
+## مین نیٹ یا پروڈکشن تعیناتی {#mainnet-or-production-deployment}
 
 - علیحدہ پیداوار دستخط، فنڈنگ، ڈومینز اور ترتیب کے راستوں کا استعمال کریں۔ ٹیسٹ نیٹ کی چابیاں یا فوسیٹ فرضات کو فروغ نہ دیں.
 - تعیناتی میں استعمال ہونے والے عین CLI، پیئر بائنری، ترتیب اور دستخط شدہ سورس کو مقرر کریں۔ SDK کے درمیان اختیاری تشخیص کے لیے [ہم آہنگی میٹرکس](/ur/reference/compatibility-matrix.md) استعمال کریں۔

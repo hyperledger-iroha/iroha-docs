@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 פרופיל הבנייה המוגדר כברירת מחדל הוא `dev`, והפלטים נכתבים תחת `target/kotodama/dev`: `counter.to`, `counter.manifest.json` וקובצי לוואי הממופתחים לפי גיבוב, הכוללים את מפת המקור. ארטיפקט ה־`.to` קושר את הממשק שהצומת מקבל. המניפסט ומפת המקור שלו מאפשרים לכלים לקודד קריאות ולהסביר כשלים מול אותו ארטיפקט בדיוק.
 
-המופע שנפרס נשאר ממתין עד שה־hook `hajimari` שלו מסתיים; החשבון שמריץ את ה־hook זקוק להרשאה `CanInvokeContractEntrypoint` בהיקף הכתובת עבורו. הבעלים הנוכחי של המופע שהוא חשבון, או מי שמחזיק בהרשאה המדויקת הזו, יכולים להעניק את `Increment` כ־`CanUseContractPermission` עבור הכתובת שנפרסה לחשבונות שרשאים לקרוא ל־`increment`. כל אחד רשאי להפעיל את `current`, משום שההצהרה שלו אומרת במפורש `authorize(anyone)`. הענקה עבור כתובת פרוסה אחת אינה פותחת כתובת אחרת, גם אם שתיהן מריצות קוד בייט זהה.
+המופע שנפרס נשאר ממתין עד שפונקציית האתחול `hajimari` שלו מסתיימת. החשבון שמפעיל אותה זקוק להרשאה [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) עבור כתובת החוזה שנפרס והבורר המדויק שלה. הבעלים הנוכחי של המופע שהוא חשבון יכול להעניק את `Increment` כ־`CanUseContractPermission` עבור הכתובת שנפרסה לחשבונות שרשאים לקרוא ל־`increment`. גם מי שכבר מחזיק בהרשאה שהוענקה כך רשאי להעניק אותה לאחרים. כל אחד רשאי להפעיל את `current`, משום שההצהרה שלו אומרת במפורש `authorize(anyone)`. הענקה עבור כתובת פרוסה אחת אינה פותחת כתובת אחרת, גם אם שתיהן מריצות קוד בייט זהה.
 
 ## מילות המפתח הממותגות {#the-branded-keywords}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 852c054fe823cb07d2e7323b27edebb9960ec2f3c8bcbb1fb36564160bcb4f51
+translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -61,7 +61,7 @@ koto doc --builtins
 
 Sukut bo‘yicha yig‘ish profili — `dev`, natijalar esa `target/kotodama/dev` ostiga yoziladi: `counter.to`, `counter.manifest.json` va manba xaritasini o‘z ichiga olgan, xesh bilan kalitlangan yordamchi fayllar. `.to` artefakti tugun qabul qiladigan interfeysni bog‘laydi. Uning manifesti va manba xaritasi vositalarga aynan shu artefakt bo‘yicha chaqiruvlarni kodlash va xatolarni tushuntirish imkonini beradi.
 
-Joylashtirilgan nusxa uning `hajimari` ilgagi tugaguncha kutish holatida qoladi; ilgakni ishga tushiradigan hisobga buning uchun manzil doirasidagi `CanInvokeContractEntrypoint` ruxsati kerak. Nusxaning joriy egasi bo‘lgan hisob yoki aynan shu ruxsat egasi `increment` ni chaqirishi mumkin bo‘lgan hisoblarga joylashtirilgan manzil uchun `Increment` ni `CanUseContractPermission` sifatida berishi mumkin. `current` ni istalgan kishi chaqira oladi, chunki uning e’lonida `authorize(anyone)` aniq ko‘rsatilgan. Bitta joylashtirilgan manzil uchun berilgan ruxsat boshqa manzilni ochmaydi, hatto ikkalasi bir xil baytkodni ishlatsa ham.
+Joylashtirilgan nusxa uning `hajimari` ilgagi tugaguncha kutish holatida qoladi; ilgakni ishga tushiradigan hisobga joylashtirilgan shartnoma manzili va ilgakning aniq selektori uchun [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ruxsati kerak. Nusxaning joriy egasi bo‘lgan hisob `increment` ni chaqirishi mumkin bo‘lgan hisoblarga joylashtirilgan manzil uchun `Increment` ni `CanUseContractPermission` sifatida berishi mumkin. Aynan shu ruxsatni olgan hisob ham uni boshqa hisobga berishi mumkin. `current` ni istalgan kishi chaqira oladi, chunki uning e’lonida `authorize(anyone)` aniq ko‘rsatilgan. Bitta joylashtirilgan manzil uchun berilgan ruxsat boshqa manzilni ochmaydi, hatto ikkalasi bir xil baytkodni ishlatsa ham.
 
 ## Brendlangan kalit so‘zlar {#the-branded-keywords}
 

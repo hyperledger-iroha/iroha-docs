@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha შეკითხვები ბლოკჩეინის რეეს
 |`FindAssetsByAccountId` |ანგარიშზე არსებული აქტივების ჩამონათვალი. |
 |`FindAssetById` |მოძებნეთ ერთი აქტივის ბალანსი `AssetId`. |
 |`FindAssetDefinitionById` |მოძებნეთ ერთი აქტივის განსაზღვრა ID-ით. |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | ჩამოთვალეთ აქტივის ერთი განსაზღვრების UID პოლიტიკები. სურვილისამებრ სია გაფილტრეთ UID-ის მიხედვით. მათი წაკითხვა მხოლოდ აქტივის განსაზღვრების მფლობელს შეუძლია. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | აჩვენეთ აქტივის განსაზღვრების მფლობელს, მოქმედებს თუ არა ყველა მფლობელისთვის UID-ის სავალდებულო რეგისტრაცია. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | შეამოწმეთ ფინანსური დაწესებულების უფლებამოსილება, მის მიერ გაუმჭვირვალე მითითებისთვის გაცემული დამოწმება და საფულის მიმდინარე კავშირი. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | მოძებნეთ გადარიცხვის უცვლელი ქვითარი აქტივის განსაზღვრების, მისი კონკრეტული ეგზემპლარის, გამგზავნის საფულის, შესრულების გამოძახების ჰეშისა და გამოძახების ჩანაწერში ინდექსის მიხედვით. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | აქტივის მოსალოდნელი ეგზემპლარისა და UID-ის მითითებით წაიკითხეთ ფინანსური დაწესებულების მიმდინარე კონტექსტი კონკრეტული კავშირის დამტკიცების ან გადარიცხვისთვის. |
 |`FindNfts` |სია NFTs. |
 |`FindNftsByAccountId` |სია NFTs, რომელიც ანგარიშის საკუთრებაშია. |
 |`FindRwas` |ნუსხა დარეგისტრირებული რეალური სამყაროს აქტივების ნაკვეთები. |
@@ -77,6 +82,7 @@ Iroha შეკითხვები ბლოკჩეინის რეეს
 |`FindAssetEscrowsBySeller` |ჩამოთვალეთ აქტივების დაფარვა გამყიდველის მიხედვით. |
 |`FindAssetEscrowsByBuyer` |მყიდველის მიერ დაფარული აქტივების ჩამონათვალი. |
 |`FindAssetEscrowsByStatus` |ჩამოთვალეთ აქტივების აღრიცხვა სტატუსის მიხედვით. |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | აქტივის ერთი ეგზემპლარისთვის წაიკითხეთ ესქროს ინიციალიზებული არე და მასში არსებული ყველა ჩანაწერი, მაშინაც კი, როცა ჩანაწერების რაოდენობა ნულია. |
 |`FindProofRecordById` |ნაპაგეთ ერთი მტკიცებულების ჩანაწერი იდენტობის მიხედვით. |
 |`FindProofRecords` |მტკიცებულებათა ჩანაწერების სია. |
 |`FindProofRecordsByBackend` |ჩამოთვალეთ მტკიცებულების ჩანაწერები მტკიცებულებების უკანასკნელი |

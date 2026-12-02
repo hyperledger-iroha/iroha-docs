@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha الاستعلامات تقرأ حالة دفتر الأستاذ البل�
 | `FindAssetsByAccountId` |قائمة الأصول المحتفظ بها بواسطة حساب.|
 | `FindAssetById` |اعثر على رصيد أحد الأصول بواسطة `AssetId`.|
 | `FindAssetDefinitionById` |ابحث عن تعريف أصل واحد بالمعرّف.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | يسرد سياسات UID لتعريف أصل واحد، مع إمكانية التصفية حسب UID. ولا يستطيع قراءتها إلا مالك تعريف الأصل. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | يبيّن لمالك تعريف الأصل ما إذا كان التسجيل الإلزامي باستخدام UID مفعّلًا لجميع الحائزين. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | يعرض أهلية مؤسسة مالية، وإفادتها بشأن مرجع معتم، والارتباط الحالي للمحفظة. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | يبحث عن إيصال تحويل غير قابل للتغيير باستخدام تعريف الأصل ونسخته المحددة ومحفظة المصدر وتجزئة استدعاء التنفيذ والفهرس في سجل الاستدعاء. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | يعرض السياق الحالي للمؤسسة المالية لموافقة محددة على ربط المحفظة أو لعملية تحويل محددة، باستخدام النسخة المتوقعة من الأصل وقيمة UID المتوقعة. |
 | `FindNfts` |قائمة NFTs.|
 | `FindNftsByAccountId` |قائمة NFTs المملوكة بواسطة حساب.|
 | `FindRwas` |عرض قوائم الأصول الحقيقية المسجلة.|
@@ -77,6 +82,7 @@ Iroha الاستعلامات تقرأ حالة دفتر الأستاذ البل�
 | `FindAssetEscrowsBySeller` |قائمة الضمانات المالية للأصول حسب البائع.|
 | `FindAssetEscrowsByBuyer` |قائمة الضمانات المالية للأصول حسب المشتري.|
 | `FindAssetEscrowsByStatus` |قائمة الضمانات المالية للأصول حسب الحالة.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | يعرض نطاق الضمان المهيّأ وجميع سجلاته لنسخة محددة من الأصل، حتى عندما يكون عدد السجلات صفرًا. |
 | `FindProofRecordById` |ابحث عن سجل إثبات واحد بواسطة المعرف.|
 | `FindProofRecords` |قم بسرد سجلات الإثبات.|
 | `FindProofRecordsByBackend` |عرض سجلات الإثبات لنظام إثبات خلفي.|

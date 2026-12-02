@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر 
 |`FindAssetsByAccountId` |ایک اکاؤنٹ کے ذریعہ رکھے گئے اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetById` |`AssetId` سے ایک اثاثہ بیلنس تلاش کریں۔ |
 |`FindAssetDefinitionById` |ID سے اثاثہ کی ایک تعریف تلاش کریں۔ |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | اثاثے کی ایک تعریف کے لیے UID کی پالیسیوں کی فہرست دکھائیں۔ فہرست کو کسی مخصوص UID تک محدود کیا جا سکتا ہے۔ یہ پالیسیاں صرف اثاثے کی تعریف کا مالک پڑھ سکتا ہے۔ |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | اثاثے کی تعریف کے مالک کو دکھائیں کہ آیا تمام اثاثہ رکھنے والوں کے لیے UID کی لازمی رجسٹریشن فعال ہے۔ |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | مالیاتی ادارے کی اہلیت، ایک مبہم حوالے کے لیے اس ادارے کی تصدیق، اور بٹوے کا موجودہ ربط دیکھیں۔ |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | اثاثے کی تعریف، اس کے مخصوص نسخے، بھیجنے والے بٹوے، عمل درآمد کی کال کے ہیش اور کال کے ریکارڈ میں ترتیب نمبر کی مدد سے منتقلی کی ناقابل تغیر رسید تلاش کریں۔ |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | اثاثے کا متوقع نسخہ اور متوقع UID دے کر کسی مخصوص ربط کی منظوری یا منتقلی کے لیے مالیاتی ادارے کا موجودہ سیاق دیکھیں۔ |
 |`FindNfts` |فہرست NFTs. |
 |`FindNftsByAccountId` |ایک اکاؤنٹ کے مالک کی فہرست NFTs۔ |
 |`FindRwas` |رجسٹرڈ حقیقی دنیا کے اثاثوں کی فہرست. |
@@ -77,6 +82,7 @@ Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر 
 |`FindAssetEscrowsBySeller` |بیچنے والے کے مطابق اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetEscrowsByBuyer` |خریدار کے ذریعہ اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetEscrowsByStatus` |اسٹیٹس کے لحاظ سے اثاثہ جات کی فہرست بنائیں۔ |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | اثاثے کے ایک مخصوص نسخے کے لیے امانت کا وہ دائرہ دیکھیں جس کی ابتدا ہو چکی ہے، اور اس کے تمام ریکارڈ پڑھیں، چاہے ریکارڈ کی تعداد صفر ہو۔ |
 |`FindProofRecordById` |ID سے ایک ثبوت ریکارڈ تلاش کریں. |
 |`FindProofRecords` |ثبوت ریکارڈ درج کریں. |
 |`FindProofRecordsByBackend` |ایک ثبوت بیک اینڈ کے لئے ثبوت ریکارڈز درج کریں. |

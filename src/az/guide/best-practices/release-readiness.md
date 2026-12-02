@@ -1,15 +1,17 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Buraxılış Hazırlığı {#release-readiness}
 
-Iroha tətbiqini və ya şəbəkə dəyişikliyini irəli çəkməzdən əvvəl onu müvafiq riski üzə çıxara biləcək ən kiçik mühitdə sınaqdan keçirin. Lokal şəbəkə, reqressiya, ortaq test şəbəkəsi, məşq və uzunmüddətli dözümlülük işləri yerləşdirmə üçün ilkin şərt deyil, diaqnostikadır: Iroha şəbəkə buraxılışı tam reqressiya işini, dörd təsdiqləyicili məşqi və ya 24 saatlıq test kimi sabit müddətli nasazlıq işini tələb etmir. İmzalanmış mənbədən yerləşdirin və onun artefaktlarının saxlanmasını qoruyun; yerləşdirmə iş axını yenə də öz ilkin, autentifikasiya edilmiş başlanğıc yükləmə, yekunluq və hazırlıq yoxlamalarını icra edir. Sabitlənmiş [Taira buraxılış hazırlığı müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) baxın.
+Iroha tətbiqini və ya şəbəkə dəyişikliyini irəli çəkməzdən əvvəl onu müvafiq riski üzə çıxara biləcək ən kiçik mühitdə sınaqdan keçirin. Taira və istehsal mühiti üçün dörd təsdiqləyici ilə məşq və 24 saatlıq sınaq kimi sabit müddətli nasazlıq sınaqları könüllüdür. [Şəbəkənin yerləşdirilməsi spesifikasiyasının](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md) sabitlənmiş versiyasına baxın.
 
-## Könüllü lokal şəbəkə diaqnostikası {#localnet-gate}
+Taira və ya istehsal mühitində yerləşdirmə üçün heç bir reqressiya yoxlaması ilkin şərt deyil. Taira imzalanmış mənbə kodu və yığım nəticəsində əldə olunan artefaktların qorunmasını tələb edir. Yerləşdirmə prosesi yenə də ilkin yoxlamaları, autentifikasiya edilmiş başlanğıc yükləməni, yekunluq və hazırlıq yoxlamalarını icra edir. Sabitlənmiş [Taira buraxılış hazırlığı müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) baxın.
+
+## Könüllü lokal şəbəkə diaqnostikası {#optional-localnet-diagnostics}
 
 - Eyni Iroha trayla və ən yaxın praktik doğrulayıcı sayı ilə istifadə olunacaq müvəqqəti lokal şəbəkəni işə salın.
 - Əməliyyat qurucuları, sorğu təhlili, rədd etmə idarəsi və konfiqurasiya yükləməsi üçün vahid testləri işə salın.
@@ -18,7 +20,7 @@ Iroha tətbiqini və ya şəbəkə dəyişikliyini irəli çəkməzdən əvvəl 
 
 Baxın [Başlat Iroha 3](/az/get-started/launch-iroha.md) və [SDK Dərsliklər](/az/guide/tutorials/).
 
-## Könüllü ortaq test şəbəkəsi diaqnostikası {#shared-testnet-gate}
+## Könüllü ortaq test şəbəkəsi diaqnostikası {#optional-shared-testnet-diagnostics}
 
 - son nöqtə davranışı, ödəniş haqları, hesabın maliyyələşdirilməsi, gecikmə və əməliyyat məşqləri üçün Taira və ya başqa bir paylaşılan testnet-dən istifadə edin.
 - Canlı testnet yazılarını könüllü saxlayın ki, adi test işləri şəbəkənin mövcudluğuna bağlı olmayacaq və testnet vəsaitlərini xərcləməyəcək.
@@ -27,7 +29,7 @@ Baxın [Başlat Iroha 3](/az/get-started/launch-iroha.md) və [SDK Dərsliklər]
 
 [SORA Nexus üzərində qurun: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md) bölməsinə baxın.
 
-## Əsas şəbəkədə və ya istehsal mühitində yerləşdirmə {#mainnet-or-production-gate}
+## Əsas şəbəkədə və ya istehsal mühitində yerləşdirmə {#mainnet-or-production-deployment}
 
 - İstehsal mühiti üçün ayrıca imzalayıcılar, maliyyələşdirmə, domenlər və konfiqurasiya yolları istifadə edin. Test şəbəkəsinin açarlarını və ya test vəsaiti paylama xidməti ilə bağlı fərziyyələri istehsal mühitinə keçirməyin.
 - Yerləşdirmədə istifadə olunan dəqiq CLI, qovşaq binarı, konfiqurasiya və imzalanmış mənbəni sabitləyin. SDK-lar arasında könüllü diaqnostika üçün [Uyğunluq Matrisindən](/az/reference/compatibility-matrix.md) istifadə edin.

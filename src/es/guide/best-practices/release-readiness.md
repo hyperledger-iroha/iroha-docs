@@ -1,15 +1,17 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: c37bdf6be5ebb3d1e1babf6bf985cf4737dcc40f064fda708be485c33a5ea66a
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
 # Preparación para el Lanzamiento {#release-readiness}
 
-Antes de promover un cambio en una aplicación o red de Iroha, pruébelo en el entorno más pequeño que pueda exponer el riesgo correspondiente. Las ejecuciones en Localnet, de regresión, en testnets compartidas, de ensayo y de resistencia son diagnósticos, no requisitos previos del despliegue: una versión de red de Iroha no requiere una ejecución de regresión completa, un ensayo con cuatro validadores ni una ejecución de fallos de duración fija, como una prueba de 24 horas. Despliegue desde código fuente firmado y mantenga la custodia de sus artefactos; el flujo de trabajo de despliegue sigue ejecutando sus comprobaciones previas, de arranque autenticado, de finalidad y de preparación. Consulte el [contrato de preparación de versiones de Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) fijado.
+Antes de promover un cambio en una aplicación o red de Iroha, pruébelo en el entorno más pequeño que pueda exponer el riesgo correspondiente. En Taira y en producción, tanto el ensayo con cuatro validadores como las pruebas de fallos de duración fija, por ejemplo una prueba de 24 horas, son opcionales. Consulte la versión fijada de la [especificación de despliegue de la red](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md).
 
-## Diagnósticos opcionales en Localnet {#localnet-gate}
+Ninguna prueba de regresión es un requisito previo para el despliegue en Taira ni en producción. Taira exige código fuente firmado y la custodia de los artefactos compilados. El flujo de trabajo de despliegue sigue realizando las comprobaciones previas, de arranque autenticado, de finalidad y de preparación. Consulte el [contrato de preparación de versiones de Taira](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md) fijado.
+
+## Diagnósticos opcionales en Localnet {#optional-localnet-diagnostics}
 
 - Inicie una red local desechable con el mismo rastreo Iroha y el recuento de validadores más cercano y práctico.
 - Ejecuta pruebas unitarias para los generadores de transacciones, el análisis de consultas, el manejo de rechazos y la carga de configuración.
@@ -18,7 +20,7 @@ Antes de promover un cambio en una aplicación o red de Iroha, pruébelo en el e
 
 Vea [Lanzar Iroha 3](/es/get-started/launch-iroha.md) y [SDK Tutoriales](/es/guide/tutorials/).
 
-## Diagnósticos opcionales en una testnet compartida {#shared-testnet-gate}
+## Diagnósticos opcionales en una testnet compartida {#optional-shared-testnet-diagnostics}
 
 - Use Taira u otra testnet compartida para el comportamiento del endpoint , tarifas, financiamiento de cuentas, latencia y ensayos operativos.
 - Mantener la escritura en la testnet en vivo como opcional para que las ejecuciones de prueba ordinarias no dependan de la disponibilidad de la red ni gasten fondos de la testnet.
@@ -27,7 +29,7 @@ Vea [Lanzar Iroha 3](/es/get-started/launch-iroha.md) y [SDK Tutoriales](/es/gui
 
 Consulte [Desarrollar sobre SORA Nexus: Taira y Minamoto](/es/get-started/sora-nexus-dataspaces.md).
 
-## Despliegue en mainnet o en producción {#mainnet-or-production-gate}
+## Despliegue en mainnet o en producción {#mainnet-or-production-deployment}
 
 - Use firmantes, fondos, dominios y rutas de configuración distintos en producción. No reutilice claves de la red de pruebas ni presupuestos sobre su dispensador.
 - Fije la CLI, el binario del nodo, la configuración y el código fuente firmado exactos utilizados por el despliegue. Use la [Matriz de compatibilidad](/es/reference/compatibility-matrix.md) para diagnósticos opcionales entre SDK.

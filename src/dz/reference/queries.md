@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ SDK ཡིག་སྣོད་བཟོ་སྐྲུན་འབད་མི�
 | `FindAssetsByAccountId` | རྩིས་ཐོ་ཅིག་གིས་བདག་འཛིན་འཐབ་ཡོད་པའི་རྒྱུ་དངོས་ཚུ་ཐོ་བཀོད་འབད། |
 | `FindAssetById` | `AssetId` གིས་ རྒྱུ་དངོས་ལྷག་ལུས་གཅིག་འཚོལ། |
 | `FindAssetDefinitionById` | ID གི་ཐོག་ལས་ རྒྱུ་དངོས་ངེས་ཚིག་གཅིག་འཚོལ། |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | རྒྱུ་དངོས་ངེས་ཚིག་གཅིག་གི་ UID སྲིད་བྱུས་ཚུ་ཐོ་བཀོད་འབད། དགོ་པ་ཅིན་ UID གི་ཐོག་ལས་བཙག་ཚུགས། སྲིད་བྱུས་དེ་ཚུ་ རྒྱུ་དངོས་ངེས་ཚིག་གི་ཇོ་བདག་གིས་རྐྱངམ་ཅིག་ལྷག་ཚུགས། |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | རྒྱུ་དངོས་འཆང་མི་ག་རའི་དོན་ལུ་ UID ངེས་པར་དུ་ཐོ་བཀོད་འབད་དགོ་པའི་ལམ་ལུགས་འདི་ ལག་ལེན་ནང་ཡོད་ག་མེད་ག་ རྒྱུ་དངོས་ངེས་ཚིག་གི་ཇོ་བདག་ལུ་སྟོན། |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | དངུལ་འབྲེལ་གཙུག་སྡེའི་འོས་ཆོས་དང་ ནང་དོན་མ་མཐོང་པའི་གཞི་བསྟུན་ཅིག་གི་དོན་ལུ་གཙུག་སྡེ་དེ་གིས་བྱིན་མི་ངོས་སྦྱོར་ དེ་ལས་དངུལ་ཁུག་གི་ད་ལྟོའི་འབྲེལ་མཐུད་ལྷག། |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | རྒྱུ་དངོས་ངེས་ཚིག་དང་ རྒྱུ་དངོས་ཀྱི་ཐེངས་དེའི་ངོ་བོ་ གཏང་མིའི་དངུལ་ཁུག་ ལག་ལེན་འབོད་བརྡའི་ཧེཤ་ དེ་ལས་ལག་ལེན་དྲན་ཐོ་ནང་སྤོ་བཤུད་ཀྱི་ཨང་རིམ་ཚུ་གི་ཐོག་ལས་ བསྒྱུར་མ་ཚུགས་པའི་སྤོ་བཤུད་འབྱོར་འཛིན་འཚོལ། |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | རེ་བ་བསྐྱེད་མི་རྒྱུ་དངོས་ཀྱི་ཐེངས་དེའི་ངོ་བོ་དང་ UID བྱིན་ཏེ་ འབྲེལ་མཐུད་གཅིག་ཆ་འཇོག་འབད་ནི་ ཡང་ན་སྤོ་བཤུད་གཅིག་གི་དོན་ལུ་ དངུལ་འབྲེལ་གཙུག་སྡེའི་ད་ལྟོའི་གནས་སྟངས་ལྷག། |
 | `FindNfts` | NFTs ཐོ་བཀོད་འབད། |
 |`FindNftsByAccountId` |རྩིས་ཐོ་ NFTs འདི་རྩིས་ཐོ་གི་བདག་དབང་ལུ་ཡོདཔ་ཨིན། |
 | `FindRwas` | ཐོ་བཀོད་འབད་ཡོད་པའི་ འཛམ་གླིང་ངོ་མའི་རྒྱུ་དངོས་ཚུ་ ཐོ་བཀོད་འབད། |
@@ -77,6 +82,7 @@ SDK ཡིག་སྣོད་བཟོ་སྐྲུན་འབད་མི�
 | `FindAssetEscrowsBySeller` | བཙོང་མི་གིས་ རྒྱུ་དངོས་ བར་གཏོགས་བདག་ཉར་ཚུ ཐོ་བཀོད་འབད། |
 | `FindAssetEscrowsByBuyer` | ཉོ་མི་གིས་ རྒྱུ་དངོས་ བར་གཏོགས་བདག་ཉར་ཚུ ཐོ་བཀོད་འབད། |
 | `FindAssetEscrowsByStatus` | གནས་ཚད་དང་འཁྲིལ་ཏེ་ རྒྱུ་དངོས་ཨེསི་ཀོརཝ་ཚུ་ཐོ་བཀོད་འབད། |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | དྲན་ཐོའི་གྱངས་ཁ་ཀླད་ཀོར་ཨིན་རུང་ རྒྱུ་དངོས་ཀྱི་ཐེངས་གཅིག་གི་ངོ་བོའི་དོན་ལུ་ འགོ་བཙུགས་ཡོད་པའི་བཀག་སྡོམ་གྱི་ཁྱབ་ཁོངས་དང་ དེ་ནང་གི་དྲན་ཐོ་ཚུ་ག་ར་ལྷག། |
 | `FindProofRecordById` | ID གིས་ བདེན་ཁུངས་དྲན་ཐོ་གཅིག་འཚོལ། |
 | `FindProofRecords` | བདེན་དཔང་དྲན་ཐོ་ཚུ་ཐོ་བཀོད་འབད། |
 | `FindProofRecordsByBackend` | བདེན་ཁུངས་རྒྱབ་གཞི་ཅིག་གི་དོན་ལུ་ བདེན་ཁུངས་དྲན་ཐོ་ཚུ་ཐོ་བཀོད་འབད། |

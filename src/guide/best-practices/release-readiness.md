@@ -1,16 +1,18 @@
 # Release Readiness
 
 Before promoting an Iroha application or network change, exercise it in the
-smallest environment that can expose the relevant risk. Localnet, regression,
-shared-testnet, rehearsal, and soak runs are diagnostics, not deployment
-prerequisites: an Iroha network release does not require a full regression
-run, a four-validator rehearsal, or a fixed-duration fault run such as a
-24-hour test. Deploy from signed source and keep its artifact custody; the
-deployment workflow still runs its preflight, authenticated bootstrap,
-finality, and readiness checks. See the pinned
+smallest environment that can expose the relevant risk. For Taira and production,
+a four-validator rehearsal and fixed-duration fault tests such as a 24-hour
+test are optional. See the pinned
+[network deployment specification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md).
+
+No regression check is a deployment prerequisite for Taira or production.
+Taira requires signed source and custody of the built artifacts. Its deployment
+workflow still runs preflight, authenticated bootstrap, finality, and readiness
+checks. See the pinned
 [Taira release preparation contract](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
 
-## Optional Localnet Diagnostics {#localnet-gate}
+## Optional Localnet Diagnostics {#optional-localnet-diagnostics}
 
 - Launch a disposable local network with the same Iroha track and the
   closest practical validator count.
@@ -24,7 +26,7 @@ finality, and readiness checks. See the pinned
 See [Launch Iroha 3](/get-started/launch-iroha.md) and
 [SDK Tutorials](/guide/tutorials/).
 
-## Optional Shared Testnet Diagnostics {#shared-testnet-gate}
+## Optional Shared Testnet Diagnostics {#optional-shared-testnet-diagnostics}
 
 - Use Taira or another shared testnet for endpoint behavior, fees, account
   funding, latency, and operational rehearsals.
@@ -38,7 +40,7 @@ See [Launch Iroha 3](/get-started/launch-iroha.md) and
 See
 [Build on SORA Nexus: Taira and Minamoto](/get-started/sora-nexus-dataspaces.md).
 
-## Mainnet or Production Deployment {#mainnet-or-production-gate}
+## Mainnet or Production Deployment {#mainnet-or-production-deployment}
 
 - Use separate production signers, funding, domains, and config paths. Do
   not promote testnet keys or faucet assumptions.

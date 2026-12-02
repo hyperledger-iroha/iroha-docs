@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/queries.md
-translation_source_hash: 628b46e47a4b05897d7307cf5f3ca2c6cb321c6075e41ae77c51ba1d037ea5cf
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -62,6 +62,11 @@ Iroha һорауҙар иҫәп-хисап хәлен уҡый, уны үҙгә�
 |`FindAssetsByAccountId` |Иҫәптә тотолған активтарҙы исемлеккә индер. |
 |`FindAssetById` |`AssetId` менән бер актив балансын табығыҙ. |
 |`FindAssetDefinitionById` |ID менән бер актив билдәләмәһен табығыҙ. |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Бер актив билдәләмәһенең UID сәйәсәттәрен исемлеккә сығарығыҙ. Кәрәк булһа, уларҙы UID буйынса һөҙөгөҙ. Был сәйәсәттәрҙе актив билдәләмәһенең хужаһы ғына уҡый ала. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Активты тотоусыларҙың барыһы өсөн дә UID буйынса мотлаҡ теркәү ғәмәлдәме икәнен актив билдәләмәһенең хужаһына күрһәтегеҙ. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Финанс ойошмаһының талаптарға тап килеүе тураһындағы мәғлүмәтте, йөкмәткеһе асылмаған һылтанма буйынса уның раҫлауын һәм янсыҡтың әле ғәмәлдә булған бәйләнешен уҡығыҙ. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Актив билдәләмәһе, активтың айырым данаһы, ебәреүсе янсыҡ, башҡарыу саҡырыуының хешы һәм күсереүҙең башҡарыу яҙмаһындағы индексы буйынса үҙгәрешһеҙ күсереү квитанцияһын табығыҙ. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Активтың көтөлгән данаһын һәм UID ҡиммәтен күрһәтеп, билдәле бер бәйләнеште раҫлау йәки күсереү өсөн финанс ойошмаһының ағымдағы контексын уҡығыҙ. |
 |`FindNfts` |Список NFTs. |
 |`FindNftsByAccountId` |NFTs исемлеге иҫәбенә эйә. |
 |`FindRwas` |Реаль донъя активтары исемлегендә теркәлгән. |
@@ -77,6 +82,7 @@ Iroha һорауҙар иҫәп-хисап хәлен уҡый, уны үҙгә�
 |`FindAssetEscrowsBySeller` |Һатыусы тарафынан һаҡланған активтарҙы иҫкә алыу. |
 |`FindAssetEscrowsByBuyer` |Һатып алыусы тарафынан һаҡланған активтарҙы иҫкә алыу. |
 |`FindAssetEscrowsByStatus` |Статусы буйынса активтарҙы иҫкә алыу. |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Яҙмалар һаны нуль булғанда ла, активтың бер данаһы өсөн башланғыс хәле билдәләнгән эскроу өлкәһен һәм ундағы бөтә яҙмаларҙы уҡығыҙ. |
 |`FindProofRecordById` |ID менән бер иҫбатлау яҙмаһын табығыҙ. |
 |`FindProofRecords` |Дәлилдәрҙе яҙығыҙ. |
 |`FindProofRecordsByBackend` |Дәлилдәр өсөн иҫбатлау яҙмаларын яҙығыҙ. |
