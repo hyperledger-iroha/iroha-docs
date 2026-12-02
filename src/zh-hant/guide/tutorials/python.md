@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-操作員簽名不授予任何鏈上權限。提案交易需要 `CanProposeRuntimeChangeSet`，已提交的 `runtime_upgrade_policy_v1` 設定其通知期。經背書的提案需要達到已提交的 `runtime_provenance_policy_v1` 所規定的可信簽名者閾值。要對每個提案強制執行背書，還需要啟用經背書的提案指令並限制基線提案。節點只會為其發行版能夠執行的後繼選擇提供證明，且僅在其金鑰屬於委員會成員時才會這樣做。不存在啟用呼叫。到達生效高度時，啟用需要目前整個委員會的有效證明、通知期已滿，以及仍適用於目前選擇、且不會使現行待履行責任落空的受支援轉換；否則該變更集失效。如果節點的發行版無法執行由此產生的選擇，節點會在執行該區塊之前停止。
+操作員簽名不授予任何鏈上權限。提案交易需要 `CanProposeRuntimeChangeSet`，已提交的 `runtime_upgrade_policy_v1` 設定其通知期。經背書的提案需要達到已提交的 `runtime_provenance_policy_v1` 所規定的可信簽名者閾值。要對每個提案強制執行背書，還需要啟用經背書的提案指令並限制基線提案。節點只會為其發行版能夠執行的後繼選擇提供證明，且僅在其金鑰屬於委員會成員時才會這樣做。不存在啟用呼叫。在生效高度的區塊開始時，[啟用檢查](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461)要求目前委員會的所有成員都已提供有效證明，且通知期已滿。變更集必須仍適用於目前的選擇，並採用受支援的轉換。尚未完成的資產託管和 AMX 參與事項必須保留[既有的完成途徑](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628)。若有任何一項檢查未通過，變更集即告失效。如果節點的發行版無法執行由此產生的選擇，節點會在執行該區塊之前停止。
 
 ## 狀態,共識和網路電測 {#status-consensus-and-network-telemetry}
 

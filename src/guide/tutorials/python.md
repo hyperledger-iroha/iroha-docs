@@ -1411,10 +1411,13 @@ specifies. Enforcing endorsements for every proposal also requires
 activating the endorsed proposal instruction and restricting the baseline
 proposal. The node attests only a successor selection that its release
 executes, and only while its key is a committee member. There is no
-activation call. At the effective height, activation requires valid
-attestations from the entire current committee, elapsed notice, and
-supported transitions that still apply to the current selection and
-preserve live obligations; otherwise the change set lapses. A node stops
+activation call. At the start of the effective height, the
+[activation checks](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461)
+require valid attestations from the entire current committee and elapsed
+notice. The change set must still apply to the current selection and use
+supported transitions. Live asset escrows and AMX participations must retain
+their [existing completion paths](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628).
+If any check fails, the change set lapses. A node stops
 before executing the block if its release cannot execute the resulting
 selection.
 

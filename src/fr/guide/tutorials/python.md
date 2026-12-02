@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-La signature de l'opérateur n'accorde aucune autorisation sur la chaîne. La transaction de proposition nécessite `CanProposeRuntimeChangeSet`, et la `runtime_upgrade_policy_v1` validée fixe son préavis. Une proposition approuvée nécessite le seuil de signataires de confiance que spécifie la `runtime_provenance_policy_v1` validée. Imposer des approbations pour chaque proposition exige également d'activer l'instruction de proposition approuvée et de restreindre la proposition de base. Le nœud n'atteste qu'une sélection successeur que sa version exécute, et seulement tant que sa clé est membre du comité. Il n'existe pas d'appel d'activation. À la hauteur effective, l'activation exige des attestations valides de l'ensemble du comité actuel, l'écoulement du préavis et des transitions prises en charge qui s'appliquent toujours à la sélection actuelle et préservent les obligations en cours ; sinon, l'ensemble de modifications devient caduc. Un nœud s'arrête avant d'exécuter le bloc si sa version ne peut pas exécuter la sélection résultante.
+La signature de l'opérateur n'accorde aucune autorisation sur la chaîne. La transaction de proposition nécessite `CanProposeRuntimeChangeSet`, et la `runtime_upgrade_policy_v1` validée fixe son préavis. Une proposition approuvée nécessite le seuil de signataires de confiance que spécifie la `runtime_provenance_policy_v1` validée. Imposer des approbations pour chaque proposition exige également d'activer l'instruction de proposition approuvée et de restreindre la proposition de base. Le nœud n'atteste qu'une sélection successeur que sa version exécute, et seulement tant que sa clé est membre du comité. Il n'existe pas d'appel d'activation. Au début du bloc à la hauteur de prise d’effet, les [vérifications d’activation](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) exigent des attestations valides de tous les membres du comité actuel et l’expiration du préavis. L’ensemble de modifications doit toujours être applicable à la sélection actuelle et utiliser des transitions prises en charge. Les séquestres d’actifs et les participations à AMX encore en cours doivent conserver leurs [voies de finalisation existantes](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628). Si l’une des vérifications échoue, l’ensemble de modifications devient caduc. Un nœud s'arrête avant d'exécuter le bloc si sa version ne peut pas exécuter la sélection résultante.
 
 ## Statut, Consensus et Télémétrie Réseau {#status-consensus-and-network-telemetry}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-オペレーターの署名はオンチェーンの権限を一切付与しません。提案トランザクションには `CanProposeRuntimeChangeSet` が必要で、コミット済みの `runtime_upgrade_policy_v1` がその予告期間を設定します。承認付きの提案には、コミット済みの `runtime_provenance_policy_v1` が指定するしきい値の数の信頼された署名者が必要です。すべての提案に承認を義務付けるには、承認付き提案の命令を有効化し、基本の提案を制限する必要もあります。ノードが証明するのは、自身のリリースが実行できる後継の選択だけであり、それも自身の鍵が委員会のメンバーである間に限られます。有効化のための呼び出しはありません。有効高さにおいて、有効化には、現在の委員会全体からの有効な証明、予告期間の経過、そして現在の選択に引き続き適用でき、進行中の義務を維持するサポート対象の遷移が必要です。これらがそろわない場合、変更セットは失効します。ノードは、結果として得られる選択を自身のリリースで実行できない場合、そのブロックを実行する前に停止します。
+オペレーターの署名はオンチェーンの権限を一切付与しません。提案トランザクションには `CanProposeRuntimeChangeSet` が必要で、コミット済みの `runtime_upgrade_policy_v1` がその予告期間を設定します。承認付きの提案には、コミット済みの `runtime_provenance_policy_v1` が指定するしきい値の数の信頼された署名者が必要です。すべての提案に承認を義務付けるには、承認付き提案の命令を有効化し、基本の提案を制限する必要もあります。ノードが証明するのは、自身のリリースが実行できる後継の選択だけであり、それも自身の鍵が委員会のメンバーである間に限られます。有効化のための呼び出しはありません。変更が有効になる高さのブロックの開始時に、[有効化の検査](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461)で、現在の委員会の全メンバーから有効な証明が得られ、予告期間が経過したことを確認します。変更セットは現在の選択に引き続き適用でき、サポート対象の遷移を使用している必要があります。進行中の資産エスクローと AMX への参加については、[既存の完了経路](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628)を維持する必要があります。いずれかの条件を満たさない場合、変更セットは失効します。ノードは、結果として得られる選択を自身のリリースで実行できない場合、そのブロックを実行する前に停止します。
 
 ## ステータス、コンセンサス、およびネットワークテレメトリ {#status-consensus-and-network-telemetry}
 

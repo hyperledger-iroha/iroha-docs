@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-操作员签名不授予任何链上权限。提案交易需要 `CanProposeRuntimeChangeSet`，已提交的 `runtime_upgrade_policy_v1` 设定其通知期。经背书的提案需要达到已提交的 `runtime_provenance_policy_v1` 所规定的可信签名者阈值。要对每个提案强制执行背书，还需要激活经背书的提案指令并限制基线提案。节点只会为其发行版能够执行的后继选择提供证明，且仅在其密钥属于委员会成员时才会这样做。不存在激活调用。到达生效高度时，激活需要当前整个委员会的有效证明、通知期已满，以及仍适用于当前选择、且不会使现行待履行责任落空的受支持转换；否则该变更集失效。如果节点的发行版无法执行由此产生的选择，节点会在执行该区块之前停止。
+操作员签名不授予任何链上权限。提案交易需要 `CanProposeRuntimeChangeSet`，已提交的 `runtime_upgrade_policy_v1` 设定其通知期。经背书的提案需要达到已提交的 `runtime_provenance_policy_v1` 所规定的可信签名者阈值。要对每个提案强制执行背书，还需要激活经背书的提案指令并限制基线提案。节点只会为其发行版能够执行的后继选择提供证明，且仅在其密钥属于委员会成员时才会这样做。不存在激活调用。在生效高度的区块开始时，[激活检查](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461)要求当前委员会的所有成员都已提供有效证明，且通知期已满。变更集必须仍适用于当前选择，并采用受支持的转换。尚未完成的资产托管和 AMX 参与事项必须保留[现有的完成途径](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628)。如果有任何一项检查未通过，变更集即告失效。如果节点的发行版无法执行由此产生的选择，节点会在执行该区块之前停止。
 
 ## 状态,共识和网络电测 {#status-consensus-and-network-telemetry}
 

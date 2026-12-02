@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-የኦፕሬተሩ ፊርማ ምንም በሰንሰለት ላይ ያለ ፈቃድ አይሰጥም። የሀሳብ ግብይቱ `CanProposeRuntimeChangeSet` ይፈልጋል፤ ኮሚት የተደረገው `runtime_upgrade_policy_v1` ደግሞ የማሳወቂያ ጊዜውን ያዘጋጃል። የተደገፈ ሀሳብ ኮሚት የተደረገው `runtime_provenance_policy_v1` የሚገልጸውን የታመኑ ፈራሚዎች ዝቅተኛ ቁጥር ይፈልጋል። ለእያንዳንዱ ሀሳብ ድጋፎችን ማስፈጸም የተደገፈውን የሀሳብ መመሪያ ማንቃት እና መሠረታዊውን የሀሳብ መመሪያ መገደብንም ይጠይቃል። ኖዱ የሚያረጋግጠው ልቀቱ የሚያስፈጽመውን ተተኪ ምርጫ ብቻ ነው፤ ይህንንም የሚያደርገው ቁልፉ የኮሚቴ አባል እስከሆነ ድረስ ብቻ ነው። የማንቃት ጥሪ የለም። በሚጸናበት ከፍታ ላይ ማንቃት ከመላው የአሁኑ ኮሚቴ የሚመጡ ትክክለኛ ማረጋገጫዎችን፣ ያለፈ የማሳወቂያ ጊዜን እና አሁንም በአሁኑ ምርጫ ላይ የሚተገበሩ እና ቀጥታ ኃላፊነቶችን የሚጠብቁ የሚደገፉ ሽግግሮችን ይጠይቃል፤ አለበለዚያ የለውጥ ስብስቡ ይቋረጣል። ልቀቱ የሚመጣውን ምርጫ ማስፈጸም ካልቻለ ኖዱ ብሎኩን ከማስፈጸሙ በፊት ይቆማል።
+የኦፕሬተሩ ፊርማ ምንም በሰንሰለት ላይ ያለ ፈቃድ አይሰጥም። የሀሳብ ግብይቱ `CanProposeRuntimeChangeSet` ይፈልጋል፤ ኮሚት የተደረገው `runtime_upgrade_policy_v1` ደግሞ የማሳወቂያ ጊዜውን ያዘጋጃል። የተደገፈ ሀሳብ ኮሚት የተደረገው `runtime_provenance_policy_v1` የሚገልጸውን የታመኑ ፈራሚዎች ዝቅተኛ ቁጥር ይፈልጋል። ለእያንዳንዱ ሀሳብ ድጋፎችን ማስፈጸም የተደገፈውን የሀሳብ መመሪያ ማንቃት እና መሠረታዊውን የሀሳብ መመሪያ መገደብንም ይጠይቃል። ኖዱ የሚያረጋግጠው ልቀቱ የሚያስፈጽመውን ተተኪ ምርጫ ብቻ ነው፤ ይህንንም የሚያደርገው ቁልፉ የኮሚቴ አባል እስከሆነ ድረስ ብቻ ነው። የማንቃት ጥሪ የለም። ለውጡ በሚጸናበት ከፍታ የብሎኩ ሂደት ሲጀመር፣ [የማንቃት ፍተሻዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) ከአሁኑ ኮሚቴ አባላት ሁሉ ትክክለኛ ማረጋገጫዎች መገኘታቸውንና የማሳወቂያ ጊዜው ማለፉን ይፈልጋሉ። የለውጥ ስብስቡ አሁንም በአሁኑ ምርጫ ላይ የሚተገበር መሆንና የሚደገፉ ሽግግሮችን መጠቀም አለበት። ለንብረት በአደራ ማስቀመጫ ስምምነቶችና የ AMX ተካፋዮች ላለባቸው ግዴታዎች፣ ገና በሂደት ላይ እስካሉ ድረስ፣ [ነባር የማጠናቀቂያ መንገዶቻቸው](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628) መጠበቅ አለባቸው። ከፍተሻዎቹ አንዱ እንኳ ካልተሳካ የለውጥ ስብስቡ ይቋረጣል። ልቀቱ የሚመጣውን ምርጫ ማስፈጸም ካልቻለ ኖዱ ብሎኩን ከማስፈጸሙ በፊት ይቆማል።
 
 ## ሁኔታ፣ መግባባት እና የአውታረ መረብ ቴሌሜትሪ {#status-consensus-and-network-telemetry}
 

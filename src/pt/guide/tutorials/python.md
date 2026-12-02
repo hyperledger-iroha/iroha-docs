@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-A assinatura do operador não concede nenhuma permissão na cadeia. A transação de proposta precisa de `CanProposeRuntimeChangeSet`, e o `runtime_upgrade_policy_v1` confirmado define seu prazo de aviso. Uma proposta endossada precisa do limite de assinantes confiáveis que o `runtime_provenance_policy_v1` confirmado especifica. Exigir endossos para todas as propostas também requer ativar a instrução de proposta endossada e restringir a proposta de base. O nó atesta apenas uma seleção sucessora que sua versão executa, e somente enquanto sua chave for membro do comitê. Não há chamada de ativação. Na altura efetiva, a ativação exige atestações válidas de todo o comitê atual, o prazo de aviso decorrido e transições suportadas que ainda se apliquem à seleção atual e preservem as obrigações vigentes; caso contrário, o conjunto de alterações caduca. Um nó para antes de executar o bloco se sua versão não puder executar a seleção resultante.
+A assinatura do operador não concede nenhuma permissão na cadeia. A transação de proposta precisa de `CanProposeRuntimeChangeSet`, e o `runtime_upgrade_policy_v1` confirmado define seu prazo de aviso. Uma proposta endossada precisa do limite de assinantes confiáveis que o `runtime_provenance_policy_v1` confirmado especifica. Exigir endossos para todas as propostas também requer ativar a instrução de proposta endossada e restringir a proposta de base. O nó atesta apenas uma seleção sucessora que sua versão executa, e somente enquanto sua chave for membro do comitê. Não há chamada de ativação. No início do bloco na altura efetiva, as [verificações de ativação](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) exigem atestações válidas de todos os membros do comitê atual e que o prazo de aviso tenha decorrido. O conjunto de alterações deve continuar aplicável à seleção atual e usar transições suportadas. Os depósitos de ativos em custódia e as participações em AMX que ainda estejam em aberto devem manter suas [vias de conclusão existentes](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628). Se alguma verificação falhar, o conjunto de alterações caduca. Um nó para antes de executar o bloco se sua versão não puder executar a seleção resultante.
 
 ## Status, Consenso e Telemetria de Rede {#status-consensus-and-network-telemetry}
 

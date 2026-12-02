@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-Operator imzosi zanjirda hech qanday ruxsat bermaydi. Taklif tranzaksiyasi `CanProposeRuntimeChangeSet` ni talab qiladi, uning ogohlantirish muddatini esa qayd etilgan `runtime_upgrade_policy_v1` belgilaydi. Ma’qullangan taklif uchun qayd etilgan `runtime_provenance_policy_v1` ko‘rsatgan ishonchli imzolovchilar chegarasi kerak. Har bir taklif uchun ma’qullashlarni majburiy qilish, shuningdek, ma’qullangan taklif ko‘rsatmasini faollashtirish va bazaviy taklifni cheklashni talab qiladi. Tugun faqat o‘z relizi bajaradigan voris tanlovni va faqat uning kaliti qo‘mita a’zosi bo‘lgan paytdagina attestatsiya qiladi. Faollashtirish chaqiruvi yo‘q. Kuchga kirish balandligida faollashtirish butun joriy qo‘mitadan yaroqli attestatsiyalarni, ogohlantirish muddati o‘tganini hamda joriy tanlovga hali ham taalluqli va amaldagi majburiyatlarni saqlaydigan qo‘llab-quvvatlanadigan o‘tishlarni talab qiladi; aks holda o‘zgarishlar to‘plami bekor bo‘ladi. Agar tugunning relizi natijaviy tanlovni bajara olmasa, tugun blokni bajarishdan oldin to‘xtaydi.
+Operator imzosi zanjirda hech qanday ruxsat bermaydi. Taklif tranzaksiyasi `CanProposeRuntimeChangeSet` ni talab qiladi, uning ogohlantirish muddatini esa qayd etilgan `runtime_upgrade_policy_v1` belgilaydi. Ma’qullangan taklif uchun qayd etilgan `runtime_provenance_policy_v1` ko‘rsatgan ishonchli imzolovchilar chegarasi kerak. Har bir taklif uchun ma’qullashlarni majburiy qilish, shuningdek, ma’qullangan taklif ko‘rsatmasini faollashtirish va bazaviy taklifni cheklashni talab qiladi. Tugun faqat o‘z relizi bajaradigan voris tanlovni va faqat uning kaliti qo‘mita a’zosi bo‘lgan paytdagina attestatsiya qiladi. Faollashtirish chaqiruvi yo‘q. O‘zgarish kuchga kiradigan balandlikning boshida [faollashtirish tekshiruvlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) joriy qo‘mitaning barcha a’zolaridan yaroqli attestatsiyalar olingan bo‘lishini va ogohlantirish muddati o‘tgan bo‘lishini talab qiladi. O‘zgarishlar to‘plamini joriy tanlovga hali ham qo‘llash mumkin bo‘lishi va u qo‘llab-quvvatlanadigan o‘tishlardan foydalanishi kerak. Ochiq aktiv eskroulari va davom etayotgan AMX ishtiroklari uchun [mavjud yakunlash yo‘llari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628) saqlanishi kerak. Tekshiruvlardan birortasi muvaffaqiyatsiz bo‘lsa, o‘zgarishlar to‘plami bekor bo‘ladi. Agar tugunning relizi natijaviy tanlovni bajara olmasa, tugun blokni bajarishdan oldin to‘xtaydi.
 
 ## Status, konsensus va tarmoq telemetriyasi {#status-consensus-and-network-telemetry}
 

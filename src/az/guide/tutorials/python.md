@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-Operator imzası heç bir zəncirdaxili icazə vermir. Təklif əməliyyatı üçün `CanProposeRuntimeChangeSet` lazımdır, təsdiqlənmiş `runtime_upgrade_policy_v1` isə onun xəbərdarlıq müddətini təyin edir. Dəstəklənmiş təklif təsdiqlənmiş `runtime_provenance_policy_v1` siyasətinin müəyyən etdiyi etibarlı imzalayanlar həddini tələb edir. Hər təklif üçün dəstəklərin məcburi tətbiqi həmçinin dəstəklənmiş təklif təlimatının aktivləşdirilməsini və baza təklifinin məhdudlaşdırılmasını tələb edir. Qovşaq yalnız öz buraxılışının icra etdiyi növbəti seçimi və yalnız açarı komitə üzvü olduğu müddətdə attestasiya edir. Aktivləşdirmə çağırışı yoxdur. Qüvvəyə minmə hündürlüyündə aktivləşdirmə bütün cari komitənin etibarlı attestasiyalarını, xəbərdarlıq müddətinin bitməsini və cari seçimə hələ də tətbiq olunan və canlı öhdəlikləri qoruyan dəstəklənən keçidləri tələb edir; əks halda dəyişiklik dəsti qüvvədən düşür. Qovşaq buraxılışı nəticədə yaranan seçimi icra edə bilmirsə, bloku icra etməzdən əvvəl dayanır.
+Operator imzası heç bir zəncirdaxili icazə vermir. Təklif əməliyyatı üçün `CanProposeRuntimeChangeSet` lazımdır, təsdiqlənmiş `runtime_upgrade_policy_v1` isə onun xəbərdarlıq müddətini təyin edir. Dəstəklənmiş təklif təsdiqlənmiş `runtime_provenance_policy_v1` siyasətinin müəyyən etdiyi etibarlı imzalayanlar həddini tələb edir. Hər təklif üçün dəstəklərin məcburi tətbiqi həmçinin dəstəklənmiş təklif təlimatının aktivləşdirilməsini və baza təklifinin məhdudlaşdırılmasını tələb edir. Qovşaq yalnız öz buraxılışının icra etdiyi növbəti seçimi və yalnız açarı komitə üzvü olduğu müddətdə attestasiya edir. Aktivləşdirmə çağırışı yoxdur. Qüvvəyə minmə hündürlüyünün əvvəlində [aktivləşdirmə yoxlamaları](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) cari komitənin bütün üzvlərinin etibarlı attestasiyalarını və xəbərdarlıq müddətinin bitməsini tələb edir. Dəyişiklik dəsti cari seçimə hələ də tətbiq oluna bilməli və dəstəklənən keçidlərdən istifadə etməlidir. Açıq aktiv eskrouları və davam edən AMX iştirakları üçün [mövcud tamamlama yolları](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628) qorunmalıdır. Yoxlamalardan hər hansı biri uğursuz olarsa, dəyişiklik dəsti qüvvədən düşür. Qovşaq buraxılışı nəticədə yaranan seçimi icra edə bilmirsə, bloku icra etməzdən əvvəl dayanır.
 
 ## Status, Konsensus və Şəbəkə Telemetriyası {#status-consensus-and-network-telemetry}
 

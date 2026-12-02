@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-חתימת המפעיל אינה מעניקה שום הרשאה על השרשרת. עסקת ההצעה זקוקה ל־`CanProposeRuntimeChangeSet`, ו־`runtime_upgrade_policy_v1` שנרשמה בשרשרת קובעת את תקופת ההודעה המוקדמת שלה. הצעה בעלת תמיכה זקוקה לסף החותמים המהימנים ש־`runtime_provenance_policy_v1` שנרשמה בשרשרת מגדירה. אכיפת תמיכות לכל הצעה מחייבת גם הפעלה של הוראת ההצעה בעלת התמיכה והגבלה של הצעת הבסיס. הצומת מעיד רק על בחירת המשך שהגרסה שלו מבצעת, ורק כל עוד המפתח שלו חבר בוועדה. אין קריאת הפעלה. בגובה הכניסה לתוקף, ההפעלה מחייבת עדויות תקפות מכל הוועדה הנוכחית, חלוף תקופת ההודעה המוקדמת ומעברים נתמכים שעדיין חלים על הבחירה הנוכחית ושומרים על חובות פעילות; אחרת ערכת השינויים פוקעת. צומת נעצר לפני ביצוע הבלוק אם הגרסה שלו אינה יכולה לבצע את הבחירה המתקבלת.
+חתימת המפעיל אינה מעניקה שום הרשאה על השרשרת. עסקת ההצעה זקוקה ל־`CanProposeRuntimeChangeSet`, ו־`runtime_upgrade_policy_v1` שנרשמה בשרשרת קובעת את תקופת ההודעה המוקדמת שלה. הצעה בעלת תמיכה זקוקה לסף החותמים המהימנים ש־`runtime_provenance_policy_v1` שנרשמה בשרשרת מגדירה. אכיפת תמיכות לכל הצעה מחייבת גם הפעלה של הוראת ההצעה בעלת התמיכה והגבלה של הצעת הבסיס. הצומת מעיד רק על בחירת המשך שהגרסה שלו מבצעת, ורק כל עוד המפתח שלו חבר בוועדה. אין קריאת הפעלה. בתחילת הבלוק בגובה הכניסה לתוקף, [בדיקות ההפעלה](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) דורשות עדויות תקפות מכל חברי הוועדה הנוכחית ושתקופת ההודעה המוקדמת תסתיים. ערכת השינויים חייבת עדיין לחול על הבחירה הנוכחית ולהשתמש במעברים נתמכים. עבור הסדרי נאמנות פעילים לנכסים והשתתפויות פעילות בפרוטוקול AMX, חייבים להישמר [מסלולי ההשלמה הקיימים](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628). אם אחת הבדיקות נכשלת, ערכת השינויים פוקעת. צומת נעצר לפני ביצוע הבלוק אם הגרסה שלו אינה יכולה לבצע את הבחירה המתקבלת.
 
 ## מצב, הסכמה וטלמטריה של הרשת {#status-consensus-and-network-telemetry}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 641f0434a8f213ba2170c024cce27cdc4241f2795b2d4618b16a9d1bcca9b229
+translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -1270,7 +1270,7 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-La firma del operador no otorga ningún permiso en cadena. La transacción de propuesta necesita `CanProposeRuntimeChangeSet`, y el `runtime_upgrade_policy_v1` confirmado establece su plazo de aviso. Una propuesta respaldada necesita el umbral de firmantes de confianza que especifica el `runtime_provenance_policy_v1` confirmado. Exigir respaldos para cada propuesta también requiere activar la instrucción de propuesta respaldada y restringir la propuesta de base. El nodo solo atestigua una selección sucesora que su versión ejecuta, y solo mientras su clave sea miembro del comité. No existe ninguna llamada de activación. En la altura efectiva, la activación requiere atestaciones válidas de todo el comité actual, que haya transcurrido el plazo de aviso y transiciones admitidas que sigan aplicándose a la selección actual y preserven las obligaciones vigentes; de lo contrario, el conjunto de cambios caduca. Un nodo se detiene antes de ejecutar el bloque si su versión no puede ejecutar la selección resultante.
+La firma del operador no otorga ningún permiso en cadena. La transacción de propuesta necesita `CanProposeRuntimeChangeSet`, y el `runtime_upgrade_policy_v1` confirmado establece su plazo de aviso. Una propuesta respaldada necesita el umbral de firmantes de confianza que especifica el `runtime_provenance_policy_v1` confirmado. Exigir respaldos para cada propuesta también requiere activar la instrucción de propuesta respaldada y restringir la propuesta de base. El nodo solo atestigua una selección sucesora que su versión ejecuta, y solo mientras su clave sea miembro del comité. No existe ninguna llamada de activación. Al comenzar el bloque a la altura efectiva, las [comprobaciones de activación](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) exigen atestaciones válidas de todos los miembros del comité actual y que haya transcurrido el plazo de aviso. El conjunto de cambios debe seguir siendo aplicable a la selección actual y utilizar transiciones admitidas. Las custodias de activos y las participaciones en AMX que sigan abiertas deben conservar sus [vías de finalización existentes](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628). Si falla alguna comprobación, el conjunto de cambios caduca. Un nodo se detiene antes de ejecutar el bloque si su versión no puede ejecutar la selección resultante.
 
 ## Estado, Consenso y Telemetría de Red {#status-consensus-and-network-telemetry}
 
