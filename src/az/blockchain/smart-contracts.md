@@ -1,11 +1,10 @@
 ---
 translation_locale: az
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 4281cb307762443c85b67659310da69f1f1ea5b99926bad43b90abe36e87075e
+translation_source_hash: 8e9ef953467e1566f5fdac4714aabcea1189a3caebda11ed2f5104fcba53cbe1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
 ---
-
 # Ağıllı Müqavilələr {#smart-contracts}
 
 Iroha əməliyyatları `Executable` yükləri icra edir. Mövcud məlumat modeli dəstəkləyir:
@@ -17,7 +16,48 @@ Iroha əməliyyatları `Executable` yükləri icra edir. Mövcud məlumat modeli
 
 Kotodama Iroha-ün yüksək səviyyəli ağıllı müqavilə dilidir. Bir `.ko` mənbə faylı deterministik IVM baytkoduna tərtib olunur və ənənəvi olaraq yerləşdirmə üçün `.to` artefaktı kimi saxlanılır. Kotodama yalnız IVM-ə yönəlib. O, RISC-V və ya WebAssembly-ə yönəlmir.
 
+Hər kompilyator diaqnostikasının sabit kodu var və bu kodlar [Kotodama diaqnostikası](/az/reference/kotodama-diagnostics.md) arayışında izah olunur.
+
 İlk buraxılış yalnız ABI versiya 1-i dəstəkləyir. Syscall və pointer-ABI siyasəti qəbul və icra tərəfindən tətbiq olunan bir şərtsiz V1 müqaviləsidir; alternativ proqram icra mühiti rejimi yoxdur.
+
+## Qeydlərlə işləmək {#working-with-records}
+
+Hər saxlanılan obyekti bir qeyddə saxlayın. Onu bir dəfə `var` bağlamasına oxuyun, sahələrini yeniləyin və qeydi açıq şəkildə geri yazın.
+
+```kotodama
+seiyaku Counters {
+    permission CounterAdmin;
+
+    struct Counter {
+        int value,
+    }
+
+    state StateMap<Name, Counter> Values;
+    error enum CounterError {
+        Missing = 1,
+        AlreadyExists = 2,
+    }
+
+    const int STEP = 1;
+
+    fn add(int current, int step) -> int {
+        return current + step;
+    }
+
+    kotoage fn create(Name id) authorize(CounterAdmin) {
+        require(!Values.contains(key: id), CounterError::AlreadyExists);
+        Values[id] = Counter { value: 0 };
+    }
+
+    kotoage fn increment(Name id) authorize(CounterAdmin) {
+        var counter = Values.get(key: id).expect(CounterError::Missing);
+        counter.value = add(current: counter.value, step: STEP);
+        Values[id] = counter;
+    }
+}
+```
+
+`expect(CounterError::Missing)` çatışmayan dəyəri həmin xəta ilə rədd edir. Xəritə elementinin sahəsinə yerində dəyər mənimsədilə bilməz, buna görə də `Values[id].value = ...` rədd edilir; əvəzində qeydi kopyalayın, dəyişin və saxlayın. Nüsxə səviyyəli `CounterAdmin` icazəsi hər iki yazmanı qoruyur. Cari hesab sahibi və ya məhz həmin icazənin sahibi onu çağıranlara `CanUseContractPermission` kimi, yerləşdirilmiş `contract` ünvanı və `permission: "CounterAdmin"` ilə verə bilər.
 
 ## Ağıllı Müqavilələrdən Nə Zaman İstifadə Etməli {#when-to-use-smart-contracts}
 
@@ -45,23 +85,39 @@ Kotodama Iroha-ün yüksək səviyyəli ağıllı müqavilə dilidir. Bir `.ko` 
 
 Sübut örtüyü icra edilmiş baytkodla bağlayır. Proqram təminatı işləmə iş axını siyasətindən asılı olaraq, yoxlayıcılar sübutu təsdiqləyə və əlavə təhlükəsizlik yoxlaması kimi icranı yenidən işlədə bilərlər.
 
+## IVM sistem çağırışları {#ivm-syscalls}
+
+IVM baytkodu nömrələnmiş sistem çağırışları vasitəsilə ev sahibi mühitə müraciət edir. Aşağıdakı ABI 1-ci versiyasının sistem çağırışları Iroha-nın sabitlənmiş mənbə kodundan yaradılıb.
+
+::: details ABI 1-ci versiyasının sistem çağırışları
+
+```generated-reference
+ivm-syscalls
+```
+
+:::
+
 ## Yerinə yetirilmiş müqavilə çağırışları {#deployed-contract-calls}
 
 `Executable::ContractCall` ünvan vasitəsilə yerləşdirilmiş kontrakt nümunəsini çağırır. Bu, kontrakt kodu ayrıca qeydiyyatdan keçdikdə və əməliyyatların hər dəfə bayt kodunu daşımaq əvəzinə ona istinadla çağırması lazım olduqda istifadə edilir.
 
 ## Müqavilə Həyat Dövrü və Sahiblik {#contract-lifecycle-and-ownership}
 
-Hər yerləşdirilmiş ünvan `ContractLifecycleControlV1` qeydi saxlayır, hətta müqavilə aktiv olmadıqda da. Qeyd dəyişməz ilk yerləşdirmə mənşəyini, hazırkı və gözləyən sahibini, istənilən ləğv edilə bilən Parlament təyinini, aktiv kodun kriptoqrafik yoxlama məxrişini, sıfır olmayan müqayisə-və-əvəzləmə reviziyasını ehtiva edir. və hər hansı saxlanılan təcili saxlanma. Birbaşa yerləşdirmə yerləşdirən hesabı qeyd edir. Parlament yerləşdirməsi isə təklif edən şəxsini, təklif-məzmun ID-sini və uğurlu idarəetmə cəhdinin ID-sini qeyd edir.
+Hər yerləşdirilmiş ünvan, müqavilə qeyri-aktiv olduğu müddət də daxil olmaqla, `ContractLifecycleControlV1` qeydini saxlayır. Qeyd dəyişməz ilk yerləşdirmə mənşəyini, cari və gözləmədə olan sahibi, Parlamentə edilmiş istənilən geri götürülə bilən səlahiyyət həvaləsini, aktiv kod heşini, sıfırdan fərqli müqayisə-və-əvəzləmə reviziyasını və istənilən saxlanılan təcili dayandırmanı ehtiva edir. Birbaşa yerləşdirmə yerləşdirən hesabı sahib edir və onu yerləşdirmə mənşəyi kimi qeyd edir. Parlament yerləşdirməsi Parlamenti sahib edir və onun təklifçisini, təklif məzmunu ID-sini və uğurlu idarəetmə cəhdi ID-sini mənşə kimi qeyd edir.
 
-Həyat dövrünün sahibi ya bir hesab, ya da Parlamentdir. Hesab sahibliyi dəyişiklikləri üçün ayrıca təklif və qəbul istifadə olunur; təklifi qəbul etmək hər hansı bir Parlament səlahiyyətini ləğv edir. Hesab sahibi Parlamentin müqaviləni aktivləşdirməsinə və ya deaktiv etməsinə icazə verə bilər, sonra isə həmin səlahiyyətin verilməsini ləğv edə bilər, lakin səlahiyyətin verilməsi heç vaxt Parlamentin mülkiyyəti köçürməsinə imkan vermir. Parlamentin mülkiyyətində olan dəyişikliklər və Parlamentin qəbul edilməsilə bağlı qərarlar sertifikatlaşdırılmış idarəetmə təsirləri vasitəsilə həyata keçirilir.
+Qorunan ad sahəsinə xam yerləşdirmə rədd edilir. Oradakı ünvanlar yalnız sertifikatlaşdırılmış Parlament yerləşdirmə yolu ilə yaradılır.
+
+Həyat dövrü sahibi ya bir hesab, ya da Parlamentdir. Hesab sahibi `OfferContractOwnership` istifadə edir və təklifi `CancelContractOwnershipOffer` ilə geri götürə bilər. Parlament sahibi sertifikatlaşdırılmış `OfferOwnership` və `CancelOwnershipOffer` hərəkətlərindən istifadə edir. Gözləmədə olan hesab `AcceptContractOwnership` ilə qəbul edir, gözləmədə olan Parlament isə sertifikatlaşdırılmış `AcceptParliamentOwnership` vasitəsilə qəbul edir. Təklifin qəbulu Parlamentə edilmiş istənilən səlahiyyət həvaləsini ləğv edir. Hesab müqaviləyə sahib olduğu və ya açıq təklifdə gözləmədə olan sahib olduğu müddətdə qeydiyyatdan çıxarıla bilməz.
+
+Hesab sahibi Parlamentə müqaviləni aktivləşdirməyə və ya deaktiv etməyə icazə verə, sonra isə bu səlahiyyət həvaləsini geri götürə bilər, lakin həvalə heç vaxt Parlamentə sahibliyi ötürməyə və ya həvaləni dəyişməyə imkan vermir. Parlamentə məxsus dəyişikliklər və Parlamentin qəbulu sertifikatlaşdırılmış idarəetmə effektləri vasitəsilə həyata keçirilir.
 
 Xam `ActivateContractInstance` və `DeactivateContractInstance` təlimatlar yalnız cari hesab sahibinə mövcuddur. Onlar qeydiyyatın dəqiq `expected_revision`-ni daşımalıdır; köhnəlmiş və ya sıfır dəyişikliklər bağlanır. Xam aktivləşdirmə həyat dövrü qeydiyyatı yarada bilməz və `active_code_hash`-ü dəyişmədən əvvəl qeydiyyatdan keçmiş artefaktı, texniki manifesti və ABI-ü təsdiqləyir. Deaktivasiya aktiv kod kriptoqrafik xəşini təmizləyir, lakin sahibliyi və mənşəyi saxlayır. Hər uğurlu həyat dövrü keçidi yeniləməni irəli aparır və tam son vəziyyəti yayımlayır.
 
 Aktivasiya həmçinin birinci mərhələdə manifestdə elan edilmiş həyat dövrü kirayəçisini mərhələləndirə bilər. Texniki manifesti `EntryPointKind::Hajimari` giriş nöqtəsi (`hajimari`/`始まり`) olan birinci aktivasiya `Hajimari`-ü mərhələləndirir. Aktiv ünvanın texniki manifestində `EntryPointKind::Kaizen` giriş nöqtəsi (`kaizen`/`改善`) olan koda yenidən bağlanması `Kaizen` mərhələlərini əhatə edir. Bağlama dərhal dəyişir, amma müqavilə hazır deyil: Hər bir `Kotoage` və `View` texniki çağırış, dəqiq mərhələli tutacaq uğur qazanana qədər rədd edilir. Tutacaq gözləyərkən başqa bir aktivləşdirmə də rədd edilir.
 
-Eyni müqavilə ünvanında və yeni kod kriptoqrafik xəşi ilə mərhələli hook-u `Executable::ContractCall` ilə çağırın, dəqiq `hajimari` və ya `kaizen` giriş nöqtəsini və onun texniki manifestində bəyan edilmiş arqumentləri istifadə edərək. Proqram təminatı icra mühiti ünvan və seçici ilə məhdudlaşdırılmış `CanInvokeContractEntrypoint` icazəni təmin edir; icazəni tələb edən müştərilər həmin icazəni yaratmamalı və verməməlidir. Gözləmə markerində işləmə vaxtında yaradılan, deterministik `transition_id` və yeni `code_hash` var; `Kaizen` markerində də `previous_code_hash` var. Müştərilər `transition_id`-i hesablamır və göndərmir. Uğurlu bir hook markeri atomik şəkildə istehlak edir, uğursuz hook isə onu daha sonra yenidən cəhd üçün gözləmə vəziyyətində saxlayır.
+Hazırlanmış qarmağı eyni müqavilə ünvanında və yeni kod heşi ilə `Executable::ContractCall` vasitəsilə, məhz `hajimari` və ya `kaizen` giriş nöqtəsindən və onun manifestində elan edilmiş arqumentlərdən istifadə edərək çağırın. Çağıran həmin qarmaq üçün ünvan və selektorla məhdudlaşan `CanInvokeContractEntrypoint` icazəsinə malik olmalıdır; təkcə sahiblik çağırışa icazə vermir. Onu cari həyat dövrü hesab sahibi, məhz həmin icazənin sahibi, ağıllı müqavilə kodu meneceri və ya genezis verə bilər. Gözləmədə olan marker icra mühitinin yaratdığı deterministik `transition_id` və yeni `code_hash` ehtiva edir; `Kaizen` markeri həmçinin `previous_code_hash` ehtiva edir. Müştərilər `transition_id`-ni nə hesablayır, nə də təqdim edir. Uğurlu qarmaq markeri atomar şəkildə istehlak edir, uğursuz qarmaq isə onu sonrakı təkrar cəhd üçün gözləmədə saxlayır.
 
-Təcili səviyyəli Parlament təklifi, cari reviziya, kod kriptoqrafik xəş və sıfır olmayan hadisə kriptoqrafik xülasə dəyərini bağladıqda ən çox 3,600 blok müddətinə bir dayandırma tətbiq edə bilər. Texniki çağırışlar, tətbiq hündürlüyündən etibarən, lakin sona çatma hündürlüyü daxil edilmədən bloklanır. Müddət başa çatması icranı bərpa edir, lakin saxlanmanı silmir. Sertifikatlaşdırılmış `CompleteEmergencyHoldRetrospective` əməliyyatı daha sonra dəqiq saxlanma ID-lərini və kriptoqrafik xülasə dəyərini eləcə də qeydin ləğv edilməsindən əvvəl sıfır olmayan bir tapıntı kökünü bağlamalıdır; həmin retrospektiv hələ də tamamlanmamış qalarkən başqa bir saxlanma tətbiq oluna bilməz.
+Təcili səviyyəli Parlament təklifi cari reviziyanı, kod heşini və sıfırdan fərqli insident xülasəsini bağladıqda ən çox 3,600 blok müddətinə dayandırma tətbiq edə bilər. Onun Siyasət Münsiflər Heyəti sertifikatı ilkin yerlərin ən azı üçdə ikisindən lehinə səslər tələb edir. Dayandırma kodu, sahibliyi və ya səlahiyyət həvaləsini dəyişmir. Birbaşa və tətikləyici əsaslı çağırışlar tətbiq hündürlüyündən bitmə hündürlüyünədək, sonuncu daxil olmamaqla, bloklanır. Müddətin bitməsi icranı bərpa edir, lakin dayandırmanı silmir. Qeyd təmizlənməzdən əvvəl sertifikatlaşdırılmış `CompleteEmergencyHoldRetrospective` hərəkəti sonradan dəqiq dayandırma ID-lərini və xülasəni, həmçinin sıfırdan fərqli nəticələr kökünü bağlamalıdır; həmin retrospektiv tamamlanmamış qaldıqca başqa dayandırma tətbiq edilə bilməz.
 
 Tətbiq API aktiv olduqda, saxlanılmış vəziyyəti `GET /v1/gov/contracts/{contract_address}` ilə oxuyun. Onun `found` sahəsi bir həyat dövrü qeydinin mövcud olduğunu göstərir, cari ünvanın aktiv kodu olduğu anlamına gəlmir.
 

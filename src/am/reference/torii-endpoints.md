@@ -1,45 +1,44 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
-# Torii API የመጨረሻ ነጥቦች {#torii-endpoints}
+# Torii የመጨረሻ ነጥቦች {#torii-endpoints}
 
 Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝገቡ ጋር የሚገናኙ APIs እና የኦፕሬተር መጨረሻ ነጥቦችን ያቀርባል።
 
 አሁን ያሉት የፕሮቶኮል ህጎች -
 
 - ነጠላ ፕሮቶኮል-መደበኛ ሁለትዮሽ ቅርጸት Norito ነው።
-- ብዙ API የመጨረሻ ነጥቦችም ይደግፋሉ JSON ሲልኩ `Accept: application/json`
+- ሁለቱንም ውክልናዎች የሚያቀርቡ የመገናኛ ነጥቦች ጥያቄው የ`Accept` ራስጌ ከሌለው ወይም ዜሮ ያልሆነ ጥራት ያላቸው `*/*` ወይም `application/*` ክልሎች ብቻ ካሉት በJSON ይመልሳሉ፤ ለNorito `Accept: application/x-norito` ይላኩ
 - መለኪያዎች በፕሮሜቲየስ ቅርጸት ይጋለጣሉ
 
 ለቅርጸት ዝርዝሮች፣ የይዘት ድርድር፣ የአቀማመጥ ባንዲራዎች፣ የመርሃግብር ምስጠራ ሃሽ እና Norito RPC መመሪያ [Norito ማጣቀሻ](/am/reference/norito.md) ይመልከቱ።
 
-## የተለመዱ API የመጨረሻ ነጥቦች {#common-endpoints}
+## የተለመዱ የመጨረሻ ነጥቦች {#common-endpoints}
 
-|API የመጨረሻ ነጥብ|አቀራረብ|ዓላማ|
+|የመጨረሻ ነጥብ|አቀራረብ|ዓላማ|
 | -------------------------------- | -------------- | ---------------------------------------------------------------- |
 |`POST /v1/pipeline/transactions`|Norito|የተፈረመ ግብይት ያስገቡ|
 |`POST /v1/query`|Norito|የተፈረመ ጥያቄ ያስገቡ|
 |`GET /v1/events/ws`|WebSocket|ለክስተት ዥረቶች ይመዝገቡ|
 |`GET /v1/events/sse`|SSE|በ SSE ላይ ለክስተት ዥረቶች ይመዝገቡ|
 |`GET /v1/blocks/stream`|WebSocket|በዥረት መልቀቅ የተጠናቀቁ ብሎኮች|
-|`GET /v1/peers`|JSON|የአውታረ መረብ አቻ ዝርዝር በ Torii ተጋልጧል|
+|`GET /v1/peers`|JSON|በመስመር ላይ ያሉ የአቻ መታወቂያዎች፤ የኦፕሬተር ጥያቄ ፊርማ ይፈልጋል|
 |`GET /livez`|ጽሑፍ|ሂደት-ብቻ ሕያውነት; የፕሮቶኮል ዝግጁነትን አያመለክትም|
-|`GET /readyz`|JSON|የግዴታ ከመስመር ውጭ የገንዘብ ቼኮችን ጨምሮ የተሟላ የኖድ ዝግጁነት|
-|`GET /health`|JSON|የዝግጁነት ምርመራ ከተመሳሳይ ከመስመር ውጭ-ጥሬ ገንዘብ የማይለዋወጥ|
-|`GET /v1/api/version`|ጽሑፍ|የአሁኑ የብሎክ-ራስጌ ስሪት|
-|`GET /status`|Norito ወይም JSON|የከፍተኛ ደረጃ የምርመራ ሁኔታ; ይጠይቁ JSON በግልፅ|
-|`GET /metrics`|ፕሮሜቲየስ|ፕሮሜቲየስ መቧጨር API የመጨረሻ ነጥብ|
+| `GET /readyz` | ጽሑፍ | የመግባባት መቀበል እና የbeacon ጥበቃ ሲገኙ ዝግጁ ነው፤ በአደጋ ጊዜ Fast ጅምር ወቅት ወይም የተዋቀረ ISO 20022 ድልድይ የኦዲት መዝገቦችን በቋሚነት ማስቀመጥ በማይችልበት ጊዜ `503` |
+| `GET /health` | ጽሑፍ | የTorii ሕያውነት፤ `Healthy` ይመልሳል |
+|`GET /v1/api/version`|ጽሑፍ|ቀኖናዊ የተፈረመ-ብሎክ የማስተላለፊያ ቅርጸት ስሪት፤ ከgenesis በፊት `503`|
+| `GET /status` | Norito ወይም JSON | የከፍተኛ ደረጃ የምርመራ ሁኔታ |
+| `GET /metrics` | Prometheus | የPrometheus መለኪያ ሰብሳቢ መገናኛ ነጥብ |
 |`GET /v1/schema`|JSON|የውሂብ-ሞዴል መርሃግብር ነጥብ-በ-ጊዜ ውሂብ እይታ ሲነቃ በኖድ ያገለግላል|
-|`GET /openapi.json`|JSON|OpenAPI ሰነድ ለ ገባሪ Torii HTTP መንገዶች|
+|`GET /openapi.json`|JSON|በማከማቻው ውስጥ የተቀመጠ OpenAPI ውል፣ ወደዚህ ግንባታ የካታሎግ መንገዶች የተከረከመ|
 |`GET /v1/parameters`|JSON|የኖድ መለኪያ ነጥብ-በጊዜ ውሂብ እይታ|
 |`GET /v1/node/capabilities`|JSON|የኖድ ችሎታ እና የውሂብ-ሞዴል ሜታዳታ|
 |`GET /v1/time/now`|JSON|ኖድ የአካባቢ ስርዓት ሰዓት ነጥብ-በ-ጊዜ ውሂብ view|
-|`GET /v1/time/status`|JSON|የጊዜ ማመሳሰል ሁኔታ|
+|`GET /v1/time/status`|JSON|የጊዜ ማመሳሰል ሁኔታ፤ የኦፕሬተር ጥያቄ ፊርማ ይፈልጋል|
 
 ለ SSE ጥያቄ፣ ቤተኛ ዥረቱን እና የተተየበ ተተኪ አማራጩን ያስተዋውቁ -
 
@@ -49,7 +48,7 @@ Accept: text/event-stream, application/json
 
 Torii በመጀመሪያ በጥያቄው ንብርብር ላይ የ JSON ወይም Norito ውክልና ይደራደራል፣ ከዚያም ቤተኛ `text/event-stream` ምላሽን ያረጋግጣል። ስለዚህ `text/event-stream` ብቻ መላክ በ `406` ውድቅ ይደረጋል; [የዥረት-ክስተቶች የተግባር መመሪያ](/am/cookbook/stream-events.md) ሙሉውን ራስጌ ይጠቀማል.
 
-`/openapi.json` በመርሃግብሩ ውስጥ ለተወከሉት መንገዶች የመነጨ ውል እንጂ የተሟላ የአሠራር-መመርመሪያ ክምችት አይደለም።. አሁን ያለው ሰነድ `/livez` እና `/readyz`ን ይተዋል፣ እና የእሱ `/health` መግለጫው የዝግጁነት ተቆጣጣሪውን ሊዘገይ ይችላል። የመስመር ደንበኞችን ከቀጥታ ሰነዱ ያመነጩ፣ ነገር ግን ሕያውነትን እና ዝግጁነትን በቀጥታ በሩጫ ኖድ እና በተሰኩ ተቆጣጣሪዎች ላይ ያረጋግጡ። ትክክለኛው ወለል አሁንም በግንባታ ባህሪያት ላይ የተመሰረተ ነው እና የሶፍትዌር ማስፈጸሚያ አካባቢ ውቅር። ያንን የቀጥታ ሰነድ ለመጫን፣ JSON መንገዶችን ለመፈተሽ፣ curl ጥያቄዎችን ለመቅዳት እና የደንበኛ ኮድ አሁን ካለው እቅድ ለማመንጨት [Torii API ኮንሶል](/am/reference/torii-api-console.md)ን ይጠቀሙ።
+`/openapi.json` ለOpenAPI ትንበያ ምልክት ለተደረገባቸው የካታሎግ መንገዶች በማከማቻው ውስጥ የተቀመጠ ውል ነው። `/livez`፣ `/health` እና `/readyz`ን ያካትታል። ከዒላማ ኖድዎ ከሚቀርበው ሰነድ የመንገድ ደንበኞችን ያመነጩ፣ ምርመራዎቹንም በቀጥታ ያረጋግጡ። ትክክለኛው የበይነገጽ ወሰን በግንባታ ባህሪያትና በሥራ ጊዜ ውቅር ይወሰናል። ያንን የቀጥታ ሰነድ ለመጫን፣ የJSON መንገዶችን ለመሞከር፣ የcurl ጥያቄዎችን ለመቅዳትና ከአሁኑ ስኪማ የደንበኛ ኮድ ለማመንጨት [የTorii API ኮንሶል](/am/reference/torii-api-console.md) ይጠቀሙ።
 
 እያንዳንዱ በካታሎግ የተደገፈ OpenAPI ክዋኔ `x-iroha-route-auth` ነገርን ያካትታል። በካታሎግ የተደገፉ MCP መሳሪያዎች ከ `_meta["iroha/routeAuth"]` ጋር ተመሳሳይ ውል ያጋልጣሉ። ሁለቱም ትንበያዎች `schemaVersion`፣ `stableRouteId`፣ `authentication` እና `admission` ይይዛሉ። ስሪት `1`ን እንደ ትክክለኛ ውል ይያዙት የማረጋገጫ ወይም የመግቢያ መለያዎቹ እንዴት መተርጎም እንዳለባቸው ከመገመት ይልቅ የማይደገፍ `schemaVersion` ውድቅ ያድርጉ። የመንገዱ ሜታዳታ የጥያቄውን ወሰን ይገልጻል; በዚያ ድንበር የሚፈለጉትን ምስክርነቶች አይተካም.
 
@@ -83,19 +82,18 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-ይፋዊ የቴስትኔት መስመር `502` ከተመለሰ፣ ጊዜው ካለፈ ወይም የሳቹሬትድ ወረፋን ሪፖርት ካደረገ፣ እንደ API የመጨረሻ ነጥብ ተገኝነት ችግር አድርገው ይያዙት እና የደንበኛ ኮድዎን ከማረምዎ በፊት በኋላ እንደገና ይሞክሩ።
+ይፋዊ የቴስትኔት መስመር `502` ከተመለሰ፣ ጊዜው ካለፈ ወይም የሳቹሬትድ ወረፋን ሪፖርት ካደረገ፣ እንደ የመጨረሻ ነጥብ ተገኝነት ችግር አድርገው ይያዙት እና የደንበኛ ኮድዎን ከማረምዎ በፊት በኋላ እንደገና ይሞክሩ።
 
-## የጋራ መግባባት እና የሶፍትዌር ማስፈጸሚያ አካባቢ API የመጨረሻ ነጥቦች {#consensus-and-runtime-endpoints}
+## የጋራ መግባባት እና የሶፍትዌር ማስፈጸሚያ አካባቢ የመጨረሻ ነጥቦች {#consensus-and-runtime-endpoints}
 
-ከታች ያለው እያንዳንዱ Sumeragi መንገድ የኦፕሬተሩን ጥያቄ ፊርማ ይፈልጋል። ሁኔታው፣ ምርመራው፣ ዥረቱ፣ መሪው፣ ቁልፍ፣ QC እና የመለኪያ መስመሮች እንዲሁ በቴሌሜትሪ የነቃ ግንባታ ያስፈልጋቸዋል።
+ከታች ያለ እያንዳንዱ የSumeragi መንገድ የኦፕሬተር ጥያቄ ፊርማ ይፈልጋል። የሁኔታ፣ የምርመራ፣ የዥረት፣ የመስመር፣ የቁልፍና የመለኪያ መንገዶች በተጨማሪ ቴሌሜትሪ የነቃበት ግንባታ ይፈልጋሉ። የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻያ፣ የልቀት እና የአደጋ መገደብ መንገዶችም የኦፕሬተር ጥያቄ ፊርማ ይፈልጋሉ፤ `GET /v1/runtime/abi/active` እና `GET /v1/runtime/metrics` ነጠላ ፕሮቶኮል-መደበኛ የመለያ ጥያቄ ፊርማ ይፈልጋሉ፣ `GET /v1/runtime/abi/hash` ደግሞ ለሁሉም ክፍት ነው።
 
-|API የመጨረሻ ነጥብ|አቀራረብ|ዓላማ|
+|የመጨረሻ ነጥብ|አቀራረብ|ዓላማ|
 | ----------------------------------------- | -------------- | ------------------------------------------------------- |
 |`GET /v1/sumeragi/status`|Norito ወይም JSON|ባለስልጣን መቀነስ-ባለቤትነት ስምምነት ሁኔታ|
 |`GET /v1/sumeragi/diagnostics`|JSON|ስልጣን የሌለው የሶፍትዌር ማቀነባበሪያ የስራ ፍሰት፣ ወረፋ እና የማስፈጸሚያ መስመር ምርመራዎች|
 |`GET /v1/sumeragi/status/sse`|SSE|ቀጣይነት ያለው ስልጣን ያለው የጋራ መግባባት ሁኔታ ዥረት|
-|`GET /v1/sumeragi/leader`|JSON|የአሁኑ መሪ መረጃ|
-|`GET /v1/sumeragi/qc`|Norito ወይም JSON|ከፍተኛ እና የተቆለፈ የምልአተ ጉባኤ የምስክር ወረቀት ነጥብ-በ-ጊዜ የውሂብ እይታዎች|
+| `GET /v1/sumeragi/lanes` | Norito ወይም JSON | commit የተደረጉ የዓለም አቀፍ ሰንሰለት መስመሮች እና የዚህ ኖድ የመስመር ኢንስታንስ ሁኔታ |
 |`GET /v1/sumeragi/consensus-keys`|JSON|ንቁ የጋራ መግባባት ቁልፎች|
 |`GET /v1/sumeragi/bls-keys`|JSON|ንቁ BLS የጋራ ስምምነት ቁልፎች|
 |`GET /v1/sumeragi/params`|JSON|የአሁኑ በሰንሰለት ላይ Sumeragi መለኪያዎች|
@@ -104,16 +102,20 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active`|JSON|ንቁ የሶፍትዌር ማስፈጸሚያ አካባቢ ABI ገላጭ|
 |`GET /v1/runtime/abi/hash`|JSON|ንቁ የሶፍትዌር ማስፈጸሚያ አካባቢ ABI ምስጠራ ሃሽ|
 |`GET /v1/runtime/metrics`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ መለኪያዎች ነጥብ-በ-ጊዜ የውሂብ እይታ|
-|`GET /v1/runtime/upgrades`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻያ ዝርዝር|
-|`POST /v1/runtime/upgrades/propose`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻያ ሀሳብ ያቅርቡ|
-|`POST /v1/runtime/upgrades/activate/{id}`|JSON|የታቀደውን የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻልን ያግብሩ|
-|`POST /v1/runtime/upgrades/cancel/{id}`|JSON|የታቀደውን የሶፍትዌር ማስፈጸሚያ አካባቢ ማሻሻያ ሰርዝ|
+| `GET /v1/runtime/upgrades` | JSON | ኮሚት የተደረገ የማስፈጸሚያ አካባቢ ምርጫ፣ የሚያረጋግጥ ኮሚቴ እና የተመዘገቡ የለውጥ ስብስቦች |
+|`POST /v1/runtime/upgrades/propose`|JSON|የሶፍትዌር ማስፈጸሚያ አካባቢ ለውጥ ስብስብን የሚያቅድ የSORA ፓርላማ ሀሳብ ረቂቅ ያዘጋጁ|
+| `POST /v1/runtime/upgrades/attest/{id}` | JSON | ለታቀደ የለውጥ ስብስብ የዚህን ኖድ ምስክርነት ይፈርሙ |
+| `GET /v1/runtime/release` | JSON | የዚህ ኖድ የልቀት ማጠቃለያ ሃሽ እና commit የተደረጉትን እና የታቀዱትን የሶፍትዌር ማስፈጸሚያ አካባቢ ምርጫዎች ይፈጽም እንደሆነ |
+| `GET /v1/runtime/containments` | JSON | የሶፍትዌር ማስፈጸሚያ አካባቢ ፍቺዎች የተመዘገቡ የአደጋ ጊዜ መገደቦች |
+|`POST /v1/runtime/upgrades/cancel/{id}`|JSON|የታቀደ የለውጥ ስብስብን የሚያነሳ የSORA ፓርላማ ሀሳብ ረቂቅ ያዘጋጁ|
 
-## መተግበሪያ እና SORA የመንገድ ቤተሰቦች {#app-and-sora-route-families}
+የሀሳብ፣ የመሰረዝ እና የማረጋገጫ መንገዶች ኦፕሬተሩ እንዲፈርም እና እንዲያስገባ መመሪያዎችን ይመልሳሉ፤ ራሳቸው አስተዳደርን አይፈጽሙም። የታቀደ የለውጥ ስብስብ በሚጸናበት ከፍታ የሚነቃው እያንዳንዱ የኮሚቴ አባል ለአሁኑ ኮሚቴ ማረጋገጫ ከሰጠ እና የማሳወቂያ ጊዜው በኮሚት በተደረገ ጊዜ ካለፈ ብቻ ነው፤ አለበለዚያ ይቋረጣል፤ ፈጽሞም አይተገበርም። የአስቸኳይ ጊዜ መቆጣጠሪያ ፈቃዱ ኮሚት ከተደረገ በኋላ ባለው ብሎክ ውስጥ ተግባራዊ ይሆናል። በጠባብ ወሰን የተገደበ ማጠናቀቅን እየጠበቀ መቀበልን ሊዘጋ ይችላል።
 
-Torii ከመተግበሪያው ፊት ለፊት ባለው ባህሪ ስብስብ ሲገነባ፣ ተጨማሪ JSON ቤተሰቦችን ለአሳሾች፣ SORA አገልግሎቶች፣ የድልድይ ፍሰቶች፣ ማረጋገጫዎች እና ማከማቻዎች ያጋልጣል። እነዚህ ቤተሰቦች ሁሉም በእያንዳንዱ የአውታረ መረብ መገለጫ ላይ የነቁ አይደሉም።
+## የመተግበሪያና የSORA Nexus መንገድ ቤተሰቦች {#app-and-sora-route-families}
 
-`/openapi.json` በተፈጠረው መተግበሪያ-API ካታሎግ ውስጥ የተመዘገቡትን መንገዶች ይገልጻል; . ለተጫነው እያንዳንዱ መንገድ ሳይሆን በውስጡ ለያዘው ግቤቶች ስልጣን ያለው ነው በሂደቱ. በተለይም የህዝብ አካባቢያዊ SoraFS CID እና የታወቁ መንገዶች ከተፈጠረው ሰነድ ውጭ ተጭነዋል እና በቀጥታ መመርመር አለባቸው።
+Torii የመተግበሪያ መዳረሻ ባህሪያትን ይዞ ሲገነባ ለአሳሾች፣ ለSORA Nexus አገልግሎቶች፣ ለድልድይ ሂደቶች፣ ለማስረጃዎችና ለማከማቻ ተጨማሪ የJSON ቤተሰቦችን ያቀርባል። እነዚህ ቤተሰቦች በሁሉም የአውታረ መረብ መገለጫ ላይ ሁሉም አይነቁም።
+
+`/openapi.json` በውስጡ ለያዛቸው ክዋኔዎች ስልጣን ያለው ምንጭ ነው እንጂ ሂደቱ ለሚጭናቸው መንገዶች ሁሉ አይደለም። ለተፈጠሩ SDKs ብቻ የሚቀርቡ ወይም ጨርሶ ያልተተነበዩ የካታሎግ መንገዶች ተጭነዋል ነገር ግን በውስጡ የሉም። በተሰካው ኮሚት እነዚህ የKaigi ጥሪ መንገዶችን፣ `/v1/app-api/*`ን፣ በ`/v1/kagemusha/{scheme}/wallets/*` ስር ያሉ የKAGEMUSHA የቦርሳ ንባቦችን እንዲሁም ይፋዊ የSoraFS `/sorafs/cid/*` እና `/.well-known/sorafs/manifest` መንገዶችን ያካትታሉ። እነዚያን መንገዶች በቀጥታ ይመርምሩ።
 
 |መንገድ ቤተሰብ|ዓላማ|
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -126,18 +128,55 @@ Torii ከመተግበሪያው ፊት ለፊት ባለው ባህሪ ስብስብ
 |`/v1/multisig/*`፣ `/v1/controls/*`|Multisig ፕሮፖዛል፣ ማጽደቆች እና የዝውውር መቆጣጠሪያ ረዳቶች|
 |`/v1/bridge/*`፣ `/v1/ledger/*`፣ `/v1/proofs/*`|የመጨረሻው፣ የስቴት ማረጋገጫ፣ የብሎክ ማረጋገጫ፣ የማረጋገጫ ማቆየት እና የማረጋገጫ መጠይቅ መንገዶች|
 |`/v1/da/*`|የውሂብ ተገኝነት ማስገቢያ፣ ቴክኒካል መገለጫዎች፣ የማረጋገጫ ፖሊሲዎች፣ ክሪፕቶግራፊያዊ ኮሚትመንቶች እና የፒን አላማዎች|
-|`/v1/zk/*`|ZK ሥሮች፣ የማረጋገጫ ማረጋገጫ፣ IVM ማረጋገጫ፣ የድምጽ ቆጠራ፣ የማረጋገጫ ቁልፎች፣ የማረጋገጫ መዝገቦች እና አባሪዎች|
+| `/v1/zk/*` | የZK ሥሮች፣ የማስረጃ ማረጋገጥ፣ ድምፅ ቆጠራ፣ የማረጋገጫ ቁልፎች፣ የማስረጃ መዝገቦችና አባሪዎች |
 |`/v1/gov/*`፣ `/v1/ministry/*`|የአስተዳደር ሀሳቦች፣ የድምጽ መስጫ ወረቀቶች፣ የምክር ቤት ሁኔታ፣ የተጠበቁ የስም ቦታዎች፣ የአጀንዳ ሀሳቦች፣ ድንጋጌ እና ማጠናቀቂያ|
-|`/v1/nexus/*`፣ `/v1/sccp/*`|Nexus የማስፈጸሚያ መስመር፣ ዳታ ቦታ እና ሰንሰለት አቋራጭ ማረጋገጫ ረዳቶች|
+| `/v1/nexus/*`፣ `/v1/sccp/*` | የSORA Nexus የውሂብ ቦታ፣ የመስመርና የcross-chain ማስረጃ ረዳቶች |
 |`/v1/musubi/*`|Musubi የጥቅል መዝገብ ቤት ንባብ እና መመሪያ ገንቢዎች|
 |`/v1/subscriptions/*`|የደንበኝነት ምዝገባ ዕቅዶች፣ የደንበኝነት ምዝገባ የሕይወት ዑደት፣ አጠቃቀም እና ቻርጅ ረዳቶች|
 |`/v1/sorafs/*`፣ `/sorafs/*`፣ `/.well-known/sorafs/*`|SoraFS የአቅራቢ ግኝት፣ የአቅም ማረጋገጫዎች፣ መሰካት፣ ማከማቻ ማምጣት እና ይፋዊ ይዘት ማገልገል|
-|`/v1/soracloud/*`፣ `/v1/soradns/*`፣ `/soradns/*`፣ `/api/*`|SoraCloud የአገልግሎት የሕይወት ዑደት፣ የግል ስሌት/ሞዴል ፍሰቶች፣ የህዝብ ግኝት እና የተስተናገደ መተግበሪያ ማዘዋወር|
+| `/v1/soracloud/*`፣ `/v1/soradns/*`፣ `/api/*` | የSoraCloud አገልግሎት የሕይወት ዑደት፣ የግል ስሌት/ሞዴል ሂደቶች፣ ክፍት ማግኛ እና የተስተናገደ መተግበሪያ ማዘዋወር |
 |`/v1/connect/*`፣ `/v1/vpn/*`|Iroha ክፍለ ጊዜዎችን፣ WebSocket መጓጓዣን፣ VPN ክፍለ-ጊዜዎችን፣ መገለጫዎችን እና የደረሰኞችን ያገናኙ|
 |`/v1/app-api/*`፣ `/v1/api/*`፣ `/v1/content/*`|የመተግበሪያ API ማሰሪያዎች እና ጥቅል/CID የተደገፈ የይዘት ማዘዋወር|
 |`/v1/operator/*`፣ `/v1/mcp`|የኦፕሬተር ማረጋገጫ እና ቤተኛ MCP JSON-RPC ድልድይ|
-|`/v1/offline/*`፣ `/v1/repo/*`፣ `/v1/space-directory/*`፣ `/v1/ram-lfe/*`|ከመስመር ውጭ ዝግጁነት፣ የማከማቻ ስምምነቶች፣ የውሂብ ቦታ ቴክኒካል መገለጫዎች እና [RAM-LFE ረዳቶች](/am/blockchain/ram-lfe.md#torii-routes)|
+| `/v1/kagemusha/*`፣ `/v1/repo/*`፣ `/v1/space-directory/*`፣ `/v1/ram-lfe/*` | የKAGEMUSHA ምዝገባ እና የቦርሳ የመጨረሻነት ንባቦች፣ የዳግም ግዥ ስምምነቶች፣ የውሂብ ቦታ ማኒፌስቶች እና [የRAM-LFE ረዳቶች](/am/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`፣ `/v1/webhooks/*`፣ `/v1/notify/*`፣ `/v1/telemetry/*`|ትብብር፣ ዌብ መንጠቆ፣ የግፋ ማሳወቂያ እና የቀጥታ የቴሌሜትሪ ውህደቶች|
+
+## የስብስብ መጠይቆች {#collection-queries}
+
+እነዚህ ስብስቦች አንድ የመጠይቅ ቋንቋ እና የገጽ ኤንቨሎፕ ይጋራሉ። ሁለቱም ዘዴዎች ባሉበት `GET` እና `POST …/query` የመጠይቅ ትርጉምን ይጋራሉ፤ `aggregate`ን የሚቀበለው `POST` ብቻ ነው። ለሬፖ ስምምነቶች `POST` ቀኖናዊ የመለያ ፊርማ ይፈልጋል፤ `GET` ደግሞ ያልተፈረሙ ንባቦችን ይፈቅዳል፦
+
+| ስብስብ | ዝርዝር | መጠይቅ |
+| --- | --- | --- |
+|ጎራዎች|`GET /v1/domains` |`POST /v1/domains/query` |
+|መለያዎች |`GET /v1/accounts` |`POST /v1/accounts/query` |
+| የንብረት ፍቺዎች | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| የRWA ዕጣዎች | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| የመለያ ቀሪ ሒሳቦች | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| የንብረት ያዢዎች | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| የንብረት እንቅስቃሴዎች | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+|ግብይቶች | — |`POST /v1/transactions/query` |
+| የመለያ ግብይቶች | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+|የሬፖ ስምምነቶች |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+|የመለያ ፈቃዶች |`GET /v1/accounts/{account_id}/permissions` |`POST /v1/accounts/{account_id}/permissions/query` |
+|የደንበኝነት ምዝገባ ዕቅዶች |`GET /v1/subscriptions/plans` |`POST /v1/subscriptions/plans/query` |
+| የደንበኝነት ምዝገባዎች | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| የUAID ማኒፌስቶች | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| የመለያ እንቅስቃሴዎች | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+|የውል እንቅስቃሴ |`GET /v1/contracts/activity` |`POST /v1/contracts/activity/query` |
+|የውል ክስተቶች |`GET /v1/contracts/events` |`POST /v1/contracts/events/query` |
+| ቦንዶች | `GET /v1/bonds` | — |
+| የቦንድ መብቶች | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+ጥያቄዎች `filter` (ለምሳሌ `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`)፣ `sort` (`-quantity,id`፣ ቢበዛ 8 ቁልፎች)፣ `select` (ቢበዛ 64 መስኮች)፣ `limit`፣ `cursor` እና `include_total` ይቀበላሉ። ገጾች `items`ን፣ አስገዳጅ `next_cursor`ን (ባዶ ያልሆነ ቶከን ወይም `null`) እና ሲጠየቅ ብቻ `total`ን ይይዛሉ። ያልታወቁ መለኪያዎች እና የአካል አባላት በ`invalid_query` ውድቅ ይደረጋሉ።
+
+የፈቃድ ረድፎች ቀጥተኛ እና ከሚና የተወረሱ ስጦታዎችን ጨምሮ `name` እና `payload` ይይዛሉ። የደንበኝነት ዕቅዶች `id`፣ `provider`፣ `billing` እና `pricing` ይይዛሉ። የደንበኝነት ምዝገባዎች `id`፣ `owned_by`፣ በትንሽ ፊደል የተጻፈ `status`፣ የሁኔታ መስኮቻቸው፣ `invoice` እና `plan` ያሏቸው ጠፍጣፋ ረድፎች ናቸው። የUAID ማኒፌስት መዝገቦች በ`items` ውስጥ ናቸው፤ UAID ዱካውን እና ጠቋሚውን ይገድባል።
+
+ግብይቶች፣ የመለያ ግብይቶች፣ የመለያ እንቅስቃሴዎች፣ የንብረት እንቅስቃሴዎች፣ የኮንትራት እንቅስቃሴ እና የኮንትራት ክስተቶች የታሪክ ስብስቦች ናቸው። ረድፎቻቸው አዲሶቹ ቀድመው ይመጣሉ፤ ብጁ መደርደርን፣ `include_total=true`ን እና ድምርን ውድቅ ያደርጋሉ። እያንዳንዱ ገጽ የተገደበ የቅኝት በጀት አለው፤ ስለዚህ ቀጣይነት እየያዘ አጭር ወይም ባዶ ሊሆን ይችላል፤ `next_cursor` `null` እስኪሆን ድረስ ይከተሉት።
+
+የExplorer ምግቦች `GET /v1/explorer/{collection}`ን እና `POST /v1/explorer/{collection}/query`ን በተመሳሳይ የ`filter`፣ `select`፣ `limit` እና `cursor` መቆጣጠሪያዎች እና የገጽ ኤንቨሎፕ ይጠቀማሉ። ምግቦቹ `accounts`፣ `domains`፣ `asset-definitions`፣ `assets`፣ `nfts`፣ `rwas`፣ `blocks`፣ `transactions`፣ `transactions/latest`፣ `instructions` እና `instructions/latest` ናቸው። ነባሪ ገደባቸው 25፣ ከፍተኛው ደግሞ 100 ነው። ቋሚ የአገልጋይ ቅደም ተከተል ይጠብቃሉ፤ ስለዚህ ብጁ መደርደር፣ `include_total=true` እና ድምር ውድቅ ይደረጋሉ። ሰው ሰራሽ የአባልነት ማጣሪያዎች በውጫዊው ጥምረት ውስጥ አንድ የሕብረቁምፊ እኩልነት ይቀበላሉ፦ ለመለያዎች `domain` እና `with_asset`፣ ለNFTs እና ለRWAs `domain`፣ ለግብይቶች `asset_id`፣ ለመመሪያዎች ደግሞ `account` ወይም `asset_id`።
+
+ለምሳሌዎች [የመዝገብ ሁኔታን መጠየቅ](/am/cookbook/query-ledger-state.md)ን፣ ለእያንዳንዱ ስብስብ መስኮች ደግሞ [የስብስብ መጠይቅ ውሉን](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) ይመልከቱ።
 
 ## የመለያ ማረጋገጫ፣ ታይነት እና አሳሽ ጠቋሚዎች {#account-authentication-visibility-and-explorer-cursors}
 
@@ -197,9 +236,9 @@ iroha.operator.http-request.network.v1\0 || <genesis-derived network_id[32]> ||
 
 ትክክለኛው የጥያቄ ፊርማ ሁል ጊዜ ግዴታ ነው። `[torii.operator_auth].enabled = true`፣ እያንዳንዱ ተራ ኦፕሬተር መንገድ እንዲሁ ትክክለኛ `x-iroha-operator-session` ያስፈልገዋል። `require_mtls = true` ሲሆን፣ ከታመነ መግቢያ `x-forwarded-client-cert` ያስፈልገዋል። ሁለቱም ምክንያቶች የጥያቄ ፊርማውን አይተኩም።
 
-WebAuthn ምዝገባ እና መግቢያ እነዚህን አራት JSON API የመጨረሻ ነጥቦችን ይጠቀሙ -
+WebAuthn ምዝገባ እና መግቢያ እነዚህን አራት JSON የመጨረሻ ነጥቦችን ይጠቀሙ -
 
-|ዘዴ እና API የመጨረሻ ነጥብ|ዓላማ|
+|ዘዴ እና የመጨረሻ ነጥብ|ዓላማ|
 | --------------------------------------------- | ---------------------------------------- |
 |`POST /v1/operator/auth/registration/options`|WebAuthn የምስክር ወረቀት ምዝገባ ጀምር|
 |`POST /v1/operator/auth/registration/verify`|ምስክርነቱን ያረጋግጡ እና ያስቀምጡ|
@@ -212,33 +251,32 @@ ISO የ20022 መንገዶች ሁለት ገለልተኛ ቼኮችን ይተገብ
 
 ### የብሎክቼይን መዝገብ ታይነት እና ኤክስፕሎረር ጠቋሚዎች {#ledger-visibility-and-explorer-cursors}
 
-መተግበሪያን የሚመለከት የብሎክቼይን መዝገብ ያነባል ከላይ ያለውን አማራጭ የመተግበሪያ መለያ ድንበር ይጠቀሙ። ያልተፈረመ ጥያቄ እንደ ይፋዊ የተዋቀሩ የውሂብ ቦታዎችን ብቻ ይቀበላል። ትክክለኛ የተፈረመ ጥያቄ ከደዋዩ የአሁኑ UAID፣ እያንዳንዱ የተገደበ የውሂብ ቦታ በትክክለኛው `CanReadRestrictedDataspace { dataspace }` ፍቃድ የተሰየመ ወይም መለያው `CanReadAllLedgerData` ሲኖረው ሁሉንም መንገዶች ያክላል።
+የመተግበሪያ የመዝገብ ንባቦች ከላይ ያለውን አማራጭ የመተግበሪያ መለያ ድንበር ይጠቀማሉ። ያልተፈረመ ጥያቄ እንደ ክፍት የተዋቀሩ የውሂብ ቦታዎችን ብቻ ያገኛል። ትክክለኛ የተፈረመ ጥያቄ ከጠሪው የአሁኑ UAID ጋር የታሰሩ የውሂብ ቦታዎችን፣ በትክክለኛ `CanReadRestrictedDataspace { dataspace }` ፈቃድ የተሰየመ እያንዳንዱን የተገደበ የውሂብ ቦታ፣ ወይም መለያው `CanReadAllLedgerData` ካለው ሁሉንም መንገዶች ይጨምራል።
 
 ከደዋዩ ፈቃድ ባለቤት ጋር የሚዛመደውን መንገድ ይጠቀሙ -
 
-|ዘዴ እና API የመጨረሻ ነጥብ|ማረጋገጫ እና ታይነት|
+|ዘዴ እና የመጨረሻ ነጥብ|ማረጋገጫ እና ታይነት|
 | ------------------------------------- | --------------------------------------------------------------- |
-|`POST /v1/transactions/visible/query`|ነጠላ ፕሮቶኮል-መደበኛ መለያ ፊርማ; የደዋዩን ታይነት ይተገበራል|
-|`POST /v1/transactions/query`|የኦፕሬተር ጥያቄ ፊርማ; የአለምአቀፍ ኦፕሬተር እይታን ይፈቅዳል|
+| `POST /v1/transactions/query` | አማራጭ ቀኖናዊ የመለያ ፊርማ፤ የጠሪውን የውሂብ ቦታ ታይነት ይተገብራል |
 |`GET /v1/triggers/completed`|የኦፕሬተር ጥያቄ ፊርማ; የኖድ-አካባቢያዊ ማጠናቀቂያ መዝገቦችን ያነባል|
 
-ተመሳሳይ የታይነት ነገር መለያን፣ ጎራን፣ የንብረት ፍቺን፣ ንብረትን፣ NFT፣ RWA፣ ያዥን እና ኤክስፕሎረርን ያጣራል። የሌለ ነገር እና ከደዋዩ ከሚታዩ መንገዶች ውጭ የሆነ ነገር ሆን ተብሎ የማይለዩ ናቸው። የተጠናቀቀው የግብይት እና የመመሪያ ታሪክ የሚታየው ለግብይቱ የተመዘገበው እያንዳንዱ የመንገድ የፋይናንስ ማስተላለፊያ ክፍል ሲታይ ብቻ ነው። የተደባለቀ-ዳታ ቦታ ግብይት ነው። ስለዚህ የአንድ ተሳታፊ የፋይናንስ ዝውውር ክፍል እንኳን ከደዋዩ ወሰን ውጭ በሚሆንበት ጊዜ ተደብቋል; የጠፋ፣ ያረጀ ወይም የተሳሳተ የማስተላለፊያ አውድ የሚታየው ለአለም አቀፍ አንባቢ ብቻ ነው።
+ያው የታይነት ነገር የመለያ፣ የጎራ፣ የንብረት ትርጉም፣ የንብረት፣ የNFT፣ የRWA፣ የባለቤትና የExplorer ንባቦችን ያጣራል። የሌለ ነገርና ከጠሪው የሚታዩ መንገዶች ውጭ ያለ ነገር ሆነ ተብሎ የማይለዩ ናቸው። commit የተደረገ የግብይትና የመመሪያ ታሪክ የሚታየው ለግብይቱ የተመዘገበ እያንዳንዱ የመንገድ ክፍል ሲታይ ብቻ ነው። ስለዚህ ብዙ የውሂብ ቦታዎችን የሚያካትት ግብይት አንድ የተሳታፊ ክፍል እንኳን ከጠሪው ወሰን ውጭ ሲሆን ይደበቃል፤ የጎደለ፣ ያረጀ ወይም የተበላሸ የማዘዋወር አውድ ለዓለም አቀፍ አንባቢ ብቻ ይታያል።
 
 ስድስቱ በአለም የሚደገፉ የኤክስፕሎረር ስብስቦች ግልጽ ያልሆነ ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ base64url ቁልፍ ስብስብ ጠቋሚዎችን ይጠቀማሉ። ነባሪው የገጽ ገደብ 25 ነው፣ ከፍተኛው 100 ነው፣ እና አንድ ገጽ ቢበዛ 512 የእጩ ቁልፎችን ይመረምራል። እያንዳንዱ ጠቋሚ ከስብስቡ፣ ማጣሪያዎች፣ ነጠላ ፕሮቶኮል-መደበኛ የመጨረሻ ቁልፍ እና የደዋዩ ከሚታየው መንገድ ከተዘጋጀው ክሪፕቶግራፊያዊ ዳይጀስት ጋር የተሳሰረ ነው፣ ስለዚህ በሌላ መጠይቅ ላይ ወይም የደዋዩ ታይነት ከተቀየረ በኋላ እንደገና ጥቅም ላይ ሊውል አይችልም።
 
-ብሎክ፣ ግብይት፣ የቅርብ ጊዜ-ግብይት፣ መመሪያ እና የቅርብ ጊዜ መመሪያ ታሪክ ጠቋሚዎች በተጨማሪ የተጠናቀቀውን የነጥብ-በ-ጊዜ የውሂብ እይታ ቁመት ይሰኩ እና የብሎክ ምስጠራ ሃሽ። ምላሾች `pagination.limit`፣ `pagination.snapshot_height`፣ `pagination.snapshot_hash`፣ `pagination.next_cursor` እና `pagination.has_more` ያጋልጣሉ። ለሌላ መንገድ ወይም የማጣሪያ ስብስብ ጠቋሚ፣ የተለወጠ የታይነት ምስጠራ ዳይጀስት እሴት፣ ወይም ኖዱ ከአሁን በኋላ ማረጋገጥ የማይችለው የጊዜ ነጥብ ውሂብ እይታ ተዘግቷል። የታሪክ ቅኝት በ Torii የጥያቄ-መግቢያ ፍቃድ ውስጥ ይቆያል የሚያግድ ሰራተኛው በሚሰራበት ጊዜ።
+የብሎክ፣ የግብይት፣ የቅርብ ጊዜ ግብይት፣ የመመሪያ እና የቅርብ ጊዜ መመሪያ የታሪክ ጠቋሚዎች በተጨማሪ ኮሚት የተደረገውን የቅጽበታዊ ቅጂ ከፍታ እና የብሎክ ሃሽ ይሰካሉ። ምላሾች የጋራውን የገጽ ኤንቨሎፕ ይጠቀማሉ፦ `items` እና ቅኝቱ ሲጠናቀቅ `null` የሚሆን አስገዳጅ `next_cursor`። የቅጽበታዊ ቅጂው መጋጠሚያዎች ግልጽ ባልሆነው ጠቋሚ ውስጥ ይቆያሉ። ለሌላ መንገድ ወይም የማጣሪያ ስብስብ የተሰጠ ጠቋሚ፣ የተቀየረ የታይነት ዳይጀስት ወይም ኖዱ ከእንግዲህ ሊያረጋግጠው የማይችል ቅጽበታዊ ቅጂ በዝግ ሁኔታ ውድቅ ይደረጋል። ተጠባቂው የሥራ ክር በሚሠራበት ጊዜ የታሪክ ቅኝት በTorii የመጠይቅ መቀበያ ፈቃድ ውስጥ ይቆያል።
 
-ኤክስፕሎረር WebSocket ዥረቶች የተጣሩ ማጠቃለያዎችን ያመነጫሉ እና የብሎክቼይን መዝገብ ፈቃዶች ሲቀየሩ ታይነትን እንደገና ያሰላሉ። ቤተኛ `GET /v1/blocks/stream` መንገድ የተለየ ነው - የተሟሉ የተፈረሙ ብሎኮችን ያመነጫል፣ በመጨባበጥ ጊዜ `CanReadAllLedgerData` ያስፈልገዋል፣ እና ያ ፈቃድ በኋላ ከተሰረዘ ይዘጋል። ቤተኛ ዥረቱን ለዳታ ስፔስ ወሰን ላለው አሳሽ አይጠቀሙ።
+የExplorer SSE ዥረቶች የተጣሩ ማጠቃለያዎችን ያወጣሉ፤ የመዝገብ ፈቃዶች ሲቀየሩም ታይነትን እንደገና ያሰላሉ፦ በመቀበያ ጊዜ የነበረ መዳረሻ መጥፋት ምግቡን ይዘጋል፤ በኋላ የተገኘ የውሂብ ቦታ ፈቃድ መሻር ደግሞ ቀጣዩን ውጤት ያጠባል። እንደ `GET /v1/events/sse` ያሉ የክስተት ዥረቶች አንባቢው ዥረቱ ያየውን ማንኛውንም የውሂብ ቦታ ወሰን ሲያጣ ያበቃሉ። ቤተኛው `GET /v1/blocks/stream` መንገድ የተለየ ነው፦ ሙሉ የተፈረሙ ብሎኮችን ያወጣል፣ በግንኙነት ማቋቋሚያው ጊዜ `CanReadAllLedgerData` ይፈልጋል፣ ያ ፈቃድ በኋላ ከተሻረም ይዘጋል። በውሂብ ቦታዎች ለተገደበ ኤክስፕሎረር ቤተኛውን ዥረት አይጠቀሙ።
 
 ## ISO 20022 ድልድይ {#iso-20022-bridge}
 
-Torii የመተግበሪያው ፊት ለፊት ያለው API እና የድልድይ ሶፍትዌር ማስፈጸሚያ አካባቢ ሲነቃ የ ISO 20022 ድልድይ በ`/v1/iso20022/*` ስር ያጋልጣል። ድልድዩ ሆን ተብሎ ወሰን አለው - እሱ አጠቃላይ ዓላማ ISO 20022 የማጽዳት መግቢያ በር አይደለም፣ ነገር ግን የተመረጡ የክፍያ መልዕክቶችን ወደ የተፈረሙ Iroha ዝውውሮች ለመቀየር እና የብሎክቼይን መዝገብ ሁኔታቸውን ለመከታተል የሚደገፍ ንዑስ ስብስብ ነው።
+Torii የISO 20022 ድልድዩን በእያንዳንዱ ግንባታ ውስጥ በ`/v1/iso20022/*` ስር ይጭናል፤ ማስገባቶችን የሚያስተናግደው `torii.iso_bridge.enabled` ሲዘጋጅ ብቻ ነው። ድልድዩ ሆን ተብሎ ወሰን አለው፦ እሱ አጠቃላይ ዓላማ ያለው የISO 20022 የማጽዳት መግቢያ በር አይደለም፣ ነገር ግን የተመረጡ የክፍያ መልዕክቶችን ወደ የተፈረሙ Iroha ዝውውሮች ለመቀየር እና የብሎክቼይን መዝገብ ሁኔታቸውን ለመከታተል የሚደገፍ ንዑስ ስብስብ ነው።
 
 ማንኛውንም ግቤት ከመቀበልዎ በፊት የሚበረክት አካባቢያዊ `torii.iso_bridge.store_dir` ያዋቅሩ። የውቅረት መስኩ አማራጭ ብቻ ነው ስለዚህ ኖድ ለተነባቢ-ብቻ ወይም ለምርመራ አገልግሎት መጀመር ይችላል - እያንዳንዱ የተረጋገጠ ISO ማቅረቢያ ማውጫውን ይፈልጋል፣ እና ጽናት በማይኖርበት ጊዜ ወይም የድጋሚ አጫውት የዘላቂ ስረዛ ምልክት ወይም የበለፀገ ሪከርድ መፃፍ ሳይሳካ ሲቀር እንደገና ሊሞከር የሚችል `503 Service Unavailable` ይመልሳል።
 
-### Torii ISO 20022 API የመጨረሻ ነጥቦች {#torii-iso-20022-endpoints}
+### Torii ISO 20022 የመጨረሻ ነጥቦች {#torii-iso-20022-endpoints}
 
-|ዘዴ እና API የመጨረሻ ነጥብ|ዓላማ|
+|ዘዴ እና የመጨረሻ ነጥብ|ዓላማ|
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 |`POST /v1/iso20022/pacs008`|የ FI-ወደ-FI የደንበኛ ክሬዲት ማስተላለፍ ያስገቡ እና ተዛማጅ Iroha የንብረት ማስተላለፍን ይፍጠሩ|
 |`POST /v1/iso20022/pacs009`|ለ PvP ወይም ከዋስትናዎች ጋር የተያያዘ የገንዘብ ፈንድ የሚያገለግል FI-ወደ-FI የብድር ዝውውር ያስገቡ|
@@ -261,7 +299,7 @@ Torii የመተግበሪያው ፊት ለፊት ያለው API እና የድል�
 
 `pacs.009` ማቅረቢያዎች የንግድ መልእክት መታወቂያ፣ የመልእክት ፍቺ መታወቂያ፣ የፍጥረት ጊዜ፣ የባንክ የፋይናንስ ግብይት ማቋቋሚያ መጠን፣ ምንዛሪ ማቅረብ አለባቸው፣ የፋይናንሺያል ግብይት ማቋቋሚያ ቀን፣ መመሪያ እና መመሪያ ወኪል BICs፣ እና ተበዳሪ እና አበዳሪ IBANs። መልእክቱ `Purp`ን የሚያካትት ከሆነ፣ ድልድዩ በአሁኑ ጊዜ የሚቀበለው የዋስትና-ዓላማ የገንዘብ ድጋፍ ብቻ ነው `Purp=SECU`።
 
-የ`pacs.008` እና `pacs.009` ማስረከቢያ API የመጨረሻ ነጥቦች XML ISO የውሂብ መያዣዎችን ወይም በድልድይ ሙከራዎች የሚጠቀሙበትን ጠፍጣፋ የመስክ ቅርጸት ይቀበላሉ። አማራጭ `SplmtryData` መስኮች ዒላማውን Iroha የብሎክቼይን መዝገብ፣ የምንጭ እና የዒላማ መለያ መታወቂያዎችን ወይም አድራሻዎችን እና የንብረት ፍቺ መታወቂያውን መሰካት ይችላሉ። ምላሹ `202 Accepted` ከ`message_id`፣ `transaction_hash`፣ `status`፣ `pacs002_code` እና ከተፈታው መዝገብ/መለያ/ንብረት አውድ ጋር ነው።
+የ`pacs.008` እና `pacs.009` ማስረከቢያ የመጨረሻ ነጥቦች XML ISO የውሂብ መያዣዎችን ወይም በድልድይ ሙከራዎች የሚጠቀሙበትን ጠፍጣፋ የመስክ ቅርጸት ይቀበላሉ። አማራጭ `SplmtryData` መስኮች ዒላማውን Iroha የብሎክቼይን መዝገብ፣ የምንጭ እና የዒላማ መለያ መታወቂያዎችን ወይም አድራሻዎችን እና የንብረት ፍቺ መታወቂያውን መሰካት ይችላሉ። ምላሹ `202 Accepted` ከ`message_id`፣ `transaction_hash`፣ `status`፣ `pacs002_code` እና ከተፈታው መዝገብ/መለያ/ንብረት አውድ ጋር ነው።
 
 ### የተሳታፊ ፈቃድ እና የሕይወት ዑደት ባለቤትነት {#participant-authorization-and-lifecycle-ownership}
 
@@ -278,7 +316,7 @@ Torii የመተግበሪያው ፊት ለፊት ያለው API እና የድል�
 
 ዋናው መገለጫ እና የፊርማ ፖሊሲ ለጠቅላላው የሕይወት ዑደት እንደተሰካ ይቆያል፣ ስለዚህ ደዋዩ ለዝማኔ ደካማ መገለጫ መምረጥ አይችልም። የሚወክል `pacs.002` ኮድ የፋይናንሺያል ግብይት እልባት (`ACSC`፣ `ACCP`፣ `SETT`፣ ወይም `SETTLED`) ዋናውን መዝገብ ወደ እልባት የሚቀይረው Torii የግብይት ማስረጃ ሲያጠናቅቅ ብቻ ነው።
 
-ሁለቱም ኦሪጅናል ወገኖች የመልእክት መዝገቡን እና ያመነጨውን የወጪ መልዕክት ሳጥን ሰነዶች ማንበብ ይችላሉ። የኦዲት API የመጨረሻ ነጥብ የሚመለሰው የተረጋገጠው ተሳታፊ አመንጪ ወይም ተጓዳኝ የሆነባቸውን መዝገቦች ብቻ ነው። በተናጠል የተዋቀረ የኦዲት አስተዳዳሪ አለምአቀፍ ተነባቢ-ብቻ የኦዲት እይታን ይቀበላል እና መልዕክቶችን ማስገባት ወይም መለወጥ አይችልም። ያልታወቁ ተሳታፊዎች እና የማይዛመዱ የመልእክት መለያዎች አልተገለጹም።
+ሁለቱም ኦሪጅናል ወገኖች የመልእክት መዝገቡን እና ያመነጨውን የወጪ መልዕክት ሳጥን ሰነዶች ማንበብ ይችላሉ። የኦዲት የመጨረሻ ነጥብ የሚመለሰው የተረጋገጠው ተሳታፊ አመንጪ ወይም ተጓዳኝ የሆነባቸውን መዝገቦች ብቻ ነው። በተናጠል የተዋቀረ የኦዲት አስተዳዳሪ አለምአቀፍ ተነባቢ-ብቻ የኦዲት እይታን ይቀበላል እና መልዕክቶችን ማስገባት ወይም መለወጥ አይችልም። ያልታወቁ ተሳታፊዎች እና የማይዛመዱ የመልእክት መለያዎች አልተገለጹም።
 
 ### የሚበረክት መልሶ ማጫወት ማንነት እና የተፈረሙ የወጭ ሳጥን ሰነዶች {#durable-replay-identity-and-signed-outbox-documents}
 
@@ -319,7 +357,7 @@ Kaigi የሚከፈልበት፣ የእውነተኛ ጊዜ ኦዲዮ/ቪዲዮ ክ
 
 - `CreateKaigi` በጎራ ስር ጥሪ ይፍጠሩ እና ፖሊሲውን፣ መርሃ ግብሩን፣ ሜታዳታውን እና አማራጭ ቅብብሎሽ ቴክኒካል ማኒፌስት ያከማቹ።
 - `JoinKaigi` የጥሪ ዝርዝሩን ያዘምኑ። በ`zk-roster-v1` ሁነታ፣ የህዝብ ጥሪ እይታ ከተሳታፊ መለያ መታወቂያዎች ይልቅ ክሪፕቶግራፊያዊ ኮሚትመንቶችን እና የዋጋ ቆጠራዎችን ያሳያል።
-- `LeaveKaigi` ተሳታፊን ከግልፅ ጥሪ ያስወግዱ። የግል ሁነታ መነሳት በመጀመሪያ የተለቀቀው ፕሮቶኮል ውስጥ ከሰንሰለት ውጪ ነው።
+- `LeaveKaigi`፦ ተሳታፊን ያስወግዱ። በ`zk-roster-v1` ሁነታ ተሳታፊው መውጣቱን ያረጋግጣል፣ ይህም የስም ዝርዝር ኮሚትመንቱን ያስወግዳል እና ናሊፋየር ይመዘግባል።
 - `RecordKaigiUsage` የሚለካውን የቆይታ ጊዜ እና የግብይት ማስፈጸሚያ ወጪ ድምርን ያክሉ።
 - `EndKaigi` ክፍለ-ጊዜውን ይዝጉ እና የመጨረሻውን የጊዜ ማህተም ይመዝግቡ።
 
@@ -328,6 +366,7 @@ Torii የሚከተሉትን የመተግበሪያ ፊት ለፊት ያጋልጣ�
 |መንገድ|ማረጋገጫ|ዓላማ|
 | ----------------------------------- | --------------------------------------- | ------------------------------------------ |
 |`/v1/kaigi/calls/{call_id}`|የህዝብ|የአሁኑ የጥሪ መዝገብ|
+|`/v1/kaigi/calls/{call_id}/participation`|ነጠላ ፕሮቶኮል-መደበኛ ትክክለኛ-አውታረ መረብ መለያ ጥያቄ|የተፈረመው ጠሪ የራሱ የተሳትፎ ሁኔታ|
 |`/v1/kaigi/calls/{call_id}/signals`|ነጠላ ፕሮቶኮል-መደበኛ ትክክለኛ-አውታረ መረብ መለያ ጥያቄ|ገፆች የተጠናቀቀ የምልክት ሜታዳታ|
 |`/v1/kaigi/calls/{call_id}/events`|ነጠላ ፕሮቶኮል-መደበኛ ትክክለኛ-አውታረ መረብ መለያ ጥያቄ|የሕይወት ዑደት ዥረት ይደውሉ|
 |`/v1/kaigi/relays`|የተፈቀደ የተዘረዘረ ኦፕሬተር ጥያቄ|የማስተላለፊያ ማጠቃለያ|
@@ -335,11 +374,13 @@ Torii የሚከተሉትን የመተግበሪያ ፊት ለፊት ያጋልጣ�
 |`/v1/kaigi/relays/health`|የተፈቀደ የተዘረዘረ ኦፕሬተር ጥያቄ|አጠቃላይ የቅብብሎሽ ጤና|
 |`/v1/kaigi/relays/events`|ነጠላ ፕሮቶኮል-መደበኛ ትክክለኛ-አውታረ መረብ መለያ ጥያቄ|የማስተላለፊያ ምዝገባ እና የጤና ክስተት ዥረት|
 
-መተግበሪያው API መንቃት አለበት። የማስተላለፊያ ማጠቃለያ እና የጤና መስመሮች ምንም እንኳን ተነባቢ ብቻ ቢሆኑም የኦፕሬተር ገጽታዎች ናቸው። ያልተፈረመ `curl` ጥያቄ ነው። ትክክለኛ ተገኝነት ምርመራ አይደለም። የክፍለ-ጊዜ ሁኔታ እንደ `KaigiRosterSummary`፣ `KaigiRelayManifestUpdated`፣ `KaigiRelayHealthUpdated` እና `KaigiUsageSummary` ባሉ Kaigi ጎራ ክስተቶች ይንጸባረቃል።
+የመተግበሪያው API መንቃት አለበት። አራቱ የጥሪ መንገዶች በ`/openapi.json` ውስጥ የሉም፦ የጥሪ መዝገብ፣ የተሳትፎ እና የምልክት መንገዶች ለተፈጠሩ SDKs ብቻ ይቀርባሉ፣ የጥሪ ክስተቶች ዥረትም አልተተነበየም።
+
+የማስተላለፊያ ማጠቃለያ እና የጤና መንገዶች ተነባቢ ብቻ ቢሆኑም የኦፕሬተር በይነገጾች ናቸው፤ ያልተፈረመ `curl` ጥያቄ ትክክለኛ የተገኝነት ምርመራ አይደለም። የክፍለ-ጊዜ ሁኔታ እንደ `KaigiRosterSummary`፣ `KaigiRelayManifestUpdated`፣ `KaigiRelayHealthUpdated` እና `KaigiUsageSummary` ባሉ የKaigi ጎራ ክስተቶችም ይንጸባረቃል።
 
 ### CLI የየመጀመሪያ የስራ ሙከራ {#cli-smoke-test}
 
-UI ከማገናኘትዎ በፊት የ Torii API የመጨረሻ ነጥብ Kaigi ግብይቶችን መቀበሉን ማረጋገጥ ሲፈልጉ በ`iroha app kaigi` CLI ይጀምሩ። የፈጣን ጅምር ትዕዛዙ ከተዋቀረው API የመጨረሻ ነጥብ ጋር አንድ ክፍል ይፈጥራል እና የጥሪ መለያውን ያትማል እና ሜታዳታን ይቀላቀሉ -
+የተጠቃሚ በይነገጽ UI ከማገናኘትዎ በፊት የTorii መገናኛ ነጥብ የKaigi ግብይቶችን መቀበሉን ለማረጋገጥ በ`iroha app kaigi` CLI ይጀምሩ። የፈጣን መጀመሪያ ትዕዛዙ በተዋቀረው መገናኛ ነጥብ ክፍል ይፈጥራል፣ የጥሪ መለያውን እና የመቀላቀል ሜታዳታውን ያትማል:
 
 ```bash
 iroha app kaigi quickstart \
@@ -380,37 +421,32 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 
 ### JavaScript ማስተባበር {#javascript-integration}
 
-የአሁኑ [Iroha JavaScript ቅንጭብ ማሳያ](https://github.com/soramitsu/iroha-demo-javascript) ግልጽ እና የተረጋገጠ የአንድ ለአንድ ስብሰባ መገለጫ ተግባራዊ ያደርጋል። ፕሮቶኮሉን አያጋልጥም `zk-roster-v1` የማረጋገጫ ፍሰት. የእሱ አቅራቢ ይፈጥራል WebRTC አቅርቦቶች እና መልሶች, የአካባቢውን ልዩ ድልድይ ሲጠቀሙ [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) ለመጥቀስ፣ ለመፈረም፣ ለማስገባት እና እስኪጠናቀቅ ድረስ ይጠብቁ Kaigi ግብይቶች.
+የአሁኑ [Iroha JavaScript ቅንጭብ ማሳያ](https://github.com/soramitsu/iroha-demo-javascript) ግልጽ እና የተረጋገጠ የአንድ ለአንድ ስብሰባ መገለጫ ተግባራዊ ያደርጋል። ፕሮቶኮሉን አያጋልጥም `zk-roster-v1` የማረጋገጫ ፍሰት. የእሱ አቅራቢ ይፈጥራል WebRTC አቅርቦቶች እና መልሶች, የአካባቢውን ልዩ ድልድይ ሲጠቀሙ [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js) ለመጥቀስ፣ ለመፈረም፣ ለማስገባት እና እስኪጠናቀቅ ድረስ ይጠብቁ Kaigi ግብይቶች.
 
 ለትክክለኛው የመንገድ ማረጋገጫ፣ የግብዣ ቅርጸት፣ የድልድይ ድንበር እና የአሁኑን የማሳያ ሙከራ ትዕዛዞች [በ JavaScript መተግበሪያ ውስጥ Kaigi ን መክተት](/am/guide/tutorials/kaigi.md)ን ይመልከቱ።
 
 ## ሁኔታ እና መለኪያዎች {#status-and-metrics}
 
-የሁኔታው እና መለኪያዎች API የመጨረሻ ነጥቦች ወደ ዳሽቦርዶች ለመገናኘት የመጀመሪያዎቹ ነገሮች ናቸው -
+የሁኔታው እና መለኪያዎች የመጨረሻ ነጥቦች ወደ ዳሽቦርዶች ለመገናኘት የመጀመሪያዎቹ ነገሮች ናቸው -
 
 - `/status` ከፍተኛ ደረጃ የአውታረ መረብ አቻ፣ ብሎክ፣ ወረፋ እና የጋራ መግባባት መስኮችን ያጋልጣል
 - `/metrics` የፕሮሜቲየስ ቆጣሪዎችን፣ መለኪያዎችን እና ሂስቶግራሞችን ያጋልጣል
 
-በ Nexus የነቁ አንጓዎች ላይ፣ የሁኔታ ውፅዓት የማስፈጸሚያ መስመር እና የውሂብ-ቦታን የሚያውቁ ክፍሎችንም ያካትታል። `nexus.enabled = false` ሲሆኑ እነዚያ ክፍሎች ይተዋሉ።
+የSORA Nexus ማዘዋወር ግዴታ ነው። የሁኔታ ውጤት የተዋቀሩ የውሂብ ቦታዎችንና መስመሮችን ያካትታል፤ ካታሎጎቻቸውና commit የተደረገ የማዘዋወር ሁኔታ የሚዘገበውን አወቃቀር ይወስናሉ።
 
 ## JSON ከ Norito {#json-vs-norito}
 
-በርካታ ኦፕሬተር API የመጨረሻ ነጥቦች በነባሪነት Norito ይመለሳሉ። API የመጨረሻ ነጥብ JSON ን ሲደግፍ ላክ
+እንደ `/status` እና `/v1/sumeragi/status` ያሉ ሁለቱንም ውክልናዎች የሚያቀርቡ የመገናኛ ነጥቦች ጥያቄው የ`Accept` ራስጌ ከሌለው ወይም ዜሮ ያልሆነ ጥራት ያላቸው `*/*` ወይም `application/*` ክልሎች ብቻ ካሉት በJSON ይመልሳሉ። Noritoን በግልጽ ይጠይቁ፦
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-ይህ በተለይ ለሚከተሉት ጠቃሚ ነው-
-
-- `/v1/sumeragi/status`
-- `/v1/sumeragi/qc`
-
-የ API የመጨረሻ ነጥብ የተተየበውን Norito በቀጥታ ሲቀበል ወይም ሲመልስ፣ `application/x-norito`ን እንደ የይዘት አይነት ወይም ተመራጭ `Accept` እሴት ይጠቀሙ። ለማጓጓዣ ዝርዝሮች [Norito](/am/reference/norito.md#torii-and-norito-rpc)ን ይመልከቱ።
+አንድ ውክልና ብቻ የሚያመርት የመገናኛ ነጥብ ያንን ውክልና የሚያገልል የ`Accept` እሴትን በ`406` ውድቅ ያደርጋል። የመገናኛ ነጥብ ዓይነት ያለው Noritoን በቀጥታ ሲቀበል `application/x-norito`ን እንደ የጥያቄ ይዘት ዓይነት ይጠቀሙ። ለማስተላለፊያ ዝርዝሮች [Norito](/am/reference/norito.md#torii-and-norito-rpc)ን ይመልከቱ።
 
 ## የቴሌሜትሪ መገለጫዎች {#telemetry-profiles}
 
-API የመጨረሻ ነጥብ ታይነት በኖድ `telemetry.profile` ቅንብር ላይ የተመሰረተ ነው።. የአሁኑ ውቅር አምስት ያጋልጣል ደረጃዎች -
+የመገናኛ ነጥብ ታይነት በኖዱ የሥር ደረጃ `telemetry_profile` ቅንብር ይወሰናል። የአሁኑ ውቅር አምስት የመገለጫ ደረጃዎችን ያቀርባል:
 
 |ባንድ በኩል የሆነ መልክ|`/status`|`/metrics`|የገንቢ መንገዶች|
 | ----------- | --------- | ---------- | ---------------- |
@@ -422,7 +458,7 @@ API የመጨረሻ ነጥብ ታይነት በኖድ `telemetry.profile` ቅን�
 
 ## CLI አቋራጮች {#cli-shortcuts}
 
-`iroha` CLI ከእነዚህ API የመጨረሻ ነጥቦች ውስጥ ብዙዎቹን ጠቅልሏል -
+`iroha` CLI ከእነዚህ የመጨረሻ ነጥቦች ውስጥ ብዙዎቹን ጠቅልሏል -
 
 ```bash
 export IROHA_OPERATOR_KEY_FILE=/run/secrets/iroha/operator.key
@@ -439,6 +475,6 @@ iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERAT
 
 ## የላይኛው ማጣቀሻዎች {#upstream-references}
 
-- [README API እና ታዛቢነት አጠቃላይ እይታ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/README.md)
-- [ISO 20022 የድልድይ ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/iso20022_bridge.rs)
+- [README API እና ታዛቢነት አጠቃላይ እይታ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/README.md)
+- [ISO 20022 የድልድይ ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/iso20022_bridge.rs)
 - [አፈጻጸም እና መለኪያዎች](/am/guide/advanced/metrics.md)

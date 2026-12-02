@@ -1,11 +1,10 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # SDK Դասընթացներ {#sdk-tutorials}
 
 Այս էջերը ամփոփում են հիմնական աշխատանքային տարածքից ուղարկված Iroha 3 հաճախորդի մուտքի կետերը, ներառյալ կանոնիկ փաթեթների անունները, տեղադրման ուղիները եւ նվազագույն սկիզբը:
@@ -22,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift եւ iOS](/hy/guide/tutorials/swift.md)
 4. Վերանայեք [ օրինակային հավելվածները](/hy/guide/tutorials/sample-apps.md), երբ ցանկանում եք ամբողջական հաճախորդի հավելվածի հղում:
 5. Օգտագործեք [Ներդնել Kaigi-ն](/hy/guide/tutorials/kaigi.md), երբ ցանկանում եք ավելացնել դրամապանակի աջակցությամբ աուդիո / տեսահոլովակ հանդիպումներ ձեր սեփական հավելվածում:
-6. Օգտագործեք [Musubi փաթեթները](/hy/guide/tutorials/musubi.md), երբ ձեզ անհրաժեշտ է կրկնակի օգտագործվող Kotodama աղբյուրային գրադարաններ ՝ կապված շղթայի վրա գրանցման կախվածություններով:
+6. Պայմանագրեր գրելու համար սկսեք [Kotodama լեզվի ակնարկը](/hy/guide/tutorials/kotodama.md), ապա վերաօգտագործելի Kotodama սկզբնական կոդի գրադարանների համար օգտագործեք [Musubi փաթեթները](/hy/guide/tutorials/musubi.md)՝ շղթայի ռեեստրից ամրագրված կախվածություններով։
 
 ## Նմուշներ {#samples}
 

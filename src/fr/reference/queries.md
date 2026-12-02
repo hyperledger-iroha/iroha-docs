@@ -1,19 +1,20 @@
 ---
 translation_locale: fr
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
-
 # Requêtes {#queries}
 
 Iroha interroge l'état du grand livre blockchain sans le modifier. Le modèle de données actuel expose deux grandes formes de requêtes :
 
 - requêtes singulières, qui renvoient un objet ou une valeur
-- requêtes itérables, qui renvoient un flux ou une collection et peuvent être combinées avec le filtrage, le tri, la projection et la pagination lorsque le type de requête le prend en charge
+- **requêtes itérables**, qui renvoient des lots d'éléments entiers
 
 Utilisez les constructeurs typés SDK ou le CLI au lieu de construire manuellement des conteneurs de données de requête. Les noms ci-dessous sont les types de requête actuellement exposés par `iroha_data_model::query`.
+
+Pour les listes d'application, utilisez les [requêtes de collection Torii](/fr/cookbook/query-ledger-state.md), qui offrent le filtrage, le tri, la sélection de champs, les agrégats et la pagination par curseur. Le `POST /v1/query` signé admet les requêtes singulières et dix démarrages itérables. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` et `FindAssetEscrowsByAssetDefinitionV1` exigent le mode curseur éphémère, qui renvoie le premier lot sans continuation. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` et `FindAssetFiLinkV1` admettent aussi les curseurs stockés. Ces dix requêtes exigent toutes le prédicat qui correspond à tout, un comptage borné, un décalage nul et aucun tri par métadonnées. Torii refuse toute autre forme itérable avec HTTP 400 `query_validation_failed` et un message qui commence par `signed_query_shape_not_admitted`, nomme la requête et liste les points de terminaison de collection. Le catalogue ci-dessous couvre aussi les requêtes utilisées par l'exécution sur la chaîne ; la présence d'une requête ici ne signifie pas que le `/v1/query` signé l'admet.
 
 ## Exécution et configuration logicielle {#runtime-and-configuration}
 
@@ -57,17 +58,22 @@ Utilisez les constructeurs typés SDK ou le CLI au lieu de construire manuelleme
 |Requête|But|
 | --- | --- |
 | `FindAssets` |Lister les soldes des actifs.|
-| `FindAssetsDefinitions` |Lister les définitions d'actifs.|
+| `FindAssetDefinitions` |Lister les définitions d'actifs.|
 | `FindAssetsByAccountId` |Lister les actifs détenus par un compte.|
 | `FindAssetById` |Trouvez le solde d'un actif par `AssetId`.|
 | `FindAssetDefinitionById` |Trouver une définition d’actif par ID.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Lister les politiques d’UID d’une définition d’actif, avec un filtre facultatif par UID. Seul le propriétaire de la définition peut les consulter. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Indiquer au propriétaire de la définition d’actif si l’inscription obligatoire par UID est active pour tous les détenteurs. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Consulter l’admissibilité d’un établissement financier, son attestation pour une référence opaque et le lien actuel du portefeuille. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Rechercher un reçu de transfert immuable à partir de la définition et de l’incarnation de l’actif, du portefeuille source, du hachage de l’appel d’exécution et de l’indice dans la trace de cet appel. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Consulter le contexte actuel de l’établissement financier pour une approbation de lien ou un transfert précis, en indiquant l’incarnation de l’actif et l’UID attendus. |
 | `FindNfts` |Liste NFTs.|
 | `FindNftsByAccountId` |Liste NFTs détenue par un compte.|
 | `FindRwas` |Lister les lots d’actifs réels enregistrés.|
 
 ## Compte séquestre et dossiers de preuve {#escrow-and-proof-records}
 
-Les requêtes d'entiercement inspectent les enregistrements créés par [séquestre d’actif natif ISIs](/fr/blockchain/escrow.md), y compris les séquestres de marché, les verrouillages d'actifs génériques et les enregistrements d'entiercement anonymes.
+Les requêtes d'entiercement inspectent les enregistrements créés par [séquestre d’actif natif ISIs](/fr/blockchain/escrow.md), y compris les séquestres de marché, les verrouillages d'actifs génériques et les séquestres conditionnels.
 
 |Requête|But|
 | --- | --- |
@@ -76,29 +82,24 @@ Les requêtes d'entiercement inspectent les enregistrements créés par [séques
 | `FindAssetEscrowsBySeller` |Lister les séquestres d'actifs par vendeur.|
 | `FindAssetEscrowsByBuyer` |Lister les séquestres d'actifs par acheteur.|
 | `FindAssetEscrowsByStatus` |Lister les séquestres d'actifs par statut.|
-| `FindAnonymousAssetEscrows` |Lister les dossiers d'entiercement d'actifs anonymes.|
-| `FindAnonymousAssetEscrowById` |Trouvez un séquestre d'actif anonyme par ID.|
-| `FindAnonymousAssetEscrowsBySeller` |Lister les séquestres anonymes par vendeur.|
-| `FindAnonymousAssetEscrowsByBuyer` |Lister les séquestres anonymes par acheteur.|
-| `FindAnonymousAssetEscrowsByStatus` |Lister les séquestres anonymes par statut.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Consulter le périmètre de séquestre initialisé et tous ses enregistrements pour une incarnation de l’actif, même si le nombre d’enregistrements est nul. |
 | `FindProofRecordById` |Trouver un enregistrement de preuve par ID.|
 | `FindProofRecords` |Lister les dossiers de preuve.|
 | `FindProofRecordsByBackend` |Lister les enregistrements de preuve pour un backend de preuve.|
 | `FindProofRecordsByStatus` |Lister les dossiers de preuve par statut.|
 
-## Nexus, Disponibilité des données et packages {#nexus-data-availability-and-packages}
+## SORA Nexus, Disponibilité des données et packages {#nexus-data-availability-and-packages}
 
 |Requête|But|
 | --- | --- |
-| `FindRepoAgreements` |Lister les accords de dépôt stockés sur la chaîne.|
+| `FindRepoAgreements` |Lister les accords de pension livrée et de pension livrée inversée stockés sur la chaîne.|
 | `FindTwitterBindingByHash` |Résoudre une liaison Twitter par hachage cryptographique.|
 | `FindDaPinIntentByTicket` |Trouvez une intention de broche de disponibilité des données par ticket.|
 | `FindDaPinIntentByManifest` |Trouver une intention de pin par référence au manifeste technique.|
 | `FindDaPinIntentByAlias` |Trouver une intention d'épingle par alias.|
 | `FindDaPinIntentByLaneEpochSequence` |Trouvez une intention d'épingle par voie d'exécution, époque et séquence.|
-| `FindLaneRelayEnvelopeByRef` |Trouvez un conteneur de données de relais de voie vérifié.|
 | `FindSorafsProviderOwner` |Résoudre le propriétaire d'un fournisseur SoraFS.|
-| `FindDataspaceNameOwnerById` |Résoudre un propriétaire de nom d'espace de données.|
+| `FindDataspaceNameOwnerById` |Résoudre le propriétaire SNS actif d'un alias d'espace de données.|
 | `FindMusubiExactPackageV1` |Lisez un enregistrement de package exact et ses révisions actuelles.|
 | `FindMusubiExactReleaseV1` |Lire un instantané de version exact.|
 | `FindMusubiProviderBundleAttestationV1` |Lisez l'attestation du lot d'archives d'un fournisseur.|
@@ -118,11 +119,11 @@ Les requêtes d'entiercement inspectent les enregistrements créés par [séques
 | `FindActiveTriggerIds` |Lister les ID de déclencheurs actifs.|
 | `FindTriggers` |Lister les déclencheurs.|
 | `FindTriggerById` |Trouvez un déclencheur par ID.|
-| `FindContractManifestByCodeHash` |Trouvez un manifeste technique de contrat intelligent par hachage cryptographique de code.|
+| `FindContractManifestByArtifactId` |Trouvez un manifeste technique de contrat intelligent par son identifiant d'artefact d'espace de données.|
 | `FindTransactions` |Lister les transactions validées.|
 | `FindBlocks` |Lister les blocs.|
 | `FindBlockHeaders` |Lister les en-têtes de bloc.|
 
 ## Filtrage et pagination {#filtering-and-pagination}
 
-Les requêtes itérables peuvent exposer le support des prédicats et des sélecteurs. Utilisez des filtres typés spécifiques à la requête à partir du SDK afin que l'entrée du filtre corresponde au type de sortie de la requête. Pour les grands ensembles de résultats, utilisez des paramètres de requête tels que cursor et limit au lieu de récupérer toutes les lignes à la fois.
+Utilisez les constructeurs SDK de collection ou les commandes `list` du CLI pour filtrer, trier, sélectionner des champs et suivre les curseurs de liste. Les requêtes itérables signées renvoient des éléments entiers : leur sélecteur a une seule disposition sans données et ne projette jamais. L'enveloppe de rédaction JSON rejette les paramètres inconnus, y compris `ids_projection`, `lane_id` et `dsid`. Un curseur stocké ne vit que dans le processus Torii qui a servi la première requête ; envoyez donc chaque continuation à cette même instance jusqu'à ce qu'il ne reste plus de curseur. Après un redémarrage ou un basculement, relancez la requête.

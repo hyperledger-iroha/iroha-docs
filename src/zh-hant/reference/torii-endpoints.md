@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # Torii 端點 {#torii-endpoints}
 
@@ -12,7 +12,7 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 閘道。它同時提供面向帳
 目前的協議規則是:
 
 - 規範二進位制格式為 Norito
-- 在傳送 `Accept: application/json`時,許多終端也支援 JSON
+- 同時提供兩種表示形式的端點，在請求沒有 `Accept` 標頭，或只包含品質值非零的 `*/*` 或 `application/*` 範圍時，以 JSON 回應；如需 Norito，請傳送 `Accept: application/x-norito`
 - 在Prometheus格式中顯示了指標.
 
 對於格式細節,內容談判,佈局標誌,方案雜湊和 Norito RPC 指導,請參見[Norito 參考](/zh-hant/reference/norito.md).
@@ -26,19 +26,19 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 閘道。它同時提供面向帳
 |`GET /v1/events/ws`|WebSocket|訂閱活動流程|
 |`GET /v1/events/sse`|SSE|訂閱 SSE 以上的事件流|
 |`GET /v1/blocks/stream`|WebSocket|流動提交的區塊|
-|`GET /v1/peers`|JSON|Torii 所暴露的對等節點列表 |
+|`GET /v1/peers`|JSON|線上對等節點 ID；需要操作員請求簽章|
 |`GET /livez`|文字|只有流程活力;它並不意味著協議準備性 |
-| `GET /readyz` | JSON | 完整節點就緒狀態，包括強制離線現金檢查 |
-|`GET /health`|JSON|準備探測器使用相同的離線現金不可變數|
-|`GET /v1/api/version`|文字|現在的區塊標題版本|
-|`GET /status`|Norito 或 JSON |高階診斷狀態; 明確請求 JSON |
+| `GET /readyz` | 文字 | 當共識准入與信標保管可用時即為就緒；在緊急 Fast 啟動期間，或已設定的 ISO 20022 橋接無法持久儲存稽核記錄時回傳 `503` |
+| `GET /health` | 文字 | Torii 存活狀態；回傳 `Healthy` |
+|`GET /v1/api/version`|文字|標準簽署區塊的傳輸格式版本；創世之前回傳 `503`|
+| `GET /status` | Norito 或 JSON | 高層級診斷狀態 |
 |`GET /metrics`|普羅梅蒂烏斯|普羅梅斯的剪傷端點|
 |`GET /v1/schema`|JSON|當啟用時,節點服務的資料模型方案快照|
-|`GET /openapi.json`|JSON|OpenAPI 檔案,用於活躍的 Torii HTTP 航線|
+|`GET /openapi.json`|JSON|已簽入儲存庫的 OpenAPI 契約，已修剪為此建置的目錄路由|
 |`GET /v1/parameters`|JSON|節點引數快照|
 |`GET /v1/node/capabilities`|JSON|節點能力和資料模型後設資料|
 |`GET /v1/time/now`|JSON|節點牆時鐘快照|
-|`GET /v1/time/status`|JSON|時間同步狀態|
+|`GET /v1/time/status`|JSON|時間同步狀態；需要操作員請求簽章|
 
 對於 SSE 請求,廣告原始流量加上輸入後退:
 
@@ -48,7 +48,7 @@ Accept: text/event-stream, application/json
 
 Torii 首先在請求層上談判 JSON 或 Norito 的代表性,然後驗證原生`text/event-stream`響應.因此只傳送`text/event-stream`被拒絕使用`406`;[流事件操作指南](/zh-hant/cookbook/stream-events.md)使用完整標題.
 
-`/openapi.json`是該方案中表示的路線的生成合同,而不是完整的運營探測器庫存.當前文件遺漏了`/livez`和`/readyz`,其 `/health`描述可能會落後於準備處理器從現場文件生成路線客戶端,但直接對執行節點和固定處理器進行活力和準備驗證.確切的表面仍然取決於構建功能和執行階段配置.使用 [Torii API 控制檯](/zh-hant/reference/torii-api-console.md)來載入該現場文件,測試 JSON 路線,複製 curl 請求,並從當前的方案中生成客戶端程式碼.
+`/openapi.json` 是已簽入儲存庫的契約，涵蓋標記為納入 OpenAPI 投影的目錄路由。它包含 `/livez`、`/health` 與 `/readyz`。請依目標節點提供的文件產生路由用戶端，並直接檢查其探測端點。確切介面取決於編譯功能與執行時設定。使用 [Torii API 主控台](/zh-hant/reference/torii-api-console.md)，可載入該即時文件、測試 JSON 路由、複製 curl 請求，以及依目前結構描述產生用戶端程式碼。
 
 每個名單支援的 OpenAPI 操作都包含一個`x-iroha-route-auth`物件.名單支援 MCP 的工具都暴露出與 `_meta["iroha/routeAuth"]`相同的合同.兩個投影都攜帶`schemaVersion`, `stableRouteId`, `authentication`和 `admission`.處理版本 `1`作為一個準確的合同:拒絕不支援的 `schemaVersion` 而不是猜測其認證或錄取標籤應該如何解釋.路線後設資料描述了請求邊界;它不會取代該邊界所要求的憑證.
 
@@ -86,15 +86,14 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 
 ## 達成共識和執行階段端點 {#consensus-and-runtime-endpoints}
 
-下面的每個 Sumeragi 路線都需要運營商請求籤名.狀態,診斷,流,領導者,關鍵, QC 和引數路線也需要設定遠端測量功能.
+下列每條 Sumeragi 路由都要求操作員請求簽章。狀態、診斷、串流、通道、金鑰與參數路由，也要求使用啟用遙測的編譯版本。執行階段升級、發布與隔離處置路由同樣要求操作員請求簽章；`GET /v1/runtime/abi/active` 與 `GET /v1/runtime/metrics` 要求標準的帳戶請求簽章，而 `GET /v1/runtime/abi/hash` 則是公開的。
 
 |端點|格式| 用途                                                 |
 | ----------------------------------------- | -------------- | ------------------------------------------------------- |
 |`GET /v1/sumeragi/status`|Norito 或 JSON |權威的減產者持有的共識狀態|
 |`GET /v1/sumeragi/diagnostics`|JSON|無權威的管道,排隊和通道診斷|
 | `GET /v1/sumeragi/status/sse` | SSE | 持續的權威共識狀態串流 |
-|`GET /v1/sumeragi/leader`|JSON|目前的領導資訊 |
-|`GET /v1/sumeragi/qc`|Norito 或 JSON |最高的和鎖定的數證書快照|
+| `GET /v1/sumeragi/lanes` | Norito 或 JSON | 全域鏈中已提交的通道，以及本節點的通道實例狀態 |
 |`GET /v1/sumeragi/consensus-keys`|JSON|活躍的共識金鑰|
 |`GET /v1/sumeragi/bls-keys`|JSON|活躍的 BLS 共識金鑰|
 |`GET /v1/sumeragi/params`|JSON| 連鎖電流 Sumeragi 引數                    |
@@ -103,16 +102,20 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`GET /v1/runtime/abi/active`|JSON|活躍執行階段描述器 ABI |
 |`GET /v1/runtime/abi/hash`|JSON|活躍執行階段 ABI 雜湊|
 |`GET /v1/runtime/metrics`|JSON|執行階段指標快照|
-|`GET /v1/runtime/upgrades`|JSON|執行階段升級列表|
-|`POST /v1/runtime/upgrades/propose`|JSON|提議升級執行階段|
-|`POST /v1/runtime/upgrades/activate/{id}`|JSON|啟動擬議的執行階段升級|
-|`POST /v1/runtime/upgrades/cancel/{id}`|JSON|取消擬議的執行階段升級|
+| `GET /v1/runtime/upgrades` | JSON | 已提交的執行階段選擇、提供證明的委員會以及已記錄的變更集 |
+|`POST /v1/runtime/upgrades/propose`|JSON|起草排定執行階段變更集的 SORA 議會提案|
+| `POST /v1/runtime/upgrades/attest/{id}` | JSON | 為已排定的變更集簽署本節點的證明 |
+| `GET /v1/runtime/release` | JSON | 本節點的發布版本摘要，以及它是否執行已提交與已排定的執行階段選擇 |
+| `GET /v1/runtime/containments` | JSON | 已記錄的執行階段定義緊急隔離處置 |
+|`POST /v1/runtime/upgrades/cancel/{id}`|JSON|起草撤回已排定變更集的 SORA 議會提案|
 
-## 應用程式和 SORA 路線家庭 {#app-and-sora-route-families}
+提案、取消和證明路由會回傳供維運人員簽名並提交的指令；它們本身並不實施治理。已排期的變更集只有在目前委員會的每位成員都已提供證明，且通知期已按已提交時間屆滿時，才會在其生效高度啟用；否則它會失效且永不生效。緊急遏制措施會在其授權提交後的下一個區塊生效。它可以關閉准入，同時保留範圍嚴格限定的完成操作。
 
-當 Torii 用面向應用程式的功能集構建時,它會暴露在探索者, SORA 服務,橋樑流量,證明和儲存的額外 JSON 家庭中.這些家庭並非所有網路配置檔案都啟用.
+## 應用程式與 SORA Nexus 路由族 {#app-and-sora-route-families}
 
-`/openapi.json`描述了在生成的app-API 目錄中註冊的路線;它對所包含的條目是權威的,而不是每個安裝的路線. 特別是公共局域 SoraFS CID 和已知路線在生成的檔案之外安裝,必須直接進行探測.
+當 Torii 編譯時包含面向應用程式的功能集，就會提供額外的 JSON 路由族，用於區塊瀏覽器、SORA Nexus 服務、跨鏈橋流程、證明與儲存。這些路由族並非在每個網路設定檔中都會啟用。
+
+`/openapi.json` 對其包含的操作具有權威性，但並不涵蓋程序所掛載的每一條路由。僅向產生的 SDKs 公開或完全未投影的目錄路由雖已掛載，卻不在該文件中。在固定的提交版本中，這些路由包括 Kaigi 通話路由、`/v1/app-api/*`、`/v1/kagemusha/{scheme}/wallets/*` 下的 KAGEMUSHA 錢包讀取路由，以及公開的 SoraFS `/sorafs/cid/*` 與 `/.well-known/sorafs/manifest` 路由。請直接探測這些路由。
 
 |路線家族| 用途                                                                                                                   |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -125,18 +128,55 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
 |`/v1/multisig/*`, `/v1/controls/*` |多簽署的提案,批准和轉移控制輔助者 |
 |`/v1/bridge/*`, `/v1/ledger/*`,`/v1/proofs/*` |終止性,狀態證明,區塊證明,證明保留和證明查詢路線|
 |`/v1/da/*`|資料可用性攝入,清單,證明政策,承諾和明確意圖 |
-|`/v1/zk/*`|ZK 根,證明驗證, IVM 證明,投票計數,驗證鑰匙,證明記錄和附件 |
+| `/v1/zk/*` | ZK 根、證明驗證、投票計票、驗證金鑰、證明記錄及附件 |
 |`/v1/gov/*`, `/v1/ministry/*` |管理提案,投票表,理事會狀態,保護名字空間,議程建議,頒佈和最終制定|
-|`/v1/nexus/*`, `/v1/sccp/*` |Nexus 通道,資料空間和跨鏈防護輔助員|
+| `/v1/nexus/*`、`/v1/sccp/*` | SORA Nexus 資料空間、通道及跨鏈證明輔助工具 |
 |`/v1/musubi/*`|Musubi 包裝登錄檔閱和指令製造商|
 |`/v1/subscriptions/*`|訂閱計劃,訂閱生命週期,使用和收費助手|
 |`/v1/sorafs/*`, `/sorafs/*`,`/.well-known/sorafs/*` |SoraFS 供應商的發現,能力驗證,釘選,儲存收集和公開內容服務 |
-|`/v1/soracloud/*`, `/v1/soradns/*`,`/soradns/*`, `/api/*` |SoraCloud 服務生命週期,私人計算/模型流量,公開發現和託管應用程式路由 |
+| `/v1/soracloud/*`、`/v1/soradns/*`、`/api/*` | SoraCloud 服務生命週期、私密計算與模型流程、公開探索，以及託管應用程式路由 |
 |`/v1/connect/*`, `/v1/vpn/*` |Iroha 連線會話, WebSocket 運輸,VPN 會議,個人資料和收據|
 |`/v1/app-api/*`, `/v1/api/*`,`/v1/content/*` |應用程式 API 繫結和捆綁/CID 支援的內容路由 |
 |`/v1/operator/*`, `/v1/mcp` |運營商認證和本地 MCP JSON-RPC 橋樑 |
-|`/v1/offline/*`, `/v1/repo/*`,`/v1/space-directory/*`, `/v1/ram-lfe/*` |線上準備,儲存協議,資料空間清單和[RAM-LFE 助手](/zh-hant/blockchain/ram-lfe.md#torii-routes) |
+| `/v1/kagemusha/*`、`/v1/repo/*`、`/v1/space-directory/*`、`/v1/ram-lfe/*` | KAGEMUSHA 註冊與錢包最終性讀取、附買回協議、資料空間清單，以及 [RAM-LFE 輔助工具](/zh-hant/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`, `/v1/webhooks/*`,`/v1/notify/*`, `/v1/telemetry/*` |合作,網路連線,推送通知和直播遠端測量整合|
+
+## 集合查詢 {#collection-queries}
+
+這些集合共享同一種查詢語言和分頁封裝。在兩種方法都存在的情況下，`GET` 和 `POST …/query` 共享相同的查詢語義，且只有 `POST` 接受 `aggregate`。對於回購協議，`POST` 需要規範帳戶簽名，而 `GET` 允許未簽名讀取：
+
+| 集合 | 列表 | 查詢 |
+| --- | --- | --- |
+| 域 | `GET /v1/domains` | `POST /v1/domains/query` |
+| 帳戶 | `GET /v1/accounts` | `POST /v1/accounts/query` |
+| 資產定義 | `GET /v1/assets/definitions` | `POST /v1/assets/definitions/query` |
+| NFTs | `GET /v1/nfts` | `POST /v1/nfts/query` |
+| RWA 批次 | `GET /v1/rwas` | `POST /v1/rwas/query` |
+| 帳戶餘額 | `GET /v1/accounts/{account_id}/assets` | `POST /v1/accounts/{account_id}/assets/query` |
+| 資產持有人 | `GET /v1/assets/{definition_id}/holders` | `POST /v1/assets/{definition_id}/holders/query` |
+| 資產變動 | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| 交易 | — | `POST /v1/transactions/query` |
+| 帳戶交易 | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+| 回購協議 | `GET /v1/repo/agreements` | `POST /v1/repo/agreements/query` |
+| 帳戶權限 | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| 訂閱計劃 | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+| 訂閱 | `GET /v1/subscriptions` | `POST /v1/subscriptions/query` |
+| UAID 清單 | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+| 帳戶變動 | `GET /v1/accounts/{account_id}/history` | `POST /v1/accounts/{account_id}/history/query` |
+| 合約活動 | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| 合約事件 | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| 債券 | `GET /v1/bonds` | — |
+| 債券權益 | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+請求接受 `filter`（例如 `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`）、`sort`（`-quantity,id`，最多 8 個鍵）、`select`（最多 64 個欄位）、`limit`、`cursor` 和 `include_total`。頁面包含 `items`、必需的 `next_cursor`（非空令牌或 `null`），以及僅在請求時才提供的 `total`。未知參數和請求主體成員會以 `invalid_query` 被拒絕。
+
+權限行包含 `name` 和 `payload`，其中包括直接授予和從角色繼承的授權。訂閱計劃包含 `id`、`provider`、`billing` 和 `pricing`。訂閱是扁平的行，包含 `id`、`owned_by`、小寫的 `status`、其狀態欄位、`invoice` 和 `plan`。UAID 清單記錄位於 `items` 中；UAID 限定路徑和游標的作用域。
+
+交易、帳戶交易、帳戶變動、資產變動、合約活動和合約事件都是歷史集合。它們的行按從新到舊排列，並且拒絕自訂排序、`include_total=true` 和聚合。每一頁都有有限的掃描預算，因此頁面可能較短或為空，但仍附帶續接；請持續跟隨 `next_cursor`，直到它為 `null`。
+
+Explorer 資料來源使用 `GET /v1/explorer/{collection}` 和 `POST /v1/explorer/{collection}/query`，支援相同的 `filter`、`select`、`limit` 和 `cursor` 控制參數及分頁封裝。可用的資料來源包括 `accounts`、`domains`、`asset-definitions`、`assets`、`nfts`、`rwas`、`blocks`、`transactions`、`transactions/latest`、`instructions` 和 `instructions/latest`。其預設上限為 25，最大值為 100。它們保持固定的伺服器端順序，因此會拒絕自訂排序、`include_total=true` 和聚合。合成成員過濾器在外層合取中接受一個字串相等比較：帳戶可用 `domain` 和 `with_asset`，NFTs 和 RWAs 可用 `domain`，交易可用 `asset_id`，指令可用 `account` 或 `asset_id`。
+
+範例請參閱[查詢帳本狀態](/zh-hant/cookbook/query-ledger-state.md)，各集合的欄位請參閱[集合查詢契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)。
 
 ## 帳戶身份驗證、可見性和 Explorer 遊標 {#account-authentication-visibility-and-explorer-cursors}
 
@@ -211,27 +251,26 @@ ISO 20022路線採用兩個獨立的檢查. 要求必須首先透過運營商許
 
 ### 賬本可見性和探險器曲者 {#ledger-visibility-and-explorer-cursors}
 
-應用程式面向賬本閱讀使用上述可選的應用程式帳戶邊界.未簽名請求只接收為公開配置的資料空間.有效的簽名請求新增連線到呼叫者的當前 UAID 的資料空間,每個受限的資料空間以準確的 `CanReadRestrictedDataspace { dataspace }`許可命名,或者所有路線,如果帳戶有 `CanReadAllLedgerData`.
+面向應用程式的帳本讀取，使用上述選用的應用程式帳戶權限邊界。未簽署的請求只能取得設定為公開的資料空間。有效的簽署請求還可取得綁定至呼叫者目前 UAID 的資料空間，以及由確切 `CanReadRestrictedDataspace { dataspace }` 權限指定的各個受限資料空間；若帳戶持有 `CanReadAllLedgerData`，則可取得所有路由。
 
 使用與呼叫者的授權主體相匹配的路線:
 
 |方法和端點|驗證和可見性|
 | ------------------------------------- | --------------------------------------------------------------- |
-|`POST /v1/transactions/visible/query`|卡通帳戶簽名;應用呼叫者的可見性|
-|`POST /v1/transactions/query`|運營商請求籤名;允許全球運營商檢視|
+| `POST /v1/transactions/query` | 選用的標準帳戶簽章；套用呼叫者的資料空間可見範圍 |
 |`GET /v1/triggers/completed`|運營商請求籤名;讀取節點本地完成記錄|
 
-同一可見性物件會篩選帳戶、網域、資產定義、資產、NFT、RWA、持有者和 Explorer 讀取。不存在的物件與位於呼叫者可見路由之外的物件會刻意保持不可區分。只有交易所記錄的每個路由區段均可見時，才會顯示已提交的交易和指令歷程。因此，只要有一個參與方路由區段超出呼叫者範圍，混合資料空間交易就會被隱藏；缺失、過時或格式錯誤的路由內容僅對全域讀取者可見。
+同一可見性物件會篩選帳戶、網域、資產定義、資產、NFT、RWA、持有者及 Explorer 的讀取結果。不存在的物件與位於呼叫者可見路由之外的物件，刻意設計為無法區分。只有交易所記錄的每個路由部分都可見時，才會顯示已提交的交易與指令歷史。因此，只要任一參與部分位於呼叫者範圍之外，多資料空間交易就會被隱藏；缺失、過期或格式錯誤的路由脈絡，只有全域讀取者可見。
 
 由世界狀態支援的六個 Explorer 集合使用不透明的規範 base64url 鍵集遊標。預設頁面限制為 25，最大值為 100，每頁最多檢查 512 個候選鍵。每個遊標都繫結至其集合、篩選條件、規範最後鍵，以及呼叫者的可見路由集摘要，因此不能在另一個查詢中重放，也不能在呼叫者可見性發生變更後重放。
 
-區塊,交易,最新交易,指令和最新指令的歷史游標還會固定已提交快照的高度與區塊雜湊.響應顯示`pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor`,和 `pagination.has_more`.另一個路線或過濾器設定的導向器,改變的可見性摘要,或者節點不再可以驗證的快照被關閉.在阻塞工作者執行時,歷史掃描仍然存在於 Torii 的查詢錄取許可中.
+區塊、交易、最新交易、指令和最新指令的歷史游標還會固定已提交快照的高度和區塊雜湊。回應使用共享的分頁封裝：`items` 和必需的 `next_cursor`，掃描完成時後者為 `null`。快照座標保留在不透明的游標內部。用於其他路由或過濾器集合的游標、發生變化的可見性摘要，或節點已無法驗證的快照，都會以失敗關閉方式處理。阻塞工作執行緒執行期間，歷史掃描始終處於 Torii 的查詢准入許可範圍之內。
 
-Explorer WebSocket 串流會發出經過篩選的摘要，並隨著帳本許可權變更重新計算可見性。原生 `GET /v1/blocks/stream` 路由有所不同：它會發出完整的已簽署區塊，在交握期間要求 `CanReadAllLedgerData`，並在該許可權後來遭到撤銷時關閉。不要將原生串流用於限定資料空間範圍的 Explorer。
+Explorer SSE 串流會發出經過篩選的摘要，並隨著帳本權限變化重新計算可見性：失去准入時持有的存取權限會關閉該資料來源，而撤銷之後才獲得的資料空間授權會縮小後續輸出。諸如 `GET /v1/events/sse` 之類的事件串流，一旦讀取方失去該串流已觀察到的任何資料空間範圍，就會結束。原生 `GET /v1/blocks/stream` 路由有所不同：它會發出完整的已簽名區塊，在握手期間要求 `CanReadAllLedgerData`，並在該權限後來被撤銷時關閉。不要將原生串流用於限定在資料空間範圍內的 Explorer。
 
 ## ISO 20022 橋 {#iso-20022-bridge}
 
-Torii 將 ISO 20022橋暴露在 `/v1/iso20022/*`下,當應用程式面向 API 和橋執行階段啟用時.橋是故意設定的:它不是一個一般用途的 ISO 20022清算閘道器,而是用於將選定的支付訊息轉換為簽署的 Iroha 轉賬和跟蹤其賬本狀態的支援子集.
+Torii 在每個建置中都會將 ISO 20022 橋接掛載於 `/v1/iso20022/*` 下；只有設定 `torii.iso_bridge.enabled` 時，它才會處理提交。此橋接的範圍是刻意限定的：它不是通用的 ISO 20022 清算閘道，而是一個受支援的子集，用於將選定的支付訊息轉換為已簽署的 Iroha 轉帳，並追蹤其帳本狀態。
 
 在允許任何提交之前配置一個持久的本地 `torii.iso_bridge.store_dir`. 配置欄位僅是可選的,因此節點可以啟動只用於閱讀或診斷使用:每個認證的 ISO 提交都需要目錄,並且在沒有永續性或重播重播防護標記或富記錄寫失敗時返回可複試`503 Service Unavailable`.
 
@@ -281,7 +320,7 @@ Torii 將 ISO 20022橋暴露在 `/v1/iso20022/*`下,當應用程式面向 API �
 
 ### 持久重播身份和簽署的輸出箱檔案 {#durable-replay-identity-and-signed-outbox-documents}
 
-重放重播防護標記是嚴格的准入邊界。對於無法讀取、過大、格式錯誤、名稱錯誤、衝突或明確不相容的重播防護標記，Torii 會中止啟動。對於結構描述版本明確不相容的詳細記錄、目前設定中不存在的參與者、設定檔或簽章原則，或缺失或不相符的即時重播防護標記，Torii 也會中止啟動。
+重播防護標記是嚴格的准入邊界。若防護標記無法讀取、過大、格式錯誤、命名錯誤、互相衝突或明確不相容，Torii 就會中止啟動。若詳細記錄的結構描述版本明確不相容，或其參與者、設定檔、簽章政策不存在於目前設定中，或缺少有效的重播防護標記或與其不相符，也會中止啟動。
 
 其他詳細記錄損壞的處理方式不同：不可讀或過大的檔案、無效 JSON、無效的目前架構記錄、非規範檔名以及相互衝突的重播身分，會記入日誌或略過。不可讀或無效的目前版本稽核索引會根據保留的記錄重新產生；只有明確不相容的稽核索引版本才會中止啟動。請監控啟動日誌並核對重新產生的稽核資訊清單，不要假定每個損壞的詳細記錄檔案都會阻止節點提供服務。
 
@@ -318,7 +357,7 @@ Kaigi 在 SORA Nexus 上提供付費的實時音訊/影片室. 使用它,當應�
 
 - `CreateKaigi`:在域名下建立呼叫,並儲存其政策,時間表,後設資料和可選的繼電說明書.
 - `JoinKaigi`:更新呼叫名單.在 `zk-roster-v1`模式下,公開呼叫檢視顯示了承諾和無效數量,而不是參與者帳戶 IDs.
-- `LeaveKaigi`:將參與者從透明呼叫中移除.私人模式的離開在首發協議中是離鏈的.
+- `LeaveKaigi`：移除參與者。在 `zk-roster-v1` 模式下，參與者會證明自己的離開，這會移除其名單承諾並記錄一個作廢標識符。
 - `RecordKaigiUsage`:新增計量時間和gas總數.
 - `EndKaigi`:結束會議並記錄最後的時刻.
 
@@ -327,6 +366,7 @@ Torii 揭示了以下面嚮應用程式的讀數:
 |路線|驗證| 用途                                    |
 | ----------------------------------- | --------------------------------------- | ------------------------------------------ |
 |`/v1/kaigi/calls/{call_id}`|公共|目前的呼叫記錄|
+|`/v1/kaigi/calls/{call_id}/participation`|標準的精確網路帳戶請求|已簽署呼叫者自身的參與狀態|
 |`/v1/kaigi/calls/{call_id}/signals`|準確網路帳戶要求|頁面化的提交訊號傳輸後設資料|
 |`/v1/kaigi/calls/{call_id}/events`|準確網路帳戶要求|呼叫生命週期流程|
 |`/v1/kaigi/relays`|允許上市的運營商請求|連線總結|
@@ -334,7 +374,9 @@ Torii 揭示了以下面嚮應用程式的讀數:
 |`/v1/kaigi/relays/health`|允許上市的運營商請求|綜合繼電器健康|
 |`/v1/kaigi/relays/events`|準確網路帳戶要求|連線註冊和健康活動流程|
 
-必須啟用應用程式 API。中繼摘要和健康狀態路由即使是唯讀的，也屬於營運者介面；未簽署的 `curl` 要求不是有效的可用性探測。工作階段狀態還會透過 `KaigiRosterSummary`、`KaigiRelayManifestUpdated`、`KaigiRelayHealthUpdated` 和 `KaigiUsageSummary` 等 Kaigi 網域事件反映。
+必須啟用應用程式 API。這四條通話路由不在 `/openapi.json` 中：通話記錄、參與和信令路由僅向產生的 SDKs 公開，而通話事件串流則未被投影。
+
+中繼摘要和健康狀態路由即使是唯讀的，也屬於營運者介面；未簽署的 `curl` 要求不是有效的可用性探測。工作階段狀態還會透過 `KaigiRosterSummary`、`KaigiRelayManifestUpdated`、`KaigiRelayHealthUpdated` 和 `KaigiUsageSummary` 等 Kaigi 網域事件反映。
 
 ### CLI 冒煙測試 {#cli-smoke-test}
 
@@ -379,7 +421,7 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 
 ### JavaScript 整合 {#javascript-integration}
 
-目前的 [Iroha JavaScript 演示](https://github.com/soramitsu/iroha-demo-javascript)實現了透明,認證的一對一會議配置檔案.它不暴露協議的`zk-roster-v1`證明流程.它的渲染器建立 WebRTC 的提議和應答,而特權橋樑使用本地 [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js)工作副本來報價,簽署,提交併等待完成的 Kaigi 交易.
+目前的 [Iroha JavaScript 演示](https://github.com/soramitsu/iroha-demo-javascript)實現了透明,認證的一對一會議配置檔案.它不暴露協議的`zk-roster-v1`證明流程.它的渲染器建立 WebRTC 的提議和應答,而特權橋樑使用本地 [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js)工作副本來報價,簽署,提交併等待完成的 Kaigi 交易.
 
 檢視 [在 JavaScript App](/zh-hant/guide/tutorials/kaigi.md)中嵌入 Kaigi,準確的路線身份驗證,邀請格式,橋邊界和當前的演示測試指令.
 
@@ -390,26 +432,21 @@ iroha app kaigi end --domain kaigi.universal --call-name daily
 - `/status` 揭示頂級對等節點,區塊,佇列和共識領域
 - `/metrics` 暴露了Prometheus計量器,測量儀和歷史圖表
 
-在啟用 Nexus 的節點上,狀態輸出還包括通道和資料空間意識的部分.當`nexus.enabled = false`時,這些部分會被省略.
+SORA Nexus 路由是必要機制。狀態輸出包含已設定的資料空間與通道；其目錄及已提交的路由狀態決定所回報的拓撲。
 
 ## JSON vs Norito {#json-vs-norito}
 
-幾個運營商端點預設返回 Norito.當端點支援 JSON,傳送:
+同時提供兩種表示形式的端點（例如 `/status` 和 `/v1/sumeragi/status`），在請求沒有 `Accept` 標頭，或只包含品質值非零的 `*/*` 或 `application/*` 範圍時，以 JSON 回應。請顯式請求 Norito：
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-這對於以下情況尤其有用:
-
-- `/v1/sumeragi/status`
-- `/v1/sumeragi/qc`
-
-當端點接收或直接輸入 Norito 時,使用`application/x-norito`作為內容型別或首選 `Accept`值.檢視 [Norito](/zh-hant/reference/norito.md#torii-and-norito-rpc)的運輸詳細資訊.
+只產生一種表示形式的端點，會以 `406` 拒絕排除該表示形式的 `Accept` 值。當端點直接接受帶型別的 Norito 時，請使用 `application/x-norito` 作為請求內容型別。傳輸細節請參閱 [Norito](/zh-hant/reference/norito.md#torii-and-norito-rpc)。
 
 ## 遠端測量個人資料 {#telemetry-profiles}
 
-端點可見性取決於節點的 `telemetry.profile`設定.當前配置顯示了五個個人資料級別:
+端點可見性取決於節點根層級的 `telemetry_profile` 設定。目前設定提供五個設定檔層級：
 
 |個人資料|`/status`|`/metrics`|開發人員的路線|
 | ----------- | --------- | ---------- | ---------------- |
@@ -438,6 +475,6 @@ iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERAT
 
 ## 上游引用 {#upstream-references}
 
-- [README API 和可觀測性概述](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/README.md)
-- [ISO 20022 橋接實作](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/iso20022_bridge.rs)
+- [README API 和可觀測性概述](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/README.md)
+- [ISO 20022 橋接實作](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/iso20022_bridge.rs)
 - [效能和指標](/zh-hant/guide/advanced/metrics.md)

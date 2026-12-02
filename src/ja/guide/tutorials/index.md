@@ -1,11 +1,10 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # SDK チュートリアル {#sdk-tutorials}
 
 これらのページは、主要なワークスペースから出荷された Iroha 3 クライアントのエントリーポイントを要約しており、標準的なパッケージ名、インストールパス、最小の開始ポイントを含みます。
@@ -22,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift と iOS](/ja/guide/tutorials/swift.md)
 4. 完全なクライアントアプリケーションのリファレンスが必要なときは、[サンプルアプリ](/ja/guide/tutorials/sample-apps.md) を確認してください。
 5. 自分のアプリにウォレット対応のオーディオ/ビデオ会議を追加したい場合は、[Kaigi を埋め込む](/ja/guide/tutorials/kaigi.md) を使用してください。
-6. 再利用可能な Kotodama ソースライブラリが必要で、オンチェーンのレジストリ依存関係が固定されている場合は、[Musubi パッケージ](/ja/guide/tutorials/musubi.md) を使用してください。
+6. コントラクトを書くには [Kotodama 言語ツアー](/ja/guide/tutorials/kotodama.md)から始め、その後、オンチェーンレジストリの依存関係を固定した再利用可能な Kotodama ソースライブラリには [Musubi パッケージ](/ja/guide/tutorials/musubi.md)を使用します。
 
 ## サンプル {#samples}
 

@@ -1,11 +1,10 @@
 ---
 translation_locale: fr
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Meilleures pratiques {#best-practices}
 
 Cette section rassemble des conseils orientés vers la production pour les applications et réseaux Iroha. Elle est organisée en fonction de la décision que vous devez prendre, et non pas en fonction de la fonctionnalité qui se trouve à la mettre en œuvre.
@@ -30,7 +29,7 @@ Utilisez-le comme liste de contrôle avant une répétition sur testnet partagé
 - Modélisez intentionnellement l'état durable du grand livre blockchain. N'utilisez pas les métadonnées comme un dépotoir pour des données volumineuses, privées ou à fort renouvellement.
 - Soumettez des transactions via des flux de travail idempotents capables de gérer le rejet, l'expiration, les tentatives de nouvelle soumission et le statut différé.
 - Préférez des autorisations limitées, des comptes techniques dédiés et des guides opérationnels explicites plutôt qu'un accès administrateur étendu.
-- Prouvez le comportement sur un réseau local jetable d'abord, puis répétez sur Taira ou un autre testnet partagé avant toute opération sur le mainnet.
+- Utilisez des réseaux locaux jetables et des réseaux de test partagés pour des diagnostics facultatifs. Les exécutions complètes de régression, les répétitions et les durées d'endurance ne sont pas des prérequis au déploiement ; la garde des sources signées et les propres vérifications du flux de déploiement continuent de s'appliquer.
 
 ## Références associées {#related-references}
 

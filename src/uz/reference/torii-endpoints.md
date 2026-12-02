@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # Torii Oxirgi nuqtalar {#torii-endpoints}
 
@@ -12,7 +12,7 @@ Torii - bu HTTP, SSE va WebSocket darvozalari bo'lgan Iroha 3. U zarbaxonaga qar
 Amaldagi protokol qoidalari quyidagilardir:
 
 - kanonik ikkilamchi format Norito
-- ko'plab oxirgi nuqtalar JSON ni ham qo'llab-quvvatlaydi, chunki siz `Accept: application/json`ni yuborasiz.
+- ikkala ko‘rinishni taqdim etadigan oxirgi nuqtalar so‘rovda `Accept` sarlavhasi bo‘lmasa yoki faqat noldan farqli sifatli `*/*` yoki `application/*` diapazonlari bo‘lsa, JSON da javob beradi; Norito uchun `Accept: application/x-norito` ni yuboring
 - Metriklar Prometheus formatida ko'rsatilgan
 
 Format tafsilotlari, tarkib muzokaralari, layout bayroqlari, sxema hashlari va Norito RPC yo'l-yo'riq uchun [Norito ko'rsatkichini ko'ring ](/uz/reference/norito.md).
@@ -26,19 +26,19 @@ Format tafsilotlari, tarkib muzokaralari, layout bayroqlari, sxema hashlari va N
 |`GET /v1/events/ws` |WebSocket |Tadbirlar oqimiga obuna boʻling |
 |`GET /v1/events/sse` |SSE |SSE o'tkaziladigan voqealar oqimlariga obuna bo'ling. |
 |`GET /v1/blocks/stream` |WebSocket |Joʻnatilgan bloklar oqimi |
-|`GET /v1/peers` |JSON |Torii tomonidan aniqlangan tugunlar ro'yxati |
+|`GET /v1/peers` |JSON |Onlayn tugunlar identifikatorlari; operator so‘rovi imzosini talab qiladi |
 |`GET /livez` |Matn |Faqatgina jarayonlar bilan ishlash; bu protokolga tayyorlikni anglatmaydi |
-|`GET /readyz` |JSON |To'liq nod tayyorligi, shu jumladan majburiy oflayn naqd pul tekshiruvlari |
-|`GET /health` |JSON |Tayyorlik sondasi xuddi shu oflayn naqdsiz invariant bilan |
-|`GET /v1/api/version` |Matn |Joriy blok sarlavhasi versiyasi |
-|`GET /status` |Norito yoki JSON |Yuqori darajadagi diagnostika holati; JSON soʻrovini aniqlab oling |
+| `GET /readyz` | Matn | Konsensus qabuli va tasodifiylik mayog‘ini saqlash mavjud bo‘lganda tayyor; favqulodda Fast ishga tushishi vaqtida yoki sozlangan ISO 20022 ko‘prigi audit yozuvlarini mustahkam saqlay olmaganda `503` |
+| `GET /health` | Matn | Torii tirikligi; `Healthy` qaytaradi |
+|`GET /v1/api/version` |Matn |Imzolangan blokning kanonik uzatish formati versiyasi; genezisdan oldin `503` |
+| `GET /status` | Norito yoki JSON | Yuqori darajadagi diagnostika holati |
 |`GET /metrics` |Prometheus |Prometheus scraping oxirgi nuqtasi |
 |`GET /v1/schema` |JSON |Maʼlumotlar modeli sxemasi snapshotlari |
-|`GET /openapi.json` |JSON |Aktiv Torii HTTP yo'nalishlari uchun OpenAPI hujjati |
+|`GET /openapi.json` |JSON |Repozitoriyga kiritilgan OpenAPI shartnomasi, ushbu yig‘ilmaning katalog marshrutlarigacha qisqartirilgan |
 |`GET /v1/parameters` |JSON |Nukl parametrlari snapshotlari |
 |`GET /v1/node/capabilities` |JSON |Nukllar qobiliyati va ma'lumotlar modeli metadatalari |
 |`GET /v1/time/now` |JSON |Nodular tizim soatini koʻrish |
-|`GET /v1/time/status` |JSON |Vaqt sinxronizatsiyasi holati |
+|`GET /v1/time/status` |JSON |Vaqt sinxronizatsiyasi holati; operator so‘rovi imzosini talab qiladi |
 
 SSE so'rovi uchun mahalliy oqimni qo'shib, o'rnatilgan orqaga qaytarish:
 
@@ -48,7 +48,7 @@ Accept: text/event-stream, application/json
 
 Torii avval so'rov qatlamida JSON yoki Norito ifodalarini muzokara qiladi, so'ngra mahalliy `text/event-stream` javobini tasdiqlaydi. Shuning uchun faqat `text/event-stream` yuborish `406` bilan rad etiladi; [ oqim tadbirlari retseptasi ](/uz/cookbook/stream-events.md) to'liq boshliqdan foydalanadi.
 
-`/openapi.json` sxemada tasvirlangan yo'nalishlar uchun ishlab chiqilgan shartnoma, to'liq operatsion-sonda inventar emas. Hozirgi hujjatda `/livez` va `/readyz` bo'shashtirilmoqda va uning `/health` tavsifi tayyorlik ko'rsatuvchidan ortda qolishi mumkin. Yo'nalish klientlarini jonli hujjatdan yarating, lekin faollik va tayyorlikni to'g'ridan-to'g'ri ishlamoqchi nodga va qo'lga kiritilgan boshqaruvchilariga qarshi tasdiqlang. To'g'rimi yuzasi hali ham qurilish xususiyatlari va ish vaqti konfiguratsiyasidan bog'liq. O'sha jonli hujjatni yuklash, JSON yo'nalishlarini sinovdan o'tkazish, curl so'rovlarini nusxa olish va joriy sxemadan mijoz kodini yaratish uchun [Torii API konsolini ](/uz/reference/torii-api-console.md) ishlating.
+`/openapi.json` — OpenAPI proyeksiyasi uchun belgilangan katalog marshrutlarining repozitoriyga kiritilgan shartnomasi. U `/livez`, `/health` va `/readyz`ni o‘z ichiga oladi. Marshrut mijozlarini maqsad tuguningiz taqdim etgan hujjatdan yarating va uning tekshiruvlarini bevosita sinang. Aniq sirt yig‘ilma imkoniyatlari va bajarish vaqti sozlamasiga bog‘liq. [Torii API konsoli](/uz/reference/torii-api-console.md) bilan joriy hujjatni yuklang, JSON marshrutlarini sinang, curl so‘rovlarini ko‘chiring va joriy sxemadan mijoz kodini yarating.
 
 Har bir katalog qo'llab-quvvatlangan OpenAPI operatsiyasi `x-iroha-route-auth` ob'ektini o'z ichiga oladi. Katalog qo'llab -quvvatlanadigan MCP vositalari `_meta["iroha/routeAuth"]` bilan bir xil kontraktni aks ettiradi. Ikkala proyektsiya ham `schemaVersion`, `stableRouteId`, `authentication` va `admission` ni olib boradi. `1` versiyasini to'g'ri shartnoma sifatida ko'rib chiqing: tasdiqlanmagan `schemaVersion` ni rad eting, balki uning autentifikatsiya yoki qabul etiketalarini qanday talqin qilish kerakligini tasavvur qiling. Yo'nalish metadatalari so'rov chegaraini tasvirlaydi; u ushbu chegara tomonidan talab etiladigan ma'lumotlarni almashtirmaydi.
 
@@ -86,15 +86,14 @@ Agar ommaviy testnet yo'nalishi `502` ni qaytarsa, vaqt o'tib ketsa yoki to'yilg
 
 ## Qoʻshma fikrlar va ish vaqti yakuniy nuqtalari {#consensus-and-runtime-endpoints}
 
-Quyidagi Sumeragi yo'nalishlarining har biri operatorning so'rov imzosini talab qiladi. Status, tashxislar, oqim, rahbar, kalit, QC va parametr yo'nalishlari ham telemetriyani qo'llab-quvvatlovchi qurilishni talab qiladi.
+Quyidagi har bir Sumeragi marshrutiga operator so‘rovi imzosi kerak. Holat, diagnostika, oqim, yo‘lak, kalit va parametr marshrutlariga telemetriya yoqilgan yig‘ilma ham zarur. Bajarish muhitini yangilash, reliz va cheklash marshrutlari ham operator so‘rovi imzosini talab qiladi; `GET /v1/runtime/abi/active` va `GET /v1/runtime/metrics` kanonik hisob so‘rovi imzosini talab qiladi, `GET /v1/runtime/abi/hash` esa ochiq.
 
 |Keyingi nuqta |Format | Maqsad                                                 |
 | ----------------------------------------- | -------------- | ------------------------------------------------------- |
 |`GET /v1/sumeragi/status` |Norito yoki JSON |Avtolatli reduktor egalikidagi konsensus holati |
 |`GET /v1/sumeragi/diagnostics` |JSON |Sotuv, navbat va yo'nalish diagnostikasi uchun ruxsat berilmagan |
 |`GET /v1/sumeragi/status/sse` |SSE |Tinchlik bilan ishonchli konsensus holati oqimi |
-|`GET /v1/sumeragi/leader` |JSON |Hozirgi rahbar maʼlumotlari |
-|`GET /v1/sumeragi/qc` |Norito yoki JSON |Eng yuqori va qulflangan quorum sertifikatlari snapshotlari |
+| `GET /v1/sumeragi/lanes` | Norito yoki JSON | Global zanjirning yakunlangan yo‘laklari va ushbu tugunning yo‘lak instansiyasi holati |
 |`GET /v1/sumeragi/consensus-keys` |JSON |Aktiv konsensus kalitlari |
 |`GET /v1/sumeragi/bls-keys` |JSON |Aktiv BLS konsensus kalitlari |
 |`GET /v1/sumeragi/params` |JSON |Zilziladagi joriy parametrlar Sumeragi |
@@ -103,16 +102,20 @@ Quyidagi Sumeragi yo'nalishlarining har biri operatorning so'rov imzosini talab 
 |`GET /v1/runtime/abi/active` |JSON |Aktiv ishga tushirish vaqti ABI tavsifchisi |
 |`GET /v1/runtime/abi/hash` |JSON |Aktiv ishga tushirish vaqti ABI hash |
 |`GET /v1/runtime/metrics` |JSON |Ishga tushish vaqti maʼlumotlari |
-|`GET /v1/runtime/upgrades` |JSON |Ish vaqti yangilanish roʻyxati |
-|`POST /v1/runtime/upgrades/propose` |JSON |Ish vaqti yangilanishini taklif qiling |
-|`POST /v1/runtime/upgrades/activate/{id}` |JSON |Tartib qilingan ishga tushirish vaqti yangilanishini faollashtirish |
-|`POST /v1/runtime/upgrades/cancel/{id}` |JSON |Tartib qilingan ish vaqti yangilanishini bekor qilish |
+| `GET /v1/runtime/upgrades` | JSON | Qayd etilgan bajarish muhiti tanlovi, attestatsiya qiluvchi qo‘mita va qayd etilgan o‘zgarishlar to‘plamlari |
+|`POST /v1/runtime/upgrades/propose` |JSON |Bajarish muhiti o‘zgarishlar to‘plamini rejalashtiradigan SORA Parliament taklifi loyihasini tayyorlash |
+| `POST /v1/runtime/upgrades/attest/{id}` | JSON | Rejalashtirilgan o‘zgarishlar to‘plami uchun ushbu tugun attestatsiyasini imzolash |
+| `GET /v1/runtime/release` | JSON | Ushbu tugunning reliz dayjesti va u yakunlangan hamda rejalashtirilgan bajarish muhiti tanlovlarini bajarish-bajarmasligi |
+| `GET /v1/runtime/containments` | JSON | Bajarish muhiti ta’riflarining qayd etilgan favqulodda cheklovlari |
+|`POST /v1/runtime/upgrades/cancel/{id}` |JSON |Rejalashtirilgan o‘zgarishlar to‘plamini qaytarib oladigan SORA Parliament taklifi loyihasini tayyorlash |
 
-## App va SORA yo'nalishidagi oilalar {#app-and-sora-route-families}
+Taklif, bekor qilish va attestatsiya marshrutlari operator imzolashi va yuborishi uchun ko‘rsatmalarni qaytaradi; ular boshqaruv qarorlarini o‘zlari amalga oshirmaydi. Rejalashtirilgan o‘zgarishlar to‘plami kuchga kirish balandligida faqat joriy qo‘mitaning har bir a’zosi attestatsiya qilgan va ogohlantirish muddati qayd etilgan vaqt bo‘yicha o‘tgan bo‘lsagina faollashadi; aks holda u bekor bo‘ladi va hech qachon qo‘llanmaydi. Favqulodda cheklash uning avtorizatsiyasi qayd etilgandan keyingi blokda kuchga kiradi. U qabul qilishni yopib, tor doiradagi yakunlashni saqlab qolishi mumkin.
 
-Torii dasturga mos xususiyatlar to'plami bilan qurilganda, u qidiruvchilar uchun qo'shimcha JSON oilalarini, SORA xizmatlarini, ko'prik oqimlarini, dalillarni va saqlashni ochib beradi. Ushbu oilalarning barchasi har bir tarmoq profilida yoqilmaydi.
+## Ilova va SORA Nexus marshrut oilalari {#app-and-sora-route-families}
 
-`/openapi.json` ishlab chiqilgan app-API katalogida ro'yxatdan o'tgan yo'nalishlarni tasvirlaydi; u tarkibida mavjud bo'lgan yo'nalishlar uchun vakolatli, balki har bir yo'nalishga mo'ljallangan emas Xususan, ommaviy mahalliy SoraFS CID va yaxshi ma'lum yo'nalishlar ushbu ishlab chiqarilgan hujjatning tashqarisida o'rnatilgan va to'g'ridan-to'g'ri tekshirilishi kerak.
+Torii ilovaga mo‘ljallangan imkoniyatlar bilan qurilganda explorerlar, SORA Nexus xizmatlari, ko‘prik jarayonlari, isbotlar va saqlash uchun qo‘shimcha JSON oilalarini beradi. Bu oilalarning hammasi har bir tarmoq profilida yoqilmagan.
+
+`/openapi.json` faqat o‘zi o‘z ichiga olgan amallar uchun vakolatli manba hisoblanadi, jarayon ulagan har bir marshrut uchun emas. Faqat yaratilgan SDKs uchun ochiq yoki umuman proyeksiyalanmagan katalog marshrutlari ulangan, lekin unda mavjud emas. Qayd etilgan kommitda ularga Kaigi qo‘ng‘iroq marshrutlari, `/v1/app-api/*`, `/v1/kagemusha/{scheme}/wallets/*` ostidagi KAGEMUSHA hamyonini o‘qish marshrutlari hamda ochiq SoraFS `/sorafs/cid/*` va `/.well-known/sorafs/manifest` marshrutlari kiradi. Bu marshrutlarni bevosita tekshiring.
 
 |Yoʻnalish oilasi | Maqsad                                                                                                                   |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -125,18 +128,55 @@ Torii dasturga mos xususiyatlar to'plami bilan qurilganda, u qidiruvchilar uchun
 |`/v1/multisig/*`, `/v1/controls/*` |Multisig takliflari, ma'qullash va o'tkazib yuborishni nazorat qilishda yordamchilar |
 |`/v1/bridge/*`, `/v1/ledger/*`, `/v1/proofs/*` |So'nggi muddat, holatni tasdiqlash, blokni tasdiqlash, dalillarni saqlash va dalillar so'rovini olish yo'nalishlari |
 |`/v1/da/*` |Ma'lumotlar mavjudligi qabul qilinishi, manifestlar, dalil siyosati, majburiyatlar va aniq maqsadlar |
-|`/v1/zk/*` |ZK ildizlar, dalillarni tekshirish, IVM dalillarini tasdiqlash, ovozlarni hisobga olish, tekshiruv kalitlari, dalillarni qayd etish va qo'shimchalar  |
+| `/v1/zk/*` | ZK ildizlari, isbot tekshiruvi, ovoz sanash, tekshirish kalitlari, isbot yozuvlari va biriktirmalar |
 |`/v1/gov/*`, `/v1/ministry/*` |Boshqaruv takliflari, ovoz berish notasi, kengash holati, himoyalangan nomlar maydonlari, kun tartibidagi takliflar, qonun qabul qilinishi va yakunlanishi |
-|`/v1/nexus/*`, `/v1/sccp/*` |Nexus yo'nalish, ma’lumotlar makoni va to'liq zanjirli sinov yordamchilari |
+| `/v1/nexus/*`, `/v1/sccp/*` | SORA Nexus ma’lumotlar makoni, yo‘lak va zanjirlararo isbot yordamchilari |
 |`/v1/musubi/*` |Musubi paketlar reyestrini oʻqish va koʻrsatmalarni yaratish |
 |`/v1/subscriptions/*` |Obunalik rejalari, obunalik hayot davri, foydalanish va yordamchilarni to'lash |
 |`/v1/sorafs/*`, `/sorafs/*`, `/.well-known/sorafs/*` |SoraFS provayderni kashf etish, quvvatni tasdiqlash, pinning qilish, saqlash va ommaviy tarkibni xizmat ko'rsatish |
-|`/v1/soracloud/*`, `/v1/soradns/*`, `/soradns/*`, `/api/*` |SoraCloud xizmat hayoti davri, xususiy hisoblash/model oqimlari, ommaviy kashfiyot va uyushtirilgan ilovalarni yo'naltirish |
+| `/v1/soracloud/*`, `/v1/soradns/*`, `/api/*` | SoraCloud xizmat hayotiy davri, maxfiy hisoblash/model jarayonlari, ochiq topish va joylashtirilgan ilova marshrutlashi |
 |`/v1/connect/*`, `/v1/vpn/*` |Iroha Qo'shish seanslari, WebSocket transport, VPN uchrashuvlar, profillar va rasmga ega bo'lish |
 |`/v1/app-api/*`, `/v1/api/*`, `/v1/content/*` |App API bog'lanish va paket/CID tomonidan qo'llab-quvvatlanadigan tarkib yo'nalishi |
 |`/v1/operator/*`, `/v1/mcp` |Operatorning tasdiqlanishi va mahalliy MCP JSON-RPC ko'priklari |
-|`/v1/offline/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` |Offline tayyorlik, ombor shartnomalari, ma’lumotlar makonining manifestlari va [RAM-LFE yordamchilar ](/uz/blockchain/ram-lfe.md#torii-routes)  |
+| `/v1/kagemusha/*`, `/v1/repo/*`, `/v1/space-directory/*`, `/v1/ram-lfe/*` | KAGEMUSHA ro‘yxatdan o‘tishi va hamyon yakuniyligini o‘qish, qayta sotib olish bitimlari, ma’lumotlar makoni manifestlari va [RAM-LFE yordamchilari](/uz/blockchain/ram-lfe.md#torii-routes) |
 |`/v1/kaigi/*`, `/v1/webhooks/*`, `/v1/notify/*`, `/v1/telemetry/*` |Hamkorlik, veb-qo'shish, push xabardorlik va jonli telemetri integratsiyalari |
+
+## To‘plam so‘rovlari {#collection-queries}
+
+Bu to‘plamlar bitta so‘rov tili va sahifa konvertidan foydalanadi. Ikkala usul mavjud bo‘lganda `GET` va `POST …/query` bir xil so‘rov semantikasiga ega, `aggregate` ni esa faqat `POST` qabul qiladi. Repo bitimlari uchun `POST` kanonik hisob imzosini talab qiladi, `GET` esa imzosiz o‘qishga ruxsat beradi:
+
+| To‘plam | Ro‘yxat | So‘rov |
+| --- | --- | --- |
+|domenlar |`GET /v1/domains` |`POST /v1/domains/query` |
+| hisoblar | `GET /v1/accounts` | `POST /v1/accounts/query` |
+|aktivlarning taʼriflari |`GET /v1/assets/definitions` |`POST /v1/assets/definitions/query` |
+|NFTs |`GET /v1/nfts` |`POST /v1/nfts/query` |
+| RWA lotlari | `GET /v1/rwas` | `POST /v1/rwas/query` |
+|hisob balanslari |`GET /v1/accounts/{account_id}/assets` |`POST /v1/accounts/{account_id}/assets/query` |
+|aktiv egalari |`GET /v1/assets/{definition_id}/holders` |`POST /v1/assets/{definition_id}/holders/query` |
+| aktiv harakatlari | `GET /v1/assets/{definition_id}/movements` | `POST /v1/assets/{definition_id}/movements/query` |
+| tranzaksiyalar | — | `POST /v1/transactions/query` |
+| hisob tranzaksiyalari | `GET /v1/accounts/{account_id}/transactions` | `POST /v1/accounts/{account_id}/transactions/query` |
+|repo bitimlari |`GET /v1/repo/agreements` |`POST /v1/repo/agreements/query` |
+| hisob ruxsatlari | `GET /v1/accounts/{account_id}/permissions` | `POST /v1/accounts/{account_id}/permissions/query` |
+| obuna rejalari | `GET /v1/subscriptions/plans` | `POST /v1/subscriptions/plans/query` |
+|obunalar |`GET /v1/subscriptions` |`POST /v1/subscriptions/query` |
+| UAID manifestlari | `GET /v1/space-directory/uaids/{uaid}/manifests` | `POST /v1/space-directory/uaids/{uaid}/manifests/query` |
+|hisobdagi harakatlar |`GET /v1/accounts/{account_id}/history` |`POST /v1/accounts/{account_id}/history/query` |
+| shartnoma faolligi | `GET /v1/contracts/activity` | `POST /v1/contracts/activity/query` |
+| shartnoma hodisalari | `GET /v1/contracts/events` | `POST /v1/contracts/events/query` |
+| obligatsiyalar | `GET /v1/bonds` | — |
+| obligatsiya bo‘yicha huquqlar | `GET /v1/bonds/{bond_id}/entitlements` | — |
+
+So‘rovlar `filter` (masalan, `owned_by = "<I105_ACCOUNT>" and quantity >= 10.5`), `sort` (`-quantity,id`, ko‘pi bilan 8 ta kalit), `select` (ko‘pi bilan 64 ta maydon), `limit`, `cursor` va `include_total` ni qabul qiladi. Sahifalarda `items`, majburiy `next_cursor` (bo‘sh bo‘lmagan token yoki `null`) va faqat so‘ralganda `total` bo‘ladi. Noma’lum parametrlar va tana a’zolari `invalid_query` bilan rad etiladi.
+
+Ruxsat qatorlari `name` va `payload` ni, jumladan bevosita va roldan meros qolgan ruxsatlarni o‘z ichiga oladi. Obuna rejalari `id`, `provider`, `billing` va `pricing` ni o‘z ichiga oladi. Obunalar `id`, `owned_by`, kichik harflardagi `status`, ularning holat maydonlari, `invoice` va `plan` ga ega tekis qatorlardir. UAID manifest yozuvlari `items` ichida bo‘ladi; UAID yo‘l va kursor doirasini belgilaydi.
+
+Tranzaksiyalar, hisob tranzaksiyalari, hisob harakatlari, aktiv harakatlari, shartnoma faolligi va shartnoma hodisalari tarix to‘plamlaridir. Ularning qatorlari eng yangisidan boshlab keladi va ular maxsus saralash, `include_total=true` va agregatsiyani rad etadi. Har bir sahifaning skanerlash budjeti cheklangan, shuning uchun u davom kursorini olib yurgan holda qisqa yoki bo‘sh bo‘lishi mumkin; `next_cursor` `null` bo‘lguncha unga amal qiling.
+
+Explorer lentalari xuddi shu `filter`, `select`, `limit` va `cursor` boshqaruvlari hamda sahifa konverti bilan `GET /v1/explorer/{collection}` va `POST /v1/explorer/{collection}/query` dan foydalanadi. Lentalar: `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` va `instructions/latest`. Ularning standart chegarasi 25, maksimumi 100. Ular serverning qat’iy tartibini saqlaydi, shuning uchun maxsus saralash, `include_total=true` va agregatsiya rad etiladi. Sintetik a’zolik filtrlari tashqi kon’yunksiyada bitta satr tengligini qabul qiladi: hisoblar uchun `domain` va `with_asset`, NFTs va RWAs uchun `domain`, tranzaksiyalar uchun `asset_id`, ko‘rsatmalar uchun esa `account` yoki `asset_id`.
+
+Misollar uchun [Reyestr holatini so‘rash](/uz/cookbook/query-ledger-state.md) ga, har bir to‘plamning maydonlari uchun esa [to‘plam so‘rovlari shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md) ga qarang.
 
 ## Hisobvaraqlarni tasdiqlash, ko‘rinishi va Explorer kursorlari {#account-authentication-visibility-and-explorer-cursors}
 
@@ -211,27 +251,26 @@ ISO 20022 yo'nalishlari ikki mustaqil tekshiruvni amalga oshiradi. Talab dastlab
 
 ### Reyestrning ko‘rinishi va Explorer kursorlari {#ledger-visibility-and-explorer-cursors}
 
-App-facing reyestr read-lari yuqoridagi optional application-account boundary-dan foydalanadi. Unsigned request faqat public deb configured qilingan data space-larni oladi. Valid signed request caller-ning joriy UAID-si bilan bog'langan data space-larni, aniq `CanReadRestrictedDataspace { dataspace }` permission-i bilan nomlangan har bir restricted data space-ni yoki account-da `CanReadAllLedgerData` bo'lsa barcha route-larni qo'shadi.
+Ilovaga mo‘ljallangan reyestr o‘qishlari yuqoridagi ixtiyoriy ilova hisobi chegarasidan foydalanadi. Imzolanmagan so‘rov faqat ochiq deb sozlangan ma’lumotlar makonlarini oladi. Yaroqli imzolangan so‘rov chaqiruvchining joriy UAID siga bog‘langan ma’lumotlar makonlarini, aniq `CanReadRestrictedDataspace { dataspace }` ruxsati nomlagan har bir cheklangan ma’lumotlar makonini yoki hisobda `CanReadAllLedgerData` bo‘lsa barcha marshrutlarni qo‘shadi.
 
 Chaqiruvchining vakolatlariga mos keladigan yo'ldan foydalaning:
 
 |usuli va oxirgi nuqtasi |Tasdiqlash va koʻrinishlilik |
 | ------------------------------------- | --------------------------------------------------------------- |
-|`POST /v1/transactions/visible/query` |Kanonik hisob raqami imzosi; chaqiruvchining ko'rinishini ta'minlaydi |
-|`POST /v1/transactions/query` |Operatorning imzosi talab qilinadi; global operator koʻrinishiga ruxsat beradi |
+| `POST /v1/transactions/query` | Ixtiyoriy kanonik hisob imzosi; chaqiruvchining ma’lumotlar makoni ko‘rinishi qo‘llanadi |
 |`GET /v1/triggers/completed` |Operator imzo soʻraydi; nod-lokal toʻliqlash yozuvlarini oʻqiydi |
 
-Bir xil ko'rinish obʼektlari hisob, domen, aktiv-maʼrifi, aktiv, NFT, RWA, egasi va Explorerni oʻqiydi. Yoʻqolgan obyekt va chaqiruvchining ko'rinadigan yo'llaridan tashqarida bo'lgan object niyat bilan ajratib bo'lmaydi. Tasdiqlangan tranzaksiya va ko'rsatmalar tarixi faqat tranzaksiya uchun qayd etilgan har bir yo'nalish bosqichini ko'rishganda ko'rsatiladi . shu sababli, hatto bitta ishtirokchi bosqich qo'ng'iroq qiluvchining qamrovidan tashqarida bo'lganda yashirilgan; yo'qolgan, eskirgan yoki noto'g'ri ko'rsatilgan yo'naltirish konteksti faqat global o'quvchi uchun ko'rinadi.
+Ayni ko‘rinish obyekti hisob, domen, aktiv ta’rifi, aktiv, NFT, RWA, ega va Explorer o‘qishlarini filtrlaydi. Mavjud bo‘lmagan obyekt va chaqiruvchiga ko‘rinadigan marshrutlardan tashqaridagi obyekt ataylab farqlanmaydi. Yakunlangan tranzaksiya va ko‘rsatma tarixi faqat tranzaksiya uchun yozilgan marshrutning barcha qismlari ko‘ringanda ko‘rsatiladi. Shuning uchun bir nechta ma’lumotlar makonidagi tranzaksiya hatto bitta ishtirokchi qismi chaqiruvchi doirasidan tashqarida bo‘lsa ham yashiriladi; yetishmayotgan, eskirgan yoki noto‘g‘ri shakllangan marshrutlash kontekstini faqat global o‘quvchi ko‘ra oladi.
 
 Olti butun dunyo tomonidan qo'llab-quvvatlanadigan Explorer kolleksiyalarida shaffof bo'lmagan kanonik base64url tugmachalar kursorlari ishlatiladi. Standart sahifa chegarasi 25, maksimal 100 va bitta sahifa eng ko'pida 512 nomzod tugmachasini tekshiradi. Har bir kursor o'zining to'plami, filtrlari, kanonik oxirgi kalit va chaqiruvchining ko'rinadigan yo'l-qoidasi bilan bog'liq, shuning uchun uni boshqa so'rovda yoki chaqiruvchining ko'rinishi o'zgarganidan keyin takrorlash mumkin emas.
 
-Blok, operatsiya, so'nggi tranzaksiya, ko'rsatma va so'ngki ko'rsatmalar tarix kursorlari qo'shimcha ravishda tasdiqlangan snapshot balandligi va blok hashini belgilaydi. Javoblar `pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor` va `pagination.has_more` ni aniqlaydi. Boshqa yo'nalish yoki filtrlar to'plami uchun kursor, o'zgartirilgan ko'rinish aniqlanishi yoki nod endi tasdiqlay olmaydigan darhol surat yopiladi. Torii blokiruvchi ishchi ishlayotganda tarixni skanerlash so'rovlarni qabul qilish ruxsatnomasida qoladi.
+Blok, tranzaksiya, so‘nggi tranzaksiya, ko‘rsatma va so‘nggi ko‘rsatma tarix kursorlari qo‘shimcha ravishda qayd etilgan oniy tasvir balandligi va blok xeshini mahkamlaydi. Javoblar umumiy sahifa konvertidan foydalanadi: `items` va skanerlash tugaganda `null` bo‘ladigan majburiy `next_cursor`. Oniy tasvir koordinatalari shaffof bo‘lmagan kursor ichida qoladi. Boshqa marshrut yoki filtrlar to‘plami uchun kursor, o‘zgargan ko‘rinish dayjesti yoki tugun endi tekshira olmaydigan oniy tasvir xavfsiz tarzda rad etiladi. Bloklovchi ishchi ishlayotgan paytda tarix skanerlash Torii ning so‘rovlarni qabul qilish ruxsati doirasida qoladi.
 
-Eksplorator WebSocket oqimlar filtrlangan qisqartmalarni chiqaradi va ko'rinishni qayta hisoblashda katta ma'lumotlar huquqlarini o'zgartirish. `GET /v1/blocks/stream` yo'nalish boshqacha: u to'liq imzolangan bloklarni chiqaradi, talab qiladi `CanReadAllLedgerData` qo'l urish paytida, agar ruxsatnoma keyinchalik bekor qilinsa, yopiladi. Ma’lumotlar makonini ko'rib chiqayotgan kashfiyotchi uchun mahalliy oqishni ishlatmang.
+Explorer SSE oqimlari filtrlangan xulosalarni chiqaradi va reyestr ruxsatlari o‘zgarganda ko‘rinishni qayta hisoblaydi: qabul qilish paytida mavjud bo‘lgan kirish huquqining yo‘qolishi lentani yopadi, keyinroq olingan ma’lumotlar makoni ruxsatining bekor qilinishi esa keyingi chiqishni toraytiradi. `GET /v1/events/sse` kabi hodisa oqimlari o‘quvchi oqim kuzatgan biror ma’lumotlar makoni doirasini yo‘qotishi bilan tugaydi. Nativ `GET /v1/blocks/stream` marshruti boshqacha: u to‘liq imzolangan bloklarni chiqaradi, qo‘l siqish vaqtida `CanReadAllLedgerData` ni talab qiladi va bu ruxsat keyinchalik bekor qilinsa yopiladi. Ma’lumotlar makonlari doirasidagi Explorer uchun nativ oqimdan foydalanmang.
 
 ## ISO 20022 ko'prik {#iso-20022-bridge}
 
-Torii ISO 20022 ko'prini `/v1/iso20022/*` ostida qo'llaydi, agar dasturga qaraydigan API va ko'prikni ishga tushirish vaqti yoqilgan bo'lsa. Ko'prik niyat bilan: bu umumiy maqsadga mo'ljallangan ISO 20022 clearing gateway emas, balki tanlangan to'lov xabarlarini Iroha imzolangan o'tkazmalarga aylantirish va ularning katta qog'ozdagi holatini kuzatish uchun qo'llab-quvvatlanadigan kichik guruhdir.
+Torii ISO 20022 ko‘prigini har bir yig‘ilmada `/v1/iso20022/*` ostida ulaydi; u yuborishlarni faqat `torii.iso_bridge.enabled` o‘rnatilganda qabul qiladi. Ko‘prik ataylab cheklangan: u umumiy maqsadli ISO 20022 kliring shlyuzi emas, balki tanlangan to‘lov xabarlarini imzolangan Iroha o‘tkazmalariga aylantirish va ularning reyestrdagi holatini kuzatish uchun qo‘llab-quvvatlanadigan qism to‘plamidir.
 
 So'rovlarni qabul qilishdan oldin uzoq muddatli lokal `torii.iso_bridge.store_dir` ni konfiguratsiya qiling. Konfiguratsiya maydoni faqat o'qish yoki tashxis uchun ishlatilishi mumkin bo'lgan nodni ishga tushirish imkoniyatiga ega: har bir autentifikatsiya qilingan ISO taqdimot direktoriyani talab qiladi va persistensiya yo'q bo'lganda yoki takrorlash takroriy yuborishni bloklash belgisi yoki boylik bilan yozilgan yozish muvaffaqiyatsiz tugasa, qayta tiklanishi mumkin bo'lgan `503 Service Unavailable` qaytaradi.
 
@@ -318,7 +357,7 @@ Ruxsatnomaga qarab hayot davri quyidagicha:
 
 - `CreateKaigi`: domen ostida qo'ng'iroqni yaratish va uning siyosati, jadvali, metadatalari va ixtiyoriy relay manifestini saqlash.
 - `JoinKaigi`: qo'ng'iroqlar ro'yxatini yangilash. `zk-roster-v1` rejimida ishtirokchi hisob raqami IDs o'rniga, ommaviy qo'ngʻiroq ko'rinishida majburiyat va bekor qiluvchi raqamlar aniqlanadi.
-- `LeaveKaigi`: ishtirokchini shaffof qo'ng'iroqdan olib tashlash. Xususiy rejimda chiqish birinchi chiqarilgan protokolda zanjirdan tashqari hisoblanadi.
+- `LeaveKaigi`: ishtirokchini chiqarish. `zk-roster-v1` rejimida ishtirokchi o‘z chiqishini isbotlaydi, bu uning ro‘yxatdagi majburiyatini olib tashlaydi va nullifikatorni qayd etadi.
 - `RecordKaigiUsage`: o'lchash muddati va gaz to'plamlarini qo'shish.
 - `EndKaigi`: majlisni yakunlab, oxirgi vaqt belgilarini yozib oling.
 
@@ -327,6 +366,7 @@ Torii quyidagi ilovaga ko'ra o'qishni ochadi:
 |Yo ' nalish |Tasdiqlash | Maqsad                                    |
 | ----------------------------------- | --------------------------------------- | ------------------------------------------ |
 |`/v1/kaigi/calls/{call_id}` |ommaviy |joriy qoʻngʻiroq yozuvi |
+|`/v1/kaigi/calls/{call_id}/participation` |Kanonik aniq tarmoq hisobi so‘rovi |imzolagan chaqiruvchining o‘z ishtirok holati |
 |`/v1/kaigi/calls/{call_id}/signals` |Kanonik toʻgʻri tarmoq hisobini talab qilish |sahifalar bilan bogʻlangan signallash metadatalari |
 |`/v1/kaigi/calls/{call_id}/events` |Kanonik toʻgʻri tarmoq hisobini talab qilish |hayot davri oqimini chaqiring |
 |`/v1/kaigi/relays` |ro ' yxatga olingan operatorning iltimosi |relay qisqartmasi |
@@ -334,7 +374,9 @@ Torii quyidagi ilovaga ko'ra o'qishni ochadi:
 |`/v1/kaigi/relays/health` |ro ' yxatga olingan operatorning iltimosi |agregat relay sogʻligʻi |
 |`/v1/kaigi/relays/events` |Kanonik toʻgʻri tarmoq hisobini talab qilish |Relay roʻyxatdan oʻtish va sogʻliqni saqlash tadbirlari oqimi |
 
-Ilova API yoqilgan bo‘lishi kerak. Relay xulosasi va sog‘liq yo‘nalishlari faqat o‘qish uchun bo‘lsa ham operator yuzalaridir; imzolanmagan `curl` so‘rovi mavjudlikni tekshirish uchun yaroqli probe emas. Sessiya holati `KaigiRosterSummary`, `KaigiRelayManifestUpdated`, `KaigiRelayHealthUpdated` va `KaigiUsageSummary` kabi Kaigi domen hodisalarida ham aks etadi.
+Ilova API yoqilgan bo‘lishi kerak. To‘rtta qo‘ng‘iroq marshruti `/openapi.json` da yo‘q: qo‘ng‘iroq yozuvi, ishtirok va signallar marshrutlari faqat yaratilgan SDKs uchun ochiq, qo‘ng‘iroq hodisalari oqimi esa umuman proyeksiyalanmaydi.
+
+Rele xulosasi va sog‘liq marshrutlari faqat o‘qish uchun bo‘lsa ham operator interfeyslaridir; imzolanmagan `curl` so‘rovi mavjudlikni tekshirish uchun yaroqli sinov emas. Sessiya holati `KaigiRosterSummary`, `KaigiRelayManifestUpdated`, `KaigiRelayHealthUpdated` va `KaigiUsageSummary` kabi Kaigi domen hodisalarida ham aks etadi.
 
 ### CLI Tut sinovlari {#cli-smoke-test}
 
@@ -379,7 +421,7 @@ Foydalanish `--room-policy public` relaylar tomoshabinlar uchun chiptalarsiz ko'
 
 ### JavaScript Integratsiya {#javascript-integration}
 
-Joriy [Iroha JavaScript namoyishi](https://github.com/soramitsu/iroha-demo-javascript) shaffof, tasdiqlangan bir-bir uchrashuv profilini amalga oshiradi. Bu protokolning `zk-roster-v1` dalil oqimini oshkor qilmaydi. Uning rendereri WebRTC takliflari va javoblarini yaratadi, imtiyozli ko'prik esa mahalliy [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) checkoutdan foydalanib, sozlash, imzolash, taqdim etish va yakunlangan Kaigi bitimlarni kutish uchun foydalanadi. .
+Joriy [Iroha JavaScript namoyishi](https://github.com/soramitsu/iroha-demo-javascript) shaffof, tasdiqlangan bir-bir uchrashuv profilini amalga oshiradi. Bu protokolning `zk-roster-v1` dalil oqimini oshkor qilmaydi. Uning rendereri WebRTC takliflari va javoblarini yaratadi, imtiyozli ko'prik esa mahalliy [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js) checkoutdan foydalanib, sozlash, imzolash, taqdim etish va yakunlangan Kaigi bitimlarni kutish uchun foydalanadi. .
 
 Koʻring [Oʻrnatilgan Kaigi a JavaScript Ilova](/uz/guide/tutorials/kaigi.md) to'g'ri yo'nalish tasdiqlanishi, taklif shakli, ko'prik chegaralari va joriy demo sinov buyruqlari uchun.
 
@@ -390,26 +432,21 @@ Status va oʻlchovlar oxirgi nuqtalari dastlabki ish stoli boʻladi:
 - `/status` yuqori darajadagi tugunlar, bloklar, navbat va konsensus maydonlarini ochadi
 - `/metrics` Prometheus hisoblagichlari, o'lchovchilari va histogrammalarini aniqlaydi.
 
-Nexus qo'llab-quvvatlangan nodlarda holat chiqishi yo'l va ma’lumotlar makonidan xabardor bo'lgan qismlarni ham o'z ichiga oladi. `nexus.enabled = false`da ushbu qismlar qoldiriladi.
+SORA Nexus marshrutlashi majburiy. Holat chiqishi sozlangan ma’lumotlar makonlari va yo‘laklarni o‘z ichiga oladi; ularning kataloglari va commit qilingan marshrutlash holati ko‘rsatiladigan topologiyani belgilaydi.
 
 ## JSON va Norito {#json-vs-norito}
 
-Bir nechta operator oxirgi nuqtalari qaytadi Norito Dastlabki sifatida. JSON, joʻnatish:
+`/status` va `/v1/sumeragi/status` kabi ikkala ko‘rinishni taqdim etadigan oxirgi nuqtalar so‘rovda `Accept` sarlavhasi bo‘lmasa yoki faqat noldan farqli sifatli `*/*` yoki `application/*` diapazonlari bo‘lsa, JSON da javob beradi. Norito ni aniq so‘rang:
 
 ```http
-Accept: application/json
+Accept: application/x-norito
 ```
 
-Bu ayniqsa quyidagilar uchun foydali:
-
-- `/v1/sumeragi/status`
-- `/v1/sumeragi/qc`
-
-Oxirgi nuqta Norito tilida to'g'ridan-to'g'ri qabul qilganda yoki qaytarib berganda, `application/x-norito` ni tarkib turi yoki `Accept` ustun qiymat sifatida ishlating. Transport tafsilotlari uchun [Norito](/uz/reference/norito.md#torii-and-norito-rpc) ko'ring.
+Faqat bitta ko‘rinishni hosil qiladigan oxirgi nuqta uni istisno qiladigan `Accept` qiymatini `406` bilan rad etadi. Oxirgi nuqta tiplashtirilgan Norito ni bevosita qabul qilsa, so‘rov kontent turi sifatida `application/x-norito` dan foydalaning. Uzatish tafsilotlari uchun [Norito](/uz/reference/norito.md#torii-and-norito-rpc) ga qarang.
 
 ## Telemetriya profillari {#telemetry-profiles}
 
-Oxirgi nuqta ko'rinishi nodning `telemetry.profile` sozlamalariga bog'liq. Joriy konfiguratsiya besh profil darajasini aniqlaydi:
+Endpoint ko‘rinishi tugun sozlamasining ildiz darajasidagi `telemetry_profile` qiymatiga bog‘liq. Joriy sozlama profilning beshta darajasini beradi:
 
 |Profil |`/status` |`/metrics` |Ishlab chiquvchilar yoʻllari |
 | ----------- | --------- | ---------- | ---------------- |
@@ -438,6 +475,6 @@ iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERAT
 
 ## Yuqori yo'nalishdagi referentlar {#upstream-references}
 
-- [README API va kuzatuvchanlik ko'rib chiqishi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/README.md)
-- [ISO 20022 ko'priklarni amalga oshirish](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/iso20022_bridge.rs)
+- [README API va kuzatuvchanlik ko'rib chiqishi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/README.md)
+- [ISO 20022 ko'priklarni amalga oshirish](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/iso20022_bridge.rs)
 - [Ishlab chiqarish va o'lchovlar](/uz/guide/advanced/metrics.md)

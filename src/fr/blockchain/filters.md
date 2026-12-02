@@ -1,11 +1,10 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Filtres {#filters}
 
 Les filtres restreignent les flux d'événements et déclenchent des conditions. Le filtre d'événements de niveau supérieur actuel est `EventFilterBox`, qui peut correspondre à ces familles d'événements :
@@ -37,18 +36,21 @@ Utilisez le filtre le plus étroit qui correspond au flux de travail. Les filtre
 | `Configuration` |Événements de configuration sur la chaîne|
 | `Executor` |événements d'exécution du logiciel|
 | `Proof` |Événements du cycle de vie de la vérification des preuves|
-| `Confidential` |Événements d'actifs confidentiels|
 | `VerifyingKey` |Événements du registre de clés de vérification|
 | `RuntimeUpgrade` |événements de mise à niveau de l’environnement d’exécution|
 | `Soradns` |Résoudre les événements de gouvernance du répertoire|
 | `Sorafs` |SoraFS événements de conformité de la passerelle|
+| `Musubi` | Événements du cycle de vie du registre de paquets et des archives Musubi |
 | `SpaceDirectory` |Événements du cycle de vie du manifeste technique du répertoire spatial|
 | `Escrow` |Événements du cycle de vie de l'entiercement d'actifs natifs transparents|
-| `Offline` |Événements de règlement hors ligne|
 | `Oracle` |Événements de flux Oracle|
 | `Social` |Événements d'incitation virale|
 | `Bridge` |Événements de bridge|
-| `Governance` |Événements de gouvernance lorsque la fonctionnalité de gouvernance est activée|
+| `Governance` | Événements du cycle de vie de la gouvernance |
+| `GameSession` | Événements de course natifs, éventuellement limités à une seule course |
+| `Sccp` | Événements interchaînes SCCP |
+| `KagemushaLoadCommitted` | Événements d'exécution des Load KAGEMUSHA, éventuellement limités à un seul condensé de reçu |
+| `Bond` | Événements natifs de gestion des obligations, éventuellement limités à une seule obligation |
 
 La plupart des filtres concrets permettent également un identifiant de correspondance optionnel et un masque de jeu d'événements. Par exemple, un filtre d'actif peut correspondre à un actif ou à une classe d'événements d'actifs, tandis qu'un filtre de déclencheur peut correspondre à un identifiant de déclencheur et à un ensemble d'événements de déclencheur.
 

@@ -1,11 +1,10 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # Filterlar {#filters}
 
 Filtrlar hodisalar oqimi va trigger shartlarini toraytiradi. Joriy yuqori darajadagi hodisa filtri `EventFilterBox` bo‘lib, quyidagi hodisalar oilalariga mos keladi:
@@ -37,18 +36,21 @@ Ish jarayoniga mos eng tor filtrdan foydalaning. `DataEventFilter::Any` kabi ken
 | `Configuration` | Zanjirdagi sozlama hodisalari |
 | `Executor` | Bajarish muhiti ijrochisi hodisalari |
 | `Proof` | Isbotni tekshirish hayot davri hodisalari |
-| `Confidential` | Maxfiy aktiv hodisalari |
 | `VerifyingKey` | Tekshiruv kalitlari reyestri hodisalari |
 | `RuntimeUpgrade` | Bajarish muhitini yangilash hodisalari |
 | `Soradns` | Yechuvchi katalogini boshqarish hodisalari |
 | `Sorafs` | SoraFS darvozasi muvofiqlik hodisalari |
+| `Musubi` | Musubi paketlar reyestri va arxivlar hayot davri hodisalari |
 | `SpaceDirectory` | Makon katalogi manifesti hayot davri hodisalari |
 | `Escrow` | Oshkora mahalliy aktiv eskrousi hayot davri hodisalari |
-| `Offline` | Oflayn hisob-kitob hodisalari |
 | `Oracle` | Orakul ma’lumot oqimi hodisalari |
 | `Social` | Virusli rag‘bat hodisalari |
 | `Bridge` | Ko‘prik hodisalari |
-| `Governance` | Boshqaruv xususiyati yoqilgandagi boshqaruv hodisalari |
+| `Governance` | Boshqaruv hayot davri hodisalari |
+| `GameSession` | Mahalliy poyga hodisalari, ixtiyoriy ravishda bitta poyga bo‘yicha |
+| `Sccp` | SCCP zanjirlararo hodisalari |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load bajarilishi hodisalari, ixtiyoriy ravishda bitta kvitansiya dayjesti bo‘yicha |
+| `Bond` | Mahalliy obligatsiyalarga xizmat ko‘rsatish hodisalari, ixtiyoriy ravishda bitta obligatsiya bo‘yicha |
 
 Aniq filtrlarning aksariyati ixtiyoriy identifikator moslagichi va hodisalar majmuasi niqobini ham qabul qiladi. Masalan, aktiv filtri bitta aktiv yoki aktiv hodisalari sinfiga, qo‘zg‘atuvchi filtri esa qo‘zg‘atuvchi identifikatori va hodisalar majmuasiga mos kelishi mumkin.
 

@@ -1,11 +1,10 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # SDK Dərsliklər {#sdk-tutorials}
 
 Bu səhifələr əsas iş sahəsindən göndərilən Iroha 3 müştəri giriş nöqtələrini ümumiləşdirir, burada vahid protokol-standart paket adları, quraşdırma yolları və minimal başlanğıc nöqtələri daxil olmaqla.
@@ -22,7 +21,7 @@ Bu səhifələr əsas iş sahəsindən göndərilən Iroha 3 müştəri giriş n
    - [Swift və iOS](/az/guide/tutorials/swift.md)
 4. [nümunə tətbiqlər](/az/guide/tutorials/sample-apps.md)-ə baxın, əgər tam müştəri tətbiqi istinadına ehtiyacınız varsa.
 5. Öz tətbiqinizə cüzdan dəstəyi olan audio/video iclaslar əlavə etmək istədiyiniz zaman [Yerləşdir Kaigi](/az/guide/tutorials/kaigi.md) istifadə edin.
-6. Yenidən istifadə oluna bilən Kotodama mənbə kitabxanalarına ehtiyacınız olduqda və zəncirdəki qeydiyyat asılılıqları möhkəmləndirilmişsə, [Musubi paketlər](/az/guide/tutorials/musubi.md)-dən istifadə edin.
+6. Müqavilə yazmaq üçün [Kotodama dil turuna](/az/guide/tutorials/kotodama.md) başlayın, sonra zəncirdaxili reyestrdən sabitlənmiş asılılıqları olan təkrar istifadə edilə bilən Kotodama mənbə kitabxanaları üçün [Musubi paketlərindən](/az/guide/tutorials/musubi.md) istifadə edin.
 
 ## Nümunələr {#samples}
 

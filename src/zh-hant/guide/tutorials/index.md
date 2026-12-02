@@ -1,11 +1,10 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # SDK 教程 {#sdk-tutorials}
 
 這些頁面總結了從主工作空間傳送的 Iroha 3 客戶端入口點,包括規範包名,安裝路徑和最小的起始點.
@@ -22,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift 和iOS](/zh-hant/guide/tutorials/swift.md)
 4. 當您想要一個完整的客戶端應用參考時,請檢視[樣本應用程式](/zh-hant/guide/tutorials/sample-apps.md).
 5. 使用 [嵌入 Kaigi](/zh-hant/guide/tutorials/kaigi.md)當您想在自己的應用程式中新增支援錢包的音訊/視訊會議時.
-6. 使用 [Musubi 包](/zh-hant/guide/tutorials/musubi.md),當您需要可重複使用的 Kotodama 源庫,具有連鎖鏈上登錄檔依賴.
+6. 從 [Kotodama 語言之旅](/zh-hant/guide/tutorials/kotodama.md)開始編寫合約，然後使用 [Musubi 套件](/zh-hant/guide/tutorials/musubi.md)管理可重複使用的 Kotodama 原始碼程式庫，並固定其鏈上註冊表依賴。
 
 ## 樣本 {#samples}
 

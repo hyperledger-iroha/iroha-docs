@@ -59,8 +59,53 @@ dedicated technical account for long-lived triggers so the required permissions
 are explicit and isolated from an operator's personal account.
 
 The authority needs the permissions required by the executable instructions or
-contract call. The account registering the trigger also needs permission to
-register triggers under the active runtime validator.
+contract call. Outside genesis, a direct `Register::trigger` for another
+authority requires `CanRegisterTrigger { authority }`. Contract activation may
+register a manifest trigger under the contract's own registered subject.
+
+### Data-trigger scope and capacity
+
+A data trigger's filter must stay within subjects owned by its authority:
+
+- an `Account` filter must name the authority's own account
+- a `Domain`, `AssetDefinition`, `Nft`, or `Rwa` filter must name one domain,
+  asset definition, NFT, or RWA owned by the authority
+- a `Trigger` filter must name a trigger with the same authority
+- a `Bond` filter must name an asset definition owned by the authority
+- an `Asset` filter must constrain at least one of the asset, its asset
+  definition, or a transfer's source or destination account, and each
+  constraint must belong to the authority: an asset ID whose account is the
+  authority, an asset definition it owns, or its own account
+
+Every other data filter requires `CanRegisterGlobalDataTrigger { authority }`
+for the trigger authority. This covers `Any`, a filter without a subject
+matcher, a filter naming a subject the authority does not own, and the other
+event families, such as `Peer`, `Role`, `Configuration`, `RuntimeUpgrade`, and
+`Governance`. Iroha checks this permission directly on the registering
+account's own permissions, so a role cannot confer it. Parliament grants or
+revokes it for one account through a
+`ProposeGlobalDataTriggerPermissionGovernance` proposal submitted by a bonded
+citizen, and genesis must grant it before registering such a trigger. A direct
+registration for another authority still requires `CanRegisterTrigger` outside
+genesis.
+
+Iroha rechecks the scope each time the trigger would fire. An owned-scope
+trigger is skipped while its authority no longer owns the subject, and a
+global trigger is skipped while the registering account lacks the permission.
+
+Iroha admits at most 64 data triggers per trigger authority and 4,096 data
+triggers in total. For each data event, it looks up candidates in an index keyed
+by exact subject and event family and evaluates them in trigger-ID order;
+events emitted by a firing trigger are processed depth-first before the next
+candidate. One transaction can fire data triggers at most 256 times, including
+cascades, and nesting is bounded by the smart-contract `execution_depth`
+parameter. Index scans, filter checks, firings, and the instructions and IVM
+execution of trigger bodies all draw on the shared block gas budget.
+
+A data-trigger cascade is atomic with the transaction, time-trigger firing, or
+pipeline-trigger firing that emitted the event. If a trigger fails, exceeds the
+firing or depth limit, or exhausts the gas budget, Iroha rolls back the cascade
+together with its origin.
 
 ## Retry Policy
 

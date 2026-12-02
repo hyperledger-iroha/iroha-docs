@@ -1,11 +1,10 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/triggers.md
-translation_source_hash: 9443b139623544fd3c54b324e54b7e06f57820c70ffd0856f05aacac9f7591a3
+translation_source_hash: 0e315e4ae322b60664c124e887c0b907f05d73331d55d5065657aef1d5347df5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Déclencheurs {#triggers}
 
 Les déclencheurs lient un filtre d'événement à une action exécutable. Lorsqu'un événement correspond au filtre du déclencheur, Iroha évalue l'action du déclencheur dans le cadre de l'exécution du bloc.
@@ -54,7 +53,25 @@ Les déclencheurs temporels utilisent un filtre d'événement temporel. Lorsque 
 
 Le principal d'autorisation de déclenchement est le compte utilisé pour appeler l'exécutable. Utilisez un compte technique dédié pour les déclencheurs de longue durée afin que les autorisations requises soient explicites et isolées du compte personnel d'un opérateur.
 
-Le principal d'autorisation a besoin des autorisations requises par les instructions exécutables ou l'appel de contrat. Le compte enregistrant le déclencheur a également besoin de l'autorisation pour enregistrer des déclencheurs sous le validateur d'exécution logicielle actif.
+Le principal d'autorisation a besoin des autorisations requises par les instructions exécutables ou par l'appel de contrat. En dehors de la genèse, un `Register::trigger` direct pour un autre principal d'autorisation nécessite `CanRegisterTrigger { authority }`. L'activation d'un contrat peut enregistrer un déclencheur de manifeste sous le sujet enregistré propre au contrat.
+
+### La portée et la capacité des déclencheurs de données {#data-trigger-scope-and-capacity}
+
+Le filtre d'un déclencheur de données doit rester limité aux sujets détenus par son principal d'autorisation :
+
+- un filtre `Account` doit désigner le propre compte du principal d'autorisation
+- un filtre `Domain`, `AssetDefinition`, `Nft` ou `Rwa` doit désigner un seul domaine, une seule définition d'actif, un seul NFT ou un seul RWA détenu par le principal d'autorisation
+- un filtre `Trigger` doit désigner un déclencheur ayant le même principal d'autorisation
+- un filtre `Bond` doit désigner une définition d'actif détenue par le principal d'autorisation
+- un filtre `Asset` doit contraindre au moins l'un des éléments suivants : l'actif, sa définition d'actif, ou le compte source ou de destination d'un transfert, et chaque contrainte doit appartenir au principal d'autorisation : un identifiant d'actif dont le compte est le principal d'autorisation, une définition d'actif qu'il détient ou son propre compte
+
+Tout autre filtre de données nécessite `CanRegisterGlobalDataTrigger { authority }` pour le principal d'autorisation du déclencheur. Cela couvre `Any`, un filtre sans critère de correspondance de sujet, un filtre désignant un sujet que le principal d'autorisation ne détient pas, ainsi que les autres familles d'événements, telles que `Peer`, `Role`, `Configuration`, `RuntimeUpgrade` et `Governance`. Iroha vérifie cette autorisation directement parmi les autorisations propres du compte qui enregistre le déclencheur ; un rôle ne peut donc pas la conférer. Le Parlement l'accorde ou la révoque pour un compte au moyen d'une proposition `ProposeGlobalDataTriggerPermissionGovernance` soumise par un citoyen ayant déposé une caution, et la genèse doit l'accorder avant d'enregistrer un tel déclencheur. Un enregistrement direct pour un autre principal d'autorisation nécessite toujours `CanRegisterTrigger` en dehors de la genèse.
+
+Iroha revérifie la portée chaque fois que le déclencheur doit se déclencher. Un déclencheur à portée détenue est ignoré tant que son principal d'autorisation ne détient plus le sujet, et un déclencheur global est ignoré tant que le compte qui l'a enregistré ne dispose pas de l'autorisation.
+
+Iroha admet au plus 64 déclencheurs de données par principal d'autorisation et 4 096 déclencheurs de données au total. Pour chaque événement de données, il recherche les candidats dans un index dont la clé est le sujet exact et la famille d'événements, puis les évalue dans l'ordre des identifiants de déclencheur ; les événements émis par un déclencheur en cours d'exécution sont traités en profondeur d'abord, avant le candidat suivant. Une transaction peut provoquer au plus 256 déclenchements de déclencheurs de données, cascades comprises, et l'imbrication est bornée par le paramètre `execution_depth` des contrats intelligents. Les parcours d'index, les vérifications de filtres, les déclenchements, ainsi que les instructions et l'exécution IVM des corps de déclencheurs puisent tous dans le budget de gaz partagé du bloc.
+
+Une cascade de déclencheurs de données est atomique avec la transaction, le déclenchement temporel ou le déclenchement de la chaîne de traitement qui a émis l'événement. Si un déclencheur échoue, dépasse la limite de déclenchements ou de profondeur, ou épuise le budget de gaz, Iroha annule la cascade en même temps que son origine.
 
 ## Politique de réessai {#retry-policy}
 
