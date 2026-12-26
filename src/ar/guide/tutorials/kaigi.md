@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: b42e035ea1056c07dd9c8e2f651e362c7f4b759a345508d2f099ad1507e42e45
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -34,7 +34,8 @@ Kaigi يسجل دورة حياة الاجتماع على Iroha بينما ينق
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js

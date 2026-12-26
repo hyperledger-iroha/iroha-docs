@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 471dc7c82f371e1bbdcf216d5a50b1263612b7d29fffb1ef36b708a6beb931b6
+translation_source_hash: ac1db72b157d620c339badd0b7e39f64995622b5e5c24ec86404fbaae838500e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -14,7 +14,8 @@ Le JavaScript SDK actuel est le package `@iroha/iroha-js` dans l'arborescence so
 Le package n'est actuellement pas disponible à partir du registre public npm. Construisez-le à partir de la même révision source verrouillée Iroha que le nœud que vous ciblez :
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native

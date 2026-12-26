@@ -36,7 +36,8 @@ checkout before installing the demo:
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js

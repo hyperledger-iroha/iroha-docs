@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9d9848de91a85c84221efc39bc7dfb8443f5c50b448d336207c06efce3bc07e8
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -22,8 +22,9 @@ Upstream repository မှာ လက်ရှိမှာ ဖော်ပြထ�
 ပရောဂျက်၏ လက်ရှိအခြေအနေအတွက် ရည်ညွှန်းအကောင်အထည်ဖော်မှု CLI နှင့် အလုပ်နယ်ပယ်ကိုယ်တိုင်မှ စတင်ပါ။
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 

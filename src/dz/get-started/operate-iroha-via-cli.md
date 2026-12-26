@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 40714a6cd124d4b0342b0f6ecf321f286e714c0e236afd6fd7834c0cf0ad1165
+translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -11,11 +11,12 @@ translation_engine: human-reviewed+reviewed-delta
 
 ## ༡ སྔོན་འགོག་གི་གནས་སྟངས་ཚུ་ {#_1-prerequisites}
 
-ཡིག་ཆ་ནང་བཀོད་པའི་འབྱུང་ཁུངས་ཐོན་རིམ་ཀྱི་ Iroha འབྱུང་ཁུངས་འདྲ་བཤུས་ལས་ མཐུད་གྲོགས་བཞི་ཡོད་པའི་ ཉེ་གནས་ཡོངས་འབྲེལ་ཅིག་ བཟོ་སྟེ་ འགོ་བཙུགས་:
+ཡིག་ཆ་ནང་བཀོད་པའི་འབྱུང་ཁུངས་ཐོན་རིམ་ཀྱི་ [Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) འབྱུང་ཁུངས་འདྲ་བཤུས་ལས་ མཐུད་གྲོགས་བཞི་ཡོད་པའི་ ཉེ་གནས་ཡོངས་འབྲེལ་ཅིག་ བཟོ་སྟེ་ འགོ་བཙུགས་:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
-./localnet/start.sh
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
 
 འོག་གི་དཔེ་ཚུ་གིས་ དེ་གིས་བཟོ་བཏོན་འབད་མི་ མཁོ་མངགས་པའི་རིམ་སྒྲིག་ `./localnet/client.toml` ལག་ལེན་འཐབ་ཨིན།

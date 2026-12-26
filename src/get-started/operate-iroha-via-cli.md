@@ -5,12 +5,13 @@ ledger state, submit transactions, and inspect operator endpoints.
 
 ## 1. Prerequisites
 
-From an Iroha checkout at the documented source revision, generate and start
-a four-peer localnet:
+From a checkout of the [documented Iroha revision](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc),
+build the binaries and start a local network with four peers.
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
-./localnet/start.sh
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
 
 The examples below use its generated client configuration,

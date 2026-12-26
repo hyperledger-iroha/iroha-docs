@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -16,8 +16,9 @@ Izanami Iroha-ს ძირითად სამუშაო სივრცე
 გაუშვით Izanami [Iroha წყარო რეპოზიტორი](https://github.com/hyperledger-iroha/iroha) დან და არა ამ დოკუმენტაციის რეპროდუქციიდან:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 
