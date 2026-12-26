@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 يتم إعداد تكوين النظير في الشبكة المحلية في TOML الملفات. هذا يختلف عن التكوين على السلسلة الذي تم تغييره من خلال [`SetParameter`](/ar/blockchain/instructions.md#setparameter) التعليمات. يجب تمثيل سلوك الإنتاج في تكوين ملف أو معلمة على السلسلة؛ متغيرات البيئة ليست بوابات ميزات.
 
 استخدم [`--config`](../iroha3d-cli#arg-config) CLI حجة لتحديد مسار ملف التكوين.
+
+لقراءة الإعدادات التي تتيحها العقدة قيد التشغيل للعملاء، وقّع طلب [`GET /v1/configuration`](/ar/reference/torii-endpoints.md#configuration-reads-and-updates) بمفتاح مشغّل مصرّح به. أعد تشغيل العقدة بعد تعديل ملف TOML الخاص بها.
 
 ## نموذج {#template}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Format tafsilotlari, tarkib muzokaralari, layout bayroqlari, sxema hashlari va N
 |`GET /v1/node/capabilities` |JSON |Nukllar qobiliyati va ma'lumotlar modeli metadatalari |
 |`GET /v1/time/now` |JSON |Nodular tizim soatini koʻrish |
 |`GET /v1/time/status` |JSON |Vaqt sinxronizatsiyasi holati |
+| `GET /v1/configuration`          | JSON           | Tugun sozlamalari ([operator imzosi](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE so'rovi uchun mahalliy oqimni qo'shib, o'rnatilgan orqaga qaytarish:
 
@@ -51,6 +53,10 @@ Torii avval so'rov qatlamida JSON yoki Norito ifodalarini muzokara qiladi, so'ng
 `/openapi.json` sxemada tasvirlangan yo'nalishlar uchun ishlab chiqilgan shartnoma, to'liq operatsion-sonda inventar emas. Hozirgi hujjatda `/livez` va `/readyz` bo'shashtirilmoqda va uning `/health` tavsifi tayyorlik ko'rsatuvchidan ortda qolishi mumkin. Yo'nalish klientlarini jonli hujjatdan yarating, lekin faollik va tayyorlikni to'g'ridan-to'g'ri ishlamoqchi nodga va qo'lga kiritilgan boshqaruvchilariga qarshi tasdiqlang. To'g'rimi yuzasi hali ham qurilish xususiyatlari va ish vaqti konfiguratsiyasidan bog'liq. O'sha jonli hujjatni yuklash, JSON yo'nalishlarini sinovdan o'tkazish, curl so'rovlarini nusxa olish va joriy sxemadan mijoz kodini yaratish uchun [Torii API konsolini ](/uz/reference/torii-api-console.md) ishlating.
 
 Har bir katalog qo'llab-quvvatlangan OpenAPI operatsiyasi `x-iroha-route-auth` ob'ektini o'z ichiga oladi. Katalog qo'llab -quvvatlanadigan MCP vositalari `_meta["iroha/routeAuth"]` bilan bir xil kontraktni aks ettiradi. Ikkala proyektsiya ham `schemaVersion`, `stableRouteId`, `authentication` va `admission` ni olib boradi. `1` versiyasini to'g'ri shartnoma sifatida ko'rib chiqing: tasdiqlanmagan `schemaVersion` ni rad eting, balki uning autentifikatsiya yoki qabul etiketalarini qanday talqin qilish kerakligini tasavvur qiling. Yo'nalish metadatalari so'rov chegaraini tasvirlaydi; u ushbu chegara tomonidan talab etiladigan ma'lumotlarni almashtirmaydi.
+
+### Sozlamalarni o‘qish va yangilash {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) versiyasida `GET` va `POST` so‘rovlarining har ikkalasi operator imzosini talab qiladi. `GET` mijozga ko‘rinadigan sozlamalarni qaytaradi. Torii `POST` so‘roviga kirish siyosatini ham qo‘llaydi. [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) obyektini JSON formatida majburiy `logger` va ixtiyoriy `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` maydonlari bilan yuboring. Muvaffaqiyatli yangilanish `202 Accepted` qaytaradi. Tugunda `POST` mavjud bo‘lmasa, TOML faylini tahrirlang va tugunni qayta ishga tushiring.
 
 ## Taira yo'nalishlarini sinab ko'ring {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -40,6 +40,8 @@ Torii ეს არის HTTP, SSE, და WebSocket შესასვლე�
 |`GET /v1/node/capabilities` |JSON |კვანძის შესაძლებლობა და მონაცემთა მოდელის მეტამონაცემები |
 |`GET /v1/time/now` |JSON |ადგილობრივი სისტემის საათის წერტილის დროის მონაცემების ნახვა |
 |`GET /v1/time/status` |JSON |დროის სინქრონიზაციის სტატუსი |
+| `GET /v1/configuration`          | JSON           | კვანძის პარამეტრები ([ოპერატორის ხელმოწერა](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE თხოვნისთვის, რეკლამირება მშობლიური ნაკადი და დამატებით ტიპირებული ჩამოტვირთვა:
 
@@ -52,6 +54,10 @@ Torii პირველ რიგში მოლაპარაკებას
 `/openapi.json` არის სქემაში წარმოდგენილი მარშრუტების გენერირებული ხელშეკრულება, და არა სრული ოპერაციული კვლევის ინვენტარი. მიმდინარე დოკუმენტი გამორიცხავს `/livez` და `/readyz` და მისი აღწერა `/health` შეიძლება დაგვიანდეს მზადყოფნის მმართველს. გენერირება მარშრუტის კლიენტები ცოცხალი დოკუმენტი, მაგრამ დაადასტუროს სიცოცხლისუნარიანობა და მზადყოფნა პირდაპირ მიმდინარე კვანძი და დამაგრებული დამმუშავებლები. ზუსტი ზედაპირი ჯერ კიდევ დამოკიდებულია ნაგებობის მახასიათებლების და შესრულების გარემოს კონფიგურაცია. გამოიყენეთ [კონსოლი Torii API](/ka/reference/torii-api-console.md) იმ ცოცხალი დოკუმენტის დატვირთვა, ტესტირება JSON მარშრუტები, კოპირება curl მოთხოვნები, და გენერირებს კლიენტური კოდი მიმდინარე სქემა.
 
 თითოეული კატალოგის მიერ მხარდაჭერილი OpenAPI ოპერაცია მოიცავს `x-iroha-route-auth` ობიექტს. კატალოგით მხარდაჭერილ MCP ინსტრუმენტებმა გამოავლინეს იგივე კონტრაქტი, როგორც `_meta["iroha/routeAuth"]`. ორივე პროექცია შეიცავს `schemaVersion`, `stableRouteId`, `authentication` და `admission`. შეხედეთ ვერსიას `1` ზუსტი ხელშეკრულების სახით: უარი თქვით დაუჭერელ `schemaVersion`, იმის ნაცვლად, რომ ივარაუდოთ, თუ როგორ უნდა ინტერპრეტირდეს მისი ავთენტიფიცირება ან მიღების ეტიკეტები. მარშრუტის მეტამონაცემები აღწერენ თხოვნის საზღვარს; ის არ შეცვლის ამ საზღვრით მოთხოვნილ სანებართვო პირობებს.
+
+### კონფიგურაციის წაკითხვა და განახლება {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) ვერსიაში `GET` და `POST` ოპერატორის ხელმოწერას მოითხოვს. `GET` აბრუნებს კლიენტისთვის ხილულ პარამეტრებს. Torii ასევე იყენებს წვდომის წესებს `POST` მოთხოვნისთვის. გაგზავნეთ [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) JSON ფორმატით, სავალდებულო ველით `logger` და არასავალდებულო ველებით `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. განახლების წარმატებით დასრულებისას პასუხია `202 Accepted`. თუ კვანძს არ აქვს `POST`, შეცვალეთ მისი TOML ფაილი და თავიდან გაუშვით კვანძი.
 
 ## სცადეთ პირდაპირი Taira მარშრუტები {#try-live-taira-routes}
 

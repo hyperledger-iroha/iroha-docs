@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii هو بوابة HTTP و SSE و WebSocket لـ Iroha 3. وهو يخدم ك�
 | `GET /v1/node/capabilities`      | JSON           |قدرة العقدة وبيانات وصف نموذج البيانات|
 |`GET /v1/time/now`| JSON           |عرض بيانات توقيت النظام المحلي للنود|
 |`GET /v1/time/status`| JSON           |حالة تزامن الوقت|
+| `GET /v1/configuration`          | JSON           | إعدادات العقدة ([توقيع المشغّل](#operator-request-protocol))     |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 للطلب SSE، قم بالإعلان عن البث الأصلي بالإضافة إلى بديل مكتوب:
 
@@ -52,6 +54,10 @@ Torii يتفاوض أولاً على تمثيل JSON أو Norito في طبقة �
 `/openapi.json` هو العقد المُولَّد للمسارات الممثلة في المخطط، وليس جردًا تشغيلياً كاملاً لأجهزة الفحص. المستند الحالي يحذف `/livez` و `/readyz`، ويمكن أن يتأخر وصف `/health` الخاص به عن معالج الجاهزية. توليد عملاء الطريق من الوثيقة الحية، لكن تحقق من الحيوية والاستعداد مباشرة مقابل العقدة الجارية والمعالجات المثبتة. السطح الدقيق لا يزال يعتمد على ميزات البناء و تكوين بيئة تنفيذ البرامج. استخدم [Torii API وحدة التحكم](/ar/reference/torii-api-console.md) لتحميل ذلك المستند الحي، اختبر مسارات JSON، انسخ طلبات curl، وولد كود العميل من المخطط الحالي.
 
 كل عملية مدعومة من الكتالوج OpenAPI تشمل كائن `x-iroha-route-auth`. الأدوات المدعومة من الكتالوج MCP تكشف نفس العقدة مثل `_meta["iroha/routeAuth"]`. كلا الإسقاطين يحملان `schemaVersion` و `stableRouteId` و `authentication` و `admission`. عامل الإصدار `1` كعقد دقيق: ارفض `schemaVersion` غير المدعوم بدلاً من التخمين حول كيفية تفسير علامات المصادقة أو القبول الخاصة به. تصف بيانات تعريف المسار حد الطلب؛ فهي لا تحل محل بيانات الاعتماد المطلوبة لذلك الحد.
+
+### قراءة الإعدادات وتحديثها {#configuration-reads-and-updates}
+
+في الإصدار [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379)، يتطلب كل من `GET` و`POST` توقيع المشغّل. يعرض `GET` الإعدادات المرئية للعميل. يطبّق Torii أيضًا سياسة الوصول على `POST`. أرسل [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) بصيغة JSON مع الحقل الإلزامي `logger` والحقول الاختيارية `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. عند نجاح التحديث تكون الاستجابة `202 Accepted`. إذا لم توفر العقدة `POST`، فعدّل ملف TOML الخاص بها وأعد تشغيلها.
 
 ## جرّب المسارات الحية Taira {#try-live-taira-routes}
 

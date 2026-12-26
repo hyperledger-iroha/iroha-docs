@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Pour les détails sur le format, la négociation de contenu, les indicateurs de 
 | `GET /v1/node/capabilities`      | JSON           |Capacité du nœud et métadonnées du modèle de données|
 | `GET /v1/time/now`               | JSON           | Instantané de l’horloge système du nœud |
 | `GET /v1/time/status`            | JSON           |État de la synchronisation temporelle|
+| `GET /v1/configuration`          | JSON           | Paramètres du nœud ([signature de l’opérateur](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 Pour une demande SSE, annoncez le flux natif ainsi qu'une solution de repli typée :
 
@@ -52,6 +54,10 @@ Torii négocie d'abord une représentation JSON ou Norito au niveau de la couche
 `/openapi.json` est le contrat généré pour les routes représentées dans le schéma, et non un inventaire complet des probes opérationnels. Le document actuel omet `/livez` et `/readyz`, et sa description `/health` peut être en retard par rapport au gestionnaire de disponibilité. Générez des clients de route à partir du document en direct, mais validez la vivacité et la disponibilité directement contre le nœud en cours d'exécution et les gestionnaires épinglés. La surface exacte dépend encore de la compilation Fonctionnalités et configuration d’exécution du logiciel. Utilisez l’[outil interactif pour l’API Torii](/fr/reference/torii-api-console.md) pour charger ce document en direct, tester les routes JSON, copier les requêtes curl et générer le code client à partir du schéma actuel.
 
 Chaque opération OpenAPI basée sur un catalogue inclut un objet `x-iroha-route-auth`. Les outils MCP basés sur un catalogue exposent le même contrat que `_meta["iroha/routeAuth"]`. Les deux projections comportent `schemaVersion`, `stableRouteId`, `authentication` et `admission`. Traitez la version `1` comme un contrat exact : rejetez un `schemaVersion` non pris en charge au lieu de deviner comment ses étiquettes d'authentification ou d'admission devraient être interprétées. Les métadonnées de la route décrivent la limite de la requête ; elles ne remplacent pas les identifiants requis par cette limite.
+
+### Lecture et mise à jour de la configuration {#configuration-reads-and-updates}
+
+Dans [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379), `GET` et `POST` exigent la signature de l’opérateur. `GET` lit les paramètres visibles par le client. Torii applique aussi sa politique d’accès à `POST`. Envoyez [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) au format JSON avec `logger` et, facultativement, `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. Si la mise à jour réussit, la réponse est `202 Accepted`. Si le nœud ne propose pas `POST`, modifiez son fichier TOML et redémarrez-le.
 
 ## Essayer les itinéraires en direct Taira {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,8 @@ translation_engine: nllb-200-ct2
 ადგილობრივი ქსელის კვანძების კონფიგურაცია დაყენებულია TOML ფაილები. ეს განსხვავდება ქსელზე კონფიგურაციისაგან, რომელიც შეიცვალა [`SetParameter`](/ka/blockchain/instructions.md#setparameter) ინსტრუქციები. წარმოების ქცევა უნდა იყოს წარმოდგენილი კონფიგურაციაში ფაილი ან ქსელზე პარამეტრი; გარემოს ცვლადი არ არის მახასიათებელი კარიბჭეები.
 
 გამოყენება [`--config`](../iroha3d-cli#arg-config) CLI არგუმენტი საკონფიგურაციო ფაილის მიმართულების მითითებისთვის.
+
+იმ პარამეტრების წასაკითხად, რომლებსაც მოქმედი კვანძი კლიენტებს აჩვენებს, ხელი მოაწერეთ [`GET /v1/configuration`](/ka/reference/torii-endpoints.md#configuration-reads-and-updates) მოთხოვნას ოპერატორის ნებადართული გასაღებით. TOML ფაილის შეცვლის შემდეგ კვანძი ხელახლა გაუშვით.
 
 ## შაბლონი {#template}
 

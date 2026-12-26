@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii был HTTP, SSE, һәм WebSocket ҡапҡаһы өсөн Iroha 3. Ул �
 |`GET /v1/node/capabilities` |JSON |Нод мөмкинлектәре һәм мәғлүмәттәр моделе метамәғлүмәт |
 |`GET /v1/time/now` |JSON |Сноуд система сәғәтеенең снапшоттары |
 |`GET /v1/time/status` |JSON |Ваҡытлы синхронлаштырыу торошо |
+| `GET /v1/configuration`          | JSON           | Төйөн көйләүҙәре ([оператор имзаһы](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE һорауы өсөн, төп ағымды өҫтәп типографиялағы ҡабатлауҙы иғлан итегеҙ:
 
@@ -51,6 +53,10 @@ Torii тәүҙә һорау ҡатламында JSON йәки Norito сағыл
 `/openapi.json` — схемала күрһәтелгән маршруттар өсөн төҙөлгән контракт, әммә ул оператив тикшереүҙәрҙең тулы исемлеге түгел. Ағымдағы документта `/livez` һәм `/readyz` юҡ, ә `/health` тасуирламаһы әҙерлек handler-ынан артта ҡалырға мөмкин. Маршрут клиенттарын тере документтан төҙөгөҙ, ләкин liveness һәм readiness-ты эшләп торған төйөнгә һәм беркетелгән handler-ҙарға туранан-тура ҡарата тикшерегеҙ. Теүәл өҫкө йөҙ build функцияларына һәм runtime конфигурацияһына бәйле булып ҡала. Тере документты йөкләү, JSON маршруттарын һынау, curl һорауҙарын күсереү һәм ағымдағы схеманан клиент кодын төҙөү өсөн [Torii API консолен](/ba/reference/torii-api-console.md) ҡулланығыҙ.
 
 Һәр OpenAPI каталог ярҙамында башҡарылған операцияға `x-iroha-route-auth` объект инә. MCP каталог ярҙамы менән эшләнгән инструменттар `_meta["iroha/routeAuth"]` менән бер үк килешеүҙе асыҡлай. Ике проекция ла `schemaVersion`, `stableRouteId`, `authentication` һәм `admission`. `1` версияһын теүәл килешеү итеп ҡарағыҙ: уның аутентификацияһы йәки ҡабул итеү тамғалары нисек тәржемә ителергә тейешлеген фаразлау урынына, хупланмаған `schemaVersion` версияһын кире ҡағығыҙ. Маршрут метамәғлүмәттәре һорау сиген һүрәтләй; ул был сик талап иткән таныҡлыҡ документтарын алмаштыра алмай.
+
+### Көйләүҙәрҙе уҡыу һәм яңыртыу {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) версияһында `GET` һәм `POST` һорауҙарына оператор имзаһы кәрәк. `GET` клиентҡа күренгән көйләүҙәрҙе ҡайтара. Torii шулай уҡ `POST` һорауына инеү сәйәсәтен ҡуллана. [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) объектын JSON форматында мотлаҡ `logger` һәм өҫтәмә `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` яландары менән ебәрегеҙ. Яңыртыу уңышлы үтһә, `202 Accepted` ҡайтарыла. Төйөндә `POST` булмаһа, TOML файлын үҙгәртеп, төйөндө яңынан эшләтеп ебәрегеҙ.
 
 ## Taira тура юлдарҙы һынап ҡарағыҙ {#try-live-taira-routes}
 

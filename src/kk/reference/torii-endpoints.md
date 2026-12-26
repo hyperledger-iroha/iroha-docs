@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii — бұл Iroha 3 үшін HTTP, SSE және WebSocket шлюзі. Ол 
 | `GET /v1/node/capabilities`      | JSON           |Түйін мүмкіндігі және деректер үлгісі метадеректері|
 | `GET /v1/time/now`               | JSON           |Түйін жергілікті жүйелік сағат нүкте-мезгіл деректер көрінісі|
 | `GET /v1/time/status`            | JSON           |Уақытты синхрондау күйі|
+| `GET /v1/configuration`          | JSON           | Торап параметрлері ([оператор қолтаңбасы](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE сұрауы үшін, жергілікті ағынды жарнамалаңыз және терілген сақтық көшірмесін қосыңыз:
 
@@ -52,6 +54,10 @@ Torii бірінші сұрау қабатында JSON немесе Norito өк
 `/openapi.json` – схемада көрсетілген маршруттар үшін жасалған келісімшарт, толық операциялық-зондтық тізім емес. Ағымдағы құжат `/livez` және `/readyz`-ні қамтымайды, ал оның `/health` сипаттамасы дайындық өңдегішінен кейін қалуы мүмкін. Тірі құжаттан маршрут клиенттерін тудыру, бірақ тірі болуын және дайын болуын тікелей іске қосылып тұрған түйін мен бекітілген өңдегіштерге қарсы тексеру. Нақты интерфейс әлі де құрылыс мүмкіндіктеріне байланысты бағдарламалық қамтамасыз етуді орындау ортасын конфигурациялау. Сол тірі құжатты жүктеу үшін [Torii API консоль](/kk/reference/torii-api-console.md) пайдаланыңыз, JSON маршруттарды тексеріңіз, curl сұрауларды көшіріңіз және ағымдағы схемадан клиент коды жасаңыз.
 
 Әрбір каталогқа негізделген OpenAPI операциясы `x-iroha-route-auth` объектісін қамтиды. Каталогқа негізделген MCP құралдары `_meta["iroha/routeAuth"]` сияқты келісімді көрсетеді. Екі проекцияда да `schemaVersion`, `stableRouteId`, `authentication` және `admission` бар. Нұсқаны `1` нақты келісімшарт ретінде қарастырыңыз: аутентификация немесе қабылдау белгілері қалай түсіндірілуі керектігін болжаудың орнына, қолдау көрсетілмеген `schemaVersion` қабылдамаңыз. Бағыт метадеректері сұрау шегін сипаттайды; ол сол шек үшін қажет куәліктерді алмастырамайды.
+
+### Конфигурацияны оқу және жаңарту {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) нұсқасында `GET` және `POST` сұрауларының екеуіне де оператор қолтаңбасы қажет. `GET` клиентке көрінетін параметрлерді қайтарады. Torii жүйесі `POST` сұрауына қол жеткізу саясатын да қолданады. [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) нысанын JSON пішімінде міндетті `logger` және қосымша `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` өрістерімен жіберіңіз. Сәтті жаңартылғанда `202 Accepted` қайтарылады. Торапта `POST` болмаса, TOML файлын өңдеп, торапты қайта іске қосыңыз.
 
 ## Тікелей Taira бағыттарын сынап көріңіз {#try-live-taira-routes}
 
