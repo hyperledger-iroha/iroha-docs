@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 网关。它同时提供面向账
 |`GET /v1/node/capabilities`|JSON|节点能力和数据模型元数据|
 |`GET /v1/time/now`|JSON|节点墙时钟快照|
 |`GET /v1/time/status`|JSON|时间同步状态|
+| `GET /v1/configuration`          | JSON           | 节点设置 ([操作员签名](#operator-request-protocol))                       |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 对于 SSE 请求,广告原始流量加上输入后退:
 
@@ -51,6 +53,10 @@ Torii 首先在请求层上谈判 JSON 或 Norito 的代表性,然后验证原�
 `/openapi.json`是该方案中表示的路线的生成合同,而不是完整的运营探测器库存.当前文档遗漏了`/livez`和`/readyz`,其 `/health`描述可能会落后于准备处理器从现场文档生成路线客户端,但直接对运行节点和固定处理器进行活力和准备验证.确切的表面仍然取决于构建功能和运行时配置.使用 [Torii API 控制台](/zh-hans/reference/torii-api-console.md)来加载该现场文档,测试 JSON 路线,复制 curl 请求,并从当前的方案中生成客户端代码.
 
 每个名单支持的 OpenAPI 操作都包含一个`x-iroha-route-auth`对象.名单支持 MCP 的工具都暴露出与 `_meta["iroha/routeAuth"]`相同的合同.两个投影都携带`schemaVersion`, `stableRouteId`, `authentication`和 `admission`.处理版本 `1`作为一个准确的合同:拒绝不支持的 `schemaVersion` 而不是猜测其认证或录取标签应该如何解释.路线元数据描述了请求边界;它不会取代该边界所要求的凭证.
+
+### 读取和更新配置 {#configuration-reads-and-updates}
+
+在 [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) 中，`GET` 和 `POST` 都需要操作员签名。`GET` 返回客户端可见的设置。Torii 还会对 `POST` 应用访问策略。以 JSON 格式发送 [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244)，其中 `logger` 必填，`network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` 可选。更新成功后返回 `202 Accepted`。如果节点不提供 `POST`，请编辑其 TOML 文件并重启节点。
 
 ## 试看直播 Taira 路线 {#try-live-taira-routes}
 

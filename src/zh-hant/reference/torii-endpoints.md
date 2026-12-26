@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 閘道。它同時提供面向帳
 |`GET /v1/node/capabilities`|JSON|節點能力和資料模型後設資料|
 |`GET /v1/time/now`|JSON|節點牆時鐘快照|
 |`GET /v1/time/status`|JSON|時間同步狀態|
+| `GET /v1/configuration`          | JSON           | 節點設定 ([操作員簽章](#operator-request-protocol))                       |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 對於 SSE 請求,廣告原始流量加上輸入後退:
 
@@ -51,6 +53,10 @@ Torii 首先在請求層上談判 JSON 或 Norito 的代表性,然後驗證原�
 `/openapi.json`是該方案中表示的路線的生成合同,而不是完整的運營探測器庫存.當前文件遺漏了`/livez`和`/readyz`,其 `/health`描述可能會落後於準備處理器從現場文件生成路線客戶端,但直接對執行節點和固定處理器進行活力和準備驗證.確切的表面仍然取決於構建功能和執行階段配置.使用 [Torii API 控制檯](/zh-hant/reference/torii-api-console.md)來載入該現場文件,測試 JSON 路線,複製 curl 請求,並從當前的方案中生成客戶端程式碼.
 
 每個名單支援的 OpenAPI 操作都包含一個`x-iroha-route-auth`物件.名單支援 MCP 的工具都暴露出與 `_meta["iroha/routeAuth"]`相同的合同.兩個投影都攜帶`schemaVersion`, `stableRouteId`, `authentication`和 `admission`.處理版本 `1`作為一個準確的合同:拒絕不支援的 `schemaVersion` 而不是猜測其認證或錄取標籤應該如何解釋.路線後設資料描述了請求邊界;它不會取代該邊界所要求的憑證.
+
+### 讀取與更新設定 {#configuration-reads-and-updates}
+
+在 [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) 中，`GET` 和 `POST` 都需要操作員簽章。`GET` 會傳回用戶端可見的設定。Torii 也會對 `POST` 套用存取原則。以 JSON 格式傳送 [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244)，其中 `logger` 為必填欄位，`network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` 為選填欄位。更新成功後會傳回 `202 Accepted`。如果節點未提供 `POST`，請編輯其 TOML 檔案並重新啟動節點。
 
 ## 試看直播 Taira 路線 {#try-live-taira-routes}
 

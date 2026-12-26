@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 5488f984f376f362260684d935fa03b92a2e54e79d4baf3d2fa7decd36104e3b
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,8 +40,8 @@ Para detalles del formato, negociación de contenido, indicadores de diseño, ha
 | `GET /v1/node/capabilities`      | JSON           |Capacidad del nodo y metadatos del modelo de datos|
 | `GET /v1/time/now`               | JSON           |Vista de datos de punto en el tiempo del reloj de pared del nodo|
 | `GET /v1/time/status`            | JSON           |Estado de sincronización de tiempo|
-| `GET /v1/configuration`          | JSON           |Configuración actual del nodo visible para el cliente|
-| `POST /v1/configuration`         | JSON           |Actualizar el subconjunto de configuración actualizable por el cliente|
+| `GET /v1/configuration`          | JSON           | Configuración del nodo ([firma del operador](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 Para una solicitud SSE, anuncie la transmisión nativa más una alternativa escrita:
 
@@ -57,15 +57,7 @@ Cada operación respaldada por catálogo OpenAPI incluye un objeto `x-iroha-rout
 
 ### Lecturas y actualizaciones de configuración {#configuration-reads-and-updates}
 
-`GET /v1/configuration` devuelve la configuración del nodo visible para el cliente. `POST /v1/configuration` aplica una actualización de configuración en tiempo de ejecución y devuelve `202 Accepted`. Las actualizaciones de configuración no están controladas por un parámetro de activación dedicado: la ruta POST se ejecuta detrás de la política de acceso de Torii (validación de token API cuando los tokens se aplican, además de limitación de velocidad), y el cuerpo de la actualización está restringido a un subconjunto fijo de la configuración:
-
-- nivel y filtro del registrador
-- ACL de red P2P y ajustes de red seleccionados
-- anulaciones del handshake de SoraNet
-- ajustes de transporte
-- precios de cómputo
-
-Todos los demás ajustes deben cambiarse en el archivo de configuración del par o, para los parámetros en cadena, a través de una instrucción `SetParameter`. Consulte [Configurando Iroha](/es/reference/peer-config/index.md#runtime-configuration-updates).
+En [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379), tanto `GET` como `POST` requieren la firma del operador. `GET` lee la configuración visible para el cliente. Torii también aplica su política de acceso a `POST`. Envía [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) en formato JSON con `logger` y, de forma opcional, `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. Si la actualización se realiza correctamente, se devuelve `202 Accepted`. Si el nodo no ofrece `POST`, edita su archivo TOML y reinícialo.
 
 ## Probar rutas en vivo Taira {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 Mahalliy tarmoq tengdosh konfiguratsiyasi quyida o‘rnatilgan TOML fayllar. Bu zanjir ustida o‘zgartirilgan konfiguratsiyadan farq qiladi [`SetParameter`](/uz/blockchain/instructions.md#setparameter) ko'rsatmalar. Ishlab chiqarish xatti-harakati konfiguratsiyada ifodalanishi kerak fayl yoki on-chain parametr; muhit o'zgaruvchilari xususiyat eshiklari emas.
 
 Foydalanish [`--config`](../iroha3d-cli#arg-config) CLI konfiguratsiya faylining yo‘lini ko‘rsatish uchun argument.
+
+Ishlayotgan tugun mijozlarga taqdim etadigan sozlamalarni o‘qish uchun [`GET /v1/configuration`](/uz/reference/torii-endpoints.md#configuration-reads-and-updates) so‘rovini ruxsat etilgan operator kaliti bilan imzolang. TOML faylini tahrirlaganingizdan keyin tugunni qayta ishga tushiring.
 
 ## Shablon {#template}
 

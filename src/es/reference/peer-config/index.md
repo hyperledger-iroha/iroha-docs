@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d324c15a4ecd3f07b976fae5d291241d4d22f6e3a213cd5ee917a58f19328408
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 La configuración del par de la red local se establece en TOML archivos. Esto es diferente de la configuración en cadena modificada a través de [`SetParameter`](/es/blockchain/instructions.md#setparameter) instrucciones. El comportamiento de producción debe representarse en una configuración archivo o un parámetro en cadena; las variables de entorno no son puertas de función.
 
 Usar [`--config`](../iroha3d-cli#arg-config) CLI argumento para especificar la ruta al archivo de configuración.
+
+Para consultar la configuración que el nodo en ejecución expone a los clientes, firma [`GET /v1/configuration`](/es/reference/torii-endpoints.md#configuration-reads-and-updates) con una clave de operador autorizada. Reinicia el nodo después de editar su archivo TOML.
 
 ## Plantilla {#template}
 
@@ -62,10 +64,6 @@ max_content_len = 2048
 :::
 
 La configuración resultante será `chain` de `a.toml`, `max_content_len` de `b.toml`, y `torii.address` de `config.toml` (sobrescribe `b.toml`).
-
-## Actualizaciones de configuración en tiempo de ejecución {#runtime-configuration-updates}
-
-Un par en ejecución expone su configuración visible para el cliente a través de Torii: `GET /v1/configuration` la lee, y `POST /v1/configuration` la actualiza en tiempo de ejecución y devuelve `202 Accepted`. La ruta POST está protegida por la política de acceso de Torii, y solo un subconjunto fijo de la configuración puede cambiarse de esta manera: nivel y filtro del registrador, la ACL de red P2P y ajustes de red seleccionados, anulaciones del handshake de SoraNet, ajustes de transporte y precios de cómputo. Todos los demás parámetros deben cambiarse en el archivo de configuración o, para los parámetros en cadena, a través de una instrucción [`SetParameter`](/es/blockchain/instructions.md#setparameter). Consulte [Torii API puntos finales](/es/reference/torii-endpoints.md#configuration-reads-and-updates) para los detalles a nivel de ruta.
 
 ## Solución de problemas {#troubleshooting}
 

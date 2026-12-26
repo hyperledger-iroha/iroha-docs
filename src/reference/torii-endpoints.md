@@ -34,8 +34,8 @@ Norito RPC guidance, see the [Norito reference](/reference/norito.md).
 | `GET /v1/node/capabilities`      | JSON           | Node capability and data-model metadata                          |
 | `GET /v1/time/now`               | JSON           | Node wall-clock snapshot                                         |
 | `GET /v1/time/status`            | JSON           | Time synchronization status                                      |
-| `GET /v1/configuration`          | JSON           | Current client-visible node configuration                        |
-| `POST /v1/configuration`         | JSON           | Update the client-updatable configuration subset                 |
+| `GET /v1/configuration`          | JSON           | Node settings ([operator signature](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 For an SSE request, advertise the native stream plus a typed fallback:
 
@@ -71,23 +71,11 @@ credentials required by that boundary.
 
 ### Configuration Reads and Updates
 
-`GET /v1/configuration` returns the client-visible node configuration.
-`POST /v1/configuration` applies a runtime configuration update and
-returns `202 Accepted`. Configuration updates are not gated by a
-dedicated opt-in parameter: the POST route runs behind the Torii access
-policy (API-token validation when tokens are enforced, plus rate
-limiting), and the update body is restricted to a fixed subset of the
-configuration:
-
-- logger level and filter
-- P2P network ACL and selected network settings
-- SoraNet handshake overrides
-- transport settings
-- compute pricing
-
-Every other setting must be changed in the peer configuration file or,
-for on-chain parameters, through a `SetParameter` instruction. See
-[Configuring Iroha](/reference/peer-config/index.md#runtime-configuration-updates).
+At [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379), both `GET` and `POST` require an operator signature.
+`GET` reads client-visible settings. Torii also applies its access policy to `POST`.
+Send [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) as JSON with `logger` and, optionally, `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`.
+A successful update returns `202 Accepted`. If the node does not expose `POST`,
+edit the peer’s TOML file and restart the peer.
 
 ## Try Live Taira Routes
 

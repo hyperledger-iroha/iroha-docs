@@ -7,6 +7,10 @@ or an on-chain parameter; environment variables are not feature gates.
 
 Use [`--config`](../iroha3d-cli#arg-config) CLI argument to specify the path to the configuration file.
 
+To read the settings a running peer exposes to clients, sign
+[`GET /v1/configuration`](/reference/torii-endpoints.md#configuration-reads-and-updates)
+with an authorized operator key. Restart the peer after editing its TOML file.
+
 ## Template
 
 For a detailed description of each parameter, please refer to the [Parameters](./params.md) reference.
@@ -60,20 +64,6 @@ max_content_len = 2048
 
 The resulting configuration will be `chain` from `a.toml`, `max_content_len` from `b.toml`, and `torii.address` from
 `config.toml` (overwrites `b.toml`).
-
-## Runtime configuration updates
-
-A running peer exposes its client-visible configuration through Torii:
-`GET /v1/configuration` reads it, and `POST /v1/configuration` updates it
-at runtime and returns `202 Accepted`. The POST route is guarded by the
-Torii access policy, and only a fixed subset of the configuration can be
-changed this way: logger level and filter, the P2P network ACL and
-selected network settings, SoraNet handshake overrides, transport
-settings, and compute pricing. Every other parameter must be changed in
-the configuration file or, for on-chain parameters, through a
-[`SetParameter`](/blockchain/instructions.md#setparameter) instruction.
-See [Torii Endpoints](/reference/torii-endpoints.md#configuration-reads-and-updates)
-for the route-level details.
 
 ## Troubleshooting
 

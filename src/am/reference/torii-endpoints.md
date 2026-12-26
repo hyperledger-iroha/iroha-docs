@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝ�
 |`GET /v1/node/capabilities`|JSON|የኖድ ችሎታ እና የውሂብ-ሞዴል ሜታዳታ|
 |`GET /v1/time/now`|JSON|ኖድ የአካባቢ ስርዓት ሰዓት ነጥብ-በ-ጊዜ ውሂብ view|
 |`GET /v1/time/status`|JSON|የጊዜ ማመሳሰል ሁኔታ|
+| `GET /v1/configuration`          | JSON           | የኖዱ ቅንብሮች ([የኦፕሬተር ፊርማ](#operator-request-protocol))             |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 ለ SSE ጥያቄ፣ ቤተኛ ዥረቱን እና የተተየበ ተተኪ አማራጩን ያስተዋውቁ -
 
@@ -52,6 +54,10 @@ Torii በመጀመሪያ በጥያቄው ንብርብር ላይ የ JSON ወይ�
 `/openapi.json` በመርሃግብሩ ውስጥ ለተወከሉት መንገዶች የመነጨ ውል እንጂ የተሟላ የአሠራር-መመርመሪያ ክምችት አይደለም።. አሁን ያለው ሰነድ `/livez` እና `/readyz`ን ይተዋል፣ እና የእሱ `/health` መግለጫው የዝግጁነት ተቆጣጣሪውን ሊዘገይ ይችላል። የመስመር ደንበኞችን ከቀጥታ ሰነዱ ያመነጩ፣ ነገር ግን ሕያውነትን እና ዝግጁነትን በቀጥታ በሩጫ ኖድ እና በተሰኩ ተቆጣጣሪዎች ላይ ያረጋግጡ። ትክክለኛው ወለል አሁንም በግንባታ ባህሪያት ላይ የተመሰረተ ነው እና የሶፍትዌር ማስፈጸሚያ አካባቢ ውቅር። ያንን የቀጥታ ሰነድ ለመጫን፣ JSON መንገዶችን ለመፈተሽ፣ curl ጥያቄዎችን ለመቅዳት እና የደንበኛ ኮድ አሁን ካለው እቅድ ለማመንጨት [Torii API ኮንሶል](/am/reference/torii-api-console.md)ን ይጠቀሙ።
 
 እያንዳንዱ በካታሎግ የተደገፈ OpenAPI ክዋኔ `x-iroha-route-auth` ነገርን ያካትታል። በካታሎግ የተደገፉ MCP መሳሪያዎች ከ `_meta["iroha/routeAuth"]` ጋር ተመሳሳይ ውል ያጋልጣሉ። ሁለቱም ትንበያዎች `schemaVersion`፣ `stableRouteId`፣ `authentication` እና `admission` ይይዛሉ። ስሪት `1`ን እንደ ትክክለኛ ውል ይያዙት የማረጋገጫ ወይም የመግቢያ መለያዎቹ እንዴት መተርጎም እንዳለባቸው ከመገመት ይልቅ የማይደገፍ `schemaVersion` ውድቅ ያድርጉ። የመንገዱ ሜታዳታ የጥያቄውን ወሰን ይገልጻል; በዚያ ድንበር የሚፈለጉትን ምስክርነቶች አይተካም.
+
+### ቅንብሮችን ማንበብና ማዘመን {#configuration-reads-and-updates}
+
+በ [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) ስሪት `GET` እና `POST` ሁለቱም የኦፕሬተር ፊርማ ይፈልጋሉ። `GET` ለደንበኛው የሚታዩ ቅንብሮችን ይመልሳል። Torii በ `POST` ላይ የመዳረሻ ፖሊሲውንም ይተገብራል። [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) በ JSON ቅርጸት ከግዴታው መስክ `logger` እና ከአማራጭ መስኮቹ `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` ጋር ይላኩ። ዝማኔው ሲሳካ `202 Accepted` ይመለሳል። ኖዱ `POST` ካላቀረበ የ TOML ፋይሉን ያርትዑና ኖዱን እንደገና ያስጀምሩ።
 
 ## የቀጥታ Taira መንገዶችን ይሞክሩ {#try-live-taira-routes}
 

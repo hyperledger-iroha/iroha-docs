@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii нь Iroha 3-ын HTTP, SSE, болон WebSocket гарц юм. Энэ н
 | `GET /v1/node/capabilities`      | JSON           |Түгээмэл чадвар ба өгөгдлийн загварын мета мэдээлэл|
 | `GET /v1/time/now`               | JSON           |Төлөвлөсөн цэгийн цагийн өгөгдлийн орон нутгийн системийн цагийн үзүүлэлт|
 | `GET /v1/time/status`            | JSON           |Цагийн синхрончлолын төлөв|
+| `GET /v1/configuration`          | JSON           | Зангилааны тохиргоо ([операторын гарын үсэг](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE хүсэлтийн хувьд, үндэсний урсгалыг болон бичгийн нөөц хувилбарыг сурталчлаарай:
 
@@ -52,6 +54,10 @@ Torii эхлээд хүсэлтийн давхаргад JSON эсвэл Norito 
 `/openapi.json` нь схемд дүрслэгдсэн маршрутуудын үүсгэсэн гэрээ бөгөөд бүрэн хүчин чадлын туршилтын тооллогын жагсаалт биш юм. Одоогийн баримт бичгээс `/livez` болон `/readyz` орхигдсон ба түүний `/health` тайлбар нь бэлэн байдлын удирдагчийг хоцрогдуулж магадгүй. Амьд баримтаас маршрутын клиентүүдийг үүсгээрэй, гэхдээ амьдрал ба бэлэн байдлыг шууд ажиллаж байгаа нод болон тогтмол гүйцэтгэгчидтэй нь харьцуулан баталгаажуулаарай. Яг гадаргуу нь одоогоор барилгын боломжууд дээрээс хамаарах болно. программ хангамжийн гүйцэтгэлийн орчны тохиргоо. Тэрхүү амьд баримтыг ачааллахын тулд [Torii API консол](/mn/reference/torii-api-console.md) ашиглаж, JSON маршрутуудыг туршиж, curl хүсэлтийг хуулж, одоогийн схемээс клиент код үүсгээрэй.
 
 Бүх каталогтой дэмжигдсэн OpenAPI ажиллагаанд `x-iroha-route-auth` объект агуулагдана. Каталогтой дэмжигдсэн MCP хэрэгслүүд `_meta["iroha/routeAuth"]`-тэй ижил гэрээг ил гаргах болно. Аль аль проекц нь `schemaVersion`, `stableRouteId`, `authentication`, болон `admission`-ыг агуулдаг. Хуулийн хувилбар `1`-ийг яг таг гэрээ гэж үзэж бай: дэмжигдээгүй `schemaVersion`-ийг таамаглахын оронд татгалз; ямар байдлаар баталгаажуулалт эсвэл зөвшөөрлийн шошгуудыг тайлбарлах ёстойг таах хэрэггүй. Шуудангийн мета өгөгдөл нь хүсэлтийн хил хязгаарыг тодорхойлдог; энэ хилээс шаардагдах итгэмжлэлийн орлуулалт биш.
+
+### Тохиргоог унших ба шинэчлэх {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) хувилбарт `GET` болон `POST` хүсэлтэд хоёуланд нь операторын гарын үсэг шаардлагатай. `GET` нь клиентэд харагдах тохиргоог буцаана. Torii нь `POST` хүсэлтэд хандалтын бодлогоо мөн хэрэгжүүлнэ. [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) объектыг JSON хэлбэрээр заавал оруулах `logger` болон сонголттой `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` талбаруудтай илгээнэ үү. Шинэчлэлт амжилттай бол `202 Accepted` буцаана. Зангилаа `POST` дэмжихгүй бол TOML файлыг засварлаад зангилааг дахин эхлүүлнэ үү.
 
 ## Taira-ийн амьд маршрутуудыг турших {#try-live-taira-routes}
 

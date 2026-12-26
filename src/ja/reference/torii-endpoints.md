@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii は Iroha 3 の HTTP、SSE、WebSocket ゲートウェイです。台帳�
 | `GET /v1/node/capabilities`      | JSON           |ノードの機能とデータモデルのメタデータ|
 |`GET /v1/time/now`| JSON           |ノードローカルシステムクロックデータスナップショット|
 | `GET /v1/time/status`            | JSON           |時間同期ステータス|
+| `GET /v1/configuration`          | JSON           | ノードの設定 ([オペレーター署名](#operator-request-protocol))                  |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE リクエストの場合、ネイティブストリームと型付きフォールバックを宣伝してください：
 
@@ -52,6 +54,10 @@ Torii は最初にリクエストレイヤーで JSON または Norito の表現
 `/openapi.json`はスキーマで表されるルートの生成された契約であり、完全な運用プローブの在庫ではありません。現在の文書には`/livez`および`/readyz`が省略されており、その`/health`の説明はレディネスハンドラーに遅れることがあります。ライブドキュメントからルートクライアントを生成しますが、稼働中のノードとピン留めされたハンドラに対して直接ライブネスとレディネスを検証します。正確なサーフェスはまだビルドに依存します機能およびソフトウェアの実行時構成。[Torii API コンソール](/ja/reference/torii-api-console.md) を使用してそのライブドキュメントを読み込み、JSON ルートをテストし、curl リクエストをコピーし、現在のスキーマからクライアントコードを生成します。
 
 カタログ対応の OpenAPI 操作には、すべて`x-iroha-route-auth`オブジェクトが含まれています。カタログ対応の MCP ツールは、`_meta["iroha/routeAuth"]`と同じ契約を公開します。両方のプロジェクションには、`schemaVersion`、`stableRouteId`、`authentication`、および`admission`が含まれています。バージョン `1` を正確な契約として扱うこと：認証または承認ラベルの解釈方法を推測するのではなく、サポートされていない `schemaVersion` を拒否する。ルートメタデータはリクエストの境界を記述するものであり、その境界で必要な認証情報の代わりにはならない。
+
+### 設定の読み取りと更新 {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) では `GET` と `POST` の両方にオペレーターの署名が必要です。`GET` はクライアントに公開されている設定を返します。Torii は `POST` にアクセスポリシーも適用します。[`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) を JSON で送信します。必須フィールドは `logger`、任意フィールドは `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` です。更新に成功すると `202 Accepted` が返ります。ノードが `POST` を提供していない場合は、TOML ファイルを編集してノードを再起動してください。
 
 ## ライブ Taira ルートを試す {#try-live-taira-routes}
 
