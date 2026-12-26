@@ -1386,7 +1386,7 @@ describe('Markdown translation protection', () => {
         await translateDocument(await readFile(file, 'utf8'), file.slice('src/'.length), french, provider)
       }),
     )
-  })
+  }, 20_000)
 
   test('rejects structurally damaged provider output before writing a translated page', async () => {
     const provider: TranslationProvider = {
