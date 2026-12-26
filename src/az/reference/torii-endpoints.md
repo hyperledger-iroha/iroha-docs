@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Format detalları, məzmun vasitəsi, yerləşdirmə bayraqları, sxema kriptoqr
 | `GET /v1/node/capabilities`      | JSON           |Node qabiliyyəti və məlumat modeli metadatası|
 | `GET /v1/time/now`               | JSON           |Node yerli sistem saatının nöqtə-vaxt məlumat baxışı|
 | `GET /v1/time/status`            | JSON           |Vaxt sinxronizasiyası vəziyyəti|
+| `GET /v1/configuration`          | JSON           | Qovşaq parametrləri ([operator imzası](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 Bir SSE tələbi üçün, yerli axını və əlavə olaraq yazılmış ehtiyatı reklam edin:
 
@@ -52,6 +54,10 @@ Torii əvvəlcə sorğu təbəqəsində JSON və ya Norito təmsilçiliyi danı�
 `/openapi.json` sxemada göstərilən marşrutlar üçün yaradılmış müqavilədir, tam işlək-sınaq inventarını deyil. Hal-hazırkı sənəd `/livez` və `/readyz`-ni əhatə etmir və onun `/health` təsviri hazır vəziyyət idarəedicisindən geri qala bilər. Canlı sənəddən marşrut müştəriləri yaradın, amma canlılığı və hazırlığı birbaşa işləyən node və pin edilmiş idarəedicilərə qarşı təsdiqləyin. Dəqiq interfeys hələ də quruluş xüsusiyyətlərindən asılıdır və proqram təminatı icra mühiti konfiqurasiyası. O canlı sənədi yükləmək üçün [Torii API konsol](/az/reference/torii-api-console.md)-dən istifadə edin, JSON marşrutlarını sınayın, curl sorğuları kopyalayın və mövcud sxemadan müştəri kodu yaradın.
 
 Hər kataloq dəstəklənən OpenAPI əməliyyatında bir `x-iroha-route-auth` obyekti daxil edilir. Kataloq dəstəklənən MCP alətlər eyni müqaviləni `_meta["iroha/routeAuth"]` ilə nümayiş etdirir. Hər iki proyeksiya `schemaVersion`, `stableRouteId`, `authentication` və `admission` daşıyır. Versiya `1` dəqiq bir müqavilə kimi qəbul edin: autentifikasiya və ya qəbul etiketlərinin necə şərh olunacağını təxmin etmək yerinə dəstəklənməyən `schemaVersion`-i rədd edin. Marşrut metadatası sorğu sərhədini təsvir edir; o, həmin sərhəd tərəfindən tələb olunan etimadnamələrin yerini tutmur.
+
+### Konfiqurasiyanın oxunması və yenilənməsi {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) versiyasında həm `GET`, həm də `POST` operator imzası tələb edir. `GET` müştəriyə görünən parametrləri qaytarır. Torii `POST` üçün giriş siyasətini də tətbiq edir. [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) obyektini JSON formatında məcburi `logger` və istəyə bağlı `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` sahələri ilə göndərin. Uğurlu yeniləmə `202 Accepted` qaytarır. Qovşaq `POST` təqdim etmirsə, TOML faylını redaktə edin və qovşağı yenidən başladın.
 
 ## Canlı Taira marşrutlarını sınayın {#try-live-taira-routes}
 

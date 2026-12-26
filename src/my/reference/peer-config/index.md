@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,8 @@ translation_engine: nllb-200-ct2
 Local network peer configuration ကို set လုပ်ထားသည် TOML ဖိုင်တွေ။ ဒါက on-chain configuration ကွဲပြားပါတယ်။ [`SetParameter`](/my/blockchain/instructions.md#setparameter) ညွှန်ကြားချက်။ ထုတ်လုပ်မှု အပြုအမူကို ဖွဲ့စည်းပုံတစ်ခုမှာ ကိုယ်စားပြုဖို့လိုတယ်။ file သို့မဟုတ် on-chain parameter တစ်ခု၊ Environment variables တွေမှာ feature gates မရှိပါ။
 
 အသုံးပြုခြင်း [`--config`](../iroha3d-cli#arg-config) CLI ဖွဲ့စည်းမှုဖိုင်သို့ လမ်းကြောင်းကို သတ်မှတ်ရန် argument ကို။
+
+လည်ပတ်နေသော နိုဒ်က ကလိုင်းယင့်များထံ ဖော်ပြထားသည့် ဆက်တင်များကို ဖတ်ရန် ခွင့်ပြုထားသည့် အော်ပရေတာသော့ဖြင့် [`GET /v1/configuration`](/my/reference/torii-endpoints.md#configuration-reads-and-updates) ကို လက်မှတ်ထိုးပါ။ နိုဒ်၏ TOML ဖိုင်ကို ပြင်ပြီးနောက် နိုဒ်ကို ပြန်လည်စတင်ပါ။
 
 ## Template ကို {#template}
 

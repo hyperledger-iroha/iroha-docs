@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii է HTTP, SSE, եւ WebSocket դարպասային Iroha 3. Այն սպաս
 |`GET /v1/node/capabilities` |JSON |Նոդի կարողությունը եւ տվյալների մոդելի մետադատները |
 |`GET /v1/time/now` |JSON |Հանգույցի wall-clock snapshot |
 |`GET /v1/time/status` |JSON |Ժամանակային համաժամեցման վիճակը |
+| `GET /v1/configuration`          | JSON           | Հանգույցի կարգավորումներ ([օպերատորի ստորագրություն](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE պահանջի համար գովազդեք բնային հոսքը գումարած տիպված հետընթացը.
 
@@ -51,6 +53,10 @@ Torii-ը նախ բանակցում է խնդրանքային շերտում JSON
 `/openapi.json` սխեմայում ներկայացված երթուղիների համար ստեղծված պայմանագիրն է, այլ ոչ թե ամբողջական շահագործման հետաքննության ինվենտարի: Ներկայումս փաստաթղթում բացակայում են `/livez` եւ `/readyz`, եւ դրա `/health` նկարագրությունը կարող է ուշանալ պատրաստության կառավարիչին: Ստեղծեք երթուղային հաճախորդներ կենդանի փաստաթղթից, բայց հավաստիացրեք ակտիվությունը եւ պատրաստվածությունը անմիջապես գործող հանգույցի եւ փակված հյուրերի դեմ: Ճշգրիտ մակերեւույթը դեռ կախված է կառուցման առանձնահատկություններից եւ վազման ժամանակի կարգավորումից: Օգտագործեք [Torii API կոնսոլը ](/hy/reference/torii-api-console.md) ՝ այդ կենդանի փաստաթղթը բեռնելու, փորձարկելու JSON երթուղիները, կոպիացնել curl պահանջները եւ ներկայիս սխեմանից հաճախորդի կոդ ստեղծելու համար:
 
 Յուրաքանչյուր կատալոգային աջակցված OpenAPI գործողություն ներառում է `x-iroha-route-auth` օբյեկտ: Կատալոգական աջակցված MCP գործիքները բացահայտում են նույն պայմանագիրը, ինչպես `_meta["iroha/routeAuth"]`: Երկու նախագծերը կրում են `schemaVersion`, `stableRouteId`, `authentication` եւ `admission`: Վերաբերեք `1` տարբերակը որպես ճշգրիտ պայմանագիր. մերժեք չաջակցված `schemaVersion` ՝ փոխարենը գուշակելու, թե ինչպես պետք է մեկնաբանել դրա հավատարմագրման կամ ընդունման մակնիշերը: Ճանապարհային մետադատները նկարագրում են խնդրանքային սահմանը եւ չեն փոխարինում այդ սահմանի պահանջվող վավերական հատկանիշներին:
+
+### Կարգավորումների ընթերցում և թարմացում {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) տարբերակում `GET` և `POST` հարցումները պահանջում են օպերատորի ստորագրություն։ `GET` հարցումը վերադարձնում է հաճախորդին հասանելի կարգավորումները։ Torii-ն `POST` հարցման նկատմամբ կիրառում է նաև հասանելիության քաղաքականությունը։ Ուղարկեք [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244)-ն JSON ձևաչափով՝ պարտադիր `logger` և ոչ պարտադիր `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` դաշտերով։ Հաջող թարմացման պատասխանը `202 Accepted` է։ Եթե հանգույցը չի տրամադրում `POST`, խմբագրեք դրա TOML ֆայլը և վերագործարկեք հանգույցը։
 
 ## Փորձեք կենդանի Taira երթուղիներ {#try-live-taira-routes}
 

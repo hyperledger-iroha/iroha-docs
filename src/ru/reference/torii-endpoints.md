@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Torii является шлюзом HTTP, SSE и WebSocket для Iroha 3. Он 
 |`GET /v1/node/capabilities`      | JSON           |Возможности узла и метаданные модели данных|
 | `GET /v1/time/now`               |JSON           |Снимок данных локальных системных часов узла|
 |`GET /v1/time/status`            | JSON           |Статус синхронизации времени|
+| `GET /v1/configuration`          | JSON           | Настройки узла ([подпись оператора](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 Для запроса SSE рекламируйте нативный поток плюс типизированную резервную версию:
 
@@ -52,6 +54,10 @@ Torii сначала ведет переговоры о представлени
 `/openapi.json` — это сгенерированный контракт для маршрутов, представленных в схеме, а не полный инвентарь эксплуатационных проб. Текущий документ опускает `/livez` и `/readyz`, а его описание `/health` может отставать от обработчика готовности. Генерируйте маршруты клиентов из рабочего документа, но проверяйте активность и готовность напрямую через запущенный узел и закрепленные обработчики. Точная поверхность все еще зависит от сборки функции и конфигурация выполнения программного обеспечения. Используйте [Torii API консоль](/ru/reference/torii-api-console.md), чтобы загрузить этот живой документ, протестировать маршруты JSON, скопировать запросы curl и сгенерировать клиентский код из текущей схемы.
 
 Каждая операция с поддержкой каталога OpenAPI включает объект `x-iroha-route-auth`. Инструменты с поддержкой каталога MCP предоставляют тот же контракт, что и `_meta["iroha/routeAuth"]`. Обе проекции несут `schemaVersion`, `stableRouteId`, `authentication` и `admission`. Обращайтесь с версией `1` как с точным контрактом: отклоняйте неподдерживаемый `schemaVersion`, вместо того чтобы догадываться, как следует интерпретировать его метки аутентификации или допуска. Метаданные маршрута описывают границы запроса; они не заменяют учетные данные, требуемые этой границей.
+
+### Чтение и обновление конфигурации {#configuration-reads-and-updates}
+
+В версии [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) для `GET` и `POST` требуется подпись оператора. `GET` возвращает видимые клиенту настройки. К `POST` Torii также применяет политику доступа. Отправьте [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) в формате JSON с обязательным полем `logger` и необязательными полями `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. При успешном обновлении возвращается `202 Accepted`. Если узел не поддерживает `POST`, измените его файл TOML и перезапустите узел.
 
 ## Попробуйте живые маршруты Taira {#try-live-taira-routes}
 

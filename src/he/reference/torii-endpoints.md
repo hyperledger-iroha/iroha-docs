@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii האם זה HTTP, SSE, ו WebSocket שער ל Iroha 3. זה משרת שנ�
 |`GET /v1/node/capabilities` |JSON |יכולת הערך ו- metadata של מודל הנתונים |
 |`GET /v1/time/now` |JSON |תמונת מצב של שעון הקיר של Node|
 |`GET /v1/time/status` |JSON |מצב סינכרון זמן |
+| `GET /v1/configuration`          | JSON           | הגדרות הצומת ([חתימת המפעיל](#operator-request-protocol))        |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 עבור בקשה SSE, תפרסמו את הזרם המקומי בתוספת הפסקת הכתובת:
 
@@ -51,6 +53,10 @@ Torii המשא ומתן הראשון JSON או Norito ייצוג על שכבת �
 `/openapi.json` הוא החוזה שנוצר עבור מסלולים המוצגים בסקמה, ולא רשימה שלם של סנב מבצע. המסמך הנוכחי מפספס את `/livez` ו- `/readyz`, ותוארתו של `/health` עשויה לעמוד מאחור במפעיל הכנות. ליצור לקוחות מסלול מתוך המסמך חי, אך לאשר את החיות והכנות ישירות נגד הרכיב המפעיל ומעובדים מחוברים. פני השטח המדויק עדיין תלויים בתכונות הבנייה ובשינוי זמן הפעלה. השתמש בקונסולת [Torii API ](/he/reference/torii-api-console.md) כדי לטעון את המסמך החיה, לבחון את הדרכים של JSON , להעתיק את בקשות curl ולייצר קוד לקלינט מהשמעת הנוכחית.
 
 כל פעולת OpenAPI שמגובה בקטלוג כוללת אובייקט `x-iroha-route-auth`. כלי MCP שמגובים בקטלוג חושפים את אותו חוזה בתור `_meta["iroha/routeAuth"]`. שתי ההטלות כוללות את `schemaVersion`, `stableRouteId`, `authentication` ו-`admission`. יש להתייחס לגרסה `1` כחוזה מדויק: דחו `schemaVersion` שאינו נתמך במקום לנחש כיצד לפרש את תוויות האימות או הקבלה שלו. מטא-נתוני הנתיב מתארים את גבול הבקשה; הם אינם מחליפים את האישורים שהגבול דורש.
+
+### קריאה ועדכון של הגדרות {#configuration-reads-and-updates}
+
+בגרסה [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) נדרשת חתימת מפעיל הן עבור `GET` והן עבור `POST`. בקשת `GET` מחזירה את ההגדרות הגלויות ללקוח. Torii מחיל גם את מדיניות הגישה שלו על `POST`. שלחו [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) בפורמט JSON עם שדה החובה `logger` ושדות הרשות `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. עדכון מוצלח מחזיר `202 Accepted`. אם הצומת אינו מציע `POST`, ערכו את קובץ ה־TOML שלו והפעילו אותו מחדש.
 
 ## נסה לשרות Taira {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -40,6 +40,8 @@ Torii အဲဒါက HTTP, SSE, နှင့် WebSocket ဂိတ်တံခ
 |`GET /v1/node/capabilities` |JSON |Node အရည်အသွေးနှင့် ဒေတာပုံစံ metadata များ |
 |`GET /v1/time/now` |JSON |Local node system clock point-in-time ဒေတာအမြင် |
 |`GET /v1/time/status` |JSON |အချိန်ပေါင်းစပ်မှုအခြေအနေ |
+| `GET /v1/configuration`          | JSON           | နိုဒ်၏ ဆက်တင်များ ([အော်ပရေတာ လက်မှတ်](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE တောင်းဆိုချက်အတွက် ဒေသခံစီးကြောင်းကို ထပ်မံရိုက်ထည့်လိုက်တဲ့ ကျော့ပြန်မှုတစ်ခုနဲ့ ကြော်ငြာပါ။
 
@@ -52,6 +54,10 @@ Torii သည် ပထမဦးဆုံးအနေနဲ့ JSON သို့�
 `/openapi.json` သည် schema တွင်ဖော်ပြထားသောလမ်းကြောင်းများအတွက်ထုတ်လုပ်သည့်စာချုပ်ဖြစ်ပြီး အပြည့်အဝ operational-probe စာရင်းမဟုတ်ပေ။ လက်ရှိစာရွက်စာတမ်းတွင် `/livez` နှင့် `/readyz` တို့ကိုဖယ်ရှားထားပြီး ၎င်း၏ `/health` သရုပ်ဖော်ချက်သည် အသင့်ဖြစ်မှုထိန်းချုပ်ရေးကိရိယာကိုနောက်ကျောနိုင်သည်။ တိုက်ရိုက်စာရွက်စာတမ်းမှ လမ်းကြောင်း client များကိုထုတ်လုပ်ပါ, ဒါပေမဲ့ Running node နှင့် pinned handleers ကိုတိုက်ရိုက်သက်ရောက်မှုနှင့်ပြင်ဆင်မှုကို validate လုပ်ပါ။ တိကျတဲ့မျက်နှာပြင်က build features တွေပေါ်မူတည်ပြီး [Torii API ကွန်ဆော](/my/reference/torii-api-console.md) ကိုသုံးပြီး live document ကို load လုပ်၊ JSON လမ်းကြောင်းတွေကို test လုပ်၊ curl request တွေကို copy လုပ်ပြီး လက်ရှိ schema ကနေ client code ကို generate လုပ်ပါ။
 
 Catalog-backed တစ်ခုချင်းစီ OpenAPI လုပ်ဆောင်ချက်မှာ `x-iroha-route-auth` object ကို Catalogue မှထောက်ပံ့ထားသည် MCP ကိရိယာတွေက တူညီတဲ့ စာချုပ်ကို ဖော်ပြတယ်။ `_meta["iroha/routeAuth"]`. အဆိုပြုချက် နှစ်ခုစလုံးက `schemaVersion`, `stableRouteId`, `authentication`, နှင့် `admission`. ကုသမှုပုံစံ `1` တိကျတဲ့ စာချုပ်တစ်ခုအဖြစ်: ထောက်ခံမှုမရှိတဲ့ စာချုပ်ကို ငြင်းပယ်ခြင်း `schemaVersion` ၎င်းရဲ့ အထောက်အထား (သို့) လက်မှတ်ရေးထိုးတဲ့ တံဆိပ်တွေကို ဘယ်လို အဓိပ္ပါယ်ဖွင့်ရမယ်ဆိုတာ မှန်းဆတာအစားပါ။ လမ်းကြောင်း metadata က request နယ်နိမိတ်ကို သရုပ်ဖော်ပြီး အဲဒီနယ်နိမိတ်က တောင်းဆိုတဲ့ credentials တွေကို အစားထိုးပေးတာမဟုတ်ပါဘူး။
+
+### ဆက်တင်များ ဖတ်ခြင်းနှင့် ပြင်ဆင်ခြင်း {#configuration-reads-and-updates}
+
+[`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) တွင် `GET` နှင့် `POST` နှစ်ခုစလုံးအတွက် အော်ပရေတာ လက်မှတ် လိုအပ်သည်။ `GET` က ကလိုင်းယင့် မြင်နိုင်သော ဆက်တင်များကို ပြန်ပေးသည်။ Torii သည် `POST` အတွက် ဝင်ရောက်ခွင့် မူဝါဒကိုလည်း စစ်ဆေးသည်။ [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) ကို JSON ပုံစံဖြင့် ပေးပို့ပါ။ `logger` မဖြစ်မနေပါရပြီး `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` ကို လိုအပ်သလို ထည့်နိုင်သည်။ ပြင်ဆင်မှု အောင်မြင်လျှင် `202 Accepted` ကို ပြန်ပေးသည်။ နိုဒ်တွင် `POST` မရှိပါက TOML ဖိုင်ကို ပြင်ပြီး နိုဒ်ကို ပြန်လည်စတင်ပါ။
 
 ## Taira တိုက်ရိုက်လမ်းကြောင်းတွေကို စမ်းကြည့်ပါ။ {#try-live-taira-routes}
 

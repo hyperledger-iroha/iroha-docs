@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -39,6 +39,8 @@ Torii ہے HTTP, SSE, اور WebSocket گیٹ وے Iroha 3. یہ دونوں لی
 |`GET /v1/node/capabilities` |JSON |نوڈ کی صلاحیت اور ڈیٹا ماڈل میٹا ڈیٹا |
 |`GET /v1/time/now` |JSON |نوڈ دیوار کی گھڑی سنیپ شاٹ |
 |`GET /v1/time/status` |JSON |وقت کی ہم آہنگی کی حیثیت |
+| `GET /v1/configuration`          | JSON           | نوڈ کی ترتیبات ([آپریٹر کے دستخط](#operator-request-protocol))   |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 SSE کی درخواست کے لئے، مقامی سلسلہ اور ٹائپ شدہ فال بیک کو اشتہار دیں:
 
@@ -51,6 +53,10 @@ Torii سب سے پہلے درخواست پرت پر JSON یا Norito نمائن�
 `/openapi.json` اسکیما میں نمائندگی کی جانے والی راستوں کے لئے پیدا کردہ معاہدہ ہے ، نہ کہ ایک مکمل آپریشنل-سونڈ انوینٹری۔ موجودہ دستاویز میں `/livez` اور `/readyz` کو خارج کردیا گیا ہے ، اور اس کی `/health` تفصیل تیاری ہینڈل سے پیچھے رہ سکتی ہے۔ براہ راست دستاویز سے روٹ کلائنٹس تیار کریں ، لیکن چلانے والے نوڈ اور پنڈ ہینڈلر کے خلاف براہ راست زندگی اور تیاری کی توثیق کریں۔ عین مطابق سطح اب بھی تعمیر کی خصوصیات اور رن ٹائم ترتیب پر منحصر ہے۔ اس لائیو دستاویز کو لوڈ کرنے ، JSON راستوں کا تجربہ کرنے ، curl درخواستوں کی کاپی کرنے اور موجودہ اسکیم سے کلائنٹ کوڈ تیار کرنے کے لئے [ Torii API کنسول](/ur/reference/torii-api-console.md) استعمال کریں۔
 
 ہر ایک کیٹلاگ کی حمایت OpenAPI آپریشن میں ایک شامل ہے `x-iroha-route-auth` اعتراض۔ کیٹلاگ کے ساتھ حمایت یافتہ MCP آلات ایک ہی معاہدے کو ظاہر کرتے ہیں `_meta["iroha/routeAuth"]`. دونوں پروجیکشنز carry `schemaVersion`, `stableRouteId`, `authentication`, اور `admission`. علاج ورژن `1` ایک عین مطابق معاہدے کے طور پر: غیر معاون ایک مسترد `schemaVersion` اس کے بجائے اندازہ لگائیں کہ اس کی تصدیق یا داخلہ لیبلز کو کس طرح سمجھا جانا چاہئے۔ روٹ میٹا ڈیٹا درخواست کی حد کی وضاحت کرتا ہے؛ یہ اس حد کے ذریعہ مطلوبہ اسناد کی جگہ نہیں لیتا ہے۔
+
+### ترتیبات پڑھنا اور تبدیل کرنا {#configuration-reads-and-updates}
+
+نسخے [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379) میں `GET` اور `POST` دونوں کے لیے آپریٹر کے دستخط ضروری ہیں۔ `GET` کلائنٹ کو دستیاب ترتیبات دکھاتا ہے۔ Torii اپنی رسائی کی پالیسی بھی `POST` پر لاگو کرتا ہے۔ [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) کو JSON کی شکل میں لازمی فیلڈ `logger` اور اختیاری فیلڈز `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing` کے ساتھ بھیجیں۔ کامیاب تبدیلی پر `202 Accepted` ملتا ہے۔ اگر نوڈ پر `POST` دستیاب نہیں ہے تو اس کی TOML فائل میں ترمیم کریں اور نوڈ کو دوبارہ شروع کریں۔
 
 ## Taira راستوں کو براہ راست آزمائیں {#try-live-taira-routes}
 
