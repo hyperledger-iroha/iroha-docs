@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin、Android 與 Java {#kotlin-android-and-java}
+
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK 是 JVM 與 Android 應用程式的預設用戶端堆疊。它位於 Iroha 儲存庫的 `kotlin/` 之下，並依平台拆分，讓可攜式程式碼不會引入 Android 相依套件。
 
@@ -38,6 +40,7 @@ Android 模組還需要 Android SDK，以及[建置與測試](#build-and-test)�
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### 串流事件 {#stream-events}
 
+::: warning
+呼叫 `stream.close()` 即可停止。此串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-呼叫 `stream.close()` 即可停止。此串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
 
 ### 處理錯誤 {#handle-errors}
 

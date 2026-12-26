@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # نمونے اور عملی مثالیں {#samples-and-recipes}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 Iroha کی سورس ریپوزٹری میں SDK کی عملی مثالیں اور ٹیسٹ سوئٹس موجود ہیں جو نوڈ کے اسی ریویژن کے مطابق رہتے ہیں۔
 

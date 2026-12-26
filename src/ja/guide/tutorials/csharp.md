@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# と .NET {#c-and-net}
+
+[送金を実行する](/ja/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK は、.NET アプリケーションを Torii に接続します。台帳の状態の読み取り、トランザクションの構築と署名、ファイナリティの待機、イベントのストリーミングに使用できます。ソースは、Iroha リポジトリの `csharp/` ディレクトリにあります。
 
@@ -17,8 +19,10 @@ C# SDK は、.NET アプリケーションを Torii に接続します。台帳�
 .NET 10 SDK が必要です。リポジトリのビルドに使われるバージョンは、`csharp/global.json` で固定されています。ノードと同じリビジョンでリポジトリをクローンしてから、SDK をビルドします：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## イベントをストリーミングする {#stream-events}
 
+::: warning
+ストリームはライブ配信のみです。開く前に発生したイベントはリプレイされないため、送信する前にストリームを開き、再接続後はステータスまたはトランザクション履歴を読み取ってください。イベントは 1 つのノードが観測した内容を伝えるものです。支払いが成功したかどうかの判断には `SubmitAndWaitAsync` を使用してください。
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-ストリームはライブ配信のみです。開く前に発生したイベントはリプレイされないため、送信する前にストリームを開き、再接続後はステータスまたはトランザクション履歴を読み取ってください。イベントは 1 つのノードが観測した内容を伝えるものです。支払いが成功したかどうかの判断には `SubmitAndWaitAsync` を使用してください。
 
 `StreamEventsAsync` はすべての種類のイベントを返し、`StreamProofEventsAsync` は証明の検証イベントを返します。
 

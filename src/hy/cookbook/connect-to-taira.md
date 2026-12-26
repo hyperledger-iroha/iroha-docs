@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Միացում Taira-ին {#connect-to-taira}
@@ -14,7 +14,7 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ## Նախապայմաններ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 կամ ավելի նոր տարբերակ, ինչպես նաև `iroha` և `kagami` երկուական ֆայլերը [Iroha 3-ի տեղադրում](/hy/get-started/install-iroha.md) էջից։
+- `curl`, `jq`, ինչպես նաև `iroha` և `kagami` երկուական ֆայլերը [Iroha 3-ի տեղադրում](/hy/get-started/install-iroha.md) էջից։
 - `taira.client.toml`, որը ստեղծված է Taira-ի շղթայով, ցանցի ID-ով, վերջնակետով, հաշվի պրոֆիլով և փորձարկման ցանցի հատուկ բանալիով։ Հետևեք [Taira կլիենտի կազմաձևման ստեղծում](/hy/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) բաժնին և ֆայլն ու դրա բանալին պահեք տարբերակների կառավարման համակարգից դուրս։
 
 ## Քայլեր {#steps}

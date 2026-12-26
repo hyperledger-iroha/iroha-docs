@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # JavaScript 與 TypeScript {#javascript-and-typescript}
+
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
 目前的 JavaScript SDK 是 Iroha 原始碼樹中的 `@iroha/iroha-js` 套件。您可以在 Node.js 中用它讀取帳本狀態、建構與簽署交易、等待最終性、串流事件，以及編譯 Kotodama 合約。瀏覽器應用程式則使用其中較小的一組模組，從 Torii 讀取資料並連接錢包。
 
@@ -15,8 +17,10 @@ translation_engine: claude-opus-5-6
 此套件目前無法從公開的 npm 登錄庫取得。請使用與目標節點相同的固定 Iroha 原始碼修訂版建置：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### 串流事件 {#stream-events}
 
+::: warning
+此串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-此串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
 
 ### 處理錯誤 {#handle-errors}
 

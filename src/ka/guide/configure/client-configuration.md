@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI და SDK კლიენტები TOML კონფიგურ�
 <<< @/snippets/client.template.toml
 
 :::
+
+## შექმენით კლიენტის კონფიგურაცია {#build-a-client-configuration}
+
+აირჩიეთ ქსელი და ჩამოტვირთეთ საწყისი შაბლონი. შეცვალეთ ჩანაცვლების ველები თქვენს საკუთარ აპარატზე. გადაამოწმეთ ჯაჭვის და ქსელის იდენტიფიკატორები ოპერატორთან. შეინახეთ პირადი გასაღები ცალკე ფაილში.
+
+<ClientTemplate />
 
 ## ძირითადი ველები {#core-fields}
 

@@ -1,14 +1,12 @@
 ---
 translation_locale: my
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # ထည့်သွင်းခြင်းဆိုင်ရာ ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-installation-issues}
-
-ဤအပိုင်းတွင် Iroha 3 ထည့်သွင်းခြင်းဆိုင်ရာ ပြဿနာများ ဖြေရှင်းရန် အကြံပြုချက်များ ပေးထားသည်။ သင်ကြုံတွေ့နေသည့် ပြဿနာကို ဤနေရာတွင် ဖော်ပြမထားလျှင် [Telegram](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။
 
 ## အမြန်စစ်ဆေးမှုများ {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` မအောင်မြင်လျှင် `pnpm refresh:iroha --source /path/to/iroha` ကို မလုပ်ဆောင်မီ စက်တွင်းရှိ ကိရိယာအစုကို ပြုပြင်ပါ။ မွမ်းမံသည့် လုပ်ငန်းစဉ်က လက်ရှိဒေတာမော်ဒယ်၏ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်ကို ထုတ်ပေးရန် Kagami ကို ခေါ်သုံးနိုင်သောကြောင့် ဖြစ်သည်။
+`cargo metadata` က အလုပ်နေရာအချက်အလက်ကို JSON ဖြင့် ပြန်ပေးကြောင်း စစ်ပါ။
 
 ## Rust ကိရိယာအစုဆိုင်ရာ ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-rust-toolchain}
 

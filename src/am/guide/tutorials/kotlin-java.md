@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # Kotlin፣ Android እና Java {#kotlin-android-and-java}
+
+[ዝውውሩን ያከናውኑ](/am/guide/tutorials/index.md#run-the-transfer)
 
 የKotlin SDK ለJVM እና ለAndroid መተግበሪያዎች ነባሪው የደንበኛ ሶፍትዌር ስብስብ ነው። በIroha ኮድ ማከማቻ ውስጥ በ`kotlin/` ሥር ይገኛል። በተለያዩ መድረኮች ላይ የሚሠራው ኮድ በAndroid አካላት ላይ ጥገኛ እንዳይሆን በመድረክ ተከፋፍሏል።
 
@@ -38,6 +40,7 @@ cd kotlin
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### ክስተቶችን በዥረት መቀበል {#stream-events}
 
+::: warning
+ለማቆም `stream.close()` ይጥሩ። ዥረቱ ክስተቶችን የሚያስተላልፈው ሲከሰቱ ብቻ ነው። ያለፉ ክስተቶችን እንደገና አይልክም። ግብይቱን ከማስገባትዎ በፊት ዥረቱን ይክፈቱ። ግንኙነት ከተቋረጠ ዳግም ሲገናኙ የግብይቱን ሁኔታ ያንብቡ።
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-ለማቆም `stream.close()` ይጥሩ። ዥረቱ ክስተቶችን የሚያስተላልፈው ሲከሰቱ ብቻ ነው። ያለፉ ክስተቶችን እንደገና አይልክም። ግብይቱን ከማስገባትዎ በፊት ዥረቱን ይክፈቱ። ግንኙነት ከተቋረጠ ዳግም ሲገናኙ የግብይቱን ሁኔታ ያንብቡ።
 
 ### ስህተቶችን ማስተናገድ {#handle-errors}
 

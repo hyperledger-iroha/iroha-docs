@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -15,6 +15,12 @@ Iroha CLI དང་ SDK ཞབས་ཏོག་ལེན་མི་ཚུ་�
 <<< @/snippets/client.template.toml
 
 :::
+
+## མཁོ་སྤྲོད་འབད་མི་རིམ་སྒྲིག་ཅིག་བཟོ་བསྐྲུན་འབད། {#build-a-client-configuration}
+
+ཡོངས་འབྲེལ་གདམ་ཁ་རྐྱབས་ཞིནམ་ལས་ འགོ་བཙུགས་ཊེམ་པེལེཊི་ཕབ་ལེན་འབད། ཁྱོད་རའི་འཕྲུལ་ཆས་གུ་ས་གནས་འཛིན་མི་ཚུ་ཚབ་བཙུགས། བཀོལ་སྤྱོད་པ་དང་གཅིག་ཁར་ རིམ་སྒྲིག་དང་ཡོངས་འབྲེལ་ངོས་འཛིན་འབད་མི་ཚུ་བདེན་དཔྱད་འབད། སྒེར་གྱི་ལྡེ་མིག་འདི་ཡིག་སྣོད་སོ་སོ་ཅིག་ནང་བཞག།
+
+<ClientTemplate />
 
 ## ས་སྒོ་གཙོ་བོ {#core-fields}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Swift 与 iOS {#swift-and-ios}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 上游工作区随附的 Swift SDK 是位于 `IrohaSwift/` 下的 `IrohaSwift` Swift 软件包。其软件包清单定义了三个库产品，即 `IrohaSwift`、`IrohaSwiftMobileTransports` 和 `IrohaSwiftTransferUI`，并以 iOS 15+ 和 macOS 12+ 为目标平台，使用 Swift 工具 5.9。
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## 流式接收事件 {#stream-events}
 
+::: warning
+`streamEvents(filter:)` 接受针对 `ToriiEventFields` 中字段的过滤器。这些流只提供实时数据，不会重放过去的事件。在提交之前打开流，并在重新连接后读取交易状态。
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` 接受针对 `ToriiEventFields` 中字段的过滤器。这些流只提供实时数据，不会重放过去的事件。在提交之前打开流，并在重新连接后读取交易状态。
 
 ## 处理错误 {#handle-errors}
 

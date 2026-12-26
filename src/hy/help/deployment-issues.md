@@ -1,14 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Տեղակայման խնդիրների լուծում {#troubleshooting-deployment-issues}
 
-Այս բաժինը խորհուրդներ է տալիս Iroha 3-ի տեղակայման խնդիրները լուծելու համար։ Եթե ձեր հանդիպած խնդիրն այստեղ նկարագրված չէ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha)-ով։
+[Հանգույցս բլոկներ չի ստեղծում](./overview.md#no-blocks) · [Գործողությունների ուղեցույցներ](/hy/guide/best-practices/operations.md#runbooks)
 
 ## Սկսեք գեներացված արտեֆակտներից {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Ստուգել վերջնական կազմաձևումը և գենեզիսի հասանելի նյութերը, ապա ավարտել աշխատանքը՝ առանց ցանցային սոկետներ զբաղեցնելու։ Դեմոնը տպում է `Ready`, երբ կազմաձևումը և գենեզիսը վավեր են, կամ `Pending`, երբ կազմաձևումը վավեր է, բայց գենեզիսի բլոկը տեղում հասանելի չէ։ Ինչպես իրական գործարկման դեպքում, SoraNet-ի տրանսպորտի կամ հոսքային փոխանցման բացակայող ինքնությունը նախ ստեղծվում է։
+
 Այնուհետև ստուգեք հետևյալ կետերը՝
 
 - `iroha3d --config <path>`-ը մատնանշում է հենց այդ հանգույցի TOML ֆայլը։
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 Երբ դեմոնը կարդում է մեկից ավելի TOML շերտ, օգտագործեք կազմաձևման հետագծումը՝
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Նոր ցանցը բլոկներ չի ստեղծում {#new-network-creates-no-blocks}
+
+`blocks`-ը մատյանի բարձրությունն է, `peers`-ը ցույց է տալիս միացված հանգույցների քանակը, իսկ `queue_size`-ը՝ սպասող գործարքների քանակը։ Վալիդատորները դատարկ բլոկներ չեն ստեղծում, ուստի անգործ ցանցում նույնը մնացող բարձրությունը նորմալ է։
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Եթե հանգույցները միանում են, բայց բլոկի բարձրությունը մնում է 1, լոգերում փնտրեք `this validator key has no safety record for this chain`։ Նոր ցանցի առաջին մեկնարկի ժամանակ յուրաքանչյուր վալիդատոր պետք է մեկ անգամ գործարկվի `--sumeragi-assert-fresh-key`-ով՝
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami-ի գեներացրած մեկնարկի սկրիպտը և Compose ֆայլն այս ընտրանքը փոխանցում են ձեր փոխարեն։
 
 Երբեք մի օգտագործեք այս ընտրանքը տվյալները կորցրած վալիդատորի համար։ Այդպիսի վալիդատորը ոչինչ չի ստորագրում, քանի դեռ գործող հանգույցները կրկին չեն գրանցել դրա բանալին։ `kagami localnet generate`-ով ստեղծված հավաքածուում վալիդատորն այս եղանակով մեկ անգամ գործարկելու համար ստեղծեք `nodes/peerN/state/sumeragi-reanchor` դատարկ ֆայլը։
+
+**Ստուգում**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez`-ն օգտագործեք միայն որոշելու համար, թե արդյոք գործընթացը պատասխանում է։ Տրաֆիկի ընդունման համար օգտագործեք `/readyz`-ը։ Այն պատասխանում է `Ready` կամ `503`՝ պատճառը նշող մեկ նախադասությամբ։
+
+[Վավերացնողի վերականգնում](/hy/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker և Compose {#docker-and-compose}
 

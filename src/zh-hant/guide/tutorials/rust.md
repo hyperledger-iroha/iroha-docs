@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK 就是 `iroha` crate。它使用與節點本身相同的資料型別。您可以用它在 Rust 應用程式中讀取帳本狀態、建構與簽署交易、等待最終性，以及串流事件。
 
@@ -23,10 +25,11 @@ Rust SDK 就是 `iroha` crate。它使用與節點本身相同的資料型別。
 複製工作區，簽出您的網路所執行的提交，然後建置 CLI。儲存庫在 `rust-toolchain.toml` 中固定其 Rust 工具鏈：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 接著[準備本機網路](/zh-hant/guide/tutorials/index.md#prepare-a-local-network)，並使用產生的用戶端設定列出其網域：
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### 串流事件 {#stream-events}
 
+::: warning
+應在送出之前開啟串流。它僅提供即時資料：不會重新連線，也不會重放過去的事件。中斷之後，請讀取交易狀態。
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-應在送出之前開啟串流。它僅提供即時資料：不會重新連線，也不會重放過去的事件。中斷之後，請讀取交易狀態。
 
 `account.blocks().subscribe(height)` 會串流完整的區塊。帳戶需要 `CanReadAllLedgerData` 權限。
 

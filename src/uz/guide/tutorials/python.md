@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` — Python SDK. Undan reyestr holatini o‘qish, tranzaksiyalarni tuzish va imzolash, yakuniylikni kutish hamda hodisalar oqimini o‘qish uchun foydalaning. Unga Python 3.10 yoki undan yangi versiya kerak. Uni tugun bilan bir xil manba kodi reviziyasidan yig‘ing, shunda ikkalasi bir xil uzatish formatidan foydalanadi.
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-Bo‘sh `charge_limits` — qoralama. `quote_and_sign` Torii xizmatidan aynan shu foydali yukning aniq komissiyasini so‘raydi, qaytgan cheklovlarni unga joylaydi va imzolaydi. U faqat Ed25519 maxfiy kalitini qabul qiladi.
+`quote_and_sign` uchun HTTPS talab qilinadi. Ushbu mahalliy HTTP tarmogʻida `charge_limits` komissiyani koʻpi bilan 1 XOR qilib belgilaydi. Shu cheklov bilan tranzaksiyani imzolash uchun `draft.sign` va Ed25519 maxfiy kalitidan foydalaning.
 
 `submit_transaction_envelope_and_wait` tranzaksiya `Applied` holatiga o‘tganda qaytadi. Yuborishdan oldin xeshni saqlang. Ulanish uzilsa yoki kutish taym-auti tugasa, yangi tranzaksiya yubormasdan, holatni qayta o‘qing:
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+Oqim faqat jonli uzatiladi. U ochilishidan oldin yuz bergan hodisalarni yubormaydi, shuning uchun uni tranzaksiyani yuborishdan oldin boshqa ijro oqimida oching.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-Oqim faqat jonli uzatiladi. U ochilishidan oldin yuz bergan hodisalarni yubormaydi, shuning uchun uni tranzaksiyani yuborishdan oldin boshqa ijro oqimida oching.
 
 ### Xatolarni qayta ishlash {#handle-errors}
 

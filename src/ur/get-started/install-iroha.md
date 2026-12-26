@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 - اختیاری: کنٹینرز پر چلنے والے مقامی نیٹ ورک کے لیے Linux پر Compose v2 کے ساتھ Docker
 - اختیاری: کنٹریبیوٹر چیکس کے لیے Python 3.11 یا اس سے نیا ورژن اور [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-چیک آؤٹ میں `make doctor` چلائیں۔ یہ ہر غیر موجود چیز کی فہرست دیتا ہے، اور ساتھ وہ کمانڈ بھی جو اسے انسٹال کرتی ہے۔
-
 ## 2. ورک اسپیس کلون کریں {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+چیک آؤٹ میں `make doctor` چلائیں۔ یہ ہر غیر موجود چیز کی فہرست دیتا ہے، اور ساتھ وہ کمانڈ بھی جو اسے انسٹال کرتی ہے۔
 
 ## 3. ورک اسپیس بلڈ کریں {#_3-build-the-workspace}
 
 ڈیمن، کمانڈ لائن کلائنٹ اور نیٹ ورک ٹول ایک ساتھ بلڈ کریں، پھر انہیں اپنے `PATH` میں شامل کریں:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 کنٹریکٹ پیکجز کے لیے Kotodama ٹولز بھی بلڈ کریں:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 آپٹمائزڈ بائنریز کے لیے `--release` شامل کریں اور اس کے بجائے `target/release` استعمال کریں:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

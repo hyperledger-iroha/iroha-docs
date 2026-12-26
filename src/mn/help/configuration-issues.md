@@ -1,16 +1,22 @@
 ---
 translation_locale: mn
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Тохиргооны асуудлыг шийдвэрлэх {#troubleshooting-configuration-issues}
 
-Энэ хэсэг Iroha 3-ын тохиргооны асуудлыг шийдвэрлэх зөвлөмжийг агуулна. Iroha-д хамгийн түгээмэл асуудал түлхүүрээс үүсдэг тул эхлээд [түлхүүрүүдээ шалгасан](./overview.md#check-the-keys) эсэхээ нягтална уу.
+Эхлээд дэмоноор тохиргоог шалгуулна уу. Энэ нь эхний асуудлыг мэдээлэх ба зангилааг эхлүүлэхгүй:
 
-Танд тулгарсан асуудлыг энд тайлбарлаагүй бол [Telegram](https://t.me/hyperledgeriroha)-аар бидэнтэй холбогдоно уу.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Эцсийн байдлаар тодорхойлогдсон тохиргоо болон байгаа генезис материалыг шалгаад, сүлжээний сокет нээлгүй гарна. Тохиргоо, генезис хоёр хүчинтэй бол дэмон `Ready`, тохиргоо хүчинтэй ч генезис блок дотоодод байхгүй бол `Pending` гэж хэвлэнэ. Жинхэнэ эхлүүлэлтийн нэгэн адил SoraNet тээвэрлэлтийн эсвэл урсгал дамжуулалтын таних түлхүүр байхгүй бол эхлээд түүнийг үүсгэнэ.
+
+[Түлхүүрүүдийг шалгах](./overview.md#check-the-keys)
 
 ## Docker Compose орчин дахь хуучирсан генезис {#outdated-genesis-on-a-docker-compose-setup}
 

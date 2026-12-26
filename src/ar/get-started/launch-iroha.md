@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # تشغيل Iroha 3 {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: claude-opus-5-6
 
 | الطريقة | اخترها عندما |
 | --- | --- |
-| [شبكة مُدارة](#managed-network) | تريد شبكة بأمر واحد ولا يهمك مكان ملفاتها |
 | [حزمة مُولَّدة](#_1-generate-a-local-multi-peer-network) | تريد منافذ ثابتة وإعدادات مقروءة ونصوصًا تتحكم فيها |
+| [شبكة مُدارة](#managed-network) | تريد شبكة بأمر واحد ولا يهمك مكان ملفاتها |
 
 تستخدم الصفحات الأخرى الحزمة المُولَّدة، لأن مساراتها ومنافذها معروفة مسبقًا.
-
-## الشبكة المُدارة {#managed-network}
-
-ينشئ `kagami localnet up` المفاتيح وكتلة التكوين، ويبدأ أربعة مدققين، ثم ينتهي عندما يكون الأربعة جميعًا قد اعتمدوا معاملة اختبار:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-تتضمن المخرجات قيمتي `account` و`client config` الخاصتين بالشبكة. مرّر ذلك المسار إلى العميل `iroha`:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-يطبع `kagami context show` المسار نفسه مرة أخرى لاحقًا. وتوجد الملفات في مجلد خاص خارج مشروعك، بمخزن واحد لكل مستودع Git أو مساحة عمل Musubi. ويوقف `down` المدققين ويُبقي على دفتر الأستاذ، فيتابع `up` التالي من حيث توقفت. ويُنهي `kagami localnet reset local` استخدام دفتر الأستاذ ذلك، ويطبع `kagami localnet logs --peer 0 --follow` سجل تشغيل أحد المدققين.
-
-أضف `--with-storage` عند إنشاء شبكة تحتاج أيضًا إلى تخزين محلي وسجل حزم، مثل `kagami localnet up registry --with-storage`.
 
 ## 1. توليد شبكة محلية متعددة النظراء {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - منافذ HTTP لـ Torii من `8080` إلى `8083`
 - ملف إعدادات عميل جاهز للاستخدام في `./localnet/client.toml`
 
+## 2. التحقق من أن الشبكة تعمل {#_2-verify-that-the-network-is-up}
+
+تحقق من نقطة نهاية الحالة على النظير الأول:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` هو ارتفاع دفتر الأستاذ، و`peers` عدد النظراء المتصلين، و`queue_size` عدد المعاملات المنتظرة. ولا ينشئ المدققون كتلًا فارغة، لذا فإن بقاء الارتفاع ثابتًا في شبكة خاملة أمر طبيعي.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+انتظر الرد `Ready` قبل إرسال أي معاملة. [استكشاف الأخطاء وإصلاحها →](/ar/help/overview.md)
+
+لقراءة ارتفاع دفتر الأستاذ فقط، استخدم:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+يمكنك توجيه CLI فورًا إلى ملف إعدادات العميل المرفق:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+تحتوي الشبكة الجديدة مسبقًا على النطاق `universal.universal`. أرسل معاملة للتأكد من أن المدققين يتفقون على كتلة جديدة:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ينتظر الأمر حتى تُطبَّق المعاملة، ثم يطبع إيصالها.
+
+::: tip
+اترك الشبكة تعمل أثناء تطبيق درس واجهة سطر الأوامر (CLI). أوقفها عند الانتهاء.
+
+[تشغيل Iroha 3 عبر CLI](/ar/get-started/operate-iroha-via-cli.md)
+:::
+
+## طرق أخرى لتشغيل Iroha {#other-options}
+
+### الشبكة المُدارة {#managed-network}
+
+ينشئ `kagami localnet up` المفاتيح وكتلة التكوين، ويبدأ أربعة مدققين، ثم ينتهي عندما يكون الأربعة جميعًا قد اعتمدوا معاملة اختبار:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+تتضمن المخرجات قيمتي `account` و`client config` الخاصتين بالشبكة. مرّر ذلك المسار إلى العميل `iroha`:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+يطبع `kagami context show` المسار نفسه مرة أخرى لاحقًا. وتوجد الملفات في مجلد خاص خارج مشروعك، بمخزن واحد لكل مستودع Git أو مساحة عمل Musubi. ويوقف `down` المدققين ويُبقي على دفتر الأستاذ، فيتابع `up` التالي من حيث توقفت. ويُنهي `kagami localnet reset local` استخدام دفتر الأستاذ ذلك، ويطبع `kagami localnet logs --peer 0 --follow` سجل تشغيل أحد المدققين.
+
+أضف `--with-storage` عند إنشاء شبكة تحتاج أيضًا إلى تخزين محلي وسجل حزم، مثل `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 على Linux مع Compose v2، يستخدم نص مساعد الصورة المنشورة لإعداد مشروع منفصل من أربعة مدققين:
@@ -104,38 +148,7 @@ kagami docker \
 
 تُحمِّل الحاويات المجلد `localnet/nodes/`، لذا يجب أن يملك مستخدم الحاوية تلك الملفات. يتولى النص المساعد إعداد ذلك نيابةً عنك، أما مع الأمر اليدوي فعليك إعداده بنفسك.
 
-## 2. التحقق من أن الشبكة تعمل {#_2-verify-that-the-network-is-up}
-
-تحقق من نقطة نهاية الحالة على النظير الأول:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` هو ارتفاع دفتر الأستاذ، و`peers` عدد النظراء المتصلين، و`queue_size` عدد المعاملات المنتظرة. ولا ينشئ المدققون كتلًا فارغة، لذا فإن بقاء الارتفاع ثابتًا في شبكة خاملة أمر طبيعي.
-
-لقراءة ارتفاع دفتر الأستاذ فقط، استخدم:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-يمكنك توجيه CLI فورًا إلى ملف إعدادات العميل المرفق:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-تحتوي الشبكة الجديدة مسبقًا على النطاق `universal.universal`. أرسل معاملة للتأكد من أن المدققين يتفقون على كتلة جديدة:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-ينتظر الأمر حتى تُطبَّق المعاملة، ثم يطبع إيصالها.
-
-## 3. ملف تعريف Nexus {#_3-nexus-profile}
+### ملف تعريف Nexus {#_3-nexus-profile}
 
 الشبكة المحلية المُنشأة باستخدام `kagami localnet` شبكة بسيطة للمطورين. لاختبار سلوك SORA Nexus، مثل مساراتها ومدققي إثبات الحصة فيها، ولّد حزمة Nexus بدلًا منها:
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 الملف `defaults/nexus/config.toml` في شجرة المصدر مثال موجّه إلى المشغّلين. وهو يذكر ملفات مفاتيح وقيمة تجزئة لكتلة التكوين عليك توفيرها، لذا لا يعمل من تلقاء نفسه. لإعداد نظير لشبكة Nexus قائمة، استخدم `kagami wizard`؛ راجع [الاتصال بمساحات بيانات SORA Nexus](/ar/get-started/sora-nexus-dataspaces.md).
 
-## 4. إيقاف الشبكة المحلية {#_4-stop-the-local-network}
+## إيقاف الشبكة المحلية {#_4-stop-the-local-network}
 
 لشبكة محلية مولَّدة تعمل دون حاويات:
 
@@ -164,4 +177,8 @@ docker compose down
 
 كلاهما يُبقي على دفتر الأستاذ. ابدأ الشبكة من جديد بالأمر نفسه كما في السابق. وللبدء بدفتر أستاذ فارغ، احذف المجلد وولّد مجلدًا جديدًا.
 
-بعد أن تعمل الشبكة، تابع مع [تشغيل Iroha 3 عبر CLI](/ar/get-started/operate-iroha-via-cli.md).
+**الشبكة المُدارة**
+
+```bash
+kagami localnet down
+```

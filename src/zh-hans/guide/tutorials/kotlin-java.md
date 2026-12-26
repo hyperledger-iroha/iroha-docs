@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin、Android 与 Java {#kotlin-android-and-java}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK 是 JVM 应用程序和 Android 应用程序的默认客户端技术栈。它位于 Iroha 仓库的 `kotlin/` 目录下，并按平台拆分，因此可移植代码不会引入 Android 依赖项。
 
@@ -38,6 +40,7 @@ Android 模块还需要 Android SDK 以及[构建与测试](#build-and-test)中�
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### 流式接收事件 {#stream-events}
 
+::: warning
+调用 `stream.close()` 以停止。事件流只提供实时数据，不会重放过去的事件。在提交之前打开它，并在重新连接后读取交易状态。
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-调用 `stream.close()` 以停止。事件流只提供实时数据，不会重放过去的事件。在提交之前打开它，并在重新连接后读取交易状态。
 
 ### 处理错误 {#handle-errors}
 

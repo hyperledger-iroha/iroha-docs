@@ -1,16 +1,22 @@
 ---
 translation_locale: he
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # פתרון בעיות תצורה {#troubleshooting-configuration-issues}
 
-המדור הזה מציע עצות לפתרון בעיות בתצורה של Iroha 3. קודם ודאו ש[בדקתם את המפתחות](./overview.md#check-the-keys), מפני שזהו המקור הנפוץ ביותר לבעיות ב-Iroha.
+תנו קודם לדמון לבדוק את התצורה. הוא מדווח על הבעיה הראשונה ואינו מפעיל את הצומת:
 
-אם הבעיה שלכם אינה מתוארת כאן, פנו אלינו דרך [Telegram](https://t.me/hyperledgeriroha).
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+מאמת את התצורה המחושבת ואת חומרי הבראשית הזמינים, ומסיים בלי לפתוח שקעי רשת. הדמון מדפיס `Ready` כשהתצורה ובלוק הבראשית תקינים, או `Pending` כשהתצורה תקינה אבל בלוק הבראשית אינו זמין מקומית. כמו בהפעלה אמיתית, זהות חסרה לתעבורה של SoraNet או להזרמה נוצרת קודם.
+
+[בדיקת המפתחות](./overview.md#check-the-keys)
 
 ## בלוק בראשית לא עדכני בהתקנת Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

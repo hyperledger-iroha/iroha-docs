@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # JavaScript 与 TypeScript {#javascript-and-typescript}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 当前的 JavaScript SDK 是 Iroha 源码树中的 `@iroha/iroha-js` 软件包。在 Node.js 中使用它，可以读取账本状态、构建并签名交易、等待最终性、流式接收事件，以及编译 Kotodama 合约。浏览器应用程序使用其中较小的一组模块，从 Torii 读取数据并连接钱包。
 
@@ -15,8 +17,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 该软件包目前未在公共 npm 注册表中提供。从与目标节点相同的固定 Iroha 源代码修订版本构建它：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### 流式接收事件 {#stream-events}
 
+::: warning
+事件流只提供实时数据，不会重放过去的事件。在提交之前打开它，并在重新连接后读取交易状态。
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-事件流只提供实时数据，不会重放过去的事件。在提交之前打开它，并在重新连接后读取交易状态。
 
 ### 处理错误 {#handle-errors}
 

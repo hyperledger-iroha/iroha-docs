@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[ביצוע ההעברה](/he/guide/tutorials/index.md#run-the-transfer)
 
 ה-SDK של Rust הוא ה-crate `iroha`. הוא משתמש באותם טיפוסי נתונים כמו הצומת עצמו. השתמשו בו כדי לקרוא את מצב ספר החשבונות, לבנות עסקאות ולחתום עליהן, להמתין לסופיות ולהזרים אירועים מיישום Rust.
 
@@ -23,10 +25,11 @@ translation_engine: claude-opus-5-6
 שכפלו את ה-workspace, עברו לקומיט שהרשת שלכם מריצה ובנו את ה-CLI. המאגר קובע את ערכת הכלים של Rust ב-`rust-toolchain.toml`:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 אחר כך [הכינו רשת מקומית](/he/guide/tutorials/index.md#prepare-a-local-network) והציגו את רשימת הדומיינים שלה עם תצורת הלקוח שנוצרה:
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### הזרמת אירועים {#stream-events}
 
+::: warning
+פתחו את הזרם לפני השליחה. הוא פועל בזמן אמת בלבד: הוא אינו מתחבר מחדש ואינו שולח שוב אירועים קודמים. אחרי הפרעה, קראו את סטטוס העסקה.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-פתחו את הזרם לפני השליחה. הוא פועל בזמן אמת בלבד: הוא אינו מתחבר מחדש ואינו שולח שוב אירועים קודמים. אחרי הפרעה, קראו את סטטוס העסקה.
 
 `account.blocks().subscribe(height)` מזרימה בלוקים מלאים. לחשבון נחוצה ההרשאה `CanReadAllLedgerData`.
 

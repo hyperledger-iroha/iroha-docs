@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Transacciones {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 Esto sigue siendo de solo lectura. Para enviar una transacción se necesita un sobre Norito firmado para la red Taira, el pago de una comisión y una cuenta de Taira con fondos del faucet.
 
-Para los ejemplos en Taira que pagan comisiones, guarda la utilidad del faucet de [Obtener XOR de la red de pruebas en Taira](/es/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py` y proporciona primero fondos al firmante mediante el faucet público:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Si la ruta del problema de prueba de trabajo o la de reclamación del faucet devuelve `502`, espera y vuelve a intentarlo antes de depurar la propia transacción.
+1. [Crear una configuración de cliente para Taira](/es/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Derivar el ID de cuenta de Taira sin mostrar ningún secreto](/es/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Reclamar XOR de la red de pruebas](/es/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Después, envía una transacción pequeña. `--fee-payer authority` indica que la cuenta firmante paga la comisión. La CLI pide una cotización al nodo, firma la transacción y espera hasta que se aplica:
 

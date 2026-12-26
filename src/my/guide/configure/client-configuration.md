@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -15,6 +15,12 @@ Iroha CLI နှင့် SDK ကလိုင်းယင့်များက T
 <<< @/snippets/client.template.toml
 
 :::
+
+## ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ဖန်တီးခြင်း {#build-a-client-configuration}
+
+ကွန်ရက်တစ်ခုကို ရွေးချယ်ပြီး စတင်သည့် ပုံစံကို ဒေါင်းလုဒ်လုပ်ပါ။ သင့်ကိုယ်ပိုင်စက်တွင် နေရာချထားသူများကို အစားထိုးပါ။ အော်ပရေတာဖြင့် ကွင်းဆက်နှင့် ကွန်ရက်သတ်မှတ်ခြင်းများကို အတည်ပြုပါ။ သီးသန့်သော့ကို သီးခြားဖိုင်တွင် ထားပါ။
+
+<ClientTemplate />
 
 ## အဓိကအကွက်များ {#core-fields}
 

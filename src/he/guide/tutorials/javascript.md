@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # JavaScript ו-TypeScript {#javascript-and-typescript}
+
+[ביצוע ההעברה](/he/guide/tutorials/index.md#run-the-transfer)
 
 ה-SDK הנוכחי של JavaScript הוא החבילה `@iroha/iroha-js` שבעץ המקור של Iroha. השתמשו בו מתוך Node.js כדי לקרוא את מצב ספר החשבונות, לבנות עסקאות ולחתום עליהן, להמתין לסופיות, להזרים אירועים ולהדר חוזי Kotodama. יישומי דפדפן משתמשים בקבוצה קטנה יותר של המודולים שלו כדי לקרוא מ-Torii ולחבר ארנק.
 
@@ -15,8 +17,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 החבילה אינה זמינה כרגע במרשם npm הציבורי. בנו אותה מאותה גרסת קוד קבועה של Iroha כמו הצומת שאתם פונים אליו:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### הזרמת אירועים {#stream-events}
 
+::: warning
+הזרם פועל בזמן אמת בלבד ואינו שולח שוב אירועים קודמים. פתחו אותו לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-הזרם פועל בזמן אמת בלבד ואינו שולח שוב אירועים קודמים. פתחו אותו לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
 
 ### טיפול בשגיאות {#handle-errors}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -19,21 +19,22 @@ translation_engine: gpt-6.3-astra
 - ཀོན་ཊེ་ནར་ནང་ས་གནས་ཡོངས་འབྲེལ་གཡོག་བཀོལ་ནི་ཨིན་པ་ཅིན་ Linux གུ་ Compose v2 དང་བཅས་པའི་ Docker གདམ་ཁ་སྦེ་བཙུགས་ཆོག
 - ཕན་འདེབས་འབད་མིའི་ཞིབ་དཔྱད་ཚུ་གི་དོན་ལུ་ Python 3.11 ཡང་ན་དེ་ལས་གསརཔ་དང་ [ripgrep](https://github.com/BurntSushi/ripgrep) གདམ་ཁ་སྦེ་བཙུགས་ཆོག
 
-མ་ཚང་མི་ཚུ་དང་དེ་ཚུ་གཞི་བཙུགས་འབད་ནིའི་བརྡ་བཀོད་ཀྱི་ཐོ་བཏོན་ནི་ལུ་ འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་ནང་ `make doctor` གཡོག་བཀོལ།
-
 ## 2. ལཱ་གི་ས་སྒོའི་འདྲ་བཤུས་ལེན་ནི {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+མ་ཚང་མི་ཚུ་དང་དེ་ཚུ་གཞི་བཙུགས་འབད་ནིའི་བརྡ་བཀོད་ཀྱི་ཐོ་བཏོན་ནི་ལུ་ འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་ནང་ `make doctor` གཡོག་བཀོལ།
 
 ## 3. ལཱ་གི་ས་སྒོ་བཟོ་སྐྲུན་འབད་ནི {#_3-build-the-workspace}
 
 རྒྱབ་ཁར་ལཱ་འབད་མི་ལས་རིམ་དང་ བརྡ་བཀོད་གྲལ་ཐིག་གི་ཞབས་ཏོག་ལེན་མི་ ཡོངས་འབྲེལ་ལག་ཆས་ཚུ་གཅིག་ཁར་བཟོ་སྐྲུན་འབད་དེ་ ཁྱོད་ཀྱི་ `PATH` ནང་བཙུགས།
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 གན་རྒྱའི་ཐུམ་སྒྲིལ་ཚུ་གི་དོན་ལུ་ Kotodama ལག་ཆས་ཚུ་ཡང་བཟོ་སྐྲུན་འབད།
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 ལཱ་གི་འཇོན་ཚད་ལེགས་བཅོས་འབད་མི་ལས་རིམ་ཡིག་སྣོད་ཚུ་དགོ་པ་ཅིན་ `--release` ཁ་སྐོང་རྐྱབ་སྟེ་ ཧེ་མའི་ཚབ་ལུ་ `target/release` ལག་ལེན་འཐབ།
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

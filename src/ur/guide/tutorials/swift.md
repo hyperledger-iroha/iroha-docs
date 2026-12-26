@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Swift اور iOS {#swift-and-ios}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 اپ اسٹریم ورک اسپیس کے ساتھ آنے والا Swift SDK `IrohaSwift/` کے تحت موجود `IrohaSwift` Swift پیکج ہے۔ اس کا پیکج مینی فیسٹ تین لائبریری پروڈکٹس متعین کرتا ہے: `IrohaSwift`، `IrohaSwiftMobileTransports` اور `IrohaSwiftTransferUI`۔ اس کا ہدف iOS 15+ اور macOS 12+ ہیں، Swift ٹولز 5.9 کے ساتھ۔
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+`streamEvents(filter:)` ان فیلڈز پر فلٹر لیتا ہے جو `ToriiEventFields` میں ہیں۔ اسٹریمز صرف لائیو ہوتی ہیں اور گزشتہ ایونٹس دوبارہ نہیں بھیجتیں۔ جمع کرانے سے پہلے اسٹریم کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` ان فیلڈز پر فلٹر لیتا ہے جو `ToriiEventFields` میں ہیں۔ اسٹریمز صرف لائیو ہوتی ہیں اور گزشتہ ایونٹس دوبارہ نہیں بھیجتیں۔ جمع کرانے سے پہلے اسٹریم کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
 
 ## خرابیوں سے نمٹیں {#handle-errors}
 

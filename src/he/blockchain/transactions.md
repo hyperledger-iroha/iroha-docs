@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # עסקאות {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 זו עדיין קריאה בלבד. שליחת עסקה דורשת מעטפת Norito חתומה לרשת Taira, תשלום עמלה וחשבון Taira שקיבל כספים מהברז.
 
-לדוגמאות ב-Taira שמשלמות עמלה, שמרו את כלי העזר לברז מתוך [קבלת XOR לבדיקות ב-Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) בשם `taira_faucet_claim.py`, ואז הפקידו קודם כספים בחשבון החותם דרך הברז הציבורי:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-אם נקודת הקצה של חידת הברז או של הבקשה מחזירה `502`, המתינו ונסו שוב לפני שאתם מנפים שגיאות בעסקה עצמה.
+1. [יצירת תצורת לקוח ל-Taira](/he/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [גזירת מזהה החשבון ב-Taira בלי להדפיס סוד](/he/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [בקשה לקבלת XOR ברשת הבדיקות](/he/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 אחר כך שלחו עסקה קטנה. `--fee-payer authority` אומרת שהחשבון החותם משלם את העמלה. ה-CLI מבקש אומדן מהצומת, חותם על העסקה וממתין עד שהיא מוחלת:
 

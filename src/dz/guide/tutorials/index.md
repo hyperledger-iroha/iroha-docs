@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -48,29 +48,91 @@ SDK ཤོག་ལེབ་ག་ར་ནང་ལས་རིམ་ཆུང�
 2. མཐུད་མཚམས་ཀྱི་གནས་ཚད་དང་རྩིས་ཐོ་ཅིག་གི་ལྷག་ལུས་ཚུ་ལྷག།
 3. རྒྱུ་དངོས་ཅིག་གི་ཆ་ཕྲན་གཅིག་སྤོ་སོར་འབད།
 4. ཚོང་འབྲེལ་ `Applied` མ་འགྱོ་ཚུན་བསྒུག།
-5. ཚོང་འབྲེལ་གྱི་འབྱུང་རྐྱེན་ཚུ་ལུ་བལྟ།
+5. ཐོབ་མི་གསརཔ་གི་རྩིས་ལྷག་ `1 XOR` ཨིནམ་ངེས་དཔྱད་འབད།
 
 ཚོང་འབྲེལ་ནང་ཡོངས་འབྲེལ་ག་འདི་གི་དོན་ལུ་ཨིན་ན་བཀོདཔ་ལས་ ཞབས་ཏོག་ལེན་མི་ལུ་མཐུད་སའི་ཁ་སྐོང་ལུ་གནས་གོང་གསུམ་དགོ། དེ་ཚུ་ཡོངས་འབྲེལ་གྱི་ ID དང་ སྒེར་གྱི་ལྡེ་མིག་ ལྡེ་མིག་དེ་གིས་ཚད་འཛིན་འབད་མི་རྩིས་ཐོ་ཨིན། ཡོངས་འབྲེལ་གྱི་ ID དེ་ཡོངས་འབྲེལ་དེ་གི་འགོ་ཐོག་སྡེབ་ཚན་གྱི་ཧེཤ་ཨིན། ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་ནང་གི་ `chain` UUID མེན།
 
+### སྤོ་སོར་འབད་ནི {#run-the-transfer}
+
+དང་པ་ SDK བཟོ། JavaScript གི་དོན་ལུ་ རང་བཞིན་ཆ་ཤས་བཟོ་སྐབས་ འགྱུར་བ་མ་འབད་བའི་འབྱུང་ཁུངས་ཐོ་བཀོད་འབད་ཚུགས་ནི་ལུ་ མཛོད་ཁང་གི་འདྲ་བཤུས་གཙང་ཏོག་ཏོ་ཅིག་ལག་ལེན་འཐབ། CLI ལག་ལེན་འཐབ་པ་ཅིན་ SDK བཟོ་ནི་འདི་གོམ་འགྱོ།
+
+[བཟོ་ཡོད་པའི་ཡོངས་འབྲེལ་](/dz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)འགོ་བཙུགས། ཡིག་མཛོད་འདི་ Iroha མཛོད་ཁང་གི་རྩ་བའི་སྣོད་འཛིན་ནང་སྲུངས།
+
+[འབྱུང་ཁུངས་ཀོཌ་དང་བཅས་པའི་ལས་འགུལ་ཚུ་ཕབ་ལེན་འབད་ནི](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Python 3.11 ཡང་ན་དེ་ལས་གསརཔ་གིས་ མཆོང་ལྡེ་གཅིག་གི་བརྡ་བཀོད་ཚུ་གཡོག་བཀོལ། ཐེངས་རེ་གཡོག་བཀོལཝ་ད་ ཐོབ་མི་གསརཔ་ཅིག་ལུ་ `1 XOR` གཏངམ་ཨིན།
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+མཇུག་གི་གྲལ་ཐིག་གཉིས་ཞིབ་དཔྱད་འབད། རྩིས་ལྷག་སོ་སོར་ངེས་དཔྱད་འབད་ནི་ལུ་ `<RECIPIENT>` གི་ས་གནས་ལུ་ ཐོན་ཡོད་མི་ཁ་བྱང་བཙུགས།
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### ས་གནས་ཡོངས་འབྲེལ་གྲ་སྒྲིག་འབད་ནི {#prepare-a-local-network}
+
+འོག་གི་སྒྲིག་སྟངས་འདི་ ཀོཌ་ཀྱི་ཆ་ཤས་ཚུ་རེ་རེ་བཞིན་གཡོག་བཀོལ་ནི་ལུ་རྐྱངམ་ཅིག་དགོ།
 
 [ས་གནས་ཡོངས་འབྲེལ་བཟོ་སྟེ་འགོ་བཙུགས](/dz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)། དེ་ལས་ཐོབ་མིའི་ལྡེ་མིག་བཟོ་སྟེ་ དཔེ་ཚུ་གིས་ལྷག་མི་གནས་གོང་ཚུ་ཕྱིར་འདྲེན་འབད། བཟོ་ཡོད་མི་ཞབས་ཏོག་ལེན་མི་ལུ་ Ed25519 ལྡེ་མིག་དང་མ་དངུལ་བཙུགས་ཡོད་པའི་ XOR ལྷག་ལུས་ཡོད།
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

@@ -1,14 +1,12 @@
 ---
 translation_locale: ba
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Урынлаштырыу проблемаларын хәл итеү {#troubleshooting-installation-issues}
-
-Был бүлектә Iroha 3-тө урынлаштырғанда килеп сыҡҡан проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Һеҙ осратҡан проблема бында тасуирланмаһа, [Telegram](https://t.me/hyperledgeriroha) аша беҙгә мөрәжәғәт итегеҙ.
 
 ## Тиҙ тикшереүҙәр {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` хата менән тамамланһа, `pnpm refresh:iroha --source /path/to/iroha` командаһын башҡарыр алдынан локаль ҡоралдар йыйылмаһын төҙәтегеҙ. Яңыртыу ваҡытында ағымдағы мәғлүмәттәр моделенең схемаһын булдырыу өсөн Kagami саҡырылыуы мөмкин.
+`cargo metadata` эш мөхите тасуирламаһын JSON форматында ҡайтарыуын тикшерегеҙ.
 
 ## Rust ҡоралдар йыйылмаһы проблемаларын хәл итеү {#troubleshooting-rust-toolchain}
 

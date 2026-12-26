@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # 連線至 Taira {#connect-to-taira}
@@ -14,7 +14,7 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ## 先決條件 {#prerequisites}
 
-- `curl`、`jq`、Python 3.11 或更新版本，以及[安裝 Iroha 3](/zh-hant/get-started/install-iroha.md) 中的 `iroha` 與 `kagami` 二進位檔。
+- `curl`、`jq`，以及[安裝 Iroha 3](/zh-hant/get-started/install-iroha.md) 中的 `iroha` 與 `kagami` 二進位檔。
 - 以 Taira 的鏈、網路 ID、端點、帳戶設定檔與專用測試網金鑰建立的 `taira.client.toml`。依照[建立 Taira 用戶端設定](/zh-hant/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)操作，且不要將該檔案及其金鑰納入版本控制。
 
 ## 步驟 {#steps}

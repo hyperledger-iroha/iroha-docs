@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin وAndroid وJava {#kotlin-android-and-java}
+
+[تنفيذ التحويل](/ar/guide/tutorials/index.md#run-the-transfer)
 
 حزمة Kotlin SDK هي مجموعة العميل الافتراضية لتطبيقات JVM وAndroid. وتوجد في `kotlin/` من مستودع Iroha، وهي مقسّمة حسب المنصة كي لا تكتسب الشيفرة المحمولة تبعيات Android.
 
@@ -38,6 +40,7 @@ cd kotlin
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### بث الأحداث {#stream-events}
 
+::: warning
+استدعِ `stream.close()` للتوقف. والبث مباشر فقط ولا يعيد الأحداث الماضية. افتحه قبل الإرسال، واقرأ حالة المعاملة بعد إعادة الاتصال.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-استدعِ `stream.close()` للتوقف. والبث مباشر فقط ولا يعيد الأحداث الماضية. افتحه قبل الإرسال، واقرأ حالة المعاملة بعد إعادة الاتصال.
 
 ### معالجة الأخطاء {#handle-errors}
 

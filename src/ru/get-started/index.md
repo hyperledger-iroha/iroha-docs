@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 — блокчейн-платформа для регистрации а
 
 ## Быстрый старт {#quickstart}
 
-Если вы начинаете с нуля, изучите эти страницы по порядку:
+Выберите желаемый результат. Вы можете начать в браузере и установить инструменты позже.
+
+<StartPaths />
+
+### Установите инструменты для своей сети {#install-the-tools-for-your-own-network}
 
 1. [Установка Iroha 3](/ru/get-started/install-iroha.md)
 2. [Запуск Iroha 3](/ru/get-started/launch-iroha.md)
 3. [Работа с Iroha 3 через CLI](/ru/get-started/operate-iroha-via-cli.md)
-4. [Подключение к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
-5. [Спонсирование комиссий для приватного пространства данных](/ru/get-started/private-dataspace-fee-sponsor.md)
 
 Затем обратитесь к [сборнику рецептов](/ru/cookbook/) за короткими проверяемыми примерами: активы, NFT, разрешения, триггеры, мультиподпись, контракты и кошельки.
+
+- [Создание приложения](/ru/guide/applications.md)
+- [Устранение неполадок](/ru/help/overview.md)
+
+### Дополнительные сетевые функции {#optional-network-features}
+
+- [Подключение к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
+- [Спонсирование комиссий для приватного пространства данных](/ru/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

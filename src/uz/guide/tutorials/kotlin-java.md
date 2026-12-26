@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android va Java {#kotlin-android-and-java}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK — JVM va Android ilovalari uchun standart mijoz to‘plami. U Iroha repozitoriysidagi `kotlin/` katalogida joylashgan va platformalar bo‘yicha ajratilgan, shuning uchun portativ kodga Android bog‘liqliklari qo‘shilmaydi.
 
@@ -38,6 +40,7 @@ Keyin faqat ilovangizga kerak artefaktni tanlang:
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ Komissiya cheklovi imzolangan tranzaksiyaning bir qismidir. Bu misolda eng yuqor
 
 ### Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+To‘xtatish uchun `stream.close()` ni chaqiring. Oqim faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-To‘xtatish uchun `stream.close()` ni chaqiring. Oqim faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
 
 ### Xatolarni qayta ishlash {#handle-errors}
 

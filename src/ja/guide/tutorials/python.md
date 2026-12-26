@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[送金を実行する](/ja/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` は Python SDK です。台帳の状態の読み取り、トランザクションの構築と署名、ファイナリティの待機、イベントのストリーミングに使用できます。Python 3.10 以降が必要です。ノードと同じワイヤ形式を使用するように、ノードと同じソースリビジョンからビルドしてください。
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-空の `charge_limits` は下書きです。`quote_and_sign` は、このペイロードの正確な手数料を Torii に問い合わせ、返された上限をペイロードに設定してから署名します。受け付けるのは Ed25519 の秘密鍵だけです。
+`quote_and_sign` には HTTPS が必要です。HTTP を使うこのローカルネットワークでは、`charge_limits` で手数料の上限を 1 XOR に設定します。Ed25519 の秘密鍵と `draft.sign` を使い、この上限を含むトランザクションに署名します。
 
 `submit_transaction_envelope_and_wait` は、トランザクションが `Applied` になると戻ります。送信前にハッシュを保存してください。接続が切れた場合や待機がタイムアウトした場合は、新しいトランザクションを送信せず、ステータスをもう一度読み取ってください：
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### イベントをストリーミングする {#stream-events}
 
+::: warning
+ストリームはライブ配信のみです。開く前に発生したイベントは送信されないため、トランザクションを送信する前に別のスレッドで開いてください。
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-ストリームはライブ配信のみです。開く前に発生したイベントは送信されないため、トランザクションを送信する前に別のスレッドで開いてください。
 
 ### エラーを処理する {#handle-errors}
 

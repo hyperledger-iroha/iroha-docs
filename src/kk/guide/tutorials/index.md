@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ Rust крейтінен басқа әрбір SDK аккаунт, кодтау �
 2. Түйін мәртебесін және аккаунт баланстарын оқу.
 3. Активтің бір бірлігін аудару.
 4. Транзакция `Applied` болғанша күту.
-5. Транзакция оқиғаларын бақылау.
+5. Жаңа алушының балансында `1 XOR` бар екенін тексеріңіз.
 
 Транзакция өзі арналған желіні атап көрсетеді, сондықтан клиентке соңғы нүктеден бөлек үш мән қажет: желі ID-і, жеке кілт және сол кілт басқаратын аккаунт. Желі ID-і — желінің генезис блогының хэші. Ол клиент конфигурациясындағы `chain` UUID мәні емес.
 
+### Аударымды орындау {#run-the-transfer}
+
+Алдымен SDK жинаңыз. JavaScript үшін репозиторийдің таза көшірмесін пайдаланыңыз, себебі нативті компонентті жинау кезінде бастапқы кодтың күйі тіркеледі. CLI қолдансаңыз, SDK жинау қадамын өткізіп жіберіңіз.
+
+[Жасалған желіні](/kk/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) іске қосыңыз. Мұрағатты Iroha репозиторийінің түбірлік қалтасына сақтаңыз.
+
+[Жобаларды бастапқы кодымен жүктеп алу](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Бір қойындыдағы пәрмендерді Python 3.11 немесе одан кейінгі нұсқамен орындаңыз. Әр іске қосқанда жаңа алушыға `1 XOR` жіберіледі.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Соңғы екі жолды тексеріңіз. Балансты бөлек тексеру үшін `<RECIPIENT>` орнына көрсетілген мекенжайды қойыңыз.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Жергілікті желіні дайындау {#prepare-a-local-network}
+
+Келесі баптау код үзінділерін жеке іске қосу үшін ғана қажет.
 
 [Жергілікті желіні жасап, іске қосыңыз](/kk/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), содан кейін алушының кілтін жасап, мысалдар оқитын мәндерді экспорттаңыз. Жасалған клиентте Ed25519 кілті және қаржыландырылған XOR балансы бар:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

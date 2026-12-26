@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Python {#python}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` သည် Python SDK ဖြစ်သည်။ လယ်ဂျာအခြေအနေကို ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်နှင့် ဖြစ်ရပ်များကို ဆက်တိုက်ရယူရန် သုံးပါ။ Python 3.10 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း လိုအပ်သည်။ ကွန်ရက်ပေါ်တွင် ဒေတာပို့သည့်ပုံစံ တူညီစေရန် နုဒ်ကို တည်ဆောက်ခဲ့သည့် မူရင်းကုဒ်ဗားရှင်းနှင့် တူသောဗားရှင်းမှ တည်ဆောက်ပါ။
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-အလွတ်ထားသော `charge_limits` မှာ မူကြမ်းသာ ဖြစ်သည်။ `quote_and_sign` သည် ဤပေးပို့သည့်ဒေတာအတွက် ဝန်ဆောင်ခအတိအကျကို Torii ထံ တောင်းပြီး ပြန်ရလာသည့် ကန့်သတ်ချက်များကို ဒေတာထဲထည့်ကာ လက်မှတ်ထိုးသည်။ Ed25519 လျှို့ဝှက်ကီးကိုသာ လက်ခံသည်။
+`quote_and_sign` အတွက် HTTPS လိုအပ်သည်။ ဤစက်တွင်း HTTP ကွန်ရက်၌ `charge_limits` ဖြင့် အခကြေးငွေကို အများဆုံး 1 XOR အထိ ကန့်သတ်ထားသည်။ ဤကန့်သတ်ချက်ပါသော ငွေပေးငွေယူကို လက်မှတ်ထိုးရန် Ed25519 ကိုယ်ပိုင်သော့နှင့် `draft.sign` ကို အသုံးပြုပါ။
 
 ထရန်ဇက်ရှင်၏ အခြေအနေ `Applied` ဖြစ်လာသောအခါ `submit_transaction_envelope_and_wait` က ရလဒ်ပြန်ပေးသည်။ မတင်သွင်းမီ ဟက်ရှ်ကို သိမ်းထားပါ။ ချိတ်ဆက်မှု ပြတ်သွားလျှင် သို့မဟုတ် စောင့်ဆိုင်းချိန် ကျော်လွန်လျှင် ထရန်ဇက်ရှင်အသစ် မပို့ဘဲ အခြေအနေကို ပြန်ဖတ်ပါ။
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရယူနိုင်သည်။ မဖွင့်မီက ဖြစ်ပွားခဲ့သည့် ဖြစ်ရပ်များကို မပို့ပေးသဖြင့် မတင်သွင်းမီ အခြားသရက်ဒ်တစ်ခုတွင် ဖွင့်ထားပါ။
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရယူနိုင်သည်။ မဖွင့်မီက ဖြစ်ပွားခဲ့သည့် ဖြစ်ရပ်များကို မပို့ပေးသဖြင့် မတင်သွင်းမီ အခြားသရက်ဒ်တစ်ခုတွင် ဖွင့်ထားပါ။
 
 ### အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
 

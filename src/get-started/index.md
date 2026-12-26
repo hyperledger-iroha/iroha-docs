@@ -16,16 +16,26 @@ At a high level, Iroha 3 combines:
 
 ## Quickstart
 
-If you are starting from scratch, follow these pages in order:
+Choose the result you want. You can start in the browser and install the tools later.
+
+<StartPaths />
+
+### Install the tools for your own network
 
 1. [Install Iroha 3](/get-started/install-iroha.md)
 2. [Launch Iroha 3](/get-started/launch-iroha.md)
 3. [Operate Iroha 3 via CLI](/get-started/operate-iroha-via-cli.md)
-4. [Connect to SORA Nexus dataspaces](/get-started/sora-nexus-dataspaces.md)
-5. [Sponsor private dataspace fees](/get-started/private-dataspace-fee-sponsor.md)
 
 Then use the [cookbook](/cookbook/) for short, verifiable recipes: assets, NFTs,
 permissions, triggers, multisig, contracts, and wallets.
+
+- [Build an application](/guide/applications.md)
+- [Troubleshooting](/help/overview.md)
+
+### Optional network features
+
+- [Connect to SORA Nexus dataspaces](/get-started/sora-nexus-dataspaces.md)
+- [Sponsor private dataspace fees](/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDKs
 

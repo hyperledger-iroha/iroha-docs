@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ SDK-ի բոլոր էջերն օգտագործում են նույն փոքր ծ�
 2. Կարդացեք հանգույցի կարգավիճակը և հաշվի մնացորդները։
 3. Փոխանցեք ակտիվի մեկ միավոր։
 4. Սպասեք, մինչև գործարքը դառնա `Applied`։
-5. Հետևեք գործարքի իրադարձություններին։
+5. Ստուգեք, որ նոր ստացողի մնացորդը `1 XOR` է։
 
 Գործարքը նշում է, թե որ ցանցի համար է, ուստի, բացի վերջնակետից, կլիենտին անհրաժեշտ է երեք արժեք՝ ցանցի ID-ն, գաղտնի բանալին և այդ բանալիով վերահսկվող հաշիվը։ Ցանցի ID-ն ցանցի գենեզիսի բլոկի հեշն է։ Այն կլիենտի կազմաձևման `chain` UUID-ն չէ։
 
+### Կատարել փոխանցումը {#run-the-transfer}
+
+Նախ կառուցեք SDK-ն։ JavaScript-ի համար օգտագործեք շտեմարանի մաքուր պատճենը, որպեսզի բնիկ բաղադրիչի կառուցման ժամանակ գրանցվի սկզբնական կոդի անփոփոխ վիճակը։ Եթե օգտվում եք CLI-ից, բաց թողեք SDK-ի կառուցումը։
+
+Գործարկեք [ստեղծված ցանցը](/hy/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)։ Պահեք արխիվը Iroha-ի շտեմարանի արմատային պանակում։
+
+[Ներբեռնել նախագծերը ելակոդով](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Գործարկեք մեկ ներդիրի հրամանները Python 3.11 կամ ավելի նոր տարբերակով։ Ամեն գործարկման ժամանակ `1 XOR` է փոխանցվում նոր ստացողի։
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Ստուգեք վերջին երկու տողերը։ Մնացորդն առանձին ստուգելու համար `<RECIPIENT>`-ը փոխարինեք ցուցադրված հասցեով։
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Տեղային ցանցի նախապատրաստում {#prepare-a-local-network}
+
+Հետևյալ կարգավորումը պետք է միայն կոդի առանձին հատվածներ գործարկելու համար։
 
 [Գեներացրեք և գործարկեք տեղային ցանց](/hy/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), ապա ստեղծեք ստացողի բանալի և արտահանեք այն արժեքները, որոնք կարդում են օրինակները։ Գեներացված կլիենտն ունի Ed25519 բանալի և XOR-ի համալրված մնացորդ՝
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

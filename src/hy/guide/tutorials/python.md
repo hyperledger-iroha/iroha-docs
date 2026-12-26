@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python`-ը Python SDK-ն է։ Օգտագործեք այն՝ մատյանի վիճակը կարդալու, գործարքներ կառուցելու և ստորագրելու, վերջնականության սպասելու և իրադարձությունների հոսքը ստանալու համար։ Անհրաժեշտ է Python 3.10 կամ ավելի նոր տարբերակ։ Այն կառուցեք սկզբնական կոդի նույն վերանայումից, ինչ հանգույցը, որպեսզի երկուսն էլ օգտագործեն փոխանցման նույն ձևաչափը։
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-Դատարկ `charge_limits`-ը սևագիր է։ `quote_and_sign`-ը Torii-ից ստանում է այս բովանդակության ճշգրիտ միջնորդավճարը, վերադարձված սահմանաչափերը տեղադրում դրանում և ստորագրում։ Այն ընդունում է միայն Ed25519 գաղտնի բանալի։
+`quote_and_sign`-ը պահանջում է HTTPS։ Այս տեղային HTTP ցանցում `charge_limits`-ը սահմանափակում է վճարը առավելագույնը 1 XOR-ով։ Այս սահմանաչափով գործարքը ստորագրելու համար օգտագործեք `draft.sign`-ը և Ed25519-ի գաղտնի բանալին։
 
 `submit_transaction_envelope_and_wait`-ը վերադառնում է, երբ գործարքը դառնում է `Applied`։ Հեշը պահպանեք ուղարկելուց առաջ։ Եթե կապն ընդհատվում է կամ սպասման ժամանակը սպառվում է, նոր գործարք ուղարկելու փոխարեն կրկին կարդացեք կարգավիճակը՝
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները։ Այն չի ուղարկում մինչև իր բացվելը տեղի ունեցած իրադարձությունները, ուստի ուղարկելուց առաջ հոսքը բացեք այլ հոսքաթելում։
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները։ Այն չի ուղարկում մինչև իր բացվելը տեղի ունեցած իրադարձությունները, ուստի ուղարկելուց առաջ հոսքը բացեք այլ հոսքաթելում։
 
 ### Սխալների մշակում {#handle-errors}
 

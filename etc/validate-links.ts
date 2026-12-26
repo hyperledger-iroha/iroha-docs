@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises'
+import { readFile, stat } from 'fs/promises'
 import chalk from 'chalk'
 import { P, match } from 'ts-pattern'
 import { globby } from 'globby'
@@ -128,7 +128,7 @@ function countIssues(issues: LinkIssues): number {
   return count
 }
 
-async function scan(options: Options): Promise<LinkIssues> {
+export async function scan(options: Options): Promise<LinkIssues> {
   const files = await findFiles(options.root)
 
   const entries = await Promise.all(
@@ -152,6 +152,19 @@ async function scan(options: Options): Promise<LinkIssues> {
     acc.set(file, { links, anchors })
     return acc
   }, new Map())
+
+  // Only parse HTML. A downloadable project must also exist in the build,
+  // but its contents are not a document with headings or outgoing links.
+  const downloads = new Set<string>()
+  for (const { links } of entries) {
+    for (const link of links) {
+      if (link.type === 'other' && path.extname(link.file) !== '.html') downloads.add(link.file)
+    }
+  }
+  for (const file of downloads) {
+    const info = await stat(file).catch(() => undefined)
+    if (info?.isFile() && info.size > 0) graph.set(file, { anchors: new Set(), links: [] })
+  }
 
   return findIssuesInGraph(graph)
 }
@@ -260,7 +273,7 @@ export function parseLink(opts: { root: string; source: string; href: string; pu
           pathProcessed = pathProcessed.slice(opts.publicPath.length)
         }
         let file = path.join(opts.root, pathProcessed)
-        if (path.extname(file) !== '.html') file = path.join(file, 'index.html')
+        if (!path.extname(file) || pathname.endsWith('/')) file = path.join(file, 'index.html')
 
         if (path.normalize(file) === path.normalize(opts.source)) {
           if (!anchor) return { type: 'other', file }

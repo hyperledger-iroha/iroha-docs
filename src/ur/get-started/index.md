@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 ایک بلاک چین پلیٹ فارم ہے جس پر آپ اکاؤن�
 
 ## فوری آغاز {#quickstart}
 
-اگر آپ بالکل نئے سرے سے شروع کر رہے ہیں تو یہ صفحات اسی ترتیب سے پڑھیں:
+مطلوبہ نتیجہ منتخب کریں۔ آپ براؤزر میں شروع کر سکتے ہیں اور بعد میں ٹولز انسٹال کر سکتے ہیں۔
+
+<StartPaths />
+
+### اپنے نیٹ ورک کے لیے ٹولز انسٹال کریں۔ {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 انسٹال کریں](/ur/get-started/install-iroha.md)
 2. [Iroha 3 شروع کریں](/ur/get-started/launch-iroha.md)
 3. [CLI سے Iroha 3 چلائیں](/ur/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md)
-5. [نجی ڈیٹا اسپیس کے لیے فیس اسپانسر کریں](/ur/get-started/private-dataspace-fee-sponsor.md)
 
 پھر مختصر اور قابلِ تصدیق [عملی مثالیں](/ur/cookbook/) دیکھیں: اثاثے، NFT، اجازتیں، ٹرگرز، ملٹی سگ، کنٹریکٹس اور والیٹس۔
+
+- [ایک درخواست بنائیں](/ur/guide/applications.md)
+- [خرابی کا سراغ لگانا](/ur/help/overview.md)
+
+### اختیاری نیٹ ورک کی خصوصیات {#optional-network-features}
+
+- [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md)
+- [نجی ڈیٹا اسپیس کے لیے فیس اسپانسر کریں](/ur/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # နမူနာများနှင့် လက်တွေ့နမူနာများ {#samples-and-recipes}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 Iroha မူရင်းကုဒ်သိုလှောင်ရာတွင် နုဒ်နှင့် ကုဒ်ဗားရှင်းတူအောင် လိုက်လံမွမ်းမံထားသည့် SDK လက်တွေ့နမူနာများနှင့် စမ်းသပ်မှုအစုများ ပါဝင်သည်။
 

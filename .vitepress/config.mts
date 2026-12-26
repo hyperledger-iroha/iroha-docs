@@ -21,7 +21,7 @@ import {
   type NavigationLabels,
 } from '../etc/locales'
 import { localizeShellA11yHtml } from '../etc/localize-shell'
-import { renderSearchHeadings, splitSearchHeadings } from '../etc/search-index'
+import { renderSearchHeadings, splitSearchHeadings, tokenizeSearch } from '../etc/search-index'
 
 function nav(
   labels: NavigationLabels = ROOT_LOCALE.navigation,
@@ -67,6 +67,8 @@ function sidebarStart(): DefaultTheme.SidebarItem[] {
       text: 'Get Started',
       link: '/get-started/',
       items: [
+        { text: 'Explore Taira', link: '/get-started/explore' },
+        { text: 'Using Iroha', link: '/get-started/using-iroha' },
         {
           text: 'Install Iroha 3',
           link: '/get-started/install-iroha',
@@ -198,6 +200,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
           text: 'Overview',
           link: '/guide/',
         },
+        { text: 'Build an application', link: '/guide/applications' },
       ],
     },
     {
@@ -915,9 +918,7 @@ export default defineConfig({
       options: {
         locales: SEARCH_LOCALES,
         miniSearch: {
-          options: {
-            fields: ['title', 'titles'],
-          },
+          options: { tokenize: tokenizeSearch },
           _splitIntoSections: splitSearchHeadings,
         },
         _render: renderSearchHeadings,

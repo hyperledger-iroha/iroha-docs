@@ -1,14 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # མཉམ་སྦྲེལ་གྱི་དཀའ་ངལ་སེལ་ཐབས {#troubleshooting-integration-issues}
 
-དབྱེ་ཚན་འདི་ནང་ Iroha 3 མཉམ་སྦྲེལ་གྱི་དཀའ་ངལ་སེལ་ཐབས་བཤད་དེ་ཡོད། ཁྱོད་ལུ་འབྱུང་མི་དཀའ་ངལ་དེ་ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ལས་ང་བཅས་ལུ་འབྲེལ་བ་འཐབ།
+[ངེའི་སྤྲོད་ལེན་འགག་ཡི།](./overview.md#transaction-stuck) · [ངེའི་ལྷག་ལུས་མ་འགྱུར་བས།](./overview.md#balance-unchanged) · [Taira ལས་བརྟག་དཔྱད་དངུལ་ཞུ་ལེན་མ་འབད་ཚུགས།](./overview.md#faucet-failed)
 
 ## ཞབས་ཏོག་ལེན་མི་མཐུད་མི་ཚུགས་པའི་སྐབས {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 མཉམ་རོགས་དེ་ Docker ཡང་ན་ Kubernetes ནང་གཡོག་བཀོལ་ཏེ་ཡོད་པ་ཅིན་ ཞབས་ཏོག་ལེན་མིའི་བྱ་རིམ་ལས་མཐུད་ཚུགས་པའི་ཧོསཊི་གློག་རིག་ཡང་ན་ཞབས་ཏོག་གི་ཁ་བྱང་ལག་ལེན་འཐབ། ཀོན་ཊེ་ནར་ནང་གི་ `127.0.0.1` འདི་ཧོསཊི་གློག་རིག་མེན།
 
+::: details མགྱོགས་པར་ཞིབ་དཔྱད་འབད་ཐངས · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+ལས་སྦྱོར་གྱིས་ལན་བྱིནམ་ཨིན་ན་མེན་ན་ཐག་བཅད་ནི་ལུ་རྐྱངམ་ཅིག་ `/livez` ལག་ལེན་འཐབ། ཡོངས་འབྲེལ་འགྲུལ་རྒྱུན་ལེན་ནི་ལུ་ `/readyz` ལག་ལེན་འཐབ། དེ་གིས་ `Ready` ཡང་ན་རྒྱུ་མཚན་བཀོད་པའི་བརྗོད་ཚིག་གཅིག་དང་བཅས་པའི་ `503` གི་ལན་བྱིནམ་ཨིན།
+
+:::
+
 མི་མང་གི་ Taira བརྟག་དཔྱད་ལུ་ མིང་རྟགས་མ་བཀོད་པའི་མཐུད་སའི་ཞིབ་དཔྱད་ལས་འགོ་བཙུགས:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 བརྡ་བཀོད་འདི་ཚུ་ `502`, TLS, DNS ཡང་ན་དུས་ཚོད་ཚང་བའི་འཛོལ་བ་ལས་མཐར་མ་འཁྱོལ་བ་ཅིན་ རྩིས་ཐོའི་ལྡེ་མིག་ཡང་ན་ཚོང་འབྲེལ་ནང་དོན་གནད་སྡུད་ཀྱི་སྐྱོན་མ་སེལ་བའི་ཧེ་མ་ ཡོངས་འབྲེལ་ལུ་མཐུད་ཚུགསཔ་བཟོ་ ཡང་ན་མི་མང་བརྟག་དཔྱད་ཡོངས་འབྲེལ་གྱི་མཐུད་ས་ལུ་བསྒུག།
 
+**བདེན་དཔྱད་འབད་ནི**
+
+གློག་རིམ་གཡོག་བཀོལ་ས་ལས་ཞིབ་དཔྱད་འབད། URL བཅོ་ཁ་རྐྱབ་ `Ready` ལུ་བསྒུག་སྟེ་ SDK གིས་ལོག་ལྷག།
+
 ## ཚོང་འབྲེལ་ངོས་ལེན་མི་འབད་བའི་སྐབས {#transactions-are-rejected}
 
 ཚོང་འབྲེལ་མཐར་མ་འཁྱོལ་མི་མང་ཤོས་རང་ངོ་རྟགས་ཡང་ན་དབང་ཆ་མ་མཐུན་མི་ལས་ཨིན:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - རྩིས་ཐོ་གིས་ཚོང་འབྲེལ་གྱི་འཐུས་སྤྲོད་མི་ཚུགས།
 - མངའ་ཁོངས་ཀྱི་ ID ལུ་ `domain.dataspace` བཟུམ་སྦེ་སྦྱར་དགོ་པའི་གནད་སྡུད་ས་ཁོངས་ཀྱི་ཆ་ཤས་ཆད་མི
 
-བརྟག་དཔྱད་ཀྱི་ཚོང་འབྲེལ་ཅིག་གཏང་། ཚོང་འབྲེལ་ཕུལ་མི་ CLI བརྡ་བཀོད་ག་ར་ལུ་ `--fee-payer` དགོ། འཛོལ་བ་ཚུ་ལྷག་ནི་འཇམ་ཏོང་ཏོ་འོང་ནིའི་དོན་ལུ་ སྐྱོན་སེལ་འབདཝ་ད་ `--output-format text` ལག་ལེན་འཐབ།
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[ཚོང་འབྲེལ་ངོས་ལེན་མི་འབད་བའི་སྐབས](./overview.md#transaction-rejected)
 
 ## འདྲི་དཔྱད་ལས་གྲུབ་འབྲས་སྟོངམ་ཐོབ་པའི་སྐབས {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[ངེའི་ལྷག་ལུས་མ་འགྱུར་བས།](./overview.md#balance-unchanged)
+
 ## འབྱུང་རྐྱེན་ཡང་ན་སྡེབ་ཚན་གྱི་རྒྱུན་སྤེལ་དུས་ཚོད་མ་རནམ་ལས་ཆད་པའི་སྐབས {#event-or-block-streams-stop-early}
 
 སྡེབ་ཚན་དང་འབྱུང་རྐྱེན་གྱི་རྒྱུན་སྤེལ་དཔེ་ཚུ་ Torii རྒྱུན་སྤེལ་མཐུད་ས་ལུ་བརྟེནམ་ཨིན། མཉམ་རོགས་ད་རུང་གཡོག་བཀོལ་ཏེ་ཡོདཔ་ངེས་གཏན་བཟོ་སྟེ་ བསྒུག་ཡུན་ཚད་མཚམས་བཀོད་དེ་བརྟག་དཔྱད་འབད:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 འབྱུང་རྐྱེན་ཚུ་ད་རུང་འོང་པའི་བསྒང་ཨིན་རུང་ `--timeout` གིས་དུས་ཡུན་དེ་ཚངམ་ད་འབྱུང་རྐྱེན་ཐོབ་ནིའི་ཐོ་བཀོད་ཧྲིལ་བུ་མཇུག་བསྡུཝ་ཨིན། `ledger blocks` ལུ་ `CanReadAllLedgerData` གནང་བ་ཡོད་པའི་རྩིས་ཐོ་ཅིག་དགོ། རང་བཞིན་གྱིས་བཟོ་མི་ས་གནས་ཡོངས་འབྲེལ་གྱི་ཞབས་ཏོག་ལེན་མི་ལུ་གནང་བ་དེ་ཡོད།
+
+[འབྱུང་རྐྱེན་ཡང་ན་སྡེབ་ཚན་གྱི་རྒྱུན་སྤེལ་དུས་ཚོད་མ་རནམ་ལས་ཆད་པའི་སྐབས](./overview.md#event-stream)
 
 HTTP མཉམ་སྦྲེལ་ལུ་ཁྱོད་ཀྱི་མཐུད་སའི་ལམ་ཚུ་ད་ལྟོའི་ [Torii མཐུད་སའི་གཞི་བསྟུན](/dz/reference/torii-endpoints.md) དང་ག་བསྡུར་འབད།

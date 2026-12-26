@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI болон SDK клиентүүд TOML тохиргоо ашиглад
 <<< @/snippets/client.template.toml
 
 :::
+
+## Үйлчлүүлэгчийн тохиргоог бий болгох {#build-a-client-configuration}
+
+Сүлжээ сонгоод эхлэх загварыг татаж авна уу. Орлуулагчийг өөрийн машин дээр солих. Оператороос сүлжээ болон сүлжээний таниулбаруудыг баталгаажуулна уу. Хувийн түлхүүрийг тусдаа файлд хадгал.
+
+<ClientTemplate />
 
 ## Үндсэн талбарууд {#core-fields}
 

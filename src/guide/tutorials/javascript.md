@@ -1,5 +1,7 @@
 # JavaScript and TypeScript
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The current JavaScript SDK is the `@iroha/iroha-js` package in the Iroha
 source tree. Use it from Node.js to read ledger state, build and sign
 transactions, wait for finality, stream events, and compile Kotodama contracts.
@@ -12,8 +14,10 @@ The package is not currently available from the public npm registry. Build it
 from the same pinned Iroha source revision as the node you target:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -137,6 +141,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -157,22 +162,23 @@ separately, call `submitTransaction` and then `waitForTransactionStatus(hash)`.
 
 ### Stream Events
 
+::: warning
+The stream is live only and does not replay past events. Open it before you
+submit, and read the transaction status after a reconnect.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-The stream is live only and does not replay past events. Open it before you
-submit, and read the transaction status after a reconnect.
 
 ### Handle Errors
 

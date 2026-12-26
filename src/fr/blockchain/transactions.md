@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Transactions {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 Tout cela reste en lecture seule. Pour soumettre une transaction, il faut une enveloppe Norito signée pour le réseau Taira, un paiement des frais et un compte Taira financé par le faucet.
 
-Pour les exemples sur Taira qui paient des frais, enregistrez l’utilitaire de faucet décrit dans [Obtenir des XOR de test sur Taira](/fr/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) sous le nom `taira_faucet_claim.py`, puis approvisionnez d’abord le signataire par le faucet public :
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Si la route de l’énigme ou de la réclamation du faucet renvoie `502`, patientez et réessayez avant de déboguer la transaction elle-même.
+1. [Créer une configuration de client Taira](/fr/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Dériver l’ID de compte Taira sans afficher de secret](/fr/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Réclamer des XOR de test](/fr/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Soumettez ensuite une petite transaction. `--fee-payer authority` indique que le compte signataire paie les frais. La CLI demande un devis au nœud, signe la transaction et attend qu’elle soit appliquée :
 

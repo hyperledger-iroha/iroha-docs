@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
+translation_source_hash: 61c862d87b0472d6406bb958d914e3968ddea10be18550a3286eebe4ad78946b
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Operaciones {#operations}
@@ -21,24 +21,156 @@ Consulta [Rendimiento y métricas](/es/guide/advanced/metrics.md).
 
 ## Manuales de operación {#runbooks}
 
-- Escribe guías operativas para el reinicio de nodos, la degradación de Torii, las claves comprometidas, los errores de permisos, el agotamiento del patrocinador de comisiones, las colas atascadas y los síntomas de partición de la red.
-- Incluye comprobaciones exactas de solo lectura antes de las operaciones de escritura, sobre todo para el registro de nodos, la concesión de permisos y los cambios de parámetros.
-- Mantén los contactos de emergencia y las reglas de escalado fuera del repositorio de la documentación si incluyen datos operativos privados.
-- Revisa las guías operativas después de cada incidente, ensayo o actualización importante.
+Compara varias muestras de distintos nodos. Los ejemplos usan una red local.
 
-Consulta [Seguridad operativa](/es/guide/security/operational-security.md).
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+### Consenso detenido {#stalled-consensus}
+
+`blocks` es la altura del libro mayor, `peers` cuenta los nodos conectados y `queue_size` cuenta las transacciones en espera. Los validadores no crean bloques vacíos, así que es normal que la altura no cambie en una red inactiva.
+
+Si hay trabajo en cola y la altura se estanca en todos los nodos, comprueba el cuórum y restablece la conectividad. Avisa al equipo de guardia si no se reanudan las confirmaciones.
+
+::: details Comprobaciones rápidas · Sumeragi
+
+Empieza por la instantánea pública del nodo y la recopilación de Prometheus, y después usa la CLI para consultar el estado de consenso, que exige autenticación de operador. El nodo de destino debe tener permitida la clave de operador, que se carga solo en tiempo de ejecución. Su ruta debe ser absoluta, y solo su propietario puede tener permiso para leer el archivo. Una red local creada con `kagami localnet generate` ya incluye una clave de operador preparada:
+
+```bash
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
+
+curl -fsS -H 'Accept: application/json' "$TORII/status" | jq .
+curl -fsS "$TORII/metrics" | grep -E '^sumeragi_(halted|committed_height|applied_height)'
+
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi status
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi diagnostics
+```
+
+:::
+
+| Señal | Ejemplos de Prometheus | Qué observar |
+| --- | --- | --- |
+| Avance | `sumeragi_committed_height`, `sumeragi_applied_height` | Ambas deben subir juntas bajo carga |
+| Cambios de vista | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | Los valores crecientes indican problemas de tiempos, topología, carga útil o red |
+| Consenso detenido | `sumeragi_halted` | Cualquier valor de 1 requiere un operador; la etiqueta `reason` indica el motivo |
+
+[Número de nodos y quórum](/es/guide/advanced/metrics.md#node-count-and-quorum) · [Qué medir](/es/guide/advanced/metrics.md#what-to-measure)
+
+### Torii tarda en responder o no está disponible {#torii-degraded}
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/readyz` devuelve `Ready` cuando la admisión de consenso está disponible. Devuelve `503` mientras el controlador de consenso no existe o está detenido, cuando el nodo funciona en el modo de emergencia Fast o cuando un puente ISO 20022 habilitado no puede guardar sus registros de auditoría. Usa `/readyz` para controlar el paso del tráfico y `/livez` para decidir los reinicios.
+
+**Verificar**
+
+Retira del servicio los nodos que no estén listos. Si solo fallan las lecturas externas, revisa el proxy. Restablece el tráfico tras obtener `Ready` y una lectura correcta.
+
+### Saturación de la cola {#queue-saturation}
+
+La regla clave es la tendencia de la cola. Si los TPS enviados superan los TPS confirmados y la cola sigue creciendo, el despliegue está sobrecargado aunque las muestras cortas parezcan buenas.
+
+::: details Comprobaciones rápidas · /metrics
+
+```bash
+curl -fsS --max-time 10 http://127.0.0.1:8080/metrics | grep -E '^(queue_size|sumeragi_tx_queue_(depth|saturated))'
+```
+
+| Perfil | `/status` | Estado, carriles y diagnósticos firmados | `/metrics` | Parámetros de consenso firmados |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | no | no | no | no |
+| `operator` (predeterminado) | sí | sí | no | no |
+| `extended` | sí | sí | sí | no |
+| `developer` | sí | sí | no | sí |
+| `full` | sí | sí | sí | sí |
+
+:::
+
+| Señal | Ejemplos de Prometheus | Qué observar |
+| --- | --- | --- |
+| Profundidad de la cola | `queue_size`, `sumeragi_tx_queue_depth` | Debería mantenerse acotada durante la carga máxima |
+| Saturación de la cola | `sumeragi_tx_queue_saturated` | Los valores distintos de cero que se mantienen en el tiempo indican sobrecarga |
+
+**Verificar**
+
+Reduce los envíos y reintentos. Auméntalos gradualmente cuando se vacíe la cola, desaparezca la saturación y avancen los bloques.
+
+### Recuperar un validador {#validator-recovery}
+
+Si el almacenamiento está intacto, corrige los errores de configuración y reinicia normalmente. Si se perdieron datos, sigue el procedimiento de restauración de abajo.
+
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Valida la configuración resuelta y el material del génesis disponible, y termina sin abrir sockets de red. El daemon imprime `Ready` cuando la configuración y el génesis son válidos, o `Pending` cuando la configuración es válida pero el bloque génesis no está disponible localmente. Como en un inicio real, si falta una identidad de transporte de SoraNet o de streaming, se crea primero.
+
+::: warning `--sumeragi-assert-fresh-key`
+No uses nunca esta opción con un validador que haya perdido sus datos. Un validador así no firma nada hasta que los nodos en ejecución han vuelto a registrar su clave. En un paquete de `kagami localnet generate`, crea el archivo vacío `nodes/peerN/state/sumeragi-reanchor` para iniciar el validador de esta forma una sola vez.
+:::
+
+**Verificar**
+
+Comprueba que el nodo se sincronice con los demás y vuelva a votar antes de intervenir en otro validador.
+
+| Señal | Ejemplos de Prometheus | Qué observar |
+| --- | --- | --- |
+| Avance | `sumeragi_committed_height`, `sumeragi_applied_height` | Ambas deben subir juntas bajo carga |
+| Firma | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Muestra si este nodo vota. Un validador con una clave sin anclar no firma |
+
+### Restaurar una copia de seguridad {#restore-backup}
+
+Detén el validador original. Comprueba la copia restaurada sin conexión. Si falla alguna comprobación, mantenlo detenido y avisa al equipo de guardia.
+
+Valida las restauraciones en hosts que no sean de producción. Con el nodo detenido, ejecuta `iroha3d --config <file> --check-storage` para confirmar que los bloques se pueden leer, y `--check-replay` para volver a ejecutarlos y comparar los resultados con los certificados.
+
+```bash
+iroha3d --config node/config.toml --check-storage && \
+  iroha3d --config node/config.toml --check-replay
+```
+
+Después de restaurar o clonar los datos de un validador, inícialo una vez con `--sumeragi-storage-restored`. Restaura como máximo `f` validadores a la vez.
+
+**Verificar**
+
+Comprueba que el nodo se sincronice con los demás y vuelva a votar antes de intervenir en otro validador.
+
+[`--sumeragi-storage-restored`](/es/reference/iroha3d-cli.md#arg-sumeragi-storage-restored)
 
 ## Copias de seguridad y recuperación {#backups-and-recovery}
 
 - Haz copias de seguridad del almacenamiento de los nodos según el punto de recuperación que exija el despliegue. Detén primero el nodo para que la copia sea coherente.
 - Excluye `<data_dir>/state/kura-sumeragi-records` de todas las copias de seguridad e imágenes de disco. Son los registros de seguridad de firma del validador, y una copia antigua no puede evitar que vote dos veces.
-- Valida las restauraciones en hosts que no sean de producción. Con el nodo detenido, ejecuta `iroha3d --config <file> --check-storage` para confirmar que los bloques se pueden leer, y `--check-replay` para volver a ejecutarlos y comparar los resultados con los certificados.
-- Después de restaurar o clonar los datos de un validador, inícialo una vez con `--sumeragi-storage-restored`. Restaura como máximo `f` validadores a la vez.
 - Asegúrate de poder recuperar el génesis firmado, los metadatos de la versión, la configuración de los nodos y los registros de custodia de claves aunque un host de validador no esté disponible.
 - Documenta si un procedimiento de recuperación sincroniza desde otros nodos, restaura desde una copia de seguridad o sustituye un nodo con fallos por una identidad nueva.
 - No pruebes nunca los procedimientos de restauración por primera vez durante un incidente en producción.
 
+[Restaurar una copia de seguridad](#restore-backup)
+
 ## Gestión de cambios {#change-management}
+
+- Incluye comprobaciones exactas de solo lectura antes de las operaciones de escritura, sobre todo para el registro de nodos, la concesión de permisos y los cambios de parámetros.
+- Mantén los contactos de emergencia y las reglas de escalado fuera del repositorio de la documentación si incluyen datos operativos privados.
+- Revisa las guías operativas después de cada incidente, ensayo o actualización importante.
+
+Consulta [Seguridad operativa](/es/guide/security/operational-security.md).
 
 - Trata los cambios de configuración en la cadena como transacciones que requieren revisión, lecturas de comprobación previa, autorización y verificación posterior al cambio.
 - Para cambiar los ajustes de un nodo, edita su archivo, compruébalo con `--check-config` y reinicia el nodo. No existe ninguna interfaz remota que los cambie.

@@ -1,16 +1,22 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Konfiqurasiya problemlərinin həlli {#troubleshooting-configuration-issues}
 
-Bu bölmə Iroha 3 konfiqurasiyasındakı problemlərin həlli üzrə məsləhətlər verir. Əvvəlcə [açarları yoxladığınıza](./overview.md#check-the-keys) əmin olun, çünki Iroha-da problemlərin ən çox rast gəlinən mənbəyi budur.
+Əvvəlcə qovşaq proqramına konfiqurasiyanı yoxlatdırın. O, birinci problemi bildirir və qovşağı işə salmır:
 
-Qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Yekun konfiqurasiyanı və mövcud genezis materialını yoxlayır, sonra şəbəkə soketlərinə bağlanmadan işini bitirir. Konfiqurasiya və genezis etibarlı olduqda qovşaq proqramı `Ready`, konfiqurasiya etibarlı olduqda, lakin genezis bloku lokal olaraq mövcud olmadıqda isə `Pending` yazır. Həqiqi işəsalmada olduğu kimi, çatışmayan SoraNet nəqliyyat və ya axın yayımı kimliyi əvvəlcə yaradılır.
+
+[Açarları yoxlayın](./overview.md#check-the-keys)
 
 ## Docker Compose quraşdırmasında köhnəlmiş genezis {#outdated-genesis-on-a-docker-compose-setup}
 

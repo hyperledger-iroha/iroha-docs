@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -9,6 +9,8 @@ translation_engine: nllb-200-ct2+gpt-6.3-astra
 # လမ်းညွှန် {#guide}
 
 Iroha ကို အသုံးပြု၍ တည်ဆောက်ခြင်း၊ လည်ပတ်စီမံခြင်း သို့မဟုတ် အခြားစနစ်နှင့် ထည့်သွင်းချိတ်ဆက်ခြင်း ပြုလုပ်ရာတွင် ဤအပိုင်းကို သုံးပါ။ ပထမဆုံး ကလိုင်းယင့်အတွက် SDK အဆင့်ဆင့် လေ့ကျင့်ခန်းများဖြင့် စတင်ပါ။ ထို့နောက် မျှဝေသုံးသည့် ကွန်ရက်တွင် မတပ်ဆင်မီ အကောင်းဆုံး အလေ့အကျင့်များနှင့် အော်ပရေတာ ကိုးကားချက်များကို ဆက်လေ့လာပါ။
+
+[အက်ပလီကေးရှင်းတစ်ခုတည်ဆောက်ပါ။](/my/guide/applications.md)
 
 ## အပိုင်းများ {#sections}
 

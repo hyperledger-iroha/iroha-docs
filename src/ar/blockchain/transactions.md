@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # المعاملات {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 ما زال هذا للقراءة فقط. ويتطلب إرسال معاملة مغلّف Norito موقّعًا لشبكة Taira، ودفع الرسوم، وحسابًا على Taira مموّلًا من الصنبور.
 
-للأمثلة التي تدفع رسومًا على Taira، احفظ أداة خدمة تمويل الاختبار من [الحصول على XOR لشبكة Taira التجريبية](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، ثم موّل الموقّع أولًا عبر خدمة التمويل العامة:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-إذا أرجع مسار اللغز أو مسار المطالبة في الصنبور `502`، فانتظر وأعد المحاولة قبل أن تبدأ بتشخيص المعاملة نفسها.
+1. [إنشاء إعدادات عميل Taira](/ar/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [اشتقاق معرّف حساب Taira من دون طباعة أي سر](/ar/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [المطالبة بأصل XOR لشبكة الاختبار](/ar/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 ثم أرسل معاملة صغيرة. ويعني `--fee-payer authority` أن الحساب الموقّع يدفع الرسوم. وتطلب CLI من العقدة تقديرًا للرسوم، وتوقّع المعاملة، وتنتظر حتى تُطبَّق:
 

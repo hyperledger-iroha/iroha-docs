@@ -1,9 +1,5 @@
 # Troubleshooting Installation Issues
 
-This section offers troubleshooting tips for Iroha 3 installation. If the
-issue you are experiencing is not described here,
-contact us via [Telegram](https://t.me/hyperledgeriroha).
-
 ## Quick checks
 
 Most installation failures come from one of four places:
@@ -23,9 +19,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-If `cargo metadata` fails, fix the local toolchain before running
-`pnpm refresh:iroha --source /path/to/iroha`, because the refresh can invoke
-Kagami to generate the current data-model schema.
+Verify that `cargo metadata` returns the workspace as JSON.
 
 ## Troubleshooting Rust Toolchain
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` Python SDK ہے۔ اسے لیجر کی حالت پڑھنے، ٹرانزیکشنز بنانے اور ان پر دستخط کرنے، حتمیت کا انتظار کرنے اور ایونٹس اسٹریم کرنے کے لیے استعمال کریں۔ اس کے لیے Python 3.10 یا بعد کا ورژن درکار ہے۔ اسے اسی سورس ریویژن سے بلڈ کریں جو نوڈ کا ہے، تاکہ دونوں ایک ہی ترسیلی فارمیٹ استعمال کریں۔
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-خالی `charge_limits` ایک مسودہ ہیں۔ `quote_and_sign` اس پے لوڈ کی عین فیس Torii سے پوچھتا ہے، واپس آنے والی حدود اس میں ڈالتا ہے، اور دستخط کرتا ہے۔ یہ صرف Ed25519 نجی کلید قبول کرتا ہے۔
+`quote_and_sign` کے لیے HTTPS ضروری ہے۔ اس مقامی HTTP نیٹ ورک پر `charge_limits` فیس کی زیادہ سے زیادہ حد 1 XOR مقرر کرتا ہے۔ اس حد کے ساتھ لین دین پر دستخط کرنے کے لیے Ed25519 کی نجی کلید کے ساتھ `draft.sign` استعمال کریں۔
 
 `submit_transaction_envelope_and_wait` اس وقت واپس آتا ہے جب ٹرانزیکشن `Applied` ہو جائے۔ جمع کرانے سے پہلے ہیش محفوظ کریں۔ اگر کنکشن ٹوٹ جائے یا انتظار کا وقت ختم ہو جائے تو نئی ٹرانزیکشن بھیجنے کے بجائے اسٹیٹس دوبارہ پڑھیں:
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس نہیں بھیجتی، اس لیے جمع کرانے سے پہلے اسے کسی دوسرے تھریڈ میں کھولیں۔
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس نہیں بھیجتی، اس لیے جمع کرانے سے پہلے اسے کسی دوسرے تھریڈ میں کھولیں۔
 
 ### خرابیوں سے نمٹیں {#handle-errors}
 

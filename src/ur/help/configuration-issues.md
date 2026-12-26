@@ -1,16 +1,22 @@
 ---
 translation_locale: ur
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # کنفیگریشن کے مسائل کا حل {#troubleshooting-configuration-issues}
 
-یہ سیکشن Iroha 3 کی کنفیگریشن کے مسائل حل کرنے کے مشورے دیتا ہے۔ پہلے [کلیدیں جانچ لیں](./overview.md#check-the-keys)، کیونکہ Iroha میں مسائل کی سب سے عام وجہ یہی ہے۔
+پہلے ڈیمن سے کنفیگریشن کی جانچ کرائیں۔ وہ پہلا مسئلہ بتاتا ہے اور نوڈ شروع نہیں کرتا:
 
-اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا تو [Telegram](https://t.me/hyperledgeriroha) پر ہم سے رابطہ کریں۔
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+حتمی کنفیگریشن اور دستیاب جینیسس مواد کی توثیق کرتا ہے، پھر نیٹ ورک ساکٹس کھولے بغیر بند ہو جاتا ہے۔ کنفیگریشن اور جینیسس درست ہوں تو ڈیمن `Ready` پرنٹ کرتا ہے، اور اگر کنفیگریشن درست ہو مگر جینیسس بلاک مقامی طور پر دستیاب نہ ہو تو `Pending`۔ حقیقی آغاز کی طرح، اگر SoraNet ٹرانسپورٹ یا اسٹریمنگ کی شناخت موجود نہ ہو تو پہلے وہ بنائی جاتی ہے۔
+
+[کلیدیں جانچیں](./overview.md#check-the-keys)
 
 ## Docker Compose سیٹ اپ میں پرانا جینیسس {#outdated-genesis-on-a-docker-compose-setup}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Conectarse a Taira {#connect-to-taira}
@@ -14,7 +14,7 @@ Confirma que puedes acceder a Taira, deriva el ID de cuenta I105 canónico de un
 
 ## Requisitos previos {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 o posterior, y los binarios `iroha` y `kagami` de [Instalar Iroha 3](/es/get-started/install-iroha.md).
+- `curl`, `jq` y los binarios `iroha` y `kagami` de [Instalar Iroha 3](/es/get-started/install-iroha.md).
 - Un `taira.client.toml` creado con la cadena, el ID de red, el endpoint y el perfil de cuenta de Taira, y una clave dedicada para la red de pruebas. Sigue [Crear una configuración de cliente para Taira](/es/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) y mantén el archivo y su clave fuera del control de código fuente.
 
 ## Pasos {#steps}

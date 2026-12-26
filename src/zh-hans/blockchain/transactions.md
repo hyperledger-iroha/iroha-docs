@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # 交易 {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 这仍然是只读操作。提交交易需要针对 Taira 网络的已签名 Norito 封装、费用支付，以及一个由水龙头注资的 Taira 账户。
 
-对于 Taira 上需要支付费用的示例，将[在 Taira 上获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) 中的水龙头辅助脚本保存为 `taira_faucet_claim.py`，然后先通过公共水龙头为签名者充值：
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-如果水龙头的难题路由或领取路由返回 `502`，先等待并重试，再调试交易本身。
+1. [创建 Taira 客户端配置](/zh-hans/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [在不输出机密的情况下派生 Taira 账户 ID](/zh-hans/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [领取测试网 XOR](/zh-hans/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 然后提交一笔小型交易。`--fee-payer authority` 表示由签名账户支付费用。CLI 向节点请求报价，签署交易，并一直等待到交易已应用：
 

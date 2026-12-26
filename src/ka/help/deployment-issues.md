@@ -1,14 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # განთავსების პრობლემების აღმოფხვრა {#troubleshooting-deployment-issues}
 
-ეს სექცია გთავაზობთ რჩევებს Iroha 3-ის განთავსების პრობლემების აღმოსაფხვრელად. თუ თქვენი პრობლემა აქ აღწერილი არ არის, დაგვიკავშირდით [Telegram](https://t.me/hyperledgeriroha)-ით.
+[ჩემი კვანძი ბლოკებს არ ქმნის](./overview.md#no-blocks) · [ოპერაციული სახელმძღვანელოები](/ka/guide/best-practices/operations.md#runbooks)
 
 ## დაწყება გენერირებული არტეფაქტებით {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+ამოწმებს საბოლოო კონფიგურაციასა და გენეზისის ხელმისაწვდომ მასალას, შემდეგ კი ქსელის სოკეტების გახსნის გარეშე სრულდება. დემონი ბეჭდავს `Ready`-ს, როცა კონფიგურაცია და გენეზისი სწორია, ან `Pending`-ს, როცა კონფიგურაცია სწორია, მაგრამ გენეზისის ბლოკი ლოკალურად ხელმისაწვდომი არ არის. როგორც ნამდვილი გაშვებისას, SoraNet-ის ტრანსპორტის ან ნაკადური გადაცემის იდენტობა, თუ ის აკლია, ჯერ იქმნება.
+
 შემდეგ შეამოწმეთ ეს პუნქტები:
 
 - `iroha3d --config <path>` კვანძის საკუთარ TOML ფაილზე მიუთითებს.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 როცა დემონი TOML-ის ერთზე მეტ შრეს კითხულობს, კონფიგურაციის ტრასირება გამოიყენეთ:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## ახალი ქსელი ბლოკებს არ ქმნის {#new-network-creates-no-blocks}
+
+`blocks` რეესტრის სიმაღლეა, `peers` დაკავშირებულ კვანძებს ითვლის, `queue_size` კი — მომლოდინე ტრანზაქციებს. ვალიდატორები ცარიელ ბლოკებს არ ქმნიან, ამიტომ უმოქმედო ქსელში უცვლელი სიმაღლე ნორმალურია.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 თუ კვანძები ერთმანეთს უკავშირდება, მაგრამ ბლოკის სიმაღლე 1-ზე რჩება, ჟურნალებში მოძებნეთ `this validator key has no safety record for this chain`. ახალი ქსელის პირველი გაშვებისას ყველა ვალიდატორი ერთხელ `--sumeragi-assert-fresh-key` ალმით უნდა გაეშვას:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami-ს მიერ შექმნილი გაშვების სკრიპტი და Compose ფაილი ამ ალამს თქვენ ნაცვლად გადასცემს.
 
 ეს ალამი არასდროს გამოიყენოთ ვალიდატორისთვის, რომელმაც მონაცემები დაკარგა. ასეთი ვალიდატორი არაფერს აწერს ხელს, სანამ მოქმედი კვანძები მის გასაღებს ხელახლა არ ჩაიწერენ. `kagami localnet generate`-ით შექმნილ ნაკრებში ვალიდატორის ერთხელ ამ გზით გასაშვებად შექმენით ცარიელი ფაილი `nodes/peerN/state/sumeragi-reanchor`.
+
+**შემოწმება**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` მხოლოდ იმის დასადგენად გამოიყენეთ, პასუხობს თუ არა პროცესი. ტრაფიკის მისაღებად გამოიყენეთ `/readyz`. ის პასუხობს `Ready`-ით ან `503`-ით და ერთი წინადადებით, რომელიც მიზეზს ასახელებს.
+
+[ვალიდატორის აღდგენა](/ka/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker და Compose {#docker-and-compose}
 

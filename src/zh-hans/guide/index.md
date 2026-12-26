@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 # 指南 {#guide}
 
 在构建、运维或集成 Iroha 时使用本部分。首先通过 SDK 教程创建第一个客户端，然后在针对共享网络进行部署之前，阅读最佳实践和运维参考。
+
+[构建一个应用程序](/zh-hans/guide/applications.md)
 
 ## 章节 {#sections}
 

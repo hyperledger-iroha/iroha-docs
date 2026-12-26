@@ -1,5 +1,7 @@
 # Python
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 `iroha-python` is the Python SDK. Use it to read ledger state, build and sign
 transactions, wait for finality, and stream events. It needs Python 3.10 or
 later. Build it from the same source revision as the node, so that both use the
@@ -35,6 +37,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -124,7 +127,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -132,7 +137,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -140,9 +145,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-The empty `charge_limits` are a draft. `quote_and_sign` asks Torii for the exact
-fee of this payload, puts the returned limits into it, and signs. It accepts an
-Ed25519 private key only.
+`quote_and_sign` requires HTTPS. On this local HTTP network, `charge_limits` caps the fee at 1 XOR. Use `draft.sign` with the Ed25519 private key to sign that limit.
 
 `submit_transaction_envelope_and_wait` returns when the transaction is
 `Applied`. Save the hash before you submit. If the connection drops or the wait
@@ -154,16 +157,18 @@ print(client.get_transaction_status(tx_hash))
 
 ### Stream Events
 
+::: warning
+The stream is live only. It does not send events that happened before it opened,
+so open it in another thread before you submit.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-The stream is live only. It does not send events that happened before it opened,
-so open it in another thread before you submit.
 
 ### Handle Errors
 

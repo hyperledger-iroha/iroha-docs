@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # 範例程式與實作範例 {#samples-and-recipes}
+
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
 Iroha 原始碼儲存庫包含與節點採用相同修訂版的 SDK 範例與測試套件。
 

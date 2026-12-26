@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Ejemplos y recetas {#samples-and-recipes}
+
+[Ejecutar la transferencia](/es/guide/tutorials/index.md#run-the-transfer)
 
 El repositorio de código fuente de Iroha contiene recetas de los SDK y conjuntos de pruebas que siguen la misma revisión que el nodo.
 

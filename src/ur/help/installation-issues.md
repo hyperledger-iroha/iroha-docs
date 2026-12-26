@@ -1,14 +1,12 @@
 ---
 translation_locale: ur
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # انسٹالیشن کے مسائل کا حل {#troubleshooting-installation-issues}
-
-یہ سیکشن Iroha 3 کی انسٹالیشن کے مسائل حل کرنے کے مشورے دیتا ہے۔ اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا تو [Telegram](https://t.me/hyperledgeriroha) پر ہم سے رابطہ کریں۔
 
 ## فوری جانچ {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-اگر `cargo metadata` ناکام ہو تو `pnpm refresh:iroha --source /path/to/iroha` چلانے سے پہلے مقامی ٹول چین ٹھیک کریں، کیونکہ ریفریش ڈیٹا ماڈل کا موجودہ اسکیما بنانے کے لیے Kagami کو چلا سکتا ہے۔
+تصدیق کریں کہ `cargo metadata` ورک اسپیس کی تفصیل JSON میں دیتا ہے۔
 
 ## Rust ٹول چین کے مسائل کا حل {#troubleshooting-rust-toolchain}
 

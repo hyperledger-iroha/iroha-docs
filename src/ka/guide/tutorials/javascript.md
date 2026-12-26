@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # JavaScript და TypeScript {#javascript-and-typescript}
+
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
 მიმდინარე JavaScript SDK `@iroha/iroha-js` პაკეტია Iroha-ს საწყისი კოდის ხეში. გამოიყენეთ ის Node.js-იდან რეესტრის მდგომარეობის წასაკითხად, ტრანზაქციების ასაგებად და ხელმოსაწერად, ფინალურობის დასალოდებლად, მოვლენების ნაკადის მისაღებად და Kotodama კონტრაქტების კომპილაციისთვის. ბრაუზერის აპლიკაციები მისი მოდულების უფრო მცირე ნაწილს იყენებს Torii-დან წასაკითხად და საფულის დასაკავშირებლად.
 
@@ -15,8 +17,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 პაკეტი npm-ის საჯარო რეგისტრში ამჟამად ხელმისაწვდომი არ არის. ააწყვეთ ის Iroha-ს საწყისი კოდის იმავე დაფიქსირებული რევიზიიდან, რომელსაც სამიზნე კვანძი იყენებს:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### მოვლენების ნაკადის მიღება {#stream-events}
 
+::: warning
+ნაკადი მხოლოდ რეალურ დროში მუშაობს და წარსულ მოვლენებს არ იმეორებს. გახსენით ის გაგზავნამდე და ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-ნაკადი მხოლოდ რეალურ დროში მუშაობს და წარსულ მოვლენებს არ იმეორებს. გახსენით ის გაგზავნამდე და ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
 
 ### შეცდომების დამუშავება {#handle-errors}
 

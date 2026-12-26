@@ -1,9 +1,9 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # ტრანზაქციები {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 ეს კვლავ მხოლოდ წაკითხვაა. ტრანზაქციის გასაგზავნად საჭიროა ხელმოწერილი Norito კონტეინერი Taira ქსელისთვის, საკომისიოს გადახდა და Taira-ს ანგარიში, რომელიც სატესტო მონეტების გამცემიდან არის შევსებული.
 
-Taira-ზე იმ მაგალითებისთვის, რომლებიც საკომისიოს იხდის, სატესტო მონეტების გამცემის დამხმარე სკრიპტი გვერდიდან [სატესტო XOR-ის მიღება Taira-ზე](/ka/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) შეინახეთ სახელით `taira_faucet_claim.py`, შემდეგ კი ჯერ საჯარო გამცემით დააფინანსეთ ხელმომწერი:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-თუ გამცემის ამოცანის ან თანხის მოთხოვნის მარშრუტი `502`-ს აბრუნებს, თავად ტრანზაქციის გამართვამდე მოიცადეთ და ხელახლა სცადეთ:
+1. [Taira-ს კლიენტის კონფიგურაციის შექმნა](/ka/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Taira ანგარიშის ID-ის გამოყვანა საიდუმლოს დაბეჭდვის გარეშე](/ka/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [სატესტო XOR-ის მიღება](/ka/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 შემდეგ მცირე ტრანზაქცია გააგზავნეთ. `--fee-payer authority` ნიშნავს, რომ საკომისიოს ხელმომწერი ანგარიში იხდის. CLI კვანძს საკომისიოს შეფასებას სთხოვს, ტრანზაქციას ხელს აწერს და მის გამოყენებამდე ელოდება:
 

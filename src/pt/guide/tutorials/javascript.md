@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # JavaScript e TypeScript {#javascript-and-typescript}
+
+[Executar a transferência](/pt/guide/tutorials/index.md#run-the-transfer)
 
 O SDK para JavaScript atual é o pacote `@iroha/iroha-js` na árvore de código-fonte do Iroha. Use-o no Node.js para ler o estado do livro-razão, montar e assinar transações, aguardar o resultado definitivo, receber eventos em tempo real e compilar contratos Kotodama. Aplicações de navegador usam um conjunto menor dos módulos dele para ler dados do Torii e conectar uma carteira.
 
@@ -15,8 +17,10 @@ O SDK para JavaScript atual é o pacote `@iroha/iroha-js` na árvore de código-
 O pacote não está disponível atualmente no registro público do npm. Compile-o a partir da mesma revisão fixada do código-fonte do Iroha que o nó de destino:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ O valor padrão de `privateKeyAlgorithm` é Ed25519; portanto, passe o algoritmo
 
 ### Receber eventos em tempo real {#stream-events}
 
+::: warning
+O stream é apenas em tempo real e não reproduz eventos passados. Abra-o antes de enviar e leia o status da transação após uma reconexão.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-O stream é apenas em tempo real e não reproduz eventos passados. Abra-o antes de enviar e leia o status da transação após uma reconexão.
 
 ### Tratar erros {#handle-errors}
 

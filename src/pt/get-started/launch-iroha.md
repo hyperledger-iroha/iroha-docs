@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Iniciar o Iroha 3 {#launch-iroha-3}
@@ -16,30 +16,10 @@ Há duas maneiras de executar a rede:
 
 | Maneira | Escolha-a quando |
 | --- | --- |
-| [Rede gerenciada](#managed-network) | você quer uma rede com um único comando e não se importa com o local dos arquivos |
 | [Pacote gerado](#_1-generate-a-local-multi-peer-network) | você quer portas fixas, configurações legíveis e scripts sob seu controle |
+| [Rede gerenciada](#managed-network) | você quer uma rede com um único comando e não se importa com o local dos arquivos |
 
 As outras páginas usam o pacote gerado, porque seus caminhos e portas são previsíveis.
-
-## Rede gerenciada {#managed-network}
-
-`kagami localnet up` cria as chaves e o gênesis, inicia quatro validadores e retorna quando os quatro tiverem confirmado uma transação de teste:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-A saída inclui os campos `account` e `client config` da rede. Passe esse caminho ao cliente `iroha`:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` exibe o mesmo caminho novamente mais tarde. Os arquivos ficam em um diretório privado fora do seu projeto, com um armazenamento para cada repositório Git ou workspace do Musubi. `down` para os validadores e mantém o livro-razão, de modo que o próximo `up` continua de onde você parou. `kagami localnet reset local` desativa esse livro-razão, e `kagami localnet logs --peer 0 --follow` exibe o log de um validador.
-
-Adicione `--with-storage` ao criar uma rede que também precise de armazenamento local e de um registro de pacotes, por exemplo `kagami localnet up registry --with-storage`.
 
 ## 1. Gerar uma rede local com vários nós {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ A stack gerada por padrão expõe:
 - as portas HTTP do Torii, de `8080` a `8083`
 - uma configuração de cliente pronta para uso em `./localnet/client.toml`
 
+## 2. Verificar se a rede está ativa {#_2-verify-that-the-network-is-up}
+
+Verifique o endpoint de status no primeiro nó:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` é a altura do livro-razão, `peers` conta os nós conectados e `queue_size` conta as transações que estão aguardando. Os validadores não criam blocos vazios, então é normal que a altura não mude em uma rede ociosa.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Espere a resposta `Ready` antes de enviar uma transação. [Solução de problemas →](/pt/help/overview.md)
+
+Para ler apenas a altura do livro-razão, use:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+Você pode apontar imediatamente a CLI para a configuração de cliente incluída:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+Uma rede nova já contém o domínio `universal.universal`. Envie uma transação para confirmar que os validadores chegam a um acordo sobre um novo bloco:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+O comando aguarda até que a transação seja aplicada e, em seguida, exibe o recibo.
+
+::: tip
+Deixe a rede em execução durante o tutorial da CLI. Pare a rede ao terminar.
+
+[Operar o Iroha 3 pela CLI](/pt/get-started/operate-iroha-via-cli.md)
+:::
+
+## Outras formas de executar o Iroha {#other-options}
+
+### Rede gerenciada {#managed-network}
+
+`kagami localnet up` cria as chaves e o gênesis, inicia quatro validadores e retorna quando os quatro tiverem confirmado uma transação de teste:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+A saída inclui os campos `account` e `client config` da rede. Passe esse caminho ao cliente `iroha`:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` exibe o mesmo caminho novamente mais tarde. Os arquivos ficam em um diretório privado fora do seu projeto, com um armazenamento para cada repositório Git ou workspace do Musubi. `down` para os validadores e mantém o livro-razão, de modo que o próximo `up` continua de onde você parou. `kagami localnet reset local` desativa esse livro-razão, e `kagami localnet logs --peer 0 --follow` exibe o log de um validador.
+
+Adicione `--with-storage` ao criar uma rede que também precise de armazenamento local e de um registro de pacotes, por exemplo `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 No Linux com Compose v2, um script auxiliar usa a imagem publicada para preparar um projeto separado de quatro validadores:
@@ -104,38 +148,7 @@ kagami docker \
 
 Os contêineres montam `localnet/nodes/`, portanto o usuário do contêiner deve ser o proprietário desses arquivos. O script auxiliar configura isso para você; com o comando manual, você mesmo precisa fazê-lo.
 
-## 2. Verificar se a rede está ativa {#_2-verify-that-the-network-is-up}
-
-Verifique o endpoint de status no primeiro nó:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` é a altura do livro-razão, `peers` conta os nós conectados e `queue_size` conta as transações que estão aguardando. Os validadores não criam blocos vazios, então é normal que a altura não mude em uma rede ociosa.
-
-Para ler apenas a altura do livro-razão, use:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-Você pode apontar imediatamente a CLI para a configuração de cliente incluída:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-Uma rede nova já contém o domínio `universal.universal`. Envie uma transação para confirmar que os validadores chegam a um acordo sobre um novo bloco:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-O comando aguarda até que a transação seja aplicada e, em seguida, exibe o recibo.
-
-## 3. Perfil Nexus {#_3-nexus-profile}
+### Perfil Nexus {#_3-nexus-profile}
 
 Uma rede local criada com `kagami localnet` é uma rede simples de desenvolvimento. Para testar o comportamento da SORA Nexus, como suas pistas e seus validadores de prova de participação, gere um pacote do Nexus:
 
@@ -147,7 +160,7 @@ Ele usa os mesmos nomes de arquivo do pacote acima, portanto `./nexus/client.tom
 
 O arquivo `defaults/nexus/config.toml` na árvore de código-fonte é um exemplo para operadores. Ele indica arquivos de chave e um hash de gênesis que você deve fornecer, portanto não inicia por conta própria. Para preparar um nó para uma rede Nexus existente, use `kagami wizard`; consulte [Conectar-se aos espaços de dados da SORA Nexus](/pt/get-started/sora-nexus-dataspaces.md).
 
-## 4. Parar a rede local {#_4-stop-the-local-network}
+## Parar a rede local {#_4-stop-the-local-network}
 
 Para uma rede local nativa gerada:
 
@@ -164,4 +177,8 @@ docker compose down
 
 Ambos mantêm o livro-razão. Inicie a rede novamente com o mesmo comando de antes. Para começar com um livro-razão vazio, exclua o diretório e gere um novo.
 
-Depois que a rede estiver em execução, continue com [Operar o Iroha 3 pela CLI](/pt/get-started/operate-iroha-via-cli.md).
+**Rede gerenciada**
+
+```bash
+kagami localnet down
+```

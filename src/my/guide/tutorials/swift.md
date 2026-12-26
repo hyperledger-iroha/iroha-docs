@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Swift နှင့် iOS {#swift-and-ios}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 မူလအလုပ်နေရာမှ ဖြန့်ချိသည့် Swift SDK သည် `IrohaSwift/` အောက်ရှိ `IrohaSwift` Swift ပက်ကေ့ချ် ဖြစ်သည်။ ၎င်း၏ ပက်ကေ့ချ် အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် `IrohaSwift`၊ `IrohaSwiftMobileTransports` နှင့် `IrohaSwiftTransferUI` ဟူသည့် လိုက်ဘရီသုံးခုကို သတ်မှတ်ထားပြီး Swift ကိရိယာများ ဗားရှင်း 5.9 ဖြင့် iOS 15+ နှင့် macOS 12+ အတွက် ရည်ရွယ်တည်ဆောက်ထားသည်။
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+`streamEvents(filter:)` က `ToriiEventFields` ရှိ အကွက်များအတွက် စစ်ထုတ်ကိန်းကို လက်ခံသည်။ ဒေတာစီးကြောင်းများက လက်ရှိဖြစ်ရပ်များကိုသာ ပို့ပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းတစ်ခု ဖွင့်ထားပါ။ ပြန်ချိတ်ဆက်ပြီးလျှင် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` က `ToriiEventFields` ရှိ အကွက်များအတွက် စစ်ထုတ်ကိန်းကို လက်ခံသည်။ ဒေတာစီးကြောင်းများက လက်ရှိဖြစ်ရပ်များကိုသာ ပို့ပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းတစ်ခု ဖွင့်ထားပါ။ ပြန်ချိတ်ဆက်ပြီးလျှင် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
 
 ## အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
 

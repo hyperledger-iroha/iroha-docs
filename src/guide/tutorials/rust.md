@@ -1,5 +1,7 @@
 # Rust
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The Rust SDK is the `iroha` crate. It uses the same data types as the node
 itself. Use it to read ledger state, build and sign transactions, wait for
 finality, and stream events from a Rust application.
@@ -18,10 +20,11 @@ Clone the workspace, check out the commit that your network runs, and build the
 CLI. The repository pins its Rust toolchain in `rust-toolchain.toml`:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Then [prepare a local network](/guide/tutorials/index.md#prepare-a-local-network)
@@ -62,7 +65,7 @@ Pin the Iroha Git revision used by your network:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -170,6 +173,11 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Stream Events
 
+::: warning
+Open the stream before you submit. It is live only: it does not reconnect or
+replay past events. After an interruption, read the transaction status.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -191,9 +199,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Open the stream before you submit. It is live only: it does not reconnect or
-replay past events. After an interruption, read the transaction status.
 
 `account.blocks().subscribe(height)` streams full blocks. The account needs the
 `CanReadAllLedgerData` permission.

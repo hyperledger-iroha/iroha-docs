@@ -1,14 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # 部署問題疑難排解 {#troubleshooting-deployment-issues}
 
-本節提供 Iroha 3 部署的疑難排解提示。如果此處未說明您遇到的問題，請透過 [Telegram](https://t.me/hyperledgeriroha) 與我們聯絡。
+[節點沒有產生區塊](./overview.md#no-blocks) · [維運手冊](/zh-hant/guide/best-practices/operations.md#runbooks)
 
 ## 從產生的構件著手 {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+驗證解析後的設定與可用的創世資料，然後在不繫結網路通訊端的情況下結束。當設定與創世區塊皆有效時，常駐程式會印出 `Ready`；當設定有效但本機沒有創世區塊時，則印出 `Pending`。與實際啟動時相同，如果缺少 SoraNet 傳輸身分或串流身分，會先建立該身分。
+
 然後檢查下列項目：
 
 - `iroha3d --config <path>` 指向該對等節點自己的 TOML 檔案。
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 當常駐程式讀取多個 TOML 層時，請使用設定追蹤：
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## 新網路未產生區塊 {#new-network-creates-no-blocks}
+
+`blocks` 是帳本高度，`peers` 是已連線的對等節點數，`queue_size` 是等待中的交易數。驗證節點不會建立空區塊，因此閒置網路的高度維持不變是正常現象。
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 如果對等節點已連線，但區塊高度停留在 1，請在日誌中尋找 `this validator key has no safety record for this chain`。新網路首次啟動時，每個驗證節點都必須以 `--sumeragi-assert-fresh-key` 啟動一次：
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami 產生的啟動指令碼與 Compose 檔案會為您傳入此旗標。
 
 切勿對已遺失資料的驗證節點使用此旗標。在執行中的對等節點重新記錄其金鑰之前，這類驗證節點不會簽署任何內容。在由 `kagami localnet generate` 產生的檔案包中，請建立空檔案 `nodes/peerN/state/sumeragi-reanchor`，以便用這種方式啟動驗證節點一次。
+
+**驗證**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` 只用來判斷處理程序是否有回應。流量准入應使用 `/readyz`。它會回應 `Ready`，或回應 `503` 並以一句話說明原因。
+
+[復原驗證節點](/zh-hant/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker 與 Compose {#docker-and-compose}
 

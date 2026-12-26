@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Taira желісіне қосылу {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira желісінің қолжетімді екенін растаңыз, ж�
 
 ## Алғышарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 немесе одан кейінгі нұсқа, сондай-ақ [Iroha 3 орнату](/kk/get-started/install-iroha.md) бетіндегі `iroha` және `kagami` екілік файлдары.
+- `curl`, `jq`, сондай-ақ [Iroha 3 орнату](/kk/get-started/install-iroha.md) бетіндегі `iroha` және `kagami` екілік файлдары.
 - Taira тізбегі, желі ID-і, соңғы нүктесі, аккаунт профилі және сынақ желісіне арналған бөлек кілтпен жасалған `taira.client.toml` файлы. [Taira клиент конфигурациясын жасау](/kk/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) қадамдарын орындаңыз және файл мен оның кілтін нұсқаларды басқару жүйесіне қоспаңыз.
 
 ## Қадамдар {#steps}

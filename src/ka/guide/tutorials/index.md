@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ Rust კრეიტის გარდა, ყოველი SDK ანგა�
 2. წაიკითხეთ კვანძის სტატუსი და ანგარიშის ბალანსები.
 3. გადარიცხეთ აქტივის ერთი ერთეული.
 4. დაელოდეთ, სანამ ტრანზაქცია `Applied` გახდება.
-5. თვალი ადევნეთ ტრანზაქციის მოვლენებს.
+5. შეამოწმეთ, რომ ახალი მიმღების ბალანსი არის `1 XOR`.
 
 ტრანზაქცია ასახელებს ქსელს, რომლისთვისაც ის განკუთვნილია, ამიტომ კლიენტს ენდპოინტის გარდა სამი მნიშვნელობა სჭირდება: ქსელის ID, პირადი გასაღები და ანგარიში, რომელსაც ეს გასაღები აკონტროლებს. ქსელის ID ქსელის გენეზისის ბლოკის ჰეშია. ის კლიენტის კონფიგურაციის `chain` UUID არ არის.
 
+### გადარიცხვის შესრულება {#run-the-transfer}
+
+ჯერ ააგეთ SDK. JavaScript-ისთვის გამოიყენეთ საცავის სუფთა ასლი, რათა მშობლიური კომპონენტის აგებისას დაფიქსირდეს საწყისი კოდის უცვლელი მდგომარეობა. თუ CLI-ს იყენებთ, გამოტოვეთ SDK-ის აგება.
+
+გაუშვით [შექმნილი ქსელი](/ka/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network). შეინახეთ არქივი Iroha-ს საცავის ძირეულ საქაღალდეში.
+
+[პროექტების ჩამოტვირთვა საწყისი კოდით](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+გაუშვით ერთი ჩანართის ბრძანებები Python 3.11-ით ან უფრო ახალი ვერსიით. ყოველი გაშვება ახალ მიმღებს უგზავნის `1 XOR`-ს.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+შეამოწმეთ ბოლო ორი ხაზი. ბალანსის ცალკე შესამოწმებლად ჩაანაცვლეთ `<RECIPIENT>` გამოტანილი მისამართით.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### ლოკალური ქსელის მომზადება {#prepare-a-local-network}
+
+შემდეგი გამართვა საჭიროა მხოლოდ კოდის ცალკეული ფრაგმენტების გასაშვებად.
 
 [შექმენით და გაუშვით ლოკალური ქსელი](/ka/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), შემდეგ შექმენით მიმღების გასაღები და გაიტანეთ მნიშვნელობები, რომლებსაც მაგალითები კითხულობს. გენერირებულ კლიენტს Ed25519 გასაღები და შევსებული XOR ბალანსი აქვს:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

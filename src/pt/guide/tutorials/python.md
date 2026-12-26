@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[Executar a transferência](/pt/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` é o SDK para Python. Use-o para ler o estado do livro-razão, montar e assinar transações, aguardar o resultado definitivo e receber eventos em tempo real. Ele exige o Python 3.10 ou posterior. Compile-o a partir da mesma revisão do código-fonte que o nó, para que ambos usem o mesmo formato de transmissão.
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-O `charge_limits` vazio é um rascunho. `quote_and_sign` pede ao Torii a taxa exata desta carga útil, coloca nela os limites retornados e assina. Ele aceita somente uma chave privada Ed25519.
+`quote_and_sign` exige HTTPS. Nesta rede HTTP local, `charge_limits` limita a taxa a 1 XOR. Use `draft.sign` com a chave privada Ed25519 para assinar esse limite.
 
 `submit_transaction_envelope_and_wait` retorna quando a transação está `Applied`. Salve o hash antes de enviar. Se a conexão cair ou a espera atingir o timeout, leia o status novamente em vez de enviar uma nova transação:
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### Receber eventos em tempo real {#stream-events}
 
+::: warning
+O stream é apenas em tempo real. Ele não envia eventos que ocorreram antes da sua abertura; portanto, abra-o em outra thread antes de enviar.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-O stream é apenas em tempo real. Ele não envia eventos que ocorreram antes da sua abertura; portanto, abra-o em outra thread antes de enviar.
 
 ### Tratar erros {#handle-errors}
 

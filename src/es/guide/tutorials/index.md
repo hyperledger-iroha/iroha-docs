@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ Todas las páginas de los SDK usan el mismo programa pequeño:
 2. Leer el estado del nodo y los saldos de una cuenta.
 3. Transferir una unidad de un activo.
 4. Esperar hasta que la transacción esté en `Applied`.
-5. Observar los eventos de la transacción.
+5. Comprueba que el nuevo destinatario tenga `1 XOR`.
 
 Una transacción indica la red a la que está destinada, por lo que un cliente necesita tres valores además del endpoint: el ID de red, una clave privada y la cuenta que controla esa clave. El ID de red es el hash del bloque génesis de la red. No es el UUID `chain` de la configuración del cliente.
 
+### Ejecutar la transferencia {#run-the-transfer}
+
+Primero compila el SDK. Para JavaScript, usa una copia limpia del repositorio para que la compilación del componente nativo registre el código fuente sin modificaciones. Si usas la CLI, omite el SDK.
+
+Inicia la [red generada](/es/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network). Guarda el archivo en la raíz del repositorio de Iroha.
+
+[Descargar los proyectos con el código fuente](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Ejecuta una pestaña con Python 3.11 o posterior. Cada ejecución envía `1 XOR` a un nuevo destinatario.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Comprueba las dos últimas líneas. Para verificar el saldo por separado, sustituye `<RECIPIENT>` por la dirección mostrada.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Preparar una red local {#prepare-a-local-network}
+
+La configuración siguiente solo es necesaria para ejecutar fragmentos individuales.
 
 [Genera e inicia una red local](/es/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), y después crea una clave de destinatario y exporta los valores que leen los ejemplos. El cliente generado tiene una clave Ed25519 y saldo de XOR disponible:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

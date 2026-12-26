@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 # ガイド {#guide}
 
 このセクションは、Iroha を使った構築、運用、統合を行うときに使用してください。最初のクライアントを作成するには SDK チュートリアルから始め、共有ネットワークにデプロイする前に、ベストプラクティスと運用者向けリファレンスに進んでください。
+
+[アプリケーションを構築する](/ja/guide/applications.md)
 
 ## セクション {#sections}
 

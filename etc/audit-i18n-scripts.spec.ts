@@ -17,6 +17,12 @@ describe('translation audit English detection', () => {
     expect(untranslatedEnglishRuns(source, target)).toEqual([])
   })
 
+  test('keeps mixed case, Unicode folds and horizontal spacing in phrase checks', () => {
+    expect(untranslatedEnglishRuns('The  exact\tbuild.', 'THE exact build')).toEqual(['THE exact build'])
+    expect(untranslatedEnglishRuns('Uſe the Key.', 'Use the Key')).toEqual(['Use the Key'])
+    expect(untranslatedEnglishRuns('another exact building', 'exact build')).toEqual([])
+  })
+
   test('does not split Uzbek words at o‘ and g‘', () => {
     const source = 'Use the CLI or the Rust SDK to query triggers.'
 

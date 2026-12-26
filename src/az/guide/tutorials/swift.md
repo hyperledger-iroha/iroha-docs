@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Swift və iOS {#swift-and-ios}
+
+[Köçürməni icra edin](/az/guide/tutorials/index.md#run-the-transfer)
 
 İlkin mənbədəki iş sahəsinin təqdim etdiyi Swift SDK-sı `IrohaSwift/` altındakı `IrohaSwift` Swift paketidir. Onun paket manifesti üç kitabxana məhsulunu — `IrohaSwift`, `IrohaSwiftMobileTransports` və `IrohaSwiftTransferUI` — müəyyən edir və Swift tools 5.9 ilə iOS 15+ və macOS 12+ platformalarını hədəfləyir.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Hadisələrin axınla oxunması {#stream-events}
 
+::: warning
+`streamEvents(filter:)` metodu `ToriiEventFields` sahələri üzrə filtr qəbul edir. Axınlar yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Axını tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` metodu `ToriiEventFields` sahələri üzrə filtr qəbul edir. Axınlar yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Axını tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
 
 ## Xətaların emalı {#handle-errors}
 

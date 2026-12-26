@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Exemples et recettes {#samples-and-recipes}
+
+[Exécuter le transfert](/fr/guide/tutorials/index.md#run-the-transfer)
 
 Le dépôt source d’Iroha contient des recettes et des suites de tests des SDK qui suivent la même révision que le nœud.
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# ба .NET {#c-and-net}
+
+[Шилжүүлгийг гүйцэтгэх](/mn/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK нь .NET аппликейшнүүдийг Torii-той холбодог. Бүртгэлийн төлөвийг унших, гүйлгээ бүтээж гарын үсэг зурах, эцэслэлтийг хүлээх, үйл явдлыг урсгалаар авахад ашиглана уу. Эх код нь Iroha репозиторын `csharp/` хавтаст байна.
 
@@ -17,8 +19,10 @@ C# SDK нь .NET аппликейшнүүдийг Torii-той холбодог.
 .NET 10 SDK шаардлагатай. `csharp/global.json` репозиторыг бүтээхэд ашигладаг хувилбарыг тогтоодог. Репозиторыг зангилаатайгаа ижил хувилбар дээр хувилаад, SDK-г бүтээнэ үү:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## Үйл явдлыг урсгалаар авах {#stream-events}
 
+::: warning
+Урсгал зөвхөн шууд горимтой. Нээгдэхээс өмнө болсон үйл явдлыг дахин илгээдэггүй тул илгээхээсээ өмнө урсгалыг нээж, дахин холбогдсоны дараа статус эсвэл гүйлгээний түүхийг уншина уу. Үйл явдал нь нэг зангилаа юу харсныг хэлдэг; төлбөр амжилттай болсон эсэхийг шийдэхдээ `SubmitAndWaitAsync`-ийг ашиглана уу.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Урсгал зөвхөн шууд горимтой. Нээгдэхээс өмнө болсон үйл явдлыг дахин илгээдэггүй тул илгээхээсээ өмнө урсгалыг нээж, дахин холбогдсоны дараа статус эсвэл гүйлгээний түүхийг уншина уу. Үйл явдал нь нэг зангилаа юу харсныг хэлдэг; төлбөр амжилттай болсон эсэхийг шийдэхдээ `SubmitAndWaitAsync`-ийг ашиглана уу.
 
 `StreamEventsAsync` бүх төрлийн үйл явдлыг, `StreamProofEventsAsync` нотолгоо шалгалтын үйл явдлуудыг буцаана.
 

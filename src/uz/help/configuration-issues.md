@@ -1,16 +1,22 @@
 ---
 translation_locale: uz
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Konfiguratsiya muammolarini bartaraf etish {#troubleshooting-configuration-issues}
 
-Bu bo‘limda Iroha 3 konfiguratsiyasidagi muammolarni bartaraf etish bo‘yicha maslahatlar berilgan. Avval [kalitlarni tekshirganingizga](./overview.md#check-the-keys) ishonch hosil qiling, chunki Iroha-dagi muammolar ko‘pincha aynan ulardan kelib chiqadi.
+Avval fon xizmatiga konfiguratsiyani tekshirtiring. U birinchi muammo haqida xabar beradi va tugunni ishga tushirmaydi:
 
-Siz duch kelgan muammo bu yerda tavsiflanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Aniqlangan konfiguratsiya va mavjud genezis materialini tekshiradi, so‘ngra tarmoq soketlarini ochmasdan ishni tugatadi. Konfiguratsiya va genezis yaroqli bo‘lsa, fon xizmati `Ready` yozuvini chiqaradi; konfiguratsiya yaroqli bo‘lib, genezis bloki mahalliy ravishda mavjud bo‘lmasa, `Pending` yozuvini chiqaradi. Haqiqiy ishga tushirishdagi kabi, yetishmayotgan SoraNet transport yoki oqim identifikatsiyasi avval yaratiladi.
+
+[Kalitlarni tekshirish](./overview.md#check-the-keys)
 
 ## Docker Compose muhitida eskirgan genezis {#outdated-genesis-on-a-docker-compose-setup}
 

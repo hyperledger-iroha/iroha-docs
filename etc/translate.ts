@@ -551,8 +551,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- ቁልፎች፣ የጀነሲስ ማኒፌስቶች፣ የመገለጫ ጥቅሎች ወይም የ localnet ንብረቶች ሲያስፈልጉ `kagami`ን ይጠቀሙ።',
     'Torii is the HTTP, SSE, and WebSocket gateway for Iroha 3. It serves both ledger-facing APIs and operator endpoints.':
       'Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝገቡ ጋር የሚገናኙ APIs እና የኦፕሬተር መጨረሻ ነጥቦችን ያቀርባል።',
-    'For fee-paying examples on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then fund the signer through the public faucet first:':
-      'በ Taira ላይ ክፍያ ለሚጠይቁ ምሳሌዎች፣ የገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፤ ከዚያ በመጀመሪያ ፈራሚውን በሕዝብ የገንዘብ ድጋፍ አገልግሎት በኩል ይሙሉ፦',
     'Browse cookbook': 'የተግባር መመሪያ ስብስቡን ያስሱ',
     'Popular recipes': 'ታዋቂ የተግባር መመሪያዎች',
     'Query ledger state': 'የብሎክቼይን መዝገብ ሁኔታን ይጠይቁ',
@@ -675,8 +673,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- استخدم `kagami` عندما تحتاج إلى مفاتيح أو بيانات genesis أو حزم ملفات التعريف أو أصول الشبكة المحلية.',
     '- Store the canonical string returned by the codec with `byte-preserving` comparison semantics.':
       '- خزّن السلسلة المعيارية التي يعيدها المُرمِّز باستخدام دلالات مقارنة `byte-preserving`.',
-    'For fee-paying examples on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then fund the signer through the public faucet first:':
-      'للأمثلة التي تدفع رسومًا على Taira، احفظ أداة خدمة تمويل الاختبار من [الحصول على XOR لشبكة Taira التجريبية](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، ثم موّل الموقّع أولًا عبر خدمة التمويل العامة:',
     '- Keep `client.toml` files separate for localnet, Taira, Minamoto, and private networks. A copied testnet signer should never become a mainnet signer.':
       '- احتفظ بملفات `client.toml` منفصلة للشبكة المحلية وTaira وMinamoto والشبكات الخاصة. يجب ألا يصبح الموقّع المنسوخ من شبكة الاختبار موقّعًا للشبكة الرئيسية.',
   },

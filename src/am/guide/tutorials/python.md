@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # Python {#python}
+
+[ዝውውሩን ያከናውኑ](/am/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` የPython SDK ነው። የመዝገቡን ሁኔታ ለማንበብ፣ ግብይቶችን ለመገንባትና ለመፈረም፣ የመጨረሻ ውሳኔ እስኪያገኙ ለመጠበቅና ክስተቶችን በዥረት ለመቀበል ይጠቀሙበት። Python 3.10 ወይም ከዚያ በኋላ የወጣ ስሪት ያስፈልገዋል። ሁለቱም ተመሳሳይ የውሂብ ማስተላለፊያ ቅርጽ እንዲጠቀሙ ኖዱ ከተገነባበት የምንጭ ኮድ ክለሳ ይገንቡት።
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-ባዶዎቹ የ`charge_limits` ገደቦች ረቂቅ ናቸው። `quote_and_sign` ለዚህ ይዘት የሚከፈለውን ትክክለኛ የአገልግሎት ክፍያ ከTorii ይጠይቃል፣ በምላሹ የተመለሱትን ገደቦች በይዘቱ ውስጥ ያስገባል፣ ከዚያም ይፈርማል። የሚቀበለው የEd25519 የግል ቁልፍ ብቻ ነው።
+`quote_and_sign` HTTPS ይፈልጋል። በዚህ የአካባቢ HTTP አውታረ መረብ ላይ `charge_limits` ከፍተኛውን ክፍያ 1 XOR ያደርጋል። ይህን ገደብ የያዘውን ግብይት ለመፈረም `draft.sign` እና የEd25519 የግል ቁልፍ ይጠቀሙ።
 
 የግብይቱ ሁኔታ `Applied` ሲሆን `submit_transaction_envelope_and_wait` ውጤቱን ይመልሳል። ግብይቱን ከማስገባትዎ በፊት ሃሹን ያስቀምጡ። ግንኙነቱ ከተቋረጠ ወይም የመጠበቂያ ጊዜው ካበቃ አዲስ ግብይት ከመላክ ይልቅ ሁኔታውን እንደገና ያንብቡ፦
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### ክስተቶችን በዥረት መቀበል {#stream-events}
 
+::: warning
+ዥረቱ በወቅቱ የሚከሰተውን ብቻ ያስተላልፋል። ከመከፈቱ በፊት የተከሰቱ ክስተቶችን ስለማይልክ ግብይቱን ከማስገባትዎ በፊት በሌላ የአፈጻጸም ክር ውስጥ ይክፈቱት።
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-ዥረቱ በወቅቱ የሚከሰተውን ብቻ ያስተላልፋል። ከመከፈቱ በፊት የተከሰቱ ክስተቶችን ስለማይልክ ግብይቱን ከማስገባትዎ በፊት በሌላ የአፈጻጸም ክር ውስጥ ይክፈቱት።
 
 ### ስህተቶችን ማስተናገድ {#handle-errors}
 

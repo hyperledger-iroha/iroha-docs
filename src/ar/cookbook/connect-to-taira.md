@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # الاتصال بشبكة Taira {#connect-to-taira}
@@ -14,7 +14,7 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 
 ## المتطلبات المسبقة {#prerequisites}
 
-- `curl` و`jq` وPython 3.11 أو أحدث، والملفان التنفيذيان `iroha` و`kagami` من [تثبيت Iroha 3](/ar/get-started/install-iroha.md).
+- `curl` و`jq`، والملفان التنفيذيان `iroha` و`kagami` من [تثبيت Iroha 3](/ar/get-started/install-iroha.md).
 - ملف `taira.client.toml` منشأ بسلسلة Taira ومعرّف الشبكة ونقطة النهاية وملف تعريف الحساب ومفتاح مخصص لشبكة الاختبار. اتبع [إنشاء إعدادات عميل Taira](/ar/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)، وأبقِ الملف ومفتاحه خارج نظام إدارة الإصدارات.
 
 ## الخطوات {#steps}

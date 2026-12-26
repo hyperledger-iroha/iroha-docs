@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin، Android اور Java {#kotlin-android-and-java}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK، JVM اور Android ایپلیکیشنز کے لیے ڈیفالٹ کلائنٹ اسٹیک ہے۔ یہ Iroha ریپوزٹری کی `kotlin/` ڈائریکٹری میں ہے اور پلیٹ فارم کے لحاظ سے تقسیم ہے تاکہ پورٹیبل کوڈ میں Android کی ڈیپنڈنسیز نہ آئیں۔
 
@@ -38,6 +40,7 @@ Android ماڈیولز کے لیے Android SDK اور [بلڈ اور ٹیسٹ](#
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+روکنے کے لیے `stream.close()` کال کریں۔ اسٹریم صرف لائیو ہوتی ہے اور گزشتہ ایونٹس دوبارہ نہیں بھیجتی۔ اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-روکنے کے لیے `stream.close()` کال کریں۔ اسٹریم صرف لائیو ہوتی ہے اور گزشتہ ایونٹس دوبارہ نہیں بھیجتی۔ اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
 
 ### خرابیوں سے نمٹیں {#handle-errors}
 

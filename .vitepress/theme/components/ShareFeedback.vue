@@ -64,7 +64,8 @@ function doSubmit() {
     kind: feedbackKind.value,
     feedback: feedbackText.value,
     contact: contact.value,
-    location: window.location,
+    location: { pathname: window.location.pathname },
+    language: lang.value,
   }
   const api = mande(props.feedbackUrl)
   action.set(api.post(data))

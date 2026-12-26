@@ -1,14 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Орналастыру ақауларын жою {#troubleshooting-deployment-issues}
 
-Бұл бөлімде Iroha 3 орналастыру ақауларын жоюға арналған кеңестер берілген. Кездескен мәселе мұнда сипатталмаған болса, бізге [Telegram](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
+[Менің түйінім блоктар құрмайды](./overview.md#no-blocks) · [Операциялық нұсқаулықтар](/kk/guide/best-practices/operations.md#runbooks)
 
 ## Жасалған артефактілерден бастау {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Анықталған конфигурацияны және қолжетімді генезис материалдарын тексеріп, желілік сокеттерді ашпай шығады. Конфигурация мен генезис жарамды болса, демон `Ready` деп, ал конфигурация жарамды, бірақ генезис блогы жергілікті қолжетімді болмаса, `Pending` деп шығарады. Нақты іске қосудағыдай, SoraNet тасымалының немесе ағынмен таратудың жетіспейтін сәйкестігі алдымен жасалады.
+
 Содан кейін мыналарды тексеріңіз:
 
 - `iroha3d --config <path>` түйіннің өз TOML файлын көрсетеді.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 Демон бірнеше TOML қабатын оқитын болса, конфигурацияны трассалауды пайдаланыңыз:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Жаңа желі блок жасамайды {#new-network-creates-no-blocks}
+
+`blocks` — тізілім биіктігі, `peers` — қосылған түйіндер саны, ал `queue_size` — күтіп тұрған транзакциялар саны. Валидаторлар бос блок жасамайды, сондықтан бос тұрған желіде биіктіктің өзгермеуі — қалыпты жағдай.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Түйіндер бір-біріне қосылып, бірақ блок биіктігі 1 болып қала берсе, логтардан `this validator key has no safety record for this chain` жазуын іздеңіз. Жаңа желі алғаш іске қосылғанда, әрбір валидатор бір рет `--sumeragi-assert-fresh-key` опциясымен іске қосылуы тиіс:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami жасайтын іске қосу скрипті мен Compose файлы бұл опцияны сіз үшін береді.
 
 Бұл опцияны деректерін жоғалтқан валидатор үшін ешқашан пайдаланбаңыз. Мұндай валидатор жұмыс істеп тұрған түйіндер оның кілтін қайта жазғанша ештеңеге қол қоймайды. `kagami localnet generate` жасаған бумада валидаторды бір рет осылай іске қосу үшін `nodes/peerN/state/sumeragi-reanchor` бос файлын жасаңыз.
+
+**Тексеру**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` маршрутын тек процестің жауап беретінін анықтау үшін пайдаланыңыз. Трафикті қабылдау туралы шешімге `/readyz` маршрутын қолданыңыз. Ол `Ready` деп немесе себебін атайтын бір сөйлеммен `503` деп жауап береді.
+
+[Валидаторды қалпына келтіру](/kk/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker және Compose {#docker-and-compose}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # ཚོང་འབྲེལ་ཚུ {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 འདི་ད་རུང་ལྷག་ནི་རྐྱངམ་ཅིག་ཨིན། ཚོང་འབྲེལ་ཕུལ་ནི་ལུ་ Taira ཡོངས་འབྲེལ་གྱི་དོན་ལུ་མིང་རྟགས་བཀོད་པའི་ Norito ཐུམ་སྒྲིལ་དང་ འཐུས་སྤྲོད་ནི་ བརྟག་དཔྱད་དངུལ་སྤྲོད་ཆས་ལས་དངུལ་ཐོབ་མི་ Taira རྩིས་ཐོ་དགོ།
 
-Taira གུ་འཐུས་སྤྲོད་པའི་དཔེ་ཚུ་ལུ་ [Taira གུ་བརྟག་དཔྱད་ཡོངས་འབྲེལ་གྱི་ XOR ལེན་ནི](/dz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ལས་ཊོ་ཀེན་བཀྲམ་སའི་ལས་རོགས་འདི་ `taira_faucet_claim.py` སྦེ་སྲུངས། དེ་ལས་ཐོག་མར་མི་མང་ཊོ་ཀེན་བཀྲམ་ས་ལས་མིང་རྟགས་བཀོད་མི་ལུ་མ་དངུལ་བཙུགས:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-ཊོ་ཀེན་བཀྲམ་སའི་རིག་རྩལ་དྲི་བ་ཡང་ན་ཐོབ་བརྗོད་འགྲུལ་ལམ་གྱིས་ `502` ལོག་བྱིན་པ་ཅིན་ ཚོང་འབྲེལ་རང་གི་རྐྱེན་མ་སེལ་བའི་ཧེ་མ་བསྒུགས་ཏེ་ལོག་འབད་རྩོལ་བསྐྱེད།
+1. [Taira ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་བཟོ་ནི](/dz/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [གསང་བ་ག་ནི་ཡང་མ་སྟོན་པར་ Taira རྩིས་ཐོའི་ ID བཏོན་ནི](/dz/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [བརྟག་དཔྱད་ཡོངས་འབྲེལ་གྱི་ XOR ཞུ་ལེན་འབད་ནི](/dz/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 དེ་ལས་ཚོང་འབྲེལ་ཆུང་ཀུ་ཅིག་ཕུལ། `--fee-payer authority` གིས་མིང་རྟགས་བཀོད་མི་རྩིས་ཐོ་གིས་འཐུས་སྤྲོདཔ་སྟོནམ་ཨིན། CLI གིས་མཐུད་མཚམས་ལས་འཐུས་ཀྱི་སྔོན་རྩིས་ཞུ་སྟེ་ཚོང་འབྲེལ་གུ་མིང་རྟགས་བཀོད་དེ་ ལག་ལེན་མ་འཐབ་ཚུན་བསྒུགཔ་ཨིན།
 

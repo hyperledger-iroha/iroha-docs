@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android və Java {#kotlin-android-and-java}
+
+[Köçürməni icra edin](/az/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK-sı JVM və Android tətbiqləri üçün standart müştəri dəstidir. O, Iroha repozitoriyasında `kotlin/` qovluğunda yerləşir və platformalara görə bölünüb ki, portativ kod Android asılılıqları qazanmasın.
 
@@ -38,6 +40,7 @@ Sonra yalnız tətbiqinizə lazım olan artefaktı seçin:
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ Komissiya limiti imzalanmış tranzaksiyanın bir hissəsidir. Bu nümunə maksi
 
 ### Hadisələrin axınla oxunması {#stream-events}
 
+::: warning
+Dayandırmaq üçün `stream.close()` çağırın. Axın yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Dayandırmaq üçün `stream.close()` çağırın. Axın yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
 
 ### Xətaların emalı {#handle-errors}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` Python SDK-ია. გამოიყენეთ ის რეესტრის მდგომარეობის წასაკითხად, ტრანზაქციების ასაგებად და ხელმოსაწერად, ფინალურობის დასალოდებლად და მოვლენების ნაკადის მისაღებად. მას Python 3.10 ან უფრო ახალი სჭირდება. ააწყვეთ ის კვანძის იმავე საწყისი რევიზიიდან, რომ ორივემ გადაცემის ერთი და იგივე ფორმატი გამოიყენოს.
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-ცარიელი `charge_limits` მონახაზია. `quote_and_sign` Torii-ს ამ შიგთავსის ზუსტ საკომისიოს სთხოვს, დაბრუნებულ ლიმიტებს მასში ათავსებს და ხელს აწერს. ის მხოლოდ Ed25519-ის პირად გასაღებს იღებს.
+`quote_and_sign` მოითხოვს HTTPS-ს. ამ ლოკალურ HTTP ქსელში `charge_limits` საკომისიოს მაქსიმუმ 1 XOR-ით ზღუდავს. ამ ლიმიტის მქონე ტრანზაქციას ხელი მოაწერეთ `draft.sign`-ისა და Ed25519-ის პირადი გასაღების გამოყენებით.
 
 `submit_transaction_envelope_and_wait` შედეგს აბრუნებს, როცა ტრანზაქცია `Applied` ხდება. ჰეში გაგზავნამდე შეინახეთ. თუ კავშირი გაწყდა ან ლოდინის დრო ამოიწურა, ახალი ტრანზაქციის გაგზავნის ნაცვლად სტატუსი ხელახლა წაიკითხეთ:
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### მოვლენების ნაკადის მიღება {#stream-events}
 
+::: warning
+ნაკადი მხოლოდ რეალურ დროში მუშაობს. ის არ აგზავნის მოვლენებს, რომლებიც მის გახსნამდე მოხდა, ამიტომ გაგზავნამდე სხვა ნაკადში (thread) გახსენით.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-ნაკადი მხოლოდ რეალურ დროში მუშაობს. ის არ აგზავნის მოვლენებს, რომლებიც მის გახსნამდე მოხდა, ამიტომ გაგზავნამდე სხვა ნაკადში (thread) გახსენით.
 
 ### შეცდომების დამუშავება {#handle-errors}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` 是 Python SDK。使用它读取账本状态、构建并签名交易、等待最终性，以及流式接收事件。它需要 Python 3.10 或更高版本。从与节点相同的源代码修订版本构建它，使两者采用相同的传输格式。
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -113,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -121,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -129,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-空的 `charge_limits` 是草稿。`quote_and_sign` 向 Torii 请求此载荷的确切费用，将返回的限额填入载荷，然后签名。它只接受 Ed25519 私钥。
+`quote_and_sign` 需要 HTTPS。此本地网络使用 HTTP，因此请通过 `charge_limits` 将手续费上限设为 1 XOR。使用 `draft.sign` 和 Ed25519 私钥签署包含此上限的交易。
 
 `submit_transaction_envelope_and_wait` 在交易变为 `Applied` 时返回。在提交之前保存哈希值。如果连接断开或等待超时，重新读取状态，而不要发送新交易：
 
@@ -139,15 +144,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### 流式接收事件 {#stream-events}
 
+::: warning
+事件流只提供实时数据。它不会发送打开之前发生的事件，因此应在提交之前在另一个线程中打开它。
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-事件流只提供实时数据。它不会发送打开之前发生的事件，因此应在提交之前在另一个线程中打开它。
 
 ### 处理错误 {#handle-errors}
 

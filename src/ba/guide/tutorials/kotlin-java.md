@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Kotlin, Android һәм Java {#kotlin-android-and-java}
+
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK — JVM һәм Android ҡушымталары өсөн ғәҙәттә ҡулланылған клиент стегы. Ул Iroha репозиторийының `kotlin/` каталогында урынлашҡан. Төрлө платформаларҙа эшләгән код Android компоненттарына бәйле булмаһын өсөн стек платформалар буйынса бүленгән.
 
@@ -38,6 +40,7 @@ Android модулдәре өсөн шулай уҡ Android SDK һәм [Йыйы
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ Torii транзакцияны ҡабул иткәс, `submitTransaction` эше
 
 ### Ваҡиғаларҙы ағым аша алыу {#stream-events}
 
+::: warning
+Туҡтатыу өсөн `stream.close()` ысулын саҡырығыҙ. Ағым реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Уны транзакцияны ебәрер алдынан асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Туҡтатыу өсөн `stream.close()` ысулын саҡырығыҙ. Ағым реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Уны транзакцияны ебәрер алдынан асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
 
 ### Хаталарҙы эшкәртеү {#handle-errors}
 

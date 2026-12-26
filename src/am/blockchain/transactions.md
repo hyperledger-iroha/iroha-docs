@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+gpt-6.3-astra
+translation_engine: bing-translator-llm+gpt-6.3-astra+codex
 ---
 
 # ግብይቶች {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 ይህም ለንባብ ብቻ ነው። ግብይት ለማስገባት ለTaira አውታረ መረብ የተፈረመ የNorito መልእክት መያዣ፣ የአገልግሎት ክፍያና ከሙከራ ቶከን ማከፋፈያው ገንዘብ ያገኘ የTaira መለያ ያስፈልጋሉ።
 
-በ Taira ላይ ክፍያ ለሚጠይቁ ምሳሌዎች፣ የገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፤ ከዚያ በመጀመሪያ ፈራሚውን በሕዝብ የገንዘብ ድጋፍ አገልግሎት በኩል ይሙሉ፦
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-የሙከራ ቶከን ማከፋፈያው የእንቆቅልሽ ወይም የቶከን መጠየቂያ መስመር `502` ከመለሰ፣ ግብይቱን ራሱን ለስህተት ከመፈተሽዎ በፊት ትንሽ ቆይተው እንደገና ይሞክሩ።
+1. [የTaira ደንበኛ ውቅር ይፍጠሩ](/am/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [ሚስጥሩን ሳያሳዩ የTaira መለያ ID ያመንጩ](/am/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [የሙከራ መረብ XOR ይጠይቁ](/am/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 ከዚያ አነስተኛ ግብይት ያስገቡ። `--fee-payer authority` የአገልግሎት ክፍያውን የሚከፍለው ፈራሚው መለያ መሆኑን ይገልጻል። CLI የአገልግሎት ክፍያ ግምት ከኖዱ ይጠይቃል፣ ግብይቱን ይፈርማል፣ ተግባራዊ እስኪሆንም ይጠብቃል፦
 

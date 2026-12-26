@@ -1,14 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Ինտեգրման խնդիրների լուծում {#troubleshooting-integration-issues}
 
-Այս բաժինը խորհուրդներ է տալիս Iroha 3-ի ինտեգրման խնդիրները լուծելու համար։ Եթե ձեր հանդիպած խնդիրն այստեղ նկարագրված չէ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha)-ով։
+[Գործարքս չի ավարտվում](./overview.md#transaction-stuck) · [Հաշվեկշիռս չի փոխվել](./overview.md#balance-unchanged) · [Taira-ի ծորակից միջոցներ ստանալը ձախողվել է](./overview.md#faucet-failed)
 
 ## Կլիենտը չի կարող միանալ {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Եթե հանգույցն աշխատում է Docker-ում կամ Kubernetes-ում, օգտագործեք սերվերի կամ ծառայության այն հասցեն, որը հասանելի է կլիենտի գործընթացից։ Կոնտեյների ներսում `127.0.0.1`-ը հոսթ մեքենան չէ։
 
+::: details Արագ ստուգումներ · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez`-ն օգտագործեք միայն որոշելու համար, թե արդյոք գործընթացը պատասխանում է։ Տրաֆիկի ընդունման համար օգտագործեք `/readyz`-ը։ Այն պատասխանում է `Ready` կամ `503`՝ պատճառը նշող մեկ նախադասությամբ։
+
+:::
+
 Հանրային Taira-ում թեստերի համար սկսեք վերջնակետի չստորագրված ստուգումից՝
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Եթե այս հրամանները ձախողվում են `502`, TLS, DNS կամ ժամանակի սպառման սխալներով, շտկեք ցանցային հասանելիությունը կամ սպասեք փորձարկման հանրային ցանցի վերջնակետին, նախքան հաշվի բանալիները կամ գործարքների բովանդակությունը վրիպազերծելը։
 
+**Ստուգում**
+
+Ստուգումները կատարեք հավելվածի հոսթից։ Ուղղեք URL-ը, սպասեք `Ready` պատասխանին և կրկնեք ընթերցումը SDK-ով։
+
 ## Գործարքները մերժվում են {#transactions-are-rejected}
 
 Գործարքների ձախողումների մեծ մասն առաջանում է ինքնության կամ լիազորման անհամապատասխանությունից՝
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - հաշիվը չի կարող վճարել գործարքի միջնորդավճարը
 - դոմենի ID-ում բացակայում է տվյալների տարածքի նշումը, օրինակ՝ `domain.dataspace`
 
-Ուղարկեք փորձնական գործարք։ Գործարք ուղարկող CLI-ի յուրաքանչյուր հրաման պահանջում է `--fee-payer`։ Վրիպազերծման ժամանակ օգտագործեք `--output-format text`, որպեսզի սխալներն ավելի հեշտ կարդացվեն՝
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Գործարքները մերժվում են](./overview.md#transaction-rejected)
 
 ## Հարցումները վերադարձնում են դատարկ արդյունքներ {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Հաշվեկշիռս չի փոխվել](./overview.md#balance-unchanged)
+
 ## Իրադարձությունների կամ բլոկների հոսքերը վաղաժամ դադարում են {#event-or-block-streams-stop-early}
 
 Բլոկների և իրադարձությունների հոսքերի օրինակները հիմնված են Torii-ի հոսքային վերջնակետերի վրա։ Համոզվեք, որ հանգույցը դեռ աշխատում է, ապա փորձարկեք ժամանակի սահմանաչափով՝
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout`-ն ավարտում է ամբողջ բաժանորդագրությունն այդ ժամանակից հետո, նույնիսկ եթե իրադարձությունները դեռ ստացվում են։ `ledger blocks`-ի համար անհրաժեշտ է `CanReadAllLedgerData` թույլտվությամբ հաշիվ։ Գեներացված տեղային ցանցի կլիենտն ունի այն։
+
+[Իրադարձությունների կամ բլոկների հոսքերը վաղաժամ դադարում են](./overview.md#event-stream)
 
 HTTP ինտեգրումների համար ձեր վերջնակետերի ուղիները համեմատեք [Torii-ի վերջնակետերի ընթացիկ տեղեկատուի](/hy/reference/torii-endpoints.md) հետ։

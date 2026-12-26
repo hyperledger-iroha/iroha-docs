@@ -1,16 +1,22 @@
 ---
 translation_locale: am
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # የውቅር ችግሮችን መፍታት {#troubleshooting-configuration-issues}
 
-ይህ ክፍል የIroha 3 ውቅር ችግሮችን ለመፍታት የሚረዱ ምክሮችን ይሰጣል። በIroha ላይ ለሚከሰቱ ችግሮች በብዛት መንስኤ የሚሆኑት ቁልፎች ስለሆኑ በመጀመሪያ [ቁልፎቹን መፈተሽዎን](./overview.md#check-the-keys) ያረጋግጡ።
+መጀመሪያ በስተጀርባ የሚሠራው ፕሮግራም ውቅሩን እንዲፈትሽ ያድርጉ። ያገኘውን የመጀመሪያ ችግር ያሳውቃል፣ ኖዱንም አያስነሳም፦
 
-ያጋጠመዎት ችግር እዚህ ካልተገለጸ በ[Telegram](https://t.me/hyperledgeriroha) ያግኙን።
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+በሥራ ላይ የሚውለውን ውቅርና የሚገኘውን የጀነሲስ ውሂብ ትክክለኛነት ያረጋግጡ። ከዚያም የአውታረ መረብ ሶኬቶችን ከአድራሻ ጋር ሳያያይዙ ይውጡ። ውቅሩና ጀነሲሱ ትክክል ከሆኑ የጀርባ አገልግሎቱ `Ready` ያሳያል። ውቅሩ ትክክል ሆኖ የጀነሲስ ብሎክ በአካባቢው ካልተገኘ ደግሞ `Pending` ያሳያል። ልክ ኖዱ ለሥራ ሲነሳ እንደሚደረገው፣ የSoraNet ማጓጓዣ ወይም የዥረት ስርጭት ማንነት ከጎደለ በቅድሚያ ይፈጠራል።
+
+[ቁልፎቹን መፈተሽ](./overview.md#check-the-keys)
 
 ## በDocker Compose ቅንብር ላይ ያለ ጊዜው ያለፈበት የጀነሲስ ብሎክ {#outdated-genesis-on-a-docker-compose-setup}
 

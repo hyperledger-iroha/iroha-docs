@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# және .NET {#c-and-net}
+
+[Аударымды орындау](/kk/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK .NET қолданбаларын Torii қызметіне қосады. Оны тізілім күйін оқу, транзакцияларды құрастыру және оларға қол қою, түпкіліктілікті күту және оқиғаларды ағынмен алу үшін пайдаланыңыз. Бастапқы коды Iroha репозиторийінің `csharp/` каталогында орналасқан.
 
@@ -17,8 +19,10 @@ C# SDK .NET қолданбаларын Torii қызметіне қосады. О
 Сізге .NET 10 SDK қажет. `csharp/global.json` файлы репозиторий құрастырылатын нұсқаны бекітеді. Репозиторийді түйініңізбен бірдей ревизияда клондап, содан кейін SDK құралын құрастырыңыз:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## Оқиғаларды ағынмен алу {#stream-events}
 
+::: warning
+Ағын тек нақты уақытта жұмыс істейді. Ол ашылғанға дейін болған оқиғаларды қайта жібермейді, сондықтан ағынды транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң мәртебені немесе транзакциялар тарихын оқыңыз. Оқиға бір түйіннің не көргенін ғана білдіреді; төлемнің сәтті өткенін анықтау үшін `SubmitAndWaitAsync` әдісін пайдаланыңыз.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Ағын тек нақты уақытта жұмыс істейді. Ол ашылғанға дейін болған оқиғаларды қайта жібермейді, сондықтан ағынды транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң мәртебені немесе транзакциялар тарихын оқыңыз. Оқиға бір түйіннің не көргенін ғана білдіреді; төлемнің сәтті өткенін анықтау үшін `SubmitAndWaitAsync` әдісін пайдаланыңыз.
 
 `StreamEventsAsync` оқиғалардың барлық түрін, ал `StreamProofEventsAsync` дәлелдемені тексеру оқиғаларын қайтарады.
 

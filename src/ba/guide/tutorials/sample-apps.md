@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Миҫалдар һәм практик ҡулланмалар {#samples-and-recipes}
+
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
 Iroha сығанаҡ коды репозиторийында төйөн менән бер үк редакцияға ярашлы яңыртылып торған SDK практик миҫалдары һәм һынауҙар йыйылмалары бар.
 

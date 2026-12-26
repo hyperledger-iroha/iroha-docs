@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ Rust クレートを除くすべての SDK は、アカウント、エンコー�
 2. ノードのステータスとアカウントの残高を読み取ります。
 3. 資産を 1 単位移転します。
 4. トランザクションが `Applied` になるまで待ちます。
-5. トランザクションのイベントを監視します。
+5. 新しい受取人の残高が `1 XOR` になったことを確認します。
 
 トランザクションは対象のネットワークを指定するため、クライアントにはエンドポイントのほかに、ネットワーク ID、秘密鍵、その鍵が制御するアカウントという 3 つの値が必要です。ネットワーク ID は、ネットワークのジェネシスブロックのハッシュです。クライアント設定の `chain` の UUID ではありません。
 
+### 送金を実行する {#run-the-transfer}
+
+先に SDK をビルドします。JavaScript では、ネイティブビルド時に変更前のソースの状態を記録できるよう、チェックアウト直後のクリーンな作業ツリーを使います。CLI を使う場合、SDK は不要です。
+
+[生成したネットワーク](/ja/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)を起動します。アーカイブを Iroha リポジトリのルートに保存します。
+
+[ソースコード付きのプロジェクトをダウンロード](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Python 3.11 以降でいずれかのタブのコマンドを実行します。実行するたびに新しい受取人に `1 XOR` を送金します。
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+最後の 2 行を確認します。残高を別途確認するには、`<RECIPIENT>` を出力されたアドレスに置き換えます。
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### ローカルネットワークを準備する {#prepare-a-local-network}
+
+以下の設定は個々のコード片を実行する場合にのみ必要です。
 
 [ローカルネットワークを生成して起動](/ja/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)してから、受取人の鍵を作成し、サンプルが読み取る値をエクスポートします。生成されたクライアントには、Ed25519 の鍵と、資金の入った XOR 残高があります：
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

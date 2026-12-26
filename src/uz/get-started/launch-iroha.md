@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Iroha 3 ni ishga tushirish {#launch-iroha-3}
@@ -16,30 +16,10 @@ Tarmoqni ishga tushirishning ikki usuli bor:
 
 | Usul | Qachon tanlanadi |
 | --- | --- |
-| [Boshqariladigan tarmoq](#managed-network) | tarmoqni bitta buyruq bilan olmoqchisiz va uning fayllari qayerda turishi muhim emas |
 | [Yaratilgan to‘plam](#_1-generate-a-local-multi-peer-network) | sizga qat’iy portlar, o‘qish oson konfiguratsiyalar va o‘zingiz boshqaradigan skriptlar kerak |
+| [Boshqariladigan tarmoq](#managed-network) | tarmoqni bitta buyruq bilan olmoqchisiz va uning fayllari qayerda turishi muhim emas |
 
 Boshqa sahifalar yaratilgan to‘plamdan foydalanadi, chunki uning yo‘llari va portlari oldindan ma’lum.
-
-## Boshqariladigan tarmoq {#managed-network}
-
-`kagami localnet up` kalitlar va genezisni yaratadi, to‘rtta validatorni ishga tushiradi va to‘rttalasi sinov tranzaksiyasini yakunlaganda ishini tugatadi:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-Chiqishda tarmoqning `account` va `client config` qiymatlari bo‘ladi. Bu yo‘lni `iroha` mijoziga bering:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` shu yo‘lni keyinroq yana chiqaradi. Fayllar loyihangizdan tashqaridagi yopiq katalogda, har bir Git repozitoriysi yoki Musubi ish maydoni uchun alohida omborda saqlanadi. `down` validatorlarni to‘xtatadi va reyestrni saqlab qoladi, shuning uchun keyingi `up` to‘xtagan joyingizdan davom etadi. `kagami localnet reset local` o‘sha reyestrni foydalanishdan chiqaradi, `kagami localnet logs --peer 0 --follow` esa validator jurnalini chiqaradi.
-
-Mahalliy ombor va paketlar registri ham kerak bo‘lgan tarmoqni yaratayotganda `--with-storage` qo‘shing, masalan `kagami localnet up registry --with-storage`.
 
 ## 1. Bir nechta tugunli mahalliy tarmoq yaratish {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ Standart holatda yaratilgan xizmatlar to‘plami quyidagilarni ochadi:
 - Torii xizmatining `8080` dan `8083` gacha bo‘lgan HTTP portlari
 - `./localnet/client.toml` manzilidagi tayyor mijoz konfiguratsiyasi
 
+## 2. Tarmoq ishlayotganini tekshirish {#_2-verify-that-the-network-is-up}
+
+Birinchi tugunda holat so‘nggi nuqtasini tekshiring:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` — reyestr balandligi, `peers` ulangan tugunlar sonini, `queue_size` esa kutayotgan tranzaksiyalar sonini ko‘rsatadi. Validatorlar bo‘sh blok yaratmaydi, shuning uchun bo‘sh turgan tarmoqda balandlikning o‘zgarmasligi normal holat.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Tranzaksiya yuborishdan oldin `Ready` javobini kuting. [Muammolarni bartaraf etish →](/uz/help/overview.md)
+
+Faqat reyestr balandligini o‘qish uchun quyidagidan foydalaning:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+CLI dasturiga darhol to‘plamdagi mijoz konfiguratsiyasini ko‘rsatishingiz mumkin:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+Yangi tarmoqda `universal.universal` domeni allaqachon mavjud. Validatorlar yangi blok bo‘yicha kelishishini tasdiqlash uchun tranzaksiya yuboring:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Buyruq tranzaksiya qo‘llanguncha kutadi, so‘ng uning kvitansiyasini chiqaradi.
+
+::: tip
+CLI darsi davomida tarmoq ishlab tursin. Dars tugagach uni to‘xtating.
+
+[Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha’ni ishga tushirishning boshqa usullari {#other-options}
+
+### Boshqariladigan tarmoq {#managed-network}
+
+`kagami localnet up` kalitlar va genezisni yaratadi, to‘rtta validatorni ishga tushiradi va to‘rttalasi sinov tranzaksiyasini yakunlaganda ishini tugatadi:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+Chiqishda tarmoqning `account` va `client config` qiymatlari bo‘ladi. Bu yo‘lni `iroha` mijoziga bering:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` shu yo‘lni keyinroq yana chiqaradi. Fayllar loyihangizdan tashqaridagi yopiq katalogda, har bir Git repozitoriysi yoki Musubi ish maydoni uchun alohida omborda saqlanadi. `down` validatorlarni to‘xtatadi va reyestrni saqlab qoladi, shuning uchun keyingi `up` to‘xtagan joyingizdan davom etadi. `kagami localnet reset local` o‘sha reyestrni foydalanishdan chiqaradi, `kagami localnet logs --peer 0 --follow` esa validator jurnalini chiqaradi.
+
+Mahalliy ombor va paketlar registri ham kerak bo‘lgan tarmoqni yaratayotganda `--with-storage` qo‘shing, masalan `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 Compose v2 o‘rnatilgan Linux tizimida yordamchi skript e’lon qilingan obrazdan foydalanib, to‘rt validatorli alohida loyihani tayyorlaydi:
@@ -104,38 +148,7 @@ kagami docker \
 
 Konteynerlar `localnet/nodes/` katalogini ulaydi, shuning uchun bu fayllar konteyner foydalanuvchisiga tegishli bo‘lishi kerak. Yordamchi skript buni siz uchun sozlaydi; buyruqni qo‘lda ishlatganda buni o‘zingiz qilishingiz kerak.
 
-## 2. Tarmoq ishlayotganini tekshirish {#_2-verify-that-the-network-is-up}
-
-Birinchi tugunda holat so‘nggi nuqtasini tekshiring:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` — reyestr balandligi, `peers` ulangan tugunlar sonini, `queue_size` esa kutayotgan tranzaksiyalar sonini ko‘rsatadi. Validatorlar bo‘sh blok yaratmaydi, shuning uchun bo‘sh turgan tarmoqda balandlikning o‘zgarmasligi normal holat.
-
-Faqat reyestr balandligini o‘qish uchun quyidagidan foydalaning:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-CLI dasturiga darhol to‘plamdagi mijoz konfiguratsiyasini ko‘rsatishingiz mumkin:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-Yangi tarmoqda `universal.universal` domeni allaqachon mavjud. Validatorlar yangi blok bo‘yicha kelishishini tasdiqlash uchun tranzaksiya yuboring:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-Buyruq tranzaksiya qo‘llanguncha kutadi, so‘ng uning kvitansiyasini chiqaradi.
-
-## 3. Nexus profili {#_3-nexus-profile}
+### Nexus profili {#_3-nexus-profile}
 
 `kagami localnet` bilan yaratilgan mahalliy tarmoq dasturchilar uchun oddiy tarmoqdir. Yo‘laklar va steyk isbotiga asoslangan validatorlar kabi SORA Nexus xatti-harakatini sinash uchun buning o‘rniga Nexus to‘plamini yarating:
 
@@ -147,7 +160,7 @@ U yuqoridagi to‘plam bilan bir xil fayl nomlaridan foydalanadi, shuning uchun 
 
 Manba daraxtidagi `defaults/nexus/config.toml` operatorlar uchun namunadir. Unda siz taqdim etishingiz kerak bo‘lgan kalit fayllari va genezis xeshi ko‘rsatilgan, shuning uchun u o‘z-o‘zidan ishga tushmaydi. Mavjud Nexus tarmog‘i uchun tugun tayyorlashda `kagami wizard` dan foydalaning; [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md) sahifasiga qarang.
 
-## 4. Mahalliy tarmoqni to‘xtatish {#_4-stop-the-local-network}
+## Mahalliy tarmoqni to‘xtatish {#_4-stop-the-local-network}
 
 Konteynersiz yaratilgan mahalliy tarmoq uchun:
 
@@ -164,4 +177,8 @@ docker compose down
 
 Ikkalasi ham reyestrni saqlab qoladi. Tarmoqni avvalgi buyruq bilan qayta ishga tushiring. Bo‘sh reyestrdan boshlash uchun katalogni o‘chiring va yangisini yarating.
 
-Tarmoq ishga tushgach, [Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md) sahifasi bilan davom eting.
+**Boshqariladigan tarmoq**
+
+```bash
+kagami localnet down
+```

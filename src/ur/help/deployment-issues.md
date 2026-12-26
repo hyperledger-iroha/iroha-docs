@@ -1,14 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # ڈیپلائمنٹ کے مسائل کا حل {#troubleshooting-deployment-issues}
 
-یہ سیکشن Iroha 3 کی ڈیپلائمنٹس کے مسائل حل کرنے کے مشورے دیتا ہے۔ اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا تو [Telegram](https://t.me/hyperledgeriroha) پر ہم سے رابطہ کریں۔
+[میرا نوڈ بلاک نہیں بنا رہا](./overview.md#no-blocks) · [رن بُکس](/ur/guide/best-practices/operations.md#runbooks)
 
 ## تیار کردہ آرٹیفیکٹس سے آغاز کریں {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+حتمی کنفیگریشن اور دستیاب جینیسس مواد کی توثیق کرتا ہے، پھر نیٹ ورک ساکٹس کھولے بغیر بند ہو جاتا ہے۔ کنفیگریشن اور جینیسس درست ہوں تو ڈیمن `Ready` پرنٹ کرتا ہے، اور اگر کنفیگریشن درست ہو مگر جینیسس بلاک مقامی طور پر دستیاب نہ ہو تو `Pending`۔ حقیقی آغاز کی طرح، اگر SoraNet ٹرانسپورٹ یا اسٹریمنگ کی شناخت موجود نہ ہو تو پہلے وہ بنائی جاتی ہے۔
+
 پھر یہ چیزیں جانچیں:
 
 - `iroha3d --config <path>` پیئر کی اپنی TOML فائل کی طرف اشارہ کرتا ہے۔
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 جب ڈیمن TOML کی ایک سے زیادہ تہیں پڑھتا ہو تو کنفیگریشن ٹریسنگ استعمال کریں:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## نیا نیٹ ورک کوئی بلاک نہیں بناتا {#new-network-creates-no-blocks}
+
+`blocks` لیجر کی اونچائی ہے، `peers` جڑے ہوئے پیئرز کی گنتی ہے، اور `queue_size` انتظار میں موجود ٹرانزیکشنز کی گنتی ہے۔ ویلیڈیٹرز خالی بلاکس نہیں بناتے، اس لیے غیر مصروف نیٹ ورک پر اونچائی کا ایک ہی رہنا معمول کی بات ہے۔
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 اگر پیئرز جڑ جائیں مگر بلاک کی اونچائی 1 پر رکی رہے تو لاگز میں `this validator key has no safety record for this chain` تلاش کریں۔ نئے نیٹ ورک کے پہلے آغاز پر ہر ویلیڈیٹر کو ایک بار `--sumeragi-assert-fresh-key` کے ساتھ شروع کرنا لازمی ہے:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami کا تیار کردہ اسٹارٹ اسکرپٹ اور Compose فائل یہ فلیگ آپ کے لیے خود دے دیتے ہیں۔
 
 یہ فلیگ ایسے ویلیڈیٹر کے لیے کبھی استعمال نہ کریں جس کا ڈیٹا ضائع ہو چکا ہو۔ ایسا ویلیڈیٹر اس وقت تک کسی چیز پر دستخط نہیں کرتا جب تک چلتے ہوئے پیئرز اس کی کلید دوبارہ ریکارڈ نہ کر لیں۔ `kagami localnet generate` کے بنڈل میں ویلیڈیٹر کو ایک بار اس طرح شروع کرنے کے لیے خالی فائل `nodes/peerN/state/sumeragi-reanchor` بنائیں۔
+
+**تصدیق کریں**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` صرف یہ طے کرنے کے لیے استعمال کریں کہ پروسیس جواب دے رہا ہے یا نہیں۔ ٹریفک قبول کرنے کا فیصلہ `/readyz` سے کریں۔ یہ `Ready` جواب دیتا ہے، یا `503` ایک جملے کے ساتھ جو وجہ بتاتا ہے۔
+
+[ویلیڈیٹر کی بحالی](/ur/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker اور Compose {#docker-and-compose}
 

@@ -1,14 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Байршуулалтын асуудлыг шийдвэрлэх {#troubleshooting-deployment-issues}
 
-Энэ хэсэг Iroha 3-ын байршуулалтын асуудлыг шийдвэрлэх зөвлөмжийг агуулна. Танд тулгарсан асуудлыг энд тайлбарлаагүй бол [Telegram](https://t.me/hyperledgeriroha)-аар бидэнтэй холбогдоно уу.
+[Миний зангилаа блок үүсгэхгүй байна](./overview.md#no-blocks) · [Ажиллагааны журам](/mn/guide/best-practices/operations.md#runbooks)
 
 ## Үүсгэсэн артефактуудаас эхлэх {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Эцсийн байдлаар тодорхойлогдсон тохиргоо болон байгаа генезис материалыг шалгаад, сүлжээний сокет нээлгүй гарна. Тохиргоо, генезис хоёр хүчинтэй бол дэмон `Ready`, тохиргоо хүчинтэй ч генезис блок дотоодод байхгүй бол `Pending` гэж хэвлэнэ. Жинхэнэ эхлүүлэлтийн нэгэн адил SoraNet тээвэрлэлтийн эсвэл урсгал дамжуулалтын таних түлхүүр байхгүй бол эхлээд түүнийг үүсгэнэ.
+
 Дараа нь эдгээрийг шалгана уу:
 
 - `iroha3d --config <path>` тухайн пирийн өөрийнх нь TOML файлыг зааж байгаа эсэх.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 Дэмон нэгээс олон TOML давхарга уншдаг бол тохиргооны мөшгилтийг ашиглана уу:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Шинэ сүлжээ блок үүсгэхгүй байх {#new-network-creates-no-blocks}
+
+`blocks` нь бүртгэлийн өндөр, `peers` нь холбогдсон пирийн тоо, `queue_size` нь хүлээж буй гүйлгээний тоо юм. Баталгаажуулагчид хоосон блок үүсгэдэггүй тул ачаалалгүй сүлжээнд өндөр өөрчлөгдөхгүй байх нь хэвийн.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Пирүүд холбогдож байгаа ч блокийн өндөр 1 дээр хэвээр байвал логоос `this validator key has no safety record for this chain` мэдээллийг хайна уу. Шинэ сүлжээг анх асаахад баталгаажуулагч бүрийг нэг удаа `--sumeragi-assert-fresh-key`-тэй эхлүүлэх ёстой:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami-ийн үүсгэдэг эхлүүлэх скрипт болон Compose файл энэ тугийг автоматаар дамжуулдаг.
 
 Өгөгдлөө алдсан баталгаажуулагчид энэ тугийг хэзээ ч бүү ашигла. Ийм баталгаажуулагч ажиллаж буй пирүүд түлхүүрийг нь дахин бүртгэх хүртэл юунд ч гарын үсэг зурахгүй. `kagami localnet generate`-ийн багцад баталгаажуулагчийг ийм байдлаар нэг удаа эхлүүлэхийн тулд `nodes/peerN/state/sumeragi-reanchor` хоосон файлыг үүсгэнэ үү.
+
+**Шалгах**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez`-г зөвхөн процесс хариулж байгаа эсэхийг тогтооход ашиглана уу. Ачаалал хүлээн авах эсэхэд `/readyz`-г ашиглана уу. Энэ нь `Ready`, эсвэл шалтгааныг нэрлэсэн нэг өгүүлбэртэй `503` хариулна.
+
+[Баталгаажуулагчийг сэргээх](/mn/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker ба Compose {#docker-and-compose}
 

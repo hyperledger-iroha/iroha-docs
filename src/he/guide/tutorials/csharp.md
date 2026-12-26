@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# ו-.NET {#c-and-net}
+
+[ביצוע ההעברה](/he/guide/tutorials/index.md#run-the-transfer)
 
 ה-SDK של C# מחבר יישומי .NET אל Torii. השתמשו בו כדי לקרוא את מצב ספר החשבונות, לבנות עסקאות ולחתום עליהן, להמתין לסופיות ולהזרים אירועים. קוד המקור נמצא בתיקייה `csharp/` של מאגר Iroha.
 
@@ -17,8 +19,10 @@ translation_engine: claude-opus-5-6
 תזדקקו ל-.NET 10 SDK. הקובץ `csharp/global.json` קובע את הגרסה שבה המאגר נבנה. שכפלו את המאגר באותה גרסת קוד כמו הצומת שלכם, ואז בנו את ה-SDK:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## הזרמת אירועים {#stream-events}
 
+::: warning
+הזרם פועל בזמן אמת בלבד. הוא אינו שולח שוב אירועים שקרו לפני שנפתח, ולכן פתחו אותו לפני השליחה, ואחרי התחברות מחדש קראו את הסטטוס או את היסטוריית העסקאות. אירוע מספר לכם מה ראה צומת אחד; כדי לקבוע אם תשלום הצליח, השתמשו ב-`SubmitAndWaitAsync`.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-הזרם פועל בזמן אמת בלבד. הוא אינו שולח שוב אירועים שקרו לפני שנפתח, ולכן פתחו אותו לפני השליחה, ואחרי התחברות מחדש קראו את הסטטוס או את היסטוריית העסקאות. אירוע מספר לכם מה ראה צומת אחד; כדי לקבוע אם תשלום הצליח, השתמשו ב-`SubmitAndWaitAsync`.
 
 `StreamEventsAsync` מחזיר אירועים מכל הסוגים, ו-`StreamProofEventsAsync` מחזיר אירועים של אימות הוכחות.
 

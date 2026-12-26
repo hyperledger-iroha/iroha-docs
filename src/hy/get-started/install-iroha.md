@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 - ըստ ցանկության՝ Docker և Compose v2 Linux-ում՝ կոնտեյներացված տեղային ցանցի համար
 - ըստ ցանկության՝ Python 3.11 կամ ավելի նոր տարբերակ և [ripgrep](https://github.com/BurntSushi/ripgrep)՝ նախագծի մշակմանը մասնակցողների ստուգումների համար
 
-Սկզբնական կոդի տեղային պատճենում գործարկեք `make doctor`-ը՝ բացակայող բաղադրիչների ցանկը և յուրաքանչյուրը տեղադրող հրամանը տեսնելու համար։
-
 ## 2. Աշխատանքային տարածքի կլոնավորում {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Սկզբնական կոդի տեղային պատճենում գործարկեք `make doctor`-ը՝ բացակայող բաղադրիչների ցանկը և յուրաքանչյուրը տեղադրող հրամանը տեսնելու համար։
 
 ## 3. Աշխատանքային տարածքի կառուցում {#_3-build-the-workspace}
 
 Միասին կառուցեք դեմոնը, հրամանի տողի կլիենտը և ցանցի գործիքը, ապա ավելացրեք դրանք ձեր `PATH`-ին՝
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 Պայմանագրերի փաթեթների համար կառուցեք նաև Kotodama-ի գործիքները՝
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 Օպտիմացված երկուական ֆայլերի համար ավելացրեք `--release` և դրա փոխարեն օգտագործեք `target/release`-ը՝
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

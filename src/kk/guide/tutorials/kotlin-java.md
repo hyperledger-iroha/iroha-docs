@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android және Java {#kotlin-android-and-java}
+
+[Аударымды орындау](/kk/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK — JVM және Android қолданбаларына арналған әдепкі клиент құралдары. Ол Iroha репозиторийіндегі `kotlin/` каталогында орналасқан және тасымалданатын кодқа Android тәуелділіктері қосылмауы үшін платформалар бойынша бөлінген.
 
@@ -38,6 +40,7 @@ Android модульдеріне Android SDK және [Құрастыру жән
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### Оқиғаларды ағынмен алу {#stream-events}
 
+::: warning
+Тоқтату үшін `stream.close()` әдісін шақырыңыз. Ағын тек нақты уақытта жұмыс істейді және өткен оқиғаларды қайта жібермейді. Оны транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң транзакция мәртебесін оқыңыз.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Тоқтату үшін `stream.close()` әдісін шақырыңыз. Ағын тек нақты уақытта жұмыс істейді және өткен оқиғаларды қайта жібермейді. Оны транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң транзакция мәртебесін оқыңыз.
 
 ### Қателерді өңдеу {#handle-errors}
 

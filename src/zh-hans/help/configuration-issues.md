@@ -1,16 +1,22 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # 排查配置问题 {#troubleshooting-configuration-issues}
 
-本部分提供 Iroha 3 配置的故障排除提示。首先确保你已[检查密钥](./overview.md#check-the-keys)，因为这是 Iroha 中最常见的问题来源。
+先让守护进程检查配置。它会报告第一个问题，并且不会启动节点：
 
-如果此处没有描述你遇到的问题，通过 [Telegram](https://t.me/hyperledgeriroha) 联系我们。
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+验证解析后的配置和可用的创世材料，然后退出，不绑定网络套接字。配置和创世区块均有效时，守护进程输出 `Ready`；配置有效但本地没有创世区块时，输出 `Pending`。与真正启动时一样，如果缺少 SoraNet 传输身份或流式传输身份，会先创建该身份。
+
+[检查密钥](./overview.md#check-the-keys)
 
 ## Docker Compose 环境中的创世区块已过时 {#outdated-genesis-on-a-docker-compose-setup}
 

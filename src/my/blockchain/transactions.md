@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # ထရန်ဇက်ရှင်များ {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 ဤအဆင့်သည် ဖတ်ရုံသာ ဖြစ်သေးသည်။ ထရန်ဇက်ရှင်တင်ရန် Taira ကွန်ရက်အတွက် လက်မှတ်ပါ Norito ဒေတာအလွှာ၊ ဝန်ဆောင်ခပေးချေမှုနှင့် စမ်းသပ်ငွေထုတ်ပေးသည့်စနစ်မှ ငွေဖြည့်ထားသည့် Taira အကောင့် လိုသည်။
 
-Taira တွင် ဝန်ဆောင်ခပေးရသည့် နမူနာများအတွက် [Taira တွင် စမ်းသပ်ကွန်ရက်သုံး XOR ရယူခြင်း](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ စမ်းသပ်တိုကင်တောင်းရန် အကူပရိုဂရမ်ကို `taira_faucet_claim.py` အဖြစ် သိမ်းပါ။ ထို့နောက် အများသုံး စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်မှတစ်ဆင့် လက်မှတ်ထိုးသူ၏ အကောင့်ကို ဦးစွာ ငွေဖြည့်ပါ:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်၏ ပုစ္ဆာရယူရန် သို့မဟုတ် ငွေတောင်းခံရန် လမ်းကြောင်းက `502` ပြန်ပေးလျှင် ထရန်ဇက်ရှင်ကိုယ်တိုင်တွင် အမှားမရှာမီ ခေတ္တစောင့်ပြီး ထပ်မံကြိုးစားပါ။
+1. [Taira ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ဖန်တီးခြင်း](/my/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [လျှို့ဝှက်ကီးကို ဖော်မပြဘဲ Taira အကောင့် ID တွက်ယူခြင်း](/my/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [စမ်းသပ်ကွန်ရက်သုံး XOR တောင်းခံခြင်း](/my/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 ထို့နောက် ထရန်ဇက်ရှင်ငယ်တစ်ခု တင်သွင်းပါ။ `--fee-payer authority` က လက်မှတ်ထိုးသည့် အကောင့်က ဝန်ဆောင်ခပေးမည်ဟု ဆိုလိုသည်။ CLI က နုဒ်ထံမှ ဝန်ဆောင်ခ ခန့်မှန်းချက်ကို တောင်းယူပြီး ထရန်ဇက်ရှင်ကို လက်မှတ်ထိုးကာ အကျိုးသက်ရောက်သည်အထိ စောင့်သည်။
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI 和 SDK 客户端使用 TOML 配置。仓库在 `defaults/client.toml`
 <<< @/snippets/client.template.toml
 
 :::
+
+## 构建客户端配置 {#build-a-client-configuration}
+
+选择网络并下载起始模板。替换您自己机器上的占位符。与运营商验证链和网络标识符。将私钥保存在单独的文件中。
+
+<ClientTemplate />
 
 ## 核心字段 {#core-fields}
 

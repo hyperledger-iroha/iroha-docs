@@ -1,12 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # C# དང་ .NET {#c-and-net}
+
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK གིས་ .NET གློག་རིམ་ཚུ་ Torii དང་མཐུདཔ་ཨིན། རྩིས་དེབ་ཀྱི་གནས་སྟངས་ལྷག་ནི་ ཚོང་འབྲེལ་བཟོ་སྟེ་མིང་རྟགས་བཀོད་ནི་ མཐའ་བཅད་ཚུན་བསྒུག་ནི་དང་ འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི་ལུ་འདི་ལག་ལེན་འཐབ། འབྱུང་ཁུངས་ཀོཌི་དེ་ Iroha ཀོཌི་མཛོད་ཀྱི་ `csharp/` སྣོད་ཐོ་ནང་ཡོད།
 
@@ -17,8 +19,10 @@ C# SDK གིས་ .NET གློག་རིམ་ཚུ་ Torii དང་མ
 .NET 10 SDK དགོ། `csharp/global.json` གིས་ཀོཌི་མཛོད་བཟོ་སྐྲུན་འབད་སྐབས་ལག་ལེན་འཐབ་མི་ཐོན་རིམ་གཏན་འཁེལ་བཟོཝ་ཨིན། ཁྱོད་ཀྱི་མཐུད་མཚམས་དང་བསྐྱར་བཅོས་གཅིག་པའི་ཀོཌི་མཛོད་འདྲ་བཤུས་འབད་དེ་ SDK བཟོ་སྐྲུན་འབད།
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
 
+::: warning
+རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིན། མ་ཕྱེ་བའི་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་ནི་དེ་གིས་ མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་གནས་ཚད་ཡང་ན་ཚོང་འབྲེལ་གྱི་ལོ་རྒྱུས་ལྷག། འབྱུང་རྐྱེན་ཅིག་གིས་མཐུད་མཚམས་གཅིག་གིས་མཐོང་མི་སྟོནམ་ཨིན། དངུལ་སྤྲོད་འགྲུབ་མ་འགྲུབ་ཐག་བཅད་ནི་ལུ་ `SubmitAndWaitAsync` ལག་ལེན་འཐབ།
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིན། མ་ཕྱེ་བའི་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་ནི་དེ་གིས་ མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་གནས་ཚད་ཡང་ན་ཚོང་འབྲེལ་གྱི་ལོ་རྒྱུས་ལྷག། འབྱུང་རྐྱེན་ཅིག་གིས་མཐུད་མཚམས་གཅིག་གིས་མཐོང་མི་སྟོནམ་ཨིན། དངུལ་སྤྲོད་འགྲུབ་མ་འགྲུབ་ཐག་བཅད་ནི་ལུ་ `SubmitAndWaitAsync` ལག་ལེན་འཐབ།
 
 `StreamEventsAsync` གིས་འབྱུང་རྐྱེན་རིགས་ག་ར་དང་ `StreamProofEventsAsync` གིས་བདེན་ཁུངས་ཞིབ་དཔྱད་ཀྱི་འབྱུང་རྐྱེན་ཚུ་སླར་ལོག་བྱིནམ་ཨིན།
 

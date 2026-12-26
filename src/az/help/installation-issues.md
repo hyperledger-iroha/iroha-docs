@@ -1,14 +1,12 @@
 ---
 translation_locale: az
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Quraşdırma problemlərinin həlli {#troubleshooting-installation-issues}
-
-Bu bölmə Iroha 3-ün quraşdırılmasındakı problemlərin həlli üzrə məsləhətlər verir. Qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
 
 ## Sürətli yoxlamalar {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` uğursuz olarsa, `pnpm refresh:iroha --source /path/to/iroha` əmrini icra etməzdən əvvəl lokal alətlər dəstini düzəldin, çünki yeniləmə cari məlumat modelinin sxemini yaratmaq üçün Kagami-ni çağıra bilər.
+`cargo metadata` əmrinin iş sahəsini JSON formatında qaytardığını yoxlayın.
 
 ## Rust alətlər dəsti ilə bağlı problemlərin həlli {#troubleshooting-rust-toolchain}
 

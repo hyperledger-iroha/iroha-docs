@@ -1,14 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # انٹیگریشن کے مسائل کا حل {#troubleshooting-integration-issues}
 
-یہ سیکشن Iroha 3 کی انٹیگریشن کے مسائل حل کرنے کے مشورے دیتا ہے۔ اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا تو [Telegram](https://t.me/hyperledgeriroha) پر ہم سے رابطہ کریں۔
+[میری ٹرانزیکشن رک گئی ہے](./overview.md#transaction-stuck) · [میرا بیلنس نہیں بدلا](./overview.md#balance-unchanged) · [Taira فاسیٹ کی درخواست ناکام ہو گئی](./overview.md#faucet-failed)
 
 ## کلائنٹ جڑ نہیں پاتا {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 اگر پیئر Docker یا Kubernetes میں چلتا ہے تو ہوسٹ یا سروس کا وہ ایڈریس استعمال کریں جس تک کلائنٹ کا پروسیس پہنچ سکے۔ کنٹینر کے اندر `127.0.0.1` ہوسٹ مشین نہیں ہوتا۔
 
+::: details فوری جانچ · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` صرف یہ طے کرنے کے لیے استعمال کریں کہ پروسیس جواب دے رہا ہے یا نہیں۔ ٹریفک قبول کرنے کا فیصلہ `/readyz` سے کریں۔ یہ `Ready` جواب دیتا ہے، یا `503` ایک جملے کے ساتھ جو وجہ بتاتا ہے۔
+
+:::
+
 عوامی Taira ٹیسٹوں کا آغاز دستخط کے بغیر اینڈ پوائنٹ کی جانچ سے کریں:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 اگر یہ کمانڈز `502`، TLS، DNS یا ٹائم آؤٹ کی خرابیوں کے ساتھ ناکام ہوں تو اکاؤنٹ کی کلیدوں یا ٹرانزیکشن پے لوڈز کی ڈیبگنگ سے پہلے نیٹ ورک کی رسائی ٹھیک کریں یا عوامی ٹیسٹ نیٹ کے اینڈ پوائنٹ کے دستیاب ہونے کا انتظار کریں۔
 
+**تصدیق کریں**
+
+یہ جانچ ایپ کے میزبان پر کریں۔ URL درست کریں، `Ready` کا انتظار کریں اور SDK سے دوبارہ پڑھیں۔
+
 ## ٹرانزیکشنز رد ہو جاتی ہیں {#transactions-are-rejected}
 
 ٹرانزیکشن کی زیادہ تر ناکامیوں کی وجہ شناخت یا اختیار میں عدم مطابقت ہوتی ہے:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - اکاؤنٹ ٹرانزیکشن کی فیس ادا نہیں کر سکتا
 - ڈومین آئی ڈی میں ڈیٹا اسپیس کا حصہ موجود نہیں، جیسے `domain.dataspace`
 
-ایک آزمائشی ٹرانزیکشن بھیجیں۔ ٹرانزیکشن جمع کرانے والی CLI کی ہر کمانڈ کو `--fee-payer` درکار ہوتا ہے۔ ڈیبگ کرتے وقت `--output-format text` استعمال کریں تاکہ خرابیاں پڑھنا آسان ہو:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[ٹرانزیکشنز رد ہو جاتی ہیں](./overview.md#transaction-rejected)
 
 ## کوئریز خالی نتائج دیتی ہیں {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[میرا بیلنس نہیں بدلا](./overview.md#balance-unchanged)
+
 ## ایونٹ یا بلاک اسٹریمز وقت سے پہلے رک جاتی ہیں {#event-or-block-streams-stop-early}
 
 بلاک اور ایونٹ اسٹریم کی مثالیں Torii کے اسٹریمنگ اینڈ پوائنٹس پر انحصار کرتی ہیں۔ تصدیق کریں کہ پیئر اب بھی چل رہا ہے، پھر ٹائم آؤٹ کے ساتھ آزمائیں:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` اس وقت کے بعد پوری سبسکرپشن ختم کر دیتا ہے، چاہے ایونٹس اب بھی آ رہے ہوں۔ `ledger blocks` کو ایسا اکاؤنٹ درکار ہے جس کے پاس `CanReadAllLedgerData` اجازت ہو۔ تیار کردہ مقامی نیٹ ورک کے کلائنٹ کے پاس یہ موجود ہوتی ہے۔
+
+[ایونٹ یا بلاک اسٹریمز وقت سے پہلے رک جاتی ہیں](./overview.md#event-stream)
 
 HTTP انٹیگریشنز کے لیے اپنے اینڈ پوائنٹ پاتھس کا موازنہ [Torii اینڈ پوائنٹس کے موجودہ حوالے](/ur/reference/torii-endpoints.md) سے کریں۔

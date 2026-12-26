@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK — bu `iroha` kreyti. U tugunning o‘zi ishlatadigan ma’lumot turlaridan foydalanadi. Undan Rust ilovasida reyestr holatini o‘qish, tranzaksiyalarni tuzish va imzolash, yakuniylikni kutish hamda hodisalar oqimini o‘qish uchun foydalaning.
 
@@ -23,10 +25,11 @@ Asosiy repozitoriy hozirda quyidagilarni taqdim etadi:
 Ish maydonini klonlang, tarmog‘ingiz ishlayotgan kommitga o‘ting va CLI vositasini yig‘ing. Repozitoriy Rust vositalar to‘plami versiyasini `rust-toolchain.toml` faylida qat’iy belgilaydi:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 So‘ngra [mahalliy tarmoqni tayyorlang](/uz/guide/tutorials/index.md#prepare-a-local-network) va yaratilgan mijoz konfiguratsiyasi bilan uning domenlari ro‘yxatini oling:
@@ -64,7 +67,7 @@ Tarmog‘ingiz ishlatadigan Iroha Git reviziyasini qat’iy belgilang:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+Oqimni tranzaksiyani yuborishdan oldin oching. U faqat jonli uzatiladi: qayta ulanmaydi va o‘tgan hodisalarni qayta yubormaydi. Uzilishdan keyin tranzaksiya holatini o‘qing.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Oqimni tranzaksiyani yuborishdan oldin oching. U faqat jonli uzatiladi: qayta ulanmaydi va o‘tgan hodisalarni qayta yubormaydi. Uzilishdan keyin tranzaksiya holatini o‘qing.
 
 `account.blocks().subscribe(height)` to‘liq bloklarni oqim bilan uzatadi. Hisobga `CanReadAllLedgerData` ruxsati kerak.
 

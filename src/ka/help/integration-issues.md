@@ -1,14 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # ინტეგრაციის პრობლემების აღმოფხვრა {#troubleshooting-integration-issues}
 
-ეს სექცია გთავაზობთ რჩევებს Iroha 3-ის ინტეგრაციის პრობლემების აღმოსაფხვრელად. თუ თქვენი პრობლემა აქ აღწერილი არ არის, დაგვიკავშირდით [Telegram](https://t.me/hyperledgeriroha)-ით.
+[ჩემი ტრანზაქცია გაჩერდა](./overview.md#transaction-stuck) · [ჩემი ბალანსი არ შეცვლილა](./overview.md#balance-unchanged) · [Taira-ს ონკანიდან თანხის მიღება ვერ მოხერხდა](./overview.md#faucet-failed)
 
 ## კლიენტი ვერ უკავშირდება {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 თუ კვანძი Docker-ში ან Kubernetes-ში მუშაობს, გამოიყენეთ ჰოსტის ან სერვისის მისამართი, რომელიც კლიენტის პროცესიდან ხელმისაწვდომია. კონტეინერის შიგნით `127.0.0.1` ჰოსტ კომპიუტერი არ არის.
 
+::: details სწრაფი შემოწმებები · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` მხოლოდ იმის დასადგენად გამოიყენეთ, პასუხობს თუ არა პროცესი. ტრაფიკის მისაღებად გამოიყენეთ `/readyz`. ის პასუხობს `Ready`-ით ან `503`-ით და ერთი წინადადებით, რომელიც მიზეზს ასახელებს.
+
+:::
+
 Taira-ს საჯარო ტესტებისთვის ენდპოინტის ხელმოუწერელი შემოწმებით დაიწყეთ:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 თუ ეს ბრძანებები `502`, TLS, DNS ან ტაიმაუტის შეცდომით სრულდება, ანგარიშის გასაღებების ან ტრანზაქციების შიგთავსის გამართვამდე მოაგვარეთ ქსელის ხელმისაწვდომობა ან დაელოდეთ საჯარო სატესტო ქსელის ენდპოინტს.
 
+**შემოწმება**
+
+შეამოწმეთ აპლიკაციის ჰოსტიდან. შეასწორეთ URL, დაელოდეთ `Ready` პასუხს და კვლავ წაიკითხეთ მონაცემები SDK-ით.
+
 ## ტრანზაქციები უარყოფილია {#transactions-are-rejected}
 
 ტრანზაქციების შეცდომების უმეტესობას იდენტობის ან ავტორიზაციის შეუსაბამობა იწვევს:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - ანგარიშს ტრანზაქციის საკომისიოს გადახდა არ შეუძლია
 - დომენის ID-ში მონაცემთა სივრცე არ არის მითითებული, მაგალითად `domain.dataspace`
 
-გაგზავნეთ სატესტო ტრანზაქცია. CLI-ს ყოველ ბრძანებას, რომელიც ტრანზაქციას აგზავნის, `--fee-payer` სჭირდება. გამართვისას გამოიყენეთ `--output-format text`, რათა შეცდომები უფრო ადვილად იკითხებოდეს:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[ტრანზაქციები უარყოფილია](./overview.md#transaction-rejected)
 
 ## მოთხოვნები ცარიელ შედეგს აბრუნებს {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[ჩემი ბალანსი არ შეცვლილა](./overview.md#balance-unchanged)
+
 ## მოვლენების ან ბლოკების ნაკადი ნაადრევად წყდება {#event-or-block-streams-stop-early}
 
 ბლოკებისა და მოვლენების ნაკადების მაგალითები Torii-ს ნაკადურ ენდპოინტებს ეყრდნობა. დარწმუნდით, რომ კვანძი კვლავ მუშაობს, შემდეგ კი ტაიმაუტით გამოსცადეთ:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` ამ დროის გასვლის შემდეგ მთელ გამოწერას ასრულებს, მაშინაც კი, თუ მოვლენები ჯერ კიდევ მოდის. `ledger blocks`-ს სჭირდება ანგარიში, რომელსაც `CanReadAllLedgerData` უფლება აქვს. ლოკალური ქსელის გენერირებულ კლიენტს ეს უფლება აქვს.
+
+[მოვლენების ან ბლოკების ნაკადი ნაადრევად წყდება](./overview.md#event-stream)
 
 HTTP ინტეგრაციებისთვის შეადარეთ თქვენი ენდპოინტების გზები [Torii-ს ენდპოინტების](/ka/reference/torii-endpoints.md) მიმდინარე ცნობარს.

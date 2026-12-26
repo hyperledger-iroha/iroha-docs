@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,29 +48,91 @@ Har bir SDK sahifasida bir xil kichik dasturdan foydalaniladi:
 2. Tugun holatini va hisob balanslarini o‘qing.
 3. Aktivning bir birligini o‘tkazing.
 4. Tranzaksiya `Applied` holatiga o‘tguncha kuting.
-5. Tranzaksiya hodisalarini kuzating.
+5. Yangi oluvchining balansida `1 XOR` borligini tekshiring.
 
 Tranzaksiyada u qaysi tarmoq uchun ekani ko‘rsatiladi, shuning uchun mijozga so‘nggi nuqtadan tashqari uchta qiymat kerak: tarmoq identifikatori, maxfiy kalit va shu kalit boshqaradigan hisob. Tarmoq identifikatori — tarmoq genezis blokining xeshi. U mijoz konfiguratsiyasidagi `chain` UUID qiymati emas.
 
+### O‘tkazmani bajarish {#run-the-transfer}
+
+Avval SDK ni yig‘ing. JavaScript uchun repozitoriyning toza nusxasidan foydalaning, shunda mahalliy komponentni yig‘ishda manba kodining o‘zgartirilmagan holati qayd etiladi. CLI ishlatsangiz, SDK bosqichini o‘tkazib yuboring.
+
+[Yaratilgan tarmoqni](/uz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ishga tushiring. Arxivni Iroha repozitoriysining ildiz papkasiga saqlang.
+
+[Loyihalarni manba kodi bilan yuklab olish](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Python 3.11 yoki undan yangi versiya bilan bitta varaqdagi buyruqlarni bajaring. Har safar yangi oluvchiga `1 XOR` yuboriladi.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Oxirgi ikki qatorni tekshiring. Balansni alohida tekshirish uchun `<RECIPIENT>` o‘rniga chiqarilgan manzilni qo‘ying.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Mahalliy tarmoqni tayyorlash {#prepare-a-local-network}
+
+Quyidagi sozlash faqat alohida kod parchalarini ishga tushirish uchun kerak.
 
 [Mahalliy tarmoqni yarating va ishga tushiring](/uz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), so‘ngra oluvchi kalitini yarating va misollar o‘qiydigan qiymatlarni eksport qiling. Yaratilgan mijozda Ed25519 kaliti va mablag‘ kiritilgan XOR balansi bor:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

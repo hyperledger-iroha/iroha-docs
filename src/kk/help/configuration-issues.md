@@ -1,16 +1,22 @@
 ---
 translation_locale: kk
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Конфигурация ақауларын жою {#troubleshooting-configuration-issues}
 
-Бұл бөлімде Iroha 3 конфигурациясының ақауларын жоюға арналған кеңестер берілген. Алдымен [кілттерді тексергеніңізге](./overview.md#check-the-keys) көз жеткізіңіз, себебі Iroha жүйесіндегі мәселелердің ең жиі себебі осы.
+Алдымен демон конфигурацияны тексерсін. Ол бірінші мәселені хабарлайды және түйінді іске қоспайды:
 
-Кездескен мәселе мұнда сипатталмаған болса, бізге [Telegram](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Анықталған конфигурацияны және қолжетімді генезис материалдарын тексеріп, желілік сокеттерді ашпай шығады. Конфигурация мен генезис жарамды болса, демон `Ready` деп, ал конфигурация жарамды, бірақ генезис блогы жергілікті қолжетімді болмаса, `Pending` деп шығарады. Нақты іске қосудағыдай, SoraNet тасымалының немесе ағынмен таратудың жетіспейтін сәйкестігі алдымен жасалады.
+
+[Кілттерді тексеру](./overview.md#check-the-keys)
 
 ## Docker Compose ортасындағы ескірген генезис {#outdated-genesis-on-a-docker-compose-setup}
 

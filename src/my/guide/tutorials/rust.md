@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # Rust {#rust}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK သည် `iroha` ခရိတ်ဖြစ်သည်။ နုဒ်ကိုယ်တိုင် သုံးသည့် ဒေတာအမျိုးအစားများကိုပင် သုံးသည်။ Rust အက်ပ်မှ လယ်ဂျာအခြေအနေကို ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်နှင့် ဖြစ်ရပ်များကို ဆက်တိုက်ရယူရန် သုံးပါ။
 
@@ -23,10 +25,11 @@ Rust SDK သည် `iroha` ခရိတ်ဖြစ်သည်။ နုဒ်�
 အလုပ်နေရာကို ပုံတူကူးယူပြီး သင့်ကွန်ရက်သုံးနေသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းအတိုင်း မူရင်းကုဒ်ကို ရယူကာ CLI ကို တည်ဆောက်ပါ။ ကုဒ်သိုလှောင်ရာတွင် Rust ကိရိယာအစုံ၏ ဗားရှင်းကို `rust-toolchain.toml` ၌ အတိအကျ သတ်မှတ်ထားသည်။
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 ထို့နောက် [စက်တွင်းကွန်ရက် ပြင်ဆင်ပါ](/my/guide/tutorials/index.md#prepare-a-local-network)။ ထုတ်လုပ်ပေးထားသည့် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ဖြင့် ထိုကွန်ရက်ရှိ ဒိုမိန်းများကို စာရင်းထုတ်ပါ။
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပါ။ လက်ရှိဖြစ်ရပ်များကိုသာ ရရှိသည်။ အလိုအလျောက် ပြန်မချိတ်ဆက်သလို ယခင်ဖြစ်ရပ်များကိုလည်း ပြန်မပို့ပါ။ ချိတ်ဆက်မှု ပြတ်တောက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပါ။ လက်ရှိဖြစ်ရပ်များကိုသာ ရရှိသည်။ အလိုအလျောက် ပြန်မချိတ်ဆက်သလို ယခင်ဖြစ်ရပ်များကိုလည်း ပြန်မပို့ပါ။ ချိတ်ဆက်မှု ပြတ်တောက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
 
 `account.blocks().subscribe(height)` ဖြင့် ဘလောက်အပြည့်အစုံများကို ဆက်တိုက်ရယူသည်။ အကောင့်တွင် `CanReadAllLedgerData` ခွင့်ပြုချက် လိုအပ်သည်။
 

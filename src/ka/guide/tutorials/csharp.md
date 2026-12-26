@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# და .NET {#c-and-net}
+
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK .NET აპლიკაციებს Torii-ს უკავშირებს. გამოიყენეთ ის რეესტრის მდგომარეობის წასაკითხად, ტრანზაქციების ასაგებად და ხელმოსაწერად, ფინალურობის დასალოდებლად და მოვლენების ნაკადის მისაღებად. საწყისი კოდი Iroha რეპოზიტორიის `csharp/` დირექტორიაშია.
 
@@ -17,8 +19,10 @@ C# SDK .NET აპლიკაციებს Torii-ს უკავშირე
 დაგჭირდებათ .NET 10 SDK. რეპოზიტორიის ასაწყობ ვერსიას `csharp/global.json` აფიქსირებს. რეპოზიტორია თქვენი კვანძის რევიზიაზე დააკლონირეთ, შემდეგ კი SDK ააწყვეთ:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## მოვლენების ნაკადის მიღება {#stream-events}
 
+::: warning
+ნაკადი მხოლოდ რეალურ დროში მუშაობს. ის არ იმეორებს მოვლენებს, რომლებიც მის გახსნამდე მოხდა, ამიტომ გახსენით გაგზავნამდე და ხელახლა დაკავშირების შემდეგ წაიკითხეთ სტატუსი ან ტრანზაქციების ისტორია. მოვლენა გეუბნებათ, რა დაინახა ერთმა კვანძმა; იმის დასადგენად, წარმატებით შესრულდა თუ არა გადახდა, გამოიყენეთ `SubmitAndWaitAsync`.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-ნაკადი მხოლოდ რეალურ დროში მუშაობს. ის არ იმეორებს მოვლენებს, რომლებიც მის გახსნამდე მოხდა, ამიტომ გახსენით გაგზავნამდე და ხელახლა დაკავშირების შემდეგ წაიკითხეთ სტატუსი ან ტრანზაქციების ისტორია. მოვლენა გეუბნებათ, რა დაინახა ერთმა კვანძმა; იმის დასადგენად, წარმატებით შესრულდა თუ არა გადახდა, გამოიყენეთ `SubmitAndWaitAsync`.
 
 `StreamEventsAsync` მოვლენის ყველა ტიპს აბრუნებს, `StreamProofEventsAsync` კი — მტკიცებულების შემოწმების მოვლენებს.
 

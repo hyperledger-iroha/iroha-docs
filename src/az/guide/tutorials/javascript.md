@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # JavaScript və TypeScript {#javascript-and-typescript}
+
+[Köçürməni icra edin](/az/guide/tutorials/index.md#run-the-transfer)
 
 Cari JavaScript SDK-sı Iroha mənbə kodundakı `@iroha/iroha-js` paketidir. Ondan Node.js mühitində reyestrin vəziyyətini oxumaq, tranzaksiyaları qurmaq və imzalamaq, yekunluğu gözləmək, hadisələri axınla oxumaq və Kotodama müqavilələrini kompilyasiya etmək üçün istifadə edin. Brauzer tətbiqləri Torii-dən oxumaq və pulqabını qoşmaq üçün onun modullarının daha kiçik dəstindən istifadə edir.
 
@@ -15,8 +17,10 @@ Cari JavaScript SDK-sı Iroha mənbə kodundakı `@iroha/iroha-js` paketidir. On
 Paket hazırda ictimai npm reyestrində mövcud deyil. Onu hədəf qovşağınızla eyni, bərkidilmiş Iroha mənbə reviziyasından yığın:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### Hadisələrin axınla oxunması {#stream-events}
 
+::: warning
+Axın yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-Axın yalnız canlıdır və keçmiş hadisələri təkrar göndərmir. Onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə tranzaksiyanın statusunu oxuyun.
 
 ### Xətaların emalı {#handle-errors}
 

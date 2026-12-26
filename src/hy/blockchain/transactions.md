@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Գործարքներ {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 Սա դեռ միայն ընթերցում է։ Գործարք ուղարկելու համար անհրաժեշտ են Taira ցանցի համար ստորագրված Norito ծրար, միջնորդավճարի վճարում և ֆոսեթից համալրված Taira հաշիվ։
 
-Taira-ում միջնորդավճար պահանջող օրինակների համար [Փորձարկման XOR-ի ստացում Taira-ում](/hy/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) էջի ֆոսեթի օժանդակ սկրիպտը պահպանեք որպես `taira_faucet_claim.py`, ապա նախ ստորագրողին ֆինանսավորեք հանրային ֆոսեթով՝
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Եթե ֆոսեթի խնդրի կամ ստացման հայտի երթուղին վերադարձնում է `502`, սպասեք և կրկնեք, նախքան բուն գործարքը վրիպազերծելը։
+1. [Taira կլիենտի կազմաձևման ստեղծում](/hy/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Taira հաշվի ID-ի ստացում՝ առանց գաղտնիքը տպելու](/hy/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Փորձարկման XOR-ի ստացում](/hy/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Այնուհետև ուղարկեք փոքր գործարք։ `--fee-payer authority`-ն նշանակում է, որ միջնորդավճարը վճարում է ստորագրող հաշիվը։ CLI-ն հանգույցից ստանում է միջնորդավճարի գնահատումը, ստորագրում է գործարքը և սպասում, մինչև այն կիրառվի՝
 

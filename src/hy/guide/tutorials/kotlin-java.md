@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin, Android և Java {#kotlin-android-and-java}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK-ն JVM և Android հավելվածների լռելյայն կլիենտային հավաքածուն է։ Այն գտնվում է Iroha-ի պահոցի `kotlin/` գրացուցակում և բաժանված է ըստ հարթակների, որպեսզի փոխադրելի կոդը Android-ից կախվածություններ չունենա։
 
@@ -38,6 +40,7 @@ Android-ի մոդուլներին անհրաժեշտ են նաև Android SDK-ն 
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
@@ -192,6 +195,10 @@ println(status)
 
 ### Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+Կանգնեցնելու համար կանչեք `stream.close()`։ Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չի ուղարկում։ Այն բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +215,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Կանգնեցնելու համար կանչեք `stream.close()`։ Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չի ուղարկում։ Այն բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
 
 ### Սխալների մշակում {#handle-errors}
 

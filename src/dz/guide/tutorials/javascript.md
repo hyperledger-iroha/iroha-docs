@@ -1,12 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # JavaScript དང་ TypeScript {#javascript-and-typescript}
+
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
 ད་ལྟོའི་ JavaScript SDK དེ་ Iroha འབྱུང་ཁུངས་སྡོང་རིམ་ནང་གི་ `@iroha/iroha-js` ཐུམ་སྒྲིལ་ཨིན། Node.js ནང་ལས་འདི་ལག་ལེན་འཐབ་སྟེ་རྩིས་དེབ་ཀྱི་གནས་སྟངས་ལྷག་ ཚོང་འབྲེལ་བཟོ་སྟེ་མིང་རྟགས་བཀོད་ མཐའ་བཅད་ཚུན་བསྒུག་ འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི་དང་ Kotodama གན་རྒྱ་ཚུ་ཕྱོགས་སྒྲིག་འབད། བརྡ་འཚོལ་གློག་རིམ་ཚུ་གིས་ Torii ལས་ལྷག་ནི་དང་དངུལ་ཁུག་མཐུད་ནི་ལུ་དེ་གི་སྡེ་ཕྲན་ཉུང་སུ་ཅིག་ལག་ལེན་འཐབ་ཨིན།
 
@@ -15,8 +17,10 @@ translation_engine: gpt-6.3-astra
 ད་ལྟོ་ཐུམ་སྒྲིལ་འདི་མི་མང་གི་ npm ཐོ་མཛོད་ལས་མི་ཐོབ། ཁྱོད་ཀྱིས་དམིགས་མི་མཐུད་མཚམས་དང་ཅོག་འཐདཔ་སྦེ་ གཏན་འཇགས་བཟོ་ཡོད་པའི་ Iroha འབྱུང་ཁུངས་ཀོཌི་གི་ཐོན་རིམ་དེ་རང་ལས་བཟོ་སྐྲུན་འབད:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
 
+::: warning
+རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
 
 ### འཛོལ་བ་སེལ་ནི {#handle-errors}
 

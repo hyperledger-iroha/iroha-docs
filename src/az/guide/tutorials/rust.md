@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[Köçürməni icra edin](/az/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK-sı `iroha` crate-idir. O, qovşağın özü ilə eyni məlumat tiplərindən istifadə edir. Ondan Rust tətbiqindən reyestrin vəziyyətini oxumaq, tranzaksiyaları qurmaq və imzalamaq, yekunluğu gözləmək və hadisələri axınla oxumaq üçün istifadə edin.
 
@@ -23,10 +25,11 @@ Rust SDK-sı `iroha` crate-idir. O, qovşağın özü ilə eyni məlumat tiplər
 İş sahəsini klonlayın, şəbəkənizin işlətdiyi kommitə keçin və CLI-ni yığın. Repozitoriya öz Rust alətlər dəstini `rust-toolchain.toml` faylında bərkidir:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Sonra [lokal şəbəkə hazırlayın](/az/guide/tutorials/index.md#prepare-a-local-network) və yaradılmış müştəri konfiqurasiyası ilə onun domenlərini sadalayın:
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Hadisələrin axınla oxunması {#stream-events}
 
+::: warning
+Axını tranzaksiyanı göndərməzdən əvvəl açın. O, yalnız canlıdır: yenidən qoşulmur və keçmiş hadisələri təkrar göndərmir. Kəsilmədən sonra tranzaksiyanın statusunu oxuyun.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Axını tranzaksiyanı göndərməzdən əvvəl açın. O, yalnız canlıdır: yenidən qoşulmur və keçmiş hadisələri təkrar göndərmir. Kəsilmədən sonra tranzaksiyanın statusunu oxuyun.
 
 `account.blocks().subscribe(height)` tam blokları axınla göndərir. Hesaba `CanReadAllLedgerData` icazəsi lazımdır.
 

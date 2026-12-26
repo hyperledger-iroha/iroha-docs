@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 是一個區塊鏈平台，用於註冊帳戶與資產、在明確的權
 
 ## 快速入門 {#quickstart}
 
-如果您是從零開始，請依序閱讀以下頁面：
+選擇您想要的結果。您可以在瀏覽器中啟動並稍後安裝工具。
+
+<StartPaths />
+
+### 為您自己的網路安裝工具 {#install-the-tools-for-your-own-network}
 
 1. [安裝 Iroha 3](/zh-hant/get-started/install-iroha.md)
 2. [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)
 3. [透過 CLI 操作 Iroha 3](/zh-hant/get-started/operate-iroha-via-cli.md)
-4. [連線至 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
-5. [為私有資料空間贊助費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
 
 接著透過[實作範例](/zh-hant/cookbook/)取得簡短且可驗證的範例，涵蓋資產、NFT、權限、觸發器、多重簽章、合約與錢包。
+
+- [建立一個應用程式](/zh-hant/guide/applications.md)
+- [故障排除](/zh-hant/help/overview.md)
+
+### 選購網路功能 {#optional-network-features}
+
+- [連線至 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
+- [為私有資料空間贊助費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

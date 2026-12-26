@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 бол данс, хөрөнгө бүртгэх, тэдгээрийг т�
 
 ## Түргэн эхлэл {#quickstart}
 
-Эхнээс нь эхэлж байгаа бол эдгээр хуудсыг дарааллаар нь үзнэ үү:
+Хүссэн үр дүнгээ сонго. Та хөтчөөс эхэлж, дараа нь хэрэгслүүдийг суулгаж болно.
+
+<StartPaths />
+
+### Өөрийн сүлжээний хэрэгслүүдийг суулгана уу {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 суулгах](/mn/get-started/install-iroha.md)
 2. [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md)
 3. [Iroha 3-ыг CLI-аар ажиллуулах](/mn/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
-5. [Хувийн өгөгдлийн орон зайн хураамжийг спонсорлох](/mn/get-started/private-dataspace-fee-sponsor.md)
 
 Дараа нь богино, шалгаж болох жоруудыг [жорын эмхэтгэл](/mn/cookbook/)-ээс үзнэ үү: хөрөнгө, NFT, зөвшөөрөл, триггер, олон гарын үсэг, гэрээ, хэтэвч.
+
+- [Аппликейшн үүсгэх](/mn/guide/applications.md)
+- [Алдааг олж засварлах](/mn/help/overview.md)
+
+### Нэмэлт сүлжээний онцлогууд {#optional-network-features}
+
+- [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
+- [Хувийн өгөгдлийн орон зайн хураамжийг спонсорлох](/mn/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: ka
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Iroha 3-ის გაშვება {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 | გზა | როდის აირჩიოთ |
 | --- | --- |
-| [მართული ქსელი](#managed-network) | გსურთ ქსელი ერთი ბრძანებით და მნიშვნელობა არ აქვს, სად ინახება მისი ფაილები |
 | [გენერირებული ნაკრები](#_1-generate-a-local-multi-peer-network) | გსურთ ფიქსირებული პორტები, წაკითხვადი კონფიგურაციები და თქვენს კონტროლქვეშ მყოფი სკრიპტები |
+| [მართული ქსელი](#managed-network) | გსურთ ქსელი ერთი ბრძანებით და მნიშვნელობა არ აქვს, სად ინახება მისი ფაილები |
 
 დანარჩენი გვერდები გენერირებულ ნაკრებს იყენებს, რადგან მისი გზები და პორტები წინასწარ ცნობილია.
-
-## მართული ქსელი {#managed-network}
-
-`kagami localnet up` ქმნის გასაღებებსა და გენეზისს, უშვებს ოთხ ვალიდატორს და სრულდება მაშინ, როცა ოთხივე დააფიქსირებს სატესტო ტრანზაქციას:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-გამოტანილ ტექსტში მითითებულია ქსელის `account` და `client config`. ეს გზა გადაეცით `iroha` კლიენტს:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` იმავე გზას მოგვიანებით ხელახლა ბეჭდავს. ფაილები თქვენი პროექტის გარეთ, დახურულ დირექტორიაში ინახება: თითო საცავი Git-ის ყოველი რეპოზიტორიისთვის ან Musubi-ს ყოველი სამუშაო სივრცისთვის. `down` აჩერებს ვალიდატორებს და რეესტრს ინარჩუნებს, ამიტომ მომდევნო `up` იქიდან აგრძელებს, სადაც გაჩერდით. `kagami localnet reset local` ამ რეესტრს ხმარებიდან იღებს, `kagami localnet logs --peer 0 --follow` კი ვალიდატორის ჟურნალს ბეჭდავს.
-
-დაამატეთ `--with-storage`, თუ ქმნით ქსელს, რომელსაც ლოკალური საცავი და პაკეტების რეგისტრიც სჭირდება, მაგალითად `kagami localnet up registry --with-storage`.
 
 ## 1. ლოკალური ქსელის გენერირება რამდენიმე კვანძით {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - Torii-ს HTTP პორტებს `8080`-დან `8083`-მდე
 - კლიენტის მზა კონფიგურაციას ფაილში `./localnet/client.toml`
 
+## 2. ქსელის მუშაობის შემოწმება {#_2-verify-that-the-network-is-up}
+
+შეამოწმეთ სტატუსის ენდპოინტი პირველ კვანძზე:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` რეესტრის სიმაღლეა, `peers` დაკავშირებულ კვანძებს ითვლის, `queue_size` კი — მომლოდინე ტრანზაქციებს. ვალიდატორები ცარიელ ბლოკებს არ ქმნიან, ამიტომ უმოქმედო ქსელში უცვლელი სიმაღლე ნორმალურია.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+ტრანზაქციის გაგზავნამდე დაელოდეთ პასუხს `Ready`. [პრობლემების აღმოფხვრა →](/ka/help/overview.md)
+
+მხოლოდ რეესტრის სიმაღლის წასაკითხად გამოიყენეთ:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+CLI-ს მაშინვე შეგიძლიათ მიუთითოთ კლიენტის თანდართული კონფიგურაცია:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+ახალი ქსელი უკვე შეიცავს დომენს `universal.universal`. გააგზავნეთ ტრანზაქცია, რომ დარწმუნდეთ, რომ ვალიდატორები ახალ ბლოკზე თანხმდებიან:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ბრძანება ტრანზაქციის შესრულებას ელოდება, შემდეგ კი მის ქვითარს ბეჭდავს.
+
+::: tip
+CLI-ის გაკვეთილის განმავლობაში ქსელი ჩართული დატოვეთ. დასრულების შემდეგ გააჩერეთ.
+
+[Iroha 3-ის მართვა CLI-ით](/ka/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha-ს გაშვების სხვა გზები {#other-options}
+
+### მართული ქსელი {#managed-network}
+
+`kagami localnet up` ქმნის გასაღებებსა და გენეზისს, უშვებს ოთხ ვალიდატორს და სრულდება მაშინ, როცა ოთხივე დააფიქსირებს სატესტო ტრანზაქციას:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+გამოტანილ ტექსტში მითითებულია ქსელის `account` და `client config`. ეს გზა გადაეცით `iroha` კლიენტს:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` იმავე გზას მოგვიანებით ხელახლა ბეჭდავს. ფაილები თქვენი პროექტის გარეთ, დახურულ დირექტორიაში ინახება: თითო საცავი Git-ის ყოველი რეპოზიტორიისთვის ან Musubi-ს ყოველი სამუშაო სივრცისთვის. `down` აჩერებს ვალიდატორებს და რეესტრს ინარჩუნებს, ამიტომ მომდევნო `up` იქიდან აგრძელებს, სადაც გაჩერდით. `kagami localnet reset local` ამ რეესტრს ხმარებიდან იღებს, `kagami localnet logs --peer 0 --follow` კი ვალიდატორის ჟურნალს ბეჭდავს.
+
+დაამატეთ `--with-storage`, თუ ქმნით ქსელს, რომელსაც ლოკალური საცავი და პაკეტების რეგისტრიც სჭირდება, მაგალითად `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 Linux-ზე, Compose v2-ით, დამხმარე სკრიპტი გამოქვეყნებული იმიჯის საფუძველზე ოთხი ვალიდატორისგან შემდგარ ცალკე პროექტს ამზადებს:
@@ -104,38 +148,7 @@ kagami docker \
 
 კონტეინერებში მონტირდება `localnet/nodes/`, ამიტომ ამ ფაილების მფლობელი კონტეინერის მომხმარებელი უნდა იყოს. დამხმარე სკრიპტი ამას თქვენ ნაცვლად აკეთებს; ხელით შესრულებული ბრძანების შემთხვევაში ეს თავად უნდა გააკეთოთ.
 
-## 2. ქსელის მუშაობის შემოწმება {#_2-verify-that-the-network-is-up}
-
-შეამოწმეთ სტატუსის ენდპოინტი პირველ კვანძზე:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` რეესტრის სიმაღლეა, `peers` დაკავშირებულ კვანძებს ითვლის, `queue_size` კი — მომლოდინე ტრანზაქციებს. ვალიდატორები ცარიელ ბლოკებს არ ქმნიან, ამიტომ უმოქმედო ქსელში უცვლელი სიმაღლე ნორმალურია.
-
-მხოლოდ რეესტრის სიმაღლის წასაკითხად გამოიყენეთ:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-CLI-ს მაშინვე შეგიძლიათ მიუთითოთ კლიენტის თანდართული კონფიგურაცია:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-ახალი ქსელი უკვე შეიცავს დომენს `universal.universal`. გააგზავნეთ ტრანზაქცია, რომ დარწმუნდეთ, რომ ვალიდატორები ახალ ბლოკზე თანხმდებიან:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-ბრძანება ტრანზაქციის შესრულებას ელოდება, შემდეგ კი მის ქვითარს ბეჭდავს.
-
-## 3. Nexus პროფილი {#_3-nexus-profile}
+### Nexus პროფილი {#_3-nexus-profile}
 
 `kagami localnet`-ით შექმნილი ლოკალური ქსელი დეველოპერის ჩვეულებრივი ქსელია. SORA Nexus-ის ქცევის შესამოწმებლად, მაგალითად მისი ზოლებისა და სტეიკზე დაფუძნებული ვალიდატორების, დააგენერირეთ Nexus ნაკრები:
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 საწყისი კოდის ხეში არსებული `defaults/nexus/config.toml` ოპერატორებისთვის განკუთვნილი მაგალითია. ის ასახელებს გასაღებების ფაილებსა და გენეზისის ჰეშს, რომლებიც თქვენ უნდა მიუთითოთ, ამიტომ დამოუკიდებლად არ ეშვება. არსებული Nexus ქსელისთვის კვანძის მოსამზადებლად გამოიყენეთ `kagami wizard`; იხილეთ [SORA Nexus-ის მონაცემთა სივრცეებთან დაკავშირება](/ka/get-started/sora-nexus-dataspaces.md).
 
-## 4. ლოკალური ქსელის გაჩერება {#_4-stop-the-local-network}
+## ლოკალური ქსელის გაჩერება {#_4-stop-the-local-network}
 
 კონტეინერების გარეშე გაშვებული გენერირებული ლოკალური ქსელისთვის:
 
@@ -164,4 +177,8 @@ docker compose down
 
 ორივე ბრძანება რეესტრს ინარჩუნებს. ქსელი ხელახლა იმავე ბრძანებით გაუშვით, რომლითაც მანამდე. ცარიელი რეესტრით დასაწყებად წაშალეთ დირექტორია და ახალი დააგენერირეთ.
 
-როცა ქსელი ამუშავდება, განაგრძეთ გვერდით [Iroha 3-ის მართვა CLI-ით](/ka/get-started/operate-iroha-via-cli.md).
+**მართული ქსელი**
+
+```bash
+kagami localnet down
+```

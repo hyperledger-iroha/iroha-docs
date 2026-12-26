@@ -1,14 +1,41 @@
 ---
 translation_locale: ar
 translation_source: /help/index.md
-translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
+translation_source_hash: 619b5573f9425c5730ba5a613d08c6aaeee59f543d0958df3a05cb3af45555db
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # الحصول على الدعم {#receive-support}
 
-من حين إلى آخر، قد تكون لديك أسئلة عن Iroha تود مناقشتها مع الآخرين بالتفصيل. وهناك ثلاث طرق للتواصل السريع مع مجتمعنا: Telegram وDiscord وGitHub.
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
+
+- [هل وصلت دفعتي؟](/ar/get-started/using-iroha.md#did-my-payment-arrive)
+- [معاملتي عالقة](./overview.md#transaction-stuck)
+- [رفض المعاملات](./overview.md#transaction-rejected)
+- [لم يتغير رصيدي](./overview.md#balance-unchanged)
+- [يتعذر اتصال SDK](./overview.md#sdk-connection)
+- [فشل طلب الرصيد من صنبور Taira](./overview.md#faucet-failed)
+- [توقف بث الأحداث أو الكتل مبكرًا](./overview.md#event-stream)
+- [عقدتي لا تنتج كتلًا](./overview.md#no-blocks)
+
+[مشكلات التثبيت](./installation-issues.md) · [مشكلات الإعدادات](./configuration-issues.md) · [مشكلات النشر](./deployment-issues.md) · [مشكلات التكامل](./integration-issues.md)
+
+## أدلة إجراءات التشغيل {#runbooks}
+
+- [توقف الإجماع](/ar/guide/best-practices/operations.md#stalled-consensus)
+- [خدمة Torii بطيئة أو غير متاحة](/ar/guide/best-practices/operations.md#torii-degraded)
+- [تشبّع قائمة الانتظار](/ar/guide/best-practices/operations.md#queue-saturation)
+- [استعادة مدقّق](/ar/guide/best-practices/operations.md#validator-recovery)
+- [استعادة نسخة احتياطية](/ar/guide/best-practices/operations.md#restore-backup)
+
+## الحصول على الدعم · Telegram, Discord, GitHub {#community}
+
+إذا استمرت المشكلة، أبلغ عن الشبكة والوقت بتوقيت UTC والإصدار والنتيجة المتوقعة ورسالة الخطأ بعد حذف البيانات الحساسة. لا تشارك المفاتيح أو الرموز المميزة أو ملفات الإعداد.
+
+```bash
+iroha tools version
+```
 
 يستخدم المجتمع [Telegram](https://t.me/hyperledgeriroha) و[LF Decentralized Trust Discord](https://discord.gg/hyperledger) للتواصل. استخدم القناة `iroha` لأسئلة المشروع.
 

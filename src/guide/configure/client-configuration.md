@@ -10,6 +10,12 @@ matching `client.toml` into their output directory.
 
 :::
 
+## Build a client configuration
+
+Choose a network and download a starting template. Replace placeholders on your own machine. Verify the chain and network identifiers with the operator. Keep the private key in a separate file.
+
+<ClientTemplate />
+
 ## Core Fields
 
 At minimum, a client configuration identifies the chain, the network, the Torii

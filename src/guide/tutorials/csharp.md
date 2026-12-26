@@ -1,5 +1,7 @@
 # C# and .NET
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The C# SDK connects .NET applications to Torii. Use it to read ledger state,
 build and sign transactions, wait for finality, and stream events. The source is
 in the `csharp/` directory of the Iroha repository.
@@ -15,8 +17,10 @@ repository is built with. Clone the repository at the same revision as your
 node, then build the SDK:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -197,6 +201,13 @@ Use the [CLI](/get-started/operate-iroha-via-cli.md) or another SDK for those.
 
 ## Stream Events
 
+::: warning
+The stream is live only. It does not replay events that happened before it
+opened, so open it before you submit, and read the status or the transaction
+history after a reconnect. An event tells you what one node saw; use
+`SubmitAndWaitAsync` to decide whether a payment succeeded.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -212,11 +223,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-The stream is live only. It does not replay events that happened before it
-opened, so open it before you submit, and read the status or the transaction
-history after a reconnect. An event tells you what one node saw; use
-`SubmitAndWaitAsync` to decide whether a payment succeeded.
 
 `StreamEventsAsync` returns every event type, and `StreamProofEventsAsync`
 returns proof verification events.

@@ -1,16 +1,22 @@
 ---
 translation_locale: ba
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Конфигурация проблемаларын хәл итеү {#troubleshooting-configuration-issues}
 
-Был бүлектә Iroha 3 конфигурацияһына бәйле проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Тәүҙә [асҡыстарҙы тикшерегеҙ](./overview.md#check-the-keys), сөнки Iroha-ла проблемалар йышыраҡ улар арҡаһында килеп сыға.
+Тәүҙә демонға конфигурацияны тикшерергә ҡушығыҙ. Ул тәүге проблема тураһында хәбәр итә һәм төйөндө эшләтеп ебәрмәй:
 
-Һеҙ осратҡан проблема бында тасуирланмаһа, [Telegram](https://t.me/hyperledgeriroha) аша беҙгә мөрәжәғәт итегеҙ.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Барлыҡ көйләүҙәрҙе иҫәпкә алып төҙөлгән конфигурацияны һәм генезис блогына ҡағылышлы булған материалдарҙы тикшерегеҙ, шунан селтәр сокеттарын адресҡа бәйләмәйенсә эште тамамлағыҙ. Конфигурация һәм генезис блогы дөрөҫ булһа, демон `Ready` тип сығара, ә конфигурация дөрөҫ булып та генезис блогы локаль рәүештә булмаһа, `Pending` тип сығара. Ғәҙәти эшләтеп ебәреүҙәге кеүек үк, SoraNet транспорты йәки ағым аша тапшырыу өсөн идентификация мәғлүмәттәре булмаһа, тәүҙә улар булдырыла.
+
+[Асҡыстарҙы тикшереү](./overview.md#check-the-keys)
 
 ## Docker Compose ҡулланғанда генезис блогының иҫкереүе {#outdated-genesis-on-a-docker-compose-setup}
 

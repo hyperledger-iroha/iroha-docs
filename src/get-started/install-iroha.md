@@ -15,15 +15,16 @@ Install these first:
 - optionally, Python 3.11 or newer and
   [ripgrep](https://github.com/BurntSushi/ripgrep) for contributor checks
 
-Run `make doctor` in the checkout to list anything that is missing, with the
-command that installs it.
-
 ## 2. Clone the Workspace
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Run `make doctor` in the checkout to list anything that is missing, with the
+command that installs it.
 
 ## 3. Build the Workspace
 
@@ -31,7 +32,7 @@ Build the daemon, the command-line client, and the network tool together, then
 put them on your `PATH`:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -41,13 +42,13 @@ the same checkout.
 For contract packages, also build the Kotodama tools:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 For optimized binaries, add `--release` and use `target/release` instead:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

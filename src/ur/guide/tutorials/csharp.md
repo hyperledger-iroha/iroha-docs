@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# اور .NET {#c-and-net}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK .NET ایپلیکیشنز کو Torii سے جوڑتا ہے۔ اسے لیجر کی حالت پڑھنے، ٹرانزیکشنز بنانے اور ان پر دستخط کرنے، حتمیت کا انتظار کرنے اور ایونٹس اسٹریم کرنے کے لیے استعمال کریں۔ اس کا سورس Iroha ریپوزٹری کی `csharp/` ڈائریکٹری میں ہے۔
 
@@ -17,8 +19,10 @@ C# SDK .NET ایپلیکیشنز کو Torii سے جوڑتا ہے۔ اسے لیج
 آپ کو .NET 10 SDK درکار ہے۔ `csharp/global.json` وہ ورژن پن کرتا ہے جس سے ریپوزٹری بلڈ ہوتی ہے۔ ریپوزٹری کو اسی ریویژن پر کلون کریں جو آپ کے نوڈ کا ہے، پھر SDK بلڈ کریں:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس دوبارہ نہیں بھیجتی، اس لیے اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد اسٹیٹس یا ٹرانزیکشن کا تاریخچہ پڑھیں۔ ایونٹ بتاتا ہے کہ ایک نوڈ نے کیا دیکھا؛ یہ فیصلہ کرنے کے لیے کہ ادائیگی کامیاب ہوئی یا نہیں، `SubmitAndWaitAsync` استعمال کریں۔
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس دوبارہ نہیں بھیجتی، اس لیے اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد اسٹیٹس یا ٹرانزیکشن کا تاریخچہ پڑھیں۔ ایونٹ بتاتا ہے کہ ایک نوڈ نے کیا دیکھا؛ یہ فیصلہ کرنے کے لیے کہ ادائیگی کامیاب ہوئی یا نہیں، `SubmitAndWaitAsync` استعمال کریں۔
 
 `StreamEventsAsync` ہر قسم کا ایونٹ واپس کرتا ہے، اور `StreamProofEventsAsync` ثبوتوں کی تصدیق کے ایونٹس واپس کرتا ہے۔
 

@@ -1,14 +1,12 @@
 ---
 translation_locale: kk
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Орнату ақауларын жою {#troubleshooting-installation-issues}
-
-Бұл бөлімде Iroha 3 орнату ақауларын жоюға арналған кеңестер берілген. Кездескен мәселе мұнда сипатталмаған болса, бізге [Telegram](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
 
 ## Жылдам тексерулер {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` сәтсіз аяқталса, `pnpm refresh:iroha --source /path/to/iroha` пәрменін іске қоспас бұрын жергілікті құралдар жинағын түзетіңіз, себебі жаңарту ағымдағы деректер моделінің схемасын жасау үшін Kagami құралын шақыруы мүмкін.
+`cargo metadata` жұмыс кеңістігінің сипаттамасын JSON пішімінде қайтаратынын тексеріңіз.
 
 ## Rust құралдар жинағының ақауларын жою {#troubleshooting-rust-toolchain}
 

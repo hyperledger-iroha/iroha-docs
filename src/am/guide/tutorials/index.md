@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
@@ -48,29 +48,91 @@ translation_engine: bing-translator-llm+gpt-6.3-astra
 2. የኖዱን ሁኔታና የአንድን መለያ ቀሪ ሒሳቦች ያንብቡ።
 3. ከአንድ ንብረት አንድ ዩኒት ያስተላልፉ።
 4. የግብይቱ ሁኔታ `Applied` እስኪሆን ይጠብቁ።
-5. የግብይቱን ክስተቶች ይከታተሉ።
+5. የአዲሱ ተቀባይ ቀሪ ሒሳብ `1 XOR` መሆኑን ያረጋግጡ።
 
 ግብይት ለየትኛው አውታረ መረብ እንደታሰበ ይገልጻል። ስለዚህ ለደንበኛው ከግንኙነት ነጥቡ በተጨማሪ ሦስት እሴቶች ያስፈልጉታል። እነሱም የአውታረ መረቡ ID፣ የግል ቁልፍና በዚያ ቁልፍ የሚተዳደረው መለያ ናቸው። የአውታረ መረቡ ID የዚያ አውታረ መረብ የጀነሲስ ብሎክ ሃሽ ነው። በደንበኛው ውቅር ውስጥ ያለው የ`chain` UUID አይደለም።
 
+### ዝውውሩን ያከናውኑ {#run-the-transfer}
+
+መጀመሪያ SDK ይገንቡ። ለ JavaScript የአገርኛው ክፍል ግንባታ ያልተቀየረውን ምንጭ እንዲመዘግብ ለውጥ ያልተደረገበትን የማከማቻውን ቅጂ ይጠቀሙ። CLI የሚጠቀሙ ከሆነ SDK መገንባት ይዝለሉ።
+
+[የፈጠሩትን አውታረ መረብ](/am/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ያስነሱ። ማህደሩን በ Iroha ማከማቻ ዋና አቃፊ ውስጥ ያስቀምጡ።
+
+[ፕሮጀክቶቹን ከምንጭ ኮዳቸው ጋር ያውርዱ](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+የአንድ ትር ትዕዛዞችን በ Python 3.11 ወይም በኋላ በወጣ ስሪት ያሂዱ። በእያንዳንዱ ጊዜ ለአዲስ ተቀባይ `1 XOR` ይላካል።
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+የመጨረሻዎቹን ሁለት መስመሮች ይፈትሹ። ቀሪ ሒሳቡን በተናጠል ለማረጋገጥ `<RECIPIENT>` በታየው አድራሻ ይተኩ።
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### የአካባቢ አውታረ መረብ ማዘጋጀት {#prepare-a-local-network}
+
+የሚከተለው ቅንብር የሚያስፈልገው የኮድ ክፍሎችን ለየብቻ ለማስኬድ ብቻ ነው።
 
 [የአካባቢ አውታረ መረብ ይፍጠሩና ያስጀምሩ](/am/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)። ከዚያ የተቀባዩን ቁልፍ ይፍጠሩና ምሳሌዎቹ የሚያነቧቸውን እሴቶች በአካባቢ ተለዋዋጮች አማካይነት ለፕሮግራሞቹ እንዲገኙ ያድርጉ። የተፈጠረው ደንበኛ የEd25519 ቁልፍ ያለው ሲሆን በቀሪ ሒሳቡ ውስጥም XOR ገብቶለታል፦
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

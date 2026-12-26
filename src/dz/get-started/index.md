@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -21,15 +21,25 @@ Iroha 3 འདི་ རྩིས་ཐོ་དང་རྒྱུ་དངོ�
 
 ## མགྱོགས་པར་འགོ་བཙུགས་ནི {#quickstart}
 
-འགོ་ཐོག་ལས་འགོ་བཙུགསཔ་ཨིན་པ་ཅིན་ ཤོག་ལེབ་འདི་ཚུ་གི་ལམ་སྟོན་ལུ་གོ་རིམ་བཞིན་དུ་གནས:
+ཁྱོད་ལུ་དགོ་པའི་གྲུབ་འབྲས་འདི་གདམ་ཁ་རྐྱབས། ཁྱོད་ཀྱིས་བརྡ་འཚོལ་ནང་ལུ་འགོ་བཙུགས་ཞིནམ་ལས་ ཤུལ་ལས་ལག་ཆས་ཚུ་གཞི་བཙུགས་འབད་ཚུགས།
+
+<StartPaths />
+
+### ཁྱོད་རའི་ཡོངས་འབྲེལ་གྱི་དོན་ལུ་ ལག་ཆས་ཚུ་གཞི་བཙུགས་འབད། {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md)
 2. [Iroha 3 འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md)
 3. [CLI བརྒྱུད་དེ་ Iroha 3 བཀོལ་སྤྱོད་འབད་ནི](/dz/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus གནད་སྡུད་ས་ཁོངས་ཚུ་ལུ་མཐུད་ནི](/dz/get-started/sora-nexus-dataspaces.md)
-5. [སྒེར་གྱི་གནད་སྡུད་ས་ཁོངས་ཅིག་གི་འཐུས་ཚབ་སྤྲོད་འབད་ནི](/dz/get-started/private-dataspace-fee-sponsor.md)
 
 དེ་ལས་ རྒྱུ་དངོས་དང་ NFT གནང་བ་ སྐུལ་རྟེན་ མིང་རྟགས་སྣ་མང་ གན་རྒྱ་དང་དངུལ་ཁུག་ཚུ་གི་སྐོར་ལས་ བདེན་དཔྱད་འབད་ཚུགས་པའི་ལག་ལེན་དཔེ་མཚོན་ཐུང་ཀུ་ཚུ་གི་དོན་ལུ་ [ལག་ལེན་དཔེ་མཚོན་ཕྱོགས་བསྡུས](/dz/cookbook/) ལག་ལེན་འཐབ།
+
+- [གློག་རིམ་བཟོ་བསྐྲུན་འབད།](/dz/guide/applications.md)
+- [དཀའ་ངལ་སེལ་ཐབས།](/dz/help/overview.md)
+
+### གདམ་ཁ་ཅན་གྱི་ཡོངས་འབྲེལ་ཁྱད་ཆོས། {#optional-network-features}
+
+- [SORA Nexus གནད་སྡུད་ས་ཁོངས་ཚུ་ལུ་མཐུད་ནི](/dz/get-started/sora-nexus-dataspaces.md)
+- [སྒེར་གྱི་གནད་སྡུད་ས་ཁོངས་ཅིག་གི་འཐུས་ཚབ་སྤྲོད་འབད་ནི](/dz/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

@@ -1,14 +1,14 @@
 ---
 translation_locale: az
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Yerləşdirmə problemlərinin həlli {#troubleshooting-deployment-issues}
 
-Bu bölmə Iroha 3 yerləşdirmələrindəki problemlərin həlli üzrə məsləhətlər verir. Qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
+[Qovşağım blok yaratmır](./overview.md#no-blocks) · [İstismar reqlamentləri](/az/guide/best-practices/operations.md#runbooks)
 
 ## Yaradılmış artefaktlarla başlayın {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ Yaradılmış qovluqda qovşaq konfiqurasiyaları, genezis materialı, işə sal
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Yekun konfiqurasiyanı və mövcud genezis materialını yoxlayır, sonra şəbəkə soketlərinə bağlanmadan işini bitirir. Konfiqurasiya və genezis etibarlı olduqda qovşaq proqramı `Ready`, konfiqurasiya etibarlı olduqda, lakin genezis bloku lokal olaraq mövcud olmadıqda isə `Pending` yazır. Həqiqi işəsalmada olduğu kimi, çatışmayan SoraNet nəqliyyat və ya axın yayımı kimliyi əvvəlcə yaradılır.
+
 Sonra bunları yoxlayın:
 
 - `iroha3d --config <path>` qovşağın öz TOML faylını göstərir.
@@ -42,10 +44,21 @@ Sonra bunları yoxlayın:
 Qovşaq proqramı birdən çox TOML qatı oxuyursa, konfiqurasiyanın izlənməsindən istifadə edin:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Yeni şəbəkə blok yaratmır {#new-network-creates-no-blocks}
+
+`blocks` reyestrin hündürlüyüdür, `peers` qoşulmuş qovşaqların, `queue_size` isə gözləyən tranzaksiyaların sayını göstərir. Validatorlar boş blok yaratmır, ona görə də boş dayanan şəbəkədə hündürlüyün dəyişməməsi normaldır.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Qovşaqlar qoşulur, lakin blok hündürlüyü 1-də qalırsa, loqlarda `this validator key has no safety record for this chain` mətnini axtarın. Yeni şəbəkənin ilk işə salınmasında bütün validatorlar bir dəfə `--sumeragi-assert-fresh-key` ilə işə salınmalıdır:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami-nin yaratdığı işə salma skripti və Compose faylı bu seçimi sizin yerinizə ötürür.
 
 Verilənlərini itirmiş validatorlar üçün bu seçimdən heç vaxt istifadə etməyin. Belə validatorlar işləyən qovşaqlar onların açarını yenidən qeyd edənə qədər heç nə imzalamır. `kagami localnet generate` ilə yaradılmış dəstdə validatoru bir dəfə bu şəkildə işə salmaq üçün boş `nodes/peerN/state/sumeragi-reanchor` faylını yaradın.
+
+**Yoxlama**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` yoxlamasından yalnız prosesin cavab verib-vermədiyini müəyyən etmək üçün istifadə edin. Trafikin qəbulu üçün `/readyz` yoxlamasından istifadə edin. O, `Ready` və ya səbəbi göstərən bir cümlə ilə `503` cavabını verir.
+
+[Validatorun bərpası](/az/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker və Compose {#docker-and-compose}
 

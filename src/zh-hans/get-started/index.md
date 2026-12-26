@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 是一个区块链平台，用于注册账户和资产、按照明确的
 
 ## 快速入门 {#quickstart}
 
-如果从零开始，按顺序阅读以下页面：
+选择您想要的结果。您可以在浏览器中启动并稍后安装工具。
+
+<StartPaths />
+
+### 为您自己的网络安装工具 {#install-the-tools-for-your-own-network}
 
 1. [安装 Iroha 3](/zh-hans/get-started/install-iroha.md)
 2. [启动 Iroha 3](/zh-hans/get-started/launch-iroha.md)
 3. [通过 CLI 操作 Iroha 3](/zh-hans/get-started/operate-iroha-via-cli.md)
-4. [连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
-5. [为私有数据空间赞助费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
 
 然后查阅[实战手册](/zh-hans/cookbook/)，其中包含简短且可验证的示例：资产、NFT、权限、触发器、多签、合约和钱包。
+
+- [构建一个应用程序](/zh-hans/guide/applications.md)
+- [故障排除](/zh-hans/help/overview.md)
+
+### 可选网络功能 {#optional-network-features}
+
+- [连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
+- [为私有数据空间赞助费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 
