@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -12,15 +12,15 @@ translation_engine: bing-translator-llm
 
 ## 1. Урьдач нөхцөл {#_1-prerequisites}
 
-Эхлээд локал сүлжээг эхлүүлнэ үү:
-
-- [Эхлүүлэх Iroha 3](./launch-iroha.md)
-
-Доорхи жишээнүүд нь [Эхлүүлэх Iroha 3](./launch-iroha.md)-д бүтээгдсэн localnet-аас үүсгэсэн клиент тохиргоог таамаглаж байна:
+Баримтжуулсан эх кодын хувилбарт байгаа [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c)-ийн татаж авсан эх кодоос дөрвөн зангилаатай локал сүлжээг үүсгэж эхлүүлнэ үү:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Доорх жишээнүүд түүний үүсгэсэн клиентийн тохиргоо болох `./localnet/client.toml`-ийг ашиглана.
 
 ## 2. Суурь CLI тохиргоо {#_2-basic-cli-setup}
 

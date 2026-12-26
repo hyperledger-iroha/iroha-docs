@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,15 +11,15 @@ translation_engine: nllb-200-ct2
 
 ## 1. Oldindan ko'rsatilgan shartlar {#_1-prerequisites}
 
-Avval mahalliy tarmoqni ishga tushiring:
-
-- [Iroha 3](./launch-iroha.md) ishga tushirish
-
-Quyidagi misollarda [Iroha 3-ni ishga tushirish](./launch-iroha.md)-da yaratilgan lokalnetdan hosil bo'lgan mijoz konfiguratsiyasi nazarda tutiladi:
+Hujjatda ko‘rsatilgan manba reviziyasidagi [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) manba kodi nusxasidan to‘rt tugunli mahalliy tarmoqni yarating va ishga tushiring:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Quyidagi misollar uning yaratilgan mijoz konfiguratsiyasidan — `./localnet/client.toml` dan foydalanadi.
 
 ## 2. Asosiy CLI o'rnatish {#_2-basic-cli-setup}
 

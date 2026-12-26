@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -12,15 +12,15 @@ translation_engine: bing-translator-llm
 
 ## 1. Алдын ала талаптар {#_1-prerequisites}
 
-Алдымен жергілікті желіні бастаңыз:
-
-- [Жіберу Iroha 3](./launch-iroha.md)
-
-Төмендегі мысалдар [Жіберу Iroha 3](./launch-iroha.md)-де құрылған localnet-тен шығарылған клиент конфигурациясын алатыны болжанады:
+Құжатталған бастапқы код ревизиясындағы [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) көшірмесінен төрт торапты жергілікті желіні жасап, іске қосыңыз:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Төмендегі мысалдар оның жасалған клиент конфигурациясын, `./localnet/client.toml` файлын пайдаланады.
 
 ## 2. Негізгі CLI Орнату {#_2-basic-cli-setup}
 

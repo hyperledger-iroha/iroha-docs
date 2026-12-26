@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -12,15 +12,15 @@ El binario `iroha` es el cliente de línea de comandos para Iroha 3. Úsalo para
 
 ## 1. Prerrequisitos {#_1-prerequisites}
 
-Primero, inicia una red local:
-
-- [Lanzar Iroha 3](./launch-iroha.md)
-
-Los ejemplos a continuación asumen la configuración del cliente generada a partir de la red local creada en [Lanzar Iroha 3](./launch-iroha.md):
+Desde una copia de trabajo de [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) en la revisión de código fuente documentada, genera e inicia una red local de cuatro pares:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Los ejemplos siguientes usan su configuración de cliente generada, `./localnet/client.toml`.
 
 ## 2. Configuración básica CLI {#_2-basic-cli-setup}
 

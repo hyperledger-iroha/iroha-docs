@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -12,15 +12,15 @@ translation_engine: bing-translator-llm
 
 ## 1. Tələblər {#_1-prerequisites}
 
-Əvvəlcə yerli şəbəkəni başladın:
-
-- [Başlat Iroha 3](./launch-iroha.md)
-
-Aşağıdakı nümunələr [Başlat Iroha 3](./launch-iroha.md)-da yaradılan localnet-dən əldə olunan müştəri konfiqurasiyasını nəzərdə tutur:
+Sənədləşdirilmiş mənbə reviziyasındakı [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) nüsxəsindən dörd həmyaşıd qovşaqlı yerli şəbəkə yaradın və başladın:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Aşağıdakı nümunələr onun yaratdığı müştəri konfiqurasiyasından, `./localnet/client.toml` faylından istifadə edir.
 
 ## 2. Əsas CLI Quraşdırma {#_2-basic-cli-setup}
 

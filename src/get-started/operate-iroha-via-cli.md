@@ -5,16 +5,17 @@ ledger state, submit transactions, and inspect operator endpoints.
 
 ## 1. Prerequisites
 
-Start a local network first:
-
-- [Launch Iroha 3](./launch-iroha.md)
-
-The examples below assume the generated client configuration from the localnet
-created in [Launch Iroha 3](./launch-iroha.md):
+From a checkout of the [documented Iroha revision](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c),
+build the binaries and start a local network with four peers.
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+The examples below use its generated client configuration,
+`./localnet/client.toml`.
 
 ## 2. Basic CLI Setup
 
