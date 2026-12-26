@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 የአካባቢ አውታረ መረብ አቻ ውቅር ተቀናብሯል TOML ፋይሎች. ይህ በሰንሰለት ላይ ከተቀየረ ውቅር የተለየ ነው [`SetParameter`](/am/blockchain/instructions.md#setparameter) መመሪያዎች. የምርት ባህሪ በውቅር ውስጥ መወከል አለበት ፋይል ወይም በሰንሰለት ላይ ያለው መለኪያ; የአካባቢ ተለዋዋጮች የባህሪ በሮች አይደሉም።
 
 ጥቅም [`--config`](../iroha3d-cli#arg-config) CLI ወደ ፋይሉ የሚወስደውን መንገድ ለመግለጽ ክርክር።
+
+በሥራ ላይ ያለው ኖድ ለደንበኞች የሚያሳያቸውን ቅንብሮች ለማንበብ የተፈቀደ የኦፕሬተር ቁልፍ በመጠቀም የ [`GET /v1/configuration`](/am/reference/torii-endpoints.md#configuration-reads-and-updates) ጥያቄውን ይፈርሙ። የ TOML ፋይሉን ካስተካከሉ በኋላ ኖዱን እንደገና ያስጀምሩ።
 
 ## አብነት {#template}
 

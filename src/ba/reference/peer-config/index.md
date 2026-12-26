@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,8 @@ translation_engine: nllb-200-ct2
 TOML файлдарҙа урындағы пир конфигурацияһы ҡуйылған. Был [`SetParameter`](/ba/blockchain/instructions.md#setparameter) күрһәтмәләре буйынса үҙгәртелгән сылбыр конфигурацияһынан айырыла. Производство тәртибе конфигурация файлында йәки сылбыр буйынса параметрҙа күрһәтергә тейеш; Тирә-яҡ мөхиттең үҙгәреүсәндәре функциялар ҡапҡалары түгел.
 
 Конфигурация файлына юлды билдәләү өсөн [`--config`](../iroha3d-cli#arg-config)CLI аргументын файҙаланығыҙ.
+
+Эшләп торған төйөн клиенттарға күрһәткән көйләүҙәрҙе уҡыу өсөн [`GET /v1/configuration`](/ba/reference/torii-endpoints.md#configuration-reads-and-updates) һорауына операторҙың рөхсәт ителгән асҡысы менән ҡул ҡуйығыҙ. TOML файлын үҙгәрткәндән һуң төйөндө яңынан эшләтеп ебәрегеҙ.
 
 ## Һүрәт {#template}
 

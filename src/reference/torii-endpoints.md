@@ -34,6 +34,8 @@ Norito RPC guidance, see the [Norito reference](/reference/norito.md).
 | `GET /v1/node/capabilities`      | JSON           | Node capability and data-model metadata                          |
 | `GET /v1/time/now`               | JSON           | Node wall-clock snapshot                                         |
 | `GET /v1/time/status`            | JSON           | Time synchronization status                                      |
+| `GET /v1/configuration`          | JSON           | Node settings ([operator signature](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 For an SSE request, advertise the native stream plus a typed fallback:
 
@@ -66,6 +68,14 @@ exact contract: reject an unsupported `schemaVersion` instead of guessing
 how its authentication or admission labels should be interpreted. The route
 metadata describes the request boundary; it does not replace the
 credentials required by that boundary.
+
+### Configuration Reads and Updates
+
+At [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379), both `GET` and `POST` require an operator signature.
+`GET` reads client-visible settings. Torii also applies its access policy to `POST`.
+Send [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) as JSON with `logger` and, optionally, `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`.
+A successful update returns `202 Accepted`. If the node does not expose `POST`,
+edit the peer’s TOML file and restart the peer.
 
 ## Try Live Taira Routes
 

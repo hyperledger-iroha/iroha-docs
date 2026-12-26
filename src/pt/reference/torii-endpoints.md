@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -40,6 +40,8 @@ Para detalhes de formato, negociação de conteúdo, sinalizadores de layout, ha
 | `GET /v1/node/capabilities`      | JSON           |Capacidade do nó e metadados do modelo de dados|
 | `GET /v1/time/now`               | JSON           | Instantâneo do relógio do sistema do nó |
 | `GET /v1/time/status`            | JSON           |Status de sincronização de tempo|
+| `GET /v1/configuration`          | JSON           | Configurações do nó ([assinatura do operador](#operator-request-protocol)) |
+| `POST /v1/configuration`         | JSON           | [`ConfigUpdateDTO`](#configuration-reads-and-updates)            |
 
 Para uma solicitação SSE, anuncie o fluxo nativo e um fallback tipado:
 
@@ -52,6 +54,10 @@ O Torii primeiro negocia uma representação JSON ou Norito na camada da solicit
 `/openapi.json` é o contrato gerado para as rotas representadas no esquema, não um inventário completo das sondas operacionais. O documento atual omite `/livez` e `/readyz`, e sua descrição de `/health` pode estar defasada em relação ao manipulador de prontidão. Gere clientes de rota a partir do documento ativo, mas valide vivacidade e prontidão diretamente no nó em execução e nos manipuladores fixados. A superfície exata ainda depende dos recursos de compilação e da configuração do ambiente de execução. Use a [ferramenta interativa da API Torii](/pt/reference/torii-api-console.md) para carregar esse documento ativo, testar rotas JSON, copiar solicitações curl e gerar código de cliente a partir do esquema atual.
 
 Toda operação OpenAPI baseada em catálogo inclui um objeto `x-iroha-route-auth`. Ferramentas MCP baseadas em catálogo expõem o mesmo contrato que `_meta["iroha/routeAuth"]`. Ambas as projeções carregam `schemaVersion`, `stableRouteId`, `authentication` e `admission`. Trate a versão `1` como um contrato exato: rejeite um `schemaVersion` não suportado em vez de tentar adivinhar como seus rótulos de autenticação ou admissão devem ser interpretados. Os metadados da rota descrevem o limite da solicitação; eles não substituem as credenciais exigidas por esse limite.
+
+### Leitura e atualização da configuração {#configuration-reads-and-updates}
+
+Em [`0010c5a7`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/lib.rs#L48377-L48379), `GET` e `POST` exigem a assinatura do operador. `GET` lê as configurações visíveis para o cliente. O Torii também aplica sua política de acesso a `POST`. Envie [`ConfigUpdateDTO`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_config/src/client_api.rs#L2231-L2244) em JSON com `logger` e, opcionalmente, `network_acl`, `network`, `soranet_handshake`, `transport`, `compute_pricing`. Uma atualização bem-sucedida retorna `202 Accepted`. Se o nó não oferecer `POST`, edite o arquivo TOML e reinicie o nó.
 
 ## Tentar Rotas Ao Vivo Taira {#try-live-taira-routes}
 
