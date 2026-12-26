@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 このページでは、ノードファイルを記述し、複数のファイルに分割し、結果を確認する方法を説明します。概要については、[ノードを設定する](/ja/guide/configure/overview.md)を参照してください。
 
 設定ファイルのパスを指定するには、CLI 引数 [`--config`](../iroha3d-cli#arg-config) を使用します。
+
+稼働中のノードがクライアントに公開している設定を読み取るには、許可されたオペレーター鍵で [`GET /v1/configuration`](/ja/reference/torii-endpoints.md#operator-request-protocol) に署名します。TOML ファイルを編集したら、ノードを再起動してください。
 
 `kagami node init` は、そのまま動作するノードファイルを書き出します。実用的な最小のファイルは、すべてのノードが共有するファイルを拡張し、1 つのノードに固有の値を追加したものです：
 

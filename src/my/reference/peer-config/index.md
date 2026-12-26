@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -13,6 +13,8 @@ translation_engine: gpt-6.3-astra
 ဤစာမျက်နှာတွင် နုဒ်ဖိုင် ရေးနည်း၊ ဖိုင်အများအပြား ခွဲနည်းနှင့် ရလဒ်ကို စစ်ဆေးနည်းတို့ကို ဖော်ပြထားသည်။ မိတ်ဆက်အတွက် [နုဒ်တစ်ခု ပြင်ဆင်သတ်မှတ်ခြင်း](/my/guide/configure/overview.md) ကို ကြည့်ပါ။
 
 ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်၏ လမ်းကြောင်းကို သတ်မှတ်ရန် [`--config`](../iroha3d-cli#arg-config) CLI အာဂျူမန့်ကို သုံးပါ။
+
+လည်ပတ်နေသော နိုဒ်က ကလိုင်းယင့်များထံ ဖော်ပြထားသည့် ဆက်တင်များကို ဖတ်ရန် ခွင့်ပြုထားသည့် အော်ပရေတာသော့ဖြင့် [`GET /v1/configuration`](/my/reference/torii-endpoints.md#operator-request-protocol) ကို လက်မှတ်ထိုးပါ။ နိုဒ်၏ TOML ဖိုင်ကို ပြင်ပြီးနောက် နိုဒ်ကို ပြန်လည်စတင်ပါ။
 
 `kagami node init` က အသင့်သုံးနိုင်သည့် နုဒ်ဖိုင်တစ်ခု ရေးပေးသည်။ လက်တွေ့သုံးနိုင်သည့် အသေးဆုံးဖိုင်သည် နုဒ်အားလုံး မျှဝေသုံးသည့်ဖိုင်မှ ဆက်ခံပြီး နုဒ်တစ်ခုအတွက် တန်ဖိုးများကို ထပ်ထည့်ထားသည်။
 

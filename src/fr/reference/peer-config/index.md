@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ La configuration locale d’un pair est définie dans des fichiers TOML. Elle di
 Cette page montre comment écrire le fichier d’un nœud, le répartir en plusieurs fichiers et vérifier le résultat. Pour une introduction, voir [Configurer un nœud](/fr/guide/configure/overview.md).
 
 Utilisez l’argument [`--config`](../iroha3d-cli#arg-config) de la CLI pour indiquer le chemin du fichier de configuration.
+
+Pour lire les paramètres que le nœud en cours d’exécution expose aux clients, signez [`GET /v1/configuration`](/fr/reference/torii-endpoints.md#operator-request-protocol) avec une clé d’opérateur autorisée. Redémarrez le nœud après avoir modifié son fichier TOML.
 
 `kagami node init` écrit un fichier de nœud qui fonctionne. Le plus petit fichier utile étend un fichier commun à tous les nœuds et y ajoute les valeurs d’un seul nœud :
 

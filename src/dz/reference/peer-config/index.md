@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -13,6 +13,8 @@ translation_engine: gpt-6.3-astra
 ཤོག་ལེབ་འདི་ནང་ མཐུད་མཚམས་ཀྱི་ཡིག་སྣོད་འབྲི་ཐངས་དང་ དེ་ཡིག་སྣོད་ལེ་ཤ་ལུ་བགོ་ཐངས་ གྲུབ་འབྲས་ཞིབ་དཔྱད་འབད་ཐངས་སྟོནམ་ཨིན། ངོ་སྤྲོད་ཀྱི་དོན་ལུ་ [མཐུད་མཚམས་རིམ་སྒྲིག་འབད་ཐངས](/dz/guide/configure/overview.md) ལུ་བལྟ།
 
 རིམ་སྒྲིག་ཡིག་སྣོད་ཀྱི་ལམ་བཀོད་ནི་ལུ་ CLI གི་ནང་འཇུག་གདམ་ཁ་ [`--config`](../iroha3d-cli#arg-config) ལག་ལེན་འཐབ།
+
+ལཱ་འབད་བཞིན་པའི་ནོཌ་གིས་ཞབས་ཏོག་ལེན་མི་ཚུ་ལུ་སྟོན་མི་སྒྲིག་སྟངས་ཚུ་ལྷག་ནི་ལུ་ གནང་བ་ཡོད་པའི་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག་གིས་ [`GET /v1/configuration`](/dz/reference/torii-endpoints.md#operator-request-protocol) ལུ་མིང་རྟགས་བཀོད། TOML ཡིག་སྣོད་ཞུན་དག་འབད་ཚར་ཞིནམ་ལས་ ནོཌ་ལོག་འགོ་བཙུགས།
 
 `kagami node init` གིས་ལཱ་འབད་བཏུབ་པའི་མཐུད་མཚམས་ཡིག་སྣོད་ཅིག་འབྲིཝ་ཨིན། ལག་ལེན་འཐབ་བཏུབ་མི་ཡིག་སྣོད་ཆུང་ཤོས་ཀྱིས་ མཐུད་མཚམས་ཆ་མཉམ་གྱིས་མཉམ་སྤྱོད་འབད་མི་ཡིག་སྣོད་རྒྱ་སྐྱེད་འབད་དེ་ མཐུད་མཚམས་གཅིག་གི་གནས་གོང་ཚུ་ཁ་སྐོང་བཙུགསཔ་ཨིན།
 

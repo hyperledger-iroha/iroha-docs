@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 تبيّن هذه الصفحة كيف تكتب ملف عقدة وتقسمه إلى عدة ملفات وتفحص النتيجة. للاطلاع على مقدمة، راجع [ضبط عقدة](/ar/guide/configure/overview.md).
 
 استخدم وسيطة CLI [`--config`](../iroha3d-cli#arg-config) لتحديد مسار ملف الإعدادات.
+
+لقراءة الإعدادات التي تتيحها العقدة قيد التشغيل للعملاء، وقّع طلب [`GET /v1/configuration`](/ar/reference/torii-endpoints.md#operator-request-protocol) بمفتاح مشغّل مصرّح به. أعد تشغيل العقدة بعد تعديل ملف TOML الخاص بها.
 
 يكتب `kagami node init` ملف عقدة صالحًا للعمل. ويوسّع أصغر ملف مفيد ملفًا تشترك فيه كل العقد، ويضيف القيم الخاصة بعقدة واحدة:
 

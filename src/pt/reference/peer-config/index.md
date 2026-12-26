@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ A configuração local do nó é definida em arquivos TOML. Ela é diferente da 
 Esta página mostra como escrever um arquivo de nó, dividi-lo em vários arquivos e conferir o resultado. Para uma introdução, consulte [Configurar um nó](/pt/guide/configure/overview.md).
 
 Use o argumento [`--config`](../iroha3d-cli#arg-config) da CLI para especificar o caminho do arquivo de configuração.
+
+Para ler as configurações que o nó em execução expõe aos clientes, assine [`GET /v1/configuration`](/pt/reference/torii-endpoints.md#operator-request-protocol) com uma chave de operador autorizada. Reinicie o nó depois de editar o arquivo TOML.
 
 `kagami node init` grava um arquivo de nó funcional. O menor arquivo útil estende um arquivo compartilhado por todos os nós e adiciona os valores de um nó:
 

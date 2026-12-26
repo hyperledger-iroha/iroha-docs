@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 本页介绍如何编写节点文件、将其拆分为多个文件并检查结果。入门介绍参见[配置节点](/zh-hans/guide/configure/overview.md)。
 
 使用 [`--config`](../iroha3d-cli#arg-config) CLI 参数指定配置文件的路径。
+
+要读取运行中的节点向客户端公开的设置，请使用已获授权的操作员密钥为 [`GET /v1/configuration`](/zh-hans/reference/torii-endpoints.md#operator-request-protocol) 请求签名。编辑 TOML 文件后，请重启节点。
 
 `kagami node init` 会写入一个可用的节点文件。最小的实用文件扩展一个由所有节点共享的文件，并添加单个节点自己的值：
 

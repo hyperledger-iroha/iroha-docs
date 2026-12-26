@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 یہ صفحہ دکھاتا ہے کہ نوڈ فائل کیسے لکھیں، اسے کئی فائلوں میں کیسے تقسیم کریں اور نتیجہ کیسے جانچیں۔ تعارف کے لیے [نوڈ کنفیگر کریں](/ur/guide/configure/overview.md) دیکھیں۔
 
 کنفیگریشن فائل کا پاتھ بتانے کے لیے CLI آرگیومنٹ [`--config`](../iroha3d-cli#arg-config) استعمال کریں۔
+
+چلتے ہوئے نوڈ کی وہ ترتیبات پڑھنے کے لیے جو کلائنٹس کو دستیاب ہیں، آپریٹر کی مجاز کلید سے [`GET /v1/configuration`](/ur/reference/torii-endpoints.md#operator-request-protocol) پر دستخط کریں۔ نوڈ کی TOML فائل میں ترمیم کے بعد نوڈ کو دوبارہ شروع کریں۔
 
 `kagami node init` ایک کام کرنے والی نوڈ فائل لکھتا ہے۔ سب سے چھوٹی مفید فائل وہ ہے جو تمام نوڈز کی مشترکہ فائل میں توسیع کرے اور ایک نوڈ کی قدریں شامل کرے:
 

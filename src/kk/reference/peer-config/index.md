@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 Бұл бетте түйін файлын жазу, оны бірнеше файлға бөлу және нәтижені тексеру жолы көрсетіледі. Кіріспені [Түйінді конфигурациялау](/kk/guide/configure/overview.md) бетінен қараңыз.
 
 Конфигурация файлының жолын көрсету үшін CLI құралының [`--config`](../iroha3d-cli#arg-config) аргументін пайдаланыңыз.
+
+Жұмыс істеп тұрған торап клиенттерге көрсететін параметрлерді оқу үшін [`GET /v1/configuration`](/kk/reference/torii-endpoints.md#operator-request-protocol) сұрауына оператордың рұқсат етілген кілтімен қол қойыңыз. TOML файлын өңдегеннен кейін торапты қайта іске қосыңыз.
 
 `kagami node init` жұмысқа дайын түйін файлын жазады. Ең шағын пайдалы файл барлық түйінге ортақ файлды кеңейтіп, бір түйіннің мәндерін қосады:
 

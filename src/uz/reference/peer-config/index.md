@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ Mahalliy tugun konfiguratsiyasi TOML fayllarida belgilanadi. U [`SetParameter`](
 Bu sahifada tugun faylini yozish, uni bir nechta faylga bo‘lish va natijani tekshirish ko‘rsatilgan. Kirish ma’lumoti uchun [Tugunni sozlash](/uz/guide/configure/overview.md) sahifasiga qarang.
 
 Konfiguratsiya fayli yo‘lini ko‘rsatish uchun [`--config`](../iroha3d-cli#arg-config) CLI argumentidan foydalaning.
+
+Ishlayotgan tugun mijozlarga taqdim etadigan sozlamalarni o‘qish uchun [`GET /v1/configuration`](/uz/reference/torii-endpoints.md#operator-request-protocol) so‘rovini ruxsat etilgan operator kaliti bilan imzolang. TOML faylini tahrirlaganingizdan keyin tugunni qayta ishga tushiring.
 
 `kagami node init` ishlaydigan tugun faylini yozadi. Eng kichik foydali fayl barcha tugunlar uchun umumiy faylni kengaytiradi va bitta tugunning qiymatlarini qo‘shadi:
 

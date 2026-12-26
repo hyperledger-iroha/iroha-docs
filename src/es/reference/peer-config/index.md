@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ La configuración local de los nodos se define en archivos TOML. Es distinta de 
 En esta página se muestra cómo escribir un archivo de nodo, dividirlo en varios archivos y comprobar el resultado. Para una introducción, consulta [Configurar un nodo](/es/guide/configure/overview.md).
 
 Usa el argumento [`--config`](../iroha3d-cli#arg-config) de la CLI para indicar la ruta del archivo de configuración.
+
+Para consultar la configuración que el nodo en ejecución expone a los clientes, firma [`GET /v1/configuration`](/es/reference/torii-endpoints.md#operator-request-protocol) con una clave de operador autorizada. Reinicia el nodo después de editar su archivo TOML.
 
 `kagami node init` escribe un archivo de nodo que ya funciona. El archivo útil más pequeño extiende un archivo que comparten todos los nodos y añade los valores de un solo nodo:
 

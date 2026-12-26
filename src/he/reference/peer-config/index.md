@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 בדף הזה מוסבר איך לכתוב קובץ צומת, לפצל אותו לכמה קבצים ולבדוק את התוצאה. להקדמה, ראו [הגדרת צומת](/he/guide/configure/overview.md).
 
 השתמשו בארגומנט [`--config`](../iroha3d-cli#arg-config) של ה-CLI כדי לציין את הנתיב לקובץ התצורה.
+
+כדי לקרוא את ההגדרות שהצומת הפעיל חושף ללקוחות, חתמו על בקשת [`GET /v1/configuration`](/he/reference/torii-endpoints.md#operator-request-protocol) באמצעות מפתח מפעיל מורשה. לאחר עריכת קובץ ה־TOML של הצומת, הפעילו את הצומת מחדש.
 
 `kagami node init` כותב קובץ צומת תקין. הקובץ השימושי הקטן ביותר מרחיב קובץ שמשותף לכל הצמתים ומוסיף את הערכים של צומת אחד:
 

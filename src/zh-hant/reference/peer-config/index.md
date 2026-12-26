@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: claude-opus-5-6
 本頁說明如何撰寫節點檔案、將其分割成多個檔案，以及檢查結果。如需簡介，請參閱[設定節點](/zh-hant/guide/configure/overview.md)。
 
 使用 [`--config`](../iroha3d-cli#arg-config) CLI 引數指定設定檔的路徑。
+
+若要讀取執行中節點向用戶端公開的設定，請使用獲授權的操作員金鑰為 [`GET /v1/configuration`](/zh-hant/reference/torii-endpoints.md#operator-request-protocol) 請求簽章。編輯 TOML 檔案後，請重新啟動節點。
 
 `kagami node init` 會寫出可運作的節點檔案。最小的實用檔案會擴充所有節點共用的檔案，並加上單一節點的值：
 

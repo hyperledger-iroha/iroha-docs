@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 На этой странице показано, как написать файл узла, разделить его на несколько файлов и проверить результат. Введение см. в разделе [Настройка узла](/ru/guide/configure/overview.md).
 
 Чтобы указать путь к файлу конфигурации, используйте аргумент CLI [`--config`](../iroha3d-cli#arg-config).
+
+Чтобы прочитать настройки, которые работающий узел открывает клиентам, подпишите запрос [`GET /v1/configuration`](/ru/reference/torii-endpoints.md#operator-request-protocol) разрешённым ключом оператора. После изменения файла TOML перезапустите узел.
 
 `kagami node init` создаёт рабочий файл узла. Самый маленький полезный файл расширяет файл, общий для всех узлов, и добавляет значения одного узла:
 

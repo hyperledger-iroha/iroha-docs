@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -13,6 +13,8 @@ translation_engine: nllb-200-ct2+gpt-6.3-astra
 Был биттә төйөн файлын нисек яҙырға, уны бер нисә файлға нисек бүлергә һәм һөҙөмтәне нисек тикшерергә икәне күрһәтелә. Тәүҙә [Төйөндө көйләү](/ba/guide/configure/overview.md) бүлеге менән танышығыҙ.
 
 Конфигурация файлына юлды күрһәтеү өсөн CLI-ҙың [`--config`](../iroha3d-cli#arg-config) аргументын ҡулланығыҙ.
+
+Эшләп торған төйөн клиенттарға күрһәткән көйләүҙәрҙе уҡыу өсөн [`GET /v1/configuration`](/ba/reference/torii-endpoints.md#operator-request-protocol) һорауына операторҙың рөхсәт ителгән асҡысы менән ҡул ҡуйығыҙ. TOML файлын үҙгәрткәндән һуң төйөндө яңынан эшләтеп ебәрегеҙ.
 
 `kagami node init` эшкә әҙер төйөн файлын яҙа. Ғәмәлдә ҡулланып булған иң ҡыҫҡа файл бөтә төйөндәр өсөн уртаҡ файлды киңәйтә һәм бер төйөндөң ҡиммәттәрен өҫтәй:
 

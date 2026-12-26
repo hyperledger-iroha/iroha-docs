@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 Այս էջը ցույց է տալիս, թե ինչպես գրել հանգույցի ֆայլ, այն բաժանել մի քանի ֆայլի և ստուգել արդյունքը։ Ներածության համար տե՛ս [Հանգույցի կազմաձևում](/hy/guide/configure/overview.md)։
 
 Կազմաձևման ֆայլի ուղին նշելու համար օգտագործեք CLI-ի [`--config`](../iroha3d-cli#arg-config) արգումենտը։
+
+Աշխատող հանգույցի՝ հաճախորդներին հասանելի կարգավորումները կարդալու համար ստորագրեք [`GET /v1/configuration`](/hy/reference/torii-endpoints.md#operator-request-protocol) հարցումը օպերատորի թույլատրված բանալիով։ TOML ֆայլը խմբագրելուց հետո վերագործարկեք հանգույցը։
 
 `kagami node init`-ը գրում է հանգույցի աշխատող ֆայլ։ Ամենափոքր օգտակար ֆայլն ընդլայնում է բոլոր հանգույցների համար ընդհանուր ֆայլը և ավելացնում մեկ հանգույցի արժեքները՝
 

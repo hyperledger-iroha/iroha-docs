@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ Lokal qovşaq konfiqurasiyası TOML fayllarında təyin edilir. O, [`SetParamete
 Bu səhifədə qovşaq faylının necə yazıldığı, bir neçə fayla necə bölündüyü və nəticənin necə yoxlandığı göstərilir. Giriş üçün [Qovşağın konfiqurasiyası](/az/guide/configure/overview.md) səhifəsinə baxın.
 
 Konfiqurasiya faylının yolunu göstərmək üçün [`--config`](../iroha3d-cli#arg-config) CLI arqumentindən istifadə edin.
+
+İşləyən qovşağın müştərilərə təqdim etdiyi parametrləri oxumaq üçün [`GET /v1/configuration`](/az/reference/torii-endpoints.md#operator-request-protocol) sorğusunu icazəli operator açarı ilə imzalayın. TOML faylını redaktə etdikdən sonra qovşağı yenidən başladın.
 
 `kagami node init` işlək qovşaq faylı yazır. İşə yarayan ən kiçik fayl bütün qovşaqların paylaşdığı faylı genişləndirir və bir qovşağın dəyərlərini əlavə edir:
 

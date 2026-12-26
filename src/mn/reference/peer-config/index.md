@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -13,6 +13,8 @@ translation_engine: claude-opus-5-6
 Энэ хуудсанд зангилааны файл бичих, түүнийг хэд хэдэн файлд хуваах, үр дүнг шалгах аргыг үзүүлнэ. Танилцуулгыг [Зангилааг тохируулах](/mn/guide/configure/overview.md) хуудаснаас үзнэ үү.
 
 Тохиргооны файлын замыг [`--config`](../iroha3d-cli#arg-config) CLI аргументаар заана уу.
+
+Ажиллаж буй зангилааны клиентүүдэд харуулдаг тохиргоог уншихын тулд [`GET /v1/configuration`](/mn/reference/torii-endpoints.md#operator-request-protocol) хүсэлтэд операторын зөвшөөрөгдсөн түлхүүрээр гарын үсэг зурна уу. TOML файлыг засварласны дараа зангилааг дахин эхлүүлнэ үү.
 
 `kagami node init` ажиллахад бэлэн зангилааны файл бичнэ. Ажиллахад хангалттай хамгийн жижиг файл нь бүх зангилааны хуваалцдаг файлыг өргөтгөж, нэг зангилааны утгуудыг нэмнэ:
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/peer-config/index.md
-translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
@@ -13,6 +13,8 @@ translation_engine: bing-translator-llm+gpt-6.3-astra
 ይህ ገጽ የኖድ ፋይል እንዴት እንደሚጽፉ፣ በበርካታ ፋይሎች እንደሚከፋፍሉና ውጤቱን እንደሚፈትሹ ያሳያል። ለመግቢያ ያህል [ኖድ ማዋቀር](/am/guide/configure/overview.md) የሚለውን ይመልከቱ።
 
 የውቅር ፋይሉን ዱካ ለመግለጽ የCLI ነጋሪ እሴት [`--config`](../iroha3d-cli#arg-config) ይጠቀሙ።
+
+በሥራ ላይ ያለው ኖድ ለደንበኞች የሚያሳያቸውን ቅንብሮች ለማንበብ የተፈቀደ የኦፕሬተር ቁልፍ በመጠቀም የ [`GET /v1/configuration`](/am/reference/torii-endpoints.md#operator-request-protocol) ጥያቄውን ይፈርሙ። የ TOML ፋይሉን ካስተካከሉ በኋላ ኖዱን እንደገና ያስጀምሩ።
 
 `kagami node init` ለሥራ ዝግጁ የሆነ የኖድ ፋይል ይጽፋል። ለሥራ የሚበቃው በጣም አጭር ፋይል ሁሉም ኖዶች የሚጋሩትን ፋይል መሠረት አድርጎ የአንድ ኖድ እሴቶችን ይጨምራል፦
 
