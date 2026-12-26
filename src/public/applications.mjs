@@ -112,10 +112,18 @@ async function checkout() {
   // Replace the two callbacks with the wallet session and a confirmed
   // transaction query. A signature alone must never fulfil an order.
   async function pay(order, requestApproval, confirm) {
-    assert(!order.hash)
+    // In a service, reserve the order atomically in durable storage.
+    // An unknown wallet outcome requires reconciliation before retrying.
+    assert(!order.pending && !order.hash, 'payment already started')
+    order.pending = true
     const hash = await requestApproval({ amount: order.amount, to: order.to })
-    if (!hash) return 'unpaid'
+    if (hash === null) {
+      order.pending = false
+      return 'unpaid'
+    }
+    assert(hash)
     order.hash = hash
+    order.pending = false
     const receipt = await confirm(order.hash)
     if (
       receipt.hash !== hash ||
@@ -126,11 +134,16 @@ async function checkout() {
       return 'review'
     return 'paid'
   }
-  const order = { amount: '5', to: 'store' }
+  const order = { amount: '5', to: 'store', pending: false }
   const confirm = async (hash) => ({ hash, status: 'Applied', amount: '5', to: 'store' })
   const declined = await pay(order, async () => null, confirm)
   assert.equal(declined, 'unpaid')
-  const applied = await pay(order, async () => 'sample-hash', confirm)
+  const approval = Promise.withResolvers()
+  const first = pay(order, () => approval.promise, confirm)
+  await assert.rejects(pay(order, async () => 'duplicate', confirm), /payment already started/)
+  approval.resolve('sample-hash')
+  const applied = await first
+  assert.equal(order.hash, 'sample-hash')
   assert.equal(applied, 'paid')
   await assert.rejects(pay(order, async () => 'duplicate', confirm))
   console.log(`declined=${declined} applied=${applied}`)
