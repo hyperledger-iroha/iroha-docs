@@ -1,74 +1,74 @@
 ---
 translation_locale: uz
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: f766c604b0220fc03cacd7c0b9cbb5f94f415c5ec61eba89de7a5e310a1dfe79
+translation_source_hash: d4682d56cad5e64cf5c3e602238a9e564b1a702c3351f548eb0d07239cce99dc
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# SORA 3-da qurilgan: Taira va Minamoto {#build-on-sora-3-taira-and-minamoto}
+# SORA 3 asosida ishlab chiqish: Taira va Minamoto {#build-on-sora-3-taira-and-minamoto}
 
-SORA 3 - Iroha 3 va SORA Nexus ustida qurilgan dasturga qaraydigan ommaviy ishga tushirish yo'li. Avvalo Taira ustida quring va mashq qiling, so'ngra o'sha xil mijoz shaklini faqat alohida asosiy tarmoq kalitlaringiz bo'lganda, to'lovlar uchun haqiqiy XOR va ishlab chiqarish ruxsatnomasi bo'lganida Minamoto ustiga ko'chiring:
+SORA 3 — Iroha 3 va SORA Nexus asosida qurilgan, ilovalarga mo‘ljallangan ommaviy joylashtirish yo‘nalishi. Avval Taira tarmog‘ida ishlab chiqing va mashq qiling, so‘ngra asosiy tarmoq uchun alohida kalitlar, komissiyalarga haqiqiy XOR va ishlab chiqarish muhiti uchun tasdiq bo‘lgandagina xuddi shu mijoz tuzilishini Minamoto tarmog‘iga ko‘chiring.
 
-Ushbu qo‘llanma Iroha mijozini ommaviy SORA 3 tarmoqlari uchun qanday sozlashni ko‘rsatadi:
+Bu qo‘llanma Iroha mijozini ommaviy SORA 3 tarmoqlari uchun qanday sozlashni ko‘rsatadi:
 
-- Taira sinov tarmog'i `https://taira.sora.org`
-- Minamoto asosiy tarmoq `https://minamoto.sora.org`
+- `https://taira.sora.org` manzilidagi Taira sinov tarmog‘i
+- `https://minamoto.sora.org` manzilidagi Minamoto asosiy tarmog‘i
 
-Taira ni integratsiya sinovlari, kran mablag'i bilan ta'minlangan yozish kanarlari va ishga tushirish mashg'ulotlari uchun ishlating. Minamoto-ni faqat ishlab chiqarish tayyor bo'lgan asosiy tarmoq faoliyati uchun foydalaning. Ikkala tarmog'i ham XOR da to'lovlarni oladi:
+Taira tarmog‘idan integratsiya testlari, kran mablag‘i bilan sinov yozuvlari va joylashtirish mashqlari uchun foydalaning. Minamoto tarmog‘idan faqat ishlab chiqarishga tayyor asosiy tarmoq ishlari uchun foydalaning. Ikkala tarmoq ham komissiyalarni XOR bilan oladi:
 
-- Taira ommaviy krandan testnet XOR foydalanadi.
-- Minamoto haqiqiy ishlatiladi XOR. Yoʻq Minamoto faucet.
+- Taira ommaviy krandan olinadigan sinov tarmog‘i XOR tokenlaridan foydalanadi.
+- Minamoto haqiqiy XOR ishlatadi. Minamoto uchun kran yo‘q.
 
-## Qurilish yo'li {#builder-path}
+## Dasturchi yo‘li {#builder-path}
 
-|qadam |Taira Testnet |Minamoto Asosiy |
+| Qadam | Taira sinov tarmog‘i | Minamoto asosiy tarmog‘i |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-|Tarmoqning holatini oʻqishni boshlash |`/status` kalitsiz so'rovlar |`/status` kalitsiz so'rovlar |
+| Tarmoq holatini o‘qishni boshlash | `/status` ni kalitlarsiz so‘rang | `/status` ni kalitlarsiz so‘rang |
 | Ma’lumotlar makonini tanlash | Ilovangiz boshqariladigan yo‘lakka muhtoj bo‘lmasa, ochiq `universal` makonidan foydalaning | Shu ma’lumotlar makonidan faqat asosiy tarmoq tasdiqlaganidan keyin foydalaning |
-|Toʻlov aktivini oling .|Ommaviy Taira krandan foydalanish |XOR mablag ' bilan ta ' minlangan Minamoto hisobidan yoki tasdiqlangan xazina oqimidan oling |
+| Komissiya aktivini olish | Ommaviy Taira kranidan foydalaning | XOR-ni mablag‘i bor Minamoto hisobidan yoki tasdiqlangan g‘azna jarayoni orqali oling |
 | Sinov yozuvlari | Sinov uchun ajratilgan XOR mablag‘idan foydalaning | Sinov vositalarini ishlatmang; yozuvlar haqiqiy XOR sarflaydi |
-|Taʼlim berish |Logika, monitoring va imzolashni qayta sinab ko'ring |alohida kalitlar, moliyalashtirish va ozod qilish nazoratlaridan foydalanish |
+| Keyingi muhitga o‘tkazish | Qayta urinish mantig‘i, monitoring va imzolovchi bilan ishlashni saqlab qoling | Alohida kalitlar, mablag‘ va reliz nazoratidan foydalaning |
 
-Amaliy oqim quyidagicha:
+Amaliy tartib quyidagicha:
 
-1. Mijozni Taira ga qarshi yaratish va ommaviy `universal` ma’lumotlar makonidan foydalanish.
-2. Imzolovchi qo'shing va Taira kran bilan moliyalashtiring.
+1. Mijozni Taira tarmog‘ida ishlab chiqing va ommaviy `universal` ma’lumotlar makonidan foydalaning.
+2. Imzolovchi qo‘shing va unga Taira krani orqali mablag‘ kiriting.
 3. Nosozliklar odatiy va kuzatiladigan holga kelguncha ilova mantiqingizni Taira da sinab ko‘ring.
-4. O'ziga xos Minamoto imzochini yaratish, uni haqiqiy XOR bilan moliyalashtirish va faqat o'sha tasdiqlangan operatsiyalarni mainnetga ko'chirish.
+4. Minamoto uchun alohida imzolovchi yarating, unga haqiqiy XOR kiriting va asosiy tarmoqqa faqat o‘sha sinalgan amallarni ko‘chiring.
 
-## Mulohazalar kitobi bilan davom eting {#continue-with-the-cookbook}
+## Amaliy misollar to‘plami bilan davom etish {#continue-with-the-cookbook}
 
-Ushbu qo'llanma yordamida tarmoqni tanlash, imzolashni sozlash va to'lovlarni moliyalashtirish uchun foydalaning. Keyin siz yaratmoqchi bo'lgan dasturning xatti-harakatiga mos keladigan retsept bilan davom eting:
+Bu qo‘llanmadan tarmoqni tanlash, imzolovchini sozlash va komissiyalar uchun mablag‘ kiritishda foydalaning. So‘ngra yaratmoqchi bo‘lgan ilova xatti-harakatiga mos amaliy misol bilan davom eting:
 
-|Maqsad|Resepti |
+| Maqsad | Amaliy misol |
 | --- | --- |
-|Taira ni tekshiring va mijozni sozlang | [Taira](/uz/cookbook/connect-to-taira.md) raqamiga ulanish|
-|Birinchi yozishni yuboring va natijani tasdiqlang .| [Transaksiyalarni taqdim etish va tekshirish ](/uz/cookbook/submit-and-verify-transactions.md) |
-|Ro'yxatdan o'tish va ko'chirish qiymati | [O'zgaruvchan aktivlar](/uz/cookbook/fungible-assets.md) |
-|Filtrlangan ilova holatini oʻqing | [Reyestr holatini so‘rash](/uz/cookbook/query-ledger-state.md) |
-|Tasdiqlangan oʻzgarishlarga munosabatda boʻlish | [Stream voqealari](/uz/cookbook/stream-events.md) |
+| Taira tarmog‘ini tekshirish va mijozni sozlash | [Taira tarmog‘iga ulanish](/uz/cookbook/connect-to-taira.md) |
+| Birinchi yozish amalini yuborish va natijasini tekshirish | [Tranzaksiyalarni yuborish va tekshirish](/uz/cookbook/submit-and-verify-transactions.md) |
+| Qiymatni ro‘yxatdan o‘tkazish, zarb qilish va ko‘chirish | [O‘zaro almashtiriladigan aktivlar](/uz/cookbook/fungible-assets.md) |
+| Ilova holatini filtrlab o‘qish | [Reyestr holatini so‘rash](/uz/cookbook/query-ledger-state.md) |
+| Yakunlangan o‘zgarishlarga munosabat bildirish | [Hodisalar oqimini o‘qish](/uz/cookbook/stream-events.md) |
 
-Oziq-ovqat kitobi har bir ish oqimiga e'tibor qaratadi va Taira mablag' yoki SORA Nexus tarmoq kontekstiga muhtoj bo'lganda uni bu yerga bog'laydi.
+Amaliy misollar to‘plami har bir ish jarayonini alohida yoritadi va Taira mablag‘i yoki SORA Nexus tarmog‘i haqida ma’lumot kerak bo‘lganda shu yerga havola qiladi.
 
-## 1. Qaysi maqsadlar sari intilayotganingizni tushuning {#_1-understand-what-you-are-setting-up}
+## 1. Nimani sozlayotganingizni tushunish {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus da ma'lumotlar maydonlari tarmoq yo'nalishi va yo'naltirish katalogi tarkibiga kiradi. Mijoz faqat `client.toml` ni o'zgartirgan holda yangi ommaviy ma'lumot maydonini yaratmaydi. Mijozli sozlash ikkita narsani bajaradi:
+SORA Nexus tarmog‘ida ma’lumotlar makoni tarmoqning yo‘laklar va marshrutlash katalogi tarkibiga kiradi. Mijoz `client.toml` faylini o‘zgartirishning o‘zi bilan yangi ommaviy ma’lumotlar makonini yaratmaydi. Mijozni sozlash ikki ishni bajaradi:
 
-1. mijozni o'ng Torii oxirgi nuqtaga ko'rsatadi
-2. oʻz kanonik hisoboti uchun domen va maʼlumotlar maydonining yoʻnaltirish kontekstini tanlaydi .
+1. mijozni to‘g‘ri Torii so‘nggi nuqtasiga yo‘naltiradi
+2. tarmoq identifikatori va imzolovchi hisobni mahkamlaydi
 
-`AccountId` har doim kanonik va domensiz. `[account].domain` qiymati `client.toml` yo'nalish va alias kontekstini taqdim etadi; u hisob kimligining bir qismiga aylanmaydi. Aksariyat ilovalar uchun ommaviy `universal` ma’lumotlar makonidan boshlang. Domen kontekstida `domain.dataspace` shakli ishlatiladi, masalan:
+Hisob identifikatori domenga ham, ma’lumotlar makoniga ham bog‘lanmagan va `client.toml` faylida ularning hech biri uchun sozlama yo‘q. Ma’lumotlar makonini siz ishlatadigan nomlar orqali tanlaysiz. Ko‘pchilik ilovalar uchun ochiq `universal` ma’lumotlar makonidan boshlang. Domen nomi `domain.dataspace` ko‘rinishida bo‘ladi, masalan:
 
 ```text
 wonderland.universal
 ```
 
-Agar sizga yangi tashkiliy ma'lumotlar maydonchasi kerak bo'lsa, uni oddiy mijoz hisobidan ro'yxatdan o'tkazishga harakat qilishning o'rniga katalog va yo'nalish taklifini tayyorlang. [Yangi ma'lumot maydonchasini ](#_8-provision-a-new-dataspace) taqdim etishni ko'ring quyida.
+Tashkilotingizga yangi ma’lumotlar makoni kerak bo‘lsa, ma’lumotlar makoni ta’rifini rejalashtiring va qo‘llang. Quyidagi [Yangi ma’lumotlar makonini yaratish](#_8-provision-a-new-dataspace) bo‘limiga qarang.
 
-## 2. Umumiy Torii yakuniy nuqtani tekshiring. {#_2-check-the-public-torii-endpoint}
+## 2. Ommaviy Torii so‘nggi nuqtasini tekshirish {#_2-check-the-public-torii-endpoint}
 
-Foydalanuvchini sozlashdan oldin maqsadli oxirgi nuqta jonliligini tekshiring.
+Imzolovchini sozlashdan oldin maqsadli so‘nggi nuqta ishlayotganini tekshiring.
 
 Taira uchun:
 
@@ -86,7 +86,7 @@ curl -fsS https://minamoto.sora.org/status \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
 
-Bogʻning aniqlangan maʼlumotlar maydonini va yoʻnalish koʻrinishini tekshiring:
+Tugun ko‘rsatadigan ma’lumotlar makonlari va yo‘laklar holatini ko‘ring:
 
 ```bash
 curl -fsS https://taira.sora.org/status \
@@ -94,51 +94,72 @@ curl -fsS https://taira.sora.org/status \
   | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
 ```
 
-Mainnet uchun `https://minamoto.sora.org/status` bilan bir xil buyruqdan foydalaning.
+Asosiy tarmoq uchun xuddi shu buyruqni `https://minamoto.sora.org/status` bilan ishlating.
 
 ## Agentlar uchun Taira MCP {#taira-mcp-for-agents}
 
-Taira shuningdek, agentni ishga tushirish vaqtlari uchun Torii-native Model Context Protocol (MCP) ko'prini ochadi. Agentga birinchi navbatda maxsus Torii mijoz qurmasdan turib jonli testnet o'qish, skriptli diagnostika yoki qat'iy ravishda qayta ko'rib chiqilgan yozish repetitsiyalari kerak bo'lganda uni ishlating.
+Taira agentlarning bajarish muhitlari uchun Torii tarkibiga o‘rnatilgan Model Context Protocol (MCP) ko‘prigini ham taqdim etadi. Undan agentga avval maxsus Torii mijozini yaratmasdan sinov tarmog‘idan jonli ma’lumot o‘qish, skriptli diagnostika yoki qattiq nazorat ostidagi yozish mashqlari kerak bo‘lganda foydalaning.
 
-|Oʻrnatish|qiymati |
+| Sozlama | Qiymat |
 | --- | --- |
-|MCP oxirgi nuqta |`https://taira.sora.org/v1/mcp` |
-|Tarmoq ildizlari |`https://taira.sora.org` |
-|Maqsadli foydalanish |Taira testnet o'qish va kran mablag'i bilan ta'minlangan yozish repetitsiyalari |
-|Ishlab chiqarish ekvivalenti |Ushbu yozuvni Minamoto raqamiga koʻrsatmang , agar asosiy tarmoqning MCP oxirgi nuqtasi va chiqarib tashlash nazoratlari aniq tasdiqlanmagan boʻlsa |
+| MCP so‘nggi nuqtasi | `https://taira.sora.org/v1/mcp` |
+| Tarmoqning ildiz manzili | `https://taira.sora.org` |
+| Mo‘ljallangan foydalanish | Taira sinov tarmog‘idan o‘qish va kran mablag‘i bilan yozish mashqlari |
+| Protokol versiyasi | `2026-07-28`, holatsiz; so‘nggi nuqta faqat `POST` ni qabul qiladi |
+| Ishlab chiqarishdagi muqobili | Minamoto `https://minamoto.sora.org/v1/mcp` dan foydalanadi. Reliz nazoratlaringiz yozishni tasdiqlamaguncha uni alohida, faqat o‘qish uchun yozuv sifatida saqlang |
 
-Imzolash materialini qo'shishdan oldin ko'prikning metadatalarini tekshiring:
+Imzolash materialini qo‘shishdan oldin ko‘prikni tekshiring:
 
 ```bash
 curl -fsS https://taira.sora.org/v1/mcp \
-  -H 'Accept: application/json' \
-  | jq '{protocolVersion, server: .serverInfo.name, tools: .capabilities.tools.count}'
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'Content-Type: application/json' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: server/discover' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "server/discover",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "example-client",
+          "version": "1.0.0"
+        }
+      }
+    }
+  }' \
+  | jq '.result | {supportedVersions, capabilities}'
 ```
 
-URL serverini agent ishga tushirish paytida foydalanuvchiga o'xshagan MCP server sifatida konfiguratsiya qiling. Agentning MCP konfiguratsiyasi, API tokenlari, yuborilgan autentifikatsiya sarlavhalari, `authority` yoki `private_key` qiymatlarini ushbu hujjat repo yoki dastur repo-ga qo'shmang.
+`404` joylashtirilgan tizimda MCP yoqilmaganini bildiradi.
 
-Taira bilan yaxshi ishlaydigan vositachi tezkor qoidalari:
+Bu URL manzilini agentning bajarish muhitida foydalanuvchining mahalliy MCP serveri sifatida sozlang. Agentning MCP konfiguratsiyasi, API tokenlari, uzatilgan autentifikatsiya sarlavhalari, `authority` yoki `private_key` qiymatlarini bu hujjatlar repozitoriysiga ham, ilova repozitoriysiga ham kommit qilmang.
 
-- MCP serveridan vositalarni qo'ng'iroq qilishdan oldin kashf eting; agar server `listChanged` haqida xabar bersa, ularni qayta kashf qiling.
-- `iroha.*` qurilmalarini xom `torii.*` qurilmalariga qaraganda ko'proq yoqadi.
-- Faqat o'qishni boshlash: yozishlarni taklif qilishdan oldin holatini, hisob-kitoblarni, aktivlarni, aliaslarni, bloklarni, boshqaruv holati va tranzaksiya holatini tekshirish.
-- jonli testnet mutatsiyalaridan oldin aniq inson yo'l-yo'riqini talab qiling. Oldindan imzolangan tranzaksiya zarflari uchun `iroha.transactions.submit_and_wait` dan foydalaning, shunda agent faqat taqdim etishning o'rniga natijani kutadi.
-- Agent javobida tranzaksiya hashlari, yakuniy holat va serverni tasdiqlash xatolarini qisqacha ko'rsatish.
+Taira bilan yaxshi ishlaydigan agent promptlari qoidalari:
 
-### Agentlar bilan rivojlanish ish oqimi {#development-workflow-with-agents}
+- MCP serveridagi vositalarni chaqirishdan oldin ularning ro‘yxatini oling va har bir yangi ish jarayonidan oldin ro‘yxatni qayta oling. Server vositalardagi o‘zgarishlarni o‘zi yubormaydi.
+- Xom `torii.*` vositalaridan ko‘ra saralangan `iroha.*` vositalarini afzal ko‘ring.
+- Faqat o‘qishdan boshlang: yozish amallarini taklif qilishdan oldin tarmoq holati, hisoblar, aktivlar, taxalluslar, bloklar, boshqaruv holati va tranzaksiya holatini ko‘zdan kechiring.
+- Jonli sinov tarmog‘ini o‘zgartirishdan oldin insonning aniq ko‘rsatmasini talab qiling. Oldindan imzolangan tranzaksiya o‘ramlari uchun `iroha.transactions.submit_and_wait` dan foydalaning, shunda agent faqat yuborish bilan cheklanmay, natijani ham kutadi.
+- Agent javobida tranzaksiya xeshlari, yakuniy holat va serverning tekshiruv xatolarini qisqacha bayon qiling.
 
-Agentlarni Iroha mijozlari, tranzaksiya quruvchilar, diagnostika skriptlari va testnet ishga tushirish daftarlari uchun rivojlanish yordamchilari sifatida ishlating. Agentning vakolatini cheklang: u kodni tekshirishi, Taira holatini o'qishi, o'zgarishlarni taklif qilishi va mahalliy sinovlar o'tkazishi mumkin, lekin inson aniq operatsiyani tasdiqlamaguncha jonli tarmoqni mutatsiya qilmasligi kerak.
+### Agentlar bilan ishlab chiqish jarayoni {#development-workflow-with-agents}
 
-Amaldagi ish oqimi quyidagilardan iborat:
+Agentlardan Iroha mijozlari, tranzaksiya tuzuvchilari, diagnostika skriptlari va sinov tarmog‘i bo‘yicha ish yo‘riqnomalarini ishlab chiqishda yordamchi sifatida foydalaning. Agentning vakolatini tor saqlang: u kodni ko‘zdan kechirishi, Taira holatini o‘qishi, o‘zgarishlar taklif qilishi va mahalliy testlarni bajarishi mumkin, lekin inson aniq amalni tasdiqlamaguncha jonli tarmoqni o‘zgartirmasligi kerak.
 
-1. Agent kod yozishdan oldin tegishli hujjatlarni, SDK kodini, CLI buyruqini yoki MCP vosita sxemasini tekshirishni so'rang.
-2. Agent birinchi navbatda eng kichik mijoz yo'lini yozsin: holatni tekshirish, hisobni qidirish, alias rezolyutsiyasini yoki balansni qidirish.
-3. Transaction-building kodini faqat o'qish uchun qo'ng'iroqlar Taira bilan ishlayotganidan keyin qo'shing.
-4. To'g'ridan-to'g'ri jonli tarmoq sinovlarini, masalan `TAIRA_LIVE=1` orqasida o'tkazing, shuning uchun normal birlik sinovlari testnet mablag'larini hech qachon sarflamaydi yoki tarmoq mavjudligiga bog'liq.
-5. Agent har qanday tranzaksiyani taqdim etishdan oldin tarmoq ildiz, zanjir, vakolat hisobvarag'i, ko'rsatmalarning qisqartmasi, to'lov aktivlari va kutilayotgan holat o'zgarishi haqida xabar berishlarini talab qiling.
-6. CI yoki asosiy tarmoq ish oqimlariga ko'tarilishdan oldin sirli ishlash, qayta urinish xatti-harakatlari, idempotency va rad etish xati uchun ishlab chiqarilgan kodni tekshiring.
+Amaliy ish tartibi quyidagicha:
 
-Ishlab chiqish uchun foydali faqat o'qiladigan MCP vositalar hisobvaraq aktivlarini qidirish, alias rezolyutsiyasi, bloklarni qidirish, tranzaksiyalarni izlash, tranzaksiyalar ro'yxatlari va konveyerlarning holatini tekshirishni anglatadi.
+1. Agentdan kod yozishdan oldin tegishli hujjatlar, SDK kodi, CLI buyrug‘i yoki MCP vositasi sxemasini ko‘zdan kechirishni so‘rang.
+2. Agent avval mijozning eng kichik yo‘lini yozsin: holatni tekshirish, hisobni qidirish, taxallusni aniqlash yoki balansni ko‘rish.
+3. Tranzaksiya tuzadigan kodni faqat o‘qish chaqiruvlari Taira tarmog‘ida ishlagandan keyingina qo‘shing.
+4. Jonli tarmoq testlari faqat ataylab yoqilganda, masalan, `TAIRA_LIVE=1` bilan ishlasin, shunda odatdagi birlik testlari hech qachon sinov tarmog‘i mablag‘ini sarflamaydi va tarmoq mavjudligiga bog‘liq bo‘lmaydi.
+5. Agent biror tranzaksiyani yuborishdan oldin tarmoqning ildiz manzili, zanjir, vakolatli hisob, ko‘rsatmalar xulosasi, komissiya aktivi va kutilayotgan holat o‘zgarishini ma’lum qilishini talab qiling.
+6. Yaratilgan kodni CI yoki asosiy tarmoq ish jarayonlariga o‘tkazishdan oldin unda sirlar bilan ishlash, qayta urinish, idempotentlik va rad etishlarni qayta ishlashni ko‘rib chiqing.
+
+Ishlab chiqish uchun foydali, faqat o‘qiydigan MCP vositalariga hisob aktivlarini qidirish, taxallusni aniqlash, blokni qidirish, tranzaksiyani qidirish, tranzaksiyalar ro‘yxati va konveyer holatini tekshirish kiradi. Imzolangan foydali yukni yuborishdan oldin ishonch hosil qilish uchun ulardan foydalaning.
 
 ```text
 Use Taira MCP as a read-only inspector while developing this Iroha feature.
@@ -147,33 +168,33 @@ then update the client code. Do not submit transactions unless I explicitly
 say "submit this transaction".
 ```
 
-### Agentlar orqali operatsiya ish oqimi {#transaction-workflow-through-agents}
+### Agentlar orqali tranzaksiya jarayoni {#transaction-workflow-through-agents}
 
-MCP ko'prigi imzolangan Iroha yo'riqnomasini yuborishi mumkin, ammo bu odatiy tranzaksiya talablarini chetlab o'tmaydi. Tranzaksiyaga baribir to'g'ri vakolat, ruxsatlar, to'lov mablag'lari, `chain` ID, metadata va imzo kerak.
+MCP ko‘prigi imzolangan Iroha tranzaksiyasini yuborishi mumkin, lekin tranzaksiyaga qo‘yiladigan odatdagi talablarni bekor qilmaydi. Tranzaksiya uchun baribir to‘g‘ri vakolatli hisob, ruxsatlar, komissiya to‘lash usuli, tarmoq identifikatori va imzo kerak.
 
-Xom Iroha tranzaksiyalari uchun avval tranzaksiya zarfini SDK yoki CLI bilan tuzish va imzolash, so'ngra agentga faqat kanonik imzolangan tranzaksiya bytlari `body_base64` sifatida kodlangan. Agent xotiraga `iroha.transactions.submit_and_wait` yoki `iroha.transactions.submit` va so'rovnoma bilan `iroha.transactions.wait` murojaat qilishi mumkin.
+Xom Iroha tranzaksiyalari uchun avval tranzaksiya o‘ramini SDK yoki CLI bilan tuzing va imzolang, so‘ngra agentga faqat `body_base64` sifatida kodlangan kanonik imzolangan tranzaksiya baytlarini bering. Agent o‘ramni `iroha.transactions.submit_and_wait` bilan yuborishi yoki `iroha.transactions.submit` bilan yuborib, `iroha.transactions.wait` bilan natijasini so‘rab turishi mumkin.
 
-Xususiy kalitlarni agent so‘roviga qo‘ymang. Agar agent tranzaksiya tuzishi kerak bo‘lsa, uni foydalanuvchining ish muhiti, keychain, apparat imzolagichi yoki e’tibordan chiqarilgan testnet konfiguratsiya faylidan sirlarni yuklaydigan mahalliy kodga yo‘naltiring. Agent kalit materialini hech qachon Markdown, sinov ma’lumotlari-lar, loglar yoki commit-larga yozmasligi kerak.
+Maxfiy kalitlarni agentga beriladigan promptga qo‘ymang. Agar agent tranzaksiya tuzishi kerak bo‘lsa, uni sirlarni foydalanuvchining bajarish muhiti, tizim kalitlar ombori, apparat imzolovchi yoki versiyalarni boshqarish tizimidan chiqarilgan sinov tarmog‘i konfiguratsiya faylidan yuklaydigan mahalliy kodga yo‘naltiring. Agent kalit materialini hech qachon Markdown, sinov ma’lumotlari, jurnallar yoki kommitlarga yozmasligi kerak.
 
-Transaksiyani taqdim etishdan oldin agentni qisqa tranzaksiya rejasi tuzishga majbur qiling:
+Tranzaksiyani yuborishdan oldin agentdan qisqa tranzaksiya rejasini tuzishni talab qiling:
 
-- `network`: Taira testnetning ildizi va zanjiri ID
-- `authority`: ro'yxatdan o'tgan va to'lovlarni to'laydigan hisob raqami
-- `instructions`: ro'yxat, mint, yoqish, o'tkazish, metadotlar, ruxsatnoma yoki shartnoma qo'ng'iroqlari qisqartmasi
-- `fee asset`: Taira bo'yicha to'lanadigan aktivlar
-- `preflight reads`: allaqachon amalga oshirilgan hisob raqamlari, aktivlar saldi, ruxsatnomalar, alias yoki blok tekshiruvlari
-- `expected result`: tasdiqlashdan keyin ko'rinishi kerak bo'lgan holat
-- `idempotency`: agar bir xil talabni qayta ko'rib chiqishsa nima bo'ladi
+- `network`: Taira sinov tarmog‘ining ildiz manzili va tarmoq identifikatori
+- `authority`: imzolaydigan va komissiyalarni to‘laydigan hisob
+- `instructions`: ro‘yxatdan o‘tkazish, zarb qilish, yo‘q qilish, o‘tkazish, metama’lumotlar, ruxsat yoki shartnoma chaqiruvi xulosasi
+- `fee asset`: Taira tarmog‘ida komissiya sifatida yechib olinadigan aktiv
+- `preflight reads`: hisob, aktiv balansi, ruxsatlar, taxallus yoki blok bo‘yicha allaqachon bajarilgan tekshiruvlar
+- `expected result`: tasdiqlangandan keyin ko‘rinishi kerak bo‘lgan holat
+- `idempotency`: xuddi shu so‘rov qayta yuborilsa nima sodir bo‘lishi
 
-Taqdim qilgandan so'ng agentni terminal holatini kutishga majbur qiling, keyin o'qish so'rovi bilan holat o'zgarishini tasdiqlang.
+Yuborilgandan keyin agent yakuniy holatni kutsin, so‘ngra holat o‘zgarishini o‘qish so‘rovi bilan tekshirsin. Foydali yakuniy hisobot quyidagilarni o‘z ichiga oladi:
 
-- Transaksiya hash
-- `Committed`, `Applied`, `Rejected` yoki `Expired` kabi terminal holati
-- blok yoki qidiruvchining tafsilotlari mavjud bo'lganda
-- tekshiruvi o'qiladigan natijalar
-- rad etish xabarlari va xato ruxsatnomalar, to'lovlar, tasdiqlash, eskirgan holat yoki oxirgi nuqta mavjudligi kabi ko'rinadimi
+- tranzaksiya xeshi
+- yakuniy holat: `Applied`, `Rejected` yoki `Expired`
+- mavjud bo‘lsa, blok yoki eksplorer tafsilotlari
+- tekshirish uchun bajarilgan o‘qishlar natijalari
+- rad etish xabari va muvaffaqiyatsizlik ruxsatlar, komissiyalar, tekshiruv, eskirgan holat yoki so‘nggi nuqta mavjudligi bilan bog‘liqqa o‘xshash-o‘xshamasligi
 
-Qoʻriqlangan tezlik namuna:
+Himoya shartlari qo‘shilgan prompt namunasi:
 
 ```text
 Prepare a Taira transaction plan, but do not submit yet. Use MCP reads to
@@ -183,7 +204,7 @@ expected post-state. Wait for my explicit "submit" message before calling
 iroha.transactions.submit_and_wait.
 ```
 
-Imzolangan zarba allaqachon tayyorlanganida:
+Imzolangan o‘ram allaqachon tayyor bo‘lganda:
 
 ```text
 Submit this pre-signed Taira transaction envelope with
@@ -193,13 +214,13 @@ state with read-only iroha.* tools and report the hash, status, and
 verification result.
 ```
 
-Taira MCP-ni test tarmog'ini boshqarishning ommaviy yuzi sifatida ko'rib chiqish. Taira kalitlari, test tarog'i XOR, kran hisob raqamlari va kanary imzo beruvchilar bir vaqtning o'zida ishlatilishi mumkin va ular Minamoto kalitlaridan va ishlab chiqarishdan chiqarilgan ish oqimlaridan ajralib turishlari kerak.
+Taira MCP ko‘prigini sinov tarmog‘ining ommaviy boshqaruv interfeysi deb hisoblang. Taira kalitlari, sinov XOR tokenlari, kran hisoblari va sinov imzolovchilari vaqtinchalik bo‘lib, Minamoto kalitlari va ishlab chiqarish relizi jarayonlaridan alohida turishi kerak.
 
-## Endi sinab ko'rishingiz mumkin bo'lgan o'yinchoq misollari {#toy-examples-you-can-try-now}
+## Hoziroq sinab ko‘rish mumkin bo‘lgan sodda misollar {#toy-examples-you-can-try-now}
 
-Ushbu namunalar faqat o'qiladi, agar qayd etilmagan bo'lsa. Ular kalitlarni ishlab chiqarishdan oldin ishlaydi va ikkala ommaviy tarmoqga ham qarshi ishlash xavfsizdir.
+Boshqacha ko‘rsatilmagan bo‘lsa, bu misollar faqat o‘qiydi. Ular kalitlarni yaratishdan oldin ham ishlaydi va ularni ikkala ommaviy tarmoqda ham bemalol bajarish mumkin.
 
-Taira sinov tarmog'i va Minamoto asosiy tarmog'ining salomatligini taqqoslang:
+Taira sinov tarmog‘i va Minamoto asosiy tarmog‘ining ishchi holatini solishtiring:
 
 ```bash
 for network in taira minamoto; do
@@ -211,7 +232,7 @@ for network in taira minamoto; do
 done
 ```
 
-Taira tomonidan aniqlangan ommaviy ma’lumotlar makoni yo'nalishlarining ro'yxatini ko'rsatish:
+Taira ko‘rsatadigan ommaviy ma’lumotlar makonlari yo‘laklarining ro‘yxatini chiqaring:
 
 ```bash
 curl -fsS https://taira.sora.org/status \
@@ -221,7 +242,7 @@ curl -fsS https://taira.sora.org/status \
     | @tsv'
 ```
 
-Mainnet ko'rinishi kerak bo'lganda Minamoto ga nisbatan bir xil buyruqni bajaring:
+Asosiy tarmoq holati kerak bo‘lganda xuddi shu buyruqni Minamoto uchun bajaring:
 
 ```bash
 curl -fsS https://minamoto.sora.org/status \
@@ -231,7 +252,7 @@ curl -fsS https://minamoto.sora.org/status \
     | @tsv'
 ```
 
-Dashboard, bot yoki ishga tushirish tekshiruvi uchun kichik Node.js holatni tekshirishni yaratish:
+Boshqaruv paneli, bot yoki joylashtirishni tekshirish uchun kichik Node.js holat tekshiruvchisini yarating:
 
 ```bash
 node --input-type=module <<'EOF'
@@ -256,358 +277,252 @@ for (const [name, root] of Object.entries(roots)) {
 EOF
 ```
 
-Birinchi yozish tomoni o'yinchoq Taira faucet da'vosi bo'lishi kerak. U testnetdan foydalanadi XOR va hech qachon Minamoto ga ko'rsatilishi kerak emas.
+Yozish bo‘yicha birinchi sinov Taira kranidan mablag‘ talab qilish bo‘lishi kerak. U sinov tarmog‘i XOR tokenlaridan foydalanadi va hech qachon Minamoto tarmog‘iga yo‘naltirilmasligi kerak.
 
-## 3. Taira mijoz konfiguratsiyasini yaratish. {#_3-create-a-taira-client-config}
+## 3. Taira mijoz konfiguratsiyasini yaratish {#_3-create-a-taira-client-config}
 
-Agar sizda allaqachon yoʻq boʻlsa , kalit juftligini yaratish:
+Eng tez yo‘l — Musubi hamyoni. U kalit yaratadi, Taira tarmog‘idan tarmoq identifikatorini o‘qiydi va tayyor mijoz konfiguratsiyasini loyihangizdan tashqarida saqlaydi:
+
+```bash
+musubi wallet create
+musubi wallet fund
+musubi wallet balance
+```
+
+Saqlangan konfiguratsiyani `iroha` mijoziga bering:
+
+```bash
+TAIRA_CONFIG="$(musubi --format json wallet show | jq -r '.data.config_path')"
+iroha --config "$TAIRA_CONFIG" ledger domain list --limit 5
+```
+
+O‘zingiz boshqaradigan konfiguratsiya fayli kerak bo‘lsa, kalitlar juftini yarating:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./taira-client-key
+cat ./taira-client-key/public.key
 ```
 
-`taira.client.toml` ni yaratish:
+Kalitlar katalogi yonida `taira.client.toml` faylini yarating:
 
 ```toml
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 torii_url = "https://taira.sora.org/"
 
 [account]
-domain = "wonderland.universal"
 profile = "taira"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./taira-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-Yuqori darajadagi `chain` — Taira tranzaksiyalari uchun to'g'ri zanjir ID-si. `[account].profile = "taira"` sozlamasi Taira I105 zanjir diskriminatorini mustaqil tanlaydi; zanjir ID-si hisob profilini tanlamaydi.
+| Sozlama | Ma’nosi |
+| --- | --- |
+| `chain` | Taira zanjir identifikatori |
+| `network_id` | Taira genezis blokining xeshi; har bir imzo unga bog‘langan |
+| `[account].profile` | Taira manzil formatini tanlaydi; uni zanjir identifikatori ham, xost nomi ham tanlamaydi |
+| `public_key` | `public.key` faylining mazmuni |
 
-Faqat oʻqish uchun tekshiruvni bajaring:
+Taira qayta boshlanganda tarmoq identifikatori o‘zgaradi. O‘zingizdagi qiymatni tarmoq xabar qilayotgan qiymat va operatorning e’loni bilan solishtiring:
 
 ```bash
-iroha --config ./taira.client.toml --output-format text ops sumeragi status
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
 ```
 
-Yozish testlaridan oldin ommaviy Taira diagnostikani o'tkazing:
+Faqat o‘qiydigan tekshiruvni bajaring:
+
+```bash
+iroha --config ./taira.client.toml ledger domain list --limit 5
+```
+
+Yozish testlaridan oldin ommaviy Taira diagnostikasini ishga tushiring:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Taira hisobini pul to'lashdan oldin kran orqali mablag' bilan ta'minlang. To'g'ridan-to'g'ri kran oqimi [Testnetni XOR Taira](#_4-get-testnet-xor-on-taira).
+Tranzaksiya yuborishdan oldin Taira hisobini kran orqali mablag‘ bilan ta’minlang. [Taira tarmog‘ida sinov XOR olish](#_4-get-testnet-xor-on-taira) sahifasiga qarang.
 
-Kasana talabnomasi qabul qilinganidan va hisobvaraq moliyalashtirilganidan so'ng, Taira kanari o'z navbatida yozish tutun sinovidir:
-
-```bash
-iroha --config ./taira.client.toml taira write-canary \
-  --public-root https://taira.sora.org \
-  --write-config ./taira.canary.client.toml \
-  --json
-```
-
-Kanari imzolangan pingni taqdim etadi, tasdiqlanishini kutadi va `--write-config` taqdim etilganda ishga tushirish vaqtini imzolash konfiguratsiyasini yozadi. Taira ommaviy testnet hisoblanadi, agar `taira doctor` to'ylangan navbatni xabar qilsa yoki kanari qaytarib beradi `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`, uni mijoz konfiguratsiyasi xatosi sifatida ko'rib chiqishdan oldin kuting va yana sinab ko'ring.
-
-Qo'riqlanmagan tutun sinovlari uchun kanaryani cheklangan qayta sinab ko'rish to'plamida o'rab oling:
+Hisobga mablag‘ tushgandan keyin kichik sinov tranzaksiyasini yuboring:
 
 ```bash
-ok=false
-for attempt in 1 2 3 4 5; do
-  iroha --config ./taira.client.toml taira write-canary \
-    --public-root https://taira.sora.org \
-    --write-config ./taira.canary.client.toml \
-    --json && ok=true && break
-
-  sleep 60
-done
-
-test "$ok" = true
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-Agar `iroha taira doctor` qat'iy xatolarni ko'rsatadi. navbatning to'ldirilishi va to'lovni qabul qilishni rad etish - bu ommaviy test tarmog'i uchun vaqtincha shartlar; DNS, TLS, yoki `status = "fail"` diagnostikasi yo'q.
+Buyruq komissiyani oldindan hisoblaydi, imzolaydi, yuboradi va tranzaksiya qo‘llanguncha kutadi. Taira umumiy ommaviy sinov tarmog‘i bo‘lgani uchun to‘lib qolgan tranzaksiyalar navbati tranzaksiyani kechiktirishi yoki rad etishi mumkin. `taira doctor` navbat to‘lganini xabar qilsa, nosozlikni konfiguratsiya xatosi deb hisoblashdan oldin kuting. DNS, TLS va `status = "fail"` diagnostikalari navbat muammosi emas.
 
-## SORA Nexus hisobini yaratish ID {#generate-a-sora-nexus-account-id}
+## SORA Nexus hisob identifikatorini yaratish {#generate-a-sora-nexus-account-id}
 
-A SORA Nexus hisob ID kanonik hisoblanadi I105 hisobning ommaviy kalitidan va maqsadli tarmoq prefiksidan olingan manzil. Bu `[account].domain` mijozdagi qiymat TOML. Bir xil ommaviy kalitning turli xil kodlash IDs bilan Taira va Minamoto, va ishlab chiqarish foydalanuvchilari uchun alohida kalitlar juftligi yaratish kerak Minamoto.
+SORA Nexus hisob identifikatori kanonik I105 manzildir. U hisobning ochiq kalitiga kommitmentni maqsadli tarmoq prefiksi bilan birga kodlaydi, shuning uchun kalitni oshkor qilmaydi. Bir xil ochiq kalit Taira va Minamoto tarmoqlarida turli identifikatorlarga kodlanadi, ishlab chiqarish foydalanuvchilari esa Minamoto uchun alohida kalitlar jufti yaratishi kerak.
 
-Hisobotni boshqaradigan Ed25519 tugmalarini yaratish yoki yuklash:
+Hisobni boshqaradigan Ed25519 kalitlar juftini yarating yoki yuklang:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./nexus-account-key
 ```
 
-Ochiq kalitni Taira hisob raqamiga ID o'zgartirish:
+Ochiq kalitni Taira hisob identifikatoriga o‘giring:
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile taira <PUBLIC_KEY>
 ```
 
-Minamoto ommaviy kalitni "mainnet" prefiksi bilan almashtirish:
+Minamoto ochiq kalitini asosiy tarmoq prefiksi bilan o‘giring:
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-Nexus API yoki CLI buyruqida kanonik hisob ID so'ragan har qanday joyda hosil bo'lgan hisobdan ID foydalaning, masalan, Taira kranidan `account_id`; balans so'rovlari, qat'iy hisob maydonlari yoki alias bog'lashlar. O'xshash xususiy kalitni mijoz konfiguratsiyasida saqlang va `[account].profile = "taira"` yoki `[account].profile = "minamoto"` bilan bir xil ommaviy tarmoqni tanlang.
+Nexus API yoki CLI buyrug‘i kanonik hisob identifikatorini so‘ragan har bir joyda, masalan balans so‘rovlari, qat’iy hisob maydonlari yoki taxallus bog‘lanishlarida, hosil bo‘lgan hisob identifikatoridan foydalaning. Mos maxfiy kalitni mijoz konfiguratsiyasida saqlang va `[account].profile = "taira"` yoki `[account].profile = "minamoto"` bilan aynan o‘sha ommaviy tarmoqni tanlang.
 
-ID ishlab chiqarish o'zidan-o'zi moliyalashtirilgan zanjirdagi hisobni yaratmaydi. Taira da kran testnet yozish uchun hisobni yarata oladi va mablag' bilan ta'minlaydi. Minamoto da, tasdiqlangan asosiy tarmoqlarni o'rnatish yoki xazina oqimidan foydalaning.
+Identifikatorni yaratishning o‘zi zanjirda mablag‘i bor hisobni yaratmaydi. Taira tarmog‘ida kran sinov tarmog‘idagi yozish amallari uchun hisobni yaratishi va unga mablag‘ kiritishi mumkin. Minamoto tarmog‘ida asosiy tarmoq uchun tasdiqlangan ro‘yxatga olish yoki g‘azna jarayonidan foydalaning.
 
-### Ochiqlarni saqlash va saqlab turish {#key-storage-and-backup}
+### Kalitlarni saqlash va zaxiralash {#key-storage-and-backup}
 
-Hisobvaraq ID va ommaviy kalitni almashish mumkin. Muvofiq xususiy kalit, maxfiy so'z, urug' va tiklanish materiallari sirli bo'lishi kerak.
+Hisob identifikatori va ochiq kalitni ulashish mumkin. Ularga mos maxfiy kalit, parol iborasi, kalitning boshlang‘ich qiymati va tiklash materiallarini sir deb hisoblash shart.
 
-SORA Nexus hisob raqamlari uchun ushbu amaliyotlardan foydalaning:
+SORA Nexus hisoblari uchun quyidagi amaliyotlarga rioya qiling:
 
-- Xususiy kalitlarni shifrlangan maxfiy so'z boshqaruvchisida, apparat bilan ta'minlangan kalit do'konida yoki maxsus imzolash xizmatida saqlang. Shell tarixida, ro'yxatlarda, suhbatda, chiptalarda yoki shifrlanmagan nusxada kalitlarni manba nazorati uchun qo'ymang.
-- Har bir vaft yoki ishlab chiqarish imzochisi uchun o'ziga xos yuqori entropiyali maxfiy so'zni ishlating. Maxfiy so'zlarni kodlangan xususiy kalit bilan bir xil faylda yoki zaxira to'plamida emas, balki parol boshqaruvchida yoki bo'linadigan saqlash jarayonida saqlang.
-- Taira va Minamoto kalitlarini alohida saqlang. Taira kalitlarini bir martalik testnet materiallari sifatida, Minamoto kalitlarini esa ishlab chiqarish mablag'lari bo'yicha organlar sifatida ko'ring.
-- Xususiy kalit, ommaviy kalit, hisob raqami ID, hisob profili, va imzochini tiklash uchun zarur bo'lgan har qanday hisobni tiklash yoki saqlash notlari. Tarmoq konteksti bo'lmagan xususiy kalitdan tiklash paytida suiiste'mol qilish oson.
-- Ishlab chiqarish imzochilari uchun kamida bitta shifrlangan offline ehtiyot qismini va bitta geografik jihatdan alohida shifrlangan ehtiyot qismni saqlang. Tekshiruvdan oldin faqat o'qishga mo'ljallangan kichik operatsiya bilan tiklanish sinovini amalga oshirish.
-- Agar xususiy kalit, maxfiy so'z, ehtiyot vositasi yoki imzolash host ko'rsatilgan bo'lsa, imzolani aylantiring yoki almashtiring.
+- Maxfiy kalitlarni shifrlangan parol menejerida, apparat bilan himoyalangan kalitlar omborida yoki maxsus imzolash xizmatida saqlang. Kalitlarni versiyalarni boshqarish tizimiga kommit qilmang va ishlab chiqarish muhiti kalitlarini qobiq tarixi, jurnallar, chat, tiketlar yoki shifrlanmagan zaxira nusxalarda qoldirmang.
+- Har bir kalitlar xazinasi yoki ishlab chiqarish muhiti imzolovchisi uchun yuqori entropiyali noyob parol iborasidan foydalaning. Parol iboralarini shifrlangan maxfiy kalit bilan bir faylda yoki bir zaxira to‘plamida emas, balki parol menejerida yoki bo‘lib saqlash tartibida saqlang.
+- Taira va Minamoto kalitlarini alohida saqlang. Taira kalitlariga vaqtinchalik sinov materiali, Minamoto kalitlariga esa ishlab chiqarish mablag‘larini boshqarish vakolati sifatida qarang.
+- Maxfiy kalit, ochiq kalit, hisob identifikatori, hisob profili hamda imzolovchini tiklash uchun kerak bo‘ladigan hisobni tiklash yoki saqlash bo‘yicha barcha qaydlarning zaxira nusxasini oling. Qaysi tarmoqqa tegishli ekani ko‘rsatilmagan maxfiy kalitni tiklash paytida xato ishlatib yuborish oson.
+- Ishlab chiqarish muhiti imzolovchilari uchun kamida bitta shifrlangan oflayn zaxira nusxani va geografik jihatdan boshqa joydagi bitta shifrlangan zaxira nusxani saqlang. Zaxira nusxaga tayanishdan oldin tiklashni kichik, faqat o‘qiydigan amal bilan sinab ko‘ring.
+- Maxfiy kalit, parol iborasi, zaxira tashuvchisi yoki imzolash xosti oshkor bo‘lgan bo‘lishi mumkin bo‘lsa, imzolovchining kalitini almashtiring yoki uni boshqa imzolovchi bilan almashtiring.
 
-Ko'proq batafsil ma'lumot olish uchun [Kriptografik kalitlarni saqlash](/uz/guide/security/storing-cryptographic-keys.md) va [Maxfiy soʻzlar xavfsizligi](/uz/guide/security/password-security.md) ko'ring.
+Batafsil ma’lumot uchun [Kriptografik kalitlarni saqlash](/uz/guide/security/storing-cryptographic-keys.md) va [Parol xavfsizligi](/uz/guide/security/password-security.md) sahifalariga qarang.
 
-## 4. Taira-da test XOR oling {#_4-get-testnet-xor-on-taira}
+## 4. Taira tarmog‘ida sinov XOR olish {#_4-get-testnet-xor-on-taira}
 
-To'g'ridan-to'g'ri ommaviy krandan foydalaning.
+Taira krani hisobingizga sinov XOR yuboradi. Hisob mavjud bo‘lmasa, uni yaratadi va tranzaksiya komissiyalarini ham to‘laydi.
 
-1. Imzolovchini yaratish yoki yuklash va uning kanonik Taira hisobini hisoblash ID.
-2. Hozirgi kran puzzlini olib keling.
-3. Agar `difficulty_bits` `0` dan katta bo'lsa, puzzlingni hal qiling.
-4. Kova uchun talabnoma bering.
-5. Hisobvaraq yoki aktivlar balansining ko'rinishini kutib, to'lovlarni to'lash uchun yozma xabar yuborishdan oldin.
-
-Umumiy kalitni Taira I105 hisob raqamiga ID o'zgartirish:
+Musubi hamyoni bilan hammasini bitta buyruq bajaradi:
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+musubi wallet fund
+musubi wallet balance
 ```
 
-Puzzle olib keling:
+Buyruq uzilib qolsa, u jurnal yo‘lini chiqaradi. Ikkinchi so‘rov yubormasdan o‘sha so‘rovni kuzatishda davom etish uchun bu yo‘lni `musubi wallet fund --resume <JOURNAL>` ga bering.
+
+`taira.client.toml` faylidagi hisobga bevosita mablag‘ tushirish uchun:
+
+1. Kran siyosatini o‘qing.
+2. Talabni tayyorlang va imzolang. CLI kranning ish isboti (proof-of-work) masalasini yechadi.
+3. Talabni yuboring va natijani kuting.
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle \
+curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
   -H 'Accept: application/json' \
-  | jq .
+  | tee ./taira-faucet-policy.json \
+  | jq '{authority, authority_public_key, asset_definition_id, amount}'
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority ./taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key ./taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id ./taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount ./taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-Faucet - bu ommaviy testnet xizmati. Agar bulma-bulma yoki talab bitik nuqtasi `502`, vaqt o'tishi yoki boshqa darvoza darajasi xatosi qaytarsa, kalitlaringizni yoki mijoz konfiguratsiyasini o'zgartirishdan oldin kuting va yana sinab ko'ring.
+Siyosatda mablag‘ni kim va qancha berishi aytiladi. Talab tayyorlashdan oldin emitentni tarmoq operatori e’lon qilgan emitent bilan solishtiring. `404` joylashtirilgan tizimda kran yo‘qligini bildiradi.
 
-Javob quyidagi shaklga ega:
-
-```json
-{
-  "algorithm": "scrypt-leading-zero-bits-v1",
-  "difficulty_bits": 8,
-  "anchor_height": 741,
-  "anchor_block_hash_hex": "05d2...",
-  "challenge_salt_hex": null,
-  "scrypt_log_n": 13,
-  "scrypt_r": 8,
-  "scrypt_p": 1,
-  "max_anchor_age_blocks": 6
-}
-```
-
-Agar `difficulty_bits` `0` bo'lsa, faqat ID hisobini taqdim eting:
+Jurnal katalogi yangi bo‘lishi kerak. Unda imzolangan talab turadi, shuning uchun uzilib qolgan so‘rov ikkinchi talabsiz davom etishi mumkin:
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet \
-  -H 'Accept: application/json' \
-  -H 'content-type: application/json' \
-  -d '{"account_id":"<TAIRA_I105_ACCOUNT_ID>"}' \
-  | tee ./taira-faucet-response.json \
-  | jq .
+iroha --config ./taira.client.toml \
+  taira account faucet resume --journal ./taira-faucet-journal
 ```
 
-`difficulty_bits` `0` dan katta bo'lganda, bulutni hal qiling va ankor balandligi qo'shimcha nonce kiritilsin:
+Tranzaksiya yuborishdan oldin balansni tekshiring:
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet \
-  -H 'Accept: application/json' \
-  -H 'content-type: application/json' \
-  -d '{
-    "account_id": "<TAIRA_I105_ACCOUNT_ID>",
-    "pow_anchor_height": 741,
-    "pow_nonce_hex": "<NONCE_HEX>"
-  }' \
-  | tee ./taira-faucet-response.json \
-  | jq .
-```
-
-Puzzle algoritmi quyidagicha:
-
-1. Tushkunlikni SHA-256 sifatida ko'rsatish:
-   - `iroha:accounts:faucet:pow:v2` byetlari
-   - UTF-8 hisob raqami ID
-   - `anchor_height` sifatida katta-endyan `u64`
-   - `anchor_block_hash_hex` baytlar sifatida kodlangan
-   - `challenge_salt_hex` mavjud bo'lganda baytlar sifatida kodlangan
-2. `u64` nonces ko'p-endian 8-bayt qiymatlari sifatida kodlangan harakat qiling.
-3. Har bir nonce uchun skriptni quyidagicha ishlating:
-   - maxfiy soʻz: 8-baytli nonce
-   - tuz: 32 baytli qiyinchilik
-   - `N = 2^scrypt_log_n`
-   - `r = scrypt_r`
-   - `p = scrypt_p`
-   - Ishlab chiqarish uzunligi: 32 byt
-4. G'alaba qozonadigan nonce kamida `difficulty_bits` ning nol bitlarga yetakchi bo'lgan birinchi digest.
-
-Fauxet javobida moliyalashtirilgan aktiv va navbatdagi tranzaksiya hashlari o'rnatiladi:
-
-```json
-{
-  "account_id": "<TAIRA_I105_ACCOUNT_ID>",
-  "asset_definition_id": "<TAIRA_FEE_ASSET_DEFINITION_ID>",
-  "asset_id": "...",
-  "amount": "<FUNDED_AMOUNT>",
-  "tx_hash_hex": "...",
-  "status": "QUEUED"
-}
-```
-
-Javob hozirda HTTP `202 Accepted` bilan qaytarilmoqda. Uning `asset_definition_id` - bu ommaviy kran tomonidan moliyalashtiriladigan joriy Taira to'lov aktividir; uni javobdan nusxa olishning o'rniga ID namunasidan olib tashlang. Faxt `tx_hash_hex` va `status: "QUEUED"` qaytarib berganda so'rovni qabul qildi.
-
-Soʻngra oʻzingizning toʻlovlarni toʻlash boʻyicha operatsiyalaringizni taqdim etishdan oldin moliyalashtirilgan aktivni soʻrab oling:
-
-```bash
-TAIRA_FEE_ASSET_DEFINITION=$(
-  jq -er '.asset_definition_id' ./taira-faucet-response.json
-)
-
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET_DEFINITION" \
+  --definition-alias xor#universal \
   --account <TAIRA_I105_ACCOUNT_ID>
 ```
 
-Agar faucet uchun talabnoma qabul qilingan bo'lsa, ammo hisob yoki aktiv hali ko'rinmasa, Transaksiya hali ham testnet navbatini qayta ishlashda davom etmoqda. Yozuvlarni yuborishdan oldin o'qishni qayta sinab ko'ring.
+Kran ommaviy xizmatdir. So‘rov `502` qaytarsa yoki taym-aut bo‘lsa, kalitlar yoki konfiguratsiyani o‘zgartirishdan oldin kuting.
 
-Ishga tayyor bo'lgan to'g'ridan-to'g'ri API tekshiruvi uchun buni `taira_faucet_claim.py` sifatida saqlang va Taira I105 hisob raqamiga ID o'ting:
+Kran faqat Taira sinov tarmog‘i mablag‘lari uchun. Sinov XOR tokenlari, kran hisoblari yoki Taira sinov imzolovchilaridan Minamoto jarayonlarida foydalanmang.
 
-```python
-#!/usr/bin/env python3
-import hashlib
-import json
-import sys
-import urllib.request
+## 5. Minamoto mijoz konfiguratsiyasini yaratish {#_5-create-a-minamoto-client-config}
 
+Minamoto uchun alohida kalitlar juftidan foydalaning. Taira kalitlarini asosiy tarmoqda qayta ishlatmang.
 
-def has_leading_zero_bits(digest: bytes, bits: int) -> bool:
-    full, rem = divmod(bits, 8)
-    if digest[:full] != b"\0" * full:
-        return False
-    return rem == 0 or digest[full] >> (8 - rem) == 0
-
-
-root = "https://taira.sora.org"
-account_id = sys.argv[1]
-
-puzzle_request = urllib.request.Request(
-    f"{root}/v1/accounts/faucet/puzzle",
-    headers={"Accept": "application/json"},
-)
-
-with urllib.request.urlopen(puzzle_request) as res:
-    puzzle = json.load(res)
-
-claim = {"account_id": account_id}
-difficulty = int(puzzle["difficulty_bits"])
-
-if difficulty > 0:
-    challenge = hashlib.sha256()
-    challenge.update(b"iroha:accounts:faucet:pow:v2")
-    challenge.update(account_id.encode())
-    challenge.update(int(puzzle["anchor_height"]).to_bytes(8, "big"))
-    challenge.update(bytes.fromhex(puzzle["anchor_block_hash_hex"]))
-    if puzzle.get("challenge_salt_hex"):
-        challenge.update(bytes.fromhex(puzzle["challenge_salt_hex"]))
-
-    n = 1 << int(puzzle["scrypt_log_n"])
-    r = int(puzzle["scrypt_r"])
-    p = int(puzzle["scrypt_p"])
-    salt = challenge.digest()
-
-    for nonce in range(1_000_000):
-        nonce_bytes = nonce.to_bytes(8, "big")
-        digest = hashlib.scrypt(nonce_bytes, salt=salt, n=n, r=r, p=p, dklen=32)
-        if has_leading_zero_bits(digest, difficulty):
-            claim["pow_anchor_height"] = puzzle["anchor_height"]
-            claim["pow_nonce_hex"] = nonce_bytes.hex()
-            break
-    else:
-        raise SystemExit("faucet nonce not found")
-
-request = urllib.request.Request(
-    f"{root}/v1/accounts/faucet",
-    data=json.dumps(claim).encode(),
-    headers={"Accept": "application/json", "content-type": "application/json"},
-    method="POST",
-)
-
-with urllib.request.urlopen(request) as res:
-    print(json.dumps(json.load(res), indent=2))
-```
-
-Fauxet faqat Taira testnet mablag'lari uchun ishlatiladi. XOR testnetdan, fauxet hisoblaridan yoki Taira kanary imzolaridan foydalanmang Minamoto oqimlarida.
-
-## 5. Minamoto mijoz konfigini yaratish {#_5-create-a-minamoto-client-config}
-
-&amp; amp; uchun alohida tugmalar birikmasidan foydalanish Minamoto. Qayta ishlatmang . Taira asosiy tarmog'i kalitlari.
-
-`minamoto.client.toml` ni yaratish:
+`minamoto.client.toml` faylini yarating:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000753"
+network_id = "<MINAMOTO_NETWORK_ID>"
 torii_url = "https://minamoto.sora.org/"
 
 [account]
-domain = "wonderland.universal"
 profile = "minamoto"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./minamoto-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-Eng yuqori darajadagi `chain` joriy bo ' lsa Nexus asosiy tarmoq zanjirlari ID. `[account].profile = "minamoto"` tanlaydi Minamoto I105 zanjirni farqlovchi; oxirgi nuqta o'rinbosari nomi va zanjir ID uni yonma-yon tanlamang.
+Yuqori darajadagi `chain` — Nexus asosiy tarmog‘ining zanjir identifikatori. `[account].profile = "minamoto"` Minamoto I105 zanjir diskriminantini tanlaydi; so‘nggi nuqtaning xost nomi ham, zanjir identifikatori ham uni o‘z-o‘zidan tanlamaydi.
 
-Minamoto ommaviy kalitini uning kanonik I105 hisob raqamiga ID mainnet prefiksi bilan o'zgartiring:
+Tarmoq identifikatorini asosiy tarmoq operatorlaridan ishonchli kanal orqali oling. So‘nggi nuqta uni `/v1/accounts/capabilities` manzilida ham ko‘rsatadi, lekin bu javobdan faqat solishtirish uchun foydalaning: so‘nggi nuqta o‘z haqiqiyligini o‘zi isbotlay olmaydi.
 
-```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
-```
-
-Hisobvaraqni o'qish-o'qish bilan ta'minlash va moliyalashtirish uchun asosiy tarmoqga kirish yoki boshqaruv oqimi orqali mablag' ajratilmaguncha faqat o'qib chiqish tomonini tekshirish:
+Minamoto ochiq kalitini asosiy tarmoq prefiksi bilan uning kanonik I105 hisob identifikatoriga o‘giring:
 
 ```bash
-iroha --config ./minamoto.client.toml --output-format text ops sumeragi status
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-Taira kranini yoki yozish yordamchisini Minamoto ga qarshi ishlatmang.
+Hisob asosiy tarmoqning ro‘yxatga olish yoki boshqaruv jarayoni orqali yaratilib, unga mablag‘ kiritilmaguncha faqat o‘qish tekshiruvlarini bajaring:
 
-## 6. Minamoto hisobvarag'ini XOR bilan ta'minlash {#_6-fund-a-minamoto-account-with-xor}
+```bash
+iroha --config ./minamoto.client.toml ledger domain list --limit 5
+```
 
-Minamoto to'lovlari XOR ishlab chiqarish bilan to'lanadi va Minamoto da ommaviy kran yo'q. Konfiguratsiya qilingan hisobvaraqni mainnetga o'rnatish yoki xazinani o'tkazish orqali moliyalashtiring yoki mavjud mablag' bilan ta'minlangan Minamoto hisobvarag'idan XOR oling.
+Taira krani buyruqlarini Minamoto tarmog‘ida ishga tushirmang.
 
-Yozib olishni taqdim etishdan oldin ID kanonik hisobini va moliyalashtirishni faqat o'qiladigan tekshirishlar bilan tekshirib ko'ring. Minamoto XOR ni ishlab chiqarish mablag'lari sifatida qabul qiling: birinchi navbatda Taira da bir xil operatsiyani mashg'ul qiling, alohida ishlab chiqarish kalitlarini saqlang va asosiy tarmoq muomalasi qayta tiklanishi mumkin deb taxmin qilmang.
+## 6. Minamoto hisobini XOR bilan ta’minlash {#_6-fund-a-minamoto-account-with-xor}
 
-Taira XOR Minamoto to'lovlarini to'lay olmaydi. Testnet saldi va kran talablari Minamoto ga o'tkazilamaydi.
+Minamoto komissiyalari ishlab chiqarish muhitidagi haqiqiy XOR bilan to‘lanadi va Minamoto uchun ommaviy kran yo‘q. Sozlangan hisobga asosiy tarmoqning tasdiqlangan ro‘yxatga olish jarayoni yoki g‘azna o‘tkazmasi orqali mablag‘ kiriting yoxud mablag‘i bor mavjud Minamoto hisobidan XOR qabul qiling.
+
+Yozish amalini yuborishdan oldin kanonik hisob identifikatori va mablag‘ni faqat o‘qiydigan tekshiruvlar bilan tasdiqlang. Minamoto tarmog‘idagi XOR-ga ishlab chiqarish mablag‘i sifatida qarang: xuddi shu amalni avval Taira tarmog‘ida mashq qiling, ishlab chiqarish kalitlarini alohida saqlang va asosiy tarmoqdagi tranzaksiyani ortga qaytarish mumkin deb o‘ylamang.
+
+Taira tarmog‘idagi XOR Minamoto komissiyalarini to‘lay olmaydi. Sinov tarmog‘i balanslari va krandan olingan mablag‘lar Minamoto tarmog‘iga o‘tmaydi.
 
 ## 7. Mavjud ma’lumotlar makonida ishlash {#_7-work-inside-an-existing-dataspace}
 
-Ma’lumotlar makonida yashovchi katta daftar ob'ektlari uchun to'liq malakali domen nomlaridan foydalaning. Masalan, ommaviy ma’lumotlar makonidagi loyiha domenidan foydalanish kerak:
+Ma’lumotlar makoni ichidagi reyestr obyektlari uchun to‘liq domen nomlaridan foydalaning. Masalan, ommaviy ma’lumotlar makonidagi loyiha domeni quyidagicha bo‘lishi kerak:
 
 ```text
 apps.universal
 ```
 
-Hisobotingiz kerakli ruxsatlarga ega bo'lganidan so'ng, domen uchun sirsiz `AliasSetupPlanRequestV1` niyat yarating va deklarativ rejalashtiruvchini ishlating:
+Domen ijaraga olinadi. Mablag‘i bor hisob bo‘sh nomni bir yillik ijara haqini va tranzaksiya komissiyalarini to‘lab olishi mumkin. Musubi hamyoni ijara haqini oldindan hisoblaydi va domenni bitta qadamda ro‘yxatdan o‘tkazadi:
+
+```bash
+musubi wallet namespace <YOUR_NAME>.universal
+```
+
+Yubormasdan imzolash uchun `--prepare` qo‘shing, so‘ng chiqarilgan jurnal yo‘lini `--submit` ga bering.
+
+Avval rejani fayl sifatida ko‘rib chiqish uchun domenni JSON niyat faylida tavsiflang va `iroha` rejalashtiruvchisidan foydalaning. Niyat maydonlari [SNS registratori API](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md) sahifasida tavsiflangan:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -615,106 +530,90 @@ iroha --config ./taira.client.toml \
   --intent-file ./taira-apps-domain.intent.json \
   --plan-file ./taira-apps-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-apps-domain.plan.json
 ```
 
-Minamoto uchun alohida asosiy tarmoq niyati va rejasi ishlab chiqiladi va tasdiqlanadi. Rejalar o'zlarining zanjirlari, vakolatlari, jonli holat anchorligi va muddatlariga bog'liq, shuning uchun Taira rejasini targ'ib qilish yoki takrorlash mumkin emas:
+Rejani bir daqiqa ichida qo‘llang yoki uni qayta yarating. Reja o‘z tarmog‘iga, vakolatli hisobga va u tuzilgan paytdagi reyestr holatiga bog‘langan, shuning uchun Taira rejasi Minamoto tarmog‘ida ishlamaydi. Asosiy tarmoq uchun `minamoto.client.toml` bilan alohida reja yarating va tasdiqlang.
 
-```bash
-iroha --config ./minamoto.client.toml \
-  app alias setup plan \
-  --intent-file ./minamoto-apps-domain.intent.json \
-  --plan-file ./minamoto-apps-domain.plan.json
-
-iroha --config ./minamoto.client.toml \
-  app alias setup apply --plan-file ./minamoto-apps-domain.plan.json
-```
-
-Hisobvaraq aliaslari bir xil ma’lumotlar makonining suffixidan foydalanadi:
+Hisob taxalluslari ham ma’lumotlar makonining xuddi shu qo‘shimchasidan foydalanadi:
 
 ```text
 alice@apps.universal
 alice@universal
 ```
 
-Katta hisob maydonlari hali ham kanonikdan foydalanadi I105 hisob IDs. Aliaslarni inson o'qishi mumkin bo'lgan bog'liqliklar sifatida qabul qiling, ular kanonik hisobda hal qilinadi IDs.
+Qat’iy hisob maydonlarida baribir kanonik I105 hisob identifikatorlari ishlatiladi. Taxalluslarga kanonik hisob identifikatorlariga olib boradigan, odam o‘qiy oladigan bog‘lanishlar sifatida qarang.
 
 ## 8. Yangi ma’lumotlar makonini yaratish {#_8-provision-a-new-dataspace}
 
-Yangi ma’lumotlar makoni operator va boshqaruv o'zgarishidir. Umumiy Torii oxirgi nuqtasi trafikni konfiguratsiyalangan ma'lumot maydonlariga yo'naltirish mumkin, ammo u noma'lum ma'lumot maydonlari aliaslarini rad etadi.
+Yangi ma’lumotlar makoni ota tarmoqni o‘zgartiradi, shuning uchun unda ota tarmoq operatori ham, ma’lumotlar makoni egasi ham ishtirok etadi. Siz ma’lumotlar makonini kichik TOML faylida tavsiflaysiz, `iroha dataspace` buyruqlari esa uni rejalashtiradi, qo‘llaydi va tekshiradi. Yangi ma’lumotlar makonini ota tarmoq validatorlari ishlatadi.
 
-O'zgarishlarni tayyorlashdan oldin, amaldagi jonli katalogni o'qing:
+Bu ish jarayoni ishlab chiqarish tarmoqlari uchun tasdiqlanmagan. Uni sinov tarmog‘ida mashq qiling.
 
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
+### Dastlabki talablar {#prerequisites}
 
-Operator hisobini ko'rsatish uchun yo'l manifesti holatini ham tekshiring:
+| Kim | Nima kerak |
+| --- | --- |
+| Ota tarmoq operatori | steyk isbotidan foydalanadigan va Torii xizmatini HTTPS orqali taqdim etadigan to‘rtta validator; har bir validator uchun `Committee` guvohnomalari ro‘yxatdan o‘tgan |
+| Ota tarmoq operatori | tarmoq va uning validatorlarini belgilaydigan, sizga ishonchli kanal orqali yuborilgan ishonch profili fayli |
+| Ma’lumotlar makoni egasi | ma’lumotlar makonini ro‘yxatdan o‘tkazish uchun zarur bo‘lgan `CanSetParameters` ruxsatiga ega, mablag‘i bor hisob |
+| Ma’lumotlar makoni egasi | validatorlar autentifikatsiyalangan o‘qish uchun qabul qiladigan operator kaliti; bu egasining kaliti emas |
 
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
+### Ma’lumotlar makonini tavsiflash {#describe-the-dataspace}
 
-Yo'nalish ID, ma’lumotlar makoni ID, tasdiqlovchi moslama, xato tolerantligi, manifest, yo'naltirish qoidalari va operatsion egasi birgalikda ko'rib chiqilmagan bo'lsa, yangi aliasni targ'ib qilmang. Kerakli ruxsatnomalarga ega bo'lgan odatiy foydalanuvchi hisobi mavjud ma’lumotlar makonida domen sotib olish va SNS ijaraga olish mumkin; u yangi ommaviy ma'lumotni xavfsiz qo'sholmaydi.
-
-Xususiy yoki tashkiliy ma'lumotlar maydonchasi uchun katalog o'zgartirishni quyidagilar bilan tayyorlang:
-
-- yagona ma’lumotlar makonining aliasi va raqamli `id`
-- to'g'ri yo'nalishdagi kirish yoki mavjud yo'nalishda berilgan vazifa
-- ma’lumotlar makoni `fault_tolerance`
-- yo'naltirish qoidalari u yerga tushishi kerak bo'lgan ko'rsatmalar yoki hisob maydonlari uchun
-- ma’lumotlar makoni UAID imkoniyatlarini taqdim etsa, Makon katalogi manifesti yoki ishga tushirilganini tasdiqlovchi teng kuchli dalil
-- validatorlar, muvofiqlik, hisob-kitob va kuzatuv siyosati uchun boshqaruv tasdig‘i
-
-Tekshirilishi mumkin boʻlgan konfig fragment quyidagicha koʻrinadi:
+`dataspaces/payments.toml` faylini yarating:
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments dataspace"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-account_prefix = "payments."
-description = "Route payments domains to the payments dataspace"
+[dataspace]
+name = "payments"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/payments-owner.key"
+account_alias = "admin"
+max_fee = "25000"
 ```
 
-Operatorning qabul qilishida quyidagi darvozalar bo'lishi kerak:
+`max_fee` siz to‘laydigan hamma narsani cheklaydi: nomlar ijarasi va barcha tranzaksiyalar. Egasining kalit faylini faqat siz o‘qiy olishingiz kerak. Ma’lumotlar makoni standart holatda maxfiy bo‘ladi, nomi esa bir yilga ijaraga olinadi.
 
-- `iroha3d --sora --config <config.toml> --trace-config` hal qilingan nod konfiguratsiyasini o'tkazadi
-- hosil qilingan yoki ko'rib chiqilgan manifest hash va imzolar bilan arxivlanadi.
-- tutun sinovlari oʻtadi Taira har qanday Minamoto rag'batlantirish
-- o'zgarishdan keyingi `/status` katalogida belgilangan yo'nalish va ma’lumotlar makoni ko'rsatilgan;
-- `iroha app nexus lane-report --summary` talab qilingan manifestlar yo'qolganligini bildirmaydi
+### Rejalashtirish, qo‘llash va tekshirish {#plan-apply-and-check}
+
+```bash
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace plan dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace apply dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace status dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+```
+
+- `plan` validatorlarni, ruxsatlaringizni va mablag‘ingizni tekshiradi. So‘ng ko‘rib chiqish uchun rejani saqlaydi. U tranzaksiya yubormaydi.
+- `apply` ma’lumotlar makonini ro‘yxatdan o‘tkazadi, unga egalikni beradi va nomini ijaraga oladi.
+- `status` natijani tarmoqdan o‘qiydi va hech qachon tranzaksiya yubormaydi.
+
+Buyruqlar mijoz konfiguratsiyasini talab qilmaydi. Ular o‘z holatini `~/.iroha-dataspaces` katalogida saqlaydi. Bu katalogni saqlab qoling: taym-autdan keyin o‘sha buyruqni qayta ishga tushirsangiz, u aynan o‘sha amalni davom ettiradi.
+
+`status` buyrug‘i `deployment_complete` ni `true` deb ko‘rsatganda amal tugagan bo‘ladi. Shundan keyin yangi ma’lumotlar makoni ochiq katalogda ham paydo bo‘ladi:
 
 ```bash
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+  | jq '.dataspace_catalog[] | select(.alias == "payments")'
 ```
 
-Xuddi shu ma’lumotlar makonini Minamoto ga faqat Taira ishga tushirilishi, tutun sinovlari, monitoring va boshqaruv dalillari to'liq bo'lganidan so'ng targ'ib qilish.
+[Ma’lumotlar makonini joylashtirish spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/source/taira_dataspace_deploy.md) ishonch profili, tiklash va tekshirishni batafsil tavsiflaydi. Operatorlar har bir yo‘lakning manifesti borligini ham tekshirishi mumkin:
 
-## Bogʻliq sahifalar {#related-pages}
+```bash
+iroha --config ./operator.client.toml \
+  --operator-private-key-file /PRIVATE/operator.key \
+  app nexus lane-report --summary
+```
 
-- [Iroha 3](/uz/get-started/install-iroha.md) o'rnatish
-- [Iroha 3 orqali CLI](/uz/get-started/operate-iroha-via-cli.md) orqali harakatlaning
-- [Xususiy ma’lumotlar makoni uchun sponsorlik to'lovlari](/uz/get-started/private-dataspace-fee-sponsor.md)
-- [Torii oxirgi nuqtalari](/uz/reference/torii-endpoints.md)
-- [Ibtido ko'rsatkichi](/uz/reference/genesis.md)
+## Tegishli sahifalar {#related-pages}
+
+- [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md)
+- [Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md)
+- [Maxfiy ma’lumotlar makoni uchun komissiyalarga homiylik qilish](/uz/get-started/private-dataspace-fee-sponsor.md)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)
+- [Genezis ma’lumotnomasi](/uz/reference/genesis.md)

@@ -1,94 +1,184 @@
 ---
 translation_locale: am
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra+codex
 ---
 
-# አስጀምር Iroha 3 {#launch-iroha-3}
+# Iroha 3 ማስጀመር {#launch-iroha-3}
 
-ይህ ገጽ ከላይኛው ማከማቻ ነባሪ የስራ ቦታ ንብረቶችን በመጠቀም ለ Iroha 3 አሁን ባለው የአካባቢያዊ-አውታረ መረብ ፍሰት ውስጥ ያልፋል።
+በዚህ ገጽ የተገለጸውን ሂደት በመከተል በኮምፒውተርዎ ላይ ከተጠቀሙበት በኋላ ሊያስወግዱት የሚችሉትን ባለአራት አረጋጋጭ የIroha 3 አውታረ መረብ ያስነሳሉ። ሲጨርሱ በሥራ ላይ ያለ መዝገብ፣ ገንዘብ የገባበት የደንበኛ መለያና በዚህ ጣቢያ ላይ ባሉት ሌሎች ትምህርቶች ሁሉ ሊጠቀሙበት የሚችሉት የደንበኛ ውቅር ይኖርዎታል።
 
-## 1. የአካባቢ ባለብዙ አቻ አውታረ መረብ ይፍጠሩ {#_1-generate-a-local-multi-peer-network}
+በ[Iroha 3 መጫን](/am/get-started/install-iroha.md) ያገኟቸው ሁለትዮሽ ፋይሎች በ`PATH` ላይ መኖር አለባቸው። ትእዛዞቹን ከIroha የሥራ ቅጂ ሥር ማውጫ ያስኪዱ።
 
-ከአሁኑ Kagami ኮድ ባለአራት አቻ localnet ይፍጠሩ -
+አውታረ መረቡን ለማስኬድ ሁለት መንገዶች አሉ፦
+
+| መንገድ | የሚመርጡበት ሁኔታ |
+| --- | --- |
+| [የመነጨ ጥቅል](#_1-generate-a-local-multi-peer-network) | ቋሚ ወደቦች፣ ሊያነቧቸው የሚችሉ ውቅሮችና በራስዎ የሚቆጣጠሯቸው ስክሪፕቶች ሲፈልጉ |
+| [በራስ-ሰር የሚተዳደር አውታረ መረብ](#managed-network) | አውታረ መረቡን በአንድ ትእዛዝ ማስነሳት ሲፈልጉና ፋይሎቹ የት እንደሚቀመጡ ግድ ካልሰጥዎት |
+
+የመነጨው ጥቅል ዱካዎችና ወደቦች አስቀድመው ስለሚታወቁ ሌሎቹ ገጾች ይህን ጥቅል ይጠቀማሉ።
+
+## 1. በርካታ አቻዎች ያሉት የአካባቢ አውታረ መረብ ይፍጠሩ {#_1-generate-a-local-multi-peer-network}
+
+ለአራት አረጋጋጮች ውቅሮቹንና ጀነሲስን ያመንጩ፦
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-የውጤት ማውጫው ተዛማጅ የአውታረ መረብ አቻ ውቅሮችን፣ `genesis.json`፣ `genesis.signed.nrt`፣ `client.toml` እና ረዳት ስክሪፕቶችን ይዟል።
+የአቻዎች ብዛት 4፣ 7፣ 10 ወይም ከ31 የማይበልጥ ሌላ የ`3f + 1` እሴት መሆን አለበት። የውጤት ማውጫው አዲስ ወይም ባዶ መሆን አለበት። የሚከተሉትን ይይዛል፦
 
-ለቤተኛ የአካባቢ የመጀመሪያ የስራ ሙከራ፣ የመነጨውን የአውታረ መረብ እኩዮች በቀጥታ ይጀምሩ -
+| ዱካ | ይዘት |
+| --- | --- |
+| `client.toml` | ገንዘብ የገባበት የደንበኛ መለያ። የአገልግሎት ክፍያዎችን በXOR (`xor#universal`) ይከፍላል፣ መለያዎችን መመዝገብና ውሎችን ማሰማራት ይችላል |
+| ከ`peer0.toml` እስከ `peer3.toml` | የአረጋጋጮች ውቅሮች |
+| `nodes/peerN/secrets/`፣ `nodes/peerN/state/` | የእያንዳንዱ አረጋጋጭ የግል ቁልፎችና የተከማቸ መዝገብ |
+| `genesis.json`፣ `genesis.signed.nrt` | የጀነሲስ ገላጭ ፋይልና የተፈረመው የጀነሲስ ብሎክ |
+| `genesis.expected_hash` | በደንበኞችና በአቻዎች ዘንድ አንድ መሆን ያለበት የአውታረ መረብ ID |
+| `runtime/operator-signer.key` | ለኦፕሬተር ብቻ የተፈቀዱ የችግር መለያ ፍተሻዎች ቁልፍ |
+| `start.sh`፣ `stop.sh` | አረጋጋጮቹን የሚያስነሱና የሚያቆሙ ስክሪፕቶች |
+
+::: warning
+ማውጫው የግል ቁልፎችን ይዟል። በስሪት መቆጣጠሪያ ውስጥ አያካትቱት፣ እነዚህንም ቁልፎች በሌላ አውታረ መረብ ላይ መልሰው አይጠቀሙ።
+:::
+
+በራስዎ ኮምፒውተር ላይ መሠረታዊ ተግባራቱ መሥራታቸውን በፍጥነት ለመፈተሽ የተፈጠሩትን አቻዎች በቀጥታ ያስጀምሩ፦
 
 ```bash
-./localnet/start.sh
+bash ./localnet/start.sh
 ```
 
-ለኮንቴይነር አሂድ፣ ከተመሳሳይ localnet ማውጫ Compose ይፍጠሩ -
+ስክሪፕቱ ከKagami ጋር የተገነባውን `iroha3d` ይጠቀማል። ሌላ ሁለትዮሽ ፋይል ለመጠቀም የ`IROHAD_BIN` እሴት ይወስኑ። እያንዳንዱ አረጋጋጭ የክንውን መዝገቡን በ`./localnet/peerN.log` ይጽፋል።
+
+በነባሪ የሚፈጠረው የአገልግሎቶች ስብስብ የሚከተሉትን ያቀርባል፦
+
+- የአቻዎች P2P ወደቦች ከ`1337` እስከ `1340`
+- የTorii HTTP ወደቦች ከ`8080` እስከ `8083`
+- በ`./localnet/client.toml` የሚገኝ ዝግጁ የደንበኛ ውቅር
+
+## 2. አውታረ መረቡ እየሠራ መሆኑን ያረጋግጡ {#_2-verify-that-the-network-is-up}
+
+በመጀመሪያው አቻ ላይ የሁኔታ መረጃ የሚሰጠውን የግንኙነት ነጥብ ይፈትሹ፦
 
 ```bash
-cargo run --bin kagami -- docker \
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` የመዝገቡን ከፍታ ያሳያል፣ `peers` የተገናኙትን አቻዎች ይቆጥራል፣ `queue_size` ደግሞ በተጠባባቂነት ላይ ያሉትን ግብይቶች ይቆጥራል። አረጋጋጮች ባዶ ብሎኮችን ስለማይፈጥሩ እንቅስቃሴ በሌለበት አውታረ መረብ ላይ ከፍታው አለመለወጡ የተለመደ ነው።
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+ግብይት ከመላክዎ በፊት `Ready` የሚል ምላሽ ይጠብቁ። [ችግሮችን መፍታት →](/am/help/overview.md)
+
+የመዝገቡን ከፍታ ብቻ ለማንበብ ይህን ይጠቀሙ፦
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+ከጥቅሉ ጋር የመጣውን የደንበኛ ውቅር CLI ወዲያውኑ እንዲጠቀም ማድረግ ይችላሉ፦
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+አዲስ አውታረ መረብ ከጅምሩ የ`universal.universal` ጎራን ይይዛል። አረጋጋጮቹ በአዲስ ብሎክ ላይ መስማማታቸውን ለማረጋገጥ ግብይት ይላኩ፦
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ትእዛዙ ግብይቱ እስኪተገበር ይጠብቃል፣ ከዚያም ደረሰኙን ያሳያል።
+
+::: tip
+የCLI ትምህርቱን እስኪጨርሱ ድረስ አውታረ መረቡ እንዲሠራ ይተዉት። ሲጨርሱ ያቁሙት።
+
+[Iroha 3 በCLI ማስኬድ](/am/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha ን ለማስኬድ ሌሎች መንገዶች {#other-options}
+
+### በራስ-ሰር የሚተዳደር አውታረ መረብ {#managed-network}
+
+`kagami localnet up` ቁልፎቹንና ጀነሲስን ይፈጥራል፣ አራት አረጋጋጮችን ያስነሳል፣ አራቱም የሙከራ ግብይት ሲያጸድቁ ሥራውን ይጨርሳል፦
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+ውጤቱ የአውታረ መረቡን `account` እና `client config` ያካትታል። ያንን ዱካ ለ`iroha` ደንበኛ ያስተላልፉ፦
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+በኋላ ያንኑ ዱካ እንደገና ለማየት `kagami context show` ያስኪዱ። ፋይሎቹ ከፕሮጀክትዎ ውጭ በግል ማውጫ ይቀመጣሉ። ለእያንዳንዱ የGit ኮድ ማከማቻ ወይም የMusubi የጥቅሎች ስብስብ የተለየ ማከማቻ ይኖራል። `down` አረጋጋጮቹን ያቆማል፣ መዝገቡን ግን ያቆያል። ስለዚህ በሚቀጥለው ጊዜ `up` ሲያስኪዱ ካቆሙበት ይቀጥላሉ። `kagami localnet reset local` ያንን መዝገብ ከአገልግሎት ያወጣል፣ `kagami localnet logs --peer 0 --follow` ደግሞ የአንድን አረጋጋጭ የክንውን መዝገብ ያሳያል።
+
+የአካባቢ ማከማቻና የጥቅል መዝገብም የሚያስፈልጉትን አውታረ መረብ ሲፈጥሩ `--with-storage` ያክሉ። ለምሳሌ `kagami localnet up registry --with-storage` ያስኪዱ።
+
+### Docker Compose {#docker-compose}
+
+Compose v2 ባለበት Linux ላይ አጋዥ ስክሪፕት የታተመውን የኮንቴይነር ምስል ተጠቅሞ የተለየ ባለአራት አረጋጋጭ ፕሮጀክት ያዘጋጃል፦
+
+```bash
+docker pull hyperledger/iroha:dev
+bash scripts/check_docker_compose.sh --prepare "$HOME/iroha-compose" hyperledger/iroha:dev
+cd "$HOME/iroha-compose"
+docker compose up --no-build --pull never --wait --wait-timeout 180
+```
+
+የደንበኛው ውቅር በ`$HOME/iroha-compose/localnet/client.toml` ይገኛል። ወደቦቹም ከላይ የተጠቀሱት ናቸው። በቀጥታ በኮምፒውተሩ ላይ የሚሠራው አውታረ መረብ ተነስቶ ከሆነ መጀመሪያ ያቁሙት።
+
+ቀደም ብለው ላመነጩት ጥቅል የCompose ፋይል ለመጻፍ `kagami docker`ን ከዚያው የIroha ክለሳ ከተገነባ ምስል ጋር ይጠቀሙ፦
+
+```bash
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
-  --out-file ./docker-compose.yml \
-  --force
-
-docker compose -f ./docker-compose.yml up
+  --out-file ./docker-compose.yml
 ```
 
-ነባሪው የመነጨው ቁልል ያጋልጣል -
+ኮንቴይነሮቹ `localnet/nodes/`ን ከፋይል ሥርዓታቸው ጋር ስለሚያገናኙ የእነዚያ ፋይሎች ባለቤት የኮንቴይነሩ ተጠቃሚ መሆን አለበት። አጋዥ ስክሪፕቱ ይህን ያዘጋጅልዎታል። ትእዛዙን በእጅ ካስኬዱ ግን ራስዎ ማዘጋጀት አለብዎት።
 
-- የአውታረ መረብ አቻ P2P ወደቦች `1337` ወደ `1340`
-- Torii HTTP ወደቦች `8080` ወደ `8083`
-- ዝግጁ የሆነ የደንበኛ ውቅር በ `./localnet/client.toml`
+### የNexus መገለጫ {#_3-nexus-profile}
 
-## 2. አውታረ መረቡ መጠናቀቁን ያረጋግጡ {#_2-verify-that-the-network-is-up}
-
-በመጀመሪያው የአውታረ መረብ አቻ ላይ ያለውን ሁኔታ API የመጨረሻ ነጥብ ያረጋግጡ -
+በ`kagami localnet` የተፈጠረ የአካባቢ አውታረ መረብ መደበኛ የገንቢዎች አውታረ መረብ ነው። የSORA Nexus አሠራርን፣ ለምሳሌ መስመሮቹንና በዋስትና በተያዘ ንብረት ማስረጃ ላይ የሚመሠረቱ አረጋጋጮቹን ለመፈተሽ፣ በምትኩ የNexus ጥቅል ያመንጩ፦
 
 ```bash
-curl http://127.0.0.1:8080/status
+kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 ```
 
-ነባሪ የጤና ፍተሻዎች እንዲሁ ይጠቀሙ -
+የፋይሎቹ ስሞች ከላይ ካለው ጥቅል ጋር አንድ ስለሆኑ የደንበኛው ውቅር በ`./nexus/client.toml` ይገኛል። ነባሪ ወደቦቹም አንድ ናቸው። መጀመሪያ ሌላውን አውታረ መረብ ያቁሙ ወይም በ`--base-api-port` እና በ`--base-p2p-port` ሌሎች ወደቦችን ይምረጡ።
+
+በምንጭ ኮዱ ማውጫዎች ውስጥ ያለው `defaults/nexus/config.toml` ለኦፕሬተሮች የተዘጋጀ ምሳሌ ነው። ራስዎ ማቅረብ ያለብዎትን የቁልፍ ፋይሎችና የጀነሲስ ሃሽ ስለሚጠቅስ በራሱ አይነሳም። አስቀድሞ ላለ የNexus አውታረ መረብ አቻ ለማዘጋጀት `kagami wizard` ይጠቀሙ። [ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md) የሚለውን ይመልከቱ።
+
+## የአካባቢውን አውታረ መረብ ያቁሙ {#_4-stop-the-local-network}
+
+በኮምፒውተርዎ ላይ በቀጥታ እንዲሠራ ለተፈጠረ የአካባቢ አውታረ መረብ፦
 
 ```bash
-curl http://127.0.0.1:8080/status/blocks
+bash ./localnet/stop.sh
 ```
 
-ወዲያውኑ CLI በተጠቀለለው የደንበኛ ውቅር ላይ መጠቆም ይችላሉ -
+ለCompose ፕሮጀክቱ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cd "$HOME/iroha-compose"
+docker compose down
 ```
 
-## 3. Nexus መገለጫ {#_3-nexus-profile}
+ሁለቱም መዝገቡን ያቆያሉ። አውታረ መረቡን ከዚህ በፊት በተጠቀሙበት ትእዛዝ እንደገና ያስነሱ። በባዶ መዝገብ ለመጀመር ማውጫውን ይሰርዙና አዲስ ያመንጩ።
 
-ማከማቻው በ`defaults/nexus/` ስር SORA Nexus ተኮር የውቅረት መገለጫ ይልካል።
-
-ቤተኛ የአውታረ መረብ አቻ ከ Nexus መገለጫ ጋር ለማስኬድ -
+**በራስ-ሰር የሚተዳደር አውታረ መረብ**
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+kagami localnet down
 ```
-
-ለዚያ መገለጫ CLI መዳረሻ `defaults/nexus/client.toml` ይጠቀሙ።
-
-## 4. የአካባቢውን አውታረ መረብ ያቁሙ {#_4-stop-the-local-network}
-
-ለቤተኛ የመነጨ የአካባቢ መረብ -
-
-```bash
-./localnet/stop.sh
-```
-
-ለተፈጠረው የ ጽሁፍ ቁልል -
-
-```bash
-docker compose -f ./docker-compose.yml down
-```
-
-አውታረ መረቡ ከሰራ በኋላ በ [Iroha 3 በ CLI በኩል ያሂዱ](/am/get-started/operate-iroha-via-cli.md) ይቀጥሉ።

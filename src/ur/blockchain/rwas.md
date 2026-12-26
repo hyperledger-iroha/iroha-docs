@@ -1,88 +1,99 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+claude-opus-5-6
 ---
+
 # حقیقی دنیا کے اثاثے {#real-world-assets}
 
-حقیقی دنیا کے اثاثے (RWAs) ماڈل آف چین اثاثے جن کی ملکیت یا کنٹرول کو زنجیر پر ٹریک کیا جاتا ہے۔ Iroha میں ، ایک RWA ایک رجسٹرڈ لیجر لاٹ ہے جس میں پیدا کردہ شناختی کارڈ ، مالک اکاؤنٹ ، مقدار ، کاروباری میٹا ڈیٹا ، اصل اور اختیاری لائف سائیکل کنٹرولز ہیں۔
+حقیقی دنیا کے اثاثے (RWA) ان آف چین اثاثوں کی نمائندگی کرتے ہیں جن کی ملکیت یا کنٹرول کا ریکارڈ آن چین رکھا جاتا ہے۔ Iroha میں RWA لیجر پر رجسٹر شدہ ایک لاٹ ہے، جس میں تیار کردہ آئیڈینٹیفائر، مالک اکاؤنٹ، مقدار، کاروباری میٹا ڈیٹا، ماخذ کی معلومات، اور لائف سائیکل کے اختیاری کنٹرولز ہوتے ہیں۔
 
-RWAs عددی اثاثوں کے بیلنس سے مختلف ہیں:
+::: warning
 
-- ایک عددی اثاثہ اکاؤنٹ کے زیر قبضہ قابل بیلنس ہے
-- ایک NFT ایک مالک کے ساتھ منفرد آن چین ریکارڈ ہے
-- ایک RWA ایسا لاٹ ہے جس میں کاروباری میٹا ڈیٹا، مقدار، ہولڈز، منجمد حالت، ریڈیمپشن کی حالت، ماخذ اور کنٹرولر پالیسی شامل ہو سکتی ہے
+ڈیفالٹ ایگزیکیوٹر RWA کی ہر انسٹرکشن رد کرتا ہے، جینیسس بلاک میں بھی۔ اسے استعمال کرنے والے نیٹ ورک پر آپ RWA کا ڈیٹا پڑھ سکتے ہیں، لیکن کوئریز کچھ واپس نہیں کرتیں کیونکہ کوئی بھی لاٹ رجسٹر نہیں کر سکتا۔ RWA استعمال کرنے کے لیے نیٹ ورک کو ایسا [ایگزیکیوٹر](/ur/blockchain/permissions.md#runtime-validators) انسٹال کرنا ہوگا جو `RwaInstructionBox` قبول کرے۔ باقی صفحہ بتاتا ہے کہ ایسے نیٹ ورک پر یہ انسٹرکشنز کیا کرتی ہیں۔
 
-RWAs کا استعمال کریں جب لیجر کو صرف فنگبل بیلنس کے بجائے ایک مخصوص آف چین لاٹ کی نمائندگی کرنے کی ضرورت ہو.
+:::
 
-## RWA حصہ {#rwa-lot}
+ڈیفالٹ ایگزیکیوٹر والے نیٹ ورک پر آف چین اثاثے کی نمائندگی کے لیے قابلِ تقسیم مقدار کی صورت میں [عددی اثاثہ](/ur/blockchain/assets.md)، کسی ایک چیز کے لیے [NFT](/ur/blockchain/nfts.md)، یا قرض کے لیے [بانڈ](/ur/blockchain/financial-instruments.md#bonds) استعمال کریں۔
 
-ایک RWA بیچ میں شامل ہیں:
+RWA عددی اثاثوں کے بیلنس سے مختلف ہیں:
 
-- `id`: پیدا کردہ کینیکل RWA شناخت کنندہ، دکھایا جاتا ہے جیسے `<hash>$<domain>`
-- `owned_by`: اکاؤنٹ جو اس وقت پارٹ کا مالک ہے
-- `quantity`: بیچ کی طرف سے نمائندگی کی جانے والی بقایا مقدار
-- `spec`: مقدار کی تفصیلات، جیسے اعشاریہ پیمانے
-- `primary_reference`: اہم آف چین رسید، سرٹیفکیٹ، انوائس یا رجسٹری حوالہ
-- `status`: اختیاری کاروباری حیثیت کا متن
-- `metadata`: کاروباری تناظر اور انڈیکسنگ کے لیے استعمال ہونے والے کمپیکٹ JSON فیلڈز۔
-- `parents`: اس پارٹ کو حاصل کرنے کے لئے استعمال ہونے والے ماخذ کی کھیپ
-- `controls`: کنٹرولر اکاؤنٹس، کنٹرولر کے کردار اور کنٹرولر کی فعال کارروائی
-- `is_frozen` اور `held_quantity`: چلانے کے وقت کی طرف سے نافذ زندگی سائیکل ریاست
+- عددی اثاثہ ایک فنجیبل بیلنس ہے جو کسی اکاؤنٹ کے پاس ہوتا ہے
+- NFT ایک منفرد آن چین ریکارڈ ہے جس کا ایک مالک ہوتا ہے
+- RWA ایک لاٹ ہے جس میں کاروباری میٹا ڈیٹا، مقدار، روکی گئی مقداریں، انجماد، ریڈیمپشن کی حالت، ماخذ کی معلومات اور کنٹرولر کی پالیسی ہو سکتی ہے
 
-آن چین پے لوڈ کو مختصر رکھیں۔ بڑے قانونی دستاویزات، معائنہ رپورٹس اور آڈٹ بنڈلز کو WSV سے باہر ذخیرہ کریں، پھر RWA میٹا ڈیٹا میں ڈائجسٹ، URI، SoraFS پاتھ یا مینی فیسٹ حوالہ رکھیں۔
+RWA اس وقت استعمال کریں جب لیجر کو صرف فنجیبل بیلنس کے بجائے کسی مخصوص آف چین لاٹ کی نمائندگی کرنی ہو۔
 
-## شناخت کنندہ {#identifiers}
+## RWA لاٹ {#rwa-lot}
 
-`RegisterRwa` کال کرنے والے کے منتخب کردہ `id` کو قبول نہیں کرتا، اور یہ ایک `owner` فیلڈ کو قبول نہیں کرتی۔ ٹرانزیکشن اتھارٹی ابتدائی `owned_by` اکاؤنٹ بن جاتی ہے، اور رن ٹائم ہدف ڈومین میں `RwaId` پیدا کرتی ہے۔
+RWA لاٹ میں یہ چیزیں ہوتی ہیں:
 
-RWA ID کے متن کی شکل یہ ہے:
+- `id`: تیار کردہ کینونیکل RWA آئیڈینٹیفائر، جو `<hash>$<domain>` کی صورت میں دکھایا جاتا ہے
+- `owned_by`: وہ اکاؤنٹ جو اس وقت لاٹ کا مالک ہے
+- `quantity`: وہ مقدار جس کی لاٹ اس وقت نمائندگی کرتی ہے
+- `spec`: مقدار کی تصریح، جیسے اعشاری ہندسوں کی تعداد
+- `primary_reference`: آف چین رسید، سرٹیفکیٹ، انوائس یا رجسٹری کا بنیادی حوالہ
+- `status`: کاروباری اسٹیٹس کا اختیاری متن
+- `metadata`: کاروباری سیاق اور انڈیکسنگ کے لیے مختصر JSON فیلڈز
+- `parents`: وہ سورس لاٹس جن سے یہ لاٹ بنی
+- `controls`: کنٹرولر اکاؤنٹس، کنٹرولر کردار، اور کنٹرولر کے فعال آپریشنز
+- `is_frozen` اور `held_quantity`: لائف سائیکل کی حالت، جسے رن ٹائم نافذ کرتا ہے
+
+آن چین پے لوڈ مختصر رکھیں۔ بڑی قانونی دستاویزات، معائنے کی رپورٹس اور آڈٹ بنڈلز WSV سے باہر محفوظ کریں، پھر RWA کے میٹا ڈیٹا میں ڈائجسٹ، URI، SoraFS پاتھ یا مینی فیسٹ کا حوالہ ڈالیں۔
+
+## آئیڈینٹیفائرز {#identifiers}
+
+`RegisterRwa` کال کرنے والے کا منتخب کردہ `id` قبول نہیں کرتی، اور نہ `owner` فیلڈ قبول کرتی ہے۔ ٹرانزیکشن کا مجاز اکاؤنٹ ابتدائی `owned_by` اکاؤنٹ بن جاتا ہے، اور رن ٹائم ہدف ڈومین میں `RwaId` تیار کرتا ہے۔
+
+RWA آئی ڈی کی متنی شکل یہ ہے:
 
 ```text
 <generated-hash>$<domain>
 ```
 
-مثلاً:
+مثال کے طور پر:
 
 ```text
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-ایپلی کیشنز کو `primary_reference` یا `metadata` میں اپنے کاروباری شناختی کارڈ کو ذخیرہ کرنا چاہئے، پھر `RwaEvent::Created`، `FindRwas`، `/v1/rwas` سے پیدا ہونے والی `RwaId` یا ٹرانزیکشن کے بعد مقرر کردہ ایکسپلورر روٹ کا پتہ لگانا چاہئے.
+ایپلیکیشنز کو اپنا کاروباری آئیڈینٹیفائر `primary_reference` یا `metadata` میں محفوظ کرنا چاہیے، اور ٹرانزیکشن کمٹ ہونے کے بعد تیار کردہ `RwaId` کو `RwaEvent::Created`، `FindRwas`، `/v1/rwas` یا ایکسپلورر روٹس سے معلوم کرنا چاہیے۔
 
 ## لائف سائیکل {#lifecycle}
 
-RWA کام کے عام بہاؤ میں شامل ہیں:
+RWA کے عام ورک فلوز یہ ہیں:
 
-|آپریشن |عملدرآمد شدہ رویہ |
+| عمل | رویہ |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |ایک ڈومین میں پیدا- ID لاٹ بنائیں؛ ٹرانزیکشن اتھارٹی `owned_by` بن جاتا ہے. |
-|`TransferRwa` |مقدار کو کسی دوسرے اکاؤنٹ میں منتقل کریں۔ ایک مکمل منتقلی `owned_by` تبدیل کر سکتی ہے۔ جزوی منتقلی سے پیدا ہونے والے ID کے ساتھ علیحدہ بچے کا ٹکڑا تخلیق ہوتا ہے۔ |
-|`HoldRwa` |ذخیرہ کی مقدار۔ ایک ترتیب شدہ کنٹرولر اور `hold_enabled` کی ضرورت ہوتی ہے۔ |
-|`ReleaseRwa` |برقرار رکھا مقدار کو ہٹا دیں۔ ایک ترتیب شدہ کنٹرولر اور `hold_enabled` کی ضرورت ہوتی ہے۔ |
-|`FreezeRwa` |عام مالک کی کارروائیوں کو بلاک کریں۔ ایک تشکیل شدہ کنٹرولر اور `freeze_enabled` کی ضرورت ہوتی ہے۔ |
-|`UnfreezeRwa` |عام مالک کے آپریشنز کو دوبارہ فعال کریں۔ ایک تشکیل شدہ کنٹرولر اور `freeze_enabled` کی ضرورت ہے۔ |
-|`RedeemRwa` |گردش سے مستقل طور پر مقدار کو نکالنا۔ مالک یا کنٹرولر اسے جمع کروا سکتا ہے جب `redeem_enabled` درست ہو۔ |
-|`MergeRwas` |ایک ہی ڈومین اور تفصیلات کے ساتھ والدین کی کھیپوں سے پیدا ہونے والے بچے کی کھیپی میں مقدار کو یکجا کریں۔ |
-|`ForceTransferRwa` |ایک کنٹرولر بہاؤ کے ذریعے مقدار منتقل کریں۔ ایک تشکیل شدہ کنٹرولر اور `force_transfer_enabled` کی ضرورت ہوتی ہے۔ |
-|`SetRwaControls` |لاٹ کنٹرول پالیسی کی جگہ لے لو۔ مالک یا کنٹرولر کی ضرورت ہے۔ |
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |لوٹ میٹا ڈیٹا کو اپ ڈیٹ کریں۔ مالک یا کنٹرولر کی ضرورت ہے۔ منجمد لوٹس کو کنٹرولر درکار ہے۔ |
+| `RegisterRwa` | ڈومین میں تیار کردہ آئی ڈی والی لاٹ بناتی ہے؛ ٹرانزیکشن کا مجاز اکاؤنٹ `owned_by` بن جاتا ہے۔ |
+| `TransferRwa` | مقدار کسی دوسرے اکاؤنٹ کو منتقل کرتی ہے۔ مکمل منتقلی `owned_by` بدل سکتی ہے۔ جزوی منتقلی تیار کردہ آئی ڈی کے ساتھ ایک الگ چائلڈ لاٹ بناتی ہے۔ |
+| `HoldRwa` | مقدار روک لیتی ہے۔ کنفیگر شدہ کنٹرولر اور `hold_enabled` درکار ہیں۔ |
+| `ReleaseRwa` | مقدار پر لگی روک ہٹاتی ہے۔ کنفیگر شدہ کنٹرولر اور `hold_enabled` درکار ہیں۔ |
+| `FreezeRwa` | مالک کے عام آپریشنز روک دیتی ہے۔ کنفیگر شدہ کنٹرولر اور `freeze_enabled` درکار ہیں۔ |
+| `UnfreezeRwa` | مالک کے عام آپریشنز دوبارہ فعال کرتی ہے۔ کنفیگر شدہ کنٹرولر اور `freeze_enabled` درکار ہیں۔ |
+| `RedeemRwa` | مقدار کو گردش سے مستقل طور پر گھٹاتی ہے۔ جب `redeem_enabled` کی قدر true ہو تو مالک یا کنٹرولر اسے جمع کرا سکتا ہے۔ |
+| `MergeRwas` | ایک ہی ڈومین اور ایک ہی تصریح والی پیرنٹ لاٹس کی مقداریں ملا کر ایک نئی تیار کردہ چائلڈ لاٹ بناتی ہے۔ چائلڈ لاٹ پر کوئی کنٹرول نہیں ہوتا۔ |
+| `ForceTransferRwa` | کنٹرولر کے طریقۂ کار سے مقدار منتقل کرتی ہے۔ کنفیگر شدہ کنٹرولر اور `force_transfer_enabled` درکار ہیں۔ |
+| `SetRwaControls` | لاٹ کی کنٹرول پالیسی بدلتی ہے۔ مالک یا کنٹرولر درکار ہے۔ |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | لاٹ کا میٹا ڈیٹا اپ ڈیٹ کرتی ہیں۔ مالک یا کنٹرولر درکار ہے؛ منجمد لاٹس کے لیے کنٹرولر درکار ہے۔ |
 
-موجودہ کوڈ میں کوئی `UnregisterRwa` ہدایات نہیں ہیں۔ جب نمائندگی کی گئی مقدار پہنچائی جاتی ہے ، کھاتی ہے ، آباد کی جاتی ہے یا دوسری صورت میں گردش سے ہٹا دی جاتی ہے تو `RedeemRwa` کے ساتھ ایک آف چین لاٹ کو واپس لینا۔
+روکی گئی مقدار کو نہ منتقل کیا جا سکتا ہے، نہ ضم، نہ ریڈیم اور نہ جبری طور پر منتقل۔ جب تک لاٹ منجمد ہو، صرف کنٹرولر اسے منتقل، ضم یا ریڈیم کر سکتا ہے۔
+
+`UnregisterRwa` نام کی کوئی انسٹرکشن نہیں۔ جب نمائندگی کی گئی مقدار حوالے ہو جائے، استعمال ہو جائے، اس کا تصفیہ ہو جائے یا وہ کسی اور طرح گردش سے نکل جائے تو آف چین لاٹ کو `RedeemRwa` سے ختم کریں۔
 
 ## میٹا ڈیٹا اور کنٹرولز {#metadata-and-controls}
 
-ٹھوس حقائق کے لئے میٹا ڈیٹا کا استعمال کریں جو ایپلی کیشنز کو بیچ کی نشاندہی اور تصدیق کرنے میں مدد فراہم کرتے ہیں:
+میٹا ڈیٹا ایسے مختصر حقائق کے لیے استعمال کریں جو ایپلیکیشنز کو لاٹ کی شناخت اور تصدیق میں مدد دیں:
 
-- اثاثہ کلاس ، جاری کنندہ ، محافظ یا رجسٹری حوالہ
-- گودام، خفیہ خانہ، ISIN، انوائس یا سرٹیفکیٹ کی شناخت کنندہ
-- تصدیق ناموں اور قانونی دستاویزات کے لئے مواد ہیش
-- بڑے ثبوتی بنڈلز کے لیے SoraFS پاتھ یا مینی فیسٹ حوالہ جات
-- میچورٹی، دائرۂ اختیار یا تعمیل کے ٹیگز جنہیں آف چین خدمات استعمال کرتی ہیں
+- اثاثے کی قسم، جاری کنندہ، تحویل دار یا رجسٹری کا حوالہ
+- گودام، والٹ، ISIN، انوائس یا سرٹیفکیٹ کے آئیڈینٹیفائرز
+- تصدیق ناموں اور قانونی دستاویزات کے مواد کے ہیشز
+- شواہد کے بڑے بنڈلز کے لیے SoraFS پاتھ یا مینی فیسٹ کے حوالے
+- میعاد پوری ہونے کی تاریخ، دائرۂ اختیار یا تعمیل کے ٹیگز، جنہیں آف چین سروسز استعمال کرتی ہیں
 
-نافذ کردہ `RwaControlPolicy` میں درج ذیل فیلڈز ہیں:
+`RwaControlPolicy` کے فیلڈز یہ ہیں:
 
 ```json
 {
@@ -95,45 +106,67 @@ RWA کام کے عام بہاؤ میں شامل ہیں:
 }
 ```
 
-کنٹرولر اکاؤنٹس اور کردار صرف ان آپریشنز کو انجام دے سکتے ہیں جو متعلقہ بولین پرچموں کے ذریعہ قابل بناتے ہیں۔ موجودہ کنٹرول لوڈ میں کنٹرولر کی شناختیں اور آپریشن پرچم شامل ہیں۔ منتقلی کی اجازت دینے والی فہرستیں اور گھومنے والے `transfers` قواعد اس پے لوڈ سے باہر ہیں۔
+کنٹرولر اکاؤنٹس اور کردار صرف وہی کارروائیاں کر سکتے ہیں جنہیں متعلقہ بولین فلیگز نے فعال کیا ہو۔ پالیسی میں منتقلی کی کوئی اجازت یافتہ فہرست نہیں۔
 
-## استفسارات، واقعات، اور APIs {#queries-events-and-apis}
+## کوئریز، ایونٹس اور API {#queries-events-and-apis}
 
-استعمال [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) رجسٹرڈ فہرست میں RWA بہت سے. ایپلی کیشنز کو جو براہ راست اپ ڈیٹس کی ضرورت ہے subscribe کر سکتے ہیں [`Rwa` ڈیٹا کے واقعات](/ur/blockchain/filters.md#data-event-filters) تخلیق، مالک کی تبدیلی، تقسیم، ضم، واپسی، منجمد، غیر منجمد، منعقد، جاری، طاقت کی منتقلی، کنٹرولز میں تبدیلی اور میٹا ڈیٹا واقعات.
+رجسٹر شدہ RWA لاٹس کی فہرست کے لیے [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) استعمال کریں۔ جن ایپلیکیشنز کو لائیو اپ ڈیٹس درکار ہوں، وہ [`Rwa` ڈیٹا ایونٹس](/ur/blockchain/filters.md#data-event-filters) کو سبسکرائب کر سکتی ہیں۔ ان میں لاٹ بننے، مالک بدلنے، تقسیم ہونے، ضم ہونے، ریڈیم ہونے، منجمد ہونے، انجماد ختم ہونے، مقدار روکے جانے، روک ہٹنے، جبری منتقلی، کنٹرولز بدلنے اور میٹا ڈیٹا کے ایونٹس شامل ہیں۔
 
-Torii چین-اسٹیٹ روٹس جیسے `/v1/rwas` اور `/v1/rwas/query` کو بے نقاب کرتا ہے ، اس کے علاوہ ایک نوڈ کی طرف سے بے نقاب ہونے والی عین مطابق ردعمل کی شکل کے لئے جب یہ روٹ فیملی فعال ہوجائے تو `/v1/explorer/rwas` اور `/v1/explorer/rwas/{rwa_id}` جیسے دریافت کرنے والے راستے۔ جنریٹ کردہ کلائنٹس کو براہ راست [`/openapi.json`](/ur/reference/torii-endpoints.md#common-endpoints) دستاویز کا انتخاب کرنا چاہئے۔
+Torii چین کی حالت کے روٹس، جیسے `/v1/rwas` اور `/v1/rwas/query`، فراہم کرتا ہے، اور جب ایکسپلورر روٹس کا گروپ فعال ہو تو `/v1/explorer/rwas` اور `/v1/explorer/rwas/{rwa_id}` جیسے روٹس بھی۔ نوڈ کے جواب کی عین ساخت کے لیے تیار کردہ کلائنٹس کو لائیو [`/openapi.json`](/ur/reference/torii-endpoints.md#common-endpoints) دستاویز کو ترجیح دینی چاہیے۔
 
 ### Taira پر آزمائیں {#try-it-on-taira}
 
-چیک کریں کہ کیا عوامی Taira نے فی الحال RWA کے ٹکڑے درج کیے ہیں:
+جانچیں کہ عوامی Taira پر اس وقت رجسٹر شدہ RWA لاٹس موجود ہیں یا نہیں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-RWA راستوں کی فہرست درج کریں جو براہ راست Taira OpenAPI دستاویز کے ذریعہ سامنے ہیں:
+Taira کی لائیو OpenAPI دستاویز میں درج RWA روٹس کی فہرست دیکھیں:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-خالی `items` آؤٹ پٹ کی توقع کی جاتی ہے جب ابھی تک کوئی عوامی لاٹ رجسٹر نہ ہوا ہو۔ رجسٹریشن، منتقلی، ہولڈ، منجمد کرنا اور ریڈیمپشن دستخط شدہ ٹرانزیکشنز ہیں۔
+جب نیٹ ورک پر کوئی لاٹ نہ ہو تو خالی `items` آؤٹ پٹ متوقع ہے۔ رجسٹریشن، منتقلی، روک، منجمد کرنا اور ریڈیم کرنا دستخط شدہ ٹرانزیکشنز ہیں۔
 
-## کوشش کرو {#try-it}
+## آزمائیں {#try-it}
 
-مندرجہ ذیل مثالوں میں Python SDK کی سطح کا استعمال کیا جاتا ہے [شراکت شدہ سیٹ اپ](/ur/guide/tutorials/python.md#shared-setup). ٹرانزیکشن بھیجنے سے پہلے اپنے نیٹ ورک سے اقدار کے ساتھ اکاؤنٹ IDs، نجی چابیاں اور پیدا کردہ لاٹ IDs کو تبدیل کریں۔
+نیچے دی گئی مثالیں [مشترکہ سیٹ اپ](/ur/guide/tutorials/python.md#shared-setup) کے Python SDK انٹرفیس استعمال کرتی ہیں۔ ٹرانزیکشن جمع کرانے سے پہلے اکاؤنٹ آئی ڈیز، نجی کلیدیں اور تیار کردہ لاٹ آئی ڈیز اپنے نیٹ ورک کی قدروں سے بدل دیں۔ لیجر بدلنے والی مثالیں صرف اس نیٹ ورک پر کام کرتی ہیں جس کا ایگزیکیوٹر RWA انسٹرکشنز قبول کرتا ہو۔
 
-### RWA API راستوں کی دریافت کریں {#discover-rwa-api-routes}
+ان میں دو معاون فنکشنز مشترک ہیں۔ `NETWORK_ID` اور `CHAIN_DISCRIMINANT` آپ کے نیٹ ورک کی شناخت کرتے ہیں، اور `authority_fee_payment` فیس دستخط کرنے والے اکاؤنٹ سے ادا کراتا ہے:
 
-یہ صرف پڑھنے والا مثال چل رہا ہے Torii نوڈ سے پوچھتا ہے کہ ایپ کی طرف رخ کرنے والے RWA راستوں کو فعال کیا گیا ہے:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API کے روٹس معلوم کریں {#discover-rwa-api-routes}
+
+صرف پڑھنے والی یہ مثال ایک چلتے ہوئے Torii نوڈ سے پوچھتی ہے کہ ایپلیکیشنز کے لیے کون سے RWA روٹس فعال ہیں:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-اگر فہرست خالی ہے تو، نوڈ اب بھی دیگر Torii APIs کے ذریعے RWA ہدایات اور استفسارات کی حمایت کر سکتا ہے، لیکن یہ اختیاری JSON روٹ فیملی کو ظاہر نہیں کرتا.
+اگر فہرست خالی ہو تو بھی ممکن ہے کہ نوڈ Torii کے دوسرے API کے ذریعے RWA انسٹرکشنز اور کوئریز سپورٹ کرتا ہو، لیکن وہ JSON روٹس کا یہ اختیاری گروپ فراہم نہیں کر رہا۔
 
-### ایک گودام کی رسید درج کریں {#register-a-warehouse-receipt}
+### گودام کی رسید رجسٹر کریں {#register-a-warehouse-receipt}
 
-ایک ڈرافٹ کا استعمال کریں جب ایک کاروباری کارروائی ایک دستخط شدہ ٹرانزیکشن بننی ہو۔ کاروباری رسید کا نمبر `primary_reference` میں جاتا ہے؛ لیجر ID ٹرانزیکشن commit ہونے کے بعد پیدا ہوتا ہے۔
+جب ایک کاروباری کارروائی کو ایک ہی دستخط شدہ ٹرانزیکشن بننا ہو تو ڈرافٹ استعمال کریں۔ کاروباری رسید کا نمبر `primary_reference` میں جاتا ہے؛ لیجر کی آئی ڈی ٹرانزیکشن کمٹ ہونے کے بعد تیار ہوتی ہے۔
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ٹرانزیکشن کے پابند ہونے کے بعد ، فہرست تیار کی جاتی ہے RWA IDs. سلسلہ ریاست راستوں میں کینیکل IDs کو بے نقاب کیا جاتا ہے۔ جب آپ کو ایک ID کو `primary_reference` یا میٹا ڈیٹا سے ملانے کی ضرورت ہو تو واقعات کا استعمال کریں یا دریافت کنندہ تفصیلات کے راستے:
+ٹرانزیکشن کمٹ ہونے کے بعد تیار کردہ RWA آئی ڈی معلوم کرنے کے لیے ان لاٹس کی فہرست حاصل کریں جن کا مالک یہ اکاؤنٹ ہے:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-ایکسپلورر کے قابل نوڈ بھی امیر پروجیکشن واپس کر سکتے ہیں:
+جن نوڈز پر ایکسپلورر روٹس فعال ہوں، وہ کاروباری حوالہ بھی واپس کر سکتے ہیں:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### عارضی رکاوٹ کے ساتھ منتقلی {#transfer-with-a-temporary-hold}
+### عارضی روک کے ساتھ منتقل کریں {#transfer-with-a-temporary-hold}
 
-سلسلہ کی طرف سے واپس پیدا RWA ID کا استعمال کریں. اس مثال میں فرض کیا جاتا ہے کہ `alice` مالک ہے اور یہ بھی ایک کنٹرولر کے طور پر تشکیل دیا گیا ہے جس میں `hold_enabled`.
+چین کی واپس کردہ تیار شدہ RWA آئی ڈی استعمال کریں۔ اس مثال میں فرض کیا گیا ہے کہ `alice` مالک ہے اور `hold_enabled` کے ساتھ کنٹرولر کے طور پر بھی کنفیگر ہے۔
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-آف چین عمل کامیاب ہونے کے بعد `ReleaseRwa` جمع کروائیں:
+آف چین عمل کامیاب ہونے کے بعد `ReleaseRwa` جمع کرائیں:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### کنٹرولز اور آڈٹ میٹا ڈیٹا شامل کریں۔ {#add-controls-and-audit-metadata}
+### کنٹرولز اور آڈٹ میٹا ڈیٹا شامل کریں {#add-controls-and-audit-metadata}
 
-کنٹرولز اور میٹا ڈیٹا الگ ہیں۔ کنٹرولر پالیسی کے لئے کنٹرولز کا استعمال کریں ، اور حقائق کے لئے میٹا ڈیٹا جو ایپلی کیشنز یا آڈیٹرز کو دکھانے کی ضرورت ہے:
+کنٹرولز اور میٹا ڈیٹا الگ چیزیں ہیں۔ کنٹرولز کو کنٹرولر کی پالیسی کے لیے استعمال کریں، اور میٹا ڈیٹا کو ان حقائق کے لیے جو ایپلیکیشنز یا آڈیٹرز کو دکھانے ہوں:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### واپسی یا ریٹائرمنٹ کی مقدار {#redeem-or-retire-quantity}
+### مقدار ریڈیم کریں یا ختم کریں {#redeem-or-retire-quantity}
 
-نمائندگی کردہ off-chain asset کی ترسیل، کھپت، retirement یا کسی اور طرح گردش سے ہٹائے جانے کے بعد `RedeemRwa` جمع کریں۔ یہ جمع کردہ مقدار کو lot سے مستقل طور پر گھٹا دیتا ہے۔ Lot میں `redeem_enabled` ہونا چاہیے۔ دستخط کنندہ owner یا controller ہونا چاہیے۔
+جب نمائندگی کیا گیا آف چین اثاثہ حوالے، استعمال یا ختم کر دیا جائے، یا کسی اور طرح گردش سے نکل جائے، تو `RedeemRwa` جمع کرائیں۔ یہ جمع کرائی گئی مقدار کو لاٹ سے مستقل طور پر گھٹا دیتی ہے۔ لاٹ میں `redeem_enabled` ہونا لازم ہے۔ دستخط کنندہ کا مالک یا کنٹرولر ہونا لازم ہے۔
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### تعمیل کا جائزہ لینے کے دوران منجمد کریں {#freeze-during-compliance-review}
+### ضوابط کی تعمیل کے جائزے کے دوران منجمد کریں {#freeze-during-compliance-review}
 
-`FreezeRwa` اس وقت جمع کروائیں جب کسی آف چین جائزے کے دوران عام مالک کی کارروائیاں روکنا ضروری ہو۔ دستخط کنندہ کا کنٹرولر ہونا اور لاٹ میں `freeze_enabled` فعال ہونا ضروری ہے۔
+جب آف چین جائزے کے دوران مالک کے عام آپریشنز روکنے ضروری ہوں تو `FreezeRwa` جمع کرائیں۔ دستخط کنندہ کا کنٹرولر ہونا لازم ہے۔ لاٹ میں `freeze_enabled` ہونا لازم ہے۔
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-جائزہ لینے کے بعد `UnfreezeRwa` جمع کروائیں:
+جائزہ کامیاب ہونے کے بعد `UnfreezeRwa` جمع کرائیں:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### انوائس وصولی {#invoice-receivable}
+### قابلِ وصول انوائس {#invoice-receivable}
 
-RWA بیچ کے طور پر ایک انوائس کی نمائندگی کریں، جس میں `primary_reference` میں انوائس نمبر اور میٹا ڈیٹا ذخیرہ کیا جائے۔ رجسٹریشن کے بعد، منتقلی اور واپسی کے لئے پیدا کردہ ID کا استعمال کریں.
+انوائس کو RWA لاٹ کی صورت میں ظاہر کرنے کے لیے انوائس نمبر `primary_reference` اور میٹا ڈیٹا میں محفوظ کریں۔ رجسٹریشن کے بعد منتقلی اور ریڈیمپشن کے لیے تیار کردہ آئی ڈی استعمال کریں۔
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-جب موصولہ رقم کی مالی اعانت یا ادائیگی کی جاتی ہے تو، پیدا ہونے والے انوائس کا ٹکڑا ID استعمال کریں:
+جب واجب الوصول رقم پر فنانسنگ لی جائے یا وہ ادا ہو جائے تو انوائس لاٹ کی تیار کردہ آئی ڈی استعمال کریں:
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-آف چین تصفیے کے بعد نمائندگی کردہ مقدار کو `RedeemRwa` کے ذریعے گردش سے نکالیں:
+آف چین تصفیے کے بعد نمائندگی کی گئی مقدار ریڈیم کریں:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### کاربن کریڈٹ ریٹائرمنٹ {#carbon-credit-retirement}
+### کاربن کریڈٹ ریٹائر کرنا {#carbon-credit-retirement}
 
-`RedeemRwa` جمع کروائیں تاکہ دعویٰ کردہ کاربن کریڈٹ کو گردش سے ہٹا دیا جائے۔ آف چین سرٹیفکیٹ یا رجسٹری ثبوت میٹا ڈیٹا میں محفوظ کریں:
+استعمال کیے گئے کاربن کریڈٹس کو گردش سے نکالنے کے لیے `RedeemRwa` جمع کرائیں۔ آف چین سرٹیفکیٹ یا رجسٹری کا ثبوت میٹا ڈیٹا میں محفوظ کریں:
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### دو ٹکڑے مل جائیں {#merge-two-lots}
+### دو لاٹس ضم کریں {#merge-two-lots}
 
-جب دو آف چین پوزیشنوں کو مستحکم کیا جاتا ہے تو لوٹ ضم کریں۔ والدین کو ایک ہی ڈومین میں ہونا ضروری ہے اور ایک ہی مقدار کی وضاحت کا استعمال کرنا چاہئے۔ رن ٹائم بچہ لوٹ پیدا کرتا ہے۔ ID
+جب دو آف چین پوزیشنز یکجا کی جائیں تو لاٹس کو ضم کریں۔ پیرنٹ لاٹس کا ایک ہی ڈومین میں ہونا اور مقدار کی ایک ہی تصریح استعمال کرنا لازم ہے۔ چائلڈ لاٹ کی آئی ڈی رن ٹائم تیار کرتا ہے۔
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python ٹرانزیکشن کی مکمل مثال کے لئے، دیکھیں [ریئل ورلڈ اثاثے ](/ur/guide/tutorials/python.md#real-world-assets)۔
+Python ٹرانزیکشن کی مکمل مثال کے لیے [حقیقی دنیا کے اثاثے](/ur/guide/tutorials/python.md#real-world-assets) دیکھیں۔
 
 ## متعلقہ دستاویزات {#related-docs}
 
-- [اثاثہ جات](/ur/blockchain/assets.md)
+- [اثاثے](/ur/blockchain/assets.md)
 - [میٹا ڈیٹا](/ur/blockchain/metadata.md)
-- [Iroha خصوصی ہدایات](/ur/blockchain/instructions.md)
-- [استفسارات](/ur/reference/queries.md#assets-nfts-and-rwas)
-- [Torii اختتام پوائنٹس](/ur/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Iroha کی خصوصی انسٹرکشنز](/ur/blockchain/instructions.md)
+- [کوئریز](/ur/reference/queries.md#assets-nfts-and-rwas)
+- [Torii اینڈ پوائنٹس](/ur/reference/torii-endpoints.md#app-and-sora-route-families)

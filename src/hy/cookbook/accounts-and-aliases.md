@@ -1,49 +1,44 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Հաշիվներ եւ անանուն անուններ {#accounts-and-aliases}
+# Հաշիվներ և այլանուններ {#accounts-and-aliases}
 
-## Արդյունքը {#outcome}
+## Արդյունք {#outcome}
 
-Աշխատեք անվտանգ ՝ առանց տիրույթի I105 կանոնիկ հաշիվով IDs եւ առանձին կապված մարդկային ընթերցելի կեղծանուններով, ինչպիսիք են `treasury@payments.universal`: Դուք կվերսկսեք Taira հաշիվները, կստեղծեք ձեր սեփական կանոնիկ ID եւ կլուծեք կեղծանվանները ՝ չխառնելով երթեւեկման համատեքստը ինքնության հետ.
+Ապահով աշխատեք հաշիվների՝ դոմեն չպարունակող կանոնիկ I105 ID-ների և դրանց առանձին կապված ընթեռնելի այլանունների հետ, օրինակ՝ `treasury@payments.universal`։ Դուք կուսումնասիրեք Taira-ի հաշիվները, կստանաք ձեր սեփական կանոնիկ ID-ն և կլուծեք այլանունները։ Տեղային ցանցում նաև կգրանցեք երկրորդ հաշիվ և ձեր հաշվին այլանուն կտաք։
 
-## Նախադրյալներ {#prerequisites}
+## Նախապայմաններ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 կամ ավելի ուշ եւ հոսքը `iroha` CLI:
-- A `taira.client.toml` [Անձնական հաշիվը ստուգելիս կապվեք Taira](./connect-to-taira.md) հետ:
-- Հաշիվ, որը տրամադրվում է Taira գետի կամ ցանցի կառավարվող ներբեռնման ուղու միջոցով' նախքան հաշվի հատուկ ընթերցումը հաջողելու ակնկալելը:
+- `curl`, `jq`, Python 3.11 կամ ավելի նոր տարբերակ և ընթացիկ `iroha` CLI։
+- `taira.client.toml`՝ [Միացում Taira-ին](./connect-to-taira.md) էջից, երբ զննում եք ձեր սեփական հաշիվը։
+- Taira-ի ֆոսեթի կամ ցանցի՝ կառավարմամբ սահմանված սկզբնական միացման ընթացքի միջոցով ստեղծված հաշիվ՝ նախքան հաշվին հատուկ ընթերցման հաջողություն ակնկալելը։
+- Գրելու քայլերի համար՝ [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջում ստեղծված տեղային ցանցը, ինչպես նաև `kagami` և `musubi` երկուական ֆայլերը։
 
 ## Քայլեր {#steps}
 
-### 1. Ստուգեք Taira-ի կանոնական հաշիվները {#_1-inspect-canonical-accounts-on-taira}
+### 1. Կանոնիկ հաշիվների զննում Taira-ում {#_1-inspect-canonical-accounts-on-taira}
 
-Հանրային հաշիվների ցուցակում միշտ վերադարձվում է քանոնիկ I105 IDs: Գլխավոր անանունը ընտրանքային է եւ հաշվետուվում է առանձին:
+Հաշիվների հանրային ցանկը միշտ վերադարձնում է կանոնիկ I105 ID-ներ։ Այլանունները պարտադիր չեն։ Դրանք ստանալու համար օգտագործեք `select`-ը՝
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-ID `.id` համարը վավեր է խիստ հաշիվների դաշտերի համար: Մի ավելացրեք մի տիրույթ դրան: `.primary_alias` կեղծանունը օգտագործողի դեմ ուղղված որոնման բանալին է, այլ ոչ թե մեկ այլ կանոնական նույնականություն.
+`.id`-ից ստացված ID-ն վավեր է հաշվի խիստ դաշտերի համար։ Դրան դոմեն մի կցեք։ Այլանունը օգտատիրոջը տեսանելի որոնման բանալի է, ոչ թե ևս մեկ կանոնիկ ինքնություն։
 
-### 2. Պահանջեք եւ կարգավորեք ձեր Taira I105 ID {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Ձեր Taira I105 ID-ի ստացում և նորմալացում {#_2-derive-and-normalize-your-taira-i105-id}
 
-Կարդացեք միայն հանրային բանալին տեղական կոֆիգուրացիայից: Նույն հասարակական բանալին տարբեր կերպ է կոդավորվում հանրային ցանցի տարբեր պրոֆիլների համար, այնպես որ բացարձակ ընտրեք `taira`.
+Տեղային կազմաձևումից կարդացեք միայն հանրային բանալին։ Նույն հանրային բանալին հանրային ցանցերի տարբեր պրոֆիլների համար տարբեր կերպ է կոդավորվում, ուստի `taira`-ն ընտրեք բացահայտորեն։
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Նորմալացված արժեքը պետք է լինի նույնը, `TAIRA_ACCOUNT_ID`. Գլխավոր էջ `[account].domain` տեղադրվում է TOML ֆայլը կարող է լինել `wonderland.universal`, բայց այդ արժեքը ազդում է միայն երթուղային եւ alias համատեքստի վրա:
+Նորմալացված արժեքը պետք է նույնական լինի `TAIRA_ACCOUNT_ID`-ին։ ID-ն հանրային բանալու կրիպտոգրաֆիկ հանձնառություն է. այն նույնականացնում է հաշիվը, բայց չի բացահայտում բանալին։
 
-### 3. Կարդացեք հաշիվը եւ դրա ակտիվները {#_3-read-the-account-and-its-assets}
+### 3. Հաշվի և դրա ակտիվների ընթերցում {#_3-read-the-account-and-its-assets}
 
-Հաշիվը տրամադրելուց հետո անմիջապես կատարեք հարցում այն եւ ցուցադրեք սահմանված ակտիվի էջ: URL - կոդավորել I105 արժեքը, նախքան այն օգտագործելը ուղու մեջ:
+Հաշիվն ստեղծվելուց հետո ուղղակի հարցում արեք դրա վերաբերյալ և ստացեք ակտիվների սահմանափակ էջ։ Նախքան ուղու մեջ օգտագործելը I105 արժեքը URL-կոդավորեք։
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Գտեք հաշիվի հետ կապված կեղծանունները {#_4-look-up-aliases-bound-to-the-account}
+Վերջին էջում `next_cursor`-ը `null` է։ Մյուս դեպքերում այն հետ փոխանցեք որպես `cursor`։
 
-Վերադարձ լուծիչը ընդունում է մեկ ճշգրիտ կանոնիկ հաշիվ ID. Հանրային տվյալների տարածքի շարքերը կարող են ընթերցվել առանց պահանջի ստորագրության գլխավորությունների. սահմանափակված տվյալների տարածքները պահանջում են թույլատրված ստորագրված խնդրանք։
+### 4. Հաշվին կապված այլանունների որոնում {#_4-look-up-aliases-bound-to-the-account}
+
+Հակադարձ լուծիչն ընդունում է հաշվի մեկ ճշգրիտ կանոնիկ ID։ Տվյալների հանրային տարածքների տողերը կարելի է կարդալ առանց հարցման ստորագրության վերնագրերի, իսկ սահմանափակ մուտքով տվյալների տարածքները պահանջում են լիազորված ստորագրված հարցում։
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` վավեր է. հաշիվը չի պահանջում գաղտնաբառ: Երբ պարտավորություն կա, լուծեք դրա ճշգրիտ լիարժեք որակավորված գաղտնաբառն եւ համեմատեք վերադարձված հաշիվը ID:
+`total: 0`-ն վավեր է. հաշվի համար այլանունը պարտադիր չէ։ Երբ կապակցումը գոյություն ունի, լուծեք դրա ճշգրիտ լրիվ որակավորված այլանունը և համեմատեք վերադարձված հաշվի ID-ն՝
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning Թույլատրելիության սահման
+### 5. Հաշվի գրանցում տեղային ցանցում {#_5-register-an-account-on-a-local-network}
 
-Taira faucet- ը կարող է ապահովել իր դիմողի հաշիվը, բայց դա չի տրամադրում ընդհանուր հաշվառման գրանցման կամ alias- ի կառավարման լիազորություն: Մեկ այլ հաշվի գրանցումը պահանջում է `CanRegisterAccount` ակտիվ վավերացողի ներքո: Հաշվեի կեղծանունները սովորաբար պահանջում են նաեւ ակտիվ SNS վարձակալության պայմանագիր եւ համապատասխան կեղծանու թույլտվությունները: Օգտագործեք կառավարված ներկառուցման / կեղծանուի պլանավորիչը, կամ փորձեք գրանցումը ստեղծված տեղական ցանցի դեմ:
-
-:::
-
-Տեղական ցանցում, երբ անվտանգ ստորագրող մատակարարման քայլը արտահանում է նոր կանոնիկ `NEW_ACCOUNT_ID`, գրանցման մակերեսը հետեւյալն է'
+Kagami-ն կարող է ստեղծել կլիենտի կազմաձևումներ՝ նոր բանալիներով։ Այս հրամանը `alice`-ի համար ստեղծում է մեկ կազմաձևում՝ `./localnet/clients/alice.toml`-ում։ Ելքային գրացուցակը պետք է լինի նոր կամ դատարկ, ուստի հետագայում այլ կազմաձևումներ ստեղծելիս օգտագործեք այլ `--out-dir`՝
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Ստեղծեք եւ պահեք համապատասխան գաղտնի բանալին փաստաթղթերի կամ դիմումների պահեստից դուրս: ID գրանցումը, որի վերահսկողության բանալին նետվել է, ստեղծում է անօգտագործելի հաշիվ.
+`753`-ը գեներացված տեղային ցանցի հասցեի նախածանցն է։ Եթե գրանցեք ID, որի գաղտնի բանալին չի պահպանվել, կստեղծվի անօգտագործելի հաշիվ, ուստի `alice.toml`-ը պահեք ձեր մյուս տեղային բանալիների հետ։
 
-## Փորձարկել {#verify}
+### 6. Այլանվան կապում տեղային ցանցում {#_6-bind-an-alias-on-a-local-network}
 
-Ապացուցեք, որ config հանրային բանալին, I105 կոդավորումը եւ կապող անանունները համընկնում են մեկ կանոնիկ հաշիվի վրա ID:
+Այլանունը, ինչպես դոմենը, վարձակալվող անուն է։ Նախ ձեռք բերեք դոմեն, որում այն կգտնվի՝
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Այնուհետև կլիենտի հաշվի համար նկարագրեք `treasury@docs.universal` այլանունը։ Գնահատման պահապան արժեքը սահմանափակում է վարձավճարի առավելագույնը և նշում ձեր ընդունած գնային քաղաքականությունը՝
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097`-ը հաշիվների այլանունների գնային քաղաքականության ID-ն է։ Պլանավորեք փոփոխությունը, ծանոթացեք հաշվարկված վարձավճարին և մեկ րոպեի ընթացքում կիրառեք պլանը՝
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Լուծված `account_id`-ն `OWNER`-ի արժեքն է։
+
+::: warning Թույլտվությունների սահման
+
+Taira-ի ֆոսեթը կարող է ստեղծել այն պահանջողի հաշիվը, բայց դա հաշիվներ գրանցելու կամ այլանուններ կառավարելու ընդհանուր լիազորություն չի տալիս։ Այլ հաշիվ գրանցելու համար կարող է պահանջվել `CanRegisterAccount`։ Այլանվան համար անհրաժեշտ են նաև գործող վարձակալություն և լիազորություն դրա դոմենի կամ տվյալների տարածքի նկատմամբ։
+
+:::
+
+## Ստուգում {#verify}
+
+Ապացուցեք, որ կազմաձևման հանրային բանալին, I105 կոդավորումը և այլանվան կապակցումը հանգեցնում են հաշվի մեկ կանոնիկ ID-ի՝
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Կոնոնիկ հաշիվ IDs պահեք: Օգտագործեք կանոնիկ IDs ստորագրությունների, թույլտվությունների եւ գործարքների հրահանգների համար: Բացահայտեք գաղտնաբառը հավելվածի սահմանին: Պահպանեք գործողության համար օգտագործված կանոնիկական հաշիվը ID:
+Պահպանեք հաշիվների կանոնիկ ID-ները։ Կանոնիկ ID-ներն օգտագործեք ստորագրությունների, թույլտվությունների և գործարքի հրահանգների համար։ Այլանունը լուծեք հավելվածի սահմանին։ Պահպանեք գործողության համար օգտագործված հաշվի կանոնիկ ID-ն։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- Փորձարկման կամ նախադրյալի սխալը սովորաբար նշանակում է, որ հասցեն կոդավորվել է տարբեր ցանցային պրոֆիլի համար: Սովորեցրեք `--profile taira` եւ մերժեք անհամապատասխանությունները:
-- `404` հաշիվը `202` faucet հետո կարող է լինել տարածման հետաձգում: Գնահատեք հաշիվը կամ ֆինանսավորված ակտիվը, նախքան գրառումը ուղարկելը:
-- `total: 0` վերադարձ լուծիչից նշանակում է, որ ոչ մի տեսանելի անանուն չի կապված: Դա հաշիվի որոնման ձախողում չէ:
-- `401` կամ `403` alias երթուղից ցույց է տալիս սահմանափակ տվյալների տարածք կամ բավարար ճշգրիտ լուծման թույլտվություն: Չօգտագործեք լայն նախապայման որոնումը որպես հետընթաց:
-- Ընթերցելի `name@domain.dataspace` արժեքը չի ընդունվում ամենուր, որտեղ պահանջվում է քանոնիկ I105 ID: Նախ լուծեք այն.
-- Եթե տեղական հաշիվի գրանցումը հաջողվում է, բայց Taira-ը մերժում է այն, ապա տարբերությունը թույլտվությունն է: Ստացեք `CanRegisterAccount`; չփոխեք հաշիվը ID ՝ հավաստագրումը շրջանցելու համար։
+- Վերլուծության կամ նախածանցի սխալը սովորաբար նշանակում է, որ հասցեն կոդավորված է այլ ցանցի պրոֆիլի համար։ Նորմալացրեք `--profile taira`-ով և մերժեք անհամապատասխանությունները։
+- Հաշվի համար ստացված `404`-ը նշանակում է, որ հաշիվը դեռ գոյություն չունի։ Նախքան գրելու գործողություն ուղարկելը ավարտեք ֆոսեթից միջոցների ստացումը։
+- Հակադարձ լուծիչի `total: 0`-ն նշանակում է, որ տեսանելի այլանուն կապված չէ. դա հաշվի որոնման ձախողում չէ։
+- Այլանվան երթուղուց ստացված `401`-ը կամ `403`-ը մատնանշում է սահմանափակ մուտքով տվյալների տարածք կամ ճշգրիտ լուծման անբավարար թույլտվություն։ Որպես պահուստային տարբերակ մի օգտագործեք նախածանցով լայն որոնումը։
+- Ընթեռնելի `name@domain.dataspace` արժեքն ընդունելի չէ ամենուր, որտեղ պահանջվում է կանոնիկ I105 ID։ Նախ լուծեք այն։
+- Եթե հաշվի գրանցումը տեղային ցանցում հաջողվում է, բայց Taira-ն մերժում է այն, տարբերությունը լիազորման մեջ է։ Ստացեք `CanRegisterAccount`. վավերացումը շրջանցելու համար մի փոխեք հաշվի ID-ն։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Կոնոնիկական հաշիվի հասցեների իրականացումը փակված commit-ում ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs):
-- [Հաշվեի եւ alias Torii փորձարկումները փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs):
-- [Հաշվարկներ](/hy/blockchain/accounts.md)
-- [Տվյալների մոդելային կեղծանուններ](/hy/blockchain/data-model.md#aliases)
-- [Անվանման կոնվենցիաներ](/hy/reference/naming.md)
-- [Թույլտվության տոքեր](/hy/reference/permissions.md)
+- [Հաշվի կանոնիկ հասցեի իրականացումը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [Հաշիվների և այլանունների Torii թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [Հաշիվներ](/hy/blockchain/accounts.md)
+- [Տվյալների մոդելի այլանուններ](/hy/blockchain/data-model.md#aliases)
+- [Անվանման կանոններ](/hy/reference/naming.md)
+- [Թույլտվության թոքեններ](/hy/reference/permissions.md)

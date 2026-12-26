@@ -1,49 +1,44 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Hisoblar va taxalluslar {#accounts-and-aliases}
 
 ## Natija {#outcome}
 
-Domensiz kanonik I105 hisob IDs va `treasury@payments.universal` kabi alohida bog‘langan, odam o‘qiy oladigan taxalluslar bilan xavfsiz ishlang. Taira hisoblarini tekshirasiz, o‘z kanonik ID-ingizni hosil qilasiz va yo‘naltirish kontekstini shaxsiyat bilan adashtirmasdan taxalluslarni yechasiz.
+Domensiz kanonik I105 hisob identifikatorlari va ularga alohida bog‘lanadigan, odam o‘qiy oladigan `treasury@payments.universal` kabi taxalluslar bilan xavfsiz ishlang. Siz Taira hisoblarini ko‘rib chiqasiz, o‘z kanonik identifikatoringizni hosil qilasiz va taxalluslarni aniqlaysiz. Mahalliy tarmoqda esa ikkinchi hisobni ro‘yxatdan o‘tkazasiz va o‘z hisobingizga taxallus berasiz.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 yoki undan keyin, va joriy `iroha` CLI.
-- O‘z hisobingizni tekshirish uchun [Taira-ga ulanish](./connect-to-taira.md) bo‘limida yaratilgan `taira.client.toml`.
-- Hisobga xos o‘qish muvaffaqiyatli bo‘lishidan oldin Taira krani yoki tarmoqning boshqariladigan qabul jarayoni orqali yaratilgan hisob.
+- `curl`, `jq`, Python 3.11 yoki undan yangi versiya va joriy `iroha` CLI vositasi.
+- O‘z hisobingizni ko‘zdan kechirish uchun [Taira tarmog‘iga ulanish](./connect-to-taira.md) sahifasida yaratiladigan `taira.client.toml` fayli.
+- Hisobga xos o‘qish muvaffaqiyatli bo‘lishini kutishdan oldin Taira krani yoki tarmoqning boshqaruv tomonidan belgilangan ro‘yxatga olish yo‘li orqali yaratilgan hisob.
+- Yozish qadamlari uchun [Iroha-ni ishga tushirish](/uz/get-started/launch-iroha.md) sahifasidagi mahalliy tarmoq hamda `kagami` va `musubi` bajariladigan fayllari.
 
 ## Qadamlar {#steps}
 
-### 1. Taira-dagi kanonik hisoblarni tekshirish {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira tarmog‘idagi kanonik hisoblarni ko‘rib chiqish {#_1-inspect-canonical-accounts-on-taira}
 
-Ochiq hisoblar ro‘yxati doim kanonik I105 IDs ni qaytaradi. Asosiy taxallus ixtiyoriy bo‘lib, alohida ko‘rsatiladi.
+Hisoblarning ommaviy ro‘yxati har doim kanonik I105 identifikatorlarini qaytaradi. Taxalluslar ixtiyoriy. Ularni `select` bilan so‘rang:
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-`.id` maydonidagi ID qat’iy hisob maydonlari uchun yaroqli. Unga domen qo‘shmang. `.primary_alias` maydonidagi taxallus foydalanuvchi uchun qidiruv kalitidir, boshqa kanonik shaxsiyat emas.
+`.id` maydonidagi identifikator qat’iy hisob maydonlari uchun yaroqli. Unga domen qo‘shmang. Taxallus — foydalanuvchi uchun qidiruv kaliti, yana bir kanonik identifikator emas.
 
-### 2. Taira I105 ID-ingizni hosil qilish va me’yorlashtirish {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Taira I105 identifikatorini hosil qilish va normallashtirish {#_2-derive-and-normalize-your-taira-i105-id}
 
-Mahalliy sozlamadan faqat ochiq kalitni o‘qing. Ayni ochiq kalit turli ommaviy tarmoq profillari uchun turlicha kodlanadi, shu sabab `taira` profilini aniq tanlang.
+Mahalliy konfiguratsiyadan faqat ochiq kalitni o‘qing. Bir xil ochiq kalit turli ommaviy tarmoq profillari uchun turlicha kodlanadi, shuning uchun `taira` profilini ochiq ko‘rsating.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Me’yorlashtirilgan qiymat `TAIRA_ACCOUNT_ID` bilan aynan bir xil bo‘lishi kerak. TOML faylidagi `[account].domain` sozlamasi `wonderland.universal` bo‘lishi mumkin, ammo bu qiymat faqat yo‘naltirish va taxallus kontekstiga ta’sir qiladi.
+Normallashtirilgan qiymat `TAIRA_ACCOUNT_ID` bilan bir xil bo‘lishi kerak. Identifikator ochiq kalitga kommitmentdir: u hisobni aniqlaydi, lekin kalitni oshkor qilmaydi.
 
 ### 3. Hisob va uning aktivlarini o‘qish {#_3-read-the-account-and-its-assets}
 
-Hisob yaratilgach, uni bevosita so‘rang va aktivlarning chegaralangan sahifasini oling. I105 qiymatini yo‘lda ishlatishdan oldin URL-kodlang.
+Hisob yaratilgandan keyin uni bevosita so‘rang va aktivlarning cheklangan bitta sahifasini oling. I105 qiymatini yo‘lda ishlatishdan oldin uni URL uchun kodlang.
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Hisobga bog‘langan taxalluslarni qidirish {#_4-look-up-aliases-bound-to-the-account}
+Oxirgi sahifada `next_cursor` qiymati `null` bo‘ladi. Aks holda uni `cursor` sifatida qaytarib bering.
 
-Teskari yechuvchi aynan bitta kanonik hisob ID-sini qabul qiladi. Ochiq ma’lumotlar makoni yozuvlarini so‘rov imzosi sarlavhalarisiz o‘qish mumkin; cheklangan makonlar vakolatli imzolangan so‘rovni talab qiladi.
+### 4. Hisobga bog‘langan taxalluslarni topish {#_4-look-up-aliases-bound-to-the-account}
+
+Taxallusni teskari aniqlash xizmati bitta aniq kanonik hisob identifikatorini qabul qiladi. Ommaviy ma’lumotlar makoni qatorlarini so‘rov imzosi sarlavhalarisiz o‘qish mumkin; cheklangan ma’lumotlar makonlari uchun ruxsat berilgan imzolangan so‘rov kerak.
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` — yaroqli natija: hisobga taxallus shart emas. Bog‘lanish mavjud bo‘lsa, uning aniq to‘liq malakali taxallusini yeching va qaytarilgan hisob ID-sini taqqoslang:
+`total: 0` — to‘g‘ri natija: hisobda taxallus bo‘lishi shart emas. Bog‘lanish mavjud bo‘lsa, uning to‘liq nomli aniq taxallusi bo‘yicha hisobni aniqlang va qaytarilgan hisob identifikatorini solishtiring:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning Ruxsat chegarasi
+### 5. Mahalliy tarmoqda hisobni ro‘yxatdan o‘tkazish {#_5-register-an-account-on-a-local-network}
 
-Taira krani da’vogarning hisobini yaratishi mumkin, ammo bu umumiy hisoblarni ro‘yxatdan o‘tkazish yoki taxalluslarni boshqarish vakolatini bermaydi. Boshqa hisobni ro‘yxatdan o‘tkazish uchun faol tekshiruvchi ostida `CanRegisterAccount` talab qilinadi. Hisob taxalluslari odatda faol SNS ijarasi va tegishli taxallus ruxsatlarini ham talab qiladi. Boshqariladigan qabul/taxallus rejalashtiruvchisidan foydalaning yoki ro‘yxatdan o‘tkazishni yaratilgan mahalliy tarmoqda mashq qiling.
-
-:::
-
-Mahalliy tarmoqda xavfsiz imzolovchini tayyorlash bosqichi yangi kanonik `NEW_ACCOUNT_ID` ni eksport qilgach, ro‘yxatdan o‘tkazish interfeysi quyidagicha bo‘ladi:
+Kagami yangi kalitli mijoz konfiguratsiyalarini yarata oladi. Quyidagi buyruq `alice` uchun `./localnet/clients/alice.toml` faylida bitta konfiguratsiya yaratadi. Chiqish katalogi yangi yoki bo‘sh bo‘lishi kerak, shuning uchun keyinroq boshqa konfiguratsiyalar yaratganda boshqa `--out-dir` ko‘rsating:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Mos maxfiy kalitni hujjatlar yoki ilova repozitoriysidan tashqarida yarating va saqlang. Boshqaruvchi kaliti tashlab yuborilgan ID-ni ro‘yxatdan o‘tkazish ishlatib bo‘lmaydigan hisob yaratadi.
+`753` — yaratilgan mahalliy tarmoqning manzil prefiksi. Maxfiy kaliti yo‘qotilgan identifikatorni ro‘yxatdan o‘tkazish yaroqsiz hisob yaratadi, shuning uchun `alice.toml` faylini boshqa mahalliy kalitlaringiz bilan birga saqlang.
+
+### 6. Mahalliy tarmoqda taxallusni bog‘lash {#_6-bind-an-alias-on-a-local-network}
+
+Taxallus ham domen kabi ijaraga olinadigan nomdir. Avval uni joylashtirish uchun domen oling:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+So‘ngra mijoz hisobi uchun `treasury@docs.universal` taxallusini tavsiflang. Smeta himoyasi ijara haqini cheklaydi va siz qabul qiladigan narx siyosatini ko‘rsatadi:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` — hisob taxalluslari narx siyosatining identifikatori. O‘zgarishni rejalashtiring, smetadagi ijara haqini ko‘ring va rejani bir daqiqa ichida qo‘llang:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Aniqlangan `account_id` — `OWNER` qiymatining o‘zi.
+
+::: warning Ruxsat chegarasi
+
+Taira krani so‘rov bergan hisobni yaratib bera oladi, ammo bu umumiy hisob ro‘yxatdan o‘tkazish yoki taxalluslarni boshqarish vakolatini bermaydi. Boshqa hisobni ro‘yxatdan o‘tkazish uchun `CanRegisterAccount` kerak bo‘lishi mumkin. Taxallus uchun faol ijara va uning domeni yoki ma’lumotlar makoni ustidan vakolat ham kerak.
+
+:::
 
 ## Tekshirish {#verify}
 
-Sozlamadagi ochiq kalit, I105 kodlanishi va taxallus bog‘lanishi bitta kanonik hisob ID-siga mos kelishini isbotlang:
+Konfiguratsiyadagi ochiq kalit, I105 kodlanishi va taxallus bog‘lanishi bitta kanonik hisob identifikatoriga olib kelishini isbotlang:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Kanonik hisob IDs ni saqlang. Imzolar, ruxsatlar va tranzaksiya ko‘rsatmalarida kanonik IDs dan foydalaning. Taxallusni ilova chegarasida yeching. Amal uchun ishlatilgan kanonik hisob ID-sini saqlab qoling.
+Kanonik hisob identifikatorlarini saqlang. Imzolar, ruxsatlar va tranzaksiya ko‘rsatmalarida kanonik identifikatorlardan foydalaning. Taxallusni ilova chegarasida aniqlang. Amal uchun ishlatilgan kanonik hisob identifikatorini saqlab qo‘ying.
 
-## Muammolarni hal qilish {#troubleshooting}
+## Muammolarni bartaraf etish {#troubleshooting}
 
-- Tahlil yoki prefiks xatosi odatda manzil boshqa tarmoq profili uchun kodlanganini anglatadi. Uni `--profile taira` bilan me’yorlashtiring va nomuvofiqlikni rad eting.
-- Kran `202` qaytargach hisob uchun `404` olish tarqalish kechikishi bo‘lishi mumkin. Yozuv yuborishdan oldin hisob yoki mablag‘ tushgan aktivni takroran so‘rang.
-- Teskari yechuvchining `total: 0` javobi ko‘rinadigan taxallus bog‘lanmaganini anglatadi; bu hisobni qidirish xatosi emas.
-- Taxallus yo‘nalishining `401` yoki `403` javobi cheklangan ma’lumotlar makoni yoxud aynan yechish uchun ruxsat yetishmasligini bildiradi. Keng prefiksli qidiruvni zaxira usuli sifatida ishlatmang.
-- Odam o‘qiy oladigan `name@domain.dataspace` qiymati kanonik I105 ID talab qilinadigan har bir joyda qabul qilinmaydi. Avval uni yeching.
-- Mahalliy hisobni ro‘yxatdan o‘tkazish muvaffaqiyatli bo‘lib, Taira uni rad etsa, farq vakolatdadir. `CanRegisterAccount` ni oling; tekshiruvni chetlab o‘tish uchun hisob ID-sini o‘zgartirmang.
+- Tahlil yoki prefiks xatosi odatda manzil boshqa tarmoq profili uchun kodlanganini bildiradi. Uni `--profile taira` bilan normallashtiring va mos kelmaydigan qiymatlarni rad eting.
+- Hisob so‘roviga qaytgan `404` hisob hali mavjud emasligini bildiradi. Yozish so‘rovini yuborishdan oldin krandan mablag‘ olishni yakunlang.
+- Taxallusni teskari aniqlash xizmati qaytargan `total: 0` ko‘rinadigan taxallus bog‘lanmaganini bildiradi; bu hisobni qidirishdagi muvaffaqiyatsizlik emas.
+- Taxallus marshrutidan kelgan `401` yoki `403` ma’lumotlar makoni cheklanganini yoki aynan shu taxallusni aniqlash ruxsati yetarli emasligini bildiradi. Zaxira yo‘l sifatida keng prefiks bo‘yicha qidirishdan foydalanmang.
+- O‘qiladigan `name@domain.dataspace` qiymati kanonik I105 identifikatori talab qilinadigan hamma joyda ham qabul qilinmaydi. Avval uning kanonik identifikatorini aniqlang.
+- Hisobni mahalliy tarmoqda ro‘yxatdan o‘tkazish muvaffaqiyatli bo‘lib, Taira uni rad etsa, farq avtorizatsiyada. `CanRegisterAccount` ruxsatini oling; tekshiruvni chetlab o‘tish uchun hisob identifikatorini o‘zgartirmang.
 
-## Manba va u bilan bog'liq hujjatlar {#source-and-related-docs}
+## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Mahkamlangan commitdagi kanonik hisob manzili amalga oshirishi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [Mahkamlangan commitdagi Torii hisob va taxallus sinovlari](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [Qat’iy belgilangan kommitdagi kanonik hisob manzili implementatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [Qat’iy belgilangan kommitdagi hisob va taxallus uchun Torii testlari](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [Hisoblar](/uz/blockchain/accounts.md)
-- [Ma’lumotlar modeli taxalluslari](/uz/blockchain/data-model.md#aliases)
+- [Ma’lumotlar modelidagi taxalluslar](/uz/blockchain/data-model.md#aliases)
 - [Nomlash qoidalari](/uz/reference/naming.md)
 - [Ruxsat tokenlari](/uz/reference/permissions.md)

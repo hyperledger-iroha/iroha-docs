@@ -1,80 +1,284 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: f2411fec1cc35b1bf7795a7ab5a0eb7a8eb6b60b4799ebf3db47208b902f87e6
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Kotlin, Android եւ Java {#kotlin-android-and-java}
+# Kotlin, Android և Java {#kotlin-android-and-java}
 
-Գլխավոր էջ Kotlin SDK է ստանդարտ հաճախորդի փաթեթը JVM եւ Android Կենդանակերպի նշաններ `kotlin/` դաշտում Iroha պահեստային եւ բաժանված է հարթակի այնպես, որ պորտալ կոդը չի ձեռք բերել Android կախվածություն:
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
+
+Kotlin SDK-ն JVM և Android հավելվածների լռելյայն կլիենտային հավաքածուն է։ Այն գտնվում է Iroha-ի պահոցի `kotlin/` գրացուցակում և բաժանված է ըստ հարթակների, որպեսզի փոխադրելի կոդը Android-ից կախվածություններ չունենա։
+
+Օգտագործեք այն՝ սերվերից կամ Android հավելվածից մատյանի վիճակը կարդալու, գործարքներ կառուցելու և ստորագրելու, վերջնականության սպասելու և իրադարձությունների հոսքը ստանալու համար։
 
 ## Մոդուլներ {#modules}
 
-|Արտֆակտ |Տիպը |Օգտագործել |
+| Արտեֆակտ | Տեսակ | Կիրառում |
 | --- | --- | --- |
-|`org.hyperledger.iroha.sdk:core-jvm` |JAR |Pure Kotlin/JVM Norito, տվյալների մոդել, կրիպտո, գործարք, Torii եւ արձանագրության կոդ |
-|`org.hyperledger.iroha.sdk:client-android` |AAR |Android ստեղնաշարի, սարքավորումների հեռաչափության եւ JNI աջակցությամբ հաճախորդների ինտեգրման |
-|`org.hyperledger.iroha.sdk:offline-wallet-android` |AAR |Android անջատված դրամապանակի տրանսպորտ եւ ինտեգրում, որը կառուցվել է `client-android` |
+| `org.hyperledger.iroha.sdk:core-jvm` | JAR | Norito-ի, տվյալների մոդելի, կրիպտոգրաֆիայի, գործարքների, Torii-ի և արձանագրությունների կոդ՝ միայն Kotlin/JVM-ով |
+| `org.hyperledger.iroha.sdk:client-android` | AAR | Android-ի բանալիների պահոց, սարքի տելեմետրիա և JNI-ի վրա հիմնված կլիենտային ինտեգրումներ |
+| `org.hyperledger.iroha.sdk:kagemusha-wallet-android` | AAR | Kagemusha անցանց դրամապանակի բանալիների պահպանում Android-ում և պահուստային պատճենման կանոններ |
 
-Գործիքները դեռ չեն հրապարակվել Maven Central- ում: Կառուցեք եւ տեղականորեն հրապարակի՛ր դրանք փակված Iroha աղբյուրի վերանայման միջոցով.
+Արտեֆակտները դեռ հրապարակված չեն Maven Central-ում։ Կառուցեք և տեղային պահոցում հրապարակեք դրանք Iroha-ի սկզբնական կոդի ամրագրված վերանայումից։ Կառուցման համար անհրաժեշտ է JDK 21։ JVM հավելվածի համար հրապարակեք միայն տեղափոխելի մոդուլը՝
 
 ```bash
 cd kotlin
+./gradlew :core-jvm:publishToMavenLocal
+```
+
+Android-ի մոդուլներին անհրաժեշտ են նաև Android SDK-ն և [Կառուցում և թեստավորում](#build-and-test) բաժնի նատիվ գրադարանները։ Երբ դրանք պատրաստ են, հրապարակեք բոլոր մոդուլները՝
+
+```bash
 ./gradlew publishToMavenLocal
 ```
 
-Այնուհետեւ ընտրեք միայն այն արվեստի գործարքը, որը անհրաժեշտ է ձեր դիմման համար.
+Այնուհետև ընտրեք միայն ձեր հավելվածին անհրաժեշտ արտեֆակտը՝
 
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
     implementation("org.hyperledger.iroha.sdk:core-jvm:0.1.0")
     // Android client features:
     // implementation("org.hyperledger.iroha.sdk:client-android:0.1.0")
-    // Android offline-wallet features:
-    // implementation("org.hyperledger.iroha.sdk:offline-wallet-android:0.1.0")
+    // Android Kagemusha wallet key storage:
+    // implementation("org.hyperledger.iroha.sdk:kagemusha-wallet-android:0.1.0")
 }
 ```
 
-`core-jvm` պարունակում է ոչ Android կախվածություններ: Android Client եւ keystore կոդը `client-android`, եւ օգտագործումը `offline-wallet-android` համար Android-միայն անջատված դրամապանակի եւ JNI հոսում է:
+`core-jvm`-ը Android-ից կախվածություններ չի պարունակում։ Android-ի կլիենտի և բանալիների պահոցի կոդը պահեք `client-android`-ում, իսկ `kagemusha-wallet-android`-ն օգտագործեք միայն Kagemusha դրամապանակ պարունակող հավելվածում։
 
-## Kotlin եւ Java համատեղելիություն {#kotlin-and-java-compatibility}
+`client-android`-ին անհրաժեշտ է Android API-ի 24 կամ ավելի բարձր մակարդակ։ `kagemusha-wallet-android`-ին անհրաժեշտ է API-ի 26 կամ ավելի բարձր մակարդակ։
 
-Հանրությունը API է Kotlin-առաջին եւ ապահովում է Java interop որտեղ JVM Զանգահարողները դրա կարիքն ունեն: Նման փոփոխություններ են արտացոլվում համապատասխան `java/` իրականացում: Նոր Android ինտեգրումը պետք է սկսվի Kotlin վերեւում գտնվող արվեստագետները:
+### Նատիվ գրադարան {#native-library}
 
-Բոլորը Kotlin մոդուլների կիրառման JDK 8 API համատեղելիություն կազմման ժամանակ `-Xjdk-release=8`, չնայած կառուցման գործիքների շղթան ինքն է օգտագործում JDK 21. Մի օգտագործեք JDK 9+ APIs մինետ SDK կոդը:
+Հանրային բանալուց հաշվի ID ստեղծելը, ML-DSA ստորագրումը և կոնֆիդենցիալ ապացույցները կանչում են `connect_norito_bridge` նատիվ գրադարանը։ Android-ի արտեֆակտը պարունակում է այն։ JVM-ի դեպքում այն կառուցեք պահոցի արմատից՝ ամրագրված տարբերակի Rust գործիքաշարով, և դրա գրացուցակը փոխանցեք բացարձակ ուղով՝
 
-## Կառուցեք եւ փորձարկեք {#build-and-test}
+```bash
+cargo build --locked --release -p connect_norito_bridge
+export IROHA_NATIVE_LIBRARY_PATH="$PWD/target/release"
+java -Djava.library.path="$IROHA_NATIVE_LIBRARY_PATH" -jar your-app.jar
+```
 
-Փորձարկել JVM պորտալ փորձարկումները.
+Առանց այդ գրադարանի այս կանչերը ձախողվում են `ERR_NATIVE_BRIDGE_UNAVAILABLE` սխալով։
+
+## Արագ մեկնարկ {#quickstart}
+
+Օրինակները կարդում են [Տեղային ցանցի նախապատրաստում](/hy/guide/tutorials/index.md#prepare-a-local-network) բաժնի միջավայրի փոփոխականները։ Դրանք Ed25519 բանալին բեռնում են Java-ի ստանդարտ API-ով, որին անհրաժեշտ է Java 15 կամ ավելի նոր տարբերակ։
+
+### Միացում {#connect}
+
+```kotlin
+import java.net.URI
+import java.security.KeyFactory
+import java.security.spec.PKCS8EncodedKeySpec
+import java.security.spec.X509EncodedKeySpec
+import org.hyperledger.iroha.sdk.address.AccountAddress
+import org.hyperledger.iroha.sdk.client.ClientConfig
+import org.hyperledger.iroha.sdk.client.HttpClientTransport
+import org.hyperledger.iroha.sdk.client.LocalSigningContext
+import org.hyperledger.iroha.sdk.core.model.NetworkId
+import org.hyperledger.iroha.sdk.crypto.Ed25519Signer
+
+fun env(name: String): String = System.getenv(name) ?: error("Set $name")
+
+fun hex(text: String): ByteArray =
+    text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+// The prefixes wrap the raw keys in the PKCS#8 and X.509 formats that Java reads.
+val keys = KeyFactory.getInstance("Ed25519")
+val privateKey = keys.generatePrivate(
+    PKCS8EncodedKeySpec(
+        hex("302e020100300506032b657004220420") + hex(env("IROHA_PRIVATE_KEY_HEX")),
+    ),
+)
+val publicKey = keys.generatePublic(
+    X509EncodedKeySpec(hex("302a300506032b6570032100") + hex(env("IROHA_PUBLIC_KEY_HEX"))),
+)
+
+val signer = Ed25519Signer(privateKey, publicKey)
+val networkId = NetworkId.parse(env("IROHA_NETWORK_ID"))
+val chainDiscriminant = 753
+val accountId = AccountAddress
+    .fromAccount(signer.publicKey(), "ed25519")
+    .toI105(chainDiscriminant)
+
+val client = HttpClientTransport.createDefault(
+    ClientConfig.builder()
+        .setBaseUri(URI(env("IROHA_TORII_URL")))
+        .setLocalSigningContext(LocalSigningContext(networkId))
+        .setAllowLocalDevelopmentHttp(true) // Only for http:// on a local network.
+        .build(),
+)
+```
+
+`chainDiscriminant`-ը ցանցի հասցեի նախածանցն է՝ 753 լռելյայն և 369 Taira-ում։ `HttpClientTransport`-ն իրականացնում է `AutoCloseable`. փակեք այն, երբ հավելվածն ավարտում է աշխատանքը։
+
+Android-ում դրա փոխարեն թույլ տվեք, որ բանալին ստեղծի և պահի `IrohaKeyManager`-ը։ `signerForAlias`-ը վերադարձնում է `Signer`՝ Android Keystore-ում գտնվող բանալու համար։
+
+### Ընթերցում {#read}
+
+```kotlin
+import org.hyperledger.iroha.sdk.query.field
+import org.hyperledger.iroha.sdk.query.listQuery
+
+client.accountAssets(accountId).iterate().use { balances ->
+    for (balance in balances) println("${balance.asset} ${balance.quantity}")
+}
+
+val page = client.accountAssets(accountId).page(
+    listQuery {
+        filter(field("asset") eq env("IROHA_ASSET_DEFINITION"))
+        limit(10)
+    },
+).join()
+println(page.items.firstOrNull()?.quantity)
+```
+
+`page`-ը կարդում է մեկ էջ։ `iterate`-ը հետևում է կուրսորին, իսկ `close()`-ը չեղարկում է ընթացքի մեջ գտնվող հարցումը։ Քանակները ճշգրիտ `BigDecimal` արժեքներ են։ Նույն կերպ են աշխատում `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(id)` և մյուս հավաքածուները։
+
+### Ուղարկում և հաստատում {#submit-and-confirm}
+
+```kotlin
+import org.hyperledger.iroha.sdk.client.PipelineStatusOptions
+import org.hyperledger.iroha.sdk.core.model.Executable
+import org.hyperledger.iroha.sdk.core.model.FeeChargeKind
+import org.hyperledger.iroha.sdk.core.model.FeeChargeLimit
+import org.hyperledger.iroha.sdk.core.model.FeePaymentIntent
+import org.hyperledger.iroha.sdk.core.model.TransactionPayload
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder
+import org.hyperledger.iroha.sdk.tx.SignedTransactionHasher
+import org.hyperledger.iroha.sdk.tx.TransactionBuilder
+import org.hyperledger.iroha.sdk.tx.norito.NoritoJavaCodecAdapter
+
+val definition = env("IROHA_ASSET_DEFINITION")
+val transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+    "$definition#$accountId",
+    "1",
+    env("IROHA_RECIPIENT"),
+)
+
+val payload = TransactionPayload(
+    networkId = networkId,
+    authority = accountId,
+    executable = Executable.instructions(listOf(transfer)),
+    // Pay at most 1 XOR. The network charges only the computed fee.
+    feePayment = FeePaymentIntent.authority(
+        listOf(FeeChargeLimit(FeeChargeKind.NEXUS, "6TEAJqbb8oEPmLncoNiMRbLEK6tw", "1")),
+    ),
+)
+
+val signed = TransactionBuilder(NoritoJavaCodecAdapter(chainDiscriminant))
+    .encodeAndSign(payload, signer)
+val hash = SignedTransactionHasher.hashHex(signed)
+println("Submitting $hash")
+
+client.submitTransaction(signed).join()
+val status = client.waitForTransactionStatus(
+    hash,
+    PipelineStatusOptions(intervalMillis = 1_000, timeoutMillis = 60_000),
+).join()
+println(status)
+```
+
+`submitTransaction`-ն ավարտվում է, երբ Torii-ն ընդունում է գործարքը։ `waitForTransactionStatus`-ն ավարտվում է, երբ այն դառնում է `Applied`։
+
+Միջնորդավճարի սահմանաչափը ստորագրված գործարքի մաս է։ Այս օրինակն առավելագույնը սահմանում է ձեռքով։ Ճշգրիտ միջնորդավճարն ստորագրելու համար դրա փոխարեն կանչեք `HttpClientTransport.quoteFees`՝ բովանդակությունը տալով JSON ձևով, և ստորագրելուց առաջ վերադարձված `intent`-ը տեղադրեք բովանդակության մեջ։ SDK-ն `TransactionPayload`-ն այդ JSON ձևին չի փոխարկում ձեր փոխարեն։
+
+Հրահանգների հանրային դասերը, օրինակ՝ `SetKeyValueInstruction`-ը, նկարագրում են հրահանգը, բայց գործարքին անհրաժեշտ են փոխանցման ձևաչափով կոդավորված հրահանգներ։ Այն հրահանգի համար, որը ցանկանում եք ուղարկել, օգտագործեք կոդավորիչ, օրինակ՝ `TransferWirePayloadEncoder`-ը։
+
+### Իրադարձությունների հոսքի ստացում {#stream-events}
+
+::: warning
+Կանգնեցնելու համար կանչեք `stream.close()`։ Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չի ուղարկում։ Այն բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
+```kotlin
+import org.hyperledger.iroha.sdk.client.stream.EventFields
+import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventListener
+
+val stream = client.newEventStreamClient().subscribe(
+    (EventFields.TX_HASH eq hash) and EventFields.TX_STATUS.isIn("Approved", "Rejected"),
+    object : ToriiEventListener {
+        override fun onEvent(event: ToriiEvent) {
+            if (event is ToriiEvent.Transaction) {
+                println("${event.hash} ${event.status} ${event.rejectionCode}")
+            }
+        }
+    },
+)
+```
+
+### Սխալների մշակում {#handle-errors}
+
+Ձախողված ասինխրոն գործողությունն առաջացնում է `CompletionException`։ Դրա `cause`-ը հայտնում է, թե ինչ է պատահել՝
+
+| Բացառություն | Նշանակություն |
+| --- | --- |
+| `ToriiApiException` | Torii-ն մերժել է հարցումը։ Կարդացեք `status`, `code`, `message` և `rejectCode`։ |
+| `ListQueryException` | Հարցումն անվավեր է։ SDK-ն այն չի ուղարկել։ |
+| `TransactionStatusException` | Գործարքն ավարտվել է `Rejected` կամ `Expired` կարգավիճակով։ |
+| `AmbiguousTransactionSubmissionException`, `TransactionTimeoutException` | Արդյունքն անհայտ է։ Ստուգեք `hashHex`-ը. նոր գործարք մի ուղարկեք։ |
+
+## Kotlin-ի և Java-ի համատեղելիություն {#kotlin-and-java-compatibility}
+
+Հանրային API-ն նախագծված է առաջին հերթին Kotlin-ի համար և ապահովում է համագործելիություն Java-ի հետ այնտեղ, որտեղ դա անհրաժեշտ է JVM-ից կանչողներին։ Java հավելվածներն օգտագործում են նույն արտեֆակտները, օրինակ՝ `Filter.field("asset").eq(id)` և `ListQuery.builder().filter(filter).limit(10).build()`։ Android-ի նոր ինտեգրումները պետք է սկսել վերը նշված Kotlin արտեֆակտներից։
+
+Kotlin-ի բոլոր մոդուլները կոմպիլացման ժամանակ `-Xjdk-release=8`-ով ապահովում են JDK 8 API-ի համատեղելիություն, թեև կառուցման գործիքաշարն ինքնին օգտագործում է JDK 21։ SDK-ի կոդում մի օգտագործեք JDK 9+ API-ներ։
+
+## Կառուցում և թեստավորում {#build-and-test}
+
+Գործարկեք JVM-ի փոխադրելի թեստերը՝
 
 ```bash
 cd kotlin
 ./gradlew :core-jvm:test --console=plain
 ```
 
-Կառուցեք Android արվեստի գործիքները.
+Այս թեստերից մի քանիսին անհրաժեշտ է `IROHA_NATIVE_LIBRARY_PATH`-ում նշված նատիվ գրադարանը։
+
+Android-ի կառուցումը նատիվ գրադարանը կոմպիլացնում է `arm64-v8a`, `armeabi-v7a` և `x86_64` հարթակների համար։ Տեղադրեք Rust-ի թիրախները, `cargo-ndk`-ն և Android NDK 30.0.16248370-ը, ապա սահմանեք այս փոփոխականները՝
+
+```bash
+rustup target add --toolchain 1.99.1 \
+  aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk --version 4.1.2 --locked
+
+export ANDROID_NDK_HOME=/absolute/path/to/android-ndk/30.0.16248370
+export MOBILE_SDK_ANDROID_ARTIFACT_DIR=/absolute/path/outside/the/repository
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY='<authority>'
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+mkdir -p "$MOBILE_SDK_ANDROID_ARTIFACT_DIR"
+```
+
+Վերջին երկու արժեքները որոշում են, թե ով է ստորագրում հավելվածի ընդունած Kagemusha դրամապանակի ֆայլերը. դրանք են լիազորողի անունը և նրա հանրային Ed25519 բանալին՝ 64 փոքրատառ տասնվեցական նիշով։ Android-ի յուրաքանչյուր նատիվ կառուցում պահանջում է երկուսն էլ, նույնիսկ առանց դրամապանակի հավելվածի համար։ Ձեր սեփական հավելվածի համար օգտագործեք `application-release-v1` անունը։
+
+Կառուցեք Android արտեֆակտները՝
 
 ```bash
 ./gradlew :client-android:assembleRelease \
-  :offline-wallet-android:assembleRelease --quiet
+  :kagemusha-wallet-android:assembleRelease --quiet
 ```
 
-## Ներկայիս ծավալը {#current-coverage}
+## Ներկայիս ընդգրկումը {#current-coverage}
 
-Kotlin SDK-ը ներառում է:
+Kotlin SDK-ն ներառում է՝
 
-- Norito կոդավորում եւ կոդավորումը
-- վարկային հաշիվների եւ ակտիվների հասցեների կառավարումը
-- գործարքների կառուցում, ստորագրում եւ անջատված փաթեթներ
-- Torii HTTP, WebSocket եւ SSE հաճախորդների
-- Multisignature, բաժանորդագրություն, SoraFS, Nexus եւ Connect մոդելներ
-- Android առանցքային պահեստի եւ սարքի հեռաչափության ինտեգրումը
-- Android անջատված QR, մոտակա եւ NFC տրանսպորտներ
+- Norito կոդավորում և ապակոդավորում
+- հաշիվների և ակտիվների կանոնիկ հասցեների մշակում
+- գործարքների կառուցում, ստորագրում և անցանց ծրարներ
+- Torii-ի HTTP, WebSocket և SSE կլիենտներ
+- բազմաստորագրության, բաժանորդագրությունների, SoraFS-ի, Nexus-ի և Connect-ի մոդելներ
+- Android-ի բանալիների պահոցի և սարքի տելեմետրիայի ինտեգրումներ
+- անցանց QR, Nearby և NFC տրանսպորտներ՝ Android-ի ադապտերներով Nearby-ի և NFC-ի համար
+- Kagemusha դրամապանակի հաղորդագրություններ և ընդգրկման գրառումներ
+- Kaigi զանգերի հրահանգներ. տե՛ս [Kaigi-ի լիազորումը](/hy/guide/tutorials/kaigi.md)
 
-Նայեք [Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/kotlin/README.md) մոդուլ-հատուկ APIs եւ ճշգրիտ կառուցման հրամանները:
+Մոդուլներին հատուկ API-ները և կառուցման ճշգրիտ հրամանները տե՛ս [Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/kotlin/README.md) ֆայլում։

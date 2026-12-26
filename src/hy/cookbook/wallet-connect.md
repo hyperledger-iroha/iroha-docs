@@ -1,217 +1,199 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Wallet Connect- ը. հաստատեք ակտիվների փոխանցումը {#wallet-connect-approve-an-asset-transfer}
+# Wallet Connect. ակտիվի փոխանցման հաստատում {#wallet-connect-approve-an-asset-transfer}
 
-## Արդյունքը {#outcome}
+## Արդյունք {#outcome}
 
-Ստեղծեք Iroha Connect նստաշրջանը զննարկիչում, ստացեք կրիպտոգրաֆիկ հաստատություն մեկ I105 դրամապանակի ինքնության համար, խնդրեք այդ դրամապանակը ստորագրել Torii- ի ակտիվների փոխանցման ճշգրիտ սանդղակը, ներկայացրեք առանձնացված ստորագրությունը եւ սպասեք կիրառված վերջնականացման:
+Iroha Connect-ը հավելվածին թույլ է տալիս դրամապանակից ստորագրություն խնդրել՝ երբեք չունենալով դրամապանակի բանալին։ Node.js-ից բացեք Connect աշխատաշրջան, զուգակցեք դրամապանակը, խնդրեք նրան ստորագրել XOR-ի մեկ փոխանցում, ուղարկեք ստորագրված գործարքը և սպասեք Applied վերջնականությանը։ Այնուհետև նույն ընթացքը բաժանեք դիտարկիչի էջի և դրա սերվերի միջև։
 
-## Նախադրյալներ {#prerequisites}
+Հավելվածը և դրամապանակը Torii-ի միջոցով փոխանակում են ծայրից ծայր գաղտնագրված կադրեր։ Torii-ն վերահաղորդում է կադրերը և չի կարող կարդալ գործարքը կամ ստորագրությունը։
 
-- Բրաուզերային հավելված, որն օգտագործում է `@iroha/iroha-js` եւ HTTPS:
-- Գանձար, որը իրականացնում է Iroha Connect v1 եւ վերահսկում է Ed25519 I105 հաշիվը մեկ բանալինով:
-- Ներկայիս Taira շղթան ID եւ շղթայի տարբերակիչ, դրամապանակի գրանցված փոքր տառերով Ed25519 հանրային բանալին hex-ը, սեփականատերական փոխանցելի ակտիվը եւ կանոնիկ I105 նպատակակետ:
-- Հաշվարկային ակտիվը ID, որը վերադարձվել է ընթացիկ Taira faucet պատասխանով: Օրինակն ստուգում է կենդանի փոխհատուցման գինը այդ ID- ի համեմատ. Այն երբեք չի ներմուծում կոպեացված ակտիվի նույնականացման համար:
-- Կապակցումը պետք է ակտիվացվի ընտրված Torii վրա: Նախքան ցույց տալը ստուգեք QR կամ խորը հղում.
+<FlowScene name="walletConnect">
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+1. Հավելվածը Torii-ում բացում է աշխատաշրջան և ցույց տալիս հղում կամ QR կոդ։
+2. Դրամապանակը բացում է հղումը և միանում աշխատաշրջանին։
+3. Հավելվածը գործարքն ուղարկում է գաղտնագրված հաղորդագրությամբ։
+4. Դրամապանակը ցույց է տալիս գործարքը, և օգտատերը հաստատում է այն։ Բանալին երբեք դուրս չի գալիս դրամապանակից։
+5. Ստորագրությունը վերադառնում է հավելվածին։
+6. Հավելվածը ստուգում է ստորագրությունը և ուղարկում գործարքը։
 
-Եթե Taira հաղորդում է Connect-ը անջատել կամ վերադարձնում է `404`/`503`, օգտագործեք ստեղծված տեղական ցանց, որի միջոցով կարողացվում է Connect- ը: Մի շարք ակտիվների փոխանցումը նաեւ պահանջում է, որ դրամապանակը ունենա բավարար փոխանցելի քանակություն եւ վճարային մնացորդ:
+</FlowScene>
+
+## Նախապայմաններ {#prerequisites}
+
+- Գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից՝ `./localnet/client.toml`-ով և Torii-ով `http://127.0.0.1:8080` հասցեում։ Connect-ը լռելյայն միացված է (`connect.enabled`)։
+- Node.js 24 և տեղում կառուցված `@iroha/iroha-js` փաթեթ՝ իր նատիվ հոսթով։ Հետևեք [JavaScript SDK-ի՝ սկզբնական կոդից կառուցման կարգավորմանը](/hy/guide/tutorials/javascript.md#build-from-source)։
+- Iroha-ի սկզբնական կոդի տեղային պատճենը և Rust-ի գործիքաշարը՝ օրինակի դրամապանակը գործարկելու համար։
+- `iroha` և `kagami` երկուական ֆայլերը։
 
 ## Քայլեր {#steps}
 
-### 1. Ստեղծեք մեկ դրամապանակի գործարկման վերահսկողություն {#_1-provide-one-wallet-launch-control}
+### 1. Հավելվածի գրում {#_1-write-the-application}
 
-Ստորեւ բերված JavaScript կետը դիմումի էջում ակնկալում է այս տարրը.
-
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
-
-Մեկ այլ սարքի դրամապանակի համար նույն URI կոդը տիրապետեք QR: URI- ը պահում է դրամապանակը, այնպես որ այն մի տեղադրեք վերլուծության, օրագրերի, հղումների կամ խափանման զեկույցների մեջ:
-
-### 2. Ստեղծեք, հաստատեք, ստորագրեք եւ ներկայացրեք: {#_2-create-approve-sign-and-submit}
-
-Այս բրաուզերային մոդուլը ընդունում է կոնկրետ արժեքներ ձեր հավելվածի վիճակից: Առաջին `POST /v1/assets/transfer`- ը բացառում է ստորագրման դաշտերը եւ վերադարձնում է վճարի գնառաջարկ, տարբերակավորված գործարքների սանդղակը: Երկրորդը ավելացնում է միայն դրամապանակի հանրային բանալին եւ առանձին ստորագրությունը նույն փոխանցման խնդրանքին.
+`NexusAppClient`-ը կառավարում է աշխատաշրջանը, գործարքը և ուղարկումը։ Սա պահպանեք որպես `wallet-transfer.mjs`՝
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval`-ը ստուգում է, որ հաստատումը ստորագրած բանալին վերահսկում է հաստատված հաշիվը։ `transferWithWallet`-ը կառուցում է գործարքը, ուղարկում այն դրամապանակին, ստուգում վերադարձված ստորագրությունը, ուղարկում գործարքը և սպասում `Applied`-ին։
+
+`chargeLimits`-ն այն առավելագույնն է, որը դրամապանակը համաձայնում է վճարել։ Սահմանաչափը ստորագրված գործարքի մաս է։ Iroha-ն գանձում է միայն իրական վճարը և մերժում է գործարքը, երբ վճարը գերազանցում է սահմանաչափը։
+
+### 2. Աշխատաշրջանի սկիզբ {#_2-start-the-session}
+
+Ստեղծեք հաշիվ, որը կստանա փոխանցումը՝
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+Սահմանեք փոփոխականները և գործարկեք հավելվածը՝
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+Սկրիպտը տպում է `iroha://connect` URI և սպասում։ Իրական հավելվածն այս URI-ն ցույց է տալիս որպես QR կոդ կամ որպես հղում, երբ դրամապանակը նույն սարքում է։ URI-ն պարունակում է դրամապանակի վերահաղորդման թոքենը, ուստի թույլ մի տվեք, որ այն հայտնվի վերլուծական տվյալներում, լոգերում, referrer վերնագրերում և վթարների հաշվետվություններում։ Անգործուն աշխատաշրջանի ժամկետը լրանում է հինգ րոպեից։
+
+### 3. Հաստատում օրինակի դրամապանակով {#_3-approve-with-the-example-wallet}
+
+Iroha-ի սկզբնական կոդը ներառում է հրամանային տողի փոքր դրամապանակ։ Այն առանց հարցնելու հաստատում է բոլոր հարցումները, ուստի օգտագործեք միայն տեղային ցանցում։
+
+Երկրորդ տերմինալում անցեք Iroha-ի սկզբնական կոդի տեղային պատճենի գրացուցակ։ `LOCALNET`-ին տվեք ձեր գեներացված ցանցի բացարձակ ուղին, իսկ `WALLET_URI`-ին՝ տպված URI-ն՝
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+Դրամապանակն ապակոդավորում է գործարքի բովանդակությունը և դրա հեշը ստորագրում ցանցի կլիենտի հաշվով։ Այնուհետև հավելվածը տպում է գործարքի հեշը և `Applied`։ Մերժման ընթացքը տեսնելու համար սկսեք նոր աշխատաշրջան և փոխանցեք `--action reject`։ Հաջորդ գործարկումների ժամանակ բաց թողեք `kagami keys`-ը, քանի որ դրան նոր գրացուցակ է պետք։
+
+Երկրորդ բանալին հաշվի արտաշղթայական ստորագրման բանալին է։ Դրամապանակն այն օգտագործում է `sign_raw` հարցումների համար և երբեք՝ գործարքների, ուստի հավելվածը չի կարող չմշակված տվյալների հարցումով գործարքի ստորագրություն ստանալ։ Այս օրինակն այդպիսի հարցում չի ուղարկում, բայց օրինակի դրամապանակը պահանջում է այդ փոփոխականը։
+
+### 4. Զուգակցում դիտարկիչի էջից {#_4-pair-from-a-browser-page}
+
+Դիտարկիչը կարող է պահել Connect աշխատաշրջանը, բայց չի կարող կառուցել ակտիվի փոխանցում. հաշիվների ID-ների ապակոդավորման համար անհրաժեշտ է նատիվ հոսթը։ Գործարքը պահեք ձեր սերվերում, իսկ էջին թույլ տվեք զուգակցվել դրամապանակի հետ՝
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-Պահպանեք `token_app`, `token_management`, եւ `token_relay` հավելվածի հիշողության մեջ: Միայն դրամապանակի գործարկման URI-ն/token-ը է փոխանցվում դրամապանակին։ Connect հաստատումը ստորագրվում է հաշիվի նույնականությամբ, X25519 `walletPublicKey` հավանության մեջ կա կարճաժամկետ տրանսպորտային բանալին, եւ ոչ թե հաշիվի Ed25519 ստորագրման բանալին:
+`networkId`-ն `NetworkId` է, `launchLink`-ը ձեր էջի հղման տարր է, իսկ `prepare`-ը և `submit`-ը կանչում են ձեր սեփական սերվերի երկու վերջնակետ։ `prepare`-ը բովանդակությունը վերադարձնում է որպես `Uint8Array`։ Սերվերում օգտագործեք 1-ին քայլի `client`-ը՝
 
-### 3. Կապույտի իրականացման համար օգտագործեք Rust շրջանակի տեսակները: {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust պրոտոկոլային մակերեսը կարող է կնքել ստորագրություն միայն այն բանից հետո, երբ թղթադրամը բացատրել է պահանջված գործարքը, ցուցադրել իր ճշգրիտ մտադրությունը, կիրառել քաղաքականությունը եւ ստորագրել հաստատված հաշիվի բանալինով: Այս օգնականը ընդունում է այդ հավաստված ստորագրությունը. նա չի ստեղծում որեւէ մեկը.
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes`-ն ուղարկեք էջին, իսկ սևագիրը պահեք սերվերում։ `finalizeAndSubmit`-ը մերժում է հաշիվը չվերահսկող բանալին և բովանդակությանը չհամապատասխանող ստորագրությունը։
+
+Ե՛վ էջը, և՛ Torii-ն պետք է օգտագործեն HTTPS, իսկ Torii-ի `torii.cors.allowed_origins`-ում պետք է նշված լինի էջի ծագման հասցեն (origin), և `torii.cors.enabled = true`։ Սկզբնական կոդում կա նաև զուգակցման պատրաստի կոճակ և երկխոսության պատուհան՝ [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md)։
+
+### 5. Rust-ի կադրերի տիպերի օգտագործում դրամապանակի իրականացման մեջ {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+Rust-ի արձանագրային ինտերֆեյսը կարող է ստորագրությունը կնքել միայն այն բանից հետո, երբ դրամապանակն ապակոդավորել է պահանջված գործարքը, ցուցադրել դրա ճշգրիտ մտադրությունը, կիրառել քաղաքականությունը և ստորագրել հաշվի հաստատված բանալիով։ Այս օժանդակ ֆունկցիան ընդունում է այդ վավերացված ստորագրությունը. այն ստորագրություն չի հորինում՝
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-`connect_app` եւ `connect_wallet` պահեստների օրինակները պրոտոկոլի թեստային ռեսուրսներ են. նրանք օգտագործում են դետերմինիստիկ տրանսպորտային բանալիներ, արտադրանքի մեջ բացահայտում են զննարկիչները, իսկ դրամապանակի թեստային ռեսուրսը վերադարձնում է կեղծ ստորագրություն: Օգտագործեք դրանք միայն շրջանակների ուսումնասիրման համար, երբեք որպես Taira դրամապանակը իրականացնելը:
+`connect_app` և `connect_wallet` օրինակները ցույց են տալիս յուրաքանչյուր կողմի կադրերի ամբողջական հաջորդականությունը։ Դրանք տպում են արձանագրության մանրամասները և օգտատիրոջը ոչինչ չեն հարցնում, ուստի օգտագործեք դրանք կադրերն ուսումնասիրելու և տեղում փորձարկելու համար, բայց երբեք՝ որպես հանրային ցանցի դրամապանակ։
 
-## Փորձարկել {#verify}
+## Ստուգում {#verify}
 
-Պահպանեք վերադարձված շիշը եւ հաստատեք նպատակակետի հետագա վիճակը հանրային տիրապետիչների վերջնական կետով.
+Տպված հեշով գտեք գործարքը, ապա կարդացեք ստացողի մնացորդը՝
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-Վավերացումը հաջողվում է միայն այն դեպքում, երբ JavaScript սպասավորը դիտարկում է `Applied` ներկայացված գործարքի համար եւ նպատակակետային բաժնետոմսերը արտացոլում են փոխանցումը: Միայն HTTP ընդունումը կամ դրամապանակի հավանությունը չեն հանդիսանում գրառման վերջնականություն:
+Ստուգումը հաջողված է միայն այն դեպքում, երբ հավելվածն ուղարկված հեշի համար հայտնում է `Applied`, և ստացողի մնացորդը ներառում է փոխանցումը։ Միայն դրամապանակի հաստատումը կամ HTTP ընդունումը մատյանի վերջնականություն չէ։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- `404`, `503` կամ `enabled: false` Connect կարգավիճակից նշանակում է, որ այդ հանգույցում չի կարող ստեղծվել ռելեյի նստաշրջան: Փոխանցեք ակտիվացված տեղական ցանցին. Մի վերադառնացեք ծրագրի կամ կառավարման տոքեր տեղափոխելու վրա:
-- `USER_DENIED` դրամապանակի որոշում է: Պահպանեք այն որպես վերջնական օգտագործողի արդյունք, փոխարենը բացել կրկնվող հավանության հրահանգներ.
-- Հաստատման հաշիվի անհամապատասխանությունը կամ անվավեր հաստատման ստորագրությունը պետք է փակել նստաշրջանը: Երբեք մի խնդրեք դրամապանակին ստորագրել այն բանից հետո, երբ ինքնության կապը ձախողվում է:
-- `public_key_hex does not control authority` նշանակում է գրանցման տվյալներ եւ հաստատված I105 նույնականության անհամաձայնություն: Այս ոլորտում չի կարող օգտագործվել փոշակի դրամապանակի տրանսպորտի բանալին:
-- Գործակալության կամ սանդղակի մերժումը սովորաբար նշանակում է պահանջի դաշտը կամ կենդանի վճարային առաջարկը, որը փոխվում է նախապատրաստելու եւ ներկայացնելու միջեւ: Կառուցեք նոր դիմում. Երբեք չտեղափոխեք հին ստորագրությունը:
-- Արդեն ընդունված ստորագրված հարցման ճշգրիտ կրկնությունը իդեմպոտենտ է։ Նախքան ժամանակի սպառումը նորից սկսելու պատճառ համարելը՝ կատարեք հարցում վերադարձված գործարքի հեշը։
+- Աշխատաշրջանը ստեղծելիս `404`-ը կամ `503`-ը նշանակում է, որ այս հանգույցը Connect աշխատաշրջաններ չի վերահաղորդում։ Օգտագործեք `connect.enabled = true` կարգավորումով հանգույց. հավելվածի կամ կառավարման թոքենները ինքներդ դրամապանակին մի փոխանցեք։
+- `Connect WebSocket requires wss://` նշանակում է, որ Torii-ն օգտագործում է սովորական HTTP։ `allowInsecure`-ը սահմանեք միայն տեղային ցանցի համար։
+- Հաստատման մերժումն օգտատիրոջ որոշումն է։ Ընդունեք այն որպես վերջնական և հաստատման կրկնվող պատուհաններ մի բացեք։
+- `approval_account_mismatch`-ը նշանակում է, որ դրամապանակի ստորագրման բանալին չի վերահսկում իր նշած հաշիվը։ Փակեք աշխատաշրջանը և ստորագրություն մի խնդրեք։
+- Միջնորդավճարի սխալը, որում ասվում է, թե ստորագրված մտադրության մեջ բացակայում է գանձման սահմանաչափը կամ հաշվարկված միջնորդավճարը գերազանցում է ստորագրված առավելագույնը, նշանակում է, որ `chargeLimits`-ը չափազանց փոքր է կամ նշում է այլ ակտիվ։ Կառուցեք նոր գործարք. հին ստորագրությունը չի տարածվում նոր սահմանաչափերի վրա։
+- `NexusAppError`-ը, որի `submissionState`-ը `unknown` կամ `submitted` է, կարող է վերաբերել Torii-ի արդեն ընդունած գործարքին։ Նախքան նորից սկսելը որոնեք `signedTransactionHashHex`-ը։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Browser Connect- ի իրականացումը փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [Browser Connect թեստերը փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust հավելվածի շրջանակի օրինակ փաթեթավորված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust դրամապանակի շրջանակի օրինակ փակված կոմիտեում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs):
-- [Պինված Torii OpenAPI սխեման](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
+- [Nexus հավելվածի կլիենտը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [Դիտարկիչի Connect իրականացումը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [Դիտարկիչի Connect թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [Հավելվածի կադրի Rust օրինակը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [Դրամապանակի կադրի Rust օրինակը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [Հաշվի ստորագրման բանալիները ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
 - [SORA Nexus ծառայություններ](/hy/blockchain/sora-nexus-services.md)
-- [Գործունակ ակտիվներ](./fungible-assets.md)
-- [Գործարքների ներկայացում եւ ստուգում](./submit-and-verify-transactions.md)
+- [Փոխարինելի ակտիվներ](./fungible-assets.md)
+- [Գործարքների ուղարկում և ստուգում](./submit-and-verify-transactions.md)

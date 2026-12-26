@@ -1,33 +1,33 @@
 ---
 translation_locale: es
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 9a257b40ec61c39183709a700f935ddd828c0fde2b375e97b126e78686058500
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Metadatos {#metadata}
 
-Los metadatos son un mapa validado de claves y valores asociado a los objetos del libro mayor. Las claves son valores `Name` y los valores, cargas JSON (`Json`).
+Los metadatos son un mapa verificado de claves y valores asociado a objetos del libro mayor. Las claves son valores `Name` y los valores son cargas útiles JSON (`Json`).
 
-Los siguientes objetos pueden contener metadatos:
+Los siguientes objetos pueden tener metadatos:
 
 - dominios
 - cuentas
-- activos
+- saldos de activos
 - definiciones de activos
-- NFTs
-- RWAs
-- desencadenantes
+- NFT
+- RWA
+- disparadores
 - transacciones
 
-Utilice metadatos para campos pequeños descriptivos o de indexación que pertenezcan al estado del libro mayor de la blockchain. Las cargas útiles grandes deben almacenarse fuera del WSV y referenciarse mediante un valor de resumen criptográfico, URI, o una ruta SoraFS.
+Usa los metadatos para campos descriptivos o de indexación pequeños que deban formar parte del estado del libro mayor. Las cargas útiles grandes deberían guardarse fuera de la WSV y referenciarse mediante un resumen criptográfico, una URI o una ruta de SoraFS.
 
-Para saber cuándo usar metadatos, activos, NFTs, RWAs o almacenamiento externo, consulte [Opciones de metadatos y almacenamiento del libro mayor](/es/guide/configure/metadata-and-store-assets.md).
+Para elegir entre metadatos, activos, NFT, RWA o almacenamiento fuera de la cadena, consulta [Opciones de almacenamiento: metadatos y libro mayor](/es/guide/configure/metadata-and-store-assets.md).
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Los metadatos son visibles a través de lecturas normales de recursos. Este comando lista las definiciones de activos Taira que actualmente tienen metadatos:
+Los metadatos son visibles en las lecturas normales de recursos. Este comando muestra las definiciones de activos de Taira que tienen metadatos actualmente:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -46,20 +46,42 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Trata la salida vacía como un resultado válido. Significa que la página actual de objetos Taira no contiene metadatos, no que el endpoint API haya fallado.
+Considera válido un resultado vacío. Significa que la página actual de objetos de Taira no contiene metadatos, no que el endpoint haya fallado.
 
-## Actualizando metadatos {#updating-metadata}
+## Actualizar los metadatos {#updating-metadata}
 
-Los metadatos se cambian con las operaciones de instrucción Iroha:
+Los metadatos se cambian con instrucciones especiales de Iroha:
 
-- [`SetKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) inserta o reemplaza una clave
+- [`SetKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) inserta o sustituye una clave
 - [`RemoveKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) elimina una clave
 
-El principal de autorización que envía la transacción debe tener el permiso requerido por el validador de tiempo de ejecución de software activo. Para la superficie de permisos predeterminada, consulte [Tokens de permiso](/es/reference/permissions.md).
+Ambas funcionan con dominios, cuentas, definiciones de activos, NFT, RWA y disparadores. Un saldo de activo tiene su propio par, `SetAssetKeyValue` y `RemoveAssetKeyValue`. Los metadatos de una transacción forman parte de la transacción firmada y no se pueden cambiar después.
+
+En una transacción, los valores de metadatos pueden anidarse hasta 8 niveles de forma predeterminada. El parámetro en la cadena `max_metadata_depth` fija el límite. Algunas claves de cuenta están reservadas para el propio libro mayor, como la que almacena los controles de transferencia de activos, y se rechaza cualquier escritura en ellas.
+
+La autoridad que envía la transacción debe tener el permiso que exige el validador activo del entorno de ejecución. Para conocer los permisos predeterminados, consulta [Tokens de permiso](/es/reference/permissions.md).
+
+## Entrada JSON para la CLI {#json-input-for-the-cli}
+
+`meta set` lee el valor de la entrada estándar y solo lo acepta como JSON canónico:
+
+- las claves de los objetos están en orden alfabético
+- no hay espacios ni saltos de línea entre las partes
+- no hay un salto de línea después del valor
+
+De lo contrario, el comando se detiene con `Json payload is valid but not in canonical lexical form`. Usa `printf` en lugar de `echo`, porque `echo` añade un salto de línea. `jq -cSj .` convierte la mayoría de los archivos JSON existentes:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+La misma regla se aplica al `payload` de un permiso. El JSON que lo rodea puede tener espacios y saltos de línea.
 
 ## Eventos {#events}
 
-Los eventos de datos se emiten cuando los metadatos cambian. La carga útil del evento genérico es `MetadataChanged<Id>`:
+Cuando cambian los metadatos se emiten eventos de datos. La carga útil genérica del evento es `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -74,17 +96,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Use [filtros de eventos de datos](/es/blockchain/filters.md#data-event-filters) para suscribirse únicamente a eventos de metadatos para el tipo de entidad o ID de objeto que sea relevante para una integración.
+El evento es `MetadataInserted` cuando se añade o se sustituye una clave, y `MetadataRemoved` cuando se elimina.
+
+Usa [filtros de eventos de datos](/es/blockchain/filters.md#data-event-filters) para suscribirte solo a los eventos de metadatos del tipo de entidad o del ID de objeto que interese a una integración.
 
 ## Consultas {#queries}
 
-Los metadatos se devuelven como parte del objeto consultado. Por ejemplo, use [`FindAccountById`](/es/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/es/reference/queries.md#domains-and-peers), o [`FindAssetDefinitionById`](/es/reference/queries.md#assets-nfts-and-rwas). Usar [`FindNfts`](/es/reference/queries.md#assets-nfts-and-rwas) o [`FindNftsByAccountId`](/es/reference/queries.md#assets-nfts-and-rwas) para NFTs, y [`FindRwas`](/es/reference/queries.md#assets-nfts-and-rwas) para RWA muchos. Luego lea el campo de metadatos del objeto. NFT las respuestas de la consulta exponen el NFT `content` mapa como los metadatos del registro.
+Los metadatos se devuelven como parte del objeto consultado. Por ejemplo, usa [`FindAccountById`](/es/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/es/reference/queries.md#domains-and-peers) o [`FindAssetDefinitionById`](/es/reference/queries.md#assets-nfts-and-rwas). Usa [`FindNfts`](/es/reference/queries.md#assets-nfts-and-rwas) o [`FindNftsByAccountId`](/es/reference/queries.md#assets-nfts-and-rwas) para los NFT, y [`FindRwas`](/es/reference/queries.md#assets-nfts-and-rwas) para los lotes de RWA. Después lee el campo de metadatos del objeto. Las respuestas a consultas de un NFT exponen el mapa `content` del NFT como los metadatos del registro.
 
-Las claves de metadatos son parte del estado del libro mayor de la blockchain, por lo que deben mantenerse estables y evitar codificar cambios de versión específicos de la aplicación en el nombre de la clave cuando un valor JSON puede llevar esa versión de manera explícita.
+Las claves de metadatos forman parte del estado del libro mayor, así que mantenlas estables y evita codificar en el nombre de la clave los cambios de versión propios de la aplicación cuando un valor JSON puede incluir esa versión de forma explícita.

@@ -1,168 +1,208 @@
 ---
 translation_locale: my
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# မေးမြန်းချက် blockchain ledger ပြည်နယ် {#query-ledger-state}
+# လယ်ဂျာအခြေအနေ ဖတ်ခြင်း {#query-ledger-state}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Taira JSON အရင်းအမြစ်များကိုဖတ်ပြီး ပရိုဂျက်ပါ၊ ထို့နောက် filter များ၊ ယုတ္တိတန်သော pagination, sorting, fetch အရွယ်အစားများနှင့် forward-only cursor ဆက်လက်မှုရှိသည့် Iroha typeed queries ကိုအသုံးပြုပါ။ သင်သည် server သည် forwarded `--select` tuple ကို အကဲဖြတ်မပေးမီက selector projection ကို အားကိုးခြင်းမှလည်း ရှောင်ရှားနိုင်ပါသည်။
+စစ်ထုတ်ကိန်းများ၊ အစဉ်လိုက်စီခြင်း၊ အကွက်ရွေးချယ်ခြင်းနှင့် စာမျက်နှာခွဲခြင်းတို့ကို သုံး၍ ဒိုမိန်းများ၊ အကောင့်များ၊ ပိုင်ဆိုင်မှုများ၊ NFT များနှင့် ထရန်ဇက်ရှင်များကို ဖတ်ပါ။ HTTP မှတစ်ဆင့်ဖြစ်စေ၊ CLI နှင့် Rust တို့တွင်ဖြစ်စေ ဒေတာဖတ်ရန် တောင်းဆိုချက်ရေးသည့် ဘာသာစကားတစ်မျိုးတည်းကို သုံးပြီး မှတ်တမ်းတစ်ခုချင်းကို လက်မှတ်ပါ တောင်းဆိုချက်ဖြင့် ဖတ်ရမည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`, `jq`, Node.js 24 နှင့် လျှပ်စစ် current `iroha` CLI တို့ကို တင်ပြထားသည်။
-- ဖတ်လို့သာရတဲ့ Taira ဝင်ခွင့်။
-- လက်မှတ်ရေးထိုးထားသော typeed query နမူနာများအတွက် Taira အတွက် client config သို့မဟုတ် generated local network ကို အသုံးပြုပါ။
-- Rust နမူနာမှာ ပရိုဂျက်တစ်ခုဟာ ရည်မှန်းချက်ကွန်ရက်နဲ့အတူတူ Iroha အရင်းအမြစ် ပြင်ဆင်မှုကို ချိတ်ဆက်ထားတာပါ။
+- `curl`၊ `jq`၊ Node.js 24 နှင့် လက်ရှိ `iroha` CLI။
+- Taira သို့ ဖတ်ရန်သက်သက် ဝင်ရောက်ခွင့်။
+- CLI နှင့် Rust နမူနာများအတွက် Taira သို့မဟုတ် ထုတ်လုပ်ထားသော [စက်တွင်းကွန်ရက်](/my/get-started/launch-iroha.md) အတွက် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်။
+- Rust နမူနာအတွက် ချိတ်ဆက်မည့် ကွန်ရက်က သုံးသည့် Iroha မူရင်းကုဒ်ဗားရှင်းကိုပင် အတိအကျ သုံးရန် သတ်မှတ်ထားသော ပရောဂျက်တစ်ခု။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) အများပြည်သူ Taira အရင်းအမြစ်တစ်ခုမှ စာမျက်နှာတစ်မျက်နှာ {#_1-page-through-a-public-taira-resource}
+### 1. Taira ရှိ အများသုံးဒေတာကို စာမျက်နှာအလိုက် ဖတ်ခြင်း {#_1-page-through-a-public-taira-resource}
 
-Resource routes တွေဟာ dashboard နဲ့ smoke checks အတွက် အသုံးဝင်ပါတယ်။ JSON ကို မေးကြည့်ပါ၊ စာမျက်နှာတိုင်းကို ချိတ်ဆက်ပြီး တုံ့ပြန်မှုကို စစ်ဆေးပြီးတဲ့နောက်မှာ application က လိုအပ်တဲ့ field တွေပဲ project လုပ်ပါ။
+ဒေတာအစုတိုင်းက အောက်ပါထိန်းချုပ်ချက်များကို လက်ခံသည်။
+
+| ထိန်းချုပ်ချက် | နမူနာ | အဓိပ္ပာယ် |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | ရွေးယူမည့် အတန်းများအတွက် စည်းကမ်းချက်ကို SQL ၏ `WHERE` အပိုဒ်ကဲ့သို့ ရေးသည် |
+| `sort` | `-quantity,id` | အစဉ်စီရန် ကီးများ။ `-` က ကြီးစဉ်ငယ်လိုက်ဟု ဆိုလိုသည် |
+| `select` | `id,name` | ပြန်ပေးရမည့် အကွက်များ |
+| `limit` | `50` | တစ်မျက်နှာလျှင် အတန်းအရေအတွက်။ မူလသတ်မှတ်ချက်မှာ 100 ဖြစ်ပြီး နုဒ်များက မူလသတ်မှတ်ချက်အရ 500 အထိ ခွင့်ပြုသည် |
+| `cursor` | ယခင် `next_cursor` | စာမျက်နှာတစ်ခုပြီးသည့်နေရာမှ ဆက်ဖတ်ရန် |
+| `include_total` | `true` | ကိုက်ညီသည့် အတန်းအရေအတွက် အတိအကျကိုပါ ပြန်ပေးရန် |
+
+စာမျက်နှာတစ်ခုတွင် `items` နှင့် `next_cursor` ပါသည်။ `next_cursor` က `null` ဖြစ်သည်အထိ စာမျက်နှာများကို ဖတ်ပါ။ စာမျက်နှာတွင် အတန်းနည်းနည်းသာ ပါလျှင်ဖြစ်စေ၊ လုံးဝအလွတ်ဖြစ်လျှင်ပင်ဖြစ်စေ ဆက်ဖတ်ရန် နေရာညွှန်တန်ဖိုး ပါနိုင်သေးသည်။
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-ဒီ HTTP မျက်နှာပြင်မှာ `limit` နဲ့ `offset` တို့ကို သုံးပါတယ်။ လမ်းကြောင်းက စျေးသက်သာတဲ့ ရေတွက်မှု mode ကိုသုံးတဲ့အခါ လွဲချော်ထားတဲ့ (သို့) နယ်နိမိတ်သတ်မှတ်ထားတဲ့ `total` ကို ပုံမှန်အတိုင်း ပြုလုပ်ပါ။
+စုစုပေါင်းတွက်ရန် ဒေတာအားလုံးကို စစ်ဖတ်ရသဖြင့် ဖော်ပြမည့်အခါမှသာ တောင်းပါ။
 
-### (၂) CLI စာမေးပွဲကို စစ်ဆေးပြီး အစုလိုက်ဖြည့်ပါ။ {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI သည် ရိုက်နှိပ်နိုင်သော iterable query ကို serialize လုပ်ပြီး server ဆက်တိုက် cursors များကို အတွင်းပိုင်းတွင်လိုက်နာသည်။ ဤနေရာတွင် ယုတ္တိတန်သောရလဒ်သည်တစ်တန်းတည်းဖြင့်သာ ကန့်သတ်ထားပြီး `--fetch-size 1` သည်ပြန်လည်ခရီးစဉ်တစ်ခုလျှင်ရရှိသည့် အမြင့်ဆုံး batch ကိုထိန်းချုပ်သည်။
+ရှည်လျားသည့် စစ်ထုတ်ကိန်းများကို `POST` ကိုယ်ထည်တွင် ထည့်ခြင်းက ပိုသင့်တော်သည်။ `POST` ဖြင့် အတန်းများကို အုပ်စုခွဲပြီး တစ်စုချင်းစီ၏ စုစုပေါင်းကိုလည်း တွက်နိုင်သည်။ အောက်ပါနမူနာက ပိုင်ရှင်တစ်ဦးစီ၏ ဒိုမိန်းအရေအတွက်ကို ရေတွက်သည်။
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-စာမျက်နှာရှာဖွေခြင်းမတိုင်မီ Filtering ဖြစ်ပေါ်သည်။ query-specific typeed predicate များကိုအသုံးပြုပါ။ အကောင့်တစ်ခု သို့မဟုတ် အရင်းအမြစ်အတွက် predicate ကို domain တစ်ခုအတွက် ဘေးကင်းစွာ ပြန်လည်သုံးလို့ မရပါ။
+### 2. CLI ဖြင့် စစ်ထုတ်ပြီး တစ်သုတ်စီ စုခြင်း {#_2-filter-and-batch-with-the-cli}
 
-### (၃) တည်ငြိမ်တဲ့ metadata key နဲ့ sort လုပ်ပါ။ {#_3-sort-by-a-stable-metadata-key}
-
-Typed query sorting သည် metadata key တစ်ခုပေါ်တွင် lexicographic ဖြစ်ပါသည်။ ထို key မရှိသော items များသည် software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်၏သတ်မှတ်ထားသောအစီအစဉ်ကိုလိုက်နာကြသည်၊ ထို့ကြောင့် စုစည်းမှုတစ်ခုလုံးတွင် အစဉ်အတိုင်း ပြည့်နှက်နေသည့် key ကိုအသုံးပြုပါ။
+CLI ရှိ `list` ကွန်မန်းများက ထိုထိန်းချုပ်ချက်များကိုပင် ရွေးချယ်စရာများအဖြစ် လက်ခံသည်။
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-မှတ်ပုံတင်ခံရသူ CLI ပဲခူး `--select` JSON Selector tuple ကို forward လုပ်ပေးတယ် ဒါပေမဲ့ လက်ရှိ lightweight query ကတော့ DSL server က selector ကို evaluate မလုပ်ဘူး။ projection contract ကို build မလုပ်ပါနဲ့။ SDK ပရိုဂျက်ကို ရည်ရွယ်တဲ့ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်က ထောက်ပံ့ပြီးနောက်မှသာ ထုတ်လွှင့်ခြင်း (သို့မဟုတ်) validated result client-side project ကို `jq` ဒါမှမဟုတ် JavaScript အထက်ပါအတိုင်းပါ။
+စစ်ထုတ်ကိန်းများတွင် `=`၊ `!=`၊ `<`၊ `<=`၊ `>`၊ `>=`၊ `in [...]`၊ `exists(...)` နှင့် `is null` တို့ကို `and`၊ `or`၊ `not` တို့နှင့် တွဲသုံးနိုင်သည်။ စာသားတွဲများအတွက် မျက်တောင်နှစ်ထပ်ကို သုံးသည်။
 
-### (၄) Rust iterator ကို opaque cursors တွေကို လိုက်ပါအောင်လုပ်ပါ။ {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` က နေရာညွှန်တန်ဖိုးတိုင်းအတိုင်း ဆက်ဖတ်သည်။ `-o jsonl` ဖြင့် သုံးလျှင် စာမျက်နှာများ ရောက်လာသည်နှင့် တစ်ကြောင်းလျှင် တစ်တန်းစီ ရေးထုတ်သည်။
 
-`Pagination` သည် logical result set ကိုသတ်မှတ်သည်။ `FetchSize` သည် server batch တစ်ခုစီကိုထိန်းချုပ်သည်။ ပြန်လာသော iterator က server-generated cursor ကိုအသုံးပြုပြီး ဆက်လက်တောင်းဆိုချက်များကို ပွင့်လင်းမြင်သာစွာပို့ပေးသည်။
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. မက်တာဒေတာဖြင့် စစ်ထုတ်ပြီး အကွက်များ ရွေးခြင်း {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` က မက်တာဒေတာတစ်ခုကို ညွှန်းသည်။ ယင်းကို အခြေခံ၍ စစ်ထုတ်ပါ၊ အစဉ်စီပါ သို့မဟုတ် ယင်းတန်ဖိုးကို ပြန်ပေးပါ။ ရိုးရိုးအမှတ်အသား မဟုတ်သည့် ကီးကို နောက်ပြန်မျက်တောင်အတွင်း ထည့်ရေးပါ။
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Rust မှ စာမျက်နှာခွဲဖတ်ခြင်း {#_4-page-from-rust}
+
+Rust ကလိုင်းယင့်က ဒေတာအမျိုးအစား သတ်မှတ်ထားသော အစိတ်အပိုင်းများဖြင့် အလားတူ ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို တည်ဆောက်သည်။ `list_page` က စာမျက်နှာတစ်ခုကို ဖတ်ပြီး `list` က လိုအပ်ချိန်တွင် နောက်ထပ်စာမျက်နှာများကို ရယူပေးသည့် အစဉ်လိုက်ဖတ်ကိရိယာကို ပြန်ပေးသည်။
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` သည် ခွင့်ပြုချက် ချည်နှောင်ထားသည်၊ လုပ်ငန်းစဉ်-ဒေသတွင်းဖြစ်ပြီး ရှေ့သို့သာဖြစ်ပါသည်။ ၎င်းကို ဘယ်တော့မှ မစစ်ဆေးခြင်း၊ ပေါင်းစပ်ခြင်း၊ ခွင့်ပြုမှု မူဝါဒများအကြား မျှဝေခြင်း သို့မဟုတ် Torii ဖြစ်ရပ်များတွင် သယ်ဆောင်နိုင်သော resume token အဖြစ် ဆက်လက်တည်ရှိစေခြင်း။ ကုန်ဆုံးပါကမူ မူလမေးခွန်းကို ရည်ရွယ်ပြီး application အဆင့် စစ်ဆေးရေးမှတ်တိုင်တစ်ခုဖြင့် ပြန်လည်စတင်ပါ။
+### 5. လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဖြင့် မှတ်တမ်းတစ်ခု ဖတ်ခြင်း {#_5-read-one-record-with-a-signed-query}
 
-## စစ်ဆေးပါ {#verify}
+`account get` နှင့် `ledger asset get` ကဲ့သို့သော ကွန်မန်းများက မှတ်တမ်းတစ်ခုအတွက် လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို ပို့သည်။ `ledger query stdin` က ကွန်ရက်ပါရာမီတာများ ဖတ်ရန်ကဲ့သို့ ပံ့ပိုးထားသည့် မည်သည့်တောင်းဆိုချက်ကိုမဆို JSON အဖြစ် ပို့သည်။
 
-အတိအကျ domain filter က `wonderland.universal` ကိုသာ ပြန်ပို့သင့်ပါတယ်။ အောင်မြင်တဲ့ CLI ထွက်ပေါက်ကိုပဲ ရေတွက်တာထက် ရလဒ်ကို စစ်ဆေးပါ။
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+လက်မှတ်ပါသဖြင့် ကွန်ရက်က သင့်အကောင့်သာ ဖတ်ခွင့်ရှိသည့် ဒေတာကို ပြန်ပေးနိုင်သည်။ [ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ ကိုးကားချက်](/my/reference/queries.md) တွင် တောင်းဆိုချက်အမျိုးအစားများကို ဖော်ပြထားသည်။
+
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+ဒိုမိန်းအတိအကျဖြင့် စစ်ထုတ်ကိန်းက `universal.universal` ကိုသာ ပြန်ပေးသင့်သည်။ CLI အောင်မြင်စွာ အဆုံးသတ်ရုံဖြင့် မဆုံးဖြတ်ဘဲ ရလဒ်ကို စစ်ဆေးပါ။
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Pageed application query တွေအတွက် ID တွေဟာ စာမျက်နှာတွေကြားမှာ ထပ်မဖြစ်အောင် စစ်ဆေးပါ၊ တောင်းဆိုထားတဲ့ ယုတ္တိတန်တဲ့ အကန့်အသတ်ကို ဘယ်တော့မှ မကျော်နိုင်ဘူး၊ သက်တမ်းကုန်သွားပြီးနောက် ကောက်ဆာက မှတ်တမ်းတင်ထားတဲ့ စစ်ဆေးရေးမှတ်တိုင်ကနေ ပြန်လည်စလုပ်ပါ။
+စာမျက်နှာခွဲသည့် အက်ပ်၏ ဒေတာဖတ်ရန် တောင်းဆိုချက်များအတွက် စာမျက်နှာများကြား ID မထပ်ကြောင်းနှင့် `next_cursor` က `null` ဖြစ်လျှင် သင့်ကုဒ်က ရပ်ကြောင်းကိုလည်း စမ်းသပ်ပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- singular query သည် iterable filter, sorting, pagination သို့မဟုတ် fetch parameters ကိုလက်မခံပါ။ ထိုထိန်းချုပ်ချက်များလိုအပ်ပါက သက်ဆိုင်ရာစာရင်းမေးမြန်းမှုကိုအသုံးပြုပါ။
-- `fetch_size` သည် သုညမဟုတ်သော batch အညွှန်းကိန်းဖြစ်ပြီး စုစုပေါင်းရလဒ်ကန့်သတ်ချက်မဟုတ်ပါ။ လက်ရှိအဓိပ္ပာယ်ဖွင့်ဆိုချက်သည် `100` ဖြစ်ပြီး ဆော့ဝဲလုပ်ဆောင်မှု ပတ်ဝန်းကျင်က ၎င်း၏ အများဆုံးထက်တန်ဖိုးများကို ပစ်ပယ်သည်။
-- အမည်မသိ၊ သက်တမ်းကုန်ဆုံးပြီးသား (သို့) နိုင်ငံခြားကော်ဆာကို ရည်ရွယ်ချက်အရ ပြန်လည်သုံးလို့မရပါ။ မေးမြန်းမှုကို ပြန်စတင်ပါ၊ ပွင့်လင်းမြင်သာမှုမရှိတဲ့ တန်ဖိုးကို ပြင်ဆင်ဖို့ မကြိုးစားပါ။
-- metadata sorting က general field sorting မဟုတ်ပါ။ item တစ်ခုချင်းစီမှာ ရွေးချယ်ထားတဲ့ key မပါရင် missing-key order ကို မှတ်တမ်းတင်လိုက်ပါ။ (သို့) အခြားနည်းဗျူဟာတစ်ခုကို ရွေးပါ။
-- CLI က `--select` ကို ခြေရာခံပြီး ရှေ့ဆက်ပေးပေမဲ့ လက်ရှိ ဆာဗာက လွယ်ကူတဲ့ ရွေးချယ်သူ tuple ကို အကဲဖြတ်မထားပါ။ ဖြန့်ဖြူးထားတဲ့ ဆော့ဖ်ဝဲလ် လုပ်ဆောင်မှု ပတ်ဝန်းကျင်အတွက် ဆာဗားဘက်ရွေးချယ်သူ ထောက်ပံ့မှုကို စစ်ဆေးခြင်းမရှိရင် ဖောက်သည်ဘက် ပရိုဂျက်ကို အသုံးချပါ။
-- ကျယ်ပြန့်တဲ့ အကန့်အသတ်မဲ့ မေးမြန်းချက်တွေဟာ ကွန်ရက်မှာ လုပ်ဖော်ကိုင်ဖက်အလုပ်၊ ဖောက်သည် မှတ်ဉာဏ်နဲ့ ညွှန်ပြသူသက်တမ်း အန္တရာယ်ကို မြှင့်တင်ပေးပါတယ်။ သုံးစွဲသူအတွက် သင့်လျော်တဲ့ ယုတ္တိတန်တဲ့ ကန့်သတ်ချက်တစ်ခုနဲ့ ရယူမှုအရွယ်အစားတစ်ခုကို သတ်မှတ်ပါ။
-- အများပြည်သူ JSON အရင်းအမြစ်ပမာဏများနှင့် လက်မှတ်ရေးထိုးထားသော typeed query parameters တို့သည် ဆက်စပ်သော်လည်း လဲလှယ်နိုင်သည့် serialization formats များမဟုတ်ပါ။ Typeed query data container များအတွက် SDK သို့မဟုတ် CLI ကိုသာ ကြိုက်သည်။
+- `400 invalid_query` က လက်ခံသည့် ပါရာမီတာအမည်များကို စာရင်းပြသည်။ ထိန်းချုပ်ချက်တစ်ခုစီ တစ်ကြိမ်သာ ပါနိုင်သည်။
+- `400 invalid_filter` က ရေးထုံးအမှားရှိသည့် ကော်လံကို ပြသည်။ အကွက်အမည်ကို မသိလျှင် အနီးစပ်ဆုံး အကွက်အမည်ကို ပြသည်။ ရှဲလ်တွင် စစ်ထုတ်ကိန်းတစ်ခုလုံးကို မျက်တောင်တစ်ထပ်အတွင်း ထည့်ပါ။
+- `400 invalid_cursor` ဆိုလျှင် စာမျက်နှာတစ်ခုနှင့်တစ်ခုကြား စစ်ထုတ်ကိန်း၊ အစဉ်စီပုံ သို့မဟုတ် လမ်းကြောင်း ပြောင်းသွားသည်။ ပထမစာမျက်နှာမှ ပြန်စပါ။ `limit` နှင့် `select` ကိုမူ ပြောင်းနိုင်သည်။
+- `signed_query_shape_not_admitted` ဆိုလျှင် လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဖြင့် စာရင်းတောင်းထားသည်။ ဒေတာအစုဆိုင်ရာ ကွန်မန်းကို ပြောင်းသုံးပါ။ လက်မှတ်ပါ တောင်းဆိုချက်များတွင် မှတ်တမ်းတစ်ခုချင်း ဖတ်သည့်အမျိုးအစားများနှင့် ID စာရင်းအပြည့်အစုံ အနည်းငယ်ကို လက်ခံသည်။
+- `query_scan_limit_exceeded` ဆိုလျှင် ဒေတာဖတ်ရန် တောင်းဆိုချက်အရ ဖတ်ရမည့် အတန်းအရေအတွက် များလွန်းသည်။ `id` စစ်ထုတ်ကိန်း ထည့်ပါ သို့မဟုတ် `include_total` ကို ဖယ်ပါ။
+- အများသုံးနုဒ်က လက်မှတ်မပါသည့် တောင်းဆိုချက်အတွက် အများမြင်နိုင်သည့် ဒေတာကိုသာ ပြန်ပေးသည်။ အတန်းတစ်ခု မတွေ့ခြင်းသည် အော့ဘ်ဂျက် မရှိ၍မဟုတ်ဘဲ မြင်ခွင့်ဆိုင်ရာ စည်းမျဉ်းကြောင့် ဖြစ်နိုင်သည်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [Cursor-backed pagination integration tests at the pinned source code revision များတွင် စာမျက်နှာပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Query Builder နှင့် Selector အပြုအမူများကို pinned source-code ပြင်ဆင်မှု](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Query Parameters and Cursor Model at the pinned source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
-- [မေးခွန်းများ](/my/blockchain/queries.md)
-- [မေးမြန်းချက် အကိုးအကား](/my/reference/queries.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဒေတာအစုမှ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ သတ်မှတ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်၏ JSON ပုံစံ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Rust ဖြင့် ဒေတာအစုမှ ဒေတာဖတ်ရန် တောင်းဆိုချက် နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်များ](/my/blockchain/queries.md)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ ကိုးကားချက်](/my/reference/queries.md)
 - [JavaScript နှင့် TypeScript](/my/guide/tutorials/javascript.md)

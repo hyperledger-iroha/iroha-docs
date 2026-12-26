@@ -1,51 +1,61 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# הגדרת הלקוח {#client-configuration}
+# תצורת הלקוח {#client-configuration}
 
-לקוחות Iroha CLI ו SDK משתמשים בקונפיגירציה של TOML. האספנה שולחת את ההפסד הנוכחי ל `defaults/client.toml`; רשתות מקומיות שנוצרות כותבות גם קישור מתאים `client.toml` בתיקון ההוצאת שלהם.
+לקוחות Iroha ב-CLI וב-SDK משתמשים בתצורת TOML. מאגר הקוד כולל את ברירת המחדל הנוכחית ב-`defaults/client.toml`; גם רשתות מקומיות שנוצרו כותבות `client.toml` תואם לתיקיית הפלט שלהן.
 
-::: details תבנית תיקון הלקוח
+::: details תבנית תצורת הלקוח
 
 <<< @/snippets/client.template.toml
 
 :::
 
+## בניית תצורת לקוח {#build-a-client-configuration}
+
+בחר רשת והורד תבנית התחלה. החלף מצייני מיקום במחשב שלך. אמת את מזהי השרשרת והרשת מול המפעיל. שמור את המפתח הפרטי בקובץ נפרד.
+
+<ClientTemplate />
+
 ## שדות הליבה {#core-fields}
 
-לכל הפחות, קונפיגורציה של לקוח מזהה את שרשרת, נקודת סוף Torii ואת חשבון החתימה:
+תצורת לקוח מזהה לכל הפחות את השרשרת, את הרשת, את נקודת הקצה של Torii ואת החשבון החותם:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` בוחר את שרשרת העסקאות המוצעות אליהן.
-- `torii_url` נקודות ב-peer Torii HTTP API.
-- `[account].domain` משמשת על ידי קיצוצים CLI וקידוד בוחר כתובת; הקאנוניקלי `AccountId` עצמו הוא ללא תחום .
-- `[account].public_key` ו `[account].private_key` חותמים על עסקאות.
+- `chain` בוחר את השרשרת שהעסקאות הנשלחות שייכות אליה.
+- `network_id_file` נוקב בקובץ `genesis.expected_hash` ש-Kagami כותב ליד בלוק הבראשית החתום. כדי לכתוב את הערך בקובץ עצמו, השתמשו ב-`network_id = "hash:..."`. הגדירו בדיוק אחד מהשניים. מזהה הרשת נובע מבלוק הבראשית, ולכן הוא מבחין בין שתי רשתות עם אותו מזהה שרשרת.
+- `torii_url` מצביע על HTTP API של Torii בעמית.
+- `[account].chain_discriminant` בוחר את קידומת הרשת של [כתובות חשבון I105](/he/reference/i105.md). ברשת SORA ציבורית אפשר לכתוב במקום זאת `profile = "taira"` או `profile = "minamoto"`.
+- `[account].public_key` והמפתח הפרטי שלו חותמים על עסקאות. הגדירו בדיוק אחד מבין `private_key_file` ו-`private_key`. קובץ מפתח חייב להיות קובץ רגיל שרק הבעלים שלו יכול לקרוא.
 
-החשבון חייב כבר להתקיים בשרשרת. ברשת המקומית המוגדרת כברירת מחדל, מניפסט ה־genesis המצורף מטפל בכך.
+מפתחות לא מוכרים נדחים. במזהה חשבון אין דומיין, ולכן ל-`[account]` אין שדה `domain`.
 
-::: info רגישות המקרה
+החשבון חייב כבר להתקיים בשרשרת. ברשת המקומית של ברירת המחדל, מניפסט הבראשית המצורף מטפל בכך.
 
-שמות Iroha הם רגישים למקרה לאחר ניתוח קנוני. לדוגמה, `wonderland.universal`, `Wonderland.universal`, ו `looking_glass.universal` הם דומנים פשוטים נפרדים.
+::: info רגישות לאותיות גדולות וקטנות
+
+השמות ב-Iroha רגישים לאותיות גדולות וקטנות אחרי הניתוח הקנוני. לדוגמה, `wonderland.universal`, `Wonderland.universal` ו-`looking_glass.universal` הם ליטרלים של דומיינים שונים.
 
 :::
 
 ## אימות בסיסי {#basic-authentication}
 
-הסעיף האופציונלי `[basic_auth]` מוסיף כותרת HTTP מסוג `Authorization` לבקשות הלקוח. צומתי Iroha אינם מפרשים את פרטי ההזדהות האלה ישירות; השתמשו בהם כאשר Torii נמצא מאחורי proxy הפוך כגון Nginx.
+הסעיף האופציונלי `[basic_auth]` מוסיף לבקשות הלקוח כותרת HTTP `Authorization`. עמיתי Iroha אינם מפרשים ישירות את פרטי האימות האלה; השתמשו בהם כש-Torii נמצא מאחורי פרוקסי הפוך כגון Nginx.
 
 ```toml
 [basic_auth]
@@ -53,9 +63,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## הגדרות העסקאות {#transaction-settings}
+## הגדרות עסקאות {#transaction-settings}
 
-התנהגותו של העסקה מותאמת בקטע `[transaction]`:
+את התנהגות העסקאות מגדירים בסעיף `[transaction]`:
 
 ```toml
 [transaction]
@@ -64,31 +74,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` הוא תוחלת העסקה במילי שניות.
-- `status_timeout_ms` שולטת כמה זמן הלקוח מחכה למצב העסקה.
-- `nonce = true` מבקשת מהלקוח להוסיף סעיף כלשהו כדי שהמעשי חוזרים על עצמם יצרו חישובים שונים.
+- `time_to_live_ms` הוא משך החיים של העסקה באלפיות שנייה.
+- `status_timeout_ms` קובע כמה זמן הלקוח ממתין לסטטוס של עסקה.
+- `nonce = true` מבקש מהלקוח לכלול ערך חד-פעמי, כדי שעסקאות חוזרות יפיקו ערכי גיבוב שונים.
 
-## קישור הגדרות {#connect-queue-settings}
+הערכים המוצגים הם ברירות המחדל. `time_to_live_ms` חייב להיות לפחות 1000, ו-`status_timeout_ms` אינו יכול להיות ארוך מ-`time_to_live_ms`.
 
-לקוחות Iroha הנוכחיים יכולים גם להשתמש בקטע `[connect]` בחופשי למצב הזדר המקומי:
+התצורה אינה אומרת מי משלם את עמלות העסקאות. ב-CLI, בחרו את המשלם בכל פקודה ששולחת עסקה, למשל `--fee-payer authority`.
+
+## דריסת ערכים באמצעות משתני סביבה {#environment-overrides}
+
+ה-SDK וה-CLI קוראים את המשתנים האלה. משתנה מוגדר גובר על הקובץ:
+
+| משתנה | שדה |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## הגדרות התור של Connect {#connect-queue-settings}
+
+ה-CLI של `iroha` קורא גם סעיף אופציונלי `[connect]` עבור המצב המקומי של התור:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-השתמש בזה כאשר זרימת עבודה זקוקה לאחסון קבוע בצד הלקוח.
+ה-CLI משתמש בתיקייה הזאת כדי לבדוק ולייצא נתוני אבחון של התור של [Iroha Connect](/he/cookbook/wallet-connect.md). ברירת המחדל היא `~/.iroha/connect`. הסעיף שייך ל-CLI: תוכנית שטוענת את אותו קובץ באמצעות ה-SDK של Rust חייבת להסיר אותו קודם.
 
-## יצירת הגדרות {#generating-configurations}
+## יצירת קובצי תצורה {#generating-configurations}
 
-עבור רשתות מקומיות חד פעמיות, מעדיפים Kagami כי הוא כותב קונפיג'ים מתאימים Iroha 3, גנזה, תסריטים, ו README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-השתמשו ב- `./localnet/client.toml` עם CLI:
+לרשתות מקומיות זמניות, העדיפו את Kagami, מפני שהוא כותב קובצי תצורה תואמים של Iroha 3, בלוק בראשית, סקריפטים ו-README:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+הפעילו את העמיתים באמצעות `bash ./localnet/start.sh`, ואז השתמשו עם ה-CLI בקובץ `./localnet/client.toml` שנוצר:
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+לרשת של מחשבים נפרדים, `kagami network create` כותבת `client.toml` לחשבון המפעיל. ראו [מפתחות לפריסת רשת](/he/guide/configure/keys-for-network-deployment.md).

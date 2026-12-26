@@ -1,59 +1,96 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 6f023150bc7e1b726eb3ce865e3216600bd70e9521060ec1762cf656c9548a55
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Tarmoqni joylashtirish uchun kalitlar {#keys-for-network-deployment}
 
-Har bir tarmoqda mijozlar, tugunlar va boshlang‘ich holatni imzolash uchun, NPoS yoki Nexus profillarida esa BLS tasdiqlovchi identifikatorlari uchun alohida kalit materiali kerak.
+Har bir tarmoqqa mijozlar, validatorlar, tugunlararo ulanishlar va genezisni imzolash uchun alohida kalitlar kerak. Bu sahifada kalitlar ro‘yxati, har biri qayerda turishi va ularni qanday yaratish ko‘rsatilgan.
 
-## Kalitlar qaerda ishlatiladi {#where-keys-are-used}
+## Kalitlar qayerda ishlatiladi {#where-keys-are-used}
 
-- Mijoz imzo kalitlari `client.toml` ichida `[account]` ostida saqlanadi.
-- Tugun identifikatsiya kalitlari har bir tugunning `config.toml` faylida `public_key` va `private_key` sifatida saqlanadi.
-- tarmoq hamkasbini aniqlash har bir tarmoq hamkasbining ochiq kalitidan `trusted_peers` da foydalanadi.
-- BLS tasdiqlovchi Proofs-of-Possession NPoS profillari uchun `trusted_peers_pop` da saqlanadi.
-- Boshlang‘ich holatni imzolash tugun konfiguratsiyasidagi `[genesis].public_key` va manifestni imzolashda unga mos maxfiy kalitdan foydalanadi.
+| Kalit | Algoritm | Maxfiy kalit joyi | Ochiq kalit joyi |
+| --------------------- | --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Validator identifikatori | BLS-normal yoki ML-DSA-65 | `<data_dir>/secrets/validator.key` | tugun faylidagi `public_key` va `network.toml` dagi `trusted_peers` |
+| Transport identifikatori | Ed25519 | `<data_dir>/secrets/transport.key` | Maxfiy kalitdan hosil qilinadi |
+| Striming identifikatori | Ed25519 | `<data_dir>/secrets/streaming.key` | Maxfiy kalitdan hosil qilinadi |
+| Genezisni imzolash kaliti | ML-DSA-65 yoki Ed25519 | yaratilgan tarmoqning `secrets/genesis.private_key` fayli | `network.toml` dagi `[genesis].public_key` |
+| Mijoz hisobi kaliti | Tarmoq ruxsat beradigan har qanday algoritm | `client.toml` dagi `private_key_file` yoki `private_key` | `[account].public_key` va zanjirda ro‘yxatdan o‘tgan hisob |
 
-Mahalliy yoki sinov joylashtirishlar uchun, Kagami ushbu fayllarning barchasini birga yaratishga ruxsat bering:
+Tugun faylida maxfiy kalitlar bo‘lmaydi. `iroha3d` kalit faylini faqat u bitta havolali, faqat egasi o‘qiy oladigan oddiy fayl bo‘lsa qabul qiladi. Yetishmayotgan transport yoki striming kalitini u birinchi ishga tushishda yaratadi. `validator.key` ni u hech qachon yaratmaydi va almashtirmaydi.
 
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+Har bir validatorning `trusted_peers_pop` ichida egalik isboti ham bor. U operator validatorning maxfiy kalitiga ega ekanini isbotlaydi. Ikkala konsensus rejimida ham har bir validator uchun shunday isbot kerak:
+
+```toml
+trusted_peers = ["ea0130...@203.0.113.7:1337"]
+trusted_peers_pop = [
+  { public_key = "ea0130...", pop_hex = "..." },
+]
 ```
 
-Mavjud tarmoq yoki profil uchun, yo‘riqnoma bo‘yicha oqimdan foydalaning:
+Isboti bo‘lmagan ishonchli tugun kuzatuvchidir. Ro‘yxat bo‘sh bo‘lsa, validatorlar yo‘q.
+
+## Mahalliy tarmoqlar {#local-networks}
+
+Mahalliy yoki sinov joylashtirishlarida bu fayllarning hammasini Kagami birgalikda yaratsin:
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+```
+
+## Alohida mashinalardagi tarmoqlar {#networks-on-separate-machines}
+
+Har bir validatorning kalitlarini ular ishlatiladigan mashinaning o‘zida yarating. Har bir xostda:
+
+```bash
+kagami node init --dir ./node --public-address 203.0.113.7:1337
+```
+
+Bu uchta tugun kalitini `./node/secrets/` ga va boshlang‘ich `./node/config.toml` ni yozadi. U mavjud kalitlarni almashtirishni rad etadi. Natijaning oxirgi qatorlarida faqat ochiq qiymatlardan iborat `validator:` qatori bo‘ladi. Shu qatorni tarmoqni yaratadigan shaxsga yuboring; u keyin quyidagini ishga tushiradi:
+
+```bash
+kagami network create --out-dir ./network \
+  --validator "$VALIDATOR_A" --validator "$VALIDATOR_B" \
+  --validator "$VALIDATOR_C" --validator "$VALIDATOR_D"
+```
+
+Bu buyruq genezisni imzolash kaliti va operator hisobi kalitini `./network/secrets/` ichida yaratadi. Bu katalogni hech qachon tarqatmang. Har bir tugunga kerak bo‘ladigan fayllarda maxfiy kalitlar yo‘q. Birinchi ishga tushirishni ham o‘z ichiga olgan to‘liq tartib uchun [Tugunlarni boshqarish](/uz/guide/configure/peer-management.md#create-the-first-validators) sahifasiga qarang.
+
+Mavjud Sora Nexus tarmog‘i uchun kuzatuvchi tayyorlashda bosqichma-bosqich yo‘l-yo‘riqdan foydalaning:
 
 ```bash
 cargo run --bin kagami -- wizard
 ```
 
-## Shaxsiy Kalit Juftliklarini Yaratish {#generate-individual-key-pairs}
+## Alohida kalitlar juftlarini yaratish {#generate-individual-key-pairs}
 
-Mustaqil kalit materiali uchun `kagami keys` dan foydalaning:
+Alohida kalit materiali uchun `kagami keys` dan foydalaning:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-BLS tasdiqlovchi materiali uchun egalik isbotini ham kiriting:
+`--algorithm` bo‘lmasa, buyruq ML-DSA-65 kalitini yaratadi.
+
+Validator kalitlari uchun egalik isbotini ham qo‘shing. `--pop` parametri `bls_normal` va `ml-dsa` bilan ishlaydi:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--seed-hex` dan faqat qayta yaratiladigan dasturlash sinov namunalari uchun aniq 32 baytli o‘n oltilik sir bilan foydalaning. Ishlab chiqarishga joylashtirishda uni bermang: Kagami operatsion tizim tasodifiyligidan foydalansin, so‘ng shifrlanmagan maxfiy kalit eksportini tasdiqlangan saqlov chegarasiga ko‘chiring. Buyruq maxfiy kalitlarni hech qachon chiqarmaydi.
+`--seed-hex` dan faqat qayta hosil qilinadigan ishlab chiqish sinov ma’lumotlari uchun aynan 32 baytli o‘n oltilik sir bilan foydalaning. Ishlab chiqarish muhitida uni ko‘rsatmang, shunda Kagami operatsion tizimning tasodifiylik manbasidan foydalanadi; so‘ngra shifrlanmagan maxfiy kalit eksportini kalitlarni saqlash uchun tasdiqlangan himoyalangan muhitga ko‘chiring. Buyruq maxfiy kalitlarni hech qachon ekranga chiqarmaydi.
 
-## tarmoq tengdoshining mosligi {#peer-consistency}
+## Tugunlar o‘rtasidagi muvofiqlik {#peer-consistency}
 
-Barcha validatorlar bir xil genezis tranzaksiyasi, topologiya, ishonchli tugunlarning ochiq kalitlari va validatorlarga tegishli PoPs bo‘yicha kelishishi kerak. Bitta tugun kalitining yo‘qligi yoki mos kelmasligi ham tarmoqning ishga tushishi yoxud konsensusga erishishiga to‘sqinlik qilishi mumkin.
+Barcha validatorlarda imzolangan genezis, ishonchli tugunlarning ochiq kalitlari va validatorlarning egalik isbotlari bir xil bo‘lishi shart. Har bir tugunga bir xil `network.toml` berish buni ta’minlaydi. Bitta yetishmayotgan yoki mos kelmaydigan tugun kaliti tarmoqning ishga tushishiga yoki konsensusga erishishiga to‘sqinlik qilishi mumkin.
 
-Minimal Bizans-xatolikka chidamli tizimni ishga tushirish uchun, kamida to'rtta tarmoq tengdoshidan foydalaning. Har bir tarmoq tengdoshi o'z shaxsiy kalitiga ega bo'lishi kerak, lekin har bir tarmoq tengdoshi konfiguratsiyasi bir xil ishonchli tarmoq tengdoshlari to'plamini talab qiladi.
+Tarmoqqa kamida to‘rtta validator kerak va ularning soni `3f + 1` bo‘lishi shart: 4, 7, 10 va hokazo, 31 gacha. Har bir tugunning o‘z maxfiy kaliti bo‘lishi shart, lekin har bir tugun konfiguratsiyasida ishonchli tugunlarning bir xil to‘plami bo‘lishi kerak.
 
 ## Mijoz hisoblari {#client-accounts}
 
-`client.toml` dagi mijoz hisob qaydnomasi allaqachon zanjirda mavjud bo‘lishi kerak. U blokcheyn boshlang‘ich manifesti yoki keyingi tranzaksiya orqali ro‘yxatdan o‘tkazilishi mumkin. Blockchain genesis imzo identifikatoridan uzoq muddatli ilova hisob sifatida foydalanishdan saqlaning; blockchain genesis imtiyozlari faqat blockchain genesis raundi davomida amal qiladi, va ishlab chiqarish mijozlari o‘z hisoblari va rollaridan foydalanishi kerak.
+`client.toml` dagi mijoz hisobi zanjirda oldindan mavjud bo‘lishi shart. Uni genezis manifesti yoki keyingi tranzaksiya ro‘yxatdan o‘tkazishi mumkin. Genezisni imzolagan hisobdan uzoq muddatli ilova hisobi sifatida foydalanmang; genezis imtiyozlari faqat genezis raundida amal qiladi, ishlab chiqarish muhitidagi mijozlar esa o‘z hisoblari va rollaridan foydalanishi kerak.

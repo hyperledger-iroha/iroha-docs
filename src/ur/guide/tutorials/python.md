@@ -1,38 +1,48 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # Python {#python}
 
-اپ اسٹریم ورک اسپیس میں Python SDK `iroha-python` ہے۔ پہلی Iroha 3 ریلیز موجودہ Torii اور Norito سطحوں کو نشانہ بناتی ہے۔ آپ کی انضمام کے ذریعہ استعمال ہونے والے پیکج ورژن یا ماخذ نظر ثانی کو پن کریں تاکہ SDK اور نوڈ ایک ہی سیریلائزیشن فارمیٹ نظرثانی پر رہیں.
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
-`https://taira.sora.org` پر ہدف پبلک Taira کے نیچے نام نہاد پڑھنے کی مثالیں۔ ایک راستہ صرف پڑھنے کے قابل ہوسکتا ہے اور پھر بھی کینونیکل اکاؤنٹ دستخط یا عین مطابق نیٹ ورک آپریٹر دستخط کی ضرورت ہوتی ہے۔ ان مثالوں کو علیحدہ علیحدہ نشان لگا دیا گیا ہے۔ متغیر مثالیں ٹرانزیکشن ٹیمپلیٹس ہیں اور انہیں پیش کرنے سے پہلے ایک حقیقی Taira اتھارٹی، نجی کلید، ٹیپڈ فیس کی ادائیگی کے ارادے، کافی ٹیسٹ نیٹ ورک XOR، اور ہدف روٹ کی طرف سے مطلوبہ تصدیق کی ضرورت ہوتی ہے.
+`iroha-python` Python SDK ہے۔ اسے لیجر کی حالت پڑھنے، ٹرانزیکشنز بنانے اور ان پر دستخط کرنے، حتمیت کا انتظار کرنے اور ایونٹس اسٹریم کرنے کے لیے استعمال کریں۔ اس کے لیے Python 3.10 یا بعد کا ورژن درکار ہے۔ اسے اسی سورس ریویژن سے بلڈ کریں جو نوڈ کا ہے، تاکہ دونوں ایک ہی ترسیلی فارمیٹ استعمال کریں۔
 
-اس ترتیب میں مثالیں استعمال کریں:
+[فوری آغاز](#quickstart) مقامی نیٹ ورک پر چلتا ہے۔ بعد کی مثالوں کا ہدف `https://taira.sora.org` پر عوامی Taira ہے۔ ممکن ہے کہ کوئی روٹ صرف پڑھنے والا ہو اور پھر بھی اسے اکاؤنٹ کا کینونیکل دستخط یا عین اسی نیٹ ورک کے آپریٹر کا دستخط درکار ہو؛ ایسی مثالیں الگ سے نشان زد ہیں۔ تبدیلی کرنے والی مثالیں ٹرانزیکشن کے سانچے ہیں، اور جمع کرانے سے پہلے انہیں Taira کا حقیقی مجاز اکاؤنٹ، نجی کلید، فیس کی ادائیگی کا ٹائپ شدہ انٹینٹ، کافی ٹیسٹ نیٹ XOR، اور ہدف روٹ کی مطلوبہ توثیق درکار ہے۔
 
-|مرحلہ |عوامی Taira کے خلاف چلانے؟ |آپ کو کیا ضرورت ہے |
+مثالیں اس ترتیب سے استعمال کریں:
+
+| مرحلہ | عوامی Taira پر چلائیں؟ | آپ کو کیا درکار ہے |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|گمنام کالز پڑھ |جی ہاں|Python پیکج پلس نیٹ ورک تک رسائی |
-|اکاؤنٹ یا آپریٹر کی طرف سے تصدیق شدہ ریڈ |صرف آپ کی اپنی تسلیم شدہ شناخت کے ساتھ|درست Taira `NetworkId` اور اس کے مطابق اکاؤنٹ یا آپریٹر کی کلید |
-|مقامی دستخط اور ہدایات ڈویلپرز |`submit()` تک نیٹ ورک کال نہ کریں |مقامی توسیع اور آپ کی اہم مواد |
-|ٹرانزیکشنز اور سروس کالز کا تبادلہ |صرف آپ کے اپنے فنڈ اکاؤنٹ سے |اتھارٹی اکاؤنٹ ، نجی کلید ، عین مطابق Taira `NetworkId` ، ٹائپ کردہ فیس کا ارادہ ، فیس اثاثہ بیلنس ، اور روٹ ٹوکن |
-|فریم کوڈیکس، کرپٹو، اور GPU مددگاروں مربوط کریں |صرف مقامی |مقامی توسیع؛ GPU مددگاروں کو بھی ایک CUDA کے قابل بیک اینڈ کی ضرورت ہے |
+| گمنام ریڈ کالز | ہاں | SDK کی انسٹال شدہ ویلز اور نیٹ ورک تک رسائی |
+| اکاؤنٹ یا آپریٹر کی تصدیق والی ریڈز | صرف آپ کی اپنی قبول شدہ شناخت کے ساتھ | Taira کا عین `NetworkId` اور متعلقہ اکاؤنٹ یا آپریٹر کلید |
+| مقامی دستخط اور انسٹرکشن بلڈرز | `submit()` تک نیٹ ورک کی کوئی کال نہیں | نیٹو ایکسٹینشن اور آپ کا کلیدی مواد |
+| تبدیلی کرنے والی ٹرانزیکشنز اور سروس کالز | صرف آپ کے اپنے رقم والے اکاؤنٹ کے ساتھ | مجاز اکاؤنٹ، نجی کلید، Taira کا عین `NetworkId`، فیس کا ٹائپ شدہ انٹینٹ، فیس کے اثاثے کا بیلنس، اور روٹس کے ٹوکنز |
+| Connect کے فریم کوڈیکس، کرپٹوگرافی اور GPU کے معاون فنکشنز | صرف مقامی | نیٹو ایکسٹینشن؛ GPU کے معاون فنکشنز کے لیے CUDA کی صلاحیت والا بیک اینڈ بھی درکار ہے |
 
 ## انسٹال کریں {#install}
 
-پیکیج میٹا ڈیٹا کا نام `iroha-python` ہے۔ فرض نہ کریں کہ غیر منسلک PyPI تنصیب براہ راست Taira نیٹ ورک سے ملتا ہے۔ ایک پہیے یا ماخذ چیک آؤٹ انسٹال کریں جو آپ کے انٹیگریشن اہداف کی اسی اپ اسٹریم ریویژن سے بنایا گیا ہے:
+دونوں ویلز Iroha ریپوزٹری کی روٹ ڈائریکٹری سے، اسی ریویژن پر بلڈ کریں جو آپ کا نوڈ چلاتا ہے۔ نیٹو ویل کے لیے پن شدہ Rust ٹول چین درکار ہے:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-اگر آپ کا پروجیکٹ براہ راست اپ اسٹریم ورک اسپیس استعمال کرتا ہے تو ، Python انحصار اور مثالیں چلانے سے پہلے مقامی توسیع کی تعمیر جو استعمال `Instruction`, `TransactionDraft`, دستخط، کرپٹو، SoraFS مقامی مدد گار، GPU مددگار، یا منسلک فریم کوڈیکس. اوپر سے تعمیر کمانڈ کا استعمال کریں `python/iroha_python/README.md`, اس کے بعد تصدیق کریں کہ مقامی برآمدات کا بوجھ:
+WebSockets پر اسٹریمنگ کے لیے `websocket-client` پیکج بھی درکار ہے، جسے `ws` ایکسٹرا انسٹال کرتا ہے۔ تصدیق کریں کہ نیٹو ایکسپورٹس لوڈ ہوتے ہیں:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -41,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-اگر `create_torii_client` درآمدات لیکن `Instruction` یا `generate_ed25519_keypair` ناکام، خالص Python پیکج دستیاب ہے لیکن مقامی توسیع نہیں ہے.
+اکاؤنٹ کنسٹرکٹرز، I105 کے عین پارسرز، انسٹرکشن بلڈرز، دستخط، کرپٹوگرافی، SoraFS کے نیٹو معاون فنکشنز، GPU کے معاون فنکشنز اور Connect کے فریم کوڈیکس کے لیے نیٹو ویل درکار ہے۔ اکاؤنٹ کی جانچ اس ریلیز کا ہر کلیدی الگورتھم اور مکمل وزنی ملٹی سگ پالیسیاں قبول کرتی ہے؛ یہ آگے پیچھے کی خالی جگہ اور غلط ساخت والی کلیدیں رد کر دیتی ہے۔ نیٹو جانچ موجود نہ ہو تو واضح خرابی آتی ہے۔ الگ پیکج `iroha-torii-client` نیٹو ویل کے بغیر گمنام HTTP درخواستیں بھیج سکتا ہے، مگر اس کے اکاؤنٹ آپریشنز کو پھر بھی اس کی ضرورت ہوتی ہے۔
 
 ## فوری آغاز {#quickstart}
 
-عوامی ، صرف پڑھنے کے لئے Taira اختتامی پوائنٹس سے شروع کریں:
+یہ پروگرام [مقامی نیٹ ورک تیار کریں](/ur/guide/tutorials/index.md#prepare-a-local-network) کے متغیرات استعمال کرتا ہے۔
+
+### جڑیں {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## مشترکہ ترتیب {#shared-setup}
+`chain_discriminant` وہ نمبر ہے جو اکاؤنٹ آئی ڈیز میں ایڈریس پریفکس کے طور پر ہوتا ہے۔ تیار کردہ مقامی نیٹ ورک پر یہ 753 اور Taira پر 369 ہے۔
 
-تبدیل کرنے والے ٹیمپلیٹس کے لئے اس ترتیب کا استعمال کریں۔ ہر جگہ ہولڈر کو اپنی تعیناتی سے پہلے Taira اتھارٹی ، نجی کلید ، ٹوکن ، اور اثاثہ / اکاؤنٹ IDs کے ساتھ تبدیل کریں۔
+### پڑھیں {#read}
 
-`authority` وہ اکاؤنٹ ہے جو ٹرانزیکشن پر دستخط کرتا ہے، اور `private_key` کا اس سے مطابقت رکھنا ضروری ہے۔ ٹرانزیکشنز Taira کے عین موجودہ genesis سے اخذ کردہ `NetworkId` سے بندھی ہوتی ہیں۔ chain UUID تعیناتی کا لیبل ہے، ٹرانزیکشن کی شناخت نہیں۔ فیس درخواست metadata سے قطع نظر typed payment intent اور عین live quote استعمال کرتی ہے۔ ذیل کے account اور key placeholders جان بوجھ کر نامعتبر ہیں تاکہ وہ حادثاتی طور پر submit نہ کیے جائیں۔
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-ذیل میں لفظی طور پر موجودہ منسلک Taira جینس کی شناخت ہے۔ ایک ٹیسٹ نیٹ ری سیٹ اس کو تبدیل کرسکتا ہے ، لہذا اسے دستخط شدہ تعیناتی پروفائل سے تازہ کریں اور اسے کبھی بھی سلسلہ UUID سے اخذ نہ کریں.
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### جمع کرائیں اور تصدیق کریں {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` کے لیے HTTPS ضروری ہے۔ اس مقامی HTTP نیٹ ورک پر `charge_limits` فیس کی زیادہ سے زیادہ حد 1 XOR مقرر کرتا ہے۔ اس حد کے ساتھ لین دین پر دستخط کرنے کے لیے Ed25519 کی نجی کلید کے ساتھ `draft.sign` استعمال کریں۔
+
+`submit_transaction_envelope_and_wait` اس وقت واپس آتا ہے جب ٹرانزیکشن `Applied` ہو جائے۔ جمع کرانے سے پہلے ہیش محفوظ کریں۔ اگر کنکشن ٹوٹ جائے یا انتظار کا وقت ختم ہو جائے تو نئی ٹرانزیکشن بھیجنے کے بجائے اسٹیٹس دوبارہ پڑھیں:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### ایونٹس اسٹریم کریں {#stream-events}
+
+::: warning
+اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس نہیں بھیجتی، اس لیے جمع کرانے سے پہلے اسے کسی دوسرے تھریڈ میں کھولیں۔
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### خرابیوں سے نمٹیں {#handle-errors}
+
+| ایکسیپشن | مطلب |
+| --- | --- |
+| `ToriiError` | Torii نے درخواست رد کر دی۔ `status`، `code`، `message` اور `reject_code` پڑھیں۔ |
+| `ToriiQueryError`, `ListQueryError` | مجموعے کی کوئری غلط ہے۔ |
+| `TransactionStatusError` | ٹرانزیکشن رد ہو گئی یا اس کی میعاد ختم ہو گئی۔ `hash_hex` اور `status` پڑھیں۔ |
+| `SseStreamError` | ایونٹ اسٹریم خرابی کے ساتھ ختم ہوئی۔ `code` اور `dropped_messages` پڑھیں۔ |
+
+دستخط شدہ ٹرانزیکشن بھیجے جانے کے بعد آنے والی خرابی میں `signed_transaction_hash_hex` ایٹریبیوٹ ہوتا ہے۔ نتیجہ معلوم کرنے کے لیے اسے استعمال کریں۔
+
+## مشترکہ سیٹ اپ {#shared-setup}
+
+تبدیلی کرنے والے ٹیمپلیٹس کے لیے یہ سیٹ اپ استعمال کریں۔ جمع کرانے سے پہلے ہر پلیس ہولڈر کی جگہ اپنی ڈیپلائمنٹ کا Taira مجاز اکاؤنٹ، نجی کلید، ٹوکن، اور اثاثے اور اکاؤنٹ کی آئی ڈیز لکھیں۔
+
+`authority` وہ اکاؤنٹ ہے جو ٹرانزیکشن پر دستخط کرتا ہے، اور `private_key` کو اس سے مطابقت رکھنی چاہیے۔ مثالیں اکاؤنٹ آئی ڈی کلید سے اخذ کرتی ہیں۔ ٹرانزیکشنز Taira کے عین `NetworkId` سے منسلک ہوتی ہیں، جو جینیسس سے اخذ ہوتا ہے؛ چین کا UUID ڈیپلائمنٹ کا لیبل ہے، ٹرانزیکشن کی شناخت نہیں۔ فیس ایپلیکیشن کے میٹا ڈیٹا سے الگ، ادائیگی کا ٹائپ شدہ انٹینٹ اور عین موجودہ تخمینہ استعمال کرتی ہے۔ نیچے کی عارضی قدریں جان بوجھ کر غلط رکھی گئی ہیں تاکہ وہ غلطی سے جمع نہ ہو جائیں۔
+
+نیچے دی گئی قدر وہ جینیسس شناخت ہے جو عوامی Taira اینڈ پوائنٹ فراہم کرتا ہے۔ ٹیسٹ نیٹ ری سیٹ ہونے پر یہ بدل جاتی ہے۔ اس کا موازنہ نوڈ کی بتائی ہوئی قدر اور آپریٹر کے اعلان سے کریں۔ اسے چین کے UUID سے کبھی اخذ نہ کریں:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -86,8 +196,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -95,18 +206,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -118,6 +232,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -127,6 +242,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -138,13 +254,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` صرف تعمیر ہدایات کے پے لوڈ کو بلاتا ہے۔ `submit()` وہ مقام ہے جہاں SDK براہ راست فیس کی قیمت حاصل کرتا ہے ، عین مطابق قیمت درج کردہ پے لوڈ پر دستخط کرتا ہے ، اسے Torii پر بھیجتا ہے ، اور اسٹیٹس کا انتظار کرتا ہے۔
+`Instruction.*` کالز صرف انسٹرکشن کے پے لوڈز بناتی ہیں۔ `submit()` وہ مقام ہے جہاں SDK فیس کا موجودہ تخمینہ حاصل کرتا ہے، عین اسی پے لوڈ پر دستخط کرتا ہے جس کا تخمینہ لیا گیا، اسے Torii کو بھیجتا ہے، اور اسٹیٹس کا انتظار کرتا ہے۔
 
-## فیسیں اور گیس {#fees-and-gas}
+## فیس اور گیس {#fees-and-gas}
 
-لکھنے کے لین دین کی ضرورت ہے ایک ٹائپڈ `FeePaymentIntent` اور ایک فنڈ فیس اثاثہ بیلنس. پر Taira، عوامی فوسیٹ فنڈز ٹیسٹ نیٹ ورک XOR. Python SDK مقررہ غیر دستخط شدہ بھیجتا ہے  Torii کو ایک عین مطابق فیس کی قیمت درج کرنے کے لئے ، تصدیق کرتا ہے کہ قیمت درج کرنے والے یا پے لوڈ کو تبدیل نہیں کیا گیا تھا ، اور بیان کردہ ارادے پر دستخط کرتا ہے۔ ٹرانزیکشن میٹا ڈیٹا میں فیس کا انتخاب شامل نہ کریں۔
+تحریری ٹرانزیکشنز کے لیے ٹائپ شدہ `FeePaymentIntent` اور فیس کے اثاثے کا کافی بیلنس درکار ہے۔ Taira پر عوامی فاسیٹ ٹیسٹ نیٹ XOR فراہم کرتا ہے۔ Python SDK مقررہ غیر دستخط شدہ پے لوڈ فیس کے عین تخمینے کے لیے Torii کو بھیجتا ہے، تصدیق کرتا ہے کہ تخمینے میں ادائیگی کنندہ یا پے لوڈ نہیں بدلا گیا، اور تخمینہ شدہ انٹینٹ پر دستخط کرتا ہے۔ فیس کا انتخاب ٹرانزیکشن کے میٹا ڈیٹا میں نہ رکھیں۔
 
-اوپر `submit()` مددگار ایک اتھارٹی کی طرف سے ادا کردہ ارادے کے ساتھ شروع ہوتا ہے جس کی چارج کی حدود جان بوجھ کر خالی ہیں. `quote_and_sign()` دستخط کرنے سے پہلے انہیں براہ راست فیس کوٹ سے بھرنے:
+اوپر والا `submit()` معاون فنکشن مجاز اکاؤنٹ کی ادا کردہ فیس والے انٹینٹ سے شروع ہوتا ہے، جس کی چارج کی حدود جان بوجھ کر خالی رکھی گئی ہیں۔ `quote_and_sign()` دستخط سے پہلے انہیں موجودہ تخمینے سے بھرتا ہے:
 
 ```python
 draft = TransactionDraft(
@@ -152,6 +268,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -169,26 +286,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-لکھنے بھیجنے سے پہلے ، اس بات کو یقینی بنائیں کہ اتھارٹی کے اکاؤنٹ میں فیس اثاثہ کی کافی مقدار ہے۔ عین مطابق فوسیٹ اور اثاثہ ID نیٹ ورک کے مخصوص ہیں۔ یہ Taira شکل ہے:
+تبدیلیاں بھیجنے سے پہلے یقینی بنائیں کہ مجاز اکاؤنٹ کے پاس فیس کا اثاثہ کافی مقدار میں ہے۔ اثاثے کی آئی ڈی ہر نیٹ ورک پر مختلف ہوتی ہے؛ Taira پر XOR یہ ہے:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-فوسیٹ کنکریٹ `asset_id` کو بیلنس چیک کے لئے استعمال کرنے کے لئے واپس کرتا ہے۔ تصدیق کریں کہ لائیو کوٹیشن چارجز `FEE_ASSET_DEFINITION`؛ ٹرانزیکشن میٹا ڈیٹا کے ذریعہ اس اثاثے کا انتخاب نہیں کرتا ہے۔
+تصدیق کریں کہ موجودہ تخمینہ `FEE_ASSET_DEFINITION` میں فیس وصول کرتا ہے؛ ٹرانزیکشن اس اثاثے کو میٹا ڈیٹا کے ذریعے منتخب نہیں کرتی۔
 
-ایپلی کیشن میٹا ڈیٹا اختیاری ہے اور اس میں کوئی فیس سیمینٹکس نہیں ہے:
+ایپلیکیشن کا میٹا ڈیٹا اختیاری ہے اور فیس سے اس کا کوئی تعلق نہیں:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -198,114 +308,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-اگر آپ فیس کے ارادے کو نظر انداز کرتے ہیں، غیر متوقع اثاثہ کے لئے ایک قیمت قبول کرتے ہیں، قیمت درج کرنے کے بعد payload کو تبدیل کرتے ہیں، یا بغیر فنڈ اکاؤنٹ کے ساتھ دستخط کرتے ہیں تو، لین دین جمع نہیں کیا جانا چاہئے.
+اگر آپ فیس کا انٹینٹ چھوڑ دیں، کسی غیر متوقع اثاثے کا تخمینہ قبول کر لیں، تخمینے کے بعد پے لوڈ بدل دیں، یا ایسے اکاؤنٹ سے دستخط کریں جس میں رقم نہ ہو، تو ٹرانزیکشن جمع نہیں کرانی چاہیے۔
 
-## نامعلوم Taira پڑھتا ہے {#anonymous-taira-reads}
+## Taira سے گمنام طور پر پڑھنا {#anonymous-taira-reads}
 
-یہ کالز Taira روٹس کا استعمال کرتی ہیں جن کی کیٹلاگ کی حد میں گمنام پڑھنے کی اجازت دیتا ہے:
+یہ کالز Taira کے وہ روٹس استعمال کرتی ہیں جن کی کیٹلاگ حد گمنام ریڈز کی اجازت دیتی ہے:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` اور ہر `/v1/sumeragi/*` آپریٹر اسنیپ شاٹ کے لئے ایک عین مطابق نیٹ ورک آپریٹر دستخط کی ضرورت ہوتی ہے یہاں تک کہ اگر وہ حالت تبدیل نہیں کرتے. نام نہاد نوڈ کی حیثیت کے لئے `request_json("GET", "/status")` کا استعمال کریں . کنسلس یا نوڈ لوکل گھڑی کی تشخیص کے لئے ذیل میں استعمال شدہ بوجھ اور آپریٹر سیٹ اپ۔ کنیکٹ سیشن کی حیثیت الگ پروٹوکول روٹ ہے اور اس سیشن کے انتظام ٹوکن کی ضرورت ہوتی ہے۔
+صفحے میں `total` صرف اس وقت ہوتا ہے جب درخواست `include_total=True` سیٹ کرے۔
 
-## تعمیراتی ہدایات {#instruction-builders}
+`/v1/time/status` اور ہر `/v1/sumeragi/*` آپریٹر اسنیپ شاٹ کے لیے عین نیٹ ورک سے منسلک آپریٹر دستخط درکار ہے، حالانکہ وہ حالت میں تبدیلی نہیں کرتے۔ نوڈ کے گمنام اسٹیٹس پے لوڈ کے لیے `request_json("GET", "/status")` استعمال کریں، اور اتفاقِ رائے یا نوڈ کی مقامی گھڑی کی تشخیص کے لیے نیچے دیا گیا آپریٹر سیٹ اپ۔ Connect سیشن کا اسٹیٹس پروٹوکول کا ایک الگ روٹ ہے اور اس کے لیے اسی سیشن کا انتظامی ٹوکن درکار ہے۔
 
-SDK سب سے زیادہ عام ہدایات کے خاندانوں کے لئے ٹائپڈ بلڈرز اور JSON فرار ہیک کو ظاہر کرتا ہے جو ابھی تک فرسٹ کلاس Python طریقوں نہیں ہیں. مندرجہ ذیل ٹکڑے ٹکڑے تبدیلی والے لین دین ٹیمپلیٹس ہیں اور دستخط شدہ اکاؤنٹ کے بغیر عوامی Taira میں پیش نہیں کیے گئے ہیں۔
+## انسٹرکشن بلڈرز {#instruction-builders}
 
-ٹائپڈ ہیلپرز کو ترجیح دیتے ہیں جب وہ موجود ہوں: وہ Python اقدار کو معمول پر لاتے ہیں اور غلط شکلوں میں ابتدائی طور پر ناکام ہوجاتے ہیں۔ صرف اس وقت `Instruction.from_json` کا استعمال کریں جب آپ کو ہدایات کی قسم کی ضرورت ہو جو ابھی تک Python ہیلپر نہیں ہے۔
+SDK عام ترین انسٹرکشن فیملیز کے لیے ٹائپ شدہ بلڈرز فراہم کرتا ہے۔ دوسری انسٹرکشنز CLI یا کسی اور SDK سے [امپورٹ](#json-escape-hatch) کی جا سکتی ہیں۔ نیچے کے کوڈ کے ٹکڑے لیجر کو بدلنے والی ٹرانزیکشنز کے سانچے ہیں۔ انہیں عوامی Taira ٹیسٹ نیٹ پر جمع نہیں کرایا گیا، کیونکہ اس کے لیے دستخط کرنے والا اکاؤنٹ درکار ہے۔
 
-|تعلیم کا خاندان |Python سطح |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|رجسٹر | `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` جنیسس / بوٹ اسٹریپ ٹولنگ کے لئے مخصوص ہے |
-|رجسٹریشن منسوخ کریں |`unregister_trigger`؛ استعمال کریں `Instruction.from_json` دیگر متغیرات کے لیے |
-|مینٹ/برن |`mint_asset_numeric` ، `burn_asset_numeric`، `mint_trigger_repetitions`، `burn_trigger_repetitions`|
-|منتقلی | `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa`                                                              |
-|میٹا ڈیٹا اور کنٹرولز | `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value`                                                                        |
-|RWA زندگی کی مدت | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`                                                                                                         |
-|ExecuteTrigger |`execute_trigger` |
-|ریپو / آبادکاری کی توسیع | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp`                                                                                                      |
-|مقامی اثاثوں کے تالے | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, پلس کلائنٹ `*_and_wait` مدد گار                                                                        |
-|تفویض / منسوخی ، SetParameter لاگ ، کسٹم ، اپ گریڈ ، اور کم عام رجسٹر / غیر رجسٹر شدہ متغیرات |`Instruction.from_json` یا `TransactionBuilder.add_instruction_json` کے ساتھ کینونیکل `InstructionBox` JSON |
+جہاں ٹائپ شدہ معاون فنکشنز موجود ہوں، انہیں ترجیح دیں: وہ Python قدروں کو معیاری شکل میں لاتے ہیں اور غلط ساخت پر جلد ناکام ہو جاتے ہیں۔ `Instruction.from_json` صرف اس وقت استعمال کریں جب آپ کو انسٹرکشن کی ایسی قسم درکار ہو جس کے لیے Python کا معاون فنکشن نہیں۔
 
-ایسکرو طرز کی مشروط ادائیگیوں کے لئے، دیکھیں [مقامی اثاثہ ایایسکرو](/ur/blockchain/escrow.md#python-asset-locks). Python فی الحال عام اثاثوں کے تالے کے لئے فرسٹ کلاس ہیلپرز کو بے نقاب کرتا ہے۔ مارکیٹ پلیس اور گمنام ایسکرو ہیلپر ابھی تک فرسٹ کلاس Python طریقوں نہیں ہیں۔
+| انسٹرکشن فیملی | Python میں فنکشنز |
+| --- | --- |
+| رجسٹر کرنا | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`؛ `register_domain` جینیسس اور ابتدائی سیٹ اپ کے ٹولز کے لیے مخصوص ہے |
+| رجسٹریشن ختم کرنا | `unregister_trigger` |
+| جاری کرنا/تلف کرنا | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| منتقلی | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| میٹا ڈیٹا اور کنٹرولز | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| اجازتیں | `grant_account_permission`, `revoke_account_permission` |
+| RWA کا لائف سائیکل | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| ریپو/تصفیے کی توسیعات | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| اثاثوں کے بلٹ اِن لاکس | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`، اور کلائنٹ کے `*_and_wait` معاون فنکشنز |
+| مشروط ایسکرو | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow`، اور کلائنٹ کے `*_and_wait` معاون فنکشنز |
+| کنٹریکٹ کالز | `TransactionDraft.add_contract_call` |
+| کردار، NFT کی رجسٹریشن، پیرامیٹرز اور دوسری اقسام | انکوڈ شدہ انسٹرکشن کے ساتھ `Instruction.from_json` |
 
-### ڈومینز قائم کریں، پھر اکاؤنٹس اور اثاثے رجسٹر کریں۔ {#set-up-domains-then-register-accounts-and-assets}
+ایسکرو طرز کی مشروط ادائیگیوں کے لیے [اثاثوں کا بلٹ اِن ایسکرو](/ur/blockchain/escrow.md#python-asset-locks) دیکھیں۔ Python میں اثاثوں کے عام لاکس اور مشروط ایسکرو کے معاون فنکشنز موجود ہیں۔ مارکیٹ پلیس یا گمنام ایسکرو کے لیے اس میں کوئی معاون فنکشن نہیں۔
 
-عام ڈومین تخلیق اعلاناتی عرفی منصوبہ ساز کے ذریعے جاتا ہے تاکہ SNS کرایہ ، مالک کی صلاحیتوں ، کوٹ گارڈ ، اور ڈومین اسٹیٹ کو ایک ساتھ چیک کیا جائے۔ اپنی SDK یا آن بورڈنگ سروس کے ساتھ خفیہ طور پر مفت `AliasSetupPlanRequestV1` نیت بنائیں ، پھر `iroha app alias setup plan` اور `iroha app alias setup apply` استعمال کریں۔ کسی ایپلی کیشن ٹرانزیکشن سے `Instruction.register_domain` جمع نہ کرو؛ یہ بلڈر جینیس / بوٹ اسٹرپ ٹولنگ کے لئے باقی ہے۔
+### پہلے ڈومینز سیٹ اپ کریں، پھر اکاؤنٹس اور اثاثے رجسٹر کریں {#set-up-domains-then-register-accounts-and-assets}
 
-ڈومین سیٹ اپ پلان کے بعد ، ڈومین کی ملکیت والے اشیاء کو رجسٹر کریں۔ Taira جیسے مشترکہ نیٹ ورک پر ، آپ کو مختص کردہ ڈومین اور اکاؤنٹ ناموں کی جگہ استعمال کریں.
+عام ڈومین بنانے کا عمل عرفی ناموں کے ڈیکلیریٹو پلانر سے گزرتا ہے، تاکہ SNS لیز، مالک کی صلاحیتیں، تخمینے کا گارڈ اور ڈومین کی حالت ایک ساتھ جانچی جائیں۔ اپنے SDK یا آن بورڈنگ سروس سے خفیہ معلومات کے بغیر `AliasSetupPlanRequestV1` انٹینٹ بنائیں، پھر `iroha app alias setup plan` اور `iroha app alias setup apply` استعمال کریں۔ ڈیفالٹ ایگزیکیوٹر جینیسس کے بعد `Instruction.register_domain` کو رد کر دیتا ہے۔
+
+ڈومین سیٹ اپ کا منصوبہ کمٹ ہونے کے بعد وہ آبجیکٹس رجسٹر کریں جو ڈومین کی ملکیت ہیں۔ Taira جیسے مشترکہ نیٹ ورک پر آپ کو دیا گیا ڈومین اور اکاؤنٹ نیم اسپیس استعمال کریں۔
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` قبول کرتا ہے `Infinitely`, `Once`, `Not`, یا `Limited(n)` اعداد و شمار کے ماڈل کی طرف سے قبول کردہ اقدار. `scale` ایک غیر محدود عددی اثاثہ کے لئے.
+نئی تعریف کا مالک ٹرانزیکشن کا مجاز اکاؤنٹ ہوتا ہے۔ `balance_scope_policy` کی قدر `Global` یا `DataspaceRestricted` ہوتی ہے۔ `mintable` ڈیٹا ماڈل کی قبول کردہ قدریں `Infinitely`، `Once`، `Not` یا `Limited(n)` لیتا ہے۔ اعشاری حد کے بغیر عددی اثاثے کے لیے `scale` شامل نہ کریں۔
 
-### مائنٹ، برن اور ٹرانسفر اثاثے {#mint-burn-and-transfer-assets}
+### اثاثے جاری کریں، تلف کریں اور منتقل کریں {#mint-burn-and-transfer-assets}
 
-ان کالز میں ایک موجودہ اثاثہ ID استعمال کیا جاتا ہے۔ پہلے اثاثہ کی تعریف درج کریں، پھر اس کے مالک اکاؤنٹ کے لئے ٹھوس اثاثے ID بنائیں.
+یہ کالز موجودہ اثاثے کی آئی ڈی استعمال کرتی ہیں۔ پہلے اثاثے کی تعریف رجسٹر کریں، پھر اثاثے کے مالک اکاؤنٹ کے لیے مخصوص اثاثے کی آئی ڈی بنائیں: `<definition-id>#<account-id>`، اور اگر بیلنس ایک ہی ڈیٹا اسپیس تک محدود ہو تو اس کے بعد `#dataspace:<id>`۔
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### منتقلی کی ملکیت {#transfer-ownership}
+### ملکیت منتقل کریں {#transfer-ownership}
 
-ملکیت کی منتقلی تبدیلی جو ڈومین، اثاثہ تعریف، یا NFT کو کنٹرول کرتا ہے. موجودہ مالک کے طور پر ٹرانزیکشن اتھارٹی استعمال کریں.
+ملکیت کی منتقلیاں بدل دیتی ہیں کہ ڈومین، اثاثے کی تعریف یا NFT کس کے کنٹرول میں ہے۔ موجودہ مالک کو ٹرانزیکشن کا مجاز اکاؤنٹ بنائیں۔
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### میٹا ڈیٹا مرتب کریں اور ہٹائیں {#set-and-remove-metadata}
+### میٹا ڈیٹا سیٹ کریں اور ہٹائیں {#set-and-remove-metadata}
 
-میٹا ڈیٹا کی اقدار JSON-serializable ہونا چاہئے۔ جب آپ `TransactionDraft` کا استعمال کرتے ہیں تو ، `TransactionConfig` میں اختیار ڈیفالٹ ہدف اکاؤنٹ بن جاتا ہے۔
+میٹا ڈیٹا کی قدریں JSON میں سیریلائز ہونے کے قابل ہونی چاہییں۔ جب آپ `TransactionDraft` استعمال کرتے ہیں تو `TransactionConfig` کا مجاز اکاؤنٹ ڈیفالٹ ہدف اکاؤنٹ بن جاتا ہے۔
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -321,7 +437,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-اعلی سطح کے مسودہ معاون کو ڈیفالٹ کے طور پر ٹرانزیکشن اتھارٹی کا ہدف بنایا گیا ہے۔
+ہائی لیول ڈرافٹ معاون فنکشن ڈیفالٹ طور پر ٹرانزیکشن کے مجاز اکاؤنٹ کو ہدف بناتا ہے:
 
 ```python
 draft = TransactionDraft(
@@ -329,6 +445,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -339,7 +456,9 @@ draft.remove_account_key_value("nickname")
 
 ### حقیقی دنیا کے اثاثے {#real-world-assets}
 
-RWA اسسٹنٹس اثاثہ مخصوص میٹا ڈیٹا ، اصل اور کنٹرولر پالیسی کے لئے JSON سیریل قابل استعمال پیئڈ لوڈز کا استعمال کرتے ہیں۔ `register_rwa` ایک `id` یا `owner` قبول نہیں کرتا: رن ٹائم `RwaId` پیدا کرتا ہے ، اور لین دین کا اختیار ابتدائی مالک بن جاتا ہے۔
+ڈیفالٹ ایگزیکیوٹر RWA انسٹرکشنز رد کر دیتا ہے، اس لیے ان مثالوں کے لیے ایسا نیٹ ورک درکار ہے جس کا ایگزیکیوٹر انہیں قبول کرے۔ [حقیقی دنیا کے اثاثے](/ur/blockchain/rwas.md) دیکھیں۔
+
+RWA کے معاون فنکشنز اثاثے کے مخصوص میٹا ڈیٹا، ماخذ اور کنٹرولر پالیسی کے لیے JSON میں سیریلائز ہونے کے قابل پے لوڈز استعمال کرتے ہیں۔ `register_rwa` میں `id` یا `owner` نہیں دیا جاتا: رن ٹائم `RwaId` بناتا ہے، اور ٹرانزیکشن کا مجاز اکاؤنٹ ابتدائی مالک بن جاتا ہے۔
 
 ```python
 draft = TransactionDraft(
@@ -347,6 +466,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -377,16 +497,14 @@ draft.register_rwa(
 )
 ```
 
-رجسٹریشن ٹرانزیکشن کے بعد، پیدا کردہ ID کو دریافت کرنے کے لئے استعمال کریں `FindRwas`، `/v1/rwas`، ایک RWA واقعہ، یا تلاش کنندہ روٹ مقرر:
+رجسٹریشن کی ٹرانزیکشن کمٹ ہونے کے بعد تیار کردہ آئی ڈی معلوم کرنے کے لیے `FindRwas`، `/v1/rwas`، RWA ایونٹ یا ایکسپلورر کے روٹس استعمال کریں:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-اگلی کارروائیوں میں پیدا ہونے والی `hash$domain` ID کا استعمال کیا جاتا ہے:
+بعد کی کارروائیاں تیار کردہ `hash$domain` آئی ڈی استعمال کرتی ہیں:
 
 ```python
 registered_rwa_id = (
@@ -399,6 +517,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -456,15 +575,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-موجودہ پارٹ پر مکمل منتقلیاں `owned_by` تبدیل ہوسکتی ہیں۔ جزوی منتقلی اور مرکبات سے پیدا ہونے والے بچے کے پارٹ پیدا ہوتے ہیں.
+مکمل منتقلیاں موجودہ لاٹ پر `owned_by` بدل سکتی ہیں۔ جزوی منتقلیاں اور انضمام تیار کردہ چائلڈ لاٹس بناتے ہیں۔
 
 ### ٹرگرز {#triggers}
 
-ٹرگر رجسٹریشن ہیلپرز کا استعمال کریں جب ایگزیکٹو ایک اور ہدایات کی ترتیب ہو:
+جب عمل درآمد کے لیے دیا گیا پروگرام انسٹرکشنز کا ایک اور سلسلہ ہو تو ٹرگر رجسٹریشن کے معاون فنکشنز استعمال کریں:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -488,29 +607,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii ٹرگر انوینٹری کے لئے REST اسسٹنٹ کو بھی بے نقاب کرتا ہے:
+`Instruction.execute_trigger(trigger_id, args=...)` صرف کال سے چلنے والا ٹرگر چلاتا ہے۔ وقت اور پری کمٹ والے ٹرگرز کے لیے لیجر اسے رد کر دیتا ہے۔ Python میں کال سے چلنے والا ٹرگر رجسٹر کرنے کا کوئی معاون فنکشن نہیں، اس لیے اسے CLI سے رجسٹر کریں، جیسا کہ [ٹرگرز کی عملی مثال](/ur/cookbook/triggers.md) میں دکھایا گیا ہے۔
+
+Torii میں رجسٹر شدہ ٹرگرز کی فہرست دینے والا کوئی روٹ نہیں۔ نوڈ آپریٹر [آپریٹر کلائنٹ](#governance-runtime-and-admin-surfaces) کے ذریعے مکمل ہو چکے رنز کا تاریخچہ پڑھ سکتا ہے:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-ٹرگر انوینٹری کالز صرف ٹرگر ریکارڈز کو پڑھیں یا معائنہ کریں۔ رجسٹریشن ، عملدرآمد ، بار بار تبدیلیاں اور غیر رجسٹریشن متحرک کارروائی ہیں۔
+`outcome` کی قدر `Success` یا `Failure` ہوتی ہے۔ رجسٹر شدہ ٹرگرز کی کوئری کے لیے CLI یا Rust SDK استعمال کریں۔
 
-### واپسی اور تصفیہ کے لئے ہدایات {#repo-and-settlement-instructions}
+### ریپو اور تصفیے کی انسٹرکشنز {#repo-and-settlement-instructions}
 
-ریپو اور دوطرفہ حل کرنے والے معاونین Norito دستی کاری کے بغیر ڈومین مخصوص ہدایات کی قسمیں شامل کرتے ہیں:
+ریپو اور دو طرفہ تصفیے کے معاون فنکشنز Norito پے لوڈز ہاتھ سے بنائے بغیر متعلقہ شعبے کی مخصوص انسٹرکشنز شامل کرتے ہیں:
 
 ```python
 from iroha_python import (
@@ -527,20 +647,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -550,23 +678,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -577,14 +707,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -593,46 +723,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON فرار ہچ {#json-escape-hatch}
+تصفیے کی آئی ڈی `<reference>$<account>` ہوتی ہے، جس میں اکاؤنٹ ان میں سے ایک ہوتا ہے جن سے تصفیہ رقم کاٹتا ہے۔ جمع کرانے سے پہلے ہر اس دوسرے اکاؤنٹ کو جس سے رقم کٹنی ہے، عین انہی شرائط کے لیے مجاز اکاؤنٹ کو `CanExecuteSettlement` اجازت دینی ہوگی۔
 
-جب ایک Python مددگار دستیاب نہیں ہے، فیڈ کینونیکل ڈیٹا ماڈل `InstructionBox` JSON میں `Instruction.from_json`. یہ راستہ تجویز کیا جاتا ہے `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, نیٹ ورک نوڈ / کردار/NFT رجسٹریشن، اور غیر ٹرگر غیر رجسٹر متغیرات جب تک کہ ان مددگاروں کو ٹائپ نہیں کیا جاتا ہے.
+### JSON کا متبادل راستہ {#json-escape-hatch}
+
+جب Python کا معاون فنکشن دستیاب نہ ہو تو انسٹرکشن کسی اور ٹول سے بنا کر امپورٹ کریں۔ `Instruction.from_json` وہ انکوڈ شدہ شکل قبول کرتا ہے جو CLI `--emit-instructions` کے ساتھ دکھاتا ہے: ایک JSON اسٹرنگ جس میں انکوڈ شدہ انسٹرکشن کا Base64 ہوتا ہے۔ یہ `Grant`، `Register` یا `SetParameter` کے لیے ہاتھ سے لکھا ہوا JSON آبجیکٹ قبول نہیں کرتا۔
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-ٹائپ کردہ مسودہ راستے کو لین دین کی حد پر رکھیں: یہ عین مطابق `NetworkId` ، فیس کی ادائیگی کے ارادے ، اور قیمت درج کرنے سے پہلے دستخط کرنے والے غیر متغیر کو برقرار رکھتا ہے۔ براہ راست `TransactionBuilder` استعمال میں ایک ہی اقدار کے علاوہ براہ راست قیمت درج کرنے کی واضح توثیق کی ضرورت ہوتی ہے ، لہذا یہ درخواست کا کوڈ کے لئے شارٹ کٹ نہیں ہے۔
+`Instruction.from_norito_bytes` یہی انکوڈ شدہ انسٹرکشن بائٹس کی شکل میں قبول کرتا ہے۔ انسٹرکشنز صرف ایسے ٹول سے امپورٹ کریں جس پر آپ کو بھروسا ہو: انکوڈ شدہ شکل یہ نہیں دکھاتی کہ وہ کیا کرتی ہے۔
 
-پیداوار یا غیر شفاف ہدایات کے لئے، آزمائشی ڈیٹا کو ذخیرہ کرنے سے پہلے JSON کے ذریعے واپسی کا سفر:
+ٹرانزیکشن کی سطح پر ٹائپ شدہ ڈرافٹ کا طریقہ برقرار رکھیں: یہ عین `NetworkId`، فیس کی ادائیگی کا انٹینٹ، اور دستخط سے پہلے تخمینہ لینے کا اصول محفوظ رکھتا ہے۔ `TransactionBuilder` کے براہِ راست استعمال کے لیے بھی یہی قدریں اور موجودہ تخمینے کی واضح جانچ درکار ہے، اس لیے یہ ایپلیکیشن کوڈ کے لیے مختصر راستہ نہیں۔
+
+تیار کردہ یا غیر شفاف انسٹرکشنز کو آزمائشی ڈیٹا کے طور پر محفوظ کرنے سے پہلے JSON میں بدل کر واپس لائیں:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## ٹرانزیکشن ورک فلو {#transaction-workflows}
+## ٹرانزیکشن کے ورک فلوز {#transaction-workflows}
 
-دستخط کرنے سے پہلے متعدد ہدایات بنانے والی ایپلی کیشنز کے لئے `TransactionDraft` کا استعمال کریں۔ ایک مسودہ آپ کو ٹرانزیکشن لیول کی ترتیبات جیسے `ttl_ms` ، `nonce`، اور میٹا ڈیٹا کو ایک ہی جگہ میں رکھنے دیتا ہے ، پھر ایک بار دستخط کریں:
+ایسی ایپلیکیشنز کے لیے `TransactionDraft` استعمال کریں جو دستخط سے پہلے کئی انسٹرکشنز بناتی ہیں۔ ڈرافٹ `ttl_ms`، `nonce` اور میٹا ڈیٹا جیسی ٹرانزیکشن کی سطح کی سیٹنگز ایک جگہ رکھنے دیتا ہے، اور پھر آپ ایک ہی بار دستخط کرتے ہیں:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -645,7 +781,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -661,7 +797,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-جائزہ لینے، آڈٹ کرنے یا بٹوے منتقل کرنے کے لئے ایک تعیناتی دستاویز برآمد کریں:
+جائزے، آڈٹ یا والیٹ کو منتقل کرنے کے لیے ڈیٹرمنسٹک مینی فیسٹ ایکسپورٹ کریں:
 
 ```python
 import json
@@ -677,7 +813,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-جب ٹارگٹ لین کو اس کی ضرورت ہو تو دستخط کرنے سے پہلے ایک لین پرائیویسی ثبوت منسلک کریں:
+جب ہدف لین تقاضا کرے تو دستخط سے پہلے لین کی رازداری کا ثبوت منسلک کریں:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -693,27 +829,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## استفسارات {#queries}
+## کوئریز {#queries}
 
-ٹائپ کردہ استفسار مددگار خام JSON لغات کی بجائے ڈیٹا کلاسز واپس کرتے ہیں۔ یہ شروع کرنے کا سب سے آسان طریقہ ہے کیونکہ SDK آپ کے لئے صفحہ بندی اور عام ریکارڈ فیلڈز کو تجزیہ کرتا ہے:
+مجموعے خام JSON ڈکشنریز کے بجائے ڈیٹا کلاسیں واپس کرتے ہیں۔ ہر ایک میں یہی میتھڈز ہوتے ہیں:
+
+| میتھڈ | نتیجہ |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | ایک صفحہ، `items` اور `next_cursor` کے ساتھ |
+| `iter(...)` | ہر مطابقت رکھنے والی سطر، صفحہ بہ صفحہ |
+| `rows(select=, aggregate=, ...)` | منتخب یا مجموعی فیلڈز والے JSON آبجیکٹس کا ایک صفحہ |
+| `count(filter)` | مطابقت رکھنے والی سطروں کی تعداد |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-جب Torii endpoint کے لیے ابھی typed wrapper دستیاب نہ ہو تو عمومی request helpers استعمال کریں:
+کلائنٹ میں یہ مجموعے ہیں: `accounts`، `domains`، `asset_definitions`، `nfts`، `rwas`، `transactions`، `repo_agreements`، `subscription_plans`، `subscriptions`، `contract_activity` اور `contract_events`۔ تاریخچے کے مجموعوں، جیسے `transactions`، کی ترتیب تازہ ترین سے قدیم ترین تک مقرر ہوتی ہے، اور وہ `sort` اور `include_total` کو رد کر دیتے ہیں۔
+
+جب Torii کے کسی اینڈ پوائنٹ کا ٹائپ شدہ ریپر موجود نہ ہو تو درخواست کے عمومی معاون فنکشنز استعمال کریں:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -723,49 +870,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-اکاؤنٹ انوینٹری ہیلپرز کو SDK کے نورمالائزر کی طرف سے قبول کردہ اکاؤنٹ شناخت کرنے کی ضرورت ہے۔ کینونیکل I105 اکاؤنٹ IDs یا آن چین عرفان کا استعمال کریں۔ اگر بلاک ایکسپلورر یا خام اینڈ پوائنٹ ID واپس کرتا ہے جو SDK مسترد کرتا ہے تو ، ان مددگاروں کو کال کرنے سے پہلے اسے ایک کینونیکل اکاؤنٹ ID میں حل کریں۔
+ہر اکاؤنٹ کے اپنے مجموعے ہوتے ہیں۔ کینونیکل I105 اکاؤنٹ آئی ڈی دیں:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
 
-## واقعات {#events}
+`client.asset_definitions.holders(definition_id)` ان اکاؤنٹس کی فہرست دیتا ہے جن کے پاس کوئی اثاثہ ہے۔
 
-اسٹریمنگ ہیلپرز ڈیفالٹ کے طور پر JSON پے لوڈ کو ڈیکوڈ کرتے ہیں۔ جب آپ کو SSE ایونٹ کا نام ، شناخت ، دوبارہ کوشش کرنے کی اشارہ اور خام پےلوڈ کی ضرورت ہو تو `with_metadata=True` کو پاس کریں۔ کینیکل `/v1/events/sse` فیڈ صرف براہ راست ہے: یہ کوئی ریپلے نہیں جاری کرتا ہے IDs اور کوئی ریپلی لاگ برقرار نہیں رکھتا ہے ، لہذا یہ مددگار کسی کرسر یا بازیافت دلیل کو ظاہر نہیں کرتے ہیں۔ ایک دوبارہ منسلک ایک نئی سبسکرپشن شروع کرتا ہے اور اس میں خلا ہوسکتا ہے۔ جب لیجر کی مکمل تاریخ کی ضرورت ہو تو `/v1/blocks/stream` کو معلوم اونچائی سے استعمال کریں۔ یہ مثالیں براہ راست واقعات کا انتظار کرتی ہیں ، لہذا انہیں کسی نوڈ کے خلاف چلائیں جہاں سلسلہ فعال اور فعال ہو۔
+## ایونٹس {#events}
+
+`stream_events` ہر ایونٹ کے لیے ایک ٹائپ شدہ ریکارڈ واپس کرتا ہے، جیسے `TransactionEvent`، `BlockEvent` یا `ProofVerifiedEvent`۔ دوسری قسمیں `GenericEvent` کی شکل میں آتی ہیں۔ جب آپ کو SSE ایونٹ کا نام، آئی ڈی، دوبارہ کوشش کا اشارہ اور خام پے لوڈ درکار ہو تو `with_metadata=True` دیں۔ کینونیکل `/v1/events/sse` فیڈ صرف لائیو ہے: یہ نہ ری پلے آئی ڈیز بھیجتی ہے نہ ری پلے لاگ محفوظ رکھتی ہے، اس لیے یہ معاون فنکشنز کرسر یا دوبارہ آغاز کا کوئی آرگیومنٹ نہیں دیتے۔ دوبارہ جڑنے سے نئی سبسکرپشن شروع ہوتی ہے اور درمیان میں خلا رہ سکتا ہے؛ جب لیجر کا مکمل تاریخچہ درکار ہو تو معلوم اونچائی سے `/v1/blocks/stream` استعمال کریں۔
+
+فلٹر میں یہ فیلڈز استعمال ہو سکتے ہیں: `tx_status`، `tx_hash`، `tx_block_height`، `tx_lane_id`، `tx_dataspace_id`، `block_status`، `block_height`، `proof_backend`، `proof_call_hash` اور `proof_envelope_hash`۔ ٹرگر ایونٹس کے لیے کوئی فلٹر نہیں۔ یہ مثالیں لائیو ایونٹس کا انتظار کرتی ہیں، اس لیے انہیں ایسے نوڈ پر چلائیں جہاں اسٹریم آن اور فعال ہو۔
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## چابیاں اور پتے {#keys-and-addresses}
+## کلیدیں اور ایڈریسز {#keys-and-addresses}
 
-SDK مقامی دستخط کرنے والے ہیلپرز کو ہر دستخط الگورتھم کے لئے ظاہر کرتا ہے جو مقامی توسیع میں مرتب کیا گیا ہے۔ یہ مددگار Taira پر کال نہیں کرتے ہیں ، لیکن انہیں مقامی توسیعی کی ضرورت ہوتی ہے:
+SDK نیٹو ایکسٹینشن میں کمپائل کیے گئے ہر دستخطی الگورتھم کے لیے مقامی دستخط کے معاون فنکشنز فراہم کرتا ہے۔ یہ معاون فنکشنز Taira کو کال نہیں کرتے، لیکن ان کے لیے نیٹو ایکسٹینشن درکار ہے:
 
 ```python
 from iroha_python import (
@@ -782,10 +929,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -795,7 +943,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-استعمال `supported_crypto_algorithms()` آپ کے پہیے کی حمایت کرتا ہے کیا دیکھنے کے لئے. عام معاونین canonical الگورتھم لیبلز کا استعمال کرتے ہیں اور Ed25519 کے لئے کام کرتے ہیں، secp256k1، ML-DSA, GOST, BLS, اور SM2 جب یہ الگورتھم درج ذیل میں مرتب کیے جاتے ہیں:
+`generate_keypair()`، `derive_keypair_from_seed()` اور `AccountAddress.from_account()` اس وقت تک ML-DSA-65 (`ml-dsa`) استعمال کرتے ہیں جب تک آپ کوئی اور الگورتھم نامزد نہ کریں۔ `draft.quote_and_sign()` اور `draft.sign()` صرف Ed25519 کلیدیں قبول کرتے ہیں۔
+
+یہ دیکھنے کے لیے کہ آپ کی ویل کیا سپورٹ کرتی ہے، `supported_crypto_algorithms()` استعمال کریں۔ عمومی معاون فنکشنز الگورتھم کے کینونیکل لیبلز استعمال کرتے ہیں اور Ed25519، secp256k1، ML-DSA، GOST، BLS اور SM2 کے لیے کام کرتے ہیں، بشرطیکہ یہ الگورتھمز کمپائل کیے گئے ہوں:
 
 ```python
 from iroha_python import (
@@ -851,9 +1001,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### چینی SM خفیہ کاری {#chinese-sm-cryptography}
+### چینی SM کرپٹوگرافی {#chinese-sm-cryptography}
 
-Python SDK عام SM2 ہیلپرز اور SM2 مخصوص سہولت کے مددگار دونوں کو بے نقاب کرتا ہے۔ ہدف نیٹ ورک کی طرف سے متوقع SM2 ممتاز شناخت کنندہ کا انتخاب کرنے کے لئے نوڈ صلاحیت اشتہار کا استعمال کریں:
+Python SDK عمومی SM2 معاون فنکشنز اور SM2 کے مخصوص سہولت والے معاون فنکشنز، دونوں فراہم کرتا ہے۔ SM2 کا وہ امتیازی آئیڈینٹیفائر منتخب کرنے کے لیے نوڈ کی صلاحیتوں کا اعلان استعمال کریں جس کی ہدف نیٹ ورک توقع کرتا ہے:
 
 ```python
 from iroha_python import (
@@ -890,7 +1040,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` آپ کو بتاتا ہے کہ آیا نوڈ اپنی موجودہ پالیسی میں SM فیملی الگورتھموں کو قبول کرتا ہے۔ اسی اشتہار میں SM ہیش پالیسی اور رفتار کی حیثیت شامل ہے ، جو اس بات کا فیصلہ کرنے کے لئے مفید ہے کہ آیا SM2 مخصوص بہاؤ کو قابل بنانا ہے یا نہیں۔
+`crypto.sm.enabled` بتاتا ہے کہ نوڈ اپنی موجودہ پالیسی میں SM خاندان کے الگورتھمز قبول کرتا ہے یا نہیں۔ اسی اعلان میں SM کی ہیش پالیسی اور ایکسلریشن کا اسٹیٹس بھی ہوتا ہے، جو یہ طے کرنے میں مفید ہے کہ SM2 کے مخصوص عمل فعال کیے جائیں یا نہیں:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -905,11 +1055,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-تصدیق شدہ صلاحیت کے بیس لوڈ کو تعینات نوڈ کے لئے مستند سمجھیں۔ SM2 سے دستخط شدہ ٹرانزیکشن پیش نہ کریں جب تک کہ `crypto.sm.enabled` درست نہیں ہے اور اشتہاری دستخط کی پالیسی میں اس کی اجازت ہے۔
+ڈیپلائے کیے گئے نوڈ کے لیے صلاحیتوں کے تصدیق شدہ پے لوڈ کو مستند سمجھیں۔ SM2 سے دستخط شدہ ٹرانزیکشن اس وقت تک جمع نہ کرائیں جب تک `crypto.sm.enabled` کی قدر true نہ ہو اور اعلان کردہ دستخطی پالیسی اسے قبول نہ کرے۔
 
-### GOST اور پوسٹ کوانٹم چابیاں {#gost-and-post-quantum-keys}
+### GOST اور پوسٹ کوانٹم کلیدیں {#gost-and-post-quantum-keys}
 
-GOST R 34.10-2012 پیرامیٹر سیٹوں اور ML-DSA (`ml-dsa`) پوسٹ کوانٹم دستخطوں کے لئے عمومی کریپٹو API کا استعمال کریں۔ ایک ہی کلیدی جوڑی آبجیکٹ دستخط ، تصدیق اور ملٹی ہیش برآمد کو سنبھالتا ہے۔:
+GOST R 34.10-2012 کے پیرامیٹر سیٹس اور ML-DSA (`ml-dsa`) پوسٹ کوانٹم دستخطوں کے لیے عمومی کرپٹو API استعمال کریں۔ کلیدی جوڑے کا وہی آبجیکٹ دستخط، تصدیق اور ملٹی ہیش ایکسپورٹ سنبھالتا ہے:
 
 ```python
 from iroha_python import (
@@ -927,19 +1077,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -949,10 +1096,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -964,16 +1109,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-گیٹ GOST اور نوڈ کی تصدیق شدہ، ٹائپ کردہ صلاحیت اشتہار پر پوسٹ کوانٹم بہاؤ:
+GOST اور پوسٹ کوانٹم کے عمل کو نوڈ کے صلاحیتوں کے تصدیق شدہ، ٹائپ شدہ اعلان سے مشروط کریں:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -983,27 +1127,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-اگر ایک نوڈ آپ کی ضرورت کے الگورتھم کو اشتہار نہیں دیتا ہے تو، صرف مقامی یا آف لائن ورک فلو کے لئے کلید کا استعمال کریں. اس الگورتھمز کے ساتھ دستخط شدہ ٹرانزیکشنز کو اس نوڈ میں جمع نہ کرو. پبلک Taira چیک کے دوران ، GOST اور ML-DSA SDK اپ اسٹریم Python لائبریری میں کریپٹو ہیلپرز کے طور پر دستیاب تھے لیکن ٹرانزیکشن دستخط کرنے کے لئے نوڈ کی طرف سے اشتہار نہیں دیا گیا تھا۔
+اگر نوڈ آپ کے مطلوبہ الگورتھم کا اعلان نہ کرے تو کلید کو صرف مقامی یا آف لائن کاموں کے لیے استعمال کریں۔ اس الگورتھم سے دستخط شدہ ٹرانزیکشنز اس نوڈ پر جمع نہ کرائیں۔
 
-## ترتیب سے واقف کلائنٹ تخلیق {#config-aware-client-creation}
+## کنفیگریشن کے مطابق کلائنٹ بنائیں {#config-aware-client-creation}
 
-`resolve_torii_client_config` کا استعمال کریں جب آپ کی درخواست فائل سے نوڈ ترتیبات پڑھتی ہے لیکن پھر بھی ماحول یا ٹیسٹ کے مخصوص اوورریڈز کی ضرورت ہوتی ہے۔
+جب آپ کی ایپلیکیشن نوڈ کی سیٹنگز کسی فائل سے پڑھتی ہو لیکن پھر بھی ماحول یا ٹیسٹ کے لیے مخصوص اووررائیڈز درکار ہوں تو `resolve_torii_client_config` استعمال کریں:
 
 ```python
 import json
@@ -1025,31 +1161,15 @@ client = create_torii_client(
 )
 ```
 
-## کگیموشا کی تیاری {#kagemusha-readiness}
+## سبسکرپشنز {#subscriptions}
 
-Python SDK اس کے عمومی Torii درخواست کی مدد سے موجودہ JSON تیاری کا راستہ پوچھ سکتا ہے:
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python ٹائپ شدہ Kagemusha بھرنے یا بازیابی آرکائیو بلڈرز کو بے نقاب نہیں کرتا ہے۔ کینیکل V4 آرکائیوز کی تعمیر کے لئے ٹائپ کردہ Swift یا JVM پرس کا استعمال کریں ، پھر ایک معاون Kagemusha Torii کلائنٹ کے ذریعہ ان کو جمع کروانا اور سروے کرنا۔
-
-## رکنیتیں {#subscriptions}
-
-`iroha_python.ToriiClient` کے ذریعہ استعمال کردہ مشترکہ Torii کلائنٹ سے سبسکرائب ریڈ اور ڈرافٹ بلڈر ورثے میں پائے جاتے ہیں۔ ہر تغیر جسم پر پابند کینونیکل اکاؤنٹ کی دستخط کے ساتھ قبول کیا جاتا ہے اور ایک غیر دستخط شدہ ٹرانزیکشن ڈرافٹ واپس کرتا ہے۔ Torii کبھی بھی نجی کلید کو قبول نہیں کرتا اور آپ کے لئے ڈرافٹ پیش نہیں کرتا۔
+سبسکرپشنز پڑھنے کے فنکشنز اور مسودہ بنانے والے بلڈرز اس مشترکہ Torii کلائنٹ سے آتے ہیں جسے `iroha_python.ToriiClient` استعمال کرتا ہے۔ ہر تبدیلی اکاؤنٹ کے ایسے کینونیکل دستخط سے قبول ہوتی ہے جو درخواست کی باڈی سے منسلک ہو، اور جواب میں بغیر دستخط کا مسودہ ملتا ہے۔ Torii نجی کلید کبھی قبول نہیں کرتا اور مسودہ آپ کی طرف سے جمع نہیں کراتا۔
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1068,7 +1188,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1076,7 +1196,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1085,40 +1205,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-متعلقہ اکاؤنٹ کے مقامی بٹوے میں ہر ایک عین مطابق پے لوڈ اور دستخط کا پیغام دیں، وہاں مطلوبہ کارروائی کی تصدیق کریں، دستخط شدہ لین دین کو اکٹھا کریں، اور اسے معمول کے ٹرانزیکشن پائپ لائن کے ذریعے بھیجیں۔ Python SDK تصدیق کرتا ہے کہ دستخط کرنے والا پیغام واپسی والے پے لوڈ کا کینونیکل ہیش ہے ، لیکن پرس دستخط سے پہلے ٹرانزیکشن کی ڈیکوڈنگ اور منظوری کے لئے ذمہ دار رہتی ہے۔
+پلان یا استعمال کے مسودے کے لیے عین پے لوڈ اور دستخط کا پیغام متعلقہ اکاؤنٹ کے مقامی والیٹ کو دیں، وہاں مطلوبہ آپریشن کی تصدیق کریں، دستخط شدہ ٹرانزیکشن تیار کریں، اور اسے ٹرانزیکشن کی عام پائپ لائن سے جمع کرائیں۔ Python SDK جانچتا ہے کہ دستخط کا پیغام واپس آنے والے پے لوڈ کا کینونیکل ہیش ہے، مگر دستخط سے پہلے ٹرانزیکشن کو ڈیکوڈ اور منظور کرنا والیٹ ہی کی ذمہ داری ہے۔ Python SDK میں دوسرے مسودوں کی `tx_instructions` کو ٹرانزیکشن میں شامل کرنے کا کوئی معاون فنکشن نہیں۔
 
-## رابطہ کریں {#connect}
+## Connect {#connect-1}
 
-مقامی طور پر URIs کنیکٹ بنائیں اور تجزیہ کریں۔ ایک کنیکٹ شناخت SID کو عین مطابق `NetworkId` ، ایپ پبلک کلید ، اور نونس سے جوڑتی ہے۔
+Connect URI مقامی طور پر بنائیں اور پارس کریں۔ Connect شناخت SID کو عین `NetworkId`، ایپ کی عوامی کلید اور نانس سے منسلک کرتی ہے:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1135,7 +1261,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-اس عین پیش نظارہ کو صرف اس وقت رجسٹر کریں جب ہدف نوڈ کنیکٹ کو بے نقاب کرتا ہے۔ سیشن تخلیق میں چار کردار مخصوص حاملہ ٹوکن واپس آتے ہیں۔ ہر سیشن کی حیثیت کے راستے میں مینجمنٹ ٹوکن کی ضرورت ہوتی ہے؛ مجموعی حیثیت آپریٹر کا راستہ ہے.
+عین اسی پریویو کو صرف تب رجسٹر کریں جب ہدف نوڈ Connect فراہم کرتا ہو۔ سیشن بنانے پر چار بیئرر ٹوکنز واپس آتے ہیں، ہر ایک اپنے کردار کے لیے مخصوص۔ ہر سیشن کے اسٹیٹس روٹ کے لیے انتظامی ٹوکن درکار ہے؛ مجموعی اسٹیٹس آپریٹر روٹ ہے۔
 
 ```python
 from iroha_python import (
@@ -1193,37 +1319,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-اسٹیٹ سیشن کے ساتھ پوسٹ منظوری کے پیغامات کو خفیہ کریں:
+والیٹ `ConnectControlApprove` فریم سے جواب دیتا ہے، جس میں ML-KEM-768 سائفر ٹیکسٹ ہوتا ہے۔ پہلے والیٹ کے دستخط کی تصدیق کریں۔ پھر پیش منظر کی نجی کلید سے سیشن کی کلیدیں حاصل کریں، اور حالت رکھنے والے سیشن سے پیغامات انکرپٹ کریں:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## گورننس، رن ٹائم، اور ایڈمن سرفیس {#governance-runtime-and-admin-surfaces}
+## گورننس، رن ٹائم اور ایڈمن کے انٹرفیس {#governance-runtime-and-admin-surfaces}
 
-گورننس کی تلاوتیں اکاؤنٹ سے تصدیق شدہ ہیں۔ [ شیئرڈ سیٹ اپ](#shared-setup) سے اتھارٹی اور کلیدی جوڑی کا استعمال کرتے ہوئے ، ہر مددگار کال کو Taira کے عین مطابق جینیس سے اخذ کردہ `NetworkId` پر منسلک کریں:
+گورننس کی ریڈز کے لیے اکاؤنٹ کی توثیقِ شناخت درکار ہے۔ [مشترکہ سیٹ اپ](#shared-setup) کے مجاز اکاؤنٹ اور کلیدی جوڑے کے ساتھ ہر معاون کال کو Taira کے جینیسس سے اخذ کردہ عین `NetworkId` سے منسلک کریں:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1251,7 +1395,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-آپریٹر کی تلاوت کے لئے علیحدہ کلائنٹ بنائیں۔ رن ٹائم میں اجازت نامہ درج کردہ آپریٹر کلید کو لوڈ کریں اور اسے Taira کے عین مطابق `NetworkId` پر باندھ دیں؛ حاملہ ٹوکنز اور `x-api-token` اس دستخط کی جگہ نہیں لیتے:
+آپریٹر کی ریڈز کے لیے الگ کلائنٹ بنائیں۔ اجازت یافتہ فہرست میں شامل آپریٹر کلید چلنے کے وقت لوڈ کریں اور اسے Taira کے عین `NetworkId` سے منسلک کریں؛ بیئرر ٹوکنز اور `x-api-token` اس دستخط کا متبادل نہیں:
 
 ```python
 import os
@@ -1270,9 +1414,19 @@ operator_client = create_torii_client(
 )
 ```
 
-رن ٹائم اپ گریڈ روٹس آپریٹر کی طرف سے تصدیق شدہ ہدایات کے بلڈر ہیں۔ ایک کامیاب تجویز ، چالو یا منسوخ جواب کی واپسی `tx_instructions`؛ یہ اپ گریڈ کو نافذ نہیں کرتا ہے۔ عام طور پر دستخط شدہ لین دین اور گورننس راستے کے ذریعے اس بنڈل کو جمع کروانا۔ پنڈ Python طریقوں `propose_runtime_upgrade`، `activate_runtime_upgrade`، اور `cancel_runtime_upgrade` فی الحال کلائنٹ کی `OperatorSigningContext` کا اطلاق کرنے کے بجائے سادہ درخواستیں جاری کرتے ہیں، لہذا یہ سبق انہیں کام کرنے والے آپریٹر بہاؤ کے طور پر پیش نہیں کرتا ہے.
+رن ٹائم اپ گریڈ کے روٹس آپریٹر کلائنٹ استعمال کرتے ہیں۔ یہ گورننس کی اس تجویز کا مسودہ بناتے ہیں جو تبدیلیوں کے کسی سیٹ کو شیڈول یا منسوخ کرتی ہے، اور چین پر کچھ نہیں بدلتے:
 
-## حیثیت، اتفاق رائے، اور نیٹ ورک ٹیلی میٹری {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` اور `cancel_runtime_upgrade_typed(change_set_id)` تجویز کی انسٹرکشن `tx_instructions` میں واپس کرتے ہیں۔ اسے دستخط شدہ ٹرانزیکشن اور گورننس کے عام راستے سے جمع کرائیں۔ ویلیڈیٹر آپریٹر `attest_runtime_upgrade_typed(change_set_id)` کال کر کے نوڈ کا دستخط شدہ بیان حاصل کر سکتا ہے کہ اس کی ریلیز اس تبدیلی کو سپورٹ کرتی ہے۔
+
+## اسٹیٹس، اتفاقِ رائے اور نیٹ ورک ٹیلی میٹری {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1281,8 +1435,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1297,33 +1450,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS،UAID، اور Kaigi مدد کرنے والے {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS، UAID اور Kaigi کے معاون فنکشنز {#sorafs-uaid-and-kaigi-helpers}
 
-یہ مددگار دستیاب ہیں جب ہدف نوڈ متعلقہ Nexus/SORA اختتامی پوائنٹس کو بے نقاب کرتا ہے۔ خالی فہرستوں کو ایک درست جواب کے طور پر علاج کریں: عوامی Taira میں نمونہ مانیٹر یا UAID کے لئے ڈیٹا کے بغیر روٹ فعال ہوسکتی ہے.
+یہ معاون فنکشنز تب دستیاب ہوتے ہیں جب ہدف نوڈ متعلقہ Nexus/SORA اینڈ پوائنٹس فراہم کرتا ہو۔ خالی فہرستوں کو درست جواب سمجھیں: ممکن ہے کہ عوامی Taira پر روٹ فعال ہو لیکن نمونے کے مینی فیسٹ یا UAID کے لیے کوئی ڈیٹا نہ ہو۔
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC اور GPU مددگار {#norito-rpc-and-gpu-helpers}
+## Norito RPC اور GPU کے معاون فنکشنز {#norito-rpc-and-gpu-helpers}
 
-`NoritoRpcClient` کا استعمال کریں جب آپ کے پاس پہلے سے ہی Norito بائٹس ہوں اور آپ کو بائنری Torii اختتام پوائنٹ پر کال کرنے کی ضرورت ہو۔ مثال میں پچھلے ٹرانزیکشن ٹیمپلیٹ سے دستخط شدہ لفافہ کی ضرورت ہے۔:
+جب آپ کے پاس Norito بائٹس پہلے سے موجود ہوں اور Torii کے کسی بائنری اینڈ پوائنٹ کو کال کرنا ہو تو `NoritoRpcClient` استعمال کریں۔ اس مثال کے لیے ٹرانزیکشن کے کسی پچھلے ٹیمپلیٹ کا دستخط شدہ اینویلپ درکار ہے:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1337,7 +1489,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA ہیلپرز `None` واپس کرتے ہیں جب بیک اینڈ دستیاب نہیں ہوتا ہے، لہذا ایپلی کیشنز اسکالر نفاذ میں واپس جا سکتے ہیں:
+جب بیک اینڈ دستیاب نہ ہو تو CUDA کے معاون فنکشنز `None` واپس کرتے ہیں، تاکہ ایپلیکیشنز متبادل کے طور پر اسکیلر امپلیمنٹیشنز استعمال کر سکیں:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1348,23 +1500,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## موجودہ کوریج {#current-coverage}
+## موجودہ سپورٹ {#current-coverage}
 
-Python SDK میں پہلے سے ہی اس کے لئے مددگار شامل ہیں:
+Python SDK میں ان کاموں کے معاون فنکشنز شامل ہیں:
 
-- Torii جمع کرانے، حالت، استفسار اور ایڈمن فلو
-- عام ISI اور ڈومین مخصوص توسیع کے لئے ٹائپ کردہ ہدایات کی تعمیر
-- ٹرانزیکشن کے مسودے، دستاویزات، دستخط اور دستخط شدہ ٹرانزیکشن envelope workflows
-- لائیو ایونٹ سٹریمز اور ٹائپ کردہ فلٹرز۔ مصروف بلاک اسٹریمز مکمل تاریخ فراہم کرتے ہیں۔
-- عام Kagemusha تیاری تک رسائی اور Torii سبسکرائب معاونین؛ ٹائپ اپ اور ریڈیمنٹ بلڈرز کو بے نقاب نہیں کیا جاتا ہے
-- اکاؤنٹ ایڈریس، تمام الگورتھم دستخط کرنے کے مددگاروں، کثیر ہیش دورے، SM2, GOST, ML-DSA, BLS, اور خفیہ کلیدی ہینڈلنگ
-- URIs سے رابطہ کریں، سیشنز، فریم، خفیہ کاری کے مددگار اور رجسٹری ایڈمن
-- گورننس، runtime upgrade، Sumeragi، node administration، SoraFS، UAID اور Kaigi کی endpoint software تہیں، جہاں node یہ خصوصیات مہیا کرتا ہو
+- Torii میں جمع کرانے، اسٹیٹس، کوئری اور ایڈمن کے عمل
+- عام ISI اور مخصوص شعبوں کی توسیعات کے لیے ٹائپ شدہ انسٹرکشن بلڈرز
+- ٹرانزیکشن کے ڈرافٹس، مینی فیسٹس، دستخط، اور دستخط شدہ ٹرانزیکشن اینویلپ کے ورک فلوز
+- لائیو ایونٹ اسٹریمز اور ٹائپ شدہ فلٹرز؛ کمٹ شدہ بلاکس کی اسٹریمز مکمل تاریخچہ فراہم کرتی ہیں
+- سبسکرپشنز پڑھنا اور سبسکرپشن کے بغیر دستخط والے مسودے
+- نجی اور ٹائپ شدہ Kaigi کالز کے بلڈرز؛ [Kaigi](/ur/guide/tutorials/kaigi.md) دیکھیں
+- اکاؤنٹ ایڈریس، تمام الگورتھمز کے دستخط کے معاون فنکشنز، ملٹی ہیش میں بدلنا اور واپس لانا، SM2، GOST، ML-DSA، BLS، اور رازدارانہ کلیدوں کی ہینڈلنگ
+- Connect URI، سیشنز، فریمز، انکرپشن کے معاون فنکشنز، اور رجسٹری کا انتظام
+- گورننس، رن ٹائم اپ گریڈ، Sumeragi، نوڈ ایڈمن، SoraFS، UAID اور Kaigi اینڈ پوائنٹس کے ریپرز، جہاں نوڈ یہ فیچرز فراہم کرتا ہو
 
-## اپ اسٹریم ریفرنسز {#upstream-references}
+اس میں Kagemusha آف لائن کیش والیٹ نہیں، مارکیٹ پلیس یا گمنام ایسکرو کے بلڈرز نہیں، اور ایسا کوئی معاون فنکشن نہیں جو Ed25519 کے علاوہ کسی کلید سے تخمینہ لے کر دستخط کرے۔
+
+## اپ اسٹریم حوالہ جات {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-ان فائلوں کے لئے سچائی کا ذریعہ ہیں Python سطح میں pinned کام کی جگہ نظر ثانی.
+پن شدہ ورک اسپیس ریویژن میں Python انٹرفیس کے لیے یہی فائلیں مستند ماخذ ہیں۔

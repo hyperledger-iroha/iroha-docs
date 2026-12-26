@@ -1,45 +1,52 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Hot Reload Iroha em um Contêiner Docker {#hot-reload-iroha-in-a-docker-container}
+# Recarregar o Iroha a quente em um contêiner Docker {#hot-reload-iroha-in-a-docker-container}
 
-Use o recarregamento a quente apenas para depuração local. Para desenvolvimento local normal, prefira reconstruir a imagem ou reiniciar a pilha Docker Compose gerada a partir de um novo pacote Kagami.
+Use a recarga a quente somente para depuração local. No desenvolvimento local normal, prefira recompilar a imagem ou reiniciar a stack do Docker Compose gerada a partir de um pacote novo do Kagami.
 
-## Substituir o binário do par de rede {#replace-the-peer-binary}
+## Substituir o binário do nó {#replace-the-peer-binary}
 
-Construa um binário de daemon compatível com Linux a partir do espaço de trabalho upstream:
+Compile um binário do daemon para Linux a partir do workspace upstream. O alvo deve corresponder ao tipo de CPU e à biblioteca C da imagem, por exemplo:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Copie-o para um contêiner de par de rede em execução e, em seguida, reinicie esse contêiner:
+Copie-o para o contêiner de um nó em execução e depois reinicie esse contêiner:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-Use `docker ps` para confirmar o nome do contêiner. Na pilha gerada, os contêineres pares de rede são definidos por `./docker-compose.yml`.
+Todos os nós devem executar a mesma revisão do Iroha. Nós com um protocolo ou uma política de execução diferente se recusam a se conectar entre si.
 
-## Recomprometer o gênesis da blockchain em uma Rede Descartável {#recommit-genesis-in-a-disposable-network}
+Use `docker ps` para confirmar o nome do contêiner. Na stack gerada, os contêineres dos nós são definidos por `./docker-compose.yml`.
 
-Um par de rede realiza o gênesis da blockchain apenas quando seu armazenamento está vazio. Para uma rede descartável Docker, pare a stack, remova o estado gerado, regenere ou substitua o pacote de gênesis da blockchain assinado e inicie novamente:
+## Confirmar novamente o gênesis em uma rede descartável {#recommit-genesis-in-a-disposable-network}
+
+Um nó só confirma o gênesis quando seu armazenamento está vazio. Em uma rede Docker descartável, pare a stack, apague o pacote antigo com seu estado, gere um novo pacote e inicie novamente:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-Não substitua a gênese de uma rede cujo estado precise ser preservado.
+Isso apaga o livro-razão da rede antiga. Mantenha o arquivo do Compose fora do diretório do pacote, como mostrado. `kagami docker` aceita somente validadores BLS-normal, que são o padrão de `localnet generate`.
 
-## Usar Configuração Personalizada {#use-custom-configuration}
+Não substitua o gênesis em uma rede cujo estado precisa ser preservado.
 
-A configuração atual do par de rede usa TOML. Faça uma montagem vinculada ou copie os arquivos gerados `config.toml`, `genesis.signed.nrt` e os arquivos de chave relacionados para os caminhos do contêiner esperados pela imagem; depois, reinicie o par. Mantenha os arquivos gerados juntos: misturar arquivos de execuções distintas do Kagami pode causar falhas de desserialização ou de consenso.
+## Usar uma configuração personalizada {#use-custom-configuration}
+
+A configuração do nó usa TOML. O pacote gerado tem um arquivo por nó, de `peer0.toml` a `peer3.toml`. O arquivo do Compose incorpora cada um deles, junto com seu hash, e monta as chaves e o estado do nó a partir de `./localnet/nodes/`.
+
+Para alterar uma configuração, edite o arquivo do nó em `./localnet`, execute `kagami docker` novamente com `--force` e reinicie a stack. Não edite a cópia dentro de um contêiner. Mantenha juntos os arquivos gerados: um nó recusa uma configuração que não corresponda ao seu gênesis assinado.

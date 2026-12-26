@@ -1,128 +1,231 @@
 ---
 translation_locale: am
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# መጠይቆች {#queries}
+# የንባብ ጥያቄዎች {#queries}
 
-Iroha መጠይቆች የብሎክቼይን መዝገብ ሁኔታን ሳይቀይሩ ያነባሉ። አሁን ያለው የውሂብ ሞዴል ሁለት ዋና ዋና የመጠይቅ ዓይነቶችን ያቀርባል -
+የIroha የንባብ ጥያቄዎች የመዝገቡን ሁኔታ ሳይቀይሩ ያነባሉ። የአሁኑ የውሂብ ሞዴል ሁለት ዋና ዋና የንባብ ጥያቄ ዓይነቶችን ያቀርባል፦
 
-- ነጠላ ጥያቄዎች፣ አንድ እቃ ወይም አንድ ዋጋ የሚመልሱ
-- ሊደጋገሙ የሚችሉ መጠይቆች፣ ዥረት ወይም ስብስብ የሚመልሱ እና የመጠይቁ አይነት ከሚደግፈው ከማጣራት፣ ከመደርደር፣ ከትንበያ እና ከገጽ ጋር ሊጣመሩ ይችላሉ።
+- **ነጠላ የንባብ ጥያቄዎች** አንድ ኦብጀክት ወይም አንድ እሴት ይመልሳሉ
+- **ውጤታቸውን በየተራ ማንበብ የሚቻልባቸው የንባብ ጥያቄዎች** ዥረት ወይም ስብስብ ይመልሳሉ። የጥያቄው ዓይነት የሚደግፍ ከሆነ ውጤቶችን ከማጣራት፣ ከመደርደር፣ የሚታዩ መስኮችን ከመምረጥና በገጽ ከመከፋፈል ጋር ማጣመር ይቻላል
 
-የመጠይቅ ውሂብ መያዣዎችን በእጅ ከመገንባት ይልቅ SDK የተተየቡ ግንበኞችን ወይም CLI ን ይጠቀሙ። ከታች ያሉት ስሞች በ`iroha_data_model::query` የተጋለጡ ወቅታዊ የመጠይቅ ዓይነቶች ናቸው።
+የንባብ ጥያቄ መልእክት መያዣዎችን በእጅ ከመገንባት ይልቅ የውሂብ ዓይነታቸው የተወሰነላቸውን የSDK ገንቢ ተግባራት ወይም CLI ይጠቀሙ። ከታች የተዘረዘሩት ስሞች `iroha_data_model::query` በአሁኑ ጊዜ የሚያቀርባቸው የንባብ ጥያቄ ዓይነቶች ናቸው።
 
-## የሶፍትዌር ማስፈጸሚያ አካባቢ እና ውቅር {#runtime-and-configuration}
+## የንባብ ጥያቄ ማስኬድ የሚችለው ማን ነው? {#who-can-run-a-query}
 
-|መጠይቅ|ዓላማ|
+በንባብ ጥያቄ ላይ የሚፈርመው የተመዘገበ መለያ ነው። አስፈጻሚው ያ መለያ ምን ለማንበብ ፈቃድ እንዳለው ይፈትሻል። ነባሪውን አስፈጻሚ ሲጠቀሙ በእያንዳንዱ ሰንጠረዥ ያለው **የመዳረሻ ፈቃድ** ዓምድ እነዚህን እሴቶች ይይዛል፦
+
+| መዳረሻ ፈቃድ | የንባብ ጥያቄውን ማስኬድ የሚችለው |
 | --- | --- |
-|`FindAbiVersion`|አስፈፃሚውን ABI ስሪት ይመልሱ።|
-|`FindExecutorDataModel`|የአስፈፃሚውን የውሂብ-ሞዴል መግለጫ ይመልሱ።|
-|`FindParameters`|በሰንሰለት አስፈፃሚ ውቅር መለኪያዎችን ይመልሱ።|
+| ማንኛውም መለያ | ማንኛውም የተመዘገበ መለያ። |
+| ጥያቄው የሚመለከተው መለያ | የንባብ ጥያቄው የሚመለከተው መለያ፣ ለዚያ መለያ `CanReadAccountData` የያዘ መለያ ወይም `CanReadAllLedgerData` የያዘ መለያ። |
+| ለመላው መዝገብ | `CanReadAllLedgerData` የያዘ መለያ። |
 
-## መለያዎች እና ፈቃዶች {#accounts-and-permissions}
+ሌሎች እሴቶች የሚያስፈልገውን መለያ ወይም [የፈቃድ ቶከን](/am/reference/permissions.md) በስም ይለያሉ። `CanReadAllLedgerData` መስጠት የሚቻለው በጀነሲስ ብሎክ ውስጥ ብቻ ስለሆነ አውታረ መረቡን ከማስጀመርዎ በፊት ቶከኑን የሚይዙ መለያዎችን ይምረጡ።
 
-|መጠይቅ|ዓላማ|
+## ራንታይምና ውቅር {#runtime-and-configuration}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindAbiVersion` | የአስፈጻሚውን ABI ስሪት መመለስ። | ማንኛውም መለያ |
+| `FindExecutorDataModel` | የአስፈጻሚውን የውሂብ ሞዴል መግለጫ መመለስ። | ማንኛውም መለያ |
+| `FindParameters` | በሰንሰለቱ ላይ ያሉትን የአስፈጻሚውን የውቅር ግቤቶች መመለስ። | ማንኛውም መለያ |
+
+## መለያዎችና ፈቃዶች {#accounts-and-permissions}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindAccountById` | በመደበኛ የመለያ ID አንድ መለያ መፈለግ። | ጥያቄው የሚመለከተው መለያ |
+| `FindAccountController` | መለያን የሚቆጣጠረውን ቁልፍ ወይም ባለብዙ ፊርማ ፖሊሲ መመለስ። | ጥያቄው የሚመለከተው መለያ |
+| `FindAccountByAlias` | ተለዋጭ ስም የሚጠቁምበትን መለያ መለየት። | `CanResolveAccountAlias` |
+| `FindAccounts` | የተመዘገቡ መለያዎችን መዘርዘር። | ለመላው መዝገብ |
+| `FindAccountIds` | የተመዘገቡ መለያዎችን ID መዘርዘር። | ለመላው መዝገብ |
+| `FindAccountsWithAsset` | በተጠቀሰው የንብረት ዓይነት መግለጫ ሥር ንብረት የያዙ መለያዎችን መዘርዘር። | ለመላው መዝገብ |
+| `FindAliasesByAccountId` | ከመለያ ጋር የተገናኙ ተለዋጭ ስሞችን መዘርዘር። | ጥያቄው የሚመለከተው መለያ እና `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | የተለዋጭ ስሙን መለያ መልሶ የማግኘት ፖሊሲ መፈለግ። | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | የተለዋጭ ስሙን መለያ መልሶ የማግኘት ጥያቄ መፈለግ። | `CanResolveAccountAlias` |
+| `FindRoles` | ሚናዎችን መዘርዘር። | ለመላው መዝገብ |
+| `FindRoleIds` | የሚና ID መዘርዘር። | ለመላው መዝገብ |
+| `FindRolesByAccountId` | ለመለያ የተሰጡ ሚናዎችን መዘርዘር። | ጥያቄው የሚመለከተው መለያ |
+| `FindPermissionsByAccountId` | ለመለያ የተሰጡ ፈቃዶችን መዘርዘር። | ጥያቄው የሚመለከተው መለያ |
+
+## ጎራዎችና አቻዎች {#domains-and-peers}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindDomainById` | በ`DomainId` አንድ ጎራ መፈለግ። | ማንኛውም መለያ |
+| `FindDomains` | የተመዘገቡ ጎራዎችን መዘርዘር። | ማንኛውም መለያ |
+| `FindDomainsByAccountId` | አንድ መለያ ባለቤት የሆነባቸውን ጎራዎች መዘርዘር። | ጥያቄው የሚመለከተው መለያ |
+| `FindDomainEndorsements` | የጎራ ድጋፍ ማረጋገጫ መዝገቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindDomainEndorsementPolicy` | የጎራ ድጋፍ ማረጋገጫ ፖሊሲን መመለስ። | ማንኛውም መለያ |
+| `FindDomainCommittee` | የጎራውን ኮሚቴ መመለስ። | ማንኛውም መለያ |
+| `FindPeers` | በመዝገቡ የሚታወቁ የታመኑ አቻዎችን መዘርዘር። | ለመላው መዝገብ |
+
+## ንብረቶች፣ NFT እና RWA {#assets-nfts-and-rwas}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindAssets` | የንብረት ቀሪ ሒሳቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindAssetDefinitions` | የንብረት ዓይነት መግለጫዎችን መዘርዘር። | ለመላው መዝገብ |
+| `FindAssetsByAccountId` | በአንድ መለያ የተያዙ ንብረቶችን መዘርዘር። | ጥያቄው የሚመለከተው መለያ |
+| `FindAssetById` | በ`AssetId` አንድ የንብረት ቀሪ ሒሳብ መፈለግ። | ጥያቄው የሚመለከተው መለያ (ንብረቱን የያዘው) |
+| `FindAssetDefinitionById` | በID አንድ የንብረት ዓይነት መግለጫ መፈለግ። | ማንኛውም መለያ |
+| `FindAssetDefinitionDirectHome` | የንብረት ዓይነት መግለጫው ቀጥተኛ ባለቤት የሆነውን የውሂብ ቦታ መፈለግ። | ማንኛውም መለያ |
+| `FindNfts` | NFT መዘርዘር። | ለመላው መዝገብ |
+| `FindNftById` | በID አንድ NFT መፈለግ። | ለመላው መዝገብ |
+| `FindNftsByAccountId` | አንድ መለያ ባለቤት የሆነባቸውን NFT መዘርዘር። | ጥያቄው የሚመለከተው መለያ |
+| `FindNftSaleOfferById` | አንድ የNFT ሽያጭ አቅርቦት መፈለግ። | ለመላው መዝገብ |
+| `FindRwas` | በአንድ ላይ እንዲያዙ የተመዘገቡ የገሃዱ ዓለም ንብረት መጠኖችን መዘርዘር። | ለመላው መዝገብ |
+
+እነዚህ የንባብ ጥያቄዎች የንብረት ባለቤት ከንብረት ዓይነት መግለጫ ጋር ሊያያዛቸው የሚችላቸውን የማንነትና የተቋም መዝገቦች ያነባሉ፦
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | ለእያንዳንዱ ሰው የሚተገበሩ የንብረቱን ፖሊሲዎች መዘርዘር ወይም አንዱን መምረጥ። | የመግለጫው ባለቤት |
+| `FindAssetUidEnrollmentV1` | ንብረቱን ለያዙ ሁሉ ምዝገባ ግዴታ መሆን አለመሆኑን ማሳየት። | የመግለጫው ባለቤት |
+| `FindAssetFiContextV1` | ከንብረቱ ጋር የተያያዘውን የፋይናንስ ተቋም አውድ መመለስ። | የመግለጫው ባለቤት |
+| `FindAssetFiLinkV1` | ለአንድ ንብረት የኪስ ቦርሳው የተገናኘበትን ተቋም መመለስ። | የመግለጫው ባለቤት ወይም የኪስ ቦርሳው |
+| `FindAssetFiTransferReceiptV1` | አንድ የተቋም የማስተላለፊያ ደረሰኝ መፈለግ። | የመግለጫው ባለቤት ወይም የኪስ ቦርሳው |
+
+## የፋይናንስ መሣሪያዎች {#financial-instruments}
+
+እነዚህን መዝገቦች የሚፈጥሩትን ትእዛዞች ለማየት [የፋይናንስ መሣሪያዎችን](/am/blockchain/financial-instruments.md) ይመልከቱ።
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindBonds` | የብድር ሰነዶችን መዘርዘር። | ለመላው መዝገብ |
+| `FindBondById` | አንድ የብድር ሰነድ መፈለግ። | ለመላው መዝገብ |
+| `FindRepoAgreements` | መልሶ የመግዛት ስምምነቶችን መዘርዘር። | ለመላው መዝገብ |
+| `FindSettlementReceiptById` | የተጠናቀቀ አንድ የሒሳብ ማወራረጃ ክዋኔ ደረሰኝ መፈለግ። | ጥያቄው የሚመለከተው መለያ (በሒሳብ ማወራረጃው ID ውስጥ የተጠቀሰው) |
+| `FindFxCorridorPolicyRegistry` | በሁለት ምንዛሬዎች መካከል ያሉ የFX ክፍያ መስመሮችን ፖሊሲዎች በሙሉ መመለስ። | ለመላው መዝገብ |
+| `FindFxCorridorPolicyById` | በሁለት ምንዛሬዎች መካከል ላለ የFX ክፍያ መስመር አንድ ፖሊሲ መፈለግ። | ለመላው መዝገብ |
+
+## የኤስክሮና የማስረጃ መዝገቦች {#escrow-and-proof-records}
+
+የኤስክሮ የንባብ ጥያቄዎች [በአብሮገነብ የንብረት ኤስክሮ ISI](/am/blockchain/escrow.md) የተፈጠሩ መዝገቦችን ይፈትሻሉ። እነዚህም የገበያ ቦታ ኤስክሮዎችን፣ አጠቃላይ የንብረት መቆለፊያዎችንና በቅድመ ሁኔታ የተገደቡ ኤስክሮዎችን ያካትታሉ።
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindAssetEscrows` | የንብረት ኤስክሮ መዝገቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindAssetEscrowById` | በID አንድ የንብረት ኤስክሮ መፈለግ። | ለመላው መዝገብ |
+| `FindAssetEscrowsBySeller` | የንብረት ኤስክሮዎችን በሻጭ መዘርዘር። | ጥያቄው የሚመለከተው መለያ (ሻጩ) |
+| `FindAssetEscrowsByBuyer` | የንብረት ኤስክሮዎችን በገዢ መዘርዘር። | ጥያቄው የሚመለከተው መለያ (ገዢው) |
+| `FindAssetEscrowsByStatus` | የንብረት ኤስክሮዎችን በሁኔታ መዘርዘር። | ለመላው መዝገብ |
+| `FindAssetEscrowsByAssetDefinitionV1` | የአንድ የንብረት ዓይነት መግለጫ ኤስክሮዎችን በሙሉ መዘርዘር። | የመግለጫው ባለቤት |
+| `FindProofRecordById` | በID አንድ የማስረጃ መዝገብ መፈለግ። | ለመላው መዝገብ |
+| `FindProofRecords` | የማስረጃ መዝገቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindProofRecordsByBackend` | ከአንድ የማስረጃ የውስጥ ሥርዓት ጋር የተያያዙ የማስረጃ መዝገቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindProofRecordsByStatus` | የማስረጃ መዝገቦችን በሁኔታ መዘርዘር። | ለመላው መዝገብ |
+| `FindExecutionProofVerificationById` | የተረጋገጠ አንድ የአፈጻጸም ማስረጃ ደረሰኝ መፈለግ። | ማንኛውም መለያ |
+
+## Nexus፣ የውሂብ ተገኝነትና ጥቅሎች {#nexus-data-availability-and-packages}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | የአገልግሎት ክፍያውን የሚሸፍኑ መለያዎችን ፕሮግራሞች መዘርዘር። | ለመላው መዝገብ |
+| `FindFeeSponsorProgramIds` | የአገልግሎት ክፍያውን የሚሸፍኑ መለያዎች የፕሮግራም ID መዘርዘር። | ለመላው መዝገብ |
+| `FindFeeSponsorProgramById` | አንድ መለያ የአገልግሎት ክፍያን የሚሸፍንበትን አንድ ፕሮግራም መፈለግ። | ጥያቄው የሚመለከተው መለያ (ክፍያውን የሚሸፍነው) |
+| `FindFeeSponsorProgramsBySponsor` | አንድ መለያ ክፍያ የሚሸፍንባቸውን ፕሮግራሞች መዘርዘር። | ጥያቄው የሚመለከተው መለያ (ክፍያውን የሚሸፍነው) |
+| `FindDataspaceNameOwnerById` | የውሂብ ቦታ ስም ባለቤትን መለየት። | ማንኛውም መለያ |
+| `FindDaPinIntentByTicket` | የውሂብ ተገኝነትን ለማረጋገጥ ውሂቡን የማቆየት ዕቅድን በትኬት መፈለግ። | ለመላው መዝገብ |
+| `FindDaPinIntentByManifest` | ውሂብን የማቆየት ዕቅድን በገላጭ ፋይል ማጣቀሻ መፈለግ። | ለመላው መዝገብ |
+| `FindDaPinIntentByAlias` | ውሂብን የማቆየት ዕቅድን በተለዋጭ ስም መፈለግ። | ለመላው መዝገብ |
+| `FindDaPinIntentByLaneEpochSequence` | ውሂብን የማቆየት ዕቅድን በመስመር፣ በዘመንና በቅደም ተከተል መፈለግ። | ለመላው መዝገብ |
+| `FindMusubiExactPackageV1` | የተጠቀሰውን አንድ ጥቅል መዝገብና ወቅታዊ ክለሳዎቹን ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiExactReleaseV1` | ለተጠቀሰው አንድ ልቀት የተዘጋጀውን የአንድ ጊዜ ሁኔታ ቅጂ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiProviderBundleAttestationV1` | አንድ አቅራቢ ለማህደር ጥቅል የሰጠውን ምስክርነት ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiResolverIndexV1` | የመጨረሻ ውሳኔ ያገኘውን የስም መፍቻ ጠቋሚ በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiVersionsV1` | የአንድ ጥቅል የመጨረሻ ውሳኔ ያገኙ ስሪቶችን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiMaintainersV1` | ተቀባይነት ያገኙ የጥገና ኃላፊዎችንና ምላሽ የሚጠብቁ ግብዣዎችን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiArchiveLocationsV1` | ለአንድ ማህደር የመጨረሻ ውሳኔ ያገኙ የSoraFS መገኛዎችን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiArchiveRetentionV1` | የማህደር ውሂብን የማቆየት መዝገቦችን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiAliasV1` | አጠቃላይ ተለዋጭ ስም አሁን የሚጠቁምበትን ነገርና ወቅታዊ ክለሳውን ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiAliasHistoryV1` | አጠቃላይ ተለዋጭ ስም የሚጠቁምበት ነገር ሲቀየር የተመዘገበውን የማይለወጥ ታሪክ በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindMusubiOrderedPrefixV1` | ቅደም ተከተሉ በተወሰነ አንድ መዋቅራዊ ቅድመ ቅጥያ ሥር ያሉ ጥቅሎችን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+
+## ኦራክሎችና የማኅበራዊ ሚዲያ ትስስሮች {#oracles-and-social-bindings}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindOracleFeeds` | የኦራክል ውሂብ ፍሰቶችን መዘርዘር። | ማንኛውም መለያ |
+| `FindOracleFeedById` | አንድ የኦራክል ውሂብ ፍሰት መፈለግ። | ማንኛውም መለያ |
+| `FindOracleHistoryByFeedId` | የአንድ የውሂብ ፍሰት ተጠብቆ የቆየ ታሪክ መዘርዘር። | ለመላው መዝገብ |
+| `FindOracleProviderStatsByFeedId` | የአንድ የውሂብ ፍሰት አቅራቢዎችን ስታቲስቲክስ መዘርዘር። | ለመላው መዝገብ |
+| `FindOracleProviderStatsByKey` | ለአንድ የውሂብ ፍሰት የአንድ አቅራቢ ስታቲስቲክስ መፈለግ። | ለመላው መዝገብ |
+| `FindOracleDisputes` | የኦራክል ክርክሮችን መዘርዘር። | ለመላው መዝገብ |
+| `FindOracleDisputesByFeedId` | በአንድ የውሂብ ፍሰት ላይ የተነሱ ክርክሮችን መዘርዘር። | ለመላው መዝገብ |
+| `FindOracleDisputeById` | አንድ ክርክር መፈለግ። | ለመላው መዝገብ |
+| `FindOracleChanges` | ለውሂብ ፍሰቶች የቀረቡ የለውጥ ሐሳቦችን መዘርዘር። | ለመላው መዝገብ |
+| `FindOracleChangeById` | ለውሂብ ፍሰት የቀረበ አንድ የለውጥ ሐሳብ መፈለግ። | ለመላው መዝገብ |
+| `FindDefiOracleAttestationsByKey` | ለአንድ ጎራና ጉዳዩ ለሚመለከተው አካል የተሰጡ የDeFi ኦራክል ምስክርነቶችን መዘርዘር። | ለመላው መዝገብ |
+| `FindLatestDefiOracleAttestation` | ለአንድ ጎራና ጉዳዩ ለሚመለከተው አካል ከሁሉ በኋላ የተሰጠውን የDeFi ኦራክል ምስክርነት መፈለግ። | ለመላው መዝገብ |
+| `FindTwitterBindingByHash` | የTwitter ትስስርን በሃሽ መለየት። | ለመላው መዝገብ |
+| `FindTwitterBindingsByUaid` | የአንድ ሁለንተናዊ መለያ የTwitter ትስስሮችን መዘርዘር። | ለመላው መዝገብ |
+
+## ቀስቅሴዎች፣ ውሎች፣ ግብይቶችና ብሎኮች {#triggers-contracts-transactions-and-blocks}
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | የነቁ ቀስቅሴዎችን ID መዘርዘር። | ለመላው መዝገብ |
+| `FindTriggers` | ቀስቅሴዎችን መዘርዘር። | ለመላው መዝገብ |
+| `FindTriggerById` | በID አንድ ቀስቅሴ መፈለግ። | ለመላው መዝገብ |
+| `FindContractManifestByArtifactId` | የስማርት ውል ገላጭ ፋይልን በውሂብ ቦታና በኮድ ሃሽ መፈለግ። | ማንኛውም መለያ |
+| `FindGameSessionById` | አንድ የጨዋታ ክፍለ ጊዜ መፈለግ። | ማንኛውም መለያ |
+| `FindReplayGameSessionById` | እንደገና ለማስኬድ የሚያገለግል አንድ የጨዋታ ክፍለ ጊዜ ከተፈረሙ ግብዓቶቹ ጋር መፈለግ። | ማንኛውም መለያ |
+| `FindTransactions` | የጸደቁ ግብይቶችን መዘርዘር። | ለመላው መዝገብ፣ ወይም ማጣሪያው ኃላፊነት ያለበትን አንድ የተወሰነ መለያ ሲመርጥ ጥያቄው የሚመለከተው መለያ |
+| `FindBlocks` | ብሎኮችን መዘርዘር። | ለመላው መዝገብ |
+| `FindBlockHeaders` | የብሎክ ራስጌዎችን መዘርዘር። | ለመላው መዝገብ |
+
+## SoraFS {#sorafs}
+
+የSoraFS የንባብ ጥያቄዎች በመዝገቡ የተያዙ የማከማቻ ግቤቶችን ያነባሉ።
+
+| የንባብ ጥያቄ | ዓላማ | መዳረሻ ፈቃድ |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | የSoraFS አቅራቢ ባለቤትን መለየት። | ማንኛውም መለያ |
+| `FindSorafsPinManifest`፣ `FindSorafsPinManifests` | አንድ ውሂብ ማቆያ ገላጭ ፋይል ማንበብ ወይም ፋይሎቹን በገጽ ከፋፍሎ ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsOrderbookPolicy`፣ `FindSorafsOrderbookStatus` | የማከማቻ ትእዛዝ መዝገቡን ፖሊሲና ቆጣሪዎች ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`፣ `FindSorafsOrderbookOrders` | ትእዛዞችን ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | አንድ ትእዛዝ የተሰረዘበትን መረጃ ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`፣ `FindSorafsOrderbookTrades` | የግዥና ሽያጭ ግብይቶችን ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`፣ `FindSorafsOrderbookReceipts` | የሒሳብ ማወራረጃ ደረሰኞችን ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`፣ `FindSorafsOrderbookChannels` | የሒሳብ ማወራረጃ ቻናሎችን ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | የትእዛዝ መዝገቡን ክስተቶች በገጽ ከፋፍሎ ማንበብ። | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | የመጠባበቂያና የኪራይ ፖሊሲን ማንበብ። | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`፣ `FindSorafsReserveProviders` | የአቅራቢዎችን መጠባበቂያ መለያዎች ማንበብ። | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`፣ `FindSorafsReserveMovements` | የመጠባበቂያ ንብረት ዝውውሮችን ማንበብ። | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`፣ `FindSorafsReserveAppeals` | የመጠባበቂያ ንብረት ይግባኞችን ማንበብ። | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | የመጠባበቂያ ንብረት ክስተቶችን በገጽ ከፋፍሎ ማንበብ። | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`፣ `FindSorafsRepairTasks` | የጥገና ሥራዎችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsRepairStatus`፣ `FindSorafsRepairEvents` | የጥገና ቆጣሪዎችንና ክስተቶችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsProofOutcome`፣ `FindSorafsProofOutcomeEvents` | የማከማቻ ማስረጃ ውጤቶችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsPopIssuerPolicy`፣ `FindSorafsPopRegistryStatus` | የPoP ሰጪውን ፖሊሲና የምዝገባ ሥርዓቱን ቆጣሪዎች ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsPopCredentialCommitmentByDigest`፣ `FindSorafsPopCommitmentRootByVersion` | የPoP ማረጋገጫዎችን የምስጠራ ማሰሪያ እሴቶች ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsPopRevocationPublicationByVersion`፣ `FindSorafsPopRevocationByNonceCommitment` | የPoP መሻር መዝገቦችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsPopAuditDigestBySequence` | አንድ የPoP ኦዲት ግቤት ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsCitizenBondBySerialCommitment`፣ `FindSorafsCitizenBondSnapshot` | የዜጎች ዋስትና የምስጠራ ማሰሪያ እሴቶችን ማንበብ። | ለመላው መዝገብ |
+| `FindSorafsReputationJournalAuthorityPolicy` | የመልካም ስም መዝጋቢውን ፖሊሲ ማንበብ። | `CanManageSorafsReputationJournalPolicy`፣ `CanRecordSorafsReputationJournal` ወይም `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`፣ `FindSorafsReputationJournalEvents` | የመልካም ስም ግቤቶችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationPolicy`፣ `FindSorafsModerationStatus` | የይዘት ቁጥጥር ፖሊሲንና ቆጣሪዎችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationAppeal`፣ `FindSorafsModerationCase` | አንድ ይግባኝ ወይም ጉዳይ ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationCommit`፣ `FindSorafsModerationReveal` | የዳኞች ቡድን አባል ያቀረበውን የምስጠራ ማሰሪያ እሴት ወይም በኋላ ይፋ ያደረገውን እሴት ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationChallenge`፣ `FindSorafsModerationOutcome` | ተቃውሞ ወይም ውጤት ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationNoShow`፣ `FindSorafsModerationEvents` | ባለመቅረት የተጣሉ ቅጣቶችንና ክስተቶችን ማንበብ። | ማንኛውም መለያ |
+| `FindSorafsModerationJurorEligibility` | የዳኞች ቡድን አባል የብቃት መስፈርት ማሟላቱን ማንበብ። | አባሉ ራሱ ወይም `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | የይዘት ቁጥጥሩን ሙሉ የአንድ ጊዜ ሁኔታ ቅጂ ማንበብ። | `CanManageSorafsModeration` |
+
+## ማጣራትና ውጤቶችን በገጽ መከፋፈል {#filtering-and-pagination}
+
+ውጤታቸውን በየተራ ማንበብ የሚቻልባቸው የንባብ ጥያቄዎች የማጣሪያ ሁኔታዎችንና መራጮችን ሊደግፉ ይችላሉ። የማጣሪያው ግብዓት ከጥያቄው የውጤት ዓይነት ጋር እንዲዛመድ SDK ለዚያ ጥያቄ የሚያቀርባቸውን የውሂብ ዓይነታቸው የተወሰነላቸውን ማጣሪያዎች ይጠቀሙ። ውጤቶቹ ብዙ ሲሆኑ ሁሉንም ረድፎች በአንድ ጊዜ ከማምጣት ይልቅ እንደ ቦታ ጠቋሚና የብዛት ገደብ ያሉ የንባብ ጥያቄ ግቤቶችን ይጠቀሙ።
+
+| ግቤት | ትርጉም |
 | --- | --- |
-|`FindAccountById`|አንድ መለያ በአንድ ፕሮቶኮል-መደበኛ መለያ መታወቂያ ያግኙ።|
-|`FindAccountByAlias`|የመለያ ተለዋጭ ስም ወደ መለያ ይፍቱ።|
-|`FindAccounts`|የተመዘገቡ መለያዎችን ይዘርዝሩ ።|
-|`FindAccountIds`|የተመዘገቡ መለያ መታወቂያዎችን ይዘርዝሩ።|
-|`FindAccountsWithAsset`|የተሰጠውን የንብረት ፍቺ የያዙ መለያዎችን ይዘርዝሩ።|
-|`FindAliasesByAccountId`|ከመለያ ጋር የተሳሰሩ ተለዋጭ ስሞችን ይዘርዝሩ።|
-|`FindAccountRecoveryPolicyByAlias`|ለተለዋጭ ስም የመልሶ ማግኛ ፖሊሲን ያግኙ።|
-|`FindAccountRecoveryRequestByAlias`|ለተለዋጭ ስም የመልሶ ማግኛ ጥያቄን ያግኙ።|
-|`FindRoles`|ሚናዎችን ይዘርዝሩ።|
-|`FindRoleIds`|የሚና መታወቂያዎችን ይዘርዝሩ።|
-|`FindRolesByAccountId`|ለመለያ የተሰጡ ሚናዎችን ይዘርዝሩ።|
-|`FindPermissionsByAccountId`|ለመለያ የተሰጡ ፈቃዶችን ይዘርዝሩ።|
+| `limit`፣ `offset` | በአጠቃላይ ስንት ረድፎች እንደሚመለሱና መጀመሪያ ስንት ረድፎች እንደሚዘለሉ። |
+| `fetch_size` | በአንድ ጥቅል ስንት ረድፎች እንደሚመለሱ። ነባሪው 100፣ ከፍተኛው ደግሞ 10,000 ነው። |
+| `sort_by_metadata_key`፣ `order` | ረድፎችን በሜታዳታ ቁልፍ ከትንሽ ወደ ትልቅ ወይም ከትልቅ ወደ ትንሽ መደርደር። |
 
-## ጎራዎች እና የአውታረ መረብ እኩዮች {#domains-and-peers}
-
-|መጠይቅ|ዓላማ|
-| --- | --- |
-|`FindDomainById`|አንድ ጎራ በ `DomainId` ያግኙ።|
-|`FindDomains`|የተመዘገቡ ጎራዎችን ይዘርዝሩ።|
-|`FindDomainsByAccountId`|በመለያ ባለቤትነት የተያዙትን ጎራዎች ይዘርዝሩ።|
-|`FindDomainEndorsements`|የጎራ ድጋፍ መዝገቦችን ይዘርዝሩ።|
-|`FindDomainEndorsementPolicy`|የጎራ ድጋፍ ፖሊሲውን ይመልሱ።|
-|`FindDomainCommittee`|የጎራ ኮሚቴውን ይመልሱ።|
-|`FindPeers`|በብሎክቼይን መዝገብ የሚታወቁ የታመኑ የአውታረ መረብ እኩዮችን ይዘርዝሩ።|
-
-## ንብረቶች፣ NFTs፣ እና RWAs {#assets-nfts-and-rwas}
-
-|መጠይቅ|ዓላማ|
-| --- | --- |
-|`FindAssets`|የንብረት ቀሪ ሂሳቦችን ይዘርዝሩ።|
-|`FindAssetsDefinitions`|የንብረት ትርጓሜዎችን ይዘርዝሩ።|
-|`FindAssetsByAccountId`|በመለያ የተያዙ ንብረቶችን ይዘርዝሩ።|
-|`FindAssetById`|አንድ የንብረት ቀሪ ሂሳብ በ `AssetId` ያግኙ።|
-|`FindAssetDefinitionById`|አንድ ያግኙ የንብረት ፍቺ በመታወቂያ.|
-|`FindNfts`|ዝርዝር NFTs።|
-|`FindNftsByAccountId`|በመለያ ባለቤትነት የተያዘው NFTs ይዘረዝሩ።|
-|`FindRwas`|የተመዘገቡ የገሃዱ ዓለም የንብረት ዕጣዎችን ይዘርዝሩ።|
-
-## Escrow እና የማረጋገጫ መዝገቦች {#escrow-and-proof-records}
-
-የ Escrow መጠይቆች በ[ቤተኛ የንብረት ማስያዣ ISIs](/am/blockchain/escrow.md) የተፈጠሩ መዝገቦችን ይመረምራሉ፣ የገበያ ቦታ ማስያዣዎችን፣ አጠቃላይ የንብረት መቆለፊያዎችን እና ማንነታቸው ያልታወቁ የማስያዣ መዝገቦችን ጨምሮ።
-
-|መጠይቅ|ዓላማ|
-| --- | --- |
-|`FindAssetEscrows`|የንብረት ማስያዣ መዝገቦችን ይዘርዝሩ።|
-|`FindAssetEscrowById`|አንዱን ያግኙ የንብረት ማስያዣ በመታወቂያ.|
-|`FindAssetEscrowsBySeller`|የንብረት ማስያዣዎችን በሻጭ ይዘርዝሩ።|
-|`FindAssetEscrowsByBuyer`|የንብረት ማስያዣዎችን በገዢ ይዘርዝሩ።|
-|`FindAssetEscrowsByStatus`|የንብረት ማስያዣዎችን በሁኔታ ይዘርዝሩ።|
-|`FindAnonymousAssetEscrows`|ማንነታቸው ያልታወቁ የንብረት ማስያዣ መዝገቦችን ይዘርዝሩ።|
-|`FindAnonymousAssetEscrowById`|አንድ ስም-አልባ የንብረት ማስያዣ በ መታወቂያ.|
-|`FindAnonymousAssetEscrowsBySeller`|በሻጭ የማይታወቁ escrows ይዘርዝሩ።|
-|`FindAnonymousAssetEscrowsByBuyer`|በገዢ የማይታወቁ escrows ይዘርዝሩ።|
-|`FindAnonymousAssetEscrowsByStatus`|ማንነታቸው ያልታወቁ escrows በሁኔታ ይዘርዝሩ።|
-|`FindProofRecordById`|አንድ የማረጋገጫ መዝገብ በ መታወቂያ.|
-|`FindProofRecords`|የማረጋገጫ መዝገቦችን ይዘርዝሩ።|
-|`FindProofRecordsByBackend`|ለማረጋገጫ ጀርባ የማረጋገጫ መዝገቦችን ይዘርዝሩ።|
-|`FindProofRecordsByStatus`|የማረጋገጫ መዝገቦችን በሁኔታ ይዘርዝሩ።|
-
-## Nexus፣ የውሂብ ተገኝነት እና ጥቅሎች {#nexus-data-availability-and-packages}
-
-|መጠይቅ|ዓላማ|
-| --- | --- |
-|`FindRepoAgreements`|በሰንሰለት ላይ የተከማቹ የማከማቻ ስምምነቶችን ይዘርዝሩ።|
-|`FindTwitterBindingByHash`|የትዊተር ማሰሪያን በምስጠራ ሃሽ ይፍቱ።|
-|`FindDaPinIntentByTicket`|በቲኬት የውሂብ ተገኝነት ፒን ዓላማ ያግኙ።|
-|`FindDaPinIntentByManifest`|በቴክኒካል አንጸባራቂ ማጣቀሻ የፒን ዓላማን ያግኙ።|
-|`FindDaPinIntentByAlias`|በተለዋጭ ስም የፒን ዓላማን ያግኙ።|
-|`FindDaPinIntentByLaneEpochSequence`|በማስፈጸሚያ መስመር፣ ዘመን እና ቅደም ተከተል የፒን ዓላማን ያግኙ።|
-|`FindLaneRelayEnvelopeByRef`|የተረጋገጠ የሌይን-ማስተላለፊያ ውሂብ መያዣ ያግኙ።|
-|`FindSorafsProviderOwner`|የ SoraFS አቅራቢውን ባለቤት ይፍቱ።|
-|`FindDataspaceNameOwnerById`|የውሂብ ቦታ-ስም ባለቤትን ይፍቱ።|
-|`FindMusubiExactPackageV1`|አንድ ትክክለኛ የጥቅል መዝገብ እና የአሁኑን ክለሳዎች ያንብቡ።|
-|`FindMusubiExactReleaseV1`|አንድ ትክክለኛ የመልቀቂያ ቅጽበታዊ ገጽ እይታን ያንብቡ።|
-|`FindMusubiProviderBundleAttestationV1`|የአንድ አቅራቢን ማህደር-ጥቅል ማረጋገጫ ያንብቡ።|
-|`FindMusubiResolverIndexV1`|የተጠናቀቀውን የመፍትሄ መረጃ ጠቋሚ ገጽ ያድርጉ።|
-|`FindMusubiVersionsV1`|ለአንድ ጥቅል ገጽ የተጠናቀቁ ስሪቶች።|
-|`FindMusubiMaintainersV1`|ገጽ ተቀብሏል ጠባቂዎች እና በመጠባበቅ ላይ ያሉ ግብዣዎች።|
-|`FindMusubiArchiveLocationsV1`|ገጽ ተጠናቅቋል SoraFS ቦታዎች ለአንድ ማህደር.|
-|`FindMusubiArchiveRetentionV1`|የገጽ ማህደር-ማቆያ መዝገቦች.|
-|`FindMusubiAliasV1`|የአሁኑን ኢላማ እና የአለምአቀፍ ተለዋጭ ስም ክለሳ ያንብቡ።|
-|`FindMusubiAliasHistoryV1`|የአለምአቀፍ ተለዋጭ ስም የማይለወጥ ዳግም ኢላማ ታሪክን ገጽ ገጽ።|
-|`FindMusubiOrderedPrefixV1`|በአንድ የታዘዘ መዋቅራዊ ቅድመ ቅጥያ ስር የገጽ ጥቅሎች።|
-
-## ቀስቅሴዎች፣ ኮንትራቶች፣ ግብይቶች እና ብሎኮች {#triggers-contracts-transactions-and-blocks}
-
-|መጠይቅ|ዓላማ|
-| --- | --- |
-|`FindActiveTriggerIds`|ንቁ ቀስቅሴ መታወቂያዎችን ይዘርዝሩ።|
-|`FindTriggers`|ቀስቅሴዎችን ይዘርዝሩ።|
-|`FindTriggerById`|አንዱን ያግኙ ቀስቅሴ በመታወቂያ.|
-|`FindContractManifestByCodeHash`|ስማርት-ኮንትራት ቴክኒካል ማኒፌስት በኮድ ምስጠራ ሃሽ ያግኙ።|
-|`FindTransactions`|የተጠናቀቁ ግብይቶችን ይዘርዝሩ።|
-|`FindBlocks`|ብሎኮችን ይዘርዝሩ።|
-|`FindBlockHeaders`|የብሎክ ራስጌዎችን ይዘርዝሩ።|
-
-## ማጣራት እና አምልኮ {#filtering-and-pagination}
-
-ሊደጋገሙ የሚችሉ መጠይቆች ቅድመ -ተባይ እና መራጭ ድጋፍን ሊያጋልጡ ይችላሉ። የማጣሪያው ግቤት ከጥያቄው ውፅዓት አይነት ጋር እንዲዛመድ ከ SDK በጥያቄ ላይ የተተየቡ ማጣሪያዎችን ይጠቀሙ። ለትልቅ የውጤት ስብስቦች እያንዳንዱን ረድፍ በአንድ ጊዜ ከማምጣት ይልቅ እንደ ጠቋሚ እና ገደብ ያሉ የመጠይቅ መለኪያዎችን ይጠቀሙ።
+ተጨማሪ ረድፎች ሲቀሩ ምላሹ የመቀጠያ ጠቋሚ ይይዛል። ቀጣዩን ጥቅል ለማንበብ በዚያው መለያ በጠቋሚው ላይ ፈርመው ወደዚያው የTorii ግንኙነት ነጥብ ይላኩት።

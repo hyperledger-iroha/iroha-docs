@@ -1,71 +1,79 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: 98e5c7e9db1ba8468cfd5409409b0e8d02251311dc85492f7b71675e983dc4fd
+translation_source_hash: 7ee9f4ca3641323302fe3ba14cee800f8ebb9c2b22a81f10a0cfdd4b11daf206
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# لین دین جمع کروائیں اور ان کی تصدیق کریں۔ {#submit-and-verify-transactions}
+# ٹرانزیکشنز جمع کرائیں اور ان کی تصدیق کریں {#submit-and-verify-transactions}
 
 ## نتیجہ {#outcome}
 
-Taira ٹرانزیکشن کو پہلے سے طے کریں، ایک عین مطابق فیس کی قیمت قبول کریں، اس پر دستخط کریں اور اسے جمع کروائیں، لاگو حتمی ہونے کا انتظار کریں، اور پابند ٹرانزیکشن کو ہیش کے ذریعے تصدیق کریں۔
+Taira ٹرانزیکشن کی پیشگی جانچ کریں، فیس کا عین تخمینہ قبول کریں، اس پر دستخط کر کے اسے جمع کرائیں، Applied حتمیت کا انتظار کریں، اور کمٹ شدہ ٹرانزیکشن کی ہیش سے تصدیق کریں۔
 
-## لازمی شرائط {#prerequisites}
+<FlowScene name="feeQuote">
 
-- [کے ذریعہ تیار کردہ فنڈ شدہ `taira.client.toml` ، `taira.tx-metadata.json`، اور `TAIRA_ACCOUNT_ID` Taira](./connect-to-taira.md) سے منسلک۔
-- موجودہ `iroha` CLI اور `jq`.
-- ایک ڈسپوزایبل Taira دستخط۔ اس کی کلید کا دوبارہ استعمال نہ کریں یا Minamoto پر یہ کمانڈ لکھیں۔
+1. کلائنٹ بغیر دستخط کی ٹرانزیکشن Torii کو بھیجتا ہے اور فیس کا تخمینہ مانگتا ہے۔
+2. Torii عین فیس واپس کرتا ہے۔
+3. کلائنٹ تخمینہ ٹرانزیکشن میں شامل کر کے اس پر دستخط کرتا ہے۔
+4. کلائنٹ دستخط شدہ ٹرانزیکشن ایک بار جمع کراتا ہے۔
+5. ویلیڈیٹرز اسے ایک بلاک میں کمٹ کرتے ہیں۔
+6. کلائنٹ اس وقت تک اسٹیٹس پوچھتا رہتا ہے جب تک وہ `Applied` نہ ہو جائے۔
 
-## قدم {#steps}
+</FlowScene>
 
-### 1۔ اختتامی نقطہ نظر، اختیار اور فیس کے بیلنس کی پیش گوئی کریں۔ {#_1-preflight-the-endpoint-authority-and-fee-balance}
+## پیشگی ضروریات {#prerequisites}
 
-قطار کا سنیپ شاٹ پہلے پڑھیں ، پھر ثابت کریں کہ اتھارٹی کی فیس بیلنس نظر آتی ہے۔ کنکشن ہدایت کے ذریعہ پیدا کردہ میٹا ڈیٹا سے Base58 اثاثہ تعریف ID پڑھیں۔
+- رقم والے اکاؤنٹ کی `taira.client.toml` اور `TAIRA_ACCOUNT_ID`، جو [Taira سے جڑیں](./connect-to-taira.md) سے حاصل ہوتے ہیں۔
+- موجودہ `iroha` CLI اور `jq`۔
+- Taira کا ایک عارضی دستخط کنندہ۔ اس کی کلید یا یہ تحریری کمانڈز Minamoto پر دوبارہ استعمال نہ کریں۔
+
+## مراحل {#steps}
+
+### 1. اینڈ پوائنٹ، مجاز اکاؤنٹ اور فیس کا بیلنس پہلے سے جانچیں {#_1-preflight-the-endpoint-authority-and-fee-balance}
+
+پہلے قطار کا اسنیپ شاٹ پڑھیں، پھر ثابت کریں کہ مجاز اکاؤنٹ کا فیس بیلنس نظر آتا ہے۔
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.gas_asset_id' taira.tx-metadata.json)"
-
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-اکاؤنٹ یا فیس بیلنس غائب ہے تو روک دیں۔ ایک درست ہدایات فیس داخلہ پاس نہیں کر سکتے جب اس کی اتھارٹی ادائیگی نہیں کرسکتی ہے۔
+اگر اکاؤنٹ یا فیس کا بیلنس موجود نہ ہو تو رک جائیں۔ جب مجاز اکاؤنٹ فیس ادا نہ کر سکے تو درست انسٹرکشن بھی فیس کی قبولیت سے نہیں گزر سکتی۔
 
-### 2۔ ایک بار حوالہ دیں، دستخط کریں اور ارسال کریں۔ {#_2-quote-sign-and-submit-once}
+### 2. تخمینہ لیں، دستخط کریں اور ایک بار جمع کرائیں {#_2-quote-sign-and-submit-once}
 
-CLI فیس کوٹیشن کے لئے عین مطابق غیر دستخط شدہ پے لوڈ بھیجتا ہے ، قبول شدہ ادائیگی کا ارادہ لین دین میں منسلک کرتا ہے ، دستخط کرتا ہے اور جمع کراتا ہے۔ JSON موڈ ٹرانزیکشن ہیش ، دستخط شدہ لین دین اور قبول کردہ قیمت کو ایک ساتھ واپس دیتا ہے۔
+CLI فیس کے تخمینے کے لیے عین غیر دستخط شدہ پے لوڈ بھیجتا ہے، ادائیگی کا قبول شدہ انٹینٹ ٹرانزیکشن میں منسلک کرتا ہے، دستخط کرتا ہے اور جمع کراتا ہے۔ JSON موڈ ٹرانزیکشن کا ہیش، دستخط شدہ ٹرانزیکشن اور قبول شدہ تخمینہ ایک ساتھ واپس کرتا ہے۔
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-submit-verify' \
+  tx ping --msg 'cookbook-submit-verify' \
   > taira-submission.json
 
 jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-اس نسخے میں `--no-wait` کا استعمال نہ کریں. کمانڈ کامیاب رسید لکھنے سے پہلے تصدیق کے منتظر ہے۔
+اس عملی مثال میں `--no-wait` استعمال نہ کریں۔ کمانڈ کامیابی کی رسید لکھنے سے پہلے تصدیق کا انتظار کرتی ہے۔
 
-### 3۔ ٹرمینل پائپ لائن کی حالت کا انتظار {#_3-wait-for-terminal-pipeline-state}
+### 3. پائپ لائن کی آخری حالت کا انتظار کریں {#_3-wait-for-terminal-pipeline-state}
 
-HTTP قبولیت یا قطار میں داخل ہونے سے کامیابی کا نتیجہ نکالنے کے بجائے ٹائپڈ اسٹیٹس ہیلپر استعمال کریں۔ `--wait` کے ساتھ ، محفوظ روٹنگ دائرہ کار خود بخود منتخب کیا جاتا ہے اور ڈیفالٹ ہدف قابل اطلاق حتمی ہے۔
+HTTP سے قبولیت یا قطار میں داخلے کو کامیابی سمجھنے کے بجائے اسٹیٹس کا ٹائپ شدہ معاون فنکشن استعمال کریں۔ `--wait` کے ساتھ کمانڈ پورے نیٹ ورک سے پوچھتی ہے اور صرف اس وقت کامیاب ہوتی ہے جب ٹرانزیکشن Applied ہو۔
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000 \
@@ -74,22 +82,22 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` اور `Expired` حتمی ناکامیاں ہیں، دوبارہ کوشش کے قابل کامیابی کی حالتیں نہیں۔ ٹرانزیکشن کو تبدیل یا دوبارہ بنانے سے پہلے ان کی وجہ درج کریں۔
+`Rejected` اور `Expired` اختتامی ناکامیاں ہیں، ایسی کامیاب حالتیں نہیں جن پر دوبارہ کوشش کی جا سکے۔ ٹرانزیکشن کو بدلنے یا دوبارہ بنانے سے پہلے ان کی وجہ درج کریں۔
 
-### ذخیرہ شدہ ٹرانزیکشن پڑھیں {#_4-read-the-stored-transaction}
+### 4. محفوظ شدہ ٹرانزیکشن پڑھیں {#_4-read-the-stored-transaction}
 
-پائپ لائن کی حیثیت اس بات کا جواب دیتی ہے کہ آیا پروسیسنگ ختم ہوگئی ہے۔ ایک ٹرانزیکشن استفسار میں تصدیق ہوتی ہے کہ منظور شدہ ٹرانزیکشن اسی ہیش کے تحت محفوظ ہے۔
+پائپ لائن کا اسٹیٹس بتاتا ہے کہ پروسیسنگ مکمل ہوئی یا نہیں۔ ٹرانزیکشن کی کوئری تصدیق کرتی ہے کہ قبول شدہ ٹرانزیکشن اسی ہیش کے تحت محفوظ ہے۔
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction get --hash "$TAIRA_TX_HASH" \
+  tx get --hash "$TAIRA_TX_HASH" \
   > taira-transaction.json
 
 jq . taira-transaction.json
 ```
 
-ایکسپلورر ایک دوسری، صرف پڑھنے کی مشاہدہ سطح ہے. یہ پائپ لائن کے حتمی ہونے سے تھوڑی دیر پیچھے رہ سکتا ہے.
+ایکسپلورر اسی ٹرانزیکشن کا دوسرا، صرف پڑھنے والا منظر ہے۔ یہ ہیش کو بڑے حروف میں چیک سم کے ساتھ لکھتا ہے، یعنی `hash:<HEX>#<CHECKSUM>` کی شکل میں۔
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -97,11 +105,21 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-state-changing instruction کے لیے، آخر میں تبدیل کیے گئے object پر استفسار کریں۔ [میٹا ڈیٹا](./metadata.md)، [فنگبل اثاثے](./fungible-assets.md) اور [NFTs](./nfts.md) کی recipes میں یہ post-state reads شامل ہیں۔
+اپنی انسٹرکشنز بھیجنے کے لیے ان کی JSON ارے کو پائپ کے ذریعے `tx stdin` میں دیں۔ `--emit-instructions` شامل کرنے پر CLI کی کوئی بھی تحریری کمانڈ اپنی انسٹرکشنز جمع کرانے کے بجائے دکھاتی ہے، اور `--stdin-instructions` پائپ سے آنے والی انسٹرکشنز کو کمانڈ کی اپنی انسٹرکشنز سے پہلے رکھتا ہے۔ یہ دو انسٹرکشنز ایک ہی اٹامک ٹرانزیکشن میں بھیجتا ہے:
+
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+حالت بدلنے والی انسٹرکشن کے بعد آخر میں اس آبجیکٹ کی کوئری کریں جسے بدلا گیا تھا۔ [میٹا ڈیٹا](./metadata.md)، [فنجیبل اثاثے](./fungible-assets.md) اور [NFT](./nfts.md) کی عملی مثالوں میں بعد کی حالت کی یہ ریڈز شامل ہیں۔
 
 ## تصدیق کریں {#verify}
 
-چیک کریں کہ تینوں ریکارڈ ایک ہی ہاش پر اتفاق کرتے ہیں اور کہ دریافت کنندہ اب کوئی زیر التواء حالت کی اطلاع نہیں دیتا ہے:
+جانچیں کہ تینوں ریکارڈز میں ایک ہی ہیش ہے اور ایکسپلورر اب زیرِ التوا حالت نہیں دکھاتا:
 
 ```bash
 test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
@@ -109,24 +127,25 @@ test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/explorer/transactions/$TAIRA_TX_HASH" \
   | jq -e --arg hash "$TAIRA_TX_HASH" \
-    '.hash == $hash and .status == "Committed"'
+    '(.hash | ascii_downcase | contains($hash)) and .status == "Committed"'
 ```
 
-جمع کرانے کی رسید اور حتمی حیثیت کو آزمائشی ثبوت کے طور پر رکھیں۔ ان میں عوامی ٹرانزیکشن کا مواد ہوتا ہے، دستخط کی کلید نہیں۔
+جمع کرانے کی رسید اور حتمی اسٹیٹس کو ٹیسٹ کے شواہد کے طور پر رکھیں۔ ان میں ٹرانزیکشن کا عوامی مواد ہوتا ہے، دستخطی کلید نہیں۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+## مسائل کا حل {#troubleshooting}
 
-- HTTP `202` یا قطار کی حیثیت صرف داخلہ ثابت کرتی ہے۔ درخواست، مسترد، ختم ہونے یا محدود ٹائم آؤٹ تک ٹائپ کردہ حالت کا سروے جاری رکھیں.
-- اگر ایک ہیش واپس کرنے کے بعد جمع کرانے کا وقت ختم ہوجاتا ہے تو ، کسی اور ٹرانزیکشن کی تعمیر سے پہلے اس ہیش کو استفسار کریں۔ اندھا دوبارہ جمع کروانا ایک نیا حوالہ دیا گیا اور دستخط شدہ پے لوڈ پیدا کرتا ہے۔
-- دستخط سے پہلے فیس کی پیشکش کو مسترد کیا جا سکتا ہے۔ چیک کریں `--fee-payer authority` ، `gas_asset_id`، اتھارٹی کے بیلنس اور نیٹ ورک چین ID.
-- `Rejected` عام طور پر instruction validation، permissions، fees یا پرانی state کی نشاندہی کرتا ہے۔ یہ ناکام execution کا committed ثبوت ہے اور اسے transport retry کے طور پر دوبارہ درجہ بند نہیں کرنا چاہیے۔
-- ایک کھوج `404` فوری طور پر Applied کے بعد انڈیکسنگ تاخیر کر سکتے ہیں. دوبارہ پڑھنے کی کوشش کریں؛ ٹرانزیکشن کو دوبارہ پیش نہ کریں.
-- اگر privileged ہدایات پیدا localnet پر کام کرتا ہے لیکن Taira اسے مسترد، درست Taira اجازت یا منظم ناموں کی جگہ تفویض حاصل کریں. مقامی نتیجہ عوامی نیٹ ورک اتھارٹی نہیں دیتا.
+- HTTP `202` یا قطار میں ہونے کا اسٹیٹس صرف قبولیت ثابت کرتا ہے۔ ٹائپ شدہ اسٹیٹس اس وقت تک پوچھتے رہیں جب تک وہ Applied، Rejected یا Expired نہ ہو جائے یا مقررہ ٹائم آؤٹ نہ آ جائے۔
+- اگر ہیش واپس آنے کے بعد جمع کرانے کا ٹائم آؤٹ ہو جائے تو دوسری ٹرانزیکشن بنانے سے پہلے اسی ہیش کی کوئری کریں۔ بغیر جانچے دوبارہ جمع کرانے سے نئے تخمینے اور نئے دستخط والا پے لوڈ بنتا ہے۔
+- جو ادائیگی دو بار نہیں بھیجی جانی چاہیے، اس پر `tx prepare --journal <DIR> < instructions.json` سے دستخط کریں، پھر اسے `tx submit --journal <DIR>` سے بھیجیں۔ رکاوٹ کے بعد `tx resume` اسی دستخط شدہ ٹرانزیکشن کو آگے بڑھاتا ہے اور نئی ٹرانزیکشن کبھی نہیں بھیجتا۔
+- فیس کا تخمینہ دستخط سے پہلے رد ہو سکتا ہے۔ `--fee-payer authority`، مجاز اکاؤنٹ کا XOR بیلنس، اور نیٹ ورک آئی ڈی جانچیں۔
+- `Rejected` عموماً انسٹرکشن کی توثیق، اجازتوں، فیس یا پرانی حالت کا مسئلہ ظاہر کرتا ہے۔ یہ ناکام عمل درآمد کا کمٹ شدہ ثبوت ہے اور اسے ترسیل کی دوبارہ کوشش کے طور پر دوبارہ درجہ بند نہیں کرنا چاہیے۔
+- Applied کے فوراً بعد ایکسپلورر کے `404` کا مطلب یہ ہو سکتا ہے کہ آپ جس نوڈ تک پہنچے وہ ایک بلاک پیچھے ہے۔ دوبارہ پڑھنے کی کوشش کریں؛ ٹرانزیکشن دوبارہ جمع نہ کرائیں۔
+- اگر خصوصی اختیار والی انسٹرکشن تیار کردہ مقامی نیٹ ورک پر کام کرے مگر Taira اسے رد کر دے تو Taira کی عین اجازت یا گورننس کے تحت نیم اسپیس کی تفویض حاصل کریں۔ مقامی نتیجے سے عوامی نیٹ ورک پر اختیار نہیں ملتا۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [ٹرانزیکشن جمع کرانے اور مقررہ کمیٹی پر فیس کوٹ کے نفاذ ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [ٹرانزیکشن کی تصدیق کے ٹیسٹ پر پابند commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/src/client.rs)
-- [لین دین](/ur/blockchain/transactions.md)
-- [CLI گائیڈ](/ur/get-started/operate-iroha-via-cli.md)
-- [Torii اختتام پوائنٹس](/ur/reference/torii-endpoints.md)
+- [پن شدہ کمٹ پر ٹرانزیکشن جمع کرانے اور فیس کے تخمینے کی امپلیمنٹیشن](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [پن شدہ کمٹ پر ٹرانزیکشن کی توثیق کی امپلیمنٹیشن اور ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/src/client.rs)
+- [ٹرانزیکشنز](/ur/blockchain/transactions.md)
+- [CLI رہنما](/ur/get-started/operate-iroha-via-cli.md)
+- [Torii اینڈ پوائنٹس](/ur/reference/torii-endpoints.md)

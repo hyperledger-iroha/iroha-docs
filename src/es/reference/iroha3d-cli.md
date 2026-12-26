@@ -1,20 +1,22 @@
 ---
 translation_locale: es
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: d7ea952689bbdc9874eb559c8b3117a5014cf8c84c4973cb5bba08a5efe92ba9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` es el daemon de par de red estándar Iroha 3. El paquete Cargo se llama `irohad`, así que invoque el binario desde una copia de trabajo del código fuente con:
+`iroha3d` es el daemon estándar de los nodos de Iroha 3. El paquete de Cargo se llama `irohad`, así que ejecuta el binario desde una copia de trabajo del repositorio con:
 
 ```shell
 cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
 ```
 
-Para la testnet pública Taira, la imagen de lanzamiento utiliza `iroha3d_taira`. Acepta el mismo CLI pero además impone el perfil canónico Taira de cadena, validador, almacenamiento y firmante de tiempo de ejecución. Valida una configuración Taira sin abrir las credenciales de tiempo de ejecución del software de esta manera:
+En esta página se enumeran las opciones que usan los operadores para iniciar, comprobar y recuperar un nodo.
+
+En la red de pruebas pública Taira, la imagen de versión usa `iroha3d_taira`. Acepta la misma CLI, pero además impone el perfil canónico de Taira para la cadena, los validadores, el almacenamiento y el firmante del entorno de ejecución. Valida una configuración de Taira sin abrir las credenciales del entorno de ejecución de esta forma:
 
 ```shell
 iroha3d_taira --sora \
@@ -22,72 +24,103 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-Use el formulario operado por el operador del perfil canónico Taira; la plantilla registrada aún contiene marcadores de posición de implementación. No sustituya los ajustes genéricos Nexus o de producción SoraFS al probar contra Taira.
+Usa la versión del perfil canónico de Taira que genera el operador; la plantilla incluida en el repositorio todavía contiene marcadores de despliegue. No la sustituyas por los ajustes genéricos de Nexus ni por los de SoraFS de producción cuando hagas pruebas con Taira.
 
 ## `--config` {#arg-config}
 
-- Tipo: ruta de archivo
-- Alias: `-c`
+- **Tipo:** ruta de archivo
+- **Alias:** `-c`
 
-Ruta al [configuración de par de red](/es/reference/peer-config/index.md).
+Ruta a la [configuración del nodo](/es/reference/peer-config/index.md).
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- Tipo: ruta de archivo
+- **Tipo:** ruta de archivo
 
-Manifiesto técnico opcional del génesis de la blockchain JSON utilizado para la validación del consenso.
+JSON opcional del manifiesto de génesis que se usa para validar el consenso.
 
 ## `--check-config` {#arg-check-config}
 
-Valide la configuración resuelta y el material génesis de blockchain disponible, luego salga sin vincular los sockets de red.
+Valida la configuración resuelta y el material del génesis disponible, y termina sin abrir sockets de red. El daemon imprime `Ready` cuando la configuración y el génesis son válidos, o `Pending` cuando la configuración es válida pero el bloque génesis no está disponible localmente. Como en un inicio real, si falta una identidad de transporte de SoraNet o de streaming, se crea primero.
 
-## Sellos de calificación de Kagemusha {#kagemusha-qualification-seals}
+Añade `--json` para imprimir los valores de compatibilidad de la compilación y de la configuración como un solo objeto JSON.
 
-Estas opciones de ruta de archivo requieren `--check-config` y realizan la calificación completa de Kagemusha antes de escribir un sello canónico:
+## `--check-storage` {#arg-check-storage}
 
-- `--write-kagemusha-catalog-qualification-seal <PATH>` califica el catálogo.
-- `--write-kagemusha-validator-qualification-seal <PATH>` califica al validador local en relación con la reserva de promoción firmada configurada.
+- **Tipo:** indicador
+- **Incompatible con:** `--check-config`
 
-Las dos opciones de sello entran en conflicto entre sí.
+Lee el almacén de bloques de un nodo detenido sin modificarlo, imprime el bloque almacenado más reciente como un solo objeto JSON y termina con un error si algún bloque no se puede leer. La comprobación rechaza un almacén que pertenece a un nodo en ejecución.
+
+## `--check-replay` {#arg-check-replay}
+
+- **Tipo:** indicador
+- **Incompatible con:** `--check-config`, `--check-storage`
+
+Copia el almacén de un nodo detenido en un directorio temporal, restaura allí la instantánea más reciente y vuelve a ejecutar todos los bloques posteriores. El comando imprime el resultado como un solo objeto JSON y termina con un error cuando un bloque no reproduce su resultado certificado. Ejecútalo con una compilación nueva de `iroha3d` antes de actualizar un nodo.
+
+## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
+
+- **Tipo:** indicador
+
+Declara que las claves de consenso de este nodo nunca han firmado para esta cadena. Sumeragi mantiene un registro de seguridad para cada clave y no firma nada hasta saber que el registro no se ha perdido. Usa esta opción una sola vez, en el primer inicio de una clave nueva. No la uses nunca después de una pérdida de datos.
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **Tipo:** indicador
+- **Incompatible con:** `--sumeragi-assert-fresh-key` y las opciones de comprobación
+
+Aparta los registros de seguridad restaurados para que el nodo compruebe su historial con otros validadores antes de firmar. Usa esta opción una sola vez después de restaurar o clonar una imagen de disco que contenga los registros, o cuando no estés seguro. Restaura a la vez, como máximo, `f` validadores de un comité de `3f + 1`.
+
+## Puntos de control del entorno de ejecución {#runtime-checkpoints}
+
+Un paquete de punto de control permite que un nodo nuevo empiece desde un estado reciente en lugar de ejecutar toda la cadena.
+
+- `--receive-runtime-checkpoint-from <URL>` descarga un paquete desde la dirección de Torii de otro nodo, lo verifica y reproduce el bloque siguiente en una copia.
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` selecciona un directorio privado nuevo para el paquete.
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` proporciona el token de API cuando el otro nodo lo exige.
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` crea un paquete a partir de un punto de control que conserva este nodo.
+
+Estos comandos no inician el nodo.
 
 ## `--trace-config` {#arg-trace-config}
 
-- Tipo: bandera
-- Entorno: `TRACE_CONFIG`
+- **Tipo:** indicador
+- **Entorno:** `TRACE_CONFIG`
 
-Habilitar registros de seguimiento mientras se leen y analizan las capas de configuración.
+Activa los registros de traza mientras se leen y analizan las capas de configuración.
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- Tipo: valor de resumen criptográfico hexadecimal de 64 dígitos BLAKE3
-- Requiere: `--config`
+- **Tipo:** resumen criptográfico BLAKE3 de 64 dígitos hexadecimales
+- **Requiere:** `--config`
 
-Requerir que los bytes del archivo de configuración coincidan con el valor de resumen criptográfico proporcionado. Un archivo con integridad vinculada debe estar aplanado; no puede contener `extends`.
+Exige que los bytes del archivo de configuración coincidan con el resumen proporcionado. Un archivo vinculado a su integridad debe estar aplanado; no puede contener `extends`.
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- Tipo: Booleano, pasado como `--terminal-colors=true` o `--terminal-colors=false`
-- Predeterminado: detección de capacidades del terminal
-- Entorno: `TERMINAL_COLORS`
+- **Tipo:** booleano, se pasa como `--terminal-colors=true` o `--terminal-colors=false`
+- **Valor predeterminado:** detección de las capacidades de la terminal
+- **Entorno:** `TERMINAL_COLORS`
 
-Controlar la salida de color ANSI.
+Controla la salida con colores ANSI.
 
 ## `--language` {#arg-language}
 
-- Tipo: cadena
+- **Tipo:** cadena
 
-Anular el idioma del sistema usado para los mensajes del demonio.
+Sustituye el idioma del sistema que se usa en los mensajes del daemon.
 
 ## `--sora` {#arg-sora}
 
-- Tipo: bandera
-- Entorno: `IROHA_SORA_PROFILE`
+- **Tipo:** indicador
+- **Entorno:** `IROHA_SORA_PROFILE`
 
-Habilite el perfil Sora Nexus utilizado por SoraFS, el apretón de manos SoraNet y el consenso de múltiples carriles. El lanzador Taira siempre se invoca con esta bandera.
+Habilita el perfil Sora Nexus que usan SoraFS, el protocolo de enlace de SoraNet y el consenso de varios carriles. Se conserva la topología de Nexus que configures de forma explícita. El lanzador de Taira siempre se invoca con esta opción.
 
-## FastPQ anula {#fastpq-overrides}
+## Ajustes manuales de FastPQ {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` y `--fastpq-poseidon-mode <MODE>` aceptan solo `cpu` o `gpu`. Las opciones restantes anulan las etiquetas de telemetría:
+`--fastpq-execution-mode <MODE>` y `--fastpq-poseidon-mode <MODE>` solo aceptan `cpu` o `gpu`. Las demás opciones sustituyen etiquetas de telemetría:
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
@@ -103,9 +136,36 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
+## Exportaciones y ensayos sin conexión {#offline-exports-and-rehearsals}
+
+Estas opciones están pensadas para los operadores de red y los auditores. Ninguna de ellas inicia el nodo. Salvo donde la tabla indique otra cosa, se ejecutan con `--check-replay`, que trabaja sobre una copia del almacén de un nodo detenido.
+
+| Opción | Resultado |
+| --- | --- |
+| `--export-taira-history` | el índice de reproducción de Taira y los bloques originales, en un directorio privado nuevo |
+| `--attest-runtime-floor <HEIGHT>` | una declaración firmada sobre un punto de control conservado; es una acción independiente y no se puede ejecutar con `--check-replay` |
+| `--rehearse-sorafs-repair`, `--repair-execution-time-ms` | ejecuta una transacción firmada de reparación de SoraFS sobre el estado temporal |
+| `--rehearse-taira-activation`, `--rehearse-taira-sponsor-stage`, `--rehearse-taira-keyed-state` | ejecuta cambios programados de Taira sobre el estado temporal con claves desechables |
+| `--recover-stock-row`, `--stock-row-output` | la prueba pública de una sesión de Stock |
+| `--runtime-addition-review-request`, `--runtime-addition-review-output` | un paquete de inspección para una actualización de las autoridades de SoraFS |
+| `--world-payout-export-request`, `--world-payout-export-output` | un registro de comisión existente con las pruebas de estado y de finalidad que lo respaldan |
+| `--ironwood-context-export-request`, `--ironwood-context-export-output` | los registros de estado originales de Ironwood, solo para el operador |
+| `--fee-evidence-anchor-range`, `--fee-evidence-anchor`, `--fee-evidence-anchor-sha256`, `--fee-evidence-output` | un ancla de confianza o una prueba creada a partir de registros de comisión certificados |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | con `--check-config`, comprueba que la cuenta puede desplegar servicios de SoraCloud después del génesis |
+
+Un ensayo descarta sus cambios. No firma ningún bloque ni publica nada.
+
 ## Ayuda generada {#generated-help}
 
-El resumen de opciones anterior se verifica contra las definiciones de argumentos actuales `iroha3d`. La vista de datos de ayuda generada y registrada en el sistema no se muestra intencionalmente mientras su estado de procedencia esté pendiente. Para inspeccionar la ayuda exacta para su verificación, ejecute:
+Esta es la ayuda completa de la compilación fijada de `iroha3d`:
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+Para ver la ayuda de tu propia copia de trabajo, ejecuta:
 
 ```shell
 cargo run --locked -p irohad --bin iroha3d -- --help

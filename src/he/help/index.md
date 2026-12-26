@@ -1,15 +1,42 @@
 ---
 translation_locale: he
 translation_source: /help/index.md
-translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
+translation_source_hash: 619b5573f9425c5730ba5a613d08c6aaeee59f543d0958df3a05cb3af45555db
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6+codex
 ---
 
-# לקבל תמיכה {#receive-support}
+# קבלת תמיכה {#receive-support}
 
-מפעם לפעם, ייתכן שיש לך שאלות על Iroha שרצית לדון בהפרטים עם אחרים. יש שלושה דרכים ליצור קשר במהירות עם הקהילה שלנו: טלגרם, דיסקורד, ו- GitHub.
+## פתרון בעיות {#troubleshooting}
 
-הקהילה משתמשת [טלגרם](https://t.me/hyperledgeriroha) ו [ LF Decentralized Trust Discord](https://discord.gg/hyperledger) לתקשורת. השתמשו בערוץ `iroha` לשאלות פרויקטים.
+- [התשלום שלי הגיע?](/he/get-started/using-iroha.md#did-my-payment-arrive)
+- [העסקה שלי תקועה](./overview.md#transaction-stuck)
+- [עסקאות נדחות](./overview.md#transaction-rejected)
+- [היתרה שלי לא השתנתה](./overview.md#balance-unchanged)
+- [ה־SDK לא מצליח להתחבר](./overview.md#sdk-connection)
+- [הבקשה לברז של Taira נכשלה](./overview.md#faucet-failed)
+- [זרמי אירועים או בלוקים נעצרים מוקדם מדי](./overview.md#event-stream)
+- [הצומת שלי לא מייצר בלוקים](./overview.md#no-blocks)
 
-לבסוף, אתה יכול [ ליצור בעיה GitHub ](https://github.com/hyperledger-iroha/iroha/issues/new/choose), בין אם זו בקשה לעדכן מסמכים, הצעה עבור הקבוצה המרכזית, או שגיאה שמצאת.
+[בעיות התקנה](./installation-issues.md) · [בעיות תצורה](./configuration-issues.md) · [בעיות פריסה](./deployment-issues.md) · [בעיות שילוב](./integration-issues.md)
+
+## נוהלי תפעול {#runbooks}
+
+- [קונצנזוס שנעצר](/he/guide/best-practices/operations.md#stalled-consensus)
+- [Torii איטי או לא זמין](/he/guide/best-practices/operations.md#torii-degraded)
+- [רוויית התור](/he/guide/best-practices/operations.md#queue-saturation)
+- [שחזור מאמת](/he/guide/best-practices/operations.md#validator-recovery)
+- [שחזור מגיבוי](/he/guide/best-practices/operations.md#restore-backup)
+
+## קבלת תמיכה · Telegram, Discord, GitHub {#community}
+
+אם הבעיה נמשכת, ציינו את הרשת, השעה לפי UTC, הגרסה, התוצאה הצפויה והשגיאה ללא מידע רגיש. לעולם אל תשתפו מפתחות, אסימונים או קובצי תצורה.
+
+```bash
+iroha tools version
+```
+
+הקהילה מתקשרת דרך [Telegram](https://t.me/hyperledgeriroha) ודרך [LF Decentralized Trust Discord](https://discord.gg/hyperledger). השתמשו בערוץ `iroha` לשאלות על הפרויקט.
+
+לבסוף, אפשר [ליצור issue ב-GitHub](https://github.com/hyperledger-iroha/iroha/issues/new/choose), בין שמדובר בבקשה לעדכן את התיעוד, בהצעה לצוות הליבה או בבאג שמצאתם.

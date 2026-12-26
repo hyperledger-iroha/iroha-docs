@@ -1,21 +1,21 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 数据模型 {#data-model}
 
-Iroha 在 `World` 中存储账本状态。其首个版本的数据模型使用以下规范身份和实体：
+Iroha 将账本状态存储在 `World` 中。本页介绍账本保存哪些对象、这些对象如何相互引用，以及便于阅读的别名如何与确切的标识符对应。其首个发布版本的数据模型使用以下规范身份和实体：
 
-- 域名具有数据空间资格,例如 `payments.universal`
-- 账户是规范的,无域名;账户 ID 来自账户管理员.
-- 资产定义可以保留域名投影,但它们的标准文本地址是不透明的Base58标识符
-- 资产是指对特定资产定义的账户持有的余额
-- NFTs 是具有域名资格的 IDs 和元数据含量的独有的记录.
-- RWAs 产生的-ID 分数代表了链外资产,目前拥有者,数量,来源,元数据,存储,结和生命周期控制.
+- 域由数据空间限定，例如 `payments.universal`
+- 账户是规范的，并且不含域；账户 ID 由账户控制器派生
+- 资产定义有名称，也可以有所属域，但其规范文本地址是不透明的 Base58 标识符
+- 资产是账户针对特定资产定义持有的余额，可以适用于整个账本，也可以按数据空间分别持有
+- NFT 是具有唯一所有者的记录，带有由域限定的 ID 和元数据内容
+- RWA 是使用生成 ID 的批次，代表链下资产，并带有当前所有者、数量、来源信息、元数据、暂扣、冻结和生命周期控制
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -83,9 +89,9 @@ Nft --> Account : owned_by
 Rwa --> Account : owned_by
 ```
 
-## 举例 {#example}
+## 示例 {#example}
 
-在 Iroha 3 网络中, `wonderland.universal` 是`universal` 数据空间内的域名.本示例中的规范账户由其密钥或政策控制,并编码为无域名的 I105 帐户 IDs.可读标签如`alice@wonderland.universal`是与 IDs 联系的单独号.预测资产定义仍然可以从 `wonderland.universal` 中的域名和名称中构建`rose`,而在线上使用的规范资产定义地址是生成的Base58地址.
+在 Iroha 3 网络中，`wonderland.universal` 是 `universal` 数据空间中的一个域。本示例中的规范账户由其密钥或策略控制，并编码为不含域的 I105 账户 ID。`alice@wonderland.universal` 等便于阅读的标签是绑定到这些 ID 的独立别名。名为 `rose` 的资产定义属于 `wonderland.universal`。其规范 ID 是一个 Base58 地址，交易中携带的就是该地址。
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
-## 姓名 {#aliases}
+## 别名 {#aliases}
 
-别名是面向人类的名称,叠加在规范账本标识符上.它们在 API, CLI,钱包和探险器边界中有用,但规范 IDs 仍然是严格账本领域存储的稳定标识符.
+别名是在规范账本标识符之上提供的面向用户的名称。它们适用于 API、CLI、钱包和区块浏览器等边界，但严格的账本字段中存储的稳定标识符仍然是规范 ID。
 
-|目标|标志性目标|字面上的号|支持模式|
+| 目标 | 规范目标 | 别名字面量 | 底层模型 |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|用户帐户|无域名 `AccountId`编码为 I105 地址 |`name@domain.dataspace`或 `name@dataspace` |`AccountAlias`;主要别名为 `Account.label`,额外别名是结合性的 |
-|资产定义|规范的 `AssetDefinitionId` Base58 地址 |`name#domain.dataspace`或 `name#dataspace` |`AssetDefinitionAlias` 绑定到资产定义|
-|合同|正文 Bech32m `ContractAddress` |`name::domain.dataspace`或 `name::dataspace` |`ContractAlias` 绑定到部署的合同地址|
-|域名| `DomainId` 在 `domain.dataspace` 形式               |`domain.dataspace`|SNS `domain`名称空间记录|
-|数据域名 |从活跃的 Nexus 目录中的数值 `DataSpaceId` |数据空间别名,例如 `universal`, `paynet`或 `zk` |SNS `dataspace`名区记录加上活跃的数据空间目录 |
+| 用户账户 | 不含域的 `AccountId`，编码为 I105 地址 | `name@domain.dataspace` 或 `name@dataspace` | `AccountAlias`；主别名是 `Account.label`，其他别名是绑定 |
+| 资产定义 | 规范的 `AssetDefinitionId` Base58 地址 | `name#domain.dataspace` 或 `name#dataspace` | 绑定到资产定义的 `AssetDefinitionAlias` |
+| 合约 | 规范的 Bech32m `ContractAddress` | `name::domain.dataspace` 或 `name::dataspace` | 绑定到已部署合约地址的 `ContractAlias` |
+| 域名称 | `domain.dataspace` 形式的 `DomainId` | `domain.dataspace` | SNS `domain` 命名空间记录 |
+| 数据空间名称 | 活动 Nexus 目录中的数字 `DataSpaceId` | 数据空间别名，例如 `universal`、`paynet` 或 `zk` | SNS `dataspace` 命名空间记录，以及活动的数据空间目录 |
 
-账户别名是面向用户的账户名称。账户重新设定密钥后，别名仍然有效，因为它会通过世界状态索引和账户密钥变更记录指向活跃的账户 ID。使用 `SetPrimaryAccountAlias` 设置账户的主要标签，使用 `SetAccountAliasBinding` 设置其他非主要别名，并使用 `FindAccountByAlias` 或 `FindAliasesByAccountId` 进行读取。账户别名通常需要一项有效的 SNS 账户别名租约，该租约通过 `AcquireAccountAliasLease` 获取，并通过 `RenewAccountAliasLease` 续期。
+账户别名是面向用户的账户名称。由于别名通过世界状态索引和账户密钥更换记录指向当前有效的账户 ID，因此更换账户密钥后别名仍然有效。账户别名从名称服务 SNS（SORA Name Service）租用，有期限限制。以下指令用于管理别名：
 
-资产别名命名的是资产定义，而不是单个账户余额。资产别名和合约别名把一个可读名称直接绑定到现有规范目标。使用 `SetAssetDefinitionAlias` 设置资产别名；别名的名称段必须与资产定义的显示名称或投影定义名称匹配。使用 `SetContractAlias` 设置合约别名；别名的数据空间必须与合约地址中编码的数据空间匹配。两种绑定都可以携带 `lease_expiry_ms`；到期后，宽限窗口一旦结束，它们就会停止解析，并从世界状态索引中清除。
+| 指令 | 用途 |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | 以你同意的价格，一步完成别名租用并将其绑定到账户 |
+| `RenewAliasLease` | 在租期结束之前延长租期 |
+| `ConfigureAliasAutoRenew` | 让账本自动续租 |
+| `RebindAccountAlias` | 将你持有的别名指向另一个账户 |
+| `CompareAndSetPrimaryAccountAlias` | 选择账户的主别名，前提是它仍为你预期的值 |
 
-域名没有单独的 `DomainAlias`对象.一个域名标识符已经是一个数据空间合格的名字,如`payments.universal`. SNS 追踪租所有权在 `domain`命名空间中的域名和`dataspace`名称空间中的数据空间别名.保留的 `universal`数据空间别必须保持定义.
+使用 `FindAccountByAlias` 或 `FindAliasesByAccountId` 读取别名。
 
-## 相关文件 {#related-docs}
+资产别名命名的是资产定义，而不是单个账户余额。资产别名和合约别名是从便于阅读的名称到现有规范目标的直接绑定。资产别名通过 `SetAssetDefinitionAlias` 设置；别名的名称部分必须与资产定义的 `name` 一致。合约别名通过 `SetContractAlias` 设置；别名的数据空间必须与合约地址中编码的数据空间一致。两种绑定都可以带有 `lease_expiry_ms`；过期后，当 369 小时的宽限期结束时，它们将停止解析，并从世界状态索引中清除。
 
-|主题|我们要去哪里?|
+域没有单独的 `DomainAlias` 对象。域标识符本身就是由数据空间限定的名称，例如 `payments.universal`。SNS 在 `domain` 命名空间中跟踪域名称的租约所有权，在 `dataspace` 命名空间中跟踪数据空间别名的租约所有权。保留的 `universal` 数据空间别名必须始终保持已定义状态。
+
+## 相关文档 {#related-docs}
+
+| 主题 | 参见 |
 | -------------------------------------- | ------------------------------------------- |
-|域名| [域名](/zh-hans/blockchain/domains.md)|
-|账户| [账户](/zh-hans/blockchain/accounts.md)|
-|资产| [资产](/zh-hans/blockchain/assets.md)|
-|NFTs| [NFTs](/zh-hans/blockchain/nfts.md) |
-|现实世界资产| [现实世界资产](/zh-hans/blockchain/rwas.md)|
-|超级数据| [数据表](/zh-hans/blockchain/metadata.md)|
-|登记和转移指令| [指示](/zh-hans/blockchain/instructions.md) |
-|运行时权限| [许可证](/zh-hans/blockchain/permissions.md)|
-|命名规则| [命名规则](/zh-hans/reference/naming.md) |
+| 域 | [域](/zh-hans/blockchain/domains.md) |
+| 账户 | [账户](/zh-hans/blockchain/accounts.md) |
+| 资产 | [资产](/zh-hans/blockchain/assets.md) |
+|NFT| [NFT](/zh-hans/blockchain/nfts.md) |
+| 现实世界资产 | [现实世界资产](/zh-hans/blockchain/rwas.md) |
+| 元数据 | [元数据](/zh-hans/blockchain/metadata.md) |
+| 注册指令和转移指令 | [指令](/zh-hans/blockchain/instructions.md) |
+| 运行时权限 | [权限](/zh-hans/blockchain/permissions.md) |
+| 命名规则 | [命名规则](/zh-hans/reference/naming.md) |

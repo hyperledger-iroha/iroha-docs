@@ -1,55 +1,69 @@
 ---
 translation_locale: dz
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
+
 # Iroha 3 {#iroha-3}
 
-Iroha 3 འདི་འགོ་དང་པ་བཏང་མི་ Hyperledger Iroha སྟབས་བདེ་ཐང་ཨིན། དེ་གིས་ རང་གིས་རང་ལུ་གཞི་བཙུགས་འབད་ཡོད་པའི་དྲ་ལམ་དང་ མང་ཤོས་ཀྱི་གནས་སྡུད་ SORA Nexus གཞི་རྟེན་གཞི་རྩ་ལས་ལག་ལེན་འཐབ་ནིའི་རྣམ་གཞག་ཚུ་ རྒྱབ་སྐྱོར་འབདཝ་ཨིན།
+Iroha 3 འདི་ རྩིས་ཐོ་དང་རྒྱུ་དངོས་ཚུ་ཐོ་བཀོད་འབད་ནི་དང་ གནང་བ་ཁ་གསལ་སྦེ་བྱིན་མི་དང་འཁྲིལ་ཏེ་དེ་ཚུ་སྤོ་སོར་འབད་ནི་ རིག་རྩལ་གན་རྒྱ་གཡོག་བཀོལ་ནིའི་སྡེབ་ཐག་ལས་སྟེགས་ཅིག་ཨིན། མཉེན་ཆས་གཅིག་གིས་ར་ ཁྱོད་རའི་གློག་རིག་གུ་བཙུགས་མི་ཡོངས་འབྲེལ་དང་ གནད་སྡུད་ས་ཁོངས་ཚུ་ནང་དབྱེ་ཡོད་པའི་ཡོངས་འབྲེལ་ SORA Nexus གཉིས་ཆ་ར་གཡོག་བཀོལཝ་ཨིན།
 
-གནས་ཚད་མཐོ་ཤོས་ལུ་ Iroha 3 འདི་ནང་ལུ་:
+མདོར་བསྡུ་བ་ཅིན་ Iroha 3 གིས་གཤམ་གསལ་ཚུ་གཅིག་ཁར་མཉམ་སྦྲགས་འབདཝ་ཨིན:
 
-- གཏན་འབེབས་ལག་བསྟར་དང་གསོག་འཇོག
--  Iroha གཟུགས་བརྙན་འཕྲུལ་ཆས་ (IVM) འཁྱེར་ཐུབ་པའི་རིག་རྩལ་གྱི་གན་རྒྱ་ཚུ་གི་དོན་ལུ་
-- Norito འདི་ ཀ་ནོ་ནི་ཀཱལ་གྱི་གནས་སྤོ་རྩ་སྒྲིག རྩ་སྒྲིག་སྦེ་ཨིན།
-- Torii ཚོང་མགྲོན་པ་དང་ ལས་འཛིན་པ་ དེ་ལས་ བརྒྱུད་འཕྲིན་ཁ་ཐུག་གི་དོན་ལུ་ APIs
-- Sumeragi གྲོས་བསྟུན་འབད་དགོ་པའི་ གནས་སྡུད་ཚུ་དང་ ཡིད་ཆེས་ཅན་གྱི་ བརྒྱུད་འཕྲིན་ཚུ་
-- མི་གིས་ལྷག་ཚུགས་པའི་མིང་གཞན་ཚུ་ སོ་སོ་སྦེ་བསྡམ་ཡོད་པའི་ མངའ་ཁོངས་མེད་པའི་ ཚད་ལྡན་རྩིས་ཐོ་ཚུ།
+- གྲུབ་འབྲས་ངེས་གཏན་ཅན་གྱི་ལག་བསྟར་དང་གསོག་འཇོག
+- མ་ལག་སོ་སོ་གུ་གཡོག་བཀོལ་ཚུགས་པའི་རིག་རྩལ་གན་རྒྱའི་དོན་ལུ་ Iroha Virtual Machine (IVM)
+- གནད་སྡུད་གཏང་ལེན་གྱི་རྩ་སྒྲིག་ཚད་ལྡན་སྦེ་ Norito
+- ཞབས་ཏོག་ལེན་མི་དང་ བཀོལ་སྤྱོད་པ་དང་ གློག་རིམ་ཚུ་གིས་ལག་ལེན་འཐབ་མི་ API ཀྱི་དོན་ལུ་ Torii
+- སྡེབ་ཚན་ཚུ་མཐའ་བཅད་མི་ བཱའི་ཟན་ཊིན་སྐྱོན་བཟོད་ནུས་ཅན་གྱི་མོས་མཐུན་གནས་སྤེལ་ལམ་ལུགས་ Sumeragi
+- མངའ་ཁོངས་མེད་པའི་རྩིས་ཐོ་ཚད་ལྡན་དང་ དེ་ཚུ་ལུ་སོ་སོར་སྦྲེལ་ཡོད་པའི་མི་གིས་ལྷག་ཚུགས་པའི་མིང་གཞན་ཚུ
 
-## མགྱོགས་པ་རང་འགོ་བཙུགས་ {#quickstart}
+## མགྱོགས་པར་འགོ་བཙུགས་ནི {#quickstart}
 
-གལ་སྲིད་ ཁྱོད་ཀྱིས་ འགོ་ཐོག་ལས་ འགོ་བཙུགས་པ་ཅིན་ ཤོག་ལེབ་འདི་ཚུ་ གོ་རིམ་བཞིན་དུ་ བལྟ་དགོ།
+ཁྱོད་ལུ་དགོ་པའི་གྲུབ་འབྲས་འདི་གདམ་ཁ་རྐྱབས། ཁྱོད་ཀྱིས་བརྡ་འཚོལ་ནང་ལུ་འགོ་བཙུགས་ཞིནམ་ལས་ ཤུལ་ལས་ལག་ཆས་ཚུ་གཞི་བཙུགས་འབད་ཚུགས།
 
-1. [གཞི་བཙུགས་འབད་ Iroha 3](/dz/get-started/install-iroha.md)
-2. [འགོ་འདྲེན་འཐབ་ Iroha 3](/dz/get-started/launch-iroha.md)
-3. [Iroha 3 གི་ཐོག་ལས་ལཱ་འབད་ CLI](/dz/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus ཌེ་ཊ་ས་པི་སི་](/dz/get-started/sora-nexus-dataspaces.md) ལུ་མཐུད་སྦྲེལ།
-5. [རྒྱབ་སྐྱོར་མི་ སྒེར་གྱི་ གནད་སྡུད་གནས་སྟངས་ཀྱི་འཐུས་](/dz/get-started/private-dataspace-fee-sponsor.md)
+<StartPaths />
 
-## SDKs {#sdks}
+### ཁྱོད་རའི་ཡོངས་འབྲེལ་གྱི་དོན་ལུ་ ལག་ཆས་ཚུ་གཞི་བཙུགས་འབད། {#install-the-tools-for-your-own-network}
 
-ད་ལྟོའི་ SDK ནང་ཐོ་བཀོད་འབད་ཡོད་པའི་སྒོ་ཚུ་འདི་:
+1. [Iroha 3 གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md)
+2. [Iroha 3 འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md)
+3. [CLI བརྒྱུད་དེ་ Iroha 3 བཀོལ་སྤྱོད་འབད་ནི](/dz/get-started/operate-iroha-via-cli.md)
+
+དེ་ལས་ རྒྱུ་དངོས་དང་ NFT གནང་བ་ སྐུལ་རྟེན་ མིང་རྟགས་སྣ་མང་ གན་རྒྱ་དང་དངུལ་ཁུག་ཚུ་གི་སྐོར་ལས་ བདེན་དཔྱད་འབད་ཚུགས་པའི་ལག་ལེན་དཔེ་མཚོན་ཐུང་ཀུ་ཚུ་གི་དོན་ལུ་ [ལག་ལེན་དཔེ་མཚོན་ཕྱོགས་བསྡུས](/dz/cookbook/) ལག་ལེན་འཐབ།
+
+- [གློག་རིམ་བཟོ་བསྐྲུན་འབད།](/dz/guide/applications.md)
+- [དཀའ་ངལ་སེལ་ཐབས།](/dz/help/overview.md)
+
+### གདམ་ཁ་ཅན་གྱི་ཡོངས་འབྲེལ་ཁྱད་ཆོས། {#optional-network-features}
+
+- [SORA Nexus གནད་སྡུད་ས་ཁོངས་ཚུ་ལུ་མཐུད་ནི](/dz/get-started/sora-nexus-dataspaces.md)
+- [སྒེར་གྱི་གནད་སྡུད་ས་ཁོངས་ཅིག་གི་འཐུས་ཚབ་སྤྲོད་འབད་ནི](/dz/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+ས་ཁོངས་འདི་ནང་ཡིག་ཐོག་ལུ་བཀོད་མི་ད་ལྟོའི་ SDK འཛུལ་ས་ཚུ་འདི་ཨིན:
 
 - [Rust](/dz/guide/tutorials/rust.md)
 - [Python](/dz/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/dz/guide/tutorials/javascript.md)
-- [Kotlin, Android དང་ Java](/dz/guide/tutorials/kotlin-java.md)
+- [Kotlin དང་ Android དེ་ལས་ Java](/dz/guide/tutorials/kotlin-java.md)
 - [Swift དང་ iOS](/dz/guide/tutorials/swift.md)
+- [C# དང་ .NET](/dz/guide/tutorials/csharp.md)
 
-## ལས་འཛིན་གྱི་ཁ་བྱང་ཚུ་ {#operator-references}
+## བཀོལ་སྤྱོད་པའི་གཞི་བསྟུན་ཡིག་ཆ {#operator-references}
 
-ཡོངས་འབྲེལ་གཡོག་བཀོལ་བའི་སྐབས་ ཁྱོད་ཀྱིས་མང་ཤོས་ཅིག་ལག་ལེན་འཐབ་ནི་ཨིན་མི་ཤོག་ལེབ་ཚུ་ཨིན།
+ཡོངས་འབྲེལ་གཡོག་བཀོལཝ་ད་ཁྱོད་ཀྱིས་འཕྲལ་འཕྲལ་རང་ལག་ལེན་འཐབ་དགོ་མི་ཤོག་ལེབ་ཚུ་འདི་ཨིན:
 
-- [Iroha ཌའི་ལོག་ཚུ་དང་གཅིག་ཁར་ལཱ་འབད་ ](/dz/reference/binaries.md)
-- [འོད་ཡིག་གི་མིང་། ](/dz/reference/genesis.md)
-- [Torii ཚད་མཇུག་གི་ཐིག་ཁྲ།](/dz/reference/torii-endpoints.md)
-- [SORA Nexus ཌེ་ཊ་ས་པི་སི་](/dz/get-started/sora-nexus-dataspaces.md) ལུ་མཐུད་སྦྲེལ།
-- [རྒྱབ་སྐྱོར་མི་ སྒེར་གྱི་ གནད་སྡུད་གནས་སྟངས་ཀྱི་འཐུས་](/dz/get-started/private-dataspace-fee-sponsor.md)
-- [མཐུན་རྐྱེན་མ་ཊིཀསི་](/dz/reference/compatibility-matrix.md)
+- [Iroha གི་བཱའི་ན་རི་ཚུ་ལག་ལེན་འཐབ་ཐངས](/dz/reference/binaries.md)
+- [འགོ་ཐོག་སྡེབ་ཚན་གྱི་གཞི་བསྟུན](/dz/reference/genesis.md)
+- [Torii མཐུད་ས་ཚུ](/dz/reference/torii-endpoints.md)
+- [SORA Nexus གནད་སྡུད་ས་ཁོངས་ཚུ་ལུ་མཐུད་ནི](/dz/get-started/sora-nexus-dataspaces.md)
+- [སྒེར་གྱི་གནད་སྡུད་ས་ཁོངས་ཅིག་གི་འཐུས་ཚབ་སྤྲོད་འབད་ནི](/dz/get-started/private-dataspace-fee-sponsor.md)
+- [མཐུན་འགྱུར་ཐིག་ཁྲམ](/dz/reference/compatibility-matrix.md)
 
-## ལྷག་པར་དུ་ཤེས་དགོ་ {#learn-more}
+## ཁ་གསལ་ཧེང་བཀལ {#learn-more}
 
-- [Iroha གཞི་རྟེན་རྩིས་སྲུང་ཁང་](https://github.com/hyperledger-iroha/iroha)
-- [ཡིག་སྣོད་རྩ་ཡིག་ཚང་](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha འབྱུང་ཁུངས་ཀོཌི་མཛོད](https://github.com/hyperledger-iroha/iroha)
+- [ཡིག་ཆའི་འབྱུང་ཁུངས་མཛོད](https://github.com/hyperledger-iroha/iroha-docs)

@@ -1,70 +1,90 @@
 ---
 translation_locale: ba
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# Iroha 3 ҡуйыу {#install-iroha-3}
+# Iroha 3-тө урынлаштырыу {#install-iroha-3}
 
-Был биттәрҙә Iroha 3 инструменттар сылбыры һәм бинарҙар өсөн өҫкө ағымында `hyperledger-iroha/iroha` эш майҙанын ҡулланған ағымдағы монтаж эштәр ағымдары ҡаралған.
+Был биттә төп проекттың `hyperledger-iroha/iroha` эш киңлеген ҡулланып, Iroha 3 ҡоралдарын һәм башҡарылма файлдарын урынлаштырыуҙың ғәмәлдәге тәртибе тасуирлана.
 
-## 1. Кәрәкле шарттар {#_1-prerequisites}
+## 1. Алдан үтәлергә тейешле шарттар {#_1-prerequisites}
 
-Тәүҙә уларҙы урынлаштырығыҙ:
+Тәүҙә түбәндәгеләрҙе урынлаштырығыҙ:
 
-- [rustup](https://www.rust-lang.org/tools/install), шуға күрә ҡуйылған `rust-toolchain.toml` ҡорамалдар сылбыры (`1.93.1`) автомат рәүештә ҡуйыла
+- `rust-toolchain.toml` файлында беркетелгән ҡоралдар йыйылмаһы (`1.99.1`) автоматик рәүештә урынлаштырылһын өсөн [rustup](https://www.rust-lang.org/tools/install)
 - `git`
-- Docker һәм Docker Compose урындағы күп яҡлы тиҙ старт өсөн.
+- теләк буйынса, Linux-та локаль селтәрҙе контейнерҙарҙа эшләтеү өсөн Compose v2 менән Docker
+- теләк буйынса, проектта ҡатнашыусыларға тикшереүҙәр үткәреү өсөн Python 3.11 йәки яңыраҡ версия һәм [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-## 2. Эш урынын клонлаштырығыҙ {#_2-clone-the-workspace}
+## 2. Эш киңлеген клонлау {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
 
-## 3. Эш урынын төҙөгөҙ {#_3-build-the-workspace}
+Эш күсермәһендә `make doctor` командаһын башҡарығыҙ. Ул нимә етмәүен һәм һәр етмәгән компонентты урынлаштырыу командаһын күрһәтер.
 
-Барыһын да төҙөй:
+## 3. Эш киңлеген йыйыу {#_3-build-the-workspace}
+
+Фон хеҙмәтен, команда юлы клиентын һәм селтәр ҡоралын бергә йыйығыҙ, унан уларҙы `PATH` үҙгәреүсеһендә күрһәтелгән каталогҡа урынлаштырығыҙ:
 
 ```bash
-cargo build --workspace
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-Бәләкәй генә операторға йүнәлтелгән төҙөлөш өсөн, төп бинарҙарҙы ғына тупларға кәрәк:
+`kagami` үҙе менән бер каталогтағы `iroha3d` программаһын эшләтеп ебәрә һәм тикшерә, шуға күрә икеһен дә бер үк эш күсермәһенән йыйығыҙ.
+
+Контракт пакеттары өсөн Kotodama ҡоралдарын да йыйығыҙ:
 
 ```bash
-cargo build --release \
+cargo build --locked -p musubi -p kotodama_toolchain
+```
+
+Оптималләштерелгән бинар файлдар алыу өсөн `--release` өҫтәгеҙ һәм элекке каталог урынына `target/release` каталогын ҡулланығыҙ:
+
+```bash
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
 ```
 
-Һөҙөмтәле бинарҙар `target/debug/` йәки `target/release/` адресы буйынса яҙыла.
+Йыйылған башҡарылма файлдар `target/debug/` йәки `target/release/` каталогына яҙыла.
 
-## 4. Ҡулланған ҡоралдарҙы тикшерегеҙ. {#_4-verify-the-installed-tools}
+`cargo build --workspace` бөтә крейттарҙы компиляциялай. Был яҡынса 20 минут ваҡыт ала. Был команда Iroha-ның үҙе өҫтөндә эшләгәндә генә кәрәк.
+
+## 4. Урынлаштырылған ҡоралдарҙы тикшереү {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Дүрт бинар һеҙ ғәҙәттә ҡулланырға:
+Ғәҙәттә түбәндәге бинар файлдарҙы ҡулланырһығыҙ:
 
-- `iroha3d` стандарт бер-береһенә тиң булған ендәр өсөн
-- `iroha3d_taira` каноник Taira validator launcher өсөн
-- `iroha` өсөн CLI доступ к Torii һәм операторҙың һуңғы нөктәләре
-- `kagami` өсөн асҡыстар, генез манифесттары һәм локаль селтәр профилдәре
+| Бинар файл | Тәғәйенләнеше |
+| --- | --- |
+| `iroha3d` | төйөндө эшләтеп ебәреү |
+| `iroha3d_taira` | алдан билдәләнгән селтәр схемаһы менән Taira валидаторын эшләтеп ебәреү |
+| `iroha` | реестрҙы уҡыу, транзакциялар ебәреү һәм операторҙың мөрәжәғәт нөктәләренә һорауҙар ебәреү |
+| `kagami` | локаль селтәрҙәрҙе эшләтеп ебәреү, контракттарҙы йәйелдереү, асҡыстар һәм генезис булдырыу |
+| `musubi` | Kotodama контракттары пакеттарын йыйыу, һынау, йәйелдереү һәм саҡырыу |
+| `koto` | Kotodama сығанаҡ кодының айырым файлдарын тикшереү, компиляциялау, һынау һәм форматлау |
 
-## 5. Факультатив локаль селтәр һәм Docker юлдары {#_5-optional-localnet-and-docker-path}
+## 5. Мотлаҡ булмаған юл: локаль селтәр һәм Docker {#_5-optional-localnet-and-docker-path}
 
-Әлеге сығанаҡ менән тәьмин ителгән локаль селтәр ағымы Kagami тарафынан барлыҡҡа килә. Ул пир конфигурацияларын, генез артефакттарын, клиент конфигурацияһын, ярҙамсы сценарийҙарын һәм тикшерелгән кодҡа тап килгән вариантлы Композит файлын яҙа:
+Kagami эш күсермәһендәге кодҡа тап килгән локаль селтәрҙәр булдыра:
 
-- `kagami localnet` локаль native пирҙар өсөн сценарийҙар
-- `kagami docker` өсөн Docker Compose локаль селтәр каталогынан барлыҡҡа килгән
+- `kagami localnet up` һеҙҙең өсөн дүрт валидаторлы селтәрҙе эшләтеп ебәрә һәм уның менән идара итә
+- `kagami localnet generate` һеҙ һайлаған каталогҡа төйөндәрҙең конфигурацияларын, ҡул ҡуйылған генезисты, клиент конфигурацияһын, эшләтеп ебәреү һәм туҡтатыу скрипттарын яҙа
+- `kagami docker` булдырылған каталог өсөн Docker Compose файлын яҙа
 
-[Отпуск менән дауам итегеҙ Iroha 3](/ba/get-started/launch-iroha.md).
+[Iroha 3-тө эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлегенә күсегеҙ.

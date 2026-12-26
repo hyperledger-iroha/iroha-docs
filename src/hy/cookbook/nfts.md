@@ -1,69 +1,72 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-## Արդյունքը {#outcome}
+## Արդյունք {#outcome}
 
-Վերլուծություն Taira NFT Պետք է գրանցել, թարմացնել, փոխանցել եւ հարցում կատարել եզակի NFT Աշխատանքային հոսքը օգտագործվում է լիարժեք որակավորված `name$domain.dataspace` NFT ID եւ կանոնական I105 սեփականատեր IDs.
+Զննեք NFT-ի վիճակը Taira-ում, ապա գեներացված տեղային ցանցում գրանցեք, թարմացրեք և փոխանցեք եզակի NFT և հարցումով կարդացեք այն։ Գործընթացն օգտագործում է NFT-ի լրիվ որակավորված `name$domain.dataspace` ID և սեփականատերերի կանոնիկ I105 ID-ներ։
 
-## Նախադրյալներ {#prerequisites}
+## Նախապայմաններ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 կամ ավելի ուշ եւ հոսքը `iroha` CLI:
-- Կարդալ միայն Taira մուտք:
-- Գրքերի համար, ստեղծված տեղական ցանցից [Ծրահարկում Iroha](/hy/get-started/launch-iroha.md), հետ `./localnet/client.toml` եւ Torii բ) `http://127.0.0.1:8080`.
+- `curl`, `jq`, ինչպես նաև `iroha`, `kagami` և `musubi` ընթացիկ երկուական ֆայլերը։
+- Միայն ընթերցման մուտք Taira։
+- Գրելու գործողությունների համար՝ գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից՝ `./localnet/client.toml`-ով և `http://127.0.0.1:8080` հասցեի Torii-ով։
 
 ## Քայլեր {#steps}
 
-### 1. Ստուգել հանրային հավաքածուն Taira {#_1-inspect-the-public-taira-collection}
+### 1. Taira-ի հանրային հավաքածուի զննում {#_1-inspect-the-public-taira-collection}
 
-Թթու էջը հաջող ընթերցում է. դա նշանակում է, որ խնդրված էջում ոչ մի տեսանելի NFTs չկա:
+Դատարկ էջը հաջող ընթերցում է. դա նշանակում է, որ հարցված էջում տեսանելի NFT-ներ չկան։
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs-ը եզակի արձանագրություններ են, այլ ոչ թե թվային մնացորդ: Նրանք ունեն ID, մեկ սեփականատեր եւ համապարփակ `content` մետադատա քարտեզ:
+NFT-ները եզակի գրառումներ են, ոչ թե թվային մնացորդներ։ Դրանք ունեն ID, մեկ սեփականատեր և JSON արժեքների կոմպակտ արտապատկերում։ Հավաքածուն այդ արտապատկերումն անվանում է `metadata`, իսկ NFT գրառումը և `iroha` CLI-ն՝ `content`։
 
-### 2. Պատրաստեք տեղական սեփականատիրոջը IDs {#_2-prepare-local-owner-ids}
+### 2. Տեղային սեփականատերերի ID-ների նախապատրաստում {#_2-prepare-local-owner-ids}
 
-Գրելու օրինակում օգտագործվում է մուտքագրված `wonderland.universal` տիրույթը: Տեղեկացրեք կոնֆիգուրացված լիազոր հաշիվը ՝ առանց դրա մասնավոր բանալին բացահայտելու, ապա ընտրեք այլ գրանցված հաշիվ որպես փոխանցման նպատակակետ:
+NFT-ն պատկանում է դոմենի, և դոմենի սեփականատերը կարող է դրանում NFT-ներ գրանցել։ Տեղային կլիենտի հաշվի համար դոմեն ձեռք բերեք՝
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` բաժանորդը պատկանում է NFT տեքստային ձեւին: Պահպանեք ամբողջական `wonderland.universal` դոմեյն եւ տվյալների տարածքի հաջորդականությունը:
+Կլիենտի հաշվի ID-ն ստացեք՝ առանց դրա գաղտնի բանալին բացահայտելու, ապա ստեղծեք երկրորդ հաշիվ, որը կստանա NFT-ն՝
 
-### 3. Գրանցել NFT սկիզբական բովանդակությամբ {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI կարդում է սկզբնական JSON օբյեկտը ստանդարտ մուտքից: Ներկայիս լիազոր հաշիվը դառնում է սեփականատերը:
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+Եթե այս ցանցում արդեն գործարկել եք մեկ այլ օրինակ, բաց թողեք `musubi`, `kagami` և `account register` հրամանները և սահմանեք միայն փոփոխականները։
+
+`$` բաժանարարը NFT-ի տեքստային ձևի մաս է։ Պահպանեք ամբողջական `docs.universal` վերջածանցը՝ դոմենով և տվյալների տարածքով։
+
+### 3. NFT-ի գրանցում սկզբնական բովանդակությամբ {#_3-register-the-nft-with-initial-content}
+
+CLI-ն սկզբնական JSON օբյեկտը կարդում է ստանդարտ մուտքից։ Ընթացիկ լիազորող հաշիվը դառնում է սեփականատեր։
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. Թարմացրեք բովանդակության քարտեզը {#_4-update-the-content-map}
+### 4. Բովանդակության դաշտերի թարմացում {#_4-update-the-content-map}
 
-Մետադատային արժեքները JSON են: Կոճակի տեղադրումը ներառում է կամ փոխարինում է այդ մեկ մուտքը, այն չի փոխարինում ամբողջ NFT գրառմանը:
+Մետատվյալների արժեքները JSON են։ Բանալու սահմանումն ավելացնում կամ փոխարինում է միայն այդ մեկ գրառումը. այն չի փոխարինում NFT-ի ամբողջ գրառումը։
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. Տրանսֆերային սեփականություն {#_5-transfer-ownership}
+### 5. Սեփականության փոխանցում {#_5-transfer-ownership}
 
-Պատվիրեք երկու կանոնիկ I105 հաշիվը IDs: Անանունը պետք է լուծվի, նախքան այն օգտագործելը որպես `--from` կամ `--to`.
+Նշեք հաշիվների երկու կանոնիկ I105 ID-ներն էլ։ Այլանունը պետք է լուծվի, նախքան որպես `--from` կամ `--to` օգտագործվելը։
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,72 +103,76 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning Թույլատրելիության սահման
+::: warning Թույլտվությունների սահման
 
-Taira-ում յուրաքանչյուր գրառման համար անհրաժեշտ է նաեւ `--metadata ./taira.tx-metadata.json` եւ բացարձակ վճարային վճարող: Գրանցումը, փոխանցումը, հեռացումը եւ մետադատայի թարմացումները ստուգվում են ակտիվ վազման ժամանակով (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` եւ `CanModifyNftMetadata` նախնական թույլտվությունների մակերեւույթում): Օգտագործեք ձեր ծրագրի համար նշանակված դոմեյն կամ պահեք այս քայլը localnet- ում.
+Նույն հրամաններն աշխատում են Taira-ում՝ `taira.client.toml`-ով և դոմենով, որը ձեր հաշիվը վարձակալում է այնտեղ։ Հաշվին, որը դոմենի կամ NFT-ի սեփականատերը չէ, անհրաժեշտ է ճշգրիտ թույլտվություն՝ `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` կամ `CanModifyNftMetadata`։
 
 :::
 
-Պայմանագրային սեփականության աշխատանքային հոսքերի համար Kotodama բացատրում է տիպված NFT հյուրընկալող զանգերը: Ստորեւ բերվում է ճշգրիտ կենսաշրջանի թեստային տվյալները, որը կազմվել եւ գործարկվել է փաթեթավորված IVM փաստաթղթերի թեստով:
+### 6. NFT-ների օգտագործում պայմանագրում {#_6-use-nfts-in-a-contract}
+
+Պայմանագրին պատկանող գործընթացների համար Kotodama-ն տրամադրում է NFT-ի տիպավորված հոսթ-կանչեր։ Այս օրինակը գրանցում է NFT, փոխանցում այն, թարմացնում դրա պարունակությունը և հեռացնում այն՝
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-Երկու ֆիքսված I105 արժեքները վերին նախագծի թեստային տվյալներն են, իսկ թեստային միջավայրը կատարումից առաջ գրանցում է նպատակային հաշիվը։ Դրանք CLI ուղեցույցի `CURRENT_OWNER` և `NEW_OWNER` արժեքները չեն։ Հավելվածի պայմանագրի համար տրամադրեք դրա իրական կանոնական հաշիվները, ապա [Խելացի պայմանագրերի](./smart-contracts.md) միջոցով կոմպիլացրեք, փորձարկեք, տեղակայեք և կանչեք այն։ Չստուգված բայթկոդ մի ուղարկեք Taira-ին. պայմանագրի կատարումը դեռ անցնում է գործարկման ժամանակի թույլտվություն։
+Հաշիվների երկու ֆիքսված ID-ները թեստային արժեքներ են։ Դրանք CLI-ի քայլերում օգտագործված `CURRENT_OWNER`-ը և `NEW_OWNER`-ը չեն։ Կիրառական պայմանագրի համար հաշիվներն ընդունեք որպես արգումենտներ, ապա պայմանագիրը կոմպիլացրեք, փորձարկեք, տեղակայեք և կանչեք ըստ [Խելացի պայմանագրեր](./smart-contracts.md) էջի։ Պայմանագիրը գործում է որպես մատյանի առանձին հաշիվ, ուստի այդ հաշվին անհրաժեշտ է լիազորություն դոմենի և NFT-ի նկատմամբ։
 
-## Փորձարկել {#verify}
+## Ստուգում {#verify}
 
-Կարդացեք NFT ուղիղ եւ հաստատեք, որ դրա սեփականատերը փոխվել է այն ժամանակ, երբ դրա բովանդակությունը մնացել է միացված:
+Ուղղակիորեն կարդացեք NFT-ն և համոզվեք, որ դրա սեփականատերը փոխվել է, իսկ պարունակությունը մնացել է կցված՝
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-Եթե CLI-ը ձայնագրությունը փակում է արտադրանքի փաթեթով, մեկ անգամ ստուգեք JSON-ն եւ կիրառեք պնդումը պարունակվող NFT օբյեկտի վրա: Վավերական անկանխատեսելիները են `id`, `owned_by` եւ `content`.
+Հաշվին պատկանող բոլոր NFT գրառումները գտնելու համար ֆիլտրեք հավաքածուն՝
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- `name$domain` կարող է որոշ պարսերներում նախանշյալ կերպով մուտք գործել համընդհանուր տվյալների տարածքը, բայց խոհանոցային գիրքն ու ծրագիրը IDs պետք է օգտագործեն բացասական ձեւը `name$domain.dataspace`:
-- Նույն NFT ID-ի կրկնակի գրանցումը մերժվում է: Օգտագործեք նոր տեղական ցանց կամ ընտրեք կայուն նոր ID ՝ տարբեր արձանագրության համար.
-- Մետադատա մուտքը պետք է լինի վավեր JSON ստանդարտ մուտքի ժամանակ: Շեկլ շղթան, որը չի մեջբերում JSON, մետադատայի արժեք չէ:
-- Հաշվեի այլ սեփականատիրոջ կողմից ստորագրված փոխանցման համար անհրաժեշտ է ճշգրիտ թույլտվություն. `--from`-ի փոփոխությունը չի փոխում ստորագրողի:
-- Փոխանցումից հետո օրիգինալ հաճախորդին չի կարող այլեւս թույլատրվել մուտացիա կատարել կամ չեղարկել NFT: Օգտագործեք նոր սեփականատիրոջ ստորագրողը կամ լիազորված վերահսկող:
-- Taira-ը կարող է վերադարձնել դատարկ հավաքածու NFT: Մի վերաբերվեք `items: []`-ին որպես ապացույց, որ NFT հրահանգները հասանելի չեն.
+- NFT-ի ID-ն միշտ գրեք ամբողջական `name$domain.dataspace` ձևով։ Հրամանային թաղանթում այն վերցրեք միակի չակերտների մեջ, որպեսզի `$`-ը չընդլայնվի։
+- Նույն NFT ID-ի կրկնակի գրանցումը մերժվում է։ Օգտագործեք նոր տեղային ցանց կամ առանձին գրառման համար ընտրեք նոր կայուն ID։
+- Մետատվյալների մուտքը պետք է լինի ստանդարտ մուտքով տրված վավեր JSON։ Shell-ի տողն առանց JSON չակերտների մետատվյալների արժեք չէ։
+- Եթե փոխանցումն ստորագրում է ոչ թե ընթացիկ սեփականատերը, այլ մեկ այլ հաշիվ, անհրաժեշտ է ճշգրիտ թույլտվություն. `--from`-ի փոփոխությունը չի փոխում ստորագրողին։
+- Փոխանցումից հետո սկզբնական կլիենտը կարող է այլևս իրավունք չունենալ փոփոխելու NFT-ն կամ հանելու այն գրանցումից։ Օգտագործեք նոր սեփականատիրոջ ստորագրողին կամ լիազորված վերահսկիչ։
+- Taira-ն կարող է վերադարձնել NFT-ի դատարկ հավաքածու։ `items: []`-ը մի համարեք ապացույց, որ NFT-ի հրահանգները հասանելի չեն։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [NFT ինտեգրման փորձարկումները փակված commit-ի վրա](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT հյուրընկալող զանգի փորձարկումները փակված commit վրա ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Ճշգրիտ Kotodama NFT կյանքի շրջանի թեստային տվյալները փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko):
-- [NFTs](/hy/blockchain/nfts.md)
-- [Մետադատա](/hy/blockchain/metadata.md)
-- [հրահանգներ](/hy/blockchain/instructions.md)
-- [Թույլտվության տոքեր](/hy/reference/permissions.md)
+- [NFT-ի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [Kotodama-ի NFT հոսթ-կանչերի թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Kotodama-ում NFT-ի կենսացիկլի ճշգրիտ թեստային տվյալները ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/hy/blockchain/nfts.md)
+- [Մետատվյալներ](/hy/blockchain/metadata.md)
+- [Հրահանգներ](/hy/blockchain/instructions.md)
+- [Թույլտվության թոքեններ](/hy/reference/permissions.md)

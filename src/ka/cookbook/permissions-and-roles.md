@@ -1,91 +1,88 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# ნებართვები და როლები {#permissions-and-roles}
+# უფლებები და როლები {#permissions-and-roles}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-შექმენით როლი, რომელიც ერთ ანგარიშს აძლევს ნებართვას ერთი კონკრეტული ანგარიშის მეტამონაცემების განახლებაზე, დაუთმეთ მას დელეგატს, დაამტკიცეთ დელეგირებული წერა და აჩვენეთ შესაბამისი Rust მითითება.
+მეორე ანგარიშს თქვენი ანგარიშის მეტამონაცემების განახლების საშუალება მიეცით და სხვა არაფრის. ერთ შეზღუდული მოქმედების უფლებას პირდაპირ მიანიჭებთ, დელეგირებულ ჩაწერას შეამოწმებთ და უფლებას ჩამოართმევთ. შემდეგ იმავე უფლებას მრავალჯერად როლში მოათავსებთ.
 
 ## წინაპირობები {#prerequisites}
 
-- Taira დაფინანსებული კლიენტი და საფასურის მეტამონაცემები [გაერთიანება Taira](./connect-to-taira.md).
-- `TARGET_ACCOUNT` და `DELEGATE_ACCOUNT` განისაზღვრება ერთპიროვნული პროტოკოლური სტანდარტის I105 ანგარიშის ID-ებად.
-- ხელმოწერის ანგარიშს უნდა ეძლევათ უფლება მართოს მიზნობრივი ნებართვა და როლები. Taira-ზე ეს არის ნებართვის გათვალისწინებული ადმინისტრაციული ოპერაცია; მიიღეთ `CanManageRoles` და ავტორიზაციის პრინციპალი, რომელიც საჭიროა განსაზღვრული ნებართვების გასაცემად ან აწარმოეთ რეცეპტი გენერირებულ ლოკალურ ქსელში.
+- გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md) ფაილით `./localnet/client.toml` და ბინარული ფაილები `iroha` და `kagami`.
+- `jq`.
+- როლის ნაბიჯებისთვის: ხელმომწერი, რომელსაც `CanManageRoles` აქვს. ამ უფლებას გენეზისი ანიჭებს; გენერირებულ ლოკალურ ქსელში ის მინიჭებული არ არის. იხილეთ [გენეზისის კონფიგურაცია](/ka/guide/configure/genesis.md).
+
+ანგარიში, რომელზეც წვდომას გასცემთ, ქსელის კლიენტის ანგარიშია. შექმენით დელეგატი და საკომისიოებისთვის ცოტა XOR გაუგზავნეთ. გადარიცხვა ანგარიშს არეგისტრირებს კიდეც:
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
 
-გამოიყენეთ მეორე კლიენტის კონფიგურაცია დელეგატისთვის წერის დამტკიცებისას:
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
 
-```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## ნაბიჯები {#steps}
 
-### 1. დაარეგისტრირეთ ცარიელი როლი {#_1-register-an-empty-role}
+### 1. ერთ ანგარიშზე შეზღუდული უფლების მინიჭება {#_1-grant-a-permission-scoped-to-one-account}
 
-ყველა სახელმწიფოს შეცვლის CLI ბრძანება ცალსახად ასახელებს გადასახადის გადამხდელს. მეტამონაცემების ფაილი შეიცავს მიმდინარე Taira გადასახადის აქტივს, რომელიც გამომდინარეობს ტესტური მონეტების გამცემის პასუხიდან.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. მიზნულ ანგარიშზე შემატეთ განსაზღვრული ნებართვა. {#_2-add-a-permission-scoped-to-the-target-account}
-
-ნებართვის ტოკენები იწერება JSON ობიექტები. შეინახეთ ანგარიში `payload` როგორც I105 ID; ალიასი არ არის მოქმედი ამ მკაცრ ველში.
+უფლების ტოკენები ტიპიზებული JSON ობიექტებია. ანგარიში `payload`-ში I105 ID-ის სახით დატოვეთ; ამ მკაცრ ველში ფსევდონიმი დასაშვები არ არის.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. გადაურიცხეთ როლი დელეგატს. {#_3-assign-the-role-to-the-delegate}
+ანგარიში საკუთარ მეტამონაცემებს თავად აკონტროლებს, ამიტომ ამ უფლების სხვა ანგარიშისთვის მინიჭება ადმინისტრატორის გარეშე შეუძლია.
+
+### 2. დელეგირებული უფლების გამოყენება {#_2-exercise-the-delegated-permission}
+
+ჩაწერისთვის დელეგირებული ანგარიშის ხელმომწერი და საკომისიოს ბალანსი გამოიყენეთ. JSON მნიშვნელობები სტანდარტული შესავლიდან იკითხება.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-როლები და მათი გრანტები არ ამოიწურებათ. გამოცხადებით გააუქმეთ ისინი, როდესაც წვდომა აღარ არის საჭირო.
-
-### 4. გამოიყენეთ დელეგირებული ნებართვა {#_4-exercise-the-delegated-permission}
-
-გამოიყენეთ დელეგატის კრიპტოგრაფიული ხელმოწერა და საფასურის ბალანსი ჩაწერისთვის. JSON ღირებულებები იკითხება სტანდარტული შეღებისგან.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-იგივე მოდელი ხელმისაწვდომია Rust კლიენტებისთვის. აქ `client` ინიშნება როგორც `registrar_account`, რომელიც ხდება როლის თავდაპირველი მფლობელი ისევე, როგორც ეს ხდება CLI ნაკადში. სამივე ანგარიშის ცვლადი უკვე არის გაანალიზებული `AccountId` ღირებულებები:
+### 3. უფლების როლში მოთავსება {#_3-put-the-permission-in-a-role}
+
+როლი უფლებების დასახელებული ნაკრებია. გამოიყენეთ ის, როცა რამდენიმე ანგარიშს ერთნაირი წვდომა სჭირდება. ხელმომწერს `CanManageRoles` სჭირდება. `ledger role register` ცარიელ როლს ქმნის და ხელმომწერს ანიჭებს; შემდეგი ბრძანებები უფლებას ამატებს და როლს დელეგატს ანიჭებს:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+იგივე მოდელი Rust კლიენტებისთვისაც ხელმისაწვდომია. აქ `client` არის `iroha::blocking::Client`, რომელიც ხელს აწერს როგორც `registrar_account`; ეს ანგარიში, ისევე როგორც CLI-ს შემთხვევაში, როლის თავდაპირველი მფლობელი ხდება. ანგარიშის სამივე ცვლადი უკვე გაანალიზებული `AccountId` მნიშვნელობაა:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## შემოწმება {#verify}
+### 4. წვდომის ჩამორთმევა {#_4-revoke-the-access}
 
-დავალების ორივე მხარის ჩამონათვალი, შემდეგ წაიკითხეთ ზუსტი ღირებულება, რომელიც დელეგატმა დაწერა:
+უფლებებსა და როლებს ვადა არ გასდის. ჩამოართვით ისინი, როცა წვდომა საჭირო აღარ არის:
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+თუ როლი არ შეგიქმნიათ, მეორე ბრძანება გამოტოვეთ.
+
+## შემოწმება {#verify}
+
+მე-2 ნაბიჯის შემდეგ წაიკითხეთ უფლება და დელეგატის ჩაწერილი ზუსტი მნიშვნელობა:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-ნებართვის ჩამონათვალში უნდა იყოს `CanModifyAccountMetadata` დასახელებული `TARGET_ACCOUNT`-ზე, დელეგატის როლების ჩამონათვალი უნდა შეიცავდეს `ROLE_ID` და გათვლილი მეტამონაცემები უნდა დაუბრუნდეს `"delegated"`.
+უფლებების სია უნდა შეიცავდეს `CanModifyAccountMetadata`-ს, რომელიც `TARGET_ACCOUNT`-ზეა შეზღუდული, მეტამონაცემების წაკითხვამ კი `"delegated"` უნდა დააბრუნოს.
+
+მე-3 ნაბიჯის შემდეგ მინიჭების ორივე მხარე წაიკითხეთ:
+
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
+
+მე-4 ნაბიჯის შემდეგ მე-2 ნაბიჯის ჩაწერა გაიმეორეთ. ქსელმა ის უნდა უარყოს.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- `Not permitted` რეგისტრაციის, რედაქტირების ან როლის დანიშვნისას ნიშნავს, რომ კრიპტოგრაფიულ ხელმომწერს არ გააჩნია საჭირო Taira ავტორიზაციის პრინციპი. არ შეცვალოთ განსაზღვრული ტოკენი გლობალური; ითხოვეთ ზუსტი გრანტი ან გამოიყენეთ localnet.
-- დატვირთვის ალიასების შეცდომა, როგორც წესი, ნიშნავს, რომ `account` განთავსდა `payload`-ს გვერდით, I105 ID-ის ნაცვლად წარედგინა ალიასი სახელი ან JSON ღირებულება ორჯერ მითითებული იყო.
-- საფასურის უარყოფა ეკუთვნის კრიპტოგრაფიული ხელმომწერს, რომელმაც ეს ნაბიჯი წარადგინა. ფინანსდება მენეჯერი და დამოუკიდებლად დელეგირებს და ინახავს საბანქოზე მოყვანილი საფასურის აქტივების მეტადატასები.
-- წარმატებული როლების მინიჭება არ აძლიერებს მის ტოკენებში კოდირებულ მოცულობას. ამ როლს შეუძლია შეცვალოს მხოლოდ ნებართვის დატვირთვაში მითითებული ანგარიში.
-- დასუფთავებისათვის, განახორციელეთ `ledger account role revoke`, შემდეგ `ledger role permission revoke` და ბოლოს `ledger role unregister`; თითოეული ცალკე წერია და უნდა შეიცავდეს `--fee-payer authority` და საფასურის მეტადატასებს.
+- `Can't register role` ნიშნავს, რომ ხელმომწერს `CanManageRoles` არ აქვს. შეზღუდული უფლება უფრო ფართოთი ნუ შეცვლით; მინიჭება ქსელის ოპერატორს სთხოვეთ.
+- თუ მინიჭებისას შეცდომა უფლებას ასახელებს, ეს ნიშნავს, რომ ხელმომწერი მის შიგთავსში მითითებულ ობიექტს არ აკონტროლებს. მისი გადაცემა მხოლოდ სამიზნე ანგარიშს შეუძლია ან ანგარიშს, რომელსაც ეს უფლება უკვე აქვს.
+- შიგთავსის გარჩევის შეცდომა ჩვეულებრივ ნიშნავს, რომ `account` `payload`-ის გვერდით მოათავსეთ, I105 ID-ის ნაცვლად ფსევდონიმი მიუთითეთ ან JSON მნიშვნელობა ბრჭყალებში ორჯერ ჩასვით.
+- საკომისიოს გამო უარყოფა იმ ხელმომწერს ეხება, რომელიც ამ ნაბიჯს აგზავნის. მმართველი და დელეგატი ცალ-ცალკე დააფინანსეთ.
+- სხვა ანგარიშის როლების ან უფლებების წასაკითხად საჭიროა `CanReadAccountData` ამ ანგარიშისთვის ან `CanReadAllLedgerData`.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [როლების ინტეგრაციის ტესტები დამაგრებული წყარო კოდის რევიზიის](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [ნებართვის ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [შეყვანილი ნებართვის მონაცემთა მოდელი დამაგრებული წყარო კოდის გადახედვაზე](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
-- [ნებართვები და როლები](/ka/blockchain/permissions.md)
-- [ნებართვის ნიშნების მითითება](/ka/reference/permissions.md)
+- [როლების ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [უფლებების ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [ჩაშენებული უფლებების მონაცემთა მოდელი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
+- [უფლებები და როლები](/ka/blockchain/permissions.md)
+- [უფლებების ტოკენების ცნობარი](/ka/reference/permissions.md)
 - [მეტამონაცემები](./metadata.md)

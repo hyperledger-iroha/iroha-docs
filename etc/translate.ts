@@ -1,12 +1,14 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createInterface, type Interface as ReadlineInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import { slugify } from '@mdit-vue/shared'
 import MarkdownIt from 'markdown-it'
 import { unexpectedWritingScripts } from './i18n-writing-scripts'
+import { HOME_TRANSLATIONS } from './home-translations'
 import { TRANSLATED_LOCALES, type DocsLocale } from './locales'
 
 const TRANSLATE_ENDPOINT = 'https://translate.googleapis.com/translate_a/single'
@@ -26,7 +28,7 @@ const TECHNICAL_TERM_PATTERN =
 const CAMEL_CASE_IDENTIFIER_PATTERN = /\b[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/gu
 const UPPERCASE_IDENTIFIER_PATTERN = /\b[A-Z][A-Z0-9]+(?:[-/][A-Z0-9]+(?=$|[^\p{L}\p{N}_]))*(?:s)?\b/gu
 const DOMAIN_NAME_PATTERN = /\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\b/giu
-const TRANSLATABLE_PROSE_ACRONYMS = new Set(['ID', 'IDs'])
+const TRANSLATABLE_PROSE_ACRONYMS = new Set(['AI', 'ID', 'IDs'])
 const PROSE_EXAMPLE_IDENTIFIERS = ['Mouse', 'Alice', 'Mad Hatter'] as const
 const PROSE_EXAMPLE_IDENTIFIER_PATTERN = /\b(?:Mouse|Alice|Mad Hatter)\b/gu
 export const PRESERVED_TECHNICAL_LINK_LABELS: ReadonlySet<string> = new Set([
@@ -196,8 +198,14 @@ export function clarifyTechnicalTranslationSource(source: string): string {
     )
     .replace(/\btime events\b/giu, 'time-based event notifications')
     .replace(/\bEvents are emitted\b/gu, 'Typed event notifications are emitted')
-    .replace(/(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoints(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu, 'API endpoints')
-    .replace(/(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoint(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu, 'API endpoint')
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoints(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoints',
+    )
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoint(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoint',
+    )
     .replace(
       /(?<!software )(?<![\p{L}\p{N}_/.`<>-])runtimes(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
       'software execution environments',
@@ -447,21 +455,21 @@ export function clarifyTechnicalTranslationSource(source: string): string {
       .replace(/\bCall (?=(?:the|an?|this|that)\b)/gu, 'Invoke ')
       .replace(/\bhost calls\b/giu, 'host-function invocations')
       .replace(/\bcontract calls\b/giu, 'contract invocations')
-      .replace(/\bread-only calls\b/giu, 'read-only API requests')
-      .replace(/\bservice calls\b/giu, 'service API requests')
+      .replace(/\bread-only calls\b/giu, 'read-only service requests')
+      .replace(/\bservice calls\b/giu, 'service requests')
       .replace(/\bnetwork calls\b/giu, 'network requests')
       .replace(/\bcalls\b/giu, 'technical invocations')
       .replace(/\bcall\b/giu, 'technical invocation')
   }
 
   // `API` is deliberately protected as a technical acronym, so its marker
-  // hides the prefix from the endpoint lookbehind above. Collapse only the
-  // exact clarification duplicate after restoring literals; this also keeps
-  // repeated clarification idempotent for already explicit source wording.
+  // hides the prefix from the endpoint lookbehind above. Preserve an explicit
+  // API endpoint exactly after restoring literals.
   return protectedSource
     .restore(clarified)
-    .replace(/\bAPI API endpoints\b/gu, 'API endpoints')
-    .replace(/\bAPI API endpoint\b/gu, 'API endpoint')
+    .replace(/\bAPI network endpoints\b/gu, 'API endpoints')
+    .replace(/\bAPI network endpoint\b/gu, 'API endpoint')
+    .replace(/\b(An|an) network endpoint\b/gu, (_match, article: string) => `${article[0]} network endpoint`)
     .replace(/\bsoftware execution environment environment\b/giu, 'software execution environment')
     .replace(/\bconsensus finalization consensus quorum\b/giu, 'consensus finalization quorum')
     .replace(/\bcryptographic commitment value cryptographic hash\b/giu, 'cryptographic hash of the binding value')
@@ -474,18 +482,7 @@ const GOOGLE_LANGUAGE_CODES: Readonly<Record<string, string>> = {
 
 const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   am: {
-    'Deterministic blockchain platform for SORA Nexus, SDKs, and operator workflows':
-      'ዲተርሚኒስቲክ ብሎክቼይን መድረክ ለ SORA Nexus፣ SDKs እና ኦፕሬተር የስራ ፍሰቶች',
-    'Activation fails closed unless the governed capability is active, its state and activation heights satisfy the notice period, the compiled proof profile matches V1, and the on-chain pool and audit records are current. Enabling the configuration flag alone is insufficient.':
-      'የሚተዳደረው ብቃት ንቁ ካልሆነ፣ የሁኔታ እና የማግበሪያ ቁመቶቹ የማስታወቂያ ጊዜውን ካላሟሉ፣ የተጠናቀረው የማረጋገጫ መገለጫ ከ V1 ጋር ካልተዛመደ ወይም በሰንሰለት ላይ ያሉት የፑል እና የኦዲት መዝገቦች ወቅታዊ ካልሆኑ፣ ማግበሪያው በአስተማማኝ ሁኔታ ውድቅ ይሆናል። የውቅር ባንዲራውን ብቻ ማንቃት በቂ አይደለም።',
-    '`[nexus.atomic_private_settlement]` governs the separate `AtomicPrivateSettlementV1` path. It is disabled by default. Setting `enabled = true` also requires an `activation_height`; admission still fails closed unless the on-chain capability, notice period, fixed proof profile, and pool/audit governance are active.':
-      '`[nexus.atomic_private_settlement]` የተለየውን `AtomicPrivateSettlementV1` መንገድ ይቆጣጠራል። በነባሪ ጠፍቷል። `enabled = true` ማድረግ `activation_height`ንም ይጠይቃል፤ በሰንሰለት ላይ ያለው ብቃት፣ የማስታወቂያ ጊዜ፣ የተወሰነው የማረጋገጫ መገለጫ እና የፑል/ኦዲት አስተዳደር ንቁ ካልሆኑ፣ መግቢያው በአስተማማኝ ሁኔታ ውድቅ ይሆናል።',
-    '| `POST /v1/offline/receiver-lineage` | Resolve proof-bearing active registration lineage for a signed receiver request |':
-      '| `POST /v1/offline/receiver-lineage` | ለተፈረመ ተቀባይ ጥያቄ ማረጋገጫ ያለውን ንቁ የምዝገባ ተከታታይነት ይፍቱ |',
-    "The trigger authority is the account used to invoke the executable. Use a dedicated technical account for long-lived triggers so the required permissions are explicit and isolated from an operator's personal account.":
-      'የቀስቅሴው የፈቃድ ባለቤት ፈጻሚውን ለመጥራት የሚጠቀመው መለያ ነው። የሚፈለጉት ፈቃዶች ግልጽ እንዲሆኑ እና ከኦፕሬተሩ የግል መለያ እንዲለዩ፣ ለረጅም ጊዜ ለሚኖሩ ቀስቅሴዎች የተለየ ቴክኒካዊ መለያ ይጠቀሙ።',
-    'If you need a new organizational dataspace, prepare a catalog and routing proposal instead of trying to register it from an ordinary client account. See [Provision a New Dataspace](#_8-provision-a-new-dataspace) below.':
-      'አዲስ ድርጅታዊ የመረጃ ቦታ ካስፈለገዎት፣ ከመደበኛ የደንበኛ መለያ ለመመዝገብ ከመሞከር ይልቅ የካታሎግ እና የማስተላለፊያ ፕሮፖዛል ያዘጋጁ። ከታች [አዲስ የመረጃ ቦታ ያቅርቡ](#_8-provision-a-new-dataspace) ይመልከቱ።',
+    'Concurrent participants': 'በአንድ ጊዜ የሚሳተፉ ተሳታፊዎች',
     'Publish performance numbers only with enough context to reproduce them:':
       'የአፈጻጸም ቁጥሮችን እንደገና ለማግኘት የሚያስችል በቂ አውድ ሲኖር ብቻ ያትሙ፦',
     '- Generate fresh private keys for production and store them outside the repository.':
@@ -506,56 +503,14 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'ለግል አውታረ መረብ፣ የተዋቀረውን ልዩ መለያ በ `--network-prefix` በግልጽ ይጠቀሙ።',
     'When converting an existing address between explicit contexts, also supply the source with `--expect-prefix`:':
       'አንድን ነባር አድራሻ በግልጽ አውዶች መካከል ሲቀይሩ፣ ምንጩንም በ `--expect-prefix` ያቅርቡ፦',
-    'The key payload must also be structurally valid for the algorithm selected by the declared `CurveId`.':
-      'የቁልፉ ጭነት በታወጀው `CurveId` ለተመረጠው አልጎሪዝም በመዋቅርም ትክክለኛ መሆን አለበት።',
-    '| `#[norito(skip_serializing_if = "...")]` | Omits fields from JSON when the predicate matches, while preserving deterministic decoding defaults. |':
-      '| `#[norito(skip_serializing_if = "...")]` | መስፈርቱ ሲሟላ የ JSON መስኮችን ይተዋል፣ የማይለዋወጡ የዲኮዲንግ ነባሪዎችንም ይጠብቃል። |',
     'Lifecycle authorization is derived from that immutable record rather than from caller-selected values:':
       'የሕይወት ዑደት ፈቃድ በጠሪው ከተመረጡ እሴቶች ሳይሆን ከዚያ የማይለወጥ መዝገብ ይመነጫል፦',
-    'For a shielded-to-shielded transfer, the proof also enforces value conservation:':
-      'ከተከለለ ወደ ተከለለ ዝውውር፣ ማረጋገጫው የእሴት መጠን እንዲጠበቅም ያስገድዳል፦',
     '- `id`: an `AssetId`, which combines the asset definition, holder account, and optional balance scope':
       '- `id`፦ የንብረት ፍቺውን፣ የያዡን መለያ እና አማራጭ የቀሪ ሒሳብ ወሰን የሚያጣምር `AssetId`',
-    'Creating or removing a domain requires the appropriate domain-management permission under the active runtime validator. Domain metadata can be updated with [`SetKeyValue` and `RemoveKeyValue`](/blockchain/instructions.md#setkeyvalue-removekeyvalue) when the authority has permission to modify that domain.':
-      'ጎራን ለመፍጠር ወይም ለማስወገድ በንቁ የአፈጻጸም አካባቢ አረጋጋጭ ሥር ተገቢው የጎራ አስተዳደር ፈቃድ ያስፈልጋል። ባለሥልጣኑ ያንን ጎራ የማሻሻል ፈቃድ ሲኖረው፣ የጎራውን ሜታዳታ በ [`SetKeyValue` እና `RemoveKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ማዘመን ይቻላል።',
-    'For the underlying shielded transaction model, see [Anonymous Transactions](/blockchain/anonymous-transactions.md).':
-      'ለመሠረታዊው የተከለለ ግብይት ሞዴል [ስም-አልባ ግብይቶች](/am/blockchain/anonymous-transactions.md)ን ይመልከቱ።',
-    'Transparent numeric transfers create a structured transfer transcript when the instruction mutates balances. The transcript records:':
-      'መመሪያው ቀሪ ሒሳቦችን ሲቀይር፣ ግልጽ የቁጥር ዝውውሮች የተዋቀረ የዝውውር መዝገብ ይፈጥራሉ። መዝገቡ የሚከተሉትን ይመዘግባል፦',
-    'Let `omega_T` be the trace-domain generator, `omega_E` the evaluation-domain generator, and `g` the configured coset offset. For a trace column with values `v_i`, interpolation produces coefficients `a_j` such that:':
-      '`omega_T` የመከታተያ ጎራ አመንጪ፣ `omega_E` የግምገማ ጎራ አመንጪ እና `g` የተዋቀረው የኮሴት ማካካሻ ይሁን። `v_i` እሴቶች ላሉት የመከታተያ አምድ፣ ኢንተርፖሌሽኑ የሚከተለውን የሚያሟሉ `a_j` ቅንጅቶችን ያመነጫል፦',
-    'RWA lots are created through the dedicated `RegisterRwa` instruction. The current code does not expose an `UnregisterRwa` instruction; use `RedeemRwa` to retire represented quantity.':
-      'የ RWA ሎቶች በተለየው `RegisterRwa` መመሪያ ይፈጠራሉ። የአሁኑ ኮድ የ `UnregisterRwa` መመሪያ አያቀርብም፤ የተወከለውን መጠን ከዝውውር ለማስወገድ `RedeemRwa`ን ይጠቀሙ።',
-    "Remove the example NFT after the walkthrough. If you transferred it, either transfer it back or submit the unregister command with the current owner's account configuration.":
-      'መመሪያውን ከጨረሱ በኋላ የምሳሌውን NFT ያስወግዱ። ካስተላለፉት ወደ ነበረበት ይመልሱት ወይም የአሁኑን ባለቤት መለያ ውቅር ተጠቅመው የምዝገባ-ማስወገጃ ትዕዛዙን ያስገቡ።',
-    'Permissions exist so that only accounts with the required permission token can perform a protected action. The default executor checks permissions during instruction, query, and expression execution.':
-      'ፈቃዶች ያሉት አስፈላጊው የፈቃድ ቶከን ያላቸው መለያዎች ብቻ የተጠበቀ ተግባር እንዲፈጽሙ ነው። ነባሪው አስፈጻሚ መመሪያዎች፣ መጠይቆች እና ኤክስፕሬሽኖች ሲፈጸሙ ፈቃዶችን ይፈትሻል።',
-    'To encrypt a plaintext polynomial \\(m\\), the implementation seeds another ChaCha20 RNG from:':
-      'የግልጽ ጽሑፍ ፖሊኖሚያል \\(m\\)ን ለማመስጠር፣ አተገባበሩ ለሌላ ChaCha20 RNG ከሚከተሉት የመነሻ ዘር ይሰጣል፦',
-    'Identifier resolution does not use the generic backend `opaque_hash` as the user-facing opaque account identifier. It projects the RAM-LFE output hash through identifier-specific domains:':
-      'የመለያ መፍታት አጠቃላዩን የጀርባ ሥርዓት `opaque_hash` ለተጠቃሚው የሚታይ ግልጽ ያልሆነ የመለያ መታወቂያ አድርጎ አይጠቀምም። የ RAM-LFE የውጤት ሃሽን በመለያ-ተኮር ጎራዎች ይቀይረዋል፦',
-    'There is no `UnregisterRwa` instruction in the current code. Retire an off-chain lot with `RedeemRwa` when the represented quantity is delivered, consumed, settled, or otherwise removed from circulation.':
-      'በአሁኑ ኮድ ውስጥ የ `UnregisterRwa` መመሪያ የለም። የተወከለው መጠን ሲደርስ፣ ጥቅም ላይ ሲውል፣ ሲጠናቀቅ ወይም በሌላ መንገድ ከዝውውር ሲወጣ፣ ከሰንሰለት ውጭ ያለውን ሎት በ `RedeemRwa` ከዝውውር ያስወግዱ።',
-    'SoraFS publication produces durable artifacts before a name points at them:':
-      'SoraFS ሕትመት አንድ ስም ወደ እነሱ ከመጠቆሙ በፊት ዘላቂ አርቲፋክቶችን ይፈጥራል፦',
     'The Taira validators have embedded SoraFS storage, repair, and garbage collection disabled. Their configured capacity remains part of the validator disk-budget check; it does not mean that the validator is a storage provider. Use `GET /v1/sorafs/storage/peers?limit=4` to read the current configured gateway and pin destinations before a test.':
       'የ Taira አረጋጋጮች አብሮገነብ SoraFS ማከማቻ፣ ጥገና እና የቆሻሻ ማሰባሰብ አገልግሎት ተሰናክሏል። የተዋቀረው አቅማቸው የአረጋጋጩ የዲስክ በጀት ፍተሻ አካል ሆኖ ይቀራል፤ ይህ ግን አረጋጋጩ የማከማቻ አቅራቢ ነው ማለት አይደለም። ከሙከራ በፊት የአሁኑን የተዋቀረ ጌትዌይ እና የማጣበቂያ መዳረሻዎችን ለማንበብ `GET /v1/sorafs/storage/peers?limit=4`ን ይጠቀሙ።',
-    'Trigger registration itself is a normal transaction, so the registering account needs permission to register triggers. The technical account needs the permissions required by the trigger executable.':
-      'ቀስቅሴን መመዝገብ ራሱ መደበኛ ግብይት ስለሆነ፣ መዝጋቢው መለያ ቀስቅሴዎችን የመመዝገብ ፈቃድ ያስፈልገዋል። ቴክኒካዊው መለያ ደግሞ የቀስቅሴው ፈጻሚ የሚፈልጋቸውን ፈቃዶች ያስፈልገዋል።',
-    'Use `/livez` only to decide whether the process answers. Use `/readyz` for traffic admission and inspect its JSON blocker details before treating a `503` as an outage.':
-      'ሂደቱ ምላሽ መስጠቱን ለማወቅ `/livez`ን ብቻ ይጠቀሙ። ትራፊክን ለመቀበል `/readyz`ን ይጠቀሙ፤ `503`ን እንደ መቋረጥ ከመቁጠርዎ በፊት የ JSON የማገጃ ዝርዝሮቹን ይመርምሩ።',
-    'The `$` separator belongs to the NFT text form. Keep the complete `wonderland.universal` domain and dataspace suffix.':
-      'የ `$` መለያያ የ NFT ጽሑፍ ቅርጽ አካል ነው። ሙሉውን `wonderland.universal` የጎራ እና የመረጃ ቦታ ቅጥያ ይጠብቁ።',
-    'Use a second client configuration for the delegate when proving the write:':
-      'የመጻፍ ክዋኔውን ሲያረጋግጡ ለውክልና ተቀባዩ ሁለተኛ የደንበኛ ውቅር ይጠቀሙ፦',
-    'Roles and their grants do not expire. Revoke them explicitly when the access is no longer needed.':
-      'ሚናዎች እና በእነሱ የተሰጡ ፈቃዶች ጊዜያቸው አያልፍም። መዳረሻው ሳያስፈልግ ሲቀር በግልጽ ይሰርዟቸው።',
     'Generated snippets keep examples tied to code, configuration, and schemas from the Iroha revision that produced them.':
       'የመነጩ ቅንጥቦች ምሳሌዎችን ካመነጫቸው የ Iroha ክለሳ ኮድ፣ ውቅር እና ስኪማዎች ጋር እንደተያያዙ ያቆያሉ።',
-    'All production behavior comes from the node configuration. Environment variables cannot activate this path. The shipped default is `enabled = false`; leaving the feature disabled requires no settlement-specific configuration.':
-      'ሁሉም የምርት አካባቢ ባህሪ ከኖድ ውቅሩ ይመጣል። የአካባቢ ተለዋዋጮች ይህን መንገድ ማንቃት አይችሉም። የተላከው ነባሪ `enabled = false` ነው፤ ባህሪውን እንደተሰናከለ ለመተው ለማጠናቀቂያ የተለየ ውቅር አያስፈልግም።',
-    'After governance has registered the required capability and chosen an activation height with adequate notice, configure every relevant node consistently:':
-      'አስተዳደሩ አስፈላጊውን ችሎታ ከመዘገበ እና በቂ ማስታወቂያ ያለው የማግበሪያ ብሎክ ቁመት ከመረጠ በኋላ፣ ተዛማጅ ኖዶችን ሁሉ በተመሳሳይ መንገድ ያዋቅሩ፦',
     '- Scope permission tokens to the smallest object that satisfies the workflow.':
       '- የፈቃድ ቶከኖችን የሥራ ፍሰቱን በሚያሟላው ትንሹ ነገር ላይ ብቻ ይገድቡ።',
     '- Enable phishing-resistant multi-factor authentication where it is available.':
@@ -564,46 +519,20 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'ፊርማዎች የትክክለኛነት እና የፈቃድ ማስረጃ ይሰጣሉ። የተፈረመውን ይዘት አያመሰጥሩም።',
     'The package is not currently available from the public npm registry. Build it from the same pinned Iroha source revision as the node you target:':
       'ጥቅሉ በአሁኑ ጊዜ በሕዝባዊው npm መዝገብ አይገኝም። ያነጣጠሩት ኖድ ከተገነባበት ተመሳሳይ ቋሚ የ Iroha ምንጭ ክለሳ ይገንቡት፦',
-    'The demo consumes `@iroha/iroha-js` through the sibling dependency `file:../iroha/javascript/iroha_js`. Build the SDK from the Iroha source checkout before installing the demo:':
-      'ማሳያው `@iroha/iroha-js`ን በአጎራባች ጥገኝነት `file:../iroha/javascript/iroha_js` በኩል ይጠቀማል። ማሳያውን ከመጫንዎ በፊት SDKን ከ Iroha ምንጭ የሥራ ቅጂ ይገንቡ፦',
     '`cache repair` quarantines corrupt trusted descendants and refetches exact archives when finalized provider evidence permits it. Pruning is deliberately fail-closed for live non-empty mutation; use `--dry-run` to inspect the classified candidates.':
       '`cache repair` የተበላሹ ታማኝ ወራሾችን ለይቶ ያቆያል፣ እና የተጠናቀቀ የአቅራቢ ማስረጃ ሲፈቅድ ትክክለኛዎቹን ማህደሮች እንደገና ያመጣል። ባዶ ያልሆነ ቀጥታ ለውጥ ሲኖር መከርከሙ ሆን ተብሎ በመዘጋት ይከሽፋል፤ የተመደቡትን እጩዎች ለመመርመር `--dry-run`ን ይጠቀሙ።',
     'If you omit the fee intent, accept a quote for an unexpected asset, alter the payload after quoting, or sign with an unfunded account, the transaction must not be submitted.':
       'የክፍያ ዓላማውን ከተዉ፣ ላልተጠበቀ ንብረት የክፍያ ግምት ከተቀበሉ፣ ከግምቱ በኋላ ጭነቱን ከቀየሩ ወይም ገንዘብ ባልተሞላ መለያ ከፈረሙ፣ ግብይቱን ማስገባት የለብዎትም።',
-    '1. There is a number of reserved separators that are used for specific types of constructs:':
-      '1. ለተወሰኑ የአወቃቀር ዓይነቶች የሚያገለግሉ በርካታ የተያዙ መለያያዎች አሉ፦',
     '- `compact`: A variant of the default formatter, optimized for short line lengths. Fields from the current span context are appended to the fields of the formatted event, and span names are not shown; the verbosity level is abbreviated to a single character.':
       '- `compact`፦ ለአጭር መስመሮች የተመቻቸ የነባሪው ቅርጸት አቀናባሪ ልዩነት። የአሁኑ ስፓን አውድ መስኮች በተቀረጸው ክስተት መስኮች ላይ ይታከላሉ፣ የስፓን ስሞች አይታዩም፤ የዝርዝር ደረጃውም ወደ አንድ ቁምፊ ይጠራል።',
     'The same Sumeragi pipeline is used in both permissioned and Nominated Proof-of-Stake (NPoS) deployments:':
       'ተመሳሳዩ የ Sumeragi የማስኬጃ ፍሰት በተፈቀዱ እና በተመረጡ የድርሻ ማረጋገጫ (NPoS) ማሰማራቶች ውስጥ ይጠቀማል፦',
-    '5. The runtime decrypts only the hidden program output and signs or proves a receipt.':
-      '5. የአፈጻጸም አካባቢው የተደበቀውን የፕሮግራሙን ውጤት ብቻ ዲክሪፕት አድርጎ ደረሰኝ ይፈርማል ወይም ያረጋግጣል።',
-    '| Inrou                  | Soracloud hosted HTTP runtime for service revisions that need a live HTTP plane.                                                            | Soracloud runtime config, host capability adverts, replica runtime state                 |':
-      '| Inrou | የቀጥታ HTTP ንብርብ ለሚፈልጉ የአገልግሎት ክለሳዎች Soracloud የሚያስተናግደው HTTP አፈጻጸም አካባቢ። | የ Soracloud አፈጻጸም ውቅር፣ የአስተናጋጅ ችሎታ ማስታወቂያዎች፣ የቅጂ አፈጻጸም ሁኔታ |',
-    '| Commitment | Digest material that binds the manifest, lane payload, proof bundle, or content root to the ledger-visible record.                                    |':
-      '| ኮሚትመንት | ማኒፌስቱን፣ የመስመር ጭነቱን፣ የማረጋገጫ ጥቅሉን ወይም የይዘት ሥሩን በመዝገቡ ላይ ከሚታየው መዝገብ ጋር የሚያስተሳስር የዳይጀስት ውሂብ። |',
-    '- Merkle lanes reject KZG commitments; KZG lanes require a non-zero KZG commitment.':
-      '- የ Merkle መስመሮች የ KZG ኮሚትመንቶችን ይከለክላሉ፤ የ KZG መስመሮች ዜሮ ያልሆነ የ KZG ኮሚትመንት ይፈልጋሉ።',
-    'Fund the Taira account through the faucet before you run fee-paying writes. The direct faucet flow is in [Get Testnet XOR on Taira](#_4-get-testnet-xor-on-taira).':
-      'ክፍያ የሚጠይቁ የመጻፍ ክዋኔዎችን ከማካሄድዎ በፊት የ Taira መለያውን በሙከራ ገንዘብ አገልግሎቱ ይሙሉ። ቀጥተኛው ሂደት [በ Taira የሙከራ XOR ያግኙ](#_4-get-testnet-xor-on-taira) ውስጥ ነው።',
     'Taira XOR cannot pay Minamoto fees. Testnet balances and faucet claims do not transfer to Minamoto.':
       'Taira XOR የ Minamoto ክፍያዎችን አይከፍልም። የሙከራ መረብ ቀሪ ሂሳቦችና የገንዘብ ጥያቄዎች ወደ Minamoto አይተላለፉም።',
-    'The faucet is only for Taira testnet funds. Do not use testnet XOR, faucet accounts, or Taira canary signers in Minamoto flows.':
-      'የገንዘብ አገልግሎቱ ለ Taira ሙከራ መረብ ገንዘብ ብቻ ነው። በ Minamoto ፍሰቶች ውስጥ የሙከራ XOR፣ የገንዘብ አገልግሎት መለያዎች ወይም የ Taira የቅድመ-ማስጠንቀቂያ ፈራሚዎችን አይጠቀሙ።',
-    'All peers in the network must agree on the signed genesis transaction and the genesis public key.':
-      'የአውታረ መረቡ እኩዮች ሁሉ በተፈረመው የጀነሲስ ግብይትና በጀነሲስ ይፋዊ ቁልፍ ላይ መስማማት አለባቸው።',
-    '`TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest`, and `UnshieldRequest` validate canonical account IDs and canonical unprefixed Base58 asset-definition IDs before signing.':
-      '`TransferRequest`፣ `MintRequest`፣ `BurnRequest`፣ `ShieldRequest` እና `UnshieldRequest` ከመፈረም በፊት ካኖኒካል የመለያ IDs እና ቅድመ-ቅጥያ የሌላቸው ካኖኒካል Base58 የንብረት-ፍቺ IDs ያረጋግጣሉ።',
-    'Public key of the peer. Consensus validator peers must use BLS-Normal keys.':
-      'የእኩዩ ይፋዊ ቁልፍ። የጋራ ስምምነት አረጋጋጭ እኩዮች BLS-Normal ቁልፎችን መጠቀም አለባቸው።',
-    '- Contract calls require a positive typed gas limit. The first-release call contract rejects top-level gas or fee-asset metadata.':
-      '- የኮንትራት ጥሪዎች አዎንታዊና ዓይነቱ የተገለጸ የ gas ገደብ ይፈልጋሉ። የመጀመሪያ ልቀት ጥሪ ኮንትራት ከፍተኛ-ደረጃ gas ወይም የክፍያ-ንብረት ሜታዳታን ይከለክላል።',
     '| Vanity origin          | `https://<fqdn>/<path>`                        | Canonical app URL recorded in manifests and release notes |':
       '| ብጁ መነሻ | `https://<fqdn>/<path>` | በማኒፌስቶች እና በልቀት ማስታወሻዎች ውስጥ የተመዘገበ ካኖኒካል የመተግበሪያ URL |',
-    'The intent identifies `payments.universal`, its numeric dataspace, canonical I105 owner, lease acquisition term, and current policy/payment quote guard. The planner endpoint is `POST /v1/aliases/setup/plan`; its returned plan is chain-, authority-, state-, and deadline-bound. Domain removal still uses [`Unregister`](/blockchain/instructions.md#un-register).':
-      'ዓላማው `payments.universal`ን፣ የቁጥር የመረጃ ቦታውን፣ ካኖኒካል I105 ባለቤቱን፣ የሊዝ ማግኛ ጊዜውን እና የአሁኑን የፖሊሲ/ክፍያ ግምት መከላከያ ይለያል። የእቅድ አውጪው መጨረሻ ነጥብ `POST /v1/aliases/setup/plan` ነው፤ የሚመልሰው እቅድ ከሰንሰለቱ፣ ከባለሥልጣኑ፣ ከሁኔታው እና ከጊዜ ገደቡ ጋር የታሰረ ነው። ጎራን ለማስወገድ አሁንም [`Unregister`](/am/blockchain/instructions.md#un-register) ይጠቀሙ።',
-    '- [Positive and negative cross-SDK address vectors](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/fixtures/account/address_vectors.json)':
-      '- [በ SDK-ዎች መካከል የሚፈተኑ አዎንታዊ እና አሉታዊ የአድራሻ ቬክተሮች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/fixtures/account/address_vectors.json)',
+    '- [Positive and negative cross-SDK address vectors](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/fixtures/account/address_vectors.json)':
+      '- [በSDK መካከል የሚያገለግሉ ትክክለኛና ስህተት ያለባቸው የአድራሻ መፈተሻ እሴቶች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/fixtures/account/address_vectors.json)',
     'Address for p2p communication for consensus (sumeragi) and block synchronization (block_sync) purposes.':
       'ለጋራ ስምምነት (sumeragi) እና ለብሎክ ማመሳሰል (block_sync) የ p2p ግንኙነት አድራሻ።',
     'Having a permission to do something means that the account has the corresponding `Permission`. Permissions can be granted directly or through a [`Role`](#permission-groups-roles), which groups a set of permissions. Permissions are granted with the `Grant` instruction. Permissions and roles do not expire; remove them with the `Revoke` instruction.':
@@ -618,24 +547,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'የመጀመሪያው ቀላል የመጻፍ ክዋኔ የ Taira የቴስትኔት ገንዘብ ድጋፍ ጥያቄ መሆን አለበት። የቴስትኔት XOR ይጠቀማል እና ፈጽሞ ወደ Minamoto መጠቆም የለበትም።',
     '- Require a written transaction or migration plan for high-impact writes.':
       '- ከፍተኛ ተጽዕኖ ላላቸው የመጻፍ ክዋኔዎች የተጻፈ የግብይት ወይም የፍልሰት እቅድ ያስፈልግ።',
-    'Domain setup is a fee-paying write. Before trying it on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, fund the signer through the public faucet, and attach fee metadata:':
-      'የጎራ ማዋቀር ክፍያ የሚጠይቅ የመጻፍ ክዋኔ ነው። በ Taira ላይ ከመሞከርዎ በፊት የቴስትኔት ገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፣ ፈራሚውን በሕዝብ የገንዘብ ድጋፍ አገልግሎት በኩል ይሙሉ እና የክፍያ ሜታዳታን ያያይዙ፦',
-    '- An account `404` after a faucet `202` can be propagation delay. Poll the account or funded asset before sending a write.':
-      '- ከገንዘብ አገልግሎቱ `202` በኋላ የመለያ `404` ምላሽ በስርጭት መዘግየት ሊከሰት ይችላል። የመጻፍ ክዋኔ ከመላክዎ በፊት መለያውን ወይም የተሞላውን ንብረት በየጊዜው ይጠይቁ።',
-    '3. a governed confidential settlement pool and initial root in every dataspace':
-      '3. በእያንዳንዱ የመረጃ ቦታ ውስጥ በአስተዳደር የሚቆጣጠር ሚስጥራዊ የማጠናቀቂያ ፑል እና የመነሻ ሩት',
     '- Use `kagami` when you need keys, genesis manifests, profile bundles, or localnet assets.':
       '- ቁልፎች፣ የጀነሲስ ማኒፌስቶች፣ የመገለጫ ጥቅሎች ወይም የ localnet ንብረቶች ሲያስፈልጉ `kagami`ን ይጠቀሙ።',
     'Torii is the HTTP, SSE, and WebSocket gateway for Iroha 3. It serves both ledger-facing APIs and operator endpoints.':
       'Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝገቡ ጋር የሚገናኙ APIs እና የኦፕሬተር መጨረሻ ነጥቦችን ያቀርባል።',
-    'For a fee-paying Taira asset example, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then claim the faucet asset first and use it as the transaction gas asset:':
-      'ክፍያ ለሚጠይቅ የ Taira ንብረት ምሳሌ፣ የገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፤ ከዚያ በመጀመሪያ የገንዘብ ድጋፍ ንብረቱን ይጠይቁ እና ለግብይቱ የ gas ንብረት ይጠቀሙበት፦',
-    'For fee-paying examples on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then fund the signer through the public faucet first:':
-      'በ Taira ላይ ክፍያ ለሚጠይቁ ምሳሌዎች፣ የገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፤ ከዚያ በመጀመሪያ ፈራሚውን በሕዝብ የገንዘብ ድጋፍ አገልግሎት በኩል ይሙሉ፦',
-    'The example uses the shipped V1 limits, not a performance recommendation. Measure storage, proof, capsule, carrier, and latency envelopes on the intended hardware before choosing operational bounds. The three phase timeouts must fit inside `max_expiry_blocks`, and sidecar retention must be at least that expiry window.':
-      'ምሳሌው የተላኩትን V1 ገደቦች ይጠቀማል፤ ይህ የአፈጻጸም ምክር አይደለም። የአሠራር ገደቦችን ከመምረጥዎ በፊት በታሰበው ሃርድዌር ላይ የማከማቻ፣ የማረጋገጫ፣ የካፕሱል፣ የካሪየር እና የመዘግየት ወሰኖችን ይለኩ። የሦስቱ ደረጃዎች የጊዜ ማብቂያዎች በ `max_expiry_blocks` ውስጥ መግባት አለባቸው፣ እና የጎን ፋይል ማቆያው ቢያንስ ከዚያ የማብቂያ መስኮት ጋር እኩል መሆን አለበት።',
-    'Start on the Taira testnet, learn the current transaction flow, and use focused recipes to build production-ready applications.':
-      'በ Taira የሙከራ መረብ ይጀምሩ፣ የአሁኑን የግብይት ፍሰት ይማሩ እና ለምርት ዝግጁ መተግበሪያዎችን ለመገንባት ያተኮሩ የተግባር መመሪያዎችን ይጠቀሙ።',
     'Browse cookbook': 'የተግባር መመሪያ ስብስቡን ያስሱ',
     'Popular recipes': 'ታዋቂ የተግባር መመሪያዎች',
     'Query ledger state': 'የብሎክቼይን መዝገብ ሁኔታን ይጠይቁ',
@@ -646,18 +561,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '### Fetch a Resolver Directory Snapshot': '### የ Resolver Directory የነጥብ-በ-ጊዜ ውሂብ እይታን ያምጡ',
     'The asset definition still has a canonical opaque address. Store or query that address after registration and use it in the trigger action.':
       'የንብረት ፍቺው አሁንም ካኖኒካል እና ግልጽ ያልሆነ አድራሻ አለው። ከምዝገባ በኋላ ያንን አድራሻ ያከማቹ ወይም ይጠይቁ እና በቀስቅሴው እርምጃ ውስጥ ይጠቀሙበት።',
-    "Set the trigger's technical account to a dedicated account when possible. A dedicated account makes it clear which permissions are required for trigger execution and avoids coupling the trigger to an operator's personal signing key.":
-      'በሚቻልበት ጊዜ የቀስቅሴውን ቴክኒካዊ መለያ ወደ ተለየ መለያ ያዘጋጁ። ተለየ መለያ ለቀስቅሴ አፈጻጸም የሚያስፈልጉትን ፈቃዶች ግልጽ ያደርጋል እና ቀስቅሴውን ከኦፕሬተር የግል ፊርማ ቁልፍ ጋር ከማጣመር ይከላከላል።',
-    'Register the sponsor account through your private onboarding flow:':
-      'የስፖንሰር መለያውን በግል የመመዝገቢያ ፍሰትዎ በኩል ይመዝግቡ፦',
+    'Register the sponsor account through your private onboarding flow:': 'የስፖንሰር መለያውን በግል የመመዝገቢያ ፍሰትዎ በኩል ይመዝግቡ፦',
     'Production equivalent': 'የምርት አካባቢ አቻ',
-    'The MCP bridge can submit a signed Iroha transaction, but it does not remove the normal transaction requirements. A transaction still needs a correct authority, permissions, fee funding, chain ID, metadata, and signature.':
-      'የ MCP ድልድይ የተፈረመ የ Iroha ግብይት ማስገባት ይችላል፣ ነገር ግን መደበኛውን የግብይት መስፈርቶች አያስወግድም። ግብይት አሁንም ትክክለኛ የፈቃድ ባለቤት፣ ፈቃዶች፣ የክፍያ ገንዘብ፣ የሰንሰለት ID፣ ሜታዳታ እና ፊርማ ያስፈልገዋል።',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- የፊደሎችን አቢይና ንዑስ ሆሄ ሁኔታ ይጠብቁ እና የ `Unicode` መደበኛነትን አይተግብሩ።',
-    'They do not prove that the header class matches the controller.': 'የራስጌው ክፍል ከመቆጣጠሪያው ጋር መዛመዱን አያረጋግጡም።',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'ከፈቃድ መስጠት ወይም ከማከማቸት በፊት ጥብቅ `AccountId` ማረጋገጫ ይጠቀሙ።',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC፣ NFKC፣ የስፋት ልወጣ፣ የአቢይ/ንዑስ ፊደል ማጠፍ ወይም ተመሳሳይ መልክ ባለው ቁምፊ መተካት አይተግብሩ።',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
@@ -674,8 +581,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '`AccountId` display and JSON use canonical I105.': 'የ `AccountId` ማሳያ እና JSON ካኖኒካል I105 ይጠቀማሉ።',
   },
   ar: {
-    'The final trace commitment is a byte hash over the domain, parameter set, trace shape, column digests, and trace root:':
-      'التزام التتبع النهائي هو تجزئة بايتية تُحسب على المجال، ومجموعة المعلمات، وشكل التتبع، وملخصات الأعمدة، وجذر التتبع:',
     '- stable opaque pool identifiers, roots, nullifiers, commitments, and fixed ciphertext slots':
       '- معرّفات التجمع المستقرة وغير الشفافة، والجذور، والمبطلات، والالتزامات، ومواضع النص المشفر ثابتة الحجم',
     '| [Atomic private settlement](#atomic-private-settlement)   | Govern confidential pools and atomic bundles.    |':
@@ -700,13 +605,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'الأشكال مثل `n00042` و`n369` و`n753` و`n0` ليست تمثيلات معيارية.',
     'The transaction-chain ID and the I105 chain discriminant are separate values.':
       'قيمة ID لسلسلة المعاملات ومميّز سلسلة I105 قيمتان منفصلتان.',
-    'They do not materialize an `AccountId`.': 'لا تنشئ هذه الأوامر كائن `AccountId`.',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'تتحقق هذه الأوامر من علامة الشبكة، والأبجدية، والمجموع الاختباري، وأطوال البايتات، وبنية `CurveId`/المفتاح، ومن إعادة الترميز الدقيقة على مستوى العنوان.',
-    'They do not by themselves validate all multisig policy semantics.':
-      'لا تتحقق هذه الأوامر بمفردها من جميع دلالات سياسة التوقيع المتعدد.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'استخدم التحقق الصارم من `AccountId` قبل التفويض أو التخزين الدائم.',
     'The checksum uses the `Bech32` `polymod` generators and constant `0x2bc830a3`.':
       'يستخدم المجموع الاختباري مولدات `Bech32` `polymod` والثابت `0x2bc830a3`.',
     'The checksum-only HRP is the ASCII string `snx`.':
@@ -715,13 +613,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'لا يُدرج HRP المستخدم حصريًا للمجموع الاختباري في العنوان.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'لا تطبّق NFC أو NFKC، ولا تحوّل عرض الأحرف، ولا توحّد حالة الأحرف، ولا تستبدل الأحرف بأخرى متشابهة بصريًا.',
-    'Domain, dataspace, alias, UAID, and account metadata bytes are not present.':
-      'النطاق ومساحة البيانات والاسم المستعار وUAID وبايتات البيانات الوصفية للحساب غير موجودة.',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'استخدم الصيغة المدمجة عندما لا يتجاوز طول الحمولة الخام للمفتاح العام 255 بايتًا:',
-    'An extended encoding is not canonical for a key that fits the compact form.':
-      'لا يكون الترميز الممتد معياريًا لمفتاح يمكن تمثيله بالصيغة المدمجة.',
-    '### Multisig controller {#multisig-controller}': '### وحدة تحكم متعددة التوقيعات {#multisig-controller}',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. أزِل فقط محارف المسافات البيضاء المسموح بها أثناء النقل من حول القيمة كاملةً.',
     '2. Read the sentinel and require the expected chain discriminant.':
@@ -729,19 +620,13 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '4. Split off the six checksum digits.': '4. افصل أرقام المجموع الاختباري الستة.',
     '6. Verify the checksum over those canonical bytes.':
       '6. تحقّق من المجموع الاختباري المحسوب على تلك البايتات المعيارية.',
-    '- no trailing bytes': '- عدم وجود بايتات زائدة في النهاية',
-    '- a valid multisig policy when applicable': '- سياسة توقيع متعدد صالحة عند الاقتضاء',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. أنشئ التمثيل المعياري لـ `AccountId` باستخدام المميّز المتوقع.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. اشترط التطابق `byte-for-byte` مع الإدخال بعد إزالة المسافات المحيطة به.',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'ترفض خطوة `render-and-compare` النهائية والصريحة في التطبيق علامات الشبكة الرقمية غير ذات التمثيل الأدنى، وتخطيطات المتحكّم غير المعيارية، ومواد السياسة المعاد ترتيبها، وأي صياغة أخرى يمكن فك ترميزها لكنها لا تطابق ناتج V1 الحالي للمُرمِّز.',
-    'The decoded discriminant does not match the required network': 'المميّز المفكوك لا يطابق الشبكة المطلوبة',
-    'No canonical named or numeric sentinel was found': 'لم يُعثر على علامة شبكة معيارية مسمّاة أو رقمية',
-    'A controller field is truncated or uses a non-canonical length form':
-      'أحد حقول المتحكّم مبتور أو يستخدم صيغة طول غير معيارية',
-    'The input is not an accepted canonical I105 form': 'الإدخال ليس صيغة I105 معيارية مقبولة',
+    'The decoded discriminant does not match the required network': 'المميّز بعد فك الترميز لا يطابق الشبكة المطلوبة',
+    'No canonical named or numeric sentinel was found': 'لم يُعثر على علامة شبكة معيارية، مسمّاة أو رقمية',
+    'The input is not an accepted canonical I105 form': 'المدخل ليس صيغة I105 معيارية مقبولة',
     '- an I105 literal with an appended `@domain` suffix': '- قيمة I105 أُلحقت بها لاحقة `@domain`',
     '- Never substitute an account alias for an I105 ID.': '- لا تستخدم اسمًا مستعارًا للحساب بدلًا من I105 ID مطلقًا.',
     '- Use a collation that preserves letter case and character width.':
@@ -752,50 +637,22 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'يستخدم عرض `AccountId` وتمثيله بصيغة JSON الشكل المعياري I105.',
     'Call the explicit `AccountAddress` I105 encoder when an external account ID is required.':
       'استدعِ مُرمِّز I105 الصريح الخاص بـ `AccountAddress` عند الحاجة إلى ID حساب خارجي.',
-    'For contract-owned workflows, Kotodama exposes typed NFT host calls. The following is the exact lifecycle fixture compiled and executed by the pinned IVM documentation test:':
-      'بالنسبة إلى سير العمل المملوك للعقد، يتيح Kotodama استدعاءات مضيف NFT محددة الأنواع. وفيما يلي حالة اختبار دورة الحياة الدقيقة التي يجمعها وينفذها اختبار توثيق IVM المثبّت:',
-    '`compute` is a public `kotoage` entrypoint. Run it with `debug-call`, which executes against local fixtures without submitting or paying for a transaction.':
-      '`compute` نقطة دخول عامة في `kotoage`. شغّله باستخدام `debug-call`، الذي ينفّذ على بيانات اختبار محلية من دون إرسال معاملة أو دفع رسومها.',
     'First set up the domain and SNS lease that own the asset namespace. Create a secret-free `AliasSetupPlanRequestV1` intent for `$BILLING_DOMAIN`, including the numeric `team` dataspace ID, canonical owner, lease term, and current quote guard:':
       'أولًا، أعدّ النطاق وإيجار SNS اللذين يملكان مساحة أسماء الأصل. أنشئ طلب نية `AliasSetupPlanRequestV1` خاليًا من الأسرار لـ `$BILLING_DOMAIN`، متضمنًا معرّف مساحة البيانات الرقمي `team`، والمالك بالصيغة المعيارية، ومدة الإيجار، وقيد عرض السعر الحالي:',
     "Do not paste private keys into an agent prompt. If an agent needs to build a transaction, point it at local code that loads secrets from the user's runtime environment, keychain, hardware signer, or ignored testnet config file. The agent should never write the key material into Markdown, fixtures, logs, or commits.":
       'لا تلصق المفاتيح الخاصة في مطالبة الوكيل. إذا احتاج الوكيل إلى إنشاء معاملة، فوجّهه إلى شفرة محلية تحمّل الأسرار من بيئة تشغيل برنامج المستخدم، أو سلسلة المفاتيح، أو موقّع تشفيري عتادي، أو ملف إعداد testnet متجاهَل. يجب ألا يكتب الوكيل مادة المفتاح مطلقًا في Markdown أو ملفات الاختبار أو السجلات أو عمليات الإيداع في نظام التحكم بالمصدر.',
     'Use `--seed-hex` only with an exact 32-byte hexadecimal secret for reproducible development fixtures. For production deployment, omit it so Kagami uses operating-system randomness, then move the unencrypted private-key export into the approved custody boundary. The command never prints private keys.':
       'استخدم `--seed-hex` فقط مع قيمة سرية سداسية عشرية بطول 32 بايت بالضبط لإنشاء بيانات اختبار تطويرية قابلة لإعادة الإنتاج. عند النشر في الإنتاج، احذف هذا الخيار كي يستخدم Kagami عشوائية نظام التشغيل، ثم انقل تصدير المفتاح الخاص غير المشفّر إلى نطاق الحفظ المعتمد. لا يطبع الأمر المفاتيح الخاصة مطلقًا.',
-    'Kaigi writes are instructions inside ordinary quoted and signed transactions. Submit them through `POST /v1/pipeline/transactions` and wait for finalized block evidence.':
-      'عمليات الكتابة في Kaigi هي تعليمات داخل معاملات عادية حُدّدت رسومها ووُقّعت. أرسلها عبر `POST /v1/pipeline/transactions` وانتظر دليل الكتلة التي بلغت حالة النهائية.',
-    '| Anonymous read calls                          | Yes                                  | Python package plus network access                                                                             |':
-      '| استدعاءات القراءة المجهولة | نعم | حزمة Python بالإضافة إلى الوصول إلى الشبكة |',
-    'The faucet returns the concrete `asset_id` to use for the balance check. Verify that the live quote charges `FEE_ASSET_DEFINITION`; the transaction does not select that asset through metadata.':
-      'تعيد خدمة تمويل شبكة الاختبار معرّف `asset_id` الفعلي المستخدم للتحقق من الرصيد. تحقّق من أن عرض الرسوم المباشر يفرض `FEE_ASSET_DEFINITION`؛ فالمعاملة لا تحدد ذلك الأصل من خلال البيانات الوصفية.',
     'If you omit the fee intent, accept a quote for an unexpected asset, alter the payload after quoting, or sign with an unfunded account, the transaction must not be submitted.':
       'إذا حذفت نية الرسوم، أو قبلت عرض رسوم لأصل غير متوقع، أو غيّرت الحمولة بعد تسعيرها، أو وقّعت بحساب غير ممول، فيجب ألا تُرسل المعاملة.',
     'These calls use Taira routes whose catalog boundary admits anonymous reads:':
       'تستخدم هذه الاستدعاءات مسارات Taira التي تسمح حدود فهرسها بعمليات قراءة مجهولة:',
-    'These calls use an existing asset ID. Register the asset definition first, then build the concrete asset ID for the account that owns the asset.':
-      'تستخدم هذه الاستدعاءات معرّف أصل موجودًا. سجّل تعريف الأصل أولًا، ثم أنشئ معرّف الأصل الفعلي للحساب الذي يملك الأصل.',
-    'Trigger inventory calls only read or inspect trigger records. Registration, execution, repetition changes, and unregistering are mutating operations.':
-      'لا تفعل استدعاءات جرد المشغّلات سوى قراءة سجلات المشغّلات أو فحصها. أما التسجيل والتنفيذ وتغييرات التكرار وإلغاء التسجيل فهي عمليات تعدّل الحالة.',
-    'The payload and Minamoto form below come from the cross-SDK compliance fixture.':
-      'تأتي الحمولة وصيغة Minamoto أدناه من بيانات اختبار الامتثال المشتركة بين حزم SDK.',
     '| Streaming | Norito Streaming uses Norito manifests, segment headers, control frames, and conformance fixtures. |':
-      '| البث | يستخدم Norito Streaming بيانات Norito التعريفية، ورؤوس المقاطع، وأطر التحكم، وبيانات اختبار المطابقة. |',
+      '| البث | يستخدم Norito Streaming ملفات بيان Norito وترويسات المقاطع وإطارات التحكم وبيانات اختبار المطابقة. |',
     'Feature availability can differ between SDKs and release profiles. The wire format remains governed by the header and schema, not by local build flags.':
       'قد يختلف توفر الميزات بين SDKs وملفات تعريف الإصدار. يظل تنسيق الترميز الثنائي للبروتوكول محكومًا بالترويسة والمخطط، لا بعلامات البناء المحلية.',
     'Configure a durable local `torii.iso_bridge.store_dir` before admitting any submission. The configuration field is optional only so a node can start for read-only or diagnostic use: every authenticated ISO submission requires the directory, and returns retryable `503 Service Unavailable` when persistence is absent or a replay-tombstone or rich-record write fails.':
       'اضبط دليلًا محليًا دائمًا في `torii.iso_bridge.store_dir` قبل قبول أي إرسال. حقل التكوين اختياري فقط للسماح للعقدة ببدء التشغيل في وضع القراءة فقط أو لأغراض التشخيص: تتطلب كل عملية إرسال ISO موثّقة هذا الدليل، وتعيد الخطأ القابل لإعادة المحاولة `503 Service Unavailable` عند غياب التخزين الدائم أو فشل كتابة سجل منع إعادة التشغيل أو السجل الغني.',
-    "The current [Iroha JavaScript demo](https://github.com/soramitsu/iroha-demo-javascript) implements a transparent, authenticated one-to-one meeting profile. It does not expose the protocol's `zk-roster-v1` proof flow. Its renderer creates WebRTC offers and answers, while a privileged bridge uses the local [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) checkout to quote, sign, submit, and wait for finalized Kaigi transactions.":
-      'ينفذ [عرض Iroha التوضيحي بلغة JavaScript](https://github.com/soramitsu/iroha-demo-javascript) الحالي ملف تعريف اجتماع شفافًا وموثّقًا بين طرفين. وهو لا يتيح تدفق إثبات `zk-roster-v1` الخاص بالبروتوكول. ينشئ العارض عروض WebRTC وإجاباتها، بينما يستخدم جسر ذو صلاحيات نسخة العمل المحلية من [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) لتحديد الرسوم والتوقيع والإرسال وانتظار بلوغ معاملات Kaigi حالة النهائية.',
-    '6. `OpenAnonymousEscrowDispute` and `ResolveAnonymousEscrowDispute` handle disputed escrows with evidence hashes and a resolver-controlled split.':
-      '6. تتولى `OpenAnonymousEscrowDispute` و`ResolveAnonymousEscrowDispute` معالجة حسابات الضمان المتنازع عليها باستخدام هاشات الأدلة وتقسيم يتحكم فيه حاسم النزاع.',
-    'The metadata hash, dataspace hash, and slot are stable across adjacent trace rows:':
-      'تظل تجزئة البيانات الوصفية، وتجزئة مساحة البيانات، والفتحة ثابتة عبر صفوف التتبع المتجاورة:',
-    'The SCCP canonical encoders write integers little-endian and encode variable-length byte arrays as:':
-      'تكتب مرمّزات SCCP المعيارية الأعداد الصحيحة بترتيب little-endian، وترمّز مصفوفات البايت متغيرة الطول كما يلي:',
-    'For singular queries and small iterable queries, you can use `client.request` to submit a query and get the result in one go.':
-      'بالنسبة إلى الاستعلامات المفردة والاستعلامات التكرارية الصغيرة، يمكنك استخدام `client.request` لإرسال استعلام والحصول على النتيجة دفعة واحدة.',
-    '8. **Emit signed artifacts.** Torii computes a PDP commitment, signs a `DaIngestReceipt`, builds a `DaCommitmentRecord`, and writes spool artifacts for the manifest, PDP commitment, commitment record, commitment schedule, pin intent, receipt file, and receipt log. The receipt cursor advances monotonically per `(lane_id, epoch)`.':
-      '8. **إصدار العناصر الموقعة.** يحسب Torii التزام PDP، ويوقّع `DaIngestReceipt`، ويبني `DaCommitmentRecord`، ويكتب عناصر قائمة الانتظار الخاصة بالبيان، والتزام PDP، وسجل الالتزام، وجدول الالتزام، ونية التثبيت، وملف الإيصال، وسجل الإيصالات. يتقدم مؤشر الإيصال تصاعديًا لكل `(lane_id, epoch)`.',
     'GAR payloads should cover the canonical hash host, the canonical wildcard, and the selected pretty host.':
       'يجب أن تغطي حمولات GAR مضيف الهاش المعياري، وحرف البدل المعياري، والمضيف المخصص المحدد.',
     '| Test writes                 | Use faucet-funded test XOR                                   | Do not use test tooling; writes spend real XOR     |':
@@ -808,64 +665,22 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'يجب أن يكون الحساب موجودًا مسبقًا على السلسلة. وفي الشبكة المحلية الافتراضية، يتولى بيان genesis المضمّن ذلك.',
     'The path, query, body, timestamp, and nonce rules are the same canonical rules used by the app protocol. The key must also be admitted by `[torii.operator_signatures]`: list it in `allowed_public_keys`, or explicitly enable `allow_node_key` when using the node key. Replay-cache saturation fails closed with `503 Service Unavailable`.':
       'قواعد المسار والاستعلام والجسم والطابع الزمني وقيمة nonce هي القواعد المعيارية نفسها التي يستخدمها بروتوكول التطبيق. ويجب أيضًا قبول المفتاح في `[torii.operator_signatures]`: أدرجه في `allowed_public_keys`، أو فعّل `allow_node_key` صراحة عند استخدام مفتاح العقدة. عند امتلاء ذاكرة منع إعادة التشغيل، يفشل النظام في وضع مغلق ويعيد `503 Service Unavailable`.',
-    '| Permissioned | Private, consortium, and operator-managed networks                                     | Validators come from the trusted peer topology agreed by the deployment                                            | Keep all validators on the same signed genesis, trusted peers, peer keys, and Sumeragi parameters          |':
-      '| شبكة مصرّح بها | شبكات خاصة أو اتحادية أو يديرها مشغّل | يأتي المدققون من طوبولوجيا النظراء الموثوقين المتفق عليها عند النشر | أبقِ جميع المدققين على تكوين genesis الموقّع نفسه، والنظراء الموثوقين أنفسهم، ومفاتيح النظراء ومعلمات Sumeragi نفسها |',
-    '| `fastpq_metal_queue_depth`        | Metal queue limit, max in-flight count, dispatch count, and sampling window |':
-      '| `fastpq_metal_queue_depth` | حد طابور Metal، والحد الأقصى للعمليات قيد التنفيذ، وعدد عمليات الإرسال، ونافذة أخذ العينات |',
-    '| `universal`  | `core`       | Reserved default dataspace (`DataSpaceId::UNIVERSAL == 0`) for ordinary public ledger traffic and fallback routing.                                 |':
-      '| `universal` | `core` | مساحة البيانات الافتراضية المحجوزة (`DataSpaceId::UNIVERSAL == 0`) لحركة دفتر الأستاذ العام العادية وللتوجيه عبر المسار البديل. |',
-    'For Torii RAM-LFE execution receipts, associated data is the canonical program identifier bytes:':
-      'في إيصالات تنفيذ Torii RAM-LFE، تكون البيانات المرتبطة هي بايتات معرّف البرنامج المعياري:',
-    "6. The client or backend verifies the receipt against the published policy, optionally checking that the returned `output_hex` hashes to the receipt's `output_hash`.":
-      '6. يتحقق العميل أو الخادم الخلفي من الإيصال وفق السياسة المنشورة، ويمكنه أيضًا التحقق من أن هاش `output_hex` المُعاد يساوي `output_hash` في الإيصال.',
-    '| `POST /v1/ram-lfe/programs/{program_id}/execute` | Execute one program from `input_hex` or `encrypted_input` and return output hashes plus a stateless receipt. |':
-      '| `POST /v1/ram-lfe/programs/{program_id}/execute` | نفّذ برنامجًا واحدًا من `input_hex` أو `encrypted_input` وأعد هاشات المخرجات مع إيصال عديم الحالة. |',
-    '| `GET /v1/identifiers/receipts/{receipt_hash}` | Look up a persisted identifier claim by receipt hash for audit and support tooling. |':
-      '| `GET /v1/identifiers/receipts/{receipt_hash}` | ابحث عن مطالبة معرّف محفوظة باستخدام هاش الإيصال، لأغراض التدقيق وأدوات الدعم. |',
     '- keep the canonical hash host under the SoraDNS gateway domain for GAR checks':
       '- أبقِ مضيف الهاش المعياري ضمن نطاق بوابة SoraDNS لإجراء فحوصات GAR',
-    '- Contract calls require a positive typed gas limit. The first-release call contract rejects top-level gas or fee-asset metadata.':
-      '- تتطلب استدعاءات العقود حد gas موجبًا ومحدد النوع. يرفض عقد الاستدعاء في الإصدار الأول بيانات gas أو أصل الرسوم الوصفية على المستوى الأعلى.',
-    'To regenerate a full Markdown help snapshot from the source checkout, run:':
-      'لإعادة إنشاء لقطة كاملة لمساعدة Markdown من نسخة المصدر، نفّذ:',
-    '7. the chain stores an opaque identifier and receipt hash, not the raw phone or email value':
-      '7. تخزّن السلسلة معرّفًا معتمًا وهاش الإيصال، لا قيمة الهاتف أو البريد الإلكتروني الخام',
     'Strict account fields still use canonical I105 account IDs. Treat aliases as human-readable bindings that resolve to canonical account IDs.':
       'تظل حقول الحساب الصارمة تستخدم معرّفات حساب I105 المعيارية. تعامل مع الأسماء المستعارة بوصفها روابط مقروءة للبشر تُحل إلى معرّفات الحساب المعيارية.',
     '- Use `kagami` when you need keys, genesis manifests, profile bundles, or localnet assets.':
       '- استخدم `kagami` عندما تحتاج إلى مفاتيح أو بيانات genesis أو حزم ملفات التعريف أو أصول الشبكة المحلية.',
     '- Store the canonical string returned by the codec with `byte-preserving` comparison semantics.':
       '- خزّن السلسلة المعيارية التي يعيدها المُرمِّز باستخدام دلالات مقارنة `byte-preserving`.',
-    '| `COMPACT_LEN` | `0x02` | Default | Uses canonical unsigned varints for per-value length prefixes. |':
-      '| `COMPACT_LEN` | `0x02` | الافتراضي | يستخدم أعدادًا صحيحة متغيرة الطول، غير موقّعة ومعيارية، لبادئات طول كل قيمة. |',
-    'For a fee-paying Taira asset example, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then claim the faucet asset first and use it as the transaction gas asset:':
-      'لمثال على أصل في Taira يتطلب دفع رسوم، احفظ أداة خدمة تمويل الاختبار من [الحصول على XOR لشبكة Taira التجريبية](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، ثم اطلب أصل الاختبار أولًا واستخدمه أصلًا لرسوم تنفيذ المعاملة:',
-    'Domain setup is a fee-paying write. Before trying it on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, fund the signer through the public faucet, and attach fee metadata:':
-      'إعداد النطاق عملية كتابة تتطلب دفع رسوم. قبل تجربتها على Taira، احفظ أداة خدمة تمويل الاختبار من [الحصول على XOR لشبكة Taira التجريبية](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، وموّل الموقّع عبر خدمة التمويل العامة، ثم أرفق بيانات تعريف الرسوم:',
-    'After the faucet-funded asset is visible, attach the required gas asset metadata to write transactions:':
-      'بعد ظهور الأصل المموّل من خدمة الاختبار، أرفق بعمليات الكتابة بيانات تعريف أصل رسوم التنفيذ المطلوبة:',
-    'For fee-paying examples on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then fund the signer through the public faucet first:':
-      'للأمثلة التي تدفع رسومًا على Taira، احفظ أداة خدمة تمويل الاختبار من [الحصول على XOR لشبكة Taira التجريبية](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، ثم موّل الموقّع أولًا عبر خدمة التمويل العامة:',
-    '| `HttpService`          | `Inrou` | Live HTTP APIs, collector-heavy work, cache-backed services, SSE, browser-assisted flows     |':
-      '| `HttpService` | `Inrou` | واجهات HTTP APIs مباشرة، وأعمال كثيفة التجميع، وخدمات مدعومة بذاكرة تخزين مؤقت، وSSE، وتدفقات بمساعدة المتصفح |',
-    '| Commitment | Digest material that binds the manifest, lane payload, proof bundle, or content root to the ledger-visible record.                                    |':
-      '| الالتزام | مادة ملخّص تربط البيان أو حمولة مسار التنفيذ أو حزمة الإثبات أو جذر المحتوى بالسجل الظاهر في دفتر الأستاذ. |',
-    'Resolve the alias, fetch the on-chain manifest by the returned code hash, and simulate the same public entrypoint by canonical address:':
-      'حلّ الاسم المستعار، واجلب البيان الموجود على السلسلة باستخدام هاش الشيفرة المُعاد، ثم حاكِ نقطة الدخول العامة نفسها باستخدام العنوان المعياري:',
-    'The faucet is only for Taira testnet funds. Do not use testnet XOR, faucet accounts, or Taira canary signers in Minamoto flows.':
-      'خدمة التمويل مخصّصة لأموال شبكة Taira التجريبية فقط. لا تستخدم XOR التجريبي أو حسابات خدمة التمويل أو موقّعي اختبار Taira في تدفقات Minamoto.',
     '- Keep `client.toml` files separate for localnet, Taira, Minamoto, and private networks. A copied testnet signer should never become a mainnet signer.':
       '- احتفظ بملفات `client.toml` منفصلة للشبكة المحلية وTaira وMinamoto والشبكات الخاصة. يجب ألا يصبح الموقّع المنسوخ من شبكة الاختبار موقّعًا للشبكة الرئيسية.',
-    '6. Quote and sign a transaction containing `JoinKaigi` plus the canonical answer metadata.':
-      '6. احصل على عرض الرسوم ووقّع معاملة تحتوي على `JoinKaigi` وبيانات تعريف الإجابة المعيارية.',
   },
   az: {
     '- DA records commitments, proof policies, proof openings, and pin intents that let those bytes be scheduled, audited, and linked back to ledger state.':
       '- DA həmin baytların planlaşdırılmasına, auditinə və reyestr vəziyyəti ilə yenidən əlaqələndirilməsinə imkan verən kriptoqrafik öhdəlikləri, sübut siyasətlərini, sübut açılışlarını və pin niyyətlərini qeyd edir.',
     '- Keep peer config, client config, signed genesis, scripts, and deployment notes together as a versioned release artifact.':
       '- Şəbəkə həmkarının konfiqurasiyasını, müştəri konfiqurasiyasını, imzalanmış genezisi, skriptləri və yerləşdirmə qeydlərini versiyalanmış buraxılış artefaktı kimi birlikdə saxlayın.',
-    '| `COMPACT_LEN` | `0x02` | Default | Uses canonical unsigned varints for per-value length prefixes. |':
-      '| `COMPACT_LEN` | `0x02` | Standart | Hər dəyərin uzunluq prefiksi üçün kanonik işarəsiz varintlərdən istifadə edir. |',
     '| Execution plane        | Runtime | Use it for                                                                                   |':
       '| İcra müstəvisi | Proqram icra mühiti | İstifadə sahəsi |',
     '`uaid` complements the canonical `AccountId`; it does not replace it. Use it when Nexus services need a stable user or organization handle across dataspaces, privacy-preserving enrollment, or service capability lookup. The runtime keeps a one-to-one UAID-to-account index, requires opaque identifiers to be attached through a UAID, and rejects duplicate or colliding opaque identifiers. See [FHE and UAID](/blockchain/sora-nexus-services.md#fhe-and-uaid) for the Nexus service-layer flow.':
@@ -876,17 +691,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- Hərflərin böyük-kiçikliyini qoruyun və `Unicode` normallaşdırmasını tətbiq etməyin.',
     '- An I105 ID must not have an `@domain` or `@domain.dataspace` suffix.':
       '- I105 ID-də `@domain` və ya `@domain.dataspace` şəkilçisi olmamalıdır.',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '|Faydalı yük|`base-105` kanonik hesab nəzarətçisi baytlarının kodlanması |Əhatə olunur |',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Avtorizasiyadan və ya davamlı yaddaşa yazmadan əvvəl ciddi `AccountId` təsdiqləməsindən istifadə edin.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC, NFKC, simvol eninin çevrilməsi, hərf registrinin qatlanması və ya oxşar görünüşlü simvollarla əvəzləmə tətbiq etməyin.',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0`    |     1 |                          `0` |Rezerv edilmiş `extension flag` |',
-    '| `key_len`    |          1 byte | Raw key length           |': '|`key_len` |1 bayt |Xam açarın uzunluğu |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '|`key_len` |2 bayt |Xam açarın uzunluğu, `big-endian` |',
+      '| `0` | 1 | `0` | Rezerv edilmiş `extension flag` |',
     '| `key_len`    |         2 bytes | Raw key length           |': '|`key_len` |2 bayt |Xam açarın uzunluğu |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '|`public_key` |`key_len` baytlar |Xam ictimai açar yükü |',
@@ -895,7 +703,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       'Etibarlı siyasətin ən azı bir üzvü və müsbət çəkiləri olmalı, təkrarlanan ictimai açarları olmamalı, həddi isə `1`-dən üzvlərin çəkilərinin cəminədək olmalıdır.',
     '4. Split off the six checksum digits.': '4. Yoxlama cəminin altı rəqəmini ayırın.',
-    '- a valid multisig policy when applicable': '- tətbiq olunduğu halda etibarlı multisig siyasəti',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. Kənar boşluqları kəsilmiş girişlə `byte-for-byte` bərabərlik tələb edin.',
     '- Never substitute an account alias for an I105 ID.': '- Heç vaxt I105 ID-ni hesab aliası ilə əvəz etməyin.',
@@ -905,60 +712,32 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '`AccountId` ekranı və JSON təqdimatı kanonik I105-dən istifadə edir.',
   },
   ba: {
-    'Wallet or prover tooling must build the proof attachment and public inputs. Opening creates one escrow commitment. Release, cancellation, and anonymous dispute resolution must spend exactly one escrow commitment and create the buyer, seller, or split output commitments required by the action.':
-      'Кошелёк йәки иҫбатлау ҡоралы иҫбатлау ҡушымтаһын һәм асыҡ инеүҙәрҙе төҙөргә тейеш. Асыу бер эскроу коммитментын булдыра. Азат итеү, ғәмәлдән сығарыу һәм аноним бәхәсте хәл итеү һәр береһе тап бер эскроу коммитментын тотонорға һәм ғәмәл талап иткән һатып алыусы, һатыусы йәки бүленгән сығыш коммитменттарын булдырырға тейеш.',
     '### 3. Read the account and its assets': '### 3. Иҫәп яҙмаһын һәм уның активтарын ҡарау',
     'The selected executor defines which permission checks apply. You can grant the default [permission tokens](/blockchain/permissions.md) in genesis to shape a private, administrator-managed network or a more open network. Once those permissions are active, the process of registering accounts is different.':
       'Һайланған башҡарыусы ниндәй рөхсәт тикшереүҙәре ҡулланылыуын билдәләй. Ябыҡ, администратор идара иткән селтәрҙе йәки асығыраҡ селтәрҙе формалаштырыу өсөн genesis-та ғәҙәти [рөхсәт токендарын](/ba/blockchain/permissions.md) бирә алаһығыҙ. Был рөхсәттәр әүҙемләшкәс, иҫәп яҙмаларын теркәү тәртибе үҙгәрә.',
     '6. **Build the manifest.** `DaManifestV1` records the lane, epoch, blob class, codec, payload digest, chunk root, chunk size, erasure profile, retention policy, rent quote, chunk commitments, optional IPA commitment, metadata, and issue time. The storage ticket is deterministic: the node first hashes a manifest template with an empty ticket, then writes that fingerprint back as the final `storage_ticket`.':
       '6. **Манифест төҙөгөҙ.** `DaManifestV1` башҡарыу һыҙатын, дәүерҙе, блоб класын, кодекты, файҙалы йөкләмә дайджестын, фрагменттар тамырын, фрагмент күләмен, юғалтыуҙы тергеҙеү профилен, һаҡлау сәйәсәтен, ҡуртым хаҡы тәҡдимен, фрагменттарҙың криптографик коммитменттарын, өҫтәмә IPA коммитментын, метамәғлүмәттәрҙе һәм сығарылған ваҡытты теркәй. Һаҡлау билеты детерминистик: төйөн тәүҙә билет урыны буш булған манифест ҡалыбының хэшын иҫәпләй, шунан был бармаҡ эҙен һуңғы `storage_ticket` итеп яҙа.',
-    'A SORA Nexus account ID is a canonical I105 address derived from the account public key and the target network prefix. It is not the `[account].domain` value in client TOML. The same public key encodes to different IDs on Taira and Minamoto, and production users should generate a separate keypair for Minamoto.':
-      'SORA Nexus иҫәбе идентификаторы — иҫәптең асыҡ асҡысынан һәм маҡсатлы селтәр префиксынан сығарылған каноник I105 адресы. Ул клиенттың TOML файлындағы `[account].domain` ҡиммәте түгел. Бер үк асыҡ асҡыс Taira һәм Minamoto өсөн төрлө идентификаторҙарға кодлана, ә етештереү мөхитендәге ҡулланыусылар Minamoto өсөн айырым асҡыстар парын булдырырға тейеш.',
     '- the sponsor account exists': '- спонсор иҫәбе бар',
-    '### 1. Inspect canonical accounts on Taira':
-      '### 1. Taira-ла каноник иҫәп яҙмаларын тикшерегеҙ',
+    '### 1. Inspect canonical accounts on Taira': '### 1. Taira-ла каноник иҫәп яҙмаларын тикшерегеҙ',
     'Grant and revoke instructions are used for account [permissions and roles](permissions.md).':
       'Рөхсәт биреү һәм кире алыу күрһәтмәләре иҫәп яҙмаһының [рөхсәттәре һәм ролдәре](permissions.md) өсөн ҡулланыла.',
-    'Multilane execution additionally derives a deterministic payload-ownership hash and lane-local RBC instance hash for each lane subject. Those identities bind lane proposals and certificates to the global carrier; they are not a separate global consensus session. A block still finalizes only when the peer has a valid commit certificate and the matching payload locally.':
-      'Күп һыҙатлы башҡарыу һәр һыҙат субъекты өсөн өҫтәмә рәүештә детерминистик файҙалы йөккә хужалыҡ итеү хешын һәм һыҙатҡа хас RBC экземпляры хешын сығара. Был идентификаторҙар һыҙат тәҡдимдәре менән сертификаттарын глобаль йөрөтөүсе менән бәйләй; улар айырым глобаль консенсус сессияһы түгел. Блок төйөндә ғәмәлдәге commit сертификаты һәм уға тап килгән файҙалы йөк урындағы һаҡлағыста булғанда ғына финаллаша.',
     '- membership or access records': '- ағзалыҡ йәки инеү хоҡуғы яҙмалары',
     'An empty `items` array is a valid response on a public testnet. It means there are no NFTs in the current page, not that NFT instructions are unavailable.':
       'Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFT күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFTs юҡлығын аңлата.',
     '| `Account` | Account lifecycle, metadata, alias, and identity events |':
       '| `Account` | Иҫәп яҙмаһының тормош циклы, метадатаһы, ҡушаматы һәм идентификация ваҡиғалары |',
-    'Accounts are registered and unregistered with the generic [`Register` and `Unregister`](/blockchain/instructions.md#un-register) instructions. The active runtime validator decides who can create accounts and which permission tokens or roles are required.':
-      'Иҫәп яҙмалары дөйөм [`Register` һәм `Unregister`](/ba/blockchain/instructions.md#un-register) инструкциялары ярҙамында теркәлә һәм теркәүҙән сығарыла. Әүҙем башҡарыу мөхите валидаторы кемдең иҫәп яҙмаларын булдыра алыуын һәм ниндәй рөхсәт токендары йәки ролдәр кәрәклеген билдәләй.',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- Хәрефтәрҙең ҙур-бәләкәй булыуын һаҡлағыҙ һәм `Unicode` нормалләштереүен ҡулланмағыҙ.',
     '- A regular expression is not an I105 validator.': '- Регуляр аңлатма I105 валидаторы түгел.',
     '| Network sentinel | Maps the text to one `u16` chain discriminant                      | Not covered       |':
       '|Селтәр sentinel-ы |Тексты бер `u16` сылбыр дискриминантына тап килтерә |Ҡапланмаған |',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '|Файҙалы йөкләмә|`base-105` каноник иҫәп контроллеры байттарын кодлау |Ҡапланған |',
-    'The payload and checksum identify the account controller.':
-      'Файҙалы йөкләмә һәм контроль сумма иҫәп контроллерын билдәләй.',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'Улар sentinel-ды, алфавитты, контроль сумманы, байт оҙонлоҡтарын, `CurveId`/асҡыс формаһын һәм адрес ҡатламының теүәл ҡабат кодланыуын тикшерә.',
-    'They do not materialize an `AccountId`.': 'Улар `AccountId` объектын булдырмай.',
-    'They do not by themselves validate all multisig policy semantics.':
-      'Улар үҙҙәре генә multisig сәйәсәтенең бөтә семантикаһын тикшермәй.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Авторизациялау йәки даими һаҡлау алдынан `AccountId`-ҙы ҡәтғи тикшереүҙе ҡулланығыҙ.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC, NFKC, киңлекте үҙгәртеү, хәреф регистрын берләштереү йәки оҡшаш күренгән символға алмаштырыуҙы ҡулланмағыҙ.',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0`    |     1 |                          `0` | Резервтағы `extension flag` |',
-    'Current V1 encoders emit header `0x02` for a single-key controller and `0x0a` for a multisig controller.':
-      'Хәҙерге V1 кодлаусылары бер асҡыслы контроллер өсөн `0x02` башлығын һәм multisig контроллер өсөн `0x0a` башлығын сығара.',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'Асыҡ асҡыстың сей йөкмәткеһе 255 байттан артмаһа, компакт форманы ҡулланығыҙ:',
-    'Keys longer than 255 bytes use the extended form:': '255 байттан оҙонораҡ асҡыстар киңәйтелгән форманы ҡуллана:',
+      '| `0` | 1 | `0` | Резервта ҡалдырылған `extension flag` |',
     '| `curve`      |          1 byte | `CurveId` registry value |': '|`curve` |1 байт |`CurveId` реестры ҡиммәте |',
     '| `curve`      |          1 byte | `CurveId` registry value     |':
       '|`curve` |1 байт |`CurveId` реестры ҡиммәте |',
-    '| `key_len`    |          1 byte | Raw key length           |': '|`key_len` |1 байт |Сей асҡыс оҙонлоғо |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '|`key_len` |2 байт |Сей асҡыс оҙонлоғо, `big-endian` |',
     '| `key_len`    |         2 bytes | Raw key length           |': '|`key_len` |2 байт |Сей асҡыс оҙонлоғо |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '|`public_key` |`key_len` байт |Сей асыҡ асҡыс йөкмәткеһе |',
@@ -973,9 +752,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Каноник төҙөлөш ағзаларҙы ҡултамға алгоритмының тотороҡло исеме, нуль айырыусы байт, шунан сей асыҡ асҡыс байттары буйынса сортлай.',
     '4. Split off the six checksum digits.': '4. Контроль суммаһының алты цифрын айырып алығыҙ.',
     '6. Verify the checksum over those canonical bytes.': '6. Ошо каноник байттар өсөн контроль сумманы тикшерегеҙ.',
-    '- a supported `CurveId`': '- ярҙам ителгән `CurveId`',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'Ҡушымтаның асыҡ һуңғы `render-and-compare` аҙымы минималь булмаған һанлы sentinel-дарҙы, контроллерҙың каноник булмаған урынлашыуҙарын, яңынан тәртипкә һалынған сәйәсәт материалын һәм декодланған, әммә кодлаусының ағымдағы V1 сығышы булмаған башҡа һәр яҙылышты кире ҡаға.',
     '- Never substitute an account alias for an I105 ID.': '- I105 ID урынына бер ҡасан да иҫәп ҡушаматын ҡулланмағыҙ.',
     '- Use a collation that preserves letter case and character width.':
       '- Хәрефтәрҙең ҙур-бәләкәй булыуын һәм символ киңлеген һаҡлаған сағыштырыу тәртибен ҡулланығыҙ.',
@@ -984,9 +760,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'The lower-level `AccountAddress` display/JSON representation uses canonical hex for internal and debugging contexts.':
       'Түбән кимәлдәге `AccountAddress` дисплейы/JSON күрһәтелеше эске һәм көйләү контексттары өсөн каноник ун алтылыҡ форманы ҡуллана.',
   },
-  // Dzongkha is maintained as a fully human-reviewed corpus. Keep only the
-  // universal safety canary here so a machine refresh cannot reintroduce the
-  // older code-switched exact units that the reviewed corpus replaced.
+  // The older Dzongkha paragraphs were reviewed by a person; newer ones were not
+  // (see `translation_engine` in each page). Keep only the universal safety canary
+  // here so a machine refresh cannot reintroduce the older code-switched exact
+  // units that the reviewed text replaced.
   dz: {
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- ཡི་གུའི་ཆེ་ཆུང་ཉམས་མེད་བཞག་སྟེ་ `Unicode` སྤྱིར་བཏང་བཟོ་ནི་མི་འབད།',
@@ -996,12 +773,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- Conserve exactamente las mayúsculas y minúsculas, y no aplique la normalización de `Unicode`.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'No aplique NFC ni NFKC, ni convierta el ancho de los caracteres, ni cambie las mayúsculas y minúsculas, ni sustituya caracteres por otros visualmente similares.',
-    'Domain, dataspace, alias, UAID, and account metadata bytes are not present.':
-      'El dominio, el espacio de datos, el alias, el UAID y los bytes de metadatos de la cuenta no están presentes.',
-    '| `key_len`    |          1 byte | Raw key length           |':
-      '|`key_len` |1 byte |Longitud de la clave en bruto |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '|`key_len` |2 bytes |Longitud de la clave en bruto, `big-endian` |',
     '| `key_len`    |         2 bytes | Raw key length           |':
       '|`key_len` |2 bytes |Longitud de la clave en bruto |',
     'The checksum-only HRP is the ASCII string `snx`.':
@@ -1025,13 +796,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'Hyperledger Iroha 3 logo': 'Logo Hyperledger Iroha 3',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- Respectez la casse des lettres et n’appliquez aucune normalisation `Unicode`.',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'Ils vérifient la sentinelle, l’alphabet, la somme de contrôle, les longueurs en octets, la conformité du `CurveId` et de la clé, ainsi que le réencodage exact au niveau de l’adresse.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'N’appliquez ni NFC, ni NFKC, ni conversion de largeur, ni repliement de casse, ni substitution par des caractères visuellement similaires.',
     '4. Split off the six checksum digits.': '4. Détachez les six chiffres de la somme de contrôle.',
     '6. Verify the checksum over those canonical bytes.': '6. Vérifiez la somme de contrôle sur ces octets canoniques.',
-    '- a supported `CurveId`': '- un `CurveId` pris en charge',
     '- Never substitute an account alias for an I105 ID.':
       '- N’utilisez jamais un alias de compte à la place de l’I105 ID.',
     '- Use a collation that preserves letter case and character width.':
@@ -1040,49 +808,20 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'L’affichage de `AccountId` et sa représentation JSON utilisent la forme I105 canonique.',
   },
   hy: {
-    'The block header stores hashes for DA proof policies, commitments, and pin intents. For membership proofs, the commitment bundle also exposes a Merkle root whose leaves are hashes of canonical Norito-encoded `DaCommitmentRecord` values. Parent nodes hash the concatenation of left and right children; an odd leaf is promoted unchanged to the next layer.':
-      'Բլոկի վերնագիրը պահպանում է DA-ի ապացույցների քաղաքականությունների, պարտավորությունների և ամրացման մտադրությունների հեշերը։ Անդամակցության ապացույցների համար պարտավորությունների փաթեթը նաև տրամադրում է Merkle-ի արմատ, որի տերևները կանոնիկ Norito-ով կոդավորված `DaCommitmentRecord` արժեքների հեշերն են։ Ծնող հանգույցները հեշավորում են ձախ և աջ զավակների միակցումը, իսկ կենտ տերևը անփոփոխ տեղափոխվում է հաջորդ շերտ։',
-    'The final trace commitment is a byte hash over the domain, parameter set, trace shape, column digests, and trace root:':
-      'Հետագծի վերջնական պարտավորությունը բայթային հեշ է՝ հաշվարկված տիրույթի, պարամետրերի հավաքածուի, հետագծի ձևի, սյունակների դայջեսթների և հետագծի արմատի հիման վրա․',
     'Soracloud config and secret entries are part of authoritative deployment state. Deploy, upgrade, and rollback fail closed when required config or secret bindings are missing or inconsistent with the active manifests.':
       'Soracloud-ի կազմաձևման և գաղտնիքների գրառումները տեղակայման հեղինակավոր վիճակի մաս են։ Տեղակայումը, թարմացումը և հետարկումը անվտանգորեն արգելափակվում են, եթե պահանջվող կազմաձևման կամ գաղտնիքի կապակցումները բացակայում են կամ չեն համապատասխանում ակտիվ մանիֆեստներին։',
-    'The UAID is the identity and capability anchor around that flow. In the data model, `UniversalAccountId` is hash-backed and displays as `uaid:<hash>`. Parsers accept either `uaid:<hash>` or the raw 64-hex digest. `Account` and `NewAccount` include optional `uaid` and `opaque_ids` fields. Runtime registration enforces a one-to-one UAID-to-account index, rejects duplicate or colliding opaque identifiers, and rejects opaque identifiers without a UAID. Whenever a UAID account binding changes, the runtime rebuilds Space Directory dataspace bindings for that UAID.':
-      'UAID-ն այդ հոսքի ինքնության և հնարավորությունների հենակետն է։ Տվյալների մոդելում `UniversalAccountId`-ը հիմնված է հեշի վրա և ցուցադրվում է `uaid:<hash>` ձևով։ Վերլուծիչներն ընդունում են կամ `uaid:<hash>`, կամ չմշակված 64-նիշանոց տասնվեցական դայջեսթը։ `Account`-ը և `NewAccount`-ը ներառում են ընտրովի `uaid` և `opaque_ids` դաշտեր։ Կատարման միջավայրում գրանցումը պարտադրում է UAID-ի և հաշվի մեկ-առ-մեկ ինդեքս, մերժում է կրկնվող կամ բախվող անթափանց նույնացուցիչները և մերժում է UAID չունեցող անթափանց նույնացուցիչները։ UAID-ի ու հաշվի կապակցման յուրաքանչյուր փոփոխությունից հետո կատարման միջավայրը վերակառուցում է Տարածքների գրացուցակի տվյալների տարածքի կապակցումները տվյալ UAID-ի համար։',
-    'Space Directory manifests attach capabilities to a UAID. An `AssetPermissionManifest` names the UAID, dataspace, activation and optional expiry epoch, and ordered allow/deny entries scoped by dataspace, program, method, asset, and AMX role. Evaluation is deny-wins: the first matching deny rejects the request, otherwise the latest matching allow candidate is checked against any amount limit. Publishing, expiring, and revoking these manifests is guarded by `CanPublishSpaceDirectoryManifest`.':
-      'Տարածքների գրացուցակի մանիֆեստները հնարավորություններ են կապում UAID-ին։ `AssetPermissionManifest`-ը նշում է UAID-ը, տվյալների տարածքը, ակտիվացման և ընտրովի ավարտի դարաշրջանը, ինչպես նաև տվյալների տարածքով, ծրագրով, մեթոդով, ակտիվով և AMX դերով սահմանափակված թույլատրող ու արգելող կարգավորված գրառումները։ Գնահատման ժամանակ արգելումն ունի առաջնահերթություն․ առաջին համապատասխան արգելումը մերժում է հարցումը, իսկ հակառակ դեպքում վերջին համապատասխան թույլտվության թեկնածուն ստուգվում է գումարի հնարավոր սահմանաչափի նկատմամբ։ Այս մանիֆեստների հրապարակումը, ժամկետի ավարտը և հետկանչը պաշտպանվում են `CanPublishSpaceDirectoryManifest`-ով։',
     'UAID is not the ciphertext and not the FHE policy itself. It is the stable account capability anchor used to find the account, opaque identifier claims, and Space Directory bindings that authorize a service or dataspace flow. FHE schemas govern encrypted payload admission and execution separately through parameter sets, execution policies, ciphertext commitments, and decryption authority policies.':
       'UAID-ը ո՛չ գաղտնագիր տեքստն է, ո՛չ էլ հենց FHE քաղաքականությունը։ Այն հաշվի հնարավորությունների կայուն հենակետն է, որով գտնում են հաշիվը, անթափանց նույնացուցիչների հավակնությունները և ծառայության կամ տվյալների տարածքի հոսքը թույլատրող Տարածքների գրացուցակի կապակցումները։ FHE սխեմաները գաղտնագրված օգտակար բեռի ընդունումն ու կատարումը առանձին կառավարում են պարամետրերի հավաքածուների, կատարման քաղաքականությունների, գաղտնագիր տեքստի պարտավորությունների և վերծանման լիազորության քաղաքականությունների միջոցով։',
-    '- A manifest or ABI mismatch means the bytecode, manifest, and node runtime do not describe the same artifact. Rebuild at the pinned commit with `--verify`.':
-      '- Մանիֆեստի կամ ABI-ի անհամապատասխանությունը նշանակում է, որ բայթկոդը, մանիֆեստը և հանգույցի կատարման միջավայրը չեն նկարագրում նույն արտեֆակտը։ Վերակառուցեք ամրագրված commit-ից՝ օգտագործելով `--verify`։',
-    'Plain-text client configuration is suitable only for local development and controlled tests. A production integration should obtain signatures through its approved custody boundary. The stock Iroha CLI reads a private key from client configuration and does not provide a generic external-signer adapter. Custom clients can construct the transaction payload hash and attach a signature produced by an external signer.':
-      'Բաց տեքստով հաճախորդի կազմաձևումը հարմար է միայն տեղային մշակման և վերահսկվող փորձարկումների համար։ Արտադրական ինտեգրումը պետք է ստորագրություններ ստանա իր հաստատված պահառության սահմանի միջոցով։ Ստանդարտ Iroha CLI-ն մասնավոր բանալին կարդում է հաճախորդի կազմաձևումից և ընդհանուր նշանակության արտաքին ստորագրող ադապտեր չի տրամադրում։ Հատուկ հաճախորդները կարող են կազմել գործարքի օգտակար բեռի հեշը և կցել արտաքին ստորագրողի ստեղծած ստորագրությունը։',
     'Operational security protects the people, hosts, credentials, and procedures around an Iroha deployment. The ledger records accepted state changes. Operators must separately secure their workstations, signing keys, and incident-response process.':
       'Գործառնական անվտանգությունը պաշտպանում է Iroha-ի տեղակայումը սպասարկող մարդկանց, հոսթերը, մուտքային տվյալները և ընթացակարգերը։ Ռեեստրը գրանցում է ընդունված վիճակի փոփոխությունները։ Օպերատորները պետք է առանձին պաշտպանեն իրենց աշխատակայանները, ստորագրման բանալիները և միջադեպերին արձագանքելու գործընթացը։',
-    'During candidate preparation, Sumeragi aggregates the proposed payload by lane and dataspace and derives the lane-local data-availability identities. The recorded totals include transaction count, chunks, payload bytes, and TEU. After commit, those totals become the lane and dataspace commitment snapshots exposed through authenticated Sumeragi diagnostics. If a block contains lane settlement receipts, block processing also creates lane settlement commitments and relay envelopes that bind the block header, commit certificate, data-availability commitment hash, settlement proof, and lane payload size.':
-      'Թեկնածու բլոկի պատրաստման ընթացքում Sumeragi-ն առաջարկված օգտակար բեռը խմբավորում է ըստ կատարման ուղու և տվյալների տարածքի ու ստանում տվյալների հասանելիության՝ տվյալ ուղուն տեղային նույնացուցիչները։ Գրանցված հանրագումարները ներառում են գործարքների քանակը, հատվածները, օգտակար բեռի բայթերը և TEU-ն։ Հաստատումից հետո դրանք դառնում են կատարման ուղու և տվյալների տարածքի պարտավորությունների վիճակապատկերներ, որոնք հասանելի են Sumeragi-ի նույնականացված ախտորոշման միջոցով։ Եթե բլոկը պարունակում է կատարման ուղու վերջնահաշվարկի անդորրագրեր, բլոկի մշակումը նաև ստեղծում է կատարման ուղու վերջնահաշվարկի պարտավորություններ և վերահաղորդման ծրարներ, որոնք կապում են բլոկի վերնագիրը, հաստատման վկայականը, տվյալների հասանելիության պարտավորության հեշը, վերջնահաշվարկի ապացույցը և կատարման ուղու օգտակար բեռի չափը։',
-    'Plaintext coefficient vectors are encoded by scaling each coefficient:':
-      'Բաց տեքստի գործակիցների վեկտորները կոդավորվում են՝ յուրաքանչյուր գործակիցը մասշտաբավորելով։',
-    'Lane relay envelopes also carry compact FastPQ proof material. The material is a digest over the lane id, dataspace id, block height, verification height, block header hash, settlement hash, and manifest root. A relay is merge admissible only when it has both a QC and valid FastPQ proof material.':
-      'Կատարման ուղու վերահաղորդման տվյալների ծրարները նաև պարունակում են FastPQ-ի սեղմ ապացուցողական նյութ։ Այդ նյութը կատարման ուղու ID-ի, տվյալների տարածքի ID-ի, բլոկի բարձրության, ստուգման բարձրության, բլոկի վերնագրի կրիպտոգրաֆիական հեշի, վերջնահաշվարկի կրիպտոգրաֆիական հեշի և տեխնիկական մանիֆեստի արմատի հիման վրա հաշվարկված դայջեսթ է։ Վերահաղորդումը միավորման համար ընդունելի է միայն այն դեպքում, երբ ունի և՛ QC, և՛ FastPQ-ի վավեր ապացուցողական նյութ։',
-    '- the transaction entrypoint hash used as the batch hash':
-      '- գործարքի մուտքային կետի հեշը, որն օգտագործվում է որպես խմբաքանակի հեշ',
     'Observer peers can synchronize committed blocks, but they do not propose, vote, or count toward the commit quorum. Use observers when a deployment needs local query capacity, indexing, monitoring, or regional block replication without increasing the number of voting validators.':
       'Դիտորդ հանգույցները կարող են համաժամեցնել հաստատված բլոկները, սակայն նրանք բլոկ չեն առաջարկում, չեն քվեարկում և չեն հաշվվում հաստատման քվորումի կազմում։ Դիտորդներ օգտագործեք, երբ տեղակայմանը հարկավոր են տեղական հարցումների սպասարկման կարողություն, ինդեքսավորում, մշտադիտարկում կամ բլոկների տարածաշրջանային կրկնօրինակում՝ առանց քվեարկող վավերացնողների քանակն ավելացնելու։',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- Պահպանեք տառերի մեծատառ/փոքրատառ ձևը և մի կիրառեք `Unicode` նորմալացում։',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'Դրանք ստուգում են sentinel-ը, այբուբենը, ստուգիչ գումարը, բայթերի երկարությունները, `CurveId`-ի/բանալու ձևը և հասցեի շերտի ճշգրիտ վերակոդավորումը։',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Օգտագործեք `AccountId`-ի խիստ վավերացում նախքան թույլտվումը կամ պահպանումը։',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'Մի կիրառեք NFC, NFKC, լայնության փոխակերպում, տառերի ռեգիստրի միավորում կամ նման տեսք ունեցող նիշերով փոխարինում։',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '|Օգտակար բեռը|`base-105` կանոնիկ հաշվի վերահսկիչի բայթերի կոդավորումը |Ընդգրկված |',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0`    |     1 |                          `0` | Պահուստավորված `extension flag` |',
-    '| `key_len`    |          1 byte | Raw key length           |': '|`key_len` |1 բայթ |Հում բանալու երկարությունը |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '|`key_len` |2 բայթ |Հում բանալու երկարությունը, `big-endian` |',
+      '| `0` | 1 | `0` | Պահուստային `extension flag` |',
     '| `key_len`    |         2 bytes | Raw key length           |': '|`key_len` |2 բայթ |Հում բանալու երկարությունը |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '|`public_key` |`key_len` բայթեր |Հում հանրային բանալու օգտակար բեռը |',
@@ -1094,9 +833,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Կանոնիկ կառուցումը անդամներին դասակարգում է ըստ ստորագրման ալգորիթմի կայուն անվան, զրոյական բաժանարար բայթի, ապա՝ հանրային բանալու հում բայթերի։',
     '4. Split off the six checksum digits.': '4. Առանձնացրեք ստուգիչ գումարի վեց թվանշանները։',
     '6. Verify the checksum over those canonical bytes.': '6. Ստուգեք այդ կանոնիկ բայթերի ստուգիչ գումարը։',
-    '- a supported `CurveId`': '- աջակցվող `CurveId`',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'Հավելվածի հստակ վերջնական `render-and-compare` քայլը մերժում է ոչ նվազագույն թվային sentinel-ները, վերահսկիչի ոչ կանոնիկ դասավորությունները, վերադասավորված քաղաքականության նյութը և ցանկացած այլ գրառում, որը ապակոդավորվում է, բայց չի համապատասխանում կոդավորիչի ընթացիկ V1 ելքին։',
     '- Never substitute an account alias for an I105 ID.': '- Երբեք I105 ID-ն մի փոխարինեք հաշվի alias-ով։',
     '- Use a collation that preserves letter case and character width.':
       '- Օգտագործեք համադրում, որը պահպանում է տառերի մեծատառ/փոքրատառ ձևը և նիշերի լայնությունը։',
@@ -1116,22 +852,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '# הרצת סליקה פרטית אטומית בין מרחבי נתונים {#run-atomic-private-cross-dataspace-settlement}',
     'Use DA when an application or Nexus lane needs a ledger-visible promise that off-chain data remains retrievable. Common examples include lane payload commitments for settlement flows, SoraFS pin intents for published content, proof bundles that must be retained for later verification, and application artifacts whose public state should be a digest rather than the full payload.':
       'השתמשו ב-DA כאשר יישום או מסלול Nexus זקוקים להבטחה גלויה בפנקס שהנתונים שמחוץ לשרשרת יישארו ניתנים לאחזור. דוגמאות נפוצות כוללות התחייבויות למטעני מסלול עבור תהליכי סליקה, כוונות הצמדה של SoraFS לתוכן שפורסם, חבילות הוכחה שיש לשמור לצורך אימות מאוחר יותר, ופריטי יישום שמצבם הציבורי צריך להיות תקציר ולא המטען המלא.',
-    '4. The resolved route is checked against both catalogs. Unknown lanes, unknown dataspaces, and lane/dataspace mismatches are deterministic routing errors. If a transaction writes to two different dataspace targets, it is rejected as a conflicting route; cross-dataspace DVP/PVP settlement is routed through the universal coordinator lane.':
-      '4. הנתיב שנפתר נבדק מול שני הקטלוגים. מסלולים לא מוכרים, מרחבי נתונים לא מוכרים ואי־התאמות בין מסלול למרחב נתונים הם שגיאות ניתוב דטרמיניסטיות. אם עסקה כותבת לשני יעדים שונים של מרחבי נתונים, היא נדחית עקב נתיב סותר; סליקת DVP/PVP חוצת־מרחבי־נתונים מנותבת דרך מסלול המתאם האוניברסלי.',
-    'On Taira, attach the faucet-derived `taira.tx-metadata.json` and use `--fee-payer authority` for every write. Registration and minting require the active validator\'s permissions; transfer and burn require authority over the source balance. A faucet-funded account is not automatically an issuer.':
-      'ב-Taira, צרפו את `taira.tx-metadata.json` שהתקבל משירות המימון והשתמשו ב-`--fee-payer authority` בכל כתיבה. רישום והנפקה דורשים את ההרשאות של המאמת הפעיל; העברה ושרפה דורשות סמכות על יתרת המקור. חשבון שמומן בשירות המימון אינו הופך אוטומטית למנפיק.',
     '- runtime configuration snapshots needed for deterministic block execution, such as cryptography, governance, pipeline, content, settlement, and Nexus settings':
       '- תמונות מצב של תצורת סביבת הריצה הנדרשות לביצוע דטרמיניסטי של בלוקים, כגון הגדרות קריפטוגרפיה, ממשל, שרשרת עיבוד, תוכן, סליקה ו־Nexus',
-    'During candidate preparation, Sumeragi aggregates the proposed payload by lane and dataspace and derives the lane-local data-availability identities. The recorded totals include transaction count, chunks, payload bytes, and TEU. After commit, those totals become the lane and dataspace commitment snapshots exposed through authenticated Sumeragi diagnostics. If a block contains lane settlement receipts, block processing also creates lane settlement commitments and relay envelopes that bind the block header, commit certificate, data-availability commitment hash, settlement proof, and lane payload size.':
-      'במהלך הכנת הבלוק המועמד, Sumeragi מצרף את המטען המוצע לפי נתיב ומרחב נתונים וגוזר את מזהי זמינות הנתונים המקומיים לכל נתיב. הסכומים הרשומים כוללים את מספר העסקאות, המקטעים, הבתים של המטען ו-TEU. לאחר commit הקונצנזוס, סכומים אלה הופכים לתמונות מצב של התחייבויות הנתיב ומרחב הנתונים, הנחשפות באמצעות אבחון Sumeragi מאומת. אם בלוק מכיל קבלות הסדרה של נתיב, עיבוד הבלוק יוצר גם התחייבויות הסדרה של הנתיב ומעטפות ממסר שקושרות את כותרת הבלוק, תעודת ה-commit, גיבוב התחייבות זמינות הנתונים, הוכחת ההסדרה וגודל המטען של הנתיב.',
-    '4. Trigger-produced effects are handled in the block execution pipeline without allowing unbounded recursive trigger execution.':
-      '4. האפקטים שהטריגר יוצר מטופלים בתהליך ביצוע הבלוק, בלי לאפשר הפעלה רקורסיבית בלתי מוגבלת של טריגרים.',
     'Use a language-specific guide to register blockchain objects:':
       'השתמשו במדריך הייעודי לכל שפה כדי לרשום אובייקטים בבלוקצ׳יין:',
     'Run Atomic Private Cross-Dataspace Settlement': 'הפעלת סליקה פרטית אטומית בין מרחבי נתונים',
-    '| `Offline` | Offline settlement events |': '| `Offline` | אירועי סליקה לא מקוונת |',
-    'Byte strings are packed into 7-byte little-endian limbs so every limb is strictly below `p`:':
-      'מחרוזות בתים נארזות ליחידות של 7 בתים בסדר little-endian, כך שכל יחידה קטנה ממש מ־`p`:',
     'Its sentinel identifies the intended network with a chain discriminant.':
       'הסנטינל שלו מזהה את הרשת המיועדת באמצעות מבחין השרשרת.',
     'A value such as `treasury@payments.universal` is an account alias, not another spelling of the I105 ID.':
@@ -1148,11 +873,8 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| חלק | מטרה | כיסוי סכום הביקורת |',
     '| Network sentinel | Maps the text to one `u16` chain discriminant                      | Not covered       |':
       '| סנטינל רשת | ממפה את הטקסט למבחין שרשרת `u16` אחד | לא מכוסה |',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '| מטען | קידוד `base-105` של הבתים הקנוניים של בקר החשבון | מכוסה |',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '| סכום ביקורת | שישה ערכי `5-bit` בסגנון `Bech32m`, המיוצגים באלפבית I105 | N/A |',
-    'The payload and checksum identify the account controller.': 'המטען וסכום הביקורת מזהים את בקר החשבון.',
     'A decoder must enforce the expected discriminant.': 'מפענח חייב לאכוף את מבחין השרשרת הצפוי.',
     'The checksum cannot detect a sentinel substitution.': 'סכום הביקורת אינו יכול לזהות החלפה של הסנטינל.',
     '| Network or context      |               Chain discriminant |      Hex | Canonical sentinel                          |':
@@ -1162,11 +884,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'ה־ID של שרשרת העסקאות ומבחין השרשרת של I105 הם ערכים נפרדים.',
     'Choosing an endpoint or chain ID does not implicitly choose the address profile.':
       'בחירת נקודת קצה או ID של שרשרת אינה בוחרת במשתמע את פרופיל הכתובת.',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'הפקודות מאמתות את הסנטינל, האלפבית, סכום הביקורת, אורכי הבתים, המבנה של `CurveId`/המפתח, ואת הקידוד מחדש המדויק בשכבת הכתובת.',
-    'They do not materialize an `AccountId`.': 'הן אינן יוצרות `AccountId`.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'השתמשו באימות קפדני של `AccountId` לפני הרשאה או שמירה מתמשכת.',
     'For a private network, use its configured discriminant explicitly with `--network-prefix`.':
       'ברשת פרטית, השתמשו במפורש במבחין שהוגדר לה באמצעות `--network-prefix`.',
     'Re-encoding changes only the network context.': 'קידוד מחדש משנה רק את הקשר הרשת.',
@@ -1174,43 +891,23 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'The checksum-only HRP is not printed in the address.': 'ה־HRP המשמש רק לסכום הביקורת אינו מופיע בכתובת.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'אל תחילו NFC, NFKC, המרת רוחב, קיפול רישיות או החלפה בתו דומה למראה.',
-    'All multi-byte integers below are unsigned and `big-endian`.':
-      'כל המספרים השלמים מרובי־הבתים שלהלן הם ללא סימן ובסדר `big-endian`.',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
       '| `0` | 1 | `0` | `extension flag` שמור |',
-    'Address classes `2` and `3` are unassigned.': 'מחלקות הכתובת `2` ו־`3` אינן מוקצות.',
-    'The low-level decoder can preserve other version and normalization bit values and does not independently cross-check the class against the controller tag.':
-      'המפענח ברמה הנמוכה יכול לשמר ערכי ביט אחרים של גרסה ונרמול, ואינו מבצע באופן עצמאי בדיקה צולבת של המחלקה מול תג הבקר.',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      'המרה ל־`AccountId` והשוואה לייצוג הקנוני שלו מוכיחות קנוניות לפי V1 הנוכחי.',
-    '| `key_len`    |          1 byte | Raw key length           |': '| `key_len` | בית אחד | אורך המפתח הגולמי |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '| `public_key` | `key_len` בתים | מטען המפתח הציבורי הגולמי |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '| `key_len` | 2 בתים | אורך המפתח הגולמי, `big-endian` |',
     '| `key_len`    |         2 bytes | Raw key length           |': '| `key_len` | 2 בתים | אורך המפתח הגולמי |',
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
       'הבנייה הקנונית ממיינת את החברים לפי השם היציב של אלגוריתם החתימה, אחריו בית מפריד אפס, ולאחר מכן בתי המפתח הציבורי הגולמי.',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      'לאחר הגדרת ה־SDK עם מבחין השרשרת הצפוי, נתחו ל־`AccountId` והשוו את הייצוג הקנוני שהוחזר לקלט לאחר הסרת הרווחים מקצותיו.',
-    'The comparison is significant because the parser can normalize decodable controller material while constructing the `AccountId`.':
-      'ההשוואה חשובה משום שהמנתח יכול לנרמל חומר בקר שניתן לפענוח בעת בניית ה־`AccountId`.',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. הסירו רק רווחי תעבורה מותרים מסביב לערך המלא.',
     '2. Read the sentinel and require the expected chain discriminant.':
       '2. קראו את הסנטינל ודרשו את מבחין השרשרת הצפוי.',
     '3. Map every remaining `Unicode` symbol through the exact 105-symbol alphabet.':
       '3. מפו כל סמל `Unicode` שנותר דרך האלפבית המדויק בן 105 הסמלים.',
-    '7. Parse the header and controller, requiring:': '7. נתחו את הכותרת ואת הבקר, ודרשו:',
-    '- no trailing bytes': '- שלא יהיו בתים עודפים בסוף',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. הציגו את `AccountId` בצורה קנונית עבור המבחין הצפוי.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. דרשו שוויון `byte-for-byte` לקלט לאחר הסרת הרווחים מקצותיו.',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'שלב ה־`render-and-compare` הסופי והמפורש של היישום דוחה סנטינלים מספריים שאינם מינימליים, פריסות בקר שאינן קנוניות, חומר מדיניות שסודר מחדש, וכל איות אחר שניתן לפענוח אך אינו הפלט הנוכחי של מקודד V1.',
-    'A successful checksum or low-level `AccountAddress` parse is not a substitute for this check.':
-      'אימות מוצלח של סכום הביקורת או ניתוח מוצלח ברמה הנמוכה של `AccountAddress` אינם תחליף לבדיקה זו.',
     '| `ERR_I105_TOO_SHORT`             | The body cannot contain both payload and checksum                   |':
       '| `ERR_I105_TOO_SHORT` | הגוף אינו יכול להכיל גם את המטען וגם את סכום הביקורת |',
     '- an account alias such as `alice@wonderland.universal`': '- כינוי חשבון כגון `alice@wonderland.universal`',
@@ -1244,8 +941,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| ネットワークセンチネル | テキストを 1 つの `u16` チェーン識別値に対応付ける | 対象外 |',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '| チェックサム | I105 アルファベットで表現した `Bech32m` 形式の 6 個の `5-bit` 値 | N/A |',
-    'The payload and checksum identify the account controller.':
-      'ペイロードとチェックサムはアカウントコントローラーを識別します。',
     'A decoder must enforce the expected discriminant.':
       'デコーダーは期待されるチェーン識別値を必ず検証しなければなりません。',
     'The checksum cannot detect a sentinel substitution.': 'チェックサムではセンチネルの置き換えを検出できません。',
@@ -1255,50 +950,29 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '名前付きの値には、常に対応する名前付きセンチネルを使用します。',
     'Forms such as `n00042`, `n369`, `n753`, and `n0` are not canonical.':
       '`n00042`、`n369`、`n753`、`n0` のような形式は正規ではありません。',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      '認可または永続化の前に、厳格な `AccountId` 検証を行ってください。',
     'For a private network, use its configured discriminant explicitly with `--network-prefix`.':
       'プライベートネットワークでは、設定済みのチェーン識別値を `--network-prefix` で明示的に指定してください。',
     'The checksum uses the `Bech32` `polymod` generators and constant `0x2bc830a3`.':
       'チェックサムでは、`Bech32` の `polymod` 生成子と定数 `0x2bc830a3` を使用します。',
     'The checksum-only HRP is not printed in the address.': 'チェックサム専用の HRP はアドレスに出力されません。',
-    'All multi-byte integers below are unsigned and `big-endian`.':
-      '以下の複数バイト整数はすべて符号なしで、`big-endian` です。',
-    'The `base-105` body encodes a binary account payload, not a public-key string and not a Norito JSON object:':
-      '`base-105` 本文はバイナリアカウントペイロードをエンコードするものであり、公開鍵文字列でも Norito JSON オブジェクトでもありません:',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      '`AccountId` に変換し、その正規の表現と比較することで、現在の V1 正規性を確認できます。',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      '生の公開鍵ペイロードが 255 バイト以下の場合は、コンパクト形式を使用します:',
-    '| `key_len`    |          1 byte | Raw key length           |': '| `key_len` | 1 バイト | 生の鍵の長さ |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '| `public_key` | `key_len` バイト | 生の公開鍵ペイロード |',
-    'Keys longer than 255 bytes use the extended form:': '255 バイトを超える鍵では拡張形式を使用します:',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '| `key_len` | 2 バイト | 生の鍵の長さ、`big-endian` |',
     '| `public_key` | `key_len` bytes | Raw public-key payload       |':
       '| `public_key` | `key_len` バイト | 生の公開鍵ペイロード |',
-    'An extended encoding is not canonical for a key that fits the compact form.':
-      'コンパクト形式に収まる鍵に対して、拡張エンコードは正規ではありません。',
     '| `threshold`      |  2 bytes | Required total approval weight |':
       '| `threshold` | 2 バイト | 必要な承認の重みの合計 |',
     '| `weight`     |         2 bytes | Member approval weight   |': '| `weight` | 2 バイト | メンバーの承認の重み |',
     '| `key_len`    |         2 bytes | Raw key length           |': '| `key_len` | 2 バイト | 生の鍵の長さ |',
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
       '正規構築では、署名アルゴリズムの安定した名前、ゼロ区切りバイト、生の公開鍵バイトの順でメンバーを並べ替えます。',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      'SDK に期待されるチェーン識別値を設定した後、`AccountId` として解析し、返された正規の表現を前後の許可された空白を除去した入力と比較します。',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. 値全体の前後にある、許可された転送上の空白だけを除去します。',
     '5. Convert the payload digits back to canonical bytes.': '5. ペイロードの各桁を正規バイト列へ戻します。',
     '6. Verify the checksum over those canonical bytes.': '6. その正規バイト列に対してチェックサムを検証します。',
-    '- no trailing bytes': '- 末尾に余分なバイトがないこと',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. 期待されるチェーン識別値に対して `AccountId` を正規形式で表現します。',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. 前後の許可された空白を除去した入力との `byte-for-byte` 一致を要求します。',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'アプリケーションの明示的な最終 `render-and-compare` ステップでは、最小形式でない数値センチネル、非正規のコントローラーレイアウト、並べ替えられたポリシー素材、およびデコードできてもエンコーダーの現在の V1 出力ではないその他の表記を拒否します。',
     '- an I105 literal with an appended `@domain` suffix': '- 末尾に `@domain` サフィックスを付加した I105 リテラル',
     '- an address for the wrong chain discriminant': '- 誤ったチェーン識別値のアドレス',
     '- `Percent-encode` the complete account ID before placing it in a URL path segment.':
@@ -1313,10 +987,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '外部アカウント ID が必要な場合は、明示的な `AccountAddress` I105 エンコーダーを呼び出してください。',
     '- executor/runtime, proofs, bridges, and SORA/Nexus modules':
       '- エグゼキューター／ランタイム、証明、ブリッジ、SORA／Nexus モジュール',
-    'When a Python helper is not available, feed canonical data-model `InstructionBox` JSON into `Instruction.from_json`. This is the recommended path for `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, peer/role/NFT registration, and non-trigger unregister variants until those helpers are typed.':
-      'Python ヘルパーがない場合は、正規のデータモデル `InstructionBox` JSON を `Instruction.from_json` に渡します。`Grant`、`Revoke`、`SetParameter`、`Log`、`Custom`、`Upgrade`、ピア／ロール／NFT の登録、およびトリガー以外の登録解除については、それぞれの型付きヘルパーが用意されるまで、この方法を推奨します。',
-    'To regenerate a full Markdown help snapshot from the source checkout, run:':
-      'ソースの作業ツリーから完全な Markdown ヘルプのスナップショットを再生成するには、次を実行します:',
     'Set `VITE_COMPAT_MATRIX_URL` only to override the bundled snapshot with a compatible live backend. Without that variable, the page loads `src/public/compat-matrix.json`.':
       '`VITE_COMPAT_MATRIX_URL` は、同梱のスナップショットを互換性のある稼働中のバックエンドで上書きする場合にのみ設定します。この変数がなければ、ページは `src/public/compat-matrix.json` を読み込みます。',
     'Inspect the detected format, canonical hex, and selected network context as JSON:':
@@ -1325,78 +995,36 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'ブロックとイベントストリームの例は、Torii のストリーミング API エンドポイントを使用します。ピアが引き続き稼働していることを確認してから、タイムアウトを指定してテストします:',
     '<p style="font-weight: 200; font-size: 0.875rem;">Hyperledger Iroha is part of <a href="https://www.lfdecentralizedtrust.org/projects/tag/ledger-technology" target="_blank">LF Decentralized Trust</a>. Learn more at <a href="https://iroha.tech/" target="_blank">iroha.tech</a>.</p>':
       '<p style="font-weight: 200; font-size: 0.875rem;">Hyperledger Iroha は <a href="https://www.lfdecentralizedtrust.org/projects/tag/ledger-technology" target="_blank">LF Decentralized Trust</a> のプロジェクトです。詳しくは <a href="https://iroha.tech/" target="_blank">iroha.tech</a> をご覧ください。</p>',
-    'A peer only commits genesis when its storage is empty. To test a new genesis in a disposable localnet, stop the peers, remove their generated state directory, and start from the new signed genesis. Do not replace genesis on a running network unless every validator is coordinating the same migration.':
-      'ピアはストレージが空の場合にのみジェネシストランザクションを確定します。使い捨てのローカルネットで新しいジェネシスをテストするには、ピアを停止し、生成済みの状態ディレクトリを削除して、新しい署名済みジェネシスから起動します。すべてのバリデーターが同じ移行を協調して実施している場合を除き、稼働中のネットワークでジェネシスを置き換えないでください。',
     '- keep the canonical hash host under the SoraDNS gateway domain for GAR checks':
       '- GAR チェックのため、正規ハッシュホストを SoraDNS ゲートウェイドメイン配下に維持します',
     'All write commands select the authority as fee payer explicitly. The CLI quotes the exact transaction before signing and waits by default.':
       'すべての書き込みコマンドでは、手数料支払者として認可主体を明示的に指定します。CLI は署名前に対象トランザクションの正確な手数料見積もりを提示し、既定では完了を待機します。',
-    'The first build publishes the artifact and authenticated sidecars. The second runs in read-only `--verify` mode and fails if any existing output does not exactly match the current source. Treat the `.to` file and its manifest as one reviewed build output.':
-      '最初のビルドでは、成果物と認証済みの付随ファイルを生成します。2 回目のビルドは読み取り専用の `--verify` モードで実行され、既存の出力が現在のソースと完全に一致しない場合は失敗します。`.to` ファイルとそのマニフェストは、レビュー済みの 1 つのビルド出力として扱ってください。',
     '- If submission times out after returning a hash, query that hash before building another transaction. Blind resubmission creates a new quoted and signed payload.':
       '- 送信処理がハッシュを返した後にタイムアウトした場合は、別のトランザクションを作成する前にそのハッシュを照会してください。確認せずに再送信すると、手数料見積もり済みで署名済みの新しいペイロードが作成されます。',
-    '4. After every leg has a Prepare certificate, build the immutable complete Prepare barrier. Request and persist canonical 3-of-4 Commit certificates. If the coordinator restarts, query participant nodes for their locally durable Prepare and Commit certificates, select a canonical quorum-equivalent certificate, and re-fan it out before continuing; never reconstruct a certificate from an unauthenticated local cache.':
-      '4. すべての決済区間について Prepare 証明書がそろったら、変更不能な完全 Prepare バリアを構築します。標準形式の 3-of-4 Commit 証明書を要求して永続化します。コーディネーターが再起動した場合は、参加ノードにローカルで永続化された Prepare 証明書と Commit 証明書を照会し、標準形式でクォーラムと同等の証明書を選択して、処理を続行する前に再配布します。認証されていないローカルキャッシュから証明書を再構築してはいけません。',
-    '- both formal layers: the 3/255-leg count-symmetry checks and the exact four-validator committee-indexed N=2 validator-focused plus full bounded- fault, paper-primary N=3 fault, N=4 clean, and N=3 expiry/replay configurations, with fault budgets independent per committee':
-      '- 2 つの形式レイヤーの両方：3/255 区間の個数対称性チェックと、正確に 4 台のバリデータを使う委員会インデックス付き構成（N=2 のバリデータ重点構成と完全な有界障害構成、論文で主要対象とする N=3 障害構成、N=4 正常構成、N=3 有効期限切れ／リプレイ構成）。障害予算は委員会ごとに独立させます',
     '[^1]: `Register<Account>` creates ledger state for a canonical, domainless `AccountId`; domain routing and aliases are managed separately.':
       '[^1]: `Register<Account>` は、標準形式のドメインなし `AccountId` について台帳状態を作成します。ドメインルーティングとエイリアスは別個に管理されます。',
-    'Kaigi writes are instructions inside ordinary quoted and signed transactions. Submit them through `POST /v1/pipeline/transactions` and wait for finalized block evidence.':
-      'Kaigi の書き込みは、通常の手数料見積もり済み・署名済みトランザクションに含まれる命令です。`POST /v1/pipeline/transactions` を通じて送信し、最終化されたブロックの証拠を待ってください。',
-    'The real demo result also carries finalized block evidence and any quoted fee. Do not treat a transaction hash alone as success.':
-      '実際のデモ結果には、最終化されたブロックの証拠と、提示された手数料見積もりも含まれます。トランザクションハッシュだけを成功の証拠として扱わないでください。',
-    'The payload and Minamoto form below come from the cross-SDK compliance fixture.':
-      '以下のペイロードと Minamoto 形式は、SDK 間の適合性テスト用フィクスチャに由来します。',
   },
   ka: {
-    'The governed atomic-private-settlement instruction family is separate from transparent Native AMX. `ActivatePrivateSettlementPoolV1` establishes one route-scoped confidential pool from a redacted governance projection and canonical origin commitments. `FinalizeAtomicPrivateSettlementV1` applies one complete committee-certified bundle atomically, while `AbortAtomicPrivateSettlementV1` publishes only the sponsor-authorized public terminal marker.':
-      'მართული ატომური კერძო ანგარიშსწორების ინსტრუქციების ოჯახი გამჭვირვალე ადგილობრივი AMX-ისგან განცალკევებულია. `ActivatePrivateSettlementPoolV1` რედაქტირებული მმართველობის პროექციისა და კანონიკური საწყისი ვალდებულებების საფუძველზე მარშრუტის ფარგლებში ერთ კონფიდენციალურ პულს ქმნის. `FinalizeAtomicPrivateSettlementV1` კომიტეტის მიერ დამოწმებულ ერთ სრულ პაკეტს ატომურად იყენებს, ხოლო `AbortAtomicPrivateSettlementV1` მხოლოდ სპონსორის მიერ ავტორიზებულ საჯარო საბოლოო მარკერს აქვეყნებს.',
-    'RAM-LFE stands for Random-Access Machine Laconic Function Evaluation. In Iroha, it is the generic hidden-function layer for programs whose public policy is on-chain but whose evaluator logic, secret, or raw input should not be written to world state. It is used by SORA Nexus identifier flows, such as private phone or email lookup, and can also be exposed as a generic Torii program-execution helper when a node profile enables the app-facing routes.':
-      'RAM-LFE ნიშნავს შემთხვევითი წვდომის მანქანით ლაკონური ფუნქციის შეფასებას. Iroha-ში ეს არის დამალული ფუნქციების ზოგადი ფენა პროგრამებისთვის, რომელთა საჯარო პოლიტიკა ჯაჭვზეა, მაგრამ შემფასებლის ლოგიკა, საიდუმლო ან ნედლი შესატანი მსოფლიო მდგომარეობაში არ უნდა ჩაიწეროს. მას SORA Nexus-ის იდენტიფიკატორების ნაკადები იყენებს, მაგალითად, ტელეფონის ნომრის ან ელფოსტის პირადი ძიება; ის ასევე შეიძლება გამოქვეყნდეს Torii-ის პროგრამის შესრულების ზოგად დამხმარედ, როდესაც კვანძის პროფილი აპლიკაციისკენ მიმართულ მარშრუტებს რთავს.',
     '### Carbon Credit Retirement {#carbon-credit-retirement}':
-      '### ნახშირბადის კრედიტის გამოყენებიდან ამოღება {#carbon-credit-retirement}',
+      '### ნახშირბადის კრედიტის ხმარებიდან ამოღება {#carbon-credit-retirement}',
     '- pin Torii URLs: `https://taira-validator-1.sora.org` through `https://taira-validator-4.sora.org`':
       '- Torii URLs დაამაგრეთ: `https://taira-validator-1.sora.org`-დან `https://taira-validator-4.sora.org`-მდე',
-    'The first build publishes the artifact and authenticated sidecars. The second runs in read-only `--verify` mode and fails if any existing output does not exactly match the current source. Treat the `.to` file and its manifest as one reviewed build output.':
-      'პირველი აგება აქვეყნებს არტეფაქტსა და ავთენტიფიცირებულ თანმხლებ ფაილებს. მეორე მხოლოდ წაკითხვის `--verify` რეჟიმში მუშაობს და შეცდომით სრულდება, თუ არსებული რომელიმე შედეგი მიმდინარე წყაროს ზუსტად არ ემთხვევა. `.to` ფაილი და მისი მანიფესტი ერთ, შემოწმებულ აგების შედეგად განიხილეთ.',
-    'Consume live Taira pipeline events over server-sent events (SSE), reconnect with bounded backoff, and refresh durable state after the replacement stream is open. Because the endpoint has no replay cursor, treat events as notifications rather than a complete history.':
-      'მიიღეთ Taira-ს დამუშავების ნაკადის ცოცხალი მოვლენები სერვერის მიერ გამოგზავნილი მოვლენების (SSE) საშუალებით, კავშირი შეზღუდული მზარდი დაყოვნებით აღადგინეთ და შემცვლელი ნაკადის გახსნის შემდეგ მდგრადი მდგომარეობა განაახლეთ. რადგან API-ის საბოლოო წერტილს განმეორებითი დაკვრის კურსორი არ აქვს, მოვლენები სრულ ისტორიად კი არა, შეტყობინებებად განიხილეთ.',
     'This is content confidentiality, not traffic-flow anonymity. Timing, participant count, dataspace identity, and stable-pool activity remain public. A dataspace that hosts only one CBDC may also make the asset inferable from the route even though no literal asset identifier is published.':
       'ეს არის შინაარსის კონფიდენციალურობა და არა ტრაფიკის ნაკადის ანონიმურობა. დრო, მონაწილეთა რაოდენობა, მონაცემთა სივრცის იდენტობა და სტაბილური პულის აქტივობა საჯარო რჩება. მონაცემთა სივრცემ, რომელშიც მხოლოდ ერთი CBDC არის განთავსებული, შეიძლება აქტივი მარშრუტიდან გამოსაცნობიც გახადოს, მიუხედავად იმისა, რომ აქტივის პირდაპირი იდენტიფიკატორი არ ქვეყნდება.',
-    'All production behavior comes from the node configuration. Environment variables cannot activate this path. The shipped default is `enabled = false`; leaving the feature disabled requires no settlement-specific configuration.':
-      'საწარმოო გარემოში მთელი ქცევა კვანძის კონფიგურაციიდან მოდის. გარემოს ცვლადები ამ გზას ვერ ააქტიურებს. მიწოდებული ნაგულისხმევი მნიშვნელობაა `enabled = false`; ფუნქციის გამორთულად დატოვება ანგარიშსწორებისთვის სპეციფიკურ კონფიგურაციას არ მოითხოვს.',
-    'Use the privacy-governance-authorized `RotatePrivateSettlementPoolPolicyV1` instruction. It must name the exact current governance digest, keep the same route, pool, and asset-binding commitment, advance the governance revision by one, use a strictly newer key epoch and different policy/governance digests, and activate at the block that contains the rotation. The pool frontier, roots, nullifiers, outputs, replay sets, and finalized receipts are preserved. Do not include a receipt touching that same route/pool at the rotation\'s activation height; the instruction rejects that boundary.':
-      'გამოიყენეთ კონფიდენციალურობის მმართველობის მიერ ავტორიზებული `RotatePrivateSettlementPoolPolicyV1` ინსტრუქცია. მან ზუსტად უნდა მიუთითოს მმართველობის მიმდინარე დაიჯესტი, შეინარჩუნოს იგივე მარშრუტი, პული და აქტივთან დამაკავშირებელი ვალდებულება, მმართველობის რევიზია ერთით გაზარდოს, გამოიყენოს მკაცრად უფრო ახალი გასაღების ეპოქა და განსხვავებული პოლიტიკისა და მმართველობის დაიჯესტები და გააქტიურდეს როტაციის შემცველ ბლოკში. პულის საზღვარი, ფესვები, ნულიფიკატორები, შედეგები, განმეორებითი დაკვრის ნაკრებები და საბოლოო ქვითრები უცვლელად რჩება. როტაციის აქტივაციის სიმაღლეზე იმავე მარშრუტს ან პულს არ უნდა ეხებოდეს არცერთი ქვითარი; ინსტრუქცია ასეთ საზღვარს უარყოფს.',
-    '- both formal layers: the 3/255-leg count-symmetry checks and the exact four-validator committee-indexed N=2 validator-focused plus full bounded- fault, paper-primary N=3 fault, N=4 clean, and N=3 expiry/replay configurations, with fault budgets independent per committee':
-      '- ორივე ფორმალური ფენა: 3/255 ნაწილის რაოდენობის სიმეტრიის შემოწმებები და ზუსტად ოთხი ვალიდატორისგან შემდგარი, კომიტეტის ინდექსით განსაზღვრული N=2 ვალიდატორზე ორიენტირებული და სრულად შეზღუდული ხარვეზის, ნაშრომის ძირითადი N=3 ხარვეზის, N=4 სუფთა და N=3 ვადის გასვლის/განმეორებითი დაკვრის კონფიგურაციები; ხარვეზის ბიუჯეტი თითოეული კომიტეტისთვის დამოუკიდებელია',
-    'Do not use `gas_asset_id` for the "local-token fee" pattern unless you want the sponsor to be charged in that gas asset too. In the current runtime, `fee_sponsor` also makes the sponsor the payer for configured pipeline-gas asset debits. For local-token user fees, collect the token explicitly with a transfer or contract rule.':
-      'არ გამოიყენოთ `gas_asset_id` „ლოკალური ტოკენის საფასურის“ ნიმუშისთვის, თუ არ გსურთ, რომ სპონსორს ამ გაზის აქტივშიც დაეკისროს საფასური. მიმდინარე შესრულების გარემოში `fee_sponsor` სპონსორს კონფიგურირებული დამუშავების ნაკადის გაზის აქტივიდან ჩამოჭრის გადამხდელადაც აქცევს. ლოკალური ტოკენით მომხმარებლის საფასურის მისაღებად ტოკენი პირდაპირ, გადარიცხვით ან კონტრაქტის წესით შეაგროვეთ.',
-    'The top-level `chain` is the current Nexus mainnet chain ID. `[account].profile = "minamoto"` selects the Minamoto I105 chain discriminant; the endpoint hostname and chain ID do not select it implicitly.':
-      'ზედა დონის `chain` არის Nexus-ის მიმდინარე ძირითადი ქსელის ჯაჭვის ID. `[account].profile = "minamoto"` ირჩევს Minamoto I105-ის ჯაჭვის დისკრიმინანტს; API-ის საბოლოო წერტილის ჰოსტის სახელი და ჯაჭვის ID მას ავტომატურად არ ირჩევს.',
     'Use `--seed-hex` only with an exact 32-byte hexadecimal secret for reproducible development fixtures. For production deployment, omit it so Kagami uses operating-system randomness, then move the unencrypted private-key export into the approved custody boundary. The command never prints private keys.':
       'გამოიყენეთ `--seed-hex` მხოლოდ ზუსტად 32-ბაიტიან თექვსმეტობით საიდუმლოსთან ერთად, განმეორებადი განვითარების სატესტო მონაცემებისთვის. საწარმოო განთავსებისას გამოტოვეთ იგი, რათა Kagami-მ ოპერაციული სისტემის შემთხვევითობის წყარო გამოიყენოს, შემდეგ კი დაშიფვრის გარეშე ექსპორტირებული პირადი გასაღები დამტკიცებულ დაცულ საზღვარში გადაიტანეთ. ბრძანება პირად გასაღებებს არასოდეს ბეჭდავს.',
-    'The current JavaScript SDK is the `@iroha/iroha-js` package in the Iroha source tree. It is the Node.js-first SDK for Torii, Norito builders, signing, pagination, Connect previews, and Kagemusha command transport.':
-      'მიმდინარე JavaScript SDK არის Iroha-ს წყაროს ხეში არსებული `@iroha/iroha-js` პაკეტი. ეს არის Node.js-ზე ორიენტირებული SDK Torii-სთვის, Norito-ს შემქმნელებისთვის, ხელმოწერისთვის, გვერდებად დაყოფისთვის, Connect-ის წინასწარი დათვალიერებისთვის და Kagemusha-ს ბრძანებების ტრანსპორტისთვის.',
-    '### JSON Escape Hatch {#json-escape-hatch}': '### JSON-ის სარეზერვო გზა {#json-escape-hatch}',
+    '### JSON Escape Hatch {#json-escape-hatch}': '### სათადარიგო ვარიანტი: JSON {#json-escape-hatch}',
     '| Repo/settlement extensions                                                                     | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp`                                                                                                      |':
-      '| რეპოს/ანგარიშსწორების გაფართოებები | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |',
+      '| რეპოსა და ანგარიშსწორების გაფართოებები | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |',
     'Repo and bilateral-settlement helpers append domain-specific instruction variants without hand-crafting Norito payloads:':
       'რეპოსა და ორმხრივი ანგარიშსწორების დამხმარეები დომენისთვის სპეციფიკურ ინსტრუქციის ვარიანტებს Norito-ს სასარგებლო დატვირთვების ხელით აგების გარეშე ამატებენ:',
     '| Streaming | Norito Streaming uses Norito manifests, segment headers, control frames, and conformance fixtures. |':
-      '| ნაკადური გადაცემა | Norito ნაკადური გადაცემა იყენებს Norito-ს მანიფესტებს, სეგმენტის სათაურებს, მართვის ჩარჩოებსა და შესაბამისობის სატესტო მონაცემებს. |',
+      '| ნაკადური გადაცემა | Norito Streaming იყენებს Norito მანიფესტებს, სეგმენტების სათაურებს, მართვის კადრებსა და შესაბამისობის სატესტო მონაცემებს. |',
     '| `to_compressed_bytes` | Encode with Zstd and record the compression tag in the header. |':
-      '| `to_compressed_bytes` | Zstd-ით კოდირება და შეკუმშვის ტეგის სათაურში ჩაწერა. |',
-    'Debug-only switch for exercising Sumeragi soft-fork handling paths. Leave this disabled outside controlled tests; changing it on a running production network can make peers disagree about consensus behavior.':
-      'მხოლოდ გამართვისთვის განკუთვნილი გადამრთველი, რომლითაც Sumeragi-ის რბილი ფორკის დამუშავების გზები მოწმდება. კონტროლირებული ტესტების გარეთ იგი გამორთული დატოვეთ; მოქმედ საწარმოო ქსელში მისმა შეცვლამ შეიძლება კვანძებს შორის კონსენსუსის ქცევაზე უთანხმოება გამოიწვიოს.',
+      '| `to_compressed_bytes` | აკოდირებს Zstd-ით და შეკუმშვის ტეგს სათაურში წერს. |',
     'Frequency of snapshots.': 'მდგომარეობის ანაბეჭდების შექმნის სიხშირე.',
     'Directory where to store snapshots.': 'კატალოგი, სადაც მდგომარეობის ანაბეჭდები ინახება.',
     '## JSON vs. Norito {#json-vs-norito}': '## JSON და Norito: შედარება {#json-vs-norito}',
-    'Plain-text client configuration is suitable only for local development and controlled tests. A production integration should obtain signatures through its approved custody boundary. The stock Iroha CLI reads a private key from client configuration and does not provide a generic external-signer adapter. Custom clients can construct the transaction payload hash and attach a signature produced by an external signer.':
-      'ღია ტექსტის კლიენტის კონფიგურაცია გამოდგება მხოლოდ ლოკალური შემუშავებისა და კონტროლირებადი ტესტებისთვის. საწარმოო ინტეგრაციამ ხელმოწერები უნდა მიიღოს დამტკიცებული დაცული შენახვის საზღვრის მეშვეობით. სტანდარტული Iroha CLI კითხულობს პირად გასაღებს კლიენტის კონფიგურაციიდან და ზოგად გარე ხელმომწერის ადაპტერს არ უზრუნველყოფს. სპეციალიზებულ კლიენტებს შეუძლიათ შექმნან ტრანზაქციის სასარგებლო დატვირთვის ჰეში და დაურთონ გარე ხელმომწერის მიერ შექმნილი ხელმოწერა.',
-    '- When repetitions reach zero, minting more repetitions is another privileged write. Do not silently change this recipe to an indefinite trigger.':
-      '- როდესაც გამეორებების რაოდენობა ნულს მიაღწევს, დამატებითი გამეორებების მინიჭება კიდევ ერთი პრივილეგირებული ჩაწერის ოპერაციაა. ეს რეცეპტი შეუმჩნევლად არ გადააკეთოთ განუსაზღვრელი რაოდენობის გამეორების მქონე ტრიგერად.',
-    'In an Iroha network, a peer is selected randomly and granted the special privilege of forming the next block. This privilege can be revoked in networks that achieve [Byzantine fault tolerance](#byzantine-fault-tolerance-bft) via [view change](#view-change).':
-      'Iroha-ს ქსელში ქსელის კვანძი შემთხვევით შეირჩევა და მას მომდევნო ბლოკის ფორმირების განსაკუთრებული უფლება ენიჭება. ეს უფლება შეიძლება გაუქმდეს იმ ქსელებში, რომლებიც [ბიზანტიური ხარვეზებისადმი მედეგობას](#byzantine-fault-tolerance-bft) [ხედის შეცვლის](#view-change) მეშვეობით აღწევენ.',
     'For browser access, SoraDNS derives gateway hosts from a registered FQDN. The registered vanity host remains the canonical application origin, while deployed gateway profiles expose browser and Torii fallback routes for that origin.':
       'ბრაუზერიდან წვდომისთვის SoraDNS რეგისტრირებული FQDN-ის საფუძველზე კარიბჭის ჰოსტებს წარმოქმნის. რეგისტრირებული ინდივიდუალური ჰოსტი აპლიკაციის კანონიკურ საწყის მისამართად რჩება, ხოლო განთავსებული კარიბჭის პროფილები ამ მისამართისთვის ბრაუზერისა და Torii-ის სარეზერვო მარშრუტებს აქვეყნებს.',
     'A value such as `treasury@payments.universal` is an account alias, not another spelling of the I105 ID.':
@@ -1413,8 +1041,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| ქსელის სენტინელი | ტექსტს აკავშირებს ერთ `u16` ჯაჭვის დისკრიმინანტთან | არ არის დაფარული |',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '| საკონტროლო ჯამი | I105 ანბანით წარმოდგენილი `Bech32m`-ის სტილის ექვსი `5-bit` მნიშვნელობა | N/A |',
-    'The payload and checksum identify the account controller.':
-      'სასარგებლო დატვირთვა და საკონტროლო ჯამი ანგარიშის კონტროლერს განსაზღვრავს.',
     'A decoder must enforce the expected discriminant.':
       'დეკოდერმა უნდა უზრუნველყოს მოსალოდნელ დისკრიმინანტთან შესაბამისობა.',
     'The checksum cannot detect a sentinel substitution.':
@@ -1427,10 +1053,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'შეამოწმეთ აღმოჩენილი ფორმატი, კანონიკური hex და არჩეული ქსელის კონტექსტი JSON-ის სახით:',
     'Audit the address-codec structure of a newline-separated file without silently accepting parse failures:':
       'ახალი ხაზებით გამოყოფილი ფაილის address-codec-ის სტრუქტურა ისე შეამოწმეთ, რომ პარსინგის შეცდომები ჩუმად არ მიიღოთ:',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'ისინი ამოწმებენ სენტინელს, ანბანს, საკონტროლო ჯამს, ბაიტების სიგრძეებს, `CurveId`/გასაღების სტრუქტურას და მისამართის ფენაზე ზუსტ ხელახალ კოდირებას.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'ავტორიზაციამდე ან მუდმივ შენახვამდე გამოიყენეთ `AccountId`-ის მკაცრი ვალიდაცია.',
     'The checksum uses the `Bech32` `polymod` generators and constant `0x2bc830a3`.':
       'საკონტროლო ჯამი იყენებს `Bech32` `polymod` გენერატორებს და კონსტანტას `0x2bc830a3`.',
     'The checksum-only HRP is the ASCII string `snx`.':
@@ -1439,21 +1061,9 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'მხოლოდ საკონტროლო ჯამისთვის განკუთვნილი HRP მისამართში არ იბეჭდება.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'არ გამოიყენოთ NFC, NFKC, სიგანის გარდაქმნა, ასოების რეგისტრის გათანაბრება ან ვიზუალურად მსგავსი სიმბოლოთი ჩანაცვლება.',
-    'All multi-byte integers below are unsigned and `big-endian`.':
-      'ქვემოთ მოცემული ყველა მრავალბაიტიანი მთელი რიცხვი უნიშნოა და `big-endian` ფორმატშია.',
-    'Address classes `2` and `3` are unassigned.': 'მისამართის კლასები `2` და `3` არ არის მინიჭებული.',
-    'An `extension flag` of `1` is rejected.': '`extension flag`-ის მნიშვნელობა `1` უარყოფილია.',
-    'The low-level decoder can preserve other version and normalization bit values and does not independently cross-check the class against the controller tag.':
-      'დაბალი დონის დეკოდერს შეუძლია შეინარჩუნოს ვერსიისა და ნორმალიზაციის ბიტების სხვა მნიშვნელობები და დამოუკიდებლად არ ამოწმებს კლასის შესაბამისობას კონტროლერის ტეგთან.',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'გამოიყენეთ კომპაქტური ფორმა, თუ ნედლი საჯარო გასაღების სასარგებლო დატვირთვა არ აღემატება 255 ბაიტს:',
-    '| `key_len`    |          1 byte | Raw key length           |': '| `key_len` | 1 ბაიტი | ნედლი გასაღების სიგრძე |',
-    'Keys longer than 255 bytes use the extended form:': '255 ბაიტზე გრძელი გასაღებები გაფართოებულ ფორმას იყენებს:',
     '| `key_len`    |         2 bytes | Raw key length           |': '| `key_len` | 2 ბაიტი | ნედლი გასაღების სიგრძე |',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       'მოქმედ პოლიტიკას უნდა ჰყავდეს სულ მცირე ერთი წევრი, ჰქონდეს დადებითი წონები, არ ჰქონდეს დუბლირებული საჯარო გასაღებები, ხოლო ზღვარი უნდა იყოს `1`-დან წევრების წონათა ჯამამდე.',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      'SDK-ის მოსალოდნელი ჯაჭვის დისკრიმინანტით კონფიგურაციის შემდეგ, მნიშვნელობა გააანალიზეთ როგორც `AccountId` და დაბრუნებული კანონიკური წარმოდგენა შეადარეთ კიდეებზე ნებადართული ცარიელი სივრცისგან გასუფთავებულ შესატანს.',
     'For an untrusted string, a conforming application should:': 'არასანდო სტრიქონისთვის შესაბამისმა აპლიკაციამ უნდა:',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. სრული მნიშვნელობის გარშემო მხოლოდ ნებადართული სატრანსპორტო ცარიელი სივრცე მოაშორეთ.',
@@ -1463,23 +1073,18 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '3. დარჩენილი ყოველი `Unicode` სიმბოლო ზუსტი 105-სიმბოლოიანი ანბანით ასახეთ.',
     '4. Split off the six checksum digits.': '4. გამოყავით საკონტროლო ჯამის ექვსი ციფრი.',
     '6. Verify the checksum over those canonical bytes.': '6. ამ კანონიკურ ბაიტებზე საკონტროლო ჯამი გადაამოწმეთ.',
-    '- a valid public key': '- მოქმედი საჯარო გასაღები',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. `AccountId` კანონიკურად წარმოადგინეთ მოსალოდნელი დისკრიმინანტისთვის.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. მოითხოვეთ `byte-for-byte` ტოლობა კიდეებზე ნებადართული ცარიელი სივრცისგან გასუფთავებულ შესატანთან.',
-    'A successful checksum or low-level `AccountAddress` parse is not a substitute for this check.':
-      'საკონტროლო ჯამის წარმატებული შემოწმება ან დაბალი დონის `AccountAddress`-ის პარსინგი ამ შემოწმებას ვერ ჩაანაცვლებს.',
     '- an account alias such as `alice@wonderland.universal`':
       '- ანგარიშის ალიასი, მაგალითად `alice@wonderland.universal`',
     '- an I105 literal with an appended `@domain` suffix':
       '- I105 ლიტერალი, რომელსაც ბოლოში დამატებული აქვს `@domain` სუფიქსი',
     'Resolve aliases at the application boundary and retain the returned canonical I105 ID for authorization, signing, permissions, and audit records.':
       'აპლიკაციის საზღვარზე ალიასები ამოხსენით და დაბრუნებული კანონიკური I105 ID შეინარჩუნეთ ავტორიზაციის, ხელმოწერის, ნებართვებისა და აუდიტის ჩანაწერებისთვის.',
-    '| `ERR_INVALID_PUBLIC_KEY`         | The key is invalid for the algorithm selected by its `CurveId`      |':
-      '| `ERR_INVALID_PUBLIC_KEY` | გასაღები არასწორია მისი `CurveId`-ის მიერ არჩეული ალგორითმისთვის |',
     '| `ERR_I105_TOO_SHORT`             | The body cannot contain both payload and checksum                   |':
-      '| `ERR_I105_TOO_SHORT` | სხეული ვერ შეიცავს ერთდროულად სასარგებლო დატვირთვასა და საკონტროლო ჯამს |',
+      '| `ERR_I105_TOO_SHORT` | ტანში შიგთავსი და საკონტროლო ჯამი ერთად ვერ ეტევა |',
     '- Never substitute an account alias for an I105 ID.': '- არასოდეს გამოიყენოთ ანგარიშის ალიასი I105 ID-ის ნაცვლად.',
     '- Use a collation that preserves letter case and character width.':
       '- გამოიყენეთ კოლაცია, რომელიც ინარჩუნებს ასოების რეგისტრსა და სიმბოლოს სიგანეს.',
@@ -1489,20 +1094,12 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'როდესაც გარე ანგარიშის ID არის საჭირო, გამოიძახეთ `AccountAddress`-ის ცხადი I105 ენკოდერი.',
   },
   kk: {
-    '- [Torii endpoints](/reference/torii-endpoints.md)':
-      '- [Torii API соңғы нүктелері](/kk/reference/torii-endpoints.md)',
+    'Concurrent participants': 'Бір мезгілдегі қатысушылар',
+    '- [Torii endpoints](/reference/torii-endpoints.md)': '- [Torii соңғы нүктелері](/kk/reference/torii-endpoints.md)',
     '- **SORA Nexus service planes** add Soracloud, Inrou, SoraNet, SoraFS, and SoraDNS for app hosting, privacy transport, storage, and naming':
       '- **SORA Nexus сервис деңгейлері** қолданбаларды орналастыру, құпия трафикті тасымалдау, сақтау және атау қызметтері үшін Soracloud, Inrou, SoraNet, SoraFS және SoraDNS мүмкіндіктерін қосады',
-    'Challenge calls append the full digest to the transcript state. The replay order is:':
-      'Сынақ мәнін алу шақырулары толық дайджесті транскрипт күйіне қосады. Қайта ойнату реті:',
-    '| Inrou                  | Soracloud hosted HTTP runtime for service revisions that need a live HTTP plane.                                                            | Soracloud runtime config, host capability adverts, replica runtime state                 |':
-      '| Inrou | Тікелей HTTP деңгейін қажет ететін сервис нұсқаларына арналған Soracloud басқаратын HTTP орындау ортасы. | Soracloud орындау ортасының конфигурациясы, хост мүмкіндіктері туралы хабарландырулар, реплика орындау ортасының күйі |',
     '| Test writes                 | Use faucet-funded test XOR                                   | Do not use test tooling; writes spend real XOR     |':
       '| Сынақ жазбалары | Faucet қаржыландырған сынақ XOR-ын пайдаланыңыз | Сынақ құралдарын пайдаланбаңыз; жазу операциялары нақты XOR жұмсайды |',
-    '- Treat changes to genesis or consensus topology as coordinated migrations, not single-peer file edits.':
-      '- Генезис немесе консенсус топологиясы өзгерістерін бір желі түйініндегі файлды түзету емес, үйлестірілген көшіру ретінде қарастырыңыз.',
-    '- Document whether a recovery procedure rebuilds from genesis, restores from a snapshot, or replaces a failed peer with a new identity.':
-      '- Қалпына келтіру рәсімі генезистен қайта құра ма, күй суретінен қалпына келтіре ме, әлде істен шыққан желі түйінін жаңа сәйкестікпен ауыстыра ма — соны құжаттаңыз.',
     '- Keep contracts deterministic. Contract behavior must not depend on local wall-clock time, host filesystem state, network calls, or other peer-local inputs.':
       '- Келісімшарттарды детерминирленген күйде ұстаңыз. Келісімшарт мінез-құлқы жергілікті жүйелік уақытқа, хосттың файлдық жүйе күйіне, желілік шақыруларға немесе нақты желі түйініне ғана тән басқа кірістерге тәуелді болмауы тиіс.',
     'When the receivable is financed or paid, use the generated invoice lot ID:':
@@ -1511,49 +1108,25 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- қай уәкілетті субъектілер рұқсаттарды кері қайтарып, кілттерді ауыстыра немесе желі түйіндерінің құрамын өзгерте алады',
     '- Record who owns each authority, where its signer is held, and how it can be replaced or revoked.':
       '- Әр уәкілетті субъектінің иесін, оның қол қоюшысы қайда сақталатынын және оны қалай ауыстыруға немесе кері қайтарып алуға болатынын тіркеңіз.',
-    "Account inventory helpers require an account identifier accepted by the SDK's normalizer. Use canonical I105 account IDs or on-chain aliases; if a block explorer or raw endpoint returns an ID that the SDK rejects, resolve it to a canonical account ID before calling these helpers:":
-      'Есептік жазба қорын түгендеу көмекшілері SDK қалыптандырғышы қабылдайтын есептік жазба идентификаторын талап етеді. Канондық I105 есептік жазба ID-лерін немесе тізбектегі алиастарды пайдаланыңыз; блок шолушысы не өңделмеген API соңғы нүктесі SDK қабылдамайтын ID қайтарса, бұл көмекшілерді шақырмас бұрын оны канондық есептік жазба ID-іне түрлендіріңіз:',
     'Configure the URL as a user-local MCP server in the agent runtime. Do not commit agent MCP config, API tokens, forwarded auth headers, `authority`, or `private_key` values into this docs repo or an application repo.':
       'URL-ді агенттің орындау ортасында пайдаланушыға жергілікті MCP сервері ретінде баптаңыз. Агенттің MCP конфигурациясын, API токендерін, қайта бағытталған аутентификация тақырыптарын, `authority` немесе `private_key` мәндерін осы құжаттама репозиторийіне не қолданба репозиторийіне нұсқаларды басқару үшін қоспаңыз.',
     '- Keep live testnet writes opt-in so ordinary test runs do not depend on network availability or spend testnet funds.':
       '- Кәдімгі сынақтар желі қолжетімділігіне тәуелді болып қалмауы және testnet қаражатын жұмсамауы үшін, нақты testnet-ке жазуды тек анық қосылғанда ғана орындаңыз.',
     '| Rejection burst | One signer or client produces repeated rejected transactions | Check for credential abuse, integration errors, or probing |':
       '| Бас тартулардың күрт көбеюі | Бір қол қоюшы немесе клиент қайта-қайта қабылданбайтын транзакциялар жібереді | Тіркелгі деректерін теріс пайдалануды, интеграция қателерін немесе барлау әрекеттерін тексеріңіз |',
-    '- Genesis signing uses the `[genesis].public_key` in peer config and the matching private key when signing the manifest.':
-      '- Генезиске қол қою кезінде желі түйінінің конфигурациясындағы `[genesis].public_key` және манифестке қол қоятын сәйкес жеке кілт пайдаланылады.',
     '## JSON vs. Norito {#json-vs-norito}': '## JSON мен Norito салыстыруы {#json-vs-norito}',
     'Read both concrete balances and then the definition. These post-state queries are the success criterion; a submission receipt by itself is not.':
       'Екі нақты балансты, содан кейін анықтаманы оқыңыз. Күй өзгергеннен кейінгі осы сұраулар — сәттілік өлшемі; тек жіберу түбіртегінің өзі жеткіліксіз.',
-    '- [Escrow and proof queries](/reference/queries.md#escrow-and-proof-records)':
-      '- [Эскроу және дәлел жазбаларына арналған сұраулар](/kk/reference/queries.md#escrow-and-proof-records)',
-    'Do not use `gas_asset_id` for the "local-token fee" pattern unless you want the sponsor to be charged in that gas asset too. In the current runtime, `fee_sponsor` also makes the sponsor the payer for configured pipeline-gas asset debits. For local-token user fees, collect the token explicitly with a transfer or contract rule.':
-      'Демеушіден осы газ активімен де ақы алынсын демесеңіз, «жергілікті токен төлемі» үлгісінде `gas_asset_id` қолданбаңыз. Ағымдағы орындау ортасында `fee_sponsor` демеушіні бапталған өңдеу ағынының газ активінен шегерімдер үшін де төлеуші етеді. Пайдаланушыдан жергілікті токенмен ақы алу үшін токенді аударым немесе келісімшарт ережесі арқылы тікелей жинаңыз.',
     'Feature availability can differ between SDKs and release profiles. The wire format remains governed by the header and schema, not by local build flags.':
       'Мүмкіндіктердің қолжетімділігі SDKs пен шығарылым профильдеріне қарай өзгеруі мүмкін. Сериализация пішімін жергілікті құрастыру жалаушалары емес, тақырып пен схема анықтайды.',
     'Use `--seed-hex` only with an exact 32-byte hexadecimal secret for reproducible development fixtures. For production deployment, omit it so Kagami uses operating-system randomness, then move the unencrypted private-key export into the approved custody boundary. The command never prints private keys.':
       'Қайта өндіруге болатын әзірлеу сынақ деректерін жасау үшін `--seed-hex` параметрін дәл 32 байттық он алтылық құпиямен ғана пайдаланыңыз. Өндірістік орналастыруда оны алып тастаңыз: сонда Kagami операциялық жүйенің кездейсоқтық көзін пайдаланады. Одан кейін шифрланбаған жеке кілт экспортын бекітілген сақтау шекарасына көшіріңіз. Команда жеке кілттерді ешқашан басып шығармайды.',
     'Typical SoraFS uses include static application assets, documentation builds, zone bundles, model or artifact references, and governance evidence bundles. The Iroha data model exposes SoraFS gateway events and a [`FindSorafsProviderOwner`](/reference/queries.md#nexus-data-availability-and-packages) query for provider ownership resolution.':
       'SoraFS әдетте қолданбаның статикалық ресурстары, құжаттама жинақтары, аймақ бумалары, модельдерге не артефактілерге сілтемелер және басқару дәлелдерінің бумалары үшін пайдаланылады. Iroha деректер моделі SoraFS шлюз оқиғаларын және провайдер иесін анықтауға арналған [`FindSorafsProviderOwner`](/kk/reference/queries.md#nexus-data-availability-and-packages) сұрауын ұсынады.',
-    'The UAID is the identity and capability anchor around that flow. In the data model, `UniversalAccountId` is hash-backed and displays as `uaid:<hash>`. Parsers accept either `uaid:<hash>` or the raw 64-hex digest. `Account` and `NewAccount` include optional `uaid` and `opaque_ids` fields. Runtime registration enforces a one-to-one UAID-to-account index, rejects duplicate or colliding opaque identifiers, and rejects opaque identifiers without a UAID. Whenever a UAID account binding changes, the runtime rebuilds Space Directory dataspace bindings for that UAID.':
-      'UAID — осы ағынның сәйкестендіру және мүмкіндік тірегі. Деректер моделінде `UniversalAccountId` хэшке негізделген және `uaid:<hash>` түрінде көрсетіледі. Парсерлер `uaid:<hash>` пішімін де, өңделмеген 64 он алтылық таңбалы криптографиялық дайджестті де қабылдайды. `Account` пен `NewAccount` міндетті емес `uaid` және `opaque_ids` өрістерін қамтиды. Орындау ортасы тіркеу кезінде UAID пен тіркелгі арасында бір-біріне сәйкесті индексті қамтамасыз етеді, қайталанатын не өзара соқтығысатын мөлдір емес идентификаторларды және UAID-ы жоқ мөлдір емес идентификаторларды қабылдамайды. UAID пен тіркелгі байланысы өзгерген сайын, орындау ортасы осы UAID үшін Кеңістік каталогындағы деректер кеңістігі байланыстарын қайта құрады.',
     'UAID is not the ciphertext and not the FHE policy itself. It is the stable account capability anchor used to find the account, opaque identifier claims, and Space Directory bindings that authorize a service or dataspace flow. FHE schemas govern encrypted payload admission and execution separately through parameter sets, execution policies, ciphertext commitments, and decryption authority policies.':
       'UAID — шифрмәтін де, FHE саясатының өзі де емес. Ол қызметке не деректер кеңістігі ағынына рұқсат беретін тіркелгіні, мөлдір емес идентификатор талаптарын және Кеңістік каталогы байланыстарын табуға пайдаланылатын тұрақты тіркелгі мүмкіндігінің тірегі. FHE схемалары шифрланған пайдалы жүктемені қабылдау мен орындауды параметрлер жиынтықтары, орындау саясаттары, шифрмәтін міндеттемелері және шифрды ашу өкілеттігінің саясаттары арқылы бөлек басқарады.',
-    '| `PACKED_STRUCT` | `0x04` | Supported | Encodes derive-generated structs as packed field payloads. |':
-      '| `PACKED_STRUCT` | `0x04` | Қолдау көрсетіледі | derive арқылы жасалған құрылымдарды ықшам өріс жүктемелері ретінде кодтайды. |',
-    'The current source-backed localnet flow is generated by Kagami. It writes peer configs, genesis artifacts, client config, helper scripts, and an optional Compose file that matches the checked-out code:':
-      'Ағымдағы бастапқы кодқа негізделген жергілікті желі ағынын Kagami жасайды. Ол желі түйіндерінің конфигурацияларын, genesis артефактілерін, клиент конфигурациясын, көмекші сценарийлерді және жұмыс көшірмесіндегі кодқа сәйкес келетін міндетті емес Compose файлын жазады:',
-    'Too-small bounds create queue or payload-recovery pressure; oversized bounds increase retained memory and the amount of work available to an abusive peer. Compare the diagnostics snapshot with process memory, message handling, and missing-body metrics before changing one bound at a time:':
-      'Тым төмен шектер кезекке немесе пайдалы жүктемені қалпына келтіруге қысым түсіреді; тым жоғары шектер сақталатын жадты және жүйені теріс пайдаланатын түйін орындай алатын жұмыс көлемін арттырады. Әр жолы бір шекті өзгертпес бұрын диагностикадағы күй кескінін процесс жадымен, хабарларды өңдеумен және денесі жетіспейтін хабар метрикаларымен салыстырыңыз:',
-    '`--pop` is valid only with `bls_normal`; it adds `pop.hex` to the custody directory. Signed genesis requires a matching PoP for every voting validator. In peer configuration, a non-empty `trusted_peers_pop` map selects the validator subset; trusted peers omitted from that non-empty map are observers. If the map is empty, all BLS-normal trusted peers enter the bootstrap candidate set, with voter PoPs still supplied by signed genesis.':
-      '`--pop` тек `bls_normal` алгоритмімен жарамды; ол кілттерді сақтау каталогына `pop.hex` файлын қосады. Қол қойылған genesis әрбір дауыс беретін валидатор үшін сәйкес PoP талап етеді. Түйін конфигурациясындағы бос емес `trusted_peers_pop` картасы валидаторлар ішкі жиынын таңдайды; бұл картада жоқ сенімді түйіндер бақылаушы болады. Карта бос болса, барлық BLS-normal сенімді түйіндер бастапқы жүктеу үміткерлерінің жиынына кіреді, ал дауыс берушілердің PoPs мәндерін қол қойылған genesis береді.',
-    'When a Python helper is not available, feed canonical data-model `InstructionBox` JSON into `Instruction.from_json`. This is the recommended path for `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, peer/role/NFT registration, and non-trigger unregister variants until those helpers are typed.':
-      'Python көмекшісі қолжетімсіз болса, канондық деректер моделінің `InstructionBox` JSON мәнін `Instruction.from_json` функциясына беріңіз. Бұл көмекшілер типтелгенше, `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, түйін/рөл/NFT тіркеуі және триггерге қатысы жоқ тіркеуден шығару нұсқалары үшін осы жолды пайдалану ұсынылады.',
-    'Each request is labelled with the API version to which it belongs. It allows a combination of different binary versions of Iroha client/peer software to interoperate, which in turn allows software upgrades in the Iroha network.':
-      'Әр сұрау өзі тиесілі API нұсқасымен белгіленеді. Бұл Iroha клиенті мен түйіні бағдарламалық жасақтамасының әртүрлі бинарлық нұсқаларына өзара жұмыс істеуге мүмкіндік береді, ал соның арқасында Iroha желісіндегі бағдарламалық жасақтаманы жаңартуға болады.',
     'For the public Taira testnet, the release image uses `iroha3d_taira`. It accepts the same CLI but additionally enforces the canonical Taira chain, validator, storage, and runtime-signer profile. Validate a Taira configuration without opening runtime credentials like this:':
       'Жалпыға ашық Taira сынақ желісінде шығарылым кескіні `iroha3d_taira` пайдаланады. Ол сол CLI пәрмендерін қабылдайды, сонымен бірге канондық Taira тізбегі, валидатор, сақтау және орындау ортасының қол қою профилін міндетті етеді. Орындау ортасының тіркелгі деректерін ашпай, Taira конфигурациясын былай тексеріңіз:',
-    'The option summary above is verified against the current `iroha3d` argument definitions. The checked-in generated help snapshot is intentionally not rendered while its provenance status is pending. To inspect the exact help for your checkout, run:':
-      'Жоғарыдағы опциялар жиынтығы ағымдағы `iroha3d` аргумент анықтамаларымен салыстырылып тексерілген. Репозиторийге тіркелген генерацияланған анықтама кескіні оның шығу тегі мәртебесі анықталғанша әдейі көрсетілмейді. Жұмыс көшірмеңіздегі дәл анықтаманы көру үшін мынаны орындаңыз:',
     'Use a draft when one business action should become one signed transaction. The business receipt number goes in `primary_reference`; the ledger ID is generated after the transaction commits.':
       'Бір іскерлік әрекет бір қол қойылған транзакцияға айналуы тиіс болса, жоба-нұсқаны пайдаланыңыз. Іскерлік түбіртек нөмірі `primary_reference` өрісіне жазылады; тізілім идентификаторы транзакция бекітілгеннен кейін жасалады.',
     'A value such as `treasury@payments.universal` is an account alias, not another spelling of the I105 ID.':
@@ -1563,27 +1136,19 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '- A regular expression is not an I105 validator.': '- Тұрақты өрнек I105 валидаторы емес.',
     'A decoder must enforce the expected discriminant.':
       'Декодер күтілетін дискриминанттың сәйкестігін міндетті түрде қамтамасыз етуі тиіс.',
-    'They do not materialize an `AccountId`.': 'Олар `AccountId` нысанын жасамайды.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Авторизациялау немесе тұрақты сақтауға жазу алдында `AccountId` қатаң тексеруін қолданыңыз.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC, NFKC, енді түрлендіруді, әріп регистрін бүктеуді немесе ұқсас таңбамен алмастыруды қолданбаңыз.',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       'Жарамды саясатта кемінде бір мүше, оң салмақтар болуы, қайталанатын ашық кілттер болмауы және шек `1`-ден мүшелер салмақтарының қосындысына дейін болуы тиіс.',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0`    |     1 |                          `0` | Резервтелген `extension flag` |',
+      '| `0` | 1 | `0` | Резервте тұрған `extension flag` |',
     '2. Read the sentinel and require the expected chain discriminant.':
       '2. Сентинелді оқып, күтілетін тізбек дискриминантын талап етіңіз.',
     '4. Split off the six checksum digits.': '4. Бақылау сомасының алты цифрын бөліп алыңыз.',
-    '- exact field lengths': '- өрістердің дәл ұзындықтары',
-    '- a supported `CurveId`': '- қолдау көрсетілетін `CurveId`',
-    '- a valid public key': '- жарамды ашық кілт',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. `AccountId` мәнін күтілетін дискриминант үшін канондық түрде көрсетіңіз.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. Қырқылған кіріспен `byte-for-byte` теңдікті талап етіңіз.',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'Қолданбаның нақты соңғы `render-and-compare` қадамы минималды емес сандық сентинелдерді, канондық емес контроллер орналасуларын, қайта реттелген саясат материалын және декодталатын, бірақ кодтаушының ағымдағы V1 шығысына жатпайтын кез келген басқа жазылымды қабылдамайды.',
     'Resolve aliases at the application boundary and retain the returned canonical I105 ID for authorization, signing, permissions, and audit records.':
       'Қолданба шекарасында бүркеншік аттарды шешіп, авторизациялау, қол қою, рұқсаттар және аудит жазбалары үшін қайтарылған канондық I105 ID мәнін сақтаңыз.',
     '- Never substitute an account alias for an I105 ID.':
@@ -1597,10 +1162,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
   },
   mn: {
     '# Iroha Special Instructions': '# Iroha-гийн тусгай зааврууд',
-    'When we spoke about [how Iroha operates](/blockchain/iroha-explained), we said that Iroha Special Instructions are the only way to modify the world state. So, what kind of special instructions do we have? If you\'ve read the language-specific guides in this tutorial, you\'ve already seen a couple of instructions: `Register<Account>` and `Mint<Numeric>`.':
-      'Бид [Iroha хэрхэн ажилладаг](/mn/blockchain/iroha-explained) талаар тайлбарлахдаа дэлхийн төлөвийг зөвхөн Iroha-гийн тусгай заавруудаар өөрчилдөг гэж хэлсэн. Тэгвэл ямар тусгай зааврууд байдаг вэ? Хэрэв та энэ зааврын хэл тус бүрийн гарын авлагыг уншсан бол `Register<Account>` болон `Mint<Numeric>` зэрэг хэд хэдэн заавартай аль хэдийн танилцсан.',
-    'Here is the full list of Iroha Special Instructions:':
-      'Iroha-гийн тусгай заавруудын бүрэн жагсаалт:',
     '| Instruction                                               | Descriptions                                     |':
       '| Заавар | Тайлбар |',
     '| [Register/Unregister](#un-register)                       | Give an ID to a new entity on the blockchain.    |':
@@ -1628,8 +1189,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| [Бүртгэх/Бүртгэлээс хасах](#un-register) | данс, хөрөнгийн тодорхойлолт, NFTs, үүрэг, триггер, peer-үүд; домэйн устгах | |',
     '| [Mint/Burn](#mint-burn)                                   | numeric assets, trigger repetitions                                                                     | accounts or triggers |':
       '| [Mint/Burn](#mint-burn) | тоон хөрөнгө, триггерийн давталт | данс эсвэл триггер |',
-    '| [Native escrow and asset locks](#native-escrow-and-asset-locks) | numeric asset escrows, asset locks, anonymous escrow commitments                                    | buyers, destinations, or dispute splits |':
-      '| [Протоколын эскроу ба хөрөнгийн түгжээ](#native-escrow-and-asset-locks) | тоон хөрөнгийн эскроу, хөрөнгийн түгжээ, нэргүй эскроугийн криптографийн коммитментууд | худалдан авагч, хүлээн авагч эсвэл маргааны хуваарилалт |',
     '| [Atomic private settlement](#atomic-private-settlement)   | route-scoped confidential pools, policy rotations, finalized bundles, and abort markers                 |                      |':
       '| [Атомар нууц тооцоо](#atomic-private-settlement) | маршрут тус бүрийн нууц пулууд, бодлогын сэлгэлт, эцэслэсэн багцууд болон цуцлалтын тэмдэглэгээ | |',
     '| [ExecuteTrigger](#executetrigger)                         | triggers                                                                                                |                      |':
@@ -1648,8 +1207,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| Хөрөнгийн тодорхойлолт | тодорхойлолт бүртгэх/бүртгэлээс хасах, өмчлөл шилжүүлэх, метадата шинэчлэх |',
     '| Asset            | mint/burn numeric quantity, transfer numeric quantity                                                        |':
       '| Хөрөнгө | тоон хэмжээг гаргах/шатаах, тоон хэмжээг шилжүүлэх |',
-    '| Escrow           | open, accept, mark payment sent, release, cancel, dispute, resolve, draw down, or expire native custody records |':
-      '| Эскроу | протоколын хадгалалтын бүртгэлийг нээх, хүлээн авах, төлбөр илгээснийг тэмдэглэх, чөлөөлөх, цуцлах, маргах, шийдвэрлэх, хэсэгчлэн татах эсвэл хугацаа дуусгах |',
     '| NFT              | register/unregister NFTs, transfer ownership, update metadata                                                |':
       '| NFT | NFTs бүртгэх/бүртгэлээс хасах, өмчлөл шилжүүлэх, метадата шинэчлэх |',
     '| RWA              | register lots, transfer quantity, hold/release, freeze/unfreeze, redeem, merge, update metadata and controls |':
@@ -1658,10 +1215,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| Триггер | бүртгэх/бүртгэлээс хасах, триггерийн давталтыг гаргах/шатаах, триггер ажиллуулах, триггерийн метадатаг шинэчлэх |',
     '| World            | register/unregister peers and roles, set parameters, upgrade the executor                                    |':
       '| Дэлхий | peer болон үүрэг бүртгэх/бүртгэлээс хасах, параметр тохируулах, гүйцэтгэгчийг шинэчлэх |',
-    'The examples in this page assume you are running commands from the upstream Iroha workspace against the default local client configuration:':
-      'Энэ хуудсын жишээнүүдийг upstream Iroha ажлын орчноос анхдагч локал клиент тохиргоотой ажиллуулна гэж үзнэ:',
-    'When targeting the public Taira testnet, use a Taira client configuration. Before running fee-paying examples, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, then claim testnet XOR from the faucet:':
-      'Нийтийн Taira testnet-д холбогдохдоо Taira клиент тохиргоог ашиглана. Төлбөртэй жишээг ажиллуулахын өмнө [Taira дээр testnet XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хэсгийн faucet туслахыг `taira_faucet_claim.py` нэрээр хадгалаад faucet-аас testnet XOR авна:',
     '| [Grant/Revoke](#grant-revoke)                             | Give or remove permissions and roles.            |':
       '| [Grant/Revoke](#grant-revoke) | Зөвшөөрөл болон үүрэг олгох эсвэл цуцлах. |',
     '| [Transfer](#transfer)                                     | Transfer ownership or asset value.               |':
@@ -1670,8 +1223,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| [Grant/Revoke](#grant-revoke) | [үүрэг болон зөвшөөрлийн токенууд](/mn/blockchain/permissions.md) | данс эсвэл үүрэг |',
     '| [Transfer](#transfer)                                     | domains, asset definitions, numeric assets, NFTs                                                        | accounts             |':
       '| [Шилжүүлэх](#transfer) | домэйн, хөрөнгийн тодорхойлолт, тоон хөрөнгө, NFTs | данс |',
-    'RAM-LFE stands for Random-Access Machine Laconic Function Evaluation. In Iroha, it is the generic hidden-function layer for programs whose public policy is on-chain but whose evaluator logic, secret, or raw input should not be written to world state. It is used by SORA Nexus identifier flows, such as private phone or email lookup, and can also be exposed as a generic Torii program-execution helper when a node profile enables the app-facing routes.':
-      'RAM-LFE гэдэг нь Random-Access Machine Laconic Function Evaluation гэсэн үгийн товчлол юм. Iroha-д энэ нь нийтэд ил бодлого нь блокчейн дээр хадгалагддаг боловч үнэлэгчийн логик, нууц эсвэл боловсруулаагүй оролтыг дэлхийн төлөвт бичих ёсгүй программуудад зориулсан ерөнхий далд функцийн давхарга юм. Үүнийг хувийн утасны дугаар эсвэл имэйлээр хайх зэрэг SORA Nexus-ийн танигчийн урсгалд ашигладаг бөгөөд зангилааны профайл аппликейшнд зориулсан маршрутуудыг идэвхжүүлсэн үед Torii-ийн программ гүйцэтгэх ерөнхий туслах байдлаар мөн ашиглаж болно.',
     'A value such as `treasury@payments.universal` is an account alias, not another spelling of the I105 ID.':
       '`treasury@payments.universal` зэрэг утга нь I105 ID-ийн өөр бичлэг биш, дансны alias юм.',
     '- Preserve letter case and do not apply `Unicode` normalization.':
@@ -1679,24 +1230,13 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '- An I105 ID must not have an `@domain` or `@domain.dataspace` suffix.':
       '- I105 ID нь `@domain` эсвэл `@domain.dataspace` дагавартай байж болохгүй.',
     '- A regular expression is not an I105 validator.': '- Тогтмол илэрхийлэл нь I105 баталгаажуулагч биш.',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '|Payload |`base-105` каноник дансны controller байтын кодлол |Хамрагдана |',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '|Хяналтын нийлбэр |I105 цагаан толгойгоор дүрслэгдсэн зургаан `Bech32m` маягийн `5-bit` утга |N/A |',
-    'The payload and checksum identify the account controller.':
-      'Payload болон хяналтын нийлбэр нь дансны controller-ийг тодорхойлно.',
     'The sentinel selects the network context.': 'Sentinel нь сүлжээний контекстийг сонгоно.',
     'A decoder must enforce the expected discriminant.':
       'Декодер нь хүлээгдэж буй дискриминантыг заавал шалган мөрдүүлэх ёстой.',
     'The checksum cannot detect a sentinel substitution.':
       'Хяналтын нийлбэр нь sentinel-ийг сольсныг илрүүлэх боломжгүй.',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'Эдгээр нь sentinel, цагаан толгой, хяналтын нийлбэр, байтын урт, `CurveId`/түлхүүрийн хэлбэр болон хаягийн түвшний яг ижил дахин кодлолтыг шалгана.',
-    'They do not materialize an `AccountId`.': 'Эдгээр нь `AccountId` үүсгэдэггүй.',
-    'They do not prove that the header class matches the controller.':
-      'Эдгээр нь header-ийн ангилал controller-той тохирч байгааг нотлохгүй.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Зөвшөөрөл олгох эсвэл байнгын хадгалалт хийхээс өмнө `AccountId`-ийн хатуу баталгаажуулалт хэрэглэнэ.',
     'For a private network, use its configured discriminant explicitly with `--network-prefix`.':
       'Хувийн сүлжээнд түүний тохируулсан дискриминантыг `--network-prefix`-ээр ил тод зааж хэрэглэнэ.',
     'It does not register the account on the target network or prove that the same controller should be reused there.':
@@ -1708,32 +1248,18 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC, NFKC, өргөн хувиргалт, үсгийн том/жижиг хэлбэрийг нэгтгэх эсвэл төстэй дүрстэй тэмдэгтээр орлуулахыг бүү хэрэглэ.',
     '### Header byte {#header-byte}': '### Толгойн байт {#header-byte}',
-    '| Bits   | Width |       Current encoder output | Meaning                      |':
-      '|Битүүд |Өргөн |Одоогийн кодлогчийн гаралт |Утга |',
     '| `7..5` |     3 |                          `0` | Address format version field |':
-      '| `7..5` |     3 |                          `0` |Хаягийн форматын хувилбарын талбар |',
-    '| `4..3` |     2 | `0` single key, `1` multisig | Address class                |':
-      '| `4..3` |     2 |`0` нэг түлхүүр, `1` multisig |Хаягийн ангилал |',
+      '| `7..5` | 3 | `0` | Хаягийн форматын хувилбарын талбар |',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0`    |     1 |                          `0` |Нөөцөлсөн `extension flag` |',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      '`AccountId` руу хөрвүүлээд түүний каноник дүрслэлийг харьцуулах нь одоогийн V1 каноник хэлбэр мөн болохыг нотолно.',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'Түүхий нийтийн түлхүүрийн өгөгдөл хамгийн ихдээ 255 байт бол компакт хэлбэрийг ашиглана:',
-    '| Field        |           Width | Value or meaning         |': '|Талбар |Өргөн |Утга |',
-    '| Field        |           Width | Value or meaning             |': '|Талбар |Өргөн |Утга |',
-    '| `key_len`    |          1 byte | Raw key length           |': '|`key_len` |1 байт |Түүхий түлхүүрийн урт |',
-    '| `key_len`    |         2 bytes | Raw key length, `big-endian` |':
-      '|`key_len` |2 байт |Түүхий түлхүүрийн урт, `big-endian` |',
+      '| `0` | 1 | `0` | Нөөцөлсөн `extension flag` |',
+    '| Field        |           Width | Value or meaning         |': '| Талбар | Өргөн | Утга эсвэл тайлбар |',
+    '| Field        |           Width | Value or meaning             |': '| Талбар | Өргөн | Утга эсвэл тайлбар |',
     '| `key_len`    |         2 bytes | Raw key length           |': '|`key_len` |2 байт |Түүхий түлхүүрийн урт |',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
       '|`public_key` |`key_len` байт |Түүхий нийтийн түлхүүрийн өгөгдөл |',
     '| `public_key` | `key_len` bytes | Raw public-key payload       |':
       '|`public_key` |`key_len` байт |Түүхий нийтийн түлхүүрийн өгөгдөл |',
-    'An extended encoding is not canonical for a key that fits the compact form.':
-      'Компакт хэлбэрт багтах түлхүүрт өргөтгөсөн кодлол каноник биш.',
-    '### Multisig controller {#multisig-controller}': '### Олон гарын үсгийн хянагч {#multisig-controller}',
-    '| Field            |    Width | Value or meaning               |': '|Талбар |Өргөн |Утга |',
+    '| Field            |    Width | Value or meaning               |': '| Талбар | Өргөн | Утга эсвэл тайлбар |',
     '| `members`        | Variable | Repeated member records        |':
       '|`members` |Хувьсах |Давтагдах гишүүний бичлэгүүд |',
     'Each member record is:': 'Гишүүн бүрийн бичлэг:',
@@ -1743,9 +1269,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
       'Каноник үүсгэлт гишүүдийг гарын үсгийн алгоритмын тогтвортой нэр, тэг тусгаарлагч байт, дараа нь түүхий нийтийн түлхүүрийн байтаар эрэмбэлнэ.',
     '## Strict AccountId validation and canonicality {#strict-accountid-validation-and-canonicality}':
-      '## AccountId-ийн хатуу баталгаажуулалт ба каноник байдал {#strict-accountid-validation-and-canonicality}',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      'SDK-г хүлээгдэж буй сүлжээний дискриминантаар тохируулсны дараа `AccountId` болгон задлан шинжилж, буцаасан каноник дүрслэлийг захын зайг авсан оролттой харьцуулна.',
+      '## AccountId-ийн хатуу шалгалт ба каноник хэлбэр {#strict-accountid-validation-and-canonicality}',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. Бүхэл утгын эргэн тойронд тээвэрлэлтийн зөвшөөрөгдсөн хоосон зайг л тайрна.',
     '2. Read the sentinel and require the expected chain discriminant.':
@@ -1756,21 +1280,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '5. Convert the payload digits back to canonical bytes.':
       '5. Payload-ийн цифрүүдийг каноник байт руу буцаан хөрвүүл.',
     '6. Verify the checksum over those canonical bytes.': '6. Тэдгээр каноник байтын хяналтын нийлбэрийг шалга.',
-    '7. Parse the header and controller, requiring:': '7. Header болон controller-ийг задлан, дараахыг шаард:',
-    '- exact field lengths': '- талбаруудын яг урт',
-    '- a supported `CurveId`': '- дэмжигдсэн `CurveId`',
-    '- a valid public key': '- хүчинтэй нийтийн түлхүүр',
-    '- no trailing bytes': '- төгсгөлийн илүү байтгүй байх',
-    '- a valid multisig policy when applicable': '- хэрэглэх тохиолдолд хүчинтэй multisig policy',
     '8. Construct an `AccountId`.': '8. `AccountId` үүсгэ.',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. `AccountId`-ийг хүлээгдэж буй дискриминантад каноник байдлаар дүрсэл.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. Захын зайг авсан оролттой `byte-for-byte` ижил байхыг шаард.',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'Хэрэглээний эцсийн тодорхой `render-and-compare` алхам нь хамгийн бага бус тоон sentinel-үүд, каноник бус controller байрлалууд, дахин эрэмбэлэгдсэн policy материал болон декодлогддог боловч encoder-ийн одоогийн V1 гаралт биш бусад бүх бичлэгийг няцаана.',
-    'A successful checksum or low-level `AccountAddress` parse is not a substitute for this check.':
-      'Хяналтын нийлбэр амжилттай байх эсвэл доод түвшний `AccountAddress` задлалт энэ шалгалтыг орлохгүй.',
     '- a string with changed uppercase or lowercase letters, character widths, `kana`, payload, or checksum':
       '- Том эсвэл жижиг үсэг, тэмдэгтийн өргөн, `kana`, payload эсвэл хяналтын нийлбэр нь өөрчлөгдсөн тэмдэгт мөр',
     '- Use a collation that preserves letter case and character width.':
@@ -1786,17 +1300,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '`AccountId`-ийн дэлгэц болон JSON дүрслэл каноник I105-г ашиглана.',
   },
   my: {
-    '## Anonymous Asset Escrow': '## အမည်မဖော် ပိုင်ဆိုင်မှု အာမခံအပ်နှံမှု',
-    'The public ledger still records that a confidential operation happened. It records commitments, nullifiers, proof hashes, and events, but it does not record the note owner, recipient, or amount for shielded-to-shielded movement. The normal transaction envelope may still reveal the submitting account, so "anonymous" here means anonymous asset movement, not automatic network-level or account-level anonymity.':
-      'အများမြင် လယ်ဂျာတွင် လျှို့ဝှက်လုပ်ဆောင်ချက် ဖြစ်ပွားခဲ့ကြောင်းကို မှတ်တမ်းတင်ထားဆဲဖြစ်သည်။ ကတိပြုတန်ဖိုးများ၊ နလီဖိုင်ယာများ၊ သက်သေ ဟက်ရှ်များနှင့် ဖြစ်ရပ်များကို မှတ်တမ်းတင်သော်လည်း အကာအကွယ်ပေးထားသည့်တန်ဖိုးကို အကာအကွယ်ပေးထားသည့်တန်ဖိုးသို့ လွှဲပြောင်းရာတွင် မှတ်စု၏ ပိုင်ရှင်၊ လက်ခံသူ သို့မဟုတ် ပမာဏကို မှတ်တမ်းမတင်ပါ။ ပုံမှန် ငွေလွှဲအိတ်ပုံစံသည် တင်သွင်းသည့် အကောင့်ကို ဖော်ပြနိုင်သေးသောကြောင့် ဤနေရာတွင် “အမည်မဖော်” ဆိုသည်မှာ ပိုင်ဆိုင်မှုတန်ဖိုး ရွှေ့ပြောင်းမှုကို အမည်မဖော်ခြင်းသာ ဖြစ်ပြီး ကွန်ရက်အဆင့် သို့မဟုတ် အကောင့်အဆင့် အမည်ဝှက်ခြင်းကို အလိုအလျောက် ဆိုလိုခြင်းမဟုတ်ပါ။',
-    '- `Shield`: debits a public balance and appends a shielded note commitment.':
-      '- `Shield`: အများမြင် လက်ကျန်ငွေမှ နုတ်ယူပြီး အကာအကွယ်ပေးထားသော မှတ်စု၏ ခရစ်ပ်တိုဂရပ်ဖစ် ကတိပြုတန်ဖိုးကို ထည့်သွင်းသည်။',
-    '`N` is public. It does not reveal the note, but it is stable for that note and chain, so Iroha can reject a second spend with the same nullifier.':
-      '`N` သည် အများသိတန်ဖိုးဖြစ်သည်။ ၎င်းက သီးသန့် note ကို မဖော်ပြသော်လည်း ထို note နှင့် chain အတွက် တည်ငြိမ်သောကြောင့် တူညီသည့် nullifier ဖြင့် ဒုတိယအကြိမ် သုံးစွဲမှုကို Iroha က ငြင်းပယ်နိုင်သည်။',
-    'where `public_inputs` are the commitments, nullifiers, root, asset tag, chain tag, and any public unshield amount. The witness contains the note amounts, randomness, spend material, and Merkle paths. Validators verify the proof and then mutate ledger state by appending output commitments and marking input nullifiers as spent.':
-      'ဤနေရာတွင် `public_inputs` သည် ခရစ်ပ်တိုဂရပ်ဖစ် ကတိပြုတန်ဖိုးများ၊ နလီဖိုင်ယာများ၊ root၊ ပိုင်ဆိုင်မှု tag၊ chain tag နှင့် အများမြင် အကာအကွယ်ဖြုတ် ပမာဏရှိပါက ထိုပမာဏတို့ဖြစ်သည်။ လျှို့ဝှက်သက်သေဒေတာတွင် note ပမာဏများ၊ randomness၊ spend material နှင့် Merkle path များ ပါဝင်သည်။ အတည်ပြုသူများက proof ကို စစ်ဆေးပြီးနောက် အထွက် ခရစ်ပ်တိုဂရပ်ဖစ် ကတိပြုတန်ဖိုးများကို ထည့်ကာ အဝင် နလီဖိုင်ယာများကို သုံးစွဲပြီးကြောင်း မှတ်သားခြင်းဖြင့် လယ်ဂျာအခြေအနေကို ပြောင်းလဲသည်။',
-    'There is no general automatic rewrite path for replacing genesis on a live network. Treat this as a coordinated migration: preserve the old state, bring up compatible peers, and only move validators to the new configuration after the operators agree on the migration plan.':
-      'Live network တွင် genesis ကို အစားထိုးရန် ယေဘုယျ အလိုအလျောက်ပြန်ရေးလမ်းကြောင်း မရှိပါ။ ၎င်းကို ညှိနှိုင်းထားသော migration အဖြစ် မှတ်ယူပါ။ အဟောင်း state ကို ထိန်းသိမ်းပါ၊ ကိုက်ညီသော peer များကို စတင်ပါ၊ operator များက migration plan ကို သဘောတူပြီးနောက်မှသာ validator များကို configuration အသစ်သို့ ရွှေ့ပါ။',
     'Treat the authenticated capability payload as authoritative for the deployed node. Do not submit an SM2-signed transaction unless `crypto.sm.enabled` is true and the advertised signing policy admits it.':
       'အသုံးချထားသော နိုဒ်အတွက် အထောက်အထားဖြင့် အတည်ပြုထားသည့် စွမ်းဆောင်ရည်ပေးလွှာကို အတည်ပြုရမည့် အခြေခံအချက်အလက်အဖြစ် မှတ်ယူပါ။ `crypto.sm.enabled` သည် true ဖြစ်ပြီး ကြေညာထားသော လက်မှတ်ရေးထိုးမူဝါဒက ခွင့်ပြုမှသာ SM2 ဖြင့် လက်မှတ်ရေးထိုးထားသော ငွေလွှဲမှုကို တင်သွင်းပါ။',
     '- Paginate broad result sets and avoid user interfaces that require unrestricted ledger-wide scans for normal actions.':
@@ -1805,8 +1308,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'လိမ်လည်မှု စောင့်ကြည့်ရေးကို အတည်ပြုသူထဲတွင် ထည့်သွင်းထားသော လော့ဂျစ်အဖြစ် မထားဘဲ သီးခြားဝန်ဆောင်မှုတစ်ခုအဖြစ် သတ်မှတ်ပါ။ ထိုဝန်ဆောင်မှုသည် ဘလော့ခ်ချိန်း စာရင်းလယ်ဂျာ လှုပ်ရှားမှုကို စာရင်းသွင်းနားထောင်ရမည်၊ ကွန်ရက်ပြင်ပ အန္တရာယ်ဆိုင်ရာ အကြောင်းအရာများဖြင့် ဖြည့်စွက်ရမည်၊ အထောက်အထားများကို ရေရှည်သိမ်းဆည်းရမည်၊ ထင်ရှားသော ခွင့်ပြုချက်များရှိသည့် အကောင့်များမှတစ်ဆင့်သာ တုံ့ပြန်ရေး ငွေလွှဲမှုများကို တင်သွင်းရမည်။',
     'For public Taira or Minamoto usage, treat the off-chain payment rail and any support or court workflow as application policy. Iroha records the custody state, lifecycle events, evidence hashes, and final asset movement; it does not verify fiat settlement by itself.':
       'အများသုံး Taira သို့မဟုတ် Minamoto အသုံးပြုမှုအတွက် off-chain ငွေပေးချေမှုလမ်းကြောင်းနှင့် ပံ့ပိုးကူညီမှု သို့မဟုတ် တရားရုံးဆိုင်ရာ လုပ်ငန်းစဉ်များကို အပလီကေးရှင်းမူဝါဒအဖြစ် သတ်မှတ်ပါ။ Iroha သည် ထိန်းသိမ်းပိုင်ခွင့်အခြေအနေ၊ သက်တမ်းစက်ဝန်းဖြစ်ရပ်များ၊ သက်သေအထောက်အထားဆိုင်ရာ cryptographic hash များနှင့် ပိုင်ဆိုင်မှု၏ နောက်ဆုံးရွှေ့ပြောင်းမှုကို မှတ်တမ်းတင်သည်။ fiat ငွေရှင်းခြင်းကို မိမိဘာသာ အတည်မပြုပါ။',
-    'Challenge calls append the full digest to the transcript state. The replay order is:':
-      'စိန်ခေါ်တန်ဖိုးကို တွက်ချက်သည့် ခေါ်ဆိုမှုများက ဟက်ရှ်အနှစ်ချုပ်တန်ဖိုး အပြည့်အစုံကို မှတ်တမ်းအခြေအနေထဲသို့ နောက်ဆက်တွဲ ပေါင်းထည့်သည်။ ပြန်လည်လုပ်ဆောင်သည့် အစီအစဉ်မှာ အောက်ပါအတိုင်းဖြစ်သည်-',
     '| Domain           | ensure domain setup, unregister domains, transfer domain ownership, update domain metadata                    |':
       '| ဒိုမိန်း | ဒိုမိန်းဖွဲ့စည်းမှုကို သေချာစေခြင်း၊ ဒိုမိန်းများကို မှတ်ပုံတင်မှ ပယ်ဖျက်ခြင်း၊ ဒိုမိန်းပိုင်ဆိုင်မှုကို လွှဲပြောင်းခြင်း၊ ဒိုမိန်း မက်တာဒေတာကို ပြင်ဆင်ခြင်း |',
     '- Select the network profile before encoding or validating an address.':
@@ -1820,53 +1321,35 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '| အပိုင်း | ရည်ရွယ်ချက် | checksum လွှမ်းခြုံမှု |',
     '| Network sentinel | Maps the text to one `u16` chain discriminant                      | Not covered       |':
       '| ကွန်ရက် sentinel | စာသားကို `u16` chain discriminant တစ်ခုနှင့် ချိတ်ဆက်ပေးသည် | checksum မလွှမ်းခြုံ |',
-    '| Payload          | `base-105` encoding of the canonical account-controller bytes      | Covered           |':
-      '| payload | canonical account-controller bytes များ၏ `base-105` encoding | checksum လွှမ်းခြုံ |',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '| checksum | I105 alphabet ဖြင့် ဖော်ပြသော `Bech32m` ပုံစံ `5-bit` တန်ဖိုး ခြောက်ခု | N/A |',
-    'The payload and checksum identify the account controller.':
-      'payload နှင့် checksum တို့က account controller ကို သတ်မှတ်ပေးသည်။',
     'The same controller has the same payload and checksum on Taira and Minamoto, but each network uses a different leading sentinel.':
       'တူညီသော controller ၏ payload နှင့် checksum သည် Taira နှင့် Minamoto နှစ်ခုလုံးတွင် တူညီသော်လည်း ကွန်ရက်တစ်ခုစီတွင် ရှေ့ဆုံး sentinel မတူညီပါ။',
     'A decoder must enforce the expected discriminant.':
       'decoder သည် မျှော်မှန်းထားသော discriminant ကို မဖြစ်မနေ စစ်ဆေးရမည်။',
     'Choosing an endpoint or chain ID does not implicitly choose the address profile.':
-      'endpoint သို့မဟုတ် chain ID ကို ရွေးခြင်းက address profile ကို အလိုအလျောက် ရွေးပေးခြင်းမဟုတ်ပါ။',
+      'endpoint သို့မဟုတ် chain ID ကို ရွေးချယ်ခြင်းက လိပ်စာပရိုဖိုင်ကို အလိုအလျောက် ရွေးပေးခြင်း မဟုတ်ပါ။',
     "The Taira form applies Taira's sentinel to the same payload:":
       'Taira ပုံစံသည် တူညီသော payload ပေါ်တွင် Taira sentinel ကို အသုံးပြုသည်:',
     'The `convert`, `normalize`, and `audit` commands operate on the lower-level `AccountAddress` codec.':
       '`convert`၊ `normalize` နှင့် `audit` command များသည် low-level `AccountAddress` codec ပေါ်တွင် လုပ်ဆောင်သည်။',
-    'They do not by themselves validate all multisig policy semantics.':
-      '၎င်းတို့တစ်ခုတည်းဖြင့် multisig policy semantics အားလုံးကို အတည်မပြုနိုင်ပါ။',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'authorization သို့မဟုတ် persistent storage မပြုမီ တင်းကျပ်သော `AccountId` validation ကို အသုံးပြုပါ။',
     'It does not register the account on the target network or prove that the same controller should be reused there.':
       '၎င်းသည် target network ပေါ်တွင် account ကို register မလုပ်သလို တူညီသော controller ကို ထိုနေရာတွင် ပြန်သုံးသင့်ကြောင်းလည်း သက်သေမပြပါ။',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'NFC၊ NFKC၊ width conversion၊ case folding သို့မဟုတ် ရုပ်ဆင်တူသင်္ကေတဖြင့် အစားထိုးခြင်းကို မပြုလုပ်ပါနှင့်။',
-    'All multi-byte integers below are unsigned and `big-endian`.':
-      'အောက်ပါ multi-byte integer အားလုံးသည် unsigned ဖြစ်ပြီး `big-endian` ဖြစ်သည်။',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'raw public-key payload သည် 255 ဘိုက်အထိသာ ရှိပါက compact form ကို အသုံးပြုပါ:',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
-      '| `public_key` | `key_len` ဘိုက် | raw public-key payload |',
-    'Keys longer than 255 bytes use the extended form:':
-      '255 ဘိုက်ထက်ရှည်သော key များသည် extended form ကို အသုံးပြုသည်:',
-    'An extended encoding is not canonical for a key that fits the compact form.':
-      'compact form နှင့် ကိုက်ညီသော key အတွက် extended encoding သည် canonical မဟုတ်ပါ။',
+      '| `public_key` | `key_len` ဘိုက် | အများသုံးကီး၏ မူလဘိုက်ဒေတာ |',
     '| `threshold`      |  2 bytes | Required total approval weight |':
-      '| `threshold` | 2 ဘိုက် | လိုအပ်သော approval weight စုစုပေါင်း |',
+      '| `threshold` | 2 ဘိုက် | လိုအပ်သော အတည်ပြုမဲ စုစုပေါင်းအလေးချိန် |',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       'မှန်ကန်သော policy တစ်ခုတွင် အနည်းဆုံး member တစ်ဦး၊ သုညထက်ကြီးသော weight များ၊ duplicate public key မရှိခြင်းနှင့် `1` မှ member weight စုစုပေါင်းအထိရှိသည့် threshold တစ်ခု ပါရမည်။',
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
-      'Canonical construction သည် member များကို signing algorithm ၏ stable name၊ zero separator byte၊ ထို့နောက် raw public-key bytes အလိုက် စီစဉ်သည်။',
+      'စံသတ်မှတ်တည်ဆောက်မှုတွင် အဖွဲ့ဝင်များကို လက်မှတ်ထိုး algorithm ၏ တည်ငြိမ်သောအမည်၊ သုညခြားနားဘိုက်နှင့် ထို့နောက် အများသုံးကီးဘိုက်အကြမ်းများအလိုက် အစဉ်လိုက်စီသည်။',
     'For an untrusted string, a conforming application should:':
       'မယုံကြည်ရသော string တစ်ခုအတွက် စံနှုန်းနှင့်ကိုက်ညီသော application သည် အောက်ပါတို့ကို လုပ်ဆောင်သင့်သည်:',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. တန်ဖိုးအပြည့်၏ အစနှင့်အဆုံးရှိ ခွင့်ပြုထားသော transport whitespace ကိုသာ trim လုပ်ပါ။',
     '4. Split off the six checksum digits.': '4. checksum digit ခြောက်လုံးကို ခွဲထုတ်ပါ။',
-    '7. Parse the header and controller, requiring:':
-      '7. header နှင့် controller ကို parse လုပ်ပြီး အောက်ပါတို့ကို လိုအပ်ပါသည်:',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. မျှော်မှန်းထားသော discriminant အတွက် `AccountId` ကို canonical ပုံစံဖြင့် render လုပ်ပါ။',
     '10. Require `byte-for-byte` equality with the trimmed input.':
@@ -1876,8 +1359,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '- an I105 literal with an appended `@domain` suffix': '- အဆုံးတွင် `@domain` suffix ထည့်ထားသော I105 literal',
     '- a string with changed uppercase or lowercase letters, character widths, `kana`, payload, or checksum':
       '- စာလုံးအကြီးအသေး၊ character width၊ `kana`၊ payload သို့မဟုတ် checksum ပြောင်းလဲထားသော string',
-    '| `ERR_INVALID_PUBLIC_KEY`         | The key is invalid for the algorithm selected by its `CurveId`      |':
-      '| `ERR_INVALID_PUBLIC_KEY` | key သည် ၎င်း၏ `CurveId` ရွေးထားသော algorithm အတွက် မမှန်ကန်ပါ |',
     '- Send the exact I105 UTF-8 string in JSON account fields.':
       '- တိကျသော I105 UTF-8 string ကို JSON account field များတွင် ပို့ပါ။',
     '- `Percent-encode` the complete account ID before placing it in a URL path segment.':
@@ -1896,7 +1377,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- Preserve exatamente o uso de maiúsculas e minúsculas e não aplique normalização `Unicode`.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'Não aplique NFC, NFKC, conversão de largura, dobramento de maiúsculas/minúsculas ou substituição por caracteres visualmente semelhantes.',
-    '| `key_len`    |          1 byte | Raw key length           |': '|`key_len` |1 byte |Comprimento da chave bruta |',
     '| `key_len`    |         2 bytes | Raw key length           |':
       '|`key_len` |2 bytes |Comprimento da chave bruta |',
     '4. Split off the six checksum digits.': '4. Separe os seis dígitos da soma de verificação.',
@@ -1916,49 +1396,28 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Приложения должны сохранять бизнес-идентификатор в `primary_reference` или `metadata`, а затем получать созданный `RwaId` из `RwaEvent::Created`, `FindRwas`, `/v1/rwas` или набора маршрутов обозревателя после финализации транзакции.',
     'Torii exposes chain-state routes such as `/v1/rwas` and `/v1/rwas/query`, plus explorer routes such as `/v1/explorer/rwas` and `/v1/explorer/rwas/{rwa_id}` when that route family is enabled. Generated clients should prefer the live [`/openapi.json`](/reference/torii-endpoints.md#common-endpoints) document for the exact response shape exposed by a node.':
       'Torii предоставляет маршруты состояния цепочки, например `/v1/rwas` и `/v1/rwas/query`, а при включении соответствующего семейства — маршруты обозревателя, например `/v1/explorer/rwas` и `/v1/explorer/rwas/{rwa_id}`. Чтобы получить точную форму ответа конкретного узла, сгенерированные клиенты должны использовать актуальный документ [`/openapi.json`](/ru/reference/torii-endpoints.md#common-endpoints).',
-    'Challenge calls append the full digest to the transcript state. The replay order is:':
-      'Вызовы функции получения испытаний добавляют полный дайджест в состояние транскрипта. Порядок воспроизведения:',
-    'The explorer is a second, read-only observation surface. It can lag briefly behind pipeline finality.':
-      'Обозреватель — это вторичный интерфейс наблюдения только для чтения. Он может ненадолго отставать от финальности конвейера обработки.',
-    '- An explorer `404` immediately after Applied can be indexing lag. Retry the read; do not resubmit the transaction.':
-      '- Если сразу после состояния Applied обозреватель возвращает `404`, причиной может быть задержка индексации. Повторите чтение; не отправляйте транзакцию заново.',
-    '2. Hash and describe the payload in a Norito manifest or route-specific commitment record.':
-      '2. Вычислите хеш полезной нагрузки и опишите её в манифесте Norito или в записи коммитмента, относящейся к маршруту.',
     '- stable opaque pool identifiers, roots, nullifiers, commitments, and fixed ciphertext slots':
       '- стабильные непрозрачные идентификаторы пулов, корни, нуллификаторы, коммитменты и слоты шифротекста фиксированного размера',
-    '3. a governed confidential settlement pool and initial root in every dataspace':
-      '3. управляемый конфиденциальный расчётный пул и начальный корень в каждом пространстве данных',
     '| [Atomic private settlement](#atomic-private-settlement)   | Govern confidential pools and atomic bundles.    |':
       '| [Атомарные конфиденциальные расчёты](#atomic-private-settlement) | Управление конфиденциальными пулами и атомарными пакетами. |',
-    "Use the privacy-governance-authorized `RotatePrivateSettlementPoolPolicyV1` instruction. It must name the exact current governance digest, keep the same route, pool, and asset-binding commitment, advance the governance revision by one, use a strictly newer key epoch and different policy/governance digests, and activate at the block that contains the rotation. The pool frontier, roots, nullifiers, outputs, replay sets, and finalized receipts are preserved. Do not include a receipt touching that same route/pool at the rotation's activation height; the instruction rejects that boundary.":
-      'Используйте разрешённую политикой управления конфиденциальностью инструкцию `RotatePrivateSettlementPoolPolicyV1`. Она должна точно указывать текущий дайджест управления, сохранять тот же маршрут, пул и коммитмент привязки актива, увеличивать ревизию управления на единицу, использовать строго более новую эпоху ключа и отличающиеся дайджесты политики и управления, а также активироваться в блоке, содержащем ротацию. Сохраняются фронтир пула, корни, нуллификаторы, выходы, наборы защиты от повторного воспроизведения и финализированные квитанции. Не включайте на высоте активации ротации квитанцию, затрагивающую тот же маршрут или пул; инструкция отклоняет такую границу.',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- Сохраняйте регистр букв и не применяйте нормализацию `Unicode`.',
     'The transaction-chain ID and the I105 chain discriminant are separate values.':
       'ID цепочки транзакций и дискриминатор цепочки I105 — это разные значения.',
-    'They do not materialize an `AccountId`.': 'Эти команды не создают объект `AccountId`.',
-    'They do not by themselves validate all multisig policy semantics.':
-      'Эти команды сами по себе не проверяют всю семантику политики мультиподписи.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Используйте строгую проверку `AccountId` перед авторизацией или постоянным сохранением.',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       'Не применяйте NFC, NFKC, преобразование ширины символов, приведение регистра или замену визуально похожих символов.',
-    'Domain, dataspace, alias, UAID, and account metadata bytes are not present.':
-      'Домен, пространство данных, псевдоним, UAID и байты метаданных учётной записи отсутствуют.',
     '`CurveId` registry value': 'Значение из реестра `CurveId`',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. Удалите только разрешённые при передаче пробельные символы вокруг всего значения.',
     '4. Split off the six checksum digits.': '4. Отделите шесть цифр контрольной суммы.',
     '6. Verify the checksum over those canonical bytes.':
       '6. Проверьте контрольную сумму для этих канонических байтов.',
-    '- no trailing bytes': '- отсутствие лишних байтов в конце',
-    '- a valid multisig policy when applicable': '- допустимая политика мультиподписи, если применимо',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. Сформируйте каноническое представление `AccountId` для ожидаемого дискриминатора.',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. Требуйте равенства `byte-for-byte` со входной строкой после удаления пробелов по краям.',
     'The body cannot contain both payload and checksum':
-      'Тело слишком короткое, чтобы вместить и полезную нагрузку, и контрольную сумму',
+      'Тело слишком короткое, чтобы содержать и полезную нагрузку, и контрольную сумму',
     '- Never substitute an account alias for an I105 ID.':
       '- Никогда не используйте псевдоним учётной записи вместо I105 ID.',
     '- Use a collation that preserves letter case and character width.':
@@ -1973,63 +1432,31 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Доступность функций может различаться между SDKs и профилями выпуска. Формат протокольной сериализации по-прежнему определяется заголовком и схемой, а не локальными флагами сборки.',
     'Typical SoraFS uses include static application assets, documentation builds, zone bundles, model or artifact references, and governance evidence bundles. The Iroha data model exposes SoraFS gateway events and a [`FindSorafsProviderOwner`](/reference/queries.md#nexus-data-availability-and-packages) query for provider ownership resolution.':
       'К типичным применениям SoraFS относятся статические ресурсы приложений, сборки документации, пакеты зон, ссылки на модели или артефакты и пакеты доказательств для управления. Модель данных Iroha предоставляет события шлюза SoraFS и запрос [`FindSorafsProviderOwner`](/ru/reference/queries.md#nexus-data-availability-and-packages) для определения владельца провайдера.',
-    '| Inrou                  | Soracloud hosted HTTP runtime for service revisions that need a live HTTP plane.                                                            | Soracloud runtime config, host capability adverts, replica runtime state                 |':
-      '| Inrou | Среда выполнения HTTP в Soracloud для версий служб, которым нужен активный HTTP-контур. | Конфигурация среды выполнения Soracloud, объявления возможностей хоста, состояние реплики |',
-    '| Aitai                  | App-level fiat and asset settlement corridor backed by native escrow records, not by a separate ledger.                                     | `OpenAssetEscrow`, `FindAssetEscrow*`, `EscrowEventFilter`, Kotodama `escrow_*` builtins |':
-      '| Aitai | Коридор фиатных расчётов и расчётов по активам на уровне приложения, основанный на встроенных записях эскроу, а не на отдельном реестре. | `OpenAssetEscrow`, `FindAssetEscrow*`, `EscrowEventFilter`, встроенные функции Kotodama `escrow_*` |',
-    '| Commitment | Digest material that binds the manifest, lane payload, proof bundle, or content root to the ledger-visible record.                                    |':
-      '| Криптографический коммитмент | Дайджест, связывающий манифест, полезную нагрузку канала, пакет доказательств или корень содержимого с записью, видимой в реестре. |',
     '| Vanity origin          | `https://<fqdn>/<path>`                        | Canonical app URL recorded in manifests and release notes |':
       '| Пользовательский origin-адрес | `https://<fqdn>/<path>` | Канонический URL приложения, записанный в манифестах и примечаниях к выпуску |',
-    '- the `iroha` CLI as the most complete reference client': '- CLI `iroha` — наиболее полный эталонный клиент',
     '- the `World`: parameters, peers, domains, accounts, assets, NFTs, roles, permissions, triggers, executor data, and other registered data-model objects':
       '- `World`: параметры, сетевые узлы, домены, учётные записи, активы, NFTs, роли, разрешения, триггеры, данные исполнителя и другие зарегистрированные объекты модели данных',
     '- Test account-recovery procedures before production launch.':
       '- Проверьте процедуры восстановления учётных записей до запуска в промышленной среде.',
-    'When a Python helper is not available, feed canonical data-model `InstructionBox` JSON into `Instruction.from_json`. This is the recommended path for `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, peer/role/NFT registration, and non-trigger unregister variants until those helpers are typed.':
-      'Если вспомогательной функции Python нет, передайте канонический JSON модели данных `InstructionBox` в `Instruction.from_json`. Это рекомендуемый способ для `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, регистрации пиров, ролей и NFT, а также вариантов отмены регистрации, не связанных с триггерами, пока эти вспомогательные функции не получат типизированный интерфейс.',
-    'The optional single-delta transfer digest commits the encoded transfer preimage:':
-      'Необязательный дайджест передачи с одной дельтой криптографически связывает закодированный прообраз передачи:',
-    '- a single-delta Poseidon digest, when present, must match the transcript preimage':
-      '- дайджест Poseidon с одной дельтой, если он присутствует, должен совпадать с прообразом транскрипта',
-    '| `GET /v1/identifiers/receipts/{receipt_hash}` | Look up a persisted identifier claim by receipt hash for audit and support tooling. |':
-      '| `GET /v1/identifiers/receipts/{receipt_hash}` | Найти сохранённое утверждение об идентификаторе по хэшу подтверждения для аудита и средств поддержки. |',
-    '| [Connect to Taira](./connect-to-taira.md)                             | Write-ready  | A funded I105 signer, live fee asset, and applied canary transaction |':
-      '| [Подключение к Taira](./connect-to-taira.md) | Готово к записи | Пополненный подписант I105, актуальный актив для оплаты комиссии и успешно применённая канареечная транзакция |',
     "Do not send `Last-Event-ID`. Torii's SSE endpoint is a live fan-out stream, not a replay log, and rejects replay requests.":
       'Не отправляйте `Last-Event-ID`. Конечная точка SSE Torii — это активный поток с рассылкой, а не журнал воспроизведения, поэтому она отклоняет запросы на воспроизведение.',
     '- Use separate production signers, funding, domains, and config paths. Do not promote testnet keys or faucet assumptions.':
       '- Используйте отдельных промышленных подписантов, источники финансирования, домены и пути конфигурации. Не переносите в промышленную среду ключи тестовой сети или допущения о работе службы тестового финансирования.',
     '| Schema hash | 16 bytes | Type identity used by typed decoders to reject unexpected payloads. |':
-      '| Хэш схемы | 16 байт | Идентификатор типа, с помощью которого типизированные декодеры отклоняют неожиданные полезные нагрузки. |',
+      '| Хеш схемы | 16 байтов | Идентификатор типа, по которому типизированные декодеры отклоняют неожиданные полезные нагрузки. |',
   },
   ur: {
     '| Method and endpoint                   | Authentication and visibility                                   |':
-      '| طریقہ اور اینڈ پوائنٹ | توثیق اور مرئیت |',
-    'Subscription reads and draft builders are inherited from the shared Torii client used by `iroha_python.ToriiClient`. Every mutation is admitted with a body-bound canonical account signature and returns an unsigned transaction draft. Torii never accepts a private key and does not submit the draft for you.':
-      'سبسکرپشن ریڈز اور ڈرافٹ بلڈرز، `iroha_python.ToriiClient` کے زیرِ استعمال مشترکہ Torii کلائنٹ سے وراثت میں ملتے ہیں۔ ہر تغیر کو درخواست کے متن سے منسلک کینونیکل اکاؤنٹ دستخط کے ساتھ قبول کیا جاتا ہے اور جواب میں ایک غیر دستخط شدہ ٹرانزیکشن ڈرافٹ ملتا ہے۔ Torii کبھی نجی کلید قبول نہیں کرتا اور نہ آپ کی جانب سے ڈرافٹ جمع کراتا ہے۔',
-    'Use the privacy-governance-authorized `RotatePrivateSettlementPoolPolicyV1` instruction. It must name the exact current governance digest, keep the same route, pool, and asset-binding commitment, advance the governance revision by one, use a strictly newer key epoch and different policy/governance digests, and activate at the block that contains the rotation. The pool frontier, roots, nullifiers, outputs, replay sets, and finalized receipts are preserved. Do not include a receipt touching that same route/pool at the rotation\'s activation height; the instruction rejects that boundary.':
-      'رازداری کی حکمرانی سے مجاز `RotatePrivateSettlementPoolPolicyV1` ہدایت استعمال کریں۔ اس میں موجودہ حکمرانی کے عین ڈائجسٹ کا نام ہونا چاہیے، وہی راستہ، پول اور اثاثہ-بائنڈنگ کمٹمنٹ برقرار رہنا چاہیے، حکمرانی کی نظرثانی میں ایک کا اضافہ ہونا چاہیے، کلید کا دور لازماً نیا اور پالیسی و حکمرانی کے ڈائجسٹ مختلف ہونے چاہییں، اور گردش اسی بلاک میں فعال ہونی چاہیے جس میں وہ شامل ہو۔ پول کا فرنٹیئر، روٹس، نلفائرز، آؤٹ پٹس، ری پلے مجموعے اور حتمی رسیدیں محفوظ رہتی ہیں۔ گردش کے فعال ہونے کی اونچائی پر اسی راستے یا پول کو چھونے والی رسید شامل نہ کریں؛ ہدایت اس حد کو مسترد کرتی ہے۔',
-    'The `base-105` body encodes a binary account payload, not a public-key string and not a Norito JSON object:':
-      '`base-105` باڈی ایک بائنری اکاؤنٹ پے لوڈ کو انکوڈ کرتی ہے، نہ کہ عوامی کلید کی اسٹرنگ کو اور نہ ہی Norito JSON آبجیکٹ کو:',
-    'The canonical payload starts with `02 00 01 20`: header `0x02`, compact single-key tag `0x00`, `Ed25519` curve ID `0x01`, and a 32-byte key length `0x20`.':
-      'کینونیکل پے لوڈ `02 00 01 20` سے شروع ہوتا ہے: ہیڈر `0x02`، کمپیکٹ سنگل-کی ٹیگ `0x00`، `Ed25519` کرو آئی ڈی `0x01`، اور 32 بائٹ کلید کی لمبائی `0x20`۔',
-    'These sorts of subtle mistakes can be avoided, for example, by deserialising directly from string literals, or by generating a fresh key-pair in places where it makes sense.':
-      'اس قسم کی باریک غلطیوں سے، مثلاً سٹرنگ لٹرلز سے براہِ راست ڈی سیریلائز کر کے، یا جہاں مناسب ہو وہاں کلیدوں کا نیا جوڑا بنا کر، بچا جا سکتا ہے۔',
+      '| میتھڈ اور اینڈ پوائنٹ | توثیقِ شناخت اور مرئیت |',
     '- When metadata points to off-chain data, store a verifiable reference such as a content hash, URI, SoraFS path, manifest reference, or compact commitment.':
       '- جب میٹا ڈیٹا آف چین ڈیٹا کی طرف اشارہ کرے تو قابل تصدیق حوالہ محفوظ کریں، مثلاً مواد کا کرپٹوگرافک ہیش، URI، SoraFS پاتھ، تکنیکی مینی فیسٹ کا حوالہ، یا مختصر کمٹمنٹ۔',
-    'Pipeline events are emitted when transactions are submitted, executed, or committed to a block. A pipeline event contains the following information: the kind of entity that caused an event (transaction or block), its hash and status. The status can be either `Validating` (validation in progress), `Rejected`, or `Committed`. If an entity was rejected, the reason for the rejection is provided.':
-      'پروسیسنگ پائپ لائن کے واقعات اس وقت خارج ہوتے ہیں جب لین دین جمع کرائے جائیں، چلائے جائیں یا کسی بلاک میں حتمی طور پر شامل کیے جائیں۔ پروسیسنگ پائپ لائن کا واقعہ درج ذیل معلومات رکھتا ہے: واقعہ پیدا کرنے والی ہستی کی قسم (لین دین یا بلاک)، اس کا کرپٹوگرافک ہیش، اور اس کی حالت۔ حالت `Validating` (توثیق جاری ہے)، `Rejected` یا `Committed` میں سے کوئی ایک ہو سکتی ہے۔ اگر کسی ہستی کو مسترد کیا گیا ہو تو اس کی وجہ بھی فراہم کی جاتی ہے۔',
     '- Store and compare the canonical UTF-8 string exactly.':
       '- کینونیکل UTF-8 سٹرنگ کو بعینہٖ ذخیرہ کریں اور اسی طرح اس کا موازنہ کریں۔',
     '- Preserve letter case and do not apply `Unicode` normalization.':
       '- حروف کی بڑی/چھوٹی حالت برقرار رکھیں اور `Unicode` نارملائزیشن لاگو نہ کریں۔',
     '| Checksum         | Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet | N/A               |':
       '| چیک سم | I105 حروفِ تہجی میں دکھائی گئی `Bech32m` طرز کی چھ `5-bit` قدریں | N/A |',
-    'The payload and checksum identify the account controller.': 'پے لوڈ اور چیک سم اکاؤنٹ کنٹرولر کی شناخت کرتے ہیں۔',
     'The named values always use their named sentinel.': 'نام زدہ اقدار ہمیشہ اپنا نام زدہ سینٹینل استعمال کرتی ہیں۔',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'اختیار دہی یا مستقل ذخیرہ کرنے سے پہلے سخت `AccountId` توثیق استعمال کریں۔',
     'When converting an existing address between explicit contexts, also supply the source with `--expect-prefix`:':
       'کسی موجودہ پتے کو واضح سیاقوں کے درمیان تبدیل کرتے وقت، ماخذ کا سابقہ بھی `--expect-prefix` کے ذریعے فراہم کریں:',
     'The checksum uses the `Bech32` `polymod` generators and constant `0x2bc830a3`.':
@@ -2037,15 +1464,9 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'The checksum-only HRP is the ASCII string `snx`.': 'صرف چیک سم کے لیے HRP، ASCII سٹرنگ `snx` ہے۔',
     'The checksum-only HRP is not printed in the address.': 'صرف چیک سم کے لیے HRP ایڈریس میں شامل نہیں کیا جاتا۔',
     '| `0`    |     1 |                          `0` | Reserved `extension flag`    |':
-      '| `0` | 1 | `0` | محفوظ `extension flag` |',
-    'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'جب خام عوامی کلید کا پے لوڈ زیادہ سے زیادہ 255 بائٹس ہو تو کمپیکٹ شکل استعمال کریں:',
-    'An extended encoding is not canonical for a key that fits the compact form.':
-      'جو کلید کمپیکٹ شکل میں سما سکتی ہو، اس کے لیے توسیعی انکوڈنگ کینونیکل نہیں ہے۔',
+      '| `0` | 1 | `0` | محفوظ رکھا گیا `extension flag` |',
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
       'کینونیکل تشکیل ارکان کو پہلے دستخطی الگورتھم کے مستحکم نام، پھر صفر جداکار بائٹ، اور اس کے بعد خام عوامی کلید کے بائٹس کے لحاظ سے ترتیب دیتی ہے۔',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      'متوقع چین ڈسکرمننٹ کے ساتھ SDK کو کنفیگر کرنے کے بعد، قدر کو `AccountId` کے طور پر پارس کریں اور واپس آنے والی کینونیکل نمائندگی کا موازنہ کناروں کی اجازت یافتہ خالی جگہ ہٹائی ہوئی ان پٹ سے کریں۔',
     '1. Trim only permitted transport whitespace around the complete value.':
       '1. مکمل قدر کے اردگرد صرف اجازت یافتہ ترسیلی خالی جگہ کو ہٹائیں۔',
     '4. Split off the six checksum digits.': '4. چیک سم کے چھ ہندسوں کو الگ کریں۔',
@@ -2053,13 +1474,9 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '9. متوقع ڈسکرمننٹ کے لیے `AccountId` کو کینونیکل صورت میں پیش کریں۔',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. کناروں کی خالی جگہ ہٹائی ہوئی ان پٹ کے ساتھ `byte-for-byte` برابری لازم کریں۔',
-    "The application's explicit final `render-and-compare` step rejects non-minimal numeric sentinels, non-canonical controller layouts, reordered policy material, and any other spelling that decodes but is not the encoder's current V1 output.":
-      'ایپلی کیشن کا واضح آخری `render-and-compare` مرحلہ غیر کم سے کم عددی سینٹینلز، غیر کینونیکل کنٹرولر لے آؤٹس، دوبارہ ترتیب دیے گئے پالیسی مواد، اور ہر ایسی دوسری املا کو مسترد کرتا ہے جو ڈی کوڈ تو ہو سکتی ہو لیکن انکوڈر کا موجودہ V1 آؤٹ پٹ نہ ہو۔',
     '- an account alias such as `alice@wonderland.universal`': '- اکاؤنٹ کا عرف، مثلاً `alice@wonderland.universal`',
     '- an I105 literal with an appended `@domain` suffix': '- ایک I105 لٹرل جس کے آخر میں `@domain` لاحقہ شامل ہو',
     '- an address for the wrong chain discriminant': '- غلط چین ڈسکرمننٹ کے لیے ایڈریس',
-    '| `ERR_UNKNOWN_CURVE`              | The controller declares an unassigned or unavailable `CurveId`      |':
-      '| `ERR_UNKNOWN_CURVE` | کنٹرولر ایک غیر مختص یا غیر دستیاب `CurveId` کا اعلان کرتا ہے |',
     '- Never substitute an account alias for an I105 ID.': '- کبھی بھی I105 ID کی جگہ اکاؤنٹ کا عرف استعمال نہ کریں۔',
     '- Use a collation that preserves letter case and character width.':
       '- ایسا تقابلی ترتیب نامہ استعمال کریں جو حروف کی بڑی/چھوٹی حالت اور حروف کی چوڑائی برقرار رکھے۔',
@@ -2074,39 +1491,20 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Tranzaksiyalar Sumeragi ularni blok sifatida taklif qilishidan oldin navbatga tushadi. Validatorlar taklifni mustaqil tekshiradi va bajaradi, so‘ng faqat o‘zlari qayta hosil qila oladigan holat o‘tishini imzolaydi. Talab etilgan validatorlar kvorumi natijaga rozi bo‘lgach va mos foydali yuk mavjud bo‘lgach, blok yakuniy ravishda yoziladi.',
     'Sumeragi runs the ledger forward one block height at a time. At each height, one validator acts as proposer for the current view. The proposer drains eligible transactions from the queue, builds a candidate block, and announces the proposal to the active validator set.':
       'Sumeragi reyestrni har safar bitta blok balandligiga oldinga siljitadi. Har bir balandlikda bitta validator joriy ko‘rinish uchun taklifchi vazifasini bajaradi. Taklifchi mos tranzaksiyalarni navbatdan oladi, nomzod blokni tuzadi va taklifni faol validatorlar to‘plamiga e’lon qiladi.',
-    '| NPoS         | Public or Nexus-oriented networks where validation follows nomination and stake policy | Validators are selected by the NPoS profile, usually across epochs, and require BLS keys plus Proofs-of-Possession | Keep stake snapshots, signed epoch and election inputs, validator PoPs, and immutable block cadence aligned across the network |':
-      '| NPoS | Tekshirish nominatsiya va ulush siyosatiga amal qiladigan ommaviy yoki Nexus yo‘nalishidagi tarmoqlar | Validatorlar NPoS profili bo‘yicha, odatda davrlar kesimida tanlanadi; ular uchun BLS kalitlari va egalik isbotlari talab etiladi | Ulush oniy tasvirlari, imzolangan davr va saylov kirishlari, validatorlarga tegishli PoPs hamda o‘zgarmas blok sur’atini butun tarmoq bo‘ylab muvofiq saqlang |',
-    'Use NPoS mode when the deployment profile expects validator participation to be driven by nomination and stake state. Public SORA Nexus deployments use NPoS, and their generated profiles include the BLS validator identities, Proofs-of-Possession, epoch settings, and Sumeragi NPoS parameters needed at startup. Epoch changes can replace the active validator set at defined heights, so operators need to monitor both consensus health and the stake or nomination state that feeds the next roster.':
-      'Joylashtirish profili validatorlar ishtiroki nominatsiya va ulush holati bilan boshqarilishini nazarda tutsa, NPoS rejimidan foydalaning. Ommaviy SORA Nexus joylashtirishlari NPoS dan foydalanadi; ularning yaratilgan profillari ishga tushirish uchun zarur bo‘lgan BLS asosidagi validator identifikatorlari, egalik isbotlari, davr sozlamalari va Sumeragi NPoS parametrlarini o‘z ichiga oladi. Davr almashishi belgilangan blok balandliklarida faol validatorlar to‘plamini almashtirishi mumkin, shu sababli operatorlar konsensus holatini ham, keyingi tarkibni shakllantiradigan ulush yoki nominatsiya holatini ham kuzatishi kerak.',
     'For guidance on choosing metadata, assets, NFTs, RWAs, or off-chain storage, see [Metadata and Ledger Storage Choices](/guide/configure/metadata-and-store-assets.md).':
       'Metama’lumotlar, aktivlar, NFTs, RWAs yoki zanjirdan tashqari saqlash usulini tanlash bo‘yicha [Metama’lumotlar va reyestrda saqlash variantlari](/uz/guide/configure/metadata-and-store-assets.md) bo‘limiga qarang.',
-    'In this RAM-LFE design, BFV hides client input from public ledger data and from observers who only see the transaction or route payload. It does not mean the chain executes arbitrary encrypted programs by itself. The Torii resolver runtime still owns the BFV secret material, evaluates the configured hidden program, decrypts the permitted output, and attests the result. The ledger then verifies the attestation against the on-chain policy commitment and resolver public key or proof metadata.':
-      'Ushbu RAM-LFE tuzilmasida BFV mijoz kirishini ochiq reyestr ma’lumotlaridan hamda faqat tranzaksiya yoki yo‘nalish foydali yukini ko‘radigan kuzatuvchilardan yashiradi. Bu zanjir istalgan shifrlangan dasturni o‘zi bajaradi degani emas. Torii yechuvchisining bajarish muhiti BFV maxfiy materialiga egalik qiladi, sozlangan yashirin dasturni baholaydi, ruxsat etilgan natijani shifrdan chiqaradi va natijani tasdiqlaydi. Keyin reyestr bu tasdiqni zanjirdagi siyosat majburiyati hamda yechuvchining ochiq kaliti yoki isbot metama’lumotlariga nisbatan tekshiradi.',
-    '| Instruction | Algebra |': '| Ko‘rsatma | Algebra |',
-    'For relinearization, let \\(s_k^2\\) be the ring product in \\(R_q\\). For each base-\\(B\\) digit \\(j\\), sample \\(a_j\\) uniformly and \\(e_j\\) from the small distribution, then publish:':
-      'Qayta chiziqlilashtirish uchun \\(s_k^2\\) qiymati \\(R_q\\) dagi halqa ko‘paytmasi bo‘lsin. \\(B\\) asosidagi har bir \\(j\\) raqami uchun \\(a_j\\) ni bir tekis taqsimotdan, \\(e_j\\) ni esa kichik taqsimotdan tanlab, quyidagini e’lon qiling:',
     'Inrou is the hosted HTTP runtime used by Soracloud. An Iroha node with the embedded Soracloud runtime projects admitted Soracloud state into a local materialization plan, starts assigned hosted-service replicas as loopback services, and reports replica runtime state back into the authoritative model.':
       'Inrou — Soracloud foydalanadigan, joylashtirib beriladigan HTTP bajarish muhiti. Ichiga Soracloud bajarish muhiti o‘rnatilgan Iroha tuguni qabul qilingan Soracloud holatini mahalliy moddiylashtirish rejasiga aks ettiradi, tayinlangan xizmat nusxalarini faqat mahalliy interfeysda ishlaydigan xizmatlar sifatida ishga tushiradi va nusxalarning bajarilish holatini vakolatli modelga qaytarib yozadi.',
     "The protected fetch tuple is provider-specific. Obtain its provider ID and advertised base URL from Taira's provider catalog, and obtain the gateway key and stream token through that provider's admission flow. These values are not validator-storage settings. The checked-in Taira validators have embedded storage disabled, so do not substitute a validator pin URL for a provider URL.":
       'Himoyalangan olish korteji xizmat ko‘rsatuvchiga xosdir. Uning xizmat ko‘rsatuvchi identifikatori va e’lon qilingan asosiy URL manzilini Taira xizmat ko‘rsatuvchilar katalogidan, shlyuz kaliti va oqim tokenini esa shu xizmat ko‘rsatuvchining qabul jarayonidan oling. Bu qiymatlar validator saqlash sozlamalari emas. Repozitoriydagi Taira validatorlarida ichki saqlash o‘chirilgan, shuning uchun xizmat ko‘rsatuvchi URL manzili o‘rniga validatorning mahkamlash URL manzilini qo‘ymang.',
-    'The UAID is the identity and capability anchor around that flow. In the data model, `UniversalAccountId` is hash-backed and displays as `uaid:<hash>`. Parsers accept either `uaid:<hash>` or the raw 64-hex digest. `Account` and `NewAccount` include optional `uaid` and `opaque_ids` fields. Runtime registration enforces a one-to-one UAID-to-account index, rejects duplicate or colliding opaque identifiers, and rejects opaque identifiers without a UAID. Whenever a UAID account binding changes, the runtime rebuilds Space Directory dataspace bindings for that UAID.':
-      'UAID bu jarayonning identifikatsiya va imkoniyat tayanchidir. Ma’lumotlar modelida `UniversalAccountId` xeshga asoslanadi va `uaid:<hash>` ko‘rinishida chiqadi. Tahlilchilar `uaid:<hash>` shaklini ham, 64 ta o‘n oltilik belgidan iborat xom dayjestni ham qabul qiladi. `Account` va `NewAccount` tarkibida ixtiyoriy `uaid` va `opaque_ids` maydonlari bor. Bajarish muhiti ro‘yxatdan o‘tkazishda UAID bilan hisob o‘rtasidagi birga-bir indeksni ta’minlaydi, takrorlangan yoki to‘qnashuvchi yashirin identifikatorlarni hamda UAID bo‘lmagan yashirin identifikatorlarni rad etadi. UAID bilan hisob bog‘lanishi o‘zgarganida, bajarish muhiti shu UAID uchun Makon katalogining ma’lumotlar makoni bog‘lanishlarini qayta yaratadi.',
-    'Space Directory manifests attach capabilities to a UAID. An `AssetPermissionManifest` names the UAID, dataspace, activation and optional expiry epoch, and ordered allow/deny entries scoped by dataspace, program, method, asset, and AMX role. Evaluation is deny-wins: the first matching deny rejects the request, otherwise the latest matching allow candidate is checked against any amount limit. Publishing, expiring, and revoking these manifests is guarded by `CanPublishSpaceDirectoryManifest`.':
-      'Makon katalogi manifestlari imkoniyatlarni UAID identifikatoriga biriktiradi. `AssetPermissionManifest` UAID identifikatorini, ma’lumotlar makonini, faollashish davrini, ixtiyoriy tugash davrini hamda ma’lumotlar makoni, dastur, usul, aktiv va AMX roli doirasidagi tartiblangan ruxsat berish yoki rad etish yozuvlarini belgilaydi. Baholashda rad etish ustun keladi: birinchi mos rad yozuvi so‘rovni rad etadi; aks holda eng so‘nggi mos ruxsat nomzodi mavjud miqdor chegarasiga nisbatan tekshiriladi. Ushbu manifestlarni nashr qilish, muddatini tugatish va bekor qilish `CanPublishSpaceDirectoryManifest` bilan himoyalangan.',
     'UAID is not the ciphertext and not the FHE policy itself. It is the stable account capability anchor used to find the account, opaque identifier claims, and Space Directory bindings that authorize a service or dataspace flow. FHE schemas govern encrypted payload admission and execution separately through parameter sets, execution policies, ciphertext commitments, and decryption authority policies.':
       'UAID shifrlangan matn ham, FHE siyosatining o‘zi ham emas. U hisobni, yashirin identifikator da’volarini va xizmat yoki ma’lumotlar makoni jarayoniga ruxsat beradigan Makon katalogi bog‘lanishlarini topish uchun ishlatiladigan barqaror hisob imkoniyati tayanchidir. FHE sxemalari shifrlangan foydali yukni qabul qilish va bajarishni parametrlar to‘plami, bajarish siyosati, shifrlangan matn majburiyatlari va shifrni ochish vakolati siyosatlari orqali alohida boshqaradi.',
-    '- [Canonical Taira validator configuration at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/configs/soranexus/taira/config.toml)':
-      '- [Mahkamlangan manba kodi tahriridagi kanonik Taira validatori konfiguratsiyasi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/configs/soranexus/taira/config.toml)',
-    'The ledger cannot observe a conflicting offline handoff until note state returns through the online lifecycle. Wallet and operator policy should therefore enforce value limits, expiry, accepted issuers, durable local storage, and reconciliation windows.':
-      'Banknota holati onlayn hayot sikliga qaytmaguncha reyestr ziddiyatli oflayn topshirishni kuzata olmaydi. Shu sababli hamyon va operator siyosati qiymat chegaralari, amal qilish muddati, qabul qilinadigan emitentlar, ishonchli mahalliy saqlash va solishtirish muddatlarini majburiy qo‘llashi kerak.',
+    '- [Canonical Taira validator configuration at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/configs/soranexus/taira/config.toml)':
+      '- [Mahkamlangan manba kodi tahriridagi kanonik Taira validatori konfiguratsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/configs/soranexus/taira/config.toml)',
     '- An I105 prefix error means the public key was encoded with the wrong profile. Re-run `iroha tools address convert --profile taira`.':
       '- I105 prefiksi xatosi ochiq kalit noto‘g‘ri profil bilan kodlanganini anglatadi. `iroha tools address convert --profile taira` buyrug‘ini qayta ishga tushiring.',
     'Capsule and per-auditor DEK-wrap authenticated data include the digest of the exact state-anchored committee and `authority_context_height`, as well as the network, route/incarnation, bundle, leg, policy, key epoch, and plaintext commitment. A wrapped key cannot be moved to a different roster or historical authority context.':
       'Kapsula va har bir auditor uchun DEK o‘ramining autentifikatsiyalangan ma’lumotlari aniq holatga biriktirilgan qo‘mita dayjesti va `authority_context_height` qiymatini, shuningdek tarmoq, yo‘nalish/inkarnatsiya, to‘plam, bosqich, siyosat, kalit davri va ochiq matn majburiyatini o‘z ichiga oladi. O‘ralgan kalitni boshqa tarkibga yoki vakolatning boshqa tarixiy kontekstiga ko‘chirib bo‘lmaydi.',
-    "Use the privacy-governance-authorized `RotatePrivateSettlementPoolPolicyV1` instruction. It must name the exact current governance digest, keep the same route, pool, and asset-binding commitment, advance the governance revision by one, use a strictly newer key epoch and different policy/governance digests, and activate at the block that contains the rotation. The pool frontier, roots, nullifiers, outputs, replay sets, and finalized receipts are preserved. Do not include a receipt touching that same route/pool at the rotation's activation height; the instruction rejects that boundary.":
-      'Maxfiylik boshqaruvi ruxsat bergan `RotatePrivateSettlementPoolPolicyV1` ko‘rsatmasidan foydalaning. U joriy boshqaruv dayjestini aynan ko‘rsatishi, ayni yo‘nalish, protokol guruhi va aktivni bog‘lash majburiyatini saqlashi, boshqaruv tahririni bittaga oshirishi, albatta yangiroq kalit davri hamda boshqa siyosat va boshqaruv dayjestlaridan foydalanishi va aylantirishni o‘z ichiga olgan blokda faollashishi kerak. Protokol guruhi chegarasi, ildizlar, nullifikatorlar, natijalar, takroriy ijro to‘plamlari va yakunlangan kvitansiyalar saqlanadi. Aylantirish faollashadigan blok balandligida ayni yo‘nalish yoki protokol guruhiga tegishli kvitansiyani kiritmang; ko‘rsatma bu chegarani rad etadi.',
-    '- a Space Directory manifest or equivalent rollout evidence, when the dataspace exposes UAID capabilities':
-      '- ma’lumotlar makoni UAID imkoniyatlarini taqdim etsa, Makon katalogi manifesti yoki ishga tushirilganini tasdiqlovchi teng kuchli dalil',
     '| Pick a dataspace            | Use public `universal` unless your app needs a governed lane | Use the same dataspace only after mainnet approval |':
       '| Ma’lumotlar makonini tanlash | Ilovangiz boshqariladigan yo‘lakka muhtoj bo‘lmasa, ochiq `universal` makonidan foydalaning | Shu ma’lumotlar makonidan faqat asosiy tarmoq tasdiqlaganidan keyin foydalaning |',
     '| Test writes                 | Use faucet-funded test XOR                                   | Do not use test tooling; writes spend real XOR     |':
@@ -2119,37 +1517,25 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '- Zarur SDK o‘rtasidagi ssenariylarni [Moslik matritsasi](/uz/reference/compatibility-matrix.md) yordamida tasdiqlang. Joylashtirishda ishlatiladigan aniq CLI, tugun ikkilik fayli, konfiguratsiya va tarmoq relizini alohida mahkamlang va sinang.',
     'See [Generating Cryptographic Keys](/guide/security/generating-cryptographic-keys.md) and [Storing Cryptographic Keys](/guide/security/storing-cryptographic-keys.md).':
       '[Kriptografik kalitlarni yaratish](/uz/guide/security/generating-cryptographic-keys.md) va [Kriptografik kalitlarni saqlash](/uz/guide/security/storing-cryptographic-keys.md) bo‘limlariga qarang.',
-    'For BLS validator material, include a Proof-of-Possession:':
-      'BLS asosidagi validator materiali uchun egalik isbotini ham kiriting:',
-    'All validators must agree on the same genesis transaction, topology, trusted peer public keys, and validator PoPs. A single missing or mismatched peer key can prevent the network from starting or reaching consensus.':
-      'Barcha validatorlar bir xil genezis tranzaksiyasi, topologiya, ishonchli tugunlarning ochiq kalitlari va validatorlarga tegishli PoPs bo‘yicha kelishishi kerak. Bitta tugun kalitining yo‘qligi yoki mos kelmasligi ham tarmoqning ishga tushishi yoxud konsensusga erishishiga to‘sqinlik qilishi mumkin.',
     'Fraud monitoring for an Iroha deployment is an operational control built around ledger events, queries, permissions, and application context. Iroha records what was submitted, accepted, rejected, and committed. Your monitoring system decides which patterns are suspicious for your business process and routes those cases to reviewers or automated response controls.':
       'Iroha joylashtirilishida firibgarlikni kuzatish — reyestr hodisalari, so‘rovlar, ruxsatlar va ilova kontekstiga tayangan operatsion nazoratdir. Iroha nimalar yuborilgani, qabul qilingani, rad etilgani va yakuniy ravishda yozilganini qayd etadi. Kuzatuv tizimingiz biznes jarayoningiz uchun qaysi andozalar shubhali ekanini belgilaydi va bunday holatlarni tekshiruvchilarga yoki avtomatik javob nazoratlariga yo‘naltiradi.',
     'See [Generating Cryptographic Keys](./generating-cryptographic-keys.md), [Storing Cryptographic Keys](./storing-cryptographic-keys.md), and [Operational Security](./operational-security.md).':
       '[Kriptografik kalitlarni yaratish](./generating-cryptographic-keys.md), [Kriptografik kalitlarni saqlash](./storing-cryptographic-keys.md) va [Operatsion xavfsizlik](./operational-security.md) bo‘limlariga qarang.',
     'See [Public-Key Cryptography](./public-key-cryptography.md) and [Storing Cryptographic Keys](./storing-cryptographic-keys.md).':
       '[Ochiq kalitli kriptografiya](./public-key-cryptography.md) va [Kriptografik kalitlarni saqlash](./storing-cryptographic-keys.md) bo‘limlariga qarang.',
-    'For a private validator mesh, give every validator a stable VPN address or private DNS name. Configure peers so their advertised peer-to-peer addresses are reachable from the other validators over that network:':
-      'Xususiy validatorlar tarmog‘ida har bir validatorga barqaror VPN manzili yoki xususiy DNS nomi bering. Tugunlarni shunday sozlangki, ular e’lon qilgan tugunlararo manzillarga shu tarmoqdagi boshqa validatorlar kira olsin:',
-    'Treat this as a different mode. It does not create, join, or end a Kaigi record, does not provide transaction finality, and must not be presented as equivalent to the on-chain flow.':
-      'Buni alohida rejim deb hisoblang. U Kaigi yozuvini yaratmaydi, unga qo‘shilmaydi yoki uni yakunlamaydi, tranzaksiyaning yakuniyligini ta’minlamaydi va zanjirdagi jarayonga teng deb taqdim etilmasligi kerak.',
-    'Consensus validators must use BLS-Normal peer keys. For each validator, also provide a matching [`trusted_peers_pop`](#param-trusted-peers-pop) entry.':
-      'Konsensus validatorlari BLS-Normal tugun kalitlaridan foydalanishi kerak. Har bir validator uchun mos [`trusted_peers_pop`](#param-trusted-peers-pop) yozuvini ham kiriting.',
     '- strict account fields use the canonical I105 account ID, while readable names are resolved through an active account-alias binding':
-      '- qatʼiy hisob maydonlari kanonik I105 hisob identifikatoridan foydalanadi, o‘qiladigan nomlar esa faol hisob taxallusi bog‘lanishi orqali aniqlanadi',
+      '- qat’iy hisob maydonlari kanonik I105 hisob identifikatoridan foydalanadi, o‘qiladigan nomlar esa faol hisob taxallusi bog‘lanishi orqali aniqlanadi',
     Part: 'Qism',
-    Purpose: 'Maqsad',
+    Purpose: 'Vazifasi',
     'Checksum coverage': 'Tekshiruv summasi qamrovi',
     'Network sentinel': 'Tarmoq sentineli',
     'Maps the text to one `u16` chain discriminant': 'Matnni bitta `u16` zanjir diskriminantiga moslaydi',
     'Not covered': 'Qamrab olinmagan',
     Payload: 'Foydali yuk',
-    '`base-105` encoding of the canonical account-controller bytes':
-      'Kanonik hisob boshqaruvchisi baytlarining `base-105` kodlanishi',
     Covered: 'Qamrab olingan',
     Checksum: 'Tekshiruv summasi',
     'Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet':
-      'I105 alifbosi orqali ifodalangan `Bech32m` uslubidagi oltita `5-bit` qiymat',
+      'I105 alifbosida yozilgan `Bech32m` uslubidagi oltita `5-bit` qiymat',
     'A decoder must enforce the expected discriminant.': 'Dekoder kutilgan diskriminantni majburiy tekshirishi kerak.',
     'The checksum cannot detect a sentinel substitution.':
       'Tekshiruv summasi sentinel almashtirilganini aniqlay olmaydi.',
@@ -2164,26 +1550,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Endpoint yoki zanjir ID sini tanlash manzil profilini avtomatik ravishda tanlamaydi.',
     "The Taira form applies Taira's sentinel to the same payload:":
       'Taira shakli ayni shu foydali yukga Taira sentinelini qo‘llaydi:',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      'Ular sentinel, alifbo, tekshiruv summasi, bayt uzunliklari, `CurveId`/kalit tuzilishi va manzil qatlamining aynan qayta kodlanishini tekshiradi.',
-    'They do not materialize an `AccountId`.': 'Ular `AccountId` obyektini hosil qilmaydi.',
-    'They do not prove that the header class matches the controller.':
-      'Ular sarlavha sinfi boshqaruvchiga mos kelishini isbotlamaydi.',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      'Avtorizatsiya yoki doimiy saqlashdan oldin qat’iy `AccountId` tekshiruvidan foydalaning.',
-    'The `base-105` body encodes a binary account payload, not a public-key string and not a Norito JSON object:':
-      '`base-105` tanasi ochiq kalit satrini yoki Norito JSON obyektini emas, ikkilik hisob foydali yukini kodlaydi:',
     'Reserved `extension flag`': 'Zaxiralangan `extension flag`',
-    'An `extension flag` of `1` is rejected.': '`extension flag` qiymati `1` bo‘lsa, u rad etiladi.',
-    'The low-level decoder can preserve other version and normalization bit values and does not independently cross-check the class against the controller tag.':
-      'Quyi darajadagi dekoder boshqa versiya va normallashtirish bit qiymatlarini saqlab qolishi mumkin, ammo sinfni boshqaruvchi tegi bilan mustaqil ravishda o‘zaro tekshirmaydi.',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      '`AccountId` ga aylantirish va uning kanonik ko‘rinishini taqqoslash joriy V1 kanonikligini tasdiqlaydi.',
     '1 byte': '1 bayt',
     '2 bytes': '2 bayt',
     '`key_len` bytes': '`key_len` bayt',
     'Raw key length': 'Xom kalit uzunligi',
-    'Raw key length, `big-endian`': 'Xom kalit uzunligi, `big-endian`',
     'Raw public-key payload': 'Ochiq kalitning xom foydali yuki',
     'Member approval weight': 'A’zoning tasdiqlash vazni',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
@@ -2192,8 +1563,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Kanonik tuzilish a’zolarni avval imzolash algoritmining barqaror nomi, keyin nol ajratuvchi bayt va undan so‘ng xom ochiq kalit baytlari bo‘yicha saralaydi.',
     '## Strict AccountId validation and canonicality {#strict-accountid-validation-and-canonicality}':
       '## Qat’iy AccountId tekshiruvi va kanoniklik {#strict-accountid-validation-and-canonicality}',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      "SDK'ni kutilgan zanjir diskriminanti bilan sozlagach, qiymatni `AccountId` sifatida tahlil qiling va qaytarilgan kanonik ko‘rinishni chetki bo‘shliqlari olib tashlangan kirish bilan taqqoslang.",
     'For an untrusted string, a conforming application should:':
       'Ishonchsiz satr uchun talablarga mos ilova quyidagilarni bajarishi kerak:',
     '1. Trim only permitted transport whitespace around the complete value.':
@@ -2207,13 +1576,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       '5. Foydali yuk raqamlarini qayta kanonik baytlarga aylantiring.',
     '6. Verify the checksum over those canonical bytes.':
       '6. Shu kanonik baytlar bo‘yicha tekshiruv summasini tekshiring.',
-    '7. Parse the header and controller, requiring:':
-      '7. Sarlavha va boshqaruvchini tahlil qilib, quyidagilarni talab qiling:',
-    '- exact field lengths': '- maydonlarning aniq uzunliklari',
-    '- a supported `CurveId`': '- qo‘llab-quvvatlanadigan `CurveId`',
-    '- a valid public key': '- yaroqli ochiq kalit',
-    '- no trailing bytes': '- oxirida ortiqcha baytlar yo‘qligi',
-    '- a valid multisig policy when applicable': '- tegishli holatda yaroqli multisig siyosati',
     '8. Construct an `AccountId`.': '8. `AccountId` yarating.',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. `AccountId` obyektini kutilgan diskriminant uchun kanonik tarzda ifodalang.',
@@ -2241,37 +1603,12 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'ASCII `0`, `O`, `I`, and `l` are not alphabet symbols.': 'ASCII `0`, `O`, `I` va `l` alifbo belgilari emas.',
   },
   'zh-hans': {
-    'Domain setup is a fee-paying write. Before trying it on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, fund the signer through the public faucet, and attach fee metadata:':
-      '配置域是一项需要付费的写入操作。在 Taira 上尝试之前，请将在[在 Taira 上获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)中提供的水龙头辅助脚本保存为 `taira_faucet_claim.py`，通过公共水龙头为签名者充值，并附加费用元数据：',
     'The authority submitting the transaction must have the permission required by the active runtime validator. For the default permission surface, see [Permission Tokens](/reference/permissions.md).':
       '提交交易的授权主体必须具备当前运行时验证器要求的权限。有关默认权限接口，请参阅[权限令牌](/zh-hans/reference/permissions.md)。',
-    'Multiplication is the expensive operation. A product of two two-component ciphertexts naturally creates a three-component ciphertext that decrypts with \\(1\\), \\(s_k\\), and \\(s_k^2\\). Relinearization uses a published evaluation key to fold the \\(s_k^2\\) term back into a normal two-component ciphertext. That keeps later additions and multiplications using the same ciphertext shape.':
-      '乘法是开销较大的操作。两个双分量密文相乘后会自然产生一个三分量密文，该密文使用 \\(1\\)、\\(s_k\\) 和 \\(s_k^2\\) 解密。重线性化使用已发布的求值密钥，将 \\(s_k^2\\) 项折回普通的双分量密文，使后续加法和乘法可以继续使用相同的密文结构。',
-    'For `bfv-affine-sha3-256-v1`, the runtime first derives BFV key material from \\(s\\) and \\(A\\). The derived public parameters must exactly match the public parameters committed on-chain.':
-      '对于 `bfv-affine-sha3-256-v1`，运行时首先根据 \\(s\\) 和 \\(A\\) 派生 BFV 密钥材料。派生出的公共参数必须与链上承诺的公共参数完全一致。',
-    'Registering a policy on-chain is not enough by itself. A target node must also expose the route family and have matching runtime material for the programs it is expected to execute.':
-      '仅在链上注册策略并不足够。目标节点还必须开放相应的路由族，并为预期执行的程序配备匹配的运行时材料。',
-    '- Registration, minting, or namespace management can still be rejected after this canary succeeds. Those operations require separate runtime permissions; rehearse them on the generated local network when Taira access has not been granted.':
-      '- 即使此金丝雀测试成功，注册、铸造或命名空间管理操作仍可能被拒绝。这些操作需要各自的运行时权限；如果尚未获得 Taira 访问权限，请在生成的本地网络上演练。',
-    'Use a second client configuration for the delegate when proving the write:':
-      '验证写入操作时，请为被授权者使用另一份客户端配置：',
-    "Fee sponsorship lets users submit private-dataspace transactions without holding XOR. The user still signs the transaction. The transaction metadata points at a sponsor account, and the runtime debits the sponsor's XOR balance for the network fee.":
-      '费用赞助允许用户在不持有 XOR 的情况下提交私有数据空间交易。用户仍需签署交易。交易元数据指向赞助者账户，运行时从该账户的 XOR 余额中扣除网络费用。',
-    'The canary submits a signed ping, waits for confirmation, and writes the runtime signer config when `--write-config` is provided. Taira is a public testnet, so queue saturation can make the signed ping fail even when the faucet itself works. If `taira doctor` reports a saturated queue or the canary returns `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`, wait and retry before treating it as a client configuration error.':
-      '金丝雀测试会提交已签名的 ping、等待确认，并在提供 `--write-config` 时写入运行时签名者配置。Taira 是公共测试网，因此即使水龙头本身正常，队列饱和也可能导致已签名的 ping 失败。如果 `taira doctor` 报告队列饱和，或金丝雀测试返回 `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`，请先等待并重试，再将其视为客户端配置错误。',
-    'The faucet is a public testnet service. If the puzzle or claim endpoint returns `502`, a timeout, or another gateway-level error, wait and retry before changing your keys or client config.':
-      '水龙头是公共测试网服务。如果谜题或领取端点返回 `502`、超时或其他网关级错误，请先等待并重试，再更改密钥或客户端配置。',
     '- governance, runtime upgrade, Sumeragi, node-admin, SoraFS, UAID, and Kaigi endpoint wrappers where the node exposes those features':
       '- 当节点提供相应功能时，用于治理、运行时升级、Sumeragi、节点管理、SoraFS、UAID 和 Kaigi 端点的封装器',
-    'Module with the incoming request handling logic for the [peer](#peer). It is used to receive, accept and route incoming instructions, and HTTP queries, as well as run-time configuration updates.':
-      '包含[对等节点](#peer)传入请求处理逻辑的模块。它用于接收、接受和路由传入的指令及 HTTP 查询，也用于处理运行时配置更新。',
-    'Consensus validators must use BLS-Normal peer keys. For each validator, also provide a matching [`trusted_peers_pop`](#param-trusted-peers-pop) entry.':
-      '共识验证器必须使用 BLS-Normal 对等节点密钥。还要为每个验证器提供匹配的 [`trusted_peers_pop`](#param-trusted-peers-pop) 条目。',
-    '- the submitting transaction authority unless the application uses a private entrypoint or relayer pattern':
-      '- 提交交易的授权主体，除非应用程序使用私有入口点或中继器模式',
     'Client configuration stores the signing authority separately from peer configuration:':
       '客户端配置将签名授权主体与网络对等节点配置分开存储：',
-    'The runtime configuration builds three pieces of lane state:': '软件执行环境配置构建三部分执行通道状态：',
     'Either original party can read its message record and generated outbox documents. The audit endpoint returns only records in which the authenticated participant is the originator or counterparty. A separately configured audit administrator receives a global read-only audit view and cannot submit or change messages. Unknown participants and unrelated message identifiers are not disclosed.':
       '原始交易的任一方都可以读取其消息记录和生成的发件箱文档。审计端点只返回已认证参与者为发起方或交易对手方的记录。单独配置的审计管理员可以获得全局只读审计视图，但不能提交或更改消息。系统不会泄露未知参与者或无关消息标识符是否存在。',
     '- Store and compare the canonical UTF-8 string exactly.': '- 精确存储并比较规范 UTF-8 字符串。',
@@ -2285,12 +1622,10 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'Maps the text to one `u16` chain discriminant': '将文本映射到一个 `u16` 链区分符',
     'Not covered': '未覆盖',
     Payload: '有效载荷',
-    '`base-105` encoding of the canonical account-controller bytes': '规范账户控制器字节的 `base-105` 编码',
     Covered: '已覆盖',
     Checksum: '校验和',
     'Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet':
-      '通过 I105 字母表呈现的六个 `Bech32m` 风格 `5-bit` 值',
-    'The payload and checksum identify the account controller.': '有效载荷和校验和标识账户控制器。',
+      '六个 `Bech32m` 风格的 `5-bit` 值，使用 I105 字母表表示',
     'The sentinel selects the network context.': 'Sentinel 选择网络上下文。',
     'A decoder must enforce the expected discriminant.': '解码器必须确保链区分符符合预期。',
     'The checksum cannot detect a sentinel substitution.': '校验和无法检测 sentinel 替换。',
@@ -2298,19 +1633,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'Chain discriminant': '链区分符',
     Hex: '十六进制',
     'Canonical sentinel': '规范 sentinel',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      '它们验证 sentinel、字母表、校验和、字节长度、`CurveId`/密钥结构以及地址层的精确重新编码。',
-    'They do not prove that the header class matches the controller.': '它们无法证明标头类别与控制器匹配。',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      '在授权或持久化之前使用严格的 `AccountId` 验证。',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       '不要应用 NFC、NFKC、宽度转换、大小写折叠或相似字符替换。',
     Bits: '位',
     Width: '宽度',
-    'Current encoder output': '当前编码器输出',
     Meaning: '含义',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      '转换为 `AccountId` 并比较其规范呈现可证明当前 V1 的规范性。',
     Field: '字段',
     'Value or meaning': '值或含义',
     Variable: '可变',
@@ -2318,9 +1645,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       '有效策略至少包含一个成员，各权重为正，没有重复公钥，且阈值介于 `1` 与成员权重总和之间。',
     '## Strict AccountId validation and canonicality {#strict-accountid-validation-and-canonicality}':
-      '## 严格的 AccountId 验证和规范性 {#strict-accountid-validation-and-canonicality}',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      '在使用预期链区分符配置 SDK 后，将输入解析为 `AccountId`，并将返回的规范呈现与去除首尾空白后的输入进行比较。',
+      '## 严格的 AccountId 验证与规范性 {#strict-accountid-validation-and-canonicality}',
     '1. Trim only permitted transport whitespace around the complete value.': '1. 仅删除整个值周围允许存在的传输空白。',
     '2. Read the sentinel and require the expected chain discriminant.': '2. 读取 sentinel，并要求链区分符符合预期。',
     '3. Map every remaining `Unicode` symbol through the exact 105-symbol alphabet.':
@@ -2328,21 +1653,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '4. Split off the six checksum digits.': '4. 分离出六个校验和数字。',
     '5. Convert the payload digits back to canonical bytes.': '5. 将有效载荷数字转换回规范字节。',
     '6. Verify the checksum over those canonical bytes.': '6. 验证这些规范字节的校验和。',
-    '7. Parse the header and controller, requiring:': '7. 解析标头和控制器，并要求：',
-    '- exact field lengths': '- 精确的字段长度',
-    '- a supported `CurveId`': '- 受支持的 `CurveId`',
-    '- a valid public key': '- 有效的公钥',
-    '- no trailing bytes': '- 没有尾随字节',
-    '- a valid multisig policy when applicable': '- 适用时有效的多重签名策略',
     '8. Construct an `AccountId`.': '8. 构建 `AccountId`。',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. 针对预期的链区分符以规范形式呈现 `AccountId`。',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. 要求与去除首尾空白后的输入 `byte-for-byte` 相等。',
-    'A successful checksum or low-level `AccountAddress` parse is not a substitute for this check.':
-      '校验和成功或低层级 `AccountAddress` 解析不能替代此检查。',
-    'Domain, dataspace, alias, UAID, and account metadata bytes are not present.':
-      '其中不包含域、数据空间、别名、UAID 或账户元数据字节。',
     '- a string with changed uppercase or lowercase letters, character widths, `kana`, payload, or checksum':
       '- 大写或小写字母、字符宽度、`kana`、有效载荷或校验和被更改的字符串',
     'Resolve aliases at the application boundary and retain the returned canonical I105 ID for authorization, signing, permissions, and audit records.':
@@ -2364,40 +1679,14 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'List committed transactions.': '列出已提交的链上交易。',
     'Return the domain endorsement policy.': '返回链上域的背书政策。',
     'Return on-chain executor configuration parameters.': '返回链上执行器的配置参数。',
-    'Supported with requirements': '有条件支持',
   },
   'zh-hant': {
-    'Domain setup is a fee-paying write. Before trying it on Taira, save the faucet helper from [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, fund the signer through the public faucet, and attach fee metadata:':
-      '設定網域是一項需要付費的寫入操作。在 Taira 上嘗試之前，請將[在 Taira 上取得測試網 XOR](/zh-hant/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)中提供的水龍頭輔助指令碼儲存為 `taira_faucet_claim.py`，透過公共水龍頭為簽署者儲值，並附加費用中繼資料：',
     'The authority submitting the transaction must have the permission required by the active runtime validator. For the default permission surface, see [Permission Tokens](/reference/permissions.md).':
       '提交交易的授權主體必須具備目前執行階段驗證器要求的權限。如需預設權限介面，請參閱[權限權杖](/zh-hant/reference/permissions.md)。',
-    'Multiplication is the expensive operation. A product of two two-component ciphertexts naturally creates a three-component ciphertext that decrypts with \\(1\\), \\(s_k\\), and \\(s_k^2\\). Relinearization uses a published evaluation key to fold the \\(s_k^2\\) term back into a normal two-component ciphertext. That keeps later additions and multiplications using the same ciphertext shape.':
-      '乘法是開銷較大的操作。兩個雙分量密文相乘後會自然產生一個三分量密文，該密文使用 \\(1\\)、\\(s_k\\) 和 \\(s_k^2\\) 解密。重線性化使用已發布的求值金鑰，將 \\(s_k^2\\) 項折回一般的雙分量密文，使後續加法和乘法可以繼續使用相同的密文結構。',
-    'For `bfv-affine-sha3-256-v1`, the runtime first derives BFV key material from \\(s\\) and \\(A\\). The derived public parameters must exactly match the public parameters committed on-chain.':
-      '對於 `bfv-affine-sha3-256-v1`，執行階段會先根據 \\(s\\) 和 \\(A\\) 衍生 BFV 金鑰材料。衍生出的公開參數必須與鏈上承諾的公開參數完全一致。',
-    'Registering a policy on-chain is not enough by itself. A target node must also expose the route family and have matching runtime material for the programs it is expected to execute.':
-      '僅在鏈上註冊政策並不足夠。目標節點還必須開放相應的路由族，並為預期執行的程式配備相符的執行階段材料。',
-    '- Registration, minting, or namespace management can still be rejected after this canary succeeds. Those operations require separate runtime permissions; rehearse them on the generated local network when Taira access has not been granted.':
-      '- 即使此金絲雀測試成功，註冊、鑄造或命名空間管理操作仍可能被拒絕。這些操作需要各自的執行階段權限；如果尚未取得 Taira 存取權，請在產生的本機網路上演練。',
-    'Use a second client configuration for the delegate when proving the write:':
-      '驗證寫入操作時，請為被授權者使用另一份用戶端設定：',
-    "Fee sponsorship lets users submit private-dataspace transactions without holding XOR. The user still signs the transaction. The transaction metadata points at a sponsor account, and the runtime debits the sponsor's XOR balance for the network fee.":
-      '費用贊助允許使用者在不持有 XOR 的情況下提交私有資料空間交易。使用者仍需簽署交易。交易中繼資料指向贊助者帳戶，執行階段會從該帳戶的 XOR 餘額扣除網路費用。',
-    'The canary submits a signed ping, waits for confirmation, and writes the runtime signer config when `--write-config` is provided. Taira is a public testnet, so queue saturation can make the signed ping fail even when the faucet itself works. If `taira doctor` reports a saturated queue or the canary returns `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`, wait and retry before treating it as a client configuration error.':
-      '金絲雀測試會提交已簽署的 ping、等待確認，並在提供 `--write-config` 時寫入執行階段簽署者設定。Taira 是公共測試網，因此即使水龍頭本身正常，佇列飽和也可能導致已簽署的 ping 失敗。如果 `taira doctor` 回報佇列飽和，或金絲雀測試傳回 `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`，請先等待並重試，再將其視為用戶端設定錯誤。',
-    'The faucet is a public testnet service. If the puzzle or claim endpoint returns `502`, a timeout, or another gateway-level error, wait and retry before changing your keys or client config.':
-      '水龍頭是公共測試網服務。如果謎題或領取端點傳回 `502`、逾時或其他閘道層級錯誤，請先等待並重試，再變更金鑰或用戶端設定。',
     '- governance, runtime upgrade, Sumeragi, node-admin, SoraFS, UAID, and Kaigi endpoint wrappers where the node exposes those features':
       '- 當節點提供相應功能時，用於治理、執行階段升級、Sumeragi、節點管理、SoraFS、UAID 和 Kaigi 端點的封裝器',
-    'Module with the incoming request handling logic for the [peer](#peer). It is used to receive, accept and route incoming instructions, and HTTP queries, as well as run-time configuration updates.':
-      '包含[對等節點](#peer)傳入要求處理邏輯的模組。它用於接收、接受和路由傳入的指令及 HTTP 查詢，也用於處理執行階段設定更新。',
-    'Consensus validators must use BLS-Normal peer keys. For each validator, also provide a matching [`trusted_peers_pop`](#param-trusted-peers-pop) entry.':
-      '共識驗證器必須使用 BLS-Normal 對等節點金鑰。還要為每個驗證器提供相符的 [`trusted_peers_pop`](#param-trusted-peers-pop) 項目。',
-    '- the submitting transaction authority unless the application uses a private entrypoint or relayer pattern':
-      '- 提交交易的授權主體，除非應用程式使用私有進入點或中繼器模式',
     'Client configuration stores the signing authority separately from peer configuration:':
       '用戶端設定將簽署授權主體與網路對等節點設定分開儲存：',
-    'The runtime configuration builds three pieces of lane state:': '軟體執行環境設定會建構三部分的執行通道狀態：',
     'Either original party can read its message record and generated outbox documents. The audit endpoint returns only records in which the authenticated participant is the originator or counterparty. A separately configured audit administrator receives a global read-only audit view and cannot submit or change messages. Unknown participants and unrelated message identifiers are not disclosed.':
       '原始交易的任一方都可以讀取其訊息記錄及產生的寄件匣文件。稽核端點只會傳回已驗證參與者為發起方或交易對手方的記錄。另行設定的稽核管理員可取得全域唯讀稽核檢視，但不能提交或變更訊息。系統不會揭露未知參與者或不相關訊息識別碼是否存在。',
     '- Store and compare the canonical UTF-8 string exactly.': '- 精確儲存並比較規範 UTF-8 字串。',
@@ -2406,47 +1695,35 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '- A regular expression is not an I105 validator.': '- 正規表示式不是 I105 驗證器。',
     Part: '部分',
     Purpose: '用途',
-    'Checksum coverage': '校驗和涵蓋範圍',
-    'Network sentinel': '網路 sentinel',
-    'Maps the text to one `u16` chain discriminant': '將文字對映到一個 `u16` 鏈區分符',
+    'Checksum coverage': '總和檢查碼涵蓋範圍',
+    'Network sentinel': '網路哨兵值',
+    'Maps the text to one `u16` chain discriminant': '將文字對應至一個 `u16` 鏈判別值',
     'Not covered': '未涵蓋',
     Payload: '有效載荷',
-    '`base-105` encoding of the canonical account-controller bytes': '規範帳戶控制器位元組的 `base-105` 編碼',
-    Covered: '已涵蓋',
+    Covered: '涵蓋',
     Checksum: '校驗和',
     'Six `Bech32m`-style `5-bit` values rendered with the I105 alphabet':
-      '透過 I105 字母表呈現的六個 `Bech32m` 風格 `5-bit` 值',
-    'The payload and checksum identify the account controller.': '有效載荷和校驗和識別帳戶控制器。',
+      '六個 `Bech32m` 風格的 `5-bit` 值，以 I105 字母表呈現',
     'The sentinel selects the network context.': 'Sentinel 選擇網路上下文。',
     'A decoder must enforce the expected discriminant.': '解碼器必須確保鏈區分符符合預期。',
     'The checksum cannot detect a sentinel substitution.': '校驗和無法偵測 sentinel 替換。',
-    'Network or context': '網路或上下文',
+    'Network or context': '網路或情境',
     'Chain discriminant': '鏈區分符',
     Hex: '十六進位',
-    'Canonical sentinel': '規範 sentinel',
-    'They verify the sentinel, alphabet, checksum, byte lengths, `CurveId`/key shape, and exact address-layer re-encoding.':
-      '它們驗證 sentinel、字母表、校驗和、位元組長度、`CurveId`/金鑰結構以及地址層的精確重新編碼。',
-    'They do not prove that the header class matches the controller.': '它們無法證明標頭類別與控制器相符。',
-    'Use strict `AccountId` validation before authorization or persistence.':
-      '在授權或持久化之前使用嚴格的 `AccountId` 驗證。',
+    'Canonical sentinel': '規範哨兵值',
     'Do not apply NFC, NFKC, width conversion, case folding, or look-alike substitution.':
       '不要套用 NFC、NFKC、寬度轉換、大小寫摺疊或相似字元替換。',
     Bits: '位元',
     Width: '寬度',
-    'Current encoder output': '目前編碼器輸出',
-    Meaning: '含義',
-    'Converting to an `AccountId` and comparing its canonical rendering proves current V1 canonicality.':
-      '轉換為 `AccountId` 並比較其規範呈現可證明目前 V1 的規範性。',
+    Meaning: '意義',
     Field: '欄位',
-    'Value or meaning': '值或含義',
+    'Value or meaning': '值或意義',
     Variable: '可變',
     'Repeated member records': '重複的成員記錄',
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       '有效策略至少包含一個成員，各權重為正，沒有重複公鑰，且閾值介於 `1` 與成員權重總和之間。',
     '## Strict AccountId validation and canonicality {#strict-accountid-validation-and-canonicality}':
-      '## 嚴格的 AccountId 驗證和規範性 {#strict-accountid-validation-and-canonicality}',
-    'After configuring the SDK with the expected chain discriminant, parse into an `AccountId` and compare the returned canonical rendering with the trimmed input.':
-      '在使用預期鏈區分符設定 SDK 後，將輸入解析為 `AccountId`，並將傳回的規範呈現與去除首尾空白後的輸入進行比較。',
+      '## 嚴格的 AccountId 驗證與規範性 {#strict-accountid-validation-and-canonicality}',
     '1. Trim only permitted transport whitespace around the complete value.': '1. 僅刪除整個值周圍允許存在的傳輸空白。',
     '2. Read the sentinel and require the expected chain discriminant.': '2. 讀取 sentinel，並要求鏈區分符符合預期。',
     '3. Map every remaining `Unicode` symbol through the exact 105-symbol alphabet.':
@@ -2454,21 +1731,11 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     '4. Split off the six checksum digits.': '4. 分離出六個校驗和數字。',
     '5. Convert the payload digits back to canonical bytes.': '5. 將有效載荷數字轉換回規範位元組。',
     '6. Verify the checksum over those canonical bytes.': '6. 驗證這些規範位元組的校驗和。',
-    '7. Parse the header and controller, requiring:': '7. 解析標頭和控制器，並要求：',
-    '- exact field lengths': '- 精確的欄位長度',
-    '- a supported `CurveId`': '- 受支援的 `CurveId`',
-    '- a valid public key': '- 有效的公鑰',
-    '- no trailing bytes': '- 沒有尾隨位元組',
-    '- a valid multisig policy when applicable': '- 適用時有效的多重簽名策略',
     '8. Construct an `AccountId`.': '8. 建構 `AccountId`。',
     '9. Render the `AccountId` canonically for the expected discriminant.':
       '9. 針對預期的鏈區分符以規範形式呈現 `AccountId`。',
     '10. Require `byte-for-byte` equality with the trimmed input.':
       '10. 要求與去除首尾空白後的輸入 `byte-for-byte` 相等。',
-    'A successful checksum or low-level `AccountAddress` parse is not a substitute for this check.':
-      '校驗和成功或低層級 `AccountAddress` 解析不能替代此檢查。',
-    'Domain, dataspace, alias, UAID, and account metadata bytes are not present.':
-      '其中不包含網域、資料空間、別名、UAID 或帳戶中繼資料位元組。',
     '- a string with changed uppercase or lowercase letters, character widths, `kana`, payload, or checksum':
       '- 大寫或小寫字母、字元寬度、`kana`、有效載荷或校驗和被更改的字串',
     'Resolve aliases at the application boundary and retain the returned canonical I105 ID for authorization, signing, permissions, and audit records.':
@@ -2490,7 +1757,6 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'List committed transactions.': '列出已提交的鏈上交易。',
     'Return the domain endorsement policy.': '返回鏈上網域的背書政策。',
     'Return on-chain executor configuration parameters.': '返回鏈上執行器的設定參數。',
-    'Supported with requirements': '有條件支援',
   },
 }
 
@@ -2639,7 +1905,14 @@ function protectMachineTranslationLiterals(content: string): { masked: string; r
     return marker
   }
 
-  let masked = content.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
+  // Protect full technical link labels before clarifying words such as "crate".
+  let masked = content
+  for (const link of directMarkdownLinks(content).reverse()) {
+    if (isPreservedTechnicalLinkLabel(link.label.trim())) {
+      masked = masked.slice(0, link.labelStart) + protect(link.label) + masked.slice(link.labelEnd)
+    }
+  }
+  masked = masked.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
   masked = masked.replace(/(`+)([\s\S]*?)\1/gu, protect)
   masked = masked.replace(/\$\$[\s\S]*?\$\$/gu, protect)
   masked = masked.replace(/\\\[[\s\S]*?\\\]/gu, protect)
@@ -3071,9 +2344,7 @@ const AMHARIC_CONSUME_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, str
   ['የሚበላ', 'የሚጠቀም'],
 ]
 
-const AMHARIC_SIBLING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['ወንድም እህት', 'አጎራባች'],
-]
+const AMHARIC_SIBLING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['ወንድም እህት', 'አጎራባች']]
 
 const AMHARIC_LINEAGE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['ዘር ሀረጉን', 'ተከታታይነቱን'],
@@ -3084,9 +2355,7 @@ const AMHARIC_LINEAGE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, str
   ['ዘር ሐረግ', 'ተከታታይነት'],
 ]
 
-const AMHARIC_ROUTING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['ማዞሪያ', 'ማስተላለፊያ'],
-]
+const AMHARIC_ROUTING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['ማዞሪያ', 'ማስተላለፊያ']]
 
 const AMHARIC_PAYLOAD_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['የሁኔታ ክፍያ ጭነት', 'የሁኔታ ጭነት'],
@@ -3155,9 +2424,7 @@ const AMHARIC_MINT_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string
   ['አዝሙድ', 'ሚንት'],
 ]
 
-const AMHARIC_ISSUE_TIME_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['የጉዳይ ጊዜ', 'የተሰጠበት ጊዜ'],
-]
+const AMHARIC_ISSUE_TIME_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['የጉዳይ ጊዜ', 'የተሰጠበት ጊዜ']]
 
 const AMHARIC_FAIL_CLOSED_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['በመዘጋት ይከሽፋሉ', 'በአስተማማኝ ሁኔታ ውድቅ ይሆናሉ'],
@@ -3252,21 +2519,13 @@ const AMHARIC_BLOCKER_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, str
   ['ማገጃ', 'እንቅፋት'],
 ]
 
-const AMHARIC_ROUNDING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['የማዞሪያ ሁነታ', 'የማጠጋጋት ሁነታ'],
-]
+const AMHARIC_ROUNDING_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['የማዞሪያ ሁነታ', 'የማጠጋጋት ሁነታ']]
 
-const AMHARIC_STOCK_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['አክሲዮኑ', 'መደበኛው'],
-]
+const AMHARIC_STOCK_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['አክሲዮኑ', 'መደበኛው']]
 
-const AMHARIC_STATE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['ግዛት', 'ሁኔታ'],
-]
+const AMHARIC_STATE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['ግዛት', 'ሁኔታ']]
 
-const AMHARIC_FORK_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['ሹካ', 'ፎርክ'],
-]
+const AMHARIC_FORK_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['ሹካ', 'ፎርክ']]
 
 const AMHARIC_EXECUTION_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['ግድያዎችን', 'አፈጻጸሞችን'],
@@ -3276,9 +2535,7 @@ const AMHARIC_EXECUTION_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, s
   ['ግድያ', 'አፈጻጸም'],
 ]
 
-const AMHARIC_OUTBOX_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['የወጪ ሳጥን', 'የወጪ መልዕክት ሳጥን'],
-]
+const AMHARIC_OUTBOX_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['የወጪ ሳጥን', 'የወጪ መልዕክት ሳጥን']]
 
 const AMHARIC_COMMITMENT_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['ምስጠራ ቁርጠኝነት እሴቶችን', 'ክሪፕቶግራፊያዊ ኮሚትመንቶችን'],
@@ -3323,9 +2580,7 @@ const AMHARIC_LEDGER_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, stri
   ['ደብተር', 'መዝገብ'],
 ]
 
-const AMHARIC_STAKE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['አክሲዮን', 'ድርሻ'],
-]
+const AMHARIC_STAKE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['አክሲዮን', 'ድርሻ']]
 
 const AMHARIC_BLOCK_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['ማገጃዎችን', 'ብሎኮችን'],
@@ -3363,9 +2618,7 @@ const AMHARIC_BALANCE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, str
   ['ሚዛን', 'ቀሪ ሒሳብ'],
 ]
 
-const AMHARIC_GENESIS_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
-  ['ዘፍጥረት', 'ጀነሲስ'],
-]
+const AMHARIC_GENESIS_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [['ዘፍጥረት', 'ጀነሲስ']]
 
 const AMHARIC_WRITE_FALSE_FRIEND_REPLACEMENTS: readonly (readonly [string, string])[] = [
   ['የጽሑፎቹን', 'የመጻፍ ክዋኔዎቹን'],
@@ -3407,9 +2660,7 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     }
   }
   if (locale.key === 'kk') {
-    const sourceAwareRepairs: ReadonlyArray<
-      readonly [RegExp, ReadonlyArray<readonly [string, string]>]
-    > = [
+    const sourceAwareRepairs: ReadonlyArray<readonly [RegExp, ReadonlyArray<readonly [string, string]>]> = [
       [/\bledgers?\b/iu, KAZAKH_LEDGER_FALSE_FRIEND_REPLACEMENTS],
       [/(?:\bauthorit(?:y|ies)\b|\bprincipals?\b)/iu, KAZAKH_AUTHORITY_FALSE_FRIEND_REPLACEMENTS],
       [/\bexplorers?\b/iu, KAZAKH_EXPLORER_FALSE_FRIEND_REPLACEMENTS],
@@ -3417,7 +2668,8 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     ]
     for (const [sourcePattern, replacements] of sourceAwareRepairs) {
       if (!sourcePattern.test(source)) continue
-      for (const [falseFriend, replacement] of replacements) normalized = normalized.replaceAll(falseFriend, replacement)
+      for (const [falseFriend, replacement] of replacements)
+        normalized = normalized.replaceAll(falseFriend, replacement)
     }
   }
   if (locale.key === 'ru' && /\bexplorers?\b/iu.test(source)) {
@@ -3447,9 +2699,7 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     }
   }
   if (locale.key === 'az') {
-    const sourceAwareRepairs: ReadonlyArray<
-      readonly [RegExp, ReadonlyArray<readonly [string, string]>]
-    > = [
+    const sourceAwareRepairs: ReadonlyArray<readonly [RegExp, ReadonlyArray<readonly [string, string]>]> = [
       [/\bpeers?\b/iu, AZERBAIJANI_PEER_PROSE_REPLACEMENTS],
       [/\bvalidators?\b/iu, AZERBAIJANI_VALIDATOR_PROSE_REPLACEMENTS],
       [/\bruntime\b/iu, AZERBAIJANI_RUNTIME_PROSE_REPLACEMENTS],
@@ -3457,13 +2707,12 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     ]
     for (const [sourcePattern, replacements] of sourceAwareRepairs) {
       if (!sourcePattern.test(source)) continue
-      for (const [falseFriend, replacement] of replacements) normalized = normalized.replaceAll(falseFriend, replacement)
+      for (const [falseFriend, replacement] of replacements)
+        normalized = normalized.replaceAll(falseFriend, replacement)
     }
   }
   if (locale.key === 'ka') {
-    const sourceAwareRepairs: ReadonlyArray<
-      readonly [RegExp, ReadonlyArray<readonly [string, string]>]
-    > = [
+    const sourceAwareRepairs: ReadonlyArray<readonly [RegExp, ReadonlyArray<readonly [string, string]>]> = [
       [/\bquer(?:y|ies)\b/iu, GEORGIAN_QUERY_FALSE_FRIEND_REPLACEMENTS],
       [/\balias(?:es)?\b/iu, GEORGIAN_ALIAS_FALSE_FRIEND_REPLACEMENTS],
       [/\bledgers?\b/iu, GEORGIAN_LEDGER_FALSE_FRIEND_REPLACEMENTS],
@@ -3473,21 +2722,17 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     ]
     for (const [sourcePattern, replacements] of sourceAwareRepairs) {
       if (!sourcePattern.test(source)) continue
-      for (const [falseFriend, replacement] of replacements) normalized = normalized.replaceAll(falseFriend, replacement)
+      for (const [falseFriend, replacement] of replacements)
+        normalized = normalized.replaceAll(falseFriend, replacement)
     }
   }
   if (locale.key === 'am') {
-    const sourceAwareRepairs: ReadonlyArray<
-      readonly [RegExp, ReadonlyArray<readonly [string, string]>]
-    > = [
+    const sourceAwareRepairs: ReadonlyArray<readonly [RegExp, ReadonlyArray<readonly [string, string]>]> = [
       [/\b(?:recipes?|cookbooks?)\b/iu, AMHARIC_RECIPE_FALSE_FRIEND_REPLACEMENTS],
       [/\bdigests?\b/iu, AMHARIC_DIGEST_FALSE_FRIEND_REPLACEMENTS],
       [/\btokens?\b/iu, AMHARIC_TOKEN_FALSE_FRIEND_REPLACEMENTS],
       [/\bfixtures?\b/iu, AMHARIC_FIXTURE_FALSE_FRIEND_REPLACEMENTS],
-      [
-        /^(?![\s\S]*\bart[ei]facts?\b)[\s\S]*\bfixtures?\b/iu,
-        AMHARIC_BARE_FIXTURE_FALSE_FRIEND_REPLACEMENTS,
-      ],
+      [/^(?![\s\S]*\bart[ei]facts?\b)[\s\S]*\bfixtures?\b/iu, AMHARIC_BARE_FIXTURE_FALSE_FRIEND_REPLACEMENTS],
       [/\bart[ei]facts?\b/iu, AMHARIC_ARTIFACT_FALSE_FRIEND_REPLACEMENTS],
       [/\bconsum(?:e|es|ed|ing)\b/iu, AMHARIC_CONSUME_FALSE_FRIEND_REPLACEMENTS],
       [/\bsibling\b/iu, AMHARIC_SIBLING_FALSE_FRIEND_REPLACEMENTS],
@@ -3534,7 +2779,8 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
     ]
     for (const [sourcePattern, replacements] of sourceAwareRepairs) {
       if (!sourcePattern.test(source)) continue
-      for (const [falseFriend, replacement] of replacements) normalized = normalized.replaceAll(falseFriend, replacement)
+      for (const [falseFriend, replacement] of replacements)
+        normalized = normalized.replaceAll(falseFriend, replacement)
     }
   }
   normalized = normalized.replace(/^(\s*\[\^[^\]\n]+\])：/gmu, '$1:')
@@ -3785,12 +3031,17 @@ export interface TranslationProvider {
   close?(): Promise<void>
 }
 
+/** Existing translations keyed by the exact English prose unit they were made from. */
+export type TranslationMemory = ReadonlyMap<string, string>
+
 interface GenerateOptions {
   sourceRoot?: string
   locales?: readonly DocsLocale[]
   routes?: readonly string[]
   concurrency?: number
   provider?: TranslationProvider
+  /** Load reusable translations for one locale. Only prose units missing from the result reach the provider. */
+  loadMemory?: (locale: DocsLocale) => Promise<TranslationMemory>
 }
 
 interface SynchronizeHeadingAnchorOptions {
@@ -3825,6 +3076,13 @@ function sha256(content: string): string {
 
 /** Return exact technical tokens whose spelling translations must preserve. */
 export function technicalIdentifiers(source: string): Map<string, number> {
+  // Translation joins soft-wrapped prose and may omit emphasis delimiters.
+  // Count identifiers in the same visible prose on both sides; keep code literal.
+  const text = markdownTranslationUnits(source)
+    .map((unit) =>
+      unit.translate && unit.content.includes('_') ? removeTranslatableEmphasis(unit.content) : unit.content,
+    )
+    .join('')
   const counts = new Map<string, number>()
   for (const pattern of [
     TECHNICAL_TERM_PATTERN,
@@ -3832,16 +3090,18 @@ export function technicalIdentifiers(source: string): Map<string, number> {
     UPPERCASE_IDENTIFIER_PATTERN,
     DOMAIN_NAME_PATTERN,
   ]) {
-    for (const match of source.matchAll(pattern)) {
+    for (const match of text.matchAll(pattern)) {
       if (pattern === UPPERCASE_IDENTIFIER_PATTERN && !shouldProtectUppercaseIdentifier(match[0])) continue
-      counts.set(match[0], (counts.get(match[0]) ?? 0) + 1)
+      // Most languages do not add an English plural ending to an acronym, so "NFTs" and "NFT" are the same identifier.
+      const identifier = pattern === UPPERCASE_IDENTIFIER_PATTERN ? match[0].replace(/s$/u, '') : match[0]
+      counts.set(identifier, (counts.get(identifier) ?? 0) + 1)
     }
   }
-  const irohaVersionMatches = source.match(/\bIroha 3\b/gu) ?? []
+  const irohaVersionMatches = text.match(/\bIroha 3\b/gu) ?? []
   if (irohaVersionMatches.length > 0) {
     counts.set('Iroha', (counts.get('Iroha') ?? 0) + irohaVersionMatches.length)
   }
-  const nexusMatches = source.match(/\bNexus\b/gu) ?? []
+  const nexusMatches = text.match(/\bNexus\b/gu) ?? []
   if (nexusMatches.length > 0) counts.set('Nexus', nexusMatches.length)
   return counts
 }
@@ -5239,6 +4499,8 @@ export function isCompleteCompactCjkSentence(source: string, translated: string,
   const translatedWithoutMarkers = withoutMarkers(translated)
   const sourceLetters = translationLetterCount(sourceWithoutMarkers)
   const translatedLetters = translationLetterCount(translatedWithoutMarkers)
+  const hasOneCompleteSentence =
+    sentenceCount(sourceWithoutMarkers, 'en') === 1 && sentenceCount(translatedWithoutMarkers, locale.lang) === 1
   const hasCompactCoordinatedPair =
     sourceLetters <= 40 &&
     translatedLetters >= 7 &&
@@ -5249,11 +4511,13 @@ export function isCompleteCompactCjkSentence(source: string, translated: string,
     (sourceLetters > 40 && sourceLetters <= 50 && translatedLetters >= Math.max(10, Math.ceil(sourceLetters * 0.22))) ||
     (sourceLetters > 50 && sourceLetters <= 60 && translatedLetters >= 12) ||
     (sourceLetters > 60 && sourceLetters <= 90 && translatedLetters >= Math.max(15, Math.ceil(sourceLetters * 0.22))) ||
+    (sourceLetters > 90 && sourceLetters <= 120 && translatedLetters >= Math.max(20, Math.ceil(sourceLetters * 0.2))) ||
     hasCompactCoordinatedPair
   return (
     sourceLetters >= 20 &&
-    sourceLetters <= 90 &&
+    sourceLetters <= 120 &&
     hasEnoughTargetLetters &&
+    hasOneCompleteSentence &&
     /[.!?](?:["')\]}]*)\s*$/u.test(sourceWithoutMarkers) &&
     /[.!?。！？](?:["')\]}»”]*)\s*$/u.test(translatedWithoutMarkers) &&
     hasExactTechnicalIdentifierSet(sourceWithoutMarkers, translatedWithoutMarkers)
@@ -5645,6 +4909,7 @@ async function translateInlineIdentifierMarkdown(
   source: string,
   locale: DocsLocale,
   provider: TranslationProvider,
+  memory?: TranslationMemory,
 ): Promise<string> {
   const output: string[] = []
   const plans: InlineTranslationPlan[] = []
@@ -5653,7 +4918,7 @@ async function translateInlineIdentifierMarkdown(
   const baseUnits = markdownTranslationUnits(source)
   const units = baseUnits.flatMap((unit): MarkdownTranslationUnit[] => {
     if (!unit.translate) return [unit]
-    const curatedUnit = curatedExactTranslation(unit.content, locale)
+    const curatedUnit = curatedExactTranslation(unit.content, locale) ?? memory?.get(unit.content)
     if (curatedUnit !== undefined) return [{ content: curatedUnit, translate: false }]
     if (markdownLineKind(unit.content) !== 'table') return [unit]
     return unit.content
@@ -6138,13 +5403,30 @@ export class NllbTranslationProvider implements TranslationProvider {
   }
 }
 
-async function translateMarkdown(source: string, locale: DocsLocale, provider: TranslationProvider): Promise<string> {
+/** Key reusable translations by the clarified wording that the provider step looks up. */
+function reusableUnits(source: string, clarified: string, memory: TranslationMemory): TranslationMemory {
+  const clarifiedUnits = markdownTranslationUnits(clarified)
+  const reusable = new Map<string, string>()
+  for (const [index, unit] of markdownTranslationUnits(source).entries()) {
+    const translated = unit.translate ? memory.get(unit.content) : undefined
+    if (translated !== undefined) reusable.set(clarifiedUnits[index].content, translated)
+  }
+  return reusable
+}
+
+async function translateMarkdown(
+  source: string,
+  locale: DocsLocale,
+  provider: TranslationProvider,
+  memory?: TranslationMemory,
+): Promise<string> {
   if (!source.trim()) return source
   const translationSource =
     provider.clarifyTechnicalTerms === false ? source : clarifyUncuratedTechnicalTranslationSource(source, locale)
+  const reusable = memory && reusableUnits(source, translationSource, memory)
   let translated: string
   if (provider.protectedMarkdownMode === 'inline-identifiers') {
-    translated = await translateInlineIdentifierMarkdown(translationSource, locale, provider)
+    translated = await translateInlineIdentifierMarkdown(translationSource, locale, provider, reusable)
   } else {
     const protectedMarkdown = protectMarkdown(translationSource, locale, 'html')
     const targetLanguage = providerLanguageCode(provider, locale)
@@ -6202,7 +5484,7 @@ async function translateHomeFrontmatter(
       output.push(line)
       continue
     }
-    const translated = await translateMarkdown(value, locale, provider)
+    const translated = HOME_TRANSLATIONS[locale.key]?.[value] ?? (await translateMarkdown(value, locale, provider))
     output.push(`${indentation}${key}: ${JSON.stringify(translated.trim())}`)
   }
   return output.join('\n')
@@ -6213,6 +5495,7 @@ export async function translateDocument(
   route: string,
   locale: DocsLocale,
   provider: TranslationProvider,
+  memory?: TranslationMemory,
 ): Promise<string> {
   const { frontmatter, body } = splitFrontmatter(english)
   const localizedFrontmatter =
@@ -6222,7 +5505,7 @@ export async function translateDocument(
         ? await translateHomeFrontmatter(frontmatter, locale, provider)
         : frontmatter
   const anchoredBody = addStableHeadingAnchors(body)
-  const translatedBody = await translateMarkdown(anchoredBody, locale, provider)
+  const translatedBody = await translateMarkdown(anchoredBody, locale, provider, memory)
   assertGeneratedMarkdownStructure(anchoredBody, translatedBody, locale)
   const metadata = [
     `translation_locale: ${locale.key}`,
@@ -6397,9 +5680,7 @@ export async function synchronizeReviewedTranslations(
 }
 
 /** Apply source-aware normalization repairs to existing translations without calling a provider. */
-export async function normalizeExistingTranslations(
-  options: NormalizeExistingTranslationOptions = {},
-): Promise<void> {
+export async function normalizeExistingTranslations(options: NormalizeExistingTranslationOptions = {}): Promise<void> {
   const sourceRoot = options.sourceRoot ?? path.resolve(process.cwd(), 'src')
   const locales = options.locales ?? TRANSLATED_LOCALES
   const availableRoutes = await englishRoutes(sourceRoot)
@@ -6498,12 +5779,13 @@ async function translateDocumentWithRetries(
   route: string,
   locale: DocsLocale,
   provider: TranslationProvider,
+  memory?: TranslationMemory,
 ): Promise<string> {
   const attempts = provider.engine === BING_TRANSLATION_ENGINE ? BING_DOCUMENT_TRANSLATION_ATTEMPTS : 1
   let lastError: unknown
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      return await translateDocument(english, route, locale, provider)
+      return await translateDocument(english, route, locale, provider, memory)
     } catch (error) {
       lastError = error
     }
@@ -6513,6 +5795,71 @@ async function translateDocumentWithRetries(
     `translation failed validation after ${attempts} complete document attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
     { cause: lastError },
   )
+}
+
+/** Pair the prose units of an English page with the translation made from it. */
+export function translationMemoryEntries(
+  english: string,
+  localized: string,
+  locale: DocsLocale,
+): Array<readonly [string, string]> {
+  const proseUnits = (body: string) => markdownTranslationUnits(body).filter((unit) => unit.translate)
+  const sourceUnits = proseUnits(addStableHeadingAnchors(splitFrontmatter(english).body))
+  const localizedUnits = proseUnits(splitFrontmatter(localized).body)
+  if (sourceUnits.length !== localizedUnits.length) return []
+
+  return sourceUnits.flatMap(({ content }, index) => {
+    const translated = localizedUnits[index].content
+    if (!/\p{L}/u.test(content) || translated === content) return []
+    try {
+      assertGeneratedMarkdownStructure(content, translated, locale)
+    } catch {
+      return []
+    }
+    return [[content, translated] as const]
+  })
+}
+
+const SOURCE_COMMIT_PATTERN = /[0-9a-f]{40}/u
+
+/** Read reusable translations from a Git revision in which the translations matched their English pages. */
+export function translationMemoryFromGit(
+  revision: string,
+  sourceRoot = path.resolve(process.cwd(), 'src'),
+): (locale: DocsLocale) => Promise<TranslationMemory> {
+  const repositoryRoot = path.dirname(sourceRoot)
+  const sourceDirectory = path.basename(sourceRoot)
+  const git = async (...args: string[]) => {
+    const { stdout } = await promisify(execFile)('git', args, { cwd: repositoryRoot, maxBuffer: 64 * 1024 * 1024 })
+    return stdout
+  }
+  const pinnedCommit = (manifest: string) => SOURCE_COMMIT_PATTERN.exec(manifest)?.[0]
+
+  return async (locale) => {
+    const manifestPath = 'provenance/iroha.json'
+    const previousPin = pinnedCommit(await git('show', `${revision}:${manifestPath}`))
+    const currentPin = pinnedCommit(await readFile(path.join(repositoryRoot, manifestPath), 'utf8'))
+    // Source links move with the pin. The prose around them does not need a new translation.
+    const movePin = (content: string) =>
+      previousPin && currentPin ? content.replaceAll(previousPin, currentPin) : content
+
+    const localeDirectory = `${sourceDirectory}/${locale.path}`
+    const pages = (await git('ls-tree', '-r', '--name-only', revision, `${localeDirectory}/`))
+      .split('\n')
+      .filter((page) => page.endsWith('.md'))
+    const memory = new Map<string, string>()
+    await parallelMap(pages, 8, async (page) => {
+      const route = page.slice(localeDirectory.length + 1)
+      const [english, localized] = await Promise.all([
+        git('show', `${revision}:${sourceDirectory}/${route}`),
+        git('show', `${revision}:${page}`),
+      ])
+      for (const [source, translated] of translationMemoryEntries(movePin(english), movePin(localized), locale)) {
+        if (!memory.has(source)) memory.set(source, translated)
+      }
+    })
+    return memory
+  }
 }
 
 export async function generateTranslations(options: GenerateOptions = {}): Promise<void> {
@@ -6549,11 +5896,12 @@ export async function generateTranslations(options: GenerateOptions = {}): Promi
       const backupLocaleRoot = path.join(stagingRoot, `${locale.path}-previous`)
       const scope = options.routes ? 'selected pages' : 'pages'
       console.log(`Translating ${routes.length} ${scope} to ${locale.label} (${locale.key})…`)
+      const memory = await options.loadMemory?.(locale)
       await parallelMap(routes, concurrency, async (route, index) => {
         const target = path.join(stagedLocaleRoot, route)
         let translated
         try {
-          translated = await translateDocumentWithRetries(sources.get(route)!, route, locale, provider)
+          translated = await translateDocumentWithRetries(sources.get(route)!, route, locale, provider, memory)
         } catch (error) {
           throw new Error(`${locale.key}/${route}: ${error instanceof Error ? error.message : String(error)}`, {
             cause: error,
@@ -6604,6 +5952,7 @@ export interface TranslationCliOptions {
   synchronizeAnchors: boolean
   synchronizeReviewed: boolean
   synchronizeStructure: boolean
+  reuseRevision?: string
 }
 
 export function parseTranslationCli(argv: string[]): TranslationCliOptions {
@@ -6617,6 +5966,7 @@ export function parseTranslationCli(argv: string[]): TranslationCliOptions {
   let synchronizeAnchors = false
   let synchronizeReviewed = false
   let synchronizeStructure = false
+  let reuseRevision: string | undefined
   for (const argument of argv) {
     if (argument.startsWith('--locale=')) {
       selectedKeys = argument
@@ -6647,6 +5997,9 @@ export function parseTranslationCli(argv: string[]): TranslationCliOptions {
     } else if (argument.startsWith('--model=')) {
       model = argument.slice('--model='.length)
       if (!model) throw new Error('--model requires a CTranslate2 model path')
+    } else if (argument.startsWith('--reuse-from=')) {
+      reuseRevision = argument.slice('--reuse-from='.length)
+      if (!reuseRevision) throw new Error('--reuse-from requires a Git revision')
     } else if (argument === '--sync-anchors') {
       synchronizeAnchors = true
     } else if (argument === '--normalize-existing') {
@@ -6686,7 +6039,9 @@ export function parseTranslationCli(argv: string[]): TranslationCliOptions {
     locales = locales.filter((locale) => BING_RECOMMENDED_LOCALE_KEY_SET.has(locale.key))
   }
   if ([normalizeExisting, synchronizeAnchors, synchronizeReviewed, synchronizeStructure].filter(Boolean).length > 1) {
-    throw new Error('--normalize-existing, --sync-anchors, --sync-reviewed, and --sync-structure are mutually exclusive')
+    throw new Error(
+      '--normalize-existing, --sync-anchors, --sync-reviewed, and --sync-structure are mutually exclusive',
+    )
   }
   const synchronizeOnly = normalizeExisting || synchronizeAnchors || synchronizeReviewed || synchronizeStructure
   if (!synchronizeOnly && providerName === 'nllb' && !model) {
@@ -6706,6 +6061,7 @@ export function parseTranslationCli(argv: string[]): TranslationCliOptions {
     synchronizeAnchors,
     synchronizeReviewed,
     synchronizeStructure,
+    reuseRevision,
   }
 }
 
@@ -6721,6 +6077,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     synchronizeAnchors,
     synchronizeReviewed,
     synchronizeStructure,
+    reuseRevision,
   } = parseTranslationCli(process.argv.slice(2))
   ;(async () => {
     if (normalizeExisting) {
@@ -6746,7 +6103,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           ? new BingTranslationProvider()
           : new GoogleTranslationProvider()
     try {
-      await generateTranslations({ locales, routes, concurrency, provider })
+      await generateTranslations({
+        locales,
+        routes,
+        concurrency,
+        provider,
+        loadMemory: reuseRevision ? translationMemoryFromGit(reuseRevision) : undefined,
+      })
     } finally {
       await provider.close?.()
     }

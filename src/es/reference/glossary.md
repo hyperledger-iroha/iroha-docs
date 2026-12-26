@@ -1,163 +1,233 @@
 ---
 translation_locale: es
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 10df82bf24e81e0dfb3f95022a60562660c3655a31d0b0b82daeff466bda1475
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Glosario <!-- omit in toc --> {#glossary}
 
-Aquí puedes encontrar definiciones de todas las entidades relacionadas con Iroha.
+Definiciones breves de los términos que se usan en esta documentación. Cada entrada enlaza con la página que explica el término por completo.
 
-- [par de red](#peer)
-- [Activo](#asset)
-- [Tolerancia a fallos bizantina (BFT)](#byzantine-fault-tolerance-bft)
-- [Iroha Componentes](#iroha-components)
-  - [Sumeragi (Emperador)](#sumeragi-emperor)
-  - [Torii (Puerta)](#torii-gate)
-  - [Kura (Almacén)](#kura-warehouse)
-  - [Kagami(Maestro y Ejemplar y/o espejo)](#kagami-teacher-and-exemplar-and-or-looking-glass)
-  - [Árbol de Merkle (árbol hash criptográfico)](#merkle-tree-hash-tree)
-  - [Contratos inteligentes](#smart-contracts)
-  - [Desencadenantes](#triggers)
-  - [Control de versiones](#versioning)
-  - [Hijiri (sistema de reputación de pares en la red)](#hijiri-peer-reputation-system)
-- [Iroha Módulos](#iroha-modules)
-- [Iroha Operaciones de instrucción (ISI)](#iroha-special-instructions-isi)
-  - [Operaciones de instrucciones de utilidad Iroha](#utility-iroha-special-instructions)
-  - [Operaciones de instrucción núcleo Iroha](#core-iroha-special-instructions)
-  - [Operaciones de instrucción específicas del dominio Iroha](#domain-specific-iroha-special-instructions)
-  - [Instrucción Especial Personalizada Iroha](#custom-iroha-special-instruction)
-- [Iroha Consulta](#iroha-query)
-- [Ver cambio](#view-change)
-- [Vista del estado mundial (WSV)](#world-state-view-wsv)
-- [Líder](#leader)
+- [Red y consenso](#network-and-consensus)
+- [Componentes del nodo](#node-components)
+- [Objetos del libro mayor](#ledger-objects)
+- [Transacciones y programas](#transactions-and-programs)
+- [SORA Nexus y aplicaciones](#sora-nexus-and-applications)
 
-## Libros contables de blockchain {#blockchain-ledgers}
+## Red y consenso {#network-and-consensus}
 
-Los libros mayores de blockchain son sistemas digitales de registro que utilizan la tecnología blockchain para mantener registros financieros. Estos reciben su nombre de los libros tradicionales que se usaban para registros financieros como precios, noticias e información de transacciones.
+### Libros mayores de blockchain {#blockchain-ledgers}
 
-Durante la época medieval, los libros de contabilidad en blockchain estaban abiertos para la visualización pública y la verificación de su exactitud. Esta idea se refleja en los sistemas basados en blockchain que pueden verificar la validez de los datos almacenados.
+Un libro mayor de blockchain es un registro que muchos equipos mantienen juntos. Las transacciones se agrupan en bloques, y cada bloque indica el hash del bloque anterior. Un cambio en un bloque antiguo modifica su hash, por lo que los demás equipos lo detectan.
 
-## par de red {#peer}
+### Nodo {#peer}
 
-Un par de red en Iroha significa una instancia de proceso Iroha a la que otros procesos Iroha y aplicaciones cliente pueden conectarse. Una sola máquina puede albergar varios pares de red Iroha. Los pares de la red son iguales en cuanto a sus recursos y capacidades, con una excepción importante: solo uno de los pares de la red ejecuta el bloque génesis de la cadena de bloques en la etapa de arranque de la red Iroha.
+En Iroha, un nodo, o nodo par, es una instancia del proceso de Iroha a la que pueden conectarse otros procesos de Iroha y aplicaciones cliente. El programa es `iroha3d`. Una sola máquina puede alojar varios nodos de Iroha.
 
-Otras cadenas de bloques pueden referirse al mismo concepto como un nodo o un validador.
+Otras blockchains pueden referirse al mismo concepto simplemente como nodo.
 
-Un par de red puede ser un proceso en su sistema host. También puede estar contenido en un contenedor Docker y en un pod de Kubernetes.
+Un nodo puede ser un proceso de su sistema host. También puede estar dentro de un contenedor de Docker y de un pod de Kubernetes.
 
-## Activo {#asset}
+### Validador {#validator}
 
-En el contexto de las cadenas de bloques, un activo es la representación de un objeto valioso en la cadena de bloques.
+Un nodo que vota los bloques. Un nodo que sigue la cadena sin votar es un _observador_. Consulta [Quórum y observadores](/es/blockchain/consensus.md#quorum-and-observers).
 
-Información adicional sobre los activos está disponible [aquí](/es/blockchain/assets.md).
+### Bloque génesis {#genesis-block}
+
+El primer bloque de una red. Crea las primeras cuentas, activos y ajustes. Todos los nodos necesitan el mismo bloque génesis firmado. Consulta [Bloque génesis](/es/guide/configure/genesis.md).
+
+### ID de red {#network-id}
+
+El hash del bloque génesis. Las solicitudes y transacciones firmadas lo contienen, de modo que una firma para una red no es válida en otra. Una red también tiene un _ID de cadena_, que es una etiqueta de la configuración, y un _discriminante de cadena_, que es el número que determina el prefijo de sus direcciones de cuenta.
+
+### Tolerancia a fallos bizantinos (BFT) {#byzantine-fault-tolerance-bft}
+
+La capacidad de funcionar correctamente cuando algunos validadores fallan o actúan de forma deshonesta. Un comité de `3f + 1` validadores tolera `f` defectuosos: 1 de 4, 2 de 7 o 3 de 10.
+
+### Quórum {#quorum}
+
+El número de validadores que deben estar de acuerdo para que un paso se complete: `2f + 1` de `3f + 1`.
+
+### Altura {#height}
+
+La posición de un bloque en la cadena. El bloque génesis tiene la altura 1.
+
+### Vista {#view}
+
+Un intento de acordar el bloque de una altura determinada.
+
+### Cambio de vista {#view-change}
+
+Un proceso que tiene lugar cuando falla un intento de consenso. El siguiente validador del orden pasa a ser el [líder](#leader) de la vista siguiente. Consulta [Cambios de vista y recuperación](/es/blockchain/consensus.md#view-changes-and-recovery).
+
+### Líder {#leader}
+
+El validador que construye el bloque en una vista. Todos los validadores calculan el mismo orden para cada época a partir de datos aleatorios compartidos. La posición de líder avanza por ese orden en cada altura y después de cada vista fallida.
+
+### Época {#epoch}
+
+Un intervalo de alturas con un comité de validadores y una semilla aleatoria fijos. Consulta [Épocas y elecciones](/es/blockchain/consensus.md#epochs-and-elections).
+
+### NPoS {#npos}
+
+Prueba de participación nominada. En este modo, los tokens depositados en stake deciden qué validadores entran en el comité. En el modo con permisos, lo deciden los miembros de la red. Consulta [Staking](/es/blockchain/staking.md).
+
+## Componentes del nodo {#node-components}
+
+### Sumeragi (emperador) {#sumeragi-emperor}
+
+El módulo de Iroha responsable del [consenso](/es/blockchain/consensus.md).
+
+### Torii (puerta) {#torii-gate}
+
+El servidor HTTP de un [nodo](#peer). Recibe transacciones y consultas, transmite eventos y ofrece rutas de estado y de operador. Consulta [Endpoints de Torii](./torii-endpoints.md).
+
+### Kura (almacén) {#kura-warehouse}
+
+Almacenamiento persistente de bloques. Kura guarda en disco los bloques firmados, los hashes de los bloques, los índices de alturas, los archivos auxiliares de recuperación y los metadatos de las listas de validadores que confirmaron cada bloque. La [vista del estado mundial](#world-state-view-wsv) se reconstruye a partir de los bloques de Kura cuando no hay una instantánea del estado disponible o cuando está por detrás del almacén de bloques local. Consulta [Almacenamiento de Kura](/es/blockchain/world.md#kura-storage).
+
+### Vista del estado mundial (WSV) {#world-state-view-wsv}
+
+Representación en memoria del estado actual de la blockchain. La WSV contiene el `World`, los hashes de los bloques confirmados, los índices de transacciones, la topología del consenso y los índices derivados que usan las consultas. Solo se actualiza mediante bloques confirmados y puede reconstruirse a partir de [Kura](#kura-warehouse). Consulta [Vista del estado mundial](/es/blockchain/world.md#world-state-view-wsv).
+
+### Kagami (maestro y ejemplo, o espejo) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+
+La herramienta del operador. Crea claves, bloques génesis y redes locales completas, e inspecciona bloques y esquemas. Consulta [Trabajar con los binarios de Iroha](./binaries.md).
+
+### Norito {#norito}
+
+El formato binario de las transacciones, los bloques, el almacenamiento y la mayoría de los cuerpos de Torii. Consulta [Norito](./norito.md).
+
+### Árbol de Merkle (árbol de hashes) {#merkle-tree-hash-tree}
+
+Un árbol de hashes. Demuestra que un elemento pertenece a un conjunto grande sin enviar el conjunto entero. La cabecera de un bloque contiene la raíz de Merkle de sus transacciones, así que un cliente puede comprobar que una transacción está en el bloque. Consulta [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree) para obtener más detalles.
+
+## Objetos del libro mayor {#ledger-objects}
+
+### Cuenta {#account}
+
+Una identidad que posee activos y firma transacciones. La controla una clave o un grupo de claves. Consulta [Cuentas](/es/blockchain/accounts.md).
+
+### ID de cuenta e I105 {#account-id-and-i105}
+
+Un ID de cuenta es un valor de 50 bytes que se calcula a partir de las reglas que controlan la cuenta. I105 es su forma de texto, que además indica la red. Consulta [Direcciones de cuenta I105](./i105.md).
+
+### Alias {#alias}
+
+Una etiqueta legible que apunta a una cuenta, una definición de activo o un contrato, como `alice@wonderland.universal`. Consulta [Convenciones de nombres](./naming.md).
+
+### Dominio {#domain}
+
+Un grupo con nombre de activos y otros objetos, que tiene un propietario. Su nombre completo incluye un espacio de datos, como `wonderland.universal`. Consulta [Dominios](/es/blockchain/domains.md).
+
+### Activo {#asset}
+
+En el contexto de las blockchains, un activo es la representación en la blockchain de un objeto con valor.
+
+Encontrarás más información sobre los activos [aquí](/es/blockchain/assets.md).
 
 ### Activos fungibles {#fungible-assets}
 
-Tales activos pueden ser fácilmente intercambiados por otros activos del mismo tipo porque son intercambiables.
-
-Como ejemplo, todas las unidades de la misma moneda son iguales en su valor y pueden usarse para comprar bienes. Normalmente, los activos fungibles son idénticos en apariencia, aparte del desgaste de los billetes y monedas.
+Estos activos se pueden cambiar fácilmente por otros del mismo tipo porque son intercambiables. Por ejemplo, todas las unidades de una misma moneda tienen el mismo valor.
 
 ### Activos no fungibles {#non-fungible-assets}
 
-Los activos no fungibles son únicos y valiosos debido a sus características específicas y rareza; su valor no se puede comparar con el de otros activos.
+Un activo no fungible (NFT) es un objeto único con contenido propio y un solo propietario. Consulta [NFT](/es/blockchain/nfts.md).
 
-- El valor de una pintura puede variar según el artista, el período de tiempo en que fue pintada y el interés del público en ella.
-- Dos casas en la misma calle pueden tener diferentes niveles de mantenimiento.
-- Los fabricantes de joyas suelen ofrecer una variedad de diseños diferentes.
+### Activos del mundo real {#real-world-assets}
 
-### Activos acuñables {#mintable-assets}
+Un registro de activo del mundo real (RWA) representa una cantidad de algo que está fuera del libro mayor, como mercancías en un almacén. Consulta [RWA](/es/blockchain/rwas.md).
 
-Un activo es acuñable si se puede emitir más del mismo tipo.
+### Capacidad de acuñación {#mintability}
 
-### Activos no acuñables {#non-mintable-assets}
+Un ajuste de la definición de activo que indica con qué frecuencia se pueden crear unidades nuevas: sin límite, una vez, un número fijo de veces o nunca. Consulta [Capacidad de acuñación](/es/blockchain/assets.md#mintability).
 
-Si la cantidad inicial de un activo se especifica una vez y no cambia, se considera no acuñable.
+### Metadatos {#metadata}
 
-El [bloque génesis de blockchain](/es/guide/configure/genesis.md) establece esta información para la configuración Iroha.
+Valores JSON con nombre que se adjuntan a una cuenta, un dominio, una definición de activo u otro objeto. Consulta [Metadatos](/es/blockchain/metadata.md).
 
-## Tolerancia a fallos bizantina (BFT) {#byzantine-fault-tolerance-bft}
+### Permiso y rol {#permission-and-role}
 
-La propiedad de poder funcionar correctamente con una red que contiene un cierto porcentaje de actores maliciosos. Iroha es capaz de funcionar con hasta un 33% de actores maliciosos en su red peer-to-peer.
+Un permiso autoriza a una cuenta a realizar un tipo de acción. Un rol es un grupo de permisos con nombre. Consulta [Permisos](/es/blockchain/permissions.md).
 
-## Iroha Componentes {#iroha-components}
+## Transacciones y programas {#transactions-and-programs}
 
-Rust módulos que contienen la funcionalidad de Iroha.
+### Transacción {#transaction}
 
-### Sumeragi (Emperador) {#sumeragi-emperor}
+Una solicitud firmada para cambiar el libro mayor. Contiene instrucciones o un programa. Se aplican todos sus cambios o no se aplica ninguno. Consulta [Transacciones](/es/blockchain/transactions.md).
 
-El módulo Iroha responsable del consenso.
+### Instrucciones especiales de Iroha (ISI) {#iroha-special-instructions-isi}
 
-### Torii (Puerta) {#torii-gate}
+Las operaciones integradas que cambian el estado del libro mayor, como `Register`, `Mint` y `Transfer`. Encontrarás más información sobre las ISI [aquí](/es/blockchain/instructions.md).
 
-Módulo con la lógica de manejo de solicitudes entrantes para el [par de red](#peer). Se utiliza para recibir, aceptar y enrutar instrucciones entrantes, y consultas HTTP, así como actualizaciones de configuración en tiempo de ejecución.
+### Instrucción especial de Iroha personalizada {#custom-iroha-special-instruction}
 
-### Kura (Almacén) {#kura-warehouse}
+Una instrucción cuyo contenido define el propio _ejecutor_ de la red. El ejecutor es el programa que comprueba y ejecuta las instrucciones, y todos los nodos deben usar el mismo.
 
-Almacenamiento persistente de bloques. Kura guarda en disco los bloques firmados, sus hashes, los índices de altura, los archivos auxiliares de recuperación y los metadatos de la lista de confirmación. La [Vista del Estado Mundial](#world-state-view-wsv) se reconstruye a partir de los bloques de Kura cuando no hay una instantánea de estado o esta está retrasada con respecto al almacén local de bloques. Consulte [Almacenamiento Kura](/es/blockchain/world.md#kura-storage).
+### Consulta de Iroha {#iroha-query}
 
-### Kagami(Maestro y Ejemplar y/o espejo) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+Solicitud para leer la vista del estado mundial sin modificarla. Más información sobre las consultas [aquí](/es/blockchain/queries.md).
 
-Generador de datos de uso común. Puede generar pares de claves criptográficas, bloques génesis de blockchain, documentación, etc.
+### Evento {#event}
 
-### Árbol de Merkle (árbol hash criptográfico) {#merkle-tree-hash-tree}
-
-Una estructura de datos utilizada para validar y verificar el estado en cada altura de bloque. La implementación actual de Iroha es un árbol binario. Consulte [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree) para más detalles.
+Un aviso de que ha ocurrido algo en el libro mayor, como una transferencia o un bloque confirmado. Los clientes pueden suscribirse a los eventos. Consulta [Eventos](/es/blockchain/events.md).
 
 ### Contratos inteligentes {#smart-contracts}
 
-Los contratos inteligentes son programas basados en blockchain que se ejecutan cuando se cumple un conjunto específico de condiciones. En Iroha los contratos inteligentes se implementan utilizando [operaciones de instrucciones centrales Iroha](#core-iroha-special-instructions).
+Programas que se guardan en el libro mayor y se ejecutan en transacciones o disparadores. Consulta [Contratos inteligentes](/es/blockchain/smart-contracts.md).
 
-### Desencadenantes {#triggers}
+### Kotodama {#kotodama}
 
-Un tipo de evento que permite invocar una instrucción especial Iroha en un commit de bloque específico, en un momento determinado (con algunas advertencias), etc. Más sobre disparadores [aquí](/es/blockchain/triggers.md).
+El lenguaje para escribir contratos inteligentes de Iroha. El compilador produce un archivo `.to` que se ejecuta en la máquina virtual de Iroha.
 
-### Control de versiones {#versioning}
+### IVM {#ivm}
 
-Cada solicitud está etiquetada con la versión de la API a la que pertenece. Esto permite que distintas versiones binarias del software cliente y de pares de Iroha interoperen, lo que a su vez permite actualizar el software de la red Iroha.
+La máquina virtual de Iroha. Ejecuta contratos compilados con un límite de trabajo, para que todos los validadores obtengan el mismo resultado.
 
-### Hijiri (sistema de reputación de pares en la red) {#hijiri-peer-reputation-system}
+### Disparadores {#triggers}
 
-El sistema de reputación de Iroha. Permite priorizar la comunicación con [pares de red](#peer) que tienen un buen historial y reducir el daño que puede ser causado por [pares de red](#peer) malintencionados.
+Un disparador ejecuta instrucciones o un contrato cuando ocurre un evento: un cambio en los datos del libro mayor, un bloque, una hora o una llamada directa. Encontrarás más información sobre los disparadores [aquí](/es/blockchain/triggers.md).
 
-## Iroha Módulos {#iroha-modules}
+### Musubi {#musubi}
 
-Extensiones de terceros para Iroha que proporcionan funcionalidad personalizada.
+El gestor de paquetes para las bibliotecas de código fuente de Kotodama. Consulta [Paquetes de Musubi](/es/guide/tutorials/musubi.md).
 
-## Iroha Operaciones de instrucción (ISI) {#iroha-special-instructions-isi}
+### Hijiri {#hijiri}
 
-Una biblioteca de contratos inteligentes proporcionada con Iroha. Estos se pueden invocar mediante transacciones o mediante escuchas de eventos registrados. Más información en ISI [aquí](/es/blockchain/instructions.md).
+Registros en la cadena que asignan a las cuentas un valor de riesgo y definen un multiplicador de comisión para cada intervalo de riesgo. El libro mayor guarda y comprueba estos registros, pero ningún cálculo de comisiones los usa. No afectan a la clasificación de los nodos ni al voto de consenso.
 
-#### Operaciones de instrucciones de utilidad Iroha {#utility-iroha-special-instructions}
+## SORA Nexus y aplicaciones {#sora-nexus-and-applications}
 
-Este conjunto de [isi](#iroha-special-instructions-isi) contiene instrucciones lógicas como `If`, relacionadas con E/S como `Notify` y composiciones como `Sequence`. Se utilizan principalmente como [instrucciones personalizadas](#custom-iroha-special-instruction).
+### Espacio de datos {#data-space}
 
-### Operaciones de instrucción núcleo Iroha {#core-iroha-special-instructions}
+Un entorno con sus propios nombres, saldos, permisos y política. Consulta [Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md).
 
-[Instrucciones especiales](#iroha-special-instructions-isi) proporcionado con cada despliegue de Iroha. Estos incluyen algunos [específico del dominio](#domain-specific-iroha-special-instructions) así como [instrucciones de utilidad](#utility-iroha-special-instructions).
+### Carril {#lane}
 
-### Operaciones de instrucción específicas del dominio Iroha {#domain-specific-iroha-special-instructions}
+Un camino paralelo que certifica lotes de transacciones antes de que la cadena global los ordene. Un carril pertenece a un solo espacio de datos.
 
-Instrucciones relacionadas con actividades específicas del dominio: activos, cuentas, dominios, gestión de pares de red). Estas proporcionan las herramientas necesarias para realizar cambios en el [Vista del Estado Mundial](#world-state-view-wsv) de manera segura y protegida.
+### UAID {#uaid}
 
-### Instrucción Especial Personalizada Iroha {#custom-iroha-special-instruction}
+Un ID de cuenta universal, que se escribe como `uaid:` seguido de un hash en hexadecimal. Conecta una identidad con sus cuentas en varios espacios de datos. Consulta [FHE y UAID](/es/blockchain/sora-nexus-services.md#fhe-and-uaid).
 
-Instrucciones proporcionadas en [Iroha Módulos](#iroha-modules), por clientes o terceros. Estas solo pueden ser construidas utilizando [las Instrucciones Principales](#core-iroha-special-instructions). No se recomienda bifurcar y modificar el código fuente de Iroha. Las operaciones de instrucción que no sean acordadas por [pares de red](#peer) en un despliegue de Iroha serán tratadas como fallos, por lo que [pares de red](#peer) que ejecute una instancia modificada tendrá su acceso revocado.
+### Kagemusha {#kagemusha}
 
-## Iroha Consulta {#iroha-query}
+La billetera de pagos sin conexión. Dos dispositivos pueden intercambiar valor sin conectarse a un nodo.
 
-Una solicitud para leer la Vista del Estado Mundial sin modificar dicha vista. Más sobre consultas [aquí](/es/blockchain/queries.md).
+### Kaigi {#kaigi}
 
-## Cambiar vista {#view-change}
+Llamadas privadas de audio y video cuya composición de miembros y cuyo pago quedan registrados en el libro mayor. Consulta [Autorización de Kaigi](/es/guide/tutorials/kaigi.md).
 
-Un proceso que tiene lugar en caso de un intento fallido de consenso. Por lo general, esto implica la elección de un nuevo [Líder](#leader).
+### SoraFS {#sorafs}
 
-## Vista del estado mundial (WSV) {#world-state-view-wsv}
+Almacenamiento de archivos fuera de los bloques. El contenido se localiza por su hash, y los proveedores demuestran que aún lo conservan. Consulta [SoraFS](/es/blockchain/sora-nexus-services.md#sorafs).
 
-Representación en memoria del estado actual de la cadena de bloques. El WSV contiene el `World`, los hashes criptográficos de los bloques comprometidos, los índices de transacciones, topología de consenso y los índices derivados utilizados por las consultas. Se actualiza solo a través de bloques comprometidos y puede reconstruirse a partir de [Kura](#kura-warehouse). Véase [Vista del Estado Mundial](/es/blockchain/world.md#world-state-view-wsv).
+### Soracloud {#soracloud}
 
-## Líder {#leader}
+Alojamiento de aplicaciones en nodos de SORA Nexus. Consulta [Soracloud](/es/blockchain/sora-nexus-services.md#soracloud).
 
-En una red Iroha, un par de la red se selecciona al azar y se le concede el privilegio especial de formar el siguiente bloque. Este privilegio puede ser revocado en redes que logran [Tolerancia a fallos bizantinos](#byzantine-fault-tolerance-bft) a través de [cambio de vista](#view-change).
+### SoraNet {#soranet}
+
+Una red de retransmisión que oculta qué cliente se comunica con qué servicio. Consulta [SoraNet](/es/blockchain/sora-nexus-services.md#soranet).

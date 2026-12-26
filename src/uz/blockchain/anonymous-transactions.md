@@ -1,248 +1,105 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/anonymous-transactions.md
-translation_source_hash: c5f10d1395e0b7704d29f4a535dd317b2cabe9c838208f76b7b776dd029089c0
+translation_source_hash: 2039ee0429d6b59537fc90b4208ad9ff9bf9a813d9fffc2a409466adced8b455
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# Anonim bitimlar {#anonymous-transactions}
 
-Iroha-da anonim tranzaksiyalar maxfiy aktiv amallariga asoslanadi. Hisobdan hisobga ochiq miqdordagi o‘tkazmani yozish o‘rniga, hamyon qiymatni himoyalangan reyestrga o‘tkazadi va keyin maxfiy notalarni nol bilim isboti bilan sarflaydi.
+# Anonim tranzaksiyalar {#anonymous-transactions}
 
-Ommaviy reyestr maxfiy amal sodir bo‘lganini baribir qayd etadi. Unda majburiyatlar, nullifikatorlar, isbot xeshlari va hodisalar yoziladi, biroq himoyalangan qiymatning boshqa himoyalangan manzilga ko‘chishida nota egasi, oluvchi yoki miqdor qayd etilmaydi. Oddiy tranzaksiya konverti yuboruvchi hisobni baribir oshkor qilishi mumkin; shu sababli bu yerda “anonim” so‘zi tarmoq yoki hisob darajasidagi avtomatik anonimlikni emas, aktivning anonim ko‘chishini anglatadi.
+Iroha maxfiy jamg‘armalar yordamida to‘lov tafsilotlarini ochiq reyestrga chiqarmasligi mumkin. Jamg‘armada hisob balanslari o‘rniga shifrlangan yozuvlar turadi va har bir o‘tkazma yashirin yozuvlar balansi to‘g‘ri kelishini tasdiqlaydigan nol bilimli isbotni o‘z ichiga oladi. Bu sahifadan qanday jamg‘armalar borligini, ularning har biri nimani yashirishini va nimalar ochiq qolishini bilib oling.
 
-## Qurilish bloklari {#building-blocks}
+::: warning Ishlab chiqarish muhiti uchun tasdiqlanmagan
+Jamg‘arma tarmoqda faqat boshqaruv uni yaratgandan keyin mavjud bo‘ladi. Quyidagi protokollar tugunda implementatsiya qilingan, lekin yig‘mada mavjudligi xavfsizlik auditi ham, joylashtirish tayyorligi haqidagi bayonot ham emas. Shunga asoslanib ulardan haqiqiy qiymat uchun foydalanmang.
+:::
 
-|Tushuncha |Reyestrdagi ko‘rinishi |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-|Himoyalangan nota |Aktiv, miqdor, egaga oid ma’lumot va tasodifiylikni o‘z ichiga olgan xususiy hamyon yozuvi.|
-|Majburiyat |Nota maydonlarini oshkor qilmasdan unga bog‘lanadigan 32 baytli ochiq qiymat. |
-|Nullifikator |Qayd sarflanganda hosil qilinadigan 32 baytli ochiq qiymat. Iroha ikki marta sarflashning oldini olish uchun takroriy nullifikatorlarni rad etadi. |
-|Merkle ildizi |Aktiv majburiyatlari daraxtining yaqindagi ildizi. Isbotlar undan sarflangan notalar mavjudligini ko‘rsatish uchun foydalanadi. |
-|Isbot ilovasi |Isbot baytlari hamda tekshirish kalitiga havola yoki ichki tekshirish kalitini o‘z ichiga olgan `ProofAttachment`. |
-|Maxfiy hodisa |`ConfidentialEvent::Shielded`, `Transferred` yoki `Unshielded` kabi reyestr hodisasi. |
+## Maxfiy jamg‘armalar {#private-pools}
 
-Asosiy ko‘rsatmalar quyidagilar:
+Hamyon o‘tkazmani mahalliy ravishda isbotlaydi va uni `SubmitPrivacyProofV1` bilan yuboradi. Tugun ko‘rsatilgan protokol uchun kompilyatsiya qilingan tekshiruvchini tanlaydi, boshqaruv reyestrga yakuniy yozgan cheklovlarni qo‘llaydi, isbotni tekshiradi va shundan keyin jamg‘armani yangilaydi: sarflangan yozuvlarning nullifikatorlarini qayd etadi va yangi yozuvlar kommitmentlarini qo‘shadi. Nullifikator — yozuvning ikki marta sarflanishiga yo‘l qo‘ymaydigan, lekin aynan qaysi yozuv bo‘lganini ko‘rsatmaydigan bir martalik belgi.
 
-- `RegisterZkAsset`: aktivni ZK imkoniyatiga ega sifatida ro‘yxatdan o‘tkazadi va o‘tkazish, himoyalash hamda himoyani olib tashlash kalitlarini bog‘laydi.
-- `Shield`: ochiq balansdan mablag‘ni ayiradi va himoyalangan nota majburiyatini qo‘shadi.
-- `ZkTransfer`: himoyalangan notalarni yangi himoyalangan nota majburiyatlariga sarflaydi.
-- `Unshield`: himoyalangan notalarni sarflaydi va ochiq hisob balansini to‘ldiradi.
-- `ScheduleConfidentialPolicyTransition` va `CancelConfidentialPolicyTransition`: aktivning maxfiylik siyosatini boshqaruv orqali o‘zgartiradi.
+| Protokol identifikatori | Qiymat qanday kiradi va chiqadi | Nimani yashirish uchun mo‘ljallangan |
+| ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
+| `orchard-halo2-actions-v1` | Jamg‘arma zaxirasi orqali ochiq depozit va yechib olish | Jamg‘arma ichidagi summa, yuboruvchi va oluvchi |
+| `iroha-ivm-private-note-stark-v1` | Jamg‘arma zaxirasi orqali ochiq depozit va yechib olish | Jamg‘arma ichidagi summa, yuboruvchi va oluvchi |
+| `monero-fcmp-plus-plus-v1` | Yo‘q. Boshqaruv yozuvlarni yaratish paytida belgilaydi | Yuboruvchi |
+| `pq-masp-stark-v1` | Yo‘q. Boshqaruv yozuvlarni yaratish paytida belgilaydi | Summa, yuboruvchi va oluvchi |
+| `anonymous-pgc-k-out-of-n-v1` | Yo‘q. Boshqaruv shifrlangan hisoblarni yaratish paytida belgilaydi | E’lon qilingan hisoblar to‘plami ichida yuboruvchi va oluvchi |
 
-Aktiv ta’rifi [`AssetConfidentialPolicy`](/uz/reference/data-model-schema.md) ni ham o‘z ichiga oladi. Siyosat rejimi qaysi jarayonlar yaroqli ekanini belgilaydi:
+`ironwood-halo2-actions-v1` — Orchard turidagi yana bir jamg‘arma. U o‘zining `SubmitPrivacyIronwoodProofV1` ko‘rsatmasidan foydalanadi va har bir validator qo‘llab-quvvatlaydigan, boshqaruv tasdiqlagan bajarish muhiti yangilanishi uni yoqmaguncha faol bo‘lmaydi.
 
-|Rejim |Ma’nosi |
-| ----------------- | ---------------------------------------------------------------- |
-|`TransparentOnly` |Faqat odatiy ochiq balanslar va o‘tkazmalar qabul qilinadi. |
-|`Convertible` |Foydalanuvchilar qiymatni ochiq balanslar va himoyalangan notalar o‘rtasida ko‘chirishi mumkin. |
-|`ShieldedOnly` |Aktiv chiqarish va o‘tkazish amallari himoyalangan reyestrda qolishi shart. |
+Zaxirasi bor jamg‘arma qiymatni uch usulda harakatlantiradi:
 
-## Ulardan qanday foydalanish mumkin {#how-to-use-them}
+1. **Depozit**: yuboruvchi hisob oddiy aktivning ma’lum summasini zaxiraga to‘laydi va maxfiy yozuvlar oladi. Summa ochiq bo‘ladi.
+2. **Maxfiy o‘tkazma**: yozuvlar jamg‘arma ichida sarflanadi va yaratiladi. Hech qanday summa e’lon qilinmaydi.
+3. **Yechib olish**: yozuvlar sarflanadi va zaxira yuboruvchi hisobga to‘laydi. Summa ochiq bo‘ladi.
 
-1. Tasdiqlovchi tugunlarda maxfiylikni qo‘llab-quvvatlashni yoqing. Tasdiqlovchilar tekshiruvchi ichki tizim, faol tekshirish kalitlari, Poseidon/Pedersen parametrlari identifikatorlari va maxfiylik qoidalari versiyasi bo‘yicha kelishishi shart. Maxfiylik imkoniyatlari dayjesti mos kelmagan tugunlar yoki bloklar rad etiladi.
-2. Sxemalarda ishlatiladigan tekshirish kalitlari va parametrlar majmualarini e’lon qiling yoki ro‘yxatdan o‘tkazing. Hamyonlar va operatorlar kalitga `VerifyingKeyId`, masalan `halo2/ipa:vk_transfer`, orqali murojaat qilishi kerak.
-3. Aktivni `RegisterZkAsset` bilan ZK aktiv sifatida ro‘yxatdan o‘tkazing yoki siyosatni `TransparentOnly` dan `Convertible` yoxud `ShieldedOnly` ga bosqichli o‘tkazing.
-4. Ochiq mablag‘larni `Shield` bilan himoyalang. Hamyon tranzaksiyani yuborishdan oldin oluvchi uchun nota majburiyati va shifrlangan foydali yukni yaratadi.
-5. `ZkTransfer` bilan maxfiy o‘tkazma bajaring. Hamyon kirish notalariga egaligini, kirish va chiqish qiymatlari tengligini hamda har bir sarflangan nota yaqindagi majburiyatlar daraxtiga bog‘langanini isbotlaydi.
-6. Aktiv siyosati ruxsat bergandagina himoyani olib tashlang. `Unshield` ochiq miqdor va oluvchi hisobni oshkor qiladi, xususiy nota nullifikatorini sarflaydi va xususiy qaytim majburiyatlarini yaratishi mumkin.
-7. Tiplashtirilgan so‘rovlar va Torii yo‘nalishlari orqali maxfiy hodisalar, isbot yozuvlari, nullifikator holati hamda anonim eskrou yozuvlarini o‘qib tekshiring.
+Zaxira bo‘sh holda boshlanadi, shuning uchun jamg‘arma hech qachon kiritilgan depozitdan ko‘p to‘lay olmaydi.
 
-## CLI misollari {#cli-examples}
+Jamg‘arma yaratish uchun `CanEnactGovernance` ruxsati kerak. Ko‘rsatmalar: `BootstrapPrivacyOrchardPoolV1`, `BootstrapPrivacyIronwoodPoolV1`, `BootstrapPrivacyPgcAccountsV1`, qolgan uchta protokol uchun esa `BootstrapPrivacyProofManagedPoolV1`.
 
-ZK CLI buyruqlari operator va sinov jarayonlari uchun mo‘ljallangan. Ishlab chiqarish hamyonlari hosil bo‘lgan ko‘rsatmalarni yuborishdan oldin majburiyatlar, shifrlangan foydali yuklar va isbotlarni hamyon/isbotlovchi kutubxonasi yordamida yaratishi kerak.
+`SubmitPrivacyProofV1` hech qanday balansni o‘zgartirmaydigan isbotlarni ham yetkazadi: diapazon isbotlari, polinomial kommitmentlar va anonim guvohnomalarni taqdim etish.
 
-Gibrid ZK imkoniyatiga ega aktivni ro‘yxatdan o‘tkazing:
+### Nimalar ochiq qoladi {#what-stays-public}
+
+Maxfiy jamg‘armadagi har bir tranzaksiya uchun quyidagi ma’lumotlar reyestrda turadi:
+
+- tranzaksiyani imzolab yuboradigan hisob va uning tarmoq komissiyasi
+- protokol, jamg‘arma va aktiv ta’rifi
+- tranzaksiya vaqti va u isbotlangan jamg‘arma ildizi
+- kirishlar va chiqishlar soni hamda protokol ishlatadigan bo‘lsa, nullifikatorlar, yangi yozuvlar kommitmentlari va shifrlangan yozuvlar
+- depozit yoki yechib olishning summasi va yo‘nalishi hamda zaxira balansi
+
+Ba’zi protokollar ko‘proq ma’lumot e’lon qiladi:
+
+- Private-note, FCMP++ va PQ-MASP jamg‘armalari har bir shifrlangan yozuv bilan birga oluvchi kalitini e’lon qiladi. Kalitdan qayta foydalangan oluvchi o‘sha to‘lovlarni bir-biriga bog‘lab qo‘yadi.
+- PQ-MASP avtorizatsiya kalitining dayjestini e’lon qiladi. Bu kalitdan qayta foydalanish u bilan qilingan sarflarni bir-biriga bog‘lab qo‘yadi.
+- PGC nomzod hisoblarning butun to‘plamini va oluvchilar sonini e’lon qiladi. Yuboruvchi va oluvchilar faqat shu hisoblar orasida yashirin bo‘ladi.
+
+Reyestrni o‘qiy oladigan har kim, jumladan validatorlar va auditorlar ham, bu ma’lumotlarni ko‘radi. Bitta hisobdan bir nechta tranzaksiya yuborish ularni bir-biriga bog‘lab qo‘yadi, bir-biriga mos depozit va yechib olish summalari ham shunday qiladi. Protokollar tarmoq trafigini yashirmaydi: so‘rovni qabul qilgan tugun uning qayerdan kelganini baribir kuzatishi mumkin.
+
+### Tugun nimani qo‘llab-quvvatlashini tekshirish {#check-what-a-node-supports}
+
+`GET /v1/privacy/capabilities` ishlayotgan yig‘madagi aniq protokollarni qaytaradi va har birini sababi bilan birga mavjud yoki mavjud emas deb belgilaydi. So‘rovni hisob imzolagan bo‘lishi kerak. `Available` kompilyatsiya qilingan tekshiruvchini tavsiflaydi. U jamg‘arma mavjudligini ham, protokol auditdan o‘tganini ham ko‘rsatmaydi.
+
+SDK metodlari:
+
+| SDK | Metod |
+| ---------- | ----------------------------------------- |
+| Rust | `get_privacy_capabilities` |
+| Python | `ToriiClient.privacy_capabilities_v1` |
+| JavaScript | `getPrivacyExact12CapabilityManifestV1` |
+| Swift | `getPrivacyExact12CapabilityManifestV1` |
+| Kotlin | `HttpClientTransport.getPrivacyCapabilities` |
+
+Ma’lumotlar makonlari o‘rtasidagi maxfiy hisob-kitob uchun [atomik maxfiy hisob-kitob](/uz/get-started/atomic-private-settlement) sahifasiga qarang.
+
+## Hamyon isbotlari {#wallet-proofs}
+
+SDK to‘plamlarida maxfiy yozuvlar uchun alohida mahalliy isbotlovchi ham bor. Ma’lumotlar modelida `Shield`, `ZkTransfer` yoki `Unshield` ko‘rsatmasi yo‘q, shuning uchun bu isbotlar reyestrni o‘zgartirishga ruxsat bermaydi. Aktiv ta’riflarida maxfiylik siyosati rejimi (`TransparentOnly`, `Convertible` yoki `ShieldedOnly`) bo‘lishi mumkin, lekin hech bir ko‘rsatma shu rejim asosida yozuvlarni yaratmaydi yoki sarflamaydi.
+
+`iroha_core_zk::confidential::ConfidentialProver` ni tiplangan `NetworkId`, `AssetDefinitionId` va egalik qilinadigan `Zeroizing<[u8; 32]>` sarflash kaliti bilan yarating. Bir yoki ikkita haqiqiy yozuv ochilishini `prove_transfer` yoki `prove_unshield` ga ko‘chiring (move).
+
+`ConfidentialTree::Paths` ni autentifikatsiyalangan ildiz va har bir haqiqiy kirish uchun aynan bitta a’zolik yo‘li bilan ishlating. Soxta yozuv yoki yo‘l kerak emas. Yo‘l yo‘nalishlari kirish bargining indeksiga mos kelishi shart.
+
+`prove_unshield` uchun `None` to‘liq qaytarib olishni tanlaydi; `Some(change)` esa aniq maxfiy qoldiqni beradi. Isbotlovchi kanonik isbot sxemalari va kalitlarni tanlaydi hamda isbotni mahalliy tekshiradi. Sarflash kaliti va egalik qilinadigan ochilishlar obyekt yo‘q qilinganda (drop) xotiradan tozalanadi. Muvaffaqiyatsizliklarni `ConfidentialProverError` orqali qayta ishlang.
+
+JavaScript uchun mahalliy isbotlarni `ConfidentialProver`, `proveTransfer()` va `proveRedemption()` yordamida yaratadigan [SDK hamyon misoliga](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/README.md#native-privacy-bridge) qarang.
+
+Python uchun [hamyon misoliga](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/examples/confidential_redemption.py) qarang: `ConfidentialProver` tranzaksiya yubormasdan mahalliy isbotlar yaratish uchun `prove_transfer` va `prove_unshield` metodlarini beradi.
+
+Isbotlashdan oldin maxfiy qaytim yozuvining ochilish ma’lumotlarini xavfsiz saqlang. Uning yangi barg indeksini autentifikatsiyalagandan keyin saqlangan ochilishni qayta tuzing va quyidagi yordamchi funksiyalardan birini ishlating: `ConfidentialUnshieldOutputV3::into_input` (Rust), `ConfidentialChange.to_input` (Python), `ConfidentialChange.asInput` (Swift), `ConfidentialChangeNote.toInput` (Kotlin), `ConfidentialChangeNote.ToInput` ([C#](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/csharp/README.md#local-confidential-wallet-proofs)), `confidentialChangeToInput` (JavaScript). Ular hamyonning standart diversifikatoridan foydalanadi; u sarflangan kirishning diversifikatoridan farq qilishi mumkin.
+
+## Mahalliy misol {#local-example}
+
+Misolni implementatsiya repozitoriysidan ishga tushiring. U operatsion tizimning tasodifiylik manbasidan foydalanadi va tranzaksiya yubormasdan mahalliy isbot yaratadi:
 
 ```bash
-iroha app zk register-asset \
-  --asset <asset-definition-id> \
-  --allow-shield true \
-  --allow-unshield true \
-  --vk-transfer halo2/ipa:vk_transfer \
-  --vk-unshield halo2/ipa:vk_unshield \
-  --vk-shield halo2/ipa:vk_shield
+cargo run -p iroha_core_zk --example confidential_redemption
 ```
 
-Himoyalangan nota uchun versiyalangan shifrlangan foydali yuk konvertini yarating:
+## Maxfiylik chegaralari {#privacy-limits}
 
-```bash
-iroha app zk envelope \
-  --ephemeral-pubkey 0101010101010101010101010101010101010101010101010101010101010101 \
-  --nonce-hex 020202020202020202020202020202020202020202020202 \
-  --ciphertext-b64 AQIDBA== \
-  --print-json \
-  --output note-envelope.bin
-```
+Bu bo‘lim mahalliy hamyon isbotlariga tegishli. Kirish kommitmentlari ochiq bo‘lib, sarfni u ishlatgan yozuvlar bilan bog‘laydi. Isbotlar yozuv summalari, nonce qiymatlari, sarflash kalitlari va Merkle yo‘llarini yashiradi; ochiq qaytarib olish summalari esa ko‘rinib turadi. Ular tranzaksiyalarni bir-biriga bog‘lab bo‘lmasligini ham, hisob yoki tarmoq anonimligini ham ta’minlamaydi.
 
-CLI aktiv siyosati, tekshirish kalitlari metama’lumotlari va shifrlangan nota konvertini tayyorlaydi. Unda `shield` yoki `unshield` tranzaksiya quyi buyruqlari yo‘q. Bu ko‘rsatmalarni SDK yordamida tuzing va odatdagi narxi aniqlangan, imzolangan tranzaksiyalar sifatida yuboring.
-
-Himoyani olib tashlash isbot ilovasi quyidagi ko‘rinishga ega:
-
-```bash
-cat > unshield-proof.json <<'JSON'
-{
-  "backend": "halo2/ipa",
-  "proof_b64": "BASE64_PROOF_BYTES",
-  "vk_ref": {
-    "backend": "halo2/ipa",
-    "name": "vk_unshield"
-  }
-}
-JSON
-```
-
-## SDK misoli {#sdk-example}
-
-Aniq isbot baytlari sozlangan isbot ichki tizimida yaratiladi. Tranzaksiya foydali yuki faqat ochiq kirishlar va isbot ilovasini o‘z ichiga olishi kerak:
-
-```rust
-use iroha_data_model::{
-    isi::zk::{Unshield, ZkTransfer},
-    prelude::{AccountId, AssetDefinitionId, InstructionBox},
-    proof::{ProofAttachment, ProofBox, VerifyingKeyId},
-};
-
-fn transfer_instruction(
-    asset: AssetDefinitionId,
-    input_nullifier: [u8; 32],
-    output_commitment: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_transfer");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    ZkTransfer::new(
-        asset,
-        vec![input_nullifier],
-        vec![output_commitment],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-
-fn unshield_instruction(
-    asset: AssetDefinitionId,
-    recipient: AccountId,
-    amount: u128,
-    input_nullifier: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_unshield");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    Unshield::new(
-        asset,
-        recipient,
-        amount,
-        vec![input_nullifier],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-```
-
-## Anonim aktiv eskrousi {#anonymous-asset-escrow}
-
-Anonim aktiv eskrousi eskrouga qo‘yilgan qiymat uchun ayni himoyalangan o‘tkazma mexanizmidan foydalanadi. Tomonlar va eskrou holati eskrou yozuvida baribir qayd etiladi, ammo mablag‘ kiritish, chiqarish, bekor qilish va nizoni hal qilish bosqichlarida himoyalangan nullifikatorlar hamda chiqish majburiyatlari ishlatiladi.
-
-Eskrou ISI ko‘rsatmalarining ishlashi va misollari haqida batafsil ma’lumot uchun [Mahalliy aktiv eskrousi](/uz/blockchain/escrow.md#anonymous-escrow) bo‘limiga qarang.
-
-Hayot davri quyidagicha:
-
-1. `OpenAnonymousAssetEscrow` himoyalangan moliyalashtirish notalarini sarflaydi va bitta eskrou majburiyatini yaratadi.
-2. `AcceptAnonymousAssetEscrow` xaridorni qayd etadi.
-3. `MarkAnonymousEscrowPaymentSent` xaridor to‘lovni zanjirdan tashqarida yuborganini qayd etadi.
-4. `ReleaseAnonymousAssetEscrow` eskrou majburiyatini xaridorning chiqish majburiyatlariga sarflaydi.
-5. To‘lov yuborilgani belgilanmagan bo‘lsa, `CancelAnonymousAssetEscrow` eskrou majburiyatini sotuvchining chiqish majburiyatlariga qaytaradi.
-6. `OpenAnonymousEscrowDispute` va `ResolveAnonymousEscrowDispute` dalil xeshlari hamda nizoni hal qiluvchi nazoratidagi taqsimot yordamida bahsli eskroularni boshqaradi.
-
-[So‘rovlar](/uz/reference/queries.md#escrow-and-proof-records) bo‘limida keltirilgan anonim eskrou so‘rovlari orqali eskrou yozuvlari va holatlarini tekshiring.
-
-## Matematika {#math}
-
-Quyidagi belgilashlar maxfiy aktiv oqimini tasvirlaydi. Amalga oshirish aktiv siyosati va tekshiruvchilar reyestrida ko‘rsatilgan faol sxema hamda parametr identifikatorlaridan foydalanadi. Shu sababli mijozlar majburiyatlar, nullifikatorlar va isbot baytlarini hamyon/isbotlovchi yaratadigan shaffof bo‘lmagan natijalar deb qabul qilishi kerak.
-
-Himoyalangan notani quyidagicha ifodalash mumkin:
-
-$$
-n = (\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-Bu yerda `owner` oluvchining ko‘rish yoki sarflash ma’lumotidan hosil qilinadi, `rho` esa nota tasodifiyligidir.
-
-Nota majburiyati qiymatni yashiruvchi majburiyatdir:
-
-$$
-C = \mathsf{Commit}(\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-Joriy maxfiy o‘tkazma sxemalarining ochiq kirishlari nota majburiyatlari, nullifikatorlar, Merkle ildizi, aktiv tegi va zanjir tegini o‘z ichiga oladi. Sxema quyidagi ko‘rinishdagi majburiyat munosabatini ta’minlaydi:
-
-$$
-C = H_c(\mathsf{amount}, \rho, \mathsf{owner\_tag}, \mathsf{asset\_tag})
-$$
-
-Nota sarflanganda hamyon nullifikatorni hosil qiladi:
-
-$$
-N = H_n(\mathsf{spend\_key}, \rho, \mathsf{asset\_tag}, \mathsf{chain\_tag})
-$$
-
-`N` ommaviy. U notani oshkor qilmaydi, lekin bu nota va zanjir uchun barqaror, shuning uchun Iroha bir xil bekor qiluvchi bilan ikkinchi sarfni rad qilishi mumkin.
-
-Majburiyatlar daraxti nota mavjudligini isbotlaydi. Hamyon `C_i` majburiyatini sarflasa, isbot `C_i` dan yaqindagi ochiq ildizgacha bo‘lgan maxfiy Merkle yo‘lini o‘z ichiga oladi:
-
-$$
-\mathsf{MerkleRoot}(C_i, \mathsf{path}) = R
-$$
-
-Himoyalangan manzildan boshqa himoyalangan manzilga o‘tkazmada isbot qiymatning saqlanishini ham ta’minlaydi:
-
-$$
-\sum \mathsf{inputs} = \sum \mathsf{outputs}
-$$
-
-Himoyani olib tashlashda ochiq miqdor ham hisobga olinadi:
-
-$$
-\sum \mathsf{inputs} = \mathsf{public\_amount} + \sum \mathsf{private\_change}
-$$
-
-Yuborilgan isbotni quyidagicha umumlashtirish mumkin:
-
-$$
-\mathsf{Verify}(\mathsf{vk}, \mathsf{public\_inputs}, \pi) = \mathsf{true}
-$$
-
-`public_inputs` tarkibiga majburiyatlar, nullifikatorlar, ildiz, aktiv tegi, zanjir tegi va himoyasi olib tashlanadigan har qanday ochiq miqdor kiradi. Guvoh nota miqdorlari, tasodifiylik, sarflash materiali va Merkle yo‘llarini o‘z ichiga oladi. Validatorlar isbotni tekshiradi, so‘ng chiqish majburiyatlarini qo‘shib va kirish nullifikatorlarini sarflangan deb belgilab reyestr holatini o‘zgartiradi.
-
-## Qaysi ma’lumotlar ochiq {#what-is-public}
-
-Anonim tranzaksiyalar kuzatiladigan barcha ma’lumotlarni maxfiy qilmaydi. Quyidagilar baribir ochiq bo‘lishi mumkin:
-
-- tranzaksiya xeshi, blok balandligi va tartibi;
-- ilova maxfiy kirish nuqtasi yoki retranslyator andozasidan foydalanmasa, tranzaksiyani yuboruvchi vakolat;
-- ishlatilayotgan aktiv ta’rifi;
-- nullifikatorlar va chiqish majburiyatlari;
-- isbot xeshlari, tekshirish kalitlariga havolalar va ixtiyoriy konvert xeshlari;
-- `Unshield` uchun ochiq miqdor va oluvchi hisob;
-- anonim eskrou sotuvchisi, xaridori, holati, vaqt tamg‘alari va dalil xeshlari.
-
-Ilovalarni shunday loyihalangki, bu ochiq metama’lumotlar siz himoya qilmoqchi bo‘lgan biznes munosabatlarini oshkor etmasin.
-
-## Tegishli ma’lumotnomalar {#related-reference}
-
-- [`AssetConfidentialPolicy`](/uz/reference/data-model-schema.md)
-- [`ConfidentialEvent`](/uz/reference/data-model-schema.md)
-- [`ProofAttachment`](/uz/reference/data-model-schema.md)
-- [`SignedTransaction.attachments`](/uz/reference/data-model-schema.md)
-- [Eskrou va isbot so‘rovlari](/uz/reference/queries.md#escrow-and-proof-records)
+Ilova o‘z avtorizatsiyasi va holat tekshiruvlariga ega, protokolning o‘zida amalga oshirilgan reyestr amalidan foydalanishi shart. Mahalliy tekshirilgan isbotning o‘zi sarfni tasdiqlamaydi va reyestr yozuvini yaratmaydi.

@@ -1,23 +1,34 @@
 ---
 translation_locale: uz
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Iroha Binarlar bilan ishlash {#working-with-iroha-binaries}
+# Iroha bajariladigan fayllari bilan ishlash {#working-with-iroha-binaries}
 
-Iroha 3 operator ish jarayoni to'rtta asosiy ikkilik atrofida aylanadi:
+Bu sahifada Iroha dasturlarining har biri nima qilishi, uni qanday yig‘ish va ishga tushirish tushuntiriladi.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) tugun daemonini ishga tushirish uchun
-- `iroha3d_taira` kanonik Taira tasdiqlovchi tugunini ishga tushirish uchun
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) uchun CLI va operator buyruqlari
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) kalitlar, blokcheyn genesis, lokal tarmoqlar va profillar uchun
+Iroha 3 operatorining ish jarayoni to‘rtta asosiy bajariladigan fayl atrofida qurilgan:
 
-## Manbadan yarating {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) — tugun fon xizmatini ishlatish uchun
+- `iroha3d_taira` — Taira validatorining kanonik ishga tushirgichi
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) — CLI va operator buyruqlari uchun
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) — kalitlar, genezis, mahalliy tarmoqlar va profillar uchun
 
-Yuqori oqim ish maydoni ildizidan:
+Repozitoriyda aniq vazifalar uchun vositalar ham bor:
+
+| Bajariladigan fayl | Vazifasi |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama paketlarini](/uz/guide/tutorials/musubi.md) boshqarish |
+| `koto` | Kotodama shartnomalarini kompilyatsiya qilish va sinash hamda muharrirlarda til imkoniyatlarini ta’minlash |
+| `iroha_monitor` | Bir nechta tugunni terminaldan kuzatish |
+| `izanami` | Sinov tugunlari tarmog‘ida [xaos sinovlarini](/uz/guide/advanced/chaos-testing.md) o‘tkazish |
+
+## Manba kodidan yig‘ish {#build-from-source}
+
+Asosiy ish maydonining ildizidan:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Chiqarish binary fayllari shundan so‘ng `target/release/` da mavjud bo‘ladi.
+Shundan keyin reliz bajariladigan fayllari `target/release/` katalogida paydo bo‘ladi.
 
-Buyruq sirtini tekshirish uchun:
+`kagami` va `iroha3d` ni bitta ishchi nusxadan yig‘ing. `kagami localnet up` yonidagi `iroha3d` bajariladigan faylini ishga tushiradi va boshqa manbadan olinganini rad etadi.
+
+Mavjud buyruqlarni ko‘zdan kechirish uchun:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ Buyruq sirtini tekshirish uchun:
 ./target/release/kagami --help
 ```
 
-## To'g'ridan-to'g'ri repozitoriyadan ishga tushiring {#run-directly-from-the-repository}
+## Bevosita repozitoriydan ishga tushirish {#run-directly-from-the-repository}
 
-Agar hech narsani global tarzda o‘rnatishni xohlamasangiz, `cargo run` dan foydalaning:
+Hech narsani butun tizim uchun o‘rnatishni istamasangiz, `cargo run` dan foydalaning:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Rasm {#docker-image}
+## Docker obrazi {#docker-image}
 
-Yuqqori darajadagi ish maydoni `kagami localnet` va `kagami docker` dan foydalangan holda tekshirilgan kodga mos keladigan Docker Compose fayllarini yaratadi. `hyperledger/iroha:dev` tasvir ushbu yaratilgan fayllar bilan ishlatilishi mumkin.
+Asosiy manba kodining ish maydonida ishchi nusxadagi kodga mos Docker Compose fayllarini yaratish uchun `kagami localnet generate` va `kagami docker` ishlatiladi. Obraz Kagami bilan bir xil Git reviziyasidan yig‘ilishi shart. Uni mahalliy teg bilan yig‘ing:
 
-Konteynerda CLI ni ishga tushiring:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI vositasini konteynerda ishga tushirish:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Konteynerda Kagami ni ishga tushiring:
+Kagami vositasini konteynerda ishga tushirish:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Tarmoq peerini ishga tushirish uchun avval localnet va Compose faylini yarating:
+Tugunlarni ishga tushirish uchun avval mahalliy tarmoq va Compose faylini yarating:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Qaysi ikkilikni ishlatishim kerak? {#which-binary-should-i-use}
+`./localnet` ichidagi fayllarda maxfiy kalitlar bor. Tugun kataloglari konteynerda fon xizmatini ishga tushiradigan foydalanuvchi identifikatoriga tegishli bo‘lishi shart. Linux tizimida `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` loyihani to‘g‘ri egalik bilan tayyorlaydi.
 
-- Ochiq Taira tasdiqlovchi relizidan tashqaridagi tugunlarni ishga tushirish yoki boshqarish uchun `iroha3d` dan foydalaning.
-- `iroha3d_taira --sora` dan faqat kanonik Taira tasdiqlovchi tugunini joylashtirishda foydalaning; u Taira zanjiri, saqlash va bajarish muhiti imzolovchisi profilini majburiy qo‘llaydi.
-- `iroha` dan blockchain daftarini so‘rash, tranzaksiyalarni yuborish yoki operator API tugunlarini tekshirish kerak bo‘lganda foydalaning.
-- Kalitlar, boshlang‘ich holat manifestlari, profil to‘plamlari yoki mahalliy tarmoq resurslari kerak bo‘lsa, `kagami` dan foydalaning.
+Konteynerlar kerak bo‘lmasa, `kagami localnet up` to‘rt validatorli tarmoqni bevosita ishga tushiradi va boshqaradi.
+
+## Qaysi bajariladigan fayldan foydalanish kerak {#which-binary-should-i-use}
+
+- Ommaviy Taira validatori relizidan tashqarida tugunlarni ishga tushirish yoki ishlatish uchun `iroha3d` dan foydalaning.
+- `iroha3d_taira --sora` dan faqat kanonik Taira validatorini joylashtirishda foydalaning; u Taira tarmog‘ining zanjir, saqlash va ish vaqtidagi imzolovchi profilini majburiy qo‘llaydi. U faqat Unix tizimlarida ishlaydi.
+- Reyestrga so‘rov yuborish, tranzaksiyalarni yuborish yoki operator so‘nggi nuqtalarini ko‘rib chiqish kerak bo‘lganda `iroha` dan foydalaning.
+- Kalitlar, genezis manifestlari, profil to‘plamlari yoki mahalliy tarmoq fayllari kerak bo‘lganda `kagami` dan foydalaning.

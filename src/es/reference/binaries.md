@@ -1,23 +1,34 @@
 ---
 translation_locale: es
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Trabajando con los binarios Iroha {#working-with-iroha-binaries}
+# Trabajar con los binarios de Iroha {#working-with-iroha-binaries}
 
-El flujo de trabajo del operador Iroha 3 gira en torno a cuatro binarios principales:
+En esta página se explica qué hace cada programa de Iroha y cómo compilarlo y ejecutarlo.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) para ejecutar un demonio de pares de red
-- `iroha3d_taira` para el lanzador de validador canónico Taira
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) para CLI y comandos del operador
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) para claves, génesis de blockchain, redes locales y perfiles
+El trabajo de un operador de Iroha 3 gira en torno a cuatro binarios principales:
 
-## Construir desde la fuente {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) para ejecutar el daemon de un nodo
+- `iroha3d_taira` como lanzador canónico de validadores de Taira
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) para la CLI y los comandos de operador
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) para claves, génesis, redes locales y perfiles
 
-Desde la raíz del espacio de trabajo ascendente:
+El repositorio también contiene herramientas para tareas específicas:
+
+| Binario | Propósito |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | Gestionar [paquetes de Kotodama](/es/guide/tutorials/musubi.md) |
+| `koto` | Compilar y probar contratos de Kotodama, y ofrecer compatibilidad del lenguaje en editores |
+| `iroha_monitor` | Observar varios nodos desde una terminal |
+| `izanami` | Ejecutar [pruebas de caos](/es/guide/advanced/chaos-testing.md) en una red de nodos de prueba |
+
+## Compilar desde el código fuente {#build-from-source}
+
+Desde la raíz del espacio de trabajo original:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Los binarios de la versión lanzada están entonces disponibles en `target/release/`.
+Los binarios de versión quedan entonces disponibles en `target/release/`.
 
-Para inspeccionar la superficie de comando:
+Compila `kagami` e `iroha3d` desde la misma copia de trabajo. `kagami localnet up` ejecuta el binario `iroha3d` que está junto a él y rechaza uno de un código fuente distinto.
+
+Para examinar los comandos disponibles:
 
 ```bash
 ./target/release/iroha3d --help
@@ -39,42 +52,50 @@ Para inspeccionar la superficie de comando:
 
 ## Ejecutar directamente desde el repositorio {#run-directly-from-the-repository}
 
-Si no quieres instalar nada de manera global, usa `cargo run`:
+Si no quieres instalar nada de forma global, usa `cargo run`:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Imagen {#docker-image}
+## Imagen de Docker {#docker-image}
 
-El espacio de trabajo ascendente utiliza `kagami localnet` y `kagami docker` para generar archivos Docker Compose que coincidan con el código extraído. La imagen `hyperledger/iroha:dev` se puede usar con esos archivos generados.
+El espacio de trabajo original usa `kagami localnet generate` y `kagami docker` para generar archivos de Docker Compose que corresponden al código de la copia de trabajo. La imagen debe compilarse desde la misma revisión de Git que Kagami. Compila una con una etiqueta local:
 
-Ejecute el CLI en un contenedor:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+Ejecuta la CLI en un contenedor:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Ejecute Kagami en un contenedor:
+Ejecuta Kagami en un contenedor:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Para el inicio del par de red, primero genere una red local y un archivo Compose:
+Para iniciar los nodos, genera primero una red local y un archivo de Compose:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
+Los archivos de `./localnet` contienen claves privadas. El ID de usuario que ejecuta el daemon en el contenedor debe ser propietario de los directorios de los nodos. En Linux, `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` prepara un proyecto con los propietarios correctos.
+
+Si no necesitas contenedores, `kagami localnet up` inicia y administra directamente una red de cuatro validadores.
+
 ## ¿Qué binario debo usar? {#which-binary-should-i-use}
 
-- Use `iroha3d` cuando esté iniciando u operando pares de red fuera de la versión pública del validador Taira.
-- Use `iroha3d_taira --sora` solo para un despliegue canónico de un validador de Taira; aplica el perfil de cadena, almacenamiento y firmante del entorno de ejecución de Taira.
-- Use `iroha` cuando necesite consultar el libro mayor de la blockchain, enviar transacciones o inspeccionar los endpoints de operador API.
-- Usa `kagami` cuando necesites claves, manifiestos técnicos de génesis de blockchain, paquetes de perfil o activos de la red local.
+- Usa `iroha3d` cuando inicies u operes nodos fuera de la versión publicada para los validadores de la red pública Taira.
+- Usa `iroha3d_taira --sora` solo para un despliegue canónico de validador de Taira; impone el perfil de cadena, almacenamiento y firmante del entorno de ejecución de Taira. Solo funciona en sistemas Unix.
+- Usa `iroha` cuando necesites consultar el libro mayor, enviar transacciones o examinar los endpoints de operador.
+- Usa `kagami` cuando necesites claves, manifiestos de génesis, paquetes de perfiles o recursos para una red local.

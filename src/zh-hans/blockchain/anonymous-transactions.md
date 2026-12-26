@@ -1,248 +1,105 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/anonymous-transactions.md
-translation_source_hash: c5f10d1395e0b7704d29f4a535dd317b2cabe9c838208f76b7b776dd029089c0
+translation_source_hash: 2039ee0429d6b59537fc90b4208ad9ff9bf9a813d9fffc2a409466adced8b455
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # 匿名交易 {#anonymous-transactions}
 
-Iroha 中的匿名交易由机密资产操作构成。钱包不会把公开金额的账户间转账写入链上，而是先将价值转入隐私账本，再借助零知识证明花费不透明票据。
+Iroha 可以通过隐私池使支付明细不出现在公开账本上。池中保存的是加密票据，而不是账户余额，并且每次转移都带有零知识证明，证明隐藏的票据收支平衡。本页介绍有哪些池、每个池隐藏哪些内容，以及哪些内容仍然公开。
 
-公开账本仍会记录机密操作已经发生。它会记录承诺、作废标识符、证明哈希和事件，但不会记录隐私账本内部转移的票据所有者、接收者或金额。普通交易封装仍可能暴露提交账户，因此此处的“匿名”指匿名的资产流转，并不意味着自动获得网络层或账户层的匿名性。
+::: warning 尚未达到生产使用标准
+只有在网络的治理机制创建池之后，该网络上才会存在池。下列协议已在节点中实现，但某个构建中提供了协议，并不等于通过了安全审计，也不表示某个部署已经就绪。不要据此将它们用于真实价值。
+:::
 
-## 核心构件 {#building-blocks}
+## 隐私池 {#private-pools}
 
-|概念|账本中的表示|
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-|隐私票据|钱包保存的私有记录，其中包含资产、金额、所有者数据和随机性。|
-|承诺|一个 32 字节的公开值，它对票据做出承诺，却不泄露票据字段。|
-|作废标识符|花费票据时派生的 32 字节公开值。Iroha 会拒绝重复的作废标识符，以防止双重花费。|
-|Merkle 根|资产承诺树的一个较新根。证明以它来证明被花费的票据确实存在。|
-|证明附件|一个 `ProofAttachment`，包含证明字节，以及验证密钥引用或内联验证密钥。|
-|机密事件|例如 `ConfidentialEvent::Shielded`、`Transferred` 或 `Unshielded` 的账本事件。|
+钱包在本地生成转移证明，并通过 `SubmitPrivacyProofV1` 提交。节点为指定的协议选择已编译的验证器，应用治理机制已提交的限制，检查证明，然后更新池：记录已花费票据的作废符，并追加新的票据承诺。作废符是一次性标记，可以防止票据被花费两次，同时不会透露是哪一张票据。
 
-主要指令如下：
+| 协议标识符 | 价值进出方式 | 设计上隐藏的内容 |
+| ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
+| `orchard-halo2-actions-v1` | 通过池的储备公开存入和提取 | 池内的金额、发送方和接收方 |
+| `iroha-ivm-private-note-stark-v1` | 通过池的储备公开存入和提取 | 池内的金额、发送方和接收方 |
+| `monero-fcmp-plus-plus-v1` | 无。治理机制在创建时设定票据 | 发送方 |
+| `pq-masp-stark-v1` | 无。治理机制在创建时设定票据 | 金额、发送方和接收方 |
+| `anonymous-pgc-k-out-of-n-v1` | 无。治理机制在创建时设定加密账户 | 已公布账户集合内的发送方和接收方 |
 
-- `RegisterZkAsset`：将资产注册为支持 ZK，并绑定转移、转入隐私账本和转出隐私账本所需的验证密钥。
-- `Shield`：从公开余额中扣款，并追加一个隐私票据承诺。
-- `ZkTransfer`：花费隐私票据，并生成新的隐私票据承诺。
-- `Unshield`：花费隐私票据，并把金额记入公开账户余额。
-- `ScheduleConfidentialPolicyTransition` 和 `CancelConfidentialPolicyTransition`：通过治理变更资产的机密策略。
+`ironwood-halo2-actions-v1` 是另一个 Orchard 类型的池。它使用自己的指令 `SubmitPrivacyIronwoodProofV1`，并且在受治理且所有验证节点都支持的运行时升级将其启用之前，处于未激活状态。
 
-资产定义还包含一个 [`AssetConfidentialPolicy`](/zh-hans/reference/data-model-schema.md)。策略模式决定哪些流程有效：
+带有储备的池通过三种方式转移价值：
 
-|模式|含义|
-| ----------------- | ---------------------------------------------------------------- |
-|`TransparentOnly`|只接受普通的公开余额和转账。|
-|`Convertible`|用户可以在公开余额与隐私票据之间转移价值。|
-|`ShieldedOnly`|资产发行和转移必须始终留在隐私账本中。|
+1. **存入**：提交交易的账户将一定金额的普通资产存入储备，并收到私密票据。金额是公开的。
+2. **隐私转移**：在池内花费和创建票据。不公布任何金额。
+3. **提取**：花费票据，并由储备向提交交易的账户付款。金额是公开的。
 
-## 使用流程 {#how-to-use-them}
+储备最初为空，因此池付出的金额绝不会超过存入的金额。
 
-1. 在验证节点上启用机密功能。所有验证节点必须就验证后端、活动验证密钥、Poseidon/Pedersen 参数 IDs 和机密规则版本达成一致。节点会拒绝机密功能摘要不匹配的对等节点或区块。
-2. 发布或注册电路所用的验证密钥和参数集。钱包和运营方应当通过 `VerifyingKeyId` 引用密钥，例如 `halo2/ipa:vk_transfer`。
-3. 使用 `RegisterZkAsset` 将资产注册为支持 ZK，或者安排从 `TransparentOnly` 转换到 `Convertible` 或 `ShieldedOnly` 的策略变更。
-4. 使用 `Shield` 将公开资金转入隐私账本。钱包在提交交易之前，会为接收者创建票据承诺和加密载荷。
-5. 使用 `ZkTransfer` 进行私密转移。钱包生成证明，证明它拥有输入票据、输入与输出的价值平衡，且每张已花费票据都锚定在较新的承诺树中。
-6. 仅在资产策略允许时使用 `Unshield`。`Unshield` 会公开金额和接收账户，花费私有票据的作废标识符，并且可以生成私有找零输出。
-7. 通过类型化查询和 Torii 端点读取机密事件、证明记录、作废标识符状态和匿名托管记录，以完成审计。
+创建池需要 `CanEnactGovernance` 权限。相关指令是 `BootstrapPrivacyOrchardPoolV1`、`BootstrapPrivacyIronwoodPoolV1`、`BootstrapPrivacyPgcAccountsV1`，以及用于其他三个协议的 `BootstrapPrivacyProofManagedPoolV1`。
 
-## CLI 示例 {#cli-examples}
+`SubmitPrivacyProofV1` 还可以携带不改变任何余额的证明：范围证明、多项式承诺和匿名凭据出示。
 
-ZK CLI 命令主要用于运营和测试流程。生产钱包应在提交相应指令之前，使用钱包/证明器库生成承诺、加密载荷和证明。
+### 哪些内容仍然公开 {#what-stays-public}
 
-注册一个支持 ZK 的混合资产：
+对于每笔隐私池交易，账本上都会记录以下事实：
+
+- 签署并提交交易的账户及其网络费用
+- 协议、池和资产定义
+- 交易的时间，以及生成证明时所依据的池根
+- 输入和输出的数量，以及协议使用时的作废符、新票据承诺和加密票据
+- 存入或提取的金额和方向，以及储备余额
+
+某些协议会公布更多内容：
+
+- 私密票据池、FCMP++ 池和 PQ-MASP 池会随每张加密票据公布一个接收方密钥。重复使用密钥的接收方会使这些付款相互关联。
+- PQ-MASP 会公布授权密钥的摘要。重复使用该密钥会使用它进行的各次花费相互关联。
+- PGC 会公布完整的候选账户集合和接收方数量。发送方和接收方仅隐藏在这些账户之中。
+
+每个能读取账本的人都可以看到这些事实，包括验证节点和审计方。从同一个账户提交多笔交易会使它们相互关联，金额相同的存入和提取也是如此。这些协议不隐藏网络流量：接受请求的节点仍然可以观察到请求的来源。
+
+### 检查节点支持的内容 {#check-what-a-node-supports}
+
+`GET /v1/privacy/capabilities` 返回正在运行的构建中的确切协议，并将每个协议标记为可用或不可用，同时给出原因。该请求必须由账户签名。`Available` 描述的是已编译的验证器，并不表示存在相应的池，也不表示该协议已经过审计。
+
+SDK 方法：
+
+| SDK | 方法 |
+| ---------- | ----------------------------------------- |
+| Rust | `get_privacy_capabilities` |
+| Python | `ToriiClient.privacy_capabilities_v1` |
+| JavaScript | `getPrivacyExact12CapabilityManifestV1` |
+| Swift | `getPrivacyExact12CapabilityManifestV1` |
+| Kotlin | `HttpClientTransport.getPrivacyCapabilities` |
+
+关于数据空间之间的隐私结算，参见[原子隐私结算](/zh-hans/get-started/atomic-private-settlement)。
+
+## 钱包证明 {#wallet-proofs}
+
+SDK 还包含一个独立的本地证明器，用于机密票据。数据模型中没有 `Shield`、`ZkTransfer` 或 `Unshield` 指令，因此这些证明不会授权账本变更。资产定义可以带有机密策略模式（`TransparentOnly`、`Convertible` 或 `ShieldedOnly`），但没有任何指令会在该模式下创建或花费票据。
+
+使用带类型的 `NetworkId`、`AssetDefinitionId` 和自有的 `Zeroizing<[u8; 32]>` 花费密钥创建 `iroha_core_zk::confidential::ConfidentialProver`。将一个或两个真实的票据承诺打开值移入 `prove_transfer` 或 `prove_unshield`。
+
+使用 `ConfidentialTree::Paths` 时，提供一个经过认证的根，并为每个实际输入恰好提供一条成员路径。不需要虚设的票据或路径。路径方向必须与输入的叶子索引匹配。
+
+对于 `prove_unshield`，`None` 表示全额赎回；`Some(change)` 提供确切的私密剩余金额。证明器会选择规范的电路和密钥，并在本地验证证明。花费密钥和自有的承诺打开值会在释放时清除。通过 `ConfidentialProverError` 处理失败。
+
+对于 JavaScript，参见 [SDK 钱包示例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/README.md#native-privacy-bridge)，其中使用 `ConfidentialProver`、`proveTransfer()` 和 `proveRedemption()` 创建本地证明。
+
+对于 Python，参见[钱包示例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/examples/confidential_redemption.py)：`ConfidentialProver` 提供 `prove_transfer` 和 `prove_unshield`，用于生成本地证明而不提交交易。
+
+在生成证明之前，安全地保存私密找零的承诺打开值。在验证其新叶子索引的真实性之后，重建已保存的打开值，并使用以下辅助函数之一：`ConfidentialUnshieldOutputV3::into_input`（Rust）、`ConfidentialChange.to_input`（Python）、`ConfidentialChange.asInput`（Swift）、`ConfidentialChangeNote.toInput`（Kotlin）、`ConfidentialChangeNote.ToInput`（[C#](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/csharp/README.md#local-confidential-wallet-proofs)）、`confidentialChangeToInput`（JavaScript）。它们使用钱包的默认分散符，该分散符可能与已消耗输入的分散符不同。
+
+## 本地示例 {#local-example}
+
+从实现仓库运行该示例。它使用操作系统提供的随机数，并创建本地证明而不提交交易：
 
 ```bash
-iroha app zk register-asset \
-  --asset <asset-definition-id> \
-  --allow-shield true \
-  --allow-unshield true \
-  --vk-transfer halo2/ipa:vk_transfer \
-  --vk-unshield halo2/ipa:vk_unshield \
-  --vk-shield halo2/ipa:vk_shield
+cargo run -p iroha_core_zk --example confidential_redemption
 ```
 
-为隐私票据构建带版本的加密载荷封装：
+## 隐私限制 {#privacy-limits}
 
-```bash
-iroha app zk envelope \
-  --ephemeral-pubkey 0101010101010101010101010101010101010101010101010101010101010101 \
-  --nonce-hex 020202020202020202020202020202020202020202020202 \
-  --ciphertext-b64 AQIDBA== \
-  --print-json \
-  --output note-envelope.bin
-```
+本节适用于本地钱包证明。输入承诺是公开的，并会将一次花费与其消耗的票据关联起来。证明会隐藏票据金额、nonce、花费密钥和 Merkle 路径；公开的赎回金额仍然可见。它们不提供交易不可关联性、账户匿名性或网络匿名性。
 
-CLI 会准备资产策略、验证密钥引用和加密票据封装。它不提供 `shield` 或 `unshield` 交易子命令。请使用 SDK 构建这些指令，并将其作为完成费用报价和签名的普通交易提交。
-
-`Unshield` 的证明附件具有以下形式：
-
-```bash
-cat > unshield-proof.json <<'JSON'
-{
-  "backend": "halo2/ipa",
-  "proof_b64": "BASE64_PROOF_BYTES",
-  "vk_ref": {
-    "backend": "halo2/ipa",
-    "name": "vk_unshield"
-  }
-}
-JSON
-```
-
-## SDK 示例 {#sdk-example}
-
-具体的证明字节由配置的证明后端生成。交易载荷只需包含公开输入和证明附件：
-
-```rust
-use iroha_data_model::{
-    isi::zk::{Unshield, ZkTransfer},
-    prelude::{AccountId, AssetDefinitionId, InstructionBox},
-    proof::{ProofAttachment, ProofBox, VerifyingKeyId},
-};
-
-fn transfer_instruction(
-    asset: AssetDefinitionId,
-    input_nullifier: [u8; 32],
-    output_commitment: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_transfer");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    ZkTransfer::new(
-        asset,
-        vec![input_nullifier],
-        vec![output_commitment],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-
-fn unshield_instruction(
-    asset: AssetDefinitionId,
-    recipient: AccountId,
-    amount: u128,
-    input_nullifier: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_unshield");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    Unshield::new(
-        asset,
-        recipient,
-        amount,
-        vec![input_nullifier],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-```
-
-## 匿名资产托管 {#anonymous-asset-escrow}
-
-匿名资产托管使用同样的隐私转移机制处理被托管的价值。托管记录仍会记录各方和托管状态，但资金注入、释放、取消和裁决各阶段都使用隐私作废标识符和输出承诺。
-
-有关托管 ISI 的详细行为和示例，请参阅[原生资产托管](/zh-hans/blockchain/escrow.md#anonymous-escrow)。
-
-生命周期如下：
-
-1. `OpenAnonymousAssetEscrow` 花费用于注资的隐私票据，并创建一个托管承诺。
-2. `AcceptAnonymousAssetEscrow` 记录买方。
-3. `MarkAnonymousEscrowPaymentSent` 记录买方已在链下发送付款。
-4. `ReleaseAnonymousAssetEscrow` 花费托管承诺，并生成给买方的输出承诺。
-5. 如果尚未标记付款，`CancelAnonymousAssetEscrow` 会花费托管承诺，并生成返回给卖方的输出承诺。
-6. `OpenAnonymousEscrowDispute` 和 `ResolveAnonymousEscrowDispute` 用证据哈希以及由裁决方控制的拆分方案处理有争议的托管。
-
-使用[查询](/zh-hans/reference/queries.md#escrow-and-proof-records)中列出的匿名托管查询来检查托管记录和状态。
-
-## 数学原理 {#math}
-
-下面的符号描述机密资产流程。实现使用资产策略和验证器注册表中的活动电路和参数 IDs，因此客户端应将承诺、作废标识符和证明字节视为钱包/证明器输出的不透明数据。
-
-隐私票据可以表示为：
-
-$$
-n = (\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-其中，`owner` 由接收者的查看材料或花费材料派生，`rho` 是票据随机性。
-
-票据承诺是一种隐藏型承诺：
-
-$$
-C = \mathsf{Commit}(\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-对于当前的机密转移电路，公开输入包括票据承诺、作废标识符、Merkle 根、资产标签和链标签。电路会强制执行形如以下的承诺关系：
-
-$$
-C = H_c(\mathsf{amount}, \rho, \mathsf{owner\_tag}, \mathsf{asset\_tag})
-$$
-
-花费票据时，钱包会派生一个作废标识符：
-
-$$
-N = H_n(\mathsf{spend\_key}, \rho, \mathsf{asset\_tag}, \mathsf{chain\_tag})
-$$
-
-`N` 是公开的。它不会泄露票据，但对于该票据和该链而言始终不变，因此 Iroha 可以拒绝再次使用同一作废标识符的花费。
-
-承诺树用来证明票据存在。如果钱包花费承诺 `C_i`，证明中会包含一条从 `C_i` 到较新公开根的私有 Merkle 路径：
-
-$$
-\mathsf{MerkleRoot}(C_i, \mathsf{path}) = R
-$$
-
-对于隐私账本内部的转移，证明还会强制价值守恒：
-
-$$
-\sum \mathsf{inputs} = \sum \mathsf{outputs}
-$$
-
-对于转出隐私账本的操作，等式中会包含公开金额：
-
-$$
-\sum \mathsf{inputs} = \mathsf{public\_amount} + \sum \mathsf{private\_change}
-$$
-
-提交的证明可以概括为：
-
-$$
-\mathsf{Verify}(\mathsf{vk}, \mathsf{public\_inputs}, \pi) = \mathsf{true}
-$$
-
-其中，`public_inputs` 包括承诺、作废标识符、根、资产标签、链标签以及任何公开的转出金额。见证数据包含票据金额、随机性、花费材料和 Merkle 路径。验证节点验证证明后，会通过追加输出承诺并将输入作废标识符标记为已花费来更新账本状态。
-
-## 公开信息 {#what-is-public}
-
-匿名交易不会隐藏所有可观测事实。以下数据仍可能公开：
-
-- 交易哈希、区块高度和顺序
-- 提交交易的授权主体，除非应用程序使用私有入口点或中继器模式
-- 所使用的资产定义
-- 作废标识符和输出承诺
-- 证明哈希、验证密钥引用和可选封装哈希
-- `Unshield` 的公开金额和接收账户
-- 匿名托管的卖方、买方、状态、时间戳和证据哈希
-
-应用设计应确保这些公开元数据不会泄露需要保护的业务关系。
-
-## 相关参考 {#related-reference}
-
-- [`AssetConfidentialPolicy`](/zh-hans/reference/data-model-schema.md)
-- [`ConfidentialEvent`](/zh-hans/reference/data-model-schema.md)
-- [`ProofAttachment`](/zh-hans/reference/data-model-schema.md)
-- [`SignedTransaction.attachments`](/zh-hans/reference/data-model-schema.md)
-- [托管和证明查询](/zh-hans/reference/queries.md#escrow-and-proof-records)
+应用必须使用已实现的、由协议拥有的账本操作，并且该操作有自己的授权检查和状态检查。仅有在本地通过验证的证明，并不能批准花费，也不能创建账本条目。

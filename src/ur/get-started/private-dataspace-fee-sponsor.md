@@ -1,39 +1,45 @@
 ---
 translation_locale: ur
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# نجی ڈیٹا اسپیس کے لئے سپانسر فیس {#sponsor-fees-for-a-private-dataspace}
+# نجی ڈیٹا اسپیس کے لیے فیس اسپانسر کریں {#sponsor-fees-for-a-private-dataspace}
 
-فیس سپانسرنگ صارفین کو XOR کے بغیر نجی ڈیٹا اسپیس ٹرانزیکشنز جمع کرانے کی اجازت دیتی ہے۔ صارف ابھی بھی ٹرانزیکشن پر دستخط کرتا ہے۔ ٹرانسمیشن میٹا ڈیٹا ایک اسپانسر اکاؤنٹ پر پوائنٹس دیتا ہے ، اور رن ٹائم نیٹ ورک فیس کے لئے اسپانسر کے XOR بیلنس کا ڈیبٹ کرتا ہے۔
+فیس کی اسپانسرشپ سے صارفین اپنے پاس XOR رکھے بغیر ٹرانزیکشنز جمع کرا سکتے ہیں۔ ٹرانزیکشن پر دستخط پھر بھی صارف ہی کرتا ہے۔ دستخط شدہ فیس سیکشن میں ایک اسپانسر پروگرام کا نام ہوتا ہے، اور لیجر فیس اس بیلنس سے لیتا ہے جو اسپانسر نے اس پروگرام میں رکھا ہو۔
 
-انضمام میں تین متحرک حصے ہیں:
+اسپانسر پروگرام ایک آن چین ریکارڈ ہے جس کا مالک ایک اکاؤنٹ ہوتا ہے۔ اس میں یہ چیزیں ہوتی ہیں:
 
-1. نوڈ فیس سپانسرشپ کی اجازت دیتا ہے
-2. سپانسر اکاؤنٹ موجود ہے اور اس میں XOR ہے۔
-3. ہر صارف کے پاس `CanUseFeeSponsor` اس سپانسر کے لئے ہے
+1. ایک ریویژن، یعنی قواعد اور خرچ کی حدود کا ایک مقررہ مجموعہ
+2. ایک والٹ، یعنی صرف اسی پروگرام کے لیے الگ رکھا گیا بیلنس
+3. اندراج شدہ صارفین، جن کی فیس اس پروگرام سے ادا ہو سکتی ہے
 
-اس کے بعد، ہر سپانسرڈ صارف ٹرانزیکشن صرف اس میٹا ڈیٹا کی ضرورت ہے:
+کلائنٹ ایک عین پروگرام اور ریویژن منتخب کرتا ہے:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-اس صفحے پر دو عام نمونہ دکھایا گیا ہے:
+اگر اسپانسر ادائیگی نہ کر سکے تو ٹرانزیکشن رد کر دی جاتی ہے۔ لیجر اس کے بجائے صارف سے کبھی فیس نہیں لیتا۔
 
-- مفت صارف لکھتا ہے: سپانسر XOR ادا کرتا ہے اور صارف کچھ بھی نہیں ادا کرتا ہے۔
-- مقامی ٹوکن فیس: صارف سپانسر کو ایپ ٹوکن میں ادا کرتا ہے، اور اسپانسر نیٹ ورک کو XOR میں ادا کرتا ہے۔
+اس صفحے میں دو عام پیٹرن دکھائے گئے ہیں:
 
-پہلے Taira یا ایک نجی ٹیسٹ نیٹ ورک کا استعمال کریں۔ نیا نجی ڈیٹا اسپیس آپریٹر اور گورننس کی تبدیلی ہے؛ یہ کلائنٹ ترتیب کے ذریعہ نہیں بنایا جاتا ہے۔
+- **صارف کے لیے مفت رائٹس**: اسپانسر XOR ادا کرتا ہے اور صارف کچھ ادا نہیں کرتا۔
+- **مقامی ٹوکن میں فیس**: صارف اسپانسر کو ایپ ٹوکن میں ادائیگی کرتا ہے، اور اسپانسر نیٹ ورک کو XOR میں ادائیگی کرتا ہے۔
 
-## مثال کی اقدار {#example-values}
+::: warning اسپانسرشپ صرف گلوبل لیجر پر کام کرتی ہے
+یہ رہنما اس وقت استعمال کریں جب آپ کا ڈیٹا اسپیس کسی عوامی نیٹ ورک کی لین ہو، مثلاً Taira پر ایک `restricted` لین۔ اس کی ٹرانزیکشنز نیٹ ورک کے XOR میں فیس ادا کرتی ہیں۔
 
-مندرجہ ذیل کمانڈوں میں ان جگہ ہولڈر کا استعمال کیا جاتا ہے:
+جو نجی ڈیٹا اسپیس اپنا بنیادی لیجر خود چلاتا ہے، وہ اپنی فیس کی کرنسی خود مقرر کرتا ہے، جو صرف اسی ڈیٹا اسپیس کے اندر موجود ہوتی ہے، اور وہ اسپانسر پروگرامز کو رد کر دیتا ہے۔ اس کے صارفین کے پاس وہی کرنسی ہونی چاہیے۔
+:::
+
+پہلے Taira یا کوئی نجی ٹیسٹ نیٹ ورک استعمال کریں۔ نیا نجی ڈیٹا اسپیس بنانا آپریٹر اور گورننس کی سطح کی تبدیلی ہے؛ یہ کلائنٹ کنفیگریشن سے نہیں بنتا۔
+
+## مثال کی قدریں {#example-values}
+
+نیچے کی کمانڈز میں یہ پلیس ہولڈرز استعمال ہوتے ہیں:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-کینونیکل I105 اکاؤنٹ IDs کا استعمال کریں جب تک کہ آپ کے تعیناتی میں ایک ہی اکاؤنٹس کے لئے فعال اکاؤنٹ عرفی نام نہ ہوں۔
+کینونیکل I105 اکاؤنٹ آئی ڈیز استعمال کریں، سوائے اس کے کہ آپ کی ڈیپلائمنٹ میں انہی اکاؤنٹس کے فعال عرفی نام موجود ہوں۔
 
-## 1۔ ڈیٹا اسپیس تیار کریں۔ {#_1-prepare-the-dataspace}
+## 1. ڈیٹا اسپیس تیار کریں {#_1-prepare-the-dataspace}
 
-[ میں بیان کردہ نجی ڈیٹا اسپیس کیٹلاگ اور روٹنگ کے کام سے شروع کریں SORA Nexus ڈیٹا اسپیسز ](/ur/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) سے رابطہ کریں۔ ایک آپریٹر کا سامنا کرنے والا ٹکڑا اس طرح لگتا ہے:
+نجی ڈیٹا اسپیس کے کیٹلاگ اور روٹنگ کے اس کام سے آغاز کریں جو [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) میں بیان کیا گیا ہے۔ آپریٹر کی کنفیگریشن کا متعلقہ ٹکڑا کچھ یوں ہوتا ہے:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-صارف ٹرانزیکشنز پر جانے سے پہلے، چیک کریں کہ:
+لین یا تو `public` ہوتی ہے یا `restricted`۔ ڈیٹا اسپیس آئی ڈی `manifest_hash` سے اخذ ہوتی ہے۔ روٹنگ کا قاعدہ ایک عین اکاؤنٹ، کسی انسٹرکشن کے نام، یا دونوں سے مطابقت رکھتا ہے۔
 
-- نجی لین `/status` جواب میں ظاہر ہوتا ہے
-- آپ کے نجی آن بورڈنگ فلو کی طرف سے صارف اکاؤنٹس کو قبول کیا جاتا ہے
-- سپانسر اکاؤنٹ موجود ہے
-- XOR فیس اثاثہ اور فیس ڈنک اکاؤنٹ نیٹ ورک پر درست ہیں
+صارفین کی ٹرانزیکشنز کی طرف بڑھنے سے پہلے یہ جانچیں:
 
-## ڈیٹا اسپیس میں اثاثوں کو رجسٹر کریں۔ {#_2-register-assets-in-the-dataspace}
+- نجی لین نوڈ کے `/status` جواب میں نظر آتی ہے
+- صارفین کے اکاؤنٹس آپ کے نجی آن بورڈنگ عمل کے ذریعے قبول کیے جا چکے ہیں
+- اسپانسر اکاؤنٹ موجود ہے
+- نیٹ ورک کی فیس پالیسی میں اسپانسر کا تحویلی اکاؤنٹ درج ہے (مرحلہ 5)
 
-درخواست کی منطق میں ان کو وائرنگ کرنے سے پہلے صارفین کو نجی ڈیٹا اسپیس کے اندر رکھنے والی اثاثہ تعریفیں درج کریں۔ مقامی ٹوکن فیس پیٹرن کے لئے ، ٹیوٹوریل `usage#billing.team` کا استعمال کرتا ہے:
+## 2. ڈیٹا اسپیس میں اثاثے رجسٹر کریں {#_2-register-assets-in-the-dataspace}
+
+جو اثاثے صارفین نجی ڈیٹا اسپیس میں رکھیں گے، ان کی تعریفیں ایپلیکیشن کی منطق میں شامل کرنے سے پہلے رجسٹر کریں۔ مقامی ٹوکن میں فیس والے پیٹرن کے لیے یہ ٹیوٹوریل `usage#billing.team` استعمال کرتا ہے:
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-سب سے پہلے ڈومین اور SNS لیز پر قائم کریں جو اثاثہ ناموں کی جگہ کے مالک ہیں۔ `$BILLING_DOMAIN` کے لئے ایک خفیہ مفت `AliasSetupPlanRequestV1` ارادے بنائیں ، بشمول عددی `team` ڈیٹا اسپیس ID ، کینونیکل مالک ، لیز ٹرم ، اور موجودہ کوٹ گارڈ:
+پہلے وہ ڈومین اور SNS لیز سیٹ اپ کریں جو اثاثے کے نیم اسپیس کے مالک ہیں۔ `$BILLING_DOMAIN` کے لیے خفیہ معلومات سے پاک ایک `AliasSetupPlanRequestV1` انٹینٹ بنائیں، جس میں `team` ڈیٹا اسپیس کی عددی آئی ڈی، کینونیکل مالک، لیز کی مدت، اور موجودہ تخمینے کا گارڈ شامل ہوں:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-اس کے بعد اثاثہ کی تعریف درج کریں۔ کینونیکل `--id` نیٹ ورک کی سطح پر اثاثے کی تعریف ہے ID. عرفی وہ ہے جو ڈویلپرز اور اختتامی صارفین کو ڈیٹا اسپیس کوڈ میں استعمال کرنا چاہئے:
+پھر اثاثے کی تعریف رجسٹر کریں۔ کینونیکل `--id` نیٹ ورک کی سطح پر اثاثے کی تعریف کی آئی ڈی ہے۔ عرفی نام وہ ہے جو ڈیولپرز اور صارفین کو ڈیٹا اسپیس کے کوڈ میں استعمال کرنا چاہیے:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-منٹ یا آن بورڈنگ کے دوران مقامی ٹوکن کو صارف کو منتقل کریں:
+آن بورڈنگ کے دوران صارف کے لیے مقامی ٹوکن جاری کریں یا اسے منتقل کریں:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-صارف کی بیلنس چیک کریں:
+صارف کا بیلنس جانچیں:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-ڈیٹا اسپیس میں ایپلی کیشن اثاثوں کے لئے ایک ہی پیٹرن کا استعمال کریں۔ ٹوکن پر ایک اثاثہ تعریف درج کریں ، ہر ایک کو ڈیٹا اسپیس عرفیت دیں ، اور ہارڈ کوڈنگ کینیکل اثاثہ وضاحت IDs کے بجائے SDK کوڈ سے مستعار نام سے رجوع کریں.
+ڈیٹا اسپیس میں ایپلیکیشن کے اثاثوں کے لیے یہی پیٹرن استعمال کریں۔ ہر ٹوکن کے لیے اثاثے کی ایک تعریف رجسٹر کریں، ہر ایک کو ڈیٹا اسپیس کا عرفی نام دیں، اور SDK کوڈ میں اثاثے کی تعریف کی کینونیکل آئی ڈیز ہارڈ کوڈ کرنے کے بجائے عرفی نام کا حوالہ دیں۔
 
-## 3۔ صارف ناموں کو رجسٹر کریں۔ {#_3-register-user-aliases}
+## 3. صارفین کے عرفی نام رجسٹر کریں {#_3-register-user-aliases}
 
-اکاؤنٹس اب بھی کینونیکل ہیں I105 اکاؤنٹ IDs. صارف کے سامنے نام اکاؤنٹس کا مستعار ہیں ، اور مستعار غیر حساس ہینڈل جیسے `alice@team` یا `alice@members.team` ہونا چاہئے۔ فون نمبرز یا ای میل پتوں کو مستعار کے طور پر استعمال نہ کریں۔ وہ اگلے حصے میں نجی شناخت کنندہ بہاؤ میں شامل ہیں۔
+اکاؤنٹس کی شناخت اب بھی کینونیکل I105 اکاؤنٹ آئی ڈیز ہی ہیں۔ صارفین کو نظر آنے والے نام اکاؤنٹ کے عرفی نام ہیں، اور یہ غیر حساس ہینڈل ہونے چاہییں، جیسے `alice@team` یا `alice@members.team`۔ فون نمبر یا ای میل ایڈریس کو عرفی نام کے طور پر استعمال نہ کریں۔ ان کی جگہ اگلے سیکشن میں بیان کردہ نجی آئیڈینٹیفائر کے عمل میں ہے۔
 
-نام نہاد سیٹ اپ ڈومین سیٹ اپ کے طور پر ایک ہی اعلاناتی منصوبہ ساز کا استعمال کرتا ہے۔ SDK یا آن بورڈنگ سروس کو ایک خفیہ مفت `AliasSetupPlanRequestV1` نیت بنائیں جس کا اکاؤنٹ نام نہاد اندراج اہداف `$USER` ، بنیادی کردار منتخب کریں ، عددی ڈیٹا اسپیس ID کو پن کریں ، اور موجودہ لیز کوٹیشن کی گارڈ لے جائیں۔ اس کے بعد منصوبہ بندی کریں اور اسے ایک ایٹمی لین دین کے طور پر لاگو کریں:
+عرفی نام کا سیٹ اپ وہی اعلانیہ پلانر استعمال کرتا ہے جو ڈومین کا سیٹ اپ کرتا ہے۔ SDK یا آن بورڈنگ سروس سے خفیہ معلومات سے پاک ایک `AliasSetupPlanRequestV1` انٹینٹ بنوائیں، جس میں اکاؤنٹ کے عرفی نام کا اندراج `$USER` کو ہدف بناتا ہو، بنیادی کردار منتخب کرتا ہو، ڈیٹا اسپیس کی عددی آئی ڈی پن کرتا ہو، اور لیز کے موجودہ تخمینے کا گارڈ رکھتا ہو۔ پھر منصوبہ بنائیں اور اسے ایک اٹامک ٹرانزیکشن کے طور پر لاگو کریں:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-اگر صارف کو XOR ادا نہیں کرنا چاہئے تو ، انسٹالیشن ٹرانزیکشن کی تعمیر اور جمع کروانے کے لئے منظور شدہ سپانسر سے آگاہ آن بورڈنگ سروس کا استعمال کریں۔ لیز حصول اور عرفی پابند کو آزاد درخواست کے معاملات میں تقسیم نہ کریں.
+اگر صارف کو XOR ادا نہیں کرنا چاہیے تو سیٹ اپ کی ٹرانزیکشن بنانے اور جمع کرانے کے لیے اسپانسرشپ سپورٹ کرنے والی منظور شدہ آن بورڈنگ سروس استعمال کریں۔ لیز کے حصول اور عرفی نام کی بائنڈنگ کو ایپلیکیشن کی الگ الگ ٹرانزیکشنز میں تقسیم نہ کریں۔
 
-CLI سے اس کا پتہ لگانے کے بعد، اس کی تصدیق کریں:
+عرفی نام منسلک ہونے کے بعد CLI سے اس کی تصدیق کریں:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-نئے اکاؤنٹ بنانے کے لئے ، ایک آن بورڈنگ سروس کو ترجیح دیں جو `NewAccount` کو مستحکم `uaid` اور ، اگر ضرورت ہو تو ، ابتدائی `label` کے ساتھ بناتا ہے۔ سادہ `ledger account register --id` کمانڈ صرف کینونیکل اکاؤنٹ ID کو رجسٹر کرتا ہے۔
+نئے اکاؤنٹ بنانے کے لیے ایسی آن بورڈنگ سروس کو ترجیح دیں جو مستحکم `uaid` اور ضرورت ہو تو ابتدائی `label` کے ساتھ `NewAccount` بناتی ہو۔ سادہ کمانڈ `account register --id` صرف کینونیکل اکاؤنٹ آئی ڈی رجسٹر کرتی ہے۔
 
-## FHE سے فون اور ای میل کو نجی طور پر رجسٹر کریں۔ {#_4-register-phone-and-email-privately-with-fhe}
+## 4. فون نمبر اور ای میل ایڈریس نجی رکھیں {#_4-keep-phone-numbers-and-email-addresses-private}
 
-فون نمبر اور ای میل ایڈریس کو پرائیویٹ شناختی دعوے کے طور پر استعمال کریں ، عوامی ناموں کے طور پر نہیں۔ FHE کی حمایت یافتہ بہاؤ اکاؤنٹ کے ناموں ، ٹرانزیکشن میٹا ڈیٹا اور عالمی حالت سے خام شناخت کنندگان کو دور رکھتا ہے۔:
+اکاؤنٹ کا عرفی نام ایک عوامی ہینڈل ہے اور اس میں نجی فون نمبر یا ای میل ایڈریس نہیں ہونا چاہیے۔ رابطے کی نجی تفصیلات کو ٹرانزیکشن میٹا ڈیٹا، لاگز اور ورلڈ اسٹیٹ سے باہر رکھیں۔
 
-1. آپریٹر ٹیلی فون اور ای میل کے لئے [RAM-LFE/FHE پروگرام کی پالیسی](/ur/blockchain/ram-lfe.md) رجسٹر کرتا ہے۔
-2. آپریٹر فعال شناخت کی پالیسیوں کو رجسٹر کرتا ہے جیسے `phone#team` اور `email#team`
-3. بٹوے نے مقامی طور پر فون یا ای میل کو معمول میں لایا
-4. بٹوے کو خفیہ کردہ قدر ریزولور کو بھیجتا ہے۔
-5. حل کرنے والا ایک `IdentifierResolutionReceipt` واپس کرتا ہے
-6. صارف `ClaimIdentifier` کو رسید کے ساتھ جمع کراتا ہے۔
-7. سلسلہ ایک غیر شفاف شناخت کنندہ اور رسید ہیش کو اسٹور کرتا ہے ، خام فون یا ای میل کی قیمت نہیں
+اگر صارفین کو فون نمبر یا ای میل ایڈریس سے تلاش کرنا ضروری ہو تو [RAM-LFE آئیڈینٹیفائر کلیم](/ur/blockchain/ram-lfe.md#claim-an-identifier) استعمال کریں۔ یہ لیجر پر صرف ایک غیر شفاف آئیڈینٹیفائر محفوظ کرتا ہے، لیکن پالیسی کا مالک اور درخواست پوری کرنے والا نوڈ اصل قدر دیکھ سکتے ہیں۔ انکرپٹ شدہ ان پٹ پر کلیمز دستیاب نہیں۔ فیس کی اسپانسرشپ اس مرحلے پر منحصر نہیں۔
 
-آپریٹر کی طرف سے پالیسی سیٹ اپ ایک SDK یا سروس ٹاسک ہے. ہر شناخت کنندہ قسم کے لئے ان ہدایات کے جوڑے بنائیں اور جمع کروائیں:
+## 5. فیس پالیسی جانچیں {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+فیس چین کی حالت کا حصہ ہے، نوڈ کنفیگریشن کا نہیں۔ جینیسس `root_fees_v1` نامی ایک کسٹم پیرامیٹر سیٹ کرتا ہے:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| فیلڈ | مطلب |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | فیس کی کرنسی۔ گلوبل لیجر پر یہ نیٹ ورک کا XOR ہے |
+| `fee_sink_account_id` | وہ اکاؤنٹ جو تلف ہونے کے بجائے منتقل ہونے والی فیس وصول کرتا ہے |
+| `sponsor_vault_custody_account_id` | وہ اکاؤنٹ جو تمام اسپانسر پروگرامز کے بیلنس رکھتا ہے |
+| `successful_claim_fee_exempt_authorities` | وہ اکاؤنٹس جو XOR کے کامیاب عوامی کلیم پر کوئی فیس ادا نہیں کرتے |
+| `base_fee` | ہر عام ٹرانزیکشن کی فیس |
+| `per_byte_fee` | دستخط شدہ ٹرانزیکشن کے ہر بائٹ کی فیس |
+| `per_instruction_fee` | ہر نیٹو انسٹرکشن کی فیس |
+| `per_gas_unit_fee` | عمل درآمد میں ناپی گئی گیس کی ہر اکائی کی فیس |
 
-ای میل کے لئے اسے دوبارہ کریں:
+Nexus جینیسس ٹیمپلیٹ `per_instruction_fee` کو `0.001`، `per_gas_unit_fee` کو `0.00005`، اور باقی دو شرحوں کو `0` پر سیٹ کرتا ہے۔ گورننس شرحیں اور فیس وصول کرنے والا اکاؤنٹ بدل سکتی ہے؛ تبدیلی اگلے بلاک سے لاگو ہوتی ہے۔ کرنسی اور اسپانسر کا تحویلی اکاؤنٹ جینیسس کے بعد تبدیل نہیں ہو سکتے۔
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+نیٹ ورک فیس تلف کر دی جاتی ہے۔ کامیاب ٹرانزیکشن اپنے کیے ہوئے کام کی فیس ادا کرتی ہے، مگر اس حد سے کبھی زیادہ نہیں جس پر اس نے دستخط کیے ہوں۔ جو ٹرانزیکشن عمل درآمد کے دوران رد ہو جائے، وہ بھی اپنے کام کی فیس ادا کرتی ہے۔ جو ٹرانزیکشن قبولیت کے مرحلے پر رد ہو جائے، وہ کچھ ادا نہیں کرتی۔
 
-آن بورڈنگ کے دوران، بٹوے یا بیک اینڈ کو مقامی طور پر معمول بنانا چاہئے:
+## 6. اسپانسر بنائیں اور اس میں رقم ڈالیں {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-مرحلہ 8 میں سپانسر میٹا ڈیٹا فائل تخلیق ہونے کے بعد ، اس میٹا ڈیٹا کے ساتھ صارف کی دستخط شدہ دعوے کی ہدایت پیش کریں:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-موجودہ CLI ان شناخت کی ہدایات کے لئے ٹائپ کردہ کمانڈوں کو ظاہر نہیں کرتا ہے۔ SDK کے ساتھ ترتیب شدہ `InstructionBox` اقدار تیار کریں اور انہیں `ledger transaction stdin` کے ذریعے بھیجیں:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-ان محافظوں کو بورڈنگ سروس میں رکھیں:
-
-- اکاؤنٹ کا نام صرف انسانوں کے پڑھنے کے قابل ہینڈلز ہیں
-- خام فون اور ای میل کی اقدار کبھی بھی عرفات ، میٹا ڈیٹا ، نوشتہ جات یا لین دین کے استعمال میں نہیں دکھائی دیتی ہیں۔
-- اکاؤنٹ میں `uaid` ہے اس سے پہلے کہ وہ نجی شناخت دہندگان کا دعوی کرے۔
-- رسیدیں پابند `policy_id` ، `opaque_id`، `uaid`، `account_id`، اور ختم ہونے والی
-- حل کرنے والے چابیاں اور پوشیدہ پروگرام کے وعدوں کو گورننس کی طرف سے کنٹرول کیا جاتا ہے
-
-## نوڈ پر اسپانسرشپ کو فعال کریں۔ {#_5-enable-sponsorship-on-the-node}
-
-فیس سپانسرشپ ایک نوڈ / رن ٹائم پالیسی ہے. Nexus فیس ترتیب میں اس کو فعال کریں:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` نیٹ ورک فیس اثاثہ ہے۔ SORA Nexus کے لئے یہ XOR ہے۔ اپنے نیٹ ورک کی طرف سے بے نقاب ہونے والے فعال XOR عرفی یا کینیکل XOR اثاثہ تعریف ID کا استعمال کریں۔
-
-`sponsor_max_fee = "0"` کا مطلب ہے کہ ہر ٹرانزیکشن کے لئے کوئی سپانسر کی حد نہیں ہے۔ پیداوار کے ل a ، جب آپ اپنے ڈیٹا اسپیس لین دین کے عام سائز اور گیس پروفائل کو جانتے ہو تو صفر سے باہر کی حد طے کریں۔
-
-اپنے معمول کے آپریٹر کے عمل کے ذریعے اس ترتیب کو دوبارہ شروع یا رول کریں.
-
-## 6۔ اسپانسر کی تشکیل اور مالی اعانت {#_6-create-and-fund-the-sponsor}
-
-اگر ضرورت ہو تو سپانسر کی چابی کا جوڑا تیار کریں۔
+ضرورت ہو تو اسپانسر کے لیے کلیدی جوڑا بنائیں:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-عوامی کلید کو اپنے نیٹ ورک کے لئے اکاؤنٹ فارمیٹ میں تبدیل کریں:
+عوامی کلید کو اپنے نیٹ ورک کے اکاؤنٹ فارمیٹ میں تبدیل کریں:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-اپنے نجی آن بورڈنگ فلو کے ذریعے اسپانسر اکاؤنٹ رجسٹر کریں:
+اسپانسر اکاؤنٹ کو اپنے نجی آن بورڈنگ عمل کے ذریعے رجسٹر کریں:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-XOR کے ساتھ سپانسر کو خزانہ، دعوے اکاؤنٹ یا کسی دوسرے مالی اعانت والے اکاؤنٹ سے فنڈ کریں:
+اسپانسر کو کسی ٹریژری، کلیم اکاؤنٹ یا رقم رکھنے والے کسی اور اکاؤنٹ سے XOR بھیجیں:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-کے لئے Taira پریکٹس، فوسیٹ کے مددگار کو بچانے سے [ٹیسٹ نیٹ حاصل کریں XOR پر Taira](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) کے طور `taira_faucet_claim.py`, پھر ایک خزانہ کی منتقلی کے بجائے اسپانسر کو عوامی فوسیٹ سے فنڈ دیں:
+Taira پر مشق کے لیے عوامی فاسیٹ استعمال کریں، جیسا کہ [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) میں دکھایا گیا ہے۔
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### ریویژن لکھیں {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+قواعد اور حدود کو `revision.json` کے نام سے محفوظ کریں۔ یہ ریویژن ایپ ٹوکن کی منتقلیوں اور لاگ پیغامات کی فیس ادا کرتا ہے، اور صرف اندراج شدہ صارفین کے لیے:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-سپانسر کی XOR بیلنس چیک کریں:
+- قاعدے میں عین آپریشنز کی فہرست ہوتی ہے۔ کوئی وائلڈ کارڈ نہیں ہوتا، اور مطابقت رکھنے والا انکار کا قاعدہ اجازت کے قاعدے پر غالب آتا ہے۔ سلیکٹرز میں کسی ڈیپلائے شدہ کنٹریکٹ کو اس کے کوڈ ہیش اور انٹری پوائنٹس کے ساتھ، کسی IVM پروگرام کا عین ہیش، یا ملٹی سگ آپریشنز بھی درج کیے جا سکتے ہیں۔
+- `per_transaction` ایک ٹرانزیکشن کی زیادہ سے زیادہ لاگت ہے۔ باقی حدود ایک بلاک پر، پورے پروگرام پر، اور `epoch_length_blocks` کے ایک ایپوک میں ایک صارف پر لاگو ہوتی ہیں۔ چاروں کا صفر سے زیادہ ہونا لازم ہے۔
+- `reserve_floor` وہ بیلنس ہے جسے اسپانسرشپ استعمال نہیں کر سکتی۔
+- ریویژن میں ترمیم نہیں ہو سکتی۔ کوئی قاعدہ یا حد بدلنے کے لیے ریویژن 2 تیار کریں۔
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### پروگرام بنائیں، اس میں رقم ڈالیں اور اسے فعال کریں {#create-fund-and-activate-the-program}
+
+اسپانسر ان پانچ انسٹرکشنز پر اسی ترتیب سے دستخط کرتا ہے۔ CLI میں ان کے لیے کوئی مخصوص کمانڈ نہیں، اس لیے یہ مثال Python SDK استعمال کرتی ہے:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7۔ صارف کو اسپانسر تک رسائی فراہم کریں۔ {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` وہ واحد اکاؤنٹ ہے جو والٹ سے نکالی گئی رقم وصول کر سکتا ہے۔ اس کا رجسٹر ہونا لازم ہے، اور یہ بعد میں بدل نہیں سکتا۔ `activate_at_height` وہ پہلا بلاک ہے جس پر ریویژن نافذ ہو سکتا ہے۔ جب تک پروگرام میں کم از کم ایک اندراج شدہ صارف نہ ہو یا وہ ڈیٹا اسپیس کا ڈیفالٹ نہ ہو، اور اس کے والٹ میں کم از کم `reserve_floor` جمع `per_transaction` کے برابر رقم نہ ہو، اسے فعال کرنے کی درخواست رد کر دی جاتی ہے۔
 
-اسپانسر کو ہر صارف کو اپنے نام پر فیس عائد کرنے کی اجازت دینی ہوگی۔ یہی grant صارفین کو من مانے sponsor accounts کا نام دینے سے روکتی ہے۔
+اسپانسر یہ کام کسی اور کے سپرد کر سکتا ہے۔ `CanManageFeeSponsorProgram` کسی دوسرے اکاؤنٹ کو ایک اسپانسر کے تمام پروگرامز کا انتظام کرنے دیتی ہے۔ `CanEnrollFeeSponsorProgram` کسی اکاؤنٹ کو ایک پروگرام میں صارفین کا اندراج کرنے اور انہیں ہٹانے دیتی ہے۔ رقم صرف خود اسپانسر نکال سکتا ہے۔
 
-اس کو اسپانسر اکاؤنٹ کے طور پر چلائیں، یا آپ کی رن ٹائم پالیسی کی طرف سے اجازت دی گئی ایک آپریشنل اکاؤنٹ کے طور:
+## 7. صارف کا اندراج کریں {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+ہر مزید صارف اکاؤنٹ کا پروگرام میں اندراج کریں، مثلاً اپنی آن بورڈنگ سروس سے:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-آن بورڈنگ سروسز کے لئے، یہ ایک عام اکاؤنٹ کی فراہمی کا مرحلہ بنانا اور لاگ:
+آپ اکاؤنٹ کے وجود میں آنے سے پہلے بھی اس کی آئی ڈی کا اندراج کر سکتے ہیں۔ پھر اس کی پہلی اسپانسر شدہ ٹرانزیکشن اسے رجسٹر کر سکتی ہے، بشرطیکہ کوئی قاعدہ اس انسٹرکشن کی اجازت دیتا ہو۔ اندراج سے کوئی انسٹرکشن چلانے کی اجازت نہیں ملتی۔
+
+ان سب کی فیس ادا کرنے کے لیے جن کی ٹرانزیکشنز آپ کے ڈیٹا اسپیس کی طرف روٹ ہوتی ہیں، ریویژن کا اہلیت موڈ `enrolled_or_route_default` پر سیٹ کریں، اور آپریٹرز سے کہیں کہ ڈیٹا اسپیس کیٹلاگ میں پروگرام کا نام درج کریں:
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+آن بورڈنگ سروسز کے لیے یہ چیزیں لاگ کریں:
 
 - صارف اکاؤنٹ
-- سپانسر اکاؤنٹ
-- ڈیٹا اسپیس یا درخواست
-- منظوری کا ٹکٹ یا گورننس فیصلہ
+- اسپانسر پروگرام اور ریویژن
+- ڈیٹا اسپیس یا ایپلیکیشن
+- منظوری کا ٹکٹ یا گورننس کا فیصلہ
 
-صارف کی اجازتوں کا معائنہ کرنے کے لیے:
+## 8. اسپانسر شدہ ٹرانزیکشن جمع کرائیں {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8۔ اسپانسر میٹا ڈیٹا منسلک کریں۔ {#_8-attach-sponsor-metadata}
-
-ایک بار پھر استعمال میٹا ڈیٹا فائل بنائیں:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-اس میٹا ڈیٹا کے ساتھ پیش کردہ ہر تحریر سپانسر سے وصول کی جاتی ہے:
+گلوبل فیس آپشنز سے پروگرام منتخب کریں:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-SDKs کے لئے ، ایک ہی ٹرانزیکشن میٹا ڈیٹا آبجیکٹ کو دستخط شدہ لین دین سے منسلک کریں۔ صارف صارف کی کلید کے ساتھ لین دین پر دستخط کرتا ہے۔ سپانسر ہر صارف کے کاروبار پر دستخط نہیں کرتا کیونکہ سابقہ `CanUseFeeSponsor` تفویض کردہ اجازت ہے۔
+ہر بار جمع کرانے کی ترتیب ایک ہی ہے۔ CLI اور SDK کے معاون فنکشنز یہ کام آپ کے لیے کرتے ہیں:
 
-## نمونہ ۱: صارفین مفت ادائیگی کرتے ہیں {#pattern-1-users-pay-no-fees}
+1. پروگرام اور ریویژن کے ساتھ عین وہی غیر دستخط شدہ ٹرانزیکشن بنائیں جو جمع کرانی ہے۔
+2. صارف کی کلید سے `POST /v1/fees/quote` پر دستخط کریں۔ نوڈ جواب میں فیس کی مدات، پروگرام کی باقی گنجائش، اور ہر مد کی زیادہ سے زیادہ حد بتاتا ہے۔
+3. یہ زیادہ سے زیادہ حدود ٹرانزیکشن میں ڈالیں، اس پر دستخط کریں، اور اسے جمع کرائیں۔
 
-اس کا استعمال جب ایپلی کیشن یا آپریٹر تمام نیٹ ورک فیسوں کو جذب کرے۔
+فیس کا تخمینہ رقم مختص نہیں کرتا۔ نوڈ ٹرانزیکشن قبول کرتے وقت دوبارہ جانچ کرتا ہے، اور پھر بلاک کے حتمی ہونے تک دستخط شدہ زیادہ سے زیادہ رقم مختص رکھتا ہے۔
 
-ڈویلپر چیک لسٹ:
+| SDK | اسپانسر منتخب کریں | تخمینہ لیں اور دستخط کریں | پروگرام پڑھیں |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. صارف کے عام ٹرانزیکشن بوجھ میں کوئی تبدیلی نہ کریں۔
-2. `fee_sponsor` کے ساتھ ٹرانزیکشن میٹا ڈیٹا شامل کریں۔
-3. صارف کے طور پر دستخط کریں.
-4. نجی ڈیٹا اسپیس روٹ کے ذریعے جمع کروائیں.
+فیس کی سیٹنگز ٹرانزیکشن میٹا ڈیٹا میں نہ ڈالیں۔ `fee_sponsor`، `gas_asset_id` اور `gas_limit` کلیدیں رد کر دی جاتی ہیں۔
 
-صارف اکاؤنٹ کو XOR بیلنس کی ضرورت نہیں ہے۔ سپانسر اکاؤنٹ کو تشکیل شدہ Nexus فیسوں کو پورا کرنے کے لئے کافی مقدار میں XOR رکھنا ہوگا۔
+## نمونہ 1: صارفین کوئی فیس ادا نہیں کرتے {#pattern-1-users-pay-no-fees}
 
-## نمونہ 2: صارفین مقامی ٹوکن ادا کرتے ہیں {#pattern-2-users-pay-a-local-token}
+اسے اس وقت استعمال کریں جب نیٹ ورک کی تمام فیس ایپلیکیشن یا آپریٹر برداشت کرتا ہو۔
 
-اس کا استعمال کریں جب صارفین کو XOR نہیں رکھنا چاہئے، لیکن ڈیٹا اسپیس اب بھی ایک داخلی ایپ فیس، کریڈٹ اخراجات یا کوٹ ٹوکن چاہتا ہے.
+ڈیولپرز کے لیے چیک لسٹ:
 
-اس پیٹرن میں، مقامی ٹوکن ایک درخواست کی ادائیگی ہے. یہ نیٹ ورک فیس اثاثہ نہیں ہے. سپانسر اب بھی نیٹ ورک فیس ادا کرتا ہے XOR.
+1. صارف کی ٹرانزیکشن کا عام پے لوڈ تبدیل نہ کریں۔
+2. اسپانسر پروگرام اور ریویژن کو فیس ادا کنندہ کے طور پر منتخب کریں۔
+3. تخمینہ لیں، پھر صارف کے طور پر دستخط کریں۔
+4. نجی ڈیٹا اسپیس کے روٹ سے جمع کرائیں۔
 
-مثال کے طور پر، نجی ڈیٹا اسپیس میں مقامی ٹوکن کا استعمال کریں:
+صارف اکاؤنٹ کو XOR بیلنس کی ضرورت نہیں۔ فیس پوری کرنے کے لیے پروگرام کے والٹ میں `reserve_floor` سے اوپر کافی XOR رہنا چاہیے۔
+
+## نمونہ 2: صارفین مقامی ٹوکن میں ادائیگی کرتے ہیں {#pattern-2-users-pay-a-local-token}
+
+اسے اس وقت استعمال کریں جب صارفین کو XOR نہیں رکھنا چاہیے، لیکن ڈیٹا اسپیس پھر بھی ایپ کی اندرونی فیس، کریڈٹ کا خرچ، یا کوٹا ٹوکن چاہتا ہو۔
+
+اس پیٹرن میں مقامی ٹوکن ایپلیکیشن کی ادائیگی ہے۔ یہ نیٹ ورک فیس کا اثاثہ نہیں۔ نیٹ ورک فیس اسپانسر پھر بھی XOR میں ادا کرتا ہے۔
+
+مثال کے طور پر، نجی ڈیٹا اسپیس میں ایک مقامی ٹوکن استعمال کریں:
 
 ```text
 usage#billing.team
 ```
 
-`usage#billing.team` کے ساتھ فنڈ صارفین کو ان بورڈنگ، رکنیت کی تجدید یا کوٹہ مختص کرنے کے دوران. پھر صارف ٹرانزیکشن کو ایٹمی بنائیں:
+آن بورڈنگ، سبسکرپشن کی تجدید یا کوٹا مختص کرتے وقت صارفین کو `usage#billing.team` دیں۔ پھر صارف کی ٹرانزیکشن کو اٹامک بنائیں:
 
-1. صارف سے اسپانسر کو مقامی ٹوکن منتقل کرنا۔
-2. درخواست کردہ ایپ آپریشن انجام دیں۔
-3. `fee_sponsor` میٹا ڈیٹا شامل کریں تاکہ اسپانسر XOR ادا کرے۔
+1. مقامی ٹوکن صارف سے اسپانسر کو منتقل کریں
+2. ایپ کا مطلوبہ آپریشن انجام دیں
+3. اسپانسر پروگرام منتخب کریں تاکہ XOR اسپانسر ادا کرے
 
-ایک کم از کم CLI دھواں ٹیسٹ صرف مقامی ٹوکن کی منتقلی ہے جو XOR کے زیر اہتمام ہے:
+CLI سے سب سے سادہ فوری ٹیسٹ صرف مقامی ٹوکن کی منتقلی ہے، جس کی فیس XOR میں اسپانسر ہوتی ہے:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-ایک حقیقی ایپ کے لئے، مقامی ٹوکن کی ادائیگی کو علیحدہ بہترین کوشش کی لین دین کے طور پر پیش نہ کریں. ادائیگی اور کاروباری ہدایات دونوں پر مشتمل ایک دستخط شدہ ٹرانزیکشن بنائیں، یا ایک معاہدے کا داخلہ نقطہ ظاہر کریں جو کاروباری آپریشن کو لاگو کرنے سے پہلے مقامی ٹوکر جمع کرتا ہے.
+حقیقی ایپ میں مقامی ٹوکن کی ادائیگی کو ایسی الگ ٹرانزیکشن کے طور پر جمع نہ کرائیں جس کی کامیابی کی ضمانت نہ ہو۔ ایک ہی دستخط شدہ ٹرانزیکشن بنائیں جس میں ادائیگی اور کاروباری انسٹرکشن دونوں ہوں، یا کنٹریکٹ کا ایسا انٹری پوائنٹ فراہم کریں جو کاروباری آپریشن لاگو کرنے سے پہلے مقامی ٹوکن وصول کرے۔
 
-اپنی ایپ یا معاہدے میں تبادلوں کی پالیسی رکھیں:
+تبادلے کی پالیسی اپنی ایپ یا کنٹریکٹ میں رکھیں:
 
-- کس آپریشن کی لاگت کتنی مقامی ٹوکن یونٹس
-- XOR ٹاپ اپ کو سپانسر کرنے کے لئے مقامی ٹوکن انفیلو نقشے کیسے
-- اگر صارف کا بیلنس بہت کم ہو تو کیا ہوتا ہے؟
-- جب سپانسر XOR بیلنس بہت کم ہو تو کیا ہوتا ہے؟
+- کس آپریشن پر مقامی ٹوکن کی کتنی اکائیاں خرچ ہوتی ہیں
+- مقامی ٹوکن کی آمد کے مطابق اسپانسر کا XOR کیسے دوبارہ بھرا جاتا ہے
+- صارف کا بیلنس بہت کم ہونے پر کیا ہوتا ہے
+- پروگرام کا والٹ یا بجٹ ختم ہونے پر کیا ہوتا ہے
 
-::: warning
+ٹرانزیکشن کی ہر انسٹرکشن کا، بشمول ٹوکن کی منتقلی کے، پروگرام کے ریویژن کے کسی اجازت والے قاعدے سے مطابقت رکھنا لازم ہے۔
 
-"لوکل ٹوکن فیس" پیٹرن کے لئے `gas_asset_id` کا استعمال نہ کریں جب تک کہ آپ نہیں چاہتے کہ اسپانسر کو اس گیس اثاثے میں بھی چارج کیا جائے۔ موجودہ رن ٹائم میں ، `fee_sponsor` اسپانسر کو پیپ لائن-گیس اثاثہ ڈیبٹس کے لئے ادائیگی کرنے والا بھی بناتا ہے۔ مقامی ٹوکن صارف فیسوں کے لئے، ٹوکن کو صریح طور پر منتقلی یا معاہدے کے اصول کے ساتھ جمع کریں.
+## اسپانسر شدہ ناکام ٹرانزیکشنز کو ڈیبگ کریں {#debug-failed-sponsored-transactions}
 
-:::
+رد ہونے کے جواب میں ایک مستحکم کوڈ، یہ بات کہ دوبارہ کوشش مددگار ہو سکتی ہے یا نہیں، لیجر کی اونچائی، اور پروگرام اور ریویژن شامل ہوتے ہیں:
 
-## ناکام اسپانسرڈ ٹرانزیکشنز کو ڈیبگ کریں {#debug-failed-sponsored-transactions}
-
-عام ردعمل کی وجوہات عام طور پر ایک لاپتہ ترتیب کے مرحلے کی طرف اشارہ کرتی ہیں:
-
-|غلطی کا متن |کیا چیک کرنا ہے |
+| کوڈ | کیا جانچیں |
 | --- | --- |
-|`fee sponsorship is disabled` |`nexus.fees.sponsorship_enabled` اب بھی node پر `false` ہے. |
-|`fee sponsor is not authorized` |صارف کے پاس اس اسپانسر کے لیے `CanUseFeeSponsor` نہیں ہے۔ |
-|`fee asset ... is missing` |سپانسر کے پاس مقررہ XOR فیس اثاثہ نہیں ہے۔ |
-|`fee balance ... is insufficient` |سپانسر کے XOR بیلنس میں اضافہ کریں. |
-|`fee exceeds sponsor_max_fee` |`sponsor_max_fee` بڑھانا یا ٹرانزیکشن سائز / گیس کو کم کرنا۔ |
-|`invalid nexus fee asset id` |فکسڈ `nexus.fees.fee_asset_id` یا XOR اثاثہ کا نام۔ |
+| `program_not_found`، `revision_not_found` | درخواست میں پروگرام آئی ڈی یا ریویژن نمبر۔ |
+| `program_not_active`، `revision_not_active` | پروگرام ابھی تیاری میں ہے، موقوف ہے یا بند ہو رہا ہے، یا کوئی دوسرا ریویژن فعال ہے۔ |
+| `beneficiary_not_eligible` | صارف کا اندراج نہیں ہوا، اور روٹ کا کوئی مطابق ڈیفالٹ پروگرام نہیں۔ |
+| `operation_not_allowed`، `operation_denied` | اجازت کا کوئی قاعدہ کسی انسٹرکشن سے مطابقت نہیں رکھتا، یا انکار کا کوئی قاعدہ مطابقت رکھتا ہے۔ |
+| `fee_asset_not_covered` | ریویژن میں فیس کی کرنسی کے لیے کوئی بجٹ نہیں۔ |
+| `program_transaction_limit_exceeded` | فیس `per_transaction` سے زیادہ ہے۔ |
+| `program_block_budget_exhausted` | اگلے بلاک کا انتظار کریں۔ |
+| `program_epoch_budget_exhausted`، `beneficiary_epoch_budget_exhausted` | اگلے ایپوک کا انتظار کریں، یا زیادہ حد والا ریویژن فعال کریں۔ |
+| `vault_insufficient` | پروگرام میں رقم ڈالیں۔ بیلنس `reserve_floor` سے اوپر رہنا چاہیے۔ |
+| `signed_limit_exceeded` | نیا تخمینہ لیں اور دوبارہ دستخط کریں۔ |
+| `invalid_program_configuration` | ڈیٹا اسپیس اپنا بنیادی لیجر خود چلاتا ہے، یا پروگرام کا ریکارڈ غلط ہے۔ |
 
-جب ڈیبگ پیٹرن 2، دونوں بیلنس چیک کریں:
+پیٹرن 2 کی ڈیبگنگ کرتے وقت اسپانسر کا آزاد XOR بھی دیکھیں، جس سے آپ والٹ دوبارہ بھرتے ہیں، اور صارف کا ٹوکن بیلنس بھی:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## اسپانسر کو چلائیں {#operate-the-sponsor}
+## اسپانسر کا انتظام چلائیں {#operate-the-sponsor}
 
-اسپانسر کو خزانہ اکاؤنٹ کے طور پر علاج کریں:
+اسپانسر کو ٹریژری اکاؤنٹ سمجھیں:
 
-- ٹیسٹ نیٹ، اسٹیجنگ اور مین نیٹ کے لئے الگ الگ سپانسر چابیاں رکھیں
-- سپانسر XOR بیلنس داخلہ کی منزل تک پہنچنے سے پہلے انتباہ
-- ٹریفک کی خصوصیت کے بعد غیر صفر `sponsor_max_fee` کی حد مقرر کریں۔
-- آپ کی درخواست یا گیٹ وے میں شرح کی حد سپانسرڈ لکھتا ہے
-- `CanUseFeeSponsor` منسوخ کریں جب صارفین ڈیٹا اسپیس چھوڑ دیں۔
-- صارف ٹرانزیکشن ہیشز، مقامی ٹوکن کی ادائیگیوں اور سپانسر XOR ڈیبٹس کو موازنہ کریں
+- ٹیسٹ نیٹ، اسٹیجنگ اور مین نیٹ کے لیے اسپانسر کی الگ الگ کلیدیں رکھیں
+- والٹ کا بیلنس `reserve_floor` تک پہنچنے سے پہلے الرٹ جاری کریں
+- ایسی حدود مقرر کریں جو ناپی گئی ٹریفک سے مطابقت رکھتی ہوں، اور `per_beneficiary_epoch` کم رکھیں
+- اپنی ایپلیکیشن یا گیٹ وے میں اسپانسر شدہ رائٹس کی شرح محدود کریں
+- جب صارفین ڈیٹا اسپیس چھوڑ دیں تو ان کا اندراج ختم کریں
+- صارف کی ٹرانزیکشن کے ہیشز، مقامی ٹوکن کی ادائیگیوں، اور ہر ٹرانزیکشن کے نتیجے میں موجود فیس رسید کا باہم ملان کریں
 
-ایک صارف کے لئے اسپانسر شپ منسوخ کریں:
+کسی ایک صارف کو `UnenrollFeeSponsorBeneficiary` سے روکیں۔ پورے پروگرام کو `PauseFeeSponsorProgram` سے روکیں:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| انسٹرکشن | اثر |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | نئی اسپانسرشپ رد کرتی ہے۔ والٹ سے رقم نکالی جا سکتی ہے |
+| `BeginCloseFeeSponsorProgram` | موقوف پروگرام کو بند کرنے کا عمل شروع کرتی ہے |
+| `WithdrawFeeSponsorProgram` | موقوف یا بند ہوتے پروگرام کے والٹ کا بیلنس ادائیگی وصول کرنے والے اکاؤنٹ کو بھیجتی ہے |
+| `CloseFeeSponsorProgram` | پروگرام کو ہمیشہ کے لیے بند کرتی ہے۔ اس کا نام دوبارہ استعمال نہیں ہو سکتا |
+
+Python SDK میں ہر ایک کے لیے بلڈر موجود ہے، جیسے `Instruction.pause_fee_sponsor_program`۔
 
 ## متعلقہ صفحات {#related-pages}
 
-- [SORA Nexus ڈیٹا بیسز](/ur/get-started/sora-nexus-dataspaces.md) سے رابطہ قائم کریں۔
-- [Iroha 3 کے ذریعے CLI](/ur/get-started/operate-iroha-via-cli.md) پر کام کریں
-- [اثاثہ جات](/ur/blockchain/assets.md)
-- [اجازت نامے](/ur/blockchain/permissions.md)
+- [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md)
+- [CLI سے Iroha 3 چلائیں](/ur/get-started/operate-iroha-via-cli.md)
+- [اثاثے](/ur/blockchain/assets.md)
+- [اجازتیں](/ur/blockchain/permissions.md)
 - [اجازت کے ٹوکن](/ur/reference/permissions.md)

@@ -1,83 +1,130 @@
 ---
 translation_locale: am
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra+codex
 ---
 
-# የማሰማራት ችግሮችን መላ መፈለግ {#troubleshooting-deployment-issues}
+# የማሰማራት ችግሮችን መፍታት {#troubleshooting-deployment-issues}
 
-ይህ ክፍል ለ Iroha 3 ማሰማራት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+[ኖዴ ብሎኮችን አይፈጥርም](./overview.md#no-blocks) · [የአሠራር መመሪያዎች](/am/guide/best-practices/operations.md#runbooks)
 
-## በተፈጠሩ አርቲፋክቶች ይጀምሩ {#start-with-generated-artifacts}
+## በመነጩ ፋይሎች ይጀምሩ {#start-with-generated-artifacts}
 
-ለአካባቢያዊ እና ለሙከራ ማሰማራት፣ በእጅ ከተጻፉ የአውታረ መረብ አቻ ፋይሎች ይልቅ በ Kagami የተፈጠሩ አርቲፋክቶችን ይምረጡ -
+በአካባቢዎ ወይም ለሙከራ ሲያሰማሩ በእጅ ከተጻፉ የአቻ ፋይሎች ይልቅ Kagami ያመነጫቸውን ፋይሎች መጠቀም ይመረጣል፦
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-የተፈጠረው ማውጫ የአውታረ መረብ አቻ ውቅሮችን፣ የብሎክቼይን ጀነሲስ ቁሳቁሶችን፣ የመነሻ ስክሪፕቶችን እና README ለ Iroha 3 የግንባታ መስመር ይዟል።
+የተመነጨው ማውጫ የአቻዎች ውቅሮችን፣ የጀነሲስ ፋይሎችን፣ የማስነሻ ስክሪፕቶችንና ለIroha 3 ተከታታይ ግንባታዎች የተዘጋጀ README ይይዛል። በተለያዩ ኮምፒውተሮች ላይ ላሉ አረጋጋጮች `kagami node init` እና `kagami network create` ይጠቀሙ። [አውታረ መረብ ለማሰማራት የሚያስፈልጉ ቁልፎችን](/am/guide/configure/keys-for-network-deployment.md) ይመልከቱ።
 
-## የአውታረ መረብ አቻ አይጀምርም {#peer-does-not-start}
+## አቻ አይነሳም {#peer-does-not-start}
 
-መጀመሪያ እነዚህን እቃዎች ያረጋግጡ -
-
-- `iroha3d --config <path>` የአውታረ መረቡን አቻ የራሱን TOML ፋይል ይጠቁማል።
-- `public_key` እና `private_key` በኔትወርክ አቻ ውቅር ውስጥ የአንድ ቁልፍ ጥንድ ናቸው።
-- `genesis.public_key` የብሎክቼይን ጀነሲስ ግብይትን ለመፈረም ጥቅም ላይ ከሚውለው ቁልፍ ጋር ይዛመዳል።
-- አረጋጋጭ አውታረ መረብ የአቻ ማንነቶች BLS-መደበኛ ቁልፎችን ይጠቀማሉ፣ እና `trusted_peers_pop` ለአካባቢያዊ ቁልፍ እና ለታመኑ የአውታረ መረብ እኩዮች የይዞታ ማረጋገጫ ግቤቶችን ይዟል።
-- ለ Torii እና P2P ወደቦች ቀድሞውኑ በሌላ ሂደት የታሰሩ አይደሉም።
-- የ Kura የመደብር ማውጫ የተመሳሳይ ሰንሰለት ነው እና ከተለየ የአውታረ መረብ መገለጫ አልተገለበጠም።
-
-ዴሞን ከአንድ በላይ TOML ንብርብር ሲያነብ የማዋቀሪያ ፍለጋን ይጠቀሙ -
+መጀመሪያ በስተጀርባ የሚሠራው ፕሮግራም ውቅሩን እንዲፈትሽ ያድርጉ። ያገኘውን የመጀመሪያ ችግር ያሳውቃል፣ ኖዱንም አያስነሳም፦
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
-## Docker እና ያፃፉ {#docker-and-compose}
+በሥራ ላይ የሚውለውን ውቅርና የሚገኘውን የጀነሲስ ውሂብ ትክክለኛነት ያረጋግጡ። ከዚያም የአውታረ መረብ ሶኬቶችን ከአድራሻ ጋር ሳያያይዙ ይውጡ። ውቅሩና ጀነሲሱ ትክክል ከሆኑ የጀርባ አገልግሎቱ `Ready` ያሳያል። ውቅሩ ትክክል ሆኖ የጀነሲስ ብሎክ በአካባቢው ካልተገኘ ደግሞ `Pending` ያሳያል። ልክ ኖዱ ለሥራ ሲነሳ እንደሚደረገው፣ የSoraNet ማጓጓዣ ወይም የዥረት ስርጭት ማንነት ከጎደለ በቅድሚያ ይፈጠራል።
 
-የትእዛዝ መስመር ክርክሮች እና አዋቅር ፋይሎች ከተፈተሸው ኮድ ጋር እንዲዛመዱ ከአሁኑ Kagami localnet ውፅዓት ያቅርቡ
+ከዚያ የሚከተሉትን ይፈትሹ፦
+
+- `iroha3d --config <path>` ወደ አቻው የራሱ TOML ፋይል እንደሚጠቁም።
+- በአቻው ውቅር የተገለጸው `public_key` በ`<data_dir>/secrets/validator.key` ውስጥ ካለው የግል ቁልፍ ጋር ጥንድ መሆኑን።
+- በ`<data_dir>/secrets/` ውስጥ ያሉትን ፋይሎች ማንበብ የሚችለው `iroha3d` የሚያስኬደው ተጠቃሚ ብቻ መሆኑን።
+- `genesis.public_key` በጀነሲስ ግብይት ላይ ለመፈረም ጥቅም ላይ ከዋለው ቁልፍ ጋር መዛመዱንና `genesis.expected_hash_file` አብሮት የተፈጠረውን የሃሽ ፋይል በስም መጥቀሱን።
+- አረጋጋጭ አቻዎች ማንነታቸውን ለመለየት የBLS-Normal ወይም የML-DSA-65 ቁልፎችን እንደሚጠቀሙና በ`trusted_peers_pop` ውስጥ ለእያንዳንዱ አረጋጋጭ ቁልፉን መያዙን የሚያሳይ የማስረጃ ግቤት እንዳለ። ለታዛቢ ግቤት የለም።
+- ውቅሩ ምንም የማይታወቅ ቁልፍ እንዳልያዘ።
+- የTorii እና የP2P ወደቦችን ሌላ ሂደት አስቀድሞ እንዳልያዛቸው።
+- የKura ማከማቻ ማውጫ የዚያው ሰንሰለት መሆኑንና ከሌላ የአውታረ መረብ መገለጫ እንዳልተቀዳ።
+
+በስተጀርባ የሚሠራው ፕሮግራም ከአንድ በላይ የTOML ንብርብሮችን ሲያነብ የውቅር እሴቶቹን ምንጭ ለመከታተል የሚያስችለውን ባህሪ ይጠቀሙ፦
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
+```
+
+## አዲሱ አውታረ መረብ ብሎኮችን አይፈጥርም {#new-network-creates-no-blocks}
+
+`blocks` የመዝገቡን ከፍታ ያሳያል፣ `peers` የተገናኙትን አቻዎች ይቆጥራል፣ `queue_size` ደግሞ በተጠባባቂነት ላይ ያሉትን ግብይቶች ይቆጥራል። አረጋጋጮች ባዶ ብሎኮችን ስለማይፈጥሩ እንቅስቃሴ በሌለበት አውታረ መረብ ላይ ከፍታው አለመለወጡ የተለመደ ነው።
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+አቻዎቹ ቢገናኙም የብሎክ ከፍታው በ1 ላይ ከቀረ በክንውን መዝገቦቹ ውስጥ `this validator key has no safety record for this chain` የሚለውን መልእክት ይፈልጉ። አዲስ አውታረ መረብ ለመጀመሪያ ጊዜ ሲነሳ እያንዳንዱን አረጋጋጭ በ`--sumeragi-assert-fresh-key` አንድ ጊዜ ማስነሳት አለብዎት፦
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Kagami የሚያመነጫቸው የማስነሻ ስክሪፕትና የCompose ፋይል ይህን አማራጭ በእርስዎ ፈንታ ያስተላልፋሉ።
+
+ውሂቡ ለጠፋበት አረጋጋጭ ይህን አማራጭ ፈጽሞ አይጠቀሙ። እንዲህ ያለው አረጋጋጭ በሥራ ላይ ያሉት አቻዎች ቁልፉን እንደገና እስኪመዘግቡ ድረስ በምንም ነገር ላይ አይፈርምም። በ`kagami localnet generate` በተመነጨ ጥቅል ውስጥ አረጋጋጩን በዚህ መንገድ አንድ ጊዜ ለማስነሳት `nodes/peerN/state/sumeragi-reanchor` የተባለ ባዶ ፋይል ይፍጠሩ።
+
+**ማረጋገጥ**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ሂደቱ ምላሽ ይሰጥ እንደሆነ ለማወቅ ብቻ ይጠቀሙበት። የመረብ ትራፊክ ይቀበል እንደሆነ ለመወሰን `/readyz` ይጠቀሙ። ምላሹ `Ready` ወይም `503` ምክንያቱን ከሚገልጽ አንድ ዓረፍተ ነገር ጋር ይሆናል።
+
+[አረጋጋጭን መመለስ](/am/guide/best-practices/operations.md#validator-recovery)
+
+## Docker እና Compose {#docker-and-compose}
+
+የትእዛዝ መስመሩ ነጋሪ እሴቶችና የውቅር ፋይሎቹ ከምንጭ ኮዱ የሥራ ቅጂ ጋር እንዲዛመዱ Kagami ለአካባቢ አውታረ መረቡ ካዘጋጀው ወቅታዊ ውጤት Compose ያመንጩ፦
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-የቅንብር ማሰማራት ከጀመረ እና ከቆመ፣ የዴሞን ምዝግብ ማስታወሻዎችን ለሚከተሉት ይፈትሹ -
+በCompose ያሰማሩት ሥርዓት ከተነሳ በኋላ ከተገታ፣ በስተጀርባ በሚሠራው ፕሮግራም የክንውን መዝገቦች ውስጥ የሚከተሉት ችግሮች እንዳሉ ይፈትሹ፦
 
-- ያልተዛመደ `chain`
-- የተለየ የብሎክቼይን ጀነሲስ ግብይት ወይም ቴክኒካል ማኒፌስት በመጠቀም አንድ የአውታረ መረብ አቻ
-- በኮንቴይነር አውታረመረብ ውስጥ ብቻ የሚሰሩ የማስታወቂያ P2P አድራሻዎች
-- የብሎክቼይን ጀነሲስን እንደገና ካዳበረ በኋላ የአካባቢ መጠን እንደገና ጥቅም ላይ ይውላል
+- የ`chain` እሴቶች አለመዛመድ
+- አንድ አቻ የተለየ የጀነሲስ ግብይት ወይም ገላጭ ፋይል መጠቀሙ
+- ለአቻዎች የተገለጹት የP2P አድራሻዎች በኮንቴይነሮቹ አውታረ መረብ ውስጥ ብቻ መሥራታቸው
+- የጀነሲስ ብሎኩን እንደገና ካመነጩ በኋላ የአቻውን የቀድሞ ሁኔታ ዳግም መጠቀም
 
-አዲስ የብሎክቼይን ጀነሲስ ሲሞክሩ ቁልሉን እንደገና ከመጀመርዎ በፊት የድሮውን Kura ጥራዞች ያስወግዱ። የድሮውን የብሎክ ማከማቻ በአዲስ blockchain ጀነሲስ ማቆየት እንደገና ማጫወት እንዲሳካ ያደርገዋል።
+የተመነጨው የCompose ፋይል ከአካባቢ አውታረ መረቡ ጥቅል ውስጥ የእያንዳንዱን አቻ `nodes/peerN` ማውጫ ከየመያዣው ጋር ያያይዛል። አዲስ የጀነሲስ ብሎክ ሲሞክሩ በአንድነት የሚሠሩትን አገልግሎቶች ያቁሙ፣ ጥቅሉን በሙሉ ይሰርዙና ጥቅሉንም ሆነ የCompose ፋይሉን እንደገና ያመንጩ። አቻው የቀድሞውን የብሎክ ማከማቻ ከአዲስ የጀነሲስ ብሎክ ጋር መጠቀም አይችልም።
 
-## ኩበርኔትስ {#kubernetes}
+## Kubernetes {#kubernetes}
 
-ለ Kubernetes፣ እያንዳንዱን አረጋጋጭ እንደ ሁኔታ መሠረተ ልማት ይያዙት -
+Kubernetes ሲጠቀሙ እያንዳንዱን አረጋጋጭ የሁኔታ ውሂቡን እንደሚያቆይ መሠረተ ልማት ያስተዳድሩት፦
 
-- ለእያንዳንዱ የአውታረ መረብ አቻ የተረጋጋ የመታወቂያ ቁልፍ እና የተረጋጋ የማያቋርጥ መጠን ይስጡ
-- ሌሎች የአውታረ መረብ እኩዮች ከክላስተር ውስጥ ሆነው ሊፈቷቸው የሚችሏቸውን P2P አድራሻዎችን ያጋልጡ
-- ውቅር እና blockchain Genesis ፋይሎችን ለልቀት የማይለወጥ ውቅር አድርጎ ተራራ
-- ሁሉንም የብሎክቼይን ጀነሲስ ወይም ቶፖሎጂ ለውጦችን ሆን ብለው ያውጡ እንጂ እንደ አውቶማቲክ የማዋቀር-ካርታ እድሳት አይደለም
+- ለእያንዳንዱ አቻ የማንነት ቁልፍና ቋሚ የማከማቻ ክፍል ይመድቡ። ሁለቱም ሳይለወጡ መቆየት አለባቸው። ሁለት ፖዶችን በአንድ የአረጋጋጭ ቁልፍ ፈጽሞ አያስኪዱ።
+- የP2P አድራሻዎችን ሲያሳውቁ ሌሎች አቻዎች ከክላስተሩ ውስጥ ለእነዚያ ስሞች የሚዛመዱትን ቁጥራዊ አድራሻዎች ማግኘት እንዲችሉ ያድርጉ
+- የውቅርና የጀነሲስ ፋይሎችን በማሰማራቱ ወቅት ሊቀየር እንደማይችል ውቅር ከፋይል ሥርዓቱ ጋር ያገናኙ
+- ሁሉንም የጀነሲስ ወይም የአውታረ መረብ አወቃቀር ለውጦች አቅደው ያሰማሩ። የውቅር ካርታው በራስ ሰር ሲታደስ አብረው እንዲተገበሩ አያድርጉ
 
-አንድ ፖድ በተደጋጋሚ እንደገና ከጀመረ፣ በፖድ ውስጥ የተሰራውን ውቅር ከተጠበቀው ጋር ያወዳድሩ [`peer.template.toml`](/am/reference/peer-config/index.md#template) እና የአውታረ መረብ አቻው ያረጀውን እየተጫወተ መሆኑን ያረጋግጡ Kura ውሂብ.
+አንድ ፖድ በተደጋጋሚ እንደገና የሚነሳ ከሆነ በፖዱ ውስጥ የተዘጋጀውን ውቅር ከሚጠበቀው [`peer.template.toml`](/am/reference/peer-config/index.md#template) ጋር ያነጻጽሩ። አቻው የቀድሞ የKura ውሂብን እንደገና እያስኬደ መሆኑንም ይፈትሹ።
 
-## የሶራ መገለጫ {#sora-profile}
+## የSora መገለጫ {#sora-profile}
 
-Nexus፣ SoraFS ወይም ባለብዙ መስመር ፍሰቶችን የሚጠቀሙ የግል ወይም የአካባቢ Iroha 3 ማሰማራቶች መደበኛውን ዴሞን በሶራ መገለጫ መጀመር አለባቸው -
+Iroha 3 በግል ወይም በአካባቢ አውታረ መረብ ሲያሰማሩ SoraFS፣ ለፍላጎትዎ የተበጁ መስመሮችን ወይም በበርካታ መስመሮች መካከል የማስተላለፊያ መንገድ የመምረጥ ተግባርን ካነቁ፣ የSora መገለጫንም አንቅተው በስተጀርባ የሚሠራውን መደበኛ ፕሮግራም ማስነሳት አለብዎት። እንዲህ ዓይነት ውቅር ሲኖር ፕሮግራሙ ያለ `--sora` አይነሳም፦
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
 ```
 
-በተመሳሳይ አውታረ መረብ ውስጥ ባሉ አረጋጋጮች ላይ ተመሳሳዩን መገለጫ በቋሚነት ይጠቀሙ።
+በአንድ አውታረ መረብ ውስጥ ላሉ አረጋጋጮች በሙሉ ሁልጊዜ ተመሳሳይ መገለጫ ይጠቀሙ። የኖዱ ፋይል `profile` የሚል ቁልፍ ከያዘ `--sora` አብረው አይጠቀሙ። ይህ ቁልፍ በራሱ አብሮ የተሠራ ሙሉ መገለጫ ይመርጣል።
 
-ይፋዊ Taira አረጋጋጮች የ Taira ትክክለኛ ሰንሰለት፣ ዝርዝር፣ የተሰናከለ የተከተተ-SoraFS ማከማቻ እና የአሂድ ጊዜ ፈራሚ መገለጫን የሚያስፈጽም የተወሰነውን አስጀማሪ ይጠቀማሉ። ከመጀመርዎ በፊት የተሰራውን Taira ውቅር ያረጋግጡ -
+የይፋዊው Taira አረጋጋጮች ለእነሱ ብቻ የተዘጋጀውን ማስጀመሪያ ይጠቀማሉ። ማስጀመሪያው አረጋጋጩን የሚያስነሳው ሰንሰለቱ፣ የአባላት ዝርዝሩና የራንታይም ፈራሚ መገለጫው ለTaira ከተወሰኑት ጋር በትክክል ሲዛመዱና አብሮገነቡ የSoraFS ማከማቻ ሲሰናከል ብቻ ነው። አረጋጋጩን ከማስነሳትዎ በፊት የተዘጋጀው የTaira ውቅር ትክክለኛ መሆኑን ያረጋግጡ፦
 
 ```bash
 iroha3d_taira --sora \
@@ -85,4 +132,4 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-ይፋዊ አይጀምሩ Taira አረጋጋጭ ከአጠቃላይ ጋር `iroha3d`; ተመልከት [`iroha3d` CLI ማጣቀሻ](/am/reference/iroha3d-cli.md) ለተፈፀመው መገለጫ.
+የይፋዊው Taira አረጋጋጭን ለአጠቃላይ አገልግሎት በተዘጋጀው `iroha3d` አያስነሱ። በግዴታ ጥቅም ላይ ስለሚውለው መገለጫ የ[`iroha3d` CLI](/am/reference/iroha3d-cli.md) ማጣቀሻን ይመልከቱ።

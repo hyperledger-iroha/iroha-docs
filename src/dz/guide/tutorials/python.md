@@ -1,38 +1,48 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
+
 # Python {#python}
 
-ཡར་ཐུག་ལུ་ལཱ་འབད་སའི་ས་ཁོངས་ནང་ལུ་ Python SDK འདི་ `iroha-python`ཨིན། དང་པ་ར་ Iroha 3 པར་སྐྲུན་འབད་ནི་འདི་གིས་ ད་ལྟོའི་ Torii དང་ Norito ས་ཁུདཔ་ཚུ་ལུ་ དམིགས་གཏད་བསྐྱེད་དོ་ཡོདཔ་ཨིན། ཁྱོད་ཀྱིས་མཉམ་འབྲེལ་འབད་བའི་ཐོག་ལས་ལག་ལེན་འཐབ་མི་ ཕབ་ལེནཌ་གི་འགྱུར་སྒྲིག་ ཡང་ན་ གཞི་རྟེན་བསྐྱར་བཅོས་འདི་ ཨེབ་གཏང་འབད། དེ་བཟུམ་སྦེ་ SDK དང་ མཚམས་སྦྱོར་དེ་ ཀི་རིཌ་བཟོ་རིམ་བསྐྱར་བཅོས་ཅིག་ཁར་སྡོད་འོང་།
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
-གནད་དོན་ངོ་མ་འདི་ Taira ཌའི་ལོག་གི་ཁ་ཐུག་ལས་ `https://taira.sora.org` ལུ་ཨིན། རུ་ཊི་དེ་ལྷག་ཐངས་རྐྱངམ་ཅིག་འབད་ཚུགས་ནི་ཨིནམ་མ་ཚད་ འདི་ཡང་ ཀན་ནོ་ཀཱན་གྱི་རྩིས་ཐོ་དང་ ཡང་ཅིན་ ཡོངས་འབྲེལ་འཛིན་སྐྱོང་པ་ཚུ་གི་མིང་རྟགས་ཚུ་ དགོས་མཁོ་ཅན་ཨིན། དཔེ་ཆ་དེ་ཚུ་སོ་སོར་སྦེ་བཀོད་ཡོདཔ་ཨིན། བསྒྱུར་བཅོས་འབད་ནིའི་དཔེ་གཞི་འདི་ ཕྱིར་ཚོང་གི་ ཐོ་བཀོད་དང་འབྲེལ་བའི་ གནད་དོན་ཚུ་ཨིན། འདི་གི་དོན་ལུ་ ཁྱད་ལྡན་ Taira དབང་ཚད་, སྒེར་གྱི་ལྡེ་མིག་, རྩིས་ཐོ་སྤྲོད་ནི་གི་དམིགས་གཏད་, གྲུབ་འབྲས་བརྟག་དཔྱད་ (བརྟག་དཔྱད་དྲ་རྒྱ) ལེ་ཤ་ XOR དེ་ལས་ དམིགས་གཏད་ལམ་གྱིས་ དགོས་མཁོ་ཅན་གྱི་ བདེན་ཁུངས་དེ་ བཏང་དགོཔ་ཨིན།
+`iroha-python` དེ་ Python SDK ཨིན། རྩིས་དེབ་ཀྱི་གནས་སྟངས་ལྷག་ནི་ ཚོང་འབྲེལ་བཟོ་སྟེ་མིང་རྟགས་བཀོད་ནི་ མཐའ་བཅད་ཚུན་བསྒུག་ནི་དང་ འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི་ལུ་འདི་ལག་ལེན་འཐབ། འདི་ལུ་ Python 3.10 ཡན་ཆད་དགོ། གཉིས་ཆ་ར་གིས་བརྒྱུད་གཏང་རྩ་སྒྲིག་གཅིག་ར་ལག་ལེན་འཐབ་ཐབས་ལུ་ མཐུད་མཚམས་དང་འབྱུང་ཁུངས་ཀོཌི་གི་བསྐྱར་བཅོས་གཅིག་པ་ལས་བཟོ་སྐྲུན་འབད།
 
-དཔེ་མཚོན་ཚུ་གོ་རིམ་འདི་ནང་ལག་ལེན་འཐབ།
+[མགྱོགས་པར་འགོ་བཙུགས་ནི](#quickstart) དེ་ས་གནས་ཡོངས་འབྲེལ་གུ་གཡོག་བཀོལཝ་ཨིན། ཤུལ་གྱི་དཔེ་ཚུ་ `https://taira.sora.org` ལུ་ཡོད་པའི་མི་མང་ Taira གི་དོན་ལུ་ཨིན། ལྷག་ནི་རྐྱངམ་ཅིག་གི་ལམ་ལུ་ཡང་རྩིས་ཐོའི་ཚད་ལྡན་མིང་རྟགས་ཡང་ན་ཡོངས་འབྲེལ་དེ་རང་གི་བཀོལ་སྤྱོད་པའི་མིང་རྟགས་དགོ་སྲིད། དཔེ་དེ་ཚུ་ལོགས་སུ་རྟགས་བཀལ་ཡོད། གནས་སྟངས་བསྒྱུར་མི་དཔེ་ཚུ་ཚོང་འབྲེལ་གྱི་དཔེ་གཞི་ཨིན། དེ་ཚུ་མ་ཕུལ་བའི་ཧེ་མ་ Taira གི་འགན་འཁུར་མི་རྩིས་ཐོ་ངོ་མ་དང་ སྒེར་གྱི་ལྡེ་མིག་ རིགས་ངེས་ཅན་གྱི་འཐུས་སྤྲོད་ཀྱི་དམིགས་དོན་ བརྟག་དཔྱད་ཡོངས་འབྲེལ་གྱི་ XOR ལངམ་སྦེ་དང་ དམིགས་ཡུལ་ལམ་གྱིས་དགོ་མི་ངོ་རྟགས་བདེན་དཔྱད་ཚུ་དགོ།
 
-|རིམ་པ་ |Taira མི་མང་གི་རྒྱབ་འགལ་ནང་འགྲན་བསྡུར་རྐྱབ་ནི་? |ཁྱོད་ལུ་དགོ་མི་འདི་|
+དཔེ་ཚུ་གོ་རིམ་འདི་ལྟར་ལག་ལེན་འཐབ:
+
+| གནས་རིམ | མི་མང་ Taira གུ་གཡོག་བཀོལ་བཏུབ་ག? | དགོ་མི་ཚུ |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|རྣམ་རྟོག་ཅན་ཚུ་གིས་ ཀློག་ཐེངསམ་ཨིན།|ཨིན་ལགས་ |Python ཆ་ཚན་དང་ མཐུད་འབྲེལ་ཐོ་བཀོད་འབད་ |
-|རྩིས་ཐོ་དང་ ལག་ལེན་པ་གིས་ བདེན་ཁུངས་བསྐྱེལ་ཐངས་ཚུ་ |ཁྱོད་རང་གི་ངོ་རྟགས་ངོ་མ་ལུ་ཆ་བཞག་པ་ཅིན་རྐྱངམ་གཅིག་ཨིན།|འདི་བཟུམ་སྦེ་ Taira `NetworkId`དང་འབྲེལ་བའི་རྩིས་ཐོ་ཡང་ན་ ལས་འཛིན་གྱི་ལྡེ་མིག་ཚུ་ |
-|ས་གནས་ཀྱི་བརྡ་བཀོད་དང་བསླབ་བྱ་བཟོ་མི་ |`submit()`ཚུན་ཚོད་ འགྲུལ་འཕྲིན་ཁ་ཐོ་བཀོད་འབད་ནི་མེད། |ནང་སྐྱེས རྒྱ་བསྐྱེད དང་ ཁྱོད་ཀྱི་གཙོ་ཅན་རྫས་ |
-|བསྒྱུར་བཅོས་ཀྱི་ཞལ་འདེབས་དང་ ཞབས་ཏོག་གི་ཅ་ལ་ཚུ་|ཁྱོད་རང་གི་རྩིས་ཐོ་ནང་ལས་རྐྱངམ་ཅིག་ དངུལ་བཏོན་ཚུགས།|ཁྲལ་འཛིན་སྐྱོང་གི་རྩིས་ཐོ་, སྒེར་གྱི་ལྡེ་མིག་, ངོ་མ་ Taira `NetworkId`, ཐོ་བཀོད་ཅན་གྱི་གླ་ཆ་ཀྱི་དམིགས་གཏད་, གླ་འཐུས་དངུལ་ཀྲམ་ལྷག་ལུས་དང་ རྒྱང་བསྒྲགས་ལམ་རྟགས་ཚུ་ |
-|སྒྲིག་གཞི་ ཨང་སྒྱུར་ཚུ མཐུད་སྦྲེལ་, གསང་བཟོ, དང་ GPU གྲོགས་རམ་ |ས་གནས་རྐྱངམ་གཅིག་ |ནང་སྐྱེས རྒྱ་བསྐྱེད; GPU གྲོགས་རམ་འབད་མི་ཚུ་ལུ་ཡང་ CUDA-ནུས་ཅན་ རྒྱབ་རིམ དགོཔ་ཨིན། |
+| མིང་མེད་པར་ལྷག་ནིའི་འབོད་བརྡ | བཏུབ | གཞི་བཙུགས་འབད་ཡོད་པའི་ SDK ཝིལ་ཐུམ་སྒྲིལ་ཚུ་དང་ཡོངས་འབྲེལ་འཛུལ་སྤྱོད |
+| རྩིས་ཐོ་ཡང་ན་བཀོལ་སྤྱོད་པའི་ངོ་རྟགས་བདེན་དཔྱད་ཐོག་ལས་ལྷག་ནི | ངོས་ལེན་ཐོབ་མི་རང་གི་ངོ་རྟགས་ཡོདཔ་ད་རྐྱངམ་ཅིག | Taira གི་ `NetworkId` ཏག་ཏག་དང་དེ་དང་མཐུན་མི་རྩིས་ཐོ་ཡང་ན་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག |
+| ས་གནས་ལུ་མིང་རྟགས་བཀོད་ནི་དང་བཀོད་རྒྱ་བཟོ་མི | `submit()` ཚུན་ཡོངས་འབྲེལ་ལུ་ཞུ་བ་མི་གཏང་ | རང་ལུགས་རྒྱ་བསྐྱེད་དང་རང་གི་ལྡེ་མིག་གནད་སྡུད |
+| གནས་སྟངས་བསྒྱུར་མི་ཚོང་འབྲེལ་དང་ཞབས་ཏོག་འབོད་ནི | དངུལ་བཙུགས་ཡོད་མི་རང་གི་རྩིས་ཐོ་ཡོདཔ་ད་རྐྱངམ་ཅིག | འགན་འཁུར་མི་རྩིས་ཐོ་དང་སྒེར་གྱི་ལྡེ་མིག་ Taira གི་ `NetworkId` ཏག་ཏག་ རིགས་ངེས་ཅན་གྱི་འཐུས་སྤྲོད་དམིགས་དོན་ འཐུས་སྤྲོད་སའི་རྒྱུ་དངོས་ཀྱི་ལྷག་ལུས་དང་འགྲུལ་ལམ་གྱི་ཊོ་ཀེན་ཚུ |
+| Connect གཞི་ཁྲམ་གྱི་ཀོ་ཌེཀ་དང་གསང་རྩིས་ GPU གྲོགས་རམ | ས་གནས་ལུ་རྐྱངམ་ཅིག | རང་ལུགས་རྒྱ་བསྐྱེད་དགོ། GPU གྲོགས་རམ་ལུ་ CUDA སྤྱོད་ཚུགས་པའི་རྒྱབ་རིམ་ཡང་དགོ། |
 
-## སེལ་འཐུ་འབད། {#install}
+## གཞི་བཙུགས {#install}
 
-སྦ་སྒོའི་བརྡ་དོན་གྱི་མིང་འདི་ `iroha-python`ཨིན། ཁྱོད་ཀྱིས་མ་བཙུགས་པའི་ PyPI གཞི་བཙུགས་འབད་མི་དེ་ Taira ཕྲང་ལམ་ངོ་མ་ལུ་ འོས་འབབ་ཡོདཔ་སྦེ་མ་བཟོ། ཁྱོད་ཀྱི་མཐུན་རྐྱེན་གི་དམིགས་གཏད་ཚུ་གོང་འཕེལ་འགྱུར་བཅོས་ནང་ལས་བཟོ་ཡོད་པའི་ འཁོར་ལོ་ཡང་ན་འབྱུང་ཁུངས་ལག་ལེན་སྒྲིག་གཞི་བཙུགས་འབད།:
+མཐུད་མཚམས་ཀྱིས་གཡོག་བཀོལ་མི་བསྐྱར་བཅོས་ཀྱི་ Iroha ཀོཌི་མཛོད་ཀྱི་རྩ་བ་ལས་ ཝིལ་ཐུམ་སྒྲིལ་གཉིས་ཆ་ར་བཟོ་སྐྲུན་འབད། རང་ལུགས་ཝིལ་ལུ་ཐོན་རིམ་གཏན་འཁེལ་བཟོ་མི་ Rust ལག་ཆས་ཀྱི་ཚོགས་དགོ།
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-ཁྱོད་ཀྱིས་ ལས་འགུལ་འདི་ ཡར་ཐུག་ལུ་ལཱ་འབད་སའི་ས་སྒོ་ཚུ་ ཐད་ཀར་དུ་ལག་ལེན་འཐབ་པ་ཅིན་ Python འབྲེལ་བ་གཞི་བཙུགས་འབད་ཞིནམ་ལས་ ཡུལ༌མི༌ དར་ཁྱབ་ བཟོ་ནི་དེ་ ལག་ལེན་འཐབ་པའི་ཧེ་མར་ `Instruction`, `TransactionDraft`, མིང་རྟགས, གསང་བཟོ, SoraFS ཡུལ༌མི༌ རོགས་པ་ཚུ, GPU རོགས་པ་ཚུ, ཡང་ན་ མཐུད་སྦྲེལ བཀོད་ཁྲམ་ ཨང་སྒྱུར་ཆས ལག་ལེན་འཐབ་མི་དཔེ་སྟོན་ཚུ་ལག་ལེན་འཐབ་དགོ། ཡར་ཐུག་ལུ་ `python/iroha_python/README.md` ལས་བཟོ་གོང་གི་བཀའ་རྒྱ་ལག་ལེན་འཐབ་ཞིནམ་ལས་ ཡུལ༌མི༌ ཕྱིར་འདྲེན ཚུ་འཇུག་ཐངས་འདི་ བརྟག་དཔྱད་འབད་:
+WebSockets ཐོག་ལས་རྒྱུན་སྤེལ་འབད་ནི་ལུ་ `ws` ཁ་སྐོང་གིས་གཞི་བཙུགས་འབད་མི་ `websocket-client` ཐུམ་སྒྲིལ་ཡང་དགོ། རང་ལུགས་ཕྱིར་འདྲེན་ཚུ་མངོན་གསལ་འབད་ཚུགསཔ་ཞིབ་དཔྱད་འབད།
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -41,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-གལ་སྲིད་ `create_torii_client` ནང་འདྲེན་འབད་རུང་ `Instruction` ཡང་ན་ `generate_ed25519_keypair` འདི་མ་གྲུབ་པ་ཅིན་ ཕབ་ལེནམ་གཙང་མའི་ Python ཨིན། དེ་འབདཝ་ད་ ནང་སྐྱེས རྒྱ་བསྐྱེད འདི་མེད་འོང་།
+རྩིས་ཐོ་བཟོ་ཆས་དང་ I105 གི་རྣམ་གཞག་དང་ཏག་ཏག་མཐུན་མི་རྐྱངམ་ཅིག་དབྱེ་དཔྱད་འབད་མི་ བཀོད་རྒྱ་བཟོ་ཆས་ མིང་རྟགས་བཀོད་ནི་ གསང་ཡིག་རིག་པ་ SoraFS གི་རང་ལུགས་གྲོགས་རམ་ལས་འགན་ GPU གི་གྲོགས་རམ་ལས་འགན་དང་ Connect གི་གཞི་ཁྲམ་ཨེན་ཀོཌི་དང་ཌི་ཀོཌི་འབད་མི་ཚུ་ལུ་ རང་ལུགས་ཝིལ་ཐུམ་སྒྲིལ་དགོ། རྩིས་ཐོ་བདེན་དཔྱད་འབདཝ་ད་ གསར་བཏོན་འདི་ནང་གི་ལྡེ་མིག་གི་ཨཱལ་གོ་རི་དམ་ག་ར་དང་ ལྗིད་ཚད་བཀོད་ཡོད་པའི་མིང་རྟགས་སྣ་མང་གི་སྲིད་བྱུས་ཆ་ཚང་ཚུ་ངོས་ལེན་འབདཝ་ཨིན། མགོ་མཇུག་གང་རུང་ལུ་ས་སྟོང་གི་ཡིག་འབྲུ་ཡོད་མི་དང་ རྣམ་གཞག་མ་འགྲིག་པའི་ལྡེ་མིག་ཚུ་ངོས་ལེན་མི་འབད། རང་ལུགས་བདེན་དཔྱད་འབད་ནི་མེད་པ་ཅིན་ ལཱ་མཐར་མ་འཁྱོལ་བར་འཛོལ་བ་ཁ་གསལ་སྦེ་སྟོནམ་ཨིན། ཐུམ་སྒྲིལ་སོ་སོ་སྦེ་ཡོད་མི་ `iroha-torii-client` གིས་ རང་ལུགས་ཝིལ་ཐུམ་སྒྲིལ་མེད་རུང་ ངོ་རྟགས་མ་སྟོན་པར་ HTTP ཞུ་བ་གཏང་ཚུགས། ཨིན་རུང་ དེ་གི་རྩིས་ཐོའི་བྱ་བ་ཚུ་ལུ་ རང་ལུགས་ཝིལ་ཐུམ་སྒྲིལ་དེ་ད་རུང་ཡང་དགོ།
 
-## མགྱོགས་མྱུར་འགོ་འཛུགས། {#quickstart}
+## མགྱོགས་པར་འགོ་བཙུགས་ནི {#quickstart}
 
-མི་མང་གི་ལྷག་ཐིག་རྐྱངམ་གཅིག་ Taira མཇུག་མཐའན་མཇུག་གི་སྒོ་ཚུ་ནང་ལས་འགོ་བཙུགས་ནི།
+ལས་རིམ་འདི་གིས་ [ས་གནས་ཡོངས་འབྲེལ་གྲ་སྒྲིག་འབད་ནི](/dz/guide/tutorials/index.md#prepare-a-local-network) ནང་གི་འགྱུར་ཅན་ཚུ་ལག་ལེན་འཐབ་ཨིན།
+
+### མཐུད་ནི {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## མཉམ་འབྲེལ་མཐུན་རྐྱེན་ {#shared-setup}
+`chain_discriminant` དེ་རྩིས་ཐོའི་ ID ནང་ཁ་བྱང་སྔོན་རྟགས་སྦེ་ཡོད་པའི་ཨང་གྲངས་ཨིན། བཟོ་ཡོད་མི་ས་གནས་ཡོངས་འབྲེལ་གུ་ 753 དང་ Taira གུ་ 369 ཨིན།
 
-བསྒྱུར་བཅོས་འབད་ཐངས་ཚུ་གི་དོན་ལུ་ འ་ནི་ གཞི་སྒྲིག་འདི་ལག་ལེན་འཐབ་ སྦྲེལ་མཐུད་འབད་ཐངས་འདི་མ་བཙུགས་པའི་ཧེ་མར་ ས་གནས་འཛིན་པ་རེ་ལུ་ Taira དབང་འཛིན་, སྒེར་གྱི་ལྡེ་མིག་, ཐོ་ཀིན་དང་ རྒྱུ་དངོས་/རྩིས་ཐོ་ IDs སྦེ་བགོ་བཀྲམ་འབད་དགོ།
+### ལྷག་ནི {#read}
 
-`authority` ཚོང་འབྲེལ་གྱི་མིང་རྟགས་བཀོད་མི་རྩིས་དེ་ཨིན། `private_key` འདི་དང་བསྟུན་འབད་དགོཔ་ཨིན། འབྲེལ་བ་འཐབ་ནི་ཚུ་ Taira ཡོངས་འབྲེལ་འབྱུང་ཁུངས་ལས་ འབྱུང་ཡོདཔ་ཨིན། `NetworkId`; ལྕགས་ཐག་ UUID ཐོ་བཀོད་གི་མིང་ཐོ་འདི་ ལག་ལེན་གྱི་ངོ་རྟགས་མེན་ དངུལ་སྤྲོད་ཀྱི་དམིགས་ཡུལ་དང་ ཕྲང་བའི་གནས་གོང་ཚུ་ལག་ལེན་འཐབ་ཨིན། རྩིས་ཐོ་དང་ལྡནམ་སྦེ་ གནས་སྡུད་འཛིན་བཟུང་ འོག་གི་ཤོག་ལེབ་ཚུ་ དམིགས་བསལ་དུ་ ཆ་མེད་བཏང་ཡོདཔ་ལས་ དེ་ཚུ་ རྐྱེན་ངན་གྱི་ཐོག་ལས་ བཏང་མི་ཨིན།
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-འོག་གི་ཡི་གུ་འདི་ ད་ལྟོའི་ལྡེ་མིག་ Taira ཇི་ནེསི་སི་གི་ངོ་རྟགས་ཨིན། བརྟག་དཔྱད་སླར་སྒྲིག་འདི་གིས་ འདི་ལུ་བསྒྱུར་བཅོས་འབད་ཚུགས། འདི་འབདཝ་ལས་ ཐོ་བཀོད་ཅན་གྱི་ལག་ལེན་འཐབ་ནིའི་ཡིག་གཟུགས་ནང་ལས་ གསར་བསྐྲུན་འབད། དེ་ལས་ UUID ལྕགས་ཐག་ལས་གཏན་འབེབས་མ་འབད་བར་བཞག་དགོ།
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### ཕུལ་ཏེ་ངེས་གཏན་བཟོ་ནི {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` ལུ་ HTTPS དགོ། ཉེ་གནས་ཀྱི་ HTTP ཡོངས་འབྲེལ་འདི་ནང་ `charge_limits` གིས་གླ་ཡོན་མཐོ་ཤོས་ 1 XOR ལུ་ཚད་བཟོཝ་ཨིན། ཚད་འདི་ཡོད་པའི་ཚོང་འབྲེལ་ལུ་མིང་རྟགས་བཀོད་ནི་ལུ་ `draft.sign` དང་ Ed25519 གི་སྒེར་གྱི་ལྡེ་མིག་ལག་ལེན་འཐབ།
+
+ཚོང་འབྲེལ་ `Applied` འགྱོཝ་ད་ `submit_transaction_envelope_and_wait` ལས་ལན་ཐོབ་ཨིན། མ་ཕུལ་བའི་ཧེ་མ་ཧེཤ་ཉར་བཞག། མཐུད་ལམ་ཆད་པ་ཡང་ན་བསྒུག་ཡུན་གྱི་དུས་ཚོད་ཚང་པ་ཅིན་ ཚོང་འབྲེལ་གསརཔ་གཏང་ནིའི་ཚབ་ལུ་གནས་ཚད་ལོག་ལྷག།
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
+
+::: warning
+རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིན། འདི་ཁ་མ་ཕྱེ་བའི་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་མི་གཏང་ནི་དེ་གིས་ མ་ཕུལ་བའི་ཧེ་མ་ཐེརཌི་གཞན་ཅིག་ནང་ཁ་ཕྱེ།
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### འཛོལ་བ་སེལ་ནི {#handle-errors}
+
+| དམིགས་བསལ་གནས་སྟངས | གོ་དོན |
+| --- | --- |
+| `ToriiError` | Torii གིས་ཞུ་བ་ངོས་ལེན་མ་འབད། `status` དང་ `code` `message` དེ་ལས་ `reject_code` ལྷག། |
+| `ToriiQueryError`, `ListQueryError` | བསྡུ་གསོག་གི་འདྲི་དཔྱད་ནུས་མེད་ཨིན། |
+| `TransactionStatusError` | ཚོང་འབྲེལ་ངོས་ལེན་མ་འབད་པ་ཡང་ན་དུས་ཡོལ་སོང་ཡི། `hash_hex` དང་ `status` ལྷག། |
+| `SseStreamError` | འཛོལ་བ་འཐོན་ཏེ་འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་མཇུག་བསྡུ་ཡི། `code` དང་ `dropped_messages` ལྷག། |
+
+མིང་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་བཏང་ཞིནམ་ལས་འཐོན་མི་འཛོལ་བ་ལུ་ `signed_transaction_hash_hex` ཁྱད་ཆོས་ཡོད། གྲུབ་འབྲས་འཚོལ་ནི་ལུ་དེ་ལག་ལེན་འཐབ།
+
+## ཐུན་མོང་གཞི་སྒྲིག {#shared-setup}
+
+གནས་སྟངས་བསྒྱུར་མི་དཔེ་གཞི་ཚུ་ལུ་གཞི་སྒྲིག་འདི་ལག་ལེན་འཐབ། མ་ཕུལ་བའི་ཧེ་མ་ཚབ་གནས་ཆ་མཉམ་གྱི་ཚབ་ལུ་ཁྱོད་ཀྱི་བཀྲམ་སྤེལ་ལས་ Taira གི་འགན་འཁུར་མི་རྩིས་ཐོ་དང་སྒེར་གྱི་ལྡེ་མིག་ ཊོ་ཀེན་དང་རྒྱུ་དངོས་དང་རྩིས་ཐོའི་ ID བཙུགས།
+
+`authority` དེ་ཚོང་འབྲེལ་ལུ་མིང་རྟགས་བཀོད་མི་རྩིས་ཐོ་ཨིནམ་དང་ `private_key` དེ་རྩིས་ཐོ་དེ་དང་མཐུན་དགོ། དཔེ་ཚུ་ནང་ལྡེ་མིག་ལས་རྩིས་ཐོའི་ ID བཏོནམ་ཨིན། ཚོང་འབྲེལ་ཚུ་ Taira གི་འགོ་ཐོག་སྡེབ་ཚན་ལས་བཏོན་མི་ `NetworkId` དེ་རང་དང་བསྡམས་ཡོད། སྡེབ་ཐག་གི་ UUID དེ་བཀྲམ་སྤེལ་གྱི་ཁ་ཡིག་ཨིན། ཚོང་འབྲེལ་གྱི་ངོ་རྟགས་མེན། འཐུས་ལུ་གློག་རིམ་གྱི་མེ་ཊ་ཌེ་ཊ་ལུ་མ་བརྟེན་པར་ རིགས་ངེས་ཅན་གྱི་དངུལ་སྤྲོད་དམིགས་དོན་དང་ད་ལྟོའི་འཐུས་ཀྱི་སྔོན་རྩིས་ཏག་ཏག་ལག་ལེན་འཐབ་ཨིན། འོག་གི་ཚབ་གནས་ཚུ་འཛོལ་ཏེ་མི་ཕུལ་ནི་ལུ་ཆེད་དུ་ནུས་མེད་བཟོ་ཡོད།
+
+འོག་ལུ་ཐད་ཀར་བྲིས་མི་གནས་གོང་དེ་མི་མང་ Taira མཐུད་ས་གིས་སྤྲོད་མི་འགོ་ཐོག་སྡེབ་ཚན་གྱི་ངོ་རྟགས་ཨིན། བརྟག་དཔྱད་ཡོངས་འབྲེལ་ལོག་འགོ་ཐོག་གནས་སྟངས་ལུ་བཀོདཔ་ད་འདི་འགྱུརཝ་ཨིན། མཐུད་མཚམས་ཀྱིས་སྙན་ཞུ་འབད་མི་དང་བཀོལ་སྤྱོད་པའི་གསལ་བསྒྲགས་དང་ག་བསྡུར་རྐྱབ། སྡེབ་ཐག་གི་ UUID ལས་འདི་ནམ་ཡང་ཚོད་དཔག་མ་འབད།
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -86,8 +196,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -95,18 +206,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -118,6 +232,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -127,6 +242,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -138,13 +254,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` གིས་བཟོ་ནིའི་བསླབ་བྱ་གི་ནང་དོན་གནད་སྡུད་གྱི་ཅ་ལ་ཚུ་རྐྱངམ་གཅིག་འབོ་ཨིན། `submit()` འདི་ SDK གིས་ ཕྲང་བའི་གླ་སྤྲོད་ལེན་འབད་ཞིནམ་ལས་ ཐོ་བཀོད་ཅན་གྱི་ནང་དོན་གནད་སྡུད་ཀྱི་ཅ་ལ་གུ་ མཚན་རྟགས་བཙུགས་ཏེ་ Torii ལུ་བཏང་ཞིནམ་ལས་ གནས་སྟངས་ཅིག་གི་དོན་ལུ་བསྒུག་བཞགཔ་ཨིན།
+`Instruction.*` འབོདཔ་ད་བཀོད་རྒྱའི་ནང་དོན་གནད་སྡུད་རྐྱངམ་ཅིག་བཟོཝ་ཨིན། `submit()` འབོདཔ་ད་གཞི་ལས་ SDK གིས་ད་ལྟོའི་འཐུས་ཀྱི་སྔོན་རྩིས་ལེན་ སྔོན་རྩིས་བཏོན་མི་ནང་དོན་གནད་སྡུད་དེ་རང་ལུ་མིང་རྟགས་བཀོད་དེ་ Torii ལུ་བཏང་ཞིནམ་ལས་གནས་ཚད་བསྒུགཔ་ཨིན།
 
-## ཁྲལ་དང་ གློག་སྣུམ་གྱི་འཐུས་ {#fees-and-gas}
+## འཐུས་དང་གེསི {#fees-and-gas}
 
-ཡིག་འབྲུ་གི་ཞལ་འདེབས་འདི་ `FeePaymentIntent` དང་ དངུལ་ཕོགས་སྤྲོད་མི་ཁྲལ་གྱི་ རྒྱུ་དངོས་ལྷག་ལུས་ཅིག་ དགོཔ་ཨིན། Taira ལུ་, མི་མང་བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་དངུལ་བརྟག་དཔྱད་ དྲ་རྒྱ XOR ཨིན། Python SDK གིས་གཏན་འཁེལ་འབད་མ་ཚུགས་པའི་བརྡ་འཕྲིན་ཚུ་གཏང་འོང་། ཟད་འགྲོ་བཏང་མི་ཁྲལ་གྱི་ཐོ་ཡིག་འདི་ Torii ལུ་བཙུགས་ཞིནམ་ལས་ ཏི་རུ་སྤྲོད་མི་ ཡང་ན་ ཏི་རུ་འབག་མི་ཁྲལ་དེ་ བསྒྱུར་བཅོས་འབད་མ་ཚུགསཔ་སྦེ་ ངོས་འཛིན་འབད་ཞིནམ་ལས་ ཐོ་བཀོད་འབད་ཡོད་པའི་དམིགས་དོན་ལུ་ མཚན་རྟགས་རྐྱབས་ཨིན། དངུལ་རྩིས་ཀྱི་གདམ་ཁ་དེ་ ཕྱིར་ཚོང་གི་ གནད་སྡུད་ཚུ་ནང་མ་བཙུགས་པར་བཞག་དགོ།
+འབྲི་ལཱ་འབད་མི་ཚོང་འབྲེལ་ལུ་རིགས་ངེས་ཅན་གྱི་ `FeePaymentIntent` དང་འཐུས་སྤྲོད་སའི་རྒྱུ་དངོས་ཀྱི་ལྷག་ལུས་ལངམ་སྦེ་དགོ། Taira གུ་མི་མང་གི་ཊོ་ཀེན་བཀྲམ་ས་ལས་བརྟག་དཔྱད་ཡོངས་འབྲེལ་གྱི་ XOR བཙུགས་བྱིནམ་ཨིན། Python SDK གིས་འཐུས་ཀྱི་སྔོན་རྩིས་ཏག་ཏག་ལེན་ནི་ལུ་ གཏན་འཁེལ་བཟོ་ཡོད་རུང་མིང་རྟགས་མ་བཀོད་པའི་ནང་དོན་གནད་སྡུད་དེ་ Torii ལུ་གཏངམ་ཨིན། སྔོན་རྩིས་ནང་འཐུས་སྤྲོད་མི་ཡང་ན་ནང་དོན་གནད་སྡུད་ཀྱི་ཚབ་ལུ་གཞན་མ་བཙུགས་པར་ཡོདཔ་ཞིབ་དཔྱད་འབད་དེ་ སྔོན་རྩིས་བཏོན་མི་འཐུས་སྤྲོད་དམིགས་དོན་ལུ་མིང་རྟགས་བཀོདཔ་ཨིན། ཚོང་འབྲེལ་གྱི་མེ་ཊ་ཌེ་ཊ་ནང་འཐུས་གདམ་ཁ་རྐྱབ་མི་མ་བཙུགས།
 
-གོང་འཁོད་ཀྱི་ `submit()` གྲོགས་རམ་འདི་ དབང་ཚད་སྤྲོད་ཡོད་པའི་ དམིགས་ཡུལ་དང་གཅིག་ཁར་འགོ་བཙུགསཔ་ཨིན་ དེ་གི་གླ་ཆ་ཚད་གཞི་ཚུ་ བསམ་ཞིབ་འབད་དེ་སྟོངམ་ཨིན། `quote_and_sign()` གིས་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ ཐད་རི་བ་རི་ ཚིག་བརྗོད་ལས་ བཀངམ་ཨིན།
+གོང་གི་ `submit()` གྲོགས་རམ་གྱིས་ འགན་འཁུར་མི་རྩིས་ཐོ་གིས་འཐུས་སྤྲོད་ནིའི་དམིགས་དོན་ཅིག་ལས་འགོ་བཙུགསཔ་ཨིན། དེ་ནང་འཐུས་བཀལ་ནིའི་ཚད་བཀག་ཚུ་ཆེད་དུ་སྟོངམ་བཞག་ཡོད། `quote_and_sign()` གིས་མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ད་ལྟོའི་འཐུས་ཀྱི་སྔོན་རྩིས་ལས་ཚད་བཀག་དེ་ཚུ་བཙུགསཔ་ཨིན:
 
 ```python
 draft = TransactionDraft(
@@ -152,6 +268,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -169,26 +286,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-འབྲི་ཤོག་ཚུ་བཏང་བའི་ཧེ་མར་ དབང་འཛིན་གྱི་རྩིས་ཐོ་ལུ་ འཐུས་དངུལ་གྱི་རྒྱུ་དངོས་ལྡང་ངེས་ཡོད་མི་འདི་ བརྟག་ཞིབ་འབད། བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་དང་རྒྱུ་དངོས་ ID འདི་འབྲེལ་མཐུད་རེ་རེར་ཁྱད་པར་ཡོདཔ་ཨིན། འ་ནི་འདི་ Taira བཟོ་བཀོད་ཨིན།
+འབྲི་ནིའི་ཞུ་བ་མ་གཏང་བའི་ཧེ་མ་ འགན་འཁུར་མི་རྩིས་ཐོ་ལུ་འཐུས་སྤྲོད་ནིའི་རྒྱུ་དངོས་ལངམ་ཡོདཔ་ངེས་གཏན་བཟོ། རྒྱུ་དངོས་ཀྱི་ ID དེ་ཡོངས་འབྲེལ་རེ་ལུ་སོ་སོ་ཨིན། Taira གུ་འདི་ XOR ཨིན།
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་འདི་གིས་ ལྷག་ལུས་ཞིབ་དཔྱད་ཀྱི་དོན་ལུ་ལག་ལེན་འཐབ་ནི་ལུ་ ངེས་གཏན་ `asset_id` སླར་ལོག་འབདཝ་ཨིན། དངོས་ཡོད་ཚིག་བརྗོད་ཀྱི་གླ་ཆ་ `FEE_ASSET_DEFINITION` བདེན་དཔྱད་འབད། བརྗེ་སོར་འདི་གིས་ མེ་ཊ་ཌེ་ཊ་བརྒྱུད་དེ་ རྒྱུ་དངོས་དེ་སེལ་འཐུ་མི་འབད།
+ད་ལྟོའི་འཐུས་ཀྱི་སྔོན་རྩིས་ནང་ `FEE_ASSET_DEFINITION` ལས་འཐུས་ལེནམ་ཨིནམ་ཞིབ་དཔྱད་འབད། ཚོང་འབྲེལ་གྱིས་མེ་ཊ་ཌེ་ཊ་ཐོག་ལས་རྒྱུ་དངོས་དེ་མི་གདམ།
 
-གློག་རིམ་མེ་ཊ་ཌེ་ཊ་འདི་གདམ་ཁ་ཅན་ཨིནམ་དང་ འཐུས་ཡིག་བརྡ་མེདཔ་ཨིན།
+གློག་རིམ་གྱི་མེ་ཊ་ཌེ་ཊ་བཙུགས་མ་བཙུགས་གདམ་ཁ་ཡོདཔ་དང་ དེ་ལུ་འཐུས་དང་འབྲེལ་བའི་གོ་དོན་མེད:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -198,114 +308,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-ཁྱོད་ཀྱིས་ འཐུས་ཀྱི་ དམིགས་ཡུལ་འདི་ བཏོན་བཏང་པ་ཅིན་ རེ་བ་མེད་པའི་རྒྱུ་དངོས་ཅིག་གི་དོན་ལུ་ ཚིག་བརྗོད་ཅིག་ ངོས་ལེན་འབད་བ་ཅིན་ ཚིག་བརྗོད་བཀོད་པའི་ཤུལ་ལས་ དངུལ་ཕོགས་འདི་ བསྒྱུར་བཅོས་འབད་བ་ཅིན་ ཡང་ན་ མ་དངུལ་མེད་པའི་རྩིས་ཐོ་ཅིག་དང་གཅིག་ཁར་ མཚན་རྟགས་བཀོད་པ་ཅིན་ ཚོང་འབྲེལ་འདི་ བཙུགས་མི་ཆོག།
+འཐུས་སྤྲོད་དམིགས་དོན་མ་བཙུགས་པ་ཅིན་ཡང་ན་ རེ་བ་མ་བསྐྱེད་པའི་རྒྱུ་དངོས་ཅིག་གི་འཐུས་ཀྱི་སྔོན་རྩིས་ངོས་ལེན་འབད་བ་ཅིན་ཡང་ན་ སྔོན་རྩིས་བཏོན་ཞིནམ་ལས་ནང་དོན་གནད་སྡུད་བསྒྱུར་བ་ཅིན་ཡང་ན་དངུལ་མ་བཙུགས་པའི་རྩིས་ཐོ་གིས་མིང་རྟགས་བཀོད་པ་ཅིན་ ཚོང་འབྲེལ་ཕུལ་མི་ཆོག།
 
-## མིང་མ་ཤེསཔ་ Taira ཀློག་ཐེངས། {#anonymous-taira-reads}
+## Taira ལས་མིང་མེད་པར་ལྷག་ནི {#anonymous-taira-reads}
 
-བརྒྱུད་འཕྲིན་འདི་ཚུ་གིས་ Taira ཕྲང་ལམ་ཚུ་ལག་ལེན་འཐབ་དོ་ཡོདཔ་ད་ ཡིག་སྡེབ་ཀྱི་མཐའ་མཚམས་ལུ་ མིང་མ་ཤེསཔ་སྦེ་ ཀློག་ཐེངསམ་ཨིན།
+འབོད་བརྡ་འདི་ཚུ་གིས་ Taira གི་ལམ་དཀར་ཆག་ནང་མིང་མེད་པར་ལྷག་ཆོགཔ་སྦེ་ཁྱབ་ཁོངས་བཟོ་མི་ལམ་ཚུ་ལག་ལེན་འཐབ་ཨིན:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` དང་ `/v1/sumeragi/*` བཀོལ་སྤྱོད་པའི་དུས་ཚོད་ཀྱི་གནད་སྡུད་མཐོང་སྣང་རེ་རེ་ལུ་ གནས་སྟངས་འགྱུར་བཅོས་མ་འབད་རུང་ ཡོངས་འབྲེལ་བཀོལ་སྤྱོད་པའི་མིང་རྟགས་ངེས་བདེན་དགོཔ་ཨིན། མིང་མེད་མཛུབ་གནོན་གནས་རིམ་ནང་དོན་གནད་སྡུད་དང་ མོས་མཐུན་ཡང་ན་མཛུབ་གནོན་-ཉེ་གནས་ཆུ་ཚོད་བརྟག་དཔྱད་ཀྱི་དོན་ལུ་ འོག་གི་བཀོལ་སྤྱོད་གཞི་སྒྲིག་གི་དོན་ལུ་ `request_json("GET", "/status")` ལག་ལེན་འཐབ། མཐུད་ལཱ་ཡུན་གནས་ཚད་འདི་ མཐུན་འབྲེལ་ལམ་ལུགས་སོ་སོ་ཅིག་ཨིནམ་དང་ ལཱ་ཡུན་དེ་གི་འཛིན་སྐྱོང་བརྡ་མཚོན་དགོཔ་ཨིན།
+ཞུ་བ་ནང་ `include_total=True` བཀོདཔ་ད་རྐྱངམ་ཅིག་ཤོག་ལེབ་ནང་ `total` ཡོད།
 
-## རིག་རྩལ་བཟོ་སྐྲུན་འབད་མི་ {#instruction-builders}
+`/v1/time/status` དང་ `/v1/sumeragi/*` གི་བཀོལ་སྤྱོད་པའི་དུས་མཚམས་ཀྱི་གནས་སྟངས་འདྲ་བཤུས་རེ་རེ་གིས་གནས་སྟངས་མི་བསྒྱུར་རུང་ ཡོངས་འབྲེལ་དེ་རང་གི་བཀོལ་སྤྱོད་པའི་མིང་རྟགས་དགོ། མིང་མེད་པར་མཐུད་མཚམས་གནས་ཚད་ཀྱི་ནང་དོན་གནད་སྡུད་ལེན་ནི་ལུ་ `request_json("GET", "/status")` དང་ མོས་མཐུན་ཡང་ན་མཐུད་མཚམས་རང་གི་ཆུ་ཚོད་སྐྱོན་བརྟག་འབད་ནི་ལུ་འོག་གི་བཀོལ་སྤྱོད་པའི་གཞི་སྒྲིག་ལག་ལེན་འཐབ། Connect ལཱ་ཡུན་གྱི་གནས་ཚད་འདི་ལམ་ལུགས་ཀྱི་འགྲུལ་ལམ་སོ་སོ་ཅིག་ཨིནམ་དང་ལཱ་ཡུན་དེ་གི་འཛིན་སྐྱོང་ཊོ་ཀེན་དགོ།
 
-SDK གིས་ སྤྱིར་བཏང་གི་བརྡ་སྟོན་གྱི་བཟའ་ཚན་ཚུ་གི་དོན་ལུ་ ཐོ་བཀོད་ཅན་གྱི་བཟོ་སྐྲུན་འབད་མི་ཚུ་དང་ JSON གི་ཐར་ཐུབས་ཀྱི་སྒོ་ར་སྒོ་འདི་ ཧེ་མ་ལས་རིམ་འགོ་དང་པ་ Python ཟེར་མི་ཐབས་ལམ་ཚུ་མེན་པའི་དོན་ལུ་བཏོན་ཡོདཔ་ཨིན། འ་ནི་ཤོག་ལེབ་ཚུ་ བསྒྱུར་བཅོས་འབད་མི་ བྱ་སྟབས་མ་བདེཝ་ཚུ་ཨིནམ་ལས་ ངོས་ལེན་རྩིས་མེད་སྦེ་ མི་མང་ལུ་ Taira ལུ་བཙུགས་མི་ཨིན།
+## བཀོད་རྒྱ་བཟོ་མི་ཚུ {#instruction-builders}
 
-ཐོ་བཀོད་ཅན་གྱི་བརྡ་སྟོན་འདི་ ལག་ལེན་འཐབ་ནི་དེ་ ལེགས་ཤོམ་ཨིན། Python ཚད་གཞི་ཚུ་ རང་བཞིན་གནས་གོང་བཟོ་སྟེ་ཡོད་མི་ཚུ་དང་ མ་བདེན་པའི་རྣམ་གཞག་ཚུ་ ཧེ་མ་ལས་མ་གྲུབ་པར་འགྱོ་དོ་ཡོདཔ་ཨིན། ཁྱོད་ཀྱིས་ `Instruction.from_json` འདི་ལག་ལེན་འབད་དགོཔ་ད་རྐྱངམ་གཅིག་ ཁྱོད་ཀྱིས་ བརྡ་སྟོན་གྱི་རྣམ་འགྱུར་ཅིག་ དགོས་མཁོ་ཡོདཔ་ཨིན་རུང་ ད་ལྟོ་ཡང་ Python རྒྱབ་སྐྱོར་མེད་པ་ཅིན་ ལག་ལེན་འཐབ་ཚུགས།
+SDK གིས་ ལག་ལེན་མང་ཤོས་འཐབ་མི་བཀོད་རྒྱའི་རིགས་ཚུ་གི་དོན་ལུ་ གནད་སྡུད་ཀྱི་དབྱེ་བ་ངེས་འཛིན་འབད་ཡོད་པའི་བཟོ་ཆས་ཚུ་སྤྲོདཔ་ཨིན། བཀོད་རྒྱ་གཞན་ཚུ་ CLI ལས་འབད་རུང་ SDK གཞན་ཅིག་ལས་འབད་རུང་ [ནང་འདྲེན་འབད་](#json-escape-hatch)ཚུགས། འོག་གི་ཀོཌི་དུམ་བུ་ཚུ་ རྩིས་དེབ་ལུ་བསྒྱུར་བཅོས་འབད་མི་ཚོང་འབྲེལ་གྱི་དཔེ་གཞི་ཨིན། ཚོང་འབྲེལ་འདི་ཚུ་ཕུལ་ནི་ལུ་ མིང་རྟགས་བཀོད་མི་རྩིས་ཐོ་ཅིག་དགོཔ་ལས་ མི་མང་གི་ Taira བརྟག་དཔྱད་ཡོངས་འབྲེལ་ལུ་ད་ཚུན་མ་ཕུལ།
 
-|སློབ་སྟོན་གྱི་བཟའ་ཚང་ |Python ས་ཁོངས།|
-| | ------------------------------------------------------------------------------------------- ------------------------------------------------------------------------------ |
-| ཐོ་བཀོད་འབད། | `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` འདི་ རིགས་མཚན་/བུཊི་སི་ཊརཔ་ལག་ཆས་ཚུ་གི་དོན་ལུ་ བཀག་བཞག་ཡོདཔ་ཨིན། |
-| ཐོ་བཀོད་འབད་མ་བཏུབ། | `unregister_trigger`; དབྱེ་བ་གཞན་ཚུ་གི་དོན་ལུ་ `Instruction.from_json` ལག་ལེན་འཐབ། |
-| མིན་ཊི་/བརན་ | `mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
-|བསྒྱུར་བཅོས་ |`transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
-| མེ་ཊ་ཌེ་ཊ་དང་ཚད་འཛིན་ཚུ་ | `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
-| RWA མི་ཚེ་འཁོར་རིམ། | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
-|ExecuteTrigger |`execute_trigger` |
-|གནས་སྤོ་/གནས་སྤོ་ཚུ་ རྒྱ་སྐྱེད་འབད་ནི།|`repo_initiate`, `repo_unwind`,`repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
-|ནང་སྐྱེས རྒྱུ་དངོས་བཀག་སྡོམ་ཚུ་ |`open_asset_lock`, `drawdown_asset_lock`,`cancel_asset_lock`, `expire_asset_lock` དེ་ལས་རྒྱབ་སྐྱོར་འབད་མི་མགྲོན་པ་ `*_and_wait` |
-|གནང་བ་སྤྲོད/ཕྱིར་བསྡུ, SetParameter, དྲན་ཐོ, རང་སྒྲིག, རིམ་སྤར དེ་ལས་ ཐོ་བཀོད་འབད་མ་བཏུབ་པའི་ འདྲ་བཤུས་ཚུ་ |`Instruction.from_json` ཡང་ན་ `TransactionBuilder.add_instruction_json` དང་གཅིག་ཁར་ ཚད་ལྡན་གྱི་ `InstructionBox` JSON |
+རིགས་ངེས་ཅན་གྱི་གྲོགས་རམ་ཡོད་པ་ཅིན་དེ་ལུ་གཙོ་རིམ་བྱིན། དེ་ཚུ་གིས་ Python གནས་གོང་ཚུ་ཚད་ལྡན་བཟོཝ་དང་ བཀོད་རིས་འཛོལ་བ་ཅིན་འགོ་ལས་ར་བཀགཔ་ཨིན། Python གྲོགས་རམ་མེད་པའི་བཀོད་རྒྱའི་རྣམ་གྲངས་ཅིག་དགོཔ་ད་རྐྱངམ་ཅིག་ `Instruction.from_json` ལག་ལེན་འཐབ།
 
-ཆ་ཚན་གྱི་རྣམ་ཐངས་ཀྱི་ གནས་སྟངས་ཅན་གྱི་སྤྲོད་ལེན་ཚུ་གི་དོན་ལུ་ [རང་སའི་རྒྱུ་དངོས་བཅོལ་ཉར](/dz/blockchain/escrow.md#python-asset-locks) ལུ་གཟིགས་དགོ། Python གིས་ ད་རེས་ནངས་པར་ ཨང་དང་པ་གི་རོགས་རམ་འབད་མི་ཚུ་ལུ་ སྤྱིར་བཏང་ནོར་རྫས་བཀག་སྡོམ་འབད་ནི་གི་ གོ་སྐབས་བྱིན་དོ་ཡོདཔ་ཨིན། ཚོང་ལམ་དང་མིང་མ་ཤེསཔ་གི་སྦ་སྒོའི་རོགས་རམ་འབད་མི་ཚུ་ ད་ལྟོ་ཡང་ ཨང་དང་པ་ཨིན་མི་ ཐབས་ལམ་ཚུ་ Python ཨིན་མས།
+| བཀོད་རྒྱའི་སྡེ | Python ངོས་འདྲ་བ |
+| --- | --- |
+| ཐོ་བཀོད | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call` ། `register_domain` དེ་འགོ་ཐོག་སྡེབ་ཚན་དང་འགོ་འཛུགས་ལག་ཆས་ལུ་ཟུར་བཞག་ཡོད |
+| ཐོ་ལས་བཏོན་ནི | `unregister_trigger` |
+| གསར་བཏོན་འབད་ནི་/རྩ་མེད་གཏང་ནི | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| སྤོ་སོར་འབད་ནི | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| མེ་ཊ་ཌེ་ཊ་དང་ཚད་འཛིན | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| གནང་བ | `grant_account_permission`, `revoke_account_permission` |
+| RWA འཁོར་རིམ | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| ལོག་ཉོ་ནིའི་གན་ཡིག་དང་རྩིས་སྤྲོད་ཀྱི་རྒྱ་བསྐྱེད | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| རང་ལུགས་རྒྱུ་དངོས་བཀག་སྡོམ | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock` དང་ཞབས་ཏོག་ལེན་མིའི་ `*_and_wait` གྲོགས་རམ་ཚུ |
+| ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow` དང་ཞབས་ཏོག་ལེན་མིའི་ `*_and_wait` གྲོགས་རམ་ཚུ |
+| གན་རྒྱ་འབོད་ནི | `TransactionDraft.add_contract_call` |
+| འགན་ཁུར་དང་ NFT ཐོ་བཀོད་ ཚད་བཟུང་དང་རྣམ་གྲངས་གཞན | ཨེན་ཀོཌི་འབད་བའི་བཀོད་རྒྱ་དང་བཅས་པའི་ `Instruction.from_json` |
 
-### མངའ་ཁོངས གཞི་བཙུགས་འབད་ དེ་ལས་རྩིས་ཐོ་དང་ རྒྱུ་དངོས་ཚུ་ ཐོ་བཀོད་འབདཝ་ཨིན། {#set-up-domains-then-register-accounts-and-assets}
+བར་གཏོགས་བདག་ཉར་བཟུམ་གྱི་ཆ་རྐྱེན་ཅན་གྱི་དངུལ་སྤྲོད་ལུ་ [རང་ལུགས་རྒྱུ་དངོས་ཀྱི་བར་གཏོགས་བདག་ཉར](/dz/blockchain/escrow.md#python-asset-locks) བལྟ། Python ནང་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་དང་ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་ལུ་གྲོགས་རམ་ཡོད། ཚོང་ཁྲོམ་གྱི་ཡང་ན་མིང་མེད་པའི་བར་གཏོགས་བདག་ཉར་ལུ་གྲོགས་རམ་མེད།
 
-སྤྱིར་བཏང་ མངའ་ཁོངས བཟོ་སྐྲུན་འདི་ གསལ་བསྒྲགས་ཅན མིང་གཞན འཆར་བཀོད་པ གྱི་ཐོག་ལས་འགྱོ་དོ་ འདི་གིས་འབད་ SNS ཁང་གླ་དང་ ཇོ་བདག་གི་ལྕོགས་གྲུབ་ ཚད་འཛིན་སྲུང་སྐྱོབ་ དེ་ལས་ ས་ཁོངས་ཀྱི་གནས་སྟངས་ཚུ་ གཅིག་ཁར་བརྟག་དཔྱད་འབད་ཡོདཔ་ཨིན། གསང་བའི་ཐོག་ལས་ `AliasSetupPlanRequestV1` ཁྱོད་ཀྱི་འཆར་གཞི་ SDK ཡང་ན་ འཛུལ་ཞུགས་ཞབས་ཏོག་དང་ཕྱདཔ་ད་ལག་ལེན་འཐབ་ `iroha app alias setup plan` དང་ `iroha app alias setup apply`. བཏང་མི་དགོ་ `Instruction.register_domain` ལས་འགུལ་གྱི་ལག་ལེན་ལས་ཨིན། འདི་བཟོ་མི་དེ་ འགོ་ཐོག/འགོ་སྒྲིག ལག་ཆས གི་དོན་ལུ་ར་ བཞག་ཡོདཔ་ཨིན།
+### མངའ་ཁོངས་གཞི་སྒྲིག་འབད་ཞིནམ་ལས་རྩིས་ཐོ་དང་རྒྱུ་དངོས་ཐོ་བཀོད་འབད་ནི {#set-up-domains-then-register-accounts-and-assets}
 
-ཌོ་མེན གཞི་བཙུགས་འཆར་གཞི་དེ་ བརྩོན་ཤུགས་བསྐྱེད་པའི་ཤུལ་ལས་, ཌོ་མེནགྱི་དབང་འོག་གི་དངོས་རྫས་ཚུ་ ཐོ་བཀོད་འབད། Taira བཟུམ་ཅིག་སྦེ་བགོ་བཤའ་རྐྱབ་མི་དྲ་ལམ་ནང་ལུ་ ཁྱོད་ཀྱིས་ཐོབ་ཡོད་པའི་ ཌོ་མེན་དང་་རྩིས་མིང་སྟོང་འདི་ལག་ལེན་འཐབ་དགོ།
+མངའ་ཁོངས་སྤྱིར་བཏང་བཟོཝ་ད་ དགོས་འདོད་གསལ་བཀོད་འབད་མི་མིང་གཞན་གྱི་འཆར་གཞི་བཟོ་ཆས་བརྒྱུདཔ་ལས་ SNS གླ་ཁར་ལེན་པའི་གན་རྒྱ་དང་ ཇོ་བདག་གི་དབང་ཆ་ འཐུས་ཀྱི་སྔོན་རྩིས་སྲུང་ཐབས་ མངའ་ཁོངས་ཀྱི་གནས་སྟངས་ཚུ་གཅིག་ཁར་ཞིབ་དཔྱད་འབདཝ་ཨིན། རང་གི་ SDK ཡང་ན་གསར་འཛུལ་ཞབས་ཏོག་གིས་གསང་བ་མ་ཚུད་པའི་ `AliasSetupPlanRequestV1` དམིགས་དོན་ཅིག་བཟོ་སྟེ་ `iroha app alias setup plan` དང་ `iroha app alias setup apply` ལག་ལེན་འཐབ། འགོ་ཐོག་སྡེབ་ཚན་གྱི་ཤུལ་ལས་སྔོན་སྒྲིག་ལག་བསྟར་འབད་མི་གིས་ `Instruction.register_domain` ངོས་ལེན་མི་འབད།
+
+མངའ་ཁོངས་གཞི་སྒྲིག་གི་འཆར་གཞི་རྩིས་དེབ་གུ་གཏན་འཁེལ་བཟོ་ཞིནམ་ལས་ མངའ་ཁོངས་ལུ་བདག་མི་དངོས་པོ་ཚུ་ཐོ་བཀོད་འབད། Taira བཟུམ་གྱི་མཉམ་སྤྱོད་ཡོངས་འབྲེལ་གུ་ ཁྱོད་ལུ་སྤྲོད་ཡོད་མི་མངའ་ཁོངས་དང་རྩིས་ཐོའི་མིང་གི་ས་ཁོངས་ལག་ལེན་འཐབ།
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` གིས་ གནད་སྡུད་དཔེ་ཚད་ཀྱིས་ངོས་ལེན་འབད་མི་ `Infinitely`, `Once`, `Not`, ཡང་ན་ `Limited(n)` གནས་གོང་ཚུ་ངོས་ལེན་འབདཝ་ཨིན། བཀག་ཆ་མེད་པའི་ཨང་གྲངས་རྒྱུ་དངོས་ཅིག་གི་དོན་ལུ་ `scale` བཏོན་གཏང་།
+རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་གསརཔ་དེ་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་ལུ་དབངམ་ཨིན། `balance_scope_policy` དེ་ `Global` ཡང་ན་ `DataspaceRestricted` ཨིན། `mintable` གིས་གནད་སྡུད་དཔེ་གཞི་ལུ་ཆ་གནས་ཡོད་མི་ `Infinitely` དང་ `Once` `Not` ཡང་ན་ `Limited(n)` གནས་གོང་ཚུ་ངོས་ལེན་འབདཝ་ཨིན། ཚད་བཀག་མེད་པའི་ཨང་གྲངས་ཅན་གྱི་རྒྱུ་དངོས་ལུ་ `scale` མ་བཙུགས།
 
-### བཟོ་སྐྲུན་འབད་ནིའི་ རྒྱུ་དངོས་དང་ ཅ་ཆས་ཚུ་ {#mint-burn-and-transfer-assets}
+### རྒྱུ་དངོས་གསར་བཏོན་འབད་ནི་དང་རྩ་མེད་གཏང་ནི་ སྤོ་སོར་འབད་ནི {#mint-burn-and-transfer-assets}
 
-འབོད་བརྡ་འདི་ཚུ་གིས་ ད་ལྟོ་ཡོད་པའི་རྒྱུ་དངོས་ཨའི་ཌི་ཅིག་ལག་ལེན་འཐབ་ཨིན། དང་པ་ རྒྱུ་དངོས་ངེས་ཚིག་འདི་ཐོ་བཀོད་འབད་ཞིནམ་ལས་ རྒྱུ་དངོས་འདི་གི་བདག་དབང་འབད་མི་རྩིས་ཐོ་གི་དོན་ལུ་ ངེས་གཏན་རྒྱུ་དངོས་ཨའི་ཌི་འདི་བཟོ་བསྐྲུན་འབད།
+འབོད་ནི་འདི་ཚུ་ལུ་ཧེ་མ་ལས་ཡོད་མི་རྒྱུ་དངོས་ཀྱི་ ID ལག་ལེན་འཐབ་ཨིན། ཧེ་མ་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཐོ་བཀོད་འབད་དེ་ རྒྱུ་དངོས་དབང་མི་རྩིས་ཐོ་ལུ་རྒྱུ་དངོས་ཀྱི་ ID ངོ་མ་ `<definition-id>#<account-id>` སྦེ་བཟོ། ལྷག་ལུས་དེ་གནད་སྡུད་ས་ཁོངས་གཅིག་ལུ་ཚད་བཀག་ཡོད་པ་ཅིན་མཇུག་ལུ་ `#dataspace:<id>` བཙུགས།
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### བསྒྱུར་བཅོས་ཀྱི་དབང་ཆ་ {#transfer-ownership}
+### བདག་དབང་སྤོ་སོར་འབད་ནི {#transfer-ownership}
 
-ལག་ལེན་གྱི་དབང་འཛིན་དེ་ ཌོ་མེན་, རྒྱུ་དངོས་གི་འགྲེལ་བཤད་ ཡང་ན་ NFT ལུ་བསྒྱུར་བཅོས་འབད་ཡོདཔ་ཨིན། ད་ལྟོའི་བདག་འཛིན་འདི་ ཚོང་འབྲེལ་གྱི་དབང་འཛིན་སྦེ་ལག་ལེན་འཐབ་དགོ།
+བདག་དབང་སྤོ་སོར་འབདཝ་ད་ མངའ་ཁོངས་དང་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཡང་ན་ NFT ཚད་འཛིན་འབད་མི་སོརཝ་ཨིན། ད་ལྟོའི་ཇོ་བདག་དེ་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་སྦེ་ལག་ལེན་འཐབ།
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### མེ་ཊ་ཌའི་ཊ་ཚུ་ གཞི་བཙུགས་དང་བཏོན་གཏང་། {#set-and-remove-metadata}
+### མེ་ཊ་ཌེ་ཊ་བཀོད་ནི་དང་བཏོན་བཀོག་ནི {#set-and-remove-metadata}
 
-མེ་ཊ་ཌེ་ཊ་གནས་གོང་ཚུ་ JSON-རིམ་སྒྲིག་འབད་བཏུབ་དགོ། ཁྱོད་ཀྱིས་ `TransactionDraft` ལག་ལེན་འཐབ་པའི་སྐབས་ `TransactionConfig` ནང་གི་གནང་བ་གཙོ་བོ་འདི་ སྔོན་སྒྲིག་དམིགས་གཏད་རྩིས་ཐོ་ལུ་འགྱུརཝ་ཨིན།
+མེ་ཊ་ཌེ་ཊའི་གནས་གོང་ཚུ་ JSON ཡིག་རྒྱུན་ལུ་བསྒྱུར་བཏུབ་དགོ། `TransactionDraft` ལག་ལེན་འཐབ་ད་ `TransactionConfig` ནང་གི་འགན་འཁུར་མི་རྩིས་ཐོ་དེ་སྔོན་སྒྲིག་དམིགས་གཏད་རྩིས་ཐོ་ལུ་འགྱུརཝ་ཨིན།
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -321,7 +437,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-མཐོ་རིམ་ཟིན་བྲིས་གྲོགས་རམ་པ་གིས་ སྔོན་སྒྲིག་གིས་ བརྗེ་སོར་དབང་འཛིན་ལུ་དམིགས་གཏད་འབདཝ་ཨིན།
+གནས་རིམ་མཐོ་བའི་ཟིན་བྲིས་གྲོགས་རམ་གྱིས་སྔོན་སྒྲིག་སྦེ་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་ལུ་དམིགསཔ་ཨིན:
 
 ```python
 draft = TransactionDraft(
@@ -329,6 +445,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -337,9 +454,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### གནས་སྟངས་ངོ་མ་གི་ རྒྱུ་དངོས་ཚུ་ {#real-world-assets}
+### དངོས་ཡོད་ཀྱི་རྒྱུ་དངོས {#real-world-assets}
 
-RWA གྲོགས་རམ་འབད་མི་ཚུ་གིས་ རྒྱུ་དངོས་དམིགས་བསལ་གྱི་མེ་ཊ་ཌེ་ཊ་དང་ འབྱུང་ཁུངས་ དེ་ལས་ ཚད་འཛིན་སྲིད་བྱུས་ཚུ་གི་དོན་ལུ་ JSON རིམ་སྒྲིག་རུང་བ ནང་དོན་གནད་སྡུད་ཚུ ལག་ལེན་འཐབ་ཨིན། `register_rwa` གིས་ `id` ཡང་ན་ `owner` ངོས་ལེན་མི་འབད་: རན་ཊའིམ་གྱིས་ `RwaId` བཟོ་བཏོན་འབདཝ་ཨིནམ་དང་ བརྗེ་སོར་དབང་འཛིན་འདི་ འགོ་ཐོག་ཇོ་བདག་ལུ་འགྱུརཝ་ཨིན།
+སྔོན་སྒྲིག་ལག་བསྟར་འབད་མི་གིས་ RWA བཀོད་རྒྱ་ཚུ་ངོས་ལེན་མི་འབདཝ་ལས་ དཔེ་འདི་ཚུ་ལུ་དེ་ཚུ་ངོས་ལེན་འབད་མི་ལག་བསྟར་འབད་མི་ཡོད་པའི་ཡོངས་འབྲེལ་དགོ། [དངོས་ཡོད་ཀྱི་རྒྱུ་དངོས་ཚུ](/dz/blockchain/rwas.md) བལྟ།
+
+RWA གྲོགས་རམ་ཚུ་གིས་རྒྱུ་དངོས་རེ་རེའི་མེ་ཊ་ཌེ་ཊ་དང་འབྱུང་ཁུངས་ལོ་རྒྱུས་ ཚད་འཛིན་འབད་མིའི་སྲིད་བྱུས་ལུ་ JSON ཡིག་རྒྱུན་ལུ་བསྒྱུར་བཏུབ་པའི་ནང་དོན་གནད་སྡུད་སྤྱོདཔ་ཨིན། `register_rwa` གིས་ `id` ཡང་ན་ `owner` ངོས་ལེན་མི་འབད། གཡོག་བཀོལ་མ་ལག་གིས་ `RwaId` བཟོཝ་དང་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་དེ་ཇོ་བདག་དང་པ་ལུ་འགྱུརཝ་ཨིན།
 
 ```python
 draft = TransactionDraft(
@@ -347,6 +466,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -377,16 +497,14 @@ draft.register_rwa(
 )
 ```
 
-ཐོ་བཀོད་ཚོང་འབྲེལ་ཁས་བླངས་འབད་བའི་ཤུལ་ལས་ `FindRwas`, `/v1/rwas`, RWA བྱུང་ལས་ ཡང་ན་ འཚོལ་ཞིབ་འགྲུལ་ལམ་གཞི་སྒྲིག་འབད་དེ་ བཟོ་བཏོན་འབད་ཡོད་པའི་ཨའི་ཌི་འདི་འཚོལ་ཞིབ་འབད་ནི་ལུ་ལག་ལེན་འཐབ།
+ཐོ་བཀོད་ཚོང་འབྲེལ་གཏན་འཁེལ་བཟོ་ཞིནམ་ལས་ གསར་བཟོ་འབད་མི་ ID འཚོལ་ནི་ལུ་ `FindRwas` དང་ `/v1/rwas` དང་ RWA འབྱུང་རྐྱེན་ཡང་ན་འཚོལ་ཞིབ་ཆས་ཀྱི་ལམ་ཆ་ཚན་ལག་ལེན་འཐབ:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-ཤུལ་མམ་གྱི་བཀོལ་སྤྱོད་ཚུ་གིས་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `hash$domain` ID ལག་ལེན་འཐབ་ཨིན།
+ཤུལ་ལས་འབད་མི་བྱ་བ་ཚུ་ལུ་གསར་བཟོ་འབད་མི་ `hash$domain` ID ལག་ལེན་འཐབ་ཨིན:
 
 ```python
 registered_rwa_id = (
@@ -399,6 +517,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -456,15 +575,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-སྤོ་བཤུད་ཆ་ཚང་གིས་ ད་ལྟོ་ཡོད་པའི་ས་ཁོངས་ནང་ `owned_by` བསྒྱུར་བཅོས་འབད་ཚུགས། ཆ་ཤས་སྤོ་བཤུད་དང་མཉམ་བསྡོམས་ཚུ་གིས་ བཟོ་བཏོན་འབད་ཡོད་པའི་ཨ་ལོའི་ལོཊི་ཚུ་གསར་བསྐྲུན་འབདཝ་ཨིན།
+ཆ་ཚང་སྤོ་སོར་འབདཝ་ད་ཧེ་མ་ལས་ཡོད་མི་སྡེབ་གུ་ `owned_by` སོར་ཚུགས། ཆ་ཤས་སྤོ་སོར་འབདཝ་ད་དང་གཅིག་སྒྲིལ་འབདཝ་ད་སྡེབ་བུ་གསརཔ་རང་བཞིན་གྱིས་བཟོཝ་ཨིན།
 
-### ཐིག་ཁྲམ་ཚུ་ {#triggers}
+### སྐུལ་རྟེན་ཚུ {#triggers}
 
-ལག་ལེན་འཐབ་བཏུབ་མི་འདི་ བཀོད་རྒྱ་གོ་རིམ་གཞན་ཅིག་ཨིན་པའི་སྐབས་ ཊི་གར་ཐོ་བཀོད་གྲོགས་རམ་འབད་མི་ཚུ་ལག་ལེན་འཐབ།
+ལག་བསྟར་འབད་དགོ་མི་འདི་བཀོད་རྒྱའི་གོ་རིམ་གཞན་ཅིག་ཨིན་པ་ཅིན་ སྐུལ་རྟེན་ཐོ་བཀོད་ཀྱི་གྲོགས་རམ་ལག་ལེན་འཐབ:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -488,29 +607,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii གིས་ རྐྱེན་སློང་ཐོ་གཞུང་གི་དོན་ལུ་ REST རོགས་ལས་རིམ་ཡང་གསལ་སྟོན་འབདཝ་ཨིན།
+`Instruction.execute_trigger(trigger_id, args=...)` གིས་འབོདཔ་ད་ལཱ་འབད་མི་སྐུལ་རྟེན་རྐྱངམ་ཅིག་གཡོག་བཀོལཝ་ཨིན། དུས་ཚོད་དང་གཏན་འཁེལ་མ་བཟོ་བའི་ཧེ་མའི་སྐུལ་རྟེན་ཚུ་ལུ་རྩིས་དེབ་ཀྱིས་འདི་ངོས་ལེན་མི་འབད། Python ནང་འབོདཔ་ད་ལཱ་འབད་མི་སྐུལ་རྟེན་ཐོ་བཀོད་འབད་ནིའི་གྲོགས་རམ་མེདཔ་ལས་ [སྐུལ་རྟེན་གྱི་ལག་ལེན་དཔེ་མཚོན](/dz/cookbook/triggers.md) ནང་སྟོན་དོ་བཟུམ་སྦེ་ CLI གིས་ཐོ་བཀོད་འབད།
+
+Torii ནང་ཐོ་བཀོད་གྲུབ་མི་སྐུལ་རྟེན་ཚུ་གི་ཐོ་སྟོན་པའི་ལམ་མེད། མཐུད་མཚམས་ཀྱི་བཀོལ་སྤྱོད་པ་གིས་ [བཀོལ་སྤྱོད་པའི་ཞབས་ཏོག་ལེན་མི](#governance-runtime-and-admin-surfaces) ཐོག་ལས་གཡོག་བཀོལ་ཚར་མི་ཚུ་གི་ལོ་རྒྱུས་ལྷག་ཚུགས།
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-སྐུལ་རྟེན ཐོ་གཞུང ལས་རིམ་འབོད་ཚུ འབད། ཐིག་ཁྲམ་ཚུ་ལྷག་སྟེ་བལྟ་ནི་དང་ བརྟག་དཔྱད་འབད་ནི་རྐྱངམ་གཅིག་ཨིན། ཐོ་བཀོད་འབད་ནི་དང་ བཏོན་གཏང་ནི་ དེ་ལས་ ལོག་བསྒྱུར་བཅོས་འབད་ནི་དང་ ཐོ་བཀོད་ཀྱི་མ་སྤེལ་ནི་ཚུ་ བྱ་རིམ་འགྱུར་ལྡོག་ཅན་ཅིག་ཨིན།
+`outcome` དེ་ `Success` ཡང་ན་ `Failure` ཨིན། ཐོ་བཀོད་གྲུབ་མི་སྐུལ་རྟེན་ཚུ་འདྲི་དཔྱད་འབད་ནི་ལུ་ CLI ཡང་ན་ Rust SDK ལག་ལེན་འཐབ།
 
-### སྐྱིན་འགྲུལ་བསྐྱོད་དང་ ཟད་འགྲོ་བཏང་ནིའི་བསླབ་བྱ་ཚུ་ {#repo-and-settlement-instructions}
+### ལོག་ཉོ་ནིའི་གན་ཡིག་དང་རྩིས་སྤྲོད་ཀྱི་བཀོད་རྒྱ {#repo-and-settlement-instructions}
 
-མཛོདདང་ གཉིས་ཕྱོགས རྩིས་རྒྱག རོགས་ལས་རིམ་ཚུ གིས་ ལག་ལེན་ཐོག་ལས་བཟོ་མི་ Norito ནང་དོན་གནད་སྡུད་ཚུ ཚུ་མེད་པར་ མངའ་ཁོངས་དམིགས་བསལ བཀོད་རྒྱ འགྱུར་རྣམ མཐུད་སྦྲེལ་འབདཝ་ཨིན།
+ལོག་ཉོ་ནིའི་གན་ཡིག་དང་ཕྱོགས་གཉིས་ཀྱི་རྩིས་སྤྲོད་གྲོགས་རམ་ཚུ་གིས་ Norito ནང་དོན་གནད་སྡུད་ལགཔ་གིས་བཟོ་མ་དགོ་པར་ ལས་དོན་རེ་རེའི་བཀོད་རྒྱའི་རྣམ་གྲངས་ཚུ་མཇུག་ལུ་སྦྲགསཔ་ཨིན:
 
 ```python
 from iroha_python import (
@@ -527,20 +647,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -550,23 +678,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -577,14 +707,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -593,46 +723,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON གི་འཕྲལ་ཐོན་ལམ་ {#json-escape-hatch}
+རྩིས་སྤྲོད་ཀྱི་ ID དེ་ `<reference>$<account>` ཨིནམ་དང་ ནང་གི་རྩིས་ཐོ་དེ་རྩིས་སྤྲོད་སྐབས་དངུལ་བཏོག་སའི་རྩིས་ཐོ་ཅིག་ཨིན། མ་ཕུལ་བའི་ཧེ་མ་དངུལ་བཏོག་སའི་རྩིས་ཐོ་གཞན་རེ་རེ་གིས་འགན་འཁུར་མི་རྩིས་ཐོ་ལུ་ གནས་ཚིག་དེ་རང་གི་དོན་ལུ་ `CanExecuteSettlement` གནང་བ་སྤྲོད་དགོ།
 
-ག་དེམ་ཅིག་སྦེ་ a Python གྲོགས་རམ་འབད་མི་མེད་, སྟོན་ཐངས་ཡིག་རྒྱུན་གྱི་ གནད་སྡུད་དཔེ་ཚད `InstructionBox` JSON ནང་འཁོད་ལུ་ `Instruction.from_json`. འདི་གི་དོན་ལུ་ གྲོས་ཐག་ཆོད་པའི་ལམ་འདི་ཨིན། `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, མཐུད་མཚམས་/འགན་ཁུར་/NFT ཐོ་བཀོད་དང་ མེན་པ-སྐུལ་རྟེན ཕྱིར་ཐོ་བཀོད་འབད་མ་བཏུབ་པའི་འགྱུར་ཁྱད་ཚུ་ འདི་གི་དོན་ལུ་ རྒྱབ་སྐྱོར་ཚུ་ ཨེབ་གཏང་མ་འབད་ཚུན་ཚོད་ཨིན།
+### JSON བརྒྱུད་པའི་ཐབས་ལམ་གཞན {#json-escape-hatch}
+
+Python གྲོགས་རམ་མེད་པ་ཅིན་ལག་ཆས་གཞན་ཅིག་གིས་བཀོད་རྒྱ་བཟོ་སྟེ་ནང་འདྲེན་འབད། `Instruction.from_json` གིས་ CLI གིས་ `--emit-instructions` ཐོག་ལས་བཏོན་མི་ཨེན་ཀོཌི་རྣམ་པ་ངོས་ལེན་འབདཝ་ཨིན། དེ་ཡང་ཨེན་ཀོཌི་འབད་བའི་བཀོད་རྒྱའི་ Base64 ཡོད་མི་ JSON ཡིག་རྒྱུན་ཅིག་ཨིན། `Grant` དང་ `Register` ཡང་ན་ `SetParameter` ལུ་ལག་ཐོག་ལས་བྲིས་མི་ JSON དངོས་པོ་ངོས་ལེན་མི་འབད།
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-ཡིག་དཔར་རྐྱབས་ཡོད་པའི་ཟིན་བྲིས་འགྲུལ་ལམ་འདི་ བརྗེ་སོར་མཚམས་ལུ་བཞག: དེ་གིས་ `NetworkId` དང་ འཐུས་སྤྲོད་དགོ་པའི་དམིགས་ཡུལ་ དེ་ལས་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ འགྱུར་མེད་ཀྱི་ཚིག་བརྗོད་ཚུ་ ངེས་བདེན་སྦེ་ ཉམས་སྲུང་འབདཝ་ཨིན། ཐད་ཀར་ `TransactionBuilder` ལག་ལེན་འཐབ་ནི་ལུ་ གནས་གོང་ཅོག་འཐདཔ་ཚུ་དང་ ཐད་རི་བ་རི་ཚིག་བརྗོད་ཅིག་གི་ གསལ་ཏོག་ཏོ་བདེན་དཔྱད་དགོཔ་ལས་ འདི་གློག་རིམ་ཨང་རྟགས་ཀྱི་དོན་ལུ་ མགྱོགས་ཐབས་ཅིག་མེན།
+`Instruction.from_norito_bytes` གིས་ཨེན་ཀོཌི་འབད་བའི་བཀོད་རྒྱ་དེ་ར་བཱའིཊི་སྦེ་ངོས་ལེན་འབདཝ་ཨིན། ཨེན་ཀོཌི་རྣམ་པ་ལས་ག་ཅི་འབདཝ་ཨིན་ན་མི་མཐོང་ནི་དེ་གིས་ རང་གིས་བློ་གཏད་མི་ལག་ཆས་ལས་རྐྱངམ་ཅིག་བཀོད་རྒྱ་ནང་འདྲེན་འབད།
 
-བཟོ་བཏོན་འབད་ཡོདཔ་ཡང་ན་ གསལ་ཏོག་ཏོ་མེད་པའི་བཀོད་རྒྱ་ཚུ་གི་དོན་ལུ་ སྒྲིག་ཆས་ཚུ་གསོག་འཇོག་མ་འབད་བའི་ཧེ་མ་ JSON བརྒྱུད་དེ་ སྐོར་རྒྱབ་འབད།
+ཚོང་འབྲེལ་གྱི་མཚམས་ལུ་རིགས་ངེས་ཅན་གྱི་ཟིན་བྲིས་ཐབས་ལམ་དེ་རང་ལག་ལེན་འཐབ། དེ་གིས་ `NetworkId` ཏག་ཏག་དང་འཐུས་སྤྲོད་དམིགས་དོན་རང་འཇགས་བཞགཔ་མ་ཚད་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ཨ་རྟག་ར་འཐུས་ཀྱི་སྔོན་རྩིས་ལེན་དགོ་པའི་ལམ་ལུགས་ཡང་སྲུངམ་ཨིན། `TransactionBuilder` ཐད་ཀར་སྤྱོདཔ་ད་གནས་གོང་དེ་ཚུ་རང་དགོཔ་མ་ཚད་ ད་ལྟོའི་འཐུས་ཀྱི་སྔོན་རྩིས་ཡང་ལོགས་སུ་ཞིབ་དཔྱད་འབད་དགོཔ་ལས་གློག་རིམ་ཀོཌི་ལུ་ལམ་ཐུང་ཅིག་མེན།
+
+རང་བཞིན་གྱིས་བཟོ་མི་ཡང་ན་ནང་དོན་མ་མཐོང་མི་བཀོད་རྒྱ་ཚུ་ བརྟག་དཔྱད་གནད་སྡུད་སྦེ་གསོག་འཇོག་མ་འབད་བའི་ཧེ་མ་ JSON ལུ་བསྒྱུར་ཏེ་ཧེ་མའི་རྣམ་པ་ལུ་ལོག་སོར:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## ཚོང་འབྲེལ་གྱི་ལཱ་ལམ་ལུགས་ཚུ་ {#transaction-workflows}
+## ཚོང་འབྲེལ་ལཱ་གི་རྒྱུན་རིམ་ཚུ {#transaction-workflows}
 
-མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ བཀོད་རྒྱ་སྣ་ཚོགས་བཟོ་བསྐྲུན་འབད་མི་གློག་རིམ་ཚུ་གི་དོན་ལུ་ `TransactionDraft` ལག་ལེན་འཐབ། ཟིན་བྲིས་ཅིག་གིས་ ཁྱོད་ལུ་ `ttl_ms`, `nonce`, དང་ མེ་ཊ་ཌེ་ཊ་བཟུམ་གྱི་ བརྗེ་སོར་གནས་རིམ་སྒྲིག་སྟངས་ཚུ་ ས་གནས་གཅིག་ནང་བཞག་བཅུགཔ་ཨིན་ དེ་ལས་ ཚར་གཅིག་མིང་རྟགས་བཀོད།
+མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་བཀོད་རྒྱ་ལེ་ཤ་བཟོ་མི་གློག་རིམ་ཚུ་ལུ་ `TransactionDraft` ལག་ལེན་འཐབ། ཟིན་བྲིས་ཅིག་ནང་ `ttl_ms` དང་ `nonce` དེ་ལས་མེ་ཊ་ཌེ་ཊ་བཟུམ་གྱི་ཚོང་འབྲེལ་གྱི་སྒྲིག་སྟངས་ཚུ་ས་གཅིག་ཁར་བཞག་སྟེ་ ཤུལ་ལས་མིང་རྟགས་ཐེངས་གཅིག་བཀོད་བཏུབ:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -645,7 +781,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -661,7 +797,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-བསྐྱར་ཞིབ་དང་རྩིས་ཞིབ་ ཡང་ན་ དངུལ་ཁུག་སྤྲོད་ནིའི་དོན་ལུ་ གཏན་འབེབས་ཅན་གྱི་གསལ་བསྒྲགས་ཅིག་ཕྱིར་འདྲེན་འབད།
+བསྐྱར་ཞིབ་དང་རྩིས་ཞིབ་ཡང་ན་དངུལ་ཁུག་ལུ་རྩིས་སྤྲོད་ནི་ལུ་ གྲུབ་འབྲས་ངེས་གཏན་ཅན་གྱི་ཁ་གསལ་ཡིག་སྣོད་ཅིག་ཕྱིར་འདྲེན་འབད:
 
 ```python
 import json
@@ -677,7 +813,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-དམིགས་གཏད་ལམ་ལུ་དགོཔ་ད་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ ལམ་གྱི་སྒེར་གསང་བདེན་ཁུངས་ཅིག་མཉམ་སྦྲགས་འབད།
+དམིགས་གཏད་ལམ་ཕྲན་གྱིས་དགོཔ་སྦེ་བཀོད་ཡོད་པ་ཅིན་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ལམ་ཕྲན་གྱི་གསང་སྲུང་བདེན་ཁུངས་ཅིག་སྦྲགས:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -693,27 +829,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## དྲི་བཀོད་ཚུ་ {#queries}
+## འདྲི་དཔྱད་ཚུ {#queries}
 
-ཐོ་བཀོད་ཅན་གྱི་དྲི་བཀོད་གྲོགས་རམ་ཚུ་གིས་ JSON ཚིག་མཛོད་མ་བཟོ་བའི་ཚབ་ལུ་ ཌེ་ཊ་སློབ་རིམ་ཚུ་སླར་ལོག་འབདཝ་ཨིན། ཁོང་འགོ་འདྲེན་འཐབ་ནིའི་ཐབས་ལམ་འཇམ་ཤོས་ཅིག་ཨིནམ་ད་ SDK གིས་ ཁྱོད་ཀྱི་དོན་ལུ་ ཤོག་ལེབ་དང་ཡིག་སྡེབ་ཀྱི་ས་ཁོངས་ཚུ་ བརྟག་ཞིབ་འབདཝ་ཨིན།
+བསྡུ་གསོག་ཚུ་གིས་ JSON ཚིག་མཛོད་རྗེན་པའི་ཚབ་ལུ་གནད་སྡུད་དབྱེ་རིགས་ཚུ་སླར་ལོག་བྱིནམ་ཨིན། རེ་རེ་ལུ་ཐབས་ལམ་ཅོག་འཐདཔ་ཡོད།
+
+| ཐབས་ལམ | གྲུབ་འབྲས |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | `items` དང་ `next_cursor` ཡོད་པའི་ཤོག་ལེབ་གཅིག |
+| `iter(...)` | མཐུན་མི་གྲལ་ཐིག་ག་ར་ཤོག་ལེབ་རེ་རེ་སྦེ |
+| `rows(select=, aggregate=, ...)` | གདམ་མི་ཡང་ན་བསྡུ་སྒྲིལ་འབད་མི་ས་སྒོ་ཚུ་ཡོད་པའི་ JSON དངོས་པོ་ཤོག་ལེབ་གཅིག |
+| `count(filter)` | མཐུན་མི་གྲལ་ཐིག་གི་གྱངས་ཁ |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii མཐའ་མཚམས ལུ་ དབྱེ་བ་ཅན ཕྱི་སྐོགས མེད་པ་ཅིན་ སྤྱིར་བཏང་ཞུ་ཡིག་རོགས་རམ་ཚུ་ལག་ལེན་འཐབ།
+ཞབས་ཏོག་ལེན་མི་ནང་བསྡུ་གསོག་ `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity` དང་ `contract_events` ཡོད། `transactions` བཟུམ་གྱི་ལོ་རྒྱུས་བསྡུ་གསོག་ཚུ་གསར་ཤོས་ལས་རྙིང་ཤོས་ཚུན་གོ་རིམ་གཏན་འཁེལ་ཨིནམ་དང་ `sort` དང་ `include_total` ངོས་ལེན་མི་འབད།
+
+Torii མཐུད་ས་ལུ་རིགས་ངེས་ཅན་གྱི་འབོད་ནིའི་གྲོགས་རམ་མེད་པ་ཅིན་ ཞུ་བའི་གྲོགས་རམ་སྤྱིར་བཏང་ཚུ་ལག་ལེན་འཐབ།
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -723,49 +870,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-རྩིས་ཐོའི་ཐོ་གཞུང་ལས་རོགས་ཚུ་ལུ་ SDK གི་སྤྱིར་བཏང་བཟོ་བྱེད་ཀྱིས་ངོས་ལེན་འབད་མི་རྩིས་ཐོའི་ངོས་འཛིན་དགོ། ཚད་ལྡན་ I105 རྩིས་ཐོ་ ID ཡང་ན་ རྒྱུན་ཐག་གུ་ཡོད་པའི་མིང་གཞན་ལག་ལེན་འཐབ། སྡེབ་ཚན་འཚོལ་ཞིབ་ལས་རིམ་ཡང་ན་ API མཐའ་མཚམས་ངོ་མ་གིས་ SDK གིས་ཆ་མེད་གཏང་མི་ ID ཅིག་ལོག་བྱིན་པ་ཅིན་ ལས་རོགས་འདི་ཚུ་མ་འབོ་པའི་ཧེ་མར་ ཚད་ལྡན་རྩིས་ཐོ་ ID ལུ་སེལ།
+རྩིས་ཐོ་རེ་ལུ་རང་སོའི་བསྡུ་གསོག་ཚུ་ཡོད། ཚད་ལྡན་ I105 རྩིས་ཐོའི་ ID སྤྲོད།
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
 
-## འབྱུང་རྐྱེན་ཚུ་ {#events}
+`client.asset_definitions.holders(definition_id)` གིས་རྒྱུ་དངོས་ཅིག་འཆང་མི་རྩིས་ཐོ་ཚུ་གི་ཐོ་སྟོནམ་ཨིན།
 
-གློག་ཐག་ར་བ་ལུ་ རྒྱབ་སྐྱོར་འབད་མི་ཚུ་ རྩ་སྒྲིག་འབདཝ་ཨིན། JSON ནང་དོན་གནད་སྡུད་གྱི་ཁེ་རྒུད་ཚུ་ སྔོན་སྒྲིག་འབདཝ་ཨིན། མཐར༌འཁྱོལ༌ `with_metadata=True` ཁྱོད་ཀྱིས་ དགོས་མཁོ་ཡོདཔ་ད་ SSE འབྱུང་རྐྱེན་གྱི་མིང་དང་ ངོས་འཛིན་ དེ་ལས་ བརྟག་དཔྱད་བསྐྱར་འབད་ནིའི་བརྡ་སྟོན་ དེ་ལས་ གྲུབ་འབྲས་ཚུ་ `/v1/events/sse` བཀྲམ་སྟོན་ནི་དེ་ ཕྲང་ལམ་རྐྱངམ་གཅིག་ཨིན། འདི་ཡང་ ལོག་བཏང་མི་ཚུགས། IDs འདི་འབདཝ་ལས་ རྒྱབ་སྐྱོར་ཚུ་གིས་ ཀེར་སོརཌ་དང་ བསྐྱར་གསོ་མ་འབད་བར་ བཞག་ཚུགས། གྲོས་བསྡུར་འབདཝ་ཨིན། སླར་ལོག་མཐུད་དེ་ཅིག་གིས་ ཐོ་བཀོད་གསརཔ་འགོ་བཙུགས་ཏེ་ གྱོང་ལྡོག་འབྱུང་ཚུགས་ཨིན། `/v1/blocks/stream` ཡོངས་གྲགས་ཅན་གྱི་མཐོ་ཚད་ལས་ ཡོངས་ཁྱབ་གི་ཐོ་ཡིག་ལོ་རྒྱུས་འདི་ དགོཔ་ཨིན། འ་ནི་དཔེ་རྙིཊ་ཚུ་ འབྱུང་རྐྱེན་ངོ་མ་གི་དོན་ལུ་སྒུག་སྡོད་དོ་ཡོདཔ་ཨིན། འདི་འབདཝ་ལས་ རྒྱུན་འདི་ འགོ་བཙུགས་ཏེ་ བྱ་སྤྱོད་འབད་སའི་ཨེབ་ཐག་ཅིག་ལུ་ བཏོན་གཏང་དགོ།
+## འབྱུང་རྐྱེན་ཚུ {#events}
+
+`stream_events` གིས་འབྱུང་རྐྱེན་རེ་ལུ་ `TransactionEvent` དང་ `BlockEvent` ཡང་ན་ `ProofVerifiedEvent` བཟུམ་གྱི་རིགས་ངེས་ཅན་གྱི་ཐོ་རེ་སླར་ལོག་བྱིནམ་ཨིན། རིགས་གཞན་ཚུ་ `GenericEvent` སྦེ་འོངམ་ཨིན། SSE འབྱུང་རྐྱེན་གྱི་མིང་དང་ངོ་རྟགས་ ལོག་འབད་རྩོལ་བསྐྱེད་ནིའི་བརྡ་མཚོན་ ནང་དོན་གནད་སྡུད་རྗེན་པ་ཚུ་དགོཔ་ད་ `with_metadata=True` སྤྲོད། ཚད་ལྡན་ `/v1/events/sse` རྒྱུན་སྤེལ་དེ་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིན། འདི་གིས་ལོག་གཏང་ནིའི་ ID མི་བཏོན་ ལོག་གཏང་ནིའི་དྲན་ཐོ་ཡང་མི་བཞགཔ་ལས་ གྲོགས་རམ་འདི་ཚུ་ལུ་འོད་རྟགས་ཡང་ན་འཕྲོ་མཐུད་ནིའི་ནང་འཇུག་མེད། ལོག་མཐུདཔ་ད་འབྱུང་རྐྱེན་ཐོབ་ནིའི་ཐོ་བཀོད་གསརཔ་འགོ་བཙུགསཔ་ལས་བར་ན་ཆད་སྲིད། རྩིས་དེབ་ཀྱི་ལོ་རྒྱུས་ཆ་ཚང་དགོཔ་ད་ ཤེས་མི་མཐོ་ཚད་ཅིག་ལས་འགོ་བཙུགས་ཏེ་ `/v1/blocks/stream` ལག་ལེན་འཐབ།
+
+ཚགས་མ་གིས་ས་སྒོ་ `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` དང་ `proof_envelope_hash` ལག་ལེན་འཐབ་ཚུགས། སྐུལ་རྟེན་གྱི་འབྱུང་རྐྱེན་ཚུ་ལུ་ཚགས་མ་མེད། དཔེ་འདི་ཚུ་གིས་ཐད་ཀར་འབྱུང་རྐྱེན་ལུ་བསྒུགཔ་ལས་ རྒྱུན་སྤེལ་ལྕོགས་ཅན་བཟོ་སྟེ་ལཱ་འབད་བཞིན་ཡོད་མི་མཐུད་མཚམས་གུ་གཡོག་བཀོལ།
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## ཁ་བྱང་དང་ཁ་བྱང་ཚུ་ {#keys-and-addresses}
+## ལྡེ་མིག་དང་ཁ་བྱང་ {#keys-and-addresses}
 
-SDK གིས་ ནང་སྐྱེས རྒྱ་བསྐྱེད ནང་ སྒྱུར་བཟོ འབད་མི་ མིང་རྟགས རྩིས་ཐབས རེ་རེའི་དོན་ལུ་ ས་གནས མིང་རྟགས་འགོད་ནི རོགས་ལས་རིམ ཚུ་སྟོནམ་ཨིན། རོགས་ལས་རིམ འདི་ཚུ་གིས་ Taira ལུ་འབོ་མི་བཏང་རུང་ ནང་སྐྱེས རྒྱ་བསྐྱེད དགོཔ་ཨིན།
+SDK གིས་རང་ལུགས་རྒྱ་བསྐྱེད་ནང་ཕྱོགས་སྒྲིག་འབད་བཙུགས་མི་མིང་རྟགས་ཀྱི་ཨཱལ་གོ་རི་དམ་རེ་རེ་ལུ་ས་གནས་ལུ་མིང་རྟགས་བཀོད་ནིའི་གྲོགས་རམ་བྱིནམ་ཨིན། གྲོགས་རམ་འདི་ཚུ་གིས་ Taira ལུ་ཞུ་བ་མི་གཏང་རུང་ རང་ལུགས་རྒྱ་བསྐྱེད་ངེས་པར་དུ་དགོ:
 
 ```python
 from iroha_python import (
@@ -782,10 +929,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -795,7 +943,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-ཁྱོད་ཀྱི་འཁོར་ལོ་འདི་གིས་ ག་ཅི་ལུ་རྒྱབ་སྐྱོར་འབདཝ་ཨིན་ན་ `supported_crypto_algorithms()` ལག་ལེན་འཐབ། སྤྱིར་བཏང་གྲོགས་རམ་འབད་མི་ཚུ་གིས་ ཚད་ལྡན་ཨཱལ་གོ་རི་དམ་ཁ་ཡིག་ཚུ་ལག་ལེན་འཐབ་སྟེ་ Ed25519, secp256k1, ML-DSA, GOST, BLS, དང་ SM2 ཚུ་གི་དོན་ལུ་ལཱ་འབདཝ་ཨིན།
+ཨཱལ་གོ་རི་དམ་གཞན་ཅིག་གི་མིང་མ་བཀོད་པ་ཅིན་ `generate_keypair()` དང་ `derive_keypair_from_seed()` དེ་ལས་ `AccountAddress.from_account()` གིས་ ML-DSA-65 (`ml-dsa`) ལག་ལེན་འཐབ་ཨིན། `draft.quote_and_sign()` དང་ `draft.sign()` གིས་ Ed25519 ལྡེ་མིག་རྐྱངམ་ཅིག་ངོས་ལེན་འབདཝ་ཨིན།
+
+ཁྱོད་ཀྱི་ཝིལ་ཐུམ་སྒྲིལ་གྱིས་ག་ཅི་ལུ་རྒྱབ་སྐྱོར་འབདཝ་ཨིན་ན་བལྟ་ནི་ལུ་ `supported_crypto_algorithms()` ལག་ལེན་འཐབ། སྤྱིར་བཏང་གི་གྲོགས་རམ་ཚུ་གིས་ཨཱལ་གོ་རི་དམ་གྱི་ཚད་ལྡན་ཁ་ཡིག་ལག་ལེན་འཐབ་ཨིན། Ed25519 དང་ secp256k1 དང་ ML-DSA དང་ GOST དང་ BLS དེ་ལས་ SM2 ཨཱལ་གོ་རི་དམ་ཚུ་ཕྱོགས་སྒྲིག་འབད་བཙུགས་ཡོད་པ་ཅིན་དེ་ཚུ་ལུ་ལཱ་འབདཝ་ཨིན:
 
 ```python
 from iroha_python import (
@@ -851,9 +1001,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### རྒྱ་ཡིག SM ཨེབ་གཏང་ཐིག་ {#chinese-sm-cryptography}
+### རྒྱ་ནག་གི་ SM གསང་རྩིས {#chinese-sm-cryptography}
 
-Python SDK གིས་ སྤྱིར་བཏང་གི་ SM2 གྲོགས་རམ་འབད་མི་དང་ SM2 དམིགས་བསལ་གྱི་ ཕན་ཐོགས་ཅན་གྱི་ གྲོགས་རམ་མི་གཉིས་ཆ་ར་ལུ་ གསལ་སྟོན་འབདཝ་ཨིན། མཚམས་འཇོག་འབད་ནིའི་ནུས་ཤུགས་གསལ་སྒྲགས་འདི་ ལག་ལེན་འཐབ་སྟེ་ དམིགས་གཏད་ཐིག་ལེ་གིས་རེ་བ་བསྐྱེད་མི་ SM2 ཁྱད་པར་ཅན་ངོ་རྟགས་འཚོལ་ནིའི་དོན་ལུ་:
+Python SDK གིས་སྤྱིར་བཏང་གི་ SM2 གྲོགས་རམ་དང་ SM2 རྐྱངམ་ཅིག་ལུ་སྤྱོད་བདེ་བཟོ་མི་གྲོགས་རམ་གཉིས་ཆ་ར་བྱིནམ་ཨིན། དམིགས་གཏད་ཡོངས་འབྲེལ་གྱིས་རེ་བ་བསྐྱེད་མི་ SM2 དབྱེ་བ་ཕྱེ་ནིའི་ངོ་རྟགས་གདམ་ནི་ལུ་ མཐུད་མཚམས་ཀྱི་ལྕོགས་གྲུབ་གསལ་བསྒྲགས་ལག་ལེན་འཐབ:
 
 ```python
 from iroha_python import (
@@ -890,7 +1040,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` གིས་ མཐུད་མཚམས གིས་ SM བཟའ་ཚང་གི་གློག་རིག་ཚུ་ ངོས་ལེན་འབད་ཡོདཔ་ཨིན་ན་མེན་ཟེར་ གསལ་སྟོན་འབདཝ་ཨིན། འདི་དང་འདྲན་འདྲ་བའི་གསལ་བསྒྲགས་འདི་ནང་ SM བསྡུས་རྟགས སྲིད་བྱུས་དང་ མགྱོགས་སྒྲིལ་གནས་སྟངས་ཡང་ཡོདཔ་ཨིན། འདི་གིས་ SM2 དམིགས་བསལ བྱ་རིམ འབད་ནི་ཨིན་ན་མིན་འདུག་གམ་མེད་ཐག་གཅོད་སྐབས་ཕན་ཐོགས་ཅན་ཨིན།
+`crypto.sm.enabled` གིས་མཐུད་མཚམས་ཀྱི་ད་ལྟོའི་སྲིད་བྱུས་ལྟར་ SM རིགས་ཀྱི་ཨཱལ་གོ་རི་དམ་ཚུ་ངོས་ལེན་འབདཝ་ཨིན་ན་མེན་ན་སྟོནམ་ཨིན། གསལ་བསྒྲགས་དེ་ནང་རང་ SM ཧེཤ་སྲིད་བྱུས་དང་མགྱོགས་ཚད་ཡར་སེང་གི་གནས་ཚད་ཡང་ཚུདཔ་ལས་ SM2 བྱེ་བྲག་གི་བྱ་རིམ་ཚུ་ལྕོགས་ཅན་བཟོ་མི་བཟོ་ཐག་བཅདཔ་ད་ཕན་ཐོགསཔ་ཨིན:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -905,11 +1055,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-བཀྲམ་སྤེལ་འབད་ཡོད་པའི་མཐུད་མཚམས་དོན་ལུ་ བདེན་བཤད་འབད་ཡོད་པའི་ལྕོགས་གྲུབ་ཀྱི་ ནང་དོན་གནད་སྡུད་འདི་ དབང་ཚད་ཅན་སྦེ་ བརྩི་འཇོག་འབད། `crypto.sm.enabled` འདི་བདེན་པ་དང་ ཁྱབ་བསྒྲགས་འབད་ཡོད་པའི་མིང་རྟགས་བཀོད་ནི་གི་སྲིད་བྱུས་འདི་གིས་ ངོས་ལེན་མ་འབད་ཚུན་ཚོད་ SM2-མཚན་རྟགས་བཀོད་ཡོད་པའི་ཚོང་འབྲེལ་འདི་ མ་བཙུགས།
+ངོ་རྟགས་བདེན་དཔྱད་འབད་ཡོད་པའི་ལྕོགས་གྲུབ་ཀྱི་ནང་དོན་གནད་སྡུད་དེ་བཀྲམ་སྤེལ་འབད་མི་མཐུད་མཚམས་ཀྱི་ཁུངས་གཏུག་ས་སྦེ་བརྩི། `crypto.sm.enabled` བདེན་པ་ཨིནམ་དང་གསལ་བསྒྲགས་འབད་མི་མིང་རྟགས་སྲིད་བྱུས་ཀྱིས་ངོས་ལེན་འབད་མི་ ཆ་རྐྱེན་གཉིས་ལས་གཅིག་རང་མ་ཚང་རུང་ SM2 གིས་མིང་རྟགས་བཀོད་མི་ཚོང་འབྲེལ་མ་ཕུལ།
 
-### GOST དང་ ཀི་བཱེན་ཌའི་ལོག་ལྡེ་མིག་ཚུ་ {#gost-and-post-quantum-keys}
+### GOST དང་ཀོན་ཊམ་རྗེས་ཀྱི་ལྡེ་མིག་ཚུ {#gost-and-post-quantum-keys}
 
-GOST R 34.10-2012 ཚད་བཟུང ཆ་ཚན དང་ ML-DSA (`ml-dsa`) གི་ ཀོའན་ཊམ་ཤུལ་གྱི རྟགས་གི་དོན་ལུ་ གསང་བཟོ API སྤྱིར་བཏང་ལག་ལེན་འཐབ། ལྡེ་མིག-ཆ དངོས་པོ གཅིག་གིས་རྟགས་བཀོད་ བརྟག་ཞིབ་དང་ multihash ཕྱིར་འདྲེན ཚུ་འབདཝ་ཨིན།
+GOST R 34.10-2012 ཚད་བཟུང་ཆ་ཚན་ཚུ་དང་ ML-DSA (`ml-dsa`) ཀོན་ཊམ་རྗེས་ཀྱི་མིང་རྟགས་ལུ་སྤྱིར་བཏང་གི་གསང་རྩིས་ API ལག་ལེན་འཐབ། ལྡེ་མིག་ཆ་གཅིག་གི་དངོས་པོ་དེ་རང་གིས་མིང་རྟགས་བཀོད་ནི་དང་བདེན་དཔྱད་ མཱལ་ཊི་ཧེཤ་ཕྱིར་འདྲེན་འབདཝ་ཨིན:
 
 ```python
 from iroha_python import (
@@ -927,19 +1077,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -949,10 +1096,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -964,16 +1109,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-གཱེཊ་ GOST དང་ མཐུད་མཚམས་ཀྱི་བདེན་དཔང་འབད་ཡོད་པའི་ ཡིག་དཔར་རྐྱབ་ཡོད་པའི་ ལྕོགས་གྲུབ་ཁྱབ་བསྒྲགས་གུ་ པོསཊ་ཀོན་ཊམ་རྒྱུན་འབབ་ཚུ།
+མཐུད་མཚམས་ཀྱིས་ངོ་རྟགས་བདེན་དཔྱད་འབད་ཡོད་པའི་རིགས་ངེས་ཅན་གྱི་ལྕོགས་གྲུབ་གསལ་བསྒྲགས་ལྟར་གནང་བ་ཡོདཔ་ད་རྐྱངམ་ཅིག་ GOST དང་ཀོན་ཊམ་རྗེས་ཀྱི་བྱ་རིམ་ཚུ་གཡོག་བཀོལ:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -983,27 +1127,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-གལ་སྲིད་ མཐུད་མཚམས་ཅིག་གིས་ ཁྱོད་ལུ་དགོ་པའི་ཨཱལ་གོ་རི་དམ་འདི་ཁྱབ་བསྒྲགས་མ་འབད་བ་ཅིན་ ལྡེ་མིག་འདི་ ཉེ་གནས་ཡང་ན་ ཨོཕ་ལ་ཡིན་ལཱ་གི་རྒྱུན་རིམ་ཚུ་གི་དོན་ལུ་རྐྱངམ་ཅིག་ལག་ལེན་འཐབ། མཐུད་མཚམས་དེ་ལུ་ཨཱལ་གོ་རི་དམ་དེ་དང་གཅིག་ཁར་མིང་རྟགས་བཀོད་ཡོད་པའི་ཚོང་འབྲེལ་ཚུ་མ་བཙུགས། མི་མང་ Taira ཞིབ་དཔྱད་ཀྱི་སྐབས་ GOST དང་ ML-DSA ཡར་འཕར་ Python དཔེ་མཛོད་ནང་ SDK ཀིརིཔ་ཊོ་གྲོགས་རམ་པ་སྦེ་ཐོབ་ཚུགས་རུང་ ཚོང་འབྲེལ་མིང་རྟགས་བཀོད་ནིའི་དོན་ལུ་ མཐུད་མཚམས་ཀྱིས་ ཁྱབ་བསྒྲགས་མ་འབད་བས།
+མཐུད་མཚམས་ཀྱིས་ཁྱོད་ལུ་དགོ་མི་ཨཱལ་གོ་རི་དམ་ཡོདཔ་སྦེ་གསལ་བསྒྲགས་མ་འབད་བ་ཅིན་ ལྡེ་མིག་དེ་ས་གནས་ཀྱི་ཡང་ན་ཡོངས་འབྲེལ་མ་མཐུད་པའི་ལཱ་གི་རྒྱུན་རིམ་ལུ་རྐྱངམ་ཅིག་ལག་ལེན་འཐབ། ཨཱལ་གོ་རི་དམ་དེ་གིས་མིང་རྟགས་བཀོད་མི་ཚོང་འབྲེལ་ཚུ་མཐུད་མཚམས་དེ་ལུ་མ་ཕུལ།
 
-## རིམ་སྒྲིག་ཤེས་པའི་མགྲོན་པོ་བཟོ་ནི་ {#config-aware-client-creation}
+## རིམ་སྒྲིག་ལུ་གཞི་བཞག་སྟེ་ཞབས་ཏོག་ལེན་མི་བཟོ་ནི {#config-aware-client-creation}
 
-ཁྱོད་ཀྱི་ལག་ལེན་མཉེན་ཆས་ཀྱིས་ ཡིག་སྣོད་ཅིག་ལས་ མཐུད་མཚམས་སྒྲིག་གཞི་ཚུ་ལྷག་རུང་ མཐའ་འཁོར་ཡང་ན་ བརྟག་དཔྱད་ལ་དམིགས་བསལ་གྱི་ཚབ་བཙུགས་གནས་གོང་དགོ་པའི་སྐབས་ `resolve_torii_client_config` ལག་ལེན་འཐབ།
+གློག་རིམ་གྱིས་མཐུད་མཚམས་སྒྲིག་སྟངས་ཚུ་ཡིག་སྣོད་ཅིག་ལས་ལྷག་རུང་ མཐའ་འཁོར་ཡང་ན་བརྟག་དཔྱད་རེ་རེ་ལྟར་གནས་གོང་གཞན་གྱིས་ཚབ་བཙུགས་དགོ་པ་ཅིན་ `resolve_torii_client_config` ལག་ལེན་འཐབ:
 
 ```python
 import json
@@ -1025,31 +1161,15 @@ client = create_torii_client(
 )
 ```
 
-## Kagemusha གྲ་སྒྲིག་འབད་ནི་ {#kagemusha-readiness}
+## མཁོ་མངགས་ཚུ {#subscriptions}
 
-Python SDK གིས་ ད་ལྟོའི་ JSON གྲ་སྒྲིག་ལམ་ལུགས་འདི་ དེ་གི་སྤྱིར་བཏང་ Torii ཞུ་བ་གྲོགས་རམ་པ་བརྒྱུད་དེ་ འདྲི་དཔྱད་འབད་ཚུགས།
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python གིས་ Kagemusha ཡིག་སྣོད་ལོག་བཏབ་ ཡང་ན་གློག་འཁྱོལ་ཡིག་སྣོད་བཟོ་སྐྲུན་འབད་མི་ཚུ་ལུ་ གསལ་སྟོན་མ་འབད་བས། ཁྱོད་ཀྱིས་ Swift ཡང་ན་ JVM བརྒྱུད་འཕྲིན་ལག་ལེན་འཐབ་སྟེ་ ཀ་ནོ་ནིཀསི་ V4 ཡིག་སྣོད་ཚུ་བཟོ་ཞིནམ་ལས་ རྒྱབ་སྐྱོར་འབད་མི་ Kagemusha Torii ཌེ་བི་ཡཱན་བརྒྱུད་དེ་ དབྱེ་ཞིབ་གཏང་ཚུགས།
-
-## ཐོ་བཀོད་ཚུ་ {#subscriptions}
-
-མཁོ་མངགས ལྷག དང་ ཟིན་བྲིས་ཚུ བཟོ་བྱེད འདི་ Torii ཞབས་ཏོག་ལེན་མི གིས་ལག་ལེན་འཐབ་མི་ བརྗེ་སོར་འབད་ཡོདཔ `iroha_python.ToriiClient` ལས་བགོ་བཤའ་རྐྱབ་ཡོདཔ་ཨིན། བཟོ་བཀོད་བསྒྱུར་བཅོས་ཆ་མཉམ་འདི་ ནང་དོན བཅིངས ཚད་ལྡན རྩིས་ཐོ མིང་རྟགས དང་གཅིག་ཁར་ འཛུལ་ཆོག ཡིན། དེ་ལས་ མཚན་རྟགས་མེད ཚོང་འབྲེལ ཟིན་བྲིས སླར་ལོག་འབདཝ་ཨིན། Torii གིས་ནམ་ཡང་ སྒེར༌ ལྡེ་མིག མེདཔ་བཟོཝ་མ་ཚད་ ཁྱོད་ཀྱིས་ ཟིན་བྲིས བཏང་མ་ཚུགས།
+མཁོ་མངགས་ལྷག་ནི་དང་ཟིན་བྲིས་བཟོ་ཆས་ཚུ་ `iroha_python.ToriiClient` གིས་ལག་ལེན་འཐབ་མི་མཉམ་སྤྱོད་ Torii ཞབས་ཏོག་ལེན་མི་ལས་རྒྱུན་འཛིན་འབདཝ་ཨིན། བསྒྱུར་བཅོས་རེ་རེ་ཞུ་བའི་ནང་དོན་དང་བསྡམས་མི་རྩིས་ཐོའི་ཚད་ལྡན་མིང་རྟགས་ཐོག་ལས་ངོས་ལེན་འབད་དེ་ མིང་རྟགས་མ་བཀོད་པའི་ཟིན་བྲིས་ཅིག་སླར་ལོག་བྱིནམ་ཨིན། Torii གིས་སྒེར་གྱི་ལྡེ་མིག་ནམ་ཡང་ངོས་ལེན་མི་འབད། ཁྱོད་ཀྱི་ཚབ་ལུ་ཟིན་བྲིས་ཡང་མི་ཕུལ།
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1068,7 +1188,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1076,7 +1196,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1085,40 +1205,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-གནས་སྡུད་དང་མཚན་རྟགས་བརྡ་འཕྲིན་ཏག་ཏག་རེ་རེ་ འབྲེལ་ཡོད་རྩིས་ཐོའི་ས་གནས་ཀྱི་དངུལ་ཁུག་ལུ་བྱིན། དེ་ནང་ཞུ་བའི་བཀོལ་སྤྱོད་བདེན་དཔྱད་འབད་ མཚན་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་བསྡུ་སྒྲིག་འབད་ དེ་ལས་ སྤྱིར་བཏང་ཚོང་འབྲེལ་རྒྱུན་རིམ་བརྒྱུད་དེ་ཕུལ། Python SDK གིས་ མཚན་རྟགས་བརྡ་འཕྲིན་འདི་ ལོག་ཐོབ་པའི་གནས་སྡུད་ཀྱི་ཚད་ལྡན་ཧེཤ་ཨིནམ་བདེན་དཔྱད་འབད་རུང་ དངུལ་ཁུག་ལུ་ མཚན་རྟགས་མ་བཀོད་པའི་ཧེ་མར་ ཚོང་འབྲེལ་གསང་བཤད་དང་ངོས་ལེན་འབད་ནིའི་འགན་ཁུར་ཡོད།
+འཆར་གཞི་ཡང་ན་ལག་ལེན་གྱི་ཟིན་བྲིས་ལུ་ འབྲེལ་ཡོད་རྩིས་ཐོའི་ས་གནས་དངུལ་ཁུག་ལུ་ནང་དོན་གནད་སྡུད་དང་མིང་རྟགས་བཀོད་ནིའི་འཕྲིན་དོན་ཏག་ཏག་སྤྲོད། དེ་ཁར་ཞུ་མི་བྱ་བ་ཞིབ་དཔྱད་འབད་ མིང་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་སྒྲིག་སྟེ་ ཚོང་འབྲེལ་གྱི་ལཱ་གི་རྒྱུན་རིམ་སྤྱིར་བཏང་བརྒྱུད་དེ་ཕུལ། Python SDK གིས་མིང་རྟགས་བཀོད་ནིའི་འཕྲིན་དོན་དེ་ལོག་ཐོབ་མི་ནང་དོན་གནད་སྡུད་ཀྱི་ཚད་ལྡན་ཧེཤ་ཨིནམ་བདེན་དཔྱད་འབད་རུང་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ཚོང་འབྲེལ་ཌི་ཀོཌི་འབད་དེ་ཆ་འཇོག་འབད་ནིའི་འགན་ཁུར་དངུལ་ཁུག་ལུ་ར་ཡོད། Python SDK ནང་ཟིན་བྲིས་གཞན་ཚུ་གི་ `tx_instructions` ཚོང་འབྲེལ་ནང་བཙུགས་ནིའི་གྲོགས་རམ་མེད།
 
-## འབྲེལ་མཐུད་འབད་ {#connect}
+## Connect {#connect-1}
 
-ཉེ་གནས་ལུ་མཐུད་ URIs བཟོ་བསྐྲུན་དང་དབྱེ་དཔྱད་འབད། མཐུད་ལམ་ངོ་རྟགས་ཅིག་གིས་ SID འདི་ ངེས་བདེན་ `NetworkId` དང་ གློག་རིམ་མི་མང་ལྡེ་མིག་ དེ་ལས་ གསང་ཡིག་ནོནསི་གནས་གོང་ལུ་ བསྡམ་བཞགཔ་ཨིན།
+Connect URI ས་གནས་ལུ་བཟོ་སྟེ་དབྱེ་དཔྱད་འབད། Connect ངོ་རྟགས་ཅིག་གིས་ SID དེ་ `NetworkId` ཏག་ཏག་དང་གློག་རིམ་གྱི་མི་མང་ལྡེ་མིག་ ཐེངས་གཅིག་ལག་ལེན་གྱི་གནས་གོང་དང་བསྡམསཔ་ཨིན:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1135,7 +1261,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-དམིགས་གཏད་མཛུབ་གནོན་འདི་གིས་ མཐུད་ལམ་འདི་ གསལ་སྟོན་འབད་བའི་སྐབས་རྐྱངམ་ཅིག་ སྔོན་ལྟ་ངེས་བདེན་དེ་ ཐོ་བཀོད་འབད། ལཱ་ཡུན་གསར་བསྐྲུན་འདི་གིས་ འགན་ཁུར་དམིགས་བསལ་འབག་མི་ཊོ་ཀེན་བཞི་སླར་ལོག་འབདཝ་ཨིན། ལཱ་ཡུན་རེ་རེ་གི་གནས་ཚད་འགྲུལ་ལམ་ལུ་ འཛིན་སྐྱོང་བརྡ་མཚོན་དགོཔ་ཨིན། བསྡོམས་ཚད གནས་ཚད འདི་ བཀོལ་སྤྱོད་པའི་འགྲུལ་ལམ་ཅིག་ཨིན།
+དམིགས་གཏད་མཐུད་མཚམས་ཀྱིས་ Connect སྤྱོད་བཏུབ་བཟོ་ཡོདཔ་ད་རྐྱངམ་ཅིག་ སྔོན་ལྟ་དེ་རང་ཐོ་བཀོད་འབད། ལཱ་ཡུན་བཟོཝ་ད་འགན་ཁུར་སོ་སོའི་འཆང་མིའི་ཊོ་ཀེན་བཞི་ལོག་ཐོབ་ཨིན། ལཱ་ཡུན་རེ་རེའི་གནས་ཚད་ལམ་ལུ་འཛིན་སྐྱོང་ཊོ་ཀེན་དགོ། གནས་ཚད་བསྡོམས་ཀྱི་ལམ་འདི་བཀོལ་སྤྱོད་པའི་ལམ་ཨིན།
 
 ```python
 from iroha_python import (
@@ -1193,37 +1319,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-ཆ་འཇོག་འབད་བའི་ཤུལ་ལས་ འཕྲིན་དོན་ཚུ་ གནས་སྟངས་ཅན་གྱི་ལཱ་ཡུན་དང་གཅིག་ཁར་ གསང་བཟོ་འབད།
+དངུལ་ཁུག་གིས་ ML-KEM-768 གསང་ཡིག་ཡོད་པའི་ `ConnectControlApprove` གཞི་ཁྲམ་ཅིག་གིས་ལན་བྱིནམ་ཨིན། ཧེ་མ་དངུལ་ཁུག་གི་མིང་རྟགས་ཞིབ་དཔྱད་འབད། དེ་ལས་སྔོན་ལྟའི་སྒེར་གྱི་ལྡེ་མིག་གིས་ལཱ་ཡུན་གྱི་ལྡེ་མིག་ཚུ་སླར་གསོ་འབད་དེ་ གནས་སྟངས་ཉར་མི་ལཱ་ཡུན་ཅིག་གིས་འཕྲིན་དོན་ཚུ་གསང་བཟོ་འབད།
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## སྲིད་སྐྱོང་, དུས་རྒྱུན་དང་ འཛིན་སྐྱོང་ས་ཁོངས་ཚུ་ {#governance-runtime-and-admin-surfaces}
+## གཞུང་སྐྱོང་དང་གཡོག་བཀོལ་མ་ལག་ བདག་སྐྱོང་གི་འབྲེལ་མཐུད་ཚུ {#governance-runtime-and-admin-surfaces}
 
-སྲིད་སྐྱོང་ཐོ་བཀོད་ཚུ་རྩིས་ཐོ་གིས་བདེན་འཛིན་འབད་ཡོདཔ་ཨིན། [མཉམ་འབྲེལ་མཐུན་རྐྱེན་](#shared-setup) ལས་དབང་ཤུགས་དང་ལྡནམ་ལག་ལེན་འཐབ་སྟེ་ གྲོགས་རམ་ཨེབ་གཏང་མི་རེ་ལུ་ Taira གི་ ཡོངས་འབྲེལ་འབྱུང་ཁུངས། `NetworkId` ལུ་བསྡམས་:
+གཞུང་སྐྱོང་གནད་སྡུད་ལྷགཔ་ད་རྩིས་ཐོ་གིས་ངོ་རྟགས་བདེན་དཔྱད་འབདཝ་ཨིན། [ཐུན་མོང་གཞི་སྒྲིག](#shared-setup) ལས་འགན་འཁུར་མི་རྩིས་ཐོ་དང་ལྡེ་མིག་ཆ་གཅིག་ལག་ལེན་འཐབ་སྟེ་ གྲོགས་རམ་འབོད་ཐེངས་རེ་རེ་ Taira གི་འགོ་ཐོག་སྡེབ་ཚན་ལས་བཏོན་མི་ `NetworkId` ཏག་ཏག་དེ་ལུ་སྦྲེལ:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1251,7 +1395,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-ལས་འཛིན་གྱི་བཀླགས་ཐོ་བཀོད་གི་དོན་ལུ་ ཁྱད་པར་ཅན་ལག་ལེན་པ་ཅིག་བཟོ། རྒྱུན་འགྲུལ་འབད་བའི་དུས་ཚོད་ལུ་ ཆོག་ཐོར་བཀོད་ཡོད བཀོལ་སྤྱོད་པ ལྡེ་མིག འདི་ཨེབ་གཏང་འབད་ཞིནམ་ལས་ Taira གི་བདེན་པའི་ `NetworkId` ལུ་བཅིངས་འབད། ལག་ལེན་པ་གི་རྟགས་མཚན་དང་ `x-api-token` གིས་ འ་ནི་ཡིག་འབྲུ་འདི་ཚབ་མ་བཙུགས་:
+བཀོལ་སྤྱོད་པ་གིས་ལྷག་ནི་ལུ་ཞབས་ཏོག་ལེན་མི་སོ་སོ་ཅིག་བཟོ། གཡོག་བཀོལ་བའི་སྐབས་ལུ་གནང་བ་ཅན་གྱི་ཐོ་ནང་ཡོད་མི་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག་ནང་ལེན་འབད་དེ་ Taira གི་ `NetworkId` ཏག་ཏག་དེ་ལུ་སྦྲེལ། འཆང་མིའི་ཊོ་ཀེན་དང་ `x-api-token` གིས་མིང་རྟགས་འདི་གི་ཚབ་འབད་མི་ཚུགས:
 
 ```python
 import os
@@ -1270,9 +1414,19 @@ operator_client = create_torii_client(
 )
 ```
 
-དུས་ཡུན་ཡར་དྲག་གཏང་ནིའི་ལམ་ཚུ་ ལག་ལེན་པ་གིས་ བདེན་ཁུངས་བཀོད་མི་ བརྡ་སྟོན་བཟོ་སྐྲུན་འབད་མི་ཚུ་ཨིན། གྲུབ་འབྲས་ཅན་ཅིག་གིས་ གྲོས་འདེབས་ལོག་གཏང་། སླར་ལོག་འབད་ནི་དང་ ཡང་ན་ ཆ་མེད་གཏང་ནི་ `tx_instructions`; འདི་ཡང་ ད་ལྟོའི་གནས་གོང་འདི་ བསྒྱུར་བཅོས་འབད་མ་ཚུགསཔ་ཨིན། ཟུར་ཤོག་འདི་ རང་བཞིན་གྱི་བཀོད་སྒྲིག་གི་ཐོག་ལས་དང་ གཞུང་སྐྱོང་ལམ་བརྒྱུད་དེ་གཏང་དགོ། Python ཐབས་ལམ་ཚུ་ `propose_runtime_upgrade`, `activate_runtime_upgrade`, དང་ `cancel_runtime_upgrade` ད་ལྟོའི་བར་ན་ཡང་ མགྲིན་ཚབ་ཀྱི་ཞུ་ཡིག་ཚུ་ལག་ལེན་གྱི་ཚབ་ལུ་ རང་བཞིན་གྱི་ཞུ་ཡིག་ཚུ་སྤྲོད་ནི་ཨིན་མས། `OperatorSigningContext`, འདི་འབདཝ་ལས་ འ་ནི་ལྷབ་སྦྱང་འདི་ ལཱ་འབད་ཐངས་ཀྱི་ལག་ལེན་པ་ཅིག་སྦེ་སྟོན་མི་ཚུགས།
+གཡོག་བཀོལ་མ་ལག་རིམ་པ་ཡར་སེང་གི་ལམ་ཚུ་གིས་བཀོལ་སྤྱོད་པའི་ཞབས་ཏོག་ལེན་མི་ལག་ལེན་འཐབ་ཨིན། དེ་ཚུ་གིས་བསྒྱུར་བཅོས་ཚོགས་ཅིག་གི་དུས་ཚོད་བཀོད་ནི་ཡང་ན་ཆ་མེད་གཏང་ནིའི་གཞུང་སྐྱོང་གྲོས་འཆར་ཟིན་བྲིས་བཀོདཔ་མ་གཏོགས་ སྡེབ་ཐག་གུ་ག་ནི་ཡང་མི་བསྒྱུར།
 
-## གནས་གོང་དང་ གྲོས་འཆམ་ དེ་ལས་ འགྲུལ་འཕྲིན་འཕྲུལ་ཆས་ཚུ་ {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` དང་ `cancel_runtime_upgrade_typed(change_set_id)` གིས་གྲོས་འཆར་གྱི་བཀོད་རྒྱ་ `tx_instructions` ནང་སླར་ལོག་བྱིནམ་ཨིན། འདི་མིང་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་དང་གཞུང་སྐྱོང་གི་ལམ་ལུགས་སྤྱིར་བཏང་ཐོག་ལས་ཕུལ། བདེན་དཔྱད་པའི་བཀོལ་སྤྱོད་པ་གིས་ `attest_runtime_upgrade_typed(change_set_id)` འབོད་དེ་ མཐུད་མཚམས་ཀྱི་གསར་བཏོན་གྱིས་བསྒྱུར་བཅོས་དེ་ལུ་རྒྱབ་སྐྱོར་ཡོད་པའི་མཐུད་མཚམས་ཀྱི་མིང་རྟགས་ཅན་གྱི་གསལ་བཤད་ལེན་ཚུགས།
+
+## གནས་ཚད་དང་མོས་མཐུན་ ཡོངས་འབྲེལ་གྱི་རྒྱང་འཇལ་གནད་སྡུད {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1281,8 +1435,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1297,33 +1450,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID དང་ Kaigi གྲོགས་རམ་འབད་མི་ {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS དང་ UAID དེ་ལས་ Kaigi གྲོགས་རམ་ཚུ {#sorafs-uaid-and-kaigi-helpers}
 
-གྲོགས་རམ་འདི་ དམིགས་གཏད་གྱི་ཨེབ་ཐག་འདི་གིས་ Nexus/SORA ཚད་མཇུག་གི་སྒོ་ཚུ་བཏོན་པའི་སྐབས་ལུ་ ལག་ལེན་འཐབ་ཚུགསཔ་ཨིན། ཐོ་བཀོད་མེད་པའི་ཐོ་ཡིག་འདི་ ཆ་གནས་ཅན་གྱི་ལན་ཅིག་སྦེ་བརྩི་དགོ། མི་མང་གིས་ Taira གིས་ ལམ་དེ་ བརྟག་ཞིབ་ལག་ཁྱེར་ ཡང་ན་ UAID གི་དོན་ལས་ བརྡ་བཀོད་མེད་པར་བཟོ་བཅོས་འབད་འོང་།
+དམིགས་གཏད་མཐུད་མཚམས་ཀྱིས་འབྲེལ་ཡོད་ Nexus/SORA མཐུད་ས་ཚུ་སྤྱོད་བཏུབ་བཟོ་ཡོདཔ་ད་ གྲོགས་རམ་འདི་ཚུ་ཐོབ་ཨིན། ཐོ་ཡིག་སྟོངམ་ཚུ་ཡང་ལན་གསལ་ནུས་ལྡན་སྦེ་བརྩི། མི་མང་ Taira གུ་ལམ་དེ་ལྕོགས་ཅན་བཟོ་ཡོད་རུང་དཔེ་སྟོན་གྱི་ཁ་གསལ་ཡིག་སྣོད་ཡང་ན་ UAID ལུ་གནད་སྡུད་མེདཔ་འོང་སྲིད།
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC དང་ GPU གྲོགས་རམ་འབད་མི་ {#norito-rpc-and-gpu-helpers}
+## Norito RPC དང་ GPU གྲོགས་རམ་ཚུ {#norito-rpc-and-gpu-helpers}
 
-ཁྱོད་ཀྱིས་ `NoritoRpcClient` ལག་ལེན་འཐབ་པའི་སྐབས་ ཁྱོད་ཀྱིས་ Norito བའི་ཊི་ཚུ་ཡོད་པའི་ཁར་ ཌའི་ལོག་གི་མཐའ་མཚམས་ (API མཐའ་མཚམས) Torii ལུ་འབོ་དགོཔ་ཨིན། དཔེ་འདི་ སྔོན་བྱོན་གྱི་ཅ་ཆས་བཟོ་རྣམ་ནང་ལས་ ཐོ་བཀོད་འབད་ཡོད་པའི་ཁེབས་ཅིག་ དགོཔ་ཨིན་མས།
+ཁྱོད་ལུ་ Norito བཱའིཊི་ཚུ་ཧེ་མ་ལས་ཡོདཔ་དང་ Torii གི་བཱའི་ན་རི་མཐུད་ས་ཅིག་འབོད་དགོཔ་ད་ `NoritoRpcClient` ལག་ལེན་འཐབ། དཔེ་མཚོན་འདི་ལུ་ཧེ་མའི་ཚོང་འབྲེལ་དཔེ་གཞི་ཅིག་ལས་བཟོ་མི་མིང་རྟགས་ཅན་གྱི་ཐུམ་སྒྲིལ་ཅིག་དགོ།
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1337,7 +1489,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA གྲོགས་རམ་འབད་མི་ཚུ་གིས་ རྒྱབ་གཞི་འདི་འཐོབ་མ་ཚུགས་པའི་སྐབས་ `None` སླར་ལོག་འབདཝ་ལས་ གློག་རིམ་ཚུ་ ཨིསི་ཀེ་ལར་ལག་ལེན་འཐབ་མི་ཚུ་ལུ་ ལོག་འགྱོ་ཚུགས།
+རྒྱབ་རིམ་མ་ཐོབ་པ་ཅིན་ CUDA གྲོགས་རམ་ཚུ་གིས་ `None` ལོག་སྤྲོདཔ་ལས་ གློག་རིམ་ཚུ་གིས་ཐབས་ལམ་འོག་མ་སྦེ་སི་ཀེ་ལར་ལག་བསྟར་ལུ་ལོག་ཚུགས:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1348,23 +1500,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## ད་ལྟོའི་ཁྱབ་ཚད་ {#current-coverage}
+## ད་ལྟོ་ཚུད་ཡོད་མི་ཚུ {#current-coverage}
 
-Python SDK གིས་ ད་ལྟོའི་བར་ན་ཡང་ རྒྱབ་སྐྱོར་འབད་མི་ཚུ་ཡང་ ཡོདཔ་ཨིན།
+Python SDK ནང་འོག་གི་ལཱ་ཚུ་ལུ་གྲོགས་རམ་ཡོད།
 
-- Torii བཏང་ཐོ་བཀོད་, གནས་གོང་, དྲི་བཀོད་དང་ འཛིན་སྐྱོང་ཐོ་བཀོད།
-- ISI དང་ ཌོ་མ་ནེསི་རྐྱང་གི་ཁྱབ་སྒྲགས་ཚུ་གི་དོན་ལུ་ བརྡ་བཀོད་བཀོད་བཟོ་སྐྲུན་འབད་མི་ཚུ་
-- ཚོང་འབྲེལ་ཟིན་བྲིས་དང་ གསལ་བསྒྲགས་ མིང་རྟགས་བཀོད་མི་ དེ་ལས་ མིང་རྟགས་བཀོད་ཡོད་པའི་ཚོང་འབྲེལ་ཡིག་ཤུབས་ཀྱི་ ལཱ་གི་རྒྱུན་རིམ་ཚུ་
-- ཐད་གཏོང་བྱུང་རིམ་གྱི་རྒྱུན་ལམ་དང་ཡིག་དཔར་རྐྱབས་ཡོད་པའི་ཚགས་མ་ཚུ། ཁས་བླངས་འབད་ཡོད་པའི་སྡེབ་ཚན་རྒྱུན་ལམ་ཚུ་གིས་ བྱུང་རབས་ཆ་ཚང་བྱིནམ་ཨིན།
-- སྤྱིར་བཏང་ Kagemusha གྲ་སྒྲིག་འཛུལ་སྤྱོད་དང་ Torii མཁོ་སྒྲུབ་རོགས་སྐྱོར། ཡིག་དཔར་རྐྱབ་ཡོད་པའི་ མཐོ་ཚད་དང་ བསྐྱར་ལེན་བཟོ་བསྐྲུན་པ་ཚུ་ ཕྱི་ཁར་མ་བཏོན་པས།
-- རྩིས་ཐོ་གི་ཁ་བྱང་། ཨལ་ག་རི་ཏེམ་ཡོངས་འབྲེལ་གྱི་བརྡ་དོན་འབྲི་སའི་ལས་བྱེདཔ་ཚུ། མང་ཤོས་ཀྱི་ཧེཤ་དང་ ཕར་དང་ཚུར་ འགྲོ་འགྲུལ་འབད་ SM2, GOST, ML-DSA, BLS དེ་ལས་ གསང་བའི་ལྡེ་མིག་ལག་ལེན་འཐབ་ཐབས།
-- URIs མཐུད་སྦྲེལ་འབད་ཐབས། གྲོས་བསྡུར་ཚུ་, ཐེམ་ཕེརམསི་, ཨེབ་གཏང་ནིའི་རོགས་དང་ ཐོ་བཀོད་འཛིན་སྐྱོང་པ་
-- མཐུད་མཚམས གིས་ཁྱད་ཆོས་དེ་ཚུ་བྱིན་པའི་སྐབས་ གཞུང་སྐྱོང, ལག་བསྟར་མཉེན་ཆས རིམ་སྤར, Sumeragi, མཐུད་མཚམས བདག་སྐྱོང་, SoraFS, UAID དང་ Kaigi API མཐའ་མཚམས ཚུ་གི་ གློག་རིག་མཉེན་ཆས མཐུད་ཆས ཚུ
+- Torii ལུ་ཕུལ་ནི་དང་གནས་ཚད་ འདྲི་དཔྱད་དང་བདག་སྐྱོང་གི་བྱ་རིམ་ཚུ
+- རྒྱུན་སྤྱོད་ ISI དང་ལས་དོན་བྱེ་བྲག་གི་རྒྱ་བསྐྱེད་ཚུ་ལུ་རིགས་ངེས་ཅན་གྱི་བཀོད་རྒྱ་བཟོ་མི་ཚུ
+- ཚོང་འབྲེལ་ཟིན་བྲིས་དང་ཁ་གསལ་ཡིག་སྣོད་ མིང་རྟགས་བཀོད་ནི་དང་ཚོང་འབྲེལ་གྱི་མིང་རྟགས་ཅན་གྱི་ཐུམ་སྒྲིལ་གྱི་ལཱ་གི་རྒྱུན་རིམ་ཚུ
+- འབྱུང་རྐྱེན་ཐད་ཀར་རྒྱུན་སྤེལ་དང་རིགས་ངེས་ཅན་གྱི་ཚགས་མ་ཚུ། གཏན་འཁེལ་བཟོ་མི་སྡེབ་ཚན་གྱི་རྒྱུན་སྤེལ་ལས་ལོ་རྒྱུས་ཆ་ཚང་ཐོབ་ཨིན།
+- མཁོ་མངགས་ལྷག་ནི་དང་མིང་རྟགས་མ་བཀོད་པའི་མཁོ་མངགས་ཟིན་བྲིས་ཚུ
+- གསང་བའི་དང་རིགས་ངེས་ཅན་གྱི་ Kaigi ཁ་པར་བཟོ་ཆས་ཚུ་ [Kaigi](/dz/guide/tutorials/kaigi.md) བལྟ།
+- རྩིས་ཐོའི་ཁ་བྱང་དང་ཨཱལ་གོ་རི་དམ་ཆ་མཉམ་གྱི་མིང་རྟགས་བཀོད་ནིའི་གྲོགས་རམ་ མཱལ་ཊི་ཧེཤ་ལུ་བསྒྱུར་ཏེ་ལོག་སོར་ནི་ SM2 དང་ GOST དང་ ML-DSA དང་ BLS དེ་ལས་གསང་བའི་ལྡེ་མིག་འཛིན་སྐྱོང་
+- Connect URI དང་ལཱ་ཡུན་ གཞི་ཁྲམ་དང་གསང་བཟོའི་གྲོགས་རམ་ ཐོ་མཛོད་བདག་སྐྱོང་
+- མཐུད་མཚམས་ཀྱིས་ཁྱད་ཆོས་དེ་ཚུ་སྤྱོད་ཚུགསཔ་བཟོ་བའི་སར་ གཞུང་སྐྱོང་དང་ གཡོག་བཀོལ་མ་ལག་གི་རིམ་པ་ཡར་སེང་ Sumeragi དང་ མཐུད་མཚམས་བདག་སྐྱོང་ SoraFS དང་ UAID དང་ Kaigi ཚུའི་མཐུད་ས་འབོད་ནིའི་གྲོགས་རམ་ཚུ།
 
-## གཙོ་རིམ་གོང་མའི་ཁ་བྱང་ཚུ་ {#upstream-references}
+འདི་ནང་ཡོངས་འབྲེལ་མ་མཐུད་པར་ལག་ལེན་འཐབ་པའི་ Kagemusha དངུལ་རྐྱང་དངུལ་ཁུག་མེད། ཚོང་ཁྲོམ་གྱི་ཡང་ན་མིང་མེད་པའི་བར་གཏོགས་བདག་ཉར་བཟོ་ཆས་མེདཔ་མ་ཚད་ Ed25519 མ་གཏོགས་ལྡེ་མིག་གཞན་གྱིས་འཐུས་ཀྱི་སྔོན་རྩིས་ལེན་ཏེ་མིང་རྟགས་བཀོད་ནིའི་གྲོགས་རམ་ཡང་མེད།
+
+## འབྱུང་ཁུངས་ངོ་མའི་གཞི་བསྟུན་ཚུ {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-འ་ནི་ཡིག་སྣོད་ཚུ་ སྒྲིག་འཇུག་གི་གནས་སྟངས་ནང་ Python གྱི་མཐར་ཐུག་ལུ་ བདེན་ཁུངས་ཀྱི་འབྱུང་ཁུངས་ཨིན།
+གཏན་འཁེལ་བཟོ་བཞག་མི་ལཱ་གི་ས་སྒོའི་བསྐྱར་བཅོས་ནང་ Python འབྲེལ་མཐུད་ཀྱི་ཁུངས་གཏུག་ས་འདི་ཡིག་སྣོད་དེ་ཚུ་ཨིན།

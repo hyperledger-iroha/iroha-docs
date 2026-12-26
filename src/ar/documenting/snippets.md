@@ -3,35 +3,35 @@ translation_locale: ar
 translation_source: /documenting/snippets.md
 translation_source_hash: 48d6670f100c7c6368fa03f163c9ff9e0322d36e51c22f89562b23b0e2ee2a2f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # مقتطفات الشيفرة {#code-snippets}
 
-تُبقي المقاطع المُولَّدة الأمثلة مرتبطة بالشيفرة والتكوين والمخططات من النسخة Iroha التي أنتجتها.
+تُبقي المقتطفات المولّدة الأمثلة مرتبطة بالشيفرة والإعدادات والمخططات من نسخة Iroha التي أنتجتها.
 
-## تحديث التحف Iroha {#refreshing-iroha-artifacts}
+## تحديث نواتج Iroha {#refreshing-iroha-artifacts}
 
-يتم التحقق من المقاطع المستمدة من Iroha حتى لا تتطلب عمليات بناء الموقع العادية الوصول إلى الشبكة أو مستودع شقيق. قم بتحديثها صراحة:
+المقتطفات المستمدة من Iroha محفوظة في المستودع كي لا تتطلب عمليات بناء الموقع العادية اتصالًا بالشبكة أو مستودعًا مجاورًا. حدّثها صراحةً:
 
 ```bash
 pnpm refresh:iroha --source /path/to/iroha
 ```
 
-يتحقق سير العمل `etc/refresh-iroha.ts` المُسجَّل من نظافة عملية استخراج المصدر مقابل `provenance/iroha.json`، ويُعيد توليد `/src/snippets` و Torii OpenAPI عرض البيانات عند نقطة زمنية معينة، وتقوم بتحديث SHA-256 التجزئات التشفيرية. راجع التغييرات في المحتوى والأصل معًا. تثبيت الاعتمادات العادي و VitePress الإنشاءات تستخدم الملفات المدرجة بدون جلب فرع قابل للتغيير.
+يتحقق سير العمل `etc/refresh-iroha.ts` المحفوظ في المستودع من نسخة المصدر المحلية النظيفة وفق `provenance/iroha.json`، ويعيد توليد `/src/snippets` ولقطة OpenAPI الخاصة بـ Torii، ويحدّث قيم تجزئة SHA-256. راجع تغييرات المحتوى وتغييرات بيانات المنشأ معًا. ويستخدم التثبيت العادي للتبعيات وبناء VitePress الملفات المحفوظة في المستودع من دون جلب فرع قابل للتغيير.
 
-## بما في ذلك المقاطع {#including-snippets}
+## تضمين المقتطفات {#including-snippets}
 
-استخدم [VitePress تركيب شيفرة مقتطف](https://vitepress.dev/guide/markdown#import-code-snippets) لتضمين المصدر المُنشأ أو المحلي:
+استخدم [صيغة VitePress لمقتطفات الشيفرة](https://vitepress.dev/guide/markdown#import-code-snippets) لتضمين مصدر مولّد أو محلي:
 
 ```md
 <<< @/snippets/client.template.toml
 ```
 
-يمكن تضمين منطقة رمز مسماة عن طريق إلحاق اسم المنطقة الخاص بها:
+يمكن تضمين منطقة مسمّاة من الشيفرة بإلحاق اسم المنطقة:
 
 ```md
 <<< @/example_code/lorem.rs#ipsum
 ```
 
-حافظ على الأمثلة المكتوبة بخط اليد صغيرة. فضل الحصول على المواد المصدرية المحدثة للواجهات العامة، قوالب التكوين، المخططات المولدة، ومخرجات الأوامر.
+أبقِ الأمثلة المكتوبة يدويًا صغيرة. وفضّل نواتج المصدر المحدّثة للواجهات العامة وقوالب الإعدادات والمخططات المولّدة ومخرجات الأوامر.

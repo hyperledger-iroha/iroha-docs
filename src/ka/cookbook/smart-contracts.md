@@ -1,213 +1,199 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# შექმენით და განახორციელეთ ჭკვიანი ხელშეკრულება {#build-and-deploy-a-smart-contract}
+# სმარტ-კონტრაქტის აგება და განთავსება {#build-and-deploy-a-smart-contract}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-შეამოწმეთ და შეადგინეთ Kotodama V1 ხელშეკრულება, განახორციელეთ მისი საჯარო შესასვლელი ადგილი ადგილობრივად, განათავსეთ შემოწმებული IVM არტეფაქტი, სიმულირეთ განთავსებული შესასვლელო ადგილი და წარუდგინეთ იგი ტრანზაქციის ხელმომწერი ანგარიშის მიერ გადახდილი საფასურის ფასით გამოკვეთილად.
+დაწერეთ მცირე Kotodama კონტრაქტი, გამოცადეთ თქვენს კომპიუტერზე, განათავსეთ ლოკალურ ქსელში და გამოიძახეთ. კონტრაქტი მისალმებებს რეესტრის მდგომარეობაში ითვლის.
 
 ## წინაპირობები {#prerequisites}
 
-- Iroha წყარო კოდის სამუშაო ასლი პროტოკოლის დასრულებისას `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust და Cargo-ში.
-- ამჟამინდელი `iroha` CLI დაფინანსებული Taira კლიენტი [გაერთიანება Taira](./connect-to-taira.md).
-- აბსოლუტური ბილიკები `IROHA_CONFIG` და `IROHA_PRIVATE_KEY_FILE`. საკვანძო ფაილი უნდა იყოს მფლობელის მიერ განთავსებული, ერთბმული რეგულარული ფაილი რეჟიმით `0600`; დანერგვის დამხმარეს მიზანმიმართულად არ აქვს კერძო გასაღების არგუმენტი.
-- Taira ოპერატორის დამტკიცება. ხელშეკრულების კოდის რეგისტრაცია საჭიროებს `CanRegisterSmartContractCode`, ხოლო დაცული განთავსებები შეიძლება მოითხოვოს მმართველობის ატრიბუცია და კანონმდებლობა. თუ Taira არ მიანიჭა ეს წვდომა, განხორციელეთ განთავსება გენერირებულ ლოკალურ ქსელში, რომლის ბლოკჩეინის წარმოშობითაც იძლევა ნებართვა.
+- Iroha-ს საწყისი კოდის სამუშაო ასლი კომიტზე `a75648058b70af6a961af0570ed8142520aeca8b`, ერთი და იმავე აწყობიდან მიღებული `kagami`, `iroha3d` და `iroha`, რომლებიც თქვენს `PATH`-შია. იხილეთ [Iroha-ს ინსტალაცია](/ka/get-started/install-iroha.md).
+- კომპილატორი `koto`, იმავე გვერდიდან.
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+დაფინანსებული ანგარიში არ გჭირდებათ. განთავსებისას `kagami` ქმნის ლოკალურ ქსელს დეველოპერის დაფინანსებული ანგარიშით.
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+სამუშაო ამ ინსტრუმენტებს შორისაა განაწილებული:
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| ინსტრუმენტი | დანიშნულება |
+| --- | --- |
+| `koto` | Kotodama-ს ცალკეული ფაილების შემოწმება, ტესტირება, დაფორმატება და კომპილაცია |
+| `kagami contract` | კონტრაქტების განთავსება და გამოძახება ლოკალურ ქსელში |
+| `musubi` | კონტრაქტის მართვა პაკეტის სახით და მისი განთავსება Taira-ზე ან სხვა ქსელში |
+| `iroha contract` | ბაიტკოდის ლოკალური გამართვა და კონტრაქტების წაკითხვა ნებისმიერ ქსელში |
 
 ## ნაბიჯები {#steps}
 
-### 1. ცნობილი ხელშეკრულების ასლი Kotodama V1 {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. კონტრაქტის დაწერა {#_1-write-the-contract}
 
-მუშაობა ჩაკეტილი Iroha სამუშაო ასლი და ასახვა კომპილატორის tuple-ბრუნვის ნიმუში, ასე რომ წყარო და ინსტრუმენტების ჯაჭვი რჩება იმავე პროტოკოლის დასრულების.
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-სრული წყარო პატარაა და გამოიყენება მიმდინარე `seiyaku`/`kotoage` სინტაქსი:
+თქვენს Git რეპოზიტორიაში შექმენით დირექტორია და ეს ფაილი `contracts/hello.ko`-ს სახელით შეინახეთ. ეს არის [მაგალითი `hello`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) Iroha-ს რეპოზიტორიიდან:
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama მიზნად ისახავს Iroha ვირტუალურ მანქანას და მის მიმდინარე ABI. ეს არ არის WASM ან EVM წყარო ენა.
+| საკვანძო სიტყვა | მნიშვნელობა |
+| --- | --- |
+| `seiyaku` | კონტრაქტი |
+| `state` | მნიშვნელობა, რომელსაც რეესტრი გამოძახებებს შორის ინახავს |
+| `hajimari` | ფუნქცია, რომელიც საწყის მდგომარეობას აყენებს; ერთხელ სრულდება |
+| `kotoage fn` | საჯარო ფუნქცია, რომელსაც ტრანზაქცია იძახებს; მდგომარეობის შეცვლა შეუძლია |
+| `view fn` | საჯარო ფუნქცია, რომელიც მდგომარეობას მხოლოდ კითხულობს; ტრანზაქცია არ სჭირდება |
+| `authorize(anyone)` | ვის შეუძლია ფუნქციის გამოძახება; ეს ყოველ საჯარო ფუნქციაში უნდა იყოს მითითებული |
 
-### 2. შემოწმება, მშენებლობა და არტეფაქტის შემოწმება {#_2-check-build-and-verify-the-artifact}
+Kotodama კომპილირდება Iroha-ს ვირტუალური მანქანის (IVM) ბაიტკოდად. ის არ არის WASM-ის ან EVM-ის საწყისი ენა.
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. ტესტირება {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+ტესტები ცალკე მოდულშია, რომელიც კონტრაქტს ასახელებს. ეს ფაილი `tests/hello.test.ko`-ს სახელით შეინახეთ:
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-პირველი აგება აქვეყნებს არტეფაქტსა და ავთენტიფიცირებულ თანმხლებ ფაილებს. მეორე მხოლოდ წაკითხვის `--verify` რეჟიმში მუშაობს და შეცდომით სრულდება, თუ არსებული რომელიმე შედეგი მიმდინარე წყაროს ზუსტად არ ემთხვევა. `.to` ფაილი და მისი მანიფესტი ერთ, შემოწმებულ აგების შედეგად განიხილეთ.
-
-### 3. განახორციელეთ ბაიტების კოდი ადგილობრივად {#_3-run-the-bytecode-locally}
-
-`compute` არის საჯარო `kotoage` შესასვლელი პუნქტი. განახორციელეთ იგი `debug-call`-ით, რომელიც ტესტის ადგილობრივ არტეფაქტებთან შედარებით იმოქმედებს ტრანზაქციის წარდგენისა ან გადახდის გარეშე.
+შეამოწმეთ კონტრაქტი და შემდეგ ტესტი გაუშვით. ტესტი კომპილირებულ კონტრაქტს ლოკალურ IVM-ში, ქსელის გარეშე ასრულებს:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama მთლიანი რიცხვები წარმოდგენილია როგორც JSON სიმები, ამიტომ დეკოდირებული ტუპლი არის `["3", "5"]`.
+### 3. ბაიტკოდის კომპილაცია და შემოწმება {#_3-compile-and-inspect-the-bytecode}
 
-### 4. განლაგება ადგილობრივი დამხმარის საშუალებით {#_4-deploy-through-the-native-helper}
-
-დამხმარე ატვირთავს ბაიტების კოდის ნაჭრებს, რეგისტრირებს ხელმოწერილ ტექნიკურ მანიფესს და წარადგენს ერთ `CommitContractDeployment` ოპერაციას. იგი ყოველ ტრანზაქციას საფასურით ციტირებს და უარს ამბობს შეთავაზებაზე, რომელიც ცვლის შერჩეულ გადამხდელს ან ტრანზაკციის შესრულების ხარჯებს.
+`kagami contract deploy` კომპილაციას თქვენ ნაცვლად ასრულებს. ფაილი თავად ააწყვეთ, როცა გსურთ ზუსტი არტეფაქტის გადახედვა ან ერთი შესვლის წერტილის გამმართველში გაშვება:
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-ცარიელი `charge_limits` თხოვნა არ არის კოპირებული აქტივის იდენტიფიკატორი: დამხმარე ხელმოსაწერამდე იღებს ზუსტ ცოცხალ შეთავაზებას. შეადარეთ დაბრუნებული საფასური აქტივი ტესტური მონეტების გამცემის მიმდინარე პასუხთან. ხელშეკრულების ინვოკაციები იღებენ საფასურის შერჩევის უფლებას მხოლოდ ტიპირებული ცოცხალი შეთავაზების მეშვეობით; `gas_asset_id` ტრანზაქციის მეტამონაცემები არ შედის პირველი გამოშვების ხელშეკარგულების ნაწილი.
+ფაილი `.to` ბაიტკოდია. მანიფესტი ჩამოთვლის შესვლის წერტილებს, მათ არგუმენტებსა და იმას, ვის შეუძლია მათი გამოძახება. თუ მოგვიანებით გსურთ დარწმუნდეთ, რომ ორივე ფაილი კვლავ შეესაბამება საწყის კოდს, გაიმეორეთ ბრძანება `--verify`-ით; ის არაფერს წერს.
 
-### 5. სიმულირაცია და გამოძახება განთავსებული შესასვლელი პუნქტი {#_5-simulate-and-call-the-deployed-entrypoint}
-
-სიმულაცია აწარმოებს საჯარო შესასვლელ პუნქტს Torii წარდგენის გარეშე. შემდეგი ტექნიკური მოწოდება არის ტრანზაქცია და შესაბამისად ხაზგასმით ირჩევს ავტორიზაციის ძირითადი გადასახადის გადამხდელს. ორივე ბრძანება ამაყობს 1,500,000 ტრანზაკციის შესრულების ხარჯის ლიმიტს .
+### 4. ლოკალურ ქსელში განთავსება {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
+
+`deploy` საწყის კოდს აკომპილირებს, ბაიტკოდს ატვირთავს, მანიფესტს არეგისტრირებს და კონტრაქტის ეგზემპლარს ქმნის. ის ყოველ ტრანზაქციას თქვენს კომპიუტერზე აწერს ხელს და ელოდება, სანამ Applied გახდება. კონტრაქტი იღებს ფსევდონიმს `Hello::universal`: მის სახელს მონაცემთა სივრცეში `universal`.
+
+თუ განთავსება შუა გზაში გაჩერდა, `kagami contract saved` მის ჟურნალს აჩვენებს. იმავე ხელმოწერილი ტრანზაქციებით გასაგრძელებლად გაუშვით `kagami contract deploy --resume <JOURNAL>`.
+
+### 5. ინიციალიზაცია და გამოძახება {#_5-initialize-and-call-it}
+
+განთავსება `hajimari`-ს არ უშვებს. სანამ მას არ გაუშვებთ, კონტრაქტი ყველა სხვა გამოძახებას უარყოფს:
+
+```bash
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
+```
+
+ყოველი გამოძახება ტრანზაქციაა, რომელიც საკომისიოს იხდის. `--max-fee` განსაზღვრავს მაქსიმუმს, რომლის გადახდასაც თანხმდებით; ნაგულისხმევია ქსელის საკომისიოს აქტივის 1000 ერთეული. `--readback` წაკითხვის ფუნქციას მას შემდეგ უშვებს, რაც გამოძახება Applied ხდება, და შედეგს ბეჭდავს.
+
+არგუმენტები ერთი JSON ობიექტის სახით გადაეცით. `int` მნიშვნელობები ათობით სტრიქონებად ჩაწერეთ, მაგალითად `--args '{"step":"2"}'`.
+
+### 6. Taira-ზე განთავსება {#_6-deploy-to-taira}
+
+`kagami` თქვენს საკუთარ ქსელებს მართავს. Taira-სთვის კონტრაქტი Musubi პაკეტში მოათავსეთ, რომელიც მას საფულესა და თქვენი კუთვნილი დომენის კონტრაქტის ფსევდონიმს მიაბამს:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+განთავსება ჩვეულებრივ დაფინანსებულ ანგარიშსაც შეუძლია; ოპერატორის მინიჭებული უფლება არ არის საჭირო. დომენს წლიური იჯარის საფასური აქვს, ამიტომ შეფასება წაიკითხეთ. გამოძახებები, წაკითხვის ფუნქციები და განახლებები აღწერილია გვერდზე [Musubi პაკეტები](/ka/guide/tutorials/musubi.md).
 
 ## შემოწმება {#verify}
 
-ამოხსნა ალიასი, მოძიება ქსელზე ტექნიკური მანიფესტი დაბრუნებული კოდის კრიპტოგრაფიული ჰეშით და სიმულაცია იმავე საჯარო შესასვლელი წერტილი კანონიკური მისამართით:
+წაიკითხეთ მთვლელი ტრანზაქციის გარეშე:
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract view Hello::universal --entrypoint count
 ```
 
-განთავსება სრულდება მხოლოდ მაშინ, როდესაც ალიასი დარეგისტრირებულია დაბრუნებულ მისამართზე, ტექნიკური მანიფესტი წაკითხულია იმავე კოდის კრიპტოგრაფიული ჰეშის ქვეშ, ადგილობრივი და Torii სიმულაციების დაბრუნება `["3", "5"]`, ხოლო წარდგენილი ტექნიკური მოწოდება აღწევს `Applied`.
+ერთი მისალმების შემდეგ შედეგია `"1"`. შემდეგ იგივე კონტრაქტი `iroha` CLI-ით წაიკითხეთ, რომელიც ნებისმიერ ქსელთან და კლიენტის ნებისმიერ კონფიგურაციასთან მუშაობს:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+ფსევდონიმი უნდა შეესაბამებოდეს მისამართს, რომელიც `build/deployment.json`-შია. ქსელი `kagami localnet down`-ით გააჩერეთ; ის რეესტრს ინახავს.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- `CanRegisterSmartContractCode` ჩავარდნისათვის საჭიროა Taira ოპერატორის გრანტი ან ადგილობრივ ქსელში გენეზის/ბოტსტრაპის ცვლილება. ჩვეულებრივი ანგარიში ამ ნებართვის დამოუკიდებლად მინიჭებას ფაქტის შემდეგ არ შეუძლია.
-- მმართველობა ან დაცული მარშრუტის უარყოფა ნიშნავს, რომ განთავსებას სჭირდება ზუსტი დამტკიცების ატრიბუცია, რომელიც ამ ქსელის მიერ მოითხოვება. კოორდინირეთ დამტკიცებულთა სია; არ შეიქმნას ანგარიშის ID-ები.
-- მანიფესტის ან ABI-ის შეუსაბამობა ნიშნავს, რომ ბაიტკოდი, მანიფესტი და კვანძის შესრულების გარემო ერთსა და იმავე არტეფაქტს არ აღწერს. ჩანიშნულ კომიტზე თავიდან ააგეთ `--verify`-ით.
-- `fee quote changed ... gas bound` ნიშნავს მოთხოვნილ ტიპირებულ განზრახვას და ცოცხალ შეთავაზებას, რომელიც არ ეთანხმება. ხელმოწერილი ტრანზაქციის შეცვლის ნაცვლად, გადაიხადე წინაპირობა.
-- განთავსების დამხმარე უარყოფს ჩადგმული გასაღები, ნებადართული საკვანძო ფაილი რეჟიმები, სიმბოლური ბმულები და მრავლობითი დაკავშირებული ფაილები ქსელის წარდგენამდე.
-- მხოლოდ ხედვის შესასვლელი წერტილის შეცდომა ნიშნავს, რომ `compute` არასწორი ბრძანების ოჯახის მეშვეობით გადაიყვანეს. ეს ნიმუში აცხადებს `kotoage`, ასე რომ გამოიყენეთ ტექნიკური მოწოდების სიმულაცია ან წარდგენა.
-- კონტრაქტის გამოძახებები დადებით ტიპიზებულ გაზის ლიმიტს მოითხოვს. პირველი გამოშვების გამოძახების კონტრაქტი ზედა დონის გაზის ან საკომისიო აქტივის მეტამონაცემებს უარყოფს.
+- კომპილატორის ყოველ შეცდომასთან ერთად `koto` კოდს აჩვენებს. `koto explain <CODE>` ხსნის, რას ნიშნავს ის და როგორ გამოსწორდეს.
+- თუ გამოძახება ინიციალიზაციამდე უარყოფილია, ეს ნიშნავს, რომ `hajimari` ჯერ არ შესრულებულა. ზუსტ ბრძანებას განთავსების გამოტანილი ტექსტი აჩვენებს.
+- თუ შესვლის წერტილი უფლებას აცხადებს, მაგალითად `authorize(Increment)`, ამ უფლების არმქონე გამომძახებელი უარს მიიღებს. კონტრაქტის მფლობელი მას `CanUseContractPermission`-ით ანიჭებს; იხილეთ [სმარტ-კონტრაქტები](/ka/blockchain/smart-contracts.md).
+- კონტრაქტი, რომელიც აქტივებს გადარიცხავს ან რეესტრის სხვა ობიექტებს ცვლის, საკუთარი ანგარიშით მოქმედებს. საჭირო უფლებები და ბალანსები ამ ანგარიშს მიეცით და არა გამომძახებელს.
+- `kagami` და `iroha3d` ერთი და იმავე აწყობიდან უნდა იყოს. თუ თავიდან აწყობის შემდეგ `localnet up` შენახულ რეესტრს უარყოფს, გაუშვით `kagami localnet reset local`.
+- ქსელს სახელთა სივრცის დაცვა შეუძლია. იქ კონტრაქტები მმართველობის დამტკიცებული წინადადებით თავსდება, პირდაპირი განთავსება კი უარყოფილია.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [Kotodama V1 ბრძანების განხორციელება ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [ორჯერ დაბრუნების წყარო ნიმუში დამაგრებული წყარო კოდის რევიზიის](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [მშობლიური განთავსების დამხმარე დამაგრებული წყარო კოდის რევიზიით](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [კონტრაქტის ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
-- [ჭკვიანი ხელშეკრულებები](/ka/blockchain/smart-contracts.md)
-- [რეფერენცია CLI](/ka/get-started/operate-iroha-via-cli.md)
+- [კონტრაქტების მაგალითები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [Kotodama-ს ინსტრუმენტების ბრძანება დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Kagami-ს სახელმძღვანელო დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [კონტრაქტის განთავსების სპეციფიკაცია დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [კონტრაქტების ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
+- [სმარტ-კონტრაქტები](/ka/blockchain/smart-contracts.md)
+- [CLI-ს ცნობარი](/ka/get-started/operate-iroha-via-cli.md)

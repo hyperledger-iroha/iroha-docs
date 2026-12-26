@@ -1,106 +1,76 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 重量多位数 {#weighted-multisig}
+# 加权多签 {#weighted-multisig}
 
 ## 结果 {#outcome}
 
-在 Taira 上注册3个成员权重多签账户,提出一个元数据指令,以足够的权重来批准该帐户,并从多签账单状态检查执行.
+创建一个由多人共同控制的账户。你将在本地网络上注册一个有三名成员的加权多签账户，提议一项元数据变更，以足够的权重批准该变更以达到法定人数，并在多签账户的状态中验证结果。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- 三种规范 I105 签字者 IDs 在 `SIGNER_A`, `SIGNER_B`, 和 `SIGNER_C`.
-- 为签署者A和C提供资金的 Taira 配置. 提出者和每个批准者都为自己的交易付费.
-- `taira.tx-metadata.json`从当前的水龙头响应中构建,从未从复制费资产 ID 中构建.
-- 一个 Rust 客户端项目,用于注册阶段与 Taira 相同的 Iroha 源修改.后续的提案和批准阶段使用 CLI.
-- 现行执行程序的多签名功能已启用.普通账户可以在默认 Iroha 3 运行时内进行注册,尽管 Taira 政策和收费仍然适用于;如果公众部署拒绝使用 localnet.
+- 按照[启动 Iroha](/zh-hans/get-started/launch-iroha.md) 生成的本地网络（包含 `./localnet/client.toml`），以及 `iroha` 和 `kagami` 二进制文件。
+- `jq` 和 `openssl`。
+
+为每个成员创建一个客户端。每个提议或批准的成员都要为自己的交易付费，因此为 A 和 C 注资。该转移还会注册各个账户：
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## 步骤 {#steps}
 
-### 1. 注册权重政策 {#_1-register-a-weighted-policy}
+### 1. 注册加权策略 {#_1-register-a-weighted-policy}
 
-签字符C的重量为2;A和B的重量各为1.因此,3的定数需要C加上A或B.在注册前从该准则中导出规范账号,然后将相同值传递到 `MultisigRegister::with_account`:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-保存 CLI 步骤的打印值:
+策略列出成员的公钥、每个成员的权重和法定人数。签名者 C 的权重为 2；A 和 B 的权重各为 1。因此，法定人数为 3 时，需要 C 加上 A 或 B 之一。
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-在固定提交时, CLI 注册命令在运行时重新设置之前打印其临时种子.不要再使用该种子作为控制器.没有控制器私钥:多签证权限仅来自批准的提案.
+账户 ID 从策略派生，因此相同的密钥、权重和法定人数始终得到相同的账户。不存在控制器私钥：多签授权只来自已批准的提案。没有账户的成员会获得一个账户。`--transaction-ttl` 限制提案可以收集批准的时长；默认为一小时。
 
-### 2. 编写一个指令,而不是提交它 {#_2-build-one-instruction-without-submitting-it}
+### 2. 构建一条指令但不提交 {#_2-build-one-instruction-without-submitting-it}
 
-全球 `-o` 交换器将指令阵列串行到标准输出. 它不提交交易,因此没有费用.
+全局 `--emit-instructions` 开关将指令数组输出到标准输出。它不提交交易，因此不会花费任何费用。该值必须是[规范 JSON](/zh-hans/blockchain/metadata.md#json-input-for-the-cli)，因此命令不会在其后发送换行符。
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -108,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. 作为签名者提出A {#_3-propose-as-signer-a}
+### 3. 以签名者 A 的身份提议 {#_3-propose-as-signer-a}
 
-提议者自动贡献自己的权重.捕获按 CLI 打印的准确指令哈希;批准与该哈希绑定.
+提议者会自动贡献自己的权重。nonce 标识此提案：保留它，如果必须重试，使用相同的值。
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-列出尚未提出的提案,并使用明确的有限选项:
+批准操作会指明两个值：`proposal_id` 选择提案，`instructions_hash` 则绑定其确切内容。此处需要文本输出，因为 JSON 回执不包含这两个值。
+
+列出待处理的提案，并在批准之前检查其内容：
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. 作为签名人C的批准 {#_4-approve-as-signer-c}
+### 4. 以签名者 C 的身份批准 {#_4-approve-as-signer-c}
 
-A的重量1加 C的重量2达到3号和执行拟议的指令作为多签字账户.
+A 的权重 1 加上 C 的权重 2，达到法定人数 3，并以多签账户的身份执行所提议的指令。
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust 客户可以继续使用相同的政策衍生账户和上述使用的两个生命周期指令:
+### 5. 在 Rust 中执行相同操作 {#_5-do-the-same-from-rust}
+
+此处，`registrar`、`signer_a_client` 和 `signer_c_client` 是 `iroha::blocking::Client` 值，`key_a`、`key_b` 和 `key_c` 是各成员的 `PublicKey` 值：
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
+
+`nonce_bytes` 是一个非零的随机 `[u8; 32]`。如果账户 ID 与策略不匹配，注册会被拒绝。
 
 ## 验证 {#verify}
 
-阅读后报,并确认该提案不再在待定:
+读取由此产生的状态，并确认该提案不再处于待处理状态：
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-转移数据值必须是: `"approved"`, 捕获的指令哈希必须不再显示为悬而未决,并且检查控制器必须显示重量 `1, 1, 2` 通过定制 `3`.
+元数据值必须为 `"approved"`，该提案必须不在列表中，并且查看到的策略必须显示阈值 `3` 和总权重 `4`。
 
-## 解决问题 {#troubleshooting}
+## 故障排除 {#troubleshooting}
 
-- `signatory is not part of multisig` 表示提出或批准的客户不符合保险中注册的 I105 IDs 中的一个.
-- 如果多签名账户没有执行建议的指令的许可,最终批准可以被拒绝. 授权多签名帐户,而不是仅仅给其单个签署者,然后让剩余签署者再次尝试.
-- 缺失待定的提议可能意味着已经达到了权限, TTL 已过期,或者使用了错误的指令哈希/帐户选择器. 在再次提议之前,请查询后状态.
-- 重复批准不会增加权重。每个已注册签名者最多贡献一次其配置的权重。
-- 直接签署正常交易,因为控制者是禁止的.总是使用 `MultisigPropose`和 `MultisigApprove`.
-- 如果后来的命令无法找到在 CLI 注册过程中打印的帐户,则您已经捕获了临时种子. 从订单的政策中取出规范账户并以上图所示的值注册.
+- `not qualified to propose multisig` 或 `not qualified to approve multisig` 表示客户端的密钥不是该策略的成员。
+- `multisig occurrence already reserved` 表示使用此 nonce 的提案已到达账本。在使用新的 nonce 创建另一个提案之前，先查找该提案。
+- 如果多签账户缺少执行所提议指令的权限，最后一次批准可能会被拒绝。应将权限授予多签账户，而不只是授予其各个签名者，然后让尚未批准的签名者重试。
+- 找不到待处理的提案，可能表示已达到法定人数、TTL 已过期，或选错了账户。再次提议之前，先查询由此产生的状态。
+- 重复批准不会增加权重。每个已登记的签署方最多只贡献一次其配置的权重。
+- 要撤回提案，使用其 ID 和哈希值以及新的 nonce 运行 `ledger multisig cancel`。取消操作本身也是一个提案，需要达到相同的法定人数。
 
-## 来源及相关文件 {#source-and-related-docs}
+## 源码与相关文档 {#source-and-related-docs}
 
-- [在固定的提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)上进行多位一体化测试
-- [在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)的多位数据模型
-- [CLI multisig 实现在固定提交上](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
+- [固定提交版本中的多签集成测试](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [固定提交版本中的多签数据模型](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [固定提交版本中的 CLI 多签实现](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
 - [交易](/zh-hans/blockchain/transactions.md)
-- [许可证和角色](./permissions-and-roles.md)
+- [权限与角色](./permissions-and-roles.md)

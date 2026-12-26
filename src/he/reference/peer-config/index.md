@@ -1,22 +1,39 @@
 ---
 translation_locale: he
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # הגדרת Iroha {#configuring-iroha}
 
-תצורת הצומת המקומית מוגדרת בקובצי TOML. היא שונה מן התצורה בשרשרת שמשתנה באמצעות הוראות [`SetParameter`](/he/blockchain/instructions.md#setparameter). התנהגות הייצור חייבת להיות מיוצגת בקובץ תצורה או בפרמטר בשרשרת; משתני סביבה אינם שערי הפעלה לתכונות.
+תצורת עמית מקומית מוגדרת בקובצי TOML. היא שונה מתצורה בשרשרת, שמשתנה באמצעות הוראות [`SetParameter`](/he/blockchain/instructions.md#setparameter). התנהגות בסביבת ייצור חייבת להופיע בקובץ תצורה או בפרמטר בשרשרת; משתני סביבה אינם מתגים להפעלת תכונות.
 
-השתמשו ב[ `--config`](../iroha3d-cli#arg-config) CLI כדי לציין את הנתיב לקובץ ההסדרות .
+בדף הזה מוסבר איך לכתוב קובץ צומת, לפצל אותו לכמה קבצים ולבדוק את התוצאה. להקדמה, ראו [הגדרת צומת](/he/guide/configure/overview.md).
 
-כדי לקרוא את ההגדרות שהצומת הפעיל חושף ללקוחות, חתמו על בקשת [`GET /v1/configuration`](/he/reference/torii-endpoints.md#configuration-reads-and-updates) באמצעות מפתח מפעיל מורשה. לאחר עריכת קובץ ה־TOML של הצומת, הפעילו את הצומת מחדש.
+השתמשו בארגומנט [`--config`](../iroha3d-cli#arg-config) של ה-CLI כדי לציין את הנתיב לקובץ התצורה.
+
+כדי לקרוא את ההגדרות שהצומת הפעיל חושף ללקוחות, חתמו על בקשת [`GET /v1/configuration`](/he/reference/torii-endpoints.md#operator-request-protocol) באמצעות מפתח מפעיל מורשה. לאחר עריכת קובץ ה־TOML של הצומת, הפעילו את הצומת מחדש.
+
+`kagami node init` כותב קובץ צומת תקין. הקובץ השימושי הקטן ביותר מרחיב קובץ שמשותף לכל הצמתים ומוסיף את הערכים של צומת אחד:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## תבנית {#template}
 
-עבור תיאור מפורט של כל פרמטר, אנא ראה את התייחסות [פרמטרים ](./params.md).
+לתיאור מפורט של כל פרמטר, עיינו בחומר העזר על [פרמטרים](./params.md).
 
 ::: details `peer.template.toml`
 
@@ -24,9 +41,9 @@ translation_engine: nllb-200-ct2
 
 :::
 
-## מאפיין קבצים קונפיגורציות {#composing-configuration-files}
+## שילוב קובצי תצורה {#composing-configuration-files}
 
-בקבצים הקונפיגורציות TOML יש שדה נוסף `extends`, המכוון לקבצים אחרים TOML. זה יכול להיות מסלול אחד או מרובים:
+בקובצי תצורה של TOML יש שדה נוסף, `extends`, שמפנה לקובץ TOML אחר או לכמה קבצים. הוא יכול להיות נתיב יחיד או כמה נתיבים:
 
 ::: code-group
 
@@ -40,7 +57,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha יקרא בקירורסיבי את כל הקבצים המתוארים ב- `extends` ויסדר אותם בשכבות, בהן האחרונים כותבים את הקודמים ברמה של פרמטרים. למשל, אם קריאה `config.toml`:
+Iroha קוראת באופן רקורסיבי את כל הקבצים שצוינו ב-`extends` ומרכיבה אותם לשכבות, כך שכל שכבה מאוחרת מחליפה את הקודמות ברמת הפרמטר. למשל, אם קוראים את `config.toml`:
 
 ::: code-group
 
@@ -63,8 +80,21 @@ max_content_len = 2048
 
 :::
 
-הקונפיגורציה הנוצרת תהיה `chain` מ- `a.toml`, `max_content_len` מ- `b.toml`, ו `torii.address` מ- `config.toml` (תכבות `b.toml`).
+התצורה שתתקבל היא `chain` מתוך `a.toml`, `max_content_len` מתוך `b.toml` ו-`torii.address` מתוך `config.toml` (שמחליף את `b.toml`).
+
+גם הכללים האלה חלים:
+
+- נתיב ב-`extends` מתחיל בתיקייה של הקובץ שמכיל אותו.
+- משתנה סביבה מחליף את הערך מכל הקבצים.
+- רשימה היא ערך אחד. קובץ מאוחר יותר מחליף את הרשימה כולה.
+- קובץ צומת אחד יכול לטעון לכל היותר 64 קבצים, בעומק של עד 32 רמות. הקבצים אינם יכולים להפנות זה לזה במעגל ואינם יכולים להיות קישורים סמליים.
 
 ## פתרון בעיות {#troubleshooting}
 
-העבר את דגל [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI כדי לראות עקבות של האופן שבו הקונפיגורציה נקראת ונתקשת.
+בדקו קובץ בלי להפעיל את הצומת. הפקודה מדווחת על הגדרות חסרות, שגויות ולא מוכרות:
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+העבירו את הדגל [`--trace-config`](../iroha3d-cli#arg-trace-config) של ה-CLI כדי לראות מעקב אחר הקריאה והניתוח של התצורה.

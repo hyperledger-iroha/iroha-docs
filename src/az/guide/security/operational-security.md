@@ -3,96 +3,96 @@ translation_locale: az
 translation_source: /guide/security/operational-security.md
 translation_source_hash: 042673aca63962b4b3f91e59c29bc5030ada7d63f082991899951301cb1f6887
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Əməliyyat Təhlükəsizliyi {#operational-security}
+# İstismar təhlükəsizliyi {#operational-security}
 
-Əməliyyat təhlükəsizliyi Iroha yerləşdirilməsi ətrafındakı insanları, hostları, sertifikatları və prosedurları qoruyur. Blokçeyn dəftəri qəbul edilmiş vəziyyət dəyişikliklərini qeyd edir. Operatorlar öz iş stansiyalarını, imzalama açarlarını və hadisələrə cavab prosesini ayrıca təmin etməlidirlər.
+İstismar təhlükəsizliyi Iroha yerləşdirməsi ilə bağlı insanları, serverləri, giriş məlumatlarını və prosedurları qoruyur. Reyestr qəbul edilmiş vəziyyət dəyişikliklərini qeydə alır. Operatorlar öz iş stansiyalarını, imza açarlarını və insidentə cavab prosesini ayrıca qorumalıdır.
 
-Aşağıdakı nəzarətləri yerləşdirmə əsas xətti kimi istifadə edin. Onları risk dəyərinə və təşkilatınızın tələblərinə uyğun tənzimləyin.
+Aşağıdakı nəzarət tədbirlərini yerləşdirmə üçün minimum tələb kimi götürün. Onları risk altındakı dəyərə və təşkilatınızın tələblərinə uyğunlaşdırın.
 
-## Əməliyyat Əsasını Təsis Etmək {#establish-an-operational-baseline}
+## Baza istismar səviyyəsini müəyyən edin {#establish-an-operational-baseline}
 
-- Doğrulayıcı hostların, şəbəkə yoldaşlarının şəxsiyyətlərinin, hesab səlahiyyət prinsiplərinin, imzalama cihazlarının, ictimai API son nöqtələrinin və məsul şəxslərin inventarını saxlayın.
-- İnkişaf, test və istehsal üçün ayrı giriş məlumatlarından istifadə edin. Hər bir kriptoqrafik imzalayanı, daşıyıcı tokeni və xüsusi açarı bir mühitə təyin edin.
-- Konfiqurasiya və yerləşdirmə avtomatlaşdırılmasını nəzərdən keçirilə bilən versiya nəzarətində saxlayın. Sirrləri təsdiqlənmiş sirr anbarından və ya imzalama cihazından proqramın işləmə mühitinə daxil edin.
-- Buraxılış artefaktlarının gözlənilən kriptoqrafik xeşlərini və ya imzalarını qeyd edin. Onları yerləşdirmədən əvvəl yoxlayın. Kimin ikili faylları, blokçeyn başlanğıc materialını, konfiqurasiyanı və ya xidmət təriflərini əvəz edə biləcəyini məhdudlaşdırın.
-- Əməliyyat sistemi hesablarına, Iroha icazələrinə və şəbəkə idarəsinə minimal səlahiyyət tətbiq edin. Hər bir rol yalnız işinə lazım olan səlahiyyəti əldə etsin.
-- İstehsal işə başlamazdan əvvəl ehtiyat nüsxə, bərpa, açar dəyişdirmə və həmyaşı bərpa prosedurlarını sınayın.
+- Validatorların serverlərinin, qovşaq kimliklərinin, səlahiyyətli hesabların, imzalama cihazlarının, açıq son nöqtələrin və məsul şəxslərin inventar siyahısını aparın.
+- İnkişaf, test və real istismar üçün ayrı giriş məlumatlarından istifadə edin. Hər imzalayanı, bearer tokenini və şəxsi açarı bir mühitə aid edin.
+- Konfiqurasiyanı və yerləşdirmə avtomatlaşdırmasını nəzərdən keçirilə bilən versiya nəzarətində saxlayın. Məxfi dəyərləri icra zamanı təsdiqlənmiş məxfi dəyərlər anbarından və ya imzalama cihazından ötürün.
+- Buraxılış artefaktlarının gözlənilən heşlərini və ya imzalarını qeyd edin. Yerləşdirmədən əvvəl onları yoxlayın. İcra fayllarını, genezis materialını, konfiqurasiyanı və ya xidmət təriflərini əvəz edə bilənlərin sayını məhdudlaşdırın.
+- Əməliyyat sistemi hesablarına, Iroha icazələrinə və şəbəkənin idarəsinə ən az imtiyaz prinsipini tətbiq edin. Hər rola yalnız işi üçün lazım olan səlahiyyəti verin.
+- Real istismara başlamazdan əvvəl ehtiyat nüsxə, bərpa, açarın əvəzlənməsi və qovşağın bərpası prosedurlarını sınayın.
 
-Əsas xətti təyin edərkən [Təhlükəsizlik Prinsipləri](./security-principles.md) və [Buraxılış Hazırlığı](../best-practices/release-readiness.md)-i nəzərdən keçirin.
+Minimum tələbləri müəyyən edərkən [Təhlükəsizlik prinsipləri](./security-principles.md) və [Buraxılışa hazırlıq](../best-practices/release-readiness.md) səhifələrinə baxın.
 
-## Açarları və kriptoqrafik imzalayanları qoruyun {#protect-keys-and-signers}
+## Açarları və imzalayanları qoruyun {#protect-keys-and-signers}
 
-- Şəxsi açarları, toxum materialını, daşıyıcı tokenləri, avtorizasiya başlıqlarını və bərpa sirlərini mənbə idarəetməsindən, problem izləyicilərindən, chat transkriptlərindən, ekran görüntülərindən və ictimai sənədlərdən kənarda saxlayın.
-- Yüksək dəyərli səlahiyyət prinsipləri üçün aparat dəstəklı və ya izolyasiya olunmuş imza istifadəsi edin. Müştəri imzanı təhvil verə bildikdə, xam açar materialını brauzerlərin və ümumi məqsədli tətbiq proseslərinin xaricində saxlayın.
-- Adi əməliyyatlar, idarəetmə, yerləşdirmə və bərpa üçün ayrı səlahiyyət əsaslarından istifadə edin.
-- Gizli yaddaşı və onun ehtiyat nüsxələrini şifrələyin. Canlı açara tətbiq olunan eyni giriş nəzarətlərini şəxsi açar ehtiyat nüsxəsinə də tətbiq edin.
-- Sınaqdan keçirilmiş əvəz etmə və ya ləğv prosedurunu qoruyun. Siyasət tələb etdikdə və ya açığın ola biləcəyi şübhəsi olduqda açarı dəyişdirin.
-- Valideyn üzvlüyü, imtiyazlı rollar və ya yüksək dəyərli aktivlərdəki dəyişikliklər üçün müstəqil yoxlama tələb edin.
+- Şəxsi açarları, ilkin dəyər (seed) materialını, bearer tokenlərini, avtorizasiya başlıqlarını və bərpa sirlərini versiya nəzarətindən, tapşırıq izləmə sistemlərindən, söhbət yazışmalarından, ekran görüntülərindən və açıq sənədlərdən kənarda saxlayın.
+- Yüksək dəyərli səlahiyyətli hesablar üçün aparatla qorunan və ya təcrid olunmuş imzalamadan istifadə edin. Müştəri imzalamanı başqasına həvalə edə bildikdə xam açar materialını brauzerlərdən və ümumi təyinatlı tətbiq proseslərindən kənarda saxlayın.
+- Adi tranzaksiyalar, idarəetmə, yerləşdirmə və bərpa üçün ayrı səlahiyyətli hesablardan istifadə edin.
+- Məxfi dəyərlərin yaddaşını və onun ehtiyat nüsxələrini şifrələyin. Şəxsi açarın ehtiyat nüsxəsinə istifadədə olan açarla eyni giriş nəzarətini tətbiq edin.
+- Sınaqdan keçirilmiş əvəzləmə və ya geri alma prosedurunu saxlayın. Siyasət tələb etdikdə və ya ifşa şübhəsi olduqda açarı əvəz edin.
+- Validatorların tərkibinə, imtiyazlı rollara və ya yüksək dəyərli aktivlərə edilən dəyişikliklər üçün müstəqil yoxlama tələb edin.
 
-Əsas-aid göstəriş üçün [Kriptoqrafik Açarların Yaradılması](./generating-cryptographic-keys.md) və [Kriptoqrafik Açarların Saxlanması](./storing-cryptographic-keys.md)-ə baxın.
+Açarlara aid tövsiyələr üçün [Kriptoqrafik açarların yaradılması](./generating-cryptographic-keys.md) və [Kriptoqrafik açarların saxlanması](./storing-cryptographic-keys.md) səhifələrinə baxın.
 
-## Nöqtələri və Operator Girişini Möhkəmləndirin {#harden-nodes-and-operator-access}
+## Qovşaqları və operator girişini möhkəmləndirin {#harden-nodes-and-operator-access}
 
-- Cari təchizatçı tərəfindən dəstəklənən, yamalanmış sistemlərdə node-ları və operator alətlərini işlədin. Lazımsız xidmətləri söndürün.
-- Adlandırılmış operatorlara yalnız yoxlanılmış, şifrələnmiş kanallar vasitəsilə inzibati giriş verin.
-- Qeyri-ictimai interfeysləri özəl şəbəkədə və ya [VPN](./vpn.md) yerləşdirin.
-- Yalnız yerləşdirmə tərəfindən tələb olunan Torii, monitorinq və tətbiq yollarını açıq edin.
-- Hər bir ictimai girişin qorunmasını mühitə uyğun sürət məhdudiyyətləri və daşıma təhlükəsizliyi ilə təmin edin.
-- Konfiqurasiya fayllarını və xidmət etimadnamələrini məhdudlaşdırıcı fayl icazələri ilə qoruyun. Sirrləri əmr sətrlərində, proses siyahılarında və shell tarixçəsində saxlamayın.
-- Risk modeli müstəqil nəzarəti tələb etdikdə, təsdiqedici, müştəri, monitorinq və ehtiyat nüsxə vəzifələrini ayırın.
-- Vaxtı etibarlı mənbələrdən sinxronlaşdırın. Araşdırma üçün kifayət qədər sistem, xidmət və şəbəkə jurnallarını qoruyun.
+- Qovşaqları və operator alətlərini istehsalçının hazırda dəstəklədiyi, təhlükəsizlik yeniləmələri quraşdırılmış sistemlərdə işlədin. Lazımsız xidmətləri söndürün.
+- Adı məlum operatorlara inzibati girişi yalnız audit olunan, şifrələnmiş kanallarla verin.
+- Açıq olmayan interfeysləri özəl şəbəkədə və ya [VPN](./vpn.md) daxilində yerləşdirin.
+- Yalnız yerləşdirmənin tələb etdiyi Torii, monitorinq və tətbiq marşrutlarını kənara açın.
+- Hər açıq giriş nöqtəsini mühitə uyğun tezlik limitləri və nəqliyyat təhlükəsizliyi ilə qoruyun.
+- Konfiqurasiya fayllarını və xidmətlərin giriş məlumatlarını məhdudlaşdırıcı fayl icazələri ilə qoruyun. Məxfi dəyərləri əmr sətirlərindən, proses siyahılarından və komanda qabığının tarixçəsindən kənarda saxlayın.
+- Risk modeli müstəqil nəzarət tələb etdikdə validatorların, müştərilərin, monitorinqin və ehtiyat nüsxələrin vəzifələrini ayırın.
+- Vaxtı etibarlı mənbələrdən sinxronlaşdırın. Araşdırma üçün kifayət qədər sistem, xidmət və şəbəkə loqu saxlayın.
 
-## Təhlükəsiz Brauzer və İdarəçi İş Axınları {#secure-browser-and-admin-workflows}
+## Brauzer və inzibatçı iş axınlarını qoruyun {#secure-browser-and-admin-workflows}
 
-Veb interfeysindən istifadə edən operator üçün:
+Veb interfeysdən istifadə edən operator üçün:
 
-- İdarə olunan iş stansiyasında hazırda satıcı tərəfindən dəstəklənən, tam yenilənmiş brauzerdən istifadə edin.
-- Yalnız tələb olunan əlavələrlə xüsusi operator profili və ya cihazdan istifadə edin.
-- Bir tələbi təsdiqləməzdən əvvəl mənşəyi və sertifikatı yoxlayın.
-- Oxşar domenləri, gözlənilməz yönləndirmələri və xam açar materialı ilə bağlı tələbləri hadisə kimi qiymətləndirin.
-- Aktiv operator sessiyasından əlaqəsiz saytları və uzantıları bloklayın.
-- Qısa müddətli sessiyalardan istifadə edin. Səlahiyyətli əməliyyatlar üçün yenidən təsdiqləmə tələb edin.
-- Əməliyyat detallarını kriptoqrafik imzalayan şəxslə göstərin. Operator təsdiqdən öncə səlahiyyət prinsipialını, şəbəkəni, təlimatları, aktivləri və haqları yoxlaya bilməlidir.
+- İdarə olunan iş stansiyasında istehsalçının hazırda dəstəklədiyi, tam yenilənmiş brauzerdən istifadə edin.
+- Yalnız tələb olunan genişləndirmələri olan ayrıca operator profilindən və ya cihazından istifadə edin.
+- Sorğuya razılıq verməzdən əvvəl mənbəni (origin) və sertifikatı yoxlayın.
+- Oxşar görünən domenləri, gözlənilməz yönləndirmələri və xam açar materialı sorğularını insident sayın.
+- Aktiv operator sessiyasında aidiyyəti olmayan saytları və genişləndirmələri bloklayın.
+- Qısamüddətli sessiyalardan istifadə edin. İmtiyazlı əməliyyatlar üçün yenidən autentifikasiya tələb edin.
+- İmzalayana tranzaksiyanın təfərrüatlarını göstərin. Operator razılıq verməzdən əvvəl səlahiyyətli hesabı, şəbəkəni, təlimatları, aktivləri və komissiyaları yoxlaya bilməlidir.
 
-Brauzer təcridi məruz qalmanı azaldır. Operatorlar hələ də əməliyyatları nəzərdən keçirməli və təhlükəsiz imzalama istifadə etməlidirlər.
+Brauzerin təcrid edilməsi riski azaldır. Operatorlar yenə də tranzaksiyaları yoxlamalı və təhlükəsiz imzalamadan istifadə etməlidir.
 
-## İzləyin və Cavab Verin {#monitor-and-respond}
+## İzləyin və cavab verin {#monitor-and-respond}
 
 Bu siqnalları izləyin:
 
-- təsdiqləyici və şəbəkə həmkarı üzvlük dəyişiklikləri
-- təkrarlanan səlahiyyət uğursuzluqları və ya qeyri-adi üstün hüquqlu əmrlər
-- gözlənilməz proqram təminatı, konfiqurasiya və ya marşrut dəyişiklikləri
-- imzalama, sorğu və əməliyyat xətaları adi əsas səviyyədən kənarda
-- resursların tükənməsi, konsensusun dayanması və ya gözlənilən şəbəkə yoldaşlarının itirilməsi
-- fırıldaq qaydalarına uyğun aktiv, icazə və hesab dəyişiklikləri
+- validatorların və qovşaqların tərkibindəki dəyişikliklər
+- təkrarlanan avtorizasiya uğursuzluqları və ya qeyri-adi imtiyazlı təlimatlar
+- gözlənilməz proqram, konfiqurasiya və ya marşrut dəyişiklikləri
+- adi səviyyədən kənar imzalama, sorğu və tranzaksiya uğursuzluqları
+- resursların tükənməsi, ləngiyən konsensus və ya gözlənilən qovşaqların itməsi
+- fırıldaqçılıq qaydalarına uyğun gələn aktiv, icazə və hesab dəyişiklikləri
 
-Təsirlənmiş hostdan asılı olmayan kanala xəbərdarlıqlar göndərin. Əlaqədar qeydləri, konfiqurasiya zaman nöqtəsindəki məlumat baxışlarını, blokçeyn dəftərxana hadisələrini və əməliyyat kriptoqrafik xəşlərini zaman möhürləri ilə qoruyun. Baxın [Fırıldaqçılığın Monitorinqi](./fraud-monitoring.md) və [Performans və Ölçülər](../advanced/metrics.md).
+Xəbərdarlıqları təsirə məruz qalan serverdən asılı olmayan kanala göndərin. Müvafiq loqları, konfiqurasiyanın anlıq görüntülərini, reyestr hadisələrini və tranzaksiya heşlərini vaxt nişanları ilə saxlayın. [Fırıldaqçılığın monitorinqi](./fraud-monitoring.md) və [Məhsuldarlıq və metrikalar](../advanced/metrics.md) səhifələrinə baxın.
 
-## Bərpa Planı {#recovery-plan}
+## Bərpa planı {#recovery-plan}
 
-İstehsalın başlamasından əvvəl bərpa planını hazırlayın. Bərpa planı aşağıdakıları müəyyən etməlidir:
+Bərpa planını real istismara başlamazdan əvvəl hazırlayın. Bərpa planı bunları müəyyən etməlidir:
 
-- kim hadisəni elan edə və əlaqələndirə bilər
-- doğrulayıcılarla, infrastruktur operatorlarıyla, tətbiq sahibləri ilə və təsirlənmiş istifadəçilərlə necə əlaqə saxlamaq
-- hansı səlahiyyət əsasları icazələri ləğv edə, açarları dəyişdirə və ya şəbəkə tərəfdaşının üzvlüyünü dəyişdirə bilər
-- etibarlı ikili fayllar, konfiqurasiya, blokçeyn başlanğıc qeydləri, ehtiyat nüsxələr və açar inventarlarının saxlandığı yer
-- bərpadan sonra şəbəkəni və asılı tətbiqləri necə yoxlamaq
+- insidenti kimin elan edə və əlaqələndirə biləcəyi
+- validatorların, infrastruktur operatorlarının, tətbiq sahiblərinin və təsirə məruz qalan istifadəçilərin necə xəbərdar ediləcəyi
+- hansı səlahiyyətli hesabların icazələri geri ala, açarları əvəz edə və ya qovşaqların tərkibini dəyişə biləcəyi
+- etibarlı icra fayllarının, konfiqurasiyanın, genezis qeydlərinin, ehtiyat nüsxələrin və açar siyahılarının harada saxlandığı
+- bərpadan sonra şəbəkənin və ondan asılı tətbiqlərin necə yoxlanacağı
 
-Hadisə baş verəndə:
+İnsident baş verdikdə:
 
-1. Təsirlənmiş hostu, hesab məlumatını, marşrutu və ya təsdiq prinsipini təcrid edin. Sübutları qoruyun.
-2. Jurnalları və blokçeyn dəftəri istinadlarını qoruyun. Hər bərpa hərəkətini qeyd edin.
-3. Təsdiqlənmiş idarəetmə prosesi vasitəsilə açıqlanmış etimadnamələri və icazələri ləğv edin və ya əvəz edin.
-4. Təsdiqlənmiş artefaktlardan proqram təminatını və konfiqurasiyanı bərpa edin.
-5. Şəbəkə üzvlüyünü, konsensus sağlamlığını, ictimai marşrutları, monitorinqi və tətbiq oxumalarını təsdiqləyin. Bu yoxlamalar keçdikdən sonra yazmaları yenidən başlatın.
-6. Əsas səbəbi sənədləşdirin. Nəzarətləri, avtomatlaşdırmanı və məşqləri yeniləyin.
+1. Təsirə məruz qalan serveri, giriş məlumatını, marşrutu və ya səlahiyyətli hesabı təcrid edin. Dəlilləri qoruyun.
+2. Loqları və reyestr istinadlarını saxlayın. Hər bərpa addımını qeyd edin.
+3. İfşa olunmuş giriş məlumatlarını və icazələri təsdiqlənmiş idarəetmə prosesi ilə geri alın və ya əvəz edin.
+4. Proqram təminatını və konfiqurasiyanı yoxlanmış artefaktlardan bərpa edin.
+5. Qovşaqların tərkibini, konsensusun sağlamlığını, açıq marşrutları, monitorinqi və tətbiq oxunuşlarını təsdiqləyin. Yazma əməliyyatlarını yalnız bu yoxlamalar uğurla keçdikdən sonra davam etdirin.
+6. Əsas səbəbi sənədləşdirin. Nəzarət tədbirlərini, avtomatlaşdırmanı və məşqləri yeniləyin.
 
 ::: warning
 
-Geri dönməz blokçeyn dəftəri əməliyyatları üçün əvvəlcədən nəzərdən keçirilmiş prosedurlara əməl edin. Təsir olunan səlahiyyət əsasına və aktivlərə uyğun təsdiqləri tələb edin.
+Geri dönməz reyestr əməliyyatları üçün əvvəlcədən nəzərdən keçirilmiş prosedurlara əməl edin. Təsirə məruz qalan səlahiyyətli hesaba və aktivlərə uyğun razılıqlar tələb edin.
 
 :::

@@ -3,66 +3,66 @@ translation_locale: pt
 translation_source: /guide/security/security-principles.md
 translation_source_hash: 20139011c663a0bca6f9e486ef81f698370c34f8f02319317805b0d1dfb049c7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Princípios de Segurança {#security-principles}
+# Princípios de segurança {#security-principles}
 
-Um livro-razão blockchain Iroha verifica instruções assinadas e aplica permissões. Ele não protege chaves privadas, hosts, aplicativos, estações de trabalho do operador ou procedimentos de governança. A implementação deve proteger esses sistemas.
+Um livro-razão do Iroha verifica instruções assinadas e aplica permissões. Ele não protege chaves privadas, hosts, aplicações, estações de trabalho de operadores nem procedimentos de governança. A implantação deve proteger esses sistemas.
 
 Use estes princípios ao projetar e operar uma rede Iroha.
 
-## Tratar o principal de autorização como uma Fronteira de Segurança {#treat-authority-as-a-security-boundary}
+## Tratar a autoridade como uma fronteira de segurança {#treat-authority-as-a-security-boundary}
 
-- Uma pessoa ou processo que controla uma chave privada pode agir com o princípio de autorização atribuído a essa chave.
-- Dê a cada ambiente e função operacional um principal de autorização separado.
-- Mantenha as chaves de produção e chaves de recuperação separadas das credenciais de desenvolvimento e teste de rotina.
-- Registre quem controla cada autoridade, onde seu signatário é mantido e como ele pode ser substituído ou revogado.
+- Uma pessoa ou um processo que controla uma chave privada pode agir com a autoridade atribuída a essa chave.
+- Dê a cada ambiente e a cada função operacional uma autoridade separada.
+- Mantenha as chaves de produção e as chaves de recuperação separadas das credenciais rotineiras de desenvolvimento e de teste.
+- Registre quem é o proprietário de cada autoridade, onde seu signatário é mantido e como ele pode ser substituído ou revogado.
 
-Veja [Criptografia de Chave Pública](./public-key-cryptography.md) e [Armazenando Chaves Criptográficas](./storing-cryptographic-keys.md).
+Consulte [Criptografia de chave pública](./public-key-cryptography.md) e [Armazenar chaves criptográficas](./storing-cryptographic-keys.md).
 
-## Aplicar o Princípio do Menor Privilégio {#apply-least-privilege}
+## Aplicar o princípio do menor privilégio {#apply-least-privilege}
 
-- Conceda apenas as permissões Iroha, acesso ao host e acesso à rede necessários para uma função.
-- Separe a assinatura de transações de rotina do principal de autorização de governança, implantação e recuperação.
-- Exigir aprovação independente para mudanças que possam afetar a participação de validadores, permissões privilegiadas ou ativos de alto valor.
-- Reveja o acesso após alterações de função e remova o acesso que não é mais necessário.
+- Conceda somente as permissões do Iroha, o acesso a hosts e o acesso à rede necessários para uma função.
+- Separe a assinatura rotineira de transações da autoridade de governança, de implantação e de recuperação.
+- Exija aprovação independente para mudanças que possam afetar a composição do grupo de validadores, permissões privilegiadas ou ativos de alto valor.
+- Revise os acessos após mudanças de função e remova os que não forem mais necessários.
 
-## Use Camadas de Proteção {#use-layers-of-protection}
+## Usar camadas de proteção {#use-layers-of-protection}
 
-- Proteja signatários criptográficos, aplicativos, sistemas operacionais, redes e acesso físico. Não dependa de um único controle.
-- Exponha apenas as rotas Torii, de pares de rede, de monitoramento e de aplicação necessárias para a implantação.
+- Proteja signatários, aplicações, sistemas operacionais, redes e o acesso físico. Não dependa de um único controle.
+- Exponha somente as rotas do Torii, dos nós, de monitoramento e de aplicações exigidas pela implantação.
 - Use canais autenticados e criptografados para acesso administrativo e dados sensíveis.
-- Mantenha os sistemas atualizados e desative os serviços que a implantação não utiliza.
-- Mantenha segredos fora do controle de versão, linhas de comando, logs, tickets, chat e documentação pública.
+- Mantenha os sistemas atualizados com correções e desabilite os serviços que a implantação não usa.
+- Mantenha segredos fora do controle de versão, de linhas de comando, logs, chamados, chats e documentação pública.
 
-## Tornar os Deployments Revisáveis {#make-deployments-reviewable}
+## Tornar as implantações revisáveis {#make-deployments-reviewable}
 
 - Mantenha a configuração não secreta e a automação de implantação no controle de versão.
-- Revise alterações em binários, configuração, material de gênese da blockchain, associação de validadores, permissões e rotas públicas.
-- Verifique os artefatos de lançamento antes da implantação. Registre as versões aprovadas e os hashes criptográficos.
+- Revise as mudanças em binários, configuração, material do gênesis, composição do grupo de validadores, permissões e rotas públicas.
+- Verifique os artefatos de versão antes da implantação. Registre as versões aprovadas e seus hashes.
 - Teste a combinação exata de binário e configuração que será executada em produção.
-- Preserve o comportamento determinístico da rede. A aceleração de hardware não deve alterar os resultados visíveis pelos pares.
+- Preserve o comportamento determinístico da rede. A aceleração por hardware não deve alterar resultados visíveis para os nós.
 
-## Monitorar e Preservar Evidências {#monitor-and-preserve-evidence}
+## Monitorar e preservar evidências {#monitor-and-preserve-evidence}
 
-- Monitore a saúde dos pares da rede, o progresso do consenso, alterações de permissão, instruções privilegiadas, falhas de autenticação e mudanças inesperadas de configuração.
-- Envie alertas importantes para um sistema que não dependa do host afetado.
-- Preserve logs relevantes, referências do registro distribuído, instantâneos da configuração e hashes de transações com marcas de tempo confiáveis.
-- Trate dados de monitoramento faltantes como um problema operacional que requer investigação.
+- Monitore a integridade dos nós, o progresso do consenso, as mudanças de permissões, as instruções privilegiadas, as falhas de autenticação e as mudanças inesperadas de configuração.
+- Envie os alertas importantes a um sistema que não dependa do host afetado.
+- Preserve os logs relevantes, as referências do livro-razão, os snapshots de configuração e os hashes de transações com carimbos de data e hora confiáveis.
+- Trate a ausência de dados de monitoramento como um problema operacional que exige investigação.
 
-## Prepare a Recuperação Antes do Lançamento {#prepare-recovery-before-launch}
+## Preparar a recuperação antes do lançamento {#prepare-recovery-before-launch}
 
 - Defina quem pode declarar um incidente e quem pode aprovar ações de recuperação.
-- Testar procedimentos de backup, restauração, substituição de chave, revogação de permissões e recuperação de pares de rede.
-- Mantenha artefatos de lançamento confiáveis, configurações, registros gênesis da blockchain e inventários disponíveis durante um incidente.
-- Restaure leituras e monitoramento primeiro. Retome gravações apenas depois que a rede recuperada e os aplicativos dependentes passarem em suas verificações.
-- Revise cada incidente e atualize controles, automação e exercícios.
+- Teste os procedimentos de backup, restauração, substituição de chaves, revogação de permissões e recuperação de nós.
+- Mantenha disponíveis, durante um incidente, os artefatos de versão confiáveis, a configuração, os registros do gênesis e os inventários.
+- Restaure primeiro as leituras e o monitoramento. Retome as escritas somente depois que a rede recuperada e as aplicações dependentes passarem nas respectivas verificações.
+- Analise cada incidente e atualize os controles, a automação e os exercícios.
 
 ::: warning
 
-As ações no livro razão da blockchain podem ser irreversíveis. Use procedimentos previamente revisados e as aprovações necessárias antes de enviar uma transação de recuperação ou governança.
+As ações no livro-razão podem ser irreversíveis. Use procedimentos revisados previamente e as aprovações exigidas antes de enviar uma transação de recuperação ou de governança.
 
 :::
 
-Continue com [Segurança Operacional](./operational-security.md) e [Preparação para Lançamento](../best-practices/release-readiness.md).
+Continue com [Segurança operacional](./operational-security.md) e [Preparação para o lançamento](../best-practices/release-readiness.md).

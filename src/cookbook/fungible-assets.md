@@ -2,16 +2,16 @@
 
 ## Outcome
 
-Inspect live Taira asset definitions and complete a register, mint,
-transfer, burn, and balance-verification flow on a generated local network.
-The recipe uses canonical unprefixed Base58 asset-definition IDs,
+Create your own token. Inspect live Taira asset definitions, then register,
+mint, transfer, and burn an asset on a generated local network, and check the
+balances. The recipe uses canonical unprefixed Base58 asset-definition IDs,
 domain-qualified aliases, domainless I105 account IDs, and explicit fee
 payment.
 
 ## Prerequisites
 
-- `curl`, `jq`, Python 3.11 or later, Node.js 24, and the current `iroha`
-  CLI.
+- `curl`, `jq`, Node.js 24, and the current `iroha`, `kagami`, and `musubi`
+  binaries.
 - Read-only Taira access.
 - For the write walkthrough, a generated local network from
   [Launch Iroha](/get-started/launch-iroha.md), with
@@ -31,8 +31,8 @@ scope.
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -58,62 +58,82 @@ for (const definition of items) {
 
 Run the JavaScript form with `node taira-assets.mjs`. Public asset IDs are
 bare Base58 values; a readable value such as
-`cookbook_credit#wonderland.universal` is an alias that resolves to one of
+`cookbook_credit#docs.universal` is an alias that resolves to one of
 those IDs.
 
 ### 2. Prepare the local authority and destination
 
-Derive the local authority from the public key in the generated config and
-choose another registered account as the recipient. No private key is
-printed.
+Every asset definition belongs to a domain that its creator owns. Acquire a
+domain for the local client account:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Derive the client's account ID from its public key, then create a second account
+that receives the asset. No private key is printed.
+
+```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
 ```
+
+If you already ran another recipe on this network, skip the `musubi`, `kagami`,
+and `account register` commands and set only the variables.
 
 ### 3. Register a numeric definition
 
-This local-only ID is a valid unprefixed Base58 asset-definition address.
-The alias supplies the human-readable `domain.dataspace` projection. Scale
-`2` permits two fractional digits; omitting `--mint-once` keeps the default
-`Infinitely` policy.
+An alias such as `cookbook_credit#docs.universal` lets people use a readable name
+instead of the Base58 ID. The owner of a domain can grant itself the permission
+to manage asset aliases in that domain:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+The CLI accepts the `payload` only as [canonical JSON](/blockchain/metadata.md#json-input-for-the-cli),
+without spaces.
+
+Register the definition. Scale `2` permits two fractional digits; omitting
+`--mint-once` keeps the default `Infinitely` policy.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-Do not reuse that ID on Taira. Public-network registration requires a fresh
-canonical ID, a domain/alias allocated to your application, fee funding,
-and the runtime's asset-registration permission.
+The ID is an example for a private network. A definition on Taira needs an ID of
+its own and a domain that your account leases there. In Rust,
+`AssetDefinitionId::derive_from_components(domain, name)` derives a valid ID from
+your domain and asset name.
 
 ### 4. Mint, transfer, and burn
 
@@ -149,18 +169,18 @@ and total quantity `90.00`.
 
 ::: warning Permission boundary
 
-On Taira, attach the faucet-derived `taira.tx-metadata.json` and use
-`--fee-payer authority` for every write. Registration and minting require
-the active validator's permissions; transfer and burn require authority
-over the source balance. A faucet-funded account is not automatically an
-issuer.
+Registering a definition requires ownership of its domain. The owner of a
+definition can mint it and can let another account mint with
+`CanMintAssetWithDefinition`. Transfer and burn require authority over the
+source balance.
 
 :::
 
 ## Verify
 
 Read both concrete balances and then the definition. These post-state
-queries are the success criterion; a submission receipt by itself is not.
+queries are the success criterion; a submission receipt by itself is not. The
+last command lists every holder:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -173,6 +193,9 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
 Application assertions should compare numeric values as fixed-point
@@ -189,21 +212,22 @@ definition ID as well as the account.
 - `Mintability` rejection means the `Once`, `Not`, or `Limited(n)` policy
   has exhausted or disallowed minting. Do not rewrite history; use the
   policy returned by the definition query.
-- Step 2 deliberately chooses a registered destination account. If asset
-  admission is `ExplicitOnly`, provision the destination balance through an
-  authorized flow before transferring. The similarly named CLI guard does
-  not register an account or balance; it aborts instead of adding another
-  instruction.
-- A fee rejection occurs before normal instruction success. Select the
-  payer, use the network's fee asset metadata, and verify its balance.
+- By default, a transfer to an account ID that is not registered creates the
+  account. A network can turn this off, so step 2 registers the destination
+  first.
+- `Can't register asset definition` means that the signer does not own the
+  domain in `--domain`. An error about `CanManageAssetDefinitionAlias` means that
+  the alias grant is missing.
+- A fee rejection occurs before the instruction runs. Select the payer and check
+  its XOR balance.
 - If the fixed local definition already exists from an earlier run, launch
   a fresh generated localnet or continue with its existing state. Never
   substitute a malformed random string for the Base58 ID.
 
 ## Source and related docs
 
-- [Asset lifecycle integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust asset construction examples at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
+- [Asset lifecycle integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [Rust asset construction examples at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Assets](/blockchain/assets.md)
 - [Instructions](/blockchain/instructions.md)
 - [Permission tokens](/reference/permissions.md)

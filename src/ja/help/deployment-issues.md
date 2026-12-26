@@ -1,83 +1,130 @@
 ---
 translation_locale: ja
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6+codex
 ---
 
-# 展開の問題のトラブルシューティング {#troubleshooting-deployment-issues}
+# デプロイに関する問題のトラブルシューティング {#troubleshooting-deployment-issues}
 
-このセクションでは、Iroha 3 の導入に関するトラブルシューティングのヒントを提供します。ここに記載されていない問題が発生した場合は、[テレグラム](https://t.me/hyperledgeriroha) を通じてお問い合わせください。
+[ノードがブロックを生成しない](./overview.md#no-blocks) · [ランブック](/ja/guide/best-practices/operations.md#runbooks)
 
-## 生成されたアーティファクトから始める {#start-with-generated-artifacts}
+## 生成されたアーティファクトから確認する {#start-with-generated-artifacts}
 
-ローカルおよびテストのデプロイでは、手書きのネットワークピアファイルの代わりに、Kagami によって生成されたアーティファクトを使用してください。
+ローカルとテスト用のデプロイ環境では、手書きのピアファイルではなく、Kagami が生成したアーティファクトを優先してください：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-生成されたディレクトリには、ネットワークピアの設定、ブロックチェーンのジェネシス資料、起動スクリプト、そして Iroha 3 ビルドライン用の README が含まれています。
+生成されたディレクトリには、ピア設定、ジェネシス関連データ、起動スクリプト、Iroha 3 ビルドライン用の README が含まれます。別々のマシンで動作するバリデーターには、`kagami node init` と `kagami network create` を使用してください。[ネットワークのデプロイに使用する鍵](/ja/guide/configure/keys-for-network-deployment.md)を参照してください。
 
-## ネットワークピアが起動しません {#peer-does-not-start}
+## ピアが起動しない {#peer-does-not-start}
 
-まずこれらの項目を確認してください:
-
-- `iroha3d --config <path>` はネットワークピア自身の TOML ファイルを指しています。
-- ネットワークピア設定の `public_key` と `private_key` は同じ鍵ペアに属しています。
-- `genesis.public_key` は、ブロックチェーンのジェネシス取引に署名するために使用された鍵と一致します。
-- バリデータネットワークのピアIDは BLS-Normalキーを使用し、`trusted_peers_pop`にはローカルキーおよび信頼されたネットワークピアの所有証明エントリが含まれています。
-- Torii と P2P のポートは、他のプロセスによってすでにバインドされていないこと。
-- Kura ストアディレクトリは同じチェーンに属しており、別のネットワークプロファイルからコピーされたものではありません。
-
-デーモンが複数の TOML レイヤーを読み取るときは、設定トレースを使用してください:
+最初に、デーモンに設定を検査させてください。デーモンは最初の問題を報告し、ノードを起動しません：
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
-## Docker と作成 {#docker-and-compose}
+解決済みの設定と利用可能なジェネシス関連データを検証し、ネットワークソケットをバインドせずに終了します。デーモンは、設定とジェネシスが有効な場合は `Ready` を、設定は有効でもジェネシスブロックがローカルにない場合は `Pending` を出力します。実際の起動時と同じく、SoraNet のトランスポート用アイデンティティやストリーミング用アイデンティティがない場合は、最初に作成します。
 
-現在の Kagami ローカルネット出力から Compose を生成し、コマンドライン引数と設定ファイルがチェックアウトされたコードと一致するようにしてください:
+次に、以下の項目を確認してください：
+
+- `iroha3d --config <path>` が、そのピア自身の TOML ファイルを指している。
+- ピア設定の `public_key` が、`<data_dir>/secrets/validator.key` にある秘密鍵に対応している。
+- `<data_dir>/secrets/` のファイルを読み取れるのが、`iroha3d` を実行するユーザーだけである。
+- `genesis.public_key` がジェネシストランザクションの署名に使用した鍵と一致し、`genesis.expected_hash_file` が、それとともに作成されたハッシュファイルを指定している。
+- バリデーターのピア ID が BLS-Normal 鍵または ML-DSA-65 鍵を使用し、`trusted_peers_pop` にすべてのバリデーターの所有証明エントリが含まれている。オブザーバーのエントリはない。
+- 設定に不明なキーが含まれていない。
+- Torii と P2P のポートが、別のプロセスによってすでにバインドされていない。
+- Kura のストアディレクトリが同じチェーンに属しており、別のネットワークプロファイルからコピーされたものではない。
+
+デーモンが複数の TOML レイヤーを読み取る場合は、設定のトレースを使用してください：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
+```
+
+## 新しいネットワークでブロックが作成されない {#new-network-creates-no-blocks}
+
+`blocks` は台帳の高さ、`peers` は接続中のピアの数、`queue_size` は待機中のトランザクションの数です。バリデーターは空のブロックを作成しないため、アイドル状態のネットワークで高さが変わらないのは正常です。
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+ピアが接続しているのにブロックの高さが 1 のまま変わらない場合は、ログで `this validator key has no safety record for this chain` を探してください。新しいネットワークの初回起動時には、すべてのバリデーターを一度だけ `--sumeragi-assert-fresh-key` を付けて起動する必要があります：
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Kagami が生成する起動スクリプトと Compose ファイルは、このフラグを自動的に渡します。
+
+データを失ったバリデーターには、このフラグを絶対に使用しないでください。そのようなバリデーターは、稼働中のピアがその鍵を改めて記録するまで、何にも署名しません。`kagami localnet generate` で作成したバンドルでは、空のファイル `nodes/peerN/state/sumeragi-reanchor` を作成すると、バリデーターを一度だけこの方法で起動できます。
+
+**確認する**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` は、プロセスが応答するかどうかの判断にのみ使用してください。トラフィックの受け入れ判断には `/readyz` を使用します。応答は、`Ready`、または理由を示す 1 文を伴う `503` です。
+
+[バリデーターの復旧](/ja/guide/best-practices/operations.md#validator-recovery)
+
+## Docker と Compose {#docker-and-compose}
+
+コマンドライン引数と設定ファイルが、チェックアウトしたコードと一致するように、現在の Kagami のローカルネットワークの出力から Compose を生成します：
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-もし Compose デプロイメントが開始してから停止した場合、デーモンのログを次の点について確認してください:
+Compose のデプロイ環境が起動した後に停滞する場合は、デーモンのログで次の点を調べてください：
 
-- 不一致 `chain`
-- 異なるブロックチェーンのジェネシストランザクションまたは技術マニフェストを使用しているネットワークピアの1つ
-- コンテナネットワーク内でのみ機能する広告された P2P アドレス
-- ブロックチェーンのジェネシスを再生成した後のローカルボリュームの再利用
+- `chain` が一致していない
+- 1 つのピアが、異なるジェネシストランザクションまたはマニフェストを使用している
+- 通知された P2P アドレスが、コンテナネットワークの内部でしか機能しない
+- ジェネシスを再生成した後の、古いピア状態の再利用
 
-新しいブロックチェーンのジェネシスをテストする場合、スタックを再起動する前に古い Kura ボリュームを削除してください。古いブロックストレージを新しいブロックチェーンのジェネシスと一緒に保持すると、リプレイが失敗します。
+生成された Compose ファイルは、ローカルネットワークのバンドルから各ピアの `nodes/peerN` ディレクトリをマウントします。新しいジェネシスをテストするときは、スタックを停止し、バンドル全体を削除してから、バンドルと Compose ファイルの両方を再生成してください。ピアは、古いブロックストレージを新しいジェネシスと組み合わせて使用することはできません。
 
-## クバネティス {#kubernetes}
+## Kubernetes {#kubernetes}
 
-Kubernetesの場合、各バリデーターをステートフルなインフラとして扱います:
+Kubernetes では、各バリデーターをステートフルなインフラストラクチャとして扱ってください：
 
-- 各ネットワークピアに安定した識別キーと安定した永続ボリュームを与える
-- クラスター内から他のネットワークピアが解決できる P2P アドレスを公開する
-- ロールアウトの不変設定として、構成とブロックチェーンのジェネシスファイルをマウントする
-- ブロックチェーンのジェネシスやトポロジーの変更は、設定マップの自動更新としてではなく、意図的に展開する
+- 各ピアに、変わらないアイデンティティ鍵と安定した永続ボリュームを割り当てる。同じバリデーター鍵で 2 つのポッドを実行してはならない
+- 他のピアがクラスター内から解決できる P2P アドレスを公開する
+- 設定ファイルとジェネシスファイルを、ロールアウトごとに不変の設定としてマウントする
+- ジェネシスやトポロジーの変更は、設定マップの自動更新に任せず、すべて意図的に展開する
 
-もしポッドが繰り返し再起動する場合、ポッド内でレンダリングされた設定と期待される設定を比較してください [`peer.template.toml`](/ja/reference/peer-config/index.md#template) そしてネットワークピアが古いものを再生しているかどうかを確認します Kura データ。
+ポッドが繰り返し再起動する場合は、ポッド内で実際に適用されている設定を、想定される [`peer.template.toml`](/ja/reference/peer-config/index.md#template) と比較し、ピアが古い Kura のデータをリプレイしていないかどうかを確認してください。
 
-## ソラのプロフィール {#sora-profile}
+## Sora プロファイル {#sora-profile}
 
-プライベートまたはローカルの Iroha 3 デプロイメントで Nexus、SoraFS、またはマルチレーンフローを使用する場合は、Sora プロファイルを有効にして標準デーモンを起動する必要があります:
+SoraFS、カスタムレーン、またはマルチレーンルーティングを有効にするプライベートまたはローカルの Iroha 3 デプロイ環境では、Sora プロファイルを有効にして標準のデーモンを起動する必要があります。このような設定では、`--sora` を指定しないとデーモンは起動を拒否します：
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
 ```
 
-同じネットワーク内のバリデーター間で、同じプロファイルを一貫して使用してください。
+同じネットワークのすべてのバリデーターで、同じプロファイルを一貫して使用してください。`--sora` を、`profile` キーを含むノードファイルと組み合わせないでください。このキーは、すでに完全な組み込みプロファイルを選択しています。
 
-公開 Taira バリデーターは専用ランチャーを使用し、これにより Taira の正確なチェーン、ロスター、無効化された埋め込み-SoraFS ストレージ、およびランタイム署名者プロファイルが強制されます。起動する前にレンダリングされた Taira 設定を検証してください:
+公開 Taira のバリデーターは、専用のランチャーを使用します。このランチャーは、Taira の正確なチェーン、名簿、組み込みの SoraFS ストレージの無効化、ランタイム署名者のプロファイルを強制します。値を埋めた Taira の設定を、起動前に検証してください：
 
 ```bash
 iroha3d_taira --sora \
@@ -85,4 +132,4 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-公開を開始しないでください Taira ジェネリックを持つバリデーター `iroha3d`; 見る [`iroha3d` CLI 参照](/ja/reference/iroha3d-cli.md) 強制されたプロファイルのために。
+公開 Taira のバリデーターを汎用の `iroha3d` で起動しないでください。強制されるプロファイルについては、[`iroha3d` CLI リファレンス](/ja/reference/iroha3d-cli.md)を参照してください。

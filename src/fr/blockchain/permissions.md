@@ -1,26 +1,26 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: de1805fa06b1b0d23095ebe521aa0573eb46fb0c1f6d2d1791ffaa445fae4b0d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Autorisations {#permissions}
+# Permissions {#permissions}
 
-Les comptes ont besoin de jetons d'autorisation pour diverses actions sur une blockchain, par exemple pour émettre ou brûler des actifs.
+Les comptes ont besoin de jetons de permission pour diverses actions sur une blockchain, par exemple pour émettre ou détruire des actifs.
 
-Il y a une différence entre une blockchain publique et une blockchain privée en termes d'autorisations accordées aux utilisateurs. Dans une blockchain publique, la plupart des comptes ont le même ensemble d'autorisations. Dans une blockchain privée, on suppose que la plupart des comptes ne peuvent rien faire en dehors du principe d'autorisation qui leur est accordé, sauf s'ils se voient explicitement accorder la permission pertinente.
+Les permissions accordées aux utilisateurs diffèrent entre une blockchain publique et une blockchain privée. Dans une blockchain publique, la plupart des comptes ont le même ensemble de permissions. Dans une blockchain privée, la plupart des comptes sont censés ne rien pouvoir faire en dehors de ce qui leur a été confié, sauf si la permission correspondante leur est explicitement accordée.
 
-Avoir l'autorisation de faire quelque chose signifie que le compte dispose de la correspondante `Permission`. Les permissions peuvent être accordées directement ou par le biais d'un [`Role`](#permission-groups-roles), qui regroupe un ensemble d'autorisations. Les autorisations sont accordées avec le `Grant` instruction. Les permissions et les rôles n'expirent pas ; supprimez-les avec le `Revoke` instruction.
+Avoir la permission de faire quelque chose signifie que le compte possède la `Permission` correspondante. Les permissions peuvent être accordées directement ou au moyen d’un [`Role`](#permission-groups-roles), qui regroupe un ensemble de permissions. Elles sont accordées avec l’instruction `Grant`. Les permissions et les rôles n’expirent pas ; retirez-les avec l’instruction `Revoke`.
 
 ## Jetons de permission {#permission-tokens}
 
-Les jetons de permission sont des objets typés définis par l'exécuteur actif. Certains jetons sont globaux, tels que `CanManagePeers`, et d'autres sont limités à un objet spécifique du grand livre blockchain, tel qu'un compte, un actif, une définition d'actif, un domaine, NFT, un rôle ou un déclencheur.
+Les jetons de permission sont des objets typés définis par l’exécuteur actif. Certains jetons sont globaux, comme `CanManagePeers`, et d’autres sont limités à un objet précis du registre, comme un compte, un actif, une définition d’actif, un domaine, un NFT, un rôle ou un déclencheur.
 
-Voici quelques exemples de paramètres utilisés pour différents jetons de permission :
+Un jeton a un `name` et un `payload`. Ce dernier champ contient les paramètres. Voici quelques exemples de charges utiles utilisées pour différents jetons de permission :
 
-- Un jeton qui accorde la permission de modifier les métadonnées d'un compte spécifique comporte un champ `account` :
+- Un jeton qui accorde la permission de modifier les métadonnées d’un compte précis porte un champ `account` :
 
   ```json
   {
@@ -28,7 +28,7 @@ Voici quelques exemples de paramètres utilisés pour différents jetons de perm
   }
   ```
 
-- Un jeton qui accorde la permission de transférer des actifs pour une définition d'actif spécifique comporte un champ `asset_definition` :
+- Un jeton qui accorde la permission de transférer les actifs d’une définition d’actif précise porte un champ `asset_definition` :
 
   ```json
   {
@@ -36,27 +36,47 @@ Voici quelques exemples de paramètres utilisés pour différents jetons de perm
   }
   ```
 
-- Un jeton global tel que `CanManagePeers` n'a pas de champs :
+- Un jeton global tel que `CanManagePeers` n’a aucun champ ; sa charge utile est donc `null` :
 
   ```json
-  {}
+  null
   ```
+
+Chaque jeton ne s’applique qu’à l’objet exact qu’il désigne. Un jeton portant sur une définition d’actif ne couvre pas une autre définition.
 
 ### Jetons de permission préconfigurés {#pre-configured-permission-tokens}
 
-Vous pouvez trouver la liste des jetons d'autorisation préconfigurés dans le chapitre [Référence](/fr/reference/permissions).
+La liste des jetons de permission préconfigurés se trouve dans le chapitre [Référence](/fr/reference/permissions).
 
-## Groupes de permissions (Rôles) {#permission-groups-roles}
+### Qui peut accorder une permission {#who-can-grant-a-permission}
 
-Un ensemble d'autorisations est appelé un rôle. De même que les jetons d'autorisation, les rôles peuvent être accordés en utilisant l'instruction `Grant` et révoqués en utilisant l'instruction `Revoke`.
+Vous pouvez accorder une permission dans deux cas :
 
-Avant d'accorder un rôle à un compte, le rôle doit d'abord être enregistré.
+- Vous possédez l’objet que le jeton désigne. Par exemple, le propriétaire d’une définition d’actif peut autoriser un autre compte à émettre cet actif, et le propriétaire d’un compte peut autoriser un autre compte à modifier ses métadonnées.
+- Vous détenez déjà le même jeton. La plupart des jetons peuvent être transmis de cette façon.
 
-Les rôles sont utiles lorsque plusieurs comptes doivent recevoir le même ensemble d'autorisations. Enregistrez le rôle une fois, attribuez des autorisations au rôle, puis accordez ou révoquez le rôle pour des comptes individuels.
+Certains jetons sont plus stricts. Un consentement à un règlement, par exemple, ne peut venir que du propriétaire du solde. Les jetons les plus puissants, comme `CanManagePeers`, `CanManageRoles` et `CanUpgradeExecutor`, ne peuvent être accordés que dans le bloc de genèse. La [référence](/fr/reference/permissions.md#who-can-grant-a-token) énumère ces exceptions.
+
+## Groupes de permissions (rôles) {#permission-groups-roles}
+
+Un ensemble de permissions s’appelle un **rôle**. Comme les jetons de permission, les rôles s’accordent avec l’instruction `Grant` et se révoquent avec l’instruction `Revoke`.
+
+Un rôle doit être enregistré avant d’être accordé à un compte.
+
+Les rôles sont utiles lorsque plusieurs comptes doivent recevoir le même ensemble de permissions. Enregistrez le rôle une seule fois, accordez-lui des permissions, puis accordez ou révoquez le rôle pour chaque compte.
+
+Les règles suivantes s’appliquent aux rôles :
+
+| Action | Ce dont le signataire a besoin |
+| --- | --- |
+| Enregistrer un rôle | `CanManageRoles`, et le droit d’accorder chaque permission du rôle |
+| Désenregistrer un rôle | `CanManageRoles` |
+| Accorder ou révoquer un rôle | Le rôle lui-même, et le droit d’accorder chacune de ses permissions |
+| Ajouter une permission à un rôle ou la retirer | Le rôle lui-même, et le droit d’accorder cette permission |
 
 ### Enregistrer un nouveau rôle {#register-a-new-role}
 
-Enregistrons un nouveau rôle qui, lorsqu'il est accordé, permettra à un autre compte d'accéder à [métadonnées](/fr/blockchain/metadata.md) dans le compte de Mouse :
+Enregistrons un nouveau rôle qui, une fois accordé, donnera à un autre compte l’accès aux [métadonnées](/fr/blockchain/metadata.md) du compte de Mouse. Mouse détient `CanManageRoles` et signe l’instruction. Le deuxième argument de `Role::new` est le premier compte à recevoir le rôle :
 
 ```rust
 let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
@@ -64,51 +84,58 @@ let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
     .add_permission(CanModifyAccountMetadata {
         account: mouse_id.clone(),
     });
-let register_role = Register::role(role);
+client.submit(
+    Register::role(role),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
 
 ### Accorder un rôle {#grant-a-role}
 
-Après que le rôle est enregistré, Mouse peut le attribuer à Alice :
+Une fois le rôle enregistré, Mouse peut l’accorder à Alice :
 
 ```rust
-let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+client.submit(
+    Grant::account_role(role_id, alice_id),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
 
-## Validateurs de permission {#permission-validators}
+Dans les deux exemples, `client` est un `Client` du SDK Rust configuré avec le compte de Mouse. Le [guide Rust](/fr/guide/tutorials/rust.md) montre comment en créer un.
 
-Les autorisations existent afin que seuls les comptes disposant du jeton d'autorisation requis puissent effectuer une action protégée. L'exécuteur par défaut vérifie les autorisations lors de l'exécution des instructions, des requêtes et des expressions.
+## Validateurs de permissions {#permission-validators}
 
-La surface de validation par défaut est regroupée par zone du registre de la blockchain :
+Les permissions garantissent que seuls les comptes dotés du jeton de permission requis peuvent effectuer une action protégée. L’exécuteur par défaut vérifie les permissions avant d’exécuter une instruction ou une requête.
 
-- gestion des pairs réseau
+Les jetons par défaut sont regroupés par domaine fonctionnel du registre :
+
+- gestion des pairs
 - domaines et comptes
-- actifs, NFTs, et séquestres
+- actifs, NFT et séquestres
 - déclencheurs
-- rôles et autorisations
-- exécuteur et environnement d’exécution, preuves, passerelles et modules SORA/Nexus
+- rôles et permissions
+- exécuteur/environnement d’exécution, preuves, ponts et modules SORA/Nexus
 
-La liste exacte des jetons est soutenue par la source dans le [Référence des jetons d'autorisation](/fr/reference/permissions.md).
+La liste exacte des jetons, établie à partir du code source, se trouve dans la [référence des jetons de permission](/fr/reference/permissions.md).
 
-### Validateurs d'exécution de logiciel {#runtime-validators}
+### Validateurs de l’environnement d’exécution {#runtime-validators}
 
-Les contrôles d'autorisation sont appliqués par l'exécuteur actif. L'exécuteur par défaut fournit les validateurs de permission intégrés et les définitions de jetons, et un réseau peut modifier la politique en mettant à jour l'exécuteur qu'il utilise.
+L’exécuteur actif applique les contrôles de permission. L’exécuteur par défaut fournit les validateurs de permission et les définitions de jetons intégrés, et un réseau peut changer de politique en mettant à niveau l’exécuteur qu’il utilise.
 
-Les validateurs renvoient un verdict de validation. Un validateur peut autoriser une opération, la refuser avec une raison, ou l'ignorer si l'opération est en dehors de son domaine de compétence. Le juge sélectionné combine ces verdicts pour décider si l'instruction, la requête ou l'expression peut continuer.
+L’exécuteur autorise une opération ou la refuse en indiquant une raison. Si une instruction d’une transaction est refusée, toute la transaction est rejetée et aucune de ses modifications ne s’applique.
+
+L’exécuteur par défaut n’admet que les instructions qu’il connaît. La [référence des instructions](/fr/reference/instructions.md#availability) indique celles qui nécessitent un autre exécuteur.
 
 ## Requêtes prises en charge {#supported-queries}
 
-Les jetons et rôles de permission peuvent être interrogés.
+Les jetons de permission et les rôles peuvent être interrogés.
 
-Requêtes pour les rôles :
+Requêtes sur les rôles :
 
 - [`FindRoles`](/fr/reference/queries.md#accounts-and-permissions)
 - [`FindRoleIds`](/fr/reference/queries.md#accounts-and-permissions)
 - [`FindRolesByAccountId`](/fr/reference/queries.md#accounts-and-permissions)
 
-Requêtes pour les jetons d'autorisation :
+Requêtes sur les jetons de permission :
 
 - [`FindPermissionsByAccountId`](/fr/reference/queries.md#accounts-and-permissions)

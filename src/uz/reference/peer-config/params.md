@@ -1,11 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: aaa577211346184bfa88516130f017e9176753fa67168733688d151946fc89a8
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
-outline: [ 2, 3 ]
+outline: [2, 3]
 ---
 
 <script setup>
@@ -14,15 +14,24 @@ import ParamTable from './ParamTable.vue';
 
 # Konfiguratsiya parametrlari {#configuration-parameters}
 
+Bu sahifada `iroha3d` tugunining sozlamalari keltirilgan. Ko‘pchilik tugunlarda faqat manzillar va kalitlar belgilanadi, chunki boshqa har bir sozlamaning standart qiymati bor. Fayllarni yozish va birlashtirishni o‘rganish uchun avval [Iroha konfiguratsiyasi](./index.md) sahifasini o‘qing.
+
+- `torii.address` kabi nom `[torii]` jadvalidagi `address` kalitini bildiradi.
+- **Env** muhit o‘zgaruvchisining nomini ko‘rsatadi. U fayldagi qiymatni almashtiradi.
+- Tugun noma’lum kaliti bor faylni rad etadi.
+- Bu sozlamalar bitta tugunga tegishli mahalliy sozlamalardir. Barcha validatorlar uchun umumiy bo‘lishi shart bo‘lgan qoidalar, masalan, bloklar oralig‘i, [genezis blokidan](/uz/reference/genesis.md) olinadi.
+
+Ayrim xizmat bo‘limlarida bu sahifada ko‘rsatilganidan ancha ko‘p kalit bor. Ularning hammasi [konfiguratsiya manba kodida](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs) ta’riflangan.
+
 [[toc]]
 
-## O'simlik darajasi {#root}
+## Ildiz darajasi {#root}
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-ID zanjiri har bir muomalaga kiritilishi kerak. Takrorlash hujumlarini oldini olish uchun ishlatiladi.
+Zanjir nomi. Tarmoqning barcha tugunlari bir xil qiymatdan foydalanadi va u imzolangan genezis blokiga mos kelishi shart.
 
-Takrorlash hujumlari - bu haqiqiy operatsiyani o'ziga mo'ljallanganidan boshqacha tarmoqga taqdim etish urinishidir. `chain` imzolangan operatsiya payloadining bir qismi bo'lgani uchun, bitta zanjir uchun imzolangan tranzaksiya boshqa zanjirdan foydalanuvchi tugunlar tomonidan rad etiladi ID
+Tranzaksiyalarda bu qiymat bo‘lmaydi. Ularda genezis blokining xeshi bo‘lgan [tarmoq identifikatori](#param-genesis-expected-hash) bor, shuning uchun bitta tarmoq uchun imzolangan tranzaksiya boshqa tarmoqda yaroqsiz.
 
 <param-table type=string env=CHAIN />
 
@@ -40,7 +49,7 @@ CHAIN="00000000-0000-0000-0000-000000000000"
 
 ### `public_key` <Badge text="required" /> {#param-public-key}
 
-O'z tugunlari uchun ochiq kalit. Konsensni tasdiqlovchi tugunlar BLS-Normal kalitlaridan foydalanishlari kerak.
+Tugunning ochiq kaliti. U ML-DSA-65 yoki BLS-normal kaliti bo‘lishi shart va tarmoqning barcha validatorlari bir xil algoritmdan foydalanadi.
 
 <param-table type="public-key" env="PUBLIC_KEY" />
 
@@ -56,11 +65,19 @@ PUBLIC_KEY="ea01309060D021340617E9554CCBC2CF3CC3DB922A9BA323ABDF7C271FCC6EF69BE7
 
 :::
 
-### `private_key` <Badge text="required" /> {#param-private-key}
+### `private_key` {#param-private-key}
 
-Tugunning xususiy kaliti. U `public_key` bilan mos bo'lishi kerak; konsensus tasdiqlovchi tugunlar BLS-Normal kalitlaridan foydalanishlari kerak.
+Tugunning maxfiy kaliti. U `public_key` ga mos kelishi shart.
 
-<param-table type="private-key" env="PRIVATE_KEY" />
+`private_key` va [`private_key_file`](#param-private-key-file) sozlamalaridan faqat bittasini belgilang. Kalit fayli maxfiy qiymatni konfiguratsiyadan tashqarida saqlaydi.
+
+<param-table env="PRIVATE_KEY">
+<template #type>
+
+Satr, maxfiy kalitning multihash qiymati
+
+</template>
+</param-table>
 
 ::: code-group
 
@@ -74,16 +91,68 @@ PRIVATE_KEY="8926201CA347641228C3B79AA43839DEDC85FA51C0E8B9B6A00F6B0D6B0423E9029
 
 :::
 
+### `private_key_file` {#param-private-key-file}
+
+Tugunning maxfiy kalitidan boshqa hech narsa yozilmagan fayl. Uni faqat tugun jarayonining egasi o‘qiy olishi kerak.
+
+[`data_dir`](#param-data-dir) belgilangan va hech qanday kalit sozlanmagan bo‘lsa, tugun `<data_dir>/secrets/validator.key` faylidan foydalanadi.
+
+<param-table type="file-path" env="PRIVATE_KEY_FILE" />
+
+::: code-group
+
+```toml [Config File]
+private_key_file = "./secrets/validator.key"
+```
+
+```shell [Environment]
+PRIVATE_KEY_FILE="./secrets/validator.key"
+```
+
+:::
+
+### `data_dir` {#param-data-dir}
+
+Tugun katalogi. Faylda belgilanmagan holat yo‘llari `<data_dir>/state/` ichiga, kalit fayllari esa `<data_dir>/secrets/` ichiga joylashtiriladi. Nisbiy yo‘l uni belgilagan fayl katalogidan boshlanadi.
+
+<param-table type="file-path" />
+
+::: code-group
+
+```toml [Config File]
+data_dir = "."
+```
+
+:::
+
+### `chain_discriminant` {#param-chain-discriminant}
+
+[Hisob manzillari](/uz/reference/i105.md) prefiksini tanlaydigan raqam. Minamoto uchun `753`, Taira uchun `369`, o‘z tarmog‘ingiz uchun esa boshqa qiymatdan foydalaning. Tarmoqning barcha tugunlari va mijozlari bir xil qiymatdan foydalanishi shart.
+
+<param-table type="number" default-value="753" env="CHAIN_DISCRIMINANT" />
+
+::: code-group
+
+```toml [Config File]
+chain_discriminant = 369
+```
+
+```shell [Environment]
+CHAIN_DISCRIMINANT=369
+```
+
+:::
+
 ### `trusted_peers` {#param-trusted-peers}
 
-Ishonchli tugunlar ro'yxati.
+Oldindan belgilangan ishonchli tugunlar ro‘yxati.
 
-Konsensus tasdiqlovchi tugunlari BLS-Normal tugun kalitlaridan foydalanishi kerak. Har bir tasdiqlovchi tugun uchun mos [`trusted_peers_pop`](#param-trusted-peers-pop) yozuvini ham kiriting.
+Ularning hammasi shu tugun bilan bir xil konsensus algoritmidan foydalanishi shart: ML-DSA-65 yoki BLS-normal. Har bir validator uchun mos [`trusted_peers_pop`](#param-trusted-peers-pop) yozuvini ham kiriting.
 
 <param-table env="TRUSTED_PEERS">
 <template #type>
 
-Tugunlar simlaridan iborat qator. `PUBLIC_KEY@ADDRESS` manzili P2P ma'lum bo'lganda foydalaning; yalang'och `PUBLIC_KEY` ham qabul qilinadi va tugunlar manzilini g'iybatdan aniqlash imkonini beradi.
+Tugun satrlari massivi. P2P manzili ma’lum bo‘lsa, `PUBLIC_KEY@ADDRESS` dan foydalaning; yolg‘iz `PUBLIC_KEY` ham qabul qilinadi va tugun manzilini gossip xabarlaridan aniqlash imkonini beradi.
 
 </template>
 </param-table>
@@ -109,12 +178,12 @@ TRUSTED_PEERS='[
 
 ### `trusted_peers_pop` {#param-trusted-peers-pop}
 
-BLS validatorning ishonchli tugunlari uchun egalik to'g'risidagi dalillar kiritiladi.
+Validator bo‘lgan ishonchli tugunlar uchun kalitga egalik isboti yozuvlari. Isbot validatorda uning ochiq kalitiga mos maxfiy kalit borligini ko‘rsatadi. Yozuvi yo‘q ishonchli tugun kuzatuvchi bo‘ladi: u zanjirni kuzatib boradi, lekin ovoz bermaydi.
 
 <param-table env="TRUSTED_PEERS_POP">
 <template #type>
 
-`public_key` va `pop_hex` maydonlari bo'lgan ob'ektlar qatorlari
+`public_key` va `pop_hex` maydonlari bo‘lgan obyektlar massivi
 
 </template>
 </param-table>
@@ -138,11 +207,20 @@ TRUSTED_PEERS_POP='[
 
 :::
 
-## Ibtido {#genesis}
+### Boshqa ildiz sozlamalari {#root-other}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| --------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
+| `soranet_transport_public_key` | tugun kalitidan olinadi | SoraNet transporti qo‘l siqishuvida tugunni aniqlaydigan Ed25519 kaliti |
+| `soranet_transport_private_key`, `soranet_transport_private_key_file` | tugun kalitidan olinadi | Shu kalitning maxfiy yarmi; ko‘pi bilan bittasini belgilang |
+| `telemetry_profile` | `operator` | [Telemetriya](#telemetry) bo‘limiga qarang |
+| `lifecycle.exit_on_stdin_close` | `false` | Standart kirish yopilganda tugunni to‘xtatadi. Faqat tugunni nazorat qiladigan dastur uchun |
+
+## Genezis {#genesis}
 
 ### `genesis.file` {#param-genesis-file}
 
-`kagami genesis sign` tomonidan yaratilgan imzolangan genesis blokida fayl yo'li. Yaratilgan profillar odatda buni Norito `.nrt` fayli sifatida yozadi.
+`kagami genesis sign` yaratgan imzolangan genezis bloki foydali yukining fayl yo‘li. Yaratilgan profillar uni odatda Norito `.nrt` fayli sifatida yozadi.
 
 <param-table type="file-path" env="GENESIS" />
 
@@ -161,7 +239,7 @@ GENESIS="./genesis.signed.nrt"
 
 ### `genesis.public_key` <Badge text="required" /> {#param-genesis-public-key}
 
-Genesis kalitining umumiy kaliti.
+Genezis kalitlar juftining ochiq kaliti.
 
 <param-table type="public-key" env="GENESIS_PUBLIC_KEY" />
 
@@ -178,11 +256,44 @@ GENESIS_PUBLIC_KEY="ed01208BA62848CF767D72E7F7F4B9D2D7BA07FEE33760F79ABE5597A515
 
 :::
 
+### `genesis.expected_hash_file` {#param-genesis-expected-hash-file}
+
+Imzolangan genezis blokining xeshi bo‘lgan tarmoq identifikatori yozilgan fayl. Kagami uni genezisni imzolaganda yozadi. Tugunning genezis bloki yoki saqlangan zanjiri boshqa xeshga ega bo‘lsa, tugun ishga tushishdan bosh tortadi.
+
+Tugunga har safar ishga tushganda bu sozlama yoki [`genesis.expected_hash`](#param-genesis-expected-hash) kerak.
+
+<param-table type="file-path" env="GENESIS_EXPECTED_HASH_FILE" />
+
+::: code-group
+
+```toml [Config File]
+[genesis]
+expected_hash_file = "./genesis.expected_hash"
+```
+
+```shell [Environment]
+GENESIS_EXPECTED_HASH_FILE="./genesis.expected_hash"
+```
+
+:::
+
+### `genesis.expected_hash` {#param-genesis-expected-hash}
+
+Boshqa faylga ishora qilmasligi kerak bo‘lgan fayl uchun tarmoq identifikatorining o‘zi. Kagami yozgan qiymatni `hash:` prefiksi va tekshiruv summasi bilan birga to‘liq nusxalang.
+
+<param-table type="string" env="GENESIS_EXPECTED_HASH" />
+
+### `genesis.manifest_json` {#param-genesis-manifest-json}
+
+Imzolanmagan genezis manifestining ixtiyoriy yo‘li. Tugun ishga tushganda uni imzolangan genezis bloki bilan solishtiradi.
+
+<param-table type="file-path" env="GENESIS_MANIFEST_JSON" />
+
 ## Tarmoq {#network}
 
 ### `network.address` <Badge text="required" /> {#param-network-address}
 
-Konsensus (sumeragi) va blok sinxronizatsiyasi (blok_sinx) uchun p2p aloqa manzili.
+Konsensus (sumeragi) va bloklarni sinxronlash (block_sync) maqsadidagi p2p aloqa manzili.
 
 <param-table type="socket-addr" env="P2P_ADDRESS" />
 
@@ -201,9 +312,9 @@ P2P_ADDRESS=0.0.0.0:1337
 
 ### `network.public_address` <Badge text="required" /> {#param-network-public-address}
 
-Tugunlardan to'g'ri manzil (tashkil, boshqa tugunlar ko'rganidek).
+Tugunlararo aloqa manzili (tashqi, boshqa tugunlarga ko‘rinadigan).
 
-Boshqa tugunlarga gapirishlari uchun o'zaro bog'liq tugunlariga g'iybat qilishadi.
+Ulangan tugunlarga gossip xabarlari orqali tarqatiladi, ular esa uni boshqa tugunlarga tarqatadi.
 
 <param-table type="socket-addr" env="P2P_PUBLIC_ADDRESS" />
 
@@ -211,18 +322,18 @@ Boshqa tugunlarga gapirishlari uchun o'zaro bog'liq tugunlariga g'iybat qilishad
 
 ```toml [Config File]
 [network]
-public_address = "0.0.0.0:5000"
+public_address = "203.0.113.7:1337"
 ```
 
 ```shell [Environment]
-P2P_PUBLIC_ADDRESS=0.0.0.0:5000
+P2P_PUBLIC_ADDRESS=203.0.113.7:1337
 ```
 
 :::
 
 ### `network.block_gossip_size` {#param-network-block-gossip-size}
 
-Bir xil sinxronlashtirish xabarida jo'natilishi mumkin bo'lgan bloklar soni.
+Bitta blok sinxronlash xabarini oladigan tugunlarning eng ko‘p soni.
 
 <param-table type=number default-value=4 />
 
@@ -230,16 +341,16 @@ Bir xil sinxronlashtirish xabarida jo'natilishi mumkin bo'lgan bloklar soni.
 
 ```toml [Config File]
 [network]
-block_gossip_size = 256
+block_gossip_size = 8
 ```
 
 :::
 
 ### `network.block_gossip_period_ms` {#param-network-block-gossip-period-ms}
 
-Eng so'nggi blok uchun tugunlarga murojaatlar orasidagi vaqt oralig'i.
+Blok sinxronlash xabarlari orasidagi vaqt oralig‘i. Eng qisqa oraliq — 100 millisekund, eng uzunini `network.block_gossip_max_period_ms` belgilaydi (standart holatda 30 soniya).
 
-Ko'proq tez-tez g'iybat qilish sinxronlashtirish vaqtini qisqartiradi, ammo tarmog'i ortiqcha bo'ladi.
+Tez-tez xabar tarqatish sinxronlash vaqtini qisqartiradi, lekin tarmoqni ortiqcha yuklashi mumkin.
 
 <param-table type=millis default-value=10_000 default-note="10 seconds" />
 
@@ -254,9 +365,9 @@ block_gossip_period_ms = 1_000
 
 ### `network.transaction_gossip_size` {#param-network-transaction-gossip-size}
 
-G'iybatlar to'plamidagi bitimlarning maksimal soni.
+Bitta gossip paketi xabaridagi tranzaksiyalarning eng ko‘p soni, ko‘pi bilan 512 ta.
 
-Kichikroq o'lcham sinxronlashtirish uchun ko'proq vaqtga olib keladi, ammo agar sizda katta paket yo'qotish bo'lsa, bu foydali.
+Kichikroq hajm sinxronlash vaqtini uzaytiradi, lekin paketlar ko‘p yo‘qolganda foydali.
 
 <param-table type=number default-value=500 />
 
@@ -271,9 +382,7 @@ transaction_gossip_size = 256
 
 ### `network.transaction_gossip_period_ms` {#param-network-transaction-gossip-period-ms}
 
-Tugunlar o'rtasidagi bitimni kutish paytida g'iybat qilish davri.
-
-Ko'proq tez-tez g'iybat qilish sinxronlashtirish vaqtini qisqartiradi, ammo tarmog'i ortiqcha bo'ladi.
+Kutilayotgan tranzaksiyalarni tugunlarga qayta yuborish davri. Yangi tranzaksiya darhol uzatiladi va bu davrni kutmaydi.
 
 <param-table type=millis default-value=1_000 default-note="1 second" />
 
@@ -288,7 +397,7 @@ transaction_gossip_period_ms = 5_000
 
 ### `network.idle_timeout_ms` {#param-network-idle-timeout-ms}
 
-Agar tugun ishlamasa, tugun bilan bog'lanish tugatilgan vaqt davomiyligi.
+Tugun faol bo‘lmasa, u bilan ulanish uzilishidan oldin o‘tadigan vaqt.
 
 <param-table type=millis default-value=300_000 default-note="5 minutes" />
 
@@ -301,11 +410,36 @@ idle_timeout_ms = 300_000
 
 :::
 
+### Ulanish cheklovlari va kirish huquqi {#network-limits}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ------------------------------------------- | -------------- | ------------------------------------------------------------------- |
+| `network.max_incoming` | cheklovsiz | Bir vaqtdagi kiruvchi tugun ulanishlari |
+| `network.max_total_connections` | o‘rnatilgan cheklov | Bir vaqtdagi barcha tugun ulanishlari |
+| `network.preauth_timeout_ms` | `30_000` | Yangi ulanish o‘z kimligini isbotlashi uchun vaqt |
+| `network.preauth_max_connections_per_ip` | `8` | Bitta IP manzildan kelgan, kimligini hali isbotlamagan ulanishlar |
+| `network.dial_timeout_ms` | `5_000` | Bitta chiquvchi ulanish urinishi uchun vaqt cheklovi |
+| `network.allowlist_only` | `false` | Faqat kaliti `network.allow_keys` ichida bo‘lgan tugunlarni qabul qiladi |
+| `network.allow_keys`, `network.deny_keys` | bo‘sh | Qabul qilinadigan yoki rad etiladigan tugunlarning ochiq kalitlari |
+| `network.allow_cidrs`, `network.deny_cidrs` | bo‘sh | Qabul qilinadigan yoki rad etiladigan IP manzil oraliqlari |
+| `network.max_frame_bytes` | taxminan 32 MiB | Eng katta shifrlangan xabar. Env: `P2P_MAX_FRAME_BYTES` |
+
+### Transport va uzatish tugunlari {#network-transport}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `network.quic_enabled` | `false` | `false` qiymatini saqlab qoling. Tugunlar TCP ustidagi TLS orqali ulanadi va `true` qiymati bilan tugun ishga tushmaydi. Env: `P2P_QUIC` |
+| `network.tcp_nodelay` | `true` | Kichik TCP paketlarini kechiktirmasdan yuboradi. Env: `P2P_TCP_NODELAY` |
+| `network.p2p_proxy` | yo‘q | Tugunlarga chiquvchi ulanishlar uchun proksi |
+| `network.relay_mode` | `disabled` | Bir-biriga ulana olmaydigan tugunlar uchun uzatish: `disabled`, `hub`, `spoke` yoki `assist` |
+| `network.relay_hub_addresses` | bo‘sh | `spoke` yoki `assist` tuguni ulanadigan uzatish markazlari |
+| `network.soranet_vpn.enabled` | `false` | SoraNet VPN xizmati. [SoraNet](/uz/blockchain/sora-nexus-services.md#soranet) sahifasiga qarang |
+
 ## Torii {#torii}
 
 ### `torii.address` <Badge text="required" /> {#param-torii-address}
 
-Torii serverining tinglashi kerak bo'lgan va mijozlar o'z talablarini amalga oshiradigan manzili.
+Torii serveri tinglashi va mijozlar so‘rov yuborishi kerak bo‘lgan manzil.
 
 <param-table type=socket-addr env=API_ADDRESS />
 
@@ -324,19 +458,19 @@ API_ADDRESS=0.0.0.0:8080
 
 ### `torii.max_content_len` {#param-torii-max-content-len}
 
-[Torii oxirgi nuqtalari ](/uz/reference/torii-endpoints.md) tomonidan qabul qilingan xom talab organidagi maksimal baytlar soni.
+[Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md) qabul qiladigan xom so‘rov tanasidagi baytlarning eng katta soni.
 
-Ushbu limit DOS hujumlarini oldini olish uchun ishlatiladi.
+Bu cheklov DOS hujumlarining oldini olish uchun ishlatiladi.
 
 <param-table>
 <template #type>
 
-(baytlar soni)
+Son (baytlarda)
 
 </template>
 <template #default-value>
 
-`64_000_000` (64 million byt)
+`64_000_000` (64 million bayt)
 
 </template>
 </param-table>
@@ -352,7 +486,7 @@ max_content_len = 64_000_000
 
 ### `torii.query_idle_time_ms` {#param-torii-query-idle-time-ms}
 
-Agar xaridorga murojaat qilinmasa, so'rovlar do'konda qolishi mumkin bo'lgan vaqt.
+Murojaat qilinmagan so‘rov omborda qolishi mumkin bo‘lgan vaqt.
 
 <param-table type=millis default-value=10_000 default-note="10 seconds" />
 
@@ -367,7 +501,7 @@ query_idle_time_ms = 10_000
 
 ### `torii.query_store_capacity` {#param-torii-query-store-capacity}
 
-To'g'ridan-to'g'ri so'rovlar soni yuqori chegarasi
+Faol so‘rovlar sonining yuqori chegarasi.
 
 <param-table type=number default-value=128 />
 
@@ -382,7 +516,7 @@ query_store_capacity = 128
 
 ### `torii.query_store_capacity_per_user` {#param-torii-query-store-capacity-per-user}
 
-Bir foydalanuvchi uchun jonli so'rovlar sonining yuqori chegarasi.
+Bitta foydalanuvchining faol so‘rovlari sonining yuqori chegarasi.
 
 <param-table type=number default-value=128 />
 
@@ -395,24 +529,79 @@ query_store_capacity_per_user = 128
 
 :::
 
-## Oʻgʻirzor {#logger}
+### So‘rov cheklovlari {#torii-limits}
+
+“Juda yuqori” deb belgilangan tezlik cheklovlari odatdagi foydalanishni sekinlashtirmaydi. Ommaviy tugun uchun pastroq qiymatlarni belgilang.
+
+| Sozlama | Standart qiymat | Vazifasi |
+| --------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| `torii.transport.http.max_connections` | `1024` | Bir vaqtdagi TCP ulanishlari |
+| `torii.transport.http.max_connections_per_ip` | `64` | Bitta IP manzildan TCP ulanishlari |
+| `torii.transport.http.max_streams_per_client` | `32` | Bitta mijoz uchun hodisa oqimlari va WebSocket seanslari |
+| `torii.transport.trusted_proxy_cidrs` | bo‘sh | `X-Forwarded-For` sarlavhasi mijoz manzilini beradigan teskari proksilar |
+| `torii.preauth_rate_per_ip_per_sec` | juda yuqori | Bitta IP manzildan soniyasiga so‘rovlar |
+| `torii.query_rate_per_authority_per_sec` | juda yuqori | Bitta hisobdan soniyasiga reyestr so‘rovlari |
+| `torii.tx_rate_per_authority_per_sec` | juda yuqori | Bitta hisobdan soniyasiga tranzaksiyalar |
+| `torii.query_max_inflight` | `256` | Bir vaqtda bajariladigan reyestr so‘rovlari |
+| `torii.query_heavy_max_inflight` | `64` | Bir vaqtda bajariladigan og‘ir reyestr so‘rovlari |
+| `torii.app_api_default_list_limit` | `100` | Mijoz cheklov ko‘rsatmaganda ro‘yxat javobidagi satrlar |
+| `torii.app_api_max_list_limit` | `500` | Mijoz so‘rashi mumkin bo‘lgan eng ko‘p satrlar |
+| `torii.events_buffer_capacity` | `10_000` | Sekin oqim mijozlari uchun saqlanadigan hodisalar |
+| `torii.ws_message_timeout_ms` | `10_000` | Bitta WebSocket xabari uchun vaqt cheklovi |
+
+### Autentifikatsiya {#torii-auth}
+
+So‘rov sarlavhalari uchun [Autentifikatsiya qisqacha](/uz/reference/torii-endpoints.md#authentication-at-a-glance) bo‘limiga qarang.
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ---------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `torii.operator_signatures.enabled` | `true` | Imzolangan operator so‘rovlarini qabul qiladi |
+| `torii.operator_signatures.allow_node_key` | `true` | Tugun kaliti bilan imzolangan so‘rovlarni qabul qiladi |
+| `torii.operator_signatures.allowed_public_keys` | bo‘sh | Operatorlarning boshqa ochiq kalitlari |
+| `torii.operator_auth.enabled` | `false` | Bundan tashqari, kirish kaliti (WebAuthn) bilan boshlanadigan operator seansini talab qiladi. Seans so‘rov imzosining o‘rnini bosmaydi |
+| `torii.operator_auth.tokens` | bo‘sh | Birinchi kirish kalitini ro‘yxatdan o‘tkaza oladigan tokenlar |
+| `torii.operator_auth.webauthn.rp_id`, `torii.operator_auth.webauthn.origins` | yo‘q | Kirish kalitlari uchun domen va veb-manzillar |
+| `torii.app_auth_max_clock_skew_secs` | `60` | Hisob imzolagan so‘rovlar uchun ruxsat etilgan soat farqi |
+| `torii.app_auth_nonce_ttl_secs` | `300` | Tugun so‘rovning nonce qiymatini qancha vaqt eslab qolishi. Soat farqining ikki barobaridan ko‘p bo‘lishi shart |
+| `torii.require_api_token` | `false` | Ilova marshrutlari uchun API tokenini talab qiladi |
+| `torii.api_tokens` | yo‘q | Qabul qilinadigan API tokenlari |
+
+### Xizmatlar {#torii-services}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| -------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `torii.data_dir` | `./storage/torii` | Torii saqlaydigan fayllar, masalan, biriktirilgan fayllar va webhook navbatlari |
+| `torii.transport.https.address` | yo‘q | Qo‘shimcha HTTPS tinglovchisi. Shu jadvalda `certificate_chain` va `private_key` ni ham belgilang |
+| `torii.cors.enabled`, `torii.cors.allowed_origins` | `false`, bo‘sh | Torii xizmatini chaqira oladigan boshqa domenlardagi veb-sahifalar |
+| `torii.mcp.enabled` | `true` | AI agentlari uchun `/v1/mcp` marshruti |
+| `torii.mcp.profile` | `read_only` | Agentlar foydalana oladigan vositalar: `read_only`, `writer` yoki `operator` |
+| `torii.connect.enabled` | `true` | IrohaConnect hamyon seanslari. Env: `CONNECT_ENABLED` |
+| `torii.webhooks_enabled` | `true` | Webhook marshrutlari. Env: `TORII_WEBHOOKS_ENABLED` |
+| `torii.push.enabled` | `false` | Mobil push-bildirishnomalar |
+| `torii.iso_bridge.enabled` | `false` | ISO 20022 to‘lov xabarlari. Env: `ISO_BRIDGE_ENABLED` |
+| `torii.zk_prover_enabled` | `true` | Biriktirilgan fayllar uchun fonda isbotlarni tekshirish. Env: `TORII_ZK_PROVER_ENABLED` |
+| `torii.transport.norito_rpc.stage` | `ga` | Norito tanalaridan foydalana oladigan mijozlar. [Norito](/uz/reference/norito.md) sahifasiga qarang |
+| `torii.account_onboarding` | yo‘q | Tugunga hisoblar yaratish uchun to‘lash imkonini beradigan jadval |
+| `torii.faucet` | yo‘q | Yangi hisoblarga sinov aktivlarini yuboradigan jadval |
+
+## Jurnal yuritish {#logger}
 
 ### `logger.level` {#param-logger-level}
 
-Umumiy logging verbosity [`logger.filter`](#param-logger-filter) ko'rib chiqing.
+_Umumiy_ jurnal batafsilligi (aniqroq sozlash uchun [`logger.filter`](#param-logger-filter) ga qarang).
 
 <param-table default-value=INFO env=LOG_LEVEL>
 <template #type>
 
-Urug'lar, mumkin bo'lgan qiymat:
+Satr, mumkin bo‘lgan qiymatlar:
 
-- `TRACE`: Barcha tadbirlar, shu jumladan past darajadagi operatsiyalar.
-- `DEBUG`: Xavfsizlik darajasidagi xabarlar, diagnostika uchun foydali.
-- `INFO`: Umumiy axborot xabarlari.
-- `WARN`: Muvofiq muammolarni ko'rsatadigan ogohlantirishlar.
-- `ERROR`: Oddiy funktsiyani buzadigan, ammo ishlashni davom ettirish imkonini beradigan xatolar. Turli log darajalaridan foydalanish bo‘yicha qo‘shimcha tafsilotlar uchun Stack Overflow-ga qarang.
+- `TRACE`: barcha hodisalar, jumladan quyi darajadagi amallar.
+- `DEBUG`: nosozlik izlash darajasidagi, diagnostika uchun foydali xabarlar.
+- `INFO`: umumiy ma’lumot xabarlari.
+- `WARN`: ehtimoliy muammolarni bildiruvchi ogohlantirishlar.
+- `ERROR`: odatdagi ishlashni buzadigan, lekin ishni davom ettirishga imkon beradigan xatolar.
 
-Foydalanish holatingizga eng mos darajani tanlang. Turli log level-lardan foydalanish bo'yicha qo'shimcha ma'lumot uchun [Stack Overflow](https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels)-ga qarang.
+O‘z holatingizga eng mos darajani tanlang. Turli jurnal darajalaridan foydalanish haqida qo‘shimcha ma’lumot uchun [Stack Overflow](https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels) sahifasiga qarang.
 
 </template>
 </param-table>
@@ -430,28 +619,22 @@ LOG_LEVEL=INFO
 
 :::
 
-::: tip Ish vaqti yangilanishi
-
-Ushbu parametr Torii operator oxirgi nuqtalari orqali ishga tushirish vaqti konfiguratsiyasi yangilanishiga to'g'ri keladi.
-
-:::
-
 ### `logger.filter` {#param-logger-filter}
 
-[`logger.level`](#param-logger-level) ga qo'shimcha ravishda sozlangan log filtrlari. Har bir maqsad bo'yicha yozish verbositetini moslash imkonini beradi.
+[`logger.level`](#param-logger-level) ga qo‘shimcha aniqroq jurnal filtrlari. Jurnal batafsilligini har bir _nishon_ uchun alohida sozlash imkonini beradi.
 
 <param-table type=string env=LOG_FILTER>
 <template #type>
 
-Tirik, bir yoki bir nechta komada ajratilgan direktivdan iborat bo'lib turadi. Har bir direktivda o'xshash maksimal so'zlash darajasi bo'lishi mumkin, bu esa mos keladigan muddatlar va hodisalarga imkon beradi (masalan, tanlaydi). Iroha kamroq eksklyuziv darajalarni (masalan, `trace` yoki `info`) yuqori eksklyufik darajadan ko'ra ko'proq gapiradigan darajada deb hisoblaydi (masalan `error` yoki `warn`).
+Vergul bilan ajratilgan bir yoki bir nechta direktivadan iborat satr. Har bir direktivada mos keladigan span va hodisalarni yoqadigan (ya’ni _tanlab oladigan_) tegishli eng yuqori batafsillik _darajasi_ bo‘lishi mumkin. Iroha kamroq cheklovchi darajalarni (`trace` yoki `info` kabi) ko‘proq cheklovchi darajalarga (`error` yoki `warn` kabi) nisbatan batafsilroq deb hisoblaydi.
 
-Yuqori darajadagi yo'nalishlarning sintaxasi bir nechta qismdan iborat:
+Umumiy olganda, direktiva sintaksisi bir nechta qismdan iborat:
 
 ```
 target[span{field=value}]=level
 ```
 
-Ko'proq ma'lumot olish uchun [ `tracing-subscriber` hujjatlarini](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/filter/struct.EnvFilter.html) ko'ring.
+Batafsil ma’lumot uchun [`tracing-subscriber` hujjatlariga](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/filter/struct.EnvFilter.html) qarang.
 
 </template>
 
@@ -470,35 +653,29 @@ LOG_FILTER=iroha_core=debug,iroha_p2p=debug
 
 :::
 
-::: info [`logger.level`](#param-logger-level) bilan birgalikda ishlash
+::: info [`logger.level`](#param-logger-level) bilan birga ishlatish
 
-`logger.filter` bilan birga ishlaydi [`logger.level`](#param-logger-level) va hech biri boshqa biridan ustun qo'ymadi.
+`logger.filter` [`logger.level`](#param-logger-level) bilan _birga_ ishlaydi va ularning hech biri boshqasini almashtirmaydi.
 
-Masalan, `logger.level` qiymati `INFO`, `logger.filter` qiymati esa `iroha_core=debug` bo‘lsa, hosil bo‘ladigan filtr `info,iroha_core=debug` bo‘ladi (ya’ni barcha modullar uchun `info`, `iroha_core` uchun `debug`).
-
-:::
-
-::: tip Ish vaqti yangilanishi
-
-Ushbu parametr Torii operator oxirgi nuqtalari orqali ishga tushirish vaqti konfiguratsiyasi yangilanishiga to'g'ri keladi.
+Masalan, `logger.level` `INFO`, `logger.filter` esa `iroha_core=debug` qilib belgilansa, natijaviy filtrlar to‘plami `info,iroha_core=debug` bo‘ladi (ya’ni barcha modullar uchun `info`, `iroha_core` uchun `debug`).
 
 :::
 
 ### `logger.format` {#param-logger-format}
 
-Yozuvlar shakli.
+Jurnallar formati.
 
 <param-table default-value=full env=LOG_FORMAT>
 <template #type>
 
-Urug'lar, mumkin bo'lgan qiymat:
+Satr, mumkin bo‘lgan qiymatlar:
 
-- `full`: Andoza formatlovchi. Bu har bir hodisa uchun inson o'qishi mumkin bo'lgan, bitta satrli loglarni chiqaradi va hodisaning formatlangan ifodaidan oldin joriy uzluk kontekst ko'rsatiladi.
-- `compact`: Qisqa satr uzunliklari uchun optimallashtirilgan andoza formatlash vositasining variantidir. Hozirgi tarang kontekstidagi maydonlar formatlangan hodisaning maydonlariga ilova qilinadi va tarang nomlari ko'rsatilmaydi; verbosity darajasi bitta belgiga qisqartiriladi.
-- `pretty`: inson o'qishi uchun optimallashtirilgan juda chiroyli, ko'p chiziqli jurnallarni chiqaradi. yo'qlash yoki buyruq satrida qo'llaniladigan dasturlar uchun, avtomatlashtirilgan tahlil va jurnallarni kompakt saqlash o'qish va ko'rinishga ega bo'lishdan kamroq ustuvor ahamiyatga ega.
-- `json`: Yangi yo'nalishdagi cheklangan JSON loglarni ishlab chiqaradi. Bu tizimlar bilan ishlab chiqarish uchun mo'ljallangan bo'lib, u erda tuzilgan loglar tahlil va ko'rish vositalari orqali JSON sifatida iste'mol qilinadi. JSON mahsulotlari inson o'qishi uchun optimallashtirilmagan.
+- `full`: standart formatlovchi. U sodir bo‘lgan har bir hodisa uchun odam o‘qiy oladigan, bir satrli jurnal yozuvini chiqaradi; hodisaning formatlangan ko‘rinishidan oldin joriy span konteksti ko‘rsatiladi.
+- `compact`: standart formatlovchining qisqa satrlar uchun moslashtirilgan varianti. Joriy span konteksti maydonlari formatlangan hodisa maydonlariga qo‘shiladi, span nomlari ko‘rsatilmaydi; batafsillik darajasi bitta belgigacha qisqartiriladi.
+- `pretty`: odam o‘qishi uchun moslashtirilgan, juda bezakli ko‘p satrli jurnallarni chiqaradi. U asosan mahalliy ishlab chiqish va nosozliklarni tuzatish yoki jurnallarni avtomatik tahlil qilish va ixcham saqlashdan ko‘ra o‘qish qulayligi va ko‘rinishi muhimroq bo‘lgan buyruqlar satri ilovalari uchun mo‘ljallangan.
+- `json`: yangi satr bilan ajratilgan JSON jurnallarini chiqaradi. U tuzilmali jurnallar JSON ko‘rinishida tahlil va ko‘rish vositalari tomonidan o‘qiladigan tizimlar bilan ishlab chiqarish muhitida foydalanish uchun mo‘ljallangan. JSON chiqishi odam o‘qishi uchun moslashtirilmagan.
 
-Ko'proq ma'lumot va namuna mahsulotlari uchun [`tracing-subscriber` hujjatlarini ko'rish ](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/index.html).
+Batafsil ma’lumot va chiqish namunalari uchun [`tracing-subscriber` hujjatlariga](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/index.html) qarang.
 
 </template>
 </param-table>
@@ -516,15 +693,19 @@ LOG_FORMAT=json
 
 :::
 
+### `logger.terminal_colors` {#param-logger-terminal-colors}
+
+Terminal chiqishida ANSI ranglaridan foydalanish. `iroha3d` bu qiymatni har doim o‘zining [`--terminal-colors`](../iroha3d-cli.md#arg-terminal-colors) parametri bilan almashtiradi, shuning uchun o‘rniga shu parametrni belgilang.
+
 ## Kura {#kura}
 
-Kura - Iroha (go'ja uchun yaponcha) doimiy saqlash dvigati.
+_Kura_ — Iroha-ning doimiy saqlash mexanizmi (yapon tilida _ombor_).
 
 ### `kura.blocks_in_memory` {#param-kura-blocks-in-memory}
 
-Eng ko'p N so'nggi bloklar xotiraga saqlanadi.
+Xotirada ko‘pi bilan oxirgi N ta blok saqlanadi.
 
-Agar kerak bo'lsa, eski bloklar xotirasidan tushirib, diskdan yuklanadi.
+Eskiroq bloklar xotiradan chiqariladi va kerak bo‘lganda diskdan yuklanadi.
 
 <param-table type=number default-value=1024 env=KURA_BLOCKS_IN_MEMORY />
 
@@ -543,21 +724,21 @@ KURA_BLOCKS_IN_MEMORY=1024
 
 ### `kura.init_mode` {#param-kura-init-mode}
 
-Kura boshlash usuli. `strict` odatiy va andoza usulidir: u nod faollashishdan oldin kanonik tarix, tiklanish artefaktlari, yordamchi indekslar va saqlash hisobini tasdiqlaydi.
+Kura omborini ishga tayyorlash rejimi. `strict` — odatdagi va standart rejim: tugun faollashishidan oldin u kanonik tarixni, tiklash artefaktlarini, yordamchi indekslarni va ombor hajmi hisobini tekshiradi.
 
-`fast` - operatsiyaviy ko'rinishni tiklash uchun favqulodda holatda xizmatni buzgan rejimdir. to'liq boshlang'ich audit uzilish xavfi bo'lishi mumkin. `strict` va to'g'ri beshta artefaktni o'z ichiga olgan joriy snapshotlar avlodi: `snapshot.data`, `snapshot.sha256`, `snapshot.sig`, `snapshot.fast.norito`, va `snapshot.merkle.json`. Domenlar bo'yicha alohida operator imzosi reklama qilingan foydali yukni o'chirish va cheklangan manifestni bog'laydi; manifestda foydali yukning uzunligi, zanjir/tarmoq kimligi, terminal balandligi/hash to'g'risida ma'lumot beriladi; SCCP siyosat hash, va bootstrap liniyasi mavjudligi. tezlik bilan bootstrap rad etadi nasldan kelib chiqishi va o'ziga xos belgilash/hisoblash/to'g'ri chiziq chegaralarini talab qiladi Kura. Birinchi chiqarilgan nodlar aynan shu beshta artefaktni qabul qiladi va boshqa barcha artefaktlar soni yoki fayl nomlari setini rad etadi.
+`fast` — ishga tushishdagi to‘liq audit uzilishga olib kelishi mumkin bo‘lganda operatsion kuzatuvni tiklash uchun mo‘ljallangan, xizmatlari cheklangan favqulodda rejim. Buning uchun ombor avval `strict` rejimida tayyorlangan bo‘lishi va aynan beshta artefaktdan iborat joriy holat nusxasi avlodi mavjud bo‘lishi kerak: `snapshot.data`, `snapshot.sha256`, `snapshot.sig`, `snapshot.fast.norito` va `snapshot.merkle.json`. Domeni ajratilgan operator imzosi e’lon qilingan foydali yuk dayjestini va chegaralangan manifestni bog‘laydi; manifest foydali yuk uzunligini, zanjir va tarmoq identifikatorini, oxirgi balandlik va xeshni, SCCP siyosati xeshini hamda boshlang‘ich shajara mavjudligini bog‘laydi. Fast rejimi boshlang‘ich shajarani rad etadi va doimiy Kura omborida belgi, son va zanjir uchi chegarasi aynan mos kelishini talab qiladi. Birinchi reliz tugunlari aynan shu beshta artefaktni qabul qiladi va artefaktlar soni yoki fayl nomlari to‘plami boshqacha bo‘lgan har qanday holatni rad etadi.
 
-Ushbu beshta ism va metadatalarni tezkor inventarizatsiya qiladi, payload va Merkle fayllarini bog'laydi, ammo ularning mazmunini o'qib, hash qilmaydi, tahlil qilmaydi yoki dekodlamaydi. U imzolangan manifestdan minimal dunyo / Nexus yaratadi, aniq Kura hash prefiksini faqat o'qish uchun xaritalaydi va world, block-hash arrayni qoldiradi. operatsiyalar tarixi, hosil bo'lgan indekslar va uzoq muddatli tiklanish jurnallari ochilmagan. Merkle, kanonik va semantik tezkor tekshiruvlar, tarixiy blok / yakun/SCCP muvofiqlashtirish, Sumeragi faol balandlikni tiklash, birlashtirish va so'rov jurnallari, yo'nalish manifesti / muvofiqlik manbalari, Kura tomonidan qo'llab-quvvatlanadigan SoraFS arxivlari, rekursiv saqlash hisobi va ixtiyoriy xizmatlarni birlashtiruvchi vositalar kechiktirilmoqda. Mahalliy bitimlarni qabul qilish, takliflar, ovoz berish, kanonik yozuvlar va yordamchi ishlab chiqaruvchilar faoliyatsiz qolmoqda. Kura o'zi yozuvchi ishga tushirilishini va uzoq muddatli mutatsiyalarni rad etadi; konveyer va FASTPQ chidamlilik navbatlari uni saqlab qolish yoki kodlashning o'rniga ishni darhol rad qiladi. Kura o'qiladi APIs shuningdek, ta'mirlash va chidamlilik-sinkronizatsiya xatti-harakatlarini o'chirib tashlaydi: vaqtinchalik yordamchi yozuvlari rag'batlantirilmaydi, yo'qolgan yo'l artefaktlari nashr etilmaydi va rivojlanish to'siqlari sinxronlashtirilmaydi. Sumeragi va tranzaksiya mish-mishlar ishga tushirilmaydi . Torii faqat sog'liq, jonlilik, tayyorlik, tugunlar va konfiguratsiya operatsiyalarini aks ettiradi; API-versiya, status, metrikalar va barcha odatdagi holat / tarix yo'nalishlari mavjud emas.
+Fast rejimi shu besh nomni ro‘yxatga oladi va foydali yuk hamda Merkle fayllarini metama’lumotlar orqali bog‘laydi, lekin ularning mazmunini o‘qimaydi, xeshlamaydi, tahlil qilmaydi va dekodlamaydi. U imzolangan manifestdan minimal World/Nexus holatini tuzadi, Kura xeshlarining aniq boshlang‘ich qismini faqat o‘qish uchun xotiraga akslantiradi, holat nusxasidagi World, blok xeshlari massivi, tranzaksiyalar tarixi, hosila indekslar va doimiy tiklash jurnallarini esa ochmaydi. Merkle, holat nusxasining kanonik va semantik auditlari, tarixiy blok, yakuniylik va SCCP ma’lumotlarini solishtirish, Sumeragi faol balandligini tiklash, birlashtirish va so‘rov jurnallari, yo‘lak manifesti va muvofiqlik manbalari, Kura asosidagi SoraFS arxivlari, omborni rekursiv hisoblash hamda ixtiyoriy moslashtirish xizmatlari keyinga qoldiriladi. Mahalliy tranzaksiyalarni qabul qilish, takliflar, ovoz berish, kanonik yozuvlar va yordamchi ishlab chiqaruvchilar o‘chirilgan holda qoladi. Kura yozuvchini ishga tushirishni va doimiy ombordagi o‘zgarishlarni o‘zi rad etadi; konveyer va FASTPQ saqlash navbatlari ishni saqlab turish yoki kodlash o‘rniga darhol rad etadi. Kura o‘qish API interfeyslari ham tuzatish va diskka majburiy sinxronlashni o‘chiradi: vaqtinchalik yordamchi fayllar doimiy holatga o‘tkazilmaydi, yetishmayotgan yo‘lak artefaktlari e’lon qilinmaydi va jarayon to‘siqlari uchun fsync bajarilmaydi. Sumeragi va tranzaksiyalarni gossip orqali tarqatish ishga tushirilmaydi. Torii faqat sog‘lomlik, jarayonning ishlab turgani, tayyorlik, tugun va konfiguratsiya amallarini taqdim etadi; API versiyasi, holat, metrikalar va oddiy holat hamda tarix marshrutlarining barchasi mavjud bo‘lmaydi. Strict rejimida qayta ishga tushirilmaguncha tayyorlik bildirilmaydi.
 
-`fast` ni faqat hodisa uchun ishlating. Xizmat barqaror bo'lganidan so'ng, nodni to'xtatish, `strict` ni tiklash va qayta ishga tushirish, shuning uchun har bir kechiktirilgan tekshirish va indeksni qayta qurish ishlab chiqarish davom etmasdan oldin ishlaydi. Tezkor rejimda kechiktirilgan birlashtirish logini talab qilmaydi va kanonik saqlashni yaratmaydi, ta'mirlamaydi, qisqartirmaydi yoki import qilmaydi; nashr etilmagan suffixlar va kutilmagan yordamchi tiklash bosqichlari o'qib bo'lmasdan yoki mutatsiya qilinmasdan e'tiborsiz qoldiriladi, so'ngra qat'iy tiklash uchun qoldiriladi. Import qilingan faqat hashli snapshotlar liniyasi mavjud emas. Yo'qolgan yoki haqiqiy bo'lmagan joriy snapshot darhol muvaffaqiyatsizlikka uchraydi; tez hech qachon bo'sh dunyoga yoki tarixiy takrorlashni qayta tiklashga tushmaydi.
+`fast` rejimidan faqat hodisa paytida foydalaning. Xizmat barqarorlashgach, tugunni to‘xtating, `strict` rejimini qaytaring va qayta ishga tushiring. Shunda tugun yana blok yarata boshlashidan oldin keyinga qoldirilgan har bir tekshiruv va indeksni qayta tuzish bajariladi. Fast rejimi keyinga qoldirilgan birlashtirish jurnalini talab qilmaydi hamda kanonik omborni yaratmaydi, tuzatmaydi, qisqartirmaydi va import qilmaydi; e’lon qilinmagan oxirgi qismlar va kutilayotgan yordamchi tiklash bosqichlari o‘qilmasdan yoki o‘zgartirilmasdan e’tiborsiz qoldiriladi, keyin Strict tiklash uchun saqlanadi. Import qilingan, faqat xeshlardan iborat holat nusxasi shajarasidan hamon foydalanib bo‘lmaydi. Joriy holat nusxasi yo‘q yoki yaroqsiz bo‘lsa, ishga tushirish darhol xato bilan tugaydi; Fast hech qachon zaxira variant sifatida bo‘sh global holatga yoki tarixni qayta ijro etib tuzishga o‘tmaydi.
 
 <param-table default-value=strict>
 <template #type>
 
-Urug'lar, mumkin bo'lgan qiymat:
+Satr, mumkin bo‘lgan qiymatlar:
 
-- `strict`: to'liq tasdiqlash va normal ishlab chiqarish
-- `fast`: qat'iy qayta ishga tushirilgunga qadar ishlab chiqarish karantinga qo'yilgan cheklangan favqulodda ishga tushirish;
+- `strict`: to‘liq tekshiruv va odatdagidek blok yaratish
+- `fast`: chegaralangan favqulodda ishga tushirish; Strict rejimida qayta ishga tushirilguncha tugun blok yaratmaydi
 
 </template>
 </param-table>
@@ -573,9 +754,9 @@ init_mode = "fast"
 
 ### `kura.store_dir` {#param-kura-store-dir}
 
-Bloklar saqlanadigan direktoriyani [^paths] aniqlaydi.
+Bloklar saqlanadigan katalogni[^paths] ko‘rsatadi.
 
-Shuningdek, ko'ring: [`snapshot.store_dir`](#param-snapshot-store-dir).
+Shuningdek qarang: [`snapshot.store_dir`](#param-snapshot-store-dir).
 
 <param-table env=KURA_STORE_DIR type=file-path default-value=./storage />
 
@@ -592,11 +773,25 @@ KURA_STORE_DIR=/path/to/storage
 
 :::
 
+### Diskdan foydalanish va yozuvlarning saqlanib qolishi {#kura-durability}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `kura.max_disk_usage_bytes` | `0` | Bloklarni saqlash uchun eng ko‘p disk joyi; `0` cheklov yo‘qligini bildiradi. Env: `KURA_MAX_DISK_USAGE_BYTES` |
+| `kura.fsync_mode` | `batched` | `batched` yozuvlarni diskka ma’lum oraliqda tushiradi; `always` har bir yozuvdan keyin tushiradi. Env: `KURA_FSYNC_MODE` |
+| `kura.fsync_interval_ms` | `50` | `batched` uchun oraliq. Env: `KURA_FSYNC_INTERVAL_MS` |
+
 ### `kura.debug.output_new_blocks` <Badge type="warning" text="debug" /> {#param-kura-debug-output-new-blocks}
 
-Konsol uchun yangi bloklarni bosib chiqarish imkonini beruvchi bayroq.
+Yangi bloklarni konsolga chiqarishni yoqadigan bayroq.
 
-<param-table env=KURA_DEBUG_OUTPUT_NEW_BLOCKS type=bool default-value=false />
+<param-table env=KURA_DEBUG_OUTPUT_NEW_BLOCKS default-value=false>
+<template #type>
+
+Mantiqiy qiymat
+
+</template>
+</param-table>
 
 ::: code-group
 
@@ -611,13 +806,13 @@ KURA_DEBUG_OUTPUT_NEW_BLOCKS=true
 
 :::
 
-## Tartib {#queue}
+## Navbat {#queue}
 
 ### `queue.capacity` {#param-queue-capacity}
 
-navbatda turgan bitimlar soni yuqori chegarasi.
+Navbatda kutayotgan tranzaksiyalar sonining yuqori chegarasi.
 
-<param-table type=number default-value=65_536 />
+<param-table type=number default-value=262_144 />
 
 ::: code-group
 
@@ -630,24 +825,24 @@ capacity = 1_048_576
 
 ### `queue.capacity_per_user` {#param-queue-capacity-per-user}
 
-Bir foydalanuvchi uchun navbatda turgan tranzaksiyalar soni yuqori chegarasi.
+Bitta foydalanuvchining navbatda kutayotgan tranzaksiyalari sonining yuqori chegarasi.
 
-Ushbu variantdan foydalanib, to'xtatish usulini qo'llash.
+Yuklamani cheklash uchun shu parametrdan foydalaning.
 
-<param-table type=number default-value=65_536 />
+<param-table type=number default-value=16_384 />
 
 ::: code-group
 
 ```toml [Config File]
 [queue]
-capacity_per_user = 1_048_576
+capacity_per_user = 1_024
 ```
 
 :::
 
 ### `queue.transaction_time_to_live_ms` {#param-queue-transaction-time-to-live-ms}
 
-Ushbu vaqtdan keyin agar u hali ham navbatda bo'lsa, bitim bekor qilinadi.
+Shu vaqtdan keyin ham navbatda turgan tranzaksiya tashlab yuboriladi.
 
 <param-table type=millis default-value=86_400_000 default-note="24 hours" />
 
@@ -660,57 +855,122 @@ transaction_time_to_live_ms = 43_200_000
 
 :::
 
+### Navbatning boshqa cheklovlari {#queue-other}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| --------------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `queue.max_retained_bytes` | 128 MiB | Navbatdagi tranzaksiyalar uchun taxminiy xotira |
+| `queue.expired_cull_interval_ms` | `1_000` | Muddati o‘tgan tranzaksiyalarni tekshirishlar orasidagi vaqt |
+| `queue.anonymous_ballots.pending_limit` | `1_024` | Blokni kutayotgan, tekshirilgan anonim Parlament byulletenlari. Ular `queue.capacity` dan foydalanmaydi |
+
 ## Sumeragi {#sumeragi}
 
-### `sumeragi.debug.force_soft_fork` <Badge type="warning" text="debug" /> {#param-sumeragi-debug-force-soft-fork}
+Sumeragi — [konsensus](/uz/blockchain/consensus.md) mexanizmi. Konsensus rejimi, bloklar oralig‘i, qo‘mita va kvorum genezis hamda reyestrdan olinadi. Bu yerdagi sozlamalar faqat mahalliy tugunni boshqaradi.
 
-Sumeragi yumshoq furqonlarni boshqarish yo'nalishlarini amalga oshirish uchun faqat debug-switch. Uni nazorat qilinadigan sinovlardan tashqarida o'chirib qo'ying; uni ishlaydigan ishlab chiqarish tarmog'ida o'zgartirish tugunlarning konsensus xatti-harakatlari haqida kelishmovchiliklarga olib kelishi mumkin.
+### `sumeragi.role` {#param-sumeragi-role}
 
-<param-table type=bool default-value=false />
+Tugun konsensusda nima qilishi.
+
+<param-table default-value=validator>
+<template #type>
+
+Satr, mumkin bo‘lgan qiymatlar:
+
+- `validator`: bloklarni tuzish va ovoz berishda qatnashadi
+- `observer`: bloklarni qabul qiladi va ovoz bermaydi
+
+</template>
+</param-table>
 
 ::: code-group
 
 ```toml [Config File]
-[sumeragi.debug]
-force_soft_fork = true
+[sumeragi]
+role = "observer"
 ```
 
 :::
 
-## Nexus Atomik xususiy kelishuv {#nexus-atomic-private-settlement}
+### Kalitlar xavfsizligi {#sumeragi-key-safety}
 
-`[nexus.atomic_private_settlement]` alohida `AtomicPrivateSettlementV1` yo'nalishini boshqaradi. U andoza ravishda o'chiritiladi. `enabled = true` sozlash uchun ham `activation_height` kerak; kirish hali ham yopilmaydi, agar zanjirdagi imkoniyat, xabardorlik muddati, qat'iy dalil profillari va fond / audit boshqaruvi faol bo'lmasa.
+Validator bitta bosqich uchun hech qachon ikki xil ovozni imzolamasligi shart. Quyidagi fayllar qayta ishga tushirishdan keyin buning oldini oladi. Ularni zaxira nusxadan tiklamang.
 
-Asosiy chegaralar: `max_participants`, `max_expiry_blocks`, `audit_timeout_blocks`, `prepare_timeout_blocks`, `commit_timeout_blocks`, `max_proof_bytes`, `max_capsule_bytes`, `max_carrier_bytes`, `sidecar_retention_blocks`, `sidecar_max_records`, va `sidecar_max_total_bytes`. `capsule_padding_classes_bytes` O'z navbatida, bu o'simliklarning V1 to'ldirish sinflari. `permitted_policy_versions` faqat qabul qiladi V1.
+| Sozlama | Standart qiymat | Vazifasi |
+| -------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `sumeragi.records_dir` | `kura.store_dir` yonida, `<name>-sumeragi-records` nomi bilan | Har bir konsensus kaliti nimani imzolagani haqidagi yozuv. `kura.store_dir` tashqarisida bo‘lishi shart |
+| `sumeragi.installation_log` | `kura.store_dir` yonida, `<name>-sumeragi-installation.log` nomi bilan | Shu tugunga o‘rnatilgan kalitlar yozuvi. `records_dir` tashqarisida bo‘lishi shart |
+| `sumeragi.retired_keys` | bo‘sh | Almashtirishdan keyingi eski konsensus kalitlari. Ularni ro‘yxatda doimiy saqlang |
+| `sumeragi.keys.allowed_algorithms` | `["bls_normal", "ml-dsa"]` | Qabul qilinadigan konsensus kaliti algoritmlari |
+| `sumeragi.keys.activation_lead_blocks` | `1` | Yangi kalitni e’lon qilish va undan foydalanish orasidagi eng kam bloklar soni |
+| `sumeragi.keys.overlap_grace_blocks` | `8` | Eski va yangi kalit bir vaqtda yaroqli bo‘ladigan bloklar soni |
 
-`max_capsule_bytes` to'liq `PrivateSettlementAuditCapsuleV1` bytesining kanonik Norito baytlarini, shu jumladan AAD, nonce, kodli matn, vektorlar o'rnatish va har bir auditorning DEK qatorini o'lchab oladi; bu faqat kodli matnda bo'lgan chegara emas. Har bir qo'llaniladigan to'ldirish sinflari kamida `default_min_auditor_approvals` auditorlar uchun konservativ butun kapsula qadoqqa mos bo'lishi kerak. Ushbu ruxsat berish sohasi ham tartibga solinadi: Torii yangi qabul qilingan siyosatni `min_approvals` qiymatidan kamroq va har qanday haqiqiy kapsulani kanonik byt chegarasidan ortiqcha rad etadi.
+### Vaqt qiymatlarini o‘zgartirish {#sumeragi-timing}
 
-Bu sozlamalarda ishlab chiqarish muhiti o‘zgaruvchisi orqali faollashtirishni chetlab o‘tish yo‘li yo‘q. To‘liq konfiguratsiya namunasi va operatsion talablar uchun [Ma’lumotlar makonlari orasidagi atomik maxfiy hisob-kitobni ishga tushirish](/uz/get-started/atomic-private-settlement) bo‘limiga qarang. Hujjatlashtirilgan tashqi reliz darvozalari o‘tmaguncha bu yo‘l ishlab chiqarish uchun yaroqli emas.
+Tugun bu qiymatlarni qo‘mita hajmiga qarab tanlaydi. Ulardan birini faqat muammoni o‘lchab aniqlagandan keyin belgilang. Tugun ishga tushganda to‘liq to‘plamni tekshiradi.
 
-## Oʻrinli snapshot {#snapshot}
+| Sozlama | 9 tagacha a’zo | 10 va undan ko‘p a’zo | Vazifasi |
+| ---------------------------------- | --------------- | ------------------ | --------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | `2000` | `3000` | Ko‘rinish uchun birinchi vaqt cheklovi |
+| `sumeragi.view_timeout_max_ms` | `30000` | `30000` | Ko‘rinish uchun eng uzun vaqt cheklovi |
+| `sumeragi.rebroadcast_interval_ms` | `500` | `1000` | Tugun o‘z ovozlarini qayta yuborishidan oldingi vaqt |
+| `sumeragi.status_keepalive_ms` | `5000` | `5000` | Bo‘sh turgan paytda holat xabarlari orasidagi vaqt |
+| `sumeragi.build_timeout_ms` | `200` | `200` | Yetakchiga blok tuzish uchun beriladigan vaqt |
+| `sumeragi.fetch_retry_ms` | `250` | `500` | Yetishmayotgan blok tanasi qayta so‘ralishidan oldingi vaqt |
+| `sumeragi.sync_batch` | `64` | `64` | Bitta sinxronlash so‘rovidagi yozuvlar |
+| `sumeragi.sync_retry_ms` | `1000` | `1000` | Sinxronlash so‘rovi takrorlanishidan oldingi vaqt |
+| `sumeragi.max_observers` | `64` | `64` | Tugun hisobini yuritadigan kuzatuvchilar |
 
-Ushbu modul [Jahon holati ko‘rinishi](/uz/blockchain/world#world-state-view-wsv) snapshotlarini o'qish va yozish uchun mas'ul.
+## Nexus {#nexus}
 
-Snapshots World State View-ning seriyalangan nazorat punktini saqlaydi, shunda tugun Kura dan har bir blokni takrorlamasdan qayta ishga tushira oladi. Kura davomli blok tarixini va takrorlash uchun haqiqat manbai bo'lib qoladi; snapshots tezlashtirish yo'lidir. Boshlang'ichda Iroha snapshot metadatalarini konfiguratsiya qilingan zanjir va saqlangan bloklar bilan tekshiradi, keyin snapshotni yuklab olish yoki takrorlash haqida qaror qabul qiladi.
+`[nexus]` tarmoqning yo‘laklari va ma’lumotlar makonlarini tavsiflaydi. Bu bo‘limning katta qismini imzolangan genezis qat’iy belgilaydi, shuning uchun qiymatlari boshqacha bo‘lgan tugunlar ishga tushmaydi. Uni faqat barcha tugunlar uchun umumiy fayl orqali o‘zgartiring. [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasiga qarang.
 
-::: tip Rasmlarni oʻchirish
+| Sozlama | Standart qiymat | Vazifasi |
+| ---------------------------------------- | ---------- | ------------------------------------------------------------ |
+| `nexus.lane_count`, `nexus.lane_catalog` | `1`, bo‘sh | Tarmoq boshlanishidagi yo‘laklar |
+| `nexus.dataspace_catalog` | bo‘sh | `universal` dan boshqa ma’lumotlar makonlari |
+| `nexus.routing_policy` | o‘rnatilgan | Tranzaksiyani yo‘lakka yo‘naltiradigan qoidalar |
+| `nexus.autoscale.enabled` | `false` | Yuklama o‘zgarganda yo‘laklarni qo‘shadi va olib tashlaydi |
+| `nexus.registry.manifest_directory` | yo‘q | Yo‘lak manifesti fayllari katalogi |
+| `nexus.compliance.enabled` | `false` | Yo‘lak tranzaksiyalarini siyosat bo‘yicha tekshiradi |
+| `nexus.storage.local_budget_bytes` | yo‘q | Bloklar, holat nusxalari va SoraFS ma’lumotlari uchun umumiy disk joyi |
 
-Agar snapshotlar tizimida biror narsa noto'g'ri bo'lsa va siz bo'sh sahifadan boshlashni xohlasangiz (snapshotlar bo'yicha), [`snapshot.store_dir`](#param-snapshot-store-dir) tomonidan ko'rsatilgan direktoriyani olib tashlash mumkin.
+## Nexus atomik maxfiy hisob-kitobi {#nexus-atomic-private-settlement}
+
+`[nexus.atomic_private_settlement]` bitta tugunning [maxfiy hisob-kitob](/uz/get-started/atomic-private-settlement.md) uchun ishlatadigan ombori va so‘rovlarini cheklaydi. Bu sozlamalar funksiyani yoqmaydi va zanjir nimani qabul qilishini o‘zgartirmaydi. Buni zanjirdagi siyosat hal qiladi.
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ----------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `sidecar_max_records` | `256` | Shu tugunda saqlanadigan shifrlangan hisob-kitob yozuvlari |
+| `sidecar_max_total_bytes` | 3 GiB | Shu yozuvlarning umumiy hajmi |
+| `sidecar_max_unbound_records_per_sponsor` | `32` | Validatorlar sertifikatlashidan oldin bitta homiy saqlay oladigan yozuvlar |
+| `sidecar_max_unbound_bytes_per_sponsor` | 384 MiB | Validatorlar sertifikatlashidan oldin bitta homiy saqlay oladigan yozuvlar hajmi |
+| `max_inflight_requests` | `32` | Bir vaqtda bajariladigan bir turdagi so‘rovlar |
+| `max_inflight_requests_per_account` | `8` | Bitta hisobning bir vaqtda bajariladigan so‘rovlari |
+
+## Holat nusxasi {#snapshot}
+
+Bu modul [global holat ko‘rinishining](/uz/blockchain/world#world-state-view-wsv) nusxalarini o‘qish va yozish uchun javob beradi.
+
+Holat nusxalari global holat ko‘rinishining serializatsiya qilingan nazorat nuqtasini saqlaydi, shuning uchun tugun Kura omboridagi har bir blokni qayta ijro etmasdan qayta ishga tusha oladi. Kura bloklarning doimiy tarixi va qayta ijro etish uchun asosiy manba bo‘lib qoladi; holat nusxalari esa jarayonni tezlashtiradi. Ishga tushganda Iroha holat nusxasini yuklash yoki zaxira variant sifatida qayta ijro etishga o‘tishni hal qilishdan oldin uning metama’lumotlarini sozlangan zanjir va saqlangan bloklar bilan solishtiradi.
+
+::: tip Holat nusxalarini tozalash
+
+Holat nusxalari tizimida biror narsa noto‘g‘ri ishlayotgan bo‘lsa va holat nusxalarini noldan boshlamoqchi bo‘lsangiz, [`snapshot.store_dir`](#param-snapshot-store-dir) ko‘rsatgan katalogni o‘chirishingiz mumkin.
 
 :::
 
 ### `snapshot.mode` {#param-snapshot-mode}
 
-Snapshot tizimi faoliyat ko'rsatadigan rejim.
+Holat nusxalari tizimi ishlaydigan rejim.
 
 <param-table default-value=read_write env=SNAPSHOT_MODE>
 <template #type>
 
-Urug'lar, mumkin bo'lgan qiymat:
+Satr, mumkin bo‘lgan qiymatlar:
 
-- `read_write`: Iroha ko'rsatilgan muddatga mos o'yinlarni yaratadi: [`snapshot.create_every_ms`](#param-snapshot-create-every-ms). Boshlang'ichda Iroha mavjud snapshotni o'qiydi (agar mavjud bo'lsa) va bloklar saqlanishi bilan to'g'riligini tasdiqlaydi.
-- `readonly`: `read_write` ga o'xshash, lekin Iroha hech qanday snapshot yaratmaydi.
-- `disabled`: Iroha yangi snapshotlarni yaratmaydi va ishga tushirilganda mavjud snapshotlarni o'qib chiqarmaydi.
+- `read_write`: Iroha holat nusxalarini [`snapshot.create_every_ms`](#param-snapshot-create-every-ms) belgilagan davr bilan yaratadi. Ishga tushganda Iroha mavjud holat nusxasini (agar bo‘lsa) o‘qiydi va u bloklar omboriga nisbatan eskirmaganini tekshiradi.
+- `readonly`: `read_write` ga o‘xshaydi, lekin Iroha hech qanday holat nusxasi yaratmaydi.
+- `disabled`: Iroha yangi holat nusxalarini ham yaratmaydi, ishga tushganda mavjudini ham o‘qimaydi.
 
 </template>
 </param-table>
@@ -730,7 +990,7 @@ SNAPSHOT_MODE=readonly
 
 ### `snapshot.create_every_ms` {#param-snapshot-create-every-ms}
 
-O'yinlarning tez-tezligi.
+Holat nusxalarini yaratish davri.
 
 <param-table type=millis default-value=600_000 default-note="10 minutes" />
 
@@ -745,9 +1005,9 @@ create_every_ms = 60_000
 
 ### `snapshot.store_dir` {#param-snapshot-store-dir}
 
-O'yinlarni saqlash uchun direktoriya.
+Holat nusxalari saqlanadigan katalog. `kura.store_dir` ni o‘zgartirib, bu sozlamani ko‘rsatmasangiz, tugun uning ichidagi `snapshot` katalogidan foydalanadi.
 
-Shuningdek, qarang: [`kura.store_dir`](#param-kura-store-dir)
+Shuningdek qarang: [`kura.store_dir`](#param-kura-store-dir)
 
 <param-table type=file-path default-value=./storage/snapshot env=SNAPSHOT_STORE_DIR />
 
@@ -764,32 +1024,49 @@ SNAPSHOT_STORE_DIR="/path/to/storage"
 
 :::
 
+### Imzolash va hajm {#snapshot-signing}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ---------------------------------- | -------- | --------------------------------------------------- |
+| `snapshot.signing_private_key` | tugun kaliti | Yangi holat nusxalarini imzolaydigan kalit |
+| `snapshot.verification_public_key` | tugun kaliti | Tugun holat nusxasini yuklashidan oldin uni tekshiradigan kalit |
+| `snapshot.max_payload_bytes` | 1 GiB | Tugun yuklaydigan eng katta holat nusxasi |
+
 ## Telemetriya {#telemetry}
 
-Telemetriya tugunlari tashxisini tashqi telemetriya kollektoriga eksport qiladi. Tugunlari to'plamga xabar berishi kerak bo'lganda `telemetry.name` va `telemetry.url` ni sozlash; telemetriyadan foydalanilmaganida, bu bo'limni qoldiring.
+`telemetry_profile` tugun qaysi o‘lchovlarni bajarishini va ularni qaysi marshrutlar taqdim etishini boshqaradi. `[telemetry]` bo‘limi alohida va ixtiyoriy. U tugun diagnostikasini tashqi telemetriya yig‘uvchisiga yuboradi.
 
-`name` va `url` juftlanishi kerak.
+### `telemetry_profile` {#param-telemetry-profile}
 
-`telemetry` bo'limining barchasi fakultativ.
+<param-table default-value=operator env=TELEMETRY_PROFILE>
+<template #type>
 
-### `telemetry.name` {#param-telemetry-name}
+Satr, mumkin bo‘lgan qiymatlar:
 
-Telemetriyada nodning nomi ko'rsatilishi kerak.
+- `disabled`: telemetriya yo‘q
+- `operator`: metrikalar va holat marshrutlari
+- `extended`: `operator` va qo‘shimcha ravishda sekinroq, batafsilroq o‘lchovlar
+- `developer`: `operator` va qo‘shimcha ravishda dasturchilar uchun chiqishlar
+- `full`: yig‘ma qo‘llab-quvvatlaydigan hamma narsa
 
-<param-table type=string />
+</template>
+</param-table>
 
 ::: code-group
 
 ```toml [Config File]
-[telemetry]
-name = "iroha"
+telemetry_profile = "extended"
+```
+
+```shell [Environment]
+TELEMETRY_PROFILE=extended
 ```
 
 :::
 
 ### `telemetry.url` {#param-telemetry-url}
 
-Telemetriya yig'uvchining WebSocket URL raqami.
+Telemetriya yig‘uvchisining WebSocket URL manzili. U `ws://` yoki `wss://` bilan boshlanishi shart.
 
 <param-table type=string />
 
@@ -804,7 +1081,7 @@ url = "ws://telemetry.example.com/submit"
 
 ### `telemetry.min_retry_period_ms` {#param-telemetry-min-retry-period-ms}
 
-Tekir bog'lanishdan oldin kutishning eng kam muddati.
+Qayta ulanishdan oldin kutiladigan eng qisqa vaqt.
 
 <param-table type=millis default-value=1_000  default-note="1 second" />
 
@@ -819,7 +1096,7 @@ min_retry_period_ms = 5_000
 
 ### `telemetry.max_retry_delay_exponent` {#param-telemetry-max-retry-delay-exponent}
 
-Qaytadan bog'lanishlar o'rtasidagi kechikishlarni ko'paytirish uchun ishlatiladigan 2 ning maksimal ko'rsatkichi.
+Qayta ulanishlar orasidagi kechikishni oshirish uchun ishlatiladigan 2 darajasining eng katta ko‘rsatkichi.
 
 <param-table type=number default-value=4 />
 
@@ -834,7 +1111,7 @@ max_retry_delay_exponent = 4
 
 ### `dev_telemetry.out_file` {#param-dev-telemetry-out-file}
 
-Dev-telemetriyani yozish uchun fayl yo'li
+dev-telemetry ma’lumotlari yoziladigan fayl yo‘li
 
 <param-table type=file-path />
 
@@ -846,3 +1123,54 @@ out_file = "/path/to/file.json"
 ```
 
 :::
+
+### Ogohlantirishlar va yaxlitlik {#telemetry-other}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ---------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `telemetry.telegram_bot_key`, `telemetry.telegram_chat_id` | yo‘q | Ogohlantirishlarni Telegram chatiga yuboradi. Ikkalasini ham belgilang |
+| `telemetry.telegram_min_level` | yo‘q | Ogohlantirishga sabab bo‘ladigan eng past daraja, masalan, `WARN` |
+| `telemetry_integrity.enabled` | `true` | Eksport qilingan yozuvlarni xeshlar bilan bog‘laydi, shunda yetishmayotgan yozuv ko‘rinadi |
+| `telemetry_integrity.state_dir` | yo‘q | Qayta ishga tushirishdan keyin xeshlar zanjirini saqlab qoladigan katalog |
+
+## Saqlash va bajarish {#storage-and-execution}
+
+| Sozlama | Standart qiymat | Vazifasi |
+| -------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `tiered_state.enabled` | `false` | Tez-tez ishlatilmaydigan holatni diskka ko‘chiradi |
+| `tiered_state.cold_store_root` | yo‘q | Shu holat uchun katalog |
+| `pipeline.workers` | `0` | Tranzaksiyalarni tayyorlaydigan ijro oqimlari; `0` bo‘lsa, tugun o‘zi tanlaydi |
+| `pipeline.parallel_apply` | `true` | Ziddiyatsiz tranzaksiyalarni parallel qo‘llaydi |
+| `concurrency.scheduler_max_threads` | `0` | Rejalashtiruvchining eng ko‘p ijro oqimlari; `0` barcha protsessorlardan foydalanadi. Env: `CONCURRENCY_SCHEDULER_MAX` |
+| `accel.enable_simd`, `accel.enable_metal`, `accel.enable_cuda` | `true` | Mavjud bo‘lganda apparat tezlatishidan foydalanadi. Usiz ham natijalar bir xil |
+| `accel.max_gpus` | yo‘q | Tugun ko‘pi bilan nechta GPU ishlatishi; `0` bo‘lsa, birortasi ham ishlatilmaydi |
+| `norito.max_archive_len` | 1 GiB | Tugun o‘qiydigan eng katta Norito arxivi. Env: `NORITO_MAX_ARCHIVE_LEN` |
+| `crypto.sm_intrinsics` | `auto` | SM algoritmlari uchun protsessor buyruqlari: `auto`, `force-enable` yoki `force-disable`. Env: `CRYPTO_SM_INTRINSICS` |
+
+Hisoblar imzolash uchun ishlata oladigan algoritmlar `[crypto]` dan emas, genezisdan olinadi.
+
+## Tarmoq vaqti {#nts}
+
+`[nts]` tugunlarning soatlarini solishtiradi. U konsensusni yoki blok vaqt belgilarini o‘zgartirmaydi.
+
+| Sozlama | Standart qiymat | Vazifasi |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `nts.sample_interval_ms` | `5_000` | Soat o‘lchovlari orasidagi vaqt |
+| `nts.max_offset_ms` | `1_000` | Tugun muammo haqida xabar beradigan soat farqi. Env: `NTS_MAX_OFFSET_MS` |
+| `nts.enforcement_mode` | `warn` | `warn` muammoni jurnalga yozadi; `reject` bundan tashqari tarmoq vaqtiga bog‘liq tranzaksiyalarni rad etadi. Env: `NTS_ENFORCEMENT_MODE` |
+
+## Xizmat bo‘limlari {#services}
+
+Bu bo‘limlarning har biri bitta ixtiyoriy xizmatni sozlaydi. Xizmatga kerakli sozlamalar uchun havolaga o‘ting.
+
+| Bo‘lim | Standart qiymat | Vazifasi | Batafsil |
+| ------------------------ | ------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[sorafs]` | O‘chirilgan | Fayllarni saqlash, doimiy saqlashga biriktirish va shlyuz | [SoraFS](/uz/blockchain/sora-nexus-services.md#sorafs) |
+| `[soracloud_runtime]` | Yoqish-o‘chirish sozlamasi yo‘q; reyestrga ergashadi | Joylashtirilgan ilovalar va Inrou virtual mashinalari | [Soracloud](/uz/blockchain/sora-nexus-services.md#soracloud) |
+| `[streaming]` | Yoqilgan | Norito oqim uzatishi uchun kalitlar va seans fayllari | [Norito Streaming](/uz/reference/norito.md#norito-streaming) |
+| `[gov]` | Genezisda qat’iy belgilanadi | Ovoz berish aktivlari, garovlar, qo‘mita hajmlari va ovoz berish davrlari | [Boshqaruv](/uz/blockchain/governance.md) |
+| `[oracle]` | Genezisda qat’iy belgilanadi | Orakul mukofotlari, jarimalari va tasdiqlar soni | [Konfiguratsiya manba kodi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs) |
+| `[confidential]`, `[zk]` | `confidential.enabled` belgilaydi | Maxfiy aktivlar va isbotlarni tekshirish | [Anonim tranzaksiyalar](/uz/blockchain/anonymous-transactions.md) |
+| `[fraud_monitoring]` | So‘nggi nuqtalarsiz o‘chirilgan | Xavfni baholaydigan tashqi xizmatlar | [Firibgarlik monitoringi](/uz/guide/security/fraud-monitoring.md) |
+| `[sccp]` | Yoqilgan | Zanjirlararo mijozlarni yangilab turuvchi xizmat | [Konfiguratsiya manba kodi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user/sccp.rs) |
+| `[compute]`, `[content]` | `compute` o‘chirilgan | Hisoblash chaqiruvlari va kontent marshrutlari | [Konfiguratsiya manba kodi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs) |

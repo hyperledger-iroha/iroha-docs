@@ -1,14 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 客户端配置 {#client-configuration}
 
-Iroha CLI 和 SDK 客户使用 TOML 存储库将当前的默认设置发送到 `defaults/client.toml`; 创建的本地网络也会写出匹配 `client.toml` 在它们的输出目录中.
+Iroha CLI 和 SDK 客户端使用 TOML 配置。仓库在 `defaults/client.toml` 中提供当前的默认配置；生成的本地网络也会将匹配的 `client.toml` 写入其输出目录。
 
 ::: details 客户端配置模板
 
@@ -16,36 +16,46 @@ Iroha CLI 和 SDK 客户使用 TOML 存储库将当前的默认设置发送到 `
 
 :::
 
-## 核心领域 {#core-fields}
+## 构建客户端配置 {#build-a-client-configuration}
 
-至少,客户端配置识别链, Torii 端点和签字帐户:
+选择网络并下载起始模板。替换您自己机器上的占位符。与运营商验证链和网络标识符。将私钥保存在单独的文件中。
+
+<ClientTemplate />
+
+## 核心字段 {#core-fields}
+
+客户端配置至少要标识链、网络、Torii 端点和签名账户：
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain`选择所提交交易属于的链.
-- `torii_url`点在对等节点 Torii HTTP API.
-- `[account].domain`是由 CLI 快捷方式和地址选择器编码所使用的;规范 `AccountId`本身是无域名.
-- `[account].public_key`和`[account].private_key`签署交易.
+- `chain` 选择所提交的交易属于哪条链。
+- `network_id_file` 指定 Kagami 在已签名创世区块旁写入的 `genesis.expected_hash` 文件。要将该值直接写入配置文件，使用 `network_id = "hash:..."`。两者必须且只能设置一个。网络 ID 来自创世区块，因此可以区分共用同一链 ID 的两个网络。
+- `torii_url` 指向对等节点的 Torii HTTP API。
+- `[account].chain_discriminant` 选择 [I105 账户地址](/zh-hans/reference/i105.md)的网络前缀。对于公共 SORA 网络，你可以改写为 `profile = "taira"` 或 `profile = "minamoto"`。
+- `[account].public_key` 及其私钥用于对交易签名。`private_key_file` 和 `private_key` 必须且只能设置一个。密钥文件必须是只有其所有者才能读取的普通文件。
 
-帐户必须已经在链上存在.对于默认的本地网络,这是由捆绑的创世表处理的.
+未知键会被拒绝。账户 ID 不包含域，因此 `[account]` 没有 `domain` 字段。
 
-::: info 案例敏感性
+该账户必须已经存在于链上。对于默认的本地网络，这由随附的创世清单处理。
 
-Iroha 在规范解析后,这些名字对案例敏感. `wonderland.universal`, `Wonderland.universal`, 和 `looking_glass.universal` 它们是不同的字体.
+::: info 区分大小写
+
+经过规范解析后，Iroha 名称仍区分大小写。例如，`wonderland.universal`、`Wonderland.universal` 和 `looking_glass.universal` 是不同的域字面量。
 
 :::
 
 ## 基本身份验证 {#basic-authentication}
 
-可选的 `[basic_auth]` 部分将 HTTP `Authorization` 标题添加到客户端请求中. Iroha 对等节点不直接解释这些凭证;在 Torii 在像Nginx这样的反向代理后使用时,使用它们.
+可选的 `[basic_auth]` 部分会在客户端请求中添加 HTTP `Authorization` 标头。Iroha 对等节点不会直接解释这些凭据；当 Torii 位于 Nginx 等反向代理之后时，使用它们。
 
 ```toml
 [basic_auth]
@@ -55,7 +65,7 @@ password = "ilovetea"
 
 ## 交易设置 {#transaction-settings}
 
-交易行为设置为 `[transaction]`部分:
+交易行为通过 `[transaction]` 部分配置：
 
 ```toml
 [transaction]
@@ -64,31 +74,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms`是数毫秒的交易寿命.
-- `status_timeout_ms` 控制客户等待交易状态的时间.
-- `nonce = true` 要求客户包含 nonce，使重复交易产生不同的哈希.
+- `time_to_live_ms` 是交易的有效期，以毫秒为单位。
+- `status_timeout_ms` 控制客户端等待交易状态的时间。
+- `nonce = true` 要求客户端包含一个 nonce，使重复的交易产生不同的哈希值。
 
-## 连接排列设置 {#connect-queue-settings}
+所示的值为默认值。`time_to_live_ms` 必须至少为 1000，并且 `status_timeout_ms` 不能长于 `time_to_live_ms`。
 
-目前的 Iroha 客户端也可以使用可选的 `[connect]` 部分进行本地队列状态:
+该配置不说明由谁支付交易费用。使用 CLI 时，在每个提交交易的命令中选择支付方，例如 `--fee-payer authority`。
+
+## 环境变量覆盖 {#environment-overrides}
+
+SDK 和 CLI 会读取以下变量。已设置的变量优先于文件：
+
+| 变量 | 字段 |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect 队列设置 {#connect-queue-settings}
+
+`iroha` CLI 还会读取可选的 `[connect]` 部分，用于本地队列状态：
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-如果工作流需要持久的客户端排队存储时,请使用此方法.
+CLI 使用此目录检查和导出 [Iroha Connect](/zh-hans/cookbook/wallet-connect.md) 队列诊断信息。默认值为 `~/.iroha/connect`。该部分属于 CLI：使用 Rust SDK 加载同一文件的程序必须先将其移除。
 
-## 创建配置 {#generating-configurations}
+## 生成配置 {#generating-configurations}
 
-对于一次性本地网络,更喜欢 Kagami 因为它写出匹配的 Iroha 3 配置,创世,脚本和 README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-使用生成的 `./localnet/client.toml`与 CLI:
+对于一次性的本地网络，优先使用 Kagami，因为它会写入相互匹配的 Iroha 3 配置、创世区块、脚本和 README：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+使用 `bash ./localnet/start.sh` 启动对等节点，然后将生成的 `./localnet/client.toml` 用于 CLI：
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+对于由多台独立机器组成的网络，`kagami network create` 会为运维人员账户写入 `client.toml`。参见[网络部署密钥](/zh-hans/guide/configure/keys-for-network-deployment.md)。

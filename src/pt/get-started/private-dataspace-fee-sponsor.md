@@ -1,39 +1,45 @@
 ---
 translation_locale: pt
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Taxas de Patrocinador para um Espaço de Dados Privado {#sponsor-fees-for-a-private-dataspace}
+# Patrocinar taxas para um espaço de dados privado {#sponsor-fees-for-a-private-dataspace}
 
-O patrocínio de taxas permite que os usuários enviem transações de espaço de dados privado sem possuir XOR. O usuário ainda assina a transação. Os metadados da transação apontam para uma conta patrocinadora, e o tempo de execução do software debita o saldo de XOR do patrocinador pela taxa de rede.
+O patrocínio de taxas permite que os usuários enviem transações sem ter XOR. O usuário continua assinando a transação. A seção de taxas assinada indica um programa de patrocínio, e o livro-razão retira a taxa do saldo que o patrocinador colocou nesse programa.
 
-A integração tem três partes móveis:
+Um programa de patrocínio é um registro na cadeia que pertence a uma conta. Ele tem:
 
-1. o nó permite patrocínio de taxas
-2. a conta patrocinadora existe e possui XOR
-3. cada usuário tem `CanUseFeeSponsor` para esse patrocinador
+1. uma revisão, que é um conjunto fixo de regras e limites de gasto
+2. um cofre, que é um saldo reservado somente para esse programa
+3. usuários inscritos, que podem debitar taxas dele
 
-Depois disso, cada transação de usuário patrocinado precisa apenas destes metadados:
+Um cliente seleciona um programa e uma revisão exatos:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
+
+Se o patrocinador não puder pagar, a transação será rejeitada. O livro-razão nunca cobra do usuário no lugar dele.
 
 Esta página mostra dois padrões comuns:
 
-- Usuário gratuito escreve: o patrocinador paga XOR e o usuário não paga nada.
-- Taxas de token local: o usuário paga o patrocinador com um token do aplicativo, e o patrocinador paga a rede em XOR.
+- **Escritas gratuitas para o usuário**: o patrocinador paga XOR e o usuário não paga nada.
+- **Taxas em token local**: o usuário paga ao patrocinador em um token da aplicação, e o patrocinador paga à rede em XOR.
 
-Use Taira ou uma rede de teste privada primeiro. Um novo espaço de dados privado é uma mudança de operador e governança; ele não é criado pela configuração do cliente.
+::: warning O patrocínio funciona apenas no livro-razão global
+Use este guia quando o seu espaço de dados for uma pista de uma rede pública, como uma pista `restricted` na Taira. As transações dele pagam taxas no XOR da rede.
 
-## Valores de Exemplo {#example-values}
+Um espaço de dados privado que executa sua própria raiz de livro-razão define sua própria moeda de taxas, que só existe dentro desse espaço de dados, e rejeita programas de patrocínio. Os usuários dele precisam ter essa moeda.
+:::
 
-Os comandos abaixo usam estes espaços reservados:
+Use primeiro a Taira ou uma rede de testes privada. Um novo espaço de dados privado é uma mudança que cabe aos operadores e à governança; ele não é criado pela configuração do cliente.
+
+## Valores de exemplo {#example-values}
+
+Os comandos abaixo usam estes marcadores:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-Use IDs de conta canônicos I105 a menos que sua implantação tenha apelidos de conta ativos para as mesmas contas.
+Use IDs de conta I105 canônicos, a menos que sua implantação tenha aliases de conta ativos para as mesmas contas.
 
-## 1. Prepare o Espaço de Dados {#_1-prepare-the-dataspace}
+## 1. Preparar o espaço de dados {#_1-prepare-the-dataspace}
 
-Comece pelo catálogo de espaço de dados privado e pelo trabalho de roteamento descrito em [Conectar-se aos Dataspaces SORA Nexus](/pt/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). Um fragmento voltado para o operador se parece com isto:
+Comece pelo catálogo do espaço de dados privado e pelo roteamento descritos em [Conectar-se aos espaços de dados da SORA Nexus](/pt/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). Um trecho destinado ao operador tem esta aparência:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-Antes de passar para as transações do usuário, verifique se:
+Uma pista é `public` ou `restricted`. O ID do espaço de dados é derivado de `manifest_hash`. Uma regra de roteamento corresponde a uma conta exata, a um nome de instrução ou a ambos.
 
-- a via de execução privada aparece na resposta do nó `/status`
-- contas de usuário são admitidas pelo seu fluxo privado de integração
+Antes de passar às transações de usuários, verifique se:
+
+- a pista privada aparece na resposta `/status` do nó
+- as contas de usuário são admitidas pelo seu fluxo de cadastro privado
 - a conta do patrocinador existe
-- o ativo de taxa XOR e a conta de absorção de taxa são válidos na rede
+- a política de taxas da rede indica uma conta de custódia de patrocinadores (etapa 5)
 
-## 2. Registrar Ativos no Espaço de Dados {#_2-register-assets-in-the-dataspace}
+## 2. Registrar ativos no espaço de dados {#_2-register-assets-in-the-dataspace}
 
-Registre as definições de ativos que os usuários terão dentro do espaço de dados privado antes de conectá-las à lógica do aplicativo. Para o padrão de taxa de token local, o tutorial usa `usage#billing.team`:
+Registre as definições de ativos que os usuários terão no espaço de dados privado antes de integrá-las à lógica da aplicação. Para o padrão de taxa em token local, o tutorial usa `usage#billing.team`:
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-Primeiro configure o domínio e SNS arrendamento que possui o namespace do ativo. Crie uma intenção `AliasSetupPlanRequestV1` sem segredo para `$BILLING_DOMAIN`, incluindo o ID do espaço de dados numérico `team`, proprietário canônico, prazo do arrendamento e o guardião de cotação atual:
+Primeiro, configure o domínio e o arrendamento SNS que detêm o namespace do ativo. Crie uma intenção `AliasSetupPlanRequestV1` sem segredos para `$BILLING_DOMAIN`, incluindo o ID numérico do espaço de dados `team`, o proprietário canônico, o prazo do arrendamento e a proteção da cotação atual:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,24 +111,28 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-Então registre a definição do ativo. O canônico `--id` é o ID da definição de ativo a nível de rede. O alias é o que desenvolvedores e usuários finais devem usar no código do dataspace:
+Em seguida, registre a definição de ativo. O `--id` canônico é o ID da definição de ativo no nível da rede. O alias é o que os desenvolvedores e os usuários finais devem usar no código do espaço de dados:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-emitir ou transferir o token local para um usuário durante a integração:
+Cunhe ou transfira o token local para um usuário durante o cadastro:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-Use o mesmo padrão para os ativos de aplicativo no espaço de dados. Registre uma definição de ativo por token, dê a cada uma um alias de espaço de dados e faça referência ao alias a partir do código SDK em vez de codificar os IDs das definições de ativos canônicos.
+Use o mesmo padrão para os ativos de aplicação no espaço de dados. Registre uma definição de ativo por token, dê a cada uma um alias do espaço de dados e refira-se ao alias no código do SDK em vez de fixar no código os IDs canônicos das definições de ativos.
 
-## 3. Registrar Apelidos de Usuário {#_3-register-user-aliases}
+## 3. Registrar aliases de usuários {#_3-register-user-aliases}
 
-As contas ainda são IDs de conta canônicos I105. Nomes voltados para o usuário são apelidos de conta, e os apelidos devem ser identificadores não sensíveis, como `alice@team` ou `alice@members.team`. Não use números de telefone ou endereços de e-mail como apelidos. Eles pertencem ao fluxo de identificadores privados na próxima seção.
+As contas continuam sendo IDs de conta I105 canônicos. Os nomes exibidos aos usuários são aliases de conta, e os aliases devem ser handles não confidenciais, como `alice@team` ou `alice@members.team`. Não use números de telefone nem endereços de e-mail como aliases. Eles pertencem ao fluxo de identificadores privados da próxima seção.
 
-A configuração de alias usa o mesmo planejador declarativo que a configuração de domínio. Faça com que o serviço SDK ou de onboarding crie uma intenção `AliasSetupPlanRequestV1` sem segredo cujo registro de alias de conta alvo `$USER`, seleciona o papel principal, fixa o ID do espaço de dados numérico e mantém a proteção da cotação de leasing atual. Em seguida, planeje e aplique como uma única transação atômica:
+A configuração de aliases usa o mesmo planejador declarativo da configuração de domínios. Faça com que o SDK ou o serviço de cadastro crie uma intenção `AliasSetupPlanRequestV1` sem segredos cuja entrada de alias de conta aponte para `$USER`, selecione o papel principal, fixe o ID numérico do espaço de dados e contenha a proteção da cotação atual do arrendamento. Depois, planeje-a e aplique-a como uma única transação atômica:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-Se o usuário não deve pagar XOR, use o serviço de integração aprovado ciente do patrocinador para construir e enviar a transação de configuração. Não divida a aquisição de aluguel e a vinculação de alias em transações de aplicação independentes.
+Se o usuário não deve pagar XOR, use o serviço de cadastro aprovado que dá suporte a patrocinadores para montar e enviar a transação de configuração. Não divida a aquisição do arrendamento e o vínculo do alias em transações de aplicação independentes.
 
-Depois que o alias for vinculado, verifique-o a partir do CLI:
+Depois que o alias for vinculado, verifique-o pela CLI:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-Para a criação de uma nova conta, prefira um serviço de integração que construa `NewAccount` com um `uaid` estável e, se necessário, um `label` inicial. O simples comando `ledger account register --id` apenas registra o ID da conta canônica.
+Para criar contas novas, prefira um serviço de cadastro que monte `NewAccount` com um `uaid` estável e, se necessário, um `label` inicial. O comando simples `account register --id` registra apenas o ID canônico da conta.
 
-## 4. Registrar telefone e e-mail de forma privada com FHE {#_4-register-phone-and-email-privately-with-fhe}
+## 4. Manter números de telefone e endereços de e-mail privados {#_4-keep-phone-numbers-and-email-addresses-private}
 
-Use números de telefone e endereços de e-mail como reivindicações de identificador privado, não como apelidos públicos. O fluxo suportado pelo FHE mantém os identificadores brutos fora dos apelidos de conta, metadados de transação e estado global:
+Um alias de conta é um handle público e não deve conter um número de telefone ou endereço de e-mail privado. Mantenha os dados de contato privados fora dos metadados de transações, dos logs e do estado mundial.
 
-1. o operador registra um [RAM-LFE/FHE política do programa](/pt/blockchain/ram-lfe.md) para telefone e e-mail
-2. o operador registra políticas de identificador ativo, como `phone#team` e `email#team`
-3. a carteira normaliza o telefone ou e-mail localmente
-4. a carteira envia o valor criptografado para o resolvedor
-5. o resolvedor retorna um `IdentifierResolutionReceipt`
-6. o usuário envia `ClaimIdentifier` com o registro do resultado do protocolo
-7. a cadeia armazena um identificador opaco e o hash do recibo, não o telefone nem o e-mail sem processamento
+Se os usuários precisarem ser encontrados por número de telefone ou endereço de e-mail, use uma [declaração de identificador RAM-LFE](/pt/blockchain/ram-lfe.md#claim-an-identifier). Ela armazena no livro-razão apenas um identificador opaco, mas o proprietário da política e o nó que atende a requisição veem o valor bruto. Declarações sobre entradas criptografadas não estão disponíveis. O patrocínio de taxas não depende desta etapa.
 
-A configuração de política do lado do operador é uma tarefa SDK ou de serviço. Construa e envie esses pares de instruções para cada tipo de identificador:
+## 5. Verificar a política de taxas {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+As taxas são estado da cadeia, não configuração do nó. O gênesis define um parâmetro personalizado chamado `root_fees_v1`:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| Campo | Significado |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | Moeda das taxas. No livro-razão global, é o XOR da rede |
+| `fee_sink_account_id` | Conta que recebe as taxas que são transferidas em vez de queimadas |
+| `sponsor_vault_custody_account_id` | Conta que guarda os saldos de todos os programas de patrocínio |
+| `successful_claim_fee_exempt_authorities` | Contas que não pagam taxa por um resgate público de XOR bem-sucedido |
+| `base_fee` | Cobrança por cada transação comum |
+| `per_byte_fee` | Cobrança por cada byte da transação assinada |
+| `per_instruction_fee` | Cobrança por cada instrução nativa |
+| `per_gas_unit_fee` | Cobrança por cada unidade medida de gás de execução |
 
-Repita isso para e-mail com:
+O modelo de gênesis do Nexus define `per_instruction_fee` como `0.001`, `per_gas_unit_fee` como `0.00005` e as outras duas tarifas como `0`. A governança pode alterar as tarifas e a conta de destino das taxas; a mudança vale a partir do próximo bloco. A moeda e a conta de custódia dos patrocinadores não podem mudar depois do gênesis.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+A taxa de rede é queimada. Uma transação bem-sucedida paga pelo trabalho que realizou, nunca mais do que o limite que assinou. Uma transação rejeitada durante a execução também paga pelo seu trabalho. Uma transação recusada na admissão não paga nada.
 
-Durante a integração, a carteira ou o backend deve normalizar localmente:
+## 6. Criar e financiar o patrocinador {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-Após o arquivo de metadados do patrocinador ser criado na etapa 8, envie uma instrução de reivindicação assinada pelo usuário com esses metadados:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-O atual CLI não expõe comandos tipados para essas instruções de identidade. Gere valores serializados `InstructionBox` com o SDK e envie-os através do `ledger transaction stdin`:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-Mantenha essas diretrizes no serviço de integração:
-
-- apelidos de conta são apenas identificadores legíveis por humanos
-- valores brutos de telefone e e-mail nunca aparecem em apelidos, metadados, registros ou cargas de transações
-- a conta tem um `uaid` antes de reivindicar identificadores privados
-- protocolo resultados registros vincular `policy_id`, `opaque_id`, `uaid`, `account_id` e expiração
-- as chaves do resolvedor e os compromissos de programas ocultos são controlados pela governança
-
-## 5. Ativar Patrocínio no Nó {#_5-enable-sponsorship-on-the-node}
-
-O patrocínio de taxas é uma política de nó/tempo de execução. Habilite-o na configuração de taxas Nexus:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` é o ativo de taxa de rede. Para SORA Nexus, isso é XOR. Use o alias ativo XOR ou o ID de definição de ativo canônico XOR exposto pela sua rede.
-
-`sponsor_max_fee = "0"` significa que não há limite do patrocinador por transação. Em produção, defina um limite diferente de zero depois de conhecer o tamanho normal e o perfil de gas das transações do espaço de dados.
-
-Reinicie ou aplique esta configuração através do seu processo normal de operação.
-
-## 6. Criar e Financiar o Patrocinador {#_6-create-and-fund-the-sponsor}
-
-Gere um par de chaves de patrocinador se necessário:
+Gere um par de chaves para o patrocinador, se necessário:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-Converta a chave pública para o formato de conta da sua rede:
+Converta a chave pública no formato de conta da sua rede:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-Registre a conta do patrocinador através do seu fluxo de integração privado:
+Registre a conta do patrocinador pelo seu fluxo de cadastro privado:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-Financie o patrocinador com XOR de um tesouro, conta de reivindicação ou outra conta financiada:
+Envie XOR ao patrocinador a partir de uma tesouraria, de uma conta de resgate ou de outra conta com fundos:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,98 +244,192 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-Para os ensaios na Taira, salve o auxiliar de [Obter XOR de teste na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py` e financie o patrocinador pelo dispensador público, em vez de fazer uma transferência do tesouro:
+Para ensaios na Taira, use o faucet público como mostrado em [Obter XOR da rede de testes na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### Escrever a revisão {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+Salve as regras e os limites como `revision.json`. Esta revisão paga por transferências do token da aplicação e por mensagens de log, e somente para usuários inscritos:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-Verifique o saldo do patrocinador XOR:
+- Uma regra lista operações exatas. Não há curinga, e uma regra de negação correspondente prevalece sobre uma regra de permissão. Os seletores também podem indicar um contrato implantado com seu hash de código e seus pontos de entrada, o hash exato de um programa IVM ou operações multisig.
+- `per_transaction` é o máximo que uma transação pode custar. Os outros limites se aplicam a um bloco, ao programa inteiro e a um usuário em uma época de `epoch_length_blocks`. Os quatro devem ser maiores que zero.
+- `reserve_floor` é o saldo que o patrocínio não pode usar.
+- Uma revisão não pode ser editada. Para mudar uma regra ou um limite, prepare a revisão 2.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### Criar, financiar e ativar o programa {#create-fund-and-activate-the-program}
+
+O patrocinador assina estas cinco instruções, nesta ordem. A CLI não tem um comando específico para elas, por isso este exemplo usa o SDK para Python:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. Conceder Acesso de um Usuário ao Patrocinador {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` é a única conta que pode receber um saque do cofre. Ela deve estar registrada e não pode ser alterada depois. `activate_at_height` é o primeiro bloco em que a revisão pode entrar em vigor. A ativação é recusada, a menos que o programa tenha pelo menos um usuário inscrito ou seja o padrão de um espaço de dados e que seu cofre tenha pelo menos `reserve_floor` mais `per_transaction`.
 
-O patrocinador deve conceder a cada usuário permissão para cobrar taxas dele. A concessão é o que impede os usuários de nomearem contas de patrocinador arbitrárias.
+Um patrocinador pode delegar esse trabalho. `CanManageFeeSponsorProgram` permite que outra conta gerencie todos os programas de um patrocinador. `CanEnrollFeeSponsorProgram` permite que uma conta inscreva e remova usuários em um programa. Somente o próprio patrocinador pode sacar.
 
-Execute isso como a conta patrocinadora, ou como uma conta operacional permitida pela política de tempo de execução do seu software:
+## 7. Inscrever um usuário {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+Inscreva no programa cada nova conta de usuário, por exemplo a partir do seu serviço de cadastro:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-Para serviços de integração, faça disso uma etapa normal de provisionamento de conta e registre:
+Você pode inscrever um ID de conta antes que a conta exista. A primeira transação patrocinada dela pode então registrá-la, se uma regra permitir essa instrução. A inscrição não concede permissão para executar nenhuma instrução.
 
-- conta de usuário
-- conta patrocinadora
-- espaço de dados ou aplicativo
-- ticket de aprovação ou decisão de governança
+Para cobrir todos os usuários cujas transações são roteadas para o seu espaço de dados, defina o modo de elegibilidade da revisão como `enrolled_or_route_default` e peça aos operadores que indiquem o programa no catálogo de espaços de dados:
 
-Para inspecionar as permissões de um usuário:
-
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
 ```
 
-## 8. Anexar Metadados do Patrocinador {#_8-attach-sponsor-metadata}
+Em serviços de cadastro, registre em log:
 
-Crie um arquivo de metadados reutilizável:
+- conta do usuário
+- o programa de patrocínio e a revisão
+- espaço de dados ou aplicação
+- chamado de aprovação ou decisão de governança
 
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
+## 8. Enviar uma transação patrocinada {#_8-submit-a-sponsored-transaction}
 
-Qualquer escrita enviada com esses metadados será cobrada ao patrocinador:
+Selecione o programa com as opções globais de taxa:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-Para SDKs, anexe o mesmo objeto de metadados da transação à transação assinada. O usuário assina a transação com a chave do usuário. O patrocinador não assina cada transação do usuário porque a concessão anterior `CanUseFeeSponsor` é a autorização.
+Todo envio segue a mesma sequência. A CLI e os utilitários do SDK a executam para você:
 
-## Padrão 1: Usuários Não Pagam Taxas {#pattern-1-users-pay-no-fees}
+1. Monte a transação exata, ainda não assinada, com o programa e a revisão.
+2. Assine `POST /v1/fees/quote` com a chave do usuário. O nó responde com as cobranças, a capacidade restante do programa e um máximo para cada cobrança.
+3. Coloque esses máximos na transação, assine-a e envie-a.
 
-Use isto quando o aplicativo ou operador absorver todas as taxas de rede.
+Uma cotação não reserva dinheiro. O nó verifica novamente quando admite a transação e então reserva o máximo assinado até que o bloco seja definitivo.
 
-Lista de verificação do desenvolvedor:
+| SDK | Selecionar o patrocinador | Cotar e assinar | Ler o programa |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. Mantenha a carga útil normal de transação do usuário inalterada.
-2. Adicionar metadados da transação com `fee_sponsor`.
-3. Assine como o usuário.
-4. Envie através da rota de espaço de dados privada.
+Não coloque configurações de taxa nos metadados da transação. As chaves `fee_sponsor`, `gas_asset_id` e `gas_limit` são rejeitadas.
 
-A conta do usuário não precisa de saldo XOR. A conta patrocinadora deve manter saldo suficiente de XOR para cobrir as taxas configuradas de Nexus.
+## Padrão 1: usuários não pagam taxas {#pattern-1-users-pay-no-fees}
 
-## Padrão 2: Usuários Pagam com um Token Local {#pattern-2-users-pay-a-local-token}
+Use este padrão quando a aplicação ou o operador absorver todas as taxas de rede.
 
-Use isto quando os usuários não devem manter XOR, mas o espaço de dados ainda deseja uma taxa de aplicativo interna, gasto de crédito ou token de cota.
+Lista de verificação para desenvolvedores:
 
-Neste padrão, o token local é um pagamento de aplicativo. Ele não é o ativo da taxa de rede. O patrocinador ainda paga a taxa de rede em XOR.
+1. Mantenha inalterada a carga útil normal da transação do usuário.
+2. Selecione o programa de patrocínio e a revisão como pagador da taxa.
+3. Faça a cotação e depois assine como o usuário.
+4. Envie pela rota do espaço de dados privado.
+
+A conta do usuário não precisa de saldo de XOR. O cofre do programa deve manter XOR suficiente acima de `reserve_floor` para cobrir as taxas.
+
+## Padrão 2: usuários pagam com um token local {#pattern-2-users-pay-a-local-token}
+
+Use este padrão quando os usuários não devem ter XOR, mas o espaço de dados ainda quer uma taxa interna da aplicação, um gasto de créditos ou um token de cota.
+
+Neste padrão, o token local é um pagamento da aplicação. Ele não é o ativo da taxa de rede. O patrocinador continua pagando a taxa de rede em XOR.
 
 Por exemplo, use um token local no espaço de dados privado:
 
@@ -411,17 +437,19 @@ Por exemplo, use um token local no espaço de dados privado:
 usage#billing.team
 ```
 
-Financie os usuários com `usage#billing.team` durante o onboarding, renovação de assinatura ou alocação de cota. Em seguida, torne a transação do usuário atômica:
+Forneça `usage#billing.team` aos usuários durante o cadastro, a renovação da assinatura recorrente ou a alocação de cotas. Em seguida, torne atômica a transação do usuário:
 
 1. transferir tokens locais do usuário para o patrocinador
-2. executar a operação de aplicativo solicitada
-3. incluir metadados `fee_sponsor` para que o patrocinador pague XOR
+2. executar a operação solicitada da aplicação
+3. selecionar o programa de patrocínio para que o patrocinador pague em XOR
 
-Um teste de fumaça mínimo CLI é apenas a transferência de token local patrocinada por XOR:
+Um teste rápido mínimo pela CLI é apenas a transferência do token local patrocinada em XOR:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-Para um aplicativo real, não envie o pagamento com token local como uma transação separada de melhor esforço. Construa uma única transação assinada contendo tanto o pagamento quanto a instrução comercial, ou exponha um ponto de entrada de contrato que colete o token local antes de aplicar a operação comercial.
+Em uma aplicação real, não envie o pagamento em token local como uma transação separada sem garantia de execução. Monte uma única transação assinada que contenha tanto o pagamento quanto a instrução de negócio, ou exponha um ponto de entrada de contrato que cobre o token local antes de aplicar a operação de negócio.
 
-Mantenha a política de conversão no seu aplicativo ou contrato:
+Mantenha a política de conversão na sua aplicação ou no seu contrato:
 
-- qual operação custa quantas unidades de token local
-- como o fluxo de tokens local se relaciona com os recarregamentos do patrocinador XOR
-- o que acontece quando o saldo do usuário está muito baixo
-- o que acontece quando o saldo do patrocinador XOR está muito baixo
+- quantas unidades do token local cada operação custa
+- como a entrada de tokens locais se traduz em recargas de XOR do patrocinador
+- o que acontece quando o saldo do usuário é baixo demais
+- o que acontece quando o cofre ou o orçamento do programa se esgota
 
-::: warning
+Cada instrução da transação deve corresponder a uma regra de permissão da revisão do programa, inclusive a transferência do token.
 
-Não use `gas_asset_id` no padrão de "taxa em token local", a menos que queira cobrar do patrocinador também esse ativo de gas. No ambiente de execução atual, `fee_sponsor` também torna o patrocinador responsável pelos débitos configurados do ativo de gas do pipeline. Para cobrar as taxas do usuário em token local, recolha o token explicitamente com uma transferência ou regra de contrato.
+## Depurar transações patrocinadas com falha {#debug-failed-sponsored-transactions}
 
-:::
+Uma rejeição traz um código estável, se uma nova tentativa pode ajudar, a altura do livro-razão e o programa e a revisão:
 
-## Falha na Depuração de Transações Patrocinadas {#debug-failed-sponsored-transactions}
-
-Motivos comuns de rejeição geralmente apontam para uma etapa de configuração ausente:
-
-| Texto de erro |O que verificar|
+| Código | O que verificar |
 | --- | --- |
-| `fee sponsorship is disabled` | `nexus.fees.sponsorship_enabled` ainda está `false` no nó. |
-| `fee sponsor is not authorized` |O usuário não possui `CanUseFeeSponsor` para este patrocinador.|
-| `fee asset ... is missing` |O patrocinador não possui o ativo de taxa configurado XOR.|
-| `fee balance ... is insufficient` |Recarregue o saldo do patrocinador XOR.|
-| `fee exceeds sponsor_max_fee` |Aumente `sponsor_max_fee` ou reduza o tamanho/gás da transação.|
-| `invalid nexus fee asset id` |Corrija `nexus.fees.fee_asset_id` ou o alias do ativo XOR.|
+| `program_not_found`, `revision_not_found` | O ID do programa ou o número da revisão na requisição. |
+| `program_not_active`, `revision_not_active` | O programa está em preparação, pausado ou em encerramento, ou outra revisão está ativa. |
+| `beneficiary_not_eligible` | O usuário não está inscrito, e a rota não tem um programa padrão correspondente. |
+| `operation_not_allowed`, `operation_denied` | Nenhuma regra de permissão corresponde a uma instrução, ou uma regra de negação corresponde. |
+| `fee_asset_not_covered` | A revisão não tem orçamento para a moeda da taxa. |
+| `program_transaction_limit_exceeded` | A taxa está acima de `per_transaction`. |
+| `program_block_budget_exhausted` | Aguarde o próximo bloco. |
+| `program_epoch_budget_exhausted`, `beneficiary_epoch_budget_exhausted` | Aguarde a próxima época ou ative uma revisão com um limite maior. |
+| `vault_insufficient` | Adicione fundos ao programa. O saldo deve ficar acima de `reserve_floor`. |
+| `signed_limit_exceeded` | Solicite uma nova cotação e assine novamente. |
+| `invalid_program_configuration` | O espaço de dados executa sua própria raiz de livro-razão, ou o registro do programa é inválido. |
 
-Ao depurar o padrão 2, verifique ambos os saldos:
+Ao depurar o padrão 2, verifique também o XOR livre do patrocinador, que você usa para reabastecer o cofre, e o saldo de tokens do usuário:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## Operar o Patrocinador {#operate-the-sponsor}
+## Operar o patrocinador {#operate-the-sponsor}
 
-Trate o patrocinador como uma conta do tesouro:
+Trate o patrocinador como uma conta de tesouraria:
 
-- mantenha chaves de patrocinador separadas para testnet, staging e mainnet
-- alertar antes que o saldo do patrocinador XOR atinja o limite mínimo de admissão
-- defina um limite `sponsor_max_fee` diferente de zero uma vez que o tráfego seja caracterizado
-- limite a taxa de gravações patrocinadas em sua aplicação ou gateway
-- revogar `CanUseFeeSponsor` quando os usuários saírem do espaço de dados
-- reconciliar hashes das transações dos usuários, pagamentos com tokens locais e débitos de XOR do patrocinador
+- manter chaves de patrocinador separadas para a rede de testes, a homologação e a rede principal
+- emitir um alerta antes que o saldo do cofre chegue a `reserve_floor`
+- definir limites compatíveis com o tráfego medido, com um `per_beneficiary_epoch` baixo
+- limitar a frequência das escritas patrocinadas na sua aplicação ou no seu gateway
+- cancelar a inscrição dos usuários quando eles saírem do espaço de dados
+- conciliar os hashes das transações dos usuários, os pagamentos em tokens locais e o recibo de taxa em cada resultado de transação
 
-Revogar patrocínio de um usuário:
+Interrompa um usuário com `UnenrollFeeSponsorBeneficiary`. Interrompa o programa inteiro com `PauseFeeSponsorProgram`:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| Instrução | Efeito |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | Rejeita novos patrocínios. O saldo do cofre pode ser sacado |
+| `BeginCloseFeeSponsorProgram` | Começa a encerrar um programa pausado |
+| `WithdrawFeeSponsorProgram` | Envia saldo do cofre para a conta de pagamento de um programa pausado ou em encerramento |
+| `CloseFeeSponsorProgram` | Encerra o programa definitivamente. O nome dele não pode ser usado novamente |
 
-## Páginas Relacionadas {#related-pages}
+O SDK para Python tem um construtor para cada uma, como `Instruction.pause_fee_sponsor_program`.
 
-- [Conectar-se aos Dataspaces SORA Nexus](/pt/get-started/sora-nexus-dataspaces.md)
-- [Operar Iroha 3 via CLI](/pt/get-started/operate-iroha-via-cli.md)
+## Páginas relacionadas {#related-pages}
+
+- [Conectar-se aos espaços de dados da SORA Nexus](/pt/get-started/sora-nexus-dataspaces.md)
+- [Operar o Iroha 3 pela CLI](/pt/get-started/operate-iroha-via-cli.md)
 - [Ativos](/pt/blockchain/assets.md)
 - [Permissões](/pt/blockchain/permissions.md)
-- [Tokens de Permissão](/pt/reference/permissions.md)
+- [Tokens de permissão](/pt/reference/permissions.md)

@@ -1,22 +1,43 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: 4979ab2c52eba4040d7f003f3da73dbc333fa7e047b0259816d0d34f97377749
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# དཔེ་ཚད་ལག་ལེན་ཚུ་དང་ ལག་ལེན་ལམ་སྟོན་ཚུ་ {#samples-and-recipes}
 
-Iroha འབྱུང་ཁུངས་མཛོད་ཁང་ནང་ SDK བཀོད་སྒྲིག་དང་བརྟག་དཔྱད་ཆ་ཚང་ཚུ་ཡོདཔ་ད་ དེ་ཚུ་གིས་ མཐུད་མཚམས་བཟུམ་སྦེ་ བསྐྱར་ཞིབ་གཅིག་མཚུངས་སྦེ་ བརྟག་ཞིབ་འབདཝ་ཨིན།
+# དཔེ་སྟོན་དང་ལག་ལེན་དཔེ་མཚོན་ཚུ {#samples-and-recipes}
 
-## JavaScript ལག་ལེན་ལམ་སྟོན་ཚུ་ {#javascript-recipes}
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
-[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes) ཌེ་ཊི་མཱནསི་ཊི་གི་ཚོང་འབྲེལ་གྱི་ བཀྲམ་སྤེལ་འབད་ནིའི་དོན་ལས་ དཔེ་སྟོན་ཚུ་བཀོད་ཡོད་པའི་གནས་ཚུལ། Nexus གློག་ཐག་ར་བ་ཚུ་ བསྒྱུར་བཅོས་འབད་བ། NFT རྩིས་ཐོ་ལོག་བཤུད་འབད་ནི་དང་ ISO བྱ་རིམའི་ཐངས་དང་ Torii བཀྲམ་སྤེལ་འབད་ཐངས་: བཀྲམ་སྟོན་ཐངས་རེ་རེ་གིས་ ཡིག་ཆ་འདི་ ཨོ་ཕ་ལཱིན་ལས་འཕར་སོང་རུང་ ཡང་ན་ ཕྲ་འཕྲོས་ཅིག་ དགོཔ་འབད་རུང་ Torii མཐའ་མཇུག་གི་ཐིག་ཁྲ།
+Iroha འབྱུང་ཁུངས་ཀོཌི་གི་ཀོཌི་མཛོད་ནང་ མཐུད་མཚམས་དང་བསྐྱར་བཅོས་གཅིག་པ་ལུ་རྗེས་འཇུག་འབད་མི་ SDK ལག་ལེན་དཔེ་མཚོན་དང་བརྟག་དཔྱད་ཆ་ཚན་ཚུ་ཡོད།
+
+## Rust གི་དཔེ་ཚུ {#rust-examples}
+
+[`crates/iroha/examples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples) ནང་ལས་རིམ་གཉིས་ཡོད། `tutorial.rs` གིས་རྩིས་ཐོ་དང་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཐོ་བཀོད་འབད་དེ་ རྒྱུ་དངོས་དེ་གསར་བཏོན་འབད་ནི་དང་རྩ་མེད་གཏངམ་ཨིན། `nexus_app_transfer.rs` གིས་དངུལ་ཁུག་དང་མཐུད་མཚམས་ཀྱི་དཔེ་བཟོ་ལག་ལེན་འཐབ་སྟེ་ གློག་རིམ་གྱིས་དངུལ་ཁུག་ལུ་སྤོ་སོར་གུ་མིང་རྟགས་བཀོད་གནང་ཟེར་ཞུ་ཐངས་སྟོནམ་ཨིན།
+
+## JavaScript ལག་ལེན་དཔེ་མཚོན་ཚུ {#javascript-recipes}
+
+[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes) ནང་གྲུབ་འབྲས་ངེས་གཏན་ཅན་སྦེ་ཚོང་འབྲེལ་སྡེ་ཚན་བཟོ་ནི་དང་ Nexus གློག་རིམ་གྱི་སྤོ་སོར་ NFT དང་རྩིས་ཐོ་རེ་རེ་བཞིན་བརྒྱུད་ནི་ ISO ཟམ་གྱི་བྱ་རིམ་དང་ Torii རྒྱུན་སྤེལ་ལུ་དམིགས་པའི་དཔེ་ཚུ་ཡོད། ལག་ལེན་དཔེ་མཚོན་རེ་རེ་ནང་ཡོངས་འབྲེལ་མེད་པར་གཡོག་བཀོལ་བཏུབ་ག་ ཡང་ན་ལག་ལེན་ཡོད་པའི་ Torii མཐུད་ས་ཅིག་དགོ་ག་བཀོད་ཡོད།
+
+[`examples/walletless-follow-game`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/walletless-follow-game) དེ་འགྱུར་མེད་ཝེབ་ཤོག་ལེབ་ཅིག་ཨིན། དེ་གིས་བརྡ་འཚོལ་ནང་ལཱ་ཡུན་གྱི་ལྡེ་མིག་བཟོ་སྟེ་ འཐུས་ཚབ་སྤྲོད་འབད་མི་རྩིས་ཐོ་གིས་ JavaScript SDK ཐོག་ལས་མིང་རྟགས་བཀོད་དེ་ཕུལ་མི་ཚོང་འབྲེལ་གྲ་སྒྲིག་འབདཝ་ཨིན།
 
 ## Swift དང་ iOS {#swift-and-ios}
 
-Swift SDK ད་ལྟོ་ གྱི་ཐད་ཁར་བརྟག་དཔྱད་འབད་ཡོད་པའི་དཔེ་སྟོན་ཚུ་གི་དོན་ལུ་ `IrohaSwift/Tests/IrohaSwiftTests` ལག་ལེན་འཐབ་ཨིན། བསྡུ་སྒྲིག་དང་ལྡནམ་བཟོ་ནིའི་དོན་ལས་ [Swift དང་ iOS](/dz/guide/tutorials/swift.md) ལུ་བལྟ་དགོ།
+ད་ལྟོའི་ Swift SDK དང་གཅིག་ཁར་བདེན་དཔྱད་འབད་ཡོད་པའི་དཔེ་ཚུ་ལུ་ `IrohaSwift/Tests/IrohaSwiftTests` ལག་ལེན་འཐབ། ཐུམ་སྒྲིལ་དང་ཟམ་གཞི་སྒྲིག་འབད་ནི་ལུ་ [Swift དང་ iOS](/dz/guide/tutorials/swift.md) ལུ་བལྟ།
+
+[`examples/ios`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/ios) ནང་གློག་རིམ་དཔེ་ཚད་ཚུ་ཡོད། `ConnectMinimalApp` གིས་དངུལ་ཁུག་མཐུད་ནིའི་གྲ་སྒྲིག་འབདཝ་དང་ `NoritoDemo` དང་ `NoritoDemoXcode` གཉིས་ SwiftUI གློག་རིམ་ཨིན།
 
 ## Android {#android}
 
-Android གསརཔ་གི་ལཱ་གི་དོན་ལུ་ [Kotlin, Android, དང་ Java](/dz/guide/tutorials/kotlin-java.md) ནང་བཤད་ཡོད་པའི་ Kotlin-དང་པ `core-jvm`, `client-android`, དང་ `offline-wallet-android` ཚད་གཞི ཚུ་ལག་ལེན་འཐབ། Kotlin SDK འདི་ Android ལག་ལེན་པ་ཚུ་གི་དོན་ལུ་ ཚད་ལྡན འགོ་བཙུགས་ས་ཨིན།
+Android ལཱ་གསརཔ་ལུ་ [Kotlin དང་ Android དེ་ལས་ Java](/dz/guide/tutorials/kotlin-java.md) ནང་བཤད་མི་ Kotlin གཙོ་བོ་བཏོན་པའི་སྡེ་ཕྲན་ `core-jvm`, `client-android` དང་ `kagemusha-wallet-android` ལག་ལེན་འཐབ། Android ལག་ལེན་པ་ཚུ་གི་ཚད་ལྡན་འགོ་འཛུགས་ས་དེ་ Kotlin SDK ཨིན།
+
+[`examples/android`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/android) ནང་ Kotlin SDK ལག་ལེན་འཐབ་མི་གློག་རིམ་གཉིས་ཡོད། དེ་གཉིས་བཀོལ་སྤྱོད་པའི་ཀོན་སོལ་ཅིག་དང་ ཡོངས་འབྲེལ་མ་མཐུད་པར་མིང་རྟགས་བཀོད་མི་ཚོང་འབྲེལ་ཚུ་ལག་ལེན་འཐབ་ཚུགས་པའི་སིལ་ཚོང་དངུལ་ཁུག་ཅིག་ཨིན།
+
+## C# {#c}
+
+[`csharp/samples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/csharp/samples) ནང་ཀོན་སོལ་ལས་རིམ་གཉིས་ཡོད། གཅིག་གིས་མཐུད་མཚམས་ལས་ལྷག་སྟེ་འཐུས་ཀྱི་སྔོན་རྩིས་ཅན་གྱི་སྤོ་སོར་ལུ་མིང་རྟགས་བཀོདཔ་ཨིན། གཞན་མི་དེ་གིས་གསང་བའི་ཊོ་ཀེན་ཐོ་ཚུ་བརྗེ་ལེན་འབདཝ་ཨིན། སྒྲིག་ཐངས་ལུ་ [C# དང་ .NET](/dz/guide/tutorials/csharp.md) བལྟ།
+
+## Kotodama གན་རྒྱ་ཚུ {#kotodama-contracts}
+
+[`examples/coffee-club`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/coffee-club) དེ་གསོལ་རས་ཀྱི་སྐུགས་རྩིས་རྐྱབ་མི་གན་རྒྱ་ཅིག་དང་བརྟག་དཔྱད་བཞི་ཡོད་པའི་ [Musubi](/dz/guide/tutorials/musubi.md) ཐུམ་སྒྲིལ་ཆ་ཚང་ཅིག་ཨིན། དེ་གི་སྦོ་ལོགས་ཀྱི་སྣོད་ཐོ་ `hello`, `map`, `nft` དང་ `transfer` རེ་རེ་ནང་གན་རྒྱ་ཐུང་ཀུ་རེ་དང་དེ་གི་ཕྱོགས་སྒྲིག་འབད་མི་བཱའིཊི་ཀོཌི་ཡོད།

@@ -1,80 +1,284 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: f2411fec1cc35b1bf7795a7ab5a0eb7a8eb6b60b4799ebf3db47208b902f87e6
+translation_source_hash: e7e51d6292ef6dc7d5f99d08c0a55235c62b2de3f3b726fa08792a36486e4c7a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Kotlin, Android һәм Java {#kotlin-android-and-java}
 
-Kotlin SDK - JVM һәм Android программалары өсөн алдан билдәләнгән клиент стегы. Ул Iroha һаҡлағысында `kotlin/` аҫтында йәшәй һәм платформаға бүленгән, шуға күрә портатив код Android бәйлелектәре ала алмай.
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
-## Модулдар {#modules}
+Kotlin SDK — JVM һәм Android ҡушымталары өсөн ғәҙәттә ҡулланылған клиент стегы. Ул Iroha репозиторийының `kotlin/` каталогында урынлашҡан. Төрлө платформаларҙа эшләгән код Android компоненттарына бәйле булмаһын өсөн стек платформалар буйынса бүленгән.
 
-|Артефакт |Тип |Ҡулланыу |
+Уны серверҙан йәки Android ҡушымтаһынан реестр торошон уҡыу, транзакциялар төҙөү һәм уларға ҡул ҡуйыу, тулыһынса раҫланыуҙы көтөү һәм ваҡиғаларҙы ағым аша алыу өсөн ҡулланығыҙ.
+
+## Модулдәр {#modules}
+
+| Артефакт | Тип | Ҡулланыу |
 | --- | --- | --- |
-|`org.hyperledger.iroha.sdk:core-jvm` |JAR |Таҙа Kotlin/JVM Norito, мәғлүмәт моделе, крипто, транзакция, Torii һәм протокол коды |
-|`org.hyperledger.iroha.sdk:client-android` |AAR |Android клавиатура һаҡлау, ҡоролмалар телеметрияһы һәм JNI ярҙамында клиент интеграциялары |
-|`org.hyperledger.iroha.sdk:offline-wallet-android` |AAR |Android `client-android` нигеҙендә төҙөлгән офлайн-бумаҡса транспорты һәм интеграцияһы |
+| `org.hyperledger.iroha.sdk:core-jvm` | JAR | Тулыһынса Kotlin/JVM өсөн яҙылған Norito, мәғлүмәттәр моделе, криптография, транзакциялар, Torii һәм протоколдар коды |
+| `org.hyperledger.iroha.sdk:client-android` | AAR | Android асҡыстар һаҡлағысы, ҡоролма телеметрияһы һәм JNI нигеҙендәге клиент интеграциялары |
+| `org.hyperledger.iroha.sdk:kagemusha-wallet-android` | AAR | Kagemusha офлайн янсығы өсөн Android-та асҡыстарҙы һаҡлау һәм резерв күсермә яһау ҡағиҙәләре |
 
-Артефакттар әлегә Maven Central-ҡа баҫтырылмаған. уларҙы урындарҙа ҡуйылған Iroha сығанаҡ үҙгәртеп ҡороуҙан төҙөп баҫтырығыҙ:
+Артефакттар Maven Central репозиторийында әлегә баҫтырылмаған. Уларҙы Iroha сығанаҡ кодының нығытылған редакцияһынан йыйып, локаль мөхиттә баҫтырып сығарығыҙ. Йыйыу өсөн JDK 21 кәрәк. JVM ҡушымтаһы өсөн төрлө платформаларҙа эшләгән модулде генә баҫтырып сығарығыҙ:
 
 ```bash
 cd kotlin
+./gradlew :core-jvm:publishToMavenLocal
+```
+
+Android модулдәре өсөн шулай уҡ Android SDK һәм [Йыйыу һәм һынау](#build-and-test) бүлегендәге платформаға хас китапханалар кәрәк. Уларҙы урынлаштырғас, бөтә модулдәрҙе баҫтырып сығарығыҙ:
+
+```bash
 ./gradlew publishToMavenLocal
 ```
 
-Унан һуң ҡулланма өсөн кәрәкле артефактты ғына һайлағыҙ:
+Шунан ҡушымтағыҙға кәрәкле артефактты ғына һайлағыҙ:
 
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
     implementation("org.hyperledger.iroha.sdk:core-jvm:0.1.0")
     // Android client features:
     // implementation("org.hyperledger.iroha.sdk:client-android:0.1.0")
-    // Android offline-wallet features:
-    // implementation("org.hyperledger.iroha.sdk:offline-wallet-android:0.1.0")
+    // Android Kagemusha wallet key storage:
+    // implementation("org.hyperledger.iroha.sdk:kagemusha-wallet-android:0.1.0")
 }
 ```
 
-`core-jvm` бер ниндәй ҙә Android бәйләнештәрен үҙ эсенә алмай. Android клиент һәм клавиатура кодын `client-android` эсендә һаҡлағыҙ, һәм Android-ҡа ғына офлайн-бумаҡса һәм JNI ағымдары өсөн `offline-wallet-android` ҡулланығыҙ.
+`core-jvm` Android-ҡа бәйле түгел. Android клиентының һәм асҡыстар һаҡлағысының кодын `client-android` эсендә тотоғоҙ, ә `kagemusha-wallet-android` модулен Kagemusha янсығы булған ҡушымтала ғына ҡулланығыҙ.
 
-## Kotlin һәм Java буйынса яраҡлаштырыу {#kotlin-and-java-compatibility}
+`client-android` өсөн Android API кимәле 24 йәки юғарыраҡ булырға тейеш. `kagemusha-wallet-android` өсөн API кимәле 26 йәки юғарыраҡ булырға тейеш.
 
-Йәмәғәтселек API булып тора Kotlin- беренсе һәм Java интероп бирә, унда JVM саҡырыусыларға кәрәк. тигеҙ үҙгәрештәр тейешле `java/` ғәмәлгә ашырыу. Android интеграциялар менән башланырға тейеш Kotlin Юғарылағы артефакттар.
+### Платформаға хас китапхана {#native-library}
 
-Бөтәһе лә Kotlin модулдәр үтәү JDK 8 API компиляция ваҡытында совместимость `-Xjdk-release=8`, төҙөлөш ҡорамалдар селтәренең үҙендә ҡуллана JDK 21. ҡулланырға ярамай JDK 9+ APIs үҙ эсенә SDK код.
+Асыҡ асҡыстан аккаунт ID-һын булдырғанда, ML-DSA менән ҡул ҡуйғанда һәм конфиденциаль иҫбатлауҙар менән эшләгәндә платформаға хас `connect_norito_bridge` китапханаһы саҡырыла. Ул Android артефактына инә. JVM өсөн уны репозиторийҙың тамыр каталогында Rust ҡоралдар йыйылмаһының нығытылған версияһы менән йыйығыҙ һәм уның каталогына абсолют юлды тапшырығыҙ:
 
-## Төҙөү һәм һынау {#build-and-test}
+```bash
+cargo build --locked --release -p connect_norito_bridge
+export IROHA_NATIVE_LIBRARY_PATH="$PWD/target/release"
+java -Djava.library.path="$IROHA_NATIVE_LIBRARY_PATH" -jar your-app.jar
+```
 
-JVM һынауҙарын үтәү:
+Китапхана булмаһа, был саҡырыуҙар `ERR_NATIVE_BRIDGE_UNAVAILABLE` хатаһы менән тамамлана.
+
+## Тиҙ башлау {#quickstart}
+
+Миҫалдар [Локаль селтәр әҙерләү](/ba/guide/tutorials/index.md#prepare-a-local-network) бүлегендәге мөхит үҙгәреүсәндәрен уҡый. Улар Ed25519 асҡысын стандарт Java API ярҙамында тейәй, бының өсөн Java 15 йәки яңыраҡ версия кәрәк.
+
+### Тоташыу {#connect}
+
+```kotlin
+import java.net.URI
+import java.security.KeyFactory
+import java.security.spec.PKCS8EncodedKeySpec
+import java.security.spec.X509EncodedKeySpec
+import org.hyperledger.iroha.sdk.address.AccountAddress
+import org.hyperledger.iroha.sdk.client.ClientConfig
+import org.hyperledger.iroha.sdk.client.HttpClientTransport
+import org.hyperledger.iroha.sdk.client.LocalSigningContext
+import org.hyperledger.iroha.sdk.core.model.NetworkId
+import org.hyperledger.iroha.sdk.crypto.Ed25519Signer
+
+fun env(name: String): String = System.getenv(name) ?: error("Set $name")
+
+fun hex(text: String): ByteArray =
+    text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+// The prefixes wrap the raw keys in the PKCS#8 and X.509 formats that Java reads.
+val keys = KeyFactory.getInstance("Ed25519")
+val privateKey = keys.generatePrivate(
+    PKCS8EncodedKeySpec(
+        hex("302e020100300506032b657004220420") + hex(env("IROHA_PRIVATE_KEY_HEX")),
+    ),
+)
+val publicKey = keys.generatePublic(
+    X509EncodedKeySpec(hex("302a300506032b6570032100") + hex(env("IROHA_PUBLIC_KEY_HEX"))),
+)
+
+val signer = Ed25519Signer(privateKey, publicKey)
+val networkId = NetworkId.parse(env("IROHA_NETWORK_ID"))
+val chainDiscriminant = 753
+val accountId = AccountAddress
+    .fromAccount(signer.publicKey(), "ed25519")
+    .toI105(chainDiscriminant)
+
+val client = HttpClientTransport.createDefault(
+    ClientConfig.builder()
+        .setBaseUri(URI(env("IROHA_TORII_URL")))
+        .setLocalSigningContext(LocalSigningContext(networkId))
+        .setAllowLocalDevelopmentHttp(true) // Only for http:// on a local network.
+        .build(),
+)
+```
+
+`chainDiscriminant` — селтәрҙең адрес префиксы. Айырым күрһәтелмәһә, ул 753, ә Taira селтәрендә 369 була. `HttpClientTransport` класы `AutoCloseable` интерфейсын ғәмәлгә ашыра. Ҡушымта туҡтағанда уны ябығыҙ.
+
+Android-та асҡысты булдырыуҙы һәм һаҡлауҙы `IrohaKeyManager` класына тапшырығыҙ. `signerForAlias` Android Keystore һаҡлағысындағы асҡыс өсөн `Signer` ҡайтара.
+
+### Уҡыу {#read}
+
+```kotlin
+import org.hyperledger.iroha.sdk.query.field
+import org.hyperledger.iroha.sdk.query.listQuery
+
+client.accountAssets(accountId).iterate().use { balances ->
+    for (balance in balances) println("${balance.asset} ${balance.quantity}")
+}
+
+val page = client.accountAssets(accountId).page(
+    listQuery {
+        filter(field("asset") eq env("IROHA_ASSET_DEFINITION"))
+        limit(10)
+    },
+).join()
+println(page.items.firstOrNull()?.quantity)
+```
+
+`page` бер битте уҡый. `iterate` курсор буйынса артабан күсә, ә `close()` әлеге мәлдә эшкәртелә торған һорауҙы ғәмәлдән сығара. Миҡдарҙар — теүәл `BigDecimal` ҡиммәттәре. `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(id)` һәм башҡа коллекциялар шул уҡ тәртиптә эшләй.
+
+### Ебәреү һәм раҫлау {#submit-and-confirm}
+
+```kotlin
+import org.hyperledger.iroha.sdk.client.PipelineStatusOptions
+import org.hyperledger.iroha.sdk.core.model.Executable
+import org.hyperledger.iroha.sdk.core.model.FeeChargeKind
+import org.hyperledger.iroha.sdk.core.model.FeeChargeLimit
+import org.hyperledger.iroha.sdk.core.model.FeePaymentIntent
+import org.hyperledger.iroha.sdk.core.model.TransactionPayload
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder
+import org.hyperledger.iroha.sdk.tx.SignedTransactionHasher
+import org.hyperledger.iroha.sdk.tx.TransactionBuilder
+import org.hyperledger.iroha.sdk.tx.norito.NoritoJavaCodecAdapter
+
+val definition = env("IROHA_ASSET_DEFINITION")
+val transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+    "$definition#$accountId",
+    "1",
+    env("IROHA_RECIPIENT"),
+)
+
+val payload = TransactionPayload(
+    networkId = networkId,
+    authority = accountId,
+    executable = Executable.instructions(listOf(transfer)),
+    // Pay at most 1 XOR. The network charges only the computed fee.
+    feePayment = FeePaymentIntent.authority(
+        listOf(FeeChargeLimit(FeeChargeKind.NEXUS, "6TEAJqbb8oEPmLncoNiMRbLEK6tw", "1")),
+    ),
+)
+
+val signed = TransactionBuilder(NoritoJavaCodecAdapter(chainDiscriminant))
+    .encodeAndSign(payload, signer)
+val hash = SignedTransactionHasher.hashHex(signed)
+println("Submitting $hash")
+
+client.submitTransaction(signed).join()
+val status = client.waitForTransactionStatus(
+    hash,
+    PipelineStatusOptions(intervalMillis = 1_000, timeoutMillis = 60_000),
+).join()
+println(status)
+```
+
+Torii транзакцияны ҡабул иткәс, `submitTransaction` эше тамамлана. Транзакция `Applied` статусын алғас, `waitForTransactionStatus` эше тамамлана.
+
+Комиссия лимиты ҡултамғалы транзакцияға инә. Был миҫалда иң ҙур сумма ҡулдан билдәләнә. Уның урынына комиссияның теүәл күләменә ҡул ҡуйыу өсөн файҙалы мәғлүмәттәрҙе JSON рәүешендә тапшырып, `HttpClientTransport.quoteFees` ысулын саҡырығыҙ һәм ҡул ҡуйыр алдынан яуапта алынған `intent` ҡиммәтен файҙалы мәғлүмәттәргә индерегеҙ. SDK `TransactionPayload` объектын һеҙҙең өсөн ошо JSON формаһына әйләндермәй.
+
+`SetKeyValueInstruction` кеүек асыҡ инструкция кластары инструкцияны тасуирлай, әммә транзакцияға тапшырыу форматында кодланған инструкциялар кәрәк. Ебәрергә теләгән инструкцияғыҙ өсөн `TransferWirePayloadEncoder` кеүек кодлағыс ҡулланығыҙ.
+
+### Ваҡиғаларҙы ағым аша алыу {#stream-events}
+
+::: warning
+Туҡтатыу өсөн `stream.close()` ысулын саҡырығыҙ. Ағым реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Уны транзакцияны ебәрер алдынан асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
+:::
+
+```kotlin
+import org.hyperledger.iroha.sdk.client.stream.EventFields
+import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventListener
+
+val stream = client.newEventStreamClient().subscribe(
+    (EventFields.TX_HASH eq hash) and EventFields.TX_STATUS.isIn("Approved", "Rejected"),
+    object : ToriiEventListener {
+        override fun onEvent(event: ToriiEvent) {
+            if (event is ToriiEvent.Transaction) {
+                println("${event.hash} ${event.status} ${event.rejectionCode}")
+            }
+        }
+    },
+)
+```
+
+### Хаталарҙы эшкәртеү {#handle-errors}
+
+Асинхрон операция уңышһыҙ тамамланһа, `CompletionException` айырмалы осрағы барлыҡҡа килә. Уның `cause` ҡыры нимә булғанын күрһәтә:
+
+| Айырмалы осраҡ | Мәғәнәһе |
+| --- | --- |
+| `ToriiApiException` | Torii һорауҙы кире ҡаҡты. `status`, `code`, `message` һәм `rejectCode` ҡырҙарын уҡығыҙ. |
+| `ListQueryException` | Уҡыу һорауы яраҡһыҙ. SDK уны ебәрмәне. |
+| `TransactionStatusException` | Транзакция `Rejected` йәки `Expired` статусы менән тамамланды. |
+| `AmbiguousTransactionSubmissionException`, `TransactionTimeoutException` | Һөҙөмтә билдәһеҙ. `hashHex` ҡиммәтен тикшерегеҙ, яңы транзакция ебәрмәгеҙ. |
+
+## Kotlin һәм Java ярашлылығы {#kotlin-and-java-compatibility}
+
+Асыҡ API тәү сиратта Kotlin өсөн эшләнгән һәм JVM мөхитенән саҡырыусы кодҡа кәрәкле урындарҙа Java менән үҙ-ара эшләүҙе тәьмин итә. Java ҡушымталары шул уҡ артефакттарҙы ҡуллана, мәҫәлән, `Filter.field("asset").eq(id)` һәм `ListQuery.builder().filter(filter).limit(10).build()`. Android өсөн яңы интеграцияларҙы үрҙәге Kotlin артефакттарынан башларға кәрәк.
+
+Бөтә Kotlin модулдәрендә компиляция ваҡытында `-Xjdk-release=8` ярҙамында JDK 8 API менән ярашлылыҡ тәьмин ителә, ә йыйыу ҡоралдары үҙҙәре JDK 21 ҡуллана. SDK кодында JDK 9+ API ҡулланмағыҙ.
+
+## Йыйыу һәм һынау {#build-and-test}
+
+Төрлө платформаларҙа эшләгән JVM һынауҙарын эшләтеп ебәрегеҙ:
 
 ```bash
 cd kotlin
 ./gradlew :core-jvm:test --console=plain
 ```
 
-Android артефакттарҙы төҙөү:
+Был һынауҙарҙың ҡайһы берҙәре өсөн платформаға хас китапханаға юлды `IROHA_NATIVE_LIBRARY_PATH` үҙгәреүсәнендә күрһәтергә кәрәк.
+
+Android өсөн йыйғанда платформаға хас китапхана `arm64-v8a`, `armeabi-v7a` һәм `x86_64` архитектуралары өсөн компиляциялана. Маҡсатлы платформалар өсөн Rust компоненттарын, `cargo-ndk` һәм Android NDK 30.0.16248370 урынлаштырығыҙ, шунан түбәндәге үҙгәреүсәндәргә ҡиммәт бирегеҙ:
+
+```bash
+rustup target add --toolchain 1.99.1 \
+  aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk --version 4.1.2 --locked
+
+export ANDROID_NDK_HOME=/absolute/path/to/android-ndk/30.0.16248370
+export MOBILE_SDK_ANDROID_ARTIFACT_DIR=/absolute/path/outside/the/repository
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY='<authority>'
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+mkdir -p "$MOBILE_SDK_ANDROID_ARTIFACT_DIR"
+```
+
+Һуңғы ике ҡиммәт ҡушымта ҡабул иткән Kagemusha янсығы файлдарына кем ҡул ҡуйыуын билдәләй. Улар — вәкәләтле яҡтың исеме һәм уның бәләкәй хәрефтәр ҡулланып ун алтылы иҫәп системаһында 64 цифр менән яҙылған асыҡ Ed25519 асҡысы. Android өсөн платформаға хас кодты һәр йыйғанда, хатта янсыҡһыҙ ҡушымта өсөн дә, ике ҡиммәт тә мотлаҡ. Үҙ ҡушымтағыҙ өсөн `application-release-v1` исемен ҡулланығыҙ.
+
+Android артефакттарын йыйығыҙ:
 
 ```bash
 ./gradlew :client-android:assembleRelease \
-  :offline-wallet-android:assembleRelease --quiet
+  :kagemusha-wallet-android:assembleRelease --quiet
 ```
 
-## Хәҙерге яҡтыртыу {#current-coverage}
+## Әлеге мөмкинлектәр {#current-coverage}
 
-Kotlin SDK үҙ эсенә:
+Kotlin SDK составына түбәндәгеләр инә:
 
-- Norito кодлау һәм декодлау
-- Канон иҫәбенә һәм актив адрестары менән идара итеү
-- транзакция төҙөү, ҡул ҡуйыу һәм офлайн конверттар
-- Torii HTTP, WebSocket һәм SSE клиенттары
-- Күп ҡултамғалар, яҙылыу, SoraFS, Nexus һәм Connect моделе
-- Android клавиатура һәм ҡоролмалар телеметрияһы интеграциялары
-- Android офлайн QR, Яҡын һәм NFC транспорты
+- Norito форматында кодлау һәм декодлау
+- аккаунттарҙың һәм активтарҙың каноник адрестарын эшкәртеү
+- транзакциялар төҙөү, уларға ҡул ҡуйыу һәм офлайн конверттар
+- Torii өсөн HTTP, WebSocket һәм SSE клиенттары
+- күп ҡултамға, яҙылыу, SoraFS, Nexus һәм Connect моделдәре
+- Android асҡыстар һаҡлағысы һәм ҡоролма телеметрияһы менән интеграция
+- QR, Nearby һәм NFC аша офлайн тапшырыу саралары, шул иҫәптән Nearby һәм NFC өсөн Android адаптерҙары
+- Kagemusha янсығының хәбәрҙәре һәм теркәлеү яҙмалары
+- Kaigi аша шылтыратыу инструкциялары, [Kaigi авторизацияһы](/ba/guide/tutorials/kaigi.md) бүлеген ҡарағыҙ
 
-[Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/kotlin/README.md) өсөн модуль-специфик APIs һәм аныҡ төҙөү командалары ҡарағыҙ.
+Һәр модулгә хас API һәм теүәл йыйыу командаларын [Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/kotlin/README.md) файлында ҡарағыҙ.

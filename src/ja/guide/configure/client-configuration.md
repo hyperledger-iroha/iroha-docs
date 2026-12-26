@@ -1,51 +1,61 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # クライアント設定 {#client-configuration}
 
-Iroha、CLI、および SDK のクライアントは TOML 構成を使用します。リポジトリは`defaults/client.toml`で現在のデフォルトを提供します。生成されたローカルネットワークも、自分の出力ディレクトリに一致する`client.toml`を書き込みます。
+Iroha の CLI と SDK のクライアントは、TOML 設定を使います。リポジトリには、現在の既定の設定が `defaults/client.toml` として含まれています。生成されたローカルネットワークも、対応する `client.toml` を出力ディレクトリに書き込みます。
 
-::: details クライアント構成テンプレート
+::: details クライアント設定のテンプレート
 
 <<< @/snippets/client.template.toml
 
 :::
 
-## コアフィールド {#core-fields}
+## クライアント構成を構築する {#build-a-client-configuration}
 
-最小限で、クライアント設定はチェーン、Torii API エンドポイント、および署名アカウントを識別します:
+ネットワークを選択し、開始テンプレートをダウンロードします。自分のマシンのプレースホルダーを置き換えます。チェーンとネットワークの識別子をオペレーターに確認してください。秘密キーは別のファイルに保存してください。
+
+<ClientTemplate />
+
+## 基本フィールド {#core-fields}
+
+クライアント設定では、少なくとも、チェーン、ネットワーク、Torii エンドポイント、署名するアカウントを指定します：
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain`は、送信された取引が属するチェーンを選択します。
-- `torii_url` がネットワークピア Torii HTTP API を指しています。
-- `[account].domain` は CLI のショートカットおよびアドレスセレクタのエンコーディングに使用されます。標準的な `AccountId` 自体にはドメインはありません。
-- `[account].public_key` と `[account].private_key` が取引に署名します。
+- `chain` は、送信するトランザクションが属するチェーンを選択します。
+- `network_id_file` には、Kagami が署名済みジェネシスの隣に書き込む `genesis.expected_hash` ファイルを指定します。ファイル自体に値を書き込むには、`network_id = "hash:..."` を使います。この 2 つのうち、必ずどちらか一方だけを設定してください。ネットワーク ID はジェネシスブロックから得られるため、チェーン ID が同じ 2 つのネットワークを区別できます。
+- `torii_url` は、ピアの Torii HTTP API を指します。
+- `[account].chain_discriminant` では、[I105 アカウントアドレス](/ja/reference/i105.md)のネットワークプレフィックスを選択します。公開 SORA ネットワークの場合は、代わりに `profile = "taira"` または `profile = "minamoto"` と記述できます。
+- `[account].public_key` とその秘密鍵で、トランザクションに署名します。`private_key_file` と `private_key` のうち、必ずどちらか一方だけを設定してください。鍵ファイルは、所有者だけが読み取れる通常のファイルでなければなりません。
 
-アカウントはすでにオンチェーン上に存在している必要があります。デフォルトのローカルネットワークでは、これはバンドルされたブロックチェーンジェネシス技術マニフェストによって処理されます。
+不明なキーは拒否されます。アカウント ID にはドメインがないため、`[account]` に `domain` フィールドはありません。
+
+アカウントは、すでにオンチェーンに存在していなければなりません。既定のローカルネットワークでは、付属のジェネシスマニフェストがこれを処理します。
 
 ::: info 大文字と小文字の区別
 
-Iroha の名前は、正規パースの後、大文字と小文字が区別されます。例えば、`wonderland.universal`、`Wonderland.universal`、および `looking_glass.universal` はそれぞれ異なるドメインリテラルです。
+Iroha の名前は、正規の解析の後では大文字と小文字が区別されます。たとえば、`wonderland.universal`、`Wonderland.universal`、`looking_glass.universal` は、それぞれ異なるドメインリテラルです。
 
 :::
 
 ## ベーシック認証 {#basic-authentication}
 
-オプションの`[basic_auth]`セクションは、クライアントリクエストに HTTP`Authorization`ヘッダーを追加します。Iroha ネットワークピアはこれらの資格情報を直接解釈しません；Torii がNginxのようなリバースプロキシの背後にある場合に使用してください。
+任意の `[basic_auth]` セクションを使うと、クライアントのリクエストに HTTP `Authorization` ヘッダーが追加されます。Iroha のピアは、これらの認証情報を直接解釈しません。Torii が Nginx などのリバースプロキシの背後にある場合に使ってください。
 
 ```toml
 [basic_auth]
@@ -53,9 +63,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## 取引設定 {#transaction-settings}
+## トランザクションの設定 {#transaction-settings}
 
-トランザクションの動作は、`[transaction]` セクションで構成されます。
+トランザクションの動作は、`[transaction]` セクションで設定します：
 
 ```toml
 [transaction]
@@ -64,31 +74,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` はトランザクションの寿命（ミリ秒単位）です。
-- `status_timeout_ms` はクライアントがトランザクションのステータスを待つ時間を制御します。
-- `nonce = true` は、クライアントに暗号化ノンス値を含めるよう依頼し、同じ取引が繰り返されても異なる暗号ハッシュが生成されるようにします。
+- `time_to_live_ms` は、トランザクションの有効期間（ミリ秒）です。
+- `status_timeout_ms` は、クライアントがトランザクションのステータスを待つ時間を制御します。
+- `nonce = true` を指定すると、クライアントがナンスを含めるため、同じトランザクションを繰り返しても異なるハッシュが生成されます。
 
-## キュー設定を接続 {#connect-queue-settings}
+表示されている値は既定値です。`time_to_live_ms` は 1000 以上でなければならず、`status_timeout_ms` を `time_to_live_ms` より長くすることはできません。
 
-現在の Iroha クライアントは、ローカルキューの状態のためにオプションの `[connect]` セクションも使用できます:
+設定には、トランザクション手数料を誰が支払うかは記載されません。CLI では、トランザクションを送信するコマンドごとに、`--fee-payer authority` などで支払者を選びます。
+
+## 環境変数による上書き {#environment-overrides}
+
+SDK と CLI は、次の変数を読み取ります。設定されている変数は、ファイルより優先されます：
+
+| 変数 | フィールド |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect キューの設定 {#connect-queue-settings}
+
+`iroha` CLI は、ローカルのキュー状態に関する、任意の `[connect]` セクションも読み取ります：
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-ワークフローに耐久性のあるクライアント側キューのストレージが必要なときにこれを使用します。
+CLI は、このディレクトリを使って、[Iroha Connect](/ja/cookbook/wallet-connect.md) のキュー診断を確認し、エクスポートします。既定は `~/.iroha/connect` です。このセクションは CLI 専用です。同じファイルを Rust SDK で読み込むプログラムは、先にこのセクションを取り除く必要があります。
 
-## 構成の生成 {#generating-configurations}
+## 設定を生成する {#generating-configurations}
 
-使い捨てのローカルネットワークには、Kagami を使用することを推奨します。なぜなら、それは一致する Iroha 3 の設定、ブロックチェーンジェネシス、スクリプト、そして README を書き込むからです。
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-CLI と一緒に生成された`./localnet/client.toml`を使用してください：
+使い捨てのローカルネットワークでは、Kagami を推奨します。互いに一致する Iroha 3 の設定、ジェネシス、スクリプト、README を書き出すためです：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+`bash ./localnet/start.sh` でピアを起動してから、生成された `./localnet/client.toml` を CLI で使います：
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+別々のマシンで構成するネットワークの場合は、`kagami network create` が運用者アカウント用の `client.toml` を書き込みます。[ネットワークのデプロイに使用する鍵](/ja/guide/configure/keys-for-network-deployment.md)を参照してください。

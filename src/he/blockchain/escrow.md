@@ -1,34 +1,33 @@
 ---
 translation_locale: he
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# נאמנות נכסים מובנית {#native-asset-escrow}
+# נאמנות מובנית לנכסים {#native-asset-escrow}
 
-נאמנות מובנית היא מנגנון משמורת לנכסים מספריים שמנוהל בידי ספר החשבונות. במקום לשלוח נכסים לחשבון שבבעלות יישום ולהסתמך על קוד היישום שיגן עליו, הוראות הנאמנות (ISIs) מעבירות את הערך לחשבון משמורת דטרמיניסטי של הפרוטוקול ומתעדות את מחזור חיי הנאמנות במצב העולם.
+נאמנות מובנית היא מנגנון משמורת לנכסים מספריים שמנוהל בידי ספר החשבונות. במקום לשלוח נכסים לחשבון שבבעלות היישום ולהסתמך על קוד היישום שיגן עליו, ISI של נאמנות מעבירות ערך לחשבון משמורת דטרמיניסטי של הפרוטוקול ורושמות את מחזור החיים של הנאמנות במצב העולם.
 
-השתמשו בנאמנות המובנית להסדרי שוק, לתיאום תשלומים מחוץ לשרשרת בסגנון Aitai, לנעילות לפי אבני דרך ולתהליכי נאמנות מוגנים שצריכים מצב מחזור חיים גלוי בספר החשבונות.
+השתמשו בנאמנות מובנית לסליקה בזירות מסחר, לתיאום תשלומים מחוץ לשרשרת בסגנון Aitai, לנעילות לפי אבני דרך ולתשלומים שמשתחררים כשחשבונות נקובים מצהירים שהתנאים מולאו. כל רשומה היא חלק ציבורי ממצב ספר החשבונות.
 
-## תפיסות {#concepts}
+## מושגים {#concepts}
 
-|הרעיון|תיאור |
+| מושג | תיאור |
 | --- | --- |
-|`EscrowId` |מזהה שבוחר המתקשר ועוטף גיבוב. עליו להיות ייחודי בכל רשומות הנאמנות השקופות והאנונימיות. |
-|`AssetEscrowRecord` |רשומת נאמנות או נעילה שקופה של נכס מספרי. |
-|`AnonymousAssetEscrowRecord` |רשומת נאמנות מוגנת הנשענת על nullifiers, התחייבויות וצרופות הוכחה. |
-|חשבון משמורת |חשבון פרוטוקול דטרמיניסטי הנגזר ממזהה השרשרת (ID), ממזהה הנאמנות (ID) ומהגדרת הנכס. |
-|גיבובי ראיות |גיבובי ראיות יכולים לזהות חשבוניות, פסקי דין, הודעות, מניפסטים של אחסון או ראיות אחרות מחוץ לשרשרת. מטען הראיה עצמו אינו נשמר ברשומת הנאמנות. |
+| `EscrowId` | מזהה שהצד הקורא בוחר ושעוטף ערך גיבוב. הוא חייב להיות ייחודי בין כל הנאמנויות והנעילות ברשת. |
+| `AssetEscrowRecord` | רשומה של נאמנות אחת או נעילה אחת. הסוג שלה הוא `Marketplace`, `Lock` או `Conditional`. |
+| חשבון משמורת | חשבון פרוטוקול דטרמיניסטי שנגזר ממזהה הרשת, ממזהה הנאמנות ומהגדרת הנכס. לאיש אין מפתח עבורו. |
+| ערכי גיבוב של ראיות | ערכי גיבוב של ראיות יכולים לזהות חשבוניות, פסקי דין, הודעות, מניפסטים של אחסון או ראיות אחרות מחוץ לשרשרת. מטען הראיות עצמו אינו נשמר ברשומת הנאמנות. |
 
-רשומות שקופות כוללות את המוכר, קונה אופציונלי, הגדרת הנכס, הסכום הכולל, חשבון המשמורת, מצב מחזור החיים, סוג ההתנהגות, הסכום שנותר, סמכות שחרור אופציונלית, חותמת זמן תפוגה אופציונלית, גיבובי ראיות, חותמות זמן ופרטי פתרון אופציונליים.
+הרשומות מכילות את המוכר, קונה אופציונלי, הגדרת הנכס, הסכום הכולל, חשבון המשמורת, סטטוס מחזור החיים, סוג ההתנהגות, הסכום שנותר, חשבון אופציונלי המוסמך לשחרור, חותמת זמן אופציונלית לתפוגה, ערכי גיבוב של ראיות, תנאים, חותמות זמן ופרטי הכרעה אופציונליים.
 
-סכומי נאמנות חייבים להיות כמויות חיוביות של נכס מספרי ולהתאים למפרט המספרי של הגדרת הנכס. כל עוד נאמנות או נעילה פעילות, העברות נכסים כלליות אינן יכולות לרוקן את חשבון המשמורת; היציאה מן המשמורת נעשית רק באמצעות ה־ISIs של הנאמנות המתוארות להלן.
+סכומי נאמנות חייבים להיות כמויות נכס מספריות חיוביות, ולהתאים למפרט המספרי של הגדרת הנכס. כל עוד נאמנות או נעילה פעילה, העברות נכסים כלליות אינן יכולות לרוקן את חשבון המשמורת; דרכי היציאה מהמשמורת הן ה-ISI של הנאמנות, המתוארות בהמשך. אי אפשר לבטל רישום של הגדרת נכס כל עוד נאמנות פעילה משתמשת בה.
 
-## נאמנות בשוק {#marketplace-escrow}
+## נאמנות לזירת מסחר {#marketplace-escrow}
 
-נאמנות בשוק מתאמת שחרור נכס בשרשרת עם תהליך תשלום או מסירה מחוץ לשרשרת.
+נאמנות לזירת מסחר מתאמת בין שחרור נכס בשרשרת לבין תהליך תשלום או אספקה מחוץ לשרשרת.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-|ISI |מי מגיש את זה?|השפעה |
+| ISI | מי שולח אותה | השפעה |
 | --- | --- | --- |
-|`OpenAssetEscrow` |מוכר |נועל את הנכס המספרי של המוכר במשמורת הפרוטוקול ויוצר רשומת שוק במצב `Open`. |
-|`AcceptAssetEscrow` |קונה |מתעד את הקונה ומעביר מ־`Open` ל־`Accepted`. המוכר אינו יכול לקבל את הנאמנות של עצמו. |
-|`MarkEscrowPaymentSent` |הקונה שהתקבל |מעביר מ־`Accepted` ל־`PaymentSent` לאחר שהקונה שולח את התשלום מחוץ לשרשרת. |
-|`ReleaseAssetEscrow` |מוכר |מעביר מ־`PaymentSent` ל־`Released` ומעביר לקונה את מלוא הסכום שהופקד בנאמנות. |
-|`CancelAssetEscrow` |מוכר |מעביר מ־`Open` או `Accepted` ל־`Cancelled` ומחזיר את הכספים למוכר לפני סימון התשלום. |
-|`OpenEscrowDispute` |המוכר או הקונה שהתקבל |מעביר מ־`Accepted` או `PaymentSent` ל־`Disputed` ומצרף גיבובי ראיות. |
-|`ResolveEscrowDispute` |חשבון בעל `CanResolveEscrowDispute` |מעביר מ־`Disputed` ל־`Resolved` ומחלק את הסכום בין הקונה למוכר. |
+| `OpenAssetEscrow` | המוכר | נועלת את הנכס המספרי של המוכר במשמורת הפרוטוקול ויוצרת רשומת זירת מסחר במצב `Open`. |
+| `AcceptAssetEscrow` | הקונה | רושמת את הקונה ומעבירה מ-`Open` ל-`Accepted`. המוכר אינו יכול לקבל את הנאמנות של עצמו. |
+| `MarkEscrowPaymentSent` | הקונה שהתקבל | מעבירה מ-`Accepted` ל-`PaymentSent` אחרי שהקונה שולח את התשלום מחוץ לשרשרת. |
+| `ReleaseAssetEscrow` | המוכר | מעבירה מ-`PaymentSent` ל-`Released` ומעבירה לקונה את מלוא הסכום שבנאמנות. |
+| `CancelAssetEscrow` | המוכר | מעבירה מ-`Open` או מ-`Accepted` ל-`Cancelled` ומחזירה את הסכום למוכר לפני שהתשלום סומן. |
+| `OpenEscrowDispute` | המוכר או הקונה שהתקבל | מעבירה מ-`Accepted` או מ-`PaymentSent` ל-`Disputed` ומוסיפה ערכי גיבוב של ראיות. |
+| `ResolveEscrowDispute` | חשבון עם `CanResolveEscrowDispute` | מעבירה מ-`Disputed` ל-`Resolved` ומחלקת את הסכום בין הקונה למוכר. |
 
-הסכומים בפתרון מחלוקת חייבים להיות לא־שליליים, והסכום `buyer_amount + seller_amount` חייב להיות שווה לסכום הנאמנות. מותר שאחד החלקים יהיה אפס, אך החלוקה כולה חייבת לכסות את היתרה הנעולה.
+הסכומים בהכרעת מחלוקת אינם יכולים להיות שליליים, ו-`buyer_amount + seller_amount` חייב להיות שווה לסכום הנאמנות. חלקים בערך אפס מותרים, אבל החלוקה כולה חייבת לכסות את היתרה הנעולה.
 
-### Rust דוגמה {#rust-example}
+### דוגמה ב-Rust {#rust-example}
 
-הדוגמה מניחה שחשבונות המוכר והקונה כבר קיימים, שהגדרת הנכס רשומה כמספרית ושיש למוכר יתרה מספקת.
+הדוגמה הזאת מניחה שחשבונות המוכר והקונה כבר קיימים, שהגדרת הנכס רשומה כמספרית ושלמוכר יש יתרה מספקת. כל חשבון משלם את עמלת העסקה שלו. `submit` חוזרת אחרי שהעסקה סופית.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
+כדי לקרוא את התוצאה, ראו [שאילתות ואירועים](#queries-and-events).
+
 ## נעילות נכסים כלליות {#generic-asset-locks}
 
-נעילות נכסים משתמשות באותו סוג של רשומת משמורת, אך אינן הצעות בין קונה למוכר. הן נועלות כספים עבור חשבון יעד, ויכולות לדרוש סמכות שחרור נפרדת למשיכת הכספים.
+נעילות נכסים משתמשות באותו סוג של רשומת משמורת, אבל הן אינן הצעות בין קונה למוכר. הן נועלות כספים עבור חשבון יעד, ויכולות לדרוש חשבון נפרד שמוסמך לשחרור כדי למשוך את הכספים.
 
-|ISI |מי מגיש את זה?|השפעה |
+| ISI | מי שולח אותה | השפעה |
 | --- | --- | --- |
-|`OpenAssetLock` |חשבון המקור |נועל סכום חיובי, מתעד את היעד כקונה ברשומה ומגדיר את המצב `Locked`. |
-|`DrawdownAssetLock` |סמכות השחרור, או היעד אם לא הוגדרה סמכות שחרור |מעביר חלק מן המשמורת שנותרה או את כולה אל היעד. |
-|`CancelAssetLock` |פותח הנעילה |מבטל נעילה פעילה ומחזיר את הסכום שנותר לפותח. |
-|`ExpireAssetLock` |כל סמכות עסקה לאחר המועד האחרון |מסיים נעילה שהערך `expires_at_ms` שלה נמצא בעבר ומחזיר את הסכום שנותר לפותח. |
+| `OpenAssetLock` | חשבון המקור | נועלת סכום חיובי, רושמת את היעד כקונה ברשומה וקובעת את הסטטוס ל-`Locked`. |
+| `DrawdownAssetLock` | החשבון המוסמך לשחרור, או היעד כשלא הוגדר חשבון כזה | מעבירה ליעד חלק מהמשמורת שנותרה או את כולה. |
+| `CancelAssetLock` | החשבון שיצר את הנעילה | מבטלת נעילה פעילה ומחזירה לאותו חשבון את הסכום שנותר. |
+| `ExpireAssetLock` | כל חשבון שחותם על עסקה אחרי המועד האחרון | מפקיעה נעילה כשזמן הבלוק מגיע ל-`expires_at_ms` ומחזירה את הסכום שנותר לחשבון שיצר את הנעילה. נעילה בלי `expires_at_ms` אינה יכולה לפקוע. |
 
-`DrawdownAssetLock` משאיר את הרשומה במצב `Locked` כל עוד נותר סכום כלשהו. כאשר הסכום שנותר מגיע לאפס, המצב הופך ל־`DrawnDown` והרשומה נסגרת.
+גם `DrawdownAssetLock` וגם `CancelAssetLock` נושאות את הסכום שנותר לפי ציפיית החותם. אם עסקה אחרת שינתה את הנעילה קודם, הסכומים שונים וההוראה נכשלת. לכן ניסיון חוזר אינו יכול לשלם פעמיים.
+
+`DrawdownAssetLock` משאירה את הרשומה במצב `Locked` כל עוד נותר סכום כלשהו. כשהסכום שנותר מגיע לאפס, הסטטוס הופך ל-`DrawnDown` והרשומה נסגרת.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python מספק כיום עזרים עיליים לנעילות נכסים כלליות: `open_asset_lock`, ‏`drawdown_asset_lock`, ‏`cancel_asset_lock` ו־`expire_asset_lock`. עבור נאמנות שוק ונאמנות אנונימית ב־Python, השתמשו ב־JSON קנוני של `InstructionBox` דרך נתיב המילוט ל־JSON של ה־SDK, או שלחו באמצעות SDK שמספק בוני נאמנות ייעודיים.
+לנעילה עם מועד אחרון, העבירו `Some(expires_at_ms)` כשאתם יוצרים אותה. אחרי הזמן הזה, כל חשבון יכול לשלוח `ExpireAssetLock::new(lock_id)`.
+
+## נאמנות מותנית {#conditional-escrow}
+
+נאמנות מותנית נועלת כספים עד שחשבונות נקובים, הנקראים מצהירים, מאשרים רשימה של תנאים. אף צד אינו צריך לשחרר את הכספים ידנית: ההצהרה התואמת האחרונה משלמת את הסכום כולו למוטב.
+
+| ISI | מי שולח אותה | השפעה |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | חשבון המקור | נועלת סכום חיובי ורושמת את המוטב, את התנאים ואת זמן התפוגה. הסטטוס הוא `Locked`. |
+| `AttestEscrowCondition` | המצהיר שהתנאי נוקב בשמו | רושמת ערך לתנאי הבא. התנאי האחרון משחרר את הסכום המלא למוטב וקובע `Released`. |
+| `ExpireConditionalEscrow` | כל חשבון שחותם על עסקה אחרי המועד האחרון | מחזירה את הסכום המלא לחשבון שיצר את הנאמנות וקובעת `Expired`. |
+
+<FlowScene name="conditionalEscrow">
+
+1. החשבון שיוצר את הנאמנות נועל את הכספים בחשבון משמורת שאיש אינו יכול לחתום בשמו.
+2. כל מצהיר מאשר את התנאי שלו, לפי הסדר.
+3. האישור האחרון משלם את הסכום כולו למוטב.
+4. אם המועד האחרון חולף קודם, כל אחד יכול להפעיל את ההחזר לחשבון שיצר את הנאמנות.
+
+</FlowScene>
+
+יש שני סוגי תנאים:
+
+- `Oracle` נוקב במצהיר אחד, במספר סידורי ובמבחן. המבחן הוא `Equals`, שמשווה ערך בוליאני, ערך טקסט או ערך כמות, או `QuantityAtMost`, שמקבל כמות עד למגבלה.
+- `Within` קובע חלון זמן, שנספר מהבלוק שבו נוצרה הנאמנות. בנאמנות יכול להיות לכל היותר אחד כזה.
+
+הכללים האלה חלים:
+
+- לנאמנות יש 1 עד 64 תנאים עם מזהים ייחודיים, ולפחות אחד מהם הוא `Oracle`. היא יכולה לשאת עד 64 ערכי גיבוב של ראיות.
+- המספרים הסידוריים מתחילים ב-1 ואין בהם פערים. המצהירים חייבים לפעול בסדר הזה.
+- הצהרה עם ערך שאינו עומד במבחן נדחית ואינה משנה דבר.
+- המועד האחרון הוא `expires_at_ms` או סוף החלון של `Within`, המוקדם מביניהם. הצהרות נדחות אחריו.
+- החשבון שיצר את הנאמנות אינו יכול לבטל או לשנות אותה.
+
+בדוגמה הזאת מחסן מאשר מסירה, ואז בודק מדווח על טמפרטורה של 8 מעלות לכל היותר:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+נאמנות מותנית יכולה להיות גם חלק אחד של סליקה אטומית. ראו [מכשירים פיננסיים](/he/blockchain/financial-instruments.md#settlement).
+
+## נעילות בשליטת חוזה {#contract-controlled-locks}
+
+חוזה חכם יכול להחזיק נעילה שרק החוזה יכול להזיז. המשלם חותם על קריאה לחוזה, והחוזה יוצר את הנעילה באותה עסקה. אחרי זה, לא המשלם ולא היעד יכולים למשוך מתוך הנעילה, לבטל אותה או להפקיע אותה ישירות: כל שינוי חייב לבוא מאותו חוזה פרוס.
+
+חוזי Kotodama משתמשים בפונקציות האלה:
+
+| פונקציה | השפעה |
+| --- | --- |
+| `ledger::asset_lock::open` | נועלת סכום תחת מפתח שהחוזה בוחר. |
+| `ledger::asset_lock::drawdown` | משלמת ליעד חלק מהסכום שנותר או את כולו. |
+| `ledger::asset_lock::cancel` | מחזירה למשלם את הסכום שנותר. |
+| `ledger::asset_lock::expire` | מחזירה את הסכום שנותר אחרי `expires_at_ms`. |
+
+`release_until_ms` קובע את הזמן האחרון שבו החוזה יכול לשלם. `cancel_not_before_ms` קובע את הזמן הראשון שבו הוא יכול לבטל. שניהם נקבעים כשהנעילה נוצרת ואינם משתנים. ה-ISI התואמות, כגון `OpenControlledAssetLockV1`, נדחות כשחשבון שולח אותן מחוץ לקריאה לחוזה.
 
 ## מחלוקות {#disputes}
 
-אפשר לפתוח מחלוקת על נאמנות שוק במצב `Accepted` או `PaymentSent`. רק המוכר הרשום או הקונה יכולים לפתוח אותה. פתרון המחלוקת דורש `CanResolveEscrowDispute`, בין שההרשאה הוענקה ישירות לחשבון הפועל ובין שהתקבלה בירושה מתפקיד.
+נאמנות לזירת מסחר יכולה להיכנס למחלוקת מ-`Accepted` או מ-`PaymentSent`. רק המוכר או הקונה הרשומים יכולים לפתוח את המחלוקת. ההכרעה דורשת `CanResolveEscrowDispute`, שהוענקה ישירות לחשבון המכריע או התקבלה דרך תפקיד.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## נאמנות אנונימית {#anonymous-escrow}
-
-נאמנות אנונימית משתמשת באותו מחזור חיים של נאמנות השוק, אך תנועות המימון והסגירה של הנכסים מוגנות. הרשומה הציבורית עדיין שומרת את המוכר, הקונה, המצב, גיבובי הראיות, חותמות הזמן ורשומות התנועה המקושרות להוכחות. סכומים ונמענים בתוך פתקים מוגנים מיוצגים באמצעות התחייבויות, nullifiers וצרופות הוכחה.
-
-|ISI שקוף |ISI אנונימי |
-| --- | --- |
-|`OpenAssetEscrow` |`OpenAnonymousAssetEscrow` |
-|`AcceptAssetEscrow` |`AcceptAnonymousAssetEscrow` |
-|`MarkEscrowPaymentSent` |`MarkAnonymousEscrowPaymentSent` |
-|`ReleaseAssetEscrow` |`ReleaseAnonymousAssetEscrow` |
-|`CancelAssetEscrow` |`CancelAnonymousAssetEscrow` |
-|`OpenEscrowDispute` |`OpenAnonymousEscrowDispute` |
-|`ResolveEscrowDispute` |`ResolveAnonymousEscrowDispute` |
-
-כלי הארנק או כלי ההוכחה חייבים לבנות את צרופת ההוכחה ואת הקלטים הציבוריים. פתיחה יוצרת התחייבות נאמנות אחת. שחרור, ביטול ופתרון מחלוקת אנונימית חייבים לצרוך בדיוק התחייבות נאמנות אחת וליצור את התחייבויות הפלט לקונה, למוכר או לחלוקה, לפי דרישת הפעולה.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-למודל העסקאות המוגנות שבבסיס המנגנון, ראו [עסקאות אנונימיות](/he/blockchain/anonymous-transactions.md).
+## שימוש ב-SDK {#sdk-usage}
 
-## שימוש בערכות SDK {#sdk-usage}
+ה-SDK מכסים חלקים שונים של הנאמנות המובנית. ל-Rust יש מודל הנתונים המלא עם הטיפוסים.
 
-התמיכה בנאמנות נחשפת באופן שונה בין ה־SDKs. ל־Rust יש את מודל הנתונים הקנוני בעל הטיפוסים המוגדרים. Python מספקת כיום עזרים לנעילות נכסים כלליות. JavaScript ו־TypeScript משתמשות בקריאות המארח לנאמנות של Kotodama. ‏Kotlin/JVM ו־Swift מספקות בונים בעלי טיפוס מוגדר למטעני נאמנות בשוק ולנאמנות אנונימית.
-
-|SDK |השתמשו על פני השטח הזה.|טווח|
+| SDK | הממשק לשימוש | היקף |
 | --- | --- | --- |
-| [Rust](#rust-sdk) |`iroha::data_model::isi::escrow` |נאמנות שוק, נעילות כלליות, נאמנות אנונימית, שאילתות ואירועים. |
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, ועזרי הלקוח `*_and_wait` |נעילות נכסים כלליות. עזרי marketplace ו־escrow אנונימי עדיין אינם שיטות Python מובנות. |
-| [JavaScript / TypeScript ](#javascript-and-typescript-kotodama) |`compileKotodamaProgram` מ- `@iroha/iroha-js/kotodama-compiler` |קריאות מארח אסקרו בתוך Kotodama חוזים. |
-| [Kotlin / JVM ](#kotlin-and-jvm) |מחלקות `InstructionTemplate` ב־`org.hyperledger.iroha.sdk.core.model.instructions` |תבניות של הוראות מותאמות לנאמנות שוק ולנאמנות אנונימית. |
-| [Swift / iOS](#swift-and-ios) |הבונים `NativeEscrowInstructionBuilders` ועזרי `IrohaSDK.build*Escrow*` |מטעני הוראות Norito JSON לנאמנות שוק ולנאמנות אנונימית. |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | כל ההוראות, השאילתות והאירועים של נאמנות ונעילה. |
+| [Python](#python-asset-locks) | השיטות של `TransactionDraft` וכלי העזר `*_and_wait` של הלקוח | נעילות נכסים כלליות ונאמנות מותנית, וכן שאילתות רשומות. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | הפונקציות `build*Instruction`, ו-`compileKotodamaProgram` מתוך `@iroha/iroha-js/kotodama-compiler` | נאמנות מותנית, ביטול נעילת נכס וקריאות נאמנות בתוך חוזי Kotodama. |
+| [Kotlin / JVM](#kotlin-and-jvm) | המחלקות `InstructionTemplate` ב-`org.hyperledger.iroha.sdk.core.model.instructions` | נאמנות לזירת מסחר. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` וכלי העזר `IrohaSDK.build*Escrow*` | נאמנות לזירת מסחר וביטול נעילת נכס. |
 
-הדוגמאות הבאות מתמקדות בבניית ההוראות. מימון חשבונות, ניהול חתימות ושליחת עסקאות נעשים בתהליך הרגיל של כל ערכת SDK.
+הדוגמאות שלהלן מתמקדות בבניית ההוראות. הפקדת הכספים בחשבון, ניהול החתימות ושליחת העסקה נעשים בתהליך הרגיל של כל SDK.
 
 ### Rust SDK {#rust-sdk}
 
-השתמשו ב־Rust SDK כאשר אתם צריכים כיסוי מובנה מלא או תמיכה בשאילתות ובאירועים. הדוגמאות לעיל מציגות שחרור של נאמנות שוק, משיכה מנעילה כללית, פתרון מחלוקת ובניית נאמנות אנונימית באמצעות `iroha::data_model::isi::escrow`.
+השתמשו ב-SDK של Rust כשאתם זקוקים לכיסוי מלא של היכולות המובנות או לתמיכה בשאילתות ובאירועים. הדוגמאות שלמעלה מראות שחרור בזירת מסחר, משיכה מנעילה כללית, שחרור מותנה והכרעה במחלוקת באמצעות `iroha::data_model::isi::escrow`.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### נעילות נכסים ב־Python {#python-asset-locks}
+`FindAssetEscrowById` מחייבת את ההרשאה `CanReadAllLedgerData`. מוכר או קונה שאין לו ההרשאה יכול להשתמש ב-`FindAssetEscrowsBySeller` או ב-`FindAssetEscrowsByBuyer` לרשומות שלו עצמו.
 
-Python SDK מספקת עזרים ייעודיים לנעילות נכסים כלליות. השתמשו בהם לתשלומים לפי אבני דרך, למשיכות בידי סמכות שחרור, לביטול בידי פותח הנעילה ולהחזרים בעת תפוגה.
+### נעילות נכסים ב-Python {#python-asset-locks}
+
+ה-SDK של Python כולל כלי עזר מלאים לנעילות נכסים כלליות. השתמשו בהם לתשלומים לפי אבני דרך, למשיכות בידי החשבון המוסמך לשחרור, לביטול בידי החשבון שיצר את הנעילה ולהחזרים אחרי תפוגה. תצורת הלקוח בוחרת את הרשת, ו-`fee_payment` קובע מי משלם את העמלה.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-בנעילה בין שני צדדים, השמיטו את `release_authority`; לאחר מכן חשבון היעד יוכל לשלוח `drawdown_asset_lock`.
+לנעילה בין שני צדדים, השמיטו את `release_authority`; חשבון היעד יכול אז לשלוח `drawdown_asset_lock`. אם אתם משמיטים את `expected_remaining_amount` במשיכה, הלקוח קורא קודם את הרשומה ומשתמש בערך הנוכחי שלה. `cancel_asset_lock_and_wait` תמיד מחייבת את הארגומנט הזה.
 
-### JavaScript ו TypeScript Kotodama {#javascript-and-typescript-kotodama}
+לנאמנות מותנית, השתמשו ב-`open_conditional_escrow_and_wait`, ב-`attest_escrow_condition_and_wait` וב-`expire_conditional_escrow_and_wait`. בנו את התנאים באמצעות `OracleCondition` ו-`DeadlineCondition` מתוך `iroha_python.settlement`.
 
-JavaScript SDK אינה מספקת כיום בוני עסקאות ישירים לנאמנות מובנית. ביישומי JavaScript או TypeScript שפורסים חוזי Kotodama, הידרו את קריאות המארח לנאמנות באמצעות המהדר של Kotodama.
+### Kotodama ב-JavaScript וב-TypeScript {#javascript-and-typescript-kotodama}
 
-קריאות המארח לנאמנות מובנית דורשות רמזי גישה מפורשים, מפני שהמהדר אינו יכול להסיק קבוצות גישה מצומצמות יותר ל־ISIs אטומות של נאמנות. השתמשו ברמזי wildcard בנקודות כניסה מיוצאות שקוראות לפונקציות המובנות `escrow_*`.
+ה-SDK של JavaScript בונה ישירות הוראות של נאמנות מותנית:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` בונה את ההחזר שאחרי המועד האחרון, ו-`buildCancelAssetLockInstruction` מבטלת נעילת נכס כללית.
+
+לנאמנות לזירת מסחר, הדרו חוזה Kotodama שקורא ל-`ledger::escrow`:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-למחלוקות השתמשו ב־`escrow_open_dispute(offer, evidence)` וב־`escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. קריאות המארח לנאמנות אנונימית מקבלות בתים של מטען בקשה מסוג Norito, לדוגמה `anonymous_escrow_open_offer(request)`.
+הפונקציות האחרות הן `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` ו-`resolve_dispute`. [הדוגמה לנאמנות מובנית](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) מכסה את כל מחזור החיים בזירת מסחר.
 
-### Kotlin ו JVM {#kotlin-and-jvm}
+### Kotlin ו-JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK מייצגת נאמנות מובנית כתבניות של הוראות מותאמות. כל תבנית מאמתת את שדות החובה וחושפת את מפת הארגומנטים הקנונית שבה משתמש בונה העסקאות.
+ה-SDK של Kotlin/JVM מייצג נאמנות מובנית כתבניות של הוראות מותאמות. כל תבנית מאמתת את שדות החובה וחושפת את מפת הארגומנטים הקנונית שבונה העסקאות משתמש בה.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-התבניות האנונימיות הזמינות הן `OpenAnonymousAssetEscrowInstruction`, ‏`AcceptAnonymousAssetEscrowInstruction`, ‏`MarkAnonymousEscrowPaymentSentInstruction`, ‏`ReleaseAnonymousAssetEscrowInstruction`, ‏`CancelAnonymousAssetEscrowInstruction`, ‏`OpenAnonymousEscrowDisputeInstruction` ו־`ResolveAnonymousEscrowDisputeInstruction`. קוד Java ב־Android יכול להשתמש בבוני `NativeEscrowInstructions.*` המתאימים מן הארטיפקט של Android.
+צד קורא שכתוב ב-Java ל-Android יכול להשתמש בפונקציות הבנייה התואמות `NativeEscrowInstructions.*` מתוך הארטיפקט של Android.
 
 ### Swift ו-iOS {#swift-and-ios}
 
-Swift SDK בונה הוראות נאמנות כמטעני Norito JSON. השתמשו ישירות ב־`NativeEscrowInstructionBuilders`, או קראו לעזר המקביל `IrohaSDK.build*Escrow*` כאשר היישום כבר מחזיק מופע `IrohaSDK`.
+ה-SDK של Swift בונה הוראות נאמנות כמטעני JSON של Norito. השתמשו ב-`NativeEscrowInstructionBuilders` ישירות, או קראו לפונקציית העזר המקבילה `IrohaSDK.build*Escrow*` כשהיישום שלכם כבר מחזיק מופע של `IrohaSDK`.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-בוני Swift האנונימיים מקבלים רשימות nullifiers, רשימות של התחייבויות פלט, מילון הוכחה וערכי `rootHint` אופציונליים. אסימון ההרשאה לפתרון מחלוקת זמין בשם `NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock` מבטלת נעילת נכס כללית. אסימון ההרשאה של מכריע המחלוקות זמין בשם `NativeEscrowPermissions.canResolveEscrowDispute`.
 
 ## שאילתות ואירועים {#queries-and-events}
 
-השתמשו בשאילתות הנאמנות לדפי מצב, למשימות התאמה ולכלי תמיכה:
+השתמשו בשאילתות נאמנות לדפי סטטוס, למשימות התאמה ולכלי תמיכה:
 
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindAssetEscrowById` |קוראת נאמנות שקופה או נעילה אחת לפי `EscrowId`. |
-|`FindAssetEscrows` |מציגה רשומות נאמנות ונעילה שקופות. |
-|`FindAssetEscrowsBySeller` |מציגה רשומות שפתח מוכר או פותח נעילה. |
-|`FindAssetEscrowsByBuyer` |מציגה נאמנויות שוק שקונה קיבל או נעילות המיועדות ליעד. |
-|`FindAssetEscrowsByStatus` |מציגה רשומות לפי `AssetEscrowStatus`. |
-|`FindAnonymousAssetEscrowById` |קוראת נאמנות אנונימית אחת לפי `EscrowId`. |
-|`FindAnonymousAssetEscrows*` |מציגה נאמנויות אנונימיות לפי כל הרשומות, המוכר, הקונה או המצב. |
+| שאילתה | מטרה | מי יכול להריץ אותה |
+| --- | --- | --- |
+| `FindAssetEscrowById` | קריאת נאמנות או נעילה אחת לפי `EscrowId`. | מחזיק ב-`CanReadAllLedgerData` |
+| `FindAssetEscrows` | רשימה של רשומות נאמנות ונעילה. | מחזיק ב-`CanReadAllLedgerData` |
+| `FindAssetEscrowsByStatus` | רשימה של רשומות לפי `AssetEscrowStatus`. | מחזיק ב-`CanReadAllLedgerData` |
+| `FindAssetEscrowsBySeller` | רשימה של רשומות שפתח מוכר או החשבון שיצר נעילה. | אותו מוכר |
+| `FindAssetEscrowsByBuyer` | רשימה של נאמנויות בזירת מסחר שקונה קיבל, או של נעילות ונאמנויות מותנות שמשלמות ליעד. | אותו קונה |
+| `FindAssetEscrowsByAssetDefinitionV1` | רשימה של כל הנאמנויות שמחזיקות הגדרת נכס אחת. | בעל הגדרת הנכס |
 
-`EscrowEventFilter` יכול להירשם לאירועי נאמנות מובנית שקופה ולנעילות לפי מזהה נאמנות (ID), מוכר, קונה, מצב ומסכת קבוצת אירועים. משפחת האירועים כוללת `Opened`, ‏`Accepted`, ‏`PaymentSent`, ‏`Released`, ‏`Cancelled`, ‏`Expired`, ‏`Disputed` ו־`Resolved`. רשומות נאמנות אנונימיות נבדקות באמצעות שאילתות הנאמנות האנונימית.
+לפני השאילתה הראשונה של `FindAssetEscrowsByAssetDefinitionV1`, הבעלים שולח `InitializeAssetEscrowReadScopeV1` פעם אחת עבור אותה הגדרת נכס.
 
-## הערות הפעילות {#operational-notes}
+`EscrowEventFilter` יכול להירשם לאירועי נאמנות ונעילה לפי מזהה נאמנות, מוכר, קונה, סטטוס ומסכת קבוצות אירועים. משפחת האירועים כוללת את `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` ו-`Resolved`. משיכה מנעילה פולטת `Released`.
 
-- שמרו חשבוניות גדולות, יומני שיחות, פסקי דין או חבילות ביקורת מחוץ לרשומת הנאמנות, וצרפו את הגיבובים שלהם כראיות.
-- גזרו `EscrowId` באופן יציב ביישומים, כדי שניסיונות חוזרים לא ייצרו נאמנויות כפולות לאותה הצעה.
-- העניקו `CanResolveEscrowDispute` רק לחשבונות או לתפקידים שמפעילים את תהליך המחלוקת.
-- התייחסו לאימות תשלום מחוץ לשרשרת כמדיניות יישום. Iroha מתעד משמורת ומעברי מחזור חיים; הוא אינו מאמת בעצמו מסילות תשלום fiat או חיצוניות.
+## הערות תפעול {#operational-notes}
+
+- אחסנו חשבוניות גדולות, יומני צ'אט, פסקי דין או חבילות ביקורת מחוץ לרשומת הנאמנות, וצרפו את ערכי הגיבוב שלהם כראיות.
+- השתמשו ביישומים בגזירה יציבה של `EscrowId`, כדי שניסיונות חוזרים לא יוכלו ליצור נאמנויות כפולות לאותה הצעה.
+- העניקו `CanResolveEscrowDispute` רק לחשבונות או לתפקידים שמפעילים את תהליך המחלוקות.
+- התייחסו לאימות של תשלום מחוץ לשרשרת כאל מדיניות של היישום. Iroha רושמת משמורת ומעברים במחזור החיים; היא אינה מאמתת בעצמה כסף פיאט או מערכות תשלום חיצוניות.

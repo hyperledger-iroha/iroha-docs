@@ -1,70 +1,185 @@
 ---
 translation_locale: ka
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
   text: "დოკუმენტაცია"
-  tagline: "დეტერმინისტური Blockchain პლატფორმა SORA Nexus, SDKs და ოპერატორის სამუშაო პროცესებისთვის"
+  tagline: "გაიგეთ, როგორ მუშაობს რეესტრი, გაუშვით საკუთარი ქსელი და შექმენით აპლიკაციები SORA Nexus-ზე"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 ლოგო"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "Hyperledger Iroha 3-ის ლოგო"
+  actions:
+    - theme: brand
+      text: "დაწყება"
+      link: /ka/get-started/
+    - theme: alt
+      text: "ნახეთ, როგორ მუშაობს"
+      link: /ka/blockchain/iroha-explained
+
+journey:
+  title: "ხელმოწერიდან საბოლოო მდგომარეობამდე"
+  details: "რეესტრის ყოველი ცვლილება ერთსა და იმავე გზას გადის. მიჰყევით ერთ ტრანზაქციას ქსელში ან აირჩიეთ ნაბიჯი, რომ ახლოდან დაათვალიეროთ."
+  steps:
+    - title: "კლიენტი ხელს აწერს ტრანზაქციას და უგზავნის მას Torii-ს — კვანძის ქსელურ კარიბჭეს."
+    - title: "Torii ამოწმებს ხელმოწერას, ქსელსა და ლიმიტებს, შემდეგ კი ტრანზაქციას რიგში აყენებს."
+    - title: "Sumeragi-ს ლიდერი რიგიდან იღებს ტრანზაქციებს და ვალიდატორების კომიტეტს მომდევნო ბლოკს სთავაზობს."
+    - title: "ვალიდატორები ასრულებენ ბლოკს, აძლევენ ხმას და აფიქსირებენ მას. გლობალური მდგომარეობა იცვლება, Kura კი ბლოკს ინახავს."
+    - title: "მოვლენები კლიენტს ატყობინებს დაფიქსირებულ შედეგს და ისიც იგებს, რომ მისი ტრანზაქცია საბოლოოა."
+
+capabilities:
+  title: "Iroha-ს შესაძლებლობები"
+  details: "პლატფორმის ყველა მიმართულება და გვერდი, რომელიც მას ხსნის."
+  groups:
+    - crest: sumeragi
+      title: "კონსენსუსი და მასშტაბირება"
+      items:
+        - title: "Sumeragi კონსენსუსი"
+          link: /ka/blockchain/consensus
+        - title: "ზოლები და მონაცემთა სივრცეები"
+          link: /ka/blockchain/lanes-and-dataspaces
+        - title: "ვალიდატორები და სტეიკინგი"
+          link: /ka/blockchain/staking
+        - title: "გლობალური მდგომარეობა და ბლოკების შენახვა"
+          link: /ka/blockchain/world
+    - crest: asset
+      title: "აქტივები და ჩანაწერები"
+      items:
+        - title: "აქტივები"
+          link: /ka/blockchain/assets
+        - title: "NFT-ები"
+          link: /ka/blockchain/nfts
+        - title: "რეალური სამყაროს აქტივები"
+          link: /ka/blockchain/rwas
+        - title: "ფინანსური ინსტრუმენტები"
+          link: /ka/blockchain/financial-instruments
+    - crest: account
+      title: "ანგარიშები და წვდომა"
+      items:
+        - title: "ანგარიშები და ფსევდონიმები"
+          link: /ka/blockchain/accounts
+        - title: "დომენები"
+          link: /ka/blockchain/domains
+        - title: "უფლებები და როლები"
+          link: /ka/blockchain/permissions
+        - title: "მრავალხელმოწერიანი ანგარიშები"
+          link: /ka/cookbook/multisig
+    - crest: ivm
+      title: "კონტრაქტები და ავტომატიზაცია"
+      items:
+        - title: "სმარტ-კონტრაქტები"
+          link: /ka/blockchain/smart-contracts
+        - title: "ტრიგერები"
+          link: /ka/blockchain/triggers
+        - title: "მოვლენები"
+          link: /ka/blockchain/events
+        - title: "Musubi პაკეტები"
+          link: /ka/guide/tutorials/musubi
+    - crest: bank
+      title: "გადახდები და ანგარიშსწორება"
+      items:
+        - title: "გადახდები"
+          link: /ka/blockchain/payments
+        - title: "ჩაშენებული ესქროუ"
+          link: /ka/blockchain/escrow
+        - title: "ანგარიშსწორება მონაცემთა სივრცეებს შორის"
+          link: /ka/get-started/atomic-private-settlement
+        - title: "სპონსორის მიერ დაფარული საკომისიოები"
+          link: /ka/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "კონფიდენციალურობა და მტკიცებულებები"
+      items:
+        - title: "ანონიმური ტრანზაქციები"
+          link: /ka/blockchain/anonymous-transactions
+        - title: "კონფიდენციალური იდენტიფიკატორები"
+          link: /ka/blockchain/ram-lfe
+        - title: "FastPQ შესრულების მტკიცებულებები"
+          link: /ka/blockchain/fastpq
+    - crest: parliament
+      title: "მმართველობა და ექსპლუატაცია"
+      items:
+        - title: "პარლამენტი და განახლება ქსელის გაუჩერებლად"
+          link: /ka/blockchain/governance
+        - title: "ქსელის შექმნა და გაშვება"
+          link: /ka/guide/configure/peer-management
+        - title: "კონფიგურაცია"
+          link: /ka/guide/configure/overview
+        - title: "მეტრიკები"
+          link: /ka/guide/advanced/metrics
+    - crest: bridge
+      title: "Nexus-ის სერვისები"
+      items:
+        - title: "ღრუბელი, საცავი და სტრიმინგი"
+          link: /ka/blockchain/sora-nexus-services
+        - title: "ხიდები სხვა ბლოკჩეინებთან"
+          link: /ka/blockchain/interoperability
+        - title: "Kaigi ზარები"
+          link: /ka/guide/tutorials/kaigi
+        - title: "საფულეების დაკავშირება"
+          link: /ka/cookbook/wallet-connect
+    - crest: norito
+      title: "დეველოპერის ინსტრუმენტები"
+      items:
+        - title: "SDK-ები ექვსი პლატფორმისთვის"
+          link: /ka/guide/tutorials/
+        - title: "Torii API"
+          link: /ka/reference/torii-endpoints
+        - title: "Norito მონაცემთა ფორმატი"
+          link: /ka/reference/norito
+        - title: "ბრძანების სტრიქონის კლიენტი"
+          link: /ka/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "Iroha 3 / SORA Nexus-ზე დამყარება"
-  details: "დაიწყეთ Taira ტესტნეტზე, შეისწავლეთ მიმდინარე ტრანზაქციული ნაკადი და გამოიყენეთ ორიენტირებული რეცეპტები წარმოებისათვის მზად პროგრამების შესაქმნელად."
+  title: "აპლიკაციების შექმნა Iroha 3 / SORA Nexus-ზე"
+  details: "დაიწყეთ Taira სატესტო ქსელში, გაეცანით ტრანზაქციების დამუშავების მოქმედ სქემას და აპლიკაციების შესაქმნელად გამოიყენეთ კონკრეტული მაგალითები."
   primaryAction:
-    text: "დაიწყეთ Taira"
+    text: "დაიწყეთ Taira-ზე"
     link: /ka/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "გაეცანით სამზარეულოს წიგნს"
+    text: "მაგალითების ნახვა"
     link: /ka/cookbook/
   recipes:
-    title: "პოპულარული რეცეპტები"
+    title: "პოპულარული მაგალითები"
     items:
-      - title: "ტრანზაქციის წარდგენა და შემოწმება"
+      - title: "ტრანზაქციის გაგზავნა და შემოწმება"
         link: /ka/cookbook/submit-and-verify-transactions
-      - title: "გადაადგილება ფუნგებადი აქტივების შესახებ"
+      - title: "ურთიერთჩანაცვლებადი აქტივების გადატანა"
         link: /ka/cookbook/fungible-assets
-      - title: "საკვანძო ბლოკჩეინების ლიდერის მდგომარეობა"
+      - title: "რეესტრის მდგომარეობის მოთხოვნა"
         link: /ka/cookbook/query-ledger-state
-      - title: "გადაცემის მოვლენები"
+      - title: "მოვლენების ნაკადის მიღება"
         link: /ka/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "დაიწყეთ"
-    details: "შეიქმნას მიმდინარე სამუშაო სივრცე, დაიწყოს ადგილობრივი ქსელი და დაიწყოს გამოყენება Iroha 3 CLI"
+    title: "დაწყება"
+    details: "ააწყვეთ მიმდინარე სამუშაო სივრცე, გაუშვით ლოკალური ქსელი და დაიწყეთ Iroha 3 CLI-ის გამოყენება"
     link: /ka/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
     title: "სახელმძღვანელო"
-    details: "იპოვეთ SDKs, საუკეთესო პრაქტიკა, კონფიგურაცია, უსაფრთხოება და ოპერატორის სამუშაო პროცესები."
+    details: "იპოვეთ SDK-ები, საუკეთესო პრაქტიკები, კონფიგურაციისა და უსაფრთხოების მასალები და ოპერატორის სამუშაო პროცესები"
     link: /ka/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
     title: "არქიტექტურა"
-    details: "გააზრება Torii, Sumeragi, Norito, IVM და მონაცემთა სივრცის მოდელი Nexus;"
+    details: "გაიგეთ, როგორ მუშაობს Torii, Sumeragi, Norito, IVM და Nexus-ის მონაცემთა სივრცეების მოდელი"
     link: /ka/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
-    title: "რეფერენცია"
-    details: "კონსულტაციები მიმდინარე ბინარული, blockchain genesis, Torii, და თავსებადობის რეფერენციური გვერდები"
+    title: "ცნობარი"
+    details: "იხილეთ ცნობარის მოქმედი გვერდები ბინარული ფაილების, გენეზისის, Torii-სა და თავსებადობის შესახებ"
     link: /ka/reference/
 footer: true
 ---

@@ -1,49 +1,44 @@
 ---
 translation_locale: my
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# အကောင့်များနှင့် အမည်မဖော်လိုသူများ {#accounts-and-aliases}
+# အကောင့်များနှင့် အမည်ပွားများ {#accounts-and-aliases}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Domainless Single Protocol-Standard I105 အကောင့် ID များနှင့် သီးခြား ချိတ်ဆက်ထားသော လူသားဖတ်လို့ရတဲ့ aliases များ၊ ဥပမာ `treasury@payments.universal` နှင့်အတူ လုံခြုံစွာ အလုပ်လုပ်ပါ။ သင်သည် Taira အကောင့်များကို စစ်ဆေးနိုင်ပြီး ကိုယ်ပိုင် single protocol-Standard ID ကို ရယူနိုင်ကာ Routing အခြေအနေကို Identity နဲ့ မရှုပ်ထွေးဘဲ aliases တွေကို ဖြေရှင်းနိုင်သည်။
+ဒိုမိန်းမပါသော စံ I105 အကောင့် ID များနှင့် `treasury@payments.universal` ကဲ့သို့ သီးခြားချိတ်ထားသည့် လူဖတ်လွယ်သော အမည်ပွားများကို လုံခြုံစွာ သုံးပါ။ Taira အကောင့်များကို စစ်ဆေးပြီး ကိုယ်ပိုင် စံ ID ကို တွက်ထုတ်ကာ အမည်ပွားများက ညွှန်းသည့် အကောင့်များကို ရှာဖွေရမည်။ စက်တွင်းကွန်ရက်တွင် ဒုတိယအကောင့်တစ်ခုကိုလည်း မှတ်ပုံတင်ပြီး မိမိအကောင့်ကို အမည်ပွား ပေးရမည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 သို့မဟုတ်နောက်ဆုံး၊ current `iroha` CLI။
-- သင့်ကိုယ်ပိုင်စာရင်းကို စစ်ဆေးတဲ့အခါ `taira.client.toml` မှ [Taira သို့ ချိတ်ဆက်ပါ။](./connect-to-taira.md) ကို။
-- Taira testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု (သို့) ကွန်ရက်ရဲ့ စည်းကမ်းထားတဲ့ Onboarding Path မှတစ်ဆင့် အကောင်အထည်ဖော်ထားပြီး Account Specific Reading အောင်မြင်မယ်လို့ မျှော်လင့်မထားသေးတဲ့ စာရင်းတစ်ခုပါ။
+- `curl`၊ `jq`၊ Python 3.11 သို့မဟုတ် နောက်ပိုင်းဗားရှင်းနှင့် လက်ရှိ `iroha` CLI။
+- မိမိအကောင့်ကို စစ်ဆေးသည့်အခါ [Taira သို့ ချိတ်ဆက်ခြင်း](./connect-to-taira.md) မှ `taira.client.toml` ဖိုင်။
+- အကောင့်တစ်ခုနှင့် သက်ဆိုင်သည့် ဒေတာကို အောင်မြင်စွာ ဖတ်နိုင်ရန် Taira စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်မှဖြစ်စေ၊ ကွန်ရက်၏ အုပ်ချုပ်မှုစည်းမျဉ်းအရ အဖွဲ့ဝင်သစ် လက်ခံသည့် လမ်းကြောင်းမှဖြစ်စေ ကြိုတင်ဖွင့်ထားသည့် အကောင့်တစ်ခု။
+- ဒေတာရေးသွင်းသည့် အဆင့်များအတွက် [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ စက်တွင်းကွန်ရက်နှင့် `kagami`၊ `musubi` ဘိုင်နရီများ။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) Taira တွင် Single Protocol Standard Account များကို စစ်ဆေးပါ။ {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira ရှိ စံအကောင့်များကို စစ်ဆေးခြင်း {#_1-inspect-canonical-accounts-on-taira}
 
-အများသုံးအကောင့်စာရင်းမှာ အမြဲတမ်း Single Protocol-Standard I105 ID တွေကို ပြန်ပို့တယ်။ အဓိက အမည်မဖော်လိုဘဲ သီးခြားပြန်ကြားပေးပါတယ်။
+အများဖတ်နိုင်သည့် အကောင့်စာရင်းက စံအဖြစ် သတ်မှတ်ထားသော I105 ID များကို အမြဲပြန်ပေးသည်။ အမည်ပွားများ ပါရန် မလိုအပ်ပါ။ ရယူလိုလျှင် `select` ဖြင့် တောင်းပါ။
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-`.id` မှ ID သည်ကြမ်းတမ်းသောစာရင်းကွင်းများအတွက်အတည်ပြုသည်။ domain ကိုမထည့်ပါနဲ့။ `.primary_alias` မှ alias သည်အသုံးပြုသူမျက်နှာစာရှာဖွေရေး key ဖြစ်သည်၊ အခြား single protocol-standard identity တစ်ခုမဟုတ်ပါ။
+`.id` မှရသည့် ID ကို ပုံစံအတိအကျ စစ်ဆေးသည့် အကောင့်အကွက်များတွင် သုံးနိုင်သည်။ နောက်တွင် ဒိုမိန်း မထည့်ပါနှင့်။ အမည်ပွားသည် အသုံးပြုသူက ရှာဖွေရန် သုံးသည့်ကီးဖြစ်ပြီး အခြားစံအမှတ်အသားတစ်ခု မဟုတ်ပါ။
 
-### (၂) သင့်ရဲ့ Taira I105 ID ကို ရယူပြီး ပုံမှန်ပြုပြင်ပါ။ {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. သင်၏ Taira I105 ID ကို တွက်ယူပြီး စံပုံစံသို့ ပြောင်းခြင်း {#_2-derive-and-normalize-your-taira-i105-id}
 
-ဒေသတွင်း ဖွဲ့စည်းမှုမှ အများသုံး သော့ကိုသာ ဖတ်ပါ။ တူညီသော အများသုံး သုတ်ချက်သည် အများသုံး blockchain ကွန်ရက် ပရိုဖိုင်အမျိုးမျိုးအတွက် မတူကွဲပြားစွာ ကုဒ်သွင်းထားသည်။ ထို့ကြောင့် `taira` ကို ရှင်းလင်းစွာရွေးချယ်ပါ။
+စက်တွင်း ပြင်ဆင်သတ်မှတ်ချက်မှ အများသုံးကီးကိုသာ ဖတ်ပါ။ အများသုံးကီး တစ်ခုတည်းကိုပင် အများသုံးကွန်ရက် ပရိုဖိုင်အလိုက် ကုဒ်သွင်းပုံ ကွဲပြားသဖြင့် `taira` ကို အတိအလင်း ရွေးပါ။
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-ပုံမှန်တန်ဖိုးသည် `TAIRA_ACCOUNT_ID` နှင့်တူသင့်သည်။ TOML ဖိုင်တွင်ရှိသော `[account].domain` သတ်မှတ်ချက်သည် `wonderland.universal` ဖြစ်နိုင်သော်လည်း ထိုတန်ဖိုးသည် လမ်းညွှန်ခြင်းနှင့် alias အခြေအနေကိုသာ သက်ရောက်သည်။
+စံပုံစံသို့ ပြောင်းပြီးသော တန်ဖိုးသည် `TAIRA_ACCOUNT_ID` နှင့် ထပ်တူဖြစ်သင့်သည်။ ID သည် အများသုံးကီး၏ ချည်နှောင်တန်ဖိုးဖြစ်သဖြင့် ကီးကို မဖော်ပြဘဲ အကောင့်ကို ခွဲခြားသတ်မှတ်ပေးသည်။
 
-### (၃) ငွေစာရင်းနှင့် ငွေကြေးကို ဖတ်ရှုပါ။ {#_3-read-the-account-and-its-assets}
+### 3. အကောင့်နှင့် ၎င်း၏ ပိုင်ဆိုင်မှုများကို ဖတ်ခြင်း {#_3-read-the-account-and-its-assets}
 
-Account ကို provision လုပ်ပြီးနောက် တိုက်ရိုက် query လုပ်ပြီး bounded asset page တစ်ခုကို list လုပ်ပါ။ URL - path တစ်ခုမှာ အသုံးပြုမည့် I105 တန်ဖိုးကို encode လုပ်ပါ။
+အကောင့်ဖွင့်ပြီးနောက် ထိုအကောင့်၏ ဒေတာကို တိုက်ရိုက်တောင်းဖတ်ပြီး အရေအတွက် ကန့်သတ်ထားသည့် ပိုင်ဆိုင်မှုစာရင်း တစ်မျက်နှာကို ဖော်ပြပါ။ လမ်းကြောင်းတွင် မသုံးမီ I105 တန်ဖိုးကို URL ပုံစံဖြင့် ကုဒ်သွင်းပါ။
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### (၄) အကောင့်နဲ့ ချိတ်ဆက်ထားတဲ့ အမည်မဖော်လိုသူတွေကို ရှာပါ။ {#_4-look-up-aliases-bound-to-the-account}
+နောက်ဆုံးစာမျက်နှာတွင် `next_cursor` သည် `null` ဖြစ်သည်။ ထိုသို့မဟုတ်လျှင် `cursor` အဖြစ် ပြန်ထည့်ပေးပါ။
 
-Reverse Resolver သည် ပရိုတိုကောတစ်ခုတည်းသော စံစံညွှန်းစာရင်း ID ကိုလက်ခံသည်။ အများပြည်သူ ဒေတာစေးတန်းများကို request-signature ခေါင်းစဉ်များမပါဘဲဖတ်ရှုနိုင်ပါသည်။ ကန့်သတ်ထားသောဒေတာစေးများသည် ခွင့်ပြုချက်ဖြင့် လက်မှတ်ထိုးထားသောတောင်းဆိုမှုလိုအပ်သည်။
+### 4. အကောင့်နှင့် ချိတ်ထားသည့် အမည်ပွားများ ရှာဖွေခြင်း {#_4-look-up-aliases-bound-to-the-account}
+
+အမည်ပွားကို ပြန်ရှာပေးသည့်စနစ်က စံအဖြစ် သတ်မှတ်ထားသော အကောင့် ID အတိအကျ တစ်ခုကို လက်ခံသည်။ အများသုံး ဒေတာနေရာရှိ ဒေတာအတန်းများကို တောင်းဆိုချက်လက်မှတ်ပါ ခေါင်းစီးများ မလိုဘဲ ဖတ်နိုင်သည်။ ကန့်သတ်ထားသည့် ဒေတာနေရာများအတွက် လုပ်ပိုင်ခွင့်ရှိသူက လက်မှတ်ထိုးထားသည့် တောင်းဆိုချက် လိုသည်။
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` သည်အတည်ရှိသည်: အကောင့်တစ်ခုအတွက် အမည်မဖော်လိုပါ။ ချုပ်ကိုင်မှုတစ်ခုရှိပါက ၎င်း၏ တိကျသော အရည်အသွေးပြည့်စုံတဲ့ အမည်မဖေါ်ထုတ်ပြီး ပြန်ပို့ထားသော အကောင့် ID ကို နှိုင်းယှဉ်ကြည့်ပါ။
+အကောင့်တစ်ခုတွင် အမည်ပွား မရှိလည်းရသဖြင့် `total: 0` သည် မှန်ကန်သော ရလဒ်ဖြစ်သည်။ ချိတ်ထားသည်ဆိုလျှင် အမည်ပွားအပြည့်အစုံကို အတိအကျသုံး၍ ရှာပြီး ပြန်ရလာသည့် အကောင့် ID ကို နှိုင်းယှဉ်ပါ။
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning ခွင့်ပြုချက် ကန့်သတ်ချက်
+### 5. စက်တွင်းကွန်ရက်တွင် အကောင့်မှတ်ပုံတင်ခြင်း {#_5-register-an-account-on-a-local-network}
 
-Taira testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှုသည် လျှောက်ထားသူ၏ အကောင့်ကို ထောက်ပံ့နိုင်သော်လည်း ယင်းက ယေဘုယျ အကောင့်မှတ်ပုံတင်ခြင်း သို့မဟုတ် အမည်မဖော်လိုသော စီမံခန့်ခွဲမှု ခွင့်ပြုချက် မူလစာရင်းကို မပေးပါ။ အခြား အကောင့်တစ်ခုကို မှတ်ပုံတင်ရန်အတွက် တက်ကြွသည့် validator တွင် `CanRegisterAccount` ကိုလိုအပ်သည်။ Account aliases များအတွက်လည်း active SNS lease နှင့် သင့်လျော်သော alias ခွင့်ပြုချက်များလိုအပ်သည်။ စည်းကမ်းထားသည့် onboarding/alias planner ကိုအသုံးပြုပါ (သို့မဟုတ်) ဖန်တီးထားတဲ့ ဒေသတွင်းကွန်ရက်ကိုစစ်ဆေးရင်း မှတ်ပုံတင်ပါ။
-
-:::
-
-ဒေသတွင်းကွန်ရက်တစ်ခုတွင် လုံခြုံသော cryptographic signing-key provisioning step တစ်ခုသည် Single Protocol-standard `NEW_ACCOUNT_ID` အသစ်ကို တင်ပို့ပြီးနောက်မှာ မှတ်ပုံတင်မျက်နှာပြင်သည်:
+Kagami ဖြင့် ကီးအသစ်များပါသည့် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်များ ဖန်တီးနိုင်သည်။ အောက်ပါကွန်မန်းက `alice` အတွက် `./localnet/clients/alice.toml` တွင် ဖိုင်တစ်ခု ဖန်တီးသည်။ အထွက်ဖိုင်တွဲသည် အသစ် သို့မဟုတ် အလွတ် ဖြစ်ရမည်။ ထို့ကြောင့် နောက်ထပ်ဖိုင်များ ဖန်တီးလျှင် အခြား `--out-dir` တစ်ခု သုံးပါ။
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-ကိုက်ညီသော ပုဂ္ဂလိက သော့ကို မှတ်တမ်းတင်စာရွက်စာတမ်း (သို့) လျှောက်လွှာ သိုလှောင်ရန်။ Controller key ပစ်ချထားသည့် ID တစ်ခုမှတ်ပုံတင်ခြင်းသည် အသုံးမပြုနိုင်သော အကောင့်တစ်ခု ဖန်တီးသည်။
+`753` သည် ထုတ်လုပ်ထားသည့် စက်တွင်းကွန်ရက်၏ လိပ်စာရှေ့ဆက်ဖြစ်သည်။ လျှို့ဝှက်ကီးကို စွန့်ပစ်ထားသည့် ID ဖြင့် မှတ်ပုံတင်လျှင် သုံးမရသည့် အကောင့် ဖြစ်လာမည်။ ထို့ကြောင့် `alice.toml` ကို အခြားစက်တွင်းကီးများနှင့်အတူ သိမ်းထားပါ။
 
-## စစ်ဆေးပါ {#verify}
+### 6. စက်တွင်းကွန်ရက်တွင် အမည်ပွား ချိတ်ဆက်ခြင်း {#_6-bind-an-alias-on-a-local-network}
 
-Config public key, I105 encoding, and alias binding all converge on a single protocol-standard account ID ကို သက်သေပြပါ။
+အမည်ပွားသည် ဒိုမိန်းကဲ့သို့ ငှားရမ်းသုံးစွဲရသည့် အမည်ဖြစ်သည်။ ယင်းကို ထားရန် ဒိုမိန်းတစ်ခု ဦးစွာ ရယူပါ။
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+ထို့နောက် ကလိုင်းယင့်အကောင့်အတွက် `treasury@docs.universal` အမည်ပွား၏ အသေးစိတ်ကို ဖော်ပြပါ။ ဈေးနှုန်းခန့်မှန်းချက်အတွက် အကာအကွယ်သတ်မှတ်ချက်က အများဆုံးငှားရမ်းခကို ကန့်သတ်ပြီး သင်လက်ခံသည့် ဈေးနှုန်းမူဝါဒကို ဖော်ပြသည်။
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` သည် အကောင့်အမည်ပွားအတွက် ဈေးနှုန်းမူဝါဒ၏ ID ဖြစ်သည်။ ပြောင်းလဲမှုအတွက် အစီအစဉ် ရေးဆွဲပြီး ခန့်မှန်းငှားရမ်းခကို ကြည့်ကာ တစ်မိနစ်အတွင်း အစီအစဉ်ကို အကောင်အထည်ဖော်ပါ။
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+ရှာဖွေတွေ့ရှိသည့် `account_id` သည် `OWNER` ၏ တန်ဖိုးဖြစ်သည်။
+
+::: warning ခွင့်ပြုချက် အကျုံးဝင်သည့် နယ်ပယ်
+
+Taira စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်က တောင်းခံသူ၏ အကောင့်ကို ဖန်တီးပေးနိုင်သည်။ ထိုသို့ ဖန်တီးပေးရုံဖြင့် အကောင့်များကို လွတ်လပ်စွာ မှတ်ပုံတင်ခွင့် သို့မဟုတ် အမည်ပွားများကို လွတ်လပ်စွာ စီမံခွင့် မရပါ။ အခြားအကောင့်ကို မှတ်ပုံတင်ရန် `CanRegisterAccount` လိုအပ်နိုင်သည်။ အမည်ပွားအတွက်လည်း သက်တမ်းရှိသည့် ငှားရမ်းခွင့်နှင့် ၎င်း၏ ဒိုမိန်း သို့မဟုတ် ဒေတာနေရာကို စီမံခွင့် လိုအပ်သည်။
+
+:::
+
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+ပြင်ဆင်သတ်မှတ်ချက်ပါ အများသုံးကီး၊ I105 ကုဒ်သွင်းပုံနှင့် အမည်ပွားချိတ်ဆက်မှု သုံးမျိုးစလုံးက စံအဖြစ် သတ်မှတ်ထားသော အကောင့် ID တစ်ခုတည်းကို ညွှန်းကြောင်း သက်သေပြပါ။
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Single protocol-standard account ID များကို သိမ်းဆည်းပါ။ လက်မှတ်၊ ခွင့်ပြုချက်များနှင့် ငွေကြေးဆိုင်ရာ ညွှန်ကြားချက်များအတွက် single protocol-standard ID များကို အသုံးပြုပါ။ application နယ်နိမိတ်တွင် alias ကို ဖြေရှင်းပါ။ လုပ်ဆောင်မှုအတွက်အသုံးပြုသည့် single protocol-standard account ID ကို ထိန်းသိမ်းပါ။
+စံအဖြစ် သတ်မှတ်ထားသော အကောင့် ID ကို သိမ်းပါ။ လက်မှတ်များ၊ ခွင့်ပြုချက်များနှင့် ထရန်ဇက်ရှင် ညွှန်ကြားချက်များအတွက် စံအဖြစ် သတ်မှတ်ထားသော ID ကို သုံးပါ။ အက်ပ်နှင့် ဆက်သွယ်သည့်နေရာတွင် အမည်ပွားနှင့် သက်ဆိုင်သော အကောင့်လိပ်စာကို ရှာဖွေသတ်မှတ်ပါ။ လုပ်ဆောင်ချက်တွင် သုံးခဲ့သည့် စံအကောင့် ID ကို သိမ်းထားပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- Parse (သို့) prefix အမှားဆိုတာက ပုံမှန်အားဖြင့် အခြားကွန်ရက်ပရိုဖိုင်တစ်ခုအတွက်လိပ်စာကို ကုဒ်သွင်းထားတာကို ဆိုလိုတာပါ။ `--profile taira` နဲ့ ပုံမှန်ဖြစ်အောင်လုပ်ပြီး မညီမျှမှုကို ပယ်ချပါ။
-- စာရင်း `404` ကို testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု `202` နောက်ပိုင်းမှာ ပျံ့နှံ့ခြင်း နှောင့်နှေးနိုင်သည်။ စာရင်း (သို့မဟုတ်) ထောက်ပံ့သော အရင်းအမြစ်ကို စာရင်းမပို့မီတွင် စစ်ဆေးပါ။
-- `total: 0` Reverse Resolver ကနေ မြင်နိုင်တဲ့ alias ကို ချိတ်ဆက်မထားဘူးလို့ ဆိုလိုတာပါ။ ဒါက အကောင့်ရှာဖွေမှု ပျက်ကွက်ခြင်းမဟုတ်ဘူး။
-- `401` သို့မဟုတ် `403` မှ အမည်မဖော်လိုသော လမ်းကြောင်းက ကန့်သတ်ထားသော ဒေတာနေရာသို့မဟုတ် မလုံလောက်သော တိကျတဲ့ အဖြေရှာခွင့်ကို ညွှန်ပြသည်။ ကျယ်ပြန့်တဲ့ ကြိုတင်စာရင်းရှာဖွေမှုကို နောက်ပြန်လမ်းအဖြစ်မသုံးပါ။
-- စာဖတ်လို့ရတဲ့ `name@domain.dataspace` တန်ဖိုးကို ဘယ်နေရာမဆို လက်ခံမထားနိုင်ပါ။ တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်း ID I105 ကို လိုအပ်ပါတယ်။ ဒါကို အရင်ဆုံး ဖြေရှင်းလိုက်ပါ။
-- ဒေသတွင်းစာရင်းမှတ်ပုံတင်မှု အောင်မြင်ပေမဲ့ Taira က ငြင်းပယ်ရင် ခြားနားချက်က ခွင့်ပြုချက်ပါ။ `CanRegisterAccount` ကိုရယူပါ၊ အကောင့် ID ကို validation ကို ရှောင်ရှားဖို့ မပြောင်းပါနဲ့။
+- ဖတ်ခွဲရာတွင် သို့မဟုတ် ရှေ့ဆက်အပိုင်းတွင် အမှားဖြစ်လျှင် အများအားဖြင့် လိပ်စာကို အခြားကွန်ရက်ပရိုဖိုင်အတွက် ကုဒ်သွင်းထားခြင်း ဖြစ်သည်။ `--profile taira` ဖြင့် ပုံစံညှိပြီး မကိုက်ညီသည့် တန်ဖိုးများကို ငြင်းပယ်ပါ။
+- အကောင့်အတွက် `404` ရလျှင် အကောင့် မရှိသေးပါ။ ဒေတာရေးသွင်းရန် တောင်းဆိုချက် မပို့မီ စမ်းသပ်တိုကင် တောင်းခံမှုကို အပြီးလုပ်ဆောင်ပါ။
+- အမည်ပွားကို ပြန်ရှာပေးသည့်စနစ်မှ `total: 0` ပြန်ရလျှင် မိမိမြင်နိုင်သည့် အမည်ပွားတစ်ခုမျှ ချိတ်ဆက်ထားခြင်း မရှိဟု ဆိုလိုသည်။ အကောင့်ရှာဖွေမှု မအောင်မြင်ခြင်း မဟုတ်ပါ။
+- အမည်ပွားလမ်းကြောင်းမှ `401` သို့မဟုတ် `403` ရလျှင် ဒေတာနေရာကို ကန့်သတ်ထားသည် သို့မဟုတ် အမည်အတိအကျဖြင့် ရှာဖွေခွင့် မလုံလောက်ပါ။ အစားထိုးနည်းလမ်းအဖြစ် ရှေ့ဆက်တူသမျှ အကျယ်တဝင့် မရှာပါနှင့်။
+- စံအဖြစ် သတ်မှတ်ထားသော I105 ID လိုအပ်သည့် နေရာတိုင်းတွင် လူဖတ်လွယ်သည့် `name@domain.dataspace` တန်ဖိုးကို လက်ခံသည် မဟုတ်ပါ။ သက်ဆိုင်ရာ လိပ်စာကို ဦးစွာ ရှာဖွေသတ်မှတ်ပါ။
+- စက်တွင်း၌ အကောင့်မှတ်ပုံတင်မှု အောင်မြင်သော်လည်း Taira က ငြင်းပယ်လျှင် ကွာခြားချက်မှာ လုပ်ပိုင်ခွင့် ဖြစ်သည်။ `CanRegisterAccount` ကို ရယူပါ။ စစ်ဆေးအတည်ပြုမှုကို ကျော်လွှားရန် အကောင့် ID ကို မပြောင်းပါနှင့်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [ချိတ်ဆက်ထားသော source code revision တွင် single protocol standard account address အကောင်အထည်ဖော်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုမှာ Account နဲ့ alias Torii စမ်းသပ်မှုတွေ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စံအကောင့်လိပ်စာ အကောင်အထည်ဖော်ကုဒ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ အကောင့်နှင့် အမည်ပွားဆိုင်ရာ Torii စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [အကောင့်များ](/my/blockchain/accounts.md)
-- [ဒေတာမော်ဒယ်အမည်များ](/my/blockchain/data-model.md#aliases)
-- [နာမည်ပေးသော ညီလာခံများ](/my/reference/naming.md)
-- [ခွင့်ပြုချက် လက်မှတ်များ](/my/reference/permissions.md)
+- [ဒေတာမော်ဒယ် အမည်ပွားများ](/my/blockchain/data-model.md#aliases)
+- [အမည်ပေးစည်းမျဉ်းများ](/my/reference/naming.md)
+- [ခွင့်ပြုချက်တိုကင်များ](/my/reference/permissions.md)

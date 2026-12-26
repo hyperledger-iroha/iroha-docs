@@ -1,37 +1,44 @@
 ---
 translation_locale: pt
 translation_source: /guide/security/vpn.md
-translation_source_hash: 020591f0d7c5560dfb2e9f3f4537f429cbeba864c3eb022856d42addcf32e225
+translation_source_hash: 10d5236f3c1b252f5b90347791580363e4fae1e5d306fc2aacdfffdf8cf94e9e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Redes Privadas Virtuais {#virtual-private-networks}
+# Redes privadas virtuais {#virtual-private-networks}
 
-Um <abbr title="Virtual Private Network">VPN</abbr> é um controle de rede que limita quem pode acessar os serviços Iroha. Ele é mais útil para implantações privadas e de consórcio, onde validadores, backends de aplicativos e operadores devem se comunicar por endereços privados em vez de rotas pela internet aberta.
+Uma <abbr title="Virtual Private Network">VPN</abbr> é um controle de rede que limita quem pode acessar os serviços do Iroha. Ela é mais útil em implantações privadas e de consórcio, nas quais validadores, backends de aplicações e operadores devem se comunicar por endereços privados em vez de rotas abertas da internet.
 
-Um VPN não substitui as chaves de pares de rede Iroha, chaves de conta, permissões, regras de firewall, monitoramento ou armazenamento seguro de chaves. Trate-o como uma camada dentro do limite de implantação: o VPN restringe a acessibilidade da rede, enquanto a configuração e governança do Iroha decidem quais pares de rede e contas são confiáveis.
+Uma VPN não substitui as chaves de nós do Iroha, as chaves de contas, as permissões, as regras de firewall, o monitoramento nem o armazenamento seguro de chaves. Trate-a como uma camada do perímetro da implantação: a VPN restringe o alcance da rede, enquanto a configuração e a governança do Iroha decidem quais nós e contas são confiáveis.
 
-## Quando Usar um VPN {#when-to-use-a-vpn}
+## Quando usar uma VPN {#when-to-use-a-vpn}
 
-Use um VPN quando:
+Use uma VPN quando:
 
-- os validadores são operados por diferentes organizações ou em diferentes ambientes de hospedagem
-- Torii deve ser acessível apenas pelos backends da aplicação, operadores ou clientes confiáveis
-- métricas, logs, SSH ou outros endpoints de administração API devem permanecer em uma rede privada do operador
-- uma rede de teste ou de preparo deve se assemelhar aos controles de acesso de produção sem expor endpoints públicos API
+- os validadores são operados por organizações diferentes ou em ambientes de hospedagem diferentes
+- o Torii deve ser acessível somente para backends de aplicações, operadores ou clientes confiáveis
+- métricas, logs, SSH ou outros endpoints de administração devem permanecer em uma rede privada de operadores
+- uma rede de testes ou de homologação deve reproduzir os controles de acesso de produção sem expor endpoints públicos
 
-Um VPN não é necessário para cada implantação. Redes públicas podem intencionalmente expor Torii por meio de um gateway público, balanceador de carga ou proxy reverso. Mesmo nesse caso, mantenha o tráfego peer-to-peer de validadores e os endpoints de administração API em uma rede restrita sempre que possível.
+Uma VPN não é obrigatória em todas as implantações. Redes públicas podem expor intencionalmente o Torii por meio de um gateway público, balanceador de carga ou proxy reverso. Mesmo nesse caso, mantenha o tráfego peer-to-peer dos validadores e os endpoints de administração em uma rede restrita sempre que possível.
 
 ::: tip
 
-Um navegador VPN protege apenas o tráfego desse navegador. Ele não protege `iroha3d`, CLI, SDK, SSH, métricas ou tráfego de backup, a menos que esses processos sejam roteados através da mesma rede privada.
+Uma VPN de navegador protege somente o tráfego desse navegador. Ela não protege `iroha3d` nem o tráfego da CLI, do SDK, de SSH, de métricas ou de backup, a menos que esses processos sejam roteados pela mesma rede privada.
 
 :::
 
-## Padrão de Implantação {#deployment-pattern}
+## Padrão de implantação {#deployment-pattern}
 
-Para uma malha de validadores privada, dê a cada validador um endereço estável VPN ou um nome privado DNS. Configure os pares da rede para que seus endereços de ponto a ponto anunciados sejam alcançáveis pelos outros validadores através dessa rede:
+Em uma malha privada de validadores, dê a cada validador um endereço VPN estável ou um nome DNS privado. Passe o endereço VPN ao criar cada nó:
+
+```bash
+kagami node init --dir ./node \
+  --public-address 10.20.0.11:1337 --api-address 10.20.0.11:8080
+```
+
+Em seguida, `kagami network create` coloca todos os endereços VPN no `network.toml` compartilhado:
 
 ```toml
 trusted_peers = [
@@ -40,7 +47,11 @@ trusted_peers = [
   "PUBLIC_KEY_3@10.20.0.13:1337",
   "PUBLIC_KEY_4@10.20.0.14:1337",
 ]
+```
 
+No `config.toml` de cada nó, vincule também o listener peer-to-peer ao endereço VPN. `kagami node init` o vincula a todas as interfaces, `0.0.0.0`:
+
+```toml
 [network]
 address = "10.20.0.11:1337"
 public_address = "10.20.0.11:1337"
@@ -49,46 +60,46 @@ public_address = "10.20.0.11:1337"
 address = "10.20.0.11:8080"
 ```
 
-Use o endereço atribuído ao par de rede atual em `network.address` e `network.public_address`. Cada par de rede deve listar as mesmas identidades de pares de rede confiáveis, mas com endereços que sejam acessíveis a partir de sua própria tabela de rotas VPN.
+Use o endereço atribuído ao nó atual em `network.address` e `network.public_address`. Os endereços em `trusted_peers` devem ser acessíveis a partir da tabela de rotas da VPN de todos os nós.
 
-As configurações do Cliente e CLI devem apontar para um endpoint API Torii acessível através do VPN ou através de um gateway interno controlado:
+As configurações do cliente e da CLI devem apontar para um endpoint do Torii acessível pela VPN ou por um gateway interno controlado:
 
 ```toml
 torii_url = "http://10.20.0.11:8080"
 ```
 
-Se Torii precisar estar disponível fora do VPN, coloque-o atrás de um proxy reverso ou balanceador de carga que forneça TLS, autenticação, limitação de taxa e registro de logs. Evite expor portas peer-to-peer brutas ou endpoints de administração API diretamente à internet pública.
+Se o Torii precisar estar disponível fora da VPN, coloque-o atrás de um proxy reverso ou balanceador de carga que forneça TLS, autenticação, limitação de taxa de requisições e registro de logs. Evite expor portas peer-to-peer brutas ou endpoints de administração diretamente à internet pública.
 
-## Regras de Firewall {#firewall-rules}
+## Regras de firewall {#firewall-rules}
 
-Use regras de firewall do host e da nuvem mesmo quando um VPN estiver presente:
+Use regras de firewall no host e na nuvem mesmo quando houver uma VPN:
 
-|Serviço|Acesso recomendado|
+| Serviço | Acesso recomendado |
 | --- | --- |
-|Porta ponto a ponto|Outros endereços de validador VPN apenas|
-| Torii |Backends de aplicação, operadores ou clientes confiáveis VPN intervalos|
-|Métricas e verificações de saúde|Sistemas de monitoramento na rede do operador|
-|SSH e administração|Host bastião, operador privilegiado VPN faixa, ou processo de quebra de vidro|
-|Backups e replicação de armazenamento|Sistemas de backup em uma rede privada|
+| Porta peer-to-peer | Somente endereços VPN de outros validadores |
+| Torii | Backends de aplicações, operadores ou intervalos VPN de clientes confiáveis |
+| Métricas e verificações de integridade | Sistemas de monitoramento na rede de operadores |
+| SSH e administração | Host bastião, intervalo VPN de operadores privilegiados ou processo de acesso de emergência |
+| Backups e replicação de armazenamento | Sistemas de backup em uma rede privada |
 
-Regras de negação padrão são mais fáceis de auditar do que regras amplas de permissão. Quando um novo par de rede se junta à rede, atualize a associação VPN, a lista de permissões do firewall e a configuração do par de rede confiável Iroha como uma alteração coordenada.
+Regras de negação por padrão são mais fáceis de auditar do que regras de permissão amplas. Quando um novo nó entrar na rede, atualize primeiro a associação à VPN e a lista de permissões do firewall e, em seguida, inicie o nó.
 
-## Lista de Verificação Operacional {#operational-checklist}
+## Lista de verificação operacional {#operational-checklist}
 
-- Escolha uma implementação VPN auditada e ativamente mantida, como WireGuard, IPsec, ou uma rede privada gerenciada aprovada pela organização.
-- Use credenciais VPN únicas para cada host e operador. Não compartilhe chaves VPN entre validadores.
-- Mantenha as credenciais VPN separadas das chaves privadas Iroha e do material de assinatura do blockchain genesis.
-- Monitore a latência VPN, perda de pacotes, reconexões e alterações de rota. O consenso é sensível à instabilidade contínua da rede.
-- Teste o MTU eficaz. A fragmentação de pacotes pode parecer falhas intermitentes no par de rede ou Torii.
-- Documento que especifica quais intervalos VPN podem se conectar ponto a ponto, Torii, métricas, SSH, e pontos de extremidade de backup API.
-- Gire as credenciais VPN quando um host, conta de operador ou organização sair da rede.
-- Evite um único gateway VPN como a única rota entre os validadores. Planeje gateways redundantes ou rotas site a site para redes de produção.
-- Inclua falhas VPN nos exercícios de resposta a incidentes para que os operadores saibam quando distinguir uma partição de rede de uma falha de processo Iroha.
+- Escolha uma implementação de VPN auditada e com manutenção ativa, como WireGuard, IPsec ou uma rede privada gerenciada aprovada pela organização.
+- Use credenciais de VPN exclusivas para cada host e operador. Não compartilhe chaves de VPN entre validadores.
+- Mantenha as credenciais de VPN separadas das chaves privadas do Iroha e do material de assinatura do gênesis.
+- Monitore a latência da VPN, a perda de pacotes, as reconexões e as mudanças de rota. O consenso é sensível à instabilidade prolongada da rede.
+- Teste o MTU efetivo. A fragmentação de pacotes pode parecer uma falha intermitente de um nó ou do Torii.
+- Documente quais intervalos da VPN têm permissão para acessar os endpoints peer-to-peer, do Torii, de métricas, de SSH e de backup.
+- Faça a rotação das credenciais de VPN quando um host, uma conta de operador ou uma organização sair da rede.
+- Evite que um único gateway VPN seja a única rota entre os validadores. Planeje gateways redundantes ou rotas site a site para redes de produção.
+- Inclua falhas de VPN nos exercícios de resposta a incidentes, para que os operadores saibam distinguir uma partição de rede de uma falha do processo do Iroha.
 
-## Páginas Relacionadas {#related-pages}
+## Páginas relacionadas {#related-pages}
 
-- [Princípios de Segurança](/pt/guide/security/security-principles.md)
-- [Segurança Operacional](/pt/guide/security/operational-security.md)
-- [Chaves para Implantação de Rede](/pt/guide/configure/keys-for-network-deployment.md)
-- [Gerenciamento de pares de rede](/pt/guide/configure/peer-management.md)
-- [Referência de Configuração de Par de Rede](/pt/reference/peer-config/index.md)
+- [Princípios de segurança](/pt/guide/security/security-principles.md)
+- [Segurança operacional](/pt/guide/security/operational-security.md)
+- [Chaves para a implantação da rede](/pt/guide/configure/keys-for-network-deployment.md)
+- [Gerenciamento de nós](/pt/guide/configure/peer-management.md)
+- [Referência da configuração do nó](/pt/reference/peer-config/index.md)

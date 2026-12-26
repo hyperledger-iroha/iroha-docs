@@ -1,71 +1,79 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: 98e5c7e9db1ba8468cfd5409409b0e8d02251311dc85492f7b71675e983dc4fd
+translation_source_hash: 7ee9f4ca3641323302fe3ba14cee800f8ebb9c2b22a81f10a0cfdd4b11daf206
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Tranzaksiyalarni yuborish va tasdiqlash {#submit-and-verify-transactions}
+# Tranzaksiyalarni yuborish va tekshirish {#submit-and-verify-transactions}
 
 ## Natija {#outcome}
 
-Taira tranzaksiyasini oldindan tekshiring, aniq to‘lov narxi taxminini qabul qiling, imzolang va yuboring, qo‘llanilgan yakuniylikni kuting va kriptografik xash orqali yakunlangan tranzaksiyani tasdiqlang.
+Taira tranzaksiyasini oldindan tekshiring, aniq komissiya smetasini qabul qiling, uni imzolab yuboring, Applied yakuniyligini kuting va yakunlangan tranzaksiyani xesh bo‘yicha tekshiring.
 
-## Oldingi talablar {#prerequisites}
+<FlowScene name="feeQuote">
 
-- [Taira ga ulaning](./connect-to-taira.md) tomonidan ishlab chiqarilgan moliyalashtirilgan `taira.client.toml`, `taira.tx-metadata.json` va `TAIRA_ACCOUNT_ID`.
-- Joriy `iroha` CLI va `jq`.
-- Bir martalik Taira imzolovchi. Uning kalitini yoki bu yozuv buyruqlarini Minamoto da qayta ishlatmang.
+1. Mijoz imzolanmagan tranzaksiyani Torii xizmatiga yuboradi va komissiya smetasini so‘raydi.
+2. Torii aniq komissiyani qaytaradi.
+3. Mijoz smetani tranzaksiyaga qo‘shadi va uni imzolaydi.
+4. Mijoz imzolangan tranzaksiyani bir marta yuboradi.
+5. Validatorlar uni blokda yakunlaydi.
+6. Mijoz `Applied` ni o‘qiguncha holatni so‘rab turadi.
+
+</FlowScene>
+
+## Dastlabki talablar {#prerequisites}
+
+- [Taira tarmog‘iga ulanish](./connect-to-taira.md) sahifasida olingan, hisobiga mablag‘ kiritilgan `taira.client.toml` va `TAIRA_ACCOUNT_ID`.
+- Joriy `iroha` CLI vositasi va `jq`.
+- Vaqtinchalik Taira imzolovchisi. Uning kalitini yoki bu yozish buyruqlarini Minamoto tarmog‘ida qayta ishlatmang.
 
 ## Qadamlar {#steps}
 
-### 1. API tugun nuqtasini, vakolat hisobini va to‘lov balansini oldindan tekshiring {#_1-preflight-the-endpoint-authority-and-fee-balance}
+### 1. So‘nggi nuqta, vakolatli hisob va komissiya balansini oldindan tekshirish {#_1-preflight-the-endpoint-authority-and-fee-balance}
 
-Avval navbatdagi nuqtai nazardagi ma'lumotlar ko‘rinishini o‘qing, keyin avtorizatsiya qiluvchi shaxsning to‘lov balansini ko‘rish mumkinligini isbotlang. Ulash retseptlari tomonidan yaratilgan metadata'dan Base58 aktiv-ta’rif ID'sini o‘qing.
+Avval navbatning holat nusxasini o‘qing, so‘ngra vakolatli hisobning komissiya balansi ko‘rinishini isbotlang.
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.gas_asset_id' taira.tx-metadata.json)"
-
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Agar hisob yoki to‘lov balansi bo‘lmasa, to‘xtang. Agar uning vakolat hisobi to‘lovni qila olmasa, haqiqiy ko‘rsatma to‘lov qabulini o‘tkazolmaydi.
+Hisob yoki komissiya balansi bo‘lmasa, to‘xtang. Vakolatli hisob to‘lay olmasa, to‘g‘ri ko‘rsatma ham komissiya bo‘yicha qabul bosqichidan o‘ta olmaydi.
 
-### 2. Narx so‘rash, imzolash va bir marta yuborish {#_2-quote-sign-and-submit-once}
+### 2. Smetani olish, imzolash va bir marta yuborish {#_2-quote-sign-and-submit-once}
 
-CLI aniq imzosiz yukni to‘lov narxi taxmini uchun yuboradi, qabul qilingan to‘lov niyatini tranzaksiyaga bog‘laydi, imzolaydi va yuboradi. JSON rejimi tranzaksiyaning kriptografik xeshini, imzolangan tranzaksiyani va qabul qilingan taklifni birgalikda qaytaradi.
+CLI komissiya smetasini olish uchun imzolanmagan aniq foydali yukni yuboradi, qabul qilingan to‘lov niyatini tranzaksiyaga bog‘laydi, imzolaydi va yuboradi. JSON rejimi tranzaksiya xeshi, imzolangan tranzaksiya va qabul qilingan smetani birga qaytaradi.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-submit-verify' \
+  tx ping --msg 'cookbook-submit-verify' \
   > taira-submission.json
 
 jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-Ushbu retseptda `--no-wait` dan foydalanmang. Buyruq muvaffaqiyatli protokol natijalari yozuvini yozishdan oldin tasdiqni kutadi.
+Bu amaliy misolda `--no-wait` dan foydalanmang. Buyruq muvaffaqiyatli kvitansiyani yozishdan oldin tasdiqni kutadi.
 
-### 3. Terminal dasturiy ta'minot ish jarayoni holatini kuting {#_3-wait-for-terminal-pipeline-state}
+### 3. Konveyerning yakuniy holatini kutish {#_3-wait-for-terminal-pipeline-state}
 
-Muvaffaqiyatni HTTP qabul qilinishidan yoki navbatga kiritilishidan taxmin qilish o‘rniga yozilgan holat yordamchisidan foydalaning. `--wait` bilan xavfsiz yo‘naltirish doirasi avtomatik ravishda tanlanadi va standart maqsad Tatbiq etilgan yakuniylik hisoblanadi.
+Muvaffaqiyatni HTTP so‘rovi qabul qilinganidan yoki navbatga olinganidan xulosa qilmang, tiplangan holat yordamchi vositasidan foydalaning. `--wait` bilan buyruq butun tarmoqdan so‘raydi va faqat tranzaksiya Applied holatida bo‘lganda muvaffaqiyatli tugaydi.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000 \
@@ -74,22 +82,22 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` va `Expired` — qayta uriniladigan muvaffaqiyat holatlari emas, balki yakuniy xatolar. Tranzaksiyani o‘zgartirish yoki qayta tuzishdan oldin sababini yozib oling.
+`Rejected` va `Expired` — qayta urinib muvaffaqiyatga aylantirsa bo‘ladigan holatlar emas, balki yakuniy xatolar. Tranzaksiyani o‘zgartirish yoki qayta tuzishdan oldin ularning sababini qayd eting.
 
-### 4. Saqlangan tranzaksiyani o‘qing {#_4-read-the-stored-transaction}
+### 4. Saqlangan tranzaksiyani o‘qish {#_4-read-the-stored-transaction}
 
-Dasturiy ta'minot ishlov berish ish oqimi holati, ishlov berish tugaganligini javob beradi. Tranzaksiya so'rovi qabul qilingan tranzaksiya bir xil kriptografik xash ostida saqlanganligini tekshiradi.
+Konveyer holati qayta ishlash tugagan-tugamaganini bildiradi. Tranzaksiya so‘rovi esa qabul qilingan tranzaksiya xuddi shu xesh ostida saqlanganini tekshiradi.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction get --hash "$TAIRA_TX_HASH" \
+  tx get --hash "$TAIRA_TX_HASH" \
   > taira-transaction.json
 
 jq . taira-transaction.json
 ```
 
-Explorer — ikkinchi, faqat o‘qishga mo‘ljallangan kuzatuv yuzasi. U konveyer yakuniyligidan qisqa muddat ortda qolishi mumkin.
+Eksplorer xuddi shu tranzaksiyaning faqat o‘qiladigan ikkinchi ko‘rinishini beradi. U xeshni tekshiruv summasi bilan birga, bosh harflarda yozadi: `hash:<HEX>#<CHECKSUM>`.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -97,11 +105,21 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Davlatni o‘zgartiruvchi ko‘rsatma uchun, o‘zgartirilgan obyektni so‘rov bilan yakunlang. [Metama'lumot](./metadata.md), [Almashtiriladigan aktivlar](./fungible-assets.md) va [NFTs](./nfts.md) retseptlari shu holatdan keyingi o‘qishlarni o‘z ichiga oladi.
+O‘z ko‘rsatmalaringizni yuborish uchun ularning JSON massivini `tx stdin` buyrug‘iga uzating. CLI vositasining har qanday yozish buyrug‘iga `--emit-instructions` qo‘shilsa, u ko‘rsatmalarni yubormasdan ekranga chiqaradi, `--stdin-instructions` esa uzatilgan ko‘rsatmalarni buyruqning o‘z ko‘rsatmalari oldiga qo‘yadi. Quyidagi misol ikkita ko‘rsatmani bitta atomik tranzaksiyada yuboradi:
+
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+Holatni o‘zgartiradigan ko‘rsatmani o‘zgargan obyektga so‘rov bilan yakunlang. [Metama’lumotlar](./metadata.md), [O‘zaro almashtiriladigan aktivlar](./fungible-assets.md) va [NFT](./nfts.md) amaliy misollarida amaldan keyingi holatni o‘qish ko‘rsatilgan.
 
 ## Tekshirish {#verify}
 
-Uchala yozuvning ham bir xil kriptografik xeshga ega ekanligini va explorer endi kutish holatini bildirayotganini tekshiring:
+Uchala yozuvda ham bir xil xesh ko‘rsatilganini va eksplorer endi kutilayotgan holatni bildirmayotganini tekshiring:
 
 ```bash
 test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
@@ -109,24 +127,25 @@ test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/explorer/transactions/$TAIRA_TX_HASH" \
   | jq -e --arg hash "$TAIRA_TX_HASH" \
-    '.hash == $hash and .status == "Committed"'
+    '(.hash | ascii_downcase | contains($hash)) and .status == "Committed"'
 ```
 
-Yuborish protokoli natijalari yozuvini va yakuniy holatni test dalili sifatida saqlang. Ularda imzo kaliti emas, balki jamoat tranzaksiyasi materiallari mavjud.
+Yuborish kvitansiyasi va yakuniy holatni sinov dalili sifatida saqlang. Ularda imzolash kaliti emas, ochiq tranzaksiya ma’lumotlari bo‘ladi.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-- HTTP `202` yoki navbatdagi holat faqat qabul qilinganini tasdiqlaydi. Typed holatini Applied, Rejected, Expired yoki belgilangan vaqt tugaguncha so‘rov qilib turishni davom ettiring.
-- Agar topshirish kriptografik xeshni qaytargandan keyin vaqti tugasa, boshqa tranzaksiya tuzishdan oldin o‘sha kriptografik xeshni so‘rang. Ko‘z yummoq tarzidagi qayta topshirish yangi iqtiboslangan va imzolangan yukni yaratadi.
-- To'lov narxi taxmini imzolanmasdan rad etilishi mumkin. `--fee-payer authority`, `gas_asset_id`, vakolatli shaxsning qoldig'ini va tarmoq zanjiri ID sini tekshiring.
-- `Rejected` odatda ko‘rsatma tasdiqlash, ruxsatnomalar, to‘lovlar yoki eskirgan holatni bildiradi. Bu bajarilmagan amalga oshirishning yakuniy dalilidir va transportni qayta urinish sifatida qayta tasniflanmasligi kerak.
-- Bir tadqiqotchi `404` Qo‘llanganidan so‘ng darhol indekslash kechikishi bo‘lishi mumkin. O‘qishni qayta urinib ko‘ring; tranzaksiyani qayta yubormang.
-- Agar imtiyozli ko‘rsatma yaratilgan localnetda ishlasa, lekin Taira uni rad etsa, aniq Taira ruxsatini yoki boshqariladigan namespace tayinlovini oling. Lokal natija jamoat blokcheyn tarmog‘i vakolatini bermaydi.
+- HTTP `202` yoki navbatga qo‘yilganlik holati faqat tranzaksiya qabul qilinganini isbotlaydi. Applied, Rejected, Expired yoki belgilangan taym-autgacha tiplangan holatni so‘rab turing.
+- Xesh qaytarilgandan keyin yuborish taym-aut bilan tugasa, boshqa tranzaksiya tuzishdan oldin shu xeshni so‘rang. Tekshirmasdan qayta yuborish yangi smetasi olingan va yangi imzolangan foydali yuk yaratadi.
+- Ikki marta yuborilmasligi shart bo‘lgan to‘lovni `tx prepare --journal <DIR> < instructions.json` bilan imzolang, so‘ngra `tx submit --journal <DIR>` bilan yuboring. Uzilishdan keyin `tx resume` o‘sha imzolangan tranzaksiyani kuzatadi va hech qachon yangisini yubormaydi.
+- Komissiya smetasi imzolashdan oldin rad etilishi mumkin. `--fee-payer authority` parametrini, vakolatli hisobning XOR balansini va tarmoq identifikatorini tekshiring.
+- `Rejected` odatda ko‘rsatma tekshiruvi, ruxsatlar, komissiyalar yoki eskirgan holat bilan bog‘liq muammoni bildiradi. Bu muvaffaqiyatsiz bajarilishning yakunlangan dalili bo‘lib, uni aloqa darajasidagi qayta urinish deb talqin qilish mumkin emas.
+- Applied holatidan so‘ng darhol eksplorerdan `404` kelsa, siz murojaat qilgan tugun bir blok orqada bo‘lishi mumkin. O‘qishni takrorlang; tranzaksiyani qayta yubormang.
+- Imtiyozli ko‘rsatma yaratilgan mahalliy tarmoqda ishlab, Taira uni rad etsa, Taira tarmog‘ida aynan kerakli ruxsatni yoki boshqaruv tomonidan nomlar fazosi biriktirilishini so‘rang. Mahalliy natija ommaviy tarmoqda vakolat bermaydi.
 
 ## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Bitim yuborilishi va to'lov narxini ko'rsatish pinlangan manba-kod reviziyasida amalga oshiriladi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Bitimni tasdiqlashni amalga oshirish va sinovlarni pinlangan manba-kod reviziyasida o'tkazish](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/src/client.rs)
+- [Qat’iy belgilangan kommitdagi tranzaksiya yuborish va komissiya smetasi implementatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Qat’iy belgilangan kommitdagi tranzaksiyani tasdiqlash implementatsiyasi va testlari](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/src/client.rs)
 - [Tranzaksiyalar](/uz/blockchain/transactions.md)
-- [CLI qo'llanma](/uz/get-started/operate-iroha-via-cli.md)
-- [Torii API oxir nuqtalar](/uz/reference/torii-endpoints.md)
+- [CLI qo‘llanmasi](/uz/get-started/operate-iroha-via-cli.md)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)

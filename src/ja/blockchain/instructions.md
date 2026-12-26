@@ -1,75 +1,77 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha 命令操作 {#iroha-special-instructions}
+# Iroha 特殊命令 {#iroha-special-instructions}
 
-[Iroha がどのように操作されるか](/ja/blockchain/iroha-explained)について話したとき、Iroha の命令操作が世界の状態を変更する唯一の方法だと言いました。では、どのような命令が私たちはどのような操作を持っていますか？もしこのチュートリアルの言語別ガイドを読んだことがあるなら、すでにいくつかの命令を見たことがあるでしょう：`Register<Account>`と`Mint<Numeric>`。
+[Iroha の動作の仕組み](/ja/blockchain/iroha-explained)について説明したとき、Iroha 特殊命令（ISI）がワールドステートを変更すると述べました。スマートコントラクトも、同じ命令を通じてワールドステートを変更します。このチュートリアルの言語別ガイドを読んだ方は、`Register<Account>` と `Mint<Quantity, Asset>` という 2 つの命令をすでに見ています。
 
-こちらが Iroha の指示操作の完全なリストです：
+このページでは、ほとんどのアプリケーションが使用する命令について説明します。[命令リファレンス](/ja/reference/instructions.md)には、すべての命令と、ネットワークが既定でどの命令を受け入れるかが記載されています。
 
-|指示|説明|
+| 命令 | 説明 |
 | --------------------------------------------------------- | ------------------------------------------------ |
-| [登録/登録解除](#un-register)                       |ブロックチェーン上の新しいエンティティにIDを付与する。|
-| [Mint/Burn](#mint-burn) |数値資産をミント／バーンする、または繰り返しをトリガーする。|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |ブロックチェーンオブジェクトのメタデータを更新する。|
-| [SetParameter](#setparameter)                             |チェーン全体のパラメーターを設定します。|
-| [Grant/Revoke](#grant-revoke)                             |権限や役割を付与または削除します。|
-| [転送](#transfer)                                     |所有権または資産価値を移転する。|
-| [ネイティブエスクローおよび資産ロック](#native-escrow-and-asset-locks) |数値資産をプロトコルの管理下でロックする。|
-| [アトミックなプライベート金融取引決済](#atomic-private-settlement)   |機密プロトコルデータグループとアトミックバンドルを管理する。|
-|[ExecuteTrigger](#executetrigger)|トリガーを実行します。|
-| [Log/Custom/Upgrade](#other-instructions)                 |ソフトウェアの実行時の動作を記録、拡張、またはアップグレードする。|
+| [登録／登録解除](#un-register) | ブロックチェーン上の新しいエンティティに ID を与えます。 |
+| [Mint/Burn](#mint-burn) | 数値資産をミント／バーンするか、トリガーの残り実行回数を追加／削減します。 |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | ブロックチェーンオブジェクトのメタデータを更新します。 |
+| [SetParameter](#setparameter) | チェーン全体のパラメーターを設定します。 |
+| [Grant/Revoke](#grant-revoke) | 権限とロールを付与するか、取り消します。 |
+| [Transfer](#transfer) | 所有権または資産の価値を移転します。 |
+| [ネイティブエスクローと資産ロック](#native-escrow-and-asset-locks) | 数値資産をプロトコルのカストディにロックします。 |
+| [金融命令](#financial-instructions) | 売買取引の決済、債券とレポ取引の運用、上限の設定を行います。 |
+| [アトミックなプライベート決済](#atomic-private-settlement) | 秘匿プールとアトミックなバンドルを管理します。 |
+| [ExecuteTrigger](#executetrigger) | トリガーを実行します。 |
+| [Log/Custom/Upgrade](#other-instructions) | ログの記録、ランタイム動作の拡張、またはアップグレードを行います。 |
 
-まず、Iroha 指示操作の概要から始めましょう。それぞれの指示がどのオブジェクトに対して呼び出せるか、そして各オブジェクトに使用可能な指示は何かを説明します。
+まず、Iroha 特殊命令の概要として、各命令をどのオブジェクトに対して呼び出せるか、各オブジェクトに対してどの命令を使用できるかを見ていきます。
 
 ## 要約 {#summary}
 
-各指示について、その指示を実行できるオブジェクトのリストがあります。例えば、転送のバリアントは所有可能なブロックチェーン台帳オブジェクトおよび数値資産をカバーし、発行は数値資産およびトリガーの繰り返しをカバーします。
+命令ごとに、その命令を実行できるオブジェクトの一覧があります。たとえば、移転のバリアントは、所有できる台帳オブジェクトと数値資産を対象とし、ミントは、数値資産とトリガーの残り実行回数を対象とします。
 
-いくつかの指示では、目的地を指定する必要があります。例えば、資産を転送する場合、常にどのアカウントに転送するのかを指定する必要があります。一方で、何かを登録する場合には、登録したい対象物だけが必要です。
+一部の命令では、宛先を指定する必要があります。たとえば、資産を移転する場合は、どのアカウントに移転するかを必ず指定しなければなりません。一方、何かを登録する場合に必要なのは、登録するオブジェクトだけです。
 
-|指示|オブジェクト|目的地|
+| 命令 | オブジェクト | 宛先 |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias)                               |通常のドメイン、データスペースエイリアス、およびアカウントエイリアスの設定|                      |
-|[登録/登録解除](#un-register)|アカウント、資産定義、NFTs、役割、トリガー、ネットワークピア；ドメイン削除|                      |
-|[Mint/Burn](#mint-burn)|数値資産、繰り返しを引き起こす|アカウントまたはトリガー|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [メタデータ](./metadata.md)：ドメイン、アカウント、資産定義、NFTs、RWAs、トリガー を持つオブジェクト|                      |
-| [SetParameter](#setparameter)                             |チェーンパラメータ|                      |
-| [Grant/Revoke](#grant-revoke)                             | [役割、許可トークン](/ja/blockchain/permissions.md)                                                  |アカウントまたは役割|
-| [転送](#transfer)                                     |ドメイン、資産定義、数値資産、NFTs|アカウント|
-| [ネイティブエスクローと資産ロック](#native-escrow-and-asset-locks) |数値資産エスクロー、資産ロック、匿名エスクロー暗号コミットメント値|購入者、目的地、または紛争の分割|
-| [アトミックなプライベート金融取引決済](#atomic-private-settlement)   |ルートスコープの機密プロトコルデータグループ、ポリシーのローテーション、最終化されたバンドル、および中止マーカー|                      |
-|[ExecuteTrigger](#executetrigger)|トリガー|                      |
-| [Log/Custom/Upgrade](#other-instructions)                 |ログ、エグゼキュータ固有のペイロード、エグゼキュータのアップグレード|                      |
+| [EnsureAlias](#ensurealias) | 通常のドメイン、データスペースエイリアス、アカウントエイリアスの設定 | |
+| [登録／登録解除](#un-register) | アカウント、資産定義、NFT、ロール、トリガー、ピア。ドメインは削除のみ | |
+| [Mint/Burn](#mint-burn) | 数値資産、トリガーの残り実行回数 | アカウントまたはトリガー |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [メタデータ](./metadata.md)を持つオブジェクト：ドメイン、アカウント、資産定義、NFT、RWA、トリガー | |
+| [SetParameter](#setparameter) | チェーンパラメーター | |
+| [Grant/Revoke](#grant-revoke) | [ロール、権限トークン](/ja/blockchain/permissions.md) | アカウントまたはロール |
+| [Transfer](#transfer) | ドメイン、資産定義、数値資産、NFT | アカウント |
+| [ネイティブエスクローと資産ロック](#native-escrow-and-asset-locks) | 数値資産のエスクロー、資産ロック、条件付きエスクロー | 買い手、宛先、または紛争時の分配先 |
+| [金融命令](#financial-instructions) | 決済のレグ、債券、レポ契約、資産移転の制御 | アカウント |
+| [アトミックなプライベート決済](#atomic-private-settlement) | ルートごとの秘匿プール、ポリシーのローテーション、確定済みバンドル、中止マーカー | |
+| [ExecuteTrigger](#executetrigger) | トリガー | |
+| [Log/Custom/Upgrade](#other-instructions) | ログ、エグゼキューター固有のペイロード、エグゼキューターのアップグレード | |
 
-ブロックチェーン台帳オブジェクトに関して、ISI を見る別の方法もあります:
+ISI は、対象となる台帳オブジェクトという別の観点から見ることもできます：
 
-|ターゲット|指示|
+| 対象 | 命令 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|アカウント|アカウントの登録/登録解除、資産の受け取り、アカウントメタデータの更新、権限や役割の付与/剥奪|
-|ドメイン|ドメインの設定を確認する、ドメインの登録を解除する、ドメインの所有権を移管する、ドメインのメタデータを更新する|
-|資産の定義|定義の登録/登録解除、所有権の移転、メタデータの更新|
-|資産|数値の発行/焼却、数値の転送|
-|エスクロー|オープン、承認、支払い送信をマーク、リリース、キャンセル、紛争、解決、引き出し、またはネイティブカストディ記録の期限切れ|
-|NFT|登録/登録解除 NFTs、所有権の譲渡、メタデータの更新|
-| RWA              |ロットを登録する、数量を移動する、保留/解除、凍結/解除、償還、結合、メタデータと制御を更新する|
-|トリガー|登録/登録解除、ミント/バーン トリガーの繰り返し、トリガーを実行、トリガーのメタデータを更新|
-|世界|ネットワークピアおよび役割の登録/登録解除、パラメータの設定、エグゼキュータのアップグレード|
+| アカウント | アカウントの登録／登録解除、資産の受け取り、アカウントメタデータの更新、権限とロールの付与／取り消し |
+| ドメイン | ドメインの設定、ドメインの登録解除、ドメインの所有権の移転、ドメインメタデータの更新 |
+| 資産定義 | 定義の登録／登録解除、所有権の移転、メタデータの更新 |
+| 資産 | 数量のミント／バーン、数量の移転 |
+| エスクロー | ネイティブカストディのレコードを開設、受諾、支払い送信済みとして記録、解放、取り消し、異議申し立て、解決、アテステーション、引き出し、または期限切れにする |
+| NFT | NFT の登録／登録解除、所有権の移転、メタデータの更新 |
+| RWA | ロットの登録、数量の移転、ホールド／ホールド解除、凍結／凍結解除、償還、統合、メタデータと制御の更新 |
+| トリガー | 登録／登録解除、残り実行回数の追加／削減、トリガーの実行、トリガーメタデータの更新 |
+| ワールド | ピアとロールの登録／登録解除、パラメーターの設定、エグゼキューターのアップグレード |
 
-## CLI 例 {#cli-examples}
+## CLI の例 {#cli-examples}
 
-このページの例は、上流の Iroha ワークスペースからコマンドを実行して、デフォルトのローカルクライアント設定に対して操作していることを前提としています。
+このページの例では、`iroha` バイナリと[ローカルネットワーク](/ja/get-started/launch-iroha.md)のクライアント設定を使います：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-もし`iroha`バイナリをインストールした場合は、代わりに`iroha --config ./defaults/client.toml`を使用してください。以下のプレースホルダーをネットワークの値に置き換えてください:
+トランザクションを送信するコマンドには、必ず `--fee-payer` が必要です。値 `authority` は、署名するアカウントが手数料を支払うことを意味します。以下のプレースホルダーは、自分のネットワークの値に置き換えてください：
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-パブリック Taira テストネットをターゲットにする場合は、Taira クライアント構成を使用してください。手数料支払いの例を実行する前に、[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)からテストネット資金提供サービスヘルパーを`taira_faucet_claim.py`として保存し、その後テストネット資金提供サービスからテストネット XOR を請求してください。
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-テストネットで資金提供された資産が表示されたら、書き込みトランザクションに必要なトランザクション実行コスト資産のメタデータを添付してください:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+公開 Taira テストネットで例を実行するには、Taira 用のクライアント設定を使い、先にテストネットの XOR を受け取ってください。[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)を参照してください。
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` は、ドメインとそれらの SNS リースを作成するための通常の最初のリリースパスです。これは、正確なデータスペース、所有者、リース期間を宣言的にバインドします。および手数料価格の検証ガードを行い、その後、必要なすべての状態を原子レベルで作成または修復します。認証された `POST /v1/aliases/setup/plan` API エンドポイントまたは対応する CLI ワークフローを使用してください：
+`EnsureAlias` は、ドメインとその Sora Name Service（SNS）リースを作成します。データスペース、所有者、リース期間、見積もりガードを宣言的かつ厳密に結び付けたうえで、必要な状態をすべてアトミックに作成または修復します。認証が必要な `POST /v1/aliases/setup/plan` エンドポイント、または対応する CLI ワークフローを使ってください：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-意図と計画は秘密なしですが、適用ステップは署名を行い、設定されたアカウントで通常のトランザクションを送信します。計画はそのチェーン、認可プリンシパル、ライブステートアンカー、締め切りに紐付けられており、別のネットワークで再利用してはいけません。
+インテントとプランには秘密情報が含まれませんが、適用のステップでは、設定済みのアカウントで通常のトランザクションに署名して送信します。プランは、ネットワーク、認可主体、ライブ状態のアンカー、期限に結び付いています。別のネットワークでは決して再利用しないでください。
 
-## (登録／登録解除) {#un-register}
+## 登録／登録解除 {#un-register}
 
-登録と登録解除は、ブロックチェーン上の新しいエンティティにIDを与えるために使われる指示です。
+登録と登録解除は、ブロックチェーン上の新しいエンティティに ID を与えるために使う命令です。
 
-登録できるすべてのものは`Registrable`でもあり`Identifiable`でもありますが、`Identifiable`であるすべてのものが`Registrable`であるわけではありません。ほとんどのものは直接登録されますが、場合によってはブロックチェーン上の表現の方がはるかに多くのデータを持っています。セキュリティとパフォーマンス上の理由から、そのようなデータ構造（例：`NewAccount`）にはビルダーを使用し、ネットワークピアの登録には専用の所持証明命令があります。原則として、登録可能なものはすべて登録解除も可能ですが、それが絶対的なルールというわけではありません。
+登録できるものはすべて `Registrable` であり、かつ `Identifiable` ですが、`Identifiable` であるものがすべて `Registrable` であるとは限りません。ほとんどのものは直接登録しますが、ブロックチェーン上での表現がはるかに多くのデータを持つ場合もあります。セキュリティとパフォーマンスのため、そのようなデータ構造にはビルダー（`NewAccount` など）を使います。また、ピアの登録には、所有証明を伴う専用の命令があります。原則として、登録できるものはすべて登録を解除できますが、これは絶対的なルールではありません。
 
-アカウント、資産定義、NFTs、ネットワークピア、役割、トリガーを登録できます。ドメイン設定には`EnsureAlias`を使用します；生の`Register::Domain`ペイロードは予約されていますgenesis/bootstrap。ネットワークピアの登録には `RegisterPeerWithPop` が使用され、これはネットワークピアキーの所有権証明を含んでいます。エンティティ名に適用される制限については、私たちの [命名規則](/ja/reference/naming.md) を確認してください。
+登録できるのは、アカウント、資産定義、NFT、ピア、ロール、トリガーです。ドメインの設定には `EnsureAlias` を使います。生の `Register::Domain` ペイロードは、ジェネシスとブートストラップ専用です。ピアの登録には、ピアの鍵の所有証明を含む `RegisterPeerWithPop` を使います。エンティティ名の制約については、[命名規則](/ja/reference/naming.md)を参照してください。
 
-RWA ロットは専用の `RegisterRwa` 命令を通じて作成されます。現在のコードは `UnregisterRwa` 命令を公開していません；表現された数量を廃止するには `RedeemRwa` を使用してください。
+RWA ロットは、専用の `RegisterRwa` 命令で作成します。`UnregisterRwa` 命令はありません。ロットが表す数量を償還するには、`RedeemRwa` を使います。既定のエグゼキューターは RWA 命令を拒否するため、ネットワークには、これらの命令を受け入れるエグゼキューターをインストールする必要があります。[現実資産](/ja/blockchain/rwas.md)を参照してください。
 
 ::: info
 
-注意してください、`genesis.json`で[ブロックチェーンのジェネシスブロック](/ja/guide/configure/genesis.md)をどのように設定するか（特に、権限トークンの登録を含めるかどうか）によって、アカウントを登録するプロセスは大きく異なる場合があります。一般的に、次のようにまとめることができます:
-
-- パブリックブロックチェーンでは、誰でもアカウントを登録できるべきです。
-- プライベートブロックチェーンでは、アカウントを登録するための独自のプロセスがある場合があります。一般的なプライベートブロックチェーン、つまりアカウントを登録するための特別なプロセスがないブロックチェーンでは、別のアカウントを登録するためにアカウントが必要です。
-
-私たちはこれらの違いについて、私たちが[プライベートブロックチェーンとパブリックブロックチェーンを比較する](/ja/guide/configure/modes.md)する際に非常に詳しく議論します。
+登録済みのアカウントであれば、どれでも別のアカウントを登録できます。Iroha は、アカウントが初めて資産を受け取るときに、そのアカウントを作成することもできます。作成するかどうか、1 つのトランザクションで作成できるアカウントの数、適用される手数料は、ネットワークのアカウント受け入れポリシーが決めます。[アカウント](/ja/blockchain/accounts.md)を参照してください。
 
 :::
 
 ::: info
 
-ネットワークピアを登録することは、元の信頼されたネットワークピアセットの一部でなかったネットワークピアをネットワークに追加する現在唯一の方法です。
+最初の信頼済みピアの集合に含まれていなかったピアを追加するには、そのピアを登録します。
 
 :::
 
-ブロックチェーンオブジェクトを登録するには、言語別のガイドを使用してください:
+ブロックチェーンオブジェクトの登録方法については、言語別のガイドを使用してください：
 
-|言語|ガイド|
+| 言語 | ガイド |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| CLI                   |ドメインを設定し、アカウントや資産を登録するには、[Iroha CLI](/ja/get-started/operate-iroha-via-cli.md) を使用してください。|
-| Rust                  | [Rust チュートリアル](/ja/guide/tutorials/rust.md) を使用してください。|
-| Kotlin/Java           | [Kotlin/Java](/ja/guide/tutorials/kotlin-java.md) を使用してください。 |
-| Python                | [Python チュートリアル](/ja/guide/tutorials/python.md) を使用してください。|
-| JavaScript/TypeScript | [JavaScript/TypeScript](/ja/guide/tutorials/javascript.md) を使用してください。|
+| CLI | [Iroha CLI](/ja/get-started/operate-iroha-via-cli.md) を使って、ドメインを設定し、アカウントと資産を登録します。 |
+| Rust | [Rust チュートリアル](/ja/guide/tutorials/rust.md)を使用します。 |
+| Kotlin/Java | [Kotlin/Java チュートリアル](/ja/guide/tutorials/kotlin-java.md)を使用します。 |
+| Python | [Python チュートリアル](/ja/guide/tutorials/python.md)を使用します。 |
+| JavaScript/TypeScript | [JavaScript/TypeScript チュートリアル](/ja/guide/tutorials/javascript.md)を使用します。 |
 
-通常のドメイン設定を計画して適用し、不要になったらドメインの登録を解除します:
+通常のドメイン設定を計画して適用し、ドメインが不要になったら登録を解除します：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-アカウントの登録と登録解除:
+アカウントの登録と登録解除を行います。`BOB` の登録を解除するには、署名者がそのアカウントに対する `CanUnregisterAccount` を持っている必要があります。この権限は `BOB` が付与できます。[登録と権限](/ja/blockchain/accounts.md#registration-and-permissions)を参照してください：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-アセット定義を登録および登録解除する:
+資産定義の登録と登録解除を行います。ドメインに定義を登録できるのは、そのドメインの所有者だけです：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-登録と登録解除 NFTs. NFT 登録がその内容を読み取る JSON 標準入力から：
+NFT の登録と登録解除を行います。NFT の登録では、内容の JSON を標準入力から読み取ります：
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-役割を登録および登録解除する:
+ロールの登録と登録解除を行います：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-トリガーを登録および登録解除します。トリガーの登録には、コンパイル済みの IVM バイトコードまたはシリアライズされた命令リストが必要です。この例では、CLI を使用して `Log` 命令を作成し、それをトリガー登録に渡します:
+トリガーの登録と登録解除を行います。トリガーの登録には、コンパイル済みの IVM バイトコードか、シリアライズされた命令リストのどちらかが必要です。この例では、CLI で `Log` 命令を作成し、パイプでトリガーの登録に渡します。このトリガーは 1 時間ごとに、合計 24 回起動します：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-ネットワークピアを登録および登録解除します。BLS キーと PoP を `kagami` と一緒に、まだ持っていない場合は生成してください:
+ピアの登録と登録解除を行います。署名者には `CanManagePeers` が必要です。この権限を付与できるのはジェネシスだけで、生成されたローカルネットワークには含まれていません。BLS 鍵と PoP をまだ持っていない場合は、`kagami` で生成してください：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
 ## ミント／バーン {#mint-burn}
 
-発行と破棄は、数値資産や限定された回数でのトリガーを指すことがあります。いくつかの資産は非発行可能として宣言することができ、これは登録後に一度だけ発行できることを意味します。
+ミントとバーンの対象にできるのは、数値資産と、実行回数に制限があるトリガーです。資産を何回ミントできるかは資産定義で決まり、無制限、1 回のみ、一定の回数、不可のいずれかです。
 
-資産は特定のアカウントに発行され、通常は最初に資産を登録したアカウントです。資産の数量は非負であるため、資産を`$-1.0`持つことも、負の量を破棄して発行を得ることもできません。
+資産定義の所有者は、任意のアカウントにミントできます。[ミント権限](/ja/reference/permissions.md)を持つアカウントも同様です。バーンできるのは、残高を保有するアカウント、定義の所有者、またはバーン権限を持つアカウントです。資産の数量は負にならないため、資産を `$-1.0` 保有することも、負の数量をバーンしてミントの結果を得ることもできません。
 
-言語別ガイドを使用してブロックチェーン資産を発行する:
+ブロックチェーン資産のミント方法については、言語別のガイドを使用してください：
 
 - [CLI](/ja/get-started/operate-iroha-via-cli.md)
 - [Rust](/ja/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 - [Python](/ja/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/ja/guide/tutorials/javascript.md)
 
-資産を破壊する例は以下の通りです:
+資産をバーンする例を次に示します：
 
 - [CLI](/ja/get-started/operate-iroha-via-cli.md)
 - [Rust](/ja/guide/tutorials/rust.md)
 
-数値資産を発行して破棄する:
+数値資産のミントとバーンを行います：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-トリガーの繰り返しを発行して破壊する：
+トリガーの残り実行回数を追加、削減します：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
-## 転送 {#transfer}
+## 移転 {#transfer}
 
-転送はアカウント間で所有権または価値を移動させます。汎用の転送バリエーションは、ドメイン、資産定義、数値資産、および NFTs をカバーします。RWA の数量移動は、[実物資産](/ja/blockchain/rwas.md)で説明されている専用の`TransferRwa`および`ForceTransferRwa`命令を使用します。
+移転は、アカウント間で所有権または価値を移動します。汎用の移転バリアントは、ドメイン、資産定義、数値資産、NFT を対象とします。RWA の数量の移動には、[現実資産](/ja/blockchain/rwas.md)で説明している専用の `TransferRwa` 命令と `ForceTransferRwa` 命令を使います。
 
-これを行うには、アカウントに[資産移転の許可](/ja/reference/permissions.md)が付与されている必要があります。[CLI](/ja/get-started/operate-iroha-via-cli.md)または[Rust](/ja/guide/tutorials/rust.md)を使って資産を移動する方法の例を参照してください。
+アカウントは、自分の残高を移転できます。別のアカウントが保有する残高を動かすには、[移転権限](/ja/reference/permissions.md)が必要です。資産を移転する例は、[CLI](/ja/get-started/operate-iroha-via-cli.md) または [Rust](/ja/guide/tutorials/rust.md) を参照してください。
 
-数値資産を転送する:
+数値資産を移転します：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-ドメイン、資産定義、および NFT の所有権を移転する:
+ドメイン、資産定義、NFT の所有権を移転します：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
 ## ネイティブエスクローと資産ロック {#native-escrow-and-asset-locks}
 
-ネイティブエスクローの指示は、ブロックチェーン台帳プロトコルによって管理されるカストディで数値資産をロックします。これらは、マーケットプレイス形式の金融取引の清算、一般的な資産のロック、および匿名のシールドエスクローフローに使用されます。
+ネイティブエスクロー命令は、台帳が管理するプロトコルのカストディに数値資産をロックします。マーケットプレイス型の決済、汎用的な資産ロック、条件付きの支払いに使います。
 
-マーケットプレイスのエスクローは `OpenAssetEscrow`、`AcceptAssetEscrow`、`MarkEscrowPaymentSent`、`ReleaseAssetEscrow`、`CancelAssetEscrow`、`OpenEscrowDispute`、および `ResolveEscrowDispute` を使用します。一般的な資産ロックは `OpenAssetLock`、`DrawdownAssetLock` を使用します。 `CancelAssetLock` と `ExpireAssetLock`。匿名エスクローは、市場のライフサイクルを `OpenAnonymousAssetEscrow`、`AcceptAnonymousAssetEscrow`、`MarkAnonymousEscrowPaymentSent`、`ReleaseAnonymousAssetEscrow`、`CancelAnonymousAssetEscrow`、`OpenAnonymousEscrowDispute`、および `ResolveAnonymousEscrowDispute` と共に反映します。
+マーケットプレイスのエスクローでは、`OpenAssetEscrow`、`AcceptAssetEscrow`、`MarkEscrowPaymentSent`、`ReleaseAssetEscrow`、`CancelAssetEscrow`、`OpenEscrowDispute`、`ResolveEscrowDispute` を使います。汎用的な資産ロックでは、`OpenAssetLock`、`DrawdownAssetLock`、`CancelAssetLock`、`ExpireAssetLock` を使います。条件付きエスクローでは、`OpenConditionalEscrow`、`AttestEscrowCondition`、`ExpireConditionalEscrow` を使います。
 
-これらの ISIs は現在、第一級の CLI コマンドを持っていません。型付き SDK ビルダーやシリアライズされた命令ペイロードを使用し、ライフサイクルの詳細、権限、クエリ、イベント、Rust の例については [ネイティブ資産エスクロー](/ja/blockchain/escrow.md) を参照してください。
+CLI には、これらの ISI 用の型付きコマンドがありません。型付きの SDK ビルダーか、シリアライズされた命令ペイロードを使ってください。ライフサイクルの詳細、権限、クエリ、イベント、Rust の例は、[ネイティブ資産エスクロー](/ja/blockchain/escrow.md)を参照してください。
 
-## アトミックなプライベート金融取引決済 {#atomic-private-settlement}
+## 金融向けの命令 {#financial-instructions}
 
-管理された原子プライベート決済指示ファミリーは、透明なネイティブ AMX とは別です。`ActivatePrivateSettlementPoolV1`は、編集されたガバナンス投影と標準原点の暗号コミットメント値から、ルートスコープの機密プロトコルデータグループを1つ確立します。 `FinalizeAtomicPrivateSettlementV1` は一つの完全な委員会認証バンドルを原子的に適用する一方、`AbortAtomicPrivateSettlementV1` はスポンサーが承認した公開端末マーカーのみを公開します。
+Iroha には、一般的な金融ワークフロー向けのネイティブ命令があります：
 
-`RotatePrivateSettlementPoolPolicyV1` はプライバシーガバナンスに制限されています。正確な現在のガバナンス暗号ダイジェスト値を必要とし、ルート、プロトコルデータグループ、資産結合暗号コミットメント値、状態フロンティア、リプレイセット、および最終化されたプロトコル結果記録を保持します。公的な改訂を1つ進め、新しい監査人キーのエポックを使用します。このローテーションはその包含高さで有効になり、同じルート/プールに対するプロトコル結果の記録とその高さを共有することはできません。公開リビジョンの系統は、回転再開前に確定されたプロトコル結果の記録を保持し、有効で正確なリプレイを冪等にし、進行中の旧ポリシーバンドルは失敗時に閉じます。オペレーターは、保存されたカプセルのための古い復号鍵を保持するか、破棄する前にカプセルの再暗号化を管理しテストする必要があります。
+- `DvpIsi`、`PvpIsi`、`SettleAtomic` は、複数の残高を 1 ステップで交換します。すべてのレグが移転するか、どれも移転しないかのどちらかです。
+- `RepoIsi` とその関連命令は、レポ取引（買い戻し条件付きの取引）の開始、確認、終了を行います。
+- `RegisterBond` とその関連命令は、債券を発行し、その利払いと償還を行います。
+- `SetAssetTransferAvailability`、`SetAssetTransferControl`、`SetAssetHoldingLimit` を使うと、資産の発行者は、アカウントの移転を一時停止したり、日・週・月ごとの移転額に上限を設けたり、残高に上限を設けたりできます。
 
-このパスはデフォルトで無効になっており、本番環境向けには認定されていません。構成、認可プリンシパル、監査、復旧、およびリリース要件については [アトミックなプライベートクロスデータスペースの金融取引決済を実行する](/ja/get-started/atomic-private-settlement) を参照してください。
+それぞれのライフサイクルと認可については、[金融商品](/ja/blockchain/financial-instruments.md)を参照してください。
 
-## 付与/取り消し {#grant-revoke}
+## アトミックなプライベート決済 {#atomic-private-settlement}
 
-付与および取り消しの指示は、アカウント[権限と役割](permissions.md)に使用されます。
+ガバナンスの管理下にあるアトミックなプライベート決済の命令群は、透明なネイティブ AMX とは別のものです。`ActivatePrivateSettlementPoolV1` は、秘匿部分を除去したガバナンスのプロジェクションと正規の起点コミットメントから、ルート単位の秘匿プールを 1 つ確立します。`RegisterAtomicPrivateSettlementPrepareV1` は、委員会がバンドルのコミットに投票する前に、準備済みのバンドルが使う状態をロックします。`FinalizeAtomicPrivateSettlementV1` は、委員会が認証した完全なバンドル 1 つをアトミックに適用します。一方、`AbortAtomicPrivateSettlementV1` は、スポンサーが認可した公開の終了マーカーだけを公開します。
 
-`Grant`は、ユーザーに単一の権限または権限のグループ（「ロール」）を永久に付与するために使用されます。付与されたロールおよび権限は、`Revoke`命令によってのみ削除できます。したがって、これらの命令は慎重に使用する必要があります。
+`RotatePrivateSettlementPoolPolicyV1` は、プライバシーガバナンスだけが使えます。この命令は、現在のガバナンスダイジェストとの完全な一致を要求します。ルート、プール、資産の結び付けを示すコミットメント、状態のフロンティア、リプレイ集合、確定済みのレシートを維持したまま、公開リビジョンを 1 つ進め、監査人の鍵にはより新しいエポックを使います。ローテーションは、取り込まれた高さで有効になり、同じルート／プールのレシートと同じ高さに置くことはできません。公開リビジョンの系譜により、ローテーション前に確定したレシートは、再起動後も有効で、完全に同一のリプレイに対して冪等のままです。準備済みのバンドルがプールに登録されている間は、ローテーションが拒否されます。運用者は、保存済みのカプセルのために古い復号鍵を保持する必要があります。古い鍵を破棄する場合は、その前に、カプセルの再ラップをガバナンスで管理し、テストしておく必要があります。
 
-アカウントに対してロールを付与および取り消す:
+この経路は、ガバナンスが各データスペースで決済プールを有効化するまで、何も実行しません。また、本番環境での使用は認定されていません。設定、認可主体、監査、復旧、リリースの要件については、[データスペースをまたぐアトミックなプライベート決済を実行する](/ja/get-started/atomic-private-settlement)を参照してください。
+
+## 付与／取り消し {#grant-revoke}
+
+付与と取り消しの命令は、アカウントの[権限とロール](permissions.md)に使います。
+
+`Grant` は、アカウントに単一の権限、または権限のグループ（「ロール」）を付与します。付与は、`Revoke` 命令で取り消されるか、権限が指すオブジェクトの登録が解除されるまで有効です。権限は慎重に付与してください。
+
+アカウントへのロールの付与と取り消しを行います：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-権限トークンを付与および取り消す。権限コマンドは標準入力から権限オブジェクトを読み取ります:
+権限トークンの付与と取り消しを行います。権限のコマンドは、標準入力から権限オブジェクトを読み取ります：
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-ロールに対して権限を付与および取り消す:
+ロールへの権限の付与と取り消しを行います：
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-これらの指示はオブジェクト[メタデータ](/ja/blockchain/metadata.md)を更新します。`SetKeyValue`を使用してメタデータのエントリを挿入または置き換え、`RemoveKeyValue`を使用して削除します。
+これらの命令は、オブジェクトの[メタデータ](/ja/blockchain/metadata.md)を更新します。メタデータエントリを追加または置換するには `SetKeyValue` を、削除するには `RemoveKeyValue` を使います。
 
-メタデータ `set` コマンドは標準入力から JSON の値を読み取ります:
+メタデータの `set` コマンドは、標準入力から JSON 値を読み取ります：
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-同じパターンは、アカウント、資産定義、NFTs、RWAs、およびトリガーに対して利用可能です:
+同じパターンを、アカウント、資産定義、NFT、RWA、トリガーでも使えます：
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` は、アクティブなデータモデルと実行環境によって公開されたチェーン全体のパラメータを変更します。
+`SetParameter` は、有効なデータモデルとエグゼキューターが公開する、チェーン全体のパラメーターを変更します。
 
-標準入力で単一のパラメータ JSON オブジェクトを渡すことでパラメータを設定します:
+パラメーターを設定するには、単一のパラメーターを表す JSON オブジェクトを標準入力に渡します。このオブジェクトでは、パラメーターグループと、その中のパラメーターを 1 つ指定します。この例では、ブロックを 512 件のトランザクションに制限します：
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-この指示は [トリガー](./triggers.md) を実行するために使用されます。
+この命令は、[トリガー](./triggers.md)を実行するために使います。
 
-CLI はトリガーを登録し、トリガー実行イベントに直接サブスクライブすることができます。タイプ付きの `execute trigger` コマンドは提供されないため、送信するにはマニュアル `ExecuteTrigger` 指示、SDK または実行ツールを使ってシリアライズされた `InstructionBox` を生成し、生成された JSON 配列を `ledger transaction stdin` に通してください:
-
-```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
-
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
-```
-
-## その他の指示 {#other-instructions}
-
-Iroha は、ソフトウェア実行時および実行環境統合のための低レベルの命令も公開します:
-
-- `Log`: 実行中にログエントリを出力する
-- `CustomInstruction`：実行者固有の JSON ペイロードを運ぶ
-- `Upgrade`：実行者アップグレードを有効にする
-
-pingヘルパーを使って`Log`の指示を送信してください:
+この方法で実行できるのは、呼び出しで起動するトリガー、つまり `ExecuteTrigger` フィルターを持つトリガーだけです。引数として JSON オブジェクトを渡せます：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
+
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
-シリアライズされた `InstructionBox` としてカスタム実行者の指示を送信します。ペイロードの形状は実行者固有であるため、対応する SDK または実行者用ツールを使用して指示を生成してください。
+## その他の命令 {#other-instructions}
+
+Iroha は、ランタイムおよびエグゼキューターとの統合のために、より低レベルの命令も公開しています：
+
+- `Log`：実行中にログエントリを出力します。
+- `CustomInstruction`：エグゼキューター固有の JSON ペイロードを運びます。既定のエグゼキューターは、自身のマルチシグ用ペイロードだけを受け入れます。
+- `Upgrade`：IVM バイトコードにコンパイルした[エグゼキューター](/ja/blockchain/permissions.md#runtime-validators)をインストールします。アカウントには `CanUpgradeExecutor` が必要です。
+
+ping ヘルパーを使って、`Log` 命令を送信します：
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
+```
+
+インストール済みのエグゼキューター向けのカスタム命令は、シリアライズした `InstructionBox` として送信します。ペイロードの形式はエグゼキューターごとに異なるため、対応する SDK またはエグゼキューターのツールで命令を生成してください：
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-コンパイル済みの IVM バイトコードファイルから実行ファイルをアップグレードします:
+コンパイル済みの IVM バイトコードファイルから、エグゼキューターをアップグレードします：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

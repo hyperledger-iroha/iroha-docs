@@ -1,34 +1,33 @@
 ---
 translation_locale: az
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Yerli Aktiv Depoziti {#native-asset-escrow}
+# Daxili aktiv eskrousu {#native-asset-escrow}
 
-Yerli etibar blokçeyn dəftəri tərəfindən idarə olunan rəqəmsal aktivlər üçün saxlanma mexanizmidir. Aktivləri tətbiq-ə sahib olan hesaba göndərmək və buna üstünlük vermək əvəzinə Həmin hesabı qorumaq üçün tətbiq kodu, agentlik ISIs dəyəri deterministik protokol mülkiyyət hesabına köçürmək və agentlik həyat dövrünü qlobal vəziyyətdə qeyd etmək.
+Daxili eskrou ədədi aktivlər üçün reyestrin idarə etdiyi kastodi mexanizmidir. Aktivləri tətbiqə məxsus hesaba göndərib həmin hesabın qorunmasını tətbiq koduna həvalə etmək əvəzinə, eskrou ISI-ləri dəyəri deterministik protokol kastodi hesabına köçürür və eskrounun həyat dövrünü qlobal vəziyyətdə qeydə alır.
 
-Bazar maliyyə əməliyyatlarının həlli üçün yerli etibarlı depoziti istifadə edin, Aitai tərzi zəncirdən kənar ödəmə koordinasiyası, mərhələli kilidləmələr və blokçeyn jurnalının həyat dövrü vəziyyətində görünməyə ehtiyacı olan qorunan etibarlı depozit iş axınları.
+Daxili eskroudan ticarət meydançasında hesablaşma, Aitai tipli zəncirdənkənar ödənişlərin əlaqələndirilməsi, mərhələ kilidləri və adı göstərilən hesablar şərtlərin yerinə yetirildiyini attestasiya etdikdə buraxılan ödənişlər üçün istifadə edin. Hər qeyd reyestrin açıq vəziyyətidir.
 
-## Konseptlər {#concepts}
+## Anlayışlar {#concepts}
 
-|Konsept|Təsvir|
+| Anlayış | Təsvir |
 | --- | --- |
-| `EscrowId` |müştəri tərəfindən seçilmiş və kriptoqrafik xəşi əhatə edən identifikatorun tələb olunması. Bu, həm şəffaf, həm də anonim əmanətlər üzrə yeganə olmalıdır.|
-| `AssetEscrowRecord` |Şəffaf rəqəmsal aktiv depozit və ya kilid qeydi.|
-| `AnonymousAssetEscrowRecord` |Nullifikatorlar, kriptoqrafik öhdəlik dəyərləri və sübut əlavələri ilə dəstəklənən qorunan etibarlı rekord.|
-|Saxlama hesabı|Zəncir ID-sindən, eskro ID-sindən və aktiv tərifindən törədilmiş deterministik protokol hesabı.|
-|Sübut kriptoqrafik xəşlər|Dəlil kriptoqrafik xəşlər vasitəsilə fakturaları, məhkəmə qərarlarını, mesajları, saxlama texniki manifestlərini və ya digər off-chain dəlilləri müəyyən edə bilər. Dəlil məlumatlarının özü depozit qeydinə saxlanılmır.|
+| `EscrowId` | Çağıranın seçdiyi, heşdən ibarət identifikator. O, şəbəkədəki bütün eskroular və kilidlər arasında unikal olmalıdır. |
+| `AssetEscrowRecord` | Bir eskrounun və ya kilidin qeydi. Növü `Marketplace`, `Lock` və ya `Conditional` olur. |
+| Kastodi hesabı | Şəbəkə ID-sindən, eskrou ID-sindən və aktiv tərifindən törədilən deterministik protokol hesabı. Onun açarı heç kimdə yoxdur. |
+| Dəlil heşləri | Dəlil heşləri hesab-fakturaları, qərarları, mesajları, saxlama manifestlərini və ya digər zəncirdənkənar dəlilləri müəyyən edə bilər. Dəlilin məzmunu özü eskrou qeydində saxlanılmır. |
 
-Şəffaf qeydlər satıcı, seçmə alıcı, aktiv tərifi, ümumi məbləğ, etibarlı hesab, həyat dövrü statusu, davranış növü, qalan məbləğ, seçmə buraxılış səlahiyyət prinsipi, seçmə müddətin bitmə zaman möhürü, sübut kriptoqrafik həşləri, zaman möhürləri və seçmə qərar detalları daşıyır.
+Qeydlərdə satıcı, istəyə bağlı alıcı, aktiv tərifi, ümumi məbləğ, kastodi hesabı, həyat dövrü statusu, davranış növü, qalan məbləğ, vəsaiti buraxan istəyə bağlı səlahiyyətli hesab, istəyə bağlı bitmə vaxtı nişanı, dəlil heşləri, şərtlər, vaxt nişanları və istəyə bağlı həll təfərrüatları olur.
 
-Depozit məbləğləri müsbət ədədi aktiv miqdarları olmalıdır və aktivin tərifindəki ədədi spesifikasiyaya uyğun olmalıdır. Depozit və ya kilid aktiv olduğu müddətdə, ümumi aktiv köçürmələri saxlama hesabını boşalda bilməz; saxlama çıxış yolları aşağıda təsvir edilmiş depozit ISIs-dir.
+Eskrou məbləğləri müsbət ədədi aktiv miqdarları olmalı və aktiv tərifinin ədədi spesifikasiyasına uyğun gəlməlidir. Eskrou və ya kilid aktiv olduqca ümumi aktiv köçürmələri kastodi hesabını boşalda bilməz; oradan yeganə çıxış yolları aşağıda təsvir olunan eskrou ISI təlimatlarıdır. Aktiv eskrou ondan istifadə etdikcə aktiv tərifini qeydiyyatdan çıxarmaq olmaz.
 
-## Bazar Məhsullarının Etibarlı Saxlanması {#marketplace-escrow}
+## Ticarət meydançası eskrousu {#marketplace-escrow}
 
-Bazar yerində depozit, blokzincir üzərində aktivin buraxılmasını kənar ödəniş və ya çatdırılma iş axını ilə əlaqələndirir.
+Ticarət meydançası eskrousu aktivin zəncirdə buraxılmasını zəncirdənkənar ödəniş və ya çatdırılma iş axını ilə əlaqələndirir.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI |Bunu kim təqdim edir|Təsir|
+| ISI | Kim göndərir | Təsiri |
 | --- | --- | --- |
-| `OpenAssetEscrow` |Satıcı|Satıcının rəqəmsal aktivini protokol mühafizəsinə kilidləyir və bir `Open` bazar qeydi yaradır.|
-| `AcceptAssetEscrow` |Alıcı|Alıcıyı qeyd edir və `Open`-ı `Accepted`-ə köçürür. Satıcı öz əmanətini qəbul edə bilməz.|
-| `MarkEscrowPaymentSent` |Qəbul edilmiş alıcı|Alıcı off-chain ödənişi göndərdikdən sonra `Accepted` dən `PaymentSent` ə köçürülür.|
-| `ReleaseAssetEscrow` |Satıcı|`PaymentSent` ünvanından `Released` ünvanına köçürür və tam girov məbləğini alıcıya ötürür.|
-| `CancelAssetEscrow` |Satıcı|`Open` və ya `Accepted` `Cancelled`yə köçürür və ödəniş qeyd olunmadan satıcıya geri ödəyir.|
-| `OpenEscrowDispute` |Satıcı və ya qəbul edilmiş alıcı|`Accepted` və ya `PaymentSent` `Disputed`-yə köçürülür və sübut kriptoqrafik xəşləri əlavə olunur.|
-| `ResolveEscrowDispute` |`CanResolveEscrowDispute` hesabı| `Disputed`-dən `Resolved`-ə köçürür və məbləği alıcı ilə satıcı arasında bölür.|
+| `OpenAssetEscrow` | Satıcı | Satıcının ədədi aktivini protokol kastodisində kilidləyir və `Open` vəziyyətində ticarət meydançası qeydi yaradır. |
+| `AcceptAssetEscrow` | Alıcı | Alıcını qeydə alır və `Open` vəziyyətini `Accepted` vəziyyətinə keçirir. Satıcı öz eskrousunu qəbul edə bilməz. |
+| `MarkEscrowPaymentSent` | Qəbul edilmiş alıcı | Alıcı zəncirdənkənar ödənişi göndərdikdən sonra `Accepted` vəziyyətini `PaymentSent` vəziyyətinə keçirir. |
+| `ReleaseAssetEscrow` | Satıcı | `PaymentSent` vəziyyətini `Released` vəziyyətinə keçirir və eskroudakı tam məbləği alıcıya köçürür. |
+| `CancelAssetEscrow` | Satıcı | Ödəniş qeyd edilməzdən əvvəl `Open` və ya `Accepted` vəziyyətini `Cancelled` vəziyyətinə keçirir və vəsaiti satıcıya geri qaytarır. |
+| `OpenEscrowDispute` | Satıcı və ya qəbul edilmiş alıcı | `Accepted` və ya `PaymentSent` vəziyyətini `Disputed` vəziyyətinə keçirir və dəlil heşlərini əlavə edir. |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute` icazəsi olan hesab | `Disputed` vəziyyətini `Resolved` vəziyyətinə keçirir və məbləği alıcı ilə satıcı arasında bölür. |
 
-Mübahisələrin həlli məbləğləri mənfi ola bilməz və `buyer_amount + seller_amount` depozit məbləği ilə eyni olmalıdır. Sıfır dəyərində maliyyə köçürmə hissələrinə icazə verilir, lakin bütün bölünmə bloklanmış balansı əhatə etməlidir.
+Mübahisənin həllində məbləğlər mənfi olmamalı, `buyer_amount + seller_amount` cəmi isə eskrou məbləğinə bərabər olmalıdır. Sıfır dəyərli hissələrə icazə verilir, lakin bölgü bütövlükdə kilidlənmiş balansı tam əhatə etməlidir.
 
-### Rust Nümunə {#rust-example}
+### Rust nümunəsi {#rust-example}
 
-Bu nümunə satıcı və alıcı hesablarının artıq mövcud olduğunu, aktivin təsvirinin rəqəmsal olaraq qeydiyyatdan keçdiyini və satıcının kifayət qədər balansı olduğunu fərz edir.
+Bu nümunədə satıcı və alıcı hesablarının artıq mövcud olduğu, aktiv tərifinin ədədi kimi qeydiyyatdan keçdiyi və satıcının kifayət qədər balansı olduğu fərz edilir. Hər hesab öz tranzaksiya komissiyasını ödəyir. `submit` tranzaksiya yekunlaşdıqdan sonra nəticə qaytarır.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Ümumi Aktiv Kilidləri {#generic-asset-locks}
+Nəticəni oxumaq üçün [Sorğular və hadisələr](#queries-and-events) bölməsinə baxın.
 
-Aktiv kilidləri eyni mühafizə qeyd növündən istifadə edir, lakin onlar alıcı-satıcı təklifləri deyildir. Onlar vəsaiti təyinat hesabı üçün kilidləyir və istəyə bağlı olaraq vəsaiti çəkmək üçün ayrıca buraxılış icazəsi prinsipi tələb edə bilər.
+## Ümumi aktiv kilidləri {#generic-asset-locks}
 
-| ISI |Bunu kim təqdim edir|Təsir|
+Aktiv kilidləri eyni kastodi qeydi tipindən istifadə edir, lakin alıcı ilə satıcı arasında təklif deyil. Onlar vəsaiti təyinat hesabı üçün kilidləyir və istəyə görə kiliddən çıxarış üçün vəsaiti buraxan ayrıca səlahiyyətli hesab tələb edir.
+
+| ISI | Kim göndərir | Təsiri |
 | --- | --- | --- |
-| `OpenAssetLock` |Mənbə hesab|Müsbət məbləği kilidləyir, təyinatı qeyd edən alıcı kimi qeyd edir və statusu `Locked` olaraq təyin edir.|
-| `DrawdownAssetLock` |Azad edilmə icazəsi sahibi, yoxsa azad edilmə icazəsi sahibi təyin edilmədikdə təyinat|Qalan mühafizənin bir hissəsini və ya hamısını təyinat yerinə köçürür.|
-| `CancelAssetLock` |Qapı açacağı|Aktiv kilidi ləğv edir və qalan məbləği açana qaytarır.|
-| `ExpireAssetLock` |Hər hansı bir əməliyyat təsdiqi prinsipi son tarixdən sonra|Keçmişdə `expires_at_ms` ilə bir kilidi müddəti bitirir və qalan məbləği açana geri ödəyir.|
+| `OpenAssetLock` | Mənbə hesab | Müsbət məbləği kilidləyir, təyinat hesabını qeyddə alıcı kimi göstərir və statusu `Locked` edir. |
+| `DrawdownAssetLock` | Vəsaiti buraxan səlahiyyətli hesab; belə hesab təyin edilməyibsə, təyinat hesabı | Kastodidə qalan məbləğin bir hissəsini və ya hamısını təyinat hesabına köçürür. |
+| `CancelAssetLock` | Kilidi yaradan hesab | Aktiv kilidi ləğv edir və qalan məbləği həmin hesaba geri qaytarır. |
+| `ExpireAssetLock` | Son müddətdən sonra istənilən səlahiyyətli hesab | Blokun vaxtı `expires_at_ms` dəyərinə çatanda kilidin müddətini bitirir və qalan məbləği kilidi yaradana qaytarır. `expires_at_ms` olmayan kilidin müddəti bitə bilməz. |
 
-`DrawdownAssetLock` bəzi miqdar qaldığı müddətcə `Locked` qeydini saxlayır. Qalan miqdar sıfıra çatdıqda, vəziyyət `DrawnDown` olur və qeyd bağlanır.
+`DrawdownAssetLock` və `CancelAssetLock` imzalayanın gözlədiyi qalan məbləği daşıyır. Başqa tranzaksiya kilidi daha əvvəl dəyişibsə, məbləğlər fərqlənir və təlimat uğursuz olur. Buna görə təkrar cəhd iki dəfə ödəyə bilməz.
+
+Müəyyən məbləğ qaldığı müddətdə `DrawdownAssetLock` qeydi `Locked` vəziyyətində saxlayır. Qalan məbləğ sıfıra çatdıqda status `DrawnDown` olur və qeyd bağlanır.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python hazırda ümumi kilidlər üçün yüksək səviyyəli köməkçiləri təqdim edir: `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock` və `expire_asset_lock`. Python-dan bazar yeri və anonim depozit üçün, tək protokol-standart `InstructionBox` JSON istifadə edin SDK'in JSON qaçış qapağı vasitəsilə, və ya birinci dərəcəli əmanətçilər hazırlayan SDK vasitəsilə təqdim edin.
+Son müddəti olan kilid üçün onu yaradarkən `Some(expires_at_ms)` ötürün. Həmin vaxtdan sonra istənilən hesab `ExpireAssetLock::new(lock_id)` göndərə bilər.
 
-## Münaqişələr {#disputes}
+## Şərti eskrou {#conditional-escrow}
 
-Bazar mötəbəti `Accepted` və ya `PaymentSent` vasitəsilə mübahisəyə daxil ola bilər. Yalnız qeydiyyatdan keçmiş satıcı və ya alıcı mübahisəni aça bilər. Qərarın qəbul edilməsi üçün `CanResolveEscrowDispute` tələb olunur, ya birbaşa qərar qəbul edən hesaba verilir, ya da rol vasitəsilə miras alınır.
+Şərti eskrou attestasiya verən hesablar adlanan müəyyən hesablar şərtlər siyahısını təsdiq edənə qədər vəsaiti kilidləyir. Heç bir tərəf vəsaiti əl ilə buraxmalı deyil: sonuncu uyğun attestasiya bütün məbləği benefisiara ödəyir.
+
+| ISI | Kim göndərir | Təsiri |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Mənbə hesab | Müsbət məbləği kilidləyir və benefisiarı, şərtləri və bitmə vaxtını qeydə alır. Status `Locked` olur. |
+| `AttestEscrowCondition` | Şərtdə göstərilən attestasiya verən hesab | Növbəti şərt üçün dəyəri qeydə alır. Sonuncu şərt bütün məbləği benefisiara buraxır və `Released` statusunu təyin edir. |
+| `ExpireConditionalEscrow` | Son müddətdən sonra istənilən səlahiyyətli hesab | Bütün məbləği eskrounu yaradana qaytarır və `Expired` statusunu təyin edir. |
+
+<FlowScene name="conditionalEscrow">
+
+1. Eskrounu yaradan vəsaiti heç kimin imzalaya bilmədiyi kastodi hesabında kilidləyir.
+2. Attestasiya verən hər hesab öz şərtini növbə ilə təsdiq edir.
+3. Sonuncu təsdiq bütün məbləği benefisiara ödəyir.
+4. Son müddət daha əvvəl bitərsə, istənilən şəxs vəsaitin eskrounu yaradana qaytarılmasını işə sala bilər.
+
+</FlowScene>
+
+Şərtin iki növü var:
+
+- `Oracle` attestasiya verən bir hesabı, sıra nömrəsini və sınağı göstərir. Sınaq ya məntiqi, mətn və ya miqdar dəyərini müqayisə edən `Equals`, ya da miqdarı limitə qədər qəbul edən `QuantityAtMost` olur.
+- `Within` eskrounu yaradan blokdan hesablanan vaxt pəncərəsini təyin edir. Eskrouda ən çoxu bir belə şərt ola bilər.
+
+Bu qaydalar tətbiq edilir:
+
+- Eskrounun unikal ID-ləri olan 1-dən 64-ə qədər şərti olur və onlardan ən azı biri `Oracle` növündədir. O, 64-ə qədər dəlil heşi daşıya bilər.
+- Sıra nömrələri 1-dən başlayır və aralarında boşluq olmur. Attestasiya verən hesablar bu ardıcıllıqla hərəkət etməlidir.
+- Dəyəri sınaqdan keçməyən attestasiya rədd edilir və heç nəyi dəyişmir.
+- Son müddət `expires_at_ms` dəyəri və ya `Within` pəncərəsinin sonudur; hansı daha tez gəlirsə, o qüvvədədir. Ondan sonra attestasiyalar rədd edilir.
+- Eskrounu yaradan onu ləğv edə və ya dəyişə bilməz.
+
+Bu nümunədə anbar çatdırılmanı təsdiq edir, sonra müfəttiş temperaturun ən çoxu 8 dərəcə olduğunu bildirir:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Şərti eskrou atomik hesablaşmanın bir hissəsi də ola bilər. Bax: [Maliyyə alətləri](/az/blockchain/financial-instruments.md#settlement).
+
+## Müqavilənin idarə etdiyi kilidlər {#contract-controlled-locks}
+
+Smart müqavilə yalnız özünün hərəkət etdirə bildiyi kilidi saxlaya bilər. Ödəyən müqavilənin çağırışını imzalayır və müqavilə eyni tranzaksiyada kilidi yaradır. Bundan sonra nə ödəyən, nə də təyinat hesabı birbaşa kiliddən vəsait çıxara, onu ləğv edə və ya müddətini bitirə bilər: hər dəyişiklik eyni yerləşdirilmiş müqavilədən gəlməlidir.
+
+Kotodama müqavilələri bu funksiyalardan istifadə edir:
+
+| Funksiya | Təsiri |
+| --- | --- |
+| `ledger::asset_lock::open` | Məbləği müqavilənin seçdiyi açar altında kilidləyir. |
+| `ledger::asset_lock::drawdown` | Qalan məbləğin bir hissəsini və ya hamısını təyinat hesabına ödəyir. |
+| `ledger::asset_lock::cancel` | Qalan məbləği ödəyənə qaytarır. |
+| `ledger::asset_lock::expire` | `expires_at_ms` vaxtından sonra qalan məbləği qaytarır. |
+
+`release_until_ms` müqavilənin ödəniş edə biləcəyi son vaxtı müəyyən edir. `cancel_not_before_ms` onun kilidi ləğv edə biləcəyi ilk vaxtı müəyyən edir. Hər ikisi kilid yaradılanda sabitlənir. `OpenControlledAssetLockV1` kimi uyğun ISI hesab onları müqavilə çağırışından kənarda göndərdikdə rədd edilir.
+
+## Mübahisələr {#disputes}
+
+Ticarət meydançası eskrousu `Accepted` və ya `PaymentSent` vəziyyətindən mübahisəyə keçə bilər. Mübahisəni yalnız qeyddəki satıcı və ya alıcı aça bilər. Həll üçün `CanResolveEscrowDispute` icazəsi tələb olunur; o, mübahisəni həll edən hesaba birbaşa verilir və ya rol vasitəsilə keçir.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Anonim Əmanət {#anonymous-escrow}
-
-Anonim escrow eyni bazar yeri həyat dövründən istifadə edir, amma maliyyələşdirmə və bağlanma aktivlərinin hərəkəti qorunur. İctimai qeyd hələ də satıcı, alıcı, statusu saxlayır, şahid kriptoqrafik xeshlər, zaman möhürləri və sübutla əlaqəli hərəkət qeydləri. Qorunan qeydlərin içindəki məbləğlər və alıcılar kriptoqrafik öhdəlik dəyərləri, nullifier-lər və sübut əlavə vasitəsilə təmsil olunur.
-
-|Şəffaf ISI|Anonim ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-Cüzdan və ya prover alətləri sübut əlavəsini və ictimai girişləri hazırlamalıdır. Açılış bir ədəd depozit kriptoqrafik öhdəlik dəyəri yaradır. Buraxılış, ləğv, və anonim mübahisələrin həlli mütləq olaraq dəqiq bir eskro kriptoqrafik öhdəlik dəyərini xərcləməli və əməliyyat tərəfindən tələb olunan alıcı, satıcı və ya bölünmüş çıxış kriptoqrafik öhdəlik dəyərlərini yaratmalıdır.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Əsas qorunan əməliyyat modelinə baxın, bax [Anonim Əməliyyatlar](/az/blockchain/anonymous-transactions.md).
+## SDK-dan istifadə {#sdk-usage}
 
-## SDK İstifadə {#sdk-usage}
+SDK daxili eskrounun müxtəlif hissələrini əhatə edir. Rust tam tipli məlumat modelinə malikdir.
 
-Escrow dəstəyi SDKs arasında fərqli şəkildə təqdim olunur. Rust tək protokol-standartlı tiplənmiş məlumat modelinə malikdir. Python hazırda ümumi aktiv-bloklama yardımçıları təqdim edir. JavaScript və TypeScript Kotodama etibar depozit ev sahibi-funksiyası çağırışlarından istifadə edir. Kotlin/JVM və Swift bazar yeri və anonim etibar depoziti üçün yazılı yük qurucuları təmin edir.
-
-| SDK |Bu səthdən istifadə edin|Sahə|
+| SDK | İstifadə ediləcək interfeys | Əhatə |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` |Bazar yığıcı depoziti, ümumi kilidlər, anonim yığıcı depozit, sorğular və hadisələr.|
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock` və müştəri `*_and_wait` köməkçilər|Ümumi aktiv kilidləri. Bazar yeri və anonim depozit köməkçiləri hələ birinci dərəcəli Python metodlar deyildir.|
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `compileKotodamaProgram` -dən `@iroha/iroha-js/kotodama-compiler` |Kotodama müqavilələri daxilində depozit host-funksiyası çağırışları.|
-| [Kotlin / JVM](#kotlin-and-jvm) | `InstructionTemplate` dərsləri `org.hyperledger.iroha.sdk.core.model.instructions`-də |Bazar yeri və anonim etibarlı depozit xüsusi təlimat şablonları.|
-| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` və `IrohaSDK.build*Escrow*` köməkçiləri |Bazar yeri və anonim eskro Norito JSON təlimat yükləri.|
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Bütün eskrou və kilid təlimatları, sorğuları və hadisələri. |
+| [Python](#python-asset-locks) | `TransactionDraft` metodları və müştərinin `*_and_wait` köməkçiləri | Ümumi aktiv kilidləri və şərti eskrou, həmçinin qeyd sorğuları. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` funksiyaları və `@iroha/iroha-js/kotodama-compiler` paketindən `compileKotodamaProgram` | Şərti eskrou, aktiv kilidinin ləğvi və Kotodama müqavilələrinin daxilində eskrou çağırışları. |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` paketindəki `InstructionTemplate` sinifləri | Ticarət meydançası eskrousu. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` və `IrohaSDK.build*Escrow*` köməkçiləri | Ticarət meydançası eskrousu və aktiv kilidinin ləğvi. |
 
-Aşağıdakı nümunələr təlimatın hazırlanmasına diqqət yetirir. Hesabın maliyyələşdirilməsi, imza idarəçiliyi və əməliyyatın təqdim edilməsi hər bir SDK üçün normal axını izləyir.
+Aşağıdakı nümunələr əsasən təlimatların qurulmasını göstərir. Hesabın maliyyələşdirilməsi, imzaların idarə edilməsi və tranzaksiyanın göndərilməsi hər SDK-nın adi axını ilə aparılır.
 
 ### Rust SDK {#rust-sdk}
 
-Tam yerli əhatə və ya sorğu/ hadisə dəstəyi lazım olduqda Rust SDK-dən istifadə edin. Yuxarıdakı nümunələr bazar buraxılışı, ümumi kilid çəkilməsi, münaqişələrin həlli və `iroha::data_model::isi::escrow` ilə anonim depozit quruluşunu göstərir.
+Daxili eskrounun tam əhatəsi və ya sorğu/hadisə dəstəyi lazım olduqda Rust SDK-dan istifadə edin. Yuxarıdakı nümunələr `iroha::data_model::isi::escrow` ilə ticarət meydançasında vəsaitin buraxılmasını, ümumi kiliddən çıxarışı, şərti buraxılışı və mübahisənin həllini göstərir.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Əmlak Blokları {#python-asset-locks}
+`FindAssetEscrowById` üçün `CanReadAllLedgerData` icazəsi lazımdır. Bu icazəsi olmayan satıcı və ya alıcı öz qeydləri üçün `FindAssetEscrowsBySeller` və ya `FindAssetEscrowsByBuyer` sorğusundan istifadə edə bilər.
 
-Python SDK ümumi aktiv blokları üçün birinci dərəcəli köməkçiləri təqdim edir. Onları mərhələli ödənişlər, buraxılış icazəsi prinsipi tərəfindən məxrəclər, açan tərəfindən ləğvlər və müddət bitimi geri ödənişləri üçün istifadə edin.
+### Python-da aktiv kilidləri {#python-asset-locks}
+
+Python SDK ümumi aktiv kilidləri üçün hazır köməkçilər təqdim edir. Onlardan mərhələli ödənişlər, vəsaiti buraxan səlahiyyətli hesabın kiliddən çıxarışları, kilidi yaradanın ləğvi və müddət bitdikdə geri qaytarmalar üçün istifadə edin. Şəbəkəni müştəri konfiqurasiyası seçir, komissiyanı kimin ödədiyini isə `fee_payment` müəyyən edir.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-İki tərəfli kilid üçün `release_authority` kənara qoyun; sonra təyinat hesabı `drawdown_asset_lock` təqdim edə bilər.
+İki tərəfli kilid üçün `release_authority` parametrini göstərməyin; bu halda `drawdown_asset_lock` əməliyyatını təyinat hesabı göndərə bilər. Kiliddən çıxarışda `expected_remaining_amount` parametrini buraxsanız, müştəri əvvəlcə qeydi oxuyur və onun cari dəyərindən istifadə edir. `cancel_asset_lock_and_wait` həmişə həmin arqumenti tələb edir.
 
-### JavaScript və TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Şərti eskrou üçün `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` və `expire_conditional_escrow_and_wait` metodlarından istifadə edin. Şərtləri `iroha_python.settlement` modulunun `OracleCondition` və `DeadlineCondition` sinifləri ilə qurun.
 
-JavaScript SDK hazırda birbaşa yerli əmanət əməliyyatı qurucularını təqdim etmir. JavaScript və ya TypeScript tətbiqləri Kotodama müqavilələrini yerləşdirdikdə, əmanət host-funksiyası çağırışlarını Kotodama tərtibçisi ilə tərtib edin.
+### JavaScript və TypeScript ilə Kotodama {#javascript-and-typescript-kotodama}
 
-Yerli escrow host-funksiyası çağırışları açıq giriş göstəriciləri tələb edir, çünki kompilyator qeyri-şəffaf escrow üçün daraldılmış giriş dəstlərini çıxara bilməz ISIs. Texniki çağırış `escrow_*` daxili funksiyaları yaratdığı ixrac edilmiş giriş nöqtələrində joker giriş göstəricilərindən istifadə edin.
+JavaScript SDK şərti eskrou təlimatlarını birbaşa qurur:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` son müddətdən sonra geri qaytarma təlimatını qurur, `buildCancelAssetLockInstruction` isə ümumi aktiv kilidini ləğv edir.
+
+Ticarət meydançası eskrousu üçün `ledger::escrow` funksiyalarını çağıran Kotodama müqaviləsini kompilyasiya edin:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Mübahisələr üçün `escrow_open_dispute(offer, evidence)` və `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` istifadə edin. Anonim kirayə mühafizəçi host-funksiyası çağırışları Norito sorğu yük baytlarını qəbul edir, məsələn `anonymous_escrow_open_offer(request)`.
+Digər funksiyalar `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` və `resolve_dispute` funksiyalarıdır. [Daxili eskrou nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) ticarət meydançasının bütün həyat dövrünü əhatə edir.
 
 ### Kotlin və JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK modelləri yerli eskrounu xüsusi təlimat şablonları kimi təqdim edir. Hər bir şablon tələb olunan sahələri yoxlayır və əməliyyat qurucusu tərəfindən istifadə olunan yeganə protokol-standart arqument xəritəsini nümayiş etdirir.
+Kotlin/JVM SDK daxili eskrounu xüsusi təlimat şablonları kimi modelləşdirir. Hər şablon tələb olunan sahələri yoxlayır və tranzaksiya qurucusunun istifadə etdiyi kanonik arqument xəritəsini təqdim edir.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Anonim şablonlar `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction` və `ResolveAnonymousEscrowDisputeInstruction` kimi mövcuddur. Android Java tələb olunan müştərilər Android artefaktından uyğun `NativeEscrowInstructions.*` quruculardan istifadə edə bilərlər.
+Android-də Java kodu Android artefaktındakı uyğun `NativeEscrowInstructions.*` qurucularından istifadə edə bilər.
 
 ### Swift və iOS {#swift-and-ios}
 
-Swift SDK Norito JSON payloadları kimi depozit təlimatlarını qurur. `NativeEscrowInstructionBuilders`-ı birbaşa istifadə edin, ya da tətbiqiniz artıq bir `IrohaSDK` nümunəsinə sahib olduqda ekvivalent `IrohaSDK.build*Escrow*` köməkçisini çağırın.
+Swift SDK eskrou təlimatlarını Norito JSON məzmunu kimi qurur. `NativeEscrowInstructionBuilders` tipindən birbaşa istifadə edin və ya tətbiqinizdə artıq `IrohaSDK` nüsxəsi varsa, uyğun `IrohaSDK.build*Escrow*` köməkçisini çağırın.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Anonim Swift qurucular nullifikator siyahılarını, kriptoqrafik öhdəlik dəyəri siyahılarını, bir sübut lüğətini və isteğe bağlı `rootHint` dəyərləri alır. Münaqişə həll edici icazə tokeni `NativeEscrowPermissions.canResolveEscrowDispute` kimi mövcuddur.
+`NativeEscrowInstructionBuilders.cancelAssetLock` ümumi aktiv kilidini ləğv edir. Mübahisəni həll edən tərəfin icazə tokeni `NativeEscrowPermissions.canResolveEscrowDispute` kimi mövcuddur.
 
-## Sorğular və Tədbirlər {#queries-and-events}
+## Sorğular və hadisələr {#queries-and-events}
 
-Status səhifələri, uyğunlaşdırma işləri və dəstək vasitələri üçün etibar sorğularından istifadə edin:
+Status səhifələri, uzlaşdırma işləri və dəstək alətləri üçün eskrou sorğularından istifadə edin:
 
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindAssetEscrowById` | `EscrowId` tərəfindən bir şəffaf ehtiyat və ya kilidi oxuyun.|
-| `FindAssetEscrows` |Şəffaf depozit və kilid qeydlərini siyahıya alın.|
-| `FindAssetEscrowsBySeller` |Satıcı və ya kilid açan tərəfindən açılan qeydləri siyahıya alın.|
-| `FindAssetEscrowsByBuyer` |Alıcı tərəfindən qəbul edilən bazar yeri depozitlərini və ya müəyyən bir istiqaməti hədəfləyən kilidləri siyahıya alın.|
-| `FindAssetEscrowsByStatus` |`AssetEscrowStatus` üzrə qeydləri siyahıya alın.|
-| `FindAnonymousAssetEscrowById` |`EscrowId` tərəfindən yazılmış bir anonim depozit sənədini oxuyun.|
-| `FindAnonymousAssetEscrows*` |Bütün qeydlər, satıcı, alıcı və ya status üzrə anonim depozitləri siyahıya alın.|
+| Sorğu | Məqsəd | Kim icra edə bilər |
+| --- | --- | --- |
+| `FindAssetEscrowById` | Bir eskrounu və ya kilidi `EscrowId` ilə oxumaq. | `CanReadAllLedgerData` icazəsi olan hesab |
+| `FindAssetEscrows` | Eskrou və kilid qeydlərini sadalamaq. | `CanReadAllLedgerData` icazəsi olan hesab |
+| `FindAssetEscrowsByStatus` | Qeydləri `AssetEscrowStatus` üzrə sadalamaq. | `CanReadAllLedgerData` icazəsi olan hesab |
+| `FindAssetEscrowsBySeller` | Satıcının və ya kilidi yaradan hesabın yaratdığı qeydləri sadalamaq. | Həmin satıcı |
+| `FindAssetEscrowsByBuyer` | Alıcının qəbul etdiyi ticarət meydançası eskroularını və ya təyinat hesabına ödəyən kilidləri və şərti eskrouları sadalamaq. | Həmin alıcı |
+| `FindAssetEscrowsByAssetDefinitionV1` | Bir aktiv tərifi üzrə vəsait saxlayan bütün eskrouları sadalamaq. | Aktiv tərifinin sahibi |
 
-`EscrowEventFilter` şəffaf yerli depozit və kilid hadisələrini depozit ID-si, satıcı, alıcı, status və hadisə dəsti maskası üzrə izləyə bilər. Hadisə ailəsinə `Opened` daxildir, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed` və `Resolved`. Anonim eskro qeydləri anonim eskro sorğuları vasitəsilə yoxlanılır.
+İlk `FindAssetEscrowsByAssetDefinitionV1` sorğusundan əvvəl sahib həmin aktiv tərifi üçün bir dəfə `InitializeAssetEscrowReadScopeV1` göndərir.
 
-## Əməliyyat qeydləri {#operational-notes}
+`EscrowEventFilter` eskrou və kilid hadisələrinə eskrou ID-si, satıcı, alıcı, status və hadisə dəsti maskası üzrə abunə ola bilər. Hadisə ailəsinə `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` və `Resolved` daxildir. Kiliddən çıxarış `Released` hadisəsini yaradır.
 
-- Böyük fakturaları, söhbət qeydlərini, hökmləri və ya audit paketlərini girov rekordundan kənarda saxlayın və onların kriptoqrafik xəşlərini sübut kimi əlavə edin.
-- Tətbiqlərdə sabit `EscrowId` törəməsindən istifadə edin ki, təkrar cəhdlər eyni təklif üçün təkrarlanan depozitlər yarada bilməsin.
-- Yalnız mübahisə prosesini həyata keçirən hesablar və ya rollara `CanResolveEscrowDispute` təyin edin.
-- Zəncir xaricində ödəniş təsdiqini tətbiq siyasəti kimi qəbul edin. Iroha mülkiyyət və həyat dövrü keçidlərini qeyd edir; özü fiat və ya xarici ödəniş sistemlərini təsdiqləmir.
+## İstismar qeydləri {#operational-notes}
+
+- Böyük hesab-fakturaları, söhbət loqlarını, qərarları və ya audit dəstlərini eskrou qeydindən kənarda saxlayın və onların heşlərini dəlil kimi əlavə edin.
+- Təkrar cəhdlər eyni təklif üçün təkrar eskrou yarada bilməsin deyə tətbiqlərdə `EscrowId` dəyərini sabit qayda ilə törədin.
+- `CanResolveEscrowDispute` icazəsini yalnız mübahisə prosesini aparan hesablara və ya rollara verin.
+- Zəncirdənkənar ödənişin yoxlanmasını tətbiqin siyasəti sayın. Iroha kastodini və həyat dövrü keçidlərini qeydə alır; fiat və ya xarici ödəniş kanallarını özü yoxlamır.

@@ -7,7 +7,8 @@ when it is tied to a benchmark run with a fixed configuration.
 For capacity planning, treat performance as an operating envelope:
 
 - the network accepts the requested transaction rate
-- commit latency stays inside the target budget
+- commit latency, the time from executing a proposal to committing its block,
+  stays inside the target budget
 - transaction queues stay bounded
 - consensus does not rely on repeated view changes or recovery paths
 
@@ -19,11 +20,13 @@ TPS.
 
 Start with the public node snapshot and Prometheus scrape, then use the CLI
 for operator-authenticated consensus state. The operator key must be allowed by
-the target node and is loaded only at runtime:
+the target node and is loaded only at runtime. Its path must be absolute, and
+only its owner may read the file. A localnet made with
+`kagami localnet generate` has one ready to use:
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -34,13 +37,12 @@ iroha --config ./localnet/client.toml \
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi diagnostics
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+
+iroha --config ./localnet/client.toml ledger parameter list all
 ```
+
+`ops sumeragi lanes` shows the same status for each consensus lane, and
+`ops sumeragi evidence list` shows recorded validator misbehavior.
 
 Public Taira is useful for learning the shape of anonymous node snapshots. Its
 operator diagnostics are intentionally unavailable without a Taira operator
@@ -59,16 +61,24 @@ curl -fsS "$TAIRA/v1/time/now" \
 Do not use public-testnet observations as production capacity numbers for your
 own deployment.
 
-Telemetry visibility depends on the configured profile. `operator` enables
-the status and diagnostics snapshots. `extended` adds `/metrics` and costly
-timings, while `developer` adds developer snapshots such as leader, QC,
-parameters, and evidence without enabling `/metrics`. Use `full` when one run
-needs both sets. `telemetry_profile` is the sole first-release telemetry
-switch.
+What a node shows depends on `telemetry_profile` in its node file:
+
+| Profile              | `/status` | Signed status, lanes, and diagnostics | `/metrics` | Signed consensus parameters |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled`           | no        | no                                    | no         | no                          |
+| `operator` (default) | yes       | yes                                   | no         | no                          |
+| `extended`           | yes       | yes                                   | yes        | no                          |
+| `developer`          | yes       | yes                                   | no         | yes                         |
+| `full`               | yes       | yes                                   | yes        | yes                         |
 
 ```toml
 telemetry_profile = "full"
 ```
+
+`/status` and `/metrics` need no signature, so do not expose them to the
+internet without access control. Generated localnets use `extended`. There,
+`ops sumeragi params` is refused until you select `full`, but
+`iroha ledger parameter list all` reads the same on-chain parameters.
 
 ## Performance Bands
 
@@ -94,7 +104,7 @@ and network fanout costs. The first-release Sumeragi protocol requires:
 - an exact `n = 3f + 1` voting committee
 - `4 <= n <= 31`, so valid sizes are 4, 7, 10, and so on
 - a commit quorum of `2f + 1`
-- observer peers sync blocks but do not vote, propose, or collect
+- observer peers sync blocks but do not vote or propose
 
 | Validators | Fault budget | Commit quorum | Capacity note |
 | --- | --- | --- | --- |
@@ -139,12 +149,10 @@ cadence and the clock-drift bound:
 Inspect them with:
 
 ```bash
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+iroha --config ./localnet/client.toml ledger parameter list all | jq .sumeragi
 ```
 
-`block_cadence_ms` is committed by signed genesis and frozen at startup; it is
+`block_cadence_ms` is committed by signed genesis and cannot change; it is
 not a live tuning knob. Compare networks with different signed genesis inputs
 only as separate benchmark scenarios. Once view changes, missing-payload
 fetches, or backpressure appear, a shorter cadence usually makes the overload
@@ -152,21 +160,27 @@ more visible rather than increasing sustainable throughput.
 
 ### Candidate and Ingress Bounds
 
-Node-local Sumeragi bounds determine how much candidate and recovery work a
-validator can retain:
+The size of a block is an on-chain parameter, so every validator applies the same
+limits: the largest number of transactions (`max_transactions` in the block
+parameters) and the largest payload (`max_block_bytes` in the Sumeragi
+parameters).
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies` and `sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks`, and
-  `sumeragi.queues.ready_bodies`
+Timing overrides are local to each node. Leave them unset unless a measurement
+shows a problem. Each one takes a default that fits the number of validators:
 
-Too-small bounds create queue or payload-recovery pressure; oversized bounds
-increase retained memory and the amount of work available to an abusive peer.
-Compare the diagnostics snapshot with process memory, message handling, and
-missing-body metrics before changing one bound at a time:
+| Node setting                                | Controls                                                         |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms`             | Wait before a node gives up on a leader (2000 ms, or 3000 ms from 10 validators up) |
+| `sumeragi.view_timeout_max_ms`              | Longest wait after repeated failures (30000 ms)                  |
+| `sumeragi.build_timeout_ms`                 | Time a leader may spend building a block                         |
+| `sumeragi.rebroadcast_interval_ms`          | How often a node resends its consensus state                     |
+| `sumeragi.fetch_retry_ms`                   | Time before asking another peer for a missing block body         |
+| `sumeragi.sync_batch`, `sumeragi.sync_retry_ms` | Size and retry time of catch-up requests                     |
+| `sumeragi.max_observers`                    | Number of observers a node keeps track of (64)                   |
+
+The node checks these values together at startup and refuses a combination that
+could stop progress. Compare the diagnostics snapshot with process memory and the
+Sumeragi metrics below before changing one value at a time:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -180,7 +194,9 @@ Consensus performance is sensitive to:
 
 - RTT between validators
 - jitter and packet loss
-- bandwidth for block payloads and signed RS16 chunks
+- bandwidth for block payloads. The leader splits each payload into
+  erasure-coded pieces (Reed-Solomon, RS16), so validators send more bytes than
+  the block contains
 - asymmetric links between regions
 - NAT, firewall, or relay behavior that delays peer connectivity
 
@@ -198,7 +214,8 @@ Admission and queue settings define how much burst pressure a peer can absorb:
 - `queue.transaction_time_to_live_ms`
 - genesis transaction limits such as max signatures, instructions, bytes, and
   decompressed bytes
-- p2p queue caps and consensus ingress limits
+- P2P queue caps such as `network.p2p_queue_cap_high` and
+  `network.p2p_queue_cap_low`
 
 High queue capacity can hide overload for a while, but it does not increase
 sustainable throughput. A stable queue is healthy; a growing queue is a backlog.
@@ -217,9 +234,14 @@ The slowest voting validator can determine the network's tail latency.
 
 ## Prometheus Signals
 
-Metric names come from the checked-in telemetry catalog. Series availability
-and sampling still depend on build features and `telemetry_profile`, so inspect
-`/metrics` on the target node before building a dashboard.
+Metric names come from the checked-in
+[telemetry catalog](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_telemetry/src/metrics/catalog_v2.tsv).
+Series availability and sampling still depend on build features and
+`telemetry_profile`, so inspect `/metrics` on the target node before building a
+dashboard.
+
+Sumeragi series carry a `lane` label. Its value is `global` for the main chain or
+the number of a lane.
 
 Common signals include:
 
@@ -227,16 +249,33 @@ Common signals include:
 | --- | --- | --- |
 | Accepted throughput | `sum(rate(txs{type="accepted"}[5m]))` | Should meet or exceed target TPS in steady state |
 | Rejections | `sum(rate(txs{type="rejected"}[5m]))` | Should be explainable by the test plan |
-| Commit latency | `histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))` | Compare p95/p99 with the latency budget |
+| Commit latency | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_commit_latency_ms_bucket[5m])))` | Compare p95/p99 with the latency budget |
+| Apply latency | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_apply_latency_ms_bucket[5m])))` | Time from commit to durable storage; slow disks raise it |
+| Progress | `sumeragi_committed_height`, `sumeragi_applied_height` | Both should rise together under load |
 | Queue depth | `queue_size`, `sumeragi_tx_queue_depth` | Should stay bounded during peak load |
 | Queue saturation | `sumeragi_tx_queue_saturated` | Sustained non-zero values mean overload |
-| View changes | `view_changes`, `sumeragi_view_change_suggest_total`, `sumeragi_view_change_install_total` | Rising values indicate timing, topology, payload, or network trouble |
-| Dropped messages | `dropped_messages`, `sumeragi_consensus_message_handling_total` | Drops during load usually explain latency spikes |
-| Payload and DA recovery | `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` | Persistent requests, rising age, or repeated DA gates indicate body or chunk acquisition trouble |
-| Commit quorum | `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` | Counted signatures should reach the required quorum quickly |
+| View changes | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | Rising values indicate timing, topology, payload, or network trouble |
+| Dropped messages | `sum by (lane, queue) (rate(sumeragi_dropped_total[5m]))`, `p2p_dropped_posts`, `p2p_dropped_broadcasts` | Drops during load usually explain latency spikes |
+| Catch-up and missing bodies | `sum by (lane, kind) (rate(sumeragi_fetch_requests_total[5m]))` | A steady rate means the node keeps missing blocks (`sync`) or block bodies (`body`) |
+| Halted consensus | `sumeragi_halted` | Any value of 1 needs an operator; the `reason` label says why |
+| Signing | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Shows whether this node votes. A validator with an unanchored key does not sign |
 
-When a metric exists only in `/v1/sumeragi/status`, capture the JSON snapshot in
-the same run artefacts as the Prometheus scrape.
+When a value exists only in `/v1/sumeragi/status`, such as the current leader,
+capture the JSON snapshot in the same run artefacts as the Prometheus scrape.
+
+The source tree includes a Grafana dashboard,
+[`sumeragi_consensus.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/grafana/sumeragi_consensus.json),
+and Prometheus alerts,
+[`sumeragi_rules.yml`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/alerts/sumeragi_rules.yml),
+for these series. The alerts cover halted consensus, stalled commits, a node
+waiting to apply a block, and an unanchored key.
+
+For a quick look without Prometheus, `iroha_monitor` shows a terminal view of
+one or more nodes:
+
+```bash
+cargo run -p iroha_monitor -- --attach http://127.0.0.1:8080
+```
 
 ## Estimation Workflow
 
@@ -250,10 +289,8 @@ the same run artefacts as the Prometheus scrape.
 2. Record the effective configuration:
 
    ```bash
-   iroha --config ./localnet/client.toml \
-     --operator-private-key-file "$OPERATOR_KEY_FILE" \
-     --output-format json ops sumeragi params \
-     > artifacts/sumeragi-params.json
+   iroha --config ./localnet/client.toml ledger parameter list all \
+     > artifacts/parameters.json
    iroha --config ./localnet/client.toml \
      --operator-private-key-file "$OPERATOR_KEY_FILE" \
      --output-format json ops sumeragi status \
@@ -275,10 +312,10 @@ Publish performance numbers only with enough context to reproduce them:
 
 - Iroha commit, release, and feature flags
 - validator and observer counts
-- consensus mode, signed block cadence, and DA layout
+- consensus mode and signed block cadence
 - exact `3f + 1` committee, quorum, and observer roster
-- `sumeragi.block`, `sumeragi.queues`, `sumeragi.limits`, network-ingress, and
-  transaction-queue bounds
+- on-chain block limits, `sumeragi` timing overrides, and `network` and `queue`
+  bounds
 - telemetry profile
 - hardware, storage, and OS details
 - network RTT, jitter, loss, and bandwidth assumptions
@@ -287,7 +324,7 @@ Publish performance numbers only with enough context to reproduce them:
 - accepted/rejected TPS
 - p50/p95/p99 commit latency
 - queue depth and saturation
-- view changes, dropped messages, missing-block fetches, and DA-gate counters
+- view changes, dropped messages, and catch-up requests
 - CPU, memory, disk, and network utilization per validator
 
 Without these details, a TPS number should be treated as anecdotal.

@@ -1,20 +1,24 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Swift ونظام iOS {#swift-and-ios}
+# Swift وiOS {#swift-and-ios}
 
-تم شحن Swift SDK من مساحة العمل العليا وهو حزمة `IrohaSwift` Swift تحت `IrohaSwift/`. يحدد بيان الحزمة الفني الخاص بها ثلاثة منتجات مكتبية — `IrohaSwift` و`IrohaSwiftMobileTransports` و`IrohaSwiftTransferUI` — ويستهدف iOS 15+ و macOS 12+ باستخدام أدوات Swift 5.9.
+[تنفيذ التحويل](/ar/guide/tutorials/index.md#run-the-transfer)
 
-تعتمد الحزمة على الهدف الثنائي المحلي `NoritoBridge`. تتحقق عملية حل الحزمة من `../dist/NoritoBridge.xcframework` قبل البناء، وتؤدي مسارات المعاملات أو الاتصال المشفر إلى الأخطاء bridge-unavailable عندما لا يتم تحميل الرموز المحلية.
+حزمة Swift SDK التي تصدر من مساحة العمل الأصلية هي حزمة Swift المسمّاة `IrohaSwift` تحت `IrohaSwift/`. ويعرّف ملف بيان الحزمة ثلاثة منتجات من نوع المكتبات، وهي `IrohaSwift` و`IrohaSwiftMobileTransports` و`IrohaSwiftTransferUI`، ويستهدف iOS 15+ وmacOS 12+ مع أدوات Swift 5.9.
 
-## Swift مدير الحزم {#swift-package-manager}
+استخدمها لقراءة حالة دفتر الأستاذ، وبناء المعاملات وتوقيعها، وانتظار النهائية، وبث الأحداث، والاتصال بمحفظة من تطبيق iPhone أو iPad أو Mac.
 
-عند التطوير ضد مساحة عمل تم سحبها، وجه SwiftPM إلى دليل حزمة `IrohaSwift/` المحلي. هوية الحزمة المستخدمة بواسطة `Package.swift` هي `IrohaSwift`:
+تعتمد الحزمة على الهدف الثنائي الأصلي `NoritoBridge`. ويتحقق حل الحزمة من الناتج `NoritoBridge.xcframework` قبل البناء، وترمي مسارات المعاملات أو تشفير Connect أخطاء تفيد بعدم توفر الجسر عندما لا تكون الرموز الأصلية محمّلة.
+
+## مدير الحزم Swift Package Manager {#swift-package-manager}
+
+عند التطوير باستخدام نسخة محلية من مساحة العمل، وجّه SwiftPM إلى مجلد الحزمة المحلي `IrohaSwift/`. وهوية الحزمة التي يستخدمها `Package.swift` هي `IrohaSwift`:
 
 ```swift
 dependencies: [
@@ -30,42 +34,75 @@ targets: [
 ]
 ```
 
-قم بضبط المسار لتطبيقك. لا تنسخ المسار الحالي `examples/ios/ConnectMinimalApp` كما هو؛ هذا البيان الفني يحل `../../IrohaSwift` إلى `examples/IrohaSwift`.
+عدّل المسار ليلائم تطبيقك. وأبقِ الحزمة داخل النسخة المحلية من المستودع: فهي تستخدم حزم المصدر في `vendor/nearby` و`vendor/boringssl-swiftpm`.
 
-قبل حل الحزمة، تأكد من أن الجسر موجود في جذر مساحة العمل:
+### بناء الجسر الأصلي {#build-the-native-bridge}
+
+تحتاج إلى Xcode كاملًا وPython 3.12 وRust 1.99.1 مع أهداف Apple الخاصة به. اجلب تبعيات Rust أولًا، لأن البناء يعمل دون اتصال:
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-هذا ينتج `dist/NoritoBridge.xcframework`؛ `IrohaSwift/Package.swift` يشير إليه باعتباره `../dist/NoritoBridge.xcframework`.
+تحدد قيمتا `MOBILE_SDK_WALLET_RUNTIME` من يوقّع ملفات محفظة Kagemusha التي يقبلها التطبيق: اسم جهة التفويض، ومفتاحها العام من نوع Ed25519 بصيغة 64 رقمًا ست عشريًا بأحرف صغيرة.
 
-## CocoaPods {#cocoapods}
+يبني النص البرمجي `NoritoBridge.xcframework` لنظام macOS وأجهزة iOS ومحاكي iOS. والنتيجة مخصصة للتطوير على جهازك. وقبل استخدامها، أكمل خطوات التحقق في [تكامل Swift من النسخة المحلية](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/norito_bridge_release.md#checkout-local-swift-integration). ويصف المستند نفسه البناء لتطبيق مُصدَر.
 
-يحتوي قاعدة الشيفرة أيضًا على `IrohaSwift/IrohaSwift.podspec`. يعلن عن البود `IrohaSwift`، Swift 5.9، وiOS 15. يقوم ملف البودسبيك بسحب المصادر Swift من المستودع الرئيسي؛ لا يزال من الضروري وجود الجسر الأصلي وربطه لترميز المعاملات، والتوقيع غير Ed25519، والتشفير باستخدام Connect.
+اضبط `MOBILE_SDK_APPLE_ARTIFACT_DIR` في البيئة التي تشغّل Xcode أو `swift build`. ومن دونه تبحث الحزمة عن `dist/NoritoBridge.xcframework` في المستودع.
 
 ## البدء السريع {#quickstart}
+
+لا ترسل حزمة Swift SDK الطلبات الموقّعة إلا عبر HTTPS. وهي ترفض إرفاق بيانات اعتماد الحساب بعنوان `http://`، بما في ذلك `http://127.0.0.1`. لذا تستخدم الأمثلة شبكة الاختبار العامة Taira، حيث تحتاج إلى [حساب مموَّل](/ar/cookbook/connect-to-taira.md). ولاستخدام شبكة محلية، ضع وكيل TLS أمام منفذ Torii فيها.
+
+### الاتصال {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
+
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
+
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
 let sdk = IrohaSDK(toriiClient: torii)
+```
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+`networkIdLiteral` هو قيمة تجزئة كتلة التكوين للشبكة. ويبدأ بـ `hash:`. و`networkPrefix` هو بادئة العنوان: 369 على Taira و753 افتراضيًا. وتنشئ `Keypair.generate()` مفتاح Ed25519 جديدًا.
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
-    print("balances:", balances)
+### القراءة {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## حاول Taira للقراءة فقط {#try-taira-read-only}
+تطلب `items` الصفحة التالية عندما تصل الحلقة إليها. وتقرأ `page` صفحة واحدة وتعيد `items` و`nextCursor` و`total`. وتعمل `domains` و`accounts` و`assetDefinitions` و`nfts` و`rwas` و`transactions` و`accountTransactions(of:)` و`assetHolders(of:)` بالطريقة نفسها.
 
-ابدأ بمسبار عادي HTTP لتأكيد أن الجهاز أو المحاكي يمكنه الوصول إلى نقطة النهاية العامة Taira API:
+## تجربة Taira للقراءة فقط {#try-taira-read-only}
+
+ابدأ بفحص HTTP بسيط للتأكد من أن الجهاز أو المحاكي يستطيع الوصول إلى نقطة نهاية Taira العامة:
 
 ```swift
 import Foundation
@@ -83,95 +120,183 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-استخدم نفس فحص `URLSession` لـ `https://taira.sora.org/v1/assets/definitions?limit=5` أثناء بناء UI وسلوك إعادة المحاولة. انتقل إلى مساعدي الإرسال `IrohaSDK` فقط بعد أن يقوم التطبيق بتحميل مواد توقيع التشفير من التخزين الآمن ويتم تمويل الحساب على Taira.
+استخدم فحص `URLSession` نفسه مع `https://taira.sora.org/v1/assets/definitions?limit=5` أثناء بناء واجهة UI وسلوك إعادة المحاولة. ولا تنتقل إلى دوال الإرسال المساعدة في `IrohaSDK` إلا بعد أن يحمّل التطبيق مواد الموقّع من تخزين آمن ويصبح الحساب ممولًا على Taira.
 
-لبناء معاملة وإرسالها، استخدم المساعدين `IrohaSDK`. هذه تستدعي مشفر المعاملة المدعوم بالجسر الأصلي:
+## الإرسال والتأكيد {#submit-and-confirm}
+
+لبناء معاملة وإرسالها، استخدم الدوال المساعدة في `IrohaSDK`. وهي تستدعي أداة ترميز المعاملات المعتمدة على الجسر الأصلي:
 
 ```swift
-let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.content.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+تبيّن رسوم المسودة أن حساب التوقيع هو الدافع. وتبني `quotedPayload` المعاملة، وتطلب من Torii رسومها الدقيقة، وتبنيها مرة أخرى بالحدود المعادة. ثم توقّع أنت تلك الحمولة وترسلها. ولا تفرض الشبكة أبدًا أكثر من الحدود الموقّعة. وتحتاج هذه الدالة المساعدة إلى مفتاح Ed25519.
+
+تعود `submitAndWait` عندما تصبح المعاملة `Applied`.
+
+إذا كنت تعرف مسبقًا حدًا أقصى آمنًا للرسوم، فضعه في الطلب حدًا للرسوم واستخدم الصيغة الأقصر. وهي لا تحتاج إلى طلب موقّع:
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+تتحقق `TransferRequest` و`MintRequest` و`BurnRequest` قبل التوقيع من معرّفات الحسابات المعيارية ومن معرّفات تعريفات الأصول المعيارية بترميز Base58 من دون بادئة.
+
+## بث الأحداث {#stream-events}
+
+::: warning
+تأخذ `streamEvents(filter:)` عامل تصفية على الحقول في `ToriiEventFields`. وعمليات البث مباشرة فقط ولا تعيد الأحداث الماضية. افتح البث قبل الإرسال، واقرأ حالة المعاملة بعد إعادة الاتصال.
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest` و `MintRequest` و `BurnRequest` و `ShieldRequest` و `UnshieldRequest` تتحقق من صحة معرفات الحساب القياسية ومعرفات تعريف الأصول Base58 غير المسبوقة القياسية قبل التوقيع.
+## معالجة الأخطاء {#handle-errors}
 
-## الضمان المحلي {#native-escrow}
+| الخطأ | المعنى |
+| --- | --- |
+| `ToriiClientError.api` | رفض Torii الطلب. وتتضمن قيمته `code` و`message` و`details`. |
+| `ToriiClientError.invalidQuery` | الاستعلام غير صالح. لم ترسله حزمة SDK. |
+| `ToriiClientError.dataModelMismatch`، `.transactionSchemaMismatch` | تأتي حزمة SDK والعقدة من نسختين مختلفتين. |
+| `PipelineStatusError.failure` | انتهت المعاملة إلى `Rejected` أو `Expired`. |
+| `PipelineStatusError.timeout` | النتيجة غير معروفة. تحقق من قيمة التجزئة؛ ولا ترسل معاملة جديدة. |
 
-Swift يقوم ببناء السوق وتعليمات الضمان المجهول الهوية كحزم Norito JSON عبر `NativeEscrowInstructionBuilders` أو المساعدين المعادلين `IrohaSDK.build*Escrow*`. انظر [ضمان الأصل الأصلي](/ar/blockchain/escrow.md#swift-and-ios) للأمثلة وحقول الإثبات المجهول وهوية رمز إذن محل النزاع.
+## الضمان المدمج {#native-escrow}
+
+تبني Swift تعليمات ضمان السوق وإلغاء قفل الأصول على هيئة حمولات Norito JSON عبر `NativeEscrowInstructionBuilders` أو الدوال المساعدة المكافئة `IrohaSDK.build*Escrow*`. وليس فيها دوال بناء للضمان المجهول الهوية أو المشروط. راجع [الضمان المدمج للأصول](/ar/blockchain/escrow.md#swift-and-ios) للاطلاع على الأمثلة ورمز الإذن الخاص بالفصل في النزاعات.
 
 ## التوقيع {#signing}
 
-`Keypair` هو ملحق الراحة لـ Ed25519 API. بالنسبة للخوارزميات الأخرى، قم بإنشاء `IrohaSDK` باستخدام `defaultSigningAlgorithm` واستخدم `generateSigningKey()` أو `signingKey(fromSeed:)`:
+`Keypair` هي API المبسّطة لمفاتيح Ed25519. وللخوارزميات الأخرى، استخدم `generateSigningKey()` أو `signingKey(fromSeed:)` من `IrohaSDK`. وتنشئ هاتان الدالتان مفتاح ML-DSA-65 ما لم تمرّر قيمة أخرى لـ `defaultSigningAlgorithm` عند إنشاء `IrohaSDK`:
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-تشمل تعداد `SigningAlgorithm` حاليًا Ed25519، secp256k1، المتغيرات العادية والصغيرة BLS، ML-DSA، مجموعات المعلمات R 34.10-2012 GOST، و SM2. يتطلب الدعم الأصلي للجسر خارج مسار الراحة Ed25519.
+مرّر المفتاح إلى `sdk.buildSignedTransfer(transfer:signingKey:)`، ثم أرسل المغلّف المعاد.
 
-## اتصل {#connect}
+يتضمن التعداد `SigningAlgorithm` الخوارزميات Ed25519 وsecp256k1 ونوعَي BLS العادي والصغير وML-DSA-65 وML-DSA-87 ومجموعات معلمات GOST R 34.10-2012 وSM2 وAigis-sig2 مع SM3. ويلزم دعم الجسر الأصلي خارج المسار المبسّط لمفاتيح Ed25519.
 
-تم تنفيذ عميل Connect في مصدر Swift، مع تشفير وبرمجيات ترميز الإطارات مدعومة من `NoritoBridge`:
+## بروتوكول Connect {#connect-1}
+
+عميل Connect منفَّذ بشيفرة Swift المصدرية، ويتولى `NoritoBridge` التشفير وترميز الإطارات:
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
+let connect = ConnectClient(request: request)
+let session = try ConnectSession(
+    networkID: networkId,
+    appKeyPair: appKeys,
+    nonce: nonce,
+    relayToken: created.tokenRelay,
+    client: connect
+)
+await connect.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
-let keyPair = try ConnectCrypto.generateKeyPair()
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` يتعامل مع عناصر التحكم في الفتح والإغلاق، وقراءات حاوية البيانات المشفرة، ومفاتيح الاتجاه، والتحكم في التدفق، وتدفقات الأحداث، وتدفقات الرصيد، وسجلات التشخيص.
+مفاتيح التطبيق هي مفاتيح ML-KEM-768 جديدة لهذه الجلسة، وليست مفاتيح حساب.
+
+يعالج `ConnectSession` عناصر التحكم في الفتح والإغلاق، وقراءة المغلّفات المشفّرة، ومفاتيح الاتجاهات، والتحكم في التدفق، وبث الأحداث، وبث الأرصدة، وملفات يومية التشخيص.
 
 ## التغطية الحالية {#current-coverage}
 
-مصدر Swift يشمل حالياً:
+تتضمن شيفرة Swift المصدرية حاليًا ما يلي:
 
-- `ToriiClient` HTTP مساعدين للحسابات، الأصول، الأسماء المستعارة، صفحات المستكشف، RWA، العقود، التوقيعات المتعددة، الحوكمة، الاشتراكات، توفر البيانات، الأصول السرية، حالة العقد/الخادم، الصحة، المقاييس، و SSE التدفقات
-- `IrohaSDK` منشئو المعاملات ومساعدو الإرسال/الاستطلاع للتحويل، الإصدار، الحرق، التشفير، فك التشفير، ZK التحويل، ZK تسجيل الأصول، البيانات الوصفية، مطالبات المعرف، تسجيل التوقيعات المتعددة، وتعليمات الحوكمة
-- دعم قائمة انتظار المعاملات المعلقة عبر `PendingTransactionQueue` و `FilePendingTransactionQueue`
-- عنوان الحساب و I105 المساعدين من خلال `AccountAddress` و`AccountId`
-- أسطح التوقيع Ed25519 وsecp256k1 و ML-DSA و BLS و GOST و SM2، مع دعم جسر أصلي حيثما كان مطلوبًا
-- بناة حمولة تعليمات الاحتجاز الأصلي للسوق والاحتجاز المجهول
-- الاتصال بـ WebSocket، الإطار، التشفير، الجلسة، الطابور، الإعادة، وأدوات التشخيص
-- استعداد كاجيموشا، تعبئة ورقية واسترداد، حالة العملية، ملاحظة، حزمة النظراء في الشبكة، سجل نتائج البروتوكول، ونماذج التدفق QR
-- SoraFS، توافر البيانات، ومساعدو إرفاق الأدلة
+- دوال HTTP المساعدة في `ToriiClient` للحسابات، والأصول، والأسماء المستعارة، وصفحات المستكشف، وRWA، والعقود، والتوقيع المتعدد، والحوكمة، والاشتراكات، وتوافر البيانات، والأصول السرّية، وحالة العقدة وبيئة التشغيل، وفحص السلامة، والمقاييس، وبث SSE
+- دوال بناء المعاملات في `IrohaSDK` ودوال مساعدة للإرسال والاستعلام الدوري لعمليات النقل والسكّ والحرق، وتسجيل أصول ZK، والبيانات الوصفية، ومطالبات المعرّفات، وتسجيل الحسابات متعددة التوقيعات، ونشر العقود، وبطاقات اقتراع الحوكمة
+- دعم قائمة انتظار المعاملات المعلّقة عبر `PendingTransactionQueue` و`FilePendingTransactionQueue`
+- دوال مساعدة لعناوين الحسابات وصيغة I105 عبر `AccountAddress` و`AccountId`
+- واجهات توقيع لخوارزميات Ed25519 وsecp256k1 وML-DSA وBLS وGOST وSM2، مع دعم الجسر الأصلي حيث يلزم
+- دوال بناء حمولات تعليمات الضمان المدمج لضمان السوق وإلغاء قفل الأصول
+- دوال مساعدة في Connect لاتصالات WebSocket والإطارات والتشفير والجلسات وقوائم الانتظار وإعادة الإرسال والتشخيص
+- رسائل محفظة Kagemusha V1 والإدراج وتخزين المفاتيح على iPhone، إضافةً إلى وسائل النقل QR وNearby وNFC التي تحملها
+- تعليمات مكالمات Kaigi وإثباتات المكالمات الخاصة؛ راجع [تفويض Kaigi](/ar/guide/tutorials/kaigi.md)
+- دوال مساعدة لـ SoraFS وتوافر البيانات ومرفقات الإثبات
 
-## API أمثلة {#api-examples}
+## أمثلة API {#api-examples}
 
-استخدم `IrohaSwift/Sources/IrohaSwift` للتنفيذ العام و`IrohaSwift/Tests/IrohaSwiftTests` لأمثلة الاستخدام المختبرة من نفس مراجعة المصدر.
+استخدم `IrohaSwift/Sources/IrohaSwift` للاطلاع على التنفيذ العام، و`IrohaSwift/Tests/IrohaSwiftTests` للاطلاع على أمثلة استخدام مختبَرة من نسخة المصدر نفسها.
 
-## المراجع المصدرية {#source-references}
+## مراجع الشيفرة المصدرية {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

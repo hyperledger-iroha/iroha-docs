@@ -1,39 +1,48 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Python {#python}
 
-Өңдеуші жұмыс кеңістігіндегі Python SDK `iroha-python` болып табылады. Алғашқы Iroha 3 шығарылым қазіргі Torii және Norito беттеріне бағытталған. Пакет нұсқасын немесе интеграцияңызда қолданылатын бастапқы өзгерту нұсқасын бекітіңіз, сонда SDK және түйін бір сериализациялау форматындағы нұсқада қалады.
+[Аударымды орындау](/kk/guide/tutorials/index.md#run-the-transfer)
 
-Төменде көрсетілген жасырын оқылым мысалдары `https://taira.sora.org` мекен-жайындағы жалпы Taira нысанын нысана етеді. Бағыт тек оқу режимінде болуы мүмкін және әлі де бір протокол-стандартты есептік жазба қолтаңбасы немесе нақты желі операторының қолтаңбасын талап етуі мүмкін; сол мысалдар бөлек белгіленген. Мутация жасайтын мысалдар – бұл транзакция шаблондары және оларды жібермес бұрын нақты Taira уәкілетті субъект, жеке кілт, типтелген ақы төлеу ниеті, жеткілікті тесттік желідегі XOR және мақсатты маршрут арқылы қажет етілетін аутентификацияны талап етеді.
+`iroha-python` — Python SDK. Оны тізілім күйін оқу, транзакцияларды құрастыру және оларға қол қою, түпкіліктілікті күту және оқиғаларды ағынмен алу үшін пайдаланыңыз. Оған Python 3.10 немесе одан кейінгі нұсқа қажет. Екеуі бірдей желілік пішімді пайдалануы үшін оны түйінмен бірдей бастапқы код ревизиясынан құрастырыңыз.
 
-Мысалдарды осы ретте пайдаланыңыз:
+[Жылдам бастау](#quickstart) жергілікті желіде орындалады. Кейінгі мысалдар `https://taira.sora.org` мекенжайындағы жалпыға ашық Taira желісіне арналған. Маршрут тек оқуға арналса да, канондық аккаунт қолтаңбасын немесе дәл сол желіге арналған оператор қолтаңбасын талап етуі мүмкін; ондай мысалдар бөлек белгіленген. Күйді өзгертетін мысалдар — транзакция үлгілері; оларды жібермес бұрын Taira желісіндегі нақты уәкілетті аккаунт, жеке кілт, типтелген комиссия төлеу ниеті, сынақ желісінің жеткілікті XOR токені және нысаналы маршрут талап ететін аутентификация қажет.
 
-|Сахна|Қоғамдық Taira-қа қарсы жүгіру?|Сізге қажет нәрсе|
+Мысалдарды мына ретпен пайдаланыңыз:
+
+| Кезең | Жалпыға ашық Taira желісінде орындала ма? | Қажет нәрселер |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|Анонимді шақыруларды оқу|Иә|Python пакет плюс желіге қосылу|
-|Есептік жазба немесе оператор арқылы расталған оқу|Тек өзіңіз мойындаған тұлғалықпен|Нақты Taira `NetworkId` және сәйкес есептік жазба немесе оператор кілті|
-|Жергілікті қол қою және нұсқаулық жасаушылар| `submit()` дейін желі шақыру жоқ |Туа біткен кеңейтім және сіздің негізгі материалыңыз|
-|Транзакцияларды және қызмет шақыруларын өзгерту|Тек өзіңіз қаржыландырған есепшотпен ғана|рұқсат беру негізгі есепшот, жеке кілт, дәл Taira `NetworkId`, терілген төлем ниеті, төлем активі балансы және маршруттық токендер|
-|Фрейм кодектері, крипто және GPU көмекшілерді қосу|Тек жергілікті|Төл кеңейту; GPU көмекшілерге сондай-ақ CUDA-қабілетті сервер қажет|
+| Анонимді оқу шақырулары | Иә | Орнатылған SDK wheel пакеттері және желіге қосылу |
+| Аккаунт немесе оператор ретінде аутентификацияланған оқу | Тек өзіңіздің желіге қабылданған сәйкестендіргішіңізбен | Taira желісінің нақты `NetworkId` мәні және сәйкес аккаунт немесе оператор кілті |
+| Жергілікті қол қою және нұсқау құрастырғыштары | `submit()` шақырылғанша желіге сұраныс жіберілмейді | Нативті кеңейтім және кілт материалыңыз |
+| Күйді өзгертетін транзакциялар мен қызмет шақырулары | Тек қаражаты бар өз аккаунтыңызбен | Уәкілетті аккаунт, жеке кілт, Taira желісінің нақты `NetworkId` мәні, типтелген комиссия ниеті, комиссия активінің балансы және маршрут токендері |
+| Connect кадр кодектері, криптография және GPU көмекші функциялары | Тек жергілікті | Нативті кеңейтім; GPU көмекші функцияларына CUDA қолдайтын бэкенд те қажет |
 
 ## Орнату {#install}
 
-Қаптама метадеректері атауы `iroha-python`. Тіркелмеген PyPI орнатылымның тікелей Taira желімен сәйкес келетініне сенбеңіз. Интеграция мақсат ететін сол жоғары деңгейлі нұсқадан жасалған дөңгелек немесе дереккөз коды жұмыстық көшірмесін орнатыңыз:
+Екі wheel пакетін де Iroha репозиторийінің түбірінен, түйініңіз іске қосатын ревизияда құрастырыңыз. Нативті wheel үшін нұсқасы бекітілген Rust құралдар жинағы қажет:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-Егер сіздің жобаңыз тікелей жоғары ағымдағы жұмыс кеңістігін пайдаланса, мысалдарды іске қоспас бұрын Python тәуелділіктерін орнатыңыз және жергілікті кеңейтімді құрастырыңыз, олар `Instruction`, `TransactionDraft` пайдаланатын болады. қол қою, крипто, SoraFS жергілікті көмекшілер, GPU көмекшілер немесе Connect frame кодектері. Жоғары потоктағы `python/iroha_python/README.md` команданы жинау үшін пайдаланыңыз, содан кейін жергілікті экспорттардың жүктелгенін тексеріңіз:
+WebSockets арқылы ағынмен алуға `websocket-client` пакеті де қажет, оны `ws` қосымша жинағы орнатады. Нативті экспорттардың жүктелетінін тексеріңіз:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -42,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-Егер `create_torii_client` импортталса, бірақ `Instruction` немесе `generate_ed25519_keypair` сәтсіз болса, таза Python пакеті қол жетімді, бірақ жергілікті кеңейтім жоқ.
+Аккаунт конструкторларына, нақты I105 талдауыштарына, нұсқау құрастырушыларына, қол қоюға, криптографияға, SoraFS нативті көмекші функцияларына, GPU көмекші функцияларына және Connect кадр кодектеріне нативті wheel пакеті қажет. Аккаунтты тексеру осы шығарылымның әрбір кілт алгоритмін және толық салмақты көп қолтаңбалы саясаттарды қабылдайды; ол шеткі бос орындарды және қате құрылған кілттерді қабылдамайды. Нативті тексеру болмаса, айқын қате шығады. Бөлек `iroha-torii-client` пакеті нативті wheel пакетінсіз анонимді HTTP сұраныстарын жібере алады, бірақ оның аккаунт операцияларына бұл пакет бәрібір қажет.
 
 ## Жылдам бастау {#quickstart}
 
-Қоғамдық, тек оқу үшін арналған Taira API ұштарынан бастаңыз:
+Бұл бағдарлама [Жергілікті желіні дайындау](/kk/guide/tutorials/index.md#prepare-a-local-network) бөліміндегі айнымалыларды пайдаланады.
+
+### Қосылу {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
+
+`chain_discriminant` — аккаунт ID-лері мекенжай префиксі ретінде қамтитын сан. Ол жасалған жергілікті желіде 753, ал Taira желісінде 369.
+
+### Оқу {#read}
+
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
+
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### Жіберу және растау {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` үшін HTTPS қажет. Осы жергілікті HTTP желісінде `charge_limits` комиссияның жоғарғы шегін 1 XOR деп белгілейді. Осы шектеуі бар транзакцияға қол қою үшін `draft.sign` және Ed25519 жабық кілтін пайдаланыңыз.
+
+`submit_transaction_envelope_and_wait` транзакция `Applied` болғанда қайтады. Хэшті жібермес бұрын сақтаңыз. Қосылым үзілсе немесе күту уақыты бітсе, жаңа транзакция жібермей, мәртебені қайта оқыңыз:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### Оқиғаларды ағынмен алу {#stream-events}
+
+::: warning
+Ағын тек нақты уақытта жұмыс істейді. Ол ашылғанға дейін болған оқиғаларды жібермейді, сондықтан транзакцияны жібермес бұрын оны басқа орындау ағынында (thread) ашыңыз.
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### Қателерді өңдеу {#handle-errors}
+
+| Ерекше жағдай | Мағынасы |
+| --- | --- |
+| `ToriiError` | Torii сұранысты қабылдамады. `status`, `code`, `message` және `reject_code` мәндерін оқыңыз. |
+| `ToriiQueryError`, `ListQueryError` | Жинаққа жіберілген сұрау жарамсыз. |
+| `TransactionStatusError` | Транзакция қабылданбады немесе мерзімі өтті. `hash_hex` және `status` мәндерін оқыңыз. |
+| `SseStreamError` | Оқиға ағыны қатемен аяқталды. `code` және `dropped_messages` мәндерін оқыңыз. |
+
+Қол қойылған транзакция жіберілгеннен кейін шыққан қатеде `signed_transaction_hash_hex` атрибуты болады. Нәтижені табу үшін соны пайдаланыңыз.
 
 ## Ортақ баптау {#shared-setup}
 
-Өзгереді шаблондар үшін осы баптауды пайдаланыңыз. Жібермес бұрын әрбір орынбасарды сіздің орналастыруыңыздан Taira рұқсат иесі, жеке кілт, токен және актив/шот идентификаторларымен ауыстырыңыз.
+Бұл баптауды күйді өзгертетін үлгілер үшін пайдаланыңыз. Жібермес бұрын әр толтырғыш мәнді орналастыруыңыздағы Taira уәкілетті аккаунтымен, жеке кілтпен, токенмен және актив/аккаунт ID мәндерімен алмастырыңыз.
 
-`authority` транзакцияны қол қоятын есепшот болып табылады және `private_key` оны сәйкестендіруі керек. Транзакциялар Taira-тің нақты бастама шыққан `NetworkId`-не байланған; тізбек UUID - бұл орналастыру белгісі, транзакцияның сәйкестендірілуі емес. Төлемдер қолданба метадеректеріне тәуелсіз, терілген төлем ниеті мен нақты тірі баға бойынша жүргізіледі. Төмендегі есептік жазба және кілт ұяшықтары қасақана жарамсыз етіп көрсетілген, сондықтан олар кездейсоқ жіберілмейді.
+`authority` — транзакцияға қол қоятын аккаунт, ал `private_key` соған сәйкес келуі тиіс. Мысалдар аккаунт ID-ін кілттен алады. Транзакциялар Taira желісінің генезистен алынған нақты `NetworkId` мәніне байланады; тізбек UUID мәні — транзакцияның сәйкестендіргіші емес, орналастыру белгісі ғана. Комиссиялар қолданба метадеректеріне тәуелсіз, типтелген төлем ниетін және нақты уақыттағы дәл алдын ала есепті пайдаланады. Төмендегі толтырғыш мәндер байқаусызда жіберілмеуі үшін әдейі жарамсыз етілген.
 
-Төмендегі мәтін қазіргі бекітілген Taira блокчейннің бастапқы жеке куәлігін көрсетеді. Тестілеу желісін қалпына келтіру оны өзгерте алады, сондықтан оны қол қойылған орналастыру профилінен жаңартыңыз және ешқашан оны тізбектен UUID шығып ойлап таппаңыз.
+Төмендегі литерал — жалпыға ашық Taira соңғы нүктесі беретін генезис сәйкестендіргіші. Сынақ желісін қайта бастау оны өзгертеді. Оны түйін хабарлайтын мәнмен және оператордың хабарландыруымен салыстырыңыз. Оны ешқашан тізбек UUID мәнінен шығармаңыз:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -87,8 +196,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -96,18 +206,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -119,6 +232,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -128,6 +242,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -139,13 +254,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` тек қана құру нұсқауларын тасымалдауды шақырады. `submit()` — бұл SDK нақты баға ұсынылған тасымалды ала отырып, оны қол қояды, Torii-ге жібереді және статус күту нүктесі.
+`Instruction.*` шақырулары тек нұсқау мазмұнын құрастырады. SDK нақты уақыттағы комиссияның алдын ала есебін алып, дәл сол есептелген мазмұнға қол қойып, оны Torii қызметіне жіберіп, мәртебені күтетін кезең — `submit()`.
 
-## Төлемдер мен транзакцияны орындау құны {#fees-and-gas}
+## Комиссиялар және газ {#fees-and-gas}
 
-Жазу транзакциялары үшін типтелген `FeePaymentIntent` және қаржыландырылған комиссиялық актив қалдығы қажет. Taira бойынша, қоғамдық тесттік желі қаржыландыру қызметі тесттік желіні XOR қаржыландырады. Python SDK белгіленген қолтаңбасыз жібереді Torii үшін нақты төлем бағасын бағалау үшін payload жібереді, дәйексөздің төлеуші немесе payload-ты алмастырмағанын тексереді және ұсынылған ниетті растайды. Төлем таңдауын транзакция метадеректеріне қоспаңыз.
+Жазу транзакцияларына типтелген `FeePaymentIntent` және комиссия активінің қаражаты бар балансы қажет. Taira желісінде жалпыға ашық faucet қызметі сынақ желісінің XOR токенін береді. Python SDK нақты комиссия есебін алу үшін бекітілген қол қойылмаған мазмұнды Torii қызметіне жібереді, алдын ала есеп төлеушіні немесе мазмұнды алмастырмағанын тексереді және есептелген ниетке қол қояды. Комиссия таңдауын транзакция метадеректеріне салмаңыз.
 
-Жоғарыдағы `submit()` көмекші транзакцияны қол қоятын есепшотқа арналған ниеттен басталады, оның төлем шектеулері санаулы түрде бос қалдырылған. `quote_and_sign()` оларды қол қояр алдында нақты бағадан толтырады:
+Жоғарыдағы `submit()` көмекші функциясы уәкілетті аккаунт төлейтін, комиссия шектері әдейі бос қалдырылған ниеттен басталады. `quote_and_sign()` қол қоймас бұрын оларды нақты уақыттағы алдын ала есептен толтырады:
 
 ```python
 draft = TransactionDraft(
@@ -153,6 +268,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -170,26 +286,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-Жазбаларды жібермес бұрын, авторизация негізгі аккаунты төлем активінің жеткілікті мөлшеріне ие екеніне көз жеткізіңіз. Дәл тесттік желі қаржыландыру қызметі және актив идентификаторы желіге тән; бұл Taira пішіні:
+Жазу операцияларын жібермес бұрын уәкілетті аккаунтта комиссия активі жеткілікті екеніне көз жеткізіңіз. Актив ID-і желіге байланысты; бұл — Taira желісіндегі XOR:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-Тест желісін қаржыландыру қызметі балансды тексеру үшін нақты `asset_id` қайтарады. Тікелей баға `FEE_ASSET_DEFINITION` деп алынатынын тексеріңіз; транзакция бұл активті метадеректер арқылы таңдамайды.
+Нақты уақыттағы алдын ала есеп комиссияны `FEE_ASSET_DEFINITION` активімен алатынын тексеріңіз; транзакция ол активті метадеректер арқылы таңдамайды.
 
-Қолданба метадеректері міндетті емес және төлем семантикасы жоқ:
+Қолданба метадеректері міндетті емес және олардың комиссияға қатысты мағынасы жоқ:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -199,114 +308,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-Егер сіз төлем мақсатын тастасаңыз, күтпеген активке баға ұсынысын қабылдасаңыз, баға ұсынысынан кейін жүктемені өзгертсеңіз немесе қаражатсыз есепшотпен қол қойсаңыз, транзакция жіберілмеуі керек.
+Комиссия ниетін көрсетпесеңіз, күтпеген актив бойынша алдын ала есепті қабылдасаңыз, есептен кейін мазмұнды өзгертсеңіз немесе қаражаты жоқ аккаунтпен қол қойсаңыз, транзакцияны жіберуге болмайды.
 
-## Аноним Taira Оқиды {#anonymous-taira-reads}
+## Taira желісінен анонимді оқу {#anonymous-taira-reads}
 
-Бұл қоңыраулар каталог шекарасы ананимді оқу рұқсатын беретін Taira маршруттарды пайдаланады:
+Бұл шақырулар каталог шекарасы анонимді оқуға рұқсат беретін Taira маршруттарын пайдаланады:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` және әрбір `/v1/sumeragi/*` оператордың уақыт бойынша деректер көрінісі нақты желі операторының қолтаңбасын қажет етеді, тіпті олар күйді өзгертпесе де. Анонимдік түйін үшін `request_json("GET", "/status")` қолданыңыз Статус жүк және консенсус немесе түйін-локальды сағат диагностикасы үшін төмендегі операторлық баптау. Сессия статусын қосу жеке протокол маршруты болып табылады және сол сессияның басқару токенін талап етеді.
+Бетте `total` тек сұраныс `include_total=True` мәнін орнатқанда ғана болады.
 
-## Нұсқаулық жасаушылар {#instruction-builders}
+`/v1/time/status` және `/v1/sumeragi/*` операторлық снапшоттарының әрқайсысы күйді өзгертпесе де, дәл сол желіге арналған оператор қолтаңбасын талап етеді. Түйіннің анонимді мәртебе мазмұны үшін `request_json("GET", "/status")`, ал консенсус немесе түйіннің жергілікті сағатын диагностикалау үшін төмендегі оператор баптауын пайдаланыңыз. Connect сеансының мәртебесі — бөлек протокол маршруты және сол сеанстың басқару токенін талап етеді.
 
-SDK ең көп тараған нұсқау отбасылары үшін типтелген құру құралдарын және әлі бірінші дәрежелі Python әдістері емес нұсқалар үшін JSON шығу жолын ұсынады. Келесі үзінділер транзакция үлгілерін өзгертеді және қолтаңбалы есептік жазбасыз жалпы Taira жарияланған жоқ.
+## Нұсқау құрастырушылары {#instruction-builders}
 
-Бар болса типтелген көмекшілерді қолданған дұрыс: олар Python мәндерін қалыпқа келтіреді және жарамсыз пішіндерде ерте сәтсіздікке ұшырайды. Python көмекшісі әлі жоқ нұсқаулық нұсқасы қажет болған жағдайда ғана `Instruction.from_json` қолданіңіз.
+SDK ең жиі қолданылатын нұсқау топтары үшін типтелген құрастырушылар ұсынады. Басқа нұсқауларды CLI құралынан немесе басқа SDK-ден [импорттауға](#json-escape-hatch) болады. Келесі үзінділер — тізілімді өзгертетін транзакция үлгілері. Олар жалпыға ашық Taira сынақ желісіне жіберілген жоқ, өйткені ол үшін қол қоятын аккаунт қажет.
 
-|Нұсқаулық отбасы| Python беткі қабат|
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|Тіркелу| `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` генезис/бастапқы құралдар үшін бөлінген |
-|Тіркелуден шығару| `unregister_trigger`; басқа нұсқалар үшін `Instruction.from_json` пайдаланыңыз|
-|Басу/Жою| `mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
-|Ауыстыру| `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa`|
-|Метадеректер және басқару элементтері| `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value`                                                                        |
-| RWA өмірлік цикл|`merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`|
-| ExecuteTrigger | `execute_trigger`|
-|Репо/төлем жерлері бойынша ұзартулар| `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp`|
-|Туынды активтерді құлыптау| `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, сонымен қатар клиент `*_and_wait` көмекшілері|
-|Рұқсат/Жою, SetParameter, Журнал, Арнайы, Жаңарту және сирек қолданылатын тіркеу/тіркеуден шығару нұсқалары| `Instruction.from_json` немесе `TransactionBuilder.add_instruction_json` бір протокол-стандартты `InstructionBox` JSON|
+Типтелген көмекші функциялар бар болса, соларды таңдаңыз: олар Python мәндерін қалыпқа келтіреді және жарамсыз құрылымда ерте қате береді. `Instruction.from_json` әдісін Python көмекші функциясы жоқ нұсқау нұсқасы қажет болғанда ғана пайдаланыңыз.
 
-Эскроу-стильдегі шартты төлемдер үшін, [Туынды активтерді сенімхатта сақтау](/kk/blockchain/escrow.md#python-asset-locks) қараңыз. Қазіргі уақытта Python жалпы активтерді құлыптау үшін бірінші дәрежелі көмекшілерді ұсынады; нарық және анонимді эскроу көмекшілері әлі бірінші дәрежелі Python әдістері емес.
+| Нұсқау тобы | Python интерфейсі |
+| --- | --- |
+| Тіркеу | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`; `register_domain` генезис/бастапқы іске қосу құралдарына ғана арналған |
+| Тіркеуден шығару | `unregister_trigger` |
+| Эмиссиялау/жою | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| Аудару | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| Метадеректер және бақылау | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| Рұқсаттар | `grant_account_permission`, `revoke_account_permission` |
+| RWA өмірлік циклі | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| Репо/есеп айырысу кеңейтімдері | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| Кіріктірілген актив құлыптары | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, сондай-ақ клиенттің `*_and_wait` көмекші функциялары |
+| Шартты эскроу | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow`, сондай-ақ клиенттің `*_and_wait` көмекші функциялары |
+| Келісімшарт шақырулары | `TransactionDraft.add_contract_call` |
+| Рөлдер, NFT тіркеу, параметрлер және басқа нұсқалар | Кодталған нұсқаумен бірге `Instruction.from_json` |
 
-### Домендерді орнатыңыз, содан кейін есептік жазбалар мен активтерді тіркеңіз {#set-up-domains-then-register-accounts-and-assets}
+Эскроу түріндегі шартты төлемдер туралы [Активтерге арналған кіріктірілген эскроу](/kk/blockchain/escrow.md#python-asset-locks) бетінен қараңыз. Python тілінде жалпылама актив құлыптары мен шартты эскроуға арналған көмекші функциялар бар. Маркетплейс эскроуына және анонимді эскроуға арналған көмекші функциялар жоқ.
 
-Кәдімгі доменді жасау декларативті одақтас жоспарлаушы арқылы өтеді, сол арқылы SNS жалдау, иелік мүмкіндіктері, төлем-бақылау тексерулері және домен күйі бірге тексеріледі. Сіздің SDK немесе кіріспе қызметіңізбен құпиясыз `AliasSetupPlanRequestV1` ниетін жасаңыз, содан кейін `iroha app alias setup plan` және `iroha app alias setup apply` пайдаланыңыз. `Instruction.register_domain` қолданба транзакциясынан жіберілмесін; бұл құрастырушы алғашқы/жүктеу құралдарына қалдырылған.
+### Алдымен домендерді баптау, содан кейін аккаунттар мен активтерді тіркеу {#set-up-domains-then-register-accounts-and-assets}
 
-Доменді орнату жоспары аяқталғаннан кейін, доменге тиесілі объектілерді тіркеңіз. Taira сияқты ортақ желіде сізге тағайындалған домен және есептік жазба атаулары кеңістігін пайдаланыңыз.
+Кәдімгі домен жасау бүркеншік аттардың декларативті жоспарлаушысы арқылы өтеді; осылайша SNS жалға алуы, иенің өкілеттіктері, алдын ала есептің бақылау мәні және домен күйі бірге тексеріледі. SDK немесе пайдаланушыларды қосу қызметі арқылы құпия деректері жоқ `AliasSetupPlanRequestV1` ниетін жасап, содан кейін `iroha app alias setup plan` және `iroha app alias setup apply` пәрмендерін пайдаланыңыз. Әдепкі орындаушы модуль генезистен кейін `Instruction.register_domain` нұсқауын қабылдамайды.
+
+Доменді баптау жоспары бекітілгеннен кейін доменге тиесілі нысандарды тіркеңіз. Taira сияқты ортақ желіде өзіңізге бөлінген домен мен аккаунттың атаулар кеңістігін пайдаланыңыз.
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` деректер моделінде қабылданатын `Infinitely`, `Once`, `Not` немесе `Limited(n)` мәндерін қабылдайды. Шектелмеген сандық актив үшін `scale`-ты қалдыруға болмайды.
+Жаңа анықтаманың иесі — транзакцияның уәкілетті аккаунты. `balance_scope_policy` мәні — `Global` немесе `DataspaceRestricted`. `mintable` деректер моделі қабылдайтын `Infinitely`, `Once`, `Not` немесе `Limited(n)` мәндерін қабылдайды. Шектеусіз сандық актив үшін `scale` өрісін қоспаңыз.
 
-### мәселе, жою және активтерді аудару {#mint-burn-and-transfer-assets}
+### Активтерді эмиссиялау, жою және аудару {#mint-burn-and-transfer-assets}
 
-Бұл шақырулар бар актив идентификаторын пайдаланады. Ең алдымен актив анықтамасын тіркеп, содан кейін активке ие есептік жазба үшін нақты актив идентификаторын құрыңыз.
+Бұл шақырулар бұрыннан бар актив ID-ін пайдаланады. Алдымен актив анықтамасын тіркеп, содан кейін активке ие аккаунт үшін нақты актив ID-ін құрыңыз: `<definition-id>#<account-id>`, ал баланс бір деректер кеңістігімен шектелсе, соңына `#dataspace:<id>` қосылады.
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### Меншік құқығын аудару {#transfer-ownership}
+### Иелік құқығын аудару {#transfer-ownership}
 
-Меншік құқығын беру доменді, активтің анықтамасын немесе NFT кім басқаратындығын өзгертеді. Транзакцияны рұқсат беруші ретінде ағымдағы меншік иесін пайдаланыңыз.
+Иелікті аудару доменді, актив анықтамасын немесе NFT-ді кім басқаратынын өзгертеді. Транзакцияның уәкілетті аккаунты ретінде ағымдағы иені пайдаланыңыз.
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### Мәліметтерді орнату және жою {#set-and-remove-metadata}
+### Метадеректерді орнату және алып тастау {#set-and-remove-metadata}
 
-Мета деректер мәндері JSON-сериалданатын болуы керек. Сіз `TransactionDraft` қолданған кезде, `TransactionConfig`-дегі уәкілетті субъект әдепкі мақсатты есепшотқа айналады.
+Метадеректер мәндері JSON пішіміне сериалданатын болуы тиіс. `TransactionDraft` пайдаланғанда `TransactionConfig` ішіндегі уәкілетті аккаунт әдепкі нысаналы аккаунтқа айналады.
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -322,7 +437,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-Жоғары деңгейлі жобалау көмекшісі әдепкі бойынша транзакцияны растау қағидатына бағытталған:
+Жоғары деңгейлі нобай көмекші функциясы әдепкі бойынша транзакцияның уәкілетті аккаунтына бағытталады:
 
 ```python
 draft = TransactionDraft(
@@ -330,6 +445,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -338,9 +454,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### Шынайы дүниедегі активтер {#real-world-assets}
+### Нақты әлем активтері {#real-world-assets}
 
-RWA көмекшілері активтерге арналған метадеректер, шығу тегі және басқару саясаты үшін JSON-seriable жүктемелерді пайдаланады. `register_rwa` `id` немесе `owner`-ні қабылдамайды: бағдарламалық қамтамасыз ету орындау ортасы `RwaId` тудырады, ал транзакцияны растау басшысы бастапқы иесі болады.
+Әдепкі орындаушы модуль RWA нұсқауларын қабылдамайды, сондықтан бұл мысалдарға орындаушы модулі оларды қабылдайтын желі қажет. [Нақты әлем активтері](/kk/blockchain/rwas.md) бөлімін қараңыз.
+
+RWA көмекші функциялары активке тән метадеректер, шығу тегі және контроллер саясаты үшін JSON пішіміне сериалданатын мазмұнды пайдаланады. `register_rwa` функциясы `id` немесе `owner` қабылдамайды: орындау ортасы `RwaId` мәнін өзі жасайды, ал транзакцияның уәкілетті аккаунты бастапқы иеге айналады.
 
 ```python
 draft = TransactionDraft(
@@ -348,6 +466,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -378,16 +497,14 @@ draft.register_rwa(
 )
 ```
 
-Тіркеу транзакциясы аяқталғаннан кейін, жасалған ID-ны табу үшін `FindRwas`, `/v1/rwas`, RWA оқиғасын немесе шолушы маршрутты пайдаланыңыз:
+Тіркеу транзакциясы бекітілгеннен кейін жасалған ID-ді табу үшін `FindRwas`, `/v1/rwas`, RWA оқиғасын немесе шолғыш маршруттарын пайдаланыңыз:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-Келесі операциялар жасалған `hash$domain` идентификаторын пайдаланады:
+Кейінгі операциялар жасалған `hash$domain` ID-ін пайдаланады:
 
 ```python
 registered_rwa_id = (
@@ -400,6 +517,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -457,15 +575,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-Толық аудармалар бар болатын учаскедегі `owned_by` өзгерте алады. Жартылай аудармалар мен біріктірулер жасалған қосалқы учаскелерді құрады.
+Толық аударымдар бұрыннан бар лоттағы `owned_by` мәнін өзгерте алады. Ішінара аударымдар мен біріктірулер жаңа туынды лоттар жасайды.
 
 ### Триггерлер {#triggers}
 
-Егер орындалатын файл басқа нұсқаулар тізбегі болса, триггерді тіркеу көмекшілерін пайдаланыңыз:
+Орындалатын мазмұн басқа нұсқаулар тізбегі болса, триггерді тіркеудің көмекші функцияларын пайдаланыңыз:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -489,29 +607,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii сондай-ақ триггерлік инвентаризация үшін REST көмекшілерін көрсетеді:
+`Instruction.execute_trigger(trigger_id, args=...)` тек шақыру бойынша іске қосылатын триггерді орындайды. Тізілім уақыт және бекіту алдындағы триггерлер үшін одан бас тартады. Python тілінде шақыру бойынша іске қосылатын триггерді тіркейтін көмекші функция жоқ, сондықтан оны [триггерлер мысалында](/kk/cookbook/triggers.md) көрсетілгендей CLI арқылы тіркеңіз.
+
+Torii ішінде тіркелген триггерлерді тізіп беретін маршрут жоқ. Түйін операторы аяқталған іске қосулардың тарихын [оператор клиенті](#governance-runtime-and-admin-surfaces) арқылы оқи алады:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-Триггерлік инвентаризация шақырулары тек триггер жазбаларын оқиды немесе тексереді. Тіркелу, орындау, қайталау өзгерістері және тіркеуді жою – бұл өзгерту операциялары.
+`outcome` мәні — `Success` немесе `Failure`. Тіркелген триггерлерді сұрау үшін CLI немесе Rust SDK құралын пайдаланыңыз.
 
-### Репо және қаржылық транзакцияларды есеп айырысу нұсқаулықтары {#repo-and-settlement-instructions}
+### Репо және есеп айырысу нұсқаулары {#repo-and-settlement-instructions}
 
-Репо және екіжақты есеп айырысу көмекшілері доменге тән нұсқаулық нұсқаларын қолмен жасалған Norito жүктемелерсіз қосады:
+Репо және екіжақты есеп айырысу көмекші функциялары Norito мазмұнын қолмен құрастырмай-ақ осы салаға тән нұсқау нұсқаларын қосады:
 
 ```python
 from iroha_python import (
@@ -528,20 +647,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -551,23 +678,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -578,14 +707,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -594,46 +723,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Қашу люгі {#json-escape-hatch}
+Есеп айырысу ID-і — `<reference>$<account>`, мұндағы аккаунт — есеп айырысу кезінде қаражаты есептен шығарылатын аккаунттардың бірі. Жібермес бұрын қаражаты есептен шығарылатын басқа әрбір аккаунт уәкілетті аккаунтқа дәл осы шарттарға арналған `CanExecuteSettlement` рұқсатын беруі тиіс.
 
-Python көмекшісі қолжетімсіз болса, канондық деректер моделінің `InstructionBox` JSON мәнін `Instruction.from_json` функциясына беріңіз. Бұл көмекшілер типтелгенше, `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, түйін/рөл/NFT тіркеуі және триггерге қатысы жоқ тіркеуден шығару нұсқалары үшін осы жолды пайдалану ұсынылады.
+### JSON түріндегі резервтік жол {#json-escape-hatch}
+
+Python көмекші функциясы болмаса, нұсқауды басқа құралмен құрастырып, импорттаңыз. `Instruction.from_json` CLI құралы `--emit-instructions` арқылы шығаратын кодталған түрді қабылдайды: кодталған нұсқаудың Base64 мәнін қамтитын JSON жолы. Ол `Grant`, `Register` немесе `SetParameter` үшін қолмен жазылған JSON нысанын қабылдамайды.
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-Транзакция шегінде жазылған жобаның жолын сақтаңыз: ол дәл `NetworkId`, төлем жасау ниетін және қол қоюға дейінгі ұсынысты сақтайды. Тікелей `TransactionBuilder` қолдану сол мәндерді және тірі ұсынысты нақты тексеруді қажет етеді, сондықтан бұл қосымша коды үшін қысқарту емес.
+`Instruction.from_norito_bytes` дәл сол кодталған нұсқауды байт түрінде қабылдайды. Нұсқауларды тек өзіңіз сенетін құралдан импорттаңыз: кодталған түр нұсқаудың не істейтінін көрсетпейді.
 
-Жасалған немесе мөлдір емес нұсқаулар үшін тест артефакттарын сақтамас бұрын JSON арқылы оралу:
+Транзакция шекарасында типтелген нобай жолын сақтаңыз: ол нақты `NetworkId` мәнін, комиссия төлеу ниетін және қол қоюдан бұрын есептеу шартын сақтайды. `TransactionBuilder` тікелей пайдаланылса, дәл сол мәндер және нақты уақыттағы алдын ала есепті анық тексеру қажет, сондықтан ол қолданба коды үшін төте жол емес.
+
+Автоматты жасалған немесе мазмұны көрінбейтін нұсқаулар үшін сынақ деректерін сақтамас бұрын оларды JSON-ға және кері түрлендіріп тексеріңіз:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## Транзакция жұмыс процестері {#transaction-workflows}
+## Транзакциялармен жұмыс процестері {#transaction-workflows}
 
-Қол қоюдан бұрын бірнеше нұсқаулар құрайтын қосымшалар үшін `TransactionDraft` пайдаланыңыз. Жоба сізге `ttl_ms`, `nonce` сияқты транзакция деңгейіндегі параметрлер мен метадеректерді бір жерде сақтауға мүмкіндік береді, содан кейін бір рет қол қоясыз:
+Қол қоймас бұрын бірнеше нұсқау құрастыратын қолданбалар үшін `TransactionDraft` пайдаланыңыз. Нобай `ttl_ms`, `nonce` және метадеректер сияқты транзакция деңгейіндегі баптауларды бір жерде ұстап, содан кейін бір рет қол қоюға мүмкіндік береді:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -646,7 +781,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -662,7 +797,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-Шолу, аудит немесе әмиянды тапсыру үшін детерминдік техникалық манифесті экспорттаңыз:
+Тексеруге, аудитке немесе әмиянға тапсыруға арналған детерминистік манифестті экспорттаңыз:
 
 ```python
 import json
@@ -678,7 +813,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-Мақсатты орындалу жолы оны талап етсе, қол қоймас бұрын орындалу жолының құпиялылық дәлелін тіркеңіз:
+Нысаналы жолақ талап етсе, қол қоймас бұрын жолақтың құпиялық дәлелдемесін тіркеңіз:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -696,25 +831,36 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 
 ## Сұраулар {#queries}
 
-Жазылған сұрау көмекшілері шикі JSON сөздіктердің орнына деректер кластарын қайтарады. Олар бастау үшін ең оңай жол, себебі SDK сіз үшін беттік нөмірлеу мен жалпы жазба өрістерін талдайды:
+Жинақтар өңделмеген JSON сөздіктерінің орнына dataclass нысандарын қайтарады. Олардың әрқайсысында бірдей әдістер бар:
+
+| Әдіс | Нәтиже |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | бір бет, `items` және `next_cursor` мәндерімен |
+| `iter(...)` | сәйкес келетін әрбір жол, бет-бетімен |
+| `rows(select=, aggregate=, ...)` | таңдалған немесе жинақталған өрістері бар JSON нысандарының бір беті |
+| `count(filter)` | сәйкес келетін жолдар саны |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii API соңғы нүктесіне әлі типтелген бағдарламалық адаптер жоқ болса, жалпы сұрау көмекшілерін пайдаланыңыз:
+Клиентте мына жинақтар бар: `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity` және `contract_events`. `transactions` сияқты тарих жинақтарының ең жаңасынан ең ескісіне қарай белгіленген реті бар, олар `sort` және `include_total` параметрлерін қабылдамайды.
+
+Torii соңғы нүктесінің типтелген орамасы болмаса, жалпы сұраныс көмекші функцияларын пайдаланыңыз:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -724,49 +870,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Есептік жазба қорын түгендеу көмекшілері SDK қалыптандырғышы қабылдайтын есептік жазба идентификаторын талап етеді. Канондық I105 есептік жазба ID-лерін немесе тізбектегі алиастарды пайдаланыңыз; блок шолушысы не өңделмеген API соңғы нүктесі SDK қабылдамайтын ID қайтарса, бұл көмекшілерді шақырмас бұрын оны канондық есептік жазба ID-іне түрлендіріңіз:
+Бір аккаунттың өз жинақтары бар. Канондық I105 аккаунт ID-ін беріңіз:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
+
+`client.asset_definitions.holders(definition_id)` активті ұстайтын аккаунттардың тізімін шығарады.
 
 ## Оқиғалар {#events}
 
-Ағындық көмекші бағдарламалар әдепкі бойынша JSON пакеттерін декодтайды. `with_metadata=True` жіберіңіз, егер сізге SSE оқиғаның атауы, идентификаторы, қайта әрекет ету нұсқауы және шикі пакет қажет болса. Бір ғана протокол-стандартты `/v1/events/sse` ағыны тек тірі түрде: ол ешқандай қайта ойнату идентификаторларын шығармайды және ешқандай қайта ойнату тізілімі сақтамайды, сондықтан бұл көмекшілер ешқандай курсор немесе қайта жалғастыру аргументін көрсетпейді. Қайта қосылу жаңа жазылым бастайды және ол үзіліс болуы мүмкін; Толық блокчейн тізім тарихы қажет болғанда белгілі бір биіктіктен `/v1/blocks/stream` пайдаланыңыз. Бұл мысалдар тірі оқиғаларды күтіп отырады, сондықтан оларды ағын қосылған және белсенді түйінге қарсы іске қосыңыз.
+`stream_events` әр оқиға үшін `TransactionEvent`, `BlockEvent` немесе `ProofVerifiedEvent` сияқты типтелген жазба қайтарады. Басқа түрлері `GenericEvent` ретінде келеді. SSE оқиғасының атауы, идентификаторы, қайталап көру нұсқауы және өңделмеген мазмұны қажет болса, `with_metadata=True` мәнін беріңіз. Канондық `/v1/events/sse` арнасы тек нақты уақытта жұмыс істейді: ол қайта жіберуге арналған ID шығармайды және қайта жіберу логын сақтамайды, сондықтан бұл көмекші функцияларда курсор немесе жалғастыру аргументі жоқ. Қайта қосылу жаңа жазылым бастайды және арада олқылық болуы мүмкін; тізілімнің толық тарихы қажет болса, белгілі биіктіктен бастап `/v1/blocks/stream` ағынын пайдаланыңыз.
+
+Сүзгі мына өрістерді пайдалана алады: `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` және `proof_envelope_hash`. Триггер оқиғаларына арналған сүзгі жоқ. Бұл мысалдар нақты уақыттағы оқиғаларды күтеді, сондықтан оларды ағыны қосулы және белсенді түйінде орындаңыз.
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## Кілттер мен мекенжайлар {#keys-and-addresses}
+## Кілттер және мекенжайлар {#keys-and-addresses}
 
-SDK жергілікті қол қою алгоритмдері үшін барлық қол қою көмегін жергілікті кеңейтуге енгізілген әрбір қолтаңба алгоритміне ашады. Бұл көмекшілер Taira-ды шақырмайды, бірақ олар жергілікті кеңейтуді талап етеді:
+SDK нативті кеңейтімге компиляцияланған әрбір қолтаңба алгоритмі үшін жергілікті қол қою көмекші функцияларын ұсынады. Бұл функциялар Taira желісін шақырмайды, бірақ нативті кеңейтімді талап етеді:
 
 ```python
 from iroha_python import (
@@ -783,10 +929,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -796,7 +943,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-`supported_crypto_algorithms()` пайдаланып, дөңгелегіңіздің не қолдайтынын көріңіз. Жалпы көмекшілер бір протокол-стандарт алгоритм белгілерін пайдаланады және алгоритмдер құрастырылған кезде Ed25519, secp256k1, ML-DSA, GOST, BLS, және SM2 үшін жұмыс істейді:
+Басқа алгоритмді атамасаңыз, `generate_keypair()`, `derive_keypair_from_seed()` және `AccountAddress.from_account()` ML-DSA-65 (`ml-dsa`) алгоритмін пайдаланады. `draft.quote_and_sign()` және `draft.sign()` тек Ed25519 кілттерін қабылдайды.
+
+Өзіңіздің wheel пакетіңіз нені қолдайтынын көру үшін `supported_crypto_algorithms()` пайдаланыңыз. Жалпылама көмекші функциялар алгоритмдердің канондық белгілерін пайдаланады және Ed25519, secp256k1, ML-DSA, GOST, BLS және SM2 алгоритмдері компиляция кезінде қосылған болса, олармен жұмыс істейді:
 
 ```python
 from iroha_python import (
@@ -852,9 +1001,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### Қытайлық SM Криптография {#chinese-sm-cryptography}
+### Қытайдың SM криптографиясы {#chinese-sm-cryptography}
 
-Python SDK жалпы SM2 көмекшілері мен SM2-қа тән ыңғайлылық көмекшілерін ашады. Мақсатты желі күтетін SM2 ажырататын идентификаторды таңдау үшін түйін қабілеті жарнамасын пайдаланыңыз:
+Python SDK жалпылама SM2 көмекші функцияларын да, SM2 алгоритміне тән ыңғайлы көмекші функцияларды да ұсынады. Нысаналы желі күтетін SM2 ажыратушы идентификаторын таңдау үшін түйін мүмкіндіктерінің жарияланымын пайдаланыңыз:
 
 ```python
 from iroha_python import (
@@ -891,7 +1040,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` қазіргі саясаты бойынша түйіннің SM-отбасылық алгоритмдерді қабылдайтын-қабылдамайтынын айтады. Сол жарнамада SM криптографиялық хэш саясаты мен жылдамдату күйі де көрсетілген, бұл SM2-қа тән ағындарды қосу туралы шешім қабылдағанда пайдалы:
+`crypto.sm.enabled` түйін өзінің ағымдағы саясатында SM тобының алгоритмдерін қабылдай ма, соны көрсетеді. Дәл осы жарияланымда SM хэш саясаты мен жеделдету мәртебесі де бар; бұл SM2 алгоритміне тән жұмыс процестерін қосу-қоспауды шешкенде пайдалы:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -906,11 +1055,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-Расталған қабілет жүктемесін орналастырылған түйін үшін авторитеттік деп қараңыз. `crypto.sm.enabled` дұрыс болмаса және жарнамаланған қол қою саясаты оны қабылдамаса, SM2 қол қойылған транзакцияны жібермеңіз.
+Аутентификацияланған мүмкіндіктер мазмұнын орналастырылған түйін үшін сенімді дереккөз деп қараңыз. `crypto.sm.enabled` мәні true болмаса және жарияланған қол қою саясаты рұқсат бермесе, SM2 арқылы қол қойылған транзакцияны жібермеңіз.
 
-### GOST және Пост-кванттық кілттер {#gost-and-post-quantum-keys}
+### GOST және постквантты кілттер {#gost-and-post-quantum-keys}
 
-GOST R 34.10-2012 параметр жиынтықтары және ML-DSA (`ml-dsa`) посткванттық қолтаңбалар үшін жалпы криптографиялық API қолданыңыз. Сол кілт жұбы объектісі қол қою, тексеру және мультихэш экспортын басқарады:
+GOST R 34.10-2012 параметрлер жинақтары және ML-DSA (`ml-dsa`) постквантты қолтаңбалары үшін жалпылама криптографиялық API-ді пайдаланыңыз. Дәл сол бір кілттер жұбы нысаны қол қоюды, тексеруді және multihash экспортын орындайды:
 
 ```python
 from iroha_python import (
@@ -928,19 +1077,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -950,10 +1096,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -965,16 +1109,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Есігі GOST және түйіннің аутентификацияланған, типтелген қабілет жарнамасындағы посткванттық ағындар:
+GOST және постквантты жұмыс процестерін түйін мүмкіндіктерінің аутентификацияланған, типтелген жарияланымы рұқсат бергенде ғана қосыңыз:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -984,27 +1127,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-Егер түйін сізге қажет алгоритмді жарнамаламаса, кілтті тек жергілікті немесе офлайн жұмыс процестері үшін пайдаланыңыз. Сол алгоритммен қол қойылған транзакцияларды сол түйінге жібермеңіз. Қоғамдық Taira тексеру кезінде GOST және ML-DSA SDK крипто көмекші ретінде жоғары ағымдағы Python кітапханасында қолжетімді болды, бірақ түйінмен транзакцияға қол қою үшін жарнамаланбады.
+Түйін сізге қажет алгоритмді жарияламаса, кілтті тек жергілікті немесе офлайн жұмыстар үшін пайдаланыңыз. Сол алгоритммен қол қойылған транзакцияларды ол түйінге жібермеңіз.
 
-## Конфигурацияны ескеретін клиентті құру {#config-aware-client-creation}
+## Конфигурация негізінде клиент жасау {#config-aware-client-creation}
 
-Қолданбаңыз файлдан түйін орнатуларын оқыған кезде бірақ әлі де орта- немесе тест-қа қатысты түзетулер қажет болғанда `resolve_torii_client_config` пайдаланыңыз:
+Қолданбаңыз түйін баптауларын файлдан оқып, бірақ соған қарамастан ортаға немесе тестке тән ауыстыру мәндерін қажет етсе, `resolve_torii_client_config` пайдаланыңыз:
 
 ```python
 import json
@@ -1026,31 +1161,15 @@ client = create_torii_client(
 )
 ```
 
-## Кагемуша дайындық {#kagemusha-readiness}
-
-Python SDK өзінің жалпы Torii сұрау көмекшісі арқылы ағымдағы JSON дайындық жолын сұрай алады:
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python типтелген Kagemusha толықтыру немесе өтелу архивін құру құралдарын ашпайды. Бір протокол-стандартты V4 архивтерін құру үшін типтелген Swift немесе JVM әмиянды пайдаланыңыз, содан кейін оларды қолдайтын Kagemusha Torii клиенті арқылы жіберіп, сұраңыз.
-
 ## Жазылымдар {#subscriptions}
 
-Жазылым оқу құралдары мен жобалау құрастырушылар `iroha_python.ToriiClient` пайдаланатын ортақ Torii клиенттен мұраға алынды. Әрбір өзгеріс денеге бекітілген жеке өзгертумен қабылданады протокол-стандартты есептік жазба қолтаңбасы және қолтаңбаланбаған транзакция жобасын қайтарады. Torii ешқашан жеке кілтті қабылдамайды және жобаны сіз үшін жібермейді.
+Жазылымдарды оқу және нобай құрастырушылары `iroha_python.ToriiClient` пайдаланатын ортақ Torii клиентінен мұраланған. Әрбір өзгеріс сұраныс денесіне байланған канондық аккаунт қолтаңбасымен қабылданады және қол қойылмаған нобай қайтарады. Torii жеке кілтті ешқашан қабылдамайды және нобайды сіздің орныңызға жібермейді.
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1069,7 +1188,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1077,7 +1196,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1086,40 +1205,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-Әрбір нақты жүктеме мен қол қою хабарын сәйкес есептік жазбаның жергілікті әмиянына беріңіз, сұралған операцияны онда тексеріңіз, қол қойылған транзакцияны жинаңыз және оны қалыпты транзакция бағдарламалық қамтамасыз ету өңдеу ағыны арқылы жіберіңіз. Python SDK қол қою хабарының қайтарылған жүктеменің бірегей протоколдық стандартқа сәйкес криптографиялық хэш екендігін тексереді, бірақ әмиян транзакцияны қол қоюдан бұрын декодтау және мақұлдау үшін жауапкершілікті өзінде ұстайды.
+Жоспар немесе пайдалану нобайы үшін дәл мазмұнды және қол қойылатын хабарды тиісті аккаунттың жергілікті әмиянына беріңіз, сұралған операцияны сонда тексеріңіз, қол қойылған транзакцияны құрастырып, оны кәдімгі транзакция өңдеу тізбегі арқылы жіберіңіз. Python SDK қол қойылатын хабар қайтарылған мазмұнның канондық хэші екенін тексереді, бірақ қол қоймас бұрын транзакцияны декодтау және мақұлдау бәрібір әмиянның міндеті. Басқа нобайлардың `tx_instructions` мәнін транзакцияға қосатын көмекші функция Python SDK құрамында жоқ.
 
-## Қосу {#connect}
+## Connect арқылы қосылу {#connect-1}
 
-Connect URIs-ты жергілікті түрде құрыңыз және талдаңыз. Connect сәйкестігі SID-ны дәл `NetworkId`, қолданба қоғамдық кілті және криптографиялық nonce мәнімен байланыстырады:
+Connect URI мәндерін жергілікті түрде құрастырып, талдаңыз. Connect сәйкестендіргіші SID мәнін нақты `NetworkId` мәніне, қолданбаның ашық кілтіне және нонсқа байлайды:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1136,7 +1261,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-Мақсатты торап Connect көрсеткен кезде дәл сол алдын ала қарауды тіркеңіз. Сессияны құру төрт рөлге арналған тасымалдаушы токендерін қайтарады. Әр сессиялдық күй маршруты басқару токенін қажет етеді; жиынтық күй оператор маршруты болып табылады.
+Дәл осы алдын ала көріністі нысаналы түйін Connect мүмкіндігін ұсынғанда ғана тіркеңіз. Сеанс жасау әр рөлге тән төрт bearer токенін қайтарады. Әр сеанстың мәртебе маршрутына басқару токені қажет; жиынтық мәртебе — оператор маршруты.
 
 ```python
 from iroha_python import (
@@ -1194,37 +1319,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-Пост-рақыметтеу хабарламаларын күйі бар сессиямен шифрлаңыз:
+Әмиян ML-KEM-768 шифрмәтінін қамтитын `ConnectControlApprove` кадрымен жауап береді. Алдымен әмиянның қолтаңбасын тексеріңіз. Содан кейін сеанстың алдын ала нұсқасындағы жеке кілтпен сеанс кілттерін қалпына келтіріп, хабарларды күйі сақталатын сеанс арқылы шифрлаңыз:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## Басқару, бағдарламалық қамтамасыз ету орындалу ортасы және әкімші бетті беттері {#governance-runtime-and-admin-surfaces}
+## Басқару, орындау ортасы және әкімші интерфейстері {#governance-runtime-and-admin-surfaces}
 
-Басқару оқу жазбалары есептік жазба арқылы расталған. [Ортақ баптау](#shared-setup) нөмірінен рұқсат қағидаты мен кілт жұбын пайдаланып, әрбір көмекші шақыруды Taira-нің нақты бастама-шығарылған `NetworkId` деректеріне байлаңыз:
+Басқару деректерін оқу аккаунт ретінде аутентификацияланады. [Ортақ баптау](#shared-setup) бөліміндегі уәкілетті аккаунт пен кілттер жұбын пайдаланып, әр көмекші функция шақыруын Taira желісінің генезистен алынған нақты `NetworkId` мәніне байлаңыз:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1252,7 +1395,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-Оператор оқулары үшін бөлек клиент жасаңыз. Рұқсат етілген оператор кілтін бағдарламалық орындау ортасына жүктеп, оны Taira-нің дәл `NetworkId` мәніне байлаңыз; тасымалдаушы токендер мен `x-api-token` осы қолтаңбаны алмастырмайды:
+Оператор оқулары үшін бөлек клиент жасаңыз. Рұқсат тізіміндегі оператор кілтін жұмыс кезінде жүктеп, оны Taira желісінің нақты `NetworkId` мәніне байлаңыз; bearer токендері мен `x-api-token` бұл қолтаңбаны алмастырмайды:
 
 ```python
 import os
@@ -1271,9 +1414,19 @@ operator_client = create_torii_client(
 )
 ```
 
-Уақытты-арттыру бағыттары - оператор растамасымен нұсқаулық құрастырушылар. Сәтті ұсыну, іске қосу немесе болдырмау жауабы `tx_instructions` қайтарылады; бұл жаңартуды жүзеге асырмайды. Сол топтаманы әдеттегі қол қойылған транзакция және басқару жолы арқылы жіберіңіз. Қосылған Python әдістері `propose_runtime_upgrade`, `activate_runtime_upgrade`, және `cancel_runtime_upgrade` қазіргі уақытта клиенттің `OperatorSigningContext` пайдалану орнына қарапайым сұраулар жасайды, сондықтан бұл оқулық оларды жұмыс істейтін оператор ағыны ретінде көрсетпейді.
+Орындау ортасын жаңарту маршруттары оператор клиентін пайдаланады. Олар өзгерістер жинағын жоспарлайтын немесе одан бас тартатын басқару ұсынысының нобайын жасайды, ал тізбекте ештеңе өзгертпейді:
 
-## Күйі, Келісім және Желілік Телеметрия {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` және `cancel_runtime_upgrade_typed(change_set_id)` ұсыныс нұсқауын `tx_instructions` ішінде қайтарады. Оны кәдімгі қол қойылған транзакция және басқару жолымен жіберіңіз. Валидатор операторы `attest_runtime_upgrade_typed(change_set_id)` әдісін шақырып, түйіннің өз шығарылымы бұл өзгерісті қолдайтыны туралы қол қойылған мәлімдемесін ала алады.
+
+## Мәртебе, консенсус және желі телеметриясы {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1282,8 +1435,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1298,33 +1450,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID, және Kaigi Көмекшілер {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS, UAID және Kaigi көмекші функциялары {#sorafs-uaid-and-kaigi-helpers}
 
-Аталған көмекшілер мақсатты түйін сәйкес Nexus/SORA API соңғы нүктелерді көрсеткен кезде қолжетімді. Бос тізімдерді жарамды жауап ретінде қарастырыңыз: қоғамдық Taira үлгі техникалық манифест немесе UAID үшін деректерсіз маршрут қосылған болуы мүмкін.
+Бұл көмекші функциялар нысаналы түйін тиісті Nexus/SORA соңғы нүктелерін ұсынғанда қолжетімді. Бос тізімдерді жарамды жауап деп санаңыз: жалпыға ашық Taira желісінде маршрут қосулы болса да, үлгі манифест немесе UAID үшін дерек болмауы мүмкін.
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC және GPU Көмекшілер {#norito-rpc-and-gpu-helpers}
+## Norito RPC және GPU көмекші функциялары {#norito-rpc-and-gpu-helpers}
 
-`NoritoRpcClient` пайдаланыңыз, егер сізде уже Norito байт болса және бинарлық Torii API нүктесін шақыру қажет болса. Мысал алдыңғы транзакция шаблонынан қол қойылған деректер контейнерін талап етеді:
+Қолыңызда Norito байттары дайын болып, екілік Torii соңғы нүктесін шақыру қажет болса, `NoritoRpcClient` клиентін пайдаланыңыз. Мысалға алдыңғы транзакция үлгісінен алынған, қол қойылған конверт қажет:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1338,7 +1489,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA көмекшілері сервер қолжетімсіз болған жағдайда `None` қайтарады, сондықтан қосымшалар скалярлық іске асыруларға орала алады:
+Бэкенд қолжетімсіз болса, CUDA көмекші функциялары `None` қайтарады, сондықтан қолданбалар скалярлық іске асырылымдарға ауыса алады:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1351,21 +1502,24 @@ if cuda_available():
 
 ## Ағымдағы қамту {#current-coverage}
 
-Python SDK қазірдің өзінде келесі үшін көмекшілерді қамтиды:
+Python SDK құрамында мыналарға арналған көмекші функциялар бар:
 
-- Torii жіберу, мәртебе, сұрау және әкімшілік ағындар
-- ортақ ISI және доменге тән кеңейтімдер үшін терілген нұсқаулық жасаушылар
-- транзакция жобалары, техникалық манифесттер, қол қою және қол қойылған транзакция деректер контейнерінің жұмыс ағымдары
-- тірі оқиға ағындары және терілген сүзгілер; аяқталған блок ағындары толық тарихты қамтамасыз етеді
-- жалпы Кagemusha дайындыққа қол жеткізу және Torii жазылым көмекшілері; типтелген толықтыру және өтеу құрастырушылары көрсетілмейді
-- шот мекенжайы, барлық-алгоритмдік қол қою көмекшілері, мультихэш айналымдары, SM2, GOST, ML-DSA, BLS, және құпия кілтпен жұмыс істеу
-- URIs, сеанстар, кадрлар, шифрлау көмекшілері және тіркеу әкімшісімен қосылыңыз
-- басқару, бағдарламалық қамтамасыз етуді іске асыру ортасының жаңартуы, Sumeragi, node-admin, SoraFS, UAID және Kaigi API соңғы нүкте бағдарламалық адаптерлері, онда түйін осы мүмкіндіктерді көрсетеді
+- Torii арқылы жіберу, мәртебе, сұрау және әкімшілік жұмыс процестері
+- жиі қолданылатын ISI және салаға тән кеңейтімдерге арналған типтелген нұсқау құрастырғыштары
+- транзакция нобайлары, манифесттер, қол қою және қол қойылған транзакция конверттерінің жұмыс процестері
+- нақты уақыттағы оқиға ағындары және типтелген сүзгілер; толық тарихты бекітілген блоктар ағындары береді
+- жазылымдарды оқу және қол қойылмаған жазылым нобайлары
+- құпия және типтелген Kaigi қоңырауларының құрастырушылары; [Kaigi](/kk/guide/tutorials/kaigi.md) бөлімін қараңыз
+- аккаунт мекенжайының және барлық алгоритммен қол қоюдың көмекші функциялары, multihash мәнін екі бағытта түрлендіру, SM2, GOST, ML-DSA, BLS және құпия кілттермен жұмыс
+- Connect URI, сеанстар, кадрлар, шифрлаудың көмекші функциялары және тізбені әкімшілендіру
+- түйін осы мүмкіндіктерді ұсынғанда басқару, орындау ортасын жаңарту, Sumeragi, түйінді әкімшілендіру, SoraFS, UAID және Kaigi соңғы нүктелерінің орамалары
 
-## Ағысты сілтемелер {#upstream-references}
+Онда Kagemusha офлайн қолма-қол ақша әмияны, маркетплейс немесе анонимді эскроу құрастырушылары, сондай-ақ Ed25519 кілтінен басқа кілтпен комиссияны алдын ала есептеп, қол қоятын көмекші функция жоқ.
+
+## Бастапқы жоба сілтемелері {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-Ол файлдар бекітілген жұмыс аймағы нұсқасындағы Python бетінің шынайы деректерінің қайнар көзі болып табылады.
+Бұл файлдар — бекітілген жұмыс кеңістігі ревизиясындағы Python интерфейсінің негізгі дереккөзі.

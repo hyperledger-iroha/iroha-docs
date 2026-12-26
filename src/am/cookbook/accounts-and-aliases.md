@@ -1,49 +1,44 @@
 ---
 translation_locale: am
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# መለያዎች እና ተለዋጭ ስሞች {#accounts-and-aliases}
+# መለያዎችና ተለዋጭ ስሞች {#accounts-and-aliases}
 
 ## ውጤት {#outcome}
 
-ጎራ በሌለው ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መለያ መታወቂያዎች እና እንደ `treasury@payments.universal` ባሉ ሰዎች ሊነበቡ ከሚችሉ ተለዋጭ ስሞች ጋር ደህንነቱ በተጠበቀ ሁኔታ ይስሩ። የ Taira መለያዎችን ይመረምራሉ፣ የራስዎን ነጠላ ፕሮቶኮል-መደበኛ መታወቂያ ያገኛሉ እና የማስተላለፊያ አውድ ከማንነት ጋር ግራ ሳያደርጉ ተለዋጭ ስሞችን ይፈታሉ።
+ጎራ የሌላቸውን መደበኛ የI105 መለያ ID እና እንደ `treasury@payments.universal` ያሉ ለሰው ለማንበብ የሚቀሉ፣ ለየብቻ የሚያያዙ ተለዋጭ ስሞችን በጥንቃቄ ይጠቀሙ። የTaira መለያዎችን ይመረምራሉ፣ የራስዎን መደበኛ ID ያመነጫሉ፣ ተለዋጭ ስሞች የሚወክሏቸውንም መለያዎች ያገኛሉ። በአካባቢ አውታረ መረብ ላይ ደግሞ ሁለተኛ መለያ ይመዘግባሉ፣ ለራስዎም መለያ ተለዋጭ ስም ይሰጣሉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ፣ እና የአሁኑ `iroha` CLI።
-- A `taira.client.toml` ከ [ይገናኙ Taira](./connect-to-taira.md) የራስዎን መለያ ሲመረምሩ.
-- መለያ-ተኮር ንባብ ስኬታማ ይሆናል ከመጠባበቁ በፊት በ Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ወይም በአውታረ መረቡ በሚተዳደረው የመሳፈሪያ መንገድ የቀረበ መለያ።
+- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ የወጣ ስሪትና የአሁኑ `iroha` CLI።
+- የራስዎን መለያ ሲመረምሩ በ[ከTaira ጋር መገናኘት](./connect-to-taira.md) የተዘጋጀው `taira.client.toml`።
+- ስለ አንድ መለያ የሚያቀርቡት የንባብ ጥያቄ እንዲሳካ መለያው አስቀድሞ በTaira የሙከራ ቶከን ማከፋፈያ ወይም በመረቡ አስተዳደር በተወሰነው የመቀበያ ሂደት የተዘጋጀ መሆን አለበት።
+- ወደ መዝገቡ ለመጻፍ በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተዘጋጀው የአካባቢ አውታረ መረብና የ`kagami` እና `musubi` ሁለትዮሽ ፋይሎች።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. በ Taira ላይ ነጠላ ፕሮቶኮል-መደበኛ መለያዎችን ይፈትሹ {#_1-inspect-canonical-accounts-on-taira}
+### 1. በTaira ላይ መደበኛ መለያዎችን ይመርምሩ {#_1-inspect-canonical-accounts-on-taira}
 
-ይፋዊ መለያ ዝርዝር ሁልጊዜ ነጠላ ፕሮቶኮል-መደበኛ I105 መታወቂያዎችን ይመልሳል። ዋና ተለዋጭ ስም አማራጭ ነው እና ለብቻው ሪፖርት ይደረጋል።
+ይፋዊው የመለያዎች ዝርዝር ሁልጊዜ መደበኛ I105 ID ይመልሳል። ተለዋጭ ስሞች አማራጭ ናቸው። በ`select` ይጠይቋቸው፦
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-ከ`.id` የመጣ መታወቂያ ለጥብቅ የመለያ መስኮች የሚሰራ ነው። ጎራ በእሱ ላይ አያያይዙት። ከ`.primary_alias` የመጣ ተለዋጭ ስም ለተጠቃሚው የሚመለከት የመፈለጊያ ቁልፍ እንጂ ሌላ ነጠላ ፕሮቶኮል-መደበኛ ማንነት አይደለም።
+ከ`.id` የተገኘ ID ጥብቅ መስፈርት ላላቸው የመለያ መስኮች ይሠራል። መጨረሻው ላይ ጎራ አይጨምሩ። ተለዋጭ ስም ተጠቃሚው መለያውን የሚፈልግበት ቁልፍ እንጂ ሌላ መደበኛ ማንነት አይደለም።
 
-### 2. የእርስዎን Taira I105 መታወቂያ ያግኙ እና መደበኛ ያድርጉት {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. የእርስዎን የTaira I105 ID ያመንጩና ወደ መደበኛ ቅርጽ ይቀይሩ {#_2-derive-and-normalize-your-taira-i105-id}
 
-ከአካባቢው ውቅር ውስጥ የህዝብ ቁልፍን ብቻ ያንብቡ። ተመሳሳዩ የህዝብ ቁልፍ ለተለያዩ የህዝብ blockchain አውታረ መረብ መገለጫዎች በተለየ መንገድ የተቀመጠ ነው፣ ስለዚህ `taira`ን በግልፅ ይምረጡ።
+ከአካባቢው ውቅር ይፋዊ ቁልፉን ብቻ ያንብቡ። አንድ ይፋዊ ቁልፍ እንደ ይፋዊ መረቡ መገለጫ በተለያየ መንገድ ኮድ ስለሚደረግ `taira`ን በግልጽ ይምረጡ።
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-የተለመደው እሴት ከ `TAIRA_ACCOUNT_ID` ጋር ተመሳሳይ መሆን አለበት። በ TOML ፋይል ውስጥ ያለው የ`[account].domain` መቼት `wonderland.universal` ሊሆን ይችላል፣ ነገር ግን ያ እሴት በማዘዋወር እና ተለዋጭ ስም አውድ ላይ ብቻ ተጽዕኖ ያሳድራል።
+ወደ ወጥ ቅርጽ የተቀየረው እሴት ከ`TAIRA_ACCOUNT_ID` ጋር ፍጹም ተመሳሳይ ሊሆን ይገባል። ID የይፋዊ ቁልፉ የምስጠራ ማሰሪያ እሴት ነው። መለያውን ይለያል፣ ቁልፉን ግን አይገልጥም።
 
-### 3. መለያውን እና ንብረቶቹን ያንብቡ {#_3-read-the-account-and-its-assets}
+### 3. መለያውንና ንብረቶቹን ያንብቡ {#_3-read-the-account-and-its-assets}
 
-መለያው ከቀረበ በኋላ በቀጥታ ይጠይቁት እና የታሰረ የንብረት ገጽ ይዘርዝሩ። URL - በመንገድ ላይ ከመጠቀምዎ በፊት የ I105 እሴቱን ኮድ ያድርጉ።
+መለያው ከተዘጋጀ በኋላ በቀጥታ ስለ መለያው የንባብ ጥያቄ ያቅርቡና የውጤት ብዛቱ በተገደበ አንድ ገጽ ላይ ንብረቶቹን ይዘርዝሩ። የI105 እሴቱን በዱካ ውስጥ ከመጠቀምዎ በፊት ወደ URL ኮድ ይቀይሩት።
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. ከመለያው ጋር የተሳሰሩ ተለዋጭ ስሞችን ይፈልጉ {#_4-look-up-aliases-bound-to-the-account}
+በመጨረሻው ገጽ ላይ `next_cursor` እሴቱ `null` ነው። በሌሎች ገጾች የተመለሰውን እሴት እንደ `cursor` መልሰው ያስተላልፉ።
 
-የተገላቢጦሽ ፈቺው አንድ ትክክለኛ ነጠላ ፕሮቶኮል-መደበኛ መለያ መታወቂያ ይቀበላል። የህዝብ ዳታ ቦታ ረድፎች ያለ ጥያቄ-ፊርማ ራስጌዎች ሊነበቡ ይችላሉ; የተከለከሉ የውሂብ ቦታዎች የተፈቀደ የተፈረመ ጥያቄ ያስፈልጋቸዋል።
+### 4. ከመለያው ጋር የተያያዙ ተለዋጭ ስሞችን ይፈልጉ {#_4-look-up-aliases-bound-to-the-account}
+
+ተገላቢጦሽ ስም ፈቺው ተለዋጭ ስም ለመፈለግ አንድ ትክክለኛ መደበኛ የመለያ ID ይቀበላል። በይፋዊ የውሂብ ቦታዎች ያሉ ረድፎችን የጥያቄ ፊርማ ራስጌዎች ሳያክሉ ማንበብ ይቻላል። መዳረሻቸው ለተገደበ የውሂብ ቦታዎች ግን ፈቃድ ያለውና የተፈረመ ጥያቄ ያስፈልጋል።
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` ልክ ነው መለያ ተለዋጭ ስም አያስፈልገውም። አስገዳጅ ሲኖር ትክክለኛውን ሙሉ ብቁ ተለዋጭ ስሙን ይፍቱ እና የተመለሰውን የመለያ መታወቂያ ያወዳድሩ
+`total: 0` ትክክለኛ ውጤት ነው። መለያው ተለዋጭ ስም እንዲኖረው አያስፈልግም። ተለዋጭ ስም ከመለያው ጋር ተያይዞ ከሆነ ትክክለኛውን ሙሉ ተለዋጭ ስም ተጠቅመው መለያውን ይፈልጉና የተመለሰውን የመለያ ID ያነጻጽሩ፦
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning የፍቃድ ወሰን
+### 5. በአካባቢ አውታረ መረብ ላይ መለያ ይመዝግቡ {#_5-register-an-account-on-a-local-network}
 
-የ Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ለይገባኛል ጥያቄ አቅራቢው መለያው ገንዘብ ሊሰጥ ይችላል፣ ነገር ግን ያ አጠቃላይ የመለያ-ምዝገባ ወይም ተለዋጭ ስም አስተዳደር ስልጣን አይሰጥም። ሌላ መለያ መመዝገብ በነቃ አረጋጋጩ ስር `CanRegisterAccount` ያስፈልገዋል። የመለያ ተለዋጭ ስሞች በመደበኛነት ንቁ SNS የሊዝ ውል እና ተገቢውን ተለዋጭ ስም ፈቃዶች ያስፈልጋቸዋል። የሚተዳደረውን የመሳፈሪያ/ተለዋጭ ስም እቅድ አውጪን ይጠቀሙ ወይም በተፈጠረው የአካባቢ አውታረ መረብ ላይ ምዝገባን ይለማመዱ።
-
-:::
-
-በአካባቢያዊ አውታረመረብ ላይ፣ አንዴ ደህንነቱ የተጠበቀ የምስጠራ ፊርማ-ቁልፍ አቅርቦት እርምጃ አዲስ ነጠላ ፕሮቶኮል-ስታንዳርድ `NEW_ACCOUNT_ID` ወደ ውጭ ከላከ፣ የመመዝገቢያ ገጽታ -
+Kagami አዲስ ቁልፎች ያሏቸው የደንበኛ ውቅሮችን መፍጠር ይችላል። ይህ ትእዛዝ ለ`alice` በ`./localnet/clients/alice.toml` ውስጥ አንድ ውቅር ይፈጥራል። ውጤቱ የሚቀመጥበት ማውጫ አዲስ ወይም ባዶ መሆን ስላለበት በኋላ ተጨማሪ ውቅሮች ሲፈጥሩ ሌላ `--out-dir` ይጠቀሙ፦
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-ተዛማጅ የግል ቁልፍን ከሰነዱ ወይም ከመተግበሪያ ማከማቻ ውጭ ያፍጠሩ እና ያከማቹ። የመቆጣጠሪያ ቁልፉ የተጣለውን መታወቂያ መመዝገብ ጥቅም ላይ ሊውል የማይችል መለያ ይፈጥራል።
+`753` የተፈጠረው የአካባቢ አውታረ መረብ የአድራሻ ቅድመ ቅጥያ ነው። የግል ቁልፉ የተጣለ ID ቢመዘግቡ ጥቅም ላይ ሊውል የማይችል መለያ ይፈጠራል። ስለዚህ `alice.toml` በአካባቢዎ ካሉት ሌሎች ቁልፎች ጋር ያስቀምጡ።
 
-## አረጋግጥ {#verify}
+### 6. በአካባቢ አውታረ መረብ ላይ ተለዋጭ ስም ያያይዙ {#_6-bind-an-alias-on-a-local-network}
 
-የማዋቀሪያው የህዝብ ቁልፍ፣ I105 ኢንኮዲንግ እና ተለዋጭ ስም ማሰር ሁሉም በአንድ ነጠላ ፕሮቶኮል-መደበኛ መለያ መታወቂያ ላይ እንደሚሰበሰቡ ያረጋግጡ።
+ተለዋጭ ስም እንደ ጎራ በኪራይ የሚያዝ ስም ነው። መጀመሪያ ስሙን የሚይዝ ጎራ ያግኙ፦
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+ከዚያ ለደንበኛው መለያ `treasury@docs.universal` የሚለውን ተለዋጭ ስም ይግለጹ። የዋጋ ግምት መቆጣጠሪያው ከፍተኛውን ኪራይ ይወስናል፣ የሚቀበሉትንም የዋጋ ፖሊሲ በስም ይለያል፦
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` የመለያ ተለዋጭ ስም የዋጋ ፖሊሲ ID ነው። ለውጡን ያቅዱ፣ የተገመተውን ኪራይ ይመልከቱና ዕቅዱን በአንድ ደቂቃ ውስጥ ይተግብሩ፦
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+በተለዋጭ ስሙ የተገኘው `account_id` የ`OWNER` እሴት ነው።
+
+::: warning የፈቃድ ወሰን
+
+የTaira የሙከራ ቶከን ማከፋፈያ የጠያቂውን መለያ ሊፈጥርለት ይችላል። ይህ ግን መለያዎችን የመመዝገብ ወይም ተለዋጭ ስሞችን የማስተዳደር አጠቃላይ ሥልጣን አይሰጥም። ሌላ መለያ ለመመዝገብ `CanRegisterAccount` ሊያስፈልግ ይችላል። ለተለዋጭ ስምም የጸና የኪራይ ውልና በጎራው ወይም በውሂብ ቦታው ላይ ሥልጣን ያስፈልጋል።
+
+:::
+
+## ማረጋገጥ {#verify}
+
+በውቅሩ ውስጥ ያለው ይፋዊ ቁልፍ፣ የI105 ኮድ አደራረግና የተለዋጭ ስሙ ትስስር ሁሉም አንድ መደበኛ የመለያ ID እንደሚሰጡ ያረጋግጡ፦
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-ነጠላ ፕሮቶኮል-መደበኛ መለያ መታወቂያዎችን ያከማቹ። ለፊርማዎች፣ ፈቃዶች እና የግብይት መመሪያዎች ነጠላ ፕሮቶኮል-መደበኛ መታወቂያዎችን ይጠቀሙ። በመተግበሪያው ወሰን ላይ ተለዋጭ ስም ይፍቱ። ለቀዶ ጥገናው ጥቅም ላይ የዋለውን ነጠላ ፕሮቶኮል-መደበኛ መለያ መታወቂያ ያቆዩ።
+መደበኛ የመለያ ID ያስቀምጡ። ለፊርማዎች፣ ለፈቃዶችና ለግብይት ትእዛዞች መደበኛ ID ይጠቀሙ። በመተግበሪያው ወሰን ላይ ተለዋጭ ስሙ የሚያመለክተውን መለያ ይፈልጉ። ለክዋኔው የተጠቀሙበትን መደበኛ የመለያ ID ያቆዩ።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- የመተንተን ወይም ቅድመ ቅጥያ ስህተት ብዙውን ጊዜ አድራሻ ለተለየ የአውታረ መረብ መገለጫ ተቀምጧል ማለት ነው። በ`--profile taira` መደበኛ ያድርጉ እና አለመመጣጠን ውድቅ ያድርጉ።
-- ከገንዘብ አገልግሎቱ `202` በኋላ የመለያ `404` ምላሽ በስርጭት መዘግየት ሊከሰት ይችላል። የመጻፍ ክዋኔ ከመላክዎ በፊት መለያውን ወይም የተሞላውን ንብረት በየጊዜው ይጠይቁ።
-- `total: 0` ከተገላቢጦሽ ፈቺ ማለት ምንም የሚታይ ተለዋጭ ስም አልታሰረም ማለት ነው; የመለያ ፍለጋ አለመሳካት አይደለም።.
-- `401` ወይም `403` ከተለዋጭ ስም መንገድ የተገደበ የውሂብ ቦታ ወይም በቂ ያልሆነ ትክክለኛ የመፍታት ፍቃድ ያሳያል። ሰፊ ቅድመ ቅጥያ ፍለጋን እንደ ተተኪ አማራጭ አይጠቀሙ።
-- ሊነበብ የሚችል `name@domain.dataspace` እሴት በሁሉም ቦታ ተቀባይነት የለውም ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መታወቂያ ያስፈልጋል። መጀመሪያ ይፍቱት.
-- የአካባቢ መለያ ምዝገባ ከተሳካ ነገር ግን Taira ውድቅ ካደረገ ልዩነቱ ፍቃድ ነው። `CanRegisterAccount` ያግኙ; ማረጋገጫን ለማለፍ የመለያ መታወቂያውን አይቀይሩ።
+- የትንተና ወይም የቅድመ ቅጥያ ስህተት ብዙውን ጊዜ አድራሻው ለሌላ የመረብ መገለጫ ኮድ እንደተደረገ ያሳያል። በ`--profile taira` ወደ ወጥ ቅርጽ ይቀይሩትና የማይዛመዱትን ውድቅ ያድርጉ።
+- ለመለያ `404` ከተመለሰ መለያው ገና አልተፈጠረም ማለት ነው። የመጻፍ ጥያቄ ከመላክዎ በፊት ከማከፋፈያው ገንዘብ የመጠየቅ ሂደቱን ያጠናቅቁ።
+- ተገላቢጦሽ ስም ፈቺው `total: 0` ከመለሰ ከመለያው ጋር የተያያዘ ለእርስዎ የሚታይ ተለዋጭ ስም የለም ማለት ነው። የመለያው ፍለጋ አልተሳካም ማለት አይደለም።
+- የተለዋጭ ስም መስመር `401` ወይም `403` ከመለሰ የውሂብ ቦታው መዳረሻ እንደተገደበ ወይም በትክክለኛው ሙሉ ስም መለያውን ለማግኘት በቂ ፈቃድ እንደሌለዎት ያሳያል። በስም መነሻ ፊደላት የሚደረግ ሰፊ ፍለጋን እንደ መጠባበቂያ አማራጭ አይጠቀሙ።
+- ሰው በቀላሉ ሊያነበው የሚችለው `name@domain.dataspace` የሚል እሴት መደበኛ I105 ID በሚያስፈልግባቸው አንዳንድ ቦታዎች ተቀባይነት የለውም። መጀመሪያ ስሙ የሚያመለክተውን መለያ ያግኙ።
+- በአካባቢ መረብ ላይ የመለያ ምዝገባው ተሳክቶ Taira ግን ውድቅ ካደረገው ልዩነቱ በፈቃድ አሰጣጥ ላይ ነው። `CanRegisterAccount` ፈቃድ ያግኙ። የትክክለኛነት ፍተሻውን ለማለፍ የመለያውን ID አይቀይሩ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [ነጠላ ፕሮቶኮል-መደበኛ የመለያ አድራሻ ትግበራ በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ መለያ እና ተለዋጭ ስም Torii ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው መደበኛ የመለያ አድራሻ አተገባበር](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የመለያና የተለዋጭ ስም የTorii ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [መለያዎች](/am/blockchain/accounts.md)
-- [የውሂብ-ሞዴል ተለዋጭ ስሞች](/am/blockchain/data-model.md#aliases)
-- [ስምምነቶችን መሰየም](/am/reference/naming.md)
-- [የፍቃድ ምልክቶች](/am/reference/permissions.md)
+- [በውሂብ ሞዴሉ ውስጥ ያሉ ተለዋጭ ስሞች](/am/blockchain/data-model.md#aliases)
+- [የስያሜ ደንቦች](/am/reference/naming.md)
+- [የፈቃድ ቶከኖች](/am/reference/permissions.md)

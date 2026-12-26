@@ -1,53 +1,69 @@
 ---
 translation_locale: az
 translation_source: /blockchain/accounts.md
-translation_source_hash: 015a85d81c44b7ef7f13cdafb2ed8e493ef512b94dc500939655c70285eac3bd
+translation_source_hash: 69b907f86a37311116f259ff4f3309fce4729a5e5d3e4bae8d2fac1c4ce7226c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Hesablar {#accounts}
 
-Hesab, əməliyyatları imzalaya bilən və blokçeyn reyestrindəki vəziyyətə sahib ola bilən səlahiyyət sahibidir. Mövcud Iroha 3 məlumat modelində `AccountId` kanonikdir və domen daşımır: o, hesab nəzarətçisindən törədilir və [I105](/az/reference/i105.md) kimi kanonik kodlanır. İnsan tərəfindən oxuna bilən domen və məlumat məkanı konteksti ayrıca hesab ləqəbi bağlamalarına aiddir.
+Hesab tranzaksiyaları imzalaya və reyestrdəki vəziyyətə sahib ola bilən səlahiyyətli subyektdir. `AccountId` kanonikdir və tərkibində domen yoxdur: o, hesabın kontrollerindən törədilir və [I105](/az/reference/i105.md) kimi kanonik şəkildə kodlaşdırılır. İnsanın oxuya bildiyi domen və məlumat məkanı konteksti ayrıca hesab ləqəbi bağlamalarına aiddir.
 
 ## Struktur {#structure}
 
-Qeydiyyatdan keçmiş `Account` aşağıdakıları ehtiva edir:
+Qeydiyyatdan keçmiş `Account` obyektinin tərkibi belədir:
 
-- `id`: tək protokol-standart `AccountId`
-- `metadata`: ixtiyari hesab metadatası
-- `label`: isteğe bağlı sabit ləqəb
-- `uaid`: Nexus axınları tərəfindən istifadə edilən seçimli Universal Hesab ID-si
-- `opaque_ids`: hesabın UAID ilə bağlı şəffaf olmayan identifikatorlar
+- `id`: kanonik `AccountId`
+- `metadata`: hesabın ixtiyari metaməlumatı
+- `label`: istəyə bağlı sabit ləqəb
+- `uaid`: Nexus axınlarının istifadə etdiyi, istəyə bağlı universal hesab ID-si
+- `opaque_ids`: hesabın UAID-inə bağlanmış qeyri-şəffaf identifikatorlar
 
-Hesab yaratmaq üçün istifadə olunan əməliyyat yükü `NewAccount` şəklindədir. O, qeydiyyatdan keçmiş hesab tərəfindən istifadə olunan eyni şəxsiyyət, metaveri, etiket, UAID və qeyri-şəffaf ID sahələrini daşıyır.
+Hesab yaratmaq üçün istifadə olunan tranzaksiya məzmunu `NewAccount` strukturudur. O, qeydiyyatdan keçmiş hesabın istifadə etdiyi eyni kimlik, metaməlumat, etiket, UAID və qeyri-şəffaf ID sahələrini, həmçinin istəyə bağlı `controller` sahəsini daşıyır.
 
 `uaid` kanonik `AccountId`-ni tamamlayır, onu əvəz etmir. Nexus xidmətlərində məlumat məkanları arasında sabit istifadəçi və ya təşkilat identifikatoru, məxfiliyi qoruyan qeydiyyat və ya xidmət imkanlarının axtarışı tələb olunduqda ondan istifadə edin. İcra mühiti UAID ilə hesab arasında bir-bir uyğunluqlu indeks saxlayır, qeyri-şəffaf identifikatorların UAID vasitəsilə qoşulmasını tələb edir və təkrarlanan və ya toqquşan qeyri-şəffaf identifikatorları rədd edir. Nexus xidmət səviyyəsi axını üçün [FHE və UAID](/az/blockchain/sora-nexus-services.md#fhe-and-uaid) bölməsinə baxın.
 
-## Hesab nəzarətçiləri {#account-controllers}
+## Hesab kontrollerləri {#account-controllers}
 
-Kontroller hesabın hərəkətləri necə təsdiqləyəcəyini müəyyən edir. Əsas müştəri axını Ed25519 açar cütündən istifadə edir, lakin məlumat modeli həmçinin çox imzalı siyasət kontrollerləri kimi daha zəngin kontrollerləri də dəstəkləyir.
+Kontroller hesabın əməliyyatlara necə icazə verdiyini müəyyən edir. Onun iki növü var:
 
-Müştəri konfiqurasiyası imzalama səlahiyyətini şəbəkə yoldaşı konfiqurasiyasından ayrıca saxlayır:
+| Kontroller | Necə imzalayır |
+| --- | --- |
+| Tək açar | Hesabın adından bir açar cütü imzalayır. Standart müştəri konfiqurasiyası Ed25519 istifadə edir. |
+| Çoximzalı | Bir neçə açar imzalayır. Hər açarın çəkisi var və tranzaksiyaya çəkilərinin cəmi həddə çatan imzalar lazımdır. |
+
+Hesab ID-si kontrollerin kommitmentidir: açarı və ya siyasəti müəyyən edən, lakin açıqlamayan sabit uzunluqlu dəyərdir. Tək açarlı hesabın açarını şəbəkə hesab ilk dəfə imzalayanda qeydə alır. Çoximzalı hesab qeydiyyat zamanı öz siyasətini göstərməlidir. Bax: [Çoximzalı hesablar](/az/cookbook/multisig.md).
+
+Müştəri konfiqurasiyası imzalayan səlahiyyətli hesabı qovşaq konfiqurasiyasından ayrı saxlayır:
 
 ```toml
 [account]
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = { digest_function = "ed25519", payload = "..." }
+private_key = "802620..."
 ```
 
-Cari açar formatları üçün [müştəri konfiqurasiyası](/az/guide/configure/client-configuration.md) və [açarin yaradılması](/az/guide/security/generating-cryptographic-keys.md)-ə baxın.
+Açar formatları üçün [müştəri konfiqurasiyası](/az/guide/configure/client-configuration.md) və [açarların yaradılması](/az/guide/security/generating-cryptographic-keys.md) səhifələrinə baxın.
 
-## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
+Hesab necə idarə olunduğunu da dəyişə bilər:
 
-İctimai Taira testnet-dən bir neçə tək protokol-standart hesab ID-lərini siyahıya alın:
+- `AddSignatory`, `RemoveSignatory` və `SetAccountQuorum` çoximzalı siyasəti dəyişir. Onları hesabın özü imzalayır.
+- `SetAccountRecoveryPolicy` ləqəbi olan hesab üçün qəyyumları təyin edir. Sahib açarı itirsə, kifayət qədər qəyyum yeni açara razılıq verə bilər. Dəyişiklik gözləmə müddətindən sonra qüvvəyə minir və bu müddətdə hesab onu ləğv edə bilər.
+- `SetAccountSigningKeyV1` API sorğularını imzalayan, lakin heç vaxt tranzaksiyaları imzalamayan ikinci açar əlavə edir. Şəbəkə əvvəlcə bu funksiyanı aktivləşdirməlidir.
+
+Bax: [təlimatlar üzrə istinad](/az/reference/instructions.md#accounts-and-aliases).
+
+## Taira-da sınayın {#try-it-on-taira}
+
+İctimai Taira test şəbəkəsindən bir neçə kanonik hesab ID-sinin siyahısını alın:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/accounts?limit=5' \
   | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
 ```
 
-Hesab aktivlərini yoxlamaq üçün, ilk texniki çağırışdan bir hesab ID-sini kopyalayın və yolu daxil etməzdən əvvəl onu URL-kodlayın. Bu Python parçası siyahıda ilk olan hesab üçün bunu edir:
+Hesabın aktivlərini yoxlamaq üçün birinci çağırışın nəticəsindən hesab ID-sini kopyalayın və yola yazmazdan əvvəl onu URL üçün kodlaşdırın. Bu Python kod parçası siyahıdakı birinci hesab üçün bunu edir:
 
 ```bash
 python3 - <<'PY'
@@ -67,31 +83,44 @@ print(json.dumps({"account_id": account_id, "assets": assets["items"]}, indent=2
 PY
 ```
 
-Bunlar ictimai oxumalardır. Hesab yaratmaq və ya yeniləmək imzalanmış əməliyyatdır və [SORA Nexus Məlumat Məkanlarına qoşulun](/az/get-started/sora-nexus-dataspaces.md)-da təsvir olunan testnet tərəfindən maliyyələşdirilmiş Taira qurğusunu tələb edir.
+Bunlar açıq oxunuşlardır. Hesabın yaradılması və ya yenilənməsi imzalanmış tranzaksiyadır və [SORA Nexus məlumat məkanlarına qoşulma](/az/get-started/sora-nexus-dataspaces.md) səhifəsində təsvir edilən, balansı faucet xidməti ilə doldurulmuş Taira quruluşunu tələb edir.
 
 ## Qeydiyyat və icazələr {#registration-and-permissions}
 
-Hesablar ümumi ilə qeydiyyatdan keçirilir və qeydə alınmır [`Register` və `Unregister`](/az/blockchain/instructions.md#un-register) təlimatlar. Aktiv proqram təminatının icra mühiti yoxlayıcısı qərar verir hesabları kim yarada bilər və hansı icazə tokenləri və ya rollar tələb olunur.
+Hesablar ümumi [`Register` və `Unregister`](/az/blockchain/instructions.md#un-register) təlimatları ilə qeydiyyatdan keçirilir və qeydiyyatdan çıxarılır. Standart olaraq qeydiyyatdan keçmiş istənilən hesab başqa hesabı qeydiyyatdan keçirə bilər.
 
-Qeydiyyatdan sonra hesab edə bilər:
+Hesabı yalnız onun özü və ya onun üçün `CanUnregisterAccount` icazəsi olan hesab qeydiyyatdan çıxara bilər. Hesab öz silinməsinin komissiyasını ödəyə bilməz, çünki silinmə komissiyanı ödəyən balansı da aparır. Komissiya sponsorundan istifadə edin və ya `CanUnregisterAccount` icazəsini başqa hesaba verin ki, təlimatı o göndərsin.
 
-- əməliyyatları imzalamaq
-- aktivləri saxlamaq
-- öz domenlər
-- rol və icazə tokenlərini almaq
-- metadataları saxlamaq
-- bu xüsusiyyətlər aktiv olduqda alias, rekey, bərpa və Nexus kimlik axınlarında iştirak edin
+Hesab ilk dəfə aktiv və ya NFT aldıqda da Iroha onu yarada bilər. Bunu `iroha:default_account_admission_policy` zəncir parametri idarə edir:
 
-## Şəxsiyyət problemlərinin aradan qaldırılması {#troubleshooting-identity-issues}
+| Ayar | Mənası | Standart dəyər |
+| --- | --- | --- |
+| `mode` | `ImplicitReceive` hesabları ilk qəbulda yaradır. `ExplicitOnly` qeydiyyat tələb edir. | `ImplicitReceive` |
+| `max_implicit_creations_per_tx` | Bir tranzaksiyanın bu yolla yarada biləcəyi hesabların ən böyük sayı | 16 |
+| `max_implicit_creations_per_block` | Bir blokun bu yolla yarada biləcəyi hesabların ən böyük sayı | Limit yoxdur |
+| `implicit_creation_fee` | Bu yolla yaradılan hər hesab üçün komissiya | Yoxdur |
+| `min_initial_amounts` | Hər aktiv tərifi üçün ən kiçik ilk qəbul məbləği | Yoxdur |
+| `default_role_on_create` | Yeni hesabın aldığı rol | Yoxdur |
 
-Əgər əməliyyat gözlənilmədən rədd olunarsa, yoxlayın ki:
+Qeydiyyatdan sonra hesab bunları edə bilər:
 
-- müştərinin açıq açarı imzalamaq üçün istifadə olunan şəxsi açarla uyğundur
-- hesab blockchain başlanğıcında və ya yekunlaşdırılmış əməliyyatla qeydiyyatdan keçib
-- avtorizasiya prinsipi təlimatın tələb etdiyi icazələrə malikdir
-- sıx hesab sahələri tək protokol-standart I105 hesab ID-sindən istifadə edir, oxunaqlı adlar isə aktiv hesab-əlavə bağlaması vasitəsilə həll olunur
+- tranzaksiyaları imzalamaq
+- aktivləri və NFT saxlamaq
+- domenlərə, aktiv təriflərinə, triggerlərə və müqavilələrə sahib olmaq
+- rollar və icazə tokenləri almaq
+- metaməlumat saxlamaq
+- həmin imkanlar aktiv olduqda ləqəb, açarın dəyişdirilməsi, bərpa və Nexus kimlik axınlarında iştirak etmək
 
-Bax həmçinin:
+## Kimlik problemlərinin həlli {#troubleshooting-identity-issues}
+
+Tranzaksiya gözlənilmədən rədd edilirsə, bunları yoxlayın:
+
+- müştərinin açıq açarı imzalama üçün istifadə olunan şəxsi açara uyğundur
+- hesab mövcuddur: qeydiyyatdan keçib və ya aktiv alıb
+- səlahiyyətli hesabda təlimatın tələb etdiyi icazələr var
+- ciddi hesab sahələrində kanonik I105 hesab ID-si istifadə olunur, oxunaqlı adların hədəfi isə hesab ləqəbinin aktiv bağlaması ilə müəyyən edilir
+
+Həmçinin bax:
 
 - [İcazələr](/az/blockchain/permissions.md)
 - [Metaməlumat](/az/blockchain/metadata.md)

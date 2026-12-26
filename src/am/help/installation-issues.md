@@ -1,25 +1,23 @@
 ---
 translation_locale: am
 translation_source: /help/installation-issues.md
-translation_source_hash: 1a2519123edc5224e720e23ef3e2bc2a7b4dba38ef87af49216c31c054c85a2a
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra+codex
 ---
 
-# የመጫን ችግሮችን መላ መፈለግ {#troubleshooting-installation-issues}
-
-ይህ ክፍል ለ Iroha 3 ጭነት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+# የመጫን ችግሮችን መፍታት {#troubleshooting-installation-issues}
 
 ## ፈጣን ፍተሻዎች {#quick-checks}
 
-አብዛኛዎቹ የመጫኛ ውድቀቶች ከአራት ቦታዎች ከአንዱ ይመጣሉ -
+የመጫን ሂደቱ የማይሳካው ብዙውን ጊዜ ከሚከተሉት አራት ምክንያቶች በአንዱ ነው፦
 
-- በላይኛው የስራ ቦታ ከተሰካው ስሪት የቆየ Rust የመሳሪያ ሰንሰለት
-- `cargo` ወይም `rustc` ከ `rustup` የተለየ ጭነት መፍታት
-- እንደ C compiler፣ `pkg-config` ወይም CMake ያሉ የስርዓት ግንባታ መሳሪያዎች ይጎድላሉ
-- የምንጭ ክለሳዎችን ከቀየሩ በኋላ የቆዩ ቅንጥቦች ወይም የአካባቢ ግንባታ አርቲፋክቶች
+- የRust መሣሪያዎች ስብስብ ስሪት ለዋናው የኮድ ማከማቻ ከተወሰነው ስሪት የቆየ መሆን
+- `cargo` ወይም `rustc` ሲያስኪዱ ጥቅም ላይ የሚውለው ቅጂ `rustup` ከሚጠቀመው የተለየ መሆን
+- እንደ C ኮምፓይለር፣ `pkg-config` ወይም CMake ያሉ የግንባታ መሣሪያዎች በሥርዓቱ ላይ አለመኖር
+- የምንጭ ኮድ ክለሳን ከቀየሩ በኋላ ቀድሞ የተመነጩ የኮድ ቅንጫቢዎች ወይም በአካባቢዎ የተገነቡ ፋይሎች ሳይታደሱ መቅረት
 
-ከ Iroha ምንጭ-ኮድ የስራ ቅጂ፣ በሚከተሉት ይጀምሩ -
+በIroha ምንጭ ኮድ የሥራ ቅጂ ማውጫ ውስጥ በሚከተለው ይጀምሩ፦
 
 ```bash
 rustup show
@@ -28,130 +26,46 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` ካልተሳካ፣ `pnpm refresh:iroha --source /path/to/iroha` ከማስኬድዎ በፊት የአካባቢውን የመሳሪያ ሰንሰለት ያስተካክሉ፣ ምክንያቱም ማደሱ የአሁኑን የውሂብ-ሞዴል እቅድ ለማመንጨት Kagami ሊጠራ ይችላል።
+`cargo metadata` ስለ የሥራ ቦታው መረጃ በJSON ቅርጽ እንደሚመልስ ያረጋግጡ።
 
-## መላ መፈለግ Rust የመሳሪያ ሰንሰለት {#troubleshooting-rust-toolchain}
+## የRust መሣሪያዎች ስብስብ ችግሮችን መፍታት {#troubleshooting-rust-toolchain}
 
-አንዳንድ ጊዜ ነገሮች እንደታቀደው አይሄዱም። በተለይ ከጥቂት ጊዜ በፊት በስርዓትዎ ላይ `rust` ካለዎት ነገር ግን ካላሻሻሉ። ተመሳሳይ ችግር በ Python ውስጥ ሊከሰት ይችላል XKCD ምን ሊመስል እንደሚችል ታዋቂ ምሳሌ አለው -
+አንዳንዴ ነገሮች እንዳሰቡት አይሄዱም። በተለይ ከጥቂት ጊዜ በፊት `rust` በሥርዓትዎ ላይ ጭነው ሳያሻሽሉት ከቆዩ ይህ ሊያጋጥምዎት ይችላል። በPython ላይም ተመሳሳይ ችግር ሊከሰት ይችላል። ሁኔታው ምን ሊመስል እንደሚችል የሚያሳይ ታዋቂ የXKCD ምሳሌ እነሆ፦
 
 <div class="flex justify-center">
 
-![Python የአካባቢ መላ መፈለጊያ አስቂኝ](/img/install-troubles.png)
+![የPython አካባቢ ችግሮችን ስለመፍታት የሚያሳይ አስቂኝ ሥዕላዊ ታሪክ](/img/install-troubles.png)
 
 </div>
 
-### Rust ስሪትን ያረጋግጡ {#check-rust-version}
+### የRust ስሪትን መፈተሽ {#check-rust-version}
 
-ሁለቱንም እና የኛን ጤንነት ለመጠበቅ ሲባል፣ ትክክለኛው የ`cargo` ስሪት ከትክክለኛው የ`rustc` ስሪት ጋር የተጣመረ መሆኑን ያረጋግጡ። የአሁኑ የላይኛው ተፋሰስ የስራ ቦታ `rust-version = "1.92"` ያውጃል እና የመሳሪያ ሰንሰለት ቻናሉን በ `rust-toolchain.toml` ውስጥ ይሰካዋል። ስሪቶቹን ለማሳየት ያድርጉ
-
-```bash
-$ cargo -V
-$ cargo 1.93.1 (...)
-```
-
-እና ከዚያ
+በሥራ ቦታው `rust-toolchain.toml` ፋይል ውስጥ Rust 1.99.1 እንዲውል ተወስኗል። ይህን ስሪት ለመጫንና ለማረጋገጥ ከIroha ምንጭ ኮድ ማውጫ ውስጥ የሚከተሉትን ትእዛዞች ያስኪዱ።
 
 ```bash
-$ rustc --version
-$ rustc 1.93.1 (...)
+rustup toolchain install 1.99.1
+rustup show active-toolchain
+cargo +1.99.1 --version
+rustc +1.99.1 --version
 ```
 
-ከፍ ያሉ ስሪቶች ካሉዎት ደህና ነዎት። ዝቅተኛ ስሪቶች ካሉዎት እሱን ለማዘመን የሚከተለውን ትዕዛዝ ማሄድ ይችላሉ።
+ሌላ ስሪት ገቢር ከሆነ የ`RUSTUP_TOOLCHAIN` ዋጋን እና የ`rustup override list` ውጤትን ያረጋግጡ።
+
+## የPython መሣሪያዎች ስብስብ ችግሮችን መፍታት {#troubleshooting-python-toolchain}
+
+[የPython ደንበኛን ሲያዘጋጁ](/am/guide/tutorials/python.md) የPython Wheel ጥቅልን በpip ሲጭኑ እንደ `iroha_python-*.whl is not a supported wheel on this platform` ያለ ስህተት ሊያጋጥምዎት ይችላል።
+
+ይህ ስህተት የwheel ጥቅሉ ከሥርዓትዎ ጋር እንደማይጣጣም ወይም የpip ስሪቱ በጣም የቆየ በመሆኑ ጥቅሉን መለየት እንዳልቻለ ያሳያል። Python 3.10 ወይም ከዚያ በኋላ የወጣ ስሪት እንደተጫነና የwheel ጥቅሉ ለእርስዎ ሥርዓተ ክወናና የCPU ዓይነት እንደተገነባ ያረጋግጡ። የwheel ጥቅሉን ከሌላ ኮምፒውተር የቀዱት ከሆነ በዚህኛው ላይ እንደገና ይገንቡት።
+
+ሁለቱም ከተዛመዱ ገቢር በሆነው ምናባዊ አካባቢ ውስጥ `pip` ያዘምኑ።
 
 ```bash
-$ rustup toolchain update stable
+python -m pip install --upgrade pip
 ```
 
-### የመጫኛ ቦታን ያረጋግጡ {#check-installation-location}
-
-ዝቅተኛ የስሪት ቁጥሮችን ካገኙ እና የመሳሪያ ሰንሰለቱን ካዘመኑ እና ካልሰራ... የተለመደ ችግር ነው እንበል ግን የጋራ መፍትሄ የለውም።
-
-በመጀመሪያ ፣ ሊጠቀሙበት የሚፈልጉት ስሪት የት እንደተጫነ መወሰን አለብዎት -
+ችግሩ ከቀጠለ [ያግኙን](/am/help/) እና የትእዛዞቹን ውጤቶች ያሳውቁን።
 
 ```bash
-$ rustup which rustc
-$ rustup which cargo
-```
-
-የመሳሪያ ሰንሰለቶች የተጠቃሚ ጭነቶች ብዙውን ጊዜ በ `~/.rustup/toolchains/stable-*/bin/` ውስጥ ናቸው. ጉዳዩ ይህ ከሆነ, መሮጥ መቻል አለብዎት
-
-```bash
-$ rustup toolchain update stable
-```
-
-እና ያ ችግሮችዎን ማስተካከል አለበት.
-
-### ነባሪውን Rust ስሪት ያረጋግጡ {#check-the-default-rust-version}
-
-ሌላው አማራጭ የዘመነው `stable` የመሳሪያ ሰንሰለት እንዳለህ ነው፣ ነገር ግን እንደ ነባሪ አልተዋቀረም። አሂድ
-
-```bash
-$ rustup default stable
-```
-
-የ`nightly` ስሪት መጫን ወይም የተወሰነ Rust ስሪት ማቀናበር በኋላ ላይ ሳያዋቅር ይህንን ችግር ሊያስከትል ይችላል።
-
-### ሌሎች Rust ስሪቶች ካሉ ያረጋግጡ {#check-if-there-are-other-rust-versions}
-
-የመላ መፈለጊያ ጥንቸል ጉድጓድ በመቀጠል፣ የሼል ተለዋጭ ስሞች ሊኖረን ይችላል -
-
-```bash
-$ type rustc
-$ type cargo
-```
-
-እነዚህ `rustup which *` ሲያሄዱ ካዩት ቦታ ውጪ የሚያመለክቱ ከሆነ ችግር አለብዎት። እንደነዚህ ያሉ ተለዋጭ ስሞችን ማከል በቂ እንዳልሆነ ልብ ይበሉ -
-
-```bash
-$ alias rustc "~/.rustup/toolchains/stable-*/bin/rustc"
-$ alias cargo "~/.rustup/toolchains/stable-*/bin/cargo"
-```
-
-የሼል ተለዋጭ ስሞችዎን እንዴት ቢያዘጋጁ ውስጣዊ አመክንዮ አሁንም ሊሰበር ይችላል።
-
-በጣም ቀላሉ መፍትሔ እርስዎ የማይጠቀሙባቸውን ስሪቶች ማስወገድ ነው.
-
-ነገር ግን ሁሉንም የተጫኑትን እና ለእርስዎ የሚገኙትን የ rustup ስሪቶች መከታተልን ስለሚያካትት ከመናገር ይልቅ ቀላል ነው። ብዙውን ጊዜ ሁለት ብቻ አሉ - በዚህ አጋዥ ስልጠና መጀመሪያ ላይ ትዕዛዙን ሲያሄዱ የስርዓት ጥቅል አስተዳዳሪ ስሪት እና በቤትዎ አቃፊ ውስጥ ወደ መደበኛው ቦታ የተጫነው። ለቀድሞው፣ የእርስዎን (ሊኑክስ) ስርጭት መመሪያ (`apt remove rust`) ያማክሩ። ለኋለኛው ያሂዱ -
-
-```bash
-$ rustup toolchain list
-```
-
-እና ከዚያ፣ ለእያንዳንዱ `<toolchain>` (ያለ የማዕዘን ቅንፎች በእርግጥ)
-
-```bash
-$ rustup remove <toolchain>
-```
-
-የመሳሪያ ሰንሰለቶችን ካስወገዱ በኋላ ይህ ትዕዛዝ ያልተገኘ ስህተት ማሳየት አለበት -
-
-```bash
-$ cargo --help
-```
-
-ያ ስህተት ምንም ንቁ Rust የመሳሪያ ሰንሰለት እንደተጫነ ያረጋግጣል። ከዚያ አሂድ -
-
-```bash
-$ rustup toolchain install stable
-```
-
-## መላ መፈለግ Python የመሳሪያ ሰንሰለት {#troubleshooting-python-toolchain}
-
-በ[Python የደንበኛ ማዋቀር](/am/guide/tutorials/python.md) ጊዜ ፒፕን በመጠቀም የ Python ዊል ጥቅልን ሲጭኑ እንደ "iroha_python-*.whl በዚህ መድረክ ላይ የሚደገፍ ጎማ አይደለም" የሚል ስህተት ሊያጋጥምዎት ይችላል።
-
-ይህ ስህተት ፒፕ ጊዜው ያለፈበት ነው ማለት ነው, ስለዚህ ማዘመን ያስፈልግዎታል. በመጀመሪያ ደረጃ, የእርስዎን OS ለዝማኔዎች ለመፈተሽ እና የስርዓት ማሻሻያ እንዲያደርጉ ይመከራል.
-
-ይህ የማይሰራ ከሆነ ለተጠቃሚ ማውጫዎ `pip`ን ለማዘመን መሞከር ይችላሉ።
-
-`python -m pip install --upgrade pip`
-
-`pip` በቤትዎ ማውጫ ውስጥ መጫኑን ያረጋግጡ። ይህንን ለማድረግ `whereis pip`ን ያሂዱ እና `/home/username/.local/bin/pip` ከመንገዶቹ መካከል መሆኑን ያረጋግጡ። ካልሆነ፣ የሼልዎን `PATH` ተለዋዋጭ ያዘምኑ።
-
-ጉዳዩ ከቀጠለ፣ እባክዎን [ያነጋግሩን](/am/help/) እና ውጤቶቹን ሪፖርት ያድርጉ።
-
-```
 python --version
-python3 --version
-pip --version
-pip3 --version
+python -m pip --version
 ```

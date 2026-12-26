@@ -1,29 +1,31 @@
 ---
 translation_locale: he
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # מדריך {#guide}
 
-השתמש בחלק זה כאשר אתה בונה, מפעיל או משולב עם Iroha. תתחיל עם הדרגונים של SDK עבור לקוח ראשון, ואז לעבור למנהלים הטובים ביותר והמועדות של המפעיל לפני הפעלת נגד רשת משותפת.
+השתמשו במדור הזה כשאתם בונים או מפעילים את Iroha או משלבים אותה במערכות אחרות. התחילו במדריכים המעשיים ל-SDK כדי ליצור לקוח ראשון, ואז עברו לשיטות העבודה המומלצות ולחומרי העזר למפעילים לפני פריסה מול רשת משותפת.
 
-## סעיפים {#sections}
+[בנה אפליקציה](/he/guide/applications.md)
 
-|סעיף|השתמשו בו עבור |
+## חלקי המדריך {#sections}
+
+| מדור | מתי להשתמש בו |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| [SDK הדרכים](/he/guide/tutorials/) |הגדרת הלקוח הספציפית לשפה ודוגמת יישומים |
-| [שיטות הטובות ביותר ](/he/guide/best-practices/) |הוראות לייצור לפיתוח, הפעלת, פעילות, אבטחה ושחרור |
-| [תיקון וניהול](/he/guide/configure/overview.md) |קונפיגורציה מקומית של צמתים, הגנזיה, קונפיגרציה של לקוחות, מפתחות וניהול צמתים |
-| [ביטחון](/he/guide/security/) |ניהול מפתח, אבטחת מבצעים, VPNs, מעקב על הונאה והיגיינה של רשיונות |
-| [פעולות מתקדמות](/he/guide/advanced/metrics.md) |מדידות, בדיקות ביצועים, ניסויים כאוס, חיוב חם, ופעילות מתכת עירומה |
+| [מדריכים מעשיים ל-SDK](/he/guide/tutorials/) | הגדרת לקוח לפי שפה ויישומים לדוגמה |
+| [שיטות עבודה מומלצות](/he/guide/best-practices/) | הנחיות לסביבת ייצור לפיתוח, פריסה, תפעול, אבטחה וגרסאות |
+| [תצורה וניהול](/he/guide/configure/overview.md) | תצורת עמיתים מקומית, בלוק הבראשית, תצורת הלקוח, מפתחות וניהול עמיתים |
+| [אבטחה](/he/guide/security/) | טיפול במפתחות, אבטחה תפעולית, VPN, ניטור הונאות וניהול קפדני של הרשאות |
+| [תפעול מתקדם](/he/guide/advanced/metrics.md) | מדדים, בדיקות ביצועים, בדיקות כאוס, טעינה חמה והרצה ישירות על החומרה |
 
 ## מסלול מומלץ {#recommended-path}
 
-1. [להתקין Iroha 3](/he/get-started/install-iroha.md) ו [להתחיל רשת מקומית ](/he/get-started/launch-iroha.md).
-2. בחרו [SDK הדרכה ](/he/guide/tutorials/) ושלחו עסקאות קטנות.
-3. ביקורת [הפיתוח של היישום ](/he/guide/best-practices/application-development.md) ו[מודליזציה של נתונים ](/he/guide/best-practices/data-modeling.md) לפני עיצוב היישום API.
-4. שימוש [הפעלת רשת](/he/guide/best-practices/network-deployment.md), [פעולות](/he/guide/best-practices/operations.md), ו [אבטחה וגישה](/he/guide/best-practices/security-and-access.md) לפני הפעלה של רשת משותפת או ייצור.
-5. לעקוב אחרי [מוכן לשחרר](/he/guide/best-practices/release-readiness.md) בעת קידום מהפיתוח המקומי ל Taira, Minamoto, או פריסת חי אחרת.
+1. בצעו [התקנת Iroha 3](/he/get-started/install-iroha.md) ו[הפעלת רשת מקומית](/he/get-started/launch-iroha.md).
+2. בחרו [מדריך מעשי ל-SDK](/he/guide/tutorials/) ושלחו עסקה קטנה.
+3. קראו את [פיתוח יישומים](/he/guide/best-practices/application-development.md) ואת [מידול נתונים](/he/guide/best-practices/data-modeling.md) לפני שאתם מעצבים API ליישום.
+4. קראו את [פריסת רשת](/he/guide/best-practices/network-deployment.md), את [תפעול](/he/guide/best-practices/operations.md) ואת [אבטחה וגישה](/he/guide/best-practices/security-and-access.md) לפני שאתם מפעילים רשת משותפת או רשת בסביבת ייצור.
+5. פעלו לפי [מוכנות לשחרור גרסה](/he/guide/best-practices/release-readiness.md) כשאתם עוברים מפיתוח מקומי אל Taira, אל Minamoto או אל פריסה חיה אחרת.

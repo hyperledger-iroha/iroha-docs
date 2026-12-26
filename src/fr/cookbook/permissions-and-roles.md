@@ -1,91 +1,88 @@
 ---
 translation_locale: fr
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Autorisations et rôles {#permissions-and-roles}
+# Permissions et rôles {#permissions-and-roles}
 
 ## Résultat {#outcome}
 
-Créez un rôle qui accorde à un compte la permission de mettre à jour les métadonnées d'un compte spécifique, assignez-le à un délégué, prouvez l'écriture déléguée et montrez les instructions typées correspondantes Rust.
+Permettez à un second compte de mettre à jour les métadonnées de votre compte, et rien d’autre. Vous accorderez directement une permission à portée limitée, prouverez l’écriture déléguée, puis révoquerez cette permission. Vous placerez ensuite la même permission dans un rôle réutilisable.
 
 ## Prérequis {#prerequisites}
 
-- Un client financé Taira et des métadonnées de frais provenant de [Connectez-vous à Taira](./connect-to-taira.md).
-- `TARGET_ACCOUNT` et `DELEGATE_ACCOUNT` définis sur les identifiants de compte canoniques I105.
-- Le compte signataire doit être autorisé à gérer la permission et les rôles cibles. Sur Taira, il s'agit d'une opération administrative soumise à autorisation ; obtenez `CanManageRoles` et le principal d'autorisation nécessaire pour accorder la permission limitée, ou exécutez la recette sur un réseau local généré.
+- Un réseau local généré avec [Lancer Iroha](/fr/get-started/launch-iroha.md), son `./localnet/client.toml` et les binaires `iroha` et `kagami`.
+- `jq`.
+- Pour les étapes sur les rôles, un signataire qui détient `CanManageRoles`. La genèse accorde cette permission ; un réseau local généré ne comprend pas cet octroi. Voir [Configuration de la genèse](/fr/guide/configure/genesis.md).
+
+Le compte que vous partagez est le compte client du réseau. Créez le délégué et envoyez-lui des XOR pour les frais. Le transfert enregistre aussi le compte :
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
 
-Utilisez une deuxième configuration client pour le délégué lors de la validation de l'écriture :
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
 
-```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## Étapes {#steps}
 
-### 1. Enregistrer un rôle vide {#_1-register-an-empty-role}
+### 1. Accorder une permission limitée à un seul compte {#_1-grant-a-permission-scoped-to-one-account}
 
-Chaque commande CLI qui change l'état nomme explicitement le payeur des frais. Le fichier de métadonnées contient l'actif de frais Taira actuel dérivé de la réponse du service de financement du testnet.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. Ajouter une autorisation limitée au compte cible {#_2-add-a-permission-scoped-to-the-target-account}
-
-Les jetons de permission sont des objets typés JSON. Conservez le compte à l'intérieur de `payload` en tant qu'ID I105 ; un alias n'est pas valide dans ce champ strict.
+Les jetons de permission sont des objets JSON typés. Gardez le compte dans `payload` sous forme d’ID I105 ; un alias n’est pas valide dans ce champ strict.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. Assignez le rôle au délégué {#_3-assign-the-role-to-the-delegate}
+Un compte contrôle ses propres métadonnées ; il peut donc donner cette permission à un autre compte sans aucun administrateur.
+
+### 2. Utiliser la permission déléguée {#_2-exercise-the-delegated-permission}
+
+Utilisez le signataire et le solde de frais du délégué pour l’écriture. Les valeurs JSON sont lues sur l’entrée standard.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-Les rôles et leurs attributions n'expirent pas. Révoquez-les explicitement lorsque l'accès n'est plus nécessaire.
-
-### 4. Exercer l'autorisation déléguée {#_4-exercise-the-delegated-permission}
-
-Utilisez le signataire cryptographique et le solde des frais du délégué pour l'écriture. Les valeurs JSON sont lues à partir de l'entrée standard.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-Le même modèle est disponible pour les clients Rust. Ici, `client` signe en tant que `registrar_account`, ce qui devient le propriétaire initial du rôle tout comme dans le flux CLI. Les trois variables de compte sont déjà analysées en valeurs `AccountId` :
+### 3. Placer la permission dans un rôle {#_3-put-the-permission-in-a-role}
+
+Un rôle est un ensemble nommé de permissions. Utilisez-en un lorsque plusieurs comptes ont besoin du même accès. Le signataire doit avoir `CanManageRoles`. `ledger role register` crée un rôle vide et l’attribue au signataire ; les commandes suivantes ajoutent la permission et attribuent le rôle au délégué :
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Le même modèle est disponible pour les clients Rust. Ici, `client` est un `iroha::blocking::Client` qui signe en tant que `registrar_account`, lequel devient le propriétaire initial du rôle, comme dans la procédure avec la CLI. Les trois variables de compte sont des valeurs `AccountId` déjà analysées :
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## Vérifier {#verify}
+### 4. Révoquer l’accès {#_4-revoke-the-access}
 
-Listez les deux côtés de l'affectation, puis lisez la valeur exacte écrite par le délégué :
+Les permissions et les rôles n’expirent pas. Révoquez-les lorsque l’accès n’est plus nécessaire :
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Ignorez la seconde commande si vous n’avez pas créé le rôle.
+
+## Vérifier {#verify}
+
+Après l’étape 2, lisez la permission et la valeur exacte écrite par le délégué :
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-La liste des autorisations doit contenir `CanModifyAccountMetadata` limitée à `TARGET_ACCOUNT`, la liste des rôles du délégué doit contenir `ROLE_ID`, et la lecture des métadonnées doit renvoyer `"delegated"`.
+La liste des permissions doit contenir `CanModifyAccountMetadata` limitée à `TARGET_ACCOUNT`, et la lecture des métadonnées doit renvoyer `"delegated"`.
+
+Après l’étape 3, lisez les deux côtés de l’attribution :
+
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
+
+Après l’étape 4, répétez l’écriture de l’étape 2. Le réseau doit la rejeter.
 
 ## Dépannage {#troubleshooting}
 
-- `Not permitted` lors de l’enregistrement, de l’édition ou de l’attribution du rôle, le signataire cryptographique ne possède pas le principe d’autorisation Taira requis. Ne remplacez pas le jeton avec portée par un jeton global ; demandez la concession exacte ou utilisez LocalNet.
-- Une erreur d'analyse de charge utile signifie généralement que `account` a été placé à côté de `payload`, qu'un alias a été fourni à la place d'un ID I105, ou que la valeur JSON a été citée deux fois.
-- Un rejet de frais appartient au signataire cryptographique soumettant cette étape. Financez le gestionnaire et déléguez indépendamment et conservez les métadonnées des actifs de frais dérivés du robinet.
-- Un octroi de rôle réussi ne remplace pas la portée codée dans ses jetons. Ce rôle ne peut modifier que le compte nommé dans la charge utile de la permission.
-- Pour nettoyer, exécutez `ledger account role revoke`, puis `ledger role permission revoke`, et enfin `ledger role unregister` ; chacun est une écriture séparée et doit inclure `--fee-payer authority` et les métadonnées de frais.
+- `Can't register role` signifie que le signataire n’a pas `CanManageRoles`. Ne remplacez pas la permission à portée limitée par une permission plus large ; demandez l’octroi à l’opérateur du réseau.
+- Une erreur qui mentionne une permission au moment où vous l’accordez signifie que le signataire ne contrôle pas l’objet de sa charge utile. Seul le compte cible, ou un compte qui détient déjà la permission, peut la transmettre.
+- Une erreur d’analyse de la charge utile signifie généralement que `account` a été placé à côté de `payload`, qu’un alias a été fourni au lieu d’un ID I105 ou que la valeur JSON a été mise deux fois entre guillemets.
+- Un rejet lié aux frais concerne le signataire qui soumet cette étape. Approvisionnez séparément le gestionnaire et le délégué.
+- La lecture des rôles ou des permissions d’un autre compte exige `CanReadAccountData` pour ce compte ou `CanReadAllLedgerData`.
 
-## Source et documents connexes {#source-and-related-docs}
+## Sources et documentation connexe {#source-and-related-docs}
 
-- [Tester l'intégration des rôles au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [Tests d'intégration des permissions au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [Modèle de données de permission intégré au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
-- [Autorisations et rôles](/fr/blockchain/permissions.md)
-- [Référence du jeton d'autorisation](/fr/reference/permissions.md)
+- [Tests d’intégration des rôles au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [Tests d’intégration des permissions au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [Modèle de données des permissions intégrées au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
+- [Permissions et rôles](/fr/blockchain/permissions.md)
+- [Référence des jetons de permission](/fr/reference/permissions.md)
 - [Métadonnées](./metadata.md)

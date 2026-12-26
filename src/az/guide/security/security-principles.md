@@ -3,66 +3,66 @@ translation_locale: az
 translation_source: /guide/security/security-principles.md
 translation_source_hash: 20139011c663a0bca6f9e486ef81f698370c34f8f02319317805b0d1dfb049c7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Təhlükəsizlik Prinsipləri {#security-principles}
+# Təhlükəsizlik prinsipləri {#security-principles}
 
-Bir Iroha blokçeyn dəftəri imzalanmış təlimatları təsdiqləyir və icazələri tətbiq edir. Bu, şəxsi açarları, hostları, tətbiqləri, operator iş stansiyalarını və idarəetmə prosedurlarını qorumur. Yerləşdirmə bu sistemləri qorumağı təmin etməlidir.
+Iroha reyestri imzalanmış təlimatları yoxlayır və icazələri tətbiq edir. O, şəxsi açarları, serverləri, tətbiqləri, operatorların iş stansiyalarını və idarəetmə prosedurlarını qorumur. Bu sistemləri yerləşdirmənin özü qorumalıdır.
 
-Bu prinsipləri Iroha şəbəkəsini dizayn edərkən və işlədərkən istifadə edin.
+Iroha şəbəkəsini layihələndirərkən və istismar edərkən bu prinsiplərə əməl edin.
 
-## Avtorizasiya prinsipi kimi Təhlükəsizlik Sərhədini qəbul edin {#treat-authority-as-a-security-boundary}
+## Səlahiyyətə təhlükəsizlik sərhədi kimi yanaşın {#treat-authority-as-a-security-boundary}
 
-- Bir şəxsi və ya prosesi idarə edən şəxs, həmin açara təyin edilmiş səlahiyyət prinsipi ilə hərəkət edə bilər.
-- Hər mühit və əməliyyat roluna ayrı bir səlahiyyət prinsipi verin.
-- İstehsal açarlarını və bərpa açarlarını adi inkişaf və test giriş məlumatlarından ayrı saxlayın.
-- Hər bir avtorizasiya subyektinə kim sahib olduğunu, onun kriptoqrafik imzaçısının harada saxlanıldığını və onun necə dəyişdirilə və ya ləğv edilə biləcəyini qeyd edin.
+- Şəxsi açara nəzarət edən şəxs və ya proses həmin açara verilmiş səlahiyyətlə hərəkət edə bilər.
+- Hər mühitə və hər istismar roluna ayrıca səlahiyyətli hesab verin.
+- Real istismar açarlarını və bərpa açarlarını gündəlik inkişaf və test giriş məlumatlarından ayrı saxlayın.
+- Hər səlahiyyətli hesabın kimə məxsus olduğunu, onun imzalayanının harada saxlandığını və necə əvəz və ya ləğv edilə biləcəyini qeyd edin.
 
-Baxın [İctimai açar kriptoqrafiyası](./public-key-cryptography.md) və [Kriptoqrafik Açarların Saxlanması](./storing-cryptographic-keys.md).
+[Açıq açar kriptoqrafiyası](./public-key-cryptography.md) və [Kriptoqrafik açarların saxlanması](./storing-cryptographic-keys.md) səhifələrinə baxın.
 
-## Ən Aşağı İcazəni Tətbiq Et {#apply-least-privilege}
+## Ən az səlahiyyət prinsipini tətbiq edin {#apply-least-privilege}
 
-- Rol üçün tələb olunan yalnız Iroha icazələrini, host daxilolmasını və şəbəkə daxilolmasını verin.
-- Gündəlik əməliyyat imzalanmasını idarəetmə, yerləşdirmə və bərpa səlahiyyət prinsiplərindən ayırın.
-- Təsdiqçi üzvlüyünə, üstünlüklü icazələrə və ya yüksək dəyərli aktivlərə təsir göstərə biləcək dəyişikliklər üçün müstəqil təsdiq tələb edin.
-- Rol dəyişikliklərindən sonra girişləri yoxlayın və artıq lazım olmayan girişləri silin.
+- Rol üçün yalnız tələb olunan Iroha icazələrini, server girişini və şəbəkə girişini verin.
+- Gündəlik tranzaksiyaların imzalanmasını idarəetmə, yerləşdirmə və bərpa səlahiyyətlərindən ayırın.
+- Validatorların tərkibinə, imtiyazlı icazələrə və ya yüksək dəyərli aktivlərə təsir edə bilən dəyişikliklər üçün müstəqil razılıq tələb edin.
+- Rol dəyişikliklərindən sonra girişləri nəzərdən keçirin və artıq lazım olmayan girişi silin.
 
-## Mühafizə Qatlarından İstifadə Edin {#use-layers-of-protection}
+## Çoxqatlı müdafiədən istifadə edin {#use-layers-of-protection}
 
-- Kriptoqrafik imzalayanları, tətbiqləri, əməliyyat sistemlərini, şəbəkələri və fiziki girişi qoruyun. Yalnız bir nəzarətə etibar etməyin.
-- Yalnız yerləşdirmə üçün tələb olunan Torii, şəbəkə həmkarı, monitorinq və tətbiqetmə marşrutlarını aşkar edin.
-- İdarəetmə girişləri və həssas məlumatlar üçün autentifikasiya edilmiş və şifrələnmiş kanallardan istifadə edin.
-- Sistemləri yenilənmiş saxlayın və yerləşdirmənin istifadə etmədiyi xidmətləri deaktiv edin.
-- Sirləri mənbə idarəetməsindən, əmrlər sətirindən, qeydlərdən, biletlərdən, söhbətdən və açıq sənədləşdirmədən uzaq saxlayın.
+- İmzalayanları, tətbiqləri, əməliyyat sistemlərini, şəbəkələri və fiziki girişi qoruyun. Tək bir nəzarət vasitəsinə güvənməyin.
+- Yalnız yerləşdirmənin tələb etdiyi Torii, qovşaq, monitorinq və tətbiq marşrutlarını açın.
+- İnzibati giriş və həssas məlumatlar üçün autentifikasiya olunmuş və şifrələnmiş kanallardan istifadə edin.
+- Sistemlərin təhlükəsizlik yeniləmələrini vaxtında quraşdırın və yerləşdirmənin istifadə etmədiyi xidmətləri söndürün.
+- Məxfi dəyərləri versiya nəzarətində, əmr sətirlərində, loqlarda, dəstək müraciətlərində, söhbətlərdə və hamıya açıq sənədlərdə saxlamayın.
 
-## Yerləşdirmələri Baxışa Uyğun Etmək {#make-deployments-reviewable}
+## Yerləşdirmələri yoxlanıla bilən edin {#make-deployments-reviewable}
 
-- Gizli olmayan konfiqurasiya və yerləşdirmə avtomatlaşdırmasını versiya nəzarətində saxlayın.
-- Ikili fayllar, konfiqurasiya, blokçeyn başlanğıc materialı, doğrulayıcı üzvlüyü, icazələr və ictimai marşrutlarda edilən dəyişiklikləri nəzərdən keçirin.
-- Yayımlama sənədlərini yerləşdirmədən əvvəl yoxlayın. Təsdiqlənmiş versiyaları və kriptoqrafik qarışıqları qeyd edin.
-- İstehsalatda işləyəcək dəqiq ikili və konfiqurasiya birləşməsini sınaqdan keçirin.
-- Şəbəkənin deterministik davranışını qoruyun. Avadanlıq sürətləndirilməsi şəbəkə həmkarı-ə görünən nəticələri dəyişməməlidir.
+- Məxfi olmayan konfiqurasiyanı və yerləşdirmə avtomatlaşdırmasını versiya nəzarətində saxlayın.
+- İcra fayllarında, konfiqurasiyada, genezis materialında, validatorların tərkibində, icazələrdə və açıq marşrutlarda edilən dəyişiklikləri nəzərdən keçirin.
+- Buraxılış artefaktlarını yerləşdirmədən əvvəl yoxlayın. Təsdiqlənmiş versiyaları və heşləri qeyd edin.
+- İcra faylı ilə konfiqurasiyanın real istismarda işləyəcək dəqiq kombinasiyasını sınaqdan keçirin.
+- Şəbəkənin deterministik davranışını qoruyun. Aparat sürətləndirməsi qovşaqların gördüyü nəticələri dəyişməməlidir.
 
-## Sübutları izləyin və qoruyun {#monitor-and-preserve-evidence}
+## Monitorinq aparın və dəlilləri qoruyun {#monitor-and-preserve-evidence}
 
-- Şəbəkə həmkarlarının sağlamlığını, konsensus irəliləyişini, icazə dəyişikliklərini, üstünlüklü təlimatları, autentifikasiya uğursuzluqlarını və gözlənilməz konfiqurasiya dəyişikliklərini izləyin.
-- Əhəmiyyətli xəbərdarlıqları təsirlənmiş hostdan asılı olmayan bir sistemə göndərin.
-- Əlaqəli qeydləri, blokçeyn dəftər referanslarını, konfiqurasiya zaman nöqtəsi məlumat baxışlarını və əməliyyat kriptoqrafik xəşlərini etibarlı zaman möhürü ilə qoruyun.
-- Əskik müşahidə məlumatlarını araşdırma tələb edən əməliyyat problemi kimi qəbul edin.
+- Qovşaqların sağlamlığını, konsensusun irəliləyişini, icazə dəyişikliklərini, imtiyazlı təlimatları, autentifikasiya uğursuzluqlarını və gözlənilməz konfiqurasiya dəyişikliklərini izləyin.
+- Vacib xəbərdarlıqları təsirə məruz qalan serverdən asılı olmayan sistemə göndərin.
+- Müvafiq loqları, reyestrə istinadları, konfiqurasiyanın anlıq görüntülərini və tranzaksiya heşlərini etibarlı vaxt nişanları ilə saxlayın.
+- Monitorinq məlumatlarının çatışmamasına araşdırma tələb edən istismar problemi kimi yanaşın.
 
-## Başlatmadan əvvəl bərpa olun {#prepare-recovery-before-launch}
+## Bərpa planını işə salmazdan əvvəl hazırlayın {#prepare-recovery-before-launch}
 
-- Hadisəni kim elan edə biləcəyini və bərpa tədbirlərini kim təsdiqləyə biləcəyini müəyyən edin.
-- Ehtiyat nüsxə, bərpa, açarın dəyişdirilməsi, icazənin ləğvi və şəbəkə tərəsi bərpa prosedurlarını sınaqdan keçirin.
-- Hadisə zamanı etibarlı buraxılış artefaktlarını, konfiqurasiyanı, blokçeyn genesis qeydlərini və inventarları əlçatan saxlayın.
-- Əvvəlcə oxumaları və monitorinqi bərpa edin. Yalnız bərpa olunmuş şəbəkə və asılı tətbiqlər yoxlamalarını keçdikdən sonra yazıları bərpa edin.
-- Hər bir hadisəni nəzərdən keçirin və nəzarətləri, avtomatlaşdırmanı və məşqləri yeniləyin.
+- İnsidenti kimin elan edə biləcəyini və bərpa əməliyyatlarına kimin razılıq verə biləcəyini müəyyən edin.
+- Ehtiyat nüsxənin çıxarılması, ondan bərpa, açarın əvəz edilməsi, icazənin geri alınması və qovşağın bərpası prosedurlarını sınaqdan keçirin.
+- İnsident zamanı etibarlı buraxılış artefaktlarını, konfiqurasiyanı, genezis qeydlərini və inventar siyahılarını əlçatan saxlayın.
+- Əvvəlcə oxumaları və monitorinqi bərpa edin. Yazmaları yalnız bərpa olunmuş şəbəkə və ondan asılı tətbiqlər yoxlamalardan keçdikdən sonra davam etdirin.
+- Hər insidenti təhlil edin, nəzarət vasitələrini, avtomatlaşdırmanı və təlimləri yeniləyin.
 
 ::: warning
 
-Blokçeyn dəftəri əməliyyatları geri qaytarıla bilməz ola bilər. Bərpa və ya idarəetmə əməliyyatını təqdim etməzdən əvvəl əvvəlcədən yoxlanılmış prosedurlardan və tələb olunan təsdiqlərdən istifadə edin.
+Reyestrdəki əməliyyatlar geri dönməz ola bilər. Bərpa və ya idarəetmə tranzaksiyasını göndərməzdən əvvəl qabaqcadan nəzərdən keçirilmiş prosedurlardan istifadə edin və tələb olunan razılıqları alın.
 
 :::
 
-[Əməliyyat Təhlükəsizliyi](./operational-security.md) və [Buraxılış Hazırlığı](../best-practices/release-readiness.md) ilə davam edin.
+[İstismar təhlükəsizliyi](./operational-security.md) və [Buraxılışa hazırlıq](../best-practices/release-readiness.md) səhifələri ilə davam edin.

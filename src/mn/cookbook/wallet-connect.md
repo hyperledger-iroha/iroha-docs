@@ -1,217 +1,199 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Wallet Connect: Хөрөнгийн шилжүүлгийг зөвшөөрөх {#wallet-connect-approve-an-asset-transfer}
 
 ## Үр дүн {#outcome}
 
-Браузерт Iroha Connect сессийг үүсгэж, нэг I105 түрийвчийн таних тэмдэгтэд зориулсан криптографын баталгааг ав, тэр түрийвчээс Torii-ийн яг үнэн хөрөнгийг шилжүүлэх үүсгэсэн эхлэлийн бүтэц дээр гарын үсэг зуруулахыг хүс, тусад нь гарын үсгийг илгээж, Applied эцсийн баталгааг хүлээ.
+Iroha Connect нь аппликейшн хэтэвчийн түлхүүрийг хэзээ ч эзэмшилгүйгээр хэтэвчээс гарын үсэг хүсэх боломж олгодог. Node.js-ээс Connect сесс нээж, хэтэвч холбож, нэг XOR шилжүүлэгт гарын үсэг зурахыг хүсээд, гарын үсэгтэй гүйлгээг илгээж, Applied эцэслэлтийг хүлээнэ үү. Дараа нь ижил дарааллыг хөтчийн хуудас болон түүний сервер хооронд хуваана.
 
-## Өмнөх шаардлагууд {#prerequisites}
+Аппликейшн ба хэтэвч Torii-оор дамжуулан төгсгөл хооронд шифрлэсэн фрейм солилцоно. Torii фреймүүдийг дамжуулдаг боловч гүйлгээ эсвэл гарын үсгийг уншиж чадахгүй.
 
-- `@iroha/iroha-js` ба HTTPS ашигласан вэб хөтчийн аппликейшн.
-- Iroha Connect v1-ийг хэрэгжүүлсэн, ганц түлхүүртэй Ed25519 I105 дансыг удирддаг түрийвч.
-- Одоогийн Taira гинжийн ID ба гинжийн ялгагч, түрийвчний бүртгүүлсэн жижиг үсгийн Ed25519 олон нийтийн түлхүүрийн hex, өмчлөж болох шилжүүлж болох хөрөнгөнд болон нэг протоколын стандарт I105 чиглэл.
-- Одоогийн Taira тестнет санхүүжүүлэх үйлчилгээний хариултаар буруу өгсөн төлбөрийн хөрөнгийн ID. Жишээ нь амьд төлбөрийн үнэ цэнийг энэ ID-д харьцуулах бөгөөд ямар ч хуулбарласан хөрөнгийн толь бичгийг оруулахгүй.
-- Сонгогдсон Torii дээр Connect идэвхжсэн байх ёстой. QR эсвэл гүн холбоосыг үзүүлэхээс өмнө шалгана уу:
+<FlowScene name="walletConnect">
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+1. Аппликейшн Torii дээр сесс нээж, холбоос эсвэл QR код харуулна.
+2. Хэтэвч холбоосыг нээж, сессэд нэгдэнэ.
+3. Аппликейшн гүйлгээг шифрлэсэн мессежээр илгээнэ.
+4. Хэтэвч гүйлгээг харуулж, хэрэглэгч зөвшөөрнө. Түлхүүр хэтэвчээс хэзээ ч гарахгүй.
+5. Гарын үсэг аппликейшн руу буцаж ирнэ.
+6. Аппликейшн гарын үсгийг шалгаж, гүйлгээг илгээнэ.
 
-Хэрэв Taira Connect-ийг идэвхгүй гэж мэдээлж эсвэл `404`/`503` буцаавал, Connect идэвхтэй үүсгэсэн локал сүлжээг ашиглана уу. Ердийн хөрөнгийн шилжүүлэг нь мөн түр шилжүүлж болох хэмжээ болон шимтгэлийн үлдэлттэй байхыг түрийвчид шаардана.
+</FlowScene>
 
-## Алхамууд {#steps}
+## Урьдчилсан шаардлага {#prerequisites}
 
-### 1. Нэг хэтэвчийн эхлүүлэх удирдлагыг ханга {#_1-provide-one-wallet-launch-control}
+- [Iroha-г эхлүүлэх](/mn/get-started/launch-iroha.md) хуудсаар үүсгэсэн, `./localnet/client.toml`-той, Torii нь `http://127.0.0.1:8080` дээр ажилладаг дотоод сүлжээ. Connect анхдагчаар идэвхтэй (`connect.enabled`).
+- Node.js 24 болон нэйтив хосттойгоо дотооддоо бүтээсэн `@iroha/iroha-js` багц. [JavaScript SDK-г эх кодоос бүтээх тохиргоо](/mn/guide/tutorials/javascript.md#build-from-source)-г дагана уу.
+- Жишээ хэтэвчийг ажиллуулахад Iroha-ийн эх кодын хуулбар ба Rust хэрэгслийн багц.
+- `iroha` ба `kagami` программууд.
 
-Доорх JavaScript нь энэ элементийг програмын хуудсан дээр хүлээж байна:
+## Алхмууд {#steps}
 
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
+### 1. Аппликейшнийг бичих {#_1-write-the-application}
 
-Өөр төхөөрөмжийн түрийвчэнд QR код болгон ижил URI-ийг дүрслэн гарга. URI нь түрийвчтэй хамааралтай дамжуулах токенийг хадгалдаг тул үүнийг аналитик, бүртгэл, илгээсэн холбоос, алдааны тайланд бүү оруул.
-
-### 2. Бий болгох, батлах, гарын үсэг зурах, болон илгээх {#_2-create-approve-sign-and-submit}
-
-Энэ хөтчийн модуль таны програмын төлөвөөс тодорхой утгуудыг хүлээн авдаг. Эхний `POST /v1/assets/transfer` гарын үсгийн талбаруудыг орхиж, төлбөрийн үнийн үнэлгээ бүхий хувилбарлагдсан гүйлгээ эхлүүлэгч бүтэцийг буцаадаг. Хоёр дахь нь зөвхөн түрийвчийн олон нийтийн түлхүүр болон салангид гарын үсгийг ижил шилжүүлгийн хүсэлтэнд нэмдэг.
+`NexusAppClient` сесс, гүйлгээ, илгээлтийг хариуцна. Үүнийг `wallet-transfer.mjs` нэрээр хадгална уу:
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` зөвшөөрөлтөд гарын үсэг зурсан түлхүүр зөвшөөрөгдсөн дансыг удирддаг эсэхийг шалгана. `transferWithWallet` гүйлгээг бүтээж, хэтэвч рүү илгээж, буцаж ирсэн гарын үсгийг шалгаж, илгээгээд, `Applied` болтол хүлээнэ.
+
+`chargeLimits` нь хэтэвчийн төлөхийг зөвшөөрсөн дээд дүн юм. Хязгаар гарын үсэгтэй гүйлгээний нэг хэсэг болно. Iroha зөвхөн бодит хураамжийг суутгах бөгөөд хураамж хязгаараас их бол гүйлгээнээс татгалзана.
+
+### 2. Сессийг эхлүүлэх {#_2-start-the-session}
+
+Шилжүүлгийг хүлээн авах данс үүсгэнэ үү:
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+Хувьсагчдыг тохируулж, аппликейшнийг эхлүүлнэ үү:
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+Скрипт `iroha://connect` URI хэвлээд хүлээнэ. Бодит аппликейшн энэ URI-г QR код хэлбэрээр, хэтэвч нэг төхөөрөмж дээр байвал холбоос хэлбэрээр харуулна. URI нь хэтэвчийн дамжуулалтын токеныг агуулдаг тул түүнийг аналитик, лог, referrer, гэмтлийн тайланд бүү оруул. Идэвхгүй сессийн хугацаа таван минутын дараа дуусна.
+
+### 3. Жишээ хэтэвчээр зөвшөөрөх {#_3-approve-with-the-example-wallet}
+
+Iroha-ийн эх кодод командын мөрийн жижиг хэтэвч багтсан. Энэ нь хүсэлт бүрийг асуулгүйгээр зөвшөөрдөг тул зөвхөн дотоод сүлжээнд ашиглана уу.
+
+Хоёр дахь терминалд Iroha-ийн эх кодын хуулбар руу орно уу. `LOCALNET`-ийг үүсгэсэн сүлжээний үнэмлэхүй зам, `WALLET_URI`-г хэвлэгдсэн URI болгож тохируулна уу:
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+Хэтэвч гүйлгээний агуулгыг декодолж, хэшид нь сүлжээний клиентийн дансаар гарын үсэг зурна. Дараа нь аппликейшн гүйлгээний хэш болон `Applied`-ийг хэвлэнэ. Татгалзах тохиолдлыг харахын тулд шинэ сесс эхлүүлж, `--action reject`-ийг дамжуулна уу. `kagami keys`-д шинэ хавтас хэрэгтэй тул дараагийн ажиллуулалтад түүнийг алгасна уу.
+
+Хоёр дахь түлхүүр нь дансны гинжээс гадуурх гарын үсгийн түлхүүр юм. Хэтэвч түүнийг `sign_raw` хүсэлтэд ашигладаг бөгөөд гүйлгээнд хэзээ ч ашигладаггүй тул аппликейшн түүхий хүсэлтээр гүйлгээний гарын үсэг авах боломжгүй. Энэ жор түүхий хүсэлт илгээдэггүй ч жишээ хэтэвчид энэ хувьсагч шаардлагатай.
+
+### 4. Хөтчийн хуудаснаас холбох {#_4-pair-from-a-browser-page}
+
+Хөтөч Connect сессийг эзэмшиж чаддаг боловч хөрөнгийн шилжүүлэг бүтээж чадахгүй: дансны ID-г декодлоход нэйтив хост хэрэгтэй. Гүйлгээг сервер дээрээ байлгаж, хуудсыг хэтэвчтэй холбуулна уу:
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-Программын санах ойд `token_app`, `token_management`, болон `token_relay`-г хадгал. Зөвхөн түрийвч нээх URI/токен түрийвч рүү шилжинэ. Холболтын зөвшөөрлийг акаунтын таних хаяг гарын үсэг зурсан; зөвшөөрөлд буй X25519 `walletPublicKey` нь түр зуурын дамжуулах түлхүүр бөгөөд акаунтын Ed25519 гарын үсгийн түлхүүр биш.
+`networkId` нь `NetworkId`, `launchLink` нь хуудасны холбоос элемент бөгөөд `prepare` ба `submit` өөрийн серверийн хоёр төгсгөлийн цэгийг дуудна. `prepare` агуулгыг `Uint8Array` хэлбэрээр буцаана. Сервер дээр 1-р алхмын `client`-ийг ашиглана уу:
 
-### 3. Түрийвчинд хэрэгжүүлэлтийн үед Rust хүрээний төрлийг ашигла {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust протоколын интерфэйс зөвхөн түргэн авахыг хүссэн гүйлгээг хэтэвч тайлсан, түүний яг зорилгыг харуулсан, бодлогыг хэрэгжүүлсэн, зөвшөөрөгдсөн дансны түлхүүрээр гарын үсэг зурсан тохиолдолд гарын үсгийг битүүмжилж чадна. Энэ туслах баталгаажсан гарын үсгийг хүлээж авдаг; үүнийг үүсгэхгүй:
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes`-ийг хуудас руу илгээж, ноорогийг сервер дээр үлдээнэ үү. `finalizeAndSubmit` дансыг удирддаггүй түлхүүр болон агуулгатай таарахгүй гарын үсгээс татгалзана.
+
+Хуудас болон Torii хоёулаа HTTPS ашиглах ёстой бөгөөд Torii `torii.cors.enabled = true`-той байж, хуудасны эх үүсвэрийг (origin) `torii.cors.allowed_origins`-д жагсаасан байх ёстой. Эх кодын модонд холбох товч, харилцах цонхны бэлэн багц [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md) мөн бий.
+
+### 5. Rust фреймийн төрлүүдийг хэтэвчийн хэрэгжүүлэлтэд ашиглах {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+Rust протоколын интерфейс нь хэтэвч хүссэн гүйлгээг декодолж, яг ямар үйлдэл болохыг нь харуулж, бодлогыг хэрэглэж, зөвшөөрөгдсөн дансны түлхүүрээр гарын үсэг зурсны дараа л гарын үсгийг битүүмжилж чадна. Энэ туслах функц тэр шалгасан гарын үсгийг хүлээн авдаг; өөрөө зохиож гаргадаггүй:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-Агуулагчийн `connect_app` ба `connect_wallet` жишээнүүд нь протоколын туршилтын материалууд юм: тэд тодорхой тээвэрлэлийн түлхүүр ашигладаг, гаралтад токен ил болгодог, мөн түргэн хэрэгцээний хөрөнгийн материал нь хуурамч гарын үсэг буцаадаг. Зөвхөн фреймүүдийг судлахад ашиглаж, Taira түргэн хэрэгцээний хөрөнгийн хэрэгжүүлэлт болгон ашиглахаас зайлсхий.
+`connect_app` ба `connect_wallet` жишээ тал бүрийн фреймийн бүрэн дарааллыг харуулна. Тэдгээр нь протоколын дэлгэрэнгүйг хэвлэх бөгөөд хэрэглэгчээс асуудаггүй. Иймээс фреймүүдийг судлах, дотооддоо туршихад ашиглана уу; нийтийн сүлжээний хэтэвч болгож хэзээ ч бүү ашигла.
 
-## Баталгаажуулах {#verify}
+## Шалгах {#verify}
 
-Буцааж авсан криптографийн хэшийг хадгалж, очих газрын дараахь төлөвийг олон нийтийн эзэмшигчдийн API эцсийн цэгээр баталгаажуулна уу:
+Гүйлгээг хэвлэгдсэн хэшээр хайж, дараа нь хүлээн авагчийн үлдэгдлийг уншина уу:
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-Баталгаажуулалт нь зөвхөн JavaScript зөөгч нь илгээсэн гүйлгээний криптографийн хашийг `Applied`-д ажиглаж, зориулалтын хадгалалт нь шилжүүлгийг тусгаж байхад амжилттай болдог. Зөвхөн HTTP хүлээн зөвшөөрөх эсвэл түрийвчний баталгаажуулалт нь блокчейн дэвтэрийн эцсийн шийдэл биш юм.
+Аппликейшн илгээсэн хэшийг `Applied` гэж мэдээлж, хүлээн авагчийн үлдэгдэлд шилжүүлэг орсон үед л шалгалт амжилттай болно. Хэтэвчийн зөвшөөрөл эсвэл HTTP хүлээн авалт дангаараа бүртгэлийн эцэслэлт биш.
 
-## Алдааг олох болон засах {#troubleshooting}
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-- `404`, `503`, эсвэл `enabled: false` нь Холболтын статус хэвтэж байгааг илтгэж байгаа бөгөөд энэ тохиолдолд тухайн нод дээр ямар ч дамжуулах сесс үүсгэж чадахгүй гэсэн үг юм. Идэвхжсэн localnet рүү шилжиж, үүнийг өөрөө app эсвэл management токен дамжуулах замаар нөхөж болохгүй.
-- `USER_DENIED` нь түрийвчийн шийдвэр юм. Үүнийг давтагдсан баталгаажуулах мэдэгдлүүдийг нээхийн оронд хэрэглэгчийн эцсийн үр дүн болгон хадгал.
-- Зөвшөөрөл ба дансны нийцэл таарахгүй байх эсвэл буруу зөвшөөрлийн гарын үсэг сеансыг хаах ёстой. Иргэний байдлыг баталгаажуулахад бүтэлгүйтсэн тохиолдолд түрийвчинд гарын үсэг зурахыг бүү хүс.
-- `public_key_hex does not control authority` нь бүртгэлийн мэдээлэл болон батлагдсан I105 таних өнөөдрийн байдлаар зөрчилдөж байна. Түр зуурын хэвлэлийн түрийлгийн түлхүүрийг энэ талбарт ашиглаж болохгүй.
-- Гарын үсэг эсвэл үүсгэсэн эхлэл бүтэц татгалзах нь ихэвчлэн бэлтгэх ба илгээх хооронд хүсэлтийн талбар эсвэл амьд төлбөрийн үнийн тооцоо өөрчлөгдсөн гэсэн үг юм. Шинэ хүсэлт үүсгээрэй; хуучин гарын үсгийг хуулбарлаж бүү шилжүүл.
-- Өмнө нь хүлээн зөвшөөрөгдсөн гарын үсэгтэй хүсэлтийг яг адилхан дахин илгээх нь идемпотент байдаг. Цаг хэтрэхийг дахин эхлүүлэх шалтгаан гэж үзэхээсээ өмнө буцаасан гүйлгээний криптографийн хэшийг нь лавла.
+- Сесс үүсгэхэд `404` эсвэл `503` гарах нь энэ зангилаа Connect сесс дамжуулдаггүйг илтгэнэ. `connect.enabled = true` тохиргоотой зангилаа ашиглана уу; аппликейшн эсвэл удирдлагын токеныг хэтэвч рүү өөрөө бүү дамжуул.
+- `Connect WebSocket requires wss://` нь Torii энгийн HTTP ашиглаж байгааг илтгэнэ. `allowInsecure`-ийг зөвхөн дотоод сүлжээнд тохируулна уу.
+- Татгалзсан зөвшөөрөл бол хэрэглэгчийн шийдвэр. Зөвшөөрлийн хүсэлтийг дахин дахин нээхийн оронд түүнийг эцсийн шийдвэр гэж үзнэ үү.
+- `approval_account_mismatch` нь хэтэвчийн гарын үсгийн түлхүүр өөрийн нэрлэсэн дансыг удирддаггүйг илтгэнэ. Сессийг хааж, гарын үсэг бүү хүс.
+- Гарын үсэгтэй зорилгын тодорхойлолтод хураамжийн хязгаар дутуу, эсвэл тооцоолсон хураамж гарын үсэг зурсан дээд хэмжээнээс хэтэрсэн гэсэн хураамжийн алдаа нь `chargeLimits` хэт бага эсвэл өөр хөрөнгө нэрлэснийг илтгэнэ. Шинэ гүйлгээ бүтээнэ үү; хуучин гарын үсэг шинэ хязгаарыг хамрахгүй.
+- `submissionState` нь `unknown` эсвэл `submitted` болсон `NexusAppError` нь Torii аль хэдийн хүлээн авсан гүйлгээнд хамаарч болно. Дахин эхлэхээс өмнө `signedTransactionHashHex`-ээр хайна уу.
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
 
-- [Хөтөч холболтыг тогтсон эх кодын шинэчлэл дээр хэрэгжүүлнэ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [Хөтөчийн Холболт бэхлэгдсэн эх кодын хувилбараар туршина](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust програмын хүрээний жишээ хадгалагдсан эх кодны хувилбарт](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust түрхсэн эх кодын засвар дээр түрхсэн түрийвчний загварын жишээ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [Багцалсан Torii OpenAPI схем](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
-- [SORA Nexus үйлчилгээ](/mn/blockchain/sora-nexus-services.md)
-- [Ширээний хөрөнгө](./fungible-assets.md)
-- [Гүйлгээг илгээж шалгах](./submit-and-verify-transactions.md)
+- [Бэхэлсэн коммит дахь Nexus аппликейшний клиент](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [Бэхэлсэн коммит дахь хөтчийн Connect хэрэгжүүлэлт](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [Бэхэлсэн коммит дахь хөтчийн Connect тестүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [Бэхэлсэн коммит дахь Rust аппликейшний фреймийн жишээ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [Бэхэлсэн коммит дахь Rust хэтэвчийн фреймийн жишээ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [Бэхэлсэн коммит дахь дансны гарын үсгийн түлхүүрүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
+- [SORA Nexus-ийн үйлчилгээ](/mn/blockchain/sora-nexus-services.md)
+- [Орлуулагдах хөрөнгө](./fungible-assets.md)
+- [Гүйлгээ илгээж, шалгах](./submit-and-verify-transactions.md)

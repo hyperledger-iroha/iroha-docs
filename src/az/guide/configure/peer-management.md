@@ -1,61 +1,146 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: f085fa1587595414f95705bbe2cd285752b0fe12cffb9ef29a33399f9a1f3f86
+translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# şəbəkə tərəfdaşının idarə edilməsi {#peer-management}
+# Qovşaqların idarə edilməsi {#peer-management}
 
-Əgər siz hər hansı bir dilə xas təlimatı izləmisinizsə, indi insanların qoşulmaq istədiyi yaxşı işləyən bir şəbəkəniz var.
+Qovşaq açıq açarı ilə tanınan, işləyən `iroha3d` nüsxəsidir. Bəzi qovşaqlar validatorlardır: onlar blok təklif edir və səs verir. Digərləri müşahidəçilərdir: onlar zənciri izləyir və sorğulara cavab verir. Bu səhifə yeni şəbəkənin validatorlarını necə seçməyi, müşahidəçiləri necə əlavə etməyi, qovşaqları necə qeydiyyatdan keçirməyi və ya silməyi izah edir.
 
-## İctimai Blokçeyn {#public-blockchain}
+## Kim səs verə bilər {#who-can-vote}
 
-Açıq şəbəkədə, şəbəkə həmkarının qəbul edilməsi hələ də zəncir siyasəti qərarıdır. Bir düyün düzgün proqram təminatını işlədə və Torii ilə bağlantı qura bilər, lakin yalnız şəbəkə onun şəbəkə həmkarı şəxsiyyətini qəbul etdikdən sonra razılaşmaya qatılır.
+| Konsensus rejimi | İlk validatorlar | Validatorlar necə dəyişir |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| `permissioned` | İmzalanmış genezisdə sadalanır | Dəyişmir. Başqa validatorlardan istifadə etmək üçün yeni şəbəkə yaradın |
+| `npos` | İmzalanmış genezisdə sadalanır | Hər epoxanın sonundakı seçki qeydiyyatdan keçmiş və steyk qoymuş namizədlərdən seçir |
 
-## Şəxsi Blokçeyn {#private-blockchain}
+Hər iki rejimdə validatorlar qrupunda 4-dən 31-ə qədər olmaqla dəqiq `3f + 1` üzv var və onların ən çoxu `f` üzvü nasaz olduqda qrup əlçatan qalır. Validatorların hər birinin bir səsi var.
 
-Bank mühitində hər kəsin istədiyi vaxt qoşulmasına icazə vermək təhlükəsizlik risqidir. Təhlükəsizlik üçün, şəxsi Iroha yerləşdirmələri adətən şəbəkə həmkarı topologiyasını açıq aşkarlara güvənmək əvəzinə konfiqurasiyada və blokçeyn genesisində sabitləyir.
+Qovşağın zəncirdə qeydiyyatı təkbaşına ona heç vaxt səs hüququ vermir.
 
-### Şəbəkə həmkarlarını qeydiyyatdan keçirmək {#registering-peers}
+## İlk validatorların yaradılması {#create-the-first-validators}
 
-Şəbəkəyə bir şəbəkə iştirakçısını əlavə etmək üçün onu əl ilə qeydiyyatdan keçirmək lazımdır. Bu prosesi tamamlamaq üçün atılmalı olan addımları müzakirə edək.
+Hər operator açarları öz maşınında yaradır. Şəxsi açarlar heç vaxt oradan çıxmır.
 
-#### 1. İstifadəçiyə icazə verin {#_1-grant-the-user-permissions}
+<FlowScene name="networkCreation">
 
-Şəbəkə yoldaşını qeydiyyatdan keçirən hesabın uyğun `Permission` olmalıdır. Bu, `Role` vasitəsilə və ya birbaşa icazə verilməsi şəklində təmin edilə bilər.
+1. Validatorların serverlərinin hər biri öz açarlarını yaradır.
+2. Serverlər şəbəkəni yaradana yalnız açıq dəyərləri göndərir.
+3. Yaradan hər sahiblik sübutunu yoxlayır və genezisi imzalayır.
+4. Eyni imzalanmış fayllar hər serverə göndərilir.
+5. Hər server konfiqurasiyasını yoxlayır və işə düşür. Validatorlar bir-birinə qoşulur və blokları təsdiqləyir.
 
-Hesab zamanla şəbəkə yoldaşlarını idarə edəcəkdə bir rol verin. Əks halda şəbəkə yoldaşlarını idarə etməyən hesab tərəfindən bir dəfəlik qeydiyyat üçün birbaşa icazə verin.
+</FlowScene>
+
+1. Validatorların serverlərinin hər birində qovşaq qovluğunu yaradın. Digər validatorların çata bildiyi ünvandan istifadə edin:
+
+   ```bash
+   kagami node init --dir ./node --public-address 203.0.113.7:1337
+   ```
+
+2. Hər operator çap edilmiş `validator:` sətrini şəbəkəni yaradan şəxsə göndərir. Sətirdə yalnız açıq dəyərlər var: açıq açar, ünvan və operatorda şəxsi açarın olduğunu sübut edən sahiblik sübutu.
+
+3. Şəbəkəni yaradan bütün sətirlərlə bir əmr işə salır:
+
+   ```bash
+   kagami network create --out-dir ./network \
+     --validator "$VALIDATOR_A" --validator "$VALIDATOR_B" \
+     --validator "$VALIDATOR_C" --validator "$VALIDATOR_D"
+   ```
+
+   Kagami hər sübutu yoxlayır, qrupun ölçüsünü yoxlayır və genezisi yeni açarla imzalayır.
+
+4. `network.toml`, `genesis.signed.nrt`, `genesis.expected_hash` və `nexus-amx-context.v1.bin` fayllarını `./network` qovluğundan hər qovşağın qovluğuna kopyalayın. `./network/secrets/` qovluğunu məxfi saxlayın.
+
+5. Hər serverdə konfiqurasiyanı yoxlayın və qovşağı işə salın:
+
+   ```bash
+   iroha3d --config node/config.toml --check-config
+   iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+   ```
+
+::: warning
+
+`--sumeragi-assert-fresh-key` seçimindən yalnız yeni şəbəkənin ilk işə salınmasında istifadə edin. O, validatorun açarının heç vaxt heç nə imzalamadığını bildirir. Validatorun məlumatı itdikdən sonra ondan heç vaxt istifadə etməyin: validatorun iki ziddiyyətli səsi imzalaması mümkün olar.
+
+:::
+
+Postkvant ML-DSA-65 açarlarından istifadə edən validatorlar üçün hər serverdə `kagami node init` əmrinə `--validator-algorithm ml-dsa` ötürün. Bütün validatorlar eyni alqoritmdən istifadə etməlidir.
+
+## Müşahidəçinin əlavə edilməsi {#add-an-observer}
+
+Müşahidəçiyə qeydiyyat və səs lazım deyil:
+
+1. Yeni serverdə `kagami node init` əmrini işə salın.
+2. Eyni dörd şəbəkə faylını onun qovşaq qovluğuna kopyalayın.
+3. Rolu onun `config.toml` faylında təyin edin:
+
+   ```toml
+   [sumeragi]
+   role = "observer"
+   ```
+
+4. Onu `iroha3d --config node/config.toml` ilə işə salın.
+
+Müşahidəçinin sahiblik sübutunu `trusted_peers_pop` siyahısına əlavə etməyin. Həmin siyahıda yalnız validatorlar göstərilir. Sübutu olmayan etibarlı qovşaq müşahidəçi sayılır.
+
+Qovşağa hansı qovşaqların qoşula biləcəyini məhdudlaşdırmaq üçün `network.allowlist_only = true` təyin edin və onların açıq açarlarını `network.allow_keys` siyahısında göstərin. `network.deny_keys` ayrı-ayrı qovşaqları bloklayır.
+
+## Qovşaqların qeydiyyatı {#registering-peers}
+
+NPoS şəbəkəsi validatorluğa yeni namizədləri qəbul edir. Əvvəlcə namizədin açarı zəncirdə qeydiyyatdan keçirilməlidir, sonra onun operatoru validatorlar sırasında qeydiyyatdan keçməli və steyk qoymalıdır. Növbəti seçki onu seçə bilər.
+
+### 1. İstifadəçiyə icazələrin verilməsi {#_1-grant-the-user-permissions}
+
+Qovşağı qeydiyyatdan keçirən hesabda uyğun `Permission` olmalıdır.
 
 ::: info
 
-Səhv etməyən icraçı şəbəkə yoldaşlarını qeydiyyatdan keçirmək və qeydiyyatdan silmək üçün `CanManagePeers` icazə tokenindən istifadə edir.
+Standart icraçı qovşaqların qeydiyyatı və qeydiyyatdan çıxarılması üçün `CanManagePeers` icazə tokenindən istifadə edir. O, bu icazənin verilməsini yalnız genezisdə qəbul edir, ona görə də qovşaqları hansı hesabın idarə edəcəyinə şəbəkəni yaratmazdan əvvəl qərar verin.
 
 :::
 
-Biz icazələr və rolları daha ətraflı şəkildə [ayrı fəsil](/az/blockchain/permissions.md)də müzakirə edirik.
+İcazələr və rollar [ayrıca bölmədə](/az/blockchain/permissions.md) daha ətraflı izah olunur.
 
-#### 2. Şəbəkə qoşulması qurun {#_2-set-up-a-peer}
+### 2. Qovşağın qurulması {#_2-set-up-a-peer}
 
-Yeni bir şəbəkə iştirakçısına icazələr verildikdən sonra, onun qurulması lazımdır.
+Yeni qovşağı [Müşahidəçinin əlavə edilməsi](#add-an-observer) bölməsində təsvir edildiyi kimi hazırlayın, lakin `role` sahəsində standart `validator` dəyərini saxlayın. Seçki onu seçənə qədər qovşaq zənciri səs vermədən izləyir.
 
-Bir node-u qəbul etməzdən əvvəl mövcud şəbəkə həmkarı konfiqurasiyasını tələb edin. Torii bu məqsəd üçün node parametrləri və imkanları API son nöqtələrini açır. Şəbəkə tərəfdaşının başlanğıc əlaqəsi bu dəyərləri avtomatik olaraq müzakirə etmir: operatorlar vaxt aşımı, toplu ölçülər və digər konsensusla əlaqəli parametrlərin şəbəkə ilə uyğunluğunu təsdiqləməlidirlər.
+### 3. Təlimatın göndərilməsi {#_3-submit-the-instruction}
 
-Prosesi sadələşdirmək üçün, şəbəkə administratorundan `config.toml`-ın redaktə edilmiş versiyasını istəyə bilərsiniz, bu versiya şəbəkə bərabəri şəxsi açarları kimi xüsusi məlumatları istisna edir.
+Açıq açarı sahiblik sübutu ilə birlikdə qeydiyyatdan keçirin:
 
-#### 3. Təlimatı təqdim edin {#_3-submit-the-instruction}
+```bash
+iroha --config client.toml --fee-payer authority \
+  ledger peer register --key "$PEER_PUBLIC_KEY" --pop "$PEER_POP_HEX"
+```
 
-Şəbəkə yoldaşınız işlədikdən sonra, qeydiyyat yoldaşı təlimatını təqdim etməlisiniz. Şəbəkə yoldaşı əl sıxma prosesindən keçəcək və şəbəkə ilə ünsiyyətə başlayacaq.
+`kagami node init` əmri hər iki dəyəri `public_key` və `pop_hex` kimi göstərir. Açar BLS-normal və ya ML-DSA-65 növündə olmalıdır.
 
 ::: tip
 
-Şəbəkə tərəfdaşının qeydiyyat təlimatını təqdim etmək yeni bir şəbəkə tərəfdaş prosesi yaratmır (və yarada bilməz).
+Qovşağın qeydiyyatı təlimatının göndərilməsi _yeni qovşaq prosesini_ **yaratmır** (və yarada bilməz).
 
 :::
 
-### Şəbəkə həmkarlarının qeydiyyatdan silinməsi {#unregistering-peers}
+Qeydiyyatdan keçmiş qovşaqların siyahısını bu əmrlə alın:
 
-Şəbəkə iştirakçılarının qeydiyyatının silinməsi nə olacaq? Təhlükəsizlik səbəblərinə görə bu proses bir tərəfli olur. Şəbəkə, bir şəbəkə iştirakçısını çıxarmaq istədiyi barədə konsensus əldə edir, amma şəbəkə iştirakçısı özü niyə heç kim onunla danışmadığını çox bilmir.
+```bash
+iroha --config client.toml ledger peer list all
+```
 
-Çox şəraitdə, əgər siz bir şəbəkə həmkarını qeydiyyatdan çıxarmaq istəyirsinizsə, bunu etmək istəməyinizin səbəbi onun Bizans xətası olmasıdır. Sadəcə olaraq bu şəbəkə həmkarını “gözdən itirmək” şəbəkədəki zərərli aktorun həyatını çətinləşdirir.
+## Qovşaqların qeydiyyatının ləğvi {#unregistering-peers}
+
+```bash
+iroha --config client.toml --fee-payer authority \
+  ledger peer unregister --key "$PEER_PUBLIC_KEY"
+```
+
+Qovşaq hazırkı validatorlardan biridirsə və ya steyk qoymuş validatorun hesabına bağlıdırsa, şəbəkə bu təlimatı rədd edir. NPoS validatoru əvvəlcə çıxmalı və öz deaktivləşmə hündürlüyünü gözləməlidir.
+
+Qovşağın qeydiyyatının ləğvi onun konsensus açarını deaktiv edir, lakin prosesi dayandırmır. Bağlantını da kəsmək üçün açarı digər qovşaqlarda `network.deny_keys` siyahısına əlavə edin və həmin qovşaqları yenidən işə salın.
+
+İcazəli şəbəkədə pozuntuya yol verən validatoru səsvermə ilə çıxarmaq mümkün deyil. Nasaz validatorların sayı `f` dəyərini aşmadıqca şəbəkə işləməyə davam edir. Həmin validatoru əvəz etmək lazımdırsa, onsuz yeni şəbəkə yaradın.

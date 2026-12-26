@@ -1,75 +1,77 @@
 ---
 translation_locale: he
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+claude-opus-5-6
 ---
 
-# Iroha הוראות מיוחדות {#iroha-special-instructions}
+# הוראות מיוחדות של Iroha {#iroha-special-instructions}
 
-כשדיברנו על [איך? Iroha פועלת](/he/blockchain/iroha-explained), אמרנו את זה Iroha הוראות מיוחדות הן הדרך היחידה לשנות את מצב העולם. איזה סוג של הוראות מיוחדות יש לנו? אם קראתם את המדריכים ספציפיים לשפה אתה כבר ראית כמה הוראות: `Register<Account>` ו `Mint<Numeric>`.
+כשדיברנו על [האופן שבו Iroha פועלת](/he/blockchain/iroha-explained), אמרנו שההוראות המיוחדות של Iroha (ISI) משנות את מצב העולם. חוזים חכמים משנים אותו באמצעות אותן הוראות. אם קראתם את המדריכים לשפות השונות שבמדריך המעשי הזה, כבר ראיתם כמה הוראות: `Register<Account>` ו-`Mint<Quantity, Asset>`.
 
-הנה רשימה מלאה של הוראות מיוחדות Iroha:
+הדף הזה מסביר את ההוראות שרוב היישומים משתמשים בהן. [חומר העזר להוראות](/he/reference/instructions.md) מפרט את כל ההוראות ומציין אילו מהן הרשת מקבלת כברירת מחדל.
 
-|הוראות |תיאור |
+| הוראה | תיאור |
 | --------------------------------------------------------- | ------------------------------------------------ |
-| [רשום/לא רשום ](#un-register) |תן ID לישות חדשה ב-blockchain. |
-| [הנפקה/ברן ](#mint-burn) |נכסים מספריים הנפקה/שרוף או מפעילים חוזרים. |
-| [SetKeyValue/RemoveKeyValue ](#setkeyvalue-removekeyvalue) |עדכון מטא-נתונים של אובייקטים בלשנה. |
-| [SetParameter](#setparameter) |להגדיר פרמטר רחב שרשרת. |
-| [הענקה / ביטול](#grant-revoke) |להעניק או להסיר הרשאות ותפקידים. |
-| [העברת ](#transfer) |העברה בעלות או ערך נכס. |
-| [אבטחה מקומית ומנעול נכסים ](#native-escrow-and-asset-locks) |סגור נכסים מספרים בפיקוח פרוטוקול. |
-| [סליקה פרטית אטומית](#atomic-private-settlement) | מנהלת מאגרים חסויים וחבילות אטומיות. |
-| [ExecuteTrigger](#executetrigger) |הפעלת טריגרים.|
-| [רישום / מנהל / שיפור ](#other-instructions) |רשום, להרחיב או לשפר את ההתנהגות של זמן ההפעלה. |
+| [רישום וביטול רישום](#un-register) | מתן מזהה לישות חדשה בבלוקצ'יין. |
+| [Mint/Burn](#mint-burn) | הנפקה או שריפה של נכסים מספריים או של חזרות של טריגר. |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | עדכון מטא-נתונים של אובייקטים בבלוקצ'יין. |
+| [SetParameter](#setparameter) | קביעת פרמטר שחל על כל השרשרת. |
+| [Grant/Revoke](#grant-revoke) | מתן או הסרה של הרשאות ותפקידים. |
+| [Transfer](#transfer) | העברת בעלות או ערך של נכס. |
+| [נאמנות מובנית ונעילות נכסים](#native-escrow-and-asset-locks) | נעילת נכסים מספריים במשמורת הפרוטוקול. |
+| [הוראות פיננסיות](#financial-instructions) | סליקת עסקאות מסחר, ניהול איגרות חוב והסכמי ריפו, קביעת מגבלות. |
+| [סליקה פרטית אטומית](#atomic-private-settlement) | ממשל של מאגרים חסויים ושל חבילות אטומיות. |
+| [ExecuteTrigger](#executetrigger) | הרצת טריגרים. |
+| [Log/Custom/Upgrade](#other-instructions) | רישום ביומן, הרחבה או שדרוג של התנהגות סביבת הריצה. |
 
-בואו נתחיל עם סיכום של Iroha הוראות מיוחדות; אילו אובייקטים כל הוראה יכולה להתקשר אליהם ומה הוראות זמינות עבור כל אובייקט.
+נתחיל בסיכום של ההוראות המיוחדות של Iroha: על אילו אובייקטים אפשר להפעיל כל הוראה, ואילו הוראות זמינות לכל אובייקט.
 
 ## סיכום {#summary}
 
-עבור כל הוראה, יש רשימה של אובייקטים שבהם ניתן להפעיל את ההוראה הזו. לדוגמה, גרסאות העברה מכסות אובייקטות ספרים גדולים וערכויות מספריות, בעוד מיטינג מכסה נכסים מספריים ומניע חוזרים.
+לכל הוראה יש רשימה של אובייקטים שאפשר להפעיל אותה עליהם. לדוגמה, הווריאנטים של העברה חלים על אובייקטים של ספר החשבונות שיש להם בעלים ועל נכסים מספריים, ואילו הנפקה חלה על נכסים מספריים ועל חזרות של טריגרים.
 
-בהוראות מסוימות נדרש תיאור יעד. לדוגמה, אם אתה מעביר נכסים, עליך תמיד לציין לאיזה חשבון אתה מעביר אותם. מצד שני, כאשר אתה רשם משהו, כל מה שאתה צריך הוא האובייקט שאתה רוצה להירשם.
+יש הוראות שדורשות לציין יעד. לדוגמה, כשמעבירים נכסים, צריך תמיד לציין לאיזה חשבון מעבירים אותם. לעומת זאת, כשרושמים משהו, צריך רק את האובייקט שרוצים לרשום.
 
-|הוראות |אובייקטים |יעד |
+| הוראה | אובייקטים | יעד |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias) |דומיין רגיל, נקודת כינוי של חלל נתונים, ונקודת כינוי חשבון |                      |
-| [רשום/לא רשום ](#un-register) |חשבונות, הגדרות נכסים, NFTs, תפקידים, גורמים להפעיל, צמתים; הסרת תחום |                      |
-| [הנפקה/ברן ](#mint-burn) |נכסים מספריים, פעולות חוזרות.|חשבונות או גורמים .|
-| [SetKeyValue/RemoveKeyValue ](#setkeyvalue-removekeyvalue) |אובייקטים שיש להם [מטא נתונים](./metadata.md): תחומים, חשבונות, הגדרות נכסים, NFTs, RWAs, גורמים |                      |
-| [SetParameter](#setparameter) |פרמטרים של שרשרת |                      |
-| [הענקה / ביטול](#grant-revoke) | [תפקידים, סימני רשיון ](/he/blockchain/permissions.md) |חשבונות או תפקידים |
-| [העברת ](#transfer) |תחומים, הגדרות נכסים, נכסי מספרים, NFTs |חשבונות |
-| [נאמנות מובנית ונעילות נכסים](#native-escrow-and-asset-locks) |נאמנויות של נכסים מספריים, נעילות נכסים והתחייבויות נאמנות אנונימיות |קונים, יעדים או חלוקת מחלוקת|
-| [סליקה פרטית אטומית](#atomic-private-settlement) | מאגרים חסויים לפי מסלול, סבבי מדיניות, חבילות שהושלמו וסמני ביטול | |
-| [ExecuteTrigger](#executetrigger) |טריגרים.|                      |
-| [יומן / מותאם / שדרוג](#other-instructions) |יומנים, מטעני JSON ייעודיים למבצע ושדרוגי מבצע |                      |
+| [EnsureAlias](#ensurealias) | הגדרה של דומיינים רגילים, של כינויי מרחבי נתונים ושל כינויי חשבונות | |
+| [רישום וביטול רישום](#un-register) | חשבונות, הגדרות נכסים, NFT, תפקידים, טריגרים, עמיתים; הסרת דומיינים | |
+| [Mint/Burn](#mint-burn) | נכסים מספריים, חזרות של טריגר | חשבונות או טריגרים |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | אובייקטים שיש להם [מטא-נתונים](./metadata.md): דומיינים, חשבונות, הגדרות נכסים, NFT, RWA, טריגרים | |
+| [SetParameter](#setparameter) | פרמטרים של השרשרת | |
+| [Grant/Revoke](#grant-revoke) | [תפקידים, אסימוני הרשאה](/he/blockchain/permissions.md) | חשבונות או תפקידים |
+| [Transfer](#transfer) | דומיינים, הגדרות נכסים, נכסים מספריים, NFT | חשבונות |
+| [נאמנות מובנית ונעילות נכסים](#native-escrow-and-asset-locks) | נאמנויות של נכסים מספריים, נעילות נכסים, נאמנויות מותנות | קונים, יעדים או חלוקות במחלוקת |
+| [הוראות פיננסיות](#financial-instructions) | חלקי סליקה, איגרות חוב, הסכמי ריפו, בקרות על העברת נכסים | חשבונות |
+| [סליקה פרטית אטומית](#atomic-private-settlement) | מאגרים חסויים בתחום של מסלול, החלפות מדיניות, חבילות סופיות וסימוני ביטול | |
+| [ExecuteTrigger](#executetrigger) | טריגרים | |
+| [Log/Custom/Upgrade](#other-instructions) | רשומות יומן, מטענים ייחודיים לרכיב הביצוע, שדרוגים של רכיב הביצוע | |
 
-יש גם דרך אחרת להסתכל על ISI, במונחים של אובייקט הספר הגדול שהם נוגעים בו:
+אפשר להסתכל על ISI גם מזווית אחרת, לפי אובייקט ספר החשבונות שההוראות פועלות עליו:
 
-|מטרה.|הוראות |
+| יעד | הוראות |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|חשבון |רשום / לא רשום חשבונות, לקבלת נכסים, מעודכנת מטא-נתונים של חשבון, היתר/ביטול רשימות תפקידים |
-|תחום |להבטיח הגדרת תחום, לא להירשם תחומים, להעביר את הבעלות על תחום, לעדכן מטא נתונים של תחום.|
-|הגדרה של נכסים |הגדרות של רישום/לא רישום, העברת הבעלות, מעדכנת נתונים מטא |
-|נכסים |כמות מספרית של הנפקה/שרוף, כמות מספרת העברה |
-|אבטחה |לפתוח, לקבל, לסמן את התשלום שנשלח, לשחרר, לבטל, להתווכח, לפתור, להוריד או להסתיים רישומי שימור מקורי.|
-|NFT |רשום/לא רשום NFTs, העברה של הבעלות, מעודדת מטא נתונים |
-|RWA |רשום הרבה, כמות העברה, אחסון/שחרור, קפוא/הקפוא, חיסול, מיזוג, מעדכנת מטא-נתונים ותשלומים |
-|טריגר |רישום/הסרה מרישום, הנפקה/שריפה של חזרות, הפעלה ועדכון מטא־נתונים של טריגר |
-|העולם |רישום/הפסקת רישום צמתים ותפקידים, הגדרת פרמטרים, העדכון של המפעיל |
+| חשבון | רישום וביטול רישום של חשבונות, קבלת נכסים, עדכון מטא-נתונים של חשבון, הענקה ושלילה של הרשאות ותפקידים |
+| דומיין | הבטחת הגדרת הדומיין, ביטול רישום של דומיינים, העברת הבעלות על דומיין, עדכון מטא-נתונים של דומיין |
+| הגדרת נכס | רישום וביטול רישום של הגדרות, העברת בעלות, עדכון מטא-נתונים |
+| נכס | הנפקה ושריפה של כמות מספרית, העברה של כמות מספרית |
+| נאמנות | פתיחה, קבלה, סימון שהתשלום נשלח, שחרור, ביטול, פתיחת מחלוקת, הכרעה, הצהרה, משיכה או סיום בתפוגה של רשומות משמורת מובנות |
+| NFT | רישום וביטול רישום של NFT, העברת בעלות, עדכון מטא-נתונים |
+| RWA | רישום מנות, העברת כמות, עיכוב ושחרור, הקפאה וביטול הקפאה, פדיון, מיזוג, עדכון מטא-נתונים ובקרות |
+| טריגר | רישום וביטול רישום, הנפקה ושריפה של חזרות טריגר, הרצת הטריגר, עדכון מטא-נתונים של הטריגר |
+| העולם | רישום וביטול רישום של עמיתים ותפקידים, קביעת פרמטרים, שדרוג רכיב הביצוע |
 
-## CLI דוגמא {#cli-examples}
+## דוגמאות ל-CLI {#cli-examples}
 
-הדוגמאות בעמוד זה מניחה שאתה פועל פקודות מהחלל העבודה Iroha מעלה נגד ההסדרת המקומית המקובלת של הלקוח:
+הדוגמאות בדף הזה משתמשות בקובץ ההרצה `iroha` ובתצורת הלקוח של [רשת מקומית](/he/get-started/launch-iroha.md):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-אם אינסטלתם את `iroha` בינארי, השתמשו במקום `iroha --config ./defaults/client.toml`. תחליפו את בעלי המקומות למטה עם ערכים מהרשת שלכם:
+כל פקודה ששולחת עסקה צריכה `--fee-payer`. הערך `authority` פירושו שהחשבון החותם משלם את העמלה. החליפו את מצייני המיקום שלהלן בערכים מהרשת שלכם:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-כאשר מכוונים לציבור Taira רשת מבחן, להשתמש ב Taira קונפיגירציה של הלקוח. לפני הפעלת דוגמאות בתשלום, שמור את עוזר faucet [קבל Testnet XOR על Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) כמו `taira_faucet_claim.py`, לאחר מכן תביעה טסטנט XOR מהפצצה:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-לאחר שנכס העמלה שמומן בידי שירות המימון מופיע, צרפו את מטא־נתוני נכס הגז הנדרשים לעסקאות כתיבה:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+כדי להריץ את הדוגמאות ברשת הבדיקות הציבורית Taira, השתמשו בתצורת לקוח של Taira ובקשו קודם XOR לבדיקות. ראו [קבלת XOR לבדיקות ב-Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` הוא הנתיב הרגיל של שחרור ראשוני ליצירת דומיינים SNS זה מחייב באופן הצהיר את מרחב הנתונים המדויק, הבעלים, תקופת השכירות, וביטחון התמחור, ואז יוצר או תיקון את כל המצב הנדרש באופן אטומי. `POST /v1/aliases/setup/plan` נקודת סוף או התאמה CLI זרימת עבודה:
+`EnsureAlias` יוצרת דומיינים ואת החכירות שלהם ב-Sora Name Service (SNS). היא קושרת באופן הצהרתי את מרחב הנתונים המדויק, הבעלים, תקופת החכירה ותנאי האומדן, ואז יוצרת או מתקנת באופן אטומי את כל המצב הדרוש. השתמשו בנקודת הקצה המאומתת `POST /v1/aliases/setup/plan` או בתהליך המקביל ב-CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-כוונה ותוכנית הם ללא סודות, אבל תחיל סימנים של צעדים ומגיש עסקאות רגילות עם החשבון המוגדר. תוכנית קשורה לשרשרת שלה, סמכות, מעגל מצב חי, ומוחלף; אף פעם לא להשתמש שוב ברשת אחרת.
+הצהרת הכוונה והתוכנית אינן מכילות סודות, אבל שלב ההחלה חותם על עסקה רגילה עם החשבון המוגדר ושולח אותה. תוכנית קשורה לרשת, לחשבון החותם, לעוגן המצב החי ולמועד האחרון שלה; לעולם אל תשתמשו בה שוב ברשת אחרת.
 
-## (לא) רשום {#un-register}
+## רישום וביטול רישום {#un-register}
 
-רישום או לא רישום הם ההוראות המשמשות להעניק ID ליחידה חדשה ב-blockchain.
+הרישום וביטול הרישום הם ההוראות שנותנות מזהה לישות חדשה בבלוקצ'יין.
 
-כל דבר שניתן לרשום מממש גם `Registrable` וגם `Identifiable`, אך לא כל דבר שמממש `Identifiable` הוא `Registrable`. רוב האובייקטים נרשמים ישירות, אולם במקרים מסוימים הייצוג ב־blockchain כולל נתונים רבים יותר. מטעמי אבטחה וביצועים משתמשים בבונים עבור מבני נתונים כאלה, לדוגמה `NewAccount`, ולרישום עמית קיימת הוראה ייעודית הכוללת הוכחת החזקה. ככלל, כל דבר שניתן לרשום אפשר גם להסיר מרישום, אך אין זה כלל מוחלט.
+כל מה שאפשר לרשום הוא גם `Registrable` וגם `Identifiable`, אבל לא כל מה שהוא `Identifiable` הוא `Registrable`. את רוב הדברים רושמים ישירות, אבל במקרים מסוימים הייצוג בבלוקצ'יין מכיל הרבה יותר נתונים. מטעמי אבטחה וביצועים, אנחנו משתמשים בבונים למבני נתונים כאלה (למשל `NewAccount`), ולרישום עמיתים יש הוראה ייעודית עם הוכחת החזקה. ככלל, כל מה שאפשר לרשום אפשר גם לבטל את הרישום שלו, אבל הכלל הזה אינו מוחלט.
 
-אתה יכול לרשום חשבונות, הגדרות נכסים, NFTs, צמתים, תפקידים ומפעילים. שימוש בהקמת תחום `EnsureAlias`; החומרה `Register::Domain` מטען נתונים מיועד ל-genesis/bootstrap. השימוש ברישום צמתים `RegisterPeerWithPop`, אשר יש בה הוכחה של רכוש עבור המפתח הדמיוני. [שמות של ישיבות](/he/reference/naming.md) כדי ללמוד על הגבלות שהוקמו על שמות יחידות.
+אפשר לרשום חשבונות, הגדרות נכסים, NFT, עמיתים, תפקידים וטריגרים. הגדרת דומיין משתמשת ב-`EnsureAlias`; המטען הגולמי `Register::Domain` שמור לבלוק הבראשית ולאתחול. רישום עמיתים משתמש ב-`RegisterPeerWithPop`, שנושאת הוכחת החזקה של מפתח העמית. עיינו ב[מוסכמות למתן שמות](/he/reference/naming.md) כדי ללמוד על המגבלות שחלות על שמות של ישויות.
 
-סוגי RWA נוצרו באמצעות ההוראה המיוחדת `RegisterRwa`. הקוד הנוכחי אינו חושף הוראה `UnregisterRwa`; השתמש ב `RedeemRwa` כדי לפרוש את הכמות המוצגת.
+מנות RWA נוצרות באמצעות ההוראה הייעודית `RegisterRwa`. אין הוראה `UnregisterRwa`; השתמשו ב-`RedeemRwa` כדי להוציא משימוש כמות מיוצגת. רכיב הביצוע של ברירת המחדל דוחה הוראות RWA, ולכן הרשת חייבת להתקין רכיב ביצוע שמקבל אותן. ראו [נכסים מהעולם האמיתי](/he/blockchain/rwas.md).
 
 ::: info
 
-ציין כי תלוי איך אתה מחליט להגדיר את [בלוק הגנזה](/he/guide/configure/genesis.md) ב `genesis.json` (במיוחד, בין אם אתה כולל או לא רישום של סימני אישור), תהליך הרישום של חשבון יכול להיות שונה מאוד. באופן כללי, ניתן לסכם את זה כך:
-
-- ב-blockchain ציבורי, כל אחד צריך להיות מסוגל להירשם חשבון.
-- בבלוקצ'יין פרטי, יכול להיות תהליך ייחודי לרשום חשבונות. בבלוקץ'ין פרטי טיפוסי, כלומר בלוקצ'ין ללא כל תהליכים ייחודיים לרשום חשבונים, אתה צריך חשבון כדי לרשום חשבון אחר.
-
-אנחנו מתארים את ההבדלים האלה בפרטים כאשר אנו משווים [ blockchain פרטי וציבורי ](/he/guide/configure/modes.md).
+כל חשבון רשום יכול לרשום חשבון אחר. Iroha יכולה גם ליצור חשבון כשהוא מקבל נכס בפעם הראשונה. מדיניות קליטת החשבונות של הרשת קובעת אם זה קורה, כמה חשבונות עסקה אחת יכולה ליצור ואיזו עמלה חלה. ראו [חשבונות](/he/blockchain/accounts.md).
 
 :::
 
 ::: info
 
-רישום שוויון הוא כיום הדרך היחידה להוסיף שווינים שלא היו חלק מהשוויון האמיני המקורי שהוקם לרשת.
+כדי להוסיף עמית שלא היה חלק מקבוצת העמיתים המהימנים המקורית, רשמו אותו.
 
 :::
 
-השתמשו בהנחיות ספציפיות לשפה כדי לרשום אובייקטים ב-blockchain:
+השתמשו במדריך הייעודי לכל שפה כדי לרשום אובייקטים בבלוקצ׳יין:
 
-|שפה |מדריך |
+| שפה | מדריך |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-|CLI |השתמש [Iroha CLI](/he/get-started/operate-iroha-via-cli.md) להגדיר דומיינים ולרשום חשבונות ונכסים. |
-|Rust |השתמשו בתרגיל [Rust ](/he/guide/tutorials/rust.md). |
-|Kotlin/Java |השתמש ב- [מדריך Kotlin/Java](/he/guide/tutorials/kotlin-java.md). |
-|Python |השתמשו בתרגיל [Python ](/he/guide/tutorials/python.md). |
-|JavaScript/TypeScript |השתמשו בהוראה [JavaScript/TypeScript ](/he/guide/tutorials/javascript.md).|
+| CLI | השתמשו ב-[Iroha CLI](/he/get-started/operate-iroha-via-cli.md) כדי להגדיר דומיינים ולרשום חשבונות ונכסים. |
+| Rust | השתמשו ב[מדריך המעשי ל-Rust](/he/guide/tutorials/rust.md). |
+| Kotlin/Java | השתמשו ב[מדריך המעשי ל-Kotlin/Java](/he/guide/tutorials/kotlin-java.md). |
+| Python | השתמשו ב[מדריך המעשי ל-Python](/he/guide/tutorials/python.md). |
+| JavaScript/TypeScript | השתמשו ב[מדריך המעשי ל-JavaScript/TypeScript](/he/guide/tutorials/javascript.md). |
 
-תכנן ותחיל את הגדרת הדומיין הרגילה, ולאחר מכן לא רשום את הדומיין כאשר הוא כבר לא נחוץ:
+תכננו והחילו הגדרה של דומיין רגיל, ובטלו את רישום הדומיין כשאין בו עוד צורך:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-חשבונות רשומים או לא רשומים:
+רישום חשבונות וביטול הרישום שלהם. כדי לבטל את הרישום של `BOB`, החותם צריך את ההרשאה `CanUnregisterAccount` לחשבון הזה, ו-`BOB` יכול להעניק אותה; ראו [רישום והרשאות](/he/blockchain/accounts.md#registration-and-permissions):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-הגדרות נכסים רשומות ולא רשומות:
+רישום הגדרות נכסים וביטול הרישום שלהן. רק הבעלים של הדומיין יכול לרשום בו הגדרה:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-רישום ולא רשום NFTs. רישום NFT קורא את התוכן שלו JSON מתוך הכניסה סטנדרטית:
+רשמו NFT ובטלו את הרישום שלהם. רישום NFT קורא את תוכן ה-JSON שלו מהקלט הסטנדרטי:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-תפקידים להירשם וללא לרשום:
+רשמו תפקידים ובטלו את הרישום שלהם:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-רשמו טריגרים והסירו אותם מרישום. רישום טריגר דורש bytecode של IVM או רשימת הוראות מסורתית. דוגמה זו בונה הוראת `Log` באמצעות ה־CLI ומעבירה אותה לרישום הטריגר:
+רישום טריגרים וביטול הרישום שלהם. רישום טריגר דורש בייטקוד IVM מהודר או רשימת הוראות שעברה סריאליזציה. הדוגמה הזאת בונה הוראת `Log` באמצעות ה-CLI ומעבירה אותה לרישום הטריגר. הטריגר פועל בכל שעה, 24 פעמים:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-רשום או לא רשום צמתים. ליצור את המפתח BLS ו PoP עם `kagami` אם עדיין אין לך אותם:
+רישום עמיתים וביטול הרישום שלהם. החותם צריך את ההרשאה `CanManagePeers`, שרק בלוק הבראשית יכול להעניק; רשת מקומית שנוצרה אוטומטית אינה כוללת אותה. צרו את מפתח BLS ואת PoP באמצעות `kagami` אם עדיין אין לכם אותם:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## מינט/ברן {#mint-burn}
+## הנפקה ושריפה {#mint-burn}
 
-הנפקה ושריפה יכולות להתייחס לנכסים מספריים ולטריגרים שמספר החזרות שלהם מוגבל. ניתן להכריז על נכסים מסוימים כלא ניתנים להנפקה, כלומר אפשר להנפיק אותם פעם אחת בלבד לאחר הרישום.
+הנפקה ושריפה יכולות להתייחס לנכסים מספריים ולטריגרים עם מספר חזרות מוגבל. הגדרת הנכס קובעת כמה פעמים אפשר להנפיק את הנכס: ללא הגבלה, פעם אחת, מספר קבוע של פעמים או אף פעם.
 
-נכסים מונפקים לחשבון מסוים, בדרך כלל לחשבון שרשם את הנכס מלכתחילה. כמויות נכסים אינן שליליות, ולכן לעולם אי אפשר להחזיק `$-1.0` מנכס או לשרוף כמות שלילית ולקבל הנפקה.
+הבעלים של הגדרת הנכס יכול להנפיק לכל חשבון, וכך גם חשבון שמחזיק ב[הרשאת הנפקה](/he/reference/permissions.md). החשבון שמחזיק ביתרה, הבעלים של ההגדרה או חשבון עם הרשאת שריפה יכולים לשרוף אותה. כמויות של נכסים אינן שליליות, ולכן לעולם לא יהיו לכם `$-1.0` של נכס, ואי אפשר לשרוף כמות שלילית ולקבל הנפקה.
 
-השתמשו בהנחיות ספציפיות לשפה עבור נכסי ה-mint blockchain:
+כדי להנפיק נכסים בבלוקצ'יין, השתמשו במדריך לשפה שלכם:
 
 - [CLI](/he/get-started/operate-iroha-via-cli.md)
 - [Rust](/he/guide/tutorials/rust.md)
@@ -262,7 +238,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 - [Python](/he/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/he/guide/tutorials/javascript.md)
 
-הנה דוגמאות של נכסים שרפים:
+אלה דוגמאות לשריפת נכסים:
 
 - [CLI](/he/get-started/operate-iroha-via-cli.md)
 - [Rust](/he/guide/tutorials/rust.md)
@@ -270,13 +246,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 הנפיקו ושרפו נכסים מספריים:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -286,23 +262,23 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 הנפיקו ושרפו חזרות של טריגר:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## העברה {#transfer}
 
-העברות מעבירות את הבעלות או הערך בין חשבונות. גרסאות העברה גנריות מכילות דומנים, הגדרות נכסים, נכסים מספריים ו NFTs. תנועת הכמות RWA משתמשת בההוראות הייעודיות `TransferRwa` ו`ForceTransferRwa` המתוארות ב [ נכסי העולם האמיתי ](/he/blockchain/rwas.md).
+העברות מעבירות בעלות או ערך בין חשבונות. הווריאנטים הכלליים של העברה מכסים דומיינים, הגדרות נכסים, נכסים מספריים ו-NFT. העברה של כמות RWA משתמשת בהוראות הייעודיות `TransferRwa` ו-`ForceTransferRwa`, שמתוארות ב[נכסים מהעולם האמיתי](/he/blockchain/rwas.md).
 
-כדי לעשות זאת, יש לתת חשבון [רשות להעביר נכסים](/he/reference/permissions.md). ראו דוגמה על איך להעביר נכסים עם [CLI](/he/get-started/operate-iroha-via-cli.md) או [Rust](/he/guide/tutorials/rust.md).
+חשבון יכול להעביר את היתרות שלו. כדי להעביר יתרה שחשבון אחר מחזיק, הוא צריך [הרשאת העברה](/he/reference/permissions.md). ראו דוגמה להעברת נכסים באמצעות [CLI](/he/get-started/operate-iroha-via-cli.md) או [Rust](/he/guide/tutorials/rust.md).
 
-העברת נכסים מספרים:
+העבירו נכסים מספריים:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-תחום העברה, הגדרה של נכס וחיינות NFT:
+העבירו בעלות על דומיין, על הגדרת נכס ועל NFT:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
 ## נאמנות מובנית ונעילות נכסים {#native-escrow-and-asset-locks}
 
-הוראות נאמנות מובנית נועלות נכסים מספריים במשמורת פרוטוקול שמנוהלת בידי ספר החשבונות. הן משמשות להסדרים בסגנון שוק, לנעילות נכסים כלליות ולתהליכי נאמנות אנונימית מוגנת.
+הוראות של נאמנות מובנית נועלות נכסים מספריים במשמורת של הפרוטוקול, שספר החשבונות מנהל. הן משמשות לסליקה בסגנון זירת מסחר, לנעילות נכסים כלליות ולתשלומים מותנים.
 
-נאמנות של זירת מסחר משתמשת ב־`OpenAssetEscrow`, ‏`AcceptAssetEscrow`, ‏`MarkEscrowPaymentSent`, ‏`ReleaseAssetEscrow`, ‏`CancelAssetEscrow`, ‏`OpenEscrowDispute` ו־`ResolveEscrowDispute`. נעילות נכסים כלליות משתמשות ב־`OpenAssetLock`, ‏`DrawdownAssetLock`, ‏`CancelAssetLock` ו־`ExpireAssetLock`. נאמנות אנונימית משקפת את מחזור החיים של זירת המסחר באמצעות `OpenAnonymousAssetEscrow`, ‏`AcceptAnonymousAssetEscrow`, ‏`MarkAnonymousEscrowPaymentSent`, ‏`ReleaseAnonymousAssetEscrow`, ‏`CancelAnonymousAssetEscrow`, ‏`OpenAnonymousEscrowDispute` ו־`ResolveAnonymousEscrowDispute`.
+נאמנות לזירת מסחר משתמשת ב-`OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` ו-`ResolveEscrowDispute`. נעילות נכסים כלליות משתמשות ב-`OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock` ו-`ExpireAssetLock`. נאמנות מותנית משתמשת ב-`OpenConditionalEscrow`, `AttestEscrowCondition` ו-`ExpireConditionalEscrow`.
 
-ל-ISIs אלה אין כרגע פקודות CLI ייעודיות. השתמשו בבוני SDK בעלי טיפוסים או במטעני הוראות מסודרים, וראו [escrow מובנה לנכסים](/he/blockchain/escrow.md) לפרטי מחזור החיים, הרשאות, שאילתות, אירועים ודוגמאות ב-Rust.
+ל-CLI אין פקודות עם טיפוסים ל-ISI האלה. השתמשו בפונקציות הבנייה עם הטיפוסים שב-SDK או במטעני הוראות שעברו סריאליזציה, וראו [נאמנות מובנית לנכסים](/he/blockchain/escrow.md) לפרטים על מחזור החיים, ההרשאות, השאילתות והאירועים ולדוגמאות ב-Rust.
+
+## הוראות פיננסיות {#financial-instructions}
+
+ב-Iroha יש הוראות מובנות לתהליכים פיננסיים נפוצים:
+
+- `DvpIsi`, `PvpIsi` ו-`SettleAtomic` מחליפות כמה יתרות בצעד אחד: או שכל החלקים עוברים, או שאף אחד מהם אינו עובר.
+- `RepoIsi` וההוראות הנלוות לה פותחות, בודקות וסוגרות הסכמי רכישה חוזרת.
+- `RegisterBond` וההוראות הנלוות לה מנפיקות איגרת חוב ומשלמות את הקופונים ואת הפדיון שלה.
+- `SetAssetTransferAvailability`, `SetAssetTransferControl` ו-`SetAssetHoldingLimit` מאפשרות למנפיק נכס להשהות את ההעברות של חשבון, להגביל את הסכום היוצא שלו ליום, לשבוע או לחודש, או להגביל את היתרה שלו.
+
+ראו [מכשירים פיננסיים](/he/blockchain/financial-instruments.md) למחזור החיים ולהרשאות של כל אחת מהן.
 
 ## סליקה פרטית אטומית {#atomic-private-settlement}
 
-הוראות הסליקה הפרטית האטומית הכפופות לממשל נפרדות מ-Native AMX השקוף. `ActivatePrivateSettlementPoolV1` יוצר `pool` חסוי אחד למסלול מדויק, מתוך היטל ממשל מצונזר והתחייבויות מקור קנוניות. `FinalizeAtomicPrivateSettlementV1` מחיל באופן אטומי חבילה מלאה שאושרה בידי כל הוועדות המשתתפות. `AbortAtomicPrivateSettlementV1` מפרסם רק את סמן הסיום הציבורי שאישר נותן החסות.
+משפחת ההוראות לסליקה פרטית אטומית בפיקוח הממשל נפרדת מ-Native AMX הגלוי. `ActivatePrivateSettlementPoolV1` מקימה מאגר חסוי אחד בתחום של מסלול יחיד, מתוך תצוגת ממשל מצונזרת והתחייבויות מקור קנוניות. `RegisterAtomicPrivateSettlementPrepareV1` נועלת את המצב שחבילה מוכנה משתמשת בו, לפני שהוועדות מצביעות על אישורה הסופי. `FinalizeAtomicPrivateSettlementV1` מחילה באופן אטומי חבילה שלמה אחת שהוועדות אישרו בתעודה, ואילו `AbortAtomicPrivateSettlementV1` מפרסמת רק את סמן הסיום הציבורי שהמממן אישר.
 
-רק ממשל הפרטיות רשאי לבצע `RotatePrivateSettlementPoolPolicyV1`. ההוראה דורשת התאמה מדויקת לתמצית הממשל הנוכחית; היא משמרת את המסלול, ה-`pool`, התחייבות קישור הנכס, גבול המצב, קבוצות מניעת השמעה חוזרת וקבלות שהושלמו, מגדילה את הגרסה הציבורית באחת ומשתמשת בתקופה חדשה יותר של מפתח מבקר. הסבב מופעל בגובה ההכללה, ואסור להשלים באותו גובה קבלה של אותו מסלול ואותו `pool`. שושלת הגרסאות הציבורית משאירה קבלות שהושלמו לפני הסבב תקפות לאחר אתחול, וחזרה זהה עליהן היא אידמפוטנטית. חבילות בתהליך תחת המדיניות הישנה נכשלות באופן סגור לפני שינוי מצב. על המפעילים לשמור מפתחות פענוח ישנים, או לנהל ולבדוק עטיפה מחדש של הקפסולות לפני השמדת המפתחות.
+`RotatePrivateSettlementPoolPolicyV1` מוגבלת לממשל הפרטיות. היא דורשת את תקציר הממשל הנוכחי המדויק, שומרת על המסלול, המאגר, ההתחייבות של קישור הנכס, חזית המצב, הקבוצות שמונעות שימוש חוזר והקבלות הסופיות, מקדמת את המהדורה הציבורית באחת ומשתמשת בתקופת מפתח חדשה יותר של המבקר. ההחלפה נכנסת לתוקף בגובה שבו היא נכללת, ואינה יכולה לחלוק את הגובה הזה עם קבלה של אותו מסלול/מאגר. שושלת המהדורות הציבורית שומרת על הקבלות שנעשו סופיות לפני ההחלפה תקפות אחרי הפעלה מחדש ואידמפוטנטיות בהרצה חוזרת מדויקת. החלפה נדחית כל עוד חבילה מוכנה רשומה במאגר. המפעילים חייבים לשמור מפתחות פענוח ישנים עבור קפסולות מאוחסנות, או להסדיר בממשל ולבדוק עטיפה מחדש של הקפסולות לפני שהם משמידים את המפתחות.
 
-הנתיב מושבת כברירת מחדל ואינו מוסמך לשימוש בייצור. ראו [הפעלת סליקה פרטית אטומית בין מרחבי נתונים](/get-started/atomic-private-settlement) לדרישות תצורה, סמכות, ביקורת, התאוששות ושחרור.
+המסלול הזה אינו עושה דבר עד שהממשל מפעיל מאגר סליקה בכל מרחב נתונים, והוא אינו כשיר לסביבת ייצור. לדרישות התצורה, הסמכות, הביקורת, השחזור ושחרור הגרסה, ראו [הרצת סליקה פרטית אטומית בין מרחבי נתונים](/he/get-started/atomic-private-settlement).
 
-## הענקה / ביטול {#grant-revoke}
+## הענקה ושלילה {#grant-revoke}
 
-ההוראות על היתר והביטול משמשות עבור רשיונות חשבון [ ותפקידים](permissions.md).
+הוראות ההענקה והשלילה משמשות עבור [הרשאות ותפקידים](permissions.md) של חשבונות.
 
-`Grant` משמשת כדי להעניק באופן קבוע למשתמש אישור אחד או קבוצה של רשיונות (רשימה). תפקידים ורשיונות שניתנו יכולים להימחק רק באמצעות ההוראה `Revoke`. לכן יש להשתמש ב-instructions האלה בזהירות.
+`Grant` מעניקה לחשבון הרשאה יחידה או קבוצת הרשאות ("תפקיד"). ההענקה נשארת בתוקף עד שהוראת `Revoke` מסירה אותה, או עד שמתבטל הרישום של האובייקט שההרשאה נוקבת בשמו. העניקו הרשאות בזהירות.
 
-להעניק או לבטל תפקיד בחשבון:
+העניקו תפקיד לחשבון ושללו אותו:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-סימני אישור וביטול. פקודות אישור קוראים אובייקט אישור מהכניסה סטנדרטית:
+העניקו ושללו אסימוני הרשאה. פקודות ההרשאה קוראות אובייקט הרשאה מהקלט הסטנדרטי:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-להעניק או לבטל רשיונות על תפקיד:
+העניקו הרשאות לתפקיד ושללו אותן:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-הוראות אלה מעודכנות אובייקט [מטא נתונים](/he/blockchain/metadata.md). השתמשו ב- `SetKeyValue` כדי להוסיף או להחליף כניסה של מטא נתונים ו- `RemoveKeyValue` למחוק אחת.
+ההוראות האלה מעדכנות את ה[מטא-נתונים](/he/blockchain/metadata.md) של אובייקטים. השתמשו ב-`SetKeyValue` כדי להוסיף או להחליף רשומת מטא-נתונים, וב-`RemoveKeyValue` כדי למחוק אותה.
 
-פקודות מטאדאטה `set` קוראים את הערך JSON מהכניסות סטנדרטיות:
+פקודות `set` של מטא-נתונים קוראות את ערך ה-JSON מהקלט הסטנדרטי:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-דפוס זהה זמין עבור חשבונות, הגדרות נכסים, NFTs, RWAs, ומניעים:
+אותו דפוס זמין לחשבונות, להגדרות נכסים, ל-NFT, ל-RWA ולטריגרים:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` משנה פרמטרים בכל שרשרת המחשבים על ידי מודל הנתונים הפעיל והפעיל.
+`SetParameter` משנה פרמטרים שחלים על כל השרשרת, שמודל הנתונים ורכיב הביצוע הפעילים חושפים.
 
-להגדיר פרמטר על ידי העברת אובייקט פרמטר אחד JSON בהכנסת סטנדרטית:
+כדי להגדיר פרמטר, העבירו אובייקט JSON של פרמטר יחיד בקלט הסטנדרטי. האובייקט נוקב בקבוצת הפרמטרים ובפרמטר אחד מתוכה. הדוגמה הזאת מגבילה בלוק ל-512 עסקאות:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-הוראה זו משמשת להפעלת [טריגרים](./triggers.md).
+ההוראה הזאת משמשת להרצת [טריגרים](./triggers.md).
 
-ה־CLI יכול לרשום טריגרים ולהירשם ישירות לאירועי ביצוע טריגר. הוא אינו מספק פקודת `execute trigger` ייעודית, ולכן יש לשלוח ידנית הוראת `ExecuteTrigger`: צרו `InstructionBox` מסוריאל באמצעות כלי SDK או executor והעבירו את מערך ה־JSON המתקבל דרך `ledger transaction stdin`:
+רק טריגר שפועל לפי קריאה, כלומר טריגר עם מסנן `ExecuteTrigger`, אפשר להפעיל כך. אפשר להעביר אובייקט JSON כארגומנטים:
 
 ```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
 ## הוראות אחרות {#other-instructions}
 
-Iroha חושף גם הוראות רמה נמוכה יותר עבור אינטגרציה של זמן הפעלה ושל מבצעים:
+Iroha חושפת גם הוראות ברמה נמוכה יותר, לשילוב עם סביבת הריצה ועם רכיב הביצוע:
 
-- `Log`: להוציא רישום ליומן במהלך ביצועו
-- `CustomInstruction`: נושאת מטעני JSON ייעודיים למבצע
-- `Upgrade`: להפעיל מעדכן של מבצע
+- `Log`: פולטת רשומת יומן במהלך ההרצה
+- `CustomInstruction`: נושאת מטעני JSON ייחודיים לרכיב הביצוע. רכיב הביצוע של ברירת המחדל מקבל רק את המטענים שלו לחשבונות מרובי חתימות.
+- `Upgrade`: מתקינה [רכיב ביצוע](/he/blockchain/permissions.md#runtime-validators) שהודר לבייטקוד IVM. החשבון צריך את ההרשאה `CanUpgradeExecutor`.
 
-להגיש הוראה `Log` עם עוזר הפינג:
+שלחו הוראת `Log` באמצעות כלי העזר ping:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
 ```
 
-הגיש הוראה אישית למפעיל כתיבת סדרתית `InstructionBox`. צורה של המטען נתונים היא ספציפית למפעיל, אז ליצור את ההוראה עם התאמה SDK או כלי המפעיל:
+שלחו הוראה מותאמת אישית לרכיב ביצוע שהתקנתם בתור `InstructionBox` שעברה סריאליזציה. מבנה המטען ייחודי לרכיב הביצוע, ולכן צרו את ההוראה באמצעות ה-SDK המתאים או הכלים של רכיב הביצוע:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-העדכון של המפעיל מתוך קבוצה של קוד בייט IVM מסומנת:
+שדרגו את רכיב הביצוע מקובץ בייטקוד IVM מהודר:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

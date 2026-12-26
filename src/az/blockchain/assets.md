@@ -1,68 +1,69 @@
 ---
 translation_locale: az
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 2ed64cf36a3d8b4ba0fbe7523de6954ab76aac2f30f2632842430af44583defe
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Aktivlər {#assets}
 
-Bir Iroha aktiv hesab tərəfindən saxlanılan rəqəmsal balansdır. Hər bir konkret balans `AssetDefinition`-a işarə edir və tərif bu aktivin necə adlana, buraxıla, göstərilə və bölünə biləcəyini izah edir.
+Iroha aktivi hesabın saxladığı ədədi balansdır. Hər konkret balans bir `AssetDefinition` obyektinə istinad edir; tərif isə həmin aktivin necə adlandırıla, emissiya edilə, göstərilə və bölünə biləcəyini təsvir edir.
 
-## Aktivin Tərifi {#asset-definition}
+## Aktiv tərifi {#asset-definition}
 
-Bir `AssetDefinition` aşağıdakılardan ibarətdir:
+`AssetDefinition` obyektinin tərkibi belədir:
 
-- `id`: tək protokol-standart aktiv təyinat ünvanı
-- `name`: insan tərəfindən oxuna bilən göstərilən ad
-- `description`: isteğe bağlı insan tərəfindən oxuna bilən təsvir
-- `alias`: `<name>#<domain>.<dataspace>` və ya `<name>#<dataspace>` formasında istəyə bağlı təxəllüs
-- `spec`: balanslar üçün rəqəmsal dəqiqlik və məhdudiyyətlər
-- `mintable`: aktivlərin buraxılış siyasəti siyasəti
-- `logo`: isteğe bağlı `SoraFS` URI
-- `metadata`: ixtiyari açar-dəyər metadatası
-- `balance_scope_policy`: balansların qlobal yoxsa məlumat sahəsi ilə məhdudlaşdırılıb-məhdudlaşdırılmadığı
-- `owned_by`: təyinatı qeydiyyatdan keçirən və ya ona sahib olan hesab
-- `total_quantity`: ümumi buraxılmış miqdar
+- `id`: aktiv tərifinin kanonik ünvanı
+- `name`: insanın oxuya bildiyi görünən ad
+- `description`: istəyə bağlı, insanın oxuya bildiyi təsvir
+- `alias`: `<name>#<domain>.<dataspace>` və ya `<name>#<dataspace>` formasında istəyə bağlı ləqəb
+- `spec`: balanslar üçün ədədi dəqiqlik və məhdudiyyətlər
+- `mintable`: emissiya siyasəti
+- `logo`: istəyə bağlı `SoraFS` URI-si
+- `metadata`: ixtiyari açar-dəyər metaməlumatı
+- `balance_scope_policy`: balansların qlobal və ya məlumat məkanı ilə məhdud olması
+- `owning_domain`: tərifin aid olduğu domen, əgər varsa
+- `owned_by`: tərifi qeydiyyatdan keçirmiş və ya ona sahib olan hesab
+- `total_quantity`: buraxılmış ümumi miqdar
 - `confidential_policy`: qorunan aktiv əməliyyatları üçün siyasət
 
-Aktiv tərifi identifikatorları tək protokol-standart opak ünvanlardır. Bir tərif bir domen və ad əsasında qurulduqda, Iroha həmin domen/ad proyeksiyasını UX və sorğular üçün saxlaya bilər, lakin tək protokol-standart mətn forması yaradılmış ünvandır.
+Aktiv tərifi ID-ləri kanonik qeyri-şəffaf ünvanlardır. Tərif domendən və addan qurulduqda Iroha UX və sorğular üçün həmin domen/ad proyeksiyasını saxlaya bilər, lakin kanonik mətn forması yaradılmış ünvandır.
 
-## Aktiv Balansı {#asset-balance}
+## Aktiv balansı {#asset-balance}
 
-Bir `Asset` aşağıdakılardan ibarətdir:
+`Asset` obyektinin tərkibi belədir:
 
-- `id`: bir `AssetId`, hansı ki, aktivin tərifini, sahibinin hesabını və əlavə aktiv balansı sahəsini birləşdirir
-- `value`: bir `Numeric` balans
+- `id`: aktiv tərifini, sahib hesabı və istəyə bağlı balans əhatəsini birləşdirən `AssetId`
+- `value`: `Quantity` tipli balans, mənfi ola bilməz
 
-Hesab sahibi tək protokol-standartlı və domeni olmayan şəxsdir. Aktiv tərifi, məsələn `payments.universal` kimi dataspace-səlahiyyətli bir domen altında layihələndirilə bilər.
+Sahib hesab kanonik və domensizdir. Aktiv tərifi məlumat məkanı göstərilmiş domen altında, məsələn, `payments.universal` altında göstərilə bilər.
 
-## Aktivlərin buraxılması siyasəti {#mintability}
+## Emissiya imkanı {#mintability}
 
-Aktiv tərifləri bu aktiv buraxılışı siyasət rejimlərini dəstəkləyir:
+Aktiv tərifləri bu emissiya rejimlərini dəstəkləyir:
 
-|Rejim|Mənası|
+| Rejim | Mənası |
 | ------------ | ----------------------------------------------------------------- |
-| `Infinitely` |Elastik təklif. Aktiv təkrar-təkrar buraxıla və məhv edilə bilər.|
-| `Once`       |Sabit tədarüklü token. O, bir dəfə buraxıla bilər və sonra məhv edilə bilər.|
-| `Not`        |Sabit təchizatlı token, yox edilə bilər, amma yenidən buraxıla bilməz.|
-| `Limited(n)` |Siyasət yeni aktiv vahidlərinin məhdud sayı əlavə əməliyyatlarda buraxılmasına imkan verir.|
+| `Infinitely` | Elastik ümumi həcm. Aktivi təkrar-təkrar emissiya və məhv etmək olar. |
+| `Once` | Ümumi həcmi sabit token. Onu bir dəfə emissiya etmək, sonra məhv etmək olar. |
+| `Not` | Ümumi həcmi sabit token; onu məhv etmək olar, lakin yenidən emissiya etmək olmaz. |
+| `Limited(n)` | Siyasət yeni aktiv vahidlərinin məhdud sayda əlavə əməliyyatla buraxılmasına icazə verir. |
 
-Normal elastik aktivlər üçün `Infinitely` istifadə edin və sabit təchizatlı və ya məhdud təchizatlı aktivlər üçün `Once` və ya `Limited(n)` istifadə edin. Aktiv təchizatı artıq müəyyən olunmayıbsa, ilkin siyasət kimi `Not`-dən istifadə etməyin.
+Adi elastik aktivlər üçün `Infinitely`, ümumi həcmi sabit və ya məhdud olan aktivlər üçün `Once` və ya `Limited(n)` istifadə edin. Aktivin ümumi həcmi artıq formalaşmayıbsa, `Not` rejimini ilkin siyasət kimi seçməyin.
 
-## Aktiv balansının sahəsi {#balance-scope}
+## Balansın əhatə dairəsi {#balance-scope}
 
-`balance_scope_policy` balansların necə bölünməsini idarə edir:
+`balance_scope_policy` balansların necə qruplaşdırıldığını idarə edir:
 
-- `Global`: hər hesab və aktiv tərifi üçün bir balans bölməsi
-- `DataspaceRestricted`: balanslar verilənlər məkanı konteksti üzrə bölünür
+- `Global`: hər hesab və aktiv tərifi üçün bir balans
+- `DataspaceRestricted`: balanslar məlumat məkanı konteksti üzrə bölünür
 
-Məlumat sahəsi ilə məhdudlaşdırılmış balanslar, eyni aktiv təyinatı bir neçə Nexus məlumat sahəsində istifadə olunduqda faydalıdır, lakin balanslar izolyasiya edilmiş qalmalıdır.
+Məlumat məkanı ilə məhdud balanslar eyni aktiv tərifi bir neçə Nexus məlumat məkanında istifadə olunduqda, lakin balanslar bir-birindən təcrid olunmuş qalmalı olduqda faydalıdır.
 
-## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
+## Taira-da sınayın {#try-it-on-taira}
 
-Bu yalnız oxumaq üçün API sorğular ictimai Taira testnetində real aktiv təriflərini göstərir:
+Bu oxuma çağırışları ictimai Taira test şəbəkəsindəki həqiqi aktiv təriflərini göstərir:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +72,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Cari Taira XOR haqqı aktiv tərifini tapın:
+Taira-nın cari XOR komissiya aktivinin tərifini tapın:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -89,34 +90,37 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-Üç nümunənin hamısı oxumalardır. Taira-də aktivləri vermək, məhv etmək və ya köçürmək üçün testnet-ə maliyyələşdirilmiş hesabdan və [SORA Nexus Məlumat Məkanlarına qoşul](/az/get-started/sora-nexus-dataspaces.md)-dakı qorunan axından istifadə edin.
+Hər üç nümunə oxunuşdur. Taira-da aktivləri emissiya etmək, məhv etmək və ya köçürmək üçün balansı faucet xidməti ilə doldurulmuş hesabdan və [SORA Nexus məlumat məkanlarına qoşulma](/az/get-started/sora-nexus-dataspaces.md) səhifəsindəki qorunan axından istifadə edin.
 
-Ödənişli Taira aktiv nümunəsi üçün testnet maliyyələşdirmə köməkçisini [Taira üzərində Testnet XOR əldə edin](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) bölməsindən `taira_faucet_claim.py` adı ilə saxlayın. Əvvəlcə testnet maliyyələşdirmə xidmətindən aktivi alın, sonra onu əməliyyatın gas aktivi kimi istifadə edin:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-```
-
-Sonra `ledger asset mint`, `ledger asset burn` və `ledger asset transfer` əmrlərində `--metadata ./taira.tx-metadata.json`-ı daxil edin.
+`ledger asset mint`, `burn` və `transfer` əmrlərinin hər biri üçün komissiyanı ödəyən göstərilməlidir. İmzalayan hesabdan ödəmək üçün `--fee-payer authority` istifadə edin.
 
 ## Təlimatlar {#instructions}
 
-Aktivlər Iroha Təlimat əməliyyatları ilə qeydiyyatdan keçirilə, buraxıla, məhv edilə və köçürülə bilər:
+Aktivləri Iroha xüsusi təlimatları ilə qeydiyyatdan keçirmək, emissiya etmək, məhv etmək və köçürmək olar:
 
 - [`Register` və `Unregister`](/az/blockchain/instructions.md#un-register)
 - [`Mint` və `Burn`](/az/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/az/blockchain/instructions.md#transfer)
 - [`SetKeyValue` və `RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
-Bax həmçinin:
+Standart olaraq bu qaydalar tətbiq edilir:
 
-- [CLI bələdçi](/az/get-started/operate-iroha-via-cli.md)
+| Əməliyyat | Kim edə bilər | Başqa hesablar üçün tokenlər |
+| --- | --- | --- |
+| Tərifi domendə qeydiyyatdan keçirmək | Domenin sahibi | Yoxdur |
+| Emissiya | Tərifin sahibi | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Məhvetmə | Balansın sahibi və ya tərifin sahibi | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Balansın köçürülməsi | Balansın sahibi | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+Tərifin sahibi hesabları da məhdudlaşdıra bilər: köçürmələri bloklaya, müəyyən dövr üçün çıxan məbləğə və ya balansa yuxarı hədd qoya bilər. Bax: [Aktiv köçürmələrinə nəzarət](/az/blockchain/financial-instruments.md#asset-transfer-controls).
+
+Həmçinin bax:
+
+- [CLI bələdçisi](/az/get-started/operate-iroha-via-cli.md)
 - [Rust dərsliyi](/az/guide/tutorials/rust.md)
 - [Python dərsliyi](/az/guide/tutorials/python.md)
 - [JavaScript/TypeScript dərsliyi](/az/guide/tutorials/javascript.md)
 - [Məlumat modeli](/az/blockchain/data-model.md)
-- [NFTs](/az/blockchain/nfts.md)
+- [NFT](/az/blockchain/nfts.md)
+- [Daxili aktiv eskrousu](/az/blockchain/escrow.md)
+- [Maliyyə alətləri](/az/blockchain/financial-instruments.md)

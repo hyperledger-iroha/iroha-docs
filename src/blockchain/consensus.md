@@ -9,6 +9,9 @@ All Iroha 3 networks use signed RS16 data-availability manifests and chunks,
 plus certified-body recovery. Data availability is a consensus requirement,
 not an optional deployment feature.
 
+This page explains how validators agree on a block, what they do when a leader
+or a payload is missing, and how to watch it happen on a running network.
+
 ## Sumeragi
 
 Sumeragi is Iroha's Byzantine-fault-tolerant consensus engine. It takes
@@ -23,44 +26,93 @@ one validator acts as proposer for the current view. The proposer drains
 eligible transactions from the queue, builds a candidate block, and announces
 the proposal to the active validator set.
 
+Proposals follow work. A leader never proposes an empty block, so an idle
+network stays at the same height until there is a transaction to include.
+
+Every round, which is one view of one height, puts the committee in an order
+that all validators compute for themselves:
+
+| Role       | Who                                            | Job                                                     |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------- |
+| Leader     | The first validator in the order               | Builds the block and sends it to every other member     |
+| Set A      | The first `2f + 1` validators, leader included | Votes in the normal case                                |
+| Proxy tail | The last validator of set A                    | Collects the votes and broadcasts each certificate      |
+| Set B      | The remaining `f` validators                   | Checks and stores the block, and votes if set A is slow |
+
+The leader position moves to the next validator at each height, and again after
+each failed view. A validator whose turns were skipped in recent committed
+blocks is placed behind the others for a while, 128 blocks by default.
+
+<CommitteeBloom controls />
+
+Take a validator offline to see how the others react. The committee keeps
+working while at least `2f + 1` validators are online.
+
 The same Sumeragi pipeline is used in both permissioned and Nominated
 Proof-of-Stake (NPoS) deployments:
 
-1. A validator proposes a block from queued transactions.
-2. Validators validate the proposal by executing the transactions against
-   the same world state.
-3. Validators exchange votes and quorum certificates for the current height
-   and view.
-4. Once the commit quorum is reached, peers commit the block and update
-   their world state.
+1. The leader signs a proposal and sends it to every other member, together
+   with the signed payload chunks.
+2. Each member rebuilds the payload, checks it, stores it durably, and executes
+   the transactions against the same world state.
+3. Set A members send a Prepare vote to the proxy tail. The vote names the
+   block hash and the execution result.
+4. The proxy tail combines `2f + 1` matching votes into a Prepare certificate
+   and broadcasts it.
+5. Set A members that hold the Prepare certificate send a Commit vote to the
+   proxy tail.
+6. The proxy tail combines `2f + 1` matching votes into a Commit certificate
+   and broadcasts it. The block is final.
+7. Every member writes the block to its block store, updates its world state,
+   and starts the next height.
 
-Validators sign only data they can reproduce locally. Before voting, a
-validator checks that the proposal belongs to the expected chain, height, and
-view; that transaction signatures and limits are valid; that lane routing and
-executor validation are deterministic; and that executing the payload produces
-the expected state transition. If the local result differs, the validator
-rejects the proposal instead of voting for it.
+If the certificates do not arrive in time, more validators step in before the
+view is abandoned. First, set B also votes to the proxy tail. If that is not
+enough, every member broadcasts its votes to the whole committee, and any member
+can build the certificate.
 
-Votes are small signed consensus messages. They refer to the proposed block,
-the height, the view, and the validator identity. Verified signatures form
-prepare and commit quorum certificates. A commit certificate is the durable
-proof that enough validators observed the same result for the same block.
-Each validator sends its Prepare and Commit votes to the full committee; any
-validator can aggregate the required equal votes and broadcast the resulting
-certificate.
+Validators sign only data they can reproduce locally. Before voting, a validator
+checks that the proposal belongs to the expected chain, height, and view; that
+it comes from the leader of that view; that the payload matches its signed
+manifest; and that transaction signatures and limits are valid. The proposal
+does not state the expected result. Each validator computes the result and puts
+it in its own vote. Votes for different results never add up to one certificate,
+so a validator that computes something else cannot change the outcome.
+
+Votes are small signed consensus messages. They refer to the network instance,
+the epoch, the height, the view, the block hash, the execution result, and the
+validator. Verified signatures form prepare and commit quorum certificates. A
+commit certificate is the durable proof that enough validators observed the same
+result for the same block.
+
+All members of a committee sign with the same algorithm. Iroha supports two for
+consensus keys, and genesis sets the choice:
+
+| Algorithm              | `kagami` name | Certificate                                                    |
+| ---------------------- | ------------- | -------------------------------------------------------------- |
+| BLS-normal (BLS12-381) | `bls_normal`  | Signatures are combined into one 96-byte value                 |
+| ML-DSA-65              | `ml-dsa`      | Post-quantum; carries one 3,309-byte signature for each signer |
+
+Both need a proof of possession, a signature that proves the operator holds the
+private key. A committee that mixes the two algorithms is rejected. An NPoS
+network that started with BLS-normal can move to ML-DSA-65 at an epoch boundary
+through the governed parameter `validator_voting_upgrade_v1`. The move is
+one-way.
 
 ### Quorum and observers
 
 The first-release protocol admits only an exact `3f + 1` voting committee,
 from 4 through 31 validators. Valid sizes are therefore 4, 7, 10, and so on,
 up to 31. For `n = 3f + 1`, the Byzantine fault budget is `f` and the commit
-quorum is `2f + 1`. Genesis generation and startup validation reject any other
-committee geometry.
+quorum is `2f + 1`. Every validator has one equal vote, whatever its stake.
+Genesis generation and startup validation reject any other committee geometry.
 
-Observer peers can synchronize committed blocks, but they do not propose,
-vote, or count toward the commit quorum. Use observers when a
-deployment needs local query capacity, indexing, monitoring, or regional block
-replication without increasing the number of voting validators.
+Observer peers can synchronize committed blocks, but they do not propose, vote,
+or count toward the commit quorum. Use observers when a deployment needs local
+query capacity, indexing, monitoring, or regional block replication without
+increasing the number of voting validators. Set `sumeragi.role = "observer"` in
+the node configuration. A validator keeps connections to at most 64 observers by
+default; change `sumeragi.max_observers` to raise the limit.
 
 ### View changes and recovery
 
@@ -71,11 +123,34 @@ committed block. It changes how validators try to finish the uncommitted
 height, carrying forward the highest known quorum or commit evidence so peers
 do not finalize conflicting blocks.
 
+Validators drive the change with signed Timeout votes. Each one carries the
+highest Prepare certificate that the validator has seen. `2f + 1` of them form a
+Timeout certificate, which starts the next view with the next leader. If the
+Timeout certificate contains a Prepare certificate, the new leader must propose
+that same block again. Otherwise it can propose a new one.
+
+The first view timeout is 2 seconds for four validators and 3 seconds for larger
+committees. It grows by half with each failed view, up to 30 seconds. Set
+`sumeragi.view_timeout_base_ms` and `sumeragi.view_timeout_max_ms` to change
+these values.
+
 Payload recovery is separate from the finality decision. A peer might receive
 a quorum or commit certificate before it has the full block payload. In that
 case, the peer requests signed RS16 payload chunks or a certified body,
 verifies the recovered bytes against the advertised hashes, and only then
 applies the block to the world state and Kura.
+
+Each validator also keeps a small safety record of what it has signed, so that a
+restart can never make it sign two conflicting votes. The record is stored next
+to the block store, in `<store directory>-sumeragi-records`.
+
+::: warning Never restore safety records from a backup
+
+Exclude the safety records from backups, and never copy them to another host. If
+you restore a disk image that contains them, start the node once with
+`iroha3d --sumeragi-storage-restored`.
+
+:::
 
 ### Consensus modes
 
@@ -87,118 +162,134 @@ queue, runtime, storage, and key-policy limits; it cannot override the mode or
 block cadence. Validators need the same signed genesis, topology, trusted peer
 data, and effective Sumeragi parameters.
 
-| Mode         | Best fit                                                                               | Validator set                                                                                                      | Operational focus                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Permissioned | Private, consortium, and operator-managed networks                                     | Validators come from the trusted peer topology agreed by the deployment                                            | Keep all validators on the same signed genesis, trusted peers, peer keys, and Sumeragi parameters          |
-| NPoS         | Public or Nexus-oriented networks where validation follows nomination and stake policy | Validators are selected by the NPoS profile, usually across epochs, and require BLS keys plus Proofs-of-Possession | Keep stake snapshots, signed epoch and election inputs, validator PoPs, and immutable block cadence aligned across the network |
+| Mode         | Best fit                                                                               | Validator set                                                                                                | Operational focus                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Permissioned | Private, consortium, and operator-managed networks                                     | The validators listed in signed genesis. They do not change                                                  | Keep all validators on the same signed genesis, trusted peers, peer keys, and Sumeragi parameters                              |
+| NPoS         | Public or Nexus-oriented networks where validation follows nomination and stake policy | Genesis lists the first validators. Later epochs elect them from registered candidates with enough self-bond | Keep stake snapshots, signed epoch and election inputs, validator PoPs, and immutable block cadence aligned across the network |
 
 ::: tip Permissioned mode
 
 Use permissioned mode when the validator roster is an explicit operational
-choice. This is the usual starting point for self-hosted Iroha networks
-because membership changes are deliberate governance or administrator
-actions. The important operational rule is that every validator must run with
-the same view of genesis, trusted peers, BLS Proofs-of-Possession, and
-Sumeragi parameters. A single peer with a different topology or signed genesis
-can prevent the network from committing.
+choice. This is the usual starting point for self-hosted Iroha networks. The
+validators are part of signed genesis, so using other validators means creating
+a new network. Registering another peer never gives it a vote. Every validator
+must run with the same signed genesis and Sumeragi parameters. A validator with
+a different genesis is on a different network and its votes do not count.
 
 :::
 
 ::: tip NPoS mode
 
-Use NPoS mode when the deployment profile expects validator participation
-to be driven by nomination and stake state. Public SORA Nexus deployments
-use NPoS, and their generated profiles include the BLS validator
-identities, Proofs-of-Possession, epoch settings, and Sumeragi NPoS
-parameters needed at startup. Epoch changes can replace the active validator
-set at defined heights, so operators need to monitor both consensus health and
-the stake or nomination state that feeds the next roster.
+Use NPoS mode when the deployment profile expects validator participation to be
+driven by nomination and stake state. Public SORA Nexus deployments use NPoS,
+and their generated profiles include the validator identities,
+Proofs-of-Possession, epoch settings, and Sumeragi NPoS parameters needed at
+startup. Epoch changes can replace the active validator set at defined heights,
+so operators need to monitor both consensus health and the stake or nomination
+state that feeds the next roster.
 
 :::
 
+### Epochs and elections
+
+An epoch is a fixed number of blocks, 3,600 by default, during which the NPoS
+committee stays the same. At the last block of epoch `E`, the network elects the
+committee for epoch `E + 2`, which leaves one whole epoch for the elected
+validators to prepare. Stake decides who can be elected. It does not give a
+validator more votes.
+
+The current validators certify every change of committee. If the elected
+validators are not all ready at the boundary, the change is cancelled and the
+current committee continues. The network does not stop.
+
+A validator that signs two conflicting messages creates evidence against itself.
+Leaders include such evidence in blocks, up to eight reports in each, and
+`iroha ops sumeragi evidence list` shows them. In NPoS mode the ledger applies a
+stake penalty after a delay.
+
+[Validators and Staking](/blockchain/staking.md) explains elections, rewards,
+penalties, and the on-chain settings. Rotating validators between epochs is not
+yet qualified for production networks.
+
 ## Multilane consensus
 
-Iroha's multilane consensus path is implemented through Nexus lane and
-dataspace configuration. It does not start a separate consensus instance
-for each lane. Sumeragi still finalizes one ordered block stream; lanes
-describe how transactions are routed, scheduled, accounted for, and stored
-inside that stream.
+Every network has lane `0`, which the global chain sequences itself. A chain can
+also run extra lanes when the governed on-chain parameter `sumeragi_lane_policy`
+defines them. Each extra lane is a separate Sumeragi instance with its own
+committee, heights, and certificates.
 
-The runtime configuration builds three pieces of lane state:
+A lane certifies batches of transactions. It never changes the world state. The
+global chain names the next certified lane blocks in its own block, and every
+global validator then executes their transactions one after another in the same
+order. The global commit certificate is what makes a lane transaction final.
 
-- `nexus.lane_catalog`: the configured lanes, each with a numeric `LaneId`,
-  alias, dataspace, visibility, storage profile, proof scheme, and
-  metadata.
-- `nexus.dataspace_catalog`: the configured dataspaces, each with a numeric
-  `DataSpaceId` and a fault-tolerance value used for relay committee
-  sizing.
-- `nexus.routing_policy`: the default lane/dataspace pair and ordered routing
-  rules that can match accounts or instruction paths.
+Lanes therefore add capacity to accept, spread, and certify transactions. They
+do not add execution capacity: the global chain still executes everything.
 
-When a transaction enters the queue, the lane router resolves it to a
-`RoutingDecision { lane_id, dataspace_id }`. In single-lane mode this is
-always lane `0` and the universal dataspace. In Nexus mode, the configured
-router applies dataspace-scoped rules, settlement routing, account rules,
-explicit routing rules, and finally the default route. The resolved lane
-and dataspace must exist in their catalogs, and the lane must be bound to
-the resolved dataspace; otherwise the transaction is rejected before it is
-queued.
-
-The queue keeps this routing decision with the transaction hash so that
-later stages do not have to infer it again. Proposal construction then uses
-the lane metadata in two ways:
-
-- It interleaves transactions by lane so one lane does not dominate the
-  block just because its transactions were queued first.
-- It applies per-lane transaction execution unit (TEU) limits. Transactions
-  that would exceed a lane's configured capacity are deferred and requeued,
-  except that the first overweight transaction for a lane can be admitted
-  to avoid livelock.
-
-During candidate preparation, Sumeragi aggregates the proposed payload by lane
-and dataspace and derives the lane-local data-availability identities. The
-recorded totals include transaction count, chunks, payload bytes, and TEU.
-After commit, those totals become the lane and dataspace commitment snapshots
-exposed through authenticated Sumeragi diagnostics. If a
-block contains lane settlement receipts, block processing also creates lane
-settlement commitments and relay envelopes that bind the block header,
-commit certificate, data-availability commitment hash, settlement proof,
-and lane payload size.
+[Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md) explains how
+transactions reach a lane, how the global chain merges lane blocks, when lanes
+open and close, and how data spaces with their own chains scale execution.
 
 ## Data availability and payload recovery
 
-Sumeragi v2 carries global payload availability through signed RS16
-`PayloadManifest` and `PayloadChunk` messages. The leader sends the signed
-manifest to the full committee and initially distributes deterministic chunks
-to Set A. A validator can Prepare-vote only after reconstructing the canonical
-body, validating the manifest and chunk hashes, storing the body durably, and
-completing deterministic validation. If the fast path stalls, recovery expands
-chunk delivery to Set B. Certified-body recovery and block sync provide the
-bounded recovery path when a peer learns finality before receiving the body.
+Before a validator votes, it must hold the block's payload. The leader splits
+the payload into rows and adds parity rows with RS16, a Reed-Solomon erasure
+code: any sufficiently large subset of the rows is enough to rebuild the
+payload.
 
-Multilane execution additionally derives a deterministic payload-ownership
-hash and lane-local RBC instance hash for each lane subject. Those identities
-bind lane proposals and certificates to the global carrier; they are not a
-separate global consensus session. A block still finalizes only when the peer
-has a valid commit certificate and the matching payload locally.
+The recommended layout uses 256 KiB rows in stripes of four data rows and two
+parity rows. Any four rows of a stripe rebuild it, so losing two costs nothing.
+A payload can be up to 16 MiB.
 
-Use the authenticated operator surfaces rather than a separate RBC endpoint:
+<ShardRecovery />
 
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi status`
-  reports the authoritative height, view, phase, certificates, and liveness
-  state.
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi diagnostics`
-  reports non-authoritative queue, pipeline, NPoS, lane, and dataspace
-  diagnostics, including lane payload ownership.
-- Prometheus signals such as `sumeragi_missing_block_requests`,
-  `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`,
-  `sumeragi_da_gate_block_total`, and `sumeragi_da_gate_satisfied_total`
-  separate missing-body recovery, data-availability gates, and message
-  handling; see
-  [Performance and metrics](/guide/advanced/metrics.md).
+The leader signs the `PayloadManifest` and every `PayloadChunk`, and sends them
+to every other member: data rows first, then parity rows. A validator can
+Prepare-vote only after reconstructing the canonical body, validating the
+manifest and chunk hashes, storing the body durably, and completing
+deterministic validation. A member that still lacks rows asks other members for
+them.
 
-Kura uses the derived lane configuration for storage layout. Each lane
-receives deterministic storage names such as `blocks/lane_000_core` and
-`merge_ledger/lane_000_core_merge.log`; lane lifecycle changes can
-provision, retire, or relabel those segments without changing the global
-block order.
+A certificate proves that a quorum agreed. It does not carry the payload. A peer
+that learns finality before receiving the body, such as a peer that was offline,
+fetches the certificates and signed rows, checks them, and applies the blocks in
+height order.
+
+## Monitor consensus
+
+Ask one peer for its view of consensus. These commands read operator routes, so
+they need an operator key that the node accepts:
+
+| Command                            | Shows                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `iroha ops sumeragi status`        | Height, view, stage, leader, proxy tail, committed and applied heights, and why the node is not signing |
+| `iroha ops sumeragi lanes`         | The on-chain record of each extra lane and the state of the lane's own instance                         |
+| `iroha ops sumeragi diagnostics`   | Queue, pipeline, and NPoS details for troubleshooting; these values are not proof of finality           |
+| `iroha ops sumeragi params`        | The on-chain Sumeragi parameters; the node must use the `developer` or `full` telemetry profile         |
+| `iroha ops sumeragi evidence list` | Recorded reports of conflicting signatures                                                              |
+
+```bash
+iroha --config ./client.toml \
+  --operator-private-key-file /absolute/path/operator.key \
+  --output-format text ops sumeragi status
+```
+
+`halted` in the status means that the node stopped to protect safety, for
+example because its safety record is damaged or because it computed a result
+that differs from the certified one. A halted node needs an operator.
+
+Prometheus reports the same state over time. Except for the queue, each series
+has a `lane` label: `global` for the global chain, or the lane number.
+
+| Metric                                                    | Use it to see                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `sumeragi_committed_height`, `sumeragi_applied_height`    | Progress, and how far applying lags behind finality                   |
+| `sumeragi_round_view`, `sumeragi_view_changes_total`      | Leaders or links that are failing                                     |
+| `sumeragi_round_stage`                                    | Rounds where set B or the whole committee had to help                 |
+| `sumeragi_commit_latency_ms`, `sumeragi_apply_latency_ms` | Time to finality, and time to update the state                        |
+| `sumeragi_fetch_requests_total`                           | Requests for missing blocks (`kind="sync"`) or bodies (`kind="body"`) |
+| `sumeragi_tx_queue_depth`, `sumeragi_tx_queue_saturated`  | A queue that fills faster than blocks drain it                        |
+| `sumeragi_halted`                                         | A node that stopped, with the `reason`                                |
+
+See [Performance and metrics](/guide/advanced/metrics.md) for how to collect and
+read metrics.

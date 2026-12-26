@@ -1,39 +1,48 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Python {#python}
 
-Дээд урсгалын ажлын орчин дахь Python SDK нь `iroha-python` байна. Анхны Iroha 3 гаргалт нь одоогийн Torii ба Norito гадаргууг чиглэлээ. Интеграцчилалд ашигласан багцын хувилбар эсвэл эх кодын өөрчлөлтийг тогтоож, ингэснээр SDK ба зангилаа ижил дарааллаар хадгалагдах форматын хувилбарт үлдэнэ.
+[Шилжүүлгийг гүйцэтгэх](/mn/guide/tutorials/index.md#run-the-transfer)
 
-Доорх нэргүй уншигдах жишээнүүд нийтийн Taira дээр `https://taira.sora.org`-ыг чиглүүлдэг. Маршрутыг зөвхөн уншигдах байж болох ч ганц протокол-стандартын дансны гарын үсэг эсвэл яг сүлжээний операторын гарын үсгийг шаарддаг; тэдгээр жишээнүүд тусад нь тэмдэглэгдсэн байдаг. Өөрчлөгдөж буй жишээнүүд нь гүйлгээний загвар бөгөөд тэдгээрийг илгээхийн өмнө бодит Taira баталгаажуулах эрх мэдэл, хувийн түлхүүр, төрөлжсөн төлбөрийн хүсэлтийг, хангалттай тестнет XOR, болон зорилтот замаар шаардагдах нэвтрэлт шаардлагыг шаарддаг.
+`iroha-python` нь Python SDK юм. Бүртгэлийн төлөвийг унших, гүйлгээ бүтээж гарын үсэг зурах, эцэслэлтийг хүлээх, үйл явдлыг урсгалаар авахад ашиглана уу. Python 3.10 ба түүнээс хойших хувилбар хэрэгтэй. Дамжуулах формат нь ижил байхын тулд зангилаатай ижил эх кодын хувилбараас бүтээнэ үү.
 
-Эдгээр жишээг дараах дарааллаар ашиглана уу:
+[Түргэн эхлэл](#quickstart) дотоод сүлжээн дээр ажиллана. Дараагийн жишээнүүд `https://taira.sora.org` дахь нийтийн Taira-д зориулагдсан. Маршрут зөвхөн унших зориулалттай боловч дансны каноник гарын үсэг эсвэл яг тухайн сүлжээний операторын гарын үсэг шаардаж болно; тийм жишээнүүдийг тусад нь тэмдэглэсэн. Өөрчлөлт хийдэг жишээнүүд нь гүйлгээний загвар юм. Тэдгээрийг илгээхийн өмнө Taira дээрх бодит эрх бүхий данс, хувийн түлхүүр, төрөлжүүлсэн хураамж төлөх зорилгын тодорхойлолт, хангалттай туршилтын XOR, мөн зорилтот маршрутын шаарддаг танилт хэрэгтэй.
 
-|Талбай|Олон нийтийн эсрэг Taira-д уралдаарай?|Танд хэрэгтэй зүйл|
+Жишээнүүдийг дараах дарааллаар ашиглана уу:
+
+| Шат | Нийтийн Taira дээр ажиллуулах уу? | Шаардлагатай зүйл |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|Нэрээ нууцлаж дуудлагыг уншсан|Тийм| Python багц болон сүлжээний хандалт|
-|Данс эсвэл оператороор баталгаажсан уншлага|Зөвхөн өөрийнхөө хүлээн зөвшөөрсөн таних тэмдгээр|Яг Taira `NetworkId` ба холбогдох данс эсвэл операторын түлхүүр|
-|Орон нутгийн гарын үсэг зурж, зааварчилгаа боловсруулах хүмүүс| `submit()` хүртэл сүлжээний дуудлага байхгүй|Уугуул өргөтгөл ба таны түлхүүр материал|
-|Гүйлгээ ба үйлчилгээний дуудлагын хувиргалт|Зөвхөн таны өөрийн санхүүжүүлсэн дансаар|баталгаажуулалтын гол данс, хувийн түлхүүр, яг Taira `NetworkId`, бичсэн шимтгэлийн зорилго, шимтгэлийн хөрөнгийн үлдлээ, болон маршрутын токенууд|
-|Фрейм кодек, крипто ба GPU туслахуудыг холбох|Зөвхөн орон нутгийн|Уламжлалт өргөтгөл; GPU туслагчид мөн CUDA чадвартай арын систем хэрэгтэй|
+| Нэргүй унших дуудлага | Тийм | Суулгасан SDK wheel-үүд, сүлжээний хандалт |
+| Данс эсвэл операторын танилттай уншилт | Зөвхөн хүлээн авагдсан өөрийн таних мэдээллээр | Taira-ийн яг `NetworkId`, харгалзах дансны эсвэл операторын түлхүүр |
+| Дотоод гарын үсэг ба зааврын бүтээгч | `submit()` хүртэл сүлжээний дуудлага байхгүй | Нэйтив өргөтгөл, өөрийн түлхүүрийн материал |
+| Төлөв өөрчилдөг гүйлгээ ба үйлчилгээний дуудлага | Зөвхөн санхүүжүүлсэн өөрийн дансаар | Эрх бүхий данс, хувийн түлхүүр, Taira-ийн яг `NetworkId`, төрөлжүүлсэн хураамжийн зорилгын тодорхойлолт, хураамжийн хөрөнгийн үлдэгдэл, маршрутын токен |
+| Connect фреймийн кодек, криптограф, GPU туслах функцүүд | Зөвхөн дотооддоо | Нэйтив өргөтгөл; GPU туслах функцэд CUDA дэмждэг төхөөрөмж мөн хэрэгтэй |
 
 ## Суурилуулах {#install}
 
-Сав баглаа боодолын мета өгөгдлийн нэр нь `iroha-python` байна. Залгалтгүй PyPI суулгалт амьд Taira сүлжээтэй нийцнэ гэж бүү таамагла. Таны интеграцийн зорилтот эх хэвлэлээс бүтээсэн дугуй эсвэл эх кодын ажиллах хуулбарыг суулгана уу:
+Хоёр wheel-ийг Iroha репозиторын үндсэн хавтаснаас, зангилааны ажиллуулж буй хувилбар дээр бүтээнэ үү. Нэйтив wheel-д бэхэлсэн Rust хэрэгслийн багц хэрэгтэй:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-Хэрэв төсөл upstream ажлын орчныг шууд ашигладаг бол Python хамаарлуудыг суулгаж, `Instruction`, `TransactionDraft`, гарын үсэг, криптограф, SoraFS-ийн native туслах, GPU туслах эсвэл Connect frame codec ашигладаг жишээг ажиллуулахын өмнө native өргөтгөлийг бүтээнэ. Upstream-ийн `python/iroha_python/README.md`-д заасан бүтээх командыг ашиглаад, native экспорт ачаалагдаж буйг шалгана:
+WebSockets-оор урсгал авахад `websocket-client` багц мөн хэрэгтэй бөгөөд түүнийг `ws` нэмэлт суулгана. Нэйтив экспортууд ачаалагдаж байгааг шалгана уу:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -42,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-Хэрэв `create_torii_client` импортолж байвал гэхдээ `Instruction` эсвэл `generate_ed25519_keypair` амжилтгүй болвол, цэвэр Python багц нь боломжтой боловч уугуул өргөтгөл нь биш юм.
+Дансны конструктор, I105-ыг яг таг задлан уншигч, заавар бүтээгч, гарын үсэг, криптограф, SoraFS-ийн нэйтив туслах функц, GPU туслах функц болон Connect фреймийн кодекүүдэд нэйтив wheel шаардлагатай. Дансны шалгалт энэ хувилбарын бүх түлхүүрийн алгоритм болон жинтэй олон гарын үсгийн бүрэн бодлогыг хүлээн авдаг; эхлэл, төгсгөлийн хоосон зай болон буруу бүтэцтэй түлхүүрээс татгалздаг. Нэйтив шалгалт байхгүй бол тодорхой алдаа гаргана. Тусдаа `iroha-torii-client` багц нэйтив wheel-гүйгээр нэргүй HTTP хүсэлт илгээж чаддаг ч дансны үйлдлүүдэд нь нэйтив wheel шаардлагатай хэвээр.
 
-## Хурдан эхлэлт {#quickstart}
+## Түргэн эхлэл {#quickstart}
 
-Олон нийтийн, зөвхөн унших боломжтой Taira API төгсгөлүүдээс эхлэ.
+Энэ программ [Дотоод сүлжээ бэлтгэх](/mn/guide/tutorials/index.md#prepare-a-local-network) хэсгийн хувьсагчдыг ашиглана.
+
+### Холбогдох {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## Хуваалцсан тохиргоо {#shared-setup}
+`chain_discriminant` нь дансны ID-ийн хаягийн угтварт агуулагддаг тоо юм. Энэ нь үүсгэсэн дотоод сүлжээнд 753, Taira дээр 369 байна.
 
-Энэ тохиргоог өөрчлөгдөж буй загваруудад ашигла. Илгээхээсээ өмнө бүх орлуулагчийг таны хэвлэн гаргах үеийн Taira эрх бүхий голын, хувийн түлхүүр, токен болон хөрөнгө/дансны ID-ээр солино уу.
+### Унших {#read}
 
-`authority` бол гүйлгээнд гарын үсэг зурдаг данс бөгөөд `private_key` үүнтэй таарч байх ёстой. Гүйлгээнүүд Taira-ийн яг гарал үүсэлтэй `NetworkId`-д холбогддог; гинж UUID нь гүйлгээний таних тэмдэг биш, харин байршуулалтын шошго юм. Төлбөр нь програмын метадатанаас хамааралгүйгээр бичигдсэн төлбөрийн зорилго болон яг одоогийн амьд үнийн дүнг ашигладаг. Доорхи данс болон түлхүүрийн орлуулагчид санаатайгаар хүчин төгөлдөр бус байдаг тул тэд санамсаргүйгээр илгээгдэж болохгүй.
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-Доорх бичих зүйл нь одоогийн тогтоожээ Taira блокчэйн санаачлын хэв шинж юм. Туршилтын сүлжээ дахин тохируулах нь үүнийг өөрчлөх боломжтой, тиймээс үүнийг гарын үсэгтэй нэвтрүүлгийн профайлээс шинэчилж, сүлжээ UUID-ээс битгий таамагла.
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### Илгээж, баталгаажуулах {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` нь HTTPS шаарддаг. Энэ дотоод HTTP сүлжээнд `charge_limits` нь шимтгэлийн дээд хэмжээг 1 XOR гэж тогтооно. Энэ хязгаарыг агуулсан гүйлгээнд гарын үсэг зурахын тулд `draft.sign` болон Ed25519 хувийн түлхүүрийг ашиглана уу.
+
+`submit_transaction_envelope_and_wait` гүйлгээ `Applied` болоход буцна. Илгээхээсээ өмнө хэшийг хадгална уу. Холболт тасрах эсвэл хүлээх хугацаа хэтэрвэл шинэ гүйлгээ илгээхийн оронд статусыг дахин уншина уу:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### Үйл явдлыг урсгалаар авах {#stream-events}
+
+::: warning
+Урсгал зөвхөн шууд горимтой. Нээгдэхээс өмнө болсон үйл явдлыг илгээдэггүй тул илгээхээсээ өмнө түүнийг өөр урсгалд (thread) нээнэ үү.
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### Алдаа боловсруулах {#handle-errors}
+
+| Онцгой тохиолдол | Утга учир |
+| --- | --- |
+| `ToriiError` | Torii хүсэлтээс татгалзсан. `status`, `code`, `message`, `reject_code`-ыг уншина уу. |
+| `ToriiQueryError`, `ListQueryError` | Цуглуулгын лавлах хүсэлт хүчингүй. |
+| `TransactionStatusError` | Гүйлгээнээс татгалзсан эсвэл хугацаа нь дууссан. `hash_hex` ба `status`-ыг уншина уу. |
+| `SseStreamError` | Үйл явдлын урсгал алдаагаар дууссан. `code` ба `dropped_messages`-ийг уншина уу. |
+
+Гарын үсэгтэй гүйлгээг илгээсний дараа гарсан алдаа `signed_transaction_hash_hex` атрибуттай байна. Үр дүнг олохдоо үүнийг ашиглана уу.
+
+## Нийтлэг тохиргоо {#shared-setup}
+
+Төлөв өөрчилдөг загваруудад энэ тохиргоог ашиглана уу. Илгээхээс өмнө орлуулах утга бүрийг өөрийн байршуулалтын Taira дээрх эрх бүхий данс, хувийн түлхүүр, токен, хөрөнгө/дансны ID-аар солино уу.
+
+`authority` нь гүйлгээнд гарын үсэг зурдаг данс бөгөөд `private_key` түүнд таарах ёстой. Жишээнүүд дансны ID-г түлхүүрээс гаргадаг. Гүйлгээ нь Taira-ийн генезисээс гаргасан яг `NetworkId`-тай холбогддог; гинжний UUID нь байршуулалтын шошго болохоос гүйлгээний таних мэдээлэл биш. Хураамж нь аппликейшний метадатагаас үл хамааран төрөлжүүлсэн төлбөрийн зорилгын тодорхойлолт болон яг одоогийн урьдчилсан тооцооллыг ашигладаг. Доорх орлуулах утгууд санамсаргүй илгээгдэхээс сэргийлж зориуд хүчингүй байна.
+
+Доорх утга нь нийтийн Taira төгсгөлийн цэгийн өгдөг генезисийн таних мэдээлэл юм. Туршилтын сүлжээг дахин эхлүүлэхэд энэ өөрчлөгдөнө. Зангилааны мэдээлж буй утга болон операторын зарлалтай харьцуулна уу. Гинжний UUID-аас хэзээ ч таамаглаж бүү гарга:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -87,8 +196,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -96,18 +206,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -119,6 +232,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -128,6 +242,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -139,13 +254,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` зөвхөн зааврын агуулгыг бүтээдэг. `submit()` нь SDK бодит төлбөрийн үнийн төсөөллийг авдаг, яг төлөвлөсөн агуулгыг гарын үсэг зурдаг, үүнийг Torii руу илгээдэг, бөгөөд төлвийг хүлээдэг цэг юм.
+`Instruction.*` дуудлагууд зөвхөн зааврын агуулгыг бүрдүүлнэ. Харин `submit()` дээр SDK хураамжийн одоогийн урьдчилсан тооцооллыг авч, тооцоолсон яг тэр агуулгад гарын үсэг зурж, Torii руу илгээж, статусыг хүлээнэ.
 
-## Төлбөр ба гүйлгээний процессын зардал {#fees-and-gas}
+## Хураамж ба газ {#fees-and-gas}
 
-Бичих гүйлгээнд `FeePaymentIntent` бичигдсэн ба санхүүжсэн хураамжийн хөрөнгийн тэнцэл хэрэгтэй. Taira дээр нийтийн тестнетийн санхүүжилтийн үйлчилгээ тестнет XOR-г санхүүжүүлдэг. Python SDK тогтсон гарын үсэггүйг илгээдэг заранд зориулсан Torii төлбөрийн яг үнийн үнэлгээнд зориулсан ачаа, үнийн санал төллөө авагчийг эсвэл ачааг орлуулсангүй гэдгийг баталгаажуулж, үнийн санал болгосон санааг гарын үсэг зурах. Гүйлгээний metadata-д төлбөрийн сонголтыг битгий оруулаарай.
+Бичих гүйлгээнд төрөлжүүлсэн `FeePaymentIntent` болон санхүүжүүлсэн хураамжийн хөрөнгийн үлдэгдэл хэрэгтэй. Taira дээр нийтийн токен түгээгч туршилтын XOR олгоно. Python SDK гарын үсэггүй, тогтсон агуулгыг хураамжийн яг урьдчилсан тооцоололд зориулж Torii руу илгээж, тооцоолол төлөгч эсвэл агуулгыг сольсонгүйг шалгаж, тооцоолсон зорилгын тодорхойлолтод гарын үсэг зурна. Хураамжийн сонголтыг гүйлгээний метадатад бүү оруул.
 
-Дээрх `submit()` туслах нь төлбөрийг гүйлгээний гарын үсэг зурсан данснаас хэвлэж эхэлдэг бөгөөд түүний цэнэглэх хязгаарууд санаатайгаар хоосон байдаг. `quote_and_sign()` гарын үсэг зурхаас өмнө амьд үнийн саналаас тэдгээрийг бөгөлдөг:
+Дээрх `submit()` туслах функц эрх бүхий данс төлөх зорилгын тодорхойлолтоос эхэлдэг бөгөөд түүний хураамжийн хязгаар зориуд хоосон байна. `quote_and_sign()` гарын үсэг зурахаас өмнө тэдгээрийг одоогийн урьдчилсан тооцооллоос бөглөнө:
 
 ```python
 draft = TransactionDraft(
@@ -153,6 +268,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -170,26 +286,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-Бичлэг илгээхээс өмнө зөвшөөрлийн үндсэн данс хангалттай шимтгэлийн хөрөнгөтэй байгаа эсэхээ шалгаарай. Нарийн тестнетийн санхүүжилтийн үйлчилгээ ба хөрөнгийн ID нь сүлжээний тусгай байдаг; энэ нь Taira хэлбэр юм:
+Бичилт илгээхээс өмнө эрх бүхий данс хураамжийн хөрөнгөөс хангалттай эзэмшиж байгааг шалгана уу. Хөрөнгийн ID сүлжээ бүрд өөр; Taira дээрх XOR нь дараах байдалтай:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-Тестнет санхүүжүүлэх үйлчилгээ баланс шалгах зориулалтаар ашиглах тодорхой `asset_id`-ыг буцаана. Амьд үнийн саналыг `FEE_ASSET_DEFINITION` төлбөр авсан эсэхийг шалга; гүйлгээгээр тухайн хөрөнгийг метадатаар сонгохгүй.
+Одоогийн урьдчилсан тооцоолол `FEE_ASSET_DEFINITION`-аар хураамж авч байгааг шалгана уу; гүйлгээ тэр хөрөнгийг метадатагаар сонгодоггүй.
 
-Програмын мета өгөгдөл нь сайн дурынх бөгөөд төлбөрийн утга агуулагдаагүй:
+Аппликейшний метадата заавал биш бөгөөд хураамжид ямар ч нөлөөгүй:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -199,114 +308,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-Хэрэв та хураамжийн зорилгыг орхиж, төлөвлөгөөгүй активын үнийг хүлээн авбал, үнийн дүнг тогтоосны дараа ачааг өөрчилбөл, эсвэл санхүүжилтгүй дансаар гарын үсэг зурвал, гүйлгээг илгээж болохгүй.
+Хураамжийн зорилгын тодорхойлолтыг орхисон, гэнэтийн хөрөнгөөр тооцсон урьдчилсан тооцооллыг хүлээн зөвшөөрсөн, урьдчилсан тооцооллын дараа агуулгыг өөрчилсөн, эсвэл санхүүжүүлээгүй дансаар гарын үсэг зурсан бол гүйлгээг илгээж болохгүй.
 
-## Нэр нь нууц Taira уншиж байна {#anonymous-taira-reads}
+## Taira-аас нэргүйгээр унших {#anonymous-taira-reads}
 
-Эдгээр дуудлагууд нь каталогийн хаяг нь нэрээ нууцлах уншлагыг зөвшөөрдөг Taira чиглүүлэгчийг ашигладаг:
+Эдгээр дуудлага каталог нь нэргүй уншилтыг зөвшөөрдөг Taira маршрутуудыг ашиглана:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` ба бүх `/v1/sumeragi/*` операторын цэг-цагийн өгөгдлийн харагдах байдал нь төлөвийг өөрчилдөггүй байсан ч яг сүлжээний операторын гарын үсгийг шаарддаг. Нэргүй зангилаанд `request_json("GET", "/status")`-ыг ашигла. Консенсус буюу нодын дотоод цагийн оношилгооны хувьд доор дурдсан статусын өгөгдөл болон операторын тохиргоог ашиглана уу. Холболтын статус нь тусдаа протоколын маршрут бөгөөд тухайн сессийн удирдлагын токен хэрэгтэй.
+Хуудас нь хүсэлт `include_total=True` гэж тохируулсан үед л `total`-тай байна.
 
-## Заавар баригчид {#instruction-builders}
+`/v1/time/status` болон операторын `/v1/sumeragi/*` агшны хуулбар бүр төлөв өөрчилдөггүй ч яг тухайн сүлжээний операторын гарын үсэг шаарддаг. Зангилааны нэргүй статусын агуулгад `request_json("GET", "/status")`-ийг, зөвшилцөл эсвэл зангилааны дотоод цагийн оношилгоонд доорх операторын тохиргоог ашиглана уу. Connect сессийн статус нь тусдаа протоколын маршрут бөгөөд тэр сессийн удирдлагын токен шаарддаг.
 
-SDK нь хамгийн нийтлэг зааврын гэр бүлүүдэд зориулсан төрөлжсөн бүтээх програмуудыг ил болгож, JSON нь анхдагч Python аргууд биш хувилбаруудын хувьд оргон зайлж болох гарцыг өгдөг. Дараах хэсгүүд нь гүйлгээний загварыг өөрчилж байгаа бөгөөд нээлттэй Taira-д гарын үсэг бүхий дансгүйгээр илгээгээгүй.
+## Заавар бүтээгч {#instruction-builders}
 
-Боломжтой бол төрөлжсөн туслахуудыг сонгоорой: тэдгээр нь хэвийн болгодог Python үнэт зүйлсийг шалгаж, буруу хэлбэртэй тохиолдолд эрт буруу гарга. Ашигла `Instruction.from_json` зөвхөн зааваргүй хувилбар хэрэгтэй үед Python туслагч одоогоор байхгүй.
+SDK хамгийн түгээмэл зааврын бүлгүүдэд төрөлжүүлсэн бүтээгч өгдөг. Бусад зааврыг CLI эсвэл өөр SDK-гаас [импортолж](#json-escape-hatch) болно. Дараах кодын хэсгүүд нь бүртгэлийг өөрчилдөг гүйлгээний загвар юм. Гарын үсэг зурах данс шаардлагатай тул тэдгээрийг нийтийн Taira туршилтын сүлжээ рүү илгээгээгүй.
 
-|Зааварчилгаа гэр бүл| Python гадаргуу |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|Бүртгүүлэх|`register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` нь genesis/bootstrap хэрэгслийн зориулалтаар хадгалагдсан болно|
-|Бүртгэлээс гаргах| `unregister_trigger`; бусад хувилбаруудад `Instruction.from_json` ашиглана уу|
-|Шинэчлэх/Шатаах| `mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`, `burn_trigger_repetitions`                                                                                          |
-|Шилжүүлэх| `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
-|Мета өгөгдөл ба хяналт| `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value`                                                                        |
-| RWA амьдралын мөчлөг| `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`|
+Төрөлжүүлсэн туслах функц байвал түүнийг илүүд үзнэ үү: тэдгээр нь Python утгыг хэвийн хэлбэрт оруулж, хүчингүй бүтцэд эрт алдаа гаргадаг. `Instruction.from_json`-ийг зөвхөн Python туслах функцгүй зааврын хувилбар хэрэгтэй үед ашиглана уу.
+
+| Зааврын бүлэг | Python интерфейс |
+| --- | --- |
+| Бүртгэх | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`; `register_domain` нь генезис/анхны эхлүүлэлтийн хэрэгсэлд зориулагдсан |
+| Бүртгэлээс хасах | `unregister_trigger` |
+| Шинээр гаргах/эргэлтээс устгах | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| Шилжүүлэх | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| Метадата ба хяналт | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| Зөвшөөрөл | `grant_account_permission`, `revoke_account_permission` |
+| RWA-ийн амьдралын мөчлөг | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
 | ExecuteTrigger | `execute_trigger` |
-|Репо/төлбөрийн өргөтгөлүүд|`repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp`|
-|Уугуул хөрөнгийн түгжээ| `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, мөн клиент `*_and_wait` туслахууд|
-|Өгөх/Хасах, SetParameter, Түүх, Захиалгат, Сайжруулах, мөн бага хэрэглэгддэг бүртгэх/бүртгэл устгах хувилбарууд|`Instruction.from_json` эсвэл `TransactionBuilder.add_instruction_json` нэг протокол-стандарт `InstructionBox` JSON|
+| Репо/тооцооны өргөтгөл | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| Хөрөнгийн нэйтив түгжээ | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, мөн клиентийн `*_and_wait` туслах функцүүд |
+| Нөхцөлт эскроу | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow`, мөн клиентийн `*_and_wait` туслах функцүүд |
+| Гэрээний дуудлага | `TransactionDraft.add_contract_call` |
+| Үүрэг, NFT бүртгэл, параметр болон бусад хувилбар | Кодолсон заавартай `Instruction.from_json` |
 
-Эскроу маягийн нөхцөлт төлбөрийн хувьд [Уугуул хөрөнгийн эскроу](/mn/blockchain/escrow.md#python-asset-locks)-ыг үзнэ үү. Python нь одоогоор ерөнхий хөрөнгийн түгжээг дэмжих анхны зэрэглэлийн туслахуудыг үзүүлдэг; зах зээлийн болон нэргүй эскроу туслахууд нь одоогоор анхны зэрэглэлийн Python арга биш юм.
+Эскроу маягийн нөхцөлт төлбөрийг [Хөрөнгийн нэйтив эскроу](/mn/blockchain/escrow.md#python-asset-locks)-гоос үзнэ үү. Python-д хөрөнгийн ерөнхий түгжээ болон нөхцөлт эскроуд зориулсан туслах функцүүд бий. Худалдааны талбарын болон нэрээ нууцалсан эскроуд туслах функц байхгүй.
 
-### Домэйнуудыг тохируулж, дараа нь данс болон хөрөнгүүдийг бүртгэ {#set-up-domains-then-register-accounts-and-assets}
+### Домэйныг тохируулж, дараа нь данс, хөрөнгө бүртгэх {#set-up-domains-then-register-accounts-and-assets}
 
-Энгийн домайн үүсгэх үйл явц мэдүүлгийн алиасын төлөвлөгчөөр дамжин явагддаг тул SNS түрээс, эзлэгчийн хүчин чадал, төлбөрийн үнэ баталгаажуулалтын хамгаалалт, болон домайн төлөвийг хамтдаа шалгадаг. Өөрийн SDK эсвэл нэвтрэлт үйлчилгээтэй нууцлалыг агуулаагүй `AliasSetupPlanRequestV1` зорилгыг үүсгээд, дараа нь `iroha app alias setup plan` ба `iroha app alias setup apply`-г ашиглана уу. `Instruction.register_domain`-ийг хэрэглээний гүйлгээнээс өгч болохгүй; тэр бүтээгч нь genesis/bootstrap хэрэгслийн хувьд үлдэнэ.
+Энгийн домэйныг декларатив алиас төлөвлөгчөөр үүсгэдэг. Ингэснээр SNS түрээс, эзэмшигчийн эрх, урьдчилсан тооцооллын хамгаалалт, домэйны төлөвийг хамтад нь шалгана. SDK эсвэл анхны бүртгэлийн үйлчилгээгээрээ нууц утга агуулаагүй `AliasSetupPlanRequestV1` зорилгын тодорхойлолт үүсгээд, `iroha app alias setup plan` ба `iroha app alias setup apply`-г ашиглана уу. Анхдагч гүйцэтгэгч генезисийн дараа `Instruction.register_domain`-оос татгалздаг.
 
-Домайн тохиргооны төлөвлөгөө батлагдсаны дараа домайн эзэмшдэг объектуудыг бүртгэ. Taira гэх мэт нийтлэг сүлжээнд домайн болон танд оноогдсон дансны нэрийн санг ашигла.
+Домэйн тохируулах төлөвлөгөө эцэслэн батлагдсаны дараа домэйны эзэмшдэг объектуудыг бүртгэнэ үү. Taira зэрэг хуваалцсан сүлжээнд өөрт тань оноосон домэйн ба дансны нэрийн орон зайг ашиглана уу.
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` нь өгөгдлийн загварын хүлээн авдаг `Infinitely`, `Once`, `Not`, эсвэл `Limited(n)` утгуудыг хүлээн авдаг. Хязгааргүй тоон хөрөнгийн хувьд `scale`-ийг орхиж болно.
+Шинэ тодорхойлолтыг гүйлгээний эрх бүхий данс эзэмшинэ. `balance_scope_policy` нь `Global` эсвэл `DataspaceRestricted` байна. `mintable` нь өгөгдлийн загварын хүлээн авдаг `Infinitely`, `Once`, `Not` эсвэл `Limited(n)` утгыг авна. Хязгаарлалтгүй тоон хөрөнгөд `scale`-ийг орхино уу.
 
-### асуудал үүсгэх, устгах, болон хөрөнгийг шилжүүлэх {#mint-burn-and-transfer-assets}
+### Хөрөнгийг шинээр гаргах, эргэлтээс устгах, шилжүүлэх {#mint-burn-and-transfer-assets}
 
-Эдгээр дуудлагууд нь өмнөөс нь бүртгэлтэй хөрөнгийн ID-г ашигладаг. Эхлээд хөрөнгийн тодорхойлолтыг бүртгүүлж, дараа нь хөрөнгийг эзэмшдэг дансны хувьд тодорхой хөрөнгийн ID-г бүтээнэ үү.
+Эдгээр дуудлага одоо байгаа хөрөнгийн ID-г ашиглана. Эхлээд хөрөнгийн тодорхойлолтыг бүртгээд, хөрөнгийг эзэмшдэг дансанд тодорхой хөрөнгийн ID бүрдүүлнэ үү: `<definition-id>#<account-id>`, нэг өгөгдлийн орон зайд хязгаарлагдсан үлдэгдэлд араас нь `#dataspace:<id>`.
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### Өмчлөл шилжүүлэх {#transfer-ownership}
+### Эзэмшлийг шилжүүлэх {#transfer-ownership}
 
-Эзэмшлийн шилжүүлэг нь домайн, хөрөнгийн тодорхойлолт, эсвэл NFT-ын хэн удирдахыг өөрчилдөг. Гүйлгээний зөвшөөрлийн үндсэн этгээдээр одоогийн эзэмшигчийг ашигла.
+Эзэмшлийн шилжүүлэг нь домэйн, хөрөнгийн тодорхойлолт эсвэл NFT-г хэн удирдахыг өөрчилнө. Гүйлгээний эрх бүхий дансаар одоогийн эзэмшигчийг ашиглана уу.
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### Мета өгөгдлийг тогтоох ба устгах {#set-and-remove-metadata}
+### Метадата тохируулах ба устгах {#set-and-remove-metadata}
 
-Мета өгөгдлийн утгууд JSON-д цуваагаар хувиргаж болохуйц байх ёстой. Та `TransactionDraft`-ыг ашиглах үед `TransactionConfig`-д байгаа эрх олгох гол нь анхдагч зорилтот данс болдог.
+Метадатагийн утгууд JSON болгон цуваалах боломжтой байх ёстой. `TransactionDraft` ашиглахад `TransactionConfig` дахь эрх бүхий данс анхдагч зорилтот данс болно.
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -322,7 +437,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-Өндөр түвшний ноорог туслах нь анхдагчаар гүйлгээний зөвшөөрлийн зарчмыг чиглүүлдэг:
+Ноорогийн дээд түвшний туслах функц анхдагчаар гүйлгээний эрх бүхий дансанд үйлчилнэ:
 
 ```python
 draft = TransactionDraft(
@@ -330,6 +445,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -338,9 +454,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### Бодит Дэлхийн Хөрөнгүүд {#real-world-assets}
+### Бодит ертөнцийн хөрөнгө {#real-world-assets}
 
-RWA туслахууд хөрөнгөнд онцгой metadata, гарал үүсэл, болон контроллерийн бодлогод зориулсан JSON-серилайз хийх боломжтой payload-уудыг ашигладаг. `register_rwa` нь `id` эсвэл `owner`-ийг хүлээн авдаггүй: программ хангамжийн гүйцэтгэлийн орчин нь `RwaId`-г үүсгэдэг бөгөөд гүйлгээний зөвшөөрлийн эрх мэдэлтэй этгээд анхны эзэмшигч болдог.
+Анхдагч гүйцэтгэгч RWA зааврын бүх төрлөөс татгалздаг тул эдгээр жишээнд тийм зааврыг хүлээн авдаг гүйцэтгэгчтэй сүлжээ хэрэгтэй. [Бодит ертөнцийн хөрөнгө](/mn/blockchain/rwas.md) хэсгийг үзнэ үү.
+
+RWA туслах функцүүд хөрөнгийн өвөрмөц метадата, гарал үүсэл, хянагчийн бодлогод JSON болгон цуваалах боломжтой агуулга ашигладаг. `register_rwa` нь `id` эсвэл `owner` хүлээн авдаггүй: рантайм `RwaId`-г үүсгэж, гүйлгээний эрх бүхий данс анхны эзэмшигч болно.
 
 ```python
 draft = TransactionDraft(
@@ -348,6 +466,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -378,13 +497,11 @@ draft.register_rwa(
 )
 ```
 
-Бүртгэлийн гүйлгээ дууссаны дараа үүсгэсэн ID-ийг олоход `FindRwas`, `/v1/rwas`, RWA арга хэмжээ эсвэл хайгчийн чиглэлийг ашиглана уу:
+Бүртгэх гүйлгээ эцэслэн батлагдсаны дараа үүсгэсэн ID-г олохын тулд `FindRwas`, `/v1/rwas`, RWA үйл явдал эсвэл эксплорерын маршрутуудыг ашиглана уу:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
 Дараагийн үйлдлүүд үүсгэсэн `hash$domain` ID-г ашиглана:
@@ -400,6 +517,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -457,15 +575,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-Бүх шилжүүлэг нь одоогийн талбай дээр `owned_by`-г өөрчлөх боломжтой. Хэсэгчлэн шилжүүлэг ба нэгтгэл нь үүссэн хүүхэд талбайг бий болгодог.
+Бүрэн шилжүүлэг одоо байгаа лотын `owned_by`-г өөрчилж болно. Хэсэгчилсэн шилжүүлэг болон нэгтгэл нь шинээр үүсгэсэн охин лот бий болгоно.
 
-### Түгээгчид {#triggers}
+### Триггер {#triggers}
 
-Гүйцэтгэгдэх файл өөр зааврын дарааллаар байх үед триггер бүртгэлийн туслагчийг ашигла.
+Гүйцэтгэх агуулга нь өөр зааврын дараалал бол триггер бүртгэх туслах функцүүдийг ашиглана уу:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -489,29 +607,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii мөн тригерийн сангийн туслах REST-ыг ил болгодог:
+`Instruction.execute_trigger(trigger_id, args=...)` зөвхөн дуудлагаар ажилладаг триггерийг ажиллуулна. Бүртгэл цагийн болон precommit триггерт түүнээс татгалзана. Python-д дуудлагаар ажилладаг триггер бүртгэх туслах функц байхгүй тул [триггерийн жор](/mn/cookbook/triggers.md)-т үзүүлсний дагуу CLI-аар бүртгэнэ үү.
+
+Torii-д бүртгэгдсэн триггерүүдийг жагсаадаг маршрут байхгүй. Зангилааны оператор дууссан ажиллуулалтын түүхийг [операторын клиент](#governance-runtime-and-admin-surfaces)-ээр уншиж болно:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-Триггерийн бүртгэлийн дуудлагууд зөвхөн триггерийн бичлэгийг унших эсвэл шалгах болно. Бүртгэл, гүйцэтгэл, давтамжийн өөрчлөлтүүд болон бүртгэлээс устгах нь өөрчлөлт оруулах үйлдлүүд юм.
+`outcome` нь `Success` эсвэл `Failure` байна. Бүртгэгдсэн триггерүүдийг лавлахдаа CLI эсвэл Rust SDK-г ашиглана уу.
 
-### Репо ба санхүүгийн гүйлгээний тохиролцооны зааврууд {#repo-and-settlement-instructions}
+### Репо ба тооцооны заавар {#repo-and-settlement-instructions}
 
-Repo ба хоёр талт төлбөр тооцооны туслахууд гараар боловсруулахгүйгээр Norito өгөгдлийн багцын оронд салбарын онцлогтой зааврын хувилбаруудыг нэмж оруулдаг:
+Репо болон хоёр талт тооцооны туслах функцүүд Norito агуулгыг гараар бүрдүүлэлгүйгээр салбарын зааврын хувилбаруудыг нэмнэ:
 
 ```python
 from iroha_python import (
@@ -528,20 +647,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -551,23 +678,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -578,14 +707,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -594,46 +723,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Оргих гарц {#json-escape-hatch}
+Тооцооны ID нь `<reference>$<account>` бөгөөд данс нь тооцоогоор зарлага гарах данснуудын нэг байна. Илгээхээс өмнө зарлага гарах бусад данс тус бүр яг тухайн нөхцөлд зориулсан `CanExecuteSettlement` зөвшөөрлийг эрх бүхий дансанд олгох ёстой.
 
-Хэрэв Python туслах бэлэн биш бол каноник өгөгдлийн загварын `InstructionBox` JSON-ийг `Instruction.from_json`-д өгнө. Туслахууд төрөлжиж бэлэн болтол `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, зангилаа/үүрэг/NFT бүртгэл болон триггерээс бусад бүртгэл цуцлах хувилбарт энэ аргыг зөвлөж байна.
+### JSON ашиглах нөөц арга {#json-escape-hatch}
+
+Python туслах функц байхгүй бол зааврыг өөр хэрэгслээр бүтээж, импортолно уу. `Instruction.from_json` нь CLI-ийн `--emit-instructions`-оор хэвлэдэг кодолсон хэлбэрийг хүлээн авна: кодолсон зааврын Base64-ийг агуулсан JSON мөр. `Grant`, `Register`, `SetParameter`-ийн гараар бичсэн JSON объектыг хүлээн авдаггүй.
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-Транзакцын хязгаарт тайпсан хэсгийн замыг хадгалаарай: энэ нь яг `NetworkId`, төлбөрийн хүсэлтийг, мөн гарын үсэг зурхаас өмнөх үнийн тогтмол байдлыг хадгалдаг. Шууд `TransactionBuilder` ашиглах нь ижил утгуудыг шаарддаг бөгөөд амьд үнийн баталгааг тодорхой шалгахыг шаарддаг тул програмын кодын хувьд богино зам биш юм.
+`Instruction.from_norito_bytes` ижил кодолсон зааврыг байт хэлбэрээр хүлээн авна. Зааврыг зөвхөн итгэдэг хэрэгслээс импортолно уу: кодолсон хэлбэрээс юу хийдэг нь харагддаггүй.
 
-Үүсгэсэн эсвэл ил тод бус заавруудын хувьд, тестийн материалуудыг хадгалахаасаа өмнө JSON-р дамжуулан эргүүлэх:
+Гүйлгээний хил дээр төрөлжүүлсэн ноорогийн замыг баримтална уу: энэ нь яг `NetworkId`, хураамж төлөх зорилгын тодорхойлолт, гарын үсэг зурахаас өмнө урьдчилан тооцоолох дүрмийг хадгална. `TransactionBuilder`-ийг шууд ашиглахад ижил утгууд дээр нэмээд одоогийн урьдчилсан тооцооллыг тусад нь шалгах шаардлагатай тул аппликейшний кодод энэ нь дөт зам биш.
+
+Үүсгэсэн эсвэл битүү зааврыг туршилтын өгөгдөл болгон хадгалахаас өмнө JSON руу хөрвүүлж, буцаан хөрвүүлж шалгана уу:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## Гүйлгээний урсгалын процессууд {#transaction-workflows}
+## Гүйлгээний ажлын урсгал {#transaction-workflows}
 
-Гарын үсэг зурхаас өмнө олон заавар үүсгэдэг програмд `TransactionDraft` ашигла. Төслийг нэг дор гүйлгээний түвшний тохиргоо болох `ttl_ms`, `nonce` болон метадатаг хадгалах боломжийг олгож, дараа нь нэг удаа гарын үсэг зурна:
+Гарын үсэг зурахаас өмнө олон заавар бүтээдэг аппликейшнд `TransactionDraft`-ийг ашиглана уу. Ноорог `ttl_ms`, `nonce`, метадата зэрэг гүйлгээний түвшний тохиргоог нэг газар байлгаж, дараа нь нэг удаа гарын үсэг зурах боломж өгнө:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -646,7 +781,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -662,7 +797,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-Шалгалт, аудит хийх эсвэл түрийвч шилжүүлэх зориулалтаар тодорхой техник manifest-ийг экспортлох:
+Хянах, аудит хийх эсвэл хэтэвчид хүлээлгэж өгөх детерминистик манифест экспортолно уу:
 
 ```python
 import json
@@ -678,7 +813,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-Зорилтот эгнээ шаарддаг бол гарын үсэг зурахаас өмнө эгнээний нууцлалын нотолгоог хавсаргана:
+Зорилтот эгнээ шаарддаг бол гарын үсэг зурахаас өмнө эгнээний нууцлалын нотолгоог хавсаргана уу:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -694,27 +829,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## Асуултууд {#queries}
+## Лавлах хүсэлт {#queries}
 
-Товлосон лавлагааны туслахууд нь түүхий JSON толь бичгүүдийн оронд өгөгдлийн ангиудыг буцаадаг. Эдгээр нь эхлэх хамгийн хялбар арга юм, учир нь SDK нь таны хувьд хуудсанд хуваах болон нийтлэг бичлэгийн талбаруудыг задладаг:
+Цуглуулгууд түүхий JSON толь бичгийн оронд dataclass буцаана. Тус бүр ижил методуудтай:
+
+| Метод | Үр дүн |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | `items` ба `next_cursor`-той нэг хуудас |
+| `iter(...)` | таарсан мөр бүр, хуудас хуудсаар |
+| `rows(select=, aggregate=, ...)` | сонгосон эсвэл нэгтгэсэн талбартай JSON объектуудын нэг хуудас |
+| `count(filter)` | таарсан мөрийн тоо |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii-ийн төгсгөлийн цэгт төрөлжсөн бүрхүүл хараахан байхгүй бол ерөнхий хүсэлтийн туслахыг ашиглана:
+Клиент нь `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity`, `contract_events` цуглуулгуудтай. `transactions` зэрэг түүхийн цуглуулга шинээс хуучин руу тогтмол дараалалтай бөгөөд `sort`, `include_total`-оос татгалздаг.
+
+Torii-ийн төгсгөлийн цэгт төрөлжүүлсэн бүрхүүл функц байхгүй бол хүсэлтийн ерөнхий туслах функцүүдийг ашиглана уу:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -724,49 +870,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Тооцооны бүртгэлийн туслахууд нь SDK ердийн нормалагчид хүлээн зөвшөөрөгддөг дансны танигч шаарддаг. Нэг протокол-стандартын I105 дансны ID эсвэл сүлжээнд холбогдсон нийцсэн нэрийг ашигла. Хэрэв блок судлаач эсвэл raw API төгсгөлийн цэг SDK-ийн зөвшөөрдөггүй ID буцаавал, эдгээр туслах функцуудыг дуудан өмнө үүнийг нэг протоколын стандарт дансны ID болгон шийдвэрлэнэ үү:
+Нэг данс өөрийн гэсэн цуглуулгуудтай. Каноник I105 дансны ID дамжуулна уу:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
 
-## Арга хэмжээ {#events}
+`client.asset_definitions.holders(definition_id)` тухайн хөрөнгийг эзэмшдэг данснуудыг жагсаана.
 
-Үргэлжийн дамжуулалтын туслахууд анхдагчаар JSON ачааг тайлбарлана. `with_metadata=True` өгөгдлийг SSE эвент нэр, ID, дахин оролдох заавар, болон түүхий ачаатай авах шаардлагатай үед дамжуулна. Нэг протоколын стандарт `/v1/events/sse` фид зөвхөн шууд дамжуулалттай: энэ нь ямар ч дахин тоглуулах ID-г гаргахгүй бөгөөд дахин тоглуулах тэмдэглэл хадгалдаггүй тул эдгээр туслахууд ямар ч курсор эсвэл үргэлжлүүлэх аргумент өгдөггүй. Дахин холболт нь шинэ захиалгыг эхлүүлдэг бөгөөд зай үүсч болох юм; бүрэн блокчейн бүртгэлийн түүх шаардлагатай үед мэдэгдсэн өндрөөс `/v1/blocks/stream`-ийг ашиглана уу. Эдгээр жишээнүүд амьд үйл явдлуудад хүлээж байгаа тул урсгал идэвхтэй байгаа нод дээр ажиллуулна уу.
+## Үйл явдал {#events}
+
+`stream_events` үйл явдал бүрд `TransactionEvent`, `BlockEvent`, `ProofVerifiedEvent` гэх мэт төрөлжүүлсэн бичлэг буцаана. Бусад төрөл `GenericEvent` хэлбэрээр ирнэ. SSE үйл явдлын нэр, id, дахин оролдох зөвлөмж, түүхий агуулга хэрэгтэй бол `with_metadata=True`-г дамжуулна уу. Каноник `/v1/events/sse` урсгал зөвхөн шууд горимтой: дахин авах ID гаргадаггүй, өмнөх үйл явдлын лог хадгалдаггүй тул эдгээр туслах функцэд курсор эсвэл үргэлжлүүлэх аргумент байхгүй. Дахин холбогдоход шинэ бүртгүүлэлт эхлэх бөгөөд завсар үүсэж болно; бүртгэлийн бүрэн түүх шаардлагатай үед мэдэгдэж буй өндрөөс `/v1/blocks/stream`-ийг ашиглана уу.
+
+Шүүлтүүрт `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash`, `proof_envelope_hash` талбаруудыг ашиглаж болно. Триггерийн үйл явдалд шүүлтүүр байхгүй. Эдгээр жишээ шууд үйл явдлыг хүлээдэг тул урсгал нь идэвхжсэн, ажиллаж буй зангилаан дээр ажиллуулна уу.
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## Түлхүүрүүд болон Хаягнууд {#keys-and-addresses}
+## Түлхүүр ба хаяг {#keys-and-addresses}
 
-SDK нь нутгийн өргөтгөлийнд эмхтгэсэн бүх гарын үсгийн алгоритмуудын хувьд орон нутгийн гарын үсэгтэй туслахуудыг ил гаргадаг. Эдгээр туслахууд Taira-г дуудаж ажиллуулдаггүй боловч нутгийн өргөтгөлийг шаарддаг:
+SDK нэйтив өргөтгөлд эмхэтгэсэн гарын үсгийн алгоритм бүрд зориулсан дотоод гарын үсгийн туслах функцүүдтэй. Эдгээр функц Taira руу дуудлага хийдэггүй боловч нэйтив өргөтгөл шаарддаг:
 
 ```python
 from iroha_python import (
@@ -783,10 +929,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -796,7 +943,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-`supported_crypto_algorithms()`-ыг ашиглан таны дугуй дэмжиж буй зүйл юу болохыг хараарай. Ерөнхий туслахууд нь нэг протокол-стандартын алгоритмын шошгыг ашигладаг бөгөөд эдгээр алгоритмуудыг компайл хийсэн үед Ed25519, secp256k1, ML-DSA, GOST, BLS, болон SM2-д ажиллана:
+Өөр алгоритм нэрлээгүй бол `generate_keypair()`, `derive_keypair_from_seed()`, `AccountAddress.from_account()` нь ML-DSA-65 (`ml-dsa`)-ийг ашиглана. `draft.quote_and_sign()` ба `draft.sign()` зөвхөн Ed25519 түлхүүр хүлээн авна.
+
+Таны wheel юу дэмждэгийг `supported_crypto_algorithms()`-аар харна уу. Ерөнхий туслах функцүүд алгоритмын каноник шошго ашигладаг бөгөөд Ed25519, secp256k1, ML-DSA, GOST, BLS, SM2 алгоритмууд эмхэтгэгдэж орсон бол тэдгээртэй ажиллана:
 
 ```python
 from iroha_python import (
@@ -852,9 +1001,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### Хятадын SM Криптографи {#chinese-sm-cryptography}
+### Хятадын SM криптограф {#chinese-sm-cryptography}
 
-Python SDK нь ерөнхий SM2 туслагч болон SM2-т зориулсан тусгай хэрэглээний туслагчийг ил гаргадаг. Зорилтот сүлжээний шаардлагатай SM2 ялгаварласан тодорхойлогчийг сонгохын тулд node-ийн боломжийг зарлах мэдээллийг ашиглаарай:
+Python SDK нь SM2-ийн ерөнхий туслах функцүүд болон зөвхөн SM2-т зориулсан хялбар туслах функцүүдийг хоёуланг нь агуулна. Зорилтот сүлжээний хүлээж буй SM2 ялгах танигчийг сонгохдоо зангилааны чадамжийн зарлалыг ашиглана уу:
 
 ```python
 from iroha_python import (
@@ -891,7 +1040,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` нь тухайн зангидаж буй бодлогын дагуу тухайн зангид SM-гэр бүлийн алгоритмуудыг хүлээн авч байгаа эсэхийг танд хэлдэг. Ижил зар сурталчилгаанд SM криптографийн хэш бодлого болон хурдсалтын байдал багтсан бөгөөд энэ нь SM2-д зориулсан урсгалуудыг идэвхжүүлэх эсэхийг шийдэхэд ашигтай юм:
+`crypto.sm.enabled` нь зангилааны одоогийн бодлого SM бүлгийн алгоритмыг хүлээн авах эсэхийг хэлнэ. Ижил зарлал SM хэшийн бодлого ба хурдасгалын статусыг агуулдаг бөгөөд энэ нь зөвхөн SM2-т зориулсан урсгалыг идэвхжүүлэх эсэхийг шийдэхэд хэрэгтэй:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -906,11 +1055,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-Баталгаажсан хүчин чадлын ачааг суулгасан зангилаанд эрх мэдлийнх гэж үз. `crypto.sm.enabled` үнэн биш бол SM2-ээр гарын үсэг зурсан гүйлгээг илгээгээрэй, мөн сурталчилсан гарын үсэг зурах бодлого үүнийг зөвшөөрдөг байх ёстой.
+Танилтаар баталгаажсан чадамжийн агуулгыг байршуулсан зангилааны албан ёсны мэдээлэл гэж үзнэ үү. `crypto.sm.enabled` нь true биш, эсвэл зарласан гарын үсгийн бодлого үүнийг зөвшөөрөөгүй бол SM2-оор гарын үсэг зурсан гүйлгээг бүү илгээ.
 
-### GOST ба Посто-Квант түлхүүрүүд {#gost-and-post-quantum-keys}
+### GOST ба квантын дараах түлхүүр {#gost-and-post-quantum-keys}
 
-Ерөнхий криптог API ашиглаарай GOST R 34.10-2012 параметрийн багцууд болон ML-DSA (`ml-dsa`) пост-квантын гарын үсгүүдэд. Ижил түлхүүрийн хос объект гарын үсэг зурах, баталгаажуулах, олон хэш экспортлохыг хариуцдаг:
+GOST R 34.10-2012 параметрийн багцууд болон ML-DSA (`ml-dsa`) пост-квант гарын үсэгт криптографийн ерөнхий API-г ашиглана уу. Хос түлхүүрийн ижил объект гарын үсэг зурах, шалгах, multihash экспортлохыг гүйцэтгэнэ:
 
 ```python
 from iroha_python import (
@@ -928,19 +1077,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -950,10 +1096,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -965,16 +1109,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Хаалга GOST ба гарц-кивантын урсгалууд нь зангилааны баталгаажсан, төрөлжүүлсэн чадварын зар сурталчилгаанд:
+GOST болон пост-квант урсгалыг зангилааны танилтаар баталгаажсан, төрөлжүүлсэн чадамжийн зарлалд үндэслэн л нээнэ үү:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -984,27 +1127,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-Хэрэв зангилаа таны хэрэгтэй алгоритмыг зарладаггүй бол түлхүүрийг зөвхөн орон нутгийн эсвэл оффлайн урсгалд ашигла. Тухайн алгоритмоор гарын үсэг зурсан гүйлгээг тэр зангилаанд дамжуулж болохгүй. Олон нийтийн Taira шалгалтын үеэр GOST ба ML-DSA нь дээд түвшний Python номын сан дахь SDK крипто туслахууд болгон ашиглах боломжтой байсан ч гүйлгээ гарын үсэг зурах зориулалтаар үүнийг зангилаа зарлаагүй.
+Хэрэгтэй алгоритмыг зангилаа зарлаагүй бол тэр түлхүүрийг зөвхөн дотоод эсвэл офлайн ажилд ашиглана уу. Тэр алгоритмаар гарын үсэг зурсан гүйлгээг тэр зангилаанд бүү илгээ.
 
-## Тохиргоог ойлгосон үйлчлүүлэгч бүтээх {#config-aware-client-creation}
+## Тохиргоонд тулгуурлан клиент үүсгэх {#config-aware-client-creation}
 
-Таны програм файлнаас node тохиргоог уншиж байхдаа ч гэсэн орчин эсвэл тестэд онцгой давуу эрх шаарддаг бол `resolve_torii_client_config`-ийг ашиглана уу:
+Аппликейшн зангилааны тохиргоог файлаас уншдаг ч орчин эсвэл тестэд зориулж зарим утгыг дарж тохируулах шаардлагатай бол `resolve_torii_client_config`-ийг ашиглана уу:
 
 ```python
 import json
@@ -1026,31 +1161,15 @@ client = create_torii_client(
 )
 ```
 
-## Кагэмуша Бэлэн байдал {#kagemusha-readiness}
+## Захиалга {#subscriptions}
 
-Python SDK нь өөрийн ерөнхий Torii хүсэлтийн туслах хэрэгслийнхээ тусламжтайгаар одоогийн JSON бэлэн байдлын маршрутыг асууж болно:
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python нь Kagemusha-ийн төрөллөлттэй нөхөн сэргээх эсвэл нөхөн олговор хадгалах баримт бичиг бүтээгчүүдийг ил гаргахгүй. Нэг протокол-стандарт V4 архивыг бүтээхийн тулд төрөллөлттэй Swift эсвэл JVM түрийвчийг ашиглаад, дараа нь дэмжигдсэн Kagemusha Torii клиентээр дамжуулан илгээж, шалгаарай.
-
-## Бүх захиалгууд {#subscriptions}
-
-Нийтлэлийн уншигчид болон төсөл бүтээгчид `iroha_python.ToriiClient`-аар ашиглагддаг нийтлэг Torii клиентээс өвлөгддөг. Бүх өөрчлөлтийг бие даасан нэг замаар хүлээн авдаг протокол-стандартад нийцсэн дансны гарын үсгийг ашигладаг ба гарын үсэггүй гүйлгээний ноорогийг буцаадаг. Torii хувийн түлхүүрийг хэзээ ч хүлээн авдаггүй ба таны төлөө нооргыг илгээдэггүй.
+Захиалгын уншилт ба ноорог бүтээгчид `iroha_python.ToriiClient`-ийн ашигладаг хуваалцсан Torii клиентээс удамшдаг. Өөрчлөлт бүрийг хүсэлтийн их биетэй холбосон дансны каноник гарын үсгээр хүлээн авч, гарын үсэггүй ноорог буцаана. Torii хувийн түлхүүрийг хэзээ ч хүлээн авдаггүй бөгөөд ноорогийг өмнөөс илгээдэггүй.
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1069,7 +1188,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1077,7 +1196,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1086,40 +1205,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-Яг тэр ачаалал болон гарын үсгийн мессежийг харгалзах дансны дотоод түрийвчинд өгч, хүссэн үйлдлийг тэнд шалгаад, гарын үсэгтэй гүйлгээг угсран ердийн гүйлгээний боловсруулалтын урсгалаар илгээнэ. Python SDK нь гарын үсгийн мессеж буцаасан ачааллын каноник хэш мөн эсэхийг шалгах боловч түрийвч гарын үсэг зурахаасаа өмнө гүйлгээг тайлж харуулан зөвшөөрүүлэх үүрэгтэй.
+Төлөвлөгөө эсвэл хэрэглээний ноорогийн хувьд яг тухайн агуулга болон гарын үсэг зурах мессежийг харгалзах дансны дотоод хэтэвчид өгч, хүссэн үйлдлийг тэнд шалгаад, гарын үсэгтэй гүйлгээг угсарч, гүйлгээний энгийн дамжлагаар илгээнэ үү. Python SDK гарын үсэг зурах мессеж нь буцаж ирсэн агуулгын каноник хэш мөн эсэхийг шалгадаг боловч гарын үсэг зурахаас өмнө гүйлгээг декодолж, зөвшөөрөх нь хэтэвчийн хариуцлага хэвээр. Бусад ноорогийн `tx_instructions`-ийг гүйлгээнд нэмдэг туслах функц Python SDK-д байхгүй.
 
-## Холбох {#connect}
+## Холбогдох {#connect-1}
 
-Connect URIs-ийг локал дээр барьж, задлаарай. Connect танигч нь SID-ийг яг `NetworkId`, апп-ийн олон нийтийн түлхүүр, криптографийн nonce утгатай холбодог:
+Connect URI-ийг дотооддоо бүтээж, задална уу. Connect-ийн таних мэдээлэл SID-г яг `NetworkId`, аппликейшний нийтийн түлхүүр, нонстой холбоно:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1136,7 +1261,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-Тухайн урьдчилсан харааг зөвхөн зорилтот зангилаа Connect-г ил болгох үед бүртгэнэ. Сесс үүсгэхэд дөрвөн дүрмийн тодорхой токен буцаадаг. Сессийн байдал бүртгэх маршрут нь удирдлагын токенийг шаарддаг; нийт байдал нь операторын маршрут юм.
+Яг тэр урьдчилсан өгөгдлийг (preview) зорилтот зангилаа Connect-ийг нээсэн үед л бүртгэнэ үү. Сесс үүсгэхэд үүрэг бүрд зориулсан дөрвөн bearer токен буцаана. Нэг сессийн статусын маршрут удирдлагын токен шаарддаг; нэгдсэн статус нь операторын маршрут юм.
 
 ```python
 from iroha_python import (
@@ -1194,37 +1319,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-Засаг процесс бүхий сессээр батлагдсан дараах мессежүүдийг шифрлэ:
+Хэтэвч ML-KEM-768 шифрлэсэн текст агуулсан `ConnectControlApprove` фреймээр хариулна. Эхлээд хэтэвчийн гарын үсгийг шалгана уу. Дараа нь сессийн урьдчилсан өгөгдлийн (preview) хувийн түлхүүрээр сессийн түлхүүрүүдийг сэргээж, төлөв хадгалдаг сессээр мессежүүдийг шифрлэнэ үү:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## Удирдлага, програм хангамжийн гүйцэтгэх орчин, ба Админ талыг {#governance-runtime-and-admin-surfaces}
+## Засаглал, рантайм, удирдлагын боломжууд {#governance-runtime-and-admin-surfaces}
 
-Захиргааны уншлагууд нь данс-нотлогдсон байна. [Хуваалцсан тохиргоо](#shared-setup)-ээс зөвшөөрлийн зарчим болон түлхүүрийн хосыг ашиглан тус бүрийн туслах дуудлагыг Taira-ийн яг гарал үүссэн `NetworkId`-д холбох:
+Засаглалын уншилт дансны танилт шаарддаг. [Хуваалцсан тохиргоо](#shared-setup)-ны эрх бүхий данс, хос түлхүүрийг ашиглан туслах функцийн дуудлага бүрийг Taira-ийн генезисээс гаргасан яг `NetworkId`-тай холбоно уу:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1252,7 +1395,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-Үйлдэгчийн уншихад зориулсан тусдаа клиент үүсгээрэй. Зөвшөөрөгдсөн үйлдэгчийн түлхүүрийг програм хангамжийн гүйцэтгэлийн орчинд ачаалж, үүнийг Taira-ын яг `NetworkId`-т холбож өгнө; үүрэгч токенууд ба `x-api-token` энэхүү гарын үсгийг орлохгүй:
+Операторын уншилтад тусдаа клиент үүсгэнэ үү. Зөвшөөрлийн жагсаалтад орсон операторын түлхүүрийг ажиллах үед ачаалж, Taira-ийн яг `NetworkId`-тай холбоно уу; bearer токен болон `x-api-token` энэ гарын үсгийг орлохгүй:
 
 ```python
 import os
@@ -1271,9 +1414,19 @@ operator_client = create_torii_client(
 )
 ```
 
-Runtime шинэчлэлтийн чиглүүлэгчүүд нь операторын баталгаажуулсан зааварчилгааны бүтээгчид юм. Амжилттай санал болгох, идэвхжүүлэх, эсвэл цуцлах хариу нь `tx_instructions`-ийг буцаадаг; энэ нь шинэчлэлтийг хэрэгжүүлдэггүй. Тэр багцыг энгийн гарын үсэгтэй гүйлгээ болон захиргааны замаар илгээгээрэй. Одоогоор наалттай Python аргууд `propose_runtime_upgrade`, `activate_runtime_upgrade`, болон `cancel_runtime_upgrade` хэрэглэгчийн `OperatorSigningContext` хэрэгжүүлэлтийг ашиглахын оронд энгийн хүсэлтүүдийг гүйцэтгэж байгаа тул энэ зааварчилгаа тэдгээрийг ажиллах оператор урсгал болгон харуулдаггүй.
+Рантаймын шинэчлэлийн маршрутууд операторын клиентийг ашигладаг. Тэдгээр нь өөрчлөлтийн багцыг товлох эсвэл цуцлах засаглалын саналын төслийг ноороглодог бөгөөд гинжинд юу ч өөрчилдөггүй:
 
-## Төлөв, Нийтлэг ойлголт, Сүлжээний телеметри {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` ба `cancel_runtime_upgrade_typed(change_set_id)` саналын төслийн зааврыг `tx_instructions`-д буцаана. Түүнийг гарын үсэгтэй энгийн гүйлгээ болон засаглалын журмаар илгээнэ үү. Баталгаажуулагчийн оператор `attest_runtime_upgrade_typed(change_set_id)`-ийг дуудаж, хувилбар нь энэ өөрчлөлтийг дэмждэг тухай зангилааны гарын үсэгтэй мэдэгдлийг авч болно.
+
+## Статус, зөвшилцөл, сүлжээний телеметр {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1282,8 +1435,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1298,33 +1450,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID, ба Kaigi туслагчид {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS, UAID, Kaigi-ийн туслах функцүүд {#sorafs-uaid-and-kaigi-helpers}
 
-Эдгээр туслахууд нь зорилтот товчлуур нь холбогдох Nexus/SORA API төгсгөлүүдийг ил гаргасан үед ашиглах боломжтой. Хоосон жагсаалтыг хүчинтэй хариу гэж үзнэ: олон нийтийн Taira нь дээжийн техникийн үзүүлэлт эсвэл UAID-ын хувьд өгөгдөлгүйгээр маршрутыг идэвхжүүлсэн байж болох юм.
+Эдгээр туслах функц зорилтот зангилаа харгалзах Nexus/SORA төгсгөлийн цэгүүдийг нээсэн үед ажиллана. Хоосон жагсаалтыг хүчинтэй хариу гэж үзнэ үү: нийтийн Taira-д маршрут идэвхтэй ч жишээний манифест эсвэл UAID-д өгөгдөл байхгүй байж болно.
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC ба GPU Туслагчид {#norito-rpc-and-gpu-helpers}
+## Norito RPC ба GPU туслах функцүүд {#norito-rpc-and-gpu-helpers}
 
-Та аль хэдийн Norito байттай бол `NoritoRpcClient`-ыг ашиглаж, хоёртын Torii API эцсийн цэгийг дуудахад хэрэгтэй. Жишээ нь өмнөх гүйлгээний загвараас гарсан гарын үсэгтэй өгөгдлийн сав шаарддаг:
+Norito байт бэлэн байгаа бөгөөд Torii-ийн хоёртын төгсгөлийн цэгийг дуудах шаардлагатай бол `NoritoRpcClient`-ийг ашиглана уу. Жишээнд өмнөх гүйлгээний загвараас авсан гарын үсэгтэй бүрхүүл хэрэгтэй:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1338,7 +1489,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA туслагчид backend ашиглах боломжгүй үед `None` буцаана, ингэснээр програмууд scalar хэрэгжилт рүү шилжиж болно:
+CUDA туслах функцүүд харгалзах төхөөрөмж боломжгүй үед `None` буцаадаг тул аппликейшнүүд скаляр хэрэгжүүлэлт рүү шилжиж чадна:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1349,23 +1500,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## Өнөөгийн хамрах хүрээ {#current-coverage}
+## Одоогоор хамарсан боломж {#current-coverage}
 
-Python SDK нь аль хэдийн туслахуудыг дараах зүйлд багтаасан:
+Python SDK дараах туслах функцүүдтэй:
 
-- Torii илгээх, статус, лавлагаа, болон админ урсгалууд
-- ердийн ISI ба салбар-тусгай өргөтгөлүүдэд зориулсан бичвэр заавар бүтээгчид
-- гүйлгээний төсөл, техникийн мэдүүлэг, гарын үсэг зурах, гарын үсэг зурсан гүйлгээний өгөгдлийн савны ажлын урсгалууд
-- амьд үйл явдлын урсгалууд ба бичигдсэн шүүлтүүд; эцсийн блок урсгалууд бүрэн түүхийг өгдөг
-- ерөнхий Кагемуша бэлэн байдлын хандалт ба Torii захиалгын туслахууд; бичигдсэн дүүргэлт болон арилжааны бүтээгчид ил гаргагдаагүй
-- төлбөрийн дансны хаяг, бүх алгоритмын гарын үсэг зурах туслах хэрэгсэл, олон хэвлэлийн буцах замууд, SM2, GOST, ML-DSA, BLS, ба нууц түлхүүрийн удирдлага
-- Холбох URIs, хурал, кадрууд, нууцлалын туслагчид, болон бүртгэлийн админ
-- зангилаа эдгээр боломжийг гаргасан үед засаглал, гүйцэтгэх орчны шинэчлэлт, Sumeragi, node-admin, SoraFS, UAID болон Kaigi төгсгөлийн цэгийн бүрхүүлүүд
+- Torii-ийн илгээлт, статус, лавлах хүсэлт, удирдлагын урсгалууд
+- түгээмэл ISI болон салбарын өргөтгөлүүдэд зориулсан төрөлжүүлсэн зааврын бүтээгчид
+- гүйлгээний ноорог, манифест, гарын үсэг, гарын үсэгтэй гүйлгээний бүрхүүлтэй ажиллах урсгалууд
+- шууд үйл явдлын урсгал ба төрөлжүүлсэн шүүлтүүр; бүрэн түүхийг эцэслэн баталсан блокийн урсгал өгнө
+- захиалгын уншилт ба захиалгын гарын үсэггүй ноорог
+- нууцлалтай болон төрөлжүүлсэн Kaigi дуудлагын бүтээгчид; [Kaigi](/mn/guide/tutorials/kaigi.md)-г үзнэ үү
+- дансны хаяг, бүх алгоритмын гарын үсгийн туслах функц, multihash-ийн хоёр чиглэлийн хөрвүүлэлт, SM2, GOST, ML-DSA, BLS, нууцлалтай түлхүүртэй ажиллах
+- Connect URI, сесс, фрейм, шифрлэлтийн туслах функц, бүртгэлийн удирдлага
+- зангилаа тэдгээр боломжийг нээсэн үед засаглал, рантаймын шинэчлэл, Sumeragi, зангилааны удирдлага, SoraFS, UAID, Kaigi төгсгөлийн цэгүүдийн бүрхүүл функцүүд
 
-## Дээшээ чиглэсэн лавлагаа {#upstream-references}
+Kagemusha офлайн бэлэн мөнгөний хэтэвч, худалдааны талбарын эсвэл нэрээ нууцалсан эскроу бүтээгч, мөн Ed25519-өөс өөр түлхүүрээр урьдчилан тооцоолж гарын үсэг зурдаг туслах функц байхгүй.
+
+## Эх репозиторын лавлагаа {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-Тэр файлууд нь наалттай ажлын орчны шинэчилсэн хувилбарт байгаа Python гадаргын үнэн эх сурвалж юм.
+Тэдгээр файл нь бэхэлсэн нэгдсэн төслийн (workspace) хувилбар дахь Python интерфейсийн албан ёсны эх сурвалж юм.

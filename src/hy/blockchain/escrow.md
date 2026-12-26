@@ -1,34 +1,33 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Բնական ակտիվների վարկավճար {#native-asset-escrow}
+# Ակտիվների ներկառուցված էսքրոու {#native-asset-escrow}
 
-Native escrow- ը թվային ակտիվների պահեստավորման մեխանիզմ է, որը կառավարվում է գլխավոր գրասենյակում: Փոխարենը ակտիվները ուղարկելու համար հավելվածի սեփական հաշվին եւ դիմման կոդի վրա հիմնվելով այդ հաշիվը պաշտպանելու համար, escrow ISIs փոխանցում է արժեքը դետերմինիստական արձանագրության պահպանումի հաշիվ եւ գրանցում է escrow կյանքի ցիկլը համաշխարհային վիճակում:
+Ներկառուցված էսքրոուն թվային ակտիվների պահառության մեխանիզմ է, որը կառավարում է մատյանը։ Ակտիվները հավելվածին պատկանող հաշվին ուղարկելու և այդ հաշվի պաշտպանությունը հավելվածի կոդին վստահելու փոխարեն էսքրոուի ISI-ներն արժեքը տեղափոխում են արձանագրության դետերմինացված պահառության հաշիվ և էսքրոուի կենսացիկլը գրանցում գլոբալ վիճակում։
 
-Օգտագործեք ներքին պահպանումներ շուկայական կարգավորման համար, Aitai ոճի արտահոսքային վճարների համակարգում, կարեւորագույն փակիչներ եւ պաշտպանված պահպանումների աշխատանքային հոսքեր, որոնք պահանջում են գլխավոր գրասենյակի տեսանելի կենսաշրջանային վիճակը:
+Ներկառուցված էսքրոուն օգտագործեք առևտրային հարթակների վերջնահաշվարկի, Aitai-ի տիպի արտաշղթայական վճարումների համակարգման, փուլային արգելափակումների և այնպիսի վճարումների համար, որոնք ապաարգելափակվում են, երբ նշված հաշիվները հավաստում են պայմանների կատարումը։ Յուրաքանչյուր գրառում մատյանի հանրային վիճակի մաս է։
 
-## Գլխավոր գաղափարներ {#concepts}
+## Հիմնական հասկացություններ {#concepts}
 
-|Գլխավոր |Նկարագրություն |
+| Հասկացություն | Նկարագրություն |
 | --- | --- |
-|`EscrowId` |Ուղարկողի ընտրած նույնացուցիչը ներառվում է հեշում։ Այն պետք է եզակի լինի թափանցիկ և անանուն էսկրոուների միջև։ |
-|`AssetEscrowRecord` |Թվային ակտիվների թափանցիկ պահպանումը կամ փակումը: |
-|`AnonymousAssetEscrowRecord` |Պաշտպանված էսկրոուի գրառում, որը հիմնավորվում է nullifier-ներով, պարտավորություններով և ապացույցների հավելվածներով։ |
-|Պահպանության հաշիվ |Դիտերմինիստական արձանագրության հաշիվ, որը ստացվել է շղթայից ID, պահպանումից ID եւ ակտիվի սահմանումից: |
-|Բացադրիչներ |Բացադրիչները կարող են բացահայտել հաշիվներ, դատավճիռներ, հաղորդագրություններ, պահեստային մանիֆեսներ կամ այլ ապացույցներ դուրս շղթայից: Ապացույցների օգտակար բեռնվածքը չի պահվում գրասենյակում:|
+| `EscrowId` | Կանչողի ընտրած նույնացուցիչ, որը պարունակում է հեշ։ Այն պետք է եզակի լինի ցանցի բոլոր էսքրոուների և արգելափակումների մեջ։ |
+| `AssetEscrowRecord` | Մեկ էսքրոուի կամ արգելափակման գրառում։ Դրա տեսակը `Marketplace`, `Lock` կամ `Conditional` է։ |
+| Պահառության հաշիվ | Արձանագրության դետերմինացված հաշիվ, որն ածանցվում է ցանցի ID-ից, էսքրոուի ID-ից և ակտիվի սահմանումից։ Դրա բանալին ոչ ոք չունի։ |
+| Վկայությունների հեշեր | Վկայությունների հեշերը կարող են նույնականացնել հաշիվ-ապրանքագրեր, վճիռներ, հաղորդագրություններ, պահպանման մանիֆեստներ կամ այլ արտաշղթայական վկայություններ։ Վկայությունների բուն բովանդակությունն էսքրոուի գրառման մեջ չի պահվում։ |
 
-Անցանցիկ արձանագրությունները պարունակում են վաճառողին, ընտրական գնորդին, ակտիվների սահմանումը, ընդհանուր գումարը, պահպանումի հաշիվը, կյանքի շրջանի կարգավիճակը, վարքագծի տեսակը, մնացած գումարը, ընտրական թողարկման լիազորությունը, ընտրական ժամկետն ավարտելու ժամանակային նշանը, ապացույցների շիշերը, ժամանակային նշակները եւ ընտրական լուծումների մանրամասները:
+Գրառումները պարունակում են վաճառողին, ոչ պարտադիր գնորդին, ակտիվի սահմանումը, ընդհանուր գումարը, պահառության հաշիվը, կենսացիկլի կարգավիճակը, վարքագծի տեսակը, մնացած գումարը, ապաարգելափակող ոչ պարտադիր հաշիվը, ժամկետի լրանալու ոչ պարտադիր ժամանակադրոշմը, վկայությունների հեշերը, պայմանները, ժամանակադրոշմները և լուծման ոչ պարտադիր մանրամասները։
 
-Պահպանման գումարը պետք է լինի դրական թվային ակտիվների քանակությունը եւ պետք է համապատասխանի ակտիվի սահմանման թվային բնութագրին: Քանի դեռ պահպանման կամ փակման գործողություն կա, ընդհանուր ակտիվների փոխանցումները չեն կարող սպառել պահպանումի հաշիվը. պահպանումից դուրս գալու ուղիները ստորեւ նկարագրված են ISIs։
+Էսքրոուի գումարները պետք է լինեն ակտիվի դրական թվային քանակներ և համապատասխանեն ակտիվի սահմանման թվային մասնագրին։ Քանի դեռ էսքրոուն կամ արգելափակումն ակտիվ է, ակտիվների սովորական փոխանցումները չեն կարող դատարկել պահառության հաշիվը. պահառությունից դուրս գալու ուղիները ստորև նկարագրված էսքրոուի ISI-ներն են։ Ակտիվի սահմանումը հնարավոր չէ գրանցումից հանել, քանի դեռ այն օգտագործվում է որևէ ակտիվ էսքրոուում։
 
-## Շուկայի պահպանումը {#marketplace-escrow}
+## Առևտրային հարթակի էսքրոու {#marketplace-escrow}
 
-Շուկայի պահպանումները համակարգում են շղթայական ակտիվների թողարկումը եւ արտաքին վճարման կամ առաքման աշխատանքային հոսքը:
+Առևտրային հարթակի էսքրոուն շղթայում ակտիվի ապաարգելափակումը համաձայնեցնում է արտաշղթայական վճարման կամ առաքման գործընթացի հետ։
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-|ISI |Ո՞վ է ներկայացնում այն:|Արդյունք |
+| ISI | Ով է ուղարկում | Ազդեցություն |
 | --- | --- | --- |
-|`OpenAssetEscrow` |Վաճառող |Փակվում է վաճառողի թվային ակտիվը արձանագրության պահեստում եւ ստեղծվում `Open` շուկայական ռեկորդ: |
-|`AcceptAssetEscrow` |Գնորդ |Գնորդը գրանցում է եւ փոխանցում `Open` դեպի `Accepted`. Վաճառողը չի կարող ընդունել իր սեփական գրավականը: |
-|`MarkEscrowPaymentSent` |Ընդունված գնորդ |Տեղափոխվում է `Accepted` դեպի `PaymentSent` այն բանից հետո, երբ գնորդը ուղարկում է վճարումը դուրս շղթայից: |
-|`ReleaseAssetEscrow` |Վաճառող |Տեղափոխում է `PaymentSent` դեպի `Released` եւ փոխանցում ամբողջ գրավված գումարը գնորդին: |
-|`CancelAssetEscrow` |Վաճառող |Տեղափոխում է `Open` կամ `Accepted` դեպի `Cancelled` եւ փոխհատուցում վաճառողին մինչեւ վճարման նշումը: |
-|`OpenEscrowDispute` |Վաճառող կամ ընդունված գնորդ |Տեղափոխում է `Accepted` կամ `PaymentSent` դեպի `Disputed` եւ հավելում ապացույցների շիշներ: |
-|`ResolveEscrowDispute` |Հաշիվ `CanResolveEscrowDispute` |Տեղափոխում է `Disputed` դեպի `Resolved` եւ բաժանում գումարը գնորդի եւ վաճառողի միջեւ: |
+| `OpenAssetEscrow` | Վաճառողը | Վաճառողի թվային ակտիվն արգելափակում է արձանագրության պահառության մեջ և ստեղծում առևտրային հարթակի գրառում՝ `Open` կարգավիճակով։ |
+| `AcceptAssetEscrow` | Գնորդը | Գրանցում է գնորդին և `Open`-ը փոխում `Accepted`-ի։ Վաճառողը չի կարող ընդունել իր սեփական էսքրոուն։ |
+| `MarkEscrowPaymentSent` | Ընդունված գնորդը | `Accepted`-ը փոխում է `PaymentSent`-ի այն բանից հետո, երբ գնորդն ուղարկում է արտաշղթայական վճարումը։ |
+| `ReleaseAssetEscrow` | Վաճառողը | `PaymentSent`-ը փոխում է `Released`-ի և էսքրոուի ամբողջ գումարը փոխանցում գնորդին։ |
+| `CancelAssetEscrow` | Վաճառողը | `Open`-ը կամ `Accepted`-ը փոխում է `Cancelled`-ի և գումարը վերադարձնում վաճառողին, քանի դեռ վճարումը նշված չէ որպես ուղարկված։ |
+| `OpenEscrowDispute` | Վաճառողը կամ ընդունված գնորդը | `Accepted`-ը կամ `PaymentSent`-ը փոխում է `Disputed`-ի և ավելացնում վկայությունների հեշերը։ |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute` ունեցող հաշիվը | `Disputed`-ը փոխում է `Resolved`-ի և գումարը բաժանում գնորդի ու վաճառողի միջև։ |
 
-Վեճերի լուծման գումարը պետք է ոչ բացասական լինի, եւ `buyer_amount + seller_amount` պետք է հավասար լինի պահպանումի գումարի: Թույլատրվում են զրոյական արժեք ունեցող հատված, բայց ամբողջ բաժանումը պետք է հաշվի առնի փակված հաշվառումը:
+Վեճի լուծման գումարները չպետք է լինեն բացասական, և `buyer_amount + seller_amount`-ը պետք է հավասար լինի էսքրոուի գումարին։ Զրոյական մասերը թույլատրվում են, բայց բաժանումն ամբողջությամբ պետք է ընդգրկի արգելափակված մնացորդը։
 
-### Rust Օրինակ {#rust-example}
+### Rust-ի օրինակ {#rust-example}
 
-Այս օրինակը ենթադրում է, որ վաճառողի եւ գնորդի հաշիվները արդեն գոյություն ունեն, ակտիվների սահմանումը գրանցվում է որպես թվային, եւ վաճառողը ունի բավարար մնացորդ:
+Այս օրինակը ենթադրում է, որ վաճառողի և գնորդի հաշիվներն արդեն գոյություն ունեն, ակտիվի սահմանումը գրանցված է որպես թվային, և վաճառողը բավարար մնացորդ ունի։ Յուրաքանչյուր հաշիվ վճարում է իր գործարքի միջնորդավճարը։ `submit`-ն ավարտվում է գործարքը վերջնական դառնալուց հետո։
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Գնացական ակտիվների կոճակները {#generic-asset-locks}
+Արդյունքը կարդալու համար տե՛ս [Հարցումներ և իրադարձություններ](#queries-and-events)։
 
-Աշունների կողպեքները օգտագործում են նույն պահեստային արձանագրության տեսակը, բայց դրանք չեն գնորդ-վաճառողի առաջարկներ: Նրանք արգելափակում են միջոցները նպատակակետային հաշիվի համար եւ ընտրանքային կերպով պահանջում են առանձին թողարկման մարմին ՝ գումարները հանելու համար:
+## Ակտիվների ընդհանուր արգելափակումներ {#generic-asset-locks}
 
-|ISI |Ո՞վ է ներկայացնում այն:|Արդյունք |
+Ակտիվների արգելափակումներն օգտագործում են պահառության գրառման նույն տեսակը, սակայն գնորդի և վաճառողի միջև առաջարկներ չեն։ Դրանք միջոցներն արգելափակում են նպատակային հաշվի համար և ըստ ցանկության պահանջում ապաարգելափակող առանձին հաշիվ, որը կարող է մաս-մաս դուրս բերել միջոցները։
+
+| ISI | Ով է ուղարկում | Ազդեցություն |
 | --- | --- | --- |
-|`OpenAssetLock` |Աղբյուրի հաշիվ|Բացառիկ գումարը փակվում է, գրանցում է նպատակակետը որպես ռեկորդային գնորդ եւ կարգավորում `Locked`: |
-|`DrawdownAssetLock` |Ազատացման լիազորություն կամ նպատակակետ, երբ ոչ մի ազատման լիազորությունը չի սահմանվել |Մնացած պահապանների մի մասը կամ ամբողջությունը տեղափոխում է նպատակակետ: |
-|`CancelAssetLock` |Կոշտացման բացիչը|Անջատում է ակտիվ փակումը եւ վերադարձնում է մնացած գումարը բացողին: |
-|`ExpireAssetLock` |Ցանկացած գործարքի լիազոր հաշիվ ժամկետից հետո |Անցյալում `expires_at_ms` հետ փակված բանալին ավարտվում է եւ մնացած գումարը վերադարձվում է բացողին: |
+| `OpenAssetLock` | Աղբյուր հաշիվը | Արգելափակում է դրական գումար, նպատակային հաշիվը գրանցում որպես գրառման գնորդ և սահմանում `Locked` կարգավիճակը։ |
+| `DrawdownAssetLock` | Ապաարգելափակող հաշիվը կամ, եթե այն նշված չէ, նպատակային հաշիվը | Պահառության մնացած գումարի մի մասը կամ ամբողջը փոխանցում է նպատակային հաշվին։ |
+| `CancelAssetLock` | Արգելափակումն ստեղծած հաշիվը | Չեղարկում է ակտիվ արգելափակումը և մնացած գումարը վերադարձնում այդ հաշվին։ |
+| `ExpireAssetLock` | Ցանկացած լիազորող հաշիվ՝ վերջնաժամկետից հետո | Ավարտում է արգելափակումը, երբ բլոկի ժամանակը հասնում է `expires_at_ms`-ին, և մնացած գումարը վերադարձնում այն ստեղծած հաշվին։ Առանց `expires_at_ms`-ի արգելափակման ժամկետը չի կարող լրանալ։ |
 
-`DrawdownAssetLock` պահում է արձանագրությունը `Locked`, մինչդեռ որոշակի գումարը մնում է: Երբ մնացած գումարը հասնում է զրոյին, կարգավիճակը դառնում է `DrawnDown` եւ արձանագրությունն փակվում է:
+`DrawdownAssetLock`-ը և `CancelAssetLock`-ը կրում են այն մնացած գումարը, որն ակնկալում է ստորագրողը։ Եթե ավելի վաղ մեկ այլ գործարք փոխել է արգելափակումը, գումարները տարբերվում են, և հրահանգը ձախողվում է։ Ուստի կրկնափորձը չի կարող երկրորդ անգամ վճարել։
+
+`DrawdownAssetLock`-ը գրառումը պահում է `Locked` կարգավիճակում, քանի դեռ որոշ գումար մնում է։ Երբ մնացած գումարը հասնում է զրոյի, կարգավիճակը դառնում է `DrawnDown`, և գրառումը փակվում է։
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python ներկայումս բաց է թողնում բարձր մակարդակի օգնականները գեներիկ փակիչների համար. `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, եւ `expire_asset_lock`. Վաճառքի վայրերի եւ անանուն գրավի համար Python, օգտագործման քանոնիկ `InstructionBox` JSON միջով SDK Էս JSON փախուստի խցիկ, կամ անցնել մի SDK որը բացահայտում է առաջին դասի հանձնառուների շինարարներին:
+Վերջնաժամկետով արգելափակման համար այն ստեղծելիս փոխանցեք `Some(expires_at_ms)`։ Այդ ժամանակից հետո ցանկացած հաշիվ կարող է ուղարկել `ExpireAssetLock::new(lock_id)`։
+
+## Պայմանական էսքրոու {#conditional-escrow}
+
+Պայմանական էսքրոուն միջոցներն արգելափակում է, մինչև նշված հաշիվները, որոնք կոչվում են հավաստողներ, հաստատեն պայմանների ցանկը։ Կողմերից ոչ մեկը ստիպված չէ միջոցները ձեռքով ապաարգելափակել. վերջին համապատասխանող հավաստումը ամբողջ գումարը վճարում է շահառուին։
+
+| ISI | Ով է ուղարկում | Ազդեցություն |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Աղբյուր հաշիվը | Արգելափակում է դրական գումար և գրանցում շահառուին, պայմաններն ու ժամկետի լրանալու պահը։ Կարգավիճակը `Locked` է։ |
+| `AttestEscrowCondition` | Պայմանում նշված հավաստողը | Գրանցում է հաջորդ պայմանի արժեքը։ Վերջին պայմանն ամբողջ գումարն ապաարգելափակում է հօգուտ շահառուի և սահմանում `Released`։ |
+| `ExpireConditionalEscrow` | Ցանկացած լիազորող հաշիվ՝ վերջնաժամկետից հետո | Ամբողջ գումարը վերադարձնում է էսքրոուն ստեղծած հաշվին և սահմանում `Expired`։ |
+
+<FlowScene name="conditionalEscrow">
+
+1. Էսքրոուն ստեղծողը միջոցներն արգելափակում է պահառության հաշվում, որի անունից ոչ ոք չի կարող ստորագրել։
+2. Յուրաքանչյուր հավաստող հերթականությամբ հաստատում է իր պայմանը։
+3. Վերջին հաստատումն ամբողջ գումարը վճարում է շահառուին։
+4. Եթե նախ լրանում է վերջնաժամկետը, ցանկացած ոք կարող է գործարկել գումարի վերադարձը էսքրոուն ստեղծողին։
+
+</FlowScene>
+
+Գոյություն ունի պայմանի երկու տեսակ՝
+
+- `Oracle`-ը նշում է մեկ հավաստող, հերթական համար և ստուգում։ Ստուգումը կա՛մ `Equals`-ն է, որը համեմատում է բուլյան, տեքստային կամ քանակական արժեք, կա՛մ `QuantityAtMost`-ը, որն ընդունում է սահմանաչափը չգերազանցող քանակ։
+- `Within`-ը սահմանում է ժամանակային պատուհան, որը հաշվվում է էսքրոուն բացող բլոկից։ Էսքրոուն կարող է ունենալ առավելագույնը մեկ այդպիսի պայման։
+
+Գործում են հետևյալ կանոնները՝
+
+- Էսքրոուն ունի եզակի ID-ներով 1-ից 64 պայման, որոնցից առնվազն մեկը `Oracle` է։ Այն կարող է պարունակել վկայությունների մինչև 64 հեշ։
+- Հերթական համարները սկսվում են 1-ից և բացթողումներ չունեն։ Հավաստողները պետք է գործեն այդ հերթականությամբ։
+- Ստուգումը չանցնող արժեքով հավաստումը մերժվում է և ոչինչ չի փոխում։
+- Վերջնաժամկետը `expires_at_ms`-ն է կամ `Within` պատուհանի վերջը՝ դրանցից ավելի վաղը։ Դրանից հետո հավաստումները մերժվում են։
+- Էսքրոուն ստեղծողը չի կարող չեղարկել կամ փոխել այն։
+
+Այս օրինակում պահեստը հաստատում է առաքումը, այնուհետև տեսուչը հաղորդում է առավելագույնը 8 աստիճան ջերմաստիճան՝
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Պայմանական էսքրոուն կարող է լինել նաև ատոմար վերջնահաշվարկի մասերից մեկը։ Տե՛ս [Ֆինանսական գործիքներ](/hy/blockchain/financial-instruments.md#settlement)։
+
+## Պայմանագրով կառավարվող արգելափակումներ {#contract-controlled-locks}
+
+Խելացի պայմանագիրը կարող է պահել այնպիսի արգելափակում, որը կարող է տեղաշարժել միայն պայմանագիրը։ Վճարողը ստորագրում է պայմանագրի կանչը, և պայմանագիրը նույն գործարքում ստեղծում է արգելափակումը։ Դրանից հետո ո՛չ վճարողը, ո՛չ ստացողը չեն կարող ուղղակիորեն մաս-մաս դուրս բերել, չեղարկել կամ ժամկետանց դարձնել արգելափակումը. յուրաքանչյուր փոփոխություն պետք է գա նույն տեղակայված պայմանագրից։
+
+Kotodama պայմանագրերն օգտագործում են հետևյալ ֆունկցիաները՝
+
+| Ֆունկցիա | Ազդեցություն |
+| --- | --- |
+| `ledger::asset_lock::open` | Գումարն արգելափակում է պայմանագրի ընտրած բանալու ներքո։ |
+| `ledger::asset_lock::drawdown` | Մնացած գումարի մի մասը կամ ամբողջը վճարում է ստացողին։ |
+| `ledger::asset_lock::cancel` | Մնացած գումարը վերադարձնում է վճարողին։ |
+| `ledger::asset_lock::expire` | `expires_at_ms`-ից հետո վերադարձնում է մնացած գումարը։ |
+
+`release_until_ms`-ը սահմանում է վերջին պահը, երբ պայմանագիրը կարող է վճարել։ `cancel_not_before_ms`-ը սահմանում է առաջին պահը, երբ այն կարող է չեղարկել։ Երկուսն էլ ֆիքսվում են արգելափակումն ստեղծելիս։ Համապատասխան ISI-ները, օրինակ՝ `OpenControlledAssetLockV1`-ը, մերժվում են, երբ հաշիվը դրանք ուղարկում է պայմանագրի կանչից դուրս։
 
 ## Վեճեր {#disputes}
 
-Շուկայի պահպանումը կարող է վեճ մուտք գործել `Accepted` կամ `PaymentSent`: Միայն գրանցված վաճառողը կամ գնորդը կարող է բացել վեճը: Որոշումը պահանջում է `CanResolveEscrowDispute`, որը կամ ուղղակիորեն տրվում է լուծողի հաշիվին կամ ժառանգվում է դերի միջոցով:
+Առևտրային հարթակի էսքրոուն կարող է վեճի փուլ մտնել `Accepted`-ից կամ `PaymentSent`-ից։ Վեճ կարող է բացել միայն գրանցված վաճառողը կամ գնորդը։ Լուծման համար պահանջվում է `CanResolveEscrowDispute`, որը կա՛մ ուղղակիորեն տրամադրված է լուծող հաշվին, կա՛մ ժառանգված է դերի միջոցով։
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Անանուն վարձակալություն {#anonymous-escrow}
-
-Անանուն պահապանը օգտագործում է նույն շուկայական կյանքի ցիկլը, բայց ֆինանսավորման եւ փակման ակտիվների շարժումը պաշտպանված են: Հանրային արձանագրությունը դեռեւս պահում է վաճառողին, գնորդին, կարգավիճակը, ապացույցների հաշեսները, ժամային տպիչները եւ ապացույցների հետ կապված շարժումների արձանագրությունները: Պաշտպանված գրքերի մեջ գտնվող գումարներն ու ստացողները ներկայացվում են պարտավորություններով, չեղյալ հայտարարողների եւ ապացույցների հավելվածներով:
-
-|թափանցիկ ISI |Անանուն ISI |
-| --- | --- |
-|`OpenAssetEscrow` |`OpenAnonymousAssetEscrow` |
-|`AcceptAssetEscrow` |`AcceptAnonymousAssetEscrow` |
-|`MarkEscrowPaymentSent` |`MarkAnonymousEscrowPaymentSent` |
-|`ReleaseAssetEscrow` |`ReleaseAnonymousAssetEscrow` |
-|`CancelAssetEscrow` |`CancelAnonymousAssetEscrow` |
-|`OpenEscrowDispute` |`OpenAnonymousEscrowDispute` |
-|`ResolveEscrowDispute` |`ResolveAnonymousEscrowDispute` |
-
-Պարապիկ կամ պրով գործիքները պետք է կառուցեն ապացույցի հավելվածը եւ հանրային ներմուծումները: Բացումը ստեղծում է մեկ պահեստային պարտավորություն: Ազատումը, չեղարկումը եւ անանուն վեճերի լուծումը պետք է ծախսեն ճիշտ մեկ պահեստական պարտավորությունը եւ ստեղծեն գնորդին, վաճառողին կամ բաժանել արտադրանքի պարտավորությունները, որոնք պահանջվում են գործողության համար:
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Հիմնական պաշտպանված գործարքի մոդելի համար տես [ Անանուն գործարքներ ](/hy/blockchain/anonymous-transactions.md):
+## SDK-ի օգտագործում {#sdk-usage}
 
-## SDK Օգտագործում {#sdk-usage}
+SDK-ներն ընդգրկում են ներկառուցված էսքրոուի տարբեր մասեր։ Տվյալների ամբողջական տիպավորված մոդելն ունի Rust-ը։
 
-Հաշվարկային աջակցության ցուցանիշը տարբերվում է SDKs. Rust ունի կանոնիկ տիպված տվյալների մոդելը: Python Ներկայումս բաց է թողնում գեներիկ ակտիվների արգելափակումի օգնականները: JavaScript եւ TypeScript օգտագործումը Kotodama Վարկային հյուրընկալողների զանգերը: Kotlin/JVM եւ Swift ապահովել շուկայական եւ անանուն պահպանումների համար տիպավորված օգտակար բեռներ կառուցողներ:
-
-|SDK |Օգտագործեք այս մակերեսը:|Հասարակություն |
+| SDK | Ինչ օգտագործել | Ընդգրկում |
 | --- | --- | --- |
-| [Rust](#rust-sdk) |`iroha::data_model::isi::escrow` |Շուկայի պահպանումներ, ընդհանուր փակումներ, անանուն պահպանումեր, հարցումներ եւ իրադարձություններ: |
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, եւ հաճախորդի `*_and_wait` օգնականներ |Թվային ակտիվների կողպումներ. շուկայական և անանուն էսկրոուի օգնականները դեռ առաջին կարգի Python մեթոդներ չեն։ |
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) |`compileKotodamaProgram`ից `@iroha/iroha-js/kotodama-compiler` |Kotodama պայմանագրերի ներսում պահպանումների հյուրընկալող զանգեր: |
-| [Kotlin / JVM](#kotlin-and-jvm) |`InstructionTemplate` դասերը `org.hyperledger.iroha.sdk.core.model.instructions` |Շուկայական և անանուն էսկրոուի հատուկ հրահանգների ձևանմուշներ։ |
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` եւ `IrohaSDK.build*Escrow*` օգնականներ |Շուկայական և անանուն էսկրոուի Norito JSON հրահանգների օգտակար բեռնվածքներ։ |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Էսքրոուի և արգելափակման բոլոր հրահանգները, հարցումները և իրադարձությունները։ |
+| [Python](#python-asset-locks) | `TransactionDraft`-ի մեթոդները և կլիենտի `*_and_wait` օժանդակ ֆունկցիաները | Ակտիվների ընդհանուր արգելափակումներ և պայմանական էսքրոու, ինչպես նաև գրառումների հարցումներ։ |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` ֆունկցիաները և `compileKotodamaProgram`-ը `@iroha/iroha-js/kotodama-compiler`-ից | Պայմանական էսքրոու, ակտիվների արգելափակման չեղարկում և էսքրոուի կանչեր Kotodama պայմանագրերի ներսում։ |
+| [Kotlin / JVM](#kotlin-and-jvm) | `InstructionTemplate` դասերը `org.hyperledger.iroha.sdk.core.model.instructions`-ում | Առևտրային հարթակի էսքրոու։ |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders`-ը և `IrohaSDK.build*Escrow*` օժանդակ ֆունկցիաները | Առևտրային հարթակի էսքրոու և ակտիվների արգելափակման չեղարկում։ |
 
-Ստորեւ բերված օրինակները կենտրոնանում են հրահանգների կառուցման վրա: Հաշվի ֆինանսավորումը, ստորագրությունների կառավարումը եւ գործարքի ներկայացումը հետեւում են յուրաքանչյուրի համար սովորական հոսքին SDK.
+Ստորև բերված օրինակները կենտրոնանում են հրահանգների կազմման վրա։ Հաշիվների ֆինանսավորումը, ստորագրությունների կառավարումը և գործարքների ուղարկումը կատարվում են յուրաքանչյուր SDK-ի սովորական ընթացքով։
 
 ### Rust SDK {#rust-sdk}
 
-Օգտագործեք Rust SDK, երբ ձեզ անհրաժեշտ է լիարժեք ներքին ծածկույթ կամ հարցումներ / իրադարձությունների աջակցություն: Վերոնշյալ օրինակները ցույց են տալիս շուկայում թողարկումը, ընդհանուր փակման դուրսբերումը, վեճերի լուծումը եւ անանուն պահպանումների կառուցումը `iroha::data_model::isi::escrow`:
+Օգտագործեք Rust SDK-ն, երբ ձեզ անհրաժեշտ է ներկառուցված հնարավորությունների լիարժեք ընդգրկում կամ հարցումների/իրադարձությունների աջակցություն։ Վերը բերված օրինակները `iroha::data_model::isi::escrow`-ով ցույց են տալիս առևտրային հարթակի միջոցների ապաարգելափակումը, ընդհանուր արգելափակումից մասնակի դուրսբերումը, պայմանական ապաարգելափակումը և վեճերի լուծումը։
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Աշունների կողպեքներ {#python-asset-locks}
+`FindAssetEscrowById`-ին անհրաժեշտ է `CanReadAllLedgerData` թույլտվությունը։ Առանց դրա վաճառողը կամ գնորդն իր սեփական գրառումների համար կարող է օգտագործել `FindAssetEscrowsBySeller`-ը կամ `FindAssetEscrowsByBuyer`-ը։
 
-Python SDK-ը բացահայտում է առաջին դասի օգնականները գեներիկ ակտիվների փակման համար: Օգտագործեք դրանք կարեւորագույն վճարումների, ազատագրման մարմնի կողմից դուրսբերումների, բացողի կողմից չեղարկման եւ ժամկետով վերադարձերի համար:
+### Ակտիվների արգելափակումներ Python-ում {#python-asset-locks}
+
+Python SDK-ն ակտիվների ընդհանուր արգելափակումների համար տրամադրում է լիարժեք օժանդակ ֆունկցիաներ։ Օգտագործեք դրանք փուլային վճարումների, ապաարգելափակող հաշվի կողմից մասնակի դուրսբերումների, արգելափակումն ստեղծողի կողմից չեղարկման և ժամկետը լրանալու դեպքում գումարի վերադարձի համար։ Ցանցն ընտրում է կլիենտի կազմաձևումը, իսկ `fee_payment`-ը սահմանում է, թե ով է վճարում միջնորդավճարը։
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Երկու կողմի փակման դեպքում բաց թողնել `release_authority`; ապա նպատակային հաշիվը կարող է ներկայացնել `drawdown_asset_lock`.
+Երկկողմ արգելափակման համար բաց թողեք `release_authority`-ն. այդ դեպքում `drawdown_asset_lock`-ը կարող է ուղարկել ստացող հաշիվը։ Եթե մասնակի դուրսբերման ժամանակ բաց եք թողնում `expected_remaining_amount`-ը, կլիենտը նախ կարդում է գրառումը և օգտագործում դրա ընթացիկ արժեքը։ `cancel_asset_lock_and_wait`-ը միշտ պահանջում է այդ արգումենտը։
 
-### JavaScript եւ TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Պայմանական էսքրոուի համար օգտագործեք `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` և `expire_conditional_escrow_and_wait`։ Պայմանները կազմեք `iroha_python.settlement`-ի `OracleCondition`-ով և `DeadlineCondition`-ով։
 
-JavaScript SDK-ը ներկայումս չի տրամադրում ներկառուցված էսկրոու գործարքների անմիջական կառուցիչներ։ Kotodama պայմանագրեր տեղակայող JavaScript կամ TypeScript ծրագրերի համար էսկրոուի հոսթային կանչերը կազմեք Kotodama կոմպիլյատորով։
+### Kotodama JavaScript-ում և TypeScript-ում {#javascript-and-typescript-kotodama}
 
-Native escrow հյուրընկալող զանգերը պահանջում են բացասական մուտքի ակնարկներ, քանի որ կոմպիլյատորը չի կարող ստանալ ոչ թափանցիկ escrow ISIs համար ավելի նեղ մուտքի հավաքածուներ: Օգտագործեք արտահանված մուտքային կետերի վրա վայլդքարտի ակնարկեր, որոնք կանչում են `escrow_*` կառուցվածքներ:
+JavaScript SDK-ն պայմանական էսքրոուի հրահանգները կազմում է ուղղակիորեն՝
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction`-ը կազմում է վերջնաժամկետից հետո գումարը վերադարձնող հրահանգը, իսկ `buildCancelAssetLockInstruction`-ը չեղարկում է ակտիվի ընդհանուր արգելափակումը։
+
+Առևտրային հարթակի էսքրոուի համար կոմպիլացրեք Kotodama պայմանագիր, որը կանչում է `ledger::escrow`-ն՝
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Վեճերի համար օգտագործեք `escrow_open_dispute(offer, evidence)` եւ `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. Անանուն պահպանումների հյուրընկալող զանգերը ընդունում են Norito խնդրանքային բեռի բայթները, օրինակ, `anonymous_escrow_open_offer(request)`.
+Մյուս ֆունկցիաներն են՝ `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` և `resolve_dispute`։ [Ներկառուցված էսքրոուի օրինակն](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) ընդգրկում է առևտրային հարթակի ամբողջ կենսացիկլը։
 
-### Kotlin եւ JVM {#kotlin-and-jvm}
+### Kotlin և JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK մոդելները ներկառուցված պահպանում որպես հարմարեցված հրահանգների ձեւանմուշներ: Յուրաքանչյուր ձեւանմունք հաստատում է պահանջվող դաշտերը եւ բացահայտում է գործարքի ստեղծողի կողմից օգտագործվող կանոնական փաստարկների քարտեզը:
+Kotlin/JVM SDK-ն ներկառուցված էսքրոուն մոդելավորում է որպես հատուկ հրահանգների ձևանմուշներ։ Յուրաքանչյուր ձևանմուշ վավերացնում է պարտադիր դաշտերը և տրամադրում արգումենտների կանոնիկ քարտեզը, որն օգտագործում է գործարքներ կազմող բաղադրիչը։
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Անանուն ձեւանմուշներ հասանելի են որպես `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction`, եւ `ResolveAnonymousEscrowDisputeInstruction`. Android Java- ի զանգահարողները կարող են օգտագործել համապատասխանեցումը `NativeEscrowInstructions.*` շինարարներ Android արվեստի գործարք:
+Android-ում Java-ից կանչողները կարող են օգտագործել Android-ի արտեֆակտի համապատասխան `NativeEscrowInstructions.*` կառուցող մեթոդները։
 
-### Swift եւ iOS {#swift-and-ios}
+### Swift և iOS {#swift-and-ios}
 
-Swift SDK կառուցում է գրավման հրահանգները որպես Norito JSON օգտակար բեռնվածքներ: Օգտագործեք `NativeEscrowInstructionBuilders` անմիջապես կամ զանգահարեք հավասար `IrohaSDK.build*Escrow*` օգնականը, երբ ձեր ծրագիրը արդեն ունի `IrohaSDK` օրինակ:
+Swift SDK-ն էսքրոուի հրահանգները կազմում է որպես Norito JSON բովանդակություն։ Օգտագործեք `NativeEscrowInstructionBuilders`-ն ուղղակիորեն կամ կանչեք համապատասխան `IrohaSDK.build*Escrow*` օժանդակ ֆունկցիան, երբ ձեր հավելվածն արդեն ունի `IrohaSDK`-ի օրինակ։
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Անանուն Swift ստեղծողները վերցնում են չեղարկիչների ցուցակներ, արտադրանքի պարտավորությունների ցուցակներ, ապացուցման բառարան եւ ընտրանքային `rootHint` արժեքներ: Վեճի լուծման թույլտվության տոմենը հասանելի է որպես `NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock`-ը չեղարկում է ակտիվի ընդհանուր արգելափակումը։ Վեճերը լուծողի թույլտվության թոքենը հասանելի է որպես `NativeEscrowPermissions.canResolveEscrowDispute`։
 
-## Հարցումներ եւ իրադարձություններ {#queries-and-events}
+## Հարցումներ և իրադարձություններ {#queries-and-events}
 
-Օգտագործեք էսկրոուի հարցումները վիճակի էջերի, հաշտեցման աշխատանքների և աջակցության գործիքների համար։
+Էսքրոուի հարցումներն օգտագործեք կարգավիճակի էջերի, համադրման առաջադրանքների և աջակցության գործիքների համար՝
 
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindAssetEscrowById` |Կարդացեք մեկ թափանցիկ պահապան կամ փակեք `EscrowId`. |
-|`FindAssetEscrows` |Թողարկեք թափանցիկ պահեստային եւ փակման գրառումները: |
-|`FindAssetEscrowsBySeller` |Թողարկեք վաճառողի կամ բանտի բացողի կողմից բացված գրառումները: |
-|`FindAssetEscrowsByBuyer` |Ցուցադրել գնորդի կողմից ընդունված շուկայական պահուստները կամ փակել նպատակակետին ուղղված բանալիները: |
-|`FindAssetEscrowsByStatus` |`AssetEscrowStatus` հաշվետվությունների ցուցակը: |
-|`FindAnonymousAssetEscrowById` |Կարդացեք `EscrowId` կողմից մեկ անանուն պահպանում: |
-|`FindAnonymousAssetEscrows*` |Անանուն գրավյալների ցանկը բոլոր գրանցումների, վաճառողի, գնորդի կամ կարգավիճակի համաձայն: |
+| Հարցում | Նպատակ | Ով կարող է կատարել |
+| --- | --- | --- |
+| `FindAssetEscrowById` | Կարդալ մեկ էսքրոու կամ արգելափակում ըստ `EscrowId`-ի։ | `CanReadAllLedgerData` ունեցողը |
+| `FindAssetEscrows` | Թվարկել էսքրոուների և արգելափակումների գրառումները։ | `CanReadAllLedgerData` ունեցողը |
+| `FindAssetEscrowsByStatus` | Թվարկել գրառումներն ըստ `AssetEscrowStatus`-ի։ | `CanReadAllLedgerData` ունեցողը |
+| `FindAssetEscrowsBySeller` | Թվարկել վաճառողի կամ արգելափակումն ստեղծած հաշվի բացած գրառումները։ | Այդ վաճառողը |
+| `FindAssetEscrowsByBuyer` | Թվարկել գնորդի ընդունած առևտրային հարթակի էսքրոուները կամ նպատակային հաշվին վճարող արգելափակումներն ու պայմանական էսքրոուները։ | Այդ գնորդը |
+| `FindAssetEscrowsByAssetDefinitionV1` | Թվարկել ակտիվի մեկ սահմանում պահող բոլոր էսքրոուները։ | Ակտիվի սահմանման սեփականատերը |
 
-`EscrowEventFilter` կարող է բաժանորդագրվել թափանցիկ ներքին պահպանումների եւ փակման միջոցառումներին ՝ պահպանումներով ID, վաճառող, գնորդ, կարգավիճակ եւ իրադարձությունների հավաքածու դիմակը: `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, եւ `Resolved`. Անհայտ պահապանների արձանագրությունները ստուգվում են անանուն պահապաների հարցումների միջոցով:
+Մինչև `FindAssetEscrowsByAssetDefinitionV1` առաջին հարցումը սեփականատերն ակտիվի այդ սահմանման համար մեկ անգամ ուղարկում է `InitializeAssetEscrowReadScopeV1`։
 
-## Գործառական գրառումներ {#operational-notes}
+`EscrowEventFilter`-ը կարող է բաժանորդագրվել էսքրոուների և արգելափակումների իրադարձություններին ըստ էսքրոուի ID-ի, վաճառողի, գնորդի, կարգավիճակի և իրադարձությունների բազմության դիմակի։ Իրադարձությունների ընտանիքը ներառում է `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` և `Resolved`։ Արգելափակումից մասնակի դուրսբերումն արձակում է `Released`։
 
-- Պահեք խոշոր հաշիվներ, զրուցային օրագրեր, դատավճիռներ կամ աուդիտների փաթեթներ պահեք վարկային գրառումներից դուրս եւ դրանց հետ միացրեք որպես ապացույց:
-- Օգտագործեք հավելվածներում կայուն `EscrowId` ծագումը, այնպես որ կրկնակի փորձերը չեն կարող ստեղծել նույն առաջարկի համար կրկնօրինակ երաշխիքներ:
-- Հատկացում `CanResolveEscrowDispute` միայն վեճի ընթացակարգն իրականացնող հաշիվների կամ դերի համար:
-- Պահանջվում է հաշվի առնել վճարումների վավերացումը, որը կատարվում է ոչ թե շղթայից դուրս: Iroha արձանագրում է պահպանումների եւ կյանքի շրջանի անցումները. այն ինքնուրույն չի ստուգում ֆիատային կամ արտաքին վճարման ուղիները:
+## Նշումներ շահագործման վերաբերյալ {#operational-notes}
+
+- Մեծ հաշիվ-ապրանքագրերը, զրույցների պատմությունները, վճիռները կամ աուդիտի փաթեթները պահեք էսքրոուի գրառումից դուրս և դրանց հեշերը կցեք որպես վկայություն։
+- Հավելվածներում օգտագործեք `EscrowId`-ի կայուն ածանցում, որպեսզի կրկնափորձերը չկարողանան նույն առաջարկի համար կրկնօրինակ էսքրոուներ ստեղծել։
+- `CanResolveEscrowDispute`-ը տրամադրեք միայն այն հաշիվներին կամ դերերին, որոնք վարում են վեճերի լուծման գործընթացը։
+- Արտաշղթայական վճարման ստուգումը համարեք հավելվածի քաղաքականության մաս։ Iroha-ն գրանցում է պահառությունը և կենսացիկլի անցումները. այն ինքնուրույն չի ստուգում ֆիատ արժույթով կամ արտաքին վճարային համակարգերով կատարված վճարումները։

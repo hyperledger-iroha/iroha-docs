@@ -3,66 +3,66 @@ translation_locale: es
 translation_source: /guide/security/security-principles.md
 translation_source_hash: 20139011c663a0bca6f9e486ef81f698370c34f8f02319317805b0d1dfb049c7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Principios de seguridad {#security-principles}
 
-Un libro mayor blockchain Iroha verifica las instrucciones firmadas y aplica permisos. No protege claves privadas, hosts, aplicaciones, estaciones de trabajo de operadores ni procedimientos de gobernanza. La implementación debe proteger esos sistemas.
+Un libro mayor de Iroha verifica las instrucciones firmadas y aplica los permisos. No protege las claves privadas, los hosts, las aplicaciones, los equipos de los operadores ni los procedimientos de gobernanza. El despliegue debe proteger esos sistemas.
 
-Utilice estos principios al diseñar y operar una red Iroha.
+Usa estos principios al diseñar y operar una red de Iroha.
 
-## Tratar al principal de autorización como un límite de seguridad {#treat-authority-as-a-security-boundary}
+## Tratar la autoridad como un límite de seguridad {#treat-authority-as-a-security-boundary}
 
-- Una persona o proceso que controla una clave privada puede actuar con el principal de autorización asignado a esa clave.
-- Asigne a cada entorno y rol operativo un principio de autorización separado.
-- Mantenga las claves de producción y las claves de recuperación separadas de las credenciales de desarrollo y prueba rutinarias.
-- Registre quién posee cada principal de autorización, dónde se encuentra su firmante criptográfico y cómo puede ser reemplazado o revocado.
+- Una persona o un proceso que controla una clave privada puede actuar con la autoridad asignada a esa clave.
+- Asigna una autoridad distinta a cada entorno y a cada rol operativo.
+- Mantén las claves de producción y las de recuperación separadas de las credenciales habituales de desarrollo y prueba.
+- Registra quién es el propietario de cada autoridad, dónde se guarda su firmante y cómo se puede sustituir o revocar.
 
-Vea [Criptografía de clave pública](./public-key-cryptography.md) y [Almacenamiento de Claves Criptográficas](./storing-cryptographic-keys.md).
+Consulta [Criptografía de clave pública](./public-key-cryptography.md) y [Almacenamiento de claves criptográficas](./storing-cryptographic-keys.md).
 
 ## Aplicar el mínimo privilegio {#apply-least-privilege}
 
-- Conceda únicamente los permisos Iroha, el acceso al host y el acceso a la red necesarios para un rol.
-- Separe la firma de transacciones rutinarias del principio de autorización de gobernanza, implementación y recuperación.
-- Requerir aprobación independiente para los cambios que puedan afectar la membresía de validadores, los permisos privilegiados o los activos de alto valor.
-- Revisa el acceso después de los cambios de rol y elimina el acceso que ya no sea necesario.
+- Concede solo los permisos de Iroha, el acceso a los hosts y el acceso a la red que necesite cada rol.
+- Separa la firma habitual de transacciones de la autoridad de gobernanza, despliegue y recuperación.
+- Exige una aprobación independiente para los cambios que puedan afectar a la composición del conjunto de validadores, a los permisos privilegiados o a los activos de alto valor.
+- Revisa los accesos después de cada cambio de rol y retira los que ya no sean necesarios.
 
 ## Usar capas de protección {#use-layers-of-protection}
 
-- Proteja los firmantes criptográficos, las aplicaciones, los sistemas operativos, las redes y el acceso físico. No dependa de un solo control.
-- Exponga solo las rutas de Torii, pares de red, monitoreo y aplicaciones requeridas por la implementación.
-- Use canales autenticados y cifrados para el acceso administrativo y los datos sensibles.
-- Mantenga los sistemas actualizados y desactive los servicios que la implementación no utilice.
-- Mantén los secretos fuera del control de versiones, las líneas de comando, los registros, los tickets, el chat y la documentación pública.
+- Protege los firmantes, las aplicaciones, los sistemas operativos, las redes y el acceso físico. No dependas de un único control.
+- Expón solo las rutas de Torii, de los nodos, de supervisión y de aplicación que necesite el despliegue.
+- Usa canales autenticados y cifrados para el acceso administrativo y los datos sensibles.
+- Mantén los sistemas al día con los parches y desactiva los servicios que el despliegue no use.
+- No dejes secretos en el control de versiones, líneas de comandos, registros, tíquets, chats ni documentación pública.
 
-## Hacer revisables los despliegues {#make-deployments-reviewable}
+## Hacer que los despliegues se puedan revisar {#make-deployments-reviewable}
 
-- Mantenga la configuración no secreta y la automatización de despliegue en el control de versiones.
-- Revisar los cambios en binarios, configuración, material de génesis de blockchain, membresía de validadores, permisos y rutas públicas.
-- Verifique los artefactos de la versión antes del despliegue. Registre las versiones aprobadas y los hashes criptográficos.
+- Mantén en el control de versiones la configuración que no sea secreta y la automatización del despliegue.
+- Revisa los cambios en los binarios, la configuración, el material del génesis, la composición del conjunto de validadores, los permisos y las rutas públicas.
+- Verifica los artefactos de cada versión antes del despliegue. Registra las versiones y los hashes aprobados.
 - Prueba la combinación exacta de binario y configuración que se ejecutará en producción.
-- Preserve el comportamiento determinista de la red. La aceleración de hardware no debe cambiar los resultados visibles para los pares.
+- Conserva el comportamiento determinista de la red. La aceleración por hardware no debe cambiar los resultados visibles para los nodos.
 
-## Monitorear y preservar evidencia {#monitor-and-preserve-evidence}
+## Supervisar y conservar la evidencia {#monitor-and-preserve-evidence}
 
-- Supervise la salud de los pares de la red, el progreso del consenso, los cambios de permisos, las instrucciones privilegiadas, los fallos de autenticación y los cambios de configuración inesperados.
-- Envía alertas importantes a un sistema que no dependa del host afectado.
-- Conserve los registros pertinentes, las referencias del libro mayor, las instantáneas de configuración y los hashes de las transacciones con marcas de tiempo fiables.
-- Trate los datos de monitoreo faltantes como un problema operativo que requiere investigación.
+- Supervisa el estado de los nodos, el avance del consenso, los cambios de permisos, las instrucciones privilegiadas, los fallos de autenticación y los cambios de configuración inesperados.
+- Envía las alertas importantes a un sistema que no dependa del host afectado.
+- Conserva los registros pertinentes, las referencias del libro mayor, las instantáneas de la configuración y los hashes de las transacciones con marcas de tiempo fiables.
+- Trata la falta de datos de supervisión como un problema operativo que hay que investigar.
 
 ## Preparar la recuperación antes del lanzamiento {#prepare-recovery-before-launch}
 
 - Define quién puede declarar un incidente y quién puede aprobar las acciones de recuperación.
-- Probar los procedimientos de respaldo, restauración, reemplazo de claves, revocación de permisos y recuperación de pares de red.
-- Mantenga disponibles los artefactos de versiones confiables, la configuración, los registros de génesis de la cadena de bloques y los inventarios durante un incidente.
-- Restablezca primero las lecturas y la monitorización. Reanude las escrituras solo después de que la red recuperada y las aplicaciones dependientes superen sus verificaciones.
-- Revisar cada incidente y actualizar los controles, la automatización y los ejercicios.
+- Prueba los procedimientos de copia de seguridad, restauración, sustitución de claves, revocación de permisos y recuperación de nodos.
+- Mantén disponibles durante un incidente los artefactos de versión de confianza, la configuración, los registros del génesis y los inventarios.
+- Restablece primero las lecturas y la supervisión. Reanuda las escrituras solo cuando la red recuperada y las aplicaciones que dependen de ella superen sus comprobaciones.
+- Revisa cada incidente y actualiza los controles, la automatización y los simulacros.
 
 ::: warning
 
-Las acciones en el libro mayor de blockchain pueden ser irreversibles. Use procedimientos previamente revisados y las aprobaciones requeridas antes de enviar una transacción de recuperación o de gobernanza.
+Las acciones en el libro mayor pueden ser irreversibles. Usa procedimientos revisados de antemano y obtén las aprobaciones necesarias antes de enviar una transacción de recuperación o de gobernanza.
 
 :::
 
-Continúe con [Seguridad Operativa](./operational-security.md) y [Preparación para el Lanzamiento](../best-practices/release-readiness.md).
+Continúa con [Seguridad operativa](./operational-security.md) y [Preparación para el lanzamiento](../best-practices/release-readiness.md).

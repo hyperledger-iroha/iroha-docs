@@ -1,53 +1,54 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/security-and-access.md
-translation_source_hash: f0163734d618d91337b437da703743014d01c57c4cb603fbc2e66316f3654779
+translation_source_hash: ee909402374fdbf7b9b23667693ed8074299f54a05445581c176013070868613
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Seguridad y Acceso {#security-and-access}
+# Seguridad y acceso {#security-and-access}
 
-La práctica de seguridad en Iroha debe basarse en el principio de autorización restringida, custodia controlada de llaves, exposición explícita de la red y cambios auditables.
+Las prácticas de seguridad en Iroha deberían basarse en una autoridad limitada, una custodia controlada de las claves, una exposición explícita a la red y cambios auditables.
 
-## Custodia de llaves {#key-custody}
+## Custodia de claves {#key-custody}
 
-- Genera claves de producción con entropía de nivel de producción y almacena las claves privadas fuera de repositorios, rastreadores de incidencias, indicaciones, registros de chat y la salida de CI.
-- Utilice material de clave separado para clientes, pares de red, firma del génesis de la blockchain, validadores, patrocinadores de tarifas y cuentas técnicas.
-- Gire las llaves de acuerdo con un proceso escrito y ensaye la recuperación antes de un incidente en vivo.
-- Utilice almacenamiento respaldado por hardware o por el sistema operativo para claves de firma de alto valor cuando el riesgo de implementación lo justifique.
+- Genera las claves de producción con entropía apta para producción y guarda las claves privadas fuera de los repositorios, los sistemas de seguimiento de incidencias, los prompts, los registros de chat y la salida de CI.
+- Usa material de claves distinto para clientes, nodos, firma del génesis, validadores, patrocinadores de comisiones y cuentas técnicas.
+- Rota las claves según un proceso escrito y ensaya la recuperación antes de que haya un incidente real.
+- Usa almacenamiento respaldado por hardware o por el sistema operativo para las claves de firma de alto valor cuando el riesgo del despliegue lo justifique.
 
-Vea [Generando Claves Criptográficas](/es/guide/security/generating-cryptographic-keys.md) y [Almacenamiento de Claves Criptográficas](/es/guide/security/storing-cryptographic-keys.md).
+Consulta [Generar claves criptográficas](/es/guide/security/generating-cryptographic-keys.md) y [Almacenamiento de claves criptográficas](/es/guide/security/storing-cryptographic-keys.md).
 
 ## Permisos {#permissions}
 
-- Concede el token de permiso o rol más pequeño que soporte el flujo de trabajo.
-- Prefiera cuentas técnicas dedicadas para servicios, disparadores, agentes y automatización. Evite ejecutar automatizaciones de larga duración a través de una cuenta de operador personal.
-- Revise los permisos para la gestión de pares de red, la mutación de metadatos, la emisión, la quema, el registro de desencadenantes, los cambios de ejecutor y la gobernanza de SORA/Nexus antes del lanzamiento en producción.
-- Revocar los permisos temporales después de la ventana de mantenimiento o la migración que los requirió.
+- Concede el token de permiso o el rol más limitado que cubra el flujo de trabajo.
+- Da preferencia a cuentas técnicas dedicadas para servicios, disparadores, agentes y automatización. Evita ejecutar automatizaciones de larga duración con la cuenta personal de un operador.
+- Decide en el génesis quién tiene `CanManagePeers`, `CanManageRoles` y `CanUpgradeExecutor`. El ejecutor predeterminado no permite que nadie los conceda más adelante.
+- Revisa los permisos de gestión de nodos, modificación de metadatos, acuñación, quema, registro de disparadores, cambios del ejecutor y gobernanza de SORA/Nexus antes del lanzamiento a producción.
+- Revoca los permisos temporales después de la ventana de mantenimiento o de la migración que los requería.
 
-Vea [Permisos](/es/blockchain/permissions.md) y [Tokens de permiso](/es/reference/permissions.md).
+Consulta [Permisos](/es/blockchain/permissions.md) y [Tokens de permiso](/es/reference/permissions.md).
 
-## Exposición de red {#network-exposure}
+## Exposición de la red {#network-exposure}
 
-- Restringa las rutas peer-to-peer, Torii, de telemetría y de operador según el entorno. El acceso público de lectura no implica acceso público de escritura o de operador.
-- Utilice VPNs, cortafuegos, proxies inversos, terminación de TLS y límites de velocidad donde sea apropiado para la implementación.
-- Mantenga las credenciales de autenticación básica, los tokens de proxy y los encabezados reenviados fuera de la configuración comprometida.
-- Prueba que los clientes no autorizados no puedan acceder a rutas restringidas.
+- Restringe las rutas entre pares, de Torii, de telemetría y de operador según el entorno. El acceso público de lectura no implica acceso público de escritura ni de operador.
+- Usa VPN, firewalls, proxies inversos, terminación de TLS y limitación de solicitudes cuando resulten adecuados para el despliegue.
+- No incluyas credenciales de autenticación básica, tokens de proxy ni cabeceras reenviadas en la configuración guardada en el repositorio.
+- Comprueba que los clientes no autorizados no puedan llegar a las rutas restringidas.
 
-Vea [Redes Privadas Virtuales](/es/guide/security/vpn.md) y [Torii API puntos finales](/es/reference/torii-endpoints.md).
+Consulta [Redes privadas virtuales](/es/guide/security/vpn.md) y [Endpoints de Torii](/es/reference/torii-endpoints.md).
 
-## Monitoreo de Fraude y Abuso {#fraud-and-abuse-monitoring}
+## Supervisión del fraude y el abuso {#fraud-and-abuse-monitoring}
 
-- Monitorear los eventos del libro mayor de blockchain y las señales operacionales para movimientos inesperados de activos, concesión de permisos, cambios de activadores, cambios en los pares de la red y transacciones rechazadas repetidamente.
-- Preserve la evidencia con hashes criptográficos de transacciones, alturas de bloque, registros de eventos, registros y capturas de estado.
-- Dirija las alertas a la seguridad, operaciones y a los propietarios comerciales responsables de los activos o flujos de trabajo afectados.
+- Supervisa los eventos del libro mayor y las señales operativas para detectar movimientos inesperados de activos, concesiones de permisos, cambios en los disparadores, cambios en los nodos y transacciones rechazadas de forma repetida.
+- Conserva las evidencias con hashes de transacción, alturas de bloque, registros de eventos, archivos de registro e instantáneas de estado.
+- Dirige las alertas a los responsables de seguridad, operaciones y negocio de los activos o flujos de trabajo afectados.
 
-Ver [Monitoreo de fraudes](/es/guide/security/fraud-monitoring.md).
+Consulta [Supervisión del fraude](/es/guide/security/fraud-monitoring.md).
 
-## Directrices de Agente y Automatización {#agent-and-automation-guardrails}
+## Límites para agentes y automatización {#agent-and-automation-guardrails}
 
-- Inicia la automatización con permisos de solo lectura y agrega el principal de autorización de escritura solo después de que se revise el flujo de trabajo.
-- Requerir la aprobación explícita de un humano para las mutaciones en la red en vivo, a menos que la automatización sea un servicio de producción desplegado deliberadamente.
-- No exponga claves privadas a los avisos de agentes. Use código local que cargue secretos desde variables de entorno, llaveros, firmadores criptográficos de hardware o archivos de configuración ignorados.
-- Registra las decisiones de automatización de manera que respalden las auditorías sin filtrar material secreto.
+- Empieza la automatización con permisos de solo lectura y añade autoridad de escritura solo después de revisar el flujo de trabajo.
+- Exige la aprobación explícita de una persona para los cambios de estado en redes activas, salvo que la automatización sea un servicio de producción desplegado de forma deliberada.
+- No expongas claves privadas en los prompts de los agentes. Usa código local que cargue los secretos desde variables de entorno, llaveros del sistema, firmantes de hardware o archivos de configuración ignorados por el control de versiones.
+- Registra las decisiones de la automatización de forma que permitan las auditorías sin filtrar material secreto.

@@ -1,168 +1,208 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Блокчейн регистрінің күйін сұрау {#query-ledger-state}
+# Тізілім күйін сұрау {#query-ledger-state}
 
 ## Нәтиже {#outcome}
 
-Оқып, Taira JSON ресурстарын проекция жасап, содан кейін сүзгілер, логикалық парақтау, сұрыптау, алу көлемдері және тек алға бағытталған курсор жалғастыруымен типтелген Iroha сұрауларды қолданыңыз. Сондай-ақ, сервер жіберілген `--select` кортежді бағалағанға дейін селектор проекциясына сенбеу керек.
+Домендерді, аккаунттарды, активтерді, NFT нысандарын және транзакцияларды сүзгілермен, сұрыптаумен, өрістерді таңдаумен және беттеумен оқыңыз. Дәл сол сұрау тілін HTTP арқылы, CLI құралында және Rust тілінде пайдаланасыз, сондай-ақ жеке жазбаларды қол қойылған сұраумен оқисыз.
 
-## Алдын ала шарттар {#prerequisites}
+## Алғышарттар {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, және ағымдағы `iroha` CLI.
-- Тек оқу үшін Taira қолжетімділік.
-- Қол қойылған терілген-сұрау мысалдары үшін, Taira немесе жасалған жергілікті желіге арналған клиент конфигурациясы.
-- Rust мысалы үшін, жобаны мақсатты желімен бірдей Iroha бастапқы нұсқасына бекітілген.
+- `curl`, `jq`, Node.js 24 және ағымдағы `iroha` CLI.
+- Taira желісіне тек оқу үшін қол жеткізу.
+- CLI және Rust мысалдары үшін: Taira желісіне немесе жасалған [жергілікті желіге](/kk/get-started/launch-iroha.md) арналған клиент конфигурациясы.
+- Rust мысалы үшін нысаналы желімен бірдей Iroha бастапқы код ревизиясына бекітілген жоба.
 
 ## Қадамдар {#steps}
 
-### 1. Қоғамдық Taira ресурсты парақтап өтіңіз {#_1-page-through-a-public-taira-resource}
+### 1. Жалпыға ашық Taira ресурсын беттеп оқу {#_1-page-through-a-public-taira-resource}
 
-Ресурс жолдары бақылау тақталары мен жылдам тексерулер үшін пайдалы. JSON сұраңыз, әр бетті байлаңыз және қосымшаның жауапты тексергеннен кейін қажет ететін өрістерді ғана жобалаңыз.
+Әрбір жинақ бірдей басқару параметрлерін қабылдайды:
+
+| Параметр | Мысал | Мағынасы |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | сақталатын жолдар, SQL тіліндегі `WHERE` шарты сияқты жазылады |
+| `sort` | `-quantity,id` | сұрыптау кілттері; `-` кему ретін білдіреді |
+| `select` | `id,name` | қайтарылатын өрістер |
+| `limit` | `50` | бір беттегі жолдар саны; әдепкі мәні — 100, ал түйіндер әдепкі бойынша 500-ге дейін рұқсат етеді |
+| `cursor` | алдыңғы `next_cursor` | беттен кейін жалғастыру |
+| `include_total` | `true` | сәйкес келетін жолдардың нақты санын да қайтару |
+
+Бетте `items` және `next_cursor` болады. `next_cursor` мәні `null` болғанша беттерді оқыңыз. Бет қысқа, тіпті бос болса да, курсоры болуы мүмкін.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Бұл HTTP беті `limit` және `offset` пайдаланады. Жоғалдырылған немесе шектелген `total` маршрут арзанырақ санау режимін пайдаланғанда қалыпты деп есептелсін.
+Жалпы санды есептеу толық қарап шығуды қажет етеді, сондықтан оны тек көрсететін болсаңыз ғана сұраңыз.
 
-### 2. CLI типтелген сұрауды сүзгіден өткізіп, топтастыру {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI типтелген итерациялық сұрауды сериализациялайды және ішкі жағында сервердің жалғастыру курсорларын бақылайды. Мұнда логикалық нәтиже бір жолмен шектелген, ал `--fetch-size 1` әрбір айналымдағы ең көп пакет мөлшерін басқарады.
+Ұзын сүзгілерді `POST` денесінде жіберген ыңғайлы. `POST` жолдарды топтап, әр топ бойынша қосындыларды да есептей алады. Мына сұрау әр иенің домендерін санайды:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Сүзу беттілеуден бұрын жүзеге асады. Сұрауға тән типтелген болжамдарды қолданыңыз; есептік жазба немесе активке арналған болжамды домен үшін қауіпсіз қайта қолдануға болмайды.
+### 2. CLI арқылы сүзу және топтамамен алу {#_2-filter-and-batch-with-the-cli}
 
-### 3. Тұрақты метадеректер кілті бойынша сұрыптау {#_3-sort-by-a-stable-metadata-key}
-
-Терілген сұрау сұрыптауы бір метадеректер кілті бойынша лексикографиялық түрде жүреді. Сол кілті жоқ элементтер бағдарламалық қамтамасыз ету орындау ортасының анықтаған тәртібін ұстанады, сондықтан жиынтық бойынша біркелкі толтырылатын кілтті пайдаланыңыз.
+CLI құралының `list` пәрмендері дәл сол параметрлерді опция ретінде қабылдайды:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-Тексерілген CLI `--select` JSON парсинг жасап, селектор кортежін жібереді, бірақ ағымдағы жеңіл сұрау DSL сол селекторды серверде бағаламайды. Оған әлі проекция келісімшартын құрмаңыз. Т typed SDK проекцияны тек мақсатты бағдарламалық қамтамасыз ету орындау ортасы оны қолдағаннан кейін пайдаланыңыз немесе тексерілген нәтижені клиент жағында жоғарыдағыдай `jq` немесе JavaScript көмегімен жобалаңыз.
+Сүзгілер `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` және `is null` операторларын қолдайды, оларды `and`, `or` және `not` арқылы біріктіруге болады. Жолдар қос тырнақшаға алынады.
 
-### 4. Rust итераторының мөлдір емес курсорларды орындауына рұқсат ету {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` барлық курсор бойынша өтеді. `-o jsonl` берілсе, ол беттер келген сайын әр жазбаны бөлек жолға шығарады:
 
-`Pagination` логикалық нәтиже жиынтығын шектейді. `FetchSize` әрбір сервер пакетіне бақылау жасайды. Қайтарылған итератор сервер шығарған курсорды пайдаланып жалғасу сұрауларын ашық түрде жібереді.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. Метадеректер бойынша сүзу және өрістерді таңдау {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` бір метадерек жазбасын көрсетеді. Ол бойынша сүзуге, сұрыптауға немесе оны нәтижеде қайтаруға болады. Қарапайым идентификатор болып табылмайтын кілтті кері апострофтарға алыңыз:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Rust тілінен беттеп оқу {#_4-page-from-rust}
+
+Rust клиенті дәл сол сұрауды типтелген бөліктерден құрастырады. `list_page` бір бетті оқиды, ал `list` қажет болғанда келесі беттерді алатын итератор қайтарады:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` билікке бағынатын, процесс-ішілік және тек алға бағытталған. Оны ешқашан талдамаңыз, синтездемеңіз, авторизациялау субъектілері арасында бөліспеңіз немесе оны Torii мысалдары арасында тасымалданатын түйіндеме белгісі ретінде сақтамаңыз. Егер ол мерзімі өткен болса, бастапқы сұрауды мақсатты қолданба деңгейіндегі бақылау нүктесімен қайта бастаңыз.
+### 5. Бір жазбаны қол қойылған сұраумен оқу {#_5-read-one-record-with-a-signed-query}
 
-## Растау {#verify}
+`account get` және `ledger asset get` сияқты пәрмендер бір жазбаға қол қойылған сұрау жібереді. `ledger query stdin` кез келген қолдау көрсетілетін сұрауды JSON түрінде жібереді, мысалы желі параметрлерін:
 
-Нақты домен сүзгісі тек `wonderland.universal` қайтаруы керек. Тек CLI сәтті шығуды санаудың орнына нәтиженi тексеріңіз:
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+Қолтаңба желіге тек сіздің аккаунтыңыз оқи алатын деректерді қайтаруға мүмкіндік береді. Сұрау түрлерінің тізімі [сұраулар анықтамасында](/kk/reference/queries.md) берілген.
+
+## Тексеру {#verify}
+
+Домен бойынша дәл сүзгі тек `universal.universal` қайтаруы керек. CLI құралының сәтті шығу кодына ғана сүйенбей, нәтижені тексеріңіз:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Беттерге бөлінген қолданба сұраулары үшін, сондай-ақ идентификаторлардың беттер арасында қайталанбауын, сұралған логикалық шектен аспауын және мерзімі өткен курсордан кейін қайта сұрағанда құжатталған бақылау нүктесінен қайта басталатынын тексеріңіз.
+Қолданбаның беттелетін сұраулары үшін ID мәндерінің беттер арасында қайталанбайтынын және `next_cursor` мәні `null` болғанда кодыңыздың тоқтайтынын да сынаңыз.
 
 ## Ақауларды жою {#troubleshooting}
 
-- Бірегей сұраныс итермелі сүзгі, сұрыптау, парақтау немесе алу параметрлерін қабылдамайды. Бұл басқару элементтері қажет болғанда сәйкес тізім сұранысын қолданыңыз.
-- `fetch_size` бұл нөлге тең емес пакет көрсеткіші, жалпы нәтиже шегі емес. Ағымдағы әдепкі мәні `100`, және бағдарламалық орындау ортасы оның максималды мәнінен жоғары мәндерді қабылдамайды.
-- Белгісіз, мерзімі өтті немесе шетелдік көрсеткіш әдейі қайта пайдалануға жарамсыз. Сұрауды қайта бастаңыз; мөлдір емес мәнді түзетуге тырыспаңыз.
-- Метадеректерді сұрыптау жалпы өріс бойынша сұрыптау емес. Егер әрбір элемент таңдалған кілтті ұстамаса, жоқ кілт бойынша тәртіпті құжаттаңыз немесе басқа стратегияны таңдаңыз.
-- CLI `--select` талдайды және бағыттайды, бірақ ағымдағы сервер жеңіл селектор қосындысын бағаламайды. Орнатылған бағдарламалық қамтамасыз ету орындалу ортасы үшін сервер жақтағы селектор қолдауы расталғанша клиент жақтағы проекцияны қолданыңыз.
-- Кең ауқымды шектелмеген сұраулар желідегі әріптес жұмысы, клиенттің жадысы және курсордың өмір сүру уақыты тәуекелін арттырады. Логикалық шектеу мен тұтынушыға сәйкес алынатын мөлшерді орнатыңыз.
-- Қоғамдық JSON ресурс параметрлері мен қол қойылған типтелген-сұраныс параметрлері байланысты, бірақ алмастырылатын сериализация форматтары емес. Типтелген сұраныс деректер контейнерлері үшін SDK немесе CLI қолданған дұрыс.
+- `400 invalid_query` қабылданатын параметр атауларын тізіп береді. Әр параметр тек бір рет кездесе алады.
+- `400 invalid_filter` синтаксис қатесінің бағанын, ал өріс белгісіз болса, ең жақын өріс атауын көрсетеді. Қабықшада бүкіл сүзгіні бірлік тырнақшаға алыңыз.
+- `400 invalid_cursor` сүзгінің, сұрыптаудың немесе жолдың беттер арасында өзгергенін білдіреді. Бірінші беттен қайта бастаңыз. `limit` пен `select` өзгере алады.
+- `signed_query_shape_not_admitted` қол қойылған сұраудың тізім сұрағанын білдіреді. Оның орнына жинақ пәрменін пайдаланыңыз. Қол қойылған сұраулар бір жазбалы түрлерді және бірнеше толық ID тізімін қабылдайды.
+- `query_scan_limit_exceeded` сұраудың тым көп жол оқитынын білдіреді. `id` сүзгісін қосыңыз немесе `include_total` параметрін алып тастаңыз.
+- Жалпыға ашық түйін қол қойылмаған сұранысқа тек жалпыға ашық деректерді қайтарады. Жолдың болмауы нысанның жоқтығынан емес, көріну ережесінен болуы мүмкін.
 
-## Дереккөз және қатысты құжаттар {#source-and-related-docs}
+## Бастапқы код және қатысты құжаттар {#source-and-related-docs}
 
-- [Пинделген бастапқы код ревизиясында курсорға негізделген беттілеуді интеграциялау тесттері](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Бекітілген көз-код нұсқасындағы сұрау құрастырушы мен селектордың әрекеті](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Сұрау параметрлері және курсор моделі бекітілген бастапқы код нұсқасында](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [Бекітілген коммиттегі жинақ сұрауының спецификациясы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [Бекітілген коммиттегі қол қойылған сұраудың JSON пішімі](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [Бекітілген коммиттегі Rust жинақ сұрауының мысалы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Сұраулар](/kk/blockchain/queries.md)
-- [Сұрау сілтемесі](/kk/reference/queries.md)
+- [Сұраулар анықтамасы](/kk/reference/queries.md)
 - [JavaScript және TypeScript](/kk/guide/tutorials/javascript.md)

@@ -1,70 +1,70 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT არის უნიკალური ბლოკჩეინის რეესტრის ობიექტი, რომელსაც აქვს ერთი მფლობელი. გამოიყენეთ NFTs როდესაც ჩანაწერს სჭირდება საკუთარი იდენტობა, მეტამონაცემები, სიცოცხლის ციკლის მოვლენები და საკუთრების გადაცემის სემანიტიკა, მაგრამ არ საჭიროებს რიცხვობრივ ბალანსს.
+Iroha-ს NFT არის რეესტრის უნიკალური ობიექტი, რომელსაც ერთი მფლობელი ჰყავს. NFT გამოიყენეთ, როცა ჩანაწერს საკუთარი იდენტობა, მეტამონაცემები, სასიცოცხლო ციკლის მოვლენები და მფლობელობის გადაცემის წესები სჭირდება, რიცხვითი ბალანსი კი — არა.
 
-ციფრული [აქტივი](/ka/blockchain/assets.md) -ისგან განსხვავებით, NFT-ს არ აქვს სიზუსტე, აქტივების გამოშვების პოლიტიკა ან ანგარიშზე არსებული რაოდენობა. NFT არსებობს როგორც ერთი რეგისტრირებული ობიექტი და საკუთრებაში შედის პირდაპირ ამ ობიექტში.
+რიცხვითი [აქტივისგან](/ka/blockchain/assets.md) განსხვავებით, NFT-ს არ აქვს სიზუსტე, გამოშვების პოლიტიკა ან ცალკეული ანგარიშების რაოდენობები. NFT ერთ რეგისტრირებულ ობიექტად არსებობს და მფლობელობა უშუალოდ ამ ობიექტში აღირიცხება.
 
 ## სტრუქტურა {#structure}
 
 რეგისტრირებული `Nft` შეიცავს:
 
-- `id`: ან `NftId`
-- `content`: მეტაანახები, რომლებიც აღწერენ NFT
-- `owned_by`: ანგარიში, რომელიც ფლობს NFT
+- `id`: `NftId`
+- `content`: მეტამონაცემები, რომლებიც NFT-ს აღწერს
+- `owned_by`: ანგარიში, რომელიც NFT-ს ფლობს
 
-`content` ველი არის `Metadata` რუკა. შეინახეთ იგი კომპაქტურად: ინახეთ დისკრიპტიური ველები, სტაბილური რეფერენციები, კრიფტოგრაფიული ჰეშები, URIs ან SoraFS გზები იქ. ინახეთ დიდი დოკუმენტები, მედია ან მაღალი მოცულობის აპლიკაციების მდგომარეობა ქსელის გარეთ და ინახეთ მხოლოდ შემოწმებადი რეფერენცია NFT.
+ველი `content` არის `Metadata` ასახვა. ის კომპაქტური უნდა იყოს: შეინახეთ მასში აღწერითი ველები, სტაბილური მითითებები, ჰეშები, URI ან SoraFS-ის გზები. დიდი დოკუმენტები, მედია ან აპლიკაციის ხშირად ცვალებადი მდგომარეობა ჯაჭვის გარეთ შეინახეთ, NFT-ში კი მხოლოდ შემოწმებადი მითითება დატოვეთ.
 
-## განახორციელეთ ეს სამუშაო პროცესი Taira {#try-it-on-taira}
+## მოსინჯვა Taira-ზე {#try-it-on-taira}
 
-შეამოწმეთ, აქვს თუ არა საჯარო Taira ტესტნეტში ამჟამად NFT ჩანაწერები:
+შეამოწმეთ, არის თუ არა ამჟამად NFT ჩანაწერები Taira საჯარო სატესტო ქსელში:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-შეამოწმეთ ცოცხალი OpenAPI დოკუმენტი NFT მარშრუტებისათვის, რომლებიც კვანძის მიერ გამოფენილია:
+კვანძის მიმდინარე OpenAPI დოკუმენტში ნახეთ NFT მარშრუტები, რომლებსაც ის იძლევა:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-ცარიელი `items` მასაჟი არის ვალიდური პასუხი საჯარო ტესტნეტზე. ეს ნიშნავს, რომ არ არსებობს NFTs მიმდინარე გვერდზე, არა ის, რომ NFT ინსტრუქციები არ არის ხელმისაწვდომი .
+საჯარო სატესტო ქსელში ცარიელი `items` მასივი სწორი პასუხია. ის ნიშნავს, რომ მიმდინარე გვერდზე NFT არ არის, და არა იმას, რომ NFT ინსტრუქციები მიუწვდომელია.
 
 ## NFT იდენტიფიკაციები {#nft-ids}
 
-`NftId` იყენებს ამ ტექსტის ფორმას:
+`NftId` ამ ტექსტურ ფორმას იყენებს:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-მაგალითად, `badge$docs.universal` იდენტიფიცირებს `badge` NFT დომენში `docs.universal`. თუ მონაცემთა სივრცე გამორიცხულია, მიმდინარე პარსერი იყენებს `universal` მონაცემთა სიფართოს, ასე რომ `badge$docs` გადაწყდება `badge$docs.universal`.
+მაგალითად, `badge$docs.universal` აღნიშნავს `badge` NFT-ს `docs.universal` დომენში. თუ მონაცემთა სივრცე გამოტოვებულია, პარსერი `universal` მონაცემთა სივრცეს იყენებს, ამიტომ `badge$docs` ნიშნავს `badge$docs.universal`-ს.
 
-გამოიყენეთ სტაბილური სახელები NFT ID-ებისთვის. ID არის ობიექტის იდენტობა, რომელსაც იყენებენ ინსტრუქციები, კითხვები, ნებართვები, მოვლენების ფილტრები და აპლიკაციების რეფერენციები.
+NFT-ის ID-ებისთვის სტაბილური სახელები გამოიყენეთ. ID არის ობიექტის იდენტობა, რომელსაც ინსტრუქციები, მოთხოვნები, უფლებები, მოვლენების ფილტრები და აპლიკაციის მითითებები იყენებს.
 
-## სიცოცხლის ციკლი {#lifecycle}
+## სასიცოცხლო ციკლი {#lifecycle}
 
-NFT სიცოცხლის ციკლის ოპერაციების გამოყენება Iroha ინსტრუქციის ოპერაციები:
+NFT-ის სასიცოცხლო ციკლის ოპერაციები Iroha-ს სპეციალურ ინსტრუქციებს იყენებს:
 
-- [`Register`](/ka/blockchain/instructions.md#un-register) ქმნის NFT საწყისი `content`.
-- [`Unregister`](/ka/blockchain/instructions.md#un-register) ამოიღებს NFT.
-- [`Transfer`](/ka/blockchain/instructions.md#transfer) ცვლილებები `owned_by`.
-- [`SetKeyValue` და `RemoveKeyValue`](/ka/blockchain/instructions.md#setkeyvalue-removekeyvalue) განახლება NFT მეტამონაცემები.
+- [`Register`](/ka/blockchain/instructions.md#un-register) ქმნის NFT-ს საწყისი `content`-ით. მფლობელი ხდება ანგარიში, რომელიც ხელს აწერს.
+- [`Unregister`](/ka/blockchain/instructions.md#un-register) NFT-ს შლის.
+- [`Transfer`](/ka/blockchain/instructions.md#transfer) `owned_by`-ს ცვლის.
+- [`SetKeyValue` და `RemoveKeyValue`](/ka/blockchain/instructions.md#setkeyvalue-removekeyvalue) NFT-ის მეტამონაცემებს აახლებს.
 
-## შეეცადეთ ადგილობრივად {#try-it-locally}
+## ლოკალურად მოსინჯვა {#try-it-locally}
 
-აღნიშნული მაგალითები ითვალისწინებს, რომ თქვენ განახორციელეთ ადგილობრივი ქსელი და გენერირებული გაქვთ კლიენტის კონფიგურაცია [CLI სახელმძღვანელო](/ka/get-started/operate-iroha-via-cli.md):
+ეს მაგალითები გულისხმობს, რომ ლოკალური ქსელი უკვე გაშვებულია და [CLI სახელმძღვანელოს](/ka/get-started/operate-iroha-via-cli.md) მიხედვით გენერირებული კლიენტის კონფიგურაცია გაქვთ. ტრანზაქციის გამგზავნი ბრძანებები საკომისიოს გადამხდელს `--fee-payer authority`-ით უთითებს:
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-გენერირებული ლოკალურმა ქსელმა უკვე დააყენა `wonderland.universal` და მისი SNS იჯარის ხელშეკრულება. სხვა დომენის გამოყენების მიზნით, შეიქმნას ის ჯერ დეკლარაციური `app alias setup plan` და `app alias setup apply` სამუშაო პროცესით, რომელიც აღწერილია [დომენები](/ka/blockchain/domains.md#registration).
+გენერირებულ ლოკალურ ქსელში `wonderland.universal` და მისი SNS იჯარა უკვე დაყენებულია. სხვა დომენის გამოსაყენებლად ჯერ შექმენით ის დეკლარაციული პროცესით `app alias setup plan` და `app alias setup apply`, რომელიც აღწერილია გვერდზე [დომენები](/ka/blockchain/domains.md#registration).
 
-დარეგისტრირება NFT. რეგისტრაციაში იკითხება სტანდარტული შესასვლელიდან საწყისი შინაარსი JSON:
+დაარეგისტრირეთ NFT. რეგისტრაცია საწყისი შიგთავსის JSON-ს სტანდარტული შემავალი ნაკადიდან კითხულობს:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-შეამოწმეთ NFT უშუალოდ და შემდეგ ჩამოთვალეთ ყველა NFTs სრული მითითებით:
+ჯერ პირდაპირ ეს NFT ნახეთ, შემდეგ კი ყველა NFT ჩამოთვალეთ:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-დაამატეთ მეტამონაცემების გასაღები და წაიკითხეთ NFT კიდევ ერთხელ:
+დაამატეთ მეტამონაცემების გასაღები და NFT ხელახლა წაიკითხეთ:
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-ამოიღეთ მეტამონაცემების გასაღები:
+წაშალეთ მეტამონაცემების გასაღები:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-ვარიანტით გადაიტანეთ NFT. გამოიყენეთ `ledger nft get` იმისთვის, რომ წაიკითხოთ მიმდინარე მფლობელი `owned_by`-დან და გამოიყენეთ `ledger account list all` მიზნობრივი ანგარიშის ID-ის მოსაძებნად.
+სურვილისამებრ გადაეცით NFT სხვას. მიმდინარე მფლობელი `owned_by`-დან `ledger nft get`-ით წაიკითხეთ, დანიშნულების ანგარიშის ID კი `account list`-ით იპოვეთ.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-ამოიღეთ მაგალითი NFT გასვლის შემდეგ. თუ გადაიტანა, ან გადაიტანეთ იგი უკან ან წარუდგინეთ არარეგისტრირების ბრძანება მიმდინარე მფლობელის ანგარიშის კონფიგურაციით.
+მაგალითის დასრულების შემდეგ საცდელი NFT წაშალეთ. მისი წაშლა NFT-ის დომენის მფლობელს შეუძლია, სხვა ანგარიშისთვის გადაცემის შემდეგაც კი:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## კითხვები და მოვლენები {#queries-and-events}
+## მოთხოვნები და მოვლენები {#queries-and-events}
 
-გამოყენება [`FindNfts`](/ka/reference/queries.md#assets-nfts-and-rwas) ჩამოთვლილი NFTs და [`FindNftsByAccountId`](/ka/reference/queries.md#assets-nfts-and-rwas) ჩამოთვლილი NFTs ანგარიშის მფლობელი.
+გამოიყენეთ [`FindNfts`](/ka/reference/queries.md#assets-nfts-and-rwas) NFT-ის ჩამოსათვლელად, [`FindNftById`](/ka/reference/queries.md#assets-nfts-and-rwas) ერთის წასაკითხად და [`FindNftsByAccountId`](/ka/reference/queries.md#assets-nfts-and-rwas) ანგარიშის კუთვნილი NFT-ის ჩამოსათვლელად.
 
-NFT რეგისტრაციის, წაშლის, გადაცემის და მეტამონაცემების განახლებები გამოიყოფენ NFT მონაცემთა მოვლენებს. გამოიყენეთ `Nft` მონაცემთა მოვლენის ფილტრი, როდესაც აბონენტობთ ბლოკჩეინის რეესტრის ცვლილებებზე ან აგებთ ტრიგერ ფაქტორებს, რომლებიც რეაგირებენ NFT ცხოვრების ციკლის მოვლენებს .
+NFT-ის რეგისტრაცია, წაშლა, გადაცემა და მეტამონაცემების განახლება NFT-ის მონაცემთა მოვლენებს წარმოქმნის. მონაცემთა მოვლენების `Nft` ფილტრი გამოიყენეთ, როცა რეესტრის ცვლილებებს გამოიწერთ ან აგებთ ტრიგერებს, რომლებიც NFT-ის სასიცოცხლო ციკლის მოვლენებზე რეაგირებს.
 
-## ნებართვები {#permissions}
+## უფლებები {#permissions}
 
-გათვალისწინებული ნებართვის ზედაპირი შეიცავს NFT-ს სპეციფიკურ ტოქნებს:
+დომენის მფლობელი მასში არსებულ NFT-ს აკონტროლებს. NFT-ის მფლობელს მისი გადაცემა შეუძლია, მაგრამ უფლების ტოკენის გარეშე ვერც წაშლის მას და ვერც მის შიგთავსს შეცვლის:
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| მოქმედება | ვის შეუძლია ნაგულისხმევად | უფლების ტოკენი სხვა ანგარიშისთვის |
+| --- | --- | --- |
+| NFT-ის რეგისტრაცია | დომენის მფლობელს | `CanRegisterNft` |
+| NFT-ის რეგისტრაციის გაუქმება | დომენის მფლობელს | `CanUnregisterNft` |
+| NFT-ის გადაცემა | NFT-ის ან დომენის მფლობელს | `CanTransferNft` |
+| NFT-ის შიგთავსის შეცვლა | დომენის მფლობელს | `CanModifyNftMetadata` |
 
-ნებართვის შემოწმებას ახორციელებს აქტიური შესრულების გარემოს ვალიდატორი, ასე რომ ქსელს შეუძლია განახორციელოს ავტორიზაცია აღმასრულებლის განახლებით. იხილეთ [ნებართვის ტოკენები](/ka/reference/permissions.md) მიმდინარე გათვალისწინებული ტოქნების ჩამონათვალისთვის.
+ამ წესებს ქსელის [შემსრულებელი](/ka/blockchain/permissions.md#runtime-validators) იცავს, ამიტომ ქსელს ავტორიზაციის მორგება მისი განახლებით შეუძლია. ტოკენების ნაგულისხმევი სია იხილეთ გვერდზე [უფლებების ტოკენები](/ka/reference/permissions.md).
 
-## არჩევანი NFTs {#choosing-nfts}
+## NFT-ის გაყიდვა {#selling-nfts}
 
-გამოიყენეთ NFT იმ ჩანაწერებისათვის, სადაც მნიშვნელობა აქვს უნიკალურობასა და საკუთრებას:
+ჩვეულებრივი გადაცემისას გადახდა არ სრულდება. მონაცემთა მოდელში ფიქსირებულ ფასად გაყიდვაც არის: გამყიდველი NFT-ს გარკვეულ ფასად სთავაზობს, მყიდველი კი ერთ ნაბიჯში იხდის და იღებს მას. ნაგულისხმევი შემსრულებელი ამ ინსტრუქციებს უარყოფს. იხილეთ [NFT შეთავაზებები](/ka/blockchain/financial-instruments.md#nft-offers).
 
-- სერტიფიკატები, ბეჯები, ლიცენზიები და ატესტაციები
+## როდის აირჩიოთ NFT {#choosing-nfts}
+
+NFT გამოიყენეთ ჩანაწერებისთვის, რომლებშიც უნიკალურობა და მფლობელობა მნიშვნელოვანია:
+
+- სერტიფიკატები, ნიშნები, ლიცენზიები და დამოწმებები
 - წევრობის ან წვდომის ჩანაწერები
-- პირადობის დამაკავშირებელი ან ანგარიშის საკუთრებაში არსებული განაცხადის ჩანაწერები
-- მიმოხილვა არაფხისოვანი მედია, დოკუმენტების ან ტექნიკური მანიფესტების შესახებ
+- აპლიკაციის ჩანაწერები, რომლებიც იდენტობაზეა მიბმული ან ანგარიშს ეკუთვნის
+- მითითებები ჯაჭვის გარეთ არსებულ მედიაზე, დოკუმენტებსა და მანიფესტებზე
 
-გამოიყენეთ ციფრული აქტივი ფუნქციონირებადი ბალანდებისთვის და გამოიყენეთ უბრალო [მეტამონაცემები](/ka/blockchain/metadata.md), როდესაც მონაცემები მხოლოდ არსებული ბლოკჩეინის რეესტრის ობიექტის კომპაქტური ატრიბუტია.
+ურთიერთჩანაცვლებადი ბალანსებისთვის რიცხვითი აქტივი გამოიყენეთ, ჩვეულებრივი [მეტამონაცემები](/ka/blockchain/metadata.md) კი — როცა მონაცემები რეესტრის არსებული ობიექტის მხოლოდ კომპაქტური ატრიბუტია.
 
-იხილეთ ასევე:
+იხილეთ აგრეთვე:
 
 - [აქტივები](/ka/blockchain/assets.md)
 - [მეტამონაცემები](/ka/blockchain/metadata.md)
 - [ინსტრუქციები](/ka/blockchain/instructions.md)
-- [კითხვები](/ka/blockchain/queries.md)
+- [მოთხოვნები](/ka/blockchain/queries.md)

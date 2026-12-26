@@ -1,44 +1,53 @@
 ---
 translation_locale: he
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# נכסים בעולם האמיתי {#real-world-assets}
 
-נכסים בעולם האמיתי (RWAs) מודל של נכסים מחוץ למשרשרת אשר בעלות או שליטה נעקשת על שרשרת. ב Iroha, RWA הוא רכיב ספרים רשום עם מזהה שנוצר, חשבון הבעלים, כמות, מטא נתונים עסקיים, מקור, ובקרה אופציונלית של מחזור החיים .
+# נכסים מהעולם האמיתי {#real-world-assets}
 
-RWAs הם שונים משארית נכסים מספרית:
+נכסים מהעולם האמיתי (RWA) מייצגים נכסים מחוץ לשרשרת שהבעלות או השליטה עליהם נרשמת בשרשרת. ב-Iroha, RWA הוא מנה רשומה בספר החשבונות, עם מזהה שנוצר אוטומטית, חשבון בעלים, כמות, מטא-נתונים עסקיים, מקור ובקרות אופציונליות על מחזור החיים.
 
-- נכס מספרי הוא סכום נדל"ן מוחזק על ידי חשבון.
-- NFT הוא רשום ייחודי על שרשרת עם בעל אחד
-- RWA הוא הרבה שיכול להכיל מטא נתונים עסקיים, כמות, מחזיקה, קפואות, מצב פיצוי, מקור, ומדיניות המפקד
+::: warning
 
-השתמש RWAs כאשר הספר הגדול צריך לייצג הרבה ספציפי מחוץ לרשת במקום רק יתרה פוגבילי.
+רכיב הביצוע של ברירת המחדל דוחה כל הוראת RWA, גם בבלוק הבראשית. ברשת שמשתמשת בו אפשר לקרוא נתוני RWA, אבל השאילתות אינן מחזירות דבר, מפני שאיש אינו יכול לרשום מנה. כדי להשתמש ב-RWA, הרשת חייבת להתקין [רכיב ביצוע](/he/blockchain/permissions.md#runtime-validators) שמקבל את `RwaInstructionBox`. שאר הדף מתאר מה ההוראות עושות ברשת כזאת.
 
-## RWA הרבה {#rwa-lot}
+:::
 
-סוגי RWA מכילים:
+כדי לייצג נכס מחוץ לשרשרת ברשת עם רכיב הביצוע של ברירת המחדל, השתמשו ב[נכס מספרי](/he/blockchain/assets.md) לכמות שאפשר לחלק, ב-[NFT](/he/blockchain/nfts.md) לפריט יחיד או ב[איגרת חוב](/he/blockchain/financial-instruments.md#bonds) לחוב.
 
-- `id`: זיהוי קנוני RWA שנוצר, מוצג כ- `<hash>$<domain>`
-- `owned_by`: החשבון שכיום הוא הבעלים של המגרש
-- `quantity`: הסכום החופשי המייצג על ידי הקבוצה
-- `spec`: ספציפית כמות, כגון גודל דצימלי
-- `primary_reference`: הקבלה הראשית, האישור, החשבון או תיקון רישום מחוץ לרשת.
-- `status`: טקסט מצב העסקים בחופשי
-- `metadata`: שדות קומפקטים JSON המשמשים בהקשר העסקי והאינדקציה
-- `parents`: סוגי המקורים המשמשו למוצא הסוגיה הזו
-- `controls`: חשבונות המפקדים, תפקידי המפקדים ופעולות המאפשרות למפקדים.
-- `is_frozen` ו `held_quantity`: מצב מחזור החיים המופעל על ידי זמן הפעלה.
+RWA שונים מיתרות של נכסים מספריים:
 
-שמור את מטען הנתונים על שרשרת קומפקטי. שמור מסמכים משפטיים גדולים, דו"חות ביקורת וקבוצות בדיקה מחוץ ל- WSV, ולאחר מכן שים דיגסט, דרך URI, SoraFS, או תיקון מפורסם ב- RWA מטא נתונים.
+- נכס מספרי הוא יתרה חליפית שחשבון מחזיק
+- NFT הוא רשומה ייחודית בשרשרת עם בעלים אחד
+- RWA הוא מנה שיכולה לשאת מטא-נתונים עסקיים, כמות, עיכובים, הקפאות, מצב פדיון, מקור ומדיניות בקר
 
-## זיהוי {#identifiers}
+השתמשו ב-RWA כשספר החשבונות צריך לייצג מנה מסוימת מחוץ לשרשרת, ולא רק יתרה חליפית.
 
-`RegisterRwa` לא מקבלת שדה `id` שנבחר על ידי המתקשר, והוא לא מקבל את שדה `owner`. סמכות העסקה הופכת לחשבון `owned_by` הראשוני, וזמן ההפעלה מייצר את `RwaId` בתחום היעד.
+## מנת RWA {#rwa-lot}
 
-הטקסט של RWA ID הוא:
+מנת RWA מכילה:
+
+- `id`: מזהה ה-RWA הקנוני שנוצר, שמוצג בתור `<hash>$<domain>`
+- `owned_by`: החשבון שהמנה בבעלותו כעת
+- `quantity`: הכמות הקיימת כעת שהמנה מייצגת
+- `spec`: מפרט הכמות, כגון מספר הספרות העשרוניות
+- `primary_reference`: האסמכתה הראשית מחוץ לשרשרת, כגון קבלה, תעודה, חשבונית או רישום במרשם
+- `status`: טקסט אופציונלי של סטטוס עסקי
+- `metadata`: שדות JSON קצרים שמשמשים להקשר עסקי ולאינדוקס
+- `parents`: מנות המקור שמהן נגזרה המנה הזאת
+- `controls`: חשבונות בקרים, תפקידי בקרים ופעולות בקר מופעלות
+- `is_frozen` ו-`held_quantity`: מצב מחזור החיים שסביבת הריצה אוכפת
+
+שמרו על מטען קטן בשרשרת. אחסנו מסמכים משפטיים גדולים, דוחות בדיקה וחבילות ביקורת מחוץ ל-WSV, ואז שימו תקציר, URI, נתיב SoraFS או הפניה למניפסט במטא-נתונים של ה-RWA.
+
+## מזהים {#identifiers}
+
+`RegisterRwa` אינה מקבלת `id` שבחר הצד הקורא, ואינה מקבלת שדה `owner`. החשבון החותם של העסקה הופך לחשבון `owned_by` הראשוני, וסביבת הריצה יוצרת את ה-`RwaId` בדומיין היעד.
+
+צורת הטקסט של מזהה RWA היא:
 
 ```text
 <generated-hash>$<domain>
@@ -50,39 +59,41 @@ RWAs הם שונים משארית נכסים מספרית:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-יישומים צריכים לשמור את המזהה העסקי שלהם ב-`primary_reference` או ב-`metadata`, ולאחר מכן לאתר את ה-`RwaId` שנוצר דרך `RwaEvent::Created`, ‏`FindRwas`, ‏`/v1/rwas` או נתיבי הסייר לאחר שהעסקה עוברת commit.
+יישומים צריכים לשמור את המזהה העסקי שלהם ב-`primary_reference` או ב-`metadata`, ואז לגלות את ה-`RwaId` שנוצר מתוך `RwaEvent::Created`, `FindRwas`, `/v1/rwas` או מקבוצת נקודות הקצה של הסייר, אחרי שהעסקה מאושרת סופית.
 
 ## מחזור החיים {#lifecycle}
 
-זרימות עבודה RWA נפוצות כוללות:
+תהליכי עבודה נפוצים של RWA כוללים:
 
-|מבצע |התנהגות מתבצעת |
+| פעולה | התנהגות |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |ליצור הרבה של ID שנוצר בדומיין; סמכות העסקה הופכת ל- `owned_by`. |
-|`TransferRwa` |להעביר כמות לחשבון אחר. העברה מלאה יכולה לשנות `owned_by`. העברת חלקית יוצרת חטיבת ילדים נפרדת עם ID שנוצר. |
-|`HoldRwa` |שמירת כמות בצד. נדרשים controller מוגדר ו-`hold_enabled`. |
-|`ReleaseRwa` |להסיר כמות מוחזקת. דורש שליטה מוגדרת ו `hold_enabled`. |
-|`FreezeRwa` |לחסום פעולות הבעלים הרגילים. דורש שליטה מותאמת ו `freeze_enabled`. |
-|`UnfreezeRwa` |להפעיל מחדש את פעולות הבעלים הרגילות. דורש שליטה מוגדרת ו `freeze_enabled`. |
-|`RedeemRwa` |להוריד באופן קבוע את הסכום מהציור. הבעלים או מנהל יכול להגיש אותו כאשר `redeem_enabled` הוא נכון. |
-|`MergeRwas` |שילוב כמויות ממגרש הורים עם אותו תחום ופרטים לתוך המגרש של ילדים. |
-|`ForceTransferRwa` |להעביר כמות דרך זרימת שליטה. דורש שליט מוגדר ו `force_transfer_enabled`. |
-|`SetRwaControls` |תחליף את מדיניות הבקרה של המגרש, דורשת בעלה או מנהל.|
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |לעדכן מטא-מידע של הקבוצה. דורש את הבעלים או שליט; קבוצות מקררות דורשות שליט. |
+| `RegisterRwa` | יצירת מנה עם מזהה שנוצר אוטומטית בדומיין; החשבון החותם של העסקה הופך ל-`owned_by`. |
+| `TransferRwa` | העברת כמות לחשבון אחר. העברה מלאה יכולה לשנות את `owned_by`. העברה חלקית יוצרת מנת צאצא נפרדת עם מזהה שנוצר אוטומטית. |
+| `HoldRwa` | שריון כמות. דורש בקר מוגדר ו-`hold_enabled`. |
+| `ReleaseRwa` | הסרת העיכוב מכמות מעוכבת. דורש בקר מוגדר ו-`hold_enabled`. |
+| `FreezeRwa` | חסימת פעולות רגילות של הבעלים. דורש בקר מוגדר ו-`freeze_enabled`. |
+| `UnfreezeRwa` | הפעלה מחדש של פעולות רגילות של הבעלים. דורש בקר מוגדר ו-`freeze_enabled`. |
+| `RedeemRwa` | גריעה לצמיתות של כמות מהמחזור. הבעלים או בקר יכולים לשלוח אותה כש-`redeem_enabled` הוא true. |
+| `MergeRwas` | שילוב כמויות ממנות הורה עם אותו דומיין ואותו מפרט למנת צאצא חדשה שנוצרת. לצאצא אין בקרות. |
+| `ForceTransferRwa` | העברת כמות בתהליך של בקר. דורש בקר מוגדר ו-`force_transfer_enabled`. |
+| `SetRwaControls` | החלפת מדיניות הבקרה של המנה. דורש את הבעלים או בקר. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | עדכון המטא-נתונים של המנה. דורש את הבעלים או בקר; מנות מוקפאות דורשות בקר. |
 
-אין הוראה `UnregisterRwa` בקוד הנוכחי. להוציא את המגרש מחוץ למשרשרת עם `RedeemRwa` כאשר הכמות המוצגת נשלחה, נוצרה, נקבלה או מוציא אחרת מהזרקה.
+אי אפשר להעביר, למזג, לפדות או להעביר בכפייה כמות מעוכבת. כל עוד מנה מוקפאת, רק בקר יכול להעביר, למזג או לפדות אותה.
 
-## מטא-נתונים ופיקוחים {#metadata-and-controls}
+אין הוראה `UnregisterRwa`. הוציאו משימוש מנה מחוץ לשרשרת באמצעות `RedeemRwa` כשהכמות המיוצגת נמסרת, נצרכת, נסלקת או יוצאת מהמחזור בדרך אחרת.
 
-השתמשו בנתונים מטא עבור עובדות קומפקטיות שיעזרו לתרשומים לזהות ולמתקן את הקבוצה:
+## מטא-נתונים ובקרות {#metadata-and-controls}
 
-- קלאס נכסים, עורך דין, אחראי או תיק רישום
-- סימנים של מחסן, כספת, ISIN, פיקוח או תעודת זהות
-- תוכן האשיס של תעודות ומסמכים משפטיים
-- SoraFS מסלולים או תקציבים מפורטים עבור קבוצות ראיות גדולות יותר
-- סימני תוחלת, סמכות שיפוט או אימות המשמשים על ידי שירותים מחוץ למגוון
+השתמשו במטא-נתונים לעובדות קצרות שעוזרות ליישומים לזהות ולאמת את המנה:
 
-לתקן `RwaControlPolicy` יש את השדות הבאים:
+- סוג הנכס, המנפיק, המשמורן או אסמכתה במרשם
+- מזהים של מחסן, כספת, ISIN, חשבונית או תעודה
+- ערכי גיבוב של תוכן עבור הצהרות ומסמכים משפטיים
+- נתיבי SoraFS או הפניות למניפסטים עבור חבילות ראיות גדולות יותר
+- תגי מועד פירעון, תחום שיפוט או ציות שמשמשים שירותים מחוץ לשרשרת
+
+ל-`RwaControlPolicy` יש השדות האלה:
 
 ```json
 {
@@ -95,45 +106,67 @@ RWAs הם שונים משארית נכסים מספרית:
 }
 ```
 
-חשבונות ומפקידים של שליטנים יכולים לבצע רק את המבצעים המאפשרים על ידי הדגלים הבולניים המתאימים. עומס הפיקוח הנוכחי מכיל זהויות של השליטה ודגלי מבצע. רשימות הזכות להעברה ומשפט `transfers` מונחים מחוץ לטובת זו.
+חשבונות ותפקידים של בקרים יכולים לבצע רק את הפעולות שהדגלים הבוליאניים המתאימים מאפשרים. במדיניות אין רשימת היתר להעברות.
 
-## שאילתות, אירועים ו- APIs {#queries-events-and-apis}
+## שאילתות, אירועים ו-API {#queries-events-and-apis}
 
-שימוש [`FindRwas`](/he/reference/queries.md#assets-nfts-and-rwas) לרשימה רשומה RWA הרבה. יישומים שצריכים עדכונים חי יכולים להצטרף [`Rwa` אירועי נתונים](/he/blockchain/filters.md#data-event-filters) עבור יצירת, שינוי הבעלים, פיצוץ, מיזוג, חידוש, קפוא, לא קפוא; אירועים שנערכו, שוחררו, הועברו בכוח, השתנו בקרונות ומטא-נתונים.
+השתמשו ב-[`FindRwas`](/he/reference/queries.md#assets-nfts-and-rwas) כדי להציג מנות RWA רשומות. יישומים שזקוקים לעדכונים חיים יכולים להירשם ל[אירועי הנתונים `Rwa`](/he/blockchain/filters.md#data-event-filters) של יצירה, שינוי בעלים, פיצול, מיזוג, פדיון, הקפאה, ביטול הקפאה, עיכוב, שחרור, העברה בכפייה, שינוי בקרות ומטא-נתונים.
 
-Torii חושף מסלולים של מצב שרשרת כגון `/v1/rwas` ו `/v1/rwas/query`, בנוסף למסלולים של חוקרים כמו `/v1/explorer/rwas` ו `/v1/explorer/rwas/{rwa_id}` כאשר משפחת המסלול הזו מופעלת. לקוחות שנוצרים צריכים להעדיף את המסמך חי [ `/openapi.json` ](/he/reference/torii-endpoints.md#common-endpoints) עבור צורת התגובה המדויקת המחשבת על ידי קשר.
+Torii חושף נקודות קצה למצב השרשרת, כגון `/v1/rwas` ו-`/v1/rwas/query`, וכן נקודות קצה של הסייר, כגון `/v1/explorer/rwas` ו-`/v1/explorer/rwas/{rwa_id}`, כשהמשפחה הזאת מופעלת. לקוחות שנוצרו אוטומטית צריכים להעדיף את המסמך החי [`/openapi.json`](/he/reference/torii-endpoints.md#common-endpoints) למבנה המדויק של התגובות שהצומת חושף.
 
-### נסה את זה על Taira {#try-it-on-taira}
+### ניסוי ב-Taira {#try-it-on-taira}
 
-בדוק אם ציבורי Taira רשום כיום סוגי RWA:
+בדקו אם ב-Taira הציבורית יש כעת מנות RWA רשומות:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-רשימה של מסלולים RWA שנחשפו במסמך Taira OpenAPI חי:
+הציגו את נקודות הקצה של RWA שמסמך OpenAPI החי של Taira חושף:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-יצירה ריקה `items` צפויה כאשר עדיין לא נרשמו הרבה ציבוריים. רישום, העברה, אחסון, קפוא וחיסוי הם עסקאות חתומים.
+פלט `items` ריק הוא צפוי כשאין מנות ברשת. רישום, העברה, עיכוב, הקפאה ופדיון הם עסקאות חתומות.
 
-## תנסו. {#try-it}
+## ניסוי מעשי {#try-it}
 
-הדוגמאות הבאות משתמשות בשטח Python SDK מ- [התקנה משותפת](/he/guide/tutorials/python.md#shared-setup). להחליף את החשבון IDs, המפתחות הפרטיות ואת הרכיב שנוצר IDs עם ערכים מהרשת שלך לפני שישלוח עסקאות. .
+הדוגמאות שלהלן משתמשות בממשקי Python SDK מתוך [הגדרה משותפת](/he/guide/tutorials/python.md#shared-setup). החליפו את מזהי החשבונות, המפתחות הפרטיים ומזהי המנות שנוצרו בערכים מהרשת שלכם לפני שאתם שולחים עסקה. הדוגמאות שמשנות את ספר החשבונות פועלות רק ברשת שרכיב הביצוע שלה מקבל הוראות RWA.
 
-### גלה RWA API דרכים {#discover-rwa-api-routes}
+הן חולקות שתי פונקציות עזר. `NETWORK_ID` ו-`CHAIN_DISCRIMINANT` מזהים את הרשת שלכם, ו-`authority_fee_payment` גורמת לחשבון החותם לשלם את העמלה:
 
-דוגמה זו רק קריאה מבקשת מנקודת Torii פועלת אשר app-facing RWA דרכים הם פעילים:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### איתור נקודות הקצה של RWA API {#discover-rwa-api-routes}
+
+הדוגמה הזאת, לקריאה בלבד, שואלת צומת Torii פעיל אילו נקודות קצה של RWA ליישומים מופעלות בו:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-אם הרשימה היא ריקה, הערך עשוי עדיין לתמוך בהוראות RWA ושאילתות דרך Torii APIs אחרים, אך הוא לא חושף את משפחת הנתיב הבלתי אפשרית JSON.
+אם הרשימה ריקה, ייתכן שהצומת עדיין תומך בהוראות ובשאילתות RWA דרך API אחרים של Torii, אבל הוא אינו חושף את משפחת נקודות הקצה האופציונלית של JSON.
 
-### רשום קבלה במחסן {#register-a-warehouse-receipt}
+### רישום תעודת מחסן {#register-a-warehouse-receipt}
 
-השתמשו בקובץ כאשר פעולה עסקית אחת צריכה להפוך לעסקה אחת חתומה. מספר הקבלה העסקית נכנס ל `primary_reference`; הספר הגדול ID נוצר לאחר שהעסקה מתחייבות.
+השתמשו בטיוטה כשפעולה עסקית אחת צריכה להפוך לעסקה חתומה אחת. מספר הקבלה העסקי נכנס ל-`primary_reference`; המזהה בספר החשבונות נוצר אחרי שהעסקה מאושרת סופית.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-לאחר commit של העסקה, רשימה נוצרת RWA IDs. נתיבי מצב שרשרת חושפים את הקנוניקלי IDs; השתמשו באירועים או במסלולים מדויקים של חוקרים כאשר אתה צריך להתאים ID בחזרה ל `primary_reference` או מטא-נתונים:
+אחרי שהעסקה מאושרת סופית, הציגו את המנות שבבעלות החשבון כדי למצוא את מזהה ה-RWA שנוצר:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-הערכים המאפשרים ב-Explorer יכולים גם להחזיר תחזיות עשירות יותר:
+צמתים שמפעילים את נקודות הקצה של הסייר יכולים להחזיר גם את האסמכתה העסקית:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### העברה עם מעצר זמני {#transfer-with-a-temporary-hold}
+### העברה עם עיכוב זמני {#transfer-with-a-temporary-hold}
 
-השתמשו ב- RWA ID המוצא על ידי שרשרת. דוגמה זו מניחה כי `alice` הוא הבעלים, והוא גם מותאם כקרור עם `hold_enabled`.
+השתמשו במזהה ה-RWA שהשרשרת יצרה והחזירה. הדוגמה הזאת מניחה ש-`alice` היא הבעלים וגם מוגדרת כבקר עם `hold_enabled`.
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-הגשת `ReleaseRwa` לאחר שהתהליך מחוץ למשרשרת יצליח:
+שלחו `ReleaseRwa` אחרי שהתהליך מחוץ לשרשרת מצליח:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### הוספת מטא-נתונים של פיקוח ואודט {#add-controls-and-audit-metadata}
+### הוספת בקרות ומטא-נתונים לביקורת {#add-controls-and-audit-metadata}
 
-פיקוחים ומטא נתונים הם נפרדים. השתמשו בפיקוחים למדיניות המובטלים, ובמטא נתון לעובדות שיישומים או אודיטורים צריכים להציג:
+בקרות ומטא-נתונים הם דברים נפרדים. השתמשו בבקרות למדיניות הבקר, ובמטא-נתונים לעובדות שיישומים או מבקרים צריכים להציג:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### כמות הפדיון או ההוצאה מהמחזור {#redeem-or-retire-quantity}
+### פדיון כמות או הוצאתה משימוש {#redeem-or-retire-quantity}
 
-יש לשלוח `RedeemRwa` לאחר שהנכס המיוצג מחוץ לשרשרת נמסר, נצרך, הוצא משימוש או הוסר בדרך אחרת מן המחזור. פעולה זו מפחיתה לצמיתות מן האצווה את הכמות שנשלחה. באצווה חייב להיות `redeem_enabled`. החותם חייב להיות הבעלים או אחד הבקרים.
+שלחו `RedeemRwa` אחרי שהנכס המיוצג מחוץ לשרשרת נמסר, נצרך, הוצא משימוש או הוסר מהמחזור בדרך אחרת. הפעולה גורעת לצמיתות מהמנה את הכמות שנשלחה. במנה חייב להיות מופעל `redeem_enabled`. החותם חייב להיות הבעלים או בקר.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### להקפיא במהלך ביקורת התכנות {#freeze-during-compliance-review}
+### הקפאה במהלך בדיקת ציות {#freeze-during-compliance-review}
 
-להגיש `FreezeRwa` כאשר ביקורת מחוץ למשרשרת צריכה לחסום את פעולות הבעלים הרגילות. המחתם חייב להיות מנהל; הקבוצה חייבת להיות `freeze_enabled`.
+שלחו `FreezeRwa` כשבדיקה מחוץ לשרשרת צריכה לחסום פעולות רגילות של הבעלים. החותם חייב להיות בקר. במנה חייב להיות מופעל `freeze_enabled`.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-להגיש `UnfreezeRwa` לאחר שההסכם עבר:
+שלחו `UnfreezeRwa` אחרי שהבדיקה עוברת:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### פיקוח החשבון {#invoice-receivable}
+### חוב לקוח לפי חשבונית {#invoice-receivable}
 
-להציג פיקוח כצורה RWA על ידי שמירת מספר הפיקוח ב- `primary_reference` ומטא-נתונים. לאחר הרישום, השתמשו ב- ID שנוצר עבור העברה והחיסכון.
+ייצגו חשבונית כמנת RWA על ידי שמירת מספר החשבונית ב-`primary_reference` ובמטא-נתונים. אחרי הרישום, השתמשו במזהה שנוצר להעברה ולפדיון.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-כאשר הנדרש מיומן או משולם, השתמשו בחלק החשבון המוצר ID:
+כשהחוב לפי החשבונית ממומן או משולם, השתמשו במזהה שנוצר למנת החשבונית:
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-לפתור את הסכום המוצג לאחר הסדר מחוץ לשערה:
+פדו את הסכום המיוצג אחרי הסליקה מחוץ לשרשרת:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### משכנתא פחמן {#carbon-credit-retirement}
+### הוצאת זיכויי פחמן משימוש {#carbon-credit-retirement}
 
-להגיש `RedeemRwa` כדי להסיר את האשראי על פחמן הנדרש מהזרקה. לשמור את תעודת הרשת או הוכחת רישום בנתונים מטא:
+שלחו `RedeemRwa` כדי להוציא מהמחזור זיכויי פחמן שנדרשו. שמרו במטא-נתונים את התעודה מחוץ לשרשרת או את ההוכחה מהמרשם:
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### שילבו את שני המון {#merge-two-lots}
+### מיזוג שתי מנות {#merge-two-lots}
 
-שילוב של גורמים כאשר שני עמדות מחוץ לרשת משולבות. ההורים חייבים להיות באותו תחום ולהשתמש באותה ספציפית כמות. זמן הדריסה מייצר את גורם הילד ID.
+מזגו מנות כששתי פוזיציות מחוץ לשרשרת מאוחדות. מנות ההורה חייבות להיות באותו דומיין ולהשתמש באותו מפרט כמות. סביבת הריצה יוצרת את המזהה של מנת הצאצא.
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-לדוגמה מלאה של העסקה Python, ראה [יצרנים בעולם האמיתי ](/he/guide/tutorials/python.md#real-world-assets).
+לדוגמה מלאה של עסקה ב-Python, ראו [נכסים מהעולם האמיתי](/he/guide/tutorials/python.md#real-world-assets).
 
 ## מסמכים קשורים {#related-docs}
 
 - [נכסים](/he/blockchain/assets.md)
 - [מטא-נתונים](/he/blockchain/metadata.md)
-- [Iroha הוראות מיוחדות](/he/blockchain/instructions.md)
+- [הוראות מיוחדות של Iroha](/he/blockchain/instructions.md)
 - [שאילתות](/he/reference/queries.md#assets-nfts-and-rwas)
-- [נקודות קצה Torii ](/he/reference/torii-endpoints.md#app-and-sora-route-families)
+- [נקודות הקצה של Torii](/he/reference/torii-endpoints.md#app-and-sora-route-families)

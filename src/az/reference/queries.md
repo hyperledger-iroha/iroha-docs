@@ -1,128 +1,231 @@
 ---
 translation_locale: az
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Sorğular {#queries}
 
-Iroha sorğuları blokçeyn dəftərxana vəziyyətini dəyişdirmədən oxuyur. Mövcud məlumat modeli iki əsas sorğu formasını ortaya qoyur:
+Iroha sorğuları reyestrin vəziyyətini dəyişmədən oxuyur. Cari məlumat modeli sorğuların iki əsas formasını təqdim edir:
 
-- tək sorğular, bir obyekt və ya bir dəyər qaytaran
-- təkrarlana bilən sorğular, axın və ya kolleksiya qaytaran və sorğu növü dəstəklədikdə filtrasiya, sıralama, proyeksiya və səhifələmə ilə birləşdirilə bilən
+- bir obyekt və ya bir dəyər qaytaran **tək sorğular**
+- axın və ya kolleksiya qaytaran və sorğu növü dəstəklədikdə filtrləmə, sıralama, proyeksiya və səhifələmə ilə birləşdirilə bilən **iterasiyalı sorğular**
 
-Sorğu məlumat konteynerlərini əl ilə qurmaq əvəzinə SDK tipli yaradıcılarından və ya CLI istifadə edin. Aşağıdakı adlar `iroha_data_model::query` tərəfindən təqdim olunan mövcud sorğu növləridir.
+Sorğu zərflərini əl ilə qurmaq əvəzinə SDK-nın tipləşdirilmiş qurucularından və ya CLI-dən istifadə edin. Aşağıdakı adlar `iroha_data_model::query` modulunun təqdim etdiyi cari sorğu növləridir.
 
-## proqram təminatı icra mühiti və Konfiqurasiya {#runtime-and-configuration}
+## Sorğunu kim icra edə bilər {#who-can-run-a-query}
 
-|Sorğu|Məqsəd|
+Sorğunu qeydiyyatdan keçmiş hesab imzalayır və icraçı həmin hesabın nəyi oxuya biləcəyini yoxlayır. Hər cədvəldəki **Giriş** sütununda standart icraçı üçün bu dəyərlər işlənir:
+
+| Giriş | Sorğunu kim icra edə bilər |
 | --- | --- |
-| `FindAbiVersion` |İcraçının ABI versiyasını qaytarın.|
-| `FindExecutorDataModel` |İcraçı məlumat modeli təsvirini qaytarın.|
-| `FindParameters` |Zəncir üzərindəki icraçı konfiqurasiya parametrlərini qaytarın.|
+| İstənilən hesab | Qeydiyyatdan keçmiş hər hesab. |
+| Subyekt | Sorğunun aid olduğu hesab, bu hesab üçün `CanReadAccountData` icazəsini saxlayan hesab və ya `CanReadAllLedgerData` icazəsini saxlayan hesab. |
+| Bütün reyestr | `CanReadAllLedgerData` icazəsini saxlayan hesab. |
 
-## Hesablar və İcazələr {#accounts-and-permissions}
+Digər dəyərlər lazım olan hesabı və ya [icazə tokenini](/az/reference/permissions.md) göstərir. `CanReadAllLedgerData` icazəsini yalnız genezis blokunda vermək olar, ona görə onu saxlayacaq hesabları şəbəkəni işə salmazdan əvvəl seçin.
 
-|Sorğu|Məqsəd|
+## İcra mühiti və konfiqurasiya {#runtime-and-configuration}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindAbiVersion` | İcraçının ABI versiyasını qaytarır. | İstənilən hesab |
+| `FindExecutorDataModel` | İcraçının məlumat modelinin təsvirini qaytarır. | İstənilən hesab |
+| `FindParameters` | İcraçının zəncirdaxili konfiqurasiya parametrlərini qaytarır. | İstənilən hesab |
+
+## Hesablar və icazələr {#accounts-and-permissions}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindAccountById` | Bir hesabı kanonik hesab ID-sinə görə tapır. | Subyekt |
+| `FindAccountController` | Hesabı idarə edən açarı və ya çoximzalı siyasəti qaytarır. | Subyekt |
+| `FindAccountByAlias` | Hesab ləqəbinə görə hesabı müəyyən edir. | `CanResolveAccountAlias` |
+| `FindAccounts` | Qeydiyyatdan keçmiş hesabları sadalayır. | Bütün reyestr |
+| `FindAccountIds` | Qeydiyyatdan keçmiş hesabların ID-lərini sadalayır. | Bütün reyestr |
+| `FindAccountsWithAsset` | Verilmiş aktiv tərifi üzrə aktiv saxlayan hesabları sadalayır. | Bütün reyestr |
+| `FindAliasesByAccountId` | Hesaba bağlanmış ləqəbləri sadalayır. | Subyekt və `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | Ləqəb üçün bərpa siyasətini tapır. | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | Ləqəb üçün bərpa sorğusunu tapır. | `CanResolveAccountAlias` |
+| `FindRoles` | Rolları sadalayır. | Bütün reyestr |
+| `FindRoleIds` | Rol ID-lərini sadalayır. | Bütün reyestr |
+| `FindRolesByAccountId` | Hesaba verilmiş rolları sadalayır. | Subyekt |
+| `FindPermissionsByAccountId` | Hesaba verilmiş icazələri sadalayır. | Subyekt |
+
+## Domenlər və qovşaqlar {#domains-and-peers}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindDomainById` | Bir domeni `DomainId` dəyərinə görə tapır. | İstənilən hesab |
+| `FindDomains` | Qeydiyyatdan keçmiş domenləri sadalayır. | İstənilən hesab |
+| `FindDomainsByAccountId` | Hesabın sahib olduğu domenləri sadalayır. | Subyekt |
+| `FindDomainEndorsements` | Domenlərə verilən dəstək bəyanatlarının qeydlərini sadalayır. | Bütün reyestr |
+| `FindDomainEndorsementPolicy` | Domenin dəstək siyasətini qaytarır. | İstənilən hesab |
+| `FindDomainCommittee` | Domen komitəsini qaytarır. | İstənilən hesab |
+| `FindPeers` | Reyestrə məlum olan etibarlı qovşaqları sadalayır. | Bütün reyestr |
+
+## Aktivlər, NFT və RWA {#assets-nfts-and-rwas}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindAssets` | Aktiv balanslarını sadalayır. | Bütün reyestr |
+| `FindAssetDefinitions` | Aktiv təriflərini sadalayır. | Bütün reyestr |
+| `FindAssetsByAccountId` | Hesabın saxladığı aktivləri sadalayır. | Subyekt |
+| `FindAssetById` | Bir aktiv balansını `AssetId` dəyərinə görə tapır. | Subyekt (aktivi saxlayan hesab) |
+| `FindAssetDefinitionById` | Bir aktiv tərifini ID-sinə görə tapır. | İstənilən hesab |
+| `FindAssetDefinitionDirectHome` | Aktiv tərifinin birbaşa sahibi olan məlumat məkanını tapır. | İstənilən hesab |
+| `FindNfts` | NFT siyahısını qaytarır. | Bütün reyestr |
+| `FindNftById` | Bir NFT-ni ID-sinə görə tapır. | Bütün reyestr |
+| `FindNftsByAccountId` | Hesabın sahib olduğu NFT siyahısını qaytarır. | Subyekt |
+| `FindNftSaleOfferById` | Bir NFT satış təklifini tapır. | Bütün reyestr |
+| `FindRwas` | Qeydiyyatdan keçmiş real dünya aktivi lotlarını sadalayır. | Bütün reyestr |
+
+Bu sorğular aktiv sahibinin tərifə əlavə edə biləcəyi kimlik və maliyyə qurumu qeydlərini oxuyur:
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | Aktivin hər şəxs üzrə siyasətlərini sadalayır və ya birini seçir. | Tərifin sahibi |
+| `FindAssetUidEnrollmentV1` | Aktivin hər sahibindən qeydiyyat tələb edib-etmədiyini göstərir. | Tərifin sahibi |
+| `FindAssetFiContextV1` | Aktivin maliyyə qurumu kontekstini qaytarır. | Tərifin sahibi |
+| `FindAssetFiLinkV1` | Aktiv üzrə pulqabının əlaqələndirildiyi qurumu qaytarır. | Tərifin sahibi və ya pulqabı |
+| `FindAssetFiTransferReceiptV1` | Qurum üzrə bir köçürmə qəbzini tapır. | Tərifin sahibi və ya pulqabı |
+
+## Maliyyə alətləri {#financial-instruments}
+
+Bu qeydləri yaradan təlimatlar üçün [Maliyyə alətləri](/az/blockchain/financial-instruments.md) səhifəsinə baxın.
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindBonds` | İstiqrazları sadalayır. | Bütün reyestr |
+| `FindBondById` | Bir istiqrazı tapır. | Bütün reyestr |
+| `FindRepoAgreements` | Repo sazişlərini sadalayır. | Bütün reyestr |
+| `FindSettlementReceiptById` | Tamamlanmış bir hesablaşmanın qəbzini tapır. | Subyekt (hesablaşma ID-sindəki hesab) |
+| `FindFxCorridorPolicyRegistry` | Bütün FX dəhlizi siyasətlərini qaytarır. | Bütün reyestr |
+| `FindFxCorridorPolicyById` | Bir FX dəhlizi siyasətini tapır. | Bütün reyestr |
+
+## Eskrou və sübut qeydləri {#escrow-and-proof-records}
+
+Eskrou sorğuları [daxili aktiv eskrousu ISI](/az/blockchain/escrow.md) ilə yaradılmış qeydləri, o cümlədən ticarət meydançası eskroularını, ümumi aktiv kilidlərini və şərti eskrouları oxuyur.
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindAssetEscrows` | Aktiv eskrousu qeydlərini sadalayır. | Bütün reyestr |
+| `FindAssetEscrowById` | Bir aktiv eskrousunu ID-sinə görə tapır. | Bütün reyestr |
+| `FindAssetEscrowsBySeller` | Aktiv eskroularını satıcıya görə sadalayır. | Subyekt (satıcı) |
+| `FindAssetEscrowsByBuyer` | Aktiv eskroularını alıcıya görə sadalayır. | Subyekt (alıcı) |
+| `FindAssetEscrowsByStatus` | Aktiv eskroularını statusa görə sadalayır. | Bütün reyestr |
+| `FindAssetEscrowsByAssetDefinitionV1` | Bir aktiv tərifinin bütün eskroularını sadalayır. | Tərifin sahibi |
+| `FindProofRecordById` | Bir sübut qeydini ID-sinə görə tapır. | Bütün reyestr |
+| `FindProofRecords` | Sübut qeydlərini sadalayır. | Bütün reyestr |
+| `FindProofRecordsByBackend` | Bir sübut mexanizminə aid sübut qeydlərini sadalayır. | Bütün reyestr |
+| `FindProofRecordsByStatus` | Sübut qeydlərini statusa görə sadalayır. | Bütün reyestr |
+| `FindExecutionProofVerificationById` | Yoxlanmış bir icra sübutunun qəbzini tapır. | İstənilən hesab |
+
+## Nexus, məlumat əlçatanlığı və paketlər {#nexus-data-availability-and-packages}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | Komissiya sponsorluğu proqramlarını sadalayır. | Bütün reyestr |
+| `FindFeeSponsorProgramIds` | Komissiya sponsorluğu proqramlarının ID-lərini sadalayır. | Bütün reyestr |
+| `FindFeeSponsorProgramById` | Bir komissiya sponsorluğu proqramını tapır. | Subyekt (sponsor) |
+| `FindFeeSponsorProgramsBySponsor` | Bir sponsorun proqramlarını sadalayır. | Subyekt (sponsor) |
+| `FindDataspaceNameOwnerById` | Məlumat məkanı adının sahibini müəyyən edir. | İstənilən hesab |
+| `FindDaPinIntentByTicket` | Məlumat əlçatanlığı üzrə bərkitmə niyyətini biletə görə tapır. | Bütün reyestr |
+| `FindDaPinIntentByManifest` | Bərkitmə niyyətini manifest istinadına görə tapır. | Bütün reyestr |
+| `FindDaPinIntentByAlias` | Bərkitmə niyyətini ləqəbə görə tapır. | Bütün reyestr |
+| `FindDaPinIntentByLaneEpochSequence` | Bərkitmə niyyətini zolağa, epoxaya və sıra nömrəsinə görə tapır. | Bütün reyestr |
+| `FindMusubiExactPackageV1` | Dəqiq bir paket qeydini və onun cari redaksiyalarını oxuyur. | İstənilən hesab |
+| `FindMusubiExactReleaseV1` | Dəqiq bir buraxılışın anlıq görüntüsünü oxuyur. | İstənilən hesab |
+| `FindMusubiProviderBundleAttestationV1` | Bir provayderin arxiv dəsti attestasiyasını oxuyur. | İstənilən hesab |
+| `FindMusubiResolverIndexV1` | Yekunlaşdırılmış həlledici indeksini səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiVersionsV1` | Bir paketin yekunlaşdırılmış versiyalarını səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiMaintainersV1` | Paketə cavabdehliyi qəbul etmiş şəxsləri və gözləyən dəvətləri səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiArchiveLocationsV1` | Bir arxivin yekunlaşdırılmış SoraFS yerlərini səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiArchiveRetentionV1` | Arxivin saxlanma müddəti qeydlərini səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiAliasV1` | Qlobal ləqəbin cari hədəfini və redaksiyasını oxuyur. | İstənilən hesab |
+| `FindMusubiAliasHistoryV1` | Qlobal ləqəbin dəyişməz hədəf dəyişikliyi tarixçəsini səhifə-səhifə oxuyur. | İstənilən hesab |
+| `FindMusubiOrderedPrefixV1` | Sıralanmış bir struktur prefiksi altındakı paketləri səhifə-səhifə oxuyur. | İstənilən hesab |
+
+## Orakullar və sosial şəbəkə bağlamaları {#oracles-and-social-bindings}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindOracleFeeds` | Orakul məlumat axınlarını sadalayır. | İstənilən hesab |
+| `FindOracleFeedById` | Bir orakul məlumat axınını tapır. | İstənilən hesab |
+| `FindOracleHistoryByFeedId` | Məlumat axınının saxlanılan tarixçəsini sadalayır. | Bütün reyestr |
+| `FindOracleProviderStatsByFeedId` | Məlumat axını üzrə provayder statistikasını sadalayır. | Bütün reyestr |
+| `FindOracleProviderStatsByKey` | Bir məlumat axını üzrə bir provayderin statistikasını tapır. | Bütün reyestr |
+| `FindOracleDisputes` | Orakul mübahisələrini sadalayır. | Bütün reyestr |
+| `FindOracleDisputesByFeedId` | Məlumat axını üzrə mübahisələri sadalayır. | Bütün reyestr |
+| `FindOracleDisputeById` | Bir mübahisəni tapır. | Bütün reyestr |
+| `FindOracleChanges` | Məlumat axınları üzrə təklif edilmiş dəyişiklikləri sadalayır. | Bütün reyestr |
+| `FindOracleChangeById` | Məlumat axını üzrə təklif edilmiş bir dəyişikliyi tapır. | Bütün reyestr |
+| `FindDefiOracleAttestationsByKey` | Domen və subyekt üzrə DeFi orakul attestasiyalarını sadalayır. | Bütün reyestr |
+| `FindLatestDefiOracleAttestation` | Domen və subyekt üzrə ən son DeFi orakul attestasiyasını tapır. | Bütün reyestr |
+| `FindTwitterBindingByHash` | Twitter bağlamasını heşinə görə müəyyən edir. | Bütün reyestr |
+| `FindTwitterBindingsByUaid` | Universal hesabın Twitter bağlamalarını sadalayır. | Bütün reyestr |
+
+## Triggerlər, müqavilələr, tranzaksiyalar və bloklar {#triggers-contracts-transactions-and-blocks}
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | Aktiv triggerlərin ID-lərini sadalayır. | Bütün reyestr |
+| `FindTriggers` | Triggerləri sadalayır. | Bütün reyestr |
+| `FindTriggerById` | Bir triggeri ID-sinə görə tapır. | Bütün reyestr |
+| `FindContractManifestByArtifactId` | Smart müqavilənin manifestini məlumat məkanına və kod heşinə görə tapır. | İstənilən hesab |
+| `FindGameSessionById` | Bir oyun sessiyasını tapır. | İstənilən hesab |
+| `FindReplayGameSessionById` | Təkrar icra olunan bir oyun sessiyasını imzalanmış girişləri ilə birlikdə tapır. | İstənilən hesab |
+| `FindTransactions` | Təsdiqlənmiş tranzaksiyaları sadalayır. | Bütün reyestr və ya filtr dəqiq bir səlahiyyətli hesabı seçdikdə Subyekt |
+| `FindBlocks` | Blokları sadalayır. | Bütün reyestr |
+| `FindBlockHeaders` | Blok başlıqlarını sadalayır. | Bütün reyestr |
+
+## SoraFS {#sorafs}
+
+SoraFS sorğuları reyestrdə olan saxlama qeydlərini oxuyur.
+
+| Sorğu | Təyinatı | Giriş |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | SoraFS provayderinin sahibini müəyyən edir. | İstənilən hesab |
+| `FindSorafsPinManifest`, `FindSorafsPinManifests` | Bir bərkitmə manifestini oxuyur və ya manifestləri səhifələyir. | İstənilən hesab |
+| `FindSorafsOrderbookPolicy`, `FindSorafsOrderbookStatus` | Saxlama xidməti üzrə sifarişlər siyahısının siyasətini və sayğaclarını oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`, `FindSorafsOrderbookOrders` | Sifarişləri oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | Sifarişin ləğvini oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`, `FindSorafsOrderbookTrades` | Əqdləri oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`, `FindSorafsOrderbookReceipts` | Hesablaşma qəbzlərini oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`, `FindSorafsOrderbookChannels` | Hesablaşma kanallarını oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | Sifarişlər siyahısının hadisələrini səhifə-səhifə oxuyur. | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | Rezerv və icarə haqqı siyasətini oxuyur. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`, `FindSorafsReserveProviders` | Provayderlərin rezerv hesablarını oxuyur. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`, `FindSorafsReserveMovements` | Rezerv hərəkətlərini oxuyur. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`, `FindSorafsReserveAppeals` | Rezerv üzrə apellyasiyaları oxuyur. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | Rezerv hadisələrini səhifə-səhifə oxuyur. | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`, `FindSorafsRepairTasks` | Bərpa tapşırıqlarını oxuyur. | İstənilən hesab |
+| `FindSorafsRepairStatus`, `FindSorafsRepairEvents` | Bərpa sayğaclarını və hadisələrini oxuyur. | İstənilən hesab |
+| `FindSorafsProofOutcome`, `FindSorafsProofOutcomeEvents` | Saxlama sübutlarının nəticələrini oxuyur. | İstənilən hesab |
+| `FindSorafsPopIssuerPolicy`, `FindSorafsPopRegistryStatus` | PoP emitenti siyasətini və reyestr sayğaclarını oxuyur. | İstənilən hesab |
+| `FindSorafsPopCredentialCommitmentByDigest`, `FindSorafsPopCommitmentRootByVersion` | PoP etimadnaməsi kommitmentlərini oxuyur. | İstənilən hesab |
+| `FindSorafsPopRevocationPublicationByVersion`, `FindSorafsPopRevocationByNonceCommitment` | Geri alınmış PoP etimadnamələrini oxuyur. | İstənilən hesab |
+| `FindSorafsPopAuditDigestBySequence` | Bir PoP audit qeydini oxuyur. | İstənilən hesab |
+| `FindSorafsCitizenBondBySerialCommitment`, `FindSorafsCitizenBondSnapshot` | Vətəndaş girovu kommitmentlərini oxuyur. | Bütün reyestr |
+| `FindSorafsReputationJournalAuthorityPolicy` | Nüfuz qeydiyyatçısının siyasətini oxuyur. | `CanManageSorafsReputationJournalPolicy`, `CanRecordSorafsReputationJournal` və ya `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`, `FindSorafsReputationJournalEvents` | Nüfuz qeydlərini oxuyur. | İstənilən hesab |
+| `FindSorafsModerationPolicy`, `FindSorafsModerationStatus` | Moderasiya siyasətini və sayğaclarını oxuyur. | İstənilən hesab |
+| `FindSorafsModerationAppeal`, `FindSorafsModerationCase` | Bir apellyasiyanı və ya işi oxuyur. | İstənilən hesab |
+| `FindSorafsModerationCommit`, `FindSorafsModerationReveal` | Jüri üzvünün kommitmentini və ya onun açılışını oxuyur. | İstənilən hesab |
+| `FindSorafsModerationChallenge`, `FindSorafsModerationOutcome` | Etirazı və ya nəticəni oxuyur. | İstənilən hesab |
+| `FindSorafsModerationNoShow`, `FindSorafsModerationEvents` | İştirak etməməyə görə cərimələri və hadisələri oxuyur. | İstənilən hesab |
+| `FindSorafsModerationJurorEligibility` | Jüri üzvünün uyğunluğunu oxuyur. | Jüri üzvü və ya `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | Moderasiyanın tam anlıq görüntüsünü oxuyur. | `CanManageSorafsModeration` |
+
+## Filtrləmə və səhifələmə {#filtering-and-pagination}
+
+İterasiyalı sorğular predikat və selektor dəstəyi təqdim edə bilər. SDK-nın sorğuya xas tipləşdirilmiş filtrlərindən istifadə edin ki, filtrin girişi sorğunun çıxış tipinə uyğun olsun. Böyük nəticə dəstləri üçün bütün sətirləri birdən almaq əvəzinə kursor və limit kimi sorğu parametrlərindən istifadə edin.
+
+| Parametr | Mənası |
 | --- | --- |
-| `FindAccountById` |Bir protokol-standart hesab ID-si ilə bir hesab tapın.|
-| `FindAccountByAlias` |Bir hesab təxəllüsünü hesaba çevirin.|
-| `FindAccounts` |Qeydiyyatdan keçmiş hesabları siyahıya al.|
-| `FindAccountIds` |Qeydiyyatdan keçmiş hesab ID-lərini siyahıya alın.|
-| `FindAccountsWithAsset` |Verilmiş aktiv tərifini saxlayan hesabları siyahıya alın.|
-| `FindAliasesByAccountId` |Hesaba bağlı ləqəblərin siyahısını göstər.|
-| `FindAccountRecoveryPolicyByAlias` |Bir ləqəb üçün bərpa siyasətini tapın.|
-| `FindAccountRecoveryRequestByAlias` |Bir ləqəb üçün bərpa sorğusunu tapın.|
-| `FindRoles` |Rolları siyahıya al.|
-| `FindRoleIds` |Rol ID-lərini siyahıya alın.|
-| `FindRolesByAccountId` |Hesaba verilmiş rolları siyahıya alın.|
-| `FindPermissionsByAccountId` |Hesaba verilmiş icazələri siyahıya al.|
+| `limit`, `offset` | Cəmi neçə sətrin qaytarılacağı və əvvəlcə neçəsinin ötürüləcəyi. |
+| `fetch_size` | Bir topluda neçə sətrin qaytarılacağı. Standart dəyər 100, ən böyük dəyər 10,000-dir. |
+| `sort_by_metadata_key`, `order` | Sətirləri metaməlumat açarına görə artan və ya azalan sıra ilə düzür. |
 
-## Domenlər və şəbəkə həmkarları {#domains-and-peers}
-
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindDomainById` |`DomainId` ilə bir domen tapın.|
-| `FindDomains` |Qeydiyyatdan keçmiş domenləri siyahıya al.|
-| `FindDomainsByAccountId` |Hesab tərəfindən sahib olunan domenləri siyahıya al.|
-| `FindDomainEndorsements` |Domain təsdiq qeydlərini siyahıya al.|
-| `FindDomainEndorsementPolicy` |Domen təsdiq siyasətini qaytarın.|
-| `FindDomainCommittee` |Domen komitəsini geri qaytarın.|
-| `FindPeers` |Blokçeyn dəftərində məlum olan etibarlı şəbəkə həmkarlarının siyahısını verin.|
-
-## Aktivlər, NFTs, və RWAs {#assets-nfts-and-rwas}
-
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindAssets` |Aktiv balanslarını siyahıya alın.|
-| `FindAssetsDefinitions` |Aktivlərin təriflərini siyahıya alın.|
-| `FindAssetsByAccountId` |Hesab tərəfindən saxlanılan aktivlərin siyahısını verin.|
-| `FindAssetById` |`AssetId` ilə bir əmlak balansını tapın.|
-| `FindAssetDefinitionById` |Bir aktivin tərifini ID üzrə tapın.|
-| `FindNfts` | Siyahı NFTs. |
-| `FindNftsByAccountId` |Hesaba aid NFTs siyahısı.|
-| `FindRwas` |Qeydiyyatdan keçmiş real dünya əmlak lotlarını siyahıya alın.|
-
-## Etibarnamə və Sübut Qeydləri {#escrow-and-proof-records}
-
-Escrow sorğuları [yerli aktiv eskro ISIs](/az/blockchain/escrow.md) tərəfindən yaradılmış qeydləri, o cümlədən bazar yeri escrow-ları, ümumi aktiv blokları və anonim escrow qeydlərini yoxlayır.
-
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindAssetEscrows` |Aktiv etibarnamə qeydlərini siyahıya alın.|
-| `FindAssetEscrowById` |Bir aktiv əmanətini ID ilə tapın.|
-| `FindAssetEscrowsBySeller` |Müəssisəci tərəfindən aktiv girovları siyahıya alın.|
-| `FindAssetEscrowsByBuyer` |Alıcıya görə aktiv depozitləri siyahıya al.|
-| `FindAssetEscrowsByStatus` |Aktiv əmanətləri statusa görə siyahıya alın.|
-| `FindAnonymousAssetEscrows` |Anonim aktiv əmanət qeydlərini siyahıya alın.|
-| `FindAnonymousAssetEscrowById` |ID ilə bir anonim əmanət hesabını tapın.|
-| `FindAnonymousAssetEscrowsBySeller` |Satıcı tərəfindən anonim depozitləri siyahıya alın.|
-| `FindAnonymousAssetEscrowsByBuyer` |Alıcıya görə anonim depozitləri siyahıya al.|
-| `FindAnonymousAssetEscrowsByStatus` |Anonim əmanətləri statusa görə siyahıya alın.|
-| `FindProofRecordById` |Bir sübut qeydini ID ilə tapın.|
-| `FindProofRecords` |Sənəd qeydlərini siyahıya alın.|
-| `FindProofRecordsByBackend` |Bir sübut backend-i üçün sübut qeydlərini siyahıya alın.|
-| `FindProofRecordsByStatus` |Sənəd sübut qeydlərini statusa görə siyahıya alın.|
-
-## Nexus, Məlumatın Mövcudluğu və Paketlər {#nexus-data-availability-and-packages}
-
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindRepoAgreements` |Zəncirdə saxlanılan saxlama müqavilələrini siyahıya alın.|
-| `FindTwitterBindingByHash` |Kriptoqrafik xəş vasitəsilə Twitter bağlamasını həll edin.|
-| `FindDaPinIntentByTicket` |Bilet üzrə məlumat mövcudluğu pin niyyətini tapın.|
-| `FindDaPinIntentByManifest` |Texniki manifest istinadına görə pin niyyətini tapın.|
-| `FindDaPinIntentByAlias` |Bir pin niyyətini ləqəblə tapın.|
-| `FindDaPinIntentByLaneEpochSequence` |İcra yoluna, epoxa və ardıcıllığa görə pin niyyətini tapın.|
-| `FindLaneRelayEnvelopeByRef` |Təsdiqlənmiş yol-relə məlumat konteynerini tapın.|
-| `FindSorafsProviderOwner` | SoraFS təminatçısının sahibini müəyyən edin.|
-| `FindDataspaceNameOwnerById` |Bir məlumat sahəsi adı sahibini həll edin.|
-| `FindMusubiExactPackageV1` |Bir dəqiq paket qeydini və onun cari dəyişikliklərini oxuyun.|
-| `FindMusubiExactReleaseV1` |Bir dəqiq buraxılış anlıq görüntüsünü oxuyun.|
-| `FindMusubiProviderBundleAttestationV1` |Bir təminatçının arxiv-bundl təsdiqini oxuyun.|
-| `FindMusubiResolverIndexV1` |Yekunlaşdırılmış həlledici indeksinə keçin.|
-| `FindMusubiVersionsV1` |Bir paket üçün səhifənin yekunlaşdırılmış versiyaları.|
-| `FindMusubiMaintainersV1` |Səhifə qəbul edilmiş baxıcıları və gözləyən dəvətnamələri göstərir.|
-| `FindMusubiArchiveLocationsV1` |Səhifə bir arxiv üçün SoraFS yerləri tamamlandı.|
-| `FindMusubiArchiveRetentionV1` |Səhifə arxiv-saxlama qeydləri.|
-| `FindMusubiAliasV1` |Qlobal əlaqənin cari hədəfini və təkrarını oxuyun.|
-| `FindMusubiAliasHistoryV1` |Qlobal ləqəbin dəyişməz təkrar istiqamətləndirmə tarixçəsini səhifələyin.|
-| `FindMusubiOrderedPrefixV1` |Səhifə paketləri bir sifarişli struktur prefiksi altında.|
-
-## Tətikləyicilər, Müqavilələr, Əməliyyatlar və Bloklar {#triggers-contracts-transactions-and-blocks}
-
-|Sorğu|Məqsəd|
-| --- | --- |
-| `FindActiveTriggerIds` |Aktiv tetikleyici ID-lərini siyahıya al.|
-| `FindTriggers` |Siyahı tətikləyiciləri.|
-| `FindTriggerById` |Bir tətikçini ID üzrə tapın.|
-| `FindContractManifestByCodeHash` |Şifrləmə xətti kodu ilə ağıllı müqavilənin texniki manifestini tapın.|
-| `FindTransactions` |Təsdiqlənmiş əməliyyatların siyahısı.|
-| `FindBlocks` |Blokları siyahıya alın.|
-| `FindBlockHeaders` |Blok başlıqlarını siyahıya al.|
-
-## Filtrləmə və Səhifələmə {#filtering-and-pagination}
-
-Təkrarlana bilən sorğular predicate və selector dəstəyini göstərə bilər. Filtr girişinin sorğu çıxış tipi ilə uyğun gəlməsi üçün SDK tərəfindən təmin edilmiş sorğuya xas tipli filtrləri istifadə edin. Böyük nəticə dəstləri üçün hər sətri bir-bir götürmək əvəzinə cursor və limit kimi sorğu parametrlərindən istifadə edin.
+Hələ sətirlər qalıbsa, cavabda kursor olur. Növbəti toplunu oxumaq üçün kursoru eyni Torii son nöqtəsinə, eyni hesabın imzası ilə göndərin.

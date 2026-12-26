@@ -1,70 +1,70 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT - бер хужаһы булған уникаль иҫәп-хисап объекты. Файҙаланырға кәрәк саҡта NFTs ҡулланығыҙ, әгәр яҙма үҙ идентификацияһына, метамәғлүмәттәренә, йәшәү циклы ваҡиғаларына һәм милек хоҡуғын тапшырыу семантикаһына мохтаж булһа, әммә һан балансы кәрәкмәй.
+Iroha селтәрендә NFT — бер эйәһе булған уникаль реестр объекты. Яҙмаға айырым идентификатор, метамәғлүмәттәр, йәшәү циклы ваҡиғалары һәм милек хоҡуғын тапшырыу ҡағиҙәләре кәрәк булып, һан менән күрһәтелгән баланс кәрәкмәгәндә NFT ҡулланығыҙ.
 
-[Һанлы активтан](/ba/blockchain/assets.md) айырмалы рәүештә, NFT-ның аныҡлығы, сығарылыу мөмкинлеге йәки иҫәптәр буйынса һаны юҡ. NFT бер теркәлгән объект булараҡ йәшәй, һәм милекселек туранан-тура шул объектта күҙәтелә.
+Һан менән күрһәтелгән [активтан](/ba/blockchain/assets.md) айырмалы рәүештә, NFT өсөн һандың теүәллеге, берәмектәр сығарыу мөмкинлеге йәки һәр аккаунттағы берәмектәр һаны билдәләнмәй. NFT теркәлгән бер объект рәүешендә йәшәй һәм милек хоҡуғы туранан-тура шул объектта күҙәтелә.
 
-## Структураһы {#structure}
+## Төҙөлөшө {#structure}
 
-Теркәлгән `Nft` составында:
+Теркәлгән `Nft` түбәндәгеләрҙе үҙ эсенә ала:
 
-- `id`: бер `NftId`
-- `content`: NFT миҡдары тураһында метамәғлүмәттәр.
-- `owned_by`: NFT иҫәбенә эйә булған иҫәп
+- `id`: `NftId` идентификаторы
+- `content`: NFT-ны тасуирлаған метамәғлүмәттәр
+- `owned_by`: NFT-ға эйә булған аккаунт
 
-`content` яланы - `Metadata` картаһы. Уны компактлы һаҡлағыҙ: унда тасуирлау майҙансыҡтарын, тотороҡло белешмәләрҙе, хештарҙы, URIs йәки SoraFS юлдарын һаҡлау. Ҙур документтар, медиа йә юғары килемле ҡушымталар дәүләтен ситтә һаҡлағыҙ һәм бары тик тикшереү мөмкин булған белешмәне генә һаҡлағыҙ NFT.
+`content` ҡыры — `Metadata` һүҙлеге. Уны йыйнаҡ тотоғоҙ. Унда тасуирлау ҡырҙарын, тотороҡло һылтанмаларҙы, хештарҙы, URI йәки SoraFS юлдарын һаҡлағыҙ. Ҙур документтарҙы, медиафайлдарҙы йәки ҡушымтаның йыш үҙгәргән торошон блокчейндан тыш һаҡлағыҙ, ә NFT-ла тикшереп булған һылтанманы ғына ҡалдырығыҙ.
 
-## Taira менән һынап ҡарағыҙ. {#try-it-on-taira}
+## Taira-ла һынап ҡарау {#try-it-on-taira}
 
-Йәмәғәт Taira тест селтәрендә әлеге ваҡытта NFT яҙмалары бармы-юҡмы икәнен тикшерегеҙ:
+Әлеге ваҡытта асыҡ Taira һынау селтәрендә NFT яҙмалары бармы икәнен тикшерегеҙ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-NFT маршруттары өсөн тере OpenAPI документын тикшереп ҡарағыҙ:
+Төйөн ниндәй NFT маршруттарын асҡанын белеү өсөн ғәмәлдәге OpenAPI документын тикшерегеҙ:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-Буш `items` массивы - асыҡ тест селтәрендә ғәмәлдә булған яуап. Был ағымдағы биттә NFTs юҡ тигәнде аңлатмай, ә NFT күрһәтмәләре юҡ.
+Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFT күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFTs юҡлығын аңлата.
 
-## NFT IDs {#nft-ids}
+## NFT ID {#nft-ids}
 
-`NftId` был текст формаһын ҡуллана:
+`NftId` текст рәүешендә былай яҙыла:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-Мәҫәлән, `badge$docs.universal` билдәләй `badge` NFT ҡаҙнаһында `docs.universal` Әгәр мәғлүмәттәр арауығы ситтә ҡалһа, ағымдағы анализлаусы `universal` мәғлүмәт киңлеге, шуға күрә `badge$docs` хәл итә `badge$docs.universal`.
+Мәҫәлән, `badge$docs.universal` идентификаторы `docs.universal` доменындағы `badge` NFT-һын билдәләй. Мәғлүмәт киңлеге күрһәтелмәһә, синтаксик анализатор `universal` мәғлүмәт киңлеген ҡуллана, шуға күрә `badge$docs` идентификаторы `badge$docs.universal` тип аңлатыла.
 
-NFT IDs өсөн даими исемдәр ҡулланығыҙ. ID - инструкциялар, һорауҙар, рөхсәттәр, ваҡиға фильтрҙары һәм ҡушымта һылтанмалары менән ҡулланылған объект идентификацияһы.
+NFT өсөн ID ҡиммәттәре итеп тотороҡло исемдәр ҡулланығыҙ. Инструкцияларҙа, уҡыу һорауҙарында, рөхсәттәрҙә, ваҡиға фильтрҙарында һәм ҡушымта һылтанмаларында объект ID буйынса билдәләнә.
 
-## Ғүмер циклы {#lifecycle}
+## Йәшәү циклы {#lifecycle}
 
-NFT ғүмере циклы операциялары ҡулланыу Iroha Махсус инструкциялар:
+NFT йәшәү циклы ғәмәлдәре өсөн махсус Iroha инструкциялары ҡулланыла:
 
-- [`Register`](/ba/blockchain/instructions.md#un-register) башланғыс `content` менән NFT барлыҡҡа килтерә.
-- [`Unregister`](/ba/blockchain/instructions.md#un-register) NFT файлын алып ташлай.
-- [`Transfer`](/ba/blockchain/instructions.md#transfer) үҙгәрештәр `owned_by`.
-- [`SetKeyValue` һәм `RemoveKeyValue`](/ba/blockchain/instructions.md#setkeyvalue-removekeyvalue) яңыртыу NFT метамәғлүмәттәре.
+- [`Register`](/ba/blockchain/instructions.md#un-register) башланғыс `content` ҡиммәте менән NFT булдыра. Ҡул ҡуйған аккаунт уның хужаһы була.
+- [`Unregister`](/ba/blockchain/instructions.md#un-register) NFT-ны юя.
+- [`Transfer`](/ba/blockchain/instructions.md#transfer) `owned_by` ҡиммәтен үҙгәртә.
+- [`SetKeyValue` һәм `RemoveKeyValue`](/ba/blockchain/instructions.md#setkeyvalue-removekeyvalue) NFT метамәғлүмәттәрен яңырта.
 
-## Урындағы ерҙәрҙә эшләп ҡарағыҙ {#try-it-locally}
+## Локаль селтәрҙә һынап ҡарау {#try-it-locally}
 
-Был миҫалдар һеҙ урындағы селтәрҙе башҡарғанһығыҙ тип һанай һәм [CLI күрһәтмәһенән](/ba/get-started/operate-iroha-via-cli.md) клиент конфигурацияһы барлыҡҡа килгән:
+Был миҫалдарҙа һеҙ локаль селтәрҙе эшләтеп ебәргәнһегеҙ һәм [CLI ҡулланмаһы](/ba/get-started/operate-iroha-via-cli.md) буйынса булдырылған клиент конфигурацияһы һеҙҙә бар тип иҫәпләнә. Транзакция ебәргән командаларҙа комиссия түләүсе `--fee-payer authority` аша күрһәтелә:
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Булдырылған локаль селтәр инде ҡуйыла `wonderland.universal` һәм уның SNS аренда. башҡа доменды ҡулланыу өсөн, тәүҙә уны декларатив менән `app alias setup plan` һәм `app alias setup apply` эш процесы [Домендар](/ba/blockchain/domains.md#registration).
+Автоматик рәүештә булдырылған локаль селтәрҙә `wonderland.universal` һәм уның SNS ҡуртымы алдан көйләнгән. Башҡа домен ҡулланырға теләһәгеҙ, тәүҙә уны [Домендар](/ba/blockchain/domains.md#registration) бүлегендә тасуирланған декларатив тәртиптә `app alias setup plan` һәм `app alias setup apply` ярҙамында булдырығыҙ.
 
-NFT теркәлеү стандарт кертеүҙән башланғыс йөкмәтке JSON уҡый:
+NFT теркәгеҙ. Теркәгәндә башланғыс эстәлек JSON форматында стандарт инеү ағымынан уҡыла:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-NFT туранан-тура тикшерегеҙ, һуңынан бөтә NFTs исемлеген тулы баҫмалар менән яҙығыҙ:
+NFT-ны туранан-тура тикшерегеҙ, шунан бөтә NFT исемлеген сығарығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-Метамәғлүмәт асҡысын өҫтәп, NFT ҡабаттан уҡығыҙ:
+Метамәғлүмәт асҡысын өҫтәгеҙ һәм NFT-ны яңынан уҡығыҙ:
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-Метамәғлүмәттәр асҡысын алып ташлау:
+Метамәғлүмәт асҡысын юйығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-NFT вариантын күсереү. `ledger nft get` ҡулланып, ағымдағы хужаны `owned_by`нан уҡырға һәм `ledger account list all` менән тәғәйенләнештәге иҫәпте ID табырға.
+Теләһәгеҙ, NFT-ны күсерегеҙ. Ғәмәлдәге хужаны `owned_by` ҡырынан уҡыу өсөн `ledger nft get` командаһын, ә алыусы аккаунттың ID-һын табыу өсөн `account list` командаһын ҡулланығыҙ.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-NFT өлгөһөн күсереүҙән һуң алып ҡалдырығыҙ. Әгәр күсергән булһағыҙ, уны кире күсерегеҙ йәки әлеге хужаның иҫәп яҙмаһы конфигурацияһы менән теркәүҙән баш тартыу командаһын тапшырығыҙ.
+Миҫалды үтеп бөткәс, ундағы NFT-ны юйығыҙ. NFT ҡараған домендың хужаһы уны хатта башҡа аккаунтҡа күсергәндән һуң да юя ала:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## Һорауҙар һәм ваҡиғалар {#queries-and-events}
+## Уҡыу һорауҙары һәм ваҡиғалар {#queries-and-events}
 
-[`FindNfts`](/ba/reference/queries.md#assets-nfts-and-rwas) иҫәбенә NFTs һәм [`FindNftsByAccountId`](/ba/reference/queries.md#assets-nfts-and-rwas) иҫәбенә иҫәпкә эйә булған NFTs иҫәбенә ҡулланығыҙ.
+NFT исемлеген сығарыу өсөн [`FindNfts`](/ba/reference/queries.md#assets-nfts-and-rwas), береһен уҡыу өсөн [`FindNftById`](/ba/reference/queries.md#assets-nfts-and-rwas), ә аккаунтҡа ҡараған NFT исемлеген сығарыу өсөн [`FindNftsByAccountId`](/ba/reference/queries.md#assets-nfts-and-rwas) ҡулланығыҙ.
 
-NFT теркәлеү, юҡҡа сығарыу, күсереү һәм метамәғлүмәт яңыртыуҙары NFT мәғлүмәт ваҡиғаларын сығара. `Nft` мәғлүмәт ваҡиғалары фильтрын ҡулланып, иҫәп яҙмаһына үҙгәрештәр индергәндә йәки NFT тормош циклы ваҡиғаларына реакция яһаусы ҡуҙғытыусыларҙы төҙөгәндә.
+NFT теркәгәндә, юйғанда, күсергәндә һәм метамәғлүмәттәрен яңыртҡанда NFT мәғлүмәт ваҡиғалары барлыҡҡа килә. Реестрҙағы үҙгәрештәргә яҙылғанда йәки NFT йәшәү циклы ваҡиғаларына яуап биргән триггерҙар төҙөгәндә `Nft` мәғлүмәт ваҡиғалары фильтрын ҡулланығыҙ.
 
-## Разрешениелар {#permissions}
+## Рөхсәттәр {#permissions}
 
-NFT-ҡа хас билдәләр булған рөхсәт өҫкө йөҙө:
+Домендағы NFT менән домен хужаһы идара итә. NFT хужаһы уны күсерә ала, әммә токенһыҙ уның эстәлеген үҙгәртә лә, уны юя ла алмай:
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| Ғәмәл | Айырым күрһәтелмәһә, кем башҡара ала | Башҡа аккаунт өсөн токен |
+| --- | --- | --- |
+| NFT теркәү | Домен хужаһы | `CanRegisterNft` |
+| NFT-ны теркәүҙән төшөрөү | Домен хужаһы | `CanUnregisterNft` |
+| NFT күсереү | NFT хужаһы йәки домен хужаһы | `CanTransferNft` |
+| NFT эстәлеген үҙгәртеү | Домен хужаһы | `CanModifyNftMetadata` |
 
-Рөхсәт тикшереүҙәре актив үтәү ваҡыты менән раҫлаусы тарафынан үтәлә, шуға күрә селтәрендә үтәүсене яңыртып, рөхсәт итеүҙе көйләй ала. [Рөхсәт биреү билдәләре](/ba/reference/permissions.md) ғәмәлдәге билдәләр исемлеге өсөн.
+Был ҡағиҙәләрҙең үтәлеүен селтәрҙең [башҡарыусыһы](/ba/blockchain/permissions.md#runtime-validators) тәьмин итә, шуға күрә селтәр уны яңыртып вәкәләттәрҙе тикшереү тәртибен үҙгәртә ала. Токендарҙың ғәҙәттәге исемлеген [Рөхсәт токендары](/ba/reference/permissions.md) бүлегендә ҡарағыҙ.
 
-## NFTs һайлау {#choosing-nfts}
+## NFT һатыу {#selling-nfts}
 
-Үҙенсәлек һәм милек әһәмиәтенә эйә булған яҙмалар өсөн NFT ҡулланығыҙ:
+Ғәҙәти күсереүҙә түләү алынмай. Мәғлүмәттәр моделендә билдәләнгән хаҡҡа һатыу ҙа ҡаралған. Һатыусы NFT-ны билдәле бер хаҡҡа тәҡдим итә, ә һатып алыусы бер аҙымда хаҡын түләй һәм уны ала. Ғәҙәттәге башҡарыусы был инструкцияларҙы кире ҡаға. [NFT һатыу тәҡдимдәре](/ba/blockchain/financial-instruments.md#nft-offers) бүлеген ҡарағыҙ.
 
-- сертификаттар, билдәләр, лицензиялар һәм танытмалар
-- ағзалыҡ йәки инеү яҙмалары
-- Идентификация менән бәйләнгән йәки иҫәпкә алынған ғаризалар тураһында яҙмалар
-- Сылтанмалар, документтар йәки манифестар
+## NFT ҡасан һайларға {#choosing-nfts}
 
-Функциональ баланстар өсөн һанлы активты ҡулланығыҙ, һәм мәғлүмәттәр бары тик ғәмәлдәге иҫәп-хисап объектының компакт атрибуты булған осраҡта ябай [ метамәғлүмәт](/ba/blockchain/metadata.md) ҡулланығыҙ.
+Уникаллек һәм милек хоҡуғы мөһим булған яҙмалар өсөн NFT ҡулланығыҙ:
+
+- сертификаттар, билдәләр, лицензиялар һәм таныҡлыҡтар
+- ағзалыҡ йәки инеү хоҡуғы яҙмалары
+- шәхескә бәйләнгән йәки аккаунтҡа ҡараған ҡушымта яҙмалары
+- блокчейндан тыш һаҡланған медиафайлдарға, документтарға йәки манифестарға һылтанмалар
+
+Үҙ-ара алмаштырыла торған берәмектәр балансын күрһәтеү өсөн һан менән күрһәтелгән актив ҡулланығыҙ. Мәғлүмәт реестрҙа булған объекттың бәләкәй бер атрибутынан ғына торһа, ябай [метамәғлүмәттәр](/ba/blockchain/metadata.md) ҡулланығыҙ.
 
 Шулай уҡ ҡарағыҙ:
 
 - [Активтар](/ba/blockchain/assets.md)
-- [Метамәғлүмәттәре](/ba/blockchain/metadata.md)
+- [Метамәғлүмәттәр](/ba/blockchain/metadata.md)
 - [Инструкциялар](/ba/blockchain/instructions.md)
-- [Һорауҙар](/ba/blockchain/queries.md)
+- [Уҡыу һорауҙары](/ba/blockchain/queries.md)

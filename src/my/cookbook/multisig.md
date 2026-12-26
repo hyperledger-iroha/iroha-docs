@@ -1,106 +1,76 @@
 ---
 translation_locale: my
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# အလေးချိန် Multisig {#weighted-multisig}
+# အလေးချိန်သတ်မှတ်ထားသည့် လက်မှတ်များစွာသုံးစနစ် {#weighted-multisig}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Taira တွင် သုံးဦးအလေးချိန်ထားသော multisig အကောင့်ကို မှတ်ပုံတင်ခြင်း၊ metadata ညွှန်ကြားချက်တစ်ခုကို အဆိုပြုခြင်း၊ quorum ကို ဖြည့်ဆည်းနိုင်လောက်အောင် အလေးချိန်ရှိပြီး ခွင့်ပြုခြင်းနှင့် multisig အကောင်၏ အခြေအနေမှ လုပ်ဆောင်မှုကို စစ်ဆေးခြင်း။
+လူအများ ပူးတွဲထိန်းချုပ်သည့် အကောင့်တစ်ခု ဖန်တီးပါ။ စက်တွင်းကွန်ရက်တွင် အဖွဲ့ဝင်သုံးဦးပါသော အလေးချိန်သတ်မှတ် လက်မှတ်များစွာသုံး အကောင့်ကို မှတ်ပုံတင်ရမည်။ မက်တာဒေတာပြောင်းလဲရန် အဆိုပြုပြီး အထမြောက်မဲအလေးချိန် ပြည့်မီအောင် အတည်ပြုကာ လက်မှတ်များစွာသုံး အကောင့်၏ အခြေအနေတွင် ရလဒ်ကို စစ်ဆေးရမည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- သုံးခုတည်းသော ပရိုတိုကုတ်စံညွှန်း I105 လက်မှတ်ထိုး ID များ `SIGNER_A`, `SIGNER_B`, နှင့် `SIGNER_C`.
-- ငွေကြေးထောက်ပံ့ထားတဲ့ Taira ဖွဲ့စည်းပုံများအတွက် cryptographic signers A နှင့် C. အဆိုပြုသူနှင့် ခွင့်ပြုသူတိုင်းက သူတို့ကိုယ်တိုင် ငွေပေးချေမှုအတွက် ပေးဆပ်ပါတယ်။
-- `taira.tx-metadata.json` ကို လက်ရှိ testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု တုံ့ပြန်မှုကနေ တည်ဆောက်ထားပြီး ဘယ်တော့မှ ကူးယူထားတဲ့ အခွန်အရင်းအမြစ် ID ကနေမဟုတ်ဘူး။
-- Iroha အရင်းအမြစ်ကို ပြင်ဆင်ရန် Taira နှင့်အတူ မှတ်ပုံတင်မှု အဆင့်အတွက် ချိတ်ဆက်ထားသော Rust ဖောက်သည်စီမံကိန်း။ နောက်ပိုင်း အဆိုပြုချက်နှင့် ခွင့်ပြုချက် အဆင့်များတွင် CLI ကို အသုံးပြုသည်။
-- လက်ရှိ အကောင်အထည်ဖော်သူ၏ multisig feature ကို enable လုပ်ထားသည်။ Iroha 3 software execution environment တွင် သာမန်စာရင်းများအတွက် မှတ်ပုံတင်နိုင်သည်၊ Taira မူဝါဒနှင့် အခွန်လက်ခံမှုမူဝါဒက ဆက်လက်သက်သာသော်လည်း အများပြည်သူ ဖြန့်ဖြူးခြင်းမှ ငြင်းဆိုပါက localnet ကိုအသုံးပြုပါ။
+- [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်၊ `./localnet/client.toml` နှင့် `iroha`၊ `kagami` ဘိုင်နရီများ။
+- `jq` နှင့် `openssl`။
 
-```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
-```
-
-## ခြေလှမ်း {#steps}
-
-### (၁) အလေးချိန်ထားသော မူဝါဒကို မှတ်ပုံတင်ခြင်း {#_1-register-a-weighted-policy}
-
-cryptographic signer C မှာအလေးချိန် 2 ရှိတယ်၊ A နဲ့ B တို့မှာအလေးချိန် 1 ရှိတယ်။ 3 ရဲ့ quorum ကတော့ C + A သို့မဟုတ် B ကိုလိုအပ်ပါတယ်။ မှတ်ပုံတင်မတိုင်ခင် ဒီတိကျတဲ့ မူဝါဒကနေ single protocol-standard account ကို ထုတ်ယူပြီး တူညီတဲ့တန်ဖိုးကို `MultisigRegister::with_account` သို့ လွှဲပြောင်းပါ။
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-CLI အဆင့်များအတွက် ပုံနှိပ်တန်ဖိုးကို သိမ်းထားပါ။
+အဖွဲ့ဝင်တစ်ဦးလျှင် ကလိုင်းယင့်တစ်ခုစီ ဖန်တီးပါ။ အဆိုပြုသူ သို့မဟုတ် အတည်ပြုသူတိုင်းက မိမိထရန်ဇက်ရှင်အတွက် ကိုယ်တိုင်ကျခံရသဖြင့် A နှင့် C ကို ငွေဖြည့်ပေးပါ။ ထိုလွှဲပြောင်းမှုက အကောင့်တစ်ခုစီကိုလည်း မှတ်ပုံတင်ပေးသည်။
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
+```
+
+## အဆင့်များ {#steps}
+
+### 1. အလေးချိန်သတ်မှတ်ထားသည့် မူဝါဒ မှတ်ပုံတင်ခြင်း {#_1-register-a-weighted-policy}
+
+မူဝါဒတွင် အဖွဲ့ဝင်များ၏ အများသုံးကီးများ၊ တစ်ဦးစီ၏ မဲအလေးချိန်နှင့် အထမြောက်မဲအလေးချိန်တို့ကို ဖော်ပြထားသည်။ လက်မှတ်ထိုးသူ C ၏ မဲအလေးချိန်မှာ 2 ဖြစ်ပြီး A နှင့် B တို့၏ မဲအလေးချိန်မှာ တစ်ဦးလျှင် 1 စီ ဖြစ်သည်။ ထို့ကြောင့် အထမြောက်မဲအလေးချိန် 3 ပြည့်ရန် C နှင့်အတူ A သို့မဟုတ် B တစ်ဦးဦး လိုအပ်သည်။
+
+```bash
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-CLI မှတ်ပုံတင်အမိန့်သည် software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်က ပြန်လည်ဖွင့်ရန်မတိုင်မီ ၎င်း၏ ယာယီမျိုးစေ့ကို ပုံနှိပ်သည်။ ထိုမျိုးစေ့အား ထိန်းချုပ်သူအဖြစ် ထပ်မံအသုံးပြုခြင်းမရှိပါ။ ထိန်းချုပ်သူ ပုဂ္ဂလိက သော့မရှိပေ။ multisig ခွင့်ပြုချက် မူလက ခွင့်ပြုထားသော အဆိုများမှသာ ရရှိသည်။
+အကောင့် ID ကို မူဝါဒမှ တွက်ထုတ်သဖြင့် ကီးများ၊ မဲအလေးချိန်များနှင့် အထမြောက်မဲအလေးချိန် တူလျှင် အကောင့်တစ်ခုတည်းကို အမြဲရသည်။ ထိန်းချုပ်သူ၏ လျှို့ဝှက်ကီး မရှိပါ။ လက်မှတ်များစွာသုံး အကောင့်၏ လုပ်ပိုင်ခွင့်ကို အတည်ပြုပြီးသော အဆိုပြုချက်များမှသာ ရသည်။ အကောင့်မရှိသည့် အဖွဲ့ဝင်များကို အကောင့်ဖန်တီးပေးသည်။ `--transaction-ttl` က အဆိုပြုချက်တစ်ခုအတွက် အတည်ပြုချက်များ စုဆောင်းနိုင်သည့် ကြာချိန်ကို ကန့်သတ်သည်။ မူလသတ်မှတ်ချက်မှာ တစ်နာရီဖြစ်သည်။
 
-### (၂) ညွှန်ကြားချက်တစ်ပုဒ်ကို မတင်ဘဲ တည်ဆောက်ပါ။ {#_2-build-one-instruction-without-submitting-it}
+### 2. ညွှန်ကြားချက်တစ်ခုကို မတင်သွင်းဘဲ တည်ဆောက်ခြင်း {#_2-build-one-instruction-without-submitting-it}
 
-ကမ္ဘာလုံးဆိုင်ရာ `-o` switch သည် ညွှန်ကြားချက် array ကို ပုံမှန်ထွက်ပေါက်သို့ serialize လုပ်သည်။ ၎င်းသည် ငွေပေးချေမှုတစ်ခုမှ မတင်သွင်းခြင်းမရှိဘဲ၊ ထို့ကြောင့် အခွန်မသုံးပါ။
+ကွန်မန်းအားလုံးနှင့် သုံးနိုင်သော `--emit-instructions` ရွေးချယ်စရာက ညွှန်ကြားချက် အာရေးတစ်ခုကို စံအထွက်သို့ ရေးထုတ်သည်။ ထရန်ဇက်ရှင် မတင်သွင်းသဖြင့် ဝန်ဆောင်ခ မကုန်ပါ။ တန်ဖိုးသည် [စံအဖြစ် သတ်မှတ်ထားသော JSON](/my/blockchain/metadata.md#json-input-for-the-cli) ဖြစ်ရသဖြင့် ကွန်မန်းက တန်ဖိုးအဆုံးတွင် စာကြောင်းဆင်းသင်္ကေတ မပို့ပါ။
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -108,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### (၃) ဆန်းစစ်ရေး လက်မှတ်ထိုးသူအဖြစ် အဆိုပြုချက် A {#_3-propose-as-signer-a}
+### 3. လက်မှတ်ထိုးသူ A အဖြစ် အဆိုပြုခြင်း {#_3-propose-as-signer-a}
 
-အဆိုပြုသူသည် မိမိကိုယ်ပိုင်အလေးချိန်ကို အလိုအလျောက် ထည့်သွင်းသည်။ CLI မှ ပုံနှိပ်ထားသော တိကျတဲ့ ညွှန်ကြားချက် cryptographic hash ကိုဖမ်းယူပါ; ခွင့်ပြုချက်များက ထို cryptographic Hash သို့ ချိတ်ဆက်ပါ။
+အဆိုပြုသူ၏ မဲအလေးချိန်ကို အလိုအလျောက် ထည့်တွက်သည်။ ဤအဆိုပြုချက်ကို တစ်ကြိမ်သုံးတန်ဖိုးဖြင့် ခွဲခြားသတ်မှတ်သည်။ ထိုတန်ဖိုးကို သိမ်းထားပြီး ထပ်မံကြိုးစားရန် လိုလျှင် မူလတန်ဖိုးကိုပင် သုံးပါ။
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-အတည်မပြုသေးတဲ့ အဆိုကို တိကျပြီး အဆုံးသတ်ထားတဲ့ ရွေးချယ်မှုတစ်ခုနဲ့စာရင်းပေးပါ။
+အတည်ပြုချက်တွင် တန်ဖိုးနှစ်ခုလုံးကို ဖော်ပြသည်။ `proposal_id` က အဆိုပြုချက်ကို ရွေးပြီး `instructions_hash` က ၎င်း၏အကြောင်းအရာ အတိအကျကို ချည်နှောင်ထားသည်။ JSON အတည်ပြုမှတ်တမ်းတွင် ထိုတန်ဖိုးများ မပါသဖြင့် ဤနေရာတွင် စာသားဖြင့် ရေးထုတ်သည့် ရလဒ် လိုအပ်သည်။
+
+အတည်မပြုမီ ဆိုင်းငံ့ထားသည့် အဆိုပြုချက်ကို စာရင်းထုတ်၍ ၎င်း၏အကြောင်းအရာကို စစ်ဆေးပါ။
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. cryptographic signer အဖြစ် ခွင့်ပြုချက် C {#_4-approve-as-signer-c}
+### 4. လက်မှတ်ထိုးသူ C အဖြစ် အတည်ပြုခြင်း {#_4-approve-as-signer-c}
 
-A ရဲ့အလေးချိန် 1 နဲ့ C ရဲ့အလေးအစား 2 က quorum 3 ကိုရောက်ရှိပြီး အဆိုပြုထားတဲ့ ညွှန်ကြားချက်ကို multisig account အဖြစ် လုပ်ဆောင်တယ်။
+A ၏ မဲအလေးချိန် 1 နှင့် C ၏ မဲအလေးချိန် 2 ပေါင်းလျှင် အထမြောက်မဲအလေးချိန် 3 ပြည့်သဖြင့် အဆိုပြုထားသည့် ညွှန်ကြားချက်ကို လက်မှတ်များစွာသုံး အကောင့်အဖြစ် လုပ်ဆောင်သည်။
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust ဖောက်သည်သည်သည် မူဝါဒမှသက်ရောက်သည့်စာရင်းနှင့် အထက်ပါ သက်တမ်းပတ်ဝန်းကျင် ညွှန်ကြားချက်နှစ်ခုကို ဆက်လက်သုံးစွဲနိုင်သည်။
+### 5. Rust မှ အလားတူ လုပ်ဆောင်ခြင်း {#_5-do-the-same-from-rust}
+
+ဤနေရာတွင် `registrar`၊ `signer_a_client` နှင့် `signer_c_client` တို့သည် `iroha::blocking::Client` တန်ဖိုးများဖြစ်ပြီး `key_a`၊ `key_b` နှင့် `key_c` တို့သည် အဖွဲ့ဝင်များ၏ `PublicKey` တန်ဖိုးများ ဖြစ်သည်။
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
 
-## စစ်ဆေးပါ {#verify}
+`nonce_bytes` သည် သုညမဟုတ်သည့် ကျပန်း `[u8; 32]` တန်ဖိုးဖြစ်သည်။ မူဝါဒနှင့် မကိုက်ညီသော အကောင့် ID ကို မှတ်ပုံတင်ရာတွင် ငြင်းပယ်သည်။
 
-ပြည်နယ်အပြီး စာဖတ်ပြီး အဆိုပြုချက်ကို စောင့်ဆိုင်းနေခြင်း မရှိတော့ဘူးလို့ အတည်ပြုပါ။
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+လုပ်ဆောင်ပြီးနောက် အခြေအနေကို ဖတ်၍ အဆိုပြုချက် ဆိုင်းငံ့မနေတော့ကြောင်း အတည်ပြုပါ။
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-မီတာဒေတာတန်ဖိုးက `"approved"` ဖြစ်ရမည်၊ ဖမ်းယူထားသော ညွှန်ကြားချက် cryptographic hash ကတော့ စောင့်ဆိုင်းနေဆဲအဖြစ် ပေါ်မလာရတော့နှင့် စစ်ဆေးခံရသည့် ထိန်းချုပ်သူသည် အလေးချိန်များကို `1, 1, 2` ကို quorum `3` နှင့်အတူ ပြသရမည်။
+မက်တာဒေတာတန်ဖိုးသည် `"approved"` ဖြစ်ရမည်။ စာရင်းထဲတွင် အဆိုပြုချက် မရှိရပါ။ စစ်ဆေးသည့် မူဝါဒတွင် အနိမ့်ဆုံး သတ်မှတ်ပမာဏ `3` နှင့် စုစုပေါင်းမဲအလေးချိန် `4` ဟု ပြရမည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- `signatory is not part of multisig` ဆိုသည်မှာ အဆိုပြုနေသော သို့မဟုတ် အတည်ပြုနေသော ဖောက်သည်သည်သည် မူဝါဒတွင် မှတ်ပုံတင်ထားသည့် I105 ID တစ်ခုနှင့် ကိုက်ညီခြင်းမရှိပါ။
-- multisig အကောင့်မှာ အဆိုပြုထားတဲ့ ညွှန်ကြားချက်တွေကို လုပ်ဆောင်ဖို့ ခွင့်ပြုချက်မရှိတဲ့အခါ နောက်ဆုံး အတည်ပြုချက်ကို ပယ်ချနိုင်ပါတယ် Multisig အကောင့်ကို ခွင့်ပြုမှု မူဝါဒပေးပြီး ၎င်းရဲ့ သီးခြား cryptographic လက်မှတ်ရေးထိုးသူတွေကိုသာမက ကျန်တဲ့ cryptographic signature ကိုလည်း ထပ်မံကြိုးစားခွင့်ပေးပါ။
-- မတွေ့ရှိသေးတဲ့ အဆိုပြုချက်တစ်ခုက TTL ကို သက်တမ်းကုန်ဆုံးသွားပြီ၊ (သို့) ညွှန်ကြားမှု hash/စာရင်းရွေးချယ်သူ မှားယွင်းခဲ့တယ်လို့ဆိုနိုင်ပါတယ်။ ထပ်ပြီး အဆိုပြုမလုပ်ခင် post-state ကို မေးပါ။
-- ခွင့်ပြုချက် နှစ်မျိုးလုံးက အလေးချိန် မတိုးစေပါ။ မှတ်ပုံတင် လက်မှတ်ရေးထိုးသူတစ်ဦးစီဟာ ၎င်းရဲ့ ဖွဲ့စည်းထားသော အလေးချိန်ကို အများဆုံးတစ်ကြိမ်သာ ထည့်သွင်းပေးပါတယ်။
-- ထိန်းချုပ်သူအဖြစ် ပုံမှန် ငွေပေးချေမှုတစ်ခုကို တိုက်ရိုက်လက်မှတ်ထိုးတာ တားမြစ်ထားတယ်။ အမြဲတမ်း `MultisigPropose` နဲ့ `MultisigApprove` ကို အသုံးပြုပါ။
-- CLI မှတ်ပုံတင်မှုအတွင်း ပုံနှိပ်ထားသော အကောင့်ကို နောက်ပိုင်းမှာ command တွေက ရှာမတွေ့နိုင်ပါက ယာယီ seed ကို သိမ်းဆည်းလိုက်ပြီ ဖြစ်ပါသည်။ အမိန့်ချမှတ်ထားတဲ့ မူဝါဒကနေ single protocol-standard account ကို ထုတ်ယူပြီး အထက်ဖော်ပြထားသလို အဲဒီတန်ဖိုးနဲ့ register လုပ်ပါ။
+- `not qualified to propose multisig` သို့မဟုတ် `not qualified to approve multisig` ဆိုလျှင် ကလိုင်းယင့်၏ကီးသည် မူဝါဒပါ အဖွဲ့ဝင်ကီးတစ်ခု မဟုတ်ပါ။
+- `multisig occurrence already reserved` ဆိုလျှင် ဤတစ်ကြိမ်သုံးတန်ဖိုးပါ အဆိုပြုချက်တစ်ခု လယ်ဂျာသို့ ရောက်ပြီးဖြစ်သည်။ တစ်ကြိမ်သုံးတန်ဖိုးအသစ်ဖြင့် နောက်တစ်ခု မဖန်တီးမီ ထိုအဆိုပြုချက်ကို ရှာပါ။
+- လက်မှတ်များစွာသုံး အကောင့်တွင် အဆိုပြုထားသည့် ညွှန်ကြားချက်များကို လုပ်ဆောင်ခွင့်မရှိလျှင် နောက်ဆုံး အတည်ပြုချက် ငြင်းပယ်ခံရနိုင်သည်။ လက်မှတ်ထိုးသူ တစ်ဦးချင်းစီကိုသာ လုပ်ပိုင်ခွင့်ပေးရုံဖြင့် မလုံလောက်ပါ။ လက်မှတ်များစွာသုံး အကောင့်ကို လုပ်ပိုင်ခွင့် ပေးအပ်ပြီး ကျန်လက်မှတ်ထိုးသူတစ်ဦးကို ထပ်မံကြိုးစားစေပါ။
+- ဆိုင်းငံ့ထားသည့် အဆိုပြုချက်ကို မတွေ့လျှင် အထမြောက်မဲအလေးချိန် ပြည့်ပြီးဖြစ်ခြင်း၊ TTL သက်တမ်းကုန်ခြင်း သို့မဟုတ် အကောင့်မှားရွေးထားခြင်း ဖြစ်နိုင်သည်။ ထပ်မံအဆိုမပြုမီ လုပ်ဆောင်ပြီးနောက် အခြေအနေကို ဖတ်ပါ။
+- ထပ်နေသည့် အတည်ပြုချက်များကြောင့် မဲအလေးချိန် မတိုးပါ။ မှတ်ပုံတင်ထားသည့် လက်မှတ်ထိုးခွင့်ရှိသူ တစ်ဦးစီအတွက် သတ်မှတ်ထားသော မဲအလေးချိန်ကို အများဆုံး တစ်ကြိမ်သာ ထည့်တွက်သည်။
+- အဆိုပြုချက်ကို ပြန်ရုပ်သိမ်းရန် ၎င်း၏ ID နှင့် ဟက်ရှ်အပြင် တစ်ကြိမ်သုံးတန်ဖိုးအသစ်ဖြင့် `ledger multisig cancel` ကို လုပ်ဆောင်ပါ။ ပယ်ဖျက်မှုကိုယ်တိုင်က အဆိုပြုချက်တစ်ခုဖြစ်၍ အထမြောက်မဲအလေးချိန် အတူတူပင် လိုအပ်သည်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုမှာ Multisig ပေါင်းစပ်မှု စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)
-- [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုမှာ multisig ဒေတာပုံစံ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI ပိတ်ထားသော အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုတွင် multisig အကောင်အထည်ဖော်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [ငွေပေးချေမှု](/my/blockchain/transactions.md)
-- [ခွင့်ပြုချက်များနှင့် ကဏ္ဍများ](./permissions-and-roles.md)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ လက်မှတ်များစွာသုံးစနစ် ထည့်သွင်းချိတ်ဆက်မှု စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ လက်မှတ်များစွာသုံးစနစ်၏ ဒေတာမော်ဒယ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ CLI ၏ လက်မှတ်များစွာသုံးစနစ် အကောင်အထည်ဖော်ကုဒ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [ထရန်ဇက်ရှင်များ](/my/blockchain/transactions.md)
+- [ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများ](./permissions-and-roles.md)

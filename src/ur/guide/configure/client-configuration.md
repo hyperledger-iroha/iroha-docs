@@ -1,51 +1,61 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# کلائنٹ کی ترتیب {#client-configuration}
+# کلائنٹ کنفیگریشن {#client-configuration}
 
-Iroha CLI اور SDK کلائنٹ TOML ترتیب کا استعمال کرتے ہیں۔ ذخیرہ موجودہ ڈیفالٹ کو `defaults/client.toml` پر بھیجتا ہے۔ پیدا ہونے والے مقامی نیٹ ورک بھی اپنی آؤٹ پٹ ڈائرکٹری میں ایک مماثل `client.toml` لکھتے ہیں.
+Iroha کے CLI اور SDK کلائنٹس TOML کنفیگریشن استعمال کرتے ہیں۔ ریپوزٹری میں موجودہ ڈیفالٹ کنفیگریشن `defaults/client.toml` پر ہے؛ تیار کردہ مقامی نیٹ ورکس بھی اپنی آؤٹ پٹ ڈائریکٹری میں مطابقت رکھنے والی `client.toml` لکھتے ہیں۔
 
-::: details کلائنٹ ترتیب ٹیمپلیٹ
+::: details کلائنٹ کنفیگریشن کا ٹیمپلیٹ
 
 <<< @/snippets/client.template.toml
 
 :::
 
+## کلائنٹ کنفیگریشن بنائیں {#build-a-client-configuration}
+
+ایک نیٹ ورک کا انتخاب کریں اور ایک ابتدائی ٹیمپلیٹ ڈاؤن لوڈ کریں۔ پلیس ہولڈرز کو اپنی مشین پر تبدیل کریں۔ آپریٹر کے ساتھ چین اور نیٹ ورک کے شناخت کنندگان کی تصدیق کریں۔ نجی کلید کو الگ فائل میں رکھیں۔
+
+<ClientTemplate />
+
 ## بنیادی فیلڈز {#core-fields}
 
-کم از کم، ایک کلائنٹ ترتیب سلسلہ، Torii اختتامی نقطہ اور دستخط اکاؤنٹ کی شناخت کرتا ہے:
+کلائنٹ کنفیگریشن کم از کم چین، نیٹ ورک، Torii اینڈ پوائنٹ اور دستخط کرنے والے اکاؤنٹ کی شناخت کرتی ہے:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` اس سلسلے کو منتخب کرتا ہے جس میں پیش کردہ ٹرانزیکشنز شامل ہیں۔
-- `torii_url` پیئر پر پوائنٹس Torii HTTP API.
-- `[account].domain` کو CLI شارٹ کٹس اور ایڈریس سلیکٹر کوڈنگ کے ذریعہ استعمال کیا جاتا ہے۔ کینونیکل `AccountId` خود ڈومین لیس ہے۔
-- `[account].public_key` اور `[account].private_key` ٹرانزیکشنز پر دستخط کریں۔
+- `chain` وہ چین منتخب کرتا ہے جس سے جمع کرائی گئی ٹرانزیکشنز کا تعلق ہوتا ہے۔
+- `network_id_file` میں اس `genesis.expected_hash` فائل کا نام ہوتا ہے جسے Kagami دستخط شدہ جینیسس کے ساتھ لکھتا ہے۔ قدر کو خود فائل میں لکھنے کے لیے `network_id = "hash:..."` استعمال کریں۔ دونوں میں سے ٹھیک ایک سیٹ کریں۔ نیٹ ورک کی آئی ڈی جینیسس بلاک سے آتی ہے، اس لیے یہ ایسے دو نیٹ ورکس میں فرق کرتی ہے جن کی چین آئی ڈی ایک ہو۔
+- `torii_url` پیئر کے Torii HTTP API کی طرف اشارہ کرتا ہے۔
+- `[account].chain_discriminant`، [I105 اکاؤنٹ ایڈریسز](/ur/reference/i105.md) کا نیٹ ورک پریفکس منتخب کرتا ہے۔ عوامی SORA نیٹ ورک کے لیے اس کے بجائے `profile = "taira"` یا `profile = "minamoto"` لکھ سکتے ہیں۔
+- `[account].public_key` اور اس کی نجی کلید ٹرانزیکشنز پر دستخط کرتی ہیں۔ `private_key_file` اور `private_key` میں سے ٹھیک ایک سیٹ کریں۔ کلیدی فائل ایک عام فائل ہونی چاہیے جسے صرف اس کا مالک پڑھ سکے۔
 
-اکاؤنٹ پہلے ہی on-chain موجود ہونا چاہیے۔ ڈیفالٹ مقامی نیٹ ورک میں bundled genesis manifest یہ کام کرتا ہے۔
+نامعلوم کلیدیں رد کر دی جاتی ہیں۔ اکاؤنٹ آئی ڈی میں ڈومین نہیں ہوتا، اس لیے `[account]` میں `domain` فیلڈ نہیں ہے۔
 
-::: info کیس کی حساسیت
+اکاؤنٹ کا پہلے سے آن چین موجود ہونا لازم ہے۔ ڈیفالٹ مقامی نیٹ ورک میں یہ کام ساتھ شامل جینیسس مینی فیسٹ کرتا ہے۔
 
-Iroha نام کینونیکل تجزیہ کے بعد کیس حساس ہیں۔ مثال کے طور پر ، `wonderland.universal` ، `Wonderland.universal` ، اور `looking_glass.universal` الگ الگ ڈومین لٹریلز ہیں.
+::: info حروف کے بڑے اور چھوٹے ہونے کا فرق
+
+کینونیکل پارسنگ کے بعد Iroha کے ناموں میں حروف کے بڑے اور چھوٹے ہونے کا فرق اہم ہے۔ مثال کے طور پر `wonderland.universal`، `Wonderland.universal` اور `looking_glass.universal` الگ الگ ڈومین لٹرلز ہیں۔
 
 :::
 
-## بنیادی تصدیق {#basic-authentication}
+## بنیادی توثیقِ شناخت {#basic-authentication}
 
-اختیاری `[basic_auth]` سیکشن کلائنٹ کی درخواستوں میں ایک HTTP `Authorization` ہیڈر شامل کرتا ہے۔ Iroha نیٹ ورک نوڈ ان اسناد کو براہ راست تشریح نہیں کرتے ہیں۔ جب Torii Nginx جیسے ریورس پراکسی کے پیچھے ہوتا ہے تو ان کا استعمال کریں۔
+اختیاری `[basic_auth]` سیکشن کلائنٹ کی درخواستوں میں HTTP کا `Authorization` ہیڈر شامل کرتا ہے۔ Iroha پیئرز ان اسناد کو براہِ راست نہیں سمجھتے؛ انہیں اس وقت استعمال کریں جب Torii کسی ریورس پراکسی، جیسے Nginx، کے پیچھے ہو۔
 
 ```toml
 [basic_auth]
@@ -53,9 +63,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## لین دین کی ترتیبات {#transaction-settings}
+## ٹرانزیکشن کی سیٹنگز {#transaction-settings}
 
-لین دین کا رویہ `[transaction]` سیکشن کے ساتھ ترتیب دیا گیا ہے:
+ٹرانزیکشن کا طرزِ عمل `[transaction]` سیکشن سے کنفیگر ہوتا ہے:
 
 ```toml
 [transaction]
@@ -64,31 +74,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` ٹرانزیکشن کی زندگی ملی سیکنڈ میں ہے۔
-- `status_timeout_ms` کنٹرول کرتا ہے کہ کسٹمر ٹرانزیکشن کی حیثیت کے لئے کتنا انتظار کر رہا ہے۔
-- `nonce = true` کلائنٹ سے ایک nonce شامل کرنے کے لئے پوچھتا ہے تاکہ بار بار ٹرانزیکشنز مختلف hashes پیدا کرتے ہیں.
+- `time_to_live_ms` ٹرانزیکشن کی میعاد ہے، ملی سیکنڈز میں۔
+- `status_timeout_ms` طے کرتا ہے کہ کلائنٹ ٹرانزیکشن کے اسٹیٹس کا کتنی دیر انتظار کرتا ہے۔
+- `nonce = true` کلائنٹ کو نانس شامل کرنے کا کہتا ہے، تاکہ دہرائی گئی ٹرانزیکشنز کے ہیش مختلف ہوں۔
 
-## قطار کی ترتیبات کو مربوط کریں {#connect-queue-settings}
+دکھائی گئی قدریں ڈیفالٹ ہیں۔ `time_to_live_ms` کم از کم 1000 ہونا چاہیے، اور `status_timeout_ms`، `time_to_live_ms` سے زیادہ نہیں ہو سکتا۔
 
-موجودہ Iroha کلائنٹس مقامی قطار کی حالت کے لئے اختیاری `[connect]` سیکشن کا بھی استعمال کرسکتے ہیں:
+کنفیگریشن یہ نہیں بتاتی کہ ٹرانزیکشن فیس کون ادا کرتا ہے۔ CLI کے ساتھ ٹرانزیکشن جمع کرانے والی ہر کمانڈ پر ادا کنندہ چنیں، مثلاً `--fee-payer authority`۔
+
+## ماحولیاتی متغیرات سے قدریں بدلیں {#environment-overrides}
+
+SDK اور CLI یہ متغیرات پڑھتے ہیں۔ جو متغیر سیٹ ہو، وہ فائل کی قدر پر غالب رہتا ہے:
+
+| متغیر | فیلڈ |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect کی قطار کی سیٹنگز {#connect-queue-settings}
+
+`iroha` CLI قطار کی مقامی حالت کے لیے ایک اختیاری `[connect]` سیکشن بھی پڑھتا ہے:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-جب کام کے بہاؤ کو کلائنٹ کی طرف سے پائیدار قطار اسٹوریج کی ضرورت ہو تو اس کا استعمال کریں.
+CLI اس ڈائریکٹری کو [Iroha Connect](/ur/cookbook/wallet-connect.md) کی قطار کی تشخیصی معلومات دیکھنے اور ایکسپورٹ کرنے کے لیے استعمال کرتا ہے۔ ڈیفالٹ `~/.iroha/connect` ہے۔ یہ سیکشن CLI کا ہے: جو پروگرام یہی فائل Rust SDK سے لوڈ کرے، اسے پہلے یہ سیکشن ہٹانا ہوگا۔
 
-## ترتیب پیدا کرنا {#generating-configurations}
+## کنفیگریشنز بنائیں {#generating-configurations}
 
-disposable مقامی نیٹ ورکس کے لئے، Kagami ترجیح دیتے ہیں کیونکہ یہ میچنگ Iroha 3 configs لکھتا ہے، ابتداء، اسکرپٹس، اور ایک README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-CLI کے ساتھ پیدا ہونے والی `./localnet/client.toml` کا استعمال کریں:
+عارضی مقامی نیٹ ورکس کے لیے Kagami کو ترجیح دیں، کیونکہ یہ آپس میں مطابقت رکھنے والی Iroha 3 کنفیگریشنز، جینیسس، اسکرپٹس اور README لکھتا ہے:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+پیئرز کو `bash ./localnet/start.sh` سے شروع کریں، پھر CLI کے ساتھ تیار کردہ `./localnet/client.toml` استعمال کریں:
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+الگ الگ مشینوں کے نیٹ ورک کے لیے `kagami network create` آپریٹر اکاؤنٹ کی `client.toml` لکھتی ہے۔ [نیٹ ورک ڈیپلائمنٹ کی کلیدیں](/ur/guide/configure/keys-for-network-deployment.md) دیکھیں۔

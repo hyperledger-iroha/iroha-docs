@@ -1,258 +1,327 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Intégrer Kaigi dans une application JavaScript {#embed-kaigi-in-a-javascript-app}
+# Ajouter des appels Kaigi à une application {#add-kaigi-calls-to-an-application}
 
-Kaigi enregistre le cycle de vie d'une réunion sur Iroha tandis que le navigateur transporte l'audio et la vidéo via WebRTC. Le registre blockchain stocke l'appel, les mutations de la liste des participants, les métadonnées de signalisation chiffrées et le statut final ; ce n'est pas un relais média.
+Kaigi enregistre un appel sur Iroha : qui l’organise, qui y participe, combien de temps le service a duré et quand il s’est terminé. Utilisez-le pour contrôler qui peut rejoindre une réunion, pour prouver l’appartenance et pour déclarer l’utilisation. Le registre ne transporte jamais d’audio ni de vidéo.
 
-Ce tutoriel suit le [Iroha JavaScript démo](https://github.com/soramitsu/iroha-demo-javascript) actuel. La démonstration implémente un profil d'application de première version :
+Un appel a l’un des deux modes de confidentialité. Dans un appel `Transparent`, une signature suffit pour chaque action. Le mode `ZkRosterV1` exige aussi une preuve pour chaque action du cycle de vie et chaque enregistrement d’utilisation. La signature du portefeuille authentifie la transaction, et la preuve montre que le signataire connaît le secret associé à ce membre et à cet appel.
 
-- un hôte et un invité
-- `transparent` Kaigi mode de confidentialité
-- `authenticated` politique de la chambre
-- `RevealAfterJoin` comportement de l'identité du pair réseau
-- une offre chiffrée dans les métadonnées de l'appel et une réponse chiffrée dans les métadonnées de la transaction engagée
+Les signataires des transactions, les comptes d’origine des participants, les engagements de la liste des membres, le moment des actions, la durée et le gaz facturé restent visibles dans le registre. Ces preuves ne rendent pas anonyme la soumission des transactions, ne masquent ni l’appartenance ni les montants facturés, et n’attestent pas qu’un flux audio ou vidéo donné a existé.
 
-Le protocole Kaigi définit également `zk-roster-v1`, mais la démonstration actuelle ne génère ni ne soumet ce flux de preuve. Ne présentez pas un contrôle en mode privé à moins que votre passerelle n'implémente le contrat de preuve complet actuel.
+## Fonctionnement d’un appel {#how-a-call-works}
 
-## Prérequis {#prerequisites}
+<FlowScene name="kaigiCall">
 
-Vous avez besoin de :
+1. L’organisateur crée l’appel sur le registre.
+2. L’organisateur invite un participant.
+3. Le participant rejoint l’appel.
+4. L’organisateur déclare la durée écoulée de l’appel.
+5. Le participant quitte l’appel.
+6. L’organisateur met fin à l’appel.
 
-- Node.js 20 ou plus récent et une chaîne d'outils Rust
-- un point de terminaison Torii API capable de Kaigi
-- séparer les comptes hôte et invité financés
-- la clé de signature de chaque compte dans un portefeuille privilégié ou un pont d'application
-- autorisation de la caméra et du microphone dans les deux contextes de navigateur
+</FlowScene>
 
-La démo consomme `@iroha/iroha-js` via la dépendance sœur `file:../iroha/javascript/iroha_js`. Construisez le SDK à partir de la source Iroha avant d’installer la démo :
+| Étape | Qui signe | Instruction | Résultat |
+| --- | --- | --- | --- |
+| Créer | Organisateur | `CreateKaigi` | L’appel existe pendant 24 heures au plus |
+| Inviter | Organisateur | `JoinKaigi` qui désigne le participant | Une permission de rejoindre l’appel |
+| Rejoindre | Participant | `JoinKaigi` | Le participant est membre |
+| Déclarer l’utilisation | Organisateur | `RecordKaigiUsage` | La durée et le gaz s’ajoutent aux totaux |
+| Quitter | Participant | `LeaveKaigi` | Le participant n’est plus membre |
+| Retirer | Organisateur | `LeaveKaigi` qui désigne le participant | Le membre ou l’invitation est retiré |
+| Terminer | Organisateur | `EndKaigi` | L’appel est clos |
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+Une salle `Authenticated`, le mode par défaut, exige l’invitation. Dans une salle `Public`, tout le monde peut entrer, et un compte retiré reste banni jusqu’à ce que l’organisateur l’invite. Après 24 heures, n’importe quel compte enregistré peut mettre fin à l’appel.
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+L’organisateur doit être propriétaire du domaine de l’appel, ou détenir `CanModifyDomainMetadata` pour ce domaine.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+## Essayer un appel privé avec la CLI {#try-a-private-call-with-the-cli}
 
-Le propre SDK le paquet ne contient pas l'espace de travail Cargo requis par `npm run build:native`, alors reconstruis-le dans le Iroha copie de travail du code source après SDK changements. Le documenté SDK la source est épinglée à [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
-
-## Vérifiez le point de terminaison API {#check-the-endpoint}
-
-Pour le réseau de test public Taira, vérifiez d'abord que Torii est accessible :
+Sur un [réseau local](/fr/guide/tutorials/index.md#prepare-a-local-network) généré, les appels privés fonctionnent sans autre configuration, et le compte client de ce réseau peut organiser des appels dans `universal.universal`. Créez d’abord la configuration de client du participant et envoyez-lui des XOR. Une étape privée comporte une preuve à divulgation nulle de connaissance et coûte environ 20 XOR sur un réseau local ; 100 XOR suffisent donc pour un appel :
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Ces requêtes prouvent seulement que Torii et le document d'API qu'il annonce sont accessibles. Elles ne prouvent pas qu'un appel Kaigi précis existe ni que votre portefeuille peut soumettre des transactions.
+L’organisateur crée l’appel et invite le participant :
 
-Ne sondez pas `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}` ou `/v1/kaigi/relays/health` avec des requêtes `curl` non signées. Ces trois routes nécessitent une signature d'opérateur autorisée. Le flux d'événements de relais nécessite une signature de compte canonique liée au réseau exact.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-Dans la démonstration, ouvrez **Paramètres**, saisissez l'URL de Torii et laissez la découverte des endpoints charger l'UUID de la chaîne, le `NetworkId` exact et le préfixe réseau. Un pont d'écriture doit lier ces trois valeurs à l'endpoint sélectionné ; ne construisez jamais un `NetworkId` à partir de l'UUID de la chaîne ni du préfixe.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Modèle de routage et d'authentification {#route-and-authentication-model}
+Le participant rejoint puis quitte l’appel avec sa propre configuration de client et son propre fichier de secret :
 
-Les écritures Kaigi sont des instructions contenues dans des transactions ordinaires tarifées et signées. Soumettez-les via `POST /v1/pipeline/transactions` et attendez la preuve d'un bloc finalisé.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Les lectures de l'application sont :
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Route|Authentification|
-| ----------------------------------- | --------------------------------------- |
-| `/v1/kaigi/calls/{call_id}`         |publique|
-| `/v1/kaigi/calls/{call_id}/signals` |requête de compte canonique liée au réseau exact|
-| `/v1/kaigi/calls/{call_id}/events`  |requête de compte canonique liée au réseau exact|
+L’organisateur déclare l’utilisation et met fin à l’appel. La durée déclarée ne peut pas dépasser la durée écoulée de l’appel :
 
-Le JavaScript SDK expose ceux-ci en tant que `getKaigiCall` et `listKaigiCallSignals`. La liste de signaux utilise une pagination par curseur exact. Réutilisez le curseur retourné tel quel ; ne le remplacez pas par un décalage ou une continuation basée uniquement sur un horodatage.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Continuez à signer en dehors du rendu {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-Divisez l'intégration en trois limites :
+La CLI crée le fichier de secret à la première utilisation. Conservez-le : vous avez besoin du même secret pour quitter l’appel ou y mettre fin. `app kaigi show` affiche l’appel, et `app kaigi standing` affiche votre propre participation.
 
-|Frontière|Responsabilité|
-| ----------------- | -------------------------------------------------------------------- |
-|Rendu|formulaire de réunion, lien d'invitation, contrôles multimédias, WebRTC offres et réponses|
-|Pont privilégié|accès clé, estimation du prix des frais, construction des instructions, signature, attentes de finalité|
-| Torii             |enregistrement d'appel, lectures de signal engagées, soumission de transaction|
+Dans le dépôt Iroha, `scripts/kaigi_demo.sh` exécute un appel privé complet sur un réseau temporaire.
 
-Le pont côté rendu devrait accepter l'identité de point de terminaison API explicitement et garder le matériel de clé privée derrière la frontière. La surface de démonstration actuelle est équivalente à ce contrat réduit :
+## Préparer l’intégration {#prepare-the-integration}
+
+Le reste de cette page utilise le SDK JavaScript. Python, Swift, Kotlin, Java, C# et Rust disposent des mêmes fonctions de preuve et d’instruction. En Rust, partez du module `iroha::kaigi`. Dans les autres langages, partez de `KaigiPrivateCallsV1`, `KaigiBlindingV1` et `KaigiSessionCallsV1`.
+
+Utilisez le SDK JavaScript et l’addon natif issus de la même révision des sources que le nœud. [Compilez d’abord le paquet](/fr/guide/tutorials/javascript.md) avec son addon natif.
+
+`buildKaigiAuthorizationProofV1` et `buildKaigiUsageProofV1` nécessitent le module natif de Node. Le code de navigateur doit appeler un composant d’application local de confiance, responsable de la génération des preuves et de la signature. Le point d’entrée pour navigateur ne génère pas ces preuves.
+
+Un réseau qui accepte les appels privés possède deux clés de vérification : une pour les actions du cycle de vie et une pour l’utilisation. Le paramètre sur la chaîne `zk_validity_policy_v1` les désigne dans `proofs.kaigi_authorization_vk` et `proofs.kaigi_usage_vk`. Installez les deux clés dans le bloc de genèse. Elles ne font pas partie de la configuration du nœud.
+
+## Lire le contexte faisant autorité {#read-the-authoritative-context}
+
+Une preuve n’est valide que pour l’état exact de l’appel. Lisez cet état depuis Torii juste avant de créer la preuve :
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` est la forme textuelle `<domain>:<call-name>`, par exemple `universal.universal:standup`. La requête est signée, et la réponse ne porte que sur le compte qui la signe. La méthode renvoie `null` pour un appel inconnu.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Champ | Utilisation |
+| --- | --- |
+| `admission_granted` | Indique si l’appel permet à ce compte de le rejoindre |
+| `original_account_id` | Le `subjectId` de la preuve |
+| `sequence` | La `participationSequence` de la preuve |
+| `active_commitment_hex` | Votre engagement stocké, nécessaire pour quitter l’appel ou y mettre fin |
+| `roster_root_hex` | La `preRosterRoot` des preuves de fin d’appel et d’utilisation de l’organisateur |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` n’est présent que pour l’organisateur et les membres. Une personne qui rejoint l’appel pour la première fois trouve l’ID de compte de l’organisateur dans l’invitation.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Chaque action lie une partie différente de l’état :
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Action | État lié | Quand la preuve devient périmée |
+| --- | --- | --- |
+| `hostCreate` | Séquence zéro et racine de liste des membres vide `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | Un autre appel prend le nom |
+| `join` | La séquence du participant, sans engagement stocké | Votre propre participation change |
+| `leave` | La séquence et l’engagement stocké du participant | Votre propre participation change |
+| `hostEnd` | Séquence zéro, engagement stocké de l’organisateur et racine de la liste des membres | La racine de la liste des membres change |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+Un participant commence à la séquence un. Quitter l’appel consomme cette séquence, et le rejoindre de nouveau utilise la suivante. Le changement de clé d’un compte conserve le sujet et la séquence d’origine. Le compte successeur actif signe la transaction et passe son premier ID de compte dans `originalAccountId`.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Générer et attacher une preuve d’entrée dans l’appel {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+La fonction suivante construit l’instruction pour rejoindre l’appel. La couche portefeuille signe la transaction avec le paiement de ses frais, la soumet et attend la finalité.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Le résultat réel de la démonstration comporte également une preuve de bloc finalisée et tous les frais cités. Ne considérez pas un hash cryptographique de transaction seul comme un succès.
+`blinding` est le secret du membre. `generateKaigiBlindingV1()` en crée un. Conservez-le dans le stockage protégé du portefeuille, car le même secret est nécessaire pour quitter l’appel. La fonction de preuve efface le tableau qu’elle reçoit ; l’exemple lui passe donc une copie.
 
-## Contrat d'invitation {#invite-contract}
+L’engagement, le nullificateur et l’autorisation renvoyés sont des octets canoniques de scalaires Pasta. Les types enveloppants d’engagement ne contiennent que `commitment` ; ceux de nullificateur ne contiennent que `digest`. JSON représente chaque scalaire par un tableau d’exactement 32 octets. Conservez tous les bits et rejetez les valeurs non canoniques. Ne convertissez pas les scalaires produits au moyen du type `Hash` du registre, ne réduisez pas des octets arbitraires modulo le corps et n’ajoutez pas d’indices d’identité à ces types enveloppants.
 
-Utilisez un ID d'appel sous la forme exacte `domain.dataspace:meeting`. La démo génère des appels sous `kaigi.universal` et utilise un secret d'invitation cryptographiquement aléatoire de 24 octets encodé sous forme de 32 caractères base64url non remplis.
+## Compléter le cycle de vie {#complete-the-lifecycle}
 
-Une invitation canonique contient exactement un paramètre `call` et un paramètre `secret` :
+Les instructions privées `CreateKaigi`, `JoinKaigi`, `LeaveKaigi` et `EndKaigi` exigent chacune les quatre éléments au complet : engagement, nullificateur, racine de la liste des membres et preuve. Utilisez l’action correspondante dans `buildKaigiAuthorizationProofV1` et joignez les artefacts renvoyés au constructeur d’instruction correspondant :
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- La création utilise `privacyMode: { mode: "ZkRosterV1" }`.
+- Le départ exige aussi `activeCommitment`, les octets de `active_commitment_hex`.
+- La fin d’appel par l’organisateur exige aussi `hostCommitment`, les octets de l’`active_commitment_hex` de l’organisateur, et `preRosterRoot`. Signer une instruction de fin sans sa preuve ne suffit pas.
+
+Une invitation et un retrait effectués par l’organisateur ne comportent pas de preuve.
+
+Si l’appel a changé après la création de votre preuve, le réseau rejette la transaction et prélève tout de même ses frais. `kaigiStaleStateV1(error)` renvoie une valeur pour une preuve d’organisateur périmée : relisez le contexte et générez une nouvelle preuve. En cas de soumission incertaine, retrouvez la finalité de la transaction d’origine et l’état qui en résulte avant de décider si une autre action est nécessaire.
+
+`torii.streamKaigiCallEvents(callId)` signale `roster_updated`, `ended`, `relay_manifest_updated` et `usage_updated`. Utilisez ces événements pour actualiser votre vue de l’appel.
+
+## Enregistrer l’utilisation avec l’ouverture de l’organisateur {#record-usage-with-the-host-opening}
+
+L’utilisation privée exige une preuve distincte, issue du circuit d’utilisation. Elle lie la même ouverture stockée de l’organisateur au réseau, à l’appel, à l’organisateur d’origine, à la racine actuelle, à l’index de segment tenu par le registre, à la durée positive, au gaz facturé et à l’engagement d’utilisation. Lisez l’engagement stocké de l’organisateur et l’index du segment suivant dans l’état authentifié. Utilisez des valeurs `bigint` exactes pour la durée et le gaz facturé publics :
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Le mécanisme de secours intégré à l'application est exactement la même requête sur `#/kaigi`. Rejeter les paramètres dupliqués, inconnus, vides, rembourrés ou non canoniques. La démo fixe l'expiration de la réunion à 24 heures après `scheduledStartMs`.
+L’organisateur fournit l’ouverture protégée d’origine par `context.blinding` ; la fonction consomme et efface cette vue modifiable à chaque appel. Le générateur natif rejette une ouverture qui ne correspond pas à `context.hostCommitment` et vérifie la preuve complète avant de la renvoyer. Soumettez avec l’identité de signature active de l’organisateur et les mêmes métriques publiques. L’admission par le registre détermine si la racine actuelle, le segment, la politique de vérificateur et les règles de facturation permettent l’enregistrement.
 
-Le secret d'invitation décrypte les métadonnées de l'offre de l'hôte. C'est un secret porteur : ne le consignez pas, ne l'intégrez pas aux analyses et ne le stockez pas dans les métadonnées du registre blockchain. La paire de clés distincte X25519 de l'hôte décrypte les signaux de réponse des invités et doit rester locale à la session de l'hôte.
+L’utilisation déclarée est une statistique de l’organisateur. Elle ne déplace pas d’argent.
 
-## Cycle de vie de la réunion {#meeting-lifecycle}
+## Appels typés : clés multimédias et paiement {#typed-calls-media-keys-and-payment}
 
-### Hôte {#host}
+Un réseau peut adopter l’ajout `iroha.kaigi.sessions.v1` par une décision de gouvernance. Cet ajout n’est pas actif par défaut. Les appels créés après cette décision sont des appels typés. Pour un appel typé, `getKaigiCall` renvoie `instance_hex`. Un appel typé ajoute :
 
-1. Vérifiez que l'identité du portefeuille sélectionné correspond à la chaîne UUID, à l'exact `NetworkId` et au préfixe du point de terminaison API.
-2. Ouvrez les médias locaux et créez un `RTCPeerConnection`.
-3. Créez une offre SDP et attendez que la collecte ICE se termine.
-4. Générez le secret d'invitation et la paire de clés de signal de l'hôte Kaigi.
-5. Chiffrez l'offre avec le secret d'invitation.
-6. Citez et signez une transaction contenant `CreateKaigi` en mode transparent et authentifié.
-7. Attendez les preuves du bloc finalisé avant d'afficher l'invitation comme active.
+| Fonctionnalité | Ce qu’elle fait |
+| --- | --- |
+| Clé multimédia | Chaque membre enregistre le hash d’une clé distincte pour les données multimédias chiffrées |
+| Tarif | L’organisateur fixe un prix unique par minute, qui ne peut pas changer |
+| Dépôt | Un membre paie d’avance ; il ne peut pas perdre plus que cette somme |
+| Bon | Le membre signe le nombre de millisecondes de service reçues |
+| Réclamation | L’organisateur est payé pour la durée reconnue, dans la limite du temps passé dans l’appel |
+| Remboursement | Le reste du dépôt revient au membre |
+| Suppression | Un appel clos reste lisible pendant sept jours, puis tout le monde peut le supprimer |
 
-Maintenez la session hôte ouverte. Interrogez la route du signal avec la signature de requête canonique du compte hôte, déchiffrez la première réponse valide avec la clé de signal de l'hôte et appliquez-la avec `setRemoteDescription`. Transmettez `nextCursor` exactement lorsque d'autres pages sont disponibles.
+Un membre ouvre un dépôt avec exactement le tarif et l’instance que Torii indique, puis signe des bons pour ce dépôt :
 
-### Invité {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Analyser et valider l'invitation exacte.
-2. Récupérez l'enregistrement des appels publics et déchiffrez son offre avec le secret d'invitation.
-3. Rejeter une réunion terminée, expirée, non en direct ou non transparente.
-4. Ouvrez les médias locaux, appliquez l'offre, créez une réponse SDP, et terminez la collecte ICE.
-5. Chiffrez la réponse avec la clé publique Kaigi de l'hôte.
-6. Citez et signez une transaction contenant `JoinKaigi` plus les métadonnées de réponse canonique.
-7. Attendez la preuve du bloc finalisé avant de montrer que l'invité a rejoint.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Fin {#end}
-
-Seul l'hôte peut soumettre `EndKaigi`. Fermez la connexion avec le pair du réseau et les pistes médias, soumettez l'instruction signée et attendez la finalisation. Un transparent le participant peut utiliser `LeaveKaigi` ; un départ `zk-roster-v1` est hors chaîne dans le protocole de première version et l'instruction native rejette les artefacts de sortie privée.
-
-## Manuel WebRTC Repli {#manual-webrtc-fallback}
-
-La démo conserve un chemin de signalisation Avancé pour le développement local. Elle permet à l'hôte et à l'invité de copier les paquets d'offre et de réponse bruts WebRTC lorsque la signalisation automatique basée sur le grand livre est indisponible.
-
-Considérez ceci comme un mode différent. Il ne crée, ne rejoint ni ne termine un enregistrement Kaigi, ne fournit pas de finalité de transaction, et ne doit pas être présenté comme équivalent au flux sur la chaîne.
-
-## Tester l'intégration {#test-the-integration}
-
-Exécuter les suites de démonstration actuellement focalisées :
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Les tests couvrent le profil transparent actuel, l'analyse stricte des invitations, le signalement chiffré, la persistance locale des sessions et le repli manuel. Un test de média réel nécessite encore deux portefeuilles financés et deux fenêtres ou appareils ; Les tests simulés WebRTC et de rendu ne prouvent pas la caméra, le microphone, la traversée NAT, l'authentification de la demande canonique ou la finalité de la transaction en direct.
+Affichez le tarif à la personne avant de soumettre le dépôt. `call.tariff` est absent tant que l’organisateur n’a pas fixé de prix. `cumulativeMs` est la durée totale de service depuis le dépôt ; chaque nouveau bon remplace donc le précédent. Envoyez le bon à l’organisateur ; celui-ci le soumet avec `buildClaimKaigiUsageInstruction`.
 
-Pour la matrice complète des points de terminaison API et le cycle de vie CLI, voir [Torii API points de terminaison : Kaigi sessions](/fr/reference/torii-endpoints.md#kaigi-sessions).
+## Transporter l’audio et la vidéo {#carry-audio-and-video}
+
+Votre application fournit le codec audio et vidéo. La connexion multimédia chiffrée dépend du SDK :
+
+- Le SDK Rust en dispose. `iroha::kaigi::live::KaigiLive` suit les membres d’un appel typé, crée et remplace les clés, et chiffre chaque trame. Avec la fonctionnalité `kaigi-soranet`, les données multimédias transitent par un relais SoraNet jusqu’à un hub du crate `iroha_kaigi_route`. Le hub ne détient jamais de clé multimédia.
+- Les autres SDK n’en disposent pas. Ils créent les instructions et les preuves destinées au registre, et votre application fournit la connexion multimédia et la signalisation.
+
+L’échange de clés utilise X25519, qui ne protège pas contre un futur ordinateur quantique.
+
+Le registre des relais (`RegisterKaigiRelay`, `SetKaigiRelayManifest` et `ReportKaigiRelayHealth`) consigne les opérateurs de relais et les routes de trois à huit relais. Le SDK n’envoie pas de données multimédias par une telle route.
+
+## Limites et qualification pour le déploiement {#limits-and-deployment-qualification}
+
+Sur un réseau sans l’ajout des appels typés, un appel a ces limites :
+
+| Ressource | Maximum |
+| --- | --- |
+| Participants simultanés | `4096` |
+| Sujets privés conservés | `4096` |
+| Nullificateurs d’action | `8194` |
+| Engagements d’utilisation | `4096` |
+| Enregistrement encodé | `1 MiB` |
+| Durée de vie | 24 heures |
+
+L’enregistrement encodé doit aussi respecter la limite de métadonnées configurée. L’admission réserve de l’espace et des nullificateurs pour chaque départ encore à venir et pour la fin d’appel par l’organisateur. L’historique conservé n’est pas évincé pour permettre d’autres actions. Le nom d’un tel appel ne peut plus jamais être réutilisé.
+
+Un appel typé admet aussi 4 096 membres à la fois et dure au plus 24 heures. Il ne tient pas de liste de nullificateurs et conserve jusqu’à 65 536 entrées d’appartenance.
+
+Chaque circuit possède exactement une colonne d’entrées publiques :
+
+| Circuit | Schéma | Taille du domaine | Lignes |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Les nœuds comparent chaque ligne publique au contexte faisant autorité et appliquent la politique de vérificateur fixée par la gouvernance.
+
+Les appels Kaigi privés ne sont pas qualifiés pour la production. Les preuves nécessitent encore un audit cryptographique indépendant, et le cycle de vie complet doit être exécuté dans un déploiement à quatre validateurs.

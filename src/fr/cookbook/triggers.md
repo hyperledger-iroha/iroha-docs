@@ -1,124 +1,141 @@
 ---
 translation_locale: fr
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Déclencheurs {#triggers}
 
 ## Résultat {#outcome}
 
-Enregistrez un déclencheur à appel fini sur Taira, exécutez-le une fois, attendez la finalité appliquée, et confirmez son achèvement réussi à partir de l'historique des blocs validés.
+Stockez un petit programme dans le registre et exécutez-le plus tard. Vous enregistrerez un déclencheur qui peut s’exécuter trois fois, l’exécuterez une fois, attendrez la finalité Applied et confirmerez son achèvement réussi à partir de l’historique des blocs finalisés.
 
 ## Prérequis {#prerequisites}
 
-- Un signataire cryptographique financé, `taira.client.toml`, `taira.tx-metadata.json` et `TAIRA_ACCOUNT_ID` de [Connectez-vous à Taira](./connect-to-taira.md).
-- Taira autorisation d'enregistrer un déclencheur pour `TAIRA_ACCOUNT_ID` et d'exécuter le déclencheur résultant. Les jetons pertinents sont `CanRegisterTrigger` soumis à `authority` et `CanExecuteTrigger` soumis à `trigger`.
-- Si ces subventions ne sont pas disponibles, utilisez un réseau local généré et son client administrateur. Le principal d'autorisation du déclencheur a également besoin de toutes les autorisations requises par les instructions que le déclencheur exécutera.
+- Un réseau local généré avec [Lancer Iroha](/fr/get-started/launch-iroha.md), son `./localnet/client.toml` et la CLI `iroha` actuelle.
+- La clé d’opérateur du réseau, pour l’historique d’achèvement. Le réseau généré la stocke dans `./localnet/runtime/operator-signer.key`.
+
+Un compte peut enregistrer, exécuter et supprimer ses propres déclencheurs sans permission particulière. Pour exécuter la recette sur Taira, utilisez `taira.client.toml` et lisez l’achèvement comme décrit à l’étape 3.
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## Étapes {#steps}
 
-### 1. Enregistrer un déclencheur basé sur une instruction {#_1-register-an-instruction-backed-trigger}
+### 1. Enregistrer un déclencheur fondé sur une instruction {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` accepte un tableau JSON d'instructions. Une instruction `Log` maintient cet exemple centré sur l'autorisation de déclenchement plutôt que sur les permissions d'un deuxième objet de registre blockchain.
+Un déclencheur comporte une action, un filtre qui indique quand il s’exécute, un nombre de répétitions et une autorité. `--emit-instructions` affiche les instructions d’une commande au lieu de les soumettre ; vous pouvez donc utiliser n’importe quelle écriture de la CLI comme action. Un message de journal garde cet exemple court :
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Le déclencheur peut s'exécuter au maximum trois fois. Son principal d'autorisation déclaré, et non l'appelant qui se trouve à l'exécuter, autorise les instructions à l'intérieur de l'action.
+`--filter execute` crée un déclencheur qui ne s’exécute que lorsque quelqu’un l’appelle. Les autres filtres sont `time`, pour une heure de début et une période facultative, et `data`, pour les événements du registre comme la modification d’un compte ou d’un actif.
 
-### 2. Inspecter la déclaration avant l'exécution {#_2-inspect-the-declaration-before-execution}
+L’autorité du déclencheur autorise les instructions contenues dans l’action. Il s’agit du signataire, sauf si vous passez `--authority`.
+
+### 2. Examiner la déclaration avant l’exécution {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Confirmez le principal d'autorisation I105, le filtre d'exécution, les répétitions restantes et l'instruction unique `Log` avant de dépenser un autre frais.
+Confirmez l’autorité, le filtre d’exécution, les répétitions restantes et l’unique instruction de journalisation avant de dépenser d’autres frais.
 
-### 3. Exécutez et attendez que les deux couches soient terminées {#_3-execute-and-wait-for-both-layers}
+### 3. Exécuter et attendre la fin des deux couches {#_3-execute-and-wait-for-both-layers}
 
-La transaction d'exécution et l'action de déclenchement ont des preuves distinctes. `--wait` attend la finalité de la transaction appliquée ; `--trace` rapporte également les diagnostics de fin d'exécution du logiciel.
+La transaction et l’action du déclencheur ont des résultats distincts. `--wait` attend que la transaction soit Applied. `--trace` lit en plus l’achèvement du déclencheur dans l’historique des blocs, ce qui nécessite la clé d’opérateur :
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust les clients construisent les mêmes deux instructions typées. Ici `authority` est un `AccountId` et `client` signe en tant que ce compte :
+Sur un réseau dont vous n’êtes pas opérateur, omettez la clé et `--trace`. Lancez cette commande dans un second terminal avant d’exécuter le déclencheur :
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Les clients Rust construisent les deux mêmes instructions typées. Ici, `client` est un `iroha::blocking::Client` qui signe en tant que l’`AccountId` contenu dans `authority` :
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## Vérifier {#verify}
 
-Analysez l'historique des blocs validés pour l'achèvement et examinez le nombre de répétitions décrémenté :
+Lisez l’achèvement dans l’historique des blocs finalisés et examinez le nombre de répétitions décrémenté :
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Au moins une réalisation doit signaler le succès. Le déclencheur doit rester actif avec deux exécutions restantes. Une soumission réussie sans une réalisation réussie du déclencheur ne constitue pas une vérification suffisante.
+Au moins un achèvement doit signaler une réussite. Le déclencheur doit rester actif avec deux exécutions restantes. Une soumission réussie sans achèvement réussi du déclencheur ne constitue pas une vérification suffisante.
+
+Supprimez le déclencheur lorsque vous avez terminé :
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## Dépannage {#troubleshooting}
 
-- Inscription rejetée car non autorisée signifie que le signataire cryptographique ne dispose pas de `CanRegisterTrigger` pour le principal d'autorisation déclaré. L'exécution nécessite le jeton `CanExecuteTrigger` à portée séparée.
-- Une transaction peut atteindre Appliqué tandis que l'action du déclencheur signale un échec. Lisez le résultat de l'exécution et l'erreur ; puis vérifiez les autorisations du principal de l'autorisation du déclencheur pour chaque instruction intégrée.
-- `trigger not found` peut signifier que la transaction d'enregistrement a été rejetée ou qu'une configuration différente Torii/chaîne a été utilisée pour l'exécution.
-- Lorsque les répétitions atteignent zéro, émettre plus de répétitions constitue une autre écriture privilégiée. Ne changez pas silencieusement cette recette en un déclencheur indéfini.
-- Pour le nettoyage, `ledger trigger unregister --id "$TRIGGER_ID"` nécessite `CanUnregisterTrigger` pour ce déclencheur ainsi qu'une sélection explicite des frais.
+- `Can't register trigger owned by another account` signifie que `--authority` désigne un compte autre que le signataire. Cela exige `CanRegisterTrigger` pour le compte désigné. Un autre compte a besoin de `CanExecuteTrigger` pour exécuter votre déclencheur et de `CanUnregisterTrigger` pour le supprimer.
+- Une transaction peut atteindre Applied alors que l’action du déclencheur signale un échec. Lisez le résultat et l’erreur de l’achèvement, puis vérifiez que l’autorité du déclencheur possède les permissions nécessaires à chaque instruction intégrée.
+- Un déclencheur introuvable signifie que l’enregistrement a été rejeté ou que vous utilisez un autre réseau.
+- Une erreur sur l’autorité de l’opérateur signifie que le fichier de clé est absent, que son chemin n’est pas absolu ou que le nœud n’accepte pas la clé.
+- Lorsque le nombre de répétitions atteint zéro, le réseau supprime le déclencheur. Ajoutez-en avant ce moment avec `trigger mint --id "$TRIGGER_ID" --repetitions 3`, ou enregistrez de nouveau le déclencheur.
 
-## Source et documents connexes {#source-and-related-docs}
+## Sources et documentation connexe {#source-and-related-docs}
 
-- [Tests d'intégration de déclenchement à la demande sur le commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Tests d'intégration des événements et des déclencheurs au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)
-- [Déclencher l'exécution de l'instruction au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [Tests d’intégration des déclencheurs à la demande au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [Tests d’intégration des événements et des déclencheurs au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [Exécution des instructions de déclencheur au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [Déclencheurs](/fr/blockchain/triggers.md)
 - [Exemples de déclencheurs](/fr/blockchain/trigger-examples.md)
 - [Événements](./stream-events.md)

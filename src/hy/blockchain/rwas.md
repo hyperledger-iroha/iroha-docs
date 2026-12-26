@@ -1,88 +1,99 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # Իրական աշխարհի ակտիվներ {#real-world-assets}
 
-Real-world assets (RWAs) մոդել off-chain ակտիվներ, որոնց սեփականությունը կամ վերահսկողությունը հետեւվում է շղթայի վրա: Iroha -ում RWA գրանցված գրքի խմբաքանակն է ստեղծված նույնականացմամբ, սեփականատիրոջ հաշիվով, քանակությամբ, բիզնեսի մետադատայով, ծագմամբ եւ ընտրանքային կյանքի ցիկլի վերահսկողությամբ:
+Իրական աշխարհի ակտիվները (RWA) մոդելավորում են արտաշղթայական ակտիվներ, որոնց սեփականությունը կամ վերահսկումը հաշվառվում է շղթայում։ Iroha-ում RWA-ն մատյանում գրանցված լոտ է՝ գեներացված նույնացուցիչով, սեփականատեր հաշվով, քանակով, գործարար մետատվյալներով, ծագման տվյալներով և կենսացիկլի ոչ պարտադիր վերահսկմամբ։
 
-RWAs տարբերվում են թվային ակտիվների բալանսներից.
+::: warning
 
-- թվային ակտիվը հաշվառման կողմից պահվող ֆունգիբալ մնացորդ է
-- NFT - մեկ սեփականատեր ունեցող յուրահատուկ ցանցային գրանցում:
-- RWA բլոկը կարող է կրել բիզնեսի մետադատա, քանակություն, պահեստներ, սառեցումներ, փոխհատուցման վիճակ, ծագում եւ վերահսկողության քաղաքականություն
+Լռելյայն կատարիչը մերժում է RWA բոլոր հրահանգները, այդ թվում՝ գենեզիսի բլոկում։ Այն օգտագործող ցանցում կարող եք կարդալ RWA տվյալներ, բայց հարցումները ոչինչ չեն վերադարձնում, քանի որ ոչ ոք չի կարող լոտ գրանցել։ RWA-ներ օգտագործելու համար ցանցը պետք է տեղադրի `RwaInstructionBox` ընդունող [կատարիչ](/hy/blockchain/permissions.md#runtime-validators)։ Այս էջի մնացած մասը նկարագրում է, թե ինչ են անում հրահանգներն այդպիսի ցանցում։
 
-Օգտագործեք RWAs այն դեպքում, երբ գլխավոր գրքում պետք է ներկայացվի միայն ֆունգիբալ մնացորդայինության փոխարեն որոշակի ոչ շղթայական խմբաքանակ:
+:::
 
-## RWA խմբաքանակ {#rwa-lot}
+Լռելյայն կատարիչով ցանցում արտաշղթայական ակտիվը ներկայացնելու համար բաժանելի քանակության դեպքում օգտագործեք [թվային ակտիվ](/hy/blockchain/assets.md), մեկ առարկայի դեպքում՝ [NFT](/hy/blockchain/nfts.md), իսկ պարտքի դեպքում՝ [պարտատոմս](/hy/blockchain/financial-instruments.md#bonds)։
 
-RWA խմբաքանակը պարունակում է:
+RWA-ները տարբերվում են թվային ակտիվների մնացորդներից՝
 
-- `id`: ստեղծված կանոնիկ RWA նույնականացողը, որը ցուցադրվում է որպես `<hash>$<domain>`:
-- `owned_by`: հաշիվը, որը ներկայումս պատկանում է խմբաքանակին:
-- `quantity`: խմբաքանակի կողմից ներկայացված մնացած քանակը
-- `spec`: քանակության առանձնահատկություն, օրինակ՝ տասնամյակային մասշտաբով
-- `primary_reference`: առանց շղթայի հիմնական ստուգումը, վկայագիրը, հաշիվը կամ գրանցման հղումը
-- `status`: ընտրանքային բիզնեսի կարգավիճակի տեքստ
-- `metadata`: կոմպակտ JSON դաշտեր, որոնք օգտագործվում են բիզնեսի համատեքստում եւ ինդեքսավորման համար
-- `parents`: աղբյուրային խմբաքանակներ, որոնք օգտագործվել են այս խմբաքանակի արդյունահանման համար
-- `controls`: վերահսկողության հաշիվներ, վերահսկողի դերակատարություն եւ վերահսկիչի գործողությունները
-- `is_frozen` եւ `held_quantity`: կյանքի ցիկլային վիճակ, որը ուժի մեջ է մտնում վազման ժամանակով
+- թվային ակտիվը հաշվում պահվող փոխարինելի մնացորդ է
+- NFT-ն շղթայում պահվող եզակի գրառում է՝ մեկ սեփականատիրոջով
+- RWA-ն լոտ է, որը կարող է պարունակել գործարար մետատվյալներ, քանակ, պահումներ, սառեցումներ, մարման վիճակ, ծագման տվյալներ և վերահսկիչների քաղաքականություն
 
-Պահպանեք շղթայի վրա գտնվող օգտակար բեռը համապարփակ: Խնայեք մեծ իրավական փաստաթղթեր, ստուգման զեկույցներ եւ աուդիտային փաթեթները WSV-ի սահմաններից դուրս, այնուհետեւ տեղադրեք մետադատա URI, SoraFS ուղին կամ հստակ հղում RWA- ի մեջ:
+RWA-ներն օգտագործեք, երբ մատյանը պետք է ներկայացնի կոնկրետ արտաշղթայական լոտ, այլ ոչ թե միայն փոխարինելի մնացորդ։
 
-## Հայտարարիչներ {#identifiers}
+## RWA լոտ {#rwa-lot}
 
-`RegisterRwa` չի ընդունում զանգահարողի կողմից ընտրված `id` դաշտը եւ չի ընդունում `owner` դաշտը: Գործարքի լիազոր հաշիվը դառնում է սկզբնական `owned_by` հաշիվը, իսկ վազման ժամանակը առաջացնում է նպատակային տիրույթում գտնվող `RwaId` դոմենը:
+RWA լոտը պարունակում է՝
 
-RWA ID տեքստային ձեւը հետեւյալն է.
+- `id`՝ RWA-ի գեներացված կանոնիկ նույնացուցիչը, որը ցուցադրվում է որպես `<hash>$<domain>`
+- `owned_by`՝ հաշիվը, որը ներկայումս տիրապետում է լոտին
+- `quantity`՝ լոտով ներկայացված և դեռ շրջանառության մեջ գտնվող քանակը
+- `spec`՝ քանակի բնութագիրը, օրինակ՝ տասնորդական նիշերի քանակը
+- `primary_reference`՝ արտաշղթայական հիմնական անդորրագիրը, հավաստագիրը, հաշիվ-ապրանքագիրը կամ ռեեստրի հղումը
+- `status`՝ գործարար կարգավիճակի ոչ պարտադիր տեքստ
+- `metadata`՝ JSON-ի կարճ դաշտեր գործարար համատեքստի և ինդեքսավորման համար
+- `parents`՝ սկզբնաղբյուր լոտերը, որոնցից ստացվել է այս լոտը
+- `controls`՝ վերահսկիչ հաշիվները, վերահսկիչ դերերը և վերահսկիչի միացված գործողությունները
+- `is_frozen` և `held_quantity`՝ կենսացիկլի վիճակը, որը կիրառում է կատարման միջավայրը
+
+Շղթայում պահվող բովանդակությունը կարճ պահեք։ Մեծ իրավական փաստաթղթերը, զննման հաշվետվությունները և աուդիտի փաթեթները պահեք WSV-ից դուրս, ապա RWA-ի մետատվյալներում գրեք դայջեստ, URI, SoraFS ուղի կամ մանիֆեստի հղում։
+
+## Նույնացուցիչներ {#identifiers}
+
+`RegisterRwa`-ն չի ընդունում կանչողի ընտրած `id`, ինչպես նաև չի ընդունում `owner` դաշտ։ Գործարքի լիազորող հաշիվը դառնում է սկզբնական `owned_by` հաշիվը, իսկ կատարման միջավայրը գեներացնում է `RwaId`-ն նպատակային դոմենում։
+
+RWA-ի ID-ի տեքստային ձևը հետևյալն է՝
 
 ```text
 <generated-hash>$<domain>
 ```
 
-Օրինակ.
+Օրինակ՝
 
 ```text
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-Դիմումները պետք է պահեն իրենց բիզնեսի նույնականացողը `primary_reference` կամ `metadata` հասցեներում, այնուհետեւ հայտնաբերեն `RwaId`-ը, որը ստեղծվել է `RwaEvent::Created`, `FindRwas`, `/v1/rwas` կամ գործարքի commit հետո սահմանված հետազոտողի երթուղինից:
+Հավելվածներն իրենց գործարար նույնացուցիչը պետք է պահեն `primary_reference`-ում կամ `metadata`-ում, ապա գործարքի ամրագրումից հետո գեներացված `RwaId`-ն գտնեն `RwaEvent::Created`-ից, `FindRwas`-ից, `/v1/rwas`-ից կամ էքսփլորերի երթուղիների հավաքածուից։
 
-## Կյանքի ցիկլ {#lifecycle}
+## Կենսացիկլ {#lifecycle}
 
-Սովորական RWA աշխատանքային հոսքերը ներառում են:
+RWA-ի տարածված գործընթացներն են՝
 
-|Օպերացիա |Իրականացված վարքագիծ |
+| Գործողություն | Վարքագիծ |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |Ստեղծեք ID ստեղծված բողոքը տիրույթում, գործարքի լիազոր հաշիվը դառնում է `owned_by`: |
-|`TransferRwa` |Տեղափոխեք քանակությունը մեկ այլ հաշիվ: Ամբողջական փոխանցումը կարող է փոխել `owned_by`. Կիսական փոխանցում ստեղծում է առանձին երեխա խմբաքանակ, որը ստեղծվում է ID. |
-|`HoldRwa` |Պահեստային քանակություն: Պահանջվում է կոնֆիգուրացված վերահսկողություն եւ `hold_enabled`. |
-|`ReleaseRwa` |Հեռացրեք պահված քանակությունը: Պահանջվում է կոնֆիգուրացված վերահսկիչ եւ `hold_enabled`. |
-|`FreezeRwa` |Բլոկ սովորական սեփականատիրոջ գործողությունները. պահանջում է կոնֆիգուրացված վերահսկողություն եւ `freeze_enabled`. |
-|`UnfreezeRwa` |Վերականգնել սովորական սեփականատերերի գործողությունները: Պահանջվում է կոնֆիգուրացված վերահսկողություն եւ `freeze_enabled`. |
-|`RedeemRwa` |Հաշվարկից մշտապես հանել քանակությունը: Գնորդը կամ վերահսկիչը կարող է այն ներկայացնել, երբ `redeem_enabled` ճիշտ է: |
-|`MergeRwas` |Միացրեք նույն տիրույթով ծնողական խմբերի քանակները եւ կազմեք արտադրված երեխայի խմբի: |
-|`ForceTransferRwa` |Փոխեք քանակությունը վերահսկողության հոսքի միջոցով: Պահանջվում է կոնֆիգուրացված վերահսկողություն եւ `force_transfer_enabled`. |
-|`SetRwaControls` |Փոխանակեք խմբաքանակի վերահսկողության քաղաքականությունը: Պահանջում է սեփականատեր կամ վերահսկող: |
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |Թարմացնում է խմբաքանակի մետատվյալները։ Պահանջվում է սեփականատեր կամ վերահսկիչ, իսկ սառեցված խմբաքանակների համար՝ վերահսկիչ։ |
+| `RegisterRwa` | Դոմենում ստեղծում է գեներացված ID-ով լոտ. գործարքի լիազորող հաշիվը դառնում է `owned_by`։ |
+| `TransferRwa` | Քանակը տեղափոխում է մեկ այլ հաշիվ։ Լրիվ փոխանցումը կարող է փոխել `owned_by`-ը։ Մասնակի փոխանցումն ստեղծում է առանձին զավակ լոտ՝ գեներացված ID-ով։ |
+| `HoldRwa` | Քանակը վերցնում է պահման տակ։ Պահանջում է կազմաձևված վերահսկիչ և `hold_enabled`։ |
+| `ReleaseRwa` | Քանակը հանում է պահման տակից։ Պահանջում է կազմաձևված վերահսկիչ և `hold_enabled`։ |
+| `FreezeRwa` | Արգելափակում է սեփականատիրոջ սովորական գործողությունները։ Պահանջում է կազմաձևված վերահսկիչ և `freeze_enabled`։ |
+| `UnfreezeRwa` | Նորից միացնում է սեփականատիրոջ սովորական գործողությունները։ Պահանջում է կազմաձևված վերահսկիչ և `freeze_enabled`։ |
+| `RedeemRwa` | Քանակը վերջնականապես հանում է շրջանառությունից։ Սեփականատերը կամ վերահսկիչը կարող է ուղարկել այն, երբ `redeem_enabled`-ը ճշմարիտ է։ |
+| `MergeRwas` | Միավորում է նույն դոմենն ու բնութագիրն ունեցող ծնող լոտերի քանակությունները գեներացված զավակ լոտում։ Զավակը վերահսկման կարգավորումներ չունի։ |
+| `ForceTransferRwa` | Քանակը տեղափոխում է վերահսկիչի գործընթացով։ Պահանջում է կազմաձևված վերահսկիչ և `force_transfer_enabled`։ |
+| `SetRwaControls` | Փոխարինում է լոտի վերահսկման քաղաքականությունը։ Պահանջում է սեփականատեր կամ վերահսկիչ։ |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Թարմացնում է լոտի մետատվյալները։ Պահանջում է սեփականատեր կամ վերահսկիչ. սառեցված լոտերի համար պահանջվում է վերահսկիչ։ |
 
-Գործող կոդում չկա `UnregisterRwa` հրահանգ: Հեռացրեք `RedeemRwa`-ի հետ շղթայից դուրս գտնվող խմբաքանակը, երբ ներկայացված քանակությունը մատակարարվում է, սպառվում է, կարգավորվում կամ այլ կերպ հեռացվել է շրջանառությունից:
+Պահման տակ գտնվող քանակությունը չի կարող փոխանցվել, միավորվել, մարվել կամ հարկադիր փոխանցվել։ Քանի դեռ լոտը սառեցված է, այն կարող է փոխանցել, միավորել կամ մարել միայն վերահսկիչը։
 
-## Մետադատա եւ վերահսկողություն {#metadata-and-controls}
+`UnregisterRwa` հրահանգ չկա։ Արտաշղթայական լոտը շրջանառությունից հանեք `RedeemRwa`-ով, երբ ներկայացված քանակությունն առաքվել է, սպառվել, վերջնահաշվարկվել կամ այլ կերպ դուրս է եկել շրջանառությունից։
 
-Օգտագործեք մետադատա տվյալներ համապարփակ փաստերի համար, որոնք կօգնեն դիմումներին պարզել եւ հաստատել խմբաքանակը.
+## Մետատվյալներ և վերահսկում {#metadata-and-controls}
 
-- ակտիվների դասի, թողնողի, պահապանի կամ գրանցման հղում
-- պահեստ, գանձարան, ISIN, հաշիվ կամ վկայակոչի նույնականացումներ
-- վավերագրերի եւ իրավական փաստաթղթերի բովանդակության հեշեր
-- SoraFS ավելի մեծ ապացույցների փաթեթների համար ուղիներ կամ մատնանշված հղումներ
-- ժամկետի, իրավասության կամ համապատասխանության նշանները, որոնք օգտագործվում են արտագաղթային ծառայությունների կողմից:
+Մետատվյալներն օգտագործեք կարճ փաստերի համար, որոնք հավելվածներին օգնում են նույնականացնել և ստուգել լոտը՝
 
-իրականացված `RwaControlPolicy` պարունակում է հետեւյալ դաշտերը.
+- ակտիվի դասը, թողարկողը, պահառուն կամ ռեեստրի հղումը
+- պահեստի, պահոցի, ISIN-ի, հաշիվ-ապրանքագրի կամ հավաստագրի նույնացուցիչները
+- հավաստումների և իրավական փաստաթղթերի բովանդակության հեշերը
+- SoraFS ուղիները կամ մանիֆեստների հղումները վկայությունների ավելի մեծ փաթեթների համար
+- մարման ժամկետի, իրավասության կամ համապատասխանության պիտակները, որոնք օգտագործում են արտաշղթայական ծառայությունները
+
+`RwaControlPolicy`-ն ունի հետևյալ դաշտերը՝
 
 ```json
 {
@@ -95,45 +106,67 @@ RWA ID տեքստային ձեւը հետեւյալն է.
 }
 ```
 
-Կառավարիչների հաշիվներն ու դերերը կարող են կատարել միայն համապատասխան բուլյան դրոշներով հնարավորություն տրված գործողությունները: Ներկայիս վերահսկողության օգնական բեռը պարունակում է կառավարիչի ինքնությունը եւ գործառույթի դրոշները: Տրանսֆերի թույլատրելի ցուցակները եւ տեղադրված `transfers` կանոնները դուրս են այս օգնական բեռնից.
+Վերահսկիչ հաշիվներն ու դերերը կարող են կատարել միայն այն գործողությունները, որոնք միացված են համապատասխան բուլյան դրոշակներով։ Քաղաքականությունը փոխանցումների թույլատրելի հասցեների ցանկ չունի։
 
-## Հարցումներ, իրադարձություններ եւ APIs {#queries-events-and-apis}
+## Հարցումներ, իրադարձություններ և API-ներ {#queries-events-and-apis}
 
-Օգտագործել [`FindRwas`](/hy/reference/queries.md#assets-nfts-and-rwas) գրանցված ցուցակ RWA Հավելվածները, որոնք կարիք ունեն կենդանի թարմացումների, կարող են բաժանորդագրվել [`Rwa` տվյալների իրադարձություններ](/hy/blockchain/filters.md#data-event-filters) ստեղծված, սեփականատեր փոխված, բաժանված, միավորված, վաճառում, սառեցված, չսառեցված պահված, թողարկված, ուժային փոխանցում, վերահսկողության փոփոխություն եւ մետադատա:
+Գրանցված RWA լոտերը թվարկելու համար օգտագործեք [`FindRwas`](/hy/reference/queries.md#assets-nfts-and-rwas)-ը։ Հավելվածները, որոնց անհրաժեշտ են իրական ժամանակի թարմացումներ, կարող են բաժանորդագրվել [`Rwa` տվյալների իրադարձություններին](/hy/blockchain/filters.md#data-event-filters)՝ ստեղծում, սեփականատիրոջ փոփոխություն, բաժանում, միավորում, մարում, սառեցում, ապասառեցում, պահում, պահման հանում, հարկադիր փոխանցում, վերահսկման կարգավորումների փոփոխություն և մետատվյալների իրադարձություններ։
 
-Torii-ն տրամադրում է շղթայի վիճակի `/v1/rwas` և `/v1/rwas/query` route-երը, ինչպես նաև `/v1/explorer/rwas` և `/v1/explorer/rwas/{rwa_id}` explorer route-երը, երբ այդ route family-ն միացված է։ Գեներացված client-ները պետք է նախընտրեն կենդանի [`/openapi.json`](/hy/reference/torii-endpoints.md#common-endpoints) փաստաթուղթը՝ հանգույցի տրամադրած պատասխանի ճշգրիտ կառուցվածքի համար։
+Torii-ն տրամադրում է շղթայի վիճակի երթուղիներ, օրինակ՝ `/v1/rwas` և `/v1/rwas/query`, ինչպես նաև էքսփլորերի երթուղիներ, օրինակ՝ `/v1/explorer/rwas` և `/v1/explorer/rwas/{rwa_id}`, երբ երթուղիների այդ ընտանիքը միացված է։ Հանգույցի տրամադրած պատասխանի ճշգրիտ կառուցվածքի համար գեներացված կլիենտները պետք է նախընտրեն գործող [`/openapi.json`](/hy/reference/torii-endpoints.md#common-endpoints) փաստաթուղթը։
 
-### Փորձեք այն Taira {#try-it-on-taira}
+### Փորձարկում Taira-ում {#try-it-on-taira}
 
-Ստուգեք, թե արդյոք հանրային Taira ներկայումս գրանցել է RWA խմբաքանակները.
+Ստուգեք՝ արդյոք հանրային Taira-ում ներկայումս կան գրանցված RWA լոտեր՝
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-Ցուցադրել RWA երթուղիները, որոնք բացահայտված են կենդանի Taira OpenAPI փաստաթղթում.
+Ցուցադրեք Taira-ի գործող OpenAPI փաստաթղթում նշված RWA երթուղիները՝
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Բաց `items` արտադրանքը ակնկալվում է, երբ դեռեւս հանրային խմբաքանակներ չեն գրանցվել: Գրանցում, փոխանցում, պահպանում, սառեցում եւ վարձավճար են ստորագրված գործարքներ:
+`items`-ի դատարկ արդյունքն ակնկալելի է, երբ ցանցում լոտեր չկան։ Գրանցումը, փոխանցումը, պահումը, սառեցումը և մարումը ստորագրված գործարքներ են։
 
-## Փորձեք {#try-it}
+## Փորձարկում {#try-it}
 
-Ստորեւ բերված օրինակները օգտագործում են Python SDK մակերեսները [Share Setup](/hy/guide/tutorials/python.md#shared-setup)-ից: Նախքան գործարք ուղարկելը փոխարինեք հաշիվը IDs, մասնավոր բանալիները եւ ստեղծված խմբաքանակը IDs ձեր սեփական ցանցի արժեքներով:
+Ստորև բերված օրինակներն օգտագործում են [Ընդհանուր նախապատրաստում](/hy/guide/tutorials/python.md#shared-setup) բաժնի Python SDK-ի միջերեսները։ Գործարք ուղարկելուց առաջ հաշիվների ID-ները, գաղտնի բանալիները և գեներացված լոտերի ID-ները փոխարինեք ձեր ցանցի արժեքներով։ Մատյանը փոխող օրինակներն աշխատում են միայն այն ցանցում, որի կատարիչն ընդունում է RWA հրահանգներ։
 
-### Գտիր RWA API երթուղիներ {#discover-rwa-api-routes}
+Դրանք ունեն երկու ընդհանուր օժանդակ տարր։ `NETWORK_ID`-ն և `CHAIN_DISCRIMINANT`-ը նույնացնում են ձեր ցանցը, իսկ `authority_fee_payment`-ի դեպքում միջնորդավճարը վճարում է ստորագրող հաշիվը՝
 
-Այս միայն ընթերցվող օրինակը խնդրում է վազող Torii հանգույցից, որին հնարավորություն են տրվում հավելվածի առջեւ գտնվող RWA երթուղիները.
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API-ի երթուղիների հայտնաբերում {#discover-rwa-api-routes}
+
+Միայն ընթերցում կատարող այս օրինակն աշխատող Torii հանգույցին հարցնում է, թե հավելվածների համար նախատեսված RWA որ երթուղիներն են միացված՝
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Եթե ցուցակը դատարկ է, բջիջը կարող է դեռ աջակցել RWA հրահանգներին եւ հարցումները այլ Torii APIs միջոցով, բայց այն չի բացահայտում ընտրական JSON երթուղիների ընտանիքը:
+Եթե ցանկը դատարկ է, հանգույցը դեռ կարող է RWA հրահանգներին և հարցումներին աջակցել Torii-ի այլ API-ներով, բայց այն չի տրամադրում JSON երթուղիների ոչ պարտադիր ընտանիքը։
 
-### Գանձարանային վոմենտ {#register-a-warehouse-receipt}
+### Պահեստային անդորրագրի գրանցում {#register-a-warehouse-receipt}
 
-Օգտագործեք նախագիծ, երբ մի բիզնես գործողություն պետք է դառնա մեկ ստորագրված գործարք: Գործարար վոմի թիվը գնում է `primary_reference`; գլխավոր գրասենյակը ID ստեղծվում է այն բանից հետո, երբ գործարքը commit է:
+Սևագիրն օգտագործեք, երբ մեկ գործարար գործողությունը պետք է դառնա մեկ ստորագրված գործարք։ Գործարար անդորրագրի համարը գրվում է `primary_reference`-ում, իսկ մատյանի ID-ն գեներացվում է գործարքի ամրագրումից հետո։
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Գործարքի կատարումից հետո ստեղծվում է ցուցակ RWA IDs. Շղթային վիճակի երթուղիները բացատրում են կանոնիկ IDs; օգտագործեք իրադարձությունների կամ հետազոտողի մանրամասներ երթուղիներ, երբ անհրաժեշտ է համապատասխանեցնել ID վերադարձը `primary_reference` կամ մետադատա:
+Գործարքի ամրագրումից հետո թվարկեք հաշվին պատկանող լոտերը՝ RWA-ի գեներացված ID-ն գտնելու համար՝
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Explorer- ի հնարավորություն ունեցող հանգույցները կարող են նաեւ վերադարձնել ավելի հարուստ կանխատեսումներ.
+Էքսփլորերի երթուղիները միացրած հանգույցները կարող են վերադարձնել նաև գործարար հղման համարը՝
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Տրանսֆեր՝ ժամանակավոր պահով {#transfer-with-a-temporary-hold}
+### Փոխանցում ժամանակավոր պահմամբ {#transfer-with-a-temporary-hold}
 
-Օգտագործեք արտադրված RWA ID, որը վերադարձվում է շղթայով: Այս օրինակը ենթադրում է, որ `alice` սեփականատերն է եւ ինչպես նաեւ կազմավորվում է որպես վերահսկողություն ՝ `hold_enabled`.
+Օգտագործեք շղթայի վերադարձրած RWA-ի գեներացված ID-ն։ Այս օրինակը ենթադրում է, որ `alice`-ը սեփականատերն է և նաև կազմաձևված է որպես վերահսկիչ՝ `hold_enabled`-ով։
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Հանձնեք `ReleaseRwa`՝ առանց շղթայի ընթացակարգի հաջողությունից հետո.
+`ReleaseRwa`-ն ուղարկեք արտաշղթայական գործընթացի հաջող ավարտից հետո՝
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Վերահսկողության եւ ստուգման մետադատաներ ավելացնել {#add-controls-and-audit-metadata}
+### Վերահսկման կարգավորումների և աուդիտի մետատվյալների ավելացում {#add-controls-and-audit-metadata}
 
-Կառավարումներն ու մեթադատները առանձին են: Օգտագործեք վերահսկողություն' վերահսկողի քաղաքականության համար, եւ մետադատան այն փաստերի համար, որոնք պետք է ցուցադրվեն դիմումների կամ աուդիտորների համար.
+Վերահսկման կարգավորումները և մետատվյալները տարբեր բաներ են։ Վերահսկման կարգավորումներն օգտագործեք վերահսկիչների քաղաքականության համար, իսկ մետատվյալները՝ այն փաստերի, որոնք պետք է ցուցադրեն հավելվածները կամ աուդիտորները՝
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Մարման կամ շրջանառությունից հանելու քանակը {#redeem-or-retire-quantity}
+### Քանակի մարում կամ շրջանառությունից հանում {#redeem-or-retire-quantity}
 
-Ներկայացրեք `RedeemRwa` այն բանից հետո, երբ ներկայացված արտագաղթային ակտիվը մատակարարվում է, սպառվում, հեռանում կամ այլ կերպ հանվում է շրջանառությունից: Սա մշտապես զրկում է ներկայացված քանակությունը խմբաքանակից. խմբաքանակը պետք է ունենա `redeem_enabled`. ստորագրողը պետք է լինի սեփականատեր կամ վերահսկող:
+`RedeemRwa`-ն ուղարկեք այն բանից հետո, երբ ներկայացված արտաշղթայական ակտիվն առաքվել է, սպառվել, դուրս է գրվել կամ այլ կերպ հանվել շրջանառությունից։ Դա ուղարկված քանակը վերջնականապես հանում է լոտից։ Լոտը պետք է ունենա `redeem_enabled`։ Ստորագրողը պետք է լինի սեփականատերը կամ վերահսկիչը։
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Հետեւողականության վերանայման ժամանակ սառեցեք {#freeze-during-compliance-review}
+### Սառեցում համապատասխանության ստուգման ընթացքում {#freeze-during-compliance-review}
 
-Ներկայացրեք `FreezeRwa` այն դեպքում, երբ օֆ-շղթակից վերանայման արդյունքում պետք է արգելափակվի սովորական սեփականատերերի գործունեությունը: ստորագրողը պետք է լինի վերահսկողություն իրականացնող անձը: Խումբը պետք է ունենա `freeze_enabled`.
+`FreezeRwa`-ն ուղարկեք, երբ արտաշղթայական ստուգումը պետք է արգելափակի սեփականատիրոջ սովորական գործողությունները։ Ստորագրողը պետք է լինի վերահսկիչ։ Լոտը պետք է ունենա `freeze_enabled`։
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Վերանայումը անցնելուց հետո ներկայացրեք `UnfreezeRwa`:
+`UnfreezeRwa`-ն ուղարկեք ստուգման հաջող ավարտից հետո՝
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Գնացքային հաշիվ {#invoice-receivable}
+### Ստացման ենթակա հաշիվ-ապրանքագիր {#invoice-receivable}
 
-Ներկայացրեք հաշիվը որպես RWA խմբաքանակ ՝ պահելով հաշիվի համարը `primary_reference` եւ մետադատները: Գրանցվելուց հետո օգտագործեք առաջադրված ID փոխանցման եւ փրկության համար:
+Հաշիվ-ապրանքագիրը ներկայացրեք որպես RWA լոտ՝ դրա համարը պահելով `primary_reference`-ում և մետատվյալներում։ Գրանցումից հետո փոխանցման և մարման համար օգտագործեք գեներացված ID-ն։
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Երբ պարտավորությունը ֆինանսավորվում է կամ վճարվում է, օգտագործեք ստեղծված հաշիվային բաժինը ID:
+Երբ դեբիտորական պարտքը ֆինանսավորվում կամ վճարվում է, օգտագործեք հաշիվ-ապրանքագրի լոտի գեներացված ID-ն՝
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Ներկայացված գումարը փոխհատուցել՝ առանց շղթայի հաշվետվությունից հետո:
+Արտաշղթայական վերջնահաշվարկից հետո մարեք ներկայացված գումարը՝
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### Ածխածնային վարկի չեղարկում {#carbon-credit-retirement}
+### Ածխածնային կրեդիտի հանում շրջանառությունից {#carbon-credit-retirement}
 
-Ներկայացրեք `RedeemRwa` ՝ պնդվող ածխածնի վարկանիշները շրջանառությունից հանելու համար: Պահպանեք առանց շղթայի վկայականը կամ գրանցման ապացույցը մետադատաներում.
+Օգտագործման համար հայտագրված ածխածնային կրեդիտները շրջանառությունից հանելու համար ուղարկեք `RedeemRwa`։ Արտաշղթայական հավաստագիրը կամ ռեեստրի ապացույցը պահեք մետատվյալներում՝
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Միացրեք երկու լոտներ {#merge-two-lots}
+### Երկու լոտի միավորում {#merge-two-lots}
 
-Միաձուլեք միավորումները, երբ համախմբվում են երկու արտագաղթային դիրքեր: Ծնողները պետք է լինեն նույն տիրույթում եւ օգտագործեն նույն քանակության առանձնահատկությունը: Գործընթացը ստեղծում է երեխա լոտին ID.
+Լոտերը միավորեք, երբ երկու արտաշղթայական դիրքեր համախմբվում են։ Ծնող լոտերը պետք է լինեն նույն դոմենում և օգտագործեն քանակի նույն բնութագիրը։ Զավակ լոտի ID-ն գեներացնում է կատարման միջավայրը։
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python գործարքի ամբողջական օրինակի համար տես [Իրական աշխարհի ակտիվներ](/hy/guide/tutorials/python.md#real-world-assets):
+Python-ի գործարքի ամբողջական օրինակի համար տե՛ս [Իրական աշխարհի ակտիվներ](/hy/guide/tutorials/python.md#real-world-assets)։
 
-## Ծանոթացված փաստաթղթեր {#related-docs}
+## Հարակից փաստաթղթեր {#related-docs}
 
-- [Գործիքներ](/hy/blockchain/assets.md)
-- [Մետադատա](/hy/blockchain/metadata.md)
-- [Iroha Հատուկ հրահանգներ](/hy/blockchain/instructions.md)
+- [Ակտիվներ](/hy/blockchain/assets.md)
+- [Մետատվյալներ](/hy/blockchain/metadata.md)
+- [Iroha-ի հատուկ հրահանգներ](/hy/blockchain/instructions.md)
 - [Հարցումներ](/hy/reference/queries.md#assets-nfts-and-rwas)
-- [Torii վերջնական կետեր](/hy/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Torii-ի վերջնակետեր](/hy/reference/torii-endpoints.md#app-and-sora-route-families)

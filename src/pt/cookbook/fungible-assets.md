@@ -1,36 +1,36 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: 29f2bdb390fc93b97f8ed9108634f70e21ba747c8606fb84093d37e9586516c1
+translation_source_hash: d881427c381f087e11c71aa4b28a30b9c7c3671903b5e7edacf4ade308d17f60
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ativos Fungíveis {#fungible-assets}
+# Ativos fungíveis {#fungible-assets}
 
 ## Resultado {#outcome}
 
-Inspecione definições de ativos ao vivo Taira e complete um fluxo de registro, emissão, transferência, queima e verificação de saldo em uma rede local gerada. A receita utiliza IDs de definição de ativos Base58 canônicos sem prefixo, aliases qualificados por domínio, IDs de conta I105 sem domínio, e pagamento de taxa explícita.
+Crie seu próprio token. Inspecione as definições de ativo em uso na Taira; depois, registre, cunhe, transfira e queime um ativo em uma rede local gerada e confira os saldos. A receita usa IDs de definição de ativo canônicos em Base58 sem prefixo, aliases qualificados por domínio, IDs de conta I105 sem domínio e pagamento explícito da taxa.
 
 ## Pré-requisitos {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ou posterior, Node.js 24, e o atual `iroha` CLI.
-- Acesso somente leitura Taira.
-- Para o walkthrough de escrita, uma rede local gerada a partir de [Iniciar Iroha](/pt/get-started/launch-iroha.md), com `./localnet/client.toml` e Torii em `http://127.0.0.1:8080`.
+- `curl`, `jq`, Node.js 24 e os binários atuais `iroha`, `kagami` e `musubi`.
+- Acesso somente leitura à Taira.
+- Para o passo a passo de gravação, uma rede local gerada em [Iniciar o Iroha](/pt/get-started/launch-iroha.md), com `./localnet/client.toml` e o Torii em `http://127.0.0.1:8080`.
 
 ## Passos {#steps}
 
-### 1. Inspecionar definições Taira sem um signatário criptográfico {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Inspecionar definições da Taira sem um signatário {#_1-inspect-taira-definitions-without-a-signer}
 
-As definições de ativos possuem um ID Base58 opaco, nome de exibição, política de emissão de ativos, escala numérica, alias opcional, proprietário e quantidade total. O saldo concreto também inclui sua conta titular e escopo opcional de espaço de dados.
+As definições de ativo contêm um ID Base58 opaco, um nome de exibição, uma política de cunhagem, uma escala numérica, um alias opcional, um proprietário e a quantidade total. O saldo concreto também inclui a conta titular e um escopo opcional de espaço de dados.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -54,58 +54,75 @@ for (const definition of items) {
 
 :::
 
-Execute o formulário JavaScript com `node taira-assets.mjs`. IDs de ativos públicos são valores Base58 puros; um valor legível como `cookbook_credit#wonderland.universal` é um alias que se resolve em um desses IDs.
+Execute a forma em JavaScript com `node taira-assets.mjs`. Os IDs públicos de ativo são valores Base58 simples; um valor legível como `cookbook_credit#docs.universal` é um alias que é resolvido para um desses IDs.
 
-### 2. Prepare o principal de autorização local e o destino {#_2-prepare-the-local-authority-and-destination}
+### 2. Preparar a autoridade local e o destino {#_2-prepare-the-local-authority-and-destination}
 
-Derive o princípio de autorização local a partir da chave pública na configuração gerada e escolha outra conta registrada como destinatário. Nenhuma chave privada é impressa.
+Toda definição de ativo pertence a um domínio de propriedade de quem a cria. Adquira um domínio para a conta de cliente local:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Derive o ID da conta do cliente a partir da chave pública dele e, em seguida, crie uma segunda conta que recebe o ativo. Nenhuma chave privada é exibida.
+
+```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
 ```
+
+Se você já executou outra receita nesta rede, pule os comandos `musubi`, `kagami` e `account register` e defina apenas as variáveis.
 
 ### 3. Registrar uma definição numérica {#_3-register-a-numeric-definition}
 
-Este ID apenas local é um endereço válido de definição de ativo em Base58 sem prefixo. O alias fornece a projeção legível por humanos `domain.dataspace`. A escala `2` permite dois dígitos fracionários; omitir `--mint-once` mantém a política padrão `Infinitely`.
+Um alias como `cookbook_credit#docs.universal` permite que as pessoas usem um nome legível em vez do ID em Base58. O proprietário de um domínio pode conceder a si mesmo a permissão para gerenciar aliases de ativo nesse domínio:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+A CLI só aceita o `payload` como [JSON canônico](/pt/blockchain/metadata.md#json-input-for-the-cli), sem espaços.
+
+Registre a definição. A escala `2` permite dois dígitos fracionários; omitir `--mint-once` mantém a política padrão `Infinitely`.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-Não reutilize esse ID na Taira. O registro na rede pública exige um novo ID canônico, um domínio ou alias atribuído ao aplicativo, financiamento da taxa e permissão para registrar ativos no ambiente de execução.
+O ID é um exemplo para uma rede privada. Uma definição na Taira precisa de um ID próprio e de um domínio que a sua conta arrende nela. Em Rust, `AssetDefinitionId::derive_from_components(domain, name)` deriva um ID válido a partir do seu domínio e do nome do ativo.
 
-### 4. emitir, transferir e queimar {#_4-mint-transfer-and-burn}
+### 4. Cunhar, transferir e queimar {#_4-mint-transfer-and-burn}
 
-Todos os comandos de escrita selecionam explicitamente o principal de autorização como pagador da taxa. O CLI cotiza a transação exata antes de assinar e espera por padrão.
+Todos os comandos de gravação selecionam explicitamente a autoridade como pagadora da taxa. A CLI cota a transação exata antes de assinar e aguarda por padrão.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -131,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Após a queima, espere o saldo da origem `64.50`, o saldo do destino `25.50` e a quantidade total `90.00`.
+Após a queima, espere um saldo de origem de `64.50`, um saldo de destino de `25.50` e uma quantidade total de `90.00`.
 
 ::: warning Limite de permissão
 
-Em Taira, anexe o `taira.tx-metadata.json` derivado da torneira e use `--fee-payer authority` para cada gravação. Registro e emissão requerem as permissões do validador ativo; transferência e queima requerem o principal de autorização sobre o saldo de origem. Uma conta financiada pela testnet não é automaticamente um emissor.
+Registrar uma definição exige a propriedade do domínio dela. O proprietário de uma definição pode cunhá-la e pode permitir que outra conta cunhe com `CanMintAssetWithDefinition`. A transferência e a queima exigem autoridade sobre o saldo de origem.
 
 :::
 
 ## Verificar {#verify}
 
-Leia ambos os saldos concretos e depois a definição. Essas consultas pós-estado são o critério de sucesso; um registro de resultado de protocolo de envio por si só não é.
+Leia os dois saldos concretos e, em seguida, a definição. Essas consultas do estado posterior são o critério de sucesso; um recibo de envio, por si só, não é. O último comando lista todos os titulares:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -154,23 +171,27 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-As asserções do aplicativo devem comparar valores numéricos como decimais de ponto fixo, não como valores de ponto flutuante binário, e devem verificar o ID da definição, assim como a conta.
+As asserções da aplicação devem comparar os valores numéricos como decimais de ponto fixo, não como valores binários de ponto flutuante, e devem verificar o ID da definição, além da conta.
 
 ## Solução de problemas {#troubleshooting}
 
-- Um ID contendo `#` é um alias ou literal de saldo concreto, não um ID de definição de ativo canônico. Use o valor Base58 puro com `--definition`, ou passe um alias vinculado com `--definition-alias`.
-- Erros `Scale` significam que uma quantidade possui mais casas decimais do que a definição permite.
-- `Mintability` rejeição significa que a política `Once`, `Not` ou `Limited(n)` esgotou ou proibiu a emissão. Não reescreva o histórico; use a política retornada pela consulta de definição.
-- O Passo 2 escolhe deliberadamente uma conta de destino registrada. Se a admissão do ativo for `ExplicitOnly`, forneça o saldo de destino por meio de um autorizado fluxo antes da transferência. O guarda com nome semelhante CLI não registra uma conta ou saldo; ele aborta em vez de adicionar outra instrução.
-- Uma rejeição de taxa ocorre antes do sucesso normal da instrução. Selecione o pagador, use os metadados do ativo de taxa da rede e verifique seu saldo.
-- Se a definição local fixa já existir a partir de uma execução anterior, inicie uma localnet gerada recém ou continue com seu estado existente. Nunca substitua uma sequência aleatória malformada pelo ID Base58.
+- Um ID que contém `#` é um alias ou um literal de saldo concreto, não um ID canônico de definição de ativo. Use o valor Base58 simples com `--definition` ou passe um alias vinculado com `--definition-alias`.
+- Erros de `Scale` significam que uma quantidade tem mais dígitos fracionários do que a definição permite.
+- Uma rejeição de `Mintability` significa que a política `Once`, `Not` ou `Limited(n)` esgotou ou proibiu a cunhagem. Não reescreva o histórico; use a política retornada pela consulta da definição.
+- Por padrão, uma transferência para um ID de conta que não está registrado cria a conta. Uma rede pode desativar isso; por esse motivo, a etapa 2 registra primeiro o destino.
+- `Can't register asset definition` significa que o signatário não é proprietário do domínio em `--domain`. Um erro sobre `CanManageAssetDefinitionAlias` significa que falta a concessão para o alias.
+- Uma rejeição por causa da taxa ocorre antes que a instrução seja executada. Selecione o pagador e verifique o saldo de XOR dele.
+- Se a definição local fixa já existir de uma execução anterior, inicie uma nova rede local gerada ou continue com o estado já existente. Nunca substitua o ID Base58 por uma string aleatória malformada.
 
-## Fonte e documentos relacionados {#source-and-related-docs}
+## Código-fonte e documentação relacionada {#source-and-related-docs}
 
-- [Testes de integração do ciclo de vida do ativo no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust exemplos de construção de ativos no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
+- [Testes de integração do ciclo de vida de ativos no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [Exemplos em Rust de construção de ativos no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Ativos](/pt/blockchain/assets.md)
 - [Instruções](/pt/blockchain/instructions.md)
 - [Tokens de permissão](/pt/reference/permissions.md)

@@ -1,23 +1,34 @@
 ---
 translation_locale: az
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Iroha İkilik Fayllarla İş {#working-with-iroha-binaries}
+# Iroha icra faylları ilə iş {#working-with-iroha-binaries}
 
-Iroha 3 operator iş axını dörd əsas binar ətrafında fırlanır:
+Bu səhifə hər Iroha proqramının nə etdiyini və onun necə yığılıb işə salındığını izah edir.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) şəbəkə həmkar demonu işlətmək üçün
-- `iroha3d_taira` tək protokol-standart Taira təsdiqedicisi başlatıcısı üçün
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) üçün CLI və operator əmrləri
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) açarlar, blokçeyn başlanğıcı, yerli şəbəkələr və profillər
+Iroha 3 operatorunun iş axını dörd əsas icra faylı üzərində qurulub:
 
-## Mənbədən qur {#build-from-source}
+- qovşaq proqramını işlətmək üçün [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)
+- Taira validatorlarının kanonik işəsalma proqramı olan `iroha3d_taira`
+- CLI və operator əmrləri üçün [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)
+- açarlar, genezis, lokal şəbəkələr və profillər üçün [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)
 
-Yuxarı axın iş sahəsinin kökündən:
+Repozitoriyada müəyyən tapşırıqlar üçün alətlər də var:
+
+| İcra faylı | Təyinatı |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama paketlərini](/az/guide/tutorials/musubi.md) idarə etmək |
+| `koto` | Kotodama müqavilələrini kompilyasiya etmək, sınaqdan keçirmək və redaktorlara dil dəstəyi vermək |
+| `iroha_monitor` | Bir neçə qovşağı terminaldan izləmək |
+| `izanami` | Test qovşaqlarından ibarət şəbəkədə [xaos testləri](/az/guide/advanced/chaos-testing.md) aparmaq |
+
+## Mənbə kodundan yığma {#build-from-source}
+
+İlkin mənbədəki iş sahəsinin kök qovluğundan:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Buraxılış binarları sonra `target/release/` ünvanında mövcuddur.
+Buraxılış icra faylları bundan sonra `target/release/` qovluğunda olur.
 
-Əmr səthini yoxlamaq üçün:
+`kagami` və `iroha3d` fayllarını eyni işçi nüsxədən yığın. `kagami localnet up` yanındakı `iroha3d` icra faylını işə salır və başqa mənbədən olanı rədd edir.
+
+Əmrlər dəstinə baxmaq üçün:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ Buraxılış binarları sonra `target/release/` ünvanında mövcuddur.
 ./target/release/kagami --help
 ```
 
-## Yalnız Repozitoriyadan İcra Et {#run-directly-from-the-repository}
+## Birbaşa repozitoriyadan işə salma {#run-directly-from-the-repository}
 
-Əgər heç nəyi qlobal şəkildə qurmaq istəmirsinizsə, `cargo run` istifadə edin:
+Heç nəyi sistem üzrə quraşdırmaq istəmirsinizsə, `cargo run` istifadə edin:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Şəkil {#docker-image}
+## Docker imici {#docker-image}
 
-Yuxarı axın iş sahəsi `kagami localnet` və `kagami docker`-dən istifadə edərək yoxlanmış kod ilə uyğun gələn Docker Compose faylları yaradır. `hyperledger/iroha:dev` şəkli həmin yaradılmış fayllarla istifadə oluna bilər.
+Mənbə kodunun iş sahəsi işçi nüsxədəki koda uyğun Docker Compose faylları yaratmaq üçün `kagami localnet generate` və `kagami docker` əmrlərindən istifadə edir. İmic Kagami ilə eyni Git reviziyasından yığılmalıdır. Onu lokal teqlə yığın:
 
-Konteynerdə CLI-i işə salın:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI-ni konteynerdə icra edin:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Bir konteynerdə Kagami-i işə salın:
+Kagami-ni konteynerdə icra edin:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Şəbəkə həmkarını işə salmaq üçün əvvəlcə bir localnet və Compose faylı yaradın:
+Qovşağı işə salmaq üçün əvvəlcə lokal şəbəkə və Compose faylı yaradın:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Hansı ikili fayldan istifadə etməliyəm? {#which-binary-should-i-use}
+`./localnet` qovluğundakı fayllarda şəxsi açarlar var. Konteynerdə qovşaq proqramını işlədən istifadəçi ID-si qovşaq qovluqlarının sahibi olmalıdır. Linux-da `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` layihəni düzgün sahibliklə hazırlayır.
 
-- İctimai Taira doğrulayıcı buraxılışı xaricində şəbəkə tərəfdaşlarını işə salarkən və ya idarə edərkən `iroha3d`-dən istifadə edin.
-- `iroha3d_taira --sora` yalnız tək bir protokol-standart Taira doğrulayıcı yerləşdirilməsi üçün istifadə edin; bu Taira-in zəncirini, yaddaşını və icraçi imzaçısının profilini tətbiq edir.
-- `iroha`-dən blokçeyn dəftərini sorğulamaq, əməliyyatları təqdim etmək və ya operator API uç nöqtələrini yoxlamaq lazım olduqda istifadə edin.
-- Açarlar, blokçeyn genesis texniki manifestləri, profil paketləri və ya localnet aktivlərinə ehtiyacınız olduqda `kagami`-dən istifadə edin.
+Konteynerlərə ehtiyacınız yoxdursa, `kagami localnet up` dörd validatorlu şəbəkəni birbaşa işə salır və idarə edir.
+
+## Hansı icra faylından istifadə etməli? {#which-binary-should-i-use}
+
+- Taira validatorlarının ictimai buraxılışından kənar qovşaqları işə salarkən və ya istismar edərkən `iroha3d` istifadə edin.
+- `iroha3d_taira --sora` əmrindən yalnız Taira validatorunun kanonik yerləşdirilməsi üçün istifadə edin; o, Taira-nın zəncir, yaddaş və icra mühitindəki imzalayan profilini məcburi tətbiq edir. O, yalnız Unix sistemlərində işləyir.
+- Reyestri sorğulamaq, tranzaksiya göndərmək və ya operator son nöqtələrinə baxmaq lazım olduqda `iroha` alətindən istifadə edin.
+- Açarlar, genezis manifestləri, profil dəstləri və ya lokal şəbəkə faylları lazım olduqda `kagami` istifadə edin.

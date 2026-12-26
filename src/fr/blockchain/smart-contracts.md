@@ -1,80 +1,130 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 4281cb307762443c85b67659310da69f1f1ea5b99926bad43b90abe36e87075e
+translation_source_hash: 04bf1c35e445d84a3dfec7dd13b4c1cde85aad7f901dd28f5ceecc82ff3fd751
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Contrats intelligents {#smart-contracts}
 
-Iroha les transactions exécutent `Executable` des charges utiles. Le modèle de données actuel prend en charge :
+Un contrat intelligent est un programme qui s’exécute sur la machine virtuelle d’Iroha (IVM) et modifie l’état du registre dans une transaction. Vous pouvez en écrire un en Kotodama, le déployer et appeler ses fonctions, nommées *points d’entrée*. Pour en déployer et en appeler un étape par étape, voir [Compiler et déployer un contrat intelligent](/fr/cookbook/smart-contracts.md).
 
-- `Executable::Instructions` : un ensemble ordonné d'opérations d'instruction Iroha
-- `Executable::ContractCall` : un appel par référence à une instance de contrat déployée
-- `Executable::Ivm` : Iroha VM bytecode
-- `Executable::IvmProved` : Iroha VM bytecode avec une superposition d'instructions précalculée et des engagements de preuve
+<FlowScene name="contract">
 
-Kotodama est le langage de contrat intelligent de haut niveau de Iroha. Un fichier source `.ko` se compile en bytecode IVM déterministe, stocké conventionnellement comme un artefact `.to` pour le déploiement. Kotodama cible uniquement IVM. Il ne cible pas RISC-V ni WebAssembly.
+1. Vous compilez le code source Kotodama en bytecode IVM.
+2. Une transaction de déploiement stocke le bytecode dans le registre et lui attribue une adresse.
+3. Un client signe une transaction qui appelle un point d’entrée à cette adresse.
+4. Chaque validateur exécute le programme dans l’IVM et obtient les mêmes changements d’état.
+5. L’appel signale des événements que les applications peuvent suivre.
 
-La première version ne prend en charge que la version 1 de ABI. La politique syscall et pointeur-ABI est un contrat V1 inconditionnel appliqué lors de l'admission et de l'exécution ; il n'existe aucun mode d'exécution logicielle alternatif.
+</FlowScene>
+
+Une transaction contient une seule charge utile `Executable` :
+
+- `Executable::Instructions` : un ensemble ordonné d’instructions spéciales Iroha
+- `Executable::ContractCall` : un appel par référence à une instance de contrat déployée
+- `Executable::Batch` : une suite ordonnée d’instructions et d’appels de contrat qui réussissent ou échouent ensemble
+- `Executable::Ivm` : du bytecode pour la VM d’Iroha
+
+Le modèle de données définit aussi `Executable::IvmProved`, pour du bytecode accompagné d’une preuve de ses sorties. Aucun réseau ne l’accepte : Torii rejette une telle transaction avec `PRTRY:PROVED_EXECUTION_UNAVAILABLE`.
+
+Kotodama est le langage de contrats intelligents de haut niveau d’Iroha. Un fichier source `.ko` se compile en bytecode IVM déterministe, stocké par convention sous forme d’artefact `.to` pour le déploiement. Kotodama cible uniquement l’IVM. Il ne cible ni RISC-V ni WebAssembly.
+
+L’IVM est la seule machine virtuelle, et la version 1 est la seule interface binaire d’application (ABI). L’ABI définit les appels système et les formats de données qu’un programme peut utiliser. Les nœuds la vérifient lorsqu’ils acceptent un programme, puis de nouveau lorsqu’ils l’exécutent.
 
 ## Quand utiliser les contrats intelligents {#when-to-use-smart-contracts}
 
-Utilisez des instructions normales lorsque la transaction peut être exprimée directement :
+Utilisez des instructions normales lorsque la transaction peut s’exprimer directement :
 
 - enregistrer ou désenregistrer des objets
-- émission, brûler ou transférer des actifs
-- mettre à jour les métadonnées
-- accorder ou révoquer des autorisations
+- émettre, détruire ou transférer des actifs
+- mettre à jour des métadonnées
+- accorder ou révoquer des permissions
 - exécuter un déclencheur
-- définir les paramètres sur la chaîne
+- définir des paramètres sur la chaîne
 
-Utilisez un contrat intelligent lorsque la transaction nécessite une logique intégrée qui est difficile à exprimer sous forme de séquence d'instructions statiques, ou lorsqu'une instance de contrat déployée doit être appelée par référence.
+Utilisez un contrat intelligent lorsque la transaction a besoin d’une logique empaquetée difficile à exprimer sous forme de suite statique d’instructions, ou lorsqu’une instance de contrat déployée doit être appelée par référence.
 
-## IVM Exécutables {#ivm-executables}
+## Exécutables IVM {#ivm-executables}
 
-`Executable::Ivm` transporte du bytecode brut IVM. Les nœuds exécutent ce bytecode dans les limites d'exécution du logiciel configurées pour la chaîne. Gardez le bytecode petit et déterministe ; les contrats font partie de l'exécution des transactions et affectent donc le consensus.
+`Executable::Ivm` transporte du bytecode IVM brut. Les nœuds exécutent ce bytecode dans les limites d’exécution configurées pour la chaîne. Gardez un bytecode petit et déterministe ; les contrats font partie de l’exécution des transactions et ont donc un effet sur le consensus.
 
-`Executable::IvmProved` est destiné aux flux portant une preuve. Il contient :
+Un programme compilé commence par un en-tête de 48 octets. Cet en-tête indique sa propre version, les limites d’exécution, la version de l’ABI et le hash de l’ABI pour laquelle le programme a été compilé.
 
-- IVM bytecode
-- une superposition d'instructions déterministe
-- un engagement envers les événements d'exécution
-- un engagement en matière de politique gazière
+<ByteLayout name="ivm">
 
-La preuve lie la superposition au bytecode exécuté. Selon la politique de la chaîne de traitement, les validateurs peuvent vérifier la preuve et rejouer l'exécution comme contrôle de sécurité supplémentaire.
+1. Les quatre premiers octets forment `IVM` suivi d’un octet nul.
+2. La version majeure de l’en-tête est `1`.
+3. La version mineure de l’en-tête est `1`.
+4. Le mode est `00`, ou `01` pour un programme qui s’exécute avec une trace à divulgation nulle de connaissance.
+5. La limite de cycles s’applique à une trace à divulgation nulle de connaissance. Elle vaut zéro pour les autres programmes.
+6. La version de l’ABI est `1`.
+7. Le hash de l’ABI désigne l’ensemble exact des appels système que le programme attend.
 
-## Appels de contrat déployé {#deployed-contract-calls}
+</ByteLayout>
 
-`Executable::ContractCall` invoque une instance de contrat déployée par adresse. Utilisez ceci lorsque le code du contrat est enregistré séparément et que les transactions doivent y faire appel par référence au lieu de transporter le bytecode à chaque fois.
+Les instructions ont une largeur de 32 bits et utilisent 32 registres généraux de 64 bits. Le registre `r0` se lit toujours comme zéro. Voir la [spécification de l’en-tête](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/ivm_header.md) et le [README de l’IVM](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/README.md).
 
-## Cycle de vie et propriété du contrat {#contract-lifecycle-and-ownership}
+Ces limites s’appliquent à chaque exécution. Un réseau peut en modifier les valeurs :
 
-Chaque adresse déployée conserve un enregistrement `ContractLifecycleControlV1`, y compris lorsque le contrat est inactif. L'enregistrement contient l'origine immuable du premier déploiement, le propriétaire actuel et en attente, toute délégation réversible du Parlement, le hachage cryptographique du code actif, une révision de comparaison et d'échange non nulle, et toute suspension d'urgence retenue. Un déploiement direct enregistre le compte qui déploie. Un déploiement du Parlement enregistre son proposant, l'ID du contenu de la proposition et l'ID de la tentative de gouvernance réussie.
+| Limite | Valeur par défaut |
+| --- | --- |
+| Gaz | La limite de gaz que le signataire fixe dans la transaction, dans la limite de gaz du bloc |
+| Mémoire | 1 MiB |
+| Sortie | 4 096 éléments et 8 MiB |
+| Taille du bytecode d’un contrat déployé | 16 MiB |
 
-Le propriétaire du cycle de vie est soit un compte, soit le Parlement. Les changements de propriété de compte utilisent une offre et une acceptation séparées ; accepter une offre annule toute délégation du Parlement. Un propriétaire de compte peut permettre au Parlement d'activer ou de désactiver le contrat, puis révoquer cette délégation, mais la délégation ne permet jamais au Parlement de transférer la propriété. Les modifications détenues par le Parlement et l'acceptation par le Parlement sont mises en œuvre par des effets de gouvernance certifiés.
+Le gaz mesure le travail d’un programme. Un programme qui n’a plus de gaz s’arrête, et toutes ses modifications sont annulées.
 
-Les instructions brutes `ActivateContractInstance` et `DeactivateContractInstance` sont disponibles uniquement pour le propriétaire actuel du compte. Elles doivent comporter le `expected_revision` exact de l'enregistrement ; les révisions périmées ou nulles échouent si elles sont fermées. L'activation brute ne peut pas créer un enregistrement de cycle de vie, et elle valide l'artefact enregistré, le manifeste technique et ABI avant de modifier `active_code_hash`. La désactivation efface le hachage cryptographique du code actif mais conserve la propriété et la provenance. Chaque transition réussie du cycle de vie fait avancer la révision et émet l'état complet après transition.
+## Appels de contrats déployés {#deployed-contract-calls}
 
-L'activation peut également mettre en scène un hook de cycle de vie déclaré dans le manifeste de l'étape un. Une première activation dont le manifeste technique contient un point d'entrée `EntryPointKind::Hajimari` (`hajimari`/`始まり`) met en scène `Hajimari`. Rebindre une adresse active à un code dont le manifeste technique contient un point d'entrée `EntryPointKind::Kaizen` (`kaizen`/`改善`) étapes `Kaizen`. La liaison change immédiatement, mais le contrat n'est pas prêt : chaque appel `Kotoage` et `View` est rejeté jusqu'à ce que le hook de l'étape exacte réussisse. Une autre activation est également rejetée tant qu'un hook est en attente.
+`Executable::ContractCall` invoque par son adresse une instance de contrat déployée. Utilisez cette forme lorsque le code du contrat est enregistré séparément et que les transactions doivent l’appeler par référence au lieu de transporter le bytecode à chaque fois. L’appel indique l’adresse du contrat, le hash de code attendu, le point d’entrée et ses arguments. Si le contrat a un autre code à ce moment-là, l’appel échoue.
 
-Invoquez le hook mis en scène avec `Executable::ContractCall` à la même adresse de contrat et le nouveau hash cryptographique du code, en utilisant exactement le point d'entrée `hajimari` ou `kaizen` et les arguments déclarés par son manifeste technique. L'environnement d'exécution du logiciel fournit l'autorisation à portée d'adresse et de sélecteur `CanInvokeContractEntrypoint` ; les appelants ne doivent pas créer ou accorder cette autorisation. Le marqueur en attente contient un `transition_id` déterministe généré par l'environnement d'exécution et le nouveau `code_hash` ; un marqueur `Kaizen` contient également `previous_code_hash`. Les clients ne calculent ni ne soumettent `transition_id`. Un hook réussi consomme le marqueur de manière atomique, tandis qu'un hook échoué le laisse en attente pour une nouvelle tentative ultérieure.
+Une adresse de contrat commence par `irohac`. Elle est dérivée de l’ID de réseau, de l’espace de données, du compte déployeur et d’un numéro de déploiement ; un même contrat a donc une adresse différente sur chaque réseau.
 
-Une proposition de Parlement de niveau d'urgence peut imposer une suspension pour au maximum 3 600 blocs lorsqu'elle lie la révision actuelle, le hachage cryptographique du code et une valeur de digest cryptographique d'incident non nulle. Les appels sont bloqués depuis la hauteur d'imposition jusqu'à, mais sans inclure, la hauteur d'expiration. L'expiration rétablit l'exécution mais n'efface pas la retenue. Une action certifiée `CompleteEmergencyHoldRetrospective` doit ultérieurement lier les identifiants exacts de la retenue et la valeur du digest cryptographique ainsi qu'une racine de constatation non nulle avant que l'enregistrement soit effacé ; aucune autre retenue ne peut être imposée tant que ce rétrospectif reste en suspens.
+Kotodama a quatre types de point d’entrée :
 
-Lorsque l'application API est activée, lisez l'état conservé avec `GET /v1/gov/contracts/{contract_address}`. Son champ `found` signifie qu'un enregistrement du cycle de vie existe, et non que l'adresse contient actuellement du code actif.
+| Déclaration | Usage |
+| --- | --- |
+| `kotoage fn` (`言挙げ fn`) | Fonction publique qui peut modifier l’état |
+| `view fn` | Fonction publique qui ne fait que lire l’état |
+| `hajimari` (`始まり`) | S’exécute une fois après la première activation, pour initialiser l’état |
+| `kaizen` (`改善`) | S’exécute une fois après une mise à niveau, pour migrer l’état |
 
-## Directives opérationnelles {#operational-guidance}
+Chaque fonction publique déclare qui peut l’appeler. `authorize(anyone)` admet tous les comptes. `authorize(Name)` n’admet que les comptes qui détiennent la permission `Name` du contrat. Le propriétaire du contrat l’accorde avec [`CanUseContractPermission`](/fr/reference/permissions.md).
 
-- Maintenez les contrats déterministes. Le comportement du contrat ne doit pas dépendre de l'heure locale, de l'état du système de fichiers hôte, des appels réseau ou d'autres entrées locales d'un pair.
-- Garder les charges utiles compactes. Un bytecode volumineux augmente la taille des transactions et le coût de propagation des blocs.
-- Préférez les instructions écrites pour les modifications simples du registre blockchain. Elles sont plus faciles à auditer et moins coûteuses à exécuter.
-- Considérez les autorisations de mise à niveau de contrat et d'inscription comme des contrôles opérationnels à haut risque.
+## Cycle de vie et propriété des contrats {#contract-lifecycle-and-ownership}
+
+Chaque adresse déployée conserve un enregistrement `ContractLifecycleControlV1`, y compris pendant que le contrat est inactif. Cet enregistrement contient la provenance immuable du premier déploiement, le propriétaire actuel et le propriétaire en attente, l’éventuelle délégation révocable au Parlement, le hash du code actif, le hash du dernier code qui a été actif, une révision non nulle de type comparaison et échange (compare-and-swap) et l’éventuel blocage d’urgence conservé. Un déploiement direct désigne le compte qui le soumet comme propriétaire et l’enregistre comme origine du déploiement. Un déploiement par le Parlement désigne le Parlement comme propriétaire et enregistre l’auteur de la proposition, l’ID de contenu de celle-ci et l’ID de la tentative de gouvernance réussie uniquement comme éléments de provenance.
+
+Tout compte enregistré peut enregistrer un artefact de contrat et le déployer s’il paie les frais. Les espaces de noms protégés par la configuration font exception : seule la voie de déploiement certifiée du Parlement peut y créer le premier enregistrement de cycle de vie.
+
+Le propriétaire du cycle de vie est soit un seul compte, soit le Parlement. Un changement de compte propriétaire utilise `OfferContractOwnership`, puis l’instruction `AcceptContractOwnership` du propriétaire en attente ; le propriétaire actuel peut retirer une offre non acceptée avec `CancelContractOwnershipOffer`. L’acceptation efface toute délégation au Parlement. La suppression d’un compte est refusée tant qu’il possède un contrat ou qu’il est le propriétaire en attente dans une offre en cours.
+
+Un compte propriétaire peut autoriser le Parlement à mettre à niveau, activer ou désactiver le contrat, puis révoquer cette délégation. La délégation ne permet jamais au Parlement de transférer la propriété ni de modifier la délégation elle-même. Les changements qui relèvent du Parlement et l’acceptation par le Parlement sont promulgués par des effets de gouvernance certifiés.
+
+Les instructions brutes `ActivateContractInstance` et `DeactivateContractInstance` ne sont accessibles qu’au compte propriétaire actuel. Elles doivent contenir la valeur `expected_revision` exacte de l’enregistrement ; une révision périmée ou nulle est refusée par défaut. L’activation brute ne peut pas créer d’enregistrement de cycle de vie, et elle valide l’artefact enregistré, le manifeste et l’ABI avant de modifier `active_code_hash`. Le nouveau code doit laisser l’état du contrat lisible : il ne peut ni supprimer ni renommer une clé d’état existante, ni en changer le type. S’il ajoute une valeur unique, il doit avoir un hook `kaizen` pour définir cette valeur. La désactivation efface le hash du code actif, mais conserve la propriété et la provenance. Chaque transition de cycle de vie réussie fait avancer la révision et émet l’état final complet.
+
+L’activation peut aussi préparer un hook de cycle de vie déclaré par le manifeste. Une première activation dont le manifeste contient un point d’entrée `EntryPointKind::Hajimari` (`hajimari`/`始まり`) prépare `Hajimari`. La nouvelle liaison d’une adresse active à un code dont le manifeste contient un point d’entrée `EntryPointKind::Kaizen` (`kaizen`/`改善`) prépare `Kaizen`. La liaison change immédiatement, mais le contrat n’est pas prêt : tout appel `Kotoage` ou `View` est rejeté jusqu’à ce que le hook préparé exact réussisse. Une autre activation est également rejetée tant qu’un hook est en attente.
+
+Invoquez le hook préparé avec `Executable::ContractCall`, à la même adresse de contrat et avec le nouveau hash de code, en utilisant exactement le point d’entrée `hajimari` ou `kaizen` et les arguments déclarés par son manifeste. L’appelant doit détenir la permission `CanInvokeContractEntrypoint` pour cette adresse et ce hook exacts. Le compte propriétaire du contrat peut l’accorder, y compris à lui-même. Le marqueur en attente contient un `transition_id` déterministe, généré par l’environnement d’exécution, et le nouveau `code_hash` ; un marqueur `Kaizen` contient aussi `previous_code_hash`. Les clients ne calculent ni ne soumettent `transition_id`. Un hook réussi consomme le marqueur de façon atomique, tandis qu’un hook qui échoue le laisse en attente pour une nouvelle tentative ultérieure.
+
+Une proposition du Parlement de niveau Urgence ne peut imposer une suspension que par le pipeline complet du Parlement et avec les votes Pour d’au moins deux tiers des sièges initiaux du Jury des politiques. La suspension lie la révision actuelle, le hash du code et une empreinte d’incident non nulle, et dure au plus 3 600 blocs. Elle ne peut que suspendre les appels et l’exécution des déclencheurs : elle ne peut être prolongée et ne peut modifier ni le code, ni la propriété, ni la délégation. Les appels et les exécutions de déclencheurs correspondants sont bloqués à partir de la hauteur d’imposition et jusqu’à la hauteur d’expiration, celle-ci exclue. L’expiration rétablit automatiquement l’exécution mais n’efface pas la suspension. Une action `CompleteEmergencyHoldRetrospective` certifiée doit ensuite lier les ID et l’empreinte exacts de la suspension ainsi qu’une racine de conclusions non nulle avant que l’enregistrement ne soit effacé ; aucune autre suspension ne peut être imposée tant que cet examen rétrospectif n’est pas terminé.
+
+Lorsque l’API d’application est activée, un client authentifié peut lire l’état conservé avec `GET /v1/gov/contracts/{contract_address}`. Son champ `found` signifie qu’un enregistrement de cycle de vie existe, et non que l’adresse a actuellement du code actif.
+
+## Conseils d’exploitation {#operational-guidance}
+
+- Gardez les contrats déterministes. Le comportement d’un contrat ne doit pas dépendre de l’heure système locale, de l’état du système de fichiers de l’hôte, d’appels réseau ou d’autres entrées propres à un pair.
+- Gardez les charges utiles compactes. Un bytecode volumineux augmente la taille des transactions et le coût de propagation des blocs.
+- Préférez les instructions typées pour les changements simples du registre. Elles sont plus faciles à auditer et moins coûteuses à exécuter.
+- Traitez la propriété du contrat et les permissions de hook comme des contrôles opérationnels à haut risque. Le propriétaire peut remplacer le code du contrat.
 
 Voir aussi :
 
+- [Compiler et déployer un contrat intelligent](/fr/cookbook/smart-contracts.md)
 - [Instructions](/fr/blockchain/instructions.md)
 - [Déclencheurs](/fr/blockchain/triggers.md)
-- [Autorisations](/fr/blockchain/permissions.md)
+- [Permissions](/fr/blockchain/permissions.md)
 - [Schéma du modèle de données](/fr/reference/data-model-schema.md)

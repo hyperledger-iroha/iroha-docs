@@ -1,39 +1,45 @@
 ---
 translation_locale: uz
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Shaxsiy ma’lumotlar makoni uchun homiy to'lovlari {#sponsor-fees-for-a-private-dataspace}
+# Maxfiy ma’lumotlar makoni uchun komissiyalarga homiylik qilish {#sponsor-fees-for-a-private-dataspace}
 
-To‘lov homiyligi foydalanuvchilarga XOR ushlab turmasdan maxfiy ma’lumotlar makoni tranzaksiyalarini yuborishga imkon beradi. Foydalanuvchi hali ham tranzaksiyani imzolaydi. Tranzaksiya metama’lumotlari homiy hisobini ko‘rsatadi va dasturiy ijro muhiti tarmoq to‘lovi uchun homiyning XOR balansini yechib oladi.
+Komissiya homiyligi foydalanuvchilarga XOR saqlamasdan tranzaksiya yuborish imkonini beradi. Tranzaksiyani baribir foydalanuvchi imzolaydi. Imzolangan komissiya bo‘limida homiylik dasturi ko‘rsatiladi va reyestr komissiyani homiy shu dasturga qo‘ygan balansdan oladi.
 
-Integratsiyada uchta harakatlanuvchi qism mavjud:
+Homiylik dasturi — bitta hisobga tegishli zanjirdagi yozuv. Unda quyidagilar bor:
 
-1. tugun to‘lov homiyligini qo‘llab-quvvatlaydi
-2. homiy hisob mavjud va XOR ga ega
-3. har bir foydalanuvchida ushbu homiy uchun `CanUseFeeSponsor` mavjud
+1. tahrir — qoidalar va sarflash cheklovlarining o‘zgarmas to‘plami
+2. xazina — faqat shu dastur uchun ajratilgan balans
+3. dasturga qo‘shilgan foydalanuvchilar — komissiyalarni dastur hisobidan to‘lashi mumkin bo‘lganlar
 
-Shundan so‘ng, har bir homiylik qilingan foydalanuvchi tranzaksiyasi uchun faqat ushbu metadata kerak bo‘ladi:
+Mijoz aynan bitta dastur va tahrirni tanlaydi:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-Ushbu sahifa ikkita umumiy naqshni ko'rsatadi:
+Homiy to‘lay olmasa, tranzaksiya rad etiladi. Reyestr hech qachon komissiyani uning o‘rniga foydalanuvchidan olmaydi.
 
-- Bepul foydalanuvchi yozadi: homiy XOR tolaydi va foydalanuvchi hech narsa tolamaydi.
-- Mahalliy token to'lovlari: foydalanuvchi ilova tokenida homiyga to'laydi, va homiy tarmoqqa XOR orqali to'laydi.
+Bu sahifada ikkita keng tarqalgan yondashuv ko‘rsatilgan:
 
-Avvalo Taira yoki xususiy test tarmog‘idan foydalaning. Yangi xususiy ma’lumotlar makoni operator va boshqaruv o‘zgarishidir; uni mijoz sozlamalari yaratmaydi.
+- **Foydalanuvchi uchun bepul yozish**: homiy XOR to‘laydi, foydalanuvchi esa hech narsa to‘lamaydi.
+- **Mahalliy tokendagi komissiyalar**: foydalanuvchi homiyga ilova tokenida to‘laydi, homiy esa tarmoqqa XOR bilan to‘laydi.
 
-## Misol qiymatlar {#example-values}
+::: warning Homiylik faqat global reyestrda ishlaydi
+Bu qo‘llanmadan ma’lumotlar makoningiz ommaviy tarmoqning yo‘lagi bo‘lganda foydalaning, masalan, Taira tarmog‘idagi `restricted` yo‘lak. Uning tranzaksiyalari komissiyalarni tarmoqning XOR tokenida to‘laydi.
 
-Quyidagi buyruqlar ushbu o‘rinbosarlar foydalanadi:
+O‘zining reyestr ildizini yuritadigan maxfiy ma’lumotlar makoni faqat shu makon ichida mavjud bo‘lgan o‘z komissiya valyutasini belgilaydi va homiylik dasturlarini rad etadi. Uning foydalanuvchilarida shu valyuta bo‘lishi kerak.
+:::
+
+Avval Taira yoki yopiq sinov tarmog‘idan foydalaning. Yangi maxfiy ma’lumotlar makoni operator va boshqaruv darajasidagi o‘zgarishdir; u mijoz konfiguratsiyasi bilan yaratilmaydi.
+
+## Namunaviy qiymatlar {#example-values}
+
+Quyidagi buyruqlarda ushbu shartli qiymatlar ishlatiladi:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-Agar sizning joylashtirishingizda bir xil hisoblar uchun faol hisob aliaslari bo‘lmasa, kanonik I105 hisob identifikatorlaridan foydalaning.
+Joylashtirgan tizimingizda aynan shu hisoblar uchun faol hisob taxalluslari bo‘lmasa, kanonik I105 hisob identifikatorlaridan foydalaning.
 
 ## 1. Ma’lumotlar makonini tayyorlash {#_1-prepare-the-dataspace}
 
-Xususiy ma’lumotlar makoni katalogi va [SORA Nexus Dataspaces ga ulaning](/uz/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) da tasvirlangan yo'naltirish ishidan boshlang. Operatorga mo'ljallangan bo'lak quyidagicha ko'rinadi:
+[SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) sahifasida tasvirlangan maxfiy ma’lumotlar makoni katalogi va marshrutlash ishlaridan boshlang. Operator uchun mo‘ljallangan parcha quyidagicha ko‘rinadi:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-Foydalanuvchi tranzaksiyalariga o'tishdan oldin quyidagilarni tekshiring:
+Yo‘lak `public` yoki `restricted` bo‘ladi. Ma’lumotlar makoni identifikatori `manifest_hash` dan hosil qilinadi. Marshrutlash qoidasi aynan bitta hisobga, ko‘rsatma nomiga yoki ikkalasiga mos keladi.
 
-- maxfiy ijro yo‘lagi `/status` tugun javobida paydo bo‘ladi
-- foydalanuvchi hisoblari sizning shaxsiy onboarding jarayoningiz orqali qabul qilinadi
+Foydalanuvchi tranzaksiyalariga o‘tishdan oldin quyidagilarni tekshiring:
+
+- maxfiy yo‘lak tugunning `/status` javobida ko‘rinadi
+- foydalanuvchi hisoblari maxfiy ro‘yxatga olish jarayoningiz orqali qabul qilinadi
 - homiy hisobi mavjud
-- XOR to‘lov aktivlari va to‘lov manbasi hisoblari tarmoqda amal qiladi
+- tarmoqning komissiya siyosatida homiy mablag‘larini saqlash hisobi ko‘rsatilgan (5-qadam)
 
-## 2. Aktivlarni Dataspace'da ro'yxatga olish {#_2-register-assets-in-the-dataspace}
+## 2. Ma’lumotlar makonida aktivlarni ro‘yxatdan o‘tkazish {#_2-register-assets-in-the-dataspace}
 
-Foydalanuvchilar xususiy ma'lumot maydonida ushlab turadigan aktiv ta'riflarini ularni ilova mantiqiga ulashdan oldin ro‘yxatdan o‘tkazing. Mahalliy token to‘lov modeli uchun darslik `usage#billing.team` dan foydalangan:
+Foydalanuvchilar maxfiy ma’lumotlar makonida saqlaydigan aktivlarning ta’riflarini ilova mantiqiga ulashdan oldin ro‘yxatdan o‘tkazing. Mahalliy tokendagi komissiya yondashuvi uchun bu qo‘llanmada `usage#billing.team` ishlatiladi:
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-Avvalo domenni va aktivlar nomlar makoniga egalik qiluvchi SNS ijarani sozlang. `$BILLING_DOMAIN` uchun maxfiyatsiz `AliasSetupPlanRequestV1` niyatini yarating, shu jumladan raqamli `team` ma’lumotlar makoni IDsi, kanonik egasi, ijara muddati va joriy narx qo'riqchisini:
+Avval aktiv nomlar fazosiga egalik qiladigan domen va SNS ijarasini sozlang. `$BILLING_DOMAIN` uchun sirlarni o‘z ichiga olmagan `AliasSetupPlanRequestV1` niyatini yarating; unda `team` ma’lumotlar makonining raqamli identifikatori, kanonik ega, ijara muddati va narx smetasining joriy himoya qiymati bo‘lsin:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-Keyin aktiv ta'rifini ro'yxatdan o'tkazing. Kanonik `--id` tarmoq darajasidagi aktiv ta'rifi ID'si hisoblanadi. Aliasing — bu ishlab chiquvchilar va yakuniy foydalanuvchilar dataspace kodida ishlatishi kerak bo'lgan narsa:
+So‘ngra aktiv ta’rifini ro‘yxatdan o‘tkazing. Kanonik `--id` tarmoq darajasidagi aktiv ta’rifi identifikatoridir. Ishlab chiquvchilar va yakuniy foydalanuvchilar ma’lumotlar makoni kodida taxallusdan foydalanishi kerak:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-foydalanuvchini ro‘yxatdan o‘tkazish vaqtida mahalliy tokenni chiqarish yoki foydalanuvchiga o'tkazish:
+Ro‘yxatga olish vaqtida foydalanuvchi uchun mahalliy token zarb qiling yoki unga o‘tkazing:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-Foydalanuvchining balansini tekshiring:
+Foydalanuvchi balansini tekshiring:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-Dataspace ichidagi ilova aktivlari uchun bir xil naqshni ishlating. Har bir token uchun bitta aktiv ta'rifini ro'yxatdan o'tkazing, har biriga dataspace aliasini bering va SDK kodidan bitta protokol-standart aktiv ta'rifi IDlarini bevosita kodlash o'rniga aliasga murojaat qiling.
+Ma’lumotlar makonidagi ilova aktivlari uchun ham shu yondashuvdan foydalaning. Har bir token uchun bitta aktiv ta’rifini ro‘yxatdan o‘tkazing, har biriga ma’lumotlar makoni taxallusini bering va SDK kodida kanonik aktiv ta’rifi identifikatorlarini qat’iy yozib qo‘yish o‘rniga taxallusga murojaat qiling.
 
-## 3. Foydalanuvchi Taxalluslarini Ro‘yxatga Olish {#_3-register-user-aliases}
+## 3. Foydalanuvchi taxalluslarini ro‘yxatdan o‘tkazish {#_3-register-user-aliases}
 
-Hisoblar hanuz kanonik I105 hisob raqamlari hisoblanadi. Foydalanuvchi ko'rishi mumkin bo'lgan nomlar hisob aliaslari bo'lib, aliaslar no-sensitiv vositalar bo'lishi kerak. masalan `alice@team` yoki `alice@members.team`. Telefon raqamlari yoki elektron pochta manzillarini kirishma sifatida ishlatmang. Ular keyingi bo‘limdagi maxfiy identifikator oqimiga tegishli.
+Hisoblar baribir kanonik I105 hisob identifikatorlaridir. Foydalanuvchiga ko‘rinadigan nomlar hisob taxalluslari bo‘lib, ular `alice@team` yoki `alice@members.team` kabi nozik ma’lumotni oshkor qilmaydigan nomlar bo‘lishi kerak. Telefon raqamlari yoki elektron pochta manzillarini taxallus sifatida ishlatmang. Ularning o‘rni keyingi bo‘limdagi maxfiy identifikatorlar jarayonida.
 
-Alias sozlamalari domen sozlamalari bilan bir xil deklarativ rejalashtirgichdan foydalanadi. SDK yoki onboarding xizmatiga hisob-alias yozuvi quyidagiga qaratilgan sir-siz `AliasSetupPlanRequestV1` ni yaratishga ruxsat bering `$USER` asosiy rolni tanlaydi, raqamli ma’lumotlar makoni ID sini bog‘laydi va joriy ijara to‘lov-narx tekshiruvi qo‘riqchisini olib yuradi. Keyin uni bitta atomik tranzaksiya sifatida rejalashtiring va qo‘llang:
+Taxallusni sozlash domenni sozlashdagi kabi deklarativ rejalashtiruvchidan foydalanadi. SDK yoki ro‘yxatga olish xizmati sirlarni o‘z ichiga olmagan `AliasSetupPlanRequestV1` niyatini yaratsin; undagi hisob taxallusi yozuvi `$USER` ga yo‘naltirilgan bo‘lishi, asosiy rolni tanlashi, ma’lumotlar makonining raqamli identifikatorini mahkamlashi va ijara narxi smetasining joriy himoya qiymatini o‘z ichiga olishi kerak. So‘ngra uni bitta atomik tranzaksiya sifatida rejalashtiring va qo‘llang:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-Agar foydalanuvchi XOR ni to'lamasligi kerak bo'lsa, tasdiqlangan homiylikni hisobga olgan onboarding xizmatidan foydalanib, sozlash operatsiyasini tuzing va yuboring. Ijara olish va alias bog'lashni mustaqil ilova operatsiyalariga ajratmang.
+Agar foydalanuvchi XOR to‘lamasligi kerak bo‘lsa, sozlash tranzaksiyasini tuzish va yuborish uchun homiylikni qo‘llab-quvvatlaydigan tasdiqlangan ro‘yxatga olish xizmatidan foydalaning. Ijarani olish va taxallusni bog‘lashni alohida ilova tranzaksiyalariga bo‘lmang.
 
-Alias bog‘langandan so‘ng, uni CLI orqali tasdiqlang:
+Taxallus bog‘langach, uni CLI orqali tekshiring:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-Yangi hisob yaratish uchun barqaror `uaid` bilan `NewAccount`ni yaratuvchi va zarur bo‘lsa boshlang‘ich `label`ni taqdim etadigan onboard xizmatini afzal ko‘ring. Oddiy `ledger account register --id` komandasi faqat bitta protokol-standart hisob ID sini ro‘yxatdan o‘tkazadi.
+Yangi hisob yaratishda `NewAccount` ni barqaror `uaid` va zarur bo‘lsa, boshlang‘ich `label` bilan tuzadigan ro‘yxatga olish xizmatini afzal ko‘ring. Oddiy `account register --id` buyrug‘i faqat kanonik hisob identifikatorini ro‘yxatdan o‘tkazadi.
 
-## 4. FHE bilan telefon va elektron pochtani shaxsiy tarzda ro‘yxatdan o‘tkazing {#_4-register-phone-and-email-privately-with-fhe}
+## 4. Telefon raqamlari va elektron pochta manzillarini sir saqlash {#_4-keep-phone-numbers-and-email-addresses-private}
 
-Telefon raqamlari va elektron pochta manzillaridan jamoatchilik taxalluslari emas, shaxsiy identifikator da'volari sifatida foydalaning. FHE qo‘llab-quvvatlangan oqim hisob aliaslarida, tranzaksiya metadatalarida va global holatda xom identifikatorlarni ushlab turmaydi:
+Hisob taxallusi ochiq nomdir va unda shaxsiy telefon raqami yoki elektron pochta manzili bo‘lmasligi kerak. Shaxsiy aloqa ma’lumotlarini tranzaksiya metama’lumotlari, jurnallar va global holatga kiritmang.
 
-1. operator telefon va elektron pochta uchun [RAM-LFE/FHE dastur siyosati](/uz/blockchain/ram-lfe.md) ni ro‘yxatdan o‘tkazadi
-2. operator `phone#team` va `email#team` kabi faol identifikator siyosatlarini ro‘yxatdan o‘tkazadi
-3. hamyon telefon yoki elektron pochtani mahalliy darajada normallashtiradi
-4. hamyon shifrlangan qiymatni yechuvchi qurilmaga yuboradi
-5. yechimchi `IdentifierResolutionReceipt` ni qaytaradi
-6. foydalanuvchi protokol natijasi yozuvi bilan `ClaimIdentifier` ni yuboradi
-7. zanjir shaffof bo‘lmagan identifikator va protokol natijasi yozuvining kriptografik xashini saqlaydi, xom telefon yoki email qiymatini emas
+Agar foydalanuvchilarni telefon raqami yoki elektron pochta manzili bo‘yicha topish kerak bo‘lsa, [RAM-LFE orqali identifikatorni biriktirishdan](/uz/blockchain/ram-lfe.md#claim-an-identifier) foydalaning. U reyestrda faqat yashirin identifikatorni saqlaydi, lekin siyosat egasi va xizmat ko‘rsatayotgan tugun asl qiymatni ko‘radi. Shifrlangan kirish asosida biriktirish mavjud emas. Komissiya homiyligi bu qadamga bog‘liq emas.
 
-Operator tomonidagi siyosat sozlamasi SDK yoki xizmat vazifasidir. Har bir identifikator turi uchun ushbu ko‘rsatma juftliklarini tuzing va yuboring:
+## 5. Komissiya siyosatini tekshirish {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+Komissiyalar tugun konfiguratsiyasi emas, balki zanjir holatidir. Genezis `root_fees_v1` nomli bitta maxsus parametrni belgilaydi:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| Maydon | Ma’nosi |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | Komissiya valyutasi. Global reyestrda bu tarmoqning XOR tokeni |
+| `fee_sink_account_id` | Yo‘q qilinmasdan o‘tkaziladigan komissiyalarni oladigan hisob |
+| `sponsor_vault_custody_account_id` | Barcha homiylik dasturlarining balanslarini saqlaydigan hisob |
+| `successful_claim_fee_exempt_authorities` | Ochiq XOR talabi muvaffaqiyatli bo‘lganda komissiya to‘lamaydigan hisoblar |
+| `base_fee` | Har bir oddiy tranzaksiya uchun to‘lov |
+| `per_byte_fee` | Imzolangan tranzaksiyaning har bir bayti uchun to‘lov |
+| `per_instruction_fee` | Har bir nativ ko‘rsatma uchun to‘lov |
+| `per_gas_unit_fee` | Bajarilishda o‘lchangan har bir gaz birligi uchun to‘lov |
 
-Buni elektron pochta uchun takrorlang:
+Nexus genezis shabloni `per_instruction_fee` ni `0.001`, `per_gas_unit_fee` ni `0.00005`, qolgan ikki stavkani esa `0` qilib belgilaydi. Boshqaruv stavkalarni va komissiya oluvchi hisobni o‘zgartirishi mumkin; o‘zgarish keyingi blokdan kuchga kiradi. Valyuta va homiy mablag‘larini saqlash hisobini genezisdan keyin o‘zgartirib bo‘lmaydi.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+Tarmoq komissiyasi yo‘q qilinadi. Muvaffaqiyatli tranzaksiya bajargan ishi uchun to‘laydi, lekin hech qachon o‘zi imzolagan cheklovdan ortiq to‘lamaydi. Bajarilish paytida rad etilgan tranzaksiya ham bajargan ishi uchun to‘laydi. Qabul bosqichida rad etilgan tranzaksiya hech narsa to‘lamaydi.
 
-Onboarding jarayonida, hamyon yoki backend mahalliy ravishda normallashtirishi kerak:
+## 6. Homiyni yaratish va mablag‘ bilan ta’minlash {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-8-qadamda homiy metadata fayli yaratilgandan so‘ng, ushbu metadatalar bilan foydalanuvchi imzolagan da’vo ko‘rsatmasini yuboring:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-Joriy CLI ushbu identitet ko‘rsatmalari uchun typed komandalarni taqdim etmaydi. SDK bilan serializatsiyalangan `InstructionBox` qiymatlarini yarating va ularni `ledger transaction stdin` orqali yuboring:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-Ushbu qoʻriqlash chizmalarini onboarding xizmatida saqlang:
-
-- hisob-aliaslar faqat odam o‘qiy oladigan handlelardir
-- xom telefon va elektron pochta qiymatlari hech qachon aliaslarda, metadata, loglarda yoki tranzaksiya yuklamalarida ko‘rinmaydi
-- hisob `uaid` ga ega, shundan oldin u shaxsiy identifikatorlarni talab qiladi
-- protokol natijasi yozuvlari bog'langan `policy_id`, `opaque_id`, `uaid`, `account_id` va muddati tugash
-- resolver tugmalari va yashirin dastur kriptografik majburiyat qiymatlari boshqaruv tomonidan nazorat qilinadi
-
-## 5. Nodda Homiylikni yoqing {#_5-enable-sponsorship-on-the-node}
-
-To‘lov homiyligi tugun va bajarish muhiti siyosatidir. Uni Nexus to‘lov sozlamalarida yoqing:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` tarmoq to‘lovi aktividir. SORA Nexus uchun bu XOR. Tarmog‘ingiz tomonidan taqdim etilgan faol XOR alias yoki yakka protokol-standart XOR aktiv ta’rif ID’sidan foydalaning.
-
-`sponsor_max_fee = "0"` har bir tranzaksiya bo‘yicha homiylik chegarasi yo‘qligini anglatadi. Ishlab chiqarishda, ma’lumotlar bo‘shlig‘idagi tranzaksiyalaringizning o‘rtacha hajmi va tranzaksiya bajarish xarajatlari profili haqida bilganingizdan so‘ng, nol bo‘lmagan chegarani belgilang.
-
-Ushbu konfiguratsiyani normal operator jarayoningiz orqali qayta ishga tushiring yoki o'tkazing.
-
-## 6. Homiyni Yaratish va Mablag‘ Bilan Ta’minlash {#_6-create-and-fund-the-sponsor}
-
-Agar kerak bo'lsa, homiy kalit juftligini hosil qiling:
+Zarur bo‘lsa, homiy uchun kalitlar juftini yarating:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-Ommaviy kalitni tarmog‘ingiz uchun hisob formatiga o‘tkazing:
+Ochiq kalitni tarmog‘ingizning hisob formatiga o‘giring:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-Sponsoring hisobini shaxsiy ro‘yxatdan o‘tish jarayoningiz orqali ro‘yxatdan o‘tkazing:
+Homiy hisobini maxfiy ro‘yxatga olish jarayoningiz orqali ro‘yxatdan o‘tkazing:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-Homiyni g‘azna, da’vo hisobi yoki mablag‘li boshqa hisobdagi XOR bilan moliyalashtiring:
+Homiyga g‘azna, talab hisobi yoki mablag‘i bor boshqa hisobdan XOR yuboring:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-Taira repetitsiyalari uchun, sinov tarmog‘i kranining yordamchisidan [Testnet XOR-ni Taira-da oling](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)ni `taira_faucet_claim.py` sifatida saqlang, so‘ng homiyni byudjetdan o‘tkazish o‘rniga jamoat sinov tarmog‘i krani bilan moliyalashtiring:
+Taira tarmog‘idagi mashqlar uchun [Taira tarmog‘ida sinov XOR olish](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) sahifasida ko‘rsatilganidek ommaviy krandan foydalaning.
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### Tahrirni yozish {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+Qoidalar va cheklovlarni `revision.json` faylida saqlang. Bu tahrir ilova tokenini o‘tkazish va jurnal xabarlari uchun, shuningdek faqat dasturga qo‘shilgan foydalanuvchilar uchun to‘laydi:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-Homiyning XOR balansini tekshiring:
+- Qoidada aniq amallar sanab o‘tiladi. Barcha amallarni qamraydigan umumiy belgi yo‘q va mos kelgan taqiqlovchi qoida ruxsat beruvchi qoidadan ustun turadi. Selektorlar joylashtirilgan shartnomani uning kod xeshi va kirish nuqtalari bilan, aniq IVM dasturi xeshini yoki ko‘p imzoli amallarni ham ko‘rsatishi mumkin.
+- `per_transaction` — bitta tranzaksiya uchun to‘lanishi mumkin bo‘lgan eng ko‘p summa. Qolgan cheklovlar blokka, butun dasturga va `epoch_length_blocks` uzunlikdagi epoxada bitta foydalanuvchiga tegishli. To‘rttalasi ham noldan katta bo‘lishi kerak.
+- `reserve_floor` — homiylik ishlatishi mumkin bo‘lmagan balans.
+- Tahrirni o‘zgartirib bo‘lmaydi. Qoida yoki cheklovni o‘zgartirish uchun 2-tahrirni tayyorlab qo‘ying.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### Dasturni yaratish, mablag‘ bilan ta’minlash va faollashtirish {#create-fund-and-activate-the-program}
+
+Homiy quyidagi beshta ko‘rsatmani shu tartibda imzolaydi. CLI vositasida ular uchun alohida buyruq yo‘q, shuning uchun bu misolda Python SDK ishlatiladi:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. Foydalanuvchiga homiyga kirish huquqini bering {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` — xazinadan yechib olingan mablag‘ni qabul qila oladigan yagona hisob. U ro‘yxatdan o‘tgan bo‘lishi kerak va keyin uni o‘zgartirib bo‘lmaydi. `activate_at_height` — tahrir kuchga kirishi mumkin bo‘lgan eng erta blok. Dasturda kamida bitta qo‘shilgan foydalanuvchi bo‘lishi yoki u ma’lumotlar makonining standart dasturi bo‘lishi, shuningdek xazinasida kamida `reserve_floor` va `per_transaction` yig‘indisi turishi shart; aks holda faollashtirish rad etiladi.
 
-Sponsor har bir foydalanuvchiga ularga to‘lovlarni undirish uchun ruxsat berishi kerak. Ushbu ruxsat foydalanuvchilarning o‘z xohishiga ko‘ra sponsor hisoblarini belgilashining oldini oladi.
+Homiy bu ishni boshqaga topshirishi mumkin. `CanManageFeeSponsorProgram` boshqa hisobga bitta homiyning barcha dasturlarini boshqarish imkonini beradi. `CanEnrollFeeSponsorProgram` hisobga bitta dasturga foydalanuvchilarni qo‘shish va undan chiqarish imkonini beradi. Mablag‘ni faqat homiyning o‘zi yechib olishi mumkin.
 
-Buni homiy hisobidan yoki dastur ijro muhit siyosatingiz tomonidan ruxsat berilgan operatsion hisobdan ishga tushiring:
+## 7. Foydalanuvchini dasturga qo‘shish {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+Har bir keyingi foydalanuvchi hisobini dasturga qo‘shing, masalan, ro‘yxatga olish xizmatingiz orqali:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-Xizmatlarga kirish uchun, buni oddiy hisob yaratish bosqichi qiling va yozib qo'ying:
+Hisob identifikatorini hisob paydo bo‘lishidan oldin ham qo‘shish mumkin. Shunda, agar qoida bu ko‘rsatmaga ruxsat bersa, uning homiy to‘lagan birinchi tranzaksiyasi hisobni ro‘yxatdan o‘tkazishi mumkin. Dasturga qo‘shilish hech qanday ko‘rsatmani bajarishga ruxsat bermaydi.
 
-- foydalanuvchi hisob
-- homiy hisob qaydnomasi
-- ma’lumotlar makoni yoki dastur
-- tasdiqlash chiptasi yoki boshqaruv qarori
+Tranzaksiyalari ma’lumotlar makoningizga yo‘naltiriladigan barcha foydalanuvchilarni qamrab olish uchun tahrirning moslik rejimini `enrolled_or_route_default` qilib belgilang va operatorlar dasturni ma’lumotlar makonlari katalogida ko‘rsatsin:
 
-Foydalanuvchining ruxsatlarini tekshirish uchun:
-
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
 ```
 
-## 8. Homiy Metama'lumotlarini qo'shish {#_8-attach-sponsor-metadata}
+Ro‘yxatga olish xizmatlari uchun quyidagilarni jurnalga yozing:
 
-Qayta ishlatiladigan metadata faylini yarating:
+- foydalanuvchi hisobi
+- homiylik dasturi va tahriri
+- ma’lumotlar makoni yoki ilova
+- tasdiqlash arizasi yoki boshqaruv qarori
 
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
+## 8. Homiy to‘laydigan tranzaksiyani yuborish {#_8-submit-a-sponsored-transaction}
 
-Ushbu metadata bilan taqdim etilgan har qanday yozuv homiyga hisoblanadi:
+Dasturni global komissiya parametrlari bilan tanlang:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-SDKs uchun, imzolangan tranzaksiyaga bir xil tranzaksiya metadata obyektini qo‘shing. Foydalanuvchi tranzaksiyani foydalanuvchining kaliti bilan imzolaydi. Homiy har bir foydalanuvchi tranzaksiyasini imzolamaydi, chunki avvalgi `CanUseFeeSponsor` grant avtentifikatsiya hisoblanadi.
+Har bir yuborish bir xil ketma-ketlikda bo‘ladi. CLI va SDK yordamchilari buni siz uchun bajaradi:
 
-## Shakl 1: Foydalanuvchilar Hech Qanday To'lov Olamaydilar {#pattern-1-users-pay-no-fees}
+1. Dastur va tahrir ko‘rsatilgan aniq imzolanmagan tranzaksiyani tuzing.
+2. `POST /v1/fees/quote` so‘rovini foydalanuvchining kaliti bilan imzolang. Tugun to‘lovlar, dasturning qolgan sig‘imi va har bir to‘lovning eng yuqori miqdori bilan javob beradi.
+3. Shu eng yuqori miqdorlarni tranzaksiyaga kiriting, uni imzolang va yuboring.
 
-Ilovani yoki operatorni barcha tarmoq to‘lovlarini qoplaganda buni ishlating.
+Smeta pulni band qilmaydi. Tugun tranzaksiyani qabul qilayotganda yana tekshiradi va shundan keyin blok yakuniy bo‘lguncha imzolangan eng yuqori miqdorni band qiladi.
 
-Dasturchi tekshiruv ro'yxati:
+| SDK | Homiyni tanlash | Smeta olish va imzolash | Dasturni o‘qish |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. Foydalanuvchining odatiy tranzaksiya ma'lumotlarini o'zgartirmang.
-2. `fee_sponsor` bilan tranzaksiya metama'lumotlarini qo‘shing.
-3. Foydalanuvchi sifatida imzo qo'ying.
-4. Shaxsiy ma’lumotlar makoni orqali yuboring.
+Komissiya sozlamalarini tranzaksiya metama’lumotlariga joylamang. `fee_sponsor`, `gas_asset_id` va `gas_limit` kalitlari rad etiladi.
 
-Foydalanuvchi hisobida XOR balansi bo‘lishi shart emas. Homiy hisobida belgilangan Nexus to‘lovlarni qoplash uchun yetarli XOR bo‘lishi kerak.
+## 1-shablon: foydalanuvchilar komissiya to‘lamaydi {#pattern-1-users-pay-no-fees}
 
-## Namuna 2: Foydalanuvchilar Mahalliy Token Uchun To'laydi {#pattern-2-users-pay-a-local-token}
+Barcha tarmoq komissiyalarini ilova yoki operator o‘z zimmasiga olganda shu usuldan foydalaning.
 
-Foydalanuvchilar XOR ni ushlab turmasligi kerak bo'lgan hollarda, lekin dataspace ichki ilova to‘lovi, kredit sarfi yoki kvota tokenini talab qilganda buni ishlating.
+Ishlab chiquvchi uchun nazorat ro‘yxati:
 
-Ushbu naqshda mahalliy token ilova to‘lovi hisoblanadi. Bu tarmoq to‘lovi aktiv emas. Homiy hali ham tarmoq to‘lovini XOR da to‘laydi.
+1. Foydalanuvchining odatdagi tranzaksiya foydali yukini o‘zgartirmang.
+2. Komissiya to‘lovchi sifatida homiylik dasturi va tahririni tanlang.
+3. Smeta oling, so‘ng foydalanuvchi sifatida imzolang.
+4. Maxfiy ma’lumotlar makoni marshruti orqali yuboring.
 
-Masalan, maxfiy ma’lumotlar makonida mahalliy tokenni ishlating:
+Foydalanuvchi hisobiga XOR balansi kerak emas. Dastur xazinasida komissiyalarni qoplash uchun `reserve_floor` dan yuqori yetarli XOR turishi kerak.
+
+## 2-shablon: foydalanuvchilar mahalliy tokenda to‘laydi {#pattern-2-users-pay-a-local-token}
+
+Foydalanuvchilar XOR saqlamasligi kerak, lekin ma’lumotlar makoniga ilovaning ichki komissiyasi, kredit sarfi yoki kvota tokeni zarur bo‘lganda shu usuldan foydalaning.
+
+Bu yondashuvda mahalliy token ilova uchun to‘lovdir. U tarmoq komissiyasi aktivi emas. Tarmoq komissiyasini baribir homiy XOR bilan to‘laydi.
+
+Masalan, maxfiy ma’lumotlar makonida mahalliy tokendan foydalaning:
 
 ```text
 usage#billing.team
 ```
 
-Foydalanuvchilarga onboarding, obuna yangilanishi yoki kvota ajratish vaqtida `usage#billing.team` bilan mablag‘ ta’minlang. Keyin foydalanuvchi tranzaksiyasini atomik qiling:
+Ro‘yxatga olish, obunani uzaytirish yoki kvota ajratish vaqtida foydalanuvchilarga `usage#billing.team` tokenlarini bering. So‘ngra foydalanuvchi tranzaksiyasini atomik qiling:
 
-1. foydalanuvchidan homiyga mahalliy tokenlarni uzatish
-2. so'ralgan ilova operatsiyasini bajarish
-3. `fee_sponsor` metama'lumotlarni qo‘shing, shunda homiy XOR to‘laydi
+1. mahalliy tokenlarni foydalanuvchidan homiyga o‘tkazish
+2. so‘ralgan ilova amalini bajarish
+3. XOR-ni homiy to‘lashi uchun homiylik dasturini tanlash
 
-Minimal CLI tutun testi shunchaki XOR tomonidan homiylik qilinadigan lokal-token uzatishdir:
+CLI orqali eng sodda tezkor sinov — homiy XOR bilan ta’minlaydigan mahalliy token o‘tkazmasining o‘zi:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-Haqiqiy ilova uchun, mahalliy-token to‘lovini alohida imkon qadar amalga oshiriladigan tranzaksiya sifatida yubormang. To‘lov va biznes ko‘rsatmasini o‘z ichiga olgan bitta imzolangan tranzaksiyani yarating yoki biznes operatsiyasini qo‘llashdan oldin mahalliy tokenni to‘playdigan shartnoma kirish nuqtasini taqdim eting.
+Haqiqiy ilovada mahalliy tokendagi to‘lovni bajarilishi kafolatlanmagan alohida tranzaksiya sifatida yubormang. To‘lovni ham, biznes ko‘rsatmasini ham o‘z ichiga olgan bitta imzolangan tranzaksiya tuzing yoki biznes amalini qo‘llashdan oldin mahalliy tokenni yig‘ib oladigan shartnoma kirish nuqtasini taqdim eting.
 
-Ilovangizda yoki shartnomangizda konvertatsiya siyosatini saqlang:
+Konvertatsiya siyosatini ilova yoki shartnomangizda saqlang:
 
-- qaysi operatsiya qancha mahalliy token birliklarini talab qiladi
-- mahalliy token oqimi homiy XOR to‘ldirishlariga qanday xarita qilinadi
-- foydalanuvchi balansi juda past bo‘lganda nima bo‘ladi
-- homiy XOR balansi juda past bo'lganda nima bo'ladi
+- qaysi amal necha birlik mahalliy token turadi
+- mahalliy token tushumi homiyning XOR balansini to‘ldirishga qanday mos keladi
+- foydalanuvchi balansi yetarli bo‘lmaganda nima sodir bo‘ladi
+- dastur xazinasi yoki byudjeti tugaganda nima bo‘lishi
 
-::: warning
+Tranzaksiyadagi har bir ko‘rsatma, jumladan token o‘tkazmasi ham, dastur tahriridagi ruxsat beruvchi qoidaga mos kelishi kerak.
 
-Homiydan shu gaz aktivida ham haq olishni istamasangiz, “mahalliy token to‘lovi” andozasi uchun `gas_asset_id` dan foydalanmang. Joriy bajarish muhitida `fee_sponsor` sozlangan konveyer gaz aktivi yechimlari uchun ham homiyni to‘lovchi qiladi. Mahalliy tokenlardagi foydalanuvchi to‘lovlarini o‘tkazish amali yoki shartnoma qoidasi orqali aniq undiring.
+## Homiy to‘laydigan tranzaksiyalardagi xatolarni aniqlash {#debug-failed-sponsored-transactions}
 
-:::
+Rad javobida barqaror kod, qayta urinish yordam berishi yoki bermasligi, reyestr balandligi hamda dastur va tahrir bo‘ladi:
 
-## Sponsorlashgan Tranzaksiyalarni Nosozligini Tuzatish Muvaffaqiyatsiz Bo'ldi {#debug-failed-sponsored-transactions}
-
-Odatdagi rad etish sabablar odatda bitta yetishmayotgan sozlash bosqichiga ishora qiladi:
-
-|Xato matni|Nimani tekshirish|
+| Kod | Nimani tekshirish kerak |
 | --- | --- |
-| `fee sponsorship is disabled` | `nexus.fees.sponsorship_enabled` hali ham tugunda `false`. |
-| `fee sponsor is not authorized` |Foydalanuvchida bu homiy uchun `CanUseFeeSponsor` mavjud emas.|
-| `fee asset ... is missing` |Homiy sozlangan XOR to'lov aktiviga ega emas.|
-| `fee balance ... is insufficient` |Homiyning XOR balansini to‘ldiring.|
-| `fee exceeds sponsor_max_fee` |Tranzaksiya hajmini/gazni oshiring `sponsor_max_fee` yoki kamaytiring.|
-| `invalid nexus fee asset id` |`nexus.fees.fee_asset_id` yoki XOR aktiv aliasini tuzating.|
+| `program_not_found`, `revision_not_found` | So‘rovdagi dastur identifikatori yoki tahrir raqami. |
+| `program_not_active`, `revision_not_active` | Dastur tayyorlab qo‘yilgan, to‘xtatib turilgan yoki yopilmoqda, yoxud boshqa tahrir faol. |
+| `beneficiary_not_eligible` | Foydalanuvchi dasturga qo‘shilmagan va marshrutda mos standart dastur yo‘q. |
+| `operation_not_allowed`, `operation_denied` | Ko‘rsatmaga hech bir ruxsat beruvchi qoida mos kelmaydi yoki taqiqlovchi qoida mos keladi. |
+| `fee_asset_not_covered` | Tahrirda bu komissiya valyutasi uchun byudjet yo‘q. |
+| `program_transaction_limit_exceeded` | Komissiya `per_transaction` dan yuqori. |
+| `program_block_budget_exhausted` | Keyingi blokni kuting. |
+| `program_epoch_budget_exhausted`, `beneficiary_epoch_budget_exhausted` | Keyingi epoxani kuting yoki cheklovi yuqoriroq tahrirni faollashtiring. |
+| `vault_insufficient` | Dasturga mablag‘ kiriting. Balans `reserve_floor` dan yuqori turishi kerak. |
+| `signed_limit_exceeded` | Yangi smeta so‘rang va qayta imzolang. |
+| `invalid_program_configuration` | Ma’lumotlar makoni o‘z reyestr ildizini yuritadi yoki dastur yozuvi yaroqsiz. |
 
-2-shablonni tuzatishda, har ikkala balansni tekshiring:
+2-shablon bo‘yicha nosozlikni qidirayotganda xazinani to‘ldirishda ishlatiladigan homiyning erkin XOR balansini va foydalanuvchining token balansini ham tekshiring:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## Homiyni boshqaring {#operate-the-sponsor}
+## Homiyni boshqarish {#operate-the-sponsor}
 
-Sponsorni xazina hisobvaragʻi sifatida ko‘ring:
+Homiyga g‘azna hisobi sifatida qarang:
 
-- testnet, staging va mainnet uchun alohida homiy kalitlarini saqlang
-- sponsor XOR balansi qabul qilish minimal chegarasiga yetishidan oldin ogohlantirish
-- trafik tasniflangandan so‘ng nolga teng bo‘lmagan `sponsor_max_fee` chegarani o‘rnatish
-- ilovangizda yoki eshikda homiylik qilinadigan yozuvlarni tezlik chegarasini belgilash
-- foydalanuvchilar dataspace'dan chiqqanda `CanUseFeeSponsor` ni bekor qilmoq
-- foydalanuvchi tranzaksiyalari kriptografik xeshlarini, mahalliy-token to‘lovlarini va homiy XOR debetlarini uyg‘unlashtirish
+- sinov tarmog‘i, oraliq muhit va asosiy tarmoq uchun homiyning alohida kalitlarini saqlang
+- xazina balansi `reserve_floor` ga yetishidan oldin ogohlantirish bering
+- o‘lchangan trafikka mos cheklovlarni belgilang, `per_beneficiary_epoch` past bo‘lsin
+- homiylik qilinadigan yozish amallarining tezligini ilova yoki shlyuzda cheklang
+- foydalanuvchilar ma’lumotlar makonini tark etganda ularni dasturdan chiqaring
+- foydalanuvchi tranzaksiyalari xeshlari, mahalliy tokendagi to‘lovlar va har bir tranzaksiya natijasidagi komissiya kvitansiyasini solishtiring
 
-Foydalanuvchi uchun homiylikni bekor qilish:
+Bitta foydalanuvchini `UnenrollFeeSponsorBeneficiary` bilan to‘xtating. Butun dasturni `PauseFeeSponsorProgram` bilan to‘xtating:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| Ko‘rsatma | Ta’siri |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | Yangi homiylikni rad etadi. Xazinadagi mablag‘ni yechib olish mumkin |
+| `BeginCloseFeeSponsorProgram` | To‘xtatib turilgan dasturni yopishni boshlaydi |
+| `WithdrawFeeSponsorProgram` | To‘xtatib turilgan yoki yopilayotgan dasturning xazina balansini to‘lov oluvchi hisobga yuboradi |
+| `CloseFeeSponsorProgram` | Dasturni butunlay yopadi. Uning nomidan qayta foydalanib bo‘lmaydi |
+
+Python SDK ularning har biri uchun tuzuvchi funksiyaga ega, masalan `Instruction.pause_fee_sponsor_program`.
 
 ## Tegishli sahifalar {#related-pages}
 
-- [SORA Nexus Dataspaces ga ulaning](/uz/get-started/sora-nexus-dataspaces.md)
-- [Iroha 3 ni CLI orqali boshqaring](/uz/get-started/operate-iroha-via-cli.md)
+- [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)
+- [Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md)
 - [Aktivlar](/uz/blockchain/assets.md)
 - [Ruxsatlar](/uz/blockchain/permissions.md)
 - [Ruxsat tokenlari](/uz/reference/permissions.md)

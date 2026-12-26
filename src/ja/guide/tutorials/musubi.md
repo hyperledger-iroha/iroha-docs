@@ -1,42 +1,133 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: 621d1795fd1c3cc62462a9a91af68fe684c0ff5293f5e77801420dc8318bac38
+translation_source_hash: f707ebae6f79dcffd092d676f830ccd07cb4793a4ccfb2f2e2be2d923213f4f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Musubi Kotodama パッケージ {#musubi-kotodama-packages}
 
-Musubi は Kotodama ソースパッケージの初回リリース用パッケージマネージャーです。これは正確なオンチェーン依存関係グラフを解決し、SoraFS を認証します。ソースをアーカイブし、選択したワークスペースをコンパイルしてテストし、標準的な CAR アーカイブを作成し、Iroha を通じて不変のリリースを公開します。
+Musubi は、Iroha のスマートコントラクト言語 Kotodama 用のパッケージマネージャー兼コントラクトツールです。手元のコンピューターでコントラクトを作成、コンパイル、テストし、ネットワークにデプロイして呼び出します。
 
-次のような場合に Musubi を使用してください:
+Musubi は共有ライブラリも管理します。正確なオンチェーンの依存関係グラフを解決し、SoraFS のソースアーカイブを認証し、正規の CAR アーカイブをビルドして、変更不可能なリリースを Iroha 経由で公開します。
 
-- 再利用可能な Kotodama 関数ライブラリを公開する
-- `Musubi.lock`に正確な有向グラフを固定する
-- 最終化された SoraFS アーカイブ暗号コミットメント値から依存元を再構築する
-- 1つのパッケージまたは複数パッケージのワークスペースを構築してテストする
-- オンチェーンレジストリを通じてパッケージを検査、公開、削除、維持、またはエイリアスする
+Musubi は、次のような場合に使用します：
+
+- Kotodama コントラクトを作成、テスト、デプロイし、呼び出す
+- 再利用可能な Kotodama の関数ライブラリを公開する
+- 推移的な依存関係のグラフを `Musubi.lock` で正確に固定する
+- 確定済みの SoraFS アーカイブコミットメントから、依存関係のソースを再構築する
+- 1 つのパッケージ、または複数パッケージのワークスペースをビルドしてテストする
+- オンチェーンレジストリを通じて、パッケージの確認、公開、ヤンク（取り下げ）、保守、エイリアスの設定を行う
+
+## Musubi をインストールする {#install-musubi}
+
+Iroha リポジトリのルートで、コマンドをビルドします：
+
+```bash
+cargo build --release --locked -p musubi
+export PATH="$PWD/target/release:$PATH"
+musubi --help
+```
+
+## コントラクトを作成してテストする {#create-and-test-a-contract}
+
+`musubi new` は、そのまま動作するパッケージを作成します。内容は、カウンターコントラクト、4 つのテスト、README、`.gitignore` です。
+
+```bash
+musubi new counter
+cd counter
+
+musubi check
+musubi test
+musubi build
+```
+
+`check` はエラーを検出し、`test` は手元のコンピューター上の Iroha Virtual Machine でテストを実行し、`build` はバイトコードを `target/kotodama/local/counter/dev/counter.to` に書き込みます。これらのコマンドには、ネットワークもウォレットも必要ありません。
+
+テストを 1 つだけ実行するには、`musubi test --filter owner_raises_the_count --exact` を使用します。既存のディレクトリにパッケージを作成するには、`musubi init` を使用します。
+
+## コントラクトをデプロイして呼び出す {#deploy-and-call-a-contract}
+
+次の手順では、`../localnet` にある[ローカルネットワーク](/ja/guide/tutorials/index.md#prepare-a-local-network)を使用します。まず Musubi にウォレットを設定し、コントラクト名に使うドメインを取得します：
+
+```bash
+musubi wallet import --wallet local --config ../localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Musubi は、プロジェクトの外にある非公開ディレクトリでウォレットを保管します。公開テストネットの場合は、代わりに `musubi wallet create` と `musubi wallet fund` を使用してください。Taira にアカウントを作成し、フォーセットから資金を入れます。
+
+パッケージをネットワークに結び付け、コントラクトにオンチェーン名を付けてから、デプロイします：
+
+```bash
+musubi network configure localnet --wallet local \
+  --contract counter --alias counter::docs.universal
+musubi deploy --activate \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+```
+
+`network configure` は `Musubi.networks.toml` を書き込みます。このファイルにはネットワーク ID とウォレット設定のパスが保存されます。鍵が保存されることはありません。
+
+`deploy` は、`production` プロファイルでコントラクトを再ビルドし、手数料を表示し、トランザクションを送信して、`Applied` になるまで待ちます。カウンターは、初期状態を設定する `hajimari` フックを宣言しています。このフックが実行されるまで、コントラクトは他の呼び出しをすべて拒否します。`--activate` を付けると、デプロイ後にこのフックが実行されます。
+
+`--max-fee` は、フックに対して支払うことに同意する最大額で、単位は `--max-fee-asset` で指定した資産です。上記の ID は、生成されたローカルネットワークの XOR です。コントラクト呼び出しでは、まずガス上限全体に対する手数料（このネットワークでは約 75 XOR）が確保され、その後、実際に使用したガスの分だけが支払われます。このコントラクトでは 1 XOR 未満です。
+
+カウンターを変更できるのは、その `Increment` 権限を持つアカウントだけです。`deploy` が出力したコントラクトアドレスを使って、次の内容を `increment.json` として保存します：
+
+```json
+{
+  "name": "CanUseContractPermission",
+  "payload": {"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}
+}
+```
+
+`payload` は、空白を入れずに 1 行で記述してください。CLI は[正規の JSON](/ja/blockchain/metadata.md#json-input-for-the-cli) だけを受け付けます。
+
+自分のアカウントに権限を付与し、コントラクトを呼び出して、結果を読み取ります：
+
+```bash
+iroha --config ../localnet/client.toml --fee-payer authority \
+  account permission grant --id "<YOUR_ACCOUNT_ID>" < increment.json
+
+musubi call --entrypoint increment --args '{"step":"1"}' \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+musubi view --contract counter --entrypoint current
+```
+
+`int` 引数は、`"1"` のように 10 進数の文字列で記述します。`call` は署名の前に呼び出しをシミュレーションし、シミュレーションが失敗すると停止します。`view` は状態を読み取るもので、費用はかかりません。
+
+### 中断したデプロイを復旧する {#recover-an-interrupted-deployment}
+
+`deploy` と `call` は、送信する前に、署名済みトランザクションを `target/` 配下のジャーナルに保存します。コマンドが途中で停止した場合は、そのジャーナルのパスを指定して続行してください：
+
+```bash
+musubi deploy --resume '<JOURNAL>'
+musubi call --resume '<JOURNAL>'
+```
+
+Musubi は同じトランザクションの追跡を続け、新しいトランザクションには署名しません。`--prepare` は送信せずにジャーナルを作成し、`--cancel <JOURNAL>` は一度も送信されていないプランを破棄します。
 
 ## パッケージ名 {#package-names}
 
-標準パッケージセレクターは使用します:
+正規のパッケージセレクターは、次の形式です：
 
 ```text
 namespace/package
 ```
 
-正確なリリース識別子にバージョンを追加する：
+正確なリリース識別子では、バージョンを付け加えます：
 
 ```text
 namespace/package@version
 ```
 
-名前空間の前に先行する `@` はありません。名前空間は、`universal` のようなデータスペースのルートか、`dex.universal` のようなドメインが指定されたデータスペースのいずれかです。ブロックチェーン台帳は、パッケージが請求される前に、その構造上の名前空間を1つの安定したホームデータスペースに結びつけます。
+名前空間の前に `@` は付きません。名前空間は、`universal` のようなデータスペースのルート、または `dex.universal` のようなドメイン修飾付きのデータスペースのいずれかです。パッケージを請求する前に、台帳がこの構造的な名前空間を 1 つの固定されたホームデータスペースに結び付けます。
 
-## 技術的マニフェストとロックファイル {#manifest-and-lockfile}
+## マニフェストとロックファイル {#manifest-and-lockfile}
 
-パッケージは閉鎖された初回リリース `Musubi.toml` スキーマを使用します。技術マニフェストは `manifest-version = 1`、Kotodama 版 `"1"`、および IVM ABI バージョン `1` を宣言する必要があります。代替の技術マニフェストや ABI モードはありません。
+パッケージは、最初のリリースの閉じた `Musubi.toml` スキーマを使用します。マニフェストでは、`manifest-version = 1`、Kotodama のエディション `"1"`、IVM ABI のバージョン `1` を宣言する必要があります。これ以外のマニフェストや ABI のモードはありません。
 
 ```toml
 manifest-version = 1
@@ -57,21 +148,37 @@ package = "std.universal/math"
 version = "^1.0.0"
 ```
 
-依存関係は、正確なバージョン、キャレットまたはチルダの要件、`1.*` のようなワイルドカード、`>=1.0.0,<2.0.0` のようなカンマ区切りの比較子セットを使用できます。依存関係テーブルのキーは親ローカルのインポートエイリアスです。`package` は常に正規のレジストリセレクターです。
+この例はライブラリです。パッケージでは、コントラクトとテストも宣言できます：
 
-`Musubi.lock` はグラフを正確なジェネシス由来の `NetworkId` と最終化されたレジストリスナップショットにバインドします。選択されたワークスペースルートと不変のリリースノードを記録します。リリース、ソース、インターフェース、アーカイブ、ABI、および正確な依存エッジ暗号コミットメント値を含む。解決されたグラフがそれらを必要とする場合、並列バージョンが許可されます。
+```toml
+[[contract]]
+name = "counter"
+path = "contracts/counter.ko"
 
-## Taira SoraFS を取得するように設定 {#configure-taira-sorafs-fetching}
+[[test]]
+name = "counter"
+path = "tests/counter.test.ko"
+```
 
-Taira これはこのワークフローのパブリックテストネットです。から始めてください Taira チェックインされたチェーンおよび現在固定されたジェネシス派生ネットワーク識別子を使用したクライアント構成、 次に、プロバイダー固有の認証済みフェッチバインディングを下に追加します。A Taira リセットは〜を変えることができる `NetworkId`; 安定したチェーンから推測するのではなく、署名済みのデプロイメントプロファイルからそれを更新する UUID. アカウント署名用の資料およびプロバイダ運用者キーは、オーナー専用のソフトウェア実行ファイルに保持されなければなりません。
+`[lints]` テーブルでは、`unused-local = "deny"` のように、コンパイラーの各リントのレベルを設定します。リントの一覧は `koto explain --list` で表示できます。複数のパッケージをまとめてビルドするには、`members` を含む `[workspace]` テーブルを持つ `Musubi.toml` があるディレクトリの下に、それらのパッケージを置きます。
+
+依存関係には、正確なバージョン、キャレットまたはチルダによる要件、`1.*` のようなワイルドカード、`>=1.0.0,<2.0.0` のようなカンマ区切りの比較条件を使用できます。依存関係テーブルのキーは、親パッケージ内だけで有効なインポート用エイリアスです。`package` には、常に正規のレジストリセレクターを指定します。
+
+`Musubi.lock` は、ジェネシスから導出された正確な `NetworkId` と、確定済みのレジストリスナップショットにグラフを結び付けます。選択されたワークスペースのルートと、変更不可能なリリースノードを記録します。これには、リリース、ソース、インターフェース、アーカイブ、ABI、正確な依存関係エッジのコミットメントが含まれます。解決されたグラフで必要な場合は、同じパッケージの複数のバージョンを並行して使用できます。
+
+## Taira SoraFS からの取得を設定する {#configure-taira-sorafs-fetching}
+
+このセクションが必要になるのは、パッケージがレジストリのライブラリに依存する場合だけです。
+
+Taira は、このワークフローで使用する公開テストネットです。チェックイン済みのチェーンと、現在固定されているジェネシス由来のネットワーク ID を持つ Taira のクライアント設定から始め、プロバイダー固有の認証付き取得バインディングを以下のとおり追加します。Taira がリセットされると、`NetworkId` が変わることがあります。変わらないチェーン UUID から推測せず、署名済みのデプロイプロファイルから更新してください。アカウントの署名用の鍵素材とプロバイダーの運用者鍵は、所有者だけが読み取れるランタイムファイルに置いておく必要があります。
 
 ```toml
 torii_url = "https://taira.sora.org/"
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 
 [musubi.fetch]
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 client_id = "musubi-taira"
 request_timeout_ms = 30000
 
@@ -82,131 +189,180 @@ operator_public_key = "REPLACE_WITH_PROVIDER_AUTHORIZED_OPERATOR_PUBLIC_KEY"
 operator_private_key_file = "./secrets/taira-sorafs-provider.key"
 ```
 
-パブリックテストネットのルートから Taira の認定プロバイダーを確認してください:
+この `network_id` を使用する前に、ノードが報告する値および運用者が告知した値と照合してください：
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+公開テストネットのルートエンドポイントから、Taira が受け入れているプロバイダーを検出します：
 
 ```bash
 export TAIRA_ROOT=https://taira.sora.org
 curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
 ```
 
-プロバイダカタログはプロバイダの識別情報と公開された API エンドポイントを提供します。選択したプロバイダから一致するオペレーター認証を取得してください。ソフトウェアランタイムはそのキーを使用して制限付きストリームトークンを要求します。トークンは CLI 引数でもロックファイルの内容でもありません。
+プロバイダーカタログは、プロバイダーのアイデンティティと公開されているエンドポイントを提供します。対応する運用者の認可は、選択したプロバイダーから取得してください。ランタイムはその鍵を使用して、範囲が制限されたストリームトークンを要求します。トークンは CLI の引数でも、ロックファイルの内容でもありません。
 
-Taira バリデータピン URL を `url` として使用しないでください。チェックインされたバリデータには埋め込み SoraFS ストレージが無効になっています。それらの `https://taira-validator-{1,2,3,4}.sora.org` API エンドポイントはピン登録を受け入れますが、アーカイブの読み取りは選択された承認プロバイダの HTTPS オリジンを使用します。
+Taira バリデーターのピン URL を `url` として使用しないでください。リポジトリにチェックインされているバリデーターでは、組み込みの SoraFS ストレージが無効になっています。これらのバリデーターの `https://taira-validator-{1,2,3,4}.sora.org` エンドポイントはピンの登録を受け付けますが、アーカイブの読み取りには、受け入れ済みの中から選択したプロバイダーの HTTPS オリジンを使用します。
 
 ## ローカルワークフロー {#local-workflow}
 
-上流の Iroha ワークスペースのルートから、パッケージディレクトリを作成するか移動し、Cargo を使って Musubi を実行します:
+ライブラリパッケージを作成し、依存関係を追加して、上のセクションのクライアント設定で各ステップを実行します：
 
 ```bash
-mkdir -p examples/swap-core
-cd examples/swap-core
+mkdir swap-core
+cd swap-core
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  init . --namespace dex.universal --name swap-core --export quote
+musubi init . --template library \
+  --namespace dex.universal --name swap-core --export quote
+musubi add std.universal/math --version '^1.0.0' --rename math
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  add std.universal/math --version '^1.0.0' --rename math
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- fetch --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- check --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- build --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- test --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- package --config client.toml
+musubi fetch --config client.toml
+musubi check --config client.toml
+musubi build --config client.toml
+musubi test --config client.toml
+musubi package --config client.toml
 ```
 
-`fetch` は最終的なレジストリグラフを解決し、許可されている場合に `Musubi.lock` を更新し、認証された SoraFS の場所から変更不可能なローカルキャッシュを埋めます。`check`、`build`、`test`、および `package` は、それぞれの作業を行う前に同じグラフとキャッシュのチェックを実行します。
+`fetch` は、確定済みのレジストリグラフを解決し、許可されている場合は `Musubi.lock` を更新し、認証済みの SoraFS の場所から変更不可能なローカルキャッシュを満たします。`check`、`build`、`test`、`package` は、それぞれの処理の前に、同じグラフとキャッシュの検査を行います。
 
-`--locked`を使用して、ロックファイルの変更を拒否します。`--offline`は、レジストリインデックスとすべての必要なアーカイブがすでにキャッシュされている場合にのみ使用してください。`--frozen`はこれら二つの制約を組み合わせます。オフラインキャッシュでミスが発生すると失敗します。Musubi は、未解決のロックファイルを書き込むことは決してありません。
+ロックファイルの変更をすべて拒否するには、`--locked` を使用します。`--offline` は、レジストリのインデックスと必要なすべてのアーカイブがすでにキャッシュされている場合にのみ使用してください。`--frozen` は、この 2 つの制約を組み合わせたものです。オフラインでキャッシュに見つからない場合は失敗します。Musubi が未解決のロックファイルを書き込むことはありません。
 
-依存元は、`math::add()` のような修飾された技術的呼び出しを決定論的な内部 Kotodama 名に書き換えることによってリンクされます。依存技術未エクスポート関数への呼び出しは拒否されます。インポートされたライブラリは関数を公開します。ローカルの `[[contract]]` および `[[test]]` ターゲットは明示的なパッケージターゲットのままです。
+依存関係のソースは、`math::add()` のような修飾付きの呼び出しを、決定論的な内部の Kotodama 名に書き換えることでリンクされます。エクスポートされていない関数を依存関係から呼び出すと、拒否されます。インポートしたライブラリは関数を公開します。ローカルの `[[contract]]` と `[[test]]` のターゲットは、引き続き明示的なパッケージターゲットです。
 
 ## キャッシュの検証と修復 {#cache-verification-and-repair}
 
-パブリックキャッシュコマンドは、レジストリに公開された不変のアーカイブ上で動作します。
+公開されているキャッシュコマンドは、レジストリにコミットメントが記録された、変更不可能なアーカイブを操作します：
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache verify --all --config client.toml
+musubi cache verify --all --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache repair --config client.toml
+musubi cache repair --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache prune --dry-run --config client.toml
+musubi cache prune --dry-run --config client.toml
 ```
 
-`cache repair` は信頼された子孫を隔離して破損させ、確定プロバイダーの証拠が許すときに正確なアーカイブを再取得します。プルーニングは、ライブの空でないミューテーションに対して意図的にフェイルクローズです。`--dry-run` を使用して機密候補を検査してください。
+`cache repair` は、信頼済み領域の配下にある破損した項目を隔離し、確定済みのプロバイダーの証拠によって許可される場合は、正確なアーカイブを再取得します。空でない使用中のキャッシュを変更するプルーニングは、意図的に、安全側に倒して拒否する（フェイルクローズ）動作になっています。分類された候補を確認するには、`--dry-run` を使用してください。
 
-## パッケージ化と公開 {#packaging-and-publishing}
+## パッケージの作成と公開 {#packaging-and-publishing}
 
-アーカイブを書く前にクリーンなポジティブファイルセットを検査し、その後、標準パッケージを作成します:
+アーカイブを書き込む前に、含める対象として明示されたファイルの一覧に余分なものがないことを確認してから、正規のパッケージをビルドします：
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --list --locked --config client.toml
+musubi package --list --locked --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --locked --config client.toml
+musubi package --locked --config client.toml
 ```
 
-`package` は `target/package/<namespace>-<name>-<version>.car` を書きます。CAR は標準パッケージ技術マニフェスト、セマンティックリリース技術マニフェスト、正確な検証ロック、ソースツリーにバインドします。インターフェースの暗号学的ダイジェスト値、および SoraFS アーカイブ暗号学的コミットメント値。初回リリースの CLI には、個別の`pack`、`--car-out`、`--sorafs-manifest-out`、または`--source-plan-out`コマンドはありません。
+`package` は、`target/package/<namespace>-<name>-<version>.car` を書き出します。CAR は、正規のパッケージマニフェスト、セマンティックなリリースマニフェスト、正確な検証用ロック、ソースツリー、インターフェースのダイジェスト、SoraFS のアーカイブコミットメントを結び付けます。最初のリリースの CLI には、`pack`、`--car-out`、`--sorafs-manifest-out`、`--source-plan-out` という個別のコマンドはありません。
 
-公開は署名済みで再開可能なネットワークワークフローです。選択された `client.toml` には、必要な `[musubi.publication]` バインディングおよびアカウントと Taira ネットワーク構成が含まれている必要があります。ワークスペースメンバーを正確に1つパッケージしてください:
+公開は、署名を伴う再開可能なネットワークワークフローです。選択した `client.toml` には、アカウントと Taira ネットワークの設定に加えて、必要な `[musubi.publication]` のバインディングが含まれている必要があります：
+
+| キー | 値 |
+| --- | --- |
+| `seed_ingress_url` | アーカイブを受け取るサービスの HTTPS アドレス |
+| `storage_coordinator_url` | アーカイブをピン留めして複製するサービスの HTTPS アドレス |
+| `ingress_broker` | 受け入れ済みのイングレスサービスのアカウント ID |
+| `seed_provider` | 最初の SoraFS ストレージプロバイダーの ID |
+| `expected_policy_revision` | 想定するレジストリポリシーのリビジョン |
+| `provider_gateways` | プロバイダーごとの `provider_id`、`url`、`attestation_url` |
+| `request_timeout_ms` | リクエストのタイムアウト（省略可能） |
+| `namespace_delegation_file` | 名前空間の所有者が公開を許可していることの証明（省略可能） |
+
+これらの値は、レジストリの運用者から入手してください。パッケージの名前空間は台帳に登録されている必要があり、`musubi publish` は仮の名前空間 `local` を拒否します。ワークスペースのメンバーを 1 つだけパッケージ化します：
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  publish -p dex.universal/swap-core --locked --config client.toml
+musubi publish -p dex.universal/swap-core --locked --config client.toml
 ```
 
-操作ジャーナルとシード侵入境界が耐久性があることを確認するために `--detach` を使用してください。耐久性のある操作を `publish --resume <operation-id> --config client.toml` で続行します。より狭い `--recover <operation-id>` パスは再構築のみを行います未使用のプリイングレスジャーナル用の変更不可の補助記録が不足しています。公開 `--dry-run` や一般公開のアップロード代替はありません。ローカルプレフライトのために `package --list` と `package` を実行してください。
+操作ジャーナルとシードイングレスの境界が永続化された時点で制御を戻すには、`--detach` を使用します。永続化された操作を続行するには、`publish --resume <operation-id> --config client.toml` を使用します。より範囲の狭い `--recover <operation-id>` は、イングレス前の手つかずのジャーナルについて、欠けている変更不可能な補助ファイルを再構築するだけです。公開処理には `--dry-run` も、汎用の公開アップロードへのフォールバックもありません。ローカルでの事前検査には、`package --list` と `package` を実行してください。
 
-## レジストリクエリとライフサイクル {#registry-queries-and-lifecycle}
+## レジストリのクエリとライフサイクル {#registry-queries-and-lifecycle}
 
-同じ Taira クライアント構成で、最終的なレジストリを検索して確認してください：
+同じ Taira のクライアント設定を使って、確定済みのレジストリを検索し、内容を確認します：
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  search swap --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  info dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  versions dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  alias resolve swap --config client.toml
+musubi search swap --config client.toml
+musubi info dex.universal/swap-core --config client.toml
+musubi versions dex.universal/swap-core --config client.toml
+musubi alias resolve swap --config client.toml
 ```
 
-ヤンキングは、新しい解決策から不変のリリースを除外しますが、既存の正確なロックは再現可能なままです。まず現在のヤンクリビジョンを読み取り、その後、比較・設定ミューテーションを送信します。
+ヤンク（取り下げ）を行うと、変更不可能なリリースが新しい依存関係の解決から除外されます。既存の正確なロックは、引き続き再現できます。まず現在のヤンクのリビジョンを読み取り、次にコンペアアンドセット方式の変更を送信します。リビジョンは、`/v1/musubi/queries/exact-release` クエリの結果にある `revisions.yank` です：
 
 ```bash
 : "${EXPECTED_YANK_REVISION:?set the current non-zero yank revision}"
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  yank dex.universal/swap-core 0.1.0 \
+musubi yank dex.universal/swap-core 0.1.0 \
   --expected-revision="$EXPECTED_YANK_REVISION" \
   --reason="bad archive" \
   --config client.toml
 ```
 
-同じパッケージ、バージョン、そして新たに読み込まれたリビジョンで `unyank` を使用してその状態を逆にします。パッケージの所有権とメンテナの役割が、公開、取り下げ、メタデータを制御します、およびアーカイブ場所の権限。グローバルエイリアスには独自の価格付き登録、リターゲット履歴、比較・設定リビジョンがあり、パッケージ所有権のショートカットではありません。
+その状態を元に戻すには、同じパッケージ、同じバージョン、新たに読み取ったリビジョンを指定して `unyank` を使用します。パッケージの所有権とメンテナーのロールは、公開、ヤンク、メタデータ、アーカイブの場所に関する権限を制御します。グローバルエイリアスには、有料の登録、参照先変更の履歴、コンペアアンドセット方式のリビジョンが独自にあります。パッケージの所有権を簡単に得るための手段ではありません。
 
-## Iroha 表面 {#iroha-surfaces}
+`musubi owner` は、パッケージに関わる人を管理します。`invite` で役割を提示し、`accept` で引き受け、`list`、`set-role`、`remove` でメンバーを管理します。所有者はすべてを管理できます。メンテナーには、`--publish`、`--yank`、`--metadata`、`--archive-locations` の 4 つの権限のうち任意のものを与えられます。
 
-Musubi は初回リリースの V1 の指示とクエリを使用します:
+## クライアントコードを生成する {#generate-client-code}
 
-|表面|目的|
+`musubi bindgen` は、コンパイル済みのコントラクトを読み取り、アプリケーション用の型付きリクエストビルダーと結果デコーダーを書き出します：
+
+```bash
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language typescript --out counter.ts
+```
+
+`--language` には `typescript`、`swift`、`kotlin` を指定できます。生成されたコードは、トランザクションへの署名や手数料の選択を行いません。対応する [SDK](/ja/guide/tutorials/index.md) と組み合わせて使用してください。
+
+## エディターとスクリプト {#editors-and-scripts}
+
+`musubi lsp` は、エディター用の言語サーバーです。ワークスペースのコントラクトとライブラリについて、診断とナビゲーションの機能を提供します。
+
+スクリプトでは、`--format json` を指定すると、1 つの JSON ドキュメントが標準出力に書き込まれます。`check`、`build`、`test` は、コードスキャンツール用の `--format sarif` も受け付けます。終了ステータスは失敗の種類を示します：
+
+| ステータス | 意味 |
+| --- | --- |
+| 0 | 成功 |
+| 2 | 使用方法、マニフェスト、またはワークスペースの誤り |
+| 3 | ロックファイルの問題 |
+| 4 | 依存関係の問題、またはオフラインモードでのファイルの欠落 |
+| 5 | レジストリまたはネットワークの障害 |
+| 6 | 認可されていない |
+| 7 | 無効なパッケージ、アーカイブ、またはキャッシュ |
+| 8 | コンパイラーエラー |
+| 9 | 公開の失敗 |
+| 10 | ファイルエラー |
+| 11 | テストの失敗 |
+| 70 | 内部エラー |
+
+## Iroha のインターフェース {#iroha-surfaces}
+
+Musubi は、最初のリリースの V1 命令とクエリを使用します：
+
+| インターフェース | 用途 |
 | ---------------------------------------------------- | -------------------------------------------------------------- |
-| `RegisterMusubiNamespaceBindingV1`                   |ネームスペースをその安定したホームデータスペースにバインドします。|
-| `RegisterMusubiArchiveV1`                            |変更不可能な認証済みソースアーカイブ暗号化コミットメント値を登録する。|
-|`AddMusubiArchiveLocationV1`|実績のある SoraFS アーカイブの場所を追加または更新する。|
-| `PublishMusubiReleaseV1`                             |パッケージを請求または更新し、1つの不変のリリースを公開する。|
-| `SetMusubiReleaseYankV1`                             |正確なリリースの引き抜かれた状態を比較して設定する。|
-|`InviteMusubiPackageMaintainerV1`|明示的なパッケージの役割招待フローを開始します。|
-| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1`    |管理されたグローバルエイリアスを登録または再ターゲットします。|
-|`AssertMusubiReleaseDigestV1`|正確で不変のリリース暗号ダイジェスト値を主張してください。|
-|`FindMusubiExactPackageV1`|正確なパッケージとその改訂版を1つ読む。|
-| `FindMusubiExactReleaseV1`                           |正確なリリーススナップショットを1つ読み取る。|
-| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` |解決するか、最終リリース候補を一覧表示する。|
-| `FindMusubiArchiveLocationsV1`                       |確定したプロバイダ支援のアーカイブ場所を読み取ります。|
-| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1`     |現在のエイリアスのターゲットまたはその不変の履歴を読み取ります。|
+| `RegisterMusubiNamespaceBindingV1` | 名前空間を固定されたホームデータスペースに結び付ける。 |
+| `RegisterMusubiArchiveV1` | 認証済みソースアーカイブの変更不可能なコミットメントを登録する。 |
+| `RegisterMusubiProviderBundleAttestationV1` | ストレージプロバイダーがアーカイブを保持していることの証明を記録する。 |
+| `AddMusubiArchiveLocationV1` | 証明済みの SoraFS アーカイブの場所を追加または更新する。 |
+| `RetireMusubiArchiveLocationV1` | アーカイブの保存場所を廃止する。 |
+| `PublishMusubiReleaseV1` | パッケージ名を新たに取得するか既存のパッケージを更新し、変更不可能なリリースを 1 つ公開する。 |
+| `SetMusubiReleaseYankV1` | 特定のリリースのヤンク状態をコンペアアンドセット方式で変更する。 |
+| `SetMusubiPackageMetadataV1` | パッケージの変更可能なメタデータを変更する。 |
+| `InviteMusubiPackageMaintainerV1` | パッケージのロールへの明示的な招待の手続きを開始する。 |
+| `RecoverMusubiPackageV1` | ガバナンスを通じてパッケージの管理権を回復する。 |
+| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` | ガバナンス管理下のグローバルエイリアスを登録する、またはその参照先を変更する。 |
+| `SetMusubiArtifactTakedownV1` | ガバナンスを通じてアーティファクトをブロックまたは復元する。 |
+| `AssertMusubiReleaseDigestV1` | 変更不可能なリリースの正確なダイジェストをアサートする。 |
+| `FindMusubiExactPackageV1` | 特定のパッケージを 1 つ、そのリビジョンとともに読み取る。 |
+| `FindMusubiExactReleaseV1` | 特定のリリースのスナップショットを 1 つ読み取る。 |
+| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` | 確定済みのリリース候補を解決または一覧表示する。 |
+| `FindMusubiMaintainersV1` | パッケージのメンバーを一覧表示する。 |
+| `FindMusubiArchiveLocationsV1` | プロバイダーに裏付けられた確定済みのアーカイブの場所を読み取る。 |
+| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` | エイリアスの現在の参照先、またはその不変の履歴を読み取る。 |
+| `FindMusubiOrderedPrefixV1` | 名前の先頭部分でパッケージを一覧表示する。 |
 
-Torii は `/v1/musubi/*` の下でアプリルートファミリーを公開します。MCP ツールは現在の `iroha.musubi.queries.*` および `iroha.musubi.instructions.*` の名前を使用します。[Torii API エンドポイント](/ja/reference/torii-endpoints.md) および [問い合わせ参照](/ja/reference/queries.md) を参照して、より広範な API マップをご覧ください。
+Torii は、アプリ用のルート群を `/v1/musubi/*` で公開しています。MCP ツールは、現在の名前である `iroha.musubi.queries.*` と `iroha.musubi.instructions.*` を使用します。より広い範囲の API の一覧は、[Torii エンドポイント](/ja/reference/torii-endpoints.md)と[クエリリファレンス](/ja/reference/queries.md)を参照してください。

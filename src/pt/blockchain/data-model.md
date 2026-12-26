@@ -1,21 +1,21 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Modelo de Dados {#data-model}
+# Modelo de dados {#data-model}
 
-Iroha armazena o estado do livro-razão da blockchain no `World`. Seu modelo de dados da primeira versão utiliza as seguintes identidades e entidades canônicas:
+O Iroha armazena o estado do livro-razão no `World`. Esta página mostra quais objetos o livro-razão contém, como eles se referem uns aos outros e como os aliases legíveis se relacionam com os identificadores exatos. O modelo de dados da primeira versão usa as seguintes identidades e entidades canônicas:
 
-- os domínios são qualificados por espaço de dados, por exemplo `payments.universal`
+- os domínios são qualificados pelo espaço de dados, por exemplo `payments.universal`
 - as contas são canônicas e sem domínio; o ID da conta é derivado do controlador da conta
-- definições de ativos podem manter uma projeção de domínio/nome, mas seu endereço textual canônico é um identificador opaco Base58
-- ativos são saldos mantidos por contas para uma definição específica de ativo
-- NFTs são registros exclusivamente possuídos com IDs qualificados por domínio e conteúdo de metadados
-- RWAs são lotes de ID gerados que representam ativos fora da cadeia com proprietário atual, quantidade, proveniência, metadados, retenções, congelamentos e controles de ciclo de vida
+- as definições de ativos têm um nome e podem ter um domínio proprietário, mas seu endereço textual canônico é um identificador Base58 opaco
+- os ativos são saldos que as contas possuem de uma definição de ativo específica, seja para o livro-razão inteiro ou separadamente para cada espaço de dados
+- os NFTs são registros de propriedade única com IDs qualificados pelo domínio e conteúdo de metadados
+- os RWAs são lotes com ID gerado que representam ativos fora da cadeia, com proprietário atual, quantidade, proveniência, metadados, retenções, congelamentos e controles do ciclo de vida
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -85,7 +91,7 @@ Rwa --> Account : owned_by
 
 ## Exemplo {#example}
 
-Em uma rede Iroha 3, `wonderland.universal` é um domínio dentro do espaço de dados `universal`. As contas canônicas neste exemplo são controladas por suas chaves ou políticas e codificadas como IDs de conta I105 sem domínio. Rótulos legíveis, como `alice@wonderland.universal`, são aliases separados vinculados a esses IDs. Uma definição de ativo projetado ainda pode ser construída a partir de um domínio e nome, como `rose` em `wonderland.universal`, enquanto o endereço da definição de ativo canônica usado na transmissão do protocolo é o endereço Base58 gerado.
+Em uma rede Iroha 3, `wonderland.universal` é um domínio dentro do espaço de dados `universal`. As contas canônicas deste exemplo são controladas por suas chaves ou políticas e codificadas como IDs de conta I105 sem domínio. Rótulos legíveis como `alice@wonderland.universal` são aliases separados, vinculados a esses IDs. A definição de ativo chamada `rose` pertence a `wonderland.universal`. Seu ID canônico é um endereço Base58, e é esse endereço que as transações contêm.
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
-## Apelidos {#aliases}
+## Aliases {#aliases}
 
-Aliases são nomes voltados para humanos sobrepostos aos identificadores canônicos do livro-razão da blockchain. Eles são úteis em API, CLI, carteiras e limites de exploradores, mas os IDs canônicos continuam sendo os identificadores estáveis armazenados em campos rigorosos do livro-razão da blockchain.
+Os aliases são nomes destinados às pessoas, sobrepostos aos identificadores canônicos do livro-razão. Eles são úteis nas fronteiras da API, da CLI, da carteira e do explorador, mas os IDs canônicos continuam sendo os identificadores estáveis armazenados nos campos estritos do livro-razão.
 
-|Alvo| Alvo canônico |Também literal|Modelo de suporte|
+| Destino | Destino canônico | Literal do alias | Modelo subjacente |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|Conta de usuário|domínio sem `AccountId` codificado como um endereço I105| `name@domain.dataspace` ou `name@dataspace`            | `AccountAlias`; alias principal é `Account.label`, aliases extras são bindings |
-|Definição de ativo|endereçamento Base58 canônico `AssetDefinitionId`| `name#domain.dataspace` ou `name#dataspace`            |`AssetDefinitionAlias` vinculado a uma definição de ativo|
-|Contrato|Bech32m canônico `ContractAddress`| `name::domain.dataspace` ou `name::dataspace`          | `ContractAlias` vinculado a um endereço de contrato implantado|
-|Nome de domínio| `DomainId` em `domain.dataspace` forma               | `domain.dataspace`                                    | SNS `domain` registro de namespace                                                 |
-|Nome do espaço de dados|numérico `DataSpaceId` do catálogo ativo Nexus|alias de espaço de dados como `universal`, `paynet` ou `zk`| SNS `dataspace` registro de namespace mais o catálogo de espaço de dados ativo|
+| Conta de usuário | `AccountId` sem domínio codificado como endereço I105 | `name@domain.dataspace` ou `name@dataspace` | `AccountAlias`; o alias principal é `Account.label`, e os aliases adicionais são vínculos |
+| Definição de ativo | endereço Base58 canônico `AssetDefinitionId` | `name#domain.dataspace` ou `name#dataspace` | `AssetDefinitionAlias` vinculado a uma definição de ativo |
+| Contrato | `ContractAddress` Bech32m canônico | `name::domain.dataspace` ou `name::dataspace` | `ContractAlias` vinculado ao endereço de um contrato implantado |
+| Nome de domínio | `DomainId` na forma `domain.dataspace` | `domain.dataspace` | Registro do namespace `domain` do SNS |
+| Nome de espaço de dados | `DataSpaceId` numérico do catálogo ativo do Nexus | alias de espaço de dados, como `universal`, `paynet` ou `zk` | Registro do namespace `dataspace` do SNS e o catálogo ativo de espaços de dados |
 
-Aliases de conta são os nomes de conta visíveis ao usuário. Eles permanecem mesmo após a mudança de chave da conta porque o alias aponta para o ID da conta ativa através de índices do estado global e registros de mudança de chave da conta. Use `SetPrimaryAccountAlias` para o rótulo principal da conta, `SetAccountAliasBinding` para aliases adicionais não principais, e `FindAccountByAlias` ou `FindAliasesByAccountId` para leituras. Aliases de conta normalmente requerem um aluguel de alias de conta ativo SNS adquirido com `AcquireAccountAliasLease` e renovado com `RenewAccountAliasLease`.
+Os aliases de conta são os nomes de conta visíveis ao usuário. Eles sobrevivem à troca de chaves da conta porque o alias aponta para o ID de conta ativo por meio de índices do estado mundial e de registros de troca de chaves da conta. Um alias de conta é arrendado do SNS, o SORA Name Service, por tempo limitado. Estas instruções o gerenciam:
 
-Aliases de ativos nomeiam definições de ativos, não saldos individuais de contas. Aliases de ativos e aliases de contrato são ligações diretas de um nome legível para um destino canônico existente. Os aliases de ativos são definidos com `SetAssetDefinitionAlias`; o segmento do nome do alias deve corresponder ao nome de exibição da definição do ativo ou ao nome da definição projetada. Os aliases de contrato são definidos com `SetContractAlias`; o alias dataspace deve corresponder ao dataspace codificado no endereço do contrato. Ambas as vinculações podem carregar `lease_expiry_ms`; após a expiração, elas deixam de resolver quando a janela de carência termina e são removidas dos índices do estado mundial.
+| Instrução | Use-a para |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | Arrendar um alias e vinculá-lo a uma conta em uma única etapa, por um preço que você aceitou |
+| `RenewAliasLease` | Prorrogar o arrendamento antes que termine |
+| `ConfigureAliasAutoRenew` | Deixar que o livro-razão renove o arrendamento automaticamente |
+| `RebindAccountAlias` | Apontar um alias que você possui para outra conta |
+| `CompareAndSetPrimaryAccountAlias` | Escolher o alias principal da conta, se ele ainda tiver o valor que você espera |
 
-Domínios não possuem um objeto `DomainAlias` separado. Um identificador de domínio já é um nome qualificado por espaço de dados, como `payments.universal`. SNS rastreia a propriedade do aluguel para nomes de domínio no namespace `domain` e para aliases de espaço de dados no namespace `dataspace`. O alias de espaço de dados reservado `universal` deve permanecer definido.
+Leia os aliases com `FindAccountByAlias` ou `FindAliasesByAccountId`.
 
-## Documentos relacionados {#related-docs}
+Os aliases de ativos nomeiam definições de ativos, não saldos de contas individuais. Os aliases de ativos e os aliases de contratos são vínculos diretos de um nome legível com um destino canônico existente. Os aliases de ativos são definidos com `SetAssetDefinitionAlias`; o segmento de nome do alias deve corresponder ao `name` da definição de ativo. Os aliases de contratos são definidos com `SetContractAlias`; o espaço de dados do alias deve corresponder ao espaço de dados codificado no endereço do contrato. Os dois vínculos podem conter `lease_expiry_ms`; após a expiração, eles deixam de ser resolvidos quando decorre o período de tolerância de 369 horas e são eliminados dos índices do estado mundial.
 
-| Tópico                                  |Para onde ir|
+Os domínios não têm um objeto `DomainAlias` separado. Um identificador de domínio já é um nome qualificado pelo espaço de dados, como `payments.universal`. O SNS acompanha a titularidade dos arrendamentos de nomes de domínio no namespace `domain` e de aliases de espaços de dados no namespace `dataspace`. O alias de espaço de dados reservado `universal` deve permanecer definido.
+
+## Documentação relacionada {#related-docs}
+
+| Tópico | Onde consultar |
 | -------------------------------------- | ------------------------------------------- |
-|Domínios| [Domínios](/pt/blockchain/domains.md)           |
-|Contas| [Contas](/pt/blockchain/accounts.md)         |
-|Ativos| [Ativos](/pt/blockchain/assets.md)             |
+| Domínios | [Domínios](/pt/blockchain/domains.md) |
+| Contas | [Contas](/pt/blockchain/accounts.md) |
+| Ativos | [Ativos](/pt/blockchain/assets.md) |
 | NFTs                                   | [NFTs](/pt/blockchain/nfts.md)                 |
-|Ativos do mundo real| [Ativos do Mundo Real](/pt/blockchain/rwas.md)    |
-|Metadados| [Metadados](/pt/blockchain/metadata.md)         |
-|Instruções de registro e transferência| [Instruções](/pt/blockchain/instructions.md) |
-|permissões de tempo de execução do software| [Permissões](/pt/blockchain/permissions.md)   |
-|Regras de nomenclatura| [Regras de nomenclatura](/pt/reference/naming.md)        |
+| Ativos do mundo real | [Ativos do mundo real](/pt/blockchain/rwas.md) |
+| Metadados | [Metadados](/pt/blockchain/metadata.md) |
+| Instruções de registro e de transferência | [Instruções](/pt/blockchain/instructions.md) |
+| Permissões do ambiente de execução | [Permissões](/pt/blockchain/permissions.md) |
+| Regras de nomenclatura | [Regras de nomenclatura](/pt/reference/naming.md) |

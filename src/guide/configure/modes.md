@@ -26,9 +26,9 @@ more details.
 
 ## Peers
 
-In a _public_ blockchain, peer admission is part of chain policy. For a
-_private_ blockchain, deployments usually pin the trusted peer set in
-configuration and genesis.
+A _public_ blockchain usually runs in `npos` mode, where elections choose the
+validators from staked candidates. A _private_ blockchain usually runs in
+`permissioned` mode, where the validators listed in genesis stay fixed.
 
 ::: info
 
@@ -52,19 +52,16 @@ different.
 Public and private registration policies usually differ:
 
 - A _public_ registration policy accepts account registrations from any
-  eligible user[^1]. The user needs a suitable client, a private key for a
-  supported algorithm, and a registration request accepted by policy.
+  eligible user[^1]. The default executor works this way: any registered account
+  that can pay the transaction fee can register another account.
 
 - A _private_ registration policy can authorize one account or one smart
   contract to submit registrations. A custom policy can limit registration to
   a time window. It can also require the submitter to spend a token whose
   supply is fixed because no authority has permission to mint more.
 
-- With the default private-network pattern, an existing account submits the
-  registration for each new account.
-
-The default permission validators cover the typical private blockchain
-use case.
+A `Register<Account>` instruction always comes from an account that already
+exists. To restrict who can submit it, install a custom executor.
 
 ::: info
 

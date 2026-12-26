@@ -1,49 +1,44 @@
 ---
 translation_locale: es
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Cuentas y Alias {#accounts-and-aliases}
+# Cuentas y alias {#accounts-and-aliases}
 
 ## Resultado {#outcome}
 
-Trabaje de manera segura con identificadores de cuenta canónicos sin dominio I105 y alias legibles por humanos vinculados por separado, como `treasury@payments.universal`. Inspeccionará cuentas Taira, derivará su propio identificador canónico y resolverá alias sin confundir el contexto de enrutamiento con la identidad.
+Trabaja de forma segura con ID de cuenta I105 canónicos sin dominio y con alias legibles vinculados por separado, como `treasury@payments.universal`. Examinarás cuentas de Taira, derivarás tu propio ID canónico y resolverás alias. En una red local también registrarás una segunda cuenta y asignarás un alias a la tuya.
 
 ## Requisitos previos {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 o posterior, y el actual `iroha` CLI.
-- Un `taira.client.toml` de [Conectar a Taira](./connect-to-taira.md) al inspeccionar tu propia cuenta.
-- Una cuenta aprovisionada a través del servicio de financiación de la red de prueba Taira o la ruta de incorporación gobernada de la red antes de esperar que una lectura específica de la cuenta tenga éxito.
+- `curl`, `jq`, Python 3.11 o posterior y la CLI `iroha` actual.
+- Un `taira.client.toml` de [Conectarse a Taira](./connect-to-taira.md) para examinar tu propia cuenta.
+- Una cuenta creada mediante el faucet de Taira o la vía de incorporación aprobada por la gobernanza de la red, antes de esperar que funcione una lectura específica de la cuenta.
+- Para los pasos de escritura, la red local de [Iniciar Iroha](/es/get-started/launch-iroha.md) y los binarios `kagami` y `musubi`.
 
 ## Pasos {#steps}
 
-### 1. Inspeccionar las cuentas canónicas en Taira {#_1-inspect-canonical-accounts-on-taira}
+### 1. Examinar las cuentas canónicas en Taira {#_1-inspect-canonical-accounts-on-taira}
 
-La lista de cuentas públicas siempre devuelve IDs canónicos I105. Un alias principal es opcional y se informa por separado.
+La lista pública de cuentas siempre devuelve ID I105 canónicos. Los alias son opcionales. Pídelos con `select`:
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-Un ID de `.id` es válido para campos de cuenta estrictos. No le agregue un dominio. Un alias de `.primary_alias` es una clave de búsqueda visible para el usuario, no otra identidad canónica.
+Un ID de `.id` es válido para los campos de cuenta estrictos. No le añadas un dominio. Un alias es una clave de búsqueda para los usuarios, no otra identidad canónica.
 
-### 2. Derive y normaliza tu ID Taira I105 {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Derivar y normalizar tu ID I105 de Taira {#_2-derive-and-normalize-your-taira-i105-id}
 
-Lea solo la clave pública desde la configuración local. La misma clave pública se codifica de manera diferente para diferentes perfiles de red pública, así que seleccione `taira` explícitamente.
+Lee solo la clave pública de la configuración local. La misma clave pública se codifica de forma distinta en cada perfil de red pública, así que selecciona `taira` de forma explícita.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-El valor normalizado debe ser idéntico a `TAIRA_ACCOUNT_ID`. La configuración `[account].domain` en el archivo TOML puede ser `wonderland.universal`, pero ese valor afecta únicamente el enrutamiento y el contexto de alias.
+El valor normalizado debería ser idéntico a `TAIRA_ACCOUNT_ID`. El ID es un compromiso criptográfico con la clave pública: identifica la cuenta, pero no revela la clave.
 
-### 3. Lea la cuenta y sus activos {#_3-read-the-account-and-its-assets}
+### 3. Leer la cuenta y sus activos {#_3-read-the-account-and-its-assets}
 
-Después de que se provisiona la cuenta, consúltala directamente y lista una página de activos limitados. URL-codifica el valor I105 antes de usarlo en una ruta.
+Cuando la cuenta esté creada, consúltala directamente y obtén una página limitada de activos. Codifica el valor I105 para URL antes de usarlo en una ruta.
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Buscar alias vinculados a la cuenta {#_4-look-up-aliases-bound-to-the-account}
+`next_cursor` es `null` en la última página. En los demás casos, vuelve a pasarlo como `cursor`.
 
-El resolvedor inverso acepta un ID de cuenta canónica exacto. Las filas del espacio de datos público se pueden leer sin encabezados de firma de solicitud; los espacios de datos restringidos requieren una solicitud firmada autorizada.
+### 4. Buscar los alias vinculados a la cuenta {#_4-look-up-aliases-bound-to-the-account}
+
+La resolución inversa acepta un único ID de cuenta canónico exacto. Las filas de espacios de datos públicos se pueden leer sin cabeceras de firma de la solicitud; los espacios de datos restringidos requieren una solicitud firmada y autorizada.
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` es válido: una cuenta no necesita un alias. Cuando existe un enlace, resuelve su alias completo exacto y compara el ID de cuenta devuelto:
+`total: 0` es válido: una cuenta no necesita un alias. Cuando exista una vinculación, resuelve su alias exacto completamente cualificado y compara el ID de cuenta devuelto:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning Límite de permisos
+### 5. Registrar una cuenta en una red local {#_5-register-an-account-on-a-local-network}
 
-El servicio de financiación de testnet Taira puede aprovisionar su cuenta reclamante, pero eso no otorga autorización general para el registro de cuentas o la gestión de alias. Registrar otra cuenta requiere `CanRegisterAccount` bajo el validador activo. Los alias de cuenta normalmente también requieren un contrato de arrendamiento SNS activo y los permisos de alias apropiados. Use el planificador de incorporación/alias gobernado, o practique el registro contra la red local generada.
-
-:::
-
-En una red local, una vez que un paso seguro de aprovisionamiento de firmantes ha exportado un nuevo `NEW_ACCOUNT_ID` canónico, la superficie de registro es:
+Kagami puede crear configuraciones del cliente con claves nuevas. Este comando crea una para `alice` en `./localnet/clients/alice.toml`. El directorio de salida debe ser nuevo o estar vacío, así que usa otro `--out-dir` cuando crees más configuraciones después:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Genere y almacene la clave privada correspondiente fuera de la documentación o del repositorio de la aplicación. Registrar una identificación cuya clave de controlador fue descartada crea una cuenta inutilizable.
+`753` es el prefijo de dirección de una red local generada. Si registras un ID cuya clave privada se descartó, creas una cuenta inutilizable, así que guarda `alice.toml` con tus demás claves locales.
+
+### 6. Vincular un alias en una red local {#_6-bind-an-alias-on-a-local-network}
+
+Un alias es un nombre arrendado, como un dominio. Primero adquiere un dominio que lo contenga:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Después, describe el alias `treasury@docs.universal` para la cuenta del cliente. La protección de la cotización limita el alquiler e indica la política de precios que aceptas:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` es el ID de la política de precios de los alias de cuenta. Planifica el cambio, revisa el alquiler cotizado y aplica el plan en menos de un minuto:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+El `account_id` resuelto es el valor de `OWNER`.
+
+::: warning Límite de permisos
+
+El faucet de Taira puede aprovisionar la cuenta de quien hace la reclamación, pero eso no concede autoridad general para registrar cuentas ni gestionar alias. Registrar otra cuenta puede requerir `CanRegisterAccount`. Un alias también necesita un arrendamiento activo y autoridad sobre su dominio o espacio de datos.
+
+:::
 
 ## Verificar {#verify}
 
-Demuestra que la clave pública de configuración, la codificación I105 y la vinculación de alias convergen en un único ID de cuenta canónico:
+Demuestra que la clave pública de la configuración, la codificación I105 y la vinculación del alias coinciden en un mismo ID de cuenta canónico:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Almacenar IDs de cuenta canónicos. Usar IDs canónicos para firmas, permisos e instrucciones de transacción. Resolver un alias en el límite de la aplicación. Conservar el ID de cuenta canónico utilizado para la operación.
+Guarda los ID de cuenta canónicos. Usa los ID canónicos en firmas, permisos e instrucciones de transacción. Resuelve los alias en el límite de la aplicación. Conserva el ID de cuenta canónico que se usó en la operación.
 
 ## Solución de problemas {#troubleshooting}
 
-- Un error de análisis o de prefijo generalmente significa que una dirección fue codificada para un perfil de red diferente. Normalice con `--profile taira` y rechace las discrepancias.
-- Una cuenta `404` después de un servicio de financiación de testnet `202` puede tener un retraso de propagación. Consulte la cuenta o el activo financiado antes de enviar una escritura.
-- `total: 0` del resolvedor inverso significa que no hay un alias visible vinculado; no es un error de búsqueda de cuenta.
-- `401` o `403` desde una ruta alias indica un espacio de datos restringido o permisos insuficientes de resolución exacta. No use la búsqueda de prefijos amplia como recurso alternativo.
-- Un valor `name@domain.dataspace` legible no se acepta en todas partes donde se requiere un ID I105 canónico. Resuélvelo primero.
-- Si el registro de la cuenta local tiene éxito pero Taira lo rechaza, la diferencia es la autorización. Obtenga `CanRegisterAccount`; no cambie el ID de la cuenta para eludir la validación.
+- Un error de análisis o de prefijo suele significar que la dirección se codificó para otro perfil de red. Normaliza con `--profile taira` y rechaza las que no coincidan.
+- Un `404` de cuenta significa que la cuenta aún no existe. Completa la reclamación del faucet antes de enviar una escritura.
+- `total: 0` en la resolución inversa significa que no hay ningún alias visible vinculado; no es un fallo de la búsqueda de la cuenta.
+- `401` o `403` en una ruta de alias indica un espacio de datos restringido o un permiso insuficiente para la resolución exacta. No uses una búsqueda amplia por prefijo como alternativa.
+- Un valor legible `name@domain.dataspace` no se acepta en todos los lugares donde se requiere un ID I105 canónico. Resuélvelo primero.
+- Si el registro de la cuenta funciona en local pero Taira lo rechaza, la diferencia está en la autorización. Obtén `CanRegisterAccount`; no cambies el ID de cuenta para eludir la validación.
 
-## Fuente y documentos relacionados {#source-and-related-docs}
+## Código fuente y documentos relacionados {#source-and-related-docs}
 
-- [Implementación de la dirección de cuenta canónica en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [Pruebas de cuenta y alias Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [Implementación de las direcciones canónicas de cuenta en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [Pruebas de cuentas y alias de Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [Cuentas](/es/blockchain/accounts.md)
-- [Alias de modelos de datos](/es/blockchain/data-model.md#aliases)
+- [Alias del modelo de datos](/es/blockchain/data-model.md#aliases)
 - [Convenciones de nombres](/es/reference/naming.md)
 - [Tokens de permiso](/es/reference/permissions.md)

@@ -1,45 +1,52 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # טעינה חמה של Iroha בקונטיינר Docker {#hot-reload-iroha-in-a-docker-container}
 
-השתמשו בטעינה חמה רק לאיתור תקלות מקומי. בפיתוח מקומי רגיל, העדיפו לבנות מחדש את ה־image או להפעיל מחדש את מחסנית Docker Compose שנוצרה מחבילת Kagami חדשה.
+השתמשו בטעינה חמה רק לניפוי שגיאות מקומי. בפיתוח מקומי רגיל, עדיף לבנות מחדש את התמונה או להפעיל מחדש את מערך Docker Compose שנוצר מחבילה חדשה של Kagami.
 
-## החלפת הקובץ הבינרי של הצומת {#replace-the-peer-binary}
+## החלפת הקובץ הבינארי של העמית {#replace-the-peer-binary}
 
-לבנות בינרי דיימון תואם ללינוקס ממרחב העבודה העליון:
+בנו קובץ בינארי של הדמון ל-Linux מה-workspace שבמאגר המקור. יעד הבנייה חייב להתאים לסוג ה-CPU ולספריית C של התמונה, למשל:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-העתק את זה לתוך מיכל צומת פועל, ולאחר מכן להפעיל מחדש את המכול:
+העתיקו אותו לקונטיינר של עמית פעיל, ואז הפעילו מחדש את הקונטיינר הזה:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-להשתמש ב- `docker ps` כדי לאשר את שם המכולה. בשבילה המיוצרת, המכולות הדוגמנות מוגדרות על ידי `./docker-compose.yml`.
+כל העמיתים חייבים להריץ אותה גרסת קוד של Iroha. עמיתים עם פרוטוקול שונה או מדיניות ביצוע שונה מסרבים להתחבר זה לזה.
 
-## תחזיר את בראשית לרשת חד פעמית {#recommit-genesis-in-a-disposable-network}
+השתמשו ב-`docker ps` כדי לוודא את שם הקונטיינר. במערך שנוצר, הקונטיינרים של העמיתים מוגדרים ב-`./docker-compose.yml`.
 
-צמתים מבצעים גנזה רק כאשר האחסון שלו ריק. עבור רשת Docker חד פעמית, עצור את המגרר, להסיר את מצב המיוצר, לשחזר או להחליף את חבורת הגנזה חתומה, ולהתחיל מחדש:
+## אישור סופי מחדש של בלוק הבראשית ברשת חד-פעמית {#recommit-genesis-in-a-disposable-network}
+
+עמית מאשר סופית את בלוק הבראשית רק כשהאחסון שלו ריק. ברשת Docker זמנית, עצרו את המערך, מחקו את החבילה הישנה עם המצב שלה, צרו חבילה חדשה והפעילו שוב:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-אל תחליפו את ה־genesis ברשת שיש לשמר את מצבה.
+הפעולה הזאת מוחקת את ספר החשבונות של הרשת הישנה. שמרו את קובץ Compose מחוץ לתיקיית החבילה, כפי שמוצג. `kagami docker` תומך רק במאמתים עם BLS-normal, שהיא ברירת המחדל של `localnet generate`.
 
-## השתמשו בהקנה מותאמת {#use-custom-configuration}
+אל תחליפו את בלוק הבראשית ברשת שחובה לשמור את המצב שלה.
 
-תצורת הצומת הנוכחית היא TOML. קשרו כ-bind mount או העתיקו את `config.toml`, את `genesis.signed.nrt` ואת קובצי המפתח הקשורים שנוצרו אל נתיבי המכולה שה-image מצפה להם, ולאחר מכן הפעילו מחדש את הצומת. שמרו את הקבצים שנוצרו יחד; ערבוב קבצים מהרצות Kagami שונות עלול לגרום לכשלי deserialization או consensus.
+## שימוש בתצורה מותאמת אישית {#use-custom-configuration}
+
+תצורת העמיתים כתובה ב-TOML. החבילה שנוצרת כוללת קובץ אחד לכל עמית, מ-`peer0.toml` עד `peer3.toml`. קובץ Compose מטמיע כל אחד מהם, יחד עם הגיבוב שלו, ומעגן את המפתחות ואת המצב של העמית מתוך `./localnet/nodes/`.
+
+כדי לשנות הגדרה, ערכו את קובץ העמית ב-`./localnet`, הריצו שוב את `kagami docker` עם `--force` והפעילו שוב את המערך. אל תערכו את העותק שבתוך קונטיינר. שמרו את הקבצים שנוצרו יחד: צומת מסרב לקבל תצורה שאינה תואמת לבלוק הבראשית החתום שלו.

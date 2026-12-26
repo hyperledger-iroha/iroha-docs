@@ -1,41 +1,47 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
+
 # Rust {#rust}
 
-Rust ལག་ལེན་འཐབ་མི་འདི་ ལཱ་གི་ས་སྒོ་ངོ་མ་ནང་ལུ་སྡོད་ཡོདཔ་དང་ Iroha 3 གསང་ཡིག་གཞི་རྟེན་དང་གཅིག་ཁར་ལཱ་འབད་ནི་གི་ཐད་ཀར་གྱི་ཐབས་ལམ་ཅིག་སྦེ་ལུསཔ་ཨིན།
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
-## ཁྱོད་ཀྱིས་ག་ཅི་ཐོབ་དོ་ {#what-you-get}
+Rust SDK དེ་ `iroha` ཀྲེཊི་ཨིན། འདི་གིས་མཐུད་མཚམས་རང་དང་གནད་སྡུད་རིགས་ཅོག་འཐདཔ་ལག་ལེན་འཐབ་ཨིན། Rust གློག་རིམ་ནང་ལས་རྩིས་དེབ་ཀྱི་གནས་སྟངས་ལྷག་ནི་ ཚོང་འབྲེལ་བཟོ་སྟེ་མིང་རྟགས་བཀོད་ནི་ མཐའ་བཅད་ཚུན་བསྒུག་ནི་དང་ འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི་ལུ་འདི་ལག་ལེན་འཐབ།
 
-ཡར་རྒྱུག་མཛོད་ཁང་གིས་ད་ལྟོ་གསལ་སྟོན་འབདཝ་ཨིན།
+## ཐོབ་མི་ཚུ {#what-you-get}
 
-- `iroha` Rust བཟའ་སྤྱོད་ཀྱི་རསཊ་ཆ་ཚན་
-- `iroha` CLI འདི་ གཞི་བསྟུན་མཁོ་སྤྲོད་པ་ ཆ་ཚང་ཤོས་སྦེ་ཨིན།
-- གྲལ་ཐིག་ SDK གིས་ལག་ལེན་འཐབ་མི་ ཌའི་ཊ་གི་མེ་ལོང་དང་ ཀི་པེ་ཀྲོ་དང་ Norito རསཊ་ཆ་ཚན་ཚུ་
+ད་ལྟོ་འབྱུང་ཁུངས་ངོ་མའི་ཀོཌི་མཛོད་ལས་གཤམ་གསལ་ཚུ་སྤྱོད་ཚུགས:
 
-## གྲོས་འཆར་ཅན་གྱི་ འགོ་བཙུགས་སྒོ་ {#recommended-starting-point}
+- དུས་མི་མཉམ་པའི་ཞབས་ཏོག་ལེན་མི་དང་ལན་བསྒུག་མི་ཞབས་ཏོག་ལེན་མི་གཉིས་ཡོད་པའི་ `iroha` Rust ཞབས་ཏོག་ལེན་མིའི་ཀྲེཊི
+- ཀྲེཊི་དེ་གུ་བཟོ་སྐྲུན་འབད་མི་གློག་རིམ་ཆ་ཚང་ `iroha` CLI
+- SDK བང་རིམ་གྱིས་སྤྱོད་མི་མཉམ་སྤྱོད་གནད་སྡུད་དཔེ་གཞི་དང་གསང་རྩིས་ Norito ཀྲེཊི་ཚུ
 
-ལས་འགུལ་གྱི་ད་ལྟོའི་གནས་སྟངས་ཤེས་ནིའི་དོན་ལུ་ ཟུར་བརྟེན CLI དང་ ལཱ་གི་ས་སྒོ དེ་རང་ལས་འགོ་བཙུགས།
+## འོས་སྦྱོར་འབད་བའི་འགོ་འཛུགས་ས {#recommended-starting-point}
+
+ལཱ་གི་ས་སྒོ་འདྲ་བཤུས་འབད་ ཁྱོད་ཀྱི་ཡོངས་འབྲེལ་གུ་གཡོག་བཀོལ་མི་ཀོ་མིཊི་བཏོན་ཏེ་ CLI བཟོ་སྐྲུན་འབད། ཀོཌི་མཛོད་ཀྱིས་ Rust ལག་ཆས་ཀྱི་ཚོགས་ཀྱི་ཐོན་རིམ་ `rust-toolchain.toml` ནང་གཏན་འཁེལ་བཟོཝ་ཨིན།
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-cargo build --workspace
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
-བརྟག་ཞིབ་འབད་ཡོད་པའི་སྔོན་སྒྲིག་མཉེན་ཆས་རིམ་སྒྲིག་དང་གཅིག་ཁར་ གཞི་བསྟུན་མཉེན་ཆས་འདི་གཡོག་བཀོལ།
+དེ་ལས་ [ས་གནས་ཡོངས་འབྲེལ་གྲ་སྒྲིག་འབད་ནི](/dz/guide/tutorials/index.md#prepare-a-local-network) གི་ཤུལ་ལས་ བཟོ་ཡོད་མི་ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་གིས་དེ་གི་མངའ་ཁོངས་ཚུ་གི་ཐོ་སྟོན།
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --release -p iroha_cli --bin iroha -- \
+  --config ./localnet/client.toml ledger domain list
 ```
 
-## Taira ཀློག་རྐྱབས་ཅིག་ལུ་ བརྟག་དཔྱད་འབད་ {#try-taira-read-only}
+## Taira ལྷག་ནི་རྐྱངམ་ཅིག་སྦེ་ཚོད་བལྟ {#try-taira-read-only}
 
-ལཱ་གི་ས་ཁོངས་དེ་ནང་ལས་ བརྟག་ཞིབ་འབད་ནིའི་དོན་ལུ་ མི་མང་གི་བརྟག་དཔྱད་གྲོགས་རམ་ Taira འདི་ལག་ལེན་འཐབ་དགོ།
+ལཱ་གི་ས་སྒོའི་འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་དེ་རང་ལས་ མི་མང་ Taira གི་སྐྱོན་བརྟག་གྲོགས་རམ་ཚོད་བལྟ:
 
 ```bash
 cargo run --bin iroha -- taira doctor \
@@ -43,42 +49,179 @@ cargo run --bin iroha -- taira doctor \
   --json
 ```
 
-ཕྲང་ལམ་གྱི་གནས་ཚད་བརྟག་དཔྱད་འབདཝ་ད་ Torii གི་ JSON API ཐད་ཀར་དུ་ལག་ལེན་འཐབ་:
+ལམ་རེ་རེ་ཞིབ་དཔྱད་འབད་ནི་ལུ་ Torii གི་ JSON API ཐད་ཀར་ལག་ལེན་འཐབ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
-ཁྱོད་ཀྱིས་ `taira.client.toml` བཟོ་ཚར་ཞིནམ་ལས་ དེ་བཟུམ་སྦེ་ བའི་ནརི་འདི་གིས་ Taira ལུ་རྒྱབ་སྐྱོར་འབད་ཡོད་པའི་ ཀ་ནཱར་གྱི་བཀའ་རྒྱ་ཚུ་ལག་ལེན་འཐབ་ཚུགས། འདི་ཚུ་བརྟག་དཔྱད་འབད་མི་སྡེ་ཚན་ཚུ་ལས་སོ་སོར་སྦེ་བཞག་དགོ་ ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ འདི་ཚུ་གིས་ བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་གིས་དངུལ་སྤྲོད་མི་རྩིས་དང་ འགྲུལ་འཕྲིན་བརྟག་དཔྱད་འབད་ཐངས་ཚུ་ དགོཔ་ཨིན་མས།
+`taira.client.toml` བཟོ་ཞིནམ་ལས་ བཱའི་ན་རི་དེ་རང་གིས་ Taira གུ་མིང་རྟགས་ཅན་གྱི་སྔོན་བརྟག་བརྡ་བཀོད་ཚུ་གཡོག་བཀོལ་ཚུགས། དེ་ཚུ་ལུ་ཊོ་ཀེན་བཀྲམ་ས་ལས་དངུལ་བཙུགས་མི་རྩིས་ཐོ་ཅིག་དང་ལག་ལེན་ཡོད་པའི་བརྟག་དཔྱད་ཡོངས་འབྲེལ་ཐོབ་དགོཔ་ལས་ རྒྱུན་ལྡན་ཆ་ཕྲན་བརྟག་དཔྱད་ལས་སོ་སོར་བཞག།
 
-## Rust མགྲོན་པོའི་ རསཊ་ཆ་ཚན ལག་ལེན་འཐབ་ནི་ {#using-the-rust-client-crate}
+## Rust ཞབས་ཏོག་ལེན་མིའི་ཀྲེཊི་ལག་ལེན་འཐབ་ནི {#using-the-rust-client-crate}
 
-ཁྱོད་རའི་ཡོངས་འབྲེལ་གྱིས་ལག་ལེན་འཐབ་མི་ Iroha Git བསྐྱར་ཞིབ་འདི་པིན་འབད།
+ཁྱོད་ཀྱི་ཡོངས་འབྲེལ་གྱིས་སྤྱོད་མི་ Iroha Git བསྐྱར་བཅོས་གཏན་འཁེལ་བཟོ་བཞག:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
+eyre = "0.6"
 ```
 
-ཁྱོད་ཀྱིས་ Rust ས་ཁུདཔ་ཚུ་ ལག་ལེན་ནང་ལུ་ ག་དེ་སྦེ་ལག་ལེན་འཐབ་དོ་ཡོདཔ་ཨིན་ན་ཀྱི་ དཔེ་ཆ་དག་པ་ཅིག་དགོ་པ་ཅིན་ ལྟ་རྟོག་འབད་:
+ས་གནས་ཀྱི་འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་ལུ་ `iroha = { path = "/path/to/iroha/crates/iroha" }` ལག་ལེན་འཐབ།
 
+འོག་གི་དཔེ་ཚུ་ནང་ `iroha::blocking` གི་ལན་བསྒུག་མི་ཞབས་ཏོག་ལེན་མི་ལག་ལེན་འཐབ་ཨིན། དུས་མི་མཉམ་པའི་གློག་རིམ་ནང་ `iroha::client::Client::builder(config).build()?` ལག་ལེན་འཐབ་སྟེ་ཡོངས་འབྲེལ་འབོད་ས་ཚུ་ལུ་ `.await` ཁ་སྐོང་རྐྱབ། དུས་མི་མཉམ་པའི་གཡོག་བཀོལ་མ་ལག་ནང་ལན་བསྒུག་མི་ཞབས་ཏོག་ལེན་མི་འབོད་པ་ཅིན་འཛོལ་བ་སླར་ལོག་བྱིནམ་ཨིན།
+
+### མཐུད་ནི {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+རིམ་སྒྲིག་ཡིག་སྣོད་ནང་ Torii URL དང་ཡོངས་འབྲེལ་གྱི་ ID དེ་ལས་རྩིས་ཐོ་དང་དེ་གི་སྒེར་གྱི་ལྡེ་མིག་བཀོད་ཡོད། ཞབས་ཏོག་ལེན་མི་གིས་ལྡེ་མིག་དེ་གིས་ཚོང་འབྲེལ་རེ་རེ་ལུ་མིང་རྟགས་བཀོདཔ་ཨིན།
+
+ལྡེ་མིག་གསརཔ་ཅིག་ལུ་རྩིས་ཐོའི་ ID བཟོ་ཐངས་འདི་འོག་ལུ་ཡོད།
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` གིས་ ML-DSA-65 ལྡེ་མིག་ཅིག་བཟོཝ་ཨིན།
+
+### ལྷག་ནི {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+འཁོར་རིམ་དེ་ཤོག་ལེབ་ཤུལ་མམ་གུ་ལྷོདཔ་ད་ `list` གིས་ཤོག་ལེབ་དེ་ཞུཝ་ཨིན། `list_page` གིས་ཤོག་ལེབ་གཅིག་ལྷགཔ་ཨིན། `Collection` གིས་ `Domains`, `Accounts`, `AssetDefinitions`, `Nfts` དང་ `Transactions` བཟུམ་གྱི་ཐོ་རེ་རེའི་མིང་བཀོདཔ་ཨིན།
+
+### ཕུལ་ཏེ་ངེས་གཏན་བཟོ་ནི {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+འཐུས་ཀྱི་ནང་འཇུག་གནས་གོང་གིས་མིང་རྟགས་བཀོད་མི་རྩིས་ཐོ་གིས་འཐུས་སྤྲོདཔ་ཨིནམ་སྟོནམ་ཨིན། `submit` གིས་ཚོང་འབྲེལ་བཟོ་ Torii ལས་དེ་གི་འཐུས་ཏག་ཏག་ཞུ་ ལོག་ཐོབ་མི་ཚད་བཀག་ཚུ་བཙུགས་ མིང་རྟགས་བཀོད་དེ་བཏང་ཞིནམ་ལས་ཚོང་འབྲེལ་ `Applied` མ་འགྱོ་ཚུན་བསྒུགཔ་ཨིན། `submit_all` གིས་བཀོད་རྒྱ་ལེ་ཤ་ཚོང་འབྲེལ་གཅིག་ནང་བཙུགསཔ་ཨིན།
+
+མ་གཏང་བའི་ཧེ་མ་ཧེཤ་ཉར་བཞག་ནི་ལུ་ རིམ་པ་དེ་ཚུ་རང་གིས་འབད།
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
+
+::: warning
+མ་ཕུལ་བའི་ཧེ་མ་རྒྱུན་སྤེལ་ཁ་ཕྱེ། འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་ལས་ལོག་མཐུད་ནི་དང་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་གཏང་ནི་མེད། བར་ན་ཆད་སོང་པ་ཅིན་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
+:::
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+`account.blocks().subscribe(height)` གིས་སྡེབ་ཚན་ཧྲིལ་བུམ་ཚུ་རྒྱུན་སྤེལ་འབདཝ་ཨིན། རྩིས་ཐོ་ལུ་ `CanReadAllLedgerData` གནང་བ་དགོ།
+
+### འཛོལ་བ་སེལ་ནི {#handle-errors}
+
+ལྷག་ནི་དང་རྒྱུན་སྤེལ་གྱིས་ `iroha::Error` སླར་ལོག་བྱིནམ་ཨིན།
+
+| རྣམ་གྲངས | གོ་དོན |
+| --- | --- |
+| `Api` | Torii གིས་ཞུ་བ་ངོས་ལེན་མ་འབད། `code()` གིས་འཛོལ་བའི་ཀོཌི་སླར་ལོག་བྱིནམ་ཨིན། |
+| `InvalidListQuery` | འདྲི་དཔྱད་ནུས་མེད་ཨིན། SDK གིས་མ་བཏང་། |
+| `Http` | ལན་གསལ་ནང་འཛོལ་བའི་གནས་ཚད་ཡོད་རུང་བཀོད་རིས་ཅན་གྱི་འཛོལ་བ་མེད། |
+| `Transport`, `Timeout` | ཞུ་བ་མ་འགྲུབ་པ་ཡང་ན་དུས་ཚོད་རིང་དྲགས་ཡི། |
+| `StreamClosed`, `StreamProtocol` | འཛོལ་བ་འཐོན་ཏེ་འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་མཇུག་བསྡུ་ཡི། |
+
+`submit` གིས་ `eyre::Report` ཅིག་སླར་ལོག་བྱིནམ་ཨིན། རྒྱུ་མཚན་འཚོལ་ནི་ལུ་དེ་དམིགས་བསལ་རིགས་འོག་མ་ལུ་བསྒྱུར། `TransactionRejectionReason` ནང་ངོས་ལེན་མ་འབད་བའི་རྒྱུ་མཚན་ཡོད། `TransactionDispatchOutcomeUnknownError` ཟེར་མི་འདི་ཚོང་འབྲེལ་ད་རུང་མཐར་འཁྱོལ་སྲིདཔ་ཨིན། དེ་གི་ཧེཤ་ཞིབ་དཔྱད་འབད། ཚོང་འབྲེལ་གསརཔ་མ་གཏང་།
+
+## དཔེ་ཁ་སྐོང་འཚོལ་ནི {#find-more-examples}
+
+Rust ངོས་འདྲ་བ་ཚུ་དངོས་སུ་ག་དེ་སྦེ་ལག་ལེན་འཐབ་ཨིན་ན་ཤེས་ནི་ལུ་འོག་གི་ཚུ་བལྟ།
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
 
-དཔེ་དེབ་ནང་ འཛིན་སྐྱོང་འཐབ་མི་ གཏན་འཁེལ་གྱི་ལཱ་རྒྱུན་ལས་ཚུ་གི་དོན་ལུ་ [རང་སའི་རྒྱུ་དངོས་བཅོལ་ཉར](/dz/blockchain/escrow.md#rust-sdk) ལུ་བལྟ་དགོ། ད་ལྟོའི་སྐབས་ Rust ཌའི་ཊ་གི་རྣམ་གཞག་ནང་ལུ་ ཚོང་འབྲེལ་གྱི་ གཏན་འཁོགས་དང་ སྤྱིར་བཏང་ རྒྱུ་དངོས་ཀྱི་ ལྕགས་ཟམ་ དེ་ལས་ རྣམ་རྟོག་མེད་པའི་ གཏན་འཁོབ་ དེ་ལས་ དྲི་བཀོད་ དེ་ལས་བྱུང་རྐྱེན་ཚུ་གི་དོན་ལུ་ ཡོངས་ཁྱབ་སྦེ་ ཐོ་བཀོད་འབད་ཡོདཔ་ཨིན།
+ཀྲེཊི་ནང་གསང་བའི་རྩིས་སྤྲོད་དང་ བར་ན་ཆད་རུང་གནས་མི་དངུལ་སྤྲོད་བྱ་བ་ དངུལ་སྤྲོད་ཀྱི་ QR ཀོཌི་ Musubi ཐུམ་སྒྲིལ་འདྲི་དཔྱད་དང་ [Kaigi ཁ་པར](/dz/guide/tutorials/kaigi.md) ཚུ་ཡང་ཚུདཔ་ཨིན།
 
-ཁྱོད་ཀྱིས་ ཉེ་གནས་ CLI གྲོགས་རམ་གྱི་ས་ཚིགས་དུས་ཚོད་ནང་གནད་སྡུད་མཐོང་སྣང་འདི་དང་གཅིག་ཁར་ བསྐྱར་བཟོ་འབད་ཚུགས།
+རྩིས་དེབ་ཀྱིས་འཛིན་སྐྱོང་འཐབ་མི་བར་གཏོགས་བདག་ཉར་ལཱ་གི་རྒྱུན་རིམ་ཚུ་ལུ་ [རང་ལུགས་རྒྱུ་དངོས་ཀྱི་བར་གཏོགས་བདག་ཉར](/dz/blockchain/escrow.md#rust-sdk) ལུ་བལྟ། ད་ལྟོ་ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་དང་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་ མིང་མེད་པའི་བར་གཏོགས་བདག་ཉར་དང་འདྲི་དཔྱད་ འབྱུང་རྐྱེན་ཚུ་ལུ་རིགས་ངེས་ཅན་གྱི་རྒྱབ་སྐྱོར་ཆ་ཚང་ཤོས་འདི་ Rust གནད་སྡུད་དཔེ་གཞི་ནང་ཡོད།
+
+CLI གཞི་བསྟུན་ཆ་ཚང་ཡིག་སྣོད་ཅིག་ནང་འབྲི་ནི་ལུ་འོག་གི་བརྡ་བཀོད་གཡོག་བཀོལ།
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+cargo run --release -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli.md
 ```
-
-## གྲོས་འདེབས་ཚུ་ {#notes}
-
-- CLI གིས་ ད་རེས་ རང་སོའི་རསཊ་ཆ་ཚན་ཡིག་སྣོད་ལས་ལྷག་པའི་ ཉེན་སྲུང་ལེགས་ཤོམ་སྦེ་བྱིན་དོ་ཡོདཔ་ཨིན།
-- ལས་འཛིན་གྱི་རྣམ་ཐངས་ཀྱི་བྱ་རིམའི་དོན་ལུ་ CLI ཡིག་ཆ་འདི་ ད་ལྟོའི་གནས་ཚད་ངོ་མ་ཨིན།

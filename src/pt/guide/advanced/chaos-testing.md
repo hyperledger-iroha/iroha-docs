@@ -1,20 +1,20 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: a6bd696ea751e78ae4342e46b92b9d580f3931ab506da39cbca65d4b1f6ad20f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Teste de Caos com Izanami {#chaos-testing-with-izanami}
+# Testes de caos com o Izanami {#chaos-testing-with-izanami}
 
-Izanami é o orquestrador chaosnet no workspace upstream Iroha. Ele inicia um cluster local descartável Iroha, envia uma carga de trabalho configurável e injeta falhas em pares de rede selecionados para que os operadores possam verificar se a rede continua progredindo sob falhas controladas.
+Izanami é uma ferramenta de testes de caos do workspace upstream do Iroha. Ela inicia um cluster local descartável do Iroha, envia uma carga de trabalho configurável e injeta falhas em nós selecionados para que os operadores possam verificar se a rede continua avançando sob falhas controladas.
 
-Use o Izanami para verificações de resiliência em pré-produção, reprodução de regressões e ajuste de consensos. Não aponte para uma rede de produção: a ferramenta é projetada possuir os pares de rede que ele inicia, incluindo reinicializações de pares de rede, limpeza de armazenamento, partições temporárias de pares confiáveis e pressão local de CPU ou disco.
+Use o Izanami para verificações de resiliência antes da produção, reprodução de regressões e ajuste do consenso. Não o aponte para uma rede de produção: a ferramenta foi projetada para controlar totalmente os nós que inicia, o que inclui reiniciar nós, apagar o armazenamento, criar partições temporárias entre nós confiáveis e gerar pressão local de CPU ou de disco.
 
 ## Pré-requisitos {#prerequisites}
 
-Execute o Izanami a partir do [Iroha repositório de origem](https://github.com/hyperledger-iroha/iroha), não a partir deste repositório de documentação:
+Execute o Izanami a partir do [repositório de código-fonte do Iroha](https://github.com/hyperledger-iroha/iroha), não deste repositório de documentação:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
@@ -22,21 +22,21 @@ cd iroha
 cargo build -p izanami
 ```
 
-O binário deve ser explicitamente permitido criar e manipular pares de rede em rede. Passe `--allow-net` para cada execução não-TUI, ou habilite `allow_net` no TUI.
+O binário precisa de autorização explícita para criar e manipular nós em rede. Passe `--allow-net` em toda execução sem a TUI ou habilite `allow_net` na TUI.
 
 ```bash
 cargo run -p izanami -- --allow-net --peers 4 --faulty 1 --duration 120s
 ```
 
-Para uma configuração de execução interativa:
+Para uma configuração interativa da execução:
 
 ```bash
 cargo run -p izanami -- --tui --allow-net
 ```
 
-Izanami persiste as configurações TUI e CLI no diretório de configuração do usuário. O arquivo da primeira versão possui um byte de layout V1 explícito; configurações pré-lançamento ou não versionadas são rejeitadas e devem ser recriadas em vez de migradas. Revise as configurações exibidas antes de reutilizar um perfil atual.
+O Izanami salva as configurações de cada execução no diretório de configuração do usuário. A TUI parte das configurações salvas, e as flags que você passar têm precedência sobre elas. Execuções sem `--tui` usam somente as flags e seus valores padrão. Revise as configurações exibidas antes de iniciar uma execução.
 
-## Execução de Referência {#baseline-run}
+## Execução de referência {#baseline-run}
 
 Comece com uma linha de base reproduzível antes de adicionar falhas graves:
 
@@ -56,32 +56,34 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-Esta execução só é bem-sucedida se o cluster atingir a meta de blocos solicitada, continuar progredindo dentro do tempo limite e permanecer abaixo do limite opcional do intervalo de blocos p95.
+`--peers` deve ser um tamanho válido de grupo de validadores, com `3f + 1` nós: 4, 7, 10 e assim por diante, até 31. `--faulty` não pode exceder `f`; portanto, uma execução com quatro nós permite um nó com falha.
 
-Registre o comando, semente, commit Iroha, contagem de pares da rede, contagem de pares com falha, perfil de carga de trabalho, alvo TPS e limite de latência com os logs. Sem esses valores, outro operador não poderá reproduzir o mesmo padrão de falha.
+Esta execução só tem sucesso se o cluster atingir o número de blocos solicitado, continuar avançando dentro do timeout e permanecer abaixo do limiar opcional do intervalo de blocos p95.
 
-## Perfis de Carga de Trabalho {#workload-profiles}
+Registre junto com os logs o comando, a semente, o commit do Iroha, o número de nós, o número de nós com falha, o perfil da carga de trabalho, o TPS alvo e o limiar de latência. Sem esses valores, outro operador não consegue reproduzir o mesmo padrão de falhas.
 
-Izanami tem dois perfis de carga de trabalho:
+## Perfis de carga de trabalho {#workload-profiles}
 
-|Perfil|Use para|Notas|
+O Izanami tem dois perfis de carga de trabalho:
+
+| Perfil | Use-o para | Observações |
 | -------- | -------------------------------------------------- | -------------------------------------- |
-| `stable` |Longos testes contínuos e verificações de desempenho reproduzíveis|Favorece receitas seguras para execução|
-| `chaos`  |Cobertura de caminhos de falha|Inclui receitas intencionalmente inválidas|
+| `stable` | Execuções longas de resistência e verificações de desempenho reproduzíveis | Favorece receitas seguras para execução |
+| `chaos` | Cobertura dos caminhos de falha | Inclui receitas intencionalmente inválidas |
 
-Use o perfil estável primeiro:
+Use primeiro o perfil estável:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile stable --seed 42
 ```
 
-Mude para o perfil de caos quando a linha de base já for compreendida:
+Mude para o perfil de caos quando já entender bem a linha de base:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile chaos --seed 42
 ```
 
-As receitas de implantação de contratos estão desativadas em execuções estáveis, a menos que explicitamente permitidas:
+As receitas de implantação de contratos ficam desabilitadas nas execuções estáveis, a menos que sejam permitidas explicitamente:
 
 ```bash
 cargo run -p izanami -- \
@@ -90,23 +92,25 @@ cargo run -p izanami -- \
   --allow-contract-deploy-in-stable
 ```
 
-Use `--nexus` quando a execução deve usar os padrões incorporados SORA Nexus do espaço de trabalho upstream.
+Use `--nexus` quando a execução precisar usar os padrões incorporados da SORA Nexus do workspace upstream. Esses padrões também selecionam o consenso NPoS.
 
-## Controles de Falha {#fault-controls}
+Passe `--diagnostic-dir <DIR>` para guardar uma cópia dos diagnósticos dos nós. O Izanami apaga o cluster quando a execução termina.
 
-Quando `--faulty` for maior que zero, pelo menos um cenário de falha deve ser ativado. Alternâncias de falha padrão estão ativadas, e flags booleanas podem ser desativadas com `=false`.
+## Controles de falhas {#fault-controls}
 
-|Falha| CLI bandeira                                   |O que ele exercita|
+Quando `--faulty` é maior que zero, pelo menos um cenário de falha deve estar habilitado. As opções de falha vêm habilitadas por padrão, e as flags booleanas podem ser desabilitadas com `=false`. O Izanami aguarda entre 5 e 20 segundos entre as falhas; altere o intervalo com `--fault-interval-min` e `--fault-interval-max`.
+
+| Falha | Flag da CLI | O que exercita |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
-|Falhar e reiniciar| `--fault-enable-crash-restart`             |perda e recuperação do processo de par de rede|
-|Apagar armazenamento e reiniciar| `--fault-enable-wipe-storage`              |Recuperação de estado local ausente|
-|Spam de transação inválida| `--fault-enable-spam-invalid-transactions` |Caminhos de admissão e rejeição|
-|Latência de rede| `--fault-enable-network-latency`           |Fofoqueiros lentos e mensagens de consenso atrasadas|
-|Partição de rede| `--fault-enable-network-partition`         |Isolamento temporário de par confiável|
-| CPU estresse               | `--fault-enable-cpu-stress`                |Validação local e pressão de agendamento|
-|Saturação do disco| `--fault-enable-disk-saturation`           |Pressão de armazenamento local|
+| Queda e reinício | `--fault-enable-crash-restart` | Perda e recuperação de processos de nós |
+| Apagar o armazenamento e reiniciar | `--fault-enable-wipe-storage` | Recuperação quando falta o estado local |
+| Spam de transações inválidas | `--fault-enable-spam-invalid-transactions` | Caminhos de admissão e de rejeição |
+| Latência de rede | `--fault-enable-network-latency` | Gossip lento entre os nós |
+| Partição de rede | `--fault-enable-network-partition` | Isolamento temporário de nós confiáveis |
+| Sobrecarga de CPU | `--fault-enable-cpu-stress` | Pressão local sobre a validação e o agendamento |
+| Saturação de disco | `--fault-enable-disk-saturation` | Pressão sobre o armazenamento local |
 
-Para uma execução apenas com partição de rede:
+Para uma execução somente com partição de rede:
 
 ```bash
 cargo run -p izanami -- \
@@ -129,58 +133,65 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-Use `--fault-window-start` e `--fault-window-end` para manter um período de estado estacionário controlado antes e depois da falha injetada. Isso facilita a distinção do ruído de inicialização do efeito da falha.
+Use `--fault-window-start` e `--fault-window-end` para manter um período controlado de estado estável antes e depois da falha injetada. Isso facilita distinguir o ruído da inicialização do efeito da falha.
 
-## Formas de Cenário {#scenario-shapes}
+## Formatos de cenário {#scenario-shapes}
 
-O catálogo upstream Izanami mapeia formas comuns de falha de comunicação em blockchain para perfis CLI. Você pode modelá-los com os mesmos flags:
+O [catálogo de cenários do Izanami](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/izanami_communication_vulnerabilities.md) do upstream associa formas comuns de falha de comunicação em blockchains a perfis da CLI. Você pode modelá-las com as mesmas flags:
 
-| Cenário              |Forma típica|
+| Cenário | Formato típico |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-|Carga direcionada| `--faulty 0`, alto `--tps`, um remetente, alto `--max-inflight`|
-|Falha transitória|Ativar falha/reinício apenas dentro de uma janela de falha limitada|
-|Parada e recuperação|Use uma grande população de pares com falha com crash/restart|
-|Isolamento do líder|Use exatamente um par de rede com falha apenas com o defeito de partição de rede; Izanami segue a telemetria do líder Sumeragi|
+| Carga direcionada | `--faulty 0`, `--tps` alto, um único remetente, `--max-inflight` alto |
+| Falha transitória | Habilite queda/reinício somente dentro de uma janela de falhas limitada |
+| Parada e recuperação | Use o maior valor de `--faulty` que o número de nós permitir, com queda/reinício |
+| Isolamento do líder | Use exatamente um nó com falha, somente com a falha de partição de rede; o Izanami segue a telemetria de líder do Sumeragi |
 
-Mantenha uma variável fixa por vez. Se você alterar a contagem de nós da rede, o perfil de carga de trabalho, a janela de falha e TPS na mesma execução, o resultado será difícil de interpretar.
+O Izanami não pode descartar pacotes de rede; portanto, não reproduz cenários de perda de pacotes.
 
-## O que assistir {#what-to-watch}
-
-Durante a execução, observe os mesmos sinais usados para validação de desempenho:
-
-- progresso da altura do bloco em todos os pares de rede em execução
-- transações submetidas, aceitas, rejeitadas e expiradas
-- profundidade da fila, saturação da fila e retropressão do endpoint API
-- visualizar alterações, caminhos de recuperação, blocos ausentes e certificados de quórum ausentes
-- assinou RS16 atraso de disponibilidade, sessões pendentes e tráfego de consenso atrasado
-- CPU, saturação de memória, disco e rede no host que executa os pares de rede
-
-Para análise de latência de validação, habilite os logs de depuração do loop principal:
+Para executar o conjunto inteiro, use o script de matriz da árvore de código-fonte:
 
 ```bash
-RUST_LOG=iroha_core::sumeragi::main_loop=debug \
-  cargo run -p izanami -- --allow-net --seed 42
+scripts/run_izanami_communication_vulnerability_matrix.sh --mode quick
 ```
 
-Cada bloco deve emitir `block validation timings` com `stateless_ms`, `execution_ms` e `total_ms`. Compare esses tempos com os intervalos de bloco p95, contadores de mudança de visualização e pressão da fila antes de alterar os temporizadores de consenso.
+Altere uma variável por vez. Se você mudar o número de nós, o perfil da carga de trabalho, a janela de falhas e o TPS na mesma execução, será difícil interpretar o resultado.
 
-## Interpretando Resultados {#interpreting-results}
+## O que observar {#what-to-watch}
 
-Considere uma execução como saudável quando todos os pares de rede selecionados continuam a confirmar blocos, o acúmulo não cresce indefinidamente e falhas deixam de causar novas atividades de recuperação após o término da janela configurada.
+Durante a execução, observe os mesmos sinais usados na validação de desempenho:
 
-Considere uma corrida como um fracasso quando:
+- o avanço da altura dos blocos em todos os nós em execução
+- as transações enviadas, aceitas, rejeitadas e com timeout
+- profundidade da fila, saturação da fila e contrapressão dos endpoints
+- mudanças de visão e votos de timeout
+- requisições de blocos e corpos de bloco ausentes
+- a saturação de CPU, memória, disco e rede no host que executa os nós
 
-- o progresso do bloco estagna por mais de `--progress-timeout`
-- as alturas dos pares de rede divergem e não se reconvergem
-- latência p95 excede `--latency-p95-threshold`
-- as filas crescem pelo resto da execução após a janela de falha ser fechada
-- transações rejeitadas ou expiradas não são explicadas pela carga de trabalho selecionada
-- reinício do par de rede, limpeza de armazenamento ou recuperação de partição requer limpeza manual
+A última linha de log `izanami::summary` informa o resultado da execução. Para ver mais da atividade do próprio Izanami, aumente o nível de log com `--log-filter` ou `RUST_LOG`:
 
-Após uma falha, execute novamente com a mesma semente e um tipo de falha a menos. Isso mantém a carga de trabalho e o tempo reproduzíveis enquanto reduz a superfície de falha.
+```bash
+RUST_LOG=izanami=debug cargo run -p izanami -- --allow-net --seed 42
+```
 
-## Páginas Relacionadas {#related-pages}
+Compare os intervalos de bloco p95 com `sumeragi_commit_latency_ms`, os contadores de mudanças de visão e a pressão sobre a fila antes de alterar as configurações de tempo. Consulte [Desempenho e métricas](./metrics.md#prometheus-signals).
 
-- [Desempenho e Métricas](./metrics.md)
-- [Executando Iroha em Hardware Nativo](./running-iroha-on-bare-metal.md)
-- [Torii API pontos de extremidade](../../reference/torii-endpoints.md)
+## Interpretar os resultados {#interpreting-results}
+
+Considere uma execução saudável quando todos os nós selecionados continuarem confirmando blocos, o trabalho pendente não crescer sem limite e as falhas deixarem de causar nova atividade de recuperação depois que a janela configurada terminar.
+
+Considere que uma execução falhou quando:
+
+- o avanço dos blocos fica parado por mais tempo que `--progress-timeout`
+- as alturas dos nós divergem e não voltam a convergir
+- a latência p95 ultrapassa `--latency-p95-threshold`
+- as filas crescem durante o restante da execução depois que uma janela de falhas termina
+- as transações rejeitadas ou com timeout não são explicadas pela carga de trabalho selecionada
+- a recuperação após o reinício de nós, a eliminação do armazenamento ou uma partição exige limpeza manual
+
+Após uma falha, execute novamente com a mesma semente e um tipo de falha a menos. Isso mantém reproduzíveis a carga de trabalho e os tempos enquanto reduz as causas possíveis.
+
+## Páginas relacionadas {#related-pages}
+
+- [Desempenho e métricas](./metrics.md)
+- [Executar o Iroha em bare metal](./running-iroha-on-bare-metal.md)
+- [Endpoints do Torii](../../reference/torii-endpoints.md)

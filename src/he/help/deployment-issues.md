@@ -1,82 +1,130 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6+codex
 ---
-# פתרון בעיות בהפעלה {#troubleshooting-deployment-issues}
 
-סעיף זה מציע עצות לפתרון בעיות בפריסות Iroha 3. אם הבעיה שאתם חווים אינה מתוארת כאן, פנו אלינו באמצעות [Telegram](https://t.me/hyperledgeriroha).
+# פתרון בעיות פריסה {#troubleshooting-deployment-issues}
 
-## תתחיל עם ארטיפקטים שנוצרו. {#start-with-generated-artifacts}
+[הצומת שלי לא מייצר בלוקים](./overview.md#no-blocks) · [נוהלי תפעול](/he/guide/best-practices/operations.md#runbooks)
 
-עבור יישומים מקומיים וניסויים, מעדיפים ארטפקטים שנוצרו על ידי Kagami במקום קובצי צמתים כתובים ידנית:
+## התחלה מן הארטיפקטים שנוצרו {#start-with-generated-artifacts}
+
+בפריסות מקומיות ובפריסות בדיקה, העדיפו ארטיפקטים ש-Kagami יוצר על פני קובצי עמית שנכתבו ידנית:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-תיק המוצר מכיל קונפיגציות הצומת שלות, חומר גנזה, תסריטים התחלה, ו README לקו הבנייה של Iroha 3 .
+התיקייה שנוצרה מכילה את קובצי התצורה של העמיתים, את חומרי הבראשית, סקריפטי הפעלה וקובץ README עבור קו הבנייה של Iroha 3. למאמתים במחשבים נפרדים, השתמשו ב-`kagami node init` וב-`kagami network create`. ראו [מפתחות לפריסת רשת](/he/guide/configure/keys-for-network-deployment.md).
 
-## צומתי לא מתחיל {#peer-does-not-start}
+## העמית אינו מופעל {#peer-does-not-start}
 
-בדוק קודם את הדברים האלה:
-
-- `iroha3d --config <path>` נקודות בתיק של הדמיון עצמו TOML.
-- `public_key` ו `private_key` בקונפיגציה של הצמתים שייכים לאותו זוג מפתחות.
-- `genesis.public_key` תואם את המפתח המשמש לחתום על העסקה הגנזית.
-- זהויות המאמתים בדוגמה משתמשות במפתחות BLS-Normal, ו־`trusted_peers_pop` מכיל רשומות הוכחת החזקה עבור המפתח המקומי ועבור העמיתים המהימנים שבדוגמה.
-- נמל Torii ו P2P לא מחויבים כבר על ידי תהליך אחר.
-- קובץ החנויות Kura שייך לאותו שרשרת ולא נעתק מפרופיל רשת שונה.
-
-השתמשו במעקב הקונפיגציה כאשר הדיימון קורא יותר מעמד TOML:
+תנו קודם לדמון לבדוק את התצורה. הוא מדווח על הבעיה הראשונה ואינו מפעיל את הצומת:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
-## Docker ו- Compose {#docker-and-compose}
+מאמת את התצורה המחושבת ואת חומרי הבראשית הזמינים, ומסיים בלי לפתוח שקעי רשת. הדמון מדפיס `Ready` כשהתצורה ובלוק הבראשית תקינים, או `Pending` כשהתצורה תקינה אבל בלוק הבראשית אינו זמין מקומית. כמו בהפעלה אמיתית, זהות חסרה לתעבורה של SoraNet או להזרמה נוצרת קודם.
 
-יצר תור על פי ההוצאת של הרשת המקומית הנוכחית Kagami כך שתדברי קו הפקודה וקובצי הקונפיגציה יתאימו לקוד הנמלא:
+אחר כך בדקו את הפריטים האלה:
+
+- `iroha3d --config <path>` מפנה לקובץ ה-TOML של העמית עצמו.
+- `public_key` בתצורת העמית שייך למפתח הפרטי שב-`<data_dir>/secrets/validator.key`.
+- רק המשתמש שמריץ את `iroha3d` יכול לקרוא את הקבצים שב-`<data_dir>/secrets/`.
+- `genesis.public_key` תואם למפתח ששימש לחתימה על עסקת הבראשית, ו-`genesis.expected_hash_file` מציין את קובץ הגיבוב שנוצר יחד איתה.
+- זהויות העמיתים של המאמתים משתמשות במפתחות BLS-Normal או ML-DSA-65, ו-`trusted_peers_pop` מכיל רשומה של הוכחת החזקה לכל מאמת. למשקיף אין רשומה.
+- התצורה אינה מכילה מפתחות לא מוכרים.
+- תהליך אחר אינו משתמש כבר בפורטים של Torii ושל P2P.
+- תיקיית האחסון של Kura שייכת לאותה שרשרת, ולא הועתקה מפרופיל רשת אחר.
+
+השתמשו במעקב אחר התצורה כשהדמון קורא יותר משכבת TOML אחת:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
+```
+
+## רשת חדשה אינה יוצרת בלוקים {#new-network-creates-no-blocks}
+
+`blocks` הוא גובה ספר החשבונות, `peers` סופר את העמיתים המחוברים, ו-`queue_size` סופר את העסקאות הממתינות. מאמתים אינם יוצרים בלוקים ריקים, ולכן גובה שאינו משתנה ברשת לא פעילה הוא מצב תקין.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+אם העמיתים מתחברים אבל גובה הבלוק נשאר 1, חפשו ביומנים את `this validator key has no safety record for this chain`. באתחול הראשון של רשת חדשה, יש להפעיל כל מאמת פעם אחת עם `--sumeragi-assert-fresh-key`:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+סקריפט ההפעלה וקובץ ה-Compose ש-Kagami יוצר מעבירים את הדגל הזה עבורכם.
+
+לעולם אל תשתמשו בדגל הזה עבור מאמת שאיבד את הנתונים שלו. מאמת כזה אינו חותם על דבר עד שהעמיתים הפעילים רושמים שוב את המפתח שלו. בחבילה שנוצרה באמצעות `kagami localnet generate`, צרו את הקובץ הריק `nodes/peerN/state/sumeragi-reanchor` כדי להפעיל את המאמת פעם אחת בדרך הזאת.
+
+**אימות**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+השתמשו ב-`/livez` רק כדי לקבוע אם התהליך משיב. השתמשו ב-`/readyz` כדי להחליט אם להפנות אליו תעבורה. היא משיבה `Ready`, או `503` עם משפט אחד שמציין את הסיבה.
+
+[שחזור מאמת](/he/guide/best-practices/operations.md#validator-recovery)
+
+## Docker ו-Compose {#docker-and-compose}
+
+צרו את קובץ ה-Compose מהפלט הנוכחי של הרשת המקומית ב-Kagami, כדי שהארגומנטים של שורת הפקודה וקובצי התצורה יתאימו לקוד שבעותק שלכם:
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-אם הפעלת Compose מתחילה ולאחר מכן מפסיקה, בדוק את תיעודי הדיימון עבור:
+אם פריסת compose מתחילה ואז נתקעת, חפשו ביומני הדמון:
 
-- חוסר התאמה `chain`
-- צומת אחד שמשתמש בתהליך גנזה שונה או במניפסט
-- כתובות מפורסמות P2P שעובדות רק בתוך רשת המכולות
-- שימוש חוזר בקנה מידה מקומי לאחר הגנזציה.
+- `chain` שאינו תואם
+- עמית אחד שמשתמש בעסקת בראשית או במניפסט בראשית אחרים
+- כתובות P2P מפורסמות שפועלות רק בתוך רשת הקונטיינרים
+- שימוש חוזר במצב ישן של עמית אחרי יצירה מחדש של בלוק הבראשית
 
-בעת בדיקת גנזה חדשה, הורידו את הקבוצות הישנות Kura לפני שתתחילו מחדש. שמירה על אחסון של בלוקים ישנים עם גנזה החדשה תגרום לכישלון בתשליפות.
+קובץ ה-Compose שנוצר מעגן את התיקייה `nodes/peerN` של כל עמית מתוך חבילת הרשת המקומית. כשאתם בודקים בלוק בראשית חדש, עצרו את הקונטיינרים, מחקו את החבילה כולה וצרו מחדש גם את החבילה וגם את קובץ ה-Compose. עמית אינו יכול להשתמש באחסון בלוקים ישן עם בלוק בראשית חדש.
 
-## קובורנטיס {#kubernetes}
+## Kubernetes {#kubernetes}
 
-עבור Kubernetes, התייחסו לכל validator כתשתית בעלת מצב:
+ב-Kubernetes, התייחסו לכל מאמת כאל תשתית ששומרת מצב:
 
-- לתת לכל צומת מפתח זהות יציב ואמצעי אחסון מתמשך יציב.
-- לחשוף כתובות P2P שאחרים יכולים לפתור מבפנים של הקלאסטר
-- תקין קונפיגרציה וקובצי גנזיס כקונפיגור בלתי משתנה עבור הפצת
-- להפעיל את כל השינויים בגנזה או בטופולוגיה בכוונה, לא כתחדשות אוטומטית של מפת הקונפיגציה
+- תנו לכל עמית מפתח זהות קבוע ואמצעי אחסון מתמיד וקבוע. לעולם אל תריצו שני pods עם אותו מפתח מאמת
+- חשפו כתובות P2P שעמיתים אחרים יכולים לאתר מתוך האשכול
+- עגנו את קובצי התצורה ואת קובצי בלוק הבראשית כתצורה שאינה ניתנת לשינוי במהלך ההשקה
+- פרסו כל שינוי בבלוק הבראשית או בטופולוגיה בכוונה תחילה, ולא כרענון אוטומטי של config-map
 
-אם קופסא מתחילה מחדש שוב ושוב, השווא את ההסדר המוצג בקופסה עם ה [`peer.template.toml`](/he/reference/peer-config/index.md#template) הנצפה ולבדוק אם הקופסא מחזירה מחדש נתונים ישנים של Kura.
+אם pod מופעל מחדש שוב ושוב, השוו את התצורה שנוצרה ב-pod לקובץ הצפוי [`peer.template.toml`](/he/reference/peer-config/index.md#template), ובדקו אם העמית מריץ מחדש נתוני Kura ישנים.
 
-## פרופיל סורה {#sora-profile}
+## פרופיל Sora {#sora-profile}
 
-פיתוחים פרטיים או מקומיים Iroha 3 שמשתמשים ב Nexus, SoraFS או זרימות מרובות קווי צריכים להפעיל את הדיימון הסטנדרטי עם הפרופיל סורה פעיל:
+פריסות פרטיות או מקומיות של Iroha 3 שמפעילות SoraFS, נתיבים מותאמים או ניתוב מרובה נתיבים חייבות להפעיל את הדמון הרגיל עם הפרופיל של Sora. בלי `--sora`, הדמון מסרב לפעול עם תצורה כזאת:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
 ```
 
-השתמשו באותו פרופיל באופן עקבי בין המאמתים ברשת אחת.
+השתמשו באותו פרופיל בכל המאמתים של אותה רשת. אל תשלבו את `--sora` עם קובץ צומת שמכיל את המפתח `profile`. המפתח הזה כבר בוחר פרופיל מובנה שלם.
 
-המאמתים הציבוריים של Taira משתמשים בפרופיל הייעודי, שמכיל את השרשרת המדויקת של Taira, את רשימת המאמתים, אחסון SoraFS מוטמע מושבת ופרופיל חתימה בזמן ריצה. אמתו את תצורת Taira לפני ההפעלה:
+מאמתים ציבוריים של Taira משתמשים בתוכנת ההפעלה הייעודית, שאוכפת את השרשרת המדויקת של Taira, את רשימת החברים, את ההשבתה של אחסון SoraFS המוטמע ואת פרופיל החותם של זמן הריצה. אמתו את תצורת Taira שנוצרה לפני שאתם מפעילים את המאמת:
 
 ```bash
 iroha3d_taira --sora \
@@ -84,4 +132,4 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-אל תפעילו מאמת ציבורי של Taira באמצעות `iroha3d` כללי; ראו [מדריך ה־CLI של `iroha3d`](/he/reference/iroha3d-cli.md) לפרופיל הנאכף.
+אל תפעילו מאמת ציבורי של Taira עם `iroha3d` הכללי; ראו את [חומר העזר על ה-CLI של `iroha3d`](/he/reference/iroha3d-cli.md) לגבי הפרופיל שנאכף.

@@ -1,53 +1,69 @@
 ---
 translation_locale: es
 translation_source: /blockchain/accounts.md
-translation_source_hash: 015a85d81c44b7ef7f13cdafb2ed8e493ef512b94dc500939655c70285eac3bd
+translation_source_hash: 69b907f86a37311116f259ff4f3309fce4729a5e5d3e4bae8d2fac1c4ce7226c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Cuentas {#accounts}
 
-Una cuenta es un principal de autorización que puede firmar transacciones y poseer el estado del registro de la blockchain. En el modelo de datos actual Iroha 3, `AccountId` es canónico y sin dominio: se deriva del controlador de cuentas y se codifica de manera canónica como [I105](/es/reference/i105.md). El dominio legible por humanos y el contexto del espacio de datos pertenecen a enlaces de alias de cuentas separados.
+Una cuenta es una autoridad que puede firmar transacciones y poseer estado del libro mayor. `AccountId` es canónico y no contiene un dominio: se deriva del controlador de la cuenta y se codifica de forma canónica como [I105](/es/reference/i105.md). El contexto legible de dominio y espacio de datos pertenece a vinculaciones de alias de cuenta independientes.
 
 ## Estructura {#structure}
 
-Un `Account` registrado contiene:
+Una `Account` registrada contiene:
 
 - `id`: el `AccountId` canónico
-- `metadata`: metadatos de cuenta arbitrarios
+- `metadata`: metadatos arbitrarios de la cuenta
 - `label`: un alias estable opcional
-- `uaid`: un ID de Cuenta Universal opcional usado por los flujos de Nexus
-- `opaque_ids`: identificadores opacos vinculados a la UAID de la cuenta
+- `uaid`: un ID de cuenta universal opcional que usan los flujos de Nexus
+- `opaque_ids`: identificadores opacos vinculados al UAID de la cuenta
 
-La carga útil de la transacción utilizada para crear una cuenta es `NewAccount`. Lleva la misma identidad, metadatos, etiqueta, UAID y campos de ID opaco utilizados por la cuenta registrada.
+La carga útil de la transacción que se usa para crear una cuenta es `NewAccount`. Contiene los mismos campos de identidad, metadatos, etiqueta, UAID e ID opaco que usa la cuenta registrada, y un `controller` opcional.
 
-`uaid` complementa al `AccountId` canónico; no lo reemplaza. Úselo cuando los servicios Nexus necesiten un identificador estable de usuario u organización en diversos espacios de datos, registro que preserve la privacidad o búsqueda de capacidades del servicio. El tiempo de ejecución del software mantiene un índice uno a uno UAID-a-cuenta, requiere que los identificadores opacos se adjunten a través de un UAID, y rechaza identificadores opacos duplicados o en colisión. Vea [FHE y UAID](/es/blockchain/sora-nexus-services.md#fhe-and-uaid) para el flujo de capa de servicio Nexus.
+`uaid` complementa el `AccountId` canónico; no lo sustituye. Úsalo cuando los servicios de Nexus necesiten una referencia estable a un usuario o a una organización en varios espacios de datos, una inscripción que preserve la privacidad o la búsqueda de capacidades de servicio. El entorno de ejecución mantiene un índice uno a uno entre UAID y cuenta, exige que los identificadores opacos se asocien mediante un UAID y rechaza los identificadores opacos duplicados o en conflicto. Consulta [FHE y UAID](/es/blockchain/sora-nexus-services.md#fhe-and-uaid) para conocer el flujo de la capa de servicios de Nexus.
 
-## Controladores de cuentas {#account-controllers}
+## Controladores de cuenta {#account-controllers}
 
-El controlador define cómo la cuenta autoriza acciones. El flujo predeterminado del cliente utiliza un par de claves Ed25519, pero el modelo de datos también admite controladores más complejos, como los controladores de políticas multigrupo.
+El controlador define cómo autoriza acciones la cuenta. Hay dos tipos:
 
-La configuración del cliente almacena el principal de autorización de firma por separado de la configuración del par de red:
+| Controlador | Cómo firma |
+| --- | --- |
+| Clave única | Un par de claves firma por la cuenta. La configuración predeterminada del cliente usa Ed25519. |
+| Multifirma | Firman varias claves. Cada clave tiene un peso, y una transacción necesita firmas cuyos pesos alcancen un umbral. |
+
+El ID de cuenta es un compromiso con el controlador: un valor de longitud fija que identifica la clave o la política, pero no la revela. La red registra la clave de una cuenta de clave única cuando la cuenta firma por primera vez. Una cuenta multifirma debe declarar su política al registrarse. Consulta [Cuentas multifirma](/es/cookbook/multisig.md).
+
+La configuración del cliente guarda la autoridad firmante por separado de la configuración del nodo:
 
 ```toml
 [account]
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = { digest_function = "ed25519", payload = "..." }
+private_key = "802620..."
 ```
 
-Consulte [configuración del cliente](/es/guide/configure/client-configuration.md) y [generación de claves](/es/guide/security/generating-cryptographic-keys.md) para los formatos de clave actuales.
+Consulta la [configuración del cliente](/es/guide/configure/client-configuration.md) y la [generación de claves](/es/guide/security/generating-cryptographic-keys.md) para conocer los formatos de clave.
+
+Una cuenta también puede cambiar la forma en que se controla:
+
+- `AddSignatory`, `RemoveSignatory` y `SetAccountQuorum` cambian una política multifirma. Las firma la propia cuenta.
+- `SetAccountRecoveryPolicy` designa guardianes para una cuenta que tiene un alias. Si el propietario pierde la clave, un número suficiente de guardianes puede aprobar una nueva. El cambio entra en vigor tras un período de espera, durante el cual la cuenta puede cancelarlo.
+- `SetAccountSigningKeyV1` añade una segunda clave que firma solicitudes de la API, pero nunca transacciones. La red debe activar antes esta función.
+
+Consulta la [referencia de instrucciones](/es/reference/instructions.md#accounts-and-aliases).
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Enumere algunas ID de cuenta canónicas de la testnet pública Taira:
+Muestra algunos ID de cuenta canónicos de la red de pruebas pública Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/accounts?limit=5' \
   | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
 ```
 
-Para inspeccionar los activos de la cuenta, copie un ID de cuenta de la primera llamada y codifíquelo con URL antes de colocarlo en la ruta. Este fragmento Python hace eso para la primera cuenta listada:
+Para inspeccionar los activos de una cuenta, copia un ID de cuenta de la primera llamada y codifícalo para URL antes de ponerlo en la ruta. Este fragmento de Python lo hace con la primera cuenta de la lista:
 
 ```bash
 python3 - <<'PY'
@@ -67,33 +83,46 @@ print(json.dumps({"account_id": account_id, "assets": assets["items"]}, indent=2
 PY
 ```
 
-Estas son lecturas públicas. Crear o actualizar una cuenta es una transacción firmada y requiere el Taira financiado en la testnet, según lo descrito en [Conectar a los Espacios de Datos SORA Nexus](/es/get-started/sora-nexus-dataspaces.md).
+Estas son lecturas públicas. Crear o actualizar una cuenta es una transacción firmada y requiere la configuración de Taira con fondos del faucet que se describe en [Conectarse a los espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md).
 
 ## Registro y permisos {#registration-and-permissions}
 
-Las cuentas se registran y se dan de baja con el genérico [`Register` y `Unregister`](/es/blockchain/instructions.md#un-register) instrucciones. El validador de tiempo de ejecución de software activo decide quién puede crear cuentas y qué tokens de permiso o roles se requieren.
+Las cuentas se registran y se dan de baja con las instrucciones genéricas [`Register` y `Unregister`](/es/blockchain/instructions.md#un-register). De forma predeterminada, cualquier cuenta registrada puede registrar otra cuenta.
+
+Solo la propia cuenta, o una cuenta que tenga `CanUnregisterAccount` sobre ella, puede darla de baja. Una cuenta no puede pagar la comisión de su propia eliminación, porque la eliminación también se lleva el saldo que paga la comisión. Usa un patrocinador de comisiones, o concede `CanUnregisterAccount` a otra cuenta y deja que esa cuenta envíe la instrucción.
+
+Iroha también puede crear una cuenta cuando esta recibe por primera vez un activo o un NFT. El parámetro de cadena `iroha:default_account_admission_policy` controla este comportamiento:
+
+| Ajuste | Significado | Valor predeterminado |
+| --- | --- | --- |
+| `mode` | `ImplicitReceive` crea las cuentas la primera vez que reciben algo. `ExplicitOnly` exige el registro. | `ImplicitReceive` |
+| `max_implicit_creations_per_tx` | Máximo de cuentas que una transacción puede crear de este modo | 16 |
+| `max_implicit_creations_per_block` | Máximo de cuentas que un bloque puede crear de este modo | Sin límite |
+| `implicit_creation_fee` | Comisión por cada cuenta creada de este modo | Ninguna |
+| `min_initial_amounts` | Importe mínimo que debe recibirse la primera vez para cada definición de activo | Ninguno |
+| `default_role_on_create` | Rol que recibe la cuenta nueva | Ninguno |
 
 Después del registro, una cuenta puede:
 
 - firmar transacciones
-- mantener activos
-- propios dominios
+- tener activos y NFT
+- poseer dominios, definiciones de activos, disparadores y contratos
 - recibir roles y tokens de permiso
-- almacenar metadatos
-- participar en los flujos de alias, rekey, recuperación e identidad Nexus cuando esas funciones estén habilitadas
+- guardar metadatos
+- participar en flujos de alias, cambio de clave, recuperación e identidad de Nexus cuando esas funciones están habilitadas
 
 ## Solución de problemas de identidad {#troubleshooting-identity-issues}
 
-Si una transacción es rechazada inesperadamente, verifique que:
+Si una transacción se rechaza de forma inesperada, comprueba que:
 
-- la clave pública del cliente coincide con la clave privada utilizada para firmar
-- la cuenta fue registrada en el génesis de la blockchain o mediante una transacción comprometida
-- el principal de autorización tiene los permisos requeridos por la instrucción
-- Los campos de cuenta estrictos usan el ID de cuenta canónico I105, mientras que los nombres legibles se resuelven mediante una vinculación activa de alias de cuenta
+- la clave pública del cliente corresponde a la clave privada usada para firmar
+- la cuenta existe: se registró o ha recibido un activo
+- la autoridad tiene los permisos que exige la instrucción
+- los campos de cuenta estrictos usan el ID de cuenta I105 canónico, mientras que los nombres legibles se resuelven mediante una vinculación activa de alias de cuenta
 
-Véase también:
+Consulta también:
 
 - [Permisos](/es/blockchain/permissions.md)
 - [Metadatos](/es/blockchain/metadata.md)
 - [Configuración del cliente](/es/guide/configure/client-configuration.md)
-- [SORA Nexus espacios de datos](/es/get-started/sora-nexus-dataspaces.md)
+- [Espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)

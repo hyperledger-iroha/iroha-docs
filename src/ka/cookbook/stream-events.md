@@ -1,28 +1,30 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# მოვლენების გადაცემა {#stream-events}
+# მოვლენების ნაკადის მიღება {#stream-events}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-მიიღეთ Taira-ს დამუშავების ნაკადის ცოცხალი მოვლენები სერვერის მიერ გამოგზავნილი მოვლენების (SSE) საშუალებით, კავშირი შეზღუდული მზარდი დაყოვნებით აღადგინეთ და შემცვლელი ნაკადის გახსნის შემდეგ მდგრადი მდგომარეობა განაახლეთ. რადგან API-ის საბოლოო წერტილს განმეორებითი დაკვრის კურსორი არ აქვს, მოვლენები სრულ ისტორიად კი არა, შეტყობინებებად განიხილეთ.
+მიიღეთ Taira-ს კონვეიერის მიმდინარე მოვლენები სერვერის მიერ გაგზავნილი მოვლენებით (SSE), გაწყვეტისას ხელახლა დაუკავშირდით შეზღუდული მზარდი დაყოვნებით და მუდმივი მდგომარეობა ახალი ნაკადის გახსნის შემდეგ განაახლეთ. კონვეიერის მოვლენები გაცნობებთ, რა ემართება ტრანზაქციებსა და ბლოკებს. რადგან ენდპოინტს ხელახლა გადაცემის კურსორი არ აქვს, მოვლენები შეტყობინებებად აღიქვით და არა სრულ ისტორიად.
 
 ## წინაპირობები {#prerequisites}
 
-- `curl` საჯარო სიგარეტის ტესტისთვის.
-- Node.js 24 JavaScript მომხმარებლისთვის.
-- არ არის საჭირო კრიპტოგრაფიული ხელმოწერა. `https://taira.sora.org/v1/events/sse` არის საჯარო, მხოლოდ წაკითხვის ნაკადი; ეს რეცეპტი არ ასრულებს არც Minamoto ან Taira წერას.
+- `curl` საჯარო საბაზო შემოწმებისთვის.
+- Node.js 24 JavaScript მომხმარებელი პროგრამისთვის.
+- ხელმომწერი საჭირო არ არის. `https://taira.sora.org/v1/events/sse` საჯარო ნაკადია, რომელიც მხოლოდ წაკითხვისთვისაა; ეს მაგალითი არც Minamoto-ზე და არც Taira-ზე ჩაწერას არ ასრულებს. ანონიმური გამომწერი საჯარო მონაცემთა სივრცეების მოვლენებს ხედავს.
+
+თუ ამის ნაცვლად ლოკალურ ქსელს ადევნებთ თვალს, გამოიყენეთ `http://127.0.0.1:8080`.
 
 ## ნაბიჯები {#steps}
 
-### 1. დაადასტურეთ SSE პასუხი {#_1-confirm-the-sse-response}
+### 1. SSE პასუხის შემოწმება {#_1-confirm-the-sse-response}
 
-Taira ამჟამად ილაპარაკებს ამ მარშრუტზე მხოლოდ მაშინ, როდესაც `Accept` სათაურში შედის როგორც სასურველი მოვლენების ნაკადი, ასევე JSON ჩამორთმევა. გამორთეთ curl ბუფერინგი. ბრძანება დასრულდება 15 წამის შემდეგ; მოქმედებს მხოლოდ გულისცემის კომენტარების მიღება მშვიდი პერიოდის განმავლობაში.
+მოითხოვეთ მოვლენების ნაკადი, შეცდომის პასუხებისთვის კი სათადარიგოდ მიუთითეთ JSON. curl-ის ბუფერიზაცია გამორთეთ. ბრძანება 15 წამის შემდეგ სრულდება; წყნარ პერიოდში მხოლოდ კავშირის შემანარჩუნებელი კომენტარების მიღება ნორმალურია.
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-არ გაგზავნოთ `Last-Event-ID`. Torii-ს SSE საბოლოო წერტილი ცოცხალი განშტოებადი ნაკადია და არა ხელახლა დასაკრავი ჟურნალი, ამიტომ ის განმეორებით დაკვრის მოთხოვნებს უარყოფს.
+`Last-Event-ID` არ გაგზავნოთ. Torii-ს SSE ენდპოინტი მოვლენებს მიმდინარე რეჟიმში ყველა მიმღებს უგზავნის; ის არ არის ჟურნალი, საიდანაც წარსული მოვლენების ხელახლა მიღება შეიძლება, და ასეთ მოთხოვნებს უარყოფს.
 
-### 2. დაამატეთ ფილტრირებული JavaScript მომხმარებელი. {#_2-add-a-filtered-javascript-consumer}
+ყოველი `data` ხაზი ერთი JSON ობიექტია. `category` არის `Pipeline`, `Data` ან `Other`, `event` კი სახეობას ასახელებს:
 
-შეინახეთ შემდეგი, როგორც `stream-taira.mjs`. იგი იყენებს Fetch პირდაპირ, ასე რომ მოთხოვნა შეუძლია გამოგზავნოს Taira საჭიროა შერეული `Accept` სათაური. მიმდინარე `FilterExpr` ირჩევს დამტკიცებულ ტრანზაქციულ მოვლენებს და პარსერი მოიხმარს: SSE ჩარჩოები, რომელთაც არ გააჩნიათ რეპლეი კურსორი.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+ნაკლები მოვლენის მისაღებად დაამატეთ `filter`. ის იმავე ტექსტურ გრამატიკას იყენებს, რასაც [კოლექციების მოთხოვნები](./query-ledger-state.md):
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| ფილტრის ველი | მნიშვნელობები |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | ერთი ტრანზაქცია, ბლოკი, ზოლი ან მონაცემთა სივრცე |
+| `block_height` | ბლოკის ნომერი |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | მტკიცებულების შემოწმების მოვლენები |
+
+გამოიყენეთ `=` და `in [...]`, შეერთებული `and`-ითა და `or`-ით. ნებისმიერი სხვა ველი ან ოპერატორი შეცდომას `invalid_filter` იწვევს.
+
+### 2. JavaScript მიმღების დამატება ფილტრით {#_2-add-a-filtered-javascript-consumer}
+
+შემდეგი კოდი `stream-taira.mjs`-ის სახელით შეინახეთ. ის პირდაპირ Fetch-ს იყენებს, ამიტომ დამოკიდებულებები არ აქვს. ფილტრი დამტკიცებული ტრანზაქციების მოვლენებს ირჩევს, პარსერი კი SSE კადრებს ხელახლა გადაცემის კურსორის გარეშე ამუშავებს.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-განახორციელეთ ის, სანამ Taira-ზე მინიმუმ ერთი ტრანზაქცია არ აღწევს `Approved`:
+დატოვეთ ის გაშვებული, სანამ Taira-ზე ერთი ტრანზაქცია მაინც `Approved`-ს მიაღწევს:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE გულისცემის კომენტარები ინარჩუნებენ უქმე კავშირებს ცოცხლად, მაგრამ არ ქმნიან ბლოკჩეინის რეესტრის შეკვეთას. გამოიყენეთ ბლოკის სიმაღლეები, ტრანზაქციების კრიპტოგრაფიული ჰეშები და ბლოკჩეინ ლიდერების მოთხოვნები, როდესაც შეკვეთა ან სრულობა მნიშვნელოვანია.
+SSE-ის კავშირის შემანარჩუნებელი კომენტარები უმოქმედო კავშირებს ინარჩუნებს, მაგრამ რეესტრში თანმიმდევრობას არ ადგენს. როცა თანმიმდევრობა ან სისრულე მნიშვნელოვანია, ბლოკების სიმაღლეები, ტრანზაქციების ჰეშები და რეესტრის მოთხოვნები გამოიყენეთ.
 
-ბოლო 25 ექსპლუატორის მოთხოვნა მხოლოდ საჯარო დიაგნოსტიკაა. წარმოების მომხმარებელმა უნდა შეცვალოს ან გაახანგრძლივოს `reconcile()` მისი მდგრადი გამოყენების რესურსებისა და საკმარისად დიდი აღდგენის ბინდის გამოძიებით მისი გამშვები პუნქტისთვის. მხოლოდ შეზღუდული წერტილის დროის მონაცემების ხედვა ვერ დაამტკიცებს, რომ არანაირი მოვლენა არ გამოტოვებულა.
+ექსპლორერის მოთხოვნა ბოლო 25 ჩანაწერზე მხოლოდ საჯარო დიაგნოსტიკაა. საწარმოო მომხმარებელმა პროგრამამ `reconcile()` უნდა შეცვალოს ან გააფართოოს მოთხოვნებით თავისი აპლიკაციის მუდმივი რესურსებისთვის და აღდგენის ისეთი ზღვრით, რომელიც მის საკონტროლო წერტილს ეყოფა. მხოლოდ შეზღუდული სნეპშოტი ვერ დაამტკიცებს, რომ მოვლენები არ გამორჩენილა.
 
-საწყისი კოდის გადახედვისას, `ToriiClient.streamEvents()` გამოგზავნის მხოლოდ `Accept: text/event-stream`; ცოცხალი Taira უარყოფს, რომ უფრო ვიწრო სათაური `406`. გამოიყენეთ ნედლი Fetch ფორმა ზემოთ, სანამ SDK და საჯარო API საბოლოო წერტილი მოლაპარაკება იმავე ტიპის მედია.
+### 3. კლიენტის ბიბლიოთეკის ან CLI-ს გამოყენება {#_3-use-a-client-library-or-the-cli}
+
+JavaScript SDK კადრებს თქვენ ნაცვლად აანალიზებს. `stream_error`-ისა და ხელახლა დაკავშირების დამუშავება კვლავ თქვენს კოდს ევალება:
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI იმავე მოვლენებს კლიენტის ნებისმიერი კონფიგურაციით ადევნებს თვალს:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+ის ყოველ მოვლენას Base64 ტექსტად ბეჭდავს, რომელიც Norito კოდირებას შეიცავს, ამიტომ მოსახერხებელია ინსტრუმენტებისთვის, რომლებიც Norito-ს დეკოდირებს. თუ მოვლენების JSON-ის სახით წაკითხვა გსურთ, SSE მარშრუტი გამოიყენეთ.
 
 ## შემოწმება {#verify}
 
-ერთ ტერმინალში, განახორციელეთ მომხმარებელი JavaScript. მეორეში, წაიკითხეთ საჯარო ტრანზაქციის მონაცემთა პუნქტის დროის ნახვა:
+ერთ ტერმინალში JavaScript მომხმარებელი პროგრამა გაუშვით. მეორეში ტრანზაქციების საჯარო სნეპშოტი წაიკითხეთ:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-თითოეული ტრანზაქციის მოვლენისთვის, რომელიც გაინტერესებთ, მოძებნეთ მისი კრიპტოგრაფიული ჰეში დროის მონაცემთა ნახვაზე ან უშუალოდ გამოკითხეთ იგი. შეზღუდული გვერდი შეიძლება გამორიცხოს ძველი ტრანზაკციები. შემდეგ შეაჩერეთ და განახორციელეთ მომხმარებელი: ის უნდა გაერთიანდეს მოვლენის ID-ის მიწოდების გარეშე და უნდა დაიბეჭდოს ახალი დიაგნოსტიკა მას შემდეგ, რაც ჩანაცვლების ნაკადი გაიხსნება.
+ყოველი ტრანზაქციის მოვლენისთვის, რომელიც გაინტერესებთ, მისი ჰეში სნეპშოტში იპოვეთ ან პირდაპირ მოითხოვეთ. შეზღუდულ გვერდზე უფრო ძველი ტრანზაქციები შეიძლება არ იყოს. შემდეგ მომხმარებელი პროგრამა გააჩერეთ და ხელახლა გაუშვით: ის მოვლენის ID-ის მითითების გარეშე უნდა დაუკავშირდეს და ახალი ნაკადის გახსნის შემდეგ ახალი დიაგნოსტიკა დაბეჭდოს.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- კავშირი, რომელსაც გულისცემის კომენტარები აქვს, მაგრამ მონაცემთა მოვლენები არა, გამართულია; შერჩეული კონვეიერის მდგომარეობა შეიძლება უბრალოდ უმოქმედო იყოს.
-- `406 Not Acceptable` პირდაპირ ეთერში Taira ჩვეულებრივ ნიშნავს რეკლამირებულ მოთხოვნას მხოლოდ `text/event-stream`. გამოგზავნეთ `text/event-stream, application/json` ზუსტად როგორც ზემოთ მოცემულია.
-- `stream_error` მოვლენა მიუთითებს, რომ სერვერმა აღმოაჩინა დაგვიანება ან სხვა ტერმინალური ნაკადის მდგომარეობა. Torii ერთჯერად გამოგზავნის ამ მოვლენას და ჩაკეტავს ნაკადს; შეთანხმება, სანამ კვლავ გაერთიანდება.
-- პროქსმა შეიძლება ბუფერი SSE მაშინაც კი, როდესაც Torii არ აკეთებს. გამორთეთ რეაგირების ბუფერინგი და კომპრესია პროქსში და შეინახეთ `curl -N` დიაგნოსტიკაში.
-- არასოდეს შეავსოთ გათიშვის სივრცე, ვივარაუდოთ შემდეგი მოვლენა წინა მოვლენას მოჰყვება. API საბოლოო წერტილს არ აქვს განმეორებითი კურსორი; შეკითხვა მიმდინარე ბლოკჩეინ ლიდერის მდგომარეობის მაგივრად.
+- კავშირი, რომელზეც შემანარჩუნებელი კომენტარები მოდის, მონაცემთა მოვლენები კი არა, გამართულია; შესაძლოა, კონვეიერის არჩეულ სტატუსზე უბრალოდ აქტივობა არ არის.
+- `400` შეცდომით `invalid_filter` ნიშნავს, რომ ფილტრი ასახელებს ველს, მნიშვნელობას ან ოპერატორს, რომელსაც მოვლენების ნაკადები მხარს არ უჭერს.
+- `400` შეცდომით `stream_resume_unsupported` ნიშნავს, რომ კლიენტმა `Last-Event-ID` გამოგზავნა. ბრაუზერის კლასი `EventSource` ამას მხოლოდ მაშინ აკეთებს, როცა სერვერი მოვლენების ID-ებს აგზავნის, Torii კი მათ არ აგზავნის.
+- მოვლენა `stream_error` ნიშნავს, რომ სერვერმა ჩამორჩენა ან ნაკადის დამასრულებელი სხვა მდგომარეობა აღმოაჩინა. Torii ამ მოვლენას ერთხელ აგზავნის და ნაკადს ხურავს; ხელახლა დაკავშირებამდე მდგომარეობა შეაჯერეთ.
+- პროქსიმ შეიძლება SSE მაშინაც დააგროვოს ბუფერში, როცა Torii ამას არ აკეთებს. პროქსიში გამორთეთ პასუხების ბუფერიზაცია და შეკუმშვა, დიაგნოსტიკისას კი `curl -N` შეინარჩუნეთ.
+- გაწყვეტისას გაჩენილი შუალედი არასოდეს შეავსოთ ვარაუდით, რომ შემდეგი მოვლენა წინას უშუალოდ მოსდევს. ენდპოინტს ხელახლა გადაცემის კურსორი არ აქვს; ამის ნაცვლად რეესტრის მიმდინარე მდგომარეობა მოითხოვეთ.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [JavaScript სტრიმინგის რეცეპტი ჩაკეტილი წყარო კოდის გადახედვისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr პარსერი ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii მოვლენების მარშრუტირება ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
+- [JavaScript-ის ნაკადების მაგალითი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [SSE-ის ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [Torii-ს ფილტრების პარსერი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [ნაკადური გადაცემის სპეციფიკაცია დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [მოვლენების მარშრუტიზაცია Torii-ში დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
 - [მოვლენები](/ka/blockchain/events.md)
-- [Torii API საბოლოო ნიშნები](/ka/reference/torii-endpoints.md)
-- [საკვანძო ბლოკჩეინების ლიდერის მდგომარეობა](./query-ledger-state.md)
+- [Torii-ს ენდპოინტები](/ka/reference/torii-endpoints.md)
+- [რეესტრის მდგომარეობის მოთხოვნა](./query-ledger-state.md)

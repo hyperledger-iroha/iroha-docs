@@ -1,53 +1,53 @@
 ---
 translation_locale: pt
 translation_source: /guide/configure/metadata-and-store-assets.md
-translation_source_hash: b538b2cad11d4fd3b2b7d201a20882389049d3e4453f11baa6f854861bda6b51
+translation_source_hash: 444ea6dbe14a1169815a19ec28b1dcb3888e9561718e348b5e46077ac2e56174
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Metadados e Escolhas de Armazenamento de Livro-Razão em Blockchain {#metadata-and-ledger-storage-choices}
+# Metadados e opções de armazenamento no livro-razão {#metadata-and-ledger-storage-choices}
 
-O modelo de dados Iroha 3 não possui um tipo de ativo `Store` separado para dados arbitrários de chave-valor. Use as seguintes opções de armazenamento.
+O modelo de dados do Iroha 3 não tem um tipo de ativo `Store` separado para dados arbitrários de chave e valor. Use as opções de armazenamento a seguir.
 
 ## Metadados {#metadata}
 
-Use [metadados](/pt/blockchain/metadata.md) para pequenos campos JSON que pertencem a um objeto de livro razão de blockchain:
+Use [metadados](/pt/blockchain/metadata.md) para pequenos campos JSON que pertencem a um objeto do livro-razão:
 
 - nomes de exibição e rótulos
 - IDs de integração
-- pequenas bandeiras de política
-- hashes criptográficos, URIs, CIDs ou SoraFS caminhos que apontam para cargas úteis maiores
+- pequenos sinalizadores de política
+- hashes, URIs, CIDs ou caminhos do SoraFS que apontam para cargas úteis maiores
 
-Metadados fazem parte do estado mundial e são retornados com o objeto que os possui. Mantenha as chaves estáveis, os valores compactos e as permissões explícitas. Não armazene documentos grandes, logs ou estado de aplicação com alta rotatividade diretamente em metadados.
+Os metadados fazem parte do estado mundial e são retornados com o objeto ao qual pertencem. Mantenha as chaves estáveis, os valores compactos e as permissões explícitas. Não armazene diretamente nos metadados documentos grandes, logs nem estado da aplicação que muda com frequência.
 
-## Ativos Numéricos e NFTs {#numeric-assets-and-nfts}
+## Ativos numéricos e NFTs {#numeric-assets-and-nfts}
 
-Use [ativos](/pt/blockchain/assets.md) e [NFTs](/pt/blockchain/nfts.md) quando o estado tiver valor:
+Use [ativos](/pt/blockchain/assets.md) e [NFTs](/pt/blockchain/nfts.md) quando o estado representar valor:
 
 - ativos numéricos para saldos fungíveis
 - NFTs para registros de propriedade única
-- [RWAs](/pt/blockchain/rwas.md) e outros objetos específicos de domínio quando o modelo de dados ativo os expõe
+- [RWAs](/pt/blockchain/rwas.md) e outros objetos específicos do domínio quando o modelo de dados ativo os expuser
 
-Ativos e NFTs têm seus próprios IDs, eventos de ciclo de vida, comportamento de transferência e verificações de permissão. Eles são melhores do que metadados quando a propriedade, escassez ou histórico de transferência importa.
+Os ativos e os NFTs têm seus próprios IDs, eventos do ciclo de vida, comportamento de transferência e verificações de permissão. Eles são melhores que os metadados quando a propriedade, a escassez ou o histórico de transferências importa.
 
-## Dados Off-Chain {#off-chain-data}
+## Dados fora da cadeia {#off-chain-data}
 
-Use armazenamento off-chain para cargas grandes ou mutáveis. Armazene apenas uma referência estável on-chain, como:
+Use armazenamento fora da cadeia para cargas úteis grandes ou mutáveis. Armazene na cadeia apenas uma referência estável, como:
 
-- um hash criptográfico de conteúdo
+- um hash do conteúdo
 - uma URI
-- um caminho SoraFS ou referência de manifesto técnico
-- um compromisso compacto usado por uma prova de aplicação
+- um caminho do SoraFS ou uma referência de manifesto
+- um compromisso compacto usado por uma prova da aplicação
 
-Isso mantém o WSV pequeno, enquanto ainda permite que os aplicativos verifiquem se a carga útil fora da cadeia corresponde à referência na cadeia.
+Isso mantém pequena a visão do estado mundial (WSV) e ainda permite que as aplicações verifiquem se a carga útil fora da cadeia corresponde à referência na cadeia.
 
-## Escolhendo um Local {#choosing-a-location}
+## Escolher onde armazenar {#choosing-a-location}
 
 Use esta regra prática:
 
-- Se for um atributo compacto de um objeto do livro-razão da blockchain, use metadados.
-- Se for portador de valor ou transferível, modele-o como um ativo, NFT, ou objeto específico do domínio.
-- Se for grande, de alta rotatividade ou privado de aplicativo, armazene-o fora do WSV e coloque uma referência verificável na blockchain.
+- Se for um atributo compacto de um objeto do livro-razão, use metadados.
+- Se representar valor ou for transferível, modele-o como um ativo, um NFT ou um objeto específico do domínio.
+- Se for grande, mudar com frequência ou for privado da aplicação, armazene-o fora da WSV e coloque uma referência verificável na cadeia.
 
-Para permissões de metadados, consulte [Tokens de Permissão](/pt/reference/permissions.md).
+Para as permissões de metadados, consulte [Tokens de permissão](/pt/reference/permissions.md).

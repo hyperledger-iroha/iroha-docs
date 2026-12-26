@@ -792,7 +792,11 @@ describe('i18n validation', () => {
       'Транзакцияны блок зерттеушісінен оқыңыз.',
       'blockchain explorer rendered as a researcher',
     ],
-    ['Use the generated invoice lot ID.', 'Жасалған шот-фактура топ ID-сін пайдаланыңыз.', 'RWA lot rendered as a generic group'],
+    [
+      'Use the generated invoice lot ID.',
+      'Жасалған шот-фактура топ ID-сін пайдаланыңыз.',
+      'RWA lot rendered as a generic group',
+    ],
     [
       'Record which authority may revoke the key.',
       'Қай принцип кілтті кері қайтара алатынын жазыңыз.',
@@ -1402,6 +1406,60 @@ describe('i18n validation', () => {
     )
   })
 
+  test('uses the headings above a line to recognise a Kaigi call', async () => {
+    const page = (heading: string, line: string, front = '') => `${front}# Guide\n\n${heading}\n\n${line}\n`
+    const falseFriend =
+      'ar/guide/index.md: prose unit 3 contains semantic false friend: technical call rendered as a telephone call'
+    const findings = async (heading: string) => {
+      const { sourceRoot, hash } = await fixture(page(heading, 'The host creates the call on the ledger.'))
+      await mkdir(path.join(sourceRoot, 'ar', 'guide'), { recursive: true })
+      const front = `---\ntranslation_locale: ar\ntranslation_source: /guide/index.md\ntranslation_source_hash: ${hash}\ntranslation_status: machine-validated\n---\n`
+      await writeFile(
+        path.join(sourceRoot, 'ar', 'guide', 'index.md'),
+        page(heading, 'ينشئ المضيف المكالمة في دفتر الأستاذ.', front),
+      )
+      return validateI18n({ sourceRoot, locales: [arabicLocale] })
+    }
+
+    expect(await findings('## Kaigi')).not.toContain(falseFriend)
+    expect(await findings('## Contracts')).toContain(falseFriend)
+  })
+
+  test('recognises a Kaigi call from an instruction or setting name', async () => {
+    const falseFriend =
+      'ar/guide/index.md: prose unit 2 contains semantic false friend: technical call rendered as a telephone call'
+    const findings = async (code: string) => {
+      const { sourceRoot, hash } = await fixture(`# Guide\n\nUse paid calls with \`${code}\`.\n`)
+      await mkdir(path.join(sourceRoot, 'ar', 'guide'), { recursive: true })
+      await writeFile(
+        path.join(sourceRoot, 'ar', 'guide', 'index.md'),
+        `---\ntranslation_locale: ar\ntranslation_source: /guide/index.md\ntranslation_source_hash: ${hash}\ntranslation_status: machine-validated\n---\n# الدليل {#guide}\n\nاستخدم المكالمات المدفوعة مع \`${code}\`.\n`,
+      )
+      return validateI18n({ sourceRoot, locales: [arabicLocale] })
+    }
+
+    expect(await findings('SetKaigiTariffV1')).not.toContain(falseFriend)
+    expect(await findings('zk.kaigi_usage_vk')).not.toContain(falseFriend)
+    expect(await findings('ExecuteTrigger')).toContain(falseFriend)
+  })
+
+  test('does not find a river inside the Urdu word for pagination', async () => {
+    const falseFriend =
+      'ur/guide/index.md: prose unit 2 contains semantic false friend: event stream rendered as a river'
+    const findings = async (localized: string) => {
+      const { sourceRoot, hash } = await fixture('# Guide\n\nEvent streams do not use pagination.\n')
+      await mkdir(path.join(sourceRoot, 'ur', 'guide'), { recursive: true })
+      await writeFile(
+        path.join(sourceRoot, 'ur', 'guide', 'index.md'),
+        `---\ntranslation_locale: ur\ntranslation_source: /guide/index.md\ntranslation_source_hash: ${hash}\ntranslation_status: machine-validated\n---\n# رہنما {#guide}\n\n${localized}\n`,
+      )
+      return validateI18n({ sourceRoot, locales: [urduLocale] })
+    }
+
+    expect(await findings('ایونٹ اسٹریمز صفحہ بندی استعمال نہیں کرتیں۔')).not.toContain(falseFriend)
+    expect(await findings('واقعات کی ندی صفحہ بندی استعمال نہیں کرتی۔')).toContain(falseFriend)
+  })
+
   test('checks inflected permission grants for subsidy wording', async () => {
     const english = '# Permissions\n\nThe role was granted permission to register accounts.\n'
     const { sourceRoot, hash } = await fixture(english)
@@ -1853,7 +1911,8 @@ describe('i18n validation', () => {
   })
 
   test('validates translated home-page frontmatter against its aligned source field', async () => {
-    const english = '---\nlayout: home\nfeatures:\n  - title: Reference\n    details: Consult the current binary and blockchain genesis reference pages\n---\n\n# Home\n'
+    const english =
+      '---\nlayout: home\nfeatures:\n  - title: Reference\n    details: Consult the current binary and blockchain genesis reference pages\n---\n\n# Home\n'
     const { sourceRoot, hash } = await fixture(english, 'index.md')
     await mkdir(path.join(sourceRoot, 'am'), { recursive: true })
     await writeFile(
@@ -1910,8 +1969,7 @@ describe('i18n validation', () => {
   })
 
   test('rejects inflected Amharic node, payload, and protocol-body false friends', async () => {
-    const english =
-      '# Recovery\n\nThe node receives payload chunks and recovers the canonical body.\n'
+    const english = '# Recovery\n\nThe node receives payload chunks and recovers the canonical body.\n'
     const { sourceRoot, hash } = await fixture(english)
     await mkdir(path.join(sourceRoot, 'am', 'guide'), { recursive: true })
     await writeFile(
@@ -2047,6 +2105,17 @@ describe('i18n validation', () => {
     expect(await validateI18n({ sourceRoot, locales: [testLocale] })).toContain(
       'fr/guide/index.md: prose unit 2 has structural marker drift (expected list, found plain)',
     )
+  })
+
+  test('accepts a heading that only names a product', async () => {
+    const english = '# Docker Compose\n\nCurrent English source.\n'
+    const { sourceRoot, hash } = await fixture(english)
+    await writeFile(
+      path.join(sourceRoot, 'fr', 'guide', 'index.md'),
+      `---\ntranslation_locale: fr\ntranslation_source: /guide/index.md\ntranslation_source_hash: ${hash}\ntranslation_status: machine-validated\n---\n# Docker Compose {#docker-compose}\n\nSource française actuelle.\n`,
+    )
+
+    expect(await validateI18n({ sourceRoot, locales: [testLocale] })).toEqual([])
   })
 
   test('rejects an untranslated descriptive English heading', async () => {

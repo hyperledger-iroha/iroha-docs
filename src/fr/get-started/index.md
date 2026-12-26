@@ -1,56 +1,69 @@
 ---
 translation_locale: fr
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 est la plateforme Hyperledger Iroha de première version. Elle prend en charge les réseaux auto-hébergés et le modèle de déploiement multi-espaces de données SORA Nexus à partir d'une seule base de code déterministe.
+Iroha 3 est une plateforme blockchain qui permet d’enregistrer des comptes et des actifs, de les transférer selon des permissions explicites et d’exécuter des contrats intelligents. Le même logiciel fait fonctionner un réseau que vous hébergez vous-même et SORA Nexus, un réseau divisé en espaces de données.
 
-À un niveau élevé, Iroha 3 combine :
+Dans ses grandes lignes, Iroha 3 réunit :
 
-- exécution et stockage déterministes
-- la Machine Virtuelle Iroha (IVM) pour les contrats intelligents portables
-- Norito comme le format de sérialisation canonique
-- les APIs Torii destinées aux clients, aux opérateurs et aux applications
-- Sumeragi consensus avec disponibilité obligatoire des données et diffusion fiable
-- comptes canoniques sans domaine avec des alias lisibles par l’homme liés séparément
+- une exécution et un stockage déterministes
+- la machine virtuelle d’Iroha (IVM) pour des contrats intelligents portables
+- Norito comme format de transmission canonique
+- Torii pour les API destinées aux clients, aux opérateurs et aux applications
+- Sumeragi, le protocole de consensus tolérant aux pannes byzantines qui finalise les blocs
+- des comptes canoniques sans domaine, avec des alias lisibles liés séparément
 
 ## Démarrage rapide {#quickstart}
 
-Si vous partez de zéro, suivez ces pages dans l'ordre :
+Choisissez le résultat souhaité. Vous pouvez démarrer dans le navigateur et installer les outils plus tard.
+
+<StartPaths />
+
+### Installez les outils pour votre propre réseau {#install-the-tools-for-your-own-network}
 
 1. [Installer Iroha 3](/fr/get-started/install-iroha.md)
 2. [Lancer Iroha 3](/fr/get-started/launch-iroha.md)
-3. [Faire fonctionner Iroha 3 via CLI](/fr/get-started/operate-iroha-via-cli.md)
-4. [Se connecter aux espaces de données SORA Nexus](/fr/get-started/sora-nexus-dataspaces.md)
-5. [Sponsoriser les frais d'espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
+3. [Exploiter Iroha 3 avec la CLI](/fr/get-started/operate-iroha-via-cli.md)
 
-## SDKs {#sdks}
+Consultez ensuite les [recettes](/fr/cookbook/), courtes et vérifiables : actifs, NFT, permissions, déclencheurs, multisignature, contrats et portefeuilles.
 
-Les points d'entrée SDK actuels documentés sur ce site sont :
+- [Créer une application](/fr/guide/applications.md)
+- [Dépannage](/fr/help/overview.md)
+
+### Fonctionnalités réseau en option {#optional-network-features}
+
+- [Se connecter aux espaces de données SORA Nexus](/fr/get-started/sora-nexus-dataspaces.md)
+- [Sponsoriser les frais d’un espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+Ce site documente actuellement les points d’entrée SDK suivants :
 
 - [Rust](/fr/guide/tutorials/rust.md)
 - [Python](/fr/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/fr/guide/tutorials/javascript.md)
-- [Kotlin, Android, et Java](/fr/guide/tutorials/kotlin-java.md)
+- [Kotlin, Android et Java](/fr/guide/tutorials/kotlin-java.md)
 - [Swift et iOS](/fr/guide/tutorials/swift.md)
+- [C# et .NET](/fr/guide/tutorials/csharp.md)
 
-## Références de l'opérateur {#operator-references}
+## Références pour les opérateurs {#operator-references}
 
-Les pages que vous utiliserez le plus souvent lors de l'exploitation d'un réseau sont :
+Voici les pages que vous utiliserez le plus souvent pour faire fonctionner un réseau :
 
-- [Travailler avec des binaires Iroha](/fr/reference/binaries.md)
-- [référence de genèse de la blockchain](/fr/reference/genesis.md)
-- [Torii API points de terminaison](/fr/reference/torii-endpoints.md)
+- [Utiliser les binaires d’Iroha](/fr/reference/binaries.md)
+- [Référence de la genèse](/fr/reference/genesis.md)
+- [Points de terminaison Torii](/fr/reference/torii-endpoints.md)
 - [Se connecter aux espaces de données SORA Nexus](/fr/get-started/sora-nexus-dataspaces.md)
-- [Sponsoriser les frais d'espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
+- [Sponsoriser les frais d’un espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
 - [Matrice de compatibilité](/fr/reference/compatibility-matrix.md)
 
 ## En savoir plus {#learn-more}
 
-- [Iroha dépôt source](https://github.com/hyperledger-iroha/iroha)
-- [Dépôt de documentation source](https://github.com/hyperledger-iroha/iroha-docs)
+- [Dépôt des sources d’Iroha](https://github.com/hyperledger-iroha/iroha)
+- [Dépôt des sources de la documentation](https://github.com/hyperledger-iroha/iroha-docs)

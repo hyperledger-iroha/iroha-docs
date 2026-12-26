@@ -1,20 +1,22 @@
 ---
 translation_locale: he
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: d7ea952689bbdc9874eb559c8b3117a5014cf8c84c4973cb5bba08a5efe92ba9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` הוא הדיימון הסטנדרטי Iroha 3 של הצמתים. חבילת המטען נקראת `irohad`, אז הזמינו את הבינרי ממבחר מקור עם:
+`iroha3d` הוא הדמון הרגיל של עמית Iroha 3. חבילת Cargo נקראת `irohad`, ולכן הפעילו את הקובץ הבינארי מעותק קוד המקור כך:
 
 ```shell
 cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
 ```
 
-עבור רשת הבדיקה הציבורית Taira, תמונת הגרסה משתמשת ב־`iroha3d_taira`. היא מקבלת את אותו CLI ומכילה גם את השרשרת הקנונית של Taira, את קבוצת המאמתים, את הגדרות האחסון ואת מפתחות החתימה בזמן ריצה. אמתו את תצורת Taira בלי לחשוף את פרטי ההזדהות של זמן הריצה באופן הבא:
+בדף הזה מפורטות האפשרויות שמפעילים משתמשים בהן כדי להפעיל צומת, לבדוק אותו ולשחזר אותו.
+
+ברשת הבדיקות הציבורית Taira, תמונת הגרסה משתמשת ב-`iroha3d_taira`. הוא מקבל אותו CLI, אבל אוכף בנוסף את הפרופיל הקנוני של Taira לשרשרת, למאמת, לאחסון ולחותם של זמן הריצה. כך מאמתים תצורה של Taira בלי לפתוח את פרטי האימות של זמן הריצה:
 
 ```shell
 iroha3d_taira --sora \
@@ -22,72 +24,103 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-על המפעיל ליצור את פרופיל Taira הקנוני לפני השימוש. התבנית השמורה במאגר כוללת הגדרות לדוגמה, ועל המפעיל להחליף כל אחת מהן. אל תשתמשו בהגדרות כלליות של Nexus או בהגדרות ייצור של SoraFS בעת בדיקה מול Taira.
+השתמשו בפרופיל הקנוני של Taira בצורה שהמפעיל הפיק; התבנית ששמורה במאגר עדיין מכילה ערכים מצייני מקום לפריסה. אל תציבו במקומו את ההגדרות הכלליות של Nexus או את הגדרות SoraFS לסביבת ייצור כשאתם בודקים מול Taira.
 
 ## `--config` {#arg-config}
 
-- סוג: מסלול הקובץ
-- פרופיל: `-c`
+- **סוג:** נתיב הקובץ
+- **שם חלופי:** `-c`
 
-נתיב לקונפיגוריית הצמתים [ ](/he/reference/peer-config/index.md).
+הנתיב של קובץ [תצורת העמית](/he/reference/peer-config/index.md).
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- סוג: מסלול הקובץ
+- **סוג:** נתיב הקובץ
 
-מניפסט genesis אופציונלי ב־JSON המשמש לאתחול הקונצנזוס.
+מניפסט JSON אופציונלי של בלוק הבראשית, שמשמש לאימות הקונצנזוס.
 
 ## `--check-config` {#arg-check-config}
 
-תאמינו את ההסדרת המפתחת ואת חומר הגנזיה הזמין, ולאחר מכן תוצאו ללא קישורים של רשת.
+מאמת את התצורה המחושבת ואת חומרי הבראשית הזמינים, ומסיים בלי לפתוח שקעי רשת. הדמון מדפיס `Ready` כשהתצורה ובלוק הבראשית תקינים, או `Pending` כשהתצורה תקינה אבל בלוק הבראשית אינו זמין מקומית. כמו בהפעלה אמיתית, זהות חסרה לתעבורה של SoraNet או להזרמה נוצרת קודם.
 
-## סימני אישור Kagemusha {#kagemusha-qualification-seals}
+הוסיפו `--json` כדי להדפיס את ערכי התאימות של הבנייה והתצורה כאובייקט JSON אחד.
 
-אפשרויות נתיב הקובץ האלה דורשות `--check-config` ומבצעות הסמכת Kagemusha מלאה לפני כתיבת חותם קנוני:
+## `--check-storage` {#arg-check-storage}
 
-- `--write-kagemusha-catalog-qualification-seal <PATH>` מספקת את ההסדר.
-- `--write-kagemusha-validator-qualification-seal <PATH>` מספקת אישור לאישור מקומי על ההזמנה של קידום חתומה המוגדרת.
+- **סוג:** דגל
+- **מתנגש עם:** `--check-config`
 
-שתי אפשרויות הסיסום מתנגדות זה לזה.
+קורא את מאגר הבלוקים של צומת עצור בלי לשנות אותו, מדפיס את הבלוק השמור החדש ביותר כאובייקט JSON אחד, ומסיים בשגיאה כשאי אפשר לקרוא בלוק. הבדיקה מסרבת לקרוא מאגר שנמצא בבעלות צומת פעיל.
+
+## `--check-replay` {#arg-check-replay}
+
+- **סוג:** דגל
+- **מתנגש עם:** `--check-config`, `--check-storage`
+
+מעתיק את המאגר של צומת עצור לתיקייה זמנית, משחזר שם את תמונת המצב החדשה ביותר ומריץ מחדש כל בלוק מאוחר יותר. הפקודה מדפיסה את התוצאה כאובייקט JSON אחד, ומסיימת בשגיאה כשבלוק אינו משחזר את התוצאה שלו שאושרה בתעודה. הריצו אותה עם בנייה חדשה של `iroha3d` לפני שאתם משדרגים צומת.
+
+## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
+
+- **סוג:** דגל
+
+מצהיר שמפתחות הקונצנזוס של הצומת הזה מעולם לא חתמו עבור השרשרת הזאת. Sumeragi שומר רשומת בטיחות לכל מפתח, ואינו חותם על דבר עד שהוא יודע שהרשומה לא אבדה. העבירו את הדגל הזה פעם אחת, בהפעלה הראשונה של מפתח חדש. לעולם אל תעבירו אותו אחרי אובדן נתונים.
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **סוג:** דגל
+- **מתנגש עם:** `--sumeragi-assert-fresh-key` ואפשרויות הבדיקה
+
+מניח בצד את רשומות הבטיחות ששוחזרו, כדי שהצומת יבדוק את ההיסטוריה שלו מול מאמתים אחרים לפני שהוא חותם. העבירו את הדגל הזה פעם אחת אחרי שחזור או שכפול של תמונת דיסק שמכילה את הרשומות, או כשאינכם בטוחים. שחזרו לכל היותר `f` מאמתים של ועדה של `3f + 1` בכל פעם.
+
+## נקודות ביקורת של סביבת הריצה {#runtime-checkpoints}
+
+חבילת נקודת ביקורת מאפשרת לצומת חדש להתחיל ממצב עדכני במקום להריץ את כל השרשרת.
+
+- `--receive-runtime-checkpoint-from <URL>` מוריד חבילה מכתובת Torii של צומת אחר, מאמת אותה ומריץ מחדש את הבלוק הבא על עותק.
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` בוחר תיקייה פרטית חדשה עבור החבילה.
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` מספק את אסימון ה-API כשהצומת האחר דורש אותו.
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` יוצר חבילה מנקודת ביקורת שהצומת הזה שמר.
+
+הפקודות האלה אינן מפעילות את הצומת.
 
 ## `--trace-config` {#arg-trace-config}
 
-- סוג: דגל
-- סביבה: `TRACE_CONFIG`
+- **סוג:** דגל
+- **משתנה סביבה:** `TRACE_CONFIG`
 
-תפעיל רישומי מעקב בזמן שכבות הקונפיגורציה נלקשות ומנתחיות.
+מפעיל יומני trace בזמן שהשכבות של התצורה נקראות ומנותחות.
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- סוג: 64 ספרות BLAKE3 תפיסה כפולה.
-- דרישות: `--config`
+- **סוג:** תקציר BLAKE3 הקסדצימלי של 64 ספרות
+- **דורש:** `--config`
 
-נדרש את בייטים של קבוצת ההסדרות כדי להתאים לתאריך הנתון. קובץ מחויב לאיכות חייב להיות שטוח; הוא לא יכול להכיל `extends`.
+דורש שהבתים של קובץ התצורה יתאימו לתקציר שסופק. קובץ שהשלמות שלו נבדקת כך חייב להיות שטוח; הוא אינו יכול להכיל `extends`.
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- סוג: בוליין, מפרסם כ- `--terminal-colors=true` או `--terminal-colors=false`
-- כפולה: זיהוי יכולת הטרמינל
-- סביבה: `TERMINAL_COLORS`
+- **סוג:** ערך בוליאני, שמועבר כ-`--terminal-colors=true` או כ-`--terminal-colors=false`
+- **ברירת מחדל:** זיהוי היכולות של המסוף
+- **משתנה סביבה:** `TERMINAL_COLORS`
 
-פיתוח צבע ANSI.
+קובע אם הפלט צבוע באמצעות ANSI.
 
 ## `--language` {#arg-language}
 
-- סוג: חוט
+- **סוג:** מחרוזת
 
-תעלמו את שפת המערכת המשמשת עבור הודעות של דיימון.
+מחליף את שפת המערכת שבה הדמון מציג הודעות.
 
 ## `--sora` {#arg-sora}
 
-- סוג: דגל
-- סביבה: `IROHA_SORA_PROFILE`
+- **סוג:** דגל
+- **משתנה סביבה:** `IROHA_SORA_PROFILE`
 
-תפעיל את הפרופיל של Sora Nexus. הפרופיל הזה מסדר את SoraFS, את מחיצת הידיים של SoraNet, והסכמה בין שוליים. תמיד להזכיר את המוצא Taira עם דגל זה.
+מפעיל את הפרופיל של Sora Nexus שמשמש את SoraFS, את לחיצת היד של SoraNet ואת הקונצנזוס מרובה הנתיבים. טופולוגיית Nexus שהגדרתם במפורש נשמרת. תוכנת ההפעלה של Taira מורצת תמיד עם הדגל הזה.
 
-## FastPQ פוטנציאל {#fastpq-overrides}
+## דריסת הגדרות FastPQ {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` ו`--fastpq-poseidon-mode <MODE>` מקבלים רק `cpu` או `gpu`. האפשרויות הנותרות מעבירות את תווית הטלמטריה:
+`--fastpq-execution-mode <MODE>` ו-`--fastpq-poseidon-mode <MODE>` מקבלים רק `cpu` או `gpu`. שאר האפשרויות מחליפות תוויות טלמטריה:
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
@@ -103,9 +136,36 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
-## עזרה שנוצרה {#generated-help}
+## ייצוא לא מקוון והרצות ניסיון {#offline-exports-and-rehearsals}
 
-סיכום האפשרויות שלעיל מאומת מול הגדרות הארגומנטים הנוכחיות של `iroha3d`. תמונת המצב של העזרה שנוצרה ונשמרה במאגר אינה מוצגת בכוונה כל עוד מצב המקור שלה ממתין. כדי להציג את העזרה המדויקת עבור עותק קוד המקור שלך, הריצו:
+האפשרויות האלה מיועדות למפעילי רשת ולמבקרים. אף אחת מהן אינה מפעילה את הצומת. הן רצות עם `--check-replay`, שפועל על עותק של המאגר של צומת עצור, אלא אם צוין אחרת בטבלה.
+
+| אפשרות | תוצאה |
+| --- | --- |
+| `--export-taira-history` | אינדקס ההרצה החוזרת של Taira והבלוקים המקוריים, בתיקייה פרטית חדשה |
+| `--attest-runtime-floor <HEIGHT>` | הצהרה חתומה אחת על נקודת ביקורת שמורה; זו פעולה נפרדת שאינה יכולה לרוץ עם `--check-replay` |
+| `--rehearse-sorafs-repair`, `--repair-execution-time-ms` | מריץ עסקת תיקון חתומה של SoraFS על המצב הזמני |
+| `--rehearse-taira-activation`, `--rehearse-taira-sponsor-stage`, `--rehearse-taira-keyed-state` | מריץ שינויים מתוזמנים של Taira על המצב הזמני, עם מפתחות לשימוש חד-פעמי |
+| `--recover-stock-row`, `--stock-row-output` | ההוכחה הציבורית של סבב Stock אחד |
+| `--runtime-addition-review-request`, `--runtime-addition-review-output` | חבילת בדיקה לשדרוג של סמכות ב-SoraFS |
+| `--world-payout-export-request`, `--world-payout-export-output` | רשומת עמלה קיימת, עם הוכחות המצב והסופיות שתומכות בה |
+| `--ironwood-context-export-request`, `--ironwood-context-export-output` | רשומות המצב המקוריות של Ironwood, למפעיל בלבד |
+| `--fee-evidence-anchor-range`, `--fee-evidence-anchor`, `--fee-evidence-anchor-sha256`, `--fee-evidence-output` | עוגן אמון או הוכחה שנוצרו מרשומות עמלה מאושרות בתעודה |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | יחד עם `--check-config`, בודק שהחשבון יכול לפרוס שירותי SoraCloud אחרי בלוק הבראשית |
+
+הרצת ניסיון מבטלת את השינויים שלה. היא אינה חותמת על בלוק ואינה מפרסמת דבר.
+
+## עזרה שנוצרה אוטומטית {#generated-help}
+
+זהו טקסט העזרה המלא של הבנייה המקובעת של `iroha3d`:
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+כדי לראות את העזרה של עותק קוד המקור שלכם, הריצו:
 
 ```shell
 cargo run --locked -p irohad --bin iroha3d -- --help

@@ -1,89 +1,130 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/queries.md
-translation_source_hash: 234c831c97bb93996e6cf51505921ff509e233408cf2faf6a9b23641e5642040
+translation_source_hash: 167157481c6e0b13b435a8e50a0c31e88f1980f3f9631de43f79325d2bcce9a1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-
-<script setup>
-import WarningFatQuery from './WarningFatQuery.vue'
-</script>
 
 # 查詢 {#queries}
 
-事件訂閱者和過濾器可以跟蹤區塊鏈狀態的變化如果您需要直接檢視當前狀態,請使用查詢.
+事件訂閱者與篩選器可以追蹤區塊鏈狀態的變更。如果需要直接檢視目前的狀態，請使用查詢。
 
-查詢是像指令一樣的小物體.傳送一個給 Iroha 對等節點來瞭解他目前的世界狀況.
+查詢是類似指令的小型物件。將查詢傳送至 Iroha 對等節點，即可從該節點目前的世界狀態檢視取得詳細資料。
 
-網路可以公開其他資訊。可查詢的世界狀態資訊是唯一保證在每個 Iroha 網路上都可用的資訊型別。
+有兩種讀取方式：
 
-對於每次部署 Iroha,可能還有其他可用的資訊.例如,遠端測量資料的可用性取決於網路管理員.它們是否願意分配處理能力來跟蹤工作,而不是使用它來完成實際的工作. 相反,某些功能總是需要,例如訪問帳戶餘額.
+| 方式 | 用途 | 運作方式 |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 集合路由 | 應用程式、儀表板與指令碼中的清單 | 透過 `/v1/...` 路由傳輸的 JSON，具有篩選條件、排序與頁面游標 |
+| 已簽署的帳本查詢 | 單一確切物件，或在 Rust 或智慧合約中取得具型別的結果 | 由帳戶簽署的具型別查詢，例如 `FindAccountById` |
 
-查詢結果可以同時進行 [排序](#sorting), [頁面化](#pagination)和 [過濾](#filters).排序是用詞彙圖進行的.過濾可以根據各種原則進行,從特定域 (個別的 IP 地址過濾器面具) 到使用邏輯操作結合的`begins_with`等子字串方法.
+兩者都會讀取某個對等節點在套用最新區塊之後的狀態。查詢絕不會變更帳本，也不收取費用。
 
-## 在 Taira 試看. {#try-it-on-taira}
+網路可能會公開其他資訊。只有可查詢的世界狀態資訊，才保證能在每個 Iroha 網路上使用。
 
-Taira 將只讀取查詢輔助器暴露在 JSON 上,用於共同資源. 在連線 SDK 之前使用它們來練習頁面化和響應處理:
+每個 Iroha 部署都可能提供其他資訊。例如，是否提供遙測資料由網路管理員決定。他們可以完全自行決定，是否要將處理能力用於追蹤工作，而不是用於實際工作。相較之下，某些功能則是一律必備的，例如存取您的帳戶餘額。
+
+查詢結果的[排序](#sorting)、[分頁](#pagination)與[篩選](#filters)都可以在對等節點端一次完成。
+
+查詢回傳的內容取決於簽署查詢的帳戶。每個已註冊的帳戶都可以讀取自己的資料。部分查詢會列出整個帳本，需要 `CanReadAllLedgerData` 權限。[查詢參考](/zh-hant/reference/queries.md)列出了每個查詢的存取規則。
+
+## 在 Taira 上試用 {#try-it-on-taira}
+
+Taira 透過 JSON 為常用資源提供唯讀的查詢輔助路由。在接入 SDK 之前，可以先用這些路由練習分頁與回應處理：
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
 
 curl -fsS "$TAIRA_ROOT/v1/accounts?limit=3" \
-  | jq '{total, ids: [.items[].id]}'
+  | jq '{ids: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/domains?limit=3" \
-  | jq '{total, domains: [.items[].id]}'
+  | jq '{domains: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=3" \
-  | jq '{total, assets: [.items[] | {id, name, total_quantity}]}'
+  | jq '{assets: [.items[] | {id, name, total_quantity}], next_cursor}'
 ```
 
-對於應用程式診斷,請將這些煙霧檢查與簽署的交易測試分開.只閱讀查詢失敗通常指向端點可用性,網路可訪問性或路線相容性,然後指向簽約器設定.
+進行應用程式診斷時，請將這些冒煙檢查與已簽署交易的測試分開。唯讀查詢失敗時，通常應先懷疑端點可用性、網路連線能力或路由相容性，然後才是簽署者設定。
 
 ## 建立查詢 {#create-a-query}
 
-使用從 SDK 或 CLI 的輸入查詢構建器. 例如,當前的資料模型對列表帳戶顯示`FindAccounts`:
+若要讀取清單，請以 `ListQuery` 描述並指名集合。此範例會讀取用戶端帳戶所擁有的資產定義：
 
 ```rust
-let query = FindAccounts;
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
+
+let client = Client::new(config)?;
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
+}
 ```
 
-這是一個查詢發現Alice 的資產的一個例子:
+若要讀取單一物件，或取得具型別的 Rust 值，請傳送帳本查詢。*單一值*查詢會回傳一個值，*可迭代*查詢則會回傳多個值：
 
 ```rust
-let alice_id = load_canonical_account_id_from_client_config()?;
-let query = FindAssetsByAccountId::new(alice_id);
+let parameters = client.client().query_single(FindParameters)?;
+
+for domain in client.client().query(FindDomains).execute()? {
+    println!("{}", domain?.id());
+}
 ```
 
-## 瀏覽頁面 {#pagination}
+其他 SDK 也提供相同的集合讀取功能；請參閱[程式語言指南](/zh-hant/guide/tutorials/index.md)。在命令列中，請使用 `list` 與 `get` 子命令，例如 `iroha ledger asset list`。
 
-對於單獨查詢和小型可重複查詢,您可以使用 `client.request` 來提交查詢並獲得一次性結果.
+## 分頁 {#pagination}
 
-然而, `FindAccounts`, `FindAssets`或 `FindBlocks`等廣泛可重複的查詢可以返回大型結果集. 使用頁面化來減少對等節點和客戶端負載.
+集合路由一次回傳一頁。`limit` 設定頁面大小。如果還有更多資料列，回應會包含 `next_cursor`。將其原封不動地傳回，並使用相同的篩選條件與排序方式，即可取得下一頁。只有在沒有 `next_cursor` 時才停止：即使後面還有更多資料列，某一頁也可能較短，甚至是空的。在 Rust 中，`client.list(...)` 會為您跟隨游標，而 `client.list_page(...)` 則回傳單一頁面。
 
-為了構建 `Pagination`,您需要撥打 `client.request_with_pagination(query, pagination)`,其中`pagination`的構建方式如下:
+除非您要求 `include_total`，否則回應不包含總數。計數會讀取每一個相符的資料列，因此請避免對大型集合使用。
 
-```rust
-let starting_result: u32 = _;
-let limit: u32 = _;
-let pagination = Pagination::new(Some(starting_result), Some(limit));
+可迭代帳本查詢會分批回傳結果，預設每批 100 個項目。迭代器會在需要時請求下一批。使用 `with_fetch_size` 變更批次大小（最多 10,000），並使用 `with_pagination` 設定位移與上限。
+
+## 篩選條件 {#filters}
+
+建立查詢時，可以使用篩選條件，只回傳符合所指定條件的結果。
+
+集合篩選條件會比較欄位，並以 `and`、`or` 與 `not` 組合各項比較。其文字形式讀起來就像 SQL 的 `WHERE` 子句，可用於路由的 `filter` 參數與 CLI 的 `--filter` 選項：
+
+```bash
+curl -fsS -G "$TAIRA_ROOT/v1/assets/definitions" \
+  --data-urlencode 'filter=name = "XOR"' \
+  --data-urlencode 'limit=5' | jq '.items'
 ```
 
-## 過濾器 {#filters}
+| 文字 | Rust | 相符項目 |
+| ------------------------------------ | ---------------------------------------- | ------------------------------ |
+| `a = 1`、`a != 1` | `field("a").eq(1)`、`.ne(1)` | 等於、不等於 |
+| `a < 1`、`a <= 1`、`a > 1`、`a >= 1` | `.lt(1)`、`.lte(1)`、`.gt(1)`、`.gte(1)` | 較小或較大的值 |
+| `a in [1, 2]`、`a not in [1, 2]` | `.is_in([1, 2])`、`.not_in([1, 2])` | 數個值之一，或皆非 |
+| `a is null`、`a is not null` | `.is_null()`、`.is_not_null()` | 不存在或存在的值 |
+| `exists(a)` | `.exists()` | 具有該欄位的物件 |
 
-在建立查詢時,您可以使用過濾器只返回符合指定過濾器的結果.
+使用 `metadata.<key>` 依[中繼資料](/zh-hant/blockchain/metadata.md)值進行篩選。
 
-例如,帳戶查詢可以透過帳戶身份或後設資料縮小,而資產查詢則可根據資產縮小 在可能的情況下,使用 SDK 的輸入查詢構造器,以便過濾器型別匹配查詢輸出型別.
+可迭代帳本查詢透過 `filter` 或 `filter_with` 接受具型別的述詞。
 
 ## 排序 {#sorting}
 
-Iroha 可以用[後設資料](/zh-hant/blockchain/metadata.md)語法來排序專案,如果您提供查詢構建過程中進行排序的關鍵.一個典型的使用情況是帳戶有`registered-on`後設資料輸入,當排序時,允許您檢視帳戶註冊歷史.
+集合路由會依其支援的欄位排序。加入多個鍵可決定同值項目的順序；在鍵的前面加上 `-` 則表示遞減順序，例如 `sort=-quantity,id`。交易等歷史集合一律先回傳最新的資料列，且不接受排序方式。
 
-排序僅適用於具有 [後設資料](/zh-hant/blockchain/metadata.md)的實體,因為用於對查詢結果進行分類的後設資料鍵.
-
-您可以將排序與頁面化和過濾器結合起來. 請注意,排序是可選的功能,大多數頁面化查詢都不需要它.
+可迭代帳本查詢會依單一[中繼資料](/zh-hant/blockchain/metadata.md)鍵排序。典型用途是帶有 `registered-on` 中繼資料項目的帳戶，讓您可以依註冊順序列出帳戶。使用 `with_sorting(Sorting::by_metadata_key(key))`。
 
 ## 參考 {#reference}
 
-檢視 [現有查詢列表](/zh-hant/reference/queries.md),以獲取有關查詢的詳細資訊.
+如需詳細資訊，請參閱[現有查詢清單](/zh-hant/reference/queries.md)。

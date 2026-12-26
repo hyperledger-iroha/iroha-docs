@@ -1,23 +1,34 @@
 ---
 translation_locale: ba
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# Iroha бинарҙар менән эшләү {#working-with-iroha-binaries}
+# Iroha башҡарылма файлдары менән эшләү {#working-with-iroha-binaries}
 
-Iroha 3 операторҙың эш ағымдары дүрт төп бинар тирәләй әйләнә:
+Был биттә һәр Iroha программаһының нимә эшләгәне, уны нисек йыйырға һәм эшләтеп ебәрергә икәне аңлатыла.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) бер-береһе менән бәйләнештә булыу өсөн
-- `iroha3d_taira` каноник Taira validator launcher өсөн
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) өсөн CLI һәм оператор командалары
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) өсөн асҡыстар, генездар, локаль селтәрҙәр һәм профилдәр
+Iroha 3 операторы эшендә дүрт төп башҡарылма файл ҡулланыла:
 
-## Сығанаҡтан төҙөгөҙ {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) — селтәр төйөнө демонын эшләтеп ебәреү өсөн
+- Taira валидаторын эшләтеп ебәреү өсөн каноник ҡорал — `iroha3d_taira`
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) — CLI һәм оператор командалары өсөн
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) — асҡыстар, генезис блогы, локаль селтәрҙәр һәм профилдәр менән эшләү өсөн
 
-Эш киңлегенең өҫкө ағымында тамырҙан:
+Репозиторийҙа айырым бурыстар өсөн ҡоралдар ҙа бар:
+
+| Башҡарылма файл | Тәғәйенләнеше |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama пакеттары](/ba/guide/tutorials/musubi.md) менән идара итеү |
+| `koto` | Kotodama контракттарын компиляциялау һәм һынау, редакторҙа тел менән эшләү мөмкинлеген тәьмин итеү |
+| `iroha_monitor` | Терминалдан бер нисә селтәр төйөнөн күҙәтеү |
+| `izanami` | Һынау төйөндәренән торған селтәрҙә [хаос һынауҙарын](/ba/guide/advanced/chaos-testing.md) үткәреү |
+
+## Сығанаҡ кодтан йыйыу {#build-from-source}
+
+Төп репозиторийҙың эш киңлеге тамырында:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Һуңынан сығарыу бинарҙары `target/release/` тибында була.
+Шунан сығарылыштың башҡарылма файлдарын `target/release/` каталогында таба алаһығыҙ.
 
-Команда өҫкө йөҙөн тикшереү өсөн:
+`kagami` һәм `iroha3d` файлдарын бер үк эш күсермәһенән йыйығыҙ. `kagami localnet up` йәнәшәләге `iroha3d` башҡарылма файлын эшләтеп ебәрә һәм башҡа сығанаҡтан алынған файлды кире ҡаға.
+
+Ҡулланып булған командаларҙы ҡарау өсөн:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## Репозиториянан туранан-тура эшләгеҙ {#run-directly-from-the-repository}
+## Туранан-тура репозиторийҙан эшләтеү {#run-directly-from-the-repository}
 
-Әгәр һеҙ бөтә донъяға бер нәмә лә урынлаштырырға теләмәйһегеҙ икән, `cargo run` ҡулланып:
+Бер нәмәне лә бөтә система өсөн урынлаштырырға теләмәһәгеҙ, `cargo run` ҡулланығыҙ:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Һүрәт {#docker-image}
+## Docker образы {#docker-image}
 
-Өҫкө ағымындағы эш урындары ҡулланыла `kagami localnet` һәм `kagami docker` барлыҡҡа килтереү Docker Compose теркәлгән кодҡа тап килә. `hyperledger/iroha:dev` һүрәт ошо файлдар менән ҡулланырға мөмкин.
+Төп репозиторийҙың эш киңлегендә эш күсермәһендәге кодҡа тап килгән Docker Compose файлдарын булдырыу өсөн `kagami localnet generate` һәм `kagami docker` ҡулланыла. Образды Kagami менән бер үк Git версияһынан йыйырға кәрәк. Уны локаль тег менән йыйығыҙ:
 
-CLI һауытта тотонорға:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI-ҙы контейнерҙа эшләтеп ебәрегеҙ:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Kagami һауытта йөрөтөлә:
+Kagami-ҙы контейнерҙа эшләтеп ебәрегеҙ:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Бер-береһе менән стартлау өсөн, локаль селтәр булдырыу һәм иң тәүҙә файл туплау:
+Төйөндө эшләтеп ебәреү өсөн тәүҙә локаль селтәр һәм Compose файлы булдырығыҙ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Ниндәй бинар ҡулланырға кәрәк? {#which-binary-should-i-use}
+`./localnet` каталогындағы файлдарҙа йәшерен асҡыстар бар. Төйөн каталогтарының хужаһы итеп контейнерҙа демонды эшләтеп ебәргән ҡулланыусының ID-һы күрһәтелергә тейеш. Linux-та `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` хужаһы дөрөҫ билдәләнгән проект әҙерләй.
 
-- Йәмәғәт Taira валидатор сығарылышынан ситтә пирҙарығыҙҙы башлаған йәки эшләгәндә `iroha3d` ҡулланығыҙ.
-- Taira validator deployment өсөн генә `iroha3d_taira --sora` ҡулланыу; ул Taira сылбыр, һаҡлау һәм йүгереү ваҡыты-тамғалаусы профилен үтәй.
-- `iroha` ҡулланып, иҫәп-хисапҡа һорау бирергә, транзакцияларҙы тапшырырға йәки операторҙың һуңғы пункттарын тикшереүгә кәрәк.
-- Ключтар, генез манифестары, профил тупланмалары йәки локаль селтәр активтары кәрәк булғанда `kagami` ҡулланығыҙ.
+Контейнерҙар кәрәкмәһә, `kagami localnet up` дүрт валидаторҙан торған селтәрҙе туранан-тура эшләтеп ебәрә һәм уның менән идара итә.
+
+## Ҡайһы башҡарылма файлды ҡулланырға {#which-binary-should-i-use}
+
+- Төйөндәрҙе Taira валидаторҙары өсөн асыҡ сығарылыштан тыш эшләтеп ебәргәндә йәки улар менән идара иткәндә `iroha3d` ҡулланығыҙ.
+- `iroha3d_taira --sora` командаһын Taira валидаторын каноник тәртиптә йәйелдереү өсөн генә ҡулланығыҙ. Ул Taira-ның блоктар сылбыры, һаҡлағыс һәм башҡарыу мөхитендә ҡул ҡуйыусы өсөн билдәләнгән профилен мотлаҡ ҡулланыуҙы тәьмин итә. Команда Unix системаларында ғына эшләй.
+- Реестрға уҡыу һорауҙары ебәреү, транзакциялар ебәреү йәки оператор өсөн тәғәйенләнгән мөрәжәғәт нөктәләрен тикшереү өсөн `iroha` ҡулланығыҙ.
+- Асҡыстар, генезис блогы манифестары, профиль тупланмалары йәки локаль селтәр ресурстары кәрәк булһа, `kagami` ҡулланығыҙ.

@@ -1,91 +1,88 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # الأذونات والأدوار {#permissions-and-roles}
 
-## نتيجة {#outcome}
+## النتيجة {#outcome}
 
-إنشاء دور يمنح حسابًا واحدًا إذنًا لتحديث البيانات الوصفية على حساب محدد واحد، وتعيينه إلى مفوض، وإثبات الكتابة المفوضة، وعرض التعليمات المطابقة المكتوبة Rust.
+اسمح لحساب ثانٍ بتحديث البيانات الوصفية لحسابك، ولا شيء غير ذلك. ستمنح إذنًا واحدًا محدد المجال مباشرة، وتثبت نجاح الكتابة المفوّضة، ثم تسحبه. وبعد ذلك ستضع الإذن نفسه في دور قابل لإعادة الاستخدام.
 
-## المتطلبات الأساسية {#prerequisites}
+## المتطلبات المسبقة {#prerequisites}
 
-- عميل مموّل Taira وبيانات الرسوم من [الاتصال بـ Taira](./connect-to-taira.md).
-- `TARGET_ACCOUNT` و `DELEGATE_ACCOUNT` تم تعيينهما إلى معرفات حساب I105 وفقًا لبروتوكول واحد.
-- يجب أن يُسمح للحساب الموقع بإدارة الإذن والأدوار المستهدفة. على Taira هذه عملية إدارية محمية بالإذن؛ احصل على `CanManageRoles` وأساس التفويض اللازم لمنح الإذن المحدد، أو نفذ الوصفة على شبكة محلية مولدة.
+- شبكة محلية مولّدة من [تشغيل Iroha](/ar/get-started/launch-iroha.md)، مع `./localnet/client.toml` والملفين التنفيذيين `iroha` و`kagami`.
+- `jq`.
+- لخطوات الأدوار، موقّع يحمل `CanManageRoles`. وتمنح كتلة التكوين هذا الإذن؛ ولا تتضمن الشبكة المحلية المولّدة هذا المنح. راجع [إعدادات كتلة التكوين](/ar/guide/configure/genesis.md).
 
-```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
-
-استخدم تكوين عميل ثانٍ للمندوب عند إثبات الكتابة:
+الحساب الذي تشاركه هو حساب عميل الشبكة. أنشئ الحساب المفوَّض وأرسل إليه بعض XOR للرسوم. وتسجّل عملية النقل الحساب أيضًا:
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
-## خطوات {#steps}
+## الخطوات {#steps}
 
-### 1. تسجيل دور فارغ {#_1-register-an-empty-role}
+### 1. منح إذن مقصور على حساب واحد {#_1-grant-a-permission-scoped-to-one-account}
 
-كل أمر يغير الحالة CLI يذكر دافع الرسوم صراحة. يحتوي ملف البيانات الوصفية على أصل الرسوم الحالي Taira المستمد من استجابة خدمة التمويل لشبكة الاختبار.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### ٢. أضف تصريحًا محدد النطاق للحساب المستهدف {#_2-add-a-permission-scoped-to-the-target-account}
-
-رموز الإذن هي كائنات من نوع JSON. احتفظ بالحساب داخل `payload` كمعرف I105؛ الاسم المستعار غير صالح في هذا الحقل الصارم.
+رموز الأذونات كائنات JSON محددة النوع. أبقِ الحساب داخل `payload` بصيغة معرّف I105؛ فالاسم المستعار غير صالح في هذا الحقل الصارم.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. قم بتعيين الدور للموفد {#_3-assign-the-role-to-the-delegate}
+يتحكم الحساب في بياناته الوصفية، لذا يستطيع منح هذا الإذن لحساب آخر من دون أي مسؤول.
+
+### 2. استخدام الإذن المفوّض {#_2-exercise-the-delegated-permission}
+
+استخدم للكتابة موقّع الحساب المفوَّض ورصيده المخصص للرسوم. وتُقرأ قيم JSON من الإدخال القياسي.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-الأدوار ومنحها لا تنتهي صلاحيتها. قم بإلغائها صراحةً عندما لا يكون الوصول مطلوبًا بعد الآن.
-
-### 4. ممارسة الإذن المفوض {#_4-exercise-the-delegated-permission}
-
-استخدم موقع التوقيع التشفيري للوكيل ورصيد الرسوم للكتابة. يتم قراءة قيم JSON من الإدخال القياسي.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-يتوفر نفس النموذج لعملاء Rust. هنا يقوم `client` بالتوقيع بصفتها `registrar_account`، والتي تصبح المالك الأول للدور تمامًا كما هو الحال في تدفق CLI. جميع متغيرات الحساب الثلاثة قد تم تحليل قيم `AccountId` بالفعل:
+### 3. وضع الإذن في دور {#_3-put-the-permission-in-a-role}
+
+الدور مجموعة أذونات لها اسم. استخدمه عندما تحتاج عدة حسابات إلى الوصول نفسه. ويحتاج الموقّع إلى `CanManageRoles`. وينشئ `ledger role register` دورًا فارغًا ويسنده إلى الموقّع؛ ويضيف الأمران التاليان الإذن ويسندان الدور إلى الحساب المفوَّض:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+يتوفر النموذج نفسه لعملاء Rust. وهنا `client` كائن `iroha::blocking::Client` يوقّع بصفة `registrar_account`، الذي يصبح المالك الأول للدور تمامًا كما في مسار CLI. ومتغيرات الحسابات الثلاثة كلها قيم `AccountId` محللة مسبقًا:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## تحقق {#verify}
+### 4. سحب حق الوصول {#_4-revoke-the-access}
 
-اكتب جانبي الواجب، ثم اقرأ القيمة الدقيقة المكتوبة بواسطة المندوب:
+لا تنتهي صلاحية الأذونات والأدوار. اسحبها عندما لا تعود الحاجة إلى الوصول قائمة:
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+تخطَّ الأمر الثاني إذا لم تنشئ الدور.
+
+## التحقق {#verify}
+
+بعد الخطوة 2، اقرأ الإذن والقيمة الدقيقة التي كتبها الحساب المفوَّض:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-يجب أن تحتوي قائمة الأذونات على `CanModifyAccountMetadata` المقيّد بـ `TARGET_ACCOUNT`، ويجب أن تحتوي قائمة أدوار المندوب على `ROLE_ID`، ويجب أن تُرجع قراءة البيانات الوصفية `"delegated"`.
+يجب أن تحتوي قائمة الأذونات على `CanModifyAccountMetadata` مقصورًا على `TARGET_ACCOUNT`، وأن تعيد قراءة البيانات الوصفية `"delegated"`.
+
+بعد الخطوة 3، اقرأ جانبي الإسناد كليهما:
+
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
+
+بعد الخطوة 4، كرّر الكتابة من الخطوة 2. ويجب أن ترفضها الشبكة.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- `Not permitted` أثناء التسجيل أو التعديل أو تعيين الدور يعني أن الموقع التوقيعي التشفيري يفتقر إلى المسؤولية التفويضية المطلوبة Taira. لا تقم باستبدال الرمز المميز ذي النطاق برمز عام؛ اطلب التفويض الدقيق أو استخدم الشبكة المحلية.
-- عادةً ما يعني خطأ تحليل الحمولة أن `account` وُضع بجانب `payload`، أو تم تزويد اسم مستعار بدلًا من معرف I105، أو تم اقتباس قيمة JSON مرتين.
-- رفض الرسوم ينتمي إلى الموقع التشفيري الذي يقدم تلك الخطوة. قم بتمويل المدير وتفويضه بشكل مستقل واحتفظ ببيانات أصول الرسوم المستمدة من الصنبور.
-- منحة الدور الناجحة لا تتجاوز النطاق المضمن في رموزها. يمكن لهذا الدور تعديل الحساب المسمى في حمولة الإذن فقط.
-- للتنظيف، قم بتشغيل `ledger account role revoke`، ثم `ledger role permission revoke`، وأخيرًا `ledger role unregister`؛ كل منها عملية كتابة منفصلة ويجب أن تتضمن `--fee-payer authority` وبيانات الرسوم.
+- يعني `Can't register role` أن الموقّع لا يحمل `CanManageRoles`. لا تستبدل الإذن محدد المجال بإذن أوسع؛ بل اطلب المنح من مشغّل الشبكة.
+- يعني الخطأ الذي يسمّي إذنًا أثناء منحه أن الموقّع لا يتحكم في الكائن المذكور في حمولة الإذن. ولا يستطيع نقل الإذن إلى غيره إلا الحساب الهدف أو حساب يحمل الإذن مسبقًا.
+- يعني خطأ تحليل الحمولة عادةً أن `account` وُضع بجانب `payload`، أو أن اسمًا مستعارًا قُدّم بدلًا من معرّف I105، أو أن قيمة JSON وُضعت بين علامات اقتباس مرتين.
+- يخص رفض الرسوم الموقّع الذي يرسل تلك الخطوة. موّل المدير والحساب المفوَّض كلًا على حدة.
+- تحتاج قراءة أدوار حساب آخر أو أذوناته إلى `CanReadAccountData` لذلك الحساب أو إلى `CanReadAllLedgerData`.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [اختبارات تكامل الأدوار عند مراجعة كود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [اختبارات تكامل الأذونات عند مراجعة كود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [نموذج بيانات الأذونات المدمج في مراجعة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
+- [اختبارات تكامل الأدوار عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [اختبارات تكامل الأذونات عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [نموذج بيانات الأذونات المدمجة عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
 - [الأذونات والأدوار](/ar/blockchain/permissions.md)
-- [مرجع رمز الإذن](/ar/reference/permissions.md)
+- [مرجع رموز الأذونات](/ar/reference/permissions.md)
 - [البيانات الوصفية](./metadata.md)

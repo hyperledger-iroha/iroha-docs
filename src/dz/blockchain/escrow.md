@@ -1,33 +1,33 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# རང་སོའི་རྒྱུ་དངོས་ཚུ་གི་ ཉེན་སྲུང་འབད་ཐབས། {#native-asset-escrow}
 
-ནང་སྐྱེས བར་གཏོགས་བདག་ཉར འདི་ཨང་གྲངས་རྩིས་ཀྱི་ རྒྱུ་དངོས་ཚུ་གི་དོན་ལུ་ ལེ་ཇར་གིས་ འཛིན་སྐྱོང་འབད་ཡོད་པའི་ བདག་འཛིན་ལམ་ལུགས་ཅིག་ཨིན། དེ་ཚབ་ལུ་ ལག་ལེན་གྱི་བདག་དབང་གི་རྩིས་ཐོ་ལུ་ རྒྱུ་དངོས་ཚུ་བཏང་ནི་དང་ ཐབས་ཤེས་ལག་ལེན་ཡིག་ཚང་ལུ་ བློ་གཏད་ནི་དེ་རྩིས་ཐོ་སྲུང་ནིའི་དོན་ལུ་ཨིན། བར་གཏོགས་བདག་ཉར ISIs གིས་ གནས་གོང་འདི་ གཏན་འཁེལ་ཅན གནས་སྤོ་ལམ་ལུགས བདག་ཉར རྩིས་ཐོ ལུ་སྤོ་བཤུད་འབད་ཞིནམ་ལས་ འཛམ་གླིང་གནས་སྟངས་ནང་ བར་གཏོགས་བདག་ཉར གི་ཚེ་རིང་སླར་ལོག་འབདཝ་ཨིན།
+# རང་ལུགས་རྒྱུ་དངོས་ཀྱི་བར་གཏོགས་བདག་ཉར {#native-asset-escrow}
 
-ནང་སྐྱེས བར་གཏོགས་བདག་ཉར འདི་ ཚོང་ར རྩིས་རྒྱག, Aitai-བཟོ་རྣམ སྡེབ་ཐག་ཕྱི་ཁར དངུལ་སྤྲོད མཐུན་སྒྲིག, དམིགས་ཚད་གནས བཀག་སྡོམ དང་ རྩིས་དེབ ནང་མཐོང་ཚུགས་པའི་ ཚེ་རིམ གནས་སྟངས དགོ་པའི་ ཉེན་སྲུང་ཅན བར་གཏོགས་བདག་ཉར ལཱ་རྒྱུན ཚུ་ལུ་ལག་ལེན་འཐབ།
+རང་ལུགས་བར་གཏོགས་བདག་ཉར་འདི་ རྩིས་དེབ་ཀྱིས་འཛིན་སྐྱོང་འཐབ་མི་ཨང་གྲངས་ཅན་གྱི་རྒྱུ་དངོས་བདག་ཉར་འབད་ཐངས་ཅིག་ཨིན། རྒྱུ་དངོས་ཚུ་གློག་རིམ་གྱི་རྩིས་ཐོ་ཅིག་ལུ་བཏང་སྟེ་ རྩིས་ཐོ་དེ་སྲུང་ནི་ལུ་གློག་རིམ་གྱི་ཀོཌི་ལུ་མ་བརྟེན་པར་ བར་གཏོགས་བདག་ཉར་གྱི་ ISI ཚུ་གིས་རིན་ཐང་དེ་གནས་སྤེལ་ལམ་ལུགས་ཀྱི་གྲུབ་འབྲས་ངེས་གཏན་ཅན་གྱི་བདག་ཉར་རྩིས་ཐོ་ཅིག་ལུ་སྤོཝ་ཨིན། བར་གཏོགས་བདག་ཉར་གྱི་འཁོར་རིམ་ཚུ་རྩིས་དེབ་ཀྱི་ད་ལྟོའི་གནས་སྟངས་ནང་ཐོ་བཀོད་འབདཝ་ཨིན།
 
-## བསམ་འཆར་ཚུ་ {#concepts}
+ཚོང་ཁྲོམ་གྱི་རྩིས་སྤྲོད་དང་ Aitai བཟུམ་གྱི་སྡེབ་ཐག་ཕྱིའི་དངུལ་སྤྲོད་མཉམ་འབྲེལ་ ལཱ་གི་གོ་རིམ་བཞིན་དངུལ་བཀག་སྡོམ་འབད་ནི་ དེ་ལས་མིང་བཀོད་མི་རྩིས་ཐོ་ཚུ་གིས་ཆ་རྐྱེན་ཚང་བའི་དཔང་པོ་འབདཝ་ད་གཏང་མི་དངུལ་སྤྲོད་ལུ་ རང་ལུགས་བར་གཏོགས་བདག་ཉར་ལག་ལེན་འཐབ། ཐོ་ཆ་མཉམ་མི་མང་གིས་མཐོང་ཚུགས་པའི་རྩིས་དེབ་ཀྱི་གནས་སྟངས་ཨིན།
 
-| བསམ་གཞི་ | འགྲེལ་བཤད། |
+## གོ་དོན་གཙོ་བོ་ཚུ {#concepts}
+
+| གོ་དོན | འགྲེལ་བཤད |
 | --- | --- |
-| `EscrowId` | ཁ་སླབ་མི་གིས་སེལ་འཐུ་འབད་ཡོད་པའི་ངོས་འཛིན་པ་གིས་ ཧེཤ་ཅིག་བསྡམ་བཞགཔ་ཨིན། དྭངས་གསལ་དང་མིང་མེད་པའི་ བཀག་ཆ་ཚུ་གི་བར་ན་ ཁྱད་པར་ཅན་ཅིག་འོང་དགོ། |
-|`AssetEscrowRecord` |དྭངས་འཕྲོས་སྦེ་མཐོང་མི་ ཨང་གྲངས་ཅན་གྱི་ རྒྱུ་དངོས་གི་ གཏན་འཁེལ་ ཡང་ན་བཀག་སྡོམ་རྩིས་ཐོ་ |
-| `AnonymousAssetEscrowRecord` | ཆ་མེད་བཏང་མི་དང་ ཁས་བླངས་ དེ་ལས་ བདེན་ཁུངས་མཉམ་སྦྲགས་ཚུ་གིས་ རྒྱབ་སྐྱོར་འབད་མི་ བཀག་ཆ་འབད་ཡོད་པའི་ བཀག་འཛིན་ཐོ་བཀོད་ཚུ། |
-| བདག་འཛིན་རྩིས་ཐོ་ | རིམ་སྒྲིག་ཨའི་ཌི་དང་ ཨེསི་ཀོརོ་ཨའི་ཌི་ དེ་ལས་ རྒྱུ་དངོས་ངེས་ཚིག་ལས་ འབྱུང་མི་ གཏན་འབེབས་མཐུན་སྒྲིག་རྩིས་ཐོ། |
-| སྒྲུབ་བྱེད་ བསྡུས་རྟགས་ཚུ | སྒྲུབ་བྱེད་ཀྱི་ཧ་ཤི་ཚུ་གིས་ བྱུང་འཛིན་དང་ ཐག་བཅད་ བརྡ་འཕྲིན་ གསོག་འཇོག་གསལ་བསྒྲགས་ ཡང་ན་ གཞན་མི་རྒྱུན་རིམ་མེད་པའི་སྒྲུབ་བྱེད་ཚུ་ངོས་འཛིན་འབད་ཚུགས། སྒྲུབ་བྱེད་ཀྱི་ནང་དོན་གནད་སྡུད་འདི་རང་ ཨེསི་ཀོརོ་དྲན་ཐོ་ནང་ གསོག་འཇོག་འབད་དེ་མེདཔ་ཨིན། |
+| `EscrowId` | འབོད་མི་གིས་གདམ་མི་ཧེཤ་བསྒྲིལ་བའི་ངོ་རྟགས། ཡོངས་འབྲེལ་གུའི་བར་གཏོགས་བདག་ཉར་དང་བཀག་སྡོམ་ག་དང་ཡང་འདྲ་མི་ཆོག། |
+| `AssetEscrowRecord` | བར་གཏོགས་བདག་ཉར་ཡང་ན་བཀག་སྡོམ་གཅིག་གི་ཐོ། རིགས་འདི་ `Marketplace` དང་ `Lock` ཡང་ན་ `Conditional` ཨིན། |
+| བདག་ཉར་རྩིས་ཐོ | ཡོངས་འབྲེལ་གྱི་ ID དང་བར་གཏོགས་བདག་ཉར་གྱི་ ID དེ་ལས་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ལས་བཟོ་མི་གྲུབ་འབྲས་ངེས་གཏན་ཅན་གྱི་གནས་སྤེལ་ལམ་ལུགས་རྩིས་ཐོ། དེའི་ལྡེ་མིག་ག་གིས་ཡང་མི་འཆང་། |
+| སྒྲུབ་བྱེད་ཀྱི་ཧེཤ | སྒྲུབ་བྱེད་ཀྱི་ཧེཤ་གིས་ རྩིས་ཤོག་དང་ ཁྲིམས་འདུན་གྱི་ཁྲིམས་བཅད་ འཕྲིན་དོན་ གསོག་འཇོག་གི་ཁ་གསལ་ཡིག་སྣོད་ཡང་ན་སྡེབ་ཐག་ཕྱིའི་སྒྲུབ་བྱེད་གཞན་ཚུ་ངོས་འཛིན་འབད་ཚུགས། སྒྲུབ་བྱེད་ཀྱི་ནང་དོན་གནད་སྡུད་ངོ་མ་བར་གཏོགས་བདག་ཉར་གྱི་ཐོ་ནང་གསོག་འཇོག་མི་འབད། |
 
-དྭངས་གསལ་གྱི་ཐོ་བཀོད་ཚུ་གིས་ བཙོང་མི་དང་ གདམ་ཁ་ཅན་ཉོ་མི་ རྒྱུ་དངོས་ངེས་ཚིག་ དངུལ་འབོར་ཡོངས་བསྡོམས་ བདག་འཛིན་རྩིས་ཐོ་ མི་ཚེ་འཁོར་རིམ་གནས་རིམ་ སྤྱོད་ལམ་གྱི་རིགས་ ལྷག་ལུས་དངུལ་འབོར་ གདམ་ཁ་ཅན་གྱི་གསར་བཏོན་དབང་ཚད་ གདམ་ཁ་ཅན་གྱི་དུས་ཚོད་རྫོགས་པའི་དུས་ཚོད་ སྒྲུབ་བྱེད་ཀྱི་ཧ་ཤི་ དུས་ཚོད་ཀྱི་རྟགས་མཚན་ དེ་ལས་ གདམ་ཁ་ཅན་གྱི་གྲོས་ཆོད་ཚུ་ འབག་འོང་།
+ཐོ་ནང་བཙོང་མི་དང་ གདམ་ཁ་ཅན་གྱི་ཉོ་མི་ རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ འབོར་བསྡོམས་ བདག་ཉར་རྩིས་ཐོ་ འགོ་ལས་མཇུག་ཚུན་གྱི་གོ་རིམ་ནང་གི་གནས་ཚད་ བྱ་སྤྱོད་རིགས་ ལྷག་ལུས་འབོར་ཚད་ གདམ་ཁ་ཅན་གྱི་དངུལ་གཏང་དབང་ཡོད་མི་རྩིས་ཐོ་དང་དུས་ཡོལ་ཆུ་ཚོད་རྟགས་ སྒྲུབ་བྱེད་ཀྱི་ཧེཤ་ ཆ་རྐྱེན་ ཆུ་ཚོད་རྟགས་དང་གདམ་ཁ་ཅན་གྱི་ཐག་གཅོད་ཁ་གསལ་ཚུ་ཡོད།
 
-བར་གཏོགས་བདག་ཉར འབོར༌ཚད༌ ཚུ་ ཕན་ཐོགས་ཡོད་པའི་ ཨང་གྲངས རྒྱུ་དངོས འབོར་ཚད་ ཨིན་དགོ་ དེ་ལས་ རྒྱུ་དངོས ངེས་ཚིག་ གི་ ཨང་གྲངས གསལ་བསྒྲགས དང་མཐུན་དགོ། བར་གཏོགས་བདག་ཉར ཡང་ན་ ལྡེ༌མིག༌ ཤུགས་ལྡན་སྦེ་ཡོདཔ་ད་ སྤྱིར་བཏང་ རྒྱུ་དངོས གནས་སོར་ གིས་ བདག་ཉར རྩིས་ཐོ སྟོངམ་བཏོན་མི་ཚུགས། བདག་ཉར ལས་ཐོན་ནིའི་ལམ་ཚུ་ འོག་ལུ་བཤད་པའི་ བར་གཏོགས་བདག་ཉར ISIs ཚུ་ཨིན།
+བར་གཏོགས་བདག་ཉར་གྱི་འབོར་ཚད་འདི་ ཀླད་ཀོར་ལས་མཐོ་བའི་ཨང་གྲངས་ཅན་གྱི་རྒྱུ་དངོས་འབོར་ཚད་ཨིན་དགོཔ་དང་ རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ནང་གི་ཨང་གྲངས་ཁྱད་ཚད་དང་མཐུན་དགོ། བར་གཏོགས་བདག་ཉར་ཡང་ན་བཀག་སྡོམ་ལག་ལེན་ཐོག་ཡོད་རིང་ སྤྱིར་བཏང་རྒྱུ་དངོས་སྤོ་སོར་གྱིས་བདག་ཉར་རྩིས་ཐོ་ལས་དངུལ་བཏོན་མི་ཚུགས། བཏོན་ས་འདི་འོག་ལུ་བཤད་མི་བར་གཏོགས་བདག་ཉར་གྱི་ ISI ཚུ་ཨིན། བར་གཏོགས་བདག་ཉར་ཤུགས་ལྡན་ཅིག་གིས་ལག་ལེན་འཐབ་རིང་ རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཐོ་ལས་བཏོན་མི་ཚུགས།
 
-## ཚོང་འབྲེལ་ས་ཁོངས་གི་དངུལ་ཁང་ {#marketplace-escrow}
+## ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར {#marketplace-escrow}
 
-ཁྲོམ་སྡེའི་ བཀག་ཆ་གིས་ རྒྱུན་རིམ་ནང་ རྒྱུ་དངོས་བཏོན་མི་འདི་ རྒྱུན་རིམ་ཕྱི་ཁར་ དངུལ་སྤྲོད་ནི་དང་ ཡང་ན་ སྐྱེལ་འདྲེན་གྱི་ ལཱ་གི་རྒྱུན་རིམ་དང་གཅིག་ཁར་ མཉམ་འབྲེལ་འབདཝ་ཨིན།
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་གྱིས་ སྡེབ་ཐག་གུ་རྒྱུ་དངོས་གློད་ནི་དང་སྡེབ་ཐག་ཕྱི་ཁར་དངུལ་སྤྲོད་ནི་ཡང་ན་ཅ་ཆས་རྩིས་སྤྲོད་འབད་ནིའི་ལཱ་གི་རྒྱུན་རིམ་མཉམ་འབྲེལ་འབདཝ་ཨིན།
 
 ```mermaid
 stateDiagram-v2
@@ -42,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI | ག་གིས་ཕུལ་ཡི་ག་ | ནུས་པ། |
+| ISI | གཏང་མི | གྲུབ་འབྲས |
 | --- | --- | --- |
-|`OpenAssetEscrow` |ཚོང་བཙོང་པ་ |ཚོང་པ་གི་ཨང་གྲངས་ཅན་གྱི་ རྒྱུ་དངོས་ཚུ་ ཐོ་བཀོད་ལམ་ལུགས་ནང་བཞག་ཞིནམ་ལས་ `Open` ཚོང་ཁྲོམ་གྱི་ཐོ་ཡིག་བཟོ་ཡོདཔ་ཨིན།|
-| `AcceptAssetEscrow` | ཉོ་མཁན། | ཉོ་མི་འདི་དྲན་ཐོ་བཀོད་ཞིནམ་ལས་ `Open` འདི་ `Accepted` ལུ་སྤོ་བཤུད་འབདཝ་ཨིན། བཙོང་མི་གིས་ ཁོང་རའི་ བཀག་ཆ་འདི་ ངོས་ལེན་འབད་མི་ཚུགས། |
-|`MarkEscrowPaymentSent` |ངོས་ལེན་འབད་མི་ཉོ་མི་ |`Accepted`ལུ་ `PaymentSent`སྦེ་སྤོ་བཤུད་འབད་ཞིནམ་ལས་ ཉོ་མི་གིས་ གྲལ་ཐིག་གི་ཕྱི་ཁར་སྤྲོད་དེ་བཏང་ཚར་བའི་ཤུལ་ལས་ཨིན། |
-| `ReleaseAssetEscrow` | བཙོང་མཁན། | `PaymentSent` འདི་ `Released` ལུ་སྤོ་བཤུད་འབདཝ་ཨིནམ་དང་ ཉོ་མི་ལུ་ བཀག་ཆ་འབད་ཡོད་པའི་དངུལ་བསྡོམས་འདི་སྤོ་བཤུད་འབདཝ་ཨིན། |
-| `CancelAssetEscrow` | བཙོང་མཁན། | `Open` ཡང་ན་ `Accepted` འདི་ `Cancelled` ལུ་སྤོ་བཤུད་འབདཝ་ཨིནམ་དང་ གླ་ཆ་རྟགས་མ་བཀལ་བའི་ཧེ་མ་ བཙོང་མི་ལུ་ དངུལ་ལོག་སྤྲོདཔ་ཨིན། |
-| `OpenEscrowDispute` | བཙོང་པའམ་ཡང་ན་ངོས་ལེན་བྱས་པའི་ཉོ་མཁན། | `Accepted` ཡང་ན་ `PaymentSent` འདི་ `Disputed` ལུ་སྤོ་བཤུད་འབདཝ་ཨིནམ་དང་ སྒྲུབ་བྱེད་ཧ་ཤི་ཚུ་མཉམ་སྦྲགས་འབདཝ་ཨིན། |
-|`ResolveEscrowDispute` |`CanResolveEscrowDispute` དང་གཅིག་ཁར་རྩིས་སྤྲོད་འབདཝ་ཨིན།|`Disputed`ལུ་ `Resolved`སྦེ་སྤོ་བཤུད་འབད་ཞིནམ་ལས་ ཉོ་མི་དང་བཙོང་མི་གི་བར་ན་ བགོ་བཀྲམ་འབད་འབདཝ་ཨིན། |
+| `OpenAssetEscrow` | བཙོང་མི | བཙོང་མིའི་ཨང་གྲངས་ཅན་གྱི་རྒྱུ་དངོས་གནས་སྤེལ་ལམ་ལུགས་ཀྱི་བདག་ཉར་ནང་བཀག་སྡོམ་འབད་དེ་ ཚོང་ཁྲོམ་གྱི་ཐོ་ `Open` ཅིག་བཟོཝ་ཨིན། |
+| `AcceptAssetEscrow` | ཉོ་མི | ཉོ་མི་ཐོ་བཀོད་འབད་དེ་ `Open` ལས་ `Accepted` ལུ་བསྒྱུརཝ་ཨིན། བཙོང་མི་གིས་རང་གི་བར་གཏོགས་བདག་ཉར་རང་གིས་ངོས་ལེན་འབད་མི་ཚུགས། |
+| `MarkEscrowPaymentSent` | ངོས་ལེན་གྲུབ་པའི་ཉོ་མི | ཉོ་མི་གིས་སྡེབ་ཐག་ཕྱི་ཁར་དངུལ་བཏང་ཚརཝ་ད་ `Accepted` ལས་ `PaymentSent` ལུ་བསྒྱུརཝ་ཨིན། |
+| `ReleaseAssetEscrow` | བཙོང་མི | `PaymentSent` ལས་ `Released` ལུ་བསྒྱུར་ཏེ་ བར་གཏོགས་བདག་ཉར་ནང་གི་འབོར་ཚད་ཆ་ཚང་ཉོ་མི་ལུ་སྤོ་སོར་འབདཝ་ཨིན། |
+| `CancelAssetEscrow` | བཙོང་མི | དངུལ་བཏང་བའི་རྟགས་མ་བཀལ་བའི་ཧེ་མ་ `Open` ཡང་ན་ `Accepted` ལས་ `Cancelled` ལུ་བསྒྱུར་ཏེ་བཙོང་མི་ལུ་དངུལ་སླར་སྤྲོད་འབདཝ་ཨིན། |
+| `OpenEscrowDispute` | བཙོང་མི་ཡང་ན་ངོས་ལེན་གྲུབ་པའི་ཉོ་མི | `Accepted` ཡང་ན་ `PaymentSent` ལས་ `Disputed` ལུ་བསྒྱུར་ཏེ་སྒྲུབ་བྱེད་ཀྱི་ཧེཤ་ཚུ་མཇུག་ལུ་བཙུགསཔ་ཨིན། |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute` ཡོད་མི་རྩིས་ཐོ | `Disputed` ལས་ `Resolved` ལུ་བསྒྱུར་ཏེ་འབོར་ཚད་དེ་ཉོ་མི་དང་བཙོང་མིའི་བར་ན་བགོཝ་ཨིན། |
 
-འཁྲུན་ཆོད་ཀྱི་གནས་ཚད་འདི་ མེད་ཆ མེན་དགོཔ་ཨིན་ དེ་ལས་ `buyer_amount + seller_amount` གིས་ གཏན་འཁེལ་གྱི་གནས་གོང་དང་འདྲན་འདྲ་ཨིན། ཟད་འགྲོ་བཏང་མི་རྐ་ཚུ་ ཆ་འཇོག་འབད་ཡོདཔ་ཨིན་རུང་ དབྱེ་བ་ཆ་མཉམ་གྱིས་ ཟམ་བཞག་ཡོད་པའི་ལྷག་ལུས་ལུ་རྩིས་དགོཔ་ཨིན་མས།
+རྩོད་རྙོགས་སེལ་སྐབས་བགོ་མི་འབོར་ཚད་ཚུ་ཀླད་ཀོར་ལས་ཉུང་མི་ཆོགཔ་དང་ `buyer_amount + seller_amount` འདི་བར་གཏོགས་བདག་ཉར་གྱི་འབོར་ཚད་དང་འདྲན་འདྲ་དགོ། ཆ་ཤས་རེའི་གནས་གོང་ཀླད་ཀོར་འབད་ཆོག་རུང་ བཀག་སྡོམ་འབད་མི་ལྷག་ལུས་ཆ་ཚང་བགོ་དགོ།
 
-### Rust དཔེ་སྟོན་འབདཝ་ཨིན། {#rust-example}
+### Rust གི་དཔེ {#rust-example}
 
-དཔེ་འདི་གིས་ བཙོང་མི་དང་ཉོ་མི་གི་རྩིས་ཐོ་ཚུ་ཧེ་མ་ལས་ཡོདཔ་སྦེ་ བསམ་ཞིབ་འབདཝ་ཨིན་ རྒྱུ་དངོས་ངེས་ཚིག་འདི་ཨང་གྲངས་སྦེ་ཐོ་བཀོད་འབད་ཡོདཔ་དང་ བཙོང་མི་ལུ་ལྷག་ལུས་ལངམ་སྦེ་ཡོདཔ་ཨིན།
+དཔེ་འདི་ནང་བཙོང་མི་དང་ཉོ་མིའི་རྩིས་ཐོ་ཧེ་མ་ལས་ཡོདཔ་དང་ རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཨང་གྲངས་ཅན་སྦེ་ཐོ་བཀོད་ཡོདཔ་ བཙོང་མི་ལུ་ལྷག་ལུས་ལངམ་ཡོདཔ་སྦེ་ཆ་བཞགཔ་ཨིན། རྩིས་ཐོ་རེ་རེ་གིས་རང་གི་ཚོང་འབྲེལ་འཐུས་རང་གིས་སྤྲོདཔ་ཨིན། `submit` འདི་ཚོང་འབྲེལ་མཐའ་བཅད་ཚར་ཞིནམ་ལས་སླར་ལོགཔ་ཨིན།
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -77,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## སྤྱིར་བཏང་ རྒྱུ་དངོས་ཀྱི་བཀག་སྡོམ་ཚུ་ {#generic-asset-locks}
+གྲུབ་འབྲས་ལྷག་ནི་ལུ་ [འདྲི་དཔྱད་དང་འབྱུང་རྐྱེན](#queries-and-events) ལུ་བལྟ།
 
-ཨེསི་ཀྲེཊི་ ལོཀསི་ (རྒྱུ་དངོས བཀག་སྡོམ་ཚུ) གིས་ བདག་འཛིན་གྱི་ཐོ་ཡིག་གི་དབྱེ་བ་དེ་ ལག་ལེན་འཐབ་དོ་ཡོདཔ་ཨིན་རུང་ ཁོང་ཉོ་མི་དང་བཙོང་མི་གིས་ གྲོས་འདེབས་མ་འབད་བར་སྡོད་ཡོདཔ་ཨིན། ཁོང་གིས་ འོང་སའི་རྩིས་ཐོ་གི་དོན་ལུ་ མ་དངུལ་ཚུ་ལྡོག་སྟེ་བཞག་དོ་ཡོདཔ་མ་ཚད་ མ་དངུལ་བཏོན་ནིའི་དོན་ལུ་ རང་སོའི་དབང་འཛིན་ཅིག་ལུ་ དགོངས་ཞུ་འབད་དགོཔ་ཨིན།
+## རྒྱུ་དངོས་བཀག་སྡོམ་སྤྱིར་བཏང་ {#generic-asset-locks}
 
-| ISI | ག་གིས་ཕུལ་ཡི་ག་ | ནུས་པ། |
+རྒྱུ་དངོས་བཀག་སྡོམ་ལུ་བདག་ཉར་གྱི་ཐོ་རིགས་གཅིག་རང་ལག་ལེན་འཐབ་རུང་ འདི་ཚུ་ཉོ་མི་དང་བཙོང་མིའི་བར་གྱི་ཚོང་བསྒྲིགས་ཀྱི་གྲོས་འཆར་མེན། དེ་ཚུ་གིས་འབྱོར་སའི་རྩིས་ཐོ་ཅིག་གི་དོན་ལུ་མ་དངུལ་བཀག་སྡོམ་འབདཝ་ཨིན། གདམ་ཁ་རྐྱབ་སྟེ་མ་དངུལ་བཏོན་ནི་ལུ་དངུལ་གཏང་དབང་ཡོད་མི་རྩིས་ཐོ་སོ་སོ་ཅིག་དགོཔ་བཟོ་ཆོག།
+
+| ISI | གཏང་མི | གྲུབ་འབྲས |
 | --- | --- | --- |
-|`OpenAssetLock` |གཞི་རྟེན་རྩིས་ཐོ་ |གྲུབ་འབྲས་ཐོན་པའི་དངུལ་ཕོགས་འབད། ཐོ་བཀོད་འབད་སའི་ས་ཁོངས་འདི་ གཏན་འཁེལ་གྱི་ཉོ་མི་སྦེ་རྩིས་རྐྱབ་ཞིནམ་ལས་ གནས་སྟངས་དེ་ `Locked` ལུ་ གཞི་སྒྲིག་འབདཝ་ཨིན།|
-| `DrawdownAssetLock` | བཏོན་གཏང་དབང་ཚད་ ཡང་ན་ བཏོན་གཏང་དབང་ཚད་གཞི་སྒྲིག་མ་འབད་བའི་སྐབས་ འགྲོ་ཡུལ་ | ལྷག་ལུས་བདག་འཛིན་གྱི་ཆ་ཤས་ཡང་ན་ཆ་མཉམ་ འགྲོ་ཡུལ་ལུ་སྤོ་བཤུད་འབདཝ་ཨིན། |
-|`CancelAssetLock` |ལོགསི་སྒོ་ཕྱེ་པ་ |ལཱ་འབད་ཡོད་པའི་བཀག་སྡོམ་ཅིག་ ཆ་མེད་གཏང་ནི་དང་ ལྷག་ལུས་ཡོད་མི་དེ་ སྒོ་ཕྱེ་མི་ལུ་ལོག་གཏངམ་ཨིན། |
-|`ExpireAssetLock` |ཚོང་འབྲེལ་གྱི་དབང་འཛིན་ཚུ་ དུས་ཡུན་ཚང་བའི་ཤུལ་ལས་ |ཧེ་མ་ `expires_at_ms` ལུ་བཀག་སྡོམ་བཙུགས་ཏེ་བཞག་མི་དེ་མཇུག་བསྡུ་ཞིནམ་ལས་ ལྷག་ལུས་ཀྱི་དངུལ་དེ་ སྒོ་ཕྱེ་མི་ལུ་ལོག་གཏངམ་ཨིན། |
+| `OpenAssetLock` | འབྱུང་སའི་རྩིས་ཐོ | ཀླད་ཀོར་ལས་མཐོ་བའི་འབོར་ཚད་ཅིག་བཀག་སྡོམ་འབད་དེ་ འབྱོར་སའི་རྩིས་ཐོ་ཉོ་མི་སྦེ་ཐོ་བཀོད་འབད་ཞིནམ་ལས་གནས་ཚད་ `Locked` ལུ་བཀོདཔ་ཨིན། |
+| `DrawdownAssetLock` | དངུལ་གཏང་དབང་ཡོད་མི། དེ་མ་བཀོད་པ་ཅིན་འབྱོར་སའི་རྩིས་ཐོ | བདག་ཉར་ནང་ལུས་མི་ལས་ཆ་ཤས་ཅིག་ཡང་ན་ཆ་ཚང་འབྱོར་སའི་རྩིས་ཐོ་ལུ་སྤོ་སོར་འབདཝ་ཨིན། |
+| `CancelAssetLock` | བཀག་སྡོམ་འགོ་བཙུགས་མི་རྩིས་ཐོ | ཆ་གནས་ཡོད་པའི་བཀག་སྡོམ་ཆ་མེད་བཏང་སྟེ་ ལྷག་ལུས་རྩིས་ཐོ་དེ་ལུ་དངུལ་སླར་སྤྲོད་འབདཝ་ཨིན། |
+| `ExpireAssetLock` | དུས་ཚད་འདས་ཤུལ་ལུ་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་ག་འབད་རུང་ | སྡེབ་ཚན་གྱི་དུས་ཚོད་ `expires_at_ms` ལུ་ལྷོདཔ་ད་བཀག་སྡོམ་དུས་ཡོལ་བཟོ་སྟེ་ལྷག་ལུས་དངུལ་བཀག་སྡོམ་འགོ་བཙུགས་མི་རྩིས་ཐོ་ལུ་སླར་སྤྲོད་འབདཝ་ཨིན། `expires_at_ms` མེད་མི་བཀག་སྡོམ་དུས་ཡོལ་མི་འགྱོ། |
 
-`DrawdownAssetLock` གིས་ཐོ་ཡིག་འདི་ `Locked` ལུ་བཞག་དོ་ཡོདཔ་ད་ གནས་གོང་ཅིག་ར་ བཞག་ཡོདཔ་ཨིན། ལྷག་ལུས་ཡོད་མི་དེ་ ༠ ལུ་ལྷོད་པའི་བསྒང་ལས་ གནས་སྟངས་དེ་ `DrawnDown` སྦེ་འགྱུར་ཏེ་ ཐོ་བཀོད་འབད་ཚར་འོང་།
+`DrawdownAssetLock` དང་ `CancelAssetLock` གཉིས་ཆ་ར་ནང་ མིང་རྟགས་བཀོད་མི་གིས་རེ་བ་བསྐྱེད་མི་ལྷག་ལུས་འབོར་ཚད་ཡོད། ཚོང་འབྲེལ་གཞན་ཅིག་གིས་ཧེ་མ་བཀག་སྡོམ་སོར་ཡོད་པ་ཅིན་ འབོར་ཚད་མ་འདྲཝ་ལས་བཀོད་རྒྱ་མཐར་མི་འཁྱོལ། དེ་འབདཝ་ལས་ལོག་འབད་རྩོལ་བསྐྱེད་རུང་དངུལ་ཐེངས་གཉིས་སྤྲོད་མི་ཚུགས།
+
+འབོར་ཚད་ཨ་ཙི་རང་ལུས་རུང་ `DrawdownAssetLock` གིས་ཐོ་དེ་ `Locked` ནང་བཞགཔ་ཨིན། ལྷག་ལུས་ཀླད་ཀོར་ལུ་ལྷོདཔ་ད་གནས་ཚད་ `DrawnDown` ལུ་འགྱུར་ཏེ་ཐོ་དེ་སྒོ་བསྡམ་ཨིན།
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python ད་རེས་ནངས་པར་ སྤྱིར་བཏང བཀག་སྡོམ ཚུ་གི་དོན་ལུ་ མཐོ་རིམ་གནས་ཚད་ཀྱི་ རྒྱབ་སྐྱོར་འབད་མི་ཚུ་ལུ་ ཁྱབ་སྤེལ་འབདཝ་ཨིན། `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, དང་ `expire_asset_lock`. ཚོང་འབྲེལ་གྱི་ས་ཁོངས་དང་མིང་མ་ཤེསཔ་གི་རྒྱབ་སྐྱོར་ལས་ Python, ལག་ལེན་འཐབ་ཐངས་ཚུ་ `InstructionBox` JSON རྒྱུད་ལས་ SDK འདི་ JSON འོག་ཐལ་ཐབ་ ཡང་ན་བརྒྱུད་དེ་ ཕུལ འབད་ནི་ SDK ཨང་དང་པ་གི་དངུལ་ཁང་བཟོ་སྐྲུན་འབད་མི་ཚུ་ལུ་ གསལ་སྟོན་འབདཝ་ཨིན།
+དུས་ཚད་ཅན་གྱི་བཀག་སྡོམ་འགོ་བཙུགསཔ་ད་ `Some(expires_at_ms)` སྤྲོད། དུས་ཚོད་དེ་འདས་ཤུལ་ལུ་རྩིས་ཐོ་ག་གིས་ཡང་ `ExpireAssetLock::new(lock_id)` ཕུལ་ཆོག།
 
-## འཐབ་འཛིང་ {#disputes}
+## ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར {#conditional-escrow}
 
-ཚོང་འབྲེལ་ས་ཁོངས་གི་གཏའ་མ་གིས་ རྩོད་གཞི་འདི་ `Accepted` ཡང་ན་ `PaymentSent` ལས་བཙུགས་ཚུགས། ཐོ་བཀོད་འབད་མི་བཙོང་མི་དང་ཉོ་མི་རྐྱངམ་གཅིག་གིས་ རྩོད་གཞི་དེ་ཕྱེ་ཚུགས། གྲོས་ཐག་བཅད་ནི་ལུ་ དགོཔ་ཨིན། `CanResolveEscrowDispute` འདི་ ཡང་ཅིན་ སེལ་བྱེདརྩིས་ཐོ་ལུ་ཐད་ཀར་དུ་བྱིན་པའམ། ཡང་ན་འགན་ཁུར་གྱི་ཐོག་ལས་ཐོབ་ཡོདཔ་ཨིན།
+ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་གྱིས་ དཔང་འཛིན་པ་ཟེར་མི་མིང་བཀོད་རྩིས་ཐོ་ཚུ་གིས་ཐོ་ནང་གི་ཆ་རྐྱེན་ཚུ་ངེས་གཏན་མ་བཟོ་ཚུན་དངུལ་བཀག་སྡོམ་འབདཝ་ཨིན། ཕྱོགས་ག་གིས་ཡང་ལག་ཐོག་ལས་དངུལ་གཏང་མི་དགོ། མཐུན་པའི་ངེས་གཏན་དཔང་ཡིག་མཇུག་མམ་གྱིས་ཁེ་ཕན་ཐོབ་མི་ལུ་འབོར་ཚད་ཧྲིལ་བུ་སྤྲོདཔ་ཨིན།
+
+| ISI | གཏང་མི | གྲུབ་འབྲས |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | འབྱུང་ཁུངས་རྩིས་ཐོ | ཀླད་ཀོར་ལས་མཐོ་བའི་འབོར་ཚད་བཀག་སྡོམ་འབད་དེ་ ཁེ་ཕན་ཐོབ་མི་དང་ཆ་རྐྱེན་ དུས་ཡོལ་དུས་ཚོད་ཐོ་བཀོདཔ་ཨིན། གནས་ཚད་ `Locked` ཨིན། |
+| `AttestEscrowCondition` | ཆ་རྐྱེན་ནང་མིང་བཀོད་མི་དཔང་འཛིན་པ | ཆ་རྐྱེན་ཤུལ་མམ་གྱི་གནས་གོང་ཐོ་བཀོདཔ་ཨིན། ཆ་རྐྱེན་མཇུག་མམ་གྱིས་ཁེ་ཕན་ཐོབ་མི་ལུ་དངུལ་ཆ་ཚང་བཏང་སྟེ་ `Released` བཟོཝ་ཨིན། |
+| `ExpireConditionalEscrow` | དུས་ཚད་འདས་ཤུལ་ལུ་ཚོང་འབྲེལ་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་ག་འབད་རུང་ | ཁ་ཕྱེ་མི་ལུ་དངུལ་ཆ་ཚང་སླར་སྤྲོད་འབད་དེ་ `Expired` བཟོཝ་ཨིན། |
+
+<FlowScene name="conditionalEscrow">
+
+1. བཀག་སྡོམ་འགོ་བཙུགས་མི་གིས་ག་གིས་ཡང་མིང་རྟགས་བཀོད་མ་ཚུགས་པའི་བདག་ཉར་རྩིས་ཐོ་ནང་དངུལ་བཀག་སྡོམ་འབདཝ་ཨིན།
+2. དཔང་འཛིན་པ་རེ་རེ་གིས་གོ་རིམ་བཞིན་རང་གི་ཆ་རྐྱེན་ངེས་གཏན་བཟོཝ་ཨིན།
+3. ངེས་གཏན་མཇུག་མམ་བཟོཝ་ད་ཁེ་ཕན་ཐོབ་མི་ལུ་དངུལ་ཧྲིལ་བུ་སྤྲོདཔ་ཨིན།
+4. དེའི་ཧེ་མ་དུས་ཚད་འདས་པ་ཅིན་ ག་གིས་ཡང་ཁ་ཕྱེ་མི་ལུ་དངུལ་སླར་སྤྲོད་འབད་བཅུག་ཚུགས།
+
+</FlowScene>
+
+ཆ་རྐྱེན་རིགས་གཉིས་ཡོད།
+
+- `Oracle` གིས་དཔང་འཛིན་པ་གཅིག་དང་གོ་རིམ་ཨང་ བརྟག་དཔྱད་ཅིག་བཀོདཔ་ཨིན། བརྟག་དཔྱད་འདི་ Boolean དང་ཚིག་ཡིག་ཡང་ན་འབོར་ཚད་ཀྱི་གནས་གོང་ག་བསྡུར་རྐྱབ་མི་ `Equals` ཡང་ན་ ཚད་བཀག་ཚུན་གྱི་འབོར་ཚད་ངོས་ལེན་འབད་མི་ `QuantityAtMost` ཨིན།
+- `Within` གིས་བར་གཏོགས་བདག་ཉར་འགོ་བཙུགས་མི་སྡེབ་ཚན་ལས་བརྩིས་ཏེ་དུས་ཡུན་བཟོཝ་ཨིན། བར་གཏོགས་བདག་ཉར་རེ་ལུ་མང་ཤོས་གཅིག་རེ་ཡོད་ཆོག།
+
+ལམ་ལུགས་འདི་ཚུ་འཇུགཔ་ཨིན།
+
+- བར་གཏོགས་བདག་ཉར་རེ་ལུ་ ID མ་འདྲ་བའི་ཆ་རྐྱེན་ 1 ལས་ 64 ཚུན་ཡོདཔ་དང་ ཉུང་ཤོས་གཅིག་ `Oracle` ཨིན་དགོ། སྒྲུབ་བྱེད་ཀྱི་ཧེཤ་ 64 ཚུན་བཀོད་ཆོག།
+- གོ་རིམ་ཨང་ 1 ལས་འགོ་བཙུགས་ཏེ་བར་ན་མི་ཆད། དཔང་འཛིན་པ་ཚུ་གིས་གོ་རིམ་དེ་ལྟར་འབད་དགོ།
+- གནས་གོང་བརྟག་དཔྱད་ལས་མ་འཐར་མི་ངེས་གཏན་དཔང་ཡིག་ངོས་ལེན་མི་འབད་ལ་ ག་ནི་ཡང་མི་སོར།
+- དུས་ཚད་འདི་ `expires_at_ms` དང་ `Within` གྱི་དུས་ཡུན་མཇུག་གཉིས་ལས་ཧེ་མ་ག་ཨིན་མི་དེ་ཨིན། དེ་ལས་ཕར་ངེས་གཏན་དཔང་ཡིག་ངོས་ལེན་མི་འབད།
+- འགོ་བཙུགས་མི་གིས་བར་གཏོགས་བདག་ཉར་ཆ་མེད་གཏང་ནི་དང་སོར་ནི་མི་འོང་།
+
+དཔེ་འདི་ནང་མཛོད་ཁང་ཅིག་གིས་ཅ་ཆས་སྤྲོད་ཚར་བའི་ངེས་གཏན་བཟོ་ཞིནམ་ལས་ ཞིབ་དཔྱད་པ་ཅིག་གིས་དྲོད་ཚད་ཌི་གི་རི་ 8 ལས་མ་བརྒལ་བའི་སྙན་ཞུ་འབདཝ་ཨིན།
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་འདི་ ཁ་དབྱེ་མ་བཏུབ་པའི་རྩིས་སྤྲོད་ཀྱི་ཆ་ཤས་གཅིག་ཡང་འོང་ཆོག། [དངུལ་འབྲེལ་ཡིག་ཆ](/dz/blockchain/financial-instruments.md#settlement) ལུ་བལྟ།
+
+## གན་རྒྱ་གིས་ཚད་འཛིན་འབད་མི་བཀག་སྡོམ {#contract-controlled-locks}
+
+རིག་རྩལ་གན་རྒྱ་ཅིག་གིས་རང་གིས་རྐྱངམ་ཅིག་སྤོ་ཆོག་པའི་བཀག་སྡོམ་འཆང་ཚུགས། དངུལ་སྤྲོད་མི་གིས་གན་རྒྱ་འབོད་ནི་ལུ་མིང་རྟགས་བཀོདཔ་དང་ གན་རྒྱ་གིས་ཚོང་འབྲེལ་དེ་ནང་ར་བཀག་སྡོམ་འགོ་བཙུགསཔ་ཨིན། དེ་ལས་ཕར་དངུལ་སྤྲོད་མི་དང་འབྱོར་ས་གཉིས་ཆ་ར་གིས་བཀག་སྡོམ་ལས་ཐད་ཀར་དངུལ་བཏོན་ནི་ ཆ་མེད་གཏང་ནི་དང་དུས་ཡོལ་བཟོ་ནི་མི་འོང་། བསྒྱུར་བཅོས་རེ་རེ་བཀྲམ་སྤེལ་འབད་མི་གན་རྒྱ་དེ་ར་ལས་འོང་དགོ།
+
+Kotodama གན་རྒྱ་ཚུ་གིས་ལས་འགན་འདི་ཚུ་ལག་ལེན་འཐབ་ཨིན།
+
+| ལས་འགན | གྲུབ་འབྲས |
+| --- | --- |
+| `ledger::asset_lock::open` | གན་རྒྱ་གིས་གདམ་མི་འཚོལ་རྟགས་འོག་ལུ་དངུལ་འབོར་ཅིག་བཀག་སྡོམ་འབདཝ་ཨིན། |
+| `ledger::asset_lock::drawdown` | ལྷག་ལུས་ལས་ཆ་ཤས་ཅིག་ཡང་ན་ཆ་ཚང་འབྱོར་ས་ལུ་སྤྲོདཔ་ཨིན། |
+| `ledger::asset_lock::cancel` | དངུལ་སྤྲོད་མི་ལུ་ལྷག་ལུས་དངུལ་སླར་སྤྲོད་འབདཝ་ཨིན། |
+| `ledger::asset_lock::expire` | `expires_at_ms` འདས་ཤུལ་ལུ་ལྷག་ལུས་དངུལ་སླར་སྤྲོད་འབདཝ་ཨིན། |
+
+`release_until_ms` གིས་གན་རྒྱ་གིས་དངུལ་སྤྲོད་ཆོག་པའི་དུས་ཚོད་མཇུག་མམ་དང་ `cancel_not_before_ms` གིས་ཆ་མེད་གཏང་ཆོག་པའི་དུས་ཚོད་དང་པ་བཟོཝ་ཨིན། གཉིས་ཆ་ར་བཀག་སྡོམ་འགོ་བཙུགསཔ་ད་གཏན་འཁེལ་བཟོཝ་ཨིན། རྩིས་ཐོ་ཅིག་གིས་གན་རྒྱ་འབོད་ནིའི་ཕྱི་ཁ་ལས་ `OpenControlledAssetLockV1` བཟུམ་གྱི་དེ་ཚུ་དང་ཆ་མཐུན་པའི་ ISI ཕུལ་བ་ཅིན་ངོས་ལེན་མི་འབད།
+
+## རྩོད་རྙོགས་ཚུ {#disputes}
+
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་ཅིག་ `Accepted` ཡང་ན་ `PaymentSent` ལས་རྩོད་རྙོགས་ལུ་འགྱོ་ཚུགས། ཐོ་ནང་བཀོད་མི་བཙོང་མི་ཡང་ན་ཉོ་མི་གིས་རྐྱངམ་ཅིག་རྩོད་རྙོགས་བཙུགས་ཆོག། རྩོད་རྙོགས་སེལ་ནི་ལུ་ སེལ་མིའི་རྩིས་ཐོ་ལུ་ཐད་ཀར་སྤྲོད་མི་ཡང་ན་འགན་ཁུར་བརྒྱུད་དེ་ཐོབ་མི་ `CanResolveEscrowDispute` དགོ།
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -197,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## མིང་མེད་པའི་བཅོལ་བཞག་ {#anonymous-escrow}
-
-མིང་མེད་པའི་ཨེས་ཀོ་རོ་གིས་ ཁྲོམ་གྱི་མི་ཚེ་འཁོར་རིམ་གཅིག་མཚུངས་ལག་ལེན་འཐབ་ཨིན་རུང་ མ་དངུལ་དང་ མཇུག་བསྡུའི་རྒྱུ་དངོས་འགུལ་སྐྱོད་འདི་ བཀག་འཛིན་འབདཝ་ཨིན། མི་མང་གི་ཐོ་བཀོད་འདི་གིས་ ད་ལྟོ་ཡང་ བཙོང་མི་དང་ ཉོ་མི་ གནས་རིམ་ སྒྲུབ་བྱེད་ཀྱི་ཧ་ཤི་ དུས་ཚོད་ཀྱི་རྟགས་མཚན་ དེ་ལས་ སྒྲུབ་བྱེད་འབྲེལ་མཐུད་ཡོད་པའི་འགུལ་སྐྱོད་ཀྱི་ཐོ་བཀོད་ཚུ་ གསོག་འཇོག་འབདཝ་ཨིན། བཀག་ཆ་འབད་ཡོད་པའི་དྲན་ཐོ་ནང་ལུ་ཡོད་པའི་ དངུལ་འབོར་དང་ ཐོབ་མི་ཚུ་ ཁས་བླངས་དང་ ཆ་མེད་བཏང་མི་ དེ་ལས་ བདེན་ཁུངས་མཉམ་སྦྲགས་ཚུ་གིས་ ངོས་འཛིན་འབདཝ་ཨིན།
-
-|གསལ་ཏོག་ཏོ་སྦེ་ ISI |མིང་མ་ཤེསཔ་ ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-དངུལ་ཁུག་ཡང་ན་ བདེན་ཁུངས་ལག་ཆས་ཚུ་གིས་ བདེན་ཁུངས་མཉམ་སྦྲགས་དང་ མི་མང་གི་ འབྲེལ་གཏུག་ཚུ་ བཟོ་བསྐྲུན་འབད་དགོ། ཁ་ཕྱེ་མི་འདི་གིས་ བཀག་ཆ་ཁས་བླངས་གཅིག་བཟོཝ་ཨིན། བཏོན་གཏང་ནི་དང་ ཆ་མེད་གཏང་ནི་ དེ་ལས་ མིང་མ་བཀོད་པའི་རྩོད་རྙོག་སེལ་ཐབས་ལུ་ གཏན་གཏན་སྦེ་ བཀག་ཆ་ཁས་བླངས་གཅིག་ ཟད་འགྲོ་བཏང་དགོཔ་མ་ཚད་ བྱ་བ་འདི་གིས་ དགོ་པའི་ ཉོ་མི་དང་ བཙོང་མི་ ཡང་ན་ ཐོན་འབྲས་ཁས་བླངས་ཚུ་ བགོ་བཤའ་རྐྱབ་དགོཔ་ཨིན།
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-གཞི་རྟེན་གི་ ཉེན་སྲུང་ཅན་གྱི་ཚོང་འབྲེལ་གྱི་རྣམ་གཞག་ལུ་བལྟ་བ་ཅིན་ [རྣམ་རྟོག་ཅན་གྱི་ཚོང་འབྲེལ་ཚུ་](/dz/blockchain/anonymous-transactions.md).
+## SDK ལག་ལེན {#sdk-usage}
 
-## SDK ལག་ལེན་འཐབ་ནི་ {#sdk-usage}
+SDK ཚུ་གིས་རང་ལུགས་བར་གཏོགས་བདག་ཉར་གྱི་ཆ་ཤས་སོ་སོ་ལུ་རྒྱབ་སྐྱོར་འབདཝ་ཨིན། Rust ལུ་རིགས་ངེས་ཅན་གྱི་གནད་སྡུད་དཔེ་གཞི་ཆ་ཚང་ཡོད།
 
-བར་གཏོགས་བདག་ཉར རྒྱབ་སྐྱོར འདི་ SDKs སོ་སོ་ནང་མ་འདྲཝ་སྦེ་བཏོནམ་ཨིན། Rust ལུ་ ཚད་ལྡན དབྱེ་བ་ཅན གནད་སྡུད དཔེ་ཚད ཡོད། Python གིས་ ད་ལྟོ་ སྤྱིར་བཏང རྒྱུ་དངོས-བཀག་སྡོམ རོགས་ལས་རིམ ཚུ་བཏོནམ་ཨིན། JavaScript དང་ TypeScript གིས་ Kotodama བར་གཏོགས་བདག་ཉར མགྲོན་སྐྱོང་གློག་འཕྲུལ ལས་རིམ་འབོད ལག་ལེན་འཐབ། Kotlin/JVM དང་ Swift གིས་ ཚོང་ར དང་ མིང་མེད བར་གཏོགས་བདག་ཉར ལུ་ དབྱེ་བ་ཅན ནང་དོན་གནད་སྡུད བཟོ་བྱེད སྤྲོདཔ་ཨིན།
-
-| SDK | ཁ་ཐོག་འདི་ལག་ལེན་འཐབ། | ཁྱབ་ཁོངས། |
+| SDK | ལག་ལེན་འཐབ་དགོ་པའི་འབྲེལ་མཐུད | ཁྱབ་ཚད |
 | --- | --- | --- |
-| [Rust](#rust-sdk) |`iroha::data_model::isi::escrow` |ཚོང་ཁང་གི་བར་གཏོགས་བདག་ཉར་ཐོ་བཀོད་, སྤྱིར་བཏང་བཀག་སྡོམ་ཚུ་, རྣམ་རྟོག་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་, དྲི་བཀོད་དང་ ལས་རིམ་ཚུ་ |
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, དེ་ལས་མགྲོན་པ་ `*_and_wait` ཚུ་གི་ཆ་རོགས་འབད་མི་ཚུ་ |སྤྱིར་བཏང་གི་རྒྱུ་དངོས་ཀྱི་བཀག་སྡོམ་ཚུ་ ཚོང་འབྲེལ་ས་ཁོངས་དང་མིང་མ་ཤེསཔ་གི་རྒྱབ་སྐྱོར་གྲོགས་རམ་འདི་ ཧེ་མ་ལས་ Python ཐབས་ལམ་ཚུ་མེདཔ། |
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) |`compileKotodamaProgram` ལས་ `@iroha/iroha-js/kotodama-compiler` |Kotodama ལས་བྱེདཔ་ཚུ་གི་ནང་འཁོད་ལུ་ བར་གཏོགས་བདག་ཉར འགོ་འདྲེན་འཐབ་མི་ གྱི་ཁ་འབད། |
-| [Kotlin / JVM](#kotlin-and-jvm) |`InstructionTemplate` ནང་གི་དབྱེ་བ་ཚུ་ནང་ `org.hyperledger.iroha.sdk.core.model.instructions` |ཚོང་ཁང་དང་མིང་མ་ཤེསཔ་གི་བར་གཏོགས་བདག་ཉརའི་བརྡ་སྟོན་ཚུ་ ཨིན།|
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders`དང་ `IrohaSDK.build*Escrow*` ཆ་རོགས་འབད་མི་ཚུ་|ཚོང་འབྲེལ་ས་ཁོངས་དང་ གསང་བའི་རྩིས་ཐོ་ Norito JSON སྟོན་ཐོ་བཀོད་འབད་ཐངས་ཚུ་ཨིན། |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | བར་གཏོགས་བདག་ཉར་དང་བཀག་སྡོམ་གྱི་བཀོད་རྒྱ་ འདྲི་དཔྱད་དང་འབྱུང་རྐྱེན་ཆ་མཉམ། |
+| [Python](#python-asset-locks) | `TransactionDraft` གི་ཐབས་ལམ་དང་ཞབས་ཏོག་ལེན་མིའི་ `*_and_wait` གྲོགས་རམ་ལས་འགན | སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་དང་ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་ དེ་ལས་ཐོའི་འདྲི་དཔྱད། |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` ལས་འགན་དང་ `@iroha/iroha-js/kotodama-compiler` ནང་གི་ `compileKotodamaProgram` | ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་ རྒྱུ་དངོས་བཀག་སྡོམ་ཆ་མེད་གཏང་ནི་དང་ Kotodama གན་རྒྱ་ནང་བར་གཏོགས་བདག་ཉར་འབོད་ནི། |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` ནང་གི་ `InstructionTemplate` དབྱེ་རིགས | ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར། |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` དང་ `IrohaSDK.build*Escrow*` གྲོགས་རམ་ལས་འགན | ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་དང་རྒྱུ་དངོས་བཀག་སྡོམ་ཆ་མེད་གཏང་ནི། |
 
-འོག་གི་དཔེ་སྟོན་འདི་ བརྡ་བཀོད་བཟོ་སྐྲུན་ལུ་ གཙོ་བོར་བཏོན་དོ་ཡོདཔ་ཨིན། རྩིས་ཐོ་དངུལ་, ལག་ལེན་འཛིན་སྐྱོང་དང་ བྱ་སྟབས་མ་བདེཝ་ཚུ་ བཏབ་ནི་དེ་ SDK གྱི་ཐད་ཁར་ རང་བཞིན་གནས་སྟངས་དང་འཁྲིལ་ཏེ་ཨིན་མས།
+གཤམ་གྱི་དཔེ་ཚུ་ནང་བཀོད་རྒྱ་བཟོ་ཐངས་གཙོ་བོར་སྟོནམ་ཨིན། རྩིས་ཐོ་ནང་མ་དངུལ་བཙུགས་ནི་དང་ མིང་རྟགས་འཛིན་སྐྱོང་དང་ཚོང་འབྲེལ་གཏང་ནི་ཚུ་ SDK རེ་རེའི་རྒྱུན་རིམ་སྤྱིར་བཏང་ལྟར་འབདཝ་ཨིན།
 
 ### Rust SDK {#rust-sdk}
 
-ཁྱོད་ཀྱིས་ Rust SDK ལག་ལེན་འཐབ་ད་ ཁྱོད་ཀྱིས་ རང་བཞིན་གྱི་ཁྱབ་བསྒྲགས་ཆ་ཚང་དང་ ཡང་ན་ དྲི་བ་/དོན་རྐྱེན་ཚུ་གི་ རྒྱབ་སྐྱོར་དགོ་པའི་སྐབས་ ལག་ལེན་འཐབ་ཨིན། གོང་གི་དཔེ་ཁྲ་ཚུ་ནང་ `iroha::data_model::isi::escrow` དང་གཅིག་ཁར་ཚོང་འབྲེལ་གནས་སྟངས་སེལ་འཐུ་འབད་ཐབས། སྤྱིར་བཏང་སྒོ་དམ་ཁ་བཏོན་ཐབས། རྩོད་རྙོགས་སེལ་ཐབས། དེ་ལས་མིང་མ་ཤེསཔ་སྦེ་བཞག་སའི་བཟོ་སྐྲུན་འབདཝ་ཨིན།
+རང་ལུགས་ལཱ་ཆ་ཚང་ཡང་ན་ འདྲི་དཔྱད་དང་འབྱུང་རྐྱེན་གྱི་རྒྱབ་སྐྱོར་དགོཔ་ད་ Rust SDK ལག་ལེན་འཐབ། གོང་གི་དཔེ་ཚུ་ནང་ `iroha::data_model::isi::escrow` གིས་ཚོང་ཁྲོམ་གྱི་དངུལ་གཏང་ནི་དང་ སྤྱིར་བཏང་བཀག་སྡོམ་ལས་དངུལ་བཏོན་ནི་ ཆ་རྐྱེན་ལྟར་དངུལ་གཏང་ནི་དང་རྩོད་རྙོག་སེལ་ཐངས་སྟོན་ཏེ་ཡོད།
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -315,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python རྒྱུ་དངོས་ཀྱི་བཀག་སྡོམ་ཚུ་ {#python-asset-locks}
+`FindAssetEscrowById` ལུ་ `CanReadAllLedgerData` གནང་བ་དགོ། དེ་མེད་མི་བཙོང་མི་ཡང་ན་ཉོ་མི་གིས་རང་གི་ཐོའི་དོན་ལུ་ `FindAssetEscrowsBySeller` ཡང་ན་ `FindAssetEscrowsByBuyer` ལག་ལེན་འཐབ་ཚུགས།
 
-Python SDK གིས་ ཨང་དང་པ་གི་ རྒྱབ་སྐྱོར་ཚུ་ལུ་ སྤྱིར་བཏང་ནོར་གྱི་བཀག་སྡོམ་ཚུ་གི་དོན་ལུ་ གསལ་སྟོན་འབདཝ་ཨིན། འདི་ཚུ་ མཚམས་འཇོག་དབང་འཛིན་གྱིས་བཏོན་མི་དངུལ་ཕོགས་དང་ སྒོ་བསྡམ་མི་ཚུ་གིས་ ཆ་མེད་གཏང་ནི་དང་ དུས་ཡུན་ཚང་བའི་རྒྱབ་སྐྱོར་ཚུ་གི་དོན་ལུ་ ལག་ལེན་འཐབ་དགོ།
+### Python རྒྱུ་དངོས་བཀག་སྡོམ {#python-asset-locks}
+
+Python SDK གིས་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་གྱི་དོན་ལུ་ཐད་ཀར་ལག་ལེན་འཐབ་ཚུགས་པའི་གྲོགས་རམ་ལས་འགན་བྱིནམ་ཨིན། ལཱ་གི་གོ་རིམ་ལྟར་དངུལ་སྤྲོད་ནི་ དངུལ་གཏང་དབང་ཡོད་མི་རྩིས་ཐོ་གིས་དངུལ་བཏོན་ནི་ ཁ་ཕྱེ་མི་གིས་ཆ་མེད་གཏང་ནི་དང་དུས་ཡོལ་སྐབས་དངུལ་སླར་སྤྲོད་ལུ་དེ་ཚུ་ལག་ལེན་འཐབ། ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་གིས་ཡོངས་འབྲེལ་གདམ་ཁ་རྐྱབ་ཨིནམ་དང་ `fee_payment` གིས་འཐུས་ག་གིས་སྤྲོད་ནི་ཨིན་ན་ཐག་བཅདཔ་ཨིན།
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -339,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-ཐོ་བཀོད་རྒྱབ་སྐྱོར་གྱི་དོན་ལུ་ `release_authority` བཏོན་གཏང་། ཤུལ་མའི་རྩིས་ཐོ་དེ་ `drawdown_asset_lock` ཕུལ་ཚུགས།
+ཕྱོགས་གཉིས་ཀྱི་བཀག་སྡོམ་ལུ་ `release_authority` མ་བཙུགས། དེ་ལས་འབྱོར་སའི་རྩིས་ཐོ་གིས་ `drawdown_asset_lock` ཕུལ་ཚུགས། དངུལ་བཏོནམ་ད་ `expected_remaining_amount` མ་བཙུགས་པ་ཅིན་ ཞབས་ཏོག་ལེན་མི་གིས་དང་པ་ཐོ་ལྷག་སྟེ་ད་ལྟོའི་གནས་གོང་ལག་ལེན་འཐབ་ཨིན། `cancel_asset_lock_and_wait` ལུ་ནང་འཇུག་གནས་གོང་དེ་ཨ་རྟག་ར་དགོ།
 
-### JavaScript དང་TypeScript Kotodama {#javascript-and-typescript-kotodama}
+ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་ལུ་ `open_conditional_escrow_and_wait` དང་ `attest_escrow_condition_and_wait` དེ་ལས་ `expire_conditional_escrow_and_wait` ལག་ལེན་འཐབ། `iroha_python.settlement` ནང་གི་ `OracleCondition` དང་ `DeadlineCondition` གིས་ཆ་རྐྱེན་ཚུ་བཟོ།
 
-JavaScript SDK གིས་ ད་རེས་ ཐད་ཀར་དུ་ རང་སོའི་བར་གཏོགས་བདག་ཉར གི་ཚོང་འབྲེལ་བཟོ་སྐྲུན་འབད་མི་ཚུ་ལུ་ གསལ་སྟོན་མ་འབདཝ་ཨིན། JavaScript ཡང་ན་ TypeScript གི་ལག་ལེན་ཚུ་གི་དོན་ལུ་ Kotodama ཀྱི་འཆིང་ཡིག་ཚུ་སྤེལ་འབད་ནིའི་དོན་ལས་ Kotodama སྒྲིག་སྒྲོམ་དང་གཅིག་ཁར་བར་གཏོགས་བདག་ཉར གི་མགྲོན་པོ་གི་འབོ་ནི་ཚུ་ བསྡུ་སྒྲིག་འབད།
+### JavaScript དང་ TypeScript གི་ Kotodama {#javascript-and-typescript-kotodama}
 
-ནང་སྐྱེས བར་གཏོགས་བདག་ཉར མགྲོན་སྐྱོང་གློག་འཕྲུལ ལས་རིམ་འབོད་ཚུ གིས་ གསལ་བཀོད འཛུལ་སྤྱོད བརྡ་སྟོན་ཚུ དགོཔ་ཨིན་ ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ སྒྱུར་བྱེད གིས་ མཐོང་མེད བར་གཏོགས་བདག་ཉར ISIs གི་དོན་ལུ་ ཁྱབ་ཚད་ཆུང་བ འཛུལ་སྤྱོད ཚན ཚུ་བཏོན་མ་ཚུགསཔ་ཨིན། ཕྱིར་འདྲེན འཛུལ་ས ལུ་ ག་ར་མཚོན་རྟགས བརྡ་སྟོན་ཚུ ལག་ལེན་འཐབ་ནི་ འདི་གིས་ `escrow_*` ནང་སྐྱེས་བྱ་རིམ བཏོན་འོང་།
+JavaScript SDK གིས་ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་གྱི་བཀོད་རྒྱ་ཐད་ཀར་བཟོཝ་ཨིན།
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` གིས་དུས་ཚད་འདས་ཤུལ་གྱི་དངུལ་སླར་སྤྲོད་བཟོཝ་དང་ `buildCancelAssetLockInstruction` གིས་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་ཆ་མེད་གཏངམ་ཨིན།
+
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་ལུ་ `ledger::escrow` འབོད་མི་ Kotodama གན་རྒྱ་ཅིག་ཕྱོགས་སྒྲིག་འབད།
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-རྩོད་གཞི་ཚུ་གི་དོན་ལུ་ `escrow_open_dispute(offer, evidence)` དང་ `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` ལག་ལེན་འཐབ། མིང་མེད་ཨེསི་ཀོརོ་ཧོསིཊི་འབོད་བརྡ་ཚུ་གིས་ Norito ཞུ་བ་ནང་དོན་གནད་སྡུད་བཱའིཊི་ཚུ་ངོས་ལེན་འབདཝ་ཨིན། དཔེར་ན་ `anonymous_escrow_open_offer(request)`.
+ལས་འགན་གཞན་ཚུ་ `ledger::escrow::accept` དང་ `mark_payment_sent`, `cancel`, `open_dispute` དེ་ལས་ `resolve_dispute` ཨིན། [རང་ལུགས་བར་གཏོགས་བདག་ཉར་གྱི་དཔེ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) ནང་ཚོང་ཁྲོམ་གྱི་བྱ་རིམ་འགོ་ལས་མཇུག་ཚུན་སྟོནམ་ཨིན།
 
 ### Kotlin དང་ JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK གིས་ རང་བཞིན་གྱི་བཀོད་རྒྱ་ཊེམ་པེལེཊི་སྦེ་ ས་གནས་ཀྱི་ཨེསི་ཀོརོ་འདི་ དཔེ་སྟོན་འབདཝ་ཨིན། ཊེམ་པེལེཊི་རེ་རེ་གིས་ དགོས་མཁོའི་ས་སྒོ་ཚུ་ བདེན་དཔྱད་འབདཝ་ཨིནམ་དང་ བརྗེ་སོར་བཟོ་བསྐྲུན་པ་གིས་ལག་ལེན་འཐབ་མི་ ཚད་ལྡན་སྒྲུབ་བྱེད་སབ་ཁྲ་འདི་ གསལ་སྟོན་འབདཝ་ཨིན།
+Kotlin/JVM SDK གིས་རང་ལུགས་བར་གཏོགས་བདག་ཉར་འདི་རང་བཟོའི་བཀོད་རྒྱའི་དཔེ་གཞི་སྦེ་བཀོདཔ་ཨིན། དཔེ་གཞི་རེ་གིས་ངེས་པར་དགོ་པའི་ས་སྒོ་ཚུ་བདེན་དཔྱད་འབད་དེ་ ཚོང་འབྲེལ་བཟོ་མི་གིས་ལག་ལེན་འཐབ་མི་ནང་འཇུག་གི་མིང་དང་གནས་གོང་སྦྲེལ་བའི་ཐོ་ཚད་ལྡན་སྟོནམ་ཨིན།
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -410,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-མིང་མེད དཔེ་གཞི འདི་ཚུ་ `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction`, དང་ `ResolveAnonymousEscrowDisputeInstruction`. Android Java འབོ་མི་ཚུ་གིས་ བསྡོམས་ཐངས་འདི་ལག་ལེན་འཐབ་ཚུགས། `NativeEscrowInstructions.*` བཟོ་སྐྲུན་ལས་ Android རིག་རྩལ་ཅན་ཅིག་
+Android Java ལས་འབོད་མི་ཚུ་གིས་ Android བཟོ་སྐྲུན་གྲུབ་ཆས་ནང་གི་འབྲེལ་ཡོད་ `NativeEscrowInstructions.*` བཟོ་ཆས་ཚུ་ལག་ལེན་འཐབ་ཚུགས།
 
 ### Swift དང་ iOS {#swift-and-ios}
 
-འདི་ཚུ་ Swift SDK སྦ་སྒོའི་བཀོད་རྒྱ་ཚུ་བཟོ་ནི་ཨིནམ་ད་ Norito JSON ནང་དོན་གནད་སྡུད་གྱི་ཡོ་ཆས་ཚུ་ ལག་ལེན་འཐབ་ནི་ `NativeEscrowInstructionBuilders` ཐད་ཀར་དུ་ ཡང་ན་ དེ་དང་འདྲན་འདྲ་སྦེ་འབོ་འབད། `IrohaSDK.build*Escrow*` གྲོགས་རམ་འབད་ཐབས། ཁྱོད་ཀྱི་ལག་ལེན་འདི་ ལག་ལེན་འཐབ་ཡོད་པའི་བསྒང་ལས་ `IrohaSDK` གནད་དོན་འདི་
+Swift SDK གིས་བར་གཏོགས་བདག་ཉར་གྱི་བཀོད་རྒྱ་ཚུ་ Norito JSON ནང་དོན་གནད་སྡུད་སྦེ་བཟོཝ་ཨིན། `NativeEscrowInstructionBuilders` ཐད་ཀར་ལག་ལེན་འཐབ། ཡང་ན་ ཁྱོད་ཀྱི་གློག་རིམ་ལུ་ `IrohaSDK` དངོས་པོ་ཅིག་ཧེ་མ་ལས་ཡོད་པ་ཅིན་ དེ་དང་ལཱ་གཅིག་འབད་མི་ `IrohaSDK.build*Escrow*` གྲོགས་རམ་ལས་འགན་འབོད།
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-མིང་མེད་ Swift བཟོ་བསྐྲུན་པ་ཚུ་གིས་ ནུས་མེད་ཐོ་ཡིག་དང་ ཐོན་འབྲས་ཁས་ལེན་ཐོ་ཡིག་ བདེན་ཁུངས་ཚིག་མཛོད་ དེ་ལས་ གདམ་ཁ་ཅན་གྱི་ `rootHint` གནས་གོང་ཚུ་ལེནམ་ཨིན། རྩོད་རྙོགས་སེལ་ཐབས་གནང་བ་རྟགས་མཚན་འདི་ `NativeEscrowPermissions.canResolveEscrowDispute` བཟུམ་སྦེ་འཐོབ་ཚུགས།
+`NativeEscrowInstructionBuilders.cancelAssetLock` གིས་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་ཆ་མེད་གཏངམ་ཨིན། རྩོད་རྙོག་སེལ་མིའི་གནང་བའི་ཊོ་ཀེན་འདི་ `NativeEscrowPermissions.canResolveEscrowDispute` སྦེ་ཐོབ་ཚུགས།
 
-## དྲི་བཀོད་དང་བྱུང་རྐྱེན་ཚུ་ {#queries-and-events}
+## འདྲི་དཔྱད་དང་འབྱུང་རྐྱེན {#queries-and-events}
 
-གནས་ཚད་ཤོག་ལེབ་དང་ མཐུན་སྒྲིག་ལཱ་ཚུ་ དེ་ལས་ རྒྱབ་སྐྱོར་ལག་ཆས་ཚུ་གི་དོན་ལུ་ ཨེསི་ཀོརོ་འདྲི་དཔྱད་ཚུ་ལག་ལེན་འཐབ།
+གནས་ཚད་ཀྱི་ཤོག་ལེབ་དང་ མཐུན་སྒྲིག་ལཱ་དང་ རྒྱབ་སྐྱོར་ལག་ཆས་ཚུ་ལུ་བར་གཏོགས་བདག་ཉར་གྱི་འདྲི་དཔྱད་ལག་ལེན་འཐབ:
 
-| འདྲི་དཔྱད་ | དམིགས་ཡུལ། |
-| --- | --- |
-|`FindAssetEscrowById` |`EscrowId` ལུ་ གསལ་ཏོག་ཏོ་གི་བར་གཏོགས་བདག་ཉར་ ཡང་ན་བཀག་སྡོམ་ཅིག་བཀླག་དགོ། |
-|`FindAssetEscrows` |དྭངས་འཕྲོས་འཕྲོས་སྦེ་ཡོད་མི་ གཏན་འཁེལ་གྱི་ཐོ་ཡིག་དང་ལྡནམ་སྦེ་བཏོན་ཐབས།|
-|`FindAssetEscrowsBySeller` |ཚོང་པ་ ཡང་ན་བཀག་སྡོམ་ཕྱེ་མི་གིས་སྒོ་ཕྱེས་པའི་ཐོ་ཡིག་ཚུ་བཏོན་དགོ། |
-|`FindAssetEscrowsByBuyer` |ཚོང་ཁང་གི་ཚོང་ཁང་ནང་ཉོ་མི་གིས་ཁས་ལེན་འབད་ཡོད་པའི་བར་གཏོགས་བདག་ཉར་ཚུ་ ཡོངས་བསྡོམས་རྐྱབས། ཡང་ན་ དམིགས་ཡུལ་ཅིག་ལུ་དམིགས་ཏེ་ ལྕགས་ཐག་འབད། |
-| `FindAssetEscrowsByStatus` | `AssetEscrowStatus` གིས་ཐོ་བཀོད་ཐོ་བཀོད་འབད། |
-| `FindAnonymousAssetEscrowById` | `EscrowId` གིས་ མིང་མེད་པའི་ བཀག་ཆ་གཅིག་ལྷག། |
-| `FindAnonymousAssetEscrows*` འཚོལ། | ཐོ་བཀོད་ཆ་མཉམ་དང་ བཙོང་མི་ ཉོ་མི་ ཡང་ན་ གནས་རིམ་ཚུ་གིས་ མིང་མེད་ཨེསི་ཀོརཝ་ཚུ་ཐོ་བཀོད་འབད། |
+| འདྲི་དཔྱད | དམིགས་དོན | གཡོག་བཀོལ་ཆོག་མི |
+| --- | --- | --- |
+| `FindAssetEscrowById` | `EscrowId` གིས་བར་གཏོགས་བདག་ཉར་ཡང་ན་བཀག་སྡོམ་གཅིག་ལྷག་ནི། | `CanReadAllLedgerData` འཆང་མི |
+| `FindAssetEscrows` | བར་གཏོགས་བདག་ཉར་དང་བཀག་སྡོམ་ཚུའི་ཐོ་བཏོན་ནི། | `CanReadAllLedgerData` འཆང་མི |
+| `FindAssetEscrowsByStatus` | `AssetEscrowStatus` ལྟར་ཐོ་ཚུ་བཏོན་ནི། | `CanReadAllLedgerData` འཆང་མི |
+| `FindAssetEscrowsBySeller` | བཙོང་མི་གིས་ཡང་ན་ བཀག་སྡོམ་འགོ་བཙུགས་མི་རྩིས་ཐོ་གིས་བཟོ་མི་ཐོ་ཚུ་བཏོན་ནི། | བཙོང་མི་དེ |
+| `FindAssetEscrowsByBuyer` | ཉོ་མི་གིས་ངོས་ལེན་འབད་མི་ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་ ཡང་ན་འབྱོར་ས་ལུ་དངུལ་སྤྲོད་མི་བཀག་སྡོམ་དང་ཆ་རྐྱེན་ཅན་གྱི་བར་གཏོགས་བདག་ཉར་ཚུའི་ཐོ་བཏོན་ནི། | ཉོ་མི་དེ |
+| `FindAssetEscrowsByAssetDefinitionV1` | རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་གཅིག་འཆང་མི་བར་གཏོགས་བདག་ཉར་ག་རའི་ཐོ་བཏོན་ནི། | རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་གྱི་ཇོ་བདག |
 
-`EscrowEventFilter` གིས་ དྭངས་གསལ་གྱི་ ས་གནས་ཀྱི་ བཀག་ཆ་དང་ བཀག་ཆ་ཨའི་ཌི་ བཙོང་མི་ ཉོ་མི་ གནས་ཚད་ དེ་ལས་ བྱུང་རིམ་སྒྲིག་ཆས་ཁ་རས་ཚུ་གིས་ བྱུང་ལས་ཚུ་ བསྡམ་བཞག་ཚུགས། བྱུང་རིམ་གྱི་བཟའ་ཚང་ནང་ `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, དང་ `Resolved` ཚུ་ཚུདཔ་ཨིན། མིང་མེད་པའི་ བཀག་ཆ་ཐོ་བཀོད་ཚུ་ མིང་མེད་ བཀག་ཆ་འདྲི་དཔྱད་ཚུ་བརྒྱུད་དེ་ བརྟག་དཔྱད་འབདཝ་ཨིན།
+`FindAssetEscrowsByAssetDefinitionV1` འདྲི་དཔྱད་དང་པའི་ཧེ་མ་ ཇོ་བདག་གིས་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་དེའི་དོན་ལུ་ `InitializeAssetEscrowReadScopeV1` ཐེངས་གཅིག་ཕུལཝ་ཨིན།
 
-## ལག་ལེན་གྱི་ཐོ་ཚུ་ {#operational-notes}
+`EscrowEventFilter` གིས་བར་གཏོགས་བདག་ཉར་གྱི་ ID དང་ བཙོང་མི་ ཉོ་མི་ གནས་ཚད་དང་འབྱུང་རྐྱེན་སྡེ་ཁག་གི་བིཊི་གདམ་རྟགས་ལྟར་ བར་གཏོགས་བདག་ཉར་དང་བཀག་སྡོམ་གྱི་འབྱུང་རྐྱེན་ཐོབ་ནིའི་ཐོ་བཀོད་འབད་ཚུགས། འབྱུང་རྐྱེན་རིགས་འདི་ནང་ `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` དང་ `Resolved` ཚུ་ཚུདཔ་ཨིན། བཀག་སྡོམ་ལས་དངུལ་བཏོནམ་ད་ `Released` བཏོནམ་ཨིན།
 
-- བྱུང་འཛིན་སྦོམ་དང་ ཁ་སླབ་དྲན་ཐོ་ འཁྲུན་ཆོད་ ཡང་ན་ རྩིས་ཞིབ་བང་སྒྲིག་ཚུ་ ཨེསི་ཀོརོ་ཐོ་བཀོད་ཀྱི་ཕྱི་ཁར་ གསོག་འཇོག་འབད་དེ་ དེ་ཚུ་གི་ཧ་ཤི་ཚུ་ སྒྲུབ་བྱེད་སྦེ་ མཉམ་སྦྲགས་འབད།
-- གྲོས་འདེབས་ཚུ་ནང་ `EscrowId` ཡུན་བརྟན་སྦེ་བཏོན་ནི་དེ་ ལག་ལེན་འཐབ་ཡོདཔ་ལས་ བསྐྱར་ཞིབ་འབད་ནི་དེ་གིས་ གྲོས་འདེབས་གཅིག་གི་དོན་ལུ་ ཨེབ་ལྡོག་བཟོ་མི་ཚུགས།
-- `CanResolveEscrowDispute` འདི་ རྩོད་གཞི་བྱ་རིམ་ལག་ལེན་འཐབ་མི་ རྩིས་ཐོ་ཡང་ན་འགན་ཁུར་ཚུ་ལུ་རྐྱངམ་ཅིག་བྱིན།
-- རིམ་སྒྲིག་ལས་ཕྱི་ཁའི་དངུལ་སྤྲོད་བདེན་དཔྱད་འདི་ ཞུ་ཡིག་སྲིད་བྱུས་སྦེ་བརྩི་དགོ། Iroha གིས་ བདག་འཛིན་དང་ མི་ཚེའི་འཁོར་རིམ་གྱི་ འགྱུར་བ་ཚུ་ ཐོ་བཀོད་འབདཝ་ཨིན། དེ་གིས་ ཕིཊི་ཡང་ན་ ཕྱིའི་དངུལ་སྤྲོད་ཀྱི་ རེ་ལི་ཚུ་ རང་སོའི་ཐོག་ལས་ བདེན་དཔྱད་མི་འབད།
+## བཀོལ་སྤྱོད་ཀྱི་དྲན་འཛིན {#operational-notes}
+
+- རྩིས་ཤོག་སྦོམ་ཚུ་དང་ ཁ་བརྡའི་དྲན་ཐོ་ ཁྲིམས་བཅད་ཡང་ན་རྩིས་ཞིབ་ཀྱི་ཆག་པ་ཚུ་བར་གཏོགས་བདག་ཉར་གྱི་ཐོ་ལས་ཕྱི་ཁར་གསོག་འཇོག་འབད་དེ་ དེ་ཚུ་གི་ཧེཤ་སྒྲུབ་བྱེད་སྦེ་སྦྲགས།
+- གྲོས་འཆར་གཅིག་ལུ་ལོག་འབད་རྩོལ་བསྐྱེདཔ་ད་བར་གཏོགས་བདག་ཉར་བསྐྱར་ཟློས་སྦེ་བཟོ་མི་ཚུགས་ནིའི་དོན་ལུ་ གློག་རིམ་ནང་ `EscrowId` བཏོན་ཐངས་བརྟན་ཏོག་ཏོ་ལག་ལེན་འཐབ།
+- `CanResolveEscrowDispute` འདི་རྩོད་རྙོགས་ཀྱི་བྱ་རིམ་འཛིན་སྐྱོང་འཐབ་མི་རྩིས་ཐོ་ཡང་ན་འགན་ཁུར་ཚུ་ལུ་རྐྱངམ་ཅིག་སྤྲོད།
+- སྡེབ་ཐག་ཕྱིའི་དངུལ་སྤྲོད་ཞིབ་དཔྱད་འདི་གློག་རིམ་གྱི་སྲིད་བྱུས་སྦེ་བརྩི། Iroha གིས་བདག་ཉར་དང་འཁོར་རིམ་འགྱུར་བ་ཚུ་ཐོ་བཀོད་འབདཝ་ཨིན། དེ་གིས་རང་སོར་ གཞུང་གིས་བཏོན་མི་དངུལ་རིགས་ཡང་ན་ཕྱིའི་དངུལ་སྤྲོད་མ་ལག་ཚུ་ཞིབ་དཔྱད་མི་འབད།

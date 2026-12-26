@@ -1,20 +1,24 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Swift 和iOS {#swift-and-ios}
+# Swift 與 iOS {#swift-and-ios}
 
-上游工作空間提供的 Swift SDK 是 `IrohaSwift/` 下的 `IrohaSwift` Swift 套件。其套件 manifest 定義三個函式庫產品：`IrohaSwift`、`IrohaSwiftMobileTransports` 和 `IrohaSwiftTransferUI`，並以 Swift 5.9 工具支援 iOS 15+ 與 macOS 12+。
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
-此套件依賴原生的 `NoritoBridge` 二進位目標.套件解析在構建之前驗證`../dist/NoritoBridge.xcframework`,當本地符號不載入時,交易或連線加密路徑會丟擲橋式不可用的錯誤.
+上游工作區提供的 Swift SDK，是位於 `IrohaSwift/` 之下的 `IrohaSwift` Swift 套件。其套件資訊清單定義三個程式庫產品：`IrohaSwift`、`IrohaSwiftMobileTransports` 與 `IrohaSwiftTransferUI`，並以 iOS 15+ 與 macOS 12+ 為目標，使用 Swift tools 5.9。
 
-## Swift 包裝經理 {#swift-package-manager}
+您可以用它在 iPhone、iPad 或 Mac 應用程式中讀取帳本狀態、建構與簽署交易、等待最終性、串流事件，以及連接錢包。
 
-在使用已注入的工作空間時,在本地 `IrohaSwift/`包目錄中點 SwiftPM. `Package.swift`所使用的包身份是`IrohaSwift`:
+此套件相依於原生的 `NoritoBridge` 二進位目標。套件解析會在建置之前驗證 `NoritoBridge.xcframework` 構件；如果未載入原生符號，交易或 Connect 的密碼學路徑會擲回橋接元件無法使用的錯誤。
+
+## 使用 Swift Package Manager {#swift-package-manager}
+
+針對已簽出的工作區進行開發時，請將 SwiftPM 指向本機的 `IrohaSwift/` 套件目錄。`Package.swift` 使用的套件身分是 `IrohaSwift`：
 
 ```swift
 dependencies: [
@@ -30,42 +34,75 @@ targets: [
 ]
 ```
 
-調整應用程式的路徑.不要複製當前的 `examples/ios/ConnectMinimalApp`路徑,該形式將 `../../IrohaSwift` 分解為 `examples/IrohaSwift`.
+依照您的應用程式調整路徑。將套件保留在儲存庫的簽出目錄中：它會使用 `vendor/nearby` 與 `vendor/boringssl-swiftpm` 中的原始碼套件。
 
-在解決包之前,請確保橋樑存在於工作空間根點:
+### 建置原生橋接元件 {#build-the-native-bridge}
+
+您需要完整的 Xcode、Python 3.12，以及包含 Apple 編譯目標的 Rust 1.99.1。由於建置會在離線狀態下執行，應先擷取 Rust 相依套件：
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-這產生`dist/NoritoBridge.xcframework`; `IrohaSwift/Package.swift`將其稱為`../dist/NoritoBridge.xcframework`.
+兩個 `MOBILE_SDK_WALLET_RUNTIME` 值用來選擇應用程式所接受的 Kagemusha 錢包檔案由誰簽署：一個授權主體名稱，以及以 64 個小寫十六進位數字表示的 Ed25519 公鑰。
 
-## CocoaPods {#cocoapods}
+此指令碼會為 macOS、iOS 裝置與 iOS 模擬器建置 `NoritoBridge.xcframework`。其產出僅供在您自己的電腦上開發使用。使用之前，應先完成[簽出目錄內的 Swift 整合](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/norito_bridge_release.md#checkout-local-swift-integration)中的驗證步驟。同一份文件也說明了正式發布的應用程式所用的建置方式。
 
-該程式碼庫還包含 `IrohaSwift/IrohaSwift.podspec`. 宣告: `IrohaSwift` 子, Swift 5,9和iOS 15. Swift 來自主儲存庫中的來源;原始橋樑仍然必須存在並用於交易編碼,非Ed25519簽名和Connect加密.
+在啟動 Xcode 或 `swift build` 的環境中設定 `MOBILE_SDK_APPLE_ARTIFACT_DIR`。若未設定，套件會在儲存庫中尋找 `dist/NoritoBridge.xcframework`。
 
-## 快速開始 {#quickstart}
+## 快速入門 {#quickstart}
+
+Swift SDK 只會透過 HTTPS 傳送已簽署的請求。它會拒絕將帳戶認證資訊附加到 `http://` 位址，包括 `http://127.0.0.1`。因此，這些範例使用公開的 Taira 測試網，您需要在該網路上擁有[已注資的帳戶](/zh-hant/cookbook/connect-to-taira.md)。若要使用本機網路，請在其 Torii 連接埠前方設置 TLS 代理伺服器。
+
+### 連線 {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
+
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
+
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
 let sdk = IrohaSDK(toriiClient: torii)
+```
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+`networkIdLiteral` 是該網路創世區塊的雜湊，以 `hash:` 開頭。`networkPrefix` 是位址前綴：在 Taira 上為 369，預設為 753。`Keypair.generate()` 會建立新的 Ed25519 金鑰。
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
-    print("balances:", balances)
+### 讀取 {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## 試看 Taira 只閱讀 {#try-taira-read-only}
+`items` 會在迴圈執行到下一頁時請求該頁。`page` 會讀取一頁，並回傳 `items`、`nextCursor` 與 `total`。`domains`、`accounts`、`assetDefinitions`、`nfts`、`rwas`、`transactions`、`accountTransactions(of:)` 與 `assetHolders(of:)` 的運作方式相同。
 
-開始一個簡單的 HTTP 探測器,以確認裝置或模擬器可以達到公眾的 Taira 端點:
+## 以唯讀方式試用 Taira {#try-taira-read-only}
+
+先以一般的 HTTP 探測，確認裝置或模擬器可以連線至公開的 Taira 端點：
 
 ```swift
 import Foundation
@@ -83,95 +120,183 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-在構建 UI 時,使用相同的 `URLSession` 檢查對 `https://taira.sora.org/v1/assets/definitions?limit=5` 和重新嘗試行為. 切換到 `IrohaSDK` 僅在應用程式從安全儲存中載入簽名材料後提交輔助員,並且帳戶在 Taira 上獲得資金.
+在建置 UI 與重試行為期間，對 `https://taira.sora.org/v1/assets/definitions?limit=5` 使用相同的 `URLSession` 檢查。只有在應用程式從安全儲存空間載入簽署者資料，且帳戶已在 Taira 上注資之後，才改用 `IrohaSDK` 送出輔助函式。
 
-為了構建和提交交易,使用 `IrohaSDK`輔助員. 這些稱為本地橋接支援的交易編碼器:
+## 送出與確認 {#submit-and-confirm}
+
+若要建構並送出交易，請使用 `IrohaSDK` 輔助函式。它們會呼叫以原生橋接支援的交易編碼器：
 
 ```swift
-let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.content.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+草稿費用表示由簽署帳戶付款。`quotedPayload` 會建構交易、向 Torii 查詢其確切費用，並以回傳的限額重新建構交易。接著由您簽署並傳送該酬載。網路收取的費用絕不會超過已簽署的限額。此輔助函式需要 Ed25519 金鑰。
+
+`submitAndWait` 會在交易成為 `Applied` 時回傳。
+
+如果您已經知道安全的費用上限，可將其作為收費限額放入請求，並使用較簡短的形式。這種形式不需要已簽署的請求：
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`、`MintRequest` 與 `BurnRequest` 會在簽署之前驗證規範帳戶 ID，以及不含前綴的規範 Base58 資產定義 ID。
+
+## 串流事件 {#stream-events}
+
+::: warning
+`streamEvents(filter:)` 接受以 `ToriiEventFields` 中的欄位建構的篩選條件。這些串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`、`MintRequest`、`BurnRequest`、`ShieldRequest` 和 `UnshieldRequest` 會在簽署前驗證規範帳戶 IDs 和規範且無前置詞的 Base58 資產定義 IDs。
+## 處理錯誤 {#handle-errors}
 
-## 產業保險 {#native-escrow}
+| 錯誤 | 意義 |
+| --- | --- |
+| `ToriiClientError.api` | Torii 拒絕了請求。其值包含 `code`、`message` 與 `details`。 |
+| `ToriiClientError.invalidQuery` | 查詢無效。SDK 並未傳送該查詢。 |
+| `ToriiClientError.dataModelMismatch`、`.transactionSchemaMismatch` | SDK 與節點來自不同的修訂版。 |
+| `PipelineStatusError.failure` | 交易以 `Rejected` 或 `Expired` 結束。 |
+| `PipelineStatusError.timeout` | 結果未知。檢查雜湊；不要傳送新的交易。 |
 
-Swift 透過 `NativeEscrowInstructionBuilders` 或等效的 `IrohaSDK.build*Escrow*` 輔助程式，將市場和匿名託管指令建置為 Norito JSON 負載。有關範例、匿名證明欄位和爭議解決者許可權權杖，請參閱[原生資產託管](/zh-hant/blockchain/escrow.md#swift-and-ios)。
+## 原生託管 {#native-escrow}
 
-## 簽字 {#signing}
+Swift 透過 `NativeEscrowInstructionBuilders` 或等效的 `IrohaSDK.build*Escrow*` 輔助函式，將市集託管與取消資產鎖定的指令建構為 Norito JSON 酬載。它沒有匿名託管或條件式託管的建構器。範例與爭議裁決者的權限權杖請參閱[原生資產託管](/zh-hant/blockchain/escrow.md#swift-and-ios)。
 
-`Keypair`是Ed25519方便性 API.對於其他演算法來說,用 `defaultSigningAlgorithm`構建一個 `IrohaSDK`,並使用 `generateSigningKey()`或 `signingKey(fromSeed:)`:
+## 簽署 {#signing}
+
+`Keypair` 是 Ed25519 的便利 API。若要使用其他演算法，請在 `IrohaSDK` 上使用 `generateSigningKey()` 或 `signingKey(fromSeed:)`。除非您在建構 `IrohaSDK` 時傳入其他 `defaultSigningAlgorithm`，否則它們會建立 ML-DSA-65 金鑰：
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-目前`SigningAlgorithm` enum包括Ed25519, secp256k1, BLS 正常和小型變體, ML-DSA, GOST R 34.10-2012引數組,以及 SM2.在Ed25519便利路徑之外,需要原生橋樑支援.
+將金鑰傳入 `sdk.buildSignedTransfer(transfer:signingKey:)`，然後送出回傳的封套。
 
-## 連線 {#connect}
+`SigningAlgorithm` 列舉包含 Ed25519、secp256k1、BLS 的 normal 與 small 變體、ML-DSA-65、ML-DSA-87、GOST R 34.10-2012 參數集、SM2，以及搭配 SM3 的 Aigis-sig2。在 Ed25519 便利路徑之外，都需要原生橋接元件的支援。
 
-連線客戶端在 Swift 源中實現,加密和框架程式碼由 `NoritoBridge`支援:
+## 連線 {#connect-1}
+
+Connect 用戶端以 Swift 原始碼實作，其密碼學與訊框編解碼器由 `NoritoBridge` 支援：
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
+let connect = ConnectClient(request: request)
+let session = try ConnectSession(
+    networkID: networkId,
+    appKeyPair: appKeys,
+    nonce: nonce,
+    relayToken: created.tokenRelay,
+    client: connect
+)
+await connect.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
-let keyPair = try ConnectCrypto.generateKeyPair()
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession`處理開啟和關閉控制,加密封裝閱讀,方向鍵,流量控制,事件流,餘額流和診斷日誌.
+應用程式金鑰是為此工作階段新產生的 ML-KEM-768 金鑰，而不是帳戶金鑰。
 
-## 目前覆蓋範圍 {#current-coverage}
+`ConnectSession` 會處理開啟與關閉控制、加密封套讀取、方向金鑰、流量控制、事件串流、餘額串流與診斷日誌。
 
-目前 Swift 來源包括:
+## 目前涵蓋範圍 {#current-coverage}
 
-- `ToriiClient` HTTP 對帳戶,資產,別名,探索者頁面, RWA,合同,多簽證,管理,訂閱,資料可用性,機密資產,節點/執行階段狀態,健康,指標和 SSE 流的輔助員
-- `IrohaSDK`交易構建者和提交/投票助手轉移、鑄造、銷毀,盾牌,無盾牌,ZK 轉移, ZK 資產登記,後設資料,識別索賠,多簽名登記以及管理說明
-- 透過 `PendingTransactionQueue`和 `FilePendingTransactionQueue`等待的交易佇列支援
-- 透過 `AccountAddress`和 `AccountId`的帳戶地址和 I105 助手.
-- Ed25519, secp256k1, ML-DSA, BLS,GOST 和 SM2 的簽字表面,在需要時具有原生橋樑支
-- 用於市場型和匿名託管的原生託管指令承載資料建構器
-- 連線 WebSocket,框架,加密,會議,排隊,重播和診斷輔助器
-- 卡蓋穆沙準備,打字補充和贖回,運營狀態,筆記,對等節點捆綁,收據和 QR 流模型
-- SoraFS,資料可用性和驗證附件輔助器
+Swift 原始碼目前包含：
 
-## API 舉例 {#api-examples}
+- `ToriiClient` HTTP 輔助函式，適用於帳戶、資產、別名、區塊瀏覽器頁面、RWA、合約、多重簽章、治理、訂閱、資料可用性、機密資產、節點與執行階段狀態、健康狀態、指標與 SSE 串流
+- `IrohaSDK` 交易建構器與送出／輪詢輔助函式，適用於移轉、鑄造、銷毀、ZK 資產註冊、中繼資料、識別碼認領、多重簽章註冊、合約部署與治理選票
+- 透過 `PendingTransactionQueue` 與 `FilePendingTransactionQueue` 支援待處理交易佇列
+- 透過 `AccountAddress` 與 `AccountId` 提供帳戶位址與 I105 輔助函式
+- Ed25519、secp256k1、ML-DSA、BLS、GOST 與 SM2 簽署介面，並在需要時提供原生橋接支援
+- 適用於市集託管與取消資產鎖定的原生託管指令酬載建構器
+- Connect 的 WebSocket、訊框、密碼學、工作階段、佇列、重放與診斷輔助函式
+- Kagemusha 錢包 V1 的訊息、加入程序與 iPhone 金鑰儲存，以及承載這些訊息的 QR、Nearby 與 NFC 傳輸
+- Kaigi 通話指令與私密通話證明；請參閱 [Kaigi 授權](/zh-hant/guide/tutorials/kaigi.md)
+- SoraFS、資料可用性與證明附件輔助函式
 
-用 `IrohaSwift/Sources/IrohaSwift`用於公開實施和`IrohaSwift/Tests/IrohaSwiftTests`用於相同來源修訂的測試使用示例.
+## API 範例 {#api-examples}
 
-## 來源引用 {#source-references}
+公開實作請參考 `IrohaSwift/Sources/IrohaSwift`；同一原始碼修訂版中經過測試的用法範例，請參考 `IrohaSwift/Tests/IrohaSwiftTests`。
+
+## 原始碼參考 {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

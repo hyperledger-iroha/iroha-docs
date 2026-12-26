@@ -1,20 +1,20 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: a6bd696ea751e78ae4342e46b92b9d580f3931ab506da39cbca65d4b1f6ad20f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Izanami ilə Xaos Testi {#chaos-testing-with-izanami}
+# Izanami ilə xaos testi {#chaos-testing-with-izanami}
 
-Izanami yuxarı axın Iroha iş sahəsində chaosnet təşkilatçısıdır. O, birdəfəlik yerli Iroha klasterini işə salır, tənzimlənə bilən iş yükünü təqdim edir və şəbəkənin seçilmiş iştirakçılarına səhvlər daxil edir ki, operatorlar şəbəkənin nəzarət olunan uğursuzluq altında irəliləməyə davam edib-etmədiyini yoxlaya bilsinlər.
+Izanami, Iroha-nın mənbə kodunun iş sahəsindəki xaos testi alətidir. O, birdəfəlik lokal Iroha klasterini işə salır, konfiqurasiya edilə bilən iş yükü göndərir və seçilmiş qovşaqlarda nasazlıqlar yaradır. Beləliklə, operatorlar nəzarətli nasazlıq şəraitində şəbəkənin irəliləməyə davam edib-etmədiyini yoxlaya bilir.
 
-Ön istehsal davamlılıq yoxlamaları, reqressiya təkrarı və konsensus tənzimləmələri üçün Izanami istifadə edin. Onu istehsal şəbəkəsinə yönəltməyin: alət bunun üçün nəzərdə tutulmayıb şəbəkə həmkarlarını əldə etmək, buna şəbəkə həmkarlarının yenidən başlaması, yaddaşın silinməsi, müvəqqəti etibarlı həmkar parçaları və yerli CPU və ya disk təzyiqi daxildir.
+Izanami-dən real istismardan əvvəl davamlılıq yoxlamaları, reqressiyaların təkrar yaradılması və konsensusun tənzimlənməsi üçün istifadə edin. Onu real istismar şəbəkəsinə yönəltməyin: alət öz işə saldığı qovşaqları tam idarə etmək üçün hazırlanıb; buraya qovşaqların yenidən işə salınması, yaddaşın silinməsi, etibarlı qovşaqların müvəqqəti ayrılması və lokal CPU və ya disk yükü daxildir.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-Izanami-ni bu sənədlər deposundan yox, [Iroha mənbə anbarı](https://github.com/hyperledger-iroha/iroha)-dan işə salın:
+Izanami-ni bu sənəd repozitoriyasından deyil, [Iroha mənbə kodu repozitoriyasından](https://github.com/hyperledger-iroha/iroha) işə salın:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
@@ -22,23 +22,23 @@ cd iroha
 cargo build -p izanami
 ```
 
-İkilik fayla şəbəkəyə qoşulmuş şəbəkə iştirakçılarını yaratmaq və idarə etmək üçün açıq şəkildə icazə verilməlidir. Hər bir qeyri-TUI icra üçün `--allow-net` keçirin və ya TUI içində `allow_net` aktiv edin.
+İcra faylına şəbəkədə işləyən qovşaqlar yaratmağa və onları idarə etməyə açıq icazə verilməlidir. TUI olmadan hər test üçün `--allow-net` ötürün və ya TUI-də `allow_net` ayarını aktivləşdirin.
 
 ```bash
 cargo run -p izanami -- --allow-net --peers 4 --faulty 1 --duration 120s
 ```
 
-İnteraktiv iş konfiqurasiyası üçün:
+Testin interaktiv konfiqurasiyası üçün:
 
 ```bash
 cargo run -p izanami -- --tui --allow-net
 ```
 
-Izanami istifadəçi konfiqurasiya qovluğunda TUI və CLI parametrlərini saxlayır. İlk buraxılış faylında bir açıq-aşkar V1 düzülüş baytı var; buraxılışdan əvvəlki və ya versiyası olmayan parametrlər rədd edilir və miqrasiya edilmək yerinə yenidən yaradılmalıdır. Mövcud profildən yenidən istifadə etməzdən əvvəl göstərilən parametrləri nəzərdən keçirin.
+Izanami hər işə salınmanın ayarlarını istifadəçinin konfiqurasiya qovluğunda saxlayır. TUI saxlanılmış ayarlarla başlayır, ötürdüyünüz seçimlər isə onları əvəz edir. `--tui` olmadan işə salındıqda yalnız ötürülən seçimlər və onların standart dəyərləri istifadə olunur. Testi başlatmazdan əvvəl göstərilən ayarları yoxlayın.
 
-## Əsas Sınaq {#baseline-run}
+## Baza sınağı {#baseline-run}
 
-Şiddətli xətalar əlavə etməzdən əvvəl bir təkrar istehsal olunan baza ilə başlayın:
+Ağır nasazlıqlar əlavə etməzdən əvvəl təkrar yaradıla bilən bir baza testindən başlayın:
 
 ```bash
 cargo run -p izanami -- \
@@ -56,32 +56,34 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-Bu iş yalnız klaster tələb olunan blok hədəfinə çatdıqda, zaman aşımı müddəti ərzində irəliləyişi davam etdirdikdə və isteğe bağlı p95 blok intervalları həddinin altında qaldıqda uğur qazanır.
+`--peers` seçimi `3f + 1` qovşaqdan ibarət düzgün validatorlar qrupunu göstərməlidir: 4, 7, 10 və bu ardıcıllıqla 31-ə qədər. `--faulty` dəyəri `f` dəyərini aşa bilməz, ona görə də dörd qovşaqlı test bir nasaz qovşağa icazə verir.
 
-Əmr, toxum, Iroha protokolunun yekunlaşdırılması, şəbəkə tərəfdaşlarının sayı, səhv tərəfdaşların sayı, iş yükü profili, hədəf TPS və gecikmə həddini qeydlərlə birlikdə qeyd edin. Bu dəyərlər olmadan digər operator eyni nasazlıq nümunəsini yenidən oynaya bilməz.
+Bu test yalnız klaster tələb olunan hədəf blokuna çatdıqda, vaxt aşımı daxilində irəliləməyə davam etdikdə və blok intervalının istəyə bağlı p95 həddindən aşağı qaldıqda uğurlu sayılır.
 
-## İş Yükü Profilləri {#workload-profiles}
+Loqlarla birlikdə əmri, ilkin dəyəri (seed), Iroha kommitini, qovşaqların sayını, nasaz qovşaqların sayını, iş yükü profilini, hədəf TPS dəyərini və gecikmə həddini qeyd edin. Bu dəyərlər olmadan başqa operator eyni nasazlıq ardıcıllığını təkrar yarada bilməz.
 
-Izanaminin iki iş yükü profili var:
+## İş yükü profilləri {#workload-profiles}
 
-|Profil|Onu istifadə et|Qeydlər|
+Izanami-nin iki iş yükü profili var:
+
+| Profil | Nə üçün istifadə etməli | Qeydlər |
 | -------- | -------------------------------------------------- | -------------------------------------- |
-| `stable` |Uzun davamlı qaçışlar və təkrarlanan performans yoxlamaları|İcraya təhlükəsiz reseptləri üstün tutur|
-| `chaos` |Uğursuzluq-yolu əhatəsi|Şüurlu olaraq yanlış reseptləri ehtiva edir|
+| `stable` | Uzun davamlı testlər və təkrar yaradıla bilən məhsuldarlıq yoxlamaları | İcrası təhlükəsiz olan əməliyyat ssenarilərinə üstünlük verir |
+| `chaos` | Nasazlıq yollarının əhatə edilməsi | Qəsdən etibarsız hazırlanmış əməliyyat ssenariləri daxildir |
 
-Əvvəl sabit profildən istifadə edin:
+Əvvəlcə sabit profildən istifadə edin:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile stable --seed 42
 ```
 
-Əsas vəziyyət artıq başa düşüldükdə xaos profilinə keçin:
+Baza davranışı artıq aydın olduqda xaos profilinə keçin:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile chaos --seed 42
 ```
 
-Müqavilə yerləşdirmə üsulları, açıq şəkildə icazə verilmədiyi təqdirdə stabil işlərdə deaktivdir:
+Açıq icazə verilmədikcə müqavilə yerləşdirmə ssenariləri sabit testlərdə söndürülüb:
 
 ```bash
 cargo run -p izanami -- \
@@ -90,23 +92,25 @@ cargo run -p izanami -- \
   --allow-contract-deploy-in-stable
 ```
 
-Yuxarıdakı iş sahəsindən daxil edilmiş SORA Nexus defoltları istifadə etməli olduqda `--nexus` istifadə edin.
+Testdə mənbə kodunun iş sahəsinə daxil edilmiş SORA Nexus standart dəyərlərindən istifadə etmək üçün `--nexus` seçimini əlavə edin. Bu standart dəyərlər NPoS konsensusunu da seçir.
 
-## Qüsur Nəzarətləri {#fault-controls}
+Qovşaqların diaqnostika məlumatlarının nüsxəsini saxlamaq üçün `--diagnostic-dir <DIR>` seçimini ötürün. Test bitəndə Izanami klasteri silir.
 
-`--faulty` sıfırdan böyük olduqda, ən azı bir səhv ssenarisi aktiv olmalıdır. Səhv keçidləri standart olaraq aktivdir və boolean bayraqları `=false` ilə deaktiv edilə bilər.
+## Nasazlıqların idarə edilməsi {#fault-controls}
 
-|Qüsur| CLI bayraq                                   |Nəyi məşq etdirir|
+`--faulty` sıfırdan böyükdürsə, ən azı bir nasazlıq ssenarisi aktiv olmalıdır. Nasazlıq seçimləri standart olaraq aktivdir, məntiqi seçimləri isə `=false` ilə söndürmək olar. Izanami nasazlıqlar arasında 5 ilə 20 saniyə arasında gözləyir; bu aralığı `--fault-interval-min` və `--fault-interval-max` ilə dəyişin.
+
+| Nasazlıq | CLI seçimi | Nəyi sınayır |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
-|Qəzaya uğramaq və yenidən başlamaq| `--fault-enable-crash-restart`             |şəbəkə həmkar prosesi itkisi və bərpası|
-|Yaddaşı sil və yenidən başlad| `--fault-enable-wipe-storage`              |Yerli vəziyyətin itirilməsindən bərpa|
-|Yalnış əməliyyat spamı| `--fault-enable-spam-invalid-transactions` |Qəbul və rədd olunma yolları|
-|Şəbəkə gecikməsi| `--fault-enable-network-latency`           |Yavaş şayiə və gecikmiş razılıq mesajları|
-|Şəbəkə bölünməsi| `--fault-enable-network-partition`         |Müvəqqəti etibarlı əlaqə təcridi|
-| CPU stress| `--fault-enable-cpu-stress`                |Yerli təsdiq və planlaşdırma təzyiqi|
-|Diskin doymasını| `--fault-enable-disk-saturation`           |Yerli yaddaş təzyiqi|
+| Qəza və yenidən işə salma | `--fault-enable-crash-restart` | Qovşaq prosesinin itməsi və bərpası |
+| Yaddaşın silinməsi və yenidən işə salma | `--fault-enable-wipe-storage` | Çatışmayan lokal vəziyyətdən bərpa |
+| Etibarsız tranzaksiya axını | `--fault-enable-spam-invalid-transactions` | Qəbul və rədd yolları |
+| Şəbəkə gecikməsi | `--fault-enable-network-latency` | Qovşaqlar arasında yavaş mesaj yayılması |
+| Şəbəkənin parçalanması | `--fault-enable-network-partition` | Etibarlı qovşaqların müvəqqəti təcrid edilməsi |
+| CPU yükü | `--fault-enable-cpu-stress` | Lokal yoxlama və planlaşdırma yükü |
+| Diskin dolması | `--fault-enable-disk-saturation` | Lokal yaddaş yükü |
 
-Yalnız şəbəkə bölünməsi üçün işləmə:
+Yalnız şəbəkənin parçalanması ilə test üçün:
 
 ```bash
 cargo run -p izanami -- \
@@ -129,58 +133,65 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-`--fault-window-start` və `--fault-window-end`-dən istifadə edərək inyeksiya edilmiş nasazlıqdan əvvəl və sonra nəzarət olunan sabit vəziyyət dövrünü saxlayın. Bu, işə salma səs-küyünü səhvin təsirindən ayırmağı asanlaşdırır.
+Yaradılan nasazlıqdan əvvəl və sonra nəzarət altında sabit iş dövrünü saxlamaq üçün `--fault-window-start` və `--fault-window-end` istifadə edin. Bu, işə düşmə zamanı küyü nasazlığın təsirindən ayırmağı asanlaşdırır.
 
-## Ssenari Formaları {#scenario-shapes}
+## Ssenari formaları {#scenario-shapes}
 
-Yuxarı axın Izanami kataloqu ümumi blokçeyn kommunikasiya uğursuzluğu şəkillərini CLI profilləri ilə xəritələşdirir. Onları eyni bayraqlarla modelləşdirə bilərsiniz:
+Mənbə repozitoriyasındakı [Izanami ssenarilər kataloqu](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/izanami_communication_vulnerabilities.md) blokçeyn rabitəsinin geniş yayılmış nasazlıq növlərini CLI profilləri ilə uyğunlaşdırır. Onları eyni seçimlərlə modelləşdirə bilərsiniz:
 
-|Ssenari|Tipik forma|
+| Ssenari | Adi forması |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-|Hədəflənmiş yük| `--faulty 0`, yüksək `--tps`, bir təqdimatçı, yüksək `--max-inflight`|
-|Müvəqqəti uğursuzluq|Yalnız məhdud bir səhv pəncərəsi daxilində qəza/yenidən başlatmanı aktiv edin|
-|Dayanma və bərpa|Çöküş/yenidən başlatma ilə böyük bir səhv-tərəfli əhali istifadə edin|
-|Liderin təcrid olunması|Dəqiq olaraq yalnız şəbəkə-parçalanma xətası olan bir nasaz şəbəkə tərəfdaşından istifadə edin; Izanami Sumeragi lider telemetriyasını izləyir|
+| Məqsədli yük | `--faulty 0`, yüksək `--tps`, bir göndərən, yüksək `--max-inflight` |
+| Müvəqqəti nasazlıq | Qəza/yenidən işə salmanı yalnız məhdud nasazlıq aralığında aktivləşdirin |
+| Dayanma və bərpa | Qovşaq sayının icazə verdiyi ən böyük `--faulty` dəyərini qəza/yenidən işə salma ilə birlikdə tətbiq edin |
+| Liderin təcrid edilməsi | Yalnız şəbəkənin parçalanması nasazlığı ilə dəqiq bir nasaz qovşaqdan istifadə edin; Izanami Sumeragi liderinin telemetriyasını izləyir |
 
-Hər dəfə bir dəyişəni sabit saxlayın. Əgər şəbəkə tərəfdaşlarının sayını, iş yükü profilini, səhv pəncərəsini və TPS-ı eyni işləmədə dəyişdirsəniz, nəticəni şərh etmək çətin olur.
+Izanami şəbəkə paketlərini ata bilmir, ona görə də paket itkisi ssenarilərini yaratmır.
 
-## Nəyə baxmalı {#what-to-watch}
-
-Qaçış zamanı performansın yoxlanılması üçün istifadə olunan eyni siqnallara baxın:
-
-- hər işləyən şəbəkə həmkarında blok-hündürlüyü irəliləyişi
-- təqdim edilmiş, qəbul edilmiş, rədd edilmiş və vaxtı bitmiş əməliyyatlar
-- növbə dərinliyi, növbə doyumu və API son nöqtə geri təzyiqi
-- dəyişiklikləri, bərpa yollarını, əskik blokları və əskik kvorum sertifikatlarını gör
-- imzalanmış RS16 mövcudluq geriləməsi, gözləyən sessiyalar və gecikmiş konsensus trafiki
-- CPU, yaddaş, disk və şəbəkə doyma vəziyyəti şəbəkə həmkarlarını işlədən hostda
-
-Təsdiqləmə-latensiya analizi üçün əsas dövrün diaqnostika jurnallarını aktiv edin:
+Bütün dəsti icra etmək üçün mənbə kodundakı matris skriptindən istifadə edin:
 
 ```bash
-RUST_LOG=iroha_core::sumeragi::main_loop=debug \
-  cargo run -p izanami -- --allow-net --seed 42
+scripts/run_izanami_communication_vulnerability_matrix.sh --mode quick
 ```
 
-Hər blok `block validation timings` ilə birlikdə `stateless_ms`, `execution_ms` və `total_ms` göndərməlidir. Konsensus taymerlərini dəyişdirmədən əvvəl bu vaxtları p95 blok intervalları, görünüş dəyişikliyi sayğacları və növbə təzyiqi ilə müqayisə edin.
+Hər dəfə yalnız bir dəyişəni dəyişin. Eyni testdə qovşaqların sayını, iş yükü profilini, nasazlıq aralığını və TPS dəyərini birlikdə dəyişsəniz, nəticəni şərh etmək çətin olur.
+
+## Nəyi izləmək lazımdır {#what-to-watch}
+
+Test zamanı məhsuldarlığın yoxlanması üçün istifadə olunan eyni siqnalları izləyin:
+
+- işləyən hər qovşaqda blok hündürlüyünün artması
+- göndərilmiş, qəbul edilmiş, rədd edilmiş və vaxtı aşmış tranzaksiyalar
+- növbənin dərinliyi, növbənin dolması və son nöqtənin əks təzyiqi
+- raund dəyişiklikləri və vaxt aşımı səsləri
+- çatışmayan blokların və blok gövdələrinin sorğuları
+- qovşaqları işlədən serverdə CPU, yaddaş, disk və şəbəkənin yüklənməsi
+
+Loqun sonuncu `izanami::summary` sətri testin nəticəsini bildirir. Izanami-nin öz fəaliyyətini daha ətraflı görmək üçün `--log-filter` və ya `RUST_LOG` ilə loq səviyyəsini yüksəldin:
+
+```bash
+RUST_LOG=izanami=debug cargo run -p izanami -- --allow-net --seed 42
+```
+
+Vaxt ayarlarını dəyişməzdən əvvəl bloklar arasındakı intervalların p95 dəyərini `sumeragi_commit_latency_ms`, raund dəyişikliyi sayğacları və növbə yükü ilə müqayisə edin. [Məhsuldarlıq və metrikalar](./metrics.md#prometheus-signals) səhifəsinə baxın.
 
 ## Nəticələrin şərhi {#interpreting-results}
 
-Bir çalışmanı sağlam hesab edin, əgər seçilmiş bütün şəbəkə həmkarları blokları yekunlaşdırmağa davam edirlərsə, yığılıb qalan iş sonsuz böyümürsə və nasazlıqlar konfiqurasiya edilmiş pəncərə bitdikdən sonra yeni bərpa fəaliyyətinə səbəb olmursa.
+Seçilmiş bütün qovşaqlar blokları təsdiqləməyə davam etdikdə, yığılmış iş hədsiz artmadıqda və konfiqurasiya edilmiş aralıq bitdikdən sonra nasazlıqlar yeni bərpa fəaliyyətinə səbəb olmadıqda testi sağlam sayın.
 
-Bir qaçışı uğursuzluq hesab edin, əgər:
+Bu hallarda testi uğursuz sayın:
 
-- blokun irəliləməsi `--progress-timeout`-dən daha uzun müddət dayanır
-- şəbəkə həmkarlarının hündürlükləri fərqlənir və yenidən birləşmir
-- p95 gecikmə `--latency-p95-threshold`-i keçir
-- səhv pəncərəsi bağlandıqdan sonra növbələr qalan iş müddəti üçün artır
-- rədd edilmiş və ya vaxtı bitmiş əməliyyatlar seçilmiş iş yükü ilə izah edilmir
-- şəbəkə həmkarının yenidən başladılması, yaddaşın silinməsi və ya bölmənin bərpası əl ilə təmizləmə tələb edir
+- blokların irəliləməsi `--progress-timeout` dəyərindən uzun müddət dayanır
+- qovşaqların hündürlükləri bir-birindən ayrılır və yenidən eyniləşmir
+- p95 gecikməsi `--latency-p95-threshold` dəyərini aşır
+- nasazlıq aralığı bitdikdən sonra növbələr testin sonuna qədər böyüyür
+- rədd edilmiş və ya vaxtı aşmış tranzaksiyalar seçilmiş iş yükü ilə izah olunmur
+- qovşağın yenidən işə salınmasından, yaddaşın silinməsindən və ya şəbəkənin parçalanmasından sonra bərpa əl ilə təmizləmə tələb edir
 
-Uğursuzluqdan sonra eyni toxum ilə və bir az daha az səhv növü ilə təkrar işlədin. Bu, iş yükünü və vaxtlamanı təkrar istehsal edilə bilən saxlayarkən uğursuzluq səthini daraldır.
+Nasazlıqdan sonra testi eyni ilkin dəyərlə və bir nasazlıq növü az olmaqla yenidən işə salın. Bu, iş yükünü və vaxtı təkrar yaradıla bilən saxlayır və nasazlığın mümkün səbəblərini daraldır.
 
-## Əlaqəli Səhifələr {#related-pages}
+## Əlaqəli səhifələr {#related-pages}
 
-- [Performans və Ölçülər](./metrics.md)
-- [Sırf Metalda Iroha işlətmək](./running-iroha-on-bare-metal.md)
-- [Torii API son nöqtələr](../../reference/torii-endpoints.md)
+- [Məhsuldarlıq və metrikalar](./metrics.md)
+- [Iroha-nın birbaşa serverdə işə salınması](./running-iroha-on-bare-metal.md)
+- [Torii son nöqtələri](../../reference/torii-endpoints.md)

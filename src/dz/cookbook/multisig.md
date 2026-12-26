@@ -1,105 +1,76 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# ལྗིད་ཚད་མང་པོ། {#weighted-multisig}
 
-## གྲུབ་འབྲས་ {#outcome}
+# ལྗིད་ཚད་ཅན་གྱི་མིང་རྟགས་སྣ་མང་ {#weighted-multisig}
 
-Taira གུ་འཐུས་མི་གསུམ་གྱི་ལྗིད་ཚད་ཅན་གྱི་སྣ་མང་རྩིས་ཐོ་ཐོ་བཀོད་འབད་ཞིནམ་ལས་ མེ་ཊ་ཌེ་ཊ་བཀོད་རྒྱ་ཅིག་གྲོས་འཆར་བཀོད་ཞིནམ་ལས་ ལྗིད་ཚད་ལངམ་སྦེ་ ཆ་འཇོག་འབད་དེ་ སྣ་མང་རྩིས་ཐོ་གི་གནས་སྟངས་ལས་ ལག་ལེན་འཐབ་ནི་བདེན་དཔྱད་འབད།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+མི་ལེ་ཤ་གིས་གཅིག་ཁར་ཚད་འཛིན་འབད་མི་རྩིས་ཐོ་ཅིག་བཟོ། ཁྱོད་ཀྱིས་ས་གནས་ཡོངས་འབྲེལ་གུ་འཐུས་མི་གསུམ་ཡོད་པའི་ལྗིད་ཚད་ཅན་གྱི་མིང་རྟགས་སྣ་མང་རྩིས་ཐོ་ཅིག་ཐོ་བཀོད་འབད་ མེ་ཊ་ཌེ་ཊ་བསྒྱུར་ནིའི་གྲོས་འཆར་ཕུལ་ ཚོགས་གྲངས་ལང་པའི་ལྗིད་ཚད་ཀྱིས་ཆ་འཇོག་འབད་དེ་ མིང་རྟགས་སྣ་མང་རྩིས་ཐོའི་གནས་སྟངས་ནང་གྲུབ་འབྲས་ཞིབ་དཔྱད་འབད་ནི་ཨིན།
 
-- ཀ་ནོ་ནི་ཀ་གསུམ་ I105 ཡིག་ཚང་གི་མིང་། IDs ནང་ `SIGNER_A`, `SIGNER_B`, དང་ `SIGNER_C`.
-- མཚན་རྟགས་བཀོད་མི་ A དང་ C གི་དོན་ལུ་ མ་དངུལ་རྒྱབ་སྐྱོར་འབད་མི་ Taira རིམ་སྒྲིག་ཚུ་ གྲོས་འཆར་བཀོད་མི་དང་ ཆ་འཇོག་འབད་མི་ག་ར་གིས་ རང་སོའི་ཚོང་འབྲེལ་གྱི་དོན་ལུ་ ཏི་རུ་སྤྲོདཔ་ཨིན།
-- `taira.tx-metadata.json` ད་ལྟོའི་བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་ལན་ལས་བཟོ་བསྐྲུན་འབད་ཡོདཔ་ཨིན་ འདྲ་བཤུས་རྐྱབ་ཡོད་པའི་འཐུས་རྒྱུ་དངོས་ཨའི་ཌི་ལས་ནམ་ཡང་མེན།
-- Rust མགྲོན་སྡེ་ལས་འགུལ་དེ་ ཐོ་བཀོད་གྱི་རིམ་པ་གི་དོན་ལུ་ Iroha གཞི་རྟེན་བསྐྱར་བཅོས་དང་ Taira འདྲན་འདྲ་སྦེ་བཙུགས་ཡོདཔ་ཨིན། མ་འོངས་པའི་ གྲོས་འཆར་དང་ ཆ་འཇོག་གི་རིམ་པ་ཚུ་ནང་ CLI ལག་ལེན་འཐབ་ཨིན།
-- ད་ལྟོའི་བཀོལ་སྤྱོད་པའི་མལ་ཊི་སིག་ཁྱད་ཆོས་ལྕོགས་ཅན་བཟོ་ཡོདཔ། ཐོ་བཀོད་འདི་ སྔོན་སྒྲིག་ Iroha 3 མཉེན་ཆས་གཡོག་བཀོལ་དུས་ཚོད་ནང་ སྤྱིར་བཏང་རྩིས་ཐོ་ཚུ་ལུ་འཐོབ་ཚུགས། དེ་འབདཝ་ད་ Taira སྲིད་བྱུས་དང་འཐུས་འཛུལ་སྤྱོད་འདི་ད་ལྟོ་ཡང་འཇུག་སྤྱོད་འབདཝ་ཨིན། མི་མང་བཀྲམ་སྤེལ་གྱིས་ ངོས་ལེན་མ་འབད་བ་ཅིན་ ལོ་ཀཱལ་ནེཊི་ལག་ལེན་འཐབ།
+## སྔོན་དགོས {#prerequisites}
 
-```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
-```
+- [Iroha འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་བཟོ་མི་ `./localnet/client.toml` ཡོད་པའི་ས་གནས་ཡོངས་འབྲེལ་དང་ `iroha` དང་ `kagami` བཱའི་ན་རི་ཚུ།
+- `jq` དང་ `openssl`།
 
-## རིམ་པ་ཚུ་ {#steps}
-
-### 1. ཚད་གཞི་ཅན་གྱི་ སྲིད་བྱུས་བཙུགས་ནི་ {#_1-register-a-weighted-policy}
-
-མིང་རྟགས་འགོད་མི C གི་ ལྗིད་ཚད 2 ཨིནམ་ད་ A དང་ B རེ་ལུ་ ལྗིད་ཚད 1 རེ་ཡོད། དེ་འབདཝ་ལས་ མང་མོས་ཚད 3 གྱི་དོན་ལུ་ C དང་གཅིག་ཁར་ A ཡང་ན་ B གཉིས་ལས་གཅིག་དགོ། ཐོ་བཀོད མ་འབད་བའི་ཧེ་མ་ སྲིད་བྱུས་ཏག་ཏག་ དེ་ལས་ ཚད་ལྡན རྩིས་ཐོ བཏོན་ཞིནམ་ལས་ གནས་གོང་གཅིག་པ་དེ་ `MultisigRegister::with_account` ལུ་བྱིན།
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-CLI ཐབས་ལམ་ཚུ་གི་དོན་ལུ་ ཨེབ་གཏང་འབད་ཡོད་པའི་གོང་ཚད་བཞག་ནི།
+འཐུས་མི་རེ་ལུ་ཞབས་ཏོག་ལེན་མི་རེ་བཟོ། གྲོས་འཆར་ཕུལ་མི་ཡང་ན་ཆ་འཇོག་འབད་མི་འཐུས་མི་རེ་རེ་གིས་རང་སོའི་ཚོང་འབྲེལ་གྱི་འཐུས་སྤྲོདཔ་ལས་ A དང་ C ལུ་དངུལ་བཙུགས། སྤོ་སོར་འབདཝ་ད་རྩིས་ཐོ་རེ་རེ་ཡང་ཐོ་བཀོད་འབདཝ་ཨིན།
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
+```
+
+## རིམ་པ་ཚུ {#steps}
+
+### 1. ལྗིད་ཚད་ཅན་གྱི་སྲིད་བྱུས་ཅིག་ཐོ་བཀོད་འབད། {#_1-register-a-weighted-policy}
+
+སྲིད་བྱུས་ནང་འཐུས་མིའི་མི་མང་ལྡེ་མིག་ཚུ་དང་ རེ་རེའི་ལྗིད་ཚད་ ཚོགས་གྲངས་ཚུ་བཀོད་ཡོད། མིང་རྟགས་བཀོད་མི་ C གི་ལྗིད་ཚད་ 2 དང་ A དང་ B གི་ལྗིད་ཚད་ 1 རེ་ཨིན། དེ་འབདཝ་ལས་ཚོགས་གྲངས་ 3 ལང་ནི་ལུ་ C དང་གཅིག་ཁར་ A ཡང་ན་ B དགོ།
+
+```bash
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-བཙུགས་ཡོད་པའི་ Git commit ལུ་ CLI ཐོ་བཀོད་བརྡ་བཀོད་འདི་གིས་ མཉེན་ཆས་ལག་བསྟར་མཉེན་ཆས་གྱིས་ ལོག་མ་བཙུགས་པའི་ཧེ་མ་ གནས་སྐབས་ཀྱི་སོན་འདི་དཔར་བསྐྲུན་འབདཝ་ཨིན། ཚོད་འཛིན་འབད་མི་སྦེ་ སོན་དེ་ལོག་སྟེ་ལག་ལེན་མ་འཐབ། ཚད་འཛིན་སྒེར་གྱི་ལྡེ་མིག་མེདཔ་ཨིན་: མལ་ཊི་སིག་གནང་བ་གཙོ་འཛིན་འདི་ ཆ་འཇོག་འབད་ཡོད་པའི་གྲོས་འཆར་ཚུ་ལས་རྐྱངམ་ཅིག་འོངམ་ཨིན།
+རྩིས་ཐོའི་ ID དེ་སྲིད་བྱུས་ལས་བཏོནམ་ལས་ ལྡེ་མིག་དང་ལྗིད་ཚད་ ཚོགས་གྲངས་ཚུ་གཅིག་པ་ཨིན་པ་ཅིན་ཨ་རྟག་ར་རྩིས་ཐོ་གཅིག་པ་ཐོབ་ཨིན། ཚད་འཛིན་འབད་མིའི་སྒེར་གྱི་ལྡེ་མིག་མེད། མིང་རྟགས་སྣ་མང་གི་དབང་ཆ་དེ་ཆ་འཇོག་གྲུབ་མི་གྲོས་འཆར་ལས་རྐྱངམ་ཅིག་ཐོབ་ཨིན། རྩིས་ཐོ་མེད་མི་འཐུས་མི་ཚུ་ལུ་རྩིས་ཐོ་རེ་ཐོབ་ཨིན། `--transaction-ttl` གིས་གྲོས་འཆར་ཅིག་ལུ་ཆ་འཇོག་བསྡུ་ནིའི་དུས་ཡུན་ཚད་བཀག་འབདཝ་ཨིན། སྔོན་སྒྲིག་ཆུ་ཚོད་གཅིག་ཨིན།
 
-### 2. བཀའ་རྒྱ་གཅིག་མ་བཙུགས་པར་བཟོ་ {#_2-build-one-instruction-without-submitting-it}
+### 2. བཀོད་རྒྱ་གཅིག་བཟོ་སྟེ་མ་ཕུལ་བར་བཞག། {#_2-build-one-instruction-without-submitting-it}
 
-ཡོངས་ཁྱབ་ `-o` སོར་བསྒྱུར་འདི་གིས་ བཀོད་རྒྱ་ཨེ་རེ་ཅིག་ ཚད་ལྡན་ཐོན་འབྲས་ལུ་རིམ་སྒྲིག་འབདཝ་ཨིན། འདི་གིས་ ཚོང་འབྲེལ་ཅིག་ བཙུགས་མི་བཏུབ་ལས་ འཐུས་ག་ནི་ཡང་ ཟད་འགྲོ་མི་བཏངམ་ཨིན།
+ཡོངས་ཁྱབ་གདམ་ཁ་ `--emit-instructions` གིས་ཚད་ལྡན་ཕྱིར་འདོན་ལུ་བཀོད་རྒྱའི་གྲལ་རིམ་ཅིག་བཏོནམ་ཨིན། ཚོང་འབྲེལ་མི་ཕུལ་ནི་དེ་གིས་འཐུས་ག་ནི་ཡང་མི་གནས། གནས་གོང་དེ་ [ཚད་ལྡན་ JSON](/dz/blockchain/metadata.md#json-input-for-the-cli) འོང་དགོཔ་ལས་བརྡ་བཀོད་ཀྱིས་མཇུག་ལུ་གྲལ་ཐིག་བརྗེ་རྟགས་མི་གཏང་།
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -107,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### གྲོས་འདེབས་འདི་ ཨའི་སྦེ་བཙུགས་དགོ། {#_3-propose-as-signer-a}
+### 3. མིང་རྟགས་བཀོད་མི་ A སྦེ་གྲོས་འཆར་ཕུལ། {#_3-propose-as-signer-a}
 
-གྲོས་འཆར་བཙུགས་མི་གིས་ རང་བཞིན་གྱི་ལྗིད་ཚད་འཐོབ་དོ་ཡོདཔ་ཨིན། CLI གིས་ ཨེབ་གཏང་འབད་ཡོད་པའི་ བརྡ་བཀོད་གི་ཧེཤ་ཚུ་བཟུང་། ངོས་ལེན་འདི་ ཧེཤ་དེ་གུ་བཅའ་མར་གཏོགས་འོང་།
+གྲོས་འཆར་ཕུལ་མིའི་ལྗིད་ཚད་རང་བཞིན་གྱིས་བསྡོམས་ཁར་ཚུདཔ་ཨིན། ཐེངས་གཅིག་ལག་ལེན་གྱི་གནས་གོང་གིས་གྲོས་འཆར་འདི་ངོས་འཛིན་འབདཝ་ལས་ དེ་ཉར་བཞག་སྟེ་ལོག་འབད་རྩོལ་བསྐྱེད་དགོ་པ་ཅིན་གནས་གོང་དེ་ར་ལག་ལེན་འཐབ།
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-ད་ལྟོ་ཡང་ བསྒུག་སྡོད་ཡོད་པའི་གྲོས་འཆར་འདི་ གསལ་ཏོག་ཏོ་ ཚད་ལྡན་སེལ་འཐུ་འབད་མི་ཅིག་དང་གཅིག་ཁར་ ཐོ་བཀོད་འབད།
+ཆ་འཇོག་ནང་གནས་གོང་གཉིས་ཆ་ར་བཀོདཔ་ཨིན། `proposal_id` གིས་གྲོས་འཆར་གདམ་ཨིནམ་དང་ `instructions_hash` གིས་དེ་གི་ནང་དོན་ཏག་ཏག་ལུ་བསྡམས་གནས་གོང་བཟོཝ་ཨིན། JSON འཛིན་ཤོག་ནང་དེ་གཉིས་མ་ཚུདཔ་ལས་ནཱ་ལུ་ཡིག་ཐོག་ཕྱིར་འདོན་དགོ།
+
+ཆ་འཇོག་མ་འབད་བའི་ཧེ་མ་ བསྒུག་སྟེ་ཡོད་མི་གྲོས་འཆར་ཐོ་ནང་བཏོན་ཏེ་ནང་དོན་ཞིབ་དཔྱད་འབད།
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. ངོ་རྟགས་བཀོད་མི་སྦེ་ ཆ་འཇོག་འབད་ C {#_4-approve-as-signer-c}
+### 4. མིང་རྟགས་བཀོད་མི་ C སྦེ་ཆ་འཇོག་འབད། {#_4-approve-as-signer-c}
 
-A གི་ལྗིད་ཚད་ ༡ དང་ C གི་ལྗིད་ཚད་ ༢ འདི་ ཀོརམ་ ༣ ལུ་ལྷོད་དེ་ གྲོས་འཆར་བཀོད་རྒྱ་འདི་ མལ་ཊི་སིག་རྩིས་ཐོ་སྦེ་ ལག་ལེན་འཐབ་ཨིན།
+A གི་ལྗིད་ཚད་ 1 དང་ C གི་ལྗིད་ཚད་ 2 བསྡོམས་ད་ ཚོགས་གྲངས་ 3 ཚང་སྟེ་ གྲོས་འཆར་ཕུལ་མི་བཀོད་རྒྱ་དེ་མིང་རྟགས་སྣ་མང་རྩིས་ཐོའི་ཐོག་ལས་ལག་བསྟར་འབདཝ་ཨིན།
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust མཁན་པོ་གིས་ སྲིད་བྱུས་ལས་འབྱུང་འོང་མི་རྩིས་དང་ གོང་ལུ་ལག་ལེན་འཐབ་ཡོད་པའི་ཚེ་རིང་མཐའ་འཁོར་གྱི་བསླབ་བྱ་གཉིས་དང་གཅིག་ཁར་ འཕྲོ་མཐུད་འབད་ཚུགས་ནི།
+### 5. Rust ནང་ལས་ལཱ་དེ་ར་འབད་ནི {#_5-do-the-same-from-rust}
+
+ནཱ་ལུ་ `registrar` དང་ `signer_a_client` དེ་ལས་ `signer_c_client` ཚུ་ `iroha::blocking::Client` གི་གནས་གོང་ཨིནམ་དང་ `key_a` དང་ `key_b` དེ་ལས་ `key_c` ཚུ་འཐུས་མི་ཚུ་གི་ `PublicKey` གནས་གོང་ཨིན།
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+`nonce_bytes` དེ་ཀླད་ཀོར་མེན་པའི་གང་འབྱུང་ `[u8; 32]` ཅིག་ཨིན། སྲིད་བྱུས་དང་མ་མཐུན་མི་རྩིས་ཐོའི་ ID ཐོ་བཀོད་སྐབས་ངོས་ལེན་མི་འབད།
 
-བརྡ་འཕྲིན་གནས་སྟངས་ལྷག་སྟེ་ གྲོས་འཆར་འདི་ ད་ལས་ཕར་ བསྒུག་སྡོད་མེདཔ་སྦེ་ ངེས་གཏན་བཟོ།
+## བདེན་དཔྱད་འབད་ནི {#verify}
+
+གྲུབ་འབྲས་ཀྱི་གནས་སྟངས་ལྷག་སྟེ་གྲོས་འཆར་བསྒུག་སྟེ་མེདཔ་ངེས་གཏན་བཟོ།
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-མེ་ཊ་ཌེ་ཊ་གནས་གོང་འདི་ `"approved"` འོང་དགོཔ་ཨིན་ འཛིན་བཟུང་འབད་ཡོད་པའི་བཀོད་རྒྱ་ཧེཤ་འདི་ ད་ལས་ཕར་ བསྒུག་སྡོད་མི་སྦེ་མཐོང་དགོཔ་མ་ཚད་ བརྟག་ཞིབ་འབད་ཡོད་པའི་ཚད་འཛིན་པ་གིས་ ལྗིད་ཚད་ `1, 1, 2` འདི་ ཀོརམ་ `3` དང་ཅིག་ཁར་སྟོན་དགོཔ་ཨིན།
+མེ་ཊ་ཌེ་ཊ་གི་གནས་གོང་ `"approved"` འོང་དགོཔ་དང་ གྲོས་འཆར་ཐོ་ནང་མེདཔ་འོང་དགོ། ཞིབ་དཔྱད་འབད་མི་སྲིད་བྱུས་ནང་ཚད་གཞི་ `3` དང་ལྗིད་ཚད་བསྡོམས་ `4` སྟོན་དགོ།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-- `signatory is not part of multisig` ཟེར་མི་འདི་ གྲོས་འཆར་བཀོད་མི་ཡང་ན་ ཆ་འཇོག་འབད་མི་ མཁོ་མངགས་འབད་མི་འདི་ སྲིད་བྱུས་ནང་ ཐོ་བཀོད་འབད་ཡོད་པའི་ I105 IDs གཅིག་དང་ མཐུན་སྒྲིག་མེདཔ་ཨིན།
-- མཐའ་མཇུག་གི་ཆ་འཇོག་འདི་ མལ་ཊི་སིག་རྩིས་ཐོ་ལུ་ གྲོས་འཆར་བཀོད་ཡོད་པའི་བཀོད་རྒྱ་ཚུ་ ལག་ལེན་འཐབ་ནི་གི་གནང་བ་མེད་པའི་སྐབས་ བཀག་ཆ་འབད་ཚུགས། མཚན་རྟགས་བཀོད་མི་ངོ་རྐྱང་ཚུ་ལུ་རྐྱངམ་ཅིག་མེན་པར་ མལ་ཊི་སིག་རྩིས་ཐོ་ལུ་དབང་ཚད་བྱིན་ཞིནམ་ལས་ ལྷག་ལུས་མཚན་རྟགས་བཀོད་མི་ཅིག་གིས་ ལོག་སྟེ་འབད་རྩོལ་བསྐྱེད་བཅུག།
-- གྲོས་འཆར་མ་ལྷོད་པའི་སྐབས་ གྲོས་ཐག་བཅད་ཚར་ཡོདཔ་དང་ TTL གྱི་དུས་ཚོད་མཇུག་བསྡུ་ཡོདཔ་དང་ ཡང་ན་ འཁྲུན་ཆོད་གནགཔོ་ (བསྡུས་རྟགས/རྩིས་ཐོ སེལ་བྱེད) ལག་ལེན་འཐབ་ཡོད་པའི་དོན་དག་འབྱུང་ཚུགས། ད་རུང་ གྲོས་འདེབས་མ་འབད་བའི་ཧེ་མར་ ཤུལ་མའི་གནས་སྟངས་ལུ་ དྲི་དཔྱད་འབད་དགོ།
-- ཆ་འཇོག་འདྲ་བཤུས་ཚུ་གིས་ ལྗིད་ཚད་ཁ་སྐོང་མི་འབད། ཐོ་བཀོད་འབད་ཡོད་པའི་མིང་རྟགས་བཀོད་མི་རེ་རེ་གིས་ མང་ཤོས་རང་ ཚར་གཅིག་ དེ་གི་རིམ་སྒྲིག་འབད་ཡོད་པའི་ལྗིད་ཚད་འདི་ ཕན་འདེབས་འབདཝ་ཨིན།
-- ཚད་འཛིན་འབད་མི་འདི་ བཀག་ཆ་འབད་ཡོདཔ་ལས་ སྤྱིར་བཏང་གི་ཚོང་འབྲེལ་ལུ་ ཐད་ཀར་དུ་མིང་རྟགས་བཀོད་ནི། ཨ་རྟག་རང་ `MultisigPropose` དང་ `MultisigApprove` ལག་ལེན་འཐབ།
-- ཁྱོད་ཀྱིས་ CLI ཐོ་བཀོད་འབད་བའི་སྐབས་ལུ་ ཨེབ་གཏང་འབད་ཡོད་པའི་རྩིས་དེ་ མཐོང་མ་ཚུགསཔ་ཨིན་པ་ཅིན་ ཁྱོད་ཀྱིས་ གནས་སྐབས་ཀྱི་ས་བོན་འདི་འཛིན་བཟུང་འབད་ཡོདཔ་ཨིན། བཀའ་རྒྱ་བཀོད་མི་ སྲིད་བྱུས་ལས་ ཀ་ནོ་ནི་ཀིས་རྩིས་བཏོན་ཞིནམ་ལས་ གོང་ལུ་སྟོན་དོ་བཟུམ་སྦེ་གོང་གི་གོང་ཚད་དང་གཅིག་ཁར་ ཐོ་བཀོད་ཀྱི་ཚུགས།
+- `not qualified to propose multisig` ཡང་ན་ `not qualified to approve multisig` ཟེར་མི་འདི་ཞབས་ཏོག་ལེན་མིའི་ལྡེ་མིག་དེ་སྲིད་བྱུས་ནང་གི་འཐུས་མི་མེནམ་ཨིན།
+- `multisig occurrence already reserved` ཟེར་མི་འདི་ ཐེངས་གཅིག་ལག་ལེན་གྱི་གནས་གོང་འདི་ཡོད་པའི་གྲོས་འཆར་ཅིག་རྩིས་དེབ་གུ་ལྷོད་ཡོདཔ་ཨིན། ཐེངས་གཅིག་ལག་ལེན་གྱི་གནས་གོང་གསརཔ་གིས་གྲོས་འཆར་གཞན་ཅིག་མ་བཟོ་བའི་ཧེ་མ་དེ་འཚོལ།
+- མིང་རྟགས་སྣ་མང་རྩིས་ཐོ་ལུ་གྲོས་འཆར་ཕུལ་མི་བཀོད་རྒྱ་ཚུ་ལག་བསྟར་འབད་ནིའི་གནང་བ་མེད་པ་ཅིན་ ཆ་འཇོག་མཐའ་མམ་དེ་ངོས་ལེན་མི་འབད་འོང་། མིང་རྟགས་བཀོད་མི་རེ་རེ་ལུ་རྐྱངམ་ཅིག་མེན་པར་ མིང་རྟགས་སྣ་མང་རྩིས་ཐོ་ལུ་དབང་ཚད་སྤྲོད་དེ་ ལུས་མི་མིང་རྟགས་བཀོད་མི་ཅིག་ལུ་ལོག་འབད་རྩོལ་བསྐྱེད་བཅུག།
+- བསྒུག་སྟེ་ཡོད་མི་གྲོས་འཆར་མ་མཐོང་པ་ཅིན་ ཚོགས་གྲངས་ཧེ་མ་ལས་ལང་ཡོདཔ་ཡང་ན་ TTL དུས་ཡོལ་ཡོདཔ་ ཡང་ན་རྩིས་ཐོ་འཛོལ་ཏེ་གདམ་ཡོདཔ་འོང་སྲིད། གྲོས་འཆར་ལོག་མ་ཕུལ་བའི་ཧེ་མ་གྲུབ་འབྲས་ཀྱི་གནས་སྟངས་འདྲི་དཔྱད་འབད།
+- ཆ་འཇོག་བསྐྱར་ཟློས་འབད་རུང་ལྗིད་ཚད་མི་འཕར། ཐོ་བཀོད་གྲུབ་པའི་མིང་རྟགས་བཀོད་མི་རེ་རེ་ལུ་རིམ་སྒྲིག་འབད་མི་ལྗིད་ཚད་ མང་མཐའ་ཚར་གཅིག་རྐྱངམ་ཅིག་རྩིཝ་ཨིན།
+- གྲོས་འཆར་ཕྱིར་འཐེན་འབད་ནི་ལུ་དེ་གི་ ID དང་ཧེཤ་ དེ་ལས་ཐེངས་གཅིག་ལག་ལེན་གྱི་གནས་གོང་གསརཔ་ཅིག་དང་གཅིག་ཁར་ `ledger multisig cancel` གཡོག་བཀོལ། ཆ་མེད་གཏང་ནི་དེ་རང་གྲོས་འཆར་ཅིག་ཨིནམ་ལས་ཚོགས་གྲངས་གཅིག་པ་དགོ།
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
 
-- [མཉམ་འབྲེལ་འཕྲུལ་ཆས་མང་རབས་ཅིག་ ཕྲ་སྒྲིག་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs) ལུ་ བརྟག་དཔྱད་འབདཝ་ཨིན།
-- [ཨང་གྲངས་མང་རབས་ཀྱི་ བརྡ་དོན་རྣམ་གཞག་ཚུ་ ཕིན་ཌ་ Git commit ལུ་](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI མང་སྡེ་བརྡ་ལག་བསྟར་སྤྱོད་འབད་ཐབས། — གཏན་སྦྱར་ཡོད་པའི Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [ལས་སྣ་ཚུ་](/dz/blockchain/transactions.md)
-- [འཁྲུན་ཆོད་དང་ འགན་ཁུར་ཚུ་](./permissions-and-roles.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་མིང་རྟགས་སྣ་མང་གི་མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་མིང་རྟགས་སྣ་མང་གི་གནད་སྡུད་དཔེ་གཞི](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུ་ CLI ནང་མིང་རྟགས་སྣ་མང་ལག་བསྟར་འབད་ཐངས](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [ཚོང་འབྲེལ་ཚུ](/dz/blockchain/transactions.md)
+- [གནང་བ་དང་འགན་ཁུར](./permissions-and-roles.md)

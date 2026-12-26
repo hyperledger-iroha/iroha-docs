@@ -1,8 +1,6 @@
 # Troubleshooting Integration Issues
 
-This section offers troubleshooting tips for Iroha 3 integration. If the issue
-you are experiencing is not described here,
-contact us via [Telegram](https://t.me/hyperledgeriroha).
+[My transaction is stuck](./overview.md#transaction-stuck) · [My balance has not changed](./overview.md#balance-unchanged) · [The Taira faucet failed](./overview.md#faucet-failed)
 
 ## Client cannot connect
 
@@ -15,12 +13,28 @@ torii_url = "http://127.0.0.1:8080/"
 For CLI checks, pass the same file explicitly:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
 If the peer runs in Docker or Kubernetes, use the host or service address that
 is reachable from the client process. `127.0.0.1` inside a container is not
 the host machine.
+
+::: details Quick checks · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Use `/livez` only to decide whether the process answers. Use `/readyz` for
+traffic admission. It answers `Ready`, or `503` with one sentence that names the
+reason.
+
+:::
 
 For public Taira tests, start with an unsigned endpoint probe:
 
@@ -36,24 +50,23 @@ If these commands fail with `502`, TLS, DNS, or timeout errors, fix network
 reachability or wait for the public testnet endpoint before debugging account
 keys or transaction payloads.
 
+**Verify**
+
+Run these checks from the app host. Correct the URL, wait for `Ready` and repeat the SDK read.
+
 ## Transactions are rejected
 
 Most transaction failures are caused by identity or authorization mismatch:
 
-- the account public key in the client config does not match the private key
-  used for signing
+- the client uses the `chain` or `network_id` of another network, for example after
+  you generated a new localnet
 - the account is not registered in genesis or by a prior transaction
-- the account lacks the permission token or role required by the runtime
-  validator
+- the account lacks the permission token or role that the executor requires
+- the account cannot pay the transaction fee
 - a domain ID is missing its dataspace qualification, such as
   `domain.dataspace`
 
-Use `--output-format text` while debugging CLI commands so errors are easier
-to read:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
-```
+[Transactions are rejected](./overview.md#transaction-rejected)
 
 ## Queries return empty results
 
@@ -67,8 +80,10 @@ Empty query results do not always mean the query failed. Check:
 For domain checks, start with the broadest query:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
+
+[My balance has not changed](./overview.md#balance-unchanged)
 
 ## Event or block streams stop early
 
@@ -77,8 +92,14 @@ peer is still running, then test with a timeout:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
+
+`--timeout` ends the whole subscription after that time, even when events are
+still arriving. `ledger blocks` needs an account with the `CanReadAllLedgerData`
+permission. The generated localnet client has it.
+
+[Event or block streams stop early](./overview.md#event-stream)
 
 For HTTP integrations, compare your endpoint paths with the current
 [Torii endpoint reference](/reference/torii-endpoints.md).

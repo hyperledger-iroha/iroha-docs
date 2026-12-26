@@ -1,45 +1,53 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Шынайы дүниедегі активтер {#real-world-assets}
+# Нақты әлем активтері {#real-world-assets}
 
-Нақты әлемдік активтер (RWAs) меншік немесе бақылау деректері блокчейнде қадағаланатын оф-чейн активтерін модельдейді. Iroha ішінде, RWA тіркелген блокчейн тізілімдерінің блогы болып табылады, оған жасалған идентификатор, иелердің есепшоты, мөлшер, бизнес метадеректері, шығу тарихы және міндетті емес өмірлік кезеңді бақылау элементтері кіреді.
+Нақты әлем активтері (RWA) иелігі немесе бақылауы тізбекте қадағаланатын, блокчейннен тыс активтерді модельдейді. Iroha жүйесінде RWA — жасалған идентификаторы, иесінің аккаунты, мөлшері, бизнес метадеректері, шығу тегі және міндетті емес өмірлік цикл бақылау параметрлері бар, тіркелген тізілім лоты.
 
-RWAs сандық актив балансынан ерекшеленеді:
+::: warning
 
-- сандық актив - есепшотта сақталатын айырбасталатын қалдық
-- «NFT» — бір ғана иесі бар бірегей тізбек жазбасы
-- RWA — бұл бизнестік метадеректерді, мөлшерін, ұстауларды, тоқтатуларды, шығару күйін, өндірушілікті және бақылаушы саясатын тасымалдауға болатын лот
+Әдепкі орындаушы модуль әрбір RWA нұсқауын, соның ішінде генезис блогында да, қабылдамайды. Ондай модульді пайдаланатын желіде RWA деректерін оқи аласыз, бірақ ешкім лот тіркей алмайтындықтан, сұраулар ештеңе қайтармайды. RWA пайдалану үшін желі `RwaInstructionBox` нұсқауларына жол беретін [орындаушы модульді](/kk/blockchain/permissions.md#runtime-validators) орнатуы тиіс. Беттің қалған бөлігінде нұсқаулардың осындай желіде не істейтіні сипатталады.
 
-Блокчейн тізілімі тек баламалы баланс емес, нақты офф-чейн лотты көрсету қажет болса, RWAs қолданыңыз.
+:::
 
-## RWA Лот {#rwa-lot}
+Блокчейннен тыс активті әдепкі орындаушы модулі бар желіде көрсету үшін бөлінетін мөлшерге [сандық активті](/kk/blockchain/assets.md), жеке затқа [NFT токенін](/kk/blockchain/nfts.md) немесе қарызға [облигацияны](/kk/blockchain/financial-instruments.md#bonds) пайдаланыңыз.
 
-Бір RWA партия құрамында бар:
+RWA сандық актив баланстарынан ерекшеленеді:
 
-- `id`: жасалған бірегей протокол-стандарт RWA идентификаторы, `<hash>$<domain>` ретінде көрсетіледі
-- `owned_by`: осы учаскені қазіргі уақытта иемденіп отырған есептік жазба
-- `quantity`: партиямен көрсетілген өтпей қалған мөлшер
-- `spec`: мөлшер көрсеткіші, мысалы, ондық шкала
-- `primary_reference`: негізгі офф-чейн протоколының нәтиже жазбасы, сертификат, шот-фактура немесе тіркеу сілтемесі
-- `status`: міндетті емес бизнес жағдайы мәтіні
-- `metadata`: бизнестік контекст және индекстеу үшін қолданылатын ықшам JSON өрістер
-- `parents`: осы партияны алу үшін қолданылған бастапқы партиялар
-- `controls`: контроллер есепшоттары, контроллер рөлдері және қосылған контроллер операциялары
-- `is_frozen` және `held_quantity`: бағдарламалық қамтамасыздандыру орындау ортасы арқылы қолданылатын өмірлік цикл күйі
+- сандық актив — аккаунт ұстайтын өзара алмастырылатын баланс
+- NFT — бір иесі бар, тізбектегі бірегей жазба
+- RWA — бизнес метадеректерін, мөлшерді, уақытша ұстап қалуларды, мұздатуларды, өтеу күйін, шығу тегін және контроллер саясатын қамти алатын лот
 
-Тізбектегі деректер пакетін ықшам ұстаңыз. Үлкен құқықтық құжаттарды, тексеру есептерін және аудит жинақтарын WSV сыртында сақтаңыз, содан кейін криптографиялық дайджест мәнін, URI, SoraFS жолын немесе техникалық манифест сілтемесін RWA метадеректеріне орналастырыңыз.
+Тізілімде өзара алмастырылатын баланс қана емес, блокчейннен тыс нақты лот көрсетілуі керек болғанда RWA пайдаланыңыз.
 
-## Көрсеткіштер {#identifiers}
+## RWA лоты {#rwa-lot}
 
-`RegisterRwa` сұрау салатын клиент таңдаған `id` қабылдамайды, және ол `owner` өрісін қабылдамайды. Транзакцияны уәкілетті субъект бастапқы `owned_by` есепшотқа айналады, ал бағдарламалық қамтамасыз етуді орындау ортасы мақсатты доменде `RwaId` жасайды.
+RWA лоты мыналарды қамтиды:
 
-RWA идентификаторының мәтіндік түрі келесідей:
+- `id`: жасалған канондық RWA идентификаторы, `<hash>$<domain>` түрінде көрсетіледі
+- `owned_by`: лоттың ағымдағы иесі болып табылатын аккаунт
+- `quantity`: лот білдіретін, қазір айналымда қалған мөлшер
+- `spec`: ондық таңбалар саны сияқты мөлшер сипаттамасы
+- `primary_reference`: блокчейннен тыс негізгі түбіртекке, сертификатқа, шот-фактураға немесе тізбеге сілтеме
+- `status`: бизнес мәртебесінің міндетті емес мәтіні
+- `metadata`: бизнес контексті мен индекстеуге пайдаланылатын ықшам JSON өрістері
+- `parents`: осы лот алынған бастапқы лоттар
+- `controls`: контроллер аккаунттар, контроллер рөлдер және қосылған контроллер операциялары
+- `is_frozen` және `held_quantity`: орындау ортасы сақталуын қамтамасыз ететін өмірлік цикл күйі
+
+Тізбектегі мазмұнды ықшам ұстаңыз. Үлкен заң құжаттарын, тексеру есептерін және аудит бумаларын WSV құрылымынан тыс сақтап, RWA метадеректеріне дайджест, URI, SoraFS жолын немесе манифест сілтемесін жазыңыз.
+
+## Идентификаторлар {#identifiers}
+
+`RegisterRwa` шақырушы таңдаған `id` мәнін де, `owner` өрісін де қабылдамайды. Транзакцияның уәкілетті аккаунты бастапқы `owned_by` аккаунтына айналады, ал орындау ортасы нысаналы доменде `RwaId` мәнін жасайды.
+
+RWA ID-інің мәтін түрі:
 
 ```text
 <generated-hash>$<domain>
@@ -51,39 +59,41 @@ RWA идентификаторының мәтіндік түрі келесід�
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-Қосымшалар өздерінің бизнес идентификаторын `primary_reference` немесе `metadata` ішінде сақтау керек, содан кейін `RwaEvent::Created`, `FindRwas`, `/v1/rwas` ішінен немесе транзакция аяқталғаннан кейін орнатылған шолу жолынан жасалған `RwaId`-ні анықтауы қажет.
+Қолданбалар өз бизнес идентификаторын `primary_reference` немесе `metadata` ішінде сақтап, транзакция бекітілгеннен кейін жасалған `RwaId` мәнін `RwaEvent::Created`, `FindRwas`, `/v1/rwas` немесе блокчейн шолғышының маршруттары арқылы табуы керек.
 
 ## Өмірлік цикл {#lifecycle}
 
-Жиі кездесетін RWA жұмыс процестері мыналарды қамтиды:
+Жиі кездесетін RWA жұмыс процестері:
 
-|Операция|Іске асырылған мінез-құлық|
+| Операция | Әрекеті |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `RegisterRwa`                              |Доменде жасалған-ID партиясын жасаңыз; транзакцияны уәкілетті субъект `owned_by` болады.|
-| `TransferRwa`                              |Соманы басқа есепшотқа аудару. Толық аударым `owned_by` мәнін өзгерте алады. Бөлшектеп аудару жеке ұрпақ лотын жасалған ID-мен жасайды.|
-| `HoldRwa`                                  |Резервтік мөлшер. Конфигурацияланған контроллер мен `hold_enabled` қажет.|
-| `ReleaseRwa`                               |Ұсталған мөлшерді жою. Конфигурацияланған контроллер және `hold_enabled` қажет.|
-| `FreezeRwa`                                |Қарапайым иесінің операцияларын блоктау. Орнатылған контроллерді және `freeze_enabled` қажет етеді.|
-| `UnfreezeRwa`                              |Қарапайым иесінің операцияларын қайта қосу. Конфигурацияланған контроллер және `freeze_enabled` қажет.|
-| `RedeemRwa`                                |Санын айналымнан тұрақты түрде шығару. Иесі немесе бақылаушы оны `redeem_enabled` шын болған кезде бере алады.|
-| `MergeRwas`                                |Домені мен спецификациясы бірдей ата-ана партиялардан алынған сандық көрсеткіштерді жасалған бала партиясына біріктіру.|
-| `ForceTransferRwa`                         |Саны контроллер ағысы арқылы жылжытыңыз. Бұл бапталған контроллерді және `force_transfer_enabled` қажет етеді.|
-| `SetRwaControls`                           |Желілік бақылау саясатын ауыстырыңыз. Иесі немесе бақылаушысын талап етеді.|
-| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |Лоттың метадеректерін жаңарту. Бұл иесін немесе бақылаушыны қажет етеді; мұздақталған лоттарға бақылаушы қажет.|
+| `RegisterRwa` | Доменде ID-і автоматты түрде жасалатын лот жасайды; транзакцияның уәкілетті аккаунты `owned_by` болады. |
+| `TransferRwa` | Мөлшерді басқа аккаунтқа жылжытады. Толық аударым `owned_by` мәнін өзгерте алады. Ішінара аударым жасалған ID-і бар бөлек туынды лот жасайды. |
+| `HoldRwa` | Мөлшерді резервке қояды. Конфигурацияланған контроллер және `hold_enabled` қажет. |
+| `ReleaseRwa` | Ұсталып қалған мөлшерді босатады. Конфигурацияланған контроллер және `hold_enabled` қажет. |
+| `FreezeRwa` | Иенің кәдімгі операцияларын бұғаттайды. Конфигурацияланған контроллер және `freeze_enabled` қажет. |
+| `UnfreezeRwa` | Иенің кәдімгі операцияларын қайта қосады. Конфигурацияланған контроллер және `freeze_enabled` қажет. |
+| `RedeemRwa` | Мөлшерді айналымнан біржола шегереді. `redeem_enabled` мәні true болғанда оны ие немесе контроллер жібере алады. |
+| `MergeRwas` | Домені мен сипаттамасы бірдей бастапқы лоттардың мөлшерлерін жасалатын туынды лотқа біріктіреді. Туынды лотта бақылау параметрлері болмайды. |
+| `ForceTransferRwa` | Мөлшерді контроллер процесі арқылы жылжытады. Конфигурацияланған контроллер және `force_transfer_enabled` қажет. |
+| `SetRwaControls` | Лоттың бақылау саясатын алмастырады. Ие немесе контроллер қажет. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Лот метадеректерін жаңартады. Ие немесе контроллер қажет; мұздатылған лоттарға контроллер қажет. |
 
-Ағымдағы кодта `UnregisterRwa` нұсқаулығы жоқ. Өкілдік сан жеткізілгенде, пайдаланылғанда, есептелгенде немесе айналымнан өзгеше жолмен алынғанда `RedeemRwa` көмегімен off-chain лотты қызметтен шығарыңыз.
+Ұсталып қалған мөлшерді аударуға, біріктіруге, өтеуге немесе мәжбүрлі түрде аударуға болмайды. Лот мұздатылған кезде оны тек контроллер ғана аудара, біріктіре немесе өтей алады.
 
-## Мета деректер және Бақылаулар {#metadata-and-controls}
+`UnregisterRwa` нұсқауы жоқ. Білдірілген мөлшер жеткізілгенде, тұтынылғанда, ол бойынша есеп айырысылғанда немесе ол басқаша айналымнан шығарылғанда, блокчейннен тыс лотты `RedeemRwa` арқылы есептен шығарыңыз.
 
-Қолданбалардың партияны анықтауға және тексеруге көмектесетін қысқаша фактілер үшін метадеректерді пайдаланыңыз:
+## Метадеректер және бақылау құралдары {#metadata-and-controls}
 
-- активтер класы, шығарушы, сақтаушы немесе тіркеуші сілтемесі
-- қойма, тіркелім, ISIN, шот-фактура немесе куәлік идентификаторлары
-- құжаттар мен заңды құжаттар үшін контент криптографиялық хэштері
-- SoraFS ірі дәлел жинақтары үшін жолдар немесе техникалық манифест сілтемелері
-- чейннен тыс қызметтер қолданатын жетілу, юрисдикция немесе сәйкестік тегтері
+Метадеректерді қолданбаларға лотты анықтауға және тексеруге көмектесетін ықшам фактілер үшін пайдаланыңыз:
 
-Іске асырылған `RwaControlPolicy` мындағы өрістерге ие:
+- актив класы, эмитент, кастодиан немесе тізбеге сілтеме
+- қойма, сейф, ISIN, шот-фактура немесе сертификат идентификаторлары
+- аттестациялар мен заң құжаттарының мазмұн хэштері
+- дәлелдердің үлкенірек бумаларына арналған SoraFS жолдары немесе манифест сілтемелері
+- блокчейннен тыс қызметтер пайдаланатын өтеу мерзімі, юрисдикция немесе талаптарға сәйкестік тегтері
+
+`RwaControlPolicy` мына өрістерден тұрады:
 
 ```json
 {
@@ -96,45 +106,67 @@ RWA идентификаторының мәтіндік түрі келесід�
 }
 ```
 
-Басқарушы есептік жазбалар мен рөлдер тек сәйкес екілік белгілермен қосылған операцияларды орындай алады. Ағымдағы басқару деректер пакеті басқарушының жеке мәліметтері мен операция белгілерін қамтиды. Ауыстыруға рұқсат етілген тізімдер мен кірістірілген `transfers` ережелері бұл деректер пакетінің сыртында болады.
+Контроллер аккаунттар мен рөлдер тек тиісті логикалық жалаушалар қосқан операцияларды ғана орындай алады. Саясатта аударымға рұқсат етілгендер тізімі жоқ.
 
-## Сұраулар, Оқиғалар және APIs {#queries-events-and-apis}
+## Сұраулар, оқиғалар және API {#queries-events-and-apis}
 
-Пайдалану [`FindRwas`](/kk/reference/queries.md#assets-nfts-and-rwas) тіркелгенін тізімдеу RWA көп. Тірі жаңартуларды қажет ететін қолданбалар жазыла алады [`Rwa` деректер оқиғалары](/kk/blockchain/filters.md#data-event-filters) жасалған, иесі өзгерген, бөлінген, біріктірілген, айырбасталған, мұздатылған, мұздан босатылған, ұсталды, шығарылды, күшпен берілді, бақылаулар өзгерді және метадеректер оқиғалары.
+Тіркелген RWA лоттарының тізімін алу үшін [`FindRwas`](/kk/reference/queries.md#assets-nfts-and-rwas) пайдаланыңыз. Нақты уақыттағы жаңартулар қажет қолданбалар [`Rwa` деректер оқиғаларына](/kk/blockchain/filters.md#data-event-filters) жазыла алады; олар лоттың жасалуын, иесінің өзгеруін, бөлінуін, біріктірілуін, өтелуін, мұздатылуын, мұздатудың алынуын, ұсталып қалуын, босатылуын, мәжбүрлі түрде аударылуын, бақылау параметрлерінің және метадеректерінің өзгеруін хабарлайды.
 
-Torii тізбек-мемлекет бағыттарын ашады, мысалы `/v1/rwas` және `/v1/rwas/query`, сонымен қатар шолушы маршруттары сияқты `/v1/explorer/rwas` және `/v1/explorer/rwas/{rwa_id}` сол маршрут отбасы қосылғанда. Жасалған клиенттер тікелей нұсқаны таңдауы керек [`/openapi.json`](/kk/reference/torii-endpoints.md#common-endpoints) торап көрсеткен нақты жауап пішімі үшін құжат.
+Torii `/v1/rwas` және `/v1/rwas/query` сияқты тізбек күйінің маршруттарын, сондай-ақ сол маршруттар тобы қосулы болғанда `/v1/explorer/rwas` және `/v1/explorer/rwas/{rwa_id}` сияқты блокчейн шолғышының маршруттарын ұсынады. Түйін қайтаратын жауаптың дәл құрылымын білу үшін жасалған клиенттер жұмыс істеп тұрған түйіннің [`/openapi.json`](/kk/reference/torii-endpoints.md#common-endpoints) құжатын пайдаланғаны дұрыс.
 
-### Осы жұмыс ағынын Taira бойынша іске қосыңыз {#try-it-on-taira}
+### Taira желісінде сынап көру {#try-it-on-taira}
 
-Қоғамдық Taira қазір тіркелген RWA учаскелерге ие екенін тексеріңіз:
+Жалпыға ашық Taira желісінде қазір тіркелген RWA лоттары бар-жоғын тексеріңіз:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-Тірі Taira OpenAPI құжаты арқылы ашылған RWA бағыттарын тізіңіз:
+Жұмыс істеп тұрған Taira OpenAPI құжаты ұсынатын RWA маршруттарының тізімін шығарыңыз:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Қазіргі уақытта ешқандай ашық лот тіркелмеген кезде бос `items` шығыс күтіледі. Тіркеу, аудару, ұстау, тоқтату және өтеу - қол қойылған операциялар болып табылады.
+Желіде лоттар болмаса, `items` нәтижесінің бос болуы — қалыпты жағдай. Тіркеу, аудару, ұстап қалу, мұздату және өтеу — қол қойылатын транзакциялар.
 
-## Оны байқап көр {#try-it}
+## Сынап көру {#try-it}
 
-Төмендегі мысалдар [Ортақ баптау](/kk/guide/tutorials/python.md#shared-setup) сайтынан алынған Python SDK беттерін қолданады. Транзакция жібермес бұрын өз желіңізден алынған есептік жазбаның идентификаторларын, жеке кілттерді және жасалған лот идентификаторларын ауыстырыңыз.
+Төмендегі мысалдар [Ортақ баптау](/kk/guide/tutorials/python.md#shared-setup) бөліміндегі Python SDK интерфейстерін пайдаланады. Транзакцияны жібермес бұрын аккаунт ID-лерін, жеке кілттерді және жасалған лот ID-лерін өз желіңіздің мәндерімен алмастырыңыз. Тізілімді өзгертетін мысалдар тек орындаушы модулі RWA нұсқауларына жол беретін желіде жұмыс істейді.
 
-### RWA API маршруттарын зерттеңіз {#discover-rwa-api-routes}
+Оларда екі ортақ көмекші бар. `NETWORK_ID` мен `CHAIN_DISCRIMINANT` желіңізді анықтайды, ал `authority_fee_payment` комиссияны қол қоятын аккаунтқа төлетеді:
 
-Бұл тек оқу үшін мысалда жұмыс істеп тұрған Torii торапқа қай қолданбаға арналған RWA бағыттардың қосулы екенін сұрайды:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API маршруттарын табу {#discover-rwa-api-routes}
+
+Бұл тек оқу мысалы жұмыс істеп тұрған Torii түйінінен қолданбаларға арналған қай RWA маршруттары қосулы екенін сұрайды:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Егер тізім бос болса, түйін әлі де басқа Torii APIs арқылы RWA нұсқауларын және сұрауларын қолдауы мүмкін, бірақ ол қосымша JSON маршрут отбасын көрсетпейді.
+Тізім бос болса, түйін RWA нұсқаулары мен сұрауларын басқа Torii API арқылы бәрібір қолдауы мүмкін, бірақ міндетті емес JSON маршруттар тобын ұсынбайды.
 
-### Қойма хаттамасының нәтижесін тіркеу {#register-a-warehouse-receipt}
+### Қойма қолхатын тіркеу {#register-a-warehouse-receipt}
 
 Бір іскерлік әрекет бір қол қойылған транзакцияға айналуы тиіс болса, жоба-нұсқаны пайдаланыңыз. Іскерлік түбіртек нөмірі `primary_reference` өрісіне жазылады; тізілім идентификаторы транзакция бекітілгеннен кейін жасалады.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Транзакция аяқталғаннан кейін, жасалған RWA идентификаторларын тізімдеңіз. Тізбек күйінің маршруттары бір протокол стандартының идентификаторларын көрсетеді; егер сізге идентификаторды `primary_reference` немесе метадеректерге қайтару қажет болса, оқиғалар немесе шолушының деталь маршруттарын қолданыңыз:
+Транзакция бекітілгеннен кейін жасалған RWA ID-ін табу үшін аккаунтқа тиесілі лоттардың тізімін шығарыңыз:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Explorer қосылған түйіндер сондай-ақ байырақ проекцияларды қайтара алады:
+Блокчейн шолғышының маршруттары қосылған түйіндер бизнес сілтеме нөмірін де қайтара алады:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Уақытша Болжаммен Аудару {#transfer-with-a-temporary-hold}
+### Уақытша ұстап қалумен аудару {#transfer-with-a-temporary-hold}
 
-Тізбектен қайтарылған RWA идентификаторын пайдаланыңыз. Бұл мысалда `alice` иесі болып табылады және `hold_enabled` арқылы бақылаушы ретінде де орнатылған деп есептеледі.
+Тізбек қайтарған, жасалған RWA ID-ін пайдаланыңыз. Бұл мысал `alice` ие болып табылады және `hold_enabled` қосулы контроллер ретінде де конфигурацияланған деп есептейді.
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Өтпелі тізбек процесі сәтті аяқталғаннан кейін `ReleaseRwa` жіберіңіз:
+Блокчейннен тыс процесс сәтті аяқталғаннан кейін `ReleaseRwa` жіберіңіз:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Бақылау құралдарын және аудит метадеректерін қосу {#add-controls-and-audit-metadata}
 
-Басқару элементтері мен метадеректер бөлек. Басқару элементтерін контроллер саясаты үшін, ал метадеректерді қосымшалар немесе аудит жүргізушілер көрсетуі қажет факттер үшін пайдаланыңыз:
+Бақылау параметрлері мен метадеректер бөлек. Бақылау параметрлерін контроллер саясаты үшін, ал метадеректерді қолданбалар немесе аудиторлар көрсетуі керек фактілер үшін пайдаланыңыз:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Санысын өтеу немесе қызметтен шығару {#redeem-or-retire-quantity}
+### Мөлшерді өтеу немесе айналымнан шығару {#redeem-or-retire-quantity}
 
-`RedeemRwa` өндіруші көрсетілген офф-чейн активі жеткізілген, пайдаланылған, тоқтатылған немесе айналымнан басқа түрде шығарылғаннан кейін жіберілуі керек. Бұл ұсынылған санды белгілі бір лоттан тұрақты түрде азайтады. Лотта `redeem_enabled` болуы қажет. Криптографиялық қол қойушы иесі немесе бақылаушы болуы керек.
+Білдірілген блокчейннен тыс актив жеткізілгеннен, тұтынылғаннан, айналымнан шығарылғаннан немесе басқаша алып тасталғаннан кейін `RedeemRwa` жіберіңіз. Бұл жіберілген мөлшерді лоттан біржола шегереді. Лотта `redeem_enabled` қосулы болуы тиіс. Қол қоюшы ие немесе контроллер болуы тиіс.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Сәйкестік тексеру кезінде тоқтату {#freeze-during-compliance-review}
+### Сәйкестікті тексеру кезінде мұздату {#freeze-during-compliance-review}
 
-Кәдімгі иесінің операцияларын блоктау қажет болғанда офф-чейн шолуын `FreezeRwa` жіберіңіз. Криптографиялық қолтаңба қоюшы контроллер болуы керек. Лотта `freeze_enabled` болуы қажет.
+Блокчейннен тыс тексеру иенің кәдімгі операцияларын бұғаттауы керек болғанда `FreezeRwa` жіберіңіз. Қол қоюшы контроллер болуы тиіс. Лотта `freeze_enabled` қосулы болуы тиіс.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Шолу сәтті өткеннен кейін `UnfreezeRwa`-ты жіберіңіз:
+Тексеру сәтті өткеннен кейін `UnfreezeRwa` жіберіңіз:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Шот-фактура бойынша қарыз {#invoice-receivable}
+### Шот-фактура бойынша дебиторлық берешек {#invoice-receivable}
 
-Шот-фактураны RWA лот ретінде көрсету үшін шот-фактура нөмірін `primary_reference` және метадеректерде сақтау қажет. Тіркелгеннен кейін, аудару және есептен шығару үшін жасалған идентификаторды пайдаланыңыз.
+Шот-фактураны RWA лоты ретінде көрсету үшін оның нөмірін `primary_reference` өрісінде және метадеректерде сақтаңыз. Тіркелгеннен кейін жасалған ID-ді аудару мен өтеу үшін пайдаланыңыз.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,8 +362,7 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 Дебиторлық берешек қаржыландырылғанда немесе төленгенде, жасалған шот-фактура лотының ID-сін пайдаланыңыз:
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Арнайы шынайы емес қаржылық мәміле есеп айырысуынан кейін көрсетілген соманы өтеу:
+Блокчейннен тыс есеп айырысудан кейін білдірілген соманы өтеңіз:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### Көміртек несиесін шығару {#carbon-credit-retirement}
+### Көміртегі кредитін айналымнан шығару {#carbon-credit-retirement}
 
-Талап етілген көміртегі несиелерін айналымнан алу үшін `RedeemRwa`-ті жіберіңіз. Метадеректерде тізімнен тыс сертификатты немесе тіркеу дәлелін сақтаңыз:
+Пайдаланылған көміртегі кредиттерін айналымнан шығару үшін `RedeemRwa` жіберіңіз. Блокчейннен тыс сертификатты немесе тізбе дәлелдемесін метадеректерде сақтаңыз:
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Екі партияны біріктіру {#merge-two-lots}
+### Екі лотты біріктіру {#merge-two-lots}
 
-Екі офф-чейн позиция біріктірілгенде лоттарды біріктіріңіз. Ата-аналар бір доменде болуы керек және бірдей санының спецификациясын қолдануы қажет. Бағдарламалық қамтамасыз ету орындау ортасы баланы лот идентификаторын жасайды.
+Блокчейннен тыс екі позиция біріктірілгенде лоттарды біріктіріңіз. Бастапқы лоттар бір доменде болуы және бірдей мөлшер сипаттамасын пайдалануы тиіс. Туынды лоттың ID-ін орындау ортасы жасайды.
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Толық Python транзакция мысалы үшін, [Шынайы дүниедегі активтер](/kk/guide/tutorials/python.md#real-world-assets) қараңыз.
+Python транзакциясының толық мысалын [Нақты әлем активтері](/kk/guide/tutorials/python.md#real-world-assets) бөлімінен қараңыз.
 
 ## Қатысты құжаттар {#related-docs}
 
 - [Активтер](/kk/blockchain/assets.md)
 - [Метадеректер](/kk/blockchain/metadata.md)
-- [Iroha Нұсқаулық операциялары](/kk/blockchain/instructions.md)
+- [Iroha арнайы нұсқаулары](/kk/blockchain/instructions.md)
 - [Сұраулар](/kk/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API ұш нүктелер](/kk/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Torii соңғы нүктелері](/kk/reference/torii-endpoints.md#app-and-sora-route-families)

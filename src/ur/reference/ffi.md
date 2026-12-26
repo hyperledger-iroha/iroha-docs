@@ -1,92 +1,128 @@
 ---
 translation_locale: ur
 translation_source: /reference/ffi.md
-translation_source_hash: 2df23722cea2f918874f0109b31b24bb3d8dbd7f95c00d1d6d1568c5f81f68bc
+translation_source_hash: e30aa0c58c9a349d78a28cd1e4bfc5a73f98953be13501e497a81903bf64ece1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# غیر ملکی فنکشن انٹرفیس (FFI) {#foreign-function-interfaces-ffi}
+# فارن فنکشن انٹرفیسز (FFI) {#foreign-function-interfaces-ffi}
 
-انگریزی میں `iroha_ffi` خانہ سی پیدا کرنے کے لئے میکرو اور خصوصیات فراہم کرتا ہے ABI سے پابندیاں Rust APIs. اس کا استعمال جہاں Iroha اقسام کو ایک پار کرنے کی ضرورت ہے FFI حد، مثال کے طور پر SDK پابندیاں یا میزبان انضمام.
+Swift، Kotlin، Java اور .NET کے SDK Iroha کے Rust کوڈ کو ایک ہی نیٹو لائبریری `connect_norito_bridge` کے ذریعے کال کرتے ہیں۔ یہ صفحہ بتاتا ہے کہ لائبریری کیا کرتی ہے، ہر SDK اسے کیسے لوڈ کرتا ہے، اور C سے مطابقت رکھنے والے اپنے کوڈ سے اسے کیسے کال کیا جائے۔
 
-## کیوں FFI {#why-ffi}
+زیادہ تر ایپلیکیشنز لائبریری کو کبھی براہِ راست کال نہیں کرتیں۔ اگر آپ کی زبان کے لیے [SDK](/ur/guide/tutorials/index.md) موجود ہو تو وہی استعمال کریں۔
 
-ایک فنکشن ایک غیر معمولی ادارہ ہے، اور اگرچہ زیادہ تر زبانیں اس بات پر متفق ہیں کہ فنکشن کو کیا کرنا چاہئے، جس طرح سے افعال کی نمائندگی کی جاتی ہے وہ بہت مختلف ہے. اس کے علاوہ ، کچھ زبانوں میں ، جیسے Rust ، کسی فنکشن کو کال کرنے کے نتائج اور وہ چیزیں جو اسے کرنے کی اجازت ہے وہ بھی مختلف ہیں۔ جب Rust APIs کو دوسری زبان یا مختلف میزبان ماحول سے کال کرنے کی ضرورت ہو تو ، Iroha کھیل کے میدان کو برابر کرنے کے لئے غیر ملکی فنکشن انٹرفیس (FFI) کا استعمال کرتا ہے.
+## FFI کیوں {#why-ffi}
 
-آج استعمال ہونے والا بنیادی معیار سی ایپلی کیشنز بائنری انٹرفیس ہے۔ یہ آسان ، وسیع پیمانے پر دستیاب اور مستحکم ہے۔ اصولی طور پر ، آپ دستی طور پر سب کچھ کر سکتے ہیں ، لیکن Iroha موجودہ Rust API سے FFI کے مطابق افعال پیدا کرنے کے لئے `iroha_ffi` خانہ فراہم کرتا ہے۔
+فارن فنکشن انٹرفیس (FFI) ایک زبان کے کوڈ کو دوسری زبان کا کوڈ کال کرنے دیتا ہے۔ Iroha اسے اس لیے استعمال کرتا ہے کہ جن آپریشنز میں معمولی فرق بھی سیکیورٹی کا مسئلہ بن سکتا ہے، ان کے لیے ہر SDK ایک ہی Rust امپلیمنٹیشن چلائے:
 
-یقیناً، آپ اسے اپنے طریقے سے بھی کر سکتے ہیں۔ `iroha_ffi` crate صرف وہ کوڈ تیار کرتا ہے جو بصورت دیگر آپ کو خود لکھنا پڑتا۔ ضروری تکراری کوڈ دستی طور پر لکھنے کے لیے خاصی احتیاط اور نظم و ضبط درکار ہے۔ FFI کی حد پار کرنے والی ہر فنکشن کال `unsafe` ہے اور غیر متعین رویے کا سبب بن سکتی ہے۔ ہم نے **مضبوط** `repr(C)` اقسام استعمال کرکے یہ مسئلہ حل کیا ہے۔
+- اکاؤنٹ ایڈریسز، ڈومین کے ناموں اور دوسرے ناموں کی جانچ
+- انسٹرکشنز کی انکوڈنگ اور ٹرانزیکشنز پر دستخط
+- نجی منتقلیوں اور نجی Kaigi کالز کے لیے زیرو نالج ثبوت بنانا اور جانچنا
+- Kagemusha آف لائن والیٹ چلانا
 
-::: info
+جو SDK لائبریری لوڈ نہ کر سکے، وہ ان آپریشنز کے لیے خرابی دکھاتا ہے۔ وہ کسی دوسری امپلیمنٹیشن پر منتقل نہیں ہوتا۔
 
-صرف استثناء اشارے ہیں۔ باطل چیک اور درستگی کو عالمی سطح پر نافذ نہیں کیا جاسکتا ہے ، لہذا خام اشارے (ہمیشہ کی طرح) صرف غیر معمولی معاملات میں استعمال ہوتے ہیں۔ چونکہ ہم Iroha ڈیٹا ماڈل میں کسی اعتراض کے تقریبا ہر مثال کے ارد گرد software wrappers فراہم کرتے ہیں، آپ کو خام اشارے کا استعمال کرنے کی ضرورت نہیں ہوگی.
+## ہر SDK نیٹو کوڈ کیسے لوڈ کرتا ہے {#how-each-sdk-loads-native-code}
+
+| SDK | نیٹو لائبریری | کیسے لوڈ ہوتی ہے |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Swift | `connect_norito_bridge` | اسٹیٹک `NoritoBridge.xcframework`، جسے Swift Package Manager لنک کرتا ہے |
+| Kotlin اور Java | `connect_norito_bridge` | JNI۔ Android پیکجز میں یہ شامل ہے؛ ہوسٹ کے JVM ٹیسٹس اسے `IROHA_NATIVE_LIBRARY_PATH` کی ڈائریکٹری سے پڑھتے ہیں |
+| C# / .NET | `connect_norito_bridge` | P/Invoke۔ NuGet پیکج میں `linux-x64`، `linux-arm64`، `osx-x64`، `osx-arm64` اور `win-x64` کے بلڈز ہیں |
+| JavaScript / TypeScript | `iroha_js_host` | `npm run build:native` سے بلڈ کیا گیا Node.js ایڈ آن؛ براؤزر کے انٹری پوائنٹس اسے استعمال نہیں کرتے |
+| Python | `iroha_native._crypto` | الگ `iroha-native` ویل میں Python ایکسٹینشن ماڈیول |
+| Rust | کوئی نہیں | ایپلیکیشنز Rust کریٹس براہِ راست استعمال کرتی ہیں |
+
+JavaScript اور Python کی لائبریریاں الگ Rust کریٹس ہیں۔ اس صفحے کا باقی حصہ `connect_norito_bridge` کے بارے میں ہے۔
+
+## برج بلڈ کریں {#build-the-bridge}
+
+اسے اسی سورس ریویژن سے بلڈ کریں جو SDK اور نوڈ کا ہے:
+
+```bash
+cargo build --locked --release -p connect_norito_bridge --lib
+```
+
+بلڈ سے ایک ڈائنامک لائبریری، ایک اسٹیٹک لائبریری اور ایک Rust لائبریری بنتی ہے۔ C ڈیکلیئریشنز [`connect_norito_bridge.h`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/include/connect_norito_bridge.h) میں ہیں۔ Apple پلیٹ فارمز کے لیے [`scripts/build_norito_xcframework.sh`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/scripts/build_norito_xcframework.sh) استعمال کریں، جو لائبریری کو Swift Package Manager کے لیے پیکج کرتا ہے۔
+
+## پہلے ورژن جانچیں {#check-the-version-first}
+
+لائبریری اور اس کے ہیڈر کا ABI (ایپلیکیشن بائنری انٹرفیس) ورژن ایک ہی ہوتا ہے۔ کسی بھی دوسری کال سے پہلے ان کا موازنہ کریں، اور مختلف ہوں تو رک جائیں:
+
+```c
+#include <stdio.h>
+#include "connect_norito_bridge.h"
+
+int main(void) {
+    if (connect_norito_bridge_abi_version() != CONNECT_NORITO_BRIDGE_ABI_VERSION) {
+        fprintf(stderr, "bridge and header do not match\n");
+        return 1;
+    }
+    return 0;
+}
+```
+
+اس ریویژن میں ورژن `34` ہے۔ صرف یہ نمبر ثابت نہیں کرتا کہ کوئی فنکشن موجود ہے، اس لیے جو پروگرام لائبریری کو چلنے کے دوران لوڈ کرتا ہے اسے ہر مطلوبہ فنکشن بھی تلاش کرنا چاہیے۔
+
+## کال کرنے کے اصول {#calling-rules}
+
+C فنکشنز ایک ہی طریقے پر چلتے ہیں:
+
+- **واپسی کی قدر۔** `0` کا مطلب کامیابی ہے۔ منفی عدد ایرر کوڈ ہے۔ ہیڈر میں کوڈز کے نام ہیں، اور جو فنکشن مختلف ہو اس کی وضاحت بھی۔
+- **ان پٹ۔** پوائنٹر اور لمبائی دیں۔ اسٹرنگز UTF-8 میں ہوتی ہیں اور انہیں آخر میں صفر بائٹ درکار نہیں۔
+- **آؤٹ پٹ۔** ایک پوائنٹر کا ایڈریس اور ایک لمبائی کا ایڈریس دیں۔ کامیابی پر لائبریری بفر مختص کرتی ہے اور دونوں کو بھر دیتی ہے۔
+- **ملکیت۔** واپس ملنے والے بفر کے مالک آپ ہیں، اور اسے `connect_norito_free` سے آزاد کرنا لازم ہے۔ C کا `free` فنکشن استعمال نہ کریں۔
+- **نجی ڈیٹا۔** `iroha_privacy_*` فنکشنز کے بفرز کو `iroha_privacy_free_buffer` سے آزاد کریں، جو میموری کو مٹا بھی دیتا ہے۔
+
+::: warning
+
+لائبریری یہ نہیں جانچ سکتی کہ پوائنٹر درست ہے۔ غلط لمبائی، آزاد کرنے کے بعد استعمال ہونے والا بفر، یا ایسا آؤٹ پٹ جو ان پٹ کی میموری سے ٹکرائے، غیر متعین طرزِ عمل کا باعث بنتا ہے۔
 
 :::
 
 ## مثال {#example}
 
-یہاں ایک پابندی پیدا کرنے کی ایک مثال ہے:
+یہ فنکشن ایک نیٹ ورک کے لیے اکاؤنٹ ایڈریس جانچتا ہے اور اس کی 50 بائٹس کی اکاؤنٹ آئی ڈی پڑھتا ہے:
 
-```rust
-#[derive(FfiType)]
-struct DaysSinceEquinox(u32);
+```c
+#include <stdint.h>
+#include <string.h>
+#include "connect_norito_bridge.h"
 
-#[ffi_export]
-impl DaysSinceEquinox {
-    pub fn update_value(&mut self, a: &u8) {
-        self.0 = *a as u32;
+int read_account_id(const char *address, uint16_t network, uint8_t account_id[50]) {
+    uint8_t *canonical = NULL, *error = NULL;
+    unsigned long canonical_len = 0, error_len = 0;
+    uint16_t prefix = 0;
+
+    int32_t status = connect_norito_account_address_parse(
+        address, strlen(address), network, 1,
+        &canonical, &canonical_len, &prefix, &error, &error_len);
+
+    int ok = status == 0 && canonical_len == 50;
+    if (ok) {
+        memcpy(account_id, canonical, 50);
     }
+    connect_norito_free(canonical);
+    connect_norito_free(error);
+    return ok ? 0 : -1;
 }
 ```
 
-مندرجہ بالا مثال `DaysSinceEquinox` کے ساتھ مندرجہ ذیل پابندیاں پیدا کرے گی جو ایک غیر شفاف اشارے کے طور پر نمائندگی کی جاتی ہے:
+چوتھا آرگیومنٹ بتاتا ہے کہ `network` متوقع چین ڈسکریمننٹ ہے۔ اگر ایڈریس غلط ہو تو فنکشن `-200` واپس کرتا ہے اور `error` میں JSON وضاحت ہوتی ہے۔ فارمیٹ کے لیے [I105 اکاؤنٹ ایڈریسز](./i105.md) دیکھیں۔
 
-```rust
-pub extern fn DaysSinceEquinox__update_value(handle: *mut DaysSinceEquinox, a: *const u8) -> FfiReturn {
-    // function implementation
-}
-```
+## عام فنکشنز {#common-functions}
 
-## FFI پابند نسل {#ffi-binding-generation}
+| کام | فنکشن |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| اکاؤنٹ ایڈریس پڑھنا یا لکھنا | `connect_norito_account_address_parse`, `connect_norito_account_address_render` |
+| عوامی کلید سے اکاؤنٹ اخذ کرنے سے پہلے اس کی جانچ | `connect_norito_account_public_key_admit_v1` |
+| `domain.dataspace` نام کی جانچ | `connect_norito_domain_id_validate_v1` |
+| نام کی جانچ | `connect_norito_name_validate_v1` |
+| انکوڈ شدہ ٹرانزیکشن پے لوڈ پر دستخط | `connect_norito_sign_transaction_payload_v1` |
+| دستخط شدہ ٹرانزیکشن JSON میں دکھانا | `connect_norito_decode_signed_transaction_json_v1` |
+| ایک انسٹرکشن کو Norito کے دو لے آؤٹس کے درمیان تبدیل کرنا | `connect_norito_transcode_instruction_v1` |
 
-`iroha_ffi` خانہ افعال پیدا کرنے کے لئے استعمال کیا جاتا ہے جو FFI کے ذریعہ کال کیے جاسکتے ہیں۔ `Rust` اسٹریٹکس اور طریقوں کو دیکھتے ہوئے ، وہ `unsafe` کوڈ تیار کرتے ہیں جس کی آپ کو منسلک حدود سے عبور کرنے کے ل need ضرورت ہوگی۔
+جو فنکشنز [Norito لے آؤٹ](./norito.md) پر منحصر ہیں، وہ اسے آرگیومنٹ کے طور پر لیتے ہیں: `CONNECT_NORITO_LAYOUT_CURRENT` (`0`) یا `CONNECT_NORITO_LAYOUT_DENSE` (`1`)۔ لائبریری بائٹس سے لے آؤٹ کا اندازہ کبھی نہیں لگاتی۔
 
-ایک Rust ٹائپ کو مضبوط میں تبدیل کیا جاتا ہے `repr(C)` ٹائپ جس میں پار کر سکتے ہیں FFI سرحد کے ساتھ `FfiType::into_ffi`. یہ بھی اس کے برعکس ہے: FFI `ReprC` ٹائپ کو ایک میں تبدیل کیا جاتا ہے `Rust` ٹائپ via `FfiType::try_from_ffi`.
-
-::: warning
-
-نوٹ کریں کہ مخالف تبادلہ غلط ہے اور غیر متعین رویے کا سبب بن سکتا ہے۔ اگرچہ ہم سب سے زیادہ واضح غلطیوں سے بچنے کی پوری کوشش کر سکتے ہیں ، آپ کو اپنے اختتام پر پروگرام کی درستگی کو یقینی بنانا چاہئے۔
-
-:::
-
-بائنڈنگ جنریشن کی اجازت دینے والی اہم خصوصیات `ReprC`، `FfiType`، اور `FfiConvert` ہیں۔
-
-|خصلت |تفصیل |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|`ReprC` |یہ خصوصیت ایک مضبوط قسم کی نمائندگی کرتی ہے جو C ABI کے مطابق ہے۔ اس قسم کو FFI سرحدوں پر محفوظ طریقے سے تقسیم کیا جاسکتا ہے۔ |
-|`FfiType` | یہ خصوصیت ایک متعلقہ وضاحت کرتا ہے `ReprC` ایک مخصوص قسم کے لئے `Rust` قسم۔ بیان کردہ `ReprC` ٹائپ کی جگہ استعمال کیا جاتا ہے `Rust` ٹائپ میں API پیدا ہونے والی FFI فنکشن. |
-|`FfiConvert` |یہ خصوصیت دو طریقوں `into_ffi` اور `try_from_ffi` کی وضاحت کرتی ہے جو `Rust` قسم کو `ReprC` قسم سے یا اس سے تبدیل کرنے کے لئے استعمال ہوتے ہیں۔ |
-
-نوٹ کریں کہ FFI پر کسی بھی ملکیت کی منتقلی نہیں ہے سوائے غیر شفاف اشارے کی اقسام کے۔ دیگر تمام اقسام جو ملکیت رکھتے ہیں ، جیسے `Vec<T>` ، کلونڈ ہیں۔
-
-### نام کی رمز بندی {#name-mangling}
-
-FFI اشیاء کے پیدا کردہ ناموں میں دوہری underscores کا استعمال نوٹ کریں:
-
-- `StructName` ڈھانچے پر بیان کردہ `inherent_fn` طریقہ کار کے لئے، FFI کا نام `StructName__inherent_fn` ہوگا.
-- `StructName` ڈھانچے میں `TraitName` صفات سے `MethodName` طریقہ کار کے لئے، FFI کا نام `StructName__TraitName__MethodName` ہوگا.
-- `StructName` ڈھانچے میں `field_name` فیلڈ مقرر کرنے کے لئے، FFI فنکشن کا نام `StructName__set_field_name` ہوگا.
-- `StructName` ڈھانچے میں `field_name` فیلڈ حاصل کرنے کے لئے، FFI فنکشن کا نام `StructName__field_name` ہوگا.
-- `StructName` structure میں mutable `field_name` فیلڈ حاصل کرنے کے لئے، FFI فنکشن کا نام `StrucuName__field_name_mut` ہوگا.
-- آزاد `module_name::fn_name` کے لئے، FFI کا نام `module_name::__fn_name` ہوگا.
-- ان خصوصیات کے لئے جو عام نہیں ہیں اور FFI میں ان کی تنصیب کا اشتراک کرنے کی اجازت دیتے ہیں (نیچے `Clone` دیکھیں) ، FFI کا نام `module_name::__clone` ہوگا۔
-
-  ```rust
-  impl Clone for Type1 {
-      fn clone(&self) -> Self;
-  }
-  impl Clone for Type2 {
-      fn clone(&self) -> Self;
-  }
-  ```
+ہیڈر میں ریٹیل فیس، کمٹ شدہ ٹرانزیکشنز کی جانچ، نجی تصفیوں، Kaigi، پارلیمنٹ کے بیلٹس، SoraFS اور Kagemusha والیٹ کے فنکشنز بھی ڈیکلیئر ہیں۔ [برج README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/README.md) ان کے سیکیورٹی اصول بیان کرتا ہے۔

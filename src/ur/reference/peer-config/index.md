@@ -1,22 +1,39 @@
 ---
 translation_locale: ur
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Iroha ترتیب دینا {#configuring-iroha}
+# Iroha کو کنفیگر کریں {#configuring-iroha}
 
-مقامی نیٹ ورک نوڈ ترتیب TOML فائلوں میں مقرر کی جاتی ہے۔ یہ [`SetParameter`](/ur/blockchain/instructions.md#setparameter) ہدایات کے ذریعہ تبدیل کردہ آن لائن ترتیب سے مختلف ہے۔ پیداوار کا رویہ تشکیل فائل یا آن لائن پیرامیٹر میں نمائندگی کیا جانا چاہئے۔ ماحول متغیرات فیچر گیٹس نہیں ہیں۔
+مقامی پیئر کی کنفیگریشن TOML فائلوں میں مقرر کی جاتی ہے۔ یہ آن چین کنفیگریشن سے مختلف ہے، جو [`SetParameter`](/ur/blockchain/instructions.md#setparameter) انسٹرکشنز سے بدلتی ہے۔ پروڈکشن کا رویہ کنفیگریشن فائل یا آن چین پیرامیٹر میں درج ہونا چاہیے؛ ماحولیاتی متغیرات فیچر آن یا آف کرنے کے لیے نہیں ہیں۔
 
-ترتیب فائل کے راستے کی وضاحت کرنے کے لئے [`--config`](../iroha3d-cli#arg-config) CLI دلیل کا استعمال کریں۔
+یہ صفحہ دکھاتا ہے کہ نوڈ فائل کیسے لکھیں، اسے کئی فائلوں میں کیسے تقسیم کریں اور نتیجہ کیسے جانچیں۔ تعارف کے لیے [نوڈ کنفیگر کریں](/ur/guide/configure/overview.md) دیکھیں۔
 
-چلتے ہوئے نوڈ کی وہ ترتیبات پڑھنے کے لیے جو کلائنٹس کو دستیاب ہیں، آپریٹر کی مجاز کلید سے [`GET /v1/configuration`](/ur/reference/torii-endpoints.md#configuration-reads-and-updates) پر دستخط کریں۔ نوڈ کی TOML فائل میں ترمیم کے بعد نوڈ کو دوبارہ شروع کریں۔
+کنفیگریشن فائل کا پاتھ بتانے کے لیے CLI آرگیومنٹ [`--config`](../iroha3d-cli#arg-config) استعمال کریں۔
+
+چلتے ہوئے نوڈ کی وہ ترتیبات پڑھنے کے لیے جو کلائنٹس کو دستیاب ہیں، آپریٹر کی مجاز کلید سے [`GET /v1/configuration`](/ur/reference/torii-endpoints.md#operator-request-protocol) پر دستخط کریں۔ نوڈ کی TOML فائل میں ترمیم کے بعد نوڈ کو دوبارہ شروع کریں۔
+
+`kagami node init` ایک کام کرنے والی نوڈ فائل لکھتا ہے۔ سب سے چھوٹی مفید فائل وہ ہے جو تمام نوڈز کی مشترکہ فائل میں توسیع کرے اور ایک نوڈ کی قدریں شامل کرے:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## سانچہ {#template}
 
-ہر پیرامیٹر کی تفصیلی وضاحت کے لیے، براہ کرم [ پیرامیٹرز ](./params.md) حوالہ سے رجوع کریں۔
+ہر پیرامیٹر کی تفصیل کے لیے [پیرامیٹرز](./params.md) کا حوالہ دیکھیں۔
 
 ::: details `peer.template.toml`
 
@@ -24,9 +41,9 @@ translation_engine: nllb-200-ct2
 
 :::
 
-## ترتیب فائلوں کی تشکیل {#composing-configuration-files}
+## کنفیگریشن فائلیں مرتب کریں {#composing-configuration-files}
 
-TOML ترتیب فائلوں میں ایک اضافی `extends` فیلڈ ہوتا ہے، جو دوسرے TOML فائلوں کی طرف اشارہ کرتا ہے۔ یہ ایک ہی راستہ یا متعدد راستے ہوسکتے ہیں:
+TOML کنفیگریشن فائلوں میں ایک اضافی `extends` فیلڈ ہوتا ہے جو دوسری TOML فائل یا فائلوں کی طرف اشارہ کرتا ہے۔ یہ ایک یا کئی پاتھس ہو سکتا ہے:
 
 ::: code-group
 
@@ -40,7 +57,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha `extends` میں مخصوص تمام فائلوں کو دوبارہ پڑھتا ہے اور انہیں پرتوں میں مرتب کرتا ہے، جہاں پچھلے پیرامیٹر کی سطح پر سابقہ کو اوور رائٹ کرتے ہیں. مثال کے طور پر، اگر پڑھنے `config.toml`:
+Iroha، `extends` میں دی گئی تمام فائلیں ریکرسیو طور پر پڑھتا ہے اور انہیں تہوں میں جوڑتا ہے، جہاں بعد والی فائلیں پیرامیٹر کی سطح پر پہلے والی کو اووررائیڈ کرتی ہیں۔ مثال کے طور پر، اگر `config.toml` پڑھی جائے:
 
 ::: code-group
 
@@ -63,8 +80,21 @@ max_content_len = 2048
 
 :::
 
-اس کے نتیجے میں تشکیل ہو گی `chain` سے `a.toml`, `max_content_len` سے `b.toml`, اور `torii.address` سے `config.toml` (overwrites) `b.toml`).
+حاصل ہونے والی کنفیگریشن میں `chain` فائل `a.toml` سے، `max_content_len` فائل `b.toml` سے، اور `torii.address` فائل `config.toml` سے آئے گا (جو `b.toml` کو اووررائیڈ کرتا ہے)۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+یہ قواعد بھی لاگو ہوتے ہیں:
 
-ترتیب کو پڑھنے اور تجزیہ کرنے کے طریقے کا نشان دیکھنے کے لئے [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI پرچم پاس کریں۔
+- `extends` میں دیا گیا پاتھ اس فائل کی ڈائریکٹری سے شروع ہوتا ہے جس میں وہ لکھا ہو۔
+- ماحولیاتی متغیر ہر فائل کی قدر کی جگہ لے لیتا ہے۔
+- فہرست ایک ہی قدر شمار ہوتی ہے۔ بعد والی فائل پوری فہرست کو بدل دیتی ہے۔
+- ایک نوڈ فائل زیادہ سے زیادہ 64 فائلیں، 32 سطحوں کی گہرائی تک، لوڈ کر سکتی ہے۔ فائلیں دائرے کی صورت میں ایک دوسرے کا حوالہ نہیں دے سکتیں اور علامتی لنکس نہیں ہو سکتیں۔
+
+## مسائل کا حل {#troubleshooting}
+
+نوڈ شروع کیے بغیر فائل جانچیں۔ یہ کمانڈ غیر موجود، غلط اور نامعلوم سیٹنگز بتاتی ہے:
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+کنفیگریشن کیسے پڑھی اور پارس کی جاتی ہے، اس کا ٹریس دیکھنے کے لیے CLI فلیگ [`--trace-config`](../iroha3d-cli#arg-trace-config) دیں۔

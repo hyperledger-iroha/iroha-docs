@@ -1,23 +1,43 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: 4979ab2c52eba4040d7f003f3da73dbc333fa7e047b0259816d0d34f97377749
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Նմուշներ եւ բաղադրատոմսեր {#samples-and-recipes}
+# Նմուշներ և օրինակներ {#samples-and-recipes}
 
-Iroha աղբյուրի պահեստը պարունակում է SDK բաղադրատոմսեր եւ փորձարկման հավաքածուներ, որոնք հետեւում են նույն վերանորոգմանը, ինչպես բջիջը:
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
-## JavaScript բաղադրատոմսեր {#javascript-recipes}
+Iroha-ի սկզբնական կոդի պահոցը պարունակում է SDK-ի օրինակներ և թեստերի հավաքածուներ, որոնք համապատասխանում են հանգույցի նույն վերանայմանը։
 
-[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes) պարունակում է դետերմինիստական գործարքների խմբավորման կենտրոնացված օրինակներ, Nexus հավելվածների փոխանցում, NFT եւ հաշիվների կրկնությունը, ISO կամուրջի հոսքեր, եւ Torii Յուրաքանչյուր բաղադրատոմս փաստագրում է, թե արդյոք այն աշխատում է անջատ կամ կարիք ունի կենդանի Torii վերջնական կետ:
+## Rust-ի օրինակներ {#rust-examples}
 
-## Swift եւ iOS {#swift-and-ios}
+[`crates/iroha/examples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples)-ը պարունակում է երկու ծրագիր։ `tutorial.rs`-ը գրանցում է հաշիվ և ակտիվի սահմանում, ապա թողարկում և ոչնչացնում ակտիվը։ `nexus_app_transfer.rs`-ը ցույց է տալիս, թե ինչպես է հավելվածը դրամապանակից խնդրում ստորագրել փոխանցումը. այն օգտագործում է նմանակված դրամապանակ և հանգույց։
 
-Օգտագործեք `IrohaSwift/Tests/IrohaSwiftTests` հոսքի նկատմամբ ստուգված օրինակների համար Swift SDK: Դիտեք [Swift եւ iOS](/hy/guide/tutorials/swift.md) փաթեթավորման եւ կամուրջի կարգավորման համար:
+## JavaScript-ի օրինակներ {#javascript-recipes}
+
+[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes)-ը պարունակում է նեղ թեմաներով օրինակներ՝ գործարքների դետերմինացված խմբաքանակների, Nexus հավելվածի փոխանցումների, NFT-ի և հաշիվների թվարկման, ISO կամրջի գործընթացների և Torii-ի հոսքերի համար։ Յուրաքանչյուր օրինակում նշված է՝ այն աշխատո՞ւմ է անցանց, թե՞ պահանջում է Torii-ի գործող վերջնակետ։
+
+[`examples/walletless-follow-game`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/walletless-follow-game)-ը ստատիկ վեբ էջ է։ Այն դիտարկիչում ստեղծում է աշխատաշրջանի բանալի և պատրաստում գործարք, որը հովանավորը ստորագրում և ուղարկում է JavaScript SDK-ով։
+
+## Swift և iOS {#swift-and-ios}
+
+Swift SDK-ի ընթացիկ տարբերակով ստուգված օրինակների համար օգտագործեք `IrohaSwift/Tests/IrohaSwiftTests`-ը։ Փաթեթի և կամրջի կարգավորումը տե՛ս [Swift և iOS](/hy/guide/tutorials/swift.md) էջում։
+
+[`examples/ios`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/ios)-ը պարունակում է հավելվածների նմուշներ. `ConnectMinimalApp`-ը նախապատրաստում է դրամապանակի միացումը, իսկ `NoritoDemo`-ն և `NoritoDemoXcode`-ը SwiftUI հավելվածներ են։
 
 ## Android {#android}
 
-Android նոր աշխատանքների համար օգտագործեք Kotlin- ի առաջին `core-jvm`, `client-android` եւ `offline-wallet-android` մոդուլները, որոնք նկարագրված են [Kotlin, Android եւ Java](/hy/guide/tutorials/kotlin-java.md): Kotlin SDK -ը հանդիսանում է Android սպառողների համար կանոնական ելքային կետը։
+Android-ի նոր նախագծերի համար օգտագործեք առաջին հերթին Kotlin-ի համար նախատեսված `core-jvm`, `client-android` և `kagemusha-wallet-android` մոդուլները, որոնք նկարագրված են [Kotlin, Android և Java](/hy/guide/tutorials/kotlin-java.md) էջում։ Android-ով օգտվողների համար կանոնիկ մեկնարկային կետը Kotlin SDK-ն է։
+
+[`examples/android`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/android)-ը պարունակում է Kotlin SDK-ն օգտագործող երկու հավելված՝ օպերատորի վահանակ և մանրածախ վճարումների դրամապանակ, որն աշխատում է անցանց ստորագրված գործարքներով։
+
+## C# {#c}
+
+[`csharp/samples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/csharp/samples)-ը պարունակում է երկու կոնսոլային ծրագիր։ Մեկը կարդում է հանգույցից և ստորագրում փոխանցում, որի միջնորդավճարը հաշվարկված է։ Մյուսը կոնֆիդենցիալ գաղտնի գրառումները վերադարձնում է հանրային մնացորդ։ Կարգավորման համար տե՛ս [C# և .NET](/hy/guide/tutorials/csharp.md)։
+
+## Kotodama պայմանագրեր {#kotodama-contracts}
+
+[`examples/coffee-club`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/coffee-club)-ը ամբողջական [Musubi](/hy/guide/tutorials/musubi.md) փաթեթ է՝ պարգևի միավորները հաշվարկող պայմանագիր չորս թեստով։ Դրա կողքին գտնվող `hello`, `map`, `nft` և `transfer` գրացուցակներից յուրաքանչյուրը պարունակում է մեկ կարճ պայմանագիր և դրա կոմպիլացված բայթկոդը։

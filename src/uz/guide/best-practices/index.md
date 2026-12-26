@@ -3,40 +3,40 @@ translation_locale: uz
 translation_source: /guide/best-practices/index.md
 translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Eng yaxshi amaliyotlar {#best-practices}
 
-Ushbu bo‘lim Iroha ilovalari va tarmoqlari uchun ishlab chiqarishga yo‘naltirilgan ko‘rsatmalarni to‘playdi. U amalga oshiradigan xususiyatga qarab emas, balki qilishingiz kerak bo‘lgan qarorga ko‘ra tashkil etilgan.
+Bu bo‘limda Iroha ilovalari va tarmoqlari uchun ishlab chiqarish muhitiga mo‘ljallangan tavsiyalar jamlangan. U qaror qaysi funksiya yordamida amalga oshirilishiga emas, qabul qilishingiz kerak bo‘lgan qarorning o‘ziga qarab tuzilgan.
 
-Uni umumiy testnet mashqi, ishlab chiqarishga chiqarish yoki yirik mijoz uchun relizdan oldin nazorat ro‘yxati sifatida ishlating.
+Undan umumiy sinov tarmog‘idagi mashq, ishlab chiqarish muhitida ishga tushirish yoki mijozning yirik relizi oldidan nazorat ro‘yxati sifatida foydalaning.
 
-## Kategoriyalar {#categories}
+## Toifalar {#categories}
 
-|Kategoriya|Diqqat|
+| Toifa | Asosiy mavzular |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [Ilova ishlab chiqish](./application-development.md) |Mijoz konfiguratsiyasi, tranzaksiya yuborilishi, qayta urinuvlar, voqealar, so‘rovlar va agent yordamidagi rivojlantirish|
-| [Ma'lumotlarni modellashtirish](./data-modeling.md)                     | Domenlar, hisoblar, aktivlar, NFTs, metadata, zanjir tashqari ma’lumotlar va nomlash konventsiyalari|
-| [Tarmoq joylashtirish](./network-deployment.md)           |blokcheyn genesi, topologiya, tarmoq tengdosh kalitlari, Torii ochiqligi, konsensus sozlamalari va muhitni ajratish|
-| [Operatsiyalar](./operations.md)                           |Kuzatish, ish qo'llanmalari, zaxira nusxalar, o'zgarishlarni boshqarish, quvvat tekshiruvlari va hodisalarni boshqarish|
-| [Xavfsizlik va kirish](./security-and-access.md)         |Sir saqlash, ruxsatlar, texnik hisoblar, tarmoqga kirish va audit izlari|
-| [Chiqarishga tayyorgarlik](./release-readiness.md)             |Localnet, Taira, Minamoto, moslik tekshiruvlari, jonli tarmoq xavfsizlik choralari va orqaga qaytarish rejalashtirish|
+| [Ilovalar ishlab chiqish](./application-development.md) | Mijoz konfiguratsiyasi, tranzaksiyalarni yuborish, qayta urinishlar, hodisalar, so‘rovlar va agentlar yordamida ishlab chiqish |
+| [Ma’lumotlarni modellashtirish](./data-modeling.md) | Domenlar, hisoblar, aktivlar, NFT, metama’lumotlar, zanjirdan tashqari ma’lumotlar va nomlash qoidalari |
+| [Tarmoqni joylashtirish](./network-deployment.md) | Genezis, topologiya, tugun kalitlari, Torii xizmatining ochiqligi, konsensus sozlamalari va muhitlarni ajratish |
+| [Ekspluatatsiya](./operations.md) | Kuzatuvchanlik, ish yo‘riqnomalari, zaxira nusxalar, o‘zgarishlarni boshqarish, quvvat tekshiruvlari va hodisalarni bartaraf etish |
+| [Xavfsizlik va kirish huquqi](./security-and-access.md) | Sirlar bilan ishlash, ruxsatlar, texnik hisoblar, tarmoqqa kirish va audit izlari |
+| [Relizga tayyorlik](./release-readiness.md) | Mahalliy tarmoq, Taira, Minamoto, moslik tekshiruvlari, jonli tarmoq uchun himoya choralari va ortga qaytarishni rejalashtirish |
 
-## Kesishuvchi Qoidalar {#cross-cutting-rules}
+## Umumiy qoidalar {#cross-cutting-rules}
 
-- Mahalliy rivojlanish, umumiy test tarmog'i va ishlab chiqarish konfiguratsiyasini alohida saqlang.
-- Boshlang‘ich holat, tugunlar topologiyasi, bajaruvchi siyosati va kalit materialini boshqariladigan joylashtirish artefaktlari sifatida saqlang.
-- Model bardoshli blockchain daftar holatini bilib qo'ying. Katta, shaxsiy yoki tez-tez o'zgaradigan ma'lumotlarni saqlash uchun metadata maydonidan foydalanmang.
-- Rad etish, muddati o'tishi, qayta urinish va kechiktirilgan holatni boshqarishi mumkin bo'lgan idempotent ish jarayonlari orqali tranzaksiyalarni yuboring.
-- Keng administrator kirish huquqidan ko'ra tor ruxsatlarni, bag'ishlangan texnik hisoblarni va aniq operatsion qo'llanmalarni afzal ko'ring.
-- Avval xulq-atvorni birdan ishlatiladigan lokal tarmoqda sinab ko‘ring, keyin har qanday mainnet operatsiyasidan oldin Taira yoki boshqa ulashilgan testnetda mashq qiling.
+- Mahalliy ishlab chiqish, umumiy sinov tarmog‘i va ishlab chiqarish konfiguratsiyasini bir-biridan alohida saqlang.
+- Genezis, tugunlar topologiyasi, ijrochi siyosati va kalitlarni nazorat qilinadigan joylashtirish artefaktlari deb hisoblang.
+- Reyestrning doimiy holatini o‘ylab modellashtiring. Metama’lumotlardan katta, maxfiy yoki tez-tez o‘zgaradigan ma’lumotlarni tashlab qo‘yadigan joy sifatida foydalanmang.
+- Tranzaksiyalarni rad etish, muddat tugashi, qayta urinishlar va kechikkan holatni qayta ishlay oladigan idempotent ish jarayonlari orqali yuboring.
+- Keng administrator huquqlaridan ko‘ra tor ruxsatlar, alohida texnik hisoblar va aniq ish yo‘riqnomalarini afzal ko‘ring.
+- Asosiy tarmoqdagi har qanday amaldan oldin ishlashni avval vaqtinchalik mahalliy tarmoqda isbotlang, keyin Taira yoki boshqa umumiy sinov tarmog‘ida mashq qiling.
 
-## Tegishli manbalar {#related-references}
+## Tegishli ma’lumotnomalar {#related-references}
 
-- [Sozlash va Boshqarish](/uz/guide/configure/overview.md)
+- [Konfiguratsiya va boshqarish](/uz/guide/configure/overview.md)
 - [Xavfsizlik](/uz/guide/security/)
-- [Ijro etish va o‘lchovlar](/uz/guide/advanced/metrics.md)
-- [Moslik Matrisi](/uz/reference/compatibility-matrix.md)
-- [Torii API oxir nuqtalar](/uz/reference/torii-endpoints.md)
-- [Ruxsatnoma Tokenlari](/uz/reference/permissions.md)
+- [Unumdorlik va metrikalar](/uz/guide/advanced/metrics.md)
+- [Moslik jadvali](/uz/reference/compatibility-matrix.md)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)
+- [Ruxsat tokenlari](/uz/reference/permissions.md)

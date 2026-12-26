@@ -1,33 +1,33 @@
 ---
 translation_locale: az
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 9a257b40ec61c39183709a700f935ddd828c0fde2b375e97b126e78686058500
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Metaməlumat {#metadata}
 
-Metaməlumat, blok zənciri dəftər obyektlərinə əlavə edilmiş yoxlanılmış açar-dəyər xəritəsidir. Açarlar `Name` dəyərlər və dəyərlər JSON (`Json`) yük məlumatlarıdır.
+Metaməlumat reyestr obyektlərinə əlavə edilən, yoxlanılan açar-dəyər xəritəsidir. Açarlar `Name` dəyərləridir, dəyərlər isə JSON (`Json`) məzmunudur.
 
-Aşağıdakı obyektlər metadatanı daşıya bilər:
+Bu obyektlər metaməlumat daşıya bilər:
 
 - domenlər
 - hesablar
-- aktivlər
-- aktivlərin tərifləri
-- NFTs
-- RWAs
-- tetikləyicilər
-- əməliyyatlar
+- aktiv balansları
+- aktiv tərifləri
+- NFT
+- RWA
+- triggerlər
+- tranzaksiyalar
 
-Zəncir blok dəftəri vəziyyətinə aid olan kiçik təsviri və ya indeksləmə sahələri üçün metadata-dan istifadə edin. Böyük yük məlumatları WSV xaricində saxlanmalı və kriptoqrafik xülasə dəyəri, URI və ya SoraFS yolu ilə istinad edilməlidir.
+Reyestr vəziyyətinə aid olan kiçik təsviri və ya indeksləmə sahələri üçün metaməlumatdan istifadə edin. Böyük məzmunlar WSV-dən kənarda saxlanmalı və onlara daycest, URI və ya SoraFS yolu ilə istinad edilməlidir.
 
-Metadataların, aktivlərin, NFTs, RWAs və ya off-chain yaddaşın seçilməsi ilə bağlı təlimat üçün [Meta məlumatlar və blokçeyn dəftərxanası Saxlama Seçimləri](/az/guide/configure/metadata-and-store-assets.md)-a baxın.
+Metaməlumat, aktivlər, NFT, RWA və zəncirdənkənar saxlama arasında seçim üçün [Metaməlumat və reyestrdə saxlama seçimləri](/az/guide/configure/metadata-and-store-assets.md) səhifəsinə baxın.
 
-## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
+## Taira-da sınayın {#try-it-on-taira}
 
-Metaməlumat normal resurs oxumaları vasitəsilə görünür. Bu əmrlə hazırda metaməlumatı olan Taira aktiv təyinatları siyahıya alınır:
+Metaməlumat resursların adi oxunuşunda görünür. Bu əmr hazırda metaməlumatı olan Taira aktiv təriflərinin siyahısını verir:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -36,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-Domenlər və hesablar üçün eyni nümunədən istifadə edin:
+Domenlər və hesablar üçün eyni üsuldan istifadə edin:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -46,20 +46,42 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Boş çıxışı etibarlı nəticə kimi qəbul edin. Bu, mövcud Taira obyekt səhifəsinin metadatalara malik olmamasını nəzərdə tutur, API son nöqtəsinin uğursuz olduğunu yox.
+Boş çıxışı düzgün nəticə sayın. Bu, Taira obyektlərinin cari səhifəsində metaməlumat olmadığını bildirir, son nöqtənin nasaz olduğunu yox.
 
-## Metadatanı Yeniləmək {#updating-metadata}
+## Metaməlumatın yenilənməsi {#updating-metadata}
 
-Metaməlumat Iroha Təlimat əməliyyatları ilə dəyişdirilir:
+Metaməlumat Iroha xüsusi təlimatları ilə dəyişdirilir:
 
 - [`SetKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) açarı əlavə edir və ya əvəz edir
-- [`RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) açarı çıxarır
+- [`RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) açarı silir
 
-Əməliyyatı təqdim edən səlahiyyət prinsipi aktiv proqram icra mühitinin yoxlayıcısı tərəfindən tələb olunan icazəyə malik olmalıdır. Defolt icazə səthinə baxmaq üçün [İcazə Jetonları](/az/reference/permissions.md) səhifəsinə baxın.
+Hər ikisi domenlər, hesablar, aktiv tərifləri, NFT, RWA və triggerlər üzərində işləyir. Aktiv balansının öz cütü var: `SetAssetKeyValue` və `RemoveAssetKeyValue`. Tranzaksiya metaməlumatı imzalanmış tranzaksiyanın bir hissəsidir və sonradan dəyişdirilə bilməz.
 
-## Tədbirlər {#events}
+Standart olaraq tranzaksiyada metaməlumat dəyərləri 8 səviyyəyə qədər iç-içə ola bilər. Limiti zəncirdaxili `max_metadata_depth` parametri təyin edir. Bəzi hesab açarları reyestrin özü üçün ayrılıb, məsələn, aktiv köçürmələrinə nəzarət ayarlarını saxlayan açar; onlara yazma rədd edilir.
 
-Məlumat hadisələri metadata dəyişdikdə yayılır. Ümumi hadisə yükü `MetadataChanged<Id>` şəklindədir:
+Tranzaksiyanı göndərən səlahiyyətli hesabda icra mühitinin aktiv yoxlayıcısının tələb etdiyi icazə olmalıdır. Standart icazələr üçün [İcazə tokenləri](/az/reference/permissions.md) səhifəsinə baxın.
+
+## CLI üçün JSON girişi {#json-input-for-the-cli}
+
+`meta set` dəyəri standart girişdən oxuyur və onu yalnız kanonik JSON kimi qəbul edir:
+
+- obyekt açarları əlifba sırası ilədir
+- hissələr arasında boşluq və ya sətir keçidi yoxdur
+- dəyərdən sonra sətir keçidi yoxdur
+
+Əks halda əmr `Json payload is valid but not in canonical lexical form` mesajı ilə dayanır. `echo` əvəzinə `printf` istifadə edin, çünki `echo` sətir keçidi əlavə edir. `jq -cSj .` mövcud JSON fayllarının çoxunu çevirir:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+Eyni qayda icazənin `payload` sahəsinə də aiddir. Onun ətrafındakı JSON-da boşluqlar və sətir keçidləri ola bilər.
+
+## Hadisələr {#events}
+
+Metaməlumat dəyişdikdə məlumat hadisələri yaranır. Hadisənin ümumi məzmunu `MetadataChanged<Id>` tipidir:
 
 ```mermaid
 classDiagram
@@ -74,17 +96,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Yalnız bir inteqrasiya üçün vacib olan obyekt növü və ya obyekt ID-si üçün metadatanın hadisələrinə abunə olmaq üçün [məlumat hadisəsi filtrləri](/az/blockchain/filters.md#data-event-filters)-dən istifadə edin.
+Açar əlavə və ya əvəz edildikdə `MetadataInserted`, silindikdə isə `MetadataRemoved` hadisəsi yaranır.
+
+Yalnız inteqrasiyanız üçün vacib olan obyekt tipinin və ya obyekt ID-sinin metaməlumat hadisələrinə abunə olmaq üçün [məlumat hadisəsi filtrlərindən](/az/blockchain/filters.md#data-event-filters) istifadə edin.
 
 ## Sorğular {#queries}
 
-Metadatan sorğulanan obyektin bir hissəsi olaraq qaytarılır. Məsələn, istifadə edin [`FindAccountById`](/az/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/az/reference/queries.md#domains-and-peers), və ya [`FindAssetDefinitionById`](/az/reference/queries.md#assets-nfts-and-rwas). İstifadə et [`FindNfts`](/az/reference/queries.md#assets-nfts-and-rwas) və ya [`FindNftsByAccountId`](/az/reference/queries.md#assets-nfts-and-rwas) üçün NFTs, və [`FindRwas`](/az/reference/queries.md#assets-nfts-and-rwas) üçün RWA çox. Sonra obyektin metadatası sahəsini oxuyun. NFT sorgu cavabları ortaya çıxarır NFT `content` xəritəni qeydin metadata kimi.
+Metaməlumat sorğulanan obyektin tərkibində qaytarılır. Məsələn, [`FindAccountById`](/az/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/az/reference/queries.md#domains-and-peers) və ya [`FindAssetDefinitionById`](/az/reference/queries.md#assets-nfts-and-rwas) istifadə edin. NFT üçün [`FindNfts`](/az/reference/queries.md#assets-nfts-and-rwas) və ya [`FindNftsByAccountId`](/az/reference/queries.md#assets-nfts-and-rwas), RWA lotları üçün isə [`FindRwas`](/az/reference/queries.md#assets-nfts-and-rwas) istifadə edin. Sonra obyektin metaməlumat sahəsini oxuyun. NFT sorğularının cavabları NFT-nin `content` xəritəsini qeydin metaməlumatı kimi göstərir.
 
-Metaməlumat açarları blokçeyn dəftərxana vəziyyətinin bir hissəsidir, buna görə də onları stabilliyini qoruyun və tətbiqə xas versiya dəyişikliklərini açar adına kodlaşdırmaqdan çəkinin, JSON dəyəri bu versiyanı açıq şəkildə daşıya bildiyi zaman.
+Metaməlumat açarları reyestr vəziyyətinin bir hissəsidir, ona görə də onları sabit saxlayın və JSON dəyəri versiyanı açıq daşıya bildikdə tətbiqin tez-tez dəyişən versiyalarını açarın adına yazmayın.

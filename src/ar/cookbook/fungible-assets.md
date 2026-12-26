@@ -1,36 +1,36 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: 29f2bdb390fc93b97f8ed9108634f70e21ba747c8606fb84093d37e9586516c1
+translation_source_hash: d881427c381f087e11c71aa4b28a30b9c7c3671903b5e7edacf4ade308d17f60
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # الأصول القابلة للاستبدال {#fungible-assets}
 
-## نتيجة {#outcome}
+## النتيجة {#outcome}
 
-فحص تعريفات الأصول الحية Taira وإكمال سجل، وإصدار، وتحويل، وتدمير، وتحقق من الرصيد على شبكة محلية مُولَّدة. تستخدم الوصفة معرفات الأصول بصيغة Base58 القياسية البروتوكولية بدون بادئة، والأسماء المستعارة المؤهلة بالنطاق، ومعرفات الحسابات بدون نطاق I105، ودفع الرسوم الصريح.
+أنشئ رمزك الخاص. افحص تعريفات الأصول الحالية على Taira، ثم سجّل أصلًا واسكّه وانقله واحرقه على شبكة محلية مولّدة، وتحقق من الأرصدة. وتستخدم الوصفة معرّفات معيارية لتعريفات الأصول بترميز Base58 من دون بادئة، وأسماء مستعارة مؤهَّلة بالنطاق، ومعرّفات حسابات بصيغة I105 بلا نطاق، ودفعًا صريحًا للرسوم.
 
-## المتطلبات الأساسية {#prerequisites}
+## المتطلبات المسبقة {#prerequisites}
 
-- `curl`، `jq`، Python 3.11 أو أحدث، Node.js 24، و`iroha` الحالي CLI.
-- وصول للقراءة فقط Taira.
-- لإجراء الشرح الكتابي، تم إنشاء شبكة محلية من [إطلاق Iroha](/ar/get-started/launch-iroha.md)، مع `./localnet/client.toml` و Torii على `http://127.0.0.1:8080`.
+- `curl` و`jq` وNode.js 24، والإصدارات الحالية من الملفات التنفيذية `iroha` و`kagami` و`musubi`.
+- وصول إلى Taira للقراءة فقط.
+- لخطوات الكتابة، شبكة محلية مولّدة من [تشغيل Iroha](/ar/get-started/launch-iroha.md)، مع `./localnet/client.toml` وTorii على `http://127.0.0.1:8080`.
 
-## خطوات {#steps}
+## الخطوات {#steps}
 
-### 1. فحص تعريفات Taira بدون موقّع تشفير {#_1-inspect-taira-definitions-without-a-signer}
+### 1. فحص تعريفات Taira من دون موقّع {#_1-inspect-taira-definitions-without-a-signer}
 
-تعريفات الأصول تحمل معرف Base58 غامض، واسم عرض، وسياسة إصدار الأصول، والمقياس الرقمي، واسم مستعار اختياري، والمالك، والكمية الإجمالية. يشمل الرصيد الفعلي أيضًا حساب الحامل ونطاق مساحة البيانات الاختياري.
+تحمل تعريفات الأصول معرّف Base58 معتمًا، واسم عرض، وسياسة قابلية السكّ، ومقياسًا عدديًا، واسمًا مستعارًا اختياريًا، ومالكًا، والكمية الإجمالية. ويتضمن الرصيد المحدد أيضًا الحساب الذي يحمله ومجال مساحة بيانات اختياريًا.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -54,58 +54,75 @@ for (const definition of items) {
 
 :::
 
-قم بتشغيل نموذج JavaScript باستخدام `node taira-assets.mjs`. معرفات الأصول العامة هي قيم Base58 عارية؛ القيمة القابلة للقراءة مثل `cookbook_credit#wonderland.universal` هي اسم مستعار يحل إلى أحد هذه المعرفات.
+شغّل صيغة JavaScript بالأمر `node taira-assets.mjs`. ومعرّفات الأصول العلنية قيم Base58 مجردة؛ أما القيمة المقروءة مثل `cookbook_credit#docs.universal` فهي اسم مستعار يدل على أحد هذه المعرّفات.
 
-### 2. إعداد المبدأ التفويضي المحلي والوجهة {#_2-prepare-the-local-authority-and-destination}
+### 2. إعداد حساب التفويض المحلي والوجهة {#_2-prepare-the-local-authority-and-destination}
 
-استخرج مبدأ التفويض المحلي من المفتاح العام في التكوين الذي تم إنشاؤه واختر حسابًا مسجلًا آخر كمستلم. لا يتم طباعة أي مفتاح خاص.
+ينتمي كل تعريف أصل إلى نطاق يملكه منشئه. احصل على نطاق لحساب العميل المحلي:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-### 3. تسجيل تعريف رقمي {#_3-register-a-numeric-definition}
+اشتق معرّف حساب العميل من مفتاحه العام، ثم أنشئ حسابًا ثانيًا يتلقى الأصل. ولا يُطبع أي مفتاح خاص.
 
-هذا المعرف المحلي فقط هو عنوان تعريف أصول صحيح غير مخصص بـ Base58. يوفّر الاسم المستعار الإسقاط القابل للقراءة من قبل الإنسان `domain.dataspace`. يسمح المقياس `2` برقمين عشريين؛ إن إغفال `--mint-once` يحتفظ بالسياسة الافتراضية `Infinitely`.
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
+```
+
+إذا سبق أن شغّلت وصفة أخرى على هذه الشبكة، فتخطَّ أوامر `musubi` و`kagami` و`account register` واضبط المتغيرات فقط.
+
+### 3. تسجيل تعريف عددي {#_3-register-a-numeric-definition}
+
+يتيح اسم مستعار مثل `cookbook_credit#docs.universal` استخدام اسم مقروء بدلًا من معرّف Base58. ويستطيع مالك النطاق أن يمنح نفسه إذن إدارة الأسماء المستعارة للأصول في ذلك النطاق:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+لا تقبل CLI قيمة `payload` إلا بصيغة [JSON المعيارية](/ar/blockchain/metadata.md#json-input-for-the-cli)، من دون مسافات.
+
+سجّل التعريف. يسمح المقياس `2` بخانتين عشريتين؛ ويُبقي عدم وضع `--mint-once` على السياسة الافتراضية `Infinitely`.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-لا تعيد استخدام هذا المعرف على Taira. تتطلب تسجيل شبكة البلوكشين العامة معرفًا جديدًا وفقًا لمعيار البروتوكول الواحد، ونطاقًا/اسم مستعار مخصصًا لتطبيقك، وتمويل الرسوم، وإذن تسجيل الأصول لبيئة تنفيذ البرنامج.
+المعرّف مثال لشبكة خاصة. ويحتاج التعريف على Taira إلى معرّف خاص به وإلى نطاق يستأجره حسابك هناك. وفي Rust تشتق `AssetDefinitionId::derive_from_components(domain, name)` معرّفًا صالحًا من نطاقك واسم الأصل.
 
-### ٤. إصدار، نقل، وتدمير {#_4-mint-transfer-and-burn}
+### 4. السكّ والنقل والحرق {#_4-mint-transfer-and-burn}
 
-جميع أوامر الكتابة تختار المسؤول المصرح به كدافع للرسوم بشكل صريح. يقوم CLI بعرض المعاملة الدقيقة قبل التوقيع وينتظر بشكل افتراضي.
+تختار جميع أوامر الكتابة حساب التفويض دافعًا للرسوم صراحةً. وتطلب CLI تقديرًا لرسوم المعاملة نفسها قبل التوقيع، وتنتظر النتيجة افتراضيًا.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -131,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-بعد التدمير، توقع رصيد المصدر `64.50`، ورصيد الوجهة `25.50`، والإجمالي الكلي `90.00`.
+بعد الحرق، توقّع رصيد مصدر قدره `64.50`، ورصيد وجهة قدره `25.50`، وكمية إجمالية قدرها `90.00`.
 
-::: warning حدود الإذن
+::: warning حدود الأذونات
 
-في Taira، قم بإرفاق `taira.tx-metadata.json` المشتق من الصنبور واستخدم `--fee-payer authority` لكل عملية كتابة. تتطلب التسجيل والإصدار أذونات المدقق النشط؛ تتطلب عملية النقل والتدمير تفويضًا أساسيًا على الرصيد المصدر. الحساب الممول من الشبكة الاختبارية ليس مُصدرًا تلقائيًا.
+يتطلب تسجيل تعريف أصل ملكية نطاقه. ويستطيع مالك التعريف أن يسكّ وحداته وأن يسمح لحساب آخر بالسكّ باستخدام `CanMintAssetWithDefinition`. ويتطلب النقل والحرق صلاحية على الرصيد المصدر.
 
 :::
 
-## تحقق {#verify}
+## التحقق {#verify}
 
-اقرأ كلا الرصيدين الملموسين ثم التعريف. تعتبر هذه الاستفسارات بعد الحالة معيار النجاح؛ سجل نتيجة بروتوكول الإرسال بمفرده ليس كذلك.
+اقرأ الرصيدين المحددين كليهما ثم التعريف. وهذه الاستعلامات عن الحالة اللاحقة هي معيار النجاح؛ ولا يكفي إيصال الإرسال وحده. ويسرد الأمر الأخير كل حائز:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -154,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-يجب أن تقارن تأكيدات التطبيق القيم الرقمية كأعداد عشرية ثابتة، وليس كقيم نقطية عائمة ثنائية، ويجب أن تتحقق من معرف التعريف بالإضافة إلى الحساب.
+ينبغي أن تقارن تحققات التطبيق القيم العددية بوصفها أعدادًا عشرية ثابتة الفاصلة، لا قيمًا ثنائية بفاصلة عائمة، وأن تتحقق من معرّف التعريف ومن الحساب معًا.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- معرّف يحتوي على `#` هو اسم مستعار أو قيمة رصيد ملموسة، وليس معرف تعريف أصل واحد قياسي للبروتوكول. استخدم قيمة Base58 العارية مع `--definition`، أو مرّر اسم مستعار مرتبط مع `--definition-alias`.
-- أخطاء `Scale` تعني أن الكمية تحتوي على أرقام عشرية أكثر مما تسمح به التعريف.
-- `Mintability` الرفض يعني أن سياسة `Once` أو `Not` أو `Limited(n)` قد استُنفدت أو مُنعت من الإصدار. لا تعيد كتابة التاريخ؛ استخدم السياسة التي أعادها استعلام التعريف.
-- الخطوة 2 تختار عمداً حساب وجهة مسجل. إذا كان قبول الأصول هو `ExplicitOnly`، قم بتوفير رصيد الوجهة من خلال مخول تدفق قبل النقل. الحارس المسمى بشكل مشابه CLI لا يسجل حسابًا أو رصيدًا؛ بل يتوقف بدلاً من إضافة أمر آخر.
-- يحدث رفض الرسوم قبل نجاح التعليمات العادية. اختر الدافع، واستخدم بيانات تعريف أصل الرسوم الخاصة بالشبكة، وتحقق من رصيده.
-- إذا كان التعريف المحلي الثابت موجودًا بالفعل من تشغيل سابق، فابدأ شبكة محلية جديدة تم إنشاؤها أو تابع باستخدام حالتها الحالية. لا تستبدل أبدًا سلسلة عشوائية خاطئة لرقم تعريف Base58.
+- المعرّف الذي يحتوي على `#` اسم مستعار أو قيمة حرفية لرصيد محدد، وليس معرّف تعريف أصل معياريًا. استخدم قيمة Base58 المجردة مع `--definition`، أو مرّر اسمًا مستعارًا مرتبطًا مع `--definition-alias`.
+- تعني أخطاء `Scale` أن في الكمية خانات كسرية أكثر مما يسمح به التعريف.
+- يعني الرفض بسبب `Mintability` أن السياسة `Once` أو `Not` أو `Limited(n)` استُنفدت أو أنها لا تسمح بالسكّ. لا تُعد كتابة السجل؛ واستخدم السياسة التي يعيدها استعلام التعريف.
+- افتراضيًا، ينشئ النقل إلى معرّف حساب غير مسجّل ذلك الحساب. وتستطيع الشبكة تعطيل ذلك، لذا تسجّل الخطوة 2 حساب الوجهة أولًا.
+- يعني `Can't register asset definition` أن الموقّع لا يملك النطاق المحدد في `--domain`. ويعني خطأ بشأن `CanManageAssetDefinitionAlias` أن منح إذن الاسم المستعار مفقود.
+- يحدث رفض الرسوم قبل تنفيذ التعليمة. حدد الدافع وتحقق من رصيد XOR لديه.
+- إذا كان التعريف المحلي الثابت موجودًا من تشغيل سابق، فشغّل شبكة محلية مولّدة جديدة أو تابع بحالته الحالية. ولا تضع أبدًا سلسلة عشوائية غير سليمة مكان معرّف Base58.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [اختبارات تكامل دورة حياة الأصول عند مراجعة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust أمثلة على بناء الأصول في نسخة التعليمات البرمجية المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
+- [اختبارات تكامل دورة حياة الأصول عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [أمثلة Rust لإنشاء الأصول عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [الأصول](/ar/blockchain/assets.md)
-- [تعليمات](/ar/blockchain/instructions.md)
-- [رموز الإذن](/ar/reference/permissions.md)
-- [JavaScript و TypeScript](/ar/guide/tutorials/javascript.md)
+- [التعليمات](/ar/blockchain/instructions.md)
+- [رموز الأذونات](/ar/reference/permissions.md)
+- [JavaScript وTypeScript](/ar/guide/tutorials/javascript.md)

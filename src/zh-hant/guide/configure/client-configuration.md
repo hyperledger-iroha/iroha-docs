@@ -1,51 +1,61 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 客戶端配置 {#client-configuration}
+# 用戶端設定 {#client-configuration}
 
-Iroha CLI 和 SDK 客戶使用 TOML 儲存庫將當前的預設設定傳送到 `defaults/client.toml`; 建立的本地網路也會寫出匹配 `client.toml` 在它們的輸出目錄中.
+Iroha CLI 與 SDK 用戶端使用 TOML 設定。儲存庫在 `defaults/client.toml` 中提供目前的預設設定；產生的本機網路也會將相符的 `client.toml` 寫入其輸出目錄。
 
-::: details 客戶端配置模板
+::: details 用戶端設定範本
 
 <<< @/snippets/client.template.toml
 
 :::
 
-## 核心領域 {#core-fields}
+## 建置客戶端配置 {#build-a-client-configuration}
 
-至少,客戶端配置識別鏈, Torii 端點和簽字帳戶:
+選擇網路並下載起始模板。替換您自己機器上的佔位符。與運營商驗證鍊和網路標識符。將私鑰保存在單獨的檔案中。
+
+<ClientTemplate />
+
+## 核心欄位 {#core-fields}
+
+用戶端設定至少必須識別鏈、網路、Torii 端點與簽署的帳戶：
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain`選擇所提交交易屬於的鏈.
-- `torii_url`點在對等節點 Torii HTTP API.
-- `[account].domain`是由 CLI 快捷方式和地址選擇器編碼所使用的;規範 `AccountId`本身是無域名.
-- `[account].public_key`和`[account].private_key`簽署交易.
+- `chain` 選擇所送出的交易屬於哪一條鏈。
+- `network_id_file` 指定 `genesis.expected_hash` 檔案，該檔案由 Kagami 寫在已簽署的創世區塊旁邊。若要將值直接寫入設定檔本身，請使用 `network_id = "hash:..."`。這兩者必須恰好設定其中一個。網路 ID 來自創世區塊，因此能夠區分共用同一個鏈 ID 的兩個網路。
+- `torii_url` 指向對等節點的 Torii HTTP API。
+- `[account].chain_discriminant` 選擇 [I105 帳戶位址](/zh-hant/reference/i105.md)的網路前綴。對於公開的 SORA 網路，您可以改為寫入 `profile = "taira"` 或 `profile = "minamoto"`。
+- `[account].public_key` 及其私鑰用於簽署交易。`private_key_file` 與 `private_key` 必須恰好設定其中一個。金鑰檔案必須是一般檔案，且只有其擁有者可以讀取。
 
-帳戶必須已經在鏈上存在.對於預設的本地網路,這是由捆綁的創世表處理的.
+未知的鍵會遭到拒絕。帳戶 ID 不含網域，因此 `[account]` 沒有 `domain` 欄位。
 
-::: info 案例敏感性
+該帳戶必須已存在於鏈上。對於預設的本機網路，隨附的創世資訊清單會處理這一點。
 
-Iroha 在規範解析後,這些名字對案例敏感. `wonderland.universal`, `Wonderland.universal`, 和 `looking_glass.universal` 它們是不同的字型.
+::: info 區分大小寫
+
+Iroha 名稱在規範剖析後區分大小寫。例如，`wonderland.universal`、`Wonderland.universal` 與 `looking_glass.universal` 是不同的網域常值。
 
 :::
 
-## 基本身份驗證 {#basic-authentication}
+## 基本身分驗證 {#basic-authentication}
 
-可選的 `[basic_auth]` 部分將 HTTP `Authorization` 標題新增到客戶端請求中. Iroha 對等節點不直接解釋這些憑證;在 Torii 在像Nginx這樣的反向代理後使用時,使用它們.
+選用的 `[basic_auth]` 區段會在用戶端請求中加入 HTTP `Authorization` 標頭。Iroha 對等節點不會直接解讀這些認證資訊；請在 Torii 位於 Nginx 等反向代理之後時使用。
 
 ```toml
 [basic_auth]
@@ -55,7 +65,7 @@ password = "ilovetea"
 
 ## 交易設定 {#transaction-settings}
 
-交易行為設定為 `[transaction]`部分:
+交易行為以 `[transaction]` 區段設定：
 
 ```toml
 [transaction]
@@ -64,31 +74,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms`是數毫秒的交易壽命.
-- `status_timeout_ms` 控制客戶等待交易狀態的時間.
-- `nonce = true` 要求客戶包含 nonce，使重複交易產生不同的雜湊.
+- `time_to_live_ms` 是以毫秒為單位的交易存續時間。
+- `status_timeout_ms` 控制用戶端等待交易狀態的時間。
+- `nonce = true` 要求用戶端加入 nonce，讓重複的交易產生不同的雜湊。
 
-## 連線排列設定 {#connect-queue-settings}
+所示的值為預設值。`time_to_live_ms` 必須至少為 1000，而 `status_timeout_ms` 不能長於 `time_to_live_ms`。
 
-目前的 Iroha 客戶端也可以使用可選的 `[connect]` 部分進行本地佇列狀態:
+此設定不會指明由誰支付交易費用。使用 CLI 時，請在每個送出交易的命令上選擇支付者，例如 `--fee-payer authority`。
+
+## 環境變數覆寫 {#environment-overrides}
+
+SDK 與 CLI 會讀取下列變數。已設定的變數優先於檔案：
+
+| 變數 | 欄位 |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect 佇列設定 {#connect-queue-settings}
+
+`iroha` CLI 還會讀取選用的 `[connect]` 區段，用於本機佇列狀態：
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-如果工作流需要持久的客戶端排隊儲存時,請使用此方法.
+CLI 使用此目錄來檢視並匯出 [Iroha Connect](/zh-hant/cookbook/wallet-connect.md) 佇列診斷資訊。預設為 `~/.iroha/connect`。此區段屬於 CLI：以 Rust SDK 載入同一檔案的程式必須先將其移除。
 
-## 建立配置 {#generating-configurations}
+## 產生設定 {#generating-configurations}
 
-對於一次性本地網路,更喜歡 Kagami 因為它寫出匹配的 Iroha 3 配置,創世,指令碼和 README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-使用生成的 `./localnet/client.toml`與 CLI:
+對於可隨時捨棄的本機網路，建議使用 Kagami，因為它會寫入彼此相符的 Iroha 3 設定檔、創世區塊、指令碼與 README：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+使用 `bash ./localnet/start.sh` 啟動對等節點，然後在 CLI 中使用產生的 `./localnet/client.toml`：
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+對於由不同機器組成的網路，`kagami network create` 會為維運人員帳戶寫入 `client.toml`。請參閱[網路部署金鑰](/zh-hant/guide/configure/keys-for-network-deployment.md)。

@@ -1,94 +1,184 @@
 ---
 translation_locale: mn
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
-# Эхлүүлэх Iroha 3 {#launch-iroha-3}
+# Iroha 3-ыг эхлүүлэх {#launch-iroha-3}
 
-Энэ хуудас нь Iroha 3 хувьд дээд түвшний агуулахын анхны ажлын орчны нөөцүүдийг ашиглан одоогийн орон нутгийн сүлжээний урсгалыг тайлбарлаж өгдөг.
+Энэ хуудсаар дөрвөн баталгаажуулагчтай, түр зуурын Iroha 3 сүлжээг өөрийн компьютер дээр эхлүүлнэ. Төгсгөлд нь ажиллаж буй бүртгэл, санхүүжүүлсэн клиент данс, энэ сайтын бусад бүх хичээлд ашиглаж болох клиентийн тохиргоотой болно.
 
-## 1. Орон нутгийн олон хамтрагчтай сүлжээ үүсгэх {#_1-generate-a-local-multi-peer-network}
+[Iroha 3 суулгах](/mn/get-started/install-iroha.md) хуудсанд гарсан бинар файлууд `PATH`-д байх шаардлагатай. Командуудыг Iroha эх кодын хуулбарын үндсэн хавтаснаас ажиллуулна уу.
 
-Одоогийн Kagami кодоос дөрвөн түнштэй localnet үүсгээрэй:
+Сүлжээг ажиллуулах хоёр арга бий:
 
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
+| Арга | Ямар үед сонгох |
+| --- | --- |
+| [Үүсгэсэн багц](#_1-generate-a-local-multi-peer-network) | тогтмол порт, уншихад хялбар тохиргоо, өөрөө удирдах скрипт хэрэгтэй үед |
+| [Удирдлагатай сүлжээ](#managed-network) | нэг командаар сүлжээтэй болохыг хүсэж, файлууд нь хаана байх нь чухал биш үед |
 
-Гаралтын директорид тохирсон сүлжээний түншийн тохиргоо болох `genesis.json`, `genesis.signed.nrt`, `client.toml` болон туслах скриптүүд агуулагдаж байна.
+Зам болон порт нь урьдчилан мэдэгддэг тул бусад хуудас үүсгэсэн багцыг ашигладаг.
 
-Улсын уугуул тест хийхийн тулд үүсгэсэн сүлжээний түншүүдийг шууд эхлүүлээрэй:
+## 1. Олон пиртэй дотоод сүлжээ үүсгэх {#_1-generate-a-local-multi-peer-network}
 
-```bash
-./localnet/start.sh
-```
-
-Контейнерт ажиллуулахын тулд ижил localnet директороос Compose-г үүсгээрэй:
+Дөрвөн баталгаажуулагчийн тохиргоо болон генезисийг үүсгэнэ үү:
 
 ```bash
-cargo run --bin kagami -- docker \
-  --peers 4 \
-  --config-dir ./localnet \
-  --image hyperledger/iroha:dev \
-  --out-file ./docker-compose.yml \
-  --force
-
-docker compose -f ./docker-compose.yml up
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Өгөгдмөл үүсгэсэн стек нь дараахыг ил гаргана:
+Пирийн тоо 4, 7, 10 эсвэл 31 хүртэлх өөр `3f + 1` утга байх ёстой. Гаралтын хавтас шинэ эсвэл хоосон байх ёстой. Түүнд дараах зүйлс орно:
 
-- сүлжээний хөрш P2P портууд `1337` - `1340`
-- Torii HTTP портуудыг `8080`-аас `8083` хүртэл
-- `./localnet/client.toml` дээр бэлэн үйлчлүүлэгчийн тохиргоо
+| Зам | Агуулга |
+| --- | --- |
+| `client.toml` | санхүүжүүлсэн клиент данс; хураамжийг XOR (`xor#universal`)-оор төлдөг, данс бүртгэж, гэрээ байршуулж чадна |
+| `peer0.toml`-аас `peer3.toml` хүртэл | баталгаажуулагчдын тохиргоо |
+| `nodes/peerN/secrets/`, `nodes/peerN/state/` | баталгаажуулагч бүрийн хувийн түлхүүрүүд болон хадгалсан бүртгэл |
+| `genesis.json`, `genesis.signed.nrt` | генезисийн манифест болон гарын үсэгтэй генезис блок |
+| `genesis.expected_hash` | клиент болон пирүүдийн таарах ёстой сүлжээний ID |
+| `runtime/operator-signer.key` | зөвхөн операторт зориулсан оношилгооны түлхүүр |
+| `start.sh`, `stop.sh` | баталгаажуулагчдыг эхлүүлэх ба зогсоох скриптүүд |
+
+::: warning
+Энэ хавтсанд хувийн түлхүүрүүд байдаг. Үүнийг хувилбарын хяналтад бүү оруул, эдгээр түлхүүрийг өөр сүлжээнд бүү дахин ашигла.
+:::
+
+Контейнергүйгээр дотоодод хурдан шалгахын тулд үүсгэсэн пирүүдийг шууд эхлүүлнэ үү:
+
+```bash
+bash ./localnet/start.sh
+```
+
+Скрипт нь Kagami-тай хамт бүтээсэн `iroha3d`-г ашигладаг. Өөр бинар файл ашиглахын тулд `IROHAD_BIN`-г тохируулна уу. Баталгаажуулагч бүр логоо `./localnet/peerN.log`-д бичнэ.
+
+Үүсгэсэн анхдагч багц дараахыг нээнэ:
+
+- пирүүдийн P2P порт: `1337`-оос `1340` хүртэл
+- Torii-ийн HTTP порт: `8080`-аас `8083` хүртэл
+- `./localnet/client.toml` дахь бэлэн клиентийн тохиргоо
 
 ## 2. Сүлжээ ажиллаж байгааг шалгах {#_2-verify-that-the-network-is-up}
 
-Эхний зангилааны төлөвийн төгсгөлийн цэгийг шалгана:
+Эхний пирийн статусын төгсгөлийн цэгийг шалгана уу:
 
 ```bash
-curl http://127.0.0.1:8080/status
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
 ```
 
-Өгөгдөлд заасан эрүүл мэндийн шалгалтууд мөн дараах зүйлийг ашиглана:
+`blocks` нь бүртгэлийн өндөр, `peers` нь холбогдсон пирийн тоо, `queue_size` нь хүлээж буй гүйлгээний тоо юм. Баталгаажуулагчид хоосон блок үүсгэдэггүй тул ачаалалгүй сүлжээнд өндөр өөрчлөгдөхгүй байх нь хэвийн.
 
 ```bash
-curl http://127.0.0.1:8080/status/blocks
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
 ```
 
-Та CLI-ийг багцлагдсан клиент тохиргоонд шууд зааж болно:
+Гүйлгээ илгээхээсээ өмнө `Ready` хариуг хүлээнэ үү. [Асуудал шийдвэрлэх →](/mn/help/overview.md)
+
+Зөвхөн бүртгэлийн өндрийг уншихын тулд:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+curl -fsS http://127.0.0.1:8080/status/blocks
 ```
 
-## 3. Nexus Хувийн мэдээлэл {#_3-nexus-profile}
-
-Энэхүү сан нь мөн `defaults/nexus/` дор SORA Nexus-т чиглэсэн тохиргооны профайлыг агуулдаг.
-
-Nexus профайлаар дотоод сүлжээний холбоотныг ажиллуулахын тулд:
+CLI-г багцад орсон клиентийн тохиргоо руу шууд чиглүүлж болно:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Тэр профайлд нэвтрэхийн тулд `defaults/nexus/client.toml`-ийг CLI ашиглаарай.
-
-## 4. Орон нутгийн сүлжээг зогсоох {#_4-stop-the-local-network}
-
-Уламжлалт үүсгэсэн локалнетийн хувьд:
+Шинэ сүлжээнд `universal.universal` домэйн аль хэдийн байдаг. Баталгаажуулагчид шинэ блок дээр тохиролцож байгааг шалгахын тулд гүйлгээ илгээнэ үү:
 
 ```bash
-./localnet/stop.sh
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
 ```
 
-Үүсгэсэн Compose багцын хувьд:
+Команд гүйлгээ хэрэгжих хүртэл хүлээгээд, дараа нь баримтыг нь хэвлэнэ.
+
+::: tip
+CLI хичээлийн турш сүлжээг ажиллуулж байгаад дуусмагц зогсооно уу.
+
+[Iroha 3-ыг CLI-аар ажиллуулах](/mn/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha-г ажиллуулах бусад арга {#other-options}
+
+### Удирдлагатай сүлжээ {#managed-network}
+
+`kagami localnet up` түлхүүрүүд болон генезисийг үүсгэж, дөрвөн баталгаажуулагчийг эхлүүлээд, дөрвүүлээ туршилтын гүйлгээг эцэслэн баталсны дараа ажлаа дуусгана:
 
 ```bash
-docker compose -f ./docker-compose.yml down
+kagami localnet up
+kagami localnet status
 ```
 
-Сүлжээ ажиллаж эхэлсний дараа [Iroha 3 -г CLI ашиглан ажиллуулна](/mn/get-started/operate-iroha-via-cli.md)-г үргэлжлүүлнэ үү.
+Гаралт нь сүлжээний `account` болон `client config`-ийг агуулна. Тэр замыг `iroha` клиентэд дамжуулна уу:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` дараа нь ижил замыг дахин хэвлэнэ. Файлууд төслийн гадна, нууц хавтсанд байрлах бөгөөд Git репозитор эсвэл Musubi-ийн нэгдсэн төсөл (workspace) бүрд тусдаа хадгалах сан байна. `down` баталгаажуулагчдыг зогсоож, бүртгэлийг хадгалдаг тул дараагийн `up` зогссон газраасаа үргэлжилнэ. `kagami localnet reset local` тухайн бүртгэлийг ашиглалтаас гаргах ба `kagami localnet logs --peer 0 --follow` баталгаажуулагчийн логийг хэвлэнэ.
+
+Дотоод хадгалалт болон багцын бүртгэл шаардлагатай сүлжээ үүсгэхдээ `--with-storage` нэмнэ үү, жишээ нь `kagami localnet up registry --with-storage`.
+
+### Docker Compose {#docker-compose}
+
+Compose v2-той Linux дээр туслах скрипт нийтэлсэн дүрсийг ашиглан дөрвөн баталгаажуулагчтай тусдаа төсөл бэлтгэнэ:
+
+```bash
+docker pull hyperledger/iroha:dev
+bash scripts/check_docker_compose.sh --prepare "$HOME/iroha-compose" hyperledger/iroha:dev
+cd "$HOME/iroha-compose"
+docker compose up --no-build --pull never --wait --wait-timeout 180
+```
+
+Клиентийн тохиргоо нь `$HOME/iroha-compose/localnet/client.toml`, портууд нь дээрхтэй ижил. Нэйтив сүлжээ ажиллаж байвал эхлээд зогсооно уу.
+
+Аль хэдийн үүсгэсэн багцад Compose файл бичихийн тулд `kagami docker`-г ижил Iroha коммитоос бүтээсэн дүрстэй хамт ашиглана уу:
+
+```bash
+kagami docker \
+  --peers 4 \
+  --config-dir ./localnet \
+  --image hyperledger/iroha:dev \
+  --out-file ./docker-compose.yml
+```
+
+Контейнерууд `localnet/nodes/`-г холбодог тул контейнерын хэрэглэгч эдгээр файлыг эзэмшдэг байх ёстой. Туслах скрипт үүнийг автоматаар тохируулна; гар аргаар команд өгөх бол өөрөө тохируулах шаардлагатай.
+
+### Nexus профайл {#_3-nexus-profile}
+
+`kagami localnet`-ээр үүсгэсэн дотоод сүлжээ нь хөгжүүлэгчид зориулсан энгийн сүлжээ юм. SORA Nexus-ийн эгнээ, стейкийн нотолгоонд суурилсан баталгаажуулагч зэрэг онцлогийг туршихын тулд Nexus багц үүсгэнэ үү:
+
+```bash
+kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
+```
+
+Энэ нь дээрх багцтай ижил файлын нэр ашигладаг тул клиентийн тохиргоо нь `./nexus/client.toml` байна. Анхдагч портууд нь ч ижил. Эхлээд нөгөө сүлжээг зогсоох эсвэл `--base-api-port` ба `--base-p2p-port`-оор өөр порт сонгоно уу.
+
+Эх кодын мод дахь `defaults/nexus/config.toml` бол операторуудад зориулсан жишээ юм. Энэ нь өөрөө бэлдэх шаардлагатай түлхүүрийн файлууд болон генезисийн хэшийг нэрлэдэг тул дангаараа эхлэхгүй. Одоо байгаа Nexus сүлжээнд пир бэлтгэхийн тулд `kagami wizard`-г ашиглана уу; [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md) хуудсыг үзнэ үү.
+
+## Дотоод сүлжээг зогсоох {#_4-stop-the-local-network}
+
+Контейнергүй үүсгэсэн дотоод сүлжээний хувьд:
+
+```bash
+bash ./localnet/stop.sh
+```
+
+Compose төслийн хувьд:
+
+```bash
+cd "$HOME/iroha-compose"
+docker compose down
+```
+
+Хоёулаа бүртгэлийг хадгална. Сүлжээг өмнөхтэй ижил командаар дахин эхлүүлнэ үү. Хоосон бүртгэлээс эхлэхийн тулд хавтсыг устгаад шинээр үүсгэнэ үү.
+
+**Удирдлагатай сүлжээ**
+
+```bash
+kagami localnet down
+```

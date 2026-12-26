@@ -7,7 +7,7 @@ observe in production.
 ## Client Setup
 
 - Store client configuration outside application source code. Load the
-  chain ID, Torii URL, signing account, and transaction settings from
+  chain ID, network ID, Torii URL, signing account, and transaction settings from
   environment-specific config.
 - Keep `client.toml` files separate for localnet, Taira, Minamoto, and
   private networks. A copied testnet signer should never become a mainnet
@@ -26,6 +26,7 @@ the current TOML fields.
 
 - Build transactions from typed SDK instructions where possible instead of
   raw JSON or string-assembled payloads.
+- Choose who pays the fee for every transaction: the authority or a sponsor.
 - Preflight important writes with read-only queries: account existence,
   asset balances, permission state, fee asset availability, and target
   object state.

@@ -1,106 +1,76 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Ваҡланған мультисиг {#weighted-multisig}
+# Ауырлыҡтар нигеҙендәге күп ҡултамға {#weighted-multisig}
 
 ## Һөҙөмтә {#outcome}
 
-Taira иҫәбендә өс кешенән торған күп һанлы иҫәпте теркәгеҙ, метамәғлүмәт инструкцияһын тәҡдим итегеҙ, уны кворумға етерлек ауырлыҡ менән раҫлағыҙ һәм күп һанлы иҫәбенең ғәмәлгә ашырылыуы тураһында мәғлүмәтте тикшерегеҙ.
+Бер нисә кеше бергә идара иткән аккаунт булдырығыҙ. Һеҙ локаль селтәрҙә өс ағзанан торған, һәр ағзаның тауыш ауырлығы билдәләнгән күп ҡултамғалы аккаунтты теркәрһегеҙ, метамәғлүмәттәрҙе үҙгәртергә тәҡдим итерһегеҙ, кворум өсөн етерлек тауыш ауырлығын йыйып, тәҡдимде хупларһығыҙ һәм һөҙөмтәне күп ҡултамғалы аккаунттың торошо буйынса тикшерерһегеҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- Өс каноник I105 ҡултамғалаусы IDs үҙ эсенә `SIGNER_A`, `SIGNER_B`, һәм `SIGNER_C`.
-- A һәм C ҡултамғасылары өсөн финансланған Taira конфигурациялар. Тәҡдим итеүсе һәм һәр раҫлаусы үҙ транзакцияһы өсөн түләй.
-- `taira.tx-metadata.json` хәҙерге faucet яуаптан яһалған, бер ҡасан да күсергән түләү активтан ID.
-- А Rust клиент проекты шул уҡ Iroha сығанаҡ ревизияһы Taira һуңғараҡ тәҡдим һәм раҫлау этаптарында ҡулланыу CLI.
-- Хәҙерге башҡарыусының күп миҡдарлы функцияһы булдырылған. Регистрация ябай иҫәптәр өсөн алдан билдәләнгән ваҡытта Iroha 3 эшләй, әммә Taira сәйәсәте һәм түләү ҡабул итеүе һаман да ғәмәлдә; әгәр йәмәғәт ҡулланыу уны инҡар итһә, localnet ҡулланығыҙ.
+- [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр, уның `./localnet/client.toml` файлы, шулай уҡ `iroha` һәм `kagami` башҡарылма файлдары.
+- `jq` һәм `openssl`.
+
+Һәр ағза өсөн бер клиент булдырығыҙ. Тәҡдим индергән йәки уны хуплаған һәр ағза үҙ транзакцияһы өсөн үҙе түләй, шуға күрә A һәм C балансын тулыландырығыҙ. Күсереү барышында һәр аккаунт шулай уҡ теркәлә:
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## Аҙымдар {#steps}
 
-### 1. Күләмле сәйәсәт яҙыу {#_1-register-a-weighted-policy}
+### 1. Ауырлыҡтар күрһәтелгән сәйәсәтте теркәү {#_1-register-a-weighted-policy}
 
-C-ның ауырлығы 2; A һәм B-ҙың һәр береһенең ауырлығы 1. Шуға күрә 3-тән торған кворум өсөн C плюс A йәки B талап ителә. Теркәлгәнгә тиклем шул уҡ сәйәсәттән каноник иҫәпте сығарығыҙ, һуңынан шул уҡ баһаны `MultisigRegister::with_account`ҡа күсерегеҙ:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-CLI этаптары өсөн баҫтырылған ҡиммәтте һаҡлағыҙ:
+Сәйәсәттә ағзаларҙың асыҡ асҡыстары, һәр береһенең тауыш ауырлығы һәм кворум күрһәтелә. C ҡул ҡуйыусыһының тауыш ауырлығы — 2, A һәм B ҡул ҡуйыусыларының һәр береһенеке — 1. Шуға күрә 3-кә тиң кворум өсөн C һәм уның менән бергә A йәки B кәрәк.
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-CLI теркәлеү командаһы, ҡағыҙланған commit-та, уның ваҡытлыса орлоғон яҙҙыра. был орлоҡто контроллер сифатында ҡабаттан файҙаланмағыҙ. контроллерҙың шәхси асҡысы юҡ: multisig власы тик раҫланған тәҡдимдәрҙән килә.
+Аккаунттың ID-һы сәйәсәт буйынса иҫәпләп сығарыла, шуға күрә бер үк асҡыстар, тауыш ауырлыҡтары һәм кворум һәр ваҡыт бер үк аккаунтты бирә. Идара итеүсенең йәшерен асҡысы юҡ. Күп ҡултамғалы аккаунт исеменән эш итеү вәкәләтен хупланған тәҡдимдәр генә бирә. Аккаунты булмаған ағзаларға аккаунт булдырыла. `--transaction-ttl` тәҡдимде хуплау өсөн тауыш йыйыу ваҡытына сик ҡуя. Айырым күрһәтелмәһә, был ваҡыт бер сәғәткә тиң.
 
-### 2. Берәр күрһәтмәне тапшырмайынса төҙөгөҙ. {#_2-build-one-instruction-without-submitting-it}
+### 2. Бер инструкцияны ебәрмәйенсә төҙөү {#_2-build-one-instruction-without-submitting-it}
 
-Глобаль `-o` коммутатор инструкциялар массивын стандарт сығарылышҡа сериаллаштыра. Ул бер транзакцияны ла индермәй һәм шуның өсөн түләү түләмәй.
+Глобаль `--emit-instructions` параметры инструкциялар массивын стандарт сығыу ағымына яҙа. Ул транзакция ебәрмәй, шуға күрә комиссия ла тотолмай. Ҡиммәт [каноник JSON](/ba/blockchain/metadata.md#json-input-for-the-cli) форматында булырға тейеш, шуға күрә команда унан һуң яңы юлға күсеү билдәһен ебәрмәй.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -108,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. "А" тип тәҡдим итегеҙ. {#_3-propose-as-signer-a}
+### 3. A ҡул ҡуйыусыһы исеменән тәҡдим индереү {#_3-propose-as-signer-a}
 
-Тәҡдим итеүсе үҙенән-үҙе үҙенең ауырлығын индерә. CLI тарафынан баҫтырылған теүәл инструкция хешын ҡуллана; хуплауҙар шул хешҡа бәйләнә.
+Тәҡдим индереүсенең тауыш ауырлығы автоматик рәүештә иҫәпкә алына. Бер тапҡыр ҡулланыла торған һан был тәҡдимде билдәләй. Уны һаҡлағыҙ һәм ҡабатлап ҡарарға тура килһә, шул уҡ ҡиммәтте ҡулланығыҙ.
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-Әле асыла торған тәҡдимде асыҡ сикләнгән һайлаусы менән исемлеккә индер:
+Хуплағанда ике ҡиммәт тә күрһәтелә. `proposal_id` тәҡдимде һайлай, ә `instructions_hash` уның теүәл йөкмәткеһен криптографик юл менән бәйләй. JSON квитанцияһында был ҡиммәттәр юҡ, шуға күрә бында текст рәүешендәге һөҙөмтә кәрәк.
+
+Хуплауҙы көткән тәҡдимде исемлеккә сығарығыҙ һәм уны хуплар алдынан йөкмәткеһен тикшерегеҙ:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. ҡултамға ҡуйыусы C тип раҫлау. {#_4-approve-as-signer-c}
+### 4. C ҡул ҡуйыусыһы исеменән хуплау {#_4-approve-as-signer-c}
 
-A-ның 1 ауырлығы менән C-ның 2 ауырлығы quorum 3-кә етә һәм тәҡдим ителгән instruction-ды multisig account исеменән үтәй.
+A тауышының 1-гә тиң ауырлығына C тауышының 2-гә тиң ауырлығын ҡушҡас, кворум өсөн кәрәкле 3 йыйыла һәм тәҡдим ителгән инструкция күп ҡултамғалы аккаунт исеменән үтәлә.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust клиенты шул уҡ сәйәсәт иҫәбенә һәм юғарыла ҡулланылған ике йәшәү циклы күрһәтмәләре менән дауам итә ала:
+### 5. Шул уҡ ғәмәлдәрҙе Rust телендә башҡарыу {#_5-do-the-same-from-rust}
+
+Бында `registrar`, `signer_a_client` һәм `signer_c_client` — `iroha::blocking::Client` тибындағы ҡиммәттәр, ә `key_a`, `key_b` һәм `key_c` — ағзаларҙың `PublicKey` тибындағы ҡиммәттәре:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
+
+`nonce_bytes` — нулгә тиң булмаған `[u8; 32]` тибындағы осраҡлы ҡиммәт. Аккаунттың ID-һы сәйәсәткә тап килмәһә, теркәү ваҡытында ул кире ҡағыла.
 
 ## Тикшереү {#verify}
 
-Артабанғы мәғлүмәтте уҡығыҙ һәм тәҡдимдең башҡаса тикшерелмәгәнен раҫлағыҙ:
+Ғәмәлдәрҙән һуңғы торошто уҡығыҙ һәм тәҡдимдең хуплауҙы көткәндәр араһында юҡлығын тикшерегеҙ:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-Метамәғлүмәттәрҙең ҡиммәте `"approved"` булырға тейеш, ҡулланған инструкция хэшиғы башҡаса күреүсән булып күренергә тейеш түгел һәм тикшерелгән контроллер ауырлыҡтарҙы `1, 1, 2` кворум менән күрһәтергә тейеш `3`.
+Метамәғлүмәттең ҡиммәте `"approved"` булырға, тәҡдим исемлектә булмаҫҡа, ә тикшерелгән сәйәсәттә сик ҡиммәте `3` һәм дөйөм тауыш ауырлығы `4` тип күрһәтелергә тейеш.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- `signatory is not part of multisig` - тәҡдим итеүсе йәки раҫлаусы клиент полиста теркәлгән I105 IDs клиенттарының береһенә тап килмәй.
-- Күп миҡдарлы иҫәпкә тәҡдим ителгән күрһәтмәләрҙе башҡарыу өсөн рөхсәт булмағанда, һуңғы раҫлау кире ҡағыла ала. Күп ҡултамғалы иҫәпкә генә түгел, ә ҡалған ҡултамғалаусыларға рөхсәт итегеҙ.
-- Ҡатнашыла торған тәҡдим булмаһа, кворумға өлгәшелгән булыуы ихтимал. TTL тамамланды, йәки яңылыш инструкция хэш / иҫәп һайлаусыһы ҡулланылды. Тағы бер тапҡыр тәҡдим итер алдынан, дәүләт имтиханын һорағыҙ.
-- Икеләтә раҫлауҙар ауырлыҡ өҫтәмәй. Һәр теркәлгән ҡул ҡуйған кеше үҙенең конфигурацияланған ауырлығын бер тапҡыр ғына индерә.
-- Тура транзакцияға ҡул ҡуйыу контролер булараҡ тыйыла. Һәр ваҡыт `MultisigPropose` һәм `MultisigApprove` ҡулланығыҙ.
-- Әгәр һуңғараҡ командалар CLI теркәү ваҡытында баҫылған иҫәпте таба алмаһа, һеҙ ваҡытлыса орлоҡто алғанһығыҙ. Каноник иҫәбен ҡушҡан сәйәсәттән сығарығыҙ һәм юғарыла күрһәтелгәнсә шул ҡиммәт менән теркәлегеҙ.
+- `not qualified to propose multisig` йәки `not qualified to approve multisig` хатаһы клиент асҡысының сәйәсәттәге ағзалар исемлегенә инмәүен аңлата.
+- `multisig occurrence already reserved` хатаһы бер тапҡыр ҡулланыла торған ошо һан менән тәҡдимдең реестрға барып етеүен аңлата. Яңы һан менән икенсе тәҡдим төҙөр алдынан тәүгеһен эҙләп ҡарағыҙ.
+- Күп ҡултамғалы аккаунттың тәҡдим ителгән инструкцияларҙы үтәргә рөхсәте булмаһа, һуңғы хуплау кире ҡағылыуы мөмкин. Вәкәләтте айырым ҡул ҡуйыусыларға ғына түгел, күп ҡултамғалы аккаунттың үҙенә лә бирегеҙ, шунан ҡалған ҡул ҡуйыусыларҙың береһе ҡабатлап ҡараһын.
+- Тәҡдим хуплауҙы көткәндәр араһында булмаһа, кворум йыйылған, TTL ваҡыты үткән йәки яңылыш аккаунт һайланған булыуы мөмкин. Ҡабат тәҡдим индерер алдынан ғәмәлдән һуңғы торошто уҡыу һорауын ебәрегеҙ.
+- Ҡабатлап хуплау тауыш ауырлығын арттырмай. Һәр теркәлгән ҡул ҡуйыусының конфигурацияла билдәләнгән тауыш ауырлығы күп тигәндә бер тапҡыр иҫәпкә алына.
+- Тәҡдимде кире алыу өсөн уның ID-һын, хешын һәм бер тапҡыр ҡулланыла торған яңы һанды күрһәтеп, `ledger multisig cancel` командаһын үтәгеҙ. Ғәмәлдән сығарыу үҙе лә тәҡдим булып тора һәм шул уҡ кворумды талап итә.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Пинк commit-та Multisig интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)
-- [Пинк commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs) буйынса Multisig мәғлүмәт моделе
-- [CLI ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs) буйынса multisig тормошҡа ашырыу
+- [Беркетелгән коммитта күп ҡултамға өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [Беркетелгән коммиттағы күп ҡултамға мәғлүмәттәре моделе](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [Беркетелгән коммитта CLI аша күп ҡултамға менән эшләү коды](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
 - [Транзакциялар](/ba/blockchain/transactions.md)
-- [Рөхсәт һәм ролдәр](./permissions-and-roles.md)
+- [Рөхсәттәр һәм ролдәр](./permissions-and-roles.md)

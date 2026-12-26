@@ -1,39 +1,45 @@
 ---
 translation_locale: ar
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# رسوم الراعي لمساحة بيانات خاصة {#sponsor-fees-for-a-private-dataspace}
+# رعاية الرسوم لمساحة بيانات خاصة {#sponsor-fees-for-a-private-dataspace}
 
-تتيح رعاية الرسوم للمستخدمين تقديم معاملات مساحة البيانات الخاصة دون امتلاك XOR. لا يزال المستخدم يوقع على المعاملة. تشير بيانات تعريف المعاملة إلى حساب الراعي، ويقوم بيئة تنفيذ البرنامج بخصم رصيد XOR للراعي مقابل رسوم الشبكة.
+تتيح رعاية الرسوم للمستخدمين إرسال المعاملات من دون امتلاك XOR. ويظل المستخدم هو من يوقّع المعاملة. ويسمّي قسم الرسوم الموقّع برنامج راعٍ، ويأخذ دفتر الأستاذ الرسوم من الرصيد الذي وضعه الراعي في ذلك البرنامج.
 
-يحتوي التكامل على ثلاثة أجزاء متحركة:
+برنامج الراعي سجل على السلسلة يملكه حساب واحد. ويتضمن:
 
-1. العقدة تسمح برعاية الرسوم
-2. حساب الراعي موجود ولديه XOR
-3. لكل مستخدم `CanUseFeeSponsor` لذلك الراعي
+1. نسخة، وهي مجموعة ثابتة من القواعد وحدود الإنفاق
+2. خزنة، وهي رصيد مخصص لهذا البرنامج وحده
+3. مستخدمين مُدرَجين يجوز لهم تحميل الرسوم عليه
 
-بعد ذلك، كل معاملة لمستخدم مُموَّل تحتاج فقط إلى هذه البيانات الوصفية:
+يختار العميل برنامجًا واحدًا ونسخة واحدة بالضبط:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-تُظهر هذه الصفحة نمطين شائعين:
+إذا لم يستطع الراعي الدفع، تُرفض المعاملة. ولا يحمّل دفتر الأستاذ المستخدم الرسوم بدلًا منه أبدًا.
 
-- المستخدم المجاني يكتب: الراعي يدفع XOR والمستخدم لا يدفع شيئًا.
-- رسوم الرموز المحلية: يدفع المستخدم للراعي برمز التطبيق، ويدفع الراعي للشبكة بـ XOR.
+تعرض هذه الصفحة نمطين شائعين:
 
-استخدم Taira أو شبكة اختبار خاصة أولاً. المساحة البيانات الخاصة الجديدة هي تغيير في المشغل والحكم؛ ولا يتم إنشاؤها بواسطة تكوين العميل.
+- **عمليات كتابة مجانية للمستخدم**: يدفع الراعي XOR ولا يدفع المستخدم شيئًا.
+- **رسوم بالرمز المحلي**: يدفع المستخدم للراعي برمز التطبيق، ويدفع الراعي للشبكة بأصل XOR.
+
+::: warning تعمل الرعاية على دفتر الأستاذ العالمي فقط
+استخدم هذا الدليل عندما تكون مساحة بياناتك مسارًا ضمن شبكة عامة، مثل مسار `restricted` على Taira. وتدفع معاملاته الرسوم بأصل XOR الخاص بالشبكة.
+
+أما مساحة البيانات الخاصة التي تشغّل جذر دفتر أستاذ خاصًا بها فتحدد عملة رسومها بنفسها، ولا توجد تلك العملة إلا داخل مساحة البيانات هذه، وترفض برامج الرعاة. ويجب أن يمتلك مستخدموها تلك العملة.
+:::
+
+استخدم Taira أو شبكة اختبار خاصة أولًا. فمساحة البيانات الخاصة الجديدة تغيير يجريه المشغّل وتقرّه الحوكمة، ولا تنشأ من إعدادات العميل.
 
 ## قيم المثال {#example-values}
 
-الأوامر أدناه تستخدم هذه العناصر النائبة:
+تستخدم الأوامر أدناه العناصر النائبة التالية:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-استخدم معرفات حسابات I105 وفقًا للبروتوكول القياسي ما لم يكن نشرُك يحتوي على أسماء مستعارة نشطة لنفس الحسابات.
+استخدم معرّفات الحسابات المعيارية I105، ما لم تكن في بيئة النشر لديك أسماء مستعارة نشطة للحسابات نفسها.
 
 ## 1. إعداد مساحة البيانات {#_1-prepare-the-dataspace}
 
-ابدأ من كتالوج مساحة البيانات الخاصة والعمل على التوجيه الموصوف في [الاتصال بمساحات البيانات SORA Nexus](/ar/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). يبدو الجزء الموجه للمشغل هكذا:
+ابدأ من فهرس مساحات البيانات الخاصة وأعمال التوجيه الموضحة في [الاتصال بمساحات بيانات SORA Nexus](/ar/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). يبدو المقتطف الموجّه إلى المشغّل كما يلي:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,20 +80,22 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-قبل الانتقال إلى معاملات المستخدم، تحقق من أن:
+يكون المسار `public` أو `restricted`. ويُشتق معرّف مساحة البيانات من `manifest_hash`. وتطابق قاعدة التوجيه حسابًا واحدًا بالضبط، أو اسم تعليمة، أو كليهما.
 
-- يظهر مسار التنفيذ الخاص في استجابة العقدة `/status`
-- يتم قبول حسابات المستخدمين عبر عملية الإعداد الخاصة بك
+قبل الانتقال إلى معاملات المستخدمين، تحقق مما يلي:
+
+- يظهر المسار الخاص في استجابة `/status` من العقدة
+- تُقبل حسابات المستخدمين عبر تدفق إعداد الحسابات الخاص لديك
 - حساب الراعي موجود
-- أصل الرسوم XOR وحساب امتصاص الرسوم صالحان على الشبكة
+- تسمّي سياسة رسوم الشبكة حسابًا للحفظ الأمين لأموال الرعاة (الخطوة 5)
 
-## 2. تسجيل الأصول في فضاء البيانات {#_2-register-assets-in-the-dataspace}
+## 2. تسجيل الأصول في مساحة البيانات {#_2-register-assets-in-the-dataspace}
 
-سجِّل تعريفات الأصول التي سيحتفظ بها المستخدمون داخل مساحة البيانات الخاصة قبل أن تربطها بمنطق التطبيق. بالنسبة لنموذج رسوم الرمز المميز المحلي، يستخدم الدليل `usage#billing.team`:
+سجّل تعريفات الأصول التي سيحوزها المستخدمون داخل مساحة البيانات الخاصة قبل ربطها بمنطق التطبيق. ولنمط الرسوم بالرمز المحلي، يستخدم هذا الدرس التعليمي `usage#billing.team`:
 
 ```text
 <asset-name>#<domain>.<dataspace>
@@ -104,24 +111,28 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-ثم قم بتسجيل تعريف الأصل. معرف تعريف الأصل على مستوى الشبكة لبروتوكول واحد قياسي `--id` هو. الاسم المستعار هو ما يجب على المطورين والمستخدمين النهائيين استخدامه في كود مساحة البيانات:
+ثم سجّل تعريف الأصل. القيمة المعيارية لـ `--id` هي معرّف تعريف الأصل على مستوى الشبكة. أما الاسم المستعار فهو ما ينبغي أن يستخدمه المطوّرون والمستخدمون النهائيون في شيفرة مساحة البيانات:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-إصدار أو نقل الرمز المحلي إلى المستخدم أثناء الانضمام:
+سُكّ الرمز المحلي أو انقله إلى المستخدم أثناء إعداد حسابه:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-استخدم نفس النمط لأصول التطبيقات في مساحة البيانات. سجّل تعريف أصل واحد لكل رمز، ومنح كل واحد منها اسم مستعار لمساحة البيانات، وارجع إلى الاسم المستعار من كود SDK بدلاً من ترميز تعريفات الأصول القياسية للبروتوكول بشكل ثابت.
+استخدم النمط نفسه لأصول التطبيق في مساحة البيانات. سجّل تعريف أصل واحدًا لكل رمز، وامنح كلًا منها اسمًا مستعارًا في مساحة البيانات، وأشر إلى الاسم المستعار من شيفرة SDK بدلًا من تثبيت معرّفات تعريفات الأصول المعيارية في الشيفرة.
 
-## 3. تسجيل أسماء المستخدمين المستعارة {#_3-register-user-aliases}
+## 3. تسجيل الأسماء المستعارة للمستخدمين {#_3-register-user-aliases}
 
-الحسابات لا تزال معرفات حسابات قياسية لبروتوكول واحد I105. الأسماء التي يراها المستخدم هي ألقاب الحساب، ويجب أن تكون الألقاب أسماء غير حساسة مثل `alice@team` أو `alice@members.team`. لا تستخدم أرقام الهواتف أو عناوين البريد الإلكتروني كأسماء مستعارة. هذه تنتمي إلى تدفق المعرفات الخاصة في القسم التالي.
+تظل الحسابات معرّفات حسابات معيارية I105. والأسماء الظاهرة للمستخدمين هي أسماء مستعارة للحسابات، وينبغي أن تكون أسماءً غير حساسة مثل `alice@team` أو `alice@members.team`. لا تستخدم أرقام الهواتف أو عناوين البريد الإلكتروني أسماءً مستعارة، فمكانها تدفق المعرّفات الخاصة في القسم التالي.
 
-إعداد الاسم المستعار يستخدم نفس المخطط الإعلاني مثل إعداد المجال. يجب أن يقوم SDK أو خدمة الإعداد بإنشاء نية `AliasSetupPlanRequestV1` خالية من الأسرار بحيث يستهدف إدخال الاسم المستعار للحساب `$USER`، يختار الدور الأساسي، يثبت معرف فضاء البيانات الرقمي، ويحمل وصاية التحقق من رسوم الإيجار-السعر الحالية. ثم قم بتخطيطه وتطبيقه كمعاملة ذرية واحدة:
+يستخدم إعداد الأسماء المستعارة أداة التخطيط التصريحية نفسها المستخدمة لإعداد النطاقات. اجعل SDK أو خدمة إعداد الحسابات تنشئ قصد `AliasSetupPlanRequestV1` خاليًا من الأسرار، يستهدف فيه إدخال الاسم المستعار للحساب `$USER`، ويختار الدور الأساسي، ويثبّت المعرّف الرقمي لمساحة البيانات، ويحمل قيد التقدير الحالي للإيجار. ثم ضع الخطة وطبّقها في معاملة ذرية واحدة:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-إذا لم يكن على المستخدم دفع XOR، استخدم خدمة الانضمام المعتمدة التي تدرك الكفيل لبناء وتقديم معاملة الإعداد. لا تقم بتقسيم استحواذ الإيجار وربط الاسم المستعار إلى معاملات تطبيق مستقلة.
+إذا كان ينبغي ألا يدفع المستخدم XOR، فاستخدم خدمة إعداد الحسابات المعتمدة التي تدعم الرعاية لإنشاء معاملة الإعداد وإرسالها. لا تقسّم الحصول على الإيجار وربط الاسم المستعار إلى معاملتي تطبيق مستقلتين.
 
-بعد ربط الاسم المستعار، تحقق منه من CLI:
+بعد ربط الاسم المستعار، تحقق منه عبر CLI:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-لإنشاء حساب جديد، يفضل استخدام خدمة الانضمام التي تبني `NewAccount` مع `uaid` مستقر وإذا لزم الأمر، `label` ابتدائي. الأمر البسيط `ledger account register --id` يقوم فقط بتسجيل معرف الحساب الواحد وفق معيار البروتوكول.
+لإنشاء حسابات جديدة، يُفضَّل استخدام خدمة إعداد حسابات تبني `NewAccount` مع `uaid` ثابت، ومع `label` أولي عند الحاجة. أما الأمر البسيط `account register --id` فلا يسجّل إلا معرّف الحساب المعياري.
 
-## 4. سجل الهاتف والبريد الإلكتروني بشكل خاص مع FHE {#_4-register-phone-and-email-privately-with-fhe}
+## 4. الحفاظ على خصوصية أرقام الهواتف وعناوين البريد الإلكتروني {#_4-keep-phone-numbers-and-email-addresses-private}
 
-استخدم أرقام الهواتف وعناوين البريد الإلكتروني كمطالبات بمُعرفات خاصة، وليس كأسماء مستعارة عامة. تدفق FHE-المدعوم يبقي المعرفات الخام خارج أسماء الحسابات المستعارة وبيانات المعاملات وحالة العالم:
+الاسم المستعار للحساب مرجع علني، ويجب ألا يحتوي على رقم هاتف خاص أو عنوان بريد إلكتروني. أبقِ بيانات الاتصال الخاصة خارج البيانات الوصفية للمعاملات وسجلات التشغيل وحالة العالم.
 
-1. يقوم المشغل بتسجيل [RAM-LFE/FHE سياسة البرنامج](/ar/blockchain/ram-lfe.md) للهاتف والبريد الإلكتروني
-2. يقوم المشغل بتسجيل سياسات المعرف النشط مثل `phone#team` و `email#team`
-3. تقوم المحفظة بتطبيع الهاتف أو البريد الإلكتروني محليًا
-4. ترسل المحفظة القيمة المشفرة إلى المحلّل
-5. يُرجع المحلّل `IdentifierResolutionReceipt`
-6. يقوم المستخدم بتقديم `ClaimIdentifier` مع سجل نتيجة البروتوكول
-7. تخزّن السلسلة معرّفًا معتمًا وهاش الإيصال، لا قيمة الهاتف أو البريد الإلكتروني الخام
+إذا كان من الضروري العثور على المستخدمين برقم الهاتف أو عنوان البريد الإلكتروني، فاستخدم [مطالبة معرّف RAM-LFE](/ar/blockchain/ram-lfe.md#claim-an-identifier). فهي لا تخزّن في دفتر الأستاذ إلا معرّفًا معتمًا، لكن مالك السياسة والعقدة التي تقدّم الخدمة يريان القيمة الأصلية. والمطالبات على مدخلات مشفّرة غير متاحة. ولا تعتمد رعاية الرسوم على هذه الخطوة.
 
-إعداد سياسة جانب المشغل هو SDK أو مهمة خدمة. قم ببناء وتقديم أزواج التعليمات هذه لكل نوع معرف:
+## 5. التحقق من سياسة الرسوم {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+الرسوم جزء من حالة السلسلة، وليست من إعدادات العقدة. وتحدد كتلة التكوين معلمة مخصصة واحدة باسم `root_fees_v1`:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| الحقل | المعنى |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | عملة الرسوم. وهي على دفتر الأستاذ العالمي XOR الخاص بالشبكة |
+| `fee_sink_account_id` | الحساب الذي يتلقى الرسوم التي تُنقل بدلًا من أن تُحرق |
+| `sponsor_vault_custody_account_id` | الحساب الذي يحتفظ بأرصدة جميع برامج الرعاة |
+| `successful_claim_fee_exempt_authorities` | الحسابات التي لا تدفع رسومًا عن مطالبة XOR علنية ناجحة |
+| `base_fee` | رسم يُفرض على كل معاملة عادية |
+| `per_byte_fee` | رسم عن كل بايت من المعاملة الموقّعة |
+| `per_instruction_fee` | رسم عن كل تعليمة أصلية |
+| `per_gas_unit_fee` | رسم عن كل وحدة من غاز التنفيذ المقيس |
 
-كررها للبريد الإلكتروني مع:
+يضبط قالب التكوين في Nexus القيمة `per_instruction_fee` على `0.001`، والقيمة `per_gas_unit_fee` على `0.00005`، والسعرين الآخرين على `0`. وتستطيع الحوكمة تغيير الأسعار وحساب تلقي الرسوم، ويسري التغيير من الكتلة التالية. أما العملة وحساب الحفظ الأمين لأموال الرعاة فلا يمكن تغييرهما بعد كتلة التكوين.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+تُحرق رسوم الشبكة. وتدفع المعاملة الناجحة عن العمل الذي أنجزته، ولا تتجاوز أبدًا الحد الذي وقّعت عليه. وتدفع المعاملة التي تُرفض أثناء تنفيذها عن عملها أيضًا. أما المعاملة المرفوضة عند القبول فلا تدفع شيئًا.
 
-أثناء عملية الانضمام، يجب على المحفظة أو الخلفية أن تقوم بالتطبيع محليًا:
+## 6. إنشاء الراعي وتمويله {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-بعد إنشاء ملف بيانات التعريف للراعي في الخطوة 8، قدم تعليمات مطالبة موقعة من المستخدم مع تلك البيانات:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-الـ CLI الحالي لا يكشف عن أوامر مكتوبة لهذه التعليمات الخاصة بالهوية. قم بإنشاء قيم `InstructionBox` متسلسلة باستخدام SDK وقدمها من خلال `ledger transaction stdin`:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-احتفظ بهذه الحواجز التوجيهية في خدمة الإلحاق بالمستخدمين:
-
-- أسماء الحساب المستعارة هي مجرد معرفات يمكن للإنسان قراءتها
-- القيم الخام للهاتف والبريد الإلكتروني لا تظهر أبدًا في الألقاب أو بيانات التعريف أو السجلات أو محتويات المعاملات
-- الحساب لديه `uaid` قبل أن يطالب بمعرّفات خاصة
-- سجلات نتائج البروتوكول مرتبطة بـ `policy_id`، `opaque_id`، `uaid`، `account_id`، وانتهاء الصلاحية
-- مفاتيح المحللات وقيم الالتزام التشفيري للبرنامج المخفي يتم التحكم فيها بواسطة الحوكمة
-
-## 5. تمكين الرعاية على العقدة {#_5-enable-sponsorship-on-the-node}
-
-رعاية الرسوم هي سياسة للعقدة/وقت التشغيل. قم بتمكينها في تكوين الرسوم Nexus:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` هو أصل رسوم الشبكة. بالنسبة لـ SORA Nexus هذا هو XOR. استخدم الاسم المستعار النشط XOR أو معرف تعريف الأصل الوحيد بمعيار البروتوكول XOR المعروض بواسطة شبكتك.
-
-`sponsor_max_fee = "0"` يعني أنه لا يوجد حد للرعاية لكل معاملة. للإنتاج، قم بتعيين حد غير صفري بعد أن تعرف الحجم الطبيعي وملف تكلفة تنفيذ المعاملات لمساحات البيانات الخاصة بك.
-
-أعد تشغيل هذا التكوين أو مرره عبر عملية المشغل العادية الخاصة بك.
-
-## 6. إنشاء الجهة الراعية وتمويلها {#_6-create-and-fund-the-sponsor}
-
-قم بإنشاء زوج مفاتيح للراعي إذا لزم الأمر:
+ولّد زوج مفاتيح للراعي عند الحاجة:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-حوّل المفتاح العام إلى صيغة الحساب لشبكتك:
+حوّل المفتاح العام إلى تنسيق الحساب المستخدم في شبكتك:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-سجّل حساب الراعي من خلال عملية الانضمام الخاصة بك:
+سجّل حساب الراعي عبر تدفق إعداد الحسابات الخاص لديك:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-موّل الراعي بمبلغ XOR من الخزانة أو حساب المطالبة أو أي حساب ممول آخر:
+أرسل XOR إلى الراعي من حساب خزانة أو حساب مطالبة أو أي حساب ممول آخر:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-لتمارين Taira، احفظ مساعد خدمة تمويل الشبكة التجريبية من [احصل على Testnet XOR على Taira](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) باسم `taira_faucet_claim.py`، ثم موّل الراعي باستخدام خدمة تمويل الشبكة التجريبية العامة بدلاً من تحويل الخزانة:
+للتجارب التمهيدية على Taira، استخدم الصنبور العام كما هو موضح في [الحصول على XOR للاختبار على Taira](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### كتابة النسخة {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+احفظ القواعد والحدود في الملف `revision.json`. تدفع هذه النسخة عن عمليات نقل رمز التطبيق وعن رسائل سجل التشغيل، وللمستخدمين المُدرَجين فقط:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-تحقق من رصيد الراعي XOR:
+- تسرد القاعدة عمليات محددة بالضبط. ولا توجد أحرف بدل، وقاعدة المنع المطابقة تتغلب على قاعدة السماح. ويمكن للمحددات أيضًا تسمية عقد منشور مع قيمة تجزئة شيفرته ونقاط دخوله، أو قيمة تجزئة محددة لبرنامج IVM، أو عمليات متعددة التوقيعات.
+- `per_transaction` هو أقصى ما يمكن أن تكلّفه معاملة واحدة. وتنطبق الحدود الأخرى على الكتلة، وعلى البرنامج بأكمله، وعلى المستخدم الواحد في حقبة طولها `epoch_length_blocks`. ويجب أن تكون القيم الأربع كلها أكبر من الصفر.
+- `reserve_floor` هو الرصيد الذي لا يجوز للرعاية استخدامه.
+- لا يمكن تعديل النسخة. لتغيير قاعدة أو حد، جهّز النسخة 2.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### إنشاء البرنامج وتمويله وتفعيله {#create-fund-and-activate-the-program}
+
+يوقّع الراعي هذه التعليمات الخمس بهذا الترتيب. لا تتضمن CLI أمرًا مخصصًا لها، لذا يستخدم هذا المثال حزمة SDK الخاصة بـ Python:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. منح المستخدم حق الوصول إلى الراعي {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` هو الحساب الوحيد الذي يستطيع تلقي عملية سحب من الخزنة. ويجب أن يكون مسجّلًا، ولا يمكن تغييره لاحقًا. و`activate_at_height` هو أقرب كتلة يمكن أن يبدأ عندها سريان النسخة. ويُرفض التفعيل ما لم يكن للبرنامج مستخدم مُدرَج واحد على الأقل أو يكن البرنامج الافتراضي لمساحة بيانات، وما لم تحتوِ خزنته على ما لا يقل عن مجموع `reserve_floor` و`per_transaction`.
 
-يجب على الراعي منح كل مستخدم إذنًا لفرض الرسوم عليه. الإذن هو ما يمنع المستخدمين من تسمية حسابات الراعي بشكل عشوائي.
+يستطيع الراعي تفويض هذا العمل. يتيح `CanManageFeeSponsorProgram` لحساب آخر إدارة جميع برامج راعٍ واحد. ويتيح `CanEnrollFeeSponsorProgram` لحساب إدراج المستخدمين في برنامج واحد وإزالتهم منه. ولا يستطيع السحب إلا الراعي نفسه.
 
-قم بتشغيل هذا كحساب الراعي، أو كحساب تشغيلي مسموح به بواسطة سياسة بيئة تنفيذ البرنامج الخاصة بك:
+## 7. إدراج مستخدم {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+أدرج كل حساب مستخدم إضافي في البرنامج، من خدمة إعداد الحسابات لديك مثلًا:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-بالنسبة لخدمات الانضمام، اجعل هذا خطوة طبيعية لتوفير الحساب وسجل:
+يمكنك إدراج معرّف حساب قبل وجود الحساب. وتستطيع أول معاملة مرعية له عندئذٍ أن تسجّله، إذا سمحت إحدى القواعد بتلك التعليمة. ولا يمنح الإدراج إذنًا بتنفيذ أي تعليمة.
+
+لتغطية كل من تُوجَّه معاملاته إلى مساحة بياناتك، اضبط نمط الأهلية في النسخة على `enrolled_or_route_default`، واطلب من المشغّلين تسمية البرنامج في فهرس مساحات البيانات:
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+لخدمات إعداد الحسابات، سجّل ما يلي:
 
 - حساب المستخدم
-- حساب الراعي
-- فضاء البيانات أو التطبيق
+- برنامج الراعي ونسخته
+- مساحة البيانات أو التطبيق
 - تذكرة الموافقة أو قرار الحوكمة
 
-لفحص صلاحيات المستخدم:
+## 8. إرسال معاملة مرعية {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. إرفاق بيانات تعريف الراعي {#_8-attach-sponsor-metadata}
-
-أنشئ ملف بيانات وصفية قابل لإعادة الاستخدام:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-أي كتابة يتم تقديمها مع هذه البيانات الوصفية تُحمّل على الكفيل:
+اختر البرنامج باستخدام خيارات الرسوم العامة:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-بالنسبة لـ SDKs، قم بإرفاق نفس كائن بيانات المعاملة بالمعاملة الموقعة. يقوم المستخدم بتوقيع المعاملة بمفتاح المستخدم. لا يقوم الراعي بتوقيع كل معاملة للمستخدم لأن منح `CanUseFeeSponsor` السابق هو التفويض.
+يتبع كل إرسال التسلسل نفسه. وتنفّذه CLI وأدوات SDK المساعدة نيابةً عنك:
+
+1. ابنِ المعاملة غير الموقّعة بالضبط مع البرنامج والنسخة.
+2. وقّع `POST /v1/fees/quote` بمفتاح المستخدم. تجيب العقدة بالرسوم، والسعة المتبقية للبرنامج، وحد أقصى لكل رسم.
+3. ضع تلك الحدود القصوى في المعاملة، ثم وقّعها وأرسلها.
+
+لا يحجز التقدير أموالًا. تتحقق العقدة مرة أخرى عند قبول المعاملة، ثم تحجز الحد الأقصى الموقّع إلى أن تصبح الكتلة نهائية.
+
+| SDK | اختيار الراعي | طلب التقدير والتوقيع | قراءة البرنامج |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
+
+لا تضع إعدادات الرسوم في البيانات الوصفية للمعاملة. فالمفاتيح `fee_sponsor` و`gas_asset_id` و`gas_limit` مرفوضة.
 
 ## النمط 1: المستخدمون لا يدفعون أي رسوم {#pattern-1-users-pay-no-fees}
 
-استخدم هذا عندما يقوم التطبيق أو المشغل بتحمل جميع رسوم الشبكة.
+استخدم هذا عندما يتحمل التطبيق أو المشغّل جميع رسوم الشبكة.
 
-قائمة التحقق للمطور:
+قائمة تحقق للمطوّر:
 
-1. حافظ على حمولة المعاملة العادية للمستخدم بدون تغيير.
-2. أضف بيانات تعريف المعاملة باستخدام `fee_sponsor`.
-3. سجّل باسم المستخدم.
-4. قدّم من خلال طريق مساحة البيانات الخاصة.
+1. أبقِ حمولة معاملة المستخدم المعتادة دون تغيير.
+2. اختر برنامج الراعي ونسخته دافعًا للرسوم.
+3. اطلب التقدير، ثم وقّع بصفتك المستخدم.
+4. أرسل عبر مسار توجيه مساحة البيانات الخاصة.
 
-لا يحتاج حساب المستخدم إلى رصيد XOR. يجب على حساب الراعي الاحتفاظ بما يكفي من XOR لتغطية رسوم Nexus المكونة.
+لا يحتاج حساب المستخدم إلى رصيد XOR. ويجب أن تحتفظ خزنة البرنامج بما يكفي من XOR فوق `reserve_floor` لتغطية الرسوم.
 
 ## النمط 2: المستخدمون يدفعون برمز محلي {#pattern-2-users-pay-a-local-token}
 
-استخدم هذا عندما لا يجب على المستخدمين الاحتفاظ بـ XOR، ولكن لا يزال الفضاء البياني يحتاج إلى رسوم تطبيق داخلية أو إنفاق رصيد أو رمز حصة.
+استخدم هذا عندما ينبغي ألا يحوز المستخدمون XOR، لكن مساحة البيانات تحتاج مع ذلك إلى رسوم داخلية للتطبيق أو إنفاق من رصيد أو رمز حصة استخدام.
 
-في هذا النمط، الرمز المحلي هو دفعة تطبيق. إنه ليس أصل رسوم الشبكة. لا يزال الكفيل يدفع رسوم الشبكة بـ XOR.
+في هذا النمط يكون الدفع بالرمز المحلي دفعًا للتطبيق. وليس هذا الرمز أصل رسوم الشبكة. ويظل الراعي يدفع رسوم الشبكة بأصل XOR.
 
-على سبيل المثال، استخدم رمزًا محليًا في مساحة البيانات الخاصة:
+استخدم مثلًا رمزًا محليًا في مساحة البيانات الخاصة:
 
 ```text
 usage#billing.team
 ```
 
-قم بتمويل المستخدمين بمبلغ `usage#billing.team` أثناء عملية الانضمام، تجديد الاشتراك، أو تخصيص الحصة. ثم اجعل عملية المستخدم معاملة ذرية:
+موّل المستخدمين بالرمز `usage#billing.team` أثناء إعداد الحساب أو تجديد الاشتراك أو تخصيص حصة الاستخدام. ثم اجعل معاملة المستخدم ذرية:
 
-1. نقل الرموز المحلية من المستخدم إلى الكفيل
-2. تنفيذ عملية التطبيق المطلوبة
-3. تضمين بيانات التعريف `fee_sponsor` حتى يدفع الراعي XOR
+1. انقل الرموز المحلية من المستخدم إلى الراعي
+2. نفّذ عملية التطبيق المطلوبة
+3. اختر برنامج الراعي كي يدفع الراعي XOR
 
-اختبار الدخان البسيط CLI هو مجرد تحويل رمز محلي برعاية XOR:
+أبسط اختبار أولي عبر CLI هو نقل الرمز المحلي وحده برعاية تُدفع بأصل XOR:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-بالنسبة لتطبيق حقيقي، لا تقدم دفعة الرموز المحلية كمعاملة منفصلة بأفضل جهد. قم ببناء معاملة موقعة واحدة تحتوي على كل من الدفعة والتعليمات التجارية، أو اكشف عن نقطة دخول للعقد تقوم بجمع الرمز المحلي قبل تنفيذ العملية التجارية.
+في التطبيق الحقيقي، لا ترسل الدفع بالرمز المحلي في معاملة منفصلة لا يُضمن نجاحها. ابنِ معاملة موقّعة واحدة تحتوي على الدفع وتعليمة العمل معًا، أو وفّر نقطة دخول في عقد تحصّل الرمز المحلي قبل تطبيق عملية العمل.
 
 احتفظ بسياسة التحويل في تطبيقك أو عقدك:
 
-- ما هي العملية التي تكلف كم وحدة توكن محلية
-- كيف يتم ربط تدفق الرموز المحلية بعمليات إعادة شحن الراعي XOR
+- كم وحدة من الرمز المحلي تكلّف كل عملية
+- كيف تتحول تدفقات الرمز المحلي الواردة إلى تعبئات لرصيد الراعي من XOR
 - ماذا يحدث عندما يكون رصيد المستخدم منخفضًا جدًا
-- ماذا يحدث عندما يكون رصيد الراعي XOR منخفضًا جدًا
+- ما يحدث عند نفاد خزنة البرنامج أو ميزانيته
 
-::: warning
+يجب أن تطابق كل تعليمة في المعاملة قاعدة سماح في نسخة البرنامج، بما في ذلك نقل الرمز.
 
-لا تستخدم `gas_asset_id` لنمط "رسم التوكن المحلي" إلا إذا كنت تريد أن يتم فرض رسوم على الراعي أيضًا في أصل تكلفة تنفيذ المعاملة هذا. في تنفيذ البرنامج الحالي البيئة، `fee_sponsor` تجعل الراعي أيضًا هو الدافع لخصومات أصول خط أنابيب الغاز المكوَّنة. بالنسبة لرسوم مستخدمي الرمز المحلي، اجمع الرمز صراحةً من خلال تحويل أو قاعدة العقد.
+## تشخيص فشل المعاملات المرعية {#debug-failed-sponsored-transactions}
 
-:::
+يحمل الرفض رمزًا ثابتًا، ويبيّن هل قد تفيد إعادة المحاولة، وارتفاع دفتر الأستاذ، والبرنامج والنسخة:
 
-## فشل تصحيح المعاملات الممولة {#debug-failed-sponsored-transactions}
-
-عادةً ما تشير أسباب الرفض الشائعة إلى خطوة إعداد مفقودة:
-
-|نص الخطأ|ماذا يجب التحقق منه|
+| الرمز | ما يجب التحقق منه |
 | --- | --- |
-| `fee sponsorship is disabled` |لا يزال `nexus.fees.sponsorship_enabled` `false` على العقدة.|
-| `fee sponsor is not authorized` |المستخدم ليس لديه `CanUseFeeSponsor` لهذا الكفيل.|
-| `fee asset ... is missing` |الراعي لا يمتلك أصل الرسوم XOR المكون.|
-| `fee balance ... is insufficient` |قم بزيادة رصيد الراعي XOR.|
-| `fee exceeds sponsor_max_fee` |رفع `sponsor_max_fee` أو تقليل حجم المعاملة/الغاز.|
-| `invalid nexus fee asset id` |قم بإصلاح `nexus.fees.fee_asset_id` أو اسم مستعار للأصل XOR.|
+| `program_not_found`، `revision_not_found` | معرّف البرنامج أو رقم النسخة في الطلب. |
+| `program_not_active`، `revision_not_active` | البرنامج في مرحلة التجهيز أو متوقف مؤقتًا أو قيد الإغلاق، أو أن نسخة أخرى هي النشطة. |
+| `beneficiary_not_eligible` | المستخدم غير مُدرَج، وليس لمسار التوجيه برنامج افتراضي مطابق. |
+| `operation_not_allowed`، `operation_denied` | لا توجد قاعدة سماح تطابق إحدى التعليمات، أو توجد قاعدة منع تطابقها. |
+| `fee_asset_not_covered` | لا تتضمن النسخة ميزانية لعملة الرسوم. |
+| `program_transaction_limit_exceeded` | الرسوم أعلى من `per_transaction`. |
+| `program_block_budget_exhausted` | انتظر الكتلة التالية. |
+| `program_epoch_budget_exhausted`، `beneficiary_epoch_budget_exhausted` | انتظر الحقبة التالية، أو فعّل نسخة بحد أعلى. |
+| `vault_insufficient` | موّل البرنامج. يجب أن يبقى الرصيد فوق `reserve_floor`. |
+| `signed_limit_exceeded` | اطلب تقديرًا جديدًا ووقّع مرة أخرى. |
+| `invalid_program_configuration` | تشغّل مساحة البيانات جذر دفتر أستاذ خاصًا بها، أو أن سجل البرنامج غير صالح. |
 
-عند تصحيح النمط 2، تحقق من كلا الرصيدين:
+عند تصحيح أخطاء النمط 2، تحقق أيضًا من XOR المتاح لدى الراعي، الذي تستخدمه لإعادة تعبئة الخزنة، ومن رصيد الرموز لدى المستخدم:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## تشغيل الراعي {#operate-the-sponsor}
+## إدارة الراعي {#operate-the-sponsor}
 
-عامل الراعي كحساب خزانة:
+تعامل مع الراعي على أنه حساب خزانة:
 
-- احتفظ بمفاتيح الراعي منفصلة لشبكة الاختبار، والمرحلة التجريبية، والشبكة الرئيسية
-- تنبيه قبل أن يصل رصيد الراعي XOR إلى الحد الأدنى للقبول
-- تعيين حد `sponsor_max_fee` غير صفري بمجرد تحديد خصائص الحركة
-- تحديد معدل الكتابات المدعومة في تطبيقك أو البوابة
-- إلغاء `CanUseFeeSponsor` عندما يغادر المستخدمون فضاء البيانات
-- مصالحة تجزئات المعاملات المشفرة للمستخدم، والمدفوعات بالرمز المحلي، وخصومات الراعي XOR
+- احتفظ بمفاتيح منفصلة للراعي لشبكة الاختبار وبيئة التجهيز والشبكة الرئيسية
+- أصدر تنبيهًا قبل أن يصل رصيد الخزنة إلى `reserve_floor`
+- اضبط حدودًا تلائم حركة المعاملات المقيسة، مع قيمة منخفضة لـ `per_beneficiary_epoch`
+- قيّد معدل عمليات الكتابة المرعية في تطبيقك أو بوابتك
+- ألغِ إدراج المستخدمين عندما يغادرون مساحة البيانات
+- طابِق قيم تجزئة معاملات المستخدمين والمدفوعات بالرمز المحلي وإيصال الرسوم في نتيجة كل معاملة
 
-إلغاء كفالة مستخدم:
+أوقف مستخدمًا واحدًا باستخدام `UnenrollFeeSponsorBeneficiary`. وأوقف البرنامج بأكمله باستخدام `PauseFeeSponsorProgram`:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| التعليمة | الأثر |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | ترفض أي رعاية جديدة. ويمكن السحب من الخزنة |
+| `BeginCloseFeeSponsorProgram` | تبدأ إغلاق برنامج متوقف مؤقتًا |
+| `WithdrawFeeSponsorProgram` | ترسل رصيد الخزنة إلى حساب الصرف لبرنامج متوقف مؤقتًا أو قيد الإغلاق |
+| `CloseFeeSponsorProgram` | تغلق البرنامج نهائيًا. ولا يمكن استخدام اسمه مرة أخرى |
+
+تتضمن حزمة SDK الخاصة بـ Python دالة بناء لكل تعليمة منها، مثل `Instruction.pause_fee_sponsor_program`.
 
 ## صفحات ذات صلة {#related-pages}
 
-- [الاتصال بمساحات البيانات SORA Nexus](/ar/get-started/sora-nexus-dataspaces.md)
-- [شغّل Iroha 3 عبر CLI](/ar/get-started/operate-iroha-via-cli.md)
+- [الاتصال بمساحات بيانات SORA Nexus](/ar/get-started/sora-nexus-dataspaces.md)
+- [تشغيل Iroha 3 عبر CLI](/ar/get-started/operate-iroha-via-cli.md)
 - [الأصول](/ar/blockchain/assets.md)
 - [الأذونات](/ar/blockchain/permissions.md)
-- [رموز الإذن](/ar/reference/permissions.md)
+- [رموز الأذونات](/ar/reference/permissions.md)

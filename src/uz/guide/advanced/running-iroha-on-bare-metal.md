@@ -1,18 +1,18 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Bare Metal-da Iroha ni ishga tushirish {#running-iroha-on-bare-metal}
+# Iroha dasturini jismoniy serverda ishga tushirish {#running-iroha-on-bare-metal}
 
-Ushbu ish jarayonini tarmoq hamkorlarini to'g'ridan-to'g'ri mezonlarda ishlatmoqchi bo'lganingizda ishlating, Docker Compose orqali emas. Joriy manba daraxti mos keladigan blokcheyn boshlang‘ich fayli, tarmoq hamkorlari konfiguratsiyasi, mijoz konfiguratsiyasi va ishga tushirish/to‘xtatish skriptlarini yozadigan Kagami generatorlarini taqdim etadi.
+Tugunlarni Docker Compose orqali emas, bevosita xostlarda ishga tushirmoqchi bo‘lsangiz, shu ish tartibidan foydalaning. Kagami bir-biriga mos genezis, tugun konfiguratsiyalari, mijoz konfiguratsiyasi hamda ishga tushirish va to‘xtatish skriptlarini yozadi.
 
-## 1. Binarlarni yaratish {#_1-build-the-binaries}
+## 1. Bajariladigan fayllarni yig‘ish {#_1-build-the-binaries}
 
-Upstream Iroha ish maydonidan:
+Asosiy Iroha ish maydonida:
 
 ```bash
 cargo build --release \
@@ -21,53 +21,84 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Bu quyidagilarni hosil qiladi:
+Natijada quyidagilar hosil bo‘ladi:
 
-- `target/release/iroha3d` tarmoq tengdosh daemon uchun
-- `target/release/iroha` uchun CLI
-- `target/release/kagami` kalit, blokcheyn genesi va localnet yaratish uchun
+- `target/release/iroha3d` — tugunning fon xizmati uchun
+- `target/release/iroha` — CLI uchun
+- `target/release/kagami` — kalitlar, genezis, mahalliy tarmoq va tarmoq yaratish uchun
 
-## 2. Mahalliy Tarmoq Yaratish {#_2-generate-a-local-network}
+## 2. Mahalliy tarmoq yaratish {#_2-generate-a-local-network}
 
-To‘rtta tugundan iborat Iroha 3 mahalliy tarmog‘ini yarating:
-
-```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
-```
-
-Chiqish katalogida yaratilgan `genesis.json`, `genesis.signed.nrt`, tarmoq ho‘kizi `config.toml` fayllari, `client.toml`, yordamchi skriptlar va o‘sha paket uchun aniq buyruqlar bilan yaratilgan `README.md` mavjud.
-
-## 3. Tarmoq tengdoshlari ishga tushiriladi {#_3-start-peers}
-
-Yaratilgan disposable localnet uchun, yaratilgan skriptdan foydalaning:
+To‘rt tugunli Iroha 3 mahalliy tarmog‘ini yarating:
 
 ```bash
-./localnet/start.sh
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Agar siz har bir tarmoq ishtirokchisini systemd kabi jarayon boshqaruvchisiga ulashingiz kerak bo'lsa, har bir tarmoq ishtirokchisi uchun `./localnet/README.md` da yozilgan ishga tushirish buyrug'idan foydalaning. Har bir tarmoq ishtirokchisining `config.toml`, shaxsiy kaliti, saqlash katalogi va portlarini alohida saqlang.
+Chiqish katalogi yangi yoki bo‘sh bo‘lishi kerak. Shundan so‘ng unda yaratilgan `genesis.json`, `genesis.signed.nrt`, har bir tugun uchun bittadan `peerN.toml` fayli, `client.toml`, yordamchi skriptlar va aynan shu to‘plam uchun aniq buyruqlar yozilgan `README.md` bo‘ladi. Har bir tugunning kalitlari va holati `nodes/peerN/` katalogida turadi.
+
+`0`-tugun Torii xizmatini 8080-portda, P2P aloqasini esa 1337-portda taqdim etadi. Har bir keyingi tugun navbatdagi portdan foydalanadi. Portlarni o‘zgartirish uchun `--base-api-port` va `--base-p2p-port` parametrlaridan foydalaning.
+
+::: tip
+
+`kagami localnet up` to‘rt validatorli tarmoqni yaratadi va ishga tushiradi, uni siz uchun Kagami boshqaradi. U reyestrni ishga tushirishlar orasida saqlab qoladi. Tarmoqni boshqarish uchun `kagami localnet status`, `logs` va `down`, uni butunlay tugatish uchun esa `kagami localnet reset <NAME>` buyrug‘idan foydalaning.
+
+:::
+
+## 3. Tugunlarni ishga tushirish {#_3-start-peers}
+
+Yaratilgan vaqtinchalik mahalliy tarmoq uchun tayyor skriptdan foydalaning:
+
+```bash
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
+```
+
+Skript ishga tushiradigan `iroha3d` bajariladigan faylini tanlash uchun `IROHAD_BIN` o‘zgaruvchisini belgilang. Har bir tugun o‘z jurnalini `peerN.log` fayliga yozadi.
+
+Har bir tugunni systemd kabi jarayonlar boshqaruvchisiga ulash kerak bo‘lsa, ularning har birini `iroha3d --config <file>` bilan ishga tushiring. Har bir tugunning konfiguratsiya fayli, maxfiy kalitlari, ombor katalogi va portlarini alohida saqlang.
 
 ## 4. Tarmoqni boshqarish {#_4-operate-the-network}
 
 Yaratilgan mijoz konfiguratsiyasidan foydalaning:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-Yaratilgan localnetni to'xtatish uchun:
+Yaratilgan mahalliy tarmoqni quyidagicha to‘xtating:
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## 5. Ishlab chiqarish yozuvlari {#_5-production-notes}
+## 5. Tugunlarni alohida xostlarda ishga tushirish {#_5-run-peers-on-separate-hosts}
 
-- Ishlab chiqarish uchun yangi shaxsiy kalitlarni yarating va ularni repozitoriyadan tashqarida saqlang.
-- Har bir tugun ayni imzolangan boshlang‘ich tranzaksiya, topologiya, ishonchli tugunlar va tasdiqlovchilarning PoPs qiymatlaridan foydalanishini ta’minlang.
-- Tarmoq hamkori boshqa mashinalardan yetib bo‘lmasligi kerak bo‘lgan holda, tinglovchi manzillarni faqat host-local interfeyslariga bog‘lang.
-- Torii ochiqligi, asosiy autentifikatsiya, TLS va tezlik chegaralash uchun teskari proksi yoki firewalldan foydalaning.
-- Boshlang‘ich holat yoki konsensus topologiyasi o‘zgarishlarini bitta tugun faylini tahrirlash emas, muvofiqlashtirilgan ko‘chirish deb qarang.
+Mahalliy tarmoq barcha kalitlarni bitta mashinada saqlaydi, shuning uchun undan faqat ishlab chiqishda foydalaning. Alohida xostlar uchun har bir xostda `kagami node init`, bir marta esa `kagami network create` buyrug‘ini bajaring. Hech bir maxfiy kalit o‘z xostidan chiqmaydi. [Birinchi validatorlarni yaratish](/uz/guide/configure/peer-management.md#create-the-first-validators) bo‘limiga amal qiling.
 
-Konteynerlashtirilgan mahalliy rivojlanish uchun, [Ishga tushurish Iroha 3](../../get-started/launch-iroha.md) Docker Compose ish oqimini ishlating.
+Yangi tarmoqni birinchi marta ishga tushirish uchun bitta qo‘shimcha bayroq kerak:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Bu bayroqni systemd xizmat fayliga kiritmang. Keyingi har bir ishga tushirishda faqat quyidagidan foydalaniladi:
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. Ishlab chiqarish muhiti uchun eslatmalar {#_6-production-notes}
+
+- Ishlab chiqarish muhiti uchun yangi maxfiy kalitlar yarating va ularni repozitoriydan tashqarida saqlang.
+- Har bir tugunga bir xil `network.toml` va imzolangan genezis faylini bering, shunda ular validatorlar hamda validatorlarning kalitga egalik isbotlari bo‘yicha bir xil ma’lumotga ega bo‘ladi.
+- Fayl o‘zgargan bo‘lsa, har safar ishga tushirishdan oldin `iroha3d --config <file> --check-config` buyrug‘ini bajaring.
+- Konsensus xavfsizligi yozuvlarini (holat katalogidagi `kura-sumeragi-records`) zaxira nusxalarga kiritmang. Tiklangan eski yozuv validatorning ikki marta ovoz berishiga yo‘l qo‘yishi mumkin.
+- Tinglovchi manzillarni xostning mahalliy interfeyslariga faqat boshqa mashinalar tugunga ulana olmasligi kerak bo‘lganda bog‘lang.
+- Torii xizmatini tashqariga ochish, oddiy autentifikatsiya, TLS va so‘rovlar tezligini cheklash uchun teskari proksi yoki xavfsizlik devoridan foydalaning.
+- Genezisni yoki validatorlar ro‘yxatini bitta tugunda tahrirlamang. Ular tarmoqning butun umri davomida o‘zgarmaydi.
+
+Konteynerlarda mahalliy ishlab chiqish uchun [Iroha 3 ni ishga tushirish](../../get-started/launch-iroha.md) sahifasidagi Docker Compose tartibidan foydalaning.

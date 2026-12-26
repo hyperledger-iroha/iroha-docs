@@ -1,61 +1,59 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/modes.md
-translation_source_hash: 3f6c2d84c7b6d325d76fb1b1a3ec0efb75381521f7fc69e7924a96532679bc61
+translation_source_hash: 2bb65481ee6ad963026f24e24e51df0a7f68323b29b3ee4286827066dff1752f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# İctimai və Özəl Blokçeynlər {#public-and-private-blockchains}
+# İctimai və özəl blokçeynlər {#public-and-private-blockchains}
 
-Iroha müxtəlif konfiqurasiyalarda işləyə bilər. Şəbəkənizin administratoru olaraq, hansı icraçının və icazə siyasətinin bir əməliyyatın qəbul ediləcəyini müəyyən edəcəyinə qərar verirsiniz.
+Iroha müxtəlif konfiqurasiyalarda işləyə bilər. Öz şəbəkənizin inzibatçısı kimi tranzaksiyanın qəbul edilib-edilməyəcəyini hansı icraçının və icazə siyasətinin müəyyən edəcəyinə siz qərar verirsiniz.
 
-Ümumi profillər xüsusi icazəli şəbəkələr və daha açıq ictimai şəbəkələrdir. Hər ikisi ayrıca node ikililəri vasitəsilə deyil, blockchain başlanğıc vəziyyəti və icraçı siyasəti vasitəsilə tənzimlənir.
+Geniş yayılmış profillər _özəl_ icazəli şəbəkələr və daha açıq _ictimai_ şəbəkələrdir. Hər ikisi ayrı qovşaq icra faylları ilə deyil, genezis vəziyyəti və icraçı siyasəti ilə konfiqurasiya edilir.
 
-Aşağıda bu iki istifadə halındakı əsas fərqləri qeyd edirik.
+Aşağıda bu iki istifadə halının əsas fərqləri göstərilir.
 
 ## İcazələr {#permissions}
 
-İctimai blokçeyndə, əksər hesabların eyni icazə dəsti olur. Özəl blokçeyndə isə hər bir hesab yalnız öz açıq icazələrini alır.
+_İctimai_ blokçeyndə hesabların çoxunun icazələr dəsti eynidir. _Özəl_ blokçeyndə isə hər hesab yalnız ona açıq şəkildə verilmiş icazələri alır.
 
 ::: info
 
-Əlavə məlumat üçün [icazələrə həsr olunmuş bölmə](/az/blockchain/permissions.md)-a baxın.
+Ətraflı məlumat üçün [icazələr haqqında ayrıca bölməyə](/az/blockchain/permissions.md) baxın.
 
 :::
 
-## şəbəkə əlaqəliləri {#peers}
+## Qovşaqlar {#peers}
 
-İctimai blokçeyndə, şəbəkə iştirakçılarının qəbulu zəncir siyasətinin bir hissəsidir. Özəl blokçeyndə isə tətbiqlər adətən etibarlı şəbəkə iştirakçı dəstini konfiqurasiyada və blokçeyn başlanğıcında (genesis) müəyyən edirlər.
+_İctimai_ blokçeyn adətən `npos` rejimində işləyir; burada seçkilər validatorları steyk qoymuş namizədlərdən seçir. _Özəl_ blokçeyn adətən `permissioned` rejimində işləyir; burada genezisdə sadalanan validatorlar dəyişmir.
 
 ::: info
 
-Ətraflı məlumat üçün [şəbəkə tərəfdaşının idarə edilməsi](peer-management.md)-a baxın.
+Ətraflı məlumat üçün [Qovşaqların idarə edilməsi](peer-management.md) səhifəsinə baxın.
 
 :::
 
 ## Hesabların qeydiyyatı {#registering-accounts}
 
-Siz necə qurmağa qərar verdiyinizdən asılı olaraq [blok zənciri başlanğıc bloku (`genesis.json`)](genesis.md), Hesab qeydiyyatı prosesi iki yoldan biriylə gedə bilər. Niyəsini anlamaq üçün əvvəlcə icazədən danışaq.
+[Genezis blokunu (`genesis.json`)](genesis.md) necə qurmağınızdan asılı olaraq hesabın qeydiyyatı iki yoldan biri ilə gedə bilər. Bunun səbəbini anlamaq üçün əvvəlcə icazələrdən danışaq.
 
-Seçilmiş icraçı hansı icazə yoxlamalarının tətbiq olunacağını müəyyən edir. Şəxsi, administrator tərəfindən idarə olunan bir şəbəkə və ya daha açıq bir şəbəkə yaratmaq üçün blockchain genesis-də standart [icazə jetonları](/az/blockchain/permissions.md) icazəsini verə bilərsiniz. Bu icazələr aktiv olduqda, hesabların qeydiyyat prosesi fərqlidir.
+Hansı icazə yoxlamalarının tətbiq olunduğunu seçilmiş icraçı müəyyən edir. İnzibatçının idarə etdiyi özəl şəbəkə və ya daha açıq şəbəkə qurmaq üçün standart [icazə tokenlərini](/az/blockchain/permissions.md) genezisdə verə bilərsiniz. Həmin icazələr qüvvəyə mindikdən sonra hesabların qeydiyyatı prosesi fərqli olur.
 
 İctimai və özəl qeydiyyat siyasətləri adətən fərqlənir:
 
-- İctimai qeydiyyat siyasəti hər hansı uyğun istifadəçidən hesab qeydiyyatını qəbul edir[^1]. İstifadəçi uyğun bir müştəriyə, dəstəklənən alqoritm üçün şəxsi açara və siyasət tərəfindən qəbul edilən qeydiyyat sorğusuna ehtiyac duyur.
+- _Açıq_ qeydiyyat siyasəti istənilən uyğun istifadəçidən hesab qeydiyyatını qəbul edir[^1]. Standart icraçı belə işləyir: tranzaksiya komissiyasını ödəyə bilən istənilən qeydiyyatlı hesab başqa hesabı qeydiyyatdan keçirə bilər.
 
-- Şəxsi qeydiyyat siyasəti bir hesabın və ya bir ağıllı müqavilənin qeydiyyat təqdim etməsinə icazə verə bilər. Xüsusi siyasət qeydiyyatı müəyyən bir zaman pəncərəsi ilə məhdudlaşdıra bilər. Həmçinin, təqdim edənin bir simvol xərcləməsini tələb edə bilər ki, onun təklifi sabitdir, çünki heç bir icazə prinsipi daha çox buraxmağa icazəsi yoxdur.
+- _Özəl_ qeydiyyat siyasəti qeydiyyatları göndərmək səlahiyyətini bir hesaba və ya bir smart müqaviləyə verə bilər. Xüsusi siyasət qeydiyyatı müəyyən vaxt aralığı ilə məhdudlaşdıra bilər. O, həmçinin göndərəndən heç bir səlahiyyətli hesabın əlavə emissiya etmək icazəsi olmadığı üçün ümumi həcmi sabit olan token xərcləməsini tələb edə bilər.
 
-- Varsayılan özəl şəbəkə nümunəsi ilə mövcud hesab hər yeni hesab üçün qeydiyyatı təqdim edir.
-
-Varsayılan icazə yoxlayıcıları tipik özəl blokçeyn istifadə halını əhatə edir.
+`Register<Account>` təlimatı həmişə artıq mövcud olan hesabdan gəlir. Onu kimin göndərə biləcəyini məhdudlaşdırmaq üçün xüsusi icraçı quraşdırın.
 
 ::: info
 
-İctimai və xüsusi rejimlər icraçı və blokçeyn başlanğıc siyasəti seçimləridir. Hər ikisi eyni node binar faylını istifadə edir. Açıq şəbəkəni işə salmadan əvvəl seçilmiş icraçı və blokçeyn başlanğıc icazələrini nəzərdən keçirin.
+İctimai və özəl rejimlər icraçı və genezis siyasəti seçimləridir. Hər ikisi eyni qovşaq icra faylından istifadə edir. Açıq şəbəkəni işə salmazdan əvvəl seçilmiş icraçını və genezis icazələrini nəzərdən keçirin.
 
 :::
 
-Əlavə məlumat üçün `Register<Account>` təlimatları haqqında [təlimatlar](/az/blockchain/instructions.md#un-register) bölməsinə müraciət edin.
+`Register<Account>` təlimatları haqqında ətraflı məlumat üçün [təlimatlar](/az/blockchain/instructions.md#un-register) bölməsinə baxın.
 
-[^1]: `Register<Account>` tək protokol-standart, domeni olmayan `AccountId` üçün blokçeyn dəftər vəziyyəti yaradır; domen yönləndirməsi və ləqəblər ayrıca idarə olunur.
+[^1]: `Register<Account>` kanonik, domensiz `AccountId` üçün reyestr vəziyyəti yaradır; domen marşrutlaşdırması və ləqəblər ayrıca idarə olunur.

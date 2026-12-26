@@ -1,92 +1,128 @@
 ---
 translation_locale: mn
 translation_source: /reference/ffi.md
-translation_source_hash: 2df23722cea2f918874f0109b31b24bb3d8dbd7f95c00d1d6d1568c5f81f68bc
+translation_source_hash: e30aa0c58c9a349d78a28cd1e4bfc5a73f98953be13501e497a81903bf64ece1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Гадаад Функцийн Интерфейсүүд (FFI) {#foreign-function-interfaces-ffi}
+# Гадаад функцийн интерфейс (FFI) {#foreign-function-interfaces-ffi}
 
-`iroha_ffi` програм хангамжийн багц нь Rust APIs-аас C ABI холболтуудыг үүсгэхэд зориулсан макро болон шинж чанаруудыг өгдөг. Энэ нь Iroha төрлүүд FFI хязгаарлалтыг давах шаардлагатай үед, жишээлбэл SDK холболтууд эсвэл хост интеграцчлалд ашиглагддаг.
+Swift, Kotlin, Java, .NET SDK Iroha-ийн Rust кодыг `connect_norito_bridge` гэсэн нэг нэйтив сангаар дууддаг. Энэ хуудас сан юу хийдэг, SDK бүр түүнийг хэрхэн ачаалдаг, C-тэй нийцтэй өөрийн кодоос хэрхэн дуудахыг тайлбарлана.
 
-## Яагаад FFI {#why-ffi}
+Ихэнх аппликейшн санг шууд дууддаггүй. Хэлэнд тань [SDK](/mn/guide/tutorials/index.md) байвал түүнийг ашиглана уу.
 
-Функц нь харьцангуй ойлгомж муутай нэг юм бөгөөд ихэнх програмчлалын хэлнүүд функц юу хийх ёстойг зөвшөөрдөг ч, функцийг хэрхэн илэрхийлэх нь маш их ялгаатай байдаг. Түүнчлэн, Rust зэрэг зарим хэлүүдэд функц дуудах үр дагавар болон түүний хийх зөвшөөрөгдсөн зүйлс нь мөн ялгаатай байдаг. Rust үед APIs нь өөр хэл эсвэл өөр хост орчноос дуудагдах хэрэгтэй, Iroha нь талбайг хэвийн болгохын тулд гадаад функцийн интерфэйс (FFI) ашигладаг.
+## FFI яагаад хэрэгтэй вэ {#why-ffi}
 
-Өнөөдөр хэрэглэгдэж буй гол стандарт нь C програмын бинар интерфейс юм. Энэ нь энгийн, өргөн ашиглагддаг, тогтвортой. Үндсэн зарчмын хувьд та бүх зүйлийг гараар хийж болох ч, Iroha нь `iroha_ffi` програмын багцыг ашиглан одоо байгаа Rust API-ээс FFI-тай нийцсэн функцуудыг үүсгэх боломжийг олгодог.
+Гадаад функцийн интерфейс (FFI) нь нэг хэл дээрх кодоос өөр хэл дээрх кодыг дуудах боломж олгодог. Өчүүхэн ялгаа нь аюулгүй байдлын асуудал болох үйлдлүүдэд SDK бүр ижил Rust хэрэгжүүлэлтийг ажиллуулахын тулд Iroha үүнийг ашигладаг:
 
-Мэдээж та үүнийг өөрийнхөөрөө хийж болно. `iroha_ffi` програм хангамжийн багц нь ердөө л та аль хэдийн үүсгэх шаардлагатай кодыг үүсгэдэг. Шаардлагатай давтагдсан загвар кодыг бичих нь ихээхэн хичээл зүтгэл, сахилга бат шаарддаг. Бүх функцийн техникийн дуудах нь FFI хязгаарыг давж гүйцлээх бүрт тодорхойгүй үйлдэл үүсгэх боломжтой `unsafe` юм. Бид үүнийг шийдвэрлэх арга нь бат бөх `repr(C)` төрлүүдийг ашиглахтай холбоотой.
+- дансны хаяг, домэйны нэр болон бусад нэрийг шалгах
+- зааврыг кодлох, гүйлгээнд гарын үсэг зурах
+- нууцлалтай шилжүүлэг, нууцлалтай Kaigi дуудлагын тэг мэдлэгийн нотолгоо үүсгэх, шалгах
+- Kagemusha офлайн хэтэвчийг ажиллуулах
 
-::: info
+Санг ачаалж чадахгүй SDK эдгээр үйлдэлд алдаа мэдээлнэ. Өөр хэрэгжүүлэлт рүү шилждэггүй.
 
-Цорын ганцexception нь заагчид юм. Null шалгалт болон хүчинтэй байдлыг дэлхий даяар хэрэгжүүлэх боломжгүй тул түүхий заагчууд (бүх цагт) зөвхөн exception тохиолдолд ашиглагддаг. Бид Iroha өгөгдлийн загвар дахь объект бүрийн бараг бүх тохиолдлын эргэн тойронд програм хангамжийн адаптеруудыг өгдөг учраас та бүхэлдээ түүхий заагчуудыг ашиглах шаардлагагүй.
+## SDK бүр нэйтив кодыг хэрхэн ачаалдаг вэ {#how-each-sdk-loads-native-code}
+
+| SDK | Нэйтив сан | Хэрхэн ачаалагддаг |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Swift | `connect_norito_bridge` | Статик `NoritoBridge.xcframework`, Swift Package Manager холбоно |
+| Kotlin ба Java | `connect_norito_bridge` | JNI. Android багцад багтсан; хостын JVM тест `IROHA_NATIVE_LIBRARY_PATH` дахь хавтсыг уншина |
+| C# / .NET | `connect_norito_bridge` | P/Invoke. NuGet багц `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64`-д зориулсан билдүүдийг агуулна |
+| JavaScript / TypeScript | `iroha_js_host` | `npm run build:native`-ээр бүтээсэн Node.js нэмэлт модуль; хөтчийн орох цэгүүд түүнийг ашигладаггүй |
+| Python | `iroha_native._crypto` | Тусдаа `iroha-native` wheel дахь Python өргөтгөлийн модуль |
+| Rust | Байхгүй | Аппликейшнүүд Rust крейтүүдийг шууд ашиглана |
+
+JavaScript болон Python-ийн сангууд нь тусдаа Rust крейтүүд юм. Энэ хуудасны үлдсэн хэсэг `connect_norito_bridge`-ийг хамарна.
+
+## Гүүрийг бүтээх {#build-the-bridge}
+
+Түүнийг SDK болон зангилаатай ижил эх кодын хувилбараас бүтээнэ үү:
+
+```bash
+cargo build --locked --release -p connect_norito_bridge --lib
+```
+
+Билд нь динамик сан, статик сан, Rust сан гаргана. C зарлалтууд [`connect_norito_bridge.h`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/include/connect_norito_bridge.h)-д бий. Apple платформд санг Swift Package Manager-т зориулж багцалдаг [`scripts/build_norito_xcframework.sh`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/scripts/build_norito_xcframework.sh)-г ашиглана уу.
+
+## Эхлээд хувилбарыг шалгах {#check-the-version-first}
+
+Сан болон түүний толгой файл нэг ABI (аппликейшний хоёртын интерфейс) хувилбартай. Өөр ямар ч дуудлагаас өмнө тэдгээрийг харьцуулж, зөрвөл зогсооно уу:
+
+```c
+#include <stdio.h>
+#include "connect_norito_bridge.h"
+
+int main(void) {
+    if (connect_norito_bridge_abi_version() != CONNECT_NORITO_BRIDGE_ABI_VERSION) {
+        fprintf(stderr, "bridge and header do not match\n");
+        return 1;
+    }
+    return 0;
+}
+```
+
+Энэ хувилбарт дугаар нь `34`. Дугаар дангаараа функц байгааг нотлохгүй тул санг ажиллах үедээ ачаалдаг программ хэрэгтэй функц бүрээ мөн хайж олох ёстой.
+
+## Дуудлагын дүрэм {#calling-rules}
+
+C функцүүд ижил загвартай:
+
+- **Буцаах утга.** `0` нь амжилттай гэсэн үг. Сөрөг тоо нь алдааны код. Толгой файл кодуудыг нэрлэж, өөрөөр ажилладаг функцийг тайлбарласан.
+- **Оролт.** Заагч (pointer) болон уртыг дамжуулна уу. Мөрүүд UTF-8 кодчилолтой бөгөөд төгсгөлийн тэг байт хэрэггүй.
+- **Гаралт.** Заагчийн (pointer) хаяг болон уртын хаягийг дамжуулна уу. Амжилттай бол сан буфер хуваарилж, хоёуланг нь бөглөнө.
+- **Эзэмшил.** Буцаж ирсэн буферийг дуудагч эзэмших бөгөөд `connect_norito_free`-ээр чөлөөлөх ёстой. C-ийн `free` функцийг бүү ашигла.
+- **Нууц өгөгдөл.** `iroha_privacy_*` функцүүдийн буферийг `iroha_privacy_free_buffer`-ээр чөлөөлнө үү; энэ нь санах ойг мөн арилгана.
+
+::: warning
+
+Сан заагч (pointer) хүчинтэй эсэхийг шалгаж чадахгүй. Буруу урт, чөлөөлсний дараа ашигласан буфер, эсвэл оролттой давхацсан гаралт нь тодорхойлогдоогүй үйлдэлд хүргэнэ.
 
 :::
 
 ## Жишээ {#example}
 
-Энд холболт үүсгэх жишээ байна:
+Энэ функц нэг сүлжээний дансны хаягийг шалгаж, 50 байтын дансны ID-г нь уншина:
 
-```rust
-#[derive(FfiType)]
-struct DaysSinceEquinox(u32);
+```c
+#include <stdint.h>
+#include <string.h>
+#include "connect_norito_bridge.h"
 
-#[ffi_export]
-impl DaysSinceEquinox {
-    pub fn update_value(&mut self, a: &u8) {
-        self.0 = *a as u32;
+int read_account_id(const char *address, uint16_t network, uint8_t account_id[50]) {
+    uint8_t *canonical = NULL, *error = NULL;
+    unsigned long canonical_len = 0, error_len = 0;
+    uint16_t prefix = 0;
+
+    int32_t status = connect_norito_account_address_parse(
+        address, strlen(address), network, 1,
+        &canonical, &canonical_len, &prefix, &error, &error_len);
+
+    int ok = status == 0 && canonical_len == 50;
+    if (ok) {
+        memcpy(account_id, canonical, 50);
     }
+    connect_norito_free(canonical);
+    connect_norito_free(error);
+    return ok ? 0 : -1;
 }
 ```
 
-Дээрх жишээ нь `DaysSinceEquinox`-ыг тодоорхойгүй заагчаар илэрхийлсэн дараахь холболтыг үүсгэнэ:
+Дөрөв дэх аргумент `network` нь хүлээгдэж буй гинжний ялгах тоо болохыг заана. Хаяг буруу бол функц `-200` буцааж, `error` JSON тайлбар агуулна. Форматыг [I105 дансны хаяг](./i105.md) хэсгээс үзнэ үү.
 
-```rust
-pub extern fn DaysSinceEquinox__update_value(handle: *mut DaysSinceEquinox, a: *const u8) -> FfiReturn {
-    // function implementation
-}
-```
+## Түгээмэл функцүүд {#common-functions}
 
-## FFI Холболт үүсгэх {#ffi-binding-generation}
+| Ажил | Функц |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Дансны хаяг унших, бичих | `connect_norito_account_address_parse`, `connect_norito_account_address_render` |
+| Нийтийн түлхүүрээс данс гаргахаас өмнө түлхүүрийг шалгах | `connect_norito_account_public_key_admit_v1` |
+| `domain.dataspace` нэр шалгах | `connect_norito_domain_id_validate_v1` |
+| Нэр шалгах | `connect_norito_name_validate_v1` |
+| Кодолсон гүйлгээний агуулгад гарын үсэг зурах | `connect_norito_sign_transaction_payload_v1` |
+| Гарын үсэгтэй гүйлгээг JSON хэлбэрээр харуулах | `connect_norito_decode_signed_transaction_json_v1` |
+| Нэг зааврыг Norito-ийн хоёр бүтцийн хооронд хөрвүүлэх | `connect_norito_transcode_instruction_v1` |
 
-`iroha_ffi` програмын багцыг FFI хэлбэрээр дуудах боломжтой функцуудыг үүсгэхэд ашигладаг. `Rust` бүтэц, аргуудыг харгалзан, холбоосыг гатлахын тулд шаардлагатай `unsafe` кодыг үүсгэдэг.
+[Norito бүтцээс](./norito.md) хамаардаг функцүүд түүнийг аргументаар авна: `CONNECT_NORITO_LAYOUT_CURRENT` (`0`) эсвэл `CONNECT_NORITO_LAYOUT_DENSE` (`1`). Сан бүтцийг байтуудаас хэзээ ч таамагладаггүй.
 
-Rust төрлийг `FfiType::into_ffi`-р дамжин FFI хил дамжиж чадах бат бөх `repr(C)` төрөл рүү шилжүүлдэг. Энэ нь эсрэгээрээ ч хийгддэг: FFI `ReprC` төрөл нь `FfiType::try_from_ffi`-ээр дамжуулан `Rust` төрөл рүү шилждэг.
-
-::: warning
-
-Эсрэг хөрвүүлэг алдаатай байж болзошгүй бөгөөд тодорхой бус үйлдэл үүсгэж болдог болохыг анхаарна уу. Бид хамгийн илэрхий алдаанаас зайлсхийхийн тулд бүх хүчээ гаргаж чадах боловч, програмын зөв байдлыг өөрийн тал дээр баталгаажуулах шаардлагатай.
-
-:::
-
-Барьц үүсгэх гол шинж чанарууд нь `ReprC`, `FfiType`, ба `FfiConvert` юм.
-
-|Онцлог|Тайлбар|
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ReprC`      |Энэ шинж чанар нь C ABI-нд нийцсэн бат бөх төрлийг илэрхийлдэг. Энэхүү төрөл нь FFI хязгаарлалт хооронд аюулгүйгээр хуваалцах боломжтой.|
-| `FfiType`    |Энэ шинж чанар нь өгөгдсөн `Rust` төрлийн хувьд тохирох `ReprC` төрлийг тодорхойлдог. Тодорхойлсон `ReprC` төрлийг үүсгэгдсэн FFI функцийн API дахь `Rust` төрлийн оронд ашигладаг.|
-| `FfiConvert` |Энэхүү шинж чанар нь `Rust` төрлийг `ReprC` төрөлд хөрвүүлэх эсвэл буцаж хөрвүүлэхэд ашиглагддаг хоёр аргыг `into_ffi` болон `try_from_ffi` тодорхойлдог.|
-
-Тэмдэглээрэй, FFI-ийн өмчлөл шилжихгүй, ил тод бус зааврын төрөлүүдээс бусад бүх тохиолдолд. Өмчлөл тээгч бусад бүх төрөлүүд, жишээлбэл `Vec<T>`, хуулбарлагддаг.
-
-### Нэрний хутгалт {#name-mangling}
-
-Үүссэн FFI объектуудын нэрэнд хоёр доогуур зурвас ашиглагдааг анхаарна уу:
-
-- `StructName` бүтэц дээр тодорхойлогдсон `inherent_fn` аргын хувьд, FFI нэр нь `StructName__inherent_fn` байх болно.
-- `StructName` бүтэц дэх `TraitName` шинжийн `MethodName` арга дээр FFI нэр нь `StructName__TraitName__MethodName` байх болно.
-- `StructName` бүтэц дэх `field_name` талбарыг тохируулахын тулд FFI функцийн нэр нь `StructName__set_field_name` байх болно.
-- `StructName` бүтэц дэх `field_name` талбарыг авахын тулд FFI функцын нэр нь `StructName__field_name` байх болно.
-- `StructName` бүтэц дэх өөрчлөгдөж болох `field_name` талбарыг авахын тулд FFI функцын нэр нь `StrucuName__field_name_mut` байх болно.
-- Өөрөө зогсож буй `module_name::fn_name` хувьд, FFI нэр нь `module_name::__fn_name` байх болно.
-- Ерөнхий бус шинж чанарууд болон тэдний хэрэгжилтийг FFI-д хуваалцах боломж олгодог шинж чанаруудын хувьд (доор `Clone`-ийг үзнэ үү), FFI нэр нь `module_name::__clone` байх болно.
-
-  ```rust
-  impl Clone for Type1 {
-      fn clone(&self) -> Self;
-  }
-  impl Clone for Type2 {
-      fn clone(&self) -> Self;
-  }
-  ```
+Толгой файл мөн жижиглэнгийн хураамж, эцэслэн баталсан гүйлгээний шалгалт, нууцлалтай тооцоо, Kaigi, Парламентын саналын хуудас, SoraFS, Kagemusha хэтэвчид зориулсан функцүүдийг зарладаг. [Гүүрийн README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/README.md) тэдгээрийн аюулгүй байдлын дүрмийг тайлбарласан.

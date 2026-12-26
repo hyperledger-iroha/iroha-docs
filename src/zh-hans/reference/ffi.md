@@ -1,92 +1,128 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/ffi.md
-translation_source_hash: 2df23722cea2f918874f0109b31b24bb3d8dbd7f95c00d1d6d1568c5f81f68bc
+translation_source_hash: e30aa0c58c9a349d78a28cd1e4bfc5a73f98953be13501e497a81903bf64ece1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 外部函数接口 (FFI) {#foreign-function-interfaces-ffi}
+# 外部函数接口（FFI） {#foreign-function-interfaces-ffi}
 
-`iroha_ffi`盒子提供了从 Rust APIs 中生成C ABI 结合的宏和特征.它用于 Iroha 类型需要跨越 FFI 边界时,例如通过 SDK 结合或主机集成.
+Swift、Kotlin、Java 和 .NET SDK 通过一个原生库 `connect_norito_bridge` 调用 Iroha 的 Rust 代码。本页说明该库的作用、每个 SDK 如何加载它，以及如何从你自己的 C 兼容代码中调用它。
 
-## 为什么 FFI {#why-ffi}
+大多数应用程序从不直接调用该库。如果有适用于你所用语言的 [SDK](/zh-hans/guide/tutorials/index.md)，直接使用它即可。
 
-函数是一个相当抽象的实体,虽然大多数语言都同意一个函数应该做什么,此外,在某些语言中,例如: Rust, 呼叫函数的后果和它被允许做的事情也不同. Rust APIs 需要从另一个语言或不同的接待环境中调用, Iroha 使用外部函数接口 (FFI) 为平衡竞争环境.
+## 为什么使用 FFI {#why-ffi}
 
-今天使用的主要标准是C应用程序二进制接口.它简单,广泛可用和稳定.原则上,你可以手动完成所有事情,但 Iroha 提供了`iroha_ffi` crate来生成 FFI-合适的函数从现有的 Rust API.
+外部函数接口（FFI）允许一种语言的代码调用另一种语言的代码。对于哪怕细微差异都会造成安全隐患的操作，Iroha 使用它来确保每个 SDK 都运行相同的 Rust 实现：
 
-当然，您也可以按自己的方式实现。`iroha_ffi` crate 只会生成无论如何都得编写的代码。手动编写必要的样板代码需要相当程度的谨慎与自律。跨越 FFI 边界的每次函数调用都是 `unsafe`，可能造成未定义行为。我们通过使用**稳健的** `repr(C)` 类型解决了这个问题。
+- 检查账户地址、域名称和其他名称
+- 编码指令并对交易签名
+- 为隐私转移和私密 Kaigi 通话创建并检查零知识证明
+- 运行 Kagemusha 离线钱包
 
-::: info
+无法加载该库的 SDK 会为这些操作报告错误。它不会回退到其他实现。
 
-唯一的例外是指针.无效检查和有效性不能在全球范围内执行,因此原始指标 (如往常) 只应用于特殊情况下. 由于我们提供了几乎每一个对象的封装器在 Iroha 数据模型中,你根本不需要使用原始指针.
+## 每个 SDK 如何加载原生代码 {#how-each-sdk-loads-native-code}
 
-:::
+| SDK | 原生库 | 加载方式 |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Swift | `connect_norito_bridge` | 静态 `NoritoBridge.xcframework`，由 Swift Package Manager 链接 |
+| Kotlin 和 Java | `connect_norito_bridge` | JNI。Android 软件包已包含该库；主机 JVM 测试读取 `IROHA_NATIVE_LIBRARY_PATH` 中的目录 |
+| C# / .NET | `connect_norito_bridge` | P/Invoke。NuGet 软件包包含适用于 `linux-x64`、`linux-arm64`、`osx-x64`、`osx-arm64` 和 `win-x64` 的构建 |
+| JavaScript / TypeScript | `iroha_js_host` | 使用 `npm run build:native` 构建的 Node.js 插件；浏览器入口点不使用它 |
+| Python | `iroha_native._crypto` | 单独的 `iroha-native` wheel 中的 Python 扩展模块 |
+| Rust | 无 | 应用程序直接使用 Rust crates |
 
-## 举例 {#example}
+JavaScript 库和 Python 库是单独的 Rust crates。本页其余部分介绍 `connect_norito_bridge`。
 
-这是一个结合式生成的例子:
+## 构建桥接库 {#build-the-bridge}
 
-```rust
-#[derive(FfiType)]
-struct DaysSinceEquinox(u32);
+从与 SDK 和节点相同的源代码修订版本构建它：
 
-#[ffi_export]
-impl DaysSinceEquinox {
-    pub fn update_value(&mut self, a: &u8) {
-        self.0 = *a as u32;
+```bash
+cargo build --locked --release -p connect_norito_bridge --lib
+```
+
+该构建会生成一个动态库、一个静态库和一个 Rust 库。C 声明位于 [`connect_norito_bridge.h`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/include/connect_norito_bridge.h) 中。对于 Apple 平台，使用 [`scripts/build_norito_xcframework.sh`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/scripts/build_norito_xcframework.sh)，它会将该库打包以供 Swift Package Manager 使用。
+
+## 首先检查版本 {#check-the-version-first}
+
+该库及其头文件共用一个 ABI（应用程序二进制接口）版本。在进行任何其他调用之前对比两者，如果不同则停止：
+
+```c
+#include <stdio.h>
+#include "connect_norito_bridge.h"
+
+int main(void) {
+    if (connect_norito_bridge_abi_version() != CONNECT_NORITO_BRIDGE_ABI_VERSION) {
+        fprintf(stderr, "bridge and header do not match\n");
+        return 1;
     }
+    return 0;
 }
 ```
 
-上面的示例将产生以下结合与 `DaysSinceEquinox`表示为不透明指标:
+此修订版本中的版本号为 `34`。仅凭该数字不能证明某个函数存在，因此在运行时加载该库的程序还必须查找其所需的每个函数。
 
-```rust
-pub extern fn DaysSinceEquinox__update_value(handle: *mut DaysSinceEquinox, a: *const u8) -> FfiReturn {
-    // function implementation
-}
-```
+## 调用规则 {#calling-rules}
 
-## FFI 结合性生成 {#ffi-binding-generation}
+C 函数遵循相同的模式：
 
-其他 `iroha_ffi` 盒子用于生成通过 FFI. 给出 `Rust` 结构和方法,它们产生了 `unsafe` 您需要的代码才能跨越链接界限.
-
-一个 Rust 类型被转换为一个强大的 `repr(C)` 类型,可以通过 FFI 跨越`FfiType::into_ffi` 的边界.这也是相反的: FFI `ReprC` 类型通过 `FfiType::try_from_ffi` 转换为`Rust`.
+- **返回值。** `0` 表示成功。负数是错误代码。头文件列出这些代码的名称，并说明所有与此不同的函数。
+- **输入。** 传入指针和长度。字符串采用 UTF-8 编码，不需要以零字节结尾。
+- **输出。** 传入指针的地址和长度的地址。成功时，该库会分配缓冲区并填充这两个值。
+- **所有权。** 返回的缓冲区归你所有，必须使用 `connect_norito_free` 释放。不要使用 C 的 `free` 函数。
+- **隐私数据。** 使用 `iroha_privacy_free_buffer` 释放由 `iroha_privacy_*` 函数返回的缓冲区，该函数还会擦除内存。
 
 ::: warning
 
-请注意,相反的转换是错误的,可能导致未定义的行为. 虽然我们可以尽最大努力避免最明显的错误, 你必须确保你的计划是正确的.
+该库无法检查指针是否有效。长度错误、在释放后使用缓冲区，或输出与输入重叠，都属于未定义行为。
 
 :::
 
-允许结合生成的主要特征是 `ReprC`, `FfiType`和 `FfiConvert`.
+## 示例 {#example}
 
-|品质|描述|
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|`ReprC`|这种特征代表了一个符合C ABI 的强类型.该类型可以安全地跨越 FFI 边界进行共享. |
-|`FfiType`|这个特征为给定的 `Rust`类型定义了相应的 `ReprC` 类型.在生成的 FFI 函数中的 API 中,使用已定义的`ReprC` 类型代替`Rust` 类型 .|
-|`FfiConvert`|这一特征定义了两种方法 `into_ffi` 和 `try_from_ffi`,用于将 `Rust`类型转换为或从 `ReprC`类型. |
+以下函数检查某个网络的账户地址，并读取其 50 字节的账户 ID：
 
-请注意,除了不透明的指标类型外,对 FFI 没有所有权转移.所有其他拥有所有权的类型,如 `Vec<T>`,都被克隆.
+```c
+#include <stdint.h>
+#include <string.h>
+#include "connect_norito_bridge.h"
 
-### 名称修饰 {#name-mangling}
+int read_account_id(const char *address, uint16_t network, uint8_t account_id[50]) {
+    uint8_t *canonical = NULL, *error = NULL;
+    unsigned long canonical_len = 0, error_len = 0;
+    uint16_t prefix = 0;
 
-注意 FFI 对象的生成名称中使用双重凸点:
+    int32_t status = connect_norito_account_address_parse(
+        address, strlen(address), network, 1,
+        &canonical, &canonical_len, &prefix, &error, &error_len);
 
-- 对于 `StructName`结构上定义的`inherent_fn`方法,FFI 名称将是`StructName__inherent_fn`.
-- 为了 `MethodName` 这种方法 `TraitName` 中的特征 `StructName` 结构, FFI 这个名字是 `StructName__TraitName__MethodName`.
-- 为设置 `field_name` 在该领域 `StructName` 结构, FFI 函数的名称将是 `StructName__set_field_name`.
-- 为了得到 `field_name` 在该领域 `StructName` 结构, FFI 函数的名称将是 `StructName__field_name`.
-- 为了在 `StructName`结构中获得可变的 `field_name` 字段,函数名称 FFI 将是 `StrucuName__field_name_mut`.
-- 对于独立的 `module_name::fn_name`,FFI 名称将是 `module_name::__fn_name`.
-- 对于非通用且允许在 FFI 中共享其实施的特征 (见下文`Clone`),FFI 名称将是 `module_name::__clone`.
+    int ok = status == 0 && canonical_len == 50;
+    if (ok) {
+        memcpy(account_id, canonical, 50);
+    }
+    connect_norito_free(canonical);
+    connect_norito_free(error);
+    return ok ? 0 : -1;
+}
+```
 
-  ```rust
-  impl Clone for Type1 {
-      fn clone(&self) -> Self;
-  }
-  impl Clone for Type2 {
-      fn clone(&self) -> Self;
-  }
-  ```
+第四个参数表示 `network` 是预期的链区分符。如果地址错误，该函数返回 `-200`，`error` 中包含 JSON 说明。格式参见 [I105 账户地址](./i105.md)。
+
+## 常用函数 {#common-functions}
+
+| 任务 | 函数 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 读取或写入账户地址 | `connect_norito_account_address_parse`、`connect_norito_account_address_render` |
+| 从公钥派生账户之前检查该公钥 | `connect_norito_account_public_key_admit_v1` |
+| 检查 `domain.dataspace` 名称 | `connect_norito_domain_id_validate_v1` |
+| 检查名称 | `connect_norito_name_validate_v1` |
+| 对已编码的交易载荷签名 | `connect_norito_sign_transaction_payload_v1` |
+| 以 JSON 形式显示已签名的交易 | `connect_norito_decode_signed_transaction_json_v1` |
+| 在两种 Norito 布局之间转换一条指令 | `connect_norito_transcode_instruction_v1` |
+
+依赖 [Norito 布局](./norito.md)的函数将其作为参数接收：`CONNECT_NORITO_LAYOUT_CURRENT`（`0`）或 `CONNECT_NORITO_LAYOUT_DENSE`（`1`）。该库绝不会根据字节猜测布局。
+
+头文件还声明了用于零售费用、已提交交易检查、隐私结算、Kaigi、议会选票、SoraFS 和 Kagemusha 钱包的函数。[桥接库 README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/README.md) 说明了它们的安全规则。

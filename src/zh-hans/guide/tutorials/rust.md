@@ -1,42 +1,47 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Rust {#rust}
 
-Rust 的实现存在于主要工作空间中,并且仍然是与 Iroha 3 代码库合作的最直接方式.
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
-## 你得到的 {#what-you-get}
+Rust SDK 是 `iroha` crate。它使用与节点自身相同的数据类型。使用它从 Rust 应用程序读取账本状态、构建并签名交易、等待最终性，以及流式接收事件。
 
-目前,上游存储库揭示:
+## 包含的内容 {#what-you-get}
 
-- `iroha` Rust 客户端盒
-- `iroha` CLI 作为最完整的参考客户端
-- 在 SDK 层中使用的共享数据模型,加密和 Norito 盒
+上游仓库目前提供：
+
+- `iroha` Rust 客户端 crate，包含异步客户端和阻塞客户端
+- `iroha` CLI，基于该 crate 构建的完整应用程序
+- SDK 层使用的共享数据模型、密码学和 Norito crate
 
 ## 建议的起点 {#recommended-starting-point}
 
-对于项目目前的状态,请从参考 CLI 和工作空间本身开始:
+克隆工作区，检出你的网络所运行的提交版本，并构建 CLI。该仓库在 `rust-toolchain.toml` 中固定了其 Rust 工具链：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-cargo build --workspace
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
-运行已注入的默认客户端配置:
+然后[准备本地网络](/zh-hans/guide/tutorials/index.md#prepare-a-local-network)，并使用生成的客户端配置列出其中的域：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --release -p iroha_cli --bin iroha -- \
+  --config ./localnet/client.toml ledger domain list
 ```
 
-## 试看 Taira 只阅读 {#try-taira-read-only}
+## 以只读方式试用 Taira {#try-taira-read-only}
 
-在同一工作区检出目录中，尝试公共 Taira 诊断助手：
+从同一个工作区检出目录中，试用公共 Taira 诊断辅助工具：
 
 ```bash
 cargo run --bin iroha -- taira doctor \
@@ -44,42 +49,179 @@ cargo run --bin iroha -- taira doctor \
   --json
 ```
 
-在路线级别检查时,直接使用 Torii 的 JSON API:
+对于路由级检查，直接使用 Torii 的 JSON API：
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
-在创建 `taira.client.toml`后,同一个二进制器可以对 Taira 执行已签名的 canary 命令. 保持这些单元测试与普通的测试分开,因为它们需要采用水龙头资助的帐户和现场测试网可用性.
+创建 `taira.client.toml` 之后，同一个二进制文件可以针对 Taira 运行需要签名的试探性命令。将这些命令与普通单元测试分开，因为它们需要由水龙头注资的账户，并依赖在线测试网的可用性。
 
-## 使用 Rust 客户端盒 {#using-the-rust-client-crate}
+## 使用 Rust 客户端 crate {#using-the-rust-client-crate}
 
-固定您的网络所使用的 Iroha Git修改:
+固定你的网络所使用的 Iroha Git 修订版本：
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
+eyre = "0.6"
 ```
 
-如果您需要最完整的实践中使用 Rust 表面的例子,请检查:
+对于本地检出目录，使用 `iroha = { path = "/path/to/iroha/crates/iroha" }`。
 
+下面的示例使用 `iroha::blocking` 中的阻塞客户端。在异步应用程序中，使用 `iroha::client::Client::builder(config).build()?`，并在网络调用后添加 `.await`。如果在异步运行时中调用阻塞客户端，它会返回错误。
+
+### 连接 {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+配置文件指定 Torii URL、网络 ID，以及账户及其私钥。客户端使用该密钥对每笔交易签名。
+
+要为新密钥创建账户 ID：
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` 创建 ML-DSA-65 密钥。
+
+### 读取 {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+循环到达下一页时，`list` 会请求该页。`list_page` 读取一页。`Collection` 为每个列表命名，例如 `Domains`、`Accounts`、`AssetDefinitions`、`Nfts` 和 `Transactions`。
+
+### 提交并确认 {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+费用参数表示由签名账户付费。`submit` 构建交易，向 Torii 请求其确切费用，添加返回的限额，签名，发送，并等待交易变为 `Applied`。`submit_all` 将多条指令放入一笔交易。
+
+要在发送之前保存哈希值，自行执行相同的步骤：
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### 流式接收事件 {#stream-events}
+
+::: warning
+在提交之前打开事件流。它只提供实时数据：不会重新连接，也不会重放过去的事件。中断之后，读取交易状态。
+:::
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+`account.blocks().subscribe(height)` 流式传输完整的区块。该账户需要 `CanReadAllLedgerData` 权限。
+
+### 处理错误 {#handle-errors}
+
+读取操作和流返回 `iroha::Error`：
+
+| 变体 | 含义 |
+| --- | --- |
+| `Api` | Torii 拒绝了请求。`code()` 返回错误代码。 |
+| `InvalidListQuery` | 查询无效。SDK 没有发送该查询。 |
+| `Http` | 响应带有错误状态，但没有结构化错误。 |
+| `Transport`、`Timeout` | 请求失败或耗时过长。 |
+| `StreamClosed`、`StreamProtocol` | 事件流因错误而结束。 |
+
+`submit` 返回 `eyre::Report`。对其进行向下转型以找出原因。`TransactionRejectionReason` 包含拒绝的原因。`TransactionDispatchOutcomeUnknownError` 表示交易仍可能成功：检查其哈希值，不要发送新交易。
+
+## 查找更多示例 {#find-more-examples}
+
+要了解 Rust 接口的实际用法，查看：
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
 
-对于账本管理的托管工作流程,请参见 [原生资产托管](/zh-hans/blockchain/escrow.md#rust-sdk).目前, Rust 数据模型对市场托管,通用资产锁定,匿名托管,查询和事件提供了最完整的类型覆盖范围.
+该 crate 还涵盖隐私结算、持久化支付操作、支付 QR 码、Musubi 软件包查询和 [Kaigi 通话](/zh-hans/guide/tutorials/kaigi.md)。
 
-您可以使用以下方式再生本地 CLI 帮助快照:
+对于由账本管理的托管工作流，参见[原生资产托管](/zh-hans/blockchain/escrow.md#rust-sdk)。对于市场托管、通用资产锁定、匿名托管、查询和事件，Rust 数据模型目前提供最完整的类型支持。
+
+要将完整的 CLI 参考写入文件，运行：
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+cargo run --release -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli.md
 ```
-
-## 备忘录 {#notes}
-
-- CLI 目前比单独的盒子文件提供了更好的覆盖.
-- 对于运营商式流量, CLI 的文档是最当前的来源.

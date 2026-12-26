@@ -1,54 +1,55 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: f95261b0416abfcd87881135ceb9b604a1cdde2dd1afc79fecf9c113a256a8c7
+translation_source_hash: fd999248f8a1cde1dff0aa5df7ccb0ade266075c1ec6b34f522534d96590ca5a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Ilovalar rivojlanishi {#application-development}
+# Ilovalar ishlab chiqish {#application-development}
 
-Iroha ilovalari tranzaksiya xatti-harakatini aniqlashtirishi, imzolash holatini saqlab qolishi va so'rovlar va hodisalarni ishlab chiqarishda kuzatish oson bo'lgan tarzda ishlatishi kerak.
+Iroha ilovalarida tranzaksiyalar qanday ishlashi ochiq ko‘rinib turishi, imzolash holati cheklangan doirada saqlanishi, so‘rovlar va hodisalardan esa ishlab chiqarish muhitida kuzatish oson bo‘ladigan tarzda foydalanilishi kerak.
 
-## Mijozning oʻrnatilishi {#client-setup}
+## Mijozni sozlash {#client-setup}
 
-- Ilova manba kodidan tashqarida mijoz konfiguratsiyasini saqlang. ID, Torii URL zanjirini, imzolash hisobini va muomala sozlamalarini atrof-muhitga oid konfiguratsiyalardan yuklab oling.
-- `client.toml` fayllarini lokalnet, Taira, Minamoto va xususiy tarmoqlar uchun alohida saqlang. Testnet imzochisi nusxasi hech qachon mainnet imzochisiga aylanishi kerak emas.
-- Transaksiya muddatlari va status vaqtlarini bila turib o'rnating. juda qisqa umr ko'rish odatiy tarmoq g'amginligi ostida tugashi mumkin, juda uzoq bo'lsa, takrorlangan ma'lumotlarni asoslash qiyinroq qiladi.
-- `nonce = true` ni faqat takrorlangan operatsiyalarda alohida hashlar bo'lishi kerak bo'lganda ishlating. Idempotent biznes operatsiyalari uchun ilova so'rovini ID saqlash va qayta ishlatish, shuning uchun qayta urinishlar izlanishi mumkin.
+- Mijoz konfiguratsiyasini ilovaning manba kodidan tashqarida saqlang. Zanjir identifikatori, tarmoq identifikatori, Torii URL manzili, imzolovchi hisob va tranzaksiya sozlamalarini muhitga xos konfiguratsiyadan yuklang.
+- Mahalliy tarmoq, Taira, Minamoto va yopiq tarmoqlar uchun alohida `client.toml` fayllarini saqlang. Sinov tarmog‘idan nusxalangan imzolovchi hech qachon asosiy tarmoq imzolovchisiga aylanmasligi kerak.
+- Tranzaksiyalarning amal qilish muddati va holatni kutish taym-autlarini o‘ylab belgilang. Juda qisqa muddat tarmoqdagi odatiy kechikish tebranishlarida tugab qolishi mumkin, juda uzuni esa takroriy yuborishlarni tushunishni qiyinlashtiradi.
+- `nonce = true` dan faqat takroriy tranzaksiyalarning xeshlari har xil bo‘lishi kerak bo‘lganda foydalaning. Idempotent biznes amallari uchun ilova so‘rovi identifikatorini saqlang va qayta ishlating, shunda qayta urinishlarni kuzatib borish mumkin bo‘ladi.
 
-Joriy TOML maydonlari uchun [Klientning konfiguratsiyasi](/uz/guide/configure/client-configuration.md)-ni ko'ring.
+Joriy TOML maydonlari uchun [Mijoz konfiguratsiyasi](/uz/guide/configure/client-configuration.md) sahifasiga qarang.
 
-## Transaksiyalar {#transactions}
+## Tranzaksiyalar {#transactions}
 
-- Agar iloji bo'lsa, xom JSON yoki simli yig'ilgan foydali yuklar o'rniga SDK yozuvi ko'rsatmalaridan tranzaksiyalarni quring.
-- Preflight muhim faqat o'qiladigan so'rovlar bilan yozadi: hisob mavjudligi, aktiv balanslari, ruxsatnoma holati, to'lov aktivlarining mavjudligi va maqsad ob'ekti holati.
-- Transaksiya hashini, vakolat hisobini, ko'rsatmalarning qisqartmasi va kutilayotgan holat o'zgarishini taqdim etishdan oldin yozib oling.
-- `Rejected`, `Expired` bilan boshqacha muomala qilish va vaqt ajratish natijalari turlicha. Vaqt o'tishi mijoz yakuniy holatni kuzatmaganligini anglatadi; u tarmoq tranzaksiyaga beparvo ekanligini isbotlamaydi.
-- Muvaffaqiyatli yozishdan so'ng, hosil bo'lgan holatni biznes operatsiyasiga mos keladigan so'rov yoki hodisa tekshiruvi bilan tasdiqlash.
+- Imkon qadar tranzaksiyalarni xom JSON yoki satrlardan yig‘ilgan foydali yuklar o‘rniga SDK-ning tiplangan ko‘rsatmalaridan tuzing.
+- Har bir tranzaksiya uchun komissiyani kim to‘lashini tanlang: vakolatli hisob yoki homiy.
+- Muhim yozuvlarni faqat o‘qiydigan so‘rovlar bilan oldindan tekshiring: hisob mavjudligi, aktiv balanslari, ruxsatlar holati, komissiya aktivining mavjudligi va maqsadli obyekt holati.
+- Yuborishdan oldin tranzaksiya xeshi, vakolatli hisob, ko‘rsatmalarning qisqacha mazmuni va kutilayotgan holat o‘zgarishini qayd eting.
+- `Rejected`, `Expired` va taym-aut natijalarini turlicha qayta ishlang. Taym-aut mijoz yakuniy holatni ko‘rmaganini bildiradi; u tarmoq tranzaksiyani e’tiborsiz qoldirganini isbotlamaydi.
+- Muvaffaqiyatli yozuvdan keyin hosil bo‘lgan holatni biznes amaliga mos so‘rov yoki hodisalar nazorat nuqtasi yordamida tekshiring.
 
-Transaksiya mexanikasini ko'rish uchun [Transaksiyalar](/uz/blockchain/transactions.md)
+Tranzaksiyalar qanday ishlashi haqida [Tranzaksiyalar](/uz/blockchain/transactions.md) sahifasiga qarang.
 
-## So'rovlar va voqealar {#queries-and-events}
+## So‘rovlar va hodisalar {#queries-and-events}
 
-- Oʻzgarishlarni bildirish uchun joriy holat va hodisalar oqimlari soʻrovlaridan foydalaning. O'yinlarni qayta-qayta keng so'rovlar bilan almashtirishdan qoching.
-- Hisob, aktiv va blok ro'yxatlari kabi keng takrorlanishi mumkin bo'lgan so'rovlarni sahifalashtirish.
-- Subscriptions va trigger uchun tor filtrlarni afzal ko'rish. keng filtrlar diagnostika uchun foydali, lekin zaruriy bo'lmagan ijro va mijoz tomoni qayta ishlash qo'shishi mumkin.
-- Oxirgi nuqtalar mavjudligini aniqlash osonroq bo'lishi uchun, faqat o'qiladigan tutun tekshiruvlarini imzolangan bitim sinovlaridan ajratib qo'ying.
+- Joriy holat uchun so‘rovlardan, o‘zgarishlar haqidagi bildirishnomalar uchun hodisa oqimlaridan foydalaning. Hodisalarni qayta ishlashni takrorlanadigan keng qamrovli so‘rovlar bilan almashtirmang.
+- Hisoblar, aktivlar va bloklar ro‘yxati kabi keng qamrovli iteratsiyalanadigan so‘rovlarni sahifalang.
+- Obunalar va triggerlar uchun tor filtrlarni afzal ko‘ring. Keng filtrlar diagnostika uchun foydali, lekin ortiqcha bajarish va mijoz tomonidagi qayta ishlashni ko‘paytirishi mumkin.
+- So‘nggi nuqta mavjudligini aniqlash oson bo‘lishi uchun faqat o‘qiydigan tezkor tekshiruvlarni imzolangan tranzaksiya sinovlaridan alohida saqlang.
 
-Qarang [So'rovlar](/uz/blockchain/queries.md), [Havf-havoyatlar](/uz/blockchain/events.md) va [Filterlar](/uz/blockchain/filters.md).
+[So‘rovlar](/uz/blockchain/queries.md), [Hodisalar](/uz/blockchain/events.md) va [Filtrlar](/uz/blockchain/filters.md) sahifalariga qarang.
 
-## Agentlar yordamida rivojlanish {#agent-assisted-development}
+## Agentlar yordamida ishlab chiqish {#agent-assisted-development}
 
-- Agentlardan tranzaksiya kodini yozishni so'rashdan oldin hujjatlarni, SDK kodini va faqat o'qish uchun tarmoq holatini tekshiringlar.
-- `TAIRA_LIVE=1` kabi atrof muhit bayrog'i ortida jonli tarmoq sinovlarini o'tkazing.
-- Xususiy kalitlarni, hisobni tiklash materialini, API tokenlarini yoki yo'naltirilgan autentifikatsiya sarlavhalarini ko'rsatkichlarga qo'ymang.
-- Har qanday agent jonli testnet tranzaksiyasini taqdim etishdan oldin muomala rejasi talab qilinadi. rejada tarmoq, vakolat, ko'rsatmalar, to'lov aktivlari, parvozdan oldingi o'qishlar, kutilayotgan natija va qayta urinish xatti-harakatlari nomlanishi kerak.
+- Agentlardan tranzaksiya kodini yozishni so‘rashdan oldin ularga hujjatlar, SDK kodi va tarmoq holatini faqat o‘qish rejimida ko‘rib chiqish imkonini bering.
+- Jonli tarmoqdagi sinovlar faqat `TAIRA_LIVE=1` kabi muhit bayrog‘i bilan ataylab yoqilganda ishlasin.
+- Maxfiy kalitlar, hisobni tiklash ma’lumotlari, API tokenlari yoki uzatilgan autentifikatsiya sarlavhalarini promptlarga qo‘ymang.
+- Har qanday agent jonli sinov tarmog‘iga tranzaksiya yuborishidan oldin tranzaksiya rejasini talab qiling. Rejada tarmoq, vakolatli hisob, ko‘rsatmalar, komissiya aktivi, oldindan bajariladigan o‘qishlar, kutilayotgan natija va qayta urinish tartibi ko‘rsatilishi kerak.
 
-Taira MCP ish oqimi uchun [ni ko'rish: SORA 3: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents).
+Taira MCP ish jarayoni haqida [SORA 3 asosida ishlab chiqish: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) sahifasiga qarang.
 
-## SDK gigiyena {#sdk-hygiene}
+## SDK bilan ishlash tartibi {#sdk-hygiene}
 
-- Pin SDK va ikkilamchi versiyalar [ Qo'shiqlilik matrisi](/uz/reference/compatibility-matrix.md) yordamida birgalikda.
-- Yaratilgan mijoz kodi, snippetlar va namunalarni yuqori tomonga o'rnatilgan ish maydonini qayta ko'rib chiqish bilan sinxronlashtiring.
-- Transaksiyalarni barpo etish kodini yaratish uchun birlik sinovlarini va sizning dasturingiz bog'liq bo'lgan eng kichik o'qish va yozish yo'llari uchun integratsiya sinovlarini qo'shing.
+- [Moslik jadvali](/uz/reference/compatibility-matrix.md) yordamida SDK va bajariladigan fayl versiyalarini birga qat’iy belgilang.
+- Yaratilgan mijoz kodi, kod parchalari va misollarni asosiy ish maydonining qat’iy belgilangan reviziyasi bilan bir xil holatda saqlang.
+- Tranzaksiya tuzadigan kod uchun birlik testlarini, ilovangiz tayanadigan eng kichik o‘qish va yozish yo‘llari uchun integratsiya testlarini qo‘shing.

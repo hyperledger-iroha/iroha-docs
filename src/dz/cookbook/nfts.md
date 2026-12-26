@@ -1,68 +1,72 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# NFTs {#nfts}
 
-## གྲུབ་འབྲས་ {#outcome}
+# NFT {#nfts}
 
-Taira NFT གནས་སྟངས བརྟག་ཞིབ་འབད། དེ་ལས་ བཏོན་ཡོདཔ ས་གནས དྲ་རྒྱ ཅིག་ནང་ NFT ཁྱད་པར་ཅན་ཅིག་ཐོ་བཀོད་ གསར་བཅོས་ སྤོ་བཤུད་དང་ འདྲི་དཔྱད འབད། ལཱ་རྒྱུན གིས་ ཡོངས་སུ་རྫོགས ཤེས་ཚད་ཅན `name$domain.dataspace` NFT ID དང་ ཚད་ལྡན I105 ཇོ་བདག་ IDs ལག་ལེན་འཐབ།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+Taira གི་ NFT གནས་སྟངས་ཞིབ་དཔྱད་འབད། དེ་ལས་གསར་བཟོ་འབད་མི་ས་གནས་ཡོངས་འབྲེལ་གུ་ NFT ཐུན་མིན་ཅིག་ཐོ་བཀོད་འབད་ དུས་མཐུན་བཟོ་ སྤོ་སོར་འབད་དེ་འདྲི་དཔྱད་འབད། ལཱ་གི་རྒྱུན་རིམ་འདི་ནང་ `name$domain.dataspace` ཆ་ཚང་བཀོད་མི་ NFT ID དང་ཇོ་བདག་གི་ I105 ID ཚད་ལྡན་ལག་ལེན་འཐབ་ཨིན།
 
-- `curl`,`jq`, Python 3.11 ཡང་ན་ཤུལ་ལས་དང་ ད་ལྟོའི `iroha` CLI
-- ཀློག་ཐངས་རྐྱངམ་ཅིག་ Taira ཐོབ་ཚུགསཔ་ཨིན།
-- ཡིག་ཚང་གི་དོན་ལུ་ [ལས་ ས་གནས དྲ་རྒྱ ཐོན་སྐྱེད་འབད་ Iroha](/dz/get-started/launch-iroha.md)འགོ་བཙུགསཔ་ད་ `./localnet/client.toml` དང་ Torii ལུ་ `http://127.0.0.1:8080`.
+## སྔོན་དགོས {#prerequisites}
 
-## རིམ་པ་ཚུ་ {#steps}
+- `curl`, `jq` དང་ད་ལྟོའི་ `iroha`, `kagami` དང་ `musubi` བཱའི་ན་རི་ཚུ།
+- Taira ལུ་ལྷག་ནི་རྐྱངམ་ཅིག་གི་འཛུལ་སྤྱོད།
+- འབྲི་ནི་ལུ་ [Iroha འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་བཟོ་མི་ས་གནས་ཡོངས་འབྲེལ་ཅིག་དགོ། དེ་ནང་ `./localnet/client.toml` ཡོདཔ་དང་ Torii འདི་ `http://127.0.0.1:8080` གུ་གཡོག་བཀོལ་ཏེ་ཡོད་དགོ།
 
-### 1. མི་མང་གི་བསྡུ་ལེན་ Taira བརྟག་ཞིབ་འབད་ {#_1-inspect-the-public-taira-collection}
+## རིམ་པ་ཚུ {#steps}
 
-སྟོངམ་གི་ཤོག་ལེབ་འདི་ ཀློག་ཐེངསམ་ཅིག་ཨིནམ་ད་ འདི་གི་དོན་ལས་ དགོས་མཁོ་ཅན་གྱི་ཤོག་ལེབ་ནང་ལུ་ མཐོང་ཚུགས་མི་ NFTs ཚུ་མེད་ཟེར་ཨིན་མས།
+### 1. Taira གི་མི་མང་བསྡུ་གསོག་ཞིབ་དཔྱད་འབད། {#_1-inspect-the-public-taira-collection}
+
+ཤོག་ལེབ་སྟོངམ་ཐོབ་པ་ཅིན་ལྷག་ནི་མཐར་འཁྱོལཝ་ཨིན། དེ་གི་དོན་དག་འདི་ཞུ་མི་ཤོག་ལེབ་ནང་མཐོང་ཚུགས་པའི་ NFT མེདཔ་ཨིན།
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs གིས་ ཁྱད་དུ་འཕགས་པའི་ཐོ་ཡིག་ཚུ་ཨིན། ཨང་གྲངས་ཀྱི་སྒྲོམ་མེན། ཁོང་ནང་ ID ཡོད་པའི་ཁར་ བདག་འཛིན་པ་གཅིག་ཡོདཔ་མ་ཚད་ `content` མེ་ཊ་ཌའི་ཊ་ཀ་པཡང་ཡོདཔ་ཨིན།
+NFT ཚུ་རེ་རེ་སོ་སོ་ཨིན་པའི་ཐོ་ཨིན། ཨང་གྲངས་ཀྱི་ལྷག་ལུས་མེན། རེ་རེ་ལུ་ ID ཅིག་དང་ཇོ་བདག་གཅིག་ JSON གནས་གོང་ཚུ་གི་འབྲེལ་ཐོ་བསྡུས་པ་ཅིག་ཡོད། བསྡུ་གསོག་ནང་འབྲེལ་ཐོ་དེ་ལུ་ `metadata` ཟེར་སླབ་ཨིནམ་དང་ NFT ཐོ་དང་ `iroha` CLI ནང་ `content` ཟེར་སླབ་ཨིན།
 
-### ས་གནས་ཀྱི་བདག་འཛིན་འཐབ་མི་ཚུ་ལུ་ གྲ་སྒྲིག་འབད་ IDs {#_2-prepare-local-owner-ids}
+### 2. ས་གནས་ཀྱི་ཇོ་བདག་གི་ ID གྲ་སྒྲིག་འབད། {#_2-prepare-local-owner-ids}
 
-འབྲི་དཔེ་འདི་གིས་ བརྟག་ཞིབ་འབད་ཡོད་པའི་ `wonderland.universal` མངའ་ཁོངས་འདི་ལག་ལེན་འཐབ་ཨིན། རིམ་སྒྲིག་འབད་ཡོད་པའི་དབང་ཚད་འདི་ དེ་གི་སྒེར་གྱི་ལྡེ་མིག་འདི་ གསལ་སྟོན་མ་འབད་བར་ འཐོབ་ཞིནམ་ལས་ སྤོ་བཤུད་འགྲོ་ཡུལ་སྦེ་ ཐོ་བཀོད་འབད་ཡོད་པའི་རྩིས་ཐོ་གཞན་མི་ཅིག་ གདམ་ཁ་རྐྱབས།
+NFT ཅིག་མངའ་ཁོངས་ཅིག་གི་ནང་ཚུདཔ་དང་ མངའ་ཁོངས་ཀྱི་ཇོ་བདག་གིས་དེ་ནང་ NFT ཐོ་བཀོད་འབད་ཆོག། ས་གནས་ཞབས་ཏོག་ལེན་མིའི་རྩིས་ཐོ་ལུ་མངའ་ཁོངས་ཅིག་ལེན།
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` དབྱེ་བྲག་འདི་ NFT ཡིག་སྣོད་ནང་ཚུད་ཡོདཔ་ཨིན། ཁྱོད་ཀྱིས་ `wonderland.universal` ཌོ་མེ་ནདང་ ཌ་ཊ་ས་བིསི་གི་རྒྱབ་སྒྲིལ་ཚུ་ཆ་མཉམ་སྦེ་བཞག་དགོ།
+ཞབས་ཏོག་ལེན་མིའི་སྒེར་གྱི་ལྡེ་མིག་ཕྱིར་མ་སྟོན་པར་དེ་གི་རྩིས་ཐོའི་ ID བཏོན་ཏེ་ NFT ཐོབ་མི་རྩིས་ཐོ་གཉིས་པ་ཅིག་བཟོ།
 
-### ༣༽ NFT དང་འབྲེལ་གྱི་དོན་ཚན་ཚུ་ནང་ ཐོ་བཀོད་འབད་ {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI གིས་འགོ་དང་པ་གི་ JSON འདྲ་ཕབ་ཚུ་ ཨེབ་ཐོར་ལས་ལྷག་ཨིན། ད་ལྟོའི་དབང་འཛིན་དེ་ བདག་འཛིན་འཐབ་མི་ལུ་འགྱུར་ནུག
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+ཡོངས་འབྲེལ་འདི་གུ་ཧེ་མ་ལས་ལག་ལེན་དཔེ་མཚོན་གཞན་ཅིག་གཡོག་བཀོལ་ཡོད་པ་ཅིན་ `musubi` དང་ `kagami` དེ་ལས་ `account register` བརྡ་བཀོད་ཚུ་གཡོག་མ་བཀོལ་བར་ འགྱུར་ཅན་ཚུ་གི་གནས་གོང་རྐྱངམ་ཅིག་བཀོད།
+
+དབྱེ་རྟགས་ `$` དེ་ NFT ཡིག་རྣམ་གྱི་ཆ་ཤས་ཨིན། མངའ་ཁོངས་དང་གནད་སྡུད་ས་ཁོངས་ཀྱི་མཇུག་རྟགས་ `docs.universal` ཆ་ཚང་བཞག།
+
+### 3. འགོ་ཐོག་ནང་དོན་དང་སྦྲགས་ NFT ཐོ་བཀོད་འབད། {#_3-register-the-nft-with-initial-content}
+
+CLI གིས་ཚད་ལྡན་ནང་འཇུག་ལས་འགོ་ཐོག་གི་ JSON དངོས་པོ་ལྷགཔ་ཨིན། ད་ལྟོའི་འགན་འཁུར་མི་རྩིས་ཐོ་དེ་ཇོ་བདག་ལུ་འགྱུརཝ་ཨིན།
 
 ```bash
 printf '%s\n' \
@@ -72,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. ནང་དོན་གི་ཇོ་བཀོད་འདི་ ད་ལྟོའི་བར་དུ་བཟོ་བཅོས་འབདཝ་ཨིན། {#_4-update-the-content-map}
+### 4. ནང་དོན་གྱི་ཆ་སྒྲིག་ཐོ་དུས་མཐུན་བཟོ། {#_4-update-the-content-map}
 
-ཟུར་གནས་གནད་སྡུད གནས་གོང་འདི་ JSON ཨིན། ཁ་ལྡེ་མིག་ཅིག་བཙུགས་ནི་ ཡང་ན་ ཨེབ་ཐོ་བཀོད་དེ་ཚབ་མ་བཙུགས། འདི་གིས་ NFT ཐོ་བཀོད་ཡོངས་ཀྱི་ཚབ་མ་བཙུགསཔ་ཨིན།
+མེ་ཊ་ཌེ་ཊའི་གནས་གོང་ཚུ་ JSON ཨིན། ལྡེ་མིག་ཅིག་གཞི་སྒྲིག་འབདཝ་ད་ ཐོ་དེ་གཅིག་རྐྱངམ་ཅིག་བཙུགས་ཡང་ན་ཚབ་བཙུགསཔ་ཨིན། NFT ཐོ་ཧྲིལ་བུ་ཚབ་མི་བཙུགས།
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -86,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. བདག་དབང་སྤོ་བཤུད་ {#_5-transfer-ownership}
+### 5. བདག་དབང་སྤོ་སོར་འབད། {#_5-transfer-ownership}
 
-ཚད་ལྡན་གྱི་ I105 རྩིས་ཐོའི་ཨའི་ཌི་གཉིས་ཆ་ར་བཀྲམ་སྤེལ་འབད། མིང་གཞན་འདི་ `--from` ཡང་ན་ `--to` སྦེ་ལག་ལེན་མ་འཐབ་པའི་ཧེ་མ་ བསལ་དགོཔ་ཨིན།
+རྩིས་ཐོའི་ I105 ID ཚད་ལྡན་གཉིས་ཆ་རང་བྱིན། མིང་གཞན་ཅིག་ `--from` ཡང་ན་ `--to` སྦེ་ལག་ལེན་མ་འཐབ་པའི་ཧེ་མ་ དེ་དང་འབྲེལ་མི་རྩིས་ཐོ་ངོས་འཛིན་འབད་དགོ།
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -99,72 +103,76 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning ངོས་ལེན་གྱི་ཚད་ཐིག་
+::: warning གནང་བའི་ཁྱབ་ཁོངས
 
-Taira གུ་འབྲི་མི་ག་ར་ལུ་ཡང་ `--metadata ./taira.tx-metadata.json` དང་ གསལ་ཏོག་ཏོ་སྦེ་ འཐུས་སྤྲོད་མི་དགོཔ་ཨིན། ཐོ་བཀོད་དང་ སྤོ་བཤུད་ བཏོན་གཏང་ནི་ དེ་ལས་ མེ་ཊ་ཌེ་ཊ་དུས་མཐུན་བཟོ་ནི་ཚུ་ ཤུགས་ལྡན་མཉེན་ཆས་ལག་བསྟར་མཉེན་ཆས་ (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft`, དང་ `CanModifyNftMetadata` སྔོན་སྒྲིག་གནང་བ་ཁ་ཐོག་ནང་) གིས་ཞིབ་དཔྱད་འབདཝ་ཨིན། ཁྱོད་རའི་གློག་རིམ་ལུ་འགན་སྤྲོད་འབད་ཡོད་པའི་མངའ་ཁོངས་ཅིག་ལག་ལེན་འཐབ། ཡང་ན་ འགྲུལ་ལམ་འདི་ ལོ་ཀཱལ་ནེཊི་གུ་བཞག།
+`taira.client.toml` དང་ཁྱོད་ཀྱི་རྩིས་ཐོ་གིས་དེ་ཁར་གླ་ཁར་ལེན་མི་མངའ་ཁོངས་ཅིག་ཡོད་པ་ཅིན་བརྡ་བཀོད་དེ་ཚུ་གིས་ Taira གུ་ཡང་ལཱ་འབདཝ་ཨིན། མངའ་ཁོངས་ཡང་ན་ NFT མ་དབང་མི་རྩིས་ཐོ་ལུ་ ལཱ་དེ་དང་ཏག་ཏག་མཐུན་མི་གནང་བ་ `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` ཡང་ན་ `CanModifyNftMetadata` དགོ།
 
 :::
 
-གན་རྒྱ་བདག་དབང་ཡོད་པའི་ལཱ་གི་རྒྱུན་རིམ་ཚུ་གི་དོན་ལུ་ Kotodama ཡིག་དཔར་རྐྱབ་ཡོད་པའི་ NFT ཧོསིཊི་འབོད་བརྡ་ཚུ་ གསལ་སྟོན་འབདཝ་ཨིན། གཤམ་གསལ་འདི་ ཡིག་ཆ་བརྟག་དཔྱད་ཀྱི་ IVM ཡིག་ཆ་བརྟག་དཔྱད་ཀྱིས་ བསྡུ་སྒྲིག་འབད་དེ་ ལག་ལེན་འཐབ་ཡོད་པའི་ མི་ཚེའི་འཁོར་རིམ་བརྟག་དཔྱད་ཀྱི་ བརྡ་མཚོན་ངོ་མ་འདི་ཨིན།
+### 6. གན་རྒྱ་ནང་ NFT ལག་ལེན་འཐབ་ནི {#_6-use-nfts-in-a-contract}
+
+གན་རྒྱ་ལུ་དབང་མི་ལཱ་གི་རྒྱུན་རིམ་ཚུ་ལུ་ Kotodama གིས་རིགས་ངེས་ཅན་གྱི་ NFT ཧོསཊི་འབོད་ནིའི་མཐུན་རྐྱེན་བྱིནམ་ཨིན། དཔེ་འདི་ནང་ NFT ཅིག་ཐོ་བཀོད་འབད་ སྤོ་སོར་འབད་ དེ་གི་ནང་དོན་དུས་མཐུན་བཟོ་སྟེ་བཏོན་བཀོགཔ་ཨིན།
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-གཏན་བཟོས་ I105 གནས་གོང་གཉིས་འདི་ ཡར་རྒྱུག་ལས་འགུལ་གྱི་བརྟག་དཔྱད་གནས་སྡུད་ཨིན། བརྟག་དཔྱད་རྒྱུད་ལམ་གྱིས་ ལག་ལེན་འཐབ་མ་འགོ་བཙུགས་པའི་ཧེ་མ་ འགྲོ་ཡུལ་འདི་ཐོ་བཀོད་འབདཝ་ཨིན། དེ་ཚུ་ CLI ལམ་སྟོན་ནང་གི་ `CURRENT_OWNER` དང་ `NEW_OWNER` མེན། ཞུ་ཡིག་གན་རྒྱ་གི་དོན་ལུ་ དེའི་ཚད་ལྡན་རྩིས་ཐོ་ངོ་མ་ཚུ་བཙུགས་ཞིནམ་ལས་ [སྤྱང་གྲུང་གན་རྒྱ་ཚུ](./smart-contracts.md) བརྒྱུད་དེ་ བསྡུ་སྒྲིག་ བརྟག་དཔྱད་ བཀྲམ་སྤེལ་ དང་འབོད་བརྡ་འབད་དགོ། བསྐྱར་ཞིབ་མ་འབད་བའི་ བཱའིཊི་ཨང་རྟགས འདི་ Taira ལུ་མ་བཙུགས། གན་རྒྱ་ལག་ལེན་འཐབ་མི་འདི་ད་ལྟོ་ཡང་ ལག་བསྟར་མཉེན་ཆས དབང་ཆ བརྒྱུད་དགོཔ་ཨིནམ་དྲན་དགོ།
+གཏན་འཁེལ་བཟོ་མི་རྩིས་ཐོའི་ ID གཉིས་བརྟག་དཔྱད་གནས་གོང་ཨིན། དེ་གཉིས་ CLI གོ་རིམ་ལམ་སྟོན་ནང་གི་ `CURRENT_OWNER` དང་ `NEW_OWNER` མེན། གློག་རིམ་གྱི་གན་རྒྱ་ལུ་རྩིས་ཐོ་ཚུ་ནང་འཇུག་གནས་གོང་སྦེ་ལེན་ཏེ་ [རིག་རྩལ་གན་རྒྱ་ཚུ](./smart-contracts.md) ལྟར་ཕྱོགས་སྒྲིག་ བརྟག་དཔྱད་དང་བཀྲམ་སྤེལ་འབད་ཞིནམ་ལས་གན་རྒྱ་འབོད། གན་རྒྱ་གིས་རྩིས་དེབ་གུ་རང་གི་རྩིས་ཐོ་སྦེ་ལཱ་འབདཝ་ལས་ རྩིས་ཐོ་དེ་ལུ་མངའ་ཁོངས་དང་ NFT གུ་དབང་ཆ་དགོ།
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+## བདེན་དཔྱད་འབད་ནི {#verify}
 
-NFT འདི་ ཀྲིག་ཀྲི་སྦེ་ཀློག་ཞིནམ་ལས་ འདི་གི་ཇོ་བདག་དེ་ བསྒྱུར་བཅོས་འབད་ཡོདཔ་དང་དེའི་དོན་གནད་ཚུ་ ལྕོགས་གྲུབ་ཅན་ཅིག་སྦེ་ར་ བཞག་སྟེ་ཡོད་ཟེར་ གསལ་སྟོན་འབདཝ་ཨིན།
+NFT ཐད་ཀར་ལྷག་སྟེ་ ཇོ་བདག་སོར་རུང་ནང་དོན་དེ་སྦྲེལ་ཏེ་རང་ཡོདཔ་བདེན་དཔྱད་འབད:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-CLI གིས་ཐོ་ཡིག་འདི་ཐོན་སྐྱེད་ཁེབས་ནང་བཀབ་པ་ཅིན་ JSON འདི་ཚར་གཅིག་བརྟག་དཔྱད་འབད་ཞིནམ་ལས་ ནང་འཁོད་ལུ་ཡོད་པའི་ NFT དངོས་པོ་ལུ་ སྙན་ཞུ་དེ་ལག་ལེན་རྐྱབས། ངོས་འཛིན་ཅན་གྱི་འགྱུར་ལྡོག་ཚུ་ `id`, `owned_by` དང་ `content`ཨིན།
+རྩིས་ཐོ་ཅིག་ལུ་དབང་མི་ NFT ག་ར་འཚོལ་ནི་ལུ་བསྡུ་གསོག་ལུ་ཚགས་མ་རྐྱབ།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
-- `name$domain` གིས་ དབྱེ་དཔྱད་པ་ལ་ལོ་ཅིག་ནང་ ཡོངས་ཁྱབ་གནད་སྡུད་ས་སྒོ་ལུ་ སྔོན་སྒྲིག་འབད་ཚུགས་ དེ་འབདཝ་ད་ བཞེས་སྒོ་འབད་ནིའི་ཀི་དེབ་དང་ གློག་རིམ་ཨའི་ཌི་ཚུ་གིས་ གསལ་ཏོག་ཏོ་ `name$domain.dataspace` འབྲི་ཤོག་འདི་ལག་ལེན་འཐབ་དགོ།
-- འདི་བཟུམ་སྦེ་ NFT ID གི་ ཐོ་བཀོད་ལོག་ལྟབ་སྦེ་འབད་ནི་དེ་ ཆ་མེད་བཏང་ཡོདཔ་ཨིན། ས་གནས་ཀྱི་དྲ་ལམ་གསརཔ་ཅིག་ལག་ལེན་འཐབ་ ཡང་ན་ དམིགས་བསལ་ཡིག་རྒྱུན་གྱི་དོན་ལུ་ གནས་བརྟན་གསརཔ་ ID གདམ་ཁ་རྐྱབས།
-- ཟུར་གནས་གནད་སྡུད ཨིན་པུཊའདི་ JSON ཚད་ལྡན་ནང་ཐོ་བཀོད་འབད་ནི་ཨིན། JSON གི་ཚིག་ཡིག་མ་བཀོད་པའི་ བཀའ་སྤྱོད་སྐོགས ཡིག་རྒྱུན འདི་ ཟུར་གནས་གནད་སྡུད གནས་གོང་ མིན་མེད་ཨིན།
-- ད་ལྟོའི་ཇོ་བདག་མེན་པའི་རྩིས་ཐོ་གཞན་ཅིག་གིས་ མིང་རྟགས་བཀོད་མི་ སྤོ་བཤུད་ལུ་ གནང་བ་ངེས་བདེན་དགོཔ་ཨིན། འགྱུར་བ `--from` གིས་མིང་རྟགས་བཀོད་མི་འདི་བསྒྱུར་བཅོས་མི་འབད།
-- བསྒྱུར་བཅོས་འབད་བའི་ཤུལ་ལས་ ངོ་མ་མགྲོན་པ་ལུ་ NFT བཟོ་བཀོད་བསྒྱུར་བཅོས་འབད་ནི་དང་ ཐོ་བཀོད་མ་རྐྱབ་པར་བཞག་ཚུགས། ལག་ལེན་པ་གསརཔ་གི་མིང་རྟགས་ཅན་ ཡང་ན་ ངོས་འཛིན་ཅན་གྱི་ལག་ལེན་འགོ་དཔོན་ཅིག་ལག་ལེན་འཐབ་དགོ།
-- Taira གིས་ NFT ནང་ཁྲལ་སྟོངམ་ལོག་གཏང་ཚུགས། ཁྱོད་ཀྱིས་ `items: []` ལུ་ NFT གི་བཀོད་རྒྱ་ཚུ་མ་ཐོབ་པའི་ཁུངས་ཅིག་སྦེ་ལག་ལེན་འཐབ་མ་བཅུག།
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+- NFT ID ཨ་རྟག་ར་ `name$domain.dataspace` རྣམ་པ་ཆ་ཚང་སྦེ་བྲིས། ཤེལ་ནང་ `$` གནས་གོང་ལུ་མི་བསྒྱུར་ནི་ལུ་ དེ་འདྲེན་རྟགས་རྐྱང་པའི་ནང་བཙུགས།
+- NFT ID གཅིག་རང་ལོག་ཐོ་བཀོད་འབད་མི་ངོས་ལེན་མི་འབད། ས་གནས་ཡོངས་འབྲེལ་གསརཔ་ལག་ལེན་འཐབ་ ཡང་ན་ཐོ་སོ་སོ་ཅིག་ལུ་ ID གསརཔ་གཏན་འཇགས་ཅིག་གདམ།
+- མེ་ཊ་ཌེ་ཊ་ཚད་ལྡན་ནང་འཇུག་ལས་ JSON ནུས་ལྡན་སྦེ་བྱིན་དགོ། JSON འདྲེན་རྟགས་མེད་པའི་ཤེལ་གྱི་ཡིག་རྒྱུན་འདི་མེ་ཊ་ཌེ་ཊའི་གནས་གོང་མེན།
+- ད་ལྟོའི་ཇོ་བདག་མེན་པའི་རྩིས་ཐོ་ཅིག་གིས་སྤོ་སོར་ལུ་མིང་རྟགས་བཀོད་པ་ཅིན་ དེ་ལུ་ཏག་ཏག་འོས་པའི་གནང་བ་དགོ། `--from` སོར་རུང་མིང་རྟགས་བཀོད་མི་མི་སོར།
+- སྤོ་སོར་འབད་ཚརཝ་ད་ ཧེ་མའི་ཞབས་ཏོག་ལེན་མི་ལུ་ NFT བསྒྱུར་ནི་ཡང་ན་ཐོ་ལས་བཏོན་ནིའི་གནང་བ་མེདཔ་འགྱོ་འོང་། ཇོ་བདག་གསརཔ་གི་མིང་རྟགས་བཀོད་མི་ཡང་ན་དབང་ཆ་ཅན་གྱི་ཚད་འཛིན་པ་ལག་ལེན་འཐབ།
+- Taira གིས་ NFT བསྡུ་གསོག་སྟོངམ་སླར་ལོག་བྱིན་སྲིད། `items: []` འདི་ NFT བཀོད་རྒྱ་ཚུ་མི་ཐོབ་པའི་བདེན་ཁུངས་སྦེ་མ་བརྩི།
 
-- [NFT འབྲེལ་མཐུད་བརྟག་དཔྱད་ཚུ་ ཕིན་ཌ་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs) ལུ་འབདཝ་ཨིན།
-- [Kotodama NFT མགྲོན་སྐྱོང་གློག་འཕྲུལ-ལས་རིམ་འབོད བརྟག་དཔྱད་ཚུ་ ཕིན་ཌ་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [ཕྲང་བདེན་ Kotodama NFT སྲོལ་རྒྱུན་འཁོར་གྱི་བརྟག་དཔྱད་གནས་སྡུད་ཐོ་བཀོད་ནང་ — གཏན་སྦྱར་ཡོད་པའི Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/dz/blockchain/nfts.md)
-- [ཟུར་གནས་གནད་སྡུད](/dz/blockchain/metadata.md)
-- [བརྡ་བཀོད་ཚུ་](/dz/blockchain/instructions.md)
-- [ངོས་ལེན་གྱི་རྟགས་མཚན་](/dz/reference/permissions.md)
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
+
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ NFT མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Kotodama NFT ཧོསཊི་འབོད་ནིའི་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Kotodama NFT འཁོར་རིམ་གྱི་བརྟག་དཔྱད་གནད་སྡུད་ངོ་མ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/dz/blockchain/nfts.md)
+- [མེ་ཊ་ཌེ་ཊ](/dz/blockchain/metadata.md)
+- [བཀོད་རྒྱ་ཚུ](/dz/blockchain/instructions.md)
+- [གནང་བའི་ཊོ་ཀེན](/dz/reference/permissions.md)

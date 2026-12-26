@@ -1,32 +1,46 @@
 ---
 translation_locale: he
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
-# פתרון בעיות אינטגרציה {#troubleshooting-integration-issues}
+# פתרון בעיות שילוב {#troubleshooting-integration-issues}
 
-חלק זה מציע עצות פתרון בעיות לאינטגרציה של Iroha 3. אם הבעיה שאתם חווים אינה מתוארת כאן, צור איתנו קשר באמצעות [טלגרם](https://t.me/hyperledgeriroha).
+[העסקה שלי תקועה](./overview.md#transaction-stuck) · [היתרה שלי לא השתנתה](./overview.md#balance-unchanged) · [הבקשה לברז של Taira נכשלה](./overview.md#faucet-failed)
 
-## הלקוח לא יכול להתחבר {#client-cannot-connect}
+## הלקוח אינו מצליח להתחבר {#client-cannot-connect}
 
-בדוק אם הקונפיגציה של הלקוח מצביעה לכתובת Torii של הדוגמא:
+בדקו שתצורת הלקוח מפנה לכתובת Torii של העמית:
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-עבור בדיקות CLI, העבירו את אותו תיק במפורש:
+לבדיקות CLI, העבירו במפורש את אותו קובץ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-אם הדוגמא פועלת ב Docker או Kubernetes, השתמשו במארח או כתובת שירות שניתן להגיע אליה מתהליך הלקוח. `127.0.0.1` בתוך מיכל אינו המכונה המארחת.
+אם העמית רץ ב-Docker או ב-Kubernetes, השתמשו בכתובת המחשב המארח או השירות שתהליך הלקוח יכול להגיע אליה. `127.0.0.1` בתוך קונטיינר אינו המחשב המארח.
 
-בדיקות ציבוריות Taira, תתחילו עם ס Sonda Endpoint לא חתומה:
+::: details בדיקות מהירות · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+השתמשו ב-`/livez` רק כדי לקבוע אם התהליך משיב. השתמשו ב-`/readyz` כדי להחליט אם להפנות אליו תעבורה. היא משיבה `Ready`, או `503` עם משפט אחד שמציין את הסיבה.
+
+:::
+
+לבדיקות מול Taira הציבורית, התחילו בבדיקה לא חתומה של נקודת הקצה:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -36,45 +50,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-אם פקודות אלה נכשלות עם `502`, ‏TLS, ‏DNS או שגיאות timeout, תקנו את הגישה לרשת או המתינו לנקודת הקצה של רשת הבדיקה הציבורית לפני איתור תקלות במפתחות חשבון או במטעני עסקאות.
+אם הפקודות האלה נכשלות עם `502` או עם שגיאות TLS, DNS או פסק זמן, תקנו את הגישה לרשת או המתינו לנקודת הקצה של רשת הבדיקות הציבורית לפני שאתם מחפשים תקלות במפתחות חשבון או במטעני עסקאות.
 
-## עסקים נדחו. {#transactions-are-rejected}
+**אימות**
 
-רוב כישלונות העסקה נגרמים על ידי אימות או חוסר התאמה באישור:
+בצעו את הבדיקות במארח היישום. תקנו את כתובת ה־URL, המתינו ל־`Ready` וחזרו על הקריאה דרך ה־SDK.
 
-- המפתח הציבורי של החשבון בקונפיגור הלקוח אינו מתאים למפתח הפרטי המשמש לחתימה.
-- החשבון אינו רשום בהתחלה או על ידי עסקאות קודמות.
-- החשבון חסר את סימן הרשיון או תפקיד הנדרש על-ידי מבדיקת זמן הפעלה.
-- תחום ID חסר את מיומנות החלל הנתונים שלו, כמו `domain.dataspace`
+## עסקאות נדחות {#transactions-are-rejected}
 
-השתמש `--output-format text` בעת תיקון הפקודות CLI כדי שגיאות יהיו קלות יותר לקרוא:
+רוב כשלי העסקאות נגרמים מאי-התאמה של זהות או של הרשאה:
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
-```
+- הלקוח משתמש ב-`chain` או ב-`network_id` של רשת אחרת, למשל אחרי שיצרתם רשת מקומית חדשה
+- החשבון אינו רשום בבלוק הבראשית או בעסקה קודמת
+- לחשבון חסר אסימון ההרשאה או התפקיד שרכיב הביצוע דורש
+- החשבון אינו יכול לשלם את עמלת העסקה
+- במזהה דומיין חסר מרחב הנתונים, למשל בצורה `domain.dataspace`
+
+[עסקאות נדחות](./overview.md#transaction-rejected)
 
 ## שאילתות מחזירות תוצאות ריקות {#queries-return-empty-results}
 
-תוצאות חיפוש ריקות לא תמיד פירושו כי החיפוש נכשל. לבדוק:
+תוצאות ריקות של שאילתה אינן תמיד אומרות שהשאילתה נכשלה. בדקו:
 
-- העסקה שהייתה אמורה ליצור את האובייקט נחברה.
-- האתר הנדרש, הגדרה של נכס או חשבון ID הוא קנוני.
-- עמודי דף או פילטר לא שולחים את השורה הנציפית
-- הלקוח מחובר לרשת המיועדת, לא רשת מקומית אחרת
+- שהעסקה שאמורה ליצור את האובייקט אושרה סופית
+- שמזהה הדומיין, הגדרת הנכס או החשבון בשאילתה הוא קנוני
+- שהעימוד או המסננים אינם משמיטים את השורה הצפויה
+- שהלקוח מחובר לרשת המיועדת, ולא לרשת מקומית אחרת
 
-עבור בדיקות domain, התחילו בשאילתה הרחבה ביותר:
+לבדיקות של דומיינים, התחילו בשאילתה הרחבה ביותר:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-## הזרמים של אירועים או מחסומים עוצרים מוקדם. {#event-or-block-streams-stop-early}
+[היתרה שלי לא השתנתה](./overview.md#balance-unchanged)
 
-דוגמאות של זרם בלוקים ואירועים מבוססות על נקודות קץ של זרם Torii. בדוק אם הדוגמא עדיין פועלת, ולאחר מכן לבדוק עם זמן:
+## זרמי אירועים או בלוקים נעצרים מוקדם מדי {#event-or-block-streams-stop-early}
+
+דוגמאות של זרמי בלוקים ואירועים מסתמכות על נקודות הקצה להזרמה של Torii. ודאו שהעמית עדיין פועל, ואז בדקו עם פסק זמן:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-עבור אינטגרציות HTTP, השווא את דרכי הנקודה הסופית שלך עם הדו"ח הנוכחי [Torii של נקודת הסיום ](/he/reference/torii-endpoints.md).
+`--timeout` מסיים את המינוי כולו אחרי פרק הזמן הזה, גם כשאירועים עדיין מגיעים. `ledger blocks` דורשת חשבון עם ההרשאה `CanReadAllLedgerData`. ללקוח של הרשת המקומית שנוצרה יש אותה.
+
+[זרמי אירועים או בלוקים נעצרים מוקדם מדי](./overview.md#event-stream)
+
+לשילובי HTTP, השוו את הנתיבים של נקודות הקצה שלכם ל[חומר העזר הנוכחי על נקודות הקצה של Torii](/he/reference/torii-endpoints.md).

@@ -1,128 +1,231 @@
 ---
 translation_locale: ru
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Запросы {#queries}
 
-Iroha запросы считывают состояние распределённого реестра блокчейна без его изменения. Текущая модель данных предлагает две основные формы запросов:
+Запросы Iroha читают состояние реестра, не изменяя его. Текущая модель данных предоставляет два общих вида запросов:
 
-- единственные запросы, которые возвращают один объект или одно значение
-- итерируемые запросы, которые возвращают поток или коллекцию и могут комбинироваться с фильтрацией, сортировкой, проекцией и пагинацией, там где это поддерживает тип запроса
+- **одиночные запросы**, которые возвращают один объект или одно значение
+- **итерируемые запросы**, которые возвращают поток или коллекцию; их можно сочетать с фильтрацией, сортировкой, проекцией и постраничной выдачей, если тип запроса это поддерживает
 
-Используйте типизированные построители SDK или CLI вместо ручного создания контейнеров данных запроса. Ниже приведены названия текущих типов запросов, доступных через `iroha_data_model::query`.
+Используйте типизированные построители SDK или CLI, а не собирайте конверты запросов вручную. Ниже перечислены текущие типы запросов, которые предоставляет `iroha_data_model::query`.
 
-## время выполнения программного обеспечения и конфигурация {#runtime-and-configuration}
+## Кто может выполнить запрос {#who-can-run-a-query}
 
-|Запрос|Цель|
+Запрос подписывает зарегистрированный аккаунт, а исполнитель проверяет, что этому аккаунту разрешено читать. Столбец **Доступ** в каждой таблице использует следующие значения, действующие при исполнителе по умолчанию:
+
+| Доступ | Кто может выполнить запрос |
 | --- | --- |
-| `FindAbiVersion` |Вернуть версию исполнителя ABI.|
-| `FindExecutorDataModel` |Вернуть описание модели данных исполнителя.|
-| `FindParameters` |Возврат параметров конфигурации исполнителя в цепочке.|
+| Любой аккаунт | Любой зарегистрированный аккаунт. |
+| Субъект | Аккаунт, к которому относится запрос, держатель `CanReadAccountData` для этого аккаунта или держатель `CanReadAllLedgerData`. |
+| Весь реестр | Держатель `CanReadAllLedgerData`. |
 
-## Учётные записи и разрешения {#accounts-and-permissions}
+Другие значения называют нужный аккаунт или [токен разрешения](/ru/reference/permissions.md). `CanReadAllLedgerData` можно выдать только в генезис-блоке, поэтому выберите его держателей до запуска сети.
 
-|Запрос|Цель|
+## Среда выполнения и конфигурация {#runtime-and-configuration}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindAbiVersion` | Получить версию ABI исполнителя. | Любой аккаунт |
+| `FindExecutorDataModel` | Получить описание модели данных исполнителя. | Любой аккаунт |
+| `FindParameters` | Получить хранящиеся в реестре параметры конфигурации исполнителя. | Любой аккаунт |
+
+## Аккаунты и разрешения {#accounts-and-permissions}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindAccountById` | Найти один аккаунт по каноническому ID аккаунта. | Субъект |
+| `FindAccountController` | Получить ключ или политику мультиподписи, которые управляют аккаунтом. | Субъект |
+| `FindAccountByAlias` | Найти аккаунт по его псевдониму. | `CanResolveAccountAlias` |
+| `FindAccounts` | Получить список зарегистрированных аккаунтов. | Весь реестр |
+| `FindAccountIds` | Получить список ID зарегистрированных аккаунтов. | Весь реестр |
+| `FindAccountsWithAsset` | Получить список аккаунтов, у которых есть актив заданного определения. | Весь реестр |
+| `FindAliasesByAccountId` | Получить список псевдонимов, привязанных к аккаунту. | Субъект и `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | Найти политику восстановления для псевдонима. | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | Найти запрос на восстановление для псевдонима. | `CanResolveAccountAlias` |
+| `FindRoles` | Получить список ролей. | Весь реестр |
+| `FindRoleIds` | Получить список ID ролей. | Весь реестр |
+| `FindRolesByAccountId` | Получить список ролей, выданных аккаунту. | Субъект |
+| `FindPermissionsByAccountId` | Получить список разрешений, выданных аккаунту. | Субъект |
+
+## Домены и узлы {#domains-and-peers}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindDomainById` | Найти один домен по `DomainId`. | Любой аккаунт |
+| `FindDomains` | Получить список зарегистрированных доменов. | Любой аккаунт |
+| `FindDomainsByAccountId` | Получить список доменов, которыми владеет аккаунт. | Субъект |
+| `FindDomainEndorsements` | Получить список записей об одобрении домена. | Весь реестр |
+| `FindDomainEndorsementPolicy` | Получить политику одобрения домена. | Любой аккаунт |
+| `FindDomainCommittee` | Получить комитет домена. | Любой аккаунт |
+| `FindPeers` | Получить список доверенных узлов, известных реестру. | Весь реестр |
+
+## Активы, NFT и RWA {#assets-nfts-and-rwas}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindAssets` | Получить список балансов активов. | Весь реестр |
+| `FindAssetDefinitions` | Получить список определений активов. | Весь реестр |
+| `FindAssetsByAccountId` | Получить список активов, которые хранит аккаунт. | Субъект |
+| `FindAssetById` | Найти один баланс актива по `AssetId`. | Субъект (держатель) |
+| `FindAssetDefinitionById` | Найти одно определение актива по ID. | Любой аккаунт |
+| `FindAssetDefinitionDirectHome` | Найти пространство данных, которое напрямую владеет определением актива. | Любой аккаунт |
+| `FindNfts` | Получить список NFT. | Весь реестр |
+| `FindNftById` | Найти один NFT по ID. | Весь реестр |
+| `FindNftsByAccountId` | Получить список NFT, которыми владеет аккаунт. | Субъект |
+| `FindNftSaleOfferById` | Найти одно предложение о продаже NFT. | Весь реестр |
+| `FindRwas` | Получить список зарегистрированных партий активов реального мира. | Весь реестр |
+
+Эти запросы читают записи об идентичности и учреждениях, которые владелец актива может прикрепить к определению:
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | Получить список политик актива для отдельных лиц или выбрать одну из них. | Владелец определения |
+| `FindAssetUidEnrollmentV1` | Показать, требует ли актив, чтобы каждый держатель был подключён. | Владелец определения |
+| `FindAssetFiContextV1` | Получить контекст актива, связанный с финансовыми учреждениями. | Владелец определения |
+| `FindAssetFiLinkV1` | Получить учреждение, с которым связан кошелёк для данного актива. | Владелец определения или кошелёк |
+| `FindAssetFiTransferReceiptV1` | Найти одну квитанцию о переводе в учреждение. | Владелец определения или кошелёк |
+
+## Финансовые инструменты {#financial-instruments}
+
+Инструкции, которые создают эти записи, описаны в разделе [Финансовые инструменты](/ru/blockchain/financial-instruments.md).
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindBonds` | Получить список облигаций. | Весь реестр |
+| `FindBondById` | Найти одну облигацию. | Весь реестр |
+| `FindRepoAgreements` | Получить список соглашений РЕПО. | Весь реестр |
+| `FindSettlementReceiptById` | Найти квитанцию одного завершённого расчёта. | Субъект (аккаунт из ID расчёта) |
+| `FindFxCorridorPolicyRegistry` | Получить все политики валютных коридоров FX. | Весь реестр |
+| `FindFxCorridorPolicyById` | Найти одну политику валютного коридора FX. | Весь реестр |
+
+## Записи эскроу и доказательств {#escrow-and-proof-records}
+
+Запросы эскроу позволяют просматривать записи, созданные [ISI встроенного эскроу активов](/ru/blockchain/escrow.md), включая эскроу торговой площадки, обобщённые блокировки активов и условные эскроу.
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindAssetEscrows` | Получить список записей об эскроу активов. | Весь реестр |
+| `FindAssetEscrowById` | Найти одно эскроу актива по ID. | Весь реестр |
+| `FindAssetEscrowsBySeller` | Получить список эскроу активов по продавцу. | Субъект (продавец) |
+| `FindAssetEscrowsByBuyer` | Получить список эскроу активов по покупателю. | Субъект (покупатель) |
+| `FindAssetEscrowsByStatus` | Получить список эскроу активов по статусу. | Весь реестр |
+| `FindAssetEscrowsByAssetDefinitionV1` | Получить список всех эскроу одного определения актива. | Владелец определения |
+| `FindProofRecordById` | Найти одну запись о доказательстве по ID. | Весь реестр |
+| `FindProofRecords` | Получить список записей о доказательствах. | Весь реестр |
+| `FindProofRecordsByBackend` | Получить список записей о доказательствах для одного бэкенда доказательств. | Весь реестр |
+| `FindProofRecordsByStatus` | Получить список записей о доказательствах по статусу. | Весь реестр |
+| `FindExecutionProofVerificationById` | Найти квитанцию одного проверенного доказательства выполнения. | Любой аккаунт |
+
+## Nexus, доступность данных и пакеты {#nexus-data-availability-and-packages}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | Получить список программ спонсирования комиссий. | Весь реестр |
+| `FindFeeSponsorProgramIds` | Получить список ID программ спонсирования комиссий. | Весь реестр |
+| `FindFeeSponsorProgramById` | Найти одну программу спонсирования комиссий. | Субъект (спонсор) |
+| `FindFeeSponsorProgramsBySponsor` | Получить список программ одного спонсора. | Субъект (спонсор) |
+| `FindDataspaceNameOwnerById` | Определить владельца имени пространства данных. | Любой аккаунт |
+| `FindDaPinIntentByTicket` | Найти намерение закрепления для доступности данных по билету. | Весь реестр |
+| `FindDaPinIntentByManifest` | Найти намерение закрепления по ссылке на манифест. | Весь реестр |
+| `FindDaPinIntentByAlias` | Найти намерение закрепления по псевдониму. | Весь реестр |
+| `FindDaPinIntentByLaneEpochSequence` | Найти намерение закрепления по полосе, эпохе и порядковому номеру. | Весь реестр |
+| `FindMusubiExactPackageV1` | Прочитать запись одного конкретного пакета и её текущие ревизии. | Любой аккаунт |
+| `FindMusubiExactReleaseV1` | Прочитать снимок одного конкретного релиза. | Любой аккаунт |
+| `FindMusubiProviderBundleAttestationV1` | Прочитать аттестацию комплекта архива от одного поставщика. | Любой аккаунт |
+| `FindMusubiResolverIndexV1` | Постранично прочитать окончательно зафиксированный индекс резолвера. | Любой аккаунт |
+| `FindMusubiVersionsV1` | Постранично прочитать окончательно зафиксированные версии одного пакета. | Любой аккаунт |
+| `FindMusubiMaintainersV1` | Постранично прочитать принятых сопровождающих и ожидающие приглашения. | Любой аккаунт |
+| `FindMusubiArchiveLocationsV1` | Постранично прочитать окончательно зафиксированные расположения одного архива в SoraFS. | Любой аккаунт |
+| `FindMusubiArchiveRetentionV1` | Постранично прочитать записи о хранении архивов. | Любой аккаунт |
+| `FindMusubiAliasV1` | Прочитать текущую цель и ревизию глобального псевдонима. | Любой аккаунт |
+| `FindMusubiAliasHistoryV1` | Постранично прочитать неизменяемую историю перенаправлений глобального псевдонима. | Любой аккаунт |
+| `FindMusubiOrderedPrefixV1` | Постранично прочитать пакеты с одним упорядоченным структурным префиксом. | Любой аккаунт |
+
+## Оракулы и привязки социальных сетей {#oracles-and-social-bindings}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindOracleFeeds` | Получить список потоков данных оракулов. | Любой аккаунт |
+| `FindOracleFeedById` | Найти один поток данных оракула. | Любой аккаунт |
+| `FindOracleHistoryByFeedId` | Получить сохранённую историю потока данных. | Весь реестр |
+| `FindOracleProviderStatsByFeedId` | Получить статистику поставщиков для потока данных. | Весь реестр |
+| `FindOracleProviderStatsByKey` | Найти статистику одного поставщика для одного потока данных. | Весь реестр |
+| `FindOracleDisputes` | Получить список споров об оракулах. | Весь реестр |
+| `FindOracleDisputesByFeedId` | Получить список споров о потоке данных. | Весь реестр |
+| `FindOracleDisputeById` | Найти один спор. | Весь реестр |
+| `FindOracleChanges` | Получить список предложенных изменений потоков данных. | Весь реестр |
+| `FindOracleChangeById` | Найти одно предложенное изменение потока данных. | Весь реестр |
+| `FindDefiOracleAttestationsByKey` | Получить список аттестаций оракулов DeFi для домена и субъекта. | Весь реестр |
+| `FindLatestDefiOracleAttestation` | Найти последнюю аттестацию оракула DeFi для домена и субъекта. | Весь реестр |
+| `FindTwitterBindingByHash` | Найти привязку Twitter по хешу. | Весь реестр |
+| `FindTwitterBindingsByUaid` | Получить список привязок Twitter универсального аккаунта. | Весь реестр |
+
+## Триггеры, контракты, транзакции и блоки {#triggers-contracts-transactions-and-blocks}
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | Получить список ID активных триггеров. | Весь реестр |
+| `FindTriggers` | Получить список триггеров. | Весь реестр |
+| `FindTriggerById` | Найти один триггер по ID. | Весь реестр |
+| `FindContractManifestByArtifactId` | Найти манифест смарт-контракта по пространству данных и хешу кода. | Любой аккаунт |
+| `FindGameSessionById` | Найти одну игровую сессию. | Любой аккаунт |
+| `FindReplayGameSessionById` | Найти одну игровую сессию с воспроизведением вместе с её подписанными входными данными. | Любой аккаунт |
+| `FindTransactions` | Получить список зафиксированных транзакций. | Весь реестр или Субъект, если фильтр выбирает один конкретный полномочный аккаунт |
+| `FindBlocks` | Получить список блоков. | Весь реестр |
+| `FindBlockHeaders` | Получить список заголовков блоков. | Весь реестр |
+
+## SoraFS {#sorafs}
+
+Запросы SoraFS читают записи о хранилище, которые содержит реестр.
+
+| Запрос | Назначение | Доступ |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | Определить владельца поставщика SoraFS. | Любой аккаунт |
+| `FindSorafsPinManifest`, `FindSorafsPinManifests` | Прочитать один манифест закрепления или просмотреть их постранично. | Любой аккаунт |
+| `FindSorafsOrderbookPolicy`, `FindSorafsOrderbookStatus` | Прочитать политику и счётчики книги заявок на хранилище. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`, `FindSorafsOrderbookOrders` | Прочитать заявки. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | Прочитать отмену заявки. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`, `FindSorafsOrderbookTrades` | Прочитать сделки. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`, `FindSorafsOrderbookReceipts` | Прочитать квитанции о расчётах. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`, `FindSorafsOrderbookChannels` | Прочитать расчётные каналы. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | Постранично прочитать события книги заявок. | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | Прочитать политику резервов и арендной платы. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`, `FindSorafsReserveProviders` | Прочитать резервные аккаунты поставщиков. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`, `FindSorafsReserveMovements` | Прочитать движения резервов. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`, `FindSorafsReserveAppeals` | Прочитать апелляции по резервам. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | Постранично прочитать события резервов. | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`, `FindSorafsRepairTasks` | Прочитать задачи восстановления. | Любой аккаунт |
+| `FindSorafsRepairStatus`, `FindSorafsRepairEvents` | Прочитать счётчики и события восстановления. | Любой аккаунт |
+| `FindSorafsProofOutcome`, `FindSorafsProofOutcomeEvents` | Прочитать результаты доказательств хранения. | Любой аккаунт |
+| `FindSorafsPopIssuerPolicy`, `FindSorafsPopRegistryStatus` | Прочитать политику эмитента PoP и счётчики этого реестра. | Любой аккаунт |
+| `FindSorafsPopCredentialCommitmentByDigest`, `FindSorafsPopCommitmentRootByVersion` | Прочитать коммитменты учётных данных PoP. | Любой аккаунт |
+| `FindSorafsPopRevocationPublicationByVersion`, `FindSorafsPopRevocationByNonceCommitment` | Прочитать отзывы PoP. | Любой аккаунт |
+| `FindSorafsPopAuditDigestBySequence` | Прочитать одну запись аудита PoP. | Любой аккаунт |
+| `FindSorafsCitizenBondBySerialCommitment`, `FindSorafsCitizenBondSnapshot` | Прочитать коммитменты гражданских залогов. | Весь реестр |
+| `FindSorafsReputationJournalAuthorityPolicy` | Прочитать политику регистратора репутации. | `CanManageSorafsReputationJournalPolicy`, `CanRecordSorafsReputationJournal` или `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`, `FindSorafsReputationJournalEvents` | Прочитать записи о репутации. | Любой аккаунт |
+| `FindSorafsModerationPolicy`, `FindSorafsModerationStatus` | Прочитать политику и счётчики модерации. | Любой аккаунт |
+| `FindSorafsModerationAppeal`, `FindSorafsModerationCase` | Прочитать одну апелляцию или одно дело. | Любой аккаунт |
+| `FindSorafsModerationCommit`, `FindSorafsModerationReveal` | Прочитать коммитмент присяжного или его раскрытие. | Любой аккаунт |
+| `FindSorafsModerationChallenge`, `FindSorafsModerationOutcome` | Прочитать возражение или результат. | Любой аккаунт |
+| `FindSorafsModerationNoShow`, `FindSorafsModerationEvents` | Прочитать штрафы за неявку и события. | Любой аккаунт |
+| `FindSorafsModerationJurorEligibility` | Прочитать, допущен ли присяжный. | Присяжный или `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | Прочитать полный снимок модерации. | `CanManageSorafsModeration` |
+
+## Фильтрация и постраничная выдача {#filtering-and-pagination}
+
+Итерируемые запросы могут поддерживать предикаты и селекторы. Используйте типизированные фильтры SDK для конкретного запроса, чтобы входные данные фильтра соответствовали типу результата запроса. Для больших наборов результатов используйте параметры запроса, например курсор и лимит, а не загружайте все строки сразу.
+
+| Параметр | Смысл |
 | --- | --- |
-| `FindAccountById` |Найдите один аккаунт по каноническому идентификатору аккаунта.|
-| `FindAccountByAlias` |Разрешить псевдоним аккаунта в аккаунт.|
-| `FindAccounts` |Список зарегистрированных аккаунтов.|
-| `FindAccountIds` |Список зарегистрированных идентификаторов аккаунтов.|
-| `FindAccountsWithAsset` |Перечислите счета, которые имеют заданное определение актива.|
-| `FindAliasesByAccountId` |Список псевдонимов, связанных с учетной записью.|
-| `FindAccountRecoveryPolicyByAlias` |Найдите политику восстановления для псевдонима.|
-| `FindAccountRecoveryRequestByAlias` |Найдите запрос на восстановление для псевдонима.|
-| `FindRoles` |Составьте список ролей.|
-| `FindRoleIds` |Список идентификаторов ролей.|
-| `FindRolesByAccountId` |Перечислить роли, предоставленные учетной записи.|
-| `FindPermissionsByAccountId` |Перечислите разрешения, предоставленные учетной записи.|
+| `limit`, `offset` | Сколько строк вернуть всего и сколько строк сначала пропустить. |
+| `fetch_size` | Сколько строк вернуть в одном пакете. По умолчанию 100, максимум 10 000. |
+| `sort_by_metadata_key`, `order` | Сортировать строки по ключу метаданных по возрастанию или по убыванию. |
 
-## Домены и сетевые узлы {#domains-and-peers}
-
-|Запрос|Цель|
-| --- | --- |
-| `FindDomainById` |Найдите один домен по `DomainId`.|
-| `FindDomains` |Список зарегистрированных доменов.|
-| `FindDomainsByAccountId` |Перечислить домены, принадлежащие аккаунту.|
-| `FindDomainEndorsements` |Список записей одобрения домена.|
-| `FindDomainEndorsementPolicy` |Вернуть политику одобрения домена.|
-| `FindDomainCommittee` |Вернуть доменный комитет.|
-| `FindPeers` |Перечислите доверенных участников сети, известных распределенному реестру блокчейна.|
-
-## Активы, NFTs, и RWAs {#assets-nfts-and-rwas}
-
-|Запрос|Цель|
-| --- | --- |
-| `FindAssets` |Список балансов активов.|
-| `FindAssetsDefinitions` |Список определений активов.|
-| `FindAssetsByAccountId` |Перечислите активы, находящиеся на счету.|
-| `FindAssetById` |Найдите один баланс актива по `AssetId`.|
-| `FindAssetDefinitionById` |Найти определение одного актива по ID.|
-| `FindNfts` |Список NFTs.|
-| `FindNftsByAccountId` |Список NFTs, принадлежащий аккаунту.|
-| `FindRwas` |Список зарегистрированных лотов реальных активов.|
-
-## Эскроу и доказательные записи {#escrow-and-proof-records}
-
-Запросы эскроу проверяют записи, созданные [эскроу для родного актива ISIs](/ru/blockchain/escrow.md), включая эскроу на рынке, общие блокировки активов и анонимные записи эскроу.
-
-|Запрос|Цель|
-| --- | --- |
-| `FindAssetEscrows` |Список записей условного депонирования активов.|
-| `FindAssetEscrowById` |Найти один эскроу-актив по ID.|
-| `FindAssetEscrowsBySeller` |Перечислить эскроу-активы по продавцу.|
-| `FindAssetEscrowsByBuyer` |Список условных депозитов активов по покупателю.|
-| `FindAssetEscrowsByStatus` |Список условных депозитов активов по статусу.|
-| `FindAnonymousAssetEscrows` |Список анонимных записей условного депонирования активов.|
-| `FindAnonymousAssetEscrowById` |Найдите один анонимный эскроу-актив по идентификатору.|
-| `FindAnonymousAssetEscrowsBySeller` |Список анонимных эскроу по продавцу.|
-| `FindAnonymousAssetEscrowsByBuyer` |Список анонимных эскроу по покупателю.|
-| `FindAnonymousAssetEscrowsByStatus` |Список анонимных эскроу по статусу.|
-| `FindProofRecordById` |Найдите одну запись доказательства по идентификатору.|
-| `FindProofRecords` |Список записей доказательств.|
-| `FindProofRecordsByBackend` |Список записей доказательств для подсистемы доказательств.|
-| `FindProofRecordsByStatus` |Список записей доказательств по статусу.|
-
-## Nexus, Доступность данных и пакеты {#nexus-data-availability-and-packages}
-
-|Запрос|Цель|
-| --- | --- |
-| `FindRepoAgreements` |Перечислить соглашения репозитория, хранящиеся на цепочке.|
-| `FindTwitterBindingByHash` |Разрешить привязку Twitter с помощью криптографического хеша.|
-| `FindDaPinIntentByTicket` |Найдите намерение закрепить доступность данных по билету.|
-| `FindDaPinIntentByManifest` |Найдите намерение PIN по ссылке на технический манифест.|
-| `FindDaPinIntentByAlias` |Найти намерение пина по псевдониму.|
-| `FindDaPinIntentByLaneEpochSequence` |Найдите намерение пина по линии выполнения, эпохе и последовательности.|
-| `FindLaneRelayEnvelopeByRef` |Найдите проверенный контейнер данных релейной линии.|
-| `FindSorafsProviderOwner` |Определите владельца поставщика SoraFS.|
-| `FindDataspaceNameOwnerById` |Определите владельца имени пространства данных.|
-| `FindMusubiExactPackageV1` |Прочитайте одну точную запись пакета и её текущие версии.|
-| `FindMusubiExactReleaseV1` |Прочитайте один точный снимок выпуска.|
-| `FindMusubiProviderBundleAttestationV1` |Прочитайте аттестацию архива-пакета одного поставщика.|
-| `FindMusubiResolverIndexV1` |Пролистайте окончательный индекс разрешителей.|
-| `FindMusubiVersionsV1` |Страницы окончательных версий для одного пакета.|
-| `FindMusubiMaintainersV1` |Страница принятых участников и ожидающих приглашений.|
-| `FindMusubiArchiveLocationsV1` |Страница завершена SoraFS местоположений для одного архива.|
-| `FindMusubiArchiveRetentionV1` |Страница архивирования записей.|
-| `FindMusubiAliasV1` |Прочитайте текущую цель и редакцию глобального псевдонима.|
-| `FindMusubiAliasHistoryV1` |Страница неизменяемой истории повторного назначения глобального псевдонима.|
-| `FindMusubiOrderedPrefixV1` |Страницы упакованы под одним упорядоченным структурным префиксом.|
-
-## Триггеры, Контракты, Транзакции и Блоки {#triggers-contracts-transactions-and-blocks}
-
-|Запрос|Цель|
-| --- | --- |
-| `FindActiveTriggerIds` |Список активных идентификаторов триггеров.|
-| `FindTriggers` |Составьте список триггеров.|
-| `FindTriggerById` |Найдите один триггер по идентификатору.|
-| `FindContractManifestByCodeHash` |Найдите технический манифест смарт-контракта по криптографическому хэшу кода.|
-| `FindTransactions` |Список завершённых транзакций.|
-| `FindBlocks` |Список блоков.|
-| `FindBlockHeaders` |Список заголовков блоков.|
-
-## Фильтрация и постраничная навигация {#filtering-and-pagination}
-
-Итерабельные запросы могут предоставлять поддержку предикатов и селекторов. Используйте типизированные фильтры, специфичные для запроса, из SDK, чтобы входные данные фильтра соответствовали типу вывода запроса. Для больших наборов результатов используйте параметры запроса, такие как курсор и лимит, вместо того чтобы извлекать все строки сразу.
+Если остались ещё строки, ответ содержит курсор. Чтобы прочитать следующий пакет, отправьте этот курсор на ту же конечную точку Torii с подписью того же аккаунта.

@@ -1,42 +1,47 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Rust {#rust}
 
-Rust დანერგვა ცხოვრობს ძირითად სამუშაო სივრცეში და რჩება ყველაზე პირდაპირი გზა Iroha 3 კოდის ბაზასთან მუშაობისთვის.
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
-## რა მიიღებთ {#what-you-get}
+Rust SDK არის კრეიტი `iroha`. ის იმავე მონაცემთა ტიპებს იყენებს, რასაც თავად კვანძი. მისი საშუალებით Rust აპლიკაციიდან შეგიძლიათ წაიკითხოთ რეესტრის მდგომარეობა, ააგოთ და ხელი მოაწეროთ ტრანზაქციებს, დაელოდოთ ფინალურობას და მიიღოთ მოვლენების ნაკადი.
 
-ამჟამად, ზემოაღნიშნული რეპოზიტორიის მონაცემებით:
+## რას მიიღებთ {#what-you-get}
 
-- `iroha` Rust კლიენტის პროგრამული უზრუნველყოფის პაკეტი
-- `iroha` CLI როგორც ყველაზე სრულყოფილი რეფერენციური კლიენტი
-- საერთო მონაცემთა მოდელი, კრიპტო და Norito პროგრამული უზრუნველყოფის პაკეტები, რომლებიც გამოიყენება SDK ფენის მიერ
+საწყისი რეპოზიტორია ამჟამად გთავაზობთ:
+
+- Rust კლიენტის კრეიტი `iroha`, რომელსაც ასინქრონული და მბლოკავი კლიენტები აქვს
+- `iroha` CLI — ამ კრეიტზე აგებული სრული აპლიკაცია
+- მონაცემთა მოდელის, კრიპტოგრაფიისა და Norito-ს საერთო კრეიტები, რომლებსაც SDK-ის შრე იყენებს
 
 ## რეკომენდებული საწყისი წერტილი {#recommended-starting-point}
 
-პროექტის ამჟამინდელი მდგომარეობისთვის, დაიწყეთ რეფერენციით CLI და თვით სამუშაო სივრცე:
+დააკლონირეთ სამუშაო სივრცე, გადადით იმ კომიტზე, რომელსაც თქვენი ქსელი იყენებს, და ააწყვეთ CLI. რეპოზიტორიაში Rust ინსტრუმენტების ვერსია ფაილით `rust-toolchain.toml` არის დაფიქსირებული:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-cargo build --workspace
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
-განახორციელეთ რეფერენციური კლიენტი ჩანთებული შეტყობინებით კლიენტის კონფიგურაციით:
+შემდეგ [მოამზადეთ ლოკალური ქსელი](/ka/guide/tutorials/index.md#prepare-a-local-network) და გენერირებული კლიენტის კონფიგურაციით გამოიტანეთ მისი დომენების სია:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --release -p iroha_cli --bin iroha -- \
+  --config ./localnet/client.toml ledger domain list
 ```
 
-## შეეცადეთ Taira მხოლოდ წაკითხვა {#try-taira-read-only}
+## Taira-ს მოსინჯვა მხოლოდ წაკითხვით {#try-taira-read-only}
 
-ამავე სამუშაო სივრცედან, სცადეთ საჯარო დიაგნოსტიკის დამხმარე Taira:
+სამუშაო სივრცის იმავე სამუშაო ასლიდან სცადეთ Taira-ს საჯარო დიაგნოსტიკის დამხმარე პროგრამა:
 
 ```bash
 cargo run --bin iroha -- taira doctor \
@@ -44,42 +49,179 @@ cargo run --bin iroha -- taira doctor \
   --json
 ```
 
-მარშრუტის დონეზე შემოწმებისას გამოიყენეთ Torii JSON API პირდაპირ:
+მარშრუტების დონის შემოწმებებისთვის Torii-ს JSON API პირდაპირ გამოიყენეთ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
-მას შემდეგ, რაც თქვენ შექმნით `taira.client.toml`, იმავე ბინარს შეუძლია გაუშვას ხელმოწერილი კანარიული ბრძანებები Taira. შეინახეთ ისინი ცალკე ჩვეულებრივი ერთეული ტესტებისგან, რადგან მათ სჭირდებათ ტესტნეტის მიერ დაფინანსებული ანგარიში და ცოცხალი ტესტნიტის ხელმისაწვდომობა.
+`taira.client.toml`-ის შექმნის შემდეგ იმავე ბინარულ ფაილს შეუძლია Taira-ზე საცდელი (canary) ხელმოწერილი ბრძანებები გაუშვას. ისინი ჩვეულებრივი მოდულური ტესტებისგან გამიჯნეთ, რადგან სჭირდება სატესტო მონეტების გამცემით დაფინანსებული ანგარიში და მომუშავე სატესტო ქსელი.
 
-## Rust კლიენტის პროგრამული უზრუნველყოფის პაკეტის გამოყენებით {#using-the-rust-client-crate}
+## Rust კლიენტის კრეიტის გამოყენება {#using-the-rust-client-crate}
 
-დააჭირეთ Iroha Git რევიზია, რომელიც გამოიყენება თქვენს ქსელში:
+დააფიქსირეთ Iroha-ს ის Git რევიზია, რომელსაც თქვენი ქსელი იყენებს:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
+eyre = "0.6"
 ```
 
-თუ თქვენ გჭირდებათ ყველაზე სრულყოფილი მაგალითები, თუ როგორ გამოიყენება Rust ზედაპირები პრაქტიკაში, შეამოწმეთ:
+ლოკალური სამუშაო ასლისთვის გამოიყენეთ `iroha = { path = "/path/to/iroha/crates/iroha" }`.
 
+ქვემოთ მოცემული მაგალითები მბლოკავ კლიენტს იყენებს მოდულიდან `iroha::blocking`. ასინქრონულ აპლიკაციაში გამოიყენეთ `iroha::client::Client::builder(config).build()?` და ქსელურ გამოძახებებს დაუმატეთ `.await`. თუ მბლოკავ კლიენტს ასინქრონული შესრულების გარემოს შიგნით გამოიძახებთ, ის შეცდომას დააბრუნებს.
+
+### დაკავშირება {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+კონფიგურაციის ფაილში მითითებულია Torii-ს URL, ქსელის ID და ანგარიში თავისი პირადი გასაღებით. კლიენტი ყოველ ტრანზაქციას ამ გასაღებით აწერს ხელს.
+
+ახალი გასაღებისთვის ანგარიშის ID-ის შესაქმნელად:
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` ქმნის ML-DSA-65 გასაღებს.
+
+### წაკითხვა {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+`list` შემდეგ გვერდს მაშინ ითხოვს, როცა ციკლი მას მიაღწევს. `list_page` ერთ გვერდს კითხულობს. `Collection` ასახელებს ყველა სიას, მათ შორის `Domains`, `Accounts`, `AssetDefinitions`, `Nfts` და `Transactions`.
+
+### გაგზავნა და დადასტურება {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+საკომისიოს არგუმენტი მიუთითებს, რომ გადამხდელი ხელმომწერი ანგარიშია. `submit` აგებს ტრანზაქციას, Torii-ს ზუსტ საკომისიოს ეკითხება, დაბრუნებულ ლიმიტებს ამატებს, ხელს აწერს, აგზავნის და ელოდება, სანამ ტრანზაქცია `Applied` გახდება. `submit_all` რამდენიმე ინსტრუქციას ერთ ტრანზაქციაში ათავსებს.
+
+თუ ჰეშის შენახვა გაგზავნამდე გსურთ, იგივე ნაბიჯები თავად შეასრულეთ:
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### მოვლენების ნაკადის მიღება {#stream-events}
+
+::: warning
+ნაკადი ტრანზაქციის გაგზავნამდე გახსენით. ის მხოლოდ მიმდინარე მოვლენებს გადასცემს: ხელახლა არ უკავშირდება და წარსულ მოვლენებს აღარ იმეორებს. შეწყვეტის შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
+:::
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+`account.blocks().subscribe(height)` სრულ ბლოკებს ნაკადად გადასცემს. ანგარიშს `CanReadAllLedgerData` უფლება სჭირდება.
+
+### შეცდომების დამუშავება {#handle-errors}
+
+წაკითხვები და ნაკადები `iroha::Error`-ს აბრუნებს:
+
+| ვარიანტი | მნიშვნელობა |
+| --- | --- |
+| `Api` | Torii-მ მოთხოვნა უარყო. `code()` შეცდომის კოდს აბრუნებს. |
+| `InvalidListQuery` | მოთხოვნა არასწორია. SDK-ს ის არ გაუგზავნია. |
+| `Http` | პასუხს შეცდომის სტატუსი აქვს, მაგრამ სტრუქტურირებული შეცდომის გარეშე. |
+| `Transport`, `Timeout` | მოთხოვნა ვერ შესრულდა ან ზედმეტად დიდხანს გაგრძელდა. |
+| `StreamClosed`, `StreamProtocol` | მოვლენების ნაკადი შეცდომით დასრულდა. |
+
+`submit` აბრუნებს `eyre::Report`-ს. მიზეზის საპოვნელად ის კონკრეტულ ტიპზე დაიყვანეთ (downcast). `TransactionRejectionReason` უარყოფის მიზეზს ინახავს. `TransactionDispatchOutcomeUnknownError` ნიშნავს, რომ ტრანზაქცია შეიძლება მაინც წარმატებით შესრულდეს: შეამოწმეთ მისი ჰეში და ახალი ტრანზაქცია არ გაგზავნოთ.
+
+## სხვა მაგალითების მოძიება {#find-more-examples}
+
+იმის სანახავად, თუ როგორ გამოიყენება Rust ინტერფეისები პრაქტიკაში, გადახედეთ შემდეგს:
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
 
-ბლოკჩეინის რეესტრი-ის მიერ მართული საფინანსო სამუშაო პროცესების შესახებ იხილეთ [ნაციონალური აქტივების დაფარვა](/ka/blockchain/escrow.md#rust-sdk). Rust მონაცემთა მოდელს ამჟამად აქვს ყველაზე სრულყოფილი ტიპირებული დაფარვა ბაზრის საფინანსოსთვის, ზოგადი აქტივების საკეტებისთვის, ანონიმური საფინანსოთი, მოთხოვნები და მოვლენები .
+კრეიტი ასევე მოიცავს კონფიდენციალურ ანგარიშსწორებას, გამძლე საგადახდო ოპერაციებს, გადახდის QR კოდებს, Musubi პაკეტების მოთხოვნებსა და [Kaigi ზარებს](/ka/guide/tutorials/kaigi.md).
 
-თქვენ შეგიძლიათ რეგენერაცია ადგილობრივი CLI დახმარება წერტილის დროში მონაცემების ნახვა ერთად:
+რეესტრის მართული ესქროუს პროცესები იხილეთ გვერდზე [აქტივების ჩაშენებული ესქროუ](/ka/blockchain/escrow.md#rust-sdk). მარკეტპლეისის ესქროუს, აქტივების ზოგადი ჩაკეტვების, ანონიმური ესქროუს, მოთხოვნებისა და მოვლენების ტიპიზებული მხარდაჭერა ამჟამად ყველაზე სრულად Rust-ის მონაცემთა მოდელშია.
+
+CLI-ს სრული ცნობარის ფაილში ჩასაწერად გაუშვით:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+cargo run --release -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli.md
 ```
-
-## შენიშვნები {#notes}
-
-- CLI ამჟამად უკეთეს დაფარვას იძლევა, ვიდრე დამოუკიდებელი პროგრამული უზრუნველყოფის პაკეტების დოკუმენტები.
-- ოპერატორის სტილის ნაკადებისათვის, CLI დოკუმენტაცია ყველაზე აქტუალური წყაროა.

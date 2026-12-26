@@ -1,20 +1,22 @@
 ---
 translation_locale: am
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: d7ea952689bbdc9874eb559c8b3117a5014cf8c84c4973cb5bba08a5efe92ba9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` መደበኛው Iroha 3 የአውታረ መረብ አቻ ዴሞን ነው። የጭነት ፓኬጁ `irohad` የሚል ስያሜ ተሰጥቶታል፣ ስለዚህ ሁለትዮሽውን ከምንጭ-ኮድ የሚሰራ ቅጂ ከሚከተለው ጋር ይጥራሉ -
+`iroha3d` መደበኛው የIroha 3 አቻ የጀርባ አገልግሎት ነው። የCargo ጥቅሉ ስም `irohad` ስለሆነ ሁለትዮሽ ፋይሉን ከምንጭ ኮዱ የሥራ ቅጂ እንዲህ ያስኪዱ፦
 
 ```shell
 cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
 ```
 
-ለህዝብ Taira የሙከራ መረብ፣ የተለቀቀው ምስል `iroha3d_taira` ይጠቀማል። ተመሳሳዩን ይቀበላል CLI ነገር ግን በተጨማሪ ነጠላ ፕሮቶኮል-ደረጃውን ያስፈጽማል Taira ሰንሰለት፣ አረጋጋጭ፣ ማከማቻ እና የአሂድ ጊዜ ፈራሚ መገለጫ። እንደዚህ አይነት የሶፍትዌር ማስፈጸሚያ አካባቢ ምስክርነቶችን ሳይከፍቱ የ Taira ውቅረትን ያረጋግጡ
+ይህ ገጽ ኦፕሬተሮች ኖድን ለማስነሳት፣ ለመፈተሽና መልሰው ለማግኘት የሚጠቀሙባቸውን አማራጮች ይዘረዝራል።
+
+ለይፋዊው የTaira የሙከራ መረብ የልቀቱ ኢሜጅ `iroha3d_taira` ይጠቀማል። ተመሳሳዩን CLI ይቀበላል፣ በተጨማሪም ለTaira ሰንሰለት፣ አረጋጋጭ፣ ማከማቻና የራንታይም ፈራሚ የተወሰነው መደበኛ መገለጫ እንዲከበር ያስገድዳል። በአፈጻጸም ጊዜ የሚያስፈልጉትን የማንነት ማረጋገጫዎች ሳይከፍቱ የTaira ውቅርን እንዲህ ይፈትሹ፦
 
 ```shell
 iroha3d_taira --sora \
@@ -22,78 +24,109 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-ነጠላ ፕሮቶኮል-ስታንዳርድ Taira መገለጫ በኦፕሬተር የተሰራውን ቅጽ ይጠቀሙ; ተመዝግቦ የገባው አብነት አሁንም የማሰማራት ቦታ ያዢዎችን ይዟል። በ Taira ላይ ሲሞክሩ አጠቃላይ Nexus ወይም የምርት SoraFS ቅንብሮችን አይተኩ።
+ኦፕሬተሩ ትክክለኛዎቹን እሴቶች የሞላበትን መደበኛ የTaira መገለጫ ይጠቀሙ። ከምንጭ ኮዱ ጋር የተቀመጠው አብነት ገና በማሰማራት ጊዜ የሚተኩ ቦታ ያዦችን ይዟል። በTaira ላይ ሲሞክሩ በምትኩ አጠቃላይ የNexus ቅንብሮችን ወይም ለተጨባጭ ሥራ የተዘጋጁ የSoraFS ቅንብሮችን አይጠቀሙ።
 
 ## `--config` {#arg-config}
 
-- አይነት የፋይል መንገድ
-- ተለዋጭ ስም `-c`
+- **ዓይነት፦** የፋይል ዱካ
+- **ተለዋጭ ስም፦** `-c`
 
-ወደ [የአውታረ መረብ አቻ ውቅር](/am/reference/peer-config/index.md) የሚወስደው መንገድ።
+[የአቻ ውቅር](/am/reference/peer-config/index.md) ፋይል የሚገኝበት ዱካ።
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- አይነት የፋይል መንገድ
+- **ዓይነት፦** የፋይል ዱካ
 
-አማራጭ የብሎክቼይን ጀነሲስ ቴክኒካል ማኒፌስት JSON ለስምምነት ማረጋገጫ ጥቅም ላይ ይውላል።
+ስምምነትን ለመፈተሽ የሚያገለግል አማራጭ የጀነሲስ ገላጭ ፋይል በJSON ቅርጽ።
 
 ## `--check-config` {#arg-check-config}
 
-የተፈታውን ውቅር እና የሚገኘውን የብሎክቼይን ጀነሲስ ቁሳቁስ ያረጋግጡ፣ ከዚያ ያለ አስገዳጅ የአውታረ መረብ ሶኬቶች ይውጡ።
+በሥራ ላይ የሚውለውን ውቅርና የሚገኘውን የጀነሲስ ውሂብ ትክክለኛነት ያረጋግጡ። ከዚያም የአውታረ መረብ ሶኬቶችን ከአድራሻ ጋር ሳያያይዙ ይውጡ። ውቅሩና ጀነሲሱ ትክክል ከሆኑ የጀርባ አገልግሎቱ `Ready` ያሳያል። ውቅሩ ትክክል ሆኖ የጀነሲስ ብሎክ በአካባቢው ካልተገኘ ደግሞ `Pending` ያሳያል። ልክ ኖዱ ለሥራ ሲነሳ እንደሚደረገው፣ የSoraNet ማጓጓዣ ወይም የዥረት ስርጭት ማንነት ከጎደለ በቅድሚያ ይፈጠራል።
 
-## የካጌሙሻ ብቃት ማኅተሞች {#kagemusha-qualification-seals}
+የግንባታውንና የውቅሩን ተኳኋኝነት የሚያመለክቱ እሴቶችን በአንድ የJSON ኦብጀክት ውስጥ ለማሳየት `--json` ያክሉ።
 
-እነዚህ የፋይል-መንገድ አማራጮች `--check-config` ያስፈልጋቸዋል እና አንድ ፕሮቶኮል-መደበኛ ማህተም ከመጻፍዎ በፊት ሙሉ የ Kagemusha መመዘኛን ያከናውናሉ -
+## `--check-storage` {#arg-check-storage}
 
-- `--write-kagemusha-catalog-qualification-seal <PATH>` ካታሎጉን ብቁ ያደርገዋል።
-- `--write-kagemusha-validator-qualification-seal <PATH>` ከተዋቀረው የተፈረመ የማስተዋወቂያ ቦታ ማስያዝ ላይ የአካባቢውን አረጋጋጭ ብቁ ያደርገዋል።
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+- **አብሮ መጠቀም የማይቻልበት አማራጭ፦** `--check-config`
 
-ሁለቱ የማኅተም አማራጮች እርስ በርስ ይጋጫሉ.
+የቆመ ኖድ የብሎክ ማከማቻን ሳይቀይሩ ያንብቡ። በመጨረሻ የተከማቸውን ብሎክ በአንድ የJSON ኦብጀክት መልክ ያሳዩ። አንድን ብሎክ ማንበብ ካልተቻለ ስህተት በመመለስ ይውጡ። ማከማቻውን በሥራ ላይ ያለ ኖድ ከያዘው ፍተሻው አይካሄድም።
+
+## `--check-replay` {#arg-check-replay}
+
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+- **አብሮ መጠቀም የማይቻልባቸው አማራጮች፦** `--check-config`፣ `--check-storage`
+
+የቆመ ኖድ ማከማቻን ወደ ጊዜያዊ ማውጫ ይቅዱ። በዚያ ማውጫ ውስጥ የቅርቡን የአንድ ጊዜ ሁኔታ ቅጂ መልሰው ይጫኑና ከዚያ በኋላ ያለውን እያንዳንዱን ብሎክ እንደገና ያስኪዱ። ትእዛዙ ውጤቱን በአንድ የJSON ኦብጀክት መልክ ያሳያል። የአንድ ብሎክ ውጤት ቀድሞ ከተረጋገጠለት ውጤት ጋር ካልተመሳሰለ ስህተት መልሶ ይወጣል። ኖድን ከማሻሻልዎ በፊት ትእዛዙን በአዲሱ የ`iroha3d` ግንባታ ያስኪዱ።
+
+## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
+
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+
+የዚህ ኖድ የስምምነት ቁልፎች በዚህ ሰንሰለት ላይ ለመፈረም ፈጽሞ ጥቅም ላይ ውለው እንደማያውቁ ይግለጹ። Sumeragi ለእያንዳንዱ ቁልፍ የደህንነት መዝገብ ይይዛል። መዝገቡ እንዳልጠፋ እስኪያረጋግጥ ድረስ በምንም ነገር ላይ አይፈርምም። ይህን አማራጭ ኖዱን በአዲስ ቁልፍ ለመጀመሪያ ጊዜ ሲያስነሱ አንድ ጊዜ ብቻ ያስተላልፉ። ውሂብ ከጠፋ በኋላ ፈጽሞ አያስተላልፉት።
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+- **አብሮ መጠቀም የማይቻልባቸው አማራጮች፦** `--sumeragi-assert-fresh-key` እና የፍተሻ አማራጮቹ
+
+ኖዱ ከመፈረሙ በፊት ታሪኩን ከሌሎች አረጋጋጮች ጋር እንዲያጣራ መልሰው የጫኗቸውን የደህንነት መዝገቦች ለይተው ያስቀምጡ። መዝገቦቹን የያዘ የዲስክ ምስል መልሰው ከጫኑ ወይም ከቀዱ በኋላ፣ ወይም እርግጠኛ ካልሆኑ፣ ይህን አማራጭ አንድ ጊዜ ያስተላልፉ። `3f + 1` አባላት ካሉት ኮሚቴ ውስጥ በአንድ ጊዜ መልሰው ወደ ሥራ የሚያስገቧቸው አረጋጋጮች ብዛት ከ`f` አይብለጥ።
+
+## የራንታይም ፍተሻ ነጥቦች {#runtime-checkpoints}
+
+የፍተሻ ነጥብ ጥቅል አዲስ ኖድ ሰንሰለቱን በሙሉ ማስኬድ ሳያስፈልገው ከቅርብ ጊዜ ሁኔታ ተነስቶ ሥራ እንዲጀምር ያስችለዋል።
+
+- `--receive-runtime-checkpoint-from <URL>` ከሌላ ኖድ የTorii አድራሻ ጥቅል ያወርዳል፣ ትክክለኛነቱን ያረጋግጣል፣ በቅጂው ላይም የሚቀጥለውን ብሎክ እንደገና ያስኬዳል።
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` ለጥቅሉ አዲስ የግል ማውጫ ይመርጣል።
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` ሌላኛው ኖድ የAPI ቶከን የሚጠይቅ ከሆነ ቶከኑን ያቀርባል።
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` ይህ ኖድ ካቆየው የፍተሻ ነጥብ ጥቅል ይፈጥራል።
+
+እነዚህ ትእዛዞች ኖዱን አያስነሱም።
 
 ## `--trace-config` {#arg-trace-config}
 
-- ዓይነት ባንዲራ
-- አካባቢ `TRACE_CONFIG`
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+- **አካባቢ፦** `TRACE_CONFIG`
 
-የማዋቀሪያ ንብርብሮች ሲነበቡ እና ሲተነተኑ የመከታተያ ምዝግብ ማስታወሻዎችን ያንቁ።
+የውቅር ንብርብሮቹ ሲነበቡና ሲተነተኑ ዝርዝር የክትትል ክንውን መዝገቦችን ያንቁ።
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- ዓይነት ባለ 64-አሃዝ ሄክሳዴሲማል BLAKE3 ክሪፕቶግራፊያዊ ዳይጀስት
-- ያስፈልገዋል `--config`
+- **ዓይነት፦** ባለ64 አሃዝ ሄክሳዴሲማል የBLAKE3 ሃሽ ውጤት
+- **የሚያስፈልገው፦** `--config`
 
-ከቀረበው የክሪፕቶግራፊያዊ ዳይጀስት ጋር እንዲዛመድ የማዋቀሪያውን ፋይል ባይት ይጠይቁ። ከታማኝነት ጋር የተያያዘ ፋይል ጠፍጣፋ መሆን አለበት; `extends` ሊይዝ አይችልም።
+ከውቅር ፋይሉ ባይቶች የሚሰላው ሃሽ ከቀረበው የሃሽ ውጤት ጋር እንዲዛመድ ያስገድዱ። ይዘቱ እንዳልተቀየረ በሃሽ የሚረጋገጥ ፋይል ሁሉንም የውቅር ንብርብሮች በአንድ ላይ አዋሕዶ መያዝ አለበት። `extends` ሊይዝ አይችልም።
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- ዓይነት ቡሊያን፣ እንደ `--terminal-colors=true` ወይም `--terminal-colors=false` ተላልፏል።
-- ነባሪ የተርሚናል አቅም ማወቂያ
-- አካባቢ `TERMINAL_COLORS`
+- **ዓይነት፦** በ`--terminal-colors=true` ወይም በ`--terminal-colors=false` መልክ የሚተላለፍ ቡሊያን
+- **ነባሪ፦** የተርሚናሉን አቅም በራስ ሰር መለየት
+- **አካባቢ፦** `TERMINAL_COLORS`
 
-ANSI ቀለም ያለው ውፅዓት ይቆጣጠሩ።
+ውጤቱ በANSI ቀለሞች መታየቱን ይቆጣጠሩ።
 
 ## `--language` {#arg-language}
 
-- ዓይነት ሕብረቁምፊ
+- **ዓይነት፦** ሕብረቁምፊ
 
-ለዴሞን መልዕክቶች ጥቅም ላይ የዋለውን የስርዓት ቋንቋ መሻር
+ለጀርባ አገልግሎቱ መልእክቶች በሥርዓቱ ቋንቋ ፈንታ ሌላ ቋንቋ ይምረጡ።
 
 ## `--sora` {#arg-sora}
 
-- ዓይነት ባንዲራ
-- አካባቢ `IROHA_SORA_PROFILE`
+- **ዓይነት፦** የትእዛዝ መስመር ምልክት
+- **አካባቢ፦** `IROHA_SORA_PROFILE`
 
-በ SoraFS፣ በ SoraNet የእጅ መጨባበጥ እና ባለብዙ መስመር መግባባት ጥቅም ላይ የዋለውን የሶራ Nexus መገለጫ አንቃ። የ Taira አስጀማሪው ሁል ጊዜ በዚህ ባንዲራ ይጠራል።
+SoraFS፣ የSoraNet የግንኙነት መክፈቻ ልውውጥና ባለብዙ መስመር ስምምነት የሚጠቀሙበትን የSora Nexus መገለጫ ያንቁ። በውቅሩ ውስጥ በግልጽ የገለጹት የNexus መረብ አወቃቀር እንዳለ ይቆያል። የTaira ማስነሻ ሁልጊዜ ከዚህ አማራጭ ጋር ይጠራል።
 
-## FastPQ ይሽራል {#fastpq-overrides}
+## የFastPQ ቅንብሮችን መተካት {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` እና `--fastpq-poseidon-mode <MODE>` የሚቀበሉት `cpu` ወይም `gpu` ብቻ ነው። የተቀሩት አማራጮች የቴሌሜትሪ መለያዎችን ይሽራሉ
+`--fastpq-execution-mode <MODE>` እና `--fastpq-poseidon-mode <MODE>` የሚቀበሉት `cpu` ወይም `gpu` ብቻ ነው። የቀሩት አማራጮች የቴሌሜትሪ መለያ ጽሑፎችን ይተካሉ፦
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
 - `--fastpq-gpu-kind <LABEL>`
 
-ለምሳሌ:
+ለምሳሌ፦
 
 ```shell
 iroha3d --fastpq-execution-mode gpu \
@@ -103,9 +136,36 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
-## የተፈጠረ እገዛ {#generated-help}
+## ከመረብ ውጭ ውሂብ ማውጣትና በሙከራ ማስኬድ {#offline-exports-and-rehearsals}
 
-ከላይ ያለው የአማራጭ ማጠቃለያ አሁን ካለው `iroha3d` የክርክር ትርጓሜዎች አንጻር ተረጋግጧል። ተመዝግቦ የገባው የእገዛ ነጥብ-በጊዜ ውሂብ እይታ የመነሻ ሁኔታው በመጠባበቅ ላይ እያለ ሆን ተብሎ አልተሰራም። ለቼክ መውጫዎ ትክክለኛውን እገዛ ለመፈተሽ ያሂዱ -
+እነዚህ አማራጮች ለአውታረ መረብ ኦፕሬተሮችና ለኦዲተሮች ያገለግላሉ። አንዳቸውም ኖዱን አያስነሱም። በሰንጠረዡ ላይ በተለየ መልኩ ካልተገለጸ በስተቀር ከ`--check-replay` ጋር ይሠራሉ። ይህም የቆመ ኖድን ማከማቻ ቅጂ ይጠቀማል።
+
+| አማራጭ | ውጤት |
+| --- | --- |
+| `--export-taira-history` | የTaira ዳግም ማስኬጃ መረጃ ጠቋሚና ዋናዎቹ ብሎኮች በአዲስ የግል ማውጫ ውስጥ |
+| `--attest-runtime-floor <HEIGHT>` | ስለተቀመጠ የፍተሻ ነጥብ የተፈረመ አንድ መግለጫ። ይህ የተለየ ክዋኔ ስለሆነ ከ`--check-replay` ጋር ማስኬድ አይቻልም። |
+| `--rehearse-sorafs-repair`፣ `--repair-execution-time-ms` | የተፈረመ የSoraFS ጥገና ግብይትን በጊዜያዊው ሁኔታ ላይ ያስኬዳል |
+| `--rehearse-taira-activation`፣ `--rehearse-taira-sponsor-stage`፣ `--rehearse-taira-keyed-state` | ከሙከራው በኋላ በሚወገዱ ቁልፎች ተጠቅሞ ጊዜ የተመደበላቸውን የTaira ለውጦች በጊዜያዊው ሁኔታ ላይ ያስኬዳል |
+| `--recover-stock-row`፣ `--stock-row-output` | የአንድ የStock ክፍለ ጊዜ ይፋዊ ማስረጃ |
+| `--runtime-addition-review-request`፣ `--runtime-addition-review-output` | ለSoraFS ኃላፊነት ባለበት መለያ ላይ የሚደረግን ማሻሻያ ለመፈተሽ የሚያገለግል ጥቅል |
+| `--world-payout-export-request`፣ `--world-payout-export-output` | ነባር የአገልግሎት ክፍያ መዝገብ ግቤት ሁኔታውንና የመጨረሻ ውሳኔ ማግኘቱን ከሚያረጋግጡ ማስረጃዎች ጋር |
+| `--ironwood-context-export-request`፣ `--ironwood-context-export-output` | የIronwood የሁኔታ መዝገቦች በዋናው መልካቸው፣ ለኦፕሬተሩ ብቻ |
+| `--fee-evidence-anchor-range`፣ `--fee-evidence-anchor`፣ `--fee-evidence-anchor-sha256`፣ `--fee-evidence-output` | የእምነት መሠረት ወይም ከተረጋገጡ የአገልግሎት ክፍያ መዝገቦች የተዘጋጀ ማስረጃ |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | ከ`--check-config` ጋር ሲሠራ መለያው ከጀነሲስ በኋላ የSoraCloud አገልግሎቶችን ማሰማራት እንደሚችል ያረጋግጣል |
+
+የሙከራ ሂደቱ ያደረጋቸውን ለውጦች ያስወግዳል። በማንኛውም ብሎክ ላይ አይፈርምም፣ ምንም ነገርም ይፋ አያደርግም።
+
+## የተመነጨ የእገዛ ጽሑፍ {#generated-help}
+
+ለተወሰነው የ`iroha3d` ግንባታ የተዘጋጀው ሙሉ የእገዛ ጽሑፍ ይህ ነው፦
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+ለራስዎ የምንጭ ኮድ የሥራ ቅጂ የተዘጋጀውን የእገዛ ጽሑፍ ለማየት ይህን ያስኪዱ፦
 
 ```shell
 cargo run --locked -p irohad --bin iroha3d -- --help

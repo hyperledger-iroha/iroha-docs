@@ -1,70 +1,90 @@
 ---
 translation_locale: kk
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha 3 орнатыңыз {#install-iroha-3}
+# Iroha 3 орнату {#install-iroha-3}
 
-Бұл бетте Iroha 3 құралдар жинағы мен бинарлық файлдарды жоғары деңгейлі `hyperledger-iroha/iroha` жұмыс кеңістігін пайдалана отырып қазіргі орнату жұмыс ағымы көрсетілген.
+Бұл бетте негізгі `hyperledger-iroha/iroha` жұмыс кеңістігін пайдаланып, Iroha 3 құралдар жинағы мен екілік файлдарын орнатудың ағымдағы тәртібі сипатталған.
 
-## 1. Алдын ала талаптар {#_1-prerequisites}
+## 1. Алғышарттар {#_1-prerequisites}
 
-Бұларды бірінші орнатыңыз:
+Алдымен мыналарды орнатыңыз:
 
-- [rustup](https://www.rust-lang.org/tools/install), сондықтан бекітілген `rust-toolchain.toml` құралдар жиынтығы (`1.93.1`) автоматты түрде орнатылды
+- [rustup](https://www.rust-lang.org/tools/install); ол `rust-toolchain.toml` файлында бекітілген құралдар жинағын (`1.99.1`) автоматты түрде орнатады
 - `git`
-- қалауы бойынша, жергілікті көпсерверлі жылдам бастау үшін Docker және Docker Compose
+- қалауыңызша: контейнерлердегі жергілікті желі үшін Linux жүйесіндегі Docker және Compose v2
+- қалауыңызша: үлес қосушыларға арналған тексерулер үшін Python 3.11 немесе одан жаңа нұсқа және [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-## 2. Жұмыс алаңын көшіру {#_2-clone-the-workspace}
+## 2. Жұмыс кеңістігін клондау {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
 
-## 3. Жұмыс алаңын құру {#_3-build-the-workspace}
+Жетіспейтін құрамдастарды және оларды орнататын пәрменді көру үшін репозиторий көшірмесінде `make doctor` пәрменін іске қосыңыз.
 
-Барлығын салу:
+## 3. Жұмыс кеңістігін құрастыру {#_3-build-the-workspace}
+
+Демонды, пәрмен жолы клиентін және желі құралын бірге құрастырып, оларды `PATH` айнымалысына қосыңыз:
 
 ```bash
-cargo build --workspace
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-Кіші операторға бағытталған жинақ үшін тек негізгі бинарларды біріктіріңіз:
+`kagami` өзімен қатар тұрған `iroha3d` екілік файлын іске қосып, тексереді, сондықтан екеуін де репозиторийдің бір көшірмесінен құрастырыңыз.
+
+Келісімшарт пакеттері үшін Kotodama құралдарын да құрастырыңыз:
 
 ```bash
-cargo build --release \
+cargo build --locked -p musubi -p kotodama_toolchain
+```
+
+Оңтайландырылған екілік файлдар үшін `--release` қосып, оның орнына `target/release` каталогын пайдаланыңыз:
+
+```bash
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
 ```
 
-Соңында алынған бинарлық файлдар `target/debug/` немесе `target/release/` мекенжайына жазылады.
+Алынған екілік файлдар `target/debug/` немесе `target/release/` каталогына жазылады.
+
+`cargo build --workspace` барлық крейттерді компиляциялайды және шамамен 20 минут алады. Ол тек Iroha жүйесінің өзімен жұмыс істегенде қажет.
 
 ## 4. Орнатылған құралдарды тексеру {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Сіз әдетте пайдаланатын төрт екілік файл мыналар:
+Әдетте мына екілік файлдарды пайдаланасыз:
 
-- `iroha3d` стандартты желілік тіркелім демоны үшін
-- `iroha3d_taira` бір протокол-стандарт Taira валидаторын іске қосу үшін
-- `iroha` Torii және оператор API ендіру нүктелеріне CLI кіру үшін
-- `kagami` кілттерге, блокчейн бастауының техникалық манифесттеріне және localnet профильдеріне
+| Екілік файл | Не үшін қажет |
+| --- | --- |
+| `iroha3d` | түйінді іске қосу |
+| `iroha3d_taira` | желі құрылымы бекітілген Taira валидаторын іске қосу |
+| `iroha` | тізілімді оқу, транзакциялар жіберу және оператор соңғы нүктелеріне сұрау салу |
+| `kagami` | жергілікті желілерді іске қосу, келісімшарттарды орналастыру, кілттер мен генезис жасау |
+| `musubi` | Kotodama келісімшарт пакеттерін құрастыру, тестілеу, орналастыру және шақыру |
+| `koto` | жеке Kotodama бастапқы файлдарын тексеру, компиляциялау, тестілеу және пішімдеу |
 
-## 5. Таңдамалы Localnet және Docker жолы {#_5-optional-localnet-and-docker-path}
+## 5. Міндетті емес жол: жергілікті желі және Docker {#_5-optional-localnet-and-docker-path}
 
-Ағымдағы бастапқы кодқа негізделген жергілікті желі ағынын Kagami жасайды. Ол желі түйіндерінің конфигурацияларын, genesis артефактілерін, клиент конфигурациясын, көмекші сценарийлерді және жұмыс көшірмесіндегі кодқа сәйкес келетін міндетті емес Compose файлын жазады:
+Kagami жергілікті көшірмедегі кодқа сәйкес келетін жергілікті желілерді жасайды:
 
-- `kagami localnet` жергілікті желідегі түпнұсқа процесс әріптестерінің скрипттері үшін
-- `kagami docker` үшін Docker Compose локальді желі каталогынан жасалған
+- `kagami localnet up` төрт валидаторлы желіні сіз үшін іске қосып, басқарады
+- `kagami localnet generate` түйін конфигурацияларын, қол қойылған генезисті, клиент конфигурациясын, іске қосу және тоқтату скрипттерін өзіңіз таңдаған каталогқа жазады
+- `kagami docker` жасалған каталог үшін Docker Compose файлын жазады
 
-[Жіберу Iroha 3](/kk/get-started/launch-iroha.md) арқылы жалғастырыңыз.
+[Iroha 3 желісін іске қосу](/kk/get-started/launch-iroha.md) бетімен жалғастырыңыз.

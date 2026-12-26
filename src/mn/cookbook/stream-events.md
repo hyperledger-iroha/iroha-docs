@@ -1,28 +1,30 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Өргөдлийн үйл явдлууд {#stream-events}
+# Үйл явдлыг урсгалаар авах {#stream-events}
 
 ## Үр дүн {#outcome}
 
-Серверээс илгээсэн событийг (SSE) ашиглан амьд Taira програм хангамжийн боловсруулалтын ажлын урсгалын событийг хэрэглэж, хязгаарлагдмал эргэн холболтоор дахин холбогдож, бат бөх төлөвийг шинэчилнэ солих урсгал нээгдсэний дараа. Учир нь API төгсгөлд дахин тоглуулах курсор байхгүй тул үйл явдлуудыг бүрэн түүхийн оронд мэдэгдэл гэж үзнэ үү.
+Taira-ийн дамжлагын шууд үйл явдлыг серверээс илгээх үйл явдлаар (SSE) хүлээн авч, хязгаартай хүлээлтээр дахин холбогдож, шинэ урсгал нээгдсэний дараа тогтвортой төлөвийг шинэчилнэ үү. Дамжлагын үйл явдал гүйлгээ, блокт юу болж байгааг мэдээлдэг. Төгсгөлийн цэгт дахин авах курсор байхгүй тул үйл явдлыг бүрэн түүх биш, мэдэгдэл гэж үзнэ үү.
 
-## Өмнөх шаардлага {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- `curl` нийтийн уушгины тест хийхэд.
-- Node.js 24 JavaScript хэрэглэгчдэд.
-- Шифрлэлийн гарын үсэг шаардлагагүй. `https://taira.sora.org/v1/events/sse` нь олон нийтийн, зөвхөн унших зориулалттай урсгал бөгөөд энэ жор нь ямар нэгэн Minamoto эсвэл Taira бичлэг хийдэггүй.
+- Нийтийн хурдан шалгалтад `curl`.
+- JavaScript хүлээн авагч программд Node.js 24.
+- Гарын үсэг зурагч шаардлагагүй. `https://taira.sora.org/v1/events/sse` нь нийтэд нээлттэй, зөвхөн унших урсгал; энэ жор Minamoto, Taira-ийн алинд нь ч бичилт хийдэггүй. Нэргүй хүлээн авагч нийтэд нээлттэй өгөгдлийн орон зайн үйл явдлыг харна.
 
-## Алхамууд {#steps}
+Оронд нь дотоод сүлжээг ажиглах бол `http://127.0.0.1:8080`-г ашиглана уу.
 
-### 1. SSE хариуг баталгаажуулна уу {#_1-confirm-the-sse-response}
+## Алхмууд {#steps}
 
-Taira одоогоор энэ маршрутын дагуу зөвхөн `Accept` толгой нь илүүд үзсэн арга хэмжээний урсгал болон JSON нөөц боломжийг аль альыг нь агуулж байх үед л тохиролцдог. curl буферлэгчийг идэвхгүй болгоно. Команд 15 секундийн дараа дуусна; нам гүм үед зөвхөн зүрхний цохилтын тайлбарыг хүлээн авах нь хүчинтэй.
+### 1. SSE хариуг шалгах {#_1-confirm-the-sse-response}
+
+Алдааны хариунд JSON-г нөөц хувилбар болгож, үйл явдлын урсгал хүснэ үү. curl-ийн буферлэлтийг унтраана уу. Команд 15 секундийн дараа дуусна; чимээгүй үед зөвхөн холболт амьд буйг илтгэх тайлбар мөр ирэх нь хэвийн.
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-`Last-Event-ID`-г бүү илгээ. Torii-ийн SSE төгсгөлийн цэг нь дахин тоглуулах лог бус, шууд олон хэрэглэгчид түгээдэг урсгал тул дахин тоглуулах хүсэлтийг татгалзана.
+`Last-Event-ID` бүү илгээ. Torii-ийн SSE төгсгөлийн цэг нь бүх бүртгүүлэгчид зэрэг түгээдэг шууд урсгал болохоос өнгөрсөн үйл явдлыг дахин илгээдэг лог биш бөгөөд дахин илгээх хүсэлтээс татгалздаг.
 
-### 2. Шүүлтүүртэй JavaScript хэрэглэгчийг нэмнэ үү {#_2-add-a-filtered-javascript-consumer}
+`data` мөр бүр нэг JSON объект юм. `category` нь `Pipeline`, `Data` эсвэл `Other` байх ба `event` төрлийг нэрлэнэ:
 
-Дараахыг `stream-taira.mjs` болгон хадгална уу. Энэ нь шууд Fetch-г ашигладаг тул хүсэлт Taira-ийн шаардлагатай холимог `Accept` толгойг илгээж чадна. Одоогийн `FilterExpr` зөвшөөрөгдсөн гүйлгээний үйл явдлуудыг сонгож, парсер нь replay курсортойгүй SSE фреймүүдийг боловсруулдаг.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+Бага үйл явдал хүлээн авахын тулд `filter` нэмнэ үү. Энэ нь [цуглуулгын лавлах хүсэлттэй](./query-ledger-state.md) ижил текст дүрэм ашигладаг:
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| Шүүлтүүрийн талбар | Утга |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | Нэг гүйлгээ, блок, эгнээ эсвэл өгөгдлийн орон зай |
+| `block_height` | Блокийн дугаар |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | Нотолгоо шалгалтын үйл явдлууд |
+
+`=` ба `in [...]`-ийг `and`, `or`-оор холбож ашиглана уу. Өөр ямар ч талбар эсвэл оператор `invalid_filter` алдаа өгнө.
+
+### 2. Шүүлтүүртэй JavaScript хүлээн авагч нэмэх {#_2-add-a-filtered-javascript-consumer}
+
+Дараахыг `stream-taira.mjs` нэрээр хадгална уу. Энэ нь Fetch-ийг шууд ашигладаг тул хамааралгүй. Шүүлтүүр зөвшөөрөгдсөн гүйлгээний үйл явдлыг сонгож, задлагч SSE фреймүүдийг дахин авах курсоргүйгээр уншина.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Яг нэг гүйлгээ Taira дээр `Approved` хүртэл ажиллуул:
+Taira дээр дор хаяж нэг гүйлгээ `Approved` болтол үүнийг ажиллуулна уу:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE зүрхний цохилтын тайлбарууд идэвхгүй холболтуудыг амьдруулахад тусалдаг боловч блокчэйн дэвтэрт дарааллыг тогтоодоггүй. Дараалал эсвэл бүрэн байдал нь чухал бол блокийн өндөр, гүйлгээний криптографийн хэшүүд болон блокчэйн дэвтэрийн лавлагааг ашиглана уу.
+SSE-ийн heartbeat тайлбарууд сул зогссон холболтыг амьд байлгадаг боловч бүртгэлийн дарааллыг тогтоодоггүй. Дараалал эсвэл бүрэн байдал чухал үед блокийн өндөр, гүйлгээний хэш, бүртгэлийг лавлах хүсэлтийг ашиглана уу.
 
-Хамгийн сүүлийн-25 судлаачийн хүсэлт нь зөвхөн нийтийн оношлогоо юм. Үйлдвэрлэлийн хэрэглэгч нь `reconcile()`-г өөрийн бат бөх програмын нөөцөд зориулсан асуулт эсвэл чекпойнтод хангалттай их хэмжээний сэргээх хязгаар бүхий зүйлээр сольж эсвэл өргөтгөх ёстой. Зөвхөн тодорхой цагийн хязгаарлагдмал өгөгдлийн харагдац нь ямар ч үйл явдлыг алдагдаагүй гэдгийг нотолж чадахгүй.
+Эксплорероос сүүлийн 25 гүйлгээг авах хүсэлт нь зөвхөн нийтийн оношилгоо юм. Бодит ашиглалтын хүлээн авагч программ `reconcile()`-ийг өөрийн удаан хадгалагдах аппликейшний нөөцийг лавлах хүсэлтээр, мөн хяналтын цэгтээ хүрэлцэхүйц том сэргээлтийн хязгаараар солих эсвэл өргөтгөх ёстой. Хязгаартай агшны хуулбар дангаараа ямар ч үйл явдал алдагдаагүйг нотолж чадахгүй.
 
-Наалдсан эх кодын өөрчлөлт дээр, `ToriiClient.streamEvents()` зөвхөн `Accept: text/event-stream` илгээдэг; амьд Taira нь энэ нарийн толгойг `406`-оор татгалздаг. Дээрх түүхий Fetch формыг ашиглан SDK болон олон нийтийн API төгсгөлүүд ижил медиа төрлүүдээр тохиролцсон болтол ашигла.
+### 3. Клиент сан эсвэл CLI ашиглах {#_3-use-a-client-library-or-the-cli}
 
-## Баталгаажуулах {#verify}
+JavaScript SDK фреймүүдийг автоматаар задална. `stream_error` болон дахин холболтыг код тань өөрөө боловсруулна:
 
-Нэг терминалд JavaScript consumer-ийг ажиллуулж, нөгөөд нь нийтийн гүйлгээний агшин зургийг уншина:
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI ижил үйл явдлуудыг аль ч клиентийн тохиргоогоор дагана:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+Энэ нь үйл явдал бүрийг Norito кодчилол агуулсан Base64 текстээр хэвлэдэг тул Norito декодолдог хэрэгсэлд тохиромжтой. Үйл явдлыг JSON хэлбэрээр унших бол SSE маршрутыг ашиглана уу.
+
+## Шалгах {#verify}
+
+Нэг терминалд JavaScript хүлээн авагч программыг ажиллуулна уу. Нөгөөд нь гүйлгээний нийтэд нээлттэй агшны хуулбарыг уншина уу:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-Таны сонирхож буй гүйлгээ бүрийн тохиолдолд түүний криптографийн хэшийг тухайн цаг мөчийн өгөгдлийн харагдацад олж эсвэл шууд асууж болно. Хязгаарлагдсан хуудас нь хуучин гүйлгээг орхиж болно. Дараа нь хэрэглэгчийг зогсоогоод дахин эхлүүл: энэ нь үйл явдлын ID өгөхгүйгээр дахин холбогдож, орлуулсан урсгал нээгдэхлээр шинэ оношлогооны мэдээлэл хэвлэх ёстой.
+Сонирхож буй гүйлгээний үйл явдал бүрийн хэшийг агшны хуулбараас олох эсвэл шууд лавлана уу. Хязгаартай хуудас хуучин гүйлгээг орхиж болно. Дараа нь хүлээн авагч программыг зогсоож, дахин эхлүүлнэ үү: тэр үйл явдлын ID өгөхгүйгээр дахин холбогдож, орлох урсгал нээгдсэний дараа шинэ оношилгоо хэвлэх ёстой.
 
-## Алдааг олох болон засах {#troubleshooting}
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-- Heartbeat тайлбар ирж байгаа боловч өгөгдлийн үйл явдалгүй холболт хэвийн; сонгосон боловсруулалтын төлөвт одоогоор үйл явдал байхгүй байж болно.
-- `406 Not Acceptable` дээр шууд Taira нь ихэвчлэн зөвхөн `text/event-stream` зарласан хүсэлтийг илэрхийлдэг. `text/event-stream, application/json`-г дээрээс яг ингэж илгээнэ үү.
-- A `stream_error` событие нь сервер удаашрал эсвэл өөр терминалын урсгалын нөхцөлийг илрүүлсэн гэсэн үг юм. Torii энэ үйл явдлыг нэг удаа илгээдэг бөгөөд урсгалыг хаадаг; дахин холбогдохоос өмнө тохиргоог хийх хэрэгтэй.
-- Прокси нь Torii хийдэггүй үед ч SSE-г буферлэж болно. Прокси дахь хариу буферлэлт болон шахалтыг идэвхгүй болго, мөн `curl -N`-г оношилгоонд хадгалаарай.
-- Дараагийн үйл явдал өмнөхийг дагаж болно гэж таамаглаж тасралтгүй завсрыг битгий бөглөөрэй. API төгсгөлд дахин тоглуулах заагч байхгүй; оронд нь одоогийн блокчэйн бүртгэлийн төлөвийг асуугаарай.
+- Heartbeat тайлбартай боловч өгөгдлийн үйл явдалгүй холболт хэвийн; сонгосон дамжлагын статус зүгээр л чимээгүй байж магадгүй.
+- `invalid_filter`-тэй `400` нь шүүлтүүр үйл явдлын урсгалд дэмжигддэггүй талбар, утга эсвэл оператор нэрлэснийг илтгэнэ.
+- `stream_resume_unsupported`-той `400` нь клиент `Last-Event-ID` илгээснийг илтгэнэ. Хөтчийн `EventSource` класс үүнийг зөвхөн сервер үйл явдлын ID илгээсэн үед хийдэг бөгөөд Torii тийм ID илгээдэггүй.
+- `stream_error` үйл явдал нь сервер хоцрогдол эсвэл урсгалыг төгсгөх өөр нөхцөл илрүүлснийг заана. Torii тэр үйл явдлыг нэг удаа илгээж, урсгалыг хаадаг; дахин холбогдохоос өмнө тулган нийцүүлнэ үү.
+- Torii буферлэдэггүй байсан ч прокси SSE-г буферлэж болно. Проксид хариуг буферлэх, шахахыг унтрааж, оношилгоонд `curl -N`-ыг хэвээр ашиглана уу.
+- Тасалдлын завсрыг дараагийн үйл явдал өмнөхийн залгаа гэж таамаглан хэзээ ч бүү нөх. Төгсгөлийн цэгт дахин авах курсор байхгүй; оронд нь бүртгэлийн одоогийн төлөвийг лавлана уу.
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
 
-- [JavaScript тогтсон эх кодын шинэчлэл дээр урсгалыг гаргах жор](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE тогтсон эх кодын хувилбарт интеграцийн туршилтууд](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr холбоослогдсон эх кодны хувилбарт parser](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii тогтсон эх кодын шинэчлэл дээр үүссэн үйл явдлын чиглүүлэлт](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
-- [Арга хэмжээ](/mn/blockchain/events.md)
-- [Torii API төгсгөлүүд](/mn/reference/torii-endpoints.md)
-- [Блокчэйн бүртгэлийн төлөвийг асуух](./query-ledger-state.md)
+- [Бэхэлсэн коммит дахь JavaScript урсгалын жор](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [Бэхэлсэн коммит дахь SSE-ийн интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [Бэхэлсэн коммит дахь Torii шүүлтүүрийн задлагч](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [Бэхэлсэн коммит дахь урсгалын тодорхойлолт](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [Бэхэлсэн коммит дахь Torii-ийн үйл явдлын чиглүүлэлт](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
+- [Үйл явдал](/mn/blockchain/events.md)
+- [Torii-ийн төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md)
+- [Бүртгэлийн төлөвийг лавлах](./query-ledger-state.md)

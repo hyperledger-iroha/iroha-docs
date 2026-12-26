@@ -1,27 +1,27 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/trigger-examples.md
-translation_source_hash: d40a0298466fdcbd30a9fdff979887b033e069646fcf3e437527d4d4ec2d0684
+translation_source_hash: 6f9f1486ea263d24b9f8a6e8b7cc60ac4cc2809de153aa1f6cc6e9dd7d33cc71
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Exemplo de Gatilho de Evento {#event-trigger-example}
+# Exemplo de gatilho de evento {#event-trigger-example}
 
-Este exemplo usa IDs de conta sem domínio canônicos e definições de ativos projetadas no modelo de dados Iroha 3.
+Este exemplo planeja um gatilho de dados passo a passo. Um gatilho de dados executa uma ação quando um objeto do livro-razão muda. Os IDs de conta do exemplo não contêm um domínio.
 
 Suponha que uma rede tenha:
 
 - uma conta canônica controlada pela chave de Alice
 - uma conta canônica controlada pela chave do Mad Hatter
-- uma definição de ativo projetada como `tea` sob `wonderland.universal`
-- um saldo desse ativo mantido por cada conta
+- uma definição de ativo projetada como `tea` em `wonderland.universal`
+- um saldo desse ativo em cada uma das contas
 
-O objetivo é registrar um gatilho que observe o saldo de chá de Alice e envie uma transferência da conta Mad Hatter quando o evento de dados correspondente for emitido.
+O objetivo é registrar um gatilho que observe o saldo de chá de Alice e transfira chá da conta do Mad Hatter quando o evento de dados correspondente for emitido.
 
-## 1. Prepare contas e ativos {#_1-prepare-accounts-and-assets}
+## 1. Preparar contas e ativos {#_1-prepare-accounts-and-assets}
 
-Registre primeiro as contas participantes e a definição do ativo. No atual Iroha, os IDs das contas vêm dos controladores de contas, enquanto os domínios projetados usam o formulário `domain.dataspace`:
+Registre primeiro as contas participantes e a definição de ativo. Um ID de conta vem do controlador da conta, como sua chave. Os domínios usam a forma `domain.dataspace`:
 
 ```text
 domain: wonderland.universal
@@ -29,31 +29,38 @@ asset definition projection: tea in wonderland.universal
 holder accounts: AccountId(controller=alice_key), AccountId(controller=mad_hatter_key)
 ```
 
-A definição do ativo ainda possui um endereço opaco canônico. Armazene ou consulte esse endereço após o registro e use-o na ação do gatilho.
+A definição de ativo continua tendo um endereço opaco canônico. Armazene ou consulte esse endereço após o registro e use-o na ação do gatilho.
 
-## 2. Escolha o principal de autorização do gatilho {#_2-choose-the-trigger-authority}
+## 2. Escolher a autoridade do gatilho {#_2-choose-the-trigger-authority}
 
-Defina a conta técnica do gatilho para uma conta dedicada sempre que possível. Uma conta dedicada deixa claro quais permissões são necessárias para a execução do gatilho e evita acoplar o gatilho à chave pessoal de assinatura de um operador.
+A autoridade do gatilho é a conta com a qual o gatilho é executado. Em um gatilho de dados, a autoridade também determina o que o gatilho pode observar. Ela deve ser proprietária do objeto exato que o filtro indica.
 
-A conta técnica já deve existir e deve ter permissão para enviar as instruções no executável do gatilho.
+Para observar o saldo de chá de Alice, a autoridade pode ser:
 
-## 3. Defina o executável {#_3-define-the-executable}
+- a conta de Alice, porque ela é a titular do saldo
+- a conta proprietária da definição `tea`
 
-O executável é a sequência de instruções que o acionador envia quando o filtro de evento corresponde. Para este exemplo, ele contém uma transferência:
+Nenhuma outra conta, como uma conta técnica dedicada, pode observar esse saldo. A exceção é uma autoridade para a qual o Parlamento tenha concedido `CanRegisterGlobalDataTrigger`. Consulte [Escopo dos gatilhos de dados](/pt/blockchain/triggers.md#data-trigger-scope-and-capacity).
+
+Este exemplo usa o proprietário da definição `tea`. Essa conta não é a titular do chá do Mad Hatter, portanto precisa de uma permissão para movê-lo. O Mad Hatter concede à autoridade `CanTransferAsset` para esse saldo exato.
+
+## 3. Definir o executável {#_3-define-the-executable}
+
+O executável é a sequência de instruções que o gatilho envia quando o filtro de eventos corresponde. Neste exemplo, ele contém uma transferência:
 
 ```text
 Transfer(
   source = AssetId(tea_definition, mad_hatter_account),
-  value = Numeric(1),
-  destination = AssetId(tea_definition, alice_account)
+  value = Quantity(1),
+  destination = alice_account
 )
 ```
 
-Use os construtores tipados atuais do SDK para o payload final da transação. Evite codificar IDs textuais antigos diretamente no código do gatilho; analise ou consulte IDs canônicos antes de construir o executável.
+Use os construtores tipados do SDK para a carga útil final da transação. Analise ou consulte os IDs canônicos antes de montar o executável.
 
-## 4. Defina o filtro de evento {#_4-define-the-event-filter}
+## 4. Definir o filtro de eventos {#_4-define-the-event-filter}
 
-Use um filtro de data-event que restrinja os eventos ao objeto que você se importa:
+Use um filtro de eventos de dados que restrinja os eventos ao objeto que interessa a você:
 
 ```text
 EventFilterBox::Data(
@@ -62,28 +69,30 @@ EventFilterBox::Data(
 )
 ```
 
-Mantenha os filtros tão específicos quanto prático. Um filtro `AcceptAll` é útil para depuração, mas faz com que cada evento correspondente pague o custo da avaliação do gatilho.
+Selecione somente o evento de que você precisa, como ativos adicionados ou removidos. A própria transferência altera o saldo de Alice. Se o filtro também corresponder a essa mudança, o gatilho dispara repetidamente até atingir o limite de profundidade, e toda a transação falha. Aqui, selecione somente ativos removidos, para que a transferência que adiciona chá não corresponda.
+
+Um filtro que corresponde a todos os eventos de dados precisa de `CanRegisterGlobalDataTrigger`.
 
 ## 5. Registrar o gatilho {#_5-register-the-trigger}
 
 Registre o gatilho com:
 
-- um estábulo `TriggerId`
-- a sequência de instruções executáveis
+- um `TriggerId` estável
+- a sequência executável de instruções
 - `Repeats::Indefinitely` ou `Repeats::Exactly(n)`
-- a conta técnica
+- a autoridade do gatilho
 - o filtro de eventos
 - metadados opcionais
 
-O próprio registro do gatilho é uma transação normal, portanto, a conta que está registrando precisa de permissão para registrar gatilhos. A conta técnica precisa das permissões exigidas pelo executável do gatilho.
+O registro do gatilho é, em si, uma transação normal. A autoridade do gatilho pode assiná-la. Outra conta precisa de `CanRegisterTrigger` para essa autoridade.
 
 ## Ordem de execução {#execution-order}
 
-Quando um bloco é executado:
+Um gatilho de dados é executado dentro da transação que causou o evento:
 
-1. Instruções de transação normais são executadas primeiro.
-2. Eventos de dados produzidos por essas instruções são coletados.
-3. Os gatilhos cujos filtros correspondem a esses eventos são programados.
-4. Os efeitos produzidos por gatilhos são tratados no pipeline de processamento de execução de blocos sem permitir a execução recursiva ilimitada de gatilhos.
+1. As instruções da transação são executadas e emitem eventos de dados.
+2. Cada evento é comparado com os gatilhos de dados registrados.
+3. Um gatilho correspondente é executado imediatamente. Suas instruções podem emitir mais eventos, que podem disparar mais gatilhos. Por padrão, essa sequência pode ter até três gatilhos de profundidade.
+4. A transação e todos os gatilhos têm sucesso ou falham juntos. Se o Mad Hatter não tiver mais chá, o gatilho falha, e a transação que alterou o saldo de Alice também falha.
 
-Se um gatilho usar `Repeats::Exactly(n)`, registre um novo gatilho quando a contagem estiver esgotada e o mesmo comportamento for necessário novamente.
+Se um gatilho usar `Repeats::Exactly(n)`, o Iroha o remove após a última execução. Cunhe mais repetições antes disso ou registre o gatilho novamente.

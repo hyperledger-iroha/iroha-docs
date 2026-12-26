@@ -1,22 +1,39 @@
 ---
 translation_locale: ar
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: ebdb9923c748d9054a97027e6535739e44b22c5bc9d5384f8163b89c8c5a2338
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# تكوين Iroha {#configuring-iroha}
+# إعدادات Iroha {#configuring-iroha}
 
-يتم إعداد تكوين النظير في الشبكة المحلية في TOML الملفات. هذا يختلف عن التكوين على السلسلة الذي تم تغييره من خلال [`SetParameter`](/ar/blockchain/instructions.md#setparameter) التعليمات. يجب تمثيل سلوك الإنتاج في تكوين ملف أو معلمة على السلسلة؛ متغيرات البيئة ليست بوابات ميزات.
+تُضبط الإعدادات المحلية للنظير في ملفات TOML. وهي تختلف عن الإعدادات على السلسلة التي تتغير بتعليمات [`SetParameter`](/ar/blockchain/instructions.md#setparameter). ويجب أن يُمثَّل سلوك بيئة الإنتاج في ملف إعدادات أو في معلمة على السلسلة؛ فمتغيرات البيئة ليست وسيلة لتفعيل الميزات.
 
-استخدم [`--config`](../iroha3d-cli#arg-config) CLI حجة لتحديد مسار ملف التكوين.
+تبيّن هذه الصفحة كيف تكتب ملف عقدة وتقسمه إلى عدة ملفات وتفحص النتيجة. للاطلاع على مقدمة، راجع [ضبط عقدة](/ar/guide/configure/overview.md).
 
-لقراءة الإعدادات التي تتيحها العقدة قيد التشغيل للعملاء، وقّع طلب [`GET /v1/configuration`](/ar/reference/torii-endpoints.md#configuration-reads-and-updates) بمفتاح مشغّل مصرّح به. أعد تشغيل العقدة بعد تعديل ملف TOML الخاص بها.
+استخدم وسيطة CLI [`--config`](../iroha3d-cli#arg-config) لتحديد مسار ملف الإعدادات.
 
-## نموذج {#template}
+لقراءة الإعدادات التي تتيحها العقدة قيد التشغيل للعملاء، وقّع طلب [`GET /v1/configuration`](/ar/reference/torii-endpoints.md#operator-request-protocol) بمفتاح مشغّل مصرّح به. أعد تشغيل العقدة بعد تعديل ملف TOML الخاص بها.
 
-للحصول على وصف مفصل لكل معلمة، يرجى الرجوع إلى المرجع [المعلمات](./params.md).
+يكتب `kagami node init` ملف عقدة صالحًا للعمل. ويوسّع أصغر ملف مفيد ملفًا تشترك فيه كل العقد، ويضيف القيم الخاصة بعقدة واحدة:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
+
+## القالب {#template}
+
+للاطلاع على وصف مفصّل لكل معلمة، راجع مرجع [المعلمات](./params.md).
 
 ::: details `peer.template.toml`
 
@@ -24,9 +41,9 @@ translation_engine: bing-translator-llm
 
 :::
 
-## كتابة ملفات الإعداد {#composing-configuration-files}
+## تجميع ملفات الإعدادات {#composing-configuration-files}
 
-ملفات التكوين TOML تحتوي على حقل إضافي `extends` يشير إلى ملف(ملفات) TOML أخرى. يمكن أن يكون مسارًا واحدًا أو مسارات متعددة:
+لملفات الإعدادات بصيغة TOML حقل إضافي هو `extends`، يشير إلى ملف TOML آخر أو أكثر. ويمكن أن يكون مسارًا واحدًا أو عدة مسارات:
 
 ::: code-group
 
@@ -40,7 +57,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha سيقوم بقراءة جميع الملفات المحددة في `extends` بشكل متكرر وتجميعها في طبقات، حيث تقوم الطبقات اللاحقة بالكتابة فوق الطبقات السابقة على مستوى المعاملات. على سبيل المثال، إذا تم قراءة `config.toml`:
+يقرأ Iroha تكراريًا جميع الملفات المحددة في `extends` ويركّبها في طبقات، تستبدل فيها الطبقات اللاحقة السابقة على مستوى المعلمة. فمثلًا، عند قراءة `config.toml`:
 
 ::: code-group
 
@@ -63,8 +80,21 @@ max_content_len = 2048
 
 :::
 
-التكوين الناتج سيكون `chain` من `a.toml`، `max_content_len` من `b.toml`، و `torii.address` من `config.toml` (يحل محل `b.toml`).
+تكون الإعدادات الناتجة هي `chain` من `a.toml`، و`max_content_len` من `b.toml`، و`torii.address` من `config.toml` (تستبدل قيمة `b.toml`).
+
+تنطبق أيضًا هذه القواعد:
+
+- يبدأ المسار في `extends` من مجلد الملف الذي يحتوي عليه.
+- يحل متغير البيئة محل القيمة الواردة من أي ملف.
+- القائمة قيمة واحدة. ويستبدل الملف اللاحق القائمة كلها.
+- يستطيع ملف عقدة واحد تحميل 64 ملفًا على الأكثر، بعمق 32 مستوى. ولا يمكن أن تشير الملفات بعضها إلى بعض في حلقة، ولا أن تكون روابط رمزية.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-اجتاز [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI علم لرؤية أثر كيفية قراءة التكوين وتحليله.
+افحص ملفًا من دون تشغيل العقدة. يبلّغ الأمر عن الإعدادات الناقصة والخاطئة وغير المعروفة:
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+مرّر علم CLI [`--trace-config`](../iroha3d-cli#arg-trace-config) لرؤية تتبّع لكيفية قراءة الإعدادات وتحليلها.

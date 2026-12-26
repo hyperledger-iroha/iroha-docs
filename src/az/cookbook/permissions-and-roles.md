@@ -1,91 +1,88 @@
 ---
 translation_locale: az
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# İcazələr və Rollar {#permissions-and-roles}
+# İcazələr və rollar {#permissions-and-roles}
 
 ## Nəticə {#outcome}
 
-Bir hesabın metadatasını yeniləmək icazəsi verən bir rol yaradın, onu nümayəndəyə təyin edin, təyin olunan yazını sübut edin və müvafiq typed Rust təlimatları göstərin.
+İkinci hesaba yalnız sizin hesabınızın metaməlumatını yeniləməyə imkan verin, başqa heç nəyə yox. Siz məhdud əhatəli bir icazəni birbaşa verəcək, həvalə edilmiş yazmanın işlədiyini sübut edəcək və icazəni geri alacaqsınız. Sonra eyni icazəni təkrar istifadə edilə bilən rola yerləşdirəcəksiniz.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- Maliyyələşdirilmiş Taira müştəri və [Taira-ə qoşul](./connect-to-taira.md) məlumatlarından ödəniş metadatası.
-- `TARGET_ACCOUNT` və `DELEGATE_ACCOUNT` tək protokol-standart I105 hesab ID-lərinə təyin edildi.
-- İmzalama hesabına hədəf icazə və rolları idarə etmək icazəsi verilməlidir. Taira-də bu icazəyə məhdudlaşdırılmış inzibati əməliyyatdır; `CanManageRoles`-ı və mənzilli icazəni vermək üçün lazım olan avtorizasiya prinsipini əldə edin, yoxsa reçeti yaradılmış yerli şəbəkədə işə salın.
+- [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə və onun `./localnet/client.toml` faylı, həmçinin `iroha` və `kagami` icra faylları.
+- `jq`.
+- Rol addımları üçün `CanManageRoles` icazəsi olan imzalayan hesab. Bu icazəni genezis verir; yaradılmış lokal şəbəkədə belə icazə verilmir. [Genezis konfiqurasiyası](/az/guide/configure/genesis.md) səhifəsinə baxın.
 
-```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
-
-Yazmağı sübut edərkən nümayəndə üçün ikinci müştəri konfiqurasiyasından istifadə edin:
+Paylaşdığınız hesab şəbəkənin müştəri hesabıdır. Nümayəndə hesabı yaradın və komissiyalar üçün ona bir qədər XOR göndərin. Köçürmə hesabı həm də qeydiyyatdan keçirir:
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## Addımlar {#steps}
 
-### 1. Boş bir rol qeydiyyatdan keçirin {#_1-register-an-empty-role}
+### 1. Bir hesabla məhdudlaşan icazə verin {#_1-grant-a-permission-scoped-to-one-account}
 
-Hər bir dövlət dəyişdirən CLI əmri ödənişi edən şəxsi açıq şəkildə adlandırır. Metaməlumat faylı testnet maliyyələşdirmə xidməti cavabından əldə edilən cari Taira ödəniş aktivini ehtiva edir.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. Hədəf hesabına yönəlmiş icazə əlavə edin {#_2-add-a-permission-scoped-to-the-target-account}
-
-İcazə tokenləri JSON tipli obyektlərdir. Hesabı `payload` daxilində I105 ID kimi saxlayın; bu ciddi sahədə ləqəb etibarlı deyil.
+İcazə tokenləri tipləşdirilmiş JSON obyektləridir. Hesabı `payload` daxilində I105 ID-si kimi saxlayın; bu ciddi sahədə ləqəb etibarlı deyil.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. Vəzifəni nümayəndəyə təyin edin {#_3-assign-the-role-to-the-delegate}
+Hesab öz metaməlumatını idarə edir, ona görə də bu icazəni heç bir inzibatçı olmadan başqa hesaba verə bilər.
+
+### 2. Həvalə edilmiş icazədən istifadə edin {#_2-exercise-the-delegated-permission}
+
+Yazma üçün səlahiyyət verilmiş hesabın imzalayanından və komissiya balansından istifadə edin. JSON dəyərləri standart girişdən oxunur.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-Rollar və onların icazələri müddəti bitmir. Erişim artıq lazım olmadıqda onları açıq şəkildə geri götürün.
-
-### 4. Tapşırılmış icazəni həyata keçirin {#_4-exercise-the-delegated-permission}
-
-Yazma əməliyyatı üçün nümayəndənin kriptoqrafik imzalayıcısından və ödəniş balansından istifadə edin. JSON dəyərləri standart girişdən oxunur.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-Eyni model Rust müştəriləri üçün mövcuddur. Burada `client` `registrar_account` kimi imzalayır, bu da rolun ilkin sahibləri olur, elə CLI axınında olduğu kimi. Üç hesab dəyişəni artıq `AccountId` dəyərləri kimi ayrılmışdır:
+### 3. İcazəni rola əlavə edin {#_3-put-the-permission-in-a-role}
+
+Rol icazələrin adlandırılmış toplusudur. Bir neçə hesaba eyni giriş lazım olduqda ondan istifadə edin. İmzalayan hesabda `CanManageRoles` olmalıdır. `ledger role register` boş rol yaradır və onu imzalayan hesaba təyin edir; növbəti əmrlər icazəni əlavə edir və rolu nümayəndəyə təyin edir:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Eyni model Rust müştəriləri üçün də mövcuddur. Burada `client` dəyişəni `registrar_account` adından imzalayan `iroha::blocking::Client` obyektidir və CLI axınında olduğu kimi həmin hesab rolun ilkin sahibi olur. Üç hesab dəyişəninin hamısı artıq emal edilmiş `AccountId` dəyərləridir:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## Yoxla {#verify}
+### 4. Girişi geri alın {#_4-revoke-the-access}
 
-Tapşırığın hər iki tərəfini siyahıya al, sonra nümayəndənin yazdığı dəqiq dəyəri oxu:
+İcazələrin və rolların müddəti bitmir. Giriş daha lazım olmadıqda onları geri alın:
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Rolu yaratmamısınızsa, ikinci əmri ötürün.
+
+## Yoxlama {#verify}
+
+2-ci addımdan sonra icazəni və nümayəndənin yazdığı dəqiq dəyəri oxuyun:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-İcazə siyahısı `CanModifyAccountMetadata`-ı `TARGET_ACCOUNT` sahəsinə aid olmalıdır, nümayəndənin rol siyahısı `ROLE_ID`-i əhatə etməlidir və metada oxuma `"delegated"`-ü qaytarmalıdır.
+İcazələr siyahısında `TARGET_ACCOUNT` ilə məhdudlaşan `CanModifyAccountMetadata` olmalı, metaməlumat oxunuşu isə `"delegated"` qaytarmalıdır.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+3-cü addımdan sonra təyinatın hər iki tərəfini oxuyun:
 
-- `Not permitted` qeydiyyat, redaktə və ya rol təyin edərkən kriptoqrafik imzalayan tələb olunan Taira avtorizasiya prinsipinə malik deyil. Scoped tokeni qlobal tokenlə əvəz etməyin; dəqiq icazəni tələb edin və ya localnet-dən istifadə edin.
-- Yük bölməsi təhlil xətası adətən o deməkdir ki, `account` `payload`-in yanında yerləşdirilib, I105 ID əvəzinə ləqəb verilib və ya JSON dəyəri iki dəfə sitat daxilində yazılıb.
-- Bir ödəniş rədd edilməyi həmin addımı təqdim edən kriptoqrafik imzalayana aiddir. Meneceri və nümayəndəni müstəqil olaraq maliyyələşdirin və kran-damğalı ödəniş aktivinin metadatasını saxlayın.
-- Uğurlu bir rol verilməsi, onun tokenlərində kodlanmış sahəni ləğv etmir. Bu rol yalnız icazə məlumatında göstərilən hesabı dəyişdirə bilər.
-- Təmizləmək üçün əvvəlcə `ledger account role revoke`, sonra `ledger role permission revoke` və nəhayət `ledger role unregister` işlədin; hər biri ayrıca yazıdır və `--fee-payer authority` və ödəniş metadatasını daxil etməlidir.
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+4-cü addımdan sonra 2-ci addımdakı yazmanı təkrarlayın. Şəbəkə onu rədd etməlidir.
 
-- [Sabitlənmiş mənbə kodu revisiyasında rol inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [İcazə inteqrasiya testləri pinlənmiş mənbə kodu reviziyasında](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [Sabitlənmiş mənbə kodu versiyasında daxili icazə məlumat modeli](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
+## Problemlərin həlli {#troubleshooting}
+
+- `Can't register role` imzalayan hesabda `CanManageRoles` olmadığını bildirir. Məhdud əhatəli icazəni daha genişi ilə əvəz etməyin; icazəni şəbəkə operatorundan istəyin.
+- İcazəni verərkən onun adını göstərən xəta imzalayan hesabın icazənin məzmunundakı obyekti idarə etmədiyini bildirir. İcazəni yalnız hədəf hesab və ya həmin icazəyə artıq malik olan hesab başqasına ötürə bilər.
+- Məzmunun təhlili xətası adətən `account` sahəsinin `payload` ilə yanaşı yerləşdirildiyini, I105 ID-si əvəzinə ləqəb verildiyini və ya JSON dəyərinin iki dəfə dırnağa alındığını bildirir.
+- Komissiya ilə bağlı rədd həmin addımı göndərən imzalayan hesaba aiddir. İdarə edən hesabı və nümayəndəni ayrı-ayrılıqda maliyyələşdirin.
+- Başqa hesabın rollarını və ya icazələrini oxumaq üçün həmin hesab üzrə `CanReadAccountData` və ya `CanReadAllLedgerData` lazımdır.
+
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
+
+- [Bərkidilmiş kommitdə rolların inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [Bərkidilmiş kommitdə icazələrin inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [Bərkidilmiş kommitdə daxili icazələrin məlumat modeli](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
 - [İcazələr və rollar](/az/blockchain/permissions.md)
-- [İcazə tokeni istinadı](/az/reference/permissions.md)
+- [İcazə tokenləri üzrə istinad](/az/reference/permissions.md)
 - [Metaməlumat](./metadata.md)

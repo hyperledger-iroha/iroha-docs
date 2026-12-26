@@ -1,32 +1,46 @@
 ---
 translation_locale: ar
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6+codex
 ---
 
-# استكشاف مشكلات التكامل {#troubleshooting-integration-issues}
+# استكشاف مشكلات التكامل وإصلاحها {#troubleshooting-integration-issues}
 
-يقدم هذا القسم نصائح لحل المشكلات المتعلقة بتكامل Iroha 3. إذا كانت المشكلة التي تواجهها غير مذكورة هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
+[معاملتي عالقة](./overview.md#transaction-stuck) · [لم يتغير رصيدي](./overview.md#balance-unchanged) · [فشل طلب الرصيد من صنبور Taira](./overview.md#faucet-failed)
 
-## لا يمكن للعميل الاتصال {#client-cannot-connect}
+## العميل لا يستطيع الاتصال {#client-cannot-connect}
 
-تحقق من أن تكوين العميل يشير إلى عنوان Torii لنظير الشبكة:
+تحقق من أن إعدادات العميل تشير إلى عنوان Torii الخاص بالنظير:
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-بالنسبة لشيكات CLI، مرر نفس الملف بشكل صريح:
+لفحوص CLI، مرّر الملف نفسه صراحةً:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-إذا كان نظير الشبكة يعمل في Docker أو Kubernetes، استخدم عنوان المضيف أو الخدمة الذي يمكن الوصول إليه من عملية العميل. `127.0.0.1` داخل الحاوية ليس جهاز المضيف.
+إذا كان النظير يعمل في Docker أو Kubernetes، فاستخدم عنوان الجهاز المضيف أو عنوان الخدمة الذي تستطيع عملية العميل الوصول إليه. فالعنوان `127.0.0.1` داخل الحاوية ليس الجهاز المضيف.
 
-لاختبارات Taira العامة، ابدأ بمسبار نقطة نهاية API غير موقع:
+::: details فحوص سريعة · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+لا تستخدم `/livez` إلا لتحديد هل تجيب العملية. واستخدم `/readyz` لقبول حركة الطلبات. وهو يجيب بـ `Ready`، أو بـ `503` مع جملة واحدة تذكر السبب.
+
+:::
+
+لاختبارات Taira العامة، ابدأ بفحص غير موقّع لنقطة النهاية:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -36,45 +50,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-إذا فشلت هذه الأوامر مع `502`، TLS، DNS، أو أخطاء نفاد الوقت، فقم بإصلاح قدرة الوصول إلى الشبكة أو انتظر نقطة النهاية العامة لشبكة الاختبار API قبل تصحيح مفاتيح الحساب أو حمولة المعاملات.
+إذا فشلت هذه الأوامر بالرمز `502` أو بأخطاء TLS أو DNS أو انتهاء المهلة، فأصلح إمكانية الوصول إلى الشبكة أو انتظر عودة نقطة نهاية شبكة الاختبار العامة قبل البحث عن الخطأ في مفاتيح الحساب أو حمولات المعاملات.
 
-## تم رفض المعاملات {#transactions-are-rejected}
+**التحقق**
 
-معظم حالات فشل المعاملات تحدث بسبب عدم تطابق الهوية أو التفويض:
+نفّذ الفحوص من مضيف التطبيق. صحح عنوان URL وانتظر `Ready` ثم أعد القراءة عبر SDK.
 
-- مفتاح الحساب العام في تكوين العميل لا يتطابق مع المفتاح الخاص المستخدم للتوقيع
-- الحساب غير مسجل في جينيسيس البلوكشين أو بواسطة معاملة سابقة
-- الحساب يفتقر إلى رمز الإذن أو الدور المطلوب من قبل مدقق وقت تشغيل البرنامج
-- معرّف المجال يفتقد إلى تأهيل مساحة البيانات الخاصة به، مثل `domain.dataspace`
+## رفض المعاملات {#transactions-are-rejected}
 
-استخدم `--output-format text` أثناء تصحيح أوامر CLI حتى تكون الأخطاء أسهل في القراءة:
+تنتج معظم إخفاقات المعاملات عن عدم تطابق في الهوية أو التصريح:
+
+- يستخدم العميل `chain` أو `network_id` لشبكة أخرى، كما يحدث بعد أن تولّد شبكة محلية جديدة
+- الحساب غير مسجّل في كتلة التكوين ولا بمعاملة سابقة
+- يفتقر الحساب إلى رمز الإذن أو الدور الذي تطلبه وحدة التنفيذ
+- لا يستطيع الحساب دفع رسوم المعاملة
+- ينقص معرّف النطاق تحديد مساحة البيانات، مثل `domain.dataspace`
+
+[رفض المعاملات](./overview.md#transaction-rejected)
+
+## الاستعلامات تُرجع نتائج فارغة {#queries-return-empty-results}
+
+لا تعني نتائج الاستعلام الفارغة دائمًا أن الاستعلام فشل. تحقق مما يلي:
+
+- أن المعاملة التي ينبغي أن تنشئ الكائن اعتُمدت
+- أن معرّف النطاق أو تعريف الأصل أو الحساب المستعلم عنه معياري
+- أن التقسيم إلى صفحات أو عوامل التصفية لا تستبعد الصف المتوقع
+- أن العميل متصل بالشبكة المقصودة، لا بشبكة محلية أخرى
+
+لفحوص النطاقات، ابدأ بأوسع استعلام:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-## الاستعلامات تُعيد نتائج فارغة {#queries-return-empty-results}
+[لم يتغير رصيدي](./overview.md#balance-unchanged)
 
-نتائج الاستعلام الفارغة لا تعني دائمًا أن الاستعلام فشل. تحقق من:
+## توقف بث الأحداث أو الكتل مبكرًا {#event-or-block-streams-stop-early}
 
-- تم الالتزام بالمعاملة التي كان من المفترض أن تنشئ الكائن
-- النطاق المستعلم عنه أو تعريف الأصل أو معرف الحساب هو رسمي
-- التقسيم إلى صفحات أو الفلاتر لا تستبعد الصف المتوقع
-- العميل متصل بالشبكة المقصودة، وليس بشبكة محلية أخرى
-
-لتحقق من النطاقات، ابدأ بأوسع استعلام:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
-```
-
-## تتوقف تدفقات الأحداث أو الكتل مبكرًا {#event-or-block-streams-stop-early}
-
-تعتمد أمثلة تدفق الكتل والأحداث على نقاط نهاية البث Torii API. تحقق من أن النظير الشبكي لا يزال يعمل، ثم اختبر مع مهلة:
+تعتمد أمثلة بث الكتل والأحداث على نقاط نهاية البث في Torii. تحقق من أن النظير ما زال يعمل، ثم اختبر مع مهلة:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-بالنسبة لتكاملات HTTP، قارن مسارات نقاط النهاية الخاصة بـ API مع [Torii API مرجع نقطة النهاية](/ar/reference/torii-endpoints.md) الحالي.
+ينهي `--timeout` الاشتراك كله بعد تلك المدة، حتى إن كانت الأحداث لا تزال تصل. ويحتاج `ledger blocks` إلى حساب لديه الإذن `CanReadAllLedgerData`. ويملكه عميل الشبكة المحلية المولَّدة.
+
+[توقف بث الأحداث أو الكتل مبكرًا](./overview.md#event-stream)
+
+لعمليات التكامل عبر HTTP، قارن مسارات نقاط النهاية لديك مع [مرجع نقاط نهاية Torii](/ar/reference/torii-endpoints.md) الحالي.

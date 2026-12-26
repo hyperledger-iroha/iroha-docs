@@ -1,18 +1,18 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 在裸机上运行 Iroha {#running-iroha-on-bare-metal}
 
-当您想通过 Docker Compose 而不是在主机上直接运行对等节点时使用此工作流程.当前的源树提供 Kagami 生成器,用于编写匹配创世组,对等节点配置,客户端配置和启动/停止脚本.
+如果想直接在主机上运行对等节点，而不通过 Docker Compose，使用此工作流。Kagami 会写入相互匹配的创世区块、对等节点配置、客户端配置和启动/停止脚本。
 
-## 1. 构建二进制 {#_1-build-the-binaries}
+## 1. 构建二进制文件 {#_1-build-the-binaries}
 
-从上游 Iroha 工作空间:
+在上游 Iroha 工作区中运行：
 
 ```bash
 cargo build --release \
@@ -21,53 +21,84 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-这产生了:
+这会生成：
 
-- `target/release/iroha3d` 对等节点守护进程
-- `target/release/iroha`用于 CLI
-- `target/release/kagami`用于关键,创世和局域网生成
+- `target/release/iroha3d`：对等节点守护进程
+- `target/release/iroha`：CLI
+- `target/release/kagami`，用于生成密钥、创世区块、本地网络和网络
 
-## 2. 创建本地网络 {#_2-generate-a-local-network}
+## 2. 生成本地网络 {#_2-generate-a-local-network}
 
-创建一个四对的 Iroha 3 本地网络:
+生成一个包含四个对等节点的 Iroha 3 本地网络：
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-输出目录包含生成的 `genesis.json`, `genesis.signed.nrt`,对等节点`config.toml`文件, `client.toml`,辅助脚本以及生成的 `README.md`,其中包含该捆绑的确切命令.
+输出目录必须是新目录或空目录。生成后，其中包含 `genesis.json`、`genesis.signed.nrt`、每个对等节点各一个的 `peerN.toml` 文件、`client.toml`、辅助脚本，以及生成的 `README.md`，后者列出适用于该文件包的确切命令。每个对等节点的密钥和状态位于 `nodes/peerN/`。
+
+对等节点 `0` 在端口 8080 上提供 Torii 服务，在端口 1337 上提供 P2P 服务。后续每个对等节点使用下一个端口。使用 `--base-api-port` 和 `--base-p2p-port` 更改端口。
+
+::: tip
+
+`kagami localnet up` 创建并启动一个由 Kagami 为你管理的四验证节点网络。它会在多次运行之间保留账本。使用 `kagami localnet status`、`logs` 和 `down` 操作该网络，使用 `kagami localnet reset <NAME>` 将其停用。
+
+:::
 
 ## 3. 启动对等节点 {#_3-start-peers}
 
-对于生成一次性本地网络,使用生成的脚本:
+对于生成的一次性本地网络，使用生成的脚本：
 
 ```bash
-./localnet/start.sh
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
 ```
 
-如果您需要将每个对等节点连接到像 systemd 这样的进程管理器中,请使用为每一个对等节点记录在 `./localnet/README.md` 的启动命令. 保持每个对等节点的 `config.toml`,私钥,存储目录和端口分开.
+设置 `IROHAD_BIN`，以选择脚本启动的 `iroha3d` 二进制文件。每个对等节点将日志写入 `peerN.log`。
 
-## 4. 运营网络 {#_4-operate-the-network}
+如果需要将各个对等节点接入 systemd 等进程管理器，使用 `iroha3d --config <file>` 分别启动它们。每个对等节点的配置文件、私钥、存储目录和端口都要相互独立。
 
-使用生成的客户端配置:
+## 4. 运维网络 {#_4-operate-the-network}
+
+使用生成的客户端配置：
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-停止生成的本地网络:
+使用以下命令停止生成的本地网络：
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## 5. 产品说明 {#_5-production-notes}
+## 5. 在不同主机上运行对等节点 {#_5-run-peers-on-separate-hosts}
 
-- 创建生产的新私钥,并将其存储在仓库外.
-- 让每个对等节点都同意相同的签名创世交易,拓,可信任的对等节点和验证器 PoPs.
-- 只有在其他机器不能从对等节点到达时,将收听器绑定到主机本地接口.
-- 使用反向代理或防火墙来对 Torii 曝光,基础 auth, TLS 和速度限制.
-- 将创世或共识拓扑的变化视为协调迁移,而不是单双文件编辑.
+本地网络将所有密钥保存在一台机器上，因此只能用于开发。如果使用不同的主机，在每台主机上运行 `kagami node init`，并只运行一次 `kagami network create`。任何私钥都不会离开其所在主机。按照[创建第一批验证节点](/zh-hans/guide/configure/peer-management.md#create-the-first-validators)操作。
 
-对于集装本地开发,请使用 [启动 Iroha 3](../../get-started/launch-iroha.md) Docker Compose 工作流.
+新网络首次启动时需要一个额外的标志：
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+不要将该标志写入 systemd 单元。以后每次启动只使用：
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. 生产环境注意事项 {#_6-production-notes}
+
+- 为生产环境生成新的私钥，并将其存储在仓库之外。
+- 为每个对等节点提供相同的 `network.toml` 和已签名的创世区块文件，使它们对验证节点及其持有证明达成一致。
+- 每次使用更改过的文件启动之前，运行 `iroha3d --config <file> --check-config`。
+- 将共识安全记录（状态目录中的 `kura-sumeragi-records`）排除在备份之外。恢复的旧记录可能会使验证节点重复投票。
+- 仅当对等节点不应能从其他机器访问时，才将监听地址绑定到主机本地接口。
+- 使用反向代理或防火墙来处理 Torii 的对外公开、基本身份验证、TLS 和速率限制。
+- 不要在单个对等节点上编辑创世区块或验证节点列表。它们在网络的整个生命周期内固定不变。
+
+如果要在容器中进行本地开发，使用[启动 Iroha 3](../../get-started/launch-iroha.md) 中的 Docker Compose 工作流。

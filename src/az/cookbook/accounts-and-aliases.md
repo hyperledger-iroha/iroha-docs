@@ -1,49 +1,44 @@
 ---
 translation_locale: az
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Hesablar və Ləqəblər {#accounts-and-aliases}
+# Hesablar və ləqəblər {#accounts-and-aliases}
 
 ## Nəticə {#outcome}
 
-Domeni olmayan tək protokol-standart I105 hesab identifikatorları və `treasury@payments.universal` kimi ayrıca bağlı insan tərəfindən oxuna bilən ləqəblərlə təhlükəsiz işləyin. Siz Taira hesablarını yoxlayacaqsınız, öz tək protokol-standart identifikatorunuzu əldə edəcəksiniz və yönləndirmə kontekstini şəxsiyyətlə qarışdırmadan ləqəbləri həll edəcəksiniz.
+Domensiz kanonik I105 hesab ID-ləri və `treasury@payments.universal` kimi ayrıca bağlanan oxunaqlı ləqəblərlə təhlükəsiz işləyin. Siz Taira hesablarına baxacaq, öz kanonik ID-nizi törədəcək və ləqəblərin hansı hesaba yönəldiyini müəyyən edəcəksiniz. Lokal şəbəkədə ikinci hesabı da qeydiyyatdan keçirəcək və öz hesabınıza ləqəb verəcəksiniz.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 və daha sonrakı versiyaları, həmçinin cari `iroha` CLI.
-- Öz hesabınızı yoxlayarkən [Taira-ə qoşul](./connect-to-taira.md)-dən bir `taira.client.toml`.
-- Hesaba xas oxumağın uğurla baş tutmasını gözləmədən əvvəl Taira testnet maliyyələşdirmə xidməti vasitəsilə və ya şəbəkənin idarə olunan qoşulma yolu ilə təmin edilmiş bir hesab.
+- `curl`, `jq`, Python 3.11 və ya daha yeni versiya və cari `iroha` CLI.
+- Öz hesabınıza baxdıqda [Taira-ya qoşulma](./connect-to-taira.md) səhifəsindən `taira.client.toml` faylı.
+- Konkret hesab üzrə oxumanın uğurlu olması üçün əvvəlcədən Taira faucet xidməti və ya şəbəkənin idarəetmə ilə təsdiqlənən ilkin qoşulma yolu ilə yaradılmış hesab.
+- Yazma addımları üçün [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki lokal şəbəkə, həmçinin `kagami` və `musubi` icra faylları.
 
 ## Addımlar {#steps}
 
-### 1. Taira-də tək protokol-standart hesabları yoxlayın {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira-da kanonik hesabları yoxlayın {#_1-inspect-canonical-accounts-on-taira}
 
-İctimai hesab siyahısı həmişə tək protokol-standart I105 ID-lərini qaytarır. Əsas ləqəb seçimi ixtiyari olub ayrıca bildirilir.
+Hesabların açıq siyahısı həmişə kanonik I105 ID-lərini qaytarır. Ləqəblər istəyə bağlıdır. Onları `select` ilə istəyin:
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-`.id` -dan olan bir şəxsiyyət vəsiqəsi ciddi hesab sahələri üçün etibarlıdır. Ona bir domen əlavə etməyin. `.primary_alias` -dən olan bir təxəllüs istifadəçi qarşısında axtarış açarıdır, başqa bir protokol-standart şəxsiyyət deyil.
+`.id` sahəsindən alınan ID ciddi hesab sahələri üçün etibarlıdır. Ona domen əlavə etməyin. Ləqəb başqa bir kanonik kimlik deyil, istifadəçiyə göstərilən axtarış açarıdır.
 
-### 2. Taira I105 İD-nizi çıxarın və normallaşdırın {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Taira I105 ID-nizi törədin və normallaşdırın {#_2-derive-and-normalize-your-taira-i105-id}
 
-Yalnız yerli konfiqurasiyadan açıq açarı oxuyun. Eyni açıq açar fərqli ictimai blokçeyn şəbəkə profilləri üçün fərqli şəkildə kodlanır, buna görə `taira`-ı açıq şəkildə seçin.
+Lokal konfiqurasiyadan yalnız açıq açarı oxuyun. Eyni açıq açar fərqli ictimai şəbəkə profilləri üçün fərqli kodlaşdırılır, ona görə də `taira` profilini açıq şəkildə seçin.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Normallaşdırılmış dəyər `TAIRA_ACCOUNT_ID` ilə eyni olmalıdır. TOML faylındakı `[account].domain` parametri `wonderland.universal` ola bilər, lakin bu dəyər yalnız yönləndirmə və ləqəb kontekstinə təsir göstərir.
+Normallaşdırılmış dəyər `TAIRA_ACCOUNT_ID` ilə eyni olmalıdır. ID açıq açarın kommitmentidir: o, hesabı müəyyən edir, lakin açarı açıqlamır.
 
 ### 3. Hesabı və onun aktivlərini oxuyun {#_3-read-the-account-and-its-assets}
 
-Hesab təmin edildikdən sonra birbaşa onu sorğu edin və məhdudlaşdırılmış aktiv səhifəsini siyahıya alın. URL-dakı I105 dəyərini bir yolda istifadə etməzdən əvvəl kodlayın.
+Hesab yaradıldıqdan sonra onu birbaşa sorğulayın və aktivlərin ölçüsü məhdud səhifəsini alın. I105 dəyərini yolda istifadə etməzdən əvvəl URL üçün kodlaşdırın.
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Hesaba bağlı takma adlara baxın {#_4-look-up-aliases-bound-to-the-account}
+Son səhifədə `next_cursor` dəyəri `null` olur. Əks halda onu `cursor` kimi geri ötürün.
 
-Tərs rezolver bir dəqiq tək protokol-standart hesab ID-sini qəbul edir. İctimai məlumat sahələrinin sətirləri sorğu-imza başlıqları olmadan oxuna bilər; məhdud məlumat sahələri isə səlahiyyətli imzalı sorğu tələb edir.
+### 4. Hesaba bağlı ləqəbləri tapın {#_4-look-up-aliases-bound-to-the-account}
+
+Tərs həlledici bir dəqiq kanonik hesab ID-si qəbul edir. Açıq məlumat məkanlarının sətirləri sorğu imzası başlıqları olmadan oxuna bilər; məhdudlaşdırılmış məlumat məkanları avtorizasiya olunmuş imzalı sorğu tələb edir.
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` etibarlıdır: bir hesab üçün alias tələb olunmur. Bağlantı mövcud olduqda, onun tam olaraq təyin olunmuş aliasını müəyyən edin və qaytarılan hesab ID-sini müqayisə edin:
+`total: 0` düzgün nəticədir: hesaba ləqəb lazım deyil. Bağlama mövcuddursa, onun tam dəqiqləşdirilmiş ləqəbinin göstərdiyi hesabı tapın və qaytarılan hesab ID-sini müqayisə edin:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning İcazə sərhədi
+### 5. Lokal şəbəkədə hesabı qeydiyyatdan keçirin {#_5-register-an-account-on-a-local-network}
 
-Taira testnet maliyyələşdirmə xidməti öz iddiaçı hesabını təmin edə bilər, lakin bu, ümumi hesab qeydiyyatı və ya aliase idarəetmə səlahiyyətini vermir. Başqa bir hesabın qeydiyyatı aktiv təsdiqləyici altında `CanRegisterAccount` tələb edir. Hesab təxəllüsləri adətən həmçinin aktiv SNS icarə və müvafiq təxəllüs icazələri tələb edir. İdarə olunan qeydiyyat/təxəllüs planlayıcısından istifadə edin və ya yaradılmış yerli şəbəkəyə qarşı qeydiyyatı məşq edin.
-
-:::
-
-Yerel şəbəkədə, bir təhlükəsiz kriptoqrafik imza-açar təchizatı addımı yeni bir tək protokol-standart `NEW_ACCOUNT_ID` ixrac etdikdən sonra, qeydiyyat səthi belədir:
+Kagami yeni açarları olan müştəri konfiqurasiyaları yarada bilər. Bu əmr `./localnet/clients/alice.toml` faylında `alice` üçün konfiqurasiya yaradır. Çıxış qovluğu yeni və ya boş olmalıdır, ona görə də sonradan başqa konfiqurasiyalar yaradanda fərqli `--out-dir` göstərin:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Uyğun şəxsi açarı sənədlərdən və ya tətbiq anbarından kənarda yaradın və saxlayın. İdarəçi açarı atılmış bir ID-ni qeydiyyatdan keçirmək istifadə edilə bilməyən hesab yaradır.
+`753` yaradılmış lokal şəbəkənin ünvan prefiksidir. Şəxsi açarı atılmış ID-ni qeydiyyatdan keçirmək istifadəyə yararsız hesab yaradır, ona görə də `alice.toml` faylını digər lokal açarlarınızla birlikdə saxlayın.
 
-## Yoxla {#verify}
+### 6. Lokal şəbəkədə ləqəbi bağlayın {#_6-bind-an-alias-on-a-local-network}
 
-Sübut edin ki, konfiqurasiyanın açıq açarı, I105 kodlaşdırması və ləqəb bağlanması hamısı tək bir protokol-standart hesab ID-sində birləşir:
+Ləqəb domen kimi icarəyə götürülən addır. Əvvəlcə onu saxlamaq üçün domen əldə edin:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Sonra müştəri hesabı üçün `treasury@docs.universal` ləqəbini təsvir edin. Qiymət qoruması icarə haqqına yuxarı hədd qoyur və qəbul etdiyiniz qiymət siyasətini göstərir:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` hesab ləqəblərinin qiymət siyasətinin ID-sidir. Dəyişikliyi planlaşdırın, təxmin edilmiş icarə haqqına baxın və planı bir dəqiqə ərzində tətbiq edin:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Tapılan `account_id` sahəsi `OWNER` dəyərinə bərabərdir.
+
+::: warning İcazə sərhədi
+
+Taira faucet xidməti müraciət edən hesabı yarada bilər, lakin bu, ümumi hesab qeydiyyatı və ya ləqəb idarəetməsi səlahiyyəti vermir. Başqa hesabı qeydiyyatdan keçirmək üçün `CanRegisterAccount` tələb oluna bilər. Ləqəb üçün həm də aktiv icarə və onun domeni və ya məlumat məkanı üzərində səlahiyyət lazımdır.
+
+:::
+
+## Yoxlama {#verify}
+
+Konfiqurasiyadakı açıq açarın, I105 kodlaşdırmasının və ləqəb bağlamasının eyni kanonik hesab ID-sini verdiyini təsdiqləyin:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Tək protokol-standart hesab ID-lərini saxlayın. İmzalar, icazələr və əməliyyat təlimatları üçün tək protokol-standart ID-lərdən istifadə edin. Alias-ı tətbiq sərhədində həll edin. Əməliyyat üçün istifadə olunan tək protokol-standart hesab ID-sini saxlayın.
+Kanonik hesab ID-lərini saxlayın. İmzalar, icazələr və tranzaksiya təlimatları üçün kanonik ID-lərdən istifadə edin. Ləqəbi tətbiqin sərhədində hesab ID-sinə çevirin. Əməliyyat üçün istifadə edilən kanonik hesab ID-sini saxlayın.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- Bir təhlil və ya prefiks xətası adətən ünvanın fərqli şəbəkə profili üçün kodlaşdırıldığını göstərir. `--profile taira` ilə normallaşdırın və uyğun gəlməyənləri rədd edin.
-- Testnet maliyyələşdirmə xidməti `202` sonra bir hesab `404` yayılma gecikməsi ola bilər. Yazını göndərmədən əvvəl hesabı və ya maliyyələşdirilmiş aktivləri sorğulayın.
-- `total: 0` tərs həll edicidən o deməkdir ki, görünən heç bir təxəllüs bağlı deyil; bu, hesab axtarışı uğursuzluğu deyil.
-- `401` və ya `403` bir təxəllüs marşrutundan məhdudlaşdırılmış verilənlər məkanını və ya kifayət qədər dəqiq həll icazəsinin olmadığını göstərir. Geri çəkilmə kimi geniş prefiks axtarışından istifadə etməyin.
-- Oxunaqlı `name@domain.dataspace` dəyər hər yerdə tək bir protokol-standart I105 ID tələb olunduğu halda qəbul edilmir. Əvvəlcə onu həll edin.
-- Əgər yerli hesabın qeydiyyatı uğurlu olarsa, amma Taira onu rədd edirsə, fərq səlahiyyətlə bağlıdır. `CanRegisterAccount`-u əldə edin; yoxlamanı keçmək üçün hesab ID-sini dəyişdirməyin.
+- Təhlil və ya prefiks xətası adətən ünvanın başqa şəbəkə profili üçün kodlaşdırıldığını bildirir. `--profile taira` ilə normallaşdırın və uyğunsuzluqları rədd edin.
+- Hesab üçün `404` hesabın hələ mövcud olmadığını bildirir. Yazma əməliyyatı göndərməzdən əvvəl faucet xidmətinə müraciəti tamamlayın.
+- Tərs həlledicinin `total: 0` cavabı görünən ləqəbin bağlanmadığını bildirir; bu, hesabın tapılmaması xətası deyil.
+- Ləqəb marşrutunun `401` və ya `403` cavabı məhdudlaşdırılmış məlumat məkanını və ya həmin dəqiq ləqəbi oxumaq üçün icazənin çatışmadığını göstərir. Ehtiyat variant kimi geniş prefiks axtarışından istifadə etməyin.
+- Oxunaqlı `name@domain.dataspace` dəyəri kanonik I105 ID-si tələb olunan hər yerdə qəbul edilmir. Əvvəlcə onu hesab ID-sinə çevirin.
+- Hesabın lokal qeydiyyatı uğurlu olur, lakin Taira onu rədd edirsə, fərq avtorizasiyadadır. `CanRegisterAccount` icazəsini alın; yoxlamadan yan keçmək üçün hesab ID-sini dəyişməyin.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [sabitləşdirilmiş mənbə kodu reviziyasında tək protokol-standart hesab ünvanının tətbiqi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [Hesab və təxəllüs Torii bərkidilmiş mənbə kodu versiyasında testlər](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [Bərkidilmiş kommitdə kanonik hesab ünvanının reallaşdırması](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [Bərkidilmiş kommitdə hesab və ləqəb üzrə Torii testləri](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [Hesablar](/az/blockchain/accounts.md)
-- [Məlumat-modeli təxəllüsləri](/az/blockchain/data-model.md#aliases)
+- [Məlumat modelində ləqəblər](/az/blockchain/data-model.md#aliases)
 - [Adlandırma qaydaları](/az/reference/naming.md)
 - [İcazə tokenləri](/az/reference/permissions.md)

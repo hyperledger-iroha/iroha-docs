@@ -1,79 +1,101 @@
 ---
 translation_locale: az
 translation_source: /blockchain/world.md
-translation_source_hash: 61657e1736d3163965063c38e347ed7dbfe040633ddf24eb1a37904922cb354d
+translation_source_hash: d7efba7e92102f2d0ec94826f6a58f966320ce2c123a5613c8fdadea22a1860d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Dünya {#world}
+# Qlobal vəziyyət {#world}
 
-`World` digər vahidləri ehtiva edən qlobal varlıqdır. `World` aşağıdakılardan ibarətdir:
+`World` digər obyektləri ehtiva edən qlobal obyektdir. Sorğunun oxuya bildiyi və təlimatın dəyişə bildiyi hər şey onun içindədir. Bu səhifə `World` obyektinin nəyi saxladığını, təsdiqlənmiş blokun onu necə dəyişdiyini, qovşağın blokları necə saxladığını və yenidən işə düşdükdən sonra vəziyyətini necə bərpa etdiyini izah edir. `World` bunlardan ibarətdir:
 
-- Iroha [konfiqurasiya parametrləri](/az/guide/configure/client-configuration.md)
-- qeydiyyatdan keçmiş şəbəkə əlaqə nöqtələri
+- blok və tranzaksiya limitləri kimi zəncirdaxili parametrlər
+- qeydiyyatdan keçmiş qovşaqlar və konsensus cədvəli
 - qeydiyyatdan keçmiş domenlər
-- qeydiyyatdan keçmiş [tetikləyicilər](/az/blockchain/triggers.md)
+- qeydiyyatdan keçmiş [hesablar](/az/blockchain/accounts.md) və onların ləqəbləri
+- [aktiv tərifləri, balanslar](/az/blockchain/assets.md), [NFT](/az/blockchain/nfts.md) və [RWA](/az/blockchain/rwas.md)
+- qeydiyyatdan keçmiş [triggerlər](/az/blockchain/triggers.md)
 - qeydiyyatdan keçmiş [rollar](/az/blockchain/permissions.md#permission-groups-roles)
-- qeydiyyatdan keçmiş [icazə tokeni təyinatları](/az/blockchain/permissions.md#permission-tokens)
-- bütün hesablar üçün icazə tokenləri
-- [proqram təminatı icra mühiti yoxlayıcılarının zənciri](/az/blockchain/permissions.md#runtime-validators)
+- qeydiyyatdan keçmiş [icazə tokeni tərifləri](/az/blockchain/permissions.md#permission-tokens)
+- bütün hesabların icazə tokenləri
+- [icra mühiti yoxlayıcılarının zənciri](/az/blockchain/permissions.md#runtime-validators)
 
-Domenlər, şəbəkə həmkarları və ya rollar qeydiyyata alındıqda və ya qeydiyyatdan çıxarıldıqda, `World` (qeydə/alınmadan) [təlimat](/az/blockchain/instructions.md)-in hədəfidir.
+Domenlər, qovşaqlar və ya rollar qeydiyyatdan keçirildikdə və ya çıxarıldıqda qeydiyyat [təlimatının](/az/blockchain/instructions.md) hədəfi `World` olur.
 
-## Dünya Dövlət Baxışı (WSV) {#world-state-view-wsv}
+## Qlobal vəziyyət görünüşü (WSV) {#world-state-view-wsv}
 
-Dünya Dövlət Görünüşü, cari blokçeyn vəziyyətinin yaddaşdakı təmsilidir. Buna `World`, təsdiqlənmiş blok kriptoqrafik xəşləri, əməliyyat indeksləri və cari epox üçün seçilmiş şəbəkə tərəfdaşları daxildir. Tam blok yükləri surətlənmiş çevik WSV məlumatları kimi deyil, Kura ünvanından təqdim olunur.
+Qlobal vəziyyət görünüşü blokçeynin cari vəziyyətinin yaddaşdakı təsviridir. Ona `World`, təsdiqlənmiş blokların heşləri, tranzaksiya indeksləri və cari validatorlar komitəsi daxildir. Blokların tam məzmunu dəyişə bilən WSV məlumatı kimi təkrarlanmır, Kura-dan təqdim olunur.
 
-WSV oxunan sorğuları və blok icrasını dəyişdirən vəziyyətdir. Özlüyündə davamlı həqiqətin mənbəyi deyil. Davamlı tarix [Kura](#kura-storage)-də saxlanılır. və WSV Kura bloklarından yenidən qurula bilər və ya bir vəziyyət zaman nöqtəsi məlumat baxışından yüklənə bilər və sonra daha yeni Kura blokları təkrar oynadılaraq tutula bilər.
+WSV sorğuların oxuduğu və blok icrasının dəyişdirdiyi vəziyyətdir. O, təkbaşına davamlı əsas mənbə deyil. Davamlı tarixçə [Kura](#kura-storage) yaddaşında saxlanılır, WSV isə Kura bloklarından yenidən qurula və ya vəziyyətin anlıq görüntüsündən yüklənib daha yeni Kura bloklarının təkrar icrası ilə cari vəziyyətə çatdırıla bilər.
 
-### WSV Treklər nədir {#what-the-wsv-tracks}
+### WSV nəyi izləyir {#what-the-wsv-tracks}
 
-WSV `World` obyektindən daha genişdir. Təcrübədə o, aşağıdakıları ehtiva edir:
+WSV `World` obyektindən genişdir. Praktikada onun tərkibi belədir:
 
-- `World`: parametrlər, şəbəkə tərəfdaşları, domenlər, hesablar, aktivlər, NFTs, rollar, icazələr, tetikleyicilər, icraçı məlumatları və digər qeydiyyatdan keçmiş məlumat-modeli obyektləri
-- tamamlanmış blok kriptoqrafik xəşləri və son tamamlanmış hündürlük
-- sorğular və protokol nəticə qeydləri tərəfindən istifadə olunan əməliyyat-dən-blok indeksləri
-- konsensus tərəfindən istifadə olunan cari və əvvəlki protokolun yekunlaşdırılma topologiyası
-- tamamlanmış bloklardan əldə edilən yaddaşdaxili indekslər, məsələn, məlumat-mövcudluğu kriptoqrafik öhdəlik dəyərləri, protokol nəticə qeyd göstəriciləri, pin niyyətləri və sorğu proyeksiya markerləri
-- determinist blok icrası üçün lazım olan proqram təminatı icra mühiti konfiqurasiyası nöqtə-vaxt məlumat baxışları, məsələn, kriptoqrafiya, idarəetmə, proqram təminatı işləmə iş axını, məzmun, maliyyə əməliyyatlarının həlli və Nexus parametrləri
+- `World`: parametrlər, qovşaqlar, domenlər, hesablar, aktivlər, NFT, rollar, icazələr, triggerlər, icraçının məlumatı və məlumat modelinin qeydiyyatdan keçmiş digər obyektləri
+- təsdiqlənmiş blokların heşləri və ən son təsdiqlənmiş hündürlük
+- sorğuların və qəbzlərin istifadə etdiyi, tranzaksiyanı blokla əlaqələndirən indekslər
+- konsensusun istifadə etdiyi cari və əvvəlki təsdiqləmə topologiyası
+- təsdiqlənmiş bloklardan törədilən və operativ yaddaşda saxlanılan indekslər, məsələn, məlumat əlçatanlığı kommitmentləri, qəbz kursorları, bərkitmə niyyətləri və sorğu proyeksiyası markerləri
+- blokların deterministik icrası üçün lazım olan icra mühiti konfiqurasiyasının anlıq görüntüləri, məsələn, kriptoqrafiya, idarəetmə, konveyer, məzmun, hesablaşma və Nexus ayarları
 
-Sorğular adətən bu strukturlar üzərində yalnız oxumağa icazə verilmiş `StateView` əldə edirlər. Görünüş sorğunun icrası üçün vaxt nöqtəsində ardıcıl məlumat görünüşüdür; bu, WSV-in birbaşa dəyişdirilməsinə imkan vermir.
+Sorğular adətən bu strukturlar üzrə yalnız oxunan `StateView` alır. Görünüş sorğunun icrası üçün ziddiyyətsiz anlıq görüntüdür; o, WSV-ni birbaşa dəyişməyə imkan vermir.
 
-### WSV Necə Dəyişir {#how-the-wsv-changes}
+### WSV necə dəyişir {#how-the-wsv-changes}
 
-WSV dəyişikliklər yekunlaşdırılmadan əvvəl mərhələləndirilir. Blok icrası blok-hüdudlu vəziyyət örtüyü yaradır və hər qəbul edilmiş əməliyyat onun təlimatlarını tətbiq edir əməliyyat-məhdudiyyətli örtük. Bu əməliyyatlar tərəfindən işə salınan məlumat tetikleyiciləri eyni blok kontekstində işləyir. Zaman tetikleyiciləri blok üçün əməliyyat təsirlərindən sonra qiymətləndirilir.
+WSV dəyişiklikləri təsdiqlənməzdən əvvəl hazırlanır. Blokun icrası blok səviyyəsində vəziyyət qatı yaradır, qəbul edilmiş hər tranzaksiya isə öz təlimatlarını tranzaksiya səviyyəsindəki qatda tətbiq edir. Həmin tranzaksiyaların çağırdığı məlumat triggerləri eyni blok kontekstində icra olunur. Vaxt triggerləri blokun tranzaksiya nəticələrindən sonra qiymətləndirilir.
 
-Konsensus bir bloku yekunlaşdırdıqdan sonra, şəbəkə tərəfdaşı əvvəlcə yekunlaşmış bloku Kura siyahısına əlavə edir. Əgər bu əlavəetmə mərhələsi uğursuz olarsa, WSV irəliləmir və konsensus dövrü blok yükünü yenidən cəhd edir və ya siyahıya əlavə edir. Blok Kura-in növbəsinə qəbul edildikdə, Iroha icra sonrası blok təsirlərini tətbiq edir, törədilmiş indeksləri yeniləyir və mərhələlənmiş WSV dəyişikliklərini dövlət-görünüş kilidi altında tamamlayır. Bu, oxucuların qismən tamamlanmış bloka baxmasının qarşısını alır.
+Konsensus bloku təsdiqlədikdən sonra qovşaq blokları ciddi şəkildə hündürlük ardıcıllığı ilə tətbiq edir:
 
-Konsensus üçün kritik qayda odur ki, şəbəkə iştirakçıları eyni yekunlaşdırılmış bloklardan eyni WSV-ə çatmalıdırlar. WSV məlumatlarına birbaşa lokal dəyişikliklər təlimatları keçib şəbəkə iştirakçılarının təsdiqləmə və ya yenidən oynatma zamanı razılaşmamalarına səbəb olacaq.
+1. Yeni vəziyyəti hazırlayır. Adətən səs verməzdən əvvəl hesabladığı nəticədən istifadə edir; əks halda bloku yenidən icra edir.
+2. Öz nəticəsini Commit sertifikatındakı nəticə ilə müqayisə edir.
+3. Bloku və onun sertifikatını Kura-ya davamlı şəkildə yazır.
+4. Hazırlanmış WSV dəyişikliklərini bir addımda təsdiqləyir, ona görə də oxuyanlar heç vaxt qismən təsdiqlənmiş blok görmür.
 
-### Başlanğıc və Yenidən Oynatma {#startup-and-replay}
+Qovşağın öz nəticəsi sertifikatlaşdırılmış nəticədən fərqlidirsə, o, bloku tətbiq etmək əvəzinə dayanır. Bundan sonra `iroha ops sumeragi status` `apply_diverged` göstərir. Adi səbəblər zədələnmiş vəziyyət və ya fərqli proqram yığmasıdır.
 
-Başlanğıcda, Iroha əvvəlcə Kura-i işə salır və saxlanılmış blok hündürlüyünü öyrənir. Sonra vəziyyət snapshotsını yükləməyə çalışır. Əgər müəyyən zaman nöqtəsində məlumat baxışı mövcud deyilsə, və ya müəyyən zaman nöqtəsində məlumat baxışı bərpa edilə bilən kimi rədd edilirsə, Iroha ilkin vəziyyət yaradır və Kura-dən sonlaşdırılmış blokları təkrar oynadır. Əgər zamana görə məlumat görünüşü etibarlıdır, lakin Kura-dən geri qalırsa, yalnız itkin olan hündürlük aralığı təkrar oynadılır.
+Konsensus üçün həlledici qayda budur: qovşaqlar eyni təsdiqlənmiş bloklardan eyni WSV-yə çatmalıdır. WSV məlumatının birbaşa lokal redaktəsi təlimatlardan yan keçir və yoxlama və ya təkrar icra zamanı qovşaqlar arasında uyğunsuzluğa səbəb olur.
 
-Replay hər saxlanmış bloku təsdiqləyir, həmin hündürlük üçün protokolun yekunlaşdırma cədvəlini yenidən qurur, blok təsirlərini WSV-ə tətbiq edir və nəticədə yaranan vəziyyəti yekunlaşdırır. Bu o deməkdir ki, Kura WSV üçün bərpa yolu kimi istifadə olunur, eyni zamanda nöqtə-vaxt məlumat baxışları bütün zənciri təkrarlamağı önləyən bir optimallaşdırmadır.
+### İşə salınma və təkrar icra {#startup-and-replay}
 
-## Kura Saxlama {#kura-storage}
+İşə düşərkən Iroha əvvəlcə Kura-nı hazırlayır və saxlanılan blok hündürlüyünü öyrənir. Sonra vəziyyətin anlıq görüntüsünü yükləməyə çalışır. Yararlı anlıq görüntü yoxdursa, Iroha ilkin vəziyyəti yaradır və Kura-dakı təsdiqlənmiş blokları təkrar icra edir. Anlıq görüntü etibarlıdır, lakin Kura-dan geri qalırsa, yalnız çatışmayan hündürlük aralığı təkrar icra olunur.
 
-Kura Iroha-in davamlı blok yaddaşıdır. O, imzalanmış blokları və bərpa metadatasını saxlayır. O, WSV-nin ikinci dəyişkən nüsxəsini saxlamır.
+Təkrar icra saxlanılan hər bloku və onun Commit sertifikatını yoxlayır, bloku icra edir və nəticəni sertifikatlaşdırılmış nəticə ilə müqayisə edir. Yəni Kura WSV üçün bərpa yoludur, anlıq görüntülər isə bütün zəncirin təkrar icrasından yayınmağa imkan verən optimallaşdırmadır.
 
-Kura yaddaş yerləşir [`kura.store_dir`](/az/reference/peer-config/params.md#param-kura-store-dir). O kök daxilində blok məlumatı icra xətti və ya seqment üzrə bölünür. Bir seqment üçün əsas fayllar bunlardır:
+Qovşaq standart olaraq hər 10 dəqiqədən bir [`snapshot.store_dir`](/az/reference/peer-config/params.md#param-snapshot-store-dir) qovluğuna imzalanmış anlıq görüntü yazır.
 
-|Yol|Məqsəd|
+::: info Anlıq görüntülər üçün açarlı vəziyyət kommitmenti lazımdır
+
+Qovşaq anlıq görüntüdən yalnız idarəetmə ilə təsdiqlənən icra mühiti yeniləməsi vasitəsilə `iroha.keyed-state.radix-blake3.v1` açarlı vəziyyət kommitmentini qəbul etmiş şəbəkədə başlaya bilər. Digər şəbəkələrdə qovşaq məlumat olan anlıq görüntüləri nəzərə almır və zənciri genezisdən təkrar icra edir, ona görə də zəncir böyüdükcə yenidən işə düşmə daha uzun çəkir.
+
+:::
+
+## Kura yaddaşı {#kura-storage}
+
+_Kura_ Iroha-nın daimi blok yaddaşıdır. O, imzalanmış blokları və bərpa metaməlumatını saxlayır. WSV-nin dəyişdirilə bilən ikinci nüsxəsini saxlamır.
+
+Kura yaddaşının kökü [`kura.store_dir`](/az/reference/peer-config/params.md#param-kura-store-dir) qovluğudur. Bu kökün daxilində qlobal zəncirin və sertifikatlaşdıran hər zolağın öz faylları var:
+
+| Yol | Təyinatı |
 | --- | --- |
-| `blocks/<segment>/blocks.data` |Davamlı Norito-çərçivəli imzalı blok yükləri.|
-| `blocks/<segment>/blocks.index` |Sabit ölçülü `(start, length)` girişləri, blok hündürlüyünü `blocks.data`-dəki baytlara uyğunlaşdırır.|
-| `blocks/<segment>/blocks.hashes` |Blok kriptoqrafik xəşləri sürətli axtarış və başlanğıc doğrulama üçün yüksəklik üzrə bloklayın.|
-| `blocks/<segment>/blocks.count.norito` |Blok indeksi qeydlərindən neçəsinin istifadə üçün təhlükəsiz olduğunu yazan davamlı blok-sonlandırma göstəricisi.|
-| `blocks/<segment>/da_blocks/` |Disk-büdcə tətbiqi köhnə blokları isti fayldan çıxaranda, çıxarılan blok yükləri `blocks.data` kənarda saxlanıldı.|
-| `blocks/<segment>/pipeline/sidecars.norito` və `sidecars.index` |blok hündürlüyü ilə açarlanan proqram təminatı emal iş axını bərpa köməkçi qeydləri.|
-| `blocks/<segment>/pipeline/roster_sidecars.norito` və `roster_sidecars.index` |Son protokolun yekunlaşdırılması — blok sinxronizasiyası və təkrar oynatma üçün istifadə edilən köməkçi siyahı qeydləri.|
-| `merge_ledger/<segment>.log` |blokçeyn birləşmə girişləri yekunlaşdırılmış bloklarla uyğunlaşdırıldı.|
-| `commit-rosters.norito` |Son bloklar üçün saxlanılmış konsensus yekunlaşdırma sertifikatları və təsdiqləyici yoxlama nöqtələri.|
+| `blocks/canonical/blocks.data` | Hər biri Commit sertifikatı ilə birlikdə, Norito çərçivəsində ardıcıl yazılmış imzalanmış bloklar. |
+| `blocks/canonical/blocks.index` | Blok hündürlüyünü `blocks.data` faylındakı baytlara uyğunlaşdıran sabit ölçülü `(start, length)` yazıları. |
+| `blocks/canonical/blocks.hashes` | Sürətli axtarış və işə düşmə yoxlaması üçün hündürlüyə görə blok heşləri. |
+| `blocks/canonical/blocks.count.norito` | Blok indeksinin neçə yazısından təhlükəsiz istifadə etmək olduğunu göstərən davamlı təsdiqləmə markeri. |
+| `blocks/canonical/da_blocks/` | Disk büdcəsinə nəzarət köhnə gövdələri aktiv fayldan çıxardıqda `blocks.data` xaricində saxlanılan blok məzmunu. |
+| `blocks/canonical/pipeline/sidecars.norito` və `sidecars.index` | Açarı blok hündürlüyü olan konveyer bərpası üçün köməkçi fayllar. |
+| `lanes/<instance>/` | Bir [zolaq](/az/blockchain/lanes-and-dataspaces.md) inkarnasiyasının sertifikatlaşdırılmış blokları, hər zolaq hündürlüyü üçün bir fayl. |
 
-Kura zəncir üçün kompakt yaddaşda vektor saxlayır: hər hündürlükdə blokun kriptoqrafik xashi və istəyə görə blokun bədəni var. Blokçeyn başlanğıc bloku keşdə saxlanılır və ən son [`kura.blocks_in_memory`](/az/reference/peer-config/params.md#param-kura-blocks-in-memory) Qeyri-genesis blokları bədənlərini yaddaşda saxlayır. Köhnə blok bədəni yaddaşdan çıxarılır və yenidən yüklənir Kura lazım olduqda fayllar.
+İki qovluq Kura kökünün içində deyil, yanındadır:
 
-İlkinləşdirmə zamanı, `strict` rejimi blok yükləmələrindən saxlanmış blokları yoxlayır və lazım olduqda kriptoqrafik həşləmə faylını yenidən yazır. `fast` rejimi saxlanmışdan başlayır hash/index metadata və əgər həmin metadata qeyri-sabitdirsə sərt ilkinləşməyə qayıdır. Əgər Kura korlanmış quyruğu aşkar edirsə, o, yaddaşı son təsdiqlənmiş blokadək məhdudlaşdırır.
+| Yol | Təyinatı |
+| --- | --- |
+| `<store_dir>-sumeragi-bodies/` | Qovşağın qəbul etdiyi, lakin hələ tətbiq etmədiyi blok gövdələri. |
+| `<store_dir>-sumeragi-records/` | Bu validatorun nəyi imzaladığına dair təhlükəsizlik qeydləri. Onları ehtiyat nüsxələrə daxil etməyin və heç vaxt kopyalamayın; bax: [Raund dəyişiklikləri və bərpa](/az/blockchain/consensus.md#view-changes-and-recovery). |
 
-Kura yeni blokları fon yazıcısı vasitəsilə yazır. Yazıcı blok yüklərini, kriptoqrafik xəşləri və indeks qeydlərini əlavə edir, sonra isə konfiqurasiya olunmuş fsync siyasətinə uyğun olaraq dayanıqlı say göstəricisini irəliləyir. Disk-büdcə tətbiqi aktiv olduqda, Kura çıxarılmış seqmentləri təmizləyə və ya köhnə blok bədənlərini `da_blocks/` yerinə çıxara bilər, eyni zamanda kriptoqrafik xəşlərlə və indeks girişləri ilə doğrulama və axtarış üçün əlçatanlığı təmin edir.
+Kura zəncir üçün operativ yaddaşda yığcam vektor saxlayır: hər hündürlükdə blokun heşi və istəyə bağlı olaraq gövdəsi olur. Genezis bloku keşdə qalır, genezisdən başqa ən son [`kura.blocks_in_memory`](/az/reference/peer-config/params.md#param-kura-blocks-in-memory) blok isə gövdəsini operativ yaddaşda saxlayır. Daha köhnə blokların gövdələri operativ yaddaşdan silinir və lazım olduqda Kura fayllarından yenidən yüklənir.
+
+Hazırlıq zamanı standart olan `strict` rejimi saxlanılan hər bloku və onun əvvəlki blokla əlaqəsini yoxlayır. `fast` rejimi yalnız fövqəladə hallar üçündür: qovşaq imzalanmış anlıq görüntüdən məhdud diaqnostikanı işə salır və konsensusda iştirak etmir. Sonra `strict` rejiminə qayıdın. Bax: [`kura.init_mode`](/az/reference/peer-config/params.md#param-kura-init-mode).
+
+Kura yeni blokları arxa planda işləyən yazma modulu vasitəsilə yazır. O, blok məzmununu, heşləri və indeks yazılarını əlavə edir, sonra konfiqurasiya edilmiş fsync siyasətinə uyğun olaraq davamlı say markerini irəli aparır: `batched` (standart dəyər) və ya `always`. Disk büdcəsinə nəzarət aktiv olduqda Kura köhnə blok gövdələrini `da_blocks/` qovluğuna çıxara bilər, heşlər və indeks yazıları isə yoxlama və axtarış üçün əlçatan qalır. Standart olaraq disk limiti yoxdur.

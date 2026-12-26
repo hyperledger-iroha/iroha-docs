@@ -1,56 +1,69 @@
 ---
 translation_locale: ba
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 беренсе тапҡыр сығарылған Hyperledger Iroha Платформа. Ул үҙ-хост селтәрҙәрен һәм күп-мәғлүмәттәр киңлеген тәьмин итә. SORA Nexus ҡулланыу моделе бер детерминистик код базаһынан.
+Iroha 3 — аккаунттарҙы һәм активтарҙы теркәү, уларҙы аныҡ бирелгән рөхсәттәр нигеҙендә күсереү һәм смарт-контракттарҙы башҡарыу өсөн блокчейн платформаһы. Үҙегеҙ урынлаштырған селтәр ҙә, мәғлүмәт киңлектәренә бүленгән SORA Nexus селтәре лә бер үк программа тәьминәтендә эшләй.
 
-Юғары кимәлдә Iroha 3 берләштерә:
+Дөйөм алғанда, Iroha 3 түбәндәгеләрҙе берләштерә:
 
 - детерминистик башҡарыу һәм һаҡлау
-- Iroha Виртуаль машина (IVM) портатив аҡыллы килешеүҙәр өсөн
-- Norito каноник сериализация форматында
-- Torii клиенттар, операторҙар һәм ҡушымталар өсөн APIs
-- Sumeragi мотлаҡ мәғлүмәттәр һәм ышаныслы тапшырыуҙар менән килешеү
-- айырым бәйләнгән, кеше уҡый торған ҡушаматтар менән доменһыҙ канон иҫәбтәре
+- төрлө платформаларҙа эшләгән смарт-контракттар өсөн Iroha виртуаль машинаһы (IVM)
+- селтәр аша тапшырыу өсөн каноник формат булараҡ Norito
+- клиенттар, операторҙар һәм ҡушымталар өсөн API тәьмин иткән Torii
+- Sumeragi — блоктарҙы тулыһынса раҫлаусы, Византия хаталарына тотороҡло консенсус протоколы
+- уҡырға уңайлы псевдонимдар айырым бәйләнгән доменһыҙ каноник аккаунттар
 
-## Тиҙерәк старт {#quickstart}
+## Тиҙ башлау {#quickstart}
 
-Яңынан башлаһағыҙ, был биттәрҙе тәртипкә килтерегеҙ:
+Һеҙгә кәрәкле һөҙөмтәне һайлағыҙ. Һеҙ браузерҙа башлап, ҡоралдарҙы һуңыраҡ ҡуйырға мөмкин.
 
-1. [Iroha 3](/ba/get-started/install-iroha.md) ҡуйыу
-2. [Пуск Iroha 3](/ba/get-started/launch-iroha.md)
-3. [Iroha 3 аша хәрәкәт итеү CLI ](/ba/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus мәғлүмәттәр базаһына тоташтырыу](/ba/get-started/sora-nexus-dataspaces.md)
-5. [Штрафлаусы шәхси мәғлүмәти киңлек түләүҙәре](/ba/get-started/private-dataspace-fee-sponsor.md)
+<StartPaths />
 
-## SDKs {#sdks}
+### Үҙ селтәре өсөн ҡоралдар ҡуйыу . {#install-the-tools-for-your-own-network}
 
-Хәҙерге SDK инеү урындары был сайтта теркәлгән:
+1. [Iroha 3-тө урынлаштырыу](/ba/get-started/install-iroha.md)
+2. [Iroha 3-тө эшләтеп ебәреү](/ba/get-started/launch-iroha.md)
+3. [Iroha 3 менән CLI аша эшләү](/ba/get-started/operate-iroha-via-cli.md)
+
+Һуңынан [практик миҫалдар йыйынтығына](/ba/cookbook/) мөрәжәғәт итегеҙ. Унда активтар, NFT, рөхсәттәр, триггерҙар, күп ҡултамға, контракттар һәм янсыҡтар буйынса ҡыҫҡа, һөҙөмтәһен тикшереп булған миҫалдар бар.
+
+- [Ҡушымта төҙөү .](/ba/guide/applications.md)
+- [Төҙөкһөҙлөктәрҙе бөтөрөү](/ba/help/overview.md)
+
+### Һорау буйынса селтәр функциялары {#optional-network-features}
+
+- [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md)
+- [Ябыҡ мәғлүмәт киңлегендә комиссияларҙы спонсор булараҡ түләү](/ba/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+Был сайтта SDK менән эш башлау өсөн түбәндәге ғәмәлдәге мөмкинлектәр тасуирлана:
 
 - [Rust](/ba/guide/tutorials/rust.md)
 - [Python](/ba/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/ba/guide/tutorials/javascript.md)
 - [Kotlin, Android һәм Java](/ba/guide/tutorials/kotlin-java.md)
 - [Swift һәм iOS](/ba/guide/tutorials/swift.md)
+- [C# һәм .NET](/ba/guide/tutorials/csharp.md)
 
-## Операторҙар тураһында мәғлүмәттәр {#operator-references}
+## Оператор өсөн белешмә материалдар {#operator-references}
 
-Сеть эшләгәндә иң йыш ҡуллана торған биттәр:
+Селтәрҙе эшләткәндә һеҙгә йышыраҡ түбәндәге биттәр кәрәк булыр:
 
-- [Iroha бинарҙар](/ba/reference/binaries.md) менән эшләү
-- [Башланмыш шиғыры](/ba/reference/genesis.md)
-- [Torii сикләү пункттары](/ba/reference/torii-endpoints.md)
-- [SORA Nexus мәғлүмәттәр базаһына тоташтырыу](/ba/get-started/sora-nexus-dataspaces.md)
-- [Штрафлаусы шәхси мәғлүмәти киңлек түләүҙәре](/ba/get-started/private-dataspace-fee-sponsor.md)
-- [Тейешлелек матрицаһы](/ba/reference/compatibility-matrix.md)
+- [Iroha башҡарылма файлдары менән эшләү](/ba/reference/binaries.md)
+- [Генезис блогы буйынса белешмә](/ba/reference/genesis.md)
+- [Torii мөрәжәғәт нөктәләре](/ba/reference/torii-endpoints.md)
+- [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md)
+- [Ябыҡ мәғлүмәт киңлегендә комиссияларҙы спонсор булараҡ түләү](/ba/get-started/private-dataspace-fee-sponsor.md)
+- [Ярашлылыҡ матрицаһы](/ba/reference/compatibility-matrix.md)
 
-## Тағы ла күберәк белегеҙ {#learn-more}
+## Тулыраҡ мәғлүмәт {#learn-more}
 
-- [Iroha сығанаҡ репозиторияһы](https://github.com/hyperledger-iroha/iroha)
-- [Документация сығанағы репозиторияһы](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha сығанаҡ кодының репозиторийы](https://github.com/hyperledger-iroha/iroha)
+- [Документацияның сығанаҡ файлдары репозиторийы](https://github.com/hyperledger-iroha/iroha-docs)

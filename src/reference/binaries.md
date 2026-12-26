@@ -1,11 +1,22 @@
 # Working with Iroha Binaries
 
+This page explains what each Iroha program does and how to build and run it.
+
 The Iroha 3 operator workflow revolves around four primary binaries:
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) for running a peer daemon
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) for running a peer daemon
 - `iroha3d_taira` for the canonical Taira validator launcher
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) for CLI and operator commands
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) for keys, genesis, localnets, and profiles
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) for CLI and operator commands
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) for keys, genesis, localnets, and profiles
+
+The repository also contains tools for specific tasks:
+
+| Binary          | Purpose                                                                             |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi`        | Manage [Kotodama packages](/guide/tutorials/musubi.md)                              |
+| `koto`          | Compile and test Kotodama contracts, and serve editor language support              |
+| `iroha_monitor` | Watch several peers from a terminal                                                 |
+| `izanami`       | Run [chaos tests](/guide/advanced/chaos-testing.md) against a network of test peers |
 
 ## Build from Source
 
@@ -19,6 +30,9 @@ cargo build --release \
 ```
 
 The release binaries are then available in `target/release/`.
+
+Build `kagami` and `iroha3d` from the same checkout. `kagami localnet up` runs
+the `iroha3d` binary beside it and refuses one from a different source.
 
 To inspect the command surface:
 
@@ -36,15 +50,19 @@ If you do not want to install anything globally, use `cargo run`:
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker Image
 
-The upstream workspace uses `kagami localnet` and `kagami docker` to generate
-Docker Compose files that match the checked-out code. The `hyperledger/iroha:dev`
-image can be used with those generated files.
+The upstream workspace uses `kagami localnet generate` and `kagami docker` to
+generate Docker Compose files that match the checked-out code. The image must
+be built from the same Git revision as Kagami. Build one with a local tag:
+
+```bash
+docker build -t hyperledger/iroha:dev .
+```
 
 Run the CLI in a container:
 
@@ -61,16 +79,25 @@ docker run -t hyperledger/iroha:dev kagami --help
 For peer startup, generate a localnet and Compose file first:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
+
+The files in `./localnet` contain private keys. The user ID that runs the
+daemon in the container must own the node directories. On Linux,
+`scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` prepares a
+project with the correct ownership.
+
+If you do not need containers, `kagami localnet up` starts and manages a
+four-validator network directly.
 
 ## Which Binary Should I Use?
 
 - Use `iroha3d` when you are starting or operating peers outside the public
   Taira validator release.
 - Use `iroha3d_taira --sora` only for a canonical Taira validator deployment;
-  it enforces Taira's chain, storage, and runtime-signer profile.
+  it enforces Taira's chain, storage, and runtime-signer profile. It runs on
+  Unix systems only.
 - Use `iroha` when you need to query the ledger, submit transactions, or inspect operator endpoints.
 - Use `kagami` when you need keys, genesis manifests, profile bundles, or localnet assets.

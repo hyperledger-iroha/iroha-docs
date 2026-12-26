@@ -1,18 +1,18 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# تشغيل Iroha على العتاد الصافي {#running-iroha-on-bare-metal}
+# تشغيل Iroha على العتاد مباشرةً {#running-iroha-on-bare-metal}
 
-استخدم هذا سير العمل عندما تريد تشغيل نظراء الشبكة مباشرة على المضيفين بدلاً من خلال Docker Compose. يوفر مصدر الشجرة الحالي مولدات Kagami التي تكتب إنشاء البلوكشين المطابق، تكوينات نظراء الشبكة، تكوين العميل، وسكريبتات التشغيل/الإيقاف.
+استخدم هذا الأسلوب عندما تريد تشغيل النظراء مباشرة على الأجهزة المضيفة بدلًا من Docker Compose. ويكتب Kagami كتلة التكوين وإعدادات النظراء وإعدادات العميل ونصوص البدء والإيقاف متوافقةً بعضها مع بعض.
 
-## 1. بناء الملفات الثنائية {#_1-build-the-binaries}
+## 1. بناء الملفات التنفيذية {#_1-build-the-binaries}
 
-من مساحة العمل العليا Iroha:
+من مساحة عمل Iroha الأصلية:
 
 ```bash
 cargo build --release \
@@ -21,53 +21,84 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-هذا ينتج:
+ينتج عن ذلك:
 
-- `target/release/iroha3d` لخادم النظراء بالشبكة
-- `target/release/iroha` لـ CLI
-- `target/release/kagami` للمفتاح، وتكوين البلوكتشين، وتوليد الشبكة المحلية
+- `target/release/iroha3d` لبرنامج العقدة الخاص بالنظير
+- `target/release/iroha` لأداة CLI
+- `target/release/kagami` لتوليد المفاتيح وكتلة التكوين والشبكة المحلية والشبكات
 
 ## 2. توليد شبكة محلية {#_2-generate-a-local-network}
 
-إنشاء شبكة محلية من أربعة أقران Iroha 3:
+ولّد شبكة محلية من أربعة نظراء تعمل بالإصدار Iroha 3:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-يحتوي دليل الإخراج على الملفات المولدة `genesis.json`، `genesis.signed.nrt`، نظير الشبكة `config.toml`، `client.toml`، البرامج النصية المساعدة، و`README.md` المولدة مع الأوامر الدقيقة لذلك الحزمة.
+يجب أن يكون مجلد الإخراج جديدًا أو فارغًا. وسيحتوي بعد ذلك على `genesis.json` و`genesis.signed.nrt` المولّدين، وملف `peerN.toml` لكل نظير، و`client.toml`، ونصوص مساعدة، وملف `README.md` مولّد يتضمن الأوامر الدقيقة لتلك الحزمة. وتوجد مفاتيح كل نظير وحالته في `nodes/peerN/`.
 
-## 3. بدء أقران الشبكة {#_3-start-peers}
+يقدّم النظير `0` خدمة Torii على المنفذ 8080 وP2P على المنفذ 1337. ويستخدم كل نظير لاحق المنفذ التالي. استخدم `--base-api-port` و`--base-p2p-port` لتغييرهما.
 
-لشبكة محلية مولدة قابلة للتخلص، استخدم السكريبت المولد:
+::: tip
+
+ينشئ `kagami localnet up` شبكة من أربعة مدققين ويبدؤها، ويديرها Kagami نيابةً عنك. ويُبقي على دفتر الأستاذ بين مرات التشغيل. استخدم `kagami localnet status` و`logs` و`down` لتشغيلها، و`kagami localnet reset <NAME>` لإنهائها.
+
+:::
+
+## 3. بدء تشغيل النظراء {#_3-start-peers}
+
+للشبكة المحلية المؤقتة المولَّدة، استخدم النص البرمجي المولَّد:
 
 ```bash
-./localnet/start.sh
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
 ```
 
-إذا كنت بحاجة إلى توصيل كل نظير شبكة بمدير العمليات مثل systemd، استخدم أمر الإطلاق المسجل في `./localnet/README.md` لكل نظير شبكة. حافظ على فصل `config.toml` لكل نظير شبكة والمفتاح الخاص ودليل التخزين والمنافذ.
+اضبط `IROHAD_BIN` لاختيار ملف `iroha3d` التنفيذي الذي يبدؤه النص. ويكتب كل نظير سجل تشغيله في `peerN.log`.
+
+إذا احتجت إلى ربط كل نظير بمدير عمليات مثل systemd، فابدأ كل واحد باستخدام `iroha3d --config <file>`. وافصل بين النظراء في ملف الإعدادات والمفاتيح الخاصة ومجلد التخزين والمنافذ.
 
 ## 4. تشغيل الشبكة {#_4-operate-the-network}
 
-استخدم إعدادات العميل المولدة:
+استخدم ملف إعدادات العميل المولَّد:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-أوقف الشبكة المحلية المولدة باستخدام:
+أوقف الشبكة المحلية المولَّدة باستخدام:
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## ٥. ملاحظات الإنتاج {#_5-production-notes}
+## 5. تشغيل النظراء على أجهزة مضيفة منفصلة {#_5-run-peers-on-separate-hosts}
 
-- قم بإنشاء مفاتيح خاصة جديدة للإنتاج وقم بتخزينها خارج المستودع.
-- اجعل كل نظير في الشبكة يوافق على نفس معاملة البداية الموقعة للبلوك تشين، والتوبولوجيا، والنظراء الموثوقين في الشبكة، والمصادق PoPs.
-- قم بربط عناوين المستمع بالواجهات المحلية للمضيف فقط عندما لا ينبغي أن يكون من الممكن الوصول إلى نظير الشبكة من أجهزة أخرى.
-- استخدم وكيل عكسي أو جدار حماية للتعامل مع تعرض Torii، والمصادقة الأساسية، و TLS، وتحديد معدل الطلبات.
-- اعتبر تغييرات البلوكشين في الأصل أو طوبولوجيا التوافق على أنها هجرات منسقة، وليس تعديلات على ملفات لمستخدم واحد.
+تحتفظ الشبكة المحلية بجميع المفاتيح على جهاز واحد، لذا لا تستخدمها إلا للتطوير. وللأجهزة المضيفة المنفصلة، شغّل `kagami node init` على كل جهاز و`kagami network create` مرة واحدة. ولا يغادر أي مفتاح خاص جهازه المضيف. اتبع [إنشاء المدققين الأوائل](/ar/guide/configure/peer-management.md#create-the-first-validators).
 
-لتطوير التطبيقات المحلية باستخدام الحاويات، استخدم سير العمل [إطلاق Iroha 3](../../get-started/launch-iroha.md) Docker Compose.
+يحتاج أول تشغيل لشبكة جديدة إلى خيار إضافي واحد:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+لا تضع هذا الخيار في وحدة systemd. ولا يستخدم كل تشغيل لاحق سوى ما يلي:
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. ملاحظات لبيئة الإنتاج {#_6-production-notes}
+
+- ولّد مفاتيح خاصة جديدة للإنتاج وخزّنها خارج المستودع.
+- أعطِ كل نظير ملف `network.toml` نفسه وملف التكوين الموقّع نفسه، كي يتفق النظراء على المدققين وإثباتات الحيازة الخاصة بهم.
+- شغّل `iroha3d --config <file> --check-config` قبل كل بدء تشغيل بملف معدّل.
+- استبعد سجلات أمان الإجماع (`kura-sumeragi-records` في مجلد الحالة) من النسخ الاحتياطية. فقد يتيح سجل قديم مستعاد لمدقق أن يصوّت مرتين.
+- لا تربط عناوين الاستماع بالواجهات المحلية للجهاز المضيف إلا عندما ينبغي ألا يكون الوصول إلى النظير ممكنًا من أجهزة أخرى.
+- استخدم وكيلًا عكسيًا أو جدار حماية للتحكم في إتاحة Torii والمصادقة الأساسية وTLS وتقييد المعدل.
+- لا تعدّل كتلة التكوين أو قائمة المدققين على نظير واحد. فهما ثابتتان طوال عمر الشبكة.
+
+للتطوير المحلي داخل حاويات، استخدم سير عمل Docker Compose في [تشغيل Iroha 3](../../get-started/launch-iroha.md).

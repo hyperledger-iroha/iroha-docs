@@ -1,48 +1,50 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha-гийн тусгай зааврууд {#iroha-special-instructions}
+# Iroha-ийн тусгай заавар {#iroha-special-instructions}
 
-Бид [Iroha хэрхэн ажилладаг](/mn/blockchain/iroha-explained) талаар тайлбарлахдаа дэлхийн төлөвийг зөвхөн Iroha-гийн тусгай заавруудаар өөрчилдөг гэж хэлсэн. Тэгвэл ямар тусгай зааврууд байдаг вэ? Хэрэв та энэ зааврын хэл тус бүрийн гарын авлагыг уншсан бол `Register<Account>` болон `Mint<Numeric>` зэрэг хэд хэдэн заавартай аль хэдийн танилцсан.
+[Iroha хэрхэн ажилладаг](/mn/blockchain/iroha-explained) тухай ярихдаа Iroha-ийн тусгай зааврууд (ISI) дэлхийн төлөвийг өөрчилдөг гэж хэлсэн. Ухаалаг гэрээнүүд ч түүнийг мөн эдгээр заавраар өөрчилдөг. Энэ хичээлийн хэл тус бүрийн гарын авлагыг уншсан бол хэд хэдэн заавартай аль хэдийн танилцсан: `Register<Account>` ба `Mint<Quantity, Asset>`.
 
-Iroha-гийн тусгай заавруудын бүрэн жагсаалт:
+Энэ хуудсанд ихэнх аппликейшний хэрэглэдэг зааврыг тайлбарлана. [Зааврын лавлагаа](/mn/reference/instructions.md) бүх зааврыг жагсааж, сүлжээ алийг нь анхдагчаар хүлээн авдгийг заана.
 
 | Заавар | Тайлбар |
 | --------------------------------------------------------- | ------------------------------------------------ |
 | [Бүртгэх/Бүртгэлээс хасах](#un-register) | Блокчэйн дээрх шинэ объектод ID олгох. |
 | [Mint/Burn](#mint-burn) | Тоон хөрөнгө эсвэл триггерийн давталтыг гаргах/шатаах. |
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |Блокчейн объектын метадатаг шинэчилнэ үү.|
-| [SetParameter](#setparameter)                             |Сүлжээний хэмжээнд параметр тогтоох.|
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | Блокчейны объектын метадатаг шинэчлэх. |
+| [SetParameter](#setparameter) | Гинжний хэмжээнд үйлчлэх параметр тохируулах. |
 | [Grant/Revoke](#grant-revoke) | Зөвшөөрөл болон үүрэг олгох эсвэл цуцлах. |
 | [Шилжүүлэх](#transfer) | Өмчлөх эрх эсвэл хөрөнгийн утгыг шилжүүлэх. |
 | [Протоколын эскроу ба хөрөнгийн түгжээ](#native-escrow-and-asset-locks) | Тоон хөрөнгийг протоколын хадгалалтад түгжих. |
+| [Санхүүгийн зааврууд](#financial-instructions) | Арилжааны тооцоо хийх, бонд ба репо хэлцэл хөтлөх, хязгаар тогтоох. |
 | [Атомар нууц тооцоо](#atomic-private-settlement) | Нууц тооцооны пулууд болон атомар багцуудыг удирдах. |
 | [ExecuteTrigger](#executetrigger) | Триггерүүдийг ажиллуулах. |
 | [Log/Custom/Upgrade](#other-instructions) | Лог хөтлөх, гүйцэтгэх орчны үйлдлийг өргөтгөх эсвэл шинэчлэх. |
 
 Эхлээд Iroha-гийн тусгай заавруудыг ямар объект дээр хэрэгжүүлж болох, мөн объект бүрд ямар заавар боломжтойг нэгтгэн харъя.
 
-## Товч мэдээлэл {#summary}
+## Товч тойм {#summary}
 
 Заавар бүрд түүнийг хэрэгжүүлж болох объектуудын жагсаалт бий. Жишээлбэл, шилжүүлгийн хувилбарууд нь өмчлөх боломжтой леджерийн объектууд болон тоон хөрөнгийг хамардаг бол гаргах үйлдэл нь тоон хөрөнгө болон триггерийн давталтыг хамарна.
 
-Зарим заавруудад очих газрыг зааж өгөх шаардлагатай байдаг. Жишээлбэл, хэрэв та хөрөнгө шилжүүлж байгаа бол та үргэлж аль данс руу шилжүүлэхээ зааж өгөх хэрэгтэй. Нөгөө талаас, ямар нэг зүйлийг бүртгэж байх үед танд шаардлагатай зүйл бол зөвхөн бүртгэх хүсч буй объект юм.
+Зарим зааварт хүлээн авах талыг заах шаардлагатай. Жишээ нь, хөрөнгө шилжүүлбэл аль дансанд шилжүүлж байгаагаа үргэлж заах хэрэгтэй. Харин ямар нэг зүйл бүртгэхэд зөвхөн бүртгэх гэж буй объект л хэрэгтэй.
 
 | Заавар | Объектууд | Хүлээн авагч |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
 | [EnsureAlias](#ensurealias) | энгийн домэйн, өгөгдлийн орон зайн alias болон дансны alias тохиргоо | |
 | [Бүртгэх/Бүртгэлээс хасах](#un-register) | данс, хөрөнгийн тодорхойлолт, NFTs, үүрэг, триггер, peer-үүд; домэйн устгах | |
 | [Mint/Burn](#mint-burn) | тоон хөрөнгө, триггерийн давталт | данс эсвэл триггер |
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [мета мэдээлэл](./metadata.md)–тай объектууд: домэйн, данс, хөрөнгийн тодорхойлолт, NFTs, RWAs, триггерууд |                      |
-| [SetParameter](#setparameter)                             |гинжийн параметрүүд|                      |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [метадататай](./metadata.md) объектууд: домэйн, данс, хөрөнгийн тодорхойлолт, NFT, RWA, триггер | |
+| [SetParameter](#setparameter) | гинжний параметрүүд | |
 | [Grant/Revoke](#grant-revoke) | [үүрэг болон зөвшөөрлийн токенууд](/mn/blockchain/permissions.md) | данс эсвэл үүрэг |
 | [Шилжүүлэх](#transfer) | домэйн, хөрөнгийн тодорхойлолт, тоон хөрөнгө, NFTs | данс |
-| [Протоколын эскроу ба хөрөнгийн түгжээ](#native-escrow-and-asset-locks) | тоон хөрөнгийн эскроу, хөрөнгийн түгжээ, нэргүй эскроугийн криптографийн коммитментууд | худалдан авагч, хүлээн авагч эсвэл маргааны хуваарилалт |
+| [Нэйтив эскроу ба хөрөнгийн түгжээ](#native-escrow-and-asset-locks) | тоон хөрөнгийн эскроу, хөрөнгийн түгжээ, нөхцөлт эскроу | худалдан авагч, хүлээн авах тал эсвэл маргааны хуваарилалт |
+| [Санхүүгийн зааврууд](#financial-instructions) | тооцооны хэсэг, бонд, репо хэлцэл, хөрөнгийн шилжүүлгийн хяналт | данс |
 | [Атомар нууц тооцоо](#atomic-private-settlement) | маршрут тус бүрийн нууц пулууд, бодлогын сэлгэлт, эцэслэсэн багцууд болон цуцлалтын тэмдэглэгээ | |
 | [ExecuteTrigger](#executetrigger) | триггерүүд | |
 | [Log/Custom/Upgrade](#other-instructions) | логууд, гүйцэтгэгчид зориулсан payload-ууд, гүйцэтгэгчийн шинэчлэлтүүд | |
@@ -55,21 +57,21 @@ ISI-г өөрчилдөг леджерийн объектоор нь мөн ан
 | Домэйн | домэйн тохиргоог баталгаажуулах, домэйнийг бүртгэлээс хасах, домэйны өмчлөл шилжүүлэх, домэйны метадатаг шинэчлэх |
 | Хөрөнгийн тодорхойлолт | тодорхойлолт бүртгэх/бүртгэлээс хасах, өмчлөл шилжүүлэх, метадата шинэчлэх |
 | Хөрөнгө | тоон хэмжээг гаргах/шатаах, тоон хэмжээг шилжүүлэх |
-| Эскроу | протоколын хадгалалтын бүртгэлийг нээх, хүлээн авах, төлбөр илгээснийг тэмдэглэх, чөлөөлөх, цуцлах, маргах, шийдвэрлэх, хэсэгчлэн татах эсвэл хугацаа дуусгах |
+| Эскроу | нэйтив хариуцан хадгалалтын бичлэгийг үүсгэх, хүлээн авах, төлбөр илгээснийг тэмдэглэх, суллах, цуцлах, маргаан үүсгэх, шийдвэрлэх, гэрчлэх, хэсэгчлэн олгох, хугацааг нь дуусгах |
 | NFT | NFTs бүртгэх/бүртгэлээс хасах, өмчлөл шилжүүлэх, метадата шинэчлэх |
 | RWA | лотууд бүртгэх, тоо хэмжээ шилжүүлэх, барих/чөлөөлөх, царцаах/царцаалтыг цуцлах, эргүүлэн авах, нэгтгэх, метадата болон хяналтыг шинэчлэх |
 | Триггер | бүртгэх/бүртгэлээс хасах, триггерийн давталтыг гаргах/шатаах, триггер ажиллуулах, триггерийн метадатаг шинэчлэх |
 | Дэлхий | peer болон үүрэг бүртгэх/бүртгэлээс хасах, параметр тохируулах, гүйцэтгэгчийг шинэчлэх |
 
-## CLI Жишээ {#cli-examples}
+## CLI жишээнүүд {#cli-examples}
 
-Энэ хуудсын жишээнүүдийг upstream Iroha ажлын орчноос анхдагч локал клиент тохиргоотой ажиллуулна гэж үзнэ:
+Энэ хуудасны жишээнүүд `iroha` бинар файл болон [дотоод сүлжээ](/mn/get-started/launch-iroha.md)-ний клиентийн тохиргоог ашиглана:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-Хэрэв та `iroha` бинар файлыг суулгасан бол үүний оронд `iroha --config ./defaults/client.toml` ашиглаарай. Доорх орлуулагчуудыг сүлжээнийхээ утгаар сольж өгнө үү:
+Гүйлгээ илгээдэг команд бүрд `--fee-payer` шаардлагатай. `authority` утга нь гарын үсэг зурж буй данс хураамжийг төлнө гэсэн үг. Доорх орлуулах утгуудыг өөрийн сүлжээний утгаар солино уу:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-Нийтийн Taira testnet-д холбогдохдоо Taira клиент тохиргоог ашиглана. Төлбөртэй жишээг ажиллуулахын өмнө [Taira дээр testnet XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хэсгийн faucet туслахыг `taira_faucet_claim.py` нэрээр хадгалаад faucet-аас testnet XOR авна:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Тестнет санхүүжүүлсэн хөрөнгө харагдсан даруйд бичих гүйлгээнд шаардлагатай гүйлгээний гүйцэтгэх өртгийн хөрөнгийн метадатаг хавсаргана уу:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+Жишээнүүдийг нийтийн Taira туршилтын сүлжээнд ажиллуулахын тулд Taira клиентийн тохиргоог ашиглаж, эхлээд туршилтын XOR авна уу. [Taira дээр туршилтын XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хуудсыг үзнэ үү.
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` бол домэйнууд болон тэдний SNS түрээсүүдийг үүсгэх энгийн анхны гаргах зам юм. Энэ нь яг ямар өгөгдлийн сан, эзэн, түрээсийн хугацааг илэрхийлэх байдлаар холбодог, болон хураамж-үнэ баталгаажуулалтын хамгаалагч, дараа нь шаардлагатай бүх төлөв байдлыг атомын хэмжээнд үүсгэх эсвэл засварлах. Баталгаажсан `POST /v1/aliases/setup/plan` API төгсгөл болон тохирох CLI ажлын урсгалыг ашиглана уу:
+`EnsureAlias` домэйн болон түүний Sora Name Service (SNS) түрээсийг үүсгэнэ. Энэ нь өгөгдлийн орон зай, эзэмшигч, түрээсийн хугацаа, урьдчилсан тооцооллын хамгаалалтыг декларатив байдлаар яг таг тогтоож, дараа нь шаардлагатай бүх төлөвийг атомар байдлаар үүсгэх эсвэл засна. Танилттай `POST /v1/aliases/setup/plan` төгсгөлийн цэг эсвэл түүнд тохирох CLI ажлын урсгалыг ашиглана уу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-Зорилго ба төлөвлөгөө нь нууцгүй боловч хэрэглээний алхам нь тохируулагдсан дансаар энгийн гүйлгээг гарын үсэг зурж, илгээдэг. Төлөвлөгөө нь өөрийн сүлжээ, эрх олгох гол эрхтэн, амьд төлвийн тулгуур, хугацаанд холбогдсон байдаг; өөр сүлжээнд дахин ашиглаж болохгүй.
+Зорилгын тодорхойлолт болон төлөвлөгөөнд нууц утга байхгүй, харин хэрэгжүүлэх алхам нь тохируулсан дансаар ердийн гүйлгээнд гарын үсэг зурж илгээнэ. Төлөвлөгөө нь өөрийн сүлжээ, эрх бүхий данс, одоогийн төлөвийн тулах цэг, эцсийн хугацаатай уягдсан; нэг төлөвлөгөөг өөр сүлжээнд хэзээ ч бүү дахин ашигла.
 
-## (Бүртгүүлэхгүй / Бүртгүүлэх) {#un-register}
+## Бүртгэх, бүртгэлээс хасах {#un-register}
 
-Бүртгүүлэх болон бүртгэлээс гаргах нь блокчейнд шинэ объектод ID өгөхдөө ашигладаг зааврууд юм.
+Бүртгэх болон бүртгэлээс хасах нь блокчейн дээрх шинэ объектод ID өгөхөд ашигладаг заавар юм.
 
-Бүртгэлжүүлэх боломжтой бүх зүйл нь `Registrable` ба `Identifiable` байдаг боловч `Identifiable` бүх зүйл `Registrable` биш юм. Ихэнх зүйлс шууд бүртгэлждэг боловч зарим тохиолдолд блокчэйн дэх төлөөлөл илүү их өгөгдөл агуулдаг. Аюулгүй байдал ба гүйцэтгэлийн шалтгаанаар бид ийм өгөгдлийн бүтэцүүдэд зориулан баригчдыг ашигладаг (жишээ нь `NewAccount`), мөн сүлжээний хамтран ажиллагчийн бүртгэл нь үүрэг эзэмшлийг баталгаажуулах тусгай заавартай байдаг. Ерөнхий дүрмийн дагуу бүртгэгдэх боломжтой бүх зүйлсийг мөн цуцалж болно, гэхдээ энэ нь хатуу чанд дүрэм биш юм.
+Бүртгэж болох бүх зүйл `Registrable` бөгөөд `Identifiable` боловч `Identifiable` бүхэн `Registrable` биш. Ихэнх зүйлийг шууд бүртгэдэг ч зарим тохиолдолд блокчейн дэх дүрслэл нь хамаагүй их өгөгдөлтэй байдаг. Аюулгүй байдал, гүйцэтгэлийн үүднээс ийм өгөгдлийн бүтцэд бүтээгч (жишээ нь `NewAccount`) ашигладаг ба пирийн бүртгэлд эзэмшлийн нотолгооны тусгай заавар бий. Ерөнхийдөө бүртгэж болох бүх зүйлийг бүртгэлээс хасаж болох боловч энэ нь хатуу дүрэм биш.
 
-Та данс, хөрөнгийн тодорхойлолт, NFTs, сүлжээний хамтрагчид, үүрэг, триггерүүдийг бүртгүүлэх боломжтой. Домайн тохиргоо нь `EnsureAlias`-ыг ашигладаг; түүхий `Register::Domain` payload нь зориулсан genesis/bootstrap. сүлжээний хамтрагчийн бүртгэл нь сүлжээний хамтрагчийн түлхүүрийн эзэмшлийн баталгаа агуулсан `RegisterPeerWithPop`-ийг ашигладаг. Байгууллагын нэрэнд тавигдсан хязгаарлалтын талаар мэдэхийн тулд манай [нэрлэх журам](/mn/reference/naming.md)-ийг шалгана уу.
+Данс, хөрөнгийн тодорхойлолт, NFT, пир, үүрэг, триггер бүртгэж болно. Домэйныг тохируулахад `EnsureAlias` ашигладаг; түүхий `Register::Domain` агуулга нь зөвхөн генезис буюу анхны эхлүүлэлтэд зориулагдсан. Пирийн бүртгэл `RegisterPeerWithPop` ашигладаг бөгөөд энэ нь пирийн түлхүүрийн эзэмшлийн нотолгоог агуулна. Объектын нэрэнд тавих хязгаарлалтыг [нэрлэх дүрмээс](/mn/reference/naming.md) үзнэ үү.
 
-RWA их хэмжээг зориулагдсан `RegisterRwa` зааврын дагуу үүсгэдэг. Одоогийн код `UnregisterRwa` зааврыг ил гаргадаггүй; төлөөлөгдсөн хэмжээг устгахад `RedeemRwa` ашигла.
+RWA лотыг тусгай `RegisterRwa` заавраар үүсгэнэ. `UnregisterRwa` заавар байхгүй; төлөөлж буй тоо хэмжээг ашиглалтаас гаргахдаа `RedeemRwa`-г ашиглана уу. Анхдагч гүйцэтгэгч RWA заавраас татгалздаг тул сүлжээ тэдгээрийг хүлээн авдаг гүйцэтгэгч суулгах ёстой. [Бодит ертөнцийн хөрөнгө](/mn/blockchain/rwas.md) хуудсыг үзнэ үү.
 
 ::: info
 
-Тэмдэглэж ав: Та `genesis.json`-д [блокчэйн үүсгэж буй блок](/mn/guide/configure/genesis.md)-ээ хэрхэн тохируулах нь (ялангуяа зөвшөөрлийн токен бүртгэлийг оруулах эсэхэд) хамааран, данс бүртгэх процесст маш их ялгаа гарч болно. Ерөнхийдөө бид үүнийг дараах байдлаар нэгтгэн үзүүлж болно:
-
-- Нийтийн блокчейнд хэн ч данс үүсгэж болох ёстой.
-- Хувийн блокчэйнд дансуудыг бүртгэх онцгой процесс байж болно. Ерөнхий хувийн блокчэйнд, жишээ нь дансуудыг бүртгэх ямар ч онцгой процессгүй блокчэйнд, та өөр нэг дансыг бүртгэхийн тулд данстай байх шаардлагатай.
-
-Бид эдгээр ялгааг [хувийн болон нийтийн блокчэйнүүдийг харьцуулах](/mn/guide/configure/modes.md) хийх үедээ нарийн дэлгэрэнгүй авч хэлэлцдэг.
+Бүртгэлтэй ямар ч данс өөр данс бүртгэж болно. Мөн данс анх удаа хөрөнгө хүлээн авахад Iroha түүнийг үүсгэж чадна. Ингэж үүсгэх эсэх, нэг гүйлгээ хэдэн данс үүсгэж болох, ямар хураамж авахыг сүлжээний данс хүлээн авах бодлого шийднэ. [Данс](/mn/blockchain/accounts.md) хуудсыг үзнэ үү.
 
 :::
 
 ::: info
 
-Сүлжээний түншийг бүртгэх нь одоогоор анхны итгэмжлэгдсэн сүлжээний түншүүдийн багт байгаагүй сүлжээний түншүүдийг сүлжээнд нэмэх цорын ганц арга юм.
+Анхны итгэмжлэгдсэн пирүүдийн бүрэлдэхүүнд байгаагүй пирийг нэмэхийн тулд түүнийг бүртгэнэ үү.
 
 :::
 
-Блокчэйн объект бүртгүүлэхийн тулд тухайн хэлний тусгай гарын авлагыг ашиглана уу:
+Блокчейны объект бүртгэхдээ хэлдээ тохирох гарын авлагыг ашиглана уу:
 
-|Хэл|Заавар|
+| Хэл | Гарын авлага |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| CLI                   |Домэйнуудыг тохируулах, данс болон хөрөнгийг бүртгэхийн тулд [Iroha CLI](/mn/get-started/operate-iroha-via-cli.md) ашиглана уу.|
-| Rust                  | [Rust сургалт](/mn/guide/tutorials/rust.md)-ыг ашиглаарай.|
-| Kotlin/Жава           | [Kotlin/Жава хичээл](/mn/guide/tutorials/kotlin-java.md)-ыг ашиглана уу.|
-| Python                | [Python сургалт](/mn/guide/tutorials/python.md)-ыг ашиглана уу.|
-| JavaScript/TypeScript | [JavaScript/TypeScript хичээл](/mn/guide/tutorials/javascript.md)-ыг ашиглана уу. |
+| CLI | [Iroha CLI](/mn/get-started/operate-iroha-via-cli.md)-аар домэйн тохируулж, данс, хөрөнгө бүртгэнэ үү. |
+| Rust | [Rust хичээлийг](/mn/guide/tutorials/rust.md) ашиглана уу. |
+| Kotlin/Java | [Kotlin/Java хичээлийг](/mn/guide/tutorials/kotlin-java.md) ашиглана уу. |
+| Python | [Python хичээлийг](/mn/guide/tutorials/python.md) ашиглана уу. |
+| JavaScript/TypeScript | [JavaScript/TypeScript хичээлийг](/mn/guide/tutorials/javascript.md) ашиглана уу. |
 
-Ердийн домайн тохиргоог төлөвлөн хэрэглэж, дараа нь домайныг хэрэггүй болсны дараа бүртгэлээс устгана:
+Энгийн домэйны тохиргоог төлөвлөж, хэрэгжүүлээд, хэрэггүй болсон үед домэйныг бүртгэлээс хасах:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-Бүртгүүлэх ба бүртгэлээс хасах дансууд:
+Дансыг бүртгэх ба бүртгэлээс хасах. `BOB`-ыг бүртгэлээс хасахын тулд гарын үсэг зурагчид тухайн дансны `CanUnregisterAccount` хэрэгтэй бөгөөд түүнийг `BOB` олгож болно; [Бүртгэл ба зөвшөөрөл](/mn/blockchain/accounts.md#registration-and-permissions) хэсгийг үзнэ үү:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-Хөрөнгийн тодорхойлолтыг бүртгэх ба бүртгэлээс хасах:
+Хөрөнгийн тодорхойлолтыг бүртгэх ба бүртгэлээс хасах. Домэйнд тодорхойлолтыг зөвхөн тухайн домэйны эзэмшигч бүртгэж чадна:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-Бүртгүүлэх ба бүртгэлээс хасах NFTs. NFT бүртгэл нь агуулга JSON-аа стандарт оролтоос уншина:
+NFT бүртгэх, бүртгэлээс хасах. NFT-ийн бүртгэл агуулгын JSON-ыг стандарт оролтоос уншина:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-Үүрэг бүртгэх болон бүртгэлийг цуцлах:
+Үүрэг бүртгэх, бүртгэлээс хасах:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-Триггерийг бүртгэх ба бүртгэлийг устгах. Триггерийг бүртгэхэд боловсруулсан IVM хоёртын код эсвэл дараалсан зааврын жагсаалт шаардлагатай. Энэ жишээ нь CLI-оор `Log` зааврыг бүтээж, үүнийг триггерийн бүртгэл рүү дамжуулна:
+Триггерийг бүртгэх ба бүртгэлээс хасах. Триггер бүртгэхэд эмхэтгэсэн IVM байткод эсвэл сериалчилсан зааврын жагсаалтын аль нэг нь хэрэгтэй. Энэ жишээ CLI-аар `Log` заавар бүтээж, триггерийн бүртгэл рүү дамжуулна. Триггер цаг тутам, нийт 24 удаа ажиллана:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-Сүлжээний хамтрагчдыг бүртгэх болон бүртгэл устгах. Хэрэв танд аль хэдийн байхгүй бол BLS түлхүүрийг болон PoP-г `kagami`-той үүсгээрэй:
+Пирийг бүртгэх ба бүртгэлээс хасах. Гарын үсэг зурагчид `CanManagePeers` хэрэгтэй бөгөөд түүнийг зөвхөн генезис олгож чадна; үүсгэсэн дотоод сүлжээнд энэ зөвшөөрөл байхгүй. BLS түлхүүр болон PoP байхгүй бол `kagami`-аар үүсгэнэ үү:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## Шинээр үүсгэх/Шатаах {#mint-burn}
+## Шинээр гаргах, эргэлтээс устгах {#mint-burn}
 
-гаргах ба устгах нь тоон хөрөнгүүд болон давталтын тоо хязгаарлагдмал триггерүүдийг хэлж болно. Зарим хөрөнгийг дахин үйлдвэрлэх боломжгүй гэж тунхаглаж болно, үүний утга нь бүртгүүлсний дараа зөвхөн нэг удаа гаргаж болно гэсэн үг юм.
+Шинээр гаргах болон эргэлтээс устгах үйлдэл нь тоон хөрөнгө, мөн давталтын тоо нь хязгаартай триггерт хамаарч болно. Хөрөнгийг хэдэн удаа шинээр гаргаж болохыг хөрөнгийн тодорхойлолт тогтооно: хязгааргүй, нэг удаа, тогтсон тооны удаа, эсвэл огт гаргахгүй.
 
-Хөрөнгийг тодорхой дансанд гаргадаг бөгөөд ихэвчлэн эхэнд хөрөнгийг бүртгүүлсэн дансанд гаргадаг. Хөрөнгийн хэмжээ эерэг утгатай тул та ямар нэг хөрөнгийн `$-1.0`-ыг огт авч чадахгүй эсвэл сөрөг хэмжээг устгаж, гарсан үр дүнг авах боломжгүй.
+Хөрөнгийн тодорхойлолтын эзэмшигч ямар ч дансанд шинээр гаргаж болно, [шинээр гаргах зөвшөөрөл](/mn/reference/permissions.md)-тэй данс ч мөн адил. Үлдэгдлийг эзэмшиж буй данс, тодорхойлолтын эзэмшигч, эсвэл эргэлтээс устгах зөвшөөрөлтэй данс түүнийг устгаж болно. Хөрөнгийн тоо хэмжээ сөрөг байдаггүй тул хөрөнгө хэзээ ч `$-1.0` байж чадахгүй, сөрөг дүн устгаад шинээр гаргалт хийх ч боломжгүй.
 
-Блокчэйн хөрөнгийг гаргахын тулд хэлний тусгай зааврыг ашиглана уу:
+Блокчейн дээр хөрөнгө шинээр гаргахдаа хэлдээ тохирох гарын авлагыг ашиглана уу:
 
 - [CLI](/mn/get-started/operate-iroha-via-cli.md)
 - [Rust](/mn/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 - [Python](/mn/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/mn/guide/tutorials/javascript.md)
 
-Энд хөрөнгийг устгах жишээнүүд байна:
+Хөрөнгийг эргэлтээс устгах жишээнүүд:
 
 - [CLI](/mn/get-started/operate-iroha-via-cli.md)
 - [Rust](/mn/guide/tutorials/rust.md)
 
-тооцооны хөрөнгийг нийтэлж устгах:
+Тоон хөрөнгийг шинээр гаргах, эргэлтээс устгах:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-сарнин болон идэвхжүүлэх давтамжуудыг устгах:
+Триггерийн давталтын тоог нэмэх, хасах:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## Шилжүүлэх {#transfer}
 
-Шилжүүлэг нь дансуудын хооронд эзэмшил эсвэл үнэ цэнийг шилжүүлдэг. Ерөнхий шилжүүлгийн төрөл нь домэйн, хөрөнгийн тодорхойлолт, тоон хөрөнгө, болон NFTs-ийг хамардаг. RWA тоо хэмжээний хөдөлгөөн нь [Бодит Дэлхийн Хөрөнгүүд](/mn/blockchain/rwas.md)-т тайлбарлагдсан тусгай `TransferRwa` болон `ForceTransferRwa` заавруудыг ашигладаг.
+Шилжүүлэг нь эзэмшил эсвэл үнэ цэнийг данс хооронд шилжүүлнэ. Ерөнхий шилжүүлгийн хувилбарууд домэйн, хөрөнгийн тодорхойлолт, тоон хөрөнгө, NFT-ийг хамарна. RWA-ийн хэмжээг шилжүүлэхэд [Бодит ертөнцийн хөрөнгө](/mn/blockchain/rwas.md) хуудсанд тайлбарласан тусгай `TransferRwa` ба `ForceTransferRwa` заавруудыг ашиглана.
 
-Үүнийг хийхийн тулд дансанд [ач холбогдлыг шилжүүлэх зөвшөөрөл](/mn/reference/permissions.md) эрхийг өгөх хэрэгтэй. Хөрөнгийг [CLI](/mn/get-started/operate-iroha-via-cli.md) эсвэл [Rust](/mn/guide/tutorials/rust.md)-той хэрхэн шилжүүлэх жишээг үзнэ үү.
+Данс өөрийн үлдэгдлийг шилжүүлж чадна. Өөр дансны эзэмшиж буй үлдэгдлийг шилжүүлэхэд [шилжүүлэх зөвшөөрөл](/mn/reference/permissions.md) хэрэгтэй. Хөрөнгийг [CLI](/mn/get-started/operate-iroha-via-cli.md) эсвэл [Rust](/mn/guide/tutorials/rust.md)-аар шилжүүлэх жишээг үзнэ үү.
 
-Тоон хөрөнгийг шилжүүлэх:
+Тоон хөрөнгө шилжүүлэх:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-Домэйн, хөрөнгийн тодорхойлолт, болон NFT эзэмшлийг шилжүүлэх:
+Домэйн, хөрөнгийн тодорхойлолт, NFT-ийн эзэмшлийг шилжүүлэх:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
-## Орон нутгийн эскроу ба хөрөнгийн түгжээнүүд {#native-escrow-and-asset-locks}
+## Нэйтив эскроу ба хөрөнгийн түгжээ {#native-escrow-and-asset-locks}
 
-Төрөлхийн эскроу зааврууд тоон хөрөнгийг блокчейн номын протоколын харуулалтаар удирдах хэвээр түгждэг. Эдгээр нь зах зээлийн маягийн санхүүгийн гүйлгээний төлөвлөлт, ерөнхий хөрөнгийн түгжээг, болон нэрээ нууцлагч хамгаалалттай эскроу урсгалыг хэрэглэхэд ашиглагддаг.
+Нэйтив эскроугийн зааврууд тоон хөрөнгийг бүртгэлийн удирддаг протоколын хариуцан хадгалалтад түгжинэ. Тэдгээрийг худалдааны талбарын төрлийн тооцоо, хөрөнгийн ерөнхий түгжээ, нөхцөлт төлбөрт ашигладаг.
 
-Маркетплейсийн эскроу нь `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute`, ба `ResolveEscrowDispute`-ийг ашигладаг. Ерөнхий хөрөнгийн түгжээ нь `OpenAssetLock`, `DrawdownAssetLock`-ийг ашигладаг, `CancelAssetLock` ба `ExpireAssetLock`. Нэргүй даатгал нь зах зээлийн амьдралын мөчлөгийг `OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`, `MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`, `CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute`, ба `ResolveAnonymousEscrowDispute`–тай тусган харуулдаг.
+Худалдааны талбарын эскроу `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute`, `ResolveEscrowDispute`-ийг ашиглана. Хөрөнгийн ерөнхий түгжээ `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock`, `ExpireAssetLock`-ийг ашиглана. Нөхцөлт эскроу `OpenConditionalEscrow`, `AttestEscrowCondition`, `ExpireConditionalEscrow`-ийг ашиглана.
 
-Эдгээр ISIs одоогоор нэгдүгээр зэрэгтэй байхгүй CLI бичигдсэн командуудыг ашиглана уу SDK барилгын ажилчид эсвэл дараалсан зааврын ачаа, харж байна [Уугуул хөрөнгийн эскроу](/mn/blockchain/escrow.md) амьдралын мөчлөгийн дэлгэрэнгүй мэдээлэл, зөвшөөрөл, асуулт, үйл явдлуудын хувьд Rust жишээнүүд.
+CLI-д эдгээр ISI-д зориулсан төрөлжсөн команд байхгүй. SDK-ийн төрөлжсөн бүтээгч эсвэл сериалчилсан зааврын агуулгыг ашиглаж, амьдралын мөчлөгийн дэлгэрэнгүй, зөвшөөрөл, лавлах хүсэлт, үйл явдал, Rust жишээг [Хөрөнгийн нэйтив эскроу](/mn/blockchain/escrow.md) хуудаснаас үзнэ үү.
 
-## Атомик хувийн санхүүгийн гүйлгээний шийдвэрлэлт {#atomic-private-settlement}
+## Санхүүгийн зааврууд {#financial-instructions}
 
-Захиргаанд байдаг атом-приват-нотолгооны зааврын гэр бүл нь ил тод Native AMX-аас тусдаа. `ActivatePrivateSettlementPoolV1` нь нэг замын цар хүрээтэй нууц протоколын өгөгдлийн бүлгийг устгагдсан захиргааны төсөөллөөс ба ганц протокол-стандарт гарал үүсэлтэй криптографийн баталгаа утгаас тогтоодог. `FinalizeAtomicPrivateSettlementV1` нь нэг бүрэн хорооны баталгаажсан багцыг атомын хэмжээнд хэрэгжүүлдэг бол `AbortAtomicPrivateSettlementV1` нь зөвхөн ивээн тэтгэгчээс зөвшөөрөл авсан нийтийн терминал тэмдэглэлийг нийтэд зарладаг.
+Iroha түгээмэл санхүүгийн ажлын урсгалд зориулсан нэйтив заавруудтай:
 
-`RotatePrivateSettlementPoolPolicyV1` нь хувийн нууцын удирдлагад хязгаарлагдана. Энэ нь яг одоогийн удирдлагын криптографийн дижест утгыг шаарддаг, маршрутын, протоколын өгөгдлийн бүлэг, хөрөнгөтэй холбогдсон криптографийн үүрэг амлалтыг хадгалдаг, төлөвийн хил, дахин тоглуулах багцыг, болон эцэслэгдсэн протоколын үр дүнгийн бичлэгүүдийг хадгалдаг, нийгмийн засварыг нэгээр урагшлуулж, шинэ аудиторын түлхүүрийн үеийг ашигладаг. Эргэлт нь оролцсон өндрөөсөө идэвхжиж, нэг зам/сангийн протоколын үр дүнгийн бичлэгтэй тухайн өндрийг хуваалцах боломжгүй. Олон нийтэд үзүүлэх шинэчлэлийн удмын шугам нь эргэлт дахин эхлүүлэхээс өмнөх протоколын үр дүнгийн бүртгэлийг хүчин төгөлдөр, нарийн давтагдах боломжтой байлгадаг; урсгалд байгаа хуучин бодлогын багцууд хаалттайгаар амжилтгүй болдог. Операторууд хадгалагдсан капсулуудын хуучин шифрлэх түлхүүрүүдийг хадгалах эсвэл үүнийг устгахаас өмнө капсулыг дахин боохыг удирдан зохицуулах, турших ёстой.
+- `DvpIsi`, `PvpIsi`, `SettleAtomic` хэд хэдэн үлдэгдлийг нэг алхмаар солилцоно: бүх хэсэг шилжинэ, эсвэл нэг нь ч шилжихгүй.
+- `RepoIsi` болон түүнийг дагалдах зааврууд репо хэлцлийг нээж, шалгаж, хаана.
+- `RegisterBond` болон түүнийг дагалдах зааврууд бонд гаргаж, купон ба эргэн төлөлтийг нь төлнө.
+- `SetAssetTransferAvailability`, `SetAssetTransferControl`, `SetAssetHoldingLimit` нь хөрөнгө гаргагчид дансны шилжүүлгийг түр зогсоох, гарах дүнг нь өдөр, долоо хоног эсвэл сараар хязгаарлах, эсвэл үлдэгдлийг нь хязгаарлах боломж олгоно.
 
-Энэ зам анхдагчаар идэвхгүй бөгөөд үйлдвэрлэлийн шаардлагад нийцэж байгаа биш юм. Тохиргоо, эрхийн үндсэн, аудит, сэргээх, гаргах шаардлагыг үзэхийн тулд [Атомик хувийн Cross-Dataspace санхүүгийн гүйлгээний тохиролцоог ажиллуулах](/mn/get-started/atomic-private-settlement)-ыг үзнэ үү.
+Тус бүрийн амьдралын мөчлөг болон эрх олголтыг [Санхүүгийн хэрэгсэл](/mn/blockchain/financial-instruments.md) хуудаснаас үзнэ үү.
 
-## Өгөх/Цуцлах {#grant-revoke}
+## Атомар нууцлалтай тооцоо {#atomic-private-settlement}
 
-Өглөг ба цуцлах заавруудыг [эрх болон үүрэг](permissions.md) дансанд ашиглана.
+Засаглалын удирддаг атомар нууцлалтай тооцооны заавруудын бүлэг нь ил тод Native AMX-ээс тусдаа. `ActivatePrivateSettlementPoolV1` нь нууц хэсгийг нь хассан засаглалын проекц болон каноник эх коммитментуудаас нэг маршрутад хамаарах нууцлалтай нэг пул байгуулна. `RegisterAtomicPrivateSettlementPrepareV1` нь хороод багцыг эцэслэн батлах санал өгөхөөс өмнө бэлтгэсэн багцын ашигладаг төлөвийг түгжинэ. `FinalizeAtomicPrivateSettlementV1` нь хороодын гэрчилсэн бүрэн нэг багцыг атомар байдлаар хэрэгжүүлдэг бол `AbortAtomicPrivateSettlementV1` нь зөвхөн спонсорын зөвшөөрсөн, төгсгөлийн төлөвийг заах ил тэмдэглэгээг нийтэлнэ.
 
-`Grant` нь хэрэглэгчид нэг зөвшөөрөл эсвэл зөвшөөрлийн багц ("жагсаалт") байнгын байдлаар олгоход ашиглагддаг. Олгогдсон жагсаалууд болон зөвшөөрлүүдийг зөвхөн `Revoke` заавраар устгаж болно. Иймд эдгээр зааврыг болгоомжтой ашиглах хэрэгтэй.
+`RotatePrivateSettlementPoolPolicyV1`-ийг зөвхөн нууцлалын засаглал ашиглаж чадна. Энэ нь засаглалын одоогийн дайжестийг яг таг шаардаж, маршрут, пул, хөрөнгийн холбоосын коммитмент, төлөвийн хил, давтан илгээхээс хамгаалах олонлогууд, эцэслэгдсэн баримтуудыг хэвээр хадгалж, ил хувилбарын дугаарыг нэгээр ахиулж, аудиторын түлхүүрийн илүү шинэ эпох ашиглана. Солилт блокт орсон өндөртөө идэвхжих бөгөөд тэр өндөртөө ижил маршрут/пулын баримттай хамт байж болохгүй. Ил хувилбаруудын удам нь солихоос өмнө эцэслэгдсэн баримтуудыг дахин эхлүүлсний дараа ч хүчинтэй, яг ижлээр дахин боловсруулахад идемпотент хэвээр байлгана. Пул дээр бэлтгэсэн багц бүртгэлтэй байх үед солилтоос татгалзана. Операторууд хадгалсан капсулуудад зориулж хуучин тайлах түлхүүрээ хадгалах, эсвэл тэдгээр түлхүүрийг устгахын өмнө капсулыг дахин боож шифрлэх ажлыг засаглалаар баталж, туршсан байх ёстой.
 
-Дансанд үүрэг олгох ба цуцлах:
+Засаглал өгөгдлийн орон зай бүрд тооцооны пул идэвхжүүлэх хүртэл энэ зам юу ч хийхгүй бөгөөд бодит ашиглалтад зөвшөөрөгдөөгүй. Тохиргоо, эрх, аудит, сэргээлт, хувилбарын шаардлагыг [Өгөгдлийн орон зай хоорондын атомар нууцлалтай тооцоо хийх](/mn/get-started/atomic-private-settlement) хуудаснаас үзнэ үү.
+
+## Олгох, хүчингүй болгох {#grant-revoke}
+
+Олгох ба хүчингүй болгох заавруудыг дансны [зөвшөөрөл ба үүрэгт](permissions.md) ашиглана.
+
+`Grant` нь дансанд ганц зөвшөөрөл, эсвэл бүлэг зөвшөөрөл (“үүрэг”) олгоно. Олгосон эрх нь `Revoke` заавраар хасагдах, эсвэл зөвшөөрөлд нэрлэсэн объект бүртгэлээс хасагдах хүртэл хүчинтэй. Зөвшөөрлийг болгоомжтой олгоно уу.
+
+Дансанд үүрэг олгох, хүчингүй болгох:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-Зөвшөөрлийн токен авах ба цуцлах. Зөвшөөрлийн командууд стандарт орноос зөвшөөрлийн объект уншдаг:
+Зөвшөөрлийн токен олгох, хүчингүй болгох. Зөвшөөрлийн командууд зөвшөөрлийн объектыг стандарт оролтоос уншина:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-Нэг үүрэгт эрх олгох ба цуцлах:
+Үүрэгт зөвшөөрөл олгох, хүчингүй болгох:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-Эдгээр зааврууд объект [мета мэдээлэл](/mn/blockchain/metadata.md)-ийг шинэчилнэ. Мета өгөгдлийн бичлэгийг нэмэх эсвэл солихын тулд `SetKeyValue`-г ашиглаад, нэгийг устгахын тулд `RemoveKeyValue`-ийг ашиглана.
+Эдгээр заавар объектын [метадатаг](/mn/blockchain/metadata.md) шинэчилнэ. Метадатагийн бичлэг оруулах эсвэл солиход `SetKeyValue`-г, устгахад `RemoveKeyValue`-г ашиглана уу.
 
-Метадата `set` командууд стандарт орохоос JSON утгыг уншина:
+Метадатагийн `set` командууд JSON утгыг стандарт оролтоос уншина:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-Ижил загвар нь данс, хөрөнгийн тодорхойлолт, NFTs, RWAs, болон триггерүүдэд ашиглагдана:
+Данс, хөрөнгийн тодорхойлолт, NFT, RWA, триггерт мөн энэ загвар ажиллана:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` идэвхтэй өгөгдлийн загвар ба гүйцэтгэгчээр ил гаргасан сүлжээ даяар параметрүүдийг өөрчилдөг.
+`SetParameter` нь идэвхтэй өгөгдлийн загвар болон гүйцэтгэгчийн нээсэн, гинжний хэмжээнд үйлчлэх параметрүүдийг өөрчилнө.
 
-Стандарт оруулгаар нэг параметр JSON объект дамжуулан параметр тохируул:
+Параметрийг тогтоохдоо нэг параметрийн JSON объектыг стандарт оролтоор дамжуулна уу. Объект нь параметрийн бүлэг болон түүний нэг параметрийг нэрлэнэ. Энэ жишээ блокийг 512 гүйлгээгээр хязгаарлана:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-Энэ зааврыг [триггерүүд](./triggers.md)-ийг гүйцэтгэхэд ашигладаг.
+Энэ зааврыг [триггер](./triggers.md) гүйцэтгэхэд ашиглана.
 
-CLI нь триггерүүдийг бүртгэх болон триггерийн гүйцэтгэлтэй холбоотой үйл явдлуудад шууд захиалах боломжтой. Энэ нь төрөлжсөн `execute trigger` командыг санал болгодоггүй, тиймээс илгээхийн тулд гарын авлага `ExecuteTrigger` заавар, SDK эсвэл гүйцэтгэгч хэрэгслийг ашиглан дараалсан `InstructionBox` үүсгэж, үүссэн JSON массивыг `ledger transaction stdin` дамжуулна:
-
-```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
-
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
-```
-
-## Өөр зааварчилгаа {#other-instructions}
-
-Iroha нь бас програм хангамжийн гүйцэтгэх орчин ба гүйцэтгэгчийн интеграцын доод түвшний заавруудыг ил болгодог:
-
-- `Log`: гүйцэтгэх явцад бүртгэлийн тэмдэглэл үүсгээрэй
-- `CustomInstruction`: гүйцэтгэгч тусгай JSON өгөгдлийг тээвэрлэх
-- `Upgrade`: гүйцэтгэгчийн шинэчлэлтийг идэвхжүүлэх
-
-Ping туслагчтай `Log` зааврыг илгээнэ үү:
+Зөвхөн `ExecuteTrigger` шүүлтүүртэй, дуудлагаар ажилладаг триггерийг ингэж гүйцэтгэж болно. JSON объектыг аргумент болгон дамжуулж болно:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
+
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
-Сериаллагдсан `InstructionBox` хэлбэртэй захиалгат гүйцэтгэгчийн зааврыг илгээнэ үү. Дата хэсгийн бүтэц нь гүйцэтгэгчид онцгой тул нийцсэн SDK эсвэл гүйцэтгэгчийн хэрэгсэл ашиглан зааврыг үүсгээрэй:
+## Бусад заавар {#other-instructions}
+
+Iroha рантайм болон гүйцэтгэгчийн интеграцид зориулсан доод түвшний заавруудыг мөн өгдөг:
+
+- `Log`: гүйцэтгэлийн үеэр логийн бичлэг гаргана
+- `CustomInstruction`: гүйцэтгэгчид тусгайлсан JSON агуулга зөөнө. Анхдагч гүйцэтгэгч зөвхөн өөрийн олон гарын үсгийн агуулгыг хүлээн авна.
+- `Upgrade`: IVM байткод болгон эмхэтгэсэн [гүйцэтгэгч](/mn/blockchain/permissions.md#runtime-validators)-ийг суулгана. Дансанд `CanUpgradeExecutor` хэрэгтэй.
+
+Ping туслах командаар `Log` заавар илгээх:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
+```
+
+Өөрийн суулгасан гүйцэтгэгчид зориулсан захиалгат зааврыг сериалчилсан `InstructionBox` хэлбэрээр илгээнэ үү. Агуулгын бүтэц нь гүйцэтгэгчээс хамаардаг тул зааврыг тохирох SDK эсвэл гүйцэтгэгчийн хэрэгслээр үүсгэнэ үү:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-Компилидсэн IVM байт кодын файлаас гүйцэтгэгчийг шинэчлэх:
+Гүйцэтгэгчийг эмхэтгэсэн IVM байткодын файлаас шинэчлэх:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

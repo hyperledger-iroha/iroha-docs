@@ -22,7 +22,8 @@ tokens are global, such as `CanManagePeers`, and others are scoped to a
 specific ledger object, such as an account, asset, asset definition, domain,
 NFT, role, or trigger.
 
-Here are some examples of parameters used for various permission tokens:
+A token has a `name` and a `payload`. The payload carries the parameters. Here
+are some examples of payloads used for various permission tokens:
 
 - A token that grants permission to modify metadata for a specific account
   carries an `account` field:
@@ -42,15 +43,34 @@ Here are some examples of parameters used for various permission tokens:
   }
   ```
 
-- A global token such as `CanManagePeers` has no fields:
+- A global token such as `CanManagePeers` has no fields, so its payload is
+  `null`:
 
   ```json
-  {}
+  null
   ```
+
+Each token applies only to the exact object it names. A token for one asset
+definition does not cover another definition.
 
 ### Pre-configured Permission Tokens
 
 You can find the list of pre-configured permission tokens in the [Reference](/reference/permissions) chapter.
+
+### Who Can Grant a Permission
+
+You can grant a permission in two cases:
+
+- You own the object the token names. For example, an asset-definition owner can
+  let another account mint that asset, and an account owner can let another
+  account change its metadata.
+- You already hold the same token. Most tokens can be passed on this way.
+
+Some tokens are stricter. A settlement consent, for example, can come only from
+the owner of the balance. The most powerful tokens, such as `CanManagePeers`,
+`CanManageRoles`, and `CanUpgradeExecutor`, can be granted only in the genesis
+block. The [reference](/reference/permissions.md#who-can-grant-a-token) lists
+these exceptions.
 
 ## Permission Groups (Roles)
 
@@ -64,10 +84,21 @@ Roles are useful when several accounts should receive the same permission
 set. Register the role once, grant permissions to the role, and then grant or
 revoke the role for individual accounts.
 
+These rules apply to roles:
+
+| Action | What the signer needs |
+| --- | --- |
+| Register a role | `CanManageRoles`, and the right to grant every permission in the role |
+| Unregister a role | `CanManageRoles` |
+| Grant or revoke a role | The role itself, and the right to grant every permission in it |
+| Add or remove a permission in a role | The role itself, and the right to grant that permission |
+
 ### Register a new role
 
 Let's register a new role that, when granted, will allow another account
-access to the [metadata](/blockchain/metadata.md) in Mouse's account:
+access to the [metadata](/blockchain/metadata.md) in Mouse's account. Mouse
+holds `CanManageRoles` and signs the instruction. The second argument of
+`Role::new` is the first account to receive the role:
 
 ```rust
 let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
@@ -75,7 +106,10 @@ let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
     .add_permission(CanModifyAccountMetadata {
         account: mouse_id.clone(),
     });
-let register_role = Register::role(role);
+client.submit(
+    Register::role(role),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
 
 ### Grant a role
@@ -83,19 +117,22 @@ let register_role = Register::role(role);
 After the role is registered, Mouse can grant it to Alice:
 
 ```rust
-let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+client.submit(
+    Grant::account_role(role_id, alice_id),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
+
+In both samples, `client` is a Rust SDK `Client` configured with Mouse's
+account. The [Rust guide](/guide/tutorials/rust.md) shows how to create one.
 
 ## Permission Validators
 
 Permissions exist so that only accounts with the required permission token
-can perform a protected action. The default executor checks permissions
-during instruction, query, and expression execution.
+can perform a protected action. The default executor checks permissions before
+it runs an instruction or a query.
 
-The default validator surface is grouped by ledger area:
+The default tokens are grouped by ledger area:
 
 - peer management
 - domains and accounts
@@ -113,10 +150,13 @@ Permission checks are enforced by the active executor. The default
 executor provides the built-in permission validators and token definitions,
 and a network can change policy by upgrading the executor it uses.
 
-Validators return a **validation verdict**. A validator can allow an
-operation, deny it with a reason, or skip it if the operation is outside of
-that validator's scope. The selected judge combines those verdicts to
-decide whether the instruction, query, or expression may proceed.
+The executor either allows an operation or denies it with a reason. If one
+instruction in a transaction is denied, the whole transaction is rejected and
+none of its changes apply.
+
+The default executor admits only the instructions it knows. The
+[instruction reference](/reference/instructions.md#availability) shows which
+instructions need a different executor.
 
 ## Supported Queries
 

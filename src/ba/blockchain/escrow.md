@@ -1,34 +1,33 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Протоколға индерелгән актив эскроуы {#native-asset-escrow}
+# Активтар өсөн реестрҙағы эскроу {#native-asset-escrow}
 
-Native escrow — һанлы активтар өсөн ledger идара иткән һаҡлау механизмы. Активтарҙы ҡушымтаға ҡараған иҫәпкә ебәреп, уны һаҡлау өсөн ҡушымта кодына таяныу урынына, escrow ISIs ҡиммәтте детерминистик протокол һаҡлау иҫәбенә күсерә һәм escrow-ҙың йәшәү циклын донъя торошонда теркәй.
+Реестрҙағы эскроу — һан менән күрһәтелгән активтарҙы яуаплы һаҡлау механизмы. Уның менән реестр идара итә. Активтарҙы ҡушымтаға ҡараған аккаунтҡа ебәреп, уны һаҡлауҙы ҡушымта кодына ышанып тапшырыу урынына, эскроу өсөн ISI ҡиммәтте протоколдың детерминистик ысул менән билдәләнгән яуаплы һаҡлау аккаунтына күсерә һәм эскроуҙың йәшәү циклын глобаль торошта теркәй.
 
-Баҙарҙа иҫәп-хисап өсөн урындағы эскровынан файҙаланығыҙ, Атай стилендәге сираттан тыш түләүҙәр буйынса координация, мөһим ваҡиғаларҙың бикләүҙәре һәм һаҡланған эскроу эштәрен ҡулланығыҙ.
+Реестрҙағы эскроуҙы сауҙа майҙансығында иҫәпләшеү, Aitai өлгөһөндә блокчейндан тыш түләүҙәрҙе яраштырыу, аҡсаны билдәле бер этапҡа тиклем бикләү һәм күрһәтелгән аккаунттар шарттарҙың үтәлеүен таныҡлағас башҡарылған түләүҙәр өсөн ҡулланығыҙ. Һәр яҙма реестрҙың асыҡ торошона инә.
 
-## Концепциялар {#concepts}
+## Төшөнсәләр {#concepts}
 
-|Концепция |Тасуирлау |
+| Төшөнсә | Тасуирлама |
 | --- | --- |
-|`EscrowId` |Һайлаусы тарафынан һайланған идентификатор хаш менән уратып алына. Ул үтә күренмәле һәм аноним һаҡсылар араһында үҙенсәлекле булырға тейеш. |
-|`AssetEscrowRecord` |Транспарентлы һанлы активтар иҫәбенә һаҡланыу йәки бикләү. |
-|`AnonymousAssetEscrowRecord` |Һаҡланған депозит иҫәбен юҡҡа сығарыусы документтар, йөкләмәләр һәм раҫлауҙар менән тәьмин ителгән. |
-|Һаҡлыҡ иҫәбе |ID, ID һәм активтар билдәләмәһенән алынған детерминистик протокол иҫәбенә. |
-| Дәлил hash-тары | Дәлил hash-тары invoice, judgment, message, storage manifest йәки башҡа off-chain evidence-ты идентификациялай ала. Evidence payload үҙе escrow record эсендә һаҡланмай. |
+| `EscrowId` | Саҡырыусы һайлаған, хешты үҙ эсенә алған идентификатор. Ул селтәрҙәге бөтә эскроуҙар һәм бикләүҙәр араһында уникаль булырға тейеш. |
+| `AssetEscrowRecord` | Бер эскроу йәки бикләү яҙмаһы. Уның төрө `Marketplace`, `Lock` йәки `Conditional` була. |
+| Яуаплы һаҡлау аккаунты | Селтәр ID-һы, эскроу ID-һы һәм актив билдәләмәһе нигеҙендә детерминистик ысул менән алынған протокол аккаунты. Уның асҡысы бер кемдә лә юҡ. |
+| Дәлил хештары | Дәлил хештары түләү иҫәптәрен, суд ҡарарҙарын, хәбәрҙәрҙе, һаҡлау манифестарын йәки блокчейндан тыш башҡа дәлилдәрҙе билдәләргә мөмкинлек бирә. Дәлилдең файҙалы мәғлүмәттәре үҙҙәре эскроу яҙмаһында һаҡланмай. |
 
-Транспарентлы яҙмаларҙа һатыусы, факультатив һатып алыусы, активтар билдәләмәһе, дөйөм сумма, һаҡ аҫтында тотоу иҫәбенең торошо, ғүмер циклы, тәртибе төрө, ҡалған сумма, ирекле сығарыу хоҡуғы, ирекле ваҡыттың тамамланыуы мөһерҙәре, иҫбатлау хэштәре, ваҡыт мөһәрҙәре һәм ирекле хәл итеү мәғлүмәттәре бар.
+Яҙмаларҙа һатыусы, һатып алыусы (булһа), актив билдәләмәһе, дөйөм сумма, яуаплы һаҡлау аккаунты, йәшәү циклы статусы, эш итеү төрө, ҡалған сумма, аҡсаны азат итергә вәкәләтле аккаунт (булһа), мөҙҙәт тамамланыу ваҡыты (булһа), дәлилдәрҙең хештары, шарттар, ваҡыт тамғалары һәм, булһа, ҡарар тураһында ентекле мәғлүмәт күрһәтелә.
 
-Һаҡ аҫты суммалары позитив һанлы актив күләме булырға тейеш һәм активтар билдәләмәһенең һанлы спецификацияһына тап килергә тейеш. Һаҡ аҫтын йәки бикләү әүҙем булһа, дөйөм активтар күсереүҙәре һаҡлыҡ иҫәбенә сыға алмай; һаҡлыҡтан сығыу юлдары түбәндә һүрәтләнгән һаҡ аҫты ISIs булып тора.
+Эскроу суммаһы һанлы активтың ыңғай миҡдары булырға һәм актив билдәләмәһендәге һан спецификацияһына тап килергә тейеш. Эскроу йәки бикләү әүҙем саҡта яуаплы һаҡлау аккаунтынан ғәҙәти актив күсереү ғәмәлдәре менән аҡса сығарып булмай. Бының өсөн түбәндә тасуирланған эскроу ISI ҡулланыла. Әүҙем эскроуҙа ҡулланылған актив билдәләмәһен теркәүҙән төшөрөп булмай.
 
-## Баҙарҙағы банкротлыҡ {#marketplace-escrow}
+## Сауҙа майҙансығы эскроуы {#marketplace-escrow}
 
-Баҙарҙа һаҡланыу системаһы сылбырҙағы активтарҙы түләү йәки тапшырыу эш аҙымынан ситтә сығарыуҙы координациялай.
+Сауҙа майҙансығындағы эскроу блокчейнда активты азат итеүҙе блокчейндан тыш түләү йәки тауарҙы еткереү барышы менән яраштыра.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-|ISI |Уны кем тапшыра ?|Һөҙөмтә |
+| ISI | Кем ебәрә | Һөҙөмтәһе |
 | --- | --- | --- |
-|`OpenAssetEscrow` |Һатыусы |Протокол һаҡ аҫтында һатыусының һанлы активын бикләй һәм `Open` баҙарҙа рекорд булдыра. |
-|`AcceptAssetEscrow` |Сатып алыусы |Һатып алыусыны теркәп, `Open` менән `Accepted` күсерә. Сатыусы үҙенең депозитын ала алмай. |
-|`MarkEscrowPaymentSent` |Ҡабул ителгән һатып алыусы |`Accepted` -ға күсә `PaymentSent` һатып алыусы селтәрҙән тыш түләү ебәргәндән һуң. |
-|`ReleaseAssetEscrow` |Һатыусы |`PaymentSent` менән `Released` күсерә һәм һатып алыусыға тотош суммаһын тапшыра. |
-|`CancelAssetEscrow` |Һатыусы |`Open` йәки `Accepted`-ны `Cancelled`-гә күсерә һәм һатыусыға түләү билдәләнмәйенсә кире ҡайтара. |
-|`OpenEscrowDispute` |Һатыусы йәки ҡабул ителгән һатып алыусы |`Accepted` йәки `PaymentSent`-ны `Disputed`-ға күсерә һәм иҫбатлау хештарын ҡуша. |
-|`ResolveEscrowDispute` |`CanResolveEscrowDispute` менән иҫәп|`Disputed` менән `Resolved` күсә һәм сумманы һатып алыусы менән һатыусы араһында бүленә. |
+| `OpenAssetEscrow` | Һатыусы | Һатыусының һан менән күрһәтелгән активын протоколдың яуаплы һаҡлау аккаунтында бикләй һәм сауҙа майҙансығында `Open` статуслы яҙма булдыра. |
+| `AcceptAssetEscrow` | Һатып алыусы | Һатып алыусыны теркәй һәм статусты `Open`-дан `Accepted`-ҡа күсерә. Һатыусы үҙ эскроуын үҙе ҡабул итә алмай. |
+| `MarkEscrowPaymentSent` | Тәҡдимде ҡабул иткән һатып алыусы | Һатып алыусы блокчейндан тыш түләүҙе ебәргәс, статусты `Accepted`-тан `PaymentSent`-ҡа күсерә. |
+| `ReleaseAssetEscrow` | Һатыусы | Статусты `PaymentSent`-тан `Released`-ҡа күсерә һәм эскроуҙағы бөтә сумманы һатып алыусыға күсерә. |
+| `CancelAssetEscrow` | Һатыусы | Түләү ебәрелеүе билдәләнгәнсе статусты `Open` йәки `Accepted` торошонан `Cancelled` торошона күсерә һәм һатыусыға аҡсаны кире ҡайтара. |
+| `OpenEscrowDispute` | Һатыусы йәки тәҡдимде ҡабул иткән һатып алыусы | Статусты `Accepted` йәки `PaymentSent` торошонан `Disputed` торошона күсерә һәм дәлил хештарын өҫтәй. |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute` рөхсәте булған аккаунт | Статусты `Disputed` торошонан `Resolved` торошона күсерә һәм сумманы һатып алыусы менән һатыусы араһында бүлә. |
 
-Низағдарҙы хәл итеү күләме кире түгел, ә `buyer_amount + seller_amount` депозит суммаһына тиң булырға тейеш. Һөнәрле этаптар рөхсәт ителә, әммә бөтә бүленеше ябыҡ балансты иҫәпкә алырға тейеш.
+Бәхәсте хәл иткәндә билдәләнгән суммалар тиҫкәре булмаҫҡа, ә `buyer_amount + seller_amount` эскроу суммаһына тигеҙ булырға тейеш. Айырым иҫәпләшеү өлөшө нулгә тигеҙ була ала, әммә бүлгәндә бикләнгән баланс тулыһынса иҫәпкә алынырға тейеш.
 
-### Rust Миҫал {#rust-example}
+### Rust телендә миҫал {#rust-example}
 
-Был миҫал һатыусы һәм һатып алыусы иҫәбтәре бар тип фаразлай, активтың билдәләмәһе һанлы булып теркәлгән, ә һатыусының балансы етерлек.
+Был миҫалда һатыусы һәм һатып алыусы аккаунттары бар, актив билдәләмәһе һанлы тип теркәлгән һәм һатыусының балансында етерлек аҡса бар тип иҫәпләнә. Һәр аккаунт үҙ транзакцияһы өсөн комиссияны үҙе түләй. `submit` транзакция тулыһынса раҫланғас ҡына идара итеүҙе кире ҡайтара.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Дөйөм активтар бикләүҙәре {#generic-asset-locks}
+Һөҙөмтәне уҡыу өсөн [Уҡыу һорауҙары һәм ваҡиғалар](#queries-and-events) бүлеген ҡарағыҙ.
 
-Активтар бикләүҙәре бер үк һаҡланыу яҙмаһы тибын ҡуллана, әммә улар һатып алыусы-һатыусы тәҡдимдәре түгел. Улар тәғәйенләнештәге иҫәп өсөн аҡсаны бикләй һәм аҡсаны алыу өсөн айырым сығарыу органы талап ителә.
+## Активтарҙы дөйөм тәртиптә бикләү {#generic-asset-locks}
 
-|ISI |Уны кем тапшыра ?|Һөҙөмтә |
+Активтарҙы бикләү өсөн дә шул уҡ төрҙәге яуаплы һаҡлау яҙмаһы ҡулланыла, әммә бындай бикләүҙәр һатыусы менән һатып алыусы араһындағы тәҡдимдәр түгел. Аҡса алыусы аккаунт өсөн бикләнә. Кәрәк булһа, уны сығарыу өсөн аҡсаны азат итергә вәкәләтле айырым аккаунт талап ителә.
+
+| ISI | Кем ебәрә | Һөҙөмтәһе |
 | --- | --- | --- |
-|`OpenAssetLock` |Сығанаҡ иҫәбе |Яҡшы сумманы бикләй, тәғәйенләнешен рекордлы һатып алыусы итеп теркәп ҡуя һәм статусын `Locked` тип билдәләй. |
-|`DrawdownAssetLock` |Азат итеү вәкәләте йәки тәғәйенләнеше, әгәр иреккә сығарыу вәкәләттәре билдәләнмәгән |Ҡалған һаҡлыҡтың бер өлөшөн йәки бөтәһен дә билдәләнгән урынға күсерә. |
-|`CancelAssetLock` |Ҡоҙаҡты асыу |Актив бикләүҙе юҡҡа сығара һәм ҡалған сумманы асыусыға ҡайтарып бирә. |
-|`ExpireAssetLock` |Ваҡыт үткәндән һуң ниндәй ҙә булһа транзакция органы |Үткәндә `expires_at_ms` менән бикләнгән сумма юҡҡа сыға һәм ҡалған сумманы асыусыға ҡайтарыла. |
+| `OpenAssetLock` | Аҡса сығанағы булған аккаунт | Нулдән ҙур сумманы бикләй, яҙмала алыусы аккаунтты һатып алыусы итеп теркәй һәм `Locked` статусын ҡуя. |
+| `DrawdownAssetLock` | Аҡсаны азат итергә вәкәләтле аккаунт йәки, ул билдәләнмәһә, алыусы аккаунт | Яуаплы һаҡлауҙа ҡалған сумманы өлөшләтә йәки тулыһынса алыусы аккаунтҡа күсерә. |
+| `CancelAssetLock` | Бикләүҙе булдырған аккаунт | Әүҙем бикләүҙе бөтөрә һәм ҡалған сумманы шул аккаунтҡа кире ҡайтара. |
+| `ExpireAssetLock` | Мөҙҙәт үткәс, транзакцияға ҡул ҡуйырға вәкәләтле теләһә ҡайһы аккаунт | Блок ваҡыты `expires_at_ms` ҡиммәтенә еткәс, бикләүҙе туҡтата һәм ҡалған сумманы бикләүҙе булдырған аккаунтҡа кире ҡайтара. `expires_at_ms` күрһәтелмәһә, бикләүҙең мөҙҙәте үтмәй. |
 
-`DrawdownAssetLock` `Locked` иҫәбен һаҡлай, ә күпмедер сумма тороп ҡала. Ҡалған сумма нулға еткәндә, статус `DrawnDown` булып китә һәм иҫәп ябыла.
+`DrawdownAssetLock` һәм `CancelAssetLock` инструкцияларының икеһендә лә ҡул ҡуйыусы көткән ҡалдыҡ суммаһы күрһәтелә. Башҡа транзакция бикләүҙе алдараҡ үҙгәрткән булһа, суммалар тап килмәй һәм инструкция үтәлмәй. Шуға күрә ҡабатлап ҡарағанда икенсе тапҡыр түләү мөмкин түгел.
+
+Аҡсаның бер өлөшө ҡалғанда `DrawdownAssetLock` яҙманың `Locked` статусын һаҡлай. Ҡалдыҡ нулгә еткәс, статус `DrawnDown` булып үҙгәрә һәм яҙма ябыла.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python әлеге ваҡытта дөйөм йоҙаҡтар өсөн юғары кимәлдәге ярҙамсыларҙы асыҡлай: `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock` һәм `expire_asset_lock`. Баҙарҙа һәм Python ҙан аноним ышанысҡа тотоноу өсөн `InstructionBox` JSON каноникаһын ҡулланып, SDK-тың JSON ҡасып сығыу шлюзы аша үтә. йәки SDK аша тапшырыу, беренсе класлы депозит төҙөүселәрҙе асыҡлау өсөн.
+Мөҙҙәте булған бикләүҙе булдырғанда `Some(expires_at_ms)` тапшырығыҙ. Шул ваҡыттан һуң теләһә ҡайһы аккаунт `ExpireAssetLock::new(lock_id)` ебәрә ала.
 
-## Низағтар {#disputes}
+## Шартлы эскроу {#conditional-escrow}
 
-Баҙарҙа ышаныслы депозит бәхәскә инә ала: `Accepted` йәки `PaymentSent`. Тик теркәлгән һатыусы йәки һатып алыусы ғына бәхәсте асырға мөмкин. `CanResolveEscrowDispute`, йәки туранан-тура хәл итеүсе иҫәбенә бирелгән йәки роль аша мираҫ итеп алынған.
+Шартлы эскроу таныҡлаусылар тип аталған билдәләнгән аккаунттар исемлектәге шарттарҙың үтәлеүен раҫлағансы аҡсаны бикләй. Бер яҡҡа ла аҡсаны ҡулдан азат итергә кәрәкмәй. Шарттарға тап килгән һуңғы таныҡлауҙан һуң бөтә сумма түләү алыусыға күсерелә.
+
+| ISI | Кем ебәрә | Һөҙөмтәһе |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Аҡса сығарылған аккаунт | Нулдән ҙур сумманы бикләй, аҡса алыусыны, шарттарҙы һәм мөҙҙәттең ҡасан тамамланыуын теркәй. Статусы — `Locked`. |
+| `AttestEscrowCondition` | Шартта күрһәтелгән таныҡлаусы | Сираттағы шарт өсөн ҡиммәтте теркәй. Һуңғы шарт үтәлгәс, бөтә сумманы алыусыға күсерә һәм `Released` статусын ҡуя. |
+| `ExpireConditionalEscrow` | Мөҙҙәт үткәс, транзакцияға ҡул ҡуйырға вәкәләтле теләһә ҡайһы аккаунт | Бөтә сумманы эскроуҙы асҡан аккаунтҡа кире ҡайтара һәм `Expired` статусын ҡуя. |
+
+<FlowScene name="conditionalEscrow">
+
+1. Эскроуҙы асыусы аҡсаны яуаплы һаҡлау аккаунтында бикләй. Был аккаунт исеменән бер кем дә ҡул ҡуя алмай.
+2. Һәр таныҡлаусы үҙ сиратында үҙ шартының үтәлеүен раҫлай.
+3. Һуңғы раҫлауҙан һуң бөтә сумма алыусыға түләнә.
+4. Быға тиклем мөҙҙәт үтеп китһә, теләһә кем аҡсаны эскроуҙы асыусыға кире ҡайтарыу ғәмәлен башлай ала.
+
+</FlowScene>
+
+Шарттар ике төрлө була:
+
+- `Oracle` бер таныҡлаусыны, тәртип номерын һәм тикшереү ысулын билдәләй. Тикшереү өсөн йә логик ҡиммәтте, тексты йәки миҡдарҙы сағыштырған `Equals`, йә билдәләнгән сиктән артмаған миҡдарҙы ҡабул иткән `QuantityAtMost` ҡулланыла.
+- `Within` эскроу асылған блоктан башлап иҫәпләнгән ваҡыт арауығын билдәләй. Бер эскроуҙа күп тигәндә бер шундай шарт була ала.
+
+Түбәндәге ҡағиҙәләр ғәмәлдә:
+
+- Бер эскроуҙа уникаль ID менән билдәләнгән 1-ҙән 64-кә тиклем шарт була, уларҙың кәм тигәндә береһе — `Oracle`. Эскроуға 64-кә тиклем дәлил хешы индерергә мөмкин.
+- Тәртип номерҙары 1-ҙән башлана һәм өҙлөкһөҙ дауам итә. Таныҡлаусылар ошо тәртиптә эш итергә тейеш.
+- Ҡиммәте тикшереүҙе үтмәгән таныҡлау кире ҡағыла һәм бер нәмәне лә үҙгәртмәй.
+- Һуңғы мөҙҙәт итеп `expires_at_ms` йәки `Within` арауығының аҙағы алына — ҡайһыһы алдараҡ етһә, шуныһы. Унан һуң таныҡлауҙар кире ҡағыла.
+- Эскроуҙы асҡан аккаунт уны ғәмәлдән сығара ла, үҙгәртә лә алмай.
+
+Был миҫалда тәүҙә келәт тауарҙың килтерелеүен раҫлай, унан инспектор температураның 8 градустан артмауын хәбәр итә:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Шартлы эскроу атомар иҫәпләшеүҙең бер өлөшө лә була ала. [Финанс инструменттары](/ba/blockchain/financial-instruments.md#settlement) бүлеген ҡарағыҙ.
+
+## Контракт идара иткән бикләүҙәр {#contract-controlled-locks}
+
+Смарт-контракт аҡсаны үҙе генә күсерә алырлыҡ итеп бикләй ала. Түләүсе контрактты саҡырыуға ҡул ҡуя, ә контракт шул уҡ транзакцияла бикләүҙе булдыра. Артабан түләүсе лә, алыусы ла туранан-тура бикләнгән аҡсаны ала, бикләүҙе ғәмәлдән сығара йәки мөҙҙәте үтеү сәбәпле туҡтата алмай. Һәр үҙгәреште шул уҡ йәйелдерелгән контракт башҡарырға тейеш.
+
+Kotodama контракттары түбәндәге функцияларҙы ҡуллана:
+
+| Функция | Һөҙөмтәһе |
+| --- | --- |
+| `ledger::asset_lock::open` | Сумманы контракт һайлаған асҡыс буйынса бикләй. |
+| `ledger::asset_lock::drawdown` | Ҡалған сумманы өлөшләтә йәки тулыһынса алыусыға түләй. |
+| `ledger::asset_lock::cancel` | Ҡалған сумманы түләүсегә кире ҡайтара. |
+| `ledger::asset_lock::expire` | `expires_at_ms` ваҡыты үткәс, ҡалған сумманы кире ҡайтара. |
+
+`release_until_ms` контракт түләү башҡара алған иң һуңғы мәлде билдәләй. `cancel_not_before_ms` бикләүҙе ғәмәлдән сығарыу мөмкин булған иң тәүге мәлде билдәләй. Ике ҡиммәт тә бикләү булдырылғанда беркетелә. Аккаунт тейешле ISI инструкцияларын, мәҫәлән, `OpenControlledAssetLockV1` инструкцияһын, контрактты саҡырыуҙан тыш ебәрһә, улар кире ҡағыла.
+
+## Бәхәстәр {#disputes}
+
+Сауҙа майҙансығындағы эскроу буйынса бәхәсте `Accepted` йәки `PaymentSent` торошонда башларға була. Бәхәсте яҙмала күрһәтелгән һатыусы йәки һатып алыусы ғына аса ала. Уны хәл итеү өсөн `CanResolveEscrowDispute` рөхсәте кәрәк. Был рөхсәт бәхәсте хәл итеүсе аккаунтҡа туранан-тура бирелергә йәки роль аша күсергә тейеш.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Аноним Escrow {#anonymous-escrow}
-
-Аноним конфиденциаль депозит шул уҡ баҙарҙа йәшәү циклын ҡуллана, әммә финанслау һәм ябыу активтар хәрәкәте һаҡланған. Һалымдар һәм аҡса алыусылар һаҡланған банкноталар эсендә йөкләмәләр, юҡҡа сығарыу билдәләре һәм иҫбатлау биттәрендә күрһәтелгән.
-
-|Прозрачный ISI |Аноним ISI |
-| --- | --- |
-|`OpenAssetEscrow` |`OpenAnonymousAssetEscrow` |
-|`AcceptAssetEscrow` |`AcceptAnonymousAssetEscrow` |
-|`MarkEscrowPaymentSent` |`MarkAnonymousEscrowPaymentSent` |
-|`ReleaseAssetEscrow` |`ReleaseAnonymousAssetEscrow` |
-|`CancelAssetEscrow` |`CancelAnonymousAssetEscrow` |
-|`OpenEscrowDispute` |`OpenAnonymousEscrowDispute` |
-|`ResolveEscrowDispute` |`ResolveAnonymousEscrowDispute` |
-
-Портфель йәки провер инструменттары иҫбатлау ҡушымтаһын һәм йәмәғәт инештәрен төҙөргә тейеш. асыу бер экспозиция йөкләмәһен булдыра. Азатлыҡ, ғәмәлдән сығарыу һәм аноним бәхәстәрҙе сисеү өсөн бер экспониция йөкләмәһе тотонорға һәм һатып алыусыны, һатыусыны йәки бүленгән сығанаҡ йөкләмәләрен булдырырға кәрәк.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Нигеҙҙә һаҡланған транзакция моделе өсөн [Аноним транзакциялар](/ba/blockchain/anonymous-transactions.md) ҡарағыҙ.
+## SDK аша ҡулланыу {#sdk-usage}
 
-## SDK Ҡулланыу {#sdk-usage}
+Төрлө SDK реестрҙағы эскроуҙың төрлө өлөштәрен үҙ эсенә ала. Rust-та типтары билдәләнгән тулы мәғлүмәттәр моделе бар.
 
-Эскроу ярҙамы төрлөсә асыҡлана SDKs. Rust каноник типланған мәғлүмәттәр моделе бар. Python Хәҙерге ваҡытта активтарҙы бикләүгә ярҙам итеүселәрҙе асыҡлай. JavaScript һәм TypeScript ҡулланыу Kotodama Ҡунаҡсыларҙың саҡырыуҙарына ышаныслылыҡ һала. Kotlin/JVM һәм Swift баҙар өсөн типографик файҙалы йөк төҙөүселәр һәм аноним ышаныс менән тәьмин итеүсе.
-
-|SDK |Был өҫкө йөҙөн ҡулланығыҙ.|Күләмдәре |
+| SDK | Ҡулланыласаҡ интерфейс | Ҡулланыу өлкәһе |
 | --- | --- | --- |
-| [Rust](#rust-sdk) |`iroha::data_model::isi::escrow` |Баҙарҙа депозит, дөйөм йоҙаҡтар, анонимные депозит, һорауҙар һәм ваҡиғалар. |
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock` һәм клиент ярҙамсылары `*_and_wait` |Дөйөм активтар бикләү. Баҙар һәм аноним ышаныслы ярҙамсылары әлегә беренсе класлы Python алымдар түгел. |
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) |`compileKotodamaProgram` от `@iroha/iroha-js/kotodama-compiler` |Kotodama килешеүҙәр эсендә эскроу хостинг саҡырыуҙар. |
-| [Kotlin / JVM](#kotlin-and-jvm) |`InstructionTemplate` кластары менән `org.hyperledger.iroha.sdk.core.model.instructions` |Баҙар майҙаны һәм аноним эскроу ҡулайлаштырылған инструкция шаблондары. |
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` һәм `IrohaSDK.build*Escrow*` ярҙамсылары |Баҙар һәм аноним депозит Norito JSON инструкция йөкләмәләре. |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Эскроуға һәм бикләүгә ҡағылған бөтә инструкциялар, уҡыу һорауҙары һәм ваҡиғалар. |
+| [Python](#python-asset-locks) | `TransactionDraft` методтары һәм клиенттың `*_and_wait` ярҙамсы функциялары | Активтарҙы дөйөм ҡағиҙәләр буйынса бикләү, шартлы эскроу һәм яҙмаларҙы уҡыу һорауҙары. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` функциялары һәм `@iroha/iroha-js/kotodama-compiler` модуленән `compileKotodamaProgram` | Шартлы эскроу, активты бикләүҙе ғәмәлдән сығарыу һәм Kotodama контракттары эсендә эскроу функцияларын саҡырыу. |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` пакетындағы `InstructionTemplate` кластары | Сауҙа майҙансығы өсөн эскроу. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` һәм `IrohaSDK.build*Escrow*` ярҙамсы саралары | Сауҙа майҙансығы өсөн эскроу һәм активты бикләүҙе ғәмәлдән сығарыу. |
 
-Төмәндәге миҫалдар инструкция төҙөүгә йүнәлтелгән. иҫәпкә финанслау, ҡултамғалар менән идара итеү һәм транзакцияларҙы тапшырыу һәр SDK өсөн нормаль ағымды күҙәтә.
+Түбәндәге миҫалдарҙа төп иғтибар инструкция төҙөүгә бүленә. Аккаунтҡа аҡса һалыу, ҡултамғалар менән идара итеү һәм транзакция ебәреү һәр SDK өсөн ғәҙәти тәртиптә башҡарыла.
 
 ### Rust SDK {#rust-sdk}
 
-Rust SDK тулы урындағы яҡтыртыу йәки һорау / ваҡиға ярҙамы кәрәк саҡта ҡулланығыҙ. Юғарыла килтерелгән миҫалдарҙа баҙарҙа сығарыу, дөйөм ябылыу тарҡалыуы, бәхәстәрҙе хәл итеү һәм `iroha::data_model::isi::escrow` менән аноним һаҡлау төҙөлөшө күрһәтелгән.
+Эскроуҙың бөтә мөмкинлектәре йәки уҡыу һорауҙары һәм ваҡиғалар менән эшләү кәрәк булһа, Rust SDK ҡулланығыҙ. Өҫтәге миҫалдарҙа `iroha::data_model::isi::escrow` ярҙамында сауҙа майҙансығында аҡсаны азат итеү, ғәҙәти бикләүҙән аҡса алыу, шарт үтәлгәс аҡсаны азат итеү һәм бәхәсте хәл итеү күрһәтелә.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Яҡшылыҡ ҡағиҙәләре {#python-asset-locks}
+`FindAssetEscrowById` өсөн `CanReadAllLedgerData` рөхсәте кәрәк. Был рөхсәте булмаған һатыусы йәки һатып алыусы үҙ яҙмалары өсөн `FindAssetEscrowsBySeller` йәки `FindAssetEscrowsByBuyer` ҡуллана ала.
 
-Python SDK беренсе класлы ярҙамсыларҙы дөйөм активтарҙы бикләү өсөн асыҡлай. Уларҙы йылъяҙма түләүҙәр, иреккә сығарыу органы ярҙамында түләтеүҙәр, асыусының аннулированиеһы һәм ваҡыты тамамланған аҡсаны ҡайтарыу өсөн файҙаланыу.
+### Python телендә активтарҙы бикләү {#python-asset-locks}
+
+Python SDK активтарҙы ғәҙәти тәртиптә бикләү өсөн махсус ярҙамсы функциялар тәҡдим итә. Уларҙы этаптар буйынса түләү, вәкәләтле аккаунттың бикләнгән аҡсанан түләү башҡарыуы, бикләүҙе булдырған аккаунттың уны ғәмәлдән сығарыуы һәм мөҙҙәт үткәс аҡсаны кире ҡайтарыу өсөн ҡулланығыҙ. Клиент конфигурацияһы селтәрҙе һайлай, ә `fee_payment` комиссияны кем түләүен билдәләй.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Ике яҡлы бикләү өсөн `release_authority` ҡалдырығыҙ; киләсәктең иҫәбенә `drawdown_asset_lock` тапшырырға мөмкин.
+Ике яҡлы бикләү өсөн `release_authority` параметрын күрһәтмәгеҙ. Был осраҡта алыусы аккаунт `drawdown_asset_lock` ебәрә ала. Бикләнгән аҡсаны алғанда `expected_remaining_amount` күрһәтмәһәгеҙ, клиент тәүҙә яҙманы уҡый һәм ундағы ағымдағы ҡиммәтте ҡуллана. `cancel_asset_lock_and_wait` өсөн был аргумент һәр саҡ кәрәк.
 
-### JavaScript һәм TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Шартлы эскроу өсөн `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` һәм `expire_conditional_escrow_and_wait` ҡулланығыҙ. Шарттарҙы `iroha_python.settlement` модулендәге `OracleCondition` һәм `DeadlineCondition` ярҙамында төҙөгөҙ.
 
-JavaScript SDK әлеге ваҡытта туранан-тура урындағы эскроу транзакция төҙөүселәрҙе асыҡламай. Kotodama килешеүҙәрен урынлаштырыусы JavaScript йәки TypeScript ҡушымталары өсөн, Kotodama компиляторы менән экстроу хостинг саҡырыуҙарын төҙөгеҙ.
+### JavaScript һәм TypeScript өсөн Kotodama {#javascript-and-typescript-kotodama}
 
-Протоколға индерелгән эскроу host-саҡырыуҙарына асыҡ инеү күрһәткестәре кәрәк, сөнки компилятор opaque escrow ISIs өсөн тарыраҡ инеү йыйылмаларын сығара алмай. `escrow_*` built-in-дарын саҡырған экспортланған инеү нөктәләрендә wildcard күрһәткестәр ҡулланығыҙ.
+JavaScript SDK шартлы эскроу инструкцияларын туранан-тура төҙөй:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` мөҙҙәт үткәс аҡсаны кире ҡайтарыу инструкцияһын төҙөй, ә `buildCancelAssetLockInstruction` активты ғәҙәти бикләүҙе ғәмәлдән сығара.
+
+Сауҙа майҙансығында эскроу ҡулланыу өсөн `ledger::escrow` саҡырған Kotodama контрактын компиляциялағыҙ:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Низағ өсөн ҡулланыу `escrow_open_dispute(offer, evidence)` һәм `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. Аноним конфискация хостинг саҡырыуҙар ҡабул итә Norito файҙалы йөкләмә байттарын һорап, мәҫәлән: `anonymous_escrow_open_offer(request)`.
+Башҡа функциялар — `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` һәм `resolve_dispute`. [Реестрҙағы эскроу миҫалы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) сауҙа майҙансығындағы бөтә этаптарҙы үҙ эсенә ала.
 
 ### Kotlin һәм JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK үҙенсәлекле эскроу моделдәрен ҡулайлаштырылған инструкция өлгөләре. Һәр өлгө талап ителгән ҡырҙарҙы раҫлай һәм транзакция төҙөүсе ҡулланған каноник аргумент картаһын аса.
+Kotlin/JVM SDK-ла реестрҙағы эскроу махсус инструкция ҡалыптары рәүешендә бирелә. Һәр ҡалып мотлаҡ ҡырҙарҙы тикшерә һәм транзакция конструкторы ҡулланған каноник аргументтар һүҙлеген бирә.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Аноним шаблондар түбәндәгесә була: `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction`, һәм `ResolveAnonymousEscrowDisputeInstruction`. Android Ява саҡырыусылар тап килә ҡулланырға мөмкин `NativeEscrowInstructions.*` Төҙөүселәр Android артефакт.
+Android өсөн Java кодынан Android артефактындағы тейешле `NativeEscrowInstructions.*` конструкторҙарын ҡулланырға мөмкин.
 
 ### Swift һәм iOS {#swift-and-ios}
 
-Ҡоролтай Swift SDK конфиденциаль йөкләмәләр төҙөй Norito JSON файҙалы йөкләмәләр. `NativeEscrowInstructionBuilders` туранан-тура, йәки эквивалент `IrohaSDK.build*Escrow*` ярҙамсы, әгәр һеҙҙең ҡушымтаһы инде бар `IrohaSDK` миҫал.
+Swift SDK эскроу инструкцияларын Norito JSON форматындағы файҙалы мәғлүмәттәр итеп төҙөй. Туранан-тура `NativeEscrowInstructionBuilders` ҡулланығыҙ йәки, ҡушымтағыҙҙа `IrohaSDK` экземпляры бар икән, уға ярашлы `IrohaSDK.build*Escrow*` ярҙамсы функцияһын саҡырығыҙ.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Аноним Swift төҙөүселәр юҡҡа сығарыусы исемлектәр, сығыу йөкләмәләр исемлектәре, иҫбатлау һүҙлеге, һәм факультатив `rootHint` бәхәстәрҙе хәл итеүгә рөхсәт билдәһе `NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock` активты ғәҙәти бикләүҙе ғәмәлдән сығара. Бәхәсте хәл итеүсенең рөхсәт токенын `NativeEscrowPermissions.canResolveEscrowDispute` аша алырға мөмкин.
 
-## Һорауҙар һәм ваҡиғалар {#queries-and-events}
+## Уҡыу һорауҙары һәм ваҡиғалар {#queries-and-events}
 
-Статус биттәренә, яраштырыу эштәренә һәм ярҙам инструменттарына эскроу һорауҙарын ҡулланығыҙ:
+Статус биттәре, мәғлүмәттәрҙе сағыштырып тикшереү эштәре һәм техник ярҙам ҡоралдары өсөн эскроу буйынса уҡыу һорауҙарын ҡулланығыҙ:
 
-|Һорау |Маҡсат |
-| --- | --- |
-|`FindAssetEscrowById` |`EscrowId` менән бер үтә күренмәле депозит йәки йоҙаҡ уҡығыҙ. |
-|`FindAssetEscrows` |Прозрачный депозит һәм бикләү яҙмалары исемлеге. |
-|`FindAssetEscrowsBySeller` |Һатыусы йәки йоҙаҡты асыусы тарафынан асылған яҙмаларҙы исемлеккә килтерегеҙ. |
-|`FindAssetEscrowsByBuyer` |Баҙарҙа һатып алыусы тарафынан ҡабул ителгән депозиттарҙы исемлекләгеҙ йәки маҡсатҡа йүнәлтелгән бурыстарҙы билдәләгеҙ. |
-|`FindAssetEscrowsByStatus` |`AssetEscrowStatus` иҫәбен алыу. |
-|`FindAnonymousAssetEscrowById` |`EscrowId` менән бер аноним депозит уҡығыҙ. |
-|`FindAnonymousAssetEscrows*` |Бөтә иҫәбе, һатыусы, һатып алыусы йәки статусы буйынса аноним депозиттарҙы исемлеккә индер. |
+| Уҡыу һорауы | Маҡсаты | Кем башҡара ала |
+| --- | --- | --- |
+| `FindAssetEscrowById` | `EscrowId` буйынса бер эскроуҙы йәки бикләүҙе уҡыу. | `CanReadAllLedgerData` рөхсәте булған аккаунт |
+| `FindAssetEscrows` | Эскроу һәм бикләү яҙмалары исемлеген алыу. | `CanReadAllLedgerData` рөхсәте булған аккаунт |
+| `FindAssetEscrowsByStatus` | `AssetEscrowStatus` буйынса яҙмалар исемлеген алыу. | `CanReadAllLedgerData` рөхсәте булған аккаунт |
+| `FindAssetEscrowsBySeller` | Һатыусы йәки бикләүҙе булдырған аккаунт асҡан яҙмалар исемлеген алыу. | Шул һатыусы |
+| `FindAssetEscrowsByBuyer` | Һатып алыусы ҡабул иткән сауҙа майҙансығы эскроуҙары йәки алыусыға түләүҙе күҙ уңында тотҡан бикләүҙәр һәм шартлы эскроуҙар исемлеген алыу. | Шул һатып алыусы |
+| `FindAssetEscrowsByAssetDefinitionV1` | Билдәле бер актив билдәләмәһе буйынса активтар һаҡлаған бөтә эскроуҙар исемлеген алыу. | Актив билдәләмәһе эйәһе |
 
-`EscrowEventFilter` транспарентлы урындағы конфискация һәм конфискациялау сараларына яҙылырға мөмкин . ID, һатыусы, һатып алыусы, статусы һәм ваҡиғалар маскаһы. `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, һәм `Resolved`. Аноним конфиденциаль иҫәп-хисаптар аноним конфидениаль һорауҙар аша тикшерелә.
+Тәүге `FindAssetEscrowsByAssetDefinitionV1` уҡыу һорауына тиклем эйәһе ошо актив билдәләмәһе өсөн бер тапҡыр `InitializeAssetEscrowReadScopeV1` ебәрә.
 
-## Оператив иҫкәрмәләр {#operational-notes}
+`EscrowEventFilter` ярҙамында эскроу ID-һы, һатыусы, һатып алыусы, статус һәм ваҡиғалар йыйылмаһы маскаһы буйынса эскроу һәм бикләү ваҡиғаларына яҙылырға мөмкин. Был төркөмгә `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` һәм `Resolved` ваҡиғалары инә. Бикләнгән аҡсанан түләү башҡарғанда `Released` ваҡиғаһы барлыҡҡа килә.
 
-- Оло счеттарҙы, яҙмаларҙы, ҡарарҙарҙы йәки аудиторҙар төркөмдәрен һаҡлағыҙ һәм уларҙы иҫбатлау сифатында беркетегеҙ.
-- Ҡабул итеүҙәрҙә тотороҡло `EscrowId` сығарылышын ҡулланыу, шуға күрә ҡабаттан һынауҙар бер үк тәҡдим өсөн икеләтә гарантиялар булдыра алмаясаҡ.
-- `CanResolveEscrowDispute` бары тик бәхәсле процесты үҙләштереүсе иҫәптәргә йәки ролдәргә генә бирелә.
-- Сылбырҙан тыш түләүҙәр менән тикшереүҙе ғариза сәйәсәте итеп ҡабул итегеҙ. Iroha һаҡланыу һәм йәшәү циклы күсештәрен теркәп бара; ул үҙенән-үҙе фиат йәки тышҡы түләү рельстарын тикшермәй.
+## Эксплуатация буйынса иҫкәрмәләр {#operational-notes}
+
+- Ҙур күләмле түләү иҫәптәрен, чат журналдарын, суд ҡарарҙарын йәки аудит тупланмаларын эскроу яҙмаһынан айырым һаҡлағыҙ һәм дәлил итеп уларҙың хештарын беркетегеҙ.
+- Ҡабатлап ҡарағанда бер үк тәҡдим өсөн бер нисә эскроу барлыҡҡа килмәһен өсөн ҡушымталарҙа `EscrowId` ҡиммәтен һәр саҡ бер үк һөҙөмтә биргән ысул менән иҫәпләгеҙ.
+- `CanResolveEscrowDispute` рөхсәтен бәхәстәрҙе хәл итеү процедураһын алып барған аккаунттарға йәки ролдәргә генә бирегеҙ.
+- Блокчейндан тыш түләүҙәрҙе тикшереү тәртибен ҡушымта сәйәсәтендә билдәләгеҙ. Iroha яуаплы һаҡлауҙы һәм йәшәү циклының бер торошонан икенсеһенә күсеүҙәрҙе теркәй. Фиат валютаһында йәки тышҡы түләү системалары аша башҡарылған түләүҙәрҙе үҙе тикшермәй.

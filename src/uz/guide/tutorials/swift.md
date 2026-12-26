@@ -1,20 +1,24 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Swift va iOS {#swift-and-ios}
 
-Yuqori oqimdagi ish maydoni taqdim etadigan Swift SDK — `IrohaSwift/` ichidagi `IrohaSwift` Swift paketi. Uning paket manifesti uchta kutubxona mahsulotini — `IrohaSwift`, `IrohaSwiftMobileTransports` va `IrohaSwiftTransferUI` — belgilaydi hamda Swift 5.9 vositalari bilan iOS 15+ va macOS 12+ ni nishonga oladi.
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
-Paket natijali `NoritoBridge` ikkilamchi maqsadga bog'liq. Paket rezolyutsiyasi qurishdan oldin `../dist/NoritoBridge.xcframework` ni tasdiqlaydi, natijali ramzlar yuklanmaganida esa tranzaksiya yoki Connect kripto yo'llari ko'prik mavjud bo'lmagan xatolarni tashlaydi..
+Asosiy ish maydoni yetkazadigan Swift SDK — `IrohaSwift/` katalogidagi `IrohaSwift` Swift paketi. Uning paket manifesti uchta kutubxona mahsulotini — `IrohaSwift`, `IrohaSwiftMobileTransports` va `IrohaSwiftTransferUI` — belgilaydi hamda Swift vositalari 5.9 bilan iOS 15+ va macOS 12+ tizimlariga mo‘ljallangan.
 
-## Swift Paket boshqaruvchisi {#swift-package-manager}
+Undan iPhone, iPad yoki Mac ilovasida reyestr holatini o‘qish, tranzaksiyalarni tuzish va imzolash, yakuniylikni kutish, hodisalar oqimini o‘qish hamda hamyonga ulanish uchun foydalaning.
 
-O'rnatilgan ish maydonlariga qarshi rivojlanayotganda, SwiftPM mahalliy `IrohaSwift/` to'plamlar direktoriyasi. `Package.swift` bo ' lmoqda `IrohaSwift`:
+Paket nativ `NoritoBridge` binar yig‘ish maqsadiga bog‘liq. Paketni aniqlash bosqichi yig‘ishdan oldin `NoritoBridge.xcframework` artefaktini tekshiradi. Nativ simvollar yuklanmagan bo‘lsa, tranzaksiya yoki Connect kriptografiyasi yo‘llari ko‘prik mavjud emasligi haqida xato beradi.
+
+## Swift paket menejeri {#swift-package-manager}
+
+Ish maydonining ishchi nusxasi bilan ishlaganda SwiftPM-ga mahalliy `IrohaSwift/` paket katalogini ko‘rsating. `Package.swift` ishlatadigan paket identifikatori — `IrohaSwift`:
 
 ```swift
 dependencies: [
@@ -30,42 +34,75 @@ targets: [
 ]
 ```
 
-Ilova uchun yo'lni o'zgartiring. Joriy `examples/ios/ConnectMinimalApp` yo'lini mavjud bo'lgani kabi nusxa ko'rsatmang; bu manifest `../../IrohaSwift` ni `examples/IrohaSwift` ga aylantiradi.
+Yo‘lni ilovangizga moslang. Paketni repozitoriy ishchi nusxasi ichida saqlang: u `vendor/nearby` va `vendor/boringssl-swiftpm` ichidagi manba paketlaridan foydalanadi.
 
-To'plamni hal qilishdan oldin, ko'prik ish joyining ildizida mavjudligiga ishonch hosil qiling:
+### Nativ ko‘prikni yig‘ish {#build-the-native-bridge}
+
+Sizga to‘liq Xcode, Python 3.12 va Apple yig‘ish maqsadlari o‘rnatilgan Rust 1.99.1 kerak. Avval Rust bog‘liqliklarini yuklab oling, chunki yig‘ish oflayn bajariladi:
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-Bu `dist/NoritoBridge.xcframework` ni hosil qiladi; `IrohaSwift/Package.swift` uni `../dist/NoritoBridge.xcframework` deb ataydi.
+Ikkita `MOBILE_SDK_WALLET_RUNTIME` qiymati ilova qabul qiladigan Kagemusha hamyon fayllarini kim imzolashini belgilaydi: vakolat nomi va uning 64 ta kichik harfli o‘n oltilik belgidan iborat ochiq Ed25519 kaliti.
 
-## CocoaPods {#cocoapods}
+Skript macOS, iOS qurilmalari va iOS simulyatori uchun `NoritoBridge.xcframework` ni yig‘adi. Natija o‘z kompyuteringizda ishlab chiqish uchun mo‘ljallangan. Undan foydalanishdan oldin [Ishchi nusxaga xos Swift integratsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/norito_bridge_release.md#checkout-local-swift-integration) hujjatidagi tekshirish qadamlarini bajaring. O‘sha hujjatda chiqariladigan ilova uchun yig‘ish ham tavsiflangan.
 
-Kod bazasida `IrohaSwift/IrohaSwift.podspec` ham bor. `IrohaSwift` podi Swift 5.9 va iOS 15-ni maqsad qiladi. Podspec Swift manbalarini asosiy repozitoriydan oladi; tranzaksiya kodlash, Ed25519-dan tashqari imzolash va Connect kriptografiyasi uchun native bridge baribir mavjud va bog'langan bo'lishi kerak.
+Xcode yoki `swift build` ishga tushadigan muhitda `MOBILE_SDK_APPLE_ARTIFACT_DIR` ni belgilang. Usiz paket `dist/NoritoBridge.xcframework` ni repozitoriydan qidiradi.
 
-## Tez ishga tushirish {#quickstart}
+## Tezkor boshlash {#quickstart}
+
+Swift SDK imzolangan so‘rovlarni faqat HTTPS orqali yuboradi. U hisobga kirish ma’lumotlarini `http://` manziliga, jumladan `http://127.0.0.1` manziliga biriktirishni rad etadi. Shu sababli misollarda ommaviy Taira sinov tarmog‘i ishlatiladi, u yerda sizga [mablag‘ kiritilgan hisob](/uz/cookbook/connect-to-taira.md) kerak. Mahalliy tarmoqdan foydalanish uchun uning Torii porti oldiga TLS proksi o‘rnating.
+
+### Ulanish {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
+
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
+
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
 let sdk = IrohaSDK(toriiClient: torii)
+```
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+`networkIdLiteral` — tarmoq genezis blokining xeshi. U `hash:` bilan boshlanadi. `networkPrefix` — manzil prefiksi: Taira tarmog‘ida 369, standart holatda 753. `Keypair.generate()` yangi Ed25519 kalitini yaratadi.
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
-    print("balances:", balances)
+### O‘qish {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## Taira Faqat o'qishga harakat qiling {#try-taira-read-only}
+`items` sikl keyingi sahifaga yetganda uni so‘raydi. `page` bitta sahifani o‘qiydi va `items`, `nextCursor` hamda `total` ni qaytaradi. `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(of:)` va `assetHolders(of:)` ham xuddi shunday ishlaydi.
 
-Qurilma yoki simulyator ommaviy Taira oxirgi nuqtasiga yetishi mumkinligini tasdiqlash uchun oddiy HTTP sondasi bilan boshlang:
+## Taira tarmog‘ini faqat o‘qish rejimida sinab ko‘rish {#try-taira-read-only}
+
+Qurilma yoki simulyator ommaviy Taira so‘nggi nuqtasiga yetib bora olishini tasdiqlash uchun oddiy HTTP tekshiruvidan boshlang:
 
 ```swift
 import Foundation
@@ -83,95 +120,183 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-Shunga oʻxshash foydalanish `URLSession` tekshirish uchun `https://taira.sora.org/v1/assets/definitions?limit=5` Oʻzingiz qurayotganingizda . UI va xulq-atvorni yana sinab ko'ring. `IrohaSDK` qo'llab-quvvatlovchilarni faqat dasturiy ta'minot xavfsiz saqlashdan imzolash materialini yuklaganidan va hisobvaraq moliyalashtirilganidan so'ng yuboradi Taira.
+UI va qayta urinish mantig‘ini ishlab chiqayotganda `https://taira.sora.org/v1/assets/definitions?limit=5` uchun ham xuddi shu `URLSession` tekshiruvidan foydalaning. `IrohaSDK` yuborish yordamchilariga faqat ilova imzolovchi kalitlarini himoyalangan ombordan yuklagandan va Taira tarmog‘idagi hisobga mablag‘ kiritilgandan keyin o‘ting.
 
-Transaksiyani tuzish va jo'natish uchun `IrohaSDK` yordamchisidan foydalaning. Ular mahalliy ko'prik qo'llab-quvvatlangan tranzaksiya kodlovchiga murojaat qiladilar:
+## Yuborish va tasdiqlash {#submit-and-confirm}
+
+Tranzaksiyani tuzish va yuborish uchun `IrohaSDK` yordamchilaridan foydalaning. Ular nativ ko‘prikka asoslangan tranzaksiya kodlovchisini chaqiradi:
 
 ```swift
-let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.content.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+Qoralama komissiya imzolovchi hisob to‘lashini bildiradi. `quotedPayload` tranzaksiyani tuzadi, Torii xizmatidan uning aniq komissiyasini so‘raydi va uni qaytgan cheklovlar bilan qayta tuzadi. Keyin siz shu foydali yukni imzolab yuborasiz. Tarmoq hech qachon imzolangan cheklovlardan ortiq undirmaydi. Bu yordamchi funksiyaga Ed25519 kaliti kerak.
+
+`submitAndWait` tranzaksiya `Applied` holatiga o‘tganda qaytadi.
+
+Xavfsiz eng yuqori komissiyani allaqachon bilsangiz, uni so‘rovga undirish cheklovi sifatida joylang va qisqaroq shakldan foydalaning. Unga imzolangan so‘rov kerak emas:
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`, `MintRequest` va `BurnRequest` imzolashdan oldin kanonik hisob identifikatorlarini hamda prefikssiz kanonik Base58 aktiv ta’rifi identifikatorlarini tekshiradi.
+
+## Hodisalar oqimini o‘qish {#stream-events}
+
+::: warning
+`streamEvents(filter:)` `ToriiEventFields` maydonlari bo‘yicha filtrni qabul qiladi. Oqimlar faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Oqimni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest`, va `UnshieldRequest` kanonik hisobni tasdiqlash IDs va kanonik prefikssiz Base58 aktivlari ta'rifi IDs imzolashdan oldin.
+## Xatolarni qayta ishlash {#handle-errors}
 
-## Mahalliy eskrou {#native-escrow}
+| Xato | Ma’nosi |
+| --- | --- |
+| `ToriiClientError.api` | Torii so‘rovni rad etdi. Uning qiymatida `code`, `message` va `details` bor. |
+| `ToriiClientError.invalidQuery` | So‘rov yaroqsiz. SDK uni yubormadi. |
+| `ToriiClientError.dataModelMismatch`, `.transactionSchemaMismatch` | SDK va tugun turli reviziyalardan olingan. |
+| `PipelineStatusError.failure` | Tranzaksiya `Rejected` yoki `Expired` holatida tugadi. |
+| `PipelineStatusError.timeout` | Natija noma’lum. Xeshni tekshiring; yangi tranzaksiya yubormang. |
 
-Swift bozor va anonim eskrov ko'rsatmalarini Norito JSON yordamchilari orqali `NativeEscrowInstructionBuilders` yoki ekvivalent `IrohaSDK.build*Escrow*` yordamchilari sifatida yaratadi. Misollar uchun [Mahalliy aktiv eskrousi](/uz/blockchain/escrow.md#swift-and-ios), anonim dalillar maydonlari va nizolarni hal qilish ruxsatnomasi tokenini ko'ring.
+## O‘rnatilgan eskrou {#native-escrow}
+
+Swift savdo maydonchasi eskrousi va aktiv qulfini bekor qilish ko‘rsatmalarini `NativeEscrowInstructionBuilders` yoki unga teng `IrohaSDK.build*Escrow*` yordamchi funksiyalari orqali Norito JSON foydali yuklari sifatida tuzadi. Unda anonim yoki shartli eskrou uchun tuzuvchilar yo‘q. Misollar va nizoni hal qiluvchining ruxsat tokeni uchun [Aktivlar uchun o‘rnatilgan eskrou](/uz/blockchain/escrow.md#swift-and-ios) sahifasiga qarang.
 
 ## Imzolash {#signing}
 
-`Keypair` - bu Ed25519 qulayligi API. Boshqa algoritmlar uchun `IrohaSDK` ni `defaultSigningAlgorithm` bilan quring va `generateSigningKey()` yoki `signingKey(fromSeed:)` dan foydalaning:
+`Keypair` — Ed25519 uchun qulay API. Boshqa algoritmlar uchun `IrohaSDK` obyektidagi `generateSigningKey()` yoki `signingKey(fromSeed:)` dan foydalaning. `IrohaSDK` ni yaratishda boshqa `defaultSigningAlgorithm` berilmasa, ular ML-DSA-65 kalitini yaratadi:
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-`SigningAlgorithm` enum hozir Ed25519, secp256k1, BLS normal va small variantlari, ML-DSA, GOST R 34.10-2012 parametr to'plamlari hamda SM2-ni o'z ichiga oladi. Ed25519 qulaylik yo'lidan tashqarida native bridge yordami talab qilinadi.
+Kalitni `sdk.buildSignedTransfer(transfer:signingKey:)` ga bering, so‘ngra qaytgan o‘ramni yuboring.
 
-## Ulanish {#connect}
+`SigningAlgorithm` sanoq turida Ed25519, secp256k1, BLS normal va small variantlari, ML-DSA-65, ML-DSA-87, GOST R 34.10-2012 parametrlar to‘plamlari, SM2 hamda SM3 bilan ishlaydigan Aigis-sig2 bor. Qulay Ed25519 yo‘lidan tashqari hamma holatda nativ ko‘prik kerak.
 
-Connect mijozi Swift manbasida, `NoritoBridge` tomonidan qo'llab-quvvatlanadigan kripto va ramka kodeklari bilan amalga oshiriladi:
+## Connect protokoli {#connect-1}
+
+Connect mijozi Swift manba kodida yozilgan, uning kriptografiyasi va kadr kodeklarini `NoritoBridge` ta’minlaydi:
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
+let connect = ConnectClient(request: request)
+let session = try ConnectSession(
+    networkID: networkId,
+    appKeyPair: appKeys,
+    nonce: nonce,
+    relayToken: created.tokenRelay,
+    client: connect
+)
+await connect.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
-let keyPair = try ConnectCrypto.generateKeyPair()
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` ochish va yopish boshqaruvlarini, shifrlangan konvertlarni o‘qishni, yo‘nalish kalitlarini, oqim boshqaruvini, hodisa oqimlarini, balans oqimlarini va diagnostika jurnallarini boshqaradi.
+Ilova kalitlari hisob kalitlari emas, balki shu seans uchun yangi yaratilgan ML-KEM-768 kalitlaridir.
 
-## Joriy qamrov {#current-coverage}
+`ConnectSession` ochish va yopish boshqaruvlari, shifrlangan o‘ramlarni o‘qish, yo‘nalish kalitlari, oqimni boshqarish, hodisa oqimlari, balans oqimlari va diagnostika jurnallari bilan ishlaydi.
 
-Swift manbai hozirda quyidagilarni o'z ichiga oladi:
+## Hozirgi qamrov {#current-coverage}
 
-- `ToriiClient` hisoblar, aktivlar, taxalluslar, kuzatuvchi sahifalari, RWA, shartnomalar, ko‘p imzo, boshqaruv, obunalar, ma’lumotlar mavjudligi, maxfiy aktivlar, tugun va bajarish muhiti holati, sog‘lomlik, ko‘rsatkichlar hamda SSE oqimlari uchun HTTP yordamchilarini taqdim etadi
-- `IrohaSDK` tranzaksiya quruvchilari va transfer, mint, yoqish, shield, shieldsiz o'tkazish, ZK transfer, ZK aktivlarni ro'yxatga olish, metadatalar, identifikator talablari, multisig ro'yxatdan o'tkazish va boshqaruv yo'l-yo'riqlariga ko'maklashuvchilar
-- `PendingTransactionQueue` va `FilePendingTransactionQueue` orqali amalga oshirilayotgan operatsiyalar safida qo'llab-quvvatlash
-- `AccountAddress` va `AccountId` orqali hisob-kitob manzili va I105 yordamchilari
-- Ed25519, secp256k1, ML-DSA, BLS, GOST va SM2 imzolash yuzalari, agar kerak bo'lsa, mahalliy ko'prikni qo'llab-quvvatlash
-- bozor va anonim depozit uchun mahalliy eskrov yo'l-yo'riqlari yordamchi yukni qurishchilar
-- WebSocket, ramka, kripto, seans, navbat, takrorlash va tashxis yordamchilari bilan bog'laning
-- Kagemusha tayyorligi, tiklangan to'ldirish va to'lov, operatsion holat, yozuv, tugunlar to'plami, rasvot va QR oqim modeli
-- SoraFS, ma'lumotlar mavjudligi va tasdiqlovchi ilovalar yordamchilari
+Swift manba kodi hozirda quyidagilarni o‘z ichiga oladi:
 
-## API Misollar {#api-examples}
+- hisoblar, aktivlar, taxalluslar, eksplorer sahifalari, RWA, shartnomalar, ko‘p imzoli hisob, boshqaruv, obunalar, ma’lumotlar mavjudligi, maxfiy aktivlar, tugun va bajarish muhiti holati, sog‘lomlik, metrikalar va SSE oqimlari uchun `ToriiClient` HTTP yordamchilari
+- o‘tkazish, zarb qilish, yo‘q qilish, ZK aktivlarni ro‘yxatdan o‘tkazish, metama’lumotlar, identifikatorlarni biriktirish, ko‘p imzoli hisobni ro‘yxatdan o‘tkazish, shartnomani joylashtirish va boshqaruv ovoz byulletenlari uchun `IrohaSDK` tranzaksiya tuzuvchilari hamda yuborish va holatni so‘rash yordamchi funksiyalari
+- `PendingTransactionQueue` va `FilePendingTransactionQueue` orqali kutilayotgan tranzaksiyalar navbatini qo‘llab-quvvatlash
+- `AccountAddress` va `AccountId` orqali hisob manzili va I105 yordamchilari
+- Ed25519, secp256k1, ML-DSA, BLS, GOST va SM2 imzolash interfeyslari, kerak bo‘lganda nativ ko‘prik yordami bilan
+- savdo maydonchasi eskrousi va aktiv qulfini bekor qilish uchun o‘rnatilgan eskrou ko‘rsatmalarining foydali yuk tuzuvchilari
+- Connect WebSocket, kadr, kriptografiya, seans, navbat, qayta yuborish va diagnostika yordamchilari
+- Kagemusha hamyonining V1 xabarlari, ro‘yxatga olish va iPhone kalit ombori hamda ularni tashiydigan QR, Nearby va NFC transportlari
+- Kaigi qo‘ng‘iroq ko‘rsatmalari va maxfiy qo‘ng‘iroq isbotlari; [Kaigi avtorizatsiyasi](/uz/guide/tutorials/kaigi.md) bo‘limiga qarang
+- SoraFS, ma’lumotlar mavjudligi va isbotni biriktirish yordamchilari
 
-Umumiy amalga oshirish uchun `IrohaSwift/Sources/IrohaSwift` va bir xil manba tekshiruvidan olingan sinovdan o'tgan foydalanish misollari uchun `IrohaSwift/Tests/IrohaSwiftTests` dan foydalaning.
+## API misollari {#api-examples}
 
-## Ma'lumotlar manbai {#source-references}
+Ochiq implementatsiya uchun `IrohaSwift/Sources/IrohaSwift`, xuddi shu manba reviziyasidagi sinovdan o‘tgan foydalanish misollari uchun `IrohaSwift/Tests/IrohaSwiftTests` ga qarang.
+
+## Manba havolalari {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

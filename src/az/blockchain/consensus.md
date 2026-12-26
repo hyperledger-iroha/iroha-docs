@@ -1,98 +1,176 @@
 ---
 translation_locale: az
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 605105cb6d1fafb6ed4d8c7aa89c75a362506675e1da0f2f021cea005792dc27
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Razılaşma {#consensus}
+# Konsensus {#consensus}
 
-Əməliyyatlar Sumeragi onları blokda təklif etməzdən əvvəl növbəyə daxil edilir. Təsdiqləyicilər təklifi müstəqil şəkildə yoxlayır və icra edir, sonra yalnız təkrar edə biləcəkləri vəziyyət dəyişikliklərini imzalayırlar. Bir blok, tələb olunan təsdiqçi kvorumu həmin nəticədə razılaşdıqdan və uyğun yük mövcud olduqdan sonra yekunlaşdırılır.
+Sumeragi tranzaksiyaları blokda təklif etməzdən əvvəl onlar növbəyə daxil olur. Validatorlar təklifi müstəqil yoxlayır və icra edir, sonra yalnız təkrar əldə edə bildikləri vəziyyət keçidini imzalayır. Blok validatorların tələb olunan kvorumu həmin nəticə üzrə razılığa gəldikdən və uyğun məzmun əlçatan olduqdan sonra təsdiqlənir.
 
-Bütün Iroha 3 şəbəkələri imzalanmış RS16 məlumat-əldə etmə texniki manifesləri və parçalarını, həmçinin sertifikatlı bədən bərpasını istifadə edir. Məlumat mövcudluğu konsensus tələbi olub, seçimli yerləşdirmə xüsusiyyəti deyil.
+Bütün Iroha 3 şəbəkələri imzalanmış RS16 məlumat əlçatanlığı manifestlərindən və parçalarından, həmçinin sertifikatlaşdırılmış gövdələrin bərpasından istifadə edir. Məlumat əlçatanlığı yerləşdirmənin istəyə bağlı imkanı deyil, konsensusun tələbidir.
+
+Bu səhifə validatorların blok üzrə necə razılığa gəldiyini, lider və ya blok məzmunu olmadıqda nə etdiklərini və bunu işlək şəbəkədə necə müşahidə etməyi izah edir.
 
 ## Sumeragi {#sumeragi}
 
-Sumeragi Iroha-in Bizans səhv-tövsiyəsinə davamlı konsensus mühərrikidir. O, əməliyyatları növbədən götürür, təsdiqləyici şəbəkə iştirakçılarının eyni mövqedə razılaşmasını təmin edir sıralanmış blok və kifayət qədər təsdiqedici həmin nəticəni təkrarlayıb konsensus yekunlaşdırma sertifikatını imzaladıqdan sonra yalnız həmin bloku yekunlaşdırır.
+Sumeragi Iroha-nın Bizans nasazlıqlarına davamlı konsensus mühərrikidir. O, növbədən tranzaksiyaları götürür, validatorların eyni sıralanmış blok üzrə razılığa gəlməsini təmin edir və həmin bloku yalnız kifayət qədər validatorlar eyni nəticəni təkrar əldə edib təsdiqləmə sertifikatını imzaladıqdan sonra yekunlaşdırır.
 
-### Təklif və razılıq yekunlaşdırma yolu {#proposal-and-commit-path}
+### Blokun təklif edilməsi və təsdiqlənməsi {#proposal-and-commit-path}
 
-Sumeragi blokçeyn lövhəsini bir blok hündürlüyü üzrə irəli aparır. Hər hündürlükdə bir valyidator cari baxış üçün təklifçi kimi çıxış edir. Təklifçi növbədəki uyğun əməliyyatları çıxarır, namizəd blok hazırlayır və təklifi aktiv valyidator dəstinə elan edir.
+Sumeragi reyestri hər dəfə bir blok hündürlüyü irəli aparır. Hər hündürlükdə validatorlardan biri cari raund üçün təklif verən olur. Təklif verən növbədən uyğun tranzaksiyaları götürür, namizəd blok qurur və təklifi aktiv validatorlar dəstinə elan edir.
 
-Hər iki icazəli və Nominated Proof-of-Stake (NPoS) yerləşdirmələrində eyni Sumeragi proqram təminatı işləmə iş prosesi istifadə olunur:
+Təkliflər işin ardınca gəlir. Lider heç vaxt boş blok təklif etmir, ona görə də boş dayanan şəbəkə daxil ediləcək tranzaksiya yaranana qədər eyni hündürlükdə qalır.
 
-1. Bir təsdiqləyici sıradakı əməliyyatlardan bir blok təklif edir.
-2. Təsdiqləyicilər təklifləri eyni dünya vəziyyətinə qarşı əməliyyatları icra etməklə təsdiqləyirlər.
-3. Təsdiqləyicilər mövcud hündürlük və baxış üçün səsləri və konsensus kvorum sertifikatlarını mübadilə edirlər.
-4. Bir dəfə konsensusun yekunlaşdırılması üçün kvorum əldə olunduqda, şəbəkə həmkarları bloku yekunlaşdırır və öz dünya vəziyyətlərini yeniləyir.
+Hər dövrə, yəni bir hündürlüyün bir raundu, komitəni bütün validatorların özlərinin hesabladığı ardıcıllıqla düzür:
 
-Təsdiq edənlər yalnız yerli olaraq reproduksiya edə biləcəkləri məlumatları imzalayırlar. Səsvermədən əvvəl, təsdiq edən yoxlayır ki, təklif gözlənilən zəncire, hündürlüyə və baxışa aiddir; əməliyyat imzaları və limitlər protokol qaydalarına uyğundur; icra yolunun istiqamətləndirilməsi və icraçı təsdiqi deterministdir; və yükün icra olunmasının gözlənilən vəziyyət keçidini yaratdığını. Əgər yerli nəticə fərqlidirsə, təsdiqçi səs vermək əvəzinə təklifi rədd edir.
+| Rol | Kim | Vəzifə |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------- |
+| Lider | Ardıcıllıqda birinci olan | Bloku qurur və bütün digər üzvlərə göndərir |
+| A qrupu | Lider də daxil olmaqla ilk `2f + 1` üzv | Adi halda səs verir |
+| Səs toplayan | A qrupunun sonuncu validatoru | Səsləri toplayır və hər sertifikatı yayımlayır |
+| B qrupu | Qalan `f` üzv | Bloku yoxlayır və saxlayır, A qrupu ləng olduqda səs verir |
 
-Səsvermələr kiçik imzalı konsensus mesajlarıdır. Onlar təklif olunan blok, hündürlük, baxış və təsdiqləyici şəxsiyyətinə istinad edir. Yoxlanılmış imzalar konsensus hazırlığı və yekunlaşdırma sertifikatlarını təşkil edir. Razılaşma yekunlaşdırma sertifikatı, kifayət qədər təstiqçi eyni blok üçün eyni nəticəni müşahidə etdiyini davamlı şəkildə sübut edən sənəddir. Hər bir təstiqçi özünü göndərir Tam komitəyə hazırlıq və yekunlaşdırma mərhələsi səsvermələri; hər hansı bir təsdiqləyici tələb olunan bərabər səsvermələri yığa və nəticədə yaranmış sertifikatı yayımlaya bilər.
+Lider mövqeyi hər hündürlükdə və hər uğursuz raunddan sonra növbəti validatora keçir. Son təsdiqlənmiş bloklarda növbəsi ötürülmüş validatorlar bir müddət, standart olaraq 128 blok ərzində digərlərinin arxasına qoyulur.
+
+<CommitteeBloom controls />
+
+Digərlərinin necə reaksiya verdiyini görmək üçün bir validatoru oflayn edin. Validatorların ən azı `2f + 1` ədədi onlayn olduqca komitə işləməyə davam edir.
+
+Həm icazəli, həm də namizədli steyk sübutu (NPoS) yerləşdirmələrində eyni Sumeragi konveyeri istifadə olunur:
+
+1. Lider təklifi imzalayır və onu imzalanmış məzmun parçaları ilə birlikdə bütün digər üzvlərə göndərir.
+2. Hər üzv məzmunu yenidən qurur, yoxlayır, davamlı yaddaşda saxlayır və tranzaksiyaları eyni qlobal vəziyyət üzərində icra edir.
+3. A qrupunun üzvləri səs toplayana Prepare səsi göndərir. Səsdə blokun heşi və icranın nəticəsi göstərilir.
+4. Səs toplayan üst-üstə düşən `2f + 1` səsi Prepare sertifikatında birləşdirir və onu yayımlayır.
+5. Prepare sertifikatını alan A qrupu üzvləri səs toplayana Commit səsi göndərir.
+6. Səs toplayan üst-üstə düşən `2f + 1` səsi Commit sertifikatında birləşdirir və onu yayımlayır. Blok yekundur.
+7. Hər üzv bloku öz blok yaddaşına yazır, qlobal vəziyyətini yeniləyir və növbəti hündürlüyə başlayır.
+
+Sertifikatlar vaxtında gəlməsə, raund tərk edilməzdən əvvəl validatorların daha çoxu işə qoşulur. Əvvəlcə B qrupu da səs toplayana səs göndərir. Bu kifayət etmirsə, hər üzv öz səslərini bütün komitəyə yayımlayır və istənilən üzv sertifikatı qura bilər.
+
+Validatorlar yalnız lokal olaraq təkrar hesablaya bildikləri məlumatı imzalayır. Səs verməzdən əvvəl onlar yoxlayır ki, təklif gözlənilən zəncirə, hündürlüyə və raunda aiddir; həmin raundun liderindən gəlir; məzmun imzalanmış manifestinə uyğundur; tranzaksiya imzaları və limitlər düzgündür. Təklifdə gözlənilən nəticə göstərilmir. Validatorların hər biri nəticəni özü hesablayır və öz səsinə yazır. Fərqli nəticələrə verilən səslər heç vaxt bir sertifikat yaratmır, ona görə də başqa nəticə hesablayan validatorun yekuna təsiri olmur.
+
+Səslər kiçik, imzalanmış konsensus mesajlarıdır. Onlar şəbəkə nüsxəsini, epoxanı, hündürlüyü, raundu, blokun heşini, icranın nəticəsini və validatoru göstərir. Yoxlanmış imzalar Prepare və Commit kvorum sertifikatlarını əmələ gətirir. Commit sertifikatı kifayət qədər validatorun eyni blok üçün eyni nəticəni müşahidə etdiyinə dair davamlı sübutdur.
+
+Komitənin bütün üzvləri eyni alqoritmlə imzalayır. Iroha konsensus açarları üçün iki alqoritmi dəstəkləyir və seçimi genezis müəyyən edir:
+
+| Alqoritm | `kagami` adı | Sertifikat |
+| ---------------------- | ------------- | -------------------------------------------------------------- |
+| BLS-normal (BLS12-381) | `bls_normal` | İmzalar 96 baytlıq bir dəyərdə birləşdirilir |
+| ML-DSA-65 | `ml-dsa` | Post-kvant; hər imzalayan üçün 3,309 baytlıq bir imza daşıyır |
+
+Hər ikisi üçün sahiblik sübutu, yəni operatorda şəxsi açarın olduğunu sübut edən imza lazımdır. İki alqoritmi qarışdıran komitə rədd edilir. BLS-normal ilə başlamış NPoS şəbəkəsi idarəetmə ilə təsdiqlənən `validator_voting_upgrade_v1` parametri vasitəsilə epoxa sərhədində ML-DSA-65-ə keçə bilər. Bu keçidin geri dönüşü yoxdur.
 
 ### Kvorum və müşahidəçilər {#quorum-and-observers}
 
-İlk buraxılış protokolu yalnız dəqiq `3f + 1` səsvermə komitəsinə icazə verir, 4-dən 31-ə qədər valyidatorlar üçün. Valideyn ölçüləri buna görə 4, 7, 10 və s., 31-ə qədərdir. `n = 3f + 1` üçün Bizans səhv büdcəsi `f` və protokol sonlaşdırma kvorumu `2f + 1`-dür. Blockchain başlanğıc yaradılması və işə salma təsdiqi hər hansı digər komitə geometriyasını rədd edir.
+İlk buraxılışın protokolu yalnız dəqiq `3f + 1` ölçülü, 4-dən 31-ə qədər validatordan ibarət səsvermə komitəsini qəbul edir. Beləliklə, düzgün ölçülər 4, 7, 10 və 31-ə qədər davam edən bu ardıcıllıqdır. `n = 3f + 1` üçün Bizans nasazlıqlarının büdcəsi `f`, təsdiqləmə kvorumu isə `2f + 1` təşkil edir. Steykindən asılı olmayaraq validatorların hər birinin bir bərabər səsi var. Genezisin yaradılması və işə salınma yoxlaması başqa komitə quruluşlarını rədd edir.
 
-Müşahidəçi şəbəkə üzvləri yekunlaşdırılmış blokları sinxronizasiya edə bilər, lakin onlar təklif vermir, səs vermir və konsensusun yekunlaşdırma kvorumuna daxil edilmir. Yerli sorğu qabiliyyəti, indeksləşdirmə, monitorinq tələb edən yerləşdirmələrdə müşahidəçilərdən istifadə edin, və ya səsvermə səlahiyyətinə malik təsdiqləyicilərin sayını artırmadan regional blok təkrarlanması.
+Müşahidəçi qovşaqlar təsdiqlənmiş blokları sinxronlaşdıra bilər, lakin təklif vermir, səs vermir və təsdiqləmə kvorumunda sayılmır. Yerləşdirməyə səs verən validatorların sayını artırmadan lokal sorğu tutumu, indeksləmə, monitorinq və ya blokların regional təkrarlanması lazım olduqda müşahidəçilərdən istifadə edin. Qovşaq konfiqurasiyasında `sumeragi.role = "observer"` təyin edin. Validatorlar standart olaraq ən çoxu 64 müşahidəçi ilə bağlantı saxlayır; limiti artırmaq üçün `sumeragi.max_observers` dəyərini dəyişin.
 
-### Dəyişiklikləri və bərpanı gör {#view-changes-and-recovery}
+### Raund dəyişiklikləri və bərpa {#view-changes-and-recovery}
 
-Bir görünüş Sumeragi-in müəyyən bir təklifçi və zaman planı ilə bir hündürlüyü yekunlaşdırmaq cəhdidir. Əgər təklif, yük, səsvermə və ya konsensus yekunlaşdırma prosesi dayanarsa, konsensus pacemaker hündürlüyü daha sonrakı bir görmək üçün irəli apara bilər. Bir görünüş dəyişməsi yekunlaşdırılmış bloku yenidən yazmır. Bu, təsdiq edənlərin hələ yekunlaşmamış hündürlüyü tamamlamaya çalışmasını dəyişir, belə ki, şəbəkə qovşaqları ziddiyyətli blokları yekunlaşdırmasın deyə, ən yüksək məlum kvorum və ya konsensus yekunlaşdırma sübutunu irəli daşıyır.
+Raund Sumeragi-nin bir hündürlüyü müəyyən təklif verən və vaxt planı ilə yekunlaşdırmaq cəhdidir. Təklif, məzmun, səsvermə və ya təsdiqləmə prosesi ləngiyərsə, ritm idarəçisi (pacemaker) hündürlüyü sonrakı raunda keçirə bilər. Raund dəyişikliyi təsdiqlənmiş bloku yenidən yazmır. O, validatorların hələ təsdiqlənməmiş hündürlüyü necə tamamlamağa çalışdığını dəyişir və qovşaqların ziddiyyətli blokları yekunlaşdırmaması üçün məlum olan ən yüksək kvorum və ya təsdiqləmə dəlilini irəli ötürür.
 
-Yükün bərpası sonluq qərarından ayrıdır. Şəbəkə tərəfdaşı tam blok yükünü almadan əvvəl kirayə və ya konsensus sonluq sertifikatı ala bilər. Bu halda, şəbəkə tərəfdaşı imzalanmış RS16 yükləmə hissələrini və ya sertifikatlı bir bədəni tələb edir, bərpa edilmiş baytları elan edilmiş kriptoqrafik xəşlərlə yoxlayır və yalnız bundan sonra bloku dünya vəziyyətinə və Kura tətbiq edir.
+Validatorlar raund dəyişikliyini imzalanmış Timeout səsləri ilə həyata keçirir. Hər səs validatorun gördüyü ən yüksək Prepare sertifikatını daşıyır. Onlardan `2f + 1` ədədi Timeout sertifikatını əmələ gətirir və bu sertifikat növbəti raundu növbəti liderlə başladır. Timeout sertifikatında Prepare sertifikatı varsa, yeni lider həmin bloku yenidən təklif etməlidir. Əks halda o, yeni blok təklif edə bilər.
 
-### Razılaşma rejimləri {#consensus-modes}
+İlk raundun vaxt aşımı dörd validatorlu komitə üçün 2 saniyə, daha böyük komitələr üçün 3 saniyədir. Hər uğursuz raundda o, yarısı qədər artır və 30 saniyəyə qədər çatır. Bu dəyərləri dəyişmək üçün `sumeragi.view_timeout_base_ms` və `sumeragi.view_timeout_max_ms` parametrlərini təyin edin.
 
-Seçilmiş rejim, doğrulayıcı dəstəsinin necə formalaşdırıldığını və işlədildiyini idarə edir. Bu, imzalanmış blokçeyn başlanğıcında elan edilir. [`consensus_mode`](/az/reference/genesis.md) və hər yüksəklik kontekstinə dondurulmuş. Yerli `[sumeragi]` konfiqurasiya yalnız node rolunu və sonlu blok, sıra, proqram təminatı icra mühiti, yaddaş və açar-siyasət məhdudiyyətlərini seçir; o, rejimi ləğv edə və ya kadenisi blok edə bilməz. Yoxlayıcıların da eyni şeyə ehtiyacı var imzalanmış blokçeyn əsası, topologiya, etibarlı şəbəkə tərəfdaş məlumatları və effektiv Sumeragi parametrlər.
+Məzmunun bərpası yekunluq qərarından ayrıdır. Qovşaq kvorum və ya təsdiqləmə sertifikatını blokun tam məzmununu almazdan əvvəl ala bilər. Bu halda qovşaq imzalanmış RS16 məzmun parçalarını və ya sertifikatlaşdırılmış gövdəni istəyir, bərpa edilmiş baytları elan edilmiş heşlərlə yoxlayır və yalnız bundan sonra bloku qlobal vəziyyətə və Kura-ya tətbiq edir.
 
-|Rejim|Ən uyğun|Təsdiqləyici dəsti|Əməliyyat diqqəti|
-| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-|İcazəli|Şəxsi, konsorsium və operator tərəfindən idarə olunan şəbəkələr|Təsdiqləyicilər yerləşdirmə tərəfindən razılaşdırılmış etibarlı şəbəkə həmkar topologiyasından gəlir|Bütün təsdiqləyiciləri eyni imzalanmış blokçeyn başlanğıcında, etibarlı şəbəkə iştirakçıları, şəbəkə iştirakçı açarları və Sumeragi parametrlərində saxlayın|
-|NPoS|Təsdiqin təyinat və pay siyasətini izlədiyi ictimai və ya Nexus-yönümlü şəbəkələr|Doğrulayıcılar adətən epoxlar ərzində NPoS profili tərəfindən seçilir və BLS açarları ilə yanaşı Sahiblik Sübutları tələb edir|Şəbəkə boyunca pay, zaman nöqtəsi məlumat baxışlarını, imzalanmış epoxu və seçki girişlərini, doğrulayıcı PoPs və dəyişməz blok ritmini qoruyun|
+Validatorların hər biri nəyi imzaladığına dair kiçik təhlükəsizlik qeydi də saxlayır ki, yenidən işə düşmə onu heç vaxt iki ziddiyyətli səsi imzalamağa vadar etməsin. Qeyd blok yaddaşının yanında, `<store directory>-sumeragi-records` qovluğunda saxlanılır.
+
+::: warning Təhlükəsizlik qeydlərini heç vaxt ehtiyat nüsxədən bərpa etməyin
+
+Təhlükəsizlik qeydlərini ehtiyat nüsxələrə daxil etməyin və onları heç vaxt başqa serverə kopyalamayın. Onları ehtiva edən disk imicini bərpa etsəniz, qovşağı bir dəfə `iroha3d --sumeragi-storage-restored` ilə işə salın.
+
+:::
+
+### Konsensus rejimləri {#consensus-modes}
+
+Seçilmiş rejim validatorlar dəstinin necə formalaşdığını və işlədiyini müəyyən edir. O, imzalanmış genezisdə [`consensus_mode`](/az/reference/genesis.md) vasitəsilə elan olunur və hər hündürlüyün kontekstində sabitlənir. Lokal `[sumeragi]` konfiqurasiyası yalnız qovşağın rolunu və blok, növbə, icra mühiti, yaddaş və açar siyasəti üzrə sonlu limitləri seçir; o, rejimi və ya blok ritmini əvəz edə bilməz. Validatorlarda eyni imzalanmış genezis, topologiya, etibarlı qovşaq məlumatı və qüvvədə olan Sumeragi parametrləri olmalıdır.
+
+| Rejim | Ən uyğun olduğu hal | Validatorlar dəsti | Əməliyyat diqqəti |
+| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| İcazəli | Özəl, konsorsium və operatorun idarə etdiyi şəbəkələr | İmzalanmış genezisdə göstərilən validatorlar. Onlar dəyişmir | Bütün validatorlarda eyni imzalanmış genezisi, etibarlı qovşaqları, qovşaq açarlarını və Sumeragi parametrlərini saxlamaq |
+| NPoS | Validasiyanın nominasiya və steyk siyasətinə tabe olduğu ictimai və ya Nexus yönümlü şəbəkələr | Genezis ilk validatorları göstərir. Sonrakı epoxalar onları kifayət qədər öz girovu olan qeydiyyatlı namizədlərdən seçir | Steykin anlıq görüntülərini, imzalanmış epoxa və seçki girişlərini, validatorların sahiblik sübutlarını (PoPs) və dəyişməz blok ritmini bütün şəbəkədə uyğun saxlamaq |
 
 ::: tip İcazəli rejim
 
-Doğrulayıcı siyahısı açıq əməliyyat seçimi olduqda icazəli rejimdən istifadə edin. Bu, öz-özünə yerləşdirilmiş Iroha şəbəkələri üçün adi başlanğıc nöqtəsidir, çünki üzvlük dəyişiklikləri qəsdən idarəetmə və ya administrator əməliyyatlarıdır. Əhəmiyyətli əməliyyat qaydası belədir ki, hər bir təsdiqləyici blokçeyn başlanğıcını, etibarlı şəbəkə həmkarlarını, BLS Sahibliyin Sübutlarını və Sumeragi parametrləri eyni baxışla işlətməlidir. Fərqli topologiyaya malik və ya imzalanmış blokçeyn başlanğıcına sahib olan tək bir şəbəkə şəbəkəsi, şəbəkənin nəticəni yekunlaşdırmasının qarşısını ala bilər.
+Validatorların siyahısı açıq əməliyyat seçimi olduqda icazəli rejimdən istifadə edin. Bu, özünüzün yerləşdirdiyi Iroha şəbəkələri üçün adi başlanğıc nöqtəsidir. Validatorlar imzalanmış genezisin bir hissəsidir, ona görə də başqa validatorlardan istifadə etmək yeni şəbəkə yaratmaq deməkdir. Başqa qovşağı qeydiyyatdan keçirmək ona heç vaxt səs hüququ vermir. Bütün validatorlar eyni imzalanmış genezis və Sumeragi parametrləri ilə işləməlidir. Fərqli genezisi olan validatorun şəbəkəsi başqadır və səsləri sayılmır.
 
 :::
 
 ::: tip NPoS rejimi
 
-NPoS rejimindən istifadə edin, əgər yerləşdirmə profili təsdiqçinin iştirakının naminat və pay vəziyyəti tərəfindən yönləndirilməsini gözləyirsə. İctimai SORA Nexus yerləşdirmələr NPoS istifadə edir və onların yaradılmış profillərinə BLS təsdiqçi şəxsiyyətləri, Sahiblik Sübutları, epoxa parametrləri daxildir, və başlanğıcda tələb olunan Sumeragi NPoS parametrləri. Epoxa dəyişiklikləri müəyyən hündürlüklərdə aktiv valider dəstini əvəz edə bilər, buna görə operatorlar həm konsensus sağlamlığını, həm də növbəti siyahını təmin edən pay və ya nominasiyalar vəziyyətini izləməlidirlər.
+Yerləşdirmə profili validatorların iştirakının nominasiya və steyk vəziyyəti ilə müəyyən olunmasını nəzərdə tutduqda NPoS rejimindən istifadə edin. İctimai SORA Nexus yerləşdirmələri NPoS istifadə edir və onların yaradılmış profillərinə işə salınma zamanı lazım olan validatorların kimlikləri, sahiblik sübutları, epoxa ayarları və Sumeragi NPoS parametrləri daxildir. Epoxa dəyişiklikləri aktiv validatorlar dəstini müəyyən hündürlüklərdə əvəz edə bilər, ona görə də operatorlar həm konsensusun sağlamlığını, həm də növbəti siyahını formalaşdıran steyk və ya nominasiya vəziyyətini izləməlidir.
 
 :::
 
-## Çoxzolaqlı razılıq {#multilane-consensus}
+### Epoxalar və seçkilər {#epochs-and-elections}
 
-Iroha-ın çoxzolaqlı konsensus yolu Nexus icra zolağı və məlumat sahəsi konfiqurasiyası vasitəsilə həyata keçirilir. Hər icra zolağı üçün ayrı bir konsensus nümunəsi başladmır. Sumeragi hələ də bir sifariş edilmiş blok axınını yekunlaşdırır; icra xətləri əməliyyatların necə yönləndirildiyini, cədvəl üzrə planlaşdırıldığını, hesablandığını və həmin axın içində necə saxlanıldığını təsvir edir.
+Epoxa sabit sayda, standart olaraq 3,600 blokdur və bu müddətdə NPoS komitəsi dəyişmir. `E` epoxasının son blokunda şəbəkə `E + 2` epoxası üçün komitəni seçir və bu, seçilmiş validatorlara hazırlaşmaq üçün bütöv bir epoxa verir. Kimin seçilə biləcəyini steyk müəyyən edir. O, validatora daha çox səs vermir.
 
-Proqram təminatının icra mühiti konfiqurasiyası icra zolağı vəziyyətinin üç hissəsini qurur:
+Komitənin hər dəyişikliyini hazırkı validatorlar sertifikatlaşdırır. Seçilmiş validatorların hamısı sərhəddə hazır deyilsə, dəyişiklik ləğv edilir və hazırkı komitə davam edir. Şəbəkə dayanmır.
 
-- `nexus.lane_catalog`: hər biri rəqəmlə `LaneId`, ləqəb, məlumat sahəsi, görünürlük, saxlama profili, sübut sxemi və metadata ilə konfiqurasiya edilmiş icra zolaqları.
-- `nexus.dataspace_catalog`: hər biri rəqəmsal `DataSpaceId` və retranslyasiya komitəsinin ölçüləndirilməsi üçün istifadə olunan səhv-tolerans dəyəri ilə qurulmuş məlumat sahələri.
-- `nexus.routing_policy`: hesablar və ya təlimat yolları ilə uyğunlaşa bilən standart zolaq/veri sahəsi cütü və sıralanmış marşrutlaşdırma qaydaları.
+İki ziddiyyətli mesajı imzalayan validatorun bu hərəkəti onun öz əleyhinə dəlil yaradır. Liderlər belə dəlilləri bloklara daxil edir, hər blokda səkkizə qədər hesabat olur və `iroha ops sumeragi evidence list` onları göstərir. NPoS rejimində reyestr gecikmədən sonra steyk cəriməsi tətbiq edir.
 
-Bir əməliyyat növbəyə daxil olduqda, icra yolu routeri onu `RoutingDecision { lane_id, dataspace_id }` kimi həll edir. Tək yol rejimində bu hər zaman icra yolu `0` və ümumi məlumat sahəsi olur. Nexus rejimində, konfiqurasiya edilmiş yönləndirici dataspace-ə aid qaydaları, maliyyə əməliyyatlarının hesabat yönləndirilməsini, hesab qaydalarını, açıq yönləndirmə qaydalarını və nəhayət, standart marşrutu tətbiq edir. Həll edilmiş icra xətti və məlumat sahəsi öz kataloqlarında mövcud olmalıdır və icra xətti həll edilmiş məlumat sahəsinə bağlanmalıdır; əks halda, əməliyyat növbəyə qoyulmadan rədd edilir.
+[Validatorlar və steykinq](/az/blockchain/staking.md) səhifəsi seçkiləri, mükafatları, cərimələri və zəncirdəki ayarları izah edir. Epoxalar arasında validatorların rotasiyasının real istismar şəbəkələri üçün yararlılığı hələ təsdiqlənməyib.
 
-Növbə bu yönləndirmə qərarını əməliyyatın kriptoqrafik xashı ilə saxlayır ki, sonrakı mərhələlər bunu yenidən təxmin etməsinlər. Təklifin hazırlanması daha sonra icra zolağı metadatasını iki şəkildə istifadə edir:
+## Çoxzolaqlı konsensus {#multilane-consensus}
 
-- O, əməliyyatları icra zolağı üzrə qarışdırır ki, yalnız əməliyyatları əvvəlcədən sıraya qoyulduğu üçün bir icra zolağı bloka hökm etməsin.
-- Bu hər bir yol vahidi əməliyyat icra bloku (TEU) limitlərinə tətbiq olunur. Bir icra yolunun təyin edilmiş tutumunu aşacaq əməliyyatlar təxirə salınır və yenidən növbəyə qoyulur, lakin bir icra yolunun ilk aşırı çəki əməliyyatı qəbul edilə bilər ki, sağ qalma kilidlənməsinin qarşısı alınsın.
+Hər şəbəkədə qlobal zəncirin özünün sıraladığı `0` zolağı var. İdarəetmə ilə təsdiqlənən `sumeragi_lane_policy` zəncir parametri əlavə zolaqları müəyyən etdikdə zəncir onları da işlədə bilər. Hər əlavə zolaq öz komitəsi, hündürlükləri və sertifikatları olan ayrıca Sumeragi nüsxəsidir.
 
-Namizəd hazırlanması zamanı, Sumeragi təklif olunan yükü icra zolağı və məlumat sahəsi üzrə toplayır və zolaq-yerli məlumat-mövcudluğu kimliklərini çıxarır. Qeyd olunan cəmlərə əməliyyat sayı, hissələr, yük baytları və TEU daxildir. Protokolun yekunlaşmasından sonra, həmin ümumilər icra zolağı və məlumat məkanı kriptoqrafik öhdəlik dəyəri vaxt nöqtəsi məlumat baxışlarına çevrilir və təsdiqlənmiş Sumeragi diaqnostikaları vasitəsilə göstərilir. Əgər blok icra xətti maliyyə əməliyyatlarının həll protokolu nəticə qeydlərini ehtiva edirsə, blok emalı həmçinin icra xətti maliyyə əməliyyatlarının həllinin kriptoqrafik öhdəlik dəyərlərini və ötürməni yaradır blok başlığını, konsensus yekunlaşdırma sertifikatını, bağlayıcı dəyərin məlumat-mövcudluğu kriptoqrafik xəşini, maliyyə əməliyyatlarının həll edilməsi sübutunu və icra zolağı yük ölçüsünü birləşdirən məlumat konteynerləri.
+Zolaq tranzaksiya toplularını sertifikatlaşdırır. O, heç vaxt qlobal vəziyyəti dəyişmir. Qlobal zəncir öz blokunda növbəti sertifikatlaşdırılmış zolaq bloklarını göstərir, sonra isə bütün qlobal validatorlar onların tranzaksiyalarını eyni ardıcıllıqla bir-bir icra edir. Zolaqdakı tranzaksiyanı yekun edən qlobal Commit sertifikatıdır.
 
-## Məlumatın mövcudluğu və yükün bərpası {#data-availability-and-payload-recovery}
+Beləliklə, zolaqlar tranzaksiyaları qəbul etmək, yaymaq və sertifikatlaşdırmaq üçün tutum əlavə edir. Onlar icra tutumu əlavə etmir: hər şeyi yenə qlobal zəncir icra edir.
 
-Sumeragi v2 imzalanmış RS16 `PayloadManifest` və `PayloadChunk` mesajları vasitəsilə qlobal yük mövcudluğunu təmin edir. Lider imzalanmış texniki manifesti tam komitəyə göndərir və ilkin olaraq deterministik hissələri Set A-ya paylayır. Təsdiqləyici yalnız tək protokol-standart bədəni bərpa etdikdən, texniki manifesti və hissə kriptoqrafik xəşləri təsdiqlədikdən, bədəni davamlı şəkildə saxladıqdan sonra Səs-verməyə hazırlana bilər. və deterministik təsdiqləməni tamamlamaq. Əgər sürətli yol dayanarsa, bərpa çatdırılmanı Set B-yə genişləndirir. Sertifikatlaşdırılmış bədən bərpası və blok sinxronizasiyası, şəbəkə tərəfi bədəni almadan əvvəl nəticəni öyrəndikdə məhdud bərpa yolunu təmin edir.
+[Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi tranzaksiyaların zolağa necə çatdığını, qlobal zəncirin zolaq bloklarını necə birləşdirdiyini, zolaqların nə vaxt açılıb bağlandığını və öz zəncirləri olan məlumat məkanlarının icranı necə miqyaslandırdığını izah edir.
 
-Çoxzolaqlı icra əlavə olaraq hər icra zolağı subyektinə görə deterministik yük-sahibliyi kriptoqrafik xəş və zolaq-yerli RBC instansiya kriptoqrafik xəş yaradır. Bu şəxsiyyətlər icra xətti təkliflərini və sertifikatları qlobal konteyner əməliyyatına bağlayır; onlar ayrıca bir qlobal konsensus sessiyası deyillər. Bir blok hələ də yalnız şəbəkə iştirakçısının etibarlı konsensus yekunlaşdırma sertifikatına və uyğun yükün yerli olaraq mövcud olduğu zaman yekunlaşır.
+## Məlumat əlçatanlığı və məzmunun bərpası {#data-availability-and-payload-recovery}
 
-Müstəqil RBC API son nöqtəsi yerinə autentifikasiya olunmuş operator səthlərindən istifadə edin:
+Validatorlar səs verməzdən əvvəl blokun məzmununa malik olmalıdır. Lider məzmunu sətirlərə bölür və itkiyə davamlı Reed-Solomon kodu olan RS16 ilə paritet sətirləri əlavə edir: sətirlərin kifayət qədər böyük istənilən alt çoxluğu məzmunu yenidən qurmağa bəs edir.
 
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi status` səlahiyyətli hündürlüyü, baxışı, mərhələni, sertifikatları və canlılıq vəziyyətini bildirir.
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi diagnostics` qeyri-avtoritativ növbə, proqram təminatı emal iş axını, NPoS, icra zolağı və verilənlər məkanı diaqnostikalarını, o cümlədən icra zolağı yükü mülkiyyətini hesabat edir.
-- Prometheus siqnalları kimi `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total` və `sumeragi_da_gate_satisfied_total` itkin-bədən bərpasını, məlumat-mövcudluq qapılarını və mesajın işlənməsini ayırır; bax [Performans və göstəricilər](/az/guide/advanced/metrics.md).
+Tövsiyə olunan quruluş dörd məlumat sətri və iki paritet sətrindən ibarət qruplarda 256 KiB ölçülü sətirlərdən istifadə edir. Qrupun istənilən dörd sətri onu bərpa edir, ona görə də iki sətrin itməsi heç nəyə təsir etmir. Məzmun 16 MiB-ə qədər ola bilər.
 
-Kura yaddaş yerləşimi üçün törədilmiş icra yolu konfiqurasiyasından istifadə edir. Hər icra yolu `blocks/lane_000_core` və `merge_ledger/lane_000_core_merge.log` kimi deterministik yaddaş adları alır; icra yolu həyat dövründəki dəyişikliklər, qlobal blok ardıcıllığını dəyişdirmədən, həmin seqmentləri təmin edə, ləğv edə və ya təkrar adlandıra bilər.
+<ShardRecovery />
+
+Lider `PayloadManifest` strukturunu və hər `PayloadChunk` parçasını imzalayır və onları bütün digər üzvlərə göndərir: əvvəlcə məlumat sətirlərini, sonra paritet sətirlərini. Validatorlar Prepare səsini yalnız kanonik gövdəni yenidən qurduqdan, manifesti və parça heşlərini yoxladıqdan, gövdəni davamlı yaddaşda saxladıqdan və deterministik yoxlamanı tamamladıqdan sonra verə bilər. Hələ sətirləri çatmayan üzv onları digər üzvlərdən istəyir.
+
+Sertifikat kvorumun razılığa gəldiyini sübut edir. O, blokun məzmununu daşımır. Gövdəni almazdan əvvəl yekunluqdan xəbər tutan qovşaq, məsələn, oflayn olmuş qovşaq, sertifikatları və imzalanmış sətirləri yükləyir, yoxlayır və blokları hündürlük ardıcıllığı ilə tətbiq edir.
+
+## Konsensusun monitorinqi {#monitor-consensus}
+
+Bir qovşaqdan konsensusu necə gördüyünü soruşun. Bu əmrlər operator marşrutlarını oxuyur, ona görə də onlara qovşağın qəbul etdiyi operator açarı lazımdır:
+
+| Əmr | Nəyi göstərir |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `iroha ops sumeragi status` | Hündürlük, raund, mərhələ, lider, səs toplayan, təsdiqlənmiş və tətbiq edilmiş hündürlüklər, həmçinin qovşağın niyə imzalamadığı |
+| `iroha ops sumeragi lanes` | Hər əlavə zolağın zəncirdəki qeydi və zolağın öz nüsxəsinin vəziyyəti |
+| `iroha ops sumeragi diagnostics` | Nasazlıqların araşdırılması üçün növbə, konveyer və NPoS təfərrüatları; bu dəyərlər yekunluğun sübutu deyil |
+| `iroha ops sumeragi params` | Zəncirdəki Sumeragi parametrləri; qovşaq `developer` və ya `full` telemetriya profilindən istifadə etməlidir |
+| `iroha ops sumeragi evidence list` | Ziddiyyətli imzalar haqqında qeydə alınmış hesabatlar |
+
+```bash
+iroha --config ./client.toml \
+  --operator-private-key-file /absolute/path/operator.key \
+  --output-format text ops sumeragi status
+```
+
+Statusdakı `halted` qovşağın təhlükəsizliyi qorumaq üçün dayandığını bildirir: məsələn, təhlükəsizlik qeydi zədələnib və ya hesabladığı nəticə sertifikatlaşdırılmış nəticədən fərqlənir. Dayanmış qovşağa operator müdaxilə etməlidir.
+
+Prometheus eyni vəziyyəti zaman üzrə göstərir. Növbə istisna olmaqla, hər sıranın `lane` etiketi var: qlobal zəncir üçün `global`, digərləri üçün zolağın nömrəsi.
+
+| Metrika | Nəyi görmək üçündür |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `sumeragi_committed_height`, `sumeragi_applied_height` | İrəliləyiş və tətbiqin yekunluqdan nə qədər geri qaldığı |
+| `sumeragi_round_view`, `sumeragi_view_changes_total` | Nasaz liderlər və ya bağlantılar |
+| `sumeragi_round_stage` | B qrupunun və ya bütün komitənin kömək etməli olduğu dövrələr |
+| `sumeragi_commit_latency_ms`, `sumeragi_apply_latency_ms` | Yekunluğa qədər keçən vaxt və vəziyyətin yenilənmə vaxtı |
+| `sumeragi_fetch_requests_total` | Çatışmayan blokların (`kind="sync"`) və ya gövdələrin (`kind="body"`) sorğuları |
+| `sumeragi_tx_queue_depth`, `sumeragi_tx_queue_saturated` | Blokların boşalda bildiyindən daha sürətlə dolan növbə |
+| `sumeragi_halted` | Dayanmış qovşaq və `reason` səbəbi |
+
+Metrikaların toplanması və oxunması üçün [Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md) səhifəsinə baxın.

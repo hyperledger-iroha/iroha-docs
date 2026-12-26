@@ -158,6 +158,70 @@ generation, especially when Markdown protection requires many fragment
 requests. Use bounded concurrency, retain the prior tree when a run fails, and
 manually review every generated Dzongkha unit.
 
+## Reuse existing translations
+
+After an English update, most paragraphs of a page are often unchanged. Pass a
+Git revision in which the translations matched their English pages:
+
+```bash
+pnpm translate --provider=bing --locale=fr --reuse-from=HEAD
+```
+
+The generator then keeps every translated paragraph whose English text is the
+same as in that revision and sends only the other paragraphs to the provider. A
+new source pin in `provenance/iroha.json` does not count as a change: links are
+moved to the new commit. Tables are reused row by row.
+
+## Translations written by a language model
+
+The `translation_engine` field in the front matter says what wrote a page:
+
+| Value                                 | Written by                                                          |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `claude-opus-5-6`                     | Claude Opus 5.6                                                     |
+| `gpt-6.3-astra`                       | Codex, for Dzongkha, Burmese, Bashkir and Amharic                   |
+| `bing-translator-llm`, `nllb-200-ct2` | One of the providers above                                          |
+| `<older value>+<newer value>`         | The newer one; some headings that were checked keep the older text   |
+
+These models translate paragraph by paragraph from the English source, with a
+term list for each language. A second pass by a model compares the result with
+the English source. The generator does not call these models. Check their text
+in the same way as provider output, and compare a sample with the English
+source. No native speaker has reviewed the text these models wrote.
+
+Terms that went wrong in several languages, and are worth a look in a review:
+
+- An API "contract" is a specification, not a smart contract.
+- Block "production" is not live operation.
+- "Replay" of events means that the server sends them again. "Replay" of blocks
+  means that a node executes them again.
+- The account that opens a lock or an escrow is the one that creates it, not
+  the one that unlocks it.
+- "Credentials" are keys, passwords and tokens, not accounting data.
+
+## What the validator allows
+
+- **Plural acronyms.** English writes "NFTs"; most languages write "NFT". Both
+  count as the same identifier.
+- **"AI" and "ID".** These may be translated, for example "IA" in French.
+- **Product names.** A heading that is only a product name, such as "Docker
+  Compose", may stay the same.
+- **Kaigi calls.** The word for a phone or video call is normally an error,
+  because "call" usually means a function or contract call. It is accepted when
+  the line, or a heading above it, names Kaigi.
+
+## Home page and graphics
+
+Short interface text is translated by hand, not by a provider:
+
+- `etc/home-translations.ts` holds the front matter of `src/index.md` for each
+  locale, keyed by the exact English text.
+- `.vitepress/theme/graphics/label-translations.ts` holds the words that are
+  drawn inside graphics.
+
+When you change one of these English texts, update all 20 locales in the same
+change. Unit tests fail when an entry is missing or no longer used.
+
 After generation, inspect every changed page against English and run:
 
 ```bash

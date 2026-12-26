@@ -1,89 +1,130 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/queries.md
-translation_source_hash: 234c831c97bb93996e6cf51505921ff509e233408cf2faf6a9b23641e5642040
+translation_source_hash: 167157481c6e0b13b435a8e50a0c31e88f1980f3f9631de43f79325d2bcce9a1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-
-<script setup>
-import WarningFatQuery from './WarningFatQuery.vue'
-</script>
 
 # 查询 {#queries}
 
-事件订阅者和过滤器可以跟踪区块链状态的变化如果您需要直接查看当前状态,请使用查询.
+事件订阅者和过滤器可以跟踪区块链状态的变化。如果需要直接查看当前状态，使用查询。
 
-查询是像指令一样的小物体.发送一个给 Iroha 对等节点来了解他目前的世界状况.
+查询是类似指令的小型对象。将查询发送到 Iroha 对等节点，即可从其当前的世界状态视图获取详细信息。
 
-网络可以公开其他信息。可查询的世界状态信息是唯一保证在每个 Iroha 网络上都可用的信息类型。
+读取方式有两种：
 
-对于每次部署 Iroha,可能还有其他可用的信息.例如,远程测量数据的可用性取决于网络管理员.它们是否愿意分配处理能力来跟踪工作,而不是使用它来完成实际的工作. 相反,某些功能总是需要,例如访问账户余额.
+| 方式 | 用途 | 工作原理 |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 集合路由 | 应用程序、仪表板和脚本中的列表 | 通过 `/v1/...` 路由返回 JSON，支持过滤器、排序和分页游标 |
+| 签名的账本查询 | 一个确切的对象，或者在 Rust 或智能合约中获得带类型的结果 | `FindAccountById` 等带类型的查询，由账户签名 |
 
-查询结果可以同时进行 [排序](#sorting), [页面化](#pagination)和 [过滤](#filters).排序是用词汇图进行的.过滤可以根据各种原则进行,从特定域 (个别的 IP 地址过滤器面具) 到使用逻辑操作结合的`begins_with`等子字符串方法.
+两者都读取某个对等节点在其最新已应用区块之后的状态。查询从不更改账本，也不收取费用。
 
-## 在 Taira 试看. {#try-it-on-taira}
+网络可能会公开其他信息。但只有可查询的世界状态信息才保证在每个 Iroha 网络上都可用。
 
-Taira 将只读取查询辅助器暴露在 JSON 上,用于共同资源. 在连接 SDK 之前使用它们来练习页面化和响应处理:
+每个 Iroha 部署都可能提供其他信息。例如，是否提供遥测数据取决于网络管理员。是否要分配处理能力来跟踪工作，而不是将其用于实际工作，完全由他们决定。相比之下，某些功能始终是必需的，例如能够访问自己的账户余额。
+
+查询结果可以在对等节点一侧同时进行[排序](#sorting)、[分页](#pagination)和[过滤](#filters)。
+
+查询返回的内容取决于为其签名的账户。每个已注册的账户都可以读取自己的数据。有些查询会列出整个账本，需要 `CanReadAllLedgerData` 权限。[查询参考](/zh-hans/reference/queries.md)说明了每个查询的访问规则。
+
+## 在 Taira 上试用 {#try-it-on-taira}
+
+Taira 通过 JSON 为常见资源提供只读的查询辅助接口。在接入 SDK 之前，使用它们练习分页和响应处理：
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
 
 curl -fsS "$TAIRA_ROOT/v1/accounts?limit=3" \
-  | jq '{total, ids: [.items[].id]}'
+  | jq '{ids: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/domains?limit=3" \
-  | jq '{total, domains: [.items[].id]}'
+  | jq '{domains: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=3" \
-  | jq '{total, assets: [.items[] | {id, name, total_quantity}]}'
+  | jq '{assets: [.items[] | {id, name, total_quantity}], next_cursor}'
 ```
 
-对于应用程序诊断,请将这些烟雾检查与签署的交易测试分开.只阅读查询失败通常指向端点可用性,网络可访问性或路线兼容性,然后指向签约器设置.
+对于应用诊断，将这些冒烟检查与已签名交易的测试分开。只读查询失败时，通常应先检查端点可用性、网络可达性或路由兼容性，然后再检查签名者的设置。
 
 ## 创建查询 {#create-a-query}
 
-使用从 SDK 或 CLI 的输入查询构建器. 例如,当前的数据模型对列表账户显示`FindAccounts`:
+要读取列表，用 `ListQuery` 描述它，并指定集合。本示例读取客户端账户所拥有的资产定义：
 
 ```rust
-let query = FindAccounts;
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
+
+let client = Client::new(config)?;
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
+}
 ```
 
-这是一个查询发现Alice 的资产的一个例子:
+要读取一个对象，或获取带类型的 Rust 值，则发送账本查询。*单值*查询返回一个值，*可迭代*查询返回多个值：
 
 ```rust
-let alice_id = load_canonical_account_id_from_client_config()?;
-let query = FindAssetsByAccountId::new(alice_id);
+let parameters = client.client().query_single(FindParameters)?;
+
+for domain in client.client().query(FindDomains).execute()? {
+    println!("{}", domain?.id());
+}
 ```
 
-## 浏览页面 {#pagination}
+其他 SDK 提供相同的集合读取功能；参见[语言指南](/zh-hans/guide/tutorials/index.md)。在命令行中，使用 `list` 和 `get` 子命令，例如 `iroha ledger asset list`。
 
-对于单独查询和小型可重复查询,您可以使用 `client.request` 来提交查询并获得一次性结果.
+## 分页 {#pagination}
 
-然而, `FindAccounts`, `FindAssets`或 `FindBlocks`等广泛可重复的查询可以返回大型结果集. 使用页面化来减少对等节点和客户端负载.
+集合路由每次返回一页。`limit` 设置每页大小。如果还有更多行，响应中会包含 `next_cursor`。使用相同的过滤器和排序顺序，将其原样发回，即可获取下一页。仅当 `next_cursor` 不存在时才停止：即使后面还有更多行，某一页也可能不满，甚至为空。在 Rust 中，`client.list(...)` 会替你跟随游标，而 `client.list_page(...)` 返回单独一页。
 
-为了构建 `Pagination`,您需要拨打 `client.request_with_pagination(query, pagination)`,其中`pagination`的构建方式如下:
+除非你通过 `include_total` 请求，否则响应不包含总数。计数需要读取每个匹配的行，因此对于大型集合应避免使用。
 
-```rust
-let starting_result: u32 = _;
-let limit: u32 = _;
-let pagination = Pagination::new(Some(starting_result), Some(limit));
-```
+可迭代的账本查询以批次形式返回结果，默认每批 100 项。迭代器在需要时请求下一批。使用 `with_fetch_size` 更改批次大小（最大 10,000），使用 `with_pagination` 设置偏移量和限制。
 
 ## 过滤器 {#filters}
 
-在创建查询时,您可以使用过滤器只返回符合指定过滤器的结果.
+创建查询时，可以使用过滤器，只返回与指定过滤器匹配的结果。
 
-例如,账户查询可以通过帐户身份或元数据缩小,而资产查询则可根据资产缩小 在可能的情况下,使用 SDK 的输入查询构造器,以便过滤器类型匹配查询输出类型.
+集合过滤器对字段进行比较，并使用 `and`、`or` 和 `not` 组合这些比较。其文本形式与 SQL 的 `WHERE` 子句类似，可用于路由的 `filter` 参数和 CLI 的 `--filter` 选项：
+
+```bash
+curl -fsS -G "$TAIRA_ROOT/v1/assets/definitions" \
+  --data-urlencode 'filter=name = "XOR"' \
+  --data-urlencode 'limit=5' | jq '.items'
+```
+
+| 文本 | Rust | 匹配内容 |
+| ------------------------------------ | ---------------------------------------- | ------------------------------ |
+| `a = 1`、`a != 1` | `field("a").eq(1)`、`.ne(1)` | 等于、不等于 |
+| `a < 1`、`a <= 1`、`a > 1`、`a >= 1` | `.lt(1)`、`.lte(1)`、`.gt(1)`、`.gte(1)` | 更小或更大的值 |
+| `a in [1, 2]`、`a not in [1, 2]` | `.is_in([1, 2])`、`.not_in([1, 2])` | 多个值中的一个，或都不是 |
+| `a is null`、`a is not null` | `.is_null()`、`.is_not_null()` | 不存在或存在的值 |
+| `exists(a)` | `.exists()` | 具有该字段的对象 |
+
+使用 `metadata.<key>` 按[元数据](/zh-hans/blockchain/metadata.md)值进行过滤。
+
+可迭代的账本查询通过 `filter` 或 `filter_with` 接受带类型的谓词。
 
 ## 排序 {#sorting}
 
-Iroha 可以用[元数据](/zh-hans/blockchain/metadata.md)语法来排序项目,如果您提供查询构建过程中进行排序的关键.一个典型的使用情况是帐户有`registered-on`元数据输入,当排序时,允许您查看账户注册历史.
+集合路由按其支持的字段排序。添加多个键可以在值相同时进一步排序，在键前加上 `-` 表示降序，例如 `sort=-quantity,id`。交易等历史集合始终先返回最新的行，并且不接受排序顺序。
 
-排序仅适用于具有 [元数据](/zh-hans/blockchain/metadata.md)的实体,因为用于对查询结果进行分类的元数据键.
-
-您可以将排序与页面化和过滤器结合起来. 请注意,排序是可选的功能,大多数页面化查询都不需要它.
+可迭代的账本查询按一个[元数据](/zh-hans/blockchain/metadata.md)键排序。典型用法是账户带有 `registered-on` 元数据条目，这样你就可以按注册顺序列出账户。使用 `with_sorting(Sorting::by_metadata_key(key))`。
 
 ## 参考 {#reference}
 
-查看 [现有查询列表](/zh-hans/reference/queries.md),以获取有关查询的详细信息.
+有关现有查询的详细信息，参见[现有查询列表](/zh-hans/reference/queries.md)。

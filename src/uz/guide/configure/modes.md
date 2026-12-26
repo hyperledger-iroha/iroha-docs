@@ -1,61 +1,59 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/modes.md
-translation_source_hash: 3f6c2d84c7b6d325d76fb1b1a3ec0efb75381521f7fc69e7924a96532679bc61
+translation_source_hash: 2bb65481ee6ad963026f24e24e51df0a7f68323b29b3ee4286827066dff1752f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Jamoat va Shaxsiy Blokcheynlar {#public-and-private-blockchains}
+# Ommaviy va yopiq blokcheynlar {#public-and-private-blockchains}
 
-Iroha turli konfiguratsiyalarda ishlay oladi. O'z tarmog'ingizning administratori sifatida, qaysi ijrochi va ruxsat siyosati tranzaksiya qabul qilinishini belgilashini o'zingiz hal qilasiz.
+Iroha turli konfiguratsiyalarda ishlashi mumkin. O‘z tarmog‘ingizning administratori sifatida tranzaksiya qabul qilinish-qilinmasligini qaysi ijrochi va ruxsat siyosati belgilashini siz hal qilasiz.
 
-Umumiy profillar shaxsiy ruxsatli tarmoqlar va ko'proq ochiq ochiq tarmoqlari hisoblanadi. Ikkalasi ham alohida tugun binarlari orqali emas, balki blokcheyn boshlang'ich holati va ijrochi siyosati orqali sozlanadi.
+Keng tarqalgan profillar — _yopiq_ ruxsatli tarmoqlar va ochiqroq _ommaviy_ tarmoqlar. Ikkalasi ham alohida tugun bajariladigan fayllari orqali emas, balki genezis holati va ijrochi siyosati orqali sozlanadi.
 
-Quyida biz ushbu ikki foydalanish holatidagi asosiy farqlarni bayon qilamiz.
+Quyida bu ikki foydalanish holatining asosiy farqlari bayon qilingan.
 
 ## Ruxsatlar {#permissions}
 
-Ommaviy blokcheynda, aksariyat hisoblar bir xil ruxsatlar to'plamiga ega. Maxfiy blokcheynda, har bir hisob faqat o'zining aniq ruxsatlarini oladi.
+_Ommaviy_ blokcheynda ko‘pchilik hisoblar bir xil ruxsatlar to‘plamiga ega. _Yopiq_ blokcheynda har bir hisob faqat o‘ziga aniq berilgan ruxsatlarni oladi.
 
 ::: info
 
-Batafsil ma'lumot uchun [ruxsatlar bo‘yicha maxsus bo‘lim](/uz/blockchain/permissions.md) ga murojaat qiling.
+Batafsil ma’lumot uchun [ruxsatlarga bag‘ishlangan bo‘limga](/uz/blockchain/permissions.md) qarang.
 
 :::
 
-## tarmoq tengdoshlari {#peers}
+## Tugunlar {#peers}
 
-Ommaviy blokcheynda, tarmoqdagi peerlarni qabul qilish zanjir siyosatining bir qismidir. Shaxsiy blokcheynda esa, ishga tushirishlar odatda ishonchli tarmoq peerlar to‘plamini konfiguratsiya va blokcheyn asosida belgilaydi.
+_Ommaviy_ blokcheyn odatda `npos` rejimida ishlaydi; unda validatorlarni steyk qo‘ygan nomzodlar orasidan saylovlar tanlaydi. _Yopiq_ blokcheyn odatda `permissioned` rejimida ishlaydi; unda genezisda ko‘rsatilgan validatorlar o‘zgarmaydi.
 
 ::: info
 
-Qo'shimcha ma'lumot uchun [tarmoq tengdoshlarini boshqarish](peer-management.md) ga murojaat qiling.
+Batafsil ma’lumot uchun [tugunlarni boshqarish](peer-management.md) sahifasiga qarang.
 
 :::
 
-## Hisob qaydlarini ro‘yxatdan o‘tkazish {#registering-accounts}
+## Hisoblarni ro‘yxatdan o‘tkazish {#registering-accounts}
 
-Qanday qilib o'rnatishga qaror qilishingizga qarab [blokcheyn dastlabki blok (`genesis.json`)](genesis.md), Hisob qaydnomasi roʻyxatdan oʻtkazish jarayoni ikki yoʻldan birida kechishi mumkin. Nima uchun shunday ekanligini tushunish uchun avvalo ruxsat haqida gaplashaylik.
+[Genezis bloki (`genesis.json`)](genesis.md) qanday sozlanishiga qarab, hisobni ro‘yxatdan o‘tkazish jarayoni ikki xil bo‘lishi mumkin. Sababini tushunish uchun avval ruxsatlar haqida gaplashamiz.
 
-Tanlangan ijrochi qaysi ruxsat tekshiruvlari qo‘llanilishini belgilaydi. Siz boshlang‘ich blockchainda odatiy [ruxsat tokenlari](/uz/blockchain/permissions.md) ruxsatini berishingiz mumkin, bu shaxsiy, administrator tomonidan boshqariladigan tarmoqni yoki yanada ochiq tarmoqni shakllantirishga imkon beradi. Bu ruxsatlar faol bo‘lganidan so‘ng, hisoblarni ro‘yxatdan o‘tkazish jarayoni boshqacha bo‘ladi.
+Qaysi ruxsat tekshiruvlari qo‘llanishini tanlangan ijrochi belgilaydi. Administrator boshqaradigan yopiq tarmoqni yoki ochiqroq tarmoqni shakllantirish uchun genezisda standart [ruxsat tokenlarini](/uz/blockchain/permissions.md) berish mumkin. Bu ruxsatlar faollashgach, hisoblarni ro‘yxatdan o‘tkazish jarayoni farq qiladi.
 
-Jamoat va shaxsiy ro‘yxatga olish siyosatlari odatda farq qiladi:
+Ommaviy va yopiq ro‘yxatdan o‘tkazish siyosatlari odatda farq qiladi:
 
-- Ommaviy ro‘yxatdan o‘tish siyosati har qanday mos keluvchi foydalanuvchidan hisob qaydnomalarini qabul qiladi[^1]. Foydalanuvchiga mos mijoz, qo‘llab-quvvatlanadigan algoritm uchun maxfiy kalit va siyosat tomonidan qabul qilingan ro‘yxatdan o‘tish so‘rovi kerak bo‘ladi.
+- _Ochiq_ ro‘yxatdan o‘tkazish siyosati talablarga javob beradigan har qanday foydalanuvchidan[^1] hisobni ro‘yxatdan o‘tkazishni qabul qiladi. Standart ijrochi shunday ishlaydi: tranzaksiya komissiyasini to‘lay oladigan har qanday ro‘yxatdan o‘tgan hisob boshqa hisobni ro‘yxatdan o‘tkazishi mumkin.
 
-- Shaxsiy ro‘yxatdan o‘tkazish siyosati bitta hisob qaydnomasiga yoki bitta aqlli shartnomaga ro‘yxatdan o‘tkazishni yuborishga ruxsat berishi mumkin. Maxsus siyosat ro‘yxatdan o‘tkazishni vaqt oynasi bilan cheklashi mumkin. Shuningdek, u yuboruvchidan token sarflashni talab qilishi mumkin, bu tokenning zaxirasi cheklangan, chunki hech qanday avtorizatsiya asoschisi undan ko‘proq chiqarish huquqiga ega emas.
+- _Yopiq_ ro‘yxatdan o‘tkazish siyosati ro‘yxatdan o‘tkazish so‘rovlarini yuborishga bitta hisob yoki bitta aqlli shartnomaga ruxsat berishi mumkin. Maxsus siyosat ro‘yxatdan o‘tkazishni vaqt oralig‘i bilan cheklashi mumkin. U yuboruvchidan, hech bir vakolatli hisobda yana zarb qilish ruxsati bo‘lmagani uchun taklif hajmi qat’iy belgilangan tokenni sarflashni ham talab qilishi mumkin.
 
-- Standart xususiy tarmoq naqshida, mavjud hisob har bir yangi hisob uchun ro'yxatdan o'tishni yuboradi.
-
-Standart ruxsat tekshiruvchilari odatiy xususiy blokcheyn ishlatish holatini qamrab oladi.
+`Register<Account>` ko‘rsatmasi har doim allaqachon mavjud hisobdan keladi. Uni kim yuborishi mumkinligini cheklash uchun maxsus ijrochini o‘rnating.
 
 ::: info
 
-Jamoat va xususiy rejimlar bajaruvchi va blokcheyn boshlanish siyosati tanlovlaridir. Ikkalasi ham bir xil tugun binar faylidan foydalanadi. Ochiq tarmoqni ishga tushirishdan oldin tanlangan bajaruvchi va blokcheyn boshlanish ruxsatlarini ko‘rib chiqing.
+Ommaviy va yopiq rejimlar ijrochi va genezis siyosatidagi tanlovlardir. Ikkalasi ham bir xil tugun bajariladigan faylidan foydalanadi. Ochiq tarmoqni ishga tushirishdan oldin tanlangan ijrochi va genezis ruxsatlarini ko‘rib chiqing.
 
 :::
 
-`Register<Account>` ko‘rsatmalari haqida batafsil ma’lumot olish uchun [ko'rsatmalar](/uz/blockchain/instructions.md#un-register) bo‘limiga murojaat qiling.
+`Register<Account>` ko‘rsatmalari haqida batafsil ma’lumot uchun [ko‘rsatmalar](/uz/blockchain/instructions.md#un-register) bo‘limiga qarang.
 
-[^1]: `Register<Account>` kanonik, domen-siz `AccountId` uchun blokcheyn reyestri holatini yaratadi; domen yo'naltirish va aliaslar alohida boshqariladi.
+[^1]: `Register<Account>` kanonik, domensiz `AccountId` uchun reyestr holatini yaratadi; domen marshrutlash va taxalluslar alohida boshqariladi.

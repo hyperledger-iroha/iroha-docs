@@ -1,79 +1,101 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/world.md
-translation_source_hash: 61657e1736d3163965063c38e347ed7dbfe040633ddf24eb1a37904922cb354d
+translation_source_hash: d7efba7e92102f2d0ec94826f6a58f966320ce2c123a5613c8fdadea22a1860d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Monde {#world}
 
-`World` est l'entité mondiale qui contient d'autres entités. Le `World` se compose de :
+`World` est l’entité globale qui contient les autres entités. Tout ce qu’une requête peut lire et qu’une instruction peut modifier s’y trouve. Cette page explique ce que contient le `World`, comment un bloc finalisé le modifie, et comment un pair stocke les blocs et reconstruit son état après un redémarrage. Le `World` se compose des éléments suivants :
 
-- Iroha [paramètres de configuration](/fr/guide/configure/client-configuration.md)
-- pairs de réseau enregistrés
-- domaines enregistrés
-- enregistré [déclencheurs](/fr/blockchain/triggers.md)
-- enregistré [rôles](/fr/blockchain/permissions.md#permission-groups-roles)
-- enregistré [définitions de jeton d'autorisation](/fr/blockchain/permissions.md#permission-tokens)
-- jetons d'autorisation pour tous les comptes
-- [la chaîne de validateurs d'exécution de logiciels](/fr/blockchain/permissions.md#runtime-validators)
+- les paramètres de la chaîne, comme les limites de bloc et de transaction
+- les pairs enregistrés et le calendrier du consensus
+- les domaines enregistrés
+- les [comptes](/fr/blockchain/accounts.md) enregistrés et leurs alias
+- les [définitions d’actifs, les soldes](/fr/blockchain/assets.md), les [NFT](/fr/blockchain/nfts.md) et les [RWA](/fr/blockchain/rwas.md)
+- les [déclencheurs](/fr/blockchain/triggers.md) enregistrés
+- les [rôles](/fr/blockchain/permissions.md#permission-groups-roles) enregistrés
+- les [définitions de jetons de permission](/fr/blockchain/permissions.md#permission-tokens) enregistrées
+- les jetons de permission de tous les comptes
+- [la chaîne des validateurs de l’environnement d’exécution](/fr/blockchain/permissions.md#runtime-validators)
 
-Lorsque des domaines, des pairs réseau ou des rôles sont enregistrés ou désenregistrés, le `World` est la cible de l'([instruction](/fr/blockchain/instructions.md)enregistrement).
+Lorsque des domaines, des pairs ou des rôles sont enregistrés ou désenregistrés, le `World` est la cible de l’[instruction](/fr/blockchain/instructions.md) d’enregistrement ou de désenregistrement.
 
-## Vue de l'État mondial (WSV) {#world-state-view-wsv}
+## Vue de l’état mondial (WSV) {#world-state-view-wsv}
 
-La vue de l'état mondial est la représentation en mémoire de l'état actuel de la blockchain. Elle inclut le `World`, les hachages cryptographiques des blocs soumis, les index des transactions et les pairs du réseau élus pour l'époque actuelle. Les charges utiles complètes des blocs sont servies à partir de Kura plutôt que dupliquées en tant que données WSV modifiables.
+La vue de l’état mondial est la représentation en mémoire de l’état actuel de la blockchain. Elle comprend le `World`, les hashs des blocs finalisés, les index de transactions et le comité de validateurs actuel. Les charges utiles complètes des blocs sont fournies par Kura au lieu d’être dupliquées sous forme de données WSV modifiables.
 
-Le WSV est l'état que les requêtes lisent et que l'exécution de bloc modifie. Ce n'est pas en soi la source de vérité durable. L'historique durable est stocké dans [Kura](#kura-storage), et le WSV peut être reconstruit à partir des blocs Kura ou chargé à partir d’une vue de données à un instant donné, puis rattrapé en rejouant les blocs Kura plus récents.
+La WSV est l’état que les requêtes lisent et que l’exécution des blocs modifie. Elle n’est pas à elle seule la source de vérité durable. L’historique durable est stocké dans [Kura](#kura-storage), et la WSV peut être reconstruite à partir des blocs Kura, ou chargée depuis un instantané de l’état puis mise à jour par le rejeu des blocs Kura plus récents.
 
-### Quels sont les WSV Pistes {#what-the-wsv-tracks}
+### Ce que suit la WSV {#what-the-wsv-tracks}
 
-Le WSV est plus large que l'objet `World`. En pratique, il contient :
+La WSV est plus large que l’objet `World`. En pratique, elle contient :
 
-- le `World` : paramètres, pairs du réseau, domaines, comptes, actifs, NFTs, rôles, permissions, déclencheurs, données de l'exécuteur et autres objets du modèle de données enregistrés
-- blocs engagés des hachages cryptographiques et la dernière hauteur engagée
-- index de transaction à bloc utilisés par les requêtes et les enregistrements de résultats du protocole
-- la topologie des commits actuelle et précédente utilisée par le consensus
-- index en mémoire dérivés des blocs engagés, tels que les engagements de disponibilité des données, les curseurs d’enregistrement des résultats du protocole, les intentions de verrouillage et les marqueurs de projection de requête
-- vues de données ponctuelles de configuration d'exécution logicielle nécessaires pour l'exécution déterministe des blocs, telles que la cryptographie, la gouvernance, le pipeline de traitement, le contenu, le règlement et les paramètres Nexus
+- le `World` : paramètres, pairs, domaines, comptes, actifs, NFT, rôles, permissions, déclencheurs, données de l’exécuteur et autres objets enregistrés du modèle de données
+- les hashs des blocs finalisés et la dernière hauteur finalisée
+- les index de transaction à bloc utilisés par les requêtes et les reçus
+- les topologies de finalisation actuelle et précédente utilisées par le consensus
+- les index en mémoire dérivés des blocs finalisés, comme les engagements de disponibilité des données, les curseurs de reçus, les intentions d’épinglage et les marqueurs de projection des requêtes
+- les instantanés de configuration d’exécution nécessaires à une exécution déterministe des blocs, comme les réglages de cryptographie, de gouvernance, de pipeline, de contenu, de règlement et de Nexus
 
-Les requêtes reçoivent normalement un `StateView` en lecture seule sur ces structures. Une vue est une vue cohérente des données à un instant donné pour l'exécution des requêtes ; elle ne permet pas la modification directe du WSV.
+Les requêtes reçoivent normalement une `StateView` en lecture seule sur ces structures. Une vue est un instantané cohérent pour l’exécution de la requête ; elle ne permet pas de modifier directement la WSV.
 
-### Comment le WSV change {#how-the-wsv-changes}
+### Comment la WSV change {#how-the-wsv-changes}
 
-WSV les modifications sont mises en scène avant d'être validées. L'exécution du bloc crée une superposition d'état à portée de bloc, et chaque transaction acceptée applique ses instructions dans un Superposition limitée à la transaction. Les déclencheurs de données invoqués par ces transactions s'exécutent dans le même contexte de bloc. Les déclencheurs temporels sont évalués après les effets de la transaction pour le bloc.
+Les changements de la WSV sont préparés avant d’être finalisés. L’exécution d’un bloc crée une couche d’état propre au bloc, et chaque transaction acceptée applique ses instructions dans une couche propre à la transaction. Les déclencheurs de données invoqués par ces transactions s’exécutent dans le même contexte de bloc. Les déclencheurs temporels sont évalués après les effets des transactions du bloc.
 
-Après que le consensus valide un bloc, le pair du réseau met d'abord le bloc validé en file d'attente dans Kura. Si cette étape de mise en file d'attente échoue, le WSV n'est pas avancé et la boucle de consensus réessaye ou remet en file d'attente la charge utile du bloc. Lorsque le bloc est accepté dans la file d'attente de Kura, Iroha applique les effets du bloc après exécution, met à jour les index dérivés et valide les modifications mises en attente de WSV sous un verrou de vue d'état. Cela empêche les lecteurs d'observer un bloc partiellement validé.
+Après la finalisation d’un bloc par le consensus, le pair applique les blocs strictement dans l’ordre des hauteurs :
 
-La règle critique de consensus est que les pairs du réseau doivent atteindre le même WSV à partir des mêmes blocs engagés. Les modifications locales directes des données WSV contournent les instructions et feront que les pairs du réseau ne seront pas d'accord lors de la validation ou de la relecture.
+1. Il prépare le nouvel état. En général, il réutilise le résultat calculé avant le vote ; sinon, il exécute de nouveau le bloc.
+2. Il compare son résultat à celui du certificat de finalisation.
+3. Il écrit durablement le bloc et son certificat dans Kura.
+4. Il valide les modifications préparées de la WSV en une seule étape ; les lecteurs n’observent donc jamais un bloc partiellement finalisé.
 
-### Démarrage et Relecture {#startup-and-replay}
+Si le résultat du pair diffère du résultat certifié, le pair s’arrête au lieu d’appliquer le bloc. `iroha ops sumeragi status` signale alors `apply_diverged`. Les causes habituelles sont un état endommagé ou un build différent du logiciel.
 
-Au démarrage, Iroha initialise d'abord Kura et apprend la hauteur de bloc stockée. Il tente ensuite de charger un instantané de l'état. Si aucune vue des données à un moment précis n'est disponible, ou si une vue des données à un moment précis est rejetée comme récupérable, Iroha crée un état initial et rejoue les blocs validés à partir de Kura. Si une vue des données à un instant précis est valide mais en retard par rapport à Kura, seule la plage de hauteur manquante est rejouée.
+La règle essentielle au consensus est que les pairs doivent parvenir à la même WSV à partir des mêmes blocs finalisés. Des modifications locales directes des données de la WSV contournent les instructions et mettent les pairs en désaccord lors de la validation ou du rejeu.
 
-Replay valide chaque bloc stocké, reconstruit la liste des commits pour cette hauteur, applique les effets du bloc au WSV, et valide l'état résultant. Cela signifie que Kura est le chemin de récupération pour le WSV, tandis que les vues de données à un instant donné sont une optimisation qui évite de rejouer toute la chaîne.
+### Démarrage et rejeu {#startup-and-replay}
 
-## Kura Stockage {#kura-storage}
+Au démarrage, Iroha initialise d’abord Kura et prend connaissance de la hauteur des blocs stockés. Il essaie ensuite de charger un instantané de l’état. Si aucun instantané utilisable n’est disponible, Iroha crée un état initial et rejoue les blocs finalisés depuis Kura. Si un instantané est valide mais en retard sur Kura, seule la plage de hauteurs manquante est rejouée.
 
-Kura est le stockage de blocs persistant de Iroha. Il stocke des blocs signés et des métadonnées de récupération. Il ne stocke pas une seconde copie mutable du WSV.
+Le rejeu vérifie chaque bloc stocké et son certificat de finalisation, l’exécute et compare le résultat à celui qui est certifié. Kura est donc le moyen de récupérer la WSV, tandis que les instantanés sont une optimisation qui évite de rejouer toute la chaîne.
 
-Kura le stockage est enraciné à [`kura.store_dir`](/fr/reference/peer-config/params.md#param-kura-store-dir). Dans cette racine, les données de bloc sont divisées par voie d'exécution ou segment. Les fichiers principaux d'un segment sont :
+Par défaut, un pair écrit toutes les 10 minutes un instantané signé dans [`snapshot.store_dir`](/fr/reference/peer-config/params.md#param-snapshot-store-dir).
 
-|Chemin|But|
+::: info Les instantanés nécessitent l’engagement d’état à clés
+
+Un pair ne peut démarrer à partir d’un instantané que sur un réseau qui a adopté l’engagement d’état à clés, `iroha.keyed-state.radix-blake3.v1`, au moyen d’une mise à niveau de l’environnement d’exécution soumise à la gouvernance. Sur les autres réseaux, le pair ignore les instantanés qui contiennent des données et rejoue la chaîne depuis la genèse ; un redémarrage prend donc plus de temps à mesure que la chaîne grandit.
+
+:::
+
+## Stockage Kura {#kura-storage}
+
+_Kura_ est le stockage persistant des blocs d’Iroha. Il stocke les blocs signés et les métadonnées de récupération. Il ne stocke pas de seconde copie modifiable de la WSV.
+
+La racine du stockage Kura est [`kura.store_dir`](/fr/reference/peer-config/params.md#param-kura-store-dir). Sous cette racine, la chaîne globale et chaque voie certifiée ont leurs propres fichiers :
+
+| Chemin | Contenu |
 | --- | --- |
-| `blocks/<segment>/blocks.data` |Charges utiles de blocs signés encadrés Norito contigus.|
-| `blocks/<segment>/blocks.index` |Entrées de taille fixe `(start, length)` qui correspondent à la hauteur du bloc aux octets dans `blocks.data`.|
-| `blocks/<segment>/blocks.hashes` |Hachages de blocs par hauteur pour une recherche rapide et la validation au démarrage.|
-| `blocks/<segment>/blocks.count.norito` |Marqueur d'engagement durable enregistrant combien d'entrées d'index de blocs sont sûres à utiliser.|
-| `blocks/<segment>/da_blocks/` |Les charges utiles des blocs expulsés sont conservées à l'extérieur `blocks.data` lorsque l'application du budget disque déplace les anciens corps hors du fichier chaud.|
-| `blocks/<segment>/pipeline/sidecars.norito` et `sidecars.index` |Enregistrements auxiliaires de récupération du pipeline, indexés par hauteur de bloc.|
-| `blocks/<segment>/pipeline/roster_sidecars.norito` et `roster_sidecars.index` |Enregistrements auxiliaires récents de la liste des commits utilisés par la synchronisation des blocs et la relecture.|
-| `merge_ledger/<segment>.log` |Entrées du grand livre de fusion alignées avec les blocs engagés.|
-| `commit-rosters.norito` |Certificats de commit conservés et points de contrôle des validateurs pour les blocs récents.|
+| `blocks/canonical/blocks.data` | Blocs signés contigus, délimités au format Norito, chacun avec son certificat de finalisation. |
+| `blocks/canonical/blocks.index` | Entrées `(start, length)` de taille fixe qui associent la hauteur d’un bloc à des octets de `blocks.data`. |
+| `blocks/canonical/blocks.hashes` | Hashs des blocs par hauteur, pour une recherche rapide et la validation au démarrage. |
+| `blocks/canonical/blocks.count.norito` | Marqueur de finalisation durable qui enregistre le nombre d’entrées d’index de blocs utilisables sans risque. |
+| `blocks/canonical/da_blocks/` | Charges utiles de blocs évincées, conservées hors de `blocks.data` lorsque l’application du budget disque retire d’anciens corps du fichier actif. |
+| `blocks/canonical/pipeline/sidecars.norito` et `sidecars.index` | Fichiers annexes de récupération du pipeline, indexés par hauteur de bloc. |
+| `lanes/<instance>/` | Blocs certifiés d’une incarnation de [voie](/fr/blockchain/lanes-and-dataspaces.md), avec un fichier par hauteur de voie. |
 
-Kura conserve un vecteur compact en mémoire pour la chaîne : chaque hauteur contient le hachage cryptographique du bloc et, éventuellement, le corps du bloc. Le bloc de genèse de la blockchain reste mis en cache, et le plus récent [`kura.blocks_in_memory`](/fr/reference/peer-config/params.md#param-kura-blocks-in-memory) les blocs non-génésiques gardent leurs corps en mémoire. Les corps de blocs plus anciens sont supprimés de la mémoire et rechargés à partir de Kura fichiers lorsque nécessaire.
+Deux répertoires se trouvent à côté de la racine Kura, et non à l’intérieur :
 
-Lors de l'initialisation, le mode `strict` valide les blocs stockés à partir des charges de blocs et réécrit le fichier de hachage cryptographique si nécessaire. Le mode `fast` commence à partir des données stockées métadonnées de hachage/index et revient à une initialisation stricte si ces métadonnées sont incohérentes. Si Kura détecte une queue corrompue, il tronque le stockage jusqu'au dernier bloc validé.
+| Chemin | Contenu |
+| --- | --- |
+| `<store_dir>-sumeragi-bodies/` | Corps de blocs que le pair a acceptés mais n’a pas encore appliqués. |
+| `<store_dir>-sumeragi-records/` | Enregistrements de sûreté de ce que ce validateur a signé. Excluez-les des sauvegardes et ne les copiez jamais ; voir [Changements de vue et récupération](/fr/blockchain/consensus.md#view-changes-and-recovery). |
 
-Kura écrit de nouveaux blocs via un écrivain en arrière-plan. L'écrivain ajoute les charges utiles des blocs, les hachages cryptographiques et les entrées d'index, puis fait progresser le marqueur de nombre durable selon la politique fsync configurée. Lorsque l'application du quota disque est active, Kura peut purger les segments désaffectés ou évincer les anciens blocs de données dans `da_blocks/` tout en gardant les hachages cryptographiques et les entrées d'index disponibles pour la validation et la recherche.
+Kura garde en mémoire un vecteur compact pour la chaîne : chaque hauteur contient le hash du bloc et, éventuellement, le corps du bloc. Le bloc de genèse reste en cache, et les [`kura.blocks_in_memory`](/fr/reference/peer-config/params.md#param-kura-blocks-in-memory) blocs les plus récents, hors genèse, gardent leur corps en mémoire. Les corps des blocs plus anciens sont retirés de la mémoire et rechargés depuis les fichiers Kura en cas de besoin.
+
+Pendant l’initialisation, le mode `strict`, utilisé par défaut, valide chaque bloc stocké et son lien avec le bloc parent. Le mode `fast` est réservé aux urgences : le pair démarre des diagnostics limités à partir d’un instantané signé et ne participe pas au consensus. Revenez ensuite à `strict`. Voir [`kura.init_mode`](/fr/reference/peer-config/params.md#param-kura-init-mode).
+
+Kura écrit les nouveaux blocs avec un processus d’écriture en arrière-plan. Celui-ci ajoute les charges utiles des blocs, les hashs et les entrées d’index, puis fait avancer le marqueur de comptage durable selon la politique fsync configurée : `batched` par défaut, ou `always`. Lorsque l’application du budget disque est active, Kura peut évincer d’anciens corps de blocs vers `da_blocks/` tout en gardant les hashs et les entrées d’index disponibles pour la validation et la recherche. Par défaut, il n’y a pas de limite de disque.

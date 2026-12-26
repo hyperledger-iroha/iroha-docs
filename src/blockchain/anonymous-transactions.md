@@ -1,302 +1,135 @@
 # Anonymous Transactions
 
-Anonymous transactions in Iroha are built from confidential asset
-operations. Instead of writing public account-to-account transfers with
-public amounts, a wallet moves value into a shielded ledger and then spends
-opaque notes with zero-knowledge proofs.
+Iroha can keep payment details off the public ledger with private pools. A
+pool holds encrypted notes instead of account balances, and each transfer
+carries a zero-knowledge proof that the hidden notes balance. Use this page
+to see which pools exist, what each one hides, and what stays public.
 
-The public ledger still records that a confidential operation happened. It
-records commitments, nullifiers, proof hashes, and events, but it does not
-record the note owner, recipient, or amount for shielded-to-shielded
-movement. The normal transaction envelope may still reveal the submitting
-account, so "anonymous" here means anonymous asset movement, not automatic
-network-level or account-level anonymity.
+::: warning Not qualified for production
+A pool exists on a network only after its governance creates one. The
+protocols below are implemented in the node, but availability in a build is
+not a security audit or a statement that a deployment is ready. Do not use
+them for real value on that basis.
+:::
 
-## Building Blocks
+## Private pools
 
-| Concept            | Ledger representation                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Shielded note      | A private wallet record containing an asset, amount, owner data, and randomness.                                   |
-| Commitment         | A 32-byte public value that commits to a note without revealing its fields.                                        |
-| Nullifier          | A 32-byte public value derived when a note is spent. Iroha rejects repeated nullifiers to prevent double spending. |
-| Merkle root        | A recent root of the asset's commitment tree. Proofs use it to show that spent notes exist.                        |
-| Proof attachment   | A `ProofAttachment` containing proof bytes plus a verifying-key reference or inline verifying key.                 |
-| Confidential event | A ledger event such as `ConfidentialEvent::Shielded`, `Transferred`, or `Unshielded`.                              |
+A wallet proves a transfer locally and submits it with
+`SubmitPrivacyProofV1`. The node picks the compiled verifier for the named
+protocol, applies any limits that governance has committed, checks the proof,
+and then updates the pool: it records the nullifiers of the spent notes and
+appends the new note commitments. A nullifier is a one-time tag that stops a
+note from being spent twice without showing which note it was.
 
-The main instructions are:
+| Protocol identifier            | How value enters and leaves                                | Designed to hide                               |
+| ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
+| `orchard-halo2-actions-v1`     | Public deposit and withdrawal through the pool's reserve   | Amount, sender, and receiver inside the pool   |
+| `iroha-ivm-private-note-stark-v1` | Public deposit and withdrawal through the pool's reserve | Amount, sender, and receiver inside the pool  |
+| `monero-fcmp-plus-plus-v1`     | None. Governance sets the notes at creation                | Sender                                         |
+| `pq-masp-stark-v1`             | None. Governance sets the notes at creation                | Amount, sender, and receiver                   |
+| `anonymous-pgc-k-out-of-n-v1`  | None. Governance sets encrypted accounts at creation       | Sender and receiver within a published account set |
 
-- `RegisterZkAsset`: registers an asset as ZK-capable and binds transfer,
-  shield, and unshield verifying keys.
-- `Shield`: debits a public balance and appends a shielded note commitment.
-- `ZkTransfer`: spends shielded notes into new shielded note commitments.
-- `Unshield`: spends shielded notes and credits a public account balance.
-- `ScheduleConfidentialPolicyTransition` and
-  `CancelConfidentialPolicyTransition`: change an asset's confidential
-  policy through governance.
+`ironwood-halo2-actions-v1` is a further pool of the Orchard kind. It uses
+its own instruction, `SubmitPrivacyIronwoodProofV1`, and is inactive until a
+governed runtime upgrade that every validator supports turns it on.
 
-An asset definition also carries an
-[`AssetConfidentialPolicy`](/reference/data-model-schema.md). The policy
-mode controls which flows are valid:
+A pool with a reserve moves value in three ways:
 
-| Mode              | Meaning                                                          |
-| ----------------- | ---------------------------------------------------------------- |
-| `TransparentOnly` | Only normal public balances and transfers are accepted.          |
-| `Convertible`     | Users may move value between public balances and shielded notes. |
-| `ShieldedOnly`    | Asset issuance and transfers must stay in the shielded ledger.   |
+1. **Deposit**: the submitting account pays an amount of a normal asset into
+   the reserve and receives private notes. The amount is public.
+2. **Private transfer**: notes are spent and created inside the pool. No
+   amount is published.
+3. **Withdrawal**: notes are spent and the reserve pays the submitting
+   account. The amount is public.
 
-## How To Use Them
+The reserve starts empty, so a pool can never pay out more than was
+deposited.
 
-1. Enable confidential support on validator nodes. Validators must agree on
-   the verifier backend, active verifying keys, Poseidon/Pedersen parameter
-   IDs, and confidential rules version. Nodes reject peers or blocks with
-   mismatched confidential feature digests.
-2. Publish or register the verifying keys and parameter sets used by the
-   circuits. Wallets and operators should refer to keys by
-   `VerifyingKeyId`, for example `halo2/ipa:vk_transfer`.
-3. Register the asset as ZK-capable with `RegisterZkAsset`, or stage a
-   policy transition from `TransparentOnly` to `Convertible` or
-   `ShieldedOnly`.
-4. Shield public funds with `Shield`. The wallet creates a note commitment
-   and encrypted payload for the recipient before it submits the
-   transaction.
-5. Transfer privately with `ZkTransfer`. The wallet builds a proof that it
-   owns the input notes, that the input and output values balance, and that
-   every spent note is anchored in a recent commitment tree.
-6. Unshield only when the asset policy allows it. `Unshield` reveals the
-   public amount and recipient account, spends the private note nullifier,
-   and can create private change outputs.
-7. Audit by reading confidential events, proof records, nullifier status,
-   and anonymous escrow records through typed queries and Torii endpoints.
+Creating a pool needs the `CanEnactGovernance` permission. The instructions
+are `BootstrapPrivacyOrchardPoolV1`, `BootstrapPrivacyIronwoodPoolV1`,
+`BootstrapPrivacyPgcAccountsV1`, and, for the other three protocols,
+`BootstrapPrivacyProofManagedPoolV1`.
 
-## CLI Examples
+`SubmitPrivacyProofV1` also carries proofs that change no balance: range
+proofs, polynomial commitments, and anonymous credential presentations.
 
-The ZK CLI commands are intended for operator and testing flows. Production
-wallets should generate commitments, encrypted payloads, and proofs with a
-wallet/prover library before submitting the resulting instructions.
+### What stays public
 
-Register a hybrid ZK-capable asset:
+These facts are on the ledger for every private-pool transaction:
+
+- the account that signs and submits the transaction, and its network fee
+- the protocol, the pool, and the asset definition
+- the time of the transaction and the pool root it was proved against
+- the number of inputs and outputs, and, where the protocol uses them, the
+  nullifiers, the new note commitments, and the encrypted notes
+- the amount and direction of a deposit or withdrawal, and the reserve
+  balance
+
+Some protocols publish more:
+
+- The private-note, FCMP++, and PQ-MASP pools publish a recipient key with
+  each encrypted note. A receiver who reuses a key links those payments.
+- PQ-MASP publishes a digest of the authorization key. Reusing that key
+  links the spends made with it.
+- PGC publishes the whole set of candidate accounts and the number of
+  recipients. The sender and receivers are hidden only among those accounts.
+
+Everyone who can read the ledger sees these facts, including validators and
+auditors. Submitting several transactions from one account links them, and
+so do matching deposit and withdrawal amounts. The protocols do not hide
+network traffic: a node that accepts a request can still observe where it
+came from.
+
+### Check what a node supports
+
+`GET /v1/privacy/capabilities` returns the exact protocols in the running
+build and marks each one available or unavailable, with a reason. The request
+must be signed by an account. `Available` describes the compiled verifier. It
+does not show that a pool exists or that the protocol has been audited.
+
+SDK methods:
+
+| SDK        | Method                                    |
+| ---------- | ----------------------------------------- |
+| Rust       | `get_privacy_capabilities`                |
+| Python     | `ToriiClient.privacy_capabilities_v1`     |
+| JavaScript | `getPrivacyExact12CapabilityManifestV1`   |
+| Swift      | `getPrivacyExact12CapabilityManifestV1`   |
+| Kotlin     | `HttpClientTransport.getPrivacyCapabilities` |
+
+For private settlement between dataspaces, see
+[atomic private settlement](/get-started/atomic-private-settlement).
+
+## Wallet Proofs
+
+The SDKs also contain a separate local prover for confidential notes. The
+data model has no `Shield`, `ZkTransfer` or `Unshield` instruction, so these
+proofs do not authorize ledger changes. Asset definitions can carry a
+confidential policy mode (`TransparentOnly`, `Convertible`, or
+`ShieldedOnly`), but no instruction creates or spends notes under it.
+
+Create `iroha_core_zk::confidential::ConfidentialProver` with a typed `NetworkId`, an `AssetDefinitionId` and an owned `Zeroizing<[u8; 32]>` spend key. Move one or two real note openings into `prove_transfer` or `prove_unshield`.
+
+Use `ConfidentialTree::Paths` with an authenticated root and exactly one membership path per actual input. No dummy note or path is needed. The path directions must match the input leaf index.
+
+For `prove_unshield`, `None` selects full redemption; `Some(change)` supplies the exact private remainder. The prover selects canonical circuits and keys and verifies the proof locally. The spend key and owned openings are cleared on drop. Handle failures through `ConfidentialProverError`.
+
+For JavaScript, see the [SDK wallet example](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/README.md#native-privacy-bridge) using `ConfidentialProver`, `proveTransfer()` and `proveRedemption()` to create local proofs.
+
+For Python, see the [wallet example](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/examples/confidential_redemption.py): `ConfidentialProver` provides `prove_transfer` and `prove_unshield` for local proofs without submitting a transaction.
+
+Securely save the private change opening before proving. After authenticating its new leaf index, reconstruct the saved opening and use one of these helpers: `ConfidentialUnshieldOutputV3::into_input` (Rust), `ConfidentialChange.to_input` (Python), `ConfidentialChange.asInput` (Swift), `ConfidentialChangeNote.toInput` (Kotlin), `ConfidentialChangeNote.ToInput` ([C#](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/csharp/README.md#local-confidential-wallet-proofs)), `confidentialChangeToInput` (JavaScript). They use the wallet's default diversifier, which can differ from the consumed input's diversifier.
+
+## Local Example
+
+Run the example from the implementation repository. It uses operating-system randomness and creates a local proof without submitting a transaction:
 
 ```bash
-iroha app zk register-asset \
-  --asset <asset-definition-id> \
-  --allow-shield true \
-  --allow-unshield true \
-  --vk-transfer halo2/ipa:vk_transfer \
-  --vk-unshield halo2/ipa:vk_unshield \
-  --vk-shield halo2/ipa:vk_shield
+cargo run -p iroha_core_zk --example confidential_redemption
 ```
 
-Build a versioned encrypted payload envelope for the shielded note:
+## Privacy Limits
 
-```bash
-iroha app zk envelope \
-  --ephemeral-pubkey 0101010101010101010101010101010101010101010101010101010101010101 \
-  --nonce-hex 020202020202020202020202020202020202020202020202 \
-  --ciphertext-b64 AQIDBA== \
-  --print-json \
-  --output note-envelope.bin
-```
+This section applies to the local wallet proofs. Input commitments are public and link a spend to its consumed notes. Proofs hide note amounts, nonces, spend keys and Merkle paths; public redemption amounts remain visible. They do not provide transaction unlinkability, account anonymity or network anonymity.
 
-The CLI prepares the asset policy, verifying-key references, and encrypted
-note envelope. It does not expose `shield` or `unshield` transaction
-subcommands. Build those instructions with an SDK and submit them as an
-ordinary quoted, signed transaction.
-
-An unshield proof attachment has this shape:
-
-```bash
-cat > unshield-proof.json <<'JSON'
-{
-  "backend": "halo2/ipa",
-  "proof_b64": "BASE64_PROOF_BYTES",
-  "vk_ref": {
-    "backend": "halo2/ipa",
-    "name": "vk_unshield"
-  }
-}
-JSON
-```
-
-## SDK Example
-
-The exact proof bytes come from the configured proof backend. The
-transaction payload only needs the public inputs and the proof attachment:
-
-```rust
-use iroha_data_model::{
-    isi::zk::{Unshield, ZkTransfer},
-    prelude::{AccountId, AssetDefinitionId, InstructionBox},
-    proof::{ProofAttachment, ProofBox, VerifyingKeyId},
-};
-
-fn transfer_instruction(
-    asset: AssetDefinitionId,
-    input_nullifier: [u8; 32],
-    output_commitment: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_transfer");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    ZkTransfer::new(
-        asset,
-        vec![input_nullifier],
-        vec![output_commitment],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-
-fn unshield_instruction(
-    asset: AssetDefinitionId,
-    recipient: AccountId,
-    amount: u128,
-    input_nullifier: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_unshield");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    Unshield::new(
-        asset,
-        recipient,
-        amount,
-        vec![input_nullifier],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-```
-
-## Anonymous Asset Escrow
-
-Anonymous asset escrow uses the same shielded transfer machinery for
-escrowed value. The parties and escrow state are still recorded in the
-escrow record, but the funding, release, cancellation, and resolution legs
-use shielded nullifiers and output commitments.
-
-For detailed escrow ISI behavior and examples, see
-[Native Asset Escrow](/blockchain/escrow.md#anonymous-escrow).
-
-The lifecycle is:
-
-1. `OpenAnonymousAssetEscrow` spends shielded funding notes and creates one
-   escrow commitment.
-2. `AcceptAnonymousAssetEscrow` records the buyer.
-3. `MarkAnonymousEscrowPaymentSent` records that the buyer sent payment
-   off-chain.
-4. `ReleaseAnonymousAssetEscrow` spends the escrow commitment to buyer
-   output commitments.
-5. `CancelAnonymousAssetEscrow` spends the escrow commitment back to seller
-   output commitments when payment has not been marked.
-6. `OpenAnonymousEscrowDispute` and `ResolveAnonymousEscrowDispute` handle
-   disputed escrows with evidence hashes and a resolver-controlled split.
-
-Use the anonymous escrow queries listed in
-[Queries](/reference/queries.md#escrow-and-proof-records) to inspect escrow
-records and statuses.
-
-## Math
-
-The notation below describes the confidential asset flow. Implementations
-use the active circuit and parameter IDs from the asset policy and verifier
-registry, so clients should treat commitments, nullifiers, and proof bytes
-as opaque outputs of the wallet/prover.
-
-A shielded note can be described as:
-
-$$
-n = (\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-where `owner` is derived from the recipient's viewing or spend material and
-`rho` is note randomness.
-
-The note commitment is a hiding commitment:
-
-$$
-C = \mathsf{Commit}(\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-For the current confidential transfer circuits, the public inputs include
-note commitments, nullifiers, a Merkle root, an asset tag, and a chain tag.
-The circuit enforces a commitment relation of this shape:
-
-$$
-C = H_c(\mathsf{amount}, \rho, \mathsf{owner\_tag}, \mathsf{asset\_tag})
-$$
-
-When a note is spent, the wallet derives a nullifier:
-
-$$
-N = H_n(\mathsf{spend\_key}, \rho, \mathsf{asset\_tag}, \mathsf{chain\_tag})
-$$
-
-`N` is public. It does not reveal the note, but it is stable for that note
-and chain, so Iroha can reject a second spend with the same nullifier.
-
-The commitment tree proves note existence. If a wallet spends commitment
-`C_i`, the proof includes a private Merkle path from `C_i` to a recent
-public root:
-
-$$
-\mathsf{MerkleRoot}(C_i, \mathsf{path}) = R
-$$
-
-For a shielded-to-shielded transfer, the proof also enforces value
-conservation:
-
-$$
-\sum \mathsf{inputs} = \sum \mathsf{outputs}
-$$
-
-For an unshield, the public amount is included:
-
-$$
-\sum \mathsf{inputs} = \mathsf{public\_amount} + \sum \mathsf{private\_change}
-$$
-
-The submitted proof can be summarized as:
-
-$$
-\mathsf{Verify}(\mathsf{vk}, \mathsf{public\_inputs}, \pi) = \mathsf{true}
-$$
-
-where `public_inputs` are the commitments, nullifiers, root, asset tag,
-chain tag, and any public unshield amount. The witness contains the note
-amounts, randomness, spend material, and Merkle paths. Validators verify
-the proof and then mutate ledger state by appending output commitments and
-marking input nullifiers as spent.
-
-## What Is Public
-
-Anonymous transactions do not make every observable fact private. The
-following data can still be public:
-
-- the transaction hash, block height, and ordering
-- the submitting transaction authority unless the application uses a
-  private entrypoint or relayer pattern
-- the asset definition being used
-- nullifiers and output commitments
-- proof hashes, verifying-key references, and optional envelope hashes
-- public amount and recipient account for `Unshield`
-- anonymous escrow seller, buyer, status, timestamps, and evidence hashes
-
-Design applications so this public metadata does not reveal the business
-relationship you are trying to protect.
-
-## Related Reference
-
-- [`AssetConfidentialPolicy`](/reference/data-model-schema.md)
-- [`ConfidentialEvent`](/reference/data-model-schema.md)
-- [`ProofAttachment`](/reference/data-model-schema.md)
-- [`SignedTransaction.attachments`](/reference/data-model-schema.md)
-- [Escrow and proof queries](/reference/queries.md#escrow-and-proof-records)
+An application must use an implemented protocol-owned ledger operation with its own authorization and state checks. A locally verified proof alone does not approve a spend or create a ledger entry.

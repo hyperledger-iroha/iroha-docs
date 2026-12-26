@@ -1,37 +1,38 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Туынды активтерді сенімхатта сақтау {#native-asset-escrow}
+# Активтерге арналған кіріктірілген эскроу {#native-asset-escrow}
 
 ## Нәтиже {#outcome}
 
-Нарықтық сенімгерлік шот пен тағайындалған активті құлыптау арасынан таңдаңыз, ағымдағы терілген өмірлік циклді Rust немесе Python арқылы орындаңыз, әр құлыптау әрекетін сіз шын мәнінде байқап отырған қалған сомаға байлаңыз, және JavaScript ішінен жергілікті Kotodama сенімгерлік шот беттерін жинаңыз.
+Маркетплейс эскроуы мен алушысы бекітілген актив құлпының бірін таңдаңыз, ағымдағы типтелген өмірлік циклді Rust немесе Python арқылы орындаңыз, құлып бойынша әр қайталау әрекетін өзіңіз нақты көрген қалған сомаға байлаңыз және Kotodama тілінің кіріктірілген эскроу интерфейсін JavaScript арқылы компиляциялаңыз.
 
-## Алдын ала шарттар {#prerequisites}
+## Алғышарттар {#prerequisites}
 
-- Сандық актив анықтамасы және жеткілікті мөлшерде иелік ететін ашушы/сатушы.
-- Әр қадам ұсынатын әрбір тарап үшін қаржыландырылған, бір кілтті I105 клиенттер. Қолма-қол төлем жасалған транзакцияны қол қойылған есептік жазба `fee_payment` ниетін пайдаланыңыз, оның төлем активі ағымдағы Taira тесттік желіге қаржыландыру қызметінің жауабымен сәйкес келеді; құжаттамадан активтің идентификаторын қоспаңыз.
-- Ағымдағы Rust немесе Python SDK Iroha протоколын аяқтау `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- JavaScript компилятор мысалы үшін, Node.js 24 плюс жергілікті даму ортасында жасалған `@iroha/iroha-js` пакеті және оның түпнұсқа `iroha_js_host`; [JavaScript SDK source-build орнату](/kk/guide/tutorials/javascript.md#build-from-source) орындаңыз. Браузерлік құрастырулар түпнұсқа хостты жүктеу орнына `compilerUrl` қамтамасыз етуі керек.
-- Taira активтерді ауыстыру және сақтандыру нұсқауларын қабылдауы керек. Актив иелері актив саясаты рұқсат берген жағдайда қарапайым өмірлік циклді пайдалана алады; шешу Дауларға жаһандық `CanResolveEscrowDispute` рұқсат қажет. Қажетті қоғамдық блокчейн желісінің уәкілетті субъект болмаған жағдайда өнделген жергілікті желіні пайдаланыңыз.
+- Сандық актив анықтамасы және жеткілікті мөлшерге ие сатушы немесе құлыпты жасайтын аккаунт.
+- Қадам жіберетін әрбір тарап үшін қаржыландырылған, бір кілтті I105 аккаунты. Әр тарап өз транзакцияларының желілік комиссиясын өзі төлейді.
+- Iroha репозиторийінің `a75648058b70af6a961af0570ed8142520aeca8b` коммитінен алынған ағымдағы Rust немесе Python SDK.
+- JavaScript компиляторының мысалы үшін Node.js 24, сондай-ақ жергілікті құрастырылған `@iroha/iroha-js` пакеті және оның нативті `iroha_js_host` модулі; [JavaScript SDK құралын бастапқы кодтан құрастыру баптауын](/kk/guide/tutorials/javascript.md#build-from-source) орындаңыз. Браузерге арналған құрастырылымдар нативті хост модулін жүктеудің орнына `compilerUrl` беруі тиіс.
+- [Iroha желісін іске қосу](/kk/get-started/launch-iroha.md) бетінен алынған, жасалған жергілікті желі немесе тараптар активті ұстайтын басқа желі. Актив саясаты рұқсат етсе, актив иелері кәдімгі өмірлік циклді пайдалана алады. Дауды шешуге жаһандық `CanResolveEscrowDispute` рұқсаты қажет.
 
-Нарық алаңының эскроу модельдері сатушыны, сатып алушыны, тізбеден тыс төлемді және босатуды қамтиды. Жалпы құлыптар мақсатты атайды және қажет болса бөлек босату авторизациясының негізгі тұлғасын көрсетеді; олар ішінара төлем алу, болдырмау және мерзімінің аяқталуын қолдайды.
+Маркетплейс эскроуы сатушыны, сатып алушыны, блокчейннен тыс төлемді және босатуды модельдейді. Жалпылама құлыптар алушыны және қалауыңызша босату құқығы бар бөлек аккаунтты атайды; олар ішінара төлеуді, күшін жоюды және мерзімнің өтуін қолдайды.
 
 ## Қадамдар {#steps}
 
-### 1. Rust арқылы нарықтағы кепіл процессін аяқтаңыз {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust арқылы маркетплейс эскроуын аяқтау {#_1-complete-a-marketplace-escrow-with-rust}
 
-Бұл функция нақты терілген идентификаторлар мен клиенттерді қабылдайды. Ол 40 бірлікті ашады, сатып алушыға off-chain төлемді қабылдауға және белгілеуге мүмкіндік береді, содан кейін сатушыға кепілдік пеншесін босатуға мүмкіндік береді. Әрбір жіберу `FeePaymentIntent` арқылы авторизация уәкілетті субъектал шығындарын төлейтінін көрсетеді.
+Бұл функция нақты типтелген ID мәндерін және клиенттерді алады. Ол 40 бірлікке эскроу ашады, сатып алушыға қабылдап, блокчейннен тыс төлемді белгілеуге, содан кейін сатушыға сақтаудағы активті босатуға мүмкіндік береді. Әр жіберуде комиссия төлеуші ретінде уәкілетті аккаунт `FeePaymentIntent` арқылы көрсетіледі, ал `submit` транзакция Applied болғаннан кейін қайтады.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-Қамқоршылық шотты блокчейн тізілімі басқарады. Қарапайым активтерді беру токенін беру активті қамқоршылықтың өмірлік циклінен тыс шығаруға мүмкіндік бермейді.
+`EscrowId::new(Hash::new("your-offer-name"))` эскроу ID-ін атаудан алады. Кастодиандық аккаунтты тізілім басқарады. Активті аударудың кәдімгі рұқсат токенін беру белсенді кастодиандық қаражатты эскроу өмірлік циклінен тыс шығарып алуға мүмкіндік бермейді.
 
-### 2. Ашып, Python көмегімен жалпы құлыпты ішінара сызыңыз {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python арқылы жалпылама құлып жасау және одан ішінара төлеу {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Шығару рұқсатын беретін басты тұлға қаражатты шығару алдында қол қойылған түпнұсқа жазбаны сұрайды. Сол дәл `remaining_amount` нөмірін беру оптимистік қатарлылықты қамтамасыз етеді: ескірген параллель сұрау екі рет сақтау есебінен ұсталу орнына қабылданбайды.
+Босату құқығы бар аккаунт ішінара төлеуден бұрын қол қойылған сұраумен кіріктірілген жазбаны оқиды. Дәл сол `remaining_amount` мәнін беру оптимистік параллельдікті қамтамасыз етеді: ескірген параллель сұраныс сақтаудағы қаражатты екі рет шегерудің орнына қабылданбайды.
+
+[Python практикалық сабағындағыдай](/kk/guide/tutorials/python.md), клиентті нақты бір желі үшін жасаңыз:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Функция сол клиентті, тараптардың аккаунт ID мәндерін және өңделмеген жеке кілт байттарын алады. SDK тізілімдегі эскроу ID-ін `escrow_id` мәтінін хэштеу арқылы алады.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK `expected_remaining_amount` көрсетілмеген кезде автоматты түрде сұрау жасай алады, бірақ бақыланған мәнді беру қолданба кодында қол қойылған экономикалық шартты көрінетін етеді.
+`fee_payment` берілмесе, комиссияны қол қоятын аккаунт төлейді.
 
-Rust құлып ағындары үшін, қазіргі конструкторлар сондай-ақ бақылаған мөлшерді талап етеді:
+`expected_remaining_amount` берілмесе, Python SDK оны автоматты түрде сұрай алады, бірақ көрген мәніңізді беру қол қойылған экономикалық алғышартты қолданба кодында көрнекі етеді.
+
+Rust тіліндегі құлып процестерінде ағымдағы конструкторлар да көрілген соманы талап етеді:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` үш мәнді қабылдайды; `CancelAssetLock::new` екі мәнді қабылдайды. Күтілетін қалған соманы жіберу ескі, қауіпсіз емес техникалық шақыру формасын сипаттайды.
+`DrawdownAssetLock::new` үш мән, ал `CancelAssetLock::new` екі мән алады. Құлыптағы сома өзгеше болса, екеуі де сұранысты қабылдамайды.
 
-### 3. JavaScript-ден Kotodama эскроу бетін жинақтаңыз {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript арқылы Kotodama эскроу интерфейсін компиляциялау {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript типтелмеген жергілікті нұсқауларды ойлап табудың қажеті жоқ. Ағымдағы компилятор блокчейн тіркелгіш депозит кірістірмелерін Kotodama-ге көрсетеді; орналастыру және техникалық шақырулар кейін [Ақылды келісімді құрыңыз және орналастырыңыз](./smart-contracts.md)-ге сәйкес жүргізіледі.
+JavaScript тілінде типтелмеген кіріктірілген нұсқауларды ойлап табудың қажеті жоқ. Ағымдағы компилятор тізілімнің кіріктірілген эскроу функцияларын Kotodama тіліне ұсынады; одан кейінгі орналастыру мен шақырулар [Смарт-келісімшартты құрастыру және орналастыру](./smart-contracts.md) бетіне сай орындалады.
 
-Оны `native_escrow.ko` ретінде сақтаңыз:
+Мұны `native_escrow.ko` атауымен сақтаңыз:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Оны `compile-native-escrow.mjs` ретінде сақтаңыз және оны Node.js ішіндегі дәл сол көзді жинау үшін пайдаланыңыз:
+Мына кодты `compile-native-escrow.mjs` атауымен сақтап, дәл сол бастапқы кодты Node.js арқылы компиляциялау үшін пайдаланыңыз:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,19 +239,20 @@ console.log({
 })
 ```
 
-Оны алдын ала талаптарда сипатталған бастапқы көзден құрастырылған пакет ортасынан іске қосыңыз:
+Оны алғышарттарда сипатталған, бастапқы кодтан құрастырылған пакет ортасынан іске қосыңыз:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## Растау {#verify}
+## Тексеру {#verify}
 
-Нарықтағы эскроу үшін, шығарылғаннан кейін `FindAssetEscrowById` және екі тараптың активтерін тексеріңіз. Жазба `Released` болуы керек, сатып алушының атын көрсетіңіз және ешқандай қалдық күзет жоқ екенін көрсетіңіз. Жоғарыдағы Python құлып үшін қайтарылған ID-ді сақтап, қол қойылған сұрауды қайталаңыз:
+Маркетплейс эскроуында босатудан кейін `FindAssetEscrowById` нәтижесін және екі тараптың актив баланстарын сұраңыз. Жазба `Released` мәртебесінде болуы, қабылдаған сатып алушыны атауы және сақтауда қаражат қалмағанын көрсетуі тиіс. Жоғарыдағы Python құлпы үшін қайтарылған ID-ді сақтап, қол қойылған сұрауды қайталаңыз:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Сонымен қатар, тағайындалған мекен-жайдың активтерін тексеріп, оның төрт бірлікке өскенін растаңыз. Эскроу жазбасы мен тағайындалған мекен-жайдың соңғы күйі жоқ транзакция протоколының нәтижесі жазбасы толық тексеру болып табылмайды.
+Алушының актив балансын да сұрап, оның төрт бірлікке көбейгенін растаңыз. Эскроу жазбасы мен алушының операциядан кейінгі күйінсіз транзакция түбіртегінің өзі толық тексеру болып саналмайды.
 
 ## Ақауларды жою {#troubleshooting}
 
-- `Not permitted` ашу кезінде әдетте авторизациялау субъектісі таңдалған активті сақтау орнына ауыстыра алмайтынын білдіреді. Дауларды шешудің бөлек жаһандық `CanResolveEscrowDispute` қақпасы бар.
-- `expected remaining amount` бас тарту - бұл оптимистік сәйкестік қақтығысы. Жазбаны қайта сұраңыз, басқа төлем/жабу әрекеті ниет етілгенін анықтаңыз, және жаңа күй қолайлы болған жағдайда ғана жаңа нұсқаулыққа қол қойыңыз.
-- Тек конфигурацияланған шығарылымды авторизациялау негізгі тұлғасы ғана сенім тігілген құлыпты аша алады. Мақсат тек қана қаражат алатыны үшін оны босата алмайды.
-- Нарық алаңының шығарылымы тек қабылдау және төлем жіберілген күйінен кейін ғана заңды болып табылады; болдырмау бұрынғы өмірлік циклдің күйлерімен шектеледі.
-- Жарамдылық беделді блокчейн тізілім уақытына негізделеді. Жергілікті жүйе сағатының уақыт аяқталуын `ExpireAssetLock` өтеді деп дәлел ретінде қарастырмаңыз.
-- Төлемнің сәтсіз болуы осы өмірлік цикл қадамын ұсынатын тарапқа тиесілі. Қор сатып алушы, сатушы/ашушы және босату авторизациясы уәкілетті субъект Taira дербес өзгереді.
+- Ашу кезіндегі `Not permitted` әдетте уәкілетті аккаунт таңдалған активті сақтауға аудара алмайтынын білдіреді. Дауды шешу үшін бөлек жаһандық `CanResolveEscrowDispute` рұқсаты қажет.
+- `expected remaining amount` себебімен қабылдамау — оптимистік параллельдік қайшылығы. Жазбаны қайта сұрап, басқа ішінара төлеу/күшін жою әдейі жасалған-жасалмағанын анықтаңыз және жаңа күй қолайлы болса ғана жаңа нұсқауға қол қойыңыз.
+- Сенімді құлыптан қаражатты тек конфигурацияда көрсетілген босату құқығы бар аккаунт төлей алады. Алушы қаражат өзіне түсетіндіктен ғана құлыпты босата алмайды.
+- Маркетплейсте босату тек ұсыныс қабылданып, төлем жіберілген күйге жеткеннен кейін жарамды; күшін жоюға өмірлік циклдің одан ерте күйлерінде ғана рұқсат етіледі.
+- Мерзімнің өтуі тізілімнің сенімді уақыты бойынша анықталады. Жергілікті жүйелік сағат бойынша тайм-аутты `ExpireAssetLock` өтетінінің дәлелі деп қарамаңыз.
+- Комиссия қатесі өмірлік циклдің сол қадамын жіберген тарапқа қатысты. Сатып алушыны, сатушыны/құлыпты жасаған аккаунтты және босату құқығы бар аккаунтты бөлек-бөлек қаржыландырыңыз.
 
-## Дереккөз және қатысты құжаттар {#source-and-related-docs}
+## Бастапқы код және қатысты құжаттар {#source-and-related-docs}
 
-- [Тұрақты бастапқы код нұсқасындағы жергілікті эскроу нұсқаулығы моделі](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Тұрақты бастапқы код нұсқасындағы жергілікті эскроу интеграциялық тесттері](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python бекітілген бастапқы код ревизиясындағы эскроу клиентінің әдістері](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama байтекселдірілген эскроу үлгісі бекітілген бастапқы код нұсқасында](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Табиғи актив депозиті](/kk/blockchain/escrow.md)
-- [Ауыстырылатын мүлік](./fungible-assets.md)
+- [Бекітілген коммиттегі кіріктірілген эскроу нұсқауларының моделі](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [Бекітілген коммиттегі кіріктірілген эскроудың интеграциялық тесттері](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Бекітілген коммиттегі Python эскроу клиентінің әдістері](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Бекітілген коммиттегі Kotodama кіріктірілген эскроу үлгісі](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Активтерге арналған кіріктірілген эскроу](/kk/blockchain/escrow.md)
+- [Өзара алмастырылатын активтер](./fungible-assets.md)
 - [Рұқсаттар мен рөлдер](./permissions-and-roles.md)

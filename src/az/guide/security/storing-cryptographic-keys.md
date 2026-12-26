@@ -1,87 +1,103 @@
 ---
 translation_locale: az
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: ca47d222741be1fdd6ffecc703e66009225c4d003702765432988bbd70af506c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Kriptoqrafik Açarların Saxlanması {#storing-cryptographic-keys}
+# Kriptoqrafik açarların saxlanması {#storing-cryptographic-keys}
 
-Şəxsi açar, onun səlahiyyət verdiyi əsas tərəfindən icazə verilən hər bir əməliyyatı təsdiqləyə bilər. Heç vaxt şəxsi açarı paylaşmayın. Toxum materialını, bərpa sirlərini, daşıyıcı tokenləri və ixrac edilmiş açar fayllarını eyni diqqətlə qoruyun.
+Şəxsi açar öz səlahiyyətli hesabına icazə verilən hər əməliyyatı avtorizasiya edə bilər. Şəxsi açarı heç vaxt paylaşmayın. İlkin dəyər (seed) materialını, bərpa üçün məxfi dəyərləri, bearer tokenlərini və ixrac edilmiş açar fayllarını eyni diqqətlə qoruyun.
 
-İstehsalın başlamasından əvvəl saxlanma dizaynını seçin. Dizayn risk altındakı dəyərə, hesab-nəzarətçi siyasətinə və yerləşdirmənin bərpa prosessinə uyğun olmalıdır.
+Kastodi modelini real istismara başlamazdan əvvəl seçin. Model risk altındakı dəyərə, hesab kontrollerinin siyasətinə və yerləşdirmənin bərpa prosesinə uyğun olmalıdır.
 
-## Məhkəmə nəzarəti sərhədini müəyyən edin {#define-the-custody-boundary}
+## Açarlara məsuliyyətin sərhədini müəyyən edin {#define-the-custody-boundary}
 
-- Hər bir səlahiyyət əsasını, açıq açarı, alqoritmi, mühiti, məqsədi, məsul şəxsi, saxlama yerini, ehtiyat nüsxəni və əvəzləmə prosedurunu inventar siyahısında saxlayın.
-- İnkişaf, test, istehsal, rutin əməliyyatlar, idarəetmə, yerləşdirmə və bərpa üçün ayrı açarlardan istifadə edin.
-- İnsanlara və proseslərə yalnız onların roluna tələb olunan açarlara çıxış hüququ verin.
-- Risk modeli tələb etdikdə yüksək dəyərli və ya idarəetmə imzalanması üçün müstəqil təsdiq tələb edin.
-- Kriptoqrafik imzalayıcının hansı şəbəkə və avtorizasiya vasitəsindən istifadə edə biləcəyini qeyd edin. İmzalama xidməti bu səviyyədən kənar sorğuları rədd etməlidir.
+- Hər səlahiyyətli hesabın, açıq açarın, alqoritmin, mühitin, məqsədin, açarı saxlayan məsul şəxsin, saxlanma yerinin, ehtiyat nüsxənin və əvəzetmə prosedurunun inventar siyahısını aparın.
+- İnkişaf, test, real istismar, gündəlik tranzaksiyalar, idarəetmə, yerləşdirmə və bərpa üçün ayrı açarlardan istifadə edin.
+- Şəxslərə və proseslərə yalnız rollarının tələb etdiyi açarlara giriş verin.
+- Risk modeli tələb edirsə, yüksək dəyərli və ya idarəetmə ilə bağlı imzalama üçün müstəqil razılıq tələb edin.
+- İmzalayanın hansı şəbəkədən və hansı səlahiyyətli hesabdan istifadə edə biləcəyini qeyd edin. İmzalama xidməti bu çərçivədən kənar sorğuları rədd etməlidir.
 
-## Uyğun Saxlama Metodunu Seçin {#choose-an-appropriate-storage-method}
+## Uyğun saxlama üsulunu seçin {#choose-an-appropriate-storage-method}
 
-Yerli inkişaf, nəzarətli testlər və ya təhlükəsiz saxlanma təhvilvermə üçün açar icazəsi məhdudlaşdırılmış fayla ixrac edilə bilər. Dəstəklənən Unix platformasında yeni bir açar qovluğu yaratmaq üçün `kagami` istifadə edin:
+Lokal inkişaf, nəzarətli testlər və ya açarın kastodiyə təhlükəsiz təhvil verilməsi üçün açarı girişi məhdudlaşdırılmış fayla ixrac etmək olar. Dəstəklənən Unix platformasında `kagami` ilə yeni açar qovluğu yaradın:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Üst direktoriyanın mövcud olması vacibdir. Hədəf yeni olmalı və ya artıq cari istifadəçinin sahibi olmalıdır, rejim `0700`, simvolik keçidlərdən azad olmalı və boş olmalıdır. Kagami yazır `public.key` və `private.key` rejim `0600` ilə; `--pop` həmçinin `pop.hex` yazır. Əmr, Kagami yalnız sahiblər üçün fayl sistemi qaydalarını tətbiq edə bilmədiyi platformalarda uğursuz olur.
+Üst qovluq mövcud olmalı, hədəf qovluq isə mövcud olmamalıdır. Kagami onu elə yaradır ki, yalnız siz aça bilərsiniz. Kagami `public.key` və `private.key` fayllarını `0600` rejimi ilə yazır; `--pop` həmçinin `pop.hex` faylını yazır. Kagami-nin fayl sistemində yalnız sahibə giriş verən qaydaları tətbiq edə bilmədiyi platformalarda əmr xəta ilə bitir.
 
-Şəxsi açar faylı şifrələnməmiş ixracdır. Onu mənbə nəzarətində, paylaşılan qovluqlarda, qeydlərdə, biletlərdə, çatlarda və yığım artefaktlarında saxlamayın. İstehsal açarını təsdiqlənmiş mühafizə sərhədinə idxal edin, sonra isə ixracı yerləşdirmə proseduruna uyğun olaraq silin. İstehsalda inkişaf açarını yenidən istifadə etməyin.
+Şəxsi açar faylı şifrələnməmiş ixrac faylıdır. Onu versiya nəzarətində, ortaq qovluqlarda, loqlarda, dəstək müraciətlərində, söhbətlərdə və yığma artefaktlarında saxlamayın. Real istismar açarını təsdiqlənmiş kastodi sərhədinə idxal edin, sonra ixrac faylını yerləşdirmənin proseduruna uyğun silin. İnkişaf açarından real istismarda təkrar istifadə etməyin.
 
-İstehsalat üçün, tövsiyə olunan yoxlanılmış saxlama sərhədini seçin, məsələn:
+Real istismar üçün auditdən keçmiş kastodi sərhədinə üstünlük verin, məsələn:
 
-- aparat təminatlı təhlükəsizlik modulu və ya aparat dəstəkli açar saxlayıcı
-- əməliyyat sistemi və ya mobil açar saxlama məkanı
-- təcrid olunmuş imza xidməti
-- yalnız səlahiyyətli iş yükünə açar verən gizli menecer
+- aparat təhlükəsizlik modulu və ya aparatla qorunan açar anbarı
+- əməliyyat sisteminin və ya mobil cihazın açar anbarı
+- təcrid olunmuş imzalama xidməti
+- açarı yalnız avtorizasiya olunmuş iş yükünə verən məxfi dəyərlər meneceri
 
-Seçilmiş inteqrasiya bu xüsusiyyəti dəstəkləyirsə, açar materialını ixrac olunmaz halda saxlayın. Saxlama sistemi tərəfindən Iroha icazə əsasının tələb etdiyi alqoritm və imzalama əməliyyatının dəstəkləndiyini təsdiqləyin.
+Seçilmiş inteqrasiya bu xüsusiyyəti dəstəkləyirsə, açar materialını ixrac edilə bilməyən vəziyyətdə saxlayın. Kastodi sisteminin Iroha səlahiyyətli hesabının tələb etdiyi alqoritmi və imzalama əməliyyatını dəstəklədiyinə əmin olun.
 
-Saxlanılan halda şifrələmə saxlanılan nüsxəni qoruyur. Lakin icazəsiz bir proses və ya operator deşifrə edilmiş baytları əldə etdikdən sonra açarı qorumur. Hostu möhkəmləndirin, proqram təminatının icra mühitinə girişə məhdudiyyətlər qoyun və imzalama fəaliyyətini izləyin.
+Saxlanan məlumatların şifrələnməsi yaddaşdakı nüsxəni qoruyur. İcazəsiz proses və ya operator şifrəsi açılmış baytları əldə etdikdən sonra o, açarı qorumur. Serverin təhlükəsizliyini gücləndirin, icra zamanı girişi məhdudlaşdırın və imzalama fəaliyyətini izləyin.
 
-## İmzalama İş Axınlarını Qoruyun {#protect-signing-workflows}
+## Qovşağın açar faylları {#node-key-files}
 
-- İmzalama sistemlərinə giriş üçün adlandırılmış operator kimliklərindən, güclü autentifikasiyadan və yoxlanılmış girişdən istifadə edin.
-- Xam açarları komanda sətri arqumentlərindən, shell tarixçəsindən, mühit çıxışlarından, proses siyahılarından, qəza hesabatlarından və tətbiq qeydlərindən kənarda saxlayın.
-- Kriptoqrafik imzalayanı yalnız tələb olunan əməliyyat üçün açın. İstifadədən sonra sessiyanı bağlayın və ya müddəti bitmiş hesab edin.
-- Təsdiq etməzdən əvvəl səlahiyyətli şəxs, şəbəkə, təlimatlar, aktivlər və ödənişləri göstərin.
-- Üstünlük verilmiş və ya yüksək dəyərli əməliyyatlar üçün açıq təsdiq tələb edin.
-- Xam şəxsi açarları brauzer səhifələrinin və ümumi məqsədli tətbiq proseslərinin xaricində saxlayın, əgər xüsusi müştəri inteqrasiyası imzalamağı təhvil verə bilərsə.
+`iroha3d` qovşağın şəxsi açarlarını `<data_dir>/secrets/` qovluğundakı sabit fayllardan oxuyur:
 
-Sadə mətnli müştəri konfiqurasiyası yalnız yerli inkişaf və idarə olunan testlər üçün uyğundur. İstehsal inteqrasiyası təsdiqlənmiş mühafizə sərhədindən imzaları əldə etməlidir. Səhmdar Iroha CLI müştəri konfiqurasiyasından şəxsi açar oxuyur və ümumi xarici kriptoqrafik imzalama xidməti adapteri təqdim etmir. Xüsusi müştərilər əməliyyat yükünün kriptoqrafik xəşini yarada və xarici kriptoqrafik imzalayıcı tərəfindən yaradılmış imzanı əlavə edə bilərlər.
+| Fayl | Təyinatı | Fayl yoxdursa |
+| --------------- | ---------------------------------------------------- | ---------------------------------- |
+| `validator.key` | Qovşağı tanıdır və onun konsensus səslərini imzalayır | Qovşaq işə düşməkdən imtina edir |
+| `transport.key` | Şifrələnmiş qovşaq bağlantılarında qovşağı tanıdır | Qovşaq yeni açar yaradır |
+| `streaming.key` | Qovşağın öz axın yayımı sessiyalarının anlıq görüntülərini şifrələyir | Qovşaq yeni açar yaradır |
 
-## Açarları Yedəkləyin və Bərpa Edin {#back-up-and-recover-keys}
+Qovşaq başqa istifadəçilərin oxuya bildiyi, simvolik keçid olan və ya birdən çox sərt keçidi olan açar faylını rədd edir. Onun yuxarısındakı qovluqlara başqa istifadəçilər yaza bilməməlidir.
 
-- Yalnız bərpa siyasəti ehtiyat nüsxəsini tələb edən açarları ehtiyat edin.
-- Ehtiyat nüsxələri şifrələyin və onları canlı kriptoqrafik imzalayıcıdan ayrı saxlayın.
-- Canlı açara tətbiq olunan eyni giriş və təsdiq nəzarətlərini ehtiyat nüsxəyə də tətbiq edin.
-- Vəzifələrin ayrıla biləcəyi hallarda bərpa etimadnamələrini müstəqil nəzarət altında saxlayın.
-- İstehsal açar materialını ifşa etmədən bərpa testləri.
-- Hər bir ehtiyat nüsxənin yaradılmasını, əldə edilməsini, bərpasını və məhv edilməsini qeyd edin və nəzərdən keçirin.
+`validator.key` faylını ondan istifadə edən serverdə `kagami node init` ilə yaradın. Heç vaxt validatorun eyni açarı ilə iki qovşaq işlətməyin. Hər ikisi imzalasa, şəbəkə ziddiyyətli səsləri pozuntunun dəlili kimi qeydə ala bilər.
 
-Əlaqəsiz bir cüzdan mnemonik formatının Iroha özəl açarını təmsil edə biləcəyini fərz etməyin. Yalnız seçilmiş qoruma sistemi tərəfindən dəstəklənən və sınaqdan keçirilmiş bərpa formatından istifadə edin.
+`validator.key` faylının ehtiyat nüsxəsini qovşağın vəziyyətindən ayrı saxlayın. Konsensusun təhlükəsizlik qeydlərini, yəni `<data_dir>/state/kura-sumeragi-records` qovluğunu heç bir ehtiyat nüsxəyə və ya disk imicinə daxil etməyin. Onlar validatorun iki dəfə səs verməsinin qarşısını alır, köhnə nüsxə isə bunu edə bilməz.
 
-## Aşkar olunmuş və ya istifadədən çıxarılmış açarları dəyişdirin {#replace-exposed-or-retired-keys}
+## İmzalama iş axınlarını qoruyun {#protect-signing-workflows}
 
-Hadisə baş verməzdən əvvəl əvəz hazırlayın. Prosedur aşağıdakıları müəyyən etməlidir:
+- İmzalama sistemləri üçün operatorların adlı kimliklərindən, güclü autentifikasiyadan və audit olunan girişdən istifadə edin.
+- Xam açarları əmr sətri arqumentlərində, komanda qabığının tarixçəsində, mühit dəyişənlərinin çıxarışlarında, proses siyahılarında, qəza hesabatlarında və tətbiq loqlarında saxlamayın.
+- İmzalayanın kilidini yalnız tələb olunan əməliyyat üçün açın. İstifadədən sonra sessiyanı bağlayın və ya vaxtını bitirin.
+- Razılıqdan əvvəl səlahiyyətli hesabı, şəbəkəni, təlimatları, aktivləri və komissiyaları göstərin.
+- İmtiyazlı və ya yüksək dəyərli tranzaksiyalar üçün açıq təsdiq tələb edin.
+- Xüsusi müştəri inteqrasiyası imzalamanı başqa komponentə həvalə edə bilirsə, xam şəxsi açarları brauzer səhifələrindən və ümumi təyinatlı tətbiq proseslərindən kənarda saxlayın.
 
-1. açarın ifşa olunduğunu və ya istifadədən çıxarıldığını kim elan edə bilər
-2. təsirə məruz qalmış kriptoqrafik imzalayıcının necə təcrid edildiyi
-3. yeni açarın necə yaradıldığı və təsdiqlənmiş qoruma altında yerləşdirildiyi
-4. hesab üçün, necə səlahiyyətli nəzarətçi dəyişdirilməsi və ya sosial bərpa əvəzləyici tək protokol-standart `AccountId` yaradır və əlaqəli vəziyyəti köçürür
-5. bir node və ya şəbəkə həmkarı üçün, səlahiyyətli zəncir üzərində razılaşdırılmış konsensus açarının dövriyyəsi və ya deaktivləşdirilməsi BLS PoP, aktivləşdirmə və üst-üstə düşmə siyasəti, lokal açar konfiqurasiyası, `trusted_peers_pop` və yerləşdirmə topologiyası ilə necə əlaqələndirilir
-6. asılı olan konfiqurasiyalar, tətbiqlər və operatorlar yeni `AccountId`, açıq açar və ya şəbəkə həmkarının şəxsiyyətini necə mənimsəyir
-7. köhnə açarın səlahiyyət prinsipi necə silinir və onun surətləri necə arxivlənir və ya məhv edilir
-8. şəbəkənin və asılı tətbiqlərin sonradan necə yoxlanıldığı
+Açıq mətnli müştəri konfiqurasiyası yalnız lokal inkişaf və nəzarətli testlər üçün uyğundur. Real istismar inteqrasiyası imzaları təsdiqlənmiş kastodi sərhədi vasitəsilə almalıdır. Standart Iroha CLI şəxsi açarı müştəri konfiqurasiyasından və ya `private_key_file` sahəsinin göstərdiyi, yalnız sahibinin oxuya bildiyi fayldan oxuyur. O, xarici imzalayan üçün ümumi adapter təqdim etmir. Xüsusi müştərilər tranzaksiya məzmununun heşini qura və xarici imzalayanın yaratdığı imzanı əlavə edə bilər.
+
+## Açarların ehtiyat nüsxəsini yaradın və onları bərpa edin {#back-up-and-recover-keys}
+
+- Yalnız bərpa siyasəti ehtiyat nüsxə tələb edən açarların ehtiyat nüsxəsini çıxarın.
+- Ehtiyat nüsxələri şifrələyin və onları işlək imzalayandan ayrı saxlayın.
+- Ehtiyat nüsxəyə işlək açarla eyni giriş və razılıq nəzarətini tətbiq edin.
+- Vəzifələrin bölgüsü tələb olunduqda bərpa üçün giriş məlumatlarını müstəqil kastodidə saxlayın.
+- Bərpanı real istismar açarının materialını ifşa etmədən sınaqdan keçirin.
+- Ehtiyat nüsxənin hər yaradılmasını, ona hər girişi, ondan hər bərpanı və onun hər məhv edilməsini qeyd edin və nəzərdən keçirin.
+
+Əlaqəsi olmayan pulqabı mnemonik formatının Iroha şəxsi açarını ifadə edə biləcəyini güman etməyin. Yalnız seçilmiş kastodi sisteminin dəstəklədiyi və sınaqdan keçirdiyi bərpa formatından istifadə edin.
+
+## İfşa olunmuş və ya istifadədən çıxarılmış açarları əvəz edin {#replace-exposed-or-retired-keys}
+
+Əvəzetməni insidentdən əvvəl hazırlayın. Prosedur bunları müəyyən etməlidir:
+
+1. açarın ifşa olunduğunu və ya istifadədən çıxarıldığını kimin elan edə biləcəyi
+2. təsirə məruz qalan imzalayanın necə təcrid edildiyi
+3. yeni açarın necə yaradıldığı və təsdiqlənmiş kastodiyə necə yerləşdirildiyi
+4. hesab üçün: kontrollerin avtorizasiya olunmuş əvəz edilməsinin və ya sosial bərpanın əvəzedici kanonik `AccountId` identifikatorunu necə yaratdığı və əlaqəli vəziyyəti necə köçürdüyü
+5. qovşaq üçün: konsensus açarının zəncirdə icazəli rotasiyasının və ya deaktiv edilməsinin yeni açarın PoP dəyəri, aktivləşmə və üst-üstə düşmə siyasəti, lokal açar konfiqurasiyası, `trusted_peers_pop` və yerləşdirmə topologiyası ilə necə əlaqələndirildiyi. İcazəli şəbəkədə validatorlar genezisdə sabitlənir, ona görə də validatorun ifşa olunmuş açarını əvəz etmək yeni şəbəkə yaratmaq deməkdir
+6. asılı konfiqurasiyaların, tətbiqlərin və operatorların yeni `AccountId` identifikatoruna, açıq açara və ya qovşaq kimliyinə necə keçdiyi
+7. köhnə açarın səlahiyyətinin necə ləğv edildiyi və onun nüsxələrinin necə arxivləşdirildiyi və ya məhv edildiyi
+8. şəbəkənin və ondan asılı tətbiqlərin sonradan necə yoxlandığı
 
 ::: warning
 
-Şifrələmə və ya yeni parol, surətlənmiş şəxsi açarı yenidən təhlükəsiz edə bilməz. Açarın açıqlanması şübhələnildikdə, açardan istifadəni dayandırın və təsdiqlənmiş əvəzləmə və ya ləğvetmə proseduruna əməl edin.
+Şifrələmə və ya yeni parol kopyalanmış şəxsi açarı yenidən təhlükəsiz edə bilməz. İfşadan şübhələndikdə açardan istifadəni dayandırın və təsdiqlənmiş əvəzetmə və ya ləğvetmə prosedurunu yerinə yetirin.
 
 :::
 
-Baxın [Kriptoqrafik Açarların Yaradılması](./generating-cryptographic-keys.md), [Əməliyyat Təhlükəsizliyi](./operational-security.md) və [Təhlükəsizlik Prinsipləri](./security-principles.md).
+[Kriptoqrafik açarların yaradılması](./generating-cryptographic-keys.md), [İstismar təhlükəsizliyi](./operational-security.md) və [Təhlükəsizlik prinsipləri](./security-principles.md) səhifələrinə baxın.

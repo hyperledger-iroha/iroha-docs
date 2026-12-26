@@ -1,39 +1,48 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
 
-აღმავალი სამუშაო სივრცეში Python SDK არის `iroha-python`. პირველი Iroha 3 გამოშვება მიზნად ისახავს მიმდინარე Torii და Norito ზედაპირებს. დააჭირეთ პაკეტის ვერსია ან წყარო რევიზიონი, რომელიც გამოიყენება თქვენი ინტეგრაციის მიერ, რათა SDK და კვანძი დარჩნენ იმავე სერიალიზაციის ფორმატის რევიზიონზე .
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
-ანონიმური წაკითხვის მაგალითები ქვემოთ მიზნობრივი საჯარო Taira მისამართზე `https://taira.sora.org`. მარშრუტი შეიძლება იყოს მხოლოდ წაკითხვა და მაინც მოითხოვს კანონიკური ანგარიშის ხელმოწერა ან ზუსტი ქსელის ოპერატორის ხელმოწერა; ეს მაგალითები ცალკე აღნიშნულია. მუტაციური მაგალითებია ტრანზაქციის შაბლონები და საჭიროა რეალური Taira ავტორიზაციის პრინციპი, კერძო გასაღები, გადასახადის გადახდის განზრახვა, საკმარისი ტესტნეტი XOR და მიზნობრივი მარშრუტის მიერ მოთხოვნილი აuthentication სანამ ისინი შეიძლება წარდგენილი იყოს.
+`iroha-python` Python SDK-ია. გამოიყენეთ ის რეესტრის მდგომარეობის წასაკითხად, ტრანზაქციების ასაგებად და ხელმოსაწერად, ფინალურობის დასალოდებლად და მოვლენების ნაკადის მისაღებად. მას Python 3.10 ან უფრო ახალი სჭირდება. ააწყვეთ ის კვანძის იმავე საწყისი რევიზიიდან, რომ ორივემ გადაცემის ერთი და იგივე ფორმატი გამოიყენოს.
 
-გამოიყენეთ მაგალითები ამ რიგში:
+[სწრაფი დაწყება](#quickstart) ლოკალურ ქსელზე მუშაობს. შემდგომი მაგალითები საჯარო Taira-სთვისაა, მისამართზე `https://taira.sora.org`. მარშრუტი შეიძლება მხოლოდ წაკითხვისთვის იყოს და მაინც მოითხოვდეს ანგარიშის კანონიკურ ხელმოწერას ან ზუსტად ამ ქსელზე მიბმულ ოპერატორის ხელმოწერას; ასეთი მაგალითები ცალკეა მონიშნული. მდგომარეობის შემცვლელი მაგალითები ტრანზაქციის შაბლონებია და მათ გასაგზავნად საჭიროა Taira-ს რეალური უფლებამოსილი ანგარიში, პირადი გასაღები, საკომისიოს გადახდის ტიპიზებული განზრახვა, სატესტო ქსელის საკმარისი XOR და ავთენტიფიკაცია, რომელსაც სამიზნე მარშრუტი მოითხოვს.
 
-|ეტაპი | დაპირისპირება საზოგადოებასთან Taira?            |რა გჭირთ?|
+მაგალითები ამ თანმიმდევრობით გამოიყენეთ:
+
+| ეტაპი | სრულდება საჯარო Taira-ზე? | რა გჭირდებათ |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|ანონიმური კითხვის ზარები.|დიახ.|Python პაკეტი და ქსელის წვდომა |
-|ანგარიშის ან ოპერატორის მიერ დამოწმებული წაკითხვა |მხოლოდ თქვენი საკუთარი აღიარებული იდენტობის შემთხვევაში.|ზუსტი Taira `NetworkId` და შესაბამისი ანგარიშის ან ოპერატორის გასაღები |
-|ადგილობრივი ხელმოწერისა და ინსტრუქციის მშენებლები |არანაირი ქსელური ზარი სანამ `submit()` |ნეიტური გაგრძელება და თქვენი მთავარი მასალა |
-|მუტაციის ოპერაციები და მომსახურების ზარები |მხოლოდ თქვენს მიერ დაფინანსებულ ანგარიშზე.|ავტორიზაციის ძირითადი ანგარიში, კერძო გასაღები, ზუსტი Taira `NetworkId`, ტიპირებული საფასურის განზრახვა, საფასური აქტივების ბალანსი და მარშრუტის ტოკენები |
-|გაერთიანეთ ჩარჩო კოდექები, კრიპტო და GPU დამხმარეები |მხოლოდ ადგილობრივი |მშობლიური გაფართოება; GPU დამხმარეებს ასევე სჭირდებათ CUDA-სუნებლიანი ბეკენდი |
+| წაკითხვის ანონიმური გამოძახებები | დიახ | დაინსტალირებული SDK wheel პაკეტები და ქსელზე წვდომა |
+| წაკითხვები ანგარიშის ან ოპერატორის ავთენტიფიკაციით | მხოლოდ საკუთარი დაშვებული იდენტობით | Taira-ს ზუსტი `NetworkId` და ანგარიშის ან ოპერატორის შესაბამისი გასაღები |
+| ლოკალური ხელმოწერა და ინსტრუქციების ამგები ფუნქციები | `submit()`-მდე ქსელს არ მიმართავს | ნატიური გაფართოება და თქვენი გასაღების მასალა |
+| მდგომარეობის შემცვლელი ტრანზაქციები და სერვისების გამოძახებები | მხოლოდ საკუთარი დაფინანსებული ანგარიშით | უფლებამოსილი ანგარიში, პირადი გასაღები, Taira-ს ზუსტი `NetworkId`, საკომისიოს გადახდის ტიპიზებული განზრახვა, საკომისიოს აქტივის ბალანსი და მარშრუტების ტოკენები |
+| Connect-ის კადრების კოდეკები, კრიპტოგრაფიისა და GPU-ს დამხმარე ფუნქციები | მხოლოდ ლოკალურად | ნატიური გაფართოება; GPU-ს დამხმარე ფუნქციებს CUDA-ს მხარდაჭერაც სჭირდება |
 
-## დამონტაჟება {#install}
+## ინსტალაცია {#install}
 
-პაკეტის მეტამონაცემების სახელწოდება არის `iroha-python`. არ ჩათვალოთ, რომ არაფუნქციონირებული PyPI ინსტალაცია შეესაბამება ცოცხალ Taira ქსელს. დააყენეთ ბორბლის ან წყარო კოდის სამუშაო ასლი, რომელიც აშენდა იმავე ზემოაღნიშნული რევიზიისგან თქვენი ინტეგრაციის მიზნები:
+ორივე wheel პაკეტი Iroha რეპოზიტორიის ძირეული დირექტორიიდან ააწყვეთ, იმ რევიზიაზე, რომელსაც თქვენი კვანძი იყენებს. ნატიურ wheel პაკეტს Rust-ის დაფიქსირებული ინსტრუმენტები სჭირდება:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-თუ თქვენი პროექტი უშუალოდ მოიხმარს სამუშაო სივრცეს, დააინსტალირეთ Python დამოკიდებულებები და შექმენით ადგილობრივი გაფართოება, სანამ ჩატარებთ მაგალითებს, რომლებიც იყენებენ `Instruction`, `TransactionDraft`, ხელმოწერა, კრიპტო, SoraFS მშობლიური დამხმარეები, GPU დამხმარეები ან Connect ჩარჩო კოდეკები. გამოიყენეთ აღმასრულებელი ბრძანება `python/iroha_python/README.md`, შემდეგ შეამოწმეთ, რომ ადგილობრივი ექსპორტი ატვირთება:
+WebSockets-ით ნაკადის მიღებას ასევე სჭირდება `websocket-client` პაკეტი, რომელსაც `ws` დამატება აყენებს. შეამოწმეთ, რომ ნატიური ექსპორტები იტვირთება:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -42,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-თუ `create_torii_client` იმპორტი არ შეესაბამება `Instruction` ან `generate_ed25519_keypair`, ხელმისაწვდომია სუფთა Python პაკეტი, მაგრამ ადგილობრივი გაფართოება - არა.
+ანგარიშის კონსტრუქტორებს, I105-ის ზუსტ გამრჩევებს, ინსტრუქციების ამგებებს, ხელმოწერას, კრიპტოგრაფიას, SoraFS-ის ნატიურ დამხმარე ფუნქციებს, GPU-ს დამხმარე ფუნქციებსა და Connect-ის კადრების კოდეკებს ნატიური wheel პაკეტი სჭირდება. ანგარიშის შემოწმება იღებს ამ ვერსიის გასაღებების ყველა ალგორითმსა და სრულ შეწონილ მრავალხელმოწერიან პოლიტიკებს; ის უარყოფს მნიშვნელობის გარშემო არსებულ ჰარებსა და არასწორი ფორმატის გასაღებებს. ნატიური შემოწმების არარსებობა ცხადი შეცდომით სრულდება. ცალკე `iroha-torii-client` პაკეტს ანონიმური HTTP მოთხოვნების გაგზავნა ნატიური wheel პაკეტის გარეშეც შეუძლია, მაგრამ ანგარიშის ოპერაციებისთვის ის მაინც საჭიროა.
 
-## სწრაფი დასაწყისი {#quickstart}
+## სწრაფი დაწყება {#quickstart}
 
-დაიწყეთ საჯარო, მხოლოდ წაკითხვისთვის საჭირო Taira API საბოლოო წერტილებთან:
+ეს პროგრამა იყენებს ცვლადებს სექციიდან [ლოკალური ქსელის მომზადება](/ka/guide/tutorials/index.md#prepare-a-local-network).
+
+### დაკავშირება {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## საერთო განლაგება {#shared-setup}
+`chain_discriminant` რიცხვია, რომელსაც ანგარიშის ID-ები მისამართის პრეფიქსად შეიცავს. გენერირებულ ლოკალურ ქსელში ის 753-ია, Taira-ზე კი 369.
 
-გამოიყენეთ ეს პარამეტრი მუტირებადი შაბლონებისთვის. შეცვალეთ თითოეული ადგილმდებარეობა Taira ავტორიზაციის პრინციპით, კერძო გასაღებით, ჯეკონით და აქტივის / ანგარიშის ID-ებით თქვენი განთავსების წინ.
+### წაკითხვა {#read}
 
-`authority` არის ანგარიში, რომელიც ხელს აწერს ტრანზაქციას და `private_key` უნდა შეესაბამებოდეს მას. ტრანზაკციები უკავშირდება Taira-ის ზუსტ გენეზისიდან გამომდინარე `NetworkId`; ჯაჭვი UUID არის განთავსების ეტიკეტი, არა ტრანზუქციის იდენტობა . საფასურები იყენებს ტიპირებულ გადახდის განზრახვას და ზუსტ საფასურის შეფასებას, დამოუკიდებლად განაცხადის მეტამონაცემებისა. ქვემოთ მოცემული ანგარიში და საკვანძო ადგილის მფლობელები მიზანმიმართულად არასწორია, ამიტომ ისინი შემთხვევით არ წარმოდგენილია.
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-ქვემოთ მოცემული ლექსიკონი არის მიმდინარე ჩაკეტილი Taira ბლოკჩეინის გენეზის იდენტობა. ტესტნეტის განახლება შეიძლება შეცვალოს იგი, ასე რომ განაახლეთ ის ხელმოწერილი განთავსების პროფილისგან და არასოდეს გამოიყოს მას ჯაჭვიდან UUID.
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### გაგზავნა და დადასტურება {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` მოითხოვს HTTPS-ს. ამ ლოკალურ HTTP ქსელში `charge_limits` საკომისიოს მაქსიმუმ 1 XOR-ით ზღუდავს. ამ ლიმიტის მქონე ტრანზაქციას ხელი მოაწერეთ `draft.sign`-ისა და Ed25519-ის პირადი გასაღების გამოყენებით.
+
+`submit_transaction_envelope_and_wait` შედეგს აბრუნებს, როცა ტრანზაქცია `Applied` ხდება. ჰეში გაგზავნამდე შეინახეთ. თუ კავშირი გაწყდა ან ლოდინის დრო ამოიწურა, ახალი ტრანზაქციის გაგზავნის ნაცვლად სტატუსი ხელახლა წაიკითხეთ:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### მოვლენების ნაკადის მიღება {#stream-events}
+
+::: warning
+ნაკადი მხოლოდ რეალურ დროში მუშაობს. ის არ აგზავნის მოვლენებს, რომლებიც მის გახსნამდე მოხდა, ამიტომ გაგზავნამდე სხვა ნაკადში (thread) გახსენით.
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### შეცდომების დამუშავება {#handle-errors}
+
+| გამონაკლისი | მნიშვნელობა |
+| --- | --- |
+| `ToriiError` | Torii-მ მოთხოვნა უარყო. წაიკითხეთ `status`, `code`, `message` და `reject_code`. |
+| `ToriiQueryError`, `ListQueryError` | კოლექციის მოთხოვნა არასწორია. |
+| `TransactionStatusError` | ტრანზაქცია უარიყო ან მისი ვადა ამოიწურა. წაიკითხეთ `hash_hex` და `status`. |
+| `SseStreamError` | მოვლენების ნაკადი შეცდომით დასრულდა. წაიკითხეთ `code` და `dropped_messages`. |
+
+შეცდომას, რომელიც ხელმოწერილი ტრანზაქციის გაგზავნის შემდეგ წარმოიშვა, აქვს ატრიბუტი `signed_transaction_hash_hex`. გამოიყენეთ ის შედეგის მოსაძიებლად.
+
+## საერთო მომზადება {#shared-setup}
+
+მდგომარეობის შემცვლელი შაბლონებისთვის ეს მომზადება გამოიყენეთ. გაგზავნამდე ყოველი შემავსებელი მნიშვნელობა თქვენი განთავსების Taira-ს უფლებამოსილი ანგარიშით, პირადი გასაღებით, ტოკენითა და აქტივებისა და ანგარიშების ID-ებით შეცვალეთ.
+
+`authority` არის ანგარიში, რომელიც ტრანზაქციას აწერს ხელს, და `private_key` მას უნდა ემთხვეოდეს. მაგალითები ანგარიშის ID-ს გასაღებიდან გამოიყვანს. ტრანზაქციები Taira-ს გენეზისიდან მიღებულ ზუსტ `NetworkId`-ს უკავშირდება; ჯაჭვის UUID განთავსების იარლიყია და არა ტრანზაქციის იდენტობა. საკომისიოები აპლიკაციის მეტამონაცემებისგან დამოუკიდებლად იყენებს გადახდის ტიპიზებულ განზრახვასა და ზუსტ მიმდინარე შეფასებას. ქვემოთ მოცემული შემავსებლები განზრახ არასწორია, რომ შემთხვევით არ გაიგზავნოს.
+
+ქვემოთ მოცემული ლიტერალი გენეზისის იდენტობაა, რომელსაც საჯარო Taira ენდპოინტი გასცემს. სატესტო ქსელის თავიდან დაწყება მას ცვლის. შეადარეთ ის კვანძის მიერ ნაჩვენებს და ოპერატორის განცხადებას. არასოდეს გამოიყვანოთ ის ჯაჭვის UUID-იდან:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -87,8 +196,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -96,18 +206,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -119,6 +232,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -128,6 +242,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -139,13 +254,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` მხოლოდ კონსტრუქციის ინსტრუქციების დატვირთვებს უწოდებს. `submit()` არის ის მომენტი, როდესაც SDK იღებს ცოცხალი საფასურის ფასის შეფასებას, ხელს აწერს ზუსტად მითითებულ სასარგებლო დატვირთვას, გამოგზავნის მას Torii და ელოდება სტატუსს.
+`Instruction.*` გამოძახებები მხოლოდ ინსტრუქციების შიგთავსს აგებს. სწორედ `submit()`-ის დროს იღებს SDK საკომისიოს მიმდინარე შეფასებას, ხელს აწერს ზუსტად შეფასებულ შიგთავსს, უგზავნის მას Torii-ს და სტატუსს ელოდება.
 
-## საფასურები და ტრანზაქციის განხორციელების ღირებულება {#fees-and-gas}
+## საკომისიოები და გაზი {#fees-and-gas}
 
-წერილობითი ტრანზაქციები საჭიროებენ `FeePaymentIntent` დაფინანსებული საფასურის აქტივების ბალანსს. Taira-ზე, საჯარო ტესტნეტის ფინანსირების მომსახურების ფონდები სატესტო ქსელი XOR. Python SDK გამოგზავნის ფიქსირებულ ხელმოწერილი სასარგებლო დატვირთვა Torii საფასურის ზუსტი ფასის შეფასებისთვის, ადასტურებს, რომ შეთავაზება გადამხდელს ან დატვირთვას არ შეცვლია და ხელს უწერს მითითებულ განზრახვას. საფასურის შერჩევა ტრანზაქციის მეტატალებში არ ჩასვათ.
+ჩაწერის ტრანზაქციებს ტიპიზებული `FeePaymentIntent` და საკომისიოს აქტივის შევსებული ბალანსი სჭირდება. Taira-ზე სატესტო XOR-ს სატესტო მონეტების საჯარო გამცემი რიცხავს. Python SDK დაფიქსირებულ ხელმოუწერელ შიგთავსს საკომისიოს ზუსტი შეფასებისთვის Torii-ს უგზავნის, ამოწმებს, რომ შეფასებამ გადამხდელი ან შიგთავსი არ შეცვალა, და შეფასებულ განზრახვას ხელს აწერს. საკომისიოს არჩევანი ტრანზაქციის მეტამონაცემებში არ ჩაწეროთ.
 
-ზემოაღნიშნული `submit()` დამხმარე იწყება ტრანზაქციის ხელმოწერის მიზნით გადახდილი ანგარიშით, რომლის საფასურის ლიმიტებიც განზრახ ცარიელია. `quote_and_sign()` ასრულებს მათ პირდაპირი ციტირებისგან ხელმოწერამდე:
+ზემოთ მოცემული დამხმარე ფუნქცია `submit()` იწყებს განზრახვით, რომლის მიხედვითაც უფლებამოსილი ანგარიში იხდის და რომლის თანხის ლიმიტები განზრახ ცარიელია. `quote_and_sign()` მათ ხელმოწერამდე მიმდინარე შეფასებიდან ავსებს:
 
 ```python
 draft = TransactionDraft(
@@ -153,6 +268,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -170,26 +286,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-სანამ გაგზავნით წერილებს, დარწმუნდით, რომ ავტორიზაციის ძირითადი ანგარიში ფლობს საკმარის რაოდენობით საფასურის აქტივს. ზუსტი ტესტური მონეტების გამცემი და აქტივების ID არის ქსელის სპეციფიკური; ეს არის Taira ფორმა:
+ჩაწერების გაგზავნამდე დარწმუნდით, რომ უფლებამოსილ ანგარიშს საკომისიოს აქტივი საკმარისად აქვს. აქტივის ID კონკრეტულ ქსელს ეკუთვნის; Taira-ზე ეს XOR-ია:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-ტესტური მონეტების გამცემი ბრუნავს ბეტონის `asset_id`, რომელიც გამოიყენება ბალანსის შემოწმებისთვის. შეამოწმეთ, რომ ცოცხალი კოტირება მოითხოვს `FEE_ASSET_DEFINITION`; ტრანზაქცია ამ აქტივს მეტამონაცემებით არ ასახელებს.
+შეამოწმეთ, რომ მიმდინარე შეფასება საკომისიოს `FEE_ASSET_DEFINITION`-ში ითხოვს; ტრანზაქცია ამ აქტივს მეტამონაცემებით არ ირჩევს.
 
-აპლიკაციის მეტამონაცემები ვარიანტია და არ აქვს საფასური სემანტიკის:
+აპლიკაციის მეტამონაცემები არასავალდებულოა და საკომისიოსთან არაფერი აქვს საერთო:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -199,114 +308,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-თუ გადახდის განზრახვას არ შეასრულებთ, მოულოდნელი აქტივის კოტირებას მიიღებთ, კოტირების შემდეგ დატვირთვის შეცვლას აპირებთ ან ფინანსური უზრუნველყოფის გარეშე ანგარიშზე გაფორმდებით, ტრანზაქცია არ უნდა წარედგინოთ.
+თუ საკომისიოს გადახდის განზრახვას გამოტოვებთ, მოულოდნელი აქტივის შეფასებას მიიღებთ, შიგთავსს შეფასების შემდეგ შეცვლით ან დაუფინანსებელი ანგარიშით მოაწერთ ხელს, ტრანზაქცია არ უნდა გაიგზავნოს.
 
-## ანონიმური Taira კითხულობს {#anonymous-taira-reads}
+## Taira-ს ანონიმური წაკითხვა {#anonymous-taira-reads}
 
-ამ ზარებში გამოიყენება Taira მარშრუტები, რომელთა კატალოგის საზღვარი იძლევა ანონიმურ წაკითხვას:
+ეს გამოძახებები Taira-ს იმ მარშრუტებს იყენებს, რომლებიც კატალოგის მიხედვით ანონიმურ წაკითხვას უშვებს:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` და ყველა `/v1/sumeragi/*` ოპერატორის წერტილის დროში მონაცემების ნახვა საჭიროებს ზუსტ ქსელის ოპერატორის ხელმოწერას, მიუხედავად იმისა, რომ ისინი არ მუტაციის მდგომარეობა. გამოიყენეთ `request_json("GET", "/status")` ანონიმური კვანძისთვის სტატუსი სასარგებლო დატვირთვა და ოპერატორის პარამეტრი ქვემოთ კონსენსუსის ან ნოდ-ლოკალური საათის დიაგნოსტიკისთვის. Connect სესიის სტატუსი არის ცალკე პროტოკოლის მარშრუტი და საჭიროებს იმ სესიის მართვის ტოქენი.
+გვერდს `total` მხოლოდ მაშინ აქვს, როცა მოთხოვნა `include_total=True`-ს აყენებს.
 
-## ინსტრუქციის მშენებლები {#instruction-builders}
+`/v1/time/status` და ოპერატორის ყოველი სნეპშოტი მისამართზე `/v1/sumeragi/*` ზუსტად ამ ქსელის ოპერატორის ხელმოწერას მოითხოვს, თუმცა მდგომარეობას არ ცვლის. კვანძის ანონიმური სტატუსისთვის გამოიყენეთ `request_json("GET", "/status")`, კონსენსუსის ან კვანძის ლოკალური საათის დიაგნოსტიკისთვის კი — ქვემოთ მოცემული ოპერატორის მომზადება. Connect სესიის სტატუსი პროტოკოლის ცალკე მარშრუტია და ამ სესიის მართვის ტოკენს მოითხოვს.
 
-SDK გამოხატავს ტიპირებულ მშენებლებს ყველაზე გავრცელებული ინსტრუქციის ოჯახებისთვის და JSON გაქცევების კარიბჭეს ვარიანტებისთვის, რომლებიც ჯერ კიდევ არ არიან პირველი კლასის Python მეთოდები. შემდეგი ნაწყვეტები მუტაციური ტრანზაქციული შაბლონებია და საჯარო Taira-ს ხელმოწერის გარეშე არ წარუდგინეს.
+## ინსტრუქციების ამგებები {#instruction-builders}
 
-სასურველია ჩაწერილი დამხმარეები, როდესაც ისინი არსებობენ: ისინი ნორმალიზებენ Python მნიშვნელობებს და არასწორ ფორმებზე ადრეულ პერიოდში ჩავარდებიან. გამოიყენეთ `Instruction.from_json` მხოლოდ მაშინ, როდესაც საჭიროა ინსტრუქციის ვარიანტი, რომელსაც ჯერ არ აქვს Python დამხმარე.
+SDK ინსტრუქციების ყველაზე გავრცელებული ოჯახებისთვის ტიპიზებულ ამგებებს გვაწვდის. სხვა ინსტრუქციების [იმპორტი](#json-escape-hatch) CLI-დან ან სხვა SDK-დან შეიძლება. შემდეგი ფრაგმენტები ტრანზაქციების შაბლონებია, რომლებიც რეესტრს ცვლის. ისინი საჯარო Taira სატესტო ქსელში არ გაგზავნილა, რადგან ამას ხელმომწერი ანგარიში სჭირდება.
 
-|ინსტრუქციის ოჯახი |Python ზედაპირი |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|რეგისტრაცია | `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` განკუთვნილია გენეზისი/საწყისი გამართვა ინსტრუმენტებისთვის. |
-|დარეგისტრირება |`unregister_trigger`; გამოყენება `Instruction.from_json` სხვა ვარიანტებისთვის |
-|Mint/Burn |`mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
-|გადაცემა | `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa`                                                              |
-|მეტამონაცემები და კონტროლი | `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value`                                                                        |
-|RWA სიცოცხლის ციკლი | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`                                                                                                         |
-|ExecuteTrigger |`execute_trigger` |
-| რეპოს/ანგარიშსწორების გაფართოებები | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
-|ადგილობრივი აქტივების ჩაკეტვა |`open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock` და დამხმარე კლიენტები `*_and_wait` |
-|მინიჭება/გაუქმება, SetParameter, ჟურნალი, მორგებული, განახლება და რეგისტრაციისა თუ რეგისტრაციის გაუქმების ნაკლებად გავრცელებული ვარიანტები |`Instruction.from_json` ან `TransactionBuilder.add_instruction_json` კანონიკური `InstructionBox` JSON-ით |
+ტიპიზებულ დამხმარე ფუნქციებს უპირატესობა მიანიჭეთ, როცა ისინი არსებობს: ისინი Python მნიშვნელობებს ნორმალიზებას უკეთებს და არასწორ სტრუქტურაზე შეცდომას ადრე აბრუნებს. `Instruction.from_json` მხოლოდ მაშინ გამოიყენეთ, როცა ინსტრუქციის ვარიანტი გჭირდებათ, რომელსაც Python-ის დამხმარე ფუნქცია არ აქვს.
 
-საფინანსო სტილის პირობითი გადახდებისათვის იხილეთ [ნაციონალური აქტივების დაფარვა](/ka/blockchain/escrow.md#python-asset-locks). Python ამჟამად გამოავლინებს პირველხარისხის დამხმარე პირებს გენერული აქტივების ჩაკეტვისთვის; ბაზარზე და ანონიმურ საფინანსო დახმარებებზე არ არის პირველი ხარისხის. Python მეთოდები ჯერ არ არის.
+| ინსტრუქციების ოჯახი | Python-ის ინტერფეისი |
+| --- | --- |
+| რეგისტრაცია | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`; `register_domain` გენეზისის/საწყისი დაყენების ინსტრუმენტებისთვისაა განკუთვნილი |
+| რეგისტრაციის გაუქმება | `unregister_trigger` |
+| გამოშვება/განადგურება | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| გადარიცხვა და გადაცემა | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| მეტამონაცემები და კონტროლი | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| უფლებები | `grant_account_permission`, `revoke_account_permission` |
+| RWA-ს სასიცოცხლო ციკლი | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| რეპოსა და ანგარიშსწორების გაფართოებები | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| აქტივის ჩაშენებული ჩაკეტვები | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, ასევე კლიენტის `*_and_wait` დამხმარე ფუნქციები |
+| პირობითი ესქროუ | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow`, ასევე კლიენტის `*_and_wait` დამხმარე ფუნქციები |
+| კონტრაქტის გამოძახებები | `TransactionDraft.add_contract_call` |
+| როლები, NFT-ის რეგისტრაცია, პარამეტრები და სხვა ვარიანტები | `Instruction.from_json` კოდირებული ინსტრუქციით |
 
-### შეიქმნას დომენები, შემდეგ რეგისტრაცია ანგარიშები და აქტივები {#set-up-domains-then-register-accounts-and-assets}
+ესქროუს ტიპის პირობითი გადახდებისთვის იხილეთ [აქტივების ჩაშენებული ესქროუ](/ka/blockchain/escrow.md#python-asset-locks). Python-ს დამხმარე ფუნქციები აქტივის ზოგადი ჩაკეტვებისა და პირობითი ესქროუსთვის აქვს. მარკეტპლეისის ან ანონიმური ესქროუსთვის დამხმარე ფუნქციები მას არ აქვს.
 
-ჩვეულებრივი დომენის შექმნა გადის დეკლარაციური ალიასების დაგეგმვის მეშვეობით, ასე რომ SNS იჯარის ხელშეკრულება, მფლობელის შესაძლებლობები, საფასურის ფასის დამადასტურებელი დაცვა და დომენის მდგომარეობა ერთად შემოწმებულია. შეიქმნას ალიასი-უფასო `AliasSetupPlanRequestV1` განზრახვა თქვენი SDK ან ჩართვა სერვისი, შემდეგ გამოიყენოთ `iroha app alias setup plan` და `iroha app alias setup apply`. არ წარადგინოს `Instruction.register_domain` განაცხადის ტრანზაქციადან; რომ მშენებელი რჩება გენეზისი / საწყისი გამართვა ინსტრუმენტების.
+### ჯერ დომენების მომზადება, შემდეგ ანგარიშებისა და აქტივების რეგისტრაცია {#set-up-domains-then-register-accounts-and-assets}
 
-დომენის დაყენების გეგმის დასრულების შემდეგ, რეგისტრირეთ დომენის საკუთრებაში არსებული ობიექტები. საერთო ქსელში, როგორიცაა Taira, გამოიყენეთ თქვენთვის მინიჭებული დომენი და ანგარიშის სახელების სივრცე.
+დომენი, ჩვეულებრივ, დეკლარაციული ფსევდონიმების დამგეგმავის გავლით იქმნება, რომ SNS იჯარა, მფლობელის უფლებამოსილებები, შეფასების დამცავი მნიშვნელობა და დომენის მდგომარეობა ერთად შემოწმდეს. `AliasSetupPlanRequestV1` განზრახვა, ფარული მონაცემების გარეშე, თქვენი SDK-ით ან მომხმარებლის ჩართვის სერვისით შექმენით, შემდეგ კი გამოიყენეთ `iroha app alias setup plan` და `iroha app alias setup apply`. გენეზისის შემდეგ ნაგულისხმევი შემსრულებელი `Instruction.register_domain`-ს უარყოფს.
+
+დომენის მომზადების გეგმის დაფიქსირების შემდეგ დაარეგისტრირეთ დომენის კუთვნილი ობიექტები. საერთო ქსელში, მაგალითად Taira-ზე, გამოიყენეთ თქვენთვის გამოყოფილი დომენი და ანგარიშების სახელთა სივრცე.
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` მიიღებს `Infinitely`, `Once`, `Not`, ან `Limited(n)` მონაცემთა მოდელის მიერ მიღებული მნიშვნელობები. გამორიცხეთ `scale` შეუზღუდავი ციფრული აქტივისთვის.
+ახალ განსაზღვრებას ტრანზაქციის უფლებამოსილი ანგარიში ფლობს. `balance_scope_policy` არის `Global` ან `DataspaceRestricted`. `mintable` იღებს მონაცემთა მოდელის მიერ დაშვებულ მნიშვნელობებს: `Infinitely`, `Once`, `Not` ან `Limited(n)`. შეუზღუდავი რიცხვითი აქტივისთვის `scale` გამოტოვეთ.
 
-### გაცემა, განადგურება და აქტივების გადაცემა {#mint-burn-and-transfer-assets}
+### აქტივების გამოშვება, განადგურება და გადარიცხვა {#mint-burn-and-transfer-assets}
 
-ეს ზარები იყენებს არსებულ აქტივის ID- ს. პირველ რიგში დაარეგისტრირეთ აქტივის განსაზღვრა, შემდეგ კი შეიქმნას კონკრეტული აქტივის ID ანგარიშისთვის, რომელიც ფლობს აქტივს.
+ეს გამოძახებები აქტივის არსებულ ID-ს იყენებს. ჯერ აქტივის განსაზღვრება დაარეგისტრირეთ, შემდეგ კი აქტივის მფლობელი ანგარიშისთვის აქტივის კონკრეტული ID ააგეთ: `<definition-id>#<account-id>`, რომელსაც ერთი მონაცემთა სივრცით შეზღუდული ბალანსისთვის `#dataspace:<id>` მოსდევს.
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### გადაცემის მფლობელობა {#transfer-ownership}
+### მფლობელობის გადაცემა {#transfer-ownership}
 
-მფლობელობის გადაცემა ცვლილება ვინ აკონტროლებს დომენს, აქტივების განსაზღვრა ან NFT. გამოიყენეთ მიმდინარე მფლობელი როგორც ტრანზაქციის ავტორიზაციის პრინციპული.
+მფლობელობის გადაცემა ცვლის იმას, ვინ აკონტროლებს დომენს, აქტივის განსაზღვრებას ან NFT-ს. ტრანზაქციის უფლებამოსილ ანგარიშად მიმდინარე მფლობელი გამოიყენეთ.
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### მოწყობა და ამოღება მეტამონაცემები {#set-and-remove-metadata}
+### მეტამონაცემების დაყენება და წაშლა {#set-and-remove-metadata}
 
-მეტამონაცემები ღირებულებები უნდა იყოს JSON-სერიალიზებადი. როდესაც თქვენ გამოიყენოთ `TransactionDraft`, ავტორიზაციის პრინციპული `TransactionConfig` ხდება გათვალისწინებული სამიზნე ანგარიში.
+მეტამონაცემების მნიშვნელობების JSON-ად სერიალიზება უნდა შეიძლებოდეს. როცა `TransactionDraft`-ს იყენებთ, `TransactionConfig`-ის უფლებამოსილი ანგარიში ნაგულისხმევ სამიზნე ანგარიშად იქცევა.
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -322,7 +437,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-მაღალი დონის პროექტის დამხმარე მიმართავს ტრანზაქციის ავტორიზაციის პრინციპს ჩვეულებრივ:
+მონახაზის მაღალი დონის დამხმარე ფუნქციის ნაგულისხმევი სამიზნე ტრანზაქციის უფლებამოსილი ანგარიშია:
 
 ```python
 draft = TransactionDraft(
@@ -330,6 +445,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -340,7 +456,9 @@ draft.remove_account_key_value("nickname")
 
 ### რეალური აქტივები {#real-world-assets}
 
-RWA დამხმარეები იყენებენ JSON-სერიალიზებადი დატვირთვებს აქტივების სპეციფიკური მეტამონაცემების, წარმომავლობის და კონტროლერის პოლიტიკისათვის. `register_rwa` არ იღებს `id` ან `owner`: შესრულების გარემოში წარმოიქმნება `RwaId`, ხოლო ტრანზაქციის ავტორიზაციის პრინციპი ხდება პირველადი მფლობელი.
+ნაგულისხმევი შემსრულებელი RWA ინსტრუქციებს უარყოფს, ამიტომ ამ მაგალითებს ისეთი ქსელი სჭირდება, რომლის შემსრულებელიც მათ უშვებს. იხილეთ [რეალური აქტივები](/ka/blockchain/rwas.md).
+
+RWA-ს დამხმარე ფუნქციები აქტივის სპეციფიკური მეტამონაცემებისთვის, წარმომავლობისა და კონტროლერის პოლიტიკისთვის JSON-ად სერიალიზებად შიგთავსს იყენებს. `register_rwa` არ იღებს `id`-სა და `owner`-ს: `RwaId`-ს შესრულების გარემო ქმნის, საწყისი მფლობელი კი ტრანზაქციის უფლებამოსილი ანგარიში ხდება.
 
 ```python
 draft = TransactionDraft(
@@ -348,6 +466,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -378,16 +497,14 @@ draft.register_rwa(
 )
 ```
 
-რეგისტრაციის ტრანზაქციის დასრულების შემდეგ, გამოიყენეთ `FindRwas`, `/v1/rwas`, RWA მოვლენა ან გამომძიებლის მარშრუტი, რომელიც განსაზღვრულია გენერირებული ID-ის აღმოჩენის მიზნით:
+რეგისტრაციის ტრანზაქციის დაფიქსირების შემდეგ გენერირებული ID იპოვეთ `FindRwas`-ით, `/v1/rwas`-ით, RWA მოვლენით ან ექსპლორერის მარშრუტებით:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-მომდევნო ოპერაციებში გამოიყენება წარმოქმნილი `hash$domain` ID:
+შემდგომი ოპერაციები გენერირებულ `hash$domain` ID-ს იყენებს:
 
 ```python
 registered_rwa_id = (
@@ -400,6 +517,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -457,15 +575,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-სრული გადარიცხვები შეიძლება შეიცვალოს `owned_by` არსებულ პარტიაში. ნაწილობრივი გადარიცხვა და გაერთიანება ქმნის წარმოქმნილ შვილობილ პარტებს.
+სრულმა გადაცემამ შეიძლება არსებული ლოტის `owned_by` შეცვალოს. ნაწილობრივი გადაცემები და გაერთიანებები ახალ, გენერირებულ შვილობილ ლოტებს ქმნის.
 
-### მატარებლები {#triggers}
+### ტრიგერები {#triggers}
 
-გამოიყენეთ ტრიგერი რეგისტრაციის დამხმარეები, როდესაც შესრულებადი არის სხვა ინსტრუქციის რიგითი:
+ტრიგერის რეგისტრაციის დამხმარე ფუნქციები გამოიყენეთ, როცა შესასრულებელი ნაწილი ინსტრუქციების სხვა თანმიმდევრობაა:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -489,27 +607,28 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii ასევე ამჟღავნებს REST დამხმარეებს საგამოწვევო ინვენტარისთვის:
+`Instruction.execute_trigger(trigger_id, args=...)` მხოლოდ გამოძახებით გასაშვებ ტრიგერს უშვებს. დროისა და precommit ტრიგერებისთვის რეესტრი მას უარყოფს. Python-ს არ აქვს დამხმარე ფუნქცია, რომელიც გამოძახებით გასაშვებ ტრიგერს არეგისტრირებს, ამიტომ დაარეგისტრირეთ ის CLI-ით, როგორც ნაჩვენებია [ტრიგერების მაგალითში](/ka/cookbook/triggers.md).
+
+Torii-ს არ აქვს მარშრუტი, რომელიც რეგისტრირებულ ტრიგერებს ჩამოთვლის. კვანძის ოპერატორს დასრულებული გაშვებების ისტორიის წაკითხვა [ოპერატორის კლიენტით](#governance-runtime-and-admin-surfaces) შეუძლია:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-ტრიგერის ინვენტარის ზარები მხოლოდ კითხულობს ან ამოწმებს ტრიგერების ჩანაწერებს. რეგისტრაცია, შესრულება, განმეორებითი ცვლილებები და არარეგისტრირება მუტაციური ოპერაციებია.
+`outcome` არის `Success` ან `Failure`. რეგისტრირებული ტრიგერების მოსაძიებლად გამოიყენეთ CLI ან Rust SDK.
 
-### ანგარიშსწორების ინსტრუქციები {#repo-and-settlement-instructions}
+### რეპოსა და ანგარიშსწორების ინსტრუქციები {#repo-and-settlement-instructions}
 
 რეპოსა და ორმხრივი ანგარიშსწორების დამხმარეები დომენისთვის სპეციფიკურ ინსტრუქციის ვარიანტებს Norito-ს სასარგებლო დატვირთვების ხელით აგების გარეშე ამატებენ:
 
@@ -528,20 +647,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -551,23 +678,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -578,14 +707,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -594,46 +723,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON-ის სარეზერვო გზა {#json-escape-hatch}
+ანგარიშსწორების ID არის `<reference>$<account>`, სადაც ანგარიში ერთ-ერთია იმ ანგარიშებიდან, რომლებიდანაც ანგარიშსწორება თანხას ჩამოჭრის. გაგზავნამდე ყოველმა სხვა ანგარიშმა, რომლიდანაც თანხა ჩამოიჭრება, უფლებამოსილ ანგარიშს ზუსტად ამ პირობებისთვის `CanExecuteSettlement` უფლება უნდა მიანიჭოს.
 
-როდესაც Python-ის დამხმარე ფუნქცია ხელმისაწვდომი არ არის, კანონიკური მონაცემთა მოდელის `InstructionBox` JSON გადასცით `Instruction.from_json`-ს. სანამ შესაბამისი დამხმარეები ტიპიზებული გახდება, ეს რეკომენდებული გზაა `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, კვანძის, როლისა და NFT-ის რეგისტრაციისთვის და რეგისტრაციის გაუქმების არატრიგერული ვარიანტებისთვის.
+### სათადარიგო ვარიანტი: JSON {#json-escape-hatch}
+
+როცა Python-ის დამხმარე ფუნქცია არ არის, ინსტრუქცია სხვა ინსტრუმენტით ააგეთ და დააიმპორტეთ. `Instruction.from_json` იღებს კოდირებულ ფორმას, რომელსაც CLI `--emit-instructions`-ით ბეჭდავს: JSON სტრიქონს, რომელიც კოდირებული ინსტრუქციის Base64-ს შეიცავს. ის არ იღებს ხელით დაწერილ JSON ობიექტს `Grant`-ისთვის, `Register`-ისთვის ან `SetParameter`-ისთვის.
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-შეინახეთ ტიპირებული პროექტის გზა გარიგების საზღვარზე: იგი ინარჩუნებს ზუსტ `NetworkId`, გადასახადის გადახდის განზრახვას და საფასურის შეფასების გაფორმებამდე ინვარიანტს. პირდაპირი `TransactionBuilder` გამოყენება მოითხოვს იმავე ღირებულებებს, პლუს პირდაპირი საფასურის შეფასების მკაფიო დამტკიცებას, ასე რომ ეს არ არის შესავალი განაცხადის კოდისთვის.
+`Instruction.from_norito_bytes` იმავე კოდირებულ ინსტრუქციას ბაიტების სახით იღებს. ინსტრუქციები მხოლოდ სანდო ინსტრუმენტიდან დააიმპორტეთ: კოდირებული ფორმა არ აჩვენებს, რას აკეთებს ის.
 
-წარმოქმნილი ან გაუმჭვირვალე ინსტრუქციებისათვის, ტესტის არტეფაქტების შენახვის წინ JSON-ში გადაადგილება და დაბრუნება:
+ტრანზაქციის საზღვარზე ტიპიზებული მონახაზის გზა შეინარჩუნეთ: ის იცავს ზუსტ `NetworkId`-ს, საკომისიოს გადახდის განზრახვასა და წესს, რომ შეფასება ხელმოწერას უსწრებს. `TransactionBuilder`-ის პირდაპირ გამოყენებას იგივე მნიშვნელობები და მიმდინარე შეფასების აშკარა შემოწმება სჭირდება, ამიტომ აპლიკაციის კოდისთვის ის გზის შემოკლება არ არის.
+
+გენერირებული ან გაუმჭვირვალე ინსტრუქციები სატესტო მონაცემებად შენახვამდე JSON-ად და უკან გარდაქმენით:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## ოპერაციების სამუშაო პროცესები {#transaction-workflows}
+## ტრანზაქციების სამუშაო პროცესები {#transaction-workflows}
 
-გამოიყენეთ `TransactionDraft` აპლიკაციებში, რომლებიც ხელმოწერამდე ქმნიან მრავალ ინსტრუქციას. პროექტი საშუალებას გაძლევთ შეინახოთ ტრანზაქციის დონეზე პარამეტრები, როგორიცაა `ttl_ms`, `nonce` და მეტადატები ერთ ადგილას, შემდეგ ხელმოწერა ერთხელ:
+`TransactionDraft` გამოიყენეთ აპლიკაციებში, რომლებიც ხელმოწერამდე რამდენიმე ინსტრუქციას აგებს. მონახაზი საშუალებას გაძლევთ, ტრანზაქციის დონის პარამეტრები, მაგალითად `ttl_ms`, `nonce` და მეტამონაცემები, ერთ ადგილას შეინახოთ და შემდეგ ხელი ერთხელ მოაწეროთ:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -646,7 +781,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -662,7 +797,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-ექსპორტი დეტერმინისტური ტექნიკური მანიფესტის განხილვის, აუდიტის ან საფულეების გადაცემისათვის:
+განხილვის, აუდიტის ან საფულისთვის გადაცემისთვის დეტერმინისტული მანიფესტი ექსპორტეთ:
 
 ```python
 import json
@@ -678,7 +813,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-თუ სამიზნე ზოლი კონფიდენციალურობის მტკიცებულებას მოითხოვს, ის ხელმოწერამდე დაურთეთ:
+როცა სამიზნე ზოლი ამას მოითხოვს, ხელმოწერამდე ზოლის კონფიდენციალურობის მტკიცებულება დაურთეთ:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -694,27 +829,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## კითხვები {#queries}
+## მოთხოვნები {#queries}
 
-ტიპირებული მოთხოვნის დამხმარეები ბრუნდებიან მონაცემთა კლასებს ნედლი JSON ლექსიკონების მაგივრად. ისინი ყველაზე მარტივი გზაა დასაწყებად, რადგან SDK პარსირებს გვერდოვნება და საერთო ჩანაწერის ველები თქვენთვის:
+კოლექციები JSON-ის დაუმუშავებელი ლექსიკონების ნაცვლად dataclass ობიექტებს აბრუნებს. თითოეულ კოლექციას ერთი და იგივე მეთოდები აქვს:
+
+| მეთოდი | შედეგი |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | ერთი გვერდი ველებით `items` და `next_cursor` |
+| `iter(...)` | ყველა შესაბამისი ჩანაწერი, გვერდი გვერდის მიყოლებით |
+| `rows(select=, aggregate=, ...)` | JSON ობიექტების ერთი გვერდი შერჩეული ან აგრეგირებული ველებით |
+| `count(filter)` | შესაბამისი ჩანაწერების რაოდენობა |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-გამოიყენეთ ზოგადი მოთხოვნის დამხმარეები, როდესაც Torii API საბოლოო წერტილში ჯერ არ არის დატაიპებული პროგრამული უზრუნველყოფის ადაპტერი:
+კლიენტში ხელმისაწვდომია კოლექციები `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity` და `contract_events`. ისტორიის კოლექციები, მაგალითად `transactions`, ფიქსირებული თანმიმდევრობითაა დალაგებული — უახლესიდან უძველესისკენ — და პარამეტრებს `sort` და `include_total` უარყოფს.
+
+თუ Torii-ს ენდპოინტს ტიპიზებული გარსი არ აქვს, გამოიყენეთ მოთხოვნის ზოგადი დამხმარე ფუნქციები:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -724,49 +870,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-ანგარიშის ინვენტარის დამხმარე პირებს სჭირდებათ SDK ნორმალიზატორის მიერ მიღებული ანგარიშის იდენტიფიკატორი. გამოიყენეთ კანონიკური I105 ანგარიშის ID-ები ან ჯაჭვზე არსებული ალიასები; თუ ბლოკის ექსპლუატორი ან ნედლი API-ის საბოლოო წერტილი იბრუნებს ID- ს, რომელიც SDK უარყოფს, გადაწყვიტეთ იგი კანონიკური ანგარიშის ID- ში, სანამ ამ დამხმარეებს დაურეკავთ:
+ცალკეულ ანგარიშს საკუთარი კოლექციები აქვს. გადაეცით ანგარიშის კანონიკური I105 ID:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
+
+`client.asset_definitions.holders(definition_id)` აბრუნებს იმ ანგარიშების სიას, რომლებიც აქტივს ფლობს.
 
 ## მოვლენები {#events}
 
-სტრიმინგის დამხმარეები დეკოდირებენ JSON დატვირთვებს დეფოლუტურად. გადადით `with_metadata=True` როდესაც გჭირდებათ SSE მოვლენის სახელი, იდენტიფიკაცია, განმეორებითი მცდელობა და ნედლი სასარგებლო დატვირთვა. კანონიკური `/v1/events/sse` შეღავათი არის მხოლოდ პირდაპირი: იგი არ გამოდის რეპლეი ID და არ ინახავს რეპლეის ლოგს, ასე რომ ეს დამხმარეები არ გამოყოფენ კურსერს ან განაგრძობენ არგუმენტებს. ხელმეორედ დაკავშირება იწყებს ახალ აბონენტს და შეიძლება ჰქონდეს სივრცე; გამოიყენეთ `/v1/blocks/stream` ცნობილი სიმაღლიდან, როდესაც საჭიროა სრული ბლოკჩეინის რეესტრის ისტორია. ეს მაგალითები ელოდებიან ცოცხალ მოვლენებს, ასე რომ გაუშვით ისინი კვანძზე, სადაც ნაკადი არის ჩართული და აქტიური.
+`stream_events` თითოეული მოვლენისთვის ტიპიზებულ ჩანაწერს აბრუნებს, მაგალითად `TransactionEvent`-ს, `BlockEvent`-ს ან `ProofVerifiedEvent`-ს. სხვა სახის მოვლენები `GenericEvent`-ის სახით მოდის. გადაეცით `with_metadata=True`, თუ გჭირდებათ SSE მოვლენის სახელი, id, ხელახალი ცდის მინიშნება და დაუმუშავებელი შიგთავსი. კანონიკური ნაკადი `/v1/events/sse` მხოლოდ მიმდინარე მოვლენებს გადასცემს: ის ხელახლა გადაცემისთვის ID-ებს არ გასცემს და ხელახლა გადასაცემ ჟურნალს არ ინახავს, ამიტომ ამ დამხმარე ფუნქციებს არც კურსორი აქვს და არც გაგრძელების არგუმენტი. ხელახლა დაკავშირება ახალ გამოწერას იწყებს და შეიძლება შუალედში მოვლენები გამოგრჩეთ; თუ რეესტრის სრული ისტორია გჭირდებათ, გამოიყენეთ `/v1/blocks/stream` ცნობილი სიმაღლიდან.
+
+ფილტრს შეუძლია გამოიყენოს ველები `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` და `proof_envelope_hash`. ტრიგერების მოვლენებისთვის ფილტრი არ არსებობს. ეს მაგალითები მიმდინარე მოვლენებს ელოდება, ამიტომ გაუშვით ისინი ისეთ კვანძთან, რომელზეც ნაკადი ჩართული და აქტიურია.
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## გასაღები და მისამართები {#keys-and-addresses}
+## გასაღებები და მისამართები {#keys-and-addresses}
 
-SDK გამოყოფს ადგილობრივ ხელმოწერის დამხმარეებს თითოეული ხელმოწერების ალგორითმისთვის, რომელიც შედგენილია მშობლიურ გაფართოებაში. ეს დამხმარეები არ ურეკებიან Taira, მაგრამ მათ საჭიროებენ მშობლიურ გავრცელებას:
+SDK ლოკალური ხელმოწერის დამხმარე ფუნქციებს გთავაზობთ ხელმოწერის ყოველი ალგორითმისთვის, რომელიც ნატიურ გაფართოებაშია კომპილირებული. ეს ფუნქციები Taira-ს არ მიმართავს, მაგრამ ნატიური გაფართოება სჭირდება:
 
 ```python
 from iroha_python import (
@@ -783,10 +929,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -796,7 +943,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-გამოიყენეთ `supported_crypto_algorithms()` იმისათვის, რომ ნახოთ, თუ რა უჭერს თქვენს ბორბალს მხარს. ზოგადი დამხმარეები იყენებენ კანონიკური ალგორითმის ეტიკეტებს და მუშაობენ Ed25519, secp256k1, ML-DSA, GOST, BLS და SM2, როდესაც ეს ალგორიტმები შედგენილია:
+`generate_keypair()`, `derive_keypair_from_seed()` და `AccountAddress.from_account()` იყენებს ML-DSA-65-ს (`ml-dsa`), თუ სხვა ალგორითმს არ მიუთითებთ. `draft.quote_and_sign()` და `draft.sign()` მხოლოდ Ed25519 გასაღებებს იღებს.
+
+`supported_crypto_algorithms()` გიჩვენებთ, რას უჭერს მხარს თქვენი wheel პაკეტი. ზოგადი დამხმარე ფუნქციები ალგორითმების კანონიკურ სახელებს იყენებს და მუშაობს Ed25519, secp256k1, ML-DSA, GOST, BLS და SM2 ალგორითმებთან, თუ ისინი კომპილირებულია:
 
 ```python
 from iroha_python import (
@@ -854,7 +1003,7 @@ for algorithm in supported_crypto_algorithms():
 
 ### ჩინური SM კრიპტოგრაფია {#chinese-sm-cryptography}
 
-Python SDK გამოყოფს როგორც ზოგად SM2 დამხმარე, ასევე SM2-ის სპეციფიკური კომფორტის დამხმარე. გამოიყენეთ კვანძის შესაძლებლობების რეკლამა, რომ შეარჩიოთ SM2 განასხვავებელი იდენტიფიკატორი, რომელიც ელოდება სამიზნე ქსელს:
+Python SDK გთავაზობთ როგორც SM2-ის ზოგად დამხმარე ფუნქციებს, ისე SM2-ისთვის განკუთვნილ მოსახერხებელ ფუნქციებს. SM2-ის განმასხვავებელი იდენტიფიკატორი, რომელსაც სამიზნე ქსელი ელოდება, კვანძის შესაძლებლობების განცხადების მიხედვით აირჩიეთ:
 
 ```python
 from iroha_python import (
@@ -891,7 +1040,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` გეტყვით, იღებს თუ არა კვანძი SM- ოჯახური ალგორითმები ამჟამინდელი პოლიტიკაში. იგივე რეკლამა მოიცავს SM კრიპტოგრაფიული ჰეშის პოლიტიკა და აჩქარების სტატუსი, რომელიც სასარგებლოა გადაწყვეტილების მიღებისას თუ არა ჩართვა SM2- კონკრეტული ნაკადები:
+`crypto.sm.enabled` გეუბნებათ, იღებს თუ არა კვანძი მიმდინარე პოლიტიკით SM ოჯახის ალგორითმებს. იგივე განცხადება მოიცავს SM-ის დაჰეშვის პოლიტიკასა და აჩქარების სტატუსს, რაც გამოგადგებათ, როცა წყვეტთ, ჩართოთ თუ არა SM2-ისთვის განკუთვნილი პროცესები:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -906,11 +1055,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-მოახდინეთ დამადასტურებული შესაძლებლობების დატვირთვის განთავსება როგორც ავტორიტეტული განთავსებული კვანძისთვის. არ წარადგინოთ SM2-ზე ხელმოწერილი ტრანზაქცია, თუ `crypto.sm.enabled` არ არის ჭეშმარიტი და რეკლამირებული ხელმოწერის პოლიტიკა ამას აღიარებს
+განთავსებული კვანძისთვის ავტორიტეტულად შესაძლებლობების ავთენტიფიცირებული შიგთავსი მიიჩნიეთ. SM2-ით ხელმოწერილი ტრანზაქცია მხოლოდ მაშინ გაგზავნეთ, როცა `crypto.sm.enabled` ჭეშმარიტია და ხელმოწერის გამოცხადებული პოლიტიკაც უშვებს მას.
 
-### GOST და პოსტკვანტური გასაღები {#gost-and-post-quantum-keys}
+### GOST და პოსტკვანტური გასაღებები {#gost-and-post-quantum-keys}
 
-გამოიყენეთ ზოგადი კრიპტო API GOST R 34.10-2012 პარამეტრების ნაკრებისა და ML-DSA (`ml-dsa`) პოსტ-კვანტური ხელმოწერებისათვის. იგივე საკვანძო წყვილის ობიექტი მართავს ხელმოწერას, შემოწმებასა და მრავალფუნქციურ ექსპორტს:
+GOST R 34.10-2012-ის პარამეტრების ნაკრებებისა და ML-DSA (`ml-dsa`) პოსტკვანტური ხელმოწერებისთვის ზოგადი კრიპტოგრაფიული API გამოიყენეთ. გასაღებების წყვილის ერთი და იგივე ობიექტი ხელმოწერას, შემოწმებასა და multihash ფორმატში ექსპორტს ასრულებს:
 
 ```python
 from iroha_python import (
@@ -928,19 +1077,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -950,10 +1096,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -965,16 +1109,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-კარიბჭე GOST და პოსტ-კვანტური ნაკადები ბმულის ავთენტირებული, ტიპირებული შესაძლებლობების რეკლამაზე:
+GOST და პოსტკვანტური პროცესები მხოლოდ კვანძის შესაძლებლობების ავთენტიფიცირებული ტიპიზებული განცხადების მიხედვით ჩართეთ:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -984,27 +1127,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-თუ კვანძი არ რეკლამირებს საჭირო ალგორითმს, გამოიყენეთ გასაღები მხოლოდ ადგილობრივი ან ოფლაინ სამუშაო პროცესებისთვის. ამ ალგორიტმით ხელმოწერილი ტრანზაქციების წარდგენა ამ კვანძში არ მოხდეს. საჯარო Taira შემოწმების დროს, GOST და ML-DSA ხელმისაწვდომი იყო როგორც SDK კრიპტოგრაფიული დამხმარეები წინსვლის ბიბლიოთეკაში Python, მაგრამ ბმული არ აცხადებდა მათ ტრანზაქციის ხელმოწერის მიზნით.
+თუ კვანძი არ აცხადებს, რომ თქვენთვის საჭირო ალგორითმს უჭერს მხარს, გასაღები მხოლოდ ლოკალური ან ოფლაინ სამუშაოსთვის გამოიყენეთ. ამ კვანძს ასეთი ალგორითმით ხელმოწერილი ტრანზაქციები არ გაუგზავნოთ.
 
-## კონფიგურაციული მომხმარებლის შექმნა {#config-aware-client-creation}
+## კლიენტის შექმნა კონფიგურაციის გათვალისწინებით {#config-aware-client-creation}
 
-გამოიყენეთ `resolve_torii_client_config`, როდესაც აპლიკაცია ბმულის პარამეტრებს ფაილიდან კითხულობს, მაგრამ მაინც საჭიროებს გარემოს ან ტესტის სპეციფიკურ გადანაწილებებს:
+`resolve_torii_client_config` გამოიყენეთ, როცა თქვენი აპლიკაცია კვანძის პარამეტრებს ფაილიდან კითხულობს, მაგრამ მაინც სჭირდება მათი შეცვლა კონკრეტული გარემოსთვის ან ტესტისთვის:
 
 ```python
 import json
@@ -1026,31 +1161,15 @@ client = create_torii_client(
 )
 ```
 
-## კაგემუშას მზადყოფნა {#kagemusha-readiness}
+## გამოწერები {#subscriptions}
 
-Python SDK შეუძლია შეისწავლოს მიმდინარე JSON მზადყოფნის მარშრუტი თავისი გენერული Torii მოთხოვნის დამხმარე საშუალებით:
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python არ გამოავლინებს ტიპირებული Kagemusha დამატების ან გადახდის არქივის შემქმნელებს. გამოიყენეთ Swift ან JVM საფულე, რათა შექმნათ კანონიკური V4 არქივი, შემდეგ წარადგინეთ და გამოკითხეთ ისინი მხარდაჭერილი Kagemusha Torii კლიენტის საშუალებით.
-
-## აბონენტები {#subscriptions}
-
-`iroha_python.ToriiClient` მიერ გამოყენებული საერთო Torii კლიენტისგან მიიღება აბონენტთა წაკითხვა და პროექტების მშენებლობა. თითოეული მუტაცია მიღებულია სხეულის კანონიკური ანგარიშის ხელმოწერა და უხელმოწერილი ტრანზაქციის პროექტის დაბრუნება. Torii არასდროს იღებს კერძო გასაღების და არ წარადგენს პროექტს თქვენთვის.
+გამოწერების წაკითხვის ფუნქციები და მონახაზების ამგებები მემკვიდრეობით მოდის Torii-ს საერთო კლიენტიდან, რომელსაც `iroha_python.ToriiClient` იყენებს. ყოველი ცვლილება მიიღება ანგარიშის კანონიკური ხელმოწერით, რომელიც მოთხოვნის ტანზეა მიბმული, და აბრუნებს ხელმოუწერელ მონახაზს. Torii არასოდეს იღებს პირად გასაღებს და მონახაზს თქვენ ნაცვლად არ აგზავნის.
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1069,7 +1188,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1077,7 +1196,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1086,40 +1205,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-მიეცით თითოეული ზუსტი დატვირთვისა და ხელმოწერის შეტყობინება შესაბამის ანგარიშის ადგილობრივ საფულეზე, შემოწმეთ იქ მოთხოვნილი ოპერაცია, შეადგინეთ ხელმოწერილი ტრანზაქცია და წარუდგინეთ იგი ჩვეულებრივი ტრანზაკციის დამუშავების კონვეიერის საშუალებით. Python SDK ადასტურებს, რომ ხელმოწერის შეტყობინება არის დაბრუნებული დატვირთვის კანონიკური კრიპტოგრაფიული ჰეში, მაგრამ საფულე კვლავ პასუხისმგებელია ტრანზაქციის დეკოდირებისა და ხელმოწერამდე დამტკიცებისათვის.
+გეგმის ან მოხმარების მონახაზის შემთხვევაში ზუსტი შიგთავსი და ხელმოსაწერი შეტყობინება შესაბამისი ანგარიშის ლოკალურ საფულეს გადაეცით, იქ შეამოწმეთ მოთხოვნილი ოპერაცია, ააწყვეთ ხელმოწერილი ტრანზაქცია და გაგზავნეთ ტრანზაქციების დამუშავების ჩვეულებრივი კონვეიერით. Python SDK ამოწმებს, რომ ხელმოსაწერი შეტყობინება დაბრუნებული შიგთავსის კანონიკური ჰეშია, მაგრამ ხელმოწერამდე ტრანზაქციის დეკოდირებასა და დამტკიცებაზე პასუხისმგებლობა საფულეს რჩება. Python SDK-ს არ აქვს დამხმარე ფუნქცია, რომელიც სხვა მონახაზების `tx_instructions`-ს ტრანზაქციას დაუმატებს.
 
-## გაერთიანება {#connect}
+## Connect-ით დაკავშირება {#connect-1}
 
-შექმენით და შეისწავლეთ Connect URIs ადგილობრივად. Connect- ის იდენტობა აკავშირებს SID ზუსტად `NetworkId`, აპლიკაციის საჯარო გასაღები და კრიპტოგრაფიული ნონსი მნიშვნელობას:
+Connect URI ლოკალურად ააგეთ და გაარჩიეთ. Connect-ის იდენტობა SID-ს ზუსტ `NetworkId`-სთან, აპლიკაციის საჯარო გასაღებსა და ერთჯერად რიცხვთან აკავშირებს:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1136,7 +1261,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-რეგისტრირება ზუსტი წინასწარი ნახვა მხოლოდ მაშინ, როდესაც სამიზნე კვანძი გამოყოფს Connect. სესიის შექმნა უბრუნებს ოთხი როლი-სპეციფიკური მატარებელი ტოქენები. ყოველ სესიის სტატუსის მარშრუტი მოითხოვს მართვის ტოქენი; შეკრებილი სტატუსი არის ოპერატორის მარშრუტი.
+ზუსტად ეს წინასწარი ვერსია მხოლოდ მაშინ დაარეგისტრირეთ, როცა სამიზნე კვანძზე Connect ხელმისაწვდომია. სესიის შექმნა ოთხ bearer ტოკენს აბრუნებს, თითოს თითო როლისთვის. კონკრეტული სესიის სტატუსის მარშრუტს მართვის ტოკენი სჭირდება; ჯამური სტატუსი ოპერატორის მარშრუტია.
 
 ```python
 from iroha_python import (
@@ -1194,37 +1319,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-დაშიფრეთ შეტყობინებები დამტკიცების შემდეგ სტატისტირებული სესიით:
+საფულე პასუხობს კადრით `ConnectControlApprove`, რომელიც ML-KEM-768 შიფროტექსტს შეიცავს. ჯერ საფულის ხელმოწერა შეამოწმეთ. შემდეგ წინასწარი ნახვის ობიექტის პირადი გასაღებით აღადგინეთ სესიის გასაღებები და შეტყობინებები მდგომარეობის მქონე სესიით დაშიფრეთ:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## მმართველობა, შესრულების გარემო და ადმინის ზედაპირები {#governance-runtime-and-admin-surfaces}
+## მმართველობის, შესრულების გარემოსა და ადმინისტრირების ინტერფეისები {#governance-runtime-and-admin-surfaces}
 
-მმართველობის წაკითხვა არის ანგარიშის ავთენტიფიცირება. [საერთო განლაგება](#shared-setup)-დან ავტორიზაციის ძირითადი და საკვანძო წყვილი გამოყენებით, თითოეული დამხმარე ზარი დაუკავშირდით Taira-ს ზუსტ გენეზისგან გამომდინარე `NetworkId`:
+მმართველობის წაკითხვებს ანგარიშის ავთენტიფიკაცია სჭირდება. გამოიყენეთ უფლებამოსილი ანგარიში და გასაღებების წყვილი სექციიდან [საერთო მომზადება](#shared-setup) და დამხმარე ფუნქციის ყოველი გამოძახება Taira-ს ზუსტ `NetworkId`-ს დაუკავშირეთ, რომელიც გენეზისიდანაა მიღებული:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1252,7 +1395,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-შეიქმნას ცალკე კლიენტი ოპერატორის წაკითხვისთვის. დატვირთეთ ნებადართული ჩამოთვლილი ოპერატორების გასაღები შესრულების გარემოში და დაუკავშირდით მას Taira ზუსტად `NetworkId`; მფლობელის ნიშნები და `x-api-token` არ შეცვლის ამ ხელმოწერას:
+ოპერატორის წაკითხვებისთვის ცალკე კლიენტი შექმენით. ოპერატორის დაშვებულ სიაში მყოფი გასაღები გაშვების დროს ჩატვირთეთ და Taira-ს ზუსტ `NetworkId`-ს დაუკავშირეთ; bearer ტოკენები და `x-api-token` ამ ხელმოწერას ვერ ცვლის:
 
 ```python
 import os
@@ -1271,7 +1414,17 @@ operator_client = create_torii_client(
 )
 ```
 
-განახლების მარშრუტები ოპერატორის მიერ ავტორიზებული ინსტრუქციების შემქმნელია. წარმატებული წინადადება, გააქტიურება ან გაუქმება პასუხის დაბრუნება `tx_instructions`; ეს არ ახორციელებს განახლებას. წარუდგინეთ ეს ბუნდელი ჩვეულებრივი ხელმოწერილი ტრანზაქციის და მმართველობის გზაზე. ამჟამად ჩასმული Python მეთოდები `propose_runtime_upgrade`, `activate_runtime_upgrade` და `cancel_runtime_upgrade` კლიენტის `OperatorSigningContext` გამოყენების ნაცვლად უბრალო მოთხოვნებს აძლევენ. ამიტომ ეს სახელმძღვანელო მათ სამუშაო ოპერატორის ნაკადად არ წარმოადგენს.
+შესრულების გარემოს განახლების მარშრუტები ოპერატორის კლიენტს იყენებს. ისინი ადგენს მმართველობის წინადადების მონახაზს, რომელიც ცვლილებების ნაკრებს გეგმავს ან აუქმებს, და ჯაჭვზე არაფერს ცვლის:
+
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` და `cancel_runtime_upgrade_typed(change_set_id)` წინადადების ინსტრუქციას `tx_instructions`-ში აბრუნებს. გაგზავნეთ ის ჩვეულებრივი გზით: ხელმოწერილი ტრანზაქციითა და მმართველობის პროცედურით. ვალიდატორის ოპერატორს შეუძლია გამოიძახოს `attest_runtime_upgrade_typed(change_set_id)` და მიიღოს კვანძის ხელმოწერილი განცხადება, რომ მისი ვერსია ამ ცვლილებას უჭერს მხარს.
 
 ## სტატუსი, კონსენსუსი და ქსელის ტელემეტრია {#status-consensus-and-network-telemetry}
 
@@ -1282,8 +1435,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1298,33 +1450,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID და Kaigi დამხმარეები {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS, UAID და Kaigi დამხმარე ფუნქციები {#sorafs-uaid-and-kaigi-helpers}
 
-ეს დამხმარეები ხელმისაწვდომია მაშინ, როდესაც სამიზნე კვანძში გამოჩნდება შესაბამისი Nexus/SORA API საბოლოო წერტილები. ცარიელი სიები განიხილეთ როგორც ვალიდური პასუხი: საჯარო Taira-ს შეიძლება ჰქონდეს მარშრუტი ჩართული ნიმუშის ტექნიკური მანიფესტის ან UAID მონაცემების გარეშე.
+ეს დამხმარე ფუნქციები ხელმისაწვდომია, როცა სამიზნე კვანძი შესაბამის Nexus/SORA ენდპოინტებს აქვეყნებს. ცარიელი სია სწორ პასუხად მიიღეთ: საჯარო Taira-ზე მარშრუტი შეიძლება ჩართული იყოს, მაგრამ მაგალითში მოცემული მანიფესტის ან UAID-ის მონაცემები არ ჰქონდეს.
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC და GPU დამხმარეები {#norito-rpc-and-gpu-helpers}
+## Norito RPC და GPU დამხმარე ფუნქციები {#norito-rpc-and-gpu-helpers}
 
-გამოიყენეთ `NoritoRpcClient` მაშინ, როდესაც თქვენ უკვე გაქვთ Norito ბაიტები და უნდა გამოიძახოთ ბინარული Torii API საბოლოო წერტილი. მაგალითისთვის საჭიროა წინა ტრანზაქციის შაბლონიდან ხელმოწერილი მონაცემთა კონტეინერი:
+გამოიყენეთ `NoritoRpcClient`, როცა Norito ბაიტები უკვე გაქვთ და Torii-ს ბინარული ენდპოინტის გამოძახება გჭირდებათ. მაგალითს სჭირდება ხელმოწერილი კონტეინერი ტრანზაქციის წინა შაბლონიდან:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1338,7 +1489,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA დამხმარეები დაბრუნებენ `None`, როდესაც ბეკენდი არ არის ხელმისაწვდომი, ასე რომ აპლიკაციები შეიძლება დაბრუნდეს სკალარული დანერგვის:
+როცა საჭირო მხარდაჭერა მიუწვდომელია, CUDA-ს დამხმარე ფუნქციები `None`-ს აბრუნებს, ამიტომ აპლიკაციებს სკალარულ იმპლემენტაციებზე გადასვლა შეუძლია:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1349,23 +1500,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## ამჟამინდელი მოცულობა {#current-coverage}
+## მიმდინარე შესაძლებლობები {#current-coverage}
 
-Python SDK უკვე შეიცავს დამხმარე პირებს:
+Python SDK შეიცავს დამხმარე ფუნქციებს შემდეგისთვის:
 
-- Torii წარდგენა, სტატუსი, მოთხოვნა და ადმინისტრირების ნაკადები
-- საერთო ISI და დომენის სპეციფიკური გაფართოებების ტიპირებული ინსტრუქციის შემქმნელები
-- გარიგების პროექტები, ტექნიკური მანიფესტები, ხელმოწერა და ხელმოწერილი გარიგებების მონაცემების კონტეინერის სამუშაო პროცესები
-- ცოცხალი მოვლენების ნაკადები და ტიპირებული ფილტრები; საბოლოო ბლოკის ნაკადები უზრუნველყოფენ სრულ ისტორიას
-- გენერული Kagemusha მზადყოფნის წვდომა და Torii აბონენტების დამხმარეები; ტაიპირებული დამატება და გამოსასყიდი მშენებლები არ არიან გამოცხადებულნი
-- ანგარიშის მისამართი, ყველა ალგორითმის ხელმოწერის დამხმარეები, მრავალფუნქციური ბრუნვა-ბრუნვა, SM2, GOST, ML-DSA და BLS და კონფიდენციალური გასაღების მართვა
-- გაერთიანება URIs, სესიები, ჩარჩოები, დაშიფვრის დამხმარეები და რეესტრი ადმინისტრატორი.
-- მმართველობა, შესრულების გარემოს განახლება, Sumeragi, კვანძი-admin, SoraFS, UAID და Kaigi API საბოლოო წერტილების პროგრამული ადაპტერები, სადაც კვანძი ამ მახასიათებლებს ასახავს.
+- Torii-ში გაგზავნის, სტატუსის, მოთხოვნებისა და ადმინისტრირების პროცესები
+- გავრცელებული ISI-ისა და კონკრეტული სფეროს გაფართოებების ტიპიზებული ინსტრუქციების ამგები ფუნქციები
+- ტრანზაქციების მონახაზები, მანიფესტები, ხელმოწერა და ხელმოწერილი ტრანზაქციების კონტეინერებთან მუშაობა
+- მოვლენების მიმდინარე ნაკადები და ტიპიზებული ფილტრები; სრულ ისტორიას დაფიქსირებული ბლოკების ნაკადები იძლევა
+- გამოწერების წაკითხვა და გამოწერების ხელმოუწერელი მონახაზები
+- Kaigi ზარების კონფიდენციალური და ტიპიზებული ამგებები; იხილეთ [Kaigi](/ka/guide/tutorials/kaigi.md)
+- ანგარიშის მისამართი, დამხმარე ფუნქციები ყველა ალგორითმით ხელმოწერისთვის, multihash გარდაქმნა ორივე მიმართულებით, SM2, GOST, ML-DSA, BLS და კონფიდენციალური გასაღებების დამუშავება
+- Connect URI, სესიები, კადრები, დაშიფვრის დამხმარე ფუნქციები და რეგისტრის ადმინისტრირება
+- გარსები მმართველობის, შესრულების გარემოს განახლების, Sumeragi-ს, კვანძის ადმინისტრირების, SoraFS-ის, UAID-ისა და Kaigi-ს ენდპოინტებისთვის იმ კვანძებზე, რომლებიც ამ ფუნქციებს აქვეყნებს
 
-## წინსავალი რეფერენციები {#upstream-references}
+მას არ აქვს Kagemusha-ს ოფლაინ ნაღდი ფულის საფულე, მარკეტპლეისის ან ანონიმური ესქროუს ამგებები და დამხმარე ფუნქცია, რომელიც საკომისიოს აფასებს და ხელს აწერს Ed25519-ისგან განსხვავებული გასაღებით.
+
+## მითითებები საწყის რეპოზიტორიაზე {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-ეს ფაილები არის სიმართლის წყარო Python ზედაპირში დამაგრებული სამუშაო სივრცე რევიზიის.
+ეს ფაილები დაფიქსირებულ სამუშაო სივრცის რევიზიაში Python-ის ინტერფეისის სანდო წყაროა.

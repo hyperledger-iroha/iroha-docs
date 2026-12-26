@@ -1,31 +1,31 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: 9b015c57343cae9a159d4ba365ae03f0a422f8ff27da20aa5fd91a31346e0281
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Desempenho e Métricas {#performance-and-metrics}
+# Desempenho e métricas {#performance-and-metrics}
 
-O desempenho do Iroha depende da carga de trabalho, da topologia do validador, das condições da rede e das configurações de consenso. Um único número TPS é, portanto, útil apenas quando está vinculado a uma execução de benchmark com uma configuração fixa.
+O desempenho do Iroha depende da carga de trabalho, da topologia dos validadores, das condições da rede e das configurações de consenso. Por isso, um número isolado de TPS só é útil quando está associado a uma execução de benchmark com uma configuração fixa.
 
-Para planejamento de capacidade, trate o desempenho como um contêiner de dados operacionais:
+Para o planejamento de capacidade, trate o desempenho como uma faixa de operação:
 
-- a rede aceita a taxa de transação solicitada
-- a latência de commit permanece dentro do orçamento alvo
-- as filas de transação permanecem limitadas
-- o consenso não depende de mudanças repetidas de visão ou caminhos de recuperação
+- a rede aceita a taxa de transações solicitada
+- a latência de confirmação, ou seja, o tempo entre a execução de uma proposta e a confirmação do bloco dela, permanece dentro do limite previsto
+- as filas de transações permanecem limitadas
+- o consenso não depende de repetidas mudanças de visão nem de caminhos de recuperação
 
-Use esta página para estimar se uma implantação está em um estado de alto, médio ou baixo desempenho para um determinado número de nós, limite de latência de rede e TPS alvo.
+Use esta página para estimar se uma implantação está em um estado de desempenho alto, médio ou baixo para um determinado número de nós, limiar de latência de rede e TPS alvo.
 
 ## O que medir {#what-to-measure}
 
-Comece com a visualização de dados de ponto no tempo do nó público e coleta do Prometheus, então use o CLI para o estado de consenso autenticado pelo operador. A chave do operador deve ser permitida pelo nó de destino e é carregada apenas em tempo de execução do software:
+Comece pelo snapshot público do nó e pela coleta do Prometheus; depois, use a CLI para obter o estado do consenso com autenticação de operador. A chave de operador deve ser permitida pelo nó de destino e só é carregada em tempo de execução. O caminho dela deve ser absoluto, e somente o proprietário pode ter acesso de leitura ao arquivo. Uma rede local criada com `kagami localnet generate` já tem uma chave pronta para uso:
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -36,15 +36,13 @@ iroha --config ./localnet/client.toml \
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi diagnostics
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+
+iroha --config ./localnet/client.toml ledger parameter list all
 ```
 
-O público Taira é útil para aprender a forma de instantâneos de nós anônimos. Seus diagnósticos de operador estão intencionalmente indisponíveis sem uma chave de operador Taira:
+`ops sumeragi lanes` mostra o mesmo status para cada pista de consenso, e `ops sumeragi evidence list` mostra as condutas indevidas de validadores que foram registradas.
+
+A Taira pública é útil para aprender o formato dos snapshots anônimos de um nó. Seus diagnósticos de operador ficam intencionalmente indisponíveis sem uma chave de operador da Taira:
 
 ```bash
 TAIRA=https://taira.sora.org
@@ -56,65 +54,75 @@ curl -fsS "$TAIRA/v1/time/now" \
   | jq '{now_ms, offset_ms}'
 ```
 
-Não use observações de testnet pública como números de capacidade de produção para sua própria implantação.
+Não use observações da rede de testes pública como números de capacidade de produção para a sua própria implantação.
 
-A visibilidade da telemetria depende do perfil configurado. `operator` habilita o status e snapshots de diagnósticos. `extended` adiciona `/metrics` e tempos de execução custosos, enquanto `developer` adiciona visualizações de dados de ponto no tempo do desenvolvedor, como líder, QC, parâmetros e evidências, sem habilitar `/metrics`. Use `full` quando uma execução precisar de ambos os conjuntos. `telemetry_profile` é o único interruptor de telemetria da primeira versão.
+O que um nó mostra depende de `telemetry_profile` no arquivo do nó:
+
+| Perfil | `/status` | Status, pistas e diagnósticos assinados | `/metrics` | Parâmetros de consenso assinados |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | não | não | não | não |
+| `operator` (padrão) | sim | sim | não | não |
+| `extended` | sim | sim | sim | não |
+| `developer` | sim | sim | não | sim |
+| `full` | sim | sim | sim | sim |
 
 ```toml
 telemetry_profile = "full"
 ```
 
-## Faixas de Desempenho {#performance-bands}
+`/status` e `/metrics` não exigem assinatura; portanto, não os exponha à internet sem controle de acesso. As redes locais geradas usam `extended`. Nelas, `ops sumeragi params` é recusado até que você selecione `full`, mas `iroha ledger parameter list all` lê os mesmos parâmetros na cadeia.
 
-Use essas faixas para uma execução observada na taxa de transferência alvo `Y` TPS e no orçamento de latência `L` milissegundos. Execute a carga de trabalho por tempo suficiente para incluir aquecimento, estado estável e pelo menos um período de carga máxima esperada.
+## Faixas de desempenho {#performance-bands}
 
-|Banda|Condições|Significado|
+Use estas faixas para uma execução observada com vazão alvo de `Y` TPS e limite de latência de `L` milissegundos. Execute a carga de trabalho por tempo suficiente para incluir o aquecimento, o estado estável e pelo menos um período do pico de carga esperado.
+
+| Faixa | Condições | Significado |
 | --- | --- | --- |
-|Alto|O throughput aceito está em ou acima de `Y`, a latência de commit p95 está abaixo de `0.8 * L`, as filas permanecem abaixo de 10% da capacidade, e os contadores de mudança de visualização/recuperação estão estáveis|A implantação tem capacidade para a carga de trabalho solicitada|
-|Médio|O rendimento aceito está próximo de `Y`, a latência de commit p95 está abaixo de `L`, as filas estão estáveis abaixo de 50% da capacidade, e as mudanças de visualização são raras|A implementação funciona, mas há uma tolerância limitada a picos|
-|Baixo|A taxa de transferência aceita está abaixo de `Y`, a latência de commit p95 excede `L`, as filas crescem durante a execução ou os contadores de alteração de visualização/retropressão aumentam continuamente|A carga de trabalho solicitada excede pelo menos um gargalo|
+| Alta | A vazão aceita é igual ou superior a `Y`, a latência de confirmação p95 está abaixo de `0.8 * L`, as filas permanecem abaixo de 10% da capacidade e os contadores de mudanças de visão/recuperação não aumentam | A implantação tem folga para a carga de trabalho solicitada |
+| Média | A vazão aceita está próxima de `Y`, a latência de confirmação p95 está abaixo de `L`, as filas estão estáveis abaixo de 50% da capacidade e as mudanças de visão são raras | A implantação funciona, mas tem tolerância limitada a picos |
+| Baixa | A vazão aceita está abaixo de `Y`, a latência de confirmação p95 ultrapassa `L`, as filas crescem durante a execução ou os contadores de mudanças de visão/contrapressão aumentam continuamente | A carga de trabalho solicitada ultrapassa pelo menos um gargalo |
 
-A regra principal é a direção da fila. Se o TPS enviado for maior que o TPS comprometido e a fila continuar crescendo, a implantação está sobrecarregada, mesmo que amostras curtas pareçam saudáveis.
+A regra principal é a direção da fila. Se o TPS enviado for maior que o TPS confirmado e a fila continuar crescendo, a implantação está sobrecarregada, mesmo que amostras curtas pareçam saudáveis.
 
-## Contagem de Nós e Quórum {#node-count-and-quorum}
+## Número de nós e quórum {#node-count-and-quorum}
 
-Mais validadores melhoram a tolerância a falhas, mas aumentam os custos de coordenação, assinatura e dispersão na rede. O protocolo da primeira versão Sumeragi exige:
+Mais validadores melhoram a tolerância a falhas, mas aumentam os custos de coordenação, de assinaturas e de distribuição na rede. O protocolo Sumeragi da primeira versão exige:
 
-- um comitê de votação exato `n = 3f + 1`
-- `4 <= n <= 31`, então os tamanhos válidos são 4, 7, 10 e assim por diante
-- um quórum de votação de `2f + 1`
-- os nós da rede observadora sincronizam blocos, mas não votam, não propõem nem coletam
+- um comitê de votação com exatamente `n = 3f + 1`
+- `4 <= n <= 31`, portanto os tamanhos válidos são 4, 7, 10 e assim por diante
+- um quórum de confirmação de `2f + 1`
+- nós observadores sincronizam blocos, mas não votam nem propõem
 
-|Validadores|Orçamento de falhas|Quórum de commit|Nota de capacidade|
+| Validadores | Falhas toleradas | Quórum de confirmação | Observação sobre a capacidade |
 | --- | --- | --- | --- |
-| 4 | 1 | 3 |Mínimo comum para tolerância a uma falha|
-| 7 | 2 | 5 |Mais resiliente, com mais votação e tráfego de propagação|
-| 10 | 3 | 7 |Custo de coordenação mais alto; a rede e o ajuste de entrada importam mais|
-| 31 | 10 | 21 |Comitê de primeira liberação máxima; coordenação de referência e custo de assinatura cuidadosamente|
+| 4 | 1 | 3 | Mínimo comum para tolerar uma falha |
+| 7 | 2 | 5 | Mais resiliente, com mais tráfego de votos e de propagação |
+| 10 | 3 | 7 | Custo de coordenação maior; o ajuste da rede e da entrada de tráfego importa mais |
+| 31 | 10 | 21 | Comitê máximo da primeira versão; meça com cuidado o custo de coordenação e de assinaturas |
 
-A geração gênese da blockchain e a validação de inicialização rejeitam tamanhos de comitê não conformes; não faça benchmarking de uma topologia que a versão não possa admitir.
+A geração do gênesis e a validação na inicialização rejeitam tamanhos de comitê não conformes; não faça benchmarks de uma topologia que a versão não possa admitir.
 
-Ao avaliar "nós X", separe os validadores que votam dos observadores. Adicionar observadores geralmente custa menos do que adicionar validadores, mas os observadores ainda consomem gossip de blocos, sincronização de blocos, disco e largura de banda da rede.
+Ao avaliar "X nós", separe os validadores votantes dos observadores. Adicionar observadores geralmente custa menos do que adicionar validadores, mas os observadores também consomem gossip de blocos, sincronização de blocos, disco e largura de banda da rede.
 
-## Fatores Que Influenciam o Desempenho {#factors-that-influence-performance}
+## Fatores que influenciam o desempenho {#factors-that-influence-performance}
 
 ### Formato da carga de trabalho {#workload-shape}
 
-O mesmo TPS pode ser barato ou caro dependendo do que cada transação faz. Registro:
+O mesmo TPS pode ser barato ou caro, dependendo do que cada transação faz. Registre:
 
-- número de instruções por transação
-- contagem de assinaturas e algoritmos de assinatura
-- tamanho do byte da transação e tamanho da carga útil descomprimida
-- relação leitura/escrita
-- tamanho de metadados e operações de ativos
-- contrato inteligente, gatilho e custo de execução IVM
-- consulta de carga sendo executada contra os mesmos pares de rede
+- o número de instruções por transação
+- o número de assinaturas e os algoritmos de assinatura
+- o tamanho da transação em bytes e o tamanho da carga útil descomprimida
+- a proporção entre leituras e escritas
+- o tamanho dos metadados e as operações com ativos
+- o custo de execução de contratos inteligentes, gatilhos e da IVM
+- a carga de consultas executada nos mesmos nós
 
-Pequenas transações de transferência não são um substituto para cargas de trabalho pesadas em contratos ou metadados.
+Pequenas transações de transferência não representam cargas de trabalho com uso intenso de contratos ou de metadados.
 
-### Cadência de Consenso {#consensus-cadence}
+### Cadência do consenso {#consensus-cadence}
 
-A visualização de dados em ponto no tempo do parâmetro eficaz Sumeragi contém a cadência do bloco assinado imutável e o limite de desvio do relógio:
+O snapshot dos parâmetros efetivos do Sumeragi contém a cadência de blocos imutável e assinada e o limite de desvio do relógio:
 
 - `block_cadence_ms`
 - `max_clock_drift_ms`
@@ -122,25 +130,28 @@ A visualização de dados em ponto no tempo do parâmetro eficaz Sumeragi conté
 Inspecione-os com:
 
 ```bash
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+iroha --config ./localnet/client.toml ledger parameter list all | jq .sumeragi
 ```
 
-`block_cadence_ms` é comprometido pelo gênese da blockchain assinado e congelado na inicialização; não é um botão de ajuste ativo. Compare redes com diferentes entradas de gênese da blockchain assinadas apenas como cenários de benchmark separados. Uma vez que mudanças de visualização, buscas de payload ausentes ou retropressão aparecem, uma cadência mais curta geralmente torna a sobrecarga mais visível em vez de aumentar o throughput sustentável.
+`block_cadence_ms` é fixado pelo gênesis assinado e não pode mudar; não é um parâmetro de ajuste em operação. Compare redes com entradas de gênesis assinado diferentes somente como cenários de benchmark separados. Quando surgem mudanças de visão, buscas de cargas úteis ausentes ou contrapressão, uma cadência mais curta geralmente torna a sobrecarga mais visível em vez de aumentar a vazão sustentável.
 
-### Candidatos e Limites de Ingresso {#candidate-and-ingress-bounds}
+### Limites de candidatos e de entrada {#candidate-and-ingress-bounds}
 
-Os limites locais do nó Sumeragi determinam quanto trabalho de candidato e de recuperação um validador pode reter:
+O tamanho de um bloco é um parâmetro na cadeia; assim, todos os validadores aplicam os mesmos limites: o número máximo de transações (`max_transactions` nos parâmetros de bloco) e a maior carga útil (`max_block_bytes` nos parâmetros do Sumeragi).
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies` e `sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks` e `sumeragi.queues.ready_bodies`
+Os ajustes de tempo são locais a cada nó. Não os defina, a menos que uma medição mostre um problema. Cada um assume um valor padrão adequado ao número de validadores:
 
-Limites muito pequenos criam pressão na fila ou na recuperação de carga útil; limites grandes demais aumentam a memória retida e a quantidade de trabalho disponível para uma rede abusiva par. Compare a visualização dos dados de diagnóstico em um dado momento com a memória do processo, o manuseio de mensagens e as métricas de corpo ausente antes de alterar um limite de cada vez:
+| Configuração do nó | O que controla |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | Espera antes que um nó desista de um líder (2.000 ms, ou 3.000 ms a partir de 10 validadores) |
+| `sumeragi.view_timeout_max_ms` | Maior espera após falhas repetidas (30.000 ms) |
+| `sumeragi.build_timeout_ms` | Tempo que um líder pode gastar na montagem de um bloco |
+| `sumeragi.rebroadcast_interval_ms` | Frequência com que um nó reenvia seu estado de consenso |
+| `sumeragi.fetch_retry_ms` | Tempo antes de pedir a outro nó um corpo de bloco ausente |
+| `sumeragi.sync_batch`, `sumeragi.sync_retry_ms` | Tamanho e tempo de nova tentativa das requisições de sincronização de blocos atrasados |
+| `sumeragi.max_observers` | Número de observadores que um nó acompanha (64) |
+
+O nó verifica esses valores em conjunto na inicialização e recusa uma combinação que possa impedir o avanço. Compare o snapshot de diagnóstico com a memória do processo e com as métricas do Sumeragi abaixo antes de alterar um valor por vez:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -148,79 +159,90 @@ iroha --config ./localnet/client.toml \
   --output-format json ops sumeragi diagnostics
 ```
 
-### Condições da Rede {#network-conditions}
+### Condições da rede {#network-conditions}
 
 O desempenho do consenso é sensível a:
 
-- RTT entre validadores
-- oscilação e perda de pacotes
-- largura de banda para cargas de blocos e RS16 fragmentos assinados
-- ligação assimétrica entre regiões
-- NAT, comportamento de firewall ou de retransmissão que atrasa a conectividade com pares de rede
+- RTT entre os validadores
+- jitter e perda de pacotes
+- largura de banda para as cargas úteis dos blocos. O líder divide cada carga útil em fragmentos com código de apagamento (Reed-Solomon, RS16); por isso, os validadores enviam mais bytes do que o bloco contém
+- links assimétricos entre regiões
+- comportamento de NAT, firewall ou nós de retransmissão que atrasa a conectividade entre os nós
 
-Como regra de planejamento, defina o orçamento de latência alto o suficiente para cobrir várias viagens de ida e volta do validador, além do tempo de execução e de gravação no disco. Se a rede p95 RTT já estiver próxima da latência de commit p95 desejada, o alvo não é realista.
+Como regra de planejamento, defina um limite de latência alto o suficiente para cobrir várias viagens de ida e volta entre validadores, além do tempo de execução e de gravação em disco. Se o RTT p95 da rede já estiver próximo da latência de confirmação p95 desejada, a meta não é realista.
 
-### Filas e Limites de Admissão {#queues-and-admission-limits}
+### Filas e limites de admissão {#queues-and-admission-limits}
 
-As configurações de admissão e fila definem quanto pressão de surto um par de rede pode absorver:
+As configurações de admissão e de fila definem quanta pressão de pico um nó pode absorver:
 
 - `queue.capacity`
 - `queue.capacity_per_user`
 - `queue.max_retained_bytes`
 - `queue.transaction_time_to_live_ms`
-- limites de transação gênesis da blockchain, como máximo de assinaturas, instruções, bytes e bytes descomprimidos
-- limites de fila p2p e limites de ingresso de consenso
+- os limites de transação do gênesis, como o máximo de assinaturas, instruções, bytes e bytes descomprimidos
+- limites das filas P2P, como `network.p2p_queue_cap_high` e `network.p2p_queue_cap_low`
 
-Alta capacidade da fila pode ocultar sobrecarga por um tempo, mas não aumenta a taxa de processamento sustentável. Uma fila estável é saudável; uma fila crescente é um acúmulo de tarefas.
+Uma fila de alta capacidade pode esconder a sobrecarga por algum tempo, mas não aumenta a vazão sustentável. Uma fila estável é saudável; uma fila que cresce é trabalho acumulado.
 
-### Hardware e Armazenamento {#hardware-and-storage}
+### Hardware e armazenamento {#hardware-and-storage}
 
-Meça cada validador, não apenas o líder:
+Meça todos os validadores, não apenas o líder:
 
-- CPU saturação durante validação, verificação de assinatura e execução
-- pressão de memória de filas, visualizações de dados em ponto no tempo e buffers de recuperação de carga
-- latência de gravação em disco para armazenamento em blocos e visualizações de dados em ponto no tempo
-- saturação de transmissão/recepção de rede
-- configurações opcionais de aceleração de hardware quando usadas pela carga de trabalho
+- a saturação da CPU durante a validação, a verificação de assinaturas e a execução
+- a pressão de memória causada por filas, snapshots e buffers de recuperação de cargas úteis
+- a latência de escrita em disco para o armazenamento de blocos e os snapshots
+- a saturação da rede na transmissão/recepção
+- as configurações opcionais de aceleração por hardware, quando usadas pela carga de trabalho
 
-O validador de votação mais lento pode determinar a latência final da rede.
+O validador votante mais lento pode determinar a latência de cauda da rede.
 
-## Sinais de Prometeu {#prometheus-signals}
+## Sinais do Prometheus {#prometheus-signals}
 
-Os nomes das métricas vêm do catálogo de telemetria registrado. A disponibilidade das séries e a amostragem ainda dependem dos recursos de compilação e de `telemetry_profile`, portanto, inspecione `/metrics` no nó de destino antes de criar um painel.
+Os nomes das métricas vêm do [catálogo de telemetria](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_telemetry/src/metrics/catalog_v2.tsv) incluído no repositório. A disponibilidade das séries e a amostragem ainda dependem dos recursos de compilação e de `telemetry_profile`; portanto, inspecione `/metrics` no nó de destino antes de criar um painel.
 
-Sinais comuns incluem:
+As séries do Sumeragi têm um rótulo `lane`. O valor dele é `global` para a cadeia principal ou o número de uma pista.
 
-|Sinal|Exemplos do Prometheus|O que assistir|
+Os sinais comuns incluem:
+
+| Sinal | Exemplos no Prometheus | O que observar |
 | --- | --- | --- |
-|Taxa de transferência aceita| `sum(rate(txs{type="accepted"}[5m]))` |Deve atender ou exceder a meta TPS em estado estacionário|
-|Rejeições| `sum(rate(txs{type="rejected"}[5m]))` |Deve ser explicável pelo plano de teste|
-|Latência de commit| `histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))` |Compare p95/p99 com o orçamento de latência|
-|Profundidade da fila| `queue_size`, `sumeragi_tx_queue_depth` |Deve permanecer limitado durante a carga máxima|
-|Saturação da fila| `sumeragi_tx_queue_saturated` |Valores sustentados diferentes de zero significam sobrecarga|
-|Ver alterações| `view_changes`, `sumeragi_view_change_suggest_total`, `sumeragi_view_change_install_total` |Valores crescentes indicam problemas de temporização, topologia, carga útil ou rede|
-|Mensagens perdidas| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Quedas durante a carga geralmente explicam picos de latência|
-|Carga útil e recuperação DA| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Pedidos persistentes, idade crescente ou portões DA repetidos indicam problemas na aquisição de corpo ou bloco|
-|Quórum de commit| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |As assinaturas contadas devem alcançar rapidamente o quórum necessário|
+| Vazão aceita | `sum(rate(txs{type="accepted"}[5m]))` | Deve atingir ou superar o TPS alvo em estado estável |
+| Rejeições | `sum(rate(txs{type="rejected"}[5m]))` | Devem poder ser explicadas pelo plano de teste |
+| Latência de confirmação | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_commit_latency_ms_bucket[5m])))` | Compare p95/p99 com o limite de latência previsto |
+| Latência de aplicação | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_apply_latency_ms_bucket[5m])))` | Tempo entre a confirmação e o armazenamento durável; discos lentos o aumentam |
+| Avanço | `sumeragi_committed_height`, `sumeragi_applied_height` | Os dois devem subir juntos sob carga |
+| Profundidade da fila | `queue_size`, `sumeragi_tx_queue_depth` | Deve permanecer limitada durante o pico de carga |
+| Saturação da fila | `sumeragi_tx_queue_saturated` | Valores diferentes de zero mantidos por algum tempo significam sobrecarga |
+| Mudanças de visão | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | Valores crescentes indicam problemas de tempo, topologia, carga útil ou rede |
+| Mensagens descartadas | `sum by (lane, queue) (rate(sumeragi_dropped_total[5m]))`, `p2p_dropped_posts`, `p2p_dropped_broadcasts` | Descartes sob carga costumam explicar picos de latência |
+| Sincronização e corpos ausentes | `sum by (lane, kind) (rate(sumeragi_fetch_requests_total[5m]))` | Uma taxa constante significa que faltam continuamente ao nó blocos (`sync`) ou corpos de bloco (`body`) |
+| Consenso parado | `sumeragi_halted` | Qualquer valor 1 exige um operador; o rótulo `reason` informa o motivo |
+| Assinatura | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Mostra se este nó vota. Um validador com uma chave não ancorada não assina |
 
-Quando uma métrica existir apenas em `/v1/sumeragi/status`, capture o instantâneo JSON nos mesmos artefatos de execução que a coleta do Prometheus.
+Quando um valor existe apenas em `/v1/sumeragi/status`, como o líder atual, capture o snapshot JSON nos mesmos artefatos de execução que a coleta do Prometheus.
 
-## Fluxo de Trabalho de Estimativa {#estimation-workflow}
+A árvore de código-fonte inclui um painel do Grafana, [`sumeragi_consensus.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/grafana/sumeragi_consensus.json), e alertas do Prometheus, [`sumeragi_rules.yml`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/alerts/sumeragi_rules.yml), para essas séries. Os alertas cobrem consenso parado, confirmações paralisadas, um nó à espera de aplicar um bloco e uma chave não ancorada.
+
+Para uma visualização rápida sem o Prometheus, `iroha_monitor` mostra no terminal o estado de um ou mais nós:
+
+```bash
+cargo run -p iroha_monitor -- --attach http://127.0.0.1:8080
+```
+
+## Fluxo de trabalho de estimativa {#estimation-workflow}
 
 1. Defina o cenário:
-   - contagem de validadores e contagem de observadores
+   - número de validadores e número de observadores
    - modo de consenso
-   - alvo TPS
-   - orçamentos de latência de commit p95 e p99
-   - mistura de transações
-   - rede esperada RTT, jitter e largura de banda
+   - TPS alvo
+   - limites de latência de confirmação p95 e p99
+   - composição das transações
+   - RTT, jitter e largura de banda esperados da rede
 2. Registre a configuração efetiva:
 
    ```bash
-   iroha --config ./localnet/client.toml \
-     --operator-private-key-file "$OPERATOR_KEY_FILE" \
-     --output-format json ops sumeragi params \
-     > artifacts/sumeragi-params.json
+   iroha --config ./localnet/client.toml ledger parameter list all \
+     > artifacts/parameters.json
    iroha --config ./localnet/client.toml \
      --operator-private-key-file "$OPERATOR_KEY_FILE" \
      --output-format json ops sumeragi status \
@@ -231,36 +253,36 @@ Quando uma métrica existir apenas em `/v1/sumeragi/status`, capture o instantâ
      > artifacts/sumeragi-diagnostics.json
    ```
 
-3. Execute a carga de trabalho no alvo TPS.
-4. Capture o status e as métricas no início, no meio e no final da execução.
-5. Classifique a corrida com a tabela de desempenho.
-6. Se a faixa for Média ou Baixa, mude um fator de cada vez e repita.
+3. Execute a carga de trabalho com o TPS alvo.
+4. Capture o status e as métricas no início, no meio e no fim da execução.
+5. Classifique a execução com a tabela de faixas de desempenho.
+6. Se a faixa for Média ou Baixa, altere um fator por vez e repita.
 
-## Modelo de Relatório de Benchmark {#benchmark-report-template}
+## Modelo de relatório de benchmark {#benchmark-report-template}
 
-Publique os números de desempenho apenas com contexto suficiente para reproduzi-los:
+Publique números de desempenho somente com contexto suficiente para reproduzi-los:
 
-- commit da Iroha, versão e sinalizadores de recursos
-- contagens de validadores e observadores
-- modo de consenso, cadência de blocos assinados e layout DA
-- comitê `3f + 1` exato, quórum e lista de observadores
-- `sumeragi.block`, `sumeragi.queues`, `sumeragi.limits`, limites de entrada de rede e de fila de transações
+- commit, versão e flags de recursos do Iroha
+- números de validadores e de observadores
+- modo de consenso e cadência de blocos assinada
+- comitê exato de `3f + 1`, quórum e lista de observadores
+- limites de bloco na cadeia, ajustes de tempo de `sumeragi` e limites de `network` e `queue`
 - perfil de telemetria
-- hardware, armazenamento e detalhes OS
-- rede RTT, jitter, perda e suposições de largura de banda
-- mix de transações e tamanhos de carga
-- oferecido TPS e duração de execução
-- aceito/rejeitado TPS
-- latência de commit p50/p95/p99
-- profundidade da fila e saturação
-- ver alterações, mensagens descartadas, buscas de blocos ausentes e contadores DA-gate
-- CPU, utilização de memória, disco e rede por validador
+- detalhes de hardware, armazenamento e sistema operacional (OS)
+- premissas de RTT, jitter, perda e largura de banda da rede
+- composição das transações e tamanhos das cargas úteis
+- TPS oferecido e duração da execução
+- TPS aceito/rejeitado
+- latência de confirmação p50/p95/p99
+- profundidade e saturação da fila
+- mudanças de visão, mensagens descartadas e requisições de sincronização
+- utilização de CPU, memória, disco e rede por validador
 
-Sem esses detalhes, um número TPS deve ser tratado como anedótico.
+Sem esses detalhes, um número de TPS deve ser tratado apenas como um relato isolado.
 
-## Páginas Relacionadas {#related-pages}
+## Páginas relacionadas {#related-pages}
 
-- [Teste de Caos com Izanami](./chaos-testing.md)
-- [Torii API pontos de extremidade](../../reference/torii-endpoints.md)
-- [Operar Iroha 3 via CLI](../../get-started/operate-iroha-via-cli.md)
-- [referência de configuração de pares de rede](../../reference/peer-config/params.md)
+- [Testes de caos com o Izanami](./chaos-testing.md)
+- [Endpoints do Torii](../../reference/torii-endpoints.md)
+- [Operar o Iroha 3 pela CLI](../../get-started/operate-iroha-via-cli.md)
+- [Referência da configuração do nó](../../reference/peer-config/params.md)

@@ -1,34 +1,33 @@
 ---
 translation_locale: es
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Custodia de Activos Nativos {#native-asset-escrow}
+# Depósito en garantía nativo de activos {#native-asset-escrow}
 
-El depósito en garantía nativo es un mecanismo de custodia gestionado por un libro mayor para activos numéricos. En lugar de enviar activos a una cuenta propiedad de la aplicación y depender del código de la aplicación para proteger esa cuenta, depósito en garantía ISIs mover el valor a una cuenta de custodia de protocolo determinista y registrar el ciclo de vida del depósito en garantía en el estado mundial.
+El depósito en garantía nativo es un mecanismo de custodia de activos numéricos que administra el libro mayor. En lugar de enviar activos a una cuenta de la aplicación y confiar en que el código de la aplicación proteja esa cuenta, las ISI de depósito en garantía mueven el valor a una cuenta de custodia determinista del protocolo y registran el ciclo de vida del depósito en el estado mundial.
 
-Utilice depósito en garantía nativo para la liquidación del mercado, coordinación de pagos fuera de la cadena al estilo Aitai, bloqueos por hitos y flujos de trabajo de depósito en garantía protegidos que necesitan un estado del ciclo de vida visible en el libro mayor.
+Usa el depósito en garantía nativo para la liquidación en mercados, la coordinación de pagos fuera de la cadena al estilo de Aitai, los bloqueos por hitos y los pagos que se liberan cuando cuentas designadas atestan que se cumplen las condiciones. Todos los registros son estado público del libro mayor.
 
 ## Conceptos {#concepts}
 
-|Concepto|Descripción|
+| Concepto | Descripción |
 | --- | --- |
-| `EscrowId` |Identificador seleccionado por el llamante que encapsula un hash criptográfico. Debe ser único en los depósitos en garantía transparentes y anónimos.|
-| `AssetEscrowRecord` |Registro transparente de fideicomiso o bloqueo de activos numéricos.|
-| `AnonymousAssetEscrowRecord` |Registro de custodia protegido respaldado por anuladores, compromisos y anexos de prueba.|
-|Cuenta de custodia|Cuenta de protocolo determinista derivada del ID de cadena, ID de depósito en garantía y definición de activo.|
-|Evidencia de hashes criptográficos|Las pruebas de hashes criptográficos pueden identificar facturas, sentencias, mensajes, manifiestos técnicos de almacenamiento u otras pruebas fuera de la cadena. La propia carga útil de la prueba no se almacena en el registro de depósito en garantía.|
+| `EscrowId` | Identificador elegido por quien hace la llamada, que envuelve un hash. Debe ser único entre todos los depósitos en garantía y bloqueos de la red. |
+| `AssetEscrowRecord` | Registro de un depósito en garantía o de un bloqueo. Su tipo es `Marketplace`, `Lock` o `Conditional`. |
+| Cuenta de custodia | Cuenta de protocolo determinista derivada del ID de red, el ID del depósito y la definición de activo. Nadie tiene una clave para ella. |
+| Hashes de evidencia | Los hashes de evidencia pueden identificar facturas, resoluciones judiciales, mensajes, manifiestos de almacenamiento u otra evidencia fuera de la cadena. La evidencia en sí no se guarda en el registro del depósito en garantía. |
 
-Los registros transparentes incluyen al vendedor, comprador opcional, definición del activo, monto total, cuenta de custodia, estado del ciclo de vida, tipo de comportamiento, monto restante, principal de autorización de liberación opcional, sello de tiempo de vencimiento opcional, hashes criptográficos de evidencia, sellos de tiempo y detalles de resolución opcionales.
+Los registros incluyen el vendedor, el comprador opcional, la definición de activo, el importe total, la cuenta de custodia, el estado del ciclo de vida, el tipo de comportamiento, el importe restante, la autoridad de liberación opcional, la marca de tiempo de vencimiento opcional, los hashes de evidencia, las condiciones, las marcas de tiempo y los detalles de resolución opcionales.
 
-Los montos en custodia deben ser cantidades de activos numéricos positivas y deben coincidir con la especificación numérica de la definición del activo. Mientras un depósito en custodia o bloqueo esté activo, las transferencias genéricas de activos no pueden vaciar la cuenta de custodia; las vías de salida de la custodia son el depósito en custodia ISIs descrito a continuación.
+Los importes de un depósito en garantía deben ser cantidades numéricas positivas del activo y ajustarse a la especificación numérica de su definición. Mientras un depósito o un bloqueo está activo, las transferencias genéricas de activos no pueden vaciar la cuenta de custodia; las vías de salida de la custodia son las ISI de depósito en garantía que se describen más abajo. No se puede dar de baja una definición de activo mientras la use un depósito en garantía activo.
 
-## Depósito en garantía del mercado {#marketplace-escrow}
+## Depósito en garantía de mercado {#marketplace-escrow}
 
-El depósito en garantía del mercado coordina la liberación de un activo en la cadena con un flujo de trabajo de pago o entrega fuera de la cadena.
+El depósito en garantía para mercados coordina la liberación de un activo en la cadena con un flujo de pago o entrega fuera de la cadena.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI |Quién lo presenta|Efecto|
+| ISI | Quién la envía | Efecto |
 | --- | --- | --- |
-| `OpenAssetEscrow` |vendedora|Bloquea el activo numérico del vendedor en la custodia del protocolo y crea un registro de mercado `Open`.|
-| `AcceptAssetEscrow` |compradora|Registra al comprador y mueve `Open` a `Accepted`. El vendedor no puede aceptar su propio depósito en garantía.|
-| `MarkEscrowPaymentSent` |Comprador aceptado|Traslada `Accepted` a `PaymentSent` después de que el comprador envíe el pago fuera de la cadena.|
-| `ReleaseAssetEscrow` |vendedora| Mueve `PaymentSent` a `Released` y transfiere el monto total en custodia al comprador. |
-| `CancelAssetEscrow` |vendedora|Mueve `Open` o `Accepted` a `Cancelled` y reembolsa al vendedor antes de que se marque el pago.|
-| `OpenEscrowDispute` |Vendedor o comprador aceptado|Mueve `Accepted` o `PaymentSent` a `Disputed` y agrega hashes criptográficos de evidencia.|
-| `ResolveEscrowDispute` |Cuenta con `CanResolveEscrowDispute`|Traslada `Disputed` a `Resolved` y divide la cantidad entre el comprador y el vendedor.|
+| `OpenAssetEscrow` | Vendedor | Bloquea el activo numérico del vendedor en la custodia del protocolo y crea un registro de mercado `Open`. |
+| `AcceptAssetEscrow` | Comprador | Registra al comprador y pasa de `Open` a `Accepted`. El vendedor no puede aceptar su propio depósito en garantía. |
+| `MarkEscrowPaymentSent` | Comprador aceptado | Pasa de `Accepted` a `PaymentSent` después de que el comprador envíe el pago fuera de la cadena. |
+| `ReleaseAssetEscrow` | Vendedor | Pasa de `PaymentSent` a `Released` y transfiere al comprador el importe completo del depósito en garantía. |
+| `CancelAssetEscrow` | Vendedor | Pasa de `Open` o `Accepted` a `Cancelled` y devuelve los fondos al vendedor antes de que se marque el pago. |
+| `OpenEscrowDispute` | Vendedor o comprador aceptado | Pasa de `Accepted` o `PaymentSent` a `Disputed` y añade hashes de evidencia. |
+| `ResolveEscrowDispute` | Cuenta con `CanResolveEscrowDispute` | Pasa de `Disputed` a `Resolved` y reparte el importe entre el comprador y el vendedor. |
 
-Los montos de resolución de disputas deben ser no negativos, y `buyer_amount + seller_amount` debe ser igual al monto en custodia. Se permiten tramos con valor cero, pero toda la división debe tener en cuenta el saldo bloqueado.
+Los importes de la resolución de una disputa no pueden ser negativos, y `buyer_amount + seller_amount` debe ser igual al importe del depósito en garantía. Se permiten tramos de valor cero, pero el reparto completo debe cubrir todo el saldo bloqueado.
 
-### Rust Ejemplo {#rust-example}
+### Ejemplo de Rust {#rust-example}
 
-Este ejemplo asume que las cuentas del vendedor y del comprador ya existen, la definición del activo está registrada como numérica, y el vendedor tiene suficiente saldo.
+Este ejemplo supone que las cuentas del vendedor y del comprador ya existen, que la definición de activo está registrada como numérica y que el vendedor tiene saldo suficiente. Cada cuenta paga su propia comisión de transacción. `submit` termina cuando la transacción es definitiva.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Bloqueos de Activos Genéricos {#generic-asset-locks}
+Para leer el resultado, consulta [Consultas y eventos](#queries-and-events).
 
-Los bloqueos de activos utilizan el mismo tipo de registro de custodia, pero no son ofertas de comprador-vendedor. Bloquean fondos para una cuenta de destino y, opcionalmente, requieren un principal de autorización de liberación separado para retirar los fondos.
+## Bloqueos genéricos de activos {#generic-asset-locks}
 
-| ISI |Quién lo presenta|Efecto|
+Los bloqueos de activos usan el mismo tipo de registro de custodia, pero no son ofertas entre comprador y vendedor. Bloquean fondos para una cuenta de destino y, de forma opcional, exigen una autoridad de liberación independiente para disponer de los fondos.
+
+| ISI | Quién la envía | Efecto |
 | --- | --- | --- |
-| `OpenAssetLock` |Cuenta de origen|Bloquea una cantidad positiva, registra el destino como el comprador registrado y establece el estado en `Locked`.|
-| `DrawdownAssetLock` |Autorización de liberación principal, o destino cuando no se establece una autorización de liberación principal|Transfiere parte o la totalidad de la custodia restante al destino.|
-| `CancelAssetLock` |Abridor de cerraduras|Cancela un bloqueo activo y devuelve la cantidad restante al que lo abrió.|
-| `ExpireAssetLock` |Cualquier autorización de transacción principal después del plazo|Expira un bloqueo con `expires_at_ms` en el pasado y reembolsa la cantidad restante al iniciador.|
+| `OpenAssetLock` | Cuenta de origen | Bloquea un importe positivo, registra el destino como comprador del registro y fija el estado en `Locked`. |
+| `DrawdownAssetLock` | Autoridad de liberación, o el destino si no hay autoridad de liberación definida | Transfiere al destino una parte o la totalidad de la custodia restante. |
+| `CancelAssetLock` | Cuenta que creó el bloqueo | Cancela un bloqueo activo y devuelve el importe restante a esa cuenta. |
+| `ExpireAssetLock` | Cualquier autoridad de transacción después de la fecha límite | Hace vencer un bloqueo cuando la hora del bloque alcanza `expires_at_ms` y devuelve el importe restante a la cuenta que lo creó. Un bloqueo sin `expires_at_ms` no puede vencer. |
 
-`DrawdownAssetLock` mantiene el registro en `Locked` mientras queda alguna cantidad. Cuando la cantidad restante llega a cero, el estado se convierte en `DrawnDown` y el registro se cierra.
+`DrawdownAssetLock` y `CancelAssetLock` incluyen el importe restante que espera el firmante. Si otra transacción cambió antes el bloqueo, los importes difieren y la instrucción falla. Por eso un reintento no puede pagar dos veces.
+
+`DrawdownAssetLock` mantiene el registro en `Locked` mientras quede algún importe. Cuando el importe restante llega a cero, el estado pasa a `DrawnDown` y el registro se cierra.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python actualmente expone ayudantes de alto nivel para bloqueos genéricos: `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock` y `expire_asset_lock`. Para el mercado y el depósito en garantía anónimo de Python, usa el `InstructionBox` JSON canónico a través de la escotilla de escape JSON de SDK, o envía a través de un SDK que expone a los constructores de depósito en garantía de primera clase.
+Para un bloqueo con fecha límite, pasa `Some(expires_at_ms)` al crearlo. Después de ese momento, cualquier cuenta puede enviar `ExpireAssetLock::new(lock_id)`.
+
+## Depósito en garantía condicional {#conditional-escrow}
+
+Un depósito en garantía condicional bloquea fondos hasta que cuentas designadas, llamadas atestadores, confirman una lista de condiciones. Ninguna parte tiene que liberar los fondos a mano: la última atestación que cumple paga el importe completo al beneficiario.
+
+| ISI | Quién la envía | Efecto |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Cuenta de origen | Bloquea un importe positivo y registra el beneficiario, las condiciones y la hora de vencimiento. El estado es `Locked`. |
+| `AttestEscrowCondition` | Atestador designado por la condición | Registra un valor para la condición siguiente. La última condición libera el importe completo al beneficiario y establece `Released`. |
+| `ExpireConditionalEscrow` | Cualquier autoridad de transacción después de la fecha límite | Devuelve el importe completo a la cuenta que lo abrió y establece `Expired`. |
+
+<FlowScene name="conditionalEscrow">
+
+1. La cuenta que abre el depósito bloquea los fondos en una cuenta de custodia por la que nadie puede firmar.
+2. Cada atestador confirma su condición, en orden.
+3. La última confirmación paga el importe completo al beneficiario.
+4. Si antes se cumple la fecha límite, cualquiera puede activar la devolución a la cuenta que abrió el depósito.
+
+</FlowScene>
+
+Hay dos tipos de condición:
+
+- `Oracle` designa un atestador, un número de secuencia y una comprobación. La comprobación es `Equals`, que compara un valor booleano, de texto o de cantidad, o `QuantityAtMost`, que acepta una cantidad hasta un límite.
+- `Within` establece un intervalo de tiempo, contado desde el bloque que abre el depósito. Un depósito en garantía puede tener como máximo una.
+
+Se aplican estas reglas:
+
+- Un depósito en garantía tiene de 1 a 64 condiciones con ID únicos, y al menos una es `Oracle`. Puede incluir hasta 64 hashes de evidencia.
+- Los números de secuencia empiezan en 1 y no tienen huecos. Los atestadores deben actuar en ese orden.
+- Una atestación con un valor que no supera la comprobación se rechaza y no cambia nada.
+- La fecha límite es `expires_at_ms` o el final del intervalo `Within`, lo que ocurra antes. Después de ella se rechazan las atestaciones.
+- La cuenta que abre el depósito no puede cancelarlo ni modificarlo.
+
+En este ejemplo, un almacén confirma la entrega y después un inspector informa de una temperatura de 8 grados como máximo:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Un depósito en garantía condicional también puede ser un tramo de una liquidación atómica. Consulta [Instrumentos financieros](/es/blockchain/financial-instruments.md#settlement).
+
+## Bloqueos controlados por contratos {#contract-controlled-locks}
+
+Un contrato inteligente puede mantener un bloqueo que solo él puede mover. El pagador firma una llamada al contrato, y el contrato crea el bloqueo en la misma transacción. Después, ni el pagador ni el destino pueden disponer del bloqueo, cancelarlo ni hacerlo vencer directamente: cada cambio debe proceder del mismo contrato desplegado.
+
+Los contratos de Kotodama usan estas funciones:
+
+| Función | Efecto |
+| --- | --- |
+| `ledger::asset_lock::open` | Bloquea un importe con una clave que elige el contrato. |
+| `ledger::asset_lock::drawdown` | Paga al destino una parte o la totalidad del importe restante. |
+| `ledger::asset_lock::cancel` | Devuelve el importe restante al pagador. |
+| `ledger::asset_lock::expire` | Devuelve el importe restante después de `expires_at_ms`. |
+
+`release_until_ms` fija el último momento en que el contrato puede pagar. `cancel_not_before_ms` fija el primer momento en que puede cancelar. Ambos quedan fijados cuando se crea el bloqueo. Las ISI correspondientes, como `OpenControlledAssetLockV1`, se rechazan cuando una cuenta las envía fuera de una llamada a contrato.
 
 ## Disputas {#disputes}
 
-Un depósito en garantía del mercado puede entrar en disputa desde `Accepted` o `PaymentSent`. Solo el vendedor o comprador registrado puede abrir la disputa. La resolución requiere `CanResolveEscrowDispute`, ya sea otorgada directamente a la cuenta del resolutor o heredada a través de un rol.
+Un depósito en garantía para mercados puede entrar en disputa desde `Accepted` o `PaymentSent`. Solo el vendedor o el comprador registrados pueden abrir la disputa. Para resolverla se necesita `CanResolveEscrowDispute`, concedido directamente a la cuenta que resuelve o heredado mediante un rol.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Fideicomiso Anónimo {#anonymous-escrow}
-
-El depósito en garantía anónimo utiliza el mismo ciclo de vida del mercado, pero la financiación y el movimiento de activos al cerrar están protegidos. El registro público aún almacena vendedor, comprador, estado, pruebas hashes criptográficos, sellos de tiempo y registros de movimiento vinculados a pruebas. Los montos y los destinatarios dentro de las notas protegidas se representan mediante compromisos, anuladores y adjuntos de prueba.
-
-|Transparente ISI|Anónimo ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-La cartera o las herramientas del verificador deben construir el adjunto de prueba y las entradas públicas. Al abrir se crea un compromiso de depósito en garantía. La liberación, cancelación y resolución anónima de disputas deben gastar exactamente un compromiso de depósito en garantía y crear los compromisos de salida del comprador, vendedor o divididos requeridos por la acción.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Para el modelo subyacente de transacción protegida, consulte [Transacciones anónimas](/es/blockchain/anonymous-transactions.md).
+## Uso de los SDK {#sdk-usage}
 
-## SDK Uso {#sdk-usage}
+Los SDK cubren distintas partes del depósito en garantía nativo. Rust tiene el modelo de datos tipado completo.
 
-El soporte de depósito en garantía se expone de manera diferente a través de SDKs. Rust tiene el modelo de datos tipado canónico. Python actualmente expone helpers genéricos de bloqueo de activos. JavaScript y TypeScript utilizan llamadas de host de depósito en garantía Kotodama. Kotlin/JVM y Swift proporcionan constructores de carga útil tipados para el mercado y el depósito en garantía anónimo.
-
-| SDK |Usa esta superficie|Alcance|
+| SDK | Interfaz que debes usar | Alcance |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` |Depósito en garantía del mercado, cerraduras genéricas, depósito en garantía anónimo, consultas y eventos.|
-| [Python](#python-asset-locks) | `Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, y los ayudantes del cliente `*_and_wait` |Bloqueos de activos genéricos. Los asistentes de mercado y de depósito en garantía anónimo aún no son métodos de primera clase Python.|
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `compileKotodamaProgram` de `@iroha/iroha-js/kotodama-compiler` |El anfitrión de custodia llama dentro de los contratos Kotodama.|
-| [Kotlin / JVM](#kotlin-and-jvm) | `InstructionTemplate` clases en `org.hyperledger.iroha.sdk.core.model.instructions` |Plantillas de instrucciones personalizadas de mercado y custodia anónima.|
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` y `IrohaSDK.build*Escrow*` ayudantes|Mercado y cargas útiles de instrucciones de depósito en garantía anónimo Norito JSON.|
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Todas las instrucciones, consultas y eventos de depósitos en garantía y bloqueos. |
+| [Python](#python-asset-locks) | Métodos de `TransactionDraft` y utilidades `*_and_wait` del cliente | Bloqueos genéricos de activos y depósito en garantía condicional, además de consultas de registros. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | Funciones `build*Instruction` y `compileKotodamaProgram` de `@iroha/iroha-js/kotodama-compiler` | Depósito en garantía condicional, cancelación de bloqueos de activos y llamadas de depósito en garantía dentro de contratos de Kotodama. |
+| [Kotlin / JVM](#kotlin-and-jvm) | Clases `InstructionTemplate` en `org.hyperledger.iroha.sdk.core.model.instructions` | Depósito en garantía de mercado. |
+| [Swift / iOS](#swift-and-ios) | Utilidades `NativeEscrowInstructionBuilders` e `IrohaSDK.build*Escrow*` | Depósito en garantía de mercado y cancelación de bloqueos de activos. |
 
-Los ejemplos a continuación se centran en la construcción de instrucciones. La financiación de cuentas, la gestión de firmas y la presentación de transacciones siguen el flujo normal para cada SDK.
+Los ejemplos siguientes se centran en la construcción de instrucciones. La financiación de cuentas, la gestión de firmas y el envío de transacciones siguen el flujo normal de cada SDK.
 
 ### Rust SDK {#rust-sdk}
 
-Use el Rust SDK cuando necesite cobertura nativa completa o soporte de consultas/eventos. Los ejemplos anteriores muestran lanzamiento en el mercado, reducción genérica de bloqueo, resolución de disputas y construcción de fideicomiso anónimo con `iroha::data_model::isi::escrow`.
+Usa el SDK de Rust cuando necesites cobertura nativa completa o compatibilidad con consultas y eventos. Los ejemplos anteriores muestran la liberación en un mercado, la disposición de un bloqueo genérico, la liberación condicional y la resolución de disputas con `iroha::data_model::isi::escrow`.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Bloqueos de activos {#python-asset-locks}
+`FindAssetEscrowById` requiere el permiso `CanReadAllLedgerData`. Un vendedor o comprador que no lo tenga puede usar `FindAssetEscrowsBySeller` o `FindAssetEscrowsByBuyer` para sus propios registros.
 
-El Python SDK expone ayudantes de primera clase para bloqueos de activos genéricos. Úselos para pagos por hitos, desembolsos por un principal de autorización de liberación, cancelación por el iniciador y reembolsos por vencimiento.
+### Bloqueos de activos en Python {#python-asset-locks}
+
+El SDK de Python ofrece utilidades específicas para los bloqueos genéricos de activos. Úsalas para pagos por hitos, disposiciones por parte de una autoridad de liberación, cancelación por la cuenta que creó el bloqueo y devoluciones por vencimiento. La configuración del cliente selecciona la red, y `fee_payment` define quién paga la comisión.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Para un bloqueo de dos partes, omita `release_authority`; la cuenta de destino luego puede enviar `drawdown_asset_lock`.
+Para un bloqueo entre dos partes, omite `release_authority`; la cuenta de destino puede entonces enviar `drawdown_asset_lock`. Si omites `expected_remaining_amount` en una disposición, el cliente lee primero el registro y usa su valor actual. `cancel_asset_lock_and_wait` siempre exige ese argumento.
 
-### JavaScript y TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Para el depósito en garantía condicional, usa `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` y `expire_conditional_escrow_and_wait`. Construye las condiciones con `OracleCondition` y `DeadlineCondition` de `iroha_python.settlement`.
 
-El JavaScript SDK actualmente no expone constructores de transacciones de escrow nativos directos. Para aplicaciones JavaScript o TypeScript que despliegan contratos Kotodama, compile las llamadas del host de escrow con el compilador Kotodama.
+### Kotodama en JavaScript y TypeScript {#javascript-and-typescript-kotodama}
 
-Las llamadas nativas al anfitrión de depósito en garantía requieren indicaciones de acceso explícitas porque el compilador no puede derivar conjuntos de acceso más restringidos para depósitos opacos ISIs. Use indicaciones comodín en los puntos de entrada exportados que llamen a las funciones incorporadas `escrow_*`.
+El SDK de JavaScript construye directamente las instrucciones de depósito en garantía condicional:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` construye la devolución posterior a la fecha límite, y `buildCancelAssetLockInstruction` cancela un bloqueo genérico de activos.
+
+Para el depósito en garantía de mercado, compila un contrato de Kotodama que llame a `ledger::escrow`:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Para disputas, use `escrow_open_dispute(offer, evidence)` y `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. El anfitrión de depósito en garantía anónimo acepta llamadas de Norito con bytes de solicitud de carga útil, por ejemplo `anonymous_escrow_open_offer(request)`.
+Las demás funciones son `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` y `resolve_dispute`. El [ejemplo de depósito en garantía nativo](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) cubre todo el ciclo de vida en un mercado.
 
 ### Kotlin y JVM {#kotlin-and-jvm}
 
-Los modelos Kotlin/JVM SDK modelan la custodia nativa como plantillas de instrucciones personalizadas. Cada plantilla valida los campos requeridos y expone el mapa de argumentos canónico utilizado por el generador de transacciones.
+El SDK de Kotlin/JVM modela el depósito en garantía nativo como plantillas de instrucciones personalizadas. Cada plantilla valida los campos obligatorios y expone el mapa canónico de argumentos que usa el constructor de transacciones.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Las plantillas anónimas están disponibles como `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction` y `ResolveAnonymousEscrowDisputeInstruction`. Los llamadores de Java Android pueden usar los constructores correspondientes `NativeEscrowInstructions.*` del artefacto Android.
+Quienes programan en Java para Android pueden usar los constructores `NativeEscrowInstructions.*` equivalentes del artefacto de Android.
 
-### Swift y iOS {#swift-and-ios}
+### Swift e iOS {#swift-and-ios}
 
-El Swift SDK crea instrucciones de depósito en garantía como cargas útiles Norito JSON. Use `NativeEscrowInstructionBuilders` directamente, o llame al asistente equivalente `IrohaSDK.build*Escrow*` cuando su aplicación ya tenga una instancia de `IrohaSDK`.
+El SDK de Swift construye las instrucciones de depósito en garantía como cargas útiles JSON de Norito. Usa `NativeEscrowInstructionBuilders` directamente, o llama a la función auxiliar equivalente `IrohaSDK.build*Escrow*` si tu aplicación ya tiene una instancia de `IrohaSDK`.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Los constructores anónimos Swift toman listas de anuladores, listas de compromisos de salida, un diccionario de pruebas y valores opcionales `rootHint`. El token de permiso del resolutor de disputas está disponible como `NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock` cancela un bloqueo genérico de activos. El token de permiso para resolver disputas está disponible como `NativeEscrowPermissions.canResolveEscrowDispute`.
 
-## Consultas y Eventos {#queries-and-events}
+## Consultas y eventos {#queries-and-events}
 
-Utilice consultas en custodia para páginas de estado, trabajos de conciliación y herramientas de soporte:
+Usa las consultas de depósitos en garantía para páginas de estado, tareas de conciliación y herramientas de soporte:
 
-|Consulta|Propósito|
-| --- | --- |
-| `FindAssetEscrowById` |Lea un depósito en garantía transparente o bloqueo por `EscrowId`.|
-| `FindAssetEscrows` |Listado de registros de fideicomiso transparente y bloqueo.|
-| `FindAssetEscrowsBySeller` |Lista de registros abiertos por un vendedor o abridor de cerraduras.|
-| `FindAssetEscrowsByBuyer` |Enumere las custodied de mercado aceptadas por un comprador o los bloqueos dirigidos a un destino.|
-| `FindAssetEscrowsByStatus` |Listar registros por `AssetEscrowStatus`.|
-| `FindAnonymousAssetEscrowById` |Lee un fideicomiso anónimo por `EscrowId`.|
-| `FindAnonymousAssetEscrows*` |Lista las cuentas de depósito en garantía anónimas por todos los registros, vendedor, comprador o estado.|
+| Consulta | Propósito | Quién puede ejecutarla |
+| --- | --- | --- |
+| `FindAssetEscrowById` | Leer un depósito en garantía o un bloqueo por `EscrowId`. | Titular de `CanReadAllLedgerData` |
+| `FindAssetEscrows` | Listar los registros de depósitos en garantía y bloqueos. | Titular de `CanReadAllLedgerData` |
+| `FindAssetEscrowsByStatus` | Listar registros por `AssetEscrowStatus`. | Titular de `CanReadAllLedgerData` |
+| `FindAssetEscrowsBySeller` | Listar los registros abiertos por un vendedor o por la cuenta que creó un bloqueo. | Ese vendedor |
+| `FindAssetEscrowsByBuyer` | Listar los depósitos en garantía de mercado aceptados por un comprador, o los bloqueos y depósitos condicionales que pagan a un destino. | Ese comprador |
+| `FindAssetEscrowsByAssetDefinitionV1` | Listar todos los depósitos en garantía que contienen una definición de activo. | Propietario de la definición de activo |
 
-`EscrowEventFilter` puede suscribirse a eventos de depósito en garantía nativo transparente y de bloqueo por ID de depósito, vendedor, comprador, estado y máscara de conjunto de eventos. La familia de eventos incluye `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed` y `Resolved`. Los registros de fideicomiso anónimos se inspeccionan a través de las consultas de fideicomiso anónimas.
+Antes de la primera consulta `FindAssetEscrowsByAssetDefinitionV1`, el propietario envía una vez `InitializeAssetEscrowReadScopeV1` para esa definición de activo.
+
+`EscrowEventFilter` puede suscribirse a eventos de depósitos en garantía y bloqueos por ID de depósito, vendedor, comprador, estado y máscara del conjunto de eventos. La familia de eventos incluye `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` y `Resolved`. Una disposición de un bloqueo emite `Released`.
 
 ## Notas operativas {#operational-notes}
 
-- Almacene facturas grandes, registros de chat, sentencias o paquetes de auditoría fuera del registro de depósito en garantía y adjunte sus hashes criptográficos como evidencia.
-- Utilice la derivación estable `EscrowId` en las aplicaciones para que los reintentos no puedan crear depósitos en garantía duplicados para la misma oferta.
-- Conceda `CanResolveEscrowDispute` solo a cuentas o roles que operen el proceso de disputas.
-- Trate la verificación de pagos fuera de la cadena como una política de la aplicación. Iroha registra la custodia y las transiciones del ciclo de vida; no verifica por sí mismo las redes de pago en moneda fiduciaria o externas.
+- Guarda las facturas grandes, los registros de chat, las resoluciones judiciales o los paquetes de auditoría fuera del registro del depósito en garantía y adjunta sus hashes como evidencia.
+- Deriva `EscrowId` de forma estable en las aplicaciones, para que los reintentos no puedan crear depósitos en garantía duplicados para la misma oferta.
+- Concede `CanResolveEscrowDispute` solo a las cuentas o los roles que gestionan el proceso de disputas.
+- Trata la verificación de los pagos fuera de la cadena como política de la aplicación. Iroha registra la custodia y las transiciones del ciclo de vida; no verifica por sí mismo los sistemas de pago fiduciarios o externos.

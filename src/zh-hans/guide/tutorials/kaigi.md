@@ -1,257 +1,327 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# 在 JavaScript 应用中嵌入 Kaigi {#embed-kaigi-in-a-javascript-app}
 
-Kaigi 在 Iroha 上记录会议的生命周期,而浏览器则将音频和视频传输到 WebRTC.账本存储呼叫,名单突变,加密信号元数据和最终状态;它不是媒体继电.
+# 为应用程序添加 Kaigi 通话 {#add-kaigi-calls-to-an-application}
 
-本教程遵循当前的 [Iroha JavaScript 演示](https://github.com/soramitsu/iroha-demo-javascript).演示程序实现了一个首次发布的应用程序配置文件:
+Kaigi 在 Iroha 上记录一次通话：由谁主持、有谁参加、服务持续了多久，以及何时结束。使用它控制谁可以加入会议、证明成员身份以及报告用量。账本绝不承载音频或视频。
 
-- 一个主机和一个客人
-- `transparent` Kaigi 隐私模式
-- `authenticated`房间政策
-- `RevealAfterJoin` 对等节点身份行为
-- 在调用元数据中加密的报价和提交交易元数据中的加密答案
+通话采用两种隐私模式之一。在 `Transparent` 通话中，每项操作只需要签名。`ZkRosterV1` 模式还要求为每项生命周期操作和每条用量记录提供证明。钱包签名对交易进行身份验证，证明则表明签名者知道属于该成员和该通话的秘密值。
 
-Kaigi 协议还定义`zk-roster-v1`,但当前的演示程序不会生成或提交该证明流.除非您的桥梁执行完整的当前证明合同,否则不要呈现私有模式控制.
+交易签名者、参与者的原始账户、名册承诺、操作时间、时长和计费的 gas 在账本上仍然可见。这些证明不会使交易提交变为匿名，不会隐藏成员身份或计费金额，也不能证明某个特定的音频流或视频流确实存在过。
 
-## 预先条件 {#prerequisites}
+## 通话的工作方式 {#how-a-call-works}
 
-你需要:
+<FlowScene name="kaigiCall">
 
-- Node.js 20或更新的工具链和 Rust 工具链
-- 一个具有 Kaigi 能力的 Torii 端点
-- 提供资金的主机和客户账户
-- 每个帐户的签名密钥在特权钱包或应用程序桥上
-- 在两种浏览器环境中使用相机和麦克风的权限
+1. 主持人在账本上创建通话。
+2. 主持人邀请一名参与者。
+3. 参与者加入。
+4. 主持人报告通话已持续的时长。
+5. 参与者离开。
+6. 主持人结束通话。
 
-这种演示消耗 `@iroha/iroha-js` 通过兄弟姐妹的依赖 `file:../iroha/javascript/iroha_js`. 建立一个 SDK 来自 Iroha 在安装演示程序之前的源清单:
+</FlowScene>
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+| 步骤 | 签名方 | 指令 | 结果 |
+| --- | --- | --- | --- |
+| 创建 | 主持人 | `CreateKaigi` | 通话最多存在 24 小时 |
+| 邀请 | 主持人 | 指明参与者的 `JoinKaigi` | 一次加入许可 |
+| 加入 | 参与者 | `JoinKaigi` | 参与者成为成员 |
+| 报告用量 | 主持人 | `RecordKaigiUsage` | 时长和 gas 计入总量 |
+| 离开 | 参与者 | `LeaveKaigi` | 参与者不再是成员 |
+| 移除 | 主持人 | 指明参与者的 `LeaveKaigi` | 成员或邀请被移除 |
+| 结束 | 主持人 | `EndKaigi` | 通话关闭 |
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+`Authenticated` 房间（默认）需要邀请。在 `Public` 房间中，任何人都可以加入，而被移除的账户会一直被禁止加入，直到主持人邀请它。24 小时之后，任何已注册的账户都可以结束通话。
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+主持人必须拥有该通话所在的域，或持有该域的 `CanModifyDomainMetadata`。
 
-清洁的 SDK 包中没有由 `npm run build:native` 所需的 Cargo 工作区,因此在 SDK 的变更后,重新构建它在 Iroha 来源检查中.已记录的 SDK 来源是贴在 [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js)上.
+## 使用 CLI 试用私密通话 {#try-a-private-call-with-the-cli}
 
-## 检查端点 {#check-the-endpoint}
-
-对于公共 Taira 测试网,首先检查 Torii 的可访问性:
+在生成的[本地网络](/zh-hans/guide/tutorials/index.md#prepare-a-local-network)上，无需进一步设置即可使用私密通话，其客户端账户可以在 `universal.universal` 中主持通话。首先创建参与者的客户端配置，并向其发送一些 XOR。私密步骤携带零知识证明，在本地网络上的费用约为 20 XOR，因此 100 XOR 足够进行一次通话：
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-这些请求只证明 Torii 和其广告的 API 文件可访问,它们不证明存在特定的 Kaigi 呼叫或您的钱包可能提交交易.
+主持人创建通话并邀请参与者：
 
-在未签名的 `curl`请求中,不要查询`/v1/kaigi/relays`,`/v1/kaigi/relays/{relay_id}`或`/v1/kaigi/relays/health`.这些三条路线需要允许列出的运营商签名.继电事件流需要规范的网络帐户签名.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-在演示中,打开设置,输入 Torii URL,并让端点发现加载链接 UUID,精确 `NetworkId`,和网络前.写桥必须将所有三个值绑定到所选的端点;从未构建一个 `NetworkId` 从链接 UUID 或前.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## 路线和身份验证模型 {#route-and-authentication-model}
+参与者使用自己的客户端配置和秘密文件加入和离开：
 
-Kaigi 书写是普通上市和签署的交易中的指示. 通过 `POST /v1/pipeline/transactions`提交它们,等待完成的区块证据.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-申请内容如下:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|路线|验证|
-| ----------------------------------- | --------------------------------------- |
-|`/v1/kaigi/calls/{call_id}`|公共|
-|`/v1/kaigi/calls/{call_id}/signals`|准确网络账户要求|
-|`/v1/kaigi/calls/{call_id}/events`|准确网络账户要求|
+主持人报告用量并结束通话。报告的时间不能超过通话已持续的时间：
 
-JavaScript SDK 将这些显示为 `getKaigiCall`和 `listKaigiCallSignals`.信号列表使用了精确的线程标记页面化.不变地重复使用返回的线程;不要用偏移或仅采用时刻标签的延续来取代它.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## 留下签名给出者的外面 {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-将集成分为三个边界:
+CLI 在首次使用时创建秘密文件。保留该文件：离开或结束通话时需要相同的秘密值。`app kaigi show` 输出通话信息，`app kaigi standing` 输出你自己的成员身份。
 
-|边界|责任|
-| ----------------- | -------------------------------------------------------------------- |
-|提供者|会议表单,邀请链接,媒体控制, WebRTC 提议和应答|
-|有特权的桥梁.|关键访问,费用报价,指令构建,签名,终止等待.|
-|Torii|通话记录,提交信号阅读,交易提交 |
+Iroha 仓库中的 `scripts/kaigi_demo.sh` 会在临时网络上运行一次完整的私密通话。
 
-面向染器的桥梁应该明确地接受端点身份,并将私钥材料留在边界后面.目前的演示表面相当于这个缩减合同:
+## 准备集成 {#prepare-the-integration}
+
+本页其余部分使用 JavaScript SDK。Python、Swift、Kotlin、Java、C# 和 Rust 具有相同的证明函数和指令函数。在 Rust 中，从 `iroha::kaigi` 模块开始。在其他语言中，从 `KaigiPrivateCallsV1`、`KaigiBlindingV1` 和 `KaigiSessionCallsV1` 开始。
+
+使用与节点来自同一源代码修订版本的 JavaScript SDK 和原生插件。首先[构建软件包](/zh-hans/guide/tutorials/javascript.md)及其原生插件。
+
+`buildKaigiAuthorizationProofV1` 和 `buildKaigiUsageProofV1` 需要原生 Node 绑定。浏览器代码必须调用负责生成证明和签名的受信任的本地应用程序组件。浏览器入口点不会生成这些证明。
+
+接受私密通话的网络有两个验证密钥：一个用于生命周期操作，另一个用于用量。链上参数 `zk_validity_policy_v1` 在 `proofs.kaigi_authorization_vk` 和 `proofs.kaigi_usage_vk` 中指定它们。在创世区块中安装这两个密钥。它们不是节点配置。
+
+## 读取权威上下文 {#read-the-authoritative-context}
+
+证明仅对通话的确切状态有效。在创建证明之前，立即从 Torii 读取该状态：
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` 是文本形式 `<domain>:<call-name>`，例如 `universal.universal:standup`。该请求经过签名，响应只涵盖对其签名的账户。如果通话未知，该方法返回 `null`。
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| 字段 | 用途 |
+| --- | --- |
+| `admission_granted` | 该通话是否允许此账户加入 |
+| `original_account_id` | 证明的 `subjectId` |
+| `sequence` | 证明的 `participationSequence` |
+| `active_commitment_hex` | 你已存储的承诺，离开或结束时需要 |
+| `roster_root_hex` | 主持人的结束证明和用量证明的 `preRosterRoot` |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` 仅对主持人和成员存在。首次加入的人从邀请中获取主持人的账户 ID。
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+每项操作绑定状态的不同部分：
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| 操作 | 绑定的状态 | 证明何时过时 |
+| --- | --- | --- |
+| `hostCreate` | 序列号零和空名册根 `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | 该名称被另一个通话占用 |
+| `join` | 参与者的序列号，没有已存储的承诺 | 你自己的成员状态发生变化 |
+| `leave` | 参与者的序列号和已存储的承诺 | 你自己的成员状态发生变化 |
+| `hostEnd` | 序列号零、主持人已存储的承诺和名册根 | 名册根发生变化 |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+参与者从序列号一开始。离开会消耗该序列号，重新加入则使用下一个序列号。更换账户密钥会保留原始主体和序列号。当前有效的后继账户对交易签名，并将其最初的账户 ID 作为 `originalAccountId` 传入。
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## 生成并附加加入证明 {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+以下函数构建加入指令。钱包层对交易及其费用支付进行签名，提交交易，并等待最终性。
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-实际的演示结果还包含了最终的区块证据和任何报价费用. 不要把交易的哈希当作成功.
+`blinding` 是成员的秘密值。`generateKaigiBlindingV1()` 会创建一个。将其存储在钱包的受保护存储中，因为离开通话时需要相同的秘密值。证明函数会清除其收到的数组，因此示例传入的是副本。
 
-## 邀请合同 {#invite-contract}
+返回的承诺、作废符和授权是规范的 Pasta 标量字节。承诺封装器只包含 `commitment`；作废符封装器只包含 `digest`。JSON 将每个标量表示为恰好 32 字节的数组。保留所有位，并拒绝非规范值。不要通过账本的 `Hash` 类型转换标量输出，不要对任意字节按有限域的模数取模，也不要在这些封装器中附加身份提示。
 
-使用通话 ID 以精确的 `domain.dataspace:meeting` 形式.演示生成`kaigi.universal` 的通话,并使用24字节加密式随机邀请秘密编码为32个未填充的base64url字符.
+## 完成生命周期 {#complete-the-lifecycle}
 
-一个规范邀请包含一个 `call` 和一个 `secret`参数:
+私密的 `CreateKaigi`、`JoinKaigi`、`LeaveKaigi` 和 `EndKaigi` 指令都需要完整的四项内容：承诺、作废符、名册根和证明。在 `buildKaigiAuthorizationProofV1` 中使用匹配的操作，并将返回的构件附加到对应的指令构建器：
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- 创建时使用 `privacyMode: { mode: "ZkRosterV1" }`。
+- 离开时还需要 `activeCommitment`，即 `active_commitment_hex` 的字节。
+- 主持人结束通话时还需要 `hostCommitment`（即主持人的 `active_commitment_hex` 的字节）和 `preRosterRoot`。只对结束指令签名而不提供其证明是不够的。
+
+主持人发出的邀请和执行的移除不携带证明。
+
+如果通话在你生成证明后发生变化，网络会拒绝该交易，但仍会收取费用。对于过时的主持人证明，`kaigiStaleStateV1(error)` 会返回一个值：重新读取上下文并生成新的证明。如果提交结果不确定，先查明原始交易的最终性和由此产生的状态，再决定是否需要执行其他操作。
+
+`torii.streamKaigiCallEvents(callId)` 报告 `roster_updated`、`ended`、`relay_manifest_updated` 和 `usage_updated`。使用它刷新你所看到的通话信息。
+
+## 使用主持人的打开值记录用量 {#record-usage-with-the-host-opening}
+
+私密用量需要由用量电路生成的单独证明。它将已存储的同一个主持人承诺的打开值绑定到网络、通话、原始主持人、当前根、由账本管理的分段索引、正的时长、计费的 gas 和用量承诺。从经过认证的状态中读取已存储的主持人承诺和下一个分段索引。对公开的时长和 gas 费用使用精确的 `bigint` 值：
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-在应用程序中倒退是 `#/kaigi` 的相同查询. 拒绝重复,未知的,空的,填充或非规范参数.演示设定会议过期为`scheduledStartMs`后24小时.
+主持人通过 `context.blinding` 提供受保护的原始打开值；该函数在每次调用时都会使用并清除这个可变视图。如果打开值与 `context.hostCommitment` 不匹配，原生生成器会拒绝它，并在返回完整证明之前对其进行验证。使用主持人当前有效的签名身份和相同的公开指标提交。账本准入会判断当前根、分段、验证器策略和计费规则是否允许该记录。
 
-邀请秘密解密了主机的报价元数据.这是一个持有者秘密:不要记录它,放入分析中或存储在账本元数据中.主机的单独 X25519 键对解密了客户回复信号,必须保持在主机会议上本地.
+报告的用量是主持人提供的统计数据。它不会转移任何资金。
 
-## 会议生命周期 {#meeting-lifecycle}
+## 带类型的通话：媒体密钥与付款 {#typed-calls-media-keys-and-payment}
 
-### 接待者 {#host}
+网络可以通过治理决定采用附加组件 `iroha.kaigi.sessions.v1`。该组件默认不激活。此后创建的通话都是带类型的通话。对于带类型的通话，`getKaigiCall` 会返回 `instance_hex`。带类型的通话增加了以下内容：
 
-1. 检查选定的钱包身份是否符合端点链 UUID,准确的 `NetworkId`,和前.
-2. 打开本地媒体,创建一个 `RTCPeerConnection`.
-3. 创建一个 SDP 报价,等到 ICE 聚会结束.
-4. 创建邀请秘密和主机信号键对 Kaigi.
-5. 通过邀请的秘密加密报价.
-6. 报价并签署包含 `CreateKaigi` 的交易,以透明的身份验证方式.
-7. 在现场播出邀请之前等待完成的区块证据.
+| 功能 | 作用 |
+| --- | --- |
+| 媒体密钥 | 每个成员为加密媒体登记一个单独密钥的哈希值 |
+| 资费 | 主持人设定每分钟的单一价格，该价格不能更改 |
+| 存款 | 成员预先付款；这是该成员可能损失的最高金额 |
+| 凭单 | 成员签名确认收到了多少毫秒的服务 |
+| 领取 | 主持人就已确认的时间获得付款，最多不超过通话中的时间 |
+| 退款 | 存款的剩余部分退还给成员 |
+| 移除 | 已关闭的通话在七天内仍可读取，之后任何人都可以将其移除 |
 
-保持主机会话开放.用主机帐户的规范请求签名查询信号路线,使用主机信号键解密第一个有效答案,并用 `setRemoteDescription`应用它.当更多页面可用的时将 `nextCursor`传递到前方.
+成员严格按照 Torii 报告的资费和实例开立存款，然后为其签署凭单：
 
-### 客人 {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. 分析并验证确切的邀请.
-2. 拿出公众通话记录,并解密邀请的秘密.
-3. 拒绝已结束,过期,非现场或不透明的会议.
-4. 打开本地媒体,应用报价,创建一个 SDP 答案,并完成 ICE 收集.
-5. 密码对主机的公钥 Kaigi 的答案.
-6. 获取报价并签署一笔包含 `JoinKaigi` 和规范答案元数据的交易。
-7. 在展示客人加入之前,等待完整的证据.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### 结束 {#end}
-
-只有主机才能提交 `EndKaigi`.关闭对等节点连接和媒体轨道,提交签署的指示,等待完成.一个透明参与者可以使用 `LeaveKaigi`;一个 `zk-roster-v1` 离开在首次发布协议中是离链的,而本地指示拒绝了隐私留下的构件.
-
-## 手动 WebRTC 倒车 {#manual-webrtc-fallback}
-
-演示程序保留了本地开发的高级信令路径。它允许主持人和参与者复制原始 WebRTC 提议与应答数据包，无需依赖自动备份信令。
-
-请将此视为另一种模式。它不会创建、加入或结束 Kaigi 记录，不提供交易终局性，也不得被表述为等同于链上流程。
-
-## 试验整合 {#test-the-integration}
-
-运行当前的集中演示套件:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-测试涵盖了当前的透明配置文件,严格的邀请分析,加密信号,本地会议持续性和手动倒退.真正的媒体测试仍然需要两个资金支持的钱包和两个窗户或设备;WebRTC 和染器测试没有证明相机,麦克风, NAT 穿越,可信请求认证或现场交易的最终性.
+在提交存款之前，向用户显示资费。在主持人设定价格之前，`call.tariff` 不存在。`cumulativeMs` 是自存款以来的总服务时间，因此每张新凭单都会取代前一张。将凭单发送给主持人；主持人使用 `buildClaimKaigiUsageInstruction` 提交凭单。
 
-对于完整的端点矩阵和 CLI 生命周期,请参见 [Torii 端点: Kaigi 会议](/zh-hans/reference/torii-endpoints.md#kaigi-sessions).
+## 传输音频和视频 {#carry-audio-and-video}
+
+你的应用程序提供音频和视频编解码器。加密的媒体连接取决于 SDK：
+
+- Rust SDK 提供该连接。`iroha::kaigi::live::KaigiLive` 跟踪带类型的通话的成员，创建并更换密钥，并加密每一帧。启用 `kaigi-soranet` 功能后，媒体通过 SoraNet 中继传输到由 `iroha_kaigi_route` crate 提供的中心节点。中心节点绝不持有媒体密钥。
+- 其他 SDK 不提供该连接。它们创建账本指令和证明，由你的应用程序提供媒体连接和信令连接。
+
+密钥交换使用 X25519，它无法抵御未来的量子计算机。
+
+中继注册表（`RegisterKaigiRelay`、`SetKaigiRelayManifest` 和 `ReportKaigiRelayHealth`）记录中继运营方以及由三到八个中继组成的路由。SDK 不会通过这样的路由发送媒体。
+
+## 限制与部署达标验证 {#limits-and-deployment-qualification}
+
+在未采用带类型通话附加组件的网络上，通话有以下限制：
+
+| 资源 | 最大值 |
+| --- | --- |
+| 同时参加的参与者 | `4096` |
+| 保留的私密主体 | `4096` |
+| 操作作废符 | `8194` |
+| 用量承诺 | `4096` |
+| 编码后的记录 | `1 MiB` |
+| 存续时间 | 24 小时 |
+
+编码后的记录还必须符合所配置的元数据限制。准入时会为每一次尚未发生的离开和主持人结束操作预留空间和作废符。不会为了允许更多操作而清除保留的历史记录。此类通话的名称永远不能再次使用。
+
+带类型的通话同样允许最多 4,096 名成员同时参加，最长持续 24 小时。它不保存作废符列表，并最多保留 65,536 条成员记录。
+
+每个电路恰好有一个公开输入列：
+
+| 电路 | Schema | 域大小 | 行数 |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+节点会将每个公开行与权威的上下文进行比较，并强制执行受治理的验证器策略。
+
+私密 Kaigi 通话尚未达到生产使用标准。其证明仍需要独立的密码学审计，完整的生命周期还需要在由四个验证节点组成的部署中运行验证。

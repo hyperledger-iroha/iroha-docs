@@ -1,216 +1,199 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# དངུལ་ཁུག་མཐུད་: རྒྱུ་དངོས་སྤོ་བཤུད་ཅིག་ཆ་འཇོག་འབད། {#wallet-connect-approve-an-asset-transfer}
 
-## གྲུབ་འབྲས་ {#outcome}
+# དངུལ་ཁུག་མཐུད་ནི: རྒྱུ་དངོས་སྤོ་སོར་ཅིག་ཆ་འཇོག་འབད་ནི {#wallet-connect-approve-an-asset-transfer}
 
-བལྟ་བཤལཔ་ནང་ལུ་ Iroha འབྲེལ་མཐུད་ཚོགས་ཐེངས་ཅིག་བཟོ། I105 ཤོག་སྒྲོམ་གི་ངོ་རྟགས་གཅིག་གི་དོན་ལུ་ ཀི་པོཊོ་རིག་པའི་ ངོས་ལེན་ཐོབ་ནི་ དེ་ལས་ Torii ཤོག་སྒྲིལ་གྱི་དངོས་རྫས་བགོ་བཀྲམ་འབད་ནིའི་ཡིག་གཟུགས་དེ་གུ་ མཚན་རྟགས་བཀོད་དགོཔ་སྦེ་ཞུ་ཞིནམ་ལས་ ཐོ་བཀོད་མཇུག་བསྡུ་བའི་བར་སྒུག་སྡོད་དགོ།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+Iroha Connect གིས་གློག་རིམ་ཅིག་ལུ་དངུལ་ཁུག་གི་ལྡེ་མིག་ནམ་ཡང་རང་ལུ་མ་བཞག་པར་ དངུལ་ཁུག་ལས་མིང་རྟགས་ཞུ་ཚུགསཔ་བཟོཝ་ཨིན། Node.js ལས་ Connect ལཱ་ཡུན་ཅིག་ཁ་ཕྱེ་སྟེ་ དངུལ་ཁུག་ཅིག་དང་ཆ་སྒྲིག་འབད། དངུལ་ཁུག་ལུ་ XOR སྤོ་སོར་ཐེངས་གཅིག་འབད་ནིའི་མིང་རྟགས་བཀོད་གནང་ཟེར་ཞུ་སྟེ་ མིང་རྟགས་བཀོད་པའི་ཚོང་འབྲེལ་ཕུལ་ཞིནམ་ལས་ Applied གི་མཐའ་བཅད་ཚུན་བསྒུག། དེ་ལས་ལཱ་གི་གོ་རིམ་དེ་ར་བརྡ་འཚོལ་གྱི་ཤོག་ལེབ་ཅིག་དང་དེའི་སར་བར་གཉིས་ལུ་བགོ་བཤའ་རྐྱབས།
 
-- `@iroha/iroha-js` དང་ HTTPS ལག་ལེན་འཐབ་མི་ བརྡ་འཚོལ་གློག་རིམ།
--  Iroha ལག་ལེན་འཐབ་མི་ དངུལ་ཁུག་ཅིག v1 མཐུད་དེ་ ལྡེ་མིག་རྐྱང་པའི་ Ed25519 I105 རྩིས་ཐོ་ཚད་འཛིན་འབདཝ་ཨིན།
-- ད་ལྟོའི་ Taira ལྕགས་ཐག་ ID དང་ ལྕགས་རྟགས་དབྱེ་བ་ཕྱེ་མི་ དེ་ལས་དངུལ་ཁུག་གི་མིང་ཐོ་ནང་ཡོད་པའི་ ཨེཌི་༢༥༥༡༩ ཅན་མའི་ མི་མང-ལྡེ་མིག བཅུ་དྲུག་རྟེན, རང་དབང་ལུ་གནས་གཏུགས་འབད་ཚུགས་པའི་ རྒྱུ་དངོས་དང་ ཀ་ནོ་ཀཱན་གྱི་ I105 དམིགས་ཡུལ་ཚུ་ཡོདཔ་ཨིན།
-- རྩིས་ཐོ་གི་རྒྱུ་དངོས་ ID འདི་ ད་ལྟོའི་ Taira བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག ལན་དུད་ཀྱིས་ལོག་གཏོགསཔ་ཨིན། དཔེ་སྟོན་འདི་གིས་ ཐོ་བཀོད་འབད་ཡོད་པའི་ཁྲལ་གྱི་གནས་གོང་འདི་ ID དང་ཕྱདཔ་ད་ བརྟག་ཞིབ་འབདཝ་ཨིན། འདི་རྩ་ལས་རང་ ཨེབ་གཏང་མི་ རྒྱུ་དངོས་ངོ་རྟགས་མ་བཙུགས་མེད།
-- སེལ་འཐུ་འབད་ཡོད་པའི་ Torii གུ་མཐུད་ལམ་འདི་ལྕོགས་ཅན་བཟོ་དགོ། QR ཡང་ན་ འབྲེལ་ལམ་གཏིང་ཟབ་ཅིག་མ་སྟོན་པའི་ཧེ་མ་ ཞིབ་དཔྱད་འབད།
+གློག་རིམ་དང་དངུལ་ཁུག་གཉིས་ཀྱིས་ Torii བརྒྱུད་དེ་མཐའ་གཅིག་ལས་མཐའ་གཞན་ཚུན་གསང་བཟོ་འབད་མི་གཞི་ཁྲམ་ཚུ་ཕན་ཚུན་བརྗེ་སོར་འབདཝ་ཨིན། Torii གིས་གཞི་ཁྲམ་ཚུ་བརྒྱུད་སྐྱེལ་འབདཝ་ཨིན་རུང་ ཚོང་འབྲེལ་དང་མིང་རྟགས་གཉིས་ཆ་ར་ལྷག་མི་ཚུགས།
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+<FlowScene name="walletConnect">
 
-Taira གིས་ མཐུད་ལམ་ལྕོགས་མིན་བཟོ་ཡོདཔ་སྦེ་སྙན་ཞུ་འབད་བ་ཅིན་ ཡང་ན་ `404`/`503` སླར་ལོག་འབད་བ་ཅིན་ མཐུད་ལམ་ལྕོགས་ཅན་བཟོ་ཡོད་པའི་ བཟོ་བཏོན་འབད་ཡོད་པའི་ཉེ་གནས་ཡོངས་འབྲེལ་ཅིག་ལག་ལེན་འཐབ། སྤྱིར་བཏང་རྒྱུ་དངོས་སྤོ་བཤུད་འབད་བའི་སྐབས་ལུ་ཡང་ སྤོ་བཤུད་འབད་བཏུབ་པའི་འབོར་ཚད་དང་ འཐུས་ལྷག་ལུས་ཚུ་ ལངམ་སྦེ་ཡོད་པའི་ དངུལ་ཁུག་འདི་ བདག་དབང་འབད་དགོཔ་ཨིན།
+1. གློག་རིམ་གྱིས་ Torii གུ་ལཱ་ཡུན་ཅིག་ཁ་ཕྱེ་སྟེ་ འབྲེལ་ལམ་ཡང་ན་ QR ཀོཌི་ཅིག་སྟོནམ་ཨིན།
+2. དངུལ་ཁུག་གིས་འབྲེལ་ལམ་ཁ་ཕྱེ་སྟེ་ལཱ་ཡུན་ནང་འཛུལཝ་ཨིན།
+3. གློག་རིམ་གྱིས་ཚོང་འབྲེལ་དེ་གསང་བཟོ་འབད་མི་འཕྲིན་དོན་ཅིག་ནང་གཏངམ་ཨིན།
+4. དངུལ་ཁུག་གིས་ཚོང་འབྲེལ་དེ་སྟོནམ་དང་ ལག་ལེན་པ་གིས་ཆ་འཇོག་འབདཝ་ཨིན། ལྡེ་མིག་དེ་དངུལ་ཁུག་གི་ཕྱི་ཁར་ནམ་ཡང་མི་འཐོན།
+5. མིང་རྟགས་དེ་གློག་རིམ་ལུ་ལོག་ལྷོདཔ་ཨིན།
+6. གློག་རིམ་གྱིས་མིང་རྟགས་ཞིབ་དཔྱད་འབད་དེ་ཚོང་འབྲེལ་ཕུལཝ་ཨིན།
 
-## རིམ་པ་ཚུ་ {#steps}
+</FlowScene>
 
-### ༡ དངུལ་ཁུག་གཅིག་ འགོ་འདྲེན་འཐབ་ནིའི་ལམ་སྟོན་བྱིན་ནི། {#_1-provide-one-wallet-launch-control}
+## སྔོན་དགོས {#prerequisites}
 
-འོག་གི་ JavaScript གིས་ ཐོ་བཀོད་འབད་ཡོད་པའི་ཤོག་ལེབ་ནང་ལུ་ འ་ནི་ལས་ཀ་འདི་གིས་ རེ་བ་བསྐྱེད་དོ་ཡོདཔ་ཨིན།
+- [Iroha འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་བཟོ་བཏོན་འབད་མི་ `./localnet/client.toml` དང་བཅས་པའི་ས་གནས་ཡོངས་འབྲེལ་ཅིག། Torii འདི་ `http://127.0.0.1:8080` གུ་ཡོད། Connect འདི་སྔོན་སྒྲིག་སྦེ་ལྕོགས་ཅན་བཟོ་ཡོད་ (`connect.enabled`)།
+- Node.js 24 དང་ ས་གནས་ལུ་བཟོ་སྐྲུན་འབད་མི་རང་ལུགས་ཧོསཊི་དང་བཅས་པའི་ `@iroha/iroha-js` ཐུམ་སྒྲིལ་ཅིག། [JavaScript SDK འབྱུང་ཁུངས་ཀོཌི་ལས་བཟོ་སྐྲུན་འབད་ནིའི་གྲ་སྒྲིག](/dz/guide/tutorials/javascript.md#build-from-source) ལུ་གནས།
+- དཔེ་མཚོན་གྱི་དངུལ་ཁུག་གཡོག་བཀོལ་ནི་ལུ་ Iroha འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་དང་ Rust ལག་ཆས་ཀྱི་ཚོགས་ཅིག།
+- `iroha` དང་ `kagami` གི་བཱའི་ན་རི་ཚུ།
 
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
+## རིམ་པ་ཚུ {#steps}
 
-ལག་ཆས་གཞན་གྱི་དངུལ་ཁུག་གི་དོན་ལུ་ URI འདི་བཟུམ་སྦེ་ QR ཀོ་ཌ་ཅིག་རང་ བཏོན་གཏང་། URI འདི་ནང་ དངུལ་ཁུག་གི་ཐོ་བཀོད་འབད་ཡོད་པའི་ འབྲེལ་མཐུད་རྟགས་དེ་ཡོདཔ་ལས་ དེ་ཚུ་ རྩིས་ཞིབ་དང་ ཐོ་བཀོད་ཀྱི་ཐོ་ཡིག་ དེ་ལས་ འགྲེམ་སྟོན་ ཡང་ན་ རྐྱེན་ངན་ཚུ་གི་ སྙན་ཞུ་ནང་ལུ་མ་བཙུགས་པར་སྡོད་དགོ།
+### 1. གློག་རིམ་འབྲི་ནི {#_1-write-the-application}
 
-### 2. བཟོ་སྐྲུན་འབད་ནི་དང་ ངོས་ལེན་འབད་ནི་ རྟགས་མཚན་བཙུགས་ནི་ དེ་ལས་ བཏང་ནི། {#_2-create-approve-sign-and-submit}
-
-བརྡ་འཚོལ་ཚད་གཞི་འདི་གིས་ ཁྱོད་ཀྱི་གློག་རིམ་གནས་སྟངས་ལས་ ངེས་གཏན་གནས་གོང་ཚུ་ངོས་ལེན་འབདཝ་ཨིན། དང་པ་ `POST /v1/assets/transfer` གིས་ མིང་རྟགས་བཀོད་ནིའི་ས་སྒོ་ཚུ་བཏོན་བཏང་ཞིནམ་ལས་ ལུང་འདྲེན་འབད་ཡོད་པའི་ ཐོན་རིམ་བཟོ་ཡོད་པའི་ཚོང་འབྲེལ་གྱི་ སྟེགས་བུ་ཅིག་སླར་ལོག་འབདཝ་ཨིན། གཉིས་པ་འདི་གིས་ སྤོ་བཤུད་ཞུ་བ་གཅིག་མཚུངས་ལུ་ དངུལ་ཁུག་གི་མི་མང་ལྡེ་མིག་དང་ བཏོན་བཏང་ཡོད་པའི་མིང་རྟགས་རྐྱངམ་ཅིག་ཁ་སྐོང་བརྐྱབ་ཨིན།
+`NexusAppClient` གིས་ལཱ་ཡུན་དང་ཚོང་འབྲེལ་ དེ་ལས་ཕུལ་ནིའི་ལཱ་ཚུ་འགན་འཛིན་འབདཝ་ཨིན། འདི་ `wallet-transfer.mjs` སྦེ་སྲུངས།
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` གིས་ཆ་འཇོག་ལུ་མིང་རྟགས་བཀོད་མི་ལྡེ་མིག་དེ་གིས་ ཆ་འཇོག་གྲུབ་མི་རྩིས་ཐོ་ཚད་འཛིན་འབད་དོ་ག་ཞིབ་དཔྱད་འབདཝ་ཨིན། `transferWithWallet` གིས་ཚོང་འབྲེལ་བཟོ་སྐྲུན་འབད་དེ་དངུལ་ཁུག་ལུ་གཏང་ ལོག་ཐོབ་མི་མིང་རྟགས་བདེན་དཔྱད་འབད་ ཚོང་འབྲེལ་ཕུལ་ཞིནམ་ལས་ `Applied` ཚུན་བསྒུགཔ་ཨིན།
+
+`chargeLimits` འདི་དངུལ་ཁུག་གིས་སྤྲོད་ནི་ལུ་ཁས་ལེན་འབད་མི་མཐོ་ཤོས་དེ་ཨིན། ཚད་མཚམས་དེ་མིང་རྟགས་བཀོད་པའི་ཚོང་འབྲེལ་གྱི་ཆ་ཤས་ཅིག་ཨིན། Iroha གིས་འཐུས་ངོ་མ་རྐྱངམ་ཅིག་བཏོགཔ་དང་ འཐུས་དེ་ཚད་མཚམས་ལས་མཐོ་བ་ཅིན་ཚོང་འབྲེལ་ངོས་ལེན་མི་འབད།
+
+### 2. ལཱ་ཡུན་འགོ་བཙུགས་ནི {#_2-start-the-session}
+
+སྤོ་སོར་འབད་མི་དེ་ལེན་ནིའི་རྩིས་ཐོ་ཅིག་བཟོ།
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+འགྱུར་ཅན་ཚུ་བཀོད་དེ་གློག་རིམ་འགོ་བཙུགས།
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+ཡིག་ཚུགས་ཀྱིས་ `iroha://connect` URI ཅིག་བཏོན་ཏེ་བསྒུགཔ་ཨིན། གློག་རིམ་ངོ་མ་ཅིག་གིས་ URI འདི་ QR ཀོཌི་སྦེ་སྟོནམ་དང་ དངུལ་ཁུག་དེ་ཐབས་འཕྲུལ་གཅིག་གུ་ར་ཡོད་པ་ཅིན་འབྲེལ་ལམ་སྦེ་སྟོནམ་ཨིན། URI ནང་དངུལ་ཁུག་གི་བརྒྱུད་སྐྱེལ་ཊོ་ཀེན་ཡོདཔ་ལས་ དབྱེ་ཞིབ་གནད་སྡུད་དང་དྲན་ཐོ་ གཞི་བསྟུན་འབྱུང་ས་ དེ་ལས་གློག་རིམ་རྐྱེན་བྱུང་སྙན་ཞུ་ཚུ་ནང་མ་བཙུགས། ལག་ལེན་མ་འཐབ་པར་བཞག་མི་ལཱ་ཡུན་གྱི་དུས་ཡུན་སྐར་མ་ལྔ་གི་ཤུལ་ལས་རྫོགསཔ་ཨིན།
+
+### 3. དཔེ་མཚོན་གྱི་དངུལ་ཁུག་གིས་ཆ་འཇོག་འབད་ནི {#_3-approve-with-the-example-wallet}
+
+Iroha འབྱུང་ཁུངས་ཀོཌི་ནང་བརྡ་བཀོད་གྲལ་ཐིག་གི་དངུལ་ཁུག་ཆུང་ཀུ་ཅིག་ཡོད། དེ་གིས་མ་དྲི་བར་ཞུ་བ་ག་ར་ཆ་འཇོག་འབདཝ་ལས་ ས་གནས་ཡོངས་འབྲེལ་གུ་རྐྱངམ་ཅིག་ལག་ལེན་འཐབ།
+
+ཊར་མི་ནཱལ་གཉིས་པ་ཅིག་ནང་ Iroha འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་ཡོད་སར་འགྱོ། `LOCALNET` ལུ་ཁྱོད་ཀྱིས་བཟོ་བཏོན་འབད་མི་ཡོངས་འབྲེལ་གྱི་འགྲུལ་ལམ་ཆ་ཚང་དང་ `WALLET_URI` ལུ་བཏོན་མི་ URI དེ་བཀོད།
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+དངུལ་ཁུག་གིས་ཚོང་འབྲེལ་གྱི་ནང་དོན་གནད་སྡུད་ཌི་ཀོཌི་འབད་དེ་ ཡོངས་འབྲེལ་གྱི་ཞབས་ཏོག་ལེན་མི་རྩིས་ཐོ་གིས་དེའི་ཧེཤ་ལུ་མིང་རྟགས་བཀོདཔ་ཨིན། དེ་ལས་གློག་རིམ་གྱིས་ཚོང་འབྲེལ་ཧེཤ་དང་ `Applied` བཏོནམ་ཨིན། ངོས་ལེན་མ་འབད་བའི་སྐབས་ལུ་ག་དེ་སྦེ་འགྱོཝ་ཨིན་ན་བལྟ་ནི་ལུ་ ལཱ་ཡུན་གསརཔ་ཅིག་འགོ་བཙུགས་ཏེ་ `--action reject` བྱིན། `kagami keys` ལུ་སྣོད་ཐོ་གསརཔ་ཅིག་དགོཔ་ལས་ ཤུལ་ལས་གཡོག་བཀོལཝ་ད་དེ་གཡོག་མ་བཀོལ།
+
+ལྡེ་མིག་གཉིས་པ་དེ་རྩིས་ཐོ་གིས་སྡེབ་ཐག་ཕྱི་ཁར་མིང་རྟགས་བཀོད་ནིའི་ལྡེ་མིག་ཨིན། དངུལ་ཁུག་གིས་དེ་ `sign_raw` ཞུ་བ་ཚུ་ལུ་ལག་ལེན་འཐབ་ཨིན་རུང་ ཚོང་འབྲེལ་ལུ་ནམ་ཡང་མི་འཐབ། དེ་འབདཝ་ལས་གློག་རིམ་ཅིག་གིས་གནད་སྡུད་རགས་པའི་ཞུ་བ་བརྒྱུད་དེ་ཚོང་འབྲེལ་གྱི་མིང་རྟགས་ལེན་མི་ཚུགས། ལག་ལེན་དཔེ་མཚོན་འདི་གིས་གནད་སྡུད་རགས་པའི་ཞུ་བ་མི་གཏང་རུང་ དཔེ་མཚོན་གྱི་དངུལ་ཁུག་ལུ་འགྱུར་ཅན་དེ་དགོ།
+
+### 4. བརྡ་འཚོལ་གྱི་ཤོག་ལེབ་ཅིག་ལས་ཆ་སྒྲིག་འབད་ནི {#_4-pair-from-a-browser-page}
+
+བརྡ་འཚོལ་ཅིག་གིས་ Connect ལཱ་ཡུན་འཛིན་བཞག་འབད་ཚུགས་རུང་ རྒྱུ་དངོས་སྤོ་སོར་འབད་ནིའི་ཚོང་འབྲེལ་བཟོ་སྐྲུན་འབད་མི་ཚུགས། རྩིས་ཐོའི་ ID ཌི་ཀོཌི་འབད་ནི་ལུ་རང་ལུགས་ཧོསཊི་དགོ། ཚོང་འབྲེལ་ཁྱོད་ཀྱི་སར་བར་གུ་བཞག་སྟེ་ ཤོག་ལེབ་དེ་དངུལ་ཁུག་དང་ཆ་སྒྲིག་འབད་བཅུག།
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -218,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-`token_app` དང་ `token_management` དེ་ལས་ `token_relay` ཚུ་ གློག་རིམ་དྲན་ཚད་ནང་བཞག། དངུལ་ཁུག་འགོ་བཙུགས་ URI/ཊོ་ཀེན་རྐྱངམ་ཅིག་གིས་ དངུལ་ཁུག་ལུ་བརྒལཝ་ཨིན། མཐུད་ལམ་ཆ་འཇོག་འདི་རྩིས་ཐོའི་ངོ་རྟགས་ཀྱིས་མིང་རྟགས་བཀོད་ཡོདཔ་ཨིན། ཆ་འཇོག་ནང་ལུ་ X25519 `walletPublicKey` འདི་ རྩིས་ཐོའི་ Ed25519 མཚན་རྟགས་ལྡེ་མིག་མེན་པར་ དུས་ཐུང་སྐྱེལ་འདྲེན་ལྡེ་མིག་ཨིན།
+`networkId` འདི་ `NetworkId` ཅིག་དང་ `launchLink` འདི་ཁྱོད་ཀྱི་ཤོག་ལེབ་ནང་གི་འབྲེལ་ལམ་གྱི་ཆ་ཤས་ཅིག་ཨིན། `prepare` དང་ `submit` གིས་ཁྱོད་རའི་སར་བར་གྱི་མཐུད་ས་གཉིས་འབོདཔ་ཨིན། `prepare` གིས་ནང་དོན་གནད་སྡུད་དེ་ `Uint8Array` སྦེ་སླར་ལོག་བྱིནམ་ཨིན། སར་བར་གུ་རིམ་པ་ 1 པ་ནང་གི་ `client` ལག་ལེན་འཐབ།
 
-### ༣.དངུལ་ཁུག་ལག་ལེན་ནང་ལུ་ Rust གཟུགས་ཀྱི་དབྱེ་བ་ཚུ་ ལག་ལེན་འཐབ་དགོ། {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust སྲིད་བྱུས་ཀྱི་ཐོ་བཀོད་འདི་ ལག་ལེན་ཡིག་ཆའི་རྟགས་མཚན་ཅིག་ལུ་ ཐོ་བཀོད་འབད་ཚུགསཔ་ད་ ཌེ་ཀོཌ་གི་དངུལ་ཁུག་གིས་ བརྒྱུད་འཕྲིན་ལག་ལེན་དེ་ གསལ་བཀོད་འབད་ཚར་ཞིནམ་ལས་ ཡི་གུ་ཅིག་གུ་ ཐོ་བཀོད་ཀྱི་དོན་གནད་ཚུ་གསལ་སྟོན་འབད་ཡོདཔ་མ་ཚད་ ལག་ལེན་གྱི་ལམ་ལུགས་ཡང་ བཏོན་ཏེ་ ཆ་འཇོག་གྲུབ་ཡོད་པའི་རྩིས་ཐོ་ལྡེ་མིག་དང་གཅིག་ཁར་ ངོས་འཛིན་འབད་ཡོདཔ་ཨིན། ཨ་ནི་ལག་ལེན་པ་འདི་གིས་ ལག་ལེན་ཡིག་ཆ་འདི་ ཆ་འཇོག་གྲུབ་མི་བཏུབ་ཨིན།
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes` ཤོག་ལེབ་ལུ་གཏང་སྟེ་ ཟིན་བྲིས་སར་བར་གུ་བཞག། `finalizeAndSubmit` གིས་རྩིས་ཐོ་ཚད་འཛིན་མི་འབད་མི་ལྡེ་མིག་དང་ ནང་དོན་གནད་སྡུད་དང་མ་མཐུན་མི་མིང་རྟགས་ངོས་ལེན་མི་འབད།
+
+ཤོག་ལེབ་དང་ Torii གཉིས་ཆ་ར་གིས་ HTTPS ལག་ལེན་འཐབ་དགོ། Torii གིས་ `torii.cors.enabled = true` སྦེ་བཀོད་དེ་ཤོག་ལེབ་ཀྱི་འབྱུང་ས་ `torii.cors.allowed_origins` ནང་ཐོ་བཀོད་འབད་དགོ། འབྱུང་ཁུངས་ཀོཌི་གི་སྣོད་ཐོ་ཚུ་ནང་ཆ་སྒྲིག་འབད་ནིའི་ཨེབ་རྟ་དང་ཌའི་ལོག་ཧེ་མ་ལས་བཟོ་བཞག་མི་ [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md) ཡང་ཡོད།
+
+### 5. དངུལ་ཁུག་བཟོཝ་ད་ Rust གཞི་ཁྲམ་གྱི་རིགས་ཚུ་ལག་ལེན་འཐབ་ནི {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+དངུལ་ཁུག་གིས་ཞུ་མི་ཚོང་འབྲེལ་ཌི་ཀོཌི་འབད་ དེའི་དམིགས་དོན་ཏག་ཏག་སྟོན་ སྲིད་བྱུས་ལག་ལེན་འཐབ་ ཆ་འཇོག་གྲུབ་མི་རྩིས་ཐོའི་ལྡེ་མིག་གིས་མིང་རྟགས་བཀོད་ཚར་ཤུལ་ལས་རྐྱངམ་ཅིག་ Rust གནས་སྤེལ་ལམ་ལུགས་ཀྱི་འབྲེལ་མཐུད་ལས་མིང་རྟགས་ལུ་ཐེལ་བརྐྱབ་ཚུགས། གྲོགས་རམ་ལས་འགན་འདི་གིས་བདེན་དཔྱད་འབད་མི་མིང་རྟགས་དེ་ལེནམ་ཨིན། རང་གིས་བཟོ་བཀོད་མི་འབད:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -250,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-ཟུར་བཞག་ཁང་གི་དཔེ་ `connect_app` དང་ `connect_wallet` འདི་ བྱ་རིམ་གྱི་བརྟག་དཔྱད་ཐོན་ཁུངས་ཚུ་ཨིན། ཁོང་ནང་ གཏན་འབེབས་རིང་ལུགས སྐྱེལ་འདྲེན་ལྡེ་མིག་ལག་ལེན་འཐབ་དོ་ཡོདཔ་ལས་ ཕྱིར་ཐོན་ནང་ལུ་ ཊོ་ཀེན་ཚུ གསལ་སྟོན་འབདཝ་ཨིན་ དེ་ལས་ དངུལ༌ཁུག གི་བརྟག་དཔྱད་ཐོན་ཁུངས གིས་ ཚབ་མཚོན མིང་རྟགས སླར་ལོག་འབདཝ་ཨིན། དེ་དག་གིས་ གཟུགས་བརྙན་ཚུ་རྐྱངམ་གཅིག་ ཞིབ་འཚོལ་འབད་ནིའི་དོན་ལུ་ ལག་ལེན་འཐབ་དོ་ཡོདཔ་མ་གཏོགས་ Taira དངུལ༌ཁུག ལག་བསྟརསྦེ་མ་ལག་ལེན་འཐབ་པར་ཡོདཔ་ཨིན།
+`connect_app` དང་ `connect_wallet` དཔེ་མཚོན་གཉིས་ཀྱིས་ཕྱོགས་རེ་རེའི་གཞི་ཁྲམ་གྱི་གོ་རིམ་ཆ་ཚང་སྟོནམ་ཨིན། དེ་ཚུ་གིས་གནས་སྤེལ་ལམ་ལུགས་ཀྱི་ཁ་གསལ་བཏོནམ་དང་ ལག་ལེན་པ་ལུ་མི་འདྲི། དེ་འབདཝ་ལས་གཞི་ཁྲམ་ཚུ་ལྷབ་ནི་དང་ས་གནས་ལུ་བརྟག་དཔྱད་འབད་ནི་ལུ་ལག་ལེན་འཐབ། མི་མང་ཡོངས་འབྲེལ་གྱི་དངུལ་ཁུག་སྦེ་ནམ་ཡང་ལག་ལེན་མ་འཐབ།
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+## བདེན་དཔྱད་འབད་ནི {#verify}
 
-ལོག་སྤྲོད་ཡོད་པའི་ཧེཤ་འདི་བཞག་སྟེ་ མི་མང་བདག་དབང་མཐའ་མཚམས་བརྒྱུད་དེ་ འགྲོ་ཡུལ་གྱི་ ཤུལ་མའི་གནས་སྟངས་འདི་ ངེས་གཏན་བཟོ།
+བཏོན་མི་ཧེཤ་གི་ཐོག་ལས་ཚོང་འབྲེལ་འཚོལ་ཞིནམ་ལས་ ཐོབ་མི་རྩིས་ཐོའི་ལྷག་ལུས་ལྷག།
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-བདེན་དཔྱད་འདི་ JavaScript བཞེས་སྒོ་འབད་མི་གིས་ བཙུགས་ཡོད་པའི་ཚོང་འབྲེལ་གསང་ཡིག་ཧ་ཤི་གི་དོན་ལུ་ `Applied` བལྟ་རྟོགས་འབད་བའི་སྐབས་རྐྱངམ་ཅིག་ མཐར་འཁྱོལ་འབྱུང་ཡོདཔ་དང་ འགྲོ་ཡུལ་འཛིན་བཟུང་གིས་ སྤོ་བཤུད་འདི་ བསྟན་ཡོདཔ་ཨིན། HTTP ངོས་ལེན་ཡང་ན་དངུལ་ཁུག་ཆ་འཇོག་ཁོ་ན་བཀག་སྡོམ་གྱི་རྩིས་ཐོའི་མཐའ་མའི་མིན།
+གློག་རིམ་གྱིས་ཕུལ་མི་ཧེཤ་དེ་ལུ་ `Applied` སྦེ་སྟོནམ་དང་ ཐོབ་མི་རྩིས་ཐོའི་ལྷག་ལུས་ནང་སྤོ་སོར་འབད་མི་དེ་ཚུདཔ་ད་རྐྱངམ་ཅིག་བདེན་དཔྱད་མཐར་འཁྱོལཝ་ཨིན། དངུལ་ཁུག་གིས་ཆ་འཇོག་འབད་མི་ཡང་ན་ HTTP གིས་ངོས་ལེན་འབད་མི་ཙམ་གྱིས་རྩིས་དེབ་གུ་མཐའ་བཅད་མི་འགྱོ།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-- `404`, `503`, ཡང་ན་ `enabled: false` མཐུད་གནས་ལས་ མཐུད་མཚམས་དེ་གུ་ རི་ལེ་ལཱ་ཡུན་ཅིག་ཡང་གསར་བསྐྲུན་འབད་མི་བཏུབ། ལྕོགས་ཅན་བཟོ་ཡོད་པའི་ལོ་ཀཱལ་ནེཊི་ལུ་སོར་བསྒྱུར་འབད། ཁྱོད་ར་གིས་ གློག་རིམ་ཡང་ན་ འཛིན་སྐྱོང་རྟགས་མཚན་ཚུ་ སྐྱེལ་འདྲེན་འབད་ནི་ལུ་ ལོག་སྟེ་མ་འགྱོ།
-- `USER_DENIED` འདི་དངུལ་ཁུག་གི་ གྲོས་ཐག་འདི་ཨིན། འཕྲུལ་ཆས་ལག་ལེན་འཐབ་མི་གིས་ ལོག་སྟེ་ར་ ངོས་ལེན་གྱི་བརྡ་སྟོན་ཚུ་ཕྱེ་བའི་ཚབ་ལུ་ མཐའ་མཇུག་གི་ཐོན་ཁུངས་སྦེ་བཞག་དགོ།
-- ཆ་འཇོག་-རྩིས་ཐོ་མ་མཐུན་མི་དང་ ཡང་ན་ ཆ་འཇོག་མཚན་རྟགས་ནུས་མེད་ཅིག་གིས་ ལཱ་ཡུན་འདི་ཁ་བསྡམ་དགོ། ངོ་རྟགས་བསྡམ་བཞག་མ་ཚུགས་པའི་ཤུལ་ལས་ དངུལ་ཁུག་ལུ་ མཚན་རྟགས་བཀོད་དགོཔ་སྦེ་ ནམ་ཡང་མ་སླབ།
-- `public_key_hex does not control authority` ཟེར་མི་འདི་ ཐོ་བཀོད་གནས་སྡུད་དང་ ཆ་འཇོག་འབད་ཡོད་པའི་ I105 ངོ་རྟགས་འདི་ ངོས་ལེན་མེདཔ་ཨིན། དུས་ཐུང་དངུལ་ཁུག་སྐྱེལ་འདྲེན་ལྡེ་མིག་འདི་ ས་སྒོ་འདི་ནང་ལག་ལེན་འཐབ་མི་བཏུབ།
-- མིང་རྟགས་ཡང་ན་ གྱང་ཁོག་བཀག་ཆ་ཟེར་མི་འདི་ སྤྱིར་བཏང་ལུ་ ཞུ་བ་ས་སྒོ་ཡང་ན་ གྲ་སྒྲིག་དང་ཕུལ་ནིའི་བར་ན་ འགྱུར་བཅོས་འབད་ཡོད་པའི་ འཚོ་བའི་འཐུས་ཀྱི་ ཚིག་བརྗོད་ལུ་གོཝ་ཨིན། ཞུ་བ་གསརཔ་ཅིག་བཟོ་བསྐྲུན་འབད། མིང་རྟགས་རྙིངམ་འདི་ནམ་ཡང་མ་བཙུགས།
-- ཧེ་མ་ལས་ངོས་ལེན་འབད་ཡོད་པའི་མིང་རྟགས་བཀོད་ཡོད་པའི་ཞུ་བ་ཅིག་གི་ བསྐྱར་གཏང་གཏན་གཏན་འདི་ ནུས་པ་མེདཔ་ཨིན། དུས་ཚོད་མཇུག་བསྡུ་མི་འདི་ ལོག་འགོ་བཙུགས་ནིའི་དོན་ལུ་ རྒྱུ་མཚན་ཅིག་སྦེ་ མ་བརྩི་བའི་ཧེ་མ་ དེ་གི་སླར་ལོག་འབད་ཡོད་པའི་ཚོང་འབྲེལ་གྱི་ཧེཤ་འདི་འདྲི་དཔྱད་འབད།
+- ལཱ་ཡུན་བཟོཝ་ད་ `404` ཡང་ན་ `503` འཐོན་པ་ཅིན་ མཐུད་མཚམས་འདི་གིས་ Connect ལཱ་ཡུན་ཚུ་བརྒྱུད་སྐྱེལ་མི་འབད་བའི་དོན་ཨིན། `connect.enabled = true` སྦེ་བཀོད་མི་མཐུད་མཚམས་ཅིག་ལག་ལེན་འཐབ། གློག་རིམ་ཡང་ན་འཛིན་སྐྱོང་གི་ཊོ་ཀེན་ཚུ་ཁྱོད་རང་གིས་དངུལ་ཁུག་ལུ་མ་སྤྲོད།
+- `Connect WebSocket requires wss://` ཟེར་མི་འདི་ Torii གིས་གསང་བཟོ་མ་འབད་བའི་ HTTP ལག་ལེན་འཐབ་དོ་ཡོད་པའི་དོན་ཨིན། `allowInsecure` འདི་ས་གནས་ཡོངས་འབྲེལ་ལུ་རྐྱངམ་ཅིག་བཀོད།
+- ཆ་འཇོག་མ་འབད་མི་དེ་ལག་ལེན་པའི་གྲོས་ཐག་ཨིན། ཆ་འཇོག་ཞུ་ནིའི་སྒོ་སྒྲིག་ལོག་ཅི་ར་ཁ་མ་ཕྱེ་བར་ གྲོས་ཐག་དེ་མཐའ་བཅད་ཡོདཔ་སྦེ་ཆ་བཞག།
+- `approval_account_mismatch` ཟེར་མི་འདི་ དངུལ་ཁུག་གི་མིང་རྟགས་བཀོད་ནིའི་ལྡེ་མིག་གིས་དེ་གིས་མིང་བཀོད་མི་རྩིས་ཐོ་ཚད་འཛིན་མི་འབད་བའི་དོན་ཨིན། ལཱ་ཡུན་ཁ་བསྡམས། མིང་རྟགས་མ་ཞུ།
+- མིང་རྟགས་བཀོད་པའི་དམིགས་དོན་ནང་འཐུས་ཀྱི་ཚད་མཚམས་མེདཔ་ཡང་ན་ རྩིས་བཏོན་མི་འཐུས་དེ་མིང་རྟགས་བཀོད་པའི་ཚད་མཐོ་ཤོས་ལས་ལྷག་སོ་ཡི་ཟེར་འཐུས་ཀྱི་འཛོལ་བ་འཐོན་པ་ཅིན་ `chargeLimits` ཆུང་དྲགས་ཡོདཔ་ཡང་ན་དེ་ནང་རྒྱུ་དངོས་གཞན་ཅིག་གི་མིང་བཀོད་ཡོད་པའི་དོན་ཨིན། ཚོང་འབྲེལ་གསརཔ་ཅིག་བཟོ་སྐྲུན་འབད། མིང་རྟགས་རྙིངམ་གྱི་ཁྱབ་ཁོངས་ནང་ཚད་མཚམས་གསརཔ་ཚུ་མི་ཚུད།
+- `submissionState` འདི་ `unknown` ཡང་ན་ `submitted` སྦེ་བཀོད་མི་ `NexusAppError` ཅིག་ Torii གིས་ཧེ་མ་ལས་ངོས་ལེན་འབད་ཚར་མི་ཚོང་འབྲེལ་ཅིག་གི་འཛོལ་བ་འོང་སྲིད། ལོག་འགོ་མ་བཙུགས་པའི་ཧེ་མ་ `signedTransactionHashHex` འཚོལ།
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
 
-- [བརྡ་འཚོལ་མཐུད་པའི་ལག་བསྟར་འདི་ པིན་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [བརྡ་འཚོལ་མཐུད་པའི་བརྟག་དཔྱད་ཚུ་ པིན་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js) ལུ་ཡོདཔ་ཨིན།
-- [Rust གློག་རིམ གཞི་སྒྲོམ དཔེ་འདི་ གཏན་སྦྱར་ཡོད་པའི Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs) ལུ་འབདཝ་ཨིན།
-- [Rust བསྡུ་སྒྲིག་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)ནང་ལུ་ དངུལ་ཁུག གཞི་སྒྲོམ དཔེ་སྟོན་འབདཝ་ཨིན།
-- [Torii OpenAPI བཟོ་བཀོད་འབད་ཐངས་ ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
-- [SORA Nexus ཞབས་ཏོག་ཚུ་](/dz/blockchain/sora-nexus-services.md)
-- [དངུལ་རྐྱང་གི་རྒྱུ་དངོས་ཚུ་](./fungible-assets.md)
-- [ཚོང་འབྲེལ་ཚུ་ བཏང་ནི་དང་ བདེན་དཔྱད་འབད་ནི་](./submit-and-verify-transactions.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Nexus གློག་རིམ་གྱི་ཞབས་ཏོག་ལེན་མི](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་བརྡ་འཚོལ་པའི་ Connect ལག་བསྟར](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་བརྡ་འཚོལ་པའི་ Connect བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Rust གློག་རིམ་གྱི་གཞི་ཁྲམ་དཔེ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Rust དངུལ་ཁུག་གི་གཞི་ཁྲམ་དཔེ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་རྩིས་ཐོའི་མིང་རྟགས་བཀོད་ནིའི་ལྡེ་མིག་ཚུ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
+- [SORA Nexus ཀྱི་ཞབས་ཏོག་ཚུ](/dz/blockchain/sora-nexus-services.md)
+- [ཕན་ཚུན་བརྗེ་སོར་འབད་བཏུབ་པའི་རྒྱུ་དངོས](./fungible-assets.md)
+- [ཚོང་འབྲེལ་ཕུལ་ནི་དང་བདེན་དཔྱད་འབད་ནི](./submit-and-verify-transactions.md)

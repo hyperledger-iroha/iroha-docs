@@ -1,213 +1,199 @@
 ---
 translation_locale: am
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ስማርት ውል ይገንቡ እና ያሰማሩ {#build-and-deploy-a-smart-contract}
+# ስማርት ውል መገንባትና ማሰማራት {#build-and-deploy-a-smart-contract}
 
 ## ውጤት {#outcome}
 
-የ Kotodama V1 ውል ይፈትሹ እና ያጠናቅሩ፣ ይፋዊ የመግቢያ ነጥቡን በአገር ውስጥ ያስፈጽሙ፣ የተረጋገጠውን IVM አርቲፋክት ያሰማሩ፣ የተዘረጋውን የመግቢያ ነጥብ አስመስለው እና በግብይቱ ፊርማ መለያ የተከፈለውን ግልጽ የክፍያ ዋጋ ግምት ያስገቡ።
+አጭር የKotodama ውል ይጻፉ፣ በኮምፒውተርዎ ላይ ይሞክሩት፣ በአካባቢ አውታረ መረብ ላይ ያሰማሩትና ይጥሩት። ውሉ የሰላምታዎችን ብዛት በመዝገቡ ሁኔታ ውስጥ ይቆጥራል።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- በፕሮቶኮል ማጠናቀቂያ `0010c5a70039eac101a4846499ba9ceaf43eb65c`፣ Rust እና ጭነት ላይ የ Iroha ምንጭ-ኮድ የሚሰራ ቅጂ።
-- የአሁኑ `iroha` CLI እና በገንዘብ የተደገፈ Taira ደንበኛ ከ[ከ Taira ጋር ይገናኙ](./connect-to-taira.md)።
-- በ `IROHA_CONFIG` እና `IROHA_PRIVATE_KEY_FILE` ውስጥ ያሉ ፍፁም መንገዶች። የቁልፍ ፋይሉ በባለቤትነት የተያዘ፣ ነጠላ-አገናኝ መደበኛ ፋይል ከሞድ `0600` ጋር መሆን አለበት። የማሰማራት አጋዥው ሆን ብሎ ምንም የመስመር ውስጥ የግል-ቁልፍ ክርክር የለውም።
-- Taira የኦፕሬተር ማጽደቅ. የኮንትራት ኮድ ምዝገባ `CanRegisterSmartContractCode` ያስፈልገዋል፣ እና የተጠበቁ ማሰማራቶች የአስተዳደር ባለቤትነት እና ድንጋጌን ሊጠይቁ ይችላሉ። Taira ያንን መዳረሻ ካልሰጠ፣ የብሎክቼይን ጀነሲስ ፈቃዱን በሚሰጥ በተፈጠረ የአካባቢ አውታረ መረብ ላይ ማሰማራቱን ያከናውኑ።
+- በ`a75648058b70af6a961af0570ed8142520aeca8b` ክለሳ ላይ ያለ የIroha ምንጭ ኮድ የሥራ ቅጂ፣ እንዲሁም ከአንድ ግንባታ የተገኙ `kagami`፣ `iroha3d` እና `iroha` በእርስዎ `PATH` ውስጥ። [Iroha መጫን](/am/get-started/install-iroha.md) ይመልከቱ።
+- ከዚያው ገጽ የሚገኘው የ`koto` ኮምፓይለር።
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+ገንዘብ ያለው መለያ አያስፈልግዎትም። ውሉን ሲያሰማሩ `kagami` ገንዘብ ያለው የገንቢ መለያ የያዘ የአካባቢ አውታረ መረብ ይፈጥራል።
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+ሥራውን የሚከፋፈሉት መሣሪያዎች እነዚህ ናቸው፦
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| መሣሪያ | ጥቅም |
+| --- | --- |
+| `koto` | የKotodama ፋይሎችን በተናጠል ለመፈተሽ፣ ለመሞከር፣ ቅርጽ ለማስተካከልና በኮምፓይለር ለማዘጋጀት |
+| `kagami contract` | ውሎችን በአካባቢ አውታረ መረብ ላይ ለማሰማራትና ለመጥራት |
+| `musubi` | ውልን እንደ ጥቅል ለማስተዳደርና በTaira ወይም በሌላ መረብ ላይ ለማሰማራት |
+| `iroha contract` | በአካባቢዎ የባይትኮድ ስህተቶችን ለመፈለግና ለማረም፣ በማንኛውም መረብ ላይ ውሎችን ለማንበብ |
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. የታወቀ-ጥሩ Kotodama V1 ውል ይቅዱ {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. ውሉን ይጻፉ {#_1-write-the-contract}
 
-በተሰካው Iroha ቼክ መውጫ ውስጥ ይስሩ እና የአቀናባሪውን ቱፕል-መመለሻ ናሙና ይቅዱ ስለዚህ ምንጩ እና የመሳሪያ ሰንሰለቱ በተመሳሳይ ፕሮቶኮል ማጠናቀቂያ ላይ ይቆያሉ።
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-ሙሉው ምንጭ ትንሽ ነው እና የአሁኑን `seiyaku`/`kotoage` አገባብ ይጠቀማል -
+በGit ኮድ ማከማቻዎ ውስጥ ማውጫ ይፍጠሩና ይህን ፋይል በ`contracts/hello.ko` ስም ያስቀምጡ። ይህ ከIroha ኮድ ማከማቻ የተወሰደው [የ`hello` ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) ነው፦
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama Iroha ቨርቹዋል ማሽን እና የአሁኑን ABI ያነጣጠረ ነው። WASM ወይም EVM ምንጭ ቋንቋ አይደለም።.
+| ቁልፍ ቃል | ትርጉም |
+| --- | --- |
+| `seiyaku` | ውል |
+| `state` | መዝገቡ በጥሪዎች መካከል የሚያቆየው እሴት |
+| `hajimari` | የመነሻ ሁኔታውን የሚወስን ተግባር። አንድ ጊዜ ይሠራል |
+| `kotoage fn` | ግብይት የሚጠራው ይፋዊ ተግባር። ሁኔታን መቀየር ይችላል |
+| `view fn` | ሁኔታን የሚያነብ ብቻ የሆነ ይፋዊ ተግባር። ግብይት አያስፈልገውም |
+| `authorize(anyone)` | ተግባሩን ማን መጥራት እንደሚችል። እያንዳንዱ ይፋዊ ተግባር ይህን መግለጽ አለበት |
 
-### 2. አርቲፋክቱን ይፈትሹ፣ ይገንቡ እና ያረጋግጡ {#_2-check-build-and-verify-the-artifact}
+የKotodama ኮድ በኮምፓይለር ለIroha ምናባዊ ማሽን (IVM) ወደሚሆን ባይትኮድ ይቀየራል። የWASM ወይም የEVM ምንጭ ኮድ መጻፊያ ቋንቋ አይደለም።
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. ውሉን ይሞክሩ {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+ሙከራዎቹ የውሉን ስም በሚጠቅስ የተለየ ሞጁል ውስጥ ይቀመጣሉ። ይህን ፋይል በ`tests/hello.test.ko` ስም ያስቀምጡ፦
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-የመጀመሪያው ግንባታ አርቲፋክቶቹን እና የተረጋገጡ ተጓዳኝ ፋይሎችን ያትማል። ሁለተኛው በንባብ-ብቻ `--verify` ሁነታ ይሰራል እና ማንኛውም ነባር ውፅዓት ከአሁኑ ምንጭ ጋር በትክክል የማይዛመድ ከሆነ አይሳካም። የ`.to` ፋይሉን እና ቴክኒካል ማኒፌስታውን እንደ አንድ ይያዙት የተገመገመ የግንባታ ውጤት።
-
-### 3. ባይት ኮዱን በአገር ውስጥ ያሂዱ {#_3-run-the-bytecode-locally}
-
-`compute` ይፋዊ `kotoage` የመግቢያ ነጥብ ነው።. ለግብይት ሳያስገቡ ወይም ሳይከፍሉ በአካባቢያዊ የሙከራ አብነቶች ላይ በሚፈጽመው በ`debug-call` ያሂዱት።
+ውሉን ይፈትሹ፣ ከዚያም ሙከራውን ያስኪዱ። ሙከራው በኮምፓይለር የተዘጋጀውን ውል ያለ መረብ በአካባቢው IVM ውስጥ ያስኬዳል፦
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama ኢንቲጀሮች እንደ JSON ሕብረቁምፊዎች ይተረጎማሉ፣ ስለዚህ የተገለፀው ቱፕል `["3", "5"]` ነው።
+### 3. ወደ ባይትኮድ ይቀይሩና ይመርምሩ {#_3-compile-and-inspect-the-bytecode}
 
-### 4. በአገሬው ተወላጅ ረዳት በኩል ያሰማሩ {#_4-deploy-through-the-native-helper}
-
-ረዳቱ የባይት ኮድ ቁርጥራጮችን ይሰቅላል፣ የተፈረመውን ቴክኒካል ማኒፌስት ይመዘግባል እና አንድ `CommitContractDeployment` ክዋኔ ያቀርባል። እያንዳንዱን ግብይት ክፍያ ይጠቅሳል እና የተመረጠውን ከፋይ ወይም የግብይት ማስፈጸሚያ ወጪ ገደብ የሚቀይር የክፍያ ዋጋ ግምት ውድቅ ያደርጋል።
+`kagami contract deploy` ውሉን በኮምፓይለር ያዘጋጅልዎታል። የግንባታውን ውጤት በትክክል ለመመርመር ወይም አንድ የመግቢያ ነጥብ በስህተት መፈለጊያው ለማስኬድ ሲፈልጉ ፋይሉን ራስዎ ይገንቡ፦
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-ባዶው `charge_limits` ጥያቄ የተቀዳ የንብረት መለያ አይደለም ረዳቱ ከመፈረሙ በፊት ትክክለኛውን የቀጥታ የክፍያ ዋጋ ግምት ይቀበላል። የተመለሰውን የክፍያ ንብረት አሁን ካለው የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ምላሽ ጋር ያወዳድሩ። የኮንትራት ጥሪዎች የክፍያ ምርጫን የሚቀበሉት በተተየበው የቀጥታ የክፍያ ዋጋ ግምት ብቻ ነው። `gas_asset_id` የግብይት ሜታዳታ የመጀመሪያ ልቀት ውል አካል አይደለም።.
+የ`.to` ፋይሉ ባይትኮዱ ነው። ገላጭ ፋይሉ የመግቢያ ነጥቦቹን፣ ግቤቶቻቸውንና ማን ሊጠራቸው እንደሚችል ይዘረዝራል። በኋላ ሁለቱም ፋይሎች ከምንጭ ኮዱ ጋር አሁንም እንደሚዛመዱ ለማረጋገጥ ትእዛዙን በ`--verify` ይድገሙ። ምንም አይጽፍም።
 
-### 5. የተሰማራውን የመግቢያ ነጥብ ማስመሰል እና ጥሪ {#_5-simulate-and-call-the-deployed-entrypoint}
-
-ማስመሰል ይፋዊ የመግቢያ ነጥቡን በ Torii ላይ ያለ ማስገባት ያካሂዳል። የሚከተለው ቴክኒካል ጥሪ ግብይት ነው እና ስለዚህ የፍቃድ ዋና ክፍያ ከፋይን በግልፅ ይመርጣል። ሁለቱም ትዕዛዞች የ1,500,000 የግብይት ማስፈጸሚያ ወጪ ገደብን ያስራሉ።
+### 4. ውሉን በአካባቢ አውታረ መረብ ላይ ያሰማሩ {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-## አረጋግጥ {#verify}
+`deploy` ምንጭ ኮዱን በኮምፓይለር ያዘጋጃል፣ ባይትኮዱን ይሰቅላል፣ ገላጭ ፋይሉን ይመዘግባል፣ የውሉንም ተግባራዊ ቅጂ ይፈጥራል። እያንዳንዱን ግብይት በኮምፒውተርዎ ላይ ይፈርምና Applied እስኪሆን ይጠብቃል። ውሉ `Hello::universal` የሚል ተለዋጭ ስም ያገኛል። ይህ በ`universal` የውሂብ ቦታ ውስጥ ያለው ስሙ ነው።
 
-ተለዋጭ ስሙን ይፍቱ፣ የተመለሰውን ኮድ ምስጠራ ሃሽ በመጠቀም በሰንሰለት ላይ ያለውን ቴክኒካል ማኒፌስት ያምጡ እና ተመሳሳዩን የህዝብ መግቢያ ነጥብ በአንድ ፕሮቶኮል-መደበኛ አድራሻ አስመስለው -
+ማሰማራቱ በመካከል ከተቋረጠ `kagami contract saved` የሂደቱን መዝገብ ይዘረዝራል። በእነዚያው የተፈረሙ ግብይቶች ለመቀጠል `kagami contract deploy --resume <JOURNAL>` ያስኪዱ።
+
+### 5. የመነሻ ሁኔታውን ያዘጋጁና ውሉን ይጥሩ {#_5-initialize-and-call-it}
+
+ውሉን ማሰማራት `hajimari`ን አያስኬድም። እርስዎ እስኪያስኬዱት ድረስ ውሉ ሌሎች ጥሪዎችን በሙሉ ውድቅ ያደርጋል፦
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-ማሰማራት የሚጠናቀቀው ተለዋጭ ስሙ ወደ ተመለሰው አድራሻ ሲፈታ ብቻ ነው፣ ቴክኒካል ማኒፌስት በተመሳሳይ ኮድ ምስጠራ ሃሽ፣ አካባቢያዊ እና Torii ማስመሰያዎች ይመለሳሉ `["3", "5"]`፣ እና የቀረበው ቴክኒካል ጥሪ `Applied` ሲደርስ ብቻ ነው።
+እያንዳንዱ ጥሪ የአገልግሎት ክፍያ የሚከፈልበት ግብይት ነው። `--max-fee` ለመክፈል የሚስማሙበትን ከፍተኛ መጠን ይወስናል። ነባሪው መረቡ ለአገልግሎት ክፍያ ከሚጠቀምበት ንብረት 1000 ዩኒቶች ነው። `--readback` ጥሪው Applied ከሆነ በኋላ ሁኔታን የሚያነብ ተግባር ያስኬድና ውጤቱን ያትማል።
 
-## መላ ፍለጋ {#troubleshooting}
+ግቤቶቹን በአንድ የJSON ኦብጀክት ያስተላልፉ። የ`int` እሴቶችን እንደ አስርዮሽ ሕብረቁምፊዎች ይጻፉ፣ ለምሳሌ `--args '{"step":"2"}'`።
 
-- `CanRegisterSmartContractCode` ውድቀቶች የ Taira ኦፕሬተር ስጦታ ወይም በlocalnet ላይ የጀነሲስ/ቡት ማሰሪያ ለውጥ ያስፈልጋቸዋል።. መደበኛ መለያ ይህን ፍቃድ ለራሱ ሊሰጥ አይችልም።
-- አስተዳደር ወይም የተጠበቀ-ሌይን አለመቀበል ማለት ማሰማራቱ በዚያ አውታረ መረብ የሚፈለገውን ትክክለኛ የማጽደቅ ባህሪ ያስፈልገዋል ማለት ነው። የማጽደቅ ዝርዝሩን ማስተባበር; የመለያ መታወቂያዎችን አይፈጠሩ።
-- ቴክኒካል ማኒፌስት ወይም ABI አለመመጣጠን ማለት የባይት ኮድ፣ ቴክኒካል ማኒፌስት እና የኖድ ሶፍትዌር ማስፈጸሚያ አካባቢ አንድ አይነት አርቲፋክት አይገልጹም ማለት ነው። በተሰካው የምንጭ-ኮድ ክለሳ በ`--verify` እንደገና ይገንቡ።
-- `fee quote changed ... gas bound` ማለት የተጠየቀው የተተየበ ዓላማ እና የቀጥታ የክፍያ ዋጋ ግምት አይስማሙም ማለት ነው።. የተፈረመ ግብይት ከመቀየር ይልቅ እንደገና ቅድመ-በረራ.
-- የማሰማራት አጋዥው አውታረ መረብ ከማስገባቱ በፊት የመስመር ውስጥ ቁልፎችን፣ የሚፈቀዱ የቁልፍ-ፋይል ሁነታዎችን፣ ሲምሊንኮችን እና የተገናኙ ፋይሎችን ማባዛት ውድቅ ያደርጋል።
-- የእይታ ብቻ የመግቢያ ነጥብ ስህተት ማለት `compute` በተሳሳተ የትዕዛዝ ቤተሰብ በኩል ተላልፏል። ይህ ናሙና `kotoage` ያውጃል፣ ስለዚህ የቴክኒክ ጥሪ ማስመሰልን ወይም ማስረከብን ይጠቀሙ።
-- የኮንትራት ጥሪዎች አዎንታዊና ዓይነቱ የተገለጸ የ gas ገደብ ይፈልጋሉ። የመጀመሪያ ልቀት ጥሪ ኮንትራት ከፍተኛ-ደረጃ gas ወይም የክፍያ-ንብረት ሜታዳታን ይከለክላል።
+### 6. በTaira ላይ ያሰማሩ {#_6-deploy-to-taira}
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+`kagami` የራስዎን መረቦች ያስተዳድራል። ለTaira ውሉን በMusubi ጥቅል ውስጥ ያስገቡ። ጥቅሉ ውሉን ከኪስ ቦርሳና በራስዎ ጎራ ውስጥ ካለ የውል ተለዋጭ ስም ጋር ያያይዘዋል፦
 
-- [Kotodama V1 በተሰካው የምንጭ-ኮድ ክለሳ ላይ የትእዛዝ ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የቱፕል-መመለሻ ምንጭ ናሙና](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [ቤተኛ ማሰማራት ረዳት በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የኮንትራት ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
-- [ብልጥ ኮንትራቶች](/am/blockchain/smart-contracts.md)
-- [CLI ማጣቀሻ](/am/get-started/operate-iroha-via-cli.md)
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+ገንዘብ ያለው ተራ መለያ ውል ማሰማራት ይችላል። ከኦፕሬተር ፈቃድ ማግኘት አያስፈልግም። ለጎራ ዓመታዊ ኪራይ ስለሚከፈል የዋጋ ግምቱን ያንብቡ። ስለ ጥሪዎች፣ ሁኔታን ስለሚያነቡ ተግባሮችና ስለ ማሻሻያዎች [የMusubi ጥቅሎች](/am/guide/tutorials/musubi.md) ይመልከቱ።
+
+## ማረጋገጥ {#verify}
+
+ቆጣሪውን ያለ ግብይት ያንብቡ፦
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+ከአንድ ሰላምታ በኋላ ውጤቱ `"1"` ነው። ከዚያ ከማንኛውም መረብና የደንበኛ ውቅር ጋር በሚሠራው `iroha` CLI ያንኑ ውል ያንብቡ፦
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+በተለዋጭ ስሙ የሚገኘው አድራሻ በ`build/deployment.json` ውስጥ ያለው መሆን አለበት። መረቡን በ`kagami localnet down` ያቁሙ። መዝገቡ እንዳለ ይቆያል።
+
+## ችግሮችን መፍታት {#troubleshooting}
+
+- `koto` ከእያንዳንዱ የኮምፓይለር ስህተት ጋር ኮድ ያሳያል። `koto explain <CODE>` ትርጉሙንና እንዴት ማረም እንደሚቻል ያሳያል።
+- የመነሻ ሁኔታው ከመዘጋጀቱ በፊት ጥሪ ውድቅ ከተደረገ `hajimari` አልተካሄደም ማለት ነው። ትክክለኛው ትእዛዝ በማሰማራቱ ውጤት ላይ ይታተማል።
+- የመግቢያ ነጥቡ እንደ `authorize(Increment)` ያለ ፈቃድ ሲገልጽ ፈቃዱ የሌለው ጠሪ ውድቅ ይደረጋል። የውሉ ባለቤት ፈቃዱን በ`CanUseContractPermission` ይሰጣል። [ስማርት ውሎች](/am/blockchain/smart-contracts.md) ይመልከቱ።
+- ንብረት የሚያስተላልፍ ወይም ሌሎች የመዝገብ አካላትን የሚቀይር ውል በራሱ መለያ ይሠራል። የሚያስፈልጉትን ፈቃዶችና ቀሪ ሒሳቦች ለዚያ መለያ ይስጡ፣ ለጠሪው አይስጡ።
+- `kagami` እና `iroha3d` ከአንድ ግንባታ የተገኙ መሆን አለባቸው። እንደገና ከገነቡ በኋላ `localnet up` የተከማቸውን መዝገብ ውድቅ ካደረገ `kagami localnet reset local` ያስኪዱ።
+- መረብ የስም ክልልን ሊጠብቅ ይችላል። በዚያ ክልል ውሎች የሚሰማሩት በጸደቀ የአስተዳደር የውሳኔ ሐሳብ ሲሆን በቀጥታ የማሰማራት ጥያቄ ውድቅ ይደረጋል።
+
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
+
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የውል ምሳሌዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የKotodama መሣሪያዎች ስብስብ ትእዛዝ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የKagami መመሪያ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የውል ማሰማሪያ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የውሎች የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
+- [ስማርት ውሎች](/am/blockchain/smart-contracts.md)
+- [የCLI ማጣቀሻ](/am/get-started/operate-iroha-via-cli.md)

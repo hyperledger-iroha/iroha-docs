@@ -13,6 +13,7 @@ dist
 /src/*.temp
 .vitepress/cache
 .vitepress/.temp
+.devspace/
 
 # Local IDE settings.
 .idea

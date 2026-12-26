@@ -1,0 +1,103 @@
+import { useData } from 'vitepress'
+import { localeForLanguage } from '../../../etc/locales'
+import { GRAPHIC_LABELS } from './label-translations'
+
+/** English source text for every word drawn inside a graphic. Step captions live in the Markdown pages instead. */
+export const ENGLISH_LABELS = {
+  play: 'Play animation',
+  pause: 'Pause animation',
+  step: 'Step',
+  // Committee animation
+  committeeTitle: 'A validator committee agreeing on blocks',
+  committeeHint: 'Select a petal to take that validator offline.',
+  committeeSize: 'Validators',
+  online: 'Online',
+  offline: 'Offline',
+  quorum: 'Quorum',
+  height: 'Height',
+  view: 'View',
+  leader: 'Leader',
+  proxyTail: 'Proxy tail',
+  phasePropose: 'The leader proposes a block',
+  phasePrepare: 'Validators execute it and vote Prepare',
+  phasePrepareQc: 'Quorum reached: Prepare certificate',
+  phaseCommit: 'Validators vote Commit',
+  phaseCommitQc: 'Commit certificate: block is final',
+  phaseWaiting: 'The leader is silent',
+  phaseTimeout: 'Timeout certificate: next leader takes over',
+  phaseStalled: 'Too few validators for a quorum: the chain waits',
+  // Payload recovery
+  shardTitle: 'One stripe of a block payload',
+  shardData: 'Data row',
+  shardParity: 'Parity row',
+  shardHint: 'Select a row to lose it or bring it back.',
+  shardIntact: 'All data rows are here',
+  shardRebuilt: 'Four rows are enough: the lost data is rebuilt',
+  shardMissing: 'Fewer than four rows: ask other members for more',
+  // Epoch timeline
+  epochCurrent: 'Current committee votes',
+  epochNext: 'New committee votes',
+  // Flow diagram nodes
+  nodeClient: 'Client',
+  nodeQueue: 'Queue',
+  nodeWorld: 'World state',
+  nodeEvents: 'Events',
+  nodeBlock: 'Block',
+  nodeTransaction: 'Transaction',
+  nodeEvent: 'Event',
+  nodeTrigger: 'Trigger',
+  nodeBytecode: 'Bytecode',
+  nodeLane2: 'Lane 2',
+  nodeLane3: 'Lane 3',
+  nodeGlobalChain: 'Global chain',
+  nodeSpaceA: 'Data space A',
+  nodeSpaceB: 'Data space B',
+  nodeCitizen: 'Citizen',
+  nodeProposal: 'Proposal',
+  nodeReviewers: 'Reviewing bodies',
+  nodeJury: 'Policy Jury',
+  nodeBeacon: 'Random beacon',
+  nodeRelease: 'Node release',
+  nodeValidators: 'Validators',
+  nodeParliament: 'Parliament',
+  nodeChangeSet: 'Change set',
+  nodeRuntime: 'Runtime',
+  nodeHosts: 'Validator hosts',
+  nodeCreator: 'Network creator',
+  nodeGenesis: 'Signed genesis',
+  nodeNetwork: 'Running network',
+  nodeDefaults: 'Built-in defaults',
+  nodeSender: 'Sender',
+  nodeRelayer: 'Relayer',
+  nodeBridgeContract: 'Bridge contract',
+  nodeRecipient: 'Recipient',
+  nodeWallet: 'Wallet',
+  nodeLegCommittees: 'Leg committees',
+  nodeAuditor: 'Auditor',
+  nodePayer: 'Payer',
+  nodeReceiver: 'Receiver',
+  nodeLedger: 'Ledger',
+  nodeBrowser: 'Browser',
+  nodePublisher: 'Publisher',
+  nodeProviders: 'Storage providers',
+  nodeGateway: 'Gateway',
+  nodePublicKey: 'Public key',
+  nodeAccountId: 'Account ID',
+  nodeApp: 'App',
+  nodeHost: 'Host',
+  nodeParticipant: 'Participant',
+  nodeBuyer: 'Buyer',
+  nodeSeller: 'Seller',
+  nodeOpener: 'Opener',
+  nodeCustody: 'Custody account',
+  nodeAttestors: 'Attestors',
+  nodeBeneficiary: 'Beneficiary',
+} as const
+
+export type GraphicLabel = keyof typeof ENGLISH_LABELS
+
+/** Return a lookup for graphic labels in the language of the current page. */
+export function useGraphicLabels(): (key: GraphicLabel) => string {
+  const { lang } = useData()
+  return (key) => GRAPHIC_LABELS[localeForLanguage(lang.value).key]?.[key] ?? ENGLISH_LABELS[key]
+}

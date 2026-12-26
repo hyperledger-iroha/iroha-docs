@@ -1,20 +1,24 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Swift եւ iOS {#swift-and-ios}
+# Swift և iOS {#swift-and-ios}
 
-Swift SDK-ը, որը ուղարկվում է վերածնային աշխատանքային տարածքից, այն է `IrohaSwift` Swift փաթեթը `IrohaSwift/`-ի ներքո: Նրա փաթեթի մանիֆեսը սահմանում է երեք գրադարանային արտադրանքը`IrohaSwift`, `IrohaSwiftMobileTransports` եւ `IrohaSwiftTransferUI`, եւ ուղղված է iOS 15+-ին եւ macOS 12+-ին Swift գործիքների 5.9-ով.
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
-Փաթեթը կախված է ներկառուցված `NoritoBridge` բինար թիրախից: Փաթեթի բանաձեւը հաստատում է `../dist/NoritoBridge.xcframework` կառուցվելուց առաջ, եւ գործարքի կամ Connect կրիպտո ուղիները նետում են կամուրջի անհասանելի սխալներ, երբ ներկառուցված խորհրդանիշները չեն բեռնվում:
+Հիմնական պահոցի աշխատանքային տարածքի տրամադրած Swift SDK-ն `IrohaSwift` Swift փաթեթն է՝ `IrohaSwift/` գրացուցակում։ Փաթեթի մանիֆեստը սահմանում է գրադարանային երեք արտադրանք՝ `IrohaSwift`, `IrohaSwiftMobileTransports` և `IrohaSwiftTransferUI`, և նախատեսված է iOS 15+ և macOS 12+ հարթակների համար՝ Swift tools 5.9-ով։
 
-## Swift Փաթեթավորման կառավարիչ {#swift-package-manager}
+Օգտագործեք այն՝ iPhone, iPad կամ Mac հավելվածից մատյանի վիճակը կարդալու, գործարքներ կառուցելու և ստորագրելու, վերջնականության սպասելու, իրադարձությունների հոսքը ստանալու և դրամապանակին միանալու համար։
 
-Երբ զարգանում է դեմ check-out աշխատանքային տարածքի, կետը SwiftPM տեղական `IrohaSwift/` փաթեթների ցուցակը: Փաթեթի ինքնությունը, որը օգտագործվում է `Package.swift` է `IrohaSwift`:
+Փաթեթը կախված է `NoritoBridge` նատիվ երկուական թիրախից։ Փաթեթի կախվածությունների լուծման ժամանակ մինչև կառուցումը ստուգվում է `NoritoBridge.xcframework` ֆայլը, իսկ եթե նատիվ սիմվոլները բեռնված չեն, գործարքների կամ Connect-ի կրիպտոգրաֆիկ գործողությունները առաջացնում են կամրջի անհասանելիության սխալներ։
+
+## Տեղադրում Swift Package Manager-ով {#swift-package-manager}
+
+Աշխատանքային տարածքի տեղային պատճենով մշակելիս SwiftPM-ին նշեք տեղային `IrohaSwift/` փաթեթի գրացուցակը։ `Package.swift`-ում օգտագործվող փաթեթի ինքնությունը `IrohaSwift` է՝
 
 ```swift
 dependencies: [
@@ -30,42 +34,75 @@ targets: [
 ]
 ```
 
-Կարգավորեք ձեր հավելվածի ուղին: Մի կրկնօրինակեք ընթացիկ `examples/ios/ConnectMinimalApp` ուղին, ինչպես այն կա. այդ գրառումը լուծում է `../../IrohaSwift` ՝ `examples/IrohaSwift`.
+Ուղին հարմարեցրեք ձեր հավելվածին։ Փաթեթը պահեք պահոցի տեղային պատճենի ներսում. այն օգտագործում է `vendor/nearby`-ի և `vendor/boringssl-swiftpm`-ի սկզբնական կոդի փաթեթները։
 
-Նախքան փաթեթը լուծելը, համոզվեք, որ կամուրջը գոյություն ունի աշխատատեղի արմատում.
+### Նատիվ կամրջի կառուցում {#build-the-native-bridge}
+
+Անհրաժեշտ են ամբողջական Xcode-ը, Python 3.12-ը և Rust 1.99.1-ը՝ Apple-ի իր թիրախներով։ Նախ ներբեռնեք Rust-ի կախվածությունները, քանի որ կառուցումը կատարվում է անցանց՝
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-Այն արտադրում է `dist/NoritoBridge.xcframework`; `IrohaSwift/Package.swift`-ը նշում է այն որպես `../dist/NoritoBridge.xcframework`.
+`MOBILE_SDK_WALLET_RUNTIME`-ի երկու արժեքները որոշում են, թե ով է ստորագրում հավելվածի ընդունած Kagemusha դրամապանակի ֆայլերը. դրանք են լիազորողի անունը և նրա հանրային Ed25519 բանալին՝ 64 փոքրատառ տասնվեցական նիշով։
 
-## CocoaPods {#cocoapods}
+Սկրիպտը կառուցում է `NoritoBridge.xcframework`-ը macOS-ի, iOS սարքերի և iOS սիմուլյատորի համար։ Արդյունքը նախատեսված է միայն ձեր համակարգչում մշակման համար։ Օգտագործելուց առաջ կատարեք [Swift-ի ինտեգրումը տեղային պատճենից](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/norito_bridge_release.md#checkout-local-swift-integration) փաստաթղթի ստուգման քայլերը։ Նույն փաստաթուղթը նկարագրում է նաև թողարկվող հավելվածի կառուցումը։
 
-Կոդային հիմնադրամը նաեւ պարունակում է `IrohaSwift/IrohaSwift.podspec`. Այն հայտարարում է, որ `IrohaSwift` կոշիկ, Swift 5.9, եւ iOS 15. Podspec ձգում է Swift հիմնական պահեստից ստացված աղբյուրներ. տեղական կամուրջը դեռ պետք է լինի եւ կապված են գործարքի կոդավորման, ոչ-Ed25519 ստորագրման եւ Connect crypto համար:
+`MOBILE_SDK_APPLE_ARTIFACT_DIR`-ը սահմանեք այն միջավայրում, որը գործարկում է Xcode-ը կամ `swift build`-ը։ Առանց դրա փաթեթը պահոցում փնտրում է `dist/NoritoBridge.xcframework`-ը։
 
-## Արագ սկիզբ {#quickstart}
+## Արագ մեկնարկ {#quickstart}
+
+Swift SDK-ն ստորագրված հարցումներն ուղարկում է միայն HTTPS-ով։ Այն հրաժարվում է հաշվի մուտքի տվյալները կցել `http://` հասցեին, այդ թվում՝ `http://127.0.0.1`-ին։ Այդ պատճառով օրինակներն օգտագործում են Taira հանրային փորձարկման ցանցը, որտեղ ձեզ անհրաժեշտ է [միջոցներ ունեցող հաշիվ](/hy/cookbook/connect-to-taira.md)։ Տեղային ցանց օգտագործելու համար դրա Torii պորտի առջև տեղադրեք TLS պրոքսի։
+
+### Միացում {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
+
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
+
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
 let sdk = IrohaSDK(toriiClient: torii)
+```
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+`networkIdLiteral`-ը ցանցի գենեզիսի բլոկի հեշն է։ Այն սկսվում է `hash:`-ով։ `networkPrefix`-ը հասցեի նախածանցն է՝ 369 Taira-ում և 753 լռելյայն։ `Keypair.generate()`-ը ստեղծում է նոր Ed25519 բանալի։
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
-    print("balances:", balances)
+### Ընթերցում {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## Փորձեք Taira Միայն կարդալ {#try-taira-read-only}
+`items`-ը հաջորդ էջի հարցումն ուղարկում է, երբ ցիկլը հասնում է դրան։ `page`-ը կարդում է մեկ էջ և վերադարձնում `items`, `nextCursor` և `total`։ Նույն կերպ են աշխատում `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(of:)` և `assetHolders(of:)` մեթոդները։
 
-Սկսեք պարզ HTTP հետաքննությամբ ՝ հաստատելու համար, որ սարքը կամ սիմուլատորը կարող է հասնել հանրային Taira վերջնական կետին.
+## Taira-ի փորձարկում միայն ընթերցմամբ {#try-taira-read-only}
+
+Սկսեք սովորական HTTP ստուգումից՝ համոզվելու համար, որ սարքը կամ սիմուլյատորը կարող է հասնել Taira-ի հանրային վերջնակետին՝
 
 ```swift
 import Foundation
@@ -83,95 +120,183 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-Օգտագործեք նույն `URLSession` ստուգումը `https://taira.sora.org/v1/assets/definitions?limit=5`-ի համար, երբ կառուցում եք UI եւ կրկին փորձեք վարքագիծը: Փոխիր `IrohaSDK`-ին, ուղարկեք օգնականներ միայն այն բանից հետո, երբ հավելվածը ապահով պահեստավորումներից ներբեռնում է ստորագրող նյութը եւ հաշիվն ֆինանսավորվում է Taira- ում:
+UI-ի և կրկնափորձերի վարքագիծը մշակելիս կիրառեք `URLSession`-ի նույն ստուգումը `https://taira.sora.org/v1/assets/definitions?limit=5`-ի համար։ `IrohaSDK`-ի ուղարկող օժանդակ մեթոդներին անցեք միայն այն բանից հետո, երբ հավելվածը ստորագրողի նյութերը բեռնում է անվտանգ պահոցից, և հաշիվը ֆինանսավորված է Taira-ում։
 
-Գործարքի ստեղծման եւ ներկայացնելու համար օգտագործեք `IrohaSDK` օգնականները: Նրանք կոչում են բրիջային աջակցությամբ գործարքների ներկառուցված կոդավորիչը.
+## Ուղարկում և հաստատում {#submit-and-confirm}
+
+Գործարք կառուցելու և ուղարկելու համար օգտագործեք `IrohaSDK`-ի օժանդակ մեթոդները։ Դրանք կանչում են գործարքների կոդավորիչը, որը հիմնված է նատիվ կամրջի վրա՝
 
 ```swift
-let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.content.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+Սևագրի միջնորդավճարի կարգավորումը նշում է, որ վճարում է ստորագրող հաշիվը։ `quotedPayload`-ը կառուցում է գործարքը, Torii-ից ստանում դրա ճշգրիտ միջնորդավճարը և գործարքը նորից կառուցում վերադարձված սահմանաչափերով։ Այնուհետև դուք ստորագրում և ուղարկում եք այդ բովանդակությունը։ Ցանցը երբեք ստորագրված սահմանաչափերից ավելին չի գանձում։ Այս օժանդակ մեթոդին անհրաժեշտ է Ed25519 բանալի։
+
+`submitAndWait`-ը վերադառնում է, երբ գործարքը դառնում է `Applied`։
+
+Եթե արդեն գիտեք ապահով առավելագույն միջնորդավճարը, նշեք այն հարցման մեջ որպես գանձման սահմանաչափ և օգտագործեք ավելի կարճ ձևը։ Դրա համար ստորագրված հարցում պետք չէ՝
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`-ը, `MintRequest`-ը և `BurnRequest`-ը ստորագրումից առաջ ստուգում են հաշիվների կանոնիկ ID-ները և ակտիվների սահմանումների՝ առանց նախածանցի կանոնիկ Base58 ID-ները։
+
+## Իրադարձությունների հոսքի ստացում {#stream-events}
+
+::: warning
+`streamEvents(filter:)`-ը ընդունում է ֆիլտր՝ ըստ `ToriiEventFields`-ի դաշտերի։ Հոսքերը փոխանցում են միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չեն ուղարկում։ Հոսքը բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest`, եւ `UnshieldRequest` վավերացնել կանոնական հաշվետվությունը IDs եւ կանոնիկ անփոխարինված Base58 ակտիվի սահմանումը IDs նախքան ստորագրումը:
+## Սխալների մշակում {#handle-errors}
 
-## Բնակչական վարձակալություն {#native-escrow}
+| Սխալ | Նշանակություն |
+| --- | --- |
+| `ToriiClientError.api` | Torii-ն մերժել է հարցումը։ Դրա արժեքը պարունակում է `code`, `message` և `details`։ |
+| `ToriiClientError.invalidQuery` | Հարցումն անվավեր է։ SDK-ն այն չի ուղարկել։ |
+| `ToriiClientError.dataModelMismatch`, `.transactionSchemaMismatch` | SDK-ն և հանգույցը տարբեր վերանայումներից են։ |
+| `PipelineStatusError.failure` | Գործարքն ավարտվել է `Rejected` կամ `Expired` կարգավիճակով։ |
+| `PipelineStatusError.timeout` | Արդյունքն անհայտ է։ Ստուգեք հեշը. նոր գործարք մի ուղարկեք։ |
 
-Swift կառուցում է շուկայական եւ անանուն պահպանումի հրահանգներ որպես Norito JSON օգտակար բեռնվածքներ `NativeEscrowInstructionBuilders` կամ հավասար `IrohaSDK.build*Escrow*` օգնականների միջոցով: Դիտեք [ Ակտիվների ներկառուցված էսքրո](/hy/blockchain/escrow.md#swift-and-ios) օրինակները, անանուն ապացույցների դաշտերը եւ վեճերի լուծման թույլտվության տոքերը:
+## Ներկառուցված էսքրոու {#native-escrow}
 
-## ստորագրություն {#signing}
+Swift-ը առևտրային հարթակի էսքրոուի և ակտիվի արգելափակման չեղարկման հրահանգները կառուցում է որպես Norito JSON բովանդակություն՝ `NativeEscrowInstructionBuilders`-ի կամ համարժեք `IrohaSDK.build*Escrow*` օժանդակ մեթոդների միջոցով։ Այն չունի անանուն կամ պայմանական էսքրոու կառուցող մեթոդներ։ Օրինակների և վեճերը լուծողի թույլտվության թոքենի մասին տե՛ս [Ակտիվների ներկառուցված էսքրոու](/hy/blockchain/escrow.md#swift-and-ios)։
 
-`Keypair` է Ed25519 հարմարավետությունը API: Այլ ալգորիթմների համար կառուցեք `IrohaSDK` ՝ օգտագործելով `defaultSigningAlgorithm` եւ օգտագործեք `generateSigningKey()` կամ `signingKey(fromSeed:)`:
+## Ստորագրում {#signing}
+
+`Keypair`-ը Ed25519-ի հետ աշխատանքը հեշտացնող API է։ Այլ ալգորիթմների համար օգտագործեք `IrohaSDK`-ի `generateSigningKey()` կամ `signingKey(fromSeed:)` մեթոդները։ Դրանք ստեղծում են ML-DSA-65 բանալի, եթե `IrohaSDK`-ն կառուցելիս այլ `defaultSigningAlgorithm` չեք փոխանցում՝
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-Գլխավոր էջ `SigningAlgorithm` enum- ը ներկայումս ներառում է Ed25519 secp256k1, BLS նորմալ եւ փոքր տարբերակներ, ML-DSA, GOST R 34.10-2012 պարամետրերի հավաքածուներ, եւ SM2. Տեղական կամուրջի աջակցությունը պահանջվում է Ed25519 հարմարավետ ճանապարհից դուրս:
+Բանալին փոխանցեք `sdk.buildSignedTransfer(transfer:signingKey:)`-ին, ապա ուղարկեք վերադարձված ծրարը։
 
-## Կապակցեք {#connect}
+`SigningAlgorithm` enum-ը ներառում է Ed25519-ը, secp256k1-ը, BLS-ի սովորական և փոքր տարբերակները, ML-DSA-65-ը, ML-DSA-87-ը, GOST R 34.10-2012-ի պարամետրերի հավաքածուները, SM2-ը և Aigis-sig2-ը՝ SM3-ով։ Ed25519-ի հեշտացված ուղուց դուրս պահանջվում է նատիվ կամրջի աջակցություն։
 
-Connect հաճախորդը իրականացվում է Swift աղբյուրում, կրիպտո եւ շրջանակային կոդեկներով, որոնք աջակցված են `NoritoBridge`:
+## Connect {#connect-1}
+
+Connect կլիենտն իրականացված է Swift-ի սկզբնական կոդով, իսկ կրիպտոգրաֆիան և կադրերի կոդեկներն ապահովում է `NoritoBridge`-ը՝
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
+let connect = ConnectClient(request: request)
+let session = try ConnectSession(
+    networkID: networkId,
+    appKeyPair: appKeys,
+    nonce: nonce,
+    relayToken: created.tokenRelay,
+    client: connect
+)
+await connect.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
-let keyPair = try ConnectCrypto.generateKeyPair()
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` կառավարում է բաց եւ փակ վերահսկողությունները, կոդավորված փաթեթների ընթերցումները, ուղղության բանալիները, հոսքի վերահսկողությունը, իրադարձությունների հոսքերը, մնացորդների հոսքերը եւ ախտորոշիչ ամսագրերը:
+Հավելվածի բանալիները հենց այս աշխատաշրջանի համար ստեղծված նոր ML-KEM-768 բանալիներ են, ոչ թե հաշվի բանալիներ։
 
-## Ներկայիս ծավալը {#current-coverage}
+`ConnectSession`-ը մշակում է բացման և փակման կառավարումը, գաղտնագրված ծրարների ընթերցումը, ուղղությունների բանալիները, հոսքի կառավարումը, իրադարձությունների հոսքերը, մնացորդների հոսքերը և ախտորոշման գրանցամատյանները։
 
-Swift աղբյուրը ներկայումս ներառում է:
+## Ներկայիս ընդգրկումը {#current-coverage}
 
-- `ToriiClient` HTTP օգնականներ հաշիվների, ակտիվների, կեղծանունների, Explorer էջերի, RWA, պայմանագրերի, multisig-ի, կառավարման, բաժանորդագրությունների, տվյալների մատչելիության, գաղտնի ակտիվների, բջիջների/շարժային ժամանակի կարգավիճակի, առողջության, չափանիշների եւ SSE հոսքերի համար:
-- `IrohaSDK` գործարքների կառուցողներ եւ փոխանցման, մինետի, այրման, վահանակի, առանց վահանակների, ZK փոխանցման համար ներկայացվող/ընտրման օգնականներ, ZK ակտիվների գրանցում, մետադատա, նույնականացման պահանջներ, բազմակի գրանցում եւ կառավարման հրահանգներ
-- `PendingTransactionQueue` եւ `FilePendingTransactionQueue` միջոցով սպասվող փոխարժեքների հերթի աջակցությունը
-- հաշիվի հասցեն եւ I105 օգնականները, որոնք անցնում են `AccountAddress` եւ `AccountId`:
-- Ed25519, secp256k1, ML-DSA, BLS, GOST եւ SM2 ստորագրող մակերեւույթներ, որտեղ անհրաժեշտ է տեղական կամուրջի աջակցություն
-- տեղական հանձնարարականներ շուկայի համար եւ անանուն հանձնարարում
-- Կապակցեք WebSocket, շրջանակ, կրիպտո, նստաշրջան, հերթ, կրկնօրինակում եւ ախտորոշման օգնականներ
-- Kagemusha պատրաստությունը, տիպված լրացում եւ վերադարձ, շահագործման կարգավիճակ, ծանոթագրություն, հանգույցների փաթեթ, ստացուցք եւ QR հոսքի մոդելներ
-- SoraFS, տվյալների մատչելիության եւ ապացույցների հավելման օգնականներ
+Swift-ի սկզբնական կոդը ներկայումս ներառում է՝
 
-## API Օրինակներ {#api-examples}
+- `ToriiClient`-ի HTTP օժանդակ մեթոդներ հաշիվների, ակտիվների, այլանունների, էքսփլորերի էջերի, RWA-ի, պայմանագրերի, բազմաստորագրության, կառավարման, բաժանորդագրությունների, տվյալների հասանելիության, կոնֆիդենցիալ ակտիվների, հանգույցի և կատարման միջավայրի կարգավիճակի, վիճակի ստուգումների, մետրիկաների և SSE հոսքերի համար
+- `IrohaSDK`-ի՝ գործարքներ կառուցող մեթոդներ, ինչպես նաև ուղարկման և կարգավիճակի հարցման օժանդակ մեթոդներ փոխանցման, թողարկման, ոչնչացման, ZK ակտիվի գրանցման, մետատվյալների, նույնացուցիչների հավակնությունների, բազմաստորագրային հաշվի գրանցման, պայմանագրի տեղակայման և կառավարման քվեաթերթիկների համար
+- սպասող գործարքների հերթի աջակցություն `PendingTransactionQueue`-ի և `FilePendingTransactionQueue`-ի միջոցով
+- հաշիվների հասցեների և I105-ի օժանդակ մեթոդներ `AccountAddress`-ի և `AccountId`-ի միջոցով
+- Ed25519-ի, secp256k1-ի, ML-DSA-ի, BLS-ի, GOST-ի և SM2-ի ստորագրման ինտերֆեյսներ, անհրաժեշտության դեպքում՝ նատիվ կամրջի աջակցությամբ
+- առևտրային հարթակի էսքրոուի և ակտիվի արգելափակման չեղարկման համար ներկառուցված էսքրոուի հրահանգների բովանդակություն կառուցող մեթոդներ
+- Connect-ի WebSocket-ի, կադրերի, կրիպտոգրաֆիայի, աշխատաշրջանների, հերթի, կրկին ուղարկման և ախտորոշման օժանդակ մեթոդներ
+- Kagemusha դրամապանակի V1 հաղորդագրություններ, ընդգրկում և բանալիների պահպանում iPhone-ում, ինչպես նաև դրանք փոխանցող QR, Nearby և NFC տրանսպորտներ
+- Kaigi զանգերի հրահանգներ և գաղտնի զանգերի ապացույցներ. տե՛ս [Kaigi-ի լիազորումը](/hy/guide/tutorials/kaigi.md)
+- SoraFS-ի, տվյալների հասանելիության և ապացույցների կցման օժանդակ մեթոդներ
 
-Օգտագործել `IrohaSwift/Sources/IrohaSwift` հանրային իրականացման համար եւ `IrohaSwift/Tests/IrohaSwiftTests` նույն աղբյուրի վերանայման փորձարկված օգտագործման օրինակների համար:
+## API-ի օրինակներ {#api-examples}
 
-## Աղբյուրի հղումներ {#source-references}
+Հանրային իրականացման համար օգտագործեք `IrohaSwift/Sources/IrohaSwift`-ը, իսկ սկզբնական կոդի նույն վերանայման փորձարկված օրինակների համար՝ `IrohaSwift/Tests/IrohaSwiftTests`-ը։
+
+## Հղումներ սկզբնական կոդին {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

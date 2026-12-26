@@ -1,28 +1,30 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Тамашалар {#stream-events}
+# Ваҡиғаларҙы ағым аша алыу {#stream-events}
 
 ## Һөҙөмтә {#outcome}
 
-Тере Taira pipeline ваҡиғаларын сервер ебәргән ваҡиғалар аша ҡулланыу (SSE), сикләнгән backkoff менән яңынан тоташтырыу, һәм алмаштырыу ағымы асылғандан һуң оҙайлы торошонда яңыртыу. Һуңғы нөктәлә ҡабатлау курсоры булмағанға күрә, ваҡиғаларҙы тулы тарих түгел, ә хәбәрҙәр итеп ҡарағыҙ.
+Taira эшкәртеү конвейеры ваҡиғаларын сервер ебәргән ваҡиғалар ағымы (SSE) аша реаль ваҡытта ҡабул итегеҙ. Яңынан тоташҡанда көтөү ваҡытын билдәле бер сиккә тиклем арттыра барығыҙ, ә яңы ағым асылғас, даими һаҡланған торошто яңыртығыҙ. Эшкәртеү конвейеры ваҡиғалары транзакциялар һәм блоктар менән нимә булғанын хәбәр итә. Мөрәжәғәт нөктәһендә ҡабат ебәреү курсоры юҡ, шуға күрә ваҡиғаларҙы хәбәр итеү сараһы итеп кенә ҡулланығыҙ, улар тулы тарихты сағылдырмай.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl` асыҡ smoke test өсөн.
-- Node.js 24 JavaScript ҡулланыусы өсөн.
-- Ҡул ҡуйыусы талап ителмәй. `https://taira.sora.org/v1/events/sse` - асыҡ, уҡырға ғына тапшырылған ағым; был рецепт бер ниндәй ҙә Minamoto йәки Taira яҙмаһын үтәй.
+- Асыҡ хеҙмәттең эшләү-эшләмәүен тиҙ генә тикшереү өсөн `curl`.
+- JavaScript телендәге ҡабул иткес өсөн Node.js 24.
+- Ҡул ҡуйыусы талап ителмәй. `https://taira.sora.org/v1/events/sse` — уҡыу өсөн генә тәғәйенләнгән асыҡ ағым. Был практик миҫалда Minamoto-ға ла, Taira-ға ла бер нәмә лә яҙылмай. Аноним яҙылыусы асыҡ мәғлүмәт киңлектәрендәге ваҡиғаларҙы күрә.
+
+Локаль селтәрҙәге ваҡиғаларҙы күҙәтеү өсөн `http://127.0.0.1:8080` адресын ҡулланығыҙ.
 
 ## Аҙымдар {#steps}
 
-### 1. SSE реакцияһын раҫлау {#_1-confirm-the-sse-response}
+### 1. SSE яуабын тикшереү {#_1-confirm-the-sse-response}
 
-Taira әлеге ваҡытта был маршрут тураһында һөйләшеүҙәр бары тик `Accept` башлыҡ өҫтөнлөклө ваҡиғалар ағымы һәм JSON fallback үҙ эсенә ала. curl буферын һүндерергә. 15 секундтан һуң бойороҡ тамамлана; тыныс ваҡытта йөрәк тибештәре менән генә һөйләшеүҙәр ҡабул ителә.
+Ваҡиғалар ағымын һорағыҙ, хата тураһындағы яуаптар өсөн запас вариант итеп JSON күрһәтегеҙ. curl-да буферлауҙы һүндерегеҙ. Команда 15 секундтан һуң эшен тамамлай. Ваҡиғалар булмаған арала бәйләнештең өҙөлмәгәнен белдергән аңлатмалар ғына килеүе ғәҙәти хәл.
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-ебәрмәгеҙ `Last-Event-ID`. Torii Ул - SSE Endpoint - тере көйәрмән-аут ағымы, реплей журналы түгел, һәм реплей буйынса һорауҙарҙы кире ҡаға.
+`Last-Event-ID` ебәрмәгеҙ. Torii-ҙың SSE мөрәжәғәт нөктәһе ваҡиғаларҙы реаль ваҡытта бер юлы күп ҡабул иткескә тарата. Ул ваҡиғаларҙы ҡабат ебәреү өсөн журнал алып бармай һәм ҡабат ебәреү һорауҙарын кире ҡаға.
 
-### 2. фильтрланған JavaScript ҡулланыусыны өҫтәгеҙ. {#_2-add-a-filtered-javascript-consumer}
+Һәр `data` юлы — бер JSON объекты. `category` ҡиммәте `Pipeline`, `Data` йәки `Other` була, ә `event` ваҡиғаның төрөн күрһәтә:
 
-Түбәндәгеләрҙе һаҡлағыҙ `stream-taira.mjs`. Ул туранан-тура Fetch ҡуллана, шуға күрә үтенесе ебәрергә мөмкин Taira аралаштырыу талап ителә `Accept` баштан. ағым `FilterExpr` раҫланған транзакция ваҡиғаларын һайлай, һәм анализлаусы ҡулланыу SSE Ҡабатлау курсоры булмаған кадрҙар.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+Аҙыраҡ ваҡиға алыу өсөн `filter` өҫтәгеҙ. Унда [коллекцияларҙы уҡыу һорауҙарындағы](./query-ledger-state.md) кеүек үк текст яҙыу ҡағиҙәләре ҡулланыла:
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| Фильтр ҡыры | Ҡиммәттәр |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | Бер транзакция, блок, һыҙат йәки мәғлүмәт киңлеге |
+| `block_height` | Блок номеры |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | Иҫбатлауҙы тикшереү ваҡиғалары |
+
+`=` һәм `in [...]` операторҙарын `and` һәм `or` ярҙамында берләштереп ҡулланығыҙ. Башҡа теләһә ниндәй ҡыр йәки оператор `invalid_filter` хатаһына килтерә.
+
+### 2. JavaScript телендә фильтрлы ҡабул итеүсене өҫтәү {#_2-add-a-filtered-javascript-consumer}
+
+Түбәндәге кодты `stream-taira.mjs` исеме менән һаҡлағыҙ. Ул Fetch-ты туранан-тура ҡуллана, шуға күрә тышҡы бәйлелектәре юҡ. Фильтр хупланған транзакцияларҙың ваҡиғаларын һайлай, ә анализатор SSE кадрҙарын ҡабат ебәреү курсорыһыҙ эшкәртә.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Taira буйынса бер генә транзакция ла `Approved`ҡа етмәйенсә, уны алып барығыҙ:
+Программаны эшләтеп ебәрегеҙ һәм Taira-ла кәм тигәндә бер транзакция `Approved` статусын алғансы туҡтатмағыҙ:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE Йөрәк тибеш комментарийҙары буш бәйләнештәрҙе тере килеш һаҡлай, әммә иҫәп яҙмаһын тәртипкә һала алмай. Блок бейеклектәрен, транзакция хештарын һәм иҫәп-хисап ҡағыҙҙары һорауҙарын тәртип йәки тулылыҡ мәсьәләләрен ҡулланыу.
+Бәйләнештең өҙөлмәгәнен белдергән SSE аңлатмалары мәғлүмәт тапшырылмаған арала тоташыуҙы һаҡлай, әммә реестрҙағы тәртипте билдәләмәй. Эҙмә-эҙлелек йәки тулылыҡ мөһим булғанда блок бейеклектәрен, транзакция хештарын һәм реестрҙы уҡыу һорауҙарын ҡулланығыҙ.
 
-Һуңғы 25 Explorer һорауы тик асыҡ диагностика. етештереү ҡулланыусыһы алмаштырырға йәки киңәйтергә тейеш `reconcile()` уның оҙайлы ҡушымта ресурстары өсөн һорауҙар һәм бойомға ашырыу сикләнгән үҙ контроль пункты өсөн етерлек ҙур. сикләнгән мгновеньшот ғына иҫбат итә алмай, бер ниндәй ҙә ваҡиғалар юғалтылған.
+Күҙәткестән һуңғы 25 транзакцияны һорау асыҡ мәғлүмәттәр буйынса диагностика өсөн генә тәғәйенләнгән. Эш мөхитендә ҡабул иткестең `reconcile()` функцияһын алмаштырырға йәки тулыландырырға кәрәк. Ул ҡушымтаның даими һаҡланған ресурстарын һорарға, ә тергеҙеү өсөн һайланған арауыҡ контроль нөктәгә тиклемге мәғлүмәттәрҙе үҙ эсенә алырлыҡ булырға тейеш. Күләме сикләнгән торош күсермәһенән генә бер ваҡиғаның да төшөп ҡалмағанын иҫбатлап булмай.
 
-pinned commit-та `ToriiClient.streamEvents()` тик `Accept: text/event-stream` ебәрә; live Taira был тарыраҡ header-ҙы `406` менән кире ҡаға. SDK һәм public endpoint бер үк media type-тар тураһында килешкәнсе өҫтәге raw Fetch формаһын ҡулланығыҙ.
+### 3. Клиент китапханаһын йәки CLI ҡулланыу {#_3-use-a-client-library-or-the-cli}
+
+JavaScript SDK кадрҙарҙы һеҙҙең урынға анализлай. `stream_error` хатаһын эшкәртеү һәм яңынан тоташыу һаман да һеҙҙең кодҡа йөкмәтелә:
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI теләһә ниндәй клиент конфигурацияһы менән шул уҡ ваҡиғаларҙы күҙәтә:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+Ул һәр ваҡиғаны Norito кодировкаһындағы мәғлүмәтте үҙ эсенә алған Base64 тексы рәүешендә сығара, шуға күрә Norito-ны декодлаған ҡоралдар өсөн уңайлы. Ваҡиғаларҙы JSON форматында уҡырға теләһәгеҙ, SSE маршрутын ҡулланығыҙ.
 
 ## Тикшереү {#verify}
 
-Бер терминалда JavaScript ҡулланыусы эшләй, икенсеһендә - асыҡ транзакция снапшотын уҡый:
+Бер терминалда JavaScript телендәге ҡабул иткесте эшләтеп ебәрегеҙ. Икенсеһендә транзакциялар торошоноң асыҡ күсермәһен уҡығыҙ:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-Һәр транзакция ваҡиғаһы өсөн һеҙ ҡыҙыҡһынды, уның хэшиғы эҙләү йәки шунда уҡ һорау. сикләнгән битендә иҫке транзакциялар ситтә ҡалдырырға мөмкин. Һуңынан туҡтай һәм ҡулланыусыны ҡайтанан ҡуҙғатыу: ул ID ваҡиғаһы менән тәьмин ителмәйенсә яңынан тоташтырырға тейеш, ә алмашлыҡ ағым асылғандан һуң яңы диагностика баҫтырырға тейеш.
+Һеҙҙе ҡыҙыҡһындырған һәр ваҡиға өсөн тейешле транзакцияның хешын торош күсермәһенән табығыҙ йәки транзакцияны туранан-тура һорағыҙ. Күләме сикләнгән биткә иҫкерәк транзакциялар инмәүе мөмкин. Шунан ҡабул иткесте туҡтатығыҙ һәм яңынан эшләтеп ебәрегеҙ. Ул ваҡиғаның ID-һын күрһәтмәйенсә яңынан тоташырға һәм элеккеһе урынына яңы ағым асылғас, диагностика һөҙөмтәләрен яңынан сығарырға тейеш.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Йөрәк тибеш комментарийҙары менән бәйләнеш, әммә бер ниндәй ҙә мәғлүмәт ваҡиғалары сәләмәт; һайлап алынған үткәргес ҡаҙанышы ябай ғына тын булыуы мөмкин.
-- `406 Not Acceptable` тура эфирҙа Taira ғәҙәттә тик иғлан ителгән заявканы аңлата `text/event-stream`. Ебәрегеҙ `text/event-stream, application/json` юғарыла күрһәтелгән кеүек үк.
-- `stream_error` ваҡиғаһы серверҙың артта ҡалыуын йәки башҡа терминал ағым торошон асыҡлауын күрһәтә. Torii был ваҡиғаны бер тапҡыр ебәрә һәм ағымды яба; ҡабаттан тоташтырыу алдынан көйләгеҙ.
-- Прокси буферлы банка SSE хатта Torii юҡ. Проксиҙа яуапты буферлауҙы һәм ҡыҫырыҡлауҙы һүндерегеҙ һәм `curl -N` диагностикала.
-- Бер ҡасан да бәйләнеште өҙөү бушлығын тултырырға тейеш түгел, тип фаразлап, киләһе ваҡиға үткәндән һуң килә. һуңғы нөктәлә ҡабатлау курсоры юҡ; уның урынына ағымдағы иҫәп яҙмаһын һорағыҙ.
+- Бәйләнештең өҙөлмәгәнен белдергән аңлатмалар килеп торһа, мәғлүмәтле ваҡиғалар булмаһа ла, тоташыу төҙөк. Эшкәртеү конвейерында һайланған статусҡа бәйле ваҡиғалар әлегә булмауы мөмкин.
+- `400` яуабы менән `invalid_filter` килһә, фильтрҙа ваҡиғалар ағымы хупламаған ҡыр, ҡиммәт йәки оператор күрһәтелгән.
+- `400` яуабы менән `stream_resume_unsupported` килһә, клиент `Last-Event-ID` ебәргән. Браузерҙың `EventSource` класы быны сервер ваҡиғаларҙың ID ҡиммәттәрен ебәргәндә генә эшләй. Torii уларҙы ебәрмәй.
+- `stream_error` ваҡиғаһы серверҙың артта ҡалыуҙы йәки ағымды туҡтатырға мәжбүр иткән башҡа хәлде асыҡлауын аңлата. Torii был ваҡиғаны бер тапҡыр ебәрә лә ағымды яба. Яңынан тоташыр алдынан мәғлүмәттәрҙе сағыштырып тикшерегеҙ.
+- Torii буферламаған осраҡта ла прокси SSE ағымын буферлай ала. Проксиҙа яуаптарҙы буферлауҙы һәм ҡыҫыуҙы һүндерегеҙ, ә диагностика өсөн `curl -N` ҡулланыуҙы дауам итегеҙ.
+- Бәйләнеш өҙөлгәндән һуң килгән тәүге ваҡиға алдағыһының туранан-тура дауамы тип бер ҡасан да фараз итмәгеҙ. Мөрәжәғәт нөктәһендә ҡабат ебәреү курсоры юҡ, шуға күрә реестрҙың ағымдағы торошон һорағыҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [JavaScript ҡағыҙланған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs) буйынса трансляция рецепты
-- [SSE интеграция һынауҙары ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr финированный commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs) буйынса аналитик
-- [Torii ваҡиғалар маршруты ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
-- [ваҡиғалар](/ba/blockchain/events.md)
-- [Torii сикләү пункттары](/ba/reference/torii-endpoints.md)
-- [Һорауҙар яҙмаһының торошо](./query-ledger-state.md)
+- [Беркетелгән коммитта JavaScript телендә ағым менән эшләүҙең практик миҫалы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [Беркетелгән коммитта SSE өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [Беркетелгән коммиттағы Torii фильтрҙары анализаторы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [Беркетелгән коммиттағы ағым аша тапшырыу спецификацияһы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [Беркетелгән коммитта Torii ваҡиғаларын маршрутлаштырыу](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
+- [Ваҡиғалар](/ba/blockchain/events.md)
+- [Torii мөрәжәғәт нөктәләре](/ba/reference/torii-endpoints.md)
+- [Реестр торошон уҡыу](./query-ledger-state.md)

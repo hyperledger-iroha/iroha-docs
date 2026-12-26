@@ -1,76 +1,76 @@
 ---
 translation_locale: fr
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: f766c604b0220fc03cacd7c0b9cbb5f94f415c5ec61eba89de7a5e310a1dfe79
+translation_source_hash: d4682d56cad5e64cf5c3e602238a9e564b1a702c3351f548eb0d07239cce99dc
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Construire sur SORA 3 : Taira et Minamoto {#build-on-sora-3-taira-and-minamoto}
+# Développer sur SORA 3 : Taira et Minamoto {#build-on-sora-3-taira-and-minamoto}
 
-SORA 3 est la voie de déploiement public côté application construite sur Iroha 3 et SORA Nexus. Construisez et répétez d'abord sur Taira, puis déplacez la même configuration client vers Minamoto uniquement lorsque vous disposez de clés mainnet distinctes, de vrais XOR pour les frais et de l'approbation de production.
+SORA 3 est l’environnement de déploiement public destiné aux applications, bâti sur Iroha 3 et SORA Nexus. Développez et répétez d’abord sur Taira, puis portez le même modèle de client sur Minamoto seulement lorsque vous disposez de clés distinctes pour le réseau principal, de XOR réels pour les frais et d’une approbation de mise en production.
 
-Ce tutoriel montre comment configurer un client Iroha pour les trois réseaux publics SORA :
+Ce tutoriel montre comment configurer un client Iroha pour les réseaux publics SORA 3 :
 
-- Taira réseau de test à `https://taira.sora.org`
-- Minamoto réseau principal à `https://minamoto.sora.org`
+- le réseau de test Taira à l’adresse `https://taira.sora.org`
+- le réseau principal Minamoto à l’adresse `https://minamoto.sora.org`
 
-Utilisez Taira pour les tests d'intégration, les canaris d'écriture financés par le testnet et les répétitions de déploiement. Utilisez Minamoto uniquement pour les activités mainnet prêtes pour la production. Les deux réseaux facturent des frais en XOR :
+Utilisez Taira pour les tests d’intégration, les écritures de test financées par le faucet et les répétitions de déploiement. Réservez Minamoto à une activité prête pour la production sur le réseau principal. Les deux réseaux facturent leurs frais en XOR :
 
-- Taira utilise le testnet XOR du service public de financement du testnet.
-- Minamoto utilise de vrais XOR. Il n'y a pas de service de financement testnet Minamoto.
+- Taira utilise des XOR de test fournis par le faucet public.
+- Minamoto utilise des XOR réels. Il n’existe pas de faucet Minamoto.
 
-## Chemin du constructeur {#builder-path}
+## Parcours du développeur {#builder-path}
 
-|Étape| Taira Testnet                                                | Minamoto Réseau principal                                   |
+| Étape | Réseau de test Taira | Réseau principal Minamoto |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-|Commencer à lire l'état du réseau|Requête `/status` sans clés|Requête `/status` sans clés|
-|Choisir un espace de données|Utilisez l’espace public `universal`, sauf si l’application exige une voie gouvernée|Réutilisez cet espace seulement après l’approbation du réseau principal|
-|Obtenir l'actif de frais|Utilisez le service public de financement du testnet Taira|Recevoir XOR d'un compte Minamoto financé ou d'un flux de trésorerie approuvé|
-|Test écrit|Utilisez un test financé par le testnet XOR|Ne pas utiliser d'outils de test ; écrit des dépenses réelles XOR|
-|Promouvoir|Gardez les nouvelles tentatives, la supervision et la gestion des signataires|Séparez les clés, les fonds et les contrôles de mise en production|
+| Commencer à lire l’état du réseau | Interroger `/status` sans clé | Interroger `/status` sans clé |
+| Choisir un espace de données | Utiliser l’espace public `universal`, sauf si votre application a besoin d’une voie soumise à la gouvernance | Utiliser le même espace de données, seulement après approbation pour le réseau principal |
+| Obtenir l’actif des frais | Utiliser le faucet public de Taira | Recevoir des XOR d’un compte Minamoto approvisionné ou d’un circuit de trésorerie approuvé |
+| Tester les écritures | Utiliser des XOR de test fournis par le faucet | Ne pas utiliser d’outils de test ; les écritures dépensent des XOR réels |
+| Passer en production | Conserver la logique de nouvelle tentative, la supervision et la gestion des signataires | Utiliser des clés, un approvisionnement et des contrôles de mise en production distincts |
 
-Le flux pratique est :
+En pratique, procédez ainsi :
 
-1. Construisez le client contre Taira et utilisez l'espace de données public `universal`.
-2. Ajoutez un signataire cryptographique et financez-le avec le service de financement du testnet Taira.
-3. Exercez la logique de votre application contre Taira jusqu'à ce que les échecs deviennent ennuyeux et observables.
-4. Créez un signataire cryptographique Minamoto séparé, financez-le avec de vrais XOR, et transférez seulement les mêmes opérations vérifiées vers le réseau principal.
+1. Construisez le client pour Taira et utilisez l’espace de données public `universal`.
+2. Ajoutez un signataire et approvisionnez-le avec le faucet de Taira.
+3. Éprouvez la logique de votre application sur Taira jusqu’à ce que les échecs soient sans surprise et observables.
+4. Créez un signataire Minamoto distinct, approvisionnez-le en XOR réels et ne portez sur le réseau principal que les opérations déjà éprouvées.
 
-## Continuer avec le livre de cuisine {#continue-with-the-cookbook}
+## Continuer avec les recettes {#continue-with-the-cookbook}
 
-Utilisez ce guide pour choisir un réseau, configurer un signataire cryptographique et financer les frais. Ensuite, continuez avec la recette qui correspond au comportement de l'application que vous souhaitez construire :
+Utilisez ce guide pour choisir un réseau, configurer un signataire et approvisionner les frais. Poursuivez ensuite avec la recette qui correspond au comportement d’application que vous voulez construire :
 
-|But|Recette|
+| Objectif | Recette |
 | --- | --- |
-|Vérifiez Taira et configurez un client| [Connectez-vous à Taira](/fr/cookbook/connect-to-taira.md) |
-|Envoyez une première écriture et vérifiez son résultat| [Soumettre et vérifier les transactions](/fr/cookbook/submit-and-verify-transactions.md) |
-|Enregistrer, émettre et déplacer de la valeur| [Actifs fongibles](/fr/cookbook/fungible-assets.md) |
-|Lire l'état de l'application filtré| [Interroger l'état du grand livre blockchain](/fr/cookbook/query-ledger-state.md) |
-|Réagir aux modifications engagées| [Événements de streaming](/fr/cookbook/stream-events.md) |
+| Vérifier Taira et configurer un client | [Se connecter à Taira](/fr/cookbook/connect-to-taira.md) |
+| Envoyer une première écriture et vérifier son résultat | [Soumettre et vérifier des transactions](/fr/cookbook/submit-and-verify-transactions.md) |
+| Enregistrer, émettre et déplacer de la valeur | [Actifs fongibles](/fr/cookbook/fungible-assets.md) |
+| Lire l’état filtré de l’application | [Interroger l’état du registre](/fr/cookbook/query-ledger-state.md) |
+| Réagir aux changements finalisés | [Suivre les événements en continu](/fr/cookbook/stream-events.md) |
 
-Le livre de cuisine maintient chaque flux de travail concentré et renvoie ici lorsqu'il a besoin de financement Taira ou de contexte réseau SORA Nexus.
+Chaque recette se concentre sur un seul parcours et renvoie à cette page lorsqu’elle a besoin d’un approvisionnement Taira ou du contexte du réseau SORA Nexus.
 
-## 1. Comprendre ce que vous êtes en train de mettre en place {#_1-understand-what-you-are-setting-up}
+## 1. Comprendre ce que vous configurez {#_1-understand-what-you-are-setting-up}
 
-Dans SORA Nexus, un espace de données fait partie de la voie d'exécution du réseau et du catalogue de routage. Un client ne crée pas un nouvel espace de données public simplement en changeant `client.toml`. La configuration du client fait deux choses :
+Dans SORA Nexus, un espace de données fait partie du catalogue des voies et du routage du réseau. Un client ne crée pas un nouvel espace de données public en modifiant simplement `client.toml`. La configuration du client fait deux choses :
 
-1. dirige le client vers le bon point de terminaison Torii API
-2. sélectionne le domaine et le contexte de routage de l’espace de données pour son compte canonique
+1. dirige le client vers le bon point de terminaison Torii
+2. fixe l’ID de réseau et le compte signataire
 
-`AccountId` est toujours canonique et sans domaine. La valeur `[account].domain` dans `client.toml` fournit le contexte de routage et d'alias ; elle ne devient pas partie de l'identité du compte. Pour la plupart des applications, commencez avec l'espace de données public `universal`. Le contexte de domaine utilise la forme `domain.dataspace`, par exemple :
+Un ID de compte n’est lié ni à un domaine ni à un espace de données, et `client.toml` n’a de paramètre ni pour l’un ni pour l’autre. Vous choisissez l’espace de données dans les noms que vous utilisez. Pour la plupart des applications, commencez par l’espace de données public `universal`. Un nom de domaine a la forme `domain.dataspace`, par exemple :
 
 ```text
 wonderland.universal
 ```
 
-Si vous avez besoin d'un nouvel espace de données organisationnel, préparez un catalogue et une proposition de routage au lieu d'essayer de l'enregistrer depuis un compte client ordinaire. Voir [Provisionner un nouvel espace de données](#_8-provision-a-new-dataspace) ci-dessous.
+Si vous avez besoin d’un nouvel espace de données pour votre organisation, planifiez et appliquez une définition d’espace de données. Voir [Provisionner un nouvel espace de données](#_8-provision-a-new-dataspace) ci-dessous.
 
-## 2. Vérifiez le point de terminaison public Torii API {#_2-check-the-public-torii-endpoint}
+## 2. Vérifier le point de terminaison Torii public {#_2-check-the-public-torii-endpoint}
 
-Vérifiez que le point de terminaison cible API est actif avant de configurer un signataire cryptographique.
+Vérifiez que le point de terminaison cible est actif avant de configurer un signataire.
 
-Pour Taira :
+Pour Taira :
 
 ```bash
 curl -fsS https://taira.sora.org/status \
@@ -78,7 +78,7 @@ curl -fsS https://taira.sora.org/status \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
 
-Pour Minamoto :
+Pour Minamoto :
 
 ```bash
 curl -fsS https://minamoto.sora.org/status \
@@ -86,7 +86,7 @@ curl -fsS https://minamoto.sora.org/status \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
 
-Inspectez l’espace de données et la vue de la voie d’exécution exposées par le nœud :
+Examinez les espaces de données et les voies que le nœud expose :
 
 ```bash
 curl -fsS https://taira.sora.org/status \
@@ -96,49 +96,70 @@ curl -fsS https://taira.sora.org/status \
 
 Utilisez la même commande avec `https://minamoto.sora.org/status` pour le réseau principal.
 
-## Taira MCP pour les agents {#taira-mcp-for-agents}
+## MCP de Taira pour les agents {#taira-mcp-for-agents}
 
-Taira expose également un pont Torii-native du protocole de contexte de modèle (MCP) pour les environnements d'exécution de logiciels d'agent. Utilisez-le lorsqu'un agent a besoin de lectures en direct sur le testnet, de diagnostics scriptés ou de répétitions d'écriture soigneusement examinées sans construire d'abord un client Torii personnalisé.
+Taira expose aussi un pont Model Context Protocol (MCP) natif de Torii pour les environnements d’exécution d’agents. Utilisez-le lorsqu’un agent a besoin de lectures en direct du réseau de test, de diagnostics scriptés ou de répétitions d’écriture étroitement contrôlées, sans construire d’abord un client Torii sur mesure.
 
-|Cadre|Valeur|
+| Paramètre | Valeur |
 | --- | --- |
-| MCP API point de terminaison | `https://taira.sora.org/v1/mcp` |
-|Racine du réseau| `https://taira.sora.org` |
-|Usage prévu|Taira lectures sur le testnet et répétitions d'écriture financées par le testnet|
-|Production équivalente|Ne dirigez pas cette entrée vers Minamoto sauf si un point de terminaison et des contrôles de version MCP API du mainnet sont explicitement approuvés|
+| Point de terminaison MCP | `https://taira.sora.org/v1/mcp` |
+| Racine du réseau | `https://taira.sora.org` |
+| Usage prévu | Lectures du réseau de test Taira et répétitions d’écriture financées par le faucet |
+| Version du protocole | `2026-07-28`, sans état ; le point de terminaison n’accepte que `POST` |
+| Équivalent en production | Minamoto utilise `https://minamoto.sora.org/v1/mcp`. Gardez-le comme entrée distincte en lecture seule jusqu’à ce que vos contrôles de mise en production approuvent les écritures |
 
-Vérifiez les métadonnées du pont avant d'ajouter le matériel de signature :
+Vérifiez le pont avant d’ajouter des éléments de signature :
 
 ```bash
 curl -fsS https://taira.sora.org/v1/mcp \
-  -H 'Accept: application/json' \
-  | jq '{protocolVersion, server: .serverInfo.name, tools: .capabilities.tools.count}'
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'Content-Type: application/json' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: server/discover' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "server/discover",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "example-client",
+          "version": "1.0.0"
+        }
+      }
+    }
+  }' \
+  | jq '.result | {supportedVersions, capabilities}'
 ```
 
-Configurez le URL comme un serveur MCP local à l'utilisateur dans l'environnement d'exécution du logiciel agent. Ne validez pas la configuration MCP de l'agent, les jetons API, les en-têtes d'authentification transférés, `authority` ou les valeurs `private_key` dans ce dépôt de documentation ou dans un dépôt d'application.
+Un `404` signifie que le déploiement n’active pas MCP.
 
-Règles d'invite pour les agents qui fonctionnent bien avec Taira :
+Configurez l’URL comme serveur MCP local à l’utilisateur dans l’environnement d’exécution de l’agent. Ne versionnez pas dans ce dépôt de documentation ni dans un dépôt d’application la configuration MCP de l’agent, des jetons d’API, des en-têtes d’authentification transmis ou des valeurs `authority` ou `private_key`.
 
-- Découvrez les outils du serveur MCP avant de les appeler ; redécouvrez-les si le serveur rapporte `listChanged`.
-- Préférez les outils `iroha.*` sélectionnés aux outils `torii.*` bruts.
-- Commencer en lecture seule : inspecter le statut, les comptes, les actifs, les alias, les blocs, l'état de la gouvernance et le statut des transactions avant de proposer des écritures.
-- Exiger une instruction humaine explicite avant les modifications en direct sur le testnet. Pour les conteneurs de données de transaction pré-signées, utilisez `iroha.transactions.submit_and_wait` afin que l'agent attende le résultat au lieu de seulement soumettre.
-- Résumez les hachages cryptographiques de la transaction, le statut final et les erreurs de validation du serveur dans la réponse de l'agent.
+Règles de prompt d’agent qui fonctionnent bien avec Taira :
 
-### Flux de travail de développement avec des agents {#development-workflow-with-agents}
+- Demandez la liste des outils au serveur MCP avant de les appeler, et redemandez-la avant chaque nouveau parcours. Le serveur ne signale pas de lui-même les changements d’outils.
+- Préférez les outils sélectionnés `iroha.*` aux outils bruts `torii.*`.
+- Commencez en lecture seule : examinez le statut, les comptes, les actifs, les alias, les blocs, l’état de la gouvernance et le statut des transactions avant de proposer des écritures.
+- Exigez une instruction humaine explicite avant toute modification réelle du réseau de test. Pour les enveloppes de transaction déjà signées, utilisez `iroha.transactions.submit_and_wait` afin que l’agent attende le résultat au lieu de se contenter de soumettre.
+- Résumez dans la réponse de l’agent les hashs de transaction, le statut final et les erreurs de validation du serveur.
 
-Utilisez des agents comme assistants de développement pour les clients Iroha, les constructeurs de transactions, les scripts de diagnostic et les manuels de testnet. Maintenez le principe d'autorisation de l'agent limité : il peut inspecter le code, lire l'état Taira, proposer des changements et exécuter des tests locaux, mais il ne doit pas modifier un réseau en direct avant qu'un humain n'approuve l'opération exacte.
+### Développer avec des agents {#development-workflow-with-agents}
 
-Un flux de travail pratique est :
+Utilisez les agents comme aides au développement pour les clients Iroha, les constructeurs de transactions, les scripts de diagnostic et les procédures d’exploitation du réseau de test. Limitez étroitement les pouvoirs de l’agent : il peut examiner le code, lire l’état de Taira, proposer des changements et exécuter des tests locaux, mais il ne doit pas modifier un réseau réel tant qu’une personne n’a pas approuvé l’opération exacte.
 
-1. Demandez à l'agent d'inspecter les documents pertinents, le code SDK, la commande CLI ou le schéma de l'outil MCP avant qu'il n'écrive du code.
-2. Faites en sorte que l'agent écrive d'abord le chemin client le plus petit : vérification du statut, recherche de compte, résolution d'alias ou consultation du solde.
-3. Ajoutez le code de construction de transaction uniquement après que les appels en lecture seule fonctionnent avec Taira.
-4. Gardez les tests en direct sur le réseau sur option, par exemple derrière `TAIRA_LIVE=1`, afin qu'une exécution normale des tests unitaires ne dépense jamais de fonds de testnet ni ne dépende de la disponibilité du réseau.
-5. Exiger que l'agent communique la racine du réseau, la chaîne, le compte principal d'autorisation, le résumé des instructions, l'actif des frais et le changement d'état attendu avant de soumettre toute transaction.
-6. Examinez le code généré pour la gestion des secrets, le comportement de réessai, l'idempotence et la gestion des rejets avant de le promouvoir vers CI ou les workflows mainnet.
+Voici une procédure pratique :
 
-Les outils utiles en lecture seule MCP pour le développement comprennent les recherches d'actifs de compte, la résolution d'alias, la recherche de blocs, la recherche de transactions, les listes de transactions et les vérifications de l'état du pipeline de traitement. Utilisez-les pour acquérir de la confiance avant de soumettre toute charge utile signée.
+1. Demandez à l’agent d’examiner la documentation, le code du SDK, la commande CLI ou le schéma d’outil MCP concernés avant d’écrire du code.
+2. Faites d’abord écrire à l’agent le plus petit parcours client : vérification du statut, recherche d’un compte, résolution d’un alias ou lecture d’un solde.
+3. N’ajoutez le code de construction de transactions qu’une fois que les appels en lecture seule fonctionnent avec Taira.
+4. Gardez les tests sur réseau réel facultatifs, par exemple derrière `TAIRA_LIVE=1`, afin qu’une exécution normale des tests unitaires ne dépense jamais de fonds du réseau de test et ne dépende jamais de la disponibilité du réseau.
+5. Exigez que l’agent indique la racine du réseau, la chaîne, le compte autorité, le résumé des instructions, l’actif des frais et le changement d’état attendu avant de soumettre une transaction.
+6. Examinez dans le code généré le traitement des secrets, les nouvelles tentatives, l’idempotence et la gestion des rejets avant de l’intégrer à la CI ou aux parcours du réseau principal.
+
+Parmi les outils MCP en lecture seule utiles au développement figurent la recherche des actifs d’un compte, la résolution d’alias, la recherche de blocs, la recherche de transactions, les listes de transactions et la vérification du statut du pipeline. Utilisez-les pour gagner en confiance avant de soumettre une charge utile signée.
 
 ```text
 Use Taira MCP as a read-only inspector while developing this Iroha feature.
@@ -147,33 +168,33 @@ then update the client code. Do not submit transactions unless I explicitly
 say "submit this transaction".
 ```
 
-### Flux de transactions via les agents {#transaction-workflow-through-agents}
+### Effectuer des transactions avec des agents {#transaction-workflow-through-agents}
 
-Le pont MCP peut soumettre une transaction Iroha signée, mais il ne supprime pas les exigences normales de transaction. Une transaction nécessite toujours un principal d'autorisation correct, des permissions, le financement des frais, un ID de chaîne, des métadonnées et une signature.
+Le pont MCP peut soumettre une transaction Iroha signée, mais il ne supprime pas les exigences normales d’une transaction. Une transaction a toujours besoin d’une autorité correcte, des permissions, d’un choix de paiement des frais, de l’ID de réseau et d’une signature.
 
-Pour les transactions Iroha brutes, construisez et signez d’abord l’enveloppe de transaction avec un SDK ou la CLI. Ne donnez à l’agent que les octets canoniques de la transaction signée, encodés dans `body_base64`. L’agent peut soumettre l’enveloppe avec `iroha.transactions.submit_and_wait`, ou utiliser `iroha.transactions.submit` puis consulter son état avec `iroha.transactions.wait`.
+Pour les transactions Iroha brutes, construisez et signez d’abord l’enveloppe de transaction avec un SDK ou la CLI, puis ne donnez à l’agent que les octets canoniques de la transaction signée, encodés dans `body_base64`. L’agent peut soumettre l’enveloppe avec `iroha.transactions.submit_and_wait`, ou la soumettre avec `iroha.transactions.submit` et suivre son statut avec `iroha.transactions.wait`.
 
-Ne collez pas de clés privées dans l’invite d’un agent. Si un agent doit construire une transaction, orientez-le vers du code local qui charge les secrets depuis l’environnement d’exécution de l’utilisateur, le trousseau, un signataire matériel ou un fichier de configuration de testnet ignoré. L’agent ne doit jamais écrire les clés dans Markdown, les artefacts de test, les journaux ou les commits.
+Ne collez pas de clés privées dans un prompt d’agent. Si un agent doit construire une transaction, orientez-le vers du code local qui charge les secrets depuis l’environnement d’exécution de l’utilisateur, un trousseau de clés, un signataire matériel ou un fichier de configuration du réseau de test ignoré par Git. L’agent ne doit jamais écrire les clés dans du Markdown, des données de test, des journaux ou des commits.
 
-Avant de soumettre une transaction, faites en sorte que l'agent produise un court plan de transaction :
+Avant de soumettre une transaction, demandez à l’agent de produire un court plan de transaction :
 
-- `network` : racine du réseau de test Taira et ID de chaîne
-- `authority` : compte qui signe et paie les frais
-- `instructions` : enregistrement, émission, gravure, transfert, métadonnées, autorisation ou résumé d'appel de contrat
-- `fee asset` : actif qui sera facturé sur Taira
-- `preflight reads` : compte, solde des actifs, autorisations, alias ou vérifications de bloc déjà effectués
-- `expected result` : l'état qui devrait être visible après confirmation
-- `idempotency` : que se passe-t-il si la même demande est réessayée
+- `network` : racine et ID de réseau du réseau de test Taira
+- `authority` : le compte qui signe et paie les frais
+- `instructions` : le résumé des enregistrements, émissions, destructions, transferts, métadonnées, permissions ou appels de contrat
+- `fee asset` : l’actif qui sera débité sur Taira
+- `preflight reads` : les vérifications déjà faites sur le compte, le solde d’actif, les permissions, l’alias ou le bloc
+- `expected result` : l’état qui doit être visible après confirmation
+- `idempotency` : ce qui se passe si la même requête est relancée
 
-Après la soumission, faites attendre l'agent jusqu'à ce qu'un état terminal soit atteint, puis vérifiez le changement d'état avec une requête de lecture. Un rapport de finalisation utile inclut :
+Après la soumission, demandez à l’agent d’attendre un statut final, puis de vérifier le changement d’état par une requête de lecture. Un compte rendu utile comprend :
 
-- hachage cryptographique de transaction
-- statut du terminal tel que `Committed`, `Applied`, `Rejected` ou `Expired`
-- détails du bloc ou de l'explorateur lorsqu'ils sont disponibles
-- résultats de lecture de vérification
-- message de rejet et si l'échec semble dû aux permissions, aux frais, à la validation, à un état obsolète ou à la disponibilité du point de terminaison API
+- le hash de la transaction
+- le statut final : `Applied`, `Rejected` ou `Expired`
+- les détails du bloc ou de l’explorateur, s’ils sont disponibles
+- les résultats des lectures de vérification
+- le message de rejet, et si l’échec semble venir des permissions, des frais, de la validation, d’un état périmé ou de la disponibilité du point de terminaison
 
-Exemple de prompt protégé :
+Exemple de prompt avec garde-fous :
 
 ```text
 Prepare a Taira transaction plan, but do not submit yet. Use MCP reads to
@@ -183,7 +204,7 @@ expected post-state. Wait for my explicit "submit" message before calling
 iroha.transactions.submit_and_wait.
 ```
 
-Lorsque le conteneur de données signé est déjà préparé :
+Lorsque l’enveloppe signée est déjà prête :
 
 ```text
 Submit this pre-signed Taira transaction envelope with
@@ -193,13 +214,13 @@ state with read-only iroha.* tools and report the hash, status, and
 verification result.
 ```
 
-Traitez Taira MCP comme une surface de contrôle du testnet public. Les clés Taira, le testnet XOR, les comptes de service de financement du testnet et les signataires cryptographiques canari sont jetables et doivent rester séparés des clés Minamoto et des workflows de publication en production.
+Considérez le MCP de Taira comme une surface de contrôle d’un réseau de test public. Les clés Taira, les XOR de test, les comptes du faucet et les signataires de test sont jetables et doivent rester séparés des clés Minamoto et des procédures de mise en production.
 
-## Exemples de jouets que vous pouvez essayer maintenant {#toy-examples-you-can-try-now}
+## Petits exemples à essayer tout de suite {#toy-examples-you-can-try-now}
 
-Ces exemples sont en lecture seule sauf indication contraire. Ils fonctionnent avant que vous ne génériez des clés et sont sûrs à exécuter sur les réseaux publics.
+Sauf indication contraire, ces exemples sont en lecture seule. Ils fonctionnent avant que vous ne génériez des clés et peuvent être exécutés sans risque sur les deux réseaux publics.
 
-Comparer la santé du testnet Taira et du mainnet Minamoto :
+Comparez l’état de santé du réseau de test Taira et du réseau principal Minamoto :
 
 ```bash
 for network in taira minamoto; do
@@ -211,7 +232,7 @@ for network in taira minamoto; do
 done
 ```
 
-Listez les voies d'exécution de l'espace de données public exposées par Taira :
+Listez les voies des espaces de données publics exposées par Taira :
 
 ```bash
 curl -fsS https://taira.sora.org/status \
@@ -221,7 +242,7 @@ curl -fsS https://taira.sora.org/status \
     | @tsv'
 ```
 
-Exécutez la même commande sur Minamoto lorsque vous avez besoin de la vue mainnet :
+Exécutez la même commande sur Minamoto lorsque vous avez besoin de la vue du réseau principal :
 
 ```bash
 curl -fsS https://minamoto.sora.org/status \
@@ -231,7 +252,7 @@ curl -fsS https://minamoto.sora.org/status \
     | @tsv'
 ```
 
-Construisez une petite sonde de statut Node.js pour un tableau de bord, un bot ou une vérification de déploiement :
+Construisez une petite sonde de statut Node.js pour un tableau de bord, un bot ou une vérification de déploiement :
 
 ```bash
 node --input-type=module <<'EOF'
@@ -256,358 +277,252 @@ for (const [name, root] of Object.entries(roots)) {
 EOF
 ```
 
-Le premier jouet côté écriture devrait être une réclamation de service de financement du testnet Taira. Il utilise le XOR du testnet et ne devrait jamais être dirigé vers Minamoto.
+Le premier essai d’écriture doit être une réclamation au faucet de Taira. Il utilise des XOR de test et ne doit jamais viser Minamoto.
 
-## 3. Créer une configuration client Taira {#_3-create-a-taira-client-config}
+## 3. Créer une configuration de client Taira {#_3-create-a-taira-client-config}
 
-Générez une paire de clés si vous n'en avez pas déjà une :
+Le moyen le plus rapide est un portefeuille Musubi. Il crée une clé, lit l’ID de réseau auprès de Taira et stocke une configuration client prête à l’emploi en dehors de votre projet :
+
+```bash
+musubi wallet create
+musubi wallet fund
+musubi wallet balance
+```
+
+Transmettez la configuration stockée au client `iroha` :
+
+```bash
+TAIRA_CONFIG="$(musubi --format json wallet show | jq -r '.data.config_path')"
+iroha --config "$TAIRA_CONFIG" ledger domain list --limit 5
+```
+
+Si vous préférez un fichier de configuration que vous gérez vous-même, générez une paire de clés :
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./taira-client-key
+cat ./taira-client-key/public.key
 ```
 
-Créer `taira.client.toml` :
+Créez `taira.client.toml` à côté du répertoire des clés :
 
 ```toml
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 torii_url = "https://taira.sora.org/"
 
 [account]
-domain = "wonderland.universal"
 profile = "taira"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./taira-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-Le `chain` de niveau supérieur est l'ID exact de la chaîne de transactions Taira. Le paramètre `[account].profile = "taira"` sélectionne indépendamment le discriminant de chaîne Taira I105. L'ID de chaîne ne sélectionne pas le profil de compte.
+| Paramètre | Signification |
+| --- | --- |
+| `chain` | l’ID de chaîne de Taira |
+| `network_id` | le hash du bloc de genèse de Taira ; chaque signature y est liée |
+| `[account].profile` | sélectionne le format d’adresse de Taira ; ni l’ID de chaîne ni le nom d’hôte ne le sélectionnent |
+| `public_key` | le contenu de `public.key` |
 
-Exécuter une vérification en lecture seule :
+Une réinitialisation de Taira change l’ID de réseau. Comparez votre valeur avec celle que le réseau indique et avec l’annonce de l’opérateur :
 
 ```bash
-iroha --config ./taira.client.toml --output-format text ops sumeragi status
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
 ```
 
-Exécutez les diagnostics publics Taira avant les tests d'écriture :
+Exécutez une vérification en lecture seule :
+
+```bash
+iroha --config ./taira.client.toml ledger domain list --limit 5
+```
+
+Exécutez les diagnostics publics de Taira avant les tests d’écriture :
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Financez le compte Taira via le service de financement du testnet avant d’effectuer des écritures payantes. Le flux direct du service de financement testnet se trouve dans [Obtenir le Testnet XOR sur Taira](#_4-get-testnet-xor-on-taira).
+Approvisionnez le compte Taira par le faucet avant d’envoyer des transactions. Voir [Obtenir des XOR de test sur Taira](#_4-get-testnet-xor-on-taira).
 
-Après que la demande de financement du testnet est acceptée et que le compte est financé, le canari Taira peut être utilisé pour un test d'écriture facultatif :
-
-```bash
-iroha --config ./taira.client.toml taira write-canary \
-  --public-root https://taira.sora.org \
-  --write-config ./taira.canary.client.toml \
-  --json
-```
-
-Le canari soumet un ping signé, attend la confirmation et écrit la configuration du signataire de l’environnement d’exécution lorsque `--write-config` est fourni. Taira est un testnet public. Ainsi, la saturation de la file peut faire échouer le ping signé même lorsque le service de financement du testnet fonctionne lui-même. Si `taira doctor` signale une file saturée ou que le canari renvoie `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`, attendez et réessayez avant de le considérer comme une erreur de configuration côté client.
-
-Pour les tests de fumée non supervisés, enveloppez le canari dans une boucle de réessai limitée :
+Une fois le compte approvisionné, envoyez une petite transaction de test :
 
 ```bash
-ok=false
-for attempt in 1 2 3 4 5; do
-  iroha --config ./taira.client.toml taira write-canary \
-    --public-root https://taira.sora.org \
-    --write-config ./taira.canary.client.toml \
-    --json && ok=true && break
-
-  sleep 60
-done
-
-test "$ok" = true
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-Arrêtez de réessayer si `iroha taira doctor` affiche des échecs critiques. La saturation de la file d'attente et les refus d'admission pour frais sont des conditions transitoires du testnet public ; les diagnostics DNS, TLS ou `status = "fail"` ne le sont pas.
+La commande obtient le devis des frais, signe, soumet et attend que la transaction soit appliquée. Taira est un réseau de test public partagé ; une file d’attente de transactions pleine peut donc retarder ou faire rejeter la vôtre. Si `taira doctor` signale une file d’attente saturée, patientez avant de considérer l’échec comme une erreur de configuration. Les diagnostics DNS, TLS et `status = "fail"` ne sont pas des problèmes de file d’attente.
 
-## Générer un identifiant de compte SORA Nexus {#generate-a-sora-nexus-account-id}
+## Générer un ID de compte SORA Nexus {#generate-a-sora-nexus-account-id}
 
-Un identifiant de compte SORA Nexus est une adresse canonique I105 dérivée de la clé publique du compte et du préfixe du réseau cible. Ce n'est pas la valeur `[account].domain` dans client TOML. La même clé publique se code en différents identifiants sur Taira et Minamoto, et les utilisateurs en production devraient générer une paire de clés séparée pour Minamoto.
+Un ID de compte SORA Nexus est une adresse I105 canonique. Il encode un engagement sur la clé publique du compte ainsi que le préfixe du réseau cible ; il ne révèle donc pas la clé. La même clé publique produit des ID différents sur Taira et sur Minamoto, et les utilisateurs de production doivent générer une paire de clés distincte pour Minamoto.
 
-Générez ou chargez la paire de clés Ed25519 qui contrôlera le compte :
+Générez ou chargez la paire de clés Ed25519 qui contrôlera le compte :
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./nexus-account-key
 ```
 
-Convertissez la clé publique en un identifiant de compte Taira :
+Convertissez la clé publique en ID de compte Taira :
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile taira <PUBLIC_KEY>
 ```
 
-Convertir une clé publique Minamoto avec le préfixe mainnet :
+Convertissez une clé publique Minamoto avec le préfixe du réseau principal :
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-Utilisez l'ID de compte résultant partout où une commande Nexus, API ou CLI demande un ID de compte canonique, par exemple le service de financement testnet Taira `account_id` requêtes de solde, champs de compte stricts ou liaisons d'alias. Gardez la clé privée correspondante dans la configuration de votre client et sélectionnez le même réseau public avec `[account].profile = "taira"` ou `[account].profile = "minamoto"`.
+Utilisez l’ID de compte obtenu partout où une API Nexus ou une commande CLI demande un ID de compte canonique, par exemple pour les requêtes de solde, les champs de compte stricts ou les liaisons d’alias. Conservez la clé privée correspondante dans la configuration de votre client, et sélectionnez le même réseau public avec `[account].profile = "taira"` ou `[account].profile = "minamoto"`.
 
-Générer l'identifiant ne crée pas à lui seul un compte financé sur la blockchain. Sur Taira, le service de financement du testnet peut créer et financer le compte pour les écritures sur le testnet. Sur Minamoto, utilisez un processus d'intégration ou de trésorerie approuvé sur le mainnet.
+Générer l’ID ne crée pas à lui seul un compte approvisionné sur la chaîne. Sur Taira, le faucet peut créer et approvisionner le compte pour des écritures sur le réseau de test. Sur Minamoto, utilisez un parcours approuvé d’intégration ou de trésorerie du réseau principal.
 
 ### Stockage et sauvegarde des clés {#key-storage-and-backup}
 
-L'identifiant du compte et la clé publique peuvent être partagés. La clé privée correspondante, la phrase secrète, la graine et le matériel de récupération doivent être considérés comme secrets.
+L’ID de compte et la clé publique peuvent être partagés. La clé privée correspondante, la phrase secrète, la graine et les éléments de récupération doivent rester secrets.
 
-Utilisez ces pratiques pour les comptes SORA Nexus :
+Appliquez ces pratiques aux comptes SORA Nexus :
 
-- Stockez les clés privées dans un gestionnaire de mots de passe chiffré, un magasin de clés sécurisé par matériel ou un service de signature dédié. Ne commettez pas les clés dans le contrôle de version et ne laissez pas les clés de production dans l'historique du shell, les journaux, les discussions, les tickets ou les sauvegardes non chiffrées.
-- Utilisez une phrase de passe unique à haute entropie pour chaque coffre ou signataire cryptographique de production. Stockez les phrases de passe dans un gestionnaire de mots de passe ou par un processus de garde partagée, pas dans le même fichier ou bundle de sauvegarde que la clé privée chiffrée.
-- Gardez les clés Taira et Minamoto séparées. Considérez les clés Taira comme du matériel testnet jetable et les clés Minamoto comme le principal d'autorisation des fonds de production.
-- Sauvegardez la clé privée, la clé publique, l'identifiant de compte, le profil de compte, ainsi que toutes les notes de récupération ou de garde de compte nécessaires pour restaurer le signataire cryptographique. Une clé privée sans le contexte du réseau est facile à mal utiliser lors de la récupération.
-- Conservez au moins une sauvegarde chiffrée hors ligne et une sauvegarde chiffrée géographiquement séparée pour les signataires cryptographiques de production. Testez la récupération avec une petite opération en lecture seule avant de compter sur la sauvegarde.
-- Faites pivoter ou remplacez un signataire cryptographique si la clé privée, la phrase de passe, le support de sauvegarde ou l'hôte de signature ont pu être exposés.
+- Stockez les clés privées dans un gestionnaire de mots de passe chiffré, un magasin de clés matériel ou un service de signature dédié. Ne versionnez pas de clés et ne laissez pas de clés de production dans l’historique du shell, les journaux, les messageries, les tickets ou des sauvegardes non chiffrées.
+- Utilisez une phrase secrète unique à forte entropie pour chaque coffre ou signataire de production. Stockez les phrases secrètes dans un gestionnaire de mots de passe ou selon un processus de garde partagée, pas dans le même fichier ni le même dossier de sauvegarde que la clé privée chiffrée.
+- Séparez les clés Taira et Minamoto. Considérez les clés Taira comme des éléments de test jetables et les clés Minamoto comme donnant autorité sur des fonds de production.
+- Sauvegardez la clé privée, la clé publique, l’ID de compte, le profil du compte et toutes les notes de récupération ou de garde nécessaires pour restaurer le signataire. Sans le contexte du réseau, une clé privée est facile à mal utiliser lors d’une récupération.
+- Conservez au moins une sauvegarde hors ligne chiffrée et une sauvegarde chiffrée dans un autre lieu géographique pour les signataires de production. Testez la récupération avec une petite opération en lecture seule avant de vous fier à la sauvegarde.
+- Renouvelez ou remplacez un signataire si la clé privée, la phrase secrète, le support de sauvegarde ou la machine de signature a pu être exposé.
 
-Pour plus de détails, voir [Stockage des clés cryptographiques](/fr/guide/security/storing-cryptographic-keys.md) et [Sécurité des mots de passe](/fr/guide/security/password-security.md).
+Pour plus de détails, voir [Stocker des clés cryptographiques](/fr/guide/security/storing-cryptographic-keys.md) et [Sécurité des mots de passe](/fr/guide/security/password-security.md).
 
-## 4. Obtenez Testnet XOR sur Taira {#_4-get-testnet-xor-on-taira}
+## 4. Obtenir des XOR de test sur Taira {#_4-get-testnet-xor-on-taira}
 
-Utilisez directement le service de financement du testnet public. Le déroulement est :
+Le faucet de Taira envoie des XOR de test à votre compte. Il crée le compte s’il n’existe pas et paie les frais de transaction.
 
-1. Générez ou chargez un signataire cryptographique et calculez son identifiant de compte canonique Taira.
-2. Récupérez l'énigme actuelle du service de financement du testnet.
-3. Résolvez le puzzle si `difficulty_bits` est supérieur à `0`.
-4. Soumettre la demande de service de financement du testnet.
-5. Attendez que le solde du compte ou de l'actif devienne visible avant d'envoyer des écritures payantes de frais.
-
-Convertir une clé publique en l'ID de compte Taira I105 attendu par le service de financement du testnet :
+Avec un portefeuille Musubi, une seule commande fait tout :
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+musubi wallet fund
+musubi wallet balance
 ```
 
-Va chercher le puzzle :
+Si la commande est interrompue, elle affiche le chemin du journal. Transmettez ce chemin à `musubi wallet fund --resume <JOURNAL>` pour suivre la même demande au lieu d’en faire une seconde.
+
+Pour approvisionner directement le compte défini dans `taira.client.toml` :
+
+1. Lisez la politique du faucet.
+2. Préparez et signez la réclamation. La CLI résout l’énigme de preuve de travail du faucet.
+3. Soumettez la réclamation et attendez le résultat.
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle \
+curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
   -H 'Accept: application/json' \
-  | jq .
+  | tee ./taira-faucet-policy.json \
+  | jq '{authority, authority_public_key, asset_definition_id, amount}'
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority ./taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key ./taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id ./taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount ./taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-Le service de financement du testnet est un service testnet public. Si le point de terminaison du puzzle ou de la réclamation API renvoie `502`, un délai d’attente ou une autre erreur au niveau de la passerelle, attendez et réessayez avant de changer vos clés ou la configuration de votre client.
+La politique indique qui émet les fonds et pour quel montant. Comparez l’émetteur avec celui que publie l’opérateur du réseau avant de préparer une réclamation. Un `404` signifie que le déploiement n’a pas de faucet.
 
-La réponse a cette forme :
-
-```json
-{
-  "algorithm": "scrypt-leading-zero-bits-v1",
-  "difficulty_bits": 8,
-  "anchor_height": 741,
-  "anchor_block_hash_hex": "05d2...",
-  "challenge_salt_hex": null,
-  "scrypt_log_n": 13,
-  "scrypt_r": 8,
-  "scrypt_p": 1,
-  "max_anchor_age_blocks": 6
-}
-```
-
-Lorsque `difficulty_bits` est `0`, soumettez uniquement l'ID du compte :
+Le répertoire du journal doit être nouveau. Il contient la réclamation signée, de sorte qu’une demande interrompue peut se poursuivre sans seconde réclamation :
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet \
-  -H 'Accept: application/json' \
-  -H 'content-type: application/json' \
-  -d '{"account_id":"<TAIRA_I105_ACCOUNT_ID>"}' \
-  | tee ./taira-faucet-response.json \
-  | jq .
+iroha --config ./taira.client.toml \
+  taira account faucet resume --journal ./taira-faucet-journal
 ```
 
-Lorsque `difficulty_bits` est supérieur à `0`, résolvez le puzzle et incluez la hauteur de l'ancre ainsi que la valeur du nonce cryptographique :
+Confirmez le solde avant d’envoyer des transactions :
 
 ```bash
-curl -fsS https://taira.sora.org/v1/accounts/faucet \
-  -H 'Accept: application/json' \
-  -H 'content-type: application/json' \
-  -d '{
-    "account_id": "<TAIRA_I105_ACCOUNT_ID>",
-    "pow_anchor_height": 741,
-    "pow_nonce_hex": "<NONCE_HEX>"
-  }' \
-  | tee ./taira-faucet-response.json \
-  | jq .
-```
-
-L'algorithme du puzzle est :
-
-1. Construisez le défi comme SHA-256 sur :
-   - les octets de `iroha:accounts:faucet:pow:v2`
-   - l'identifiant de compte UTF-8
-   - `anchor_height` en big-endian `u64`
-   - `anchor_block_hash_hex` décodé en octets
-   - `challenge_salt_hex` décodé en octets, lorsqu'il est présent
-2. Essayez les valeurs de nonce cryptographique `u64` encodées en tant que valeurs sur 8 octets en big-endian.
-3. Pour chaque valeur de nonce cryptographique, exécutez scrypt avec :
-   - mot de passe : la valeur de nonce cryptographique de 8 octets
-   - sel : le défi de 32 octets
-   - `N = 2^scrypt_log_n`
-   - `r = scrypt_r`
-   - `p = scrypt_p`
-   - longueur de sortie : 32 octets
-4. La valeur de nonce cryptographique gagnante est la première valeur de digest cryptographique avec au moins `difficulty_bits` bits zéro en tête.
-
-La réponse du distributeur contient l’actif financé et le hachage de la transaction mise en file d’attente :
-
-```json
-{
-  "account_id": "<TAIRA_I105_ACCOUNT_ID>",
-  "asset_definition_id": "<TAIRA_FEE_ASSET_DEFINITION_ID>",
-  "asset_id": "...",
-  "amount": "<FUNDED_AMOUNT>",
-  "tx_hash_hex": "...",
-  "status": "QUEUED"
-}
-```
-
-La réponse est actuellement renvoyée avec HTTP `202 Accepted`. Son `asset_definition_id` est l'actuel actif de frais Taira financé par le service de financement du testnet public ; Dérivez-le de la réponse au lieu de copier un ID d'exemple. Le service de financement du testnet a accepté la demande lorsqu'il renvoie `tx_hash_hex` et `status: "QUEUED"`.
-
-Ensuite, interrogez l'actif financé avant de soumettre vos propres transactions payantes :
-
-```bash
-TAIRA_FEE_ASSET_DEFINITION=$(
-  jq -er '.asset_definition_id' ./taira-faucet-response.json
-)
-
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET_DEFINITION" \
+  --definition-alias xor#universal \
   --account <TAIRA_I105_ACCOUNT_ID>
 ```
 
-Si la demande de financement du testnet a été acceptée mais que le compte ou l'actif n'est pas encore visible, la transaction est toujours en attente dans la file de traitement du testnet public. Attendez et réessayez la lecture avant d'envoyer des écritures.
+Le faucet est un service public. Si une requête renvoie `502` ou expire, patientez avant de changer vos clés ou votre configuration.
 
-Pour un contrôle direct API prêt à l'emploi, enregistrez ceci comme `taira_faucet_claim.py` et transmettez l'ID de compte Taira I105 :
+Le faucet ne fournit que des fonds du réseau de test Taira. N’utilisez pas de XOR de test, de comptes du faucet ni de signataires de test Taira dans des parcours Minamoto.
 
-```python
-#!/usr/bin/env python3
-import hashlib
-import json
-import sys
-import urllib.request
+## 5. Créer une configuration de client Minamoto {#_5-create-a-minamoto-client-config}
 
+Utilisez une paire de clés distincte pour Minamoto. Ne réutilisez pas de clés Taira sur le réseau principal.
 
-def has_leading_zero_bits(digest: bytes, bits: int) -> bool:
-    full, rem = divmod(bits, 8)
-    if digest[:full] != b"\0" * full:
-        return False
-    return rem == 0 or digest[full] >> (8 - rem) == 0
-
-
-root = "https://taira.sora.org"
-account_id = sys.argv[1]
-
-puzzle_request = urllib.request.Request(
-    f"{root}/v1/accounts/faucet/puzzle",
-    headers={"Accept": "application/json"},
-)
-
-with urllib.request.urlopen(puzzle_request) as res:
-    puzzle = json.load(res)
-
-claim = {"account_id": account_id}
-difficulty = int(puzzle["difficulty_bits"])
-
-if difficulty > 0:
-    challenge = hashlib.sha256()
-    challenge.update(b"iroha:accounts:faucet:pow:v2")
-    challenge.update(account_id.encode())
-    challenge.update(int(puzzle["anchor_height"]).to_bytes(8, "big"))
-    challenge.update(bytes.fromhex(puzzle["anchor_block_hash_hex"]))
-    if puzzle.get("challenge_salt_hex"):
-        challenge.update(bytes.fromhex(puzzle["challenge_salt_hex"]))
-
-    n = 1 << int(puzzle["scrypt_log_n"])
-    r = int(puzzle["scrypt_r"])
-    p = int(puzzle["scrypt_p"])
-    salt = challenge.digest()
-
-    for nonce in range(1_000_000):
-        nonce_bytes = nonce.to_bytes(8, "big")
-        digest = hashlib.scrypt(nonce_bytes, salt=salt, n=n, r=r, p=p, dklen=32)
-        if has_leading_zero_bits(digest, difficulty):
-            claim["pow_anchor_height"] = puzzle["anchor_height"]
-            claim["pow_nonce_hex"] = nonce_bytes.hex()
-            break
-    else:
-        raise SystemExit("faucet nonce not found")
-
-request = urllib.request.Request(
-    f"{root}/v1/accounts/faucet",
-    data=json.dumps(claim).encode(),
-    headers={"Accept": "application/json", "content-type": "application/json"},
-    method="POST",
-)
-
-with urllib.request.urlopen(request) as res:
-    print(json.dumps(json.load(res), indent=2))
-```
-
-Le distributeur fournit uniquement des fonds pour le réseau de test Taira. N’utilisez ni le XOR de test, ni les comptes du distributeur, ni les signataires canaris Taira dans les flux Minamoto.
-
-## 5. Créer une configuration client Minamoto {#_5-create-a-minamoto-client-config}
-
-Utilisez une paire de clés séparée pour Minamoto. Ne réutilisez pas les clés Taira pour le mainnet.
-
-Créer `minamoto.client.toml` :
+Créez `minamoto.client.toml` :
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000753"
+network_id = "<MINAMOTO_NETWORK_ID>"
 torii_url = "https://minamoto.sora.org/"
 
 [account]
-domain = "wonderland.universal"
 profile = "minamoto"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./minamoto-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-Le `chain` de niveau supérieur est l'ID de chaîne mainnet actuel Nexus. `[account].profile = "minamoto"` sélectionne le discriminant de chaîne Minamoto I105 ; le nom d'hôte API et l'ID de chaîne ne le sélectionnent pas implicitement.
+Le champ `chain` de premier niveau est l’ID de chaîne du réseau principal Nexus. `[account].profile = "minamoto"` sélectionne le discriminant de chaîne I105 de Minamoto ; ni le nom d’hôte du point de terminaison ni l’ID de chaîne ne le sélectionnent implicitement.
 
-Convertir une clé publique Minamoto en son identifiant de compte canonique I105 avec le préfixe du réseau principal :
+Obtenez l’ID de réseau auprès des opérateurs du réseau principal par un canal de confiance. Le point de terminaison l’indique aussi à `/v1/accounts/capabilities`, mais n’utilisez cette réponse que pour comparer : un point de terminaison ne peut pas prouver sa propre identité.
 
-```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
-```
-
-Exécutez uniquement des vérifications côté lecture jusqu'à ce que le compte soit approvisionné et financé via le processus d'intégration au mainnet ou le flux de gouvernance :
+Convertissez une clé publique Minamoto en son ID de compte I105 canonique avec le préfixe du réseau principal :
 
 ```bash
-iroha --config ./minamoto.client.toml --output-format text ops sumeragi status
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-Ne lancez pas le service de financement du testnet Taira ni l'assistant write-canary contre Minamoto.
+N’exécutez que des vérifications en lecture jusqu’à ce que le compte soit provisionné et approvisionné par le parcours d’intégration ou de gouvernance du réseau principal :
 
-## 6. Financer un compte Minamoto avec XOR {#_6-fund-a-minamoto-account-with-xor}
+```bash
+iroha --config ./minamoto.client.toml ledger domain list --limit 5
+```
 
-Les frais de Minamoto sont payés en XOR de production, et Minamoto ne dispose d’aucun service public de financement. Financez le compte configuré au moyen d’une procédure d’admission approuvée sur le réseau principal ou d’un transfert de trésorerie, ou recevez des XOR d’un compte Minamoto déjà financé.
+N’exécutez pas les commandes du faucet de Taira sur Minamoto.
 
-Vérifiez l'identifiant de compte canonique et le financement avec des vérifications en lecture seule avant de soumettre une écriture. Traitez Minamoto XOR comme des fonds de production : répétez d'abord la même opération sur Taira, conservez des clés de production séparées et ne supposez pas qu'une transaction sur le réseau principal puisse être réinitialisée.
+## 6. Approvisionner un compte Minamoto en XOR {#_6-fund-a-minamoto-account-with-xor}
 
-Le XOR de Taira ne peut pas payer les frais de Minamoto. Les soldes et demandes de fonds du réseau de test ne sont pas transférés vers Minamoto.
+Les frais de Minamoto se paient en XOR de production, et Minamoto n’a pas de faucet public. Approvisionnez le compte configuré par un parcours approuvé d’intégration ou un transfert de trésorerie sur le réseau principal, ou recevez des XOR d’un compte Minamoto déjà approvisionné.
 
-## 7. Travailler à l'intérieur d'un espace de données existant {#_7-work-inside-an-existing-dataspace}
+Vérifiez l’ID de compte canonique et l’approvisionnement par des lectures avant de soumettre une écriture. Considérez les XOR de Minamoto comme des fonds de production : répétez d’abord la même opération sur Taira, gardez des clés de production distinctes et ne supposez pas qu’une transaction du réseau principal peut être annulée par une réinitialisation.
 
-Utilisez des noms de domaine pleinement qualifiés pour les objets de registre blockchain qui se trouvent à l'intérieur d'un espace de données. Par exemple, un domaine de projet dans l'espace de données public devrait utiliser :
+Les XOR de Taira ne peuvent pas payer les frais de Minamoto. Les soldes du réseau de test et les réclamations au faucet ne sont pas transférés vers Minamoto.
+
+## 7. Travailler dans un espace de données existant {#_7-work-inside-an-existing-dataspace}
+
+Utilisez des noms de domaine complets pour les objets du registre qui se trouvent dans un espace de données. Par exemple, un domaine de projet dans l’espace de données public doit utiliser :
 
 ```text
 apps.universal
 ```
 
-Après que votre compte dispose des autorisations requises, créez une intention `AliasSetupPlanRequestV1` sans secret pour le domaine et utilisez le planificateur déclaratif :
+Un domaine est pris à bail. Un compte approvisionné peut acquérir un nom libre en payant le loyer d’un an et les frais de transaction. Le portefeuille Musubi établit le devis du loyer et enregistre le domaine en une seule étape :
+
+```bash
+musubi wallet namespace <YOUR_NAME>.universal
+```
+
+Ajoutez `--prepare` pour signer sans soumettre, puis transmettez à `--submit` le chemin du journal affiché.
+
+Pour examiner d’abord le plan sous forme de fichier, décrivez le domaine dans une intention JSON et utilisez le planificateur `iroha`. L’[API du registraire SNS](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md) décrit les champs de l’intention :
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -615,106 +530,90 @@ iroha --config ./taira.client.toml \
   --intent-file ./taira-apps-domain.intent.json \
   --plan-file ./taira-apps-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-apps-domain.plan.json
 ```
 
-Pour Minamoto, générez et approuvez une intention et un plan mainnet séparés. Les plans sont liés à leur chaîne, au principal d'autorisation, à l'ancre de l'état vivant et à la date limite, donc un plan Taira ne peut pas être promu ou rejoué :
+Appliquez le plan dans la minute, ou créez-le de nouveau. Un plan est lié à son réseau, à son autorité et à l’état du registre à partir duquel il a été établi ; un plan Taira ne fonctionne donc pas sur Minamoto. Générez et approuvez un plan distinct pour le réseau principal avec `minamoto.client.toml`.
 
-```bash
-iroha --config ./minamoto.client.toml \
-  app alias setup plan \
-  --intent-file ./minamoto-apps-domain.intent.json \
-  --plan-file ./minamoto-apps-domain.plan.json
-
-iroha --config ./minamoto.client.toml \
-  app alias setup apply --plan-file ./minamoto-apps-domain.plan.json
-```
-
-Les alias de compte utilisent le même suffixe d'espace de données :
+Les alias de compte utilisent le même suffixe d’espace de données :
 
 ```text
 alice@apps.universal
 alice@universal
 ```
 
-Les champs de compte stricts utilisent toujours des identifiants de compte canoniques I105. Considérez les alias comme des liaisons lisibles par l'homme qui se résolvent en identifiants de compte canoniques.
+Les champs de compte stricts utilisent toujours les ID de compte I105 canoniques. Considérez les alias comme des liaisons lisibles qui se résolvent en ID de compte canoniques.
 
 ## 8. Provisionner un nouvel espace de données {#_8-provision-a-new-dataspace}
 
-Un nouvel espace de données est un changement d'opérateur et de gouvernance. Le point de terminaison public Torii API peut acheminer le trafic vers les espaces de données configurés, mais il rejettera les alias d'espaces de données inconnus.
+Un nouvel espace de données modifie le réseau parent ; l’opérateur parent et le propriétaire de l’espace de données y participent donc tous les deux. Vous décrivez l’espace de données dans un petit fichier TOML, et les commandes `iroha dataspace` le planifient, l’appliquent et le vérifient. Les validateurs du réseau parent exécutent le nouvel espace de données.
 
-Avant de préparer un changement, capturez le catalogue en production actuel :
+Cette procédure n’est pas qualifiée pour les réseaux de production. Répétez-la sur un réseau de test.
 
-```bash
-curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
-```
+### Prérequis {#prerequisites}
 
-Pour un compte opérateur, vérifiez également la posture du manifeste technique de la voie d'exécution :
+| Qui | Besoins |
+| --- | --- |
+| Opérateur parent | quatre validateurs qui utilisent la preuve d’enjeu et exposent Torii en HTTPS, avec des justificatifs `Committee` enregistrés pour chaque validateur |
+| Opérateur parent | un fichier de profil de confiance qui identifie le réseau et ses validateurs, transmis par un canal auquel vous faites confiance |
+| Propriétaire de l’espace de données | un compte approvisionné qui détient `CanSetParameters`, permission exigée pour enregistrer un espace de données |
+| Propriétaire de l’espace de données | une clé d’opérateur que les validateurs acceptent pour les lectures authentifiées ; ce n’est pas la clé du propriétaire |
 
-```bash
-iroha --config ./operator.client.toml app nexus lane-report --summary
-```
+### Décrire l’espace de données {#describe-the-dataspace}
 
-Ne promouvez pas un nouvel alias sauf si l'identifiant de la voie d'exécution, l'identifiant de l'espace de données, l'ensemble de validateurs, la tolérance aux pannes, le manifeste technique, les règles de routage et le responsable opérationnel ont été examinés ensemble. Un compte utilisateur normal disposant des autorisations requises peut acquérir un domaine et son bail SNS à l'intérieur d'un espace de données existant via le planificateur d'alias ; il ne peut pas ajouter en toute sécurité un nouvel espace de données public.
-
-Pour un espace de données privé ou organisationnel, préparez un changement de catalogue avec :
-
-- un alias d'espace de données unique et numérique `id`
-- une entrée de voie d'exécution correspondante ou une affectation de voie d'exécution existante
-- l'espace de données `fault_tolerance`
-- règles de routage pour les instructions ou les portées de compte qui devraient y atterrir
-- un manifeste technique du Répertoire Spatial ou une preuve de déploiement équivalente, lorsque l'espace de données expose les capacités UAID
-- approbation de la gouvernance pour la politique de validateur, de conformité, de règlement et de suivi
-
-Un fragment de configuration révisable ressemble à ceci :
+Créez `dataspaces/payments.toml` :
 
 ```toml
-[[nexus.lane_catalog]]
-index = 5
-alias = "payments"
-description = "Payments lane"
-dataspace = "payments"
-visibility = "public"
-metadata = {}
-
-[[nexus.dataspace_catalog]]
-alias = "payments"
-id = 20
-description = "Payments dataspace"
-fault_tolerance = 1
-
-[[nexus.routing_policy.rules]]
-lane = 5
-dataspace = "payments"
-[nexus.routing_policy.rules.matcher]
-account_prefix = "payments."
-description = "Route payments domains to the payments dataspace"
+[dataspace]
+name = "payments"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/payments-owner.key"
+account_alias = "admin"
+max_fee = "25000"
 ```
 
-L'acceptation par l'opérateur devrait inclure ces étapes :
+`max_fee` limite tout ce que vous payez : les baux de noms et toutes les transactions. Le fichier de clé du propriétaire ne doit être lisible que par vous. Un espace de données est privé par défaut, et son nom est pris à bail pour un an.
 
-- `iroha3d --sora --config <config.toml> --trace-config` transmet la configuration du nœud résolue
-- le manifeste technique généré ou examiné est archivé avec des hachages cryptographiques et des signatures
-- les tests de fumée passent sur Taira avant toute promotion Minamoto
-- Le catalogue `/status` après changement montre la voie d'exécution prévue et l'espace de données
-- `iroha app nexus lane-report --summary` ne signale pas les manifestes techniques requis manquants
+### Planifier, appliquer et vérifier {#plan-apply-and-check}
+
+```bash
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace plan dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace apply dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace status dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+```
+
+- `plan` vérifie les validateurs, vos permissions et vos fonds. Il enregistre ensuite un plan à examiner. Il n’envoie pas de transaction.
+- `apply` enregistre l’espace de données, en attribue la propriété et prend son nom à bail.
+- `status` lit le résultat sur le réseau et ne soumet jamais rien.
+
+Ces commandes n’utilisent pas de configuration client. Elles conservent leur état dans `~/.iroha-dataspaces`. Gardez ce répertoire : après une expiration, exécutez de nouveau la même commande et elle poursuit la même opération.
+
+L’opération est terminée lorsque `status` indique `deployment_complete` à `true`. Le nouvel espace de données apparaît alors aussi dans le catalogue public :
 
 ```bash
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
-  | jq '.teu_lane_commit[] | select(.dataspace_alias == "payments")'
+  | jq '.dataspace_catalog[] | select(.alias == "payments")'
 ```
 
-Promouvez le même espace de données vers Minamoto uniquement après que le déploiement Taira, les tests de fumée, la surveillance et les preuves de gouvernance soient terminés.
+Le [spécification de déploiement des espaces de données](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/source/taira_dataspace_deploy.md) décrit en détail le profil de confiance, la récupération et la vérification. Les opérateurs peuvent aussi vérifier que chaque voie possède son manifeste :
 
-## Pages liées {#related-pages}
+```bash
+iroha --config ./operator.client.toml \
+  --operator-private-key-file /PRIVATE/operator.key \
+  app nexus lane-report --summary
+```
+
+## Pages connexes {#related-pages}
 
 - [Installer Iroha 3](/fr/get-started/install-iroha.md)
-- [Faire fonctionner Iroha 3 via CLI](/fr/get-started/operate-iroha-via-cli.md)
-- [Frais de parrainage pour un espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
-- [Torii API points de terminaison](/fr/reference/torii-endpoints.md)
-- [référence de genèse de la blockchain](/fr/reference/genesis.md)
+- [Exploiter Iroha 3 avec la CLI](/fr/get-started/operate-iroha-via-cli.md)
+- [Sponsoriser les frais d’un espace de données privé](/fr/get-started/private-dataspace-fee-sponsor.md)
+- [Points de terminaison Torii](/fr/reference/torii-endpoints.md)
+- [Référence de la genèse](/fr/reference/genesis.md)

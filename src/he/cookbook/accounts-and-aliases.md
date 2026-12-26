@@ -1,49 +1,44 @@
 ---
 translation_locale: he
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# חשבונות ושמות {#accounts-and-aliases}
+# חשבונות וכינויים {#accounts-and-aliases}
 
 ## התוצאה {#outcome}
 
-תעבוד בבטחה עם חשבון קאנוניקל I105 ללא דומיין IDs וכיסויים שניתן לקרוא לבני אדם מחוברים בנפרד כגון `treasury@payments.universal`. תוכל לבדוק חשבונות Taira, להוציא את הקאנוניקל שלך ID, ולפתור כיסויים מבלי לבלבול את ההקשר של הנתיב עם הזהות.
+עבדו בבטחה עם מזהי חשבון I105 קנוניים ללא דומיין ועם כינויים קריאים לאדם שנקשרים בנפרד, כגון `treasury@payments.universal`. תבדקו חשבונות ב-Taira, תגזרו מזהה קנוני משלכם ותפענחו כינויים. ברשת מקומית גם תרשמו חשבון שני ותתנו כינוי לחשבון שלכם.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 או מאוחר יותר, והזרם `iroha` CLI.
-- `taira.client.toml` מ- [תחבר ל- Taira ](./connect-to-taira.md) בעת ביקורת על החשבון שלך.
-- חשבון שהוצא באמצעות המברר Taira או דרך הכניסה של הרשת הנפוצה לפני שציפית לקריאה ספציפית לחשבון תצליח.
+- `curl`, `jq`, Python 3.11 ואילך וה-CLI הנוכחי `iroha`.
+- קובץ `taira.client.toml` מתוך [התחברות ל-Taira](./connect-to-taira.md), כשבודקים את החשבון שלכם.
+- חשבון שהוקצה דרך הברז של Taira או דרך תהליך ההצטרפות שקבע הממשל ברשת, לפני שמצפים שקריאה של חשבון מסוים תצליח.
+- לשלבי הכתיבה, הרשת המקומית מתוך [הפעלת Iroha](/he/get-started/launch-iroha.md) והקבצים הבינאריים `kagami` ו-`musubi`.
 
-## צעדים {#steps}
+## שלבים {#steps}
 
-### 1. לבחון חשבונות קנוניים על Taira {#_1-inspect-canonical-accounts-on-taira}
+### 1. בחינת חשבונות קנוניים ב-Taira {#_1-inspect-canonical-accounts-on-taira}
 
-רשימת החשבונות הציבוריים תמיד מספקת את הקנוניקה I105 IDs. שם זיהוי ראשוני הוא בחופשי ומוצג בנפרד.
+רשימת החשבונות הציבורית מחזירה תמיד מזהי I105 קנוניים. כינויים הם אופציונליים. בקשו אותם באמצעות `select`:
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-ID מ- `.id` הוא נכון עבור שדות חשבונות קפדניים. אל תוסיף לו דומיין. שם כינוי מ- `.primary_alias` הוא מפתח חיפוש פונה למשתמש, לא זהות קנוניקה אחרת.
+מזהה מתוך `.id` תקף לשדות חשבון מחמירים. אל תוסיפו לו דומיין. כינוי הוא מפתח חיפוש שמוצג למשתמש, לא עוד זהות קנונית.
 
-### 2. להוציא ולנורמליז את Taira I105 ID שלך {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. גזירה ונרמול של מזהה I105 שלכם ב-Taira {#_2-derive-and-normalize-your-taira-i105-id}
 
-קראו רק את המפתח הציבורי מהקונפיגורת המקומית. אותו מפתח ציבורי מוצפן באופן שונה עבור פרופילים שונים ברשתות ציבוריות, אז בחרו `taira` במפורש.
+קראו מהתצורה המקומית רק את המפתח הציבורי. אותו מפתח ציבורי מקודד אחרת בפרופילים שונים של רשתות ציבוריות, ולכן בחרו את `taira` במפורש.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-הערך הנורמלי צריך להיות זהה ל `TAIRA_ACCOUNT_ID`. הגדרת `[account].domain` בקובץ TOML יכולה להיות `wonderland.universal`, אבל הערך הזה משפיע רק על ההקשר של ההסלול ו- alias.
+הערך המנורמל צריך להיות זהה ל-`TAIRA_ACCOUNT_ID`. המזהה הוא התחייבות למפתח הציבורי: הוא מזהה את החשבון אבל אינו חושף את המפתח.
 
-### 3. קרא את החשבון ואת נכסיו. {#_3-read-the-account-and-its-assets}
+### 3. קריאת החשבון ונכסיו {#_3-read-the-account-and-its-assets}
 
-לאחר הקצאת החשבון, בצעו עליו שאילתה ישירה והציגו דף נכסים מוגבל. קודדו את ערך I105 ל-URL לפני השימוש בו בנתיב.
+אחרי שהחשבון הוקצה, הריצו עליו שאילתה ישירה והציגו עמוד נכסים מוגבל בגודלו. קודדו את ערך I105 כ-URL לפני שאתם משתמשים בו בנתיב.
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. תבדוק את הכינויים הקשורים לחשבון. {#_4-look-up-aliases-bound-to-the-account}
+`next_cursor` הוא `null` בעמוד האחרון. אחרת, העבירו אותו בחזרה בתור `cursor`.
 
-הגורם ההפוך מקבל חשבון קנוני אחד מדויק ID. שורות של מסלול נתונים ציבורי ניתן לקרוא ללא כותרות חתימה בקשה; מסלולים נתונים מוגבלים דורשים בקשה חתומה רשמית.
+### 4. חיפוש כינויים שקשורים לחשבון {#_4-look-up-aliases-bound-to-the-account}
+
+החיפוש ההפוך מקבל מזהה חשבון קנוני מדויק אחד. שורות של מרחבי נתונים ציבוריים אפשר לקרוא בלי כותרות של חתימה על הבקשה; מרחבי נתונים מוגבלים דורשים בקשה חתומה ומורשית.
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` הוא בתוקף: חשבון אינו זקוק לכינוי זיהוי. כאשר קיימת קשורה, לפתור את הכינוי המדויק המלא שלו ולהשוות את החשבון הובא ID:
+`total: 0` הוא ערך תקין: חשבון אינו חייב כינוי. כשקיים קישור, פענחו את הכינוי המלא והמדויק שלו והשוו את מזהה החשבון שהוחזר:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning גבולת היתר
+### 5. רישום חשבון ברשת מקומית {#_5-register-an-account-on-a-local-network}
 
-ה-faucet של Taira יכול לספק את חשבון הבקשה שלו, אבל זה לא נותן סמכות רישום חשבונות כללית או סמכות ניהול פרופיל. הרישום של חשבון אחר דורש `CanRegisterAccount` תחת האישור הפעיל. כינויים של חשבונות דורשים בדרך כלל גם חוזה שכירות פעיל SNS ורישיונות כינוי מתאימים. השתמש ב-onboarding/alias planner הנמלט, או תרגלי רישום נגד הרשת המקומית שנוצרה.
-
-:::
-
-ברשת מקומית, ברגע שלב סימון חותמים מאובטח ייצא קאנוניקה חדשה `NEW_ACCOUNT_ID`, פני הקידום הוא:
+Kagami יכול ליצור תצורות לקוח עם מפתחות חדשים. הפקודה הזאת יוצרת תצורה עבור `alice` ב-`./localnet/clients/alice.toml`. תיקיית הפלט חייבת להיות חדשה או ריקה, ולכן השתמשו ב-`--out-dir` אחר כשתיצרו תצורות נוספות בהמשך:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-לייצר ולשמור את המפתח הפרטי המתאים מחוץ למלאי המסמכים או התיישומים. הרישום של ID שמרכיב השליטה שלו נזרק יוצר חשבון שאינו ניתן לשימוש.
+`753` הוא קידומת הכתובת של רשת מקומית שנוצרה בכלי. רישום של מזהה שהמפתח הפרטי שלו הושלך יוצר חשבון שאי אפשר להשתמש בו, ולכן שמרו את `alice.toml` עם שאר המפתחות המקומיים שלכם.
 
-## לאמת {#verify}
+### 6. קשירת כינוי ברשת מקומית {#_6-bind-an-alias-on-a-local-network}
 
-להוכיח כי המפתח הציבורי, הקוד I105 ושמות מחברים כולם מתכנסים על חשבון קנוני אחד ID:
+כינוי הוא שם בחכירה, כמו דומיין. קודם השיגו דומיין שיכיל אותו:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+אחר כך תארו את הכינוי `treasury@docs.universal` עבור חשבון הלקוח. תנאי האומדן מגביל את דמי החכירה ונוקב במדיניות המחיר שאתם מקבלים:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` הוא המזהה של מדיניות המחיר לכינויי חשבון. תכננו את השינוי, בדקו את אומדן דמי החכירה והחילו את התוכנית בתוך דקה:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+ה-`account_id` שהתקבל מן הפענוח הוא הערך של `OWNER`.
+
+::: warning גבול ההרשאה
+
+הברז של Taira יכול ליצור את החשבון של מגיש הבקשה, אבל זה אינו מעניק סמכות כללית לרשום חשבונות או לנהל כינויים. רישום של חשבון אחר עשוי לדרוש את `CanRegisterAccount`. כינוי זקוק גם לחכירה פעילה ולסמכות על הדומיין או על מרחב הנתונים שלו.
+
+:::
+
+## אימות {#verify}
+
+הוכיחו שהמפתח הציבורי שבתצורה, קידוד I105 וקישור הכינוי מובילים כולם לאותו מזהה חשבון קנוני:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-שמרו IDs קנוניים. השתמשו ב־IDs קנוניים לחתימות, להרשאות ולהוראות עסקה; השתמשו בכינויים רק בגבול היישום. שמרו את ה־ID הקנוני של החשבון לצד הכינוי.
+שמרו מזהי חשבון קנוניים. השתמשו במזהים קנוניים בחתימות, בהרשאות ובהוראות של עסקאות. פענחו כינוי בגבול היישום. שמרו את מזהה החשבון הקנוני ששימש לפעולה.
 
 ## פתרון בעיות {#troubleshooting}
 
-- שגיאה בניתוח או תצוגה בדרך כלל פירושה כי כתובת הועברה לפרופיל רשת אחר. `--profile taira` ומכחישים את ההפרעות.
-- תגובת חשבון `404` לאחר קבלת `202` עשויה להעיד על עיכוב בהפצה. בצעו polling על החשבון או על נכס היעד לפני שליחת פעולת כתיבה תלויה.
-- `total: 0` מהמשתגר ההפוך אומר שאין שם זיהוי מחובר; זה לא כישלון בחיפוש החשבון.
-- `401` או `403` ממסלול שמהותי מצביעים על חלל נתונים מוגבל או לא מספיק רשות פתרון מדויק. אל תשתמשו בחיפוש מקדמות רחבה כמחזור.
-- ערך קריא `name@domain.dataspace` אינו מתקבל בכל מקום שבו נדרש מזהה I105 קנוני (ID). יש לפתור אותו תחילה.
-- אם רישום חשבון מקומי מצליח אבל Taira דוחה אותו, ההבדל הוא אישור. לקבל `CanRegisterAccount`; לא לשנות את החשבון ID כדי לעקוף אישור.
+- שגיאת ניתוח או שגיאת קידומת פירושה בדרך כלל שכתובת קודדה עבור פרופיל רשת אחר. נרמלו עם `--profile taira` ודחו אי-התאמות.
+- תגובת `404` על חשבון פירושה שהחשבון עדיין אינו קיים. השלימו את הבקשה לקבלת כספים מן הברז לפני שאתם שולחים פעולת כתיבה.
+- `total: 0` מהחיפוש ההפוך פירושו שאין כינוי גלוי מקושר; זה אינו כשל בחיפוש החשבון.
+- `401` או `403` מנקודת קצה של כינויים מצביע על מרחב נתונים מוגבל או על כך שחסרה הרשאת הפענוח המדויקת. אל תשתמשו בחיפוש רחב לפי קידומת כחלופה.
+- ערך קריא בצורת `name@domain.dataspace` אינו מתקבל בכל מקום שבו נדרש מזהה I105 קנוני. פענחו אותו קודם.
+- אם רישום חשבון מקומי מצליח אבל Taira דוחה אותו, ההבדל הוא בהרשאות. השיגו את `CanRegisterAccount`; אל תשנו את מזהה החשבון כדי לעקוף את האימות.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [יישום כתובת חשבון קאנוניקה בביצוע הקליטה ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [בדיקות חשבון ושמה Torii בביצוע ה-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [מימוש כתובת החשבון הקנונית בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [בדיקות Torii לחשבונות ולכינויים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [חשבונות](/he/blockchain/accounts.md)
-- [שמה של דגם נתונים ](/he/blockchain/data-model.md#aliases)
-- [קונבנוציות שמות](/he/reference/naming.md)
-- [סימני רשיון ](/he/reference/permissions.md)
+- [כינויים במודל הנתונים](/he/blockchain/data-model.md#aliases)
+- [מוסכמות למתן שמות](/he/reference/naming.md)
+- [אסימוני הרשאה](/he/reference/permissions.md)

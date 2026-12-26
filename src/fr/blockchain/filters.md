@@ -1,14 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: 6b8b0a14462a55363db2caefd19a1adef0db426c250f1356b164bf59ee287536
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Filtres {#filters}
 
-Les filtres restreignent les flux d'événements et déclenchent des conditions. Le filtre d'événements de niveau supérieur actuel est `EventFilterBox`, qui peut correspondre à ces familles d'événements :
+Les filtres restreignent les flux d’événements et les conditions des déclencheurs. Un abonné en utilise un pour ne recevoir que les événements dont il a besoin. Un déclencheur en utilise un pour indiquer ce qui le lance. Le filtre d’événements de premier niveau est `EventFilterBox`, qui peut correspondre aux familles d’événements suivantes :
 
 - `Pipeline`
 - `Data`
@@ -16,66 +16,96 @@ Les filtres restreignent les flux d'événements et déclenchent des conditions.
 - `ExecuteTrigger`
 - `TriggerCompleted`
 
-Utilisez le filtre le plus étroit qui correspond au flux de travail. Les filtres larges tels que `DataEventFilter::Any` sont utiles pour le diagnostic, mais ils font que chaque événement paie le coût du déclenchement ou de l'appariement des abonnés.
+Utilisez le filtre le plus étroit qui correspond au parcours. Les filtres larges comme `DataEventFilter::Any` sont utiles aux diagnostics, mais ils imposent à chaque événement le coût de la mise en correspondance avec les déclencheurs ou les abonnés.
 
-## Filtres d'événements de données {#data-event-filters}
+## Filtres d’événements de données {#data-event-filters}
 
-`DataEventFilter` correspond aux événements de données du registre blockchain. Ses variantes actuelles incluent :
+`DataEventFilter` correspond aux événements de données du registre. Il possède les variantes suivantes :
 
-|Variante|Famille d'événements|
+| Variante | Famille d’événements |
 | --- | --- |
-| `Any` |Tout événement de données|
-| `Peer` |événements du cycle de vie des pairs réseau|
-| `Domain` |Cycle de vie du domaine et événements de métadonnées|
-| `Account` |Cycle de vie du compte, métadonnées, alias et événements d'identité|
-| `Asset` |Événements de solde d'actifs et de métadonnées|
-| `AssetDefinition` |Cycle de vie de la définition des actifs, politique et événements de métadonnées|
-| `Nft` | NFT événements de cycle de vie et de métadonnées |
-| `Rwa` |Événements du cycle de vie des actifs réels|
-| `Trigger` |Déclencher les événements de cycle de vie et de métadonnées|
-| `Role` |Événements du cycle de vie des rôles|
-| `Configuration` |Événements de configuration sur la chaîne|
-| `Executor` |événements d'exécution du logiciel|
-| `Proof` |Événements du cycle de vie de la vérification des preuves|
-| `Confidential` |Événements d'actifs confidentiels|
-| `VerifyingKey` |Événements du registre de clés de vérification|
-| `RuntimeUpgrade` |événements de mise à niveau de l’environnement d’exécution|
-| `Soradns` |Résoudre les événements de gouvernance du répertoire|
-| `Sorafs` |SoraFS événements de conformité de la passerelle|
-| `SpaceDirectory` |Événements du cycle de vie du manifeste technique du répertoire spatial|
-| `Escrow` |Événements du cycle de vie de l'entiercement d'actifs natifs transparents|
-| `Offline` |Événements de règlement hors ligne|
-| `Oracle` |Événements de flux Oracle|
-| `Social` |Événements d'incitation virale|
-| `Bridge` |Événements de bridge|
-| `Governance` |Événements de gouvernance lorsque la fonctionnalité de gouvernance est activée|
+| `Any` | Tout événement de données |
+| `Peer` | Événements du cycle de vie des pairs |
+| `Domain` | Événements du cycle de vie et des métadonnées des domaines |
+| `Account` | Événements du cycle de vie, des métadonnées, des alias et de l’identité des comptes |
+| `Asset` | Événements de solde et de métadonnées des actifs |
+| `AssetDefinition` | Événements du cycle de vie, de la politique et des métadonnées des définitions d’actifs |
+| `Nft` | Événements du cycle de vie et des métadonnées des NFT |
+| `Rwa` | Événements du cycle de vie des actifs du monde réel |
+| `Trigger` | Événements du cycle de vie et des métadonnées des déclencheurs |
+| `Role` | Événements du cycle de vie des rôles |
+| `Configuration` | Événements de configuration sur la chaîne |
+| `Executor` | Événements de l’exécuteur de l’environnement d’exécution |
+| `Proof` | Événements du cycle de vie de la vérification des preuves |
+| `VerifyingKey` | Événements du registre des clés de vérification |
+| `RuntimeUpgrade` | Événements de mise à niveau de l’environnement d’exécution |
+| `Soradns` | Événements de gouvernance de l’annuaire des résolveurs |
+| `Sorafs` | Événements de conformité des passerelles SoraFS |
+| `Musubi` | Événements du registre de paquets de contrats |
+| `SpaceDirectory` | Événements du cycle de vie des manifestes de l’annuaire des espaces |
+| `Escrow` | Événements du cycle de vie du séquestre natif transparent d’actifs |
+| `Oracle` | Événements des flux d’oracle |
+| `Social` | Événements d’incitation virale |
+| `Bridge` | Événements de pont |
+| `Governance` | Événements de gouvernance |
+| `GameSession` | Événements de session de jeu, pour une session ou pour toutes |
+| `Sccp` | Événements de messages entre chaînes |
+| `KagemushaLoadCommitted` | Chargements d’espèces hors ligne inscrits au registre, pour un reçu ou pour tous |
+| `Bond` | Événements du cycle de vie des obligations, pour une obligation ou pour toutes |
 
-La plupart des filtres concrets permettent également un identifiant de correspondance optionnel et un masque de jeu d'événements. Par exemple, un filtre d'actif peut correspondre à un actif ou à une classe d'événements d'actifs, tandis qu'un filtre de déclencheur peut correspondre à un identifiant de déclencheur et à un ensemble d'événements de déclencheur.
+Les événements du cycle de vie des contrats intelligents n’ont pas de filtre propre. Seul `Any` leur correspond.
 
-## filtre du pipeline de traitement {#pipeline-filters}
+La plupart des filtres concrets acceptent aussi une condition facultative sur l’ID et un masque d’ensemble d’événements. Par exemple, un filtre d’actif peut correspondre à un seul actif ou à une seule classe d’événements d’actif, tandis qu’un filtre de déclencheur peut correspondre à un ID de déclencheur et à un ensemble d’événements de déclencheur.
 
-Les filtres de la chaîne de traitement correspondent à des événements de traitement tels que les blocs, les transactions, les fusions et les événements de témoins. Utilisez-les pour les abonnements opérationnels, les tableaux de bord de traitement des blocs et les déclencheurs qui réagissent à l'état de la chaîne de traitement plutôt qu'aux objets de données du registre de la blockchain.
+Ce filtre correspond à chaque paiement d’un actif donné qui crédite un compte donné :
 
-## Déclencheurs de filtres {#trigger-filters}
+```rust
+let payments = DataEventFilter::Asset(
+    AssetEventFilter::new()
+        .for_asset_definition(asset_definition_id)
+        .for_transfer_destination_account(account_id)
+        .for_events(AssetEventSet::Transferred),
+);
+```
 
-Les déclencheurs stockent leur condition sous forme de `EventFilterBox`. Une action de déclenchement stocke également :
+## Filtres de pipeline {#pipeline-filters}
+
+Les filtres de pipeline correspondent aux événements de traitement : événements de transaction, de bloc et de témoin. Utilisez-les pour les abonnements d’exploitation, les tableaux de bord de traitement des blocs et les déclencheurs qui réagissent à l’état du pipeline plutôt qu’aux objets de données du registre.
+
+| Filtre | Conditions facultatives |
+| ------------- | ------------------------------------------------------ |
+| `Transaction` | Hash, hauteur de bloc, ID de voie, ID d’espace de données et statut |
+| `Block` | Hauteur et statut |
+| `Witness` | Hash du bloc, hauteur et vue |
+
+Ce filtre suit une seule transaction :
+
+```rust
+let filter = TransactionEventFilter::default().for_hash(transaction_hash);
+```
+
+## Filtres de déclencheurs {#trigger-filters}
+
+Les déclencheurs stockent leur condition sous la forme d’un `EventFilterBox`. L’action d’un déclencheur stocke aussi :
 
 - un exécutable
 - une politique de répétition
-- un compte principal d'autorisation
-- une politique de nouvelle tentative déclenchée par le temps optionnelle
-- métadonnées
+- un compte autorité
+- une politique facultative de nouvelles tentatives pour les déclencheurs temporels
+- des métadonnées
 
-Le principal d'autorisation du déclencheur doit avoir les autorisations requises par l'exécutable. Privilégiez les comptes techniques dédiés pour les déclencheurs à longue durée de vie.
+Tous les validateurs doivent voir les mêmes conditions de déclenchement ; un déclencheur ne peut donc utiliser que des événements identiques sur tous les pairs. Dans un déclencheur, un filtre de pipeline doit sélectionner le statut de transaction `Approved` ou `Rejected`, ou le statut de bloc `Approved`. Un déclencheur ne peut pas utiliser de filtre `TriggerCompleted`. Les abonnements n’ont pas ces limites.
 
-## Filtres de requête {#query-filters}
+L’autorité du déclencheur doit posséder les permissions exigées par l’exécutable. Préférez des comptes techniques dédiés pour les déclencheurs de longue durée.
 
-Les filtres de requête sont séparés des filtres d'événement. Les requêtes itérables peuvent exposer le support des prédicats et des sélecteurs. Utilisez des filtres typés spécifiques à la requête du SDK afin que l'entrée du filtre corresponde au type de sortie de la requête.
+## Filtres de requêtes {#query-filters}
+
+Les filtres de requête sont distincts des filtres d’événements. Les requêtes itérables peuvent prendre en charge des prédicats et des sélecteurs. Utilisez les filtres typés propres à chaque requête, fournis par le SDK, afin que l’entrée du filtre corresponde au type de sortie de la requête.
 
 Voir aussi :
 
 - [Événements](/fr/blockchain/events.md)
-- [Compte séquestre d'actifs natifs](/fr/blockchain/escrow.md#queries-and-events)
+- [Séquestre natif d’actifs](/fr/blockchain/escrow.md#queries-and-events)
 - [Déclencheurs](/fr/blockchain/triggers.md)
 - [Requêtes](/fr/blockchain/queries.md)
-- [Référence de requête](/fr/reference/queries.md)
+- [Référence des requêtes](/fr/reference/queries.md)

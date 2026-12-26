@@ -1,210 +1,239 @@
 ---
 translation_locale: pt
 translation_source: /reference/norito.md
-translation_source_hash: b3b7c03bc0df3f7fa3df7e44b0ec8d755d615f9edca66bbcfe5613c33c8afbfe
+translation_source_hash: 53dc7b6653af8804b580d312760b852299d74194901bbe64208c5d6267030bac
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Norito {#norito}
 
-Norito é a camada de serialização canônica de Iroha. É o formato em bytes usado quando pares de rede, SDKs, ferramentas CLI, Torii, Kura e artefatos gerados precisam concordar exatamente com a mesma carga útil.
+Norito é a camada de serialização canônica do Iroha. É o formato de bytes usado quando nós, SDKs, ferramentas de CLI, Torii, Kura e artefatos gerados precisam concordar exatamente quanto à mesma carga útil.
 
-Use Norito quando os dados fizerem parte de consenso, assinatura, hashing, persistência ou interoperabilidade entre SDK. Use JSON quando um endpoint API oferecer explicitamente uma projeção legível por humanos para operadores, painéis ou depuração rápida.
+Use Norito quando os dados fizerem parte do consenso, da assinatura, do cálculo de hashes, da persistência ou da interoperabilidade de um SDK com outro. Use JSON quando um endpoint oferecer explicitamente uma projeção legível por pessoas para operadores, painéis ou depuração rápida.
 
-## Onde Norito Aparece {#where-norito-appears}
+Esta página explica como um frame Norito é construído, como os decodificadores o verificam e quais funções auxiliares e opções os desenvolvedores do Iroha usam. Os desenvolvedores de aplicações normalmente podem deixar que um SDK produza e leia esses bytes.
 
-|Superfície|Como Norito é usado|
-| --- | --- |
-|Transações e consultas|Transações assinadas e cargas de consulta enviadas através de Torii são codificadas como Norito.|
-|gênese da blockchain| `kagami genesis sign` produz um bloco `.nrt` assinado que os pares da rede carregam na inicialização. |
-|Torii respostas digitadas| API endpoints que suportam respostas binárias tipadas usam `Accept: application/x-norito`. |
-| SDKs |Os clientes Rust, Python, JavaScript, Kotlin/Java, Swift e Android usam construtores ou bindings Norito em vez de bytes montados manualmente.|
-|Armazenamento Kura|Cargas de blocos, anexos de recuperação, listas e marcadores de confirmação são armazenados em tramas Norito.|
-|manifestos técnicos| Nexus, disponibilidade de dados, SoraFS, streaming e manifests técnicos voltados para o aplicativo usam Norito quando o manifest técnico deve ser assinado ou hasheado. |
-| Transmissão | Norito Streaming utiliza manifestos Norito, cabeçalhos de segmento, quadros de controle e vetores de teste de conformidade. |
+## Onde o Norito aparece {#where-norito-appears}
 
-Norito não é uma linguagem de contrato inteligente. É o contêiner de dados determinístico e codec que carrega transações, chamadas de contrato, manifestos técnicos e cargas úteis tipadas API.
+| Superfície | Como o Norito é usado |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Transações e consultas | As cargas úteis assinadas de transações e consultas enviadas pelo Torii são codificadas como Norito. |
+| Gênesis | `kagami genesis sign` produz um bloco `.nrt` assinado que os nós carregam na inicialização. |
+| Respostas tipadas do Torii | Os endpoints com suporte a respostas binárias tipadas usam `Accept: application/x-norito`. |
+| SDKs | Os clientes Rust, Python, JavaScript, Kotlin/Java, Swift, Android e .NET usam construtores ou bindings Norito em vez de bytes montados à mão. |
+| Armazenamento do Kura | Os blocos, seus registros sidecar e os diários de recuperação são armazenados como dados Norito. |
+| Manifestos | Os manifestos do Nexus, de disponibilidade de dados, do SoraFS, de streaming e voltados a aplicações usam Norito quando o manifesto precisa ser assinado ou ter seu hash calculado. |
+| Streaming | O Norito Streaming usa manifestos Norito, cabeçalhos de segmento, frames de controle e dados de teste de conformidade. |
 
-## Modelo de Carga {#payload-model}
+Norito não é uma linguagem de contratos inteligentes. É o envelope e o codec determinísticos que transportam transações, chamadas de contrato, manifestos e cargas úteis tipadas de API.
 
-Toda carga útil Norito transmitida pela rede ou armazenada em disco é estruturada por um cabeçalho seguido pelos bytes da carga útil codificada. Cargas úteis sem cabeçalho, ou nuas, são reservadas para hashing interno, benchmarks e APIs auxiliares que imediatamente envolvem o resultado em um cabeçalho antes do transporte.
+## Modelo de carga útil {#payload-model}
 
-|Campo de cabeçalho|Tamanho|Propósito|
-| --- | ---: | --- |
-|Magia| 4 bytes | ASCII `NRT0`, usado para rejeitar dados não-Norito cedo.|
-|Importante|1 byte| Formatar versão principal. Os payloads atuais usam `0`. |
-|Menor| 1 byte |Decodificar dica para v1. O valor atual é `0x00`. Flags descrevem o layout.|
-|Hash do esquema|16 bytes|Identidade do tipo usada pelos decodificadores tipados para rejeitar cargas úteis inesperadas.|
-|Compressão| 1 byte | `0 = None`, `1 = Zstd`. Valores desconhecidos são rejeitados. |
-|Comprimento da carga| 8 bytes | Comprimento da carga útil não compactada em little-endian `u64`. |
-| CRC64 | 8 bytes | CRC64-XZ soma de verificação do payload descomprimido. |
-|Bandeiras| 1 byte |Bandeiras de layout para comprimentos compactos, sequências compactadas e estruturas compactadas.|
+Toda carga útil Norito transmitida ou gravada em disco é enquadrada por um cabeçalho seguido dos bytes codificados da carga útil. As cargas úteis sem cabeçalho são reservadas para o cálculo interno de hashes, benchmarks e APIs auxiliares que imediatamente colocam o resultado em um cabeçalho antes do transporte.
 
-O cabeçalho tem 40 bytes. Os decodificadores validam o magic, a versão, a máscara de sinalizadores suportados, o comprimento do payload, o checksum e o hash criptográfico do esquema antes de reconstruir o valor tipado.
+| Campo do cabeçalho | Tamanho | Finalidade |
+| -------------- | -------: | ---------------------------------------------------------------------------- |
+| Assinatura de formato | 4 bytes | ASCII `NRT0`, usado para rejeitar logo de início dados que não sejam Norito. |
+| Versão principal | 1 byte | Versão principal do formato. As cargas úteis atuais usam `0`. |
+| Versão secundária | 1 byte | Layout da carga útil: `0x00` para o layout padrão, `0x01` para o layout denso. |
+| Hash do esquema | 16 bytes | Identidade do tipo, usada pelos decodificadores tipados para rejeitar cargas úteis inesperadas. |
+| Compressão | 1 byte | `0 = None`, `1 = Zstd`. Valores desconhecidos são rejeitados. |
+| Comprimento da carga útil | 8 bytes | Comprimento da carga útil não comprimida, como `u64` little-endian. |
+| CRC64 | 8 bytes | Soma de verificação CRC64-XZ da carga útil não comprimida, little-endian. |
+| Flags | 1 byte | Flags de layout do layout padrão; sempre `0x00` no layout denso. |
 
-## Bandeiras de Layout {#layout-flags}
+<ByteLayout name="norito">
 
-Norito armazena as escolhas de layout nas lojas no byte final do cabeçalho. Os helpers padrão da v1 emitem `COMPACT_LEN` (`0x02`) para prefixos de comprimento compactos por valor. Prefixos de comprimento de largura fixa explícitos permanecem legíveis quando os chamadores codificam com `flags = 0x00`.
+1. Os quatro primeiros bytes formam `NRT0`. Qualquer outra coisa não é Norito.
+2. A versão principal é `0`.
+3. A versão secundária seleciona o layout da carga útil: `00` para o layout padrão.
+4. O hash do esquema indica o tipo, de modo que um decodificador nunca lê o tipo errado.
+5. O byte de compressão é `00` para nenhuma ou `01` para Zstd.
+6. O comprimento da carga útil conta os bytes depois da descompressão.
+7. A soma de verificação CRC64 detecta bytes danificados na carga útil.
+8. As flags descrevem o layout dos prefixos de comprimento.
 
-|Bandeira|Hex|Status|Efeito|
-| --- | ---: | --- | --- |
-| `PACKED_SEQ` | `0x01` |Suportado|Codifica coleções de tamanho variável com uma tabela de deslocamento mais um bloco de dados contíguo.|
-| `COMPACT_LEN` | `0x02` |Padrão|Usa varints não assinados canônicos para prefixos de comprimento por valor.|
-| `PACKED_STRUCT` | `0x04` |Suportado|Codifica structs gerados pelo derive como cargas de campo empacotadas.|
-| `VARINT_OFFSETS` | `0x08` |Reservado|Rejeitado na v1; os deslocamentos da sequência empacotada têm largura fixa `u64`.|
-| `COMPACT_SEQ_LEN` | `0x10` |Reservado|Rejeitado na v1; os cabeçalhos de comprimento da sequência de nível superior são de largura fixa `u64`.|
-| `FIELD_BITSET` | `0x20` |Apoiado com os requisitos|Adiciona um bitset para structs empacotadas, de modo que apenas os campos que precisam de tamanhos explícitos carreguem prefixos de tamanho. Requer `PACKED_STRUCT` e `COMPACT_LEN`.|
+</ByteLayout>
 
-As bandeiras são explícitas. Os decodificadores não inferem o layout a partir da forma da carga útil, da versão secundária ou de heurísticas. Combinações desconhecidas ou inválidas são rejeitadas para que todos os pares de rede interpretem a carga útil da mesma maneira.
+O cabeçalho tem 40 bytes. Os decodificadores validam a assinatura de formato, a versão, a máscara de flags compatíveis, o comprimento da carga útil, a soma de verificação e o hash do esquema antes de reconstruir o valor tipado. Um frame não comprimido no layout padrão pode ter bytes zero entre o cabeçalho e a carga útil, para que esta comece no alinhamento exigido por seu tipo. Os decodificadores verificam o número exato desses bytes.
 
-## Regras de Codificação {#encoding-rules}
+## Flags de layout {#layout-flags}
 
-Norito usa layouts determinísticos para os formatos de dados comuns que aparecem no modelo de dados Iroha:
+O Norito armazena as opções de layout no último byte do cabeçalho. As funções auxiliares padrão da v1 emitem `COMPACT_LEN` (`0x02`) para prefixos compactos de comprimento por valor. Os prefixos explícitos de comprimento com largura fixa continuam legíveis quando os chamadores codificam com `flags = 0x00`.
 
-- As strings são `[len][utf8-bytes]`; `len` segue `COMPACT_LEN` quando ativado.
-- Quando `COMPACT_LEN` está definido, um comprimento por valor usa um varint compacto.
-- Quando `COMPACT_LEN` está ausente, um comprimento por valor é um `u64` de 8 bytes em little-endian.
-- Os cabeçalhos de comprimento de sequência são fixos em 8 bytes little-endian `u64` na v1.
+| Flag | Hex | Efeito |
+| ------------- | -----: | -------------------------------------------------------------- |
+| `COMPACT_LEN` | `0x02` | Usa varints canônicos sem sinal para os prefixos de comprimento de cada valor. |
+
+Todos os outros bits são reservados. Os codificadores nunca emitem um bit reservado, e os decodificadores rejeitam um cabeçalho que contenha algum.
+
+As flags são explícitas. Os decodificadores não deduzem o layout a partir da forma da carga útil nem de heurísticas. Combinações desconhecidas ou inválidas são rejeitadas para que todos os nós interpretem uma carga útil da mesma maneira.
+
+### Layout denso {#dense-layout}
+
+O layout denso é um segundo layout de carga útil, menor. Um frame o seleciona com a versão secundária `0x01` e as flags `0x00`. Ele difere do layout padrão nestes pontos:
+
+- todo prefixo de comprimento e toda contagem de sequência, mapa e conjunto é um varint em sua forma mais curta
+- arrays de bytes de tamanho fixo e sequências de bytes são armazenados como bytes brutos, sem um comprimento para cada byte
+- a tag de um enum é um varint em vez de um inteiro de 4 bytes
+- o frame não tem preenchimento de alinhamento
+
+Os codificadores produzem o layout padrão, a menos que o chamador peça o denso, e um frame em um layout nunca é decodificado como o outro. A função auxiliar de armazenamento `to_storage_bytes` grava frames densos. Nenhuma definição do livro-razão seleciona o layout denso, portanto transações, consultas e blocos usam o padrão.
+
+## Regras de codificação {#encoding-rules}
+
+O Norito usa layouts determinísticos para as formas de dados comuns que aparecem no modelo de dados do Iroha:
+
+As regras abaixo descrevem o layout padrão.
+
+- As strings são `[len][utf8-bytes]`; `len` segue `COMPACT_LEN` quando está habilitado.
+- Quando `COMPACT_LEN` está definido, o comprimento de cada valor usa um varint compacto.
+- Quando `COMPACT_LEN` está ausente, o comprimento de cada valor é um `u64` little-endian de 8 bytes.
+- Os cabeçalhos de comprimento de sequências são `u64` little-endian fixos de 8 bytes na v1.
 - `Vec<u8>` é codificado como `[len_u64][raw-bytes]` em vez de um comprimento por byte.
-- Sequências empacotadas usam deslocamentos monotônicos `u64` `(len + 1)` seguidos pelos payloads de elementos concatenados.
-- Mapas codificam contagens de entradas com `u64` fixo e usam ordem de chave determinística. As entradas `HashMap` são ordenadas por chave antes da codificação; `BTreeMap` usa sua ordem natural.
-- `BigInt` usa bytes little-endian em complemento de dois com um comprimento de byte de `u32` e um limite de 512 bits.
-- `Numeric` é codificado como `(mantissa, scale)`, onde a mantissa armazena o valor inteiro e a escala armazena o número de dígitos fracionários.
+- As demais sequências armazenam cada elemento como `[len][payload]`.
+- As structs armazenam seus campos na ordem de declaração, cada um como `[len][payload]`. A forma binária não contém nomes de campos, contagem de campos nem tabela de deslocamentos.
+- Um enum é uma tag `u32` little-endian de 4 bytes seguida dos campos da variante.
+- Os mapas codificam o número de entradas com um `u64` fixo e usam uma ordem determinística de chaves. As entradas de `HashMap` são ordenadas por chave antes da codificação; `BTreeMap` usa sua ordem natural.
+- `BigInt` usa bytes mínimos em complemento de dois little-endian, com um comprimento em bytes `u32`. O valor é um inteiro com sinal de 4.096 bits, portanto precisa de no máximo 512 bytes.
+- `Numeric` é codificado como `(mantissa, scale)`, em que a mantissa armazena o valor inteiro e a escala armazena o número de dígitos fracionários.
 
-Essas regras são importantes para assinaturas e hashes criptográficos. Dois SDKs que constroem a mesma transação lógica devem produzir os mesmos bytes canônicos.
+Essas regras são importantes para assinaturas e hashes. Dois SDKs que montam a mesma transação lógica devem produzir os mesmos bytes canônicos.
 
-## Hasheamentos criptográficos de esquema {#schema-hashes}
+## Hashes de esquema {#schema-hashes}
 
-Payloads tipados Norito carregam um hash criptográfico de esquema de 16 bytes no cabeçalho. O hash criptográfico padrão é derivado do nome de tipo totalmente qualificado. Compilações que habilitam o hashing estrutural de esquemas derivam o hash criptográfico do esquema canônico em vez disso.
+As cargas úteis Norito tipadas levam no cabeçalho um hash de esquema de 16 bytes. O hash é o início de um digest SHA-256 do nome de protocolo declarado do tipo, como `iroha.numeric.QuantityValueV1`. Os tipos Rust declaram esse nome com `#[derive(NoritoSchema)]` e `#[norito_schema(name = "...")]`, de modo que mover ou renomear um tipo Rust não altera seus frames.
 
-Decodificadores tipados rejeitam incompatibilidades de esquema. Isso protege os clientes de decodificar acidentalmente um quadro Norito válido como o tipo errado e é o modo de falha usual quando um pacote de artefato de teste SDK se desvia do modelo de dados do nó.
+Os decodificadores tipados rejeitam divergências de esquema. Isso protege os clientes contra a decodificação acidental de um frame Norito válido como o tipo errado e é o modo de falha habitual quando um pacote de dados de teste de um SDK se distancia do modelo de dados do nó.
 
-## Compressão e Aceleração {#compression-and-acceleration}
+## Compressão e aceleração {#compression-and-acceleration}
 
-Norito suporta compressão explícita e adaptativa sem alterar o payload lógico:
+O Norito oferece compressão explícita e adaptativa sem alterar a carga útil lógica:
 
-|Característica|Propósito|
-| --- | --- |
-| `to_bytes` |Codifique um cabeçalho seguido por uma carga útil não comprimida.|
-| `to_compressed_bytes` |Codifique com Zstd e registre a tag de compressão no cabeçalho.|
-| `to_bytes_auto` |Aplique heurísticas determinísticas para decidir se a compressão vale a pena.|
-|CRC64 aceleração|Usa CRC64-XZ portátil em todos os lugares, com CLMUL em x86_64 ou PMULL em aarch64 quando disponível.|
-| GPU CRC64 e compressão |Metal opcional ou ajudantes CUDA podem acelerar grandes cargas úteis, depois retornar aos caminhos CPU.|
+| Recurso | Finalidade |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `to_bytes` | Codifica um cabeçalho seguido de uma carga útil não comprimida. |
+| `to_compressed_bytes` | Codifica com Zstd e registra a tag de compressão no cabeçalho. |
+| `to_bytes_auto` | Aplica heurísticas determinísticas para decidir se a compressão vale a pena. |
+| Aceleração de CRC64 | Usa CRC64-XZ portável em todos os casos, com CLMUL em x86_64 ou PMULL em aarch64 quando disponíveis. |
+| `to_storage_bytes` | Codifica um registro de armazenamento no layout denso e mantém a menor entre a forma simples e a forma Zstd. |
+| CRC64 e compressão em GPU | Funções auxiliares opcionais podem acelerar cargas úteis grandes e, se necessário, recorrem aos caminhos de CPU. O CRC64 tem suporte a Metal e CUDA; a compressão tem suporte a Metal. |
 
-A aceleração de hardware nunca altera o conteúdo decodificado. Os aceleradores CRC e JSON devem corresponder à saída portátil bit a bit. Os bytes do quadro Zstd podem diferir entre os codificadores CPU e GPU, mas a carga decodificada e os metadados do cabeçalho Norito permanecem determinísticos para validação.
+A aceleração por hardware nunca altera o conteúdo decodificado. Os aceleradores de CRC e JSON devem corresponder bit a bit à saída portável. Os bytes dos frames Zstd podem diferir entre codificadores de CPU e de GPU, mas a carga útil decodificada e os metadados do cabeçalho Norito permanecem determinísticos para a validação.
 
-## JSON Suporte {#json-support}
+## Suporte a JSON {#json-support}
 
-Norito inclui uma stack nativa JSON para endpoints API e ferramentas que precisam de JSON sem sair do sistema de tipos Norito.
+O Norito inclui uma pilha JSON nativa para endpoints e ferramentas que precisam de JSON sem sair do sistema de tipos do Norito.
 
-| JSON recurso |Caso de uso|
-| --- | --- |
-| `norito::json::{to_json, from_json}` |Codificação/decodificação tipada determinística JSON.|
-|Bonito e ajudantes de escritor| CLI saída, artefatos de teste e integração de streaming `std::io`. |
-| DOM valores |Manipulação programática através do modelo de valor JSON de Norito.|
-|Digitado rapidamente JSON|Decodificação/encodificação baseada em fita estrutural para caminhos quentes DTO.|
-|Leitor sem cópia|Varredura de tokens que aproveita strings da entrada sempre que possível.|
-|Aceleradores de estágio 1|Indexação estrutural opcional AVX2, NEON, Metal ou CUDA com retorno ao escalar.|
+| Recurso JSON | Caso de uso |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `norito::json::{to_json, from_json}` | Codificação e decodificação JSON tipadas e determinísticas. |
+| Auxiliares de formatação e de escrita | Saída da CLI, dados de teste e integração de streaming com `std::io`. |
+| Valores DOM | Manipulação programática por meio do modelo de valores JSON do Norito. |
+| JSON tipado rápido | Decodificação e codificação baseadas em fita estrutural para tipos de resposta muito usados. |
+| Leitor sem cópia | Análise de tokens que, sempre que possível, toma strings emprestadas da entrada. |
+| Aceleradores de estágio 1 | Indexação estrutural opcional com AVX2, NEON, Metal ou CUDA, com alternativa escalar. |
 
-O código Iroha deve preferir os helpers `norito::json` para payloads tipados API. Adicionar `serde_json` simples aos caminhos de produção representa o risco de divergência do esquema e do comportamento de manipulação de campos esperado pelos extratores SDKs e Torii.
+O código do Iroha deve preferir as funções auxiliares de `norito::json` para cargas úteis tipadas de API. Adicionar `serde_json` puro a caminhos de produção traz o risco de divergir do esquema e do tratamento de campos que os SDKs e os extratores do Torii esperam.
 
-## Gerar Suporte {#derive-support}
+## Suporte a macros derive {#derive-support}
 
-Rust os tipos de dados geralmente usam macros derive em vez de código de codec manual. A camada derive pode gerar Norito codecs binários, esquemas e JSON auxiliares.
+Os tipos de dados em Rust geralmente usam macros derive em vez de código manual de codec. A camada de derive pode gerar codecs binários Norito, esquemas e funções auxiliares de JSON.
 
 Os atributos de campo comuns são:
 
-|Atributo|Efeito|
-| --- | --- |
-| `#[norito(rename = "other")]` |Usa um nome serializado estável para o esquema e compatibilidade JSON.|
-| `#[norito(skip)]` |O codificador omite o campo. O decodificador fornece seu valor `Default`.|
-| `#[norito(default)]` |Usa `Default` quando um payload decodificado não contém o campo.|
-| `#[norito(skip_serializing_if = "...")]` |Omitir campos de JSON quando o predicado corresponder, preservando os padrões de decodificação determinística.|
+| Atributo | Efeito |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `#[norito(rename = "other")]` | Usa um nome estável no esquema e no JSON. A forma binária não armazena nomes de campos. |
+| `#[norito(skip)]` | O codificador omite o campo. O decodificador fornece seu valor `Default`. |
+| `#[norito(default)]` | Usa `Default` quando o campo está ausente do JSON. O campo continua obrigatório na forma binária. |
+| `#[norito(skip_serializing_if = "...")]` | Omite o campo do JSON quando o predicado é satisfeito. |
+| `#[norito(flatten)]` | Coloca os campos de uma struct aninhada diretamente no objeto que a contém. |
+| `#[norito(with = "module")]` | Delega a codificação e a decodificação JSON do campo a um módulo auxiliar. |
 
-As derivações também expõem dicas de comprimento codificado e cálculos de comprimento exato sempre que possível. Os codificadores usam essas dicas para reservar buffers e evitar cópias extras.
+Os contêineres também aceitam `rename_all`, `deny_unknown_fields`, `tag`, `content` e `validate`, que indica uma função que verifica um valor depois da decodificação binária. O conjunto é fechado: um atributo desconhecido é um erro de compilação.
 
-## pacote de software Famílias de Recursos {#crate-feature-families}
+Os derives também expõem estimativas de comprimento codificado e, quando possível, cálculos do comprimento exato. Os codificadores usam essas estimativas para reservar buffers e evitar cópias adicionais.
 
-Ao construir vinculações Iroha ou SDK a partir do código-fonte, os recursos Norito selecionam quais auxiliares e aceleradores estão disponíveis:
+## Famílias de recursos do crate {#crate-feature-families}
 
-|Família de recursos|O que isso permite|
-| --- | --- |
-| `derive` |Macros procedurais reexportadas para binário, esquema e derivações JSON.|
-| `compression` |Suporte Zstd para payloads com cabeçalho emoldurado.|
-| `packed-seq` |Layouts de coleção compactada usando tabelas de deslocamento.|
-| `packed-struct` |Layouts de struct gerados por derive compactados.|
-| `compact-len` |Prefixos de comprimento por valor Varint.|
-| `columnar` | Norito Blocos de Coluna, AoS/NCB codecs de linha adaptativos e visualizações emprestadas para caminhos com muitas leituras; incluído no conjunto de recursos padrão `node-codec`. |
-| `strict-safe` |Converte falhas de decodificação em caminhos suscetíveis em erros estruturados.|
-| `simd-accel` | CPU aceleração quando disponível, com retorno determinístico.|
-| `json` |Analisador nativo JSON, gravador, DOM, derivações tipadas e caminhos rápidos.|
-| `json-std-io` |Ajudantes de leitura e escrita sobrepostos na pilha JSON.|
-| `metal-stage1`, `cuda-stage1` |Opcional GPU JSON backends de índice estrutural.|
-| `metal-stage2` |Classificação opcional de metadados Metal para a fita estrutural JSON.|
-| `metal-crc64`, `cuda-crc64` |Opcional GPU CRC64 auxiliares para cargas úteis grandes.|
-| `gpu-compression` |Metal opcional ou aceleração Zstd CUDA para grandes cargas úteis.|
-| `stage1-validate` |Depuração de validação que compara índices estruturais acelerados JSON com saída escalar.|
+Ao compilar o Iroha ou os bindings dos SDKs a partir do código-fonte, os recursos do Norito selecionam quais funções auxiliares e aceleradores ficam disponíveis:
 
-A disponibilidade de recursos pode diferir entre SDKs e perfis de lançamento. O formato de transmissão continua sendo governado pelo cabeçalho e pelo esquema, e não por flags de compilação locais.
+| Família de recursos | O que habilita |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `node-codec` | O conjunto padrão: compressão, codificação colunar, leitores e escritores JSON e aceleração portável. |
+| `base-codec` | O codec mínimo, com suporte a JSON. |
+| `compression` | Suporte a Zstd para cargas úteis enquadradas com cabeçalho. |
+| `columnar` | Blocos de colunas do Norito, codecs de linha adaptativos e visualizações emprestadas para caminhos com muita varredura; incluído no conjunto de recursos padrão `node-codec`. |
+| `simd-accel` | Aceleração por CPU quando disponível, com alternativa determinística. |
+| `json` | Analisador e escritor JSON nativos, DOM, derives tipados e caminhos rápidos. |
+| `json-std-io` | Auxiliares de leitura e escrita sobre a pilha JSON. |
+| `parallel-stage1-rayon` | Indexação estrutural de JSON em várias threads. |
+| `metal-stage1`, `cuda-stage1` | Backends opcionais de índice estrutural de JSON em GPU. |
+| `metal-crc64`, `cuda-crc64` | Auxiliares opcionais de CRC64 em GPU para cargas úteis grandes. |
+| `gpu-compression` | Aceleração Zstd opcional com Metal para cargas úteis grandes. |
+| `stage1-validate` | Validação de depuração que compara os índices estruturais de JSON acelerados com a saída escalar. |
+
+A disponibilidade dos recursos pode variar entre os SDKs e os perfis de versão. O formato de transmissão continua regido pelo cabeçalho e pelo esquema, não por flags de compilação locais. As macros derive, os comprimentos compactos e as verificações de panic em torno de decodificadores falíveis estão sempre disponíveis e não precisam de nenhum recurso.
 
 ## Torii e Norito RPC {#torii-and-norito-rpc}
 
-Torii expõe JSON para muitas rotas de operador, mas rotas binárias tipadas usam Norito. O tipo de mídia para os corpos Norito HTTP tipados atuais é `application/x-norito`.
+O Torii expõe JSON em muitas rotas de operador, mas as rotas binárias tipadas usam Norito. O tipo de mídia dos corpos HTTP atuais em Norito tipado é `application/x-norito`.
 
-Use esses cabeçalhos quando um endpoint API aceitar ou retornar Norito tipado:
+Use estes cabeçalhos quando um endpoint aceitar ou retornar Norito tipado:
 
 ```http
 Content-Type: application/x-norito
 Accept: application/x-norito
 ```
 
-Quando um endpoint API suporta ambas as representações, os clientes podem enviar uma lista de preferências explícita:
+Quando um endpoint oferece as duas representações, os clientes podem enviar uma lista de preferências explícita:
 
 ```http
 Accept: application/x-norito, application/json
 ```
 
-Falhas de decodificação são exibidas como erros digitados Torii e contabilizadas pela telemetria. Razões comuns incluem magia inválida, versão não suportada, flag de recurso não suportada, incompatibilidade de checksum, UTF-8 malformado, tag de enum inválida e incompatibilidade de esquema.
+As falhas de decodificação são apresentadas como erros tipados do Torii e contabilizadas pela telemetria. Os motivos comuns incluem assinatura de formato inválida, versão incompatível, flag de recurso incompatível, divergência na soma de verificação, UTF-8 malformado, tag de enum inválida e divergência de esquema.
 
-Norito RPC transporte é selecionado através da configuração de transporte. Os painéis do operador devem rastrear latência de solicitações, falhas, conexões ativas, bytes de resposta e `torii_norito_decode_failures_total` separadamente do tráfego JSON.
+As configurações `torii.transport.norito_rpc` controlam quem pode enviar corpos de requisição Norito. `stage = "ga"`, o padrão, admite todos os clientes; `"canary"` admite apenas os tokens em `allowed_clients`; `"disabled"` recusa corpos Norito. Defina `require_mtls` quando um proxy de entrada precisar apresentar um certificado de cliente. Convém que os painéis de operação acompanhem a latência das requisições, as falhas, as conexões ativas, os bytes de resposta e `torii_norito_decode_failures_total` separadamente do tráfego JSON.
 
-## Norito Transmissão {#norito-streaming}
+## Norito Streaming {#norito-streaming}
 
-Norito Streaming estende a mesma abordagem determinística para mídias e superfícies de transporte em tempo real. Seus principais componentes são:
+O Norito Streaming estende a mesma abordagem determinística às interfaces de mídia e de transporte em tempo real. Suas partes principais são:
 
-|Recurso de streaming|Propósito|
+| Recurso de streaming | Finalidade |
 | --- | --- |
-|manifestos técnicos|Declarar compromissos de segmento, rotas de privacidade, capacidades, perfil de codec, suíte de criptografia e metadados da chave de conteúdo.|
-|Cabeçalhos de segmento|Vincule número do segmento, duração, contagem de blocos, tempo, modo de entropia, resumo de áudio e raízes de Merkle.|
-|Compromissos dos fragmentos|Permitem verificar os fragmentos da carga contra o manifesto antes que visualizadores e retransmissores os sirvam ou decodifiquem.|
-|Quadros de controle|Transporte anúncios de manifesto técnico, feedback, atualizações importantes e negociação de capacidades.|
-|HPKE atualizações de chave|Gire os segredos de transporte usando o conjunto negociado e contadores que aumentam monotonamente.|
-|Negociação de capacidade|Interage com bits de recursos suportados, limites de datagramas, cadência de feedback e requisitos de privacidade.|
-|FEC e feedback|Usa relatórios de receptor determinísticos e decisões de paridade para caminhos em tempo real com perda.|
-|Vetores de conformidade|Os artefatos de teste entre idiomas provam que SDKs decodifica os mesmos manifestos técnicos, segmentos e fluxos de entropia.|
+| Manifestos | Declaram compromissos de segmentos, rotas de privacidade, capacidades, perfil de codec, conjunto de criptografia e metadados da chave de conteúdo. |
+| Cabeçalhos de segmento | Vinculam o número do segmento, a duração, o número de chunks, a temporização, o modo de entropia, o resumo de áudio e as raízes de Merkle. |
+| Compromissos de chunks | Permitem que espectadores e nós de retransmissão verifiquem os chunks da carga útil em relação ao manifesto antes de servi-los ou decodificá-los. |
+| Frames de controle | Transportam anúncios de manifestos, feedback, atualizações de chaves e negociação de capacidades. |
+| Atualizações de chaves HPKE | Fazem a rotação dos segredos de transporte com o conjunto negociado e contadores monotonicamente crescentes. |
+| Negociação de capacidades | Faz a interseção dos bits de recursos compatíveis, dos limites de datagramas, da cadência de feedback e dos requisitos de privacidade. |
+| FEC e feedback | Usam relatórios determinísticos do receptor e decisões de paridade para caminhos em tempo real com perdas. |
+| Vetores de conformidade | Os dados de teste entre linguagens provam que os SDKs decodificam os mesmos manifestos, segmentos e streams de entropia. |
 
-Codecs específicos para streaming e perfis de entropia são separados do formato principal de transação/consulta Norito, mas seus manifestos técnicos e dados de controle ainda usam Norito, de modo que roteamento, faturamento, reprodução e evidência de auditoria permanecem reproduzíveis.
+Os codecs e perfis de entropia específicos de streaming são separados do formato central de transações e consultas do Norito, mas os manifestos e os dados de controle ainda usam Norito, para que as evidências de roteamento, cobrança e auditoria possam ser reproduzidas.
 
-## Orientação Operacional {#operational-guidance}
+## Orientações operacionais {#operational-guidance}
 
-- Prefira construtores SDK e vinculações geradas em vez de bytes Norito feitos à mão.
-- Trate a incompatibilidade de esquema como um problema de versão ou artefato de teste, não como uma falha de rede transitória.
-- Arquive `.nrt`, `.norito` e os artefatos de manifesto no pacote de lançamento ou de incidente que os produziu.
-- Use Norito como a fonte de verdade para dados assinados, hashados ou persistidos. Use projeções JSON para painéis e inspeção manual.
-- Ao adicionar um novo endpoint tipado Torii API, documente se ele aceita JSON, Norito ou ambos, e exponha os tipos de conteúdo suportados em `/openapi.json`.
-- Antes de ativar um acelerador, execute testes de paridade contra a saída escalar. Se um acelerador falhar, use a substituição escalar determinística. A semântica do payload deve permanecer inalterada.
+- Prefira os construtores dos SDKs e os bindings gerados a bytes Norito montados à mão.
+- Trate uma divergência de esquema como um problema de versão ou de dados de teste, não como uma falha transitória de rede.
+- Arquive os artefatos `.nrt`, `.norito` e de manifesto no pacote da versão ou do incidente que os produziu.
+- Use Norito como fonte da verdade para dados assinados, com hash calculado ou persistidos. Use projeções JSON para painéis e inspeção manual.
+- Ao adicionar um novo endpoint tipado do Torii, documente se ele aceita JSON, Norito ou ambos e exponha os tipos de conteúdo aceitos em `/openapi.json`.
+- Antes de habilitar um acelerador, execute testes de paridade em relação à saída escalar. Se um acelerador falhar, use a alternativa escalar determinística. A semântica da carga útil deve permanecer inalterada.
 
-## Páginas Relacionadas {#related-pages}
+## Páginas relacionadas {#related-pages}
 
-- [Torii API pontos de extremidade](/pt/reference/torii-endpoints.md)
-- [referência de gênese da blockchain](/pt/reference/genesis.md)
+- [Endpoints do Torii](/pt/reference/torii-endpoints.md)
+- [Referência do gênesis](/pt/reference/genesis.md)
 - [Esquema do modelo de dados](/pt/reference/data-model-schema.md)
 - [JavaScript / TypeScript SDK](/pt/guide/tutorials/javascript.md)
 - [Python SDK](/pt/guide/tutorials/python.md)
-- [Swift e iOS SDK](/pt/guide/tutorials/swift.md)
+- [SDK para Swift e iOS](/pt/guide/tutorials/swift.md)
 
-## Referências a Montante {#upstream-references}
+## Referências do repositório upstream {#upstream-references}
 
-- [Norito especificação de formato](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/norito.md)
-- [Norito crate README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/norito/README.md)
+- [Especificação do formato Norito](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/norito.md)
+- [Norito crate README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/norito/README.md)

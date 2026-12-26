@@ -1,56 +1,69 @@
 ---
 translation_locale: mn
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 нь эхний ангийн Hyperledger Iroha платформ юм. Энэ нь өөрийн сервер дээр суурилсан сүлжээ болон нэг тодорхой кодны сангаас олон өгөгдлийн орон зай бүхий SORA Nexus суурилуулалтын загварыг дэмждэг.
+Iroha 3 бол данс, хөрөнгө бүртгэх, тэдгээрийг тодорхой заасан зөвшөөрлийн дагуу шилжүүлэх, ухаалаг гэрээ ажиллуулахад зориулсан блокчейн платформ юм. Нэг ижил программ хангамж өөрийн байршуулдаг сүлжээг ч, өгөгдлийн орон зайд хуваагдсан SORA Nexus сүлжээг ч ажиллуулдаг.
 
-Өндөр түвшинд, Iroha 3 нь дараах зүйлсийг хослуулдаг:
+Ерөнхийд нь авч үзвэл Iroha 3 дараах зүйлсийг нэгтгэдэг:
 
-- тодорхой үр дүнтэй гүйцэтгэл ба хадгалалт
-- Iroha ухаалаг гэрээний зөөвөрлөж болох виртуал машин (IVM)
-- Norito нь ганц протокол-стандарт серилизацийн формат болгон
-- Torii үйлчлүүлэгч, оператор болон апп-д чиглэсэн APIs
-- Sumeragi заавал өгөгдөл авах боломжтой, найдвартай дамжуулалт бүхий зөвшилцөл
-- домэйнгүй нэг протокол-стандарт дансууд, тусад нь холбогдсон хүний уншиж болох нэрийг ашиглах өөр нэртэй
+- детерминистик гүйцэтгэл ба хадгалалт
+- зөөврийн ухаалаг гэрээнд зориулсан Iroha Virtual Machine (IVM)
+- дамжуулах каноник формат болох Norito
+- клиент, оператор, аппликейшнд зориулсан API-ийг өгдөг Torii
+- Sumeragi, блокийг эцэслэдэг, Византийн алдаанд тэсвэртэй зөвшилцлийн протокол
+- хүн уншихад ойлгомжтой алиасыг нь тусад нь холбодог, домэйнгүй каноник данс
 
-## Хурдан эхлэлт {#quickstart}
+## Түргэн эхлэл {#quickstart}
 
-Хэрэв та бүхнийг шинээс эхэлж байгаа бол эдгээр хуудаснуудыг дарааллаар нь дагана уу:
+Хүссэн үр дүнгээ сонго. Та хөтчөөс эхэлж, дараа нь хэрэгслүүдийг суулгаж болно.
 
-1. [Суурилуулах Iroha 3](/mn/get-started/install-iroha.md)
-2. [Эхлүүлэх Iroha 3](/mn/get-started/launch-iroha.md)
-3. [CLI ашиглан Iroha 3 ажиллуулах](/mn/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus өгөгдлийн сангуудтай холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
-5. [Хувийн өгөгдөл хадгалах сангийн төлбөрийг ивээн тэтгэх](/mn/get-started/private-dataspace-fee-sponsor.md)
+<StartPaths />
 
-## SDKs {#sdks}
+### Өөрийн сүлжээний хэрэгслүүдийг суулгана уу {#install-the-tools-for-your-own-network}
 
-Энэ сайтанд баримтжуулсан одоогийн SDK оруулах оруулгууд нь:
+1. [Iroha 3 суулгах](/mn/get-started/install-iroha.md)
+2. [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md)
+3. [Iroha 3-ыг CLI-аар ажиллуулах](/mn/get-started/operate-iroha-via-cli.md)
+
+Дараа нь богино, шалгаж болох жоруудыг [жорын эмхэтгэл](/mn/cookbook/)-ээс үзнэ үү: хөрөнгө, NFT, зөвшөөрөл, триггер, олон гарын үсэг, гэрээ, хэтэвч.
+
+- [Аппликейшн үүсгэх](/mn/guide/applications.md)
+- [Алдааг олж засварлах](/mn/help/overview.md)
+
+### Нэмэлт сүлжээний онцлогууд {#optional-network-features}
+
+- [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
+- [Хувийн өгөгдлийн орон зайн хураамжийг спонсорлох](/mn/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+Энэ сайтад баримтжуулсан SDK-ийн одоогийн эхлэх хуудсууд:
 
 - [Rust](/mn/guide/tutorials/rust.md)
 - [Python](/mn/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/mn/guide/tutorials/javascript.md)
-- [Kotlin, Android, ба Java](/mn/guide/tutorials/kotlin-java.md)
+- [Kotlin, Android ба Java](/mn/guide/tutorials/kotlin-java.md)
 - [Swift ба iOS](/mn/guide/tutorials/swift.md)
+- [C# ба .NET](/mn/guide/tutorials/csharp.md)
 
-## Үйл ажиллагааны лавлагаа {#operator-references}
+## Операторын лавлагаа {#operator-references}
 
-Сүлжээг ажиллуулж байхдаа та хамгийн их ашиглах хуудсууд нь:
+Сүлжээ ажиллуулах явцад хамгийн их ашиглах хуудсууд:
 
-- [Iroha хоёртын файлуудтай ажиллах](/mn/reference/binaries.md)
-- [блокчэйн үүсгэж эхлэх лавлагаа](/mn/reference/genesis.md)
-- [Torii API төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md)
-- [SORA Nexus өгөгдлийн сангуудтай холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
-- [Хувийн өгөгдөл хадгалах сангийн төлбөрийг ивээн тэтгэх](/mn/get-started/private-dataspace-fee-sponsor.md)
-- [Тохиромжийн матриц](/mn/reference/compatibility-matrix.md)
+- [Iroha-ийн бинар файлуудтай ажиллах](/mn/reference/binaries.md)
+- [Генезисийн лавлагаа](/mn/reference/genesis.md)
+- [Torii-ийн төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md)
+- [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md)
+- [Хувийн өгөгдлийн орон зайн хураамжийг спонсорлох](/mn/get-started/private-dataspace-fee-sponsor.md)
+- [Нийцлийн хүснэгт](/mn/reference/compatibility-matrix.md)
 
-## Дэлгэрэнгүйг үзэх {#learn-more}
+## Дэлгэрэнгүй мэдээлэл {#learn-more}
 
-- [Iroha эх сурвалжийн агуулах](https://github.com/hyperledger-iroha/iroha)
-- [Баримт бичгийн эх сурвалжийн хадгалах сан](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha-ийн эх кодын репозитор](https://github.com/hyperledger-iroha/iroha)
+- [Баримт бичгийн эх репозитор](https://github.com/hyperledger-iroha/iroha-docs)

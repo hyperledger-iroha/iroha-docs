@@ -1,56 +1,69 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 是首次发布的 Hyperledger Iroha 支持自主托管的网络和多数据空间 SORA Nexus 基于一个确定性代码基础的部署模型.
+Iroha 3 是一个区块链平台，用于注册账户和资产、按照明确的权限转移资产，以及运行智能合约。同一套软件既可以运行你自行托管的网络，也可以运行 SORA Nexus，即一个划分为多个数据空间的网络。
 
-在高水平上, Iroha 3 结合:
+概括而言，Iroha 3 结合了：
 
-- 确定性执行和存储
-- Iroha 移动智能合同虚拟机 (IVM)
-- Norito 作为规范序列化格式
-- Torii 用于客户端,运营商和应用程序面向 APIs
-- Sumeragi 与强制性的数据可用性和可靠的广播达成一致
-- 没有域名的可信账户,具有单独绑定的人类可读的号
+- 确定性的执行和存储
+- 用于可移植智能合约的 Iroha Virtual Machine（IVM）
+- 作为规范传输格式的 Norito
+- 为客户端、运维人员和应用提供 API 的 Torii
+- Sumeragi，对区块进行最终确认的拜占庭容错共识协议
+- 不含域的规范账户，以及单独绑定的人类可读别名
 
-## 快速开始 {#quickstart}
+## 快速入门 {#quickstart}
 
-如果您从零开始,请按顺序关注以下页面:
+选择您想要的结果。您可以在浏览器中启动并稍后安装工具。
+
+<StartPaths />
+
+### 为您自己的网络安装工具 {#install-the-tools-for-your-own-network}
 
 1. [安装 Iroha 3](/zh-hans/get-started/install-iroha.md)
 2. [启动 Iroha 3](/zh-hans/get-started/launch-iroha.md)
-3. [通过 CLI](/zh-hans/get-started/operate-iroha-via-cli.md)运行 Iroha 3
-4. [连接到 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
-5. [赞助商私人数据空间费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
+3. [通过 CLI 操作 Iroha 3](/zh-hans/get-started/operate-iroha-via-cli.md)
 
-## SDKs {#sdks}
+然后查阅[实战手册](/zh-hans/cookbook/)，其中包含简短且可验证的示例：资产、NFT、权限、触发器、多签、合约和钱包。
 
-目前在本站记录的 SDK 入口点是:
+- [构建一个应用程序](/zh-hans/guide/applications.md)
+- [故障排除](/zh-hans/help/overview.md)
+
+### 可选网络功能 {#optional-network-features}
+
+- [连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
+- [为私有数据空间赞助费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+本站目前提供以下 SDK 入门文档：
 
 - [Rust](/zh-hans/guide/tutorials/rust.md)
 - [Python](/zh-hans/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/zh-hans/guide/tutorials/javascript.md)
-- [Kotlin,Android 和Java](/zh-hans/guide/tutorials/kotlin-java.md)
-- [Swift 和iOS](/zh-hans/guide/tutorials/swift.md)
+- [Kotlin、Android 与 Java](/zh-hans/guide/tutorials/kotlin-java.md)
+- [Swift 与 iOS](/zh-hans/guide/tutorials/swift.md)
+- [C# 与 .NET](/zh-hans/guide/tutorials/csharp.md)
 
-## 运营商参考 {#operator-references}
+## 运维参考 {#operator-references}
 
-在运行网络时,您最经常使用的页面是:
+运行网络时最常用的页面包括：
 
-- [与 Iroha 二进制](/zh-hans/reference/binaries.md) 合作
-- [创世记引用](/zh-hans/reference/genesis.md)
+- [使用 Iroha 二进制文件](/zh-hans/reference/binaries.md)
+- [创世区块参考](/zh-hans/reference/genesis.md)
 - [Torii 端点](/zh-hans/reference/torii-endpoints.md)
-- [连接到 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
-- [赞助商私人数据空间费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
+- [连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
+- [为私有数据空间赞助费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
 - [兼容性矩阵](/zh-hans/reference/compatibility-matrix.md)
 
 ## 了解更多 {#learn-more}
 
-- [Iroha 源存储库](https://github.com/hyperledger-iroha/iroha)
-- [文件来源存储库](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha 源码仓库](https://github.com/hyperledger-iroha/iroha)
+- [文档源码仓库](https://github.com/hyperledger-iroha/iroha-docs)

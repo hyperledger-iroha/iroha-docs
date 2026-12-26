@@ -1,82 +1,130 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6+codex
 ---
-# 解决部署问题 {#troubleshooting-deployment-issues}
 
-本节为 Iroha 3 部署提供了故障解决技巧.如果您遇到的问题没有描述在这里,请通过 [电报](https://t.me/hyperledgeriroha)联系我们
+# 排查部署问题 {#troubleshooting-deployment-issues}
 
-## 从生成的构件开始. {#start-with-generated-artifacts}
+[节点没有出块](./overview.md#no-blocks) · [运维手册](/zh-hans/guide/best-practices/operations.md#runbooks)
 
-对于本地和测试部署,优先使用 Kagami 生成的构件而不是手写的对等节点文件:
+## 从生成的构件入手 {#start-with-generated-artifacts}
+
+对于本地部署和测试部署，优先使用 Kagami 生成的构件，而不是手写的对等节点文件：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-生成的目录包含对等节点配置,创世材料,启动脚本以及 README 为 Iroha 3 构建线.
+生成的目录包含对等节点配置、创世材料、启动脚本，以及适用于 Iroha 3 构建系列的 README。如果验证节点位于不同的机器上，使用 `kagami node init` 和 `kagami network create`。参见[网络部署密钥](/zh-hans/guide/configure/keys-for-network-deployment.md)。
 
-## 对等节点不开始 {#peer-does-not-start}
+## 对等节点无法启动 {#peer-does-not-start}
 
-首先要检查这些物品:
-
-- `iroha3d --config <path>`在对等节点自己的档案 TOML 中的点.
-- 在同等配置中, `public_key` 和 `private_key`属于同一键对.
-- `genesis.public_key`与签署创世交易所使用的密钥相匹配.
-- 验证器对等节点身份使用 BLS-正常密钥,并且`trusted_peers_pop`包含本地密钥和可信任对等节点的拥有证明条目.
-- Torii 和 P2P 的港口已经没有其他工艺的约束.
-- Kura 存储目录属于同一个链,并不是从不同的网络配置文件复制.
-
-如果 daemon 阅读超过一个 TOML 层时,请使用配置追踪:
+先让守护进程检查配置。它会报告第一个问题，并且不会启动节点：
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
-## Docker 和复合 {#docker-and-compose}
+验证解析后的配置和可用的创世材料，然后退出，不绑定网络套接字。配置和创世区块均有效时，守护进程输出 `Ready`；配置有效但本地没有创世区块时，输出 `Pending`。与真正启动时一样，如果缺少 SoraNet 传输身份或流式传输身份，会先创建该身份。
 
-生成 从当前的 Kagami localnet输出中编写,以便命令行参数和配置文件与已检查出来的代码匹配:
+然后检查以下各项：
+
+- `iroha3d --config <path>` 指向该对等节点自己的 TOML 文件。
+- 对等节点配置中的 `public_key` 与 `<data_dir>/secrets/validator.key` 中的私钥相对应。
+- 只有运行 `iroha3d` 的用户才能读取 `<data_dir>/secrets/` 中的文件。
+- `genesis.public_key` 与用于签署创世交易的密钥匹配，并且 `genesis.expected_hash_file` 指定与其一起创建的哈希文件。
+- 验证节点的对等节点身份使用 BLS-Normal 或 ML-DSA-65 密钥，并且 `trusted_peers_pop` 包含每个验证节点的持有证明条目。观察节点没有条目。
+- 配置中不包含未知键。
+- Torii 和 P2P 的端口尚未被其他进程占用。
+- Kura 存储目录属于同一条链，并且不是从另一个网络配置方案复制而来的。
+
+如果守护进程读取多个 TOML 层，使用配置跟踪：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
+```
+
+## 新网络不产生区块 {#new-network-creates-no-blocks}
+
+`blocks` 是账本高度，`peers` 是已连接的对等节点数，`queue_size` 是等待中的交易数。验证节点不会创建空区块，因此空闲网络的高度保持不变是正常现象。
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+如果对等节点已连接，但区块高度停留在 1，在日志中查找 `this validator key has no safety record for this chain`。新网络首次启动时，每个验证节点都必须使用 `--sumeragi-assert-fresh-key` 启动一次：
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Kagami 生成的启动脚本和 Compose 文件会替你传递该标志。
+
+切勿对丢失数据的验证节点使用该标志。在正在运行的对等节点重新记录其密钥之前，此类验证节点不会签署任何内容。在 `kagami localnet generate` 生成的文件包中，创建空文件 `nodes/peerN/state/sumeragi-reanchor`，即可以这种方式启动一次该验证节点。
+
+**验证**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` 只用于判断进程是否响应。使用 `/readyz` 进行流量准入。它会返回 `Ready`，或返回 `503` 以及一句说明原因的文字。
+
+[恢复验证节点](/zh-hans/guide/best-practices/operations.md#validator-recovery)
+
+## Docker 与 Compose {#docker-and-compose}
+
+根据当前的 Kagami 本地网络输出生成 Compose，使命令行参数和配置文件与已检出的代码匹配：
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-如果构建部署开始,然后停下来,请检查 daemon日志:
+如果 Compose 部署启动后停滞，检查守护进程日志中是否存在以下情况：
 
-- 没有匹配 `chain`
-- 一个使用不同的创世交易或表现的对等节点
-- 广告的 P2P 地址,仅在集装箱网络内工作
-- 在再生产后的本地体积重复使用
+- `chain` 不匹配
+- 某个对等节点使用不同的创世交易或创世清单
+- 所公布的 P2P 地址只在容器网络内部有效
+- 重新生成创世区块后仍重复使用旧的对等节点状态
 
-在测试新创世时,在重新启动堆之前删除旧的 Kura 卷.将旧块存储到新的创世中会导致重播失败.
+生成的 Compose 文件会挂载本地网络文件包中每个对等节点的 `nodes/peerN` 目录。测试新的创世区块时，停止整个栈，删除整个文件包，然后重新生成文件包和 Compose 文件。对等节点不能将旧的区块存储与新的创世区块一起使用。
 
-## 科伯尼特 {#kubernetes}
+## Kubernetes {#kubernetes}
 
-对于Kubernetes来说,将每个验证器视为具有状态的基础设施:
+对于 Kubernetes，将每个验证节点视为有状态的基础设施：
 
-- 给每个对等节点一个稳定的身份密钥和稳定的持久量
-- 暴露其他对等节点可以从集群内部解决的 P2P 地址
-- 装备配置和生成文件作为部署不可变的配置
-- 推出所有创世或拓变化是故意的,而不是作为自动配置地图更新
+- 为每个对等节点提供稳定的身份密钥和稳定的持久卷。切勿使用同一个验证节点密钥运行两个 Pod
+- 公布其他对等节点可以从集群内部解析的 P2P 地址
+- 在一次发布中，将配置文件和创世文件作为不可变配置挂载
+- 有计划地发布所有创世区块变更或拓扑变更，而不是通过 config-map 的自动刷新进行
 
-如果一个模块重启一次,请将模块中的转载配置与预期的 [`peer.template.toml`](/zh-hans/reference/peer-config/index.md#template)进行比较,并检查对等节点是否正在播放旧的 Kura 数据.
+如果某个 pod 反复重新启动，将该 pod 中渲染后的配置与预期的 [`peer.template.toml`](/zh-hans/reference/peer-config/index.md#template) 进行比较，并检查对等节点是否正在重放旧的 Kura 数据。
 
-## 索拉的个人资料 {#sora-profile}
+## Sora 配置 {#sora-profile}
 
-使用 Nexus,SoraFS 或多行道流的私人或本地 Iroha 3 部署应启动标准大emon,Sora配置文件已实现:
+启用 SoraFS、自定义通道或多通道路由的私有或本地 Iroha 3 部署，必须在启用 Sora 配置的情况下启动标准守护进程。如果没有 `--sora`，守护进程会拒绝使用此类配置启动：
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
 ```
 
-在同一网络中的验证器中,使用相同的配置文件.
+同一网络中的所有验证节点应一致使用相同的 Sora 配置。不要将 `--sora` 与包含 `profile` 键的节点文件一起使用。该键已经选择了一个完整的内置配置。
 
-公共的 Taira 验证器使用专用启动器,它执行 Taira 的精确链接,列表,禁用嵌入式存储- SoraFS 和运行时签署者配置.在启动之前验证呈现的 Taira 配置:
+公共 Taira 验证节点使用专用启动器，该启动器强制执行 Taira 确切的链、名册、已禁用的内嵌 SoraFS 存储和运行时签名器配置方案。启动之前，验证渲染后的 Taira 配置：
 
 ```bash
 iroha3d_taira --sora \
@@ -84,4 +132,4 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-不要开始一个公众 Taira 具有通用验证器 `iroha3d`; 查看 [`iroha3d` CLI 参考](/zh-hans/reference/iroha3d-cli.md) 对于强制性个人资料.
+不要使用通用的 `iroha3d` 启动公共 Taira 验证节点；所强制执行的配置方案参见 [`iroha3d` CLI 参考](/zh-hans/reference/iroha3d-cli.md)。

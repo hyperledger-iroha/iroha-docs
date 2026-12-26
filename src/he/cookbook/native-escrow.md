@@ -1,37 +1,38 @@
 ---
 translation_locale: he
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # נאמנות מובנית לנכסים {#native-asset-escrow}
 
 ## התוצאה {#outcome}
 
-בחרו בין נאמנות שוק לבין נעילת נכס הקשורה ליעד, הפעילו את מחזור החיים הנוכחי בעל הטיפוסים המוגדרים באמצעות Rust או Python, קשרו כל ניסיון חוזר של נעילה לסכום שנותר ושנצפה בפועל, והדרו את ממשק הנאמנות המובנה של Kotodama מ־JavaScript.
+בחרו בין נאמנות לזירת מסחר לבין נעילת נכס שקשורה ליעד, הריצו את מחזור החיים הנוכחי עם הטיפוסים ב-Rust או ב-Python, קשרו כל ניסיון חוזר בנעילה לסכום הנותר שראיתם בפועל, והדרו מ-JavaScript את ממשק הנאמנות המובנית של Kotodama.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- הגדרת נכס מספרית ופותח/מוכר שבבעלותו כמות מספקת.
-- לקוחות I105 ממומנים בעלי מפתח יחיד עבור כל צד ששולח שלב. השתמשו בכוונת `fee_payment` עדכנית שבה הסמכות משלמת, ושנכס העמלה שלה תואם לתגובה הנוכחית של פוסיט Taira; אל תטמיעו asset ID מתוך התיעוד.
-- גרסת ה־SDK הנוכחית ל־Rust או ל־Python מתוך commit ‏Iroha ‏`0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- לדוגמת המהדר ב־JavaScript נדרשים Node.js 24, החבילה `@iroha/iroha-js` שנבנתה מקומית והמארח המובנה שלה `iroha_js_host`; פעלו לפי [הגדרת בנייה מקוד המקור של SDK ל־JavaScript](/he/guide/tutorials/javascript.md#build-from-source). גרסאות לדפדפן חייבות לספק `compilerUrl` במקום לטעון את המארח המובנה.
-- על Taira לקבל את הוראות העברת הנכס והנאמנות. בעלי נכסים יכולים להשתמש במחזור החיים הרגיל כאשר מדיניות הנכס שלהם מאפשרת זאת; פתרון מחלוקת דורש את ההרשאה הגלובלית `CanResolveEscrowDispute`. השתמשו ברשת מקומית שנוצרה אם הסמכות הדרושה אינה זמינה ברשת הציבורית.
+- הגדרת נכס מספרי, וחשבון שיוצר את הנעילה או מוכר, שמחזיקים כמות מספקת.
+- חשבון I105 בעל מפתח יחיד שיש בו יתרה, לכל צד ששולח שלב. כל צד משלם את עמלת הרשת על העסקאות שלו.
+- ה-SDK הנוכחי של Rust או של Python מקומיט `a75648058b70af6a961af0570ed8142520aeca8b` של Iroha.
+- לדוגמה של המהדר ב-JavaScript, Node.js 24 וחבילת `@iroha/iroha-js` שנבנתה מקומית עם מודול ה-native `iroha_js_host` שלה; פעלו לפי [הגדרת הבנייה מהמקור של ה-SDK ל-JavaScript](/he/guide/tutorials/javascript.md#build-from-source). בניות לדפדפן חייבות לספק `compilerUrl` במקום לטעון את מודול ה-native.
+- רשת מקומית שנוצרה לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), או רשת אחרת שבה הצדדים מחזיקים בנכס. בעלי נכסים יכולים להשתמש במחזור החיים הרגיל כשמדיניות הנכס שלהם מתירה זאת. הכרעה במחלוקת דורשת את ההרשאה הגלובלית `CanResolveEscrowDispute`.
 
-נאמנות בזירת מסחר מייצגת מוכר, קונה, תשלום מחוץ לשרשרת ושחרור. נעילה כללית מציינת יעד, ואפשר גם סמכות שחרור נפרדת; היא תומכת במשיכה חלקית, ביטול ותפוגה.
+נאמנות לזירת מסחר מתארת מוכר, קונה, תשלום מחוץ לשרשרת ושחרור. נעילות כלליות נוקבות ביעד, ואם רוצים גם בחשבון נפרד המוסמך לשחרור; הן תומכות במשיכה חלקית, בביטול ובתפוגה.
 
-## צעדים {#steps}
+## שלבים {#steps}
 
-### 1. השלמת נאמנות בזירת מסחר באמצעות Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. השלמת נאמנות לזירת מסחר באמצעות Rust {#_1-complete-a-marketplace-escrow-with-rust}
 
-פונקציה זו מקבלת IDs ולקוחות בעלי טיפוס ממשי. היא פותחת 40 יחידות, מאפשרת לקונה לקבל את ההצעה ולסמן שהתשלום מחוץ לשרשרת נשלח, ואז מאפשרת למוכר לשחרר את המשמורת. כל שליחה מציינת באמצעות `FeePaymentIntent` את הסמכות המשלמת את העמלה.
+הפונקציה הזאת מקבלת מזהים אמיתיים עם טיפוסים ולקוחות. היא פותחת נאמנות של 40 יחידות, מאפשרת לקונה לקבל אותה ולסמן תשלום מחוץ לשרשרת, ואז מאפשרת למוכר לשחרר את המשמורת. כל שליחה נוקבת בחשבון החותם כמשלם העמלה באמצעות `FeePaymentIntent`, ו-`submit` חוזרת אחרי שהעסקה מגיעה למצב Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-חשבון המשמורת מנוהל בידי ספר החשבונות. הענקת אסימון רגיל להעברת נכס אינה מאפשרת לרוקן משמורת פעילה מחוץ למחזור החיים של הנאמנות.
+`EscrowId::new(Hash::new("your-offer-name"))` גוזרת מזהה נאמנות משם. חשבון המשמורת מנוהל בידי ספר החשבונות. הענקה של אסימון הרשאה רגיל להעברת נכסים אינה מאפשרת לרוקן משמורת פעילה מחוץ למחזור החיים של הנאמנות.
 
-### 2. פתיחה ומשיכה חלקית של נעילה כללית באמצעות Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. יצירת נעילה כללית ומשיכה חלקית ממנה באמצעות Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-סמכות השחרור מבצעת שאילתה על הרשומה המובנית החתומה לפני המשיכה. העברת הערך המדויק של `remaining_amount` מספקת בקרת מקביליות אופטימית: בקשה מקבילה מיושנת נדחית במקום לחייב את המשמורת פעמיים.
+החשבון המוסמך לשחרור מתשאל בבקשה חתומה את הרשומה המובנית לפני המשיכה. העברה של ה-`remaining_amount` המדויק הזה מספקת בקרת מקביליות אופטימית: בקשה מקבילה לא מעודכנת נדחית, במקום לחייב את המשמורת פעמיים.
+
+צרו את הלקוח לרשת מדויקת אחת, כמו ב[מדריך המעשי ל-Python](/he/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+הפונקציה מקבלת את הלקוח הזה, את מזהי החשבון של הצדדים ואת הבתים הגולמיים של המפתחות הפרטיים. ה-SDK גוזר את מזהה הנאמנות בספר החשבונות מגיבוב של הטקסט `escrow_id`.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-ה־Python SDK יכול לבצע את השאילתה אוטומטית כאשר `expected_remaining_amount` מושמט, אך העברת הערך שנצפה מציגה במפורש בקוד היישום את התנאי הכלכלי המוקדם שעליו חותמים.
+החשבון החותם משלם את העמלה, אלא אם אתם מעבירים `fee_payment`.
 
-בתהליכי נעילה ב־Rust, הבונים הנוכחיים דורשים גם את הסכום שנצפה:
+ה-SDK של Python יכול להריץ את השאילתה אוטומטית כשמשמיטים את `expected_remaining_amount`, אבל העברת הערך שנצפה הופכת את התנאי הכלכלי החתום לגלוי בקוד היישום.
+
+בתהליכי נעילה ב-Rust, הבנאים הנוכחיים דורשים גם הם את הסכום שנצפה:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` מקבל שלושה ערכים; `CancelAssetLock::new` מקבל שניים. השמטת הסכום הנותר הצפוי היא צורת קריאה ישנה ולא בטוחה.
+`DrawdownAssetLock::new` מקבלת שלושה ערכים; `CancelAssetLock::new` מקבלת שניים. שתיהן דוחות את הבקשה כשהנעילה מחזיקה סכום אחר.
 
 ### 3. הידור ממשק הנאמנות של Kotodama מתוך JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript אינו צריך להמציא הוראות מובנות ללא טיפוס. המהדר הנוכחי חושף ל־Kotodama את פעולות הנאמנות המובנות של ספר החשבונות; הפריסה והקריאות מתבצעות לאחר מכן לפי [בנייה ופריסה של חוזה חכם](./smart-contracts.md).
+אין צורך להמציא ב-JavaScript הוראות מובנות בלי טיפוסים. המהדר הנוכחי חושף ל-Kotodama את פונקציות הנאמנות המובנות של ספר החשבונות; הפריסה והקריאות ממשיכות לפי [בנייה ופריסה של חוזה חכם](./smart-contracts.md).
 
-שמרו זאת בשם `native_escrow.ko`:
+שמרו את הקוד הזה בשם `native_escrow.ko`:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-שמרו את הקוד הבא בשם `compile-native-escrow.mjs` והשתמשו בו כדי להדר את קוד המקור המדויק הזה מתוך Node.js:
+שמרו את הקוד הבא בשם `compile-native-escrow.mjs`, והשתמשו בו כדי להדר את אותו קוד מקור בדיוק מתוך Node.js:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-הריצו אותו מסביבת החבילה שנבנתה מקוד המקור ומתוארת בתנאים המוקדמים:
+הריצו אותו מסביבת החבילה שנבנתה מהמקור, כמתואר בדרישות המקדימות:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## אימות {#verify}
 
-בנאמנות של זירת מסחר, בצעו שאילתה באמצעות `FindAssetEscrowById` ובדקו את החזקות הנכס של שני הצדדים לאחר השחרור. הרשומה חייבת להיות במצב `Released`, לציין את הקונה שקיבל את ההצעה ולא להציג סכום שנותר במשמורת. עבור נעילת Python לעיל, שמרו את ה־ID שהוחזר וחזרו על השאילתה החתומה:
+בנאמנות לזירת מסחר, הריצו אחרי השחרור שאילתה על `FindAssetEscrowById` ועל החזקות הנכס של שני הצדדים. הרשומה חייבת להיות `Released`, לנקוב בשם הקונה שקיבל את ההצעה, ולא להראות יתרה כלשהי במשמורת. בנעילה ב-Python שלמעלה, שמרו את המזהה שהוחזר וחזרו על השאילתה החתומה:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-בצעו שאילתה גם על החזקת הנכס של היעד ואשרו שהיא גדלה בארבע יחידות. קבלת עסקה ללא רשומת הנאמנות והמצב שלאחר העסקה של היעד היא אימות חלקי בלבד.
+הריצו שאילתה גם על החזקת הנכס של היעד, וודאו שהיא גדלה בארבע יחידות. קבלה של עסקה בלי רשומת הנאמנות ובלי מצב היעד אחרי הפעולה היא אימות חלקי.
 
 ## פתרון בעיות {#troubleshooting}
 
-- `Not permitted` בעת הפתיחה משמעו בדרך כלל שהסמכות אינה יכולה להעביר את הנכס שנבחר אל המשמורת. לפתרון מחלוקת יש שער גלובלי נפרד, `CanResolveEscrowDispute`.
-- דחייה מסוג `expected remaining amount` היא התנגשות של מקביליות אופטימית. בצעו שוב שאילתה על הרשומה, החליטו אם המשיכה או הביטול האחרים היו מכוונים, וחתמו על הוראה חדשה רק אם המצב החדש מקובל.
-- רק סמכות השחרור שהוגדרה יכולה למשוך מנעילה מהימנה. היעד אינו יכול לשחרר אותה רק משום שהוא עתיד לקבל את הכספים.
-- שחרור בזירת מסחר תקף רק לאחר מצב של קבלה ושליחת תשלום; ביטול מוגבל למצבים מוקדמים יותר במחזור החיים.
-- תפוגה משתמשת בזמן הסמכותי של ספר החשבונות. אל תתייחסו לפקיעת timeout מקומי לפי שעון המערכת כהוכחה ש־`ExpireAssetLock` יתקבל.
-- כשל עמלה מיוחס לצד ששולח את השלב במחזור החיים. מַמנו בנפרד את הקונה, המוכר/הפותח וסמכות השחרור ב־Taira.
+- `Not permitted` בזמן הפתיחה פירושו בדרך כלל שהחשבון החותם אינו רשאי להעביר את הנכס שנבחר למשמורת. להכרעה במחלוקות יש תנאי גלובלי נפרד, `CanResolveEscrowDispute`.
+- דחייה של `expected remaining amount` היא התנגשות של בקרת המקביליות האופטימית. הריצו שוב שאילתה על הרשומה, החליטו אם המשיכה או הביטול האחרים היו מכוונים, וחתמו על הוראה חדשה רק אם המצב החדש מקובל עליכם.
+- רק החשבון המוסמך לשחרור שהוגדר יכול למשוך מנעילה מהימנה. היעד אינו יכול לשחרר אותה רק מפני שהוא עתיד לקבל את הכספים.
+- שחרור בזירת מסחר תקף רק אחרי קבלת ההצעה ואחרי שהמצב מציין שהתשלום נשלח; ביטול מוגבל למצבים המוקדמים יותר של מחזור החיים.
+- התפוגה משתמשת בזמן המוסמך של ספר החשבונות. אל תתייחסו לפסק זמן לפי השעון המקומי כהוכחה ש-`ExpireAssetLock` יעבור.
+- כשל בעמלה שייך לצד ששולח את אותו שלב במחזור החיים. הפקידו כספים בנפרד בחשבון של הקונה, בחשבון של המוכר או של מי שיצר את הנעילה ובחשבון המוסמך לשחרור.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [מודל הוראות הנאמנות המובנית ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [בדיקות שילוב של נאמנות מובנית ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [שיטות לקוח Python לנאמנות ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [דוגמת נאמנות מובנית ב־Kotodama ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [מודל ההוראות של הנאמנות המובנית בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [בדיקות אינטגרציה של הנאמנות המובנית בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [שיטות לקוח הנאמנות של Python בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [דוגמת הנאמנות המובנית של Kotodama בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
 - [נאמנות מובנית לנכסים](/he/blockchain/escrow.md)
-- [נכסים בני־חליפין](./fungible-assets.md)
+- [נכסים חליפיים](./fungible-assets.md)
 - [הרשאות ותפקידים](./permissions-and-roles.md)

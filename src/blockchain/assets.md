@@ -19,6 +19,7 @@ An `AssetDefinition` contains:
 - `metadata`: arbitrary key-value metadata
 - `balance_scope_policy`: whether balances are global or
   dataspace-restricted
+- `owning_domain`: the domain that the definition belongs to, if any
 - `owned_by`: the account that registered or owns the definition
 - `total_quantity`: total issued quantity
 - `confidential_policy`: policy for shielded asset operations
@@ -34,7 +35,7 @@ An `Asset` contains:
 
 - `id`: an `AssetId`, which combines the asset definition, holder account,
   and optional balance scope
-- `value`: a `Numeric` balance
+- `value`: a `Quantity` balance, which cannot be negative
 
 The holder account is canonical and domainless. The asset definition may be
 projected under a dataspace-qualified domain, for example
@@ -98,21 +99,8 @@ All three examples are reads. To mint, burn, or transfer assets on Taira, use a
 faucet-funded account and the guarded flow in
 [Connect to SORA Nexus Dataspaces](/get-started/sora-nexus-dataspaces.md).
 
-For a fee-paying Taira asset example, save the faucet helper from
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)
-as `taira_faucet_claim.py`, then claim the faucet asset first and use it as the
-transaction gas asset:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-```
-
-Then include `--metadata ./taira.tx-metadata.json` on `ledger asset mint`,
-`ledger asset burn`, and `ledger asset transfer` commands.
+Every `ledger asset mint`, `burn`, and `transfer` command needs a fee payer. Use
+`--fee-payer authority` to pay from the signing account.
 
 ## Instructions
 
@@ -124,6 +112,19 @@ Special Instructions:
 - [`Transfer`](/blockchain/instructions.md#transfer)
 - [`SetKeyValue` and `RemoveKeyValue`](/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
+These rules apply by default:
+
+| Action | Who can do it | Tokens for other accounts |
+| --- | --- | --- |
+| Register a definition in a domain | Domain owner | None |
+| Mint | Definition owner | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Burn | Holder of the balance or definition owner | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Transfer a balance | Holder of the balance | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+The definition owner can also restrict accounts: block transfers, cap the outgoing
+amount for a period, or cap a balance. See
+[Asset Transfer Controls](/blockchain/financial-instruments.md#asset-transfer-controls).
+
 See also:
 
 - [CLI guide](/get-started/operate-iroha-via-cli.md)
@@ -132,3 +133,5 @@ See also:
 - [JavaScript/TypeScript tutorial](/guide/tutorials/javascript.md)
 - [Data model](/blockchain/data-model.md)
 - [NFTs](/blockchain/nfts.md)
+- [Native Asset Escrow](/blockchain/escrow.md)
+- [Financial Instruments](/blockchain/financial-instruments.md)

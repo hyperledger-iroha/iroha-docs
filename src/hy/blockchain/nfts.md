@@ -1,70 +1,70 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT-ը եզակի գրասենյակային օբյեկտ է, որը ունի մեկ սեփականատեր: Օգտագործեք NFTs, երբ արձանագրությունը պահանջում է իր ինքնությունը, մեթադատները, կյանքի շրջանի իրադարձությունները եւ տիրապետության փոխանցման սեմանտիկան, բայց չի պահանջում թվային մնացորդ:
+Iroha-ի NFT-ն մատյանի եզակի օբյեկտ է՝ մեկ սեփականատիրոջով։ NFT-ներն օգտագործեք, երբ գրառմանն անհրաժեշտ են իր սեփական ինքնությունը, մետատվյալները, կենսացիկլի իրադարձությունները և սեփականության փոխանցման կանոնները, բայց թվային մնացորդ պետք չէ։
 
-Ի տարբերություն թվային [ ակտիվի](/hy/blockchain/assets.md), NFT-ը չունի ճշգրտություն, mintability կամ հաշվեկվարկային քանակություններ: NFT-ը գոյություն ունի որպես մեկ գրանցված օբյեկտ, եւ սեփականությունը հետեւում է անմիջապես այդ օբյեկտին:
+Ի տարբերություն թվային [ակտիվի](/hy/blockchain/assets.md)՝ NFT-ն չունի ճշգրտություն, թողարկելիություն կամ առանձին հաշիվների քանակներ։ NFT-ն գոյություն ունի որպես մեկ գրանցված օբյեկտ, և սեփականությունը հաշվառվում է հենց այդ օբյեկտում։
 
-## Կազմակերպություն {#structure}
+## Կառուցվածք {#structure}
 
-Գրանցված `Nft` պարունակում է:
+Գրանցված `Nft`-ն պարունակում է՝
 
-- `id`: մի `NftId`
-- `content`: մետադատա, որը նկարագրում է NFT
-- `owned_by`: հաշիվը, որը պատկանում է NFT:
+- `id`՝ `NftId`
+- `content`՝ NFT-ն նկարագրող մետատվյալներ
+- `owned_by`՝ NFT-ին տիրապետող հաշիվը
 
-`content` դաշտը `Metadata` քարտեզ է: Պահպանեք այն համապարփակ. այնտեղ պահեք նկարագրական դաշտերը, կայուն հղումները, շիշները, URIs կամ SoraFS ուղիները: Խանրի՛ք մեծ փաստաթղթեր, լրատվամիջոցներ կամ բարձր քրոնային հավելվածների վիճակը անջատված եւ պահեք միայն ստուգելի հղում NFT:
+`content` դաշտը `Metadata` քարտեզ է։ Պահեք այն կարճ. դրանում գրեք նկարագրական դաշտեր, կայուն հղումներ, հեշեր, URI-ներ կամ SoraFS ուղիներ։ Մեծ փաստաթղթերը, մեդիան կամ հավելվածի հաճախ փոփոխվող վիճակը պահեք շղթայից դուրս, իսկ NFT-ում թողեք միայն ստուգելի հղում։
 
-## Փորձեք այն Taira {#try-it-on-taira}
+## Փորձարկում Taira-ում {#try-it-on-taira}
 
-Ստուգեք, թե արդյոք հանրային Taira փորձարկման ցանցում ներկայումս NFT գրանցումներ կան.
+Ստուգեք՝ արդյոք Taira փորձարկման հանրային ցանցում ներկայումս կան NFT գրառումներ՝
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-Փորձեք OpenAPI կենդանի փաստաթուղթը NFT երթուղիների համար, որոնք բաց են թողնում հանգույցը.
+Գործող OpenAPI փաստաթղթում ստուգեք հանգույցի տրամադրած NFT երթուղիները՝
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-Չոր `items` շարքը հանրային փորձարկման ցանցում վավեր պատասխան է: Դա նշանակում է, որ ընթացիկ էջում չկա NFTs, ոչ թե այն, որ NFT հրահանգները հասանելի չեն.
+Փորձարկման հանրային ցանցում `items` դատարկ զանգվածը վավեր պատասխան է։ Այն նշանակում է, որ ընթացիկ էջում NFT-ներ չկան, ոչ թե որ NFT հրահանգներն անհասանելի են։
 
-## NFT IDs {#nft-ids}
+## NFT ID {#nft-ids}
 
-`NftId` օգտագործում է հետեւյալ տեքստային ձեւը.
+`NftId`-ն ունի հետևյալ տեքստային ձևը՝
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-Օրինակ, `badge$docs.universal` բացահայտում է `badge` NFT `docs.universal` տիրույթում: Եթե տվյալների տարածքը բացակայում է, ընթացիկ զննարկիչը օգտագործում է `universal` տվյալների տարածությունը, այնպես որ `badge$docs` լուծվում է որպես `badge$docs.universal`.
+Օրինակ՝ `badge$docs.universal`-ը նույնացնում է `badge` NFT-ն `docs.universal` դոմենում։ Եթե տվյալների տարածքը բաց է թողնված, վերլուծիչն օգտագործում է `universal` տվյալների տարածքը, ուստի `badge$docs`-ը դառնում է `badge$docs.universal`։
 
-Օգտագործեք կայուն անուններ NFT IDs. ID-ը օբյեկտային նույնականությունն է, որն օգտագործվում է հրահանգների, հարցումների, թույլտվությունների, իրադարձությունների ֆիլտրերի եւ հավելվածի հղումների համար:
+NFT-ի ID-ների համար օգտագործեք կայուն անուններ։ ID-ն օբյեկտի ինքնությունն է, որն օգտագործում են հրահանգները, հարցումները, թույլտվությունները, իրադարձությունների ֆիլտրերը և հավելվածների հղումները։
 
-## Կյանքի ցիկլ {#lifecycle}
+## Կենսացիկլ {#lifecycle}
 
-NFT կյանքի շրջանակի գործողությունների օգտագործումը Iroha Հատուկ հրահանգներ.
+NFT-ի կենսացիկլի գործողություններն օգտագործում են Iroha-ի հատուկ հրահանգներ՝
 
-- [`Register`](/hy/blockchain/instructions.md#un-register) ստեղծում է NFT նախնական `content`:
-- [`Unregister`](/hy/blockchain/instructions.md#un-register) հեռացնում է NFT:
-- [`Transfer`](/hy/blockchain/instructions.md#transfer) փոփոխություններ `owned_by`.
-- [`SetKeyValue` եւ `RemoveKeyValue`](/hy/blockchain/instructions.md#setkeyvalue-removekeyvalue) թարմացումներ NFT մետադատա:
+- [`Register`](/hy/blockchain/instructions.md#un-register)-ը ստեղծում է NFT-ն սկզբնական `content`-ով։ Սեփականատեր է դառնում ստորագրող հաշիվը։
+- [`Unregister`](/hy/blockchain/instructions.md#un-register)-ը հեռացնում է NFT-ն։
+- [`Transfer`](/hy/blockchain/instructions.md#transfer)-ը փոխում է `owned_by`-ը։
+- [`SetKeyValue`-ն և `RemoveKeyValue`-ն](/hy/blockchain/instructions.md#setkeyvalue-removekeyvalue) թարմացնում են NFT-ի մետատվյալները։
 
-## Փորձեք տեղական {#try-it-locally}
+## Տեղային փորձարկում {#try-it-locally}
 
-Այս օրինակները ենթադրում են, որ դուք գործարկել եք տեղական ցանց եւ ունեք ստեղծված հաճախորդի կարգավորումը [CLI ուղեցույցից](/hy/get-started/operate-iroha-via-cli.md):
+Այս օրինակները ենթադրում են, որ դուք գործարկել եք տեղային ցանց և ունեք [CLI-ի ուղեցույցից](/hy/get-started/operate-iroha-via-cli.md) գեներացված կլիենտի կազմաձևումը։ Գործարք ուղարկող հրամաններում միջնորդավճարը վճարողը նշվում է `--fee-payer authority`-ով՝
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Ստեղծված տեղական ցանցը արդեն ստեղծում է `wonderland.universal` եւ իր SNS վարձակալության պայմանագիրը: Օգտագործելու համար այլ տիրույթ, նախ ստեղծեք այն հայտարարագրային `app alias setup plan` եւ `app alias setup apply` աշխատանքային հոսքի միջոցով, որոնք նկարագրվում են [Տիրույթներում](/hy/blockchain/domains.md#registration):
+Գեներացված տեղային ցանցում արդեն կարգավորված են `wonderland.universal`-ը և դրա SNS վարձակալությունը։ Այլ դոմեն օգտագործելու համար նախ ստեղծեք այն `app alias setup plan` և `app alias setup apply` դեկլարատիվ գործընթացով, որը նկարագրված է [Դոմեններ](/hy/blockchain/domains.md#registration) էջում։
 
-Գրանցել NFT: Գրանցումը կարդում է սկզբնական բովանդակությունը JSON ստանդարտ մուտքից.
+Գրանցեք NFT։ Գրանցումը սկզբնական բովանդակության JSON-ը կարդում է ստանդարտ մուտքից՝
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-Պարզապես ստուգեք NFT եւ այնուհետեւ ամբողջական գրառումներով բոլոր NFTs ցուցակները:
+Ուղղակիորեն դիտեք NFT-ն, ապա թվարկեք բոլոր NFT-ները՝
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-Մետադատա բանալին ավելացրեք եւ կրկին կարդացեք NFT:
+Ավելացրեք մետատվյալների բանալի և նորից կարդացեք NFT-ն՝
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-Հեռացրեք մետադատա բանալին.
+Հեռացրեք մետատվյալների բանալին՝
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-Ընտրական կերպով փոխանցել NFT. Օգտագործել `ledger nft get` կարդալ ներկայիս սեփականատերը `owned_by`, եւ օգտագործումը `ledger account list all` նպատակային հաշիվ գտնելու համար ID.
+Ցանկության դեպքում փոխանցեք NFT-ն։ `ledger nft get`-ով `owned_by`-ից կարդացեք ընթացիկ սեփականատիրոջը, իսկ նպատակակետ հաշվի ID-ն գտնելու համար օգտագործեք `account list`-ը։
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-Հեռացրեք NFT օրինակը անցնելուց հետո: Եթե այն փոխանցել եք, կամ վերափոխեք այն կամ ներկայիս սեփականատիրոջ հաշիվի կարգավորմամբ ուղարկեք չկանխատեսելու հրամանը.
+Քայլերն ավարտելուց հետո հեռացրեք օրինակի NFT-ն։ NFT-ի դոմենի սեփականատերը կարող է հեռացնել այն, նույնիսկ եթե այն փոխանցվել է մեկ այլ հաշվի՝
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## Հարցումներ եւ իրադարձություններ {#queries-and-events}
+## Հարցումներ և իրադարձություններ {#queries-and-events}
 
-Օգտագործեք [`FindNfts`](/hy/reference/queries.md#assets-nfts-and-rwas), որպեսզի ցուցակում ներկայացնեք NFTs եւ [`FindNftsByAccountId`](/hy/reference/queries.md#assets-nfts-and-rwas), որպեսզի ցուցակագրեք հաշիվի սեփականությամբ գտնվող NFTs:
+Օգտագործեք [`FindNfts`](/hy/reference/queries.md#assets-nfts-and-rwas)-ը՝ NFT-ները թվարկելու, [`FindNftById`](/hy/reference/queries.md#assets-nfts-and-rwas)-ն՝ մեկը կարդալու, և [`FindNftsByAccountId`](/hy/reference/queries.md#assets-nfts-and-rwas)-ն՝ հաշվին պատկանող NFT-ները թվարկելու համար։
 
-NFT գրանցման, ջնջման, փոխանցման եւ մետադատա տվյալների թարմացումները արտանետում են NFT տվյալների իրադարձություններ: Օգտագործեք `Nft` տվյալների իրադրության ֆիլտրը, երբ բաժանորդագրվում եք ledger- ի փոփոխություններին կամ կառուցում եք գործարկիչներ, որոնք արձագանքում են NFT կյանքի շրջանի իրադարձությունների վրա:
+NFT-ի գրանցումը, հեռացումը, փոխանցումը և մետատվյալների թարմացումները հրապարակում են NFT տվյալների իրադարձություններ։ Մատյանի փոփոխություններին բաժանորդագրվելիս կամ NFT-ի կենսացիկլի իրադարձություններին արձագանքող տրիգերներ կառուցելիս օգտագործեք `Nft` տվյալների իրադարձությունների ֆիլտրը։
 
-## թույլտվություններ {#permissions}
+## Թույլտվություններ {#permissions}
 
-Սովորական թույլտվության մակերեսը ներառում է NFT-ի հատուկ տոքեր.
+Դոմենի սեփականատերը վերահսկում է դրանում գտնվող NFT-ները։ NFT-ի սեփականատերը կարող է փոխանցել այն, բայց առանց թոքենի չի կարող փոխել դրա պարունակությունը կամ հեռացնել այն՝
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| Գործողություն | Ով կարող է կատարել լռելյայն | Թոքեն այլ հաշվի համար |
+| --- | --- | --- |
+| NFT-ի գրանցում | Դոմենի սեփականատեր | `CanRegisterNft` |
+| NFT-ի գրանցումից հանում | Դոմենի սեփականատեր | `CanUnregisterNft` |
+| NFT-ի փոխանցում | NFT-ի կամ դոմենի սեփականատեր | `CanTransferNft` |
+| NFT-ի պարունակության փոփոխում | Դոմենի սեփականատեր | `CanModifyNftMetadata` |
 
-Թույլտվությունների ստուգումները իրականացվում են ակտիվ վավերացնողի կողմից, այնպես որ ցանցը կարող է կատարելագործողին թարմացնելով թույլտվությունը հարմարեցնել: Նայեք [Թույլտվության տոքերները](/hy/reference/permissions.md) ՝ ներկայիս նախնական տոքերների ցուցակի համար:
+Այս կանոնները կիրառում է ցանցի [կատարիչը](/hy/blockchain/permissions.md#runtime-validators), ուստի ցանցը կարող է հարմարեցնել լիազորումը՝ թարմացնելով այն։ Լռելյայն թոքենների ցանկը տե՛ս [Թույլտվության թոքեններ](/hy/reference/permissions.md) էջում։
 
-## Ընտրում NFTs {#choosing-nfts}
+## NFT-ների վաճառք {#selling-nfts}
 
-Օգտագործեք NFT տվյալների համար, որտեղ առանձնահատկությունն ու սեփականությունը կարեւոր են.
+Պարզ փոխանցումը վճար չի գանձում։ Տվյալների մոդելն ունի նաև ֆիքսված գնով վաճառք. վաճառողն առաջարկում է NFT-ն որոշակի գնով, իսկ գնորդը մեկ քայլով վճարում է և ստանում այն։ Լռելյայն կատարիչը մերժում է այս հրահանգները։ Տե՛ս [NFT-ի վաճառքի առաջարկներ](/hy/blockchain/financial-instruments.md#nft-offers)։
 
-- վկայականներ, նշաններ, արտոնագրեր եւ վավերացություններ
-- անդամակցության կամ մուտքի գրառումներ
-- Անձնագրային կամ հաշիվի սեփականությամբ գրանցված դիմումների գրառումներ
-- արտահոսքային լրատվամիջոցների, փաստաթղթերի կամ մանիֆեստների հղումներ
+## Երբ ընտրել NFT-ներ {#choosing-nfts}
 
-Օգտագործեք թվային ակտիվ ֆունգիբալ մնացորդների համար եւ օգտագործեք պարզ [ մետադատա](/hy/blockchain/metadata.md), երբ տվյալները միայն առկա գրքի օբյեկտի համապարփակ հատկանիշ են:
+NFT-ն օգտագործեք այն գրառումների համար, որոնց եզակիությունն ու սեփականությունը կարևոր են՝
 
-Նայեք նաեւ.
+- հավաստագրեր, կրծքանշաններ, լիցենզիաներ և հավաստումներ
+- անդամության կամ մուտքի գրառումներ
+- ինքնությանը կապված կամ հաշվին պատկանող հավելվածային գրառումներ
+- հղումներ արտաշղթայական մեդիային, փաստաթղթերին կամ մանիֆեստներին
 
-- [Գործիքներ](/hy/blockchain/assets.md)
-- [Մետադատա](/hy/blockchain/metadata.md)
-- [հրահանգներ](/hy/blockchain/instructions.md)
+Փոխարինելի մնացորդների համար օգտագործեք թվային ակտիվ, իսկ երբ տվյալները պարզապես մատյանի գոյություն ունեցող օբյեկտի կարճ հատկանիշ են, օգտագործեք սովորական [մետատվյալներ](/hy/blockchain/metadata.md)։
+
+Տե՛ս նաև՝
+
+- [Ակտիվներ](/hy/blockchain/assets.md)
+- [Մետատվյալներ](/hy/blockchain/metadata.md)
+- [Հրահանգներ](/hy/blockchain/instructions.md)
 - [Հարցումներ](/hy/blockchain/queries.md)

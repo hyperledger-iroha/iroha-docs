@@ -1,44 +1,53 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: claude-opus-5-6
 ---
-# Байгаль орчин үеийн хөрөнгө {#real-world-assets}
 
-Бодит ертөнцийн хөрөнгө (RWAs) нь эзэмшил эсвэл хяналтыг нь on-chain хянадаг off-chain хөрөнгийг загварчилна. Iroha-д RWA гэдэг нь үүсгэсэн identifier, owner account, quantity, business metadata, provenance болон сонголттой lifecycle control бүхий бүртгэлд бүртгэсэн lot юм.
+# Бодит ертөнцийн хөрөнгө {#real-world-assets}
 
-RWAs нь санхүүгийн хөрөнгийн үлдэгдэлээс ялгаатай:
+Бодит ертөнцийн хөрөнгө (RWA) нь эзэмшил эсвэл хяналтыг нь гинжин дээр хөтөлдөг, гинжээс гадуурх хөрөнгийг загварчилдаг. Iroha-д RWA бол үүсгэсэн танигч, эзэмшигч данс, тоо хэмжээ, бизнесийн метадата, гарал үүсэл, заавал биш амьдралын мөчлөгийн хяналттай, бүртгэгдсэн лот юм.
 
-- тоон хөрөнгө нь дансанд хадгалагддаг, харилцан орлуулж болох үлдэгдэл
-- NFT нь нэг эзэмшигчтэй цорын ганц зангилааны бүртгэл юм
-- RWA нь бизнесийн метабараа, тоо хэмжээ, хадгаламж, хүйтэнжилт, төлбөрийн байдал, эх үүсвэр, хяналтын байгууллагын бодлоготой байж болно.
+::: warning
 
-Бүртгэл зөвхөн fungible үлдэгдэл бус, тодорхой off-chain lot-ийг төлөөлөх шаардлагатай үед RWAs ашиглана.
+Анхдагч гүйцэтгэгч RWA заавар бүрээс, генезис блокт ч мөн татгалзана. Түүнийг ашигладаг сүлжээнд RWA өгөгдлийг уншиж болох боловч хэн ч лот бүртгэж чадахгүй тул лавлах хүсэлтүүд юу ч буцаахгүй. RWA ашиглахын тулд сүлжээ `RwaInstructionBox`-ийг хүлээн авдаг [гүйцэтгэгч](/mn/blockchain/permissions.md#runtime-validators) суулгах ёстой. Энэ хуудасны үлдсэн хэсэг зааврууд ийм сүлжээнд юу хийдгийг тайлбарлана.
 
-## RWA бүлэг {#rwa-lot}
+:::
 
-RWA партид нь:
+Анхдагч гүйцэтгэгчтэй сүлжээнд гинжээс гадуурх хөрөнгийг төлөөлүүлэхдээ хуваагддаг тоо хэмжээнд [тоон хөрөнгө](/mn/blockchain/assets.md), ганц зүйлд [NFT](/mn/blockchain/nfts.md), өрөнд [бонд](/mn/blockchain/financial-instruments.md#bonds) ашиглана уу.
 
-- `id`: үүсгэсэн RWA нэрсийн тодорхойлолтыг `<hash>$<domain>` гэж харуулж байна.
-- `owned_by`: тухайн хэсгийг одоогийн байдлаар эзэмшиж байгаа сан
-- `quantity`: цуврал нь төлөөлөн үлдсэн хэмжээ
-- `spec`: тоо хэмжээний үзүүлэлт, жишээ нь арван шатны хэмжээнд
-- `primary_reference`: зах зээлээс гадуур байрлах үндсэн хүлээн зөвшөөрөл, гэрчилгээ, фактураас эсвэл бүртгэлийн сүлжээний дуудлага
-- `status`: үйл ажиллагааны нөхцөл байдлын сонголттой текст
-- `metadata`: бизнесийн хүрээнд болон индексирүүлэхэд ашиглагддаг компакт JSON талбай
-- `parents`: энэ багцыг үүсгэсэн эх багцууд
-- `controls`: хяналтын ажилтны бүртгэл, хяналт тавихчийн үүрэг, зөвшөөрөлтэй хяналты тавих ажиллагаа
-- `is_frozen` болон `held_quantity`: гүйлгээний цагаар хүчин төгөлдөр хэрэгжих амьдралын мөрийн байдал
+RWA нь тоон хөрөнгийн үлдэгдлээс ялгаатай:
 
-Захиргааны хэрэглээний ачааллыг компакт хадгалах. WSV-ийн гадна хуулийн томоохон баримт бичиг, хяналтын тайлан, аудитын багцыг хадгалах, дараа нь URI, SoraFS замыг эсвэл RWA -ийн метадэтгээнд нээлттэй сүлжээг байрлуулна.
+- тоон хөрөнгө нь дансны эзэмшдэг орлуулагдах үлдэгдэл
+- NFT нь нэг эзэмшигчтэй, гинжин дэх давтагдашгүй бичлэг
+- RWA нь бизнесийн метадата, тоо хэмжээ, барилт, царцаалт, эргэн төлөлтийн төлөв, гарал үүсэл, хянагчийн бодлого агуулж болох лот
 
-## Төлөөлөгч {#identifiers}
+Бүртгэл зөвхөн орлуулагдах үлдэгдэл биш, гинжээс гадуурх тодорхой лотыг төлөөлөх шаардлагатай үед RWA ашиглана уу.
 
-`RegisterRwa` нь дуудлага авагч сонгосон `id` хэсгийг хүлээн зөвшөөрөхгүй бөгөөд `owner` талбайг хүлээн зөвшөөрдөггүй. Транзакцын эрх баригчид эхлүүлэх `owned_by` дансанд ордог, цахилгаан хугацаа нь зорилтот доменд `RwaId` үүсгэдэг.
+## RWA лот {#rwa-lot}
 
-RWA ID-ийн текст хэлбэр нь:
+RWA лот дараахыг агуулна:
+
+- `id`: `<hash>$<domain>` хэлбэрээр харагдах, үүсгэсэн каноник RWA танигч
+- `owned_by`: одоо лотыг эзэмшиж буй данс
+- `quantity`: лотын төлөөлж буй, одоо байгаа тоо хэмжээ
+- `spec`: аравтын нарийвчлал зэрэг тоо хэмжээний тодорхойлолт
+- `primary_reference`: гинжээс гадуурх үндсэн баримт, гэрчилгээ, нэхэмжлэх эсвэл бүртгэлийн лавлагаа
+- `status`: заавал биш, бизнесийн статусын текст
+- `metadata`: бизнесийн контекст, индексжүүлэлтэд ашигладаг авсаархан JSON талбарууд
+- `parents`: энэ лотыг гаргахад ашигласан эх лотууд
+- `controls`: хянагч данс, хянагч үүрэг, идэвхжүүлсэн хянагчийн үйлдлүүд
+- `is_frozen` ба `held_quantity`: рантаймын мөрдүүлдэг амьдралын мөчлөгийн төлөв
+
+Гинжин дэх агуулгыг авсаархан байлгана уу. Хууль зүйн том баримт бичиг, үзлэгийн тайлан, аудитын багцыг WSV-ээс гадна хадгалж, дараа нь RWA-ийн метадатад дайжест, URI, SoraFS зам эсвэл манифестын лавлагааг оруулна уу.
+
+## Танигч {#identifiers}
+
+`RegisterRwa` дуудагчийн сонгосон `id`-г хүлээн авдаггүй, `owner` талбарыг ч хүлээн авдаггүй. Гүйлгээний эрх бүхий данс анхны `owned_by` данс болж, рантайм зорьсон домэйнд `RwaId` үүсгэнэ.
+
+RWA ID-ийн текст хэлбэр:
 
 ```text
 <generated-hash>$<domain>
@@ -50,39 +59,41 @@ RWA ID-ийн текст хэлбэр нь:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-Хэрэглэгчид `primary_reference` эсвэл `metadata`-д аж ахуйн тодорхойлолтыг хадгалах, дараа нь `RwaEvent::Created`, `FindRwas`, `/v1/rwas`, эсвэл гүйлгээний commit хийсний хойш тогтоосон хайгуулын замаар үүссэн `RwaId`-ийг олж харах ёстой.
+Аппликейшнүүд бизнесийн танигчаа `primary_reference` эсвэл `metadata`-д хадгалж, гүйлгээ эцэслэн батлагдсаны дараа үүсгэсэн `RwaId`-г `RwaEvent::Created`, `FindRwas`, `/v1/rwas` эсвэл эксплорерын маршрутуудаас олох хэрэгтэй.
 
-## Амьдралын мөчлөл {#lifecycle}
+## Амьдралын мөчлөг {#lifecycle}
 
-Нийтлэг RWA ажлын урсгал нь:
+RWA-ийн түгээмэл ажлын урсгалд дараахыг хэрэглэнэ:
 
-|Үйл ажиллагаа |Үйл ажиллагааны хэрэгжилт |
+| Үйлдэл | Ажиллагаа |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |ID гарын үсэг үүсгэн бүтээх; гүйлгээний эрх баригч нь `owned_by` болно. |
-|`TransferRwa` |Тоо хэмжээг өөр данс руу шилжүүлнэ. Бүрэн шилжүүлэлтээр `owned_by` өөрчлөгдөж болно. Хэсэгчилсэн шилжүүлэлт нь үүсгэсэн ID бүхий тусдаа дэд багц бий болгоно. |
-|`HoldRwa` |Нөөцийн хэмжээ. Урьдчилсан хяналтын тоног төхөөрөмж, `hold_enabled` .|
-|`ReleaseRwa` |Хөөцөлдсөн хэмжээг арилгаж, тохируулсан хяналтын систем болон `hold_enabled` . |
-|`FreezeRwa` |Байгууллагын үйл ажиллагааг зогсоож, тохируулсан хяналтын систем болон `freeze_enabled` шаарддаг. |
-|`UnfreezeRwa` |Байшин эзэмшигчдийн үйл ажиллагааг сэргээх. Захиргааны удирдлага болон `freeze_enabled` .|
-|`RedeemRwa` |Эргэлтэд буй тоо хэмжээг бүрмөсөн хасна. `redeem_enabled` нь `true` үед эзэмшигч эсвэл хянагч үүнийг илгээж болно.|
-|`MergeRwas` |Тухайн бүс нутаг дэвсгэртэй эцэг эх хэсгийн хэмжээг нийлүүлж, төрөлжсөн хүүхдийн хэсгийг бүрдүүлэх. |
-|`ForceTransferRwa` |Томоохон хэмжээг хяналтын тоног төхөөрөмжийн урсгалд дамжуулахад тохируулсан хяналт болон `force_transfer_enabled` .|
-|`SetRwaControls` |Лотын хяналтын бодлогыг солино. Эзэмшигч эсвэл хянагч шаардлагатай. |
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |Тоног төхөөрөмжийн метабараа шинэчлэх. Хувь эсвэл хяналтын ажилтан шаарддаг; мөсөн хувьцааг хяналт тавих ажилтан шаардаж байна. |
+| `RegisterRwa` | Домэйнд үүсгэсэн ID-тай лот үүсгэнэ; гүйлгээний эрх бүхий данс `owned_by` болно. |
+| `TransferRwa` | Тоо хэмжээг өөр дансанд шилжүүлнэ. Бүтэн шилжүүлэг `owned_by`-ыг өөрчилж болно. Хэсэгчилсэн шилжүүлэг үүсгэсэн ID-тай, тусдаа охин лот үүсгэнэ. |
+| `HoldRwa` | Тоо хэмжээг барина. Тохируулсан хянагч болон `hold_enabled` шаардана. |
+| `ReleaseRwa` | Барьсан тоо хэмжээг суллана. Тохируулсан хянагч болон `hold_enabled` шаардана. |
+| `FreezeRwa` | Эзэмшигчийн энгийн үйлдлүүдийг хаана. Тохируулсан хянагч болон `freeze_enabled` шаардана. |
+| `UnfreezeRwa` | Эзэмшигчийн энгийн үйлдлүүдийг дахин нээнэ. Тохируулсан хянагч болон `freeze_enabled` шаардана. |
+| `RedeemRwa` | Тоо хэмжээг эргэлтээс бүрмөсөн хасна. `redeem_enabled` үнэн үед эзэмшигч эсвэл хянагч илгээж болно. |
+| `MergeRwas` | Ижил домэйн, тодорхойлолттой эх лотуудын тоо хэмжээг шинээр үүсгэсэн охин лотод нэгтгэнэ. Охин лот хяналтгүй. |
+| `ForceTransferRwa` | Тоо хэмжээг хянагчийн урсгалаар шилжүүлнэ. Тохируулсан хянагч болон `force_transfer_enabled` шаардана. |
+| `SetRwaControls` | Лотын хяналтын бодлогыг солино. Эзэмшигч эсвэл хянагч шаардана. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Лотын метадатаг шинэчилнэ. Эзэмшигч эсвэл хянагч шаардана; царцаасан лотод хянагч шаардана. |
 
-Одоогийн кодт `UnregisterRwa` заавар байхгүй. Төлөөлөн хэмжээг нийлүүлж, хэрэглэж, тохирсон эсвэл эргэлтээс өөрөөр нь гаргахдаа `RedeemRwa`-ийн хамт зах зээлийн гадаад хэсгийг буцааж өгөх.
+Барьсан тоо хэмжээг шилжүүлэх, нэгтгэх, эргэн төлөх, албадан шилжүүлэх боломжгүй. Лот царцаагдсан үед зөвхөн хянагч түүнийг шилжүүлэх, нэгтгэх, эргэн төлөх боломжтой.
 
-## Мета өгөгдөл ба хяналт {#metadata-and-controls}
+`UnregisterRwa` заавар байхгүй. Төлөөлж буй тоо хэмжээг хүргэсэн, хэрэглэсэн, тооцоо нь хийгдсэн, эсвэл өөрөөр эргэлтээс гаргасан үед гинжээс гадуурх лотыг `RedeemRwa`-аар ашиглалтаас гаргана уу.
 
-Нэвтрүүлэгт хэсгийг тодорхойлж, баталгаажуулахэд туслах цогц баримтын метабараа ашиглах:
+## Метадата ба хяналт {#metadata-and-controls}
 
-- Хөрөнгийн анги, эмитент, хадгаламжлагч, бүртгэлийн сүлжээ
-- хадгаламж, хаалтын сан, ISIN, фактурын болон гэрчилгээний тодруулагч
-- Гэрчилгээ, эрх зүйн баримт бичгийн агуулгын хэшүүд
-- SoraFS томоохон гэрчилгээний багцын замыг эсвэл явдлын сүлжээ
-- зах зээлээс гадуур үйл ажиллагаа явуулдаг үйлчилгээний хугацаа, эрх мэдэл, ёсны шаардлага хангасан тэмдэг
+Аппликейшнд лотыг таньж, шалгахад туслах авсаархан мэдээлэлд метадата ашиглана уу:
 
-хэрэгжүүлсэн `RwaControlPolicy` нь дараах талбайдыг эзэлдэг:
+- хөрөнгийн ангилал, гаргагч, хадгалагч байгууллага эсвэл бүртгэлийн лавлагаа
+- агуулах, сейф, ISIN, нэхэмжлэх эсвэл гэрчилгээний танигч
+- гэрчлэл, хууль зүйн баримт бичгийн агуулгын хэш
+- нотлох баримтын том багцын SoraFS зам эсвэл манифестын лавлагаа
+- гинжээс гадуурх үйлчилгээний ашигладаг хугацаа дуусах огноо, харьяалал, нийцлийн шошго
+
+`RwaControlPolicy` дараах талбаруудтай:
 
 ```json
 {
@@ -95,45 +106,67 @@ RWA ID-ийн текст хэлбэр нь:
 }
 ```
 
-Хянагч данс болон үүргүүд зөвхөн харгалзах Boolean тугаар идэвхжүүлсэн үйлдлүүдийг хийж чадна. Одоогийн хяналтын payload нь хянагчийн таних мэдээлэл болон үйлдлийн тугуудыг агуулна. Шилжүүлгийн allow-list болон дотроо давхарласан `transfers` дүрмүүд энэ payload-д хамаарахгүй.
+Хянагч данс, үүргүүд зөвхөн харгалзах логик тугаар идэвхжүүлсэн үйлдлийг хийж чадна. Бодлогод шилжүүлгийн зөвшөөрөгдсөн жагсаалт байхгүй.
 
-## Асуулга, үйл явдал, APIs {#queries-events-and-apis}
+## Лавлах хүсэлт, үйл явдал, API {#queries-events-and-apis}
 
-Бүртгэгдсэн RWA багцуудыг жагсаахдаа [`FindRwas`](/mn/reference/queries.md#assets-nfts-and-rwas)-г ашиглана. Шууд шинэчлэлт хэрэгтэй хэрэглээ нь үүсгэсэн, эзэмшигч өөрчилсөн, хуваасан, нэгтгэсэн, эргэлтээс хассан, царцаасан, царцаалтыг цуцалсан, барьцаалсан, барьцааг чөлөөлсөн, албадан шилжүүлсэн, хяналтыг өөрчилсөн болон метадатагийн [`Rwa` өгөгдлийн үйл явдлууд](/mn/blockchain/filters.md#data-event-filters)-д захиалж болно.
+Бүртгэгдсэн RWA лотуудыг жагсаахдаа [`FindRwas`](/mn/reference/queries.md#assets-nfts-and-rwas)-ийг ашиглана уу. Бодит цагийн шинэчлэл хэрэгтэй аппликейшнүүд үүсгэсэн, эзэмшигч солигдсон, хуваасан, нэгтгэсэн, эргэн төлсөн, царцаасан, царцаалтыг цуцалсан, барьсан, суллагдсан, албадан шилжүүлсэн, хяналт өөрчлөгдсөн болон метадатагийн үйл явдлуудыг авахын тулд [`Rwa` өгөгдлийн үйл явдлуудад](/mn/blockchain/filters.md#data-event-filters) бүртгүүлж болно.
 
-Torii зах зээлийн чиглэлийг илрүүлнэ: `/v1/rwas` болон `/v1/rwas/query`, болон судлаачдын чиглэлүүд `/v1/explorer/rwas` болон `/v1/explorer/rwas/{rwa_id}` Энэ чиглэлийн гэр бүл идэвхтэй байх үед. [`/openapi.json`](/mn/reference/torii-endpoints.md#common-endpoints) Нөөц нь тодорхой хариу хэлбэртэй баримт бичиг.
+Torii `/v1/rwas` ба `/v1/rwas/query` зэрэг гинжний төлөвийн маршрут, мөн тэр маршрутын бүлэг идэвхтэй үед `/v1/explorer/rwas` ба `/v1/explorer/rwas/{rwa_id}` зэрэг эксплорерын маршрутыг нээдэг. Зангилааны өгдөг хариуны яг хэлбэрийг авахын тулд үүсгэсэн клиентүүд ажиллаж буй [`/openapi.json`](/mn/reference/torii-endpoints.md#common-endpoints) баримт бичгийг эрхэмлэх хэрэгтэй.
 
-### Taira дээр туршиж үзээрэй. {#try-it-on-taira}
+### Taira дээр туршиж үзэх {#try-it-on-taira}
 
-Нийтийн Taira нь одоогийн байдлаар RWA хуримтлагыг бүртгэж байгаа эсэхийг шалгана уу:
+Нийтийн Taira-д одоо бүртгэгдсэн RWA лот байгаа эсэхийг шалгах:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-Амьдрал Taira OpenAPI баримтаар илрүүлсэн RWA замыг жагсаарай:
+Taira-ийн ажиллаж буй OpenAPI баримт бичигт нээсэн RWA маршрутуудыг жагсаах:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Олон нийтийн хэсгүүд бүртгэгдээгүй бол `items` хол гаргах төлөвтэй байна. Бүртгэл, шилжүүлэн суулгах, хадгалах, хатуулах, төлөх нь гарын үсэг зурсан гүйлгээ юм.
+Сүлжээнд лот байхгүй үед `items` гаралт хоосон байх нь хэвийн. Бүртгэл, шилжүүлэг, барилт, царцаалт, эргэн төлөлт нь гарын үсэгтэй гүйлгээ юм.
 
-## Та үүнийг туршиж үзээрэй {#try-it}
+## Туршиж үзэх {#try-it}
 
-Доорх жишээ нь Python SDK талбайг ашигладаг [Үүнд хуваалцсан тохируулалт](/mn/guide/tutorials/python.md#shared-setup). Хөдөлмөрийг өргөн мэдүүлэхээс өмнө IDs дансыг, хувийн түлхүүдийг болон үүсгэсэн хэсгийг IDs өөрийн сүлжээний үнэ цэнэтэй орчуулж болно.
+Доорх жишээнүүд [Нийтлэг тохиргоо](/mn/guide/tutorials/python.md#shared-setup) хэсгийн Python SDK боломжуудыг ашиглана. Гүйлгээ илгээхээс өмнө дансны ID, хувийн түлхүүр, үүсгэсэн лотын ID-г өөрийн сүлжээний утгаар солино уу. Бүртгэлийг өөрчилдөг жишээнүүд зөвхөн гүйцэтгэгч нь RWA зааврыг хүлээн авдаг сүлжээнд ажиллана.
 
-### RWA API замыг олох {#discover-rwa-api-routes}
+Тэдгээр хоёр туслах функцийг хуваалцдаг. `NETWORK_ID` ба `CHAIN_DISCRIMINANT` таны сүлжээг тодорхойлдог бол `authority_fee_payment` нь гарын үсэг зурж буй дансаар хураамжийг төлүүлнэ:
 
-Энэ зөвхөн уншдаг жишээ нь үйл ажиллагаа явуулж буй Torii сүлжээний RWA програм хангамжийн чиглэлийг ашиглах боломжтой гэж асууж байна:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API маршрутуудыг олох {#discover-rwa-api-routes}
+
+Энэ зөвхөн унших жишээ ажиллаж буй Torii зангилаанаас аппликейшнд зориулсан RWA маршрутуудын аль нь идэвхтэйг асууна:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Хэрэв жагсаалт хол байгаа бол RWA заавар суурьшил, хайлтыг бусад Torii APIs дамжуулан дэмжих боломжтой боловч сонголттой JSON замын гэр бүлийг илрүүлэхгүй.
+Жагсаалт хоосон байсан ч зангилаа RWA заавар, лавлах хүсэлтийг Torii-ийн бусад API-аар дэмжиж болох боловч заавал биш JSON маршрутын бүлгийг нээгээгүй байна.
 
-### Хөдөлмөрийн хадгаламжийн квитан бүртгүүлнэ {#register-a-warehouse-receipt}
+### Агуулахын баримт бүртгэх {#register-a-warehouse-receipt}
 
-Арилжааны нэг үйл ажиллагаа нэг гарын үсэг зурсан гүйлгээ болж байх үед төсөл ашиглах. Үйлдвэрлэлийн хүлээн авах сан `primary_reference`; гүйцэтгэх бүртгэл ID нь гүйлгээ батлагдсанаас хойш бий болно.
+Бизнесийн нэг үйлдэл гарын үсэгтэй нэг гүйлгээ болох ёстой үед ноорог ашиглана уу. Бизнесийн баримтын дугаар `primary_reference`-д орох ба бүртгэлийн ID гүйлгээ эцэслэн батлагдсаны дараа үүснэ.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Транзакцын commit хийсний хойш жагсаалтыг үүсгэдэг RWA IDs. Хадгалын орчны чиглэлүүд IDs-ийг илрүүлнэ; үйл явдлыг ашиглах эсвэл хайгуулын дэлгэрэнгүй чиглэлийг хэрэглэх нь ID-ийн эргэн ирэхэд `primary_reference` эсвэл метадандоо тохируулах шаардлагатай үед:
+Гүйлгээ эцэслэн батлагдсаны дараа үүсгэсэн RWA ID-г олохын тулд дансны эзэмшдэг лотуудыг жагсаана уу:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Эксплорер-ийн үйл ажиллагааг хангасан цэгүүд нь ч илүү баялаг проекцийг буцааж болно:
+Эксплорер маршрутыг идэвхжүүлсэн зангилаанууд бизнесийн лавлах дугаарыг мөн буцааж чадна:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Сэтгэврийн хугацаатай шилжүүлэн суулгах {#transfer-with-a-temporary-hold}
+### Түр саатуулалттай шилжүүлэх {#transfer-with-a-temporary-hold}
 
-Урьдчилсан мэдээллийг ашигла RWA ID Энэ зангилаасаа эргэн иржээ. Энэ жишээ нь `alice` эзэмшигч гэж үздэг бөгөөд мөн `hold_enabled`-ийн хяналтын тоног төхөөрөмжөөр тохируулж байна.
+Гинжээс буцаасан, үүсгэсэн RWA ID-г ашиглана уу. Энэ жишээ `alice`-ийг эзэмшигч бөгөөд `hold_enabled`-тэй хянагчаар мөн тохируулсан гэж үзнэ.
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Сүлжээнээс гадуурх процесс амжилттай дууссаны дараа `ReleaseRwa`-г илгээнэ үү:
+Гинжээс гадуурх үйл явц амжилттай болсны дараа `ReleaseRwa` илгээнэ үү:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Хяналт тавих, хяналтын метабараа нэмнэ {#add-controls-and-audit-metadata}
+### Хяналт болон аудитын метадата нэмэх {#add-controls-and-audit-metadata}
 
-Хяналт, метадэтгэг нь тусдаа байдаг. Хяналтын захиргааны бодлогын хяналтыг ашиглаж, хэрэгслийн болон аудиторын үзүүлэлтэд шаардлагатай баримтуудын метадэтгийг:
+Хяналт болон метадата нь тусдаа зүйл. Хяналтыг хянагчийн бодлогод, метадатаг аппликейшн эсвэл аудиторуудын харуулах шаардлагатай мэдээлэлд ашиглана уу:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Хувьцаа авах, тэтгэврийн хэмжээ {#redeem-or-retire-quantity}
+### Тоо хэмжээг эргэн төлөх эсвэл ашиглалтаас гаргах {#redeem-or-retire-quantity}
 
-Төлөөлж буй сүлжээнээс гадуурх хөрөнгийг хүргэсэн, хэрэглэсэн, ашиглалтаас гаргасан эсвэл өөр байдлаар эргэлтээс хассан бол `RedeemRwa`-г илгээнэ үү. Энэ нь илгээсэн хэмжээг багцаас бүрмөсөн хасна. Багцын `redeem_enabled` нь идэвхтэй, гарын үсэг зурагч нь эзэмшигч эсвэл хянагч байх ёстой.
+Төлөөлж буй гинжээс гадуурх хөрөнгийг хүргэсэн, хэрэглэсэн, ашиглалтаас гаргасан эсвэл өөрөөр эргэлтээс хассаны дараа `RedeemRwa` илгээнэ үү. Энэ нь илгээсэн тоо хэмжээг лотоос бүрмөсөн хасна. Лот `redeem_enabled`-тэй байх ёстой. Гарын үсэг зурагч нь эзэмшигч эсвэл хянагч байх ёстой.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Нөхцөл байдлын хяналт шалгалтын үеэр хасах {#freeze-during-compliance-review}
+### Нийцлийн шалгалтын үед царцаах {#freeze-during-compliance-review}
 
-Сүлжээнээс гадуурх шалгалтын үеэр эзэмшигчийн ердийн үйлдлүүдийг хаах шаардлагатай бол `FreezeRwa`-г илгээнэ үү. Гарын үсэг зурагч нь хянагч, багцын `freeze_enabled` нь идэвхтэй байх ёстой.
+Гинжээс гадуурх хяналт эзэмшигчийн энгийн үйлдлүүдийг хаах шаардлагатай үед `FreezeRwa` илгээнэ үү. Гарын үсэг зурагч нь хянагч байх ёстой. Лот `freeze_enabled`-тэй байх ёстой.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Шалгалт амжилттай дууссаны дараа `UnfreezeRwa`-г илгээнэ үү:
+Хяналт амжилттай дууссаны дараа `UnfreezeRwa` илгээнэ үү:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Хөрөнгийн төлбөрийг хүлээн авах {#invoice-receivable}
+### Нэхэмжлэхийн авлага {#invoice-receivable}
 
-RWA хэсгээр төлбөрийн тоог `primary_reference` болон метрийн өгөгдлийг хадгалах замаар фактураар танилцуулна. бүртгэл хийсний дараа дамжуулалт, нөхөн төлбөр авахын тулд үүсгэсэн ID-ийг ашиглана.
+Нэхэмжлэхийн дугаарыг `primary_reference` болон метадатад хадгалж, нэхэмжлэхийг RWA лотоор төлөөлүүлнэ үү. Бүртгэсний дараа шилжүүлэг, эргэн төлөлтөд үүсгэсэн ID-г ашиглана уу.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Тэмцээлийг санхүүжүүлэн төлсөн тохиолдолд үүсгэсэн фактын ID хэсгийг ашигла:
+Авлагыг санхүүжүүлсэн эсвэл төлсөн үед үүсгэсэн нэхэмжлэхийн лотын ID-г ашиглана уу:
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Сүлжээнээс гадуурх тооцоо хийгдсэний дараа төлөөлж буй хэмжээг эргэлтээс хасна уу:
+Гинжээс гадуурх тооцооны дараа төлөөлж буй дүнг эргэн төлөх:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### Уул уурхайн зээлийн тэтгэврийн {#carbon-credit-retirement}
+### Нүүрстөрөгчийн кредитийг ашиглалтаас гаргах {#carbon-credit-retirement}
 
-Нэхэмжилсэн нүүрстөрөгчийн кредитийг эргэлтээс хасахын тулд `RedeemRwa`-г илгээнэ үү. Сүлжээнээс гадуурх гэрчилгээ эсвэл бүртгэлийн нотолгоог метадатад хадгална:
+Ашигласан нүүрстөрөгчийн кредитийг эргэлтээс хасахын тулд `RedeemRwa` илгээнэ үү. Гинжээс гадуурх гэрчилгээ эсвэл бүртгэлийн нотолгоог метадатад хадгална уу:
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Хоёр талыг нэгтгэнэ {#merge-two-lots}
+### Хоёр лотыг нэгтгэх {#merge-two-lots}
 
-Хоёр зах зээлийн байр суурь нэгтгэнэ. эцэг эх нь ижил бүс нутагт байх ёстой бөгөөд ижил хэмжээний үзүүлэлт ашиглах ёстой. Хөгжилтийн хугацаа хүүхдийн хэсгийг үүсгэдэг ID.
+Гинжээс гадуурх хоёр позицыг нэгтгэхэд лотуудыг нэгтгэнэ үү. Эх лотууд нэг домэйнд байж, тоо хэмжээний ижил тодорхойлолт ашиглах ёстой. Рантайм охин лотын ID-г үүсгэнэ.
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python гүйлгээний томоохон жишээг үзвэл [Байгаль орчин үеийн хөрөнгө](/mn/guide/tutorials/python.md#real-world-assets).
+Python-ы гүйлгээний бүрэн жишээг [Бодит ертөнцийн хөрөнгө](/mn/guide/tutorials/python.md#real-world-assets) хэсгээс үзнэ үү.
 
-## Холбогдсон баримт бичиг {#related-docs}
+## Холбоотой баримт бичиг {#related-docs}
 
-- [Байгууллага](/mn/blockchain/assets.md)
-- [Metadata](/mn/blockchain/metadata.md)
-- [Iroha Ардчилсан удирдамж](/mn/blockchain/instructions.md)
-- [Асуулга](/mn/reference/queries.md#assets-nfts-and-rwas)
-- [Torii эцсийн цэгүүд](/mn/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Хөрөнгө](/mn/blockchain/assets.md)
+- [Метадата](/mn/blockchain/metadata.md)
+- [Iroha-ийн тусгай заавар](/mn/blockchain/instructions.md)
+- [Лавлах хүсэлт](/mn/reference/queries.md#assets-nfts-and-rwas)
+- [Torii-ийн төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md#app-and-sora-route-families)

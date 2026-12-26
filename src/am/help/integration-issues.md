@@ -1,32 +1,46 @@
 ---
 translation_locale: am
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra+codex
 ---
 
-# የውህደት ጉዳዮችን መላ መፈለግ {#troubleshooting-integration-issues}
+# የውህደት ችግሮችን መፍታት {#troubleshooting-integration-issues}
 
-ይህ ክፍል ለ Iroha 3 ውህደት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+[ግብይቴ ቆሟል](./overview.md#transaction-stuck) · [የሂሳቤ ቀሪ ገንዘብ አልተለወጠም](./overview.md#balance-unchanged) · [የTaira የሙከራ ገንዘብ ጥያቄ አልተሳካም](./overview.md#faucet-failed)
 
-## ደንበኛ መገናኘት አይችልም {#client-cannot-connect}
+## ደንበኛው መገናኘት አይችልም {#client-cannot-connect}
 
-የደንበኛው ውቅር ወደ አውታረ መረብ አቻ Torii አድራሻ እንደሚያመለክት ያረጋግጡ -
+የደንበኛው ውቅር ወደ አቻው የTorii አድራሻ እንደሚጠቁም ይፈትሹ፦
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-ለ CLI ቼኮች፣ ተመሳሳዩን ፋይል በግልፅ ያስተላልፉ -
+በCLI ሲፈትሹ ያንኑ ፋይል በግልጽ ጠቅሰው ያስተላልፉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-የአውታረ መረብ አቻው በ Docker ወይም Kubernetes ውስጥ የሚሰራ ከሆነ ከደንበኛው ሂደት ሊደረስበት የሚችለውን አስተናጋጅ ወይም የአገልግሎት አድራሻ ይጠቀሙ። `127.0.0.1` በኮንቴይነር ውስጥ የአስተናጋጅ ማሽን አይደለም።.
+አቻው በDocker ወይም በKubernetes ውስጥ የሚሠራ ከሆነ የደንበኛው ሂደት ሊደርስበት የሚችለውን የአስተናጋጅ ኮምፒውተሩን ወይም የአገልግሎቱን አድራሻ ይጠቀሙ። በኮንቴይነር ውስጥ `127.0.0.1` አስተናጋጅ ኮምፒውተሩን አያመለክትም።
 
-ለህዝብ Taira ሙከራዎች፣ ባልተፈረመ API የመጨረሻ ነጥብ ምርመራ ይጀምሩ -
+::: details ፈጣን ፍተሻዎች · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ሂደቱ ምላሽ ይሰጥ እንደሆነ ለማወቅ ብቻ ይጠቀሙበት። የመረብ ትራፊክ ይቀበል እንደሆነ ለመወሰን `/readyz` ይጠቀሙ። ምላሹ `Ready` ወይም `503` ምክንያቱን ከሚገልጽ አንድ ዓረፍተ ነገር ጋር ይሆናል።
+
+:::
+
+በይፋዊው Taira ላይ ሙከራ ሲያደርጉ መጀመሪያ ወደ ግንኙነት ነጥቡ ያልተፈረመ የሙከራ ጥያቄ ይላኩ፦
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -36,45 +50,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-እነዚህ ትዕዛዞች በ`502`፣ TLS፣ DNS ወይም የጊዜ ማብቂያ ስህተቶች ካልተሳኩ የመለያ ቁልፎችን ወይም የግብይት ጭነቶችን ከማረምዎ በፊት የአውታረ መረብ ተደራሽነትን ያስተካክሉ ወይም ይፋዊ ቴስትኔት API የመጨረሻ ነጥብ ይጠብቁ።
+እነዚህ ትእዛዞች በ`502`፣ በTLS፣ በDNS ወይም በመጠበቂያ ጊዜ ማብቃት ስህተት ካልተሳኩ በመለያ ቁልፎች ወይም በግብይት ይዘቶች ላይ ስህተት መፈለግ ከመጀመርዎ በፊት የአውታረ መረብ ግንኙነቱን ያስተካክሉ ወይም የይፋዊው የሙከራ መረብ የግንኙነት ነጥብ ተደራሽ እስኪሆን ይጠብቁ።
 
-## ግብይቶች ውድቅ ተደርገዋል {#transactions-are-rejected}
+**ማረጋገጥ**
 
-አብዛኛዎቹ የግብይት ውድቀቶች የሚከሰቱት በማንነት ወይም በፍቃድ አለመመጣጠን ነው -
+ምርመራዎቹን መተግበሪያው ከሚሠራበት ኮምፒውተር ያድርጉ። URL ያስተካክሉ፣ `Ready` ይጠብቁና በSDK እንደገና ያንብቡ።
 
-- በደንበኛው ውቅር ውስጥ ያለው የመለያ ይፋዊ ቁልፍ ለመፈረም ጥቅም ላይ ከሚውለው የግል ቁልፍ ጋር አይዛመድም
-- መለያው በብሎክቼይን ጀነሲስ ወይም በቀደመው ግብይት አልተመዘገበም
-- መለያው በሶፍትዌር ማስፈጸሚያ አካባቢ አረጋጋጭ የሚፈለገው የፍቃድ ቶከን ወይም ሚና የለውም
-- የጎራ መታወቂያ እንደ `domain.dataspace` ያሉ የውሂብ ቦታ መመዘኛዎች ይጎድላሉ
+## ግብይቶች ውድቅ ይደረጋሉ {#transactions-are-rejected}
 
-ስህተቶች ለማንበብ ቀላል እንዲሆኑ CLI ትዕዛዞችን በሚያርሙበት ጊዜ `--output-format text`ን ይጠቀሙ -
+አብዛኛውን ጊዜ ግብይቶች የማይሳኩት ማንነቱ ወይም ፈቃዱ ከሚፈለገው ጋር ሳይዛመድ ሲቀር ነው፦
+
+- ደንበኛው የሌላ አውታረ መረብ `chain` ወይም `network_id` ይጠቀማል። ለምሳሌ አዲስ የአካባቢ አውታረ መረብ ካመነጩ በኋላ ይህ ሊከሰት ይችላል
+- መለያው በጀነሲስ ብሎክም ሆነ በቀደመ ግብይት አልተመዘገበም
+- መለያው አስፈጻሚው የሚጠይቀው የፈቃድ ቶከን ወይም ሚና የለውም
+- መለያው የግብይቱን የአገልግሎት ክፍያ መክፈል አይችልም
+- የጎራው ID የውሂብ ቦታውን ስም አላካተተም። ሙሉ ስሙ ለምሳሌ `domain.dataspace` የሚል ቅርጽ ይኖረዋል
+
+[ግብይቶች ውድቅ ይደረጋሉ](./overview.md#transaction-rejected)
+
+## የንባብ ጥያቄዎች ባዶ ውጤት ይመልሳሉ {#queries-return-empty-results}
+
+የንባብ ጥያቄ ባዶ ውጤት ሲመልስ ሁልጊዜ ጥያቄው አልተሳካም ማለት አይደለም። የሚከተሉትን ይፈትሹ፦
+
+- የሚፈልጉትን የመዝገብ አካል መፍጠር የነበረበት ግብይት መጽደቁን
+- በንባብ ጥያቄው የተጠቀሰው የጎራ፣ የንብረት ዓይነት መግለጫ ወይም የመለያ ID መደበኛ መሆኑን
+- የሚጠብቁት ረድፍ ውጤቶችን በገጽ በመከፋፈል ወይም በማጣሪያዎች ምክንያት ከውጤቱ እንዳልቀረ
+- ደንበኛው የተገናኘው ካሰቡት አውታረ መረብ ጋር እንጂ ከሌላ የአካባቢ አውታረ መረብ ጋር አለመሆኑን
+
+ጎራዎችን ሲፈትሹ ከሁሉም የሰፋ ወሰን ባለው የንባብ ጥያቄ ይጀምሩ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-## መጠይቆች ባዶ ውጤቶችን ይመልሳሉ {#queries-return-empty-results}
+[የሂሳቤ ቀሪ ገንዘብ አልተለወጠም](./overview.md#balance-unchanged)
 
-ባዶ የመጠይቅ ውጤቶች ሁልጊዜ መጠይቁ አልተሳካም ማለት አይደለም። ይፈትሹ
+## የክስተት ወይም የብሎክ ዥረቶች ቀድመው ይቋረጣሉ {#event-or-block-streams-stop-early}
 
-- እቃውን መፍጠር ያለበት ግብይት ተጠናቅቋል
-- የተጠየቀው ጎራ፣ የንብረት ፍቺ ወይም የመለያ መታወቂያ ነጠላ ፕሮቶኮል-መደበኛ ነው።
-- አጀንዳ ወይም ማጣሪያዎች የሚጠበቀውን ረድፍ አያካትቱም
-- ደንበኛው ከታሰበው አውታረ መረብ ጋር የተገናኘ ነው እንጂ ሌላ የአካባቢ አውታረ መረብ አይደለም
-
-ለጎራ ፍተሻዎች፣ በሰፊው መጠይቅ ይጀምሩ -
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
-```
-
-## የክስተት ወይም የብሎክ ዥረቶች ቀደም ብለው ይቆማሉ {#event-or-block-streams-stop-early}
-
-ብሎክ እና የክስተት ዥረት ምሳሌዎች በ Torii ዥረት API የመጨረሻ ነጥቦች ላይ ይተማመናሉ። የአውታረ መረብ አቻው አሁንም እየሰራ መሆኑን ያረጋግጡ፣ ከዚያ በጊዜ ማብቂያ ይሞክሩ -
+የብሎክና የክስተት ዥረት ምሳሌዎች በTorii የዥረት ግንኙነት ነጥቦች ላይ የተመሠረቱ ናቸው። አቻው አሁንም እየሠራ መሆኑን ያረጋግጡና የመጠበቂያ ጊዜውን ገድበው ይሞክሩ፦
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-ለ HTTP ውህደቶች፣ የእርስዎን API የመጨረሻ ነጥብ መንገዶች አሁን ካለው [Torii API የመጨረሻ ነጥብ ማጣቀሻ](/am/reference/torii-endpoints.md) ጋር ያወዳድሩ።
+ክስተቶች መድረሳቸውን ቢቀጥሉም `--timeout` የተወሰነው ጊዜ ሲያበቃ የደንበኝነት ምዝገባውን በሙሉ ያቋርጣል። ለ`ledger blocks` የ`CanReadAllLedgerData` ፈቃድ ያለው መለያ ያስፈልጋል። ለአካባቢ አውታረ መረቡ የተመነጨው ደንበኛ ይህ ፈቃድ አለው።
+
+[የክስተት ወይም የብሎክ ዥረቶች ቀድመው ይቋረጣሉ](./overview.md#event-stream)
+
+በHTTP አማካይነት ስርዓቶችን ሲያገናኙ የግንኙነት ነጥቦችዎን ዱካዎች ከወቅታዊው [የTorii የግንኙነት ነጥቦች ማጣቀሻ](/am/reference/torii-endpoints.md) ጋር ያነጻጽሩ።

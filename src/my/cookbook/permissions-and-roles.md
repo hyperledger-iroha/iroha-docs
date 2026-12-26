@@ -1,91 +1,88 @@
 ---
 translation_locale: my
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍ {#permissions-and-roles}
+# ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများ {#permissions-and-roles}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Account တစ်ခုမှာ metadata ကို update လုပ်ဖို့ ခွင့်ပြုချက် ပေးတဲ့ Role တစ်ခုကို ဖန်တီးပြီး ကိုယ်စားလှယ်တစ်ယောက်ဆီ လွှဲပြောင်းပေးပါ၊ ကိုယ်စားလှေစာရေးတာကို သက်သေပြပြီး သင့်လျော်တဲ့ Rust ရိုက်ထားတဲ့ ညွှန်ကြားချက်ကို ပြသပါ။
+ဒုတိယအကောင့်တစ်ခုကို သင့်အကောင့်၏ မက်တာဒေတာ ပြင်ဆင်ခွင့်သာ ပေးပါ။ နယ်ပယ်ကန့်သတ်ထားသည့် ခွင့်ပြုချက်တစ်ခုကို တိုက်ရိုက်ပေးအပ်ပြီး လွှဲအပ်ထားသော အခွင့်အရေးဖြင့် ရေးသွင်းနိုင်ကြောင်း သက်သေပြကာ ခွင့်ပြုချက်ကို ရုပ်သိမ်းရမည်။ ထို့နောက် ထိုခွင့်ပြုချက်ကိုပင် ပြန်လည်သုံးနိုင်သည့် အခန်းကဏ္ဍတစ်ခုထဲ ထည့်ရမည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- ငွေကြေးထောက်ပံ့တဲ့ Taira ဖောက်သည်နှင့် အခွန် metadata ကို [Taira သို့ ချိတ်ဆက်ပါ။](./connect-to-taira.md) မှ ရရှိထားသည်။
-- `TARGET_ACCOUNT` နှင့် `DELEGATE_ACCOUNT` ကို Single Protocol-Standard I105 account ID များအဖြစ် သတ်မှတ်ထားသည်။
-- Taira မှာ permission-gated အုပ်ချုပ်ရေးလုပ်ဆောင်မှုတစ်ခုဖြစ်သည်; `CanManageRoles` နှင့် scoped ခွင့်ပြုချက်ပေးရန်လိုအပ်သော ခွင့်ပြုမှု မူလစာရင်းကိုရယူခြင်း၊ (သို့) ဖန်တီးထားသော ဒေသတွင်းကွန်ရက်တွင်နည်းပြကို run လုပ်ခြင်း။
+- [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်၊ `./localnet/client.toml` နှင့် `iroha`၊ `kagami` ဘိုင်နရီများ။
+- `jq`.
+- အခန်းကဏ္ဍဆိုင်ရာ အဆင့်များအတွက် `CanManageRoles` ရှိသည့် လက်မှတ်ထိုးသူတစ်ဦး။ ဤခွင့်ပြုချက်ကို မူလဘလောက်တွင် ပေးအပ်သည်။ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်တွင် ထိုခွင့်ပြုချက် ပေးအပ်ထားခြင်း မရှိပါ။ [မူလဘလောက် ပြင်ဆင်သတ်မှတ်ချက်](/my/guide/configure/genesis.md) ကို ကြည့်ပါ။
 
-```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
-
-စာသားကို သက်သေပြတဲ့အခါ ကိုယ်စားလှယ်အတွက် ဒုတိယ client ကို configuration သုံးပါ။
+သင်မျှဝေသုံးမည့် အကောင့်သည် ကွန်ရက်၏ ကလိုင်းယင့်အကောင့် ဖြစ်သည်။ လုပ်ပိုင်ခွင့် လွှဲအပ်ခံရမည့် အကောင့်ကို ဖန်တီးပြီး ဝန်ဆောင်ခအတွက် XOR အနည်းငယ် ပို့ပါ။ ထိုလွှဲပြောင်းမှုက အကောင့်ကိုလည်း မှတ်ပုံတင်ပေးသည်။
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) နေရာလွတ်ကို မှတ်ပုံတင်ပါ။ {#_1-register-an-empty-role}
+### 1. အကောင့်တစ်ခုတည်းအတွက် ခွင့်ပြုချက် ပေးအပ်ခြင်း {#_1-grant-a-permission-scoped-to-one-account}
 
-နိုင်ငံတော်ပြောင်းလဲမှု CLI command တစ်ခုစီမှာ အခွန်ပေးသူရဲ့ အမည်ကို ရှင်းလင်းစွာ ဖော်ပြထားတယ်။ metadata file မှာ testnet ထောက်ပံ့ရေး ဝန်ဆောင်မှု တုံ့ပြန်မှုကနေ ရယူထားတဲ့ လက်ရှိ Taira အခွန်အရင်းအမြစ် ပါဝင်ပါတယ်။
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### (၂) ရည်မှန်းချက်စာရင်းတွင် ခွင့်ပြုချက်အကန့်အသတ် ထည့်သွင်းပါ။ {#_2-add-a-permission-scoped-to-the-target-account}
-
-ခွင့်ပြုချက်လက်မှတ်များသည် JSON အရာဝတ္ထုများကို ရိုက်နှိပ်ထားသည်။ အကောင့်ကို `payload` အတွင်းတွင် I105 ID အဖြစ်သိမ်းထားပါ။ ဤတင်းကျပ်သော ကွင်းတွင် အမည်မဖော်လိုပါ။
+ခွင့်ပြုချက်တိုကင်များသည် ဒေတာအမျိုးအစား သတ်မှတ်ထားသော JSON အော့ဘ်ဂျက်များ ဖြစ်သည်။ `payload` အတွင်းရှိ အကောင့်ကို I105 ID အဖြစ် ထားပါ။ ပုံစံအတိအကျ စစ်ဆေးသည့် ဤအကွက်တွင် အမည်ပွား သုံးမရပါ။
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### (၃) ကိုယ်စားလှယ်ကို တာဝန်ပေးခြင်း {#_3-assign-the-role-to-the-delegate}
+အကောင့်တစ်ခုသည် ကိုယ်ပိုင်မက်တာဒေတာကို ထိန်းချုပ်နိုင်သဖြင့် စီမံခန့်ခွဲသူ မလိုဘဲ အခြားအကောင့်ကို ဤခွင့်ပြုချက် ပေးနိုင်သည်။
+
+### 2. လွှဲအပ်ထားသည့် ခွင့်ပြုချက်ကို အသုံးပြုခြင်း {#_2-exercise-the-delegated-permission}
+
+ရေးသွင်းရန် လုပ်ပိုင်ခွင့် လွှဲအပ်ခံရသည့် အကောင့်၏ လက်မှတ်ထိုးသူနှင့် ဝန်ဆောင်ခအတွက် လက်ကျန်ကို သုံးပါ။ JSON တန်ဖိုးများကို စံအဝင်မှ ဖတ်သည်။
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-အခန်းကဏ္ဍများနှင့် ၎င်းတို့၏ ထောက်ပံ့ငွေများသည် သက်တမ်းကုန်ဆုံးခြင်းမရှိဘဲ ဝင်ရောက်ရန် မလိုတော့သည့်အခါ တိတိကျကျ ပြန်လည်သိမ်းဆည်းပါ။
-
-### (၄) ခွင့်ပြုချက်ပေးခြင်း {#_4-exercise-the-delegated-permission}
-
-စာရေးခြင်းအတွက် ကိုယ်စားလှယ်ရဲ့ cryptographic signer နဲ့ fee balance ကို အသုံးပြုပါ။ JSON တန်ဖိုးတွေကို ပုံမှန် input ကနေဖတ်ပါတယ်။
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-Rust ဖောက်သည်များအတွက် အလားတူမော်ဒယ်ရရှိနိုင်သည်။ ဤတွင် `client` သည် `registrar_account` အဖြစ်မှတ်သားထားပြီး CLI စီးဆင်းမှုမှာလိုပဲ အခန်းကဏ္ဍ၏ မူလပိုင်ရှင်ဖြစ်လာသည်။ သုံးခုစလုံးသောစာရင်းအပြောင်းအရွှေ့များသည် `AccountId` တန်ဖိုးများကိုစစ်ဆေးပြီးသားဖြစ်သည်:
+### 3. အခန်းကဏ္ဍတစ်ခုတွင် ခွင့်ပြုချက် ထည့်ခြင်း {#_3-put-the-permission-in-a-role}
+
+အခန်းကဏ္ဍဆိုသည်မှာ အမည်ပေးထားသည့် ခွင့်ပြုချက်အစုဖြစ်သည်။ အကောင့်များစွာက တူညီသော အသုံးပြုခွင့် လိုအပ်လျှင် အခန်းကဏ္ဍကို သုံးပါ။ လက်မှတ်ထိုးသူတွင် `CanManageRoles` လိုအပ်သည်။ `ledger role register` က အခန်းကဏ္ဍအလွတ်တစ်ခု ဖန်တီးပြီး လက်မှတ်ထိုးသူကို သတ်မှတ်ပေးသည်။ နောက်ကွန်မန်းများက ခွင့်ပြုချက် ထည့်ပေးပြီး လွှဲအပ်ခံရသူကို ထိုအခန်းကဏ္ဍ သတ်မှတ်ပေးသည်။
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Rust ကလိုင်းယင့်များလည်း အလားတူပုံစံ သုံးနိုင်သည်။ ဤနေရာတွင် `client` သည် `registrar_account` အဖြစ် လက်မှတ်ထိုးသည့် `iroha::blocking::Client` ဖြစ်သည်။ CLI လုပ်ငန်းစဉ်တွင်ကဲ့သို့ပင် ထိုအကောင့်က အခန်းကဏ္ဍ၏ ပထမဆုံးပိုင်ရှင် ဖြစ်လာသည်။ အကောင့်ကိန်းရှင်သုံးခုစလုံးသည် ဖတ်ခွဲပြီးသော `AccountId` တန်ဖိုးများ ဖြစ်သည်။
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## စစ်ဆေးပါ {#verify}
+### 4. အသုံးပြုခွင့် ရုပ်သိမ်းခြင်း {#_4-revoke-the-access}
 
-တာဝန်ရဲ့ နှစ်ဖက်စလုံးကို စာရင်းပေးပြီး ကိုယ်စားလှယ်က ရေးသားတဲ့ တိကျတဲ့ တန်ဖိုးကို ဖတ်ပါ။
+ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများသည် သက်တမ်းမကုန်ပါ။ အသုံးပြုခွင့် မလိုတော့လျှင် ရုပ်သိမ်းပါ။
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+အခန်းကဏ္ဍ မဖန်တီးခဲ့လျှင် ဒုတိယကွန်မန်းကို ကျော်ပါ။
+
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+အဆင့် 2 ပြီးလျှင် ခွင့်ပြုချက်နှင့် လွှဲအပ်ခံရသူ ရေးသွင်းခဲ့သည့် တန်ဖိုးအတိအကျကို ဖတ်ပါ။
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-ခွင့်ပြုချက်စာရင်းမှာ ပါဝင်ရပါမယ်။ `CanModifyAccountMetadata` ကန့်သတ်ချက် `TARGET_ACCOUNT`, ကိုယ်စားလှယ်ရဲ့ အခန်းကဏ္ဍစာရင်းမှာ ပါဝင်ရမယ်။ `ROLE_ID`, စာဖတ်တဲ့ metadata က ပြန်လာရပါမယ်။ `"delegated"`.
+ခွင့်ပြုချက်စာရင်းတွင် `TARGET_ACCOUNT` အတွက်သာ ကန့်သတ်ထားသော `CanModifyAccountMetadata` ပါရမည်။ မက်တာဒေတာကို ဖတ်လျှင် `"delegated"` ပြန်ရရမည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+အဆင့် 3 ပြီးလျှင် အခန်းကဏ္ဍ သတ်မှတ်ပေးထားမှုကို နှစ်ဖက်စလုံးမှ ဖတ်ပါ။
 
-- `Not permitted` ကိုမှတ်ပုံတင်ခြင်း၊ တည်းဖြတ်ခြင်း သို့မဟုတ်အခန်းကဏ္ဍတာဝန်ပေးခြင်းဆိုသည်မှာ cryptographic လက်မှတ်ရေးထိုးသူသည်လိုအပ်သော Taira ခွင့်ပြုချက် မူဝါဒမရှိပါ။ Scopeed Token ကိုကမ္ဘာလုံးဆိုင်ရာတစ်ခုနှင့်မအစားထိုးပါနဲ့။ တိကျတဲ့ထောက်ပံ့မှုတောင်းခံပါ (သို့) localnet ကိုအသုံးပြုပါ။
-- `payload` အနားမှာ `account` ကို တပ်ဆင်ထားတယ်၊ I105 ID အစား အမည်မဖော်လိုတာ (သို့) JSON တန်ဖိုးကို နှစ်ကြိမ် ဖော်ပြတာလို့ အများအားဖြင့် အဓိပ္ပါယ်ရှိပါတယ်။
-- အခွန်ကို ငြင်းပယ်ခြင်းသည် ထိုအဆင့်ကိုတင်သွင်းသော cryptographic signer ကိုပိုင်ဆိုင်သည်။ စီမံခန့်ခွဲသူအား ငွေကြေးထောက်ပံ့ခြင်း၊ လွတ်လပ်စွာ လွှဲပြောင်းခြင်းနှင့် faucet မှသက်ရောက်သည့်ခွန်လက်ရှိ metadata များကို ထိန်းသိမ်းခြင်း။
-- အောင်မြင်သော role grant သည် token များတွင် ကုဒ်သွင်းထားသော scope ကို override မပြုပါ။ ဤ role သည် permission payload တွင်အမည်ပေးထားသည့် account ကိုသာပြောင်းလဲနိုင်သည်။
-- သန့်ရှင်းရေးအတွက် `ledger account role revoke`, နောက် `ledger role permission revoke` နှင့် နောက်ဆုံး `ledger role unregister` ကို run လုပ်ပါ။ တစ်ခုချင်းစီက သီးခြားစာရင်းဖြစ်ပြီး `--fee-payer authority` နဲ့ အခွန် metadata တွေပါဝင်ဖို့လိုပါတယ်။
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+အဆင့် 4 ပြီးလျှင် အဆင့် 2 မှ ရေးသွင်းမှုကို ထပ်လုပ်ပါ။ ကွန်ရက်က ငြင်းပယ်ရမည်။
 
-- [pinned source code revision မှာ Role Integration စမ်းသပ်မှု](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [ခွင့်ပြုချက် ပေါင်းစပ်မှု စမ်းသပ်မှုများ ပိတ်ထားသော အရင်းအမြစ်ကုဒ် ပြင်ဆင်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [ပိတ်ထားတဲ့ source code ကို ပြန်လည်ပြင်ဆင်ခြင်းမှာ built-in ခွင့်ပြုချက် ဒေတာပုံစံ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
-- [ခွင့်ပြုချက်များနှင့် ကဏ္ဍများ](/my/blockchain/permissions.md)
-- [ခွင့်ပြုချက် အမှတ်တံဆိပ် စာရင်း](/my/reference/permissions.md)
-- [မီတာဒေတာ](./metadata.md)
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
+
+- `Can't register role` ဆိုလျှင် လက်မှတ်ထိုးသူတွင် `CanManageRoles` မရှိပါ။ နယ်ပယ်ကန့်သတ် ခွင့်ပြုချက်ကို ပိုကျယ်ပြန့်သည့် ခွင့်ပြုချက်ဖြင့် အစားမထိုးပါနှင့်။ ကွန်ရက်အော်ပရေတာထံ ခွင့်ပြုချက် ပေးအပ်ရန် တောင်းဆိုပါ။
+- ခွင့်ပြုချက် ပေးအပ်စဉ် ၎င်း၏အမည်ပါသည့် အမှားပေါ်လျှင် လက်မှတ်ထိုးသူက ထိုခွင့်ပြုချက်အတွက် ပေးပို့သည့်ဒေတာထဲရှိ အော့ဘ်ဂျက်ကို မထိန်းချုပ်နိုင်ခြင်း ဖြစ်သည်။ ဦးတည်အကောင့် သို့မဟုတ် ထိုခွင့်ပြုချက် ရှိပြီးသားအကောင့်ကသာ အခြားသူကို ဆင့်ပေးနိုင်သည်။
+- ပေးပို့သည့်ဒေတာကို ဖတ်ခွဲရာတွင် အမှားပြလျှင် အများအားဖြင့် `account` ကို `payload` နှင့် တစ်ဆင့်တည်းတွင် ထည့်ထားခြင်း၊ I105 ID အစား အမည်ပွား ထည့်ထားခြင်း သို့မဟုတ် JSON တန်ဖိုးကို မျက်တောင်နှစ်ကြိမ် ခတ်ထားခြင်းကြောင့် ဖြစ်သည်။
+- ဝန်ဆောင်ခကြောင့် ငြင်းပယ်ခံရလျှင် ထိုအဆင့်ကို တင်သွင်းသည့် လက်မှတ်ထိုးသူ၏ ပြဿနာဖြစ်သည်။ စီမံသူနှင့် လွှဲအပ်ခံရသူကို သီးခြားစီ ငွေဖြည့်ပါ။
+- အခြားအကောင့်၏ အခန်းကဏ္ဍများ သို့မဟုတ် ခွင့်ပြုချက်များကို ဖတ်ရန် ထိုအကောင့်အတွက် `CanReadAccountData` သို့မဟုတ် `CanReadAllLedgerData` လိုအပ်သည်။
+
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
+
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ အခန်းကဏ္ဍ ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ခွင့်ပြုချက် ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စနစ်တွင် အသင့်ပါသော ခွင့်ပြုချက်များ၏ ဒေတာမော်ဒယ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
+- [ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများ](/my/blockchain/permissions.md)
+- [ခွင့်ပြုချက်တိုကင် ကိုးကားချက်](/my/reference/permissions.md)
+- [မက်တာဒေတာ](./metadata.md)

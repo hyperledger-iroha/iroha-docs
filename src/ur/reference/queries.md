@@ -1,128 +1,231 @@
 ---
 translation_locale: ur
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# استفسارات {#queries}
+# کوئریز {#queries}
 
-Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر پڑھتے ہیں۔ موجودہ ڈیٹا ماڈل دو وسیع استفسار شکلوں کا پتہ چلتا ہے:
+Iroha کی کوئریز لیجر کی حالت بدلے بغیر اسے پڑھتی ہیں۔ موجودہ ڈیٹا ماڈل کوئریز کی دو وسیع شکلیں فراہم کرتا ہے:
 
-- singular queries، جو ایک اعتراض یا ایک قدر واپس کرتے ہیں
-- iterable queries، جو ایک سٹریم یا مجموعہ واپس کرتے ہیں اور فلٹرنگ، ترتیب، پروجیکشن، اور صفحہ بstream کے ساتھ مل کر کیا جا سکتا ہے جہاں استفسار کی قسم اس کی حمایت کرتا
+- **واحد کوئریز**، جو ایک آبجیکٹ یا ایک قدر واپس کرتی ہیں
+- **قابلِ تکرار کوئریز**، جو اسٹریم یا مجموعہ واپس کرتی ہیں اور جہاں کوئری کی قسم سپورٹ کرے، وہاں فلٹرنگ، ترتیب، پروجیکشن اور صفحہ بندی کے ساتھ ملائی جا سکتی ہیں
 
-دستی طور پر استفسار لفافے بنانے کے بجائے SDK ٹائپڈ بلڈرز یا CLI استعمال کریں۔ ذیل میں دیئے گئے نام `iroha_data_model::query` کی طرف سے سامنے آنے والے موجودہ استفسار کی اقسام ہیں۔
+کوئری کے اینویلپس ہاتھ سے بنانے کے بجائے SDK کے ٹائپ شدہ بلڈرز یا CLI استعمال کریں۔ نیچے دیے گئے نام کوئری کی وہ موجودہ اقسام ہیں جو `iroha_data_model::query` فراہم کرتا ہے۔
 
-## چلانے کا وقت اور ترتیب {#runtime-and-configuration}
+## کوئری کون چلا سکتا ہے {#who-can-run-a-query}
 
-|استفسار |مقصد |
+کوئری پر ایک رجسٹرڈ اکاؤنٹ دستخط کرتا ہے، اور ایگزیکیوٹر جانچتا ہے کہ وہ اکاؤنٹ کیا پڑھ سکتا ہے۔ ہر جدول کا **رسائی** کالم ڈیفالٹ ایگزیکیوٹر کے تحت یہ قدریں استعمال کرتا ہے:
+
+| رسائی | کوئری کون چلا سکتا ہے |
 | --- | --- |
-|`FindAbiVersion` |عمل درآمد کا ABI ورژن واپس کریں۔ |
-|`FindExecutorDataModel` |عملدرآمد کرنے والے ڈیٹا ماڈل کی تفصیل واپس کریں۔ |
-|`FindParameters` |چین پر عملدرآمد کنفیگریشن پیرامیٹرز واپس کریں. |
+| کوئی بھی اکاؤنٹ | ہر رجسٹرڈ اکاؤنٹ۔ |
+| متعلقہ اکاؤنٹ | وہ اکاؤنٹ جس کے بارے میں کوئری ہے، اس اکاؤنٹ کے لیے `CanReadAccountData` رکھنے والا، یا `CanReadAllLedgerData` رکھنے والا۔ |
+| پورا لیجر | `CanReadAllLedgerData` رکھنے والا۔ |
 
-## اکاؤنٹس اور اجازت نامے {#accounts-and-permissions}
+دوسری قدریں درکار اکاؤنٹ یا [اجازت کے ٹوکن](/ur/reference/permissions.md) کا نام دیتی ہیں۔ `CanReadAllLedgerData` صرف جینیسس بلاک میں دیا جا سکتا ہے، اس لیے نیٹ ورک شروع کرنے سے پہلے طے کر لیں کہ یہ کن کے پاس ہوگا۔
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindAccountById` |ID کے مطابق ایک اکاؤنٹ تلاش کریں۔ |
-|`FindAccountByAlias` |ایک اکاؤنٹ کے نام سے ایک اکاؤنٹ کو حل کریں۔ |
-|`FindAccounts` |رجسٹرڈ اکاؤنٹس کی فہرست بنائیں۔ |
-|`FindAccountIds` |فہرست رجسٹرڈ اکاؤنٹ IDs. |
-|`FindAccountsWithAsset` |ایسے اکاؤنٹس کی فہرست بنائیں جن میں ایک مخصوص اثاثہ تعریف موجود ہو۔ |
-|`FindAliasesByAccountId` |کسی اکاؤنٹ سے منسلک ناموں کی فہرست بنائیں۔ |
-|`FindAccountRecoveryPolicyByAlias` |ایک عرفی کے لئے وصولی کی پالیسی تلاش کریں. |
-|`FindAccountRecoveryRequestByAlias` |ایک عرفی کے لئے وصولی کی درخواست تلاش کریں. |
-|`FindRoles` |فہرست کے کردار. |
-|`FindRoleIds` |فہرست کا کردار IDs. |
-|`FindRolesByAccountId` |ایک اکاؤنٹ کو دیئے گئے کردار کی فہرست دیں۔ |
-|`FindPermissionsByAccountId` |کسی اکاؤنٹ کو دی جانے والی اجازتوں کی فہرست بنائیں۔ |
+## رن ٹائم اور کنفیگریشن {#runtime-and-configuration}
 
-## ڈومینز اور نیٹ ورک نوڈ {#domains-and-peers}
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindAbiVersion` | ایگزیکیوٹر کا ABI ورژن لوٹانا۔ | کوئی بھی اکاؤنٹ |
+| `FindExecutorDataModel` | ایگزیکیوٹر کے ڈیٹا ماڈل کی تفصیل لوٹانا۔ | کوئی بھی اکاؤنٹ |
+| `FindParameters` | ایگزیکیوٹر کے آن چین کنفیگریشن پیرامیٹرز لوٹانا۔ | کوئی بھی اکاؤنٹ |
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindDomainById` |`DomainId` سے ایک ڈومین تلاش کریں. |
-|`FindDomains` |رجسٹرڈ ڈومینز کی فہرست بنائیں۔ |
-|`FindDomainsByAccountId` |کسی اکاؤنٹ کی ملکیت والے ڈومینز کو درج کریں۔ |
-|`FindDomainEndorsements` |ڈومین کی منظوری کے ریکارڈ درج کریں۔ |
-|`FindDomainEndorsementPolicy` |ڈومین کی منظوری کی پالیسی واپس کریں۔ |
-|`FindDomainCommittee` |ڈومین کمیٹی واپس. |
-|`FindPeers` |ان قابلِ اعتماد peers کی فہرست دیں جو رجسٹر کو معلوم ہیں۔ |
+## اکاؤنٹس اور اجازتیں {#accounts-and-permissions}
 
-## اثاثہ جات، NFTs، اور RWAs {#assets-nfts-and-rwas}
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindAccountById` | کینونیکل اکاؤنٹ آئی ڈی سے ایک اکاؤنٹ تلاش کرنا۔ | متعلقہ اکاؤنٹ |
+| `FindAccountController` | اکاؤنٹ کو کنٹرول کرنے والی کلید یا ملٹی سگ پالیسی لوٹانا۔ | متعلقہ اکاؤنٹ |
+| `FindAccountByAlias` | اکاؤنٹ کے عرفی نام سے اکاؤنٹ معلوم کرنا۔ | `CanResolveAccountAlias` |
+| `FindAccounts` | رجسٹرڈ اکاؤنٹس کی فہرست دینا۔ | پورا لیجر |
+| `FindAccountIds` | رجسٹرڈ اکاؤنٹس کی آئی ڈیز کی فہرست دینا۔ | پورا لیجر |
+| `FindAccountsWithAsset` | ان اکاؤنٹس کی فہرست دینا جن کے پاس دی گئی اثاثے کی تعریف کا بیلنس ہو۔ | پورا لیجر |
+| `FindAliasesByAccountId` | اکاؤنٹ سے منسلک عرفی ناموں کی فہرست دینا۔ | متعلقہ اکاؤنٹ، اور `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | عرفی نام کی بحالی کی پالیسی تلاش کرنا۔ | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | عرفی نام کی بحالی کی درخواست تلاش کرنا۔ | `CanResolveAccountAlias` |
+| `FindRoles` | کرداروں کی فہرست دینا۔ | پورا لیجر |
+| `FindRoleIds` | کرداروں کی آئی ڈیز کی فہرست دینا۔ | پورا لیجر |
+| `FindRolesByAccountId` | اکاؤنٹ کو دیے گئے کرداروں کی فہرست دینا۔ | متعلقہ اکاؤنٹ |
+| `FindPermissionsByAccountId` | اکاؤنٹ کو دی گئی اجازتوں کی فہرست دینا۔ | متعلقہ اکاؤنٹ |
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindAssets` |اثاثوں کے بیلنس درج کریں۔ |
-|`FindAssetsDefinitions` |اثاثہ جات کی تعریفیں درج کریں۔ |
-|`FindAssetsByAccountId` |ایک اکاؤنٹ کے ذریعہ رکھے گئے اثاثوں کی فہرست بنائیں۔ |
-|`FindAssetById` |`AssetId` سے ایک اثاثہ بیلنس تلاش کریں۔ |
-|`FindAssetDefinitionById` |ID سے اثاثہ کی ایک تعریف تلاش کریں۔ |
-|`FindNfts` |فہرست NFTs. |
-|`FindNftsByAccountId` |ایک اکاؤنٹ کے مالک کی فہرست NFTs۔ |
-|`FindRwas` |رجسٹرڈ حقیقی دنیا کے اثاثوں کی فہرست. |
+## ڈومینز اور پیئرز {#domains-and-peers}
 
-## ایایسکرو اور ثبوت ریکارڈ {#escrow-and-proof-records}
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindDomainById` | `DomainId` سے ایک ڈومین تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindDomains` | رجسٹرڈ ڈومینز کی فہرست دینا۔ | کوئی بھی اکاؤنٹ |
+| `FindDomainsByAccountId` | اکاؤنٹ کی ملکیت والے ڈومینز کی فہرست دینا۔ | متعلقہ اکاؤنٹ |
+| `FindDomainEndorsements` | ڈومین کی تائیدات کے ریکارڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindDomainEndorsementPolicy` | ڈومین کی تائید کی پالیسی لوٹانا۔ | کوئی بھی اکاؤنٹ |
+| `FindDomainCommittee` | ڈومین کی کمیٹی لوٹانا۔ | کوئی بھی اکاؤنٹ |
+| `FindPeers` | لیجر کو معلوم قابلِ اعتماد پیئرز کی فہرست دینا۔ | پورا لیجر |
 
-ایایسکرو استفسارات [نیٹیو اثاثہ ایایسکرو ISIs](/ur/blockchain/escrow.md) کے ذریعہ بنائے گئے ریکارڈوں کا معائنہ کرتے ہیں ، بشمول مارکیٹ پلیس ایایسکرو ، عام اثاثہ تالے ، اور گمنام ایایسکرو ریکارڈز۔
+## اثاثے، NFT اور RWA {#assets-nfts-and-rwas}
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindAssetEscrows` |اثاثہ جات کے کریڈٹ ریکارڈز درج کریں۔ |
-|`FindAssetEscrowById` |ID کے ذریعہ ایک اثاثہ محفوظ کریں. |
-|`FindAssetEscrowsBySeller` |بیچنے والے کے مطابق اثاثوں کی فہرست بنائیں۔ |
-|`FindAssetEscrowsByBuyer` |خریدار کے ذریعہ اثاثوں کی فہرست بنائیں۔ |
-|`FindAssetEscrowsByStatus` |اسٹیٹس کے لحاظ سے اثاثہ جات کی فہرست بنائیں۔ |
-|`FindAnonymousAssetEscrows` |گمنام اثاثوں کے کریڈٹ ریکارڈز درج کریں۔ |
-|`FindAnonymousAssetEscrowById` |ID تک ایک گمنام اثاثہ ایسکرو تلاش کریں. |
-|`FindAnonymousAssetEscrowsBySeller` |بیچنے والے کے مطابق گمنام گروہوں کی فہرست بنائیں۔ |
-|`FindAnonymousAssetEscrowsByBuyer` |خریدار کی طرف سے گمنام کریڈٹ درج کریں۔ |
-|`FindAnonymousAssetEscrowsByStatus` |anonymous escrows کو status کے مطابق درج کریں۔ |
-|`FindProofRecordById` |ID سے ایک ثبوت ریکارڈ تلاش کریں. |
-|`FindProofRecords` |ثبوت ریکارڈ درج کریں. |
-|`FindProofRecordsByBackend` |ایک ثبوت بیک اینڈ کے لئے ثبوت ریکارڈز درج کریں. |
-|`FindProofRecordsByStatus` |حیثیت کے لحاظ سے ثبوت ریکارڈ درج کریں۔ |
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindAssets` | اثاثوں کے بیلنسز کی فہرست دینا۔ | پورا لیجر |
+| `FindAssetDefinitions` | اثاثوں کی تعریفوں کی فہرست دینا۔ | پورا لیجر |
+| `FindAssetsByAccountId` | اکاؤنٹ کے پاس موجود اثاثوں کی فہرست دینا۔ | متعلقہ اکاؤنٹ |
+| `FindAssetById` | `AssetId` سے ایک اثاثہ بیلنس تلاش کرنا۔ | متعلقہ اکاؤنٹ (اثاثہ رکھنے والا) |
+| `FindAssetDefinitionById` | آئی ڈی سے ایک اثاثے کی تعریف تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindAssetDefinitionDirectHome` | وہ ڈیٹا اسپیس تلاش کرنا جو براہِ راست اثاثے کی تعریف کا مالک ہے۔ | کوئی بھی اکاؤنٹ |
+| `FindNfts` | NFT کی فہرست دینا۔ | پورا لیجر |
+| `FindNftById` | آئی ڈی سے ایک NFT تلاش کرنا۔ | پورا لیجر |
+| `FindNftsByAccountId` | اکاؤنٹ کی ملکیت والے NFT کی فہرست دینا۔ | متعلقہ اکاؤنٹ |
+| `FindNftSaleOfferById` | NFT کی فروخت کی ایک پیشکش تلاش کرنا۔ | پورا لیجر |
+| `FindRwas` | حقیقی دنیا کے اثاثوں کی رجسٹرڈ لاٹس کی فہرست دینا۔ | پورا لیجر |
 
-## Nexus، ڈیٹا کی دستیابی اور پیکیج {#nexus-data-availability-and-packages}
+یہ کوئریز شناخت اور اداروں کے وہ ریکارڈز پڑھتی ہیں جو اثاثے کا مالک کسی تعریف کے ساتھ منسلک کر سکتا ہے:
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindRepoAgreements` |آن لائن ذخیرہ شدہ مخزن معاہدوں کی فہرست بنائیں۔ |
-|`FindTwitterBindingByHash` |ہیش کے ذریعہ ٹویٹر بائنڈنگ کو حل کریں۔ |
-|`FindDaPinIntentByTicket` |ٹکٹ کے ذریعے ڈیٹا کی دستیابی پن کا ارادہ تلاش کریں. |
-|`FindDaPinIntentByManifest` |مینیفیس ریفرنس کے ذریعہ پن کی نیت تلاش کریں۔ |
-|`FindDaPinIntentByAlias` |عرف کی طرف سے ایک پن ارادہ تلاش کریں. |
-|`FindDaPinIntentByLaneEpochSequence` |لین، دورانیہ، اور ترتیب کے مطابق پن کا ارادہ تلاش کریں. |
-|`FindLaneRelayEnvelopeByRef` |ایک تصدیق شدہ لین ریلے لفافہ تلاش کریں. |
-|`FindSorafsProviderOwner` |SoraFS فراہم کنندہ کے مالک کو حل کریں. |
-|`FindDataspaceNameOwnerById` |ایک ڈیٹا اسپیس نام مالک کو حل کریں. |
-|`FindMusubiExactPackageV1` |ایک عین مطابق پیکج ریکارڈ اور اس کے موجودہ نظر ثانیوں کو پڑھیں. |
-|`FindMusubiExactReleaseV1` |ایک عین مطابق ریلیز اسنیپ شاٹ پڑھیں۔ |
-|`FindMusubiProviderBundleAttestationV1` |ایک فراہم کنندہ کے آرکائیو کٹ کی تصدیق پڑھیں۔ |
-|`FindMusubiResolverIndexV1` |حتمی حل کرنے والے انڈیکس کا صفحہ. |
-|`FindMusubiVersionsV1` |صفحہ ایک پیکج کے لئے حتمی ورژن. |
-|`FindMusubiMaintainersV1` |صفحہ نے منتظمین کو قبول کیا اور زیر التواء دعوت نامے. |
-|`FindMusubiArchiveLocationsV1` |صفحہ ایک آرکائیو کے لئے SoraFS مقامات کو حتمی. |
-|`FindMusubiArchiveRetentionV1` |صفحہ محفوظ شدہ دستاویزات کے ریکارڈ. |
-|`FindMusubiAliasV1` |ایک عالمی عرف کا موجودہ ہدف اور نظر ثانی پڑھیں۔ |
-|`FindMusubiAliasHistoryV1` |ایک عالمی عرف کی ناقابل تبدیل ری ٹارگٹ تاریخ کا صفحہ. |
-|`FindMusubiOrderedPrefixV1` |صفحے کے پیکجوں کو ایک ترتیب شدہ ڈھانچے کی پیش گوئی کے تحت ترتیب دیا گیا ہے۔ |
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | کسی اثاثے کی فی کس پالیسیوں کی فہرست دینا، یا ان میں سے ایک منتخب کرنا۔ | تعریف کا مالک |
+| `FindAssetUidEnrollmentV1` | دکھانا کہ آیا اثاثہ ہر رکھنے والے کا اندراج لازم کرتا ہے۔ | تعریف کا مالک |
+| `FindAssetFiContextV1` | اثاثے کا مالیاتی ادارے سے متعلق سیاق لوٹانا۔ | تعریف کا مالک |
+| `FindAssetFiLinkV1` | وہ ادارہ لوٹانا جس سے کوئی والیٹ ایک اثاثے کے لیے منسلک ہے۔ | تعریف کا مالک یا والیٹ |
+| `FindAssetFiTransferReceiptV1` | ادارے کی منتقلی کی ایک رسید تلاش کرنا۔ | تعریف کا مالک یا والیٹ |
 
-## ٹرگرز، معاہدوں، لین دین اور بلاک {#triggers-contracts-transactions-and-blocks}
+## مالیاتی انسٹرومنٹس {#financial-instruments}
 
-|استفسار |مقصد |
-| --- | --- |
-|`FindActiveTriggerIds` |فعال ٹرگر درج کریں IDs. |
-|`FindTriggers` |فہرست ٹرگرز. |
-|`FindTriggerById` |ID سے ایک ٹرگر تلاش کریں. |
-|`FindContractManifestByCodeHash` |کوڈ ہیش کے ذریعے ایک ذہین معاہدے کی دستاویزی تلاش کریں. |
-|`FindTransactions` |مقررہ ٹرانزیکشنز کی فہرست |
-|`FindBlocks` |فہرست بلاکس. |
-|`FindBlockHeaders` |بلاک ہیڈرز کی فہرست. |
+ان ریکارڈز کو بنانے والی انسٹرکشنز کے لیے [مالیاتی انسٹرومنٹس](/ur/blockchain/financial-instruments.md) دیکھیں۔
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindBonds` | بانڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindBondById` | ایک بانڈ تلاش کرنا۔ | پورا لیجر |
+| `FindRepoAgreements` | ری پرچیز معاہدوں کی فہرست دینا۔ | پورا لیجر |
+| `FindSettlementReceiptById` | ایک مکمل شدہ تصفیے کی رسید تلاش کرنا۔ | متعلقہ اکاؤنٹ (تصفیے کی آئی ڈی میں درج اکاؤنٹ) |
+| `FindFxCorridorPolicyRegistry` | FX کوریڈور کی ہر پالیسی لوٹانا۔ | پورا لیجر |
+| `FindFxCorridorPolicyById` | FX کوریڈور کی ایک پالیسی تلاش کرنا۔ | پورا لیجر |
+
+## ایسکرو اور ثبوت کے ریکارڈز {#escrow-and-proof-records}
+
+ایسکرو کی کوئریز ان ریکارڈز کا معائنہ کرتی ہیں جو [اثاثوں کے بلٹ اِن ایسکرو کی ISI](/ur/blockchain/escrow.md) بناتی ہیں، جن میں مارکیٹ پلیس ایسکرو، اثاثوں کے عام لاکس اور مشروط ایسکرو شامل ہیں۔
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindAssetEscrows` | اثاثہ ایسکرو کے ریکارڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindAssetEscrowById` | آئی ڈی سے ایک اثاثہ ایسکرو تلاش کرنا۔ | پورا لیجر |
+| `FindAssetEscrowsBySeller` | بیچنے والے کے لحاظ سے اثاثہ ایسکرو کی فہرست دینا۔ | متعلقہ اکاؤنٹ (بیچنے والا) |
+| `FindAssetEscrowsByBuyer` | خریدار کے لحاظ سے اثاثہ ایسکرو کی فہرست دینا۔ | متعلقہ اکاؤنٹ (خریدار) |
+| `FindAssetEscrowsByStatus` | اسٹیٹس کے لحاظ سے اثاثہ ایسکرو کی فہرست دینا۔ | پورا لیجر |
+| `FindAssetEscrowsByAssetDefinitionV1` | ایک اثاثے کی تعریف کے ہر ایسکرو کی فہرست دینا۔ | تعریف کا مالک |
+| `FindProofRecordById` | آئی ڈی سے ثبوت کا ایک ریکارڈ تلاش کرنا۔ | پورا لیجر |
+| `FindProofRecords` | ثبوتوں کے ریکارڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindProofRecordsByBackend` | ثبوت کے ایک بیک اینڈ کے ریکارڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindProofRecordsByStatus` | اسٹیٹس کے لحاظ سے ثبوتوں کے ریکارڈز کی فہرست دینا۔ | پورا لیجر |
+| `FindExecutionProofVerificationById` | عمل درآمد کے ایک تصدیق شدہ ثبوت کی رسید تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+
+## Nexus، ڈیٹا کی دستیابی اور پیکجز {#nexus-data-availability-and-packages}
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | فیس اسپانسر پروگراموں کی فہرست دینا۔ | پورا لیجر |
+| `FindFeeSponsorProgramIds` | فیس اسپانسر پروگراموں کی آئی ڈیز کی فہرست دینا۔ | پورا لیجر |
+| `FindFeeSponsorProgramById` | ایک فیس اسپانسر پروگرام تلاش کرنا۔ | متعلقہ اکاؤنٹ (اسپانسر) |
+| `FindFeeSponsorProgramsBySponsor` | ایک اسپانسر کے پروگراموں کی فہرست دینا۔ | متعلقہ اکاؤنٹ (اسپانسر) |
+| `FindDataspaceNameOwnerById` | ڈیٹا اسپیس کے نام کا مالک معلوم کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindDaPinIntentByTicket` | ٹکٹ سے ڈیٹا کی دستیابی کا پن انٹینٹ تلاش کرنا۔ | پورا لیجر |
+| `FindDaPinIntentByManifest` | مینی فیسٹ کے حوالے سے پن انٹینٹ تلاش کرنا۔ | پورا لیجر |
+| `FindDaPinIntentByAlias` | عرفی نام سے پن انٹینٹ تلاش کرنا۔ | پورا لیجر |
+| `FindDaPinIntentByLaneEpochSequence` | لین، ایپوک اور ترتیبی نمبر سے پن انٹینٹ تلاش کرنا۔ | پورا لیجر |
+| `FindMusubiExactPackageV1` | ایک مخصوص پیکج کا ریکارڈ اور اس کی موجودہ ریویژنز پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiExactReleaseV1` | ایک مخصوص ریلیز کا اسنیپ شاٹ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiProviderBundleAttestationV1` | آرکائیو بنڈل کے لیے ایک فراہم کنندہ کا تصدیق نامہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiResolverIndexV1` | حتمی شدہ ریزولور انڈیکس صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiVersionsV1` | ایک پیکج کے حتمی شدہ ورژنز صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiMaintainersV1` | قبول شدہ منتظمین اور زیرِ التوا دعوت نامے صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiArchiveLocationsV1` | ایک آرکائیو کے حتمی شدہ SoraFS مقامات صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiArchiveRetentionV1` | آرکائیو برقرار رکھنے کی مدت کے ریکارڈز صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiAliasV1` | عالمی عرفی نام کا موجودہ ہدف اور ریویژن پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiAliasHistoryV1` | عالمی عرفی نام کے ہدف کی تبدیلیوں کی ناقابلِ تغیر تاریخ صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindMusubiOrderedPrefixV1` | ایک مرتب ساختی پریفکس کے تحت پیکجز صفحہ بہ صفحہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+
+## اوریکلز اور سوشل وابستگیاں {#oracles-and-social-bindings}
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindOracleFeeds` | اوریکل فیڈز کی فہرست دینا۔ | کوئی بھی اکاؤنٹ |
+| `FindOracleFeedById` | ایک اوریکل فیڈ تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindOracleHistoryByFeedId` | فیڈ کی محفوظ رکھی گئی تاریخ کی فہرست دینا۔ | پورا لیجر |
+| `FindOracleProviderStatsByFeedId` | فیڈ کے فراہم کنندگان کے اعداد و شمار کی فہرست دینا۔ | پورا لیجر |
+| `FindOracleProviderStatsByKey` | ایک فیڈ کے لیے ایک فراہم کنندہ کے اعداد و شمار تلاش کرنا۔ | پورا لیجر |
+| `FindOracleDisputes` | اوریکل کے تنازعات کی فہرست دینا۔ | پورا لیجر |
+| `FindOracleDisputesByFeedId` | ایک فیڈ کے تنازعات کی فہرست دینا۔ | پورا لیجر |
+| `FindOracleDisputeById` | ایک تنازعہ تلاش کرنا۔ | پورا لیجر |
+| `FindOracleChanges` | فیڈز کی تجویز کردہ تبدیلیوں کی فہرست دینا۔ | پورا لیجر |
+| `FindOracleChangeById` | فیڈ کی ایک تجویز کردہ تبدیلی تلاش کرنا۔ | پورا لیجر |
+| `FindDefiOracleAttestationsByKey` | ایک ڈومین اور موضوع کے لیے DeFi اوریکل کے تصدیق ناموں کی فہرست دینا۔ | پورا لیجر |
+| `FindLatestDefiOracleAttestation` | ایک ڈومین اور موضوع کے لیے DeFi اوریکل کا تازہ ترین تصدیق نامہ تلاش کرنا۔ | پورا لیجر |
+| `FindTwitterBindingByHash` | ہیش سے Twitter کی وابستگی معلوم کرنا۔ | پورا لیجر |
+| `FindTwitterBindingsByUaid` | یونیورسل اکاؤنٹ کی Twitter وابستگیوں کی فہرست دینا۔ | پورا لیجر |
+
+## ٹرگرز، کنٹریکٹس، ٹرانزیکشنز اور بلاکس {#triggers-contracts-transactions-and-blocks}
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | فعال ٹرگرز کی آئی ڈیز کی فہرست دینا۔ | پورا لیجر |
+| `FindTriggers` | ٹرگرز کی فہرست دینا۔ | پورا لیجر |
+| `FindTriggerById` | آئی ڈی سے ایک ٹرگر تلاش کرنا۔ | پورا لیجر |
+| `FindContractManifestByArtifactId` | ڈیٹا اسپیس اور کوڈ ہیش سے اسمارٹ کنٹریکٹ کا مینی فیسٹ تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindGameSessionById` | ایک گیم سیشن تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindReplayGameSessionById` | ایک ری پلے گیم سیشن اس کے دستخط شدہ ان پٹس کے ساتھ تلاش کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindTransactions` | کمٹ شدہ ٹرانزیکشنز کی فہرست دینا۔ | پورا لیجر، یا متعلقہ اکاؤنٹ جب فلٹر ایک ہی مخصوص مجاز اکاؤنٹ منتخب کرے |
+| `FindBlocks` | بلاکس کی فہرست دینا۔ | پورا لیجر |
+| `FindBlockHeaders` | بلاک ہیڈرز کی فہرست دینا۔ | پورا لیجر |
+
+## SoraFS {#sorafs}
+
+SoraFS کی کوئریز اسٹوریج کے وہ ریکارڈز پڑھتی ہیں جو لیجر پر موجود ہیں۔
+
+| کوئری | مقصد | رسائی |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | SoraFS فراہم کنندہ کا مالک معلوم کرنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsPinManifest`، `FindSorafsPinManifests` | ایک پن مینی فیسٹ پڑھنا یا سب کو صفحہ بہ صفحہ دیکھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsOrderbookPolicy`، `FindSorafsOrderbookStatus` | اسٹوریج آرڈر بک کی پالیسی اور کاؤنٹرز پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`، `FindSorafsOrderbookOrders` | آرڈرز پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | آرڈر کی منسوخی پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`، `FindSorafsOrderbookTrades` | سودے پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`، `FindSorafsOrderbookReceipts` | تصفیے کی رسیدیں پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`، `FindSorafsOrderbookChannels` | تصفیے کے چینلز پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | آرڈر بک کے ایونٹس صفحہ بہ صفحہ پڑھنا۔ | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | ریزرو اور کرائے کی پالیسی پڑھنا۔ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`، `FindSorafsReserveProviders` | فراہم کنندگان کے ریزرو اکاؤنٹس پڑھنا۔ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`، `FindSorafsReserveMovements` | ریزرو کی نقل و حرکت پڑھنا۔ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`، `FindSorafsReserveAppeals` | ریزرو سے متعلق اپیلیں پڑھنا۔ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | ریزرو کے ایونٹس صفحہ بہ صفحہ پڑھنا۔ | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`، `FindSorafsRepairTasks` | مرمت کے کام پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsRepairStatus`، `FindSorafsRepairEvents` | مرمت کے کاؤنٹرز اور ایونٹس پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsProofOutcome`، `FindSorafsProofOutcomeEvents` | اسٹوریج کے ثبوتوں کے نتائج پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsPopIssuerPolicy`، `FindSorafsPopRegistryStatus` | PoP جاری کنندہ کی پالیسی اور رجسٹری کے کاؤنٹرز پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsPopCredentialCommitmentByDigest`، `FindSorafsPopCommitmentRootByVersion` | PoP اسناد کی کمٹمنٹس پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsPopRevocationPublicationByVersion`، `FindSorafsPopRevocationByNonceCommitment` | PoP منسوخیاں پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsPopAuditDigestBySequence` | PoP آڈٹ کا ایک اندراج پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsCitizenBondBySerialCommitment`، `FindSorafsCitizenBondSnapshot` | شہریوں کے بانڈز کی کمٹمنٹس پڑھنا۔ | پورا لیجر |
+| `FindSorafsReputationJournalAuthorityPolicy` | ساکھ درج کرنے والے کی پالیسی پڑھنا۔ | `CanManageSorafsReputationJournalPolicy`، `CanRecordSorafsReputationJournal` یا `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`، `FindSorafsReputationJournalEvents` | ساکھ کے اندراجات پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationPolicy`، `FindSorafsModerationStatus` | ماڈریشن کی پالیسی اور کاؤنٹرز پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationAppeal`، `FindSorafsModerationCase` | ایک اپیل یا کیس پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationCommit`، `FindSorafsModerationReveal` | جیوری کے رکن کی کمٹمنٹ یا اس کا انکشاف پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationChallenge`، `FindSorafsModerationOutcome` | ایک چیلنج یا نتیجہ پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationNoShow`، `FindSorafsModerationEvents` | غیر حاضری کے جرمانے اور ایونٹس پڑھنا۔ | کوئی بھی اکاؤنٹ |
+| `FindSorafsModerationJurorEligibility` | جیوری کے رکن کی اہلیت پڑھنا۔ | جیوری کا وہ رکن، یا `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | ماڈریشن کا مکمل اسنیپ شاٹ پڑھنا۔ | `CanManageSorafsModeration` |
 
 ## فلٹرنگ اور صفحہ بندی {#filtering-and-pagination}
 
-Iterable queries predicate اور selector کی حمایت کو بے نقاب کرسکتے ہیں۔ SDK سے استفسار کے مخصوص ٹائپ کردہ فلٹرز کا استعمال کریں تاکہ فلٹر ان پٹ استفسار آؤٹ پٹ کی قسم سے مماثل ہو۔ بڑے نتائج کے سیٹوں کے ل query ، ہر سطر کو ایک ساتھ لینے کے بجائے کرسر اور حد جیسے استفسار پیرامیٹرز استعمال کریں۔
+قابلِ تکرار کوئریز پریڈیکیٹ اور سلیکٹر کی سپورٹ فراہم کر سکتی ہیں۔ SDK کے وہ ٹائپ شدہ فلٹرز استعمال کریں جو کوئری کے لیے مخصوص ہوں، تاکہ فلٹر کا ان پٹ کوئری کے آؤٹ پٹ کی ٹائپ سے مطابقت رکھے۔ نتائج کے بڑے مجموعوں کے لیے ہر سطر ایک ساتھ حاصل کرنے کے بجائے کرسر اور حد جیسے کوئری پیرامیٹرز استعمال کریں۔
+
+| پیرامیٹر | مطلب |
+| --- | --- |
+| `limit`، `offset` | کل کتنی سطریں لوٹانی ہیں، اور پہلے کتنی چھوڑنی ہیں۔ |
+| `fetch_size` | ایک بیچ میں کتنی سطریں لوٹانی ہیں۔ ڈیفالٹ 100 اور زیادہ سے زیادہ 10,000 ہے۔ |
+| `sort_by_metadata_key`، `order` | سطروں کو میٹا ڈیٹا کی کسی کلید کے لحاظ سے صعودی یا نزولی ترتیب دینا۔ |
+
+جب مزید سطریں باقی ہوں تو جواب میں ایک کرسر ہوتا ہے۔ اگلا بیچ پڑھنے کے لیے کرسر اسی Torii اینڈ پوائنٹ پر، اسی اکاؤنٹ کے دستخط کے ساتھ بھیجیں۔

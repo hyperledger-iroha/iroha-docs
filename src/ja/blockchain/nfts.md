@@ -1,70 +1,70 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-「Iroha NFT」は、所有者が1人のユニークなブロックチェーン台帳オブジェクトです。記録に独自のID、メタデータ、ライフサイクルイベント、および所有権移転の意味を持たせたい場合に NFTs を使用しますが、数値の残高は必要ありません。
+Iroha の NFT は、所有者が 1 人だけの一意の台帳オブジェクトです。レコードに、独自の識別情報、メタデータ、ライフサイクルイベント、所有権の移転の仕組みが必要で、数値の残高は必要ない場合に、NFT を使ってください。
 
-数値の[資産](/ja/blockchain/assets.md)とは異なり、NFT には精度、資産発行ポリシー、またはアカウントごとの数量はありません。NFT は1つの登録されたオブジェクトとして存在し、そのオブジェクト上で所有権が直接追跡されます。
+数値の[資産](/ja/blockchain/assets.md)とは異なり、NFT には、精度、ミントの可否、アカウントごとの数量がありません。NFT は 1 つの登録済みオブジェクトとして存在し、所有権はそのオブジェクト上で直接管理されます。
 
 ## 構造 {#structure}
 
-登録された`Nft`には以下が含まれます:
+登録済みの `Nft` には、次のものが含まれます：
 
-- `id`：1つの`NftId`
-- `content`： NFT を説明するメタデータ
-- `owned_by`：NFT を所有しているアカウント
+- `id`：`NftId`
+- `content`：NFT を説明するメタデータ
+- `owned_by`：NFT を所有するアカウント
 
-`content` フィールドは `Metadata` マップです。コンパクトに保ちましょう：そこには説明フィールド、安定した参照、暗号ハッシュ、URIs、または SoraFS パスを保存します。大きな文書、メディア、または変動の激しいアプリケーション状態はオフチェーンに保存し、NFT には検証可能な参照のみを保持します。
+`content` フィールドは `Metadata` マップです。コンパクトに保ち、説明用のフィールド、安定した参照、ハッシュ、URI、または SoraFS パスを保存してください。大きなドキュメント、メディア、頻繁に変わるアプリケーションの状態はオフチェーンに保存し、NFT には検証可能な参照だけを保持します。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+## Taira で試す {#try-it-on-taira}
 
-現在、パブリック Taira テストネットに NFT 件の記録があるかどうかを確認してください:
+公開 Taira テストネットに現在 NFT レコードがあるかどうかを確認します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-ノードによって公開されている NFT ルートについては、ライブ OpenAPI ドキュメントを確認してください:
+ノードが公開している NFT ルートを、ライブの OpenAPI ドキュメントで確認します：
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-空の `items` 配列は、パブリックテストネットで有効な応答です。これは現在のページに NFTs が存在しないことを意味し、NFT の指示が利用できないことを意味するわけではありません。
+公開テストネットでは、空の `items` 配列も有効なレスポンスです。これは、現在のページに NFT がないことを意味し、NFT 命令を利用できないことを意味するものではありません。
 
 ## NFT ID {#nft-ids}
 
-`NftId` はこのテキスト形式を使用します:
+`NftId` は、次のテキスト形式を使います：
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-例えば、`badge$docs.universal` は `docs.universal` ドメイン内の `badge` NFT を識別します。データスペースが省略された場合、現在のパーサーは `universal` データスペースを使用するため、`badge$docs` は `badge$docs.universal` に解決されます。
+たとえば、`badge$docs.universal` は、`docs.universal` ドメインの `badge` NFT を識別します。データスペースを省略すると、パーサーは `universal` データスペースを使うため、`badge$docs` は `badge$docs.universal` に解決されます。
 
-NFT IDには安定した名前を使用してください。このIDは、命令、クエリ、権限、イベントフィルター、およびアプリケーション参照で使用されるオブジェクト識別子です。
+NFT の ID には、安定した名前を使ってください。ID は、命令、クエリ、権限、イベントフィルター、アプリケーションの参照で使われるオブジェクトの識別情報です。
 
 ## ライフサイクル {#lifecycle}
 
-NFT ライフサイクル操作は Iroha 指示操作を使用します:
+NFT のライフサイクル操作には、Iroha 特殊命令を使います：
 
-- [`Register`](/ja/blockchain/instructions.md#un-register) 作る NFT 最初の状態で `content`.
-- [`Unregister`](/ja/blockchain/instructions.md#un-register) を取り除く NFT.
-- [`Transfer`](/ja/blockchain/instructions.md#transfer) 変化 `owned_by`.
-- [`SetKeyValue` そして `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue) 更新 NFT メタデータ。
+- [`Register`](/ja/blockchain/instructions.md#un-register) は、初期 `content` を持つ NFT を作成します。署名したアカウントが所有者になります。
+- [`Unregister`](/ja/blockchain/instructions.md#un-register) は、NFT を削除します。
+- [`Transfer`](/ja/blockchain/instructions.md#transfer) は、`owned_by` を変更します。
+- [`SetKeyValue` と `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue) は、NFT のメタデータを更新します。
 
 ## ローカルで試す {#try-it-locally}
 
-これらの例は、ローカルネットワークを起動し、[CLI ガイド](/ja/get-started/operate-iroha-via-cli.md) から生成されたクライアント設定を持っていることを前提としています。
+以下の例では、ローカルネットワークを起動済みで、[CLI ガイド](/ja/get-started/operate-iroha-via-cli.md)で生成したクライアント設定があることを前提とします。トランザクションを送信するコマンドでは、`--fee-payer authority` で手数料の支払者を指定します：
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-生成されたローカルネットはすでに`wonderland.universal`とその SNS リースを設定しています。別のドメインを使用するには、まず[ドメイン](/ja/blockchain/domains.md#registration)に記載されている宣言型`app alias setup plan`および`app alias setup apply`ワークフローでドメインを作成してください。
+生成されたローカルネットワークでは、`wonderland.universal` とその SNS リースがすでに設定されています。別のドメインを使うには、先に、[ドメイン](/ja/blockchain/domains.md#registration)で説明している宣言型の `app alias setup plan` と `app alias setup apply` のワークフローでドメインを作成してください。
 
-NFT を登録します。登録は標準入力から初期内容 JSON を読み取ります:
+NFT を登録します。登録では、初期の内容の JSON を標準入力から読み取ります：
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-直接 NFT を検査し、次にすべての NFTs を完全なエントリ付きで一覧にしてください:
+NFT を直接確認してから、すべての NFT を一覧表示します：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-メタデータキーを追加して、再度 NFT を読み取ります:
+メタデータキーを追加し、NFT をもう一度読み取ります：
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-メタデータキーを削除する:
+メタデータキーを削除します：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-オプションで NFT を転送します。`owned_by`から現在の所有者を読み取るには`ledger nft get`を使用し、宛先アカウントIDを見つけるには`ledger account list all`を使用します。
+必要に応じて、NFT を移転します。`ledger nft get` を使って `owned_by` から現在の所有者を読み取り、`account list` を使って移転先のアカウント ID を見つけます。
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-ウォークスルーの後に例 NFT を削除してください。もし転送した場合は、元に戻すか、現在の所有者のアカウント設定で登録解除コマンドを送信してください。
+手順を終えたら、例の NFT を削除します。NFT のドメインの所有者は、別のアカウントに移転した後でも削除できます：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
 ## クエリとイベント {#queries-and-events}
 
-使う [`FindNfts`](/ja/reference/queries.md#assets-nfts-and-rwas) 一覧にする NFTs そして [`FindNftsByAccountId`](/ja/reference/queries.md#assets-nfts-and-rwas) 一覧にする NFTs アカウントに所有されている。
+NFT を一覧表示するには [`FindNfts`](/ja/reference/queries.md#assets-nfts-and-rwas)、1 つを読み取るには [`FindNftById`](/ja/reference/queries.md#assets-nfts-and-rwas)、アカウントが所有する NFT を一覧表示するには [`FindNftsByAccountId`](/ja/reference/queries.md#assets-nfts-and-rwas) を使います。
 
-NFT の登録、削除、移転、およびメタデータの更新は NFT データイベントを発行します。ブロックチェーン台帳の変更を購読する場合や NFT ライフサイクルイベントに反応するトリガーを作成する場合は、`Nft` データイベントフィルターを使用してください。
+NFT の登録、削除、移転、メタデータの更新では、NFT データイベントが発行されます。台帳の変更を購読する場合や、NFT のライフサイクルイベントに反応するトリガーを構築する場合は、`Nft` データイベントフィルターを使ってください。
 
 ## 権限 {#permissions}
 
-デフォルトの権限範囲には、NFT 固有のトークンが含まれます:
+ドメインの所有者は、その中の NFT を管理します。NFT の所有者はそれを移転できますが、トークンがなければ、内容の変更や削除はできません：
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| 操作 | 既定で実行できるアカウント | 別のアカウントに必要なトークン |
+| --- | --- | --- |
+| NFT を登録する | ドメインの所有者 | `CanRegisterNft` |
+| NFT の登録を解除する | ドメインの所有者 | `CanUnregisterNft` |
+| NFT を移転する | NFT の所有者またはドメインの所有者 | `CanTransferNft` |
+| NFT の内容を変更する | ドメインの所有者 | `CanModifyNftMetadata` |
 
-権限チェックはアクティブなソフトウェアランタイムバリデータによって強制されるため、ネットワークは実行者をアップグレードすることで認可をカスタマイズできます。現在のデフォルトのトークンリストについては、[許可トークン](/ja/reference/permissions.md) を参照してください。
+これらのルールはネットワークの[エグゼキューター](/ja/blockchain/permissions.md#runtime-validators)が適用するため、エグゼキューターをアップグレードすれば、ネットワークの認可をカスタマイズできます。既定のトークンの一覧は、[権限トークン](/ja/reference/permissions.md)を参照してください。
 
-## NFTs を選択する {#choosing-nfts}
+## NFT の販売 {#selling-nfts}
 
-一意性と所有権が重要な記録には、NFT を使用してください:
+単純な移転では、代金を受け取れません。データモデルには固定価格の販売もあります。売り手が NFT を価格付きで出品し、買い手が支払いと受け取りを 1 ステップで行います。既定のエグゼキューターは、これらの命令を拒否します。[NFT の販売オファー](/ja/blockchain/financial-instruments.md#nft-offers)を参照してください。
 
-- 証明書、バッジ、ライセンス、および証明書類
-- 会員情報またはアクセス記録
-- IDに紐づいたまたはアカウント所有のアプリケーション記録
-- オフチェーンのメディア、文書、または技術マニフェストへの参照
+## NFT を選ぶ場合 {#choosing-nfts}
 
-代替可能な残高には数値資産を使用し、データが既存のブロックチェーン台帳オブジェクトのコンパクトな属性に過ぎない場合は、通常の [メタデータ](/ja/blockchain/metadata.md) を使用します。
+NFT は、一意性と所有権が重要なレコードに使ってください：
 
-参照：
+- 証明書、バッジ、ライセンス、アテステーション
+- メンバーシップまたはアクセスのレコード
+- アイデンティティに結び付けられた、またはアカウントが所有するアプリケーションレコード
+- オフチェーンのメディア、ドキュメント、マニフェストへの参照
+
+代替可能な残高には数値資産を使い、データが既存の台帳オブジェクトの小さな属性にすぎない場合は、単純な[メタデータ](/ja/blockchain/metadata.md)を使ってください。
+
+関連項目：
 
 - [資産](/ja/blockchain/assets.md)
 - [メタデータ](/ja/blockchain/metadata.md)
-- [指示](/ja/blockchain/instructions.md)
+- [命令](/ja/blockchain/instructions.md)
 - [クエリ](/ja/blockchain/queries.md)

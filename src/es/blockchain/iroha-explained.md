@@ -1,77 +1,91 @@
 ---
 translation_locale: es
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: ba591b2c1aa819837177625b1ae457b5fa492197576dc690b19ca2897562a436
+translation_source_hash: c7b750fea57b510d2881e5cf07ae8bbfd6949a80eae09e79485ba8b26b21585a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha Explicado {#iroha-explained}
+# Cómo funciona Iroha {#iroha-explained}
 
-Iroha 3 es la plataforma Hyperledger Iroha de primera versión. El mismo núcleo soporta redes autoalojadas y el modelo de ejecución SORA Nexus para espacios de datos y enrutamiento de múltiples carriles.
+Iroha 3 es la primera versión publicada de la plataforma Hyperledger Iroha. El mismo núcleo admite redes autoalojadas y el modelo de ejecución de SORA Nexus para espacios de datos y enrutamiento por varios carriles.
 
-## Bloques de Construcción Básicos {#core-building-blocks}
+Iroha mantiene un libro mayor compartido de cuentas, activos y otros objetos. Los clientes lo modifican con transacciones firmadas, y un grupo de validadores acuerda cada cambio. En esta página se nombran las partes principales, se sigue el recorrido de una transacción por ellas y se muestra cómo se divide el libro mayor en espacios de datos.
 
-- `iroha3d` ejecuta pares de red
-- Torii es la puerta de enlace del cliente y del operador
-- Sumeragi maneja el consenso
-- Norito es el [formato binario canónico](/es/reference/norito.md)
-- IVM ejecuta contratos inteligentes portátiles y bytecode
-- Kotodama compila contratos `.ko` de alto nivel a IVM bytecode `.to`
-- Kagami prepara claves, génesis de la blockchain, perfiles y redes locales
-- SORA Nexus los planos de servicio agregan Soracloud, Inrou, SoraNet, SoraFS y SoraDNS para hospedaje de aplicaciones, transporte de privacidad, almacenamiento y denominación
+## Componentes básicos {#core-building-blocks}
+
+- **`iroha3d`** ejecuta nodos
+- **Torii** es la puerta de enlace para clientes y operadores
+- **Sumeragi** se encarga del consenso
+- **Norito** es el [formato binario canónico](/es/reference/norito.md)
+- **IVM** ejecuta contratos inteligentes portables y bytecode
+- **Kotodama** compila contratos `.ko` de alto nivel a bytecode `.to` de IVM
+- **Kagami** prepara claves, el génesis, perfiles y redes locales
+- **Los planos de servicio de SORA Nexus** añaden Soracloud, Inrou, SoraNet, SoraFS y SoraDNS para el alojamiento de aplicaciones, el transporte privado, el almacenamiento y los nombres
 
 ## Modelo de ejecución {#execution-model}
 
-Cada cambio en el estado del mundo todavía ocurre a través de transacciones. Las transacciones llevan instrucciones o código byte IVM, y Torii es la forma principal en que los clientes las envían o observan sus efectos.
+Todo cambio del estado mundial se produce mediante transacciones. Las transacciones contienen instrucciones, llamadas a contratos o bytecode de IVM, y Torii es la vía principal por la que los clientes las envían u observan sus efectos.
 
-- Las configuraciones conscientes de Nexus pueden definir múltiples carriles de ejecución
-- los espacios de datos aíslan las cargas de trabajo sin dejar de formar parte del mismo modelo de libro mayor
-- La política de enrutamiento decide qué carril de ejecución y espacio de datos manejan una clase de trabajo
+<FlowScene name="transaction">
 
-## Arquitectura Multi-Espacio de Datos {#multi-dataspace-architecture}
+1. Un cliente firma una transacción y la envía a Torii en cualquier nodo.
+2. El nodo la comprueba, la pone en su cola y la comparte con otros nodos.
+3. El líder actual de Sumeragi la pone en un bloque y envía el bloque a los demás validadores. Cada uno ejecuta el bloque y vota por el resultado que ha calculado.
+4. Cuando un quórum está de acuerdo, el bloque es definitivo. Cada nodo lo almacena en Kura y actualiza su estado mundial.
+5. El cliente conoce el resultado por el estado de la transacción o por un evento.
 
-Un espacio de datos es un límite de enrutamiento y de espacio de nombres, no una blockchain separada. El entorno de ejecución sigue teniendo un solo `World`, un modelo de transacción y un canal de consenso. Nexus añade catálogos que indican al nodo cómo repartir el trabajo entre las vías de ejecución y cómo denominar los espacios de datos atendidos por ellas.
+</FlowScene>
 
-En tiempo de ejecución del software, un espacio de datos se representa mediante un `DataSpaceId` numérico y metadatos del catálogo. `DataSpaceId::UNIVERSAL` está reservado como `0`; el catálogo predeterminado contiene el espacio de datos `universal`. Cada espacio de datos configurado tiene:
+Una transacción se aplica por completo o no se aplica. Si falla una instrucción, la transacción se rechaza y ninguna de sus instrucciones surte efecto.
+
+- Los espacios de datos separan nombres, saldos y políticas dentro de un mismo modelo de libro mayor
+- Los carriles certifican transacciones en paralelo antes de que la cadena global las ejecute
+- El enrutamiento decide qué carril y qué espacio de datos procesan una transacción
+
+## Arquitectura de varios espacios de datos {#multi-dataspace-architecture}
+
+Un espacio de datos es un entorno con sus propios nombres, saldos, permisos y políticas. La mayoría de los espacios de datos viven dentro de la cadena global: comparten un mismo `World`, y todos los validadores globales ejecutan sus transacciones. Un espacio de datos también puede ser una cadena independiente con su propio génesis firmado, sus validadores y su estado mundial. [Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md) compara ambos casos.
+
+En tiempo de ejecución, un espacio de datos se representa mediante un `DataSpaceId` numérico y metadatos del catálogo. `DataSpaceId::UNIVERSAL` está reservado como `0`; el catálogo predeterminado contiene el espacio de datos `universal`. Cada espacio de datos configurado tiene:
 
 - un ID numérico único
-- un alias único como `universal`, `governance` o `zk`
-- una descripción opcional para las superficies del operador
-- un valor `fault_tolerance` distinto de cero usado para dimensionar comités de relevos
+- un alias único, como `universal`, `governance` o `zk`
+- una descripción opcional para las interfaces de operador
+- un valor de `fault_tolerance` distinto de cero, que sirve para dimensionar los comités del espacio de datos y de retransmisión
 
-las vías de ejecución son las rutas de ejecución y almacenamiento vinculadas a esos espacios de datos. Una entrada de vía de ejecución lleva un `LaneId`, el `DataSpaceId` que sirve, un alias, visibilidad (`public` o `restricted`), perfil de almacenamiento (`full_replica`, `commitment_only` o `split_replica`), esquema de prueba y gobernanza opcional, liquidación y metadatos del programador. El tiempo de ejecución del software deriva la geometría de almacenamiento por carril a partir de este catálogo, incluidos los nombres de segmentos Kura y los prefijos de clave deterministas.
+La configuración del nodo también tiene un catálogo de carriles. Una entrada de carril contiene un `LaneId`, el `DataSpaceId` al que sirve, un alias, la visibilidad (`public` o `restricted`), el perfil de almacenamiento (`full_replica`, `commitment_only` o `split_replica`), el esquema de prueba y metadatos opcionales de gobernanza, liquidación y planificador. Una entrada del catálogo define la política de una clase de trabajo. No inicia un carril de certificación independiente: para eso se necesita el parámetro en la cadena `sumeragi_lane_policy`.
 
 La ruta de enrutamiento es:
 
-1. La configuración construye un `DataSpaceCatalog`, `LaneCatalog` y `LaneRoutingPolicy` validados. Varios carriles de ejecución, múltiples espacios de datos o enrutamiento no predeterminado requieren `nexus.enabled = true`.
-2. La cola de transacciones solicita al enrutador de carril de ejecución activo un `RoutingDecision` que contiene un ID de carril de ejecución y un ID de espacio de datos.
-3. Las reglas de enrutamiento explícitas pueden coincidir por autoridad/cuenta o por etiqueta de instrucción. Sin una regla coincidente, el enrutador puede derivar el espacio de datos a partir de IDs de dominio, proyecciones de definición de activos, permisos con alcance de espacio de datos, partes de transferencia de liquidación o el alcance de cuenta vinculado del principal de autorización.
-4. La ruta resuelta se verifica contra ambos catálogos. Carriles de ejecución desconocidos, espacios de datos desconocidos y desajustes entre carriles y espacios de datos son errores de enrutamiento determinísticos. Si una transacción escribe en dos objetivos de espacio de datos diferentes, se rechaza como una ruta en conflicto; la liquidación entre espacios de datos DVP/PVP se enruta a través del carril de ejecución del coordinador universal.
-5. Sumeragi y la telemetría mantienen la asignación visible como carril de ejecución y actividad del espacio de datos, instantáneas de acumulación y compromiso.
+1. La configuración construye un `DataSpaceCatalog`, un `LaneCatalog` y una `LaneRoutingPolicy` validados.
+2. La cola de transacciones pide al enrutador de carriles activo una `RoutingDecision` que contiene un ID de carril y un ID de espacio de datos.
+3. Las reglas de enrutamiento explícitas pueden coincidir por autoridad o cuenta, o por etiqueta de instrucción. Si ninguna regla coincide, el enrutador puede derivar el espacio de datos a partir de los ID de dominio, las proyecciones de definiciones de activos, los permisos limitados a un espacio de datos, los tramos de liquidación o el ámbito de cuenta vinculado a la autoridad.
+4. La ruta resuelta se comprueba con ambos catálogos. Los carriles desconocidos, los espacios de datos desconocidos y las discrepancias entre carril y espacio de datos son errores de enrutamiento deterministas. Una transacción que afecta a dos espacios de datos distintos se rechaza antes de entrar en la cola. Para eso, usa un [protocolo atómico entre espacios de datos](/es/blockchain/lanes-and-dataspaces.md#atomic-transactions-across-data-spaces).
+5. La telemetría mantiene visible la asignación como actividad y trabajo pendiente de carriles y espacios de datos.
 
-Por eso importan los identificadores de objetos. Los dominios incluyen el alias del espacio de datos en su ID, por ejemplo `payments.universal`, por lo que las escrituras con alcance de dominio se pueden enrutar. Las cuentas permanecen canónicas y sin dominio, de modo que la misma cuenta puede vincularse en diferentes ámbitos de aplicación sin cambiar su `AccountId`. Las definiciones de activos pueden llevar una proyección de dominio/espacio de datos, lo que permite que las operaciones de activos hereden la ruta correcta del espacio de datos.
+Por eso importan los identificadores de objetos. Los dominios incluyen el alias del espacio de datos en su ID, por ejemplo `payments.universal`, de modo que las escrituras en el ámbito de un dominio se pueden enrutar. Las cuentas siguen siendo canónicas y sin dominio, así que una misma cuenta puede vincularse a distintos ámbitos de aplicación sin cambiar su `AccountId`. Una definición de activo puede tener un dominio propietario o un espacio de datos de origen, lo que permite que las operaciones con activos hereden la ruta correcta del espacio de datos.
 
-Sin las anulaciones de Nexus, el nodo usa una única vía de ejecución y el espacio de datos `universal`. El perfil empaquetado SORA lo reemplaza con un catálogo de tres vías: `core` para el carril de ejecución pública universal, `governance` para el tráfico de gobernanza, y `zk` para el tráfico de adjuntos de conocimiento cero y despliegue de contratos.
+De forma predeterminada, el nodo usa un carril en `universal`. El perfil SORA incluido, que se selecciona con `iroha3d --sora`, define tres carriles en ese mismo espacio de datos (`DataSpaceId::UNIVERSAL == 0`):
 
-Esos tres valores predeterminados existen para separar las clases de carga de trabajo:
+| Carril | ID | Visibilidad del carril | Carga de trabajo |
+| --- | --- | --- | --- |
+| `core` | 0 | `public` | Tráfico ordinario del libro mayor y enrutamiento predeterminado. |
+| `governance` | 1 | `public` | Instrucciones de gobernanza. |
+| `zk` | 2 | `public` | Adjuntos de conocimiento cero y despliegue de contratos. |
 
-|Espacio de datos|carril de ejecución|Por qué existe|
-| ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `universal`  | `core`       |Espacio de datos predeterminado reservado (`DataSpaceId::UNIVERSAL == 0`) para el tráfico normal del libro mayor público y el enrutamiento de reserva.|
-| `governance` | `governance` |Carril de ejecución restringido para el tráfico de gobernanza y parlamento, de modo que la actividad del plano de control no se mezcle con las escrituras generales de la aplicación.|
-| `zk`         | `zk`         |Carril de ejecución restringido para pruebas de conocimiento cero, adjuntos y enrutamiento de despliegue de contratos, manteniendo los flujos de trabajo intensivos en pruebas separados de las escrituras normales.|
+Todos los carriles de un espacio de datos tienen la misma visibilidad, y `universal` siempre es público. Las transacciones de un espacio de datos `restricted` se comparten solo con los nodos autorizados a recibirlas. La visibilidad por sí sola no hace que los datos sean confidenciales.
 
-Solo `universal` es la línea base reservada. `governance` y `zk` son opciones de perfil SORA codificadas en el catálogo y la política de enrutamiento incluidos; los operadores pueden definir un catálogo diferente cuando necesiten diferentes límites de espacio de datos.
+Sumeragi siempre usa la disponibilidad de datos. Forma parte del protocolo de consenso de Iroha 3 y ningún perfil de despliegue puede desactivarla.
 
-Sumeragi siempre utiliza la disponibilidad de datos y la transmisión confiable. Estos caminos forman parte del protocolo de consenso Iroha 3 y no se pueden desactivar mediante un perfil de implementación.
+El comportamiento en tiempo de ejecución procede de los archivos de configuración y de los parámetros de la cadena. Las variables de entorno no son interruptores de funciones para producción.
 
-El comportamiento en tiempo de ejecución del software se origina a partir de archivos de configuración y parámetros en la cadena. Las variables de entorno no son puertas de función de producción.
+## Lecturas siguientes {#read-next}
 
-## Leer siguiente {#read-next}
-
-- [SORA Nexus servicios](/es/blockchain/sora-nexus-services.md)
-- [Lanzar Iroha 3](/es/get-started/launch-iroha.md)
-- [Mundo, WSV, y almacenamiento Kura](/es/blockchain/world.md)
-- [referencia de génesis de blockchain](/es/reference/genesis.md)
-- [Torii API puntos finales](/es/reference/torii-endpoints.md)
+- [Consenso](/es/blockchain/consensus.md)
+- [Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md)
+- [Servicios de SORA Nexus](/es/blockchain/sora-nexus-services.md)
+- [Iniciar Iroha 3](/es/get-started/launch-iroha.md)
+- [Mundo, WSV y almacenamiento de Kura](/es/blockchain/world.md)
+- [Referencia del génesis](/es/reference/genesis.md)
+- [Endpoints de Torii](/es/reference/torii-endpoints.md)

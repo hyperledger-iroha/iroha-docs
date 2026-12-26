@@ -1,61 +1,59 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/modes.md
-translation_source_hash: 3f6c2d84c7b6d325d76fb1b1a3ec0efb75381521f7fc69e7924a96532679bc61
+translation_source_hash: 2bb65481ee6ad963026f24e24e51df0a7f68323b29b3ee4286827066dff1752f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Blockchains publiques et privées {#public-and-private-blockchains}
 
-Iroha peut fonctionner dans une variété de configurations. En tant qu'administrateur de votre propre réseau, vous décidez quel exécuteur et quelle politique de permissions déterminent si une transaction est acceptée.
+Iroha peut fonctionner dans des configurations variées. En tant qu’administrateur de votre propre réseau, vous décidez quel exécuteur et quelle politique de permissions déterminent si une transaction est acceptée.
 
-Les profils courants sont les réseaux privés avec autorisation et les réseaux publics plus ouverts. Les deux sont configurés via l'état de genèse de la blockchain et la politique d'exécution, et non via des binaires de nœud séparés.
+Les profils courants sont les réseaux _privés_ à permissions et les réseaux _publics_, plus ouverts. Les deux se configurent par l’état de genèse et la politique de l’exécuteur, et non par des binaires de nœud distincts.
 
-Ci-dessous, nous présentons les principales différences entre ces deux cas d'utilisation.
+Voici les principales différences entre ces deux cas d’usage.
 
-## Autorisations {#permissions}
+## Permissions {#permissions}
 
-Dans une blockchain publique, la plupart des comptes ont le même ensemble d'autorisations. Dans une blockchain privée, chaque compte ne reçoit que ses autorisations explicites.
-
-::: info
-
-Référez-vous au [section dédiée aux autorisations](/fr/blockchain/permissions.md) pour plus de détails.
-
-:::
-
-## pairs du réseau {#peers}
-
-Dans une blockchain publique, l'admission des pairs du réseau fait partie de la politique de la chaîne. Pour une blockchain privée, les déploiements fixent généralement l'ensemble des pairs de réseau de confiance dans la configuration et la genèse de la blockchain.
+Dans une blockchain _publique_, la plupart des comptes ont le même ensemble de permissions. Dans une blockchain _privée_, chaque compte ne reçoit que ses permissions explicites.
 
 ::: info
 
-Référez-vous à [gestion des pairs réseau](peer-management.md) pour plus de détails.
+Consultez la [section consacrée aux permissions](/fr/blockchain/permissions.md) pour plus de détails.
 
 :::
 
-## Enregistrement des comptes {#registering-accounts}
+## Pairs {#peers}
 
-Selon la façon dont vous décidez de configurer votre [bloc de genèse de la blockchain (`genesis.json`)](genesis.md), Le processus d'inscription à un compte peut se dérouler de deux manières. Pour comprendre pourquoi, parlons d'abord de l'autorisation.
-
-L’exécuteur sélectionné définit quelles vérifications de permission s’appliquent. Vous pouvez accorder le [jetons de permission](/fr/blockchain/permissions.md) par défaut dans la genèse de la blockchain pour créer un réseau privé géré par un administrateur ou un réseau plus ouvert. Une fois ces permissions actives, le processus d’enregistrement des comptes est différent.
-
-Les politiques d'enregistrement publiques et privées diffèrent généralement :
-
-- Une politique d'enregistrement public accepte les inscriptions de compte de tout utilisateur éligible[^1]. L'utilisateur a besoin d'un client approprié, d'une clé privée pour un algorithme pris en charge, et d'une demande d'enregistrement acceptée par la politique.
-
-- Une politique d'enregistrement privé peut autoriser un compte ou un contrat intelligent à soumettre des enregistrements. Une politique personnalisée peut limiter l'enregistrement à une fenêtre temporelle. Elle peut également exiger que le soumissionnaire dépense un jeton dont l'offre est fixe car aucun principal d'autorisation n'a la permission d'en émettre davantage.
-
-- Avec le modèle de réseau privé par défaut, un compte existant soumet l'enregistrement pour chaque nouveau compte.
-
-Les validateurs de permissions par défaut couvrent le cas d'utilisation typique des blockchains privées.
+Une blockchain _publique_ fonctionne généralement en mode `npos`, où des élections choisissent les validateurs parmi les candidats qui ont engagé une mise. Une blockchain _privée_ fonctionne généralement en mode `permissioned`, où les validateurs inscrits dans la genèse restent fixes.
 
 ::: info
 
-Les modes public et privé sont des choix de politique pour l'exécuteur et la genèse de la blockchain. Les deux utilisent le même binaire de nœud. Passez en revue les autorisations de l'exécuteur et de la genèse de la blockchain sélectionnés avant de lancer un réseau ouvert.
+Consultez [Gestion des pairs](peer-management.md) pour plus de détails.
 
 :::
 
-Reportez-vous à la section sur [instructions](/fr/blockchain/instructions.md#un-register) pour plus de détails sur les instructions `Register<Account>`.
+## Enregistrer des comptes {#registering-accounts}
 
-[^1]: `Register<Account>` crée l'état du grand livre blockchain pour un `AccountId` canonique et sans domaine ; le routage de domaine et les alias sont gérés séparément.
+Selon la façon dont vous configurez votre [bloc de genèse (`genesis.json`)](genesis.md), l’enregistrement d’un compte peut se dérouler de deux manières. Pour comprendre pourquoi, parlons d’abord des permissions.
+
+L’exécuteur sélectionné définit les contrôles de permission qui s’appliquent. Vous pouvez accorder les [jetons de permission](/fr/blockchain/permissions.md) par défaut dans la genèse pour former un réseau privé géré par un administrateur ou un réseau plus ouvert. Une fois ces permissions actives, le processus d’enregistrement des comptes est différent.
+
+Les politiques d’enregistrement publiques et privées diffèrent généralement :
+
+- Une politique d’enregistrement _publique_ accepte les enregistrements de compte de tout utilisateur admissible[^1]. L’exécuteur par défaut fonctionne ainsi : tout compte enregistré qui peut payer les frais de transaction peut enregistrer un autre compte.
+
+- Une politique d’enregistrement _privée_ peut autoriser un seul compte ou un seul contrat intelligent à soumettre des enregistrements. Une politique personnalisée peut limiter l’enregistrement à une fenêtre de temps. Elle peut aussi exiger que l’auteur de la soumission dépense un jeton dont l’offre est fixe, car aucune autorité n’a la permission d’en émettre davantage.
+
+Une instruction `Register<Account>` provient toujours d’un compte qui existe déjà. Pour restreindre les comptes qui peuvent la soumettre, installez un exécuteur personnalisé.
+
+::: info
+
+Les modes public et privé sont des choix d’exécuteur et de politique de genèse. Tous deux utilisent le même binaire de nœud. Examinez l’exécuteur sélectionné et les permissions de genèse avant d’exploiter un réseau ouvert.
+
+:::
+
+Consultez la section sur les [instructions](/fr/blockchain/instructions.md#un-register) pour en savoir plus sur les instructions `Register<Account>`.
+
+[^1]: `Register<Account>` crée l’état du registre pour un `AccountId` canonique et sans domaine ; le routage par domaine et les alias sont gérés séparément.

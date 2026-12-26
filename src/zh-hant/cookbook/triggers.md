@@ -1,124 +1,141 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 觸發器 {#triggers}
 
-## 結果 {#outcome}
+## 成果 {#outcome}
 
-在 Taira 上註冊一個有限的隨機呼叫觸發器,一次執行它,等待應用最終性,並確認其成功完成從提交區塊歷史.
+將一個小程式儲存在帳本上，並於稍後執行。您將註冊一個最多可執行三次的觸發器、執行一次、等待達到 Applied 的最終性，並從已提交的區塊歷史記錄中確認其成功完成。
 
-## 預先條件 {#prerequisites}
+## 先決條件 {#prerequisites}
 
-- 一個資助簽署者, `taira.client.toml`, `taira.tx-metadata.json`和 `TAIRA_ACCOUNT_ID`從 [連線到 Taira](./connect-to-taira.md).
-- Taira 允許註冊`TAIRA_ACCOUNT_ID`的觸發器,並執行所產生的觸發器.相關代幣是`CanRegisterTrigger`由 `authority`和`CanExecuteTrigger`由 `trigger`進行的.
-- 如果這些授權無法獲得,請使用生成的本地網路及其管理員客戶端. 觸發器授權主體還需要執行觸發器將執行的指令所要求的所有許可.
+- [啟動 Iroha](/zh-hant/get-started/launch-iroha.md) 中產生的本機網路（包含 `./localnet/client.toml`），以及目前版本的 `iroha` CLI。
+- 網路的維運人員金鑰，用於讀取完成記錄。產生的網路會將其儲存在 `./localnet/runtime/operator-signer.key`。
+
+帳戶不需要特殊權限，就可以註冊、執行及移除自己的觸發器。若要在 Taira 上執行此範例，請使用 `taira.client.toml`，並依照步驟 3 所述讀取完成記錄。
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## 步驟 {#steps}
 
-### 1. 登記一個以指令支援的觸發器 {#_1-register-an-instruction-backed-trigger}
+### 1. 註冊由指令支援的觸發器 {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin`接受 JSON 指令陣列. A `Log`指令將這個示例集中在觸發許可權而不是第二個賬本物件的許可權上.
+觸發器包含一個動作、一個指明何時執行的篩選條件、一個重複次數，以及一個授權主體。`--emit-instructions` 會印出命令的指令而不送出，因此您可以將任何 CLI 寫入操作作為動作。為了保持簡短，此範例使用一則日誌訊息：
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-觸發器最多可以執行三次. 它的宣告授權主體,而不是執行它的呼叫者,授權了操作內部的指示.
+`--filter execute` 會建立只有在有人呼叫時才執行的觸發器。其他篩選條件包括 `time`（用於開始時間與選用的週期）與 `data`（用於帳本事件，例如帳戶或資產的變更）。
 
-### 2. 在執行前檢查宣告 {#_2-inspect-the-declaration-before-execution}
+觸發器的授權主體會授權動作中的指令。除非您傳入 `--authority`，否則授權主體就是簽署者。
+
+### 2. 在執行前檢視宣告 {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-在支付額外費用之前,確認 I105 許可權,執行過濾器,剩餘的重複和單一 `Log`指令.
+在支付另一筆費用之前，先確認授權主體、執行篩選條件、剩餘重複次數，以及單一的日誌指令。
 
-### 3. 執行並等待兩層 {#_3-execute-and-wait-for-both-layers}
+### 3. 執行並等待兩個層級的結果 {#_3-execute-and-wait-for-both-layers}
 
-執行交易和觸發行動有明確的證據. `--wait`等待應用交易最終結局; `--trace`還報告了執行完成診斷.
+交易與觸發器動作各有不同的結果。`--wait` 會等待直到交易成為 Applied。`--trace` 還會從區塊歷史記錄讀取觸發器的完成情況，這需要維運人員金鑰：
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust 客戶端構建相同的兩個輸入說明.在這裡, `authority` 是一個`AccountId` 和 `client` 標誌作為該帳戶:
+如果您不是該網路的維運人員，請省略金鑰與 `--trace`。執行觸發器之前，先在第二個終端機中啟動此命令：
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust 用戶端會建構相同的兩個具型別指令。其中 `client` 是以 `authority` 中的 `AccountId` 身分簽署的 `iroha::blocking::Client`：
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## 驗證 {#verify}
 
-掃描已提交的區塊歷史記錄以檢視完成和檢查減少重複數量:
+從已提交的區塊歷史記錄讀取完成情況，並檢視遞減後的重複次數：
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-至少一個完成必須報告成功.觸發器必須保持活躍,剩下兩個執行.沒有成功完成觸發器的成功提交並不是充分的驗證.
+至少必須有一筆完成記錄回報成功。觸發器必須維持啟用，且剩餘兩次執行。送出成功但觸發器沒有成功完成，並不足以作為驗證。
 
-## 解決問題 {#troubleshooting}
+完成後移除觸發器：
 
-- 被拒絕註冊意味著簽署者缺乏 `CanRegisterTrigger` 宣告的授權主體機構.執行需要單獨設定範圍的 `CanExecuteTrigger`代幣.
-- 一個交易可以到達應用程式,而觸發動作報告失敗.閱讀完成結果和錯誤;然後檢查觸發授權主體的許可證每個嵌入式指令.
-- `trigger not found`可能意味著註冊交易被拒絕,或者用於執行的不同 Torii/鏈配置.
-- 當重複達到零時, 造更多的重複是另一項特權寫入.不要默默地把這個操作指南改為無限的觸發器.
-- 為了清理, `ledger trigger unregister --id "$TRIGGER_ID"`需要 `CanUnregisterTrigger`用於該觸發器加上明確的費用選擇.
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## 來源及相關檔案 {#source-and-related-docs}
+## 疑難排解 {#troubleshooting}
 
-- [在固定 commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)上進行的隨機呼叫觸發器整合測試
-- [在固定的 commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)上進行事件和觸發整合測試
-- [在固定 commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)中執行觸發器指令
+- `Can't register trigger owned by another account` 表示 `--authority` 指定了簽署者以外的帳戶。這需要所指定帳戶的 `CanRegisterTrigger`。其他帳戶需要 `CanExecuteTrigger` 才能執行您的觸發器，並需要 `CanUnregisterTrigger` 才能移除它。
+- 交易可能達到 Applied，而觸發器動作卻回報失敗。請讀取完成結果與錯誤，然後針對每個內嵌指令檢查觸發器授權主體的權限。
+- 找不到觸發器，表示註冊遭到拒絕，或您使用的是另一個網路。
+- 與維運人員權限有關的錯誤，表示金鑰檔案不存在、其路徑不是絕對路徑，或節點不接受該金鑰。
+- 當重複次數減至零時，網路會移除觸發器。應在此之前使用 `trigger mint --id "$TRIGGER_ID" --repetitions 3` 增加次數，或重新註冊觸發器。
+
+## 來源與相關文件 {#source-and-related-docs}
+
+- [固定提交中的呼叫式觸發器整合測試](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [固定提交中的事件與觸發器整合測試](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [固定提交中的觸發器指令執行](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [觸發器](/zh-hant/blockchain/triggers.md)
-- [觸發器的示例](/zh-hant/blockchain/trigger-examples.md)
+- [觸發器範例](/zh-hant/blockchain/trigger-examples.md)
 - [事件](./stream-events.md)

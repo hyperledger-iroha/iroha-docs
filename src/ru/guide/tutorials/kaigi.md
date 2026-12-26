@@ -1,258 +1,327 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Встроить Kaigi в приложение JavaScript {#embed-kaigi-in-a-javascript-app}
+# Добавление звонков Kaigi в приложение {#add-kaigi-calls-to-an-application}
 
-Kaigi записывает жизненный цикл встречи на Iroha, в то время как браузер передает аудио и видео через WebRTC. Распределенный реестр блокчейна хранит звонок, изменения в списке участников, зашифрованные сигнальные метаданные и окончательный статус; он не является медиапосредником.
+Kaigi записывает звонок в Iroha: кто его организатор, кто в нём участвует, сколько длилось обслуживание и когда звонок закончился. С его помощью можно управлять тем, кто может присоединиться к встрече, доказывать участие и сообщать об использовании. Звук и видео в реестр никогда не попадают.
 
-Этот учебник следует текущему [Iroha JavaScript демонстрация](https://github.com/soramitsu/iroha-demo-javascript). Демонстрация реализует один профиль приложения первой версии:
+У звонка есть один из двух режимов приватности. В звонке `Transparent` для каждого действия достаточно подписи. Режим `ZkRosterV1` требует ещё и доказательства для каждого действия жизненного цикла и каждой записи об использовании. Подпись кошелька удостоверяет транзакцию, а доказательство показывает, что подписант знает секрет, который относится к этому участнику и этому звонку.
 
-- один хозяин и один гость
-- `transparent` Kaigi режим конфиденциальности
-- `authenticated` политика комнаты
-- `RevealAfterJoin` поведение идентичности сетевого узла
-- зашифрованное предложение в метаданных вызова и зашифрованный ответ в метаданных окончательной транзакции
+Подписанты транзакций, исходные аккаунты участников, коммитменты состава, время действий, длительность и оплаченный газ остаются видимыми в реестре. Эти доказательства не делают отправку транзакций анонимной, не скрывают участие и суммы к оплате и не подтверждают, что определённый аудио- или видеопоток действительно передавался.
 
-Протокол Kaigi также определяет `zk-roster-v1`, но текущая демонстрация не генерирует и не отправляет этот поток доказательств. Не показывайте элемент управления в режиме конфиденциальности, если ваш мост не реализует полный текущий контракт доказательств.
+## Как проходит звонок {#how-a-call-works}
 
-## Предварительные требования {#prerequisites}
+<FlowScene name="kaigiCall">
 
-Вам нужно:
+1. Организатор создаёт звонок в реестре.
+2. Организатор приглашает участника.
+3. Участник присоединяется.
+4. Организатор сообщает, сколько длится звонок.
+5. Участник выходит.
+6. Организатор завершает звонок.
 
-- Node.js 20 или новее и Rust набор инструментов
-- конечная точка API, поддерживающая Kaigi Torii
-- разделить финансируемые учетные записи хоста и гостя
-- ключ подписи каждого аккаунта в привилегированном кошельке или мосте приложения
-- разрешение на использование камеры и микрофона в обоих контекстах браузера
+</FlowScene>
 
-Демонстрационная версия использует `@iroha/iroha-js` через зависимость-родственника `file:../iroha/javascript/iroha_js`. Соберите SDK из исходного кода Iroha перед установкой демонстрационной версии:
+| Шаг | Кто подписывает | Инструкция | Результат |
+| --- | --- | --- | --- |
+| Создание | Организатор | `CreateKaigi` | Звонок существует не более 24 часов |
+| Приглашение | Организатор | `JoinKaigi` с указанием участника | Одно разрешение присоединиться |
+| Присоединение | Участник | `JoinKaigi` | Участник входит в состав звонка |
+| Отчёт об использовании | Организатор | `RecordKaigiUsage` | Длительность и газ прибавляются к итогам |
+| Выход | Участник | `LeaveKaigi` | Участник больше не входит в состав звонка |
+| Удаление | Организатор | `LeaveKaigi` с указанием участника | Участник или приглашение удаляется |
+| Завершение | Организатор | `EndKaigi` | Звонок закрыт |
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+Для комнаты `Authenticated`, которая используется по умолчанию, нужно приглашение. К комнате `Public` может присоединиться кто угодно, а удалённый аккаунт остаётся заблокированным, пока организатор его не пригласит. Через 24 часа завершить звонок может любой зарегистрированный аккаунт.
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+Организатор должен владеть доменом звонка или иметь для него разрешение `CanModifyDomainMetadata`.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+## Приватный звонок с помощью CLI {#try-a-private-call-with-the-cli}
 
-Чистый SDK пакет не содержит рабочее пространство Cargo, требуемое для `npm run build:native`, так что перестрой это в Iroha рабочая копия исходного кода после SDK изменения. Документированные SDK источник закреплён на [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
-
-## Проверьте конечную точку API {#check-the-endpoint}
-
-Для общедоступной тестовой сети Taira сначала проверьте доступность Torii:
+В сгенерированной [локальной сети](/ru/guide/tutorials/index.md#prepare-a-local-network) приватные звонки работают без дополнительной настройки, а её клиентский аккаунт может создавать звонки в `universal.universal`. Сначала создайте конфигурацию клиента для участника и отправьте ему немного XOR. Каждый приватный шаг содержит доказательство с нулевым разглашением и стоит в локальной сети около 20 XOR, поэтому на один звонок хватит 100 XOR:
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Эти запросы доказывают только то, что Torii и его рекламируемый документ API доступны. Они не доказывают существование конкретного вызова Kaigi или того, что ваш кошелек может отправлять транзакции.
+Организатор создаёт звонок и приглашает участника:
 
-Не проверяйте `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}` или `/v1/kaigi/relays/health` с помощью неподписанных запросов `curl`. Для этих трёх маршрутов требуется подпись оператора из белого списка. Поток событий ретрансляции требует канонической подписи аккаунта в точной сети.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-В демо откройте Настройки, введите Torii URL и позвольте обнаружению конца API загрузить цепочку UUID, точный `NetworkId` и сетевой префикс. Записывающий мост должен связывать все три значения с выбранной конечной точкой API; никогда не создавайте `NetworkId` из цепочки UUID или префикса.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Маршрут и модель аутентификации {#route-and-authentication-model}
+Участник присоединяется и выходит, используя собственные конфигурацию клиента и файл секрета:
 
-Kaigi записи — это инструкции внутри обычных цитированных и подписанных транзакций. Отправляйте их через `POST /v1/pipeline/transactions` и ждите подтверждения финализированного блока.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Заявления приложения таковы:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Маршрут|Аутентификация|
-| ----------------------------------- | --------------------------------------- |
-| `/v1/kaigi/calls/{call_id}`         |публичный|
-| `/v1/kaigi/calls/{call_id}/signals` |канонический запрос учетной записи точной сети|
-|`/v1/kaigi/calls/{call_id}/events`|канонический запрос учетной записи точной сети|
+Организатор сообщает об использовании и завершает звонок. Указанное время не может превышать фактическую длительность звонка:
 
-JavaScript SDK показывает их как `getKaigiCall` и `listKaigiCallSignals`. Список сигналов использует точную пагинацию курсора. Повторно используйте возвращённый курсор без изменений; не заменяйте его на смещение или продолжение только по отметке времени.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Продолжайте подписывать вне рендерера {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-Разделите интегрирование на три границы:
+CLI создаёт файл секрета при первом использовании. Сохраните его: тот же секрет нужен, чтобы выйти из звонка или завершить его. `app kaigi show` выводит данные звонка, а `app kaigi standing` — ваше собственное участие в нём.
 
-|Граница|Ответственность|
-| ----------------- | -------------------------------------------------------------------- |
-|Рендерер|форма встречи, ссылка-приглашение, элементы управления медиа, WebRTC предложения и ответы|
-|Привилегированный мост|доступ по ключу, оценка стоимости услуг, построение инструкции, подпись, ожидание завершения|
-| Torii             |запись звонка, окончательные сигналы считывания, отправка транзакции|
+`scripts/kaigi_demo.sh` в репозитории Iroha проводит полный приватный звонок во временной сети.
 
-Мост, обращенный к рендереру, должен явно принимать идентификатор конечной точки API и хранить материал приватного ключа за границей. Текущая демонстрационная поверхность эквивалентна этому сокращенному контракту:
+## Подготовка интеграции {#prepare-the-integration}
+
+Далее на этой странице используется JavaScript SDK. В Python, Swift, Kotlin, Java, C# и Rust есть те же функции для доказательств и инструкций. В Rust начните с модуля `iroha::kaigi`. В остальных начните с `KaigiPrivateCallsV1`, `KaigiBlindingV1` и `KaigiSessionCallsV1`.
+
+Используйте JavaScript SDK и нативное дополнение из той же ревизии исходного кода, что и узел. Сначала [соберите пакет](/ru/guide/tutorials/javascript.md) вместе с его нативным дополнением.
+
+Для `buildKaigiAuthorizationProofV1` и `buildKaigiUsageProofV1` нужна нативная привязка Node. Код в браузере должен обращаться к доверенному компоненту локального приложения, который отвечает за создание доказательств и подписание. Точка входа для браузера эти доказательства не создаёт.
+
+В сети, которая принимает приватные звонки, есть два ключа проверки: один для действий жизненного цикла, другой для использования. Они указаны в параметре реестра `zk_validity_policy_v1`, в полях `proofs.kaigi_authorization_vk` и `proofs.kaigi_usage_vk`. Установите оба ключа в генезис-блоке. К конфигурации узла они не относятся.
+
+## Получение достоверного контекста {#read-the-authoritative-context}
+
+Доказательство действительно только для точного состояния звонка. Прочитайте это состояние из Torii непосредственно перед созданием доказательства:
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` — это текстовая форма `<domain>:<call-name>`, например `universal.universal:standup`. Запрос подписывается, и ответ касается только аккаунта, который его подписал. Для неизвестного звонка метод возвращает `null`.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Поле | Назначение |
+| --- | --- |
+| `admission_granted` | Позволяет ли звонок присоединиться этому аккаунту |
+| `original_account_id` | `subjectId` доказательства |
+| `sequence` | `participationSequence` доказательства |
+| `active_commitment_hex` | Ваш сохранённый коммитмент; нужен для выхода или завершения |
+| `roster_root_hex` | `preRosterRoot` для доказательств завершения и использования, которые создаёт организатор |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+Поле `host_account_id` есть только в ответе организатору и участникам. Тот, кто присоединяется впервые, берёт ID аккаунта организатора из приглашения.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Каждое действие привязывает свою часть состояния:
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Действие | Привязанное состояние | Когда доказательство устаревает |
+| --- | --- | --- |
+| `hostCreate` | Нулевой порядковый номер и корень пустого состава `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | Имя занимает другой звонок |
+| `join` | Порядковый номер участника без сохранённого коммитмента | Меняется ваше собственное участие |
+| `leave` | Порядковый номер участника и сохранённый коммитмент | Меняется ваше собственное участие |
+| `hostEnd` | Нулевой порядковый номер, сохранённый коммитмент организатора и корень состава | Меняется корень состава |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+Участник начинает с порядкового номера один. Выход расходует этот номер, а при повторном присоединении используется следующий. При смене ключа аккаунта исходный субъект и порядковый номер сохраняются. Действующий аккаунт-преемник подписывает транзакцию и передаёт свой первый ID аккаунта в `originalAccountId`.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Создание и добавление доказательства присоединения {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+Следующая функция создаёт инструкцию присоединения. Слой кошелька подписывает транзакцию вместе с оплатой комиссии, отправляет её и ждёт окончательности.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Реальный результат демонстрации также содержит окончательные доказательства блока и любую указанную комиссию. Не воспринимайте хэш криптографической транзакции как единственный показатель успеха.
+`blinding` — это секрет участника. Его создаёт `generateKaigiBlindingV1()`. Храните его в защищённом хранилище кошелька, потому что тот же секрет нужен для выхода из звонка. Функция доказательства очищает полученный массив, поэтому в примере передаётся копия.
 
-## Пригласительный контракт {#invite-contract}
+Возвращаемые коммитмент, нуллификатор и авторизация — это канонические байты скаляров Pasta. Обёртки коммитментов содержат только `commitment`, обёртки нуллификаторов — только `digest`. В JSON каждый скаляр представлен массивом ровно из 32 байтов. Сохраняйте все биты и отклоняйте неканонические значения. Не преобразуйте полученные скаляры через тип реестра `Hash`, не приводите произвольные байты по модулю поля и не добавляйте в эти обёртки подсказки о личности.
 
-Используйте идентификатор вызова в точной форме `domain.dataspace:meeting`. Демонстрация генерирует вызовы под `kaigi.universal` и использует 24-байтный криптографически случайный секрет приглашения, кодированный в виде 32 непаддинговых символов base64url.
+## Завершение жизненного цикла {#complete-the-lifecycle}
 
-Каноническое приглашение содержит ровно один параметр `call` и один параметр `secret`:
+Каждой из приватных инструкций `CreateKaigi`, `JoinKaigi`, `LeaveKaigi` и `EndKaigi` нужна полная четвёрка: коммитмент, нуллификатор, корень состава и доказательство. Используйте соответствующее действие в `buildKaigiAuthorizationProofV1` и передайте полученные артефакты соответствующему построителю инструкции:
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- Для создания используется `privacyMode: { mode: "ZkRosterV1" }`.
+- Для выхода также нужен `activeCommitment` — байты `active_commitment_hex`.
+- Для завершения организатором также нужны `hostCommitment` — байты `active_commitment_hex` организатора — и `preRosterRoot`. Подписать инструкцию завершения без её доказательства недостаточно.
+
+Приглашение и удаление, которые выполняет организатор, не содержат доказательства.
+
+Если звонок изменился после создания доказательства, сеть отклоняет транзакцию и всё равно взимает за неё комиссию. `kaigiStaleStateV1(error)` возвращает значение, если доказательство организатора устарело: прочитайте контекст ещё раз и сгенерируйте новое доказательство. Если результат отправки неизвестен, сначала выясните окончательность исходной транзакции и итоговое состояние, а затем решайте, нужно ли ещё одно действие.
+
+`torii.streamKaigiCallEvents(callId)` сообщает о событиях `roster_updated`, `ended`, `relay_manifest_updated` и `usage_updated`. Используйте его, чтобы обновлять отображение звонка.
+
+## Запись использования с раскрытием организатора {#record-usage-with-the-host-opening}
+
+Для приватного учёта использования нужно отдельное доказательство, построенное по схеме доказательства использования. Оно связывает то же сохранённое раскрытие организатора с сетью, звонком, исходным организатором, текущим корнем, индексом сегмента, которым управляет реестр, положительной длительностью, оплаченным газом и коммитментом использования. Прочитайте сохранённый коммитмент организатора и индекс следующего сегмента из аутентифицированного состояния. Для публичной длительности и платы за газ используйте точные значения `bigint`:
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Резервный вариант в приложении — это точно такой же запрос на `#/kaigi`. Отклоняйте дублирующиеся, неизвестные, пустые, дополненные или неканионические параметры. Демонстрационная версия устанавливает срок действия встречи на 24 часа после `scheduledStartMs`.
+Организатор передаёт исходное защищённое раскрытие через `context.blinding`; функция при каждом вызове использует и очищает это изменяемое представление. Нативный генератор отклоняет раскрытие, которое не соответствует `context.hostCommitment`, и проверяет готовое доказательство целиком, прежде чем вернуть его. Отправляйте запись с действующим ключом подписи организатора и теми же публичными показателями. Допускают ли запись текущий корень, сегмент, политика проверки и правила оплаты, решается при допуске в реестр.
 
-Секрет приглашения расшифровывает метаданные предложения хоста. Это секрет носителя: не записывайте его в лог, не отправляйте в аналитику и не храните в метаданных распределенного реестра блокчейна. Отдельная пара ключей хоста X25519 расшифровывает сигналы ответов гостей и должна оставаться локальной для сессии хоста.
+Отчёт об использовании — это статистика организатора. Никакие средства он не перемещает.
 
-## Жизненный цикл встречи {#meeting-lifecycle}
+## Типизированные звонки: ключи медиаданных и оплата {#typed-calls-media-keys-and-payment}
 
-### Хост {#host}
+Сеть может принять дополнение `iroha.kaigi.sessions.v1` решением управления. По умолчанию оно не активно. Звонки, созданные после этого, являются типизированными. Для типизированного звонка `getKaigiCall` возвращает `instance_hex`. Типизированный звонок добавляет:
 
-1. Проверьте, что выбранная идентичность кошелька соответствует цепочке UUID конечной точки API, точному значению `NetworkId` и префиксу.
-2. Откройте локальные медиа и создайте `RTCPeerConnection`.
-3. Создайте предложение SDP и дождитесь завершения сбора ICE.
-4. Создайте секрет приглашения и пару ключей сигнала хоста Kaigi.
-5. Зашифруйте предложение с секретом приглашения.
-6. Получите оценку стоимости комиссии и подпишите транзакцию, содержащую `CreateKaigi`, в прозрачном, аутентифицированном режиме.
-7. Дождитесь окончательных доказательств блока перед отображением приглашения как активного.
+| Возможность | Что она делает |
+| --- | --- |
+| Ключ медиаданных | Каждый участник регистрирует хеш отдельного ключа для зашифрованных медиаданных |
+| Тариф | Организатор задаёт одну цену за минуту, которую нельзя изменить |
+| Внесение средств | Участник платит заранее; больше этой суммы он потерять не может |
+| Ваучер | Участник подписывает, сколько миллисекунд обслуживания он получил |
+| Требование оплаты | Организатор получает оплату за подтверждённое время, но не более времени, проведённого в звонке |
+| Возврат средств | Остаток внесённой суммы возвращается участнику |
+| Удаление | Закрытый звонок доступен для чтения семь дней, после чего его может удалить кто угодно |
 
-Держите сессию хоста открытой. Опросите маршрут сигнала с помощью канонической подписи запроса учетной записи хоста, расшифруйте первый действительный ответ с помощью ключа сигнала хоста и примените его с `setRemoteDescription`. Переносите `nextCursor` точно, когда доступны дополнительные страницы.
+Участник вносит средства, указывая ровно те тариф и экземпляр, которые сообщает Torii, а затем подписывает ваучеры на эту сумму:
 
-### Гость {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Разберите и проверьте точное приглашение.
-2. Получите публичную запись вызова и расшифруйте её предложение с помощью секретного приглашения.
-3. Отклоните завершённое, истёкшее, неактивное или непрозрачное собрание.
-4. Откройте локальные медиа, примените предложение, создайте ответ SDP и завершите сбор ICE.
-5. Зашифруйте ответ с использованием публичного ключа Kaigi хоста.
-6. Получите оценку стоимости комиссии и подпишите транзакцию, содержащую `JoinKaigi`, плюс метаданные канонического ответа.
-7. Дождитесь окончательных доказательств блока перед тем, как показывать гостя как присоединившегося.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Конец {#end}
-
-Только ведущий может отправить `EndKaigi`. Закройте сетевое соединение с участником и медиа-треки, отправьте подписанную инструкцию и дождитесь завершения. Прозрачный участник может использовать `LeaveKaigi`; `zk-roster-v1` отъезд является внецепочечным в протоколе первой версии, и родная инструкция отклоняет артефакты приватного выхода.
-
-## Руководство WebRTC Резервное {#manual-webrtc-fallback}
-
-Демонстрационная версия сохраняет передовой путь сигнализации для локальной разработки. Она позволяет ведущему и гостю копировать необработанные пакеты предложений и ответов WebRTC, когда автоматическая поддержка сигнализации через распределённый реестр блокчейна недоступна.
-
-Рассматривайте это как другой режим. Он не создает, не присоединяет и не завершает запись Kaigi, не обеспечивает окончательность транзакции и не должен представляться как эквивалент потоков на блокчейне.
-
-## Проверить интеграцию {#test-the-integration}
-
-Запустите текущие выбранные демонстрационные наборы:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Тесты охватывают текущий прозрачный профиль, строгий разбор приглашений, зашифрованную сигнализацию, локальное сохранение сеанса и ручной резервный вариант. Для реального теста медиа по-прежнему требуется два профинансированных кошелька и два окна или устройства; Модульные WebRTC и тесты рендерера не доказывают работу камеры, микрофона, прохождение NAT, аутентификацию канонического запроса или окончательность живых транзакций.
+Покажите тариф пользователю, прежде чем отправлять транзакцию внесения средств. Поле `call.tariff` отсутствует, пока организатор не задал цену. `cumulativeMs` — это общее время обслуживания с момента внесения средств, поэтому каждый новый ваучер заменяет предыдущий. Отправьте ваучер организатору; организатор предъявляет его с помощью `buildClaimKaigiUsageInstruction`.
 
-Для полного API матрицы конечных точек и CLI жизненного цикла см. [Torii API конечные точки: Kaigi сеансы](/ru/reference/torii-endpoints.md#kaigi-sessions).
+## Передача звука и видео {#carry-audio-and-video}
+
+Аудио- и видеокодек предоставляет ваше приложение. Зашифрованное медиасоединение зависит от SDK:
+
+- В Rust SDK оно есть. `iroha::kaigi::live::KaigiLive` следит за участниками типизированного звонка, создаёт и заменяет ключи и шифрует каждый кадр. При включённой функции `kaigi-soranet` медиаданные идут через ретранслятор SoraNet к концентратору из крейта `iroha_kaigi_route`. У концентратора никогда нет ключа медиаданных.
+- В других SDK его нет. Они создают инструкции реестра и доказательства, а медиасоединение и сигнальное соединение обеспечивает ваше приложение.
+
+Для обмена ключами используется X25519, который не защищает от будущего квантового компьютера.
+
+Реестр ретрансляторов (`RegisterKaigiRelay`, `SetKaigiRelayManifest` и `ReportKaigiRelayHealth`) хранит сведения об операторах ретрансляторов и маршрутах, состоящих из трёх–восьми ретрансляторов. SDK не отправляет медиаданные по такому маршруту.
+
+## Ограничения и готовность к развёртыванию {#limits-and-deployment-qualification}
+
+Для звонка в сети без дополнения типизированных звонков действуют следующие лимиты:
+
+| Ресурс | Максимум |
+| --- | --- |
+| Одновременные участники | `4096` |
+| Сохраняемые приватные субъекты | `4096` |
+| Нуллификаторы действий | `8194` |
+| Коммитменты использования | `4096` |
+| Закодированная запись | `1 MiB` |
+| Время существования | 24 часа |
+
+Закодированная запись также должна укладываться в настроенный лимит метаданных. При допуске резервируются место и нуллификаторы для выхода каждого текущего участника и для завершения звонка организатором. Сохранённая история не вытесняется ради новых действий. Имя такого звонка больше никогда нельзя использовать.
+
+Типизированный звонок также допускает 4096 участников одновременно и длится не более 24 часов. Он не ведёт список нуллификаторов и хранит до 65 536 записей об участии.
+
+В каждой схеме доказательства ровно один столбец публичных входных данных:
+
+| Схема доказательства | Схема данных | Размер области | Строки |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Узлы сравнивают каждую публичную строку с достоверным контекстом и применяют политику проверки, утверждённую управлением.
+
+Приватные звонки Kaigi не готовы к промышленной эксплуатации. Доказательствам ещё нужен независимый криптографический аудит, а полный жизненный цикл нужно проверить в развёртывании с четырьмя валидаторами.

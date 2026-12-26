@@ -1,213 +1,199 @@
 ---
 translation_locale: my
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# စမတ်ကျတဲ့ စာချုပ်တစ်ခု တည်ဆောက်ပြီး အသုံးချပါ။ {#build-and-deploy-a-smart-contract}
+# စမတ်စာချုပ် တည်ဆောက်ပြီး တပ်ဆင်လည်ပတ်ခြင်း {#build-and-deploy-a-smart-contract}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Kotodama V1 စာချုပ်ကို စစ်ဆေးပြီး စုစည်းခြင်း၊ ၎င်း၏ အများပြည်သူဝင်ရောက်မှုမှတ်တိုင်ကို ဒေသတွင်းတွင် အကောင်အထည်ဖော်ခြင်း၊ စစ်ဆေးထားသော IVM လက်ရာပစ္စည်းကို ဖြန့်ချိခြင်း၊ ဖြန့်ဖြူးထားသည့်ဝင်ရောက်မှု မှတ်တိုင်ကို တုပခြင်းနှင့် ငွေပေးချေမှုကို လက်မှတ်ထိုးသည့်စာရင်းမှ ပေးဆပ်သည့် အခွန်စျေးနှုန်း ခန့်မှန်းချက်တစ်ခုဖြင့် ရှင်းလင်းစွာတင်ပြခြင်း။
+Kotodama စာချုပ်ငယ်တစ်ခု ရေးပါ။ သင့်ကွန်ပျူတာတွင် စမ်းသပ်ပြီး စက်တွင်းကွန်ရက်၌ တပ်ဆင်လည်ပတ်ကာ ခေါ်သုံးပါ။ ဤစာချုပ်က နှုတ်ဆက်သည့် အကြိမ်ရေကို လယ်ဂျာအခြေအနေတွင် ရေတွက်မှတ်သားသည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- Iroha အရင်းအမြစ်ကုဒ်အလုပ်လုပ်စာရွက်စာတမ်းကို protocol finalisation `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust နှင့် Cargo တွင်။
-- လက်ရှိ `iroha` CLI နှင့် Taira မှ ရင်းနှီးမြှုပ်နှံထားသော ဖောက်သည် [Taira သို့ ချိတ်ဆက်ပါ။](./connect-to-taira.md) ကို ပေါင်းစပ်ပါ။
-- `IROHA_CONFIG` နှင့် `IROHA_PRIVATE_KEY_FILE` တို့တွင် Absolute paths များဖြစ်သည်။ key file သည်ပိုင်ရှင်ထိန်းသိမ်းထားသော, single-link ပုံမှန်ဖိုင်တစ်ခုဖြစ်ရမည်ဖြစ်ပြီး mode `0600` ရှိရမည်။ deploy helper ကရည်ရွယ်ချက်ရှိပြီး inline private key argument ကိုမပါရှိပါ။
-- Taira operator approval. Contract code registration requires `CanRegisterSmartContractCode`, and protected deployments may require governance attribution and enactment. Taira က ဒီအခွင့်အလမ်းကိုမပေးခဲ့ဘူးဆိုရင်, blockchain genesis က ခွင့်ပြုချက် ပေးတဲ့ ဖန်တီးထားတဲ့ ဒေသတွင်းကွန်ရက်တစ်ခုမှာ deployment လုပ်ပါ။
+- ကုဒ်ပြင်ဆင်မှုမှတ်တမ်း `a75648058b70af6a961af0570ed8142520aeca8b` အတိုင်း ရယူထားသော Iroha မူရင်းကုဒ်မိတ္တူ လိုအပ်သည်။ အတူတည်ဆောက်ထားသည့် `kagami`၊ `iroha3d` နှင့် `iroha` တို့ သင့် `PATH` တွင် ရှိရမည်။ [Iroha ထည့်သွင်းခြင်း](/my/get-started/install-iroha.md) ကို ကြည့်ပါ။
+- ထိုစာမျက်နှာမှ `koto` ကွန်ပိုင်လာ။
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+ငွေဖြည့်ထားသော အကောင့်ရှိရန် မလိုပါ။ သင်တပ်ဆင်လည်ပတ်ချိန်တွင် `kagami` က ငွေဖြည့်ထားသော ဆော့ဖ်ဝဲရေးသားသူအကောင့် ပါသည့် စက်တွင်းကွန်ရက်ကို ဖန်တီးပေးသည်။
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+အောက်ပါကိရိယာများက အလုပ်ကို ခွဲဝေလုပ်ဆောင်သည်။
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| ကိရိယာ | အသုံးပြုပုံ |
+| --- | --- |
+| `koto` | Kotodama ဖိုင်တစ်ခုချင်းကို စစ်ဆေး၊ စမ်းသပ်၊ ရေးပုံပြင်ဆင်ပြီး ကွန်ပိုင်လုပ်ရန် |
+| `kagami contract` | စက်တွင်းကွန်ရက်တွင် စာချုပ်များကို တပ်ဆင်လည်ပတ်ပြီး ခေါ်သုံးရန် |
+| `musubi` | စာချုပ်ကို ပက်ကေ့ချ်အဖြစ် စီမံပြီး Taira သို့မဟုတ် အခြားကွန်ရက်တွင် တပ်ဆင်လည်ပတ်ရန် |
+| `iroha contract` | စက်တွင်း၌ ဘိုက်ကုဒ်အမှား ရှာပြင်ရန်နှင့် မည်သည့်ကွန်ရက်ရှိ စာချုပ်ကိုမဆို ဖတ်ရန် |
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) သိထားသောကောင်းမွန်သော Kotodama V1 စာချုပ်ကို ကူးယူခြင်း {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. စာချုပ်ရေးခြင်း {#_1-write-the-contract}
 
-ပိတ်ထားတဲ့ Iroha checkout ထဲမှာ အလုပ်လုပ်ပြီး compiler ရဲ့ tuple-return နမူနာကို copy လုပ်ပါ၊ source နဲ့ toolchain တွေဟာ တူညီတဲ့ protocol finalisation မှာ ရှိနေအောင်ပါ။
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-အရင်းအမြစ်တစ်ခုလုံးက သေးငယ်ပြီး လက်ရှိ `seiyaku`/`kotoage` ဝါကျကို အသုံးပြုပါတယ်။
+သင့် Git ကုဒ်သိုလှောင်ရာတွင် ဖိုင်တွဲတစ်ခု ဖန်တီးပြီး ဤဖိုင်ကို `contracts/hello.ko` အဖြစ် သိမ်းပါ။ ယင်းမှာ Iroha ကုဒ်သိုလှောင်ရာမှ [`hello` နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) ဖြစ်သည်။
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama ရည်မှန်းချက်များ Iroha Virtual Machine နှင့် ၎င်း၏ လက်ရှိ ABI. အဲဒါဟာ WASM ဒါမှမဟုတ် EVM အရင်းအမြစ်ဘာသာစကား။
+| အဓိကစကားလုံး | အဓိပ္ပာယ် |
+| --- | --- |
+| `seiyaku` | စာချုပ်တစ်ခု |
+| `state` | တစ်ကြိမ်ခေါ်သုံးပြီး နောက်တစ်ကြိမ် မခေါ်မီအထိ လယ်ဂျာက သိမ်းထားသည့် တန်ဖိုး |
+| `hajimari` | ကနဦးအခြေအနေ သတ်မှတ်သည့် ဖန်ရှင်။ တစ်ကြိမ်သာ အလုပ်လုပ်သည် |
+| `kotoage fn` | ထရန်ဇက်ရှင်က ခေါ်သုံးသည့် အများသုံးဖန်ရှင်။ အခြေအနေကို ပြောင်းလဲနိုင်သည် |
+| `view fn` | အခြေအနေကို ဖတ်ရုံသာ ဖတ်သည့် အများသုံးဖန်ရှင်။ ထရန်ဇက်ရှင် မလိုပါ |
+| `authorize(anyone)` | ဖန်ရှင်ကို ခေါ်သုံးခွင့်ရှိသူ။ အများသုံးဖန်ရှင်တိုင်းတွင် ဖော်ပြရမည် |
 
-### (၂) လက်ရာပစ္စည်းကို စစ်ဆေး၊ ဆောက်လုပ်ပြီး စစ်ဆေးခြင်း {#_2-check-build-and-verify-the-artifact}
+Kotodama ကို Iroha Virtual Machine (IVM) အတွက် ဘိုက်ကုဒ်အဖြစ် ကွန်ပိုင်လုပ်သည်။ WASM သို့မဟုတ် EVM အတွက် မူရင်းကုဒ်ရေးသည့် ဘာသာစကား မဟုတ်ပါ။
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. စမ်းသပ်ခြင်း {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+စမ်းသပ်ချက်များကို စာချုပ်အမည် ဖော်ပြထားသည့် သီးခြားမော်ဂျူးတွင် ထားသည်။ ဤဖိုင်ကို `tests/hello.test.ko` အဖြစ် သိမ်းပါ။
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-ပထမ build သည် artefact နှင့် authenticated sidecars ကိုထုတ်ဝေသည်။ ဒုတိယသည် read-only `--verify` mode တွင်အလုပ်လုပ်ပြီးရှိဆဲထွက်ပေါက်တစ်ခုခုကလက်ရှိအရင်းအမြစ်နှင့်အတိအကျမညီပါက ကျရှုံးသည်။ `.to` ဖိုင်နှင့် ၎င်း၏နည်းပညာ manifest ကိုပြန်လည်သုံးသပ်ထားသော build output တစ်ခုအဖြစ်ပြုပြင်ပါ။
-
-### (၃) ဘိုင်တာကုဒ်ကို ဒေသတွင်းမှာ Run လုပ်ပါ။ {#_3-run-the-bytecode-locally}
-
-`compute` သည် အများပိုင် `kotoage` ဝင်ပေါက်မှတ်ဖြစ်သည်။ `debug-call` ကိုသုံးပြီး လည်ပတ်ပါ၊ ၎င်းသည် ငွေပေးချေမှုကို မတင်သွင်းခြင်း သို့မဟုတ် ပေးဆပ်ခြင်းမရှိဘဲ ဒေသတွင်း စမ်းသပ်မှုလက်ရာများအား လုပ်ဆောင်သည်။
+စာချုပ်ကို စစ်ဆေးပြီး စမ်းသပ်ချက်ကို လုပ်ဆောင်ပါ။ စမ်းသပ်ချက်က ကွန်ပိုင်လုပ်ထားသော စာချုပ်ကို ကွန်ရက်မသုံးဘဲ စက်တွင်း IVM တွင် လုပ်ဆောင်သည်။
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama integers တွေကို JSON string တွေအဖြစ် render လုပ်ထားလို့ decoded tuple က `["3", "5"]` ဖြစ်တယ်။
+### 3. ကွန်ပိုင်လုပ်ပြီး ဘိုက်ကုဒ်ကို စစ်ဆေးခြင်း {#_3-compile-and-inspect-the-bytecode}
 
-### (၄) တိုင်းရင်းသား အကူအညီပေးသူမှတဆင့် ဖြန့်ချိခြင်း {#_4-deploy-through-the-native-helper}
-
-အကူအညီပေးသူက bytecode chunks ကို upload လုပ်ပြီး လက်မှတ်ရေးထိုးထားတဲ့ Technical Manifesto ကို မှတ်ပုံတင်ကာ `CommitContractDeployment` လုပ်ဆောင်ချက် တစ်ခုကို တင်သွင်းတယ်။ ငွေကြေးချေမှုတစ်ခုစီကို အခွန် quote ပေးပြီး ရွေးချယ်ထားသော ပေးသွင်းသူ (သို့) ငွေကြေးဆောင်ရွက်မှု ကုန်ကျစရိတ်ဘောင်ကို ပြောင်းလဲစေတဲ့ quote ကို ငြင်းပယ်ပါတယ်။
+`kagami contract deploy` က သင့်အစား ကွန်ပိုင်လုပ်ပေးသည်။ အမှန်တကယ် ထုတ်လုပ်ထားသည့်ဖိုင်ကို ပြန်စစ်လိုလျှင် သို့မဟုတ် အမှားရှာကိရိယာတွင် စတင်ခေါ်သုံးရာနေရာတစ်ခုကို လုပ်ဆောင်လိုလျှင် ဖိုင်ကို ကိုယ်တိုင်တည်ဆောက်ပါ။
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-အလွတ် `charge_limits` အကူအညီတောင်းဆိုမှုသည် ကူးယူထားသော အရင်းအမြစ်အမှတ်တံဆိပ်မဟုတ်ပါ။ လက်မှတ်မထိုးမီ အကူအညီပေးသူက တိကျတဲ့ တိုက်ရိုက် quote ကိုလက်ခံသည်။ ပြန်လာသော အခွန်လက်ဝယ်ကို လက်ရှိ testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု တုံ့ပြန်မှုနဲ့ နှိုင်းယှဉ်ပါ။ စာချုပ်ဖောက်သည်များတွင် တင်သွင်းထားသော တိုက်ရိုက် quote ဖြင့်သာ အခွန်ရွေးချယ်မှုကို လက်ခံကြသည်။ `gas_asset_id` Transaction metadata တွေဟာ ပထမအကြိမ် ထုတ်လွှင့်တဲ့ စာချုပ်ရဲ့ အစိတ်အပိုင်းမဟုတ်ဘူး။
+`.to` ဖိုင်သည် ဘိုက်ကုဒ်ဖြစ်သည်။ အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် စတင်ခေါ်သုံးရာနေရာများ၊ ၎င်းတို့၏ အာဂျူမန့်များနှင့် ခေါ်သုံးခွင့်ရှိသူများကို စာရင်းပြထားသည်။ နောက်ပိုင်း၌ ဖိုင်နှစ်ခုလုံး မူရင်းကုဒ်နှင့် ကိုက်ညီနေဆဲဖြစ်ကြောင်း အတည်ပြုရန် ကွန်မန်းကို `--verify` ဖြင့် ထပ်လုပ်ပါ။ မည်သည့်ဒေတာကိုမျှ ရေးသွင်းမည် မဟုတ်ပါ။
 
-### (၅) တပ်ဆင်ထားသော ဝင်ရောက်မှတ်တိုင်ကို တုပပြီး ခေါ်ယူခြင်း {#_5-simulate-and-call-the-deployed-entrypoint}
-
-Simulation သည် Torii တွင် အများပြည်သူဝင်ရောက်မှုမှတ်တိုင်ကို တင်သွင်းခြင်းမရှိဘဲ လုပ်ဆောင်သည်။ အောက်ပါနည်းပညာခေါ်ဆိုချက်သည် ငွေပေးချေမှုတစ်ခုဖြစ်ပြီး ထို့ကြောင့် ခွင့်ပြုချက် မူလခ ပေးဆောင်သူကို တိတိကျကျရွေးချယ်သည်။ အမိန့်နှစ်ခုစလုံးက ငွေပေးချေးမှု အကုန်အကျ ၁,၅၀၀,၀၀၀ ကိုသတ်မှတ်ထားသည်။
+### 4. စက်တွင်းကွန်ရက်တွင် တပ်ဆင်လည်ပတ်ခြင်း {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-## စစ်ဆေးပါ {#verify}
+`deploy` က မူရင်းကုဒ်ကို ကွန်ပိုင်လုပ်၊ ဘိုက်ကုဒ်ကို တင်၊ အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို မှတ်ပုံတင်ပြီး လက်တွေ့ခေါ်သုံးနိုင်မည့် စာချုပ်တစ်ခု ဖန်တီးသည်။ ထရန်ဇက်ရှင်တစ်ခုစီကို သင့်ကွန်ပျူတာ၌ လက်မှတ်ထိုးပြီး Applied ဖြစ်သည်အထိ စောင့်သည်။ စာချုပ်က `Hello::universal` အမည်ပွားကို ရရှိသည်။ ယင်းသည် `universal` ဒေတာနေရာရှိ ၎င်း၏အမည်ဖြစ်သည်။
 
-alias ကိုဖြေရှင်း၊ ပြန်လာသော code cryptographic hash ဖြင့် on-chain technical manifest ကိုယူပြီး single protocol standard address မှတစ်ဆင့်တူညီသော အများပြည်သူဝင်ရောက်မှတ်ကို simulate လုပ်ပါ။
+တပ်ဆင်လည်ပတ်ခြင်း လမ်းတစ်ဝက်တွင် ရပ်သွားလျှင် `kagami contract saved` က ၎င်း၏မှတ်တမ်းကို စာရင်းပြသည်။ မူလလက်မှတ်ထိုးထားသည့် ထရန်ဇက်ရှင်များဖြင့် ဆက်လုပ်ရန် `kagami contract deploy --resume <JOURNAL>` ကို လုပ်ဆောင်ပါ။
+
+### 5. ကနဦးအခြေအနေ သတ်မှတ်ပြီး ခေါ်သုံးခြင်း {#_5-initialize-and-call-it}
+
+တပ်ဆင်လည်ပတ်ချိန်တွင် `hajimari` ကို မလုပ်ဆောင်ပါ။ သင်ကိုယ်တိုင် ၎င်းကို မလုပ်ဆောင်မချင်း စာချုပ်က အခြားခေါ်သုံးမှုတိုင်းကို ငြင်းပယ်သည်။
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-Deployment သည် ပြန်လည်ပို့သောလိပ်စာသို့အမည်မဖော်လိုသည့်အခါသာ ပြီးပြည့်စုံသည်၊ Technical Manifesto ကို cryptographic hash, local နှင့် Torii simulation return `["3", "5"]` အောက်တွင်ဖတ်နိုင်ပြီး တင်သွင်းထားသော technical invocation သည် `Applied` သို့ရောက်ရှိသည်။
+ခေါ်သုံးမှုတစ်ကြိမ်စီသည် ဝန်ဆောင်ခပေးရသည့် ထရန်ဇက်ရှင်တစ်ခု ဖြစ်သည်။ `--max-fee` က သင်ပေးရန် သဘောတူသည့် အများဆုံးပမာဏကို သတ်မှတ်သည်။ မူလသတ်မှတ်ချက်မှာ ကွန်ရက်ဝန်ဆောင်ခအတွက် သုံးသည့် ပိုင်ဆိုင်မှု ယူနစ် 1000 ဖြစ်သည်။ ခေါ်သုံးမှု Applied ဖြစ်ပြီးနောက် `--readback` က အခြေအနေဖတ်သည့် ဖန်ရှင်ကို လုပ်ဆောင်ပြီး ရလဒ်ကို ရေးထုတ်သည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+အာဂျူမန့်များကို JSON အော့ဘ်ဂျက်တစ်ခုတည်းအဖြစ် ထည့်ပါ။ `int` တန်ဖိုးများကို `--args '{"step":"2"}'` ကဲ့သို့ ဆယ်လီစနစ် ဂဏန်းစာသားတွဲများအဖြစ် ရေးပါ။
 
-- `CanRegisterSmartContractCode` ကျရှုံးမှုအတွက် Taira operator grant သို့မဟုတ် localnet တွင် genesis/bootstrap ကိုပြောင်းလဲရန်လိုအပ်သည်။ သာမန်အကောင့်တစ်ခုသည်ဤခွင့်ပြုချက်ကိုဖြစ်ရပ်ပြီးနောက်မှာ ကိုယ်တိုင်မပေးနိုင်ပါ။
-- Governance (သို့) Protected-lane rejection ဆိုသည်မှာ ဖြန့်ချိမှုအတွက် ကွန်ရက်က တောင်းဆိုသည့် အတိအကျ ခွင့်ပြုချက် သတ်မှတ်ချက် လိုအပ်ခြင်းဖြစ်သည်။ ခွင့်ပြုသူစာရင်းကို ညှိနှိုင်းပါ၊ အကောင့် ID ကို မဖန်တီးပါ။
-- Technical manifest (သို့) ABI မလိုက်ဖက်မှုဆိုသည်မှာ bytecode၊ technical manifest နှင့် node software အကောင်အထည်ဖော်ရေးပတ်ဝန်းကျင်သည်တူညီသောပစ္စည်းကိုဖော်ပြခြင်းမဟုတ်ပါ။ `--verify` ဖြင့်ပိတ်ထားသော source-code revision တွင်ပြန်လည်တည်ဆောက်ပါ။
-- `fee quote changed ... gas bound` ဆိုသည်မှာ requested typed intent နှင့် live quote ကွဲပြားမှုပါ။ လက်မှတ်ရေးထိုးထားသော ငွေပေးချေမှုကို ပြင်ဆင်ခြင်းထက် ပြန်လည် ကြိုတင်ပြင်ဆင်ပါ။
-- deploy helper သည် inline key များ၊ ခွင့်ပြုချက်ရှိသော key-file mode များ၊ symlinks များနှင့်ဆက်စပ်သော file များကို network တင်မပေးမီမှာ ပယ်ချသည်။
-- View Point Entry Point အမှားတစ်ခုဆိုတာက `compute` ကို မှားယွင်းတဲ့ Command Family ကနေ Routed လုပ်ထားတာပါ။ ဒီနမူနာမှာ `kotoage` ကို ကြေညာထားတယ်၊ ဒီတော့ နည်းပညာ invocation simulation (သို့) submission ကို အသုံးပြုပါ။
-- Contract invocations တွေအတွက် positive typeed transaction execution cost limit လိုပါတယ်။ ပထမဆုံးထုတ်ပြန်တဲ့ technical invocation contract မှာ ထိပ်ဆုံးအဆင့် transaction executions cost (သို့) fee-asset metadata တွေကို ပယ်ချတယ်။
+### 6. Taira တွင် တပ်ဆင်လည်ပတ်ခြင်း {#_6-deploy-to-taira}
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+`kagami` က သင့်ကိုယ်ပိုင်ကွန်ရက်များကို စီမံပေးသည်။ Taira အတွက် စာချုပ်ကို Musubi ပက်ကေ့ချ်တစ်ခုထဲ ထည့်ပါ။ ပက်ကေ့ချ်က စာချုပ်ကို ဝေါလက်တစ်ခုနှင့်လည်းကောင်း၊ သင်ပိုင်သော ဒိုမိန်းရှိ စာချုပ်အမည်ပွားတစ်ခုနှင့်လည်းကောင်း ချိတ်ဆက်ပေးသည်။
 
-- [Kotodama V1 command implementation at the pinned source code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [ရင်းမြစ်ကုဒ် ပြင်ဆင်ချက်တွင် ပြန်လည်ဖြည့်ဆည်းမှု မူရင်းနမူနာကို](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [ပိတ်ထားတဲ့ source code ကို ပြန်လည်ပြင်ဆင်ခြင်းမှာ native deployment assistant](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်ချက်မှာ စာချုပ်ပေါင်းစပ်မှု စမ်းသပ်မှုတွေ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+ငွေဖြည့်ထားသည့် သာမန်အကောင့်က တပ်ဆင်လည်ပတ်နိုင်သည်။ အော်ပရေတာထံမှ ခွင့်ပြုချက်ရရန် မလိုပါ။ ဒိုမိန်းအတွက် နှစ်စဉ်ငှားရမ်းခ ကုန်ကျသဖြင့် ခန့်မှန်းဈေးနှုန်းကို ဖတ်ပါ။ ခေါ်သုံးခြင်း၊ အခြေအနေဖတ်ခြင်းနှင့် အဆင့်မြှင့်ခြင်းတို့အတွက် [Musubi ပက်ကေ့ချ်များ](/my/guide/tutorials/musubi.md) ကို ကြည့်ပါ။
+
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+ထရန်ဇက်ရှင် မသုံးဘဲ အကြိမ်ရေကို ဖတ်ပါ။
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+တစ်ကြိမ်နှုတ်ဆက်ပြီးနောက် ရလဒ်သည် `"1"` ဖြစ်သည်။ ထို့နောက် မည်သည့်ကွန်ရက်၊ မည်သည့်ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်နှင့်မဆို သုံးနိုင်သည့် `iroha` CLI ဖြင့် ထိုစာချုပ်ကိုပင် ဖတ်ပါ။
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+အမည်ပွားဖြင့် ရှာလျှင် `build/deployment.json` ရှိ လိပ်စာကို ရရမည်။ ကွန်ရက်ကို `kagami localnet down` ဖြင့် ရပ်ပါ။ လယ်ဂျာကို ဆက်သိမ်းထားသည်။
+
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
+
+- `koto` က ကွန်ပိုင်လာအမှားတစ်ခုစီနှင့်အတူ ကုဒ်တစ်ခုကို ဖော်ပြသည်။ `koto explain <CODE>` က ၎င်း၏ အဓိပ္ပာယ်နှင့် ပြင်ဆင်နည်းကို ပြသည်။
+- ကနဦးအခြေအနေ မသတ်မှတ်မီ ခေါ်သုံး၍ ငြင်းပယ်ခံရလျှင် `hajimari` ကို မလုပ်ဆောင်ရသေးပါ။ တပ်ဆင်လည်ပတ်ခြင်း ရလဒ်တွင် ကွန်မန်းအတိအကျကို ရေးထုတ်ပေးသည်။
+- စတင်ခေါ်သုံးရာနေရာတွင် `authorize(Increment)` ကဲ့သို့ ခွင့်ပြုချက် သတ်မှတ်ထားလျှင် ထိုခွင့်ပြုချက် မရှိသူ၏ ခေါ်သုံးမှုကို ငြင်းပယ်သည်။ စာချုပ်ပိုင်ရှင်က `CanUseContractPermission` ဖြင့် ထိုခွင့်ပြုချက်ကို ပေးအပ်သည်။ [စမတ်စာချုပ်များ](/my/blockchain/smart-contracts.md) ကို ကြည့်ပါ။
+- ပိုင်ဆိုင်မှုများ လွှဲပြောင်းသည့် သို့မဟုတ် အခြားလယ်ဂျာအော့ဘ်ဂျက်များကို ပြောင်းလဲသည့် စာချုပ်က ကိုယ်ပိုင်အကောင့်အဖြစ် လုပ်ဆောင်သည်။ လိုအပ်သည့် ခွင့်ပြုချက်များနှင့် လက်ကျန်များကို ခေါ်သုံးသူအား မပေးဘဲ ထိုအကောင့်ကို ပေးအပ်ပါ။
+- `kagami` နှင့် `iroha3d` ကို အတူတည်ဆောက်ထားရမည်။ ပြန်လည်တည်ဆောက်ပြီးနောက် `localnet up` က သိမ်းထားသည့် လယ်ဂျာကို လက်မခံလျှင် `kagami localnet reset local` ကို လုပ်ဆောင်ပါ။
+- ကွန်ရက်က အမည်နယ်ပယ်တစ်ခုကို ကာကွယ်ထားနိုင်သည်။ ထိုနယ်ပယ်၌ စာချုပ်များကို အတည်ပြုထားသည့် အုပ်ချုပ်မှု အဆိုပြုချက်ဖြင့် တပ်ဆင်လည်ပတ်ပြီး တိုက်ရိုက်တပ်ဆင်လည်ပတ်ခြင်းကို ငြင်းပယ်သည်။
+
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
+
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စာချုပ်နမူနာများ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Kotodama ကိရိယာအစုံအတွက် ကွန်မန်း](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Kagami လမ်းညွှန်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စာချုပ်တပ်ဆင်လည်ပတ်ခြင်းဆိုင်ရာ သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စာချုပ် ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
 - [စမတ်စာချုပ်များ](/my/blockchain/smart-contracts.md)
 - [CLI ကိုးကားချက်](/my/get-started/operate-iroha-via-cli.md)

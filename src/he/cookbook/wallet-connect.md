@@ -1,217 +1,199 @@
 ---
 translation_locale: he
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Wallet Connect: אישור העברה של נכסים {#wallet-connect-approve-an-asset-transfer}
+# Wallet Connect: אישור העברת נכס {#wallet-connect-approve-an-asset-transfer}
 
 ## התוצאה {#outcome}
 
-ליצור פגישה Iroha Connect בדפדפן, לקבל אישור קריפטוגרפי עבור זהות ארנק אחת I105, לבקש מהארנק הזה לחתום על הסדרון המדויק של העברה של נכסים Torii, להגיש את החתימה המפרדת ולחכות לסיום יישום.
+Iroha Connect מאפשר ליישום לבקש חתימה מארנק בלי להחזיק אף פעם במפתח של הארנק. פתחו הפעלת Connect מ-Node.js, צמדו ארנק, בקשו ממנו לחתום על העברת XOR אחת, שלחו את העסקה החתומה והמתינו לסופיות במצב Applied. אחר כך חלקו את אותו תהליך בין דף בדפדפן לבין השרת שלו.
 
-## תנאים מוקדמים {#prerequisites}
+היישום והארנק מחליפים דרך Torii מסגרות מוצפנות מקצה לקצה. Torii מעביר את המסגרות ואינו יכול לקרוא את העסקה או את החתימה.
 
-- יישום דפדפן באמצעות `@iroha/iroha-js` ו- HTTPS.
-- ארנק שמפעיל Iroha Connect v1 ופיקוח על חשבון Ed25519 I105 בעל מפתח אחד.
-- שרשרת Taira הנוכחית ID ומבחן שרשרת, ארנק הארנק רשום בתווים קטנים Ed25519 שמן מפתח ציבורי, נכס מוחלף בבעלותו, וביעד קנוני I105.
-- נכס העלות ID הוחזר על ידי תגובת המברר הנוכחית Taira. הדוגמה מאשרת את תמחור העלות חי נגד זה ID; הוא אף פעם לא מכיל מזהד נכס נכתב.
-- קישור חייב להיות פעיל על Torii הנבחר. בדוק לפני הצגת קישור QR או קישור עמוק:
+<FlowScene name="walletConnect">
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+1. היישום פותח הפעלה ב-Torii ומציג קישור או קוד QR.
+2. הארנק פותח את הקישור ומצטרף להפעלה.
+3. היישום שולח את העסקה בהודעה מוצפנת.
+4. הארנק מציג את העסקה, והמשתמש מאשר אותה. המפתח לעולם אינו יוצא מן הארנק.
+5. החתימה חוזרת אל היישום.
+6. היישום בודק את החתימה ושולח את העסקה.
 
-אם Taira מדווחת שהחיבור מושבת או מחזירה `404`/`503`, השתמשו ברשת מקומית שנוצרה עם Connect מופעל. העברת נכס רגילה דורשת גם שבארנק תהיה כמות מספקת הניתנת להעברה ויתרת עמלה מספקת.
+</FlowScene>
 
-## צעדים {#steps}
+## דרישות מוקדמות {#prerequisites}
 
-### 1. לספק שליטה אחת לשיגור הארנק {#_1-provide-one-wallet-launch-control}
+- רשת מקומית שנוצרה לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), עם `./localnet/client.toml` ועם Torii בכתובת `http://127.0.0.1:8080`. Connect מופעל כברירת מחדל (`connect.enabled`).
+- Node.js 24 וחבילת `@iroha/iroha-js` שנבנתה באופן מקומי עם מודול ה-native שלה. פעלו לפי [בניית ה-SDK של JavaScript מקוד המקור](/he/guide/tutorials/javascript.md#build-from-source).
+- עותק קוד המקור של Iroha וערכת כלים של Rust, כדי להריץ את הארנק לדוגמה.
+- הקבצים הבינאריים `iroha` ו-`kagami`.
 
-JavaScript בהמשך מצפה לרכיב הזה בדף הבקשה:
+## שלבים {#steps}
 
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
+### 1. כתיבת היישום {#_1-write-the-application}
 
-הציגו את אותו URI כקוד QR עבור ארנק במכשיר אחר. ה־URI מכיל אסימון ממסר המוגבל לארנק, ולכן אל תכתבו אותו בנתוני ניתוח, ביומנים, בכותרות מפנה או בדוחות קריסה.
-
-### 2. ליצור, לאשר, לחתום ולהגיש {#_2-create-approve-sign-and-submit}
-
-מודול דפדפן זה מקבל ערכים ממשיים ממצב היישום שלכם. הקריאה הראשונה אל `POST /v1/assets/transfer` משמיטה את שדות החתימה ומחזירה תבנית עסקה מצוטטת ובעלת גרסה. הקריאה השנייה מוסיפה לאותה בקשת העברה רק את המפתח הציבורי של הארנק ואת חתימת ה־detached שלו.
+`NexusAppClient` מטפל בהפעלה, בעסקה ובשליחה. שמרו את הקוד הזה בשם `wallet-transfer.mjs`:
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` בודקת שהמפתח שחתם על האישור שולט בחשבון שאושר. `transferWithWallet` בונה את העסקה, שולחת אותה לארנק, מאמתת את החתימה שהוחזרה, שולחת לרשת וממתינה ל-`Applied`.
+
+`chargeLimits` הוא הסכום המרבי שהארנק מסכים לשלם. המגבלה היא חלק מן העסקה החתומה. Iroha גובה רק את החיוב בפועל, ודוחה את העסקה כשהחיוב גבוה מן המגבלה.
+
+### 2. פתיחת ההפעלה {#_2-start-the-session}
+
+צרו חשבון שיקבל את ההעברה:
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+הגדירו את המשתנים והפעילו את היישום:
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+הסקריפט מדפיס כתובת URI מסוג `iroha://connect` וממתין. יישום אמיתי מציג את ה-URI הזה כקוד QR, או כקישור כשהארנק נמצא באותו מכשיר. ה-URI נושא את אסימון הממסר של הארנק, ולכן אל תכניסו אותו לכלי ניתוח, ליומנים, לכתובות מפנות או לדוחות קריסה. תוקף הפעלה לא פעילה פג אחרי חמש דקות.
+
+### 3. אישור באמצעות הארנק לדוגמה {#_3-approve-with-the-example-wallet}
+
+קוד המקור של Iroha כולל ארנק קטן לשורת הפקודה. הוא מאשר כל בקשה בלי לשאול, ולכן השתמשו בו רק ברשת מקומית.
+
+במסוף שני, עברו לעותק קוד המקור של Iroha. הגדירו את `LOCALNET` לנתיב המוחלט של הרשת שיצרתם ואת `WALLET_URI` ל-URI שהודפס:
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+הארנק מפענח את מטען העסקה וחותם על הגיבוב שלו עם חשבון הלקוח של הרשת. לאחר מכן היישום מדפיס את גיבוב העסקה ואת `Applied`. כדי לראות את מסלול הסירוב, פתחו הפעלה חדשה והעבירו `--action reject`. בהרצות הבאות דלגו על `kagami keys`, מפני שהיא דורשת תיקייה חדשה.
+
+המפתח השני הוא מפתח החתימה של החשבון מחוץ לשרשרת. ארנק משתמש בו לבקשות `sign_raw` ולעולם לא לעסקאות, ולכן יישום אינו יכול להשיג חתימה על עסקה דרך בקשה גולמית. המתכון הזה אינו שולח בקשה גולמית, אבל הארנק לדוגמה דורש את המשתנה.
+
+### 4. צימוד מדף בדפדפן {#_4-pair-from-a-browser-page}
+
+דפדפן יכול להחזיק את הפעלת Connect, אבל אינו יכול לבנות העברת נכס: הפענוח של מזהי החשבון זקוק למודול ה-native. השאירו את העסקה בשרת שלכם ותנו לדף לבצע את הצימוד עם הארנק:
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-שמרו את `token_app`, `token_management` ו-`token_relay` בזיכרון האפליקציה. רק URI/token ההפעלה שבתחום הארנק עובר לארנק. אישור Connect נחתם בידי זהות החשבון; ה-`walletPublicKey` מסוג X25519 שבאישור הוא מפתח תעבורה זמני, לא מפתח החתימה Ed25519 של החשבון.
+`networkId` הוא `NetworkId`, `launchLink` הוא רכיב עוגן בדף שלכם, ו-`prepare` ו-`submit` קוראות לשתי נקודות קצה בשרת שלכם. `prepare` מחזירה את המטען בתור `Uint8Array`. בשרת, השתמשו ב-`client` משלב 1:
 
-### 3. השתמש בסוגים של מסגרת Rust בפעילות הארנק. {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-פני ה- Rust פרוטוקול יכול לחותם חתימה רק לאחר הארנק פיתח את העסקה הנדרשת, הראה את כוונתו המדויקת, מדיניות יישום, וחתום עם מפתח החשבון המאושר. עוזר זה מקבל את החתימה המאושרת; הוא לא יוצר אחת:
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+שלחו את `draft.signable.payloadBytes` לדף ושמרו את הטיוטה בשרת. `finalizeAndSubmit` דוחה מפתח שאינו שולט בחשבון וחתימה שאינה תואמת למטען.
+
+גם הדף וגם Torii חייבים להשתמש ב-HTTPS, ו-Torii חייב לכלול את המקור (origin) של הדף ב-`torii.cors.allowed_origins` עם `torii.cors.enabled = true`. בעץ המקור יש גם כפתור ותיבת דו-שיח מוכנים לצימוד, [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md).
+
+### 5. שימוש בטיפוסי המסגרות של Rust במימוש ארנק {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+ממשק הפרוטוקול של Rust יכול לאטום חתימה רק אחרי שהארנק פענח את העסקה המבוקשת, הציג את הכוונה המדויקת שלה, החיל את המדיניות וחתם במפתח החשבון שאושר. פונקציית העזר הזאת מקבלת את החתימה המאומתת הזאת; היא אינה ממציאה חתימה:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-הדוגמאות `connect_app` ו־`connect_wallet` שבמאגר הן משאבי בדיקה של הפרוטוקול: הן משתמשות במפתחות תעבורה דטרמיניסטיים, חושפות אסימונים בפלט, ומשאב הבדיקה של הארנק מחזיר חתימת דמה. השתמשו בהן רק ללימוד מסגרות, ולעולם לא כמימוש של ארנק Taira.
+הדוגמאות `connect_app` ו-`connect_wallet` מראות את רצף המסגרות המלא לכל צד. הן מדפיסות פרטי פרוטוקול ואינן שואלות את המשתמש, ולכן השתמשו בהן כדי ללמוד את המסגרות ולבדוק באופן מקומי, ולעולם לא כארנק לרשת ציבורית.
 
-## לאמת {#verify}
+## אימות {#verify}
 
-שמרו על ה-hash שהחזרו ותוכיחו את מצב המוקדמת של היעד באמצעות נקודת הסיום של בעלי הציבור:
+חפשו את העסקה לפי הגיבוב שהודפס, ואז קראו את יתרת היעד:
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-האימות מצליח רק כאשר עזר ההמתנה של JavaScript מבחין ב־`Applied` עבור גיבוב העסקה שהוגשה, והיתרה ביעד משקפת את ההעברה. קבלת HTTP או אישור הארנק לבדם אינם סופיות בספר החשבונות.
+האימות מצליח רק כשהיישום מדווח `Applied` עבור הגיבוב שנשלח ויתרת היעד כוללת את ההעברה. אישור של הארנק או קבלה של בקשת HTTP לבדם אינם סופיות בספר החשבונות.
 
 ## פתרון בעיות {#troubleshooting}
 
-- `404`, `503`, או `enabled: false` ממצב Connect אומר כי לא ניתן ליצור פגישה רלוונטית על הערך הזה. לעבור לרשת מקומית פעילה; אל תחזרו לתחבורה של אפליקציות או סימני ניהול בעצמכם.
-- `USER_DENIED` הוא החלטה של הארנק. שמרו אותו כתוצאה של משתמש סגור במקום לפתוח בקשות אישור חוזרות ונשנות.
-- אי התאמה בין חשבון ההסכמה או חתימת אישור לא חוקית חייבת לסגור את הפגישה. לעולם אל תבקשו מהמטבע לחתום לאחר שחיבור זהות נכשל.
-- `public_key_hex does not control authority` פירושו נתוני ההרשמה והסכמה בין זהות I105 המאושרת. המפתח לזמן קצר לתחבורה של הארנק לא ניתן להשתמש בשדה זה.
-- סירוב חתימה או מסדרון פירושו בדרך כלל שדה בקשה או תמחור תשלום חי שנשנה בין הכנת ושלוח. תבנה בקשה חדשה; לעולם אל תשליחי את החתימה הישנה.
-- replay מדויק של בקשה חתומה שכבר התקבלה הוא idempotent. בצעו שאילתה על hash העסקה שהוחזר לפני שתתייחסו לפסק זמן כסיבה להתחיל מחדש.
+- `404` או `503` בזמן יצירת ההפעלה פירושם שהצומת הזה אינו מעביר הפעלות Connect. השתמשו בצומת עם `connect.enabled = true`; אל תעבירו בעצמכם אל הארנק אסימוני יישום או ניהול.
+- `Connect WebSocket requires wss://` פירושו ש-Torii משתמש ב-HTTP גלוי. הגדירו את `allowInsecure` רק לרשת מקומית.
+- אישור שנדחה הוא החלטה של המשתמש. קבלו אותה כסופית, ואל תפתחו שוב ושוב בקשות אישור.
+- `approval_account_mismatch` פירושו שמפתח החתימה של הארנק אינו שולט בחשבון שהארנק נקב בו. סגרו את ההפעלה ואל תבקשו חתימה.
+- שגיאת עמלה שאומרת שבכוונה החתומה חסרה מגבלת חיוב, או שהעמלה המחושבת חורגת מן המקסימום החתום, פירושה ש-`chargeLimits` קטן מדי או נוקב בנכס אחר. בנו עסקה חדשה; החתימה הישנה אינה מכסה את המגבלות החדשות.
+- `NexusAppError` שבו `submissionState` הוא `unknown` או `submitted` יכול להיות שייך לעסקה ש-Torii כבר קיבל. חפשו את `signedTransactionHashHex` לפני שאתם מתחילים מחדש.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [יישום Browser Connect ב-pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [בדיקות מחברת הדפדפן בקביט ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust דוגמא של מסגרת אפליקציה ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust דוגמה של מסגרת הארנק ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [תבנית Torii OpenAPI](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
-- [SORA Nexus שירותים](/he/blockchain/sora-nexus-services.md)
-- [נכסים פונגביים](./fungible-assets.md)
-- [הגשת והבחינה של עסקאות ](./submit-and-verify-transactions.md)
+- [לקוח היישומים של Nexus בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [מימוש Connect לדפדפן בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [בדיקות Connect לדפדפן בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [דוגמת מסגרת היישום ב-Rust בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [דוגמת מסגרת הארנק ב-Rust בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [מפתחות החתימה של חשבון בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
+- [שירותי SORA Nexus](/he/blockchain/sora-nexus-services.md)
+- [נכסים חליפיים](./fungible-assets.md)
+- [שליחת עסקאות ואימותן](./submit-and-verify-transactions.md)

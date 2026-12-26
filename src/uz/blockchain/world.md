@@ -1,79 +1,101 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/world.md
-translation_source_hash: 61657e1736d3163965063c38e347ed7dbfe040633ddf24eb1a37904922cb354d
+translation_source_hash: d7efba7e92102f2d0ec94826f6a58f966320ce2c123a5613c8fdadea22a1860d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Global holat {#world}
 
-`World` — boshqa obyektlarni o‘z ichiga oladigan global obyekt. `World` quyidagilardan iborat:
+`World` — boshqa obyektlarni o‘z ichiga oladigan global obyekt. So‘rov o‘qiy oladigan va ko‘rsatma o‘zgartira oladigan hamma narsa uning ichida. Bu sahifada `World` nimalarni saqlashi, yakunlangan blok uni qanday o‘zgartirishi hamda tugun bloklarni qanday saqlashi va qayta ishga tushgandan keyin holatini qanday tiklashi tushuntiriladi. `World` quyidagilardan iborat:
 
-- Iroha [sozlama parametrlari](/uz/guide/configure/client-configuration.md);
-- ro‘yxatdan o‘tkazilgan tugunlar;
-- ro‘yxatdan o‘tkazilgan domenlar;
-- ro‘yxatdan o‘tkazilgan [qo‘zg‘atuvchilar](/uz/blockchain/triggers.md);
-- ro‘yxatdan o‘tkazilgan [rollar](/uz/blockchain/permissions.md#permission-groups-roles);
-- ro‘yxatdan o‘tkazilgan [ruxsat tokeni ta’riflari](/uz/blockchain/permissions.md#permission-tokens);
-- barcha hisoblarning ruxsat tokenlari;
-- [bajarish muhiti tekshiruvchilari zanjiri](/uz/blockchain/permissions.md#runtime-validators).
+- blok va tranzaksiya cheklovlari kabi zanjirdagi parametrlar
+- ro‘yxatdan o‘tgan tugunlar va konsensus jadvali
+- ro‘yxatdan o‘tgan domenlar
+- ro‘yxatdan o‘tgan [hisoblar](/uz/blockchain/accounts.md) va ularning taxalluslari
+- [aktiv ta’riflari, balanslar](/uz/blockchain/assets.md), [NFT](/uz/blockchain/nfts.md) va [RWA](/uz/blockchain/rwas.md)
+- ro‘yxatdan o‘tgan [triggerlar](/uz/blockchain/triggers.md)
+- ro‘yxatdan o‘tgan [rollar](/uz/blockchain/permissions.md#permission-groups-roles)
+- ro‘yxatdan o‘tgan [ruxsat tokeni ta’riflari](/uz/blockchain/permissions.md#permission-tokens)
+- barcha hisoblarning ruxsat tokenlari
+- [bajarish muhiti tekshiruvchilari zanjiri](/uz/blockchain/permissions.md#runtime-validators)
 
-Domen, tugun yoki rol ro‘yxatdan o‘tkazilganda yoxud chiqarilganda, tegishli [ro‘yxatdan o‘tkazish/chiqarish ko‘rsatmasi](/uz/blockchain/instructions.md) `World` ni nishon qiladi.
+Domenlar, tugunlar yoki rollar ro‘yxatdan o‘tkazilganda yoki ro‘yxatdan chiqarilganda, ro‘yxatdan o‘tkazish/chiqarish [ko‘rsatmasining](/uz/blockchain/instructions.md) obyekti `World` bo‘ladi.
 
 ## Global holat ko‘rinishi (WSV) {#world-state-view-wsv}
 
-Global holat ko‘rinishi (WSV) — blokcheynning joriy holatini xotirada ifodalovchi tuzilma. U `World`, yakuniy yozilgan blok xeshlari, tranzaksiya indekslari va joriy davr uchun saylangan tugunlarni o‘z ichiga oladi. Bloklarning butun foydali yuklari o‘zgaruvchan WSV ma’lumoti sifatida takrorlanmaydi, balki Kura-dan taqdim etiladi.
+Global holat ko‘rinishi — joriy blokcheyn holatining operativ xotiradagi ifodasi. U `World`, yakunlangan bloklar xeshlari, tranzaksiya indekslari va joriy validatorlar qo‘mitasini o‘z ichiga oladi. Bloklarning to‘liq foydali yuklari o‘zgaruvchan WSV ma’lumotlari sifatida takrorlanmaydi, balki Kura omboridan beriladi.
 
-WSV — so‘rovlar o‘qiydigan va blok bajarilishi o‘zgartiradigan holat; uning o‘zi barqaror haqiqat manbai emas. Barqaror tarix [Kura](#kura-storage) da saqlanadi. WSV-ni Kura bloklaridan qayta qurish yoki holatning oniy tasviridan yuklab, keyingi Kura bloklarini takrorlash orqali yangilash mumkin.
+WSV — so‘rovlar o‘qiydigan va blokni bajarish o‘zgartiradigan holat. U o‘z-o‘zidan doimiy asosiy manba emas. Doimiy tarix [Kura](#kura-storage) omborida saqlanadi; WSV Kura bloklaridan qayta tuzilishi yoki holat nusxasidan yuklanib, so‘ngra yangiroq Kura bloklarini qayta ijro etish orqali joriy holatga yetkazilishi mumkin.
 
-### WSV nimalarni kuzatadi {#what-the-wsv-tracks}
+### WSV nimalarni kuzatib boradi {#what-the-wsv-tracks}
 
 WSV `World` obyektidan kengroq. Amalda u quyidagilarni o‘z ichiga oladi:
 
-- `World`: parametrlar, tugunlar, domenlar, hisoblar, aktivlar, NFTs, rollar, ruxsatlar, qo‘zg‘atuvchilar, ijrochi ma’lumotlari va boshqa ro‘yxatdan o‘tkazilgan ma’lumotlar modeli obyektlari;
-- yakuniy yozilgan blok xeshlari va eng so‘nggi yakuniy balandlik;
-- so‘rovlar va kvitansiyalar ishlatadigan tranzaksiyadan blokka indekslar;
-- konsensus foydalanadigan joriy va avvalgi yakunlash topologiyasi
-- yakuniy yozilgan bloklardan hosil qilingan, ma’lumotlar mavjudligi majburiyatlari, kvitansiya kursorlari, mahkamlash niyatlari va so‘rov proyeksiyasi belgilari kabi xotiradagi indekslar;
-- bloklarni deterministik bajarish uchun zarur kriptografiya, boshqaruv, konveyer, kontent, hisob-kitob va Nexus sozlamalari kabi bajarish muhiti sozlamasining oniy tasvirlari.
+- `World`: parametrlar, tugunlar, domenlar, hisoblar, aktivlar, NFT, rollar, ruxsatlar, triggerlar, ijrochi ma’lumotlari va ma’lumotlar modelining ro‘yxatdan o‘tgan boshqa obyektlari
+- yakunlangan bloklarning xeshlari va oxirgi yakunlangan balandlik
+- so‘rovlar va kvitansiyalar ishlatadigan, tranzaksiyadan blokka olib boradigan indekslar
+- konsensus ishlatadigan joriy va oldingi yakunlash topologiyasi
+- yakunlangan bloklardan hosil qilingan, xotiradagi indekslar, masalan, ma’lumotlar mavjudligi kommitmentlari, kvitansiya kursorlari, pin niyatlari va so‘rov proyeksiyasi belgilari
+- blokni deterministik bajarish uchun kerak bo‘lgan bajarish muhiti konfiguratsiyasining nusxalari, masalan, kriptografiya, boshqaruv, konveyer, kontent, hisob-kitob va Nexus sozlamalari
 
-So‘rovlar odatda bu tuzilmalar ustidagi faqat o‘qiladigan `StateView` ni oladi. Ko‘rinish so‘rov bajarilishi uchun izchil oniy tasvirdir; u WSV-ni bevosita o‘zgartirishga ruxsat bermaydi.
+So‘rovlar odatda bu tuzilmalar ustidagi faqat o‘qiydigan `StateView` ni oladi. Bu ko‘rinish — so‘rovni bajarish uchun izchil holat nusxasi; u WSV holatini bevosita o‘zgartirishga imkon bermaydi.
 
-### WSV ning o'zgarishi {#how-the-wsv-changes}
+### WSV qanday o‘zgaradi {#how-the-wsv-changes}
 
-WSV o‘zgarishlari yakuniy yozilishidan oldin bosqichlanadi. Blokni bajarish blok doirasidagi holat qoplamasini yaratadi, har bir qabul qilingan tranzaksiya esa ko‘rsatmalarini tranzaksiya doirasidagi qoplamada qo‘llaydi. Shu tranzaksiyalar chaqirgan ma’lumotlar qo‘zg‘atuvchilari ayni blok kontekstida ishlaydi. Vaqt qo‘zg‘atuvchilari blokdagi tranzaksiya ta’sirlaridan keyin baholanadi.
+WSV o‘zgarishlari yakunlanishidan oldin vaqtincha tayyorlab qo‘yiladi. Blokni bajarish blok doirasidagi holat ustqatlamini yaratadi va har bir qabul qilingan tranzaksiya o‘z ko‘rsatmalarini tranzaksiya doirasidagi ustqatlamda qo‘llaydi. Shu tranzaksiyalar chaqirgan ma’lumotlar triggerlari xuddi shu blok kontekstida bajariladi. Vaqt triggerlari blokdagi tranzaksiya natijalaridan keyin ko‘rib chiqiladi.
 
-Konsensus blokni yakunlagach, tugun avval yakuniy blokni Kura navbatiga qo‘yadi. Navbatga qo‘yish muvaffaqiyatsiz bo‘lsa, WSV oldinga siljimaydi; konsensus sikli blok foydali yukini qayta urinadi yoki yana navbatga qo‘yadi. Blok Kura navbatiga qabul qilingach, Iroha bajarishdan keyingi blok ta’sirlarini qo‘llaydi, hosila indekslarni yangilaydi va bosqichlangan WSV o‘zgarishlarini holat ko‘rinishi qulfi ostida yakuniy yozadi. Shu tariqa o‘quvchilar qisman yozilgan blokni ko‘rmaydi.
+Konsensus blokni yakunlagach, tugun bloklarni qat’iy ravishda balandlik tartibida qo‘llaydi:
 
-Konsensus uchun muhim qoida: tugunlar ayni yakuniy bloklardan ayni WSV-ga kelishi shart. WSV ma’lumotini mahalliy bevosita tahrirlash ko‘rsatmalarni chetlab o‘tadi va tugunlar tekshirish yoki takrorlash vaqtida kelisha olmay qolishiga olib keladi.
+1. U yangi holatni tayyorlaydi. Odatda ovoz berishdan oldin hisoblagan natijasidan qayta foydalanadi; aks holda blokni yana bajaradi.
+2. U o‘z natijasini Commit sertifikatidagi natija bilan solishtiradi.
+3. U blok va uning sertifikatini Kura omboriga doimiy yozadi.
+4. U tayyorlangan WSV o‘zgarishlarini bitta qadamda yakunlaydi, shuning uchun o‘quvchilar hech qachon qisman yakunlangan blokni ko‘rmaydi.
 
-### Ishga tushirish va takrorlash {#startup-and-replay}
+Tugunning o‘z natijasi sertifikatlangan natijadan farq qilsa, u blokni qo‘llash o‘rniga to‘xtaydi. Shunda `iroha ops sumeragi status` `apply_diverged` deb xabar beradi. Buning odatiy sabablari — buzilgan holat yoki dasturiy ta’minotning boshqa yig‘masi.
 
-Ishga tushishda Iroha avval Kura-ni tayyorlaydi va saqlangan blok balandligini aniqlaydi. Keyin holatning oniy tasvirini yuklashga urinadi. Tasvir bo‘lmasa yoki tiklanadigan xato sabab rad etilsa, Iroha dastlabki holatni yaratib, Kura-dagi yakuniy bloklarni takrorlaydi. Tasvir yaroqli, biroq Kura-dan ortda bo‘lsa, faqat yetishmayotgan balandliklar oralig‘i takrorlanadi.
+Konsensus uchun hal qiluvchi qoida shuki, tugunlar bir xil yakunlangan bloklardan bir xil WSV holatiga kelishi shart. WSV ma’lumotlarini mahalliy ravishda bevosita tahrirlash ko‘rsatmalarni chetlab o‘tadi va tekshirish yoki qayta ijro etish paytida tugunlar o‘rtasida nomuvofiqlik keltirib chiqaradi.
 
-Takrorlash har bir saqlangan blokni tekshiradi, shu balandlik uchun yakunlash tarkibini qayta yaratadi, blok ta’sirlarini WSV-ga qo‘llaydi va hosil bo‘lgan holatni yakuniy yozadi. Demak, Kura WSV-ni tiklash yo‘li, oniy tasvirlar esa butun zanjirni takrorlashdan saqlaydigan optimallashtirishdir.
+### Ishga tushirish va qayta ijro etish {#startup-and-replay}
 
-## Kura saqlash {#kura-storage}
+Ishga tushishda Iroha avval Kura omborini tayyorlaydi va saqlangan bloklar balandligini aniqlaydi. So‘ng u holat nusxasini yuklashga urinadi. Yaroqli holat nusxasi bo‘lmasa, Iroha boshlang‘ich holatni yaratadi va yakunlangan bloklarni Kura omboridan qayta ijro etadi. Agar holat nusxasi yaroqli, lekin Kura omboridan orqada bo‘lsa, faqat yetishmayotgan balandliklar oralig‘i qayta ijro etiladi.
 
-_Kura_ — Iroha-ning doimiy blok saqlovi. U imzolangan bloklar va tiklash metama’lumotini saqlaydi; WSV-ning ikkinchi o‘zgaruvchan nusxasini saqlamaydi.
+Qayta ijro etish har bir saqlangan blokni va uning Commit sertifikatini tekshiradi, uni bajaradi va natijani sertifikatlangan natija bilan solishtiradi. Demak, Kura — WSV holatini tiklash yo‘li, holat nusxalari esa butun zanjirni qayta ijro etishdan xalos qiladigan optimallashtirish.
 
-Kura saqlovining ildizi [`kura.store_dir`](/uz/reference/peer-config/params.md#param-kura-store-dir) dir. Shu ildiz ichida blok ma’lumoti yo‘lak yoki segment bo‘yicha ajratiladi. Segmentning asosiy fayllari quyidagilar:
+Tugun imzolangan holat nusxasini standart holatda har 10 daqiqada [`snapshot.store_dir`](/uz/reference/peer-config/params.md#param-snapshot-store-dir) ga yozadi.
 
-|Yoʻl |Maqsad|
+::: info Holat nusxalari uchun kalitli holat kommitmenti kerak
+
+Tugun holat nusxasidan faqat boshqaruv tomonidan belgilangan bajarish muhiti yangilanishi orqali `iroha.keyed-state.radix-blake3.v1` kalitli holat kommitmentini qabul qilgan tarmoqda ishga tusha oladi. Boshqa tarmoqlarda tugun ma’lumotli holat nusxalarini e’tiborsiz qoldiradi va zanjirni genezisdan boshlab qayta ijro etadi, shuning uchun zanjir o‘sgani sari qayta ishga tushirish ko‘proq vaqt oladi.
+
+:::
+
+## Kura ombori {#kura-storage}
+
+_Kura_ — Iroha bloklarining doimiy ombori. U imzolangan bloklar va tiklash metama’lumotlarini saqlaydi. U WSV holatining o‘zgaruvchan ikkinchi nusxasini saqlamaydi.
+
+Kura ombori [`kura.store_dir`](/uz/reference/peer-config/params.md#param-kura-store-dir) ildizida joylashgan. Shu ildiz ichida global zanjir va har bir sertifikatlangan yo‘lakning o‘z fayllari bor:
+
+| Yo‘l | Vazifasi |
 | --- | --- |
-|`blocks/<segment>/blocks.data` |Ketma-ket joylashgan, Norito kadrlaridagi imzolangan blok foydali yuklari. |
-|`blocks/<segment>/blocks.index` |Blok balandligini `blocks.data` dagi baytlarga bog‘laydigan qat’iy o‘lchamli `(start, length)` yozuvlari. |
-|`blocks/<segment>/blocks.hashes` |Tez qidirish va ishga tushirish tekshiruvi uchun balandlik bo‘yicha blok xeshlari. |
-|`blocks/<segment>/blocks.count.norito` |Qancha blok indeksi yozuvidan xavfsiz foydalanish mumkinligini qayd etadigan barqaror yakunlash belgisi. |
-|`blocks/<segment>/da_blocks/` |Disk budjeti siyosati eski tanalarni faol fayldan chiqarganda `blocks.data` tashqarisida saqlanadigan blok foydali yuklari. |
-|`blocks/<segment>/pipeline/sidecars.norito` va `sidecars.index` |Blok balandligi bo‘yicha kalitlangan konveyerni tiklash yordamchi yozuvlari. |
-|`blocks/<segment>/pipeline/roster_sidecars.norito` va `roster_sidecars.index` |Bloklarni sinxronlash va takrorlashda ishlatiladigan so‘nggi yakunlash tarkibi yordamchi yozuvlari. |
-|`merge_ledger/<segment>.log` |Yakuniy yozilgan bloklarga mos birlashtirish reyestri yozuvlari. |
-|`commit-rosters.norito` |So‘nggi bloklarning yakunlash sertifikatlari va tasdiqlovchi nazorat nuqtalari saqlanadi. |
+| `blocks/canonical/blocks.data` | Norito kadrlariga joylangan, ketma-ket yozilgan imzolangan bloklar; har biri o‘z Commit sertifikati bilan. |
+| `blocks/canonical/blocks.index` | Blok balandligini `blocks.data` ichidagi baytlarga bog‘laydigan, o‘lchami belgilangan `(start, length)` yozuvlari. |
+| `blocks/canonical/blocks.hashes` | Tez qidirish va ishga tushishdagi tekshiruv uchun balandlik bo‘yicha blok xeshlari. |
+| `blocks/canonical/blocks.count.norito` | Bloklar indeksining nechta yozuvidan xavfsiz foydalanish mumkinligini qayd etadigan doimiy yakunlash belgisi. |
+| `blocks/canonical/da_blocks/` | Disk byudjetiga rioya qilish uchun eski blok tanalari tez-tez ishlatiladigan fayldan chiqarilganda, `blocks.data` dan tashqarida saqlanadigan blok foydali yuklari. |
+| `blocks/canonical/pipeline/sidecars.norito` va `sidecars.index` | Blok balandligi bo‘yicha indekslangan konveyerni tiklash yordamchi fayllari. |
+| `lanes/<instance>/` | Bitta [yo‘lak](/uz/blockchain/lanes-and-dataspaces.md) inkarnatsiyasining sertifikatlangan bloklari, har bir yo‘lak balandligi uchun bittadan fayl. |
 
-Kura zanjir uchun xotirada ixcham vektor saqlaydi: har bir balandlikda blok xeshi va ixtiyoriy ravishda blok tanasi bo‘ladi. Genezis bloki keshda qoladi; genezisdan tashqari eng so‘nggi [`kura.blocks_in_memory`](/uz/reference/peer-config/params.md#param-kura-blocks-in-memory) ta blok tanasini xotirada saqlaydi. Eski blok tanalari xotiradan chiqarilib, kerak bo‘lganda Kura fayllaridan qayta yuklanadi.
+Ikki katalog Kura ildizining ichida emas, uning yonida turadi:
 
-Tayyorlash jarayonida `strict` rejimi blok foydali yuklaridan saqlangan bloklarni tekshiradi va kerak bo‘lsa xesh faylini qayta yozadi. `fast` rejimi saqlangan xesh/indeks metama’lumotidan boshlaydi va u nomuvofiq bo‘lsa qat’iy tayyorlashga qaytadi. Kura buzilgan oxirgi qismni aniqlasa, saqlovni so‘nggi tekshirilgan blokkacha qisqartiradi.
+| Yo‘l | Vazifasi |
+| --- | --- |
+| `<store_dir>-sumeragi-bodies/` | Tugun qabul qilgan, lekin hali qo‘llamagan blok tanalari. |
+| `<store_dir>-sumeragi-records/` | Bu validator nimalarni imzolagani haqidagi xavfsizlik yozuvlari. Ularni zaxira nusxalarga qo‘shmang va hech qachon ko‘chirmang; [Ko‘rinishni almashtirish va tiklash](/uz/blockchain/consensus.md#view-changes-and-recovery) bo‘limiga qarang. |
 
-Kura yangi bloklarni fondagi yozuvchi orqali yozadi. Yozuvchi blok foydali yuklari, xeshlar va indeks yozuvlarini qo‘shadi, so‘ng sozlangan fsync siyosatiga muvofiq barqaror sanoq belgisini oldinga siljitadi. Disk budjetini ta’minlash faol bo‘lsa, Kura foydalanishdan chiqqan segmentlarni tozalashi yoki eski blok tanalarini `da_blocks/` ga chiqarishi, xesh va indeks yozuvlarini esa tekshirish hamda qidirish uchun saqlab qolishi mumkin.
+Kura zanjir uchun xotirada ixcham vektor saqlaydi: har bir balandlikda blok xeshi va ixtiyoriy ravishda blok tanasi bo‘ladi. Genezis bloki keshda qoladi, genezisdan boshqa eng so‘nggi [`kura.blocks_in_memory`](/uz/reference/peer-config/params.md#param-kura-blocks-in-memory) ta blokning tanasi xotirada saqlanadi. Eskiroq blok tanalari xotiradan chiqariladi va kerak bo‘lganda Kura fayllaridan qayta yuklanadi.
+
+Tayyorlash paytida standart `strict` rejimi har bir saqlangan blokni va uning ota blok bilan bog‘lanishini tekshiradi. `fast` rejimi faqat favqulodda holatlar uchun: tugun imzolangan holat nusxasidan cheklangan diagnostikani ishga tushiradi va konsensusda qatnashmaydi. Shundan keyin `strict` rejimiga qayting. [`kura.init_mode`](/uz/reference/peer-config/params.md#param-kura-init-mode) bo‘limiga qarang.
+
+Kura yangi bloklarni fonda ishlaydigan yozuvchi orqali yozadi. Yozuvchi blok foydali yuklari, xeshlar va indeks yozuvlarini qo‘shadi, so‘ng sozlangan fsync siyosatiga — standart `batched` yoki `always` ga — muvofiq doimiy sanoq belgisini oldinga suradi. Disk byudjeti nazorati faol bo‘lsa, Kura eski blok tanalarini `da_blocks/` ga chiqarishi mumkin, xeshlar va indeks yozuvlari esa tekshirish va qidirish uchun mavjud bo‘lib qoladi. Standart holatda disk cheklovi yo‘q.

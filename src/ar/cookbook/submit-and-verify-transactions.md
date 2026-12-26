@@ -1,71 +1,79 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: 98e5c7e9db1ba8468cfd5409409b0e8d02251311dc85492f7b71675e983dc4fd
+translation_source_hash: 7ee9f4ca3641323302fe3ba14cee800f8ebb9c2b22a81f10a0cfdd4b11daf206
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# إرسال والتحقق من المعاملات {#submit-and-verify-transactions}
+# إرسال المعاملات والتحقق منها {#submit-and-verify-transactions}
 
-## نتيجة {#outcome}
+## النتيجة {#outcome}
 
-قم بالتحقق المسبق من معاملة Taira، اقبل تقدير رسوم دقيق، وقّع عليها وقدمها، انتظر حتى يتم الوصول إلى الحسم النهائي، وتحقق من المعاملة النهائية بواسطة التجزئة التشفيرية.
+أجرِ فحصًا مسبقًا لمعاملة على Taira، واقبل تقديرًا دقيقًا للرسوم، ووقّع المعاملة وأرسلها، وانتظر نهائية Applied، وتحقق من المعاملة المعتمدة بقيمة تجزئتها.
 
-## المتطلبات الأساسية {#prerequisites}
+<FlowScene name="feeQuote">
 
-- تم إنتاج `taira.client.toml` و`taira.tx-metadata.json` و`TAIRA_ACCOUNT_ID` الممول بواسطة [الاتصال بـ Taira](./connect-to-taira.md).
-- الحالي `iroha` CLI و `jq`.
-- موقّع تشفيري Taira للاستعمال مرة واحدة. لا تُعد استخدام مفتاحه أو أوامر الكتابة هذه على Minamoto.
+1. يرسل العميل المعاملة غير الموقّعة إلى Torii ويطلب تقدير الرسوم.
+2. يعيد Torii الرسوم الدقيقة.
+3. يضيف العميل التقدير إلى المعاملة ويوقّعها.
+4. يرسل العميل المعاملة الموقّعة مرة واحدة.
+5. يعتمدها المدققون في كتلة.
+6. يستعلم العميل عن الحالة إلى أن يقرأ `Applied`.
 
-## خطوات {#steps}
+</FlowScene>
 
-### 1. قم بفحص نقطة النهاية API، والمبدأ التفويضي، ورصيد الرسوم {#_1-preflight-the-endpoint-authority-and-fee-balance}
+## المتطلبات المسبقة {#prerequisites}
 
-اقرأ أولاً عرض بيانات الطابور عند نقطة الوقت، ثم أثبت أن رصيد رسوم المالك المخول مرئي. اقرأ معرف تعريف الأصل Base58 من البيانات الوصفية التي تم إنشاؤها بواسطة وصفة الاتصال.
+- ملف `taira.client.toml` لحساب مموَّل وقيمة `TAIRA_ACCOUNT_ID`، وكلاهما ناتج عن [الاتصال بشبكة Taira](./connect-to-taira.md).
+- الإصدار الحالي من CLI `iroha`، و`jq`.
+- موقّع Taira مؤقت. ولا تُعد استخدام مفتاحه أو أوامر الكتابة هذه على Minamoto.
+
+## الخطوات {#steps}
+
+### 1. الفحص المسبق لنقطة النهاية وحساب التفويض ورصيد الرسوم {#_1-preflight-the-endpoint-authority-and-fee-balance}
+
+اقرأ لقطة قائمة الانتظار أولًا، ثم أثبت أن رصيد الرسوم لحساب التفويض مرئي.
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.gas_asset_id' taira.tx-metadata.json)"
-
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-توقف إذا كان الحساب أو رصيد الرسوم غائبًا. لا يمكن لتعليمات صالحة تجاوز قبول الرسوم عندما لا يتمكن المبدأ المخول من الدفع.
+توقف إذا كان الحساب أو رصيد الرسوم غير موجود. فالتعليمة الصالحة لا تجتاز قبول الرسوم عندما لا يستطيع حساب التفويض الدفع.
 
-### 2. اقتبس ووقّع وقدّم مرة واحدة {#_2-quote-sign-and-submit-once}
+### 2. طلب التقدير والتوقيع والإرسال مرة واحدة {#_2-quote-sign-and-submit-once}
 
-يُرسل CLI الحمولة غير الموقعة الدقيقة لتقدير سعر الرسوم، ويُلزم نية الدفع المقبولة في المعاملة، ويوقع ويقدم المعاملة. وضع JSON يُرجع معًا التجزئة التشفيرية للمعاملة، والمعاملة الموقعة، والعرض المقبول.
+ترسل CLI الحمولة غير الموقّعة نفسها للحصول على تقدير للرسوم، وتربط قصد الدفع المقبول بالمعاملة، ثم توقّع وترسل. ويعيد نمط JSON قيمة تجزئة المعاملة والمعاملة الموقّعة والتقدير المقبول معًا.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-submit-verify' \
+  tx ping --msg 'cookbook-submit-verify' \
   > taira-submission.json
 
 jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-لا تستخدم `--no-wait` في هذه الوصفة. ينتظر الأمر التأكيد قبل أن يكتب سجل نتيجة البروتوكول الناجحة.
+لا تستخدم `--no-wait` في هذه الوصفة. فالأمر ينتظر التأكيد قبل أن يكتب إيصالًا ناجحًا.
 
-### 3. انتظر حالة معالجة سير عمل برنامج الطرفية {#_3-wait-for-terminal-pipeline-state}
+### 3. انتظار الحالة النهائية لخط المعالجة {#_3-wait-for-terminal-pipeline-state}
 
-استخدم مساعد الحالة المكتوبة بدلاً من استنتاج النجاح من قبول HTTP أو قبول في الطابور. مع `--wait`، يتم اختيار نطاق التوجيه الآمن تلقائيًا والهدف الافتراضي هو النهاية المطبقة.
+استخدم أداة الحالة المساعدة محددة الأنواع بدلًا من استنتاج النجاح من قبول HTTP أو من القبول في قائمة الانتظار. ومع `--wait` يسأل الأمر الشبكة بأكملها ولا ينجح إلا عندما تكون المعاملة Applied.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000 \
@@ -74,22 +82,22 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` و `Expired` هما حالات فشل نهائية، وليسا حالات نجاح قابلة لإعادة المحاولة. سجّل سببهما قبل تغيير المعاملة أو إعادة بنائها.
+`Rejected` و`Expired` إخفاقان نهائيان، وليسا حالتي نجاح تمكن إعادة محاولتهما. سجّل سببهما قبل تغيير المعاملة أو إعادة بنائها.
 
-### ٤. قراءة المعاملة المخزنة {#_4-read-the-stored-transaction}
+### 4. قراءة المعاملة المخزّنة {#_4-read-the-stored-transaction}
 
-تجيب حالة سير عمل معالجة البرمجيات عما إذا كانت المعالجة قد انتهت. تحقق استعلام المعاملة من أن المعاملة المقبولة مخزنة تحت نفس التجزئة التشفيرية.
+تبيّن حالة خط المعالجة هل انتهت المعالجة. ويتحقق استعلام المعاملة من أن المعاملة المقبولة مخزّنة بقيمة التجزئة نفسها.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction get --hash "$TAIRA_TX_HASH" \
+  tx get --hash "$TAIRA_TX_HASH" \
   > taira-transaction.json
 
 jq . taira-transaction.json
 ```
 
-المستكشف هو سطح مراقبة ثانٍ للقراءة فقط. يمكن أن يتأخر لفترة وجيزة خلف نهاية سير عمل معالجة البرمجيات.
+المستكشف عرض ثانٍ للقراءة فقط للمعاملة نفسها. وهو يكتب قيمة التجزئة بأحرف كبيرة مع مجموع تحقق، بالصيغة `hash:<HEX>#<CHECKSUM>`.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -97,11 +105,21 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-بالنسبة لتعليمات تغيير الحالة، قم بالانتهاء باستعلام عن الكائن الذي تم تغييره. وصفات [البيانات الوصفية](./metadata.md) و[الأصول القابلة للاستبدال](./fungible-assets.md) و[NFTs](./nfts.md) تشمل تلك القراءات بعد تغيير الحالة.
+لإرسال تعليماتك الخاصة، مرّر مصفوفة JSON منها إلى `tx stdin`. ويطبع أي أمر كتابة في CLI تعليماته بدلًا من إرسالها عندما تضيف `--emit-instructions`، ويضع `--stdin-instructions` التعليمات الممرَّرة قبل تعليمات الأمر نفسه. ويرسل هذا المثال تعليمتين في معاملة ذرية واحدة:
 
-## تحقق {#verify}
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
 
-تحقق من أن جميع السجلات الثلاثة تتوافق على نفس التجزئة التشفيرية وأن المستكشف لم يعد يبلغ عن حالة معلقة:
+للتعليمة التي تغيّر الحالة، اختم باستعلام عن الكائن الذي تغيّر. وتتضمن وصفات [البيانات الوصفية](./metadata.md) و[الأصول القابلة للاستبدال](./fungible-assets.md) و[رموز NFT](./nfts.md) تلك القراءات للحالة اللاحقة.
+
+## التحقق {#verify}
+
+تحقق من أن السجلات الثلاثة تتفق على قيمة التجزئة نفسها، ومن أن المستكشف لم يعد يبلّغ عن حالة معلّقة:
 
 ```bash
 test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
@@ -109,24 +127,25 @@ test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/explorer/transactions/$TAIRA_TX_HASH" \
   | jq -e --arg hash "$TAIRA_TX_HASH" \
-    '.hash == $hash and .status == "Committed"'
+    '(.hash | ascii_downcase | contains($hash)) and .status == "Committed"'
 ```
 
-احتفظ بسجل نتائج بروتوكول التقديم والحالة النهائية كدليل للاختبار. فهي تحتوي على مواد معاملات عامة، وليس مفتاح التوقيع.
+احتفظ بإيصال الإرسال والحالة النهائية دليلًا على الاختبار. فهما يحتويان على مواد علنية للمعاملة، لا على مفتاح التوقيع.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- HTTP `202` أو حالة الانتظار تثبت فقط القبول. استمر في الاستطلاع عن الحالة المدرجة حتى تصبح مطبقة، مرفوضة، منتهية الصلاحية، أو بعد انتهاء المهلة المحددة.
-- إذا انتهت مهلة الإرسال بعد إرجاع تجزئة تشفيرية، استعلم عن تلك التجزئة التشفيرية قبل بناء معاملة أخرى. الإرسال المعمى مرة أخرى ينشئ حمولة جديدة مقتبسة وموقعة.
-- يمكن رفض تقدير سعر الرسوم قبل التوقيع. تحقق من `--fee-payer authority`، `gas_asset_id`، رصيد المخول، ومعرف سلسلة الشبكة.
-- `Rejected` عادة ما يشير إلى تحقق التعليمات، الأذونات، الرسوم، أو الحالة القديمة. إنه دليل نهائي على فشل التنفيذ ولا ينبغي إعادة تصنيفه كمحاولة نقل مرة أخرى.
-- يمكن أن يكون المستكشف `404` مباشرة بعد التطبيق تأخر الفهرسة. أعد محاولة القراءة؛ لا تعيد تقديم المعاملة.
-- إذا كانت التعليمات المميزة تعمل على شبكة محلية تم إنشاؤها ولكن Taira يرفضها، فاحصل على إذن Taira الدقيق أو تعيين مساحة الاسم المحكومة. النتيجة المحلية لا تمنح جهة تفويض لشبكة البلوكشين العامة.
+- يثبت HTTP `202` أو حالة الانتظار في القائمة القبول فقط. تابع الاستعلام الدوري عن الحالة محددة النوع إلى أن تصبح Applied أو Rejected أو Expired أو تنقضي المهلة المحددة.
+- إذا انتهت مهلة الإرسال بعد إعادة قيمة تجزئة، فاستعلم عن تلك القيمة قبل بناء معاملة أخرى. فإعادة الإرسال من دون تحقق تنشئ حمولة جديدة بتقدير وتوقيع جديدين.
+- لعملية دفع يجب ألا تُرسل مرتين، وقّعها باستخدام `tx prepare --journal <DIR> < instructions.json`، ثم أرسلها باستخدام `tx submit --journal <DIR>`. وبعد أي انقطاع، يتابع `tx resume` المعاملة الموقّعة نفسها ولا يرسل معاملة جديدة أبدًا.
+- قد يُرفض تقدير الرسوم قبل التوقيع. تحقق من `--fee-payer authority` ومن رصيد XOR لحساب التفويض ومن معرّف الشبكة.
+- تدل `Rejected` عادةً على مشكلة في التحقق من التعليمات أو الأذونات أو الرسوم أو على حالة قديمة. وهي دليل معتمد على تنفيذ فاشل، وينبغي ألا يعاد تصنيفها على أنها إعادة محاولة في النقل.
+- قد تعني الاستجابة `404` من المستكشف بعد Applied مباشرة أن العقدة التي وصلت إليها متأخرة بكتلة واحدة. أعد محاولة القراءة؛ ولا تعد إرسال المعاملة.
+- إذا نجحت تعليمة ذات امتيازات على شبكة محلية مولّدة لكن Taira رفضتها، فاحصل على إذن Taira المحدد بالضبط أو على تخصيص مساحة أسماء خاضعة للحوكمة. فالنتيجة المحلية لا تمنح صلاحية على الشبكة العامة.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [تقديم المعاملة وتنفيذ عرض الرسوم عند نسخة الكود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [تنفيذ تأكيد المعاملة والاختبارات عند نسخة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/src/client.rs)
+- [تنفيذ إرسال المعاملات وتقدير الرسوم عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [تنفيذ تأكيد المعاملات واختباراته عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/src/client.rs)
 - [المعاملات](/ar/blockchain/transactions.md)
-- [CLI دليل](/ar/get-started/operate-iroha-via-cli.md)
-- [Torii API نقاط النهاية](/ar/reference/torii-endpoints.md)
+- [دليل CLI](/ar/get-started/operate-iroha-via-cli.md)
+- [نقاط نهاية Torii](/ar/reference/torii-endpoints.md)

@@ -1,37 +1,38 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 產業資產保證 {#native-asset-escrow}
+# 原生資產託管 {#native-asset-escrow}
 
-## 結果 {#outcome}
+## 成果 {#outcome}
 
-選擇市場託管和目標繫結資產鎖,用 Rust 或 Python 執行當前輸入的生命週期,將每個鎖試連線到您實際觀察到的剩餘金額,並從 JavaScript 編譯本地 Kotodama 託管表面.
+在市集託管與繫結目的地的資產鎖定之間做出選擇，以 Rust 或 Python 執行目前具型別的生命週期，將每次鎖定重試繫結至您實際觀察到的剩餘數量，並從 JavaScript 編譯原生 Kotodama 託管介面。
 
-## 預先條件 {#prerequisites}
+## 先決條件 {#prerequisites}
 
-- 數字資產定義和擁有足夠數量的開放者/賣方.
-- 提供資金,單鑰匙 I105 每個提交步驟的客戶.使用現場授權付費 `fee_payment` 目的,其費用資產與當前相匹配 Taira 管響應;不嵌入資產 ID 根據檔案.
-- Rust 或 Python SDK 的電流從 Iroha 提交 `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- 對於 JavaScript 編譯器的例子,Node.js 24加上本地構建的 `@iroha/iroha-js`包及其原生 `iroha_js_host`;遵循[JavaScript SDK 源構建設定](/zh-hant/guide/tutorials/javascript.md#build-from-source).瀏覽器構建必須提供 `compilerUrl`而不是載入原生主機.
-- Taira 必須承認資產轉讓和保證指令.資產所有者可以使用其資產政策允許的普通生命週期;解決爭端需要全球的 `CanResolveEscrowDispute`許可.在缺席必要的公共網路授權主體時,使用生成的本地網路.
+- 一個數值資產定義，以及一個擁有足夠數量的開立者或賣方。
+- 每個送出步驟的當事方，都需要一個已注資的單一金鑰 I105 帳戶。各當事方支付自己交易的網路費用。
+- 來自 Iroha 提交 `a75648058b70af6a961af0570ed8142520aeca8b` 的目前 Rust 或 Python SDK。
+- JavaScript 編譯器範例需要 Node.js 24，以及在本機建置的 `@iroha/iroha-js` 套件及其原生 `iroha_js_host`；請依照 [JavaScript SDK 原始碼建置設定](/zh-hant/guide/tutorials/javascript.md#build-from-source)操作。瀏覽器建置必須提供 `compilerUrl`，而不是載入原生主機模組。
+- [啟動 Iroha](/zh-hant/get-started/launch-iroha.md) 中產生的本機網路，或各當事方持有該資產的其他網路。如果資產政策允許，資產擁有者可以使用一般的生命週期。裁決爭議需要全域的 `CanResolveEscrowDispute` 權限。
 
-市場託管模式是賣家,買家,鏈外支付和釋放.通用鎖定名稱一個目的地和可選的單獨釋放許可權;它們支援部分撤銷,取消和過期.
+市集託管會為賣方、買方、鏈外付款與釋放建立模型。一般鎖定會指名目的地，並可選擇另外指定釋放授權主體；它們支援部分提取、取消與到期。
 
 ## 步驟 {#steps}
 
-### 1. 用 Rust 完成市場保證. {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. 使用 Rust 完成市集託管 {#_1-complete-a-marketplace-escrow-with-rust}
 
-這種函式接收了實型別的 IDs 和客戶.它開啟了40個單位,讓買家接受並標記鏈外支付,然後讓賣方釋放監管權.每個提交都會透過 `FeePaymentIntent`命名授權費付款人.
+此函式接收實際的具型別 ID 與用戶端。它會開立 40 單位的託管，讓買方接受並標記已完成鏈下付款，然後讓賣方釋放託管的資產。每次送出都透過 `FeePaymentIntent` 指定由授權主體支付費用，而 `submit` 會在交易成為 Applied 之後回傳。
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-儲存帳戶由帳本管理. 授予正常資產轉讓代幣並不使活躍的儲存在保證券生命週期之外可剝離.
+`EscrowId::new(Hash::new("your-offer-name"))` 會從名稱衍生出託管 ID。保管帳戶由帳本管理。即使授予一般的資產移轉權限權杖，也無法在託管生命週期之外提走進行中的託管資產。
 
-### 2. 用 Python 開啟並部分繪製通用鎖. {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. 使用 Python 開立並部分提取通用鎖定 {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-發放機構在撤銷之前查詢已簽署的原始記錄.透過確切的 `remaining_amount`提供了樂觀的同步性:一個陳舊的並行請求被拒絕,而不是兩次扣除保證權.
+釋放授權主體會在提取之前查詢已簽署的原生記錄。傳入該確切的 `remaining_amount` 可提供樂觀並行控制：過時的並行請求會遭到拒絕，而不會從託管中重複扣款。
+
+依照 [Python 教學](/zh-hant/guide/tutorials/python.md)所示，為一個確切的網路建立用戶端：
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+此函式接受該用戶端、各當事方的帳戶 ID，以及原始私鑰位元組。SDK 會對 `escrow_id` 文字進行雜湊，藉此衍生帳本的託管 ID。
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-當 Python SDK 被遺漏時,可以自動查詢`expected_remaining_amount`,但透過觀察值使簽署的經濟先決條件可見於應用程式程式碼中.
+除非您傳入 `fee_payment`，否則由簽署帳戶支付費用。
 
-對於 Rust 鎖流,電流構造器還需要觀察到的數量:
+如果省略 `expected_remaining_amount`，Python SDK 可以自動查詢；但傳入觀察到的值，可讓已簽署的經濟前置條件在應用程式程式碼中清楚可見。
+
+對於 Rust 鎖定流程，目前的建構函式同樣需要觀察到的數量：
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new`取三個值; `CancelAssetLock::new`取兩個. 省略預期剩餘數量描述了一個較舊的,不安全的呼叫形式.
+`DrawdownAssetLock::new` 接受三個值；`CancelAssetLock::new` 接受兩個值。如果鎖定所持有的金額不同，兩者都會拒絕請求。
 
-### 3. 從 JavaScript 編譯 Kotodama 託管表面. {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. 從 JavaScript 編譯 Kotodama 託管介面 {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript 無需自行構造無型別的原生指令。目前編譯器向 Kotodama 公開帳本託管內建函式；部署和呼叫隨後遵循[建置並部署智慧合約](./smart-contracts.md)。
+JavaScript 無須自行建立不具型別的原生指令。目前的編譯器會向 Kotodama 公開帳本託管內建函式；部署與呼叫則依照[建置與部署智慧合約](./smart-contracts.md)進行。
 
-儲存為 `native_escrow.ko`:
+將此內容儲存為 `native_escrow.ko`：
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-以 `compile-native-escrow.mjs`儲存下文,並使用它從 Node.js 編譯出那個精確的來源:
+將下列內容儲存為 `compile-native-escrow.mjs`，並用它從 Node.js 編譯該份確切的原始碼：
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-執行從前列條件中所描述的源構建包裝環境:
+從必要條件中所述以原始碼建置的套件環境執行它：
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## 驗證 {#verify}
 
-對於市場託管,查詢 `FindAssetEscrowById` 和雙方釋出後的資產持有.記錄必須是`Released`,命名接受買家,並沒有顯示剩餘保管權.對上述 Python 鎖來說,保留返回的 ID 並重復簽署的查詢:
+對於市集託管，請在釋放之後查詢 `FindAssetEscrowById` 與雙方持有的資產。該記錄必須為 `Released`，指名接受交易的買方，並顯示沒有剩餘的託管數量。對於上述的 Python 鎖定，請保留回傳的 ID，並重複執行已簽署的查詢：
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-也查詢目的地資產持有量,並確認其增長了4個單位. 沒有保證記錄和目的地後狀態的交易收據是不完整的驗證.
+另請查詢目的地持有的資產，並確認增加了四個單位。只有交易收據，而沒有託管記錄與目的地在操作後的狀態，並不是完整的驗證。
 
-## 解決問題 {#troubleshooting}
+## 疑難排解 {#troubleshooting}
 
-- `Not permitted`在開放時通常意味著該機構無法將選定的資產轉移到保管中.爭端解決有單獨的全球 `CanResolveEscrowDispute`門口.
-- `expected remaining amount`拒絕是樂觀與競爭的衝突.重新查詢記錄,決定是否打算另一個撤銷/取消,並且只簽署新指示,如果新的狀態是可接受的.
-- 只有配置的釋放授權主體才能繪製一個值得信賴的鎖.目的地不能僅僅因為它將收到資金而釋放.
-- 市場釋出僅在接受和支付傳送狀態後才有效;取消限於更早的生命週期狀態.
-- 截止日期使用權威的賬本時間. 不要把當地的牆鍾截止時間視為證明`ExpireAssetLock`將透過.
-- 收費失效屬於提交該生命週期步驟的當事人.基金購買者,賣方/開放者和獨立釋放許可權在 Taira.
+- 開立時出現 `Not permitted`，通常表示授權主體無法將所選資產移轉至託管。爭議解決另有獨立的全域 `CanResolveEscrowDispute` 門檻。
+- `expected remaining amount` 拒絕表示發生樂觀並行衝突。請重新查詢該記錄，判斷另一次提取或取消是否符合預期，並且只有在新狀態可接受時，才簽署新的指令。
+- 只有所設定的釋放授權主體可以提取受信任的鎖定。目的地不能只因為將會收到資金，就釋放該鎖定。
+- 市集釋放只有在進入已接受且付款已送出的狀態之後才有效；取消則僅限於較早的生命週期狀態。
+- 到期以具權威性的帳本時間為準。不要將本機時鐘的逾時視為 `ExpireAssetLock` 會成功的證明。
+- 費用失敗應由送出該生命週期步驟的當事方負責處理。請分別為買方、賣方或開立者，以及釋放授權者注資。
 
-## 來源及相關檔案 {#source-and-related-docs}
+## 來源與相關文件 {#source-and-related-docs}
 
-- [在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)上,本地保證指令模型
-- [在固定的提交中進行本地保證券整合測試](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python 託管客戶的方法在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama 本地保證券樣本在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [固定提交中的原生託管指令模型](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [固定提交中的原生託管整合測試](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [固定提交中的 Python 託管用戶端方法](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [固定提交中的 Kotodama 原生託管範例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
 - [原生資產託管](/zh-hant/blockchain/escrow.md)
-- [性資產](./fungible-assets.md)
-- [許可證和角色](./permissions-and-roles.md)
+- [同質化資產](./fungible-assets.md)
+- [權限與角色](./permissions-and-roles.md)

@@ -1,30 +1,31 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: 9b015c57343cae9a159d4ba365ae03f0a422f8ff27da20aa5fd91a31346e0281
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# 绩效和指标 {#performance-and-metrics}
 
-Iroha 的性能取决于工作负载,验证器拓扑,网络条件和共识设置.因此,单一的 TPS 号码只有当它与固定配置的基准运行绑定时才有用.
+# 性能与指标 {#performance-and-metrics}
 
-对于产能规划,将业绩视为运营范围:
+Iroha 的性能取决于工作负载、验证节点拓扑、网络条件和共识设置。因此，单个 TPS 数值只有与采用固定配置的基准测试运行相关联时才有意义。
 
-- 网络接受所要求的交易率
-- 提交在目标预算内保持延迟
-- 交易队列保持限制
-- 共识不依赖于重复的视图变化或恢复路径
+进行容量规划时，将性能视为一个运行范围：
 
-使用本页来估计部署是否处于一个特定节点数量,网络延迟门和目标 TPS 中高,中低或低性能状态.
+- 网络接受所请求的交易速率
+- 提交延迟（从执行提议到提交其区块的时间）保持在目标预算之内
+- 交易队列保持在限制范围内
+- 共识不依赖反复的视图更换或恢复路径
 
-## 衡量什么 {#what-to-measure}
+使用本页评估在给定的节点数量、网络延迟阈值和目标 TPS 下，某个部署处于高、中还是低性能状态。
 
-开始使用公开节点快照和Prometheus抓取,然后使用 CLI 为操作员认证共识状态.目标节点必须允许操作员密钥,并且只有在运行时加载:
+## 测量什么 {#what-to-measure}
+
+先从公开的节点快照和 Prometheus 抓取数据入手，再使用 CLI 读取需要运维身份验证的共识状态。运维密钥必须得到目标节点的许可，并且只在运行时加载。密钥路径必须是绝对路径，并且只有文件所有者可以读取该文件。使用 `kagami localnet generate` 创建的本地网络已备有一个可用的密钥：
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -35,15 +36,13 @@ iroha --config ./localnet/client.toml \
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi diagnostics
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+
+iroha --config ./localnet/client.toml ledger parameter list all
 ```
 
-公共 Taira 有用于学习匿名节点快照的形状.其操作员诊断是故意没有 Taira 操作符密钥可用的:
+`ops sumeragi lanes` 显示每个共识通道的同类状态，`ops sumeragi evidence list` 显示已记录的验证节点不当行为。
+
+公共 Taira 适合用于了解匿名节点快照的结构。没有 Taira 运维密钥时，有意不提供其运维诊断：
 
 ```bash
 TAIRA=https://taira.sora.org
@@ -55,91 +54,104 @@ curl -fsS "$TAIRA/v1/time/now" \
   | jq '{now_ms, offset_ms}'
 ```
 
-不要用公共测试网观测作为生产能力数字用于自己的部署.
+不要将在公共测试网上观察到的数据用作你自己部署的生产容量数值。
 
-远程测量可见性取决于配置的配置文件. `operator`使状态和诊断快照能够实现. `extended`增加`/metrics`和昂贵的时间,而 `developer`在不启用`/metrics`的情况下添加了领导者, QC,参数和证据等开发者的快照.当一个运行需要两组时使用 `full`. `telemetry_profile`是唯一的首次发布的遥测开关.
+节点公开哪些内容取决于其节点文件中的 `telemetry_profile`：
+
+| 配置 | `/status` | 需签名的状态、通道和诊断信息 | `/metrics` | 需签名的共识参数 |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | 否 | 否 | 否 | 否 |
+| `operator`（默认） | 是 | 是 | 否 | 否 |
+| `extended` | 是 | 是 | 是 | 否 |
+| `developer` | 是 | 是 | 否 | 是 |
+| `full` | 是 | 是 | 是 | 是 |
 
 ```toml
 telemetry_profile = "full"
 ```
 
-## 性能带 {#performance-bands}
+`/status` 和 `/metrics` 不需要签名，因此在没有访问控制的情况下，不要将它们暴露到互联网。生成的本地网络使用 `extended`。在这种网络中，除非选择 `full`，否则 `ops sumeragi params` 会被拒绝，但 `iroha ledger parameter list all` 可以读取相同的链上参数。
 
-使用这些频段进行在目标吞吐量 `Y` TPS 和延迟预算 `L`毫秒的观察运行.运行工作负载足以包括加热,稳定状态和至少一个期预期峰值负载.
+## 性能等级 {#performance-bands}
 
-|乐队|条件|这意味着|
+将以下等级用于目标吞吐量为 `Y` TPS、延迟预算为 `L` 毫秒的实测运行。工作负载的运行时间应足够长，涵盖预热阶段、稳态阶段和至少一个预期峰值负载阶段。
+
+| 等级 | 条件 | 含义 |
 | --- | --- | --- |
-|很高.|接受的吞吐量达到或超过 `Y`,p95提交延迟低于 `0.8 * L`,排队保持在容量的10%以下,视频变换/恢复计数是平的|部署对要求的工作量有空间|
-|平均值|接受的吞吐量接近 `Y`,p95提交延迟低于 `L`,排队稳定在容量的50%以下,视频变化很少.|部署有效,但爆炸耐受性有限.|
-|低调|接受的吞吐量低于 `Y`,p95提交延迟超过 `L`,运行期间排队增长或视频变化/反压计数不断上升.|要求的工作量至少超过一个瓶.|
+| 高 | 已接受吞吐量达到或超过 `Y`，p95 提交延迟低于 `0.8 * L`，队列始终低于容量的 10%，并且视图更换/恢复计数器保持平稳 | 该部署对于所请求的工作负载仍有余量 |
+| 中 | 已接受吞吐量接近 `Y`，p95 提交延迟低于 `L`，队列稳定在容量的 50% 以下，并且很少发生视图更换 | 该部署可以工作，但承受突发负载的能力有限 |
+| 低 | 已接受吞吐量低于 `Y`，p95 提交延迟超过 `L`，队列在运行期间增长，或者视图更换/背压计数器持续上升 | 所请求的工作负载超出了至少一个瓶颈 |
 
-关键规则是排队方向. 如果提交的 TPS 比提交的 TPS 大,并且排队持续增长,即使短样本看起来很健康,部署也会过载.
+关键规则是看队列的变化方向。如果提交到网络的 TPS 大于已最终提交的 TPS，并且队列持续增长，那么即使短时间采样看起来健康，该部署也已经过载。
 
-## 节点计数和定数 {#node-count-and-quorum}
+## 节点数量与法定人数 {#node-count-and-quorum}
 
-更多的验证器提高了故障耐受性,但增加了协调,签名和网络输出成本. Sumeragi 协议要求:
+更多的验证节点可以提高容错能力，但也会增加协调、签名和网络扇出的成本。首个发布版本的 Sumeragi 协议要求：
 
-- 一个确切的 `n = 3f + 1` 投票委员会
-- `4 <= n <= 31`,所以有效尺寸是4,7,10等
-- 一个 `2f + 1` 的委托定制.
-- 观察员对等节点同步区块,但不投票,提议或收集
+- 投票委员会的规模恰好为 `n = 3f + 1`
+- `4 <= n <= 31`，因此有效的规模是 4、7、10，以此类推
+- 提交所需的法定人数为 `2f + 1`
+- 观察节点会同步区块，但不投票也不提议
 
-|验证器|错误预算|提交定决数|产能说明|
+| 验证节点 | 容错预算 | 提交法定人数 | 容量说明 |
 | --- | --- | --- | --- |
-| 4 | 1 | 3 |单个故障宽容的常见最低值|
-| 7 | 2 | 5 |更具弹性,更多的投票和传播流量|
-| 10 | 3 | 7 |更高的协调成本;网络和输入调整更重要|
-| 31 | 10 | 21 |首个版本支持的最大委员会；请谨慎进行协调和签名成本的基准测试|
+| 4 | 1 | 3 | 容忍一个故障的常用最小规模 |
+| 7 | 2 | 5 | 韧性更强，但投票流量和传播流量更多 |
+| 10 | 3 | 7 | 协调成本更高；网络调优和入口调优更为重要 |
+| 31 | 10 | 21 | 首个发布版本的最大委员会；应仔细对协调成本和签名成本进行基准测试 |
 
-创世生成和启动验证拒绝不符合委员会大小;不要将发布不能承认的拓扑进行比较.
+创世区块生成和启动验证会拒绝不符合要求的委员会规模；不要对该发布版本无法准入的拓扑进行基准测试。
 
-在评估"X节点"时,将投票验证器与观察员分开.添加观察员通常成本低于添加验证器,但观察员仍然消耗区块八,区块同步,磁盘和网络带宽.
+在评估“X 个节点”时，将参与投票的验证节点与观察节点分开。添加观察节点的成本通常低于添加验证节点，但观察节点仍会消耗区块 gossip、区块同步、磁盘和网络带宽。
 
-## 影响表现的因素 {#factors-that-influence-performance}
+## 影响性能的因素 {#factors-that-influence-performance}
 
-### 工作负载形状 {#workload-shape}
+### 工作负载特征 {#workload-shape}
 
-同样的 TPS 可以是廉价或昂贵的,取决于每笔交易所做的.记录:
+同样的 TPS，成本可能很低，也可能很高，具体取决于每笔交易执行的工作。记录：
 
-- 每次交易的指令数
+- 每笔交易的指令数量
 - 签名数量和签名算法
-- 交易字节大小和解压缩的有效载荷大小
-- 阅读/写成比例
-- 金额数据大小和资产运营
-- 智能合同,触发器和执行成本 IVM
-- 查询负载与相同的对等节点运行
+- 交易的字节大小和解压后的载荷大小
+- 读写比例
+- 元数据大小和资产操作
+- 智能合约、触发器和 IVM 的执行成本
+- 针对相同对等节点运行的查询负载
 
-小额转让交易不是合同繁重或超级数据繁重的工作负载的替代品.
+小额转移交易不能代表大量使用合约或元数据的工作负载。
 
-### 统一时间 {#consensus-cadence}
+### 共识节奏 {#consensus-cadence}
 
-有效的 Sumeragi 参数快照包含已签署的不可变区块序列和时钟漂移界限:
+生效的 Sumeragi 参数快照包含已签名的不可变出块间隔和时钟漂移限制：
 
 - `block_cadence_ms`
 - `max_clock_drift_ms`
 
-检查它们:
+使用以下命令检查它们：
 
 ```bash
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+iroha --config ./localnet/client.toml ledger parameter list all | jq .sumeragi
 ```
 
-`block_cadence_ms` 由已签名的创世配置提交并在启动时冻结；它不是实时调优旋钮。对于具有不同已签名创世输入的网络，只能将它们作为独立的基准测试场景进行比较。一旦出现视图变更、有效载荷缺失获取或背压，更短的节奏通常只会让过载更明显，而不会提高可持续吞吐量。
+`block_cadence_ms` 由已签名的创世区块确定，不能更改；它不是可在运行期间调整的选项。对于已签名创世区块输入不同的网络，只能将其作为独立的基准测试场景进行比较。一旦出现视图更换、缺失载荷拉取或背压，缩短出块间隔通常只会让过载更加明显，而不会提高可持续的吞吐量。
 
-### 候选人和入境限制 {#candidate-and-ingress-bounds}
+### 候选区块与入口限制 {#candidate-and-ingress-bounds}
 
-节点本地 Sumeragi 界限确定验证器可以保留多少候选和恢复工作:
+区块大小是链上参数，因此每个验证节点都应用相同的限制：最大交易数（区块参数中的 `max_transactions`）和最大载荷（Sumeragi 参数中的 `max_block_bytes`）。
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies`和`sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks`,和 `sumeragi.queues.ready_bodies`
+时序覆盖值只对各节点自身有效。除非测量结果显示存在问题，否则不要设置。每个覆盖值都有适合验证节点数量的默认值：
 
-太小的界限会产生队列或有效负载恢复压力;大尺寸的界限增加了保留的内存和对虐待对等节点可用的工作量.在一次改变一个界限之前,比较诊断快照与过程内存,信息处理和缺失体度指标:
+| 节点设置 | 控制内容 |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | 节点放弃某个领导者之前的等待时间（2000 ms；从 10 个验证节点起为 3000 ms） |
+| `sumeragi.view_timeout_max_ms` | 多次失败后的最长等待时间（30000 ms） |
+| `sumeragi.build_timeout_ms` | 领导者可用于构建区块的时间 |
+| `sumeragi.rebroadcast_interval_ms` | 节点重新发送其共识状态的频率 |
+| `sumeragi.fetch_retry_ms` | 向另一个对等节点请求缺失区块体之前的时间 |
+| `sumeragi.sync_batch`、`sumeragi.sync_retry_ms` | 追赶请求的大小和重试时间 |
+| `sumeragi.max_observers` | 节点跟踪的观察节点数量（64） |
+
+节点在启动时会一并检查这些值，并拒绝可能导致共识停滞的组合。先将诊断快照与进程内存以及下面的 Sumeragi 指标进行对比，再逐个更改这些值：
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -149,77 +161,88 @@ iroha --config ./localnet/client.toml \
 
 ### 网络条件 {#network-conditions}
 
-共识表现是对:
+共识性能对以下因素敏感：
 
-- RTT 在验证器之间
-- 紧张感和包装损失
-- 区块有效载荷和签署的 RS16 零部件带宽
-- 区域之间不对称的联系
-- NAT,阻碍对等节点连接的防火墙,或继电行为
+- 验证节点之间的 RTT
+- 抖动和丢包
+- 区块载荷所需的带宽。领导者将每个载荷拆分为经过纠删编码的分片（Reed-Solomon，RS16），因此验证节点发送的字节数多于区块所含的字节数
+- 区域之间的非对称链路
+- 导致对等节点连接延迟的 NAT、防火墙或中继行为
 
-作为规划规则,设定延迟预算足够高以覆盖几个验证器回路再加上执行和磁盘提交时间.如果p95网络 RTT 已经接近所需的p95提交延迟,目标是不现实的.
+作为规划原则，应将延迟预算设置得足够高，以涵盖验证节点之间的多次往返，以及执行时间和磁盘提交时间。如果 p95 网络 RTT 已经接近期望的 p95 提交延迟，则该目标并不现实。
 
-### 排队和入学限制 {#queues-and-admission-limits}
+### 队列与准入限制 {#queues-and-admission-limits}
 
-接入和排队设置定义了一个对等节点可以吸收多少爆压:
+准入设置和队列设置决定对等节点能够吸收多大的突发压力：
 
 - `queue.capacity`
 - `queue.capacity_per_user`
 - `queue.max_retained_bytes`
 - `queue.transaction_time_to_live_ms`
-- 创世交易限制,例如最多签名,命令,字节,和解压字节
-- p2p 队列上限和共识入口限制
+- 创世区块中的交易限制，例如最大签名数、指令数、字节数和解压后的字节数
+- P2P 队列上限，例如 `network.p2p_queue_cap_high` 和 `network.p2p_queue_cap_low`
 
-高排队容量可以隐藏过载量一段时间,但它不会增加可持续的吞吐量.稳定排队是健康的;不断增长的排队是滞后的.
+较高的队列容量可以暂时掩盖过载，但不会提高可持续的吞吐量。稳定的队列是健康的；不断增长的队列就是积压。
 
-### 硬件和存储 {#hardware-and-storage}
+### 硬件与存储 {#hardware-and-storage}
 
-测量每一个验证者,不仅仅是领导者:
+测量每个验证节点，而不仅仅是领导者：
 
-- CPU 验证,签名验证和执行过程中的度
-- 从队列,快照和有效载荷恢复缓冲的内存压力
-- 区块存储和快照的磁盘编写延迟
-- 网络传输/接收度
-- 在工作负载中使用时可选的硬件加速设置
+- 验证、签名验证和执行期间的 CPU 饱和度
+- 队列、快照和载荷恢复缓冲区造成的内存压力
+- 区块存储和快照的磁盘写入延迟
+- 网络发送/接收饱和度
+- 工作负载使用硬件加速时的可选硬件加速设置
 
-最慢的投票验证器可以决定网络的尾声延迟.
+最慢的投票验证节点可能决定网络的尾部延迟。
 
-## 承诺的信号 {#prometheus-signals}
+## Prometheus 信号 {#prometheus-signals}
 
-指标名称来自已签入版本控制的遥测目录。时序数据的可用性和采样方式取决于构建功能与 `telemetry_profile`，因此请先检查目标节点上的 `/metrics`，再构建仪表板。
+指标名称来自已签入仓库的[遥测目录](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_telemetry/src/metrics/catalog_v2.tsv)。时间序列是否可用以及如何采样仍取决于构建功能和 `telemetry_profile`，因此在构建仪表板之前，先检查目标节点上的 `/metrics`。
 
-常见信号包括:
+Sumeragi 时间序列带有 `lane` 标签。对于主链，其值为 `global`；对于通道，其值为通道编号。
 
-|信号|普罗梅蒂乌斯的例子|什么要看|
+常用信号包括：
+
+| 信号 | Prometheus 示例 | 观察要点 |
 | --- | --- | --- |
-|已接受的吞吐量|`sum(rate(txs{type="accepted"}[5m]))`|在稳定状态下应达到或超过目标 TPS |
-|拒绝|`sum(rate(txs{type="rejected"}[5m]))`|应通过测试计划解释|
-|提交延迟|`histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))`|比较p95/p99与延迟预算|
-|排队深度|`queue_size`, `sumeragi_tx_queue_depth` |应在高负载期间保持限制.|
-|排列度|`sumeragi_tx_queue_saturated`|持续的非零值平均过载量|
-|查看变更|`view_changes`, `sumeragi_view_change_suggest_total`,`sumeragi_view_change_install_total` |增加的值表明时间,拓物质,有效载荷或网络问题|
-|丢弃的消息|`dropped_messages`, `sumeragi_consensus_message_handling_total` |在负载期间的下降通常解释了延迟峰值|
-|有效载荷和 DA 回收| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |持续出现的请求、不断增加的等待时间或重复触发的 DA 门控，表明区块体或分片获取出现问题。|
-|提交定决数|`sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |已计数的签名应该迅速达到所需的共数.|
+| 已接受吞吐量 | `sum(rate(txs{type="accepted"}[5m]))` | 在稳态下应达到或超过目标 TPS |
+| 拒绝 | `sum(rate(txs{type="rejected"}[5m]))` | 应能用测试计划解释 |
+| 提交延迟 | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_commit_latency_ms_bucket[5m])))` | 将 p95/p99 与延迟预算进行对比 |
+| 应用延迟 | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_apply_latency_ms_bucket[5m])))` | 从提交到持久存储的时间；磁盘较慢时会升高 |
+| 进展 | `sumeragi_committed_height`、`sumeragi_applied_height` | 在负载下，两者应同步上升 |
+| 队列深度 | `queue_size`、`sumeragi_tx_queue_depth` | 在峰值负载期间应保持在限制范围内 |
+| 队列饱和度 | `sumeragi_tx_queue_saturated` | 持续的非零值表示过载 |
+| 视图更换 | `view_changes`、`rate(sumeragi_view_changes_total[5m])`、`rate(sumeragi_timeout_votes_total[5m])` | 数值上升表明时序、拓扑、载荷或网络存在问题 |
+| 丢弃的消息 | `sum by (lane, queue) (rate(sumeragi_dropped_total[5m]))`、`p2p_dropped_posts`、`p2p_dropped_broadcasts` | 负载期间的消息丢弃通常可以解释延迟尖峰 |
+| 追赶和缺失的区块体 | `sum by (lane, kind) (rate(sumeragi_fetch_requests_total[5m]))` | 速率持续存在，说明节点不断缺少区块（`sync`）或区块体（`body`） |
+| 共识停止 | `sumeragi_halted` | 只要值为 1 就需要运维人员处理；`reason` 标签说明原因 |
+| 签名 | `sumeragi_signer_present`、`sumeragi_abstaining`、`sumeragi_unanchored` | 显示该节点是否投票。密钥未锚定的验证节点不会签名 |
 
-如果仅在 `/v1/sumeragi/status` 中存在一个指标,则将 JSON 的快照捕捉到与Prometheus痕相同的运行构件中.
+如果某个值只存在于 `/v1/sumeragi/status` 中（例如当前领导者），将该 JSON 快照与 Prometheus 抓取数据保存在同一组运行构件中。
 
-## 估计工作流程 {#estimation-workflow}
+源码树包含针对这些时间序列的 Grafana 仪表板 [`sumeragi_consensus.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/grafana/sumeragi_consensus.json) 和 Prometheus 告警规则 [`sumeragi_rules.yml`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/alerts/sumeragi_rules.yml)。告警涵盖共识停止、提交停滞、节点等待应用区块以及密钥未锚定的情况。
 
-1. 定义情况:
-   - 验证器和观察员的数量
+如果想在不使用 Prometheus 的情况下快速查看，`iroha_monitor` 可在终端中显示一个或多个节点的视图：
+
+```bash
+cargo run -p iroha_monitor -- --attach http://127.0.0.1:8080
+```
+
+## 估算工作流 {#estimation-workflow}
+
+1. 定义场景：
+   - 验证节点数量和观察节点数量
    - 共识模式
    - 目标 TPS
-   - 提交延迟预算 p95 和 p99
+   - p95 和 p99 提交延迟预算
    - 交易组合
-   - 预期网络 RTT, jitter,带宽
-2. 记录有效的配置:
+   - 预期的网络 RTT、抖动和带宽
+2. 记录生效的配置：
 
    ```bash
-   iroha --config ./localnet/client.toml \
-     --operator-private-key-file "$OPERATOR_KEY_FILE" \
-     --output-format json ops sumeragi params \
-     > artifacts/sumeragi-params.json
+   iroha --config ./localnet/client.toml ledger parameter list all \
+     > artifacts/parameters.json
    iroha --config ./localnet/client.toml \
      --operator-private-key-file "$OPERATOR_KEY_FILE" \
      --output-format json ops sumeragi status \
@@ -230,36 +253,36 @@ iroha --config ./localnet/client.toml \
      > artifacts/sumeragi-diagnostics.json
    ```
 
-3. 运行工作负载到目标 TPS.
-4. 在运行开始,中期和结束时捕获状态和指标.
-5. 按性能带表进行分类.
-6. 如果频段是中等或低,一次换一个因素,然后重复.
+3. 以目标 TPS 运行工作负载。
+4. 在运行开始、中间和结束时采集状态和指标。
+5. 使用性能等级表对该次运行进行分类。
+6. 如果等级为中或低，每次更改一个因素并重复测试。
 
-## 基准报告模板 {#benchmark-report-template}
+## 基准测试报告模板 {#benchmark-report-template}
 
-仅用足够的文本来复制表现数字发布:
+只有在提供足以重现结果的背景信息时，才发布性能数值：
 
-- Iroha 提交,释放和特征旗
-- 验证器和观察员的数量
-- 共识模式,签署的区块序列和 DA 布局
-- 确切的 `3f + 1`委员会,常委会和观察员名单
-- `sumeragi.block`,`sumeragi.queues`, `sumeragi.limits`,网络入口和交易队列限制
-- 远程测量资料
-- 硬件,存储和 OS 详细信息
-- 网络 RTT, jitter,损失和带宽假设
-- 交易组合和实用负载大小
-- 提供 TPS 和运行时
-- 接受/拒绝 TPS
+- Iroha 的提交版本、发布版本和功能标志
+- 验证节点数量和观察节点数量
+- 共识模式和已签名的出块间隔
+- 确切的 `3f + 1` 委员会、法定人数和观察节点名册
+- 链上区块限制、`sumeragi` 时序覆盖值，以及 `network` 和 `queue` 的上限
+- 遥测配置
+- 硬件、存储和 OS 的详细信息
+- 对网络 RTT、抖动、丢包和带宽的假设
+- 交易组合和载荷大小
+- 施加的 TPS 和运行持续时间
+- 已接受/被拒绝的 TPS
 - p50/p95/p99 提交延迟
-- 排队深度和度
-- 查看变化,丢弃的消息,缺失区块检索和 DA 门计器
-- CPU,每个验证器的内存,磁盘和网络使用量
+- 队列深度和饱和度
+- 视图更换、丢弃的消息和追赶请求
+- 每个验证节点的 CPU、内存、磁盘和网络利用率
 
-缺少这些细节时，TPS 数字只能视为未经充分佐证的参考。
+如果没有这些详细信息，TPS 数值只能视为个例，不具有普遍参考价值。
 
 ## 相关页面 {#related-pages}
 
-- [混沌测试与 Izanami](./chaos-testing.md)
+- [使用 Izanami 进行混沌测试](./chaos-testing.md)
 - [Torii 端点](../../reference/torii-endpoints.md)
-- [通过 CLI](../../get-started/operate-iroha-via-cli.md)运行 Iroha 3
+- [通过 CLI 操作 Iroha 3](../../get-started/operate-iroha-via-cli.md)
 - [对等节点配置参考](../../reference/peer-config/params.md)

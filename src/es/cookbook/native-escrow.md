@@ -1,37 +1,38 @@
 ---
 translation_locale: es
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Custodia de Activos Nativos {#native-asset-escrow}
+# Depósito en garantía nativo de activos {#native-asset-escrow}
 
 ## Resultado {#outcome}
 
-Elija entre un depósito en garantía del mercado y un bloqueo de activos destinado a un destino, ejecute el ciclo de vida tipado actual con Rust o Python, vincule cada reintento de bloqueo al monto restante que realmente observó, y compile la superficie de depósito en garantía nativa Kotodama desde JavaScript.
+Elige entre un depósito en garantía para mercados y un bloqueo de activos vinculado a un destino, ejecuta el ciclo de vida tipado actual con Rust o Python, vincula cada reintento sobre un bloqueo al importe restante que hayas observado realmente y compila la interfaz nativa de depósito en garantía de Kotodama desde JavaScript.
 
-## Prerrequisitos {#prerequisites}
+## Requisitos previos {#prerequisites}
 
-- Una definición de activo numérico y un aperturista/vendedor que posee suficiente cantidad.
-- Clientes financiados de llave única I105 para cada parte que envíe un paso. Utilice una intención `fee_payment` pagada por la autoridad en vivo cuyo activo de tarifa coincida con la respuesta del servicio de financiación de testnet Taira actual; no inserte un ID de activo de la documentación.
-- El Rust o Python SDK actual de Iroha compromete `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- Para el ejemplo del compilador JavaScript, Node.js 24 más un paquete `@iroha/iroha-js` construido localmente y su `iroha_js_host` nativo; siga el [JavaScript SDK configuración de source-build](/es/guide/tutorials/javascript.md#build-from-source). Las compilaciones para navegador deben proporcionar `compilerUrl` en lugar de cargar el host nativo.
-- Taira debe admitir la transferencia de activos y las instrucciones de custodia. Los propietarios de activos pueden usar el ciclo de vida ordinario cuando su política de activos lo permite; resolver una disputa requiere el permiso global `CanResolveEscrowDispute`. Utilice una red local generada cuando el principal de autorización de red pública necesario esté ausente.
+- Una definición de activo numérica y una cuenta que abra el depósito o venda y que tenga cantidad suficiente.
+- Una cuenta I105 de clave única con fondos para cada parte que envíe un paso. Cada parte paga la comisión de red de sus propias transacciones.
+- El SDK actual de Rust o Python del commit `a75648058b70af6a961af0570ed8142520aeca8b` de Iroha.
+- Para el ejemplo del compilador de JavaScript, Node.js 24, un paquete `@iroha/iroha-js` compilado en local y su `iroha_js_host` nativo; sigue la [preparación del SDK de JavaScript desde el código fuente](/es/guide/tutorials/javascript.md#build-from-source). Las compilaciones para navegador deben proporcionar `compilerUrl` en lugar de cargar el host nativo.
+- Una red local generada de [Iniciar Iroha](/es/get-started/launch-iroha.md), u otra red en la que las partes tengan el activo. Los propietarios de activos pueden usar el ciclo de vida ordinario cuando la política de su activo lo permita. Resolver una disputa requiere el permiso global `CanResolveEscrowDispute`.
 
-Los modelos de depósito en garantía del mercado incluyen vendedor, comprador, pago fuera de cadena y liberación. Los bloqueos genéricos nombran un destino y opcionalmente un principal de autorización de liberación distinto; admiten retiros parciales, cancelación y vencimiento.
+El depósito en garantía para mercados modela el vendedor, el comprador, el pago fuera de la cadena y la liberación. Los bloqueos genéricos indican un destino y, de forma opcional, una autoridad de liberación distinta; admiten disposiciones parciales, cancelación y vencimiento.
 
 ## Pasos {#steps}
 
-### 1. Complete un depósito en garantía del mercado con Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Completar un depósito en garantía de mercado con Rust {#_1-complete-a-marketplace-escrow-with-rust}
 
-Esta función recibe identificaciones reales tipadas y clientes. Abre 40 unidades, permite al comprador aceptar y marcar el pago fuera de cadena, luego permite al vendedor liberar la custodia. Cada envío nombra al pagador principal de la autorización a través de `FeePaymentIntent`.
+Esta función recibe ID tipados y clientes reales. Abre el depósito en garantía por 40 unidades, permite que el comprador acepte y marque el pago fuera de la cadena, y después permite que el vendedor libere la custodia. Cada envío indica mediante `FeePaymentIntent` que la autoridad paga la comisión, y `submit` devuelve el control cuando la transacción está en Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-La cuenta de custodia se gestiona mediante libro mayor. Otorgar un token de transferencia de activos normal no hace que la custodia activa sea drenable fuera del ciclo de vida del depósito en garantía.
+`EscrowId::new(Hash::new("your-offer-name"))` deriva un ID de depósito en garantía de un nombre. El libro mayor administra la cuenta de custodia. Conceder un token normal de transferencia de activos no permite vaciar la custodia activa fuera del ciclo de vida del depósito en garantía.
 
-### 2. Abrir y dibujar parcialmente un candado genérico con Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Crear un bloqueo genérico y disponer de una parte con Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-El principal de autorización de liberación consulta el registro nativo firmado antes de retirar fondos. Pasar ese `remaining_amount` exacto proporciona concurrencia optimista: se rechaza una solicitud paralela obsoleta en lugar de debitar la custodia dos veces.
+La autoridad de liberación consulta el registro nativo firmado antes de disponer de los fondos. Pasar ese `remaining_amount` exacto proporciona concurrencia optimista: una solicitud paralela obsoleta se rechaza en lugar de descontar dos veces de la custodia.
+
+Crea el cliente para una red exacta, como en el [tutorial de Python](/es/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+La función recibe ese cliente, los ID de cuenta de las partes y los bytes sin procesar de sus claves privadas. El SDK deriva el ID del depósito en garantía en el libro mayor calculando el hash del texto de `escrow_id`.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-El Python SDK puede consultar automáticamente cuando se omite `expected_remaining_amount`, pero pasar el valor observado hace que la precondición económica firmada sea visible en el código de la aplicación.
+La cuenta firmante paga la comisión salvo que pases un `fee_payment`.
 
-Para los flujos de bloqueo Rust, los constructores actuales también requieren la cantidad observada:
+El SDK de Python puede hacer la consulta de forma automática cuando se omite `expected_remaining_amount`, pero pasar el valor observado hace visible en el código de la aplicación la condición económica previa que se firma.
+
+En los flujos de bloqueo de Rust, los constructores actuales también exigen el importe observado:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` toma tres valores; `CancelAssetLock::new` toma dos. Omitir la cantidad restante esperada describe una forma de llamada más antigua e insegura.
+`DrawdownAssetLock::new` recibe tres valores; `CancelAssetLock::new` recibe dos. Ambas rechazan la solicitud cuando el bloqueo contiene un importe distinto.
 
-### 3. Compile la superficie de depósito en garantía Kotodama de JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Compilar la interfaz de depósito en garantía de Kotodama desde JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript no necesita inventar instrucciones nativas no tipadas. El compilador actual expone las funciones incorporadas de custodia del libro mayor de la blockchain a Kotodama; el despliegue y las llamadas luego siguen a [Construir y desplegar un contrato inteligente](./smart-contracts.md).
+JavaScript no necesita inventar instrucciones nativas sin tipo. El compilador actual expone a Kotodama las funciones integradas de depósito en garantía del libro mayor; el despliegue y las llamadas siguen después [Crear y desplegar un contrato inteligente](./smart-contracts.md).
 
 Guarda esto como `native_escrow.ko`:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Guarde lo siguiente como `compile-native-escrow.mjs` y úselo para compilar ese mismo código fuente de Node.js:
+Guarda lo siguiente como `compile-native-escrow.mjs` y úsalo para compilar ese mismo código fuente desde Node.js:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-Ejecutarlo desde el entorno de paquete construido desde la fuente descrito en los prerrequisitos:
+Ejecútalo desde el entorno del paquete compilado desde el código fuente que se describe en los requisitos previos:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## Verificar {#verify}
 
-Para la custodia del mercado, consulte `FindAssetEscrowById` y las tenencias de activos de ambas partes después de la liberación. El registro debe ser `Released`, nombrar al comprador que acepta y no mostrar custodia restante. Para el bloqueo Python anterior, retenga el ID devuelto y repita la consulta firmada:
+En un depósito en garantía para mercados, consulta `FindAssetEscrowById` y las tenencias de activos de ambas partes después de la liberación. El registro debe estar en `Released`, indicar el comprador que aceptó y no mostrar custodia restante. En el bloqueo de Python anterior, conserva el ID devuelto y repite la consulta firmada:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-También consulta la tenencia de activos del destino y confirma que aumentó en cuatro unidades. Un registro de resultado del protocolo de transacción sin el registro de depósito en custodia y el estado posterior del destino es una verificación incompleta.
+Consulta también la tenencia de activos del destino y confirma que ha aumentado en cuatro unidades. Un recibo de transacción sin el registro del depósito en garantía y sin el estado posterior del destino es una verificación incompleta.
 
 ## Solución de problemas {#troubleshooting}
 
-- `Not permitted` al abrir generalmente significa que el principal de autorización no puede transferir el activo seleccionado a la custodia. La resolución de disputas tiene la puerta global separada `CanResolveEscrowDispute`.
-- `expected remaining amount` el rechazo es un conflicto de concurrencia optimista. Vuelva a consultar el registro, decida si la otra retirada/cancelación fue intencionada, y firme una nueva instrucción únicamente si el nuevo estado es aceptable.
-- Solo el principal de autorización de liberación configurado puede ejecutar un bloqueo confiable. El destino no puede liberarlo simplemente porque recibirá los fondos.
-- La publicación en el mercado es válida solo después de la aceptación y del estado de pago enviado; la cancelación está limitada a los estados anteriores del ciclo de vida.
-- La expiración utiliza el tiempo del libro mayor autoritario de la blockchain. No considere un tiempo de espera del reloj local como prueba de que `ExpireAssetLock` pasará.
-- Un incumplimiento de tarifa pertenece a la parte que envía ese paso del ciclo de vida. Comprador de fondos, vendedor/abridor y principal de autorización de liberación de forma independiente en Taira.
+- `Not permitted` al abrir suele significar que la autoridad no puede transferir el activo seleccionado a la custodia. La resolución de disputas tiene su propio control global, `CanResolveEscrowDispute`.
+- Un rechazo por `expected remaining amount` es un conflicto de concurrencia optimista. Vuelve a consultar el registro, decide si la otra disposición o cancelación era intencionada y firma una instrucción nueva solo si el estado nuevo es aceptable.
+- Solo la autoridad de liberación configurada puede disponer de un bloqueo de confianza. El destino no puede liberarlo por el mero hecho de que vaya a recibir los fondos.
+- La liberación en un mercado solo es válida después de la aceptación y del estado de pago enviado; la cancelación se limita a los estados anteriores del ciclo de vida.
+- El vencimiento usa la hora autoritativa del libro mayor. No tomes el fin de un tiempo de espera del reloj local como prueba de que `ExpireAssetLock` funcionará.
+- Un fallo de comisión corresponde a la parte que envía ese paso del ciclo de vida. Añade fondos por separado al comprador, al vendedor o a la cuenta que abrió el depósito, y a la autoridad de liberación.
 
-## Fuente y documentos relacionados {#source-and-related-docs}
+## Código fuente y documentos relacionados {#source-and-related-docs}
 
-- [Modelo de instrucción de fideicomiso nativo en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Pruebas de integración de custodia nativa en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python métodos del cliente de depósito en garantía en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama ejemplo de custodia nativa en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Fideicomiso de activos nativos](/es/blockchain/escrow.md)
+- [Modelo de instrucciones del depósito en garantía nativo en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [Pruebas de integración del depósito en garantía nativo en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Métodos de depósito en garantía del cliente de Python en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Ejemplo de depósito en garantía nativo de Kotodama en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Depósito en garantía nativo de activos](/es/blockchain/escrow.md)
 - [Activos fungibles](./fungible-assets.md)
 - [Permisos y roles](./permissions-and-roles.md)

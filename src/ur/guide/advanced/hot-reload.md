@@ -1,45 +1,52 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# ایک Docker کنٹینر میں گرم ری لوڈ Iroha {#hot-reload-iroha-in-a-docker-container}
+# Docker کنٹینر میں Iroha کو ہاٹ ری لوڈ کریں {#hot-reload-iroha-in-a-docker-container}
 
-hot reload صرف مقامی debugging کے لیے استعمال کریں۔ عام مقامی development میں image دوبارہ build کرنے یا تازہ Kagami bundle سے بنے Docker Compose stack کو restart کرنے کو ترجیح دیں۔
+ہاٹ ری لوڈ صرف مقامی ڈیبگنگ کے لیے استعمال کریں۔ عام مقامی ڈیولپمنٹ کے لیے امیج دوبارہ بلڈ کرنے یا تیار کردہ Docker Compose اسٹیک کو Kagami کے نئے بنڈل سے دوبارہ شروع کرنے کو ترجیح دیں۔
 
-## نیٹ ورک نوڈ بائنری کو تبدیل کریں {#replace-the-peer-binary}
+## پیئر کی بائنری بدلیں {#replace-the-peer-binary}
 
-اپ اسٹریم ورک اسپیس سے لینکس کے ساتھ ہم آہنگ ڈیمون بائنری بنائیں:
+اپ اسٹریم ورک اسپیس سے Linux ڈیمن بائنری بلڈ کریں۔ ٹارگٹ کو امیج کے CPU کی قسم اور C لائبریری سے مطابقت رکھنی چاہیے، مثلاً:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-اسے ایک چلنے والے نیٹ ورک نوڈ کنٹینر میں کاپی کریں، پھر اس کنٹینئر کو دوبارہ شروع کریں:
+اسے پیئر کے چلتے ہوئے کنٹینر میں کاپی کریں، پھر اس کنٹینر کو ری اسٹارٹ کریں:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-کنٹینر کے نام کی تصدیق کرنے کے لئے `docker ps` کا استعمال کریں۔ پیدا ہونے والے اسٹیک میں نیٹ ورک نوڈ کنٹینرز کو `./docker-compose.yml` سے بیان کیا گیا ہے.
+تمام پیئرز کو Iroha کا ایک ہی ریویژن چلانا چاہیے۔ مختلف پروٹوکول یا عمل درآمد کی مختلف پالیسی والے پیئرز ایک دوسرے سے جڑنے سے انکار کر دیتے ہیں۔
 
-## ایک ڈسپوزایبل نیٹ ورک میں جینیس کو دوبارہ شروع کریں {#recommit-genesis-in-a-disposable-network}
+کنٹینر کے نام کی تصدیق کے لیے `docker ps` استعمال کریں۔ تیار کردہ اسٹیک میں پیئرز کے کنٹینر `./docker-compose.yml` میں متعین ہوتے ہیں۔
 
-ایک peer صرف اس وقت genesis commit کرتا ہے جب اس کا storage خالی ہو۔ disposable Docker network کے لیے stack روکیں، بنائی گئی state ہٹائیں، signed genesis bundle دوبارہ بنائیں یا بدلیں، اور پھر آغاز کریں:
+## عارضی نیٹ ورک میں جینیسس دوبارہ کمٹ کریں {#recommit-genesis-in-a-disposable-network}
+
+پیئر جینیسس کو صرف اس وقت کمٹ کرتا ہے جب اس کی اسٹوریج خالی ہو۔ عارضی Docker نیٹ ورک کے لیے اسٹیک بند کریں، پرانا بنڈل اس کی حالت سمیت حذف کریں، نیا بنڈل بنائیں اور دوبارہ شروع کریں:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-کسی ایسے نیٹ ورک پر پیدائش کی جگہ نہ لیں جس کی حالت کو برقرار رکھنا ضروری ہو۔
+اس سے پرانے نیٹ ورک کا لیجر حذف ہو جاتا ہے۔ Compose فائل کو بنڈل کی ڈائریکٹری سے باہر رکھیں، جیسا کہ دکھایا گیا ہے۔ `kagami docker` صرف BLS-normal ویلیڈیٹرز کو سپورٹ کرتا ہے، اور `localnet generate` کا ڈیفالٹ بھی یہی ہے۔
 
-## اپنی مرضی کے مطابق ترتیب کا استعمال کریں {#use-custom-configuration}
+جس نیٹ ورک کی حالت محفوظ رکھنا لازم ہو، اس پر جینیسس کو نہ بدلیں۔
 
-موجودہ پیر کنفگریشن TOML ہے۔ تیار کردہ `config.toml`، ‏`genesis.signed.nrt` اور متعلقہ کلیدی فائلوں کو امیج کے متوقع کنٹینر راستوں میں ماؤنٹ یا نقل کریں، پھر پیر دوبارہ شروع کریں۔ تیار کردہ فائلوں کو ساتھ رکھیں؛ مختلف Kagami رنز کی فائلیں ملانے سے deserialization یا اتفاقِ رائے ناکام ہو سکتا ہے۔
+## اپنی کنفیگریشن استعمال کریں {#use-custom-configuration}
+
+پیئر کنفیگریشن TOML میں ہوتی ہے۔ تیار کردہ بنڈل میں ہر پیئر کی ایک فائل ہوتی ہے، `peer0.toml` سے `peer3.toml` تک۔ Compose فائل ان میں سے ہر ایک کو اس کے ہیش سمیت اپنے اندر شامل کرتی ہے، اور پیئر کی کلیدیں اور حالت `./localnet/nodes/` سے ماؤنٹ کرتی ہے۔
+
+کوئی سیٹنگ بدلنے کے لیے `./localnet` میں پیئر کی فائل میں ترمیم کریں، `kagami docker` کو `--force` کے ساتھ دوبارہ چلائیں، اور اسٹیک دوبارہ شروع کریں۔ کنٹینر کے اندر موجود نقل میں ترمیم نہ کریں۔ تیار کردہ فائلیں ایک ساتھ رکھیں: نوڈ ایسی کنفیگریشن رد کر دیتا ہے جو اس کے دستخط شدہ جینیسس سے مطابقت نہ رکھتی ہو۔

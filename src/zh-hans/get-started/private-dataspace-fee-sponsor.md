@@ -1,39 +1,45 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 提供私人数据空间的赞助费 {#sponsor-fees-for-a-private-dataspace}
+# 为私有数据空间赞助费用 {#sponsor-fees-for-a-private-dataspace}
 
-费用赞助允许用户在不持有 XOR 的情况下提交私有数据空间交易。用户仍需签署交易。交易元数据指向赞助者账户，运行时从该账户的 XOR 余额中扣除网络费用。
+费用赞助让用户无需持有 XOR 即可提交交易。交易仍由用户签名。已签名的费用部分指定一个赞助计划，账本从赞助方存入该计划的余额中扣除费用。
 
-集成有三个移动部分:
+赞助计划是由一个账户拥有的链上记录。它包括：
 
-1. 节点允许费用赞助
-2. 赞助商账户存在,并拥有 XOR
-3. 每个用户对该赞助商拥有 `CanUseFeeSponsor`
+1. 一个修订版本，即一组固定的规则和支出限额
+2. 一个资金库，即仅供此计划使用的专用余额
+3. 已登记的用户，他们可以将费用记入该计划
 
-在此之后,每一个赞助的用户交易只需要这个元数据:
+客户端会选择一个确切的计划和修订版本：
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-这个页面显示了两个常见的模式:
+如果赞助方无法支付，交易会被拒绝。账本绝不会转而向用户收费。
 
-- 用户免手续费写入:赞助商支付 XOR 而用户没有支付.
-- 地方代币费用:用户以应用代币支付赞助商,赞助商则以 XOR 支付网络.
+本页介绍两种常见模式：
 
-首先使用 Taira 或私有测试网络. 新的私人数据空间是运营商和治理变化;它不是由客户端配置创建的.
+- **用户免费写入**：赞助方支付 XOR，用户无需付费。
+- **以本地代币收费**：用户以应用代币向赞助方付款，赞助方以 XOR 向网络付款。
+
+::: warning 费用赞助仅适用于全局账本
+如果你的数据空间是公共网络的一条通道，例如 Taira 上的 `restricted` 通道，使用本指南。这类通道中的交易以该网络的 XOR 支付费用。
+
+运行自有账本根的私有数据空间会设置自己的费用货币，该货币只存在于该数据空间内，并且该数据空间会拒绝赞助计划。其用户必须持有该货币。
+:::
+
+首先使用 Taira 或私有测试网络。新的私有数据空间属于运维和治理层面的变更，不能通过客户端配置创建。
 
 ## 示例值 {#example-values}
 
-下面的命令使用这些位置持有符:
+下面的命令使用以下占位符：
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-使用规范 I105 帐户 IDs,除非您的部署对相同账户有活跃账户号.
+使用规范的 I105 账户 ID，除非你的部署中已有指向相同账户的有效账户别名。
 
 ## 1. 准备数据空间 {#_1-prepare-the-dataspace}
 
-从 [中描述的私人数据空间目录和路由工作开始连接到 SORA Nexus 数据域](/zh-hans/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace).一个面向操作员的片段看起来像这样:
+首先完成[连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace)中介绍的私有数据空间目录和路由工作。面向运维人员的配置片段如下：
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-在转移到用户交易之前,请检查:
+通道分为 `public` 和 `restricted` 两种。数据空间 ID 由 `manifest_hash` 派生。路由规则匹配一个确切的账户、一个指令名称，或同时匹配两者。
 
-- 在 `/status` 节点响应中显示私人通道
-- 用户帐户由您的私人登录流程接入
-- 赞助商账户存在
-- XOR 费用资产和费用清算账户在网络上有效
+在开始处理用户交易之前，检查以下各项：
+
+- 私有通道出现在节点的 `/status` 响应中
+- 用户账户已通过你的私有接入流程获得准入
+- 赞助方账户存在
+- 网络的费用策略指定了赞助保管账户（第 5 步）
 
 ## 2. 在数据空间中注册资产 {#_2-register-assets-in-the-dataspace}
 
-在将其传输到应用逻辑中之前,注册用户将在私人数据空间内保留的资产定义.对于本地代币费用模式,教程使用`usage#billing.team`:
+先注册用户将在私有数据空间中持有的资产定义，再将其接入应用逻辑。对于以本地代币收费的模式，本教程使用 `usage#billing.team`：
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-首先设置拥有资产命名空间的域和 SNS 租约。为 `$BILLING_DOMAIN` 创建一个不含秘密信息的 `AliasSetupPlanRequestV1` 意图，其中包括数字型 `team` 数据空间 ID、规范所有者、租期和当前报价保护条件：
+首先设置拥有该资产命名空间的域和 SNS 租约。为 `$BILLING_DOMAIN` 创建一个不含机密信息的 `AliasSetupPlanRequestV1` 意图，其中包括数字形式的 `team` 数据空间 ID、规范所有者、租期和当前报价保护：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-然后注册资产定义. 规范性 `--id` 是网络级资产定义 ID.开发人员和最终用户应该在数据空间代码中使用的称:
+然后注册资产定义。规范的 `--id` 是网络级的资产定义 ID。别名则是开发者和最终用户在数据空间代码中应使用的名称：
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-在登录过程中将本地代币发货或转移给用户:
+在接入期间向用户铸造或转移本地代币：
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-检查用户的余额:
+检查用户的余额：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-使用数据空间中的应用资产的模式相同. 每个代币注册一个资产定义,给每个代码一个数据空间别名,并引用 SDK 代码的代号而不是硬编码的规范资产定义 IDs.
+对数据空间中的应用资产使用相同的模式。为每种代币注册一个资产定义，为每个资产定义指定一个数据空间别名，并在 SDK 代码中引用该别名，而不是硬编码规范的资产定义 ID。
 
-## 3. 登记用户姓名 {#_3-register-user-aliases}
+## 3. 注册用户别名 {#_3-register-user-aliases}
 
-账户仍然是规范的 I105 帐户 IDs.面向用户的名称是账户号,而号应是不敏感的手柄,如`alice@team`或`alice@members.team`.不要用电话号码或电子邮件地址作为号.这些都属于下一节的私人识别器流中.
+账户仍然使用规范的 I105 账户 ID。面向用户的名称是账户别名，别名应是不含敏感信息的名称，例如 `alice@team` 或 `alice@members.team`。不要将电话号码或电子邮件地址用作别名。这类信息应放在下一节介绍的私密标识符流程中处理。
 
-姓名设置使用与域名设置相同的声明规划器.让 SDK 或登录服务创建一个无秘密的 `AliasSetupPlanRequestV1`意图,其帐户代号输入 目标 `$USER`,选择主要角色,键入数值数据空间 ID,并执行当前租报价保护.然后规划并将其作为一个原子交易:
+别名设置使用与域设置相同的声明式规划器。让 SDK 或接入服务创建一个不含机密信息的 `AliasSetupPlanRequestV1` 意图，其账户别名条目以 `$USER` 为目标，选择主要角色，固定数字形式的数据空间 ID，并带有当前的租约报价保护。然后生成计划，并将其作为一笔原子交易应用：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-如果用户不应该支付 XOR,请使用批准的赞助商知情登录服务来构建和提交设置交易.不要将租收购和密号绑定分为独立申请交易.
+如果用户不应支付 XOR，使用经批准且支持赞助的接入服务来构建并提交设置交易。不要将获取租约和绑定别名拆分成相互独立的应用交易。
 
-在密名被绑定后,请从 CLI 检查:
+别名绑定后，通过 CLI 进行验证：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-对于创建新账户,最好使用稳定 `uaid`和必要时初始 `label`构建 `NewAccount` 的安装服务.简单的 `ledger account register --id`命令只会记录规范帐户 ID.
+创建新账户时，优先使用接入服务，由它构建带有稳定 `uaid` 的 `NewAccount`，并在需要时设置初始 `label`。简单的 `account register --id` 命令只注册规范的账户 ID。
 
-## 4. 通过 FHE 私下登记电话和电子邮件. {#_4-register-phone-and-email-privately-with-fhe}
+## 4. 对电话号码与电子邮件地址保密 {#_4-keep-phone-numbers-and-email-addresses-private}
 
-使用电话号码和电子邮件地址作为私人识别器索赔,而不是公开别名.支持 FHE 的流量将原始识别器排除在账户别名,交易元数据和世界状态之外:
+账户别名是公开的名称，不得包含私人电话号码或电子邮件地址。不要将私人联系方式写入交易元数据、日志和世界状态。
 
-1. 运营商注册[RAM-LFE/FHE 电话和电子邮件项目政策](/zh-hans/blockchain/ram-lfe.md)
-2. 运营商注册活跃标识策略,如 `phone#team`和 `email#team`
-3. 钱包将电话或电子邮件正常化.
-4. 钱包将加密值发送到解决器
-5. 解析器返回一个 `IdentifierResolutionReceipt`
-6. 使用者将 `ClaimIdentifier` 附收据提交
-7. 链存储一个不透明的标识符和回执哈希,而不是原始电话或电子邮件值.
+如果必须通过电话号码或电子邮件地址查找用户，使用 [RAM-LFE 标识符认领](/zh-hans/blockchain/ram-lfe.md#claim-an-identifier)。它在账本上只存储一个不透明的标识符，但策略所有者和提供服务的节点可以看到原始值。目前不支持基于加密输入的认领。费用赞助不依赖此步骤。
 
-运营商方策略设置是 SDK 或服务任务.为每个标识符类型构建并提交这些指令对:
+## 5. 检查费用策略 {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+费用属于链状态，而不是节点配置。创世区块会设置一个名为 `root_fees_v1` 的自定义参数：
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| 字段 | 含义 |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | 费用货币。在全局账本上，这是该网络的 XOR |
+| `fee_sink_account_id` | 接收以转移方式（而非销毁方式）处理的费用的账户 |
+| `sponsor_vault_custody_account_id` | 持有所有赞助计划余额的账户 |
+| `successful_claim_fee_exempt_authorities` | 成功领取公开 XOR 时无需支付费用的账户 |
+| `base_fee` | 每笔普通交易的收费 |
+| `per_byte_fee` | 已签名交易每字节的收费 |
+| `per_instruction_fee` | 每条原生指令的收费 |
+| `per_gas_unit_fee` | 每单位实测执行 gas 的收费 |
 
-复制为电子邮件:
+Nexus 创世模板将 `per_instruction_fee` 设为 `0.001`，将 `per_gas_unit_fee` 设为 `0.00005`，并将另外两项费率设为 `0`。治理机制可以更改费率和费用接收账户；更改从下一个区块开始生效。费用货币和赞助保管账户在创世区块之后不能更改。
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+网络费用会被销毁。成功的交易按其完成的工作付费，且绝不会超过其签名的限额。在执行过程中被拒绝的交易也要为其完成的工作付费。在准入阶段被拒绝的交易无需付费。
 
-在安装过程中,钱包或后端应本地正常化:
+## 6. 创建赞助方并注资 {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-在第8步创建赞助商元数据文件后,提交使用者签署的索赔指示,并附上该元数据:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-电流 CLI 不显示这些身份指令的输入命令.使用 SDK 生成序列化`InstructionBox`值,并通过 `ledger transaction stdin`提交它们:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-在安装服务中保留这些防护:
-
-- 账户名字只能被人读取的手柄
-- 原始电话和电子邮件值永远不会出现在号,元数据,日志或交易有效载荷中.
-- 在申请私人标识符之前,该账户有`uaid`
-- 收据结合 `policy_id`, `opaque_id`, `uaid`, `account_id`,并过期
-- 解决方案密钥和隐藏程序承诺由治理控制
-
-## 5. 启用节点上的赞助 {#_5-enable-sponsorship-on-the-node}
-
-费用赞助是节点/运行时政策. 在 Nexus 费用配置中启用:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id`是网络费用资产.对于 SORA Nexus,这是 XOR.使用您的网络所曝光的活跃 XOR 号或规范 XOR 资产定义 ID
-
-`sponsor_max_fee = "0"`意味着没有每笔交易的赞助商上限. 在您知道数据空间交易的正常大小和gas配置后,设置非零限量.
-
-在正常操作程序中重新启动或滚动这个配置.
-
-## 6. 创建和资助赞助者 {#_6-create-and-fund-the-sponsor}
-
-如果需要,生成一个赞助商关键对:
+如有需要，生成赞助方密钥对：
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-将公钥转换为网络帐户格式:
+将公钥转换为你的网络所用的账户格式：
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-通过您的私人登录流程注册赞助商账户:
+通过你的私有接入流程注册赞助方账户：
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-通过 XOR 从财政部,索赔账户或其他资助帐户为赞助商提供资金:
+从国库账户、领取账户或其他有资金的账户向赞助方发送 XOR：
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-对于 Taira 试炼,除了水龙头助手 [获取测试网 XOR 在 Taira](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) 作为 `taira_faucet_claim.py`, 然后通过公共水龙头来资助赞助商,而不是财政转账:
+在 Taira 上演练时，按照[在 Taira 上获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) 中的说明使用公共水龙头。
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### 编写修订版本 {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+将规则和限额保存为 `revision.json`。此修订版本为应用代币的转移和日志消息支付费用，并且仅适用于已登记的用户：
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-查看赞助商的 XOR 余额:
+- 每条规则列出确切的操作。不支持通配符，并且匹配的拒绝规则优先于允许规则。选择器还可以指定已部署的合约及其代码哈希和入口点、确切的 IVM 程序哈希，或多签操作。
+- `per_transaction` 是一笔交易的最高费用。其他限额分别适用于一个区块、整个计划，以及一个用户在长度为 `epoch_length_blocks` 的一个纪元内的费用。四项限额都必须大于零。
+- `reserve_floor` 是费用赞助不得动用的余额。
+- 修订版本不能编辑。如果要更改规则或限额，应暂存修订版本 2。
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### 创建、注资并激活计划 {#create-fund-and-activate-the-program}
+
+赞助方按以下顺序签署这五条指令。CLI 没有专用于这些指令的命令，因此本示例使用 Python SDK：
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. 让用户访问赞助商 {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` 是唯一可以接收资金库提款的账户。它必须已经注册，并且之后不能更改。`activate_at_height` 是该修订版本可以生效的最早区块。只有当计划至少有一个已登记用户或是某个数据空间的默认计划，并且其资金库至少持有 `reserve_floor` 加 `per_transaction` 的金额时，才允许激活。
 
-赞助商必须授予每个用户向其收取费用的权限。该授权可防止用户指定任意赞助商账户。
+赞助方可以委托他人完成这些工作。`CanManageFeeSponsorProgram` 允许另一个账户管理某个赞助方的所有计划。`CanEnrollFeeSponsorProgram` 允许某个账户在一个计划中登记和移除用户。只有赞助方本身可以提款。
 
-运行这个作为赞助商账户,或者作为一个经营帐户允许的运行时政策:
+## 7. 登记用户 {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+将后续的每个用户账户登记到该计划中，例如通过你的接入服务完成：
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-对于登录服务,将此作为一个正常的账户提供步骤,并记录:
+可以在账户存在之前登记其账户 ID。之后，如果有规则允许相应的指令，该账户的第一笔受赞助交易就可以完成账户注册。登记并不授予运行任何指令的权限。
 
-- 用户帐户
-- 赞助商账户
+如果要覆盖交易被路由到你的数据空间的所有用户，将修订版本的资格模式设为 `enrolled_or_route_default`，并让运维人员在数据空间目录中指定该计划：
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+对于接入服务，应记录：
+
+- 用户账户
+- 赞助计划和修订版本
 - 数据空间或应用
-- 批准票或治理决定
+- 审批工单或治理决定
 
-检查用户的授权：
+## 8. 提交受赞助的交易 {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. 附加赞助商的元数据 {#_8-attach-sponsor-metadata}
-
-创建可重复使用的元数据文件:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-使用此元数据提交的任何写操作都会向赞助商收费：
+使用全局费用选项选择计划：
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-对于 SDKs，将相同的交易元数据对象添加到已签名交易中。用户使用自己的密钥签署交易。赞助商不会签署每一笔用户交易，因为此前授予的 `CanUseFeeSponsor` 本身就是授权。
+每次提交都遵循相同的顺序。CLI 和 SDK 辅助工具会为你完成这些步骤：
+
+1. 使用该计划和修订版本构建确切的未签名交易。
+2. 使用用户的密钥对 `POST /v1/fees/quote` 请求签名。节点会返回各项收费、计划的剩余额度，以及每项收费的上限。
+3. 将这些上限写入交易，签名并提交。
+
+报价不会预留资金。节点在准入交易时会再次检查，然后预留已签名的上限金额，直到区块最终确认。
+
+| SDK | 选择赞助方 | 报价并签名 | 读取计划 |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
+
+不要将费用设置放入交易元数据。`fee_sponsor`、`gas_asset_id` 和 `gas_limit` 这些键会被拒绝。
 
 ## 模式 1：用户不支付费用 {#pattern-1-users-pay-no-fees}
 
-在应用程序或运营商收取所有网络费时使用此方法.
+当应用或运营方承担全部网络费用时，使用此模式。
 
-开发者检查列表:
+开发者检查清单：
 
-1. 保持用户的正常交易有效载荷不变.
-2. 添加 `fee_sponsor` 的交易元数据.
-3. 作为用户签署.
-4. 通过私人数据空间路线提交.
+1. 保持用户的普通交易载荷不变。
+2. 选择赞助计划和修订版本作为费用支付方。
+3. 获取报价，然后以用户身份签名。
+4. 通过私有数据空间路由提交。
 
-用户帐户不需要 XOR 的余额.赞助商账户必须保持足够的 XOR 来支付配置的 Nexus 费用.
+用户账户不需要 XOR 余额。计划的资金库必须在 `reserve_floor` 之上保留足够的 XOR，以支付费用。
 
-## 模式2:用户支付本地代币 {#pattern-2-users-pay-a-local-token}
+## 模式 2：用户支付本地代币 {#pattern-2-users-pay-a-local-token}
 
-如果用户不应该持有 XOR,但数据空间仍然需要内部应用程序费用,信用支出或配额代币时使用这个.
+当用户不应持有 XOR，但数据空间仍希望收取内部应用费用、消耗积分或使用配额代币时，使用此模式。
 
-在这种模式下,本地代币是应用程序支付.它不是网络费资产.赞助商仍然支付网络费用在 XOR.
+在此模式中，本地代币是应用层面的付款，而不是网络费用资产。网络费用仍由赞助方以 XOR 支付。
 
-例如,在私人数据空间中使用本地代币:
+例如，在私有数据空间中使用本地代币：
 
 ```text
 usage#billing.team
 ```
 
-在登录,订阅更新或配额分配期间,资助用户使用 `usage#billing.team`.然后将用户交易变为原子:
+在用户接入、订阅续期或分配配额时，向用户发放 `usage#billing.team`。然后将用户交易设为原子交易：
 
-1. 将本地代币从用户转移到赞助商
-2. 执行所要求的应用程序操作
-3. 包含`fee_sponsor`元数据,因此赞助商支付 XOR
+1. 将本地代币从用户转移给赞助方
+2. 执行所请求的应用操作
+3. 选择赞助计划，由赞助方支付 XOR
 
-一个最小的 CLI 冒烟测试仅仅是由 XOR 赞助的本地代币转移:
+最简单的 CLI 冒烟测试就是由赞助方以 XOR 支付费用的本地代币转移：
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-对于实际应用，不要把本地代币付款作为单独的尽力而为交易提交。应构建一笔同时包含付款和业务指令的已签名交易，或者公开一个合约入口点，在执行业务操作之前收取本地代币。
+对于实际应用，不要将本地代币付款作为单独的、尽力而为的交易提交。构建一笔同时包含付款和业务指令的已签名交易，或者公开一个合约入口点，使其先收取本地代币，再应用业务操作。
 
-在您的应用程序或合同中保存转换政策:
+将兑换策略保留在你的应用或合约中：
 
-- 哪个操作成本多少个本地代币单位
-- 如何支持本地代币输入地图 XOR 补充
-- 如果用户余额太低,会发生什么?
-- 当赞助商 XOR 余额太低时会发生什么?
+- 每种操作需要多少单位的本地代币
+- 本地代币的流入如何对应到赞助方的 XOR 充值
+- 用户余额不足时如何处理
+- 计划的资金库或预算耗尽时会发生什么
 
-::: warning
+交易中的每条指令都必须匹配该计划修订版本中的一条允许规则，包括代币转移。
 
-不要使用 `gas_asset_id` 除非您希望赞助商在该gas资产中也收取费用. 在当前的运行时, `fee_sponsor` 也使赞助商为配置管道gas资产借款的付款人.对于本地代币用户费用,通过转让或合同规则,明确收集代币.
+## 调试失败的受赞助交易 {#debug-failed-sponsored-transactions}
 
-:::
+拒绝响应包含一个稳定的代码、重试是否有帮助、账本高度，以及计划和修订版本：
 
-## 检查未成功的赞助交易 {#debug-failed-sponsored-transactions}
-
-常见的拒绝理由通常指向一个缺失的设置步骤:
-
-|错误文本|检查什么?|
+| 代码 | 检查内容 |
 | --- | --- |
-|`fee sponsorship is disabled`| `nexus.fees.sponsorship_enabled` 现在还在 `false` 在节点上. |
-|`fee sponsor is not authorized`|用户没有 `CanUseFeeSponsor`用于此赞助商. |
-|`fee asset ... is missing`|赞助商没有配置的 XOR 费用资产. |
-|`fee balance ... is insufficient`| 补充赞助商的 XOR 保持余额. |
-|`fee exceeds sponsor_max_fee`|增加 `sponsor_max_fee`或减少交易规模/gas. |
-|`invalid nexus fee asset id`|固定 `nexus.fees.fee_asset_id`或 XOR 资产别名.|
+| `program_not_found`、`revision_not_found` | 请求中的计划 ID 或修订版本号。 |
+| `program_not_active`、`revision_not_active` | 计划处于已暂存、已暂停或正在关闭状态，或者当前激活的是另一个修订版本。 |
+| `beneficiary_not_eligible` | 用户未登记，并且该路由没有匹配的默认计划。 |
+| `operation_not_allowed`、`operation_denied` | 某条指令没有匹配的允许规则，或匹配了拒绝规则。 |
+| `fee_asset_not_covered` | 该修订版本没有针对此费用货币的预算。 |
+| `program_transaction_limit_exceeded` | 费用高于 `per_transaction`。 |
+| `program_block_budget_exhausted` | 等待下一个区块。 |
+| `program_epoch_budget_exhausted`、`beneficiary_epoch_budget_exhausted` | 等待下一个纪元，或激活限额更高的修订版本。 |
+| `vault_insufficient` | 为计划注资。余额必须保持在 `reserve_floor` 之上。 |
+| `signed_limit_exceeded` | 重新请求报价并再次签名。 |
+| `invalid_program_configuration` | 该数据空间运行自己的账本根，或计划记录无效。 |
 
-在调试模式2时,检查两个余额:
+排查“模式 2”的故障时，还要检查赞助方用于补充资金库的可用 XOR，以及用户的代币余额：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## 运营赞助商 {#operate-the-sponsor}
+## 管理赞助方 {#operate-the-sponsor}
 
-处理赞助商作为一个财政账户:
+将赞助方视为国库账户：
 
-- 保持测试网,阶段化和主网的分别赞助钥匙
-- 在 sponsor 的 XOR 余额降至 admission floor 之前发出警报
-- 一旦交通特征化,设置非零限 `sponsor_max_fee`
-- 在您的应用程序或网关中赞助的笔记
-- 当用户离开数据空间时,取消 `CanUseFeeSponsor`
-- 调整用户交易哈希,本地代币支付和赞助人 XOR 抵押金
+- 为测试网、预发布环境和主网分别使用独立的赞助方密钥
+- 在资金库余额降至 `reserve_floor` 之前发出告警
+- 根据实测流量设置限额，并将 `per_beneficiary_epoch` 设为较低的值
+- 在应用或网关中对受赞助的写入进行速率限制
+- 用户离开数据空间时取消其登记
+- 核对用户交易哈希值、本地代币付款，以及每个交易结果中的费用回执
 
-取消用户的赞助权:
+使用 `UnenrollFeeSponsorBeneficiary` 停止赞助某个用户。使用 `PauseFeeSponsorProgram` 停止整个计划：
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| 指令 | 效果 |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | 拒绝新的赞助。可以提取资金库中的资金 |
+| `BeginCloseFeeSponsorProgram` | 开始关闭已暂停的计划 |
+| `WithdrawFeeSponsorProgram` | 将已暂停或正在关闭的计划的资金库余额发送到付款账户 |
+| `CloseFeeSponsorProgram` | 永久关闭计划。其名称不能再次使用 |
+
+Python SDK 为每条指令都提供了构建器，例如 `Instruction.pause_fee_sponsor_program`。
 
 ## 相关页面 {#related-pages}
 
-- [连接到 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
-- [通过 CLI](/zh-hans/get-started/operate-iroha-via-cli.md)运行 Iroha 3
+- [连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)
+- [通过 CLI 操作 Iroha 3](/zh-hans/get-started/operate-iroha-via-cli.md)
 - [资产](/zh-hans/blockchain/assets.md)
-- [许可证](/zh-hans/blockchain/permissions.md)
-- [许可证代币](/zh-hans/reference/permissions.md)
+- [权限](/zh-hans/blockchain/permissions.md)
+- [权限令牌](/zh-hans/reference/permissions.md)

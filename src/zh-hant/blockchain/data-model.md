@@ -1,21 +1,21 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 資料模型 {#data-model}
 
-Iroha 在 `World` 中儲存帳本狀態。其首個版本的資料模型使用以下規範身分和實體：
+Iroha 將帳本狀態儲存在 `World` 中。本頁說明帳本持有哪些物件、物件之間如何互相參照，以及易讀的別名與確切識別碼之間的關係。其首個發行版本的資料模型使用下列規範身分與實體：
 
-- 域名具有資料空間資格,例如 `payments.universal`
-- 帳戶是規範的,無域名;帳戶 ID 來自帳戶管理員.
-- 資產定義可以保留域名投影,但它們的標準文字地址是不透明的Base58識別符號
-- 資產是指對特定資產定義的帳戶持有的餘額
-- NFTs 是具有域名資格的 IDs 和後設資料含量的獨有的記錄.
-- RWAs 產生的-ID 分數代表了鏈外資產,目前擁有者,數量,來源,後設資料,儲存,結和生命週期控制.
+- 網域以資料空間限定，例如 `payments.universal`
+- 帳戶是規範的，且不含網域；帳戶 ID 衍生自帳戶控制者
+- 資產定義具有名稱，也可以有所屬網域，但其規範文字位址是不透明的 Base58 識別碼
+- 資產是帳戶針對特定資產定義所持有的餘額，可以適用於整個帳本，也可以依各資料空間分別持有
+- NFT 是具有唯一擁有者的記錄，其 ID 以網域限定，並帶有中繼資料內容
+- RWA 是使用自動產生 ID 的批次，代表鏈外資產，並具有目前擁有者、數量、來源資訊、中繼資料、圈存、凍結與生命週期控制
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -83,9 +89,9 @@ Nft --> Account : owned_by
 Rwa --> Account : owned_by
 ```
 
-## 舉例 {#example}
+## 範例 {#example}
 
-在 Iroha 3 網路中, `wonderland.universal` 是`universal` 資料空間內的域名.本示例中的規範帳戶由其金鑰或政策控制,並編碼為無域名的 I105 帳戶 IDs.可讀標籤如`alice@wonderland.universal`是與 IDs 聯絡的單獨號.預測資產定義仍然可以從 `wonderland.universal` 中的域名和名稱中構建`rose`,而線上上使用的規範資產定義地址是生成的Base58地址.
+在 Iroha 3 網路中，`wonderland.universal` 是 `universal` 資料空間內的一個網域。此範例中的規範帳戶由其金鑰或政策控制，並編碼為不含網域的 I105 帳戶 ID。`alice@wonderland.universal` 之類的易讀標籤，是與這些 ID 繫結的獨立別名。名為 `rose` 的資產定義屬於 `wonderland.universal`。其規範 ID 是一個 Base58 位址，而交易所帶的正是該位址。
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
-## 姓名 {#aliases}
+## 別名 {#aliases}
 
-別名是面向人類的名稱,疊加在規範賬本識別符號上.它們在 API, CLI,錢包和探險器邊界中有用,但規範 IDs 仍然是嚴格賬本領域儲存的穩定識別符號.
+別名是疊加在規範帳本識別碼之上、面向使用者的名稱。別名適合用於 API、CLI、錢包與區塊瀏覽器的邊界，但規範 ID 仍是儲存在嚴格帳本欄位中的穩定識別碼。
 
-|目標|標誌性目標|字面上的號|支援模式|
+| 目標 | 規範目標 | 別名常值 | 背後的模型 |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|使用者帳戶|無域名 `AccountId`編碼為 I105 地址 |`name@domain.dataspace`或 `name@dataspace` |`AccountAlias`;主要別名為 `Account.label`,額外別名是結合性的 |
-|資產定義|規範的 `AssetDefinitionId` Base58 位址 |`name#domain.dataspace`或 `name#dataspace` |`AssetDefinitionAlias` 繫結至資產定義|
-|合同|正文 Bech32m `ContractAddress` |`name::domain.dataspace`或 `name::dataspace` |`ContractAlias` 繫結到部署的合同地址|
-|域名| `DomainId` 在 `domain.dataspace` 形式               |`domain.dataspace`|SNS `domain`名稱空間記錄|
-|資料域名 |從活躍的 Nexus 目錄中的數值 `DataSpaceId` |資料空間別名,例如 `universal`, `paynet`或 `zk` |SNS `dataspace`名區記錄加上活躍的資料空間目錄 |
+| 使用者帳戶 | 不含網域的 `AccountId`，編碼為 I105 位址 | `name@domain.dataspace` 或 `name@dataspace` | `AccountAlias`；主要別名是 `Account.label`，額外別名則為繫結 |
+| 資產定義 | 規範的 `AssetDefinitionId` Base58 位址 | `name#domain.dataspace` 或 `name#dataspace` | 與資產定義繫結的 `AssetDefinitionAlias` |
+| 合約 | 規範的 Bech32m `ContractAddress` | `name::domain.dataspace` 或 `name::dataspace` | 與已部署合約位址繫結的 `ContractAlias` |
+| 網域名稱 | `domain.dataspace` 形式的 `DomainId` | `domain.dataspace` | SNS `domain` 命名空間記錄 |
+| 資料空間名稱 | 作用中 Nexus 目錄中的數字 `DataSpaceId` | 資料空間別名，例如 `universal`、`paynet` 或 `zk` | SNS `dataspace` 命名空間記錄，以及作用中的資料空間目錄 |
 
-帳戶別名是面向使用者的帳戶名稱。帳戶重新設定金鑰後，別名仍然有效，因為它會透過世界狀態索引和帳戶金鑰變更記錄指向作用中的帳戶 ID。使用 `SetPrimaryAccountAlias` 設定帳戶的主要標籤，使用 `SetAccountAliasBinding` 設定其他非主要別名，並使用 `FindAccountByAlias` 或 `FindAliasesByAccountId` 進行讀取。帳戶別名通常需要一項有效的 SNS 帳戶別名租約，該租約透過 `AcquireAccountAliasLease` 取得，並透過 `RenewAccountAliasLease` 續期。
+帳戶別名是面向使用者的帳戶名稱。帳戶更換金鑰後別名仍然有效，因為別名會透過世界狀態索引與帳戶更換金鑰記錄，指向目前有效的帳戶 ID。帳戶別名是向 SNS（SORA 名稱服務）租用的，有一定的期限。下列指令用於管理別名：
 
-資產別名命名的是資產定義，而不是個別帳戶餘額。資產別名和合約別名會將可讀名稱直接繫結至現有規範目標。使用 `SetAssetDefinitionAlias` 設定資產別名；別名的名稱區段必須與資產定義的顯示名稱或投影定義名稱相符。使用 `SetContractAlias` 設定合約別名；別名的資料空間必須與合約位址中編碼的資料空間相符。兩種繫結都可攜帶 `lease_expiry_ms`；到期後，一旦寬限期結束，它們便會停止解析，並從世界狀態索引中清除。
+| 指令 | 用途 |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | 以您同意的價格，在一個步驟中租用別名並將其繫結至帳戶 |
+| `RenewAliasLease` | 在租期結束之前延長租期 |
+| `ConfigureAliasAutoRenew` | 讓帳本自動續租 |
+| `RebindAccountAlias` | 將您持有的別名指向其他帳戶 |
+| `CompareAndSetPrimaryAccountAlias` | 在目前值仍符合預期時，選擇帳戶的主要別名 |
 
-域名沒有單獨的 `DomainAlias`物件.一個域名識別符號已經是一個資料空間合格的名字,如`payments.universal`. SNS 追蹤租所有權在 `domain`名稱空間中的域名和`dataspace`名稱空間中的資料空間別名.保留的 `universal`資料空間別必須保持定義.
+以 `FindAccountByAlias` 或 `FindAliasesByAccountId` 讀取別名。
 
-## 相關檔案 {#related-docs}
+資產別名所命名的是資產定義，而不是個別帳戶的餘額。資產別名與合約別名是從易讀名稱到現有規範目標的直接繫結。資產別名以 `SetAssetDefinitionAlias` 設定；別名的名稱區段必須與資產定義的 `name` 相符。合約別名以 `SetContractAlias` 設定；別名的資料空間必須與合約位址中編碼的資料空間相符。兩種繫結都可以帶有 `lease_expiry_ms`；到期後，待 369 小時的寬限期結束，它們就會停止解析，並從世界狀態索引中清除。
 
-|主題|我們要去哪裡?|
+網域沒有另外的 `DomainAlias` 物件。網域識別碼本身就是以資料空間限定的名稱，例如 `payments.universal`。SNS 在 `domain` 命名空間中追蹤網域名稱的租約擁有權，並在 `dataspace` 命名空間中追蹤資料空間別名的租約擁有權。保留的 `universal` 資料空間別名必須始終保持定義。
+
+## 相關文件 {#related-docs}
+
+| 主題 | 參閱頁面 |
 | -------------------------------------- | ------------------------------------------- |
-|域名| [域名](/zh-hant/blockchain/domains.md)|
-|帳戶| [帳戶](/zh-hant/blockchain/accounts.md)|
-|資產| [資產](/zh-hant/blockchain/assets.md)|
-|NFTs| [NFTs](/zh-hant/blockchain/nfts.md) |
-|現實世界資產| [現實世界資產](/zh-hant/blockchain/rwas.md)|
-|超級資料| [資料表](/zh-hant/blockchain/metadata.md)|
-|登記和轉移指令| [指示](/zh-hant/blockchain/instructions.md) |
-|執行階段許可權| [許可證](/zh-hant/blockchain/permissions.md)|
-|命名規則| [命名規則](/zh-hant/reference/naming.md) |
+| 網域 | [網域](/zh-hant/blockchain/domains.md) |
+| 帳戶 | [帳戶](/zh-hant/blockchain/accounts.md) |
+| 資產 | [資產](/zh-hant/blockchain/assets.md) |
+|NFT| [NFT](/zh-hant/blockchain/nfts.md) |
+| 現實世界資產 | [現實世界資產](/zh-hant/blockchain/rwas.md) |
+| 中繼資料 | [中繼資料](/zh-hant/blockchain/metadata.md) |
+| 註冊與移轉指令 | [指令](/zh-hant/blockchain/instructions.md) |
+| 執行階段權限 | [權限](/zh-hant/blockchain/permissions.md) |
+| 命名規則 | [命名慣例](/zh-hant/reference/naming.md) |

@@ -1,124 +1,141 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Триггеры {#triggers}
 
 ## Результат {#outcome}
 
-Зарегистрируйте конечный вспомогательный триггер вызова на Taira, выполните его один раз, дождитесь применённой окончательности и подтвердите его успешное завершение из истории финализированных блоков.
+Сохраните небольшую программу в реестре и запустите её позже. Вы зарегистрируете триггер, который может сработать три раза, выполните его один раз, дождётесь окончательности Applied и подтвердите его успешное завершение по истории зафиксированных блоков.
 
 ## Предварительные требования {#prerequisites}
 
-- Финансируемый криптографический подписант, `taira.client.toml`, `taira.tx-metadata.json` и `TAIRA_ACCOUNT_ID` из [Подключиться к Taira](./connect-to-taira.md).
-- Taira разрешение на регистрацию триггера для `TAIRA_ACCOUNT_ID` и выполнение возникшего триггера. Соответствующие токены — `CanRegisterTrigger`, ограниченный `authority`, и `CanExecuteTrigger`, ограниченный `trigger`.
-- Если эти гранты недоступны, используйте сгенерированную локальную сеть и её клиент-администратора. Главный субъект авторизации триггера также нуждается во всех разрешениях, требуемых инструкциями, которые будет выполнять триггер.
+- Сгенерированная локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) с файлом `./localnet/client.toml` и текущий `iroha` CLI.
+- Ключ оператора сети — для истории завершений. В сгенерированной сети он хранится в `./localnet/runtime/operator-signer.key`.
+
+Аккаунт может регистрировать, запускать и удалять собственные триггеры без специального разрешения. Чтобы выполнить рецепт в Taira, используйте `taira.client.toml` и прочитайте завершение так, как описано на шаге 3.
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## Шаги {#steps}
 
-### 1. Зарегистрируйте триггер с поддержкой инструкции {#_1-register-an-instruction-backed-trigger}
+### 1. Зарегистрируйте триггер на основе инструкций {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` принимает массив инструкций JSON. Инструкция `Log` сохраняет фокус этого примера на авторизации триггера, а не на разрешениях второго объекта распределенного реестра блокчейна.
+У триггера есть действие, фильтр, который определяет, когда он срабатывает, число повторений и полномочный аккаунт. `--emit-instructions` выводит инструкции команды вместо их отправки, поэтому действием может быть любая команда записи CLI. Чтобы пример оставался небольшим, здесь используется сообщение в журнал:
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Триггер может выполняться не более трех раз. Авторизующий субъект, указанный при его объявлении, а не клиент, который случайно его запускает, выполняет авторизацию инструкций внутри действия.
+`--filter execute` создаёт триггер, который срабатывает, только когда его кто-то вызывает. Другие фильтры — `time` для времени начала и необязательного периода и `data` для событий реестра, например изменения аккаунта или актива.
 
-### 2. Проверьте декларацию перед выполнением {#_2-inspect-the-declaration-before-execution}
+Инструкции внутри действия выполняются с правами полномочного аккаунта триггера. Это подписант, если не передать `--authority`.
+
+### 2. Изучите объявление перед выполнением {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Подтвердите основной принцип авторизации I105, фильтр выполнения, оставшиеся повторения и единственную инструкцию `Log` перед тем, как потратить еще один сбор.
+Прежде чем платить ещё одну комиссию, проверьте полномочный аккаунт, фильтр execute, оставшееся число повторений и единственную инструкцию записи в журнал.
 
-### 3. Выполните и дождитесь обеих слоев {#_3-execute-and-wait-for-both-layers}
+### 3. Выполните триггер и дождитесь обоих результатов {#_3-execute-and-wait-for-both-layers}
 
-Исполнительная транзакция и триггерное действие имеют различные доказательства. `--wait` ожидает окончательности применённой транзакции; `--trace` также сообщает диагностику завершения выполнения программного обеспечения.
+У транзакции и действия триггера отдельные результаты. `--wait` ждёт, пока транзакция не получит статус Applied. `--trace` также читает завершение триггера из истории блоков, для чего нужен ключ оператора:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust клиенты создают одни и те же два типа инструкций. Здесь `authority` является `AccountId`, а `client` подписывает как этот аккаунт:
+В сети, где вы не являетесь оператором, не указывайте ключ и `--trace`. Прежде чем выполнять триггер, запустите эту команду во втором терминале:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Клиенты Rust создают те же две типизированные инструкции. Здесь `client` — это `iroha::blocking::Client`, который подписывает от имени `AccountId` из переменной `authority`:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## Проверить {#verify}
+## Проверка {#verify}
 
-Просканируйте историю завершенных блоков на предмет завершения и проверьте уменьшенное количество повторений:
+Прочитайте завершение из истории зафиксированных блоков и проверьте уменьшенное число повторений:
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-По крайней мере одно выполнение должно быть успешным. Триггер должен оставаться активным при двух оставшихся выполнениях. Успешная отправка без успешного выполнения триггера не является достаточной проверкой.
+Хотя бы одно завершение должно сообщить об успехе. Триггер должен остаться активным с двумя оставшимися выполнениями. Успешной отправки без успешного завершения триггера для проверки недостаточно.
+
+По окончании работы удалите триггер:
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## Устранение неполадок {#troubleshooting}
 
-- Регистрация отклонена, так как не разрешена, что означает, что криптографический подписант не имеет `CanRegisterTrigger` для заявленного полномочного субъекта. Выполнение требует отдельного токена `CanExecuteTrigger`.
-- Транзакция может достичь состояния «Применено», в то время как действие триггера сообщает об ошибке. Прочитайте результат завершения и ошибку; затем проверьте разрешения субъекта авторизации триггера для каждой встроенной инструкции.
-- `trigger not found` может означать, что транзакция регистрации была отклонена или для выполнения использовалась другая конфигурация Torii/цепочки.
-- Когда количество повторений достигает нуля, выдача дополнительных повторений является другой привилегированной записью. Не изменяйте этот рецепт на бесконечный триггер без уведомления.
-- Для очистки `ledger trigger unregister --id "$TRIGGER_ID"` требует `CanUnregisterTrigger` для этого триггера плюс явный выбор платы.
+- `Can't register trigger owned by another account` означает, что в `--authority` указан не аккаунт подписанта. Для этого нужно разрешение `CanRegisterTrigger` на указанный аккаунт. Другому аккаунту нужны `CanExecuteTrigger`, чтобы запустить ваш триггер, и `CanUnregisterTrigger`, чтобы его удалить.
+- Транзакция может получить статус Applied, даже если действие триггера сообщает об ошибке. Прочитайте результат завершения и ошибку, затем проверьте разрешения полномочного аккаунта триггера для каждой вложенной инструкции.
+- Если триггер не найден, значит, регистрация была отклонена или вы используете другую сеть.
+- Ошибка, связанная с правами оператора, означает, что файл ключа отсутствует, путь к нему не абсолютный или узел не принимает этот ключ.
+- Когда число повторений достигает нуля, сеть удаляет триггер. Добавьте повторения до этого командой `trigger mint --id "$TRIGGER_ID" --repetitions 3` или зарегистрируйте триггер заново.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Путём технического вызова триггерить интеграционные тесты на закреплённой версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Тесты интеграции событий и триггеров на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)
-- [Запустить выполнение инструкции на закрепленной ревизии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [Интеграционные тесты триггеров, срабатывающих по вызову, на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [Интеграционные тесты событий и триггеров на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [Исполнение инструкций триггера на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [Триггеры](/ru/blockchain/triggers.md)
 - [Примеры триггеров](/ru/blockchain/trigger-examples.md)
 - [События](./stream-events.md)

@@ -1,34 +1,34 @@
 ---
 translation_locale: my
 translation_source: /cookbook/metadata.md
-translation_source_hash: bb486994faabb29fb48609a886862e44e565148be4800ec1244218ef37e2e54b
+translation_source_hash: 165297d757dcd97a31288667413e8c033281d7e13f4396fe37f67153ad501280
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# မီတာဒေတာ {#metadata}
+# မက်တာဒေတာ {#metadata}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Taira တွင် metadata ကိုဖတ်ရှု၊ ငွေကြေးပေးချေမှု Transaction တစ်ခုဖြင့် အကောင့်တစ်ခု၏ metadata တန်ဖိုးကိုသတ်မှတ်ပြီး စစ်ဆေးပြီး တန်ဖိုးကို ထပ်မံဖယ်ရှားပါ။ သင်သည် blockchain ledger object metadata များကို transaction fee metadata တို့မှ သီးခြားထားလိမ့်မည်။
+Taira တွင် မက်တာဒေတာကို ဖတ်ပါ။ ဝန်ဆောင်ခပေးသူကို အတိအလင်း သတ်မှတ်ထားသည့် ထရန်ဇက်ရှင်ဖြင့် အကောင့်မက်တာဒေတာ တန်ဖိုးတစ်ခုကို သတ်မှတ်၍ စစ်ဆေးပြီး ထိုတန်ဖိုးကို ပြန်ဖယ်ရှားပါ။ မက်တာဒေတာသည် အကောင့်၊ ဒိုမိန်း၊ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်၊ NFT သို့မဟုတ် ထရစ်ဂါတွင် သိမ်းထားသော ကီးနှင့် JSON တန်ဖိုးအတွဲများ၏ အစုငယ်ဖြစ်သည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 သို့မဟုတ်နောက်ဆုံး၊ current `iroha` CLI။
-- ငွေကြေးထောက်ပံ့မှု `taira.client.toml` နှင့် `taira.tx-metadata.json` မှ [ချိတ်ဆက် Taira](./connect-to-taira.md).
-- target account ရဲ့ metadata တွေထက် authorization principal ကို ပစ်မှတ်ထားတာပါ။ ဥပမာက configured authorization principle ကိုပဲ ပစ်မှတ် ထားတယ်။ အခြားအကောင့်တစ်ခုမှာ တိကျတဲ့ ခွင့်ပြုချက် လိုအပ်ပါတယ်။
+- `curl`၊ `jq`၊ Python 3.11 သို့မဟုတ် နောက်ပိုင်းဗားရှင်းနှင့် လက်ရှိ `iroha` CLI။
+- [Taira သို့ ချိတ်ဆက်ခြင်း](./connect-to-taira.md) မှ ငွေဖြည့်ထားသည့် အကောင့်အတွက် `taira.client.toml` ဖိုင်။
+- ပစ်မှတ်အကောင့်၏ မက်တာဒေတာကို စီမံခွင့်။ နမူနာတွင် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်အဖြစ် ပြင်ဆင်သတ်မှတ်ထားသည့် အကောင့်ကိုယ်တိုင်ကို ပစ်မှတ်ထားသည်။ အခြားအကောင့်အတွက် သက်ဆိုင်ရာ ခွင့်ပြုချက်အတိအကျ လိုသည်။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) လျှို့ဝှက်လက်မှတ်မတပ်ဘဲ metadata ကိုဖတ်ပါ။ {#_1-read-metadata-without-a-signer}
+### 1. လက်မှတ်ထိုးသူမလိုဘဲ မက်တာဒေတာ ဖတ်ခြင်း {#_1-read-metadata-without-a-signer}
 
-metadata သည် `Name` မှ JSON အထိ စစ်ဆေးထားသော မြေပုံတစ်ခုဖြစ်သည်။ အလွတ်မြေပုံများနှင့် empty filtered output များသည် valid ရလဒ်များဖြစ်ပါသည်။
+မက်တာဒေတာသည် စစ်ဆေးထားသည့် `Name` တစ်ခုစီနှင့် JSON တန်ဖိုးကို တွဲဖက်ပေးသည့် ဇယားဖြစ်သည်။ အတွဲမပါသည့် ဇယားနှင့် စစ်ထုတ်ပြီးနောက် ဘာမျှမကျန်သည့် ရလဒ်တို့လည်း မှန်ကန်သည့် ရလဒ်များ ဖြစ်သည်။
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=100' \
-  | jq '.items[] \
-    | select((.metadata // {} | length) > 0) \
+  | jq '.items[]
+    | select((.metadata // {} | length) > 0)
     | {id, name, metadata}'
 
 curl -fsS -H 'Accept: application/json' \
@@ -36,55 +36,48 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-အသေးစား သရုပ်ဖော်ရေး (သို့) ညွှန်းကိန်းတင်တဲ့ ကွင်းများအတွက် metadata ကိုအသုံးပြုပါ။ ကြီးမားသော အသုံးဝင်မှုများကို blockchain ledger အပြင်မှာထည့်ပြီး URI သို့မဟုတ် SoraFS ရည်ညွှန်းချက်အဖြစ် cryptographic digest value ကို သိမ်းဆည်းပါ။
+ဖော်ပြချက် သို့မဟုတ် အညွှန်းအတွက် သုံးသည့် အကွက်ငယ်များတွင် မက်တာဒေတာကို သုံးပါ။ ကြီးမားသည့် ပေးပို့ဒေတာကို လယ်ဂျာပြင်ပတွင် ထားပြီး ၎င်းအစား ဟက်ရှ်အနှစ်ချုပ်၊ URI သို့မဟုတ် SoraFS ရည်ညွှန်းချက်ကို သိမ်းပါ။
 
-### (၂) ရည်မှန်းချက်စာရင်းကို ထုတ်ယူပါ။ {#_2-derive-the-target-account}
+### 2. ရည်ရွယ်ထားသည့် အကောင့် ID ကို တွက်ယူခြင်း {#_2-derive-the-target-account}
 
-Taira config ထဲက public key ကိုသာဖတ်ပြီး single protocol standard domainless I105 form သို့ပြောင်းပါ။
+Taira ပြင်ဆင်သတ်မှတ်ချက်မှ အများသုံးကီးကိုသာ ဖတ်ပြီး ဒိုမိန်းမပါသည့် စံ I105 ပုံစံသို့ ပြောင်းပါ။
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### (၃) JSON တန်ဖိုးကို သတ်မှတ်ပါ။ {#_3-set-one-json-value}
+### 3. JSON တန်ဖိုးတစ်ခု သတ်မှတ်ခြင်း {#_3-set-one-json-value}
 
-JSON ကို Standard input ကနေ ဖတ်ပြီး Account ရဲ့ `cookbook_profile` တန်ဖိုး ဖြစ်လာပါတယ်။ ဒီအစား `--metadata ./taira.tx-metadata.json` ဟာ ငွေကြေးဒေတာ ကွန်တိန်နာကို အခွန်နယ်ပယ်တွေကို ချိတ်ဆက်ပေးတယ်။ မြေပုံနှစ်ခုမှာ မတူညီတဲ့ ရည်မှန်းချက်တွေနဲ့ ရည်ရွယ်ချက်တွေ ရှိပါတယ်။
+စံအဝင်မှ ဖတ်ယူသည့် JSON သည် အကောင့်၏ `cookbook_profile` တန်ဖိုး ဖြစ်လာသည်။ ကီးများကို အစဉ်လိုက်စီထားပြီး နေရာလွတ်မပါဘဲ အဆုံးတွင် စာကြောင်းမဆင်းထားသော [စံအဖြစ် သတ်မှတ်ထားသော JSON](/my/blockchain/metadata.md#json-input-for-the-cli) ဖြစ်ရမည်။ ကွန်မန်းအားလုံးနှင့် သုံးနိုင်သည့် `--metadata <PATH>` ရွေးချယ်စရာမှာ ကွဲပြားသည်။ ၎င်းက ကီးနှင့်တန်ဖိုးအတွဲအစုကို အကောင့်တွင် မတွဲဘဲ ထရန်ဇက်ရှင်ကိုယ်တိုင်တွင် ပူးတွဲပေးသည်။
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
       --fee-payer authority \
-      --metadata ./taira.tx-metadata.json \
-      ledger account meta set \
+      account meta set \
       --id "$TAIRA_ACCOUNT_ID" \
       --key cookbook_profile
 ```
 
-CLI သည် အခွန်ကို အဆိုပြုခြင်း၊ လက်မှတ်ထိုးခြင်း၊ တင်ပြခြင်းနှင့် ကြိုတင်စောင့်ဆိုင်းခြင်းများကို အလိုအလျောက် ထည့်သွင်းသည်။ နောက်လုပ်ဆောင်ချက်သည် ဤတန်ဖိုးအပေါ် မူတည်သည့်အခါ `--no-wait` ကို မထည့်ပါ။
+မူလသတ်မှတ်ချက်အရ CLI က ဝန်ဆောင်ခ ခန့်မှန်းချက်ရယူပြီး လက်မှတ်ထိုးကာ တင်သွင်း၍ ရလဒ်ကို စောင့်သည်။ နောက်လုပ်ဆောင်ချက်က ဤတန်ဖိုးကို မှီခိုလျှင် `--no-wait` ကို မထည့်ပါနှင့်။
 
-::: warning ခွင့်ပြုချက် ကန့်သတ်ချက်
+::: warning ခွင့်ပြုချက် အကျုံးဝင်သည့် နယ်ပယ်
 
-Active validator သည် object တစ်ခုစီကို မည်သူကပြောင်းလဲနိုင်သည်ကို ဆုံးဖြတ်သည်။ အခြားအကောင့်တစ်ခုကို update လုပ်ရန်အတွက် `CanModifyAccountMetadata` လိုအပ်သည်၊ ဒိုမိုင်းများ၊ အရင်းအမြစ် အဓိပ္ပါယ်ဖွင့်ဆိုချက်များ၊ NFTs နှင့် trigger များမှာ ရည်မှန်းချက်ဆိုင်ရာ metadata ခွင့်ပြုချက်များရှိပါသည်။ Taira က လိုအပ်တဲ့ ခွင့်ပြုချက် အရင်းအမြစ်ကို မပေးခဲ့ပါက `./localnet/client.toml` နဲ့အတူ တစ်မျိုးတည်းသော အကောင့်အမိန့်တွေကို run လုပ်ပြီး generated localnet ခွင့်ပြုမှု အရင်းအမြစ်ကို single protocol-standard I105 ID ကို အစားထိုးပြီး Taira fee metadata file ကို ချန်ထားပါ။ ဒေသခံ အခွန်ပေးသူ ရွေးချယ်မှုကို ရှင်းလင်းစွာ ထိန်းထားပါ။
+အော့ဘ်ဂျက်တစ်ခုစီကို မည်သူက ပြင်ဆင်ခွင့်ရှိသည်ကို ကွန်ရက်၏ ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က ဆုံးဖြတ်သည်။ အခြားအကောင့်တစ်ခုကို ပြင်ဆင်ရန် ပုံမှန်အားဖြင့် `CanModifyAccountMetadata` လိုအပ်သည်။ ဒိုမိန်းများ၊ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များ၊ NFT နှင့် ထရစ်ဂါများအတွက်မူ မက်တာဒေတာ ပြင်ဆင်မည့် အော့ဘ်ဂျက်အလိုက် သီးခြားခွင့်ပြုချက်များ ရှိသည်။ မိမိစက်တွင် ကြိုတင်လေ့ကျင့်ရန် `./localnet/client.toml` နှင့် ထိုအကောင့်၏ စံအဖြစ် သတ်မှတ်ထားသော I105 ID ကို သုံးပြီး ထိုကွန်မန်းများကိုပင် လုပ်ဆောင်ပါ။
 
 :::
 
-### (၄) သော့ကို ဖယ်ရှားပါ။ {#_4-remove-the-key}
+### 4. ကီးကို ဖယ်ရှားခြင်း {#_4-remove-the-key}
 
-နောက်ဆုံးသတ်မှတ်ထားတဲ့ တန်ဖိုးကို အရင်ဖတ်ပြီး နောက်မှာ သီးခြား ဖယ်ရှားမှု ငွေပေးချေမှုကို ပေးသွင်းပါ။
+အပြီးသတ်အတည်ပြုပြီးသည့် တန်ဖိုးကို ဦးစွာဖတ်ပါ။ ထို့နောက် ထိုတန်ဖိုးကို ဖယ်ရှားရန် သီးခြားထရန်ဇက်ရှင်တစ်ခု တင်သွင်းပါ။
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account meta get \
+iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile \
   | tee cookbook-profile.json
@@ -94,23 +87,22 @@ jq -e '.version == 1' cookbook-profile.json
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger account meta remove \
+  account meta remove \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile
 ```
 
-Python လျှောက်လွှာများအတွက် ကိုက်ညီသော ရိုက်နှိပ်ထားသည့် ဆောက်လုပ်သူများသည် `Instruction.set_account_key_value` နှင့် `Instruction.remove_account_key_value` ဖြစ်ပြီး ၎င်းတို့အား ငွေပေးချေမှု မီတာဒေတာနှင့်အတူ တင်ပြ၍ [Python သင်ခန်းစာ](/my/guide/tutorials/python.md#shared-setup) မှ စောင့်ဆိုင်းရေး အကူအညီ ပေးပို့ပါ။
+Python အက်ပ်များအတွက် သက်ဆိုင်ရာ ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် တည်ဆောက်ရေးလုပ်ဆောင်ချက်များမှာ `Instruction.set_account_key_value` နှင့် `Instruction.remove_account_key_value` တို့ဖြစ်သည်။ [Python အဆင့်ဆင့် လေ့ကျင့်ခန်း](/my/guide/tutorials/python.md#shared-setup) မှ ရလဒ်ကို စောင့်ပေးသည့် အကူလုပ်ဆောင်ချက်ဖြင့် တင်သွင်းပါ။
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-သတ်မှတ်ထားတဲ့ ငွေပေးချေမှုအပြီးမှာ `meta get` က `version: 1` နဲ့ အရာဝတ္ထုကို ပြန်ပို့ရပါမယ်။ ဖယ်ရှားပြီးနောက် တိုက်ရိုက်ရှာဖွေမှုက တန်ဖိုးတစ်ခုကို ပြန်မပို့ရတော့ပါဘူး။
+တန်ဖိုးသတ်မှတ်သည့် ထရန်ဇက်ရှင်ပြီးလျှင် `meta get` က `version: 1` ပါသည့် အော့ဘ်ဂျက်ကို ပြန်ပေးရမည်။ ဖယ်ရှားပြီးလျှင် တိုက်ရိုက်ရှာဖွေရာတွင် တန်ဖိုးတစ်ခုမျှ ပြန်မပေးရတော့ပါ:
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account get \
+iroha --config ./taira.client.toml --machine account get \
   --id "$TAIRA_ACCOUNT_ID" > /dev/null
 
-if iroha --config ./taira.client.toml --machine ledger account meta get \
+if iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile; then
   printf '%s\n' 'metadata key still exists' >&2
@@ -120,22 +112,22 @@ else
 fi
 ```
 
-သီးခြားစာရင်းဖတ်ခြင်းက ပျောက်နေတဲ့ metadata key ကိုကွန်ရက် (သို့) account ပျက်ကွက်မှုမှ ခြားနားစေပါတယ်။ ထုတ်လုပ်ရေးကုဒ်ကလည်း JSON တန်ဖိုးတစ်ခုလုံးကို သတ်မှတ်ပြီးနောက် စစ်ဆေးသင့်တယ်။
+အကောင့်ကို သီးခြားဖတ်ခြင်းဖြင့် မက်တာဒေတာကီး မရှိခြင်းနှင့် ကွန်ရက် သို့မဟုတ် အကောင့် ချို့ယွင်းခြင်းတို့ကို ခွဲခြားနိုင်သည်။ လက်တွေ့သုံးကုဒ်တွင် တန်ဖိုးသတ်မှတ်ပြီးနောက် JSON တန်ဖိုးအပြည့်အစုံကိုလည်း စစ်ဆေးသင့်သည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- Standard input မှာ valid JSON value တစ်ခု ပါဝင်ဖို့လိုပါတယ်။ string တွေမှာ JSON ကိုးကားချက်တွေလိုအပ်ပြီး အရာဝတ္ထုတွေနဲ့ arrays တွေဟာ ကောင်းမွန်စွာဖွဲ့စည်းထားဖို့လိုတယ်။
-- metadata key များသည် `Name` တန်ဖိုးများဖြစ်ပြီး parsing လုပ်ပြီးနောက် case-sensitive ဖြစ်ပါသည်။ schema အပြောင်းအလဲတိုင်းအတွက် versioned keys ကိုဖန်တီးခြင်းအစား တည်ငြိမ်သော key ဝေါဟာရကို ထိန်းသိမ်းပါ။
-- `--metadata` သည် transaction metadata ဖြစ်သည်။ ၎င်းသည် blockchain ledger object metadata ကိုမသတ်မှတ်ပါ။ နောက်တစ်ခုအတွက် entity ၏ `meta set` subcommand ကိုအသုံးပြုပါ။
-- အောင်မြင်စွာတင်သွင်းပြီးနောက် စာဖတ်မှုဟောင်းတစ်ခုက ပျံ့နှံ့ခြင်း နှောင့်နှေးစေနိုင်ပါတယ်။ Applied finality ကိုစောင့်ပြီး ပြန်လည်တင်မပေးခင် မေးခွန်းကို ထပ်မံစမ်းသပ်ပါ။
-- ခွင့်ပြုချက် ပယ်ချခြင်းသည် ရည်မှန်းထားသော အရာဝတ္ထုနှင့် ခွင့်ပြုမှု အဓိက နယ်နိမိတ်ကို ဖော်ထုတ်သည်။ ဒေသတွင်းတွင် ထပ်မံသင်ခန်းစာလုပ်ပါ (သို့) တိကျသောအမှတ်တံဆိပ်တောင်းဆိုပါ; ဝင်ရောက်ထိန်းချုပ်ခြင်းကိုရှောင်ရှားရန် ပုဂ္ဂလိကလျှောက်လွှာဒေတာများကို အများပြည်သူ metadata ကွင်းထဲကို မပြောင်းပါနဲ့။
-- ပုဂ္ဂလိက သော့တွေ၊ ကြမ်းတမ်းတဲ့ ကိုယ်ရေးကိုယ်တာ အထောက်အထားတွေ၊ ဝင်ရောက်မှု အမှတ်တံဆိပ်တွေ (သို့) စာရွက်စာတမ်းကြီးတွေကို metadata ထဲမှာ ဘယ်တော့မှ သိမ်းမထားပါနဲ့။
+- စံအဝင်တွင် မှန်ကန်သည့် JSON တန်ဖိုးတစ်ခု ပါရမည်။ စာသားတွဲများကို JSON မျက်တောင်အဖွင့်အပိတ်အတွင်း ထည့်ရမည်။ အော့ဘ်ဂျက်များနှင့် အာရေးများမှာ ပုံစံမှန်ရမည်။
+- မက်တာဒေတာကီးများသည် `Name` တန်ဖိုးများဖြစ်ပြီး ဖတ်ခွဲပြီးနောက် စာလုံးအကြီးအသေး ခွဲခြားသည်။ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက် ပြောင်းတိုင်း ဗားရှင်းပါသော ကီးအသစ်များ မဖန်တီးဘဲ ကီးအမည်များကို တစ်သမတ်တည်း သုံးပါ။
+- `--metadata` သည် ထရန်ဇက်ရှင် မက်တာဒေတာဖြစ်ပြီး လယ်ဂျာရှိ အော့ဘ်ဂျက်၏ မက်တာဒေတာကို သတ်မှတ်မပေးပါ။ အော့ဘ်ဂျက်၏ မက်တာဒေတာ သတ်မှတ်ရန် ထိုအော့ဘ်ဂျက်အတွက် `meta set` ကွန်မန်းခွဲကို သုံးပါ။
+- ရေးသွင်းပြီးပြီးချင်း တန်ဖိုးအဟောင်းရလျှင် တစ်ဘလောက်နောက်ကျနေသည့် နုဒ်သို့ ဖတ်ရန်တောင်းဆိုချက် ရောက်သွားခြင်း ဖြစ်နိုင်သည်။ ပြန်မတင်သွင်းမီ ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို ထပ်မံကြိုးစားပါ။
+- ခွင့်ပြုချက်ကြောင့် ငြင်းပယ်ခံရလျှင် ပစ်မှတ်အော့ဘ်ဂျက်နှင့် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်၏ လုပ်ပိုင်ခွင့်နယ်ပယ်ကို သိနိုင်သည်။ စက်တွင်း၌ ကြိုတင်လေ့ကျင့်ပါ သို့မဟုတ် လိုအပ်သည့် တိုကင်အတိအကျကို တောင်းပါ။ ဝင်ရောက်ခွင့် ထိန်းချုပ်မှုကို ရှောင်ရန် အက်ပ်၏ သီးသန့်ဒေတာကို အများမြင် မက်တာဒေတာအကွက်သို့ မရွှေ့ပါနှင့်။
+- လျှို့ဝှက်ကီးများ၊ မပြုပြင်ရသေးသည့် ကိုယ်ရေးအမှတ်အသားများ၊ ဝင်ရောက်ခွင့်တိုကင်များ သို့မဟုတ် စာတမ်းကြီးများကို မက်တာဒေတာတွင် လုံးဝမသိမ်းပါနှင့်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [ပိတ်ထားသော source code revision တွင် metadata query ပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/queries/metadata.rs)
-- [Python SDK ရင်းမြစ်ကုဒ် ပြင်ဆင်မှုအတွက် ငွေကြေးပံ့ပိုးရေးလုပ်ငန်းရှင်များ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/README.md)
-- [မီတာဒေတာ](/my/blockchain/metadata.md)
-- [Metadata နှင့် blockchain ledger ကို သိုလှောင်ရန် ရွေးချယ်မှုများ](/my/guide/configure/metadata-and-store-assets.md)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ မက်တာဒေတာဖတ်ရန် တောင်းဆိုချက်အတွက် ထည့်သွင်းချိတ်ဆက်မှု စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/queries/metadata.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Python SDK ထရန်ဇက်ရှင် တည်ဆောက်ပေးသည့် ကိရိယာများ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/README.md)
+- [မက်တာဒေတာ](/my/blockchain/metadata.md)
+- [မက်တာဒေတာနှင့် လယ်ဂျာ သိုလှောင်မှု ရွေးချယ်စရာများ](/my/guide/configure/metadata-and-store-assets.md)
 - [ညွှန်ကြားချက် ကိုးကားချက်](/my/reference/instructions.md)
-- [ခွင့်ပြုချက် လက်မှတ်များ](/my/reference/permissions.md)
+- [ခွင့်ပြုချက်တိုကင်များ](/my/reference/permissions.md)

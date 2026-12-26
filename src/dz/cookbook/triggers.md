@@ -1,123 +1,141 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# ཐིག་ཁྲམ་ཚུ་ {#triggers}
 
-## གྲུབ་འབྲས་ {#outcome}
+# སྐུལ་རྟེན་ཚུ {#triggers}
 
-Taira ལུ་ མཐའ་མཇུག་གི་ བརྒྱུད་འཕྲིན་ཨེབ་གཏང་འབད། འདི་ཚར་གཅིག་ལག་ལེན་བསྟར་སྤྱོད་འབད་ དེ་ལས་ ལག་ལེན་འཐབ་ཡོདཔ མཐའ་བཅད གི་དོན་ལུ་སྒུག་སྟེ་སྡོད་ དེ་ལས་ གཏན་འཁེལ་འབད་ཡོད སྡེབ་ཚན ལོ་རྒྱུས ལས་ གྲུབ་འབྲས་ཐོན་པའི་གྲུབ་འབྲས་ཚུ་ངོས་འཛིན་འབད་འོང་།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+རྩིས་དེབ་ནང་ལས་རིམ་ཆུང་ཀུ་ཅིག་གསོག་འཇོག་འབད་དེ་ ཤུལ་ལས་གཡོག་བཀོལ། ཁྱོད་ཀྱིས་ཐེངས་གསུམ་གཡོག་བཀོལ་བཏུབ་པའི་སྐུལ་རྟེན་ཅིག་ཐོ་བཀོད་འབད་དེ་ ཐེངས་གཅིག་ལག་བསྟར་འབད་ཞིནམ་ལས་ Applied གི་མཐའ་བཅད་ཚུན་བསྒུག་ནི་ཨིན། དེ་ལས་ གཏན་འཁེལ་བཟོ་ཡོད་པའི་སྡེབ་ཚན་གྱི་ལོ་རྒྱུས་ལས་ སྐུལ་རྟེན་མཐར་འཁྱོལ་ཏེ་མཇུག་བསྡུས་ཡོདཔ་ངེས་གཏན་བཟོ་ནི་ཨིན།
 
-- དངུལ་རྐྱང་གི་རྒྱབ་སྐྱོར་བྱིན་མི་ `taira.client.toml`, `taira.tx-metadata.json`,དང་ `TAIRA_ACCOUNT_ID` ལས་ [ འབྲེལ་མཐུད་འབད་ནིའི་དོན་ལས་Taira ](./connect-to-taira.md).
-- Taira གིས་ `TAIRA_ACCOUNT_ID` གི་དོན་ལུ་ ཐོ་བཀོད་འབད་ནི་དང་ འདི་ནང་ལས་ཐོན་མི་ ཐོ་བཀོད་ཀྱི་ལག་ལེན་དེ་ ལག་ལེན་འཐབ་ནི་གི་དོན་ལུ་ ངོས་ལེན་འབད་ཡོདཔ་ཨིན། འབྲེལ་ཡོད་རྟགས་མཚན་ཚུ་འདི་ `CanRegisterTrigger` གིས་ `authority` དང་ `CanExecuteTrigger` གིས་ `trigger` ལུ་ བསྡུ་སྒྲིག་འབདཝ་ཨིན།
-- གྲོགས་རམ་ཚུ་མ་ཐོབ་པ་ཅིན་ ས་གནས་ཀྱི་ཁ་ཐུག་ལུ་ གཞི་བཙུགས་འབད་ཡོད་པའི་དྲ་ལམ་དང་ འདི་གི་འཛིན་སྐྱོང་པ་མཁོ་ཆས་ཚུ་ ལག་ལེན་འཐབ་དགོ། རྐྱེན་སློང་གི་དབང་འཛིན་ལུ་ རྐྱེན་སློང་གིས་ལག་བསྟར་འབད་མི་བཀོད་རྒྱ་ཚུ་ལ་དགོ་པའི་གནང་བ་ཆ་མཉམ་དགོ།
+## སྔོན་དགོས {#prerequisites}
+
+- [Iroha འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་བཟོ་བཏོན་འབད་མི་ `./localnet/client.toml` དང་བཅས་པའི་ས་གནས་ཡོངས་འབྲེལ་ཅིག་དང་ ད་ལྟོའི་ `iroha` CLI།
+- མཇུག་བསྡུས་པའི་ལོ་རྒྱུས་ལྷག་ནི་ལུ་ ཡོངས་འབྲེལ་གྱི་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག། བཟོ་བཏོན་འབད་མི་ཡོངས་འབྲེལ་ནང་དེ་ `./localnet/runtime/operator-signer.key` ནང་གསོག་འཇོག་འབདཝ་ཨིན།
+
+རྩིས་ཐོ་ཅིག་གིས་གནང་བ་དམིགས་བསལ་མེད་རུང་ རང་གི་སྐུལ་རྟེན་ཚུ་ཐོ་བཀོད་འབད་ནི་དང་གཡོག་བཀོལ་ནི་ དེ་ལས་རྩ་བསྐྲད་གཏང་ནི་ཚུ་འབད་ཆོག། ལག་ལེན་དཔེ་མཚོན་འདི་ Taira གུ་གཡོག་བཀོལ་ནི་ལུ་ `taira.client.toml` ལག་ལེན་འཐབ་སྟེ་ རིམ་པ་ 3 པ་ནང་བཤད་དོ་བཟུམ་སྦེ་མཇུག་བསྡུས་པའི་ཐོ་ལྷག།
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## རིམ་པ་ཚུ་ {#steps}
+## རིམ་པ་ཚུ {#steps}
 
-### 1.བརྡ་སྟོན་ཐོག་ལས་ རྒྱབ་སྐྱོར་འབད་ཡོད་པའི་ གློག་ཐག་ཅིག་བཙུགས་ནི། {#_1-register-an-instruction-backed-trigger}
+### 1. བཀོད་རྒྱ་གུ་གཞི་བཞག་པའི་སྐུལ་རྟེན་ཅིག་ཐོ་བཀོད་འབད། {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` གིས་ JSON གི་བསླབ་བྱ་གཞི་སྒྲིག་ཅིག་ལུ་ ངོས་ལེན་འབད་ཡོདཔ་ཨིན། `Log` གི་བསླབ་བྱ་འདི་གིས་ དཔེ་འདི་ ཐིག་ཁྲམ་གཉིས་པའི་ཨེབ་ཐོར་གྱི་དངོས་ཆས་ཀྱི་ཆོག་ཐམ་ལས་ འགོ་བཙུགས་ནིའི་དབང་ཆ་ལུ་དམིགས་ཏེ་བཞག་ཡོདཔ་ཨིན།
+སྐུལ་རྟེན་ཅིག་ལུ་བྱ་བ་ཅིག་དང་ དེ་ནམ་གཡོག་བཀོལ་ནི་ཨིན་ན་བཀོད་མི་ཚགས་མ་ཅིག་ བསྐྱར་ཟློས་ཀྱི་གྱངས་ཁ་ དེ་ལས་འགན་འཁུར་མི་རྩིས་ཐོ་ཅིག་ཡོད། `--emit-instructions` གིས་བརྡ་བཀོད་ཅིག་གི་བཀོད་རྒྱ་ཚུ་མ་ཕུལ་བར་བཏོནམ་ལས་ CLI གི་འབྲི་ནིའི་བརྡ་བཀོད་ག་ཅི་ར་ཨིན་རུང་བྱ་བ་སྦེ་ལག་ལེན་འཐབ་ཚུགས། དཔེ་འདི་ཐུང་ཀུ་སྦེ་བཞག་ནི་ལུ་དྲན་ཐོའི་འཕྲིན་དོན་ཅིག་ལག་ལེན་འཐབ་ཨིན།
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-ཊི་གར་འདི་ མང་ཤོས་རང་ ཚར་གསུམ་གཡོག་བཀོལ་ཚུགས། དེ་གི་གསལ་བསྒྲགས་འབད་ཡོད་པའི་དབང་ཚད་འདི་ ལག་ལེན་འཐབ་ནི་ལུ་འབྱུང་མི་ འབོད་བརྡ་འབད་མི་གིས་མེན་པར་ བྱ་བའི་ནང་འཁོད་ལུ་བཀོད་རྒྱ་ཚུ་ལུ་ དབང་ཚད་བྱིནམ་ཨིན།
+`--filter execute` གིས་ག་གིས་འབད་རུང་འབོདཔ་ད་རྐྱངམ་ཅིག་གཡོག་བཀོལ་མི་སྐུལ་རྟེན་ཅིག་བཟོཝ་ཨིན། ཚགས་མ་གཞན་ཚུ་ཡང་ འགོ་བཙུགས་དུས་དང་གདམ་ཁ་ཅན་གྱི་དུས་མཚམས་བཀོད་ནི་ལུ་ `time` དང་ རྩིས་ཐོ་ཡང་ན་རྒྱུ་དངོས་ཅིག་ལུ་བསྒྱུར་བཅོས་འགྱོ་མི་བཟུམ་མའི་རྩིས་དེབ་ཀྱི་འབྱུང་རྐྱེན་ཚུ་ལུ་ `data` ཨིན།
 
-### འཛིན་སྐྱོང་འཐབ་པའི་ཧེ་མར་ ཐོ་བཀོད་འབད་དགོཔ་ཨིན། {#_2-inspect-the-declaration-before-execution}
+བྱ་བའི་ནང་གི་བཀོད་རྒྱ་ཚུ་ལུ་སྐུལ་རྟེན་གྱི་འགན་འཁུར་མི་རྩིས་ཐོ་གིས་དབང་ཆ་སྤྲོདཔ་ཨིན། `--authority` མ་བྱིན་པ་ཅིན་ མིང་རྟགས་བཀོད་མི་དེ་ར་འགན་འཁུར་མི་རྩིས་ཐོ་ཨིན།
+
+### 2. ལག་བསྟར་མ་འབད་བའི་ཧེ་མ་གསལ་བསྒྲགས་ཞིབ་དཔྱད་འབད། {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-འཐུས་གཞན་ཅིག་མ་བཏང་པའི་ཧེ་མ་ I105 དབང་ཚད་དང་ ལག་ལེན་འཐབ་ནིའི་ཚགས་མ་ ལྷག་ལུས་བསྐྱར་ལོག་ཚུ་ དེ་ལས་ `Log` བཀོད་རྒྱ་རྐྱང་པ་ཚུ་ ངེས་གཏན་བཟོ།
+འཐུས་ཐེངས་གཞན་ཅིག་མ་སྤྲོད་པའི་ཧེ་མ་ འགན་འཁུར་མི་རྩིས་ཐོ་དང་ ལག་བསྟར་གྱི་ཚགས་མ་ བསྐྱར་ཟློས་ལྷག་ལུས་ཀྱི་གྱངས་ཁ་ དེ་ལས་དྲན་ཐོ་འབྲི་ནིའི་བཀོད་རྒྱ་གཅིག་དེ་ངེས་གཏན་བཟོ།
 
-### 3. བང་རིམ་གཉིས་ཆ་ར་ལག་བསྟར་འབད་དེ་སྒུག་སྡོད། {#_3-execute-and-wait-for-both-layers}
+### 3. ལག་བསྟར་འབད་དེ་རིམ་པ་གཉིས་ཆ་རང་ལུ་བསྒུག། {#_3-execute-and-wait-for-both-layers}
 
-ལག་ལེན་འཐབ་ནིའི་ཚོང་འབྲེལ་དང་ འབྱུང་ཁུངས་བྱ་བ་ལུ་ སྒྲུབ་བྱེད་སོ་སོ་ཡོདཔ་ཨིན། `--wait` འཇུག་སྤྱོད་འབད་ཡོད་པའི་ཚོང་འབྲེལ་མཐའ་དཔྱད་ལུ་སྒུག་སྡོདཔ་ཨིན། `--trace` གིས་ཡང་ ལག་བསྟར་མཉེན་ཆས་མཇུག་བསྡུ་བརྟག་དཔྱད་ཚུ་སྙན་ཞུ་འབདཝ་ཨིན།
+ཚོང་འབྲེལ་དང་སྐུལ་རྟེན་གྱི་བྱ་བ་གཉིས་ཀྱི་གྲུབ་འབྲས་སོ་སོ་ཡོད། `--wait` གིས་ཚོང་འབྲེལ་ Applied མ་འགྱོ་ཚུན་བསྒུགཔ་ཨིན། `--trace` གིས་སྡེབ་ཚན་གྱི་ལོ་རྒྱུས་ལས་སྐུལ་རྟེན་མཇུག་བསྡུས་པའི་ཐོ་ཡང་ལྷགཔ་ཨིན། དེ་ལུ་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག་དགོ།
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust གྱི་མགྲོན་པ་ཚུ་གིས་ ཨེབ་གཏང་གི་བཀོད་རྒྱ་གཉིས་འདི་བཟོ་དོ་ཡོདཔ་ཨིན། འདི་ནང་ལུ་ `authority` གིས་ `AccountId` དང་ `client` རྟགས་མཚན་ཚུ་རྩིས་ཐོ་དེ་བཟུམ་སྦེ་:
+ཁྱོད་བཀོལ་སྤྱོད་པ་མེན་པའི་ཡོངས་འབྲེལ་གུ་ ལྡེ་མིག་དང་ `--trace` མ་བཙུགས། སྐུལ་རྟེན་ལག་བསྟར་མ་འབད་བའི་ཧེ་མ་ ཊར་མི་ནཱལ་གཉིས་པ་ཅིག་ནང་བརྡ་བཀོད་འདི་འགོ་བཙུགས།
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust ཞབས་ཏོག་ལེན་མི་ཚུ་གིས་ཡང་རིགས་ངེས་ཅན་གྱི་བཀོད་རྒྱ་གཉིསཔོ་དེ་ར་བཟོ་སྐྲུན་འབདཝ་ཨིན། ནཱ་ལུ་ `client` འདི་ `authority` ནང་གི་ `AccountId` སྦེ་མིང་རྟགས་བཀོད་མི་ `iroha::blocking::Client` ཅིག་ཨིན།
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+## བདེན་དཔྱད་འབད་ནི {#verify}
 
-མཇུག་བསྡུ་ནིའི་དོན་ལུ་ ཁས་བླངས་འབད་ཡོད་པའི་སྡེབ་ཚན་གྱི་བྱུང་རབས་འདི་ པར་ལོག་བཏབ་སྟེ་ མར་ཕབ་འབད་ཡོད་པའི་བསྐྱར་ལོག་གྱངས་ཁ་འདི་ བརྟག་ཞིབ་འབད།
+གཏན་འཁེལ་བཟོ་ཡོད་པའི་སྡེབ་ཚན་གྱི་ལོ་རྒྱུས་ལས་མཇུག་བསྡུས་པའི་ཐོ་ལྷག་སྟེ་ བསྐྱར་ཟློས་ཀྱི་གྱངས་ཁ་མར་ཕབ་འབད་མི་དེ་ཞིབ་དཔྱད་འབད།
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-ཉུང་མཐར་ཡང་མཇུག་བསྡུ་གཅིག་གིས་མཐར་འཁྱོལ་གྱི་སྙན་ཞུ་འབད་དགོ། ལག་ལེན་འཐབ་ཐངས་གཉིས་ལྷག་སྟེ་ཡོད་མི་དང་གཅིག་ཁར་ ཊི་གཱར་འདི་ཤུགས་ལྡན་སྦེ་སྡོད་དགོ། མཐར་འཁྱོལ་ཅན་གྱི་ ཊི་གཱར་མཇུག་བསྡུ་མེད་པར་ མཐར་འཁྱོལ་ཅན་གྱི་ཕུལ་མི་འདི་ བདེན་དཔྱད་ལངམ་སྦེ་མེན།
+མཇུག་བསྡུ་མི་ལས་ཉུང་མཐའ་གཅིག་གིས་མཐར་འཁྱོལ་ཡོདཔ་སྟོན་དགོ། སྐུལ་རྟེན་དེ་ལག་བསྟར་ཐེངས་གཉིས་ལུས་ཏེ་ཤུགས་ལྡན་སྦེ་རང་སྡོད་དགོ། ཕུལ་ནི་མཐར་འཁྱོལ་རུང་སྐུལ་རྟེན་མཐར་འཁྱོལ་ཏེ་མཇུག་མ་བསྡུ་བ་ཅིན་ཞིབ་དཔྱད་ལངམ་མེན།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+ལཱ་མཇུག་བསྡུཝ་ད་སྐུལ་རྟེན་རྩ་བསྐྲད་གཏང་།
 
-- ཐོ་བཀོད་འདི་ གནང་བ་མེདཔ་སྦེ་ ངོས་ལེན་མ་འབད་མི་འདི་གིས་ མིང་རྟགས་བཀོད་མི་ལུ་ གསལ་བསྒྲགས་འབད་ཡོད་པའི་དབང་ཚད་ཀྱི་དོན་ལུ་ `CanRegisterTrigger` མེདཔ་ཨིན། ལག་ལེན་འཐབ་ནི་ལུ་ སོ་སོ་སྦེ་ཁྱབ་ཚད་ཡོད་པའི་ `CanExecuteTrigger` བརྡ་མཚོན་དགོཔ་ཨིན།
-- ཚོང་འབྲེལ་ཅིག་གིས་ འཇུག་སྤྱོད་འབད་མི་ལུ་ལྷོད་ཚུགས། མཇུག་བསྡུ་གྲུབ་འབྲས་དང་འཛོལ་བ་ལྷག་དགོ། དེ་ལས་ བཙུགས་ཡོད་པའི་བཀོད་རྒྱ་རེ་རེ་གི་དོན་ལུ་ ཊི་གཱར་གནང་བ་གཙོ་འཛིན་གྱི་གནང་བ་ཚུ་ཞིབ་དཔྱད་འབད།
-- `trigger not found` གིས་ ཐོ་བཀོད་གྱི་ཞལ་འདེབས་འདི་ ཆ་མེད་བཏང་ཡོདཔ་ཨིན་ན་ ཡང་ན་ Torii /སྡེབ་ཐག གི་སྒྲིག་གཞི་གཞན་ཅིག་ལག་ལེན་འཐབ་ཡོདཔ་ཨིན་ན་ཟེར་ སྟོན་ཚུགས།
-- བསྐྱར་ལོག་ཚུ་ཀླད་ཀོར་ལུ་ལྷོད་པའི་སྐབས་ བསྐྱར་ལོག་མངམ་སྤྲོད་ནི་འདི་ ཐོབ་དབང་ཅན་གྱི་འབྲི་ཐངས་གཞན་ཅིག་ཨིན། བཟོ་ཐབས་འདི་ ངེས་མེད་ཀྱི་ འབྱུང་ཁུངས་ལུ་ ཁུ་སིམ་སིམ་སྦེ་ བསྒྱུར་བཅོས་མ་འབད།
-- གཙང་སྦྲ་བཟོ་ནིའི་དོན་ལུ་ `ledger trigger unregister --id "$TRIGGER_ID"` ལུ་ ཊི་གར་དེ་དང་ གསལ་ཏོག་ཏོ་འཐུས་སེལ་འཐུ་གི་དོན་ལུ་ `CanUnregisterTrigger` དགོཔ་ཨིན།
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-- [By-ལས་རིམ་འབོད སྐུལ་རྟེན འབྲེལ་མཐུད་བརྟག་དཔྱད་ཚུ་ པིན་ཌ་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs) ལུ་འབདཝ་ཨིན།
-- [འབྱུང་རྐྱེན་དང་ ཐིག་ཁྲམ་མཐུན་རྐྱེན་གྱི་བརྟག་དཔྱད་ཚུ་ ཕིན་ཌ་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs) ལུ་འབདཝ་ཨིན།
-- [ཐིག་ཁྲམ་གཏན་སྦྱར་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs) ལུ་ སྐུལ་རྟེན བཀོད་རྒྱ ལག་བསྟར
-- [ཐིག་ཁྲམ་ཚུ་](/dz/blockchain/triggers.md)
-- [གློག་ཤུགས་སྣེ་སྟོན་གྱི་དཔེ་སྒྲིག](/dz/blockchain/trigger-examples.md)
-- [གནད་དོན་ཚུ་](./stream-events.md)
+- `Can't register trigger owned by another account` ཟེར་མི་འདི་ `--authority` ནང་མིང་རྟགས་བཀོད་མི་ལས་སོ་སོའི་རྩིས་ཐོ་ཅིག་བཀོད་ཡོད་པའི་དོན་ཨིན། དེ་ལུ་མིང་བཀོད་མི་རྩིས་ཐོ་དེའི་དོན་ལས་ `CanRegisterTrigger` དགོ། རྩིས་ཐོ་གཞན་ཅིག་གིས་ཁྱོད་ཀྱི་སྐུལ་རྟེན་གཡོག་བཀོལ་ནི་ལུ་ `CanExecuteTrigger` དང་ རྩ་བསྐྲད་གཏང་ནི་ལུ་ `CanUnregisterTrigger` དགོ།
+- སྐུལ་རྟེན་གྱི་བྱ་བ་མཐར་མ་འཁྱོལཝ་སྟོན་རུང་ཚོང་འབྲེལ་ Applied ལུ་ལྷོད་སྲིད། མཇུག་བསྡུའི་གྲུབ་འབྲས་དང་འཛོལ་བ་ལྷག། དེ་ལས་ནང་ན་བཙུགས་མི་བཀོད་རྒྱ་རེ་རེ་ལུ་སྐུལ་རྟེན་གྱི་འགན་འཁུར་མི་རྩིས་ཐོའི་གནང་བ་ཞིབ་དཔྱད་འབད།
+- སྐུལ་རྟེན་འཚོལ་མ་ཐོབ་པ་ཅིན་ ཐོ་བཀོད་ངོས་ལེན་མ་འབདཝ་ཡང་ན་ཁྱོད་ཀྱིས་ཡོངས་འབྲེལ་སོ་སོ་ཅིག་ལག་ལེན་འཐབ་དོ་ཡོད་པའི་དོན་ཨིན།
+- བཀོལ་སྤྱོད་པའི་དབང་ཆ་གི་སྐོར་ལས་འཛོལ་བ་འཐོན་པ་ཅིན་ ལྡེ་མིག་གི་ཡིག་སྣོད་མེདཔ་ དེའི་འགྲུལ་ལམ་ཆ་ཚང་མེནམ་ ཡང་ན་མཐུད་མཚམས་ཀྱིས་ལྡེ་མིག་ངོས་ལེན་མ་འབད་བའི་དོན་ཨིན།
+- བསྐྱར་ཟློས་ཀྱི་གྱངས་ཁ་ཀླད་ཀོར་ལུ་ལྷོདཔ་ད་ ཡོངས་འབྲེལ་གྱིས་སྐུལ་རྟེན་རྩ་བསྐྲད་གཏངམ་ཨིན། དེ་གི་ཧེ་མ་ `trigger mint --id "$TRIGGER_ID" --repetitions 3` གིས་བསྐྱར་ཟློས་ཁ་སྐོང་རྐྱབས་ ཡང་ན་སྐུལ་རྟེན་ལོག་ཐོ་བཀོད་འབད།
+
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
+
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་འབོད་པའི་སྐབས་ལཱ་འབད་མི་སྐུལ་རྟེན་གྱི་མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་འབྱུང་རྐྱེན་དང་སྐུལ་རྟེན་གྱི་མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་སྐུལ་རྟེན་བཀོད་རྒྱའི་ལག་བསྟར](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [སྐུལ་རྟེན་ཚུ](/dz/blockchain/triggers.md)
+- [སྐུལ་རྟེན་གྱི་དཔེ་ཚུ](/dz/blockchain/trigger-examples.md)
+- [འབྱུང་རྐྱེན་ཚུ](./stream-events.md)

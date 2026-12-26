@@ -1,21 +1,21 @@
 ---
 translation_locale: am
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # የውሂብ ሞዴል {#data-model}
 
-Iroha የብሎክቼይን መዝገብ ሁኔታን በ`World` ውስጥ ያከማቻል። የመጀመሪያ የተለቀቀው የውሂብ ሞዴሉ የሚከተሉትን ነጠላ ፕሮቶኮል-መደበኛ ማንነቶችን እና አካላትን ይጠቀማል -
+Iroha የመዝገቡን ሁኔታ በ`World` ውስጥ ያከማቻል። ይህ ገጽ መዝገቡ የትኞቹን ነገሮች እንደሚይዝ፣ እርስ በርስ እንዴት እንደሚጠቋቆሙና ሰው ሊያነባቸው የሚችላቸው ተለዋጭ ስሞች ከትክክለኛዎቹ መታወቂያዎች ጋር እንዴት እንደሚዛመዱ ያሳያል። የመጀመሪያው ልቀት የውሂብ ሞዴል የሚከተሉትን መደበኛ ማንነቶችና አካላት ይጠቀማል፦
 
-- ጎራዎች ለዳታ ቦታ ብቁ ናቸው፣ ለምሳሌ `payments.universal`
-- መለያዎች ነጠላ ፕሮቶኮል-መደበኛ እና ጎራ የሌላቸው ናቸው; የመለያ መታወቂያው የተገኘው ከመለያ ተቆጣጣሪው ነው
-- የንብረት ፍቺዎች የጎራ/ስም ትንበያ ሊይዙ ይችላሉ፣ ነገር ግን ነጠላ ፕሮቶኮል-መደበኛ የጽሑፍ አድራሻቸው ግልጽ ያልሆነ Base58 መለያ ነው
-- ንብረቶች ለአንድ የተወሰነ የንብረት ፍቺ በሂሳቦች የተያዙ ቀሪ ሂሳቦች ናቸው
-- NFTs ለጎራ ብቁ መታወቂያዎች እና ሜታዳታ ይዘት ያላቸው ልዩ መዝገቦች ናቸው
-- RWAs ከሰንሰለት ውጪ ያሉ ንብረቶችን አሁን ባለቤት፣ ብዛት፣ አመጣጥ፣ ሜታዳታ፣ መያዣዎች፣ በረዶዎች እና የህይወት ኡደት መቆጣጠሪያዎችን የሚወክሉ የመነጩ መታወቂያ ዕጣዎች ናቸው
+- የጎራ ስሞች የውሂብ ቦታውን ስም ያካትታሉ፣ ለምሳሌ `payments.universal`
+- መለያዎች መደበኛና ጎራ የሌላቸው ናቸው። የመለያው ID ከመለያው ተቆጣጣሪ ይመነጫል
+- የንብረት ዓይነት መግለጫዎች ስም አላቸው፣ ባለቤት የሆነ ጎራም ሊኖራቸው ይችላል። መደበኛው በጽሑፍ የሚቀርበው አድራሻቸው ግን ዝርዝሩ የማይታይ የBase58 መታወቂያ ነው
+- ንብረቶች መለያዎች ለአንድ የተወሰነ የንብረት ዓይነት መግለጫ የሚይዟቸው ቀሪ ሒሳቦች ናቸው። ለመላው መዝገብ በአንድነት ወይም ለእያንዳንዱ የውሂብ ቦታ ለየብቻ ይያዛሉ
+- NFT እያንዳንዳቸው አንድ ብቻ ባለቤት ያላቸውና የጎራውን ስም የሚያካትቱ ID እና የሜታዳታ ይዘት የሚይዙ የመዝገብ ግቤቶች ናቸው
+- RWA ከሰንሰለቱ ውጭ ያሉ ንብረቶችን የሚወክሉና ID የሚመነጭላቸው ጥቅሎች ናቸው። የአሁኑን ባለቤት፣ መጠኑን፣ የንብረቱን ምንጭና ታሪክ፣ ሜታዳታን፣ ተይዘው የቆዩ መጠኖችን፣ በጥቅሉ ላይ የተጣሉ እገዳዎችንና የሕይወት ዑደት መቆጣጠሪያዎችን ይይዛሉ
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -85,7 +91,7 @@ Rwa --> Account : owned_by
 
 ## ምሳሌ {#example}
 
-በ Iroha 3 አውታረ መረብ ውስጥ፣ `wonderland.universal` በ`universal` የውሂብ ቦታ ውስጥ ያለ ጎራ ነው። በዚህ ምሳሌ ውስጥ ያሉት ነጠላ ፕሮቶኮል-መደበኛ መለያዎች በቁልፎቻቸው ወይም በፖሊሲዎቻቸው ቁጥጥር ይደረግባቸዋል እና እንደ ጎራ አልባ I105 መለያ መታወቂያዎች ተቀምጠዋል። እንደ `alice@wonderland.universal` ያሉ ሊነበቡ የሚችሉ መለያዎች ከእነዚያ መታወቂያዎች ጋር የተሳሰሩ የተለዩ ተለዋጭ ስሞች ናቸው። የታቀደ የንብረት ፍቺ አሁንም ከጎራ እና ስም ሊገነባ ይችላል እንደ `rose` በ`wonderland.universal`፣ በፕሮቶኮል ስርጭት ውስጥ ጥቅም ላይ የሚውለው ነጠላ ፕሮቶኮል-መደበኛ የንብረት ፍቺ አድራሻ የመነጨ Base58 አድራሻ ነው።
+በIroha 3 አውታረ መረብ ላይ `wonderland.universal` በ`universal` የውሂብ ቦታ ውስጥ ያለ ጎራ ነው። በዚህ ምሳሌ ያሉት መደበኛ መለያዎች የሚተዳደሩት በቁልፎቻቸው ወይም በፖሊሲዎቻቸው ሲሆን ጎራ በማይዙ የI105 መለያ ID መልክ በኮድ ይቀመጣሉ። እንደ `alice@wonderland.universal` ያሉ ለንባብ የሚመቹ ስያሜዎች ከእነዚያ ID ጋር የተያያዙ የተለዩ ተለዋጭ ስሞች ናቸው። `rose` የሚባለው የንብረት ዓይነት መግለጫ የ`wonderland.universal` ነው። መደበኛው ID የBase58 አድራሻ ነው፣ ግብይቶች የሚይዙትም ያንኑ አድራሻ ነው።
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
 ## ተለዋጭ ስሞች {#aliases}
 
-ተለዋጭ ስሞች በነጠላ ፕሮቶኮል-መደበኛ የብሎክቼይን መዝገብ መለያዎች ላይ የተቀመጡ ሰው ሊነበቡ የሚችሉ ስሞች ናቸው። በ API፣ CLI፣ የኪስ ቦርሳ እና አሳሽ መገናኛዎች ላይ ጠቃሚ ናቸው፣ ነገር ግን ነጠላ ፕሮቶኮል-መደበኛ መታወቂያዎች ጥብቅ በሆነው የብሎክቼይን መዝገብ መስኮች ውስጥ የተከማቹ የተረጋጋ መለያዎች ሆነው ይቆያሉ።
+ተለዋጭ ስሞች ሰዎች በቀላሉ እንዲጠቀሙባቸው ከመዝገቡ መደበኛ መታወቂያዎች ጋር የሚያያዙ ስሞች ናቸው። በAPI፣ በCLI፣ በኪስ ቦርሳና በመዝገብ አሳሽ መገናኛዎች ላይ ይጠቅማሉ። ቅርጸታቸው በጥብቅ በተወሰነ የመዝገብ መስኮች ውስጥ በቋሚነት የሚቀመጡት መታወቂያዎች ግን እንደቀድሞው መደበኛ ID ናቸው።
 
-|ዒላማ|ነጠላ ፕሮቶኮል-መደበኛ ዒላማ|ተለዋጭ ስም ቃል በቃል|የድጋፍ ሞዴል|
+| ዒላማ | መደበኛ ዒላማ | የተለዋጭ ስም አጻጻፍ | መሠረታዊ ሞዴል |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|የተጠቃሚ መለያ|ጎራ አልባ `AccountId` እንደ I105 አድራሻ የተመሰጠረ|`name@domain.dataspace` ወይም `name@dataspace`|`AccountAlias`; ዋናው ተለዋጭ ስም `Account.label` ነው፣ ተጨማሪ ተለዋጭ ስሞች ማሰሪያዎች ናቸው|
-|የንብረት ፍቺ|ነጠላ ፕሮቶኮል-መደበኛ `AssetDefinitionId` Base58 አድራሻ|`name#domain.dataspace` ወይም `name#dataspace`|`AssetDefinitionAlias` ከንብረት ፍቺ ጋር የተያያዘ|
-|ውል|ነጠላ ፕሮቶኮል-መደበኛ Bech32m `ContractAddress`|`name::domain.dataspace` ወይም `name::dataspace`|`ContractAlias` ከተሰማራ የኮንትራት አድራሻ ጋር የታሰረ|
-|የጎራ ስም|`DomainId` በ `domain.dataspace` ቅጽ|`domain.dataspace`|SNS `domain` የስም ቦታ መዝገብ|
-|የ ዳታ ቦታ ስም|ቁጥር `DataSpaceId` ከ ገባሪው Nexus ካታሎግ|እንደ `universal`፣ `paynet`፣ ወይንም `zk` ያሉ የውሂብ ቦታ ተለዋጭ ስያሜዎች|SNS `dataspace` የስም ቦታ መዝገብ እና የነቃ የውሂብ ቦታ ካታሎግ|
+| የተጠቃሚ መለያ | በI105 አድራሻ ቅርጸት የተጻፈ ጎራ የሌለው `AccountId` | `name@domain.dataspace` ወይም `name@dataspace` | `AccountAlias`። ዋናው ተለዋጭ ስም `Account.label` ነው፣ ተጨማሪዎቹ በትስስር ይቀመጣሉ |
+| የንብረት ዓይነት መግለጫ | መደበኛ የ`AssetDefinitionId` Base58 አድራሻ | `name#domain.dataspace` ወይም `name#dataspace` | ከንብረት ዓይነት መግለጫ ጋር የተያያዘ `AssetDefinitionAlias` |
+| ውል | መደበኛ የBech32m `ContractAddress` | `name::domain.dataspace` ወይም `name::dataspace` | ከተሰማራ ውል አድራሻ ጋር የተያያዘ `ContractAlias` |
+| የጎራ ስም | በ`domain.dataspace` ቅርጽ የተጻፈ `DomainId` | `domain.dataspace` | በSNS የ`domain` ስም ክልል የተመዘገበ ግቤት |
+| የውሂብ ቦታ ስም | በሥራ ላይ ካለው የNexus ካታሎግ የሚገኝ ቁጥራዊ `DataSpaceId` | እንደ `universal`፣ `paynet` ወይም `zk` ያለ የውሂብ ቦታ ተለዋጭ ስም | በSNS የ`dataspace` ስም ክልል የተመዘገበ ግቤትና በሥራ ላይ ያለው የውሂብ ቦታዎች ካታሎግ |
 
-የመለያ ተለዋጭ ስሞች ተጠቃሚን የሚመለከቱ የመለያ ስሞች ናቸው። ተለዋጭ ስሙ በአለም-ሁኔታ ኢንዴክሶች እና የመለያ ቁልፍ መዝገቦች በኩል ወደ ንቁ መለያ መታወቂያ ስለሚያመለክት ከመለያ ዳግም ቁልፍ ይተርፋሉ። ለመለያው ዋና መለያ `SetPrimaryAccountAlias`፣ `SetAccountAliasBinding` ለተጨማሪ ዋና ያልሆኑ ተለዋጭ ስሞች፣ እና `FindAccountByAlias` ወይም `FindAliasesByAccountId`ን ለማንበብ ይጠቀሙ። የመለያ ተለዋጭ ስሞች በመደበኛነት በ`AcquireAccountAliasLease` የተገኘ እና በ`RenewAccountAliasLease` የታደሰ ንቁ SNS መለያ-ተለዋጭ የሊዝ ውል ያስፈልጋቸዋል።
+የመለያ ተለዋጭ ስሞች ለተጠቃሚዎች የሚታዩ የመለያ ስሞች ናቸው። ተለዋጭ ስሙ በመዝገቡ ወቅታዊ ሁኔታ ጠቋሚዎችና በመለያ ቁልፍ ለውጥ መዛግብት በኩል በሥራ ላይ ያለውን የመለያ ID ስለሚጠቁም የመለያው ቁልፍ ቢቀየርም ስሙ ይቆያል። የመለያ ተለዋጭ ስም ከSORA Name Service (SNS) ለተወሰነ ጊዜ ይከራያል። የሚከተሉት ትእዛዞች ስሙን ለማስተዳደር ያገለግላሉ፦
 
-የንብረት ተለዋጭ ስሞች የስም የንብረት ፍቺዎች እንጂ የግለሰብ መለያ ቀሪ ሒሳቦች አይደሉም። የንብረት ተለዋጭ ስሞች እና የኮንትራት ተለዋጭ ስሞች ከሚነበብ ስም ወደ ነባር ነጠላ ፕሮቶኮል-መደበኛ ኢላማ ቀጥተኛ ማሰሪያዎች ናቸው። የንብረት ተለዋጭ ስሞች በ `SetAssetDefinitionAlias` ተዘጋጅተዋል; ተለዋጭ ስም ክፍሉ ከንብረት ፍቺ ማሳያ ስም ወይንም ከታቀደው የ ፍቺ ስም ጋር መዛመድ አለበት። የኮንትራት ተለዋጭ ስሞች በ `SetContractAlias` ተዘጋጅተዋል; ተለዋጭ ስም ዳታ ቦታ በኮንትራቱ አድራሻ ውስጥ ከተመሰጠረው የውሂብ ቦታ ጋር መዛመድ አለበት። ሁለቱም ማሰሪያዎች `lease_expiry_ms` ሊሸከሙ ይችላሉ; ጊዜው ካለፈ በኋላ፣ የጸጋ መስኮቱ ሲያልቅ እና ከአለም ሁኔታ ኢንዴክሶች ሲወገዱ መፍታት ያቆማሉ።
+| ትእዛዝ | አገልግሎት |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | በተስማሙበት ዋጋ ተለዋጭ ስም መከራየትና ከመለያ ጋር ማያያዝን በአንድ ደረጃ ማከናወን |
+| `RenewAliasLease` | የኪራይ ጊዜው ከማብቃቱ በፊት ማራዘም |
+| `ConfigureAliasAutoRenew` | መዝገቡ ኪራዩን በራስ-ሰር እንዲያድስ ማድረግ |
+| `RebindAccountAlias` | በእጅዎ ያለ ተለዋጭ ስም ወደ ሌላ መለያ እንዲጠቁም ማድረግ |
+| `CompareAndSetPrimaryAccountAlias` | የመለያው ዋና ተለዋጭ ስም አሁንም የጠበቁት እሴት ካለው ዋናውን ተለዋጭ ስም መምረጥ |
 
-ጎራዎች የተለየ `DomainAlias` ነገር የላቸውም። የጎራ መለያ አስቀድሞ እንደ `payments.universal` ያለ የውሂብ ቦታ ብቁ የሆነ ስም ነው። SNS የሊዝ ባለቤትነትን ይከታተላል በ `domain` የስም ቦታ ውስጥ ላሉ የጎራ ስሞች እና በ `dataspace` የስም ቦታ ውስጥ ለዳታ ቦታ ተለዋጭ ስሞች። የተያዘው `universal` የውሂብ ቦታ ተለዋጭ ስም የተገለጸ ሆኖ መቆየት አለበት።
+ተለዋጭ ስሞችን በ`FindAccountByAlias` ወይም በ`FindAliasesByAccountId` ያንብቡ።
+
+የንብረት ተለዋጭ ስሞች የሚሰይሙት የንብረት ዓይነት መግለጫዎችን እንጂ የየመለያውን ቀሪ ሒሳብ አይደለም። የንብረትና የውል ተለዋጭ ስሞች ለንባብ የሚመች ስምን ከነባር መደበኛ መድረሻ ጋር በቀጥታ ያገናኛሉ። የንብረት ተለዋጭ ስሞች በ`SetAssetDefinitionAlias` ይወሰናሉ። በተለዋጭ ስሙ ውስጥ ለስም የተመደበው ክፍል ከንብረት ዓይነት መግለጫው `name` ጋር መዛመድ አለበት። የውል ተለዋጭ ስሞች በ`SetContractAlias` ይወሰናሉ። የተለዋጭ ስሙ የውሂብ ቦታ በውሉ አድራሻ ውስጥ በኮድ ከተቀመጠው የውሂብ ቦታ ጋር መዛመድ አለበት። ሁለቱም ግንኙነቶች `lease_expiry_ms` ሊይዙ ይችላሉ። የኪራይ ጊዜው ካበቃ በኋላ የ369 ሰዓት የእፎይታ ጊዜ ሲያልፍ ስሞቹ ወደ መድረሻዎቻቸው መጠቆማቸውን ያቆማሉ፣ ከመዝገቡ ወቅታዊ ሁኔታ ጠቋሚዎችም ይወገዳሉ።
+
+ጎራዎች የተለየ የ`DomainAlias` ነገር የላቸውም። የጎራ መታወቂያ ራሱ እንደ `payments.universal` ያለ የውሂብ ቦታውን ስም የሚያካትት ስም ነው። SNS በ`domain` የስም ክልል ውስጥ የጎራ ስሞችን፣ በ`dataspace` የስም ክልል ውስጥ ደግሞ የውሂብ ቦታ ተለዋጭ ስሞችን የሊዝ ባለቤትነት ይከታተላል። አስቀድሞ የተያዘው `universal` የተባለው የውሂብ ቦታ ተለዋጭ ስም ሁልጊዜ ተገልጾ መቆየት አለበት።
 
 ## ተዛማጅ ሰነዶች {#related-docs}
 
-|ርዕስ|የት መሄድ|
+| ርዕስ | ለዝርዝር መረጃ |
 | -------------------------------------- | ------------------------------------------- |
-|ጎራዎች|[ጎራዎች](/am/blockchain/domains.md)|
-|መለያዎች|[መለያዎች](/am/blockchain/accounts.md)|
-|ንብረቶች|[ንብረቶች](/am/blockchain/assets.md)|
-|NFTs|[NFTs](/am/blockchain/nfts.md)|
-|የገሃዱ ዓለም ንብረቶች|[የገሃዱ ዓለም ንብረቶች](/am/blockchain/rwas.md)|
-|ሜዳዳታ|[ሜዳዳታ](/am/blockchain/metadata.md)|
-|የምዝገባ እና የማስተላለፍ መመሪያዎች|[መመሪያዎች](/am/blockchain/instructions.md)|
-|የሶፍትዌር ማስፈጸሚያ አካባቢ ፈቃዶች|[ፈቃዶች](/am/blockchain/permissions.md)|
-|ደንቦችን መሰየም|[ደንቦችን መሰየም](/am/reference/naming.md)|
+| ጎራዎች | [ጎራዎች](/am/blockchain/domains.md) |
+| መለያዎች | [መለያዎች](/am/blockchain/accounts.md) |
+| ንብረቶች | [ንብረቶች](/am/blockchain/assets.md) |
+|NFT|[NFT](/am/blockchain/nfts.md)|
+| የገሃዱ ዓለም ንብረቶች | [የገሃዱ ዓለም ንብረቶች](/am/blockchain/rwas.md) |
+| ሜታዳታ | [ሜታዳታ](/am/blockchain/metadata.md) |
+| የምዝገባና የማስተላለፍ ትእዛዞች | [ትእዛዞች](/am/blockchain/instructions.md) |
+| የራንታይም ፈቃዶች | [ፈቃዶች](/am/blockchain/permissions.md) |
+| የስያሜ ደንቦች | [የስያሜ ደንቦች](/am/reference/naming.md) |

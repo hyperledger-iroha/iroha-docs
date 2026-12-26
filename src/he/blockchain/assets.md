@@ -1,68 +1,69 @@
 ---
 translation_locale: he
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 2ed64cf36a3d8b4ba0fbe7523de6954ab76aac2f30f2632842430af44583defe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # נכסים {#assets}
 
-נכס Iroha הוא ברירה מספרית שנחזקת על ידי חשבון. כל ברירה ספציפית מצביעה ל- `AssetDefinition`, וההגדרה מתארת כיצד ניתן להעלות את השם של נכס זה, לצייר אותו, להציג אותו ולחלוק אותו.
+נכס ב-Iroha הוא יתרה מספרית שחשבון מחזיק. כל יתרה מוחשית מצביעה על `AssetDefinition`, וההגדרה מתארת איך אפשר לתת לנכס שם, להנפיק אותו, להציג אותו ולחלק אותו.
 
-## הגדרה של נכסים {#asset-definition}
+## הגדרת נכס {#asset-definition}
 
-`AssetDefinition` מכיל:
+`AssetDefinition` מכילה:
 
-- `id`: כתובת הגדרת הנכסים הקנונית
-- `name`: שם תצוגה שניתן לקרוא על ידי אדם
-- `description`: תיאור בחופשי שניתן לקרוא על ידי אדם
-- `alias`: שם כינוי בחופשי בצורת `<name>#<domain>.<dataspace>` או `<name>#<dataspace>`
-- `spec`: מדויקויות מספריות ומגבלות למשוויות.
-- `mintable`: מדיניות מינויה
-- `logo`: בחופש `SoraFS` URI
-- `metadata`: מטא נתונים של ערך מפתח שרירותי.
-- `balance_scope_policy`: האם הסלונות הם גלובליים או מוגבלים למרחב נתונים.
-- `owned_by`: החשבון שהרשם או בעל ההגדרה
-- `total_quantity`: כמות המונית הכוללת
-- `confidential_policy`: מדיניות על פעולות נכסים מוגנים
+- `id`: הכתובת הקנונית של הגדרת הנכס
+- `name`: שם תצוגה קריא
+- `description`: תיאור קריא אופציונלי
+- `alias`: כינוי אופציונלי בצורה `<name>#<domain>.<dataspace>` או `<name>#<dataspace>`
+- `spec`: הדיוק המספרי והאילוצים של היתרות
+- `mintable`: מדיניות ההנפקה
+- `logo`: כתובת URI אופציונלית של `SoraFS`
+- `metadata`: מטא-נתונים שרירותיים מסוג מפתח-ערך
+- `balance_scope_policy`: אם היתרות גלובליות או מוגבלות למרחב נתונים
+- `owning_domain`: הדומיין שההגדרה שייכת אליו, אם יש כזה
+- `owned_by`: החשבון שרשם את ההגדרה או שהיא בבעלותו
+- `total_quantity`: הכמות הכוללת שהונפקה
+- `confidential_policy`: המדיניות לפעולות של נכסים מוגנים
 
-הגדרה של נכסים IDs הם כתובות קנוניות לא ברורות. כאשר הגדרת נבנה ממגזר ושם, Iroha יכול לשמור את תחזית הדומיין/שם עבור UX ושאילתות, אך צורת הטקסט הקנוני היא הכתובת המורכבת.
+מזהים של הגדרות נכסים הם כתובות קנוניות אטומות. כשהגדרה נבנית מדומיין ומשם, Iroha יכולה לשמור את התצוגה הזאת של דומיין ושם לצורכי UX ולשאילתות, אבל צורת הטקסט הקנונית היא הכתובת שנוצרה.
 
-## סכום נכסים {#asset-balance}
+## יתרת נכס {#asset-balance}
 
 `Asset` מכיל:
 
-- `id`: `AssetId`, אשר משלב את ההגדרה של הנכסים, חשבון הבעלים ואת טווח הסלון בחירה
-- `value`: יתרה של `Numeric`
+- `id`: מזהה מסוג `AssetId`, שמשלב את הגדרת הנכס, את החשבון המחזיק ותחום יתרה אופציונלי
+- `value`: יתרה מסוג `Quantity`, שאינה יכולה להיות שלילית
 
-חשבון הבעלים הוא קנוני ובלתי דומיין. הגדרת הנכסים עשויה להיות מתוכננת תחת דומיין מוסמך למרחב נתונים, למשל `payments.universal`.
+החשבון המחזיק הוא קנוני וללא דומיין. אפשר להציג את הגדרת הנכס תחת דומיין שמציין את מרחב הנתונים, למשל `payments.universal`.
 
-## יכולת סיבוב {#mintability}
+## אפשרות ההנפקה {#mintability}
 
-ההגדרות של נכסים תומכות במונדי מינוטיביות אלה:
+הגדרות נכסים תומכות במצבי ההנפקה האלה:
 
-|מצב |משמעות |
+| מצב | משמעות |
 | ------------ | ----------------------------------------------------------------- |
-|`Infinitely` |אספקה גמישה; אפשר להנפיק ולשרוף את הנכס שוב ושוב.|
-|`Once` |אספקה קבועה; אפשר להנפיק את הנכס פעם אחת ולאחר מכן לשרוף אותו.|
-|`Not` |אספקה קבועה שאפשר לשרוף אך לא להנפיק שוב.|
-|`Limited(n)` |המדיניות מאפשרת להוציא את יחידות נכסים חדשים במספר מוגבל של פעולות נוספות. |
+| `Infinitely` | היצע גמיש. אפשר להנפיק ולשרוף את הנכס שוב ושוב. |
+| `Once` | אסימון בהיצע קבוע. אפשר להנפיק אותו פעם אחת ואחר כך לשרוף אותו. |
+| `Not` | אסימון בהיצע קבוע שאפשר לשרוף אבל אי אפשר להנפיק שוב. |
+| `Limited(n)` | המדיניות מתירה להנפיק יחידות חדשות של הנכס במספר מוגבל של פעולות נוספות. |
 
-השתמש `Infinitely` עבור נכסים רגילים גמישים ו `Once` או `Limited(n)` עבור נכסים עם אספקת קבועה או אספקת מוגבלת. אל השתמשו `Not` כמדיניות ראשונית אלא אם אספקת הנכסים כבר נקבעה.
+השתמשו ב-`Infinitely` לנכסים רגילים בהיצע גמיש, וב-`Once` או ב-`Limited(n)` לנכסים בהיצע קבוע או חסום. אל תשתמשו ב-`Not` כמדיניות התחלתית, אלא אם היצע הנכס כבר נקבע.
 
-## טווח ההשקעה {#balance-scope}
+## תחום היתרה {#balance-scope}
 
-`balance_scope_policy` פיקוח איך משווקים מופעלים:
+`balance_scope_policy` קובעת איך היתרות מחולקות:
 
-- `Global`: קופסת סולן אחת לכל חשבון והגדרה של נכס
-- `DataspaceRestricted`: היתרות מחולקות לפי קונקסט של חלל נתונים
+- `Global`: יתרה אחת לכל צירוף של חשבון והגדרת נכס
+- `DataspaceRestricted`: היתרות מחולקות לפי ההקשר של מרחב הנתונים
 
-סכומים מוגבלים למרחב נתונים הם שימושיים כאשר את אותה ההגדרה של נכסים משמשת במספר מערכות נתונים Nexus, אך סכומים חייבים להישאר מבודדים.
+יתרות שמוגבלות למרחב נתונים שימושיות כשמשתמשים באותה הגדרת נכס בכמה מרחבי נתונים של Nexus, אבל היתרות חייבות להישאר מבודדות.
 
-## נסה את זה על Taira {#try-it-on-taira}
+## ניסוי ב-Taira {#try-it-on-taira}
 
-קריאות קריאה בלבד אלה מציגות הגדרות נכסים אמיתיות ברשת הבדיקת ציבורית Taira:
+הקריאות האלה, לקריאה בלבד, מציגות הגדרות נכסים אמיתיות ברשת הבדיקות הציבורית Taira:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +72,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-למצוא את הגדרה הנוכחית של נכס תשלום Taira XOR:
+מצאו את ההגדרה הנוכחית של XOR, נכס העמלה של Taira:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -80,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-חפשו הגדרות שיש בה מטא-נתונים:
+חפשו הגדרות שנושאות מטא-נתונים:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -89,34 +90,37 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-כל שלוש הדוגמאות הן פעולות קריאה. כדי להנפיק, לשרוף או להעביר נכסים ב-Taira, השתמשו בחשבון שמומן מה-faucet ובתהליך הארנק המאובטח שב-[התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md).
+כל שלוש הדוגמאות הן פעולות קריאה. כדי להנפיק, לשרוף או להעביר נכסים ב-Taira, השתמשו בחשבון שקיבל כספים מהברז ובתהליך המוגן שמתואר ב[התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md).
 
-לדוגמה של נכס Taira ששילם תשלום, שמור את עוזר ה-faucet מ [Get Testnet XOR ב Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) כ- `taira_faucet_claim.py`, ואז תדרוש קודם את נכס ה-faucet ותשתמש בו כמכשיר הגז העסקי:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-```
-
-לאחר מכן רשום `--metadata ./taira.tx-metadata.json` ב`ledger asset mint`, `ledger asset burn` ו `ledger asset transfer` פקודות.
+כל פקודת `ledger asset mint`, `burn` ו-`transfer` זקוקה למשלם עמלה. השתמשו ב-`--fee-payer authority` כדי לשלם מהחשבון החותם.
 
 ## הוראות {#instructions}
 
 אפשר לרשום, להנפיק, לשרוף ולהעביר נכסים באמצעות ההוראות המיוחדות של Iroha:
 
-- [`Register` ו `Unregister`](/he/blockchain/instructions.md#un-register)
-- [`Mint` ו `Burn`](/he/blockchain/instructions.md#mint-burn)
+- [`Register` ו-`Unregister`](/he/blockchain/instructions.md#un-register)
+- [`Mint` ו-`Burn`](/he/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/he/blockchain/instructions.md#transfer)
-- [`SetKeyValue` ו `RemoveKeyValue`](/he/blockchain/instructions.md#setkeyvalue-removekeyvalue)
+- [`SetKeyValue` ו-`RemoveKeyValue`](/he/blockchain/instructions.md#setkeyvalue-removekeyvalue)
+
+הכללים האלה חלים כברירת מחדל:
+
+| פעולה | מי יכול לבצע אותה | אסימונים לחשבונות אחרים |
+| --- | --- | --- |
+| רישום הגדרה בדומיין | בעל הדומיין | אין |
+| הנפקה | בעל ההגדרה | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| שריפה | מחזיק היתרה או בעל ההגדרה | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| העברת יתרה | מחזיק היתרה | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+בעל ההגדרה יכול גם להגביל חשבונות: לחסום העברות, להגביל את הסכום היוצא בפרק זמן או להגביל את היתרה. ראו [בקרות על העברת נכסים](/he/blockchain/financial-instruments.md#asset-transfer-controls).
 
 ראו גם:
 
-- [מדריך CLI](/he/get-started/operate-iroha-via-cli.md)
-- [Rust הדרכה](/he/guide/tutorials/rust.md)
-- [Python הדרכה](/he/guide/tutorials/python.md)
-- [JavaScript/TypeScript הדרכה ](/he/guide/tutorials/javascript.md)
+- [מדריך ה-CLI](/he/get-started/operate-iroha-via-cli.md)
+- [המדריך המעשי ל-Rust](/he/guide/tutorials/rust.md)
+- [המדריך המעשי ל-Python](/he/guide/tutorials/python.md)
+- [המדריך המעשי ל-JavaScript/TypeScript](/he/guide/tutorials/javascript.md)
 - [מודל נתונים](/he/blockchain/data-model.md)
-- [NFTs](/he/blockchain/nfts.md)
+- [NFT](/he/blockchain/nfts.md)
+- [נאמנות מובנית לנכסים](/he/blockchain/escrow.md)
+- [מכשירים פיננסיים](/he/blockchain/financial-instruments.md)

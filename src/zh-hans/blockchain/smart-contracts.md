@@ -1,81 +1,130 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 4281cb307762443c85b67659310da69f1f1ea5b99926bad43b90abe36e87075e
+translation_source_hash: 04bf1c35e445d84a3dfec7dd13b4c1cde85aad7f901dd28f5ceecc82ff3fd751
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 智能合同 {#smart-contracts}
+# 智能合约 {#smart-contracts}
 
+智能合约是在 Iroha 虚拟机（IVM）上运行、并在交易中更改账本状态的程序。你可以使用 Kotodama 编写智能合约，部署它，并调用它的函数，这些函数称为*入口点*。要逐步部署和调用智能合约，参见[构建并部署智能合约](/zh-hans/cookbook/smart-contracts.md)。
 
-Iroha 交易执行`Executable`的有效载荷.目前的数据模型支持:
+<FlowScene name="contract">
 
-- `Executable::Instructions`:一个顺序的 Iroha 特殊指令集
-- `Executable::ContractCall`:向部署的合同实例进行附属参考调用
-- `Executable::Ivm`:Iroha VM 字节码
-- `Executable::IvmProved`:Iroha VM 字节码,具有预先计算的指令覆盖和证明承诺.
+1. 你将 Kotodama 源代码编译为 IVM 字节码。
+2. 部署交易将字节码存储到账本上，并为其分配一个地址。
+3. 客户端签署一笔交易，调用该地址上的入口点。
+4. 每个验证节点都在 IVM 中运行该程序，并得到相同的状态更改。
+5. 该调用报告事件，供应用程序跟踪。
 
-Kotodama 是 Iroha 一个高层级的智能合同语言 `.ko` 源文件编译到确定性 IVM 通常存储的字节码 `.to` 用于部署的构件. Kotodama 目标 IVM 没有针对性 RISC-V 或 WebAssembly.
+</FlowScene>
 
-第一个版本仅支持 ABI 版本 1. 系统调用和指针-ABI 政策是通过录取和执行执行的无条件 V1 合同;没有替代运行模式.
+一笔交易携带一个 `Executable` 载荷：
 
-## 什么时候使用智能合同 {#when-to-use-smart-contracts}
+- `Executable::Instructions`：一组有序的 Iroha 特殊指令
+- `Executable::ContractCall`：通过引用调用已部署的合约实例
+- `Executable::Batch`：指令和合约调用的有序组合，它们一起成功或一起失败
+- `Executable::Ivm`：Iroha VM 字节码
 
-在交易可以直接表达时,使用正常指令:
+数据模型还定义了 `Executable::IvmProved`，用于附带输出证明的字节码。没有任何网络接受它：Torii 会以 `PRTRY:PROVED_EXECUTION_UNAVAILABLE` 拒绝此类交易。
 
-- 登记或撤销物件
+Kotodama 是 Iroha 的高级智能合约语言。`.ko` 源文件会编译为确定性的 IVM 字节码，通常存储为用于部署的 `.to` 构件。Kotodama 只以 IVM 为目标，不以 RISC-V 或 WebAssembly 为目标。
+
+IVM 是唯一的虚拟机，版本 1 是唯一的应用程序二进制接口（ABI）。ABI 定义程序可以使用的系统调用和数据格式。节点在接受程序时检查它，并在运行程序时再次检查。
+
+## 何时使用智能合约 {#when-to-use-smart-contracts}
+
+如果交易可以直接表达，使用普通指令：
+
+- 注册或注销对象
 - 铸造、销毁或转移资产
-- 更新的元数据
-- 授予或撤销许可证
+- 更新元数据
+- 授予或撤销权限
 - 执行触发器
 - 设置链上参数
 
-使用智能合同,当交易需要包装逻辑时难以将其表达为静态指令序列,或者如果部署的合约实例应该通过参考调用.
+如果交易需要打包的逻辑，而这种逻辑难以用静态指令序列表达，或者应通过引用调用已部署的合约实例，就使用智能合约。
 
-## IVM 执行式 {#ivm-executables}
+## IVM 可执行内容 {#ivm-executables}
 
-`Executable::Ivm`载有原始的 IVM 字节码.节点执行该字节码在连锁配置的运行时限制内.保持字节码小和确定性;合同是交易执行的一部分,因此影响共识.
+`Executable::Ivm` 携带原始的 IVM 字节码。节点在为链配置的运行时限制内执行该字节码。保持字节码小巧且具有确定性；合约是交易执行的一部分，因此会影响共识。
 
-`Executable::IvmProved` 适用于检测载体流,它载有:
+编译后的程序以 48 字节的头部开始。它声明头部版本、执行限制、ABI 版本，以及编译该程序时所针对的 ABI 的哈希值。
 
-- IVM 字节码
-- 一个确定性指令覆盖
-- 执行事件承诺
-- gas政策承诺
+<ByteLayout name="ivm">
 
-证明将重叠链接到执行的字节码. 根据管道政策,验证人员可以作为额外的安全检查来验证证明和重播执行.
+1. 前四个字节是 `IVM` 后跟一个零字节。
+2. 头部主版本号为 `1`。
+3. 头部次版本号为 `1`。
+4. 模式为 `00`；对于带有零知识轨迹运行的程序，模式为 `01`。
+5. 周期限制适用于零知识轨迹。对于其他程序，该值为零。
+6. ABI 版本为 `1`。
+7. ABI 哈希值指明程序所需的确切系统调用集合。
 
-## 部署的合同调用 {#deployed-contract-calls}
+</ByteLayout>
 
-`Executable::ContractCall`通过地址调用部署的合同实例. 在合同代码被单独注册时,使用此指令,并且交易应以引用方式调用它,而不是每次携带字节代码.
+指令宽度为 32 位，使用 32 个 64 位通用寄存器。寄存器 `r0` 的读取值始终为零。参见[头部规范](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/ivm_header.md)和 [IVM README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/README.md)。
 
-## 合同使用周期和所有权 {#contract-lifecycle-and-ownership}
+以下限制适用于每次运行。网络可以更改这些值：
 
-每个已部署地址都会保留一条 `ContractLifecycleControlV1` 记录，即使合约处于非活动状态也是如此。该记录包含不可变的首次部署来源、当前和待定所有者、任何可撤销的 Parliament 委托、活动代码哈希、非零比较交换修订版，以及任何保留的紧急暂停。直接部署会记录部署账户。Parliament 部署会记录其提议者、提案内容 ID 和成功的治理尝试 ID。
+| 限制 | 默认值 |
+| --- | --- |
+| Gas | 签名者在交易中设置的 gas 限额，不超过区块的 gas 限额 |
+| 内存 | 1 MiB |
+| 输出 | 4,096 项和 8 MiB |
+| 已部署合约的字节码大小 | 16 MiB |
 
-生命周期所有者可以是一个账户或 Parliament。账户所有权变更使用相互独立的要约和接受操作；接受要约会清除任何 Parliament 委托。账户所有者可以允许 Parliament 激活或停用合约，之后也可以撤销该委托，但委托绝不允许 Parliament 转移所有权。由 Parliament 拥有的变更和 Parliament 接受操作通过经过认证的治理效果实施。
+Gas 用于计量程序的工作量。gas 耗尽的程序会停止，其所有更改都会撤销。
 
-原始 `ActivateContractInstance` 和 `DeactivateContractInstance` 指令仅供当前账户所有者使用。它们必须携带记录中完全匹配的 `expected_revision`；过时或为零的修订版会以失败关闭方式失败。原始激活无法创建生命周期记录，并且会在更改 `active_code_hash` 前验证已注册的工件、清单和 ABI。停用会清除活动代码哈希，但保留所有权和来源。每次成功的生命周期转换都会推进修订版并发出完整的转换后状态。
+## 已部署合约的调用 {#deployed-contract-calls}
 
-激活也可以在一个清单声明的生命周期子中进行. `EntryPointKind::Hajimari` 进入点 (`hajimari`/`始まり`) 阶段 `Hajimari`. 重新将一个活跃地址转换为其表包含一个 `EntryPointKind::Kaizen` 进入点 (`kaizen`/`改善`) 阶段 `Kaizen`. 约束力立即变化,但合同还没有完成: `Kotoage` 和 `View` 调用被拒绝直到确切的阶段式子成功.另一个激活也被拒绝,而子还在等待.
+`Executable::ContractCall` 按地址调用已部署的合约实例。当合约代码已单独注册，且交易应通过引用调用它，而不是每次都携带字节码时，使用此方式。该调用指定合约地址、预期的代码哈希值、入口点及其参数。如果合约当时的代码与之不同，调用会失败。
 
-在同一合约地址和新代码哈希上，通过 `Executable::ContractCall` 调用分阶段的钩子，使用准确的 `hajimari` 或 `kaizen` 入口点以及清单声明的参数。运行时提供地址和选择器作用域的 `CanInvokeContractEntrypoint` 权限；调用者不得创建或授予该权限。待处理标记包含由运行时生成的确定性 `transition_id` 和新的 `code_hash`；`Kaizen` 标记还包含 `previous_code_hash`。客户端不得计算或提交 `transition_id`。钩子成功时以原子方式消耗该标记；失败时则保持待处理状态，以便稍后重试。
+合约地址以 `irohac` 开头。它由网络 ID、数据空间、部署者账户和部署编号派生而来，因此同一合约在每个网络上的地址都不同。
 
-紧急级别议会的提案可以限制最多3600个区块,如果它绑定了当前的修订,代码哈希和非零事件摘要.从施加高度到,但不包括,过期高度.过期恢复执行,但不会删除保留.一个认证的 `CompleteEmergencyHoldRetrospective` 动作必须在记录清除之前绑定确切保留 IDs 和摘要加上非零发现根;另一个保留不能被强加,而后期仍未完成.
+Kotodama 有四种入口点：
 
-当应用程序 API 启动时,请用 `GET /v1/gov/contracts/{contract_address}`读取保留状态.其 `found` 字段意味着存在生命周期记录,而不是地址目前具有活跃代码.
+| 声明 | 用途 |
+| --- | --- |
+| `kotoage fn` (`言挙げ fn`) | 可以更改状态的公共函数 |
+| `view fn` | 只读取状态的公共函数 |
+| `hajimari` (`始まり`) | 首次激活后运行一次，用于设置状态 |
+| `kaizen` (`改善`) | 升级后运行一次，用于迁移状态 |
 
-## 运营指导 {#operational-guidance}
+每个公共函数都声明谁可以调用它。`authorize(anyone)` 允许所有账户调用。`authorize(Name)` 只允许持有该合约的 `Name` 权限的账户调用。合约所有者通过 [`CanUseContractPermission`](/zh-hans/reference/permissions.md) 授予该权限。
 
-- 保持合约的确定性.合对等节点为不应取决于本地墙钟时间,主机文件系统状态,网络调用或其他对等节点本地输入.
-- 请保持 payload 精简。大型 bytecode 会增加交易大小和区块传播成本。
-- 对于简单的账本更改,最喜欢输入说明.它们的审计更容易,执行也更便宜.
-- 将合同升级和注册许可作为高风险的操作控制.
+## 合约生命周期与所有权 {#contract-lifecycle-and-ownership}
 
-此外,请参见:
+每个已部署的地址都保留一条 `ContractLifecycleControlV1` 记录，合约处于非活动状态时也是如此。该记录包含不可变的首次部署来源信息、当前所有者和待接任所有者、任何可撤销的议会委派、活动代码哈希值、上一次处于活动状态的代码的哈希值、非零的比较并交换修订号，以及任何保留的紧急冻结。直接部署会将提交交易的账户指定为所有者，并将其记录为部署来源。议会部署将议会指定为所有者，而其提案人、提案内容 ID 和成功的治理审议流程 ID 仅作为来源信息记录。
 
-- [指示](/zh-hans/blockchain/instructions.md)
+任何已注册的账户只要支付费用，就可以注册合约构件并部署它。已配置的受保护命名空间是例外：在其中，只有经过认证的议会部署路径才能创建第一条生命周期记录。
+
+生命周期的所有者要么是一个账户，要么是议会。账户所有权的变更先使用 `OfferContractOwnership`，再由待接任所有者使用 `AcceptContractOwnership`；当前所有者可以使用 `CancelContractOwnershipOffer` 撤回尚未接受的所有权移交。接受移交会清除任何议会委派。如果账户拥有合约，或者是某个未完成移交中的待接任所有者，则移除该账户的操作会被拒绝。
+
+账户所有者可以允许议会升级、激活或停用合约，之后再撤销该委派。委派绝不允许议会转移所有权或更改委派本身。由议会拥有的合约的变更以及议会对所有权的接受，都通过经过认证的治理效果来实施。
+
+原始的 `ActivateContractInstance` 和 `DeactivateContractInstance` 指令仅供当前拥有该合约的账户使用。它们必须携带该记录确切的 `expected_revision`；修订号过时或为零时一律拒绝。原始激活不能创建生命周期记录，并且会在更改 `active_code_hash` 之前验证已注册的构件、清单和 ABI。新代码必须保持合约状态可读：它不能移除或重命名现有的状态键，也不能更改其类型。如果它添加了单个值，则必须有一个 `kaizen` 钩子来设置该值。停用会清除活动代码哈希值，但保留所有权和来源信息。每次成功的生命周期转换都会使修订号递增，并发出完整的转换后状态。
+
+激活还可以暂存一个由清单声明的生命周期钩子。如果首次激活的清单包含 `EntryPointKind::Hajimari` 入口点（`hajimari`/`始まり`），则会暂存 `Hajimari`。如果将活动地址重新绑定到清单包含 `EntryPointKind::Kaizen` 入口点（`kaizen`/`改善`）的代码，则会暂存 `Kaizen`。绑定会立即更改，但合约尚未就绪：在确切的已暂存钩子成功之前，每次 `Kotoage` 和 `View` 调用都会被拒绝。钩子处于待处理状态时，再次激活也会被拒绝。
+
+使用 `Executable::ContractCall` 调用已暂存的钩子，合约地址不变，使用新的代码哈希值，并使用确切的 `hajimari` 或 `kaizen` 入口点及其清单声明的参数。调用方需要针对该确切地址和钩子的 `CanInvokeContractEntrypoint` 权限。拥有该合约的账户可以授予该权限，也可以授予自己。待处理标记包含由运行时生成的确定性 `transition_id` 和新的 `code_hash`；`Kaizen` 标记还包含 `previous_code_hash`。客户端既不计算也不提交 `transition_id`。钩子成功时以原子方式消耗该标记，失败时则保留该标记的待处理状态，以便之后重试。
+
+紧急级别的议会提案只有通过完整的议会流程，并获得政策陪审团原始席位中至少三分之二的赞成票，才能施加冻结。冻结会绑定当前修订号、代码哈希值和一个非零的安全事件摘要，最长持续 3,600 个区块。它只能暂停调用和触发器执行：不能延长，也不能更改代码、所有权或委派。从施加冻结的高度开始，直到过期高度（不包括过期高度），调用和匹配的触发器执行都会被阻止。到期后会自动恢复执行，但不会清除冻结记录。之后必须通过一项经过认证的 `CompleteEmergencyHoldRetrospective` 操作，绑定确切的冻结 ID 和摘要，以及一个非零的调查结论根，才能清除该记录；在事后审查完成之前，不能施加另一次冻结。
+
+启用应用 API 后，经过身份验证的客户端可以使用 `GET /v1/gov/contracts/{contract_address}` 读取保留的状态。其中的 `found` 字段表示存在生命周期记录，并不表示该地址当前有活动代码。
+
+## 运维建议 {#operational-guidance}
+
+- 保持合约的确定性。合约行为不得依赖本地挂钟时间、主机文件系统状态、网络调用或对等节点本地的其他输入。
+- 保持载荷紧凑。大型字节码会增加交易大小和区块传播成本。
+- 对于简单的账本变更，优先使用带类型的指令。它们更易于审计，执行成本也更低。
+- 将合约所有权和钩子权限视为高风险的运维控制项。所有者可以替换合约的代码。
+
+相关内容：
+
+- [构建并部署智能合约](/zh-hans/cookbook/smart-contracts.md)
+- [指令](/zh-hans/blockchain/instructions.md)
 - [触发器](/zh-hans/blockchain/triggers.md)
-- [许可证](/zh-hans/blockchain/permissions.md)
-- [数据模型方案](/zh-hans/reference/data-model-schema.md)
+- [权限](/zh-hans/blockchain/permissions.md)
+- [数据模型 schema](/zh-hans/reference/data-model-schema.md)

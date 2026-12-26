@@ -2,113 +2,82 @@
 
 ## Outcome
 
-Register a three-member weighted multisig account on Taira, propose a
-metadata instruction, approve it with enough weight to meet quorum, and
-verify execution from the multisig account's state.
+Create an account that several people control together. You will register a
+three-member weighted multisig account on a local network, propose a metadata
+change, approve it with enough weight to meet the quorum, and verify the result
+in the multisig account's state.
 
 ## Prerequisites
 
-- Three canonical I105 signatory IDs in `SIGNER_A`, `SIGNER_B`, and
-  `SIGNER_C`.
-- Funded Taira configurations for signers A and C. The proposer and every
-  approver pays for their own transaction.
-- `taira.tx-metadata.json` built from the current faucet response, never
-  from a copied fee asset ID.
-- A Rust client project pinned to the same Iroha source revision as Taira for
-  the registration step. The later proposal and approval steps use the CLI.
-- The current executor's multisig feature enabled. Registration is
-  available to ordinary accounts in the default Iroha 3 runtime, although
-  Taira policy and fee admission still apply; use localnet if the public
-  deployment denies it.
+- A generated local network from [Launch Iroha](/get-started/launch-iroha.md),
+  with `./localnet/client.toml`, and the `iroha` and `kagami` binaries.
+- `jq` and `openssl`.
+
+Create one client per member. Every member who proposes or approves pays for
+their own transaction, so fund A and C. The transfer also registers each
+account:
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## Steps
 
 ### 1. Register a weighted policy
 
-Signer C has weight 2; A and B have weight 1 each. A quorum of 3 therefore
-requires C plus either A or B. Derive the canonical account from that exact
-policy before registration, then pass the same value to
-`MultisigRegister::with_account`:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-Save the printed value for the CLI steps:
+A policy lists member public keys, a weight for each, and a quorum. Signer C has
+weight 2; A and B have weight 1 each. A quorum of 3 therefore requires C plus
+either A or B.
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-At the pinned commit, the CLI registration command prints its temporary seed
-before the runtime rekeys it. Do not reuse that seed as the controller. There
-is no controller private key: multisig authority comes only from approved
-proposals.
+The account ID is derived from the policy, so the same keys, weights, and quorum
+always give the same account. There is no controller private key: multisig
+authority comes only from approved proposals. Members that do not have an account
+get one. `--transaction-ttl` limits how long a proposal can collect
+approvals; the default is one hour.
 
 ### 2. Build one instruction without submitting it
 
-The global `-o` switch serializes an instruction array to standard output.
-It does not submit a transaction and therefore spends no fee.
+The global `--emit-instructions` switch prints an instruction array to standard
+output. It does not submit a transaction and therefore spends no fee. The value
+must be [canonical JSON](/blockchain/metadata.md#json-input-for-the-cli), so the
+command sends no line break after it.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -118,33 +87,34 @@ jq . multisig-instructions.json
 
 ### 3. Propose as signer A
 
-The proposer automatically contributes its own weight. Capture the exact
-instruction hash printed by the CLI; approvals bind to that hash.
+The proposer automatically contributes their own weight. The nonce identifies
+this proposal: keep it, and use the same value if you must retry.
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-List the still-pending proposal with an explicit finite selector:
+An approval names both values: `proposal_id` selects the proposal, and
+`instructions_hash` commits to its exact contents. The text output is needed here
+because the JSON receipt does not include them.
+
+List the pending proposal and check its contents before you approve it:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
@@ -154,80 +124,125 @@ A's weight 1 plus C's weight 2 reaches quorum 3 and executes the proposed
 instruction as the multisig account.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-The Rust client can continue with the same policy-derived account and the two
-lifecycle instructions used above:
+### 5. Do the same from Rust
+
+Here `registrar`, `signer_a_client`, and `signer_c_client` are
+`iroha::blocking::Client` values, and `key_a`, `key_b`, and `key_c` are the
+members' `PublicKey` values:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
+
+`nonce_bytes` is a nonzero random `[u8; 32]`. Registration rejects an account ID
+that does not match the policy.
 
 ## Verify
 
-Read the post-state and confirm the proposal is no longer pending:
+Read the resulting state and confirm that the proposal is not pending:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-The metadata value must be `"approved"`, the captured instruction hash must
-no longer appear as pending, and the inspected controller must show weights
-`1, 1, 2` with quorum `3`.
+The metadata value must be `"approved"`, the proposal must be absent from the
+list, and the inspected policy must show threshold `3` and total weight `4`.
 
 ## Troubleshooting
 
-- `signatory is not part of multisig` means the proposing or approving
-  client does not correspond to one of the I105 IDs registered in the
-  policy.
+- `not qualified to propose multisig` or `not qualified to approve multisig`
+  means that the client's key is not a member of the policy.
+- `multisig occurrence already reserved` means that a proposal with this nonce
+  reached the ledger. Look for it before you create another one with a new
+  nonce.
 - A final approval can be rejected when the multisig account lacks
   permission to execute the proposed instructions. Grant authority to the
   multisig account, not merely to its individual signers, then let a
   remaining signer retry.
-- A missing pending proposal can mean quorum was already reached, the TTL
-  expired, or the wrong instruction hash/account selector was used. Query
-  the post-state before proposing again.
+- A missing pending proposal can mean that the quorum was already reached, the
+  TTL expired, or the wrong account was selected. Query the resulting state
+  before proposing again.
 - Duplicate approvals do not add weight. Each registered signatory
   contributes its configured weight at most once.
-- Directly signing a normal transaction as the controller is forbidden.
-  Always use `MultisigPropose` and `MultisigApprove`.
-- If later commands cannot find the account printed during CLI registration,
-  you captured the temporary seed. Derive the canonical account from the
-  ordered policy and register with that value as shown above.
+- To withdraw a proposal, run `ledger multisig cancel` with its ID and hash and a
+  new nonce. The cancellation is itself a proposal and needs the same quorum.
 
 ## Source and related docs
 
-- [Multisig integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)
-- [Multisig data model at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI multisig implementation at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
+- [Multisig integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [Multisig data model at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [CLI multisig implementation at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
 - [Transactions](/blockchain/transactions.md)
 - [Permissions and roles](./permissions-and-roles.md)

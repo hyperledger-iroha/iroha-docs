@@ -1,47 +1,47 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/index.md
-translation_source_hash: ec7fc2f950b007f52d837473ad7021565923e537df1d18b86055fb483cda375c
+translation_source_hash: d9790d9ca7ea3e55f26c523da8e16d05977fe5effd9496d3368788f498d42fd4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Xavfsizlik {#security}
 
-Maxfiy ma’lumotlar va qiymatni boshqaradigan har qanday tizim kabi Iroha joylashtirishni xavfsiz qilishingiz kerak. Imzolash kalitlarini, tarmoqga kirishni, tugun operatsiyalarini, monitoringni va hodisalarga javob berishni himoya qiling. Blokcheyn rejistri bu nazoratlarni talab qilmasligini anglatmaydi.
+Iroha joylashtirilgan tizimni nozik ma’lumotlar va qiymat bilan ishlaydigan har qanday tizim kabi himoya qiling. Imzolash kalitlari, tarmoqqa kirish, tugunlar ekspluatatsiyasi, monitoring va hodisalarga javob berishni muhofaza qiling. Reyestr bu nazorat choralariga bo‘lgan ehtiyojni yo‘qotmaydi.
 
-### Navigatsiya {#navigation}
+## Navigatsiya {#navigation}
 
-Ushbu bo‘limda siz o‘z Iroha tarmog‘ingizni himoya qilishning turli jihatlari haqida ma’lumot olishingiz mumkin. Batafsil ma’lumot olish uchun quyidagi mavzulardan birini tanlang:
+Bu bo‘limda Iroha tarmog‘ini himoya qilishning turli jihatlari yoritilgan. Batafsil ma’lumot uchun quyidagi mavzulardan birini tanlang:
 
-- [Xavfsizlik printsiplari](./security-principles):
+- [Xavfsizlik tamoyillari](./security-principles.md):
 
-Ma'lumotlarni himoya qilish va buzilish xavfini kamaytirish bo'yicha asosiy tamoyillar.
+  Ma’lumotlarni himoya qilish va buzib kirish xavfini kamaytirishning asosiy tamoyillari.
 
-- [Virtual Shaxsiy Tarmoqlar](./vpn.md):
+- [Virtual xususiy tarmoqlar](./vpn.md):
 
-Shaxsiy yoki konsortsium joylashtirishlarda tengdoshdan-tengdoshga, Torii va operatorga kirishni cheklash uchun VPN dan qanday foydalanish kerak.
+  Yopiq yoki konsorsium tarmoqlarida tugunlararo aloqa, Torii va operator kirishini cheklash uchun VPN-dan foydalanish tartibi.
 
-- [Operatsion Xavfsizlik](./operational-security.md):
+- [Operatsion xavfsizlik](./operational-security.md):
 
-Kirish, nazorat, hodisalarga javob berish va operator ish stantsiyalari uchun kunlik nazoratlar.
+  Kirish huquqi, monitoring, hodisalarga javob berish va operatorlarning ish stansiyalari uchun kundalik nazorat choralari.
 
-- [Firibgarlikni kuzatish](./fraud-monitoring.md):
+- [Firibgarlik monitoringi](./fraud-monitoring.md):
 
-Blockchain daftaridagi hodisalar, so‘rovlar, ruxsatlar va operatsion signallarni shubhali faollikni aniqlash va javob dalillarini saqlash uchun qanday ishlatishni.
+  Shubhali faollikni aniqlash va javob dalillarini saqlash uchun reyestr hodisalari, so‘rovlar, ruxsatlar va ekspluatatsiya signallaridan foydalanish tartibi.
 
 - [Parol xavfsizligi](./password-security.md):
 
-Parol entropiyasi, kuchli parol yaratish va umumiy muvaffaqiyatsizlik holatlari.
+  Parol entropiyasi, kuchli parol tuzish va keng tarqalgan zaifliklar.
 
-- [Ommaviy Kalitli Kriptografiya](./public-key-cryptography.md):
+- [Ochiq kalitli kriptografiya](./public-key-cryptography.md):
 
-Ommaviy kalit shifrlash, imzolar va tasdiqlangan aloqalar.
+  Ochiq kalitli shifrlash, imzolar va autentifikatsiyalangan aloqa.
 
-  - [Kriptografik Kalitlarni Yaratish](./generating-cryptographic-keys.md):
+  - [Kriptografik kalitlarni yaratish](./generating-cryptographic-keys.md):
 
-    `kagami` bilan qo‘llab-quvvatlangan kriptografik kalitlarni yarating.
+    Qo‘llab-quvvatlanadigan kriptografik kalitlarni `kagami` bilan yarating.
 
-  - [Kryptografik Kalitlarni Saqlash](./storing-cryptographic-keys.md):
+  - [Kriptografik kalitlarni saqlash](./storing-cryptographic-keys.md):
 
-Kriptografik kalitlarni joylashtirishga mos qatlamli nazorat vositalaridan foydalangan holda saqlang.
+    Kriptografik kalitlarni joylashtirishga mos ko‘p qatlamli nazorat choralari bilan saqlang.

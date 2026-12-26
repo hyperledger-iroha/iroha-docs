@@ -30,8 +30,8 @@ generate a new key directory with `kagami`:
 cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-The parent directory must exist. The target must be new or already owned by the
-current user, mode `0700`, free of symbolic links, and empty. Kagami writes
+The parent directory must exist, and the target directory must not. Kagami creates
+it so that only you can open it. Kagami writes
 `public.key` and `private.key` with mode `0600`; `--pop` also writes `pop.hex`.
 The command fails on platforms where Kagami cannot enforce the owner-only
 filesystem rules.
@@ -56,6 +56,29 @@ Encryption at rest protects a stored copy. It does not protect a key after an
 unauthorized process or operator obtains the decrypted bytes. Harden the host,
 restrict runtime access, and monitor signing activity.
 
+## Node Key Files
+
+`iroha3d` reads a node's private keys from fixed files in `<data_dir>/secrets/`:
+
+| File            | Purpose                                              | If the file is missing             |
+| --------------- | ---------------------------------------------------- | ---------------------------------- |
+| `validator.key` | Identifies the node and signs its consensus votes    | The node refuses to start          |
+| `transport.key` | Identifies the node in encrypted peer connections    | The node creates a new key         |
+| `streaming.key` | Encrypts the node's own streaming session snapshots  | The node creates a new key         |
+
+The node refuses a key file that other users can read, that is a symbolic link, or
+that has more than one hard link. The directories above it must not be writable by
+other users.
+
+Create `validator.key` on the host that uses it, with `kagami node init`. Never run
+two nodes with the same validator key. If both sign, the network can record the
+conflicting votes as evidence of misbehavior.
+
+Back up `validator.key` separately from the node's state. Do not include the
+consensus safety records, `<data_dir>/state/kura-sumeragi-records`, in any backup or
+disk image. They stop the validator from voting twice, and an old copy cannot do
+that.
+
 ## Protect Signing Workflows
 
 - Use named operator identities, strong authentication, and audited access to
@@ -72,7 +95,8 @@ restrict runtime access, and monitor signing activity.
 Plain-text client configuration is suitable only for local development and
 controlled tests. A production integration should obtain signatures through
 its approved custody boundary. The stock Iroha CLI reads a private key from
-client configuration and does not provide a generic external-signer adapter.
+client configuration, or from the owner-only file that `private_key_file` names.
+It does not provide a generic external-signer adapter.
 Custom clients can construct the transaction payload hash and attach a
 signature produced by an external signer.
 
@@ -100,8 +124,10 @@ Prepare replacement before an incident. The procedure must identify:
 4. for an account, how authorized controller replacement or social recovery
    creates the replacement canonical `AccountId` and migrates linked state
 5. for a node or peer, how an authorized on-chain consensus-key rotation or
-   disablement is coordinated with the BLS PoP, activation and overlap policy,
-   local key configuration, `trusted_peers_pop`, and deployment topology
+   disablement is coordinated with the new key's PoP, activation and overlap
+   policy, local key configuration, `trusted_peers_pop`, and deployment topology.
+   In a permissioned network the validators are fixed in genesis, so replacing an
+   exposed validator key means creating a new network
 6. how dependent configurations, applications, and operators adopt the new
    `AccountId`, public key, or peer identity
 7. how the old key's authority is removed and its copies are archived or

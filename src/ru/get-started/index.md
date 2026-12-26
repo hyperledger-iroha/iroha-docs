@@ -1,56 +1,69 @@
 ---
 translation_locale: ru
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 — это платформа первого выпуска Hyperledger Iroha. Она поддерживает сети с саморазмещением и модель развертывания мульти-пространства данных SORA Nexus из одной детерминированной кодовой базы.
+Iroha 3 — блокчейн-платформа для регистрации аккаунтов и активов, их перемещения по явным разрешениям и выполнения смарт-контрактов. Одно и то же программное обеспечение обслуживает и сеть, которую вы размещаете сами, и SORA Nexus — сеть, разделённую на пространства данных.
 
-На высоком уровне, Iroha 3 объединяет:
+В общих чертах Iroha 3 сочетает:
 
-- детерминированное выполнение и хранение
-- Виртуальная машина Iroha (IVM) для переносимых смарт-контрактов
-- Norito как канонический формат сериализации
-- Torii для клиента, оператора и приложения APIs
-- Sumeragi консенсус с обязательной доступностью данных и надёжной трансляцией
-- канонические учетные записи без домена с отдельно привязанными удобочитаемыми именами
+- детерминированное исполнение и хранение
+- Iroha Virtual Machine (IVM) для переносимых смарт-контрактов
+- Norito как канонический формат передачи
+- Torii для клиентских, операторских и прикладных API
+- Sumeragi — протокол консенсуса, устойчивый к византийским сбоям, который делает блоки окончательными
+- канонические аккаунты без домена с отдельно привязанными удобочитаемыми псевдонимами
 
 ## Быстрый старт {#quickstart}
 
-Если вы начинаете с нуля, следуйте этим страницам в порядке:
+Выберите желаемый результат. Вы можете начать в браузере и установить инструменты позже.
 
-1. [Установите Iroha 3](/ru/get-started/install-iroha.md)
+<StartPaths />
+
+### Установите инструменты для своей сети {#install-the-tools-for-your-own-network}
+
+1. [Установка Iroha 3](/ru/get-started/install-iroha.md)
 2. [Запуск Iroha 3](/ru/get-started/launch-iroha.md)
-3. [Управлять Iroha 3 через CLI](/ru/get-started/operate-iroha-via-cli.md)
-4. [Подключиться к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
-5. [Спонсировать сборы за частное пространство данных](/ru/get-started/private-dataspace-fee-sponsor.md)
+3. [Работа с Iroha 3 через CLI](/ru/get-started/operate-iroha-via-cli.md)
 
-## SDKs {#sdks}
+Затем обратитесь к [сборнику рецептов](/ru/cookbook/) за короткими проверяемыми примерами: активы, NFT, разрешения, триггеры, мультиподпись, контракты и кошельки.
 
-Текущие задокументированные записи SDK на этом сайте следующие:
+- [Создание приложения](/ru/guide/applications.md)
+- [Устранение неполадок](/ru/help/overview.md)
+
+### Дополнительные сетевые функции {#optional-network-features}
+
+- [Подключение к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
+- [Спонсирование комиссий для приватного пространства данных](/ru/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+На этом сайте описаны такие актуальные отправные точки для SDK:
 
 - [Rust](/ru/guide/tutorials/rust.md)
 - [Python](/ru/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/ru/guide/tutorials/javascript.md)
 - [Kotlin, Android и Java](/ru/guide/tutorials/kotlin-java.md)
 - [Swift и iOS](/ru/guide/tutorials/swift.md)
+- [C# и .NET](/ru/guide/tutorials/csharp.md)
 
-## Ссылки операторов {#operator-references}
+## Справочные материалы для оператора {#operator-references}
 
-Страницы, которые вы будете использовать чаще всего при управлении сетью, это:
+При эксплуатации сети чаще всего нужны такие страницы:
 
 - [Работа с бинарными файлами Iroha](/ru/reference/binaries.md)
-- [генезисная ссылка блокчейна](/ru/reference/genesis.md)
-- [Torii API конечные точки](/ru/reference/torii-endpoints.md)
-- [Подключиться к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
-- [Спонсировать сборы за частное пространство данных](/ru/get-started/private-dataspace-fee-sponsor.md)
+- [Справочник по генезису](/ru/reference/genesis.md)
+- [Конечные точки Torii](/ru/reference/torii-endpoints.md)
+- [Подключение к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md)
+- [Спонсирование комиссий для приватного пространства данных](/ru/get-started/private-dataspace-fee-sponsor.md)
 - [Матрица совместимости](/ru/reference/compatibility-matrix.md)
 
-## Узнать больше {#learn-more}
+## Дополнительные материалы {#learn-more}
 
-- [Iroha исходный репозиторий](https://github.com/hyperledger-iroha/iroha)
-- [Репозиторий исходной документации](https://github.com/hyperledger-iroha/iroha-docs)
+- [Репозиторий исходного кода Iroha](https://github.com/hyperledger-iroha/iroha)
+- [Репозиторий исходных файлов документации](https://github.com/hyperledger-iroha/iroha-docs)

@@ -1,23 +1,34 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 使用 Iroha 二进制程序 {#working-with-iroha-binaries}
+# 使用 Iroha 二进制文件 {#working-with-iroha-binaries}
 
-Iroha 3 操作员的工作流程围绕四个主要二进制:
+本页说明每个 Iroha 程序的作用，以及如何构建和运行它们。
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad)用于运行一个对等节点守护进程
-- `iroha3d_taira` 对于规范 Taira 验证器启动器
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli)用于 CLI 和操作员指令
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami)用于密钥,创世,局域网和个人资料
+Iroha 3 的运维工作流围绕四个主要的二进制文件展开：
 
-## 建立从源头 {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)，用于运行对等节点守护进程
+- `iroha3d_taira`，规范的 Taira 验证节点启动器
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)，用于 CLI 命令和运维命令
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)，用于密钥、创世区块、本地网络和配置方案
 
-从上游工作空间的根源:
+仓库还包含用于特定任务的工具：
+
+| 二进制文件 | 用途 |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | 管理 [Kotodama 软件包](/zh-hans/guide/tutorials/musubi.md) |
+| `koto` | 编译和测试 Kotodama 合约，并为编辑器提供语言支持 |
+| `iroha_monitor` | 从终端监视多个对等节点 |
+| `izanami` | 针对由测试对等节点组成的网络运行[混沌测试](/zh-hans/guide/advanced/chaos-testing.md) |
+
+## 从源码构建 {#build-from-source}
+
+在上游工作区的根目录下：
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-在 `target/release/` 中,释放二进制品可使用.
+随后可以在 `target/release/` 中找到发布版二进制文件。
 
-为了检查指挥面:
+从同一检出目录构建 `kagami` 和 `iroha3d`。`kagami localnet up` 运行与其位于同一目录的 `iroha3d` 二进制文件，并拒绝来自不同源代码的二进制文件。
+
+要查看命令接口：
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## 直接从存储库中运行 {#run-directly-from-the-repository}
+## 直接从仓库运行 {#run-directly-from-the-repository}
 
-如果您不想在全球范围内安装任何东西,请使用 `cargo run`:
+如果不想全局安装任何内容，使用 `cargo run`：
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker 图像 {#docker-image}
+## Docker 镜像 {#docker-image}
 
-上游工作空间使用 `kagami localnet` 和 `kagami docker` 产生 Docker Compose 文件与检查出来的代码相匹配. `hyperledger/iroha:dev` 图像可以与生成的文件一起使用.
+上游工作区使用 `kagami localnet generate` 和 `kagami docker` 生成与已检出代码匹配的 Docker Compose 文件。镜像必须从与 Kagami 相同的 Git 修订版本构建。使用本地标签构建镜像：
 
-运行 CLI 在一个容器中:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+在容器中运行 CLI：
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-在容器中运行 Kagami:
+在容器中运行 Kagami：
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-为对等节点启动,先生成一个本地网,然后编写文件:
+要启动对等节点，首先生成本地网络和 Compose 文件：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## 我应该使用哪个二进制程序？ {#which-binary-should-i-use}
+`./localnet` 中的文件包含私钥。在容器中运行守护进程的用户 ID 必须拥有节点目录。在 Linux 上，`scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` 会以正确的所有权准备项目。
 
-- 使用 `iroha3d` 当您在公共 Taira 验证器版本之外启动或运行对等节点时.
-- 使用 `iroha3d_taira --sora` 仅用于规范的 Taira 验证器部署;它强制执行 Taira 的链,存储和运行时签字符配置文件.
-- 在需要查询账本,提交交易或检查运营商端点时使用 `iroha`.
-- 使用 `kagami`当您需要密钥,创世清单,个人资料捆绑或本地网资产时.
+如果不需要容器，`kagami localnet up` 可直接启动并管理一个四验证节点网络。
+
+## 我应该使用哪个二进制文件？ {#which-binary-should-i-use}
+
+- 如果要启动或运维公共 Taira 验证节点发布版本之外的对等节点，使用 `iroha3d`。
+- 仅将 `iroha3d_taira --sora` 用于规范的 Taira 验证节点部署；它强制执行 Taira 的链、存储和运行时签名器配置方案。它只能在 Unix 系统上运行。
+- 如果需要查询账本、提交交易或检查运维端点，使用 `iroha`。
+- 如果需要密钥、创世清单、配置包或本地网络文件，使用 `kagami`。

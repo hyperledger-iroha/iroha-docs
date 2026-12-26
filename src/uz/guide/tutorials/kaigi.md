@@ -1,257 +1,327 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# Kaigi ni JavaScript dasturida o'rnatish {#embed-kaigi-in-a-javascript-app}
 
-Kaigi meeting lifecycle-ni Iroha-da qayd etadi, browser esa audio va videoni WebRTC orqali tashiydi. Reyestr call, roster mutation, encrypted signaling metadata va final state-ni saqlaydi; u media relay emas.
+# Ilovaga Kaigi qo‘ng‘iroqlarini qo‘shish {#add-kaigi-calls-to-an-application}
 
-Ushbu qo'llanma hozirgi [Iroha JavaScript namoyishi](https://github.com/soramitsu/iroha-demo-javascript) ni kuzatib boradi. Demo birinchi chiqarilgan ilova profilini amalga oshiradi:
+Kaigi qo‘ng‘iroqni Iroha reyestriga yozib boradi: uni kim olib boradi, unda kimlar bor, xizmat qancha davom etgan va qachon tugagan. Undan uchrashuvga kim qo‘shilishi mumkinligini nazorat qilish, a’zolikni isbotlash va foydalanish hajmini bildirish uchun foydalaning. Reyestr hech qachon audio yoki video tashimaydi.
 
-- bir uy egasi va bitta mehmon
-- `transparent` Kaigi maxfiylik rejimi
-- `authenticated` xona siyosati
-- `RevealAfterJoin` tugunlar o'rtasidagi identifikatsiya xatti-harakati
-- qo'ng'iroq metadatalarida shifrlangan taklif va commit qilingan tranzaksiya metadatalarda shifrlangan javob;
+Qo‘ng‘iroq ikki maxfiylik rejimidan birida bo‘ladi. `Transparent` qo‘ng‘iroqda har bir amal uchun imzo yetarli. `ZkRosterV1` rejimi har bir hayot sikli amali va har bir foydalanish yozuvi uchun isbotni ham talab qiladi. Hamyon imzosi tranzaksiyaning haqiqiyligini tasdiqlaydi, isbot esa imzolovchi aynan shu a’zo va shu qo‘ng‘iroqqa tegishli sirni bilishini ko‘rsatadi.
 
-Kaigi protokoli ham `zk-roster-v1` ni belgilaydi, ammo joriy demo bu dalil oqimini yaratmaydi yoki taqdim etmaydi. Agar ko'prikingiz to'liq amaldagi isbot shartnomasini amalga oshirmagan bo'lsa, xususiy rejimda nazoratni taqdim etmang.
+Tranzaksiya imzolovchilari, ishtirokchilarning dastlabki hisoblari, a’zolar ro‘yxati kommitmentlari, amallar vaqti, davomiylik va haq undirilgan gaz reyestrda ko‘rinib turadi. Bu isbotlar tranzaksiya yuborishni anonim qilmaydi, a’zolikni yoki undirilgan haq summalarini yashirmaydi va muayyan audio yoki video oqim bo‘lganini tasdiqlamaydi.
 
-## Oldindan talablar {#prerequisites}
+## Qo‘ng‘iroq qanday ishlaydi {#how-a-call-works}
 
-Sizga kerak:
+<FlowScene name="kaigiCall">
 
-- Node.js 20 yoki undan yangi va Rust asbob-uskunalar zanjirlari
-- Kaigi -ga ega bo'lgan Torii oxirgi nuqtasi
-- mablag' bilan ta'minlangan uy egasi va mehmon hisobvaraqlari
-- har bir hisobvaraqning imtiyozli hamyoz yoki dastur ko'prasida imzolash kaliti
-- ikkala brauzer kontekstida ham kamera va mikrofon ruxsatlari
+1. Mezbon reyestrda qo‘ng‘iroqni yaratadi.
+2. Mezbon ishtirokchini taklif qiladi.
+3. Ishtirokchi qo‘shiladi.
+4. Mezbon qo‘ng‘iroq qancha davom etganini bildiradi.
+5. Ishtirokchi chiqadi.
+6. Mezbon qo‘ng‘iroqni tugatadi.
 
-Demo `file:../iroha/javascript/iroha_js` singil-singil bog'liqligi orqali `@iroha/iroha-js` iste'mol qiladi. Demoni o'rnatishdan oldin Iroha manbai checkoutidan SDK ni yaratish:
+</FlowScene>
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+| Bosqich | Kim imzolaydi | Ko‘rsatma | Natija |
+| --- | --- | --- | --- |
+| Yaratish | Mezbon | `CreateKaigi` | Qo‘ng‘iroq ko‘pi bilan 24 soat mavjud bo‘ladi |
+| Taklif qilish | Mezbon | Ishtirokchi ko‘rsatilgan `JoinKaigi` | Bir marta qo‘shilish ruxsati |
+| Qo‘shilish | Ishtirokchi | `JoinKaigi` | Ishtirokchi a’zo bo‘ladi |
+| Foydalanishni bildirish | Mezbon | `RecordKaigiUsage` | Davomiylik va gaz jami qiymatlarga qo‘shiladi |
+| Chiqish | Ishtirokchi | `LeaveKaigi` | Ishtirokchi endi a’zo emas |
+| Chiqarib yuborish | Mezbon | Ishtirokchi ko‘rsatilgan `LeaveKaigi` | A’zo yoki taklifnoma olib tashlanadi |
+| Tugatish | Mezbon | `EndKaigi` | Qo‘ng‘iroq yopiladi |
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+Standart bo‘lgan `Authenticated` xonasi taklifnomani talab qiladi. `Public` xonasiga istalgan kishi qo‘shilishi mumkin, chiqarib yuborilgan hisob esa mezbon uni taklif qilmaguncha taqiqlangan holda qoladi. 24 soatdan keyin ro‘yxatdan o‘tgan istalgan hisob qo‘ng‘iroqni tugatishi mumkin.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+Mezbon qo‘ng‘iroq domeniga egalik qilishi yoki u uchun `CanModifyDomainMetadata` ruxsatiga ega bo‘lishi kerak.
 
-toza SDK paketida `npm run build:native` tomonidan talab etiladigan yuk ish maydonini o'z ichiga olmaydi, shuning uchun uni Iroha manbai checkout-da qayta qurish kerak. SDK o'zgarishlaridan so'ng hujjatlashtirilgan SDK manbasi [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) raqamiga biriktirilgan.
+## CLI orqali maxfiy qo‘ng‘iroqni sinab ko‘rish {#try-a-private-call-with-the-cli}
 
-## Keyingi nuqtani tekshiring {#check-the-endpoint}
-
-Umumiy Taira testnet uchun avval Torii ning mavjudligini tekshirish:
+Yaratilgan [mahalliy tarmoqda](/uz/guide/tutorials/index.md#prepare-a-local-network) maxfiy qo‘ng‘iroqlar qo‘shimcha sozlashsiz ishlaydi va uning mijoz hisobi `universal.universal` domenida qo‘ng‘iroq o‘tkaza oladi. Avval ishtirokchining mijoz konfiguratsiyasini yarating va unga biroz XOR yuboring. Maxfiy bosqich nol bilimli isbotni o‘z ichiga oladi va mahalliy tarmoqda taxminan 20 XOR turadi, shuning uchun bitta qo‘ng‘iroqqa 100 XOR yetarli:
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Ushbu so'rovlar faqat Torii va uning reklama qilingan API hujjatiga murojaat qilish mumkinligini isbotlaydi. Ular muayyan Kaigi qo'ng'iroq mavjudligini yoki sizning hamyoningiz tranzaksiyalarni taqdim etishi mumkinligini isboti emas.
+Mezbon qo‘ng‘iroqni yaratadi va ishtirokchini taklif qiladi:
 
-Sinovga kirmang . `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}`, yoki `/v1/kaigi/relays/health` imzolanmagan holda `curl` Ushbu uchta yo'nalish uchun ruxsat etilgan operatorning imzosi kerak. Relay hodisalari oqimi kanonik aniq tarmoq hisobini imzolashni talab qiladi.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-Ko'rsatuvda "Setting"ni oching. Torii URL, va oxirgi nuqtani kashf etish zanjirni yuklashi kerak UUID, aniq `NetworkId`, va tarmoq prefiksi. yozish ko'prisi uchta qiymatni ham tanlangan oxirgi nuqta bilan bog'lashi kerak; hech qachon `NetworkId` zanjirdan UUID yoki prefiks.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Yo'nalish va tasdiqlash modeli {#route-and-authentication-model}
+Ishtirokchi o‘zining mijoz konfiguratsiyasi va sir fayli bilan qo‘shiladi hamda chiqadi:
 
-Kaigi yozma yozuvlari oddiy kotirlangan va imzolangan bitimlar ichida ko'rsatmalardir. ularni `POST /v1/pipeline/transactions` orqali yuboring va yakuniy blok dalillarini kuting.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Ariza quyidagicha boʻlib oʻqiydi:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Yo ' nalish |Tasdiqlash |
-| ----------------------------------- | --------------------------------------- |
-|`/v1/kaigi/calls/{call_id}` |ommaviy |
-|`/v1/kaigi/calls/{call_id}/signals` |Kanonik toʻgʻri tarmoq hisobini talab qilish |
-|`/v1/kaigi/calls/{call_id}/events` |Kanonik toʻgʻri tarmoq hisobini talab qilish |
+Mezbon foydalanishni bildiradi va qo‘ng‘iroqni tugatadi. Bildirilgan vaqt qo‘ng‘iroqning haqiqiy davomiyligidan uzun bo‘lishi mumkin emas:
 
-JavaScript SDK `getKaigiCall` va `listKaigiCallSignals` yordamchilarini taqdim etadi. Signallar ro'yxati aniq cursor pagination-dan foydalanadi. Qaytarilgan cursor-ni o'zgartirmasdan qayta ishlating; uni timestamp-only davom belgisi bilan almashtirmang.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Beruvchining tashqarisida imzo qo'ying {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-Integratsiyani uchta chegaraga boʻling:
+CLI sir faylini birinchi foydalanishda yaratadi. Uni saqlab qo‘ying: qo‘ng‘iroqdan chiqish yoki uni tugatish uchun xuddi shu sir kerak. `app kaigi show` qo‘ng‘iroqni, `app kaigi standing` esa o‘z a’zoligingizni ko‘rsatadi.
 
-|Chegaralar|Masʼuliyat |
-| ----------------- | -------------------------------------------------------------------- |
-|Renderer |yig'ilish shakli, taklif bog'i, ommaviy axborot vositalari nazoratlari, WebRTC taklif va javoblar |
-|Maxsus koʻprik |kalitga kirish, to'lov takliflari, ko'rsatmalarni tuzish, imzolash, yakuniylikni kutish |
-|Torii |Qo'ng'iroqlar ro'yxati, signallarni o'qish, tranzaksiyalarni taqdim etish |
+Iroha repozitoriysidagi `scripts/kaigi_demo.sh` vaqtinchalik tarmoqda to‘liq maxfiy qo‘ng‘iroqni bajaradi.
 
-Rendererga qaraydigan ko'prik aniq ravishda oxirgi nuqta kimligini qabul qilishi va xususiy kalit materialini chegaralar ortida saqlashi kerak. Hozirgi demo yuzi ushbu qisqartirilgan kontraktga teng:
+## Integratsiyani tayyorlash {#prepare-the-integration}
+
+Sahifaning qolgan qismida JavaScript SDK ishlatiladi. Python, Swift, Kotlin, Java, C# va Rust tillarida ham xuddi shu isbot va ko‘rsatma funksiyalari bor. Rust tilida `iroha::kaigi` modulidan boshlang. Boshqalarida `KaigiPrivateCallsV1`, `KaigiBlindingV1` va `KaigiSessionCallsV1` dan boshlang.
+
+JavaScript SDK va nativ qo‘shimcha modulni tugun bilan bir xil manba kodi reviziyasidan oling. Avval [paketni](/uz/guide/tutorials/javascript.md) uning nativ qo‘shimcha moduli bilan birga yig‘ing.
+
+`buildKaigiAuthorizationProofV1` va `buildKaigiUsageProofV1` uchun nativ Node bog‘lamasi kerak. Brauzer kodi isbot yaratish va imzolashga mas’ul bo‘lgan ishonchli mahalliy ilova komponentini chaqirishi shart. Brauzer kirish nuqtasi bu isbotlarni yaratmaydi.
+
+Maxfiy qo‘ng‘iroqlarni qabul qiladigan tarmoqda ikkita tekshirish kaliti bor: biri hayot sikli amallari, ikkinchisi foydalanish uchun. Zanjirdagi `zk_validity_policy_v1` parametri ularni `proofs.kaigi_authorization_vk` va `proofs.kaigi_usage_vk` maydonlarida ko‘rsatadi. Ikkala kalitni ham genezis blokida o‘rnating. Ular tugun konfiguratsiyasi emas.
+
+## Ishonchli kontekstni o‘qish {#read-the-authoritative-context}
+
+Isbot faqat qo‘ng‘iroqning aynan shu holati uchun yaroqli. Isbotni yaratishdan bevosita oldin shu holatni Torii xizmatidan o‘qing:
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` — `<domain>:<call-name>` matn shakli, masalan, `universal.universal:standup`. So‘rov imzolanadi, javob esa faqat uni imzolagan hisobga tegishli bo‘ladi. Noma’lum qo‘ng‘iroq uchun metod `null` qaytaradi.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Maydon | Vazifasi |
+| --- | --- |
+| `admission_granted` | Qo‘ng‘iroq shu hisobning qo‘shilishiga ruxsat berishi yoki bermasligi |
+| `original_account_id` | Isbotning `subjectId` qiymati |
+| `sequence` | Isbotning `participationSequence` qiymati |
+| `active_commitment_hex` | Saqlangan kommitmentingiz; chiqish yoki tugatish uchun kerak |
+| `roster_root_hex` | Mezbonning tugatish va foydalanish isbotlaridagi `preRosterRoot` |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` faqat mezbon va a’zolar uchun mavjud. Birinchi marta qo‘shilayotgan kishi mezbonning hisob identifikatorini taklifnomadan oladi.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Har bir amal holatning turli qismiga bog‘lanadi:
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Amal | Bog‘langan holat | Isbot qachon eskiradi |
+| --- | --- | --- |
+| `hostCreate` | Nol tartib raqami va bo‘sh a’zolar ro‘yxati ildizi `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | Boshqa qo‘ng‘iroq shu nomni egallasa |
+| `join` | Ishtirokchining tartib raqami, saqlangan kommitmentsiz | O‘z a’zolik holatingiz o‘zgarsa |
+| `leave` | Ishtirokchining tartib raqami va saqlangan kommitmenti | O‘z a’zolik holatingiz o‘zgarsa |
+| `hostEnd` | Nol tartib raqami, mezbonning saqlangan kommitmenti va a’zolar ro‘yxati ildizi | A’zolar ro‘yxati ildizi o‘zgarsa |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+Ishtirokchi birinchi tartib raqamidan boshlaydi. Chiqish shu raqamni sarflaydi, qayta qo‘shilishda esa keyingi raqam ishlatiladi. Hisob kalitini almashtirish dastlabki subyekt va tartib raqamini saqlab qoladi. Amaldagi voris hisob tranzaksiyani imzolaydi va o‘zining birinchi hisob identifikatorini `originalAccountId` sifatida beradi.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Qo‘shilish isbotini yaratish va biriktirish {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+Quyidagi funksiya qo‘shilish ko‘rsatmasini tuzadi. Hamyon qatlami tranzaksiyani komissiya to‘lovi bilan imzolaydi, yuboradi va yakuniylikni kutadi.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Haqiqiy demo natijasida to'liq blokli dalillar va ko'rsatilgan haq ham mavjud. Transaksiya hashini muvaffaqiyat deb bilmang.
+`blinding` — a’zoning siri. Uni `generateKaigiBlindingV1()` yaratadi. Uni hamyonning himoyalangan omborida saqlang, chunki qo‘ng‘iroqdan chiqish uchun xuddi shu sir kerak. Isbot funksiyasi o‘zi olgan massivni tozalaydi, shuning uchun misolda uning nusxasi beriladi.
 
-## Taklif shartnomasi {#invite-contract}
+Qaytarilgan kommitment, nullifikator va avtorizatsiya — kanonik Pasta skalyar baytlari. Kommitment o‘rovchilarida faqat `commitment`, nullifikator o‘rovchilarida faqat `digest` bo‘ladi. JSON har bir skalyarni aynan 32 baytli massiv ko‘rinishida ifodalaydi. Barcha bitlarni saqlang va kanonik bo‘lmagan qiymatlarni rad eting. Skalyar natijalarni reyestrning `Hash` turi orqali o‘zgartirmang, ixtiyoriy baytlarni maydon moduli bo‘yicha qisqartirmang va bu o‘rovchilarga shaxsga ishora qiluvchi ma’lumotlarni qo‘shmang.
 
-ID so'rovini aniq `domain.dataspace:meeting` shaklida ishlating. demo `kaigi.universal` ostida qo'ng'iroqlarni hosil qiladi va 32 ta to'latmagan base64url belgilari sifatida kodlangan 24 baytli kriptografik ravishda tasodifiy iltimos siridan foydalanadi .
+## Hayot siklini yakunlash {#complete-the-lifecycle}
 
-Kanonik taklifda aniq bitta `call` va bitta `secret` parametrlari mavjud:
+Maxfiy `CreateKaigi`, `JoinKaigi`, `LeaveKaigi` va `EndKaigi` ko‘rsatmalarining har biri to‘rtta qiymatning hammasini talab qiladi: kommitment, nullifikator, a’zolar ro‘yxati ildizi va isbot. `buildKaigiAuthorizationProofV1` da mos amalni ishlating va qaytgan artefaktlarni tegishli ko‘rsatma tuzuvchisiga biriktiring:
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- Yaratishda `privacyMode: { mode: "ZkRosterV1" }` ishlatiladi.
+- Chiqish uchun `active_commitment_hex` baytlaridan iborat `activeCommitment` ham kerak.
+- Mezbon tugatishi uchun mezbonning `active_commitment_hex` baytlaridan iborat `hostCommitment` va `preRosterRoot` ham kerak. Tugatish ko‘rsatmasini isbotsiz imzolash yetarli emas.
+
+Taklifnoma va mezbon tomonidan chiqarib yuborishda isbot bo‘lmaydi.
+
+Isbot yaratganingizdan keyin qo‘ng‘iroq o‘zgargan bo‘lsa, tarmoq tranzaksiyani rad etadi va baribir komissiyasini undiradi. Eskirgan mezbon isboti uchun `kaigiStaleStateV1(error)` qiymat qaytaradi: kontekstni qayta o‘qing va yangi isbot yarating. Yuborish natijasi noaniq bo‘lsa, boshqa amal kerakligini hal qilishdan oldin dastlabki tranzaksiyaning yakuniyligini va undan keyingi holatni aniqlang.
+
+`torii.streamKaigiCallEvents(callId)` funksiyasi `roster_updated`, `ended`, `relay_manifest_updated` va `usage_updated` hodisalarini bildiradi. Undan qo‘ng‘iroq haqidagi ma’lumotingizni yangilab turish uchun foydalaning.
+
+## Mezbon kommitmentini ochish orqali foydalanishni qayd etish {#record-usage-with-the-host-opening}
+
+Maxfiy foydalanish uchun foydalanish isboti sxemasidan (circuit) olingan alohida isbot kerak. U mezbon kommitmentining o‘sha saqlangan ochish qiymatini tarmoq, qo‘ng‘iroq, dastlabki mezbon, joriy ildiz, reyestr yuritadigan segment indeksi, musbat davomiylik, haq undirilgan gaz va foydalanish kommitmentiga bog‘laydi. Mezbonning saqlangan kommitmentini va keyingi segment indeksini autentifikatsiyalangan holatdan o‘qing. Ochiq davomiylik va gaz haqi uchun aniq `bigint` qiymatlaridan foydalaning:
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Ilova ichida o'zgarish `#/kaigi` da aynan shunday so'rovdir. Ikkilamchi, noma'lum, bo'sh yoki kanonik bo'lmagan parametrlarni rad eting. Demo yig'ilish muddati `scheduledStartMs` dan keyin 24 soatga o'tishini belgilaydi.
+Mezbon kommitmentning himoyalangan dastlabki ochish qiymatini `context.blinding` orqali beradi; funksiya har bir chaqiruvda shu o‘zgaruvchan ko‘rinishdan foydalanadi va uni tozalaydi. Nativ generator `context.hostCommitment` ga mos kelmaydigan ochish qiymatini rad etadi va isbotni qaytarishdan oldin uni to‘liq tekshiradi. Mezbonning faol imzolash identifikatori va o‘sha ochiq ko‘rsatkichlar bilan yuboring. Joriy ildiz, segment, tekshiruvchi siyosati va haq undirish qoidalari yozuvga ruxsat berish-bermasligini reyestrning qabul bosqichi aniqlaydi.
 
-Qo'ng'iroq sirlari mehmonning taklif metadatalarini chifrlaydi. Bu saqlovchi sirdir: uni yozib qo'ymang, analitikaga joylashtirmang yoki katta ma'lumotlar ro'yxatida saqlashingiz mumkin emas. Mehmonning alohida X25519 kalit juftligi mehmon javob signallarini chifrlashadi va u mehmon seansida mahalliy bo'lishi kerak.
+Bildirilgan foydalanish — mezbonning statistikasi. U pul o‘tkazmaydi.
 
-## Uchrashuvlar hayotiy davri {#meeting-lifecycle}
+## Tiplangan qo‘ng‘iroqlar: media kalitlari va to‘lov {#typed-calls-media-keys-and-payment}
 
-### Uy egasi {#host}
+Tarmoq boshqaruv qarori bilan `iroha.kaigi.sessions.v1` qo‘shimchasini qabul qilishi mumkin. U standart holatda faol emas. Shundan keyin yaratilgan qo‘ng‘iroqlar tiplangan qo‘ng‘iroqlar bo‘ladi. Tiplangan qo‘ng‘iroq uchun `getKaigiCall` `instance_hex` ni qaytaradi. Tiplangan qo‘ng‘iroq quyidagilarni qo‘shadi:
 
-1. Tanlangan qopchiq kimligi oxirgi nuqta zanjirining UUID, aniq `NetworkId` va prefiksiga mos kelayotganini tekshirish.
-2. Mahalliy ommaviy axborot vositalarini oching va `RTCPeerConnection` ni yaratish.
-3. SDP taklifini yarating va ICE yig'ilishining tugashini kuting.
-4. Qo'ng'iroq sirini yaratish va Kaigi signal kalitlarini qo'shish.
-5. Taklifnomaning sirini taklifni kodlash.
-6. `CreateKaigi` ga ega bo'lgan tranzaksiyani ko'tarish va imzolash shaffof, tasdiqlangan rejimda.
-7. Taklifni jonli ravishda namoyish etishdan oldin blokning aniqlangan dalillarini kuting.
+| Imkoniyat | Vazifasi |
+| --- | --- |
+| Media kaliti | Har bir a’zo shifrlangan media uchun alohida kalitning xeshini ro‘yxatdan o‘tkazadi |
+| Tarif | Mezbon bir daqiqa uchun yagona narxni belgilaydi, uni o‘zgartirib bo‘lmaydi |
+| Depozit | A’zo oldindan to‘laydi; u bundan ortiq yo‘qotishi mumkin emas |
+| Vaucher | A’zo necha millisoniya xizmat olganini imzolaydi |
+| To‘lov talabi | Mezbonga tasdiqlangan vaqt uchun, ko‘pi bilan qo‘ng‘iroqdagi vaqt uchun to‘lanadi |
+| Mablag‘ni qaytarish | Depozitning qolgan qismi a’zoga qaytadi |
+| O‘chirish | Yopilgan qo‘ng‘iroqni yana yetti kun o‘qish mumkin, keyin uni istalgan kishi o‘chirishi mumkin |
 
-Hosti seansini ochiq saqlang. Xost hisobining kanonik so'rov imzosi bilan signal yo'nalishini o'rganing, birinchi haqiqiy javobni xost signali kalitidan chiqqanda kodlash va uni `setRemoteDescription` yordamida qo'llash. Ko'proq sahifalar mavjud bo'lganda aniq `nextCursor` ni oldinga olib boring.
+A’zo aynan Torii bildirgan tarif va nusxa bilan depozit ochadi, so‘ngra u bo‘yicha vaucherlarni imzolaydi:
 
-### Mehmon {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Taklifni tekshirib ko'ring va tasdiqlang.
-2. Umumiy qo'ng'iroqlar to'plamini olib keling va taklif sirini taklifnoma bilan ochib bering.
-3. To'xtatilgan, muddati tugagan, jonli yoki shaffof bo'lmagan uchrashuvni rad eting.
-4. Mahalliy ommaviy axborot vositalarini ochish, taklifni qo'llash, SDP javobini yaratish va ICE yig'ilishini tugatish.
-5. Javobni uy egasining Kaigi ochiq kalitiga shifrlang.
-6. `JoinKaigi` qo'shimcha kanonik javob metadatalarni o'z ichiga olgan bitimni ko'tarish va imzolash.
-7. Mehmonni qo'shilgan deb ko'rsatishdan oldin blokning dalillarini to'liq tasdiqlang.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Oxiri {#end}
-
-Faqat uy egasi `EndKaigi` taqdim etishi mumkin. Tugunlar aloqasi va ommaviy axborot vositalarini yopish, imzolangan yo'l-yo'riqni taqdim etish va yakunlanishini kutish; shaffof ishtirokchi `LeaveKaigi`dan foydalanish mumkin. `zk-roster-v1` chiqish birinchi chiqarilgan protokolda zanjirdan tashqarida bo'lib, mahalliy ko'rsatma maxfiylikni qoldiruvchi artefaktlarni rad etadi.
-
-## Ko'rsatkich WebRTC {#manual-webrtc-fallback}
-
-Demo lokal rivojlanish uchun ilg'or signal yo'lini saqlaydi. Bu uy egasi va mehmonlarga ro'z WebRTC taklif paketlarini nusxalash va javob berishga imkon beradi, chunki avtomatik hisobda qo'llab-quvvatlanadigan signallar mavjud emas.
-
-Buni alohida rejim deb hisoblang. U Kaigi yozuvini yaratmaydi, unga qo‘shilmaydi yoki uni yakunlamaydi, tranzaksiyaning yakuniyligini ta’minlamaydi va zanjirdagi jarayonga teng deb taqdim etilmasligi kerak.
-
-## Birlashtirishni sinab ko'ring {#test-the-integration}
-
-Joriy maʼlumotlarni ishga tushiring:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Sinovlar joriy shaffof profilni, qat'iy takliflarni tahlil qilishni, shifrlangan signallashishni, mahalliy seansning davom etishini va qo'lda qaytishni o'z ichiga oladi. Haqiqiy ommaviy axborot vositasi sinovlari uchun hali ham ikkita moliyalashtirilgan portfel va ikki darcha yoki qurilma kerak; WebRTC va renderer sinovlari kamera, mikrofon, NAT orqali o'tish, kanonik so'rovlarni tasdiqlash yoki jonli tranzaksiya yakunini isbotlamaydi.
+Depozitni yuborishdan oldin tarifni foydalanuvchiga ko‘rsating. Mezbon narx belgilamaguncha `call.tariff` mavjud bo‘lmaydi. `cumulativeMs` depozitdan beri o‘tgan jami xizmat vaqtidir, shuning uchun har bir yangi vaucher oldingisining o‘rnini bosadi. Vaucherni mezbonga yuboring; mezbon uni `buildClaimKaigiUsageInstruction` bilan yuboradi.
 
-To'liq oxirgi nuqta matrisi va CLI hayot davri uchun [Torii nihoya nuqtalarini ko'ring: Kaigi seanslar](/uz/reference/torii-endpoints.md#kaigi-sessions).
+## Audio va videoni uzatish {#carry-audio-and-video}
+
+Audio va video kodekini ilovangiz ta’minlaydi. Shifrlangan media ulanishi SDK to‘plamiga bog‘liq:
+
+- Rust SDK to‘plamida u bor. `iroha::kaigi::live::KaigiLive` tiplangan qo‘ng‘iroq a’zolarini kuzatib boradi, kalitlarni yaratadi va almashtiradi hamda har bir kadrni shifrlaydi. `kaigi-soranet` funksiyasi yoqilganda media SoraNet uzatuvchisi orqali `iroha_kaigi_route` kreytidagi markaziy tugunga boradi. Markaziy tugunda hech qachon media kaliti bo‘lmaydi.
+- Boshqa SDK to‘plamlarida u yo‘q. Ular reyestr ko‘rsatmalari va isbotlarini yaratadi, media va signal ulanishini esa ilovangiz ta’minlaydi.
+
+Kalit almashinuvida X25519 ishlatiladi, u kelajakdagi kvant kompyuteridan himoya qilmaydi.
+
+Uzatuvchilar registri (`RegisterKaigiRelay`, `SetKaigiRelayManifest` va `ReportKaigiRelayHealth`) uzatuvchi operatorlarini hamda uchtadan sakkiztagacha uzatuvchidan iborat marshrutlarni qayd etadi. SDK mediani bunday marshrut orqali yubormaydi.
+
+## Cheklovlar va joylashtirish uchun tasdiqlash {#limits-and-deployment-qualification}
+
+Tiplangan qo‘ng‘iroqlar qo‘shimchasi bo‘lmagan tarmoqdagi qo‘ng‘iroqning cheklovlari:
+
+| Resurs | Eng katta qiymat |
+| --- | --- |
+| Bir vaqtdagi ishtirokchilar | `4096` |
+| Saqlanadigan maxfiy subyektlar | `4096` |
+| Amal nullifikatorlari | `8194` |
+| Foydalanish kommitmentlari | `4096` |
+| Kodlangan yozuv | `1 MiB` |
+| Amal qilish muddati | 24 soat |
+
+Kodlangan yozuv sozlangan metama’lumotlar cheklovidan ham oshmasligi kerak. Qabul qilish vaqtida har bir faol a’zoning chiqishi va mezbonning tugatishi uchun joy va nullifikatorlar band qilib qo‘yiladi. Qo‘shimcha amallarga joy ochish uchun saqlangan tarix o‘chirilmaydi. Bunday qo‘ng‘iroq nomidan boshqa hech qachon foydalanib bo‘lmaydi.
+
+Tiplangan qo‘ng‘iroq ham bir vaqtda 4,096 a’zoga ruxsat beradi va ko‘pi bilan 24 soat davom etadi. U nullifikatorlar ro‘yxatini yuritmaydi va 65,536 tagacha a’zolik yozuvini saqlaydi.
+
+Har bir isbot sxemasida (circuit) ochiq kirish qiymatlarining aynan bitta ustuni bor:
+
+| Isbot sxemasi | Ma’lumotlar sxemasi | Domen o‘lchami | Qatorlar |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Tugunlar har bir ochiq qatorni ishonchli kontekst bilan solishtiradi va boshqaruv tomonidan belgilangan tekshiruvchi siyosatini qo‘llaydi.
+
+Maxfiy Kaigi qo‘ng‘iroqlari ishlab chiqarish muhiti uchun tasdiqlanmagan. Isbotlar hali mustaqil kriptografik auditdan o‘tishi, to‘liq hayot sikli esa to‘rtta validatorli joylashtirishda sinovdan o‘tkazilishi kerak.

@@ -1,64 +1,64 @@
 ---
 translation_locale: he
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# תחומים {#domains}
+# דומיינים {#domains}
 
-תחומים נקראים חללי שמות רשומים ב `World`. במודל הנתונים הנוכחי Iroha 3 תחום מוסמך על ידי החלל הנתונים המקור שלו, כך שהזהים הקנוני הוא:
+דומיינים הם מרחבי שמות בעלי שם הרשומים ב-`World`. דומיין מזוהה יחד עם מרחב הנתונים שמעליו, ולכן המזהה הקנוני הוא:
 
 ```text
 domain.dataspace
 ```
 
-לדוגמה, `payments.universal` שם את תחום ה- `payments` בתוך חלל הנתונים `universal`.
+לדוגמה, `payments.universal` הוא שמו של הדומיין `payments` בתוך מרחב הנתונים `universal`.
 
 ## מבנה {#structure}
 
 `Domain` רשום מכיל:
 
-- `id`: מסלול הנתונים מוסמך `DomainId`
-- `logo`: אופציונלי `SoraFS` URI עבור הלוגו של תחום.
-- `metadata`: מטא נתונים של ערך מפתח שרירותי.
-- `owned_by`: חשבון הבעלים של הדומיין, בדרך כלל החשבון שהרשם אותו
+- `id`: ה-`DomainId` שמציין את מרחב הנתונים
+- `logo`: כתובת URI אופציונלית של `SoraFS` ללוגו של הדומיין
+- `metadata`: מטא-נתונים שרירותיים מסוג מפתח-ערך
+- `owned_by`: החשבון שהדומיין בבעלותו, בדרך כלל החשבון שרשם אותו
 
-מטען הנתונים של התחזית המשמש כדי לייצר דומיין הוא `NewDomain`. הוא נושא את `id`, אופציונלי `logo`, ומקורתי `metadata`. זמן ההפעלה ממלאים `owned_by` מהשלטון. לקוחות רגילים לא מספקים מטען זה ישירות.
+מטען האתחול שמשמש ליצירת דומיין בפועל הוא `NewDomain`. הוא נושא את `id`, `logo` אופציונלי ו-`metadata` התחלתיים. סביבת הריצה ממלאת את `owned_by` לפי החשבון החותם. לקוחות רגילים אינם שולחים את המטען הזה ישירות.
 
 ## רישום {#registration}
 
-יצירת תחום רגיל משתמשת בזרם ההתקנה של דקלרטיביות. SNS השכרה, יכולות הבעלים, אבטחת תמחור, ושורה של תחום באטום אחד `EnsureAlias` עסקה. `Register::Domain` היא נשארת שטח גנז / קישור, ואת `ledger domain` פקודה לא `register` תת-הפיקוד.
+יצירה רגילה של דומיין משתמשת בתהליך ההצהרתי להגדרת כינוי. כך החכירה ב-SNS, יכולות הבעלים, תנאי האומדן ושורת הדומיין נשארים בעסקת `EnsureAlias` אטומית אחת. `Register::Domain` פועלת רק בבלוק הבראשית, ולפקודה `ledger domain` אין פקודת משנה `register`.
 
-ליצור כוונה `AliasSetupPlanRequestV1` ללא סוד עם שירות SDK או חיבור, ואז לגרום ל- CLI לתכנן את זה נגד מצב חיה ולגיש את התוכנית המדויקת:
+צרו הצהרת כוונה `AliasSetupPlanRequestV1` שאינה מכילה סודות באמצעות SDK או שירות הצטרפות, ואז הורו ל-CLI לתכנן אותה מול המצב החי ולשלוח את אותה תוכנית בדיוק:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ה־intent מזהה את `payments.universal`, את מרחב הנתונים המספרי שלו, את הבעלים הקנוני לפי I105, את תקופת רכישת החכירה ואת כוונת המדיניות/התשלום הנוכחית. נקודת הקצה של המתכנן היא `POST /v1/aliases/setup/plan`; התוכנית המתקבלת קשורה לשרשרת, לסמכות, למצב ול־epoch. הסרת domain עדיין משתמשת ב־[`Unregister`](/he/blockchain/instructions.md#un-register).
+הצהרת הכוונה מזהה את `payments.universal`, את מרחב הנתונים המספרי שלו, את בעליו הקנוני בפורמט I105, את תקופת החכירה, ואת תנאי האומדן הנוכחיים של המדיניות והתשלום. נקודת הקצה של המתכנן היא `POST /v1/aliases/setup/plan`; התוכנית שהיא מחזירה קשורה לרשת, לחשבון החותם, למצב ולמועד אחרון. הסרת דומיין עדיין משתמשת ב-[`Unregister`](/he/blockchain/instructions.md#un-register).
 
-יצירת או הסרת תחום דורשת רשות ניהול תחום מתאימה תחת מעודד זמן ההפעלה הפעיל. מטא נתוני תחום ניתן לעדכן עם [`SetKeyValue` ו `RemoveKeyValue`](/he/blockchain/instructions.md#setkeyvalue-removekeyvalue) כאשר לרשות יש רשות לשנות את התחום הזה.
+בעל הדומיין יכול להסיר את הדומיין, להעביר אותו לחשבון אחר ולרשום בו הגדרות נכסים ו-NFT. חשבונות אחרים זקוקים ל[אסימון הרשאה](/he/reference/permissions.md), כגון `CanUnregisterDomain`. הבעלים, או חשבון שמחזיק ב-`CanModifyDomainMetadata`, יכול לעדכן את המטא-נתונים של הדומיין באמצעות [`SetKeyValue` ו-`RemoveKeyValue`](/he/blockchain/instructions.md#setkeyvalue-removekeyvalue).
 
-## נסה את זה על Taira {#try-it-on-taira}
+## ניסוי ב-Taira {#try-it-on-taira}
 
-רשימה של תחומים הנראים כיום ברשת המבחן הציבורית Taira:
+הציגו את הדומיינים שגלויים כעת ברשת הבדיקות הציבורית Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-תאר את קטלוג המסלול הציבורי בחזרה לכינויים של חלקי נתונים:
+התאימו את קטלוג הנתיבים הציבורי לכינויים של מרחבי נתונים:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,36 +67,29 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-השתמש בפקודה הראשונה כאשר אפליקציה צריכה לבדוק אם תחום קיים. השתמש בקאטלוג המסלול כאשר אתה צריך לאשר אם חלל נתונים הוא ציבורי, מוגבל או מאחור במסלול המרכזי.
+השתמשו בפקודה הראשונה כשיישום צריך לבדוק אם דומיין קיים. השתמשו בקטלוג הנתיבים כשאתם צריכים לוודא אם מרחב נתונים הוא ציבורי, מוגבל או מפגר אחרי נתיב הליבה.
 
-הגדרת דומיין היא כתיבה בתשלום. לפני שניסיים את זה על Taira, שמור את עוזר faucet מ- [קבלת XOR של רשת הבדיקה ב-Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) as `taira_faucet_claim.py`, תממן את החותם דרך faucet הציבורית, ותקליף מטא-נתוניםלוגיות:
+הגדרת דומיין היא פעולת כתיבה שמשלמת עמלה. לפני שאתם מנסים אותה ב-Taira, הפקידו כספים בחשבון החותם באמצעות הברז, כמתואר ב[קבלת XOR לבדיקות ב-Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira):
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-בנו את הכוונה עם שם דומיין ייחודי בכל הרצה חוזרת ברשת הבדיקה, והשתמשו במדיניות העדכנית של Taira ובמנגנון ההגנה על הצעת המחיר של נכס העמלה. אל תשתמשו מחדש בתוכנית שנוצרה עבור localnet או Minamoto.
+בהרצות חוזרות ברשת הבדיקות, בנו את הצהרת הכוונה עבור שם דומיין ייחודי, והשתמשו במדיניות הנוכחית של Taira ובתנאי האומדן של נכס העמלה שלה. אל תשתמשו שוב בתוכנית שנוצרה עבור רשת מקומית או עבור Minamoto.
 
-## היחסים עם יחידות אחרות {#relationship-to-other-entities}
+## הקשר לישויות אחרות {#relationship-to-other-entities}
 
-Domains מקבצים אובייקטים של ספר החשבונות ומספקים namespace לנתונים בהיקף domain. הגדרות נכס משתמשות במזהים שמוסמכים ב־domain, ושאילתות יכולות לרשום domains או למצוא אובייקטים בהיקף domain. לחשבונות עצמם אין domain במודל הנתונים הנוכחי, אך הם יכולים להיות בעלי domains ולהחזיק נכסים שהגדרותיהם נמצאות תחת domains של dataspace.
+דומיינים מקבצים אובייקטים של ספר החשבונות ומספקים מרחב שמות לנתונים ברמת הדומיין. הגדרת נכס יכולה להשתייך לדומיין, מזהים של NFT ושל RWA מכילים דומיין, ושאילתות יכולות להציג רשימת דומיינים או למצוא אובייקטים ששייכים לדומיין. מזהי חשבון אינם מכילים דומיין, אבל חשבונות יכולים להיות הבעלים של דומיינים ולהחזיק נכסים שההגדרות שלהם נמצאות בדומיינים.
 
 ראו גם:
 
 - [העולם](/he/blockchain/world.md)
 - [נכסים](/he/blockchain/assets.md)
 - [מטא-נתונים](/he/blockchain/metadata.md)
-- [חוקי הכינוי](/he/reference/naming.md)
+- [מוסכמות למתן שמות](/he/reference/naming.md)

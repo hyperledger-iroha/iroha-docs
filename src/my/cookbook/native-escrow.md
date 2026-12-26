@@ -1,37 +1,38 @@
 ---
 translation_locale: my
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# Native Asset Escrow {#native-asset-escrow}
+# ပိုင်ဆိုင်မှုများအတွက် စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု {#native-asset-escrow}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Rust သို့မဟုတ် Python ဖြင့် လက်ရှိရိုက်ကူးထားသော သက်တမ်းလည်ပတ်မှု စက်ဝန်းကို အကောင်အထည်ဖော်၊ ပိတ်သိမ်းမှုအား ပြန်လည်ကြိုးစားတိုင်းကို သင်တကယ်လေ့လာခဲ့သည့် ကျန်တဲ့ပမာဏနှင့် ချည်နှောင်ပြီး ဒေသခံ Kotodama ကော်မတီ၏ ပိတ်သိမ်းခြင်းမျက်နှာပြင်ကို JavaScript မှ စုစည်းပါ။
+ဈေးကွက်သုံး ကြားခံအပ်နှံမှုနှင့် လက်ခံမည့်အကောင့်ကို ပုံသေချည်နှောင်ထားသည့် ပိုင်ဆိုင်မှု သော့ခတ်ခြင်းတို့အနက် တစ်ခုကို ရွေးပါ။ လက်ရှိ ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် လုပ်ငန်းအဆင့်များကို Rust သို့မဟုတ် Python ဖြင့် လုပ်ဆောင်ပါ။ သော့ခတ်ထားသည့် ပိုင်ဆိုင်မှုအတွက် ထပ်မံကြိုးစားတိုင်း မိမိအမှန်တကယ် ဖတ်ရရှိသည့် လက်ကျန်ပမာဏနှင့် ချည်နှောင်ပါ။ စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှုအတွက် Kotodama လုပ်ဆောင်ချက်များကို JavaScript မှ ကွန်ပိုင်လုပ်ပါ။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- အရင်းအမြစ်ရဲ့ ကိန်းဂဏန်းဆိုင်ရာ အဓိပ္ပါယ်ဖွင့်ချက်နဲ့ လုံလောက်တဲ့ ပမာဏကို ပိုင်ဆိုင်ထားတဲ့ ဖွင့်သူ/ရောင်းသူပါ။
-- ငွေကြေးထောက်ပံ့မှုရှိပြီး တစ်ချက်တည်းသော I105 ဖောက်သည်များအနေဖြင့် အဆင့်တစ်ခုခုတင်သွင်းသူတိုင်းအတွက် အသုံးပြုပါ။ လက်မှတ်ရေးထိုးခြင်း အကောင့် `fee_payment` ရည်ရွယ်ချက်မှ ပေးဆပ်ထားသည့် တိုက်ရိုက်အစီအစဉ်ကိုအသုံးပြုပါ၊ အခွန်အရင်းအမြစ်သည်လက်ရှိ Taira testnet ထောက်ပံ့မှု ဝန်ဆောင်မှု တုံ့ပြန်မှုနှင့် ကိုက်ညီသည်။ စာရွက်စာတမ်းများထဲက အရင်းအမြစ် ID ကို မထည့်ပါနှင့်။
-- လက်ရှိ Rust သို့မဟုတ် Python SDK ကနေ Iroha ပရိုတိုကောကို အဆုံးသတ်ခြင်း `0010c5a70039eac101a4846499ba9ceaf43eb65c` ။
-- JavaScript compiler နမူနာအတွက်, ဒေသတွင်းဖွံ့ဖြိုးရေးပတ်ဝန်းကျင်တွင်တည်ဆောက်ထားသော Node.js 24 နှင့်အပါအဝင် `@iroha/iroha-js` ပက်ကတ်နှင့် ၎င်း၏မိခင် `iroha_js_host` ကိုလိုက်ပါ၊ [JavaScript SDK အရင်းအမြစ်တည်ဆောက်မှုအစီအစဉ်](/my/guide/tutorials/javascript.md#build-from-source) ကိုလိုက်နာပါ။ ဘရာဆာ builds သည်မိခင် host ကို load လုပ်ခြင်းအစား`compilerUrl` ကိုပေးရန်လိုအပ်သည်။
-- Taira သည် အရင်းအမြစ်လွှဲပြောင်းခြင်းနှင့် အာမခံပေးခြင်း ညွှန်ကြားချက်များကို လက်ခံရမည်ဖြစ်သည်။ အရင်းအမြတ်ပိုင်ရှင်များသည် ၎င်းတို့၏အရင်းအမြစ်မူဝါဒက ခွင့်ပြုသည့်အခါ သာမန်သက်တမ်းလည်ပတ်မှုကို အသုံးပြုနိုင်သည်။ အငြင်းပွားမှုအတွက် ကမ္ဘာလုံးဆိုင်ရာ `CanResolveEscrowDispute` ခွင့်ပြုချက်လိုအပ်သည်။ လိုအပ်သော အများပိုင် blockchain ကွန်ရက် ခွင့်ပြုမှု မူဝါဒမရှိတဲ့အခါ ဖန်တီးထားတဲ့ ဒေသတွင်းကွန်ယက်ကိုအသုံးပြုပါ။
+- ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်နှင့် လုံလောက်သည့် ပမာဏကို ပိုင်ဆိုင်သော ကြားခံအပ်နှံမှု ဖွင့်လှစ်သူ သို့မဟုတ် ရောင်းသူ။
+- အဆင့်တစ်ခုကို တင်သွင်းသည့် အဖွဲ့အစည်း သို့မဟုတ် လူပုဂ္ဂိုလ်တိုင်းအတွက် ငွေဖြည့်ထားသည့် ကီးတစ်ခုတည်းသုံး I105 အကောင့်တစ်ခုစီ။ တစ်ဖက်စီက မိမိထရန်ဇက်ရှင်များအတွက် ကွန်ရက်ဝန်ဆောင်ခကို ကိုယ်တိုင်ပေးရသည်။
+- Iroha ကုဒ်ပြင်ဆင်မှုမှတ်တမ်း `a75648058b70af6a961af0570ed8142520aeca8b` မှ လက်ရှိ Rust သို့မဟုတ် Python SDK။
+- JavaScript ကွန်ပိုင်လာ နမူနာအတွက် Node.js 24 အပြင် စက်တွင်း၌ တည်ဆောက်ထားသည့် `@iroha/iroha-js` ပက်ကေ့ချ်နှင့် ၎င်း၏ စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် `iroha_js_host` လိုသည်။ [JavaScript SDK ကို မူရင်းကုဒ်မှ တည်ဆောက်ရန် ပြင်ဆင်နည်း](/my/guide/tutorials/javascript.md#build-from-source) အတိုင်း လိုက်လုပ်ပါ။ ဘရောက်ဇာအတွက် တည်ဆောက်ရာတွင် စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် လက်ခံပရိုဂရမ်ကို ဖတ်တင်မည့်အစား `compilerUrl` ကို ပေးရမည်။
+- [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက် သို့မဟုတ် သက်ဆိုင်သူများက ပိုင်ဆိုင်မှုကို ကိုင်ဆောင်ထားသည့် အခြားကွန်ရက်တစ်ခု။ ပိုင်ဆိုင်မှုမူဝါဒက ခွင့်ပြုလျှင် ပိုင်ရှင်များသည် ပုံမှန်လုပ်ငန်းအဆင့်များအတိုင်း လုပ်ဆောင်နိုင်သည်။ အငြင်းပွားမှုဖြေရှင်းရန် စနစ်တစ်ခုလုံးအတွက် `CanResolveEscrowDispute` ခွင့်ပြုချက် လိုအပ်သည်။
 
-ရောင်းသူ၊ ဝယ်သူ၊ ချိတ်ဆက်မှုအပြင် ငွေပေးချေခြင်းနှင့် ထုတ်လွှင့်ခြင်း စသည်တို့ကို Marketplace escrow မော်ဒယ်များအဖြစ် သတ်မှတ်ထားသည်။ ယေဘုယျ lock များသည်ပန်းတိုင်တစ်ခုနှင့် ရွေးချယ်နိုင်သော သီးခြားထုတ်လွှင့်ခွင့် မူလစာရင်းကို အမည်ပေးထားပြီး တစ်စိတ်တစ်ပိုင်းဆွဲယူခြင်း၊ ဖျက်သိမ်းခြင်းနှင့် သက်တမ်းကုန်ဆုံးခြင်းကို ထောက်ပံ့သည်။
+ဈေးကွက်သုံး ကြားခံအပ်နှံမှုတွင် ရောင်းသူ၊ ဝယ်သူ၊ ချိန်းပြင်ပ ငွေပေးချေမှုနှင့် ပိုင်ဆိုင်မှု ထုတ်ပေးခြင်းတို့ကို ပုံစံရေးဆွဲထားသည်။ ယေဘုယျသုံး သော့ခတ်မှုများတွင် လက်ခံမည့်အကောင့်နှင့် လိုလျှင် ထုတ်ပေးခွင့်ရှိသည့် သီးခြားအကောင့်ကို သတ်မှတ်သည်။ တစ်စိတ်တစ်ပိုင်း ထုတ်ယူခြင်း၊ ပယ်ဖျက်ခြင်းနှင့် သက်တမ်းကုန်ခြင်းတို့ကို ပံ့ပိုးသည်။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) Rust ဖြင့် စျေးကွက်စာချုပ်ကို ဖြည့်စွက်ပေးပါ။ {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust ဖြင့် ဈေးကွက်သုံး ကြားခံအပ်နှံမှုကို အပြီးသတ်ခြင်း {#_1-complete-a-marketplace-escrow-with-rust}
 
-ဤလုပ်ဆောင်ချက်သည် အစစ်အမှန်ရိုက်ကူးထားသော ID များနှင့်ဖောက်သည်များကိုလက်ခံရရှိသည်။ ၎င်းသည်ယူနစ် ၄၀ ကိုဖွင့်၍ ၀ ယ်သူအားချိတ်ဆက်မှုအပြင်မှပေးသွင်းမှုကို လက်ခံပြီး အမှတ်တံဆိပ်သတ်မှတ်ခွင့်ပြုကာ ရောင်းသူအား ထိန်းသိမ်းမှုကိုလွတ်မြောက်စေသည်။ တင်ပို့မှုတစ်ခုစီသည် `FeePaymentIntent` မှတစ်ဆင့် ခွင့်ပြုချက်လိုင်စင်ခ ပေးဆောင်သူ၏နာမည်ကိုပေးသည်။
+ဤဖန်ရှင်က ဒေတာအမျိုးအစား သတ်မှတ်ထားသော ID အစစ်များနှင့် ကလိုင်းယင့်များကို လက်ခံသည်။ ယူနစ် 40 ဖြင့် ကြားခံအပ်နှံမှု စတင်ဖွင့်လှစ်ပြီး ဝယ်သူကို လက်ခံခွင့်နှင့် ချိန်းပြင်ပတွင် ငွေပေးချေပြီးကြောင်း မှတ်သားခွင့်ပေးသည်။ ထို့နောက် ရောင်းသူကို ကိုယ်စား ထိန်းသိမ်းပေးထားသည့် ပမာဏ ထုတ်ပေးခွင့်ပြုသည်။ တင်သွင်းမှုတိုင်းတွင် `FeePaymentIntent` ဖြင့် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်ကို ဝန်ဆောင်ခပေးသူအဖြစ် သတ်မှတ်ပြီး ထရန်ဇက်ရှင်အခြေအနေ Applied ဖြစ်ပြီးမှ `submit` က ရလဒ်ပြန်ပေးသည်။
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-ပိုင်ဆိုင်မှု အကောင့်ကို blockchain ledger က စီမံခန့်ခွဲပါတယ်။ ပုံမှန် အရင်းအမြစ်လွှဲပြောင်းရေး token ကိုပေးခြင်းအားဖြင့် အငှားသက်တမ်း စက်ဝန်းအပြင်မှာ တက်ကြွတဲ့ ပိုင်ဆိုင်မှုကို စွန့်လွှတ်နိုင်စွမ်းမရှိပါ။
+`EscrowId::new(Hash::new("your-offer-name"))` က အမည်တစ်ခုမှ ကြားခံအပ်နှံမှု ID ကို တွက်ထုတ်သည်။ ကိုယ်စား ထိန်းသိမ်းပေးမှုအတွက် အကောင့်ကို လယ်ဂျာက စီမံသည်။ ပုံမှန် ပိုင်ဆိုင်မှုလွှဲပြောင်းခွင့် တိုကင်ပေးအပ်ထားသော်လည်း ထိန်းသိမ်းပေးနေဆဲ ပိုင်ဆိုင်မှုကို ကြားခံအပ်နှံမှု လုပ်ငန်းအဆင့်များမှလွဲ၍ အခြားနည်းဖြင့် ထုတ်ယူ၍ မရပါ။
 
-### (၂) Python ဖြင့် ယေဘုယျပိတ်တံကို ဖွင့်ပြီး တစ်စိတ်တစ်ပိုင်း ဆွဲပါ။ {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python ဖြင့် ယေဘုယျသုံး သော့ခတ်မှု စတင်ပြီး တစ်စိတ်တစ်ပိုင်း ထုတ်ယူခြင်း {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-လက်မှတ်ထိုးထားတဲ့ မူရင်း မှတ်တမ်းကို ထုတ်ပြန်ခွင့်ပြုရေးမှူးက ရေးဆွဲမပေးခင် မေးမြန်းပါတယ်။ ဒီတိကျတဲ့ `remaining_amount` ကို ကျော်လွှားခြင်းက အကောင်းမြင်တဲ့ တပြိုင်နက်မှုတစ်ခု ဖန်တီးတယ်။ အဆက်မပြတ် parallel request ကို နှစ်ကြိမ် custody ကို debit လုပ်မယ့်အစား ပယ်ချလိုက်ပါတယ်။
+ထုတ်ပေးခွင့်ရှိသည့် အကောင့်က မထုတ်ယူမီ စနစ်တွင်း လက်မှတ်ပါ မှတ်တမ်းကို တောင်းဖတ်သည်။ ဖတ်ရသည့် `remaining_amount` အတိအကျကို ထည့်ပေးခြင်းဖြင့် တစ်ပြိုင်နက် တောင်းဆိုမှုများကို ကြိုတင်ပိတ်ပင်စရာမလိုဘဲ ကိုင်တွယ်နိုင်သည်။ အခြေအနေဟောင်းကို အခြေခံသည့် တစ်ပြိုင်နက် တောင်းဆိုချက်ကြောင့် ကိုယ်စား ထိန်းသိမ်းပေးထားသည့် ပမာဏမှ နှစ်ကြိမ်နုတ်မိမည့်အစား ထိုတောင်းဆိုချက်ကို ငြင်းပယ်သည်။
+
+[Python အဆင့်ဆင့် လေ့ကျင့်ခန်း](/my/guide/tutorials/python.md) တွင် ပြထားသည့်အတိုင်း ကွန်ရက်တစ်ခုကို အတိအကျ သတ်မှတ်၍ ကလိုင်းယင့် ဖန်တီးပါ။
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+ဖန်ရှင်က ထိုကလိုင်းယင့်၊ သက်ဆိုင်သူများ၏ အကောင့် ID များနှင့် လျှို့ဝှက်ကီး၏ ဘိုက်အကြမ်းများကို လက်ခံသည်။ SDK က `escrow_id` စာသား၏ ဟက်ရှ်ကို တွက်၍ လယ်ဂျာရှိ ကြားခံအပ်နှံမှု ID ကို ရယူသည်။
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK သည် `expected_remaining_amount` ကို ချန်ထားသည့်အခါ အလိုအလျောက် မေးမြန်းနိုင်သည်၊ သို့သော်လည်း လေ့လာသောတန်ဖိုးကို ဖြတ်သန်းခြင်းအားဖြင့် လက်မှတ်ရေးထိုးထားသော စီးပွားရေး ကြိုတင်အခြေအနေသည် လျှောက်လွှာကုဒ်တွင် မြင်သာစေသည်။
+`fee_payment` မထည့်ပေးလျှင် လက်မှတ်ထိုးသည့် အကောင့်က ဝန်ဆောင်ခ ပေးရသည်။
 
-Rust lock flow များအတွက်တော့ current constructors တွေကလည်း observed quantity ကိုလိုအပ်ပါတယ်။
+`expected_remaining_amount` ကို ချန်ထားလျှင် Python SDK က အလိုအလျောက် တောင်းဖတ်နိုင်သည်။ သို့သော် မိမိဖတ်ရရှိသည့် တန်ဖိုးကို ထည့်ပေးလျှင် လက်မှတ်ထိုးအတည်ပြုသည့် ငွေကြေးဆိုင်ရာ ကြိုတင်သတ်မှတ်ချက်ကို အက်ပ်ကုဒ်တွင် မြင်နိုင်သည်။
+
+Rust ဖြင့် သော့ခတ်မှုဆိုင်ရာ လုပ်ငန်းစဉ်များကို ဆောင်ရွက်ရာတွင် လက်ရှိ အော့ဘ်ဂျက် တည်ဆောက်ပေးသည့် ဖန်ရှင်များအတွက်လည်း မိမိဖတ်ရရှိသည့် ပမာဏ လိုအပ်သည်:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` က တန်ဖိုး သုံးခု၊ `CancelAssetLock::new` က နှစ်ခုယူတယ်။ မျှော်မှန်းထားတဲ့ ကျန်တဲ့ ပမာဏကို ဖယ်ရှားလိုက်ရင် ပိုဟောင်းပြီး မလုံခြုံတဲ့ နည်းပညာ invocation ပုံစံတစ်ခုကို သရုပ်ဖော်ပါတယ်။
+`DrawdownAssetLock::new` က တန်ဖိုးသုံးခု လက်ခံပြီး `CancelAssetLock::new` က နှစ်ခု လက်ခံသည်။ သော့ခတ်ထားသည့်ပမာဏနှင့် မတူလျှင် နှစ်ခုလုံးက တောင်းဆိုချက်ကို ငြင်းပယ်သည်။
 
-### (၃) Kotodama ဂိုဏ်းလွှာမျက်နှာပြင်ကို JavaScript မှ စုစည်းပါ။ {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript မှ Kotodama ကြားခံအပ်နှံမှု လုပ်ဆောင်ချက်များကို ကွန်ပိုင်လုပ်ခြင်း {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript သည် untyped native ညွှန်ကြားချက်များကိုတီထွင်စရာမလိုပါ။ လက်ရှိ compiler က blockchain ledger ၏ escrow built-in များကို Kotodama သို့ဖေါ်ပြသည်။ ဖြန့်ဖြူးခြင်းနှင့်နည်းပညာ invocations တို့နောက်သို့လိုက်ပါသည် [Smart Contract ကို ဆောက်လုပ်ပြီး ဖြန့်ချိပါ။](./smart-contracts.md) ။
+JavaScript တွင် ဒေတာအမျိုးအစား မသတ်မှတ်ထားသည့် စနစ်တွင် အသင့်ပါသော ညွှန်ကြားချက်များကို ကိုယ်တိုင်တီထွင်ရန် မလိုပါ။ လက်ရှိ ကွန်ပိုင်လာက လယ်ဂျာတွင် အသင့်ပါသည့် ကြားခံအပ်နှံမှု ဖန်ရှင်များကို Kotodama မှ ခေါ်သုံးနိုင်အောင် ပံ့ပိုးသည်။ ထို့နောက် တပ်ဆင်လည်ပတ်ခြင်းနှင့် ခေါ်သုံးခြင်းတို့အတွက် [စမတ်စာချုပ် တည်ဆောက်ပြီး တပ်ဆင်လည်ပတ်ခြင်း](./smart-contracts.md) အတိုင်း လိုက်လုပ်ပါ။
 
-`native_escrow.ko` အဖြစ် သိမ်းထားပါ-
+ဤကုဒ်ကို `native_escrow.ko` အဖြစ် သိမ်းပါ:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-`compile-native-escrow.mjs` အဖြစ် အောက်ပါအချက်တွေကို သိမ်းထားပြီး Node.js မှ တိကျတဲ့ အရင်းအမြစ်ကို စုစည်းရန် အသုံးပြုပါ။
+အောက်ပါကုဒ်ကို `compile-native-escrow.mjs` အဖြစ် သိမ်းပြီး ထိုဖိုင်ကို သုံး၍ အထက်တွင် သိမ်းထားသည့် မူရင်းကုဒ် အတိအကျကို Node.js မှ ကွန်ပိုင်လုပ်ပါ:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,19 +239,20 @@ console.log({
 })
 ```
 
-ကြိုတင်လိုအပ်ချက်များတွင်ဖော်ပြထားသော source-built package environment မှ run လုပ်ပါ:
+ကြိုတင်လိုအပ်ချက်များတွင် ဖော်ပြထားသည့် မူရင်းကုဒ်မှ တည်ဆောက်ထားသော ပက်ကေ့ချ်၏ လုပ်ငန်းပတ်ဝန်းကျင်တွင် လုပ်ဆောင်ပါ:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-စျေးကွက်စာချုပ်အတွက် မေးမြန်းချက် `FindAssetEscrowById` ငွေကြေးထုတ်လွှင့်ပြီးနောက် နှစ်ဖက်လုံး၏ အရင်းအမြစ်ပိုင်ဆိုင်မှုများ `Released`, လက်ခံတဲ့ ဝယ်သူရဲ့ အမည်ကို ဖော်ပြပြီး ကျန်နေတဲ့ ထိန်းသိမ်းမှုကို မပြပါ။ Python အထက်မှာ Lock လုပ်ပြီး ပြန်လာတဲ့ ID ကို သိမ်းထားပြီး လက်မှတ်ထိုးထားတဲ့ query ကို ထပ်လုပ်ပါ။
+ဈေးကွက်သုံး ကြားခံအပ်နှံမှုတွင် ပိုင်ဆိုင်မှု ထုတ်ပေးပြီးနောက် `FindAssetEscrowById` ဖြင့် မှတ်တမ်းကို တောင်းဖတ်ပြီး နှစ်ဖက်စလုံးက လက်ဝယ်ကိုင်ဆောင်ထားသည့် ပိုင်ဆိုင်မှုပမာဏများကိုလည်း တောင်းဖတ်ပါ။ မှတ်တမ်း၏ အခြေအနေမှာ `Released` ဖြစ်ရမည်။ လက်ခံခဲ့သည့် ဝယ်သူကို ဖော်ပြပြီး ကိုယ်စား ထိန်းသိမ်းပေးထားသည့် ပမာဏ မကျန်တော့ကြောင်း ပြရမည်။ အထက်ပါ Python သော့ခတ်မှုအတွက် ပြန်ရသည့် ID ကို သိမ်းပြီး လက်မှတ်ထိုးထားသည့် ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို ထပ်ပို့ပါ:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-ထို့အပြင် ရည်မှန်းချက် အရင်းအမြစ် ထိန်းသိမ်းမှုကို မေးမြန်းပြီး ၄ ယူနစ် တိုးမြှင့်ထားကြောင်း အတည်ပြုပါ။ ဂိုဏ်းမှတ်တမ်းနှင့် ရည်မှန်းချက် နောက်ပိုင်းအခြေအနေမရှိသော ငွေချေးမှု ပရိုတိုကော ရလဒ် မှတ်တမ်းတစ်ခုသည် မပြည့်စုံတဲ့ စစ်ဆေးခြင်းဖြစ်သည်။
+လက်ခံသူ ကိုင်ဆောင်ထားသည့် ပိုင်ဆိုင်မှုပမာဏကိုလည်း ဖတ်ပြီး လေးယူနစ် တိုးလာကြောင်း အတည်ပြုပါ။ ကြားခံအပ်နှံမှုမှတ်တမ်းနှင့် လုပ်ဆောင်ပြီးနောက် လက်ခံသူဘက်ရှိ အခြေအနေ မပါဘဲ ထရန်ဇက်ရှင် အတည်ပြုမှတ်တမ်းတစ်ခုတည်းဖြင့် စစ်ဆေးခြင်းသည် မပြည့်စုံပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- `Not permitted` ဖွင့်နေစဉ်မှာ ခွင့်ပြုချက် ရင်းနှီးမြှုပ်နှံသူက ရွေးချယ်ထားတဲ့ အရင်းအမြစ်ကို ထိန်းသိမ်းမှုထဲ လွှဲပြောင်းလို့မရဘူးလို့ ဆိုလိုပါတယ်။ ပဋိပက္ခဖြေရှင်းရေးမှာ သီးခြားကမ္ဘာလုံးဆိုင်ရာ `CanResolveEscrowDispute` ဂိတ်ရှိသည်။
-- `expected remaining amount` ပယ်ချခြင်းသည် အကောင်းမြင်မှုနှင့် ပြိုင်ဆိုင်မှု ပဋိပက္ခဖြစ်ပါသည်။ မှတ်တမ်းကို ပြန်လည်မေးမြန်းခြင်း၊ အခြားထုတ်ယူ / ဖျက်သိမ်းခြင်းကို ရည်ရွယ်ထားသည်ကို ဆုံးဖြတ်ခြင်း၊ နိုင်ငံသစ်က လက်ခံနိုင်ပါကသာ ညွှန်ကြားချက်အသစ်တစ်စောင်ကို လက်မှတ်ထိုးပါ။
-- Configured Release Authorization Principal ကသာ ယုံကြည်စိတ်ချရတဲ့ Lock ကို ဆွဲနိုင်ပြီး ရည်ရွယ်ချက်က ငွေကြေးကို လက်ခံရရှိမှာမို့လို့ အဲဒါကို မထုတ်လွှတ်နိုင်ပါဘူး။
-- စျေးကွက်ထုတ်လွှင့်မှုသည် လက်ခံခြင်းနှင့် ငွေပေးချေမှုပို့ခြင်းအခြေအနေမှသာ သက်ဝင်သည်။ ဖျက်သိမ်းခြင်းသည် ပိုမိုစောသော ဘဝပတ်ဝန်းကျင်အခြေအနေများဖြင့်သာ ကန့်သတ်ထားသည်။
-- Expiry သည် ခိုင်မာသော blockchain ledger အချိန်ကို အသုံးပြုသည်။ `ExpireAssetLock` ကို ဖြတ်သန်းသွားမည်ဟု သက်သေအဖြစ် ဒေသတွင်းဒေသခံစနစ်နာရီအချိန်ဖြတ်တောက်မှုကို မသုံးစွဲပါ။
-- Taira တွင် ရင်းနှီးမြှုပ်နှံသူ၊ ရောင်းသူ/ဖွင့်လှစ်သူနှင့် ထုတ်ပြန်ခွင့်ပြုမှု မူဝါဒကို လွတ်လပ်စွာတင်သွင်းခြင်း။
+- စတင်ဖွင့်လှစ်ချိန်တွင် `Not permitted` ပြလျှင် အများအားဖြင့် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က ရွေးထားသည့် ပိုင်ဆိုင်မှုကို ကိုယ်စား ထိန်းသိမ်းပေးရန် လွှဲပြောင်းခွင့် မရှိခြင်း ဖြစ်သည်။ အငြင်းပွားမှု ဖြေရှင်းရန် စနစ်တစ်ခုလုံးအတွက် သီးခြား `CanResolveEscrowDispute` ခွင့်ပြုချက် လိုသည်။
+- `expected remaining amount` ကြောင့် ငြင်းပယ်ခံရခြင်းသည် တစ်ပြိုင်နက် လုပ်ဆောင်မှုများကို ကြိုတင်မပိတ်ဘဲ လက်ကျန်တိုက်စစ်ရာတွင် ကွဲလွဲမှု ဖြစ်သည်။ မှတ်တမ်းကို ပြန်တောင်းဖတ်ပြီး အခြားထုတ်ယူမှု သို့မဟုတ် ပယ်ဖျက်မှုကို ရည်ရွယ်ချက်ရှိရှိ လုပ်ခဲ့ခြင်း ဟုတ်မဟုတ် ဆုံးဖြတ်ပါ။ အခြေအနေအသစ်ကို လက်ခံနိုင်မှသာ ညွှန်ကြားချက်အသစ်ကို လက်မှတ်ထိုးပါ။
+- ယုံကြည်အပ်နှံ၍ သော့ခတ်ထားသော ပမာဏကို ထုတ်ပေးခွင့်ရှိသူအဖြစ် သတ်မှတ်ထားသည့် အကောင့်ကသာ ထုတ်ယူနိုင်သည်။ လက်ခံသူက ငွေလက်ခံရမည့်သူ ဖြစ်ရုံဖြင့် ထိုပမာဏကို ထုတ်ပေး၍ မရပါ။
+- ဈေးကွက်သုံး ကြားခံအပ်နှံမှုတွင် ဝယ်သူက လက်ခံပြီး ငွေပို့ပြီးကြောင်း မှတ်သားထားသည့် အခြေအနေသို့ ရောက်မှသာ ပိုင်ဆိုင်မှု ထုတ်ပေးခြင်း အကျုံးဝင်သည်။ ပယ်ဖျက်ခြင်းကို ထိုမတိုင်မီ လုပ်ငန်းအဆင့်များတွင်သာ ပြုလုပ်နိုင်သည်။
+- သက်တမ်းကုန်ချိန်အတွက် လယ်ဂျာက အတည်ယူသည့် အချိန်ကို သုံးသည်။ စက်တွင်းနာရီအရ သတ်မှတ်ချိန်ကျော်လွန်ခြင်းကို `ExpireAssetLock` အောင်မြင်မည်ဖြစ်ကြောင်း သက်သေအဖြစ် မယူဆပါနှင့်။
+- ဝန်ဆောင်ခကြောင့် မအောင်မြင်လျှင် ထိုအဆင့်ကို တင်သွင်းသူ၏ ပြဿနာဖြစ်သည်။ ဝယ်သူ၊ ရောင်းသူ/စတင်ဖွင့်သူနှင့် ထုတ်ပေးခွင့်ရှိသည့် အကောင့်တို့ကို သီးခြားစီ ငွေဖြည့်ပါ။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [Native escrow instruction model at the pinned source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Native escrow integration tests at the pinned source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python ပိတ်ထားသော အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုတွင် ဂိုဏ်းဝယ်ယူသူနည်းလမ်းများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama ဒေသခံ escrow နမူနာကို pinned source code ပြင်ဆင်မှု](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [မွေးမြူရင်းနှီးမြှုပ်နှံမှု အာမခံချက်](/my/blockchain/escrow.md)
-- [ငွေကြေးအထောက်အပံ့များ](./fungible-assets.md)
-- [ခွင့်ပြုချက်များနှင့် ကဏ္ဍများ](./permissions-and-roles.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု ညွှန်ကြားချက်မော်ဒယ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Python ကလိုင်းယင့်၏ ကြားခံအပ်နှံမှုဆိုင်ရာ မက်သဒ်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှုအတွက် Kotodama နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [ပိုင်ဆိုင်မှုများအတွက် စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု](/my/blockchain/escrow.md)
+- [အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော ပိုင်ဆိုင်မှုများ](./fungible-assets.md)
+- [ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများ](./permissions-and-roles.md)

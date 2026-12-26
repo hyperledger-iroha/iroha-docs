@@ -1,44 +1,53 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+claude-opus-5-6
 ---
-# Haqiqiy dunyo aktivlari {#real-world-assets}
 
-Haqiqiy dunyo aktivlari (RWAs) egaligi yoki boshqaruvi zanjirda kuzatiladigan zanjirdan tashqari aktivlarni modellashtiradi. Iroha da RWA — hosil qilingan identifikator, egasi hisobi, miqdor, biznes metama’lumotlari, kelib chiqish tarixi va ixtiyoriy hayot davri boshqaruviga ega ro‘yxatdan o‘tgan reyestr lotidir.
+# Real dunyo aktivlari {#real-world-assets}
 
-RWAs sonli aktiv qoldiqlaridan farq qiladi:
+Real dunyo aktivlari (RWA) egaligi yoki nazorati zanjirda yuritiladigan zanjirdan tashqari aktivlarni modellashtiradi. Iroha tizimida RWA — yaratilgan identifikatori, egasi bo‘lgan hisob, miqdori, biznes metama’lumotlari, kelib chiqish ma’lumotlari va ixtiyoriy hayot sikli nazorati bo‘lgan, ro‘yxatdan o‘tkazilgan reyestr loti.
 
-- sonli aktiv — hisobda saqlanadigan o‘zaro almashinadigan qoldiq;
-- NFT — bitta egaga ega noyob zanjirdagi yozuv;
-- RWA — biznes metama’lumotlari, miqdor, bandlar, muzlatish holati, muomaladan chiqarish holati, kelib chiqish tarixi va nazoratchi siyosatini olib yurishi mumkin bo‘lgan lot.
+::: warning
 
-Reyestr faqat o‘zaro almashinadigan qoldiqni emas, zanjirdan tashqari muayyan lotni ifodalashi kerak bo‘lsa, RWAs dan foydalaning.
+Standart ijrochi har bir RWA ko‘rsatmasini, jumladan, genezis blokida ham rad etadi. Undan foydalanadigan tarmoqda RWA ma’lumotlarini o‘qish mumkin, lekin so‘rovlar hech narsa qaytarmaydi, chunki hech kim lotni ro‘yxatdan o‘tkaza olmaydi. RWA dan foydalanish uchun tarmoq `RwaInstructionBox` ni qabul qiladigan [ijrochini](/uz/blockchain/permissions.md#runtime-validators) o‘rnatishi kerak. Sahifaning qolgan qismida ko‘rsatmalar shunday tarmoqda nima qilishi tavsiflanadi.
+
+:::
+
+Standart ijrochili tarmoqda zanjirdan tashqaridagi aktivni ifodalash uchun bo‘linadigan miqdorga [sonli aktivdan](/uz/blockchain/assets.md), yakka buyumga [NFT tokenidan](/uz/blockchain/nfts.md), qarzga esa [obligatsiyadan](/uz/blockchain/financial-instruments.md#bonds) foydalaning.
+
+RWA sonli aktiv balanslaridan farq qiladi:
+
+- sonli aktiv — hisobda turadigan o‘zaro almashtiriladigan balans
+- NFT — yagona egasi bo‘lgan noyob zanjir yozuvi
+- RWA — biznes metama’lumotlari, miqdor, ushlab turish, muzlatish, so‘ndirish holati, kelib chiqish ma’lumotlari va nazoratchi siyosatiga ega bo‘lishi mumkin bo‘lgan lot
+
+Reyestr faqat o‘zaro almashtiriladigan balansni emas, balki zanjirdan tashqaridagi muayyan lotni ifodalashi kerak bo‘lganda RWA-dan foydalaning.
 
 ## RWA loti {#rwa-lot}
 
 RWA loti quyidagilarni o‘z ichiga oladi:
 
-- `id`: `<hash>$<domain>` ko‘rinishida chiqariladigan, hosil qilingan kanonik RWA identifikatori;
-- `owned_by`: hozir lotga egalik qiladigan hisob;
-- `quantity`: lot ifodalaydigan muomaladagi miqdor;
-- `spec`: o‘nlik masshtab kabi miqdor spetsifikatsiyasi;
-- `primary_reference`: zanjirdan tashqari asosiy kvitansiya, sertifikat, hisob-faktura yoki reyestr havolasi;
-- `status`: ixtiyoriy biznes holati matni;
-- `metadata`: biznes mazmuni va indekslash uchun ishlatiladigan ixcham JSON maydonlari;
-- `parents`: ushbu lotni hosil qilishda ishlatilgan manba lotlar;
-- `controls`: nazoratchi hisoblar, nazoratchi rollari va yoqilgan nazoratchi amallari;
-- `is_frozen` va `held_quantity`: bajarish muhiti ta’minlaydigan hayot davri holati.
+- `id`: `<hash>$<domain>` shaklida ko‘rsatiladigan, yaratilgan kanonik RWA identifikatori
+- `owned_by`: hozir lotga egalik qiladigan hisob
+- `quantity`: lot ifodalaydigan, muomalada qolgan miqdor
+- `spec`: miqdor spetsifikatsiyasi, masalan, o‘nli kasr aniqligi
+- `primary_reference`: zanjirdan tashqaridagi asosiy kvitansiya, sertifikat, hisob-faktura yoki registr havolasi
+- `status`: biznes holatining ixtiyoriy matni
+- `metadata`: biznes konteksti va indekslash uchun ishlatiladigan ixcham JSON maydonlari
+- `parents`: bu lot hosil qilingan manba lotlar
+- `controls`: nazoratchi hisoblar, nazoratchi rollar va nazoratchi uchun yoqilgan amallar
+- `is_frozen` va `held_quantity`: bajarish muhiti amal qilinishini ta’minlaydigan hayot sikli holati
 
-Zanjirdagi foydali yukni ixcham saqlang. Katta huquqiy hujjatlar, tekshiruv hisobotlari va nazorat dalillari to‘plamlarini WSV tashqarisida saqlab, RWA metama’lumotlariga dayjest, URI, SoraFS yo‘li yoki manifest havolasini kiriting.
+Zanjirdagi foydali yukni ixcham saqlang. Katta huquqiy hujjatlar, tekshiruv hisobotlari va audit to‘plamlarini WSV tashqarisida saqlang, so‘ngra RWA metama’lumotlariga dayjest, URI, SoraFS yo‘li yoki manifest havolasini qo‘ying.
 
 ## Identifikatorlar {#identifiers}
 
-`RegisterRwa` chaqiruvchi tanlagan `id` ni ham, `owner` maydonini ham qabul qilmaydi. Tranzaksiya vakolati dastlabki `owned_by` hisobiga aylanadi, bajarish muhiti esa maqsad domenda `RwaId` ni hosil qiladi.
+`RegisterRwa` chaqiruvchi tanlagan `id` ni ham, `owner` maydonini ham qabul qilmaydi. Tranzaksiyaning vakolatli hisobi dastlabki `owned_by` hisobiga aylanadi, bajarish muhiti esa maqsadli domenda `RwaId` ni yaratadi.
 
-RWA identifikatorining matn ko‘rinishi quyidagicha:
+RWA identifikatorining matn shakli:
 
 ```text
 <generated-hash>$<domain>
@@ -50,39 +59,41 @@ Masalan:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-Ilovalar o‘z biznes identifikatorini `primary_reference` yoki `metadata` da saqlashi, tranzaksiya yakunlangach esa hosil qilingan `RwaId` ni `RwaEvent::Created`, `FindRwas`, `/v1/rwas` yoki kuzatuvchi yo‘nalishlari majmuasidan aniqlashi kerak.
+Ilovalar o‘z biznes identifikatorini `primary_reference` yoki `metadata` da saqlashi, tranzaksiya yakunlangach esa yaratilgan `RwaId` ni `RwaEvent::Created`, `FindRwas`, `/v1/rwas` yoki eksplorer marshrutlari to‘plamidan aniqlashi kerak.
 
-## Hayot davri {#lifecycle}
+## Hayot sikli {#lifecycle}
 
-Odatdagi RWA ish jarayonlari quyidagilarni o‘z ichiga oladi:
+Keng tarqalgan RWA ish jarayonlari:
 
-| Amal | Joriy xatti-harakat |
+| Amal | Xatti-harakati |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `RegisterRwa` | Domenda hosil qilingan identifikatorli lot yaratadi; tranzaksiya vakolati `owned_by` bo‘ladi. |
-| `TransferRwa` | Miqdorni boshqa hisobga o‘tkazadi. To‘liq o‘tkazish `owned_by` ni o‘zgartirishi mumkin. Qisman o‘tkazish hosil qilingan identifikatorli alohida hosila lot yaratadi. |
-| `HoldRwa` | Miqdorni band qiladi. Sozlangan nazoratchi va `hold_enabled` talab qilinadi. |
-| `ReleaseRwa` | Band qilingan miqdorni bo‘shatadi. Sozlangan nazoratchi va `hold_enabled` talab qilinadi. |
-| `FreezeRwa` | Eganing odatiy amallarini bloklaydi. Sozlangan nazoratchi va `freeze_enabled` talab qilinadi. |
-| `UnfreezeRwa` | Eganing odatiy amallarini qayta yoqadi. Sozlangan nazoratchi va `freeze_enabled` talab qilinadi. |
-| `RedeemRwa` | Miqdorni muomaladan doimiy ayiradi. `redeem_enabled` yoqilgan bo‘lsa, uni ega yoki nazoratchi yuborishi mumkin. |
-| `MergeRwas` | Bir xil domen va spetsifikatsiyaga ega asos lotlar miqdorini hosil qilingan identifikatorli bitta hosila lotga birlashtiradi. |
-| `ForceTransferRwa` | Miqdorni nazoratchi jarayoni orqali ko‘chiradi. Sozlangan nazoratchi va `force_transfer_enabled` talab qilinadi. |
-| `SetRwaControls` | Lot boshqaruv siyosatini almashtiradi. Ega yoki nazoratchi bo‘lishi talab qilinadi. |
-| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Lot metama’lumotlarini yangilaydi. Ega yoki nazoratchi bo‘lishi talab qilinadi; muzlatilgan lotda nazoratchi kerak. |
+| `RegisterRwa` | Domenda identifikatori avtomatik yaratiladigan lot ochadi; tranzaksiyaning vakolatli hisobi `owned_by` bo‘ladi. |
+| `TransferRwa` | Miqdorni boshqa hisobga ko‘chiradi. To‘liq o‘tkazma `owned_by` ni o‘zgartirishi mumkin. Qisman o‘tkazma identifikatori avtomatik yaratiladigan alohida hosila lotni hosil qiladi. |
+| `HoldRwa` | Miqdorni band qiladi. Sozlangan nazoratchi va `hold_enabled` ni talab qiladi. |
+| `ReleaseRwa` | Miqdorni ushlab turishni bekor qiladi. Sozlangan nazoratchi va `hold_enabled` ni talab qiladi. |
+| `FreezeRwa` | Eganing oddiy amallarini bloklaydi. Sozlangan nazoratchi va `freeze_enabled` ni talab qiladi. |
+| `UnfreezeRwa` | Eganing oddiy amallarini qayta yoqadi. Sozlangan nazoratchi va `freeze_enabled` ni talab qiladi. |
+| `RedeemRwa` | Miqdorni muomaladan butunlay chiqaradi. `redeem_enabled` rost bo‘lganda uni ega yoki nazoratchi yuborishi mumkin. |
+| `MergeRwas` | Bir xil domen va spetsifikatsiyaga ega ota lotlardagi miqdorlarni yangi yaratiladigan hosila lotga birlashtiradi. Hosila lotda nazorat sozlamalari bo‘lmaydi. |
+| `ForceTransferRwa` | Miqdorni nazoratchi jarayoni orqali ko‘chiradi. Sozlangan nazoratchi va `force_transfer_enabled` ni talab qiladi. |
+| `SetRwaControls` | Lotni nazorat qilish siyosatini almashtiradi. Ega yoki nazoratchini talab qiladi. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Lot metama’lumotlarini yangilaydi. Ega yoki nazoratchini talab qiladi; muzlatilgan lotlar uchun nazoratchi kerak. |
 
-Joriy kodda `UnregisterRwa` ko‘rsatmasi yo‘q. Ifodalangan miqdor yetkazib berilgan, iste’mol qilingan, hisob-kitob qilingan yoki boshqa tarzda muomaladan olinganida zanjirdan tashqari lotni `RedeemRwa` bilan muomaladan chiqaring.
+Ushlab turilgan miqdorni o‘tkazish, birlashtirish, qaytarib olish yoki majburan o‘tkazish mumkin emas. Lot muzlatilgan paytda uni faqat nazoratchi o‘tkazishi, birlashtirishi yoki qaytarib olishi mumkin.
 
-## Metama’lumotlar va boshqaruv {#metadata-and-controls}
+`UnregisterRwa` ko‘rsatmasi mavjud emas. Ifodalangan miqdor yetkazib berilganda, iste’mol qilinganda, hisob-kitob qilinganda yoki boshqa tarzda muomaladan chiqarilganda, zanjirdan tashqaridagi lotni `RedeemRwa` bilan muomaladan chiqaring.
 
-Ilovalarga lotni aniqlash va tekshirishda yordam beradigan ixcham faktlar uchun metama’lumotlardan foydalaning:
+## Metama’lumotlar va nazorat {#metadata-and-controls}
 
-- aktiv sinfi, emitent, saqlovchi yoki reyestr havolasi;
-- ombor, seyf, ISIN, hisob-faktura yoki sertifikat identifikatorlari;
-- attestatsiyalar va huquqiy hujjatlarning kontent xeshlari;
-- kattaroq dalillar to‘plamlari uchun SoraFS yo‘llari yoki manifest havolalari;
-- zanjirdan tashqari xizmatlar ishlatadigan muddat, yurisdiksiya yoki muvofiqlik teglari.
+Metama’lumotlardan ilovalarga lotni aniqlash va tekshirishga yordam beradigan ixcham faktlar uchun foydalaning:
 
-Amalga oshirilgan `RwaControlPolicy` quyidagi maydonlarga ega:
+- aktiv sinfi, emitent, kastodian yoki registr havolasi
+- ombor, saqlash xonasi, ISIN, hisob-faktura yoki sertifikat identifikatorlari
+- tasdiqnomalar va huquqiy hujjatlar mazmunining xeshlari
+- kattaroq dalillar to‘plamlari uchun SoraFS yo‘llari yoki manifest havolalari
+- zanjirdan tashqari xizmatlar ishlatadigan so‘ndirish sanasi, yurisdiksiya yoki muvofiqlik belgilari
+
+`RwaControlPolicy` quyidagi maydonlarga ega:
 
 ```json
 {
@@ -95,45 +106,67 @@ Amalga oshirilgan `RwaControlPolicy` quyidagi maydonlarga ega:
 }
 ```
 
-Nazoratchi hisoblar va rollar faqat tegishli mantiqiy bayroqlar yoqqan amallarni bajarishi mumkin. Joriy boshqaruv foydali yukida nazoratchi identifikatorlari va amal bayroqlari bor. O‘tkazish ruxsat ro‘yxatlari va ichma-ich `transfers` qoidalari bu foydali yuk tarkibiga kirmaydi.
+Nazoratchi hisoblar va rollar faqat tegishli mantiqiy bayroqlar yoqib qo‘ygan amallarni bajarishi mumkin. Siyosatda o‘tkazma uchun ruxsat etilganlar ro‘yxati yo‘q.
 
-## So‘rovlar, hodisalar va APIs {#queries-events-and-apis}
+## So‘rovlar, hodisalar va API {#queries-events-and-apis}
 
-Ro‘yxatdan o‘tgan RWA lotlarini sanash uchun [`FindRwas`](/uz/reference/queries.md#assets-nfts-and-rwas) dan foydalaning. Jonli yangilanishlarga muhtoj ilovalar yaratish, egani o‘zgartirish, bo‘lish, birlashtirish, muomaladan chiqarish, muzlatish, muzdan tushirish, band qilish, bo‘shatish, majburiy o‘tkazish, boshqaruvni o‘zgartirish va metama’lumot hodisalari uchun [`Rwa` ma’lumot hodisalariga](/uz/blockchain/filters.md#data-event-filters) obuna bo‘lishi mumkin.
+Ro‘yxatdan o‘tgan RWA lotlari ro‘yxatini olish uchun [`FindRwas`](/uz/reference/queries.md#assets-nfts-and-rwas) dan foydalaning. Jonli yangilanishlar kerak bo‘lgan ilovalar yaratish, ega o‘zgarishi, bo‘linish, birlashtirish, so‘ndirish, muzlatish, muzlatishni bekor qilish, ushlab turish, bo‘shatish, majburiy o‘tkazish, nazorat vositalari o‘zgarishi va metama’lumotlar hodisalari uchun [`Rwa` ma’lumot hodisalariga](/uz/blockchain/filters.md#data-event-filters) obuna bo‘lishi mumkin.
 
-Torii `/v1/rwas` va `/v1/rwas/query` kabi zanjir holati yo‘nalishlarini, tegishli yo‘nalishlar oilasi yoqilganda esa `/v1/explorer/rwas` va `/v1/explorer/rwas/{rwa_id}` kabi kuzatuvchi yo‘nalishlarini taqdim etadi. Hosil qilingan mijozlar tugun taqdim etadigan aniq javob shaklini bilish uchun jonli [`/openapi.json`](/uz/reference/torii-endpoints.md#common-endpoints) hujjatini asos qilib olishi kerak.
+Torii `/v1/rwas` va `/v1/rwas/query` kabi zanjir holati marshrutlarini, tegishli marshrutlar oilasi yoqilgan bo‘lsa, `/v1/explorer/rwas` va `/v1/explorer/rwas/{rwa_id}` kabi eksplorer marshrutlarini ham taqdim etadi. Generatsiya qilingan mijozlar muayyan tugun taqdim etadigan javobning aniq tuzilishini bilish uchun jonli [`/openapi.json`](/uz/reference/torii-endpoints.md#common-endpoints) hujjatiga tayanishi kerak.
 
-### Taira da sinab ko‘rish {#try-it-on-taira}
+### Taira tarmog‘ida sinab ko‘rish {#try-it-on-taira}
 
-Ochiq Taira tarmog‘ida hozir ro‘yxatdan o‘tgan RWA lotlari bor-yo‘qligini tekshiring:
+Ommaviy Taira tarmog‘ida hozir ro‘yxatdan o‘tgan RWA lotlari bor-yo‘qligini tekshiring:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-Jonli Taira OpenAPI hujjati taqdim etadigan RWA yo‘nalishlarini sanang:
+Jonli Taira OpenAPI hujjati taqdim etadigan RWA marshrutlarini chiqaring:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Hali ochiq lotlar ro‘yxatdan o‘tmagan bo‘lsa, `items` bo‘sh chiqishi odatiy. Ro‘yxatdan o‘tkazish, o‘tkazish, band qilish, muzlatish va muomaladan chiqarish imzolangan tranzaksiyalardir.
+Tarmoqda lotlar bo‘lmaganda `items` natijasining bo‘sh bo‘lishi normal holat. Ro‘yxatdan o‘tkazish, o‘tkazish, ushlab turish, muzlatish va qaytarib olish — imzolangan tranzaksiyalar.
 
 ## Sinab ko‘rish {#try-it}
 
-Quyidagi misollar [Umumiy sozlash](/uz/guide/tutorials/python.md#shared-setup) bo‘limidagi Python SDK interfeyslaridan foydalanadi. Tranzaksiyani yuborishdan oldin hisob identifikatorlari, maxfiy kalitlar va hosil qilingan lot identifikatorlarini o‘z tarmog‘ingizdagi qiymatlarga almashtiring.
+Quyidagi misollar [Umumiy sozlash](/uz/guide/tutorials/python.md#shared-setup) bo‘limidagi Python SDK interfeyslaridan foydalanadi. Tranzaksiya yuborishdan oldin hisob identifikatorlari, maxfiy kalitlar va yaratilgan lot identifikatorlarini o‘z tarmog‘ingizdagi qiymatlar bilan almashtiring. Reyestrni o‘zgartiradigan misollar faqat ijrochisi RWA ko‘rsatmalarini qabul qiladigan tarmoqda ishlaydi.
 
-### RWA API yo'nalishlarini kashf etish {#discover-rwa-api-routes}
+Ular ikkita yordamchidan birga foydalanadi. `NETWORK_ID` va `CHAIN_DISCRIMINANT` tarmog‘ingizni aniqlaydi, `authority_fee_payment` esa komissiyani imzolovchi hisobga to‘latadi:
 
-Faqat o‘qishga mo‘ljallangan bu misol ishlayotgan Torii tugunidan ilovaga mo‘ljallangan qaysi RWA yo‘nalishlari yoqilganini so‘raydi:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API marshrutlarini aniqlash {#discover-rwa-api-routes}
+
+Bu faqat o‘qiydigan misol ishlab turgan Torii tugunidan ilovalarga mo‘ljallangan qaysi RWA marshrutlari yoqilganini so‘raydi:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Ro‘yxat bo‘sh bo‘lsa, tugun boshqa Torii APIs orqali RWA ko‘rsatmalari va so‘rovlarini hanuz qo‘llashi mumkin, ammo ixtiyoriy JSON yo‘nalishlar oilasini taqdim etmayapti.
+Ro‘yxat bo‘sh bo‘lsa ham, tugun boshqa Torii API orqali RWA ko‘rsatmalari va so‘rovlarini qo‘llab-quvvatlashi mumkin, lekin u ixtiyoriy JSON marshrutlar oilasini taqdim etmayapti.
 
 ### Ombor kvitansiyasini ro‘yxatdan o‘tkazish {#register-a-warehouse-receipt}
 
-Bitta biznes amali bitta imzolangan tranzaksiyaga aylanishi kerak bo‘lsa, qoralama usulidan foydalaning. Biznes kvitansiyasi raqami `primary_reference` ga yoziladi; reyestr identifikatori tranzaksiya yakunlangach hosil qilinadi.
+Bitta biznes amali bitta imzolangan tranzaksiyaga aylanishi kerak bo‘lganda qoralamadan foydalaning. Biznes kvitansiyasining raqami `primary_reference` ga yoziladi; reyestr identifikatori tranzaksiya yakunlangandan keyin yaratiladi.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Tranzaksiya yakunlangach, hosil qilingan RWA identifikatorlarini sanang. Zanjir holati yo‘nalishlari kanonik identifikatorlarni ko‘rsatadi; identifikatorni `primary_reference` yoki metama’lumot bilan bog‘lash kerak bo‘lsa, hodisalar yoki kuzatuvchining batafsil yo‘nalishlaridan foydalaning:
+Tranzaksiya yakunlangach, yaratilgan RWA identifikatorini topish uchun hisobga tegishli lotlar ro‘yxatini chiqaring:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Kuzatuvchi yoqilgan tugunlar yanada boy ko‘rinishlarni ham qaytarishi mumkin:
+Eksplorer marshrutlarini yoqqan tugunlar biznes havolasini ham qaytarishi mumkin:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Vaqtinchalik band bilan o‘tkazish {#transfer-with-a-temporary-hold}
+### Vaqtincha ushlab turish bilan o‘tkazish {#transfer-with-a-temporary-hold}
 
-Zanjir qaytargan hosil qilingan RWA identifikatoridan foydalaning. Bu misolda `alice` ega hamda `hold_enabled` yoqilgan nazoratchi sifatida sozlangan deb olinadi.
+Zanjir qaytargan, yaratilgan RWA identifikatoridan foydalaning. Bu misolda `alice` ega bo‘lib, `hold_enabled` yoqilgan holda nazoratchi sifatida ham sozlangan deb olinadi.
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 Zanjirdan tashqari jarayon muvaffaqiyatli tugagach, `ReleaseRwa` ni yuboring:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Boshqaruv va tekshiruv metama’lumotlarini qo‘shish {#add-controls-and-audit-metadata}
+### Nazorat va audit metama’lumotlarini qo‘shish {#add-controls-and-audit-metadata}
 
-Boshqaruv va metama’lumotlar alohida tushunchalardir. Nazoratchi siyosati uchun boshqaruvdan, ilovalar yoki auditorlar ko‘rsatishi kerak bo‘lgan faktlar uchun esa metama’lumotlardan foydalaning:
+Nazorat vositalari va metama’lumotlar bir-biridan alohida. Nazorat vositalaridan nazoratchi siyosati uchun, metama’lumotlardan esa ilovalar yoki auditorlar ko‘rsatishi kerak bo‘lgan faktlar uchun foydalaning:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Miqdorni muomaladan chiqarish {#redeem-or-retire-quantity}
 
-Taʼminlangan zanjirdan tashqaridagi aktiv yetkazib berilganidan, isteʼmol qilinganidan, muomaladan chiqarilganidan yoki boshqa tarzda aylanishdan olib tashlanganidan keyin `RedeemRwa`ni yuboring. Bu lotdan yuborilgan miqdorni doimiy ravishda ayiradi. Lotda `redeem_enabled` yoqilgan bo‘lishi kerak. Imzolovchi mulkdor yoki nazoratchi bo‘lishi kerak.
+Lot ifodalaydigan zanjirdan tashqari aktiv yetkazib berilgan, iste’mol qilingan, foydalanishdan chiqarilgan yoki muomaladan boshqacha tarzda olib tashlangandan keyin `RedeemRwa` ni yuboring. Bu yuborilgan miqdorni lotdan butunlay ayiradi. Lotda `redeem_enabled` yoqilgan bo‘lishi shart. Imzolovchi ega yoki nazoratchi bo‘lishi shart.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Muvofiqlik tekshiruvida muzlatish {#freeze-during-compliance-review}
+### Muvofiqlik tekshiruvi paytida muzlatish {#freeze-during-compliance-review}
 
-Zanjirdan tashqari tekshiruv eganing odatiy amallarini bloklashi kerak bo‘lsa, `FreezeRwa` ni yuboring. Imzolovchi nazoratchi bo‘lishi va lotda `freeze_enabled` yoqilgan bo‘lishi shart.
+Zanjirdan tashqari tekshiruv eganing oddiy amallarini bloklashi kerak bo‘lganda `FreezeRwa` ni yuboring. Imzolovchi nazoratchi bo‘lishi shart. Lotda `freeze_enabled` yoqilgan bo‘lishi shart.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Tekshiruv muvaffaqiyatli tugagach, `UnfreezeRwa` ni yuboring:
+Tekshiruvdan muvaffaqiyatli o‘tgach, `UnfreezeRwa` ni yuboring:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Debitorlik hisob-fakturasi {#invoice-receivable}
 
-Hisob-faktura raqamini `primary_reference` va metama’lumotlarda saqlab, hisob-fakturani RWA loti sifatida ifodalang. Ro‘yxatdan o‘tkazilgach, o‘tkazish va muomaladan chiqarish uchun hosil qilingan identifikatordan foydalaning.
+Hisob-faktura raqamini `primary_reference` va metama’lumotlarda saqlab, hisob-fakturani RWA loti sifatida ifodalang. Ro‘yxatdan o‘tkazgandan keyin o‘tkazish va so‘ndirish uchun yaratilgan identifikatordan foydalaning.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Debitorlik moliyalashtirilsa yoki to‘lansa, hosila hisob-faktura loti ID-sidan foydalaning:
+Debitorlik qarzi moliyalashtirilganda yoki to‘langanda hisob-faktura lotining yaratilgan identifikatoridan foydalaning:
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Zanjirdan tashqari hisob-kitob tugagach, ifodalangan miqdorni muomaladan chiqaring:
+Zanjirdan tashqari hisob-kitobdan keyin lot ifodalaydigan summani so‘ndiring:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### Karbon kreditlarini muomaladan chiqarish {#carbon-credit-retirement}
+### Karbon kreditini muomaladan chiqarish {#carbon-credit-retirement}
 
-Talab qilingan uglerod kreditlarini muomaladan olish uchun `RedeemRwa` ni yuboring. Zanjirdan tashqari sertifikat yoki reyestr isbotini metama’lumotlarda saqlang:
+Kompensatsiya sifatida hisobga olingan uglerod kreditlarini muomaladan chiqarish uchun `RedeemRwa` ni yuboring. Zanjirdan tashqari sertifikat yoki registr isbotini metama’lumotlarda saqlang:
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Ikki lotni birlashtirish {#merge-two-lots}
 
-Zanjirdan tashqari ikki pozitsiya birlashtirilganda lotlarni qo‘shing. Asos lotlar bir domenda bo‘lishi va bir xil miqdor spetsifikatsiyasidan foydalanishi kerak. Bajarish muhiti hosila lot identifikatorini yaratadi.
+Zanjirdan tashqaridagi ikki pozitsiya jamlanganda lotlarni birlashtiring. Manba lotlar bitta domenda bo‘lishi va bir xil miqdor spetsifikatsiyasidan foydalanishi shart. Hosila lot identifikatorini bajarish muhiti yaratadi.
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-To‘liq Python tranzaksiya namunasi uchun [Haqiqiy dunyo aktivlari](/uz/guide/tutorials/python.md#real-world-assets) bo‘limiga qarang.
+Python tilidagi to‘liq tranzaksiya misoli uchun [Real dunyo aktivlari](/uz/guide/tutorials/python.md#real-world-assets) sahifasiga qarang.
 
-## Bogʻliq hujjatlar {#related-docs}
+## Tegishli hujjatlar {#related-docs}
 
 - [Aktivlar](/uz/blockchain/assets.md)
 - [Metama’lumotlar](/uz/blockchain/metadata.md)
 - [Iroha maxsus ko‘rsatmalari](/uz/blockchain/instructions.md)
-- [So'rovlar](/uz/reference/queries.md#assets-nfts-and-rwas)
+- [So‘rovlar](/uz/reference/queries.md#assets-nfts-and-rwas)
 - [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md#app-and-sora-route-families)

@@ -8,7 +8,7 @@ qualified `name$domain.dataspace` NFT ID and canonical I105 owner IDs.
 
 ## Prerequisites
 
-- `curl`, `jq`, Python 3.11 or later, and the current `iroha` CLI.
+- `curl`, `jq`, and the current `iroha`, `kagami`, and `musubi` binaries.
 - Read-only Taira access.
 - For writes, a generated local network from
   [Launch Iroha](/get-started/launch-iroha.md), with
@@ -24,43 +24,48 @@ requested page.
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
 NFTs are unique records, not numeric balances. They have an ID, one owner,
-and a compact `content` metadata map.
+and a compact map of JSON values. The collection calls that map `metadata`; the
+NFT record and the `iroha` CLI call it `content`.
 
 ### 2. Prepare local owner IDs
 
-The write example uses the checked-in `wonderland.universal` domain. Derive
-the configured authority without exposing its private key, then choose
-another registered account as the transfer destination.
+An NFT belongs to a domain, and the owner of the domain may register NFTs in it.
+Acquire a domain for the local client account:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
+Derive the client's account ID without exposing its private key, then create a
+second account that receives the NFT:
+
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
+
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+If you already ran another recipe on this network, skip the `musubi`, `kagami`,
+and `account register` commands and set only the variables.
+
 The `$` separator belongs to the NFT text form. Keep the complete
-`wonderland.universal` domain and dataspace suffix.
+`docs.universal` domain and dataspace suffix.
 
 ### 3. Register the NFT with initial content
 
@@ -81,7 +86,7 @@ Metadata values are JSON. Setting a key inserts or replaces that one entry;
 it does not replace the entire NFT record.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -106,52 +111,46 @@ iroha --config "$LOCAL_CONFIG" \
 
 ::: warning Permission boundary
 
-On Taira, every write also needs `--metadata ./taira.tx-metadata.json` and
-an explicit fee payer. Registration, transfer, removal, and metadata
-updates are checked by the active runtime (`CanRegisterNft`,
-`CanTransferNft`, `CanUnregisterNft`, and `CanModifyNftMetadata` in the
-default permission surface). Use a domain assigned to your application or
-keep this walkthrough on localnet.
+The same commands work on Taira with `taira.client.toml` and a domain that your
+account leases there. An account that does not own the domain or the NFT needs an
+exact permission: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft`, or
+`CanModifyNftMetadata`.
 
 :::
 
-For contract-owned workflows, Kotodama exposes typed NFT host calls. The
-following is the exact lifecycle fixture compiled and executed by the
-pinned IVM documentation test:
+### 6. Use NFTs in a contract
+
+For contract-owned workflows, Kotodama exposes typed NFT host calls. This
+example registers an NFT, transfers it, updates its content, and removes it:
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-The two fixed I105 values are upstream test fixtures; the harness registers
-the destination before execution. They are not `CURRENT_OWNER` and
-`NEW_OWNER` from the CLI walkthrough. For an application contract, supply
-its actual canonical accounts, then compile, test, deploy, and call it
-through [Smart contracts](./smart-contracts.md). Do not submit unreviewed
-bytecode to Taira, and remember that contract execution still passes
-runtime authorization.
+The two fixed account IDs are test values. They are not `CURRENT_OWNER` and
+`NEW_OWNER` from the CLI walkthrough. For an application contract, take the
+accounts as arguments, then compile, test, deploy, and call it through
+[Smart contracts](./smart-contracts.md). A contract acts as its own ledger
+account, so that account needs authority over the domain and the NFT.
 
 ## Verify
 
@@ -160,22 +159,24 @@ remained attached:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-If the CLI wraps the record in an output envelope, inspect the JSON once
-and apply the assertion to the contained NFT object. The authoritative
-invariants are `id`, `owned_by`, and `content`.
+To find every NFT that an account owns, filter the collection:
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## Troubleshooting
 
-- `name$domain` can default to the universal dataspace in some parsers, but
-  cookbook and application IDs should use the explicit
-  `name$domain.dataspace` form.
+- Always write the full `name$domain.dataspace` form of an NFT ID. In a shell,
+  quote it with single quotes so that `$` is not expanded.
 - A repeated registration of the same NFT ID is rejected. Use a fresh
   localnet or choose a stable new ID for a distinct record.
 - Metadata input must be valid JSON on standard input. A shell string
@@ -190,9 +191,9 @@ invariants are `id`, `owned_by`, and `content`.
 
 ## Source and related docs
 
-- [NFT integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT host-call tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Exact Kotodama NFT lifecycle fixture at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [Kotodama NFT host-call tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Exact Kotodama NFT lifecycle fixture at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
 - [NFTs](/blockchain/nfts.md)
 - [Metadata](/blockchain/metadata.md)
 - [Instructions](/blockchain/instructions.md)

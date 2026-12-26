@@ -1,217 +1,199 @@
 ---
 translation_locale: az
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Cüzdan Bağlantısı: Aktiv Transferini Təsdiqləyin {#wallet-connect-approve-an-asset-transfer}
+# Wallet Connect: aktiv köçürməsinə razılıq verilməsi {#wallet-connect-approve-an-asset-transfer}
 
 ## Nəticə {#outcome}
 
-Brauzerdə Iroha Connect sessiyası yaradın, bir I105 cib pul kisəsi identifikasiyası üçün kriptoqrafik təsdiq əldə edin, həmin cib pul kisəsindən Torii-in dəqiq aktiv-transfer yaradılmış başlanğıc strukturunu imzalamağı xahiş edin, ayrılmış imzanı göndərin və Tətbiq edilmiş sonluğu gözləyin.
+Iroha Connect tətbiqə pulqabının açarını heç vaxt saxlamadan ondan imza istəməyə imkan verir. Node.js mühitindən Connect sessiyası açın, pulqabını qoşun, ondan bir XOR köçürməsini imzalamağı istəyin, imzalanmış tranzaksiyanı göndərin və Applied yekunluğunu gözləyin. Sonra eyni axını brauzer səhifəsi və onun serveri arasında bölün.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+Tətbiq və pulqabı uçdan-uca şifrələnmiş kadrları Torii vasitəsilə mübadilə edir. Torii kadrları ötürür, lakin tranzaksiyanı və ya imzanı oxuya bilmir.
 
-- Bir veb brauzer tətbiqi `@iroha/iroha-js` və HTTPS istifadə edir.
-- Iroha Connect v1-i tətbiq edən və tək açarlı Ed25519 I105 hesabını idarə edən bir pul kisəsi.
-- Cari Taira zəncir ID və zəncir fərqləndiricisi, cüzdanın qeydiyyatdan keçmiş kiçik hərfli Ed25519 ictimai açar hex-i, sahib olunan ötürülə bilən aktiv və tək bir protokol-standart I105 təyinatı.
-- Cari Taira testnet maliyyələşdirmə xidməti cavabında qaytarılan ödəniş aktivinin ID-si. Nümunə canlı ödəniş qiymət təxminini həmin ID ilə yoxlayır; heç vaxt kopyalanmış aktiv identifikatorunu daxil etmir.
-- Seçilmiş Torii üzərində Qoşulma aktiv olmalıdır. QR və ya dərin əlaqəni göstərmədən əvvəl yoxlayın:
+<FlowScene name="walletConnect">
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+1. Tətbiq Torii-də sessiya açır və keçid və ya QR kod göstərir.
+2. Pulqabı keçidi açır və sessiyaya qoşulur.
+3. Tətbiq tranzaksiyanı şifrələnmiş mesajda göndərir.
+4. Pulqabı tranzaksiyanı göstərir və istifadəçi ona razılıq verir. Açar heç vaxt pulqabından çıxmır.
+5. İmza tətbiqə qayıdır.
+6. Tətbiq imzanı yoxlayır və tranzaksiyanı göndərir.
 
-Əgər Taira Connect bağlanmış olduğunu bildirirsə və ya `404`/`503` qaytarırsa, Connect aktivləşdirilmiş yaradılmış yerli şəbəkədən istifadə edin. Adi aktiv köçürməsi üçün də cüzdanın kifayət qədər köçürülə bilən miqdara və ödəniş balansına sahib olması tələb olunur.
+</FlowScene>
+
+## İlkin şərtlər {#prerequisites}
+
+- [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə, onun `./localnet/client.toml` faylı və `http://127.0.0.1:8080` ünvanındakı Torii. Connect standart olaraq aktivdir (`connect.enabled`).
+- Node.js 24 və nativ hostu ilə lokal yığılmış `@iroha/iroha-js` paketi. [JavaScript SDK-sının mənbə kodundan yığılması](/az/guide/tutorials/javascript.md#build-from-source) bölməsinə əməl edin.
+- Nümunə pulqabını işə salmaq üçün Iroha mənbə kodunun işçi nüsxəsi və Rust alətlər dəsti.
+- `iroha` və `kagami` icra faylları.
 
 ## Addımlar {#steps}
 
-### 1. Bir pulqabı işə salma nəzarəti təmin edin {#_1-provide-one-wallet-launch-control}
+### 1. Tətbiqi yazın {#_1-write-the-application}
 
-Aşağıdakı JavaScript bu elementi tətbiq səhifəsində gözləyir:
-
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
-
-Eyni URI-ı başqa bir cihazdakı cüzdan üçün QR kodu kimi təqdim edin. URI cüzdan səviyyəli relay tokeni saxlayır, buna görə onu analizlərdə, qeydlərdə, istinadçılarda və ya qəza hesabatlarında yerləşdirməyin.
-
-### 2. Yaratmaq, təsdiqləmək, imzalamaq və təqdim etmək {#_2-create-approve-sign-and-submit}
-
-Bu brauzer modulu tətbiq vəziyyətinizdən konkret dəyərləri qəbul edir. Birinci `POST /v1/assets/transfer` imzalama sahələrini kənarlaşdırır və ödəniş qiymət təxminli versiyalı əməliyyat başlatma strukturunu qaytarır. İkinci isə eyni köçürmə sorğusuna yalnız cüzdanın açıq açarını və ayrılmış imzasını əlavə edir.
+`NexusAppClient` sessiyanı, tranzaksiyanı və göndərməni idarə edir. Bunu `wallet-transfer.mjs` adı ilə saxlayın:
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` razılığı imzalayan açarın razılıq verilmiş hesabı idarə etdiyini yoxlayır. `transferWithWallet` tranzaksiyanı qurur, pulqabına göndərir, qaytarılan imzanı yoxlayır, tranzaksiyanı göndərir və `Applied` olmasını gözləyir.
+
+`chargeLimits` pulqabının ödəməyə razı olduğu ən böyük məbləğdir. Limit imzalanmış tranzaksiyanın bir hissəsidir. Iroha yalnız faktiki komissiyanı tutur və komissiya limitdən yüksək olduqda tranzaksiyanı rədd edir.
+
+### 2. Sessiyanı başladın {#_2-start-the-session}
+
+Köçürməni qəbul edən hesabı yaradın:
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+Dəyişənləri təyin edin və tətbiqi işə salın:
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+Skript `iroha://connect` URI ünvanını göstərir və gözləyir. Real tətbiq bu URI-ni QR kod kimi, pulqabı eyni cihazda olduqda isə keçid kimi göstərir. URI pulqabının ötürmə tokenini daşıyır, ona görə də onu analitikaya, loqlara, yönləndirmə başlıqlarına və qəza hesabatlarına düşməyə qoymayın. Fəaliyyətsiz sessiyanın vaxtı beş dəqiqədən sonra bitir.
+
+### 3. Nümunə pulqabı ilə razılıq verin {#_3-approve-with-the-example-wallet}
+
+Iroha mənbə kodunda kiçik əmr sətri pulqabısı var. O, bütün sorğulara soruşmadan razılıq verir, ona görə də ondan yalnız lokal şəbəkədə istifadə edin.
+
+İkinci terminalda Iroha mənbə kodunun işçi nüsxəsinə keçin. `LOCALNET` dəyişəninə yaradılmış şəbəkənizin mütləq yolunu, `WALLET_URI` dəyişəninə isə göstərilən URI-ni yazın:
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+Pulqabı tranzaksiyanın məzmununu dekodlaşdırır və onun heşini şəbəkənin müştəri hesabı ilə imzalayır. Sonra tətbiq tranzaksiyanın heşini və `Applied` statusunu göstərir. İmtina halını görmək üçün yeni sessiya başladın və `--action reject` ötürün. Sonrakı işə salmalarda `kagami keys` əmrini ötürün, çünki ona yeni qovluq lazımdır.
+
+İkinci açar hesabın zəncirdənkənar imzalama açarıdır. Pulqabı ondan `sign_raw` sorğuları üçün istifadə edir, tranzaksiyalar üçün isə heç vaxt istifadə etmir, ona görə də tətbiq xam sorğu vasitəsilə tranzaksiya imzası ala bilməz. Bu nümunə xam sorğu göndərmir, lakin nümunə pulqabı bu dəyişəni tələb edir.
+
+### 4. Brauzer səhifəsindən qoşulun {#_4-pair-from-a-browser-page}
+
+Brauzer Connect sessiyasını saxlaya bilər, lakin aktiv köçürməsini qura bilməz: hesab ID-lərinin dekodlaşdırılması üçün nativ host lazımdır. Tranzaksiyanı serverinizdə saxlayın, səhifə isə pulqabına qoşulsun:
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-Tətbiq yaddaşında `token_app`, `token_management` və `token_relay` saxlayın. Yalnız cüzdanın işə salınması URI/token cüzdana keçir. Connect təsdiqi hesab şəxsiyyəti tərəfindən imzalanır; təsdiqdəki X25519 `walletPublicKey` müvəqqəti ötürmə açarıdır, hesabın Ed25519 imza açarı deyil.
+`networkId` dəyəri `NetworkId` tipindədir, `launchLink` səhifənizdəki keçid elementidir, `prepare` və `submit` isə öz serverinizin iki son nöqtəsini çağırır. `prepare` məzmunu `Uint8Array` kimi qaytarır. Serverdə 1-ci addımdakı `client` obyektindən istifadə edin:
 
-### 3. Pul kisəsi tətbiqində Rust çərçivə növlərindən istifadə edin {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust protokol səthi imzanı yalnız cüzdan tələb olunan əməliyyatı deşifr etdikdən, onun dəqiq məqsədini göstərdikdən, siyasəti tətbiq etdikdən və təsdiqlənmiş hesab açarı ilə imzaladıqdan sonra möhürləyə bilər. Bu köməkçi təsdiqlənmiş imzanı qəbul edir; onu saxtalaşdırmır:
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes` baytlarını səhifəyə göndərin, qaralamanı isə serverdə saxlayın. `finalizeAndSubmit` hesabı idarə etməyən açarı və məzmuna uyğun gəlməyən imzanı rədd edir.
+
+Həm səhifə, həm də Torii HTTPS ilə işləməli, `torii.cors.enabled = true` olmaqla Torii səhifənin mənbəyini (origin) `torii.cors.allowed_origins` siyahısında göstərməlidir. Mənbə kodunda hazır qoşulma düyməsi və dialoqu da var: [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md).
+
+### 5. Pulqabı reallaşdırmasında Rust kadr tiplərindən istifadə edin {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+Rust protokol interfeysi imzanı yalnız pulqabı sorğudakı tranzaksiyanı dekodlaşdırdıqdan, onun dəqiq niyyətini göstərdikdən, siyasəti tətbiq etdikdən və təsdiqlənmiş hesab açarı ilə imzaladıqdan sonra möhürləyə bilər. Bu köməkçi həmin yoxlanmış imzanı qəbul edir; özü imza uydurmur:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-Anbarın `connect_app` və `connect_wallet` nümunələri protokol test artefaktlarıdır: onlar deterministik daşınma açarlarından istifadə edir, çıxışda tokenləri göstərir və cüzdan test artefaktı saxta imza qaytarır. Onlardan yalnız çərçivələri öyrənmək üçün istifadə edin, heç vaxt Taira cüzdan implementasiyası kimi istifadə etməyin.
+`connect_app` və `connect_wallet` nümunələri hər tərəf üçün kadrların tam ardıcıllığını göstərir. Onlar protokol təfərrüatlarını ekrana çıxarır və istifadəçidən soruşmur, ona görə də onlardan kadrları öyrənmək və lokal sınaq üçün istifadə edin, ictimai şəbəkə üçün pulqabı kimi isə heç vaxt istifadə etməyin.
 
-## Yoxla {#verify}
+## Yoxlama {#verify}
 
-Qaytarılan kriptoqrafik xəşi saxlayın və təyinatın son vəziyyətini ictimai sahiblər API son nöqtəsi vasitəsilə təsdiqləyin:
+Tranzaksiyanı göstərilən heş ilə tapın, sonra təyinat hesabının balansını oxuyun:
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-Təsdiq yalnız JavaScript ofisiant `Applied`-i təqdim edilmiş əməliyyat kriptoqrafik hash üçün müşahidə etdikdə və təyinat hesabında köçürmə əks olunduqda uğurla baş verir. HTTP qəbul edilməsi və ya cüzdan təsdiqi blockhain dəftər sonluğu hesab olunmur.
+Yoxlama yalnız tətbiq göndərilmiş heş üçün `Applied` bildirdikdə və təyinat balansına köçürmə daxil olduqda uğurludur. Pulqabının razılığı və ya HTTP qəbulu təkbaşına reyestrdə yekunluq demək deyil.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- `404`, `503` və ya `enabled: false` Bağlanış statusu bu nodda heç bir relə sessiyasının yaradılmayacağı deməkdir. Aktiv edilmiş bir localnet-ə keçin; tətbiq və ya idarəetmə tokenlərini özünüz daşıma halına düşməyin.
-- `USER_DENIED` bir pul kisəsi qərarıdır. Təkrar təsdiq pəncərələrini açmaq əvəzinə bunu terminal istifadəçi nəticəsi kimi qoruyun.
-- Təsdiq və hesab uyğunsuzluğu və ya etibarsız təsdiq imzası sessiyanı bağlamalıdır. Kimliyin bağlanması uğursuz olduqdan sonra heç vaxt cüzdanı imzalamağa çağırmayın.
-- `public_key_hex does not control authority` qeydiyyat məlumatlarını və təsdiqlənmiş I105 şəxsiyyətini uyğunsuz göstərir. Müvəqqəti cüzdan ötürmə açarından bu sahədə istifadə etmək olmaz.
-- İmzalanmış və ya yaradılmış başlanğıc strukturunun rədd edilməsi adətən sorğu sahəsinin və ya canlı ödəniş qiymətinin hazırlanma və göndərilmə mərhələləri arasında dəyişdiyini göstərir. Yeni bir sorğu yaradın; köhnə imzanı heç vaxt köçürməyin.
-- Artıq qəbul edilmiş imzalı sorğunun dəqiq təkrarı idempotentdir. Yenidən başlama səbəbi kimi vaxt bitməsini qəbul etməzdən əvvəl qaytarılan əməliyyatın kriptoqrafik xəşini sorğu edin.
+- Sessiya yaradılarkən `404` və ya `503` bu qovşağın Connect sessiyalarını ötürmədiyini bildirir. `connect.enabled = true` olan qovşaqdan istifadə edin; tətbiq və ya idarəetmə tokenlərini pulqabına özünüz çatdırmayın.
+- `Connect WebSocket requires wss://` Torii-nin şifrələnməmiş HTTP ilə işlədiyini bildirir. `allowInsecure` seçimini yalnız lokal şəbəkə üçün təyin edin.
+- Razılığın rədd edilməsi istifadəçinin qərarıdır. Təkrar razılıq sorğuları açmaq əvəzinə bunu yekun qərar hesab edin.
+- `approval_account_mismatch` pulqabının imzalama açarının göstərdiyi hesabı idarə etmədiyini bildirir. Sessiyanı bağlayın və imza istəməyin.
+- İmzalanmış niyyətdə ödəniş limitinin çatışmadığını və ya hesablanmış komissiyanın imzalanmış maksimumu aşdığını bildirən komissiya xətası `chargeLimits` dəyərinin çox kiçik olduğunu və ya başqa aktivi göstərdiyini bildirir. Yeni tranzaksiya qurun; köhnə imza yeni limitləri əhatə etmir.
+- `submissionState` dəyəri `unknown` və ya `submitted` olan `NexusAppError` Torii-nin artıq qəbul etdiyi tranzaksiyaya aid ola bilər. Yenidən başlamazdan əvvəl `signedTransactionHashHex` dəyərini axtarın.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabitlənmiş mənbə kodu revisiyasında Brauzer Bağlantısı tətbiqi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [Brauzer Connect pinlənmiş mənbə kodu versiyasında testlər aparır](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust pinlənmiş mənbə kodu redaksiyasında tətbiq çərçivəsi nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust pinlənmiş mənbə kodu redaksiyasında pulqabı çərçivəsi nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [Sabitləşdirilmiş Torii OpenAPI sxem](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
+- [Bərkidilmiş kommitdə Nexus tətbiq müştərisi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [Bərkidilmiş kommitdə brauzer Connect reallaşdırması](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [Bərkidilmiş kommitdə brauzer Connect testləri](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [Bərkidilmiş kommitdə Rust tətbiq kadrı nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [Bərkidilmiş kommitdə Rust pulqabı kadrı nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [Bərkidilmiş kommitdə hesabın imzalama açarları](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
 - [SORA Nexus xidmətləri](/az/blockchain/sora-nexus-services.md)
-- [Mübadilə edilə bilən aktivlər](./fungible-assets.md)
-- [Əməliyyatları göndərin və təsdiqləyin](./submit-and-verify-transactions.md)
+- [Əvəzolunan aktivlər](./fungible-assets.md)
+- [Tranzaksiyaların göndərilməsi və yoxlanması](./submit-and-verify-transactions.md)

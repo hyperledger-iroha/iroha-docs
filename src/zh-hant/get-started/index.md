@@ -1,56 +1,69 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 是首次釋出的 Hyperledger Iroha 支援自主託管的網路和多資料空間 SORA Nexus 基於一個確定性程式碼基礎的部署模型.
+Iroha 3 是一個區塊鏈平台，用於註冊帳戶與資產、在明確的權限下移轉資產，以及執行智慧合約。無論是您自行架設的網路，還是劃分為多個資料空間的 SORA Nexus 網路，都執行相同的軟體。
 
-在高水平上, Iroha 3 結合:
+概括而言，Iroha 3 結合了：
 
-- 確定性執行和儲存
-- Iroha 移動智慧合同虛擬機器 (IVM)
-- Norito 作為規範序列化格式
-- Torii 用於客戶端,運營商和應用程式面向 APIs
-- Sumeragi 與強制性的資料可用性和可靠的廣播達成一致
-- 沒有域名的可信帳戶,具有單獨繫結的人類可讀的號
+- 確定性的執行與儲存
+- 供可攜式智慧合約使用的 Iroha 虛擬機器（IVM）
+- 作為規範傳輸格式的 Norito
+- 供用戶端、維運人員與應用程式使用的 Torii API
+- Sumeragi，負責最終確認區塊的拜占庭容錯共識協定
+- 不含網域的規範帳戶，以及另行繫結的易讀別名
 
-## 快速開始 {#quickstart}
+## 快速入門 {#quickstart}
 
-如果您從零開始,請按順序關注以下頁面:
+選擇您想要的結果。您可以在瀏覽器中啟動並稍後安裝工具。
+
+<StartPaths />
+
+### 為您自己的網路安裝工具 {#install-the-tools-for-your-own-network}
 
 1. [安裝 Iroha 3](/zh-hant/get-started/install-iroha.md)
 2. [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)
-3. [透過 CLI](/zh-hant/get-started/operate-iroha-via-cli.md)執行 Iroha 3
-4. [連線到 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
-5. [贊助商私人資料空間費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
+3. [透過 CLI 操作 Iroha 3](/zh-hant/get-started/operate-iroha-via-cli.md)
 
-## SDKs {#sdks}
+接著透過[實作範例](/zh-hant/cookbook/)取得簡短且可驗證的範例，涵蓋資產、NFT、權限、觸發器、多重簽章、合約與錢包。
 
-目前在本站記錄的 SDK 入口點是:
+- [建立一個應用程式](/zh-hant/guide/applications.md)
+- [故障排除](/zh-hant/help/overview.md)
+
+### 選購網路功能 {#optional-network-features}
+
+- [連線至 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
+- [為私有資料空間贊助費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+本網站目前收錄的 SDK 入門頁面如下：
 
 - [Rust](/zh-hant/guide/tutorials/rust.md)
 - [Python](/zh-hant/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/zh-hant/guide/tutorials/javascript.md)
-- [Kotlin,Android 和Java](/zh-hant/guide/tutorials/kotlin-java.md)
-- [Swift 和iOS](/zh-hant/guide/tutorials/swift.md)
+- [Kotlin、Android 與 Java](/zh-hant/guide/tutorials/kotlin-java.md)
+- [Swift 與 iOS](/zh-hant/guide/tutorials/swift.md)
+- [C# 與 .NET](/zh-hant/guide/tutorials/csharp.md)
 
-## 運營商參考 {#operator-references}
+## 維運人員參考資料 {#operator-references}
 
-在執行網路時,您最經常使用的頁面是:
+營運網路時最常用到的頁面如下：
 
-- [與 Iroha 二進位制](/zh-hant/reference/binaries.md) 合作
-- [創世記引用](/zh-hant/reference/genesis.md)
+- [使用 Iroha 二進位檔](/zh-hant/reference/binaries.md)
+- [創世區塊參考](/zh-hant/reference/genesis.md)
 - [Torii 端點](/zh-hant/reference/torii-endpoints.md)
-- [連線到 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
-- [贊助商私人資料空間費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
+- [連線至 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)
+- [為私有資料空間贊助費用](/zh-hant/get-started/private-dataspace-fee-sponsor.md)
 - [相容性矩陣](/zh-hant/reference/compatibility-matrix.md)
 
-## 瞭解更多 {#learn-more}
+## 了解更多 {#learn-more}
 
-- [Iroha 源儲存庫](https://github.com/hyperledger-iroha/iroha)
-- [檔案來源儲存庫](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha 原始碼儲存庫](https://github.com/hyperledger-iroha/iroha)
+- [文件原始碼儲存庫](https://github.com/hyperledger-iroha/iroha-docs)

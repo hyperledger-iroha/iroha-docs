@@ -166,7 +166,8 @@ const ENGLISH_LEAKAGE_WORDS = new Set([
   'without',
 ])
 
-const ASCII_WORD_SOURCE = String.raw`(?<![\p{L}\p{M}])[A-Za-z]+(?![\p{L}\p{M}])`
+// The last part keeps Uzbek words with o‘ or g‘ whole: "to‘plam" does not contain the English word "to".
+const ASCII_WORD_SOURCE = String.raw`(?<![\p{L}\p{M}])[A-Za-z]+(?![\p{L}\p{M}])(?![‘ʻ]\p{L})`
 function asciiWords(content: string): string[] {
   return [...content.matchAll(new RegExp(ASCII_WORD_SOURCE, 'gu'))]
     .filter((match) => {
@@ -208,11 +209,7 @@ const LOCALE_NATIVE_ASCII_WORDS: Readonly<Record<string, ReadonlySet<string>>> =
   pt: new Set(['do', 'for', 'local', 'logs', 'real', 'use', 'volume', 'volumes']),
 }
 
-export function auditableEnglishLeakageWords(
-  locale: string,
-  sourceContent: string,
-  targetContent: string,
-): string[] {
+export function auditableEnglishLeakageWords(locale: string, sourceContent: string, targetContent: string): string[] {
   const nativeWords = LOCALE_NATIVE_ASCII_WORDS[locale] ?? new Set<string>()
   return englishLeakageWords(sourceContent, targetContent).filter((word) => !nativeWords.has(word))
 }
@@ -220,6 +217,13 @@ export function auditableEnglishLeakageWords(
 export function untranslatedEnglishRuns(sourceContent: string, targetContent: string): string[] {
   if (/^\s*<<<\s+\S+\s*$/u.test(sourceContent) && sourceContent === targetContent) return []
   const sourceVisible = visibleProse(sourceContent)
+  // Avoid compiling a different Unicode regexp for every possible phrase
+  // in a translation. ASCII runs can only match if they occur in the
+  // source, allowing for horizontal whitespace and Unicode case folding.
+  const foldedSource = sourceVisible
+    .replace(/[ \t]+/gu, ' ')
+    .replace(/ſ/gu, 's')
+    .toLowerCase()
   const targetVisible = visibleProse(targetContent)
   const words = [...targetVisible.matchAll(new RegExp(ASCII_WORD_SOURCE, 'gu'))]
   const candidates = new Set<string>()
@@ -234,6 +238,7 @@ export function untranslatedEnglishRuns(sourceContent: string, targetContent: st
       previousEnd = nextStart + words[end][0].length
       if (!runWords.some((word) => ENGLISH_LEAKAGE_WORDS.has(word.toLocaleLowerCase()))) continue
       const run = runWords.join(' ')
+      if (!foldedSource.includes(run.toLowerCase())) continue
       const escaped = run.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&').replace(/ /gu, '[ \\t]+')
       if (new RegExp(`(?<![\\p{L}\\p{M}])${escaped}(?![\\p{L}\\p{M}])`, 'iu').test(sourceVisible)) {
         candidates.add(run)
@@ -298,6 +303,14 @@ function markdownLinkLabels(content: string): string[] {
   return [...prose.matchAll(/!?\[([^\]\n]*)\]\(\s*(?:<[^>\n]+>|[^\s)\n]+)/gu)].map((match) => match[1].trim())
 }
 
+/** Product and file names that a translation may keep in English. Unlike a preserved label, it may also translate them. */
+export const PRODUCT_NAME_LINK_LABELS: ReadonlySet<string> = new Set([
+  'C# SDK README',
+  'IVM README',
+  'Iroha Connect',
+  'Norito Streaming',
+])
+
 async function main(): Promise<void> {
   const uniqueOnly = process.argv.includes('--unique')
   const ratiosOnly = process.argv.includes('--ratios')
@@ -326,7 +339,7 @@ async function main(): Promise<void> {
         for (let index = 0; index < Math.min(sourceLabels.length, targetLabels.length); index += 1) {
           const label = sourceLabels[index]
           if (label !== targetLabels[index]) continue
-          if (isPreservedTechnicalLinkLabel(label)) continue
+          if (isPreservedTechnicalLinkLabel(label) || PRODUCT_NAME_LINK_LABELS.has(label)) continue
           const asciiLetters = [...label.matchAll(/[A-Za-z]/gu)].length
           const asciiWords = label.match(/[A-Za-z]{2,}/gu)?.length ?? 0
           if (asciiLetters < 8 || asciiWords < 2) continue

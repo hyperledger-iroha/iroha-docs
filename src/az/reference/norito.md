@@ -1,210 +1,239 @@
 ---
 translation_locale: az
 translation_source: /reference/norito.md
-translation_source_hash: b3b7c03bc0df3f7fa3df7e44b0ec8d755d615f9edca66bbcfe5613c33c8afbfe
+translation_source_hash: 53dc7b6653af8804b580d312760b852299d74194901bbe64208c5d6267030bac
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Norito {#norito}
 
-Norito Iroha-in tək protokol-standart seriyalaşdırma təbəqəsidir. Bu, şəbəkə tərəfləri, SDKs, CLI alətləri, Torii, Kura və yaradılmış artefaktlar eyni dəqiq yük haqqında razılaşmalı olduqda istifadə olunan bayt formatıdır.
+Norito Iroha-nın kanonik seriallaşdırma qatıdır. Qovşaqlar, SDK, CLI alətləri, Torii, Kura və yaradılmış artefaktlar tam eyni məzmun üzrə razılaşmalı olduqda bu bayt formatından istifadə olunur.
 
-Məlumat konsensusun, imzalamanın, hash-ləmənin, davamlılığın və ya çarpaz-SDK qarşılıqlı işləmənin bir hissəsi olduqda Norito-dan istifadə edin. Operatorlar, tablolər və ya sürətli səhvlərin düzəldilməsi üçün insan tərəfindən oxuna bilən bir proyeksiyanı açıq şəkildə təklif edən API son nöqtəsi üçün JSON-dən istifadə edin.
+Verilənlər konsensusun, imzalamanın, heşləmənin, daimi saxlamanın və ya SDK-lar arasında uyğunluğun bir hissəsidirsə, Norito-dan istifadə edin. Son nöqtə operatorlar, idarəetmə panelləri və ya tez sazlama üçün insanın oxuya biləcəyi təqdimatı açıq şəkildə təklif edirsə, JSON-dan istifadə edin.
 
-## Norito Harada Görünür {#where-norito-appears}
+Bu səhifədə Norito çərçivəsinin necə qurulduğu, dekoderlərin onu necə yoxladığı və Iroha tərtibatçılarının hansı köməkçi funksiyalardan və seçimlərdən istifadə etdiyi izah olunur. Tətbiq tərtibatçıları adətən bu baytların yaradılmasını və oxunmasını SDK-ya həvalə edə bilər.
 
-|Səth| Norito necə istifadə olunur|
-| --- | --- |
-|Əməliyyatlar və sorğular| Torii vasitəsilə göndərilən imzalı əməliyyat və sorğu yükü Norito kimi kodlanır.|
-|blokçeyn başlanğıcı| `kagami genesis sign` şəbəkə dostlarının işə düşərkən yüklədiyi imzalanmış `.nrt` bloku yaradır. |
-| Torii yazılmış cavablar | API tipli ikili cavabları dəstəkləyən son nöqtələr `Accept: application/x-norito` istifadə edir. |
-| SDKs | Rust, Python, JavaScript, Kotlin/Java, Swift və Android müştərilər əl ilə yığılmış baytlar əvəzinə Norito qurucularından və ya bağlamalarından istifadə edirlər.|
-|Kura anbar|Blok yükü, bərpa yardımı qeydləri, siyahılar və blokun tamamlanmasını göstərən göstəricilər Norito-çərçivələnmiş məlumat kimi saxlanılır.|
-|texniki bəyanatlar| Nexus, məlumat əlçatanlığı, SoraFS, axın və tətbiq yönümlü texniki manifestlər texniki manifestin imzalanması və ya xəşlənməsi lazım olduqda Norito-dən istifadə edir.|
-|Axın| Norito Axın Norito texniki manifestlər, seqment başlıqları, nəzarət çərçivələri və uyğunluq cihazları istifadə edir. |
+## Norito harada istifadə olunur {#where-norito-appears}
 
-Norito ağıllı müqavilə dili deyil. Bu, əməliyyatları, müqavilə zənglərini, texniki manifesləri və tiplənmiş API yükləri daşıyan deterministik məlumat konteyneri və kodekdir.
+| Sahə | Norito necə istifadə olunur |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Tranzaksiyalar və sorğular | Torii vasitəsilə göndərilən imzalanmış tranzaksiya və sorğu məzmunları Norito formatında kodlaşdırılır. |
+| Genezis | `kagami genesis sign` qovşaqların işə salınarkən yüklədiyi imzalanmış `.nrt` blokunu yaradır. |
+| Torii-nin tipli cavabları | Tipli binar cavabları dəstəkləyən son nöqtələr `Accept: application/x-norito` istifadə edir. |
+| SDK | Rust, Python, JavaScript, Kotlin/Java, Swift, Android və .NET müştəriləri əl ilə yığılmış baytlar əvəzinə Norito qurucularından və ya bağlamalarından istifadə edir. |
+| Kura yaddaşı | Bloklar, onların köməkçi fayllarındakı qeydlər və bərpa jurnalları Norito verilənləri kimi saxlanılır. |
+| Manifestlər | Nexus, məlumat əlçatanlığı, SoraFS, axın yayımı və tətbiqlərə yönəlmiş manifestlər imzalanmalı və ya heşlənməli olduqda Norito-dan istifadə edir. |
+| Axın yayımı | Norito Streaming Norito manifestlərindən, seqment başlıqlarından, idarəetmə çərçivələrindən və uyğunluq üzrə sınaq verilənlərindən istifadə edir. |
 
-## Yük Modeli {#payload-model}
+Norito smart müqavilə dili deyil. O, tranzaksiyaları, müqavilə çağırışlarını, manifestləri və tipləşdirilmiş API məzmunlarını daşıyan deterministik zərf və kodekdir.
 
-Protokol ötürülməsi zamanı və ya diskteki Norito yükləmə bir başlıq ilə əhatə olunur, ardınca şifrələnmiş yükləmə baytları gəlir. Başlıq olmadan və ya sadə yükləmələr daxili həşləşdirmə, performans ölçmələri və nəticəni dərhal ötürməzdən əvvəl başlıqla əhatə edən köməkçi APIs üçün ayrılır.
+## Məzmun modeli {#payload-model}
 
-|Başlıq sahəsi|Sizə|Məqsəd|
-| --- | ---: | --- |
-|Sehr|4 bayt|ASCII `NRT0`, qeyri-Norito məlumatları erkən rədd etmək üçün istifadə olunur.|
-|Baş|1 bayt|Formatın əsas versiyası. Mövcud yükləmələr `0` istifadə edir.|
-|Kiçik| 1 bayt |v1 üçün ipucunu deşifrə et. Mövcud dəyər `0x00` təşkil edir. Bayraqlar düzülüşü təsvir edir.|
-|Şema kriptoqrafik həş|16 bayt|Tipli dekoderlər tərəfindən gözlənilməz yükləri rədd etmək üçün istifadə olunan tip identifikatoru.|
-|Sıxma| 1 bayt | `0 = None`, `1 = Zstd`. Naməlum dəyərlər rədd edilir.|
-|Yük uzunluğu|8 bayt|Azaldılmamış yük uzunluğu kiçik-endian `u64` kimi.|
-| CRC64 |8 bayt|Sıxılmamış yükün CRC64-XZ yoxlama cəmi.|
-|Bayraqlar| 1 bayt |Sıx uzunluqlar, paketlənmiş ardıcıllıqlar və paketlənmiş strukturlar üçün yerləşdirmə bayraqları.|
+Şəbəkə ilə ötürülən və ya diskdə saxlanılan hər Norito məzmunu başlıqdan və ardınca gələn kodlaşdırılmış məzmun baytlarından ibarət çərçivədir. Başlıqsız, yəni çılpaq məzmunlar daxili heşləmə, məhsuldarlıq testləri və nəticəni ötürmədən əvvəl dərhal başlıqla əhatə edən köməkçi API üçün ayrılıb.
 
-Başlıq 40 baytdır. Dekoderlər tipə uyğun dəyəri yenidən yaratmazdan əvvəl sehrli dəyəri, versiyanı, dəstəklənən bayraq maskasını, yük uzunluğunu, yoxlama cəmini və sxem kriptoqrafik xəşini yoxlayır.
+| Başlıq sahəsi | Ölçü | Təyinatı |
+| -------------- | -------: | ---------------------------------------------------------------------------- |
+| Format nişanı | 4 bayt | ASCII `NRT0`; Norito olmayan verilənləri erkən rədd etmək üçün istifadə olunur. |
+| Əsas versiya | 1 bayt | Formatın əsas versiyası. Cari məzmunlar `0` istifadə edir. |
+| Əlavə versiya | 1 bayt | Məzmunun tərtibatı: standart tərtibat üçün `0x00`, sıx tərtibat üçün `0x01`. |
+| Sxem heşi | 16 bayt | Tipli dekoderlərin gözlənilməyən məzmunu rədd etmək üçün istifadə etdiyi tip identifikatoru. |
+| Sıxılma | 1 bayt | `0 = None`, `1 = Zstd`. Naməlum dəyərlər rədd edilir. |
+| Məzmunun uzunluğu | 8 bayt | Sıxılmamış məzmunun uzunluğu, little-endian `u64`. |
+| CRC64 | 8 bayt | Sıxılmamış məzmunun CRC64-XZ yoxlama cəmi, little-endian. |
+| Bayraqlar | 1 bayt | Standart tərtibatın tərtibat bayraqları; sıx tərtibatda həmişə `0x00`. |
 
-## Düzən Bayraqları {#layout-flags}
+<ByteLayout name="norito">
 
-Norito son başlıq baytında mağaza tərtibat seçimlərini saxlayır. Varsayılan v1 köməkçiləri sıxılmış hər dəyər üçün uzunluq prefiksləri üçün `COMPACT_LEN` (`0x02`) yayımlayır. Açıq şəkildə sabit genişlikli uzunluq prefiksləri, çağıranlar `flags = 0x00` ilə kodlaşdırdıqda oxunaqlı qalır.
+1. İlk dörd bayt `NRT0` mətnini təşkil edir. Başqa hər şey Norito deyil.
+2. Əsas versiya `0`-dır.
+3. Əlavə versiya məzmunun tərtibatını seçir: standart tərtibat üçün `00`.
+4. Sxem heşi tipi göstərir, ona görə dekoder heç vaxt yanlış tipi oxumur.
+5. Sıxılma baytı sıxılma olmadıqda `00`, Zstd üçün `01` olur.
+6. Məzmunun uzunluğu sıxılma açıldıqdan sonrakı baytları sayır.
+7. CRC64 yoxlama cəmi məzmunun zədələnmiş baytlarını aşkar edir.
+8. Bayraqlar uzunluq prefikslərinin tərtibatını təsvir edir.
 
-|Bayraq|Hex|Status|Təsir|
-| --- | ---: | --- | --- |
-| `PACKED_SEQ` | `0x01` |Dəstəklənir|Dəyişən ölçülü kolleksiyaları ofset cədvəli ilə birlikdə ardıcıl məlumat bloku ilə kodlaşdırır.|
-| `COMPACT_LEN` | `0x02` | Standart | Hər dəyərin uzunluq prefiksi üçün kanonik işarəsiz varintlərdən istifadə edir. |
-| `PACKED_STRUCT` | `0x04` |Dəstəklənir|Kodlayıcılar derive ilə yaradılmış strukturları yığılmış sahə yükləri kimi kodlayır.|
-| `VARINT_OFFSETS` | `0x08` |Saxlanılıb|v1-də rədd edildi; paketlənmiş ardıcıllıq ofsetləri sabit enlikdədir `u64`.|
-| `COMPACT_SEQ_LEN` | `0x10` |Saxlanılıb|v1-də rədd edildi; yuxarı səviyyəli ardıcıllıq uzunluğu başlıqları sabit enli `u64`.|
-| `FIELD_BITSET` | `0x20` |Tələblərlə dəstəklənir|Sıxılmış strukturlar üçün yalnız açıq ölçü tələb edən sahələrin ölçü prefikslərini daşıması üçün bir bit dəsti əlavə edir. `PACKED_STRUCT` və `COMPACT_LEN` tələb olunur.|
+</ByteLayout>
 
-Bayraqlar açıqdır. Dekoderlər yüklənmiş məlumatın formasından, kiçik versiyadan və ya heurstikadan quruluşu çıxarmırlar. Naməlum və ya düzgün olmayan kombinasiyalar rədd edilir ki, bütün şəbəkə iştirakçıları yüklənmiş məlumatı eyni şəkildə şərh etsinlər.
+Başlıq 40 baytdır. Dekoderlər tipli dəyəri bərpa etməzdən əvvəl format nişanını, versiyanı, dəstəklənən bayraqların maskasını, məzmunun uzunluğunu, yoxlama cəmini və sxem heşini yoxlayır. Standart tərtibatdakı sıxılmamış çərçivədə başlıqla məzmun arasında sıfır baytlar ola bilər ki, məzmun öz tipinə lazım olan düzləndirmə həddindən başlasın. Dekoderlər bu baytların dəqiq sayını yoxlayır.
 
-## Kodlaşdırma Qaydaları {#encoding-rules}
+## Tərtibat bayraqları {#layout-flags}
 
-Norito Iroha məlumat modeliində ortaya çıxan ümumi məlumat formaları üçün deterministik yerləşimlərdən istifadə edir:
+Norito tərtibat seçimlərini başlığın son baytında saxlayır. Standart v1 köməkçiləri hər dəyərin yığcam uzunluq prefiksi üçün `COMPACT_LEN` (`0x02`) yazır. Çağıranlar `flags = 0x00` ilə kodlaşdırdıqda açıq göstərilən sabit enli uzunluq prefikslərini yenə də oxumaq mümkündür.
 
-- Sətirlər `[len][utf8-bytes]`-dır; `len` aktiv ediləndə `COMPACT_LEN`-i izləyir.
-- `COMPACT_LEN` təyin edildikdə, hər bir dəyər uzunluğu kompakt varint istifadə edir.
-- `COMPACT_LEN` olmadıqda, hər dəyərin uzunluğu 8 baytlıq little-endian `u64` olur.
-- Sıra uzunluğu başlıqları v1-də sabit 8 baytlı kiçik sonlu `u64` şəklindədir.
-- `Vec<u8>` hər bayt üçün bir uzunluq əvəzinə `[len_u64][raw-bytes]` kimi kodlaşdırılır.
-- Yığılımış ardıcıllıqlar, ardınca birləşdirilmiş element yüklərindən sonra `(len + 1)` monoton `u64` ofsetlərindən istifadə edir.
-- Xəritələr giriş saylarını sabit `u64` ilə kodlayır və deterministik açar sırasından istifadə edir. `HashMap` girişləri kodlaşdırmadan əvvəl açara görə sıralanır; `BTreeMap` isə təbii sırasından istifadə edir.
-- `BigInt` 512-bit həddi və `u32` bayt uzunluğu ilə little-endian iki tamamlayıcı baytlardan istifadə edir.
-- `Numeric` `(mantissa, scale)` kimi kodlanır, burada mantissa tam ədədi saxlayır və scale kəsr rəqəmlərinin sayını saxlayır.
+| Bayraq | Onaltılıq | Təsiri |
+| ------------- | -----: | -------------------------------------------------------------- |
+| `COMPACT_LEN` | `0x02` | Hər dəyərin uzunluq prefiksi üçün kanonik işarəsiz varint istifadə edir. |
 
-Bu qaydalar imzalar və kriptoqrafik xəşlərin vacibdir. Eyni məntiqi əməliyyatı yaradacaq iki SDKs eyni protokol-standart baytları yaratmalıdır.
+Qalan bütün bitlər rezerv edilib. Kodlayıcılar heç vaxt rezerv edilmiş bit yazmır, dekoderlər isə belə bit olan başlığı rədd edir.
 
-## Şema kriptoqrafik xəşlər {#schema-hashes}
+Bayraqlar açıq şəkildə göstərilir. Dekoderlər tərtibatı məzmunun quruluşundan və ya evristikadan çıxarmır. Bütün qovşaqların məzmunu eyni cür şərh etməsi üçün naməlum və ya yanlış birləşmələr rədd edilir.
 
-Tipləşdirilmiş Norito faydalı yükləri başlıqda 16 baytlıq sxem heşi daşıyır. Standart heş tam ixtisaslaşdırılmış tip adından törədilir. Struktur sxem heşləməsini aktiv edən yığımlar isə heşi kanonik sxemdən törədir.
+### Sıx tərtibat {#dense-layout}
 
-Typed dekoderlər sxema uyğunsuzluqlarını rədd edir. Bu, müştəriləri təsadüfən düzgün Norito çərçivəni səhv tip kimi dekodlamadan qoruyur və SDK test artefakt dəsti node məlumat modeli ilə fərqləndikdə adi uğursuzluq rejimi hesab olunur.
+Sıx tərtibat məzmunun ikinci, daha kiçik tərtibatıdır. Çərçivə onu `0x01` əlavə versiyası və `0x00` bayraqları ilə seçir. O, standart tərtibatdan bunlarla fərqlənir:
 
-## Sıxılma və Sürətləndirmə {#compression-and-acceleration}
+- hər uzunluq prefiksi, həmçinin hər ardıcıllığın, xəritənin və çoxluğun element sayı ən qısa formada varint-dir
+- sabit ölçülü bayt massivləri və bayt ardıcıllıqları hər bayt üçün uzunluq göstərilmədən xam baytlar kimi saxlanılır
+- enum teqi 4 baytlıq tam ədəd əvəzinə varint-dir
+- çərçivədə düzləndirmə üçün doldurma yoxdur
 
-Norito məntiqi yükü dəyişdirmədən açıq və adaptiv sıxılmanı dəstəkləyir:
+Çağıran tərəf sıx tərtibatı istəmirsə, kodlayıcılar standart tərtibatı yaradır və bir tərtibatdakı çərçivə heç vaxt digəri kimi dekodlaşdırılmır. `to_storage_bytes` saxlama köməkçisi sıx çərçivələr yazır. Heç bir reyestr tərifi sıx tərtibatı seçmir, buna görə tranzaksiyalar, sorğular və bloklar standart tərtibatdan istifadə edir.
 
-|Xüsusiyyət|Məqsəd|
-| --- | --- |
-| `to_bytes` |Sıxılmamış yükü izləyən bir başlığı kodlayın.|
-| `to_compressed_bytes` |Zstd ilə kodlayın və sıxılma teqini başlıqda qeyd edin.|
-| `to_bytes_auto` |Sıxmanın faydalı olub-olmadığını qərar vermək üçün deterministik heuristikləri tətbiq edin.|
-|CRC64 sürətlənmə|Hər yerdə daşınan CRC64-XZ-dan istifadə edir, mövcud olduqda x86_64-də CLMUL və ya aarch64-də PMULL.|
-| GPU CRC64 və sıxılma |Seçimli Metal və ya CUDA köməkçilər böyük yükləri sürətləndirə bilər, sonra isə CPU yollarına dönə bilərlər.|
+## Kodlaşdırma qaydaları {#encoding-rules}
 
-Hardware sürətləndirilməsi heç vaxt dekod edilmiş məzmunu dəyişdirmir. CRC və JSON sürətləndiriciləri daşına bilən çıxışı bitə-biti ilə uyğun olmalıdır. Zstd çərçivə baytları CPU və GPU kodlayıcıları arasında fərqlənə bilər, lakin dekod edilmiş məlumat yükü və Norito başlıq metadatası yoxlama üçün deterministik olaraq qalır.
+Norito Iroha məlumat modelində rast gəlinən ümumi məlumat formaları üçün deterministik tərtibatlardan istifadə edir:
 
-## JSON Dəstək {#json-support}
+Aşağıdakı qaydalar standart tərtibatı təsvir edir.
 
-Norito API son nöqtələri və JSON tələb edən alətlər üçün yerli JSON stekini əhatə edir və bunu Norito tip sistemi tərk etmədən edir.
+- Sətirlər `[len][utf8-bytes]` formasındadır; aktivləşdirildikdə `len` `COMPACT_LEN` qaydasına əməl edir.
+- `COMPACT_LEN` təyin edildikdə hər dəyərin uzunluğu yığcam varint istifadə edir.
+- `COMPACT_LEN` olmadıqda hər dəyərin uzunluğu 8 baytlıq little-endian `u64` dəyəridir.
+- Ardıcıllıqların uzunluq başlıqları v1-də sabit 8 baytlıq little-endian `u64` dəyəridir.
+- `Vec<u8>` hər bayt üçün ayrıca uzunluq əvəzinə `[len_u64][raw-bytes]` kimi kodlaşdırılır.
+- Digər ardıcıllıqlar hər elementi `[len][payload]` şəklində saxlayır.
+- Strukturlar sahələrini elan sırası ilə, hər birini `[len][payload]` şəklində saxlayır. Binar formada sahə adları, sahələrin sayı və ya ofset cədvəli olmur.
+- Enum 4 baytlıq little-endian `u32` teqindən və ondan sonra gələn variant sahələrindən ibarətdir.
+- Xəritələr elementlərin sayını sabit `u64` ilə kodlaşdırır və açarların deterministik ardıcıllığından istifadə edir. `HashMap` elementləri kodlaşdırmadan əvvəl açara görə sıralanır; `BTreeMap` öz təbii ardıcıllığından istifadə edir.
+- `BigInt` uzunluğu `u32` ilə göstərilən, ikiyə tamamlayıcı kodda minimal little-endian baytlardan istifadə edir. Dəyər 4,096 bitlik işarəli tam ədəddir, ona görə ən çoxu 512 bayt tələb edir.
+- `Numeric` `(mantissa, scale)` kimi kodlaşdırılır; burada mantissa tam ədəd dəyərini, scale isə kəsr rəqəmlərinin sayını saxlayır.
 
-| JSON xüsusiyyət |İstifadə vəziyyəti|
-| --- | --- |
-| `norito::json::{to_json, from_json}` |Deterministik tipli JSON kodlama/dekodlama.|
-|Gözəl və yazıçı köməkçilər| CLI çıxış, test artefaktları və axın `std::io` inteqrasiyası. |
-| DOM dəyərlər |Norito-ın JSON dəyər modeli vasitəsilə proqramlı manipulyasiya.|
-|Sürətli yazdı JSON|İsti DTO yollar üçün struktur-lent əsaslı deşifrə/şifrə.|
-|Sıfır-nüsxə oxuyucu|Mümkün olduqda girişdən simvolları götürən token skan edilməsi.|
-|1-ci mərhələ akseleratorları|Seçim AVX2, NEON, Metal və ya CUDA struktur indeksləşdirmə ilə skaler əvəzləmə.|
+Bu qaydalar imzalar və heşlər üçün vacibdir. Eyni məntiqi tranzaksiyanı quran iki SDK eyni kanonik baytları yaratmalıdır.
 
-Iroha kodu, tipli API məlumat daşıyıcıları üçün `norito::json` köməkçilərindən istifadə etməyi üstün tutmalıdır. Sadə `serde_json`-in istehsal yollarına əlavə edilməsi, SDKs və Torii çıxarıcılarının gözlədiyi sxem və sahə işləmə davranışından sapma riski yaradır.
+## Sxem heşləri {#schema-hashes}
 
-## Dəstək əldə et {#derive-support}
+Tipli Norito məzmunlarının başlığında 16 baytlıq sxem heşi olur. Bu heş tipin elan edilmiş protokol adından, məsələn, `iroha.numeric.QuantityValueV1` adından alınan SHA-256 daycestinin başlanğıcıdır. Rust tipləri bu adı `#[derive(NoritoSchema)]` və `#[norito_schema(name = "...")]` ilə elan edir, buna görə Rust tipinin yerinin və ya adının dəyişdirilməsi onun çərçivələrini dəyişmir.
 
-Rust məlumat tipləri adətən əl kodlu kodeklərdən daha çox törəmə makroslarından istifadə edir. Törəmə qatı Norito ikili kodeklər, sxemlər və JSON köməkçilər yarada bilər.
+Tipləşdirilmiş dekoderlər sxem uyğunsuzluqlarını rədd edir. Bu, müştəriləri düzgün Norito çərçivəsini təsadüfən yanlış tip kimi dekodlaşdırmaqdan qoruyur və SDK sınaq verilənləri dəsti qovşağın məlumat modelindən fərqləndikdə adətən məhz bu xəta baş verir.
 
-Ümumi sahə atributları bunlardır:
+## Sıxılma və sürətləndirmə {#compression-and-acceleration}
 
-|Xüsusiyyət|Təsir|
-| --- | --- |
-| `#[norito(rename = "other")]` |Şema və JSON uyğunluğu üçün sabit seriyalaşdırılmış ad istifadə edir.|
-| `#[norito(skip)]` |Kodlayıcı sahəni atır. Dekoder onun `Default` dəyərini təmin edir.|
-| `#[norito(default)]` |Dekodlanmış yük sahəni daşımadıqda `Default` istifadə edir.|
-| `#[norito(skip_serializing_if = "...")]` |Qəbul şərti uyğun gəldikdə JSON-dən sahələri atlır, deterministik dekodlama standartlarını qoruyur.|
+Norito məntiqi məzmunu dəyişmədən açıq seçilən və adaptiv sıxılmanı dəstəkləyir:
 
-Derivlər həmçinin mümkün olduqda kodlaşdırılmış uzunluq göstəriciləri və dəqiq uzunluq hesablamalarını ortaya çıxarır. Kodlayıcılar bu göstəricilərdən buferləri ayırmaq və əlavə surətlərdən çəkinmək üçün istifadə edir.
+| Funksiya | Təyinatı |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `to_bytes` | Başlığı və ondan sonra sıxılmamış məzmunu kodlaşdırır. |
+| `to_compressed_bytes` | Zstd ilə kodlaşdırır və sıxılma teqini başlıqda qeyd edir. |
+| `to_bytes_auto` | Sıxılmanın faydalı olub-olmadığını müəyyən etmək üçün deterministik evristika tətbiq edir. |
+| CRC64 sürətləndirməsi | Hər yerdə portativ CRC64-XZ, mümkün olduqda x86_64-də CLMUL və ya aarch64-də PMULL istifadə edir. |
+| `to_storage_bytes` | Bir saxlama qeydini sıx tərtibatda kodlaşdırır, adi və Zstd formalarından kiçik olanını saxlayır. |
+| GPU ilə CRC64 və sıxılma | İstəyə bağlı köməkçilər böyük məzmunları sürətləndirə, sonra CPU yollarına qayıda bilər. CRC64 Metal və CUDA-nı, sıxılma isə Metal-ı dəstəkləyir. |
 
-## proqram təminatı paketi Xüsusiyyət Ailələri {#crate-feature-families}
+Aparat sürətləndirməsi dekodlaşdırılmış məzmunu heç vaxt dəyişmir. CRC və JSON sürətləndiriciləri portativ çıxışla bitbəbit üst-üstə düşməlidir. Zstd çərçivəsinin baytları CPU və GPU kodlaşdırıcıları arasında fərqlənə bilər, lakin dekodlaşdırılmış məzmun və Norito başlığının metaməlumatı yoxlama üçün deterministik qalır.
 
-Mənbədən Iroha və ya SDK bağlılıqları qurarkən, Norito xüsusiyyətləri hansı köməkçilərin və sürətləndiricilərin mövcud olduğunu seçir:
+## JSON dəstəyi {#json-support}
 
-|Xüsusiyyət ailəsi|Nəyə imkan verir|
-| --- | --- |
-| `derive` |İkili, sxem və JSON törəmələri üçün təkrar ixrac edilmiş prosedur makrosları.|
-| `compression` |Başlıq-çərçivəli yük üçün Zstd dəstəyi.|
-| `packed-seq` |Köçürmə cədvəllərindən istifadə edərək sıxılmış kolleksiya düzənləri.|
-| `packed-struct` |Yığılmış derive-tərəfindən yaradılmış struktur tərtibatları.|
-| `compact-len` |Hər bir dəyər üçün Varint uzunluq prefiksləri.|
-| `columnar` | Norito Sütun Blokları, adaptiv AoS/NCB sıra kodekləri və skan-ağırlıqlı yollar üçün icarəyə götürülmüş görünüşlər; standart `node-codec` xüsusiyyət dəstinə daxildir. |
-| `strict-safe` |Səhv yolarda deşifrə paniklərini strukturlaşdırılmış xətalara çevirir.|
-| `simd-accel` |CPU mövcud olduqda sürətləndirmə, deterministik ehtiyat planı ilə.|
-| `json` | Doğma JSON ayrıştırıcı, yazıcı, DOM, tipli törəmələr və sürətli yollar. |
-| `json-std-io` |Oxucu və yazıçı köməkçiləri JSON yığını üzərində təbəqələnmişdir.|
-| `metal-stage1`, `cuda-stage1` |İstəyə bağlı GPU JSON struktural-indeks arxa uçları.|
-| `metal-stage2` |JSON struktur lent üçün ixtiyari Metal metadata təsnifatı.|
-| `metal-crc64`, `cuda-crc64` |Böyük yüklər üçün isteğe bağlı GPU CRC64 köməkçilər.|
-| `gpu-compression` |Böyük fayllar üçün isteğe bağlı Metal və ya CUDA Zstd sürətləndirməsi.|
-| `stage1-validate` |Sürətləndirilmiş JSON struktural göstəriciləri skalyar çıxışla müqayisə edən səhv ayıklama yoxlaması.|
+Norito tip sistemindən çıxmadan JSON-a ehtiyacı olan son nöqtələr və alətlər üçün Norito-nun tərkibində nativ JSON dəsti var.
 
-Funksiyaların mövcudluğu SDKs və buraxılış profilləri arasında fərqlənə bilər. Protokolun binar formatını yerli yığım bayraqları deyil, başlıq və sxem müəyyən edir.
+| JSON funksiyası | İstifadə halı |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `norito::json::{to_json, from_json}` | Deterministik tipli JSON kodlaşdırması və dekodlaşdırması. |
+| Formatlama və yazma köməkçiləri | CLI çıxışı, sınaq verilənləri və axınla işləyən `std::io` inteqrasiyası. |
+| DOM dəyərləri | Norito-nun JSON dəyər modeli vasitəsilə proqramla emal. |
+| Sürətli tipli JSON | Tez-tez işlənən cavab tipləri üçün struktur lentinə əsaslanan dekodlaşdırma və kodlaşdırma. |
+| Kopyalamasız oxuyucu | Mümkün olan yerlərdə sətirləri birbaşa girişdən götürən token skanı. |
+| Birinci mərhələ sürətləndiriciləri | AVX2, NEON, Metal və ya CUDA ilə istəyə bağlı struktur indeksləməsi; ehtiyat variant skalyar koddur. |
+
+Iroha kodu tipləşdirilmiş API məzmunları üçün `norito::json` köməkçilərinə üstünlük verməlidir. Real istismar yollarına adi `serde_json` əlavə etmək SDK və Torii ekstraktorlarının gözlədiyi sxemdən və sahələrin emalı davranışından yayınma riski yaradır.
+
+## Derive makrolarının dəstəyi {#derive-support}
+
+Rust məlumat tipləri adətən əl ilə yazılmış kodek kodu əvəzinə derive makrolarından istifadə edir. Derive qatı Norito ikili kodeklərini, sxemləri və JSON köməkçilərini yarada bilər.
+
+Sahələrin ən çox işlədilən atributları:
+
+| Atribut | Təsiri |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `#[norito(rename = "other")]` | Sxemdə və JSON-da sabit addan istifadə edir. Binar formada sahə adları saxlanılmır. |
+| `#[norito(skip)]` | Kodlayıcı sahəni yazmır. Dekoder onun `Default` dəyərini verir. |
+| `#[norito(default)]` | Sahə JSON-da olmadıqda `Default` istifadə edir. Binar formada sahə yenə də məcburidir. |
+| `#[norito(skip_serializing_if = "...")]` | Predikat uyğun gəldikdə sahəni JSON-a yazmır. |
+| `#[norito(flatten)]` | Daxili strukturun sahələrini birbaşa onu əhatə edən obyektə yerləşdirir. |
+| `#[norito(with = "module")]` | Sahənin JSON kodlaşdırmasını və dekodlaşdırmasını köməkçi modula həvalə edir. |
+
+Konteynerlər `rename_all`, `deny_unknown_fields`, `tag`, `content` və `validate` atributlarını da qəbul edir; sonuncusu binar dekodlaşdırmadan sonra dəyəri yoxlayan funksiyanın adını göstərir. Bu dəst qapalıdır: naməlum atribut kompilyasiya xətasına səbəb olur.
+
+Derive makroları mümkün olduqda kodlaşdırılmış uzunluq üçün təxminləri və dəqiq uzunluq hesablamalarını da təqdim edir. Kodlaşdırıcılar bu təxminlərdən buferləri əvvəlcədən ayırmaq və artıq kopyalamadan qaçmaq üçün istifadə edir.
+
+## Crate imkanlarının qrupları {#crate-feature-families}
+
+Iroha və ya SDK bağlamalarını mənbədən yığarkən hansı köməkçilərin və sürətləndiricilərin mövcud olacağını Norito xüsusiyyətləri müəyyən edir:
+
+| Funksiya ailəsi | Nəyi aktivləşdirir |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `node-codec` | Standart dəst: sıxılma, sütunlu kodlaşdırma, JSON oxuma və yazma vasitələri və portativ sürətləndirmə. |
+| `base-codec` | JSON dəstəyi olan minimum kodek. |
+| `compression` | Başlıqlı çərçivədəki məzmunlar üçün Zstd dəstəyi. |
+| `columnar` | Norito Column Blocks, adaptiv sətir kodekləri və çox skan aparan kod yolları üçün borc götürülmüş görünüşlər; standart `node-codec` dəstinə daxildir. |
+| `simd-accel` | Mümkün olduqda CPU sürətləndirməsi; ehtiyat variant deterministikdir. |
+| `json` | Nativ JSON analizatoru, yazma vasitəsi, DOM, tipli derive makroları və sürətli yollar. |
+| `json-std-io` | JSON dəsti üzərində qurulmuş oxuma və yazma köməkçiləri. |
+| `parallel-stage1-rayon` | JSON strukturunun bir neçə axında indekslənməsi. |
+| `metal-stage1`, `cuda-stage1` | JSON struktur indeksi üçün istəyə bağlı GPU mexanizmləri. |
+| `metal-crc64`, `cuda-crc64` | Böyük məzmunlar üçün istəyə bağlı GPU CRC64 köməkçiləri. |
+| `gpu-compression` | Böyük məzmunlar üçün Metal ilə istəyə bağlı Zstd sürətləndirməsi. |
+| `stage1-validate` | Sürətləndirilmiş JSON struktur indekslərini skalyar çıxışla müqayisə edən sazlama yoxlaması. |
+
+Funksiyaların əlçatanlığı SDK və buraxılış profilləri arasında fərqlənə bilər. Ötürmə formatını lokal yığma bayraqları deyil, başlıq və sxem müəyyən edir. Derive makroları, yığcam uzunluqlar və uğursuz ola bilən dekoderlər ətrafındakı panic yoxlamaları həmişə əlçatandır və heç bir əlavə funksiya tələb etmir.
 
 ## Torii və Norito RPC {#torii-and-norito-rpc}
 
-Torii bir çox operator marşrutları üçün JSON-ü ortaya çıxarır, lakin tipli ikili marşrutlar Norito-dən istifadə edir. Cari tipli Norito HTTP bədənləri üçün media tipi `application/x-norito`-dır.
+Torii bir çox operator marşrutu üçün JSON təqdim edir, lakin tipləşdirilmiş ikili marşrutlar Norito istifadə edir. Cari tipləşdirilmiş Norito HTTP gövdələrinin media tipi `application/x-norito` dəyəridir.
 
-Typed Norito qəbul edən və ya qaytaran API uç nöqtəsində bu başlıqlardan istifadə edin:
+Son nöqtə tipli Norito qəbul etdikdə və ya qaytardıqda bu başlıqlardan istifadə edin:
 
 ```http
 Content-Type: application/x-norito
 Accept: application/x-norito
 ```
 
-Bir API son nöqtəsi hər iki təqdimatı dəstəklədikdə, müştərilər açıq üstünlük siyahısını göndərə bilərlər:
+Son nöqtə hər iki təqdimatı dəstəklədikdə müştərilər açıq üstünlük siyahısı göndərə bilər:
 
 ```http
 Accept: application/x-norito, application/json
 ```
 
-Dekodlaşdırma uğursuzluqları tipli Torii xətası kimi göstərilir və telemetriya tərəfindən sayılır. Ümumi səbəblərə etibarsız sehr, dəstəklənməyən versiya, dəstəklənməyən xüsusiyyət işarəsi, yoxlama cəmi uyğunsuzluğu, pozulmuş UTF-8, etibarsız enum etiketi və sxem uyğunsuzluğu daxildir.
+Dekodlaşdırma xətaları tipləşdirilmiş Torii xətaları kimi qaytarılır və telemetriya ilə sayılır. Ən çox rast gəlinən səbəblər bunlardır: yanlış magic dəyəri, dəstəklənməyən versiya, dəstəklənməyən xüsusiyyət bayrağı, yoxlama cəminin uyğunsuzluğu, düzgün qurulmamış UTF-8, yanlış enum teqi və sxem uyğunsuzluğu.
 
-Norito RPC nəqliyyat nəqliyyat konfiqurasiyası vasitəsilə seçilir. Operator panelləri sorğu ləngiməsini, uğursuzluqları, aktiv əlaqələri, cavab baytlarını və `torii_norito_decode_failures_total`-ı JSON trafiki ilə ayrı-ayrılıqda izləməlidir.
+Norito sorğu gövdələrini kimin göndərə biləcəyini `torii.transport.norito_rpc` ayarları müəyyən edir. Standart dəyər olan `stage = "ga"` bütün müştəriləri qəbul edir; `"canary"` yalnız `allowed_clients` siyahısındakı tokenləri qəbul edir; `"disabled"` Norito gövdələrini rədd edir. Giriş proksisi müştəri sertifikatı təqdim etməli olduqda `require_mtls` təyin edin. Operator panelləri sorğu gecikməsini, uğursuzluqları, aktiv bağlantıları, cavab baytlarını və `torii_norito_decode_failures_total` metrikasını JSON trafikindən ayrıca izləməlidir.
 
-## Norito Yayım {#norito-streaming}
+## Norito Streaming {#norito-streaming}
 
-Norito Yayım media və real vaxtda ötürmə sahələrinə eyni deterministik yanaşmanı genişləndirir. Onun əsas hissələri bunlardır:
+Norito Streaming eyni deterministik yanaşmanı media və real vaxtlı nəqliyyat interfeyslərinə genişləndirir. Onun əsas hissələri:
 
-|Axın xüsusiyyəti|Məqsəd|
+| Axın yayımı imkanı | Təyinatı |
 | --- | --- |
-|texniki bəyanatlar|Seqment kriptoqrafik öhdəlik dəyərlərini, məxfilik marşrutlarını, imkanları, kodek profilini, şifrələmə paketini və məzmun açarı metadatasını elan edin.|
-|Seqment başlıqları|Seqment nömrəsini, müddətini, kəsik sayını, vaxtlamanı, entropiya rejimini, səs xülasəsini və Merkle köklərini bağlayın.|
-| Fraqment öhdəlikləri | İzləyicilərə və retranslyatorlara faydalı yük fraqmentlərini təqdim və ya dekod etməzdən əvvəl manifestə qarşı yoxlamağa imkan verir. |
-|Nəzarət çərçivələri|Texniki manifest elanlarını, rəyləri, əsas yeniləmələri və qabiliyyət danışıqlarını daşıyın.|
-| HPKE əsas yeniləmələr |Razılaşdırılmış paket və monoton artan sayğaclardan istifadə edərək nəqliyyat sirlərini döndərin.|
-|Qabiliyyət üzrə razılaşma|Kəsişir dəstəklənən xüsusiyyət bitləri, datagram məhdudiyyətləri, geribildirim tempi və məxfilik tələbləri.|
-| FEC və rəy |İtirilən real vaxt yolları üçün deterministik qəbul hesabatları və bərabərlik qərarlarından istifadə edir.|
-|Uyğunluq vektorları|Dil üzrə test artefaktları göstərir ki, SDKs eyni texniki manifestləri, seqmentləri və entropiya axınlarını deşifrə edir.|
+| Manifestlər | Seqment kommitmentlərini, məxfilik marşrutlarını, imkanları, kodek profilini, şifrələmə dəstini və məzmun açarının metaməlumatını elan edir. |
+| Seqment başlıqları | Seqmentin nömrəsini, müddətini, parçaların sayını, vaxtlamanı, entropiya rejimini, audio xülasəsini və Merkle köklərini bağlayır. |
+| Parça kommitmentləri | İzləyicilərə və retranslyatorlara məzmun parçalarını təqdim etməzdən və ya dekodlaşdırmazdan əvvəl manifestlə yoxlamağa imkan verir. |
+| İdarəetmə kadrları | Manifest elanlarını, əks əlaqəni, açar yeniləmələrini və imkanların razılaşdırılmasını daşıyır. |
+| HPKE açar yeniləmələri | Razılaşdırılmış dəst və monoton artan sayğaclarla nəqliyyatın məxfi dəyərlərini rotasiya edir. |
+| İmkanların razılaşdırılması | Dəstəklənən xüsusiyyət bitlərinin, dataqram limitlərinin, əks əlaqə tezliyinin və məxfilik tələblərinin kəsişməsini müəyyən edir. |
+| FEC və əks əlaqə | İtkili real vaxt yolları üçün qəbuledicinin deterministik hesabatlarından və paritet qərarlarından istifadə edir. |
+| Uyğunluq vektorları | Dillərarası sınaq verilənləri SDK tərəfindən eyni manifestlərin, seqmentlərin və entropiya axınlarının dekodlaşdırıldığını sübut edir. |
 
-Axın üçün xüsusi kodeklər və entropiya profilləri əsas Norito əməliyyat/sorğu formatından ayrı olsa da, onların texniki manifestləri və idarəetmə məlumatları hələ də Norito istifadə edir, beləliklə yönləndirmə, fakturalama, təkrar oynatma və audit sübutları təkrarlana bilən qalır.
+Axın yayımına xas kodeklər və entropiya profilləri Norito-nun əsas tranzaksiya/sorğu formatından ayrıdır, lakin onların manifestləri və idarəetmə məlumatları yenə də Norito istifadə edir ki, marşrutlaşdırma, hesablama və audit dəlillərini təkrar yaratmaq mümkün olsun.
 
-## Əməliyyat Təlimatı {#operational-guidance}
+## İstismar tövsiyələri {#operational-guidance}
 
-- Əl ilə hazırlanmış Norito baytlardan çox, SDK qurucuları və yaradılmış bağlamaları üstün tutun.
-- Şema uyğunsuzluğunu keçici şəbəkə xətası kimi deyil, versiya və ya test artefaktı problemi kimi qəbul edin.
-- Buraxılış və ya onların yaradıldığı hadisə paketindəki `.nrt`, `.norito` və texniki manifesto artefaktlarını arxivləyin.
-- İmzalanmış, hash edilmiş və ya saxlanmış məlumatlar üçün həqiqət mənbəyi olaraq Norito-dan istifadə edin. Tabloslar və əl ilə yoxlama üçün JSON proyeksiyalarından istifadə edin.
-- Yeni tipli Torii API son nöqtəsi əlavə edərkən, onun JSON, Norito və ya hər ikisini qəbul edib-etmədiyini sənədləşdirin və dəstəklənən məzmun növlərini `/openapi.json`-da göstərin.
-- Akseleratoru aktivləşdirməzdən əvvəl, skaler çıxışa qarşı bərabərlik testlərini aparın. Əgər akselerator uğursuz olarsa, deterministik skaler ehtiyat yolundan istifadə edin. Yükləmə semantikasının dəyişməməsi lazımdır.
+- Əl ilə qurulmuş Norito baytlarından çox SDK qurucularına və yaradılmış bağlamalara üstünlük verin.
+- Sxem uyğunsuzluğuna müvəqqəti şəbəkə nasazlığı kimi deyil, versiya və ya sınaq verilənləri problemi kimi yanaşın.
+- `.nrt`, `.norito` və manifest artefaktlarını onları yaradan buraxılışın və ya insidentin dəstində arxivləşdirin.
+- İmzalanan, heşlənən və ya daimi saxlanılan məlumatlar üçün əsas mənbə kimi Norito istifadə edin. JSON təsvirlərindən panellər və əl ilə yoxlama üçün istifadə edin.
+- Yeni tipli Torii son nöqtəsi əlavə edərkən onun JSON, Norito və ya hər ikisini qəbul etdiyini sənədləşdirin və dəstəklənən məzmun tiplərini `/openapi.json` faylında göstərin.
+- Sürətləndiricini aktivləşdirməzdən əvvəl skalyar çıxışla uyğunluq testlərini icra edin. Sürətləndirici uğursuz olarsa, ehtiyat variant kimi deterministik skalyar koddan istifadə edin. Məzmunun semantikası dəyişməz qalmalıdır.
 
-## Əlaqəli Səhifələr {#related-pages}
+## Əlaqəli səhifələr {#related-pages}
 
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
-- [blokçeyn başlanğıc istinadı](/az/reference/genesis.md)
-- [Məlumat modeli sxemi](/az/reference/data-model-schema.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)
+- [Genezis üzrə istinad](/az/reference/genesis.md)
+- [Məlumat modelinin sxemi](/az/reference/data-model-schema.md)
 - [JavaScript / TypeScript SDK](/az/guide/tutorials/javascript.md)
 - [Python SDK](/az/guide/tutorials/python.md)
 - [Swift və iOS SDK](/az/guide/tutorials/swift.md)
 
-## Yuxarı Axın İstinadları {#upstream-references}
+## Əsas repozitoriyaya istinadlar {#upstream-references}
 
-- [Norito format tələbləri](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/norito.md)
-- [Norito crate README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/norito/README.md)
+- [Norito formatının spesifikasiyası](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/norito.md)
+- [Norito crate README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/norito/README.md)

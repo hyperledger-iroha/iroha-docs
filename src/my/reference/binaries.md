@@ -1,23 +1,34 @@
 ---
 translation_locale: my
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# Iroha ဘိုင်နရီများနှင့် အလုပ်လုပ်ခြင်း {#working-with-iroha-binaries}
+# Iroha ဘိုင်နရီများ အသုံးပြုခြင်း {#working-with-iroha-binaries}
 
-Iroha 3 အော်ပရေတာရဲ့ အလုပ်ခွင်ဟာ အဓိက ဘိုင်နရီ လေးခုကို လှည့်ပတ်ပါတယ်။
+ဤစာမျက်နှာတွင် Iroha ပရိုဂရမ်တစ်ခုစီ၏ လုပ်ဆောင်ချက်၊ တည်ဆောက်နည်းနှင့် လည်ပတ်နည်းကို ရှင်းပြထားသည်။
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) Network peer daemon ကို run လုပ်ဖို့
-- `iroha3d_taira` အတွက် Single Protocol Standard Taira validator launcher အတွက်
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) အတွက် CLI operator command တွေနဲ့
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) Key များ၊ blockchain genesis များ၊ localnets များနှင့် profile များအတွက်
+Iroha 3 အော်ပရေတာ၏ လုပ်ငန်းစဉ်တွင် အောက်ပါ ဘိုင်နရီလေးခုကို အဓိကသုံးသည်:
 
-## အရင်းအမြစ်မှ တည်ဆောက်ခြင်း {#build-from-source}
+- peer နောက်ခံပရိုဂရမ် လည်ပတ်ရန် [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)
+- စံအဖြစ် သတ်မှတ်ထားသော Taira အတည်ပြုသူ စတင်လည်ပတ်ရေးပရိုဂရမ်အတွက် `iroha3d_taira`
+- CLI နှင့် အော်ပရေတာ ကွန်မန်းများအတွက် [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)
+- ကီးများ၊ မူလဘလောက်၊ စက်တွင်းကွန်ရက်များနှင့် ပရိုဖိုင်များအတွက် [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)
 
-Upstream workspace root ကနေ:
+ကုဒ်သိုလှောင်ရာတွင် သီးခြားလုပ်ငန်းများအတွက် ကိရိယာများလည်း ပါရှိသည်။
+
+| ဘိုင်နရီ | ရည်ရွယ်ချက် |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama ပက်ကေ့ချ်များ](/my/guide/tutorials/musubi.md) စီမံရန် |
+| `koto` | Kotodama စာချုပ်များကို ကွန်ပိုင်လုပ်ပြီး စမ်းသပ်ရန်နှင့် ကုဒ်တည်းဖြတ်ကိရိယာတွင် ဘာသာစကားဆိုင်ရာ ပံ့ပိုးမှု ပေးရန် |
+| `iroha_monitor` | တာမီနယ်မှ peer များစွာကို စောင့်ကြည့်ရန် |
+| `izanami` | စမ်းသပ်သုံး peer များ၏ ကွန်ရက်တွင် [ချို့ယွင်းမှုများ တမင်ဖန်တီးသည့် စမ်းသပ်ချက်များ](/my/guide/advanced/chaos-testing.md) လုပ်ဆောင်ရန် |
+
+## မူရင်းကုဒ်မှ တည်ဆောက်ခြင်း {#build-from-source}
+
+မူရင်းပရောဂျက် အလုပ်နေရာ၏ အပေါ်ဆုံးဖိုင်တွဲမှ လုပ်ဆောင်ပါ:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-`target/release/` သို့ ပြန်လည်ဖြန့်ချိမှု ဘိုင်နရီများ ရရှိနိုင်ပါသည်။
+ထို့နောက် ထုတ်ဝေသည့်ဗားရှင်း၏ ဘိုင်နရီများကို `target/release/` တွင် ရနိုင်သည်။
 
-အမိန့်မျက်နှာပြင်ကို စစ်ဆေးရန်:
+`kagami` နှင့် `iroha3d` ကို ရယူထားသော မူရင်းကုဒ်မိတ္တူတစ်ခုတည်းမှ တည်ဆောက်ပါ။ `kagami localnet up` က ၎င်းနှင့် ဖိုင်တွဲတစ်ခုတည်းရှိ `iroha3d` ဘိုင်နရီကို လုပ်ဆောင်ပြီး အခြားမူရင်းကုဒ်မှ တည်ဆောက်ထားလျှင် ငြင်းပယ်သည်။
+
+သုံးနိုင်သည့် ကွန်မန်းများကို စစ်ဆေးရန်:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## Repository မှ တိုက်ရိုက် Run {#run-directly-from-the-repository}
+## ကုဒ်သိုလှောင်ရာမှ တိုက်ရိုက်လုပ်ဆောင်ခြင်း {#run-directly-from-the-repository}
 
-တစ်ကမ္ဘာလုံးမှာ ဘာကိုမှ မတပ်ချင်ဘူးဆိုရင် `cargo run` ကိုသုံးပါ။
+စနစ်တစ်ခုလုံးအတွက် မည်သည့်အရာကိုမျှ မထည့်သွင်းလိုလျှင် `cargo run` ကို သုံးပါ:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker ဓာတ်ပုံ {#docker-image}
+## Docker အင်မေ့ဂျ် {#docker-image}
 
-အထက်ပိုင်း လုပ်ငန်းခွင် အသုံးပြုမှု `kagami localnet` နှင့် `kagami docker` ထုတ်လုပ်ရန် Docker Compose စစ်ဆေးထားတဲ့ ကုဒ်နဲ့ ကိုက်ညီတဲ့ ဖိုင်တွေ။ `hyperledger/iroha:dev` Image တွေကို ထုတ်ပေးထားတဲ့ ဖိုင်တွေနဲ့အတူ သုံးနိုင်ပါတယ်။
+မူရင်းပရောဂျက်၏ အလုပ်နေရာတွင် `kagami localnet generate` နှင့် `kagami docker` ဖြင့် ရယူထားသော ကုဒ်နှင့် ကိုက်ညီသည့် Docker Compose ဖိုင်များ ထုတ်လုပ်သည်။ ကွန်တိန်နာအတွက် အခြေခံပုံစံဖိုင်ကို Kagami နှင့် တူညီသော Git ကုဒ်ဗားရှင်းမှ တည်ဆောက်ရမည်။ စက်တွင်းအညွှန်းတစ်ခု သတ်မှတ်၍ တည်ဆောက်ပါ။
 
-CLI ကို container တစ်ခုထဲ ထည့်ပေးပါ။
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+ကွန်တိန်နာထဲတွင် CLI ကို လည်ပတ်စေပါ:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Kagami ကို container တစ်ခုထဲထည့်ပါ။
+ကွန်တိန်နာထဲတွင် Kagami ကို လည်ပတ်စေပါ:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Network peer startup အတွက် localnet ကို Generate လုပ်ပြီး First Compose file ကို ရိုက်ထည့်ပါ။
+peer စတင်ရန် စက်တွင်းကွန်ရက်နှင့် Compose ဖိုင်ကို ဦးစွာ ထုတ်လုပ်ပါ။
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## ဘယ် Binary ကို သုံးရမလဲ။ {#which-binary-should-i-use}
+`./localnet` ရှိ ဖိုင်များတွင် လျှို့ဝှက်ကီးများ ပါသည်။ ကွန်တိန်နာထဲ၌ နောက်ခံပရိုဂရမ်ကို လည်ပတ်သည့် အသုံးပြုသူ ID က နုဒ်၏ ဖိုင်တွဲများကို ပိုင်ဆိုင်ရမည်။ Linux တွင် `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` က ပိုင်ရှင်မှန်ကန်စွာ သတ်မှတ်ထားသော ပရောဂျက်တစ်ခုကို ပြင်ဆင်ပေးသည်။
 
-- အများပြည်သူ Taira validator release အပြင်မှာ network peers တွေကို start လုပ်နေစဉ် (သို့) operating လုပ်နေတဲ့အခါ `iroha3d` ကို အသုံးပြုပါ။
-- `iroha3d_taira --sora` ကို ပရိုတိုကော စံတစ်ခုတည်းသော Taira validator deployment အတွက်သာ အသုံးပြုပါ။ ၎င်းသည် Taira ၏ ချိတ်ဆက်မှု၊ သိုလှောင်ခြင်းနှင့် runtime-signer profile များကို အားဖြည့်စေသည်။
-- `iroha` ကို အသုံးပြုပြီး blockchain ledger ကို မေးမြန်းရန်၊ ငွေပေးချေမှု တင်ပြရန် သို့မဟုတ် operator API အဆုံးမှတ်များကို စစ်ဆေးရန် လိုအပ်ပါက။
-- `kagami` ကို သော့တွေ၊ blockchain genesis နည်းပညာ manifesto တွေ၊ profile bundles တွေ ဒါမှမဟုတ် localnet အရင်းအမြစ်တွေ လိုအပ်တဲ့အခါ သုံးပါ။
+ကွန်တိန်နာများ မလိုအပ်လျှင် `kagami localnet up` ဖြင့် အတည်ပြုသူလေးဦးပါ ကွန်ရက်ကို တိုက်ရိုက်စတင်၍ စီမံနိုင်သည်။
+
+## မည်သည့်ဘိုင်နရီကို သုံးရမည်နည်း {#which-binary-should-i-use}
+
+- အများသုံး Taira အတည်ပြုသူများအတွက် ထုတ်ဝေသည့်ဗားရှင်းမှလွဲ၍ အခြားဗားရှင်းဖြင့် peer များကို စတင်ချိန် သို့မဟုတ် လည်ပတ်ချိန်တွင် `iroha3d` ကို သုံးပါ။
+- စံအဖြစ် သတ်မှတ်ထားသော Taira အတည်ပြုသူ တပ်ဆင်လည်ပတ်ခြင်းအတွက်သာ `iroha3d_taira --sora` ကို သုံးပါ။ ၎င်းက Taira ၏ ချိန်း၊ သိုလှောင်မှုနှင့် ရန်းတိုင်မ်လက်မှတ်ထိုးသူ ပရိုဖိုင်အတိုင်း လိုက်နာစေသည်။ Unix စနစ်များတွင်သာ အလုပ်လုပ်သည်။
+- လယ်ဂျာမှ ဒေတာဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တင်သွင်းရန် သို့မဟုတ် အော်ပရေတာ ဆက်သွယ်ရာလိပ်စာများကို စစ်ဆေးရန် `iroha` ကို သုံးပါ။
+- ကီးများ၊ မူလဘလောက် အကြောင်းအရာဖော်ပြချက်ဖိုင်များ၊ ပရိုဖိုင်ဖိုင်စုများ သို့မဟုတ် စက်တွင်းကွန်ရက်သုံး ဖိုင်များ လိုအပ်လျှင် `kagami` ကို သုံးပါ။

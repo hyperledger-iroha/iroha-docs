@@ -1,37 +1,38 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Уугуул хөрөнгийн хадгаламж {#native-asset-escrow}
+# Хөрөнгийн нэйтив эскроу {#native-asset-escrow}
 
 ## Үр дүн {#outcome}
 
-Зах зээл дээрх итгэлцлийн сан ба зорилтот чиглэлийн хөрөнгийн түгжээгийн хооронд сонголт хийх, одоогийн бичсэн амьдралын мөчлөгийг Rust эсвэл Python-тэй гүйцэтгэх, бүх түгжээний дахин оролдлогыг та үнэндээ ажигласан үлдсэн хэмжээнд холбож, JavaScript-аас эх орон нутгийн Kotodama итгэлцлийн гадаргууг бүрдүүлэх.
+Худалдааны талбарын эскроу болон хүлээн авах тал нь тогтсон хөрөнгийн түгжээний аль нэгийг сонгож, одоогийн төрөлжүүлсэн амьдралын мөчлөгийг Rust эсвэл Python-оор гүйцэтгэж, түгжээний дахин оролдлого бүрийг өөрийн бодитоор ажигласан үлдсэн дүнтэй холбож, Kotodama-ийн нэйтив эскроу интерфейсийг JavaScript-ээс эмхэтгэнэ үү.
 
-## Өмнөх шаардлага {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- Тооцооны хөрөнгийн тодорхойлолт болон хангалттай тоотой эзэмшигч нээлт/борлуулагч.
-- Санхүүжүүлсэн, ганц түлхүүртэй I105 үйлчлүүлэгчид алхам илгээсэн бүх намын хувьд. Гүйлгээг гарын үсэг зурсан данс `fee_payment`-аар төлсөн амьд зорилгыг ашигла; түүний төлбөрийн хөрөнгө нь одоогийн Taira тестнет санхүүжүүлэх үйлчилгээний хариутай тохирч байвал сайн; баримт бичгээс хөрөнгийн ID оруулахгүй.
-- Одоогийн Rust эсвэл Python SDK нь Iroha протоколын эцсийн хэлэлцээрээс `0010c5a70039eac101a4846499ba9ceaf43eb65c` юм.
-- JavaScript компиляторын жишээний хувьд, Node.js 24 ба орон нутгийн хөгжүүлэлтийн орчинд `@iroha/iroha-js` багцыг бүтээж, түүний анхны `iroha_js_host`-ийг ашиглана; [JavaScript SDK эх үүсвэр бүтээх тохиргоо](/mn/guide/tutorials/javascript.md#build-from-source)-ийг дагана уу. Вэб хөтчийн бүтээлүүд нь анхны хостыг ачааллахын оронд `compilerUrl`-ийг өгөх ёстой.
-- Taira нь хөрөнгийн шилжүүлэг болон хадгалалтын зааврыг хүлээн зөвшөөрөх ёстой. Хөрөнгийн эзэмшигчид хөрөнгийн бодлогын зөвшөөрөлтэй бол энгийн амьдралын мөчлөгийг ашиглаж болно; шийдвэрлэх маргаан нь дэлхийн `CanResolveEscrowDispute` зөвшөөрлийг шаарддаг. Хэрэв шаардлагатай олон нийтийн блокчэйн сүлжээний эрх олголтын гол нь байхгүй бол үүсгэсэн локал сүлжээг ашиглана уу.
+- Тоон хөрөнгийн тодорхойлолт, мөн хангалттай тоо хэмжээ эзэмшдэг түгжээг үүсгэсэн данс/худалдагч.
+- Алхам илгээдэг тал бүрд санхүүжүүлсэн, нэг түлхүүртэй I105 данс. Тал бүр өөрийн гүйлгээний сүлжээний хураамжийг төлнө.
+- Iroha-ийн `a75648058b70af6a961af0570ed8142520aeca8b` коммитын одоогийн Rust эсвэл Python SDK.
+- JavaScript компиляторын жишээнд Node.js 24, мөн дотооддоо бүтээсэн `@iroha/iroha-js` багц, түүний нэйтив `iroha_js_host`; [JavaScript SDK-г эх кодоос бүтээх тохиргоо](/mn/guide/tutorials/javascript.md#build-from-source)-г дагана уу. Хөтчийн билд нэйтив модулийг ачаалахын оронд `compilerUrl` өгөх ёстой.
+- [Iroha-г эхлүүлэх](/mn/get-started/launch-iroha.md) хуудсаар үүсгэсэн дотоод сүлжээ, эсвэл талууд хөрөнгийг эзэмшдэг өөр сүлжээ. Хөрөнгийн бодлого нь зөвшөөрвөл хөрөнгө эзэмшигчид энгийн амьдралын мөчлөгийг ашиглаж болно. Маргаан шийдвэрлэхэд глобал `CanResolveEscrowDispute` зөвшөөрөл шаардлагатай.
 
-Зах зээлийн хадгаламжийн загвар нь худалдан борлуулагч, худалдан авагч, гадаад хэлбэрийн төлбөр ба чөлөөлөлтийг агуулдаг. Ерөнхий түгжээнүүд нь зориулсан газрыг нэрлэж, шаардлагатай бол ялгаатай чөлөөлөх эрх бүхий эрх мэдлийг зааж өгдөг; үүнийг хэсэгчлэн татах, цуцлах, хугацаа дуусахыг дэмждэг.
+Худалдааны талбарын эскроу худалдагч, худалдан авагч, гинжээс гадуурх төлбөр, суллалтыг загварчилна. Ерөнхий түгжээ нь хүлээн авах тал болон заавал биш, тусдаа суллах эрхтэй дансыг нэрлэнэ; хэсэгчилсэн олголт, цуцлалт, хугацаа дуусалтыг дэмжинэ.
 
-## Алхамууд {#steps}
+## Алхмууд {#steps}
 
-### 1. Rust-тай зах зээлийн төлбөр зуучлалыг дуусгах {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust-аар худалдааны талбарын эскроуг гүйцээх {#_1-complete-a-marketplace-escrow-with-rust}
 
-Энэхүү функц нь бодит байдлаар оруулсан ID болон үйлчлүүлэгчдийг хүлээн авдаг. Энэ нь 40 нэгжийг нээж, худалдан авагчийг зөвшөөрч, офф-чейн төлбөрийг тэмдэглэх боломж олгож, дараа нь борлуулагчид хариуцлагыг гаргах боломжийг олгодог. Бүх илгээх үед зөвшөөрлийн гол хураамж төлөгчийг `FeePaymentIntent`-ээр нэрлэдэг.
+Энэ функц бодит төрөлжүүлсэн ID ба клиентүүдийг авна. Энэ нь 40 нэгжээр эскроу үүсгэж, худалдан авагчид хүлээн зөвшөөрч, гинжээс гадуурх төлбөрийг тэмдэглэх боломж өгөөд, дараа нь худалдагчид хариуцан хадгалсан хөрөнгийг суллуулна. Илгээлт бүр хураамж төлөгч эрх бүхий дансыг `FeePaymentIntent`-ээр нэрлэх бөгөөд `submit` нь гүйлгээ Applied болсны дараа буцна.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-Харъяаллын дансыг блокчэйн бүртгэл удирддаг. Энгийн хөрөнгө шилжүүлэх токен олгох нь идэвхтэй харъяаллыг хадгалах хугацааны гадагш урсгах боломжийг олгодоггүй.
+`EscrowId::new(Hash::new("your-offer-name"))` эскроугийн ID-г нэрээс гаргана. Хариуцан хадгалах дансыг бүртгэл удирддаг. Хөрөнгө шилжүүлэх энгийн зөвшөөрлийн токен олгосон ч идэвхтэй эскроу дахь хөрөнгийг эскроугийн амьдралын мөчлөгөөс гадуур авах боломжгүй.
 
-### 2. Python-аар ерөнхий түгжээг нээж, хэсэгчлэн зурна уу {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python-аар ерөнхий түгжээ үүсгэж, хэсэгчлэн олгох {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Гаргалтын зөвшөөрлийн үндсэн хэрэглэгч татахын өмнө гарын үсэг зурсны төрөлхийн бичлэгийг шалгадаг. Тэр яг `remaining_amount`-г дамжуулснаар итгэл найдвар бүхий зэрэгцээ ажиллагааг хангана: хуучирсан зэрэгцээ хүсэлтийг хоёр удаа хадгаламжнаас хасахын оронд татгалздаг.
+Суллах эрхтэй данс түгжээнээс олгохоос өмнө нэйтив бичлэгийг гарын үсэгтэй хүсэлтээр лавлана. Яг тэр `remaining_amount`-ыг дамжуулах нь зэрэгцээ хандалтын оптимистик хяналтыг хангана: хуучирсан зэрэгцээ хүсэлт хариуцан хадгалж буй дүнгээс хоёр удаа хасахын оронд татгалзагдана.
+
+[Python хичээл](/mn/guide/tutorials/python.md)-д үзүүлсэнчлэн яг нэг тодорхой сүлжээнд клиент үүсгэнэ үү:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Функц тэр клиент, талуудын дансны ID, хувийн түлхүүрийн түүхий байтуудыг авна. SDK `escrow_id` текстийг хэшлэж, бүртгэл дэх эскроугийн ID-г гаргана.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK нь `expected_remaining_amount`-ыг орхих үед автоматаар лавлагаа авч болно, гэхдээ ажиглагдсан утгыг дамжуулах нь хэрэглээний кодод гарын үсэг зурагдсан эдийн засгийн урьдчилсан нөхцөлийг ил тод болгодог.
+`fee_payment` дамжуулаагүй бол гарын үсэг зурж буй данс хураамжийг төлнө.
 
-Rust түгжих урсгад зориулсан одоогийн бүтээгчид бас ажиглагдсан хэмжээг шаардана:
+`expected_remaining_amount`-ыг орхивол Python SDK автоматаар лавлаж чадна. Гэхдээ ажигласан утгыг дамжуулбал гарын үсэг зурсан эдийн засгийн урьдчилсан нөхцөл аппликейшний кодод ил харагдана.
+
+Rust-ийн түгжээний урсгалд одоогийн конструкторууд ажигласан дүнг мөн шаарддаг:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` нь гурван утгыг авна; `CancelAssetLock::new` нь хоёр утгыг авна. Хүлээгдэж буй үлдсэн хэмжээг орхих нь хуучин, аюулгүй бус техникийн дуудах хэлбэрийг илэрхийлдэг.
+`DrawdownAssetLock::new` гурван утга, `CancelAssetLock::new` хоёр утга авна. Түгжээнд өөр дүн байвал хоёулаа хүсэлтээс татгалзана.
 
-### 3. JavaScript -оос Kotodama арилжааны хөрсийг бүрдүүлэх {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Kotodama эскроуг JavaScript-ээс эмхэтгэх {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript нь төрөлгүй дотоод заавруудыг зохион бүтээх шаардлагагүй. Одоогийн компилятор блокчейн бүртгэлийн эскроу-д орох үндсэн функцуудыг Kotodama-д нэвтрүүлдэг; байрлуулалт ба техникийн дуудлагууд дараа нь [Ухаалаг гэрээг бүтээж, хэрэгжүүл](./smart-contracts.md)-ыг дагана.
+JavaScript-ээр төрөлгүй нэйтив заавар зохиох шаардлагагүй. Одоогийн компилятор бүртгэлийн суурилагдсан эскроу функцүүдийг Kotodama-д нээдэг; дараа нь байршуулалт, дуудлагыг [Ухаалаг гэрээ бүтээж, байршуулах](./smart-contracts.md) хуудсын дагуу хийнэ.
 
-Үүнийг `native_escrow.ko` гэж хадгална уу:
+Үүнийг `native_escrow.ko` нэрээр хадгална уу:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Дараахыг `compile-native-escrow.mjs` гэсэн нэрээр хадгалж, үүнийг Node.js -аас яг тэр эх кодыг нийлүүлэхэд ашиглана уу:
+Дараахыг `compile-native-escrow.mjs` нэрээр хадгалж, яг тэр эх кодыг Node.js-ээс эмхэтгэхэд ашиглана уу:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,19 +239,20 @@ console.log({
 })
 ```
 
-Үүнийг шаардлагын хэсэгт тайлбарласан эх үүсвэрээс бүтээсэн багц орчиндоо ажиллуулна уу:
+Үүнийг урьдчилсан шаардлагад тайлбарласан, эх кодоос бүтээсэн багцын орчноос ажиллуулна уу:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## Баталгаажуулах {#verify}
+## Шалгах {#verify}
 
-Зах зээлийн хадгаламжийн хувьд, гарсан хураан авсны дараах `FindAssetEscrowById` болон хоёр талын хөрөнгийн хэмжээний мэдээллийг асуугаарай. Бичлэг нь `Released` байх ёстой, хүлээн авагч худалдан авагчийн нэрийг оруулж, үлдсэн хадгаламж байхгүй байгааг харуулна. Дээрх Python түгжээнд зориулж буцаасан ID-г хадгалж, гарын үсэгтэй асуултыг давтана:
+Худалдааны талбарын эскроуд суллалтын дараа `FindAssetEscrowById` болон хоёр талын эзэмшиж буй хөрөнгийг лавлана уу. Бичлэг `Released` төлөвтэй, хүлээн зөвшөөрсөн худалдан авагчийг нэрлэсэн, хариуцан хадгалж буй үлдэгдэлгүй байх ёстой. Дээрх Python түгжээний хувьд буцаж ирсэн ID-г хадгалж, гарын үсэгтэй лавлах хүсэлтийг давтана уу:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Мөн зорьсон газрын хөрөнгө эзэмшлийг лавлаж, дөрвөн нэгжээр нэмэгдсэн болохыг баталгаажуул. Энскроу бичлэг болон зорьсон газрын дараах төлөвгүй гүйлгээний протоколын үр дүнгийн бичлэг нь дутуу баталгаажуулалт юм.
+Мөн хүлээн авах талын эзэмшиж буй хөрөнгийг лавлаж, дөрвөн нэгжээр нэмэгдсэнийг батална уу. Эскроугийн бичлэг болон хүлээн авах талын дараах төлөвгүйгээр гүйлгээний баримт дангаараа бүрэн шалгалт болохгүй.
 
-## Алдааг олох болон засах {#troubleshooting}
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-- `Not permitted` нээхэд ихэвчлэн эрх олгогч гол субъект сонгосон хөрөнгийг хадгалалтанд шилжүүлж чадахгүй гэсэн үг юм. Маргааныг шийдвэрлэхэд тусдаа дэлхийн `CanResolveEscrowDispute` хаалга байдаг.
-- `expected remaining amount` татгалзалт бол оптимист өнөө-усан зэрэгцээ мөргөлдөөн юм. Бичлэгийг дахин асууж, нөгөө татан авалт/цахилгаан цуцлах нь зориуд байсан эсэхийг тодорхойлж, шинэ нөхцөл байдал зөв бол шинэ заавар бичиж гарын үсэг зурна уу.
-- Зөвхөн тохируулагдсан гаргах эрх бүхий үндсэн субъект итгэмжлэгдсэн түгжээг тайлж болно. Хүлээн авагч санхүүгийн хөрөнгийг авах гэж байгаа учраас үүнийг гаргаж чадахгүй.
-- Маркетплейсийн гаргалт зөвхөн хүлээн зөвшөөрөгдсөн ба төлбөр илгээгдсэн төлөвт байхад хүчинтэй; цуцлалт нь өмнөх амьдралын мөчлөгийн төлөвүүдтэй хязгаарлагдана.
-- Дуусах хугацаа нь эрх бүхий блокчэйн бүртгэлийн цагийг ашигладаг. Орон нутгийн системийн цагийн хугацаа дууссан болохыг `ExpireAssetLock` дамжих баталгаа гэж бүү үз.
-- Төлбөрийн алдаа нь тухайн амьдралын мөчлөгийн алхмыг илгээж буй талд хамаарна. Санхүүгийн худалдан авагч, худалдаачин/нээгч, болон гаргах эрх олгох гол арга хэмжээ Taira дээр бие даан ажиллана.
+- Үүсгэх үеийн `Not permitted` нь ихэвчлэн эрх бүхий данс сонгосон хөрөнгийг хариуцан хадгалалтад шилжүүлж чадахгүй гэсэн үг. Маргаан шийдвэрлэхэд тусдаа, глобал `CanResolveEscrowDispute` зөвшөөрөл шаардлагатай.
+- `expected remaining amount` татгалзалт нь зэрэгцээ хандалтын оптимистик хяналтын зөрчил юм. Бичлэгийг дахин лавлаж, нөгөө олголт/цуцлалт зориудынх байсан эсэхийг шийдээд, шинэ төлөв хүлээн зөвшөөрөгдөхүйц бол л шинэ зааварт гарын үсэг зурна уу.
+- Зөвхөн тохируулсан суллах эрхтэй данс итгэмжлэгдсэн түгжээнээс олгож чадна. Хүлээн авах тал хөрөнгийг авах гэж байгаа төдийгөөр түүнийг суллаж чадахгүй.
+- Худалдааны талбарын суллалт зөвхөн хүлээн зөвшөөрч, төлбөр илгээсэн төлөвийн дараа хүчинтэй; цуцлалт амьдралын мөчлөгийн түүнээс өмнөх төлөвүүдээр хязгаарлагдана.
+- Хугацаа дуусалт бүртгэлийн албан ёсны цагийг ашиглана. Дотоод цагаар хугацаа хэтэрснийг `ExpireAssetLock` амжилттай болохын нотолгоо гэж бүү үз.
+- Хураамжийн алдаа амьдралын мөчлөгийн тухайн алхмыг илгээж буй талд хамаарна. Худалдан авагч, худалдагч/түгжээг үүсгэсэн данс, суллах эрхтэй дансыг тус тусад нь санхүүжүүлнэ үү.
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
 
-- [Төлөвлөсөн эх кодын өөрчлөлтөд үндэсний баталгаат зааврын модель](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Эх үүсвэрийн кодын тогтоосон хувилбарт нутгийн эскроу интеграцийн туршилтууд](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python эскроу клиент аргачлалуудыг тогтсон эх кодын хувилбараас](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama бэхлэгдсэн эх кодын хувилбарт эх нутгийн итгэмжлэгдсэн дээж](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Уугуул хөрөнгийн итгэмжлэл](/mn/blockchain/escrow.md)
-- [Ширээний хөрөнгө](./fungible-assets.md)
-- [Зөвшөөрөл болон үүрэг](./permissions-and-roles.md)
+- [Бэхэлсэн коммит дахь нэйтив эскроугийн зааврын загвар](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [Бэхэлсэн коммит дахь нэйтив эскроугийн интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Бэхэлсэн коммит дахь Python эскроу клиентийн методууд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Бэхэлсэн коммит дахь Kotodama нэйтив эскроугийн жишээ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Хөрөнгийн нэйтив эскроу](/mn/blockchain/escrow.md)
+- [Орлуулагдах хөрөнгө](./fungible-assets.md)
+- [Зөвшөөрөл ба үүрэг](./permissions-and-roles.md)

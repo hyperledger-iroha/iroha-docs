@@ -3,96 +3,96 @@ translation_locale: uz
 translation_source: /guide/security/operational-security.md
 translation_source_hash: 042673aca63962b4b3f91e59c29bc5030ada7d63f082991899951301cb1f6887
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Operatsion xavfsizlik {#operational-security}
 
-Operatsion xavfsizlik odamlarni, mezbonlarni, login ma'lumotlarini va Iroha joylashtirilishi atrofidagi protseduralarni himoya qiladi. Reyestrda qabul qilingan holat o'zgarishlari qayd etiladi. Operatorlar o'z ish stantsiyalari, imzo kalitlari va hodisaga javob berish jarayonini alohida himoya qilishi kerak.
+Operatsion xavfsizlik Iroha joylashtirilgan tizim atrofidagi odamlar, xostlar, hisobga kirish ma’lumotlari va tartiblarni himoya qiladi. Reyestr qabul qilingan holat o‘zgarishlarini qayd etadi. Operatorlar o‘z ish stansiyalari, imzolash kalitlari va hodisalarga javob berish jarayonini alohida himoya qilishi shart.
 
-Pastdagi boshqaruv elementlaridan joylashtirish bazasi sifatida foydalaning. Ularni xavf ostidagi qiymat va tashkilotingizning talablariga mos ravishda sozlang.
+Quyidagi nazorat choralaridan joylashtirish uchun boshlang‘ich talablar sifatida foydalaning. Ularni xavf ostidagi qiymat va tashkilotingiz talablariga moslang.
 
-## Amaliy ishlar uchun asosiy ko'rsatkichlarni belgilash {#establish-an-operational-baseline}
+## Ekspluatatsiya uchun asosiy talablarni belgilash {#establish-an-operational-baseline}
 
-- Tasdiqlovchi xostlari, tugun identifikatorlari, hisob vakolatlari, imzolash qurilmalari, ochiq yakuniy nuqtalar va mas’ul shaxslar ro‘yxatini yuriting.
-- Rivojlantirish, sinov va ishlab chiqarish uchun alohida autentifikatsiya ma'lumotlaridan foydalaning. Har bir kriptografik imzovchi, beriluvchi token va shaxsiy kalitni bitta muhitga biriktiring.
-- Konfiguratsiya va joylashtirish avtomatlashtirishni ko‘rib chiqilishi mumkin bo‘lgan versiya nazoratida saqlang. Dasturiy ta’minot ishlash muhiti uchun maxfiy ma’lumotlarni tasdiqlangan maxfiy saqlash joyi yoki imzolash qurilmasidan kiriting.
-- Chiqish artefaktlarining kutilayotgan kriptografik xeshlarini yoki imzolarini yozib oling. Ularni joylashtirishdan oldin tekshiring. Binar fayllarni, blokcheyn boshlang‘ich materialini, konfiguratsiyani yoki xizmat ta’riflarini kim almashtirishi mumkinligini cheklang.
-- Operatsion tizim hisoblariga, Iroha ruxsatlariga va tarmoq boshqaruviga minimal imtiyozlarni qo‘llang. Har bir rolga faqat uning ishlashi uchun kerak bo‘lgan ruxsatni bering.
-- Ishlab chiqarishga chiqarishdan oldin zaxira nusxasini, tiklashni, kalitni almashtirish va hamkasblarni tiklash protseduralarini sinab ko‘ring.
+- Validator xostlari, tugun identifikatorlari, vakolatli hisoblar, imzolash qurilmalari, ochiq so‘nggi nuqtalar va mas’ul shaxslar ro‘yxatini yuriting.
+- Ishlab chiqish, sinov va ishlab chiqarish muhitlari uchun alohida hisobga kirish ma’lumotlaridan foydalaning. Har bir imzolovchi, bearer tokeni va maxfiy kalitni bitta muhitga biriktiring.
+- Konfiguratsiya va joylashtirishni avtomatlashtirish kodini ko‘rib chiqish mumkin bo‘lgan versiyalarni boshqarish tizimida saqlang. Sirlarni bajarish vaqtida tasdiqlangan sirlar omboridan yoki imzolash qurilmasidan uzating.
+- Reliz artefaktlarining kutilayotgan xeshlari yoki imzolarini qayd eting. Joylashtirishdan oldin ularni tekshiring. Bajariladigan fayllar, genezis materiali, konfiguratsiya yoki xizmat ta’riflarini almashtira oladigan shaxslar doirasini cheklang.
+- Operatsion tizim hisoblari, Iroha ruxsatlari va tarmoq ma’muriyati uchun eng kam imtiyoz tamoyilini qo‘llang. Har bir rolga faqat ishi uchun zarur vakolatni bering.
+- Ishlab chiqarish muhitida ishga tushirishdan oldin zaxira nusxa olish, undan tiklash, kalitni almashtirish va tugunni tiklash tartiblarini sinab ko‘ring.
 
-Asosiy chizmani belgilayotganda [Xavfsizlik printsiplari](./security-principles.md) va [Chiqarishga tayyorgarlik](../best-practices/release-readiness.md) ni ko‘rib chiqing.
+Boshlang‘ich talablarni belgilashda [Xavfsizlik tamoyillari](./security-principles.md) va [Relizga tayyorlik](../best-practices/release-readiness.md) sahifalarini ko‘rib chiqing.
 
-## Kalitlar va kriptografik imzovchilarni himoya qilish {#protect-keys-and-signers}
+## Kalitlar va imzolovchilarni himoya qilish {#protect-keys-and-signers}
 
-- Shaxsiy kalitlarni, urug‘ materialini, olib yuruvchi tokenlarni, avtorizatsiya sarlavhalarini va tiklash sirlarini manba nazorati, vazifa izlovchilar, chat transkriptlari, skrinshotlar va jamoat hujjatlaridan tashqarida saqlang.
-- Yuqori qiymatli avtorizatsiya prinsiplari uchun apparatura yordamida yoki izolyatsiyalangan imzolashdan foydalaning. Agar mijoz imzolashni topshirishi mumkin bo‘lsa, xom kalit materialini brauzerlar va umumiy maqsadli ilova jarayonlaridan tashqarida saqlang.
-- Oddiy tranzaksiyalar, boshqaruv, joylashtirish va tiklash uchun alohida avtorizatsiya asoslarini ishlating.
-- Maxfiy saqlash va uning zaxiralarini shifrlang. Jonli kalitga qo‘llanadigan xuddi shu kirish nazoratlarini shaxsiy kalit zaxiralariga ham qo‘llang.
-- Sinovdan o'tkazilgan almashtirish yoki bekor qilish tartibini saqlang. Siyosat talab qilganda yoki kalita oshkor bo'lishi gumon qilinganda kalitni almashtiring.
-- Tasdiqlovchilar a’zoligi, imtiyozli rollar yoki qimmat aktivlardagi o‘zgarishlar uchun mustaqil ko‘rib chiqish talab qiling.
+- Maxfiy kalitlar, boshlang‘ich qiymat materiallari, bearer tokenlari, avtorizatsiya sarlavhalari va tiklash sirlarini versiyalarni boshqarish tizimiga, muammolarni kuzatish tizimlariga, chat yozishmalariga, ekran tasvirlariga va ochiq hujjatlarga kiritmang.
+- Yuqori qiymatli vakolatli hisoblar uchun apparat himoyasidagi yoki ajratilgan imzolashdan foydalaning. Mijoz imzolashni topshira olsa, xom kalit materialini brauzerlar va umumiy maqsadli ilova jarayonlaridan tashqarida saqlang.
+- Odatdagi tranzaksiyalar, boshqaruv, joylashtirish va tiklash uchun alohida vakolatli hisoblardan foydalaning.
+- Sirlar omborini va uning zaxira nusxalarini shifrlang. Maxfiy kalitning zaxira nusxasiga amaldagi kalitga qo‘llanadigan kirish nazoratini qo‘llang.
+- Sinovdan o‘tgan almashtirish yoki bekor qilish tartibini yuriting. Siyosat talab qilganda yoki oshkor bo‘lganlik shubhasi tug‘ilganda kalitni almashtiring.
+- Validatorlar tarkibi, imtiyozli rollar yoki yuqori qiymatli aktivlardagi o‘zgarishlar uchun mustaqil ko‘rib chiqishni talab qiling.
 
-Asosiy-ga oid ko‘rsatmalar uchun [Kriptografik Kalitlarni Yaratish](./generating-cryptographic-keys.md) va [Kryptografik Kalitlarni Saqlash](./storing-cryptographic-keys.md) ga qarang.
+Kalitlarga oid ko‘rsatmalar uchun [Kriptografik kalitlarni yaratish](./generating-cryptographic-keys.md) va [Kriptografik kalitlarni saqlash](./storing-cryptographic-keys.md) sahifalariga qarang.
 
-## Tugunlar va Operator Kirishini Mustahkamlash {#harden-nodes-and-operator-access}
+## Tugunlar va operator kirishini mustahkamlash {#harden-nodes-and-operator-access}
 
-- Hozirgi vaqtda yetkazib beruvchi tomonidan qo‘llab-quvvatlanadigan, yamalangan tizimlarda tugunlar va operator vositalarini ishga tushiring. Keraksiz xizmatlarni o‘chirib qo‘ying.
-- Nomi keltirilgan operatorlarga faqat tekshiruvdan o'tgan, shifrlangan kanallar orqali ma'muriy kirish huquqini bering.
-- Nodavlat interfeyslarni xususiy tarmoqda yoki [VPN](./vpn.md) da joylashtiring.
-- Faqat joylashtirish tomonidan talab qilinadigan Torii, monitoring va ilova yo‘llarini oching.
-- Har bir jamoat kirishini muhitga mos stavka cheklovlari va transport xavfsizligi bilan himoya qiling.
-- Konfiguratsiya fayllari va xizmat kirish ma'lumotlarini cheklovchi fayl ruxsatlari bilan himoya qiling. Sirlarni buyruq satrlari, jarayonlar ro'yxati va shell tarixidan uzoqda saqlang.
-- Xatar modeli mustaqil nazoratni talab qilganda, tasdiqlovchi, mijoz, monitoring va zaxira vazifalarini ajrating.
-- Vaqtni ishonchli manbalardan sinxronlashtiring. Tekshiruv uchun yetarlicha tizim, xizmat va tarmoq jurnalini saqlang.
+- Tugunlar va operator vositalarini ishlab chiqaruvchisi hozir qo‘llab-quvvatlaydigan, xavfsizlik yangilanishlari o‘rnatilgan tizimlarda ishlating. Keraksiz xizmatlarni o‘chiring.
+- Ma’muriy kirish huquqini faqat nomma-nom belgilangan operatorlarga va faqat auditdan o‘tkaziladigan shifrlangan kanallar orqali bering.
+- Ochiq bo‘lmagan interfeyslarni yopiq tarmoqqa yoki [VPN](./vpn.md) ortiga joylang.
+- Faqat joylashtirish talab qiladigan Torii, monitoring va ilova marshrutlarini tashqariga oching.
+- Har bir ommaviy kirish nuqtasini so‘rovlar tezligini cheklash va muhitga mos transport xavfsizligi bilan himoya qiling.
+- Konfiguratsiya fayllari va xizmatning hisobga kirish ma’lumotlarini qat’iy fayl ruxsatlari bilan himoya qiling. Sirlarni buyruqlar satriga, jarayonlar ro‘yxatiga va qobiq tarixiga tushirmang.
+- Xavf modeli mustaqil nazoratni talab qilsa, validator, mijoz, monitoring va zaxira nusxa vazifalarini bir-biridan ajrating.
+- Vaqtni ishonchli manbalar bilan sinxronlang. Tekshiruv uchun yetarli tizim, xizmat va tarmoq jurnallarini saqlang.
 
-## Xavfsiz Brauzer va Administrator Ish Jarayonlari {#secure-browser-and-admin-workflows}
+## Brauzer va administrator jarayonlarini himoyalash {#secure-browser-and-admin-workflows}
 
-Veb interfeysidan foydalanuvchi operator uchun:
+Veb-interfeysdan foydalanadigan operator uchun:
 
 - Boshqariladigan ish stansiyasida ishlab chiqaruvchisi hali qo‘llab-quvvatlaydigan, to‘liq yangilangan brauzerdan foydalaning.
-- Faqat kerakli kengaytmalar bilan maxsus operator profili yoki qurilmasidan foydalaning.
-- So‘rovni tasdiqlashdan oldin uning kelib chiqishi va sertifikatini tekshiring.
-- O‘xshash domenlar, kutilmagan yo‘naltirishlar va xom kalit materiallarini so‘rovlarni hodisa sifatida qabul qiling.
-- Faol operator sessiyasidan aloqasi bo'lmagan saytlar va kengaytmalarni bloklang.
-- Qisqa muddatli seanslardan foydalaning. Imtiyozli amallar uchun qayta autentifikatsiya talab qiling.
-- Shifrlash imzotchisiga tranzaksiya tafsilotlarini ko'rsating. Operator tasdiqlashdan oldin vakolat hisobialini, tarmoqni, ko'rsatmalarni, aktivlarni va to'lovlarni tekshira olishi kerak.
+- Faqat zarur kengaytmalari bor alohida operator profili yoki qurilmasidan foydalaning.
+- So‘rovni tasdiqlashdan oldin manba va sertifikatni tekshiring.
+- O‘xshash domenlar, kutilmagan yo‘naltirishlar va xom kalit materialini so‘rashlarni xavfsizlik hodisasi deb hisoblang.
+- Faol operator seansida ishga aloqasi bo‘lmagan saytlar va kengaytmalarni bloklang.
+- Qisqa muddatli seanslardan foydalaning. Imtiyozli amallar uchun qayta autentifikatsiyani talab qiling.
+- Imzolovchiga tranzaksiya tafsilotlarini ko‘rsating. Operator tasdiqlashdan oldin vakolatli hisob, tarmoq, ko‘rsatmalar, aktivlar va komissiyalarni tekshira olishi shart.
 
-Brauzer izolyatsiyasi ta'sirchanlikni kamaytiradi. Operatorlar hali ham tranzaksiyalarni ko'rib chiqishi va xavfsiz imzolashdan foydalanishi kerak.
+Brauzerni ajratish xavfni kamaytiradi. Operatorlar baribir tranzaksiyalarni ko‘rib chiqishi va xavfsiz imzolashdan foydalanishi shart.
 
-## Nazorat qilish va javob berish {#monitor-and-respond}
+## Monitoring va javob berish {#monitor-and-respond}
 
-Ushbu signallarni kuzating:
+Quyidagi signallarni kuzating:
 
-- tasdiqlovchi va tugun a’zoligi o‘zgarishlari
-- takroriy ruxsatnoma xatolari yoki g‘ayrioddiy imtiyozli ko‘rsatmalar
-- kutilmagan dasturiy ta'minot, sozlamalar yoki yo'nalish o'zgarishlari
-- imzolash, so‘rov va tranzaksiya xatoliklari normal bazaviy ko‘rsatkichdan tashqarida
-- resurs tugashi, kelishuvning to‘xtashi yoki kutilgan tarmoq tengdoshlarining yo‘qolishi
+- validatorlar va tugunlar tarkibidagi o‘zgarishlar
+- takroriy avtorizatsiya muvaffaqiyatsizliklari yoki odatdan tashqari imtiyozli ko‘rsatmalar
+- dasturiy ta’minot, konfiguratsiya yoki marshrutlardagi kutilmagan o‘zgarishlar
+- odatdagi darajadan tashqaridagi imzolash, so‘rov va tranzaksiya muvaffaqiyatsizliklari
+- resurslar tugashi, konsensusning to‘xtab qolishi yoki kutilgan tugunlarning yo‘qolishi
 - firibgarlik qoidalariga mos keladigan aktiv, ruxsat va hisob o‘zgarishlari
 
-Ta'sirlangan xostdan mustaqil kanalga ogohlantirishlarni yuboring. Tegishli jurnallarni, konfiguratsiya nuqtai nazaridagi ma'lumotlar ko'rinishlarini, blokcheyn jurnalidagi voqealarni va tranzaksiya kriptografik xeshlarini vaqt belgilari bilan saqlang. [Firibgarlikni nazorat qilish](./fraud-monitoring.md) va [Ijro va Mezonlar](../advanced/metrics.md) ga qarang.
+Ogohlantirishlarni ta’sirlangan xostga bog‘liq bo‘lmagan kanalga yuboring. Tegishli jurnallar, konfiguratsiya nusxalari, reyestr hodisalari va tranzaksiya xeshlarini vaqt belgilari bilan saqlang. [Firibgarlik monitoringi](./fraud-monitoring.md) va [Unumdorlik va metrikalar](../advanced/metrics.md) sahifalariga qarang.
 
-## Qayta tiklash rejasi {#recovery-plan}
+## Tiklash rejasi {#recovery-plan}
 
-Ishlab chiqarishni ishga tushirishdan oldin tiklash rejasini tayyorlang. Tiklash rejasi quyidagilarni aniqlashi kerak:
+Tiklash rejasini ishlab chiqarish muhitida ishga tushirishdan oldin tayyorlang. Tiklash rejasida quyidagilar belgilanishi shart:
 
-- kim voqeani e'lon qilishi va muvofiqlashtirishi mumkin
-- tasdiqlovchilar, infratuzilma operatorlari, ilova egalari va ta'sirlangan foydalanuvchilar bilan qanday bog'lanish
-- qaysi vakolat hisoblari ruxsatlarni bekor qilishi, kalitlarni almashtirishi yoki tugunlar a’zoligini o‘zgartira olishi
-- ishonchli binarlar, sozlamalar, blokcheyn genesis yozuvlari, zahiralar va kalit inventarlari saqlanadigan joy
-- tiklangandan keyin tarmoq va bog‘liq dasturlarni qanday tasdiqlash
+- hodisani kim e’lon qilishi va muvofiqlashtirishi mumkin
+- validatorlar, infratuzilma operatorlari, ilova egalari va ta’sirlangan foydalanuvchilar bilan qanday bog‘lanish mumkin
+- qaysi vakolatli hisoblar ruxsatlarni bekor qilishi, kalitlarni almashtirishi yoki tugunlar tarkibini o‘zgartirishi mumkin
+- ishonchli bajariladigan fayllar, konfiguratsiya, genezis yozuvlari, zaxira nusxalar va kalitlar ro‘yxati qayerda saqlanadi
+- tiklashdan keyin tarmoq va unga bog‘liq ilovalar qanday tekshiriladi
 
-Hodisalar yuz berganda:
+Hodisa yuz berganda:
 
-1. Ta'sirlangan xost, foydalanuvchi ma'lumotlari, yo'nalish yoki ruxsat asoschisini ajratib oling. Dalillarni saqlang.
-2. Jurnallar va blokcheyn ledgeri havolalarini saqlang. Har bir tiklash harakatini yozib qo'ying.
-3. Tasniflangan boshqaruv jarayoni orqali oshkor bo‘lgan credentiallar va ruxsatlarni bekor qiling yoki almashtiring.
-4. Dasturiy ta'minot va konfiguratsiyani tekshirilgan artefaktlardan tiklang.
-5. Tarmoq hamkorining aʼzolik, konsensus holati, ochiq marshrutlar, monitoring va ilova o‘qishlarini tasdiqlang. Ushbu tekshiruvlar o‘tganidan so‘nggina yozuvlarni davom ettiring.
-6. Asosiy sababni hujjatlang. Nazoratlarni, avtomatlashtirishni va mashqlarni yangilang.
+1. Ta’sirlangan xost, hisobga kirish ma’lumotlari, marshrut yoki vakolatli hisobni ajratib qo‘ying. Dalillarni saqlang.
+2. Jurnallar va reyestrga havolalarni saqlang. Har bir tiklash amalini qayd eting.
+3. Oshkor bo‘lgan hisobga kirish ma’lumotlari va ruxsatlarni tasdiqlangan boshqaruv jarayoni orqali bekor qiling yoki almashtiring.
+4. Dasturiy ta’minot va konfiguratsiyani tekshirilgan artefaktlardan tiklang.
+5. Tugunlar tarkibi, konsensus sog‘lomligi, ochiq marshrutlar, monitoring va ilova o‘qishlarini tasdiqlang. Yozish amallarini faqat bu tekshiruvlar muvaffaqiyatli o‘tgandan keyin davom ettiring.
+6. Asosiy sababni hujjatlashtiring. Nazorat choralari, avtomatlashtirish va mashqlarni yangilang.
 
 ::: warning
 
-Ortga qaytarib bo‘lmaydigan reyestr amalari uchun oldindan ko‘rib chiqilgan protseduralarga rioya qiling. Ta’sirlangan vakolat hisobi va aktivlar uchun mos keladigan tasdiqlarni talab qiling.
+Qaytarib bo‘lmaydigan reyestr amallari uchun oldindan ko‘rib chiqilgan tartiblarga amal qiling. Ta’sirlangan vakolatli hisob va aktivlarga mos tasdiqlarni talab qiling.
 
 :::

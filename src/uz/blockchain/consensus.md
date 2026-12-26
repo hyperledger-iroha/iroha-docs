@@ -1,97 +1,176 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 605105cb6d1fafb6ed4d8c7aa89c75a362506675e1da0f2f021cea005792dc27
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # Konsensus {#consensus}
 
 Tranzaksiyalar Sumeragi ularni blok sifatida taklif qilishidan oldin navbatga tushadi. Validatorlar taklifni mustaqil tekshiradi va bajaradi, so‘ng faqat o‘zlari qayta hosil qila oladigan holat o‘tishini imzolaydi. Talab etilgan validatorlar kvorumi natijaga rozi bo‘lgach va mos foydali yuk mavjud bo‘lgach, blok yakuniy ravishda yoziladi.
 
-Iroha 3 tarmoqlarining barchasi imzolangan RS16 ma’lumotlar mavjudligi manifestlari va bo‘laklaridan, shuningdek sertifikatlangan tanani tiklash mexanizmidan foydalanadi. Ma’lumotlar mavjudligi — ixtiyoriy telemetriya emas, konsensus talabidir.
+Barcha Iroha 3 tarmoqlari ma’lumotlar mavjudligi uchun imzolangan RS16 manifestlari va bo‘laklaridan, shuningdek, sertifikatlangan blok tanasini tiklashdan foydalanadi. Ma’lumotlar mavjudligi joylashtirishning ixtiyoriy imkoniyati emas, balki konsensus talabidir.
+
+Bu sahifada validatorlar blok bo‘yicha qanday kelishishi, yetakchi yoki foydali yuk bo‘lmaganda nima qilishi va buni ishlayotgan tarmoqda qanday kuzatish mumkinligi tushuntiriladi.
 
 ## Sumeragi {#sumeragi}
 
-Sumeragi — Iroha-ning Vizantiya xatolariga chidamli konsensus mexanizmi. U tranzaksiyalarni navbatdan oladi, tasdiqlovchi tugunlarni bir xil tartiblangan blok bo‘yicha kelishtiradi va yetarli tasdiqlovchi ayni natijani qayta hosil qilib, yakunlash sertifikatini imzolagandan keyingina blokni yakunlaydi.
+Sumeragi — Iroha dasturining Vizantiya nosozliklariga chidamli konsensus mexanizmi. U navbatdan tranzaksiyalarni oladi, validator tugunlarni bir xil tartiblangan blok bo‘yicha kelishuvga olib keladi va bu blokni yetarlicha validator bir xil natijani takrorlab, yakunlash sertifikatini imzolagandan keyingina yakunlaydi.
 
 ### Taklif va yakunlash jarayoni {#proposal-and-commit-path}
 
-Sumeragi reyestrni har safar bitta blok balandligiga oldinga siljitadi. Har bir balandlikda bitta tasdiqlovchi joriy ko‘rinish uchun taklifchi vazifasini bajaradi. Taklifchi mos tranzaksiyalarni navbatdan oladi, nomzod blokni tuzadi va taklifni faol tasdiqlovchilar tarkibiga e’lon qiladi.
+Sumeragi reyestrni har safar bitta blok balandligiga oldinga siljitadi. Har bir balandlikda bitta validator joriy ko‘rinish uchun taklifchi vazifasini bajaradi. Taklifchi mos tranzaksiyalarni navbatdan oladi, nomzod blokni tuzadi va taklifni faol validatorlar to‘plamiga e’lon qiladi.
 
-Sumeragi ruxsatli joylashtirishda ham, nominatsiyalangan ulush isboti (NPoS) asosidagi joylashtirishda ham bir xil konveyerdan foydalanadi:
+Takliflar ishga qarab paydo bo‘ladi. Yetakchi hech qachon bo‘sh blok taklif qilmaydi, shuning uchun bo‘sh turgan tarmoq blokka kiritiladigan tranzaksiya paydo bo‘lguncha o‘sha balandlikda qoladi.
 
-1. Tasdiqlovchi navbatdagi tranzaksiyalar blokini taklif qiladi.
-2. Tasdiqlovchilar tranzaksiyalarni bir xil global holatga nisbatan bajarib, taklifni tekshiradi.
-3. Tasdiqlovchilar joriy balandlik va ko‘rinish uchun ovozlar hamda kvorum sertifikatlarini almashadi.
-4. Yakunlash kvorumiga erishilgach, tugunlar blokni yakuniy yozadi va global holatini yangilaydi.
+Har bir raund, ya’ni bitta balandlikning bitta ko‘rinishi, qo‘mitani barcha validatorlar o‘zlari hisoblab chiqadigan tartibga soladi:
 
-Tasdiqlovchilar faqat mahalliy ravishda qayta hosil qila oladigan ma’lumotni imzolaydi. Ovoz berishdan oldin tasdiqlovchi taklif kutilgan zanjir, balandlik va ko‘rinishga tegishli ekanini; tranzaksiya imzolari va chegaralari yaroqliligini; yo‘lak bo‘yicha yo‘naltirish va ijrochi tekshiruvi deterministikligini tekshiradi. Mahalliy natija farq qilsa, tasdiqlovchi taklifga ovoz bermay, uni rad etadi.
+| Rol | Kim | Vazifasi |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------- |
+| Yetakchi | Tartibdagi birinchi validator | Blokni tuzadi va uni boshqa barcha a’zolarga yuboradi |
+| A guruh | Yetakchi bilan birga dastlabki `2f + 1` validator | Odatdagi holatda ovoz beradi |
+| Ovoz yig‘uvchi | A guruhning oxirgi validatori | Ovozlarni yig‘adi va har bir sertifikatni hammaga tarqatadi |
+| B guruh | Qolgan `f` validator | Blokni tekshiradi va saqlaydi, A guruh sekinlashsa, ovoz beradi |
 
-Ovozlar kichik, imzolangan konsensus xabarlaridir. Ular taklif qilingan blok, balandlik, ko‘rinish va tasdiqlovchi kimligini bog‘laydi. Birlashtirilgan imzolar tayyorlash va yakunlash kvorum sertifikatlarini hosil qiladi. Yakunlash sertifikati yetarli tasdiqlovchi ayni blok bo‘yicha bir xil natijaga erishganining ixcham dalilidir. Har bir tasdiqlovchi o‘z tayyorlash va yakunlash ovozlarini butun qo‘mitaga yuboradi; istalgan tasdiqlovchi kerakli tengdosh ovozlarini jamlab, hosil bo‘lgan sertifikatni tarqatishi mumkin.
+Yetakchi o‘rni har bir balandlikda, shuningdek har bir muvaffaqiyatsiz ko‘rinishdan keyin navbatdagi validatorga o‘tadi. Yaqinda yakunlangan bloklarda navbati o‘tkazib yuborilgan validator bir muddat, standart holatda 128 blok davomida, boshqalardan keyinga qo‘yiladi.
+
+<CommitteeBloom controls />
+
+Boshqalar qanday javob berishini ko‘rish uchun bitta validatorni oflayn qiling. Kamida `2f + 1` validator onlayn bo‘lsa, qo‘mita ishlashda davom etadi.
+
+Ruxsatli joylashtirishlarda ham, nomzodlar ko‘rsatiladigan steyk isboti (NPoS) joylashtirishlarida ham bir xil Sumeragi konveyeri ishlatiladi:
+
+1. Yetakchi taklifni imzolaydi va uni foydali yukning imzolangan bo‘laklari bilan birga boshqa barcha a’zolarga yuboradi.
+2. Har bir a’zo foydali yukni qayta tiklaydi, tekshiradi, doimiy saqlaydi va tranzaksiyalarni bir xil global holatga nisbatan bajaradi.
+3. A guruh a’zolari ovoz yig‘uvchiga Prepare ovozini yuboradi. Ovozda blok xeshi va bajarilish natijasi ko‘rsatiladi.
+4. Ovoz yig‘uvchi mos kelgan `2f + 1` ovozni Prepare sertifikatiga birlashtiradi va uni hammaga tarqatadi.
+5. Prepare sertifikatini olgan A guruh a’zolari ovoz yig‘uvchiga Commit ovozini yuboradi.
+6. Ovoz yig‘uvchi mos kelgan `2f + 1` ovozni Commit sertifikatiga birlashtiradi va uni hammaga tarqatadi. Blok yakuniy bo‘ladi.
+7. Har bir a’zo blokni o‘z bloklar omboriga yozadi, global holatini yangilaydi va keyingi balandlikni boshlaydi.
+
+Sertifikatlar o‘z vaqtida kelmasa, ko‘rinishdan voz kechishdan oldin ishga ko‘proq validator qo‘shiladi. Avval B guruh ham ovoz yig‘uvchiga ovoz yuboradi. Bu yetarli bo‘lmasa, har bir a’zo o‘z ovozlarini butun qo‘mitaga tarqatadi va sertifikatni istalgan a’zo tuzishi mumkin bo‘ladi.
+
+Validatorlar faqat mahalliy ravishda qayta hosil qila oladigan ma’lumotlarni imzolaydi. Ovoz berishdan oldin validator quyidagilarni tekshiradi: taklif kutilgan zanjir, balandlik va ko‘rinishga tegishlimi; u shu ko‘rinishning yetakchisidan kelganmi; foydali yuk o‘zining imzolangan manifestiga mosmi; tranzaksiya imzolari va cheklovlari to‘g‘rimi. Taklifda kutilgan natija ko‘rsatilmaydi. Har bir validator natijani o‘zi hisoblaydi va uni o‘z ovoziga yozadi. Turli natijalar uchun berilgan ovozlar hech qachon bitta sertifikatga jamlanmaydi, shuning uchun boshqa narsani hisoblagan validator yakuniy natijani o‘zgartira olmaydi.
+
+Ovozlar — imzolangan kichik konsensus xabarlari. Ularda tarmoq nusxasi, epoxa, balandlik, ko‘rinish, blok xeshi, bajarilish natijasi va validator ko‘rsatiladi. Tekshirilgan imzolar Prepare va Commit kvorum sertifikatlarini hosil qiladi. Commit sertifikati yetarli sondagi validatorlar bir xil blok uchun bir xil natijani kuzatganining doimiy isbotidir.
+
+Qo‘mitaning barcha a’zolari bir xil algoritm bilan imzolaydi. Iroha konsensus kalitlari uchun ikkita algoritmni qo‘llab-quvvatlaydi va tanlov genezisda belgilanadi:
+
+| Algoritm | `kagami` dagi nomi | Sertifikat |
+| ---------------------- | ------------- | -------------------------------------------------------------- |
+| BLS-normal (BLS12-381) | `bls_normal` | Imzolar bitta 96 baytli qiymatga birlashtiriladi |
+| ML-DSA-65 | `ml-dsa` | Postkvant algoritm; har bir imzolovchi uchun bittadan 3,309 baytli imzoni o‘z ichiga oladi |
+
+Ikkalasi ham egalik isbotini talab qiladi: bu operatorda maxfiy kalit borligini isbotlaydigan imzo. Ikki algoritm aralashgan qo‘mita rad etiladi. BLS-normal bilan boshlangan NPoS tarmog‘i boshqaruv nazoratidagi `validator_voting_upgrade_v1` parametri orqali epoxa chegarasida ML-DSA-65 ga o‘tishi mumkin. Bu o‘tishni orqaga qaytarib bo‘lmaydi.
 
 ### Kvorum va kuzatuvchilar {#quorum-and-observers}
 
-Birinchi reliz protokoli 4 tadan 31 tagacha validatorli, aynan `3f + 1` o‘lchamdagi ovoz beruvchi qo‘mitalarnigina qabul qiladi. Demak, yaroqli o‘lchamlar 4, 7, 10 va shu tartibda 31 gacha davom etadi. `n = 3f + 1` bo‘lganda Vizantiya xatolari chegarasi `f`, qo‘mita kvorumi esa `2f + 1` bo‘ladi. Genezis yaratish va ishga tushirish tekshiruvi boshqa qo‘mita tuzilishini rad etadi.
+Birinchi reliz protokoli faqat 4 tadan 31 tagacha validatordan iborat, aniq `3f + 1` o‘lchamli ovoz beruvchi qo‘mitani qabul qiladi. Shunga ko‘ra to‘g‘ri o‘lchamlar 4, 7, 10 va hokazo, 31 gacha. `n = 3f + 1` uchun Vizantiya nosozliklarining ruxsat etilgan soni `f`, Commit kvorumi esa `2f + 1`. Har bir validatorning steykidan qat’i nazar bitta teng ovozi bor. Genezis yaratish va ishga tushirishdagi tekshiruv qo‘mitaning boshqa har qanday tuzilishini rad etadi.
 
-Kuzatuvchi tugunlar yakunlangan bloklarni sinxronlashtirishi mumkin, ammo taklif bermaydi, ovoz bermaydi va yakunlash kvorumiga kiritilmaydi. Ishlab chiqarish muhitida mahalliy so‘rovlar, indekslash, kuzatuv yoki mintaqaviy blok nusxalari kerak bo‘lsa, kuzatuvchilardan foydalaning.
+Kuzatuvchi tugunlar yakunlangan bloklarni sinxronlashi mumkin, lekin ular taklif qilmaydi, ovoz bermaydi va Commit kvorumida hisobga olinmaydi. Ovoz beruvchi validatorlar sonini oshirmasdan mahalliy so‘rov quvvati, indekslash, monitoring yoki bloklarning mintaqaviy nusxasi kerak bo‘lganda kuzatuvchilardan foydalaning. Tugun konfiguratsiyasida `sumeragi.role = "observer"` ni belgilang. Validator standart holatda ko‘pi bilan 64 kuzatuvchi bilan ulanishni saqlaydi; cheklovni oshirish uchun `sumeragi.max_observers` ni o‘zgartiring.
 
-### Oʻzgarishlar va tiklanish koʻrinishi {#view-changes-and-recovery}
+### Ko‘rinishni almashtirish va tiklash {#view-changes-and-recovery}
 
-Ko‘rinish — Sumeragi-ning muayyan taklifchi va vaqt jadvali bilan bir balandlikni yakunlashga urinishi. Taklif, foydali yuk, ovozlar yoki olg‘a siljish kechiksa, ritm boshqaruvchisi balandlikni keyingi ko‘rinishga o‘tkazishi mumkin. Ko‘rinish almashishi yakunlangan blokni qayta yozmaydi; u validatorlarning hali yakunlanmagan balandlikni tugatish usulini o‘zgartiradi va tugunlar zid bloklarni yakunlamasligi uchun eng yuqori ma’lum kvorum yoki tayyorlash dalilini olib o‘tadi.
+Ko‘rinish — Sumeragi bitta balandlikni muayyan taklif etuvchi va vaqt rejasi bilan yakunlashga qilgan urinishi. Taklif, foydali yuk, ovoz yoki yakunlash jarayoni to‘xtab qolsa, sur’at boshqaruvchisi balandlikni keyingi ko‘rinishga o‘tkazishi mumkin. Ko‘rinishni almashtirish yakunlangan blokni qayta yozmaydi. U validatorlar yakunlanmagan balandlikni qanday tugatishga urinishini o‘zgartiradi va ma’lum bo‘lgan eng yuqori kvorum yoki yakunlash dalilini keyingi ko‘rinishga olib o‘tadi, shunda tugunlar bir-biriga zid bloklarni yakunlamaydi.
 
-Foydali yukni tiklash yakuniylik qaroridan alohida. Tugun butun blok foydali yukini olishdan oldin kvorum yoki yakunlash sertifikatini olishi mumkin. Bunday holatda u imzolangan RS16 foydali yuk bo‘laklarini yoki sertifikatlangan butun tanani so‘raydi, tiklangan baytlarni e’lon qilingan xeshlarga nisbatan tekshiradi va shundan keyingina blokni global holat hamda Kura-ga qo‘llaydi.
+Validatorlar almashtirishni imzolangan Timeout ovozlari bilan amalga oshiradi. Har bir ovoz validator ko‘rgan eng yuqori Prepare sertifikatini o‘zida olib yuradi. Bunday ovozlarning `2f + 1` tasi Timeout sertifikatini hosil qiladi, u esa keyingi yetakchi bilan keyingi ko‘rinishni boshlaydi. Timeout sertifikatida Prepare sertifikati bo‘lsa, yangi yetakchi aynan o‘sha blokni qayta taklif qilishi shart. Aks holda u yangi blok taklif qilishi mumkin.
+
+Birinchi ko‘rinish taym-auti to‘rt validator uchun 2 soniya, kattaroq qo‘mitalar uchun 3 soniya. U har bir muvaffaqiyatsiz ko‘rinishdan keyin yarmiga oshadi va 30 soniyagacha boradi. Bu qiymatlarni o‘zgartirish uchun `sumeragi.view_timeout_base_ms` va `sumeragi.view_timeout_max_ms` ni belgilang.
+
+Foydali yukni tiklash yakuniylik qaroridan alohida. Tugun blokning to‘liq foydali yukini olishdan oldin kvorum yoki yakunlash sertifikatini olishi mumkin. Bunday holda tugun imzolangan RS16 foydali yuk bo‘laklarini yoki sertifikatlangan blok tanasini so‘raydi, tiklangan baytlarni e’lon qilingan xeshlarga nisbatan tekshiradi va shundan keyingina blokni global holatga va Kura omboriga qo‘llaydi.
+
+Har bir validator nimalarni imzolagani haqida kichik xavfsizlik yozuvini ham yuritadi, shunda qayta ishga tushish uni hech qachon bir-biriga zid ikki ovozni imzolashga majbur qilmaydi. Yozuv bloklar ombori yonida, `<store directory>-sumeragi-records` da saqlanadi.
+
+::: warning Xavfsizlik yozuvlarini hech qachon zaxira nusxadan tiklamang
+
+Xavfsizlik yozuvlarini zaxira nusxalarga kiritmang va ularni hech qachon boshqa xostga ko‘chirmang. Agar ular bor disk obrazini tiklasangiz, tugunni bir marta `iroha3d --sumeragi-storage-restored` bilan ishga tushiring.
+
+:::
 
 ### Konsensus rejimlari {#consensus-modes}
 
-Tanlangan rejim validatorlar to‘plami qanday tuzilishi va ishlashini belgilaydi. U imzolangan genezisda [`consensus_mode`](/uz/reference/genesis.md) orqali e’lon qilinadi va har bir balandlik kontekstiga qat’iy biriktiriladi. Mahalliy `[sumeragi]` sozlamasi faqat tugun rolini hamda blok, navbat, bajarish muhiti, saqlash va kalit siyosatining chekli chegaralarini tanlaydi; u rejim yoki blok sur’atini almashtira olmaydi. Validatorlarda ayni imzolangan genezis, topologiya, ishonchli tugun ma’lumoti va amaldagi Sumeragi parametrlari bo‘lishi shart.
+Tanlangan rejim validatorlar to‘plami qanday tuzilishi va ishlashini belgilaydi. U imzolangan genezisda [`consensus_mode`](/uz/reference/genesis.md) orqali e’lon qilinadi va har bir balandlik kontekstida o‘zgarmas holda mahkamlanadi. Mahalliy `[sumeragi]` konfiguratsiyasi faqat tugun rolini hamda blok, navbat, bajarish muhiti, saqlash va kalit siyosatining qat’iy cheklovlarini tanlaydi; u rejimni yoki bloklar oralig‘ini o‘zgartira olmaydi. Validatorlarga bir xil imzolangan genezis, topologiya, ishonchli tugunlar ma’lumotlari va amaldagi Sumeragi parametrlari kerak.
 
-| Rejim | Eng mos muhit | Tasdiqlovchilar tarkibi | Ishlatishdagi asosiy talab |
-| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Ruxsatli | Xususiy, konsorsium va operator boshqaradigan tarmoqlar | Tasdiqlovchilar joylashtirishda kelishilgan ishonchli tugunlar topologiyasidan olinadi | Barcha tasdiqlovchilarda bir xil imzolangan genezis, ishonchli tugunlar, tugun kalitlari va Sumeragi parametrlarini saqlang. |
-| NPoS | Tasdiqlash nominatsiya va ulush siyosatiga amal qiladigan ommaviy yoki Nexus yo‘nalishidagi tarmoqlar | Tasdiqlovchilar NPoS profili bo‘yicha, odatda davrlar kesimida tanlanadi; ular uchun BLS kalitlari va egalik isbotlari (PoPs) talab etiladi | Ulush oniy tasvirlari, imzolangan davr va saylov kirishlari, tasdiqlovchilarning egalik isbotlari hamda o‘zgarmas blok sur’atini tarmoq bo‘ylab muvofiq saqlang. |
+| Rejim | Qayerga mos | Validatorlar to‘plami | Ekspluatatsiyada e’tibor beriladigan jihat |
+| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Ruxsatli | Yopiq, konsorsium va operator boshqaradigan tarmoqlar | Imzolangan genezisda sanab o‘tilgan validatorlar. Ular o‘zgarmaydi | Barcha validatorlarda imzolangan genezis, ishonchli tugunlar, tugun kalitlari va Sumeragi parametrlari bir xil bo‘lishini ta’minlang |
+| NPoS | Validatsiya nominatsiya va steyk siyosatiga bo‘ysunadigan ommaviy yoki Nexus yo‘nalishidagi tarmoqlar | Genezisda birinchi validatorlar sanab o‘tiladi. Keyingi epoxalarda ular o‘z steyki yetarli bo‘lgan ro‘yxatdan o‘tgan nomzodlar orasidan saylanadi | Steyk holati nusxalari, imzolangan epoxa va saylov kirish ma’lumotlari, validatorlarning PoPs isbotlari va o‘zgarmas bloklar oralig‘i butun tarmoqda bir xil bo‘lishini ta’minlang |
 
-::: tip Ruxsat etilgan rejim
+::: tip Ruxsatli rejim
 
-Validatorlar ro‘yxati aniq operatsion tanlov bo‘lsa, ruxsatli rejimdan foydalaning. A’zolik faqat boshqaruv yoki administratorning ongli amali bilan o‘zgartirilgani sababli, bu o‘zi joylashtiriladigan Iroha tarmoqlari uchun odatiy boshlang‘ich nuqtadir. Muhim qoida: har bir validatorda genezis, ishonchli tugunlar, BLS egalik isbotlari va Sumeragi parametrlari aynan bir xil bo‘lishi shart. Topologiyasi yoki imzolangan genezisi farq qiladigan hatto bitta tugun ham tarmoqning bloklarni yakunlashiga to‘sqinlik qilishi mumkin.
+Validatorlar ro‘yxati ongli operatsion tanlov bo‘lganda ruxsatli rejimdan foydalaning. Mustaqil joylashtiriladigan Iroha tarmoqlari uchun odatda shu rejimdan boshlanadi. Validatorlar imzolangan genezisning bir qismidir, shuning uchun boshqa validatorlardan foydalanish yangi tarmoq yaratishni anglatadi. Yana bir tugunni ro‘yxatdan o‘tkazish unga hech qachon ovoz huquqini bermaydi. Har bir validator bir xil imzolangan genezis va Sumeragi parametrlari bilan ishlashi shart. Genezisi boshqa bo‘lgan validator boshqa tarmoqda bo‘ladi va uning ovozlari hisobga olinmaydi.
+
+:::
+
+::: tip NPoS rejimi
+
+Joylashtirish profili validatorlarning ishtiroki nominatsiya va steyk holati bilan belgilanishini nazarda tutsa, NPoS rejimidan foydalaning. Ommaviy SORA Nexus tarmoqlari NPoS dan foydalanadi va ular uchun yaratilgan profillarda ishga tushirish paytida kerak bo‘ladigan validator identifikatorlari, egalik isbotlari (Proofs-of-Possession), epoxa sozlamalari va Sumeragi NPoS parametrlari bo‘ladi. Epoxa o‘zgarishlari faol validatorlar to‘plamini belgilangan balandliklarda almashtirishi mumkin, shuning uchun operatorlar konsensus sog‘ligini ham, keyingi a’zolar ro‘yxatini belgilaydigan steyk yoki nominatsiya holatini ham kuzatib borishi kerak.
 
 :::
 
-::: tip NPOS rejimi
+### Epoxalar va saylovlar {#epochs-and-elections}
 
-Joylashtirish profili tasdiqlovchilar ishtiroki nominatsiya va ulush holati bilan boshqarilishini nazarda tutsa, NPoS rejimidan foydalaning. Ommaviy SORA Nexus joylashtirishlari NPoS dan foydalanadi; ularning yaratilgan profillari ishga tushirish uchun zarur bo‘lgan BLS asosidagi tasdiqlovchi identifikatorlari, egalik isbotlari, davr sozlamalari va Sumeragi NPoS parametrlarini o‘z ichiga oladi. Davr almashishi belgilangan blok balandliklarida faol tasdiqlovchilar tarkibini almashtirishi mumkin, shu sababli operatorlar konsensus holatini ham, keyingi tarkibni shakllantiradigan ulush yoki nominatsiya holatini ham kuzatishi kerak.
+Epoxa — NPoS qo‘mitasi o‘zgarmay turadigan ma’lum sondagi bloklar, standart holatda 3,600 ta. `E` epoxasining oxirgi blokida tarmoq `E + 2` epoxasi uchun qo‘mitani saylaydi, shunda saylangan validatorlarga tayyorlanish uchun bitta to‘liq epoxa qoladi. Kim saylanishi mumkinligini steyk hal qiladi. U validatorga ko‘proq ovoz bermaydi.
 
-:::
+Qo‘mitaning har bir o‘zgarishini joriy validatorlar sertifikatlaydi. Chegaraga yetganda saylangan validatorlarning hammasi tayyor bo‘lmasa, o‘zgarish bekor qilinadi va joriy qo‘mita ishda davom etadi. Tarmoq to‘xtamaydi.
+
+Bir-biriga zid ikki xabarni imzolagan validator o‘ziga qarshi dalil yaratadi. Yetakchilar bunday dalillarni bloklarga, har biriga ko‘pi bilan sakkiztadan xabar qilib, kiritadi va ularni `iroha ops sumeragi evidence list` ko‘rsatadi. NPoS rejimida reyestr ma’lum kechikishdan keyin steyk bo‘yicha jarima qo‘llaydi.
+
+[Validatorlar va steyking](/uz/blockchain/staking.md) sahifasida saylovlar, mukofotlar, jarimalar va zanjirdagi sozlamalar tushuntiriladi. Epoxalar oralig‘ida validatorlarni almashtirish hali ishlab chiqarish tarmoqlari uchun tasdiqlanmagan.
 
 ## Ko‘p yo‘lakli konsensus {#multilane-consensus}
 
-Iroha-ning ko‘p yo‘lakli konsensusi Nexus yo‘lagi va ma’lumotlar makoni sozlamalari orqali ishlaydi; u har bir yo‘lak uchun alohida konsensus nusxasini ishga tushirmaydi. Sumeragi hanuz yagona tartiblangan blok oqimini yakunlaydi, yo‘laklar esa shu oqim ichida tranzaksiyalar qanday yo‘naltirilishi, rejalashtirilishi, hisobga olinishi va saqlanishini tavsiflaydi.
+Har bir tarmoqda `0` yo‘lagi bor, uning tartibini global zanjirning o‘zi belgilaydi. Boshqaruv nazoratidagi zanjir parametri `sumeragi_lane_policy` ularni belgilagan bo‘lsa, zanjir qo‘shimcha yo‘laklarni ham yuritishi mumkin. Har bir qo‘shimcha yo‘lak o‘z qo‘mitasi, balandliklari va sertifikatlariga ega alohida Sumeragi nusxasidir.
 
-Bajarish muhiti sozlamasi yo‘lak holatining uchta qismini o‘z ichiga oladi:
+Yo‘lak tranzaksiya paketlarini sertifikatlaydi. U hech qachon global holatni o‘zgartirmaydi. Global zanjir o‘z blokida navbatdagi sertifikatlangan yo‘lak bloklarini ko‘rsatadi, so‘ngra global zanjirning har bir validatori ularning tranzaksiyalarini bir xil tartibda birin-ketin bajaradi. Yo‘lak tranzaksiyasini yakuniy qiladigan narsa — global Commit sertifikati.
 
-- `nexus.lane_catalog`: har biriga raqamli `LaneId`, taxallus, ma’lumotlar makoni, ko‘rinuvchanlik, saqlash profili, isbot sxemasi va metama’lumot berilgan sozlangan yo‘laklar.
-- `nexus.dataspace_catalog`: har biriga raqamli `DataSpaceId` va uzatish qo‘mitasi hajmini aniqlashda ishlatiladigan xatoga chidamlilik qiymati berilgan sozlangan ma’lumotlar makonlari.
-- `nexus.routing_policy`: standart yo‘lak/ma’lumotlar makoni jufti va hisoblar yoki ko‘rsatma yo‘llariga moslasha oladigan tartibli yo‘naltirish qoidalari.
+Shunday qilib, yo‘laklar tranzaksiyalarni qabul qilish, tarqatish va sertifikatlash quvvatini oshiradi. Ular bajarish quvvatini oshirmaydi: hammasini baribir global zanjir bajaradi.
 
-Tranzaksiya navbatga kirayotganda yo‘naltiruvchi unga bitta `RoutingDecision { lane_id, dataspace_id }` qiymatini tayinlaydi. Bir yo‘lakli rejimda bu har doim `0`-yo‘lak va universal ma’lumotlar makonidir. Nexus rejimida sozlangan yo‘naltiruvchi ma’lumotlar makoni bo‘yicha aniq qoidalar, hisob-kitob yo‘lagi, hisob qoidalari, ochiq yo‘lak qoidalari va nihoyat standart yo‘lakni qo‘llaydi. Aniqlangan yo‘lak va ma’lumotlar makoni o‘z kataloglarida mavjud, yo‘lak esa shu ma’lumotlar makoniga bog‘langan bo‘lishi shart; aks holda tranzaksiya navbatga kirishidan oldin rad etiladi.
+[Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida tranzaksiyalar yo‘lakka qanday yetib borishi, global zanjir yo‘lak bloklarini qanday birlashtirishi, yo‘laklar qachon ochilib-yopilishi hamda o‘z zanjiriga ega ma’lumotlar makonlari bajarishni qanday miqyoslashi tushuntiriladi.
 
-Bu yo‘naltirish qarori tranzaksiya xeshi bilan saqlanadi, shuning uchun keyingi bosqichlarda uni qayta aniqlash shart emas. Keyin blok taklifini tuzish yo‘lak metama’lumotidan ikki usulda foydalanadi:
+## Ma’lumotlar mavjudligi va foydali yukni tiklash {#data-availability-and-payload-recovery}
 
-- Tranzaksiyalar yo‘laklar bo‘yicha navbatma-navbat olinadi, shuning uchun bir yo‘lak tranzaksiyalari oldinroq navbatga tushgani sababli blokni egallab olmaydi.
-- Har bir yo‘lak uchun tranzaksiyani bajarish birligi (TEU) chegaralari qo‘llanadi. Yo‘lakning sozlangan sig‘imidan oshiradigan tranzaksiyalar kechiktirilib qayta navbatga qo‘yiladi; faqat yo‘lakdagi birinchi me’yordan og‘ir tranzaksiya cheksiz tiqilib qolishning oldini olish uchun qabul qilinishi mumkin.
+Validator ovoz berishdan oldin blokning foydali yukiga ega bo‘lishi shart. Yetakchi foydali yukni qatorlarga bo‘ladi va Reed-Solomon turidagi yo‘qotishlarni tiklovchi RS16 kodi bilan juftlik qatorlarini qo‘shadi: foydali yukni qayta tiklash uchun qatorlarning yetarlicha katta istalgan qismi kifoya.
 
-Nomzod blokni tayyorlashda Sumeragi taklif qilingan foydali yukni yo‘lak va ma’lumotlar makoni bo‘yicha jamlaydi hamda yo‘lakka xos ma’lumotlar mavjudligi identifikatorlarini hosil qiladi. Qayd etiladigan jami qiymatlar tranzaksiyalar soni, bo‘laklar, foydali yuk baytlari va TEU ni o‘z ichiga oladi. Blok yakunlangach, bu qiymatlar autentifikatsiyalangan Sumeragi diagnostikasida ko‘rsatiladigan yo‘lak va ma’lumotlar makoni majburiyati oniy tasvirlariga aylanadi. Blokda yo‘lak hisob-kitobi tasdiqnomalari bo‘lsa, blokni qayta ishlash blok sarlavhasi, yakunlash sertifikati, ma’lumotlar mavjudligi majburiyati xeshi, hisob-kitob isboti va yo‘lak foydali yuki hajmini bog‘laydigan yo‘lak hisob-kitobi majburiyatlari hamda uzatish qadoqlarini ham yaratadi.
+Tavsiya etilgan joylashuvda 256 KiB hajmli qatorlar to‘rtta ma’lumot qatori va ikkita juftlik qatoridan iborat guruhlarga ajratiladi. Guruhning istalgan to‘rt qatori uni qayta tiklaydi, shuning uchun ikkitasini yo‘qotish hech qanday zarar keltirmaydi. Foydali yuk hajmi 16 MiB gacha bo‘lishi mumkin.
 
-## Ma’lumotlarning mavjudligi va foydali yukni tiklash {#data-availability-and-payload-recovery}
+<ShardRecovery />
 
-Sumeragi v2 global foydali yuk mavjudligini imzolangan RS16 `PayloadManifest` va `PayloadChunk` xabarlari orqali ta’minlaydi. Yetakchi imzolangan manifestni butun qo‘mitaga yuboradi va dastlab deterministik bo‘laklarni A guruhiga tarqatadi. Tasdiqlovchi kanonik tanani qayta tiklab, manifest va bo‘lak xeshlarini tekshirib, tanani barqaror saqlab hamda deterministik blok tekshiruvini tugatgandan keyingina tayyorlash ovozini berishi mumkin. Tezkor yo‘l uzilsa, tiklash bo‘laklarni B guruhiga ham yetkazadi. Tugun tanani olishidan oldin yakuniylikni bilib qolgan holatda, sertifikatlangan tanani tiklash va bloklarni sinxronlash tengdoshlar orqali tiklash yo‘lini ta’minlaydi.
+Yetakchi `PayloadManifest` va har bir `PayloadChunk` ni imzolaydi va ularni boshqa barcha a’zolarga yuboradi: avval ma’lumot qatorlari, so‘ng juftlik qatorlari. Validator faqat kanonik tanani qayta tiklagandan, manifest va bo‘lak xeshlarini tekshirgandan, tanani doimiy saqlagandan va deterministik tekshiruvni tugatgandan keyin Prepare ovozini berishi mumkin. Qatorlari hali yetishmayotgan a’zo ularni boshqa a’zolardan so‘raydi.
 
-Ko‘p yo‘lakli bajarish har bir yo‘lak subyekti uchun deterministik foydali yuk egaligi xeshi va yo‘lakka mahalliy RBC nusxasi xeshini ham hosil qiladi. Bu identifikatorlar yo‘lak takliflari va sertifikatlarini umumiy foydali yuk kontekstiga bog‘laydi; ular alohida global konsensus seansi emas. Blok faqat tugunda yaroqli yakunlash sertifikati va unga mos foydali yuk mahalliy mavjud bo‘lgandagina yakunlanadi.
+Sertifikat kvorum rozi bo‘lganini isbotlaydi. U foydali yukni o‘zida olib yurmaydi. Blok yakuniyligini uning tanasini olishdan oldin bilgan tugun, masalan oflayn bo‘lgan tugun, sertifikatlar va imzolangan qatorlarni olib keladi, ularni tekshiradi va bloklarni balandlik tartibida qo‘llaydi.
 
-Alohida RBC so‘nggi nuqtasi o‘rniga autentifikatsiyalangan operator interfeyslaridan foydalaning:
+## Konsensusni kuzatish {#monitor-consensus}
 
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi status` vakolatli balandlik, ko‘rinish, bosqich, sertifikatlar va ishlash holatini ko‘rsatadi.
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi diagnostics` vakolatli bo‘lmagan navbat, konveyer, NPoS, yo‘lak va ma’lumotlar makoni diagnostikasini, jumladan yo‘lak foydali yuki egaligini ko‘rsatadi.
-- `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total` va `sumeragi_da_gate_satisfied_total` kabi Prometheus signallari yo‘qolgan blok tanasini tiklash, ma’lumotlar mavjudligi darvozalari va xabarlarni qayta ishlashni ajratib ko‘rsatadi; [Unumdorlik va ko‘rsatkichlar](/uz/guide/advanced/metrics.md) bo‘limiga qarang.
+Bitta tugundan konsensusni qanday ko‘rayotganini so‘rang. Bu buyruqlar operator marshrutlarini o‘qiydi, shuning uchun ularga tugun qabul qiladigan operator kaliti kerak:
 
-Kura saqlash tuzilishi uchun hosil qilingan yo‘lak sozlamasidan foydalanadi. Har bir yo‘lak `blocks/lane_000_core` va `merge_ledger/lane_000_core_merge.log` kabi deterministik saqlash nomlarini oladi; yo‘lak hayot davri o‘zgarishlari global blok tartibini o‘zgartirmasdan bu segmentlarni yaratishi, muomaladan chiqarishi yoki qayta nomlashi mumkin.
+| Buyruq | Nimani ko‘rsatadi |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `iroha ops sumeragi status` | Balandlik, ko‘rinish, bosqich, yetakchi, ovoz yig‘uvchi, yakunlangan va qo‘llangan balandliklar hamda tugun nega imzolamayotgani |
+| `iroha ops sumeragi lanes` | Har bir qo‘shimcha yo‘lakning zanjirdagi yozuvi va yo‘lakning o‘z nusxasi holati |
+| `iroha ops sumeragi diagnostics` | Nosozliklarni bartaraf etish uchun navbat, konveyer va NPoS tafsilotlari; bu qiymatlar yakuniylik isboti emas |
+| `iroha ops sumeragi params` | Zanjirdagi Sumeragi parametrlari; tugun `developer` yoki `full` telemetriya profilidan foydalanishi kerak |
+| `iroha ops sumeragi evidence list` | Bir-biriga zid imzolar haqida qayd etilgan xabarlar |
+
+```bash
+iroha --config ./client.toml \
+  --operator-private-key-file /absolute/path/operator.key \
+  --output-format text ops sumeragi status
+```
+
+Holatdagi `halted` tugun xavfsizlikni himoya qilish uchun to‘xtaganini bildiradi: masalan, uning xavfsizlik yozuvi shikastlangan yoki u sertifikatlangan natijadan farq qiladigan natijani hisoblagan. To‘xtagan tugun operator aralashuvini talab qiladi.
+
+Prometheus shu holatni vaqt bo‘yicha ko‘rsatadi. Navbatdan tashqari har bir qatorda `lane` yorlig‘i bor: global zanjir uchun `global` yoki yo‘lak raqami.
+
+| Metrika | Nimani ko‘rsatadi |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `sumeragi_committed_height`, `sumeragi_applied_height` | Oldinga siljish va qo‘llash yakuniylikdan qancha orqada qolayotgani |
+| `sumeragi_round_view`, `sumeragi_view_changes_total` | Ishdan chiqayotgan yetakchilar yoki aloqa kanallari |
+| `sumeragi_round_stage` | B guruh yoki butun qo‘mita yordam berishi kerak bo‘lgan raundlar |
+| `sumeragi_commit_latency_ms`, `sumeragi_apply_latency_ms` | Yakuniylikkacha bo‘lgan vaqt va holatni yangilash vaqti |
+| `sumeragi_fetch_requests_total` | Yetishmayotgan bloklar (`kind="sync"`) yoki tanalar (`kind="body"`) uchun so‘rovlar |
+| `sumeragi_tx_queue_depth`, `sumeragi_tx_queue_saturated` | Bloklar bo‘shatishga ulgurmaydigan tezlikda to‘layotgan navbat |
+| `sumeragi_halted` | To‘xtagan tugun, `reason` bilan |
+
+Metrikalarni qanday yig‘ish va o‘qish haqida [Unumdorlik va metrikalar](/uz/guide/advanced/metrics.md) sahifasiga qarang.

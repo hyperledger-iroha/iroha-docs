@@ -1,89 +1,130 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/queries.md
-translation_source_hash: 234c831c97bb93996e6cf51505921ff509e233408cf2faf6a9b23641e5642040
+translation_source_hash: 167157481c6e0b13b435a8e50a0c31e88f1980f3f9631de43f79325d2bcce9a1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-
-<script setup>
-import WarningFatQuery from './WarningFatQuery.vue'
-</script>
 
 # クエリ {#queries}
 
-イベントの購読者とフィルターは、ブロックチェーンの状態の変化を追跡できます。現在の状態を直接確認する必要がある場合は、クエリを使用してください。
+イベントの購読者とフィルターを使うと、ブロックチェーンの状態の変化を追跡できます。現在の状態を直接見る必要がある場合は、クエリを使ってください。
 
-クエリは小さな指示のようなオブジェクトです。現在のワールド状態のビューから詳細を受け取るために、1つを Iroha ネットワークピアに送信してください。
+クエリは、命令に似た小さなオブジェクトです。Iroha のピアにクエリを送ると、そのピアの現在のワールドステートのビューから詳細を受け取れます。
 
-ネットワークは他の情報を公開する可能性があります。問い合わせ可能なワールドステート情報だけが、すべての Iroha ネットワークで利用可能であることが保証されている種類です。
+読み取りには 2 つの方法があります：
 
-Iroha の各デプロイメントごとに、他の利用可能な情報が存在する場合があります。例えば、テレメトリデータの利用可能性はネットワーク管理者次第です。作業の追跡に処理能力を割くか、実際の作業に使うかは完全に彼らの判断に委ねられています。それに対して、いくつかの機能は常に必要です。例えば、口座残高にアクセスできることなどです。
+| 方法 | 用途 | 仕組み |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| コレクションルート | アプリケーション、ダッシュボード、スクリプトでの一覧表示 | `/v1/...` ルートでの JSON。フィルター、並べ替え、ページカーソルに対応 |
+| 署名付きの台帳クエリ | 特定の 1 つのオブジェクト、または Rust やスマートコントラクトでの型付きの結果 | `FindAccountById` などの型付きクエリ。アカウントが署名する |
 
-クエリの結果は、[並べ替えられた](#sorting)、[ページ分割された](#pagination)、[フィルタリングされた](#filters) のピア側すべてで一度に取得できます。ソートはメタデータキーに基づいて辞書順で行われます。フィルタリングを行うことができますさまざまな原則に基づき、ドメイン固有（個別の IP アドレスフィルタマスク）から、論理演算を用いて組み合わせた `begins_with` のような部分文字列の手法まで。
+どちらも、1 つのピアが最後に適用したブロックの時点の状態を読み取ります。クエリが台帳を変更することはなく、手数料もかかりません。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+ネットワークは、その他の情報を公開することもあります。すべての Iroha ネットワークで利用できることが保証されているのは、照会可能なワールドステートの情報だけです。
 
-Taira は、一般的なリソースに対して JSON の読み取り専用クエリヘルパーを公開します。これらを使用して SDK を接続する前に、ページネーションとレスポンス処理の練習を行ってください。
+Iroha のデプロイ環境によっては、その他の情報も利用できる場合があります。たとえば、テレメトリデータを利用できるかどうかは、ネットワーク管理者次第です。処理能力を、実際の処理ではなく処理の追跡に割り当てるかどうかは、すべて管理者が決めます。一方、自分のアカウントの残高を確認する機能のように、常に必要な機能もあります。
+
+クエリの結果は、ピア側で一度に[並べ替え](#sorting)、[ページネーション](#pagination)、[フィルタリング](#filters)できます。
+
+クエリが返す内容は、署名するアカウントによって異なります。登録済みのアカウントは、どれも自身のデータを読み取れます。台帳全体を一覧表示するクエリもあり、それらには `CanReadAllLedgerData` 権限が必要です。各クエリのアクセスルールは、[クエリリファレンス](/ja/reference/queries.md)に記載されています。
+
+## Taira で試す {#try-it-on-taira}
+
+Taira は、一般的なリソース向けに、JSON を使う読み取り専用のクエリヘルパーを公開しています。SDK を組み込む前に、ページネーションとレスポンス処理を練習するために使ってください：
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
 
 curl -fsS "$TAIRA_ROOT/v1/accounts?limit=3" \
-  | jq '{total, ids: [.items[].id]}'
+  | jq '{ids: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/domains?limit=3" \
-  | jq '{total, domains: [.items[].id]}'
+  | jq '{domains: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=3" \
-  | jq '{total, assets: [.items[] | {id, name, total_quantity}]}'
+  | jq '{assets: [.items[] | {id, name, total_quantity}], next_cursor}'
 ```
 
-アプリの診断のために、これらのスモークチェックは署名済みトランザクションのテストとは分けて行ってください。読み取り専用のクエリの失敗は、通常、暗号署名設定よりも前に、API エンドポイントの可用性、ネットワーク到達性、またはルートの互換性を示しています。
+アプリの診断では、これらのスモークチェックを、署名済みトランザクションのテストとは分けてください。読み取り専用クエリの失敗は、通常、署名者の設定よりも先に、エンドポイントの可用性、ネットワークの到達可能性、ルートの互換性に原因があることを示します。
 
 ## クエリを作成する {#create-a-query}
 
-SDK または CLI から型付きクエリビルダーを使用してください。例えば、現在のデータモデルはアカウントを一覧表示するために `FindAccounts` を公開しています:
+一覧を読み取るには、`ListQuery` で条件を記述し、コレクションを指定します。この例では、クライアントのアカウントが所有する資産定義を読み取ります：
 
 ```rust
-let query = FindAccounts;
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
+
+let client = Client::new(config)?;
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
+}
 ```
 
-こちらは Alice の資産を見つけるクエリの例です：
+1 つのオブジェクトを読み取る場合や、型付きの Rust の値を取得する場合は、台帳クエリを送信します。**単一**クエリは 1 つの値を返し、**反復可能**クエリは多数の値を返します：
 
 ```rust
-let alice_id = load_canonical_account_id_from_client_config()?;
-let query = FindAssetsByAccountId::new(alice_id);
+let parameters = client.client().query_single(FindParameters)?;
+
+for domain in client.client().query(FindDomains).execute()? {
+    println!("{}", domain?.id());
+}
 ```
+
+他の SDK にも、同じコレクションの読み取り機能があります。[言語別ガイド](/ja/guide/tutorials/index.md)を参照してください。コマンドラインでは、`iroha ledger asset list` のように、`list` と `get` のサブコマンドを使います。
 
 ## ページネーション {#pagination}
 
-単一のクエリや小さな反復可能なクエリの場合、`client.request` を使用してクエリを送信し、一度に結果を得ることができます。
+コレクションルートは、一度に 1 ページを返します。`limit` でページサイズを設定します。まだ行がある場合、レスポンスに `next_cursor` が含まれます。次のページを取得するには、同じフィルターと並べ替え順で、これを変更せずに送り返してください。`next_cursor` がなくなったときにだけ停止してください。後続の行があっても、ページが短かったり、空だったりすることがあります。Rust では、`client.list(...)` が自動的にカーソルをたどり、`client.list_page(...)` が 1 ページだけを返します。
 
-しかし、`FindAccounts`、`FindAssets`、または`FindBlocks`のような広範な反復可能なクエリは、大きな結果セットを返す可能性があります。ネットワークピアとクライアントへの負荷を減らすために、ページネーションを使用してください。
+`include_total` を指定しない限り、レスポンスに合計件数は含まれません。件数を数えるには一致するすべての行を読み取るため、大きなコレクションでは避けてください。
 
-`Pagination` を構築するには、`client.request_with_pagination(query, pagination)` を呼び出す必要があります。ここで、`pagination` は次のように構築されます:
-
-```rust
-let starting_result: u32 = _;
-let limit: u32 = _;
-let pagination = Pagination::new(Some(starting_result), Some(limit));
-```
+反復可能な台帳クエリは、結果をバッチで返します。既定では、1 バッチにつき 100 件です。イテレーターは、必要になったときに次のバッチをリクエストします。バッチサイズを最大 10,000 まで変更するには `with_fetch_size` を、オフセットと上限を設定するには `with_pagination` を使います。
 
 ## フィルター {#filters}
 
-クエリを作成するとき、指定したフィルターに一致する結果のみを返すようにフィルターを使用することができます。
+クエリを作成するときにフィルターを使うと、指定したフィルターに一致する結果だけを返すことができます。
 
-フィルターはクエリに特化しています。例えば、アカウントのクエリはアカウントの識別情報やメタデータで絞り込むことができ、資産のクエリは資産で絞り込むことができます定義、保有者アカウント、またはドメインの投影。SDK の型付きクエリビルダーを可能な限り使用して、フィルタータイプがクエリ出力タイプと一致するようにしてください。
+コレクションフィルターは、フィールドを比較し、その比較を `and`、`or`、`not` で組み合わせます。テキスト形式は SQL の `WHERE` 句のように読め、ルートの `filter` パラメーターと、CLI の `--filter` オプションで使えます：
+
+```bash
+curl -fsS -G "$TAIRA_ROOT/v1/assets/definitions" \
+  --data-urlencode 'filter=name = "XOR"' \
+  --data-urlencode 'limit=5' | jq '.items'
+```
+
+| テキスト | Rust | 一致する対象 |
+| ------------------------------------ | ---------------------------------------- | ------------------------------ |
+| `a = 1`、`a != 1` | `field("a").eq(1)`、`.ne(1)` | 等しい値、等しくない値 |
+| `a < 1`、`a <= 1`、`a > 1`、`a >= 1` | `.lt(1)`、`.lte(1)`、`.gt(1)`、`.gte(1)` | より小さい値、より大きい値 |
+| `a in [1, 2]`、`a not in [1, 2]` | `.is_in([1, 2])`、`.not_in([1, 2])` | 複数の値のいずれか、またはどれでもない |
+| `a is null`、`a is not null` | `.is_null()`、`.is_not_null()` | 存在しない値、存在する値 |
+| `exists(a)` | `.exists()` | そのフィールドを持つオブジェクト |
+
+[メタデータ](/ja/blockchain/metadata.md)の値でフィルタリングするには、`metadata.<key>` を使います。
+
+反復可能な台帳クエリでは、`filter` または `filter_with` で型付きの述語を指定します。
 
 ## 並べ替え {#sorting}
 
-Iroha は、クエリの構築時にソートキーを指定すれば、[メタデータ](/ja/blockchain/metadata.md) を辞書順に並べ替えることができます。典型的な使用例としては、アカウントに `registered-on` のメタデータエントリがあり、それをソートすることでアカウントの登録履歴を表示できる場合があります。
+コレクションルートは、対応しているフィールドで並べ替えます。同順位の並びを決めるには複数のキーを追加し、降順にするには、`sort=-quantity,id` のようにキーの前に `-` を付けます。トランザクションなどの履歴コレクションは、常に最も新しい行を先頭に返し、並べ替え順を受け付けません。
 
-ソートは [メタデータ](/ja/blockchain/metadata.md) を持つエンティティにのみ適用されます。これは、メタデータキーがクエリ結果をソートするために使用されるためです。
+反復可能な台帳クエリは、1 つの[メタデータ](/ja/blockchain/metadata.md)キーで並べ替えます。典型的な用途は、アカウントに `registered-on` メタデータエントリを持たせ、登録順にアカウントを一覧表示することです。`with_sorting(Sorting::by_metadata_key(key))` を使ってください。
 
-ソートは、ページネーションやフィルターと組み合わせることができます。ソートはオプション機能であることに注意してください。ページネーションを使用するほとんどのクエリでは必要ありません。
+## リファレンス {#reference}
 
-## 参照 {#reference}
-
-それらの詳細情報については、[既存のクエリの一覧](/ja/reference/queries.md)を確認してください。
+各クエリの詳細については、[既存のクエリの一覧](/ja/reference/queries.md)を参照してください。

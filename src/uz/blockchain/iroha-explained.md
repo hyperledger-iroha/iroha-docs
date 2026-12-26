@@ -1,77 +1,91 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: ba591b2c1aa819837177625b1ae457b5fa492197576dc690b19ca2897562a436
+translation_source_hash: c7b750fea57b510d2881e5cf07ae8bbfd6949a80eae09e79485ba8b26b21585a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Iroha haqida {#iroha-explained}
+# Iroha haqida tushuncha {#iroha-explained}
 
-Iroha 3 — Hyperledger Iroha platformasining birinchi relizi. Ayni yadro mustaqil joylashtiriladigan tarmoqlarni hamda ma’lumotlar makonlari va ko‘p yo‘lakli yo‘naltirish uchun SORA Nexus bajarish modelini qo‘llab-quvvatlaydi.
+Iroha 3 — Hyperledger Iroha platformasining birinchi relizi. Bitta yadro mustaqil joylashtirilgan tarmoqlarni ham, ma’lumotlar makonlari va ko‘p yo‘lakli marshrutlash uchun SORA Nexus bajarish modelini ham qo‘llab-quvvatlaydi.
 
-## Asosiy qurilish bloklari {#core-building-blocks}
+Iroha hisoblar, aktivlar va boshqa obyektlarning umumiy reyestrini yuritadi. Mijozlar uni imzolangan tranzaksiyalar bilan o‘zgartiradi, validatorlar guruhi esa har bir o‘zgarish bo‘yicha kelishadi. Bu sahifa asosiy qismlarni nomlaydi, tranzaksiyaning ular orqali yo‘lini kuzatadi va reyestr ma’lumotlar makonlariga qanday bo‘linishini ko‘rsatadi.
 
-- **`iroha3d`** tugunlarni boshqaradi
-- **Torii** mijoz va operator darvozasi hisoblanadi
-- **Sumeragi** konsensusni boshqaradi
+## Asosiy tarkibiy qismlar {#core-building-blocks}
+
+- **`iroha3d`** tugunlarni ishga tushiradi
+- **Torii** — mijoz va operatorlar uchun shlyuz
+- **Sumeragi** konsensusni ta’minlaydi
 - **Norito** — [kanonik ikkilik format](/uz/reference/norito.md)
 - **IVM** ko‘chma aqlli shartnomalar va baytkodni bajaradi
-- **Kotodama** yuqori darajadagi `.ko` shartnomalarni IVM `.to` baytkodiga kompilyatsiya qiladi
+- **Kotodama** yuqori darajadagi `.ko` shartnomalarini IVM uchun `.to` baytkodiga kompilyatsiya qiladi
 - **Kagami** kalitlar, genezis, profillar va mahalliy tarmoqlarni tayyorlaydi
-- **SORA Nexus xizmat qatlamlari** ilovalarni joylashtirish, maxfiylikni saqlovchi uzatish, saqlash va nomlarni aniqlash uchun Soracloud, Inrou, SoraNet, SoraFS va SoraDNS xizmatlarini qo‘shadi.
+- **SORA Nexus xizmat qatlamlari** ilovalarni joylashtirish, maxfiylikni saqlaydigan uzatish, ma’lumotlarni saqlash va nomlash uchun Soracloud, Inrou, SoraNet, SoraFS va SoraDNS xizmatlarini qo‘shadi
 
 ## Bajarish modeli {#execution-model}
 
-Global holatdagi har bir o‘zgarish tranzaksiya orqali amalga oshadi. Tranzaksiyalar ko‘rsatmalar yoki IVM baytkodini olib yuradi; Torii mijozlar ularni yuborishi yoki ta’sirini kuzatishining asosiy yo‘lidir.
+Global holatdagi har bir o‘zgarish tranzaksiyalar orqali yuz beradi. Tranzaksiyalar ko‘rsatmalar, shartnoma chaqiruvlari yoki IVM baytkodini tashiydi, Torii esa mijozlar ularni yuboradigan yoki ularning natijalarini kuzatadigan asosiy yo‘ldir.
 
-- Nexus ni hisobga oladigan sozlamalar bir nechta yo‘lakni belgilashi mumkin;
-- ma’lumotlar makonlari ish yuklarini ajratadi, ammo ular ayni reyestr modelining qismi bo‘lib qoladi;
-- yo‘naltirish siyosati muayyan ish turini qaysi yo‘lak va ma’lumotlar makoni bajarishini belgilaydi.
+<FlowScene name="transaction">
+
+1. Mijoz tranzaksiyani imzolaydi va uni istalgan tugundagi Torii xizmatiga yuboradi.
+2. Tugun uni tekshiradi, o‘z navbatiga qo‘yadi va boshqa tugunlarga tarqatadi.
+3. Joriy Sumeragi yetakchisi uni blokka qo‘shadi va blokni boshqa validatorlarga yuboradi. Ularning har biri blokni bajaradi va o‘zi hisoblagan natija uchun ovoz beradi.
+4. Kvorum kelishganda blok yakuniy bo‘ladi. Har bir tugun uni Kura omborida saqlaydi va o‘z global holatini yangilaydi.
+5. Mijoz natijani tranzaksiya holatidan yoki hodisadan bilib oladi.
+
+</FlowScene>
+
+Tranzaksiya yo to‘liq qo‘llanadi, yo umuman qo‘llanmaydi. Bitta ko‘rsatma muvaffaqiyatsiz tugasa, tranzaksiya rad etiladi va uning hech bir ko‘rsatmasi kuchga kirmaydi.
+
+- Ma’lumotlar makonlari bitta reyestr modeli ichida nomlar, balanslar va siyosatni ajratadi
+- Yo‘laklar global zanjir tranzaksiyalarni bajarishidan oldin ularni parallel ravishda sertifikatlaydi
+- Marshrutlash tranzaksiya qaysi yo‘lak va ma’lumotlar makonida qayta ishlanishini hal qiladi
 
 ## Ko‘p ma’lumotlar makonli arxitektura {#multi-dataspace-architecture}
 
-Ma’lumotlar makoni — yo‘naltirish va nomlar makoni chegarasi, alohida blokcheyn emas. Bajarish muhitida hanuz bitta `World`, bitta tranzaksiya modeli va bitta konsensus konveyeri mavjud. Nexus tugunga ishni yo‘laklar bo‘yicha qanday ajratish va bu yo‘laklar xizmat qiladigan ma’lumotlar makonlarini qanday nomlashni ko‘rsatadigan kataloglarni qo‘shadi.
+Ma’lumotlar makoni — o‘z nomlari, balanslari, ruxsatlari va siyosatiga ega muhit. Ko‘pchilik ma’lumotlar makonlari global zanjir ichida joylashgan: ular bitta `World` dan birga foydalanadi va ularning tranzaksiyalarini global zanjirning barcha validatorlari bajaradi. Ma’lumotlar makoni o‘zining imzolangan genezisi, validatorlari va global holatiga ega mustaqil zanjir ham bo‘lishi mumkin. [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida ikkalasi solishtirilgan.
 
-Bajarish vaqtida ma’lumotlar makoni raqamli `DataSpaceId` va katalog metama’lumotlari bilan ifodalanadi. `DataSpaceId::UNIVERSAL` uchun `0` ajratilgan; standart katalog `universal` ma’lumotlar makonini o‘z ichiga oladi. Har bir sozlangan ma’lumotlar makonida quyidagilar bor:
+Bajarish vaqtida ma’lumotlar makoni raqamli `DataSpaceId` va katalog metama’lumotlari bilan ifodalanadi. `DataSpaceId::UNIVERSAL` uchun `0` ajratilgan; standart katalogda `universal` ma’lumotlar makoni bor. Har bir sozlangan ma’lumotlar makonida quyidagilar bo‘ladi:
 
-- noyob raqamli identifikator;
-- `universal`, `governance` yoki `zk` kabi noyob taxallus;
-- operator interfeyslari uchun ixtiyoriy tavsif;
-- uzatuvchi qo‘mitalar hajmini belgilashda ishlatiladigan nol bo‘lmagan `fault_tolerance` qiymati
+- noyob raqamli identifikator
+- `universal`, `governance` yoki `zk` kabi noyob taxallus
+- operator interfeyslari uchun ixtiyoriy tavsif
+- ma’lumotlar makoni va uzatish qo‘mitalarining hajmini aniqlash uchun ishlatiladigan, nolga teng bo‘lmagan `fault_tolerance` qiymati
 
-Yo‘laklar — shu ma’lumotlar makonlariga bog‘langan bajarish va saqlash yo‘llaridir. Har bir yozuv `LaneId`, xizmat ko‘rsatiladigan `DataSpaceId`, taxallus, ko‘rinish (`public` yoki `restricted`), saqlash profili (`full_replica`, `commitment_only` yoki `split_replica`), isbot sxemasi hamda ixtiyoriy boshqaruv, hisob-kitob va rejalashtirish metama’lumotlarini o‘z ichiga oladi. Bajarish muhiti shu katalogdan har bir yo‘lak uchun Kura bo‘lagi nomlari va deterministik kalit prefikslarini ham qamrab oladigan saqlash tuzilishini hosil qiladi.
+Tugun konfiguratsiyasida yo‘laklar katalogi ham bor. Yo‘lak yozuvida `LaneId`, u xizmat qiladigan `DataSpaceId`, taxallus, ko‘rinuvchanlik (`public` yoki `restricted`), saqlash profili (`full_replica`, `commitment_only` yoki `split_replica`), isbot sxemasi hamda ixtiyoriy boshqaruv, hisob-kitob va rejalashtiruvchi metama’lumotlari bo‘ladi. Katalog yozuvi ishlarning bir sinfi uchun siyosatni belgilaydi. U alohida sertifikatlovchi yo‘lakni ishga tushirmaydi: buning uchun zanjirdagi `sumeragi_lane_policy` parametri kerak.
 
-Yo‘naltirish jarayoni quyidagicha:
+Marshrutlash yo‘li quyidagicha:
 
-1. Sozlama tekshirilgan `DataSpaceCatalog`, `LaneCatalog` va `LaneRoutingPolicy` ni tuzadi. Bir nechta yo‘lak, bir nechta ma’lumotlar makoni yoki nostandart yo‘naltirish uchun `nexus.enabled = true` talab qilinadi.
-2. Tranzaksiyalar navbati faol yo‘lak yo‘naltiruvchisidan yo‘lak identifikatori va ma’lumotlar makoni identifikatorini o‘z ichiga olgan `RoutingDecision` ni so‘raydi.
-3. Aniq yo‘naltirish qoidalari vakolat/hisob yoki ko‘rsatma yorlig‘iga mos kelishi mumkin. Mos qoida bo‘lmasa, yo‘naltiruvchi ma’lumotlar makonini domen identifikatorlari, aktiv ta’rifi proyeksiyalari, makon doirasidagi ruxsatlar, hisob-kitob qismlari yoki vakolat hisobining bog‘langan doirasidan hosil qilishi mumkin.
-4. Aniqlangan yo‘nalish ikkala katalogga nisbatan tekshiriladi. Noma’lum yo‘lak, noma’lum ma’lumotlar makoni va yo‘lak/makon mos kelmasligi deterministik yo‘naltirish xatosidir. Tranzaksiya ikki xil ma’lumotlar makonidagi nishonga yozsa, ziddiyatli yo‘nalish sifatida rad etiladi; makonlararo DVP/PVP hisob-kitobi universal muvofiqlashtiruvchi yo‘lak orqali yo‘naltiriladi.
-5. Sumeragi va telemetriya tayinlovni yo‘lak hamda ma’lumotlar makoni faoliyati, navbat qoldig‘i va majburiyat oniy tasvirlari sifatida ko‘rsatadi.
+1. Konfiguratsiya tekshirilgan `DataSpaceCatalog`, `LaneCatalog` va `LaneRoutingPolicy` obyektlarini tuzadi.
+2. Tranzaksiyalar navbati faol yo‘lak marshrutizatoridan yo‘lak identifikatori va ma’lumotlar makoni identifikatorini o‘z ichiga olgan `RoutingDecision` ni so‘raydi.
+3. Aniq marshrutlash qoidalari vakolatli hisob yoki ko‘rsatma yorlig‘i bo‘yicha mos kelishi mumkin. Mos qoida bo‘lmasa, marshrutizator ma’lumotlar makonini domen identifikatorlari, aktiv ta’riflari proyeksiyalari, ma’lumotlar makoni doirasidagi ruxsatlar, hisob-kitob qismlari yoki vakolatli hisob bog‘langan doiradan aniqlashi mumkin.
+4. Aniqlangan marshrut ikkala katalog bo‘yicha tekshiriladi. Noma’lum yo‘laklar, noma’lum ma’lumotlar makonlari hamda yo‘lak va ma’lumotlar makonining bir-biriga mos kelmasligi deterministik marshrutlash xatolaridir. Ikki xil ma’lumotlar makoniga taalluqli tranzaksiya navbatga kirishidan oldin rad etiladi. Buning uchun [ma’lumotlar makonlari o‘rtasidagi atomik protokoldan](/uz/blockchain/lanes-and-dataspaces.md#atomic-transactions-across-data-spaces) foydalaning.
+5. Telemetriya bu taqsimotni yo‘lak va ma’lumotlar makonining faolligi hamda to‘planib qolgan navbati ko‘rinishida kuzatish imkonini beradi.
 
-Shu sababli obyekt identifikatorlari muhim. Domen identifikatori `payments.universal` singari ma’lumotlar makoni taxallusini o‘z ichiga oladi, shuning uchun domen doirasidagi yozishlar yo‘naltirilishi mumkin. Hisoblar kanonik va domensiz qoladi; ayni hisobni `AccountId` ni o‘zgartirmasdan turli ilova doiralariga bog‘lash mumkin. Aktiv ta’riflari domen/ma’lumotlar makoni proyeksiyasini saqlashi mumkin, natijada aktiv amallari kerakli ma’lumotlar makoni yo‘nalishini meros qilib oladi.
+Obyekt identifikatorlari shuning uchun ham muhim. Domenlar o‘z identifikatorida ma’lumotlar makoni taxallusini o‘z ichiga oladi, masalan `payments.universal`, shuning uchun domenga tegishli yozish amallarini marshrutlash mumkin. Hisoblar esa kanonik va domensiz bo‘lib qoladi, shu sababli bitta hisobni uning `AccountId` qiymatini o‘zgartirmasdan turli ilova doiralariga bog‘lash mumkin. Aktiv ta’rifining egalik qiluvchi domeni yoki asosiy ma’lumotlar makoni bo‘lishi mumkin; bu aktiv amallariga to‘g‘ri ma’lumotlar makoni marshrutini meros qilib olish imkonini beradi.
 
-Nexus o‘zgartirishlarisiz tugun bitta yo‘lak va `universal` ma’lumotlar makonidan foydalanadi. To‘plamdagi SORA profili buning o‘rniga uch yo‘lakli katalogni beradi: universal ochiq yo‘lak uchun `core`, boshqaruv trafigi uchun `governance`, nol bilim ilovalari va shartnoma joylashtirish trafigi uchun `zk`.
+Standart holatda tugun `universal` ichida bitta yo‘lakdan foydalanadi. `iroha3d --sora` tanlaydigan, dastur bilan birga keladigan SORA profili o‘sha ma’lumotlar makonida (`DataSpaceId::UNIVERSAL == 0`) uchta yo‘lakni belgilaydi:
 
-Ushbu uchta andoza ish yuklari sinflarini ajratish uchun mavjud:
+| Yo‘lak | ID | Yo‘lak ko‘rinuvchanligi | Ish yuki |
+| --- | --- | --- | --- |
+| `core` | 0 | `public` | Oddiy reyestr trafigi va standart marshrutlash. |
+| `governance` | 1 | `public` | Boshqaruv ko‘rsatmalari. |
+| `zk` | 2 | `public` | Nol bilimli isbot ilovalari va shartnomalarni joylashtirish. |
 
-| Ma’lumotlar makoni | Yo‘lak | Vazifasi |
-| ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `universal` | `core` | Odatiy ochiq reyestr trafigi va zaxira yo‘naltirish uchun ajratilgan standart makon (`DataSpaceId::UNIVERSAL == 0`) |
-| `governance` | `governance` | Boshqaruv va parlament trafigi uchun cheklangan yo‘lak; boshqaruv qatlami faoliyatini umumiy ilova yozuvlaridan ajratadi. |
-| `zk` | `zk` | Nol bilim isbotlari, ilovalar va shartnoma joylashtirish uchun cheklangan yo‘lak; isbotga boy jarayonlarni odatiy yozuvlardan ajratadi. |
+Bitta ma’lumotlar makonining barcha yo‘laklari bir xil ko‘rinuvchanlikka ega, `universal` esa doim ochiq. `restricted` ma’lumotlar makoniga tegishli tranzaksiyalar faqat ularni olishga ruxsati bor tugunlarga tarqatiladi. Ko‘rinuvchanlikning o‘zi ma’lumotlarni maxfiy qilmaydi.
 
-Faqat `universal` ajratilgan asosiy makondir. `governance` va `zk` to‘plamdagi katalog va yo‘naltirish siyosatida kodlangan SORA profil tanlovlaridir; operatorlar boshqa ma’lumotlar makoni chegaralari kerak bo‘lsa, boshqa katalog belgilashi mumkin.
+Sumeragi har doim ma’lumotlar mavjudligi mexanizmidan foydalanadi. Bu Iroha 3 konsensus protokolining bir qismi bo‘lib, uni joylashtirish profili orqali o‘chirib bo‘lmaydi.
 
-Sumeragi har doim ma'lumotlar mavjudligi va ishonchli etkazib berishdan foydalanadi. Ushbu yo'llar Iroha 3 konsensus protokolining bir qismi bo'lib, ishga tushirish profillari tomonidan o'chirib qo'yilmaydi.
+Bajarish muhitining ishlash tartibi konfiguratsiya fayllari va zanjirdagi parametrlardan olinadi. Muhit o‘zgaruvchilari ishlab chiqarish muhitida funksiyalarni yoqib-o‘chirish vositasi emas.
 
-Bajarish muhiti xatti-harakati sozlama fayllari va zanjirdagi parametrlardan olinadi. Muhit o‘zgaruvchilari ishlab chiqarish imkoniyatlarini yoqish vositasi emas.
+## Keyin o‘qing {#read-next}
 
-## Keyingi oʻqing {#read-next}
-
+- [Konsensus](/uz/blockchain/consensus.md)
+- [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus xizmatlari](/uz/blockchain/sora-nexus-services.md)
 - [Iroha 3 ni ishga tushirish](/uz/get-started/launch-iroha.md)
-- [Jahon, WSV va Kura saqlash](/uz/blockchain/world.md)
+- [Global holat, WSV va Kura ombori](/uz/blockchain/world.md)
 - [Genezis ma’lumotnomasi](/uz/reference/genesis.md)
 - [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)

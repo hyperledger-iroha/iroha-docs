@@ -1,64 +1,64 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # ڈومینز {#domains}
 
-ڈومینز کو `World` میں رجسٹرڈ ناموں کی جگہ کا نام دیا جاتا ہے۔ موجودہ Iroha 3 ڈیٹا ماڈل میں ایک ڈومین کو اس کے والدین ڈیٹا اسپیس کے ذریعہ اہل بنایا گیا ہے ، لہذا کینونیکل شناخت کنندہ یہ ہے:
+ڈومینز `World` میں رجسٹر شدہ نام رکھنے والے نیم اسپیسز ہیں۔ ڈومین اپنے بنیادی ڈیٹا اسپیس کے نام کے ساتھ مکمل ہوتا ہے، اس لیے کینونیکل آئیڈینٹیفائر یہ ہے:
 
 ```text
 domain.dataspace
 ```
 
-مثال کے طور پر، `payments.universal` `universal` ڈیٹا اسپیس کے اندر `payments` ڈومین کا نام دیتا ہے۔
+مثال کے طور پر، `payments.universal` ڈیٹا اسپیس `universal` کے اندر `payments` ڈومین کا نام ہے۔
 
-## ڈھانچہ {#structure}
+## ساخت {#structure}
 
-ایک رجسٹرڈ `Domain` میں شامل ہیں:
+رجسٹر شدہ `Domain` میں یہ چیزیں ہوتی ہیں:
 
-- `id`: ڈیٹا اسپیس کے لئے اہل `DomainId`
-- `logo`: ایک ڈومین لوگو کے لئے اختیاری `SoraFS` URI
-- `metadata`: تعمیری کلیدی قدر میٹا ڈیٹا۔
-- `owned_by`: اکاؤنٹ جو ڈومین کا مالک ہے، عام طور پر اس اکاؤنٹ جس نے اسے رجسٹر کیا
+- `id`: ڈیٹا اسپیس سمیت مکمل `DomainId`
+- `logo`: ڈومین کے لوگو کے لیے ایک اختیاری `SoraFS` URI
+- `metadata`: کلید اور قدر کے جوڑوں کی صورت میں کوئی بھی میٹا ڈیٹا
+- `owned_by`: ڈومین کا مالک اکاؤنٹ، جو عام طور پر وہی اکاؤنٹ ہوتا ہے جس نے اسے رجسٹر کیا
 
-ایک ڈومین کی حقیقت بنانے کے لئے استعمال کیا بوٹسٹریپ payload ہے `NewDomain`. یہ لے جاتا ہے `id`, اختیاری `logo`, اور ابتدائی `metadata`. رن ٹائم بھرتا ہے `owned_by` مجاز اکاؤنٹس کی طرف سے. عام گاہکوں کو براہ راست اس پے لوڈ پیش نہیں کرتے ہیں.
+ڈومین کو وجود میں لانے کے لیے استعمال ہونے والا ابتدائی پے لوڈ `NewDomain` ہے۔ اس میں `id`، اختیاری `logo` اور ابتدائی `metadata` ہوتے ہیں۔ رن ٹائم `owned_by` کو مجاز اکاؤنٹ سے بھرتا ہے۔ عام کلائنٹس یہ پے لوڈ براہِ راست جمع نہیں کراتے۔
 
 ## رجسٹریشن {#registration}
 
-عام ڈومین تخلیق اعلاناتی عرف سیٹ اپ فلو کا استعمال کرتی ہے۔ اس سے SNS لیز ، مالک کی صلاحیتوں ، کوٹ گارڈ ، اور ایک ایٹمی `EnsureAlias` ٹرانزیکشن میں ڈومین قطار برقرار رہتی ہے۔ `Register::Domain` ابتداء / بوٹسٹریپ سطح رہتا ہے ، اور `ledger domain` کمانڈ میں کوئی `register` ذیلی کمانڈ نہیں ہوتا ہے۔
+عام طور پر ڈومین بنانے کے لیے عرفی نام کے سیٹ اپ کا ڈیکلیریٹو طریقۂ کار استعمال ہوتا ہے۔ اس سے SNS لیز، مالک کی صلاحیتیں، تخمینے کا گارڈ اور ڈومین کا ریکارڈ ایک ہی اٹامک `EnsureAlias` ٹرانزیکشن میں رہتے ہیں۔ `Register::Domain` صرف جینیسس بلاک میں کام کرتی ہے، اور `ledger domain` کمانڈ میں کوئی `register` ذیلی کمانڈ نہیں۔
 
-SDK یا آن بورڈنگ سروس کے ساتھ ایک خفیہ مفت `AliasSetupPlanRequestV1` نیت بنائیں، پھر CLI کو زندہ حالت کے مقابلے میں اس کی منصوبہ بندی کرنے دیں اور یہ عین مطابق منصوبہ پیش کریں:
+کسی SDK یا آن بورڈنگ سروس سے خفیہ معلومات سے پاک ایک `AliasSetupPlanRequestV1` انٹینٹ بنائیں، پھر CLI سے لائیو حالت کے مقابل اس کا منصوبہ بنوائیں اور عین وہی منصوبہ جمع کرائیں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ارادے `payments.universal` کی نشاندہی کرتا ہے، اس کے عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی / ادائیگی کوٹ گارڈ. منصوبہ ساز کے اختتامی نقطہ `POST /v1/aliases/setup/plan` ہے۔ اس کا واپس آنے والا منصوبہ سلسلہ ، اتھارٹی ، ریاست اور آخری تاریخ پر پابند ہے۔ ڈومین ہٹانا اب بھی استعمال کرتا ہے [`Unregister`](/ur/blockchain/instructions.md#un-register).
+انٹینٹ میں `payments.universal`، اس کا عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی/ادائیگی کے تخمینے کا گارڈ درج ہوتے ہیں۔ پلانر کا اینڈ پوائنٹ `POST /v1/aliases/setup/plan` ہے؛ اس کا واپس کردہ منصوبہ نیٹ ورک، مجاز اکاؤنٹ، حالت اور آخری وقت سے منسلک ہوتا ہے۔ ڈومین ہٹانے کے لیے اب بھی [`Unregister`](/ur/blockchain/instructions.md#un-register) استعمال ہوتی ہے۔
 
-ڈومین بنانے یا ہٹانے کے لئے فعال رن ٹائم ویلیڈیٹر کے تحت مناسب ڈومین مینجمنٹ اجازت کی ضرورت ہوتی ہے۔ ڈومین میٹا ڈیٹا کو [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کے ساتھ اپ ڈیٹ کیا جاسکتا ہے جب اتھارٹی کو اس ڈومین میں ترمیم کرنے کا اختیار حاصل ہو۔
+ڈومین کا مالک ڈومین کو ہٹا سکتا ہے، اسے کسی دوسرے اکاؤنٹ کو منتقل کر سکتا ہے، اور اس میں اثاثوں کی تعریفیں اور NFT رجسٹر کر سکتا ہے۔ دوسرے اکاؤنٹس کو [اجازت کا ٹوکن](/ur/reference/permissions.md) درکار ہے، جیسے `CanUnregisterDomain`۔ ڈومین کا میٹا ڈیٹا [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) سے مالک یا ایسا اکاؤنٹ اپ ڈیٹ کر سکتا ہے جس کے پاس `CanModifyDomainMetadata` ہو۔
 
 ## Taira پر آزمائیں {#try-it-on-taira}
 
-عوامی Taira ٹیسٹ نیٹ ورک پر فی الحال نظر آنے والے ڈومینز کی فہرست دیں:
+عوامی Taira ٹیسٹ نیٹ پر اس وقت نظر آنے والے ڈومینز کی فہرست دیکھیں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-پبلک لین کیٹلاگ کا نقشہ واپس ڈیٹا اسپیس کے ناموں میں:
+لینز کے عوامی کیٹلاگ کو ڈیٹا اسپیس کے عرفی ناموں سے ملائیں:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,36 +67,29 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-پہلا کمانڈ استعمال کریں جب کسی ایپ کو یہ چیک کرنے کی ضرورت ہو کہ آیا ڈومین موجود ہے یا نہیں۔ لین کیٹلاگ کا استعمال کریں جب آپ کو اس بات کی تصدیق کرنے کی ضرورت ہو۔ ڈیٹا اسپیس پبلک ، محدود یا بنیادی لین کے پیچھے پیچھے ہے۔
+جب کسی ایپ کو یہ جانچنا ہو کہ کوئی ڈومین موجود ہے یا نہیں، تو پہلی کمانڈ استعمال کریں۔ جب یہ تصدیق کرنی ہو کہ کوئی ڈیٹا اسپیس عوامی ہے، محدود رسائی والا ہے، یا مرکزی لین سے پیچھے چل رہا ہے، تو لینز کا کیٹلاگ استعمال کریں۔
 
-Domain setup فیس ادا کرنے والی write ہے۔ اسے Taira پر آزمانے سے پہلے [Taira پر Testnet XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) سے faucet helper کو `taira_faucet_claim.py` کے نام سے محفوظ کریں، public faucet کے ذریعے signer کو فنڈ دیں، اور fee metadata منسلک کریں:
+ڈومین کا سیٹ اپ ایک فیس والا رائٹ ہے۔ Taira پر اسے آزمانے سے پہلے فاسیٹ کے ذریعے دستخط کنندہ کے اکاؤنٹ میں رقم ڈالیں، جیسا کہ [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) میں بتایا گیا ہے:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-بار بار ٹیسٹ نیٹ ورک چلانے پر ایک منفرد ڈومین نام کے لئے ارادے کی تعمیر کریں ، اور Taira کی موجودہ پالیسی اور فیس اثاثہ کوٹیشن گارڈ کا استعمال کریں۔ لوکل نیٹ یا Minamoto کے لئے تیار کردہ منصوبہ دوبارہ استعمال نہ کریں۔
+ٹیسٹ نیٹ پر بار بار چلاتے وقت انٹینٹ ہر بار ایک منفرد ڈومین نام کے لیے بنائیں، اور Taira کی موجودہ پالیسی اور فیس کے اثاثے کے تخمینے کا گارڈ استعمال کریں۔ مقامی نیٹ ورک یا Minamoto کے لیے بنایا گیا منصوبہ دوبارہ استعمال نہ کریں۔
 
-## دیگر اداروں کے ساتھ تعلقات {#relationship-to-other-entities}
+## دوسرے آبجیکٹس سے تعلق {#relationship-to-other-entities}
 
-domains، ledger objects کو گروپ کرتے اور domain-scoped data کے لیے namespace فراہم کرتے ہیں۔ asset definitions، domain-qualified identifiers استعمال کرتی ہیں، اور استفسارات domains کی فہرست دے سکتے یا کسی domain تک محدود objects تلاش کر سکتے ہیں۔ موجودہ data model میں accounts خود domainless ہیں، لیکن accounts domains کے مالک اور ایسے assets رکھ سکتے ہیں جن کی definitions domains کے تحت موجود ہوں۔
+ڈومینز لیجر کے آبجیکٹس کو گروپ کرتے ہیں اور ڈومین تک محدود ڈیٹا کے لیے نیم اسپیس فراہم کرتے ہیں۔ اثاثے کی تعریف کسی ڈومین سے تعلق رکھ سکتی ہے، NFT اور RWA کے آئیڈینٹیفائرز میں ڈومین شامل ہوتا ہے، اور کوئریز ڈومینز کی فہرست دے سکتی ہیں یا کسی ڈومین تک محدود آبجیکٹس تلاش کر سکتی ہیں۔ اکاؤنٹ آئیڈینٹیفائرز میں ڈومین شامل نہیں ہوتا، لیکن اکاؤنٹس ڈومینز کے مالک ہو سکتے ہیں اور ایسے اثاثے رکھ سکتے ہیں جن کی تعریفیں ڈومینز کے تحت ہوں۔
 
-یہ بھی ملاحظہ کریں:
+یہ بھی دیکھیں:
 
-- [دنیا](/ur/blockchain/world.md)
-- [اثاثہ جات](/ur/blockchain/assets.md)
+- [ورلڈ](/ur/blockchain/world.md)
+- [اثاثے](/ur/blockchain/assets.md)
 - [میٹا ڈیٹا](/ur/blockchain/metadata.md)
-- [نامزدگی کے قواعد](/ur/reference/naming.md)
+- [نام رکھنے کے اصول](/ur/reference/naming.md)

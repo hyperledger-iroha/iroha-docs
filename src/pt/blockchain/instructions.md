@@ -1,75 +1,77 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha Operações de instrução {#iroha-special-instructions}
+# Instruções Especiais do Iroha {#iroha-special-instructions}
 
-Quando falamos sobre [como Iroha opera](/pt/blockchain/iroha-explained), dissemos que as operações de Instrução Iroha são a única maneira de modificar o estado do mundo. Então, que tipo de instrução quais operações temos? Se você leu os guias específicos de linguagem neste tutorial, já viu algumas instruções: `Register<Account>` e `Mint<Numeric>`.
+Quando falamos sobre [como o Iroha funciona](/pt/blockchain/iroha-explained), dissemos que as Instruções Especiais do Iroha (ISIs) mudam o estado mundial. Os contratos inteligentes o mudam por meio das mesmas instruções. Se você leu os guias específicos de cada linguagem neste tutorial, já viu algumas instruções: `Register<Account>` e `Mint<Quantity, Asset>`.
 
-Aqui está a lista completa de operações de instrução Iroha:
+Esta página explica as instruções que a maioria das aplicações usa. A [referência de instruções](/pt/reference/instructions.md) lista todas as instruções e informa quais delas uma rede aceita por padrão.
 
-|Instrução|Descrições|
+| Instrução | Descrição |
 | --------------------------------------------------------- | ------------------------------------------------ |
-| [Registrar/Cancelar registro](#un-register)                       |Atribua um ID a uma nova entidade na blockchain.|
-| [Mint/Burn](#mint-burn)                                   |Criar/queimar ativos numéricos ou acionar repetições.|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |Atualizar metadados do objeto blockchain.|
-| [SetParameter](#setparameter)                             |Defina um parâmetro em toda a cadeia.|
-| [Grant/Revoke](#grant-revoke)                             |Conceda ou remova permissões e funções.|
-| [Transferir](#transfer)                                     |Transferir propriedade ou valor do ativo.|
-| [Escrow nativo e bloqueios de ativos](#native-escrow-and-asset-locks) |Bloqueie ativos numéricos na custódia do protocolo.|
-| [Liquidação privada atômica](#atomic-private-settlement)   |Governar conjuntos confidenciais e pacotes atômicos.|
-| [ExecuteTrigger](#executetrigger)                         |Executar gatilhos.|
-| [Log/Custom/Upgrade](#other-instructions)                 |Registrar, estender ou atualizar o comportamento de execução do software.|
+| [Registrar e cancelar o registro](#un-register) | Dar um ID a uma nova entidade na blockchain. |
+| [Mint/Burn](#mint-burn) | Cunhar/queimar ativos numéricos ou repetições de gatilhos. |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | Atualizar os metadados de objetos da blockchain. |
+| [SetParameter](#setparameter) | Definir um parâmetro de toda a cadeia. |
+| [Grant/Revoke](#grant-revoke) | Conceder ou remover permissões e papéis. |
+| [Transfer](#transfer) | Transferir propriedade ou valor de ativos. |
+| [Escrow nativo e bloqueios de ativos](#native-escrow-and-asset-locks) | Bloquear ativos numéricos na custódia do protocolo. |
+| [Instruções financeiras](#financial-instructions) | Liquidar negociações, gerenciar títulos de dívida e repos, definir limites. |
+| [Liquidação privada atômica](#atomic-private-settlement) | Governar pools confidenciais e pacotes atômicos. |
+| [ExecuteTrigger](#executetrigger) | Executar gatilhos. |
+| [Log/Custom/Upgrade](#other-instructions) | Registrar em log, estender ou atualizar o comportamento do ambiente de execução. |
 
-Vamos começar com um resumo das operações da Instrução Iroha; para quais objetos cada instrução pode ser chamada e quais instruções estão disponíveis para cada objeto.
+Vamos começar com um resumo das Instruções Especiais do Iroha: para quais objetos cada instrução pode ser chamada e quais instruções estão disponíveis para cada objeto.
 
 ## Resumo {#summary}
 
-Para cada instrução, há uma lista de objetos nos quais essa instrução pode ser executada. Por exemplo, variantes de transferência abrangem objetos de registro blockchain que podem ser possuídos e ativos numéricos, enquanto emissão abrange ativos numéricos e repetições de gatilho.
+Para cada instrução, há uma lista de objetos sobre os quais ela pode ser executada. Por exemplo, as variantes de transferência abrangem objetos do livro-razão que podem ter proprietário e ativos numéricos, enquanto a cunhagem abrange ativos numéricos e repetições de gatilhos.
 
-Algumas instruções exigem que um destino seja especificado. Por exemplo, se você transferir ativos, sempre precisará especificar para qual conta está transferindo-os. Por outro lado, quando você está registrando algo, tudo o que você precisa é do objeto que deseja registrar.
+Algumas instruções exigem que um destino seja especificado. Por exemplo, ao transferir ativos, você sempre precisa especificar para qual conta os está transferindo. Por outro lado, ao registrar algo, você só precisa do objeto que quer registrar.
 
-|Instrução|Objetos|Destino          |
+| Instrução | Objetos | Destino |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias)                               |configuração de domínio comum, alias de espaço de dados e alias de conta|                      |
-| [Registrar/Cancelar registro](#un-register)                       |contas, definições de ativos, NFTs, funções, gatilhos, pares de rede; remoção de domínio|                      |
-| [Mint/Burn](#mint-burn)                                   |ativos numéricos, acionar repetições|contas ou gatilhos|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |objetos que têm [metadados](./metadata.md): domínios, contas, definições de ativos, NFTs, RWAs, gatilhos|                      |
-| [SetParameter](#setparameter)                             |parâmetros da cadeia|                      |
-| [Grant/Revoke](#grant-revoke)                             | [funções, tokens de permissão](/pt/blockchain/permissions.md)                                                  |contas ou funções|
-| [Transferir](#transfer)                                     |domínios, definições de ativos, ativos numéricos, NFTs|contas|
-| [Escrow nativo e bloqueios de ativos](#native-escrow-and-asset-locks) |depósitos vinculados de ativos numéricos, bloqueios de ativos, compromissos de depósito anonimamente|compradores, destinos ou divisões de disputas|
-| [Liquidação privada atômica](#atomic-private-settlement)   |pools confidenciais de escopo de rota, rotações de políticas, pacotes finalizados e marcadores de aborto|                      |
-| [ExecuteTrigger](#executetrigger)                         |gatilhos|                      |
-| [Log/Custom/Upgrade](#other-instructions)                 |logs, payloads específicos do executor, atualizações do executor|                      |
+| [EnsureAlias](#ensurealias) | configuração comum de domínios, aliases de espaços de dados e aliases de contas | |
+| [Registrar e cancelar o registro](#un-register) | contas, definições de ativos, NFTs, papéis, gatilhos, nós; remoção de domínios | |
+| [Mint/Burn](#mint-burn) | ativos numéricos, repetições de gatilhos | contas ou gatilhos |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | objetos que têm [metadados](./metadata.md): domínios, contas, definições de ativos, NFTs, RWAs, gatilhos | |
+| [SetParameter](#setparameter) | parâmetros da cadeia | |
+| [Grant/Revoke](#grant-revoke) | [papéis, tokens de permissão](/pt/blockchain/permissions.md) | contas ou papéis |
+| [Transfer](#transfer) | domínios, definições de ativos, ativos numéricos, NFTs | contas |
+| [Escrow nativo e bloqueios de ativos](#native-escrow-and-asset-locks) | escrows de ativos numéricos, bloqueios de ativos, escrows condicionais | compradores, destinos ou divisões de disputas |
+| [Instruções financeiras](#financial-instructions) | partes de liquidações, títulos de dívida, acordos de recompra, controles de transferência de ativos | contas |
+| [Liquidação privada atômica](#atomic-private-settlement) | pools confidenciais restritos a uma rota, rotações de política, pacotes finalizados e marcadores de pacotes abortados | |
+| [ExecuteTrigger](#executetrigger) | gatilhos | |
+| [Log/Custom/Upgrade](#other-instructions) | logs, cargas úteis específicas do executor, atualizações do executor | |
 
-Existe também outra forma de olhar para ISI, em termos do objeto do livro-razão da blockchain que eles tocam:
+Há também outra maneira de ver as ISI, a partir do objeto do livro-razão que elas afetam:
 
-|Alvo|Instruções|
+| Destino | Instruções |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|Conta|registrar/cancelar registro de contas, receber ativos, atualizar metadados da conta, conceder/revogar permissões e funções|
-|Domínio|configurar e dar baixa em domínios, transferir sua propriedade e atualizar seus metadados|
-|Definição de ativo|registrar/cancelar registro de definições, transferir propriedade, atualizar metadados|
-|Ativo|cunhar/queimar quantidade numérica, transferir quantidade numérica|
-|Depósito em garantia|abrir, aceitar, marcar pagamento enviado, liberar, cancelar, disputar, resolver, sacar ou expirar registros de custódia nativos|
-| NFT              |registrar/cancelar registro NFTs, transferir propriedade, atualizar metadata|
-| RWA              |registrar lotes, transferir quantidade, reter/liberar, congelar/descongelar, resgatar, mesclar, atualizar metadados e controles|
-|Gatilho|registrar/cancelar registro, repetição de gatilho de mint/queima, executar gatilho, atualizar metadados do gatilho|
-|Mundo|registrar/cancelar o registro de pares e funções de rede, definir parâmetros, atualizar o executor|
+| Conta | registrar contas ou cancelar o registro delas, receber ativos, atualizar metadados da conta, conceder/revogar permissões e papéis |
+| Domínio | garantir a configuração do domínio, cancelar o registro de domínios, transferir a propriedade do domínio, atualizar metadados do domínio |
+| Definição de ativo | registrar definições ou cancelar o registro delas, transferir a propriedade, atualizar metadados |
+| Ativo | cunhar/queimar uma quantidade numérica, transferir uma quantidade numérica |
+| Escrow | abrir, aceitar, marcar pagamento como enviado, liberar, cancelar, disputar, resolver, atestar, sacar ou expirar registros de custódia nativos |
+| NFT | registrar NFTs ou cancelar o registro deles, transferir a propriedade, atualizar metadados |
+| RWA | registrar lotes, transferir quantidade, reter/liberar, congelar/descongelar, resgatar, mesclar, atualizar metadados e controles |
+| Gatilho | registrar ou cancelar o registro, cunhar/queimar repetições do gatilho, executar o gatilho, atualizar metadados do gatilho |
+| Mundo | registrar nós e papéis ou cancelar o registro deles, definir parâmetros, atualizar o executor |
 
-## CLI Exemplos {#cli-examples}
+## Exemplos com a CLI {#cli-examples}
 
-Os exemplos nesta página assumem que você está executando comandos do workspace upstream Iroha contra a configuração padrão do cliente local:
+Os exemplos desta página usam o binário `iroha` e a configuração de cliente de uma [rede local](/pt/get-started/launch-iroha.md):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-Se você instalou o binário `iroha`, use `iroha --config ./defaults/client.toml` em vez disso. Substitua os espaços reservados abaixo pelos valores da sua rede:
+Todo comando que envia uma transação precisa de `--fee-payer`. O valor `authority` significa que a conta que assina paga a taxa. Substitua os marcadores abaixo por valores da sua rede:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-Ao usar a rede de testes pública Taira, adote uma configuração de cliente Taira. Antes de executar exemplos sujeitos a taxas, salve o auxiliar de [Obter XOR de teste na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py` e solicite XOR de teste ao dispensador:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Quando o ativo financiado pelo dispensador aparecer, anexe às transações de escrita os metadados exigidos do ativo de gas:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+Para executar os exemplos na rede pública de testes Taira, use uma configuração de cliente da Taira e obtenha primeiro XOR da rede de testes. Consulte [Obter XOR da rede de testes na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` é o caminho habitual de primeira liberação para criar domínios e seus contratos de SNS. Ele vincula de forma declarativa o espaço de dados exato, o proprietário, o prazo do contrato, e cota de proteção, então cria ou repara todo o estado necessário de forma atômica. Use o endpoint autenticado `POST /v1/aliases/setup/plan` API ou o fluxo de trabalho correspondente CLI:
+`EnsureAlias` cria domínios e seus arrendamentos no Sora Name Service (SNS). Ela vincula de forma declarativa o espaço de dados exato, o proprietário, o prazo do arrendamento e a proteção da cotação e, em seguida, cria ou repara atomicamente todo o estado necessário. Use o endpoint autenticado `POST /v1/aliases/setup/plan` ou o fluxo de trabalho equivalente da CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-A intenção e o plano são livres de segredos, mas a etapa de aplicação assina e envia uma transação comum com a conta configurada. Um plano está vinculado à sua cadeia, ao principal de autorização, ao âncora de estado ao vivo e ao prazo; nunca reutilize um em outra rede.
+A intenção e o plano não contêm segredos, mas a etapa de aplicação assina e envia uma transação comum com a conta configurada. Um plano está vinculado à sua rede, autoridade, âncora de estado atual e prazo; nunca o reutilize em outra rede.
 
-## (Des)Registrar {#un-register}
+## Registrar e cancelar o registro {#un-register}
 
-Registrar e cancelar o registro são as instruções usadas para dar um ID a uma nova entidade na blockchain.
+As instruções de registro e de cancelamento do registro são usadas para dar um ID a uma nova entidade na blockchain.
 
-Tudo o que pode ser registrado é tanto `Registrable` quanto `Identifiable`, mas nem tudo que é `Identifiable` é `Registrable`. A maioria das coisas é registrada diretamente, mas em alguns casos a representação na blockchain possui consideravelmente mais dados. Por motivos de segurança e desempenho, usamos construtores para tais estruturas de dados (por exemplo, `NewAccount`), e o registro de pares na rede possui uma instrução dedicada de prova de posse. Como regra, tudo o que pode ser registrado também pode ser cancelado, mas isso não é uma regra absoluta.
+Tudo o que pode ser registrado é ao mesmo tempo `Registrable` e `Identifiable`, mas nem tudo o que é `Identifiable` é `Registrable`. A maioria das coisas é registrada diretamente, mas em alguns casos a representação na blockchain tem bem mais dados. Por motivos de segurança e desempenho, usamos construtores para essas estruturas de dados (por exemplo, `NewAccount`), e o registro de nós tem uma instrução dedicada de prova de posse. Em geral, tudo o que pode ser registrado também pode ter o registro cancelado, mas essa regra não é absoluta.
 
-Você pode registrar contas, definições de ativos, NFTs, nós da rede, funções e gatilhos. A configuração de domínio usa `EnsureAlias`; o payload bruto `Register::Domain` é reservado para genesis/bootstrap. O registro de pares da rede usa `RegisterPeerWithPop`, que contém uma prova de posse da chave do par da rede. Confira nosso [convenções de nomenclatura](/pt/reference/naming.md) para saber sobre as restrições aplicadas aos nomes de entidades.
+Você pode registrar contas, definições de ativos, NFTs, nós, papéis e gatilhos. A configuração de domínios usa `EnsureAlias`; a carga útil bruta `Register::Domain` é reservada para o gênesis e a inicialização. O registro de nós usa `RegisterPeerWithPop`, que contém uma prova de posse da chave do nó. Consulte nossas [convenções de nomenclatura](/pt/reference/naming.md) para conhecer as restrições aplicadas aos nomes das entidades.
 
-RWA lotes são criados por meio da instrução dedicada `RegisterRwa`. O código atual não expõe uma instrução `UnregisterRwa`; use `RedeemRwa` para descomissionar a quantidade representada.
+Os lotes de RWA são criados pela instrução dedicada `RegisterRwa`. Não existe uma instrução `UnregisterRwa`; use `RedeemRwa` para desativar a quantidade representada. O executor padrão rejeita as instruções de RWA, portanto a rede precisa instalar um executor que as admita. Consulte [Ativos do mundo real](/pt/blockchain/rwas.md).
 
 ::: info
 
-Observe que, dependendo de como você decidir configurar seu [bloco gênese da blockchain](/pt/guide/configure/genesis.md) em `genesis.json` (especificamente, se você incluir ou não o registro de tokens de permissão), o processo para registrar uma conta pode ser muito diferente. Em geral, podemos resumir assim:
-
-- Em uma blockchain pública, qualquer pessoa deve ser capaz de registrar uma conta.
-- Em uma blockchain privada, pode haver um processo único para registrar contas. Em uma blockchain privada típica, ou seja, uma blockchain sem quaisquer processos únicos para registrar contas, você precisa de uma conta para registrar outra conta.
-
-Discutimos essas diferenças em grande detalhe quando nós [comparar blockchains privadas e públicas](/pt/guide/configure/modes.md).
+Qualquer conta registrada pode registrar outra conta. O Iroha também pode criar uma conta quando ela recebe um ativo pela primeira vez. A política de admissão de contas da rede decide se isso acontece, quantas contas uma transação pode criar e qual taxa se aplica. Consulte [Contas](/pt/blockchain/accounts.md).
 
 :::
 
 ::: info
 
-Registrar um par de rede é atualmente a única maneira de adicionar pares de rede que não faziam parte do conjunto original de pares de rede confiáveis à rede.
+Para adicionar um nó que não fazia parte do conjunto original de nós confiáveis, registre-o.
 
 :::
 
-Use um guia específico de linguagem para registrar objetos de blockchain:
+Use um guia específico da linguagem para registrar objetos da blockchain:
 
-|Idioma|Guia|
+| Linguagem | Guia |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| CLI                   |Use o [Iroha CLI](/pt/get-started/operate-iroha-via-cli.md) para configurar domínios e registrar contas e ativos.|
-| Rust                  |Use o [tutorial de Rust](/pt/guide/tutorials/rust.md).|
-| Kotlin/Java           |Use o [Kotlin/Java](/pt/guide/tutorials/kotlin-java.md).|
-| Python                |Use o [tutorial de Python](/pt/guide/tutorials/python.md).|
-| JavaScript/TypeScript |Use o [JavaScript/TypeScript](/pt/guide/tutorials/javascript.md).|
+| CLI | Use a [Iroha CLI](/pt/get-started/operate-iroha-via-cli.md) para configurar domínios e registrar contas e ativos. |
+| Rust | Use o [tutorial de Rust](/pt/guide/tutorials/rust.md). |
+| Kotlin/Java | Use o [tutorial de Kotlin/Java](/pt/guide/tutorials/kotlin-java.md). |
+| Python | Use o [tutorial de Python](/pt/guide/tutorials/python.md). |
+| JavaScript/TypeScript | Use o [tutorial de JavaScript/TypeScript](/pt/guide/tutorials/javascript.md). |
 
-Planeje e aplique a configuração comum do domínio, depois cancele o registro do domínio quando ele não for mais necessário:
+Planeje e aplique a configuração comum de um domínio e depois cancele o registro dele quando não for mais necessário:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-Registrar e cancelar o registro de contas:
+Registre contas e cancele o registro delas. Para cancelar o registro de `BOB`, o signatário precisa de `CanUnregisterAccount` para essa conta, permissão que `BOB` pode conceder; consulte [Registro e permissões](/pt/blockchain/accounts.md#registration-and-permissions):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-Registrar e cancelar o registro de definições de ativos:
+Registre definições de ativos e cancele o registro delas. Somente o proprietário do domínio pode registrar uma definição nele:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-Registrar e cancelar o registro de NFTs. O registro de NFT lê seu conteúdo JSON da entrada padrão:
+Registre NFTs e cancele o registro deles. O registro de um NFT lê o conteúdo JSON da entrada padrão:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-Registrar e cancelar o registro de funções:
+Registre papéis e cancele o registro deles:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-Registrar e cancelar o registro de gatilhos. O registro de gatilhos precisa de bytecode compilado IVM ou de uma lista de instruções serializada. Este exemplo cria uma instrução `Log` com o CLI e a envia para o registro do gatilho:
+Registre gatilhos e cancele o registro deles. O registro de um gatilho precisa de bytecode compilado da IVM ou de uma lista serializada de instruções. Este exemplo monta uma instrução `Log` com a CLI e a encaminha por pipe para o registro do gatilho. O gatilho dispara a cada hora, 24 vezes:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-Registrar e cancelar o registro de pares de rede. Gere a chave BLS e PoP com `kagami` se você ainda não as tiver:
+Registre nós e cancele o registro deles. O signatário precisa de `CanManagePeers`, que só o gênesis pode conceder; uma rede local gerada não a inclui. Se ainda não tiver a chave BLS e a PoP, gere-as com o `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## Gerar/Queimar {#mint-burn}
+## Cunhar e queimar {#mint-burn}
 
-Emitir e queimar podem se referir a ativos numéricos e gatilhos com um número limitado de repetições. Alguns ativos podem ser declarados como não cunháveis, o que significa que só podem ser emitidos uma vez após o registro.
+A cunhagem e a queima podem se referir a ativos numéricos e a gatilhos com número limitado de repetições. A definição de ativo determina quantas vezes seu ativo pode ser cunhado: sem limite, uma vez, um número fixo de vezes ou nenhuma.
 
-Os ativos são emitidos para uma conta específica, geralmente aquela que registrou o ativo em primeiro lugar. As quantidades de ativos são não negativas, portanto, você nunca pode ter `$-1.0` de um ativo ou queimar uma quantidade negativa e receber uma emissão.
+O proprietário da definição de ativo pode cunhar para qualquer conta, assim como uma conta que tenha uma [permissão de cunhagem](/pt/reference/permissions.md). A conta que tem o saldo, o proprietário da definição ou uma conta com permissão de queima pode queimá-lo. As quantidades de ativos não são negativas, portanto você nunca pode ter `$-1.0` de um ativo nem queimar um valor negativo e obter uma cunhagem.
 
-Use um guia específico de linguagem para emitir ativos de blockchain:
+Use um guia específico da linguagem para cunhar ativos na blockchain:
 
 - [CLI](/pt/get-started/operate-iroha-via-cli.md)
 - [Rust](/pt/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ Use um guia específico de linguagem para emitir ativos de blockchain:
 - [Python](/pt/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/pt/guide/tutorials/javascript.md)
 
-Aqui estão exemplos de ativos em queima:
+Veja exemplos de queima de ativos:
 
 - [CLI](/pt/get-started/operate-iroha-via-cli.md)
 - [Rust](/pt/guide/tutorials/rust.md)
 
-emitir e queimar ativos numéricos:
+Cunhe e queime ativos numéricos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-emitir e queimar repetições de gatilho:
+Cunhe e queime repetições de gatilhos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## Transferir {#transfer}
 
-Transferências movem a propriedade ou valor entre contas. Variantes genéricas de transferência abrangem domínios, definições de ativos, ativos numéricos e NFTs. O movimento de quantidade RWA usa as instruções dedicadas `TransferRwa` e `ForceTransferRwa` descritas em [Ativos do Mundo Real](/pt/blockchain/rwas.md).
+As transferências movem propriedade ou valor entre contas. As variantes genéricas de transferência abrangem domínios, definições de ativos, ativos numéricos e NFTs. A movimentação de quantidades de RWA usa as instruções dedicadas `TransferRwa` e `ForceTransferRwa`, descritas em [Ativos do mundo real](/pt/blockchain/rwas.md).
 
-Para fazer isso, uma conta precisa receber o [permissão para transferir ativos](/pt/reference/permissions.md). Consulte um exemplo de como transferir ativos com [CLI](/pt/get-started/operate-iroha-via-cli.md) ou [Rust](/pt/guide/tutorials/rust.md).
+Uma conta pode transferir seus próprios saldos. Para mover um saldo que pertence a outra conta, ela precisa de uma [permissão de transferência](/pt/reference/permissions.md). Veja um exemplo de como transferir ativos com a [CLI](/pt/get-started/operate-iroha-via-cli.md) ou com [Rust](/pt/guide/tutorials/rust.md).
 
-Transferir ativos numéricos:
+Transfira ativos numéricos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,119 +286,130 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-Transferir domínio, definição de ativo e propriedade NFT:
+Transfira a propriedade de um domínio, de uma definição de ativo e de um NFT:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
-## Escrow Nativo e Bloqueios de Ativos {#native-escrow-and-asset-locks}
+## Escrow nativo e bloqueios de ativos {#native-escrow-and-asset-locks}
 
-Instruções de custódia nativas bloqueiam ativos numéricos na custódia do protocolo gerenciado pelo livro contábil. Elas são usadas para liquidação no estilo de mercado, bloqueios genéricos de ativos e fluxos de custódia anônimos protegidos.
+As instruções de escrow nativo bloqueiam ativos numéricos em uma custódia do protocolo gerenciada pelo livro-razão. Elas são usadas para liquidações no estilo de mercado, bloqueios genéricos de ativos e pagamentos condicionais.
 
-O depósito em garantia do marketplace usa `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` e `ResolveEscrowDispute`. Bloqueios de ativos genéricos usam `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock` e `ExpireAssetLock`. O escrow anônimo espelha o ciclo de vida do mercado com `OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`, `MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`, `CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute` e `ResolveAnonymousEscrowDispute`.
+O escrow de mercado usa `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` e `ResolveEscrowDispute`. Os bloqueios genéricos de ativos usam `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock` e `ExpireAssetLock`. O escrow condicional usa `OpenConditionalEscrow`, `AttestEscrowCondition` e `ExpireConditionalEscrow`.
 
-Estes ISIs atualmente não possuem comandos de CLI de primeira classe. Use construtores de SDK tipados ou cargas de instrução serializadas, e veja [Escrow de Ativo Nativo](/pt/blockchain/escrow.md) para detalhes do ciclo de vida, permissões, consultas, eventos e exemplos de Rust.
+A CLI não tem comandos tipados para essas ISIs. Use os construtores tipados do SDK ou cargas úteis de instruções serializadas e consulte [Escrow nativo de ativos](/pt/blockchain/escrow.md) para ver detalhes do ciclo de vida, permissões, consultas, eventos e exemplos em Rust.
 
-## Liquidação Privada Atômica {#atomic-private-settlement}
+## Instruções financeiras {#financial-instructions}
 
-A família de instruções de liquidação privada atômica governada é separada do Native transparente AMX. `ActivatePrivateSettlementPoolV1` estabelece um pool confidencial com escopo de rota a partir de uma projeção de governança redigida e compromissos de origem canônica. `FinalizeAtomicPrivateSettlementV1` aplica um pacote completo certificado pelo comitê de forma atômica, enquanto `AbortAtomicPrivateSettlementV1` publica apenas o marcador de terminal público autorizado pelo patrocinador.
+O Iroha tem instruções nativas para fluxos de trabalho financeiros comuns:
 
-`RotatePrivateSettlementPoolPolicyV1` é restrito à governança de privacidade. Ele requer o valor exato do resumo criptográfico da governança atual, preserva a rota, o conjunto, o compromisso de vinculação de ativos, a fronteira de estado, os conjuntos de repetição e os registros de resultados do protocolo finalizados, avança a revisão pública em um, e usa uma época de chave de auditor mais recente. A rotação é ativada na sua altura de inclusão e não pode compartilhar essa altura com um registro de resultado de protocolo para a mesma rota/conjunto. A linhagem de revisão pública mantém os registros de resultados do protocolo finalizados antes da reinicialização da rotação válidos e a reprodução exata idempotente; pacotes antigos de políticas em trânsito falham fechados. Os operadores devem reter as chaves de descriptografia antigas para cápsulas armazenadas ou gerenciar e testar a reembalagem de cápsulas antes de destruí-las.
+- `DvpIsi`, `PvpIsi` e `SettleAtomic` trocam vários saldos em uma única etapa: ou todas as partes da liquidação são movidas, ou nenhuma é.
+- `RepoIsi` e suas instruções complementares abrem, verificam e encerram acordos de recompra.
+- `RegisterBond` e suas instruções complementares emitem um título de dívida e pagam seus cupons e seu resgate.
+- `SetAssetTransferAvailability`, `SetAssetTransferControl` e `SetAssetHoldingLimit` permitem que o emissor de um ativo pause as transferências de uma conta, limite o valor que ela envia por dia, semana ou mês ou limite seu saldo.
 
-O caminho permanece desativado por padrão e não é qualificado para produção. Veja [Executar Liquidação Atômica Privada entre Espaços de Dados](/pt/get-started/atomic-private-settlement) para requisitos de configuração, principal de autorização, auditoria, recuperação e liberação.
+Consulte [Instrumentos financeiros](/pt/blockchain/financial-instruments.md) para ver o ciclo de vida e a autorização de cada um.
 
-## Conceder/Revogar {#grant-revoke}
+## Liquidação privada atômica {#atomic-private-settlement}
 
-Instruções de concessão e revogação são usadas para a conta [permissões e funções](permissions.md).
+A família governada de instruções de liquidação privada atômica é separada do Native AMX transparente. `ActivatePrivateSettlementPoolV1` estabelece um pool confidencial restrito a uma rota a partir de uma projeção de governança com dados ocultados e de compromissos de origem canônicos. `RegisterAtomicPrivateSettlementPrepareV1` bloqueia o estado que um pacote preparado usa, antes que os comitês votem para confirmá-lo. `FinalizeAtomicPrivateSettlementV1` aplica atomicamente um pacote completo certificado pelos comitês, enquanto `AbortAtomicPrivateSettlementV1` publica apenas o marcador terminal público autorizado pelo patrocinador.
 
-`Grant` é usado para conceder permanentemente a um usuário uma única permissão ou um grupo de permissões (uma "função"). Funções e permissões concedidas só podem ser removidas através da instrução `Revoke`. Portanto, essas instruções devem ser usadas com cuidado.
+`RotatePrivateSettlementPoolPolicyV1` é restrita à governança de privacidade. Ela exige o digest de governança atual exato, preserva a rota, o pool, o compromisso de vínculo do ativo, a fronteira do estado, os conjuntos de repetição e os recibos finalizados, avança a revisão pública em uma unidade e usa uma época de chave de auditor mais recente. A rotação é ativada na altura em que é incluída e não pode compartilhar essa altura com um recibo da mesma rota/pool. A linhagem pública de revisões mantém os recibos finalizados antes da rotação válidos após reinicializações e idempotentes em repetições exatas. Uma rotação é recusada enquanto houver um pacote preparado registrado no pool. Os operadores devem guardar as chaves de descriptografia antigas para as cápsulas armazenadas, ou governar e testar o reencapsulamento das cápsulas, antes de destruí-las.
 
-Conceder e revogar um papel em uma conta:
+O caminho não faz nada até que a governança ative um pool de liquidação em cada espaço de dados e não está qualificado para produção. Consulte [Executar uma liquidação privada atômica entre espaços de dados](/pt/get-started/atomic-private-settlement) para conhecer os requisitos de configuração, autoridade, auditoria, recuperação e lançamento.
+
+## Conceder e revogar {#grant-revoke}
+
+As instruções de concessão e de revogação são usadas para as [permissões e os papéis](permissions.md) das contas.
+
+`Grant` dá a uma conta uma única permissão ou um grupo de permissões (um "papel"). A concessão permanece em vigor até que uma instrução `Revoke` a remova ou até que o registro do objeto indicado pela permissão seja cancelado. Conceda permissões com cuidado.
+
+Conceda um papel a uma conta e revogue-o:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
 Conceda e revogue tokens de permissão. Os comandos de permissão leem um objeto de permissão da entrada padrão:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-Conceder e revogar permissões em um cargo:
+Conceda e revogue permissões em um papel:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-Estas instruções atualizam o objeto [metadados](/pt/blockchain/metadata.md). Use `SetKeyValue` para inserir ou substituir uma entrada de metadados e `RemoveKeyValue` para excluir uma.
+Estas instruções atualizam os [metadados](/pt/blockchain/metadata.md) de um objeto. Use `SetKeyValue` para inserir ou substituir uma entrada de metadados e `RemoveKeyValue` para excluir uma.
 
-Metadados `set` comandos leem o valor JSON da entrada padrão:
+Os comandos `set` de metadados leem o valor JSON da entrada padrão:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
 O mesmo padrão está disponível para contas, definições de ativos, NFTs, RWAs e gatilhos:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` altera parâmetros em toda a cadeia expostos pelo modelo de dados ativo e executor.
+`SetParameter` altera os parâmetros de toda a cadeia expostos pelo modelo de dados e pelo executor ativos.
 
-Defina um parâmetro passando um único objeto de parâmetro JSON na entrada padrão:
+Defina um parâmetro passando um único objeto JSON de parâmetro na entrada padrão. O objeto indica o grupo de parâmetros e um parâmetro dele. Este exemplo limita um bloco a 512 transações:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -430,43 +417,42 @@ printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
 
 Esta instrução é usada para executar [gatilhos](./triggers.md).
 
-O CLI pode registrar gatilhos e se inscrever em eventos de execução de gatilho diretamente. Ele não fornece um comando `execute trigger` tipado, então para enviar um manual `ExecuteTrigger` instrução, gere um `InstructionBox` serializado com uma SDK ou ferramenta executora e passe o array resultante JSON através de `ledger transaction stdin`:
+Somente um gatilho por chamada, que tem um filtro `ExecuteTrigger`, pode ser executado dessa forma. Você pode passar um objeto JSON como argumentos:
 
 ```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
 ## Outras instruções {#other-instructions}
 
-Iroha também expõe instruções de nível inferior para integração de tempo de execução de software e executor:
+O Iroha também expõe instruções de nível mais baixo para a integração com o ambiente de execução e com o executor:
 
-- `Log`: emitir uma entrada de log durante a execução
-- `CustomInstruction`: transportar cargas úteis JSON específicas do executor
-- `Upgrade`: ativar uma atualização de executor
+- `Log`: emite uma entrada de log durante a execução
+- `CustomInstruction`: transporta cargas úteis JSON específicas do executor. O executor padrão aceita apenas suas próprias cargas úteis de multisig.
+- `Upgrade`: instala um [executor](/pt/blockchain/permissions.md#runtime-validators) compilado para bytecode da IVM. A conta precisa de `CanUpgradeExecutor`.
 
-Envie uma instrução `Log` com o assistente de ping:
+Envie uma instrução `Log` com o utilitário de ping:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
 ```
 
-Envie uma instrução de executor personalizada como um `InstructionBox` serializado. O formato da carga útil é específico do executor, então gere a instrução com o SDK correspondente ou ferramentas do executor:
+Envie uma instrução personalizada para um executor que você instalou na forma de um `InstructionBox` serializado. O formato da carga útil é específico do executor, portanto gere a instrução com o SDK correspondente ou com as ferramentas do executor:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-Atualize o executor a partir de um arquivo de bytecode compilado IVM:
+Atualize o executor a partir de um arquivo de bytecode compilado da IVM:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

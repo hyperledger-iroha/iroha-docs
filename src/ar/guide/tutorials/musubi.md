@@ -1,42 +1,133 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: 621d1795fd1c3cc62462a9a91af68fe684c0ff5293f5e77801420dc8318bac38
+translation_source_hash: f707ebae6f79dcffd092d676f830ccd07cb4793a4ccfb2f2e2be2d923213f4f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Musubi Kotodama الحزم {#musubi-kotodama-packages}
+# حزم Kotodama في Musubi {#musubi-kotodama-packages}
 
-Musubi هو مدير الحزم للإصدار الأول لحزم المصدر Kotodama. يقوم بحل رسم بياني للاعتمادية الدقيقة على السلسلة، ويصادق على مصدر SoraFS يؤرشف ويجمع ويختبر مساحة العمل المحددة، ويقوم ببناء أرشيفات بمواصفة بروتوكول واحدة CAR، وينشر الإصدارات الثابتة من خلال Iroha.
+Musubi هو مدير الحزم وأداة العقود للغة Kotodama، لغة العقود الذكية في Iroha. وهو ينشئ العقد ويصرّفه ويختبره على حاسوبك، وينشره على شبكة، ويستدعيه.
+
+يدير Musubi أيضًا المكتبات المشتركة. فهو يحل مخطط تبعيات دقيقًا مخزّنًا على السلسلة، ويتحقق من أصالة أرشيفات المصدر في SoraFS، ويبني أرشيفات CAR معيارية، وينشر إصدارات غير قابلة للتغيير عبر Iroha.
 
 استخدم Musubi عندما تحتاج إلى:
 
+- إنشاء عقد Kotodama واختباره ونشره واستدعاؤه
 - نشر مكتبات دوال Kotodama قابلة لإعادة الاستخدام
-- تثبيت رسم بياني انتقالي دقيق في `Musubi.lock`
-- إعادة بناء مصدر الاعتماد من قيم الالتزام التشفيري للأرشيف النهائي SoraFS
-- بناء واختبار حزمة واحدة أو مساحة عمل متعددة الحزم
-- تفقد، انشر، اسحب، حافظ، أو استخدم أسماء مستعارة للحزم من خلال السجل على السلسلة
+- تثبيت مخطط التبعيات المتعدية الدقيق في `Musubi.lock`
+- إعادة بناء مصدر التبعيات من الالتزامات التشفيرية النهائية لأرشيفات SoraFS
+- بناء حزمة واحدة أو مساحة عمل متعددة الحزم واختبارها
+- فحص الحزم ونشرها وسحبها من التداول وصيانتها وإعطائها أسماء مستعارة عبر سجل الحزم على السلسلة
+
+## تثبيت Musubi {#install-musubi}
+
+ابنِ الأمر من جذر مستودع Iroha:
+
+```bash
+cargo build --release --locked -p musubi
+export PATH="$PWD/target/release:$PATH"
+musubi --help
+```
+
+## إنشاء عقد واختباره {#create-and-test-a-contract}
+
+ينشئ `musubi new` حزمة جاهزة للعمل: عقد عدّاد، وأربعة اختبارات، وملف README، وملف `.gitignore`.
+
+```bash
+musubi new counter
+cd counter
+
+musubi check
+musubi test
+musubi build
+```
+
+يعثر `check` على الأخطاء، ويشغّل `test` الاختبارات في Iroha Virtual Machine على حاسوبك، ويكتب `build` البايت كود في `target/kotodama/local/counter/dev/counter.to`. ولا يحتاج أي من هذه الأوامر إلى شبكة أو محفظة.
+
+لتشغيل اختبار واحد، استخدم `musubi test --filter owner_raises_the_count --exact`. ولإنشاء حزمة في مجلد موجود مسبقًا، استخدم `musubi init`.
+
+## نشر عقد واستدعاؤه {#deploy-and-call-a-contract}
+
+تستخدم هذه الخطوات [شبكة محلية](/ar/guide/tutorials/index.md#prepare-a-local-network) في `../localnet`. أعطِ Musubi محفظة أولًا، واحصل على نطاق لاسم العقد:
+
+```bash
+musubi wallet import --wallet local --config ../localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+يحتفظ Musubi بالمحافظ في مجلد خاص خارج مشروعك. ولشبكة الاختبار العامة، استخدم `musubi wallet create` و`musubi wallet fund` بدلًا من ذلك: فهما ينشئان حسابًا على Taira ويموّلانه من الصنبور.
+
+اربط الحزمة بالشبكة وأعطِ العقد اسمًا على السلسلة. ثم انشره:
+
+```bash
+musubi network configure localnet --wallet local \
+  --contract counter --alias counter::docs.universal
+musubi deploy --activate \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+```
+
+يكتب `network configure` الملف `Musubi.networks.toml`. وهو يخزّن معرّف الشبكة ومسار ملف إعدادات المحفظة، ولا يخزّن مفتاحًا أبدًا.
+
+يعيد `deploy` بناء العقد بملف التعريف `production`، ويعرض الرسوم، ويرسل المعاملات، وينتظر إلى أن تصبح `Applied`. ويعلن العدّاد عن خطّاف `hajimari` يضبط حالته الأولى. ويرفض العقد كل استدعاء آخر إلى أن يعمل ذلك الخطّاف. ويشغّله `--activate` بعد النشر.
+
+`--max-fee` هو أقصى ما توافق على دفعه مقابل الخطّاف، بالأصل الذي يسمّيه `--max-fee-asset`. والمعرّف أعلاه هو XOR على شبكة محلية مولّدة. ويحجز استدعاء العقد أولًا رسوم حد الغاز الكامل له، وهي نحو 75 XOR هناك، ثم لا يدفع إلا مقابل الغاز الذي استخدمه، وهو أقل من 1 XOR لهذا العقد.
+
+لا يسمح العدّاد بتغييره إلا لحاملي إذن `Increment` الخاص به. احفظ هذا الملف باسم `increment.json`، مع عنوان العقد الذي طبعه `deploy`:
+
+```json
+{
+  "name": "CanUseContractPermission",
+  "payload": {"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}
+}
+```
+
+أبقِ `payload` على سطر واحد من دون مسافات. فلا تقبله CLI إلا بصيغة [JSON المعيارية](/ar/blockchain/metadata.md#json-input-for-the-cli).
+
+امنح الإذن لحسابك، واستدعِ العقد، واقرأ النتيجة:
+
+```bash
+iroha --config ../localnet/client.toml --fee-payer authority \
+  account permission grant --id "<YOUR_ACCOUNT_ID>" < increment.json
+
+musubi call --entrypoint increment --args '{"step":"1"}' \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+musubi view --contract counter --entrypoint current
+```
+
+اكتب وسائط `int` سلاسل نصية عشرية، مثل `"1"`. ويحاكي `call` الاستدعاء قبل أن يوقّع، ويتوقف عندما تفشل المحاكاة. أما `view` فيقرأ الحالة ولا يكلّف شيئًا.
+
+### استعادة نشر منقطع {#recover-an-interrupted-deployment}
+
+يحفظ `deploy` و`call` المعاملات الموقّعة في ملف يومية تحت `target/` قبل إرسالها. وإذا توقف الأمر، فتابع باستخدام مسار ذلك الملف:
+
+```bash
+musubi deploy --resume '<JOURNAL>'
+musubi call --resume '<JOURNAL>'
+```
+
+يتابع Musubi عندئذٍ المعاملات نفسها؛ ولا يوقّع معاملات جديدة. وينشئ `--prepare` ملف اليومية من دون إرسال، ويتخلى `--cancel <JOURNAL>` عن خطة لم تُرسل قط.
 
 ## أسماء الحزم {#package-names}
 
-يستخدم محددات حزمة معيار البروتوكول المفرد:
+تستخدم محدِّدات الحزم المعيارية الصيغة التالية:
 
 ```text
 namespace/package
 ```
 
-تضيف معرفات الإصدار الدقيقة نسخة:
+وتضيف معرّفات الإصدارات الدقيقة رقم الإصدار:
 
 ```text
 namespace/package@version
 ```
 
-لا يوجد `@` مقدم قبل مساحة الاسم. مساحة الاسم هي إما جذر مساحة البيانات مثل `universal` أو مساحة بيانات مؤهلة بالنطاق مثل `dex.universal`. يربط سجل البلوك تشين تلك مساحة الاسم الهيكلية بمساحة بيانات منزلية ثابتة قبل أن يمكن المطالبة بالحزمة.
+لا يسبق مساحةَ الأسماء رمز `@`. ومساحة الأسماء إما جذر مساحة بيانات مثل `universal`، وإما مساحة بيانات مسبوقة بنطاق مثل `dex.universal`. ويربط دفتر الأستاذ مساحة الأسماء البنيوية تلك بمساحة بيانات أصلية ثابتة واحدة قبل أن يمكن حجز حزمة فيها.
 
-## البيان الفني وملف القفل {#manifest-and-lockfile}
+## ملف البيان وملف القفل {#manifest-and-lockfile}
 
-تستخدم الحزمة مخطط الإصدار الأول المغلق `Musubi.toml`. يجب أن يعلن البيان الفني عن `manifest-version = 1`، إصدار Kotodama `"1"`، ونسخة IVM ABI `1`; لا يوجد بيان فني بديل أو وضع ABI.
+تستخدم الحزمة مخطط `Musubi.toml` المغلق للإصدار الأول. ويجب أن يعلن ملف البيان `manifest-version = 1`، وطبعة Kotodama بالقيمة `"1"`، وإصدار ABI الخاص بـ IVM بالقيمة `1`؛ ولا يوجد ملف بيان بديل أو نمط ABI بديل.
 
 ```toml
 manifest-version = 1
@@ -57,21 +148,37 @@ package = "std.universal/math"
 version = "^1.0.0"
 ```
 
-يمكن للاعتمادات استخدام إصدارات دقيقة، متطلبات القوس أو الموجة، الأحرف الجامحة مثل `1.*`، ومجموعات المقارنات المفصولة بفواصل مثل `>=1.0.0,<2.0.0`. مفتاح جدول الاعتماد هو الاسم المستعار للاستيراد المحلي الأبوي؛ `package` هو دائماً محدد سجل البروتوكول القياسي الفردي.
+هذا المثال مكتبة. وتستطيع الحزمة أيضًا أن تعلن عن عقود واختبارات:
 
-`Musubi.lock` يربط الرسم البياني بـ `NetworkId` المستمد مباشرة من الأصل ولقطة سجل نهائي. يسجل جذور مساحات العمل المختارة والعقد النهائية للإصدارات، بما في ذلك الإصدار، المصدر، الواجهة، الأرشيف، ABI، وقيم الالتزام التشفيري لحافة الاعتماد الدقيقة. يُسمح بالإصدارات المتوازية عندما تتطلب المخطط المحلّل ذلك.
+```toml
+[[contract]]
+name = "counter"
+path = "contracts/counter.ko"
 
-## تكوين Taira SoraFS جلب {#configure-taira-sorafs-fetching}
+[[test]]
+name = "counter"
+path = "tests/counter.test.ko"
+```
 
-Taira هو الشبكة الاختبارية العامة لهذا التدفق العملي. ابدأ من إعدادات عميل Taira مع السلسلة المتاحة حاليا وهوية الشبكة المستمدة من الأصل المثبتة حاليًا، ثم أضف الروابط المصادقة الخاصة بالمزود أدناه. يمكن أن يؤدي إعادة ضبط Taira إلى تغيير `NetworkId`؛ قم بتحديثه من ملف النشر الموقع بدلاً من استنتاجه من السلسلة المستقرة UUID. يجب أن تبقى مواد توقيع الحساب ومفاتيح مشغلي المزود في ملفات بيئة تنفيذ البرمجيات الخاصة بالمالك فقط.
+يضبط جدول `[lints]` مستوى لكل قاعدة فحص في المصرِّف، مثل `unused-local = "deny"`. ويسرد `koto explain --list` قواعد الفحص. ولبناء عدة حزم معًا، ضعها تحت مجلد واحد يحتوي ملف `Musubi.toml` فيه على جدول `[workspace]` يتضمن `members`.
+
+يمكن أن تستخدم التبعيات إصدارات دقيقة، أو متطلبات العلامة ^ أو العلامة ~، أو أحرف بدل مثل `1.*`، أو مجموعات مقارنة مفصولة بفواصل مثل `>=1.0.0,<2.0.0`. ومفتاح جدول التبعيات هو الاسم المستعار للاستيراد داخل الحزمة الأم؛ أما `package` فهو دائمًا محدِّد سجل الحزم المعياري.
+
+يربط `Musubi.lock` المخطط بقيمة `NetworkId` الدقيقة المشتقة من كتلة التكوين وبلقطة نهائية لسجل الحزم. وهو يسجّل جذور مساحة العمل المحددة وعقد الإصدارات غير القابلة للتغيير، بما فيها الالتزامات التشفيرية للإصدار والمصدر والواجهة والأرشيف وABI وروابط التبعيات الدقيقة. ويُسمح بإصدارات متوازية عندما يتطلبها المخطط الناتج عن الحل.
+
+## ضبط الجلب من SoraFS على Taira {#configure-taira-sorafs-fetching}
+
+لا تحتاج إلى هذا القسم إلا عندما تعتمد الحزمة على مكتبة من سجل الحزم.
+
+Taira هي شبكة الاختبار العامة لسير العمل هذا. ابدأ من إعدادات عميل Taira التي تتضمن السلسلة المحفوظة في المستودع وهوية الشبكة الحالية المثبّتة المشتقة من كتلة التكوين، ثم أضف أدناه روابط الجلب الموثَّقة الخاصة بالمزوّد. وقد تغيّر إعادة ضبط Taira قيمة `NetworkId`؛ حدّثها من ملف تعريف النشر الموقّع بدلًا من استنتاجها من UUID السلسلة الثابت. ويجب أن تبقى مواد توقيع الحساب ومفاتيح مشغّل المزوّد في ملفات تشغيل مقصورة على المالك.
 
 ```toml
 torii_url = "https://taira.sora.org/"
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 
 [musubi.fetch]
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 client_id = "musubi-taira"
 request_timeout_ms = 30000
 
@@ -82,131 +189,180 @@ operator_public_key = "REPLACE_WITH_PROVIDER_AUTHORIZED_OPERATOR_PUBLIC_KEY"
 operator_private_key_file = "./secrets/taira-sorafs-provider.key"
 ```
 
-اكتشف مقدمي Taira المعتمدين من جذر شبكة الاختبار العامة:
+قبل استخدام `network_id` هذا، قارنه بالمعرّف الذي تبلّغ عنه العقدة وبإعلان المشغّل:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+اكتشف مزوّدي Taira المقبولين من العنوان الجذري لشبكة الاختبار العامة:
 
 ```bash
 export TAIRA_ROOT=https://taira.sora.org
 curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
 ```
 
-يقدّم فهرس الموفر هويات الموفر ونقاط النهاية المعلَن عنها API. احصل على تفويض المشغل المطابق من الموفر المختار. يستخدم بيئة تنفيذ البرمجيات هذا المفتاح لطلب رموز التدفق المحدودة؛ الرموز ليست CLI وسائط أو محتوى ملف القفل.
+يوفر فهرس المزوّدين هويات المزوّدين ونقاط النهاية المعلنة. احصل على تفويض المشغّل المطابق من المزوّد الذي اخترته. وتستخدم بيئة التشغيل ذلك المفتاح لطلب رموز بث محدودة؛ وهذه الرموز ليست من وسائط CLI ولا من محتوى ملف القفل.
 
-لا تستخدم Taira رمز التحقق URL كـ `url`. المدققون المسجلون قد تم دمجهم SoraFS التخزين معطل. لهم `https://taira-validator-{1,2,3,4}.sora.org` API النقاط النهائية تقبل تسجيل الرقم السري، في حين أن قراءة الأرشيف تستخدم مزود الخدمة المقبول المختار HTTPS الأصل.
+لا تستخدم عنوان URL الخاص بالتثبيت لدى مدققي Taira قيمةً لـ `url`. فتخزين SoraFS المدمج معطّل لدى المدققين الواردين في المستودع. وتقبل نقاط نهايتهم `https://taira-validator-{1,2,3,4}.sora.org` تسجيل التثبيت، بينما تستخدم قراءات الأرشيف منشأ HTTPS الخاص بالمزوّد المقبول الذي اخترته.
 
 ## سير العمل المحلي {#local-workflow}
 
-من جذر مساحة العمل Iroha المصدرية، قم بإنشاء أو دخول دليل الحزمة وتشغيل Musubi عبر Cargo:
+أنشئ حزمة مكتبة، وأضف تبعية، وشغّل كل خطوة بإعدادات العميل من القسم أعلاه:
 
 ```bash
-mkdir -p examples/swap-core
-cd examples/swap-core
+mkdir swap-core
+cd swap-core
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  init . --namespace dex.universal --name swap-core --export quote
+musubi init . --template library \
+  --namespace dex.universal --name swap-core --export quote
+musubi add std.universal/math --version '^1.0.0' --rename math
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  add std.universal/math --version '^1.0.0' --rename math
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- fetch --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- check --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- build --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- test --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- package --config client.toml
+musubi fetch --config client.toml
+musubi check --config client.toml
+musubi build --config client.toml
+musubi test --config client.toml
+musubi package --config client.toml
 ```
 
-`fetch` يحل الرسم البياني للسجل النهائي، ويحدث `Musubi.lock` عند السماح، ويملأ ذاكرة التخزين المؤقت المحلية غير القابلة للتغيير من مواقع SoraFS المصادَق عليها. تقوم `check` و`build` و`test` و`package` بنفس عمليات التحقق من الرسم البياني وذاكرة التخزين المؤقت قبل بدء عملها الخاص.
+يحل `fetch` مخطط سجل الحزم النهائي، ويحدّث `Musubi.lock` عندما يُسمح بذلك، ويملأ ذاكرة التخزين المؤقت المحلية غير القابلة للتغيير من مواقع SoraFS الموثَّقة. وتجري `check` و`build` و`test` و`package` فحوص المخطط وذاكرة التخزين المؤقت نفسها قبل عملها.
 
-استخدم `--locked` لرفض أي تغيير في ملف القفل. استخدم `--offline` فقط عندما يكون كل من فهرس التسجيل وكل أرشيف مطلوب مخزنًا مؤقتًا بالفعل. يجمع `--frozen` بين هذين الشرطين. يفشل الفشل في ذاكرة التخزين المؤقت أوفلاين؛ Musubi لا يكتب أبدًا ملف قفل غير محلول.
+استخدم `--locked` لرفض أي تغيير في ملف القفل. ولا تستخدم `--offline` إلا عندما يكون فهرس سجل الحزم وكل أرشيف مطلوب مخزّنين مؤقتًا بالفعل. ويجمع `--frozen` بين القيدين. وفي وضع عدم الاتصال يفشل الأمر إذا غاب عنصر عن ذاكرة التخزين المؤقت؛ ولا يكتب Musubi أبدًا ملف قفل لم يكتمل حله.
 
-يتم ربط مصادر الاعتماد عن طريق إعادة كتابة الاستدعاءات الفنية المؤهلة مثل `math::add()` إلى أسماء داخلية حتمية Kotodama. تقنية الاعتماد تم رفض الاستدعاء لوظيفة غير مصدّرة. المكتبات المستوردة تكشف عن الوظائف؛ الأهداف المحلية `[[contract]]` و `[[test]]` تظل أهداف حزمة صريحة.
+تُربط مصادر التبعيات بإعادة كتابة الاستدعاءات المؤهلة مثل `math::add()` إلى أسماء Kotodama داخلية حتمية. ويُرفض استدعاء دالة غير مصدَّرة من إحدى التبعيات. وتعرض المكتبات المستوردة دوالًا؛ أما أهداف `[[contract]]` و`[[test]]` المحلية فتبقى أهدافًا صريحة للحزمة.
 
 ## التحقق من ذاكرة التخزين المؤقت وإصلاحها {#cache-verification-and-repair}
 
-تعمل أوامر ذاكرة التخزين المؤقت العامة على الأرشيفات غير القابلة للتغيير والمنشورة في السجل:
+تعمل أوامر ذاكرة التخزين المؤقت العامة على أرشيفات غير قابلة للتغيير وملتزَم بها تشفيريًا في سجل الحزم:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache verify --all --config client.toml
+musubi cache verify --all --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache repair --config client.toml
+musubi cache repair --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache prune --dry-run --config client.toml
+musubi cache prune --dry-run --config client.toml
 ```
 
-`cache repair` يحتجز السلالات الموثوقة الفاسدة ويسترجع الأرشيفات الدقيقة عند السماح بذلك بأدلة المزود النهائية. يتم تقليم البيانات عمداً بطريقة مغلقة عند الطفرات الحية غير الفارغة؛ استخدم `--dry-run` لفحص المرشحين المصنفين.
+يعزل `cache repair` العناصر التابعة الموثوقة التي تلفت، ويعيد جلب الأرشيفات الدقيقة عندما تسمح بذلك أدلة المزوّد النهائية. ويرفض التقليم عمدًا أي تغيير فعلي غير فارغ بدل السماح به؛ استخدم `--dry-run` لفحص العناصر المرشّحة بعد تصنيفها.
 
-## التغليف والنشر {#packaging-and-publishing}
+## التحزيم والنشر {#packaging-and-publishing}
 
-افحص مجموعة الملفات الإيجابية النظيفة قبل كتابة الأرشيف، ثم قم ببناء حزمة واحدة وفقًا لمعيار البروتوكول:
+افحص قائمة الملفات المضمّنة صراحةً في نسخة نظيفة قبل كتابة أرشيف، ثم ابنِ الحزمة المعيارية:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --list --locked --config client.toml
+musubi package --list --locked --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --locked --config client.toml
+musubi package --locked --config client.toml
 ```
 
-`package` يكتب `target/package/<namespace>-<name>-<version>.car`. يربط CAR حزمة المواصفات الفنية المعيارية للبروتوكول الفردي، والمواصفات الفنية لإصدار الدلالة، وقفل التحقق الدقيق، وشجرة المصدر، قيمة الهضم التشفيري للواجهة، وقيمة الالتزام التشفيري للأرشيف SoraFS. لا توجد أوامر منفصلة `pack`، `--car-out`، `--sorafs-manifest-out`، أو `--source-plan-out` في الإصدار الأول CLI.
+يكتب `package` الملف `target/package/<namespace>-<name>-<version>.car`. ويربط ملف CAR معًا ملف بيان الحزمة المعياري، وملف بيان الإصدار الدلالي، وملف القفل الدقيق للتحقق، وشجرة المصدر، والملخص التشفيري للواجهة، والالتزام التشفيري لأرشيف SoraFS. ولا توجد أوامر منفصلة `pack` أو `--car-out` أو `--sorafs-manifest-out` أو `--source-plan-out` في CLI الخاصة بالإصدار الأول.
 
-النشر هو سير عمل شبكي موقع وقابل للاستئناف. يجب أن يحتوي `client.toml` المحدد على ربط `[musubi.publication]` المطلوب بالإضافة إلى الحساب وتكوين الشبكة Taira. حزّم عضو مساحة العمل واحدًا بالضبط:
+النشر سير عمل شبكي موقّع وقابل للاستئناف. ويجب أن يحتوي ملف `client.toml` المحدد على قيم `[musubi.publication]` المطلوبة إضافةً إلى إعدادات الحساب وشبكة Taira:
+
+| المفتاح | القيمة |
+| --- | --- |
+| `seed_ingress_url` | عنوان HTTPS للخدمة التي تستقبل الأرشيف |
+| `storage_coordinator_url` | عنوان HTTPS للخدمة التي تثبّت الأرشيف وتنسخه |
+| `ingress_broker` | معرّف حساب خدمة الاستقبال المقبولة |
+| `seed_provider` | معرّف أول مزوّد تخزين في SoraFS |
+| `expected_policy_revision` | نسخة سياسة سجل الحزم التي تتوقعها |
+| `provider_gateways` | لكل مزوّد: `provider_id` و`url` و`attestation_url` |
+| `request_timeout_ms` | مهلة طلب اختيارية |
+| `namespace_delegation_file` | إثبات اختياري بأن مالك مساحة الأسماء يسمح لك بالنشر |
+
+احصل على هذه القيم من مشغّل سجل الحزم. ويجب أن تكون مساحة أسماء الحزمة مسجّلة في دفتر الأستاذ، ويرفض `musubi publish` مساحة الأسماء المؤقتة `local`. احزم عضوًا واحدًا بالضبط من مساحة العمل:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  publish -p dex.universal/swap-core --locked --config client.toml
+musubi publish -p dex.universal/swap-core --locked --config client.toml
 ```
 
-استخدم `--detach` للعودة بعد أن يكون سجل العملية والحدود الأولية للزراعة دائمة. واصل عملية دائمة باستخدام `publish --resume <operation-id> --config client.toml`. المسار الأضيق `--recover <operation-id>` يعيد البناء فقط سجلات مساعدة ثابتة مفقودة لمجلة قبل الدخول نقية. لا يوجد نشر `--dry-run` أو تحميل عام بديل عام؛ شغّل `package --list` و `package` للفحص المحلي قبل الإقلاع.
+استخدم `--detach` للعودة بعد أن يُحفظ ملف يومية العملية وحد استقبال الأرشيف الأولي حفظًا دائمًا. وتابع عملية محفوظة باستخدام `publish --resume <operation-id> --config client.toml`. أما المسار الأضيق `--recover <operation-id>` فلا يعيد إلا بناء الملفات المرافقة المفقودة غير القابلة للتغيير لملف يومية سليم لم يصل إلى مرحلة الاستقبال. ولا يوجد خيار `--dry-run` للنشر، ولا بديل احتياطي عام للرفع العلني؛ شغّل `package --list` و`package` للفحص المسبق المحلي.
 
 ## استعلامات السجل ودورة الحياة {#registry-queries-and-lifecycle}
 
-ابحث وتفقد السجل النهائي باستخدام نفس تكوين العميل Taira:
+ابحث في سجل الحزم النهائي وافحصه بإعدادات عميل Taira نفسها:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  search swap --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  info dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  versions dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  alias resolve swap --config client.toml
+musubi search swap --config client.toml
+musubi info dex.universal/swap-core --config client.toml
+musubi versions dex.universal/swap-core --config client.toml
+musubi alias resolve swap --config client.toml
 ```
 
-السحب يستبعد إصدارًا ثابتًا من القرارات الجديدة بينما تظل الأقفال الدقيقة الموجودة قابلة للتكرار. اقرأ مراجعة السحب الحالية أولاً، ثم قدم تعديل المقارنة والتعيين:
+يستبعد سحب إصدار ثابت من التداول ذلك الإصدار من عمليات الحل الجديدة، بينما تظل ملفات القفل الدقيقة الحالية قابلة لإعادة الإنتاج. اقرأ رقم نسخة السحب الحالي أولًا، ثم أرسل تعديلًا من نوع المقارنة ثم الضبط. ورقم النسخة هو `revisions.yank` في نتيجة الاستعلام `/v1/musubi/queries/exact-release`:
 
 ```bash
 : "${EXPECTED_YANK_REVISION:?set the current non-zero yank revision}"
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  yank dex.universal/swap-core 0.1.0 \
+musubi yank dex.universal/swap-core 0.1.0 \
   --expected-revision="$EXPECTED_YANK_REVISION" \
   --reason="bad archive" \
   --config client.toml
 ```
 
-استخدم `unyank` مع نفس الحزمة والإصدار والمراجعة المقروءة حديثًا لعكس تلك الحالة. ملكية الحزمة وأدوار المسؤول عن الصيانة تتحكم في النشر والإلغاء والبيانات الوصفية، وأذونات موقع الأرشيف. للأسماء المستعارة العالمية تسجيلها المسعّر الخاص بها، وتاريخ إعادة الاستهداف، ومراجعات المقارنة والتعيين؛ فهي ليست اختصارات ملكية الحزمة.
+استخدم `unyank` مع الحزمة والإصدار نفسيهما ورقم نسخة قُرئ حديثًا لعكس تلك الحالة. وتتحكم ملكية الحزمة وأدوار مشرفي الصيانة في أذونات النشر والسحب من التداول والبيانات الوصفية ومواقع الأرشيف. وللأسماء المستعارة العالمية تسجيل مدفوع وسجل لإعادة التوجيه وأرقام نسخ خاصة بها تعمل بأسلوب المقارنة ثم الضبط؛ وهي ليست طرقًا مختصرة إلى ملكية الحزم.
 
-## Iroha الأسطح {#iroha-surfaces}
+يدير `musubi owner` الأشخاص المسؤولين عن الحزمة. يعرض `invite` دورًا، ويقبله `accept`، وتدير `list` و`set-role` و`remove` الأعضاء. ويتحكم المالك في كل شيء. أما مشرف الصيانة فيحصل على أي من أربعة أذونات: `--publish` و`--yank` و`--metadata` و`--archive-locations`.
 
-Musubi يستخدم تعليمات واستفسارات V1 الإصدار الأول:
+## توليد شيفرة العميل {#generate-client-code}
 
-|سطح|الغرض|
+يقرأ `musubi bindgen` عقدًا مصرَّفًا ويكتب دوال محددة الأنواع لبناء الطلبات ودوال لفك ترميز النتائج من أجل تطبيق:
+
+```bash
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language typescript --out counter.ts
+```
+
+يقبل `--language` القيم `typescript` و`swift` و`kotlin`. ولا توقّع الشيفرة المولّدة المعاملات ولا تختار الرسوم؛ فاستخدمها مع [حزمة SDK](/ar/guide/tutorials/index.md) المطابقة.
+
+## المحررات والنصوص البرمجية {#editors-and-scripts}
+
+`musubi lsp` خادم لغة للمحررات. وهو يوفر التشخيص والتنقل لعقود مساحة العمل ومكتباتها.
+
+للنصوص البرمجية، يكتب `--format json` مستند JSON واحدًا إلى الخرج القياسي. وتقبل `check` و`build` و`test` أيضًا `--format sarif` لأدوات فحص الشيفرة. وتبيّن حالة الخروج نوع الإخفاق:
+
+| الحالة | المعنى |
+| --- | --- |
+| 0 | نجاح |
+| 2 | خطأ في الاستخدام أو ملف البيان أو مساحة العمل |
+| 3 | مشكلة في ملف القفل |
+| 4 | مشكلة في تبعية، أو ملف مفقود في وضع عدم الاتصال |
+| 5 | إخفاق سجل الحزم أو الشبكة |
+| 6 | غير مصرّح به |
+| 7 | حزمة أو أرشيف أو ذاكرة تخزين مؤقت غير صالحة |
+| 8 | خطأ من المصرِّف |
+| 9 | إخفاق النشر |
+| 10 | خطأ في ملف |
+| 11 | فشل أحد الاختبارات |
+| 70 | خطأ داخلي |
+
+## واجهات Iroha {#iroha-surfaces}
+
+يستخدم Musubi تعليمات V1 واستعلاماته الخاصة بالإصدار الأول:
+
+| الواجهة | الغرض |
 | ---------------------------------------------------- | -------------------------------------------------------------- |
-| `RegisterMusubiNamespaceBindingV1`                   |اربط مساحة الأسماء بمساحة البيانات المستقرة الخاصة بها.|
-|`RegisterMusubiArchiveV1`|سجل قيمة التزام تشفيرية لمصدر أرشيف مصادق غير قابل للتغيير.|
-| `AddMusubiArchiveLocationV1`                         |أضف أو جدد موقع أرشيف SoraFS المثبت.|
-| `PublishMusubiReleaseV1`                             |اطلب أو حدّث حزمة وانشر إصدارًا واحدًا غير قابل للتغيير.|
-| `SetMusubiReleaseYankV1`                             |قارن وقم بتعيين حالة النسخة المسحوبة للإصدار الدقيق.|
-| `InviteMusubiPackageMaintainerV1`                    |ابدأ تدفق دعوة دور الحزمة الصريحة.|
-| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1`    |سجّل أو أعد استهداف اسم مستعار عام مُدار.|
-|`AssertMusubiReleaseDigestV1`|أكد القيمة الدقيقة وغير القابلة للتغيير لهضم التشفير.|
-| `FindMusubiExactPackageV1`                           |اقرأ حزمة واحدة بالضبط وتعديلاتاتها.|
-| `FindMusubiExactReleaseV1`                           |اقرأ نسخة إصدار واحدة بالضبط.|
-| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` |حل أو سرد المرشحين النهائيين للإصدار.|
-| `FindMusubiArchiveLocationsV1`                       |اقرأ مواقع الأرشيف المدعومة من المزود النهائية.|
-| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1`     |اقرأ الهدف الحالي للاسم المستعار أو تاريخه الثابت.|
+| `RegisterMusubiNamespaceBindingV1` | ربط مساحة أسماء بمساحة بياناتها الأصلية الثابتة. |
+| `RegisterMusubiArchiveV1` | تسجيل التزام تشفيري موثَّق وغير قابل للتغيير لأرشيف مصدر. |
+| `RegisterMusubiProviderBundleAttestationV1` | تسجيل الإثبات بأن مزوّد تخزين يحتفظ بأرشيف. |
+| `AddMusubiArchiveLocationV1` | إضافة موقع أرشيف مُثبَت في SoraFS أو تجديده. |
+| `RetireMusubiArchiveLocationV1` | إنهاء استخدام موقع أرشيف. |
+| `PublishMusubiReleaseV1` | حجز حزمة أو تحديثها، ونشر إصدار واحد غير قابل للتغيير. |
+| `SetMusubiReleaseYankV1` | ضبط حالة السحب من التداول لإصدار محدد بأسلوب المقارنة ثم الضبط. |
+| `SetMusubiPackageMetadataV1` | تغيير البيانات الوصفية القابلة للتعديل للحزمة. |
+| `InviteMusubiPackageMaintainerV1` | بدء مسار الدعوة الصريحة إلى دور في الحزمة. |
+| `RecoverMusubiPackageV1` | استعادة التحكم في حزمة عبر الحوكمة. |
+| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` | تسجيل اسم مستعار عالمي خاضع للحوكمة أو إعادة توجيهه. |
+| `SetMusubiArtifactTakedownV1` | حجب ناتج أو إعادته عبر الحوكمة. |
+| `AssertMusubiReleaseDigestV1` | تأكيد الملخص التشفيري الدقيق غير القابل للتغيير لإصدار. |
+| `FindMusubiExactPackageV1` | قراءة حزمة واحدة محددة وأرقام نسخها. |
+| `FindMusubiExactReleaseV1` | قراءة لقطة إصدار واحد محدد. |
+| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` | حل الإصدارات المرشّحة النهائية أو سردها. |
+| `FindMusubiMaintainersV1` | سرد أعضاء حزمة. |
+| `FindMusubiArchiveLocationsV1` | قراءة مواقع الأرشيف النهائية المدعومة بمزوّدين. |
+| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` | قراءة الهدف الحالي للاسم المستعار أو سجله غير القابل للتغيير. |
+| `FindMusubiOrderedPrefixV1` | سرد الحزم حسب بداية اسمها. |
 
-Torii يكشف عن عائلة مسار التطبيق تحت `/v1/musubi/*`. أدوات MCP تستخدم الأسماء الحالية `iroha.musubi.queries.*` و `iroha.musubi.instructions.*`. انظر إلى [Torii API نقاط النهاية](/ar/reference/torii-endpoints.md) و [مرجع الاستعلام](/ar/reference/queries.md) للخريطة الأوسع API.
+يوفر Torii عائلة مسارات التطبيق تحت `/v1/musubi/*`. وتستخدم أدوات MCP الأسماء الحالية `iroha.musubi.queries.*` و`iroha.musubi.instructions.*`. راجع [نقاط نهاية Torii](/ar/reference/torii-endpoints.md) و[مرجع الاستعلامات](/ar/reference/queries.md) للاطلاع على خريطة API الأوسع.

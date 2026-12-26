@@ -1,53 +1,54 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/best-practices/security-and-access.md
-translation_source_hash: f0163734d618d91337b437da703743014d01c57c4cb603fbc2e66316f3654779
+translation_source_hash: ee909402374fdbf7b9b23667693ed8074299f54a05445581c176013070868613
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 安全與獲取 {#security-and-access}
+# 安全性與存取 {#security-and-access}
 
-Iroha 的安全實踐應基於嚴格授權主體,控制金鑰保管,明確網路曝光和可審計的變化.
+Iroha 的安全實務應以範圍較窄的授權、受控的金鑰保管、明確的網路公開範圍與可稽核的變更為基礎。
 
-## 關鍵的監護 {#key-custody}
+## 金鑰保管 {#key-custody}
 
-- 生成生產級的輸入金鑰,並在儲存庫外儲存私鑰,發行跟蹤器,提示,聊天日誌和 CI 輸出.
-- 使用單獨的金鑰材料為客戶,對等節點,創世簽名,驗證者,費用贊助商和技術帳戶.
-- 按書面程式旋轉鍵,然後在現場事件之前練習恢復.
-- 使用硬體支援或作業系統支援的儲存,當部署風險合理時使用高價值簽名金鑰.
+- 以正式環境等級的熵產生正式環境金鑰，並將私鑰存放在儲存庫、議題追蹤系統、提示、聊天記錄與 CI 輸出之外。
+- 用戶端、對等節點、創世區塊簽署、驗證節點、費用贊助者與技術帳戶應使用不同的金鑰資料。
+- 依照書面流程輪替金鑰，並在實際事故發生之前演練復原。
+- 當部署風險有此必要時，高價值的簽署金鑰應使用硬體或作業系統支援的儲存。
 
-檢視 [生成加密金鑰](/zh-hant/guide/security/generating-cryptographic-keys.md)和 [儲存加密密碼金鑰 ](/zh-hant/guide/security/storing-cryptographic-keys.md).
+請參閱[產生密碼學金鑰](/zh-hant/guide/security/generating-cryptographic-keys.md)與[儲存密碼學金鑰](/zh-hant/guide/security/storing-cryptographic-keys.md)。
 
-## 許可證 {#permissions}
+## 權限 {#permissions}
 
-- 允許支援工作流程的最小許可權符號或角色.
-- 最好為服務,觸發器,代理和自動化提供專用技術帳戶. 避免透過個人運營商帳戶執行長期自動化.
-- 在生產啟動之前,審查對等節點管理,後設資料突變,鑄造、銷毀,觸發註冊,執行器更改和 SORA/Nexus 治理權.
-- 在需要這些臨時許可權的維護時段或遷移完成後，撤銷這些許可權。
+- 授予能支援工作流程的最小權限權杖或角色。
+- 服務、觸發器、代理程式與自動化應優先使用專用的技術帳戶。避免透過維運人員的個人帳戶執行長期運作的自動化。
+- 在創世區塊中決定由誰持有 `CanManagePeers`、`CanManageRoles` 與 `CanUpgradeExecutor`。預設執行器不允許任何人在之後授予這些權限。
+- 在正式環境上線之前，審查對等節點管理、中繼資料變更、鑄造、銷毀、觸發器註冊、執行器變更與 SORA/Nexus 治理的權限。
+- 在需要暫時性權限的維護時段或遷移結束後，撤銷這些權限。
 
-檢視 [許可證](/zh-hant/blockchain/permissions.md)和 [許可證代幣 ](/zh-hant/reference/permissions.md).
+請參閱[權限](/zh-hant/blockchain/permissions.md)與[權限權杖](/zh-hant/reference/permissions.md)。
 
 ## 網路暴露 {#network-exposure}
 
-- 根據環境限制對等節點到對等節點, Torii,遠端測量和運營商路線.公眾閱讀訪問並不意味著公開寫入或運營商訪問.
-- 使用 VPNs,防火牆,反向代理, TLS 終止和適合部署時的速度限制.
-- 保持基本作者憑證,代理代幣和轉發的標題在已提交配置之外.
-- 測試未經授權的客戶無法進入受限制的路線.
+- 依環境限制點對點、Torii、遙測與維運人員路由。開放公開讀取，並不代表開放公開寫入或維運存取。
+- 在適合該部署的地方，使用 VPN、防火牆、反向代理、TLS 終止與速率限制。
+- 不要讓基本驗證的認證資訊、代理伺服器權杖與轉送的標頭出現在已提交至儲存庫的設定中。
+- 測試未經授權的用戶端是否確實無法連線至受限制的路由。
 
-檢視 [虛擬私人網路](/zh-hant/guide/security/vpn.md)和 [Torii 端點](/zh-hant/reference/torii-endpoints.md).
+請參閱[虛擬私人網路](/zh-hant/guide/security/vpn.md)與 [Torii 端點](/zh-hant/reference/torii-endpoints.md)。
 
-## 監控欺詐和濫用 {#fraud-and-abuse-monitoring}
+## 詐欺與濫用監控 {#fraud-and-abuse-monitoring}
 
-- 監控賬本事件和運營訊號,以發現意外的資產流動,許可授予,觸發變化,對等節點變化以及反覆拒絕交易.
-- 儲存證據使用交易雜湊,區塊高度,事件記錄,日誌和狀態快照.
-- 對受影響的資產或工作流程負責的安全,運營和企業所有者提供路線警報.
+- 監控帳本事件與維運訊號，以發現非預期的資產移動、權限授予、觸發器變更、對等節點變更與重複遭拒的交易。
+- 以交易雜湊、區塊高度、事件記錄、日誌與狀態快照保全相關跡證。
+- 將警示送交負責受影響資產或工作流程的安全、維運與業務負責人。
 
-檢視 [欺詐監控](/zh-hant/guide/security/fraud-monitoring.md).
+請參閱[詐欺監控](/zh-hant/guide/security/fraud-monitoring.md)。
 
-## 代理和自動化防護軌道 {#agent-and-automation-guardrails}
+## 代理程式與自動化防護措施 {#agent-and-automation-guardrails}
 
-- 使用唯讀許可權啟動自動化,並僅在工作流程被審查後新增寫入許可權.
-- 要求人類明確批准現場網路突變,除非自動化是故意部署的生產服務.
-- 不要把私鑰暴露在代理人的提示上.使用區域性程式碼,從環境變數,鍵鏈,硬體簽名器或無視配置檔案中載入秘密.
-- 記錄自動化決策以支援審計的方式,而不洩露秘密材料.
+- 自動化先從唯讀權限開始，只有在工作流程經過審查之後才加入寫入授權。
+- 對實際網路的變更應要求明確的人工核准，除非該自動化是刻意部署的正式環境服務。
+- 不要在給代理程式的提示中暴露私鑰。請使用本機程式碼，從環境變數、鑰匙圈、硬體簽署裝置或版本控制所忽略的設定檔載入機密資訊。
+- 以能夠支援稽核且不洩漏機密資料的方式，記錄自動化的決策。

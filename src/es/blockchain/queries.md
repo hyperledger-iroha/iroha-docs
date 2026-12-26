@@ -1,89 +1,130 @@
 ---
 translation_locale: es
 translation_source: /blockchain/queries.md
-translation_source_hash: 234c831c97bb93996e6cf51505921ff509e233408cf2faf6a9b23641e5642040
+translation_source_hash: 167157481c6e0b13b435a8e50a0c31e88f1980f3f9631de43f79325d2bcce9a1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-
-<script setup>
-import WarningFatQuery from './WarningFatQuery.vue'
-</script>
 
 # Consultas {#queries}
 
-Los suscriptores de eventos y los filtros pueden seguir los cambios en el estado de la blockchain. Use una consulta cuando necesite una vista directa del estado actual.
+Los suscriptores y los filtros de eventos pueden seguir los cambios del estado de la blockchain. Usa una consulta cuando necesites ver directamente el estado actual.
 
-Las consultas son pequeños objetos similares a instrucciones. Envía una a un par de red Iroha para recibir detalles de su vista actual del estado del mundo.
+Las consultas son objetos pequeños, parecidos a las instrucciones. Envía una a un nodo de Iroha para recibir datos de su vista actual del estado mundial.
 
-Una red puede exponer otra información. La información del estado mundial consultable es el único tipo que se garantiza que esté disponible en cada red Iroha.
+Hay dos maneras de leer:
 
-Para cada despliegue de Iroha, podría haber otra información disponible. Por ejemplo, la disponibilidad de datos de telemetría depende de los administradores de la red. Es completamente su decisión si quieren o no asignar potencia de procesamiento para rastrear el trabajo en lugar de usarla para realizar el trabajo real. En contraste, algunas funciones siempre son necesarias, por ejemplo, tener acceso a su saldo de cuenta.
+| Manera | Para qué usarla | Cómo funciona |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Rutas de colecciones | Listas en aplicaciones, paneles y scripts | JSON en rutas `/v1/...`, con filtros, ordenación y un cursor de página |
+| Consultas firmadas del libro mayor | Un objeto exacto, o un resultado tipado en Rust o en un contrato inteligente | Una consulta tipada como `FindAccountById`, firmada por una cuenta |
 
-Los resultados de las consultas pueden ser [ordenado](#sorting), [paginado](#pagination) y [filtrado](#filters) del lado del par, todo a la vez. La ordenación se realiza lexicográficamente en las claves de los metadatos. Se puede hacer filtrado sobre una variedad de principios, desde específicos de dominio (máscaras de filtro de dirección individual IP) hasta métodos de subcadenas como `begins_with` combinados usando operaciones lógicas.
+Ambas leen el estado de un nodo después del último bloque que ha aplicado. Una consulta nunca cambia el libro mayor y no cuesta comisión.
+
+Una red puede exponer otra información. La información consultable del estado mundial es la única cuya disponibilidad está garantizada en todas las redes de Iroha.
+
+En cada despliegue de Iroha puede haber otra información disponible. Por ejemplo, la disponibilidad de los datos de telemetría depende de los administradores de la red. Solo ellos deciden si quieren dedicar capacidad de procesamiento a hacer un seguimiento del trabajo en lugar de usarla para el trabajo en sí. En cambio, algunas funciones son siempre obligatorias, como el acceso al saldo de tu cuenta.
+
+Los resultados de las consultas se pueden [ordenar](#sorting), [paginar](#pagination) y [filtrar](#filters) en el nodo, todo a la vez.
+
+Lo que devuelve una consulta depende de la cuenta que la firma. Toda cuenta registrada puede leer sus propios datos. Algunas consultas enumeran todo el libro mayor y necesitan el permiso `CanReadAllLedgerData`. La [referencia de consultas](/es/reference/queries.md) muestra la regla de acceso de cada una.
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Taira expone ayudantes de consulta de solo lectura sobre JSON para recursos comunes. Úsalos para practicar la paginación y el manejo de respuestas antes de conectar un SDK:
+Taira expone utilidades de consulta de solo lectura en JSON para recursos habituales. Úsalas para practicar la paginación y el tratamiento de respuestas antes de integrar un SDK:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
 
 curl -fsS "$TAIRA_ROOT/v1/accounts?limit=3" \
-  | jq '{total, ids: [.items[].id]}'
+  | jq '{ids: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/domains?limit=3" \
-  | jq '{total, domains: [.items[].id]}'
+  | jq '{domains: [.items[].id], next_cursor}'
 
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=3" \
-  | jq '{total, assets: [.items[] | {id, name, total_quantity}]}'
+  | jq '{assets: [.items[] | {id, name, total_quantity}], next_cursor}'
 ```
 
-Para el diagnóstico de aplicaciones, mantenga estas verificaciones básicas separadas de las pruebas de transacciones firmadas. Un fallo en una consulta de solo lectura generalmente apunta a la disponibilidad del endpoint API, a la accesibilidad de la red o a la compatibilidad de rutas antes de apuntar a la configuración del firmante criptográfico.
+Para el diagnóstico de aplicaciones, mantén estas comprobaciones básicas separadas de las pruebas con transacciones firmadas. El fallo de una consulta de solo lectura suele apuntar a la disponibilidad del endpoint, la accesibilidad de la red o la compatibilidad de la ruta antes que a la configuración del firmante.
 
 ## Crear una consulta {#create-a-query}
 
-Utilice generadores de consultas tipadas de SDK o CLI. Por ejemplo, el modelo de datos actual expone `FindAccounts` para listar cuentas:
+Para leer una lista, descríbela con un `ListQuery` e indica la colección. Este ejemplo lee las definiciones de activos que son propiedad de la cuenta del cliente:
 
 ```rust
-let query = FindAccounts;
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
+
+let client = Client::new(config)?;
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
+}
 ```
 
-Aquí hay un ejemplo de una consulta que encuentra los activos de Alice:
+Para leer un solo objeto o para obtener un valor tipado de Rust, envía una consulta del libro mayor. Una consulta _singular_ devuelve un valor y una consulta _iterable_ devuelve muchos:
 
 ```rust
-let alice_id = load_canonical_account_id_from_client_config()?;
-let query = FindAssetsByAccountId::new(alice_id);
+let parameters = client.client().query_single(FindParameters)?;
+
+for domain in client.client().query(FindDomains).execute()? {
+    println!("{}", domain?.id());
+}
 ```
+
+Los demás SDK ofrecen las mismas lecturas de colecciones; consulta las [guías de cada lenguaje](/es/guide/tutorials/index.md). En la línea de comandos, usa los subcomandos `list` y `get`, por ejemplo `iroha ledger asset list`.
 
 ## Paginación {#pagination}
 
-Para consultas singulares y consultas pequeñas iterables, puedes usar `client.request` para enviar una consulta y obtener el resultado de una sola vez.
+Una ruta de colección devuelve una página cada vez. `limit` fija el tamaño de la página. Si hay más filas, la respuesta contiene `next_cursor`. Envíalo de vuelta sin modificarlo, con el mismo filtro y el mismo orden, para obtener la página siguiente. Detente solo cuando falte `next_cursor`: una página puede ser corta, o incluso estar vacía, aunque queden más filas. En Rust, `client.list(...)` sigue el cursor por ti y `client.list_page(...)` devuelve una sola página.
 
-Sin embargo, las consultas iterables amplias como `FindAccounts`, `FindAssets` o `FindBlocks` pueden devolver conjuntos de resultados grandes. Utilice la paginación para reducir la carga en el par de la red y en el cliente.
+La respuesta no incluye un total a menos que pidas `include_total`. El recuento lee todas las filas que coinciden, así que evítalo en colecciones grandes.
 
-Para construir un `Pagination`, necesitas llamar a `client.request_with_pagination(query, pagination)`, donde el `pagination` se construye de la siguiente manera:
-
-```rust
-let starting_result: u32 = _;
-let limit: u32 = _;
-let pagination = Pagination::new(Some(starting_result), Some(limit));
-```
+Una consulta iterable del libro mayor devuelve su resultado en lotes, de 100 elementos cada uno de forma predeterminada. El iterador solicita el lote siguiente cuando lo necesita. Usa `with_fetch_size` para cambiar el tamaño del lote, hasta 10 000, y `with_pagination` para fijar un desplazamiento y un límite.
 
 ## Filtros {#filters}
 
-Cuando creas una consulta, puedes usar un filtro para devolver únicamente los resultados que coincidan con el filtro especificado.
+Al crear una consulta, puedes usar un filtro para que devuelva solo los resultados que coincidan con él.
 
-Los filtros son específicos de la consulta. Por ejemplo, las consultas de cuentas se pueden restringir por identidad de la cuenta o metadatos, mientras que las consultas de activos se pueden restringir por activo definición, cuenta del titular o proyección de dominio. Utilice los generadores de consultas tipadas de SDK siempre que sea posible para que el tipo de filtro coincida con el tipo de salida de la consulta.
+Un filtro de colección compara campos y combina las comparaciones con `and`, `or` y `not`. La forma de texto se lee como una cláusula `WHERE` de SQL y funciona en el parámetro `filter` de una ruta y en la opción `--filter` de la CLI:
 
-## Clasificación {#sorting}
+```bash
+curl -fsS -G "$TAIRA_ROOT/v1/assets/definitions" \
+  --data-urlencode 'filter=name = "XOR"' \
+  --data-urlencode 'limit=5' | jq '.items'
+```
 
-Iroha puede ordenar elementos con [metadatos](/es/blockchain/metadata.md) lexicográficamente si proporciona una clave para ordenar durante la construcción de la consulta. Un caso de uso típico es que las cuentas tengan una entrada de metadatos `registered-on`, que, al ordenarse, permite ver el historial de registro de la cuenta.
+| Texto | Rust | Coincide con |
+| ------------------------------------ | ---------------------------------------- | ------------------------------ |
+| `a = 1`, `a != 1` | `field("a").eq(1)`, `.ne(1)` | Igual, distinto |
+| `a < 1`, `a <= 1`, `a > 1`, `a >= 1` | `.lt(1)`, `.lte(1)`, `.gt(1)`, `.gte(1)` | Valores menores o mayores |
+| `a in [1, 2]`, `a not in [1, 2]` | `.is_in([1, 2])`, `.not_in([1, 2])` | Uno de varios valores, o ninguno |
+| `a is null`, `a is not null` | `.is_null()`, `.is_not_null()` | Valores ausentes o presentes |
+| `exists(a)` | `.exists()` | Objetos que tienen el campo |
 
-La ordenación solo se aplica a las entidades que tienen [metadatos](/es/blockchain/metadata.md), ya que la clave de metadatos se utiliza para ordenar los resultados de la consulta.
+Usa `metadata.<key>` para filtrar por un valor de [metadatos](/es/blockchain/metadata.md).
 
-Puedes combinar el ordenamiento con la paginación y los filtros. Ten en cuenta que el ordenamiento es una función opcional, la mayoría de las consultas con paginación no lo necesitarán.
+Una consulta iterable del libro mayor acepta un predicado tipado con `filter` o `filter_with`.
+
+## Ordenación {#sorting}
+
+Una ruta de colección ordena por los campos que admite. Añade varias claves para resolver los empates y pon `-` delante de una clave para el orden descendente, por ejemplo `sort=-quantity,id`. Las colecciones de historial, como las transacciones, siempre devuelven primero la fila más reciente y no aceptan un orden.
+
+Una consulta iterable del libro mayor ordena por una clave de [metadatos](/es/blockchain/metadata.md). Un uso típico es una cuenta con una entrada de metadatos `registered-on`, que te permite enumerar las cuentas en el orden de su registro. Usa `with_sorting(Sorting::by_metadata_key(key))`.
 
 ## Referencia {#reference}
 
-Consulta el [lista de consultas existentes](/es/reference/queries.md) para obtener información detallada sobre ellos.
+Consulta la [lista de consultas existentes](/es/reference/queries.md) para obtener información detallada sobre ellas.

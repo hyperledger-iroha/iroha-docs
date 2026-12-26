@@ -18,6 +18,11 @@ registered and governed.
 Signatures provide integrity and authorization evidence. They do not encrypt
 the signed content.
 
+Iroha supports several signature algorithms, including Ed25519, secp256k1, and
+ML-DSA-65. ML-DSA-65 is designed to resist attacks by quantum computers. Each
+network decides which algorithms its accounts may use. See
+[Algorithms](./generating-cryptographic-keys.md#algorithms).
+
 ## Public Key Encryption
 
 Some public key schemes encrypt data for a recipient's public key. The

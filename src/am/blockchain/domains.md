@@ -1,64 +1,64 @@
 ---
 translation_locale: am
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # ጎራዎች {#domains}
 
-ጎራዎች በ`World` ውስጥ የተመዘገቡ የስም ቦታዎች ተብለው ይሰየማሉ። አሁን ባለው Iroha 3 የውሂብ ሞዴል፣ አንድ ጎራ በወላጅ ዳታ ቦታ ብቁ ነው፣ ስለዚህ ነጠላ ፕሮቶኮል-ስታንዳርድ መለያ የሚከተለው ነው -
+ጎራዎች በ`World` ውስጥ የተመዘገቡና የየራሳቸው ስም ያላቸው የስም ክልሎች ናቸው። አንድ ጎራ በሚገኝበት የውሂብ ቦታ ተለይቶ ስለሚታወቅ መደበኛ መታወቂያው የሚከተለውን ቅርጽ ይይዛል፦
 
 ```text
 domain.dataspace
 ```
 
-ለምሳሌ፣ `payments.universal` በ`universal` የውሂብ ቦታ ውስጥ ያለውን `payments` ጎራ ይሰይማል።
+ለምሳሌ `payments.universal` በ`universal` የውሂብ ቦታ ውስጥ ያለውን የ`payments` ጎራ ይጠቅሳል።
 
 ## መዋቅር {#structure}
 
-የተመዘገበ `Domain` የሚከተሉትን ያጠቃልላል -
+የተመዘገበ `Domain` የሚከተሉትን ይይዛል፦
 
-- `id` የውሂብ ቦታ ብቁ `DomainId`
-- `logo` አማራጭ `SoraFS` URI ለጎራ አርማ
-- `metadata` የዘፈቀደ ቁልፍ-እሴት ሜታዳታ
-- `owned_by` የጎራው ባለቤት የሆነው መለያ፣ አብዛኛውን ጊዜ የተመዘገበው መለያ
+- `id`፦ የውሂብ ቦታውን ስም የሚያካትተው `DomainId`
+- `logo`፦ ለጎራው አርማ የሚያገለግል አማራጭ የ`SoraFS` URI
+- `metadata`፦ ማንኛውም የቁልፍና የእሴት ጥንዶችን የያዘ ሜታዳታ
+- `owned_by`፦ የጎራው ባለቤት የሆነው መለያ፣ በተለምዶ ጎራውን የመዘገበው መለያ
 
-ጎራን እውን ለማድረግ የሚያገለግለው የማስነሻ ጭነት `NewDomain` ነው። `id`፣ አማራጭ `logo` እና የመጀመሪያ `metadata` ይይዛል። የሶፍትዌር ማስፈጸሚያ አካባቢ `owned_by` ከፈቃድ ባለቤት ይሞላል። ተራ ደንበኞች ይህንን ጭነት በቀጥታ አያቀርቡም።
+ሥርዓቱ ሲነሳ ጎራ ለመፍጠር የሚያገለግለው ይዘት `NewDomain` ነው። `id`፣ አማራጩን `logo` እና የመነሻ `metadata` ይይዛል። ራንታይሙ `owned_by`ን ኃላፊነት ካለበት መለያ ይሞላል። መደበኛ ደንበኞች ይህን ይዘት በቀጥታ አያስገቡም።
 
-## መመዝገብ {#registration}
+## ምዝገባ {#registration}
 
-ተራ ጎራ መፍጠር ገላጭ ተለዋጭ ስም ማዋቀር ፍሰትን ይጠቀማል። ይህ የ SNS የሊዝ ውል፣ የባለቤት ችሎታዎች፣ የክፍያ-ዋጋ ማረጋገጫ ጠባቂ እና የጎራ ረድፍ በአንድ የአቶሚክ `EnsureAlias` ግብይት ውስጥ ያቆያል። `Register::Domain` የጀነሲስ / ቡት ማሰሪያ ወለል ሆኖ ይቆያል፣ እና `ledger domain` ትዕዛዙ `register` ንዑስ ትዕዛዝ የለውም።
+በመደበኛው የጎራ አፈጣጠር ሂደት ተለዋጭ ስም የሚዋቀረው የሚፈለገውን ውጤት በመግለጽ ነው። በዚህም የSNS ኪራይ፣ የባለቤቱ መብቶች፣ የዋጋ ግምት መጠበቂያውና የጎራው ረድፍ በአንድ የማይነጣጠል የ`EnsureAlias` ግብይት ውስጥ ይካተታሉ። `Register::Domain` የሚሠራው በጀነሲስ ብሎክ ውስጥ ብቻ ነው፣ የ`ledger domain` ትእዛዝም `register` የሚባል ንዑስ ትእዛዝ የለውም።
 
-በ SDK ወይም በመሳፈሪያ አገልግሎት ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ ይፍጠሩ፣ ከዚያ CLI በቀጥታ ሁኔታ ላይ ያቅዱት እና ያንን ትክክለኛ እቅድ ያቅርቡ -
+በSDK ወይም በተጠቃሚዎች ማስጀመሪያ አገልግሎት ሚስጥር የማይዝ የ`AliasSetupPlanRequestV1` የድርጊት ዕቅድ ይፍጠሩ። ከዚያ CLI በወቅቱ ባለው ሁኔታ መሠረት የአፈጻጸም ዕቅድ እንዲያዘጋጅና ያንኑ ዕቅድ ሳይለውጥ እንዲያስገባ ያድርጉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ዓላማው `payments.universal`ን፣ የቁጥር የመረጃ ቦታውን፣ ካኖኒካል I105 ባለቤቱን፣ የሊዝ ማግኛ ጊዜውን እና የአሁኑን የፖሊሲ/ክፍያ ግምት መከላከያ ይለያል። የእቅድ አውጪው መጨረሻ ነጥብ `POST /v1/aliases/setup/plan` ነው፤ የሚመልሰው እቅድ ከሰንሰለቱ፣ ከባለሥልጣኑ፣ ከሁኔታው እና ከጊዜ ገደቡ ጋር የታሰረ ነው። ጎራን ለማስወገድ አሁንም [`Unregister`](/am/blockchain/instructions.md#un-register) ይጠቀሙ።
+የድርጊት ዕቅዱ `payments.universal`ን፣ የውሂብ ቦታውን ቁጥር፣ ባለቤቱን በመደበኛው የI105 አድራሻ፣ የሚከራይበትን ጊዜና የአሁኑን ፖሊሲና የክፍያ ግምት መጠበቂያ ይለያል። የዕቅድ ማዘጋጃው የግንኙነት ነጥብ `POST /v1/aliases/setup/plan` ነው። የሚመልሰው ዕቅድ ከአውታረ መረቡ፣ ኃላፊነት ካለበት መለያ፣ ከሁኔታውና ከጊዜ ገደቡ ጋር የታሰረ ነው። ጎራን ለማስወገድ አሁንም [`Unregister`](/am/blockchain/instructions.md#un-register) ያገለግላል።
 
-ጎራን ለመፍጠር ወይም ለማስወገድ በንቁ የአፈጻጸም አካባቢ አረጋጋጭ ሥር ተገቢው የጎራ አስተዳደር ፈቃድ ያስፈልጋል። ባለሥልጣኑ ያንን ጎራ የማሻሻል ፈቃድ ሲኖረው፣ የጎራውን ሜታዳታ በ [`SetKeyValue` እና `RemoveKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ማዘመን ይቻላል።
+የጎራው ባለቤት ጎራውን ማስወገድ፣ ወደ ሌላ መለያ ማስተላለፍ እንዲሁም በውስጡ የንብረት ዓይነት መግለጫዎችንና NFT መመዝገብ ይችላል። ሌሎች መለያዎች እንደ `CanUnregisterDomain` ያለ [የፈቃድ ቶከን](/am/reference/permissions.md) ያስፈልጋቸዋል። ባለቤቱ ወይም `CanModifyDomainMetadata` ያለው መለያ [`SetKeyValue` እና `RemoveKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ተጠቅሞ የጎራውን ሜታዳታ ማዘመን ይችላል።
 
-## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
+## በTaira ላይ ይሞክሩት {#try-it-on-taira}
 
-በአሁኑ ጊዜ በይፋዊ Taira የሙከራ መረብ ላይ የሚታዩትን ጎራዎች ይዘርዝሩ
+በይፋዊው የTaira የሙከራ መረብ ላይ አሁን የሚታዩትን ጎራዎች ይዘርዝሩ፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-የህዝብ ማስፈጸሚያ መስመር ካታሎግ ወደ ዳታ ቦታ ተለዋጭ ስሞች ይመለሱ -
+በይፋዊው የመስመሮች ካታሎግ ያሉትን ግቤቶች ከውሂብ ቦታዎቹ ተለዋጭ ስሞች ጋር ያዛምዱ፦
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,36 +67,29 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-አንድ መተግበሪያ ጎራ መኖሩን ማረጋገጥ ሲፈልግ የመጀመሪያውን ትዕዛዝ ይጠቀሙ። የውሂብ ቦታ ይፋዊ፣ የተገደበ ወይም ከዋናው የማስፈጸሚያ መስመር ጀርባ የዘገየ መሆኑን ማረጋገጥ ሲፈልጉ የማስፈጸሚያ መስመር ካታሎግ ይጠቀሙ።
+መተግበሪያው አንድ ጎራ መኖሩን መፈተሽ ሲያስፈልገው የመጀመሪያውን ትእዛዝ ይጠቀሙ። የውሂብ ቦታው ይፋዊ መሆኑን፣ መዳረሻው የተገደበ መሆኑን ወይም ከዋናው መስመር ወደኋላ መቅረቱን ለማረጋገጥ የመስመሮችን ካታሎግ ይጠቀሙ።
 
-የጎራ ማዋቀር ክፍያ የሚጠይቅ የመጻፍ ክዋኔ ነው። በ Taira ላይ ከመሞከርዎ በፊት የቴስትኔት ገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፣ ፈራሚውን በሕዝብ የገንዘብ ድጋፍ አገልግሎት በኩል ይሙሉ እና የክፍያ ሜታዳታን ያያይዙ፦
+ጎራ ማዋቀር የአገልግሎት ክፍያ የሚጠይቅ የመጻፍ ክዋኔ ነው። በTaira ላይ ከመሞከርዎ በፊት [በTaira ላይ የሙከራ መረብ XOR ማግኘት](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) በሚለው ገጽ እንደተገለጸው በቶከን ማከፋፈያው በኩል ለፈራሚው ገንዘብ ያስገቡ፦
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-በተደጋጋሚ የቴስትኔት ሩጫዎች ላይ ለየት ያለ የጎራ ስም አላማ ይገንቡ እና የ Taira የአሁኑን ፖሊሲ እና የክፍያ-ንብረት ክፍያ-ዋጋ ማረጋገጫ ጥበቃን ይጠቀሙ። ለlocalnet ወይም Minamoto የተሰራውን እቅድ እንደገና አይጠቀሙ።
+በሙከራ መረቡ ላይ ደጋግመው ሲያስኪዱ በእያንዳንዱ ሙከራ ላልተደገመ የጎራ ስም የድርጊት ዕቅድ ይገንቡ። የTaira ወቅታዊ ፖሊሲንና ለአገልግሎት ክፍያ ለሚውለው ንብረት የተዘጋጀውን የዋጋ ግምት መጠበቂያ ይጠቀሙ። ለአካባቢ አውታረ መረብ ወይም ለMinamoto የተዘጋጀ ዕቅድ መልሰው አይጠቀሙ።
 
 ## ከሌሎች አካላት ጋር ያለው ግንኙነት {#relationship-to-other-entities}
 
-ጎራዎች የብሎክቼይን መዝገብ ነገሮችን ይመድቡ እና ለጎራ ወሰን ያለው ውሂብ የስም ቦታ ይሰጣሉ። የንብረት ፍቺዎች ለጎራ ብቁ የሆኑ መለያዎችን ይጠቀማሉ፣ እና መጠይቆች ጎራዎችን መዘርዘር ይችላሉ ወይም ወደ ጎራ የተያዙ ነገሮችን ያግኙ። መለያዎች እራሳቸው አሁን ባለው የውሂብ ሞዴል ጎራ የሌላቸው ናቸው፣ ነገር ግን መለያዎች ጎራዎች ባለቤት ሊሆኑ እና ፍቺዎቻቸው በጎራዎች ስር የሚኖሩ ንብረቶችን መያዝ ይችላሉ።
+ጎራዎች የመዝገቡን አካላት በቡድን ያደራጃሉ፣ በጎራው ወሰን ውስጥ ላለው ውሂብም የስም ክልል ይሰጣሉ። የንብረት ዓይነት መግለጫ የአንድ ጎራ ሊሆን ይችላል፣ የNFT እና የRWA መታወቂያዎች ጎራ ይይዛሉ፣ በንባብ ጥያቄዎችም ጎራዎችን መዘርዘር ወይም በአንድ ጎራ ወሰን ውስጥ ያሉ አካላትን ማግኘት ይቻላል። የመለያ መታወቂያዎች ጎራ አይይዙም። ሆኖም መለያዎች የጎራዎች ባለቤት መሆንና የዓይነት መግለጫቸው በጎራዎች ሥር የሚገኝ ንብረቶችን መያዝ ይችላሉ።
 
-በተጨማሪ አንብበው
+እነዚህንም ይመልከቱ፦
 
-- [ዓለም](/am/blockchain/world.md)
+- [የመዝገቡ ወቅታዊ ሁኔታ](/am/blockchain/world.md)
 - [ንብረቶች](/am/blockchain/assets.md)
-- [ሜዳዳታ](/am/blockchain/metadata.md)
-- [ደንቦችን መሰየም](/am/reference/naming.md)
+- [ሜታዳታ](/am/blockchain/metadata.md)
+- [የስያሜ ደንቦች](/am/reference/naming.md)

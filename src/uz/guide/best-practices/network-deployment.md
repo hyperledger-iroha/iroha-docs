@@ -1,55 +1,58 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/network-deployment.md
-translation_source_hash: 7839268b8c1f6700b0c26652e3308fa4e8acef4717d8527c609b6f30fb8c84ab
+translation_source_hash: e8434c18a05921b4f0a8b3b6628f42a4a806fde2cca273c9a2c3fdcd5329b351
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Tarmoq joylashtirish {#network-deployment}
+# Tarmoqni joylashtirish {#network-deployment}
 
-Iroha tarmog‘ini muvofiqlashtirilgan tizim sifatida qabul qiling. Validatorlar tarmoq boshlanishi va bloklarni yakuniylashtirishni davom ettirishdan oldin blokcheyn genesisini, topologiyasini, ishonchli tarmoq hamkasblarini va konsensusga oid konfiguratsiyani ma’qullashlari kerak.
+Iroha tarmog‘iga muvofiqlashtirilgan tizim sifatida qarang. Barcha validatorlar bir xil imzolangan genezis va bir xil umumiy `network.toml` faylidan foydalanishi shart. Konfiguratsiyasidagi konsensus sozlamasi imzolangan genezisdan farq qilsa, tugun ishga tushishni rad etadi.
 
-## Muhitni ajratish {#environment-separation}
+## Muhitlarni ajratish {#environment-separation}
 
-- Mahalliy rivojlantirish, umumiy testnet, staging va ishlab chiqarish uchun alohida konfiguratsiya to‘plamlarini saqlang.
-- Har bir ishlatilmaydigan bo‘lmagan muhit uchun yangi kalitlar yaratish. Ishlab chiqarishda localnet yoki Taira kalit materialini qayta ishlatmang.
-- Tugun konfiguratsiyasi, mijoz konfiguratsiyasi, imzolangan boshlang‘ich holat, skriptlar va joylashtirish qaydlarini bitta versiyalangan reliz artefakti sifatida saqlang.
-- Maxfiy kalitlarni repozitoriyalar va joylashtirish shablonlaridan tashqarida saqlang.
+- Mahalliy ishlab chiqish, umumiy sinov tarmog‘i, oraliq muhit va ishlab chiqarish uchun alohida konfiguratsiya to‘plamlarini yuriting.
+- Vaqtinchalik bo‘lmagan har bir muhit uchun yangi kalitlar yarating. Mahalliy tarmoq yoki Taira kalitlarini ishlab chiqarish muhitida qayta ishlatmang.
+- Tugun konfiguratsiyasi, mijoz konfiguratsiyasi, imzolangan genezis, skriptlar va joylashtirish qaydlarini versiyalangan bitta reliz artefakti sifatida birga saqlang.
+- Maxfiy kalitlarni repozitoriylar va joylashtirish shablonlaridan tashqarida saqlang.
 
-Buni [Tarmoqni joylashtirish uchun kalitlar](/uz/guide/configure/keys-for-network-deployment.md) ko‘ring.
+[Tarmoqni joylashtirish uchun kalitlar](/uz/guide/configure/keys-for-network-deployment.md) sahifasiga qarang.
 
-## blokcheyn januzi va Topologiya {#genesis-and-topology}
+## Genezis va topologiya {#genesis-and-topology}
 
-- Profil talab qilsa, har bir tasdiqlovchi ayni imzolangan boshlang‘ich tranzaksiya, ishonchli tugunlar to‘plami, topologiya va tasdiqlovchi egalik dalillaridan foydalansin.
-- Kamida to‘rt validatorni kamida Bizans nuqsoniga chidamli joylashtirish uchun ishlating.
-- Qobiliyat rejalashtirishda validatorlarni kuzatuvchilardan ajrating. Kuzatuvchilar ovoz bermaydi, taklif kiritsa yoki yig‘maydi, lekin ular hali ham xotirani, blok sinxronizatsiyasini va tarmoq kengligini iste’mol qiladi.
-- Blokcheyn boshlanishi, ijrochisi va topologiya o‘zgarishlarini yagona ishtirokchi tahrirlari sifatida emas, balki muvofiqlashtirilgan migratsiyalar sifatida ko‘ring.
+- Har bir validator xostida `kagami node init` buyrug‘ini bajaring va faqat ekranga chiqarilgan validator satrlarini yig‘ing. `kagami network create` ularning kalitga egalik isbotlarini tekshiradi va barcha tugunlar uchun umumiy fayllarni yozadi. Maxfiy kalitlar hech qachon o‘z xostidan chiqmaydi.
+- `3f + 1` ta validatordan foydalaning. Eng kami to‘rtta; bunda bitta nosoz validatorga chidash mumkin.
+- Validatorlar va konsensus sozlamalarini ishga tushirishdan oldin tanlang. Ruxsatli tarmoqda validatorlarni genezis qat’iy belgilaydi.
+- Quvvatni rejalashtirishda validatorlarni kuzatuvchilardan ajrating. Kuzatuvchilar ovoz bermaydi va blok taklif qilmaydi, lekin baribir ombor, blok sinxronlash va tarmoq o‘tkazish qobiliyatini sarflaydi.
+- Ishlayotgan tarmoqda genezisni almashtirishni rejalashtirmang. Boshqa imzolangan genezis boshqa tarmoqni yaratadi.
 
-Qarang [blokcheyn genesis](/uz/reference/genesis.md), [tarmoq tengdosh boshqaruvi](/uz/guide/configure/peer-management.md), va [Ijro etish va o‘lchovlar](/uz/guide/advanced/metrics.md#node-count-and-quorum).
+[Genezis](/uz/reference/genesis.md), [Tugunlarni boshqarish](/uz/guide/configure/peer-management.md) va [Unumdorlik va metrikalar](/uz/guide/advanced/metrics.md#node-count-and-quorum) sahifalariga qarang.
 
-## Torii va Tarmoqga Kirish {#torii-and-network-access}
+## Torii va tarmoqqa kirish {#torii-and-network-access}
 
-- Torii ni mezbon yoki shaxsiy tarmoqdan tashqarida ochiq bo‘lganda teskari proksi yoki devor ortida joylashtiring.
-- TLS ni tugating va joylashuv talab qilganda edge da asosiy autentifikatsiya, tezlik cheklovlari va so‘rov o‘lchami nazoratlarini qo‘llang.
-- Atrof-muhit tomonidan talab qilinadigan faqat API endpointlarni nashr eting. Operator va telemetriya yo‘llari jamoat faqat o‘qish uchun mo‘ljallangan yo‘llardan ko‘ra cheklangan bo‘lishi kerak.
-- Tarmoq tengdoshlarining masofaviy trafikni to'g'ridan-to'g'ri qabul qilmasligi kerak bo'lganda, tinglovchi manzillarni host-lokal interfeyslarga bog'lang.
+- Torii xizmati xost yoki yopiq tarmoqdan tashqariga ochiq bo‘lsa, uni teskari proksi yoki xavfsizlik devori ortiga joylang.
+- Joylashtirish talab qilsa, tashqi chegarada TLS ulanishini yakunlang hamda oddiy autentifikatsiya, so‘rovlar tezligi va hajmi cheklovlarini qo‘llang. CLI va Rust mijozi oddiy autentifikatsiya ma’lumotlarini `client.toml` faylidagi `[basic_auth]` bo‘limidan yuboradi.
+- Faqat muhitga kerak bo‘lgan so‘nggi nuqtalarni e’lon qiling. Operator va telemetriya marshrutlari faqat o‘qish uchun ochiq marshrutlarga qaraganda qattiqroq cheklanishi kerak. `/status` va `/metrics` imzo talab qilmaydi, shuning uchun ularni tashqi chegarada cheklang.
+- Tugunlar masofaviy trafikni bevosita qabul qilmasligi kerak bo‘lsa, tinglovchi manzillarini xostning ichki interfeyslariga bog‘lang.
 
-Buni [Torii API oxir nuqtalar](/uz/reference/torii-endpoints.md) va [Virtual Shaxsiy Tarmoqlar](/uz/guide/security/vpn.md) ko‘ring.
+[Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md) va [Virtual xususiy tarmoqlar](/uz/guide/security/vpn.md) sahifalariga qarang.
 
-## Konsensus va salohiyat {#consensus-and-capacity}
+## Konsensus va sig‘im {#consensus-and-capacity}
 
-- Konsensus taymerlarini sozlashdan oldin joylashtirishni o‘lchang. Vaqtni qisqartirish faqat tarmoq, saqlash va bajarish qatlamlari yetib boradigan bo‘lsa, kechikishni kamaytirishi mumkin.
-- Faqat o'tkazuvchanlikning qisqa namunalari bilan cheklanmay, navbat yo'nalishini kuzating. Barqaror yuk ostida navbat o'sishi tarmoqning ortiqcha yuklanganini bildiradi.
-- Har bir benchmark uchun samarali Sumeragi parametrlarni, telemetriya profilini, validatorlar sonini, tarmoq RTT, ish yukining shaklini va apparat tafsilotlarini yozib oling.
-- Bir vaqtning o‘zida bitta chegaralangan navbat yoki payloadni tiklash limitini o‘zgartiring va oldingi va keyingi kechikish, trafik, xotira va orqa bosim dalillarini saqlang.
+- Bloklar oralig‘ini tanlashdan oldin joylashtirishni o‘lchab ko‘ring. Imzolangan genezis bu oraliqni qat’iy belgilaydi, shuning uchun uni validatorlar soni va tarmoq kechikishi bir xil bo‘lgan tarmoqda sinang.
+- O‘lchovlar juda qisqa ekanini ko‘rsatmasa, `sumeragi.view_timeout_base_ms` standart qiymatini saqlab qoling. U har bir tugunning o‘ziga tegishli va bloklar oralig‘ini o‘zgartirmaydi.
+- Faqat o‘tkazish qobiliyatining qisqa o‘lchovlariga emas, navbat qaysi tomonga o‘zgarayotganiga ham qarang. Barqaror yuk ostida o‘sayotgan navbat tarmoq haddan tashqari yuklanganini bildiradi.
+- Har bir unumdorlik sinovi uchun amaldagi Sumeragi parametrlari, telemetriya profili, validatorlar soni, tarmoqdagi RTT, ish yuki tarkibi va apparat tafsilotlarini qayd eting.
+- Bir vaqtda faqat bitta chegaralangan navbat yoki foydali yukni tiklash cheklovini o‘zgartiring hamda kechikish, trafik, xotira va teskari bosimning o‘zgarishdan oldingi va keyingi ko‘rsatkichlarini saqlab qo‘ying.
 
-Buni [Ijro va Mezonlar](/uz/guide/advanced/metrics.md) ko‘ring.
+[Unumdorlik va metrikalar](/uz/guide/advanced/metrics.md) sahifasiga qarang.
 
-## Bare-Metal va Jarayon Boshqaruvi {#bare-metal-and-process-management}
+## Jismoniy serverlar va jarayonlarni boshqarish {#bare-metal-and-process-management}
 
-- Har bir tarmoq hamkasbining `config.toml`, shaxsiy kaliti, saqlash katalogi va portlarini alohida saqlang.
-- Aniq qayta ishga tushirish, jurnal yozish va resurs siyosatlari bilan systemd kabi jarayon menejerlaridan foydalaning.
-- Sinov topologiyasini boshqariladigan hostlarga tarjima qilganingizda, yaratilgan README va Kagami localnet paketlaridagi start buyruqlarini saqlang.
+- Har bir tugunning `config.toml` fayli, ma’lumotlar katalogi va portlarini alohida saqlang. Ma’lumotlar katalogidagi `secrets/` ichida tugun kalitlari, `state/` ichida esa uning reyestri turadi.
+- Bajariladigan fayl yoki konfiguratsiya o‘zgargan bo‘lsa, har safar ishga tushirishdan oldin `iroha3d --config <file> --check-config` buyrug‘ini bajaring.
+- Qayta ishga tushirish, jurnal yuritish va resurs siyosatlari aniq belgilangan systemd kabi jarayon boshqaruvchilaridan foydalaning.
+- Sinov topologiyasini boshqariladigan xostlarga ko‘chirishda Kagami mahalliy tarmoq to‘plamlaridagi yaratilgan README va ishga tushirish buyruqlarini saqlab qoling.
 
-Buni [Bare Metal-da Iroha ni ishga tushirish](/uz/guide/advanced/running-iroha-on-bare-metal.md) ko‘ring.
+[Iroha dasturini jismoniy serverda ishga tushirish](/uz/guide/advanced/running-iroha-on-bare-metal.md) sahifasiga qarang.

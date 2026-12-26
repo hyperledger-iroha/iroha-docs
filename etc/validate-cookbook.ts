@@ -102,8 +102,8 @@ export async function validateCookbook(repositoryRoot: string): Promise<string[]
       issues.push(`${route}: Taira SSE examples must advertise event-stream with a JSON fallback`)
     }
     if (route === 'stream-events.md' && source.includes('/v1/events/sse')) {
-      if (!source.includes("args: ['tx_status', 'Approved']")) {
-        issues.push(`${route}: Taira SSE examples must use the current FilterExpr transaction-status form`)
+      if (!source.includes(`tx_status = "Approved"`)) {
+        issues.push(`${route}: Taira SSE examples must use the text filter grammar for the transaction status`)
       }
       if (source.includes('Pipeline:')) {
         issues.push(`${route}: contains the retired typed event-filter shape`)
@@ -142,11 +142,11 @@ export async function validateCookbook(repositoryRoot: string): Promise<string[]
       }
     }
     if (route === 'query-ledger-state.md') {
-      if (!source.includes(`{"equals":[{"field":"id","value":"wonderland.universal"}]}`)) {
-        issues.push(`${route}: domain filtering must use the current lightweight predicate JSON`)
+      if (!/ledger domain list --filter 'id = "[^"]+"'/u.test(source)) {
+        issues.push(`${route}: domain filtering must use the text filter grammar`)
       }
-      if (source.includes(`{"Atom"`)) {
-        issues.push(`${route}: contains the retired nested typed-predicate JSON`)
+      if (source.includes(`{"Atom"`) || source.includes(`{"equals"`)) {
+        issues.push(`${route}: contains the retired predicate JSON`)
       }
     }
     if (route === 'multisig.md' && source.includes('MultisigRegister')) {

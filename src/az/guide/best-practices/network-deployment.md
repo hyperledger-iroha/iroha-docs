@@ -1,55 +1,58 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/network-deployment.md
-translation_source_hash: 7839268b8c1f6700b0c26652e3308fa4e8acef4717d8527c609b6f30fb8c84ab
+translation_source_hash: e8434c18a05921b4f0a8b3b6628f42a4a806fde2cca273c9a2c3fdcd5329b351
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Şəbəkə İstismarı {#network-deployment}
+# Şəbəkənin yerləşdirilməsi {#network-deployment}
 
-Iroha şəbəkəsini əlaqələndirilmiş sistem kimi qəbul edin. Şəbəkə başlaya bilmədən və blokları yekunlaşdırmağa davam edə bilmədən əvvəl təsdiqləyicilər blockchain başlanğıcını, topologiyanı, etibarlı şəbəkə iştirakçılarını və konsensusa aid konfiqurasiyanı razılaşdırmalıdırlar.
+Iroha şəbəkəsinə əlaqələndirilmiş vahid sistem kimi yanaşın. Bütün validatorlar eyni imzalanmış genezisdən və eyni ortaq `network.toml` faylından istifadə etməlidir. Konfiqurasiyasındakı hər hansı konsensus ayarı imzalanmış genezisdən fərqlənən qovşaq işə düşməkdən imtina edir.
 
 ## Mühitlərin ayrılması {#environment-separation}
 
-- Yerli inkişaf, paylaşılan testnet, səhnələşdirmə və istehsalat üçün ayrı konfiqurasiya paketlərini saxlayın.
-- Hər bir istifadə olunmayan mühit üçün yeni açarlar yaradın. Lokalnet və ya Taira açar materialını istehsalda təkrar istifadə etməyin.
+- Lokal inkişaf, ortaq test şəbəkəsi, hazırlıq mühiti və real istismar üçün ayrı konfiqurasiya dəstləri saxlayın.
+- Müvəqqəti olmayan hər mühit üçün yeni açarlar yaradın. Lokal şəbəkənin və ya Taira-nın açar materialından real istismarda təkrar istifadə etməyin.
 - Şəbəkə həmkarının konfiqurasiyasını, müştəri konfiqurasiyasını, imzalanmış genezisi, skriptləri və yerləşdirmə qeydlərini versiyalanmış buraxılış artefaktı kimi birlikdə saxlayın.
-- Şəxsi açarları depos və yerləşdirmə şablonlarının xaricində saxlayın.
+- Şəxsi açarları repozitoriyalardan və yerləşdirmə şablonlarından kənarda saxlayın.
 
-Bax [Şəbəkə Yerləşdirilməsi üçün Açarlar](/az/guide/configure/keys-for-network-deployment.md).
+[Şəbəkənin yerləşdirilməsi üçün açarlar](/az/guide/configure/keys-for-network-deployment.md) səhifəsinə baxın.
 
-## blokçeyn mənşəyi və topologiya {#genesis-and-topology}
+## Genezis və topologiya {#genesis-and-topology}
 
-- Profil onları tələb etdikdə, hər bir doğrulayıcı eyni imzalanmış blokçeyn başlanğıc əməliyyatından, etibarlı şəbəkə qohum dəstindən, topologiyadan və doğrulayıcı Sahiblik Sübutlarından istifadə etməlidir.
-- Minimum Bizans-səhv-tolerant yerləşdirmə üçün ən azı dörd təsdiqləyici istifadə edin.
-- Kapasitet planlamasında yoxlayıcıları müşahidəçilərdən ayırın. Müşahidəçilər səs vermir, təklif etmir və yığmır, amma hələ də yaddaş, blok sinxronizasiyası və şəbəkə keçidini istifadə edirlər.
-- Blokçeyn başlanğıcını, icraçısını və topologiya dəyişikliklərini tək paylı redaktələrdən daha çox koordinasiyalı köçlər kimi qəbul edin.
+- Hər validatorun serverində `kagami node init` əmrini icra edin və yalnız ekrana çıxarılan validatorlar haqqında sətirləri toplayın. `kagami network create` onların sahiblik sübutlarını yoxlayır və bütün qovşaqlar üçün ortaq olan faylları yazır. Şəxsi açarlar öz serverlərini heç vaxt tərk etmir.
+- `3f + 1` validatordan istifadə edin. Minimum say dörddür və bir nasaz validatora dözür.
+- Validatorları və konsensus ayarlarını işə salmadan əvvəl seçin. İcazəli şəbəkədə validatorları genezis sabitləyir.
+- Tutumu planlaşdırarkən validatorları müşahidəçilərdən ayırın. Müşahidəçilər səs vermir və təklif irəli sürmür, lakin yenə də yaddaşdan, blok sinxronlaşdırmasından və şəbəkənin ötürmə zolağından istifadə edir.
+- İşləyən şəbəkədə genezisi əvəz etməyi planlaşdırmayın. Fərqli imzalanmış genezis fərqli şəbəkə yaradır.
 
-Baxın [blokçeyn genesis](/az/reference/genesis.md), [şəbəkə tərəfdaşının idarə edilməsi](/az/guide/configure/peer-management.md) və [Performans və Ölçülər](/az/guide/advanced/metrics.md#node-count-and-quorum).
+[Genezis](/az/reference/genesis.md), [Qovşaqların idarə edilməsi](/az/guide/configure/peer-management.md) və [Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md#node-count-and-quorum) səhifələrinə baxın.
 
-## Torii və Şəbəkəyə Giriş {#torii-and-network-access}
+## Torii və şəbəkəyə giriş {#torii-and-network-access}
 
-- Torii hostun və ya şəxsi şəbəkənin xaricində açıq olduqda onu ters proksi və ya firewall arxasında yerləşdirin.
-- Yerləşdirmə onları tələb etdikdə TLS-i dayandırın və kənarda əsas autentifikasiyanı, sürət məhdudiyyətlərini və sorğu ölçüsü nəzarətlərini tətbiq edin.
-- Yalnız mühit tərəfindən lazım olan API son nöqtələrini dərc edin. Operator və telemetriya marşrutları ictimai oxumaq üçün olan marşrutlardan daha məhdud olmalıdır.
-- Şəbəkə tərəfdaşları uzaqdan birbaşa trafik qəbul etməməli olduqda dinləyici ünvanları host-lokal interfeyslərə bağlayın.
+- Torii serverdən və ya özəl şəbəkədən kənara açılırsa, onu əks proksinin və ya şəbəkə ekranının arxasında yerləşdirin.
+- Yerləşdirmə tələb edirsə, TLS bağlantısını şəbəkənin kənarında sonlandırın, baza autentifikasiyasını, sorğu tezliyinin və sorğu ölçüsünün məhdudlaşdırılmasını da orada tətbiq edin. CLI və Rust müştərisi baza autentifikasiyası üçün giriş məlumatlarını `client.toml` faylının `[basic_auth]` bölməsindən göndərir.
+- Yalnız mühitə lazım olan son nöqtələri dərc edin. Operator və telemetriya marşrutları hamıya açıq, yalnız oxunan marşrutlardan daha ciddi məhdudlaşdırılmalıdır. `/status` və `/metrics` imza tələb etmir, ona görə də onları şəbəkənin kənarında məhdudlaşdırın.
+- Qovşaqlar uzaq trafiki birbaşa qəbul etməməlidirsə, dinləyici ünvanlarını serverin lokal interfeyslərinə bağlayın.
 
-Baxın [Torii API son nöqtələr](/az/reference/torii-endpoints.md) və [Virtual Özəl Şəbəkələr](/az/guide/security/vpn.md).
+[Torii son nöqtələri](/az/reference/torii-endpoints.md) və [Virtual özəl şəbəkələr](/az/guide/security/vpn.md) səhifələrinə baxın.
 
-## Razılıq və Bacarıq {#consensus-and-capacity}
+## Konsensus və tutum {#consensus-and-capacity}
 
-- Razılaşma taymerlərini tənzimləmədən əvvəl yerləşdirməni ölçün. Zəif vaxt limitləri yalnız şəbəkə, yaddaş və icra qatları ayaq uydurduqda gecikməni azalda bilər.
-- Yalnız ötürmə sürətinin qısa nümunələrinə baxmayın, növbənin istiqamətinə baxın. Sabit yük zamanı böyüyən növbə şəbəkənin yükləndiyini göstərir.
-- Hər bir benchmark üçün effektiv Sumeragi parametrləri, telemetriya profili, təsdiqləyici sayı, şəbəkə RTT, iş yükü forması və aparat detalları qeyd edin.
-- Hər dəfə bir məhdud növbəni və ya yük-qaytarma limitini dəyişdirin və əvvəl və sonra gecikmə, trafik, yaddaş və geritənzim sübutlarını saxlayın.
+- Blok ritmini seçməzdən əvvəl yerləşdirmə üzrə ölçmələr aparın. İmzalanmış genezis ritmi sabitləyir, ona görə də onu validatorların sayı və şəbəkə gecikməsi eyni olan şəbəkədə sınaqdan keçirin.
+- Ölçmələr `sumeragi.view_timeout_base_ms` dəyərinin çox qısa olduğunu göstərmirsə, onun standart dəyərini saxlayın. Bu ayar hər qovşaq üçün lokaldır və blok ritmini dəyişmir.
+- Yalnız ötürmə qabiliyyətinin qısa ölçmələrini deyil, növbənin istiqamətini izləyin. Sabit yük zamanı böyüyən növbə şəbəkənin həddən artıq yükləndiyini göstərir.
+- Hər məhsuldarlıq testi üçün Sumeragi-nin faktiki parametrlərini, telemetriya profilini, validatorların sayını, şəbəkənin RTT dəyərini, iş yükünün formasını və avadanlıq təfərrüatlarını qeyd edin.
+- Hər dəfə yalnız bir növbə və ya məzmun bərpası limitini müəyyən hədlər daxilində dəyişin və dəyişiklikdən əvvəlki və sonrakı gecikmə, trafik, yaddaş və əks təzyiq (backpressure) dəlillərini saxlayın.
 
-Bax [Performans və Ölçülər](/az/guide/advanced/metrics.md).
+[Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md) səhifəsinə baxın.
 
-## Çıplak Metal və Proses İdarəetməsi {#bare-metal-and-process-management}
+## Birbaşa serverdə işə salma və proseslərin idarə edilməsi {#bare-metal-and-process-management}
 
-- Hər bir şəbəkə həmkarının `config.toml`, özəl açarı, saxlama qovluğu və portlarını ayrı saxlayın.
-- Aydın yenidən başlatma, qeydiyyat və resurs siyasətləri ilə systemd kimi proses idarəedicilərindən istifadə edin.
-- Test topologiyasını idarə olunan hostlara tərcümə edərkən yaradılmış README və Kagami localnet paketlərindən başlanğıc əmrləri qoruyun.
+- Hər qovşağın `config.toml` faylını, məlumat qovluğunu və portlarını ayrı saxlayın. Məlumat qovluğunda qovşağın açarları `secrets/`, reyestri isə `state/` qovluğundadır.
+- İcra faylı və ya konfiqurasiya dəyişdikdə hər işə salmadan əvvəl `iroha3d --config <file> --check-config` əmrini icra edin.
+- Yenidən işə salma, loqlama və resurs siyasətləri açıq göstərilmiş systemd kimi proses menecerlərindən istifadə edin.
+- Test topologiyasını idarə olunan serverlərə keçirərkən Kagami lokal şəbəkə dəstlərindəki yaradılmış README faylını və işə salma əmrlərini saxlayın.
 
-Bax [Sırf Metalda Iroha işlətmək](/az/guide/advanced/running-iroha-on-bare-metal.md).
+[Iroha-nın birbaşa serverdə işə salınması](/az/guide/advanced/running-iroha-on-bare-metal.md) səhifəsinə baxın.

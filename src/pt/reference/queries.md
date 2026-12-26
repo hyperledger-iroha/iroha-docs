@@ -1,128 +1,231 @@
 ---
 translation_locale: pt
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Consultas {#queries}
 
-Iroha consultas leem o estado do livro-razão da blockchain sem modificá-lo. O modelo de dados atual expõe dois formatos amplos de consulta:
+As consultas do Iroha leem o estado do livro-razão sem alterá-lo. O modelo de dados atual expõe duas formas gerais de consulta:
 
-- consultas singulares, que retornam um objeto ou um valor
-- consultas iteráveis, que retornam um fluxo ou coleção e podem ser combinadas com filtragem, ordenação, projeção e paginação quando o tipo de consulta suporta isso
+- **consultas singulares**, que retornam um objeto ou um valor
+- **consultas iteráveis**, que retornam um stream ou uma coleção e podem ser combinadas com filtragem, ordenação, projeção e paginação quando o tipo de consulta oferece suporte a isso
 
-Use os construtores digitados SDK ou o CLI em vez de construir manualmente contêineres de dados de consulta. Os nomes abaixo são os tipos de consulta atualmente expostos por `iroha_data_model::query`.
+Use os construtores tipados dos SDKs ou a CLI em vez de construir envelopes de consulta manualmente. Os nomes abaixo são os tipos de consulta atuais expostos por `iroha_data_model::query`.
 
-## tempo de execução de software e configuração {#runtime-and-configuration}
+## Quem pode executar uma consulta {#who-can-run-a-query}
 
-|Consulta|Propósito|
+Uma consulta é assinada por uma conta registrada, e o executor verifica o que essa conta pode ler. A coluna **Acesso** de cada tabela usa estes valores com o executor padrão:
+
+| Acesso | Quem pode executar a consulta |
 | --- | --- |
-| `FindAbiVersion` |Retorne a versão do executor ABI.|
-| `FindExecutorDataModel` |Retorne a descrição do modelo de dados do executor.|
-| `FindParameters` |Retorna os parâmetros de configuração do executor na cadeia.|
+| Qualquer conta | Todas as contas registradas. |
+| Conta consultada | A conta a que a consulta se refere, quem tem `CanReadAccountData` para essa conta ou quem tem `CanReadAllLedgerData`. |
+| Todo o livro-razão | Quem tem `CanReadAllLedgerData`. |
 
-## Contas e Permissões {#accounts-and-permissions}
+Outros valores indicam a conta ou o [token de permissão](/pt/reference/permissions.md) necessário. `CanReadAllLedgerData` só pode ser concedido no bloco gênesis, portanto escolha quem o terá antes de lançar uma rede.
 
-|Consulta|Propósito|
+## Ambiente de execução e configuração {#runtime-and-configuration}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindAbiVersion` | Retorna a versão da ABI do executor. | Qualquer conta |
+| `FindExecutorDataModel` | Retorna a descrição do modelo de dados do executor. | Qualquer conta |
+| `FindParameters` | Retorna os parâmetros de configuração do executor na cadeia. | Qualquer conta |
+
+## Contas e permissões {#accounts-and-permissions}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindAccountById` | Busca uma conta pelo ID de conta canônico. | Conta consultada |
+| `FindAccountController` | Retorna a chave ou a política multisig que controla uma conta. | Conta consultada |
+| `FindAccountByAlias` | Resolve um alias de conta para uma conta. | `CanResolveAccountAlias` |
+| `FindAccounts` | Lista as contas registradas. | Todo o livro-razão |
+| `FindAccountIds` | Lista os IDs das contas registradas. | Todo o livro-razão |
+| `FindAccountsWithAsset` | Lista as contas que detêm uma determinada definição de ativo. | Todo o livro-razão |
+| `FindAliasesByAccountId` | Lista os aliases vinculados a uma conta. | Conta consultada e `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | Busca a política de recuperação de um alias. | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | Busca a solicitação de recuperação de um alias. | `CanResolveAccountAlias` |
+| `FindRoles` | Lista os papéis. | Todo o livro-razão |
+| `FindRoleIds` | Lista os IDs dos papéis. | Todo o livro-razão |
+| `FindRolesByAccountId` | Lista os papéis concedidos a uma conta. | Conta consultada |
+| `FindPermissionsByAccountId` | Lista as permissões concedidas a uma conta. | Conta consultada |
+
+## Domínios e nós {#domains-and-peers}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindDomainById` | Busca um domínio por `DomainId`. | Qualquer conta |
+| `FindDomains` | Lista os domínios registrados. | Qualquer conta |
+| `FindDomainsByAccountId` | Lista os domínios que pertencem a uma conta. | Conta consultada |
+| `FindDomainEndorsements` | Lista os registros de endosso de domínios. | Todo o livro-razão |
+| `FindDomainEndorsementPolicy` | Retorna a política de endosso do domínio. | Qualquer conta |
+| `FindDomainCommittee` | Retorna o comitê do domínio. | Qualquer conta |
+| `FindPeers` | Lista os nós confiáveis conhecidos pelo livro-razão. | Todo o livro-razão |
+
+## Ativos, NFTs e RWAs {#assets-nfts-and-rwas}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindAssets` | Lista os saldos de ativos. | Todo o livro-razão |
+| `FindAssetDefinitions` | Lista as definições de ativos. | Todo o livro-razão |
+| `FindAssetsByAccountId` | Lista os ativos detidos por uma conta. | Conta consultada |
+| `FindAssetById` | Busca um saldo de ativo por `AssetId`. | Conta consultada (o titular) |
+| `FindAssetDefinitionById` | Busca uma definição de ativo por ID. | Qualquer conta |
+| `FindAssetDefinitionDirectHome` | Busca o espaço de dados que é proprietário direto de uma definição de ativo. | Qualquer conta |
+| `FindNfts` | Lista os NFTs. | Todo o livro-razão |
+| `FindNftById` | Busca um NFT por ID. | Todo o livro-razão |
+| `FindNftsByAccountId` | Lista os NFTs que pertencem a uma conta. | Conta consultada |
+| `FindNftSaleOfferById` | Busca uma oferta de venda de NFT. | Todo o livro-razão |
+| `FindRwas` | Lista os lotes de ativos do mundo real registrados. | Todo o livro-razão |
+
+Estas consultas leem registros de identidade e de instituição que o proprietário de um ativo pode associar a uma definição:
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | Lista as políticas por pessoa de um ativo ou seleciona uma delas. | Proprietário da definição |
+| `FindAssetUidEnrollmentV1` | Mostra se um ativo exige que todos os titulares estejam inscritos. | Proprietário da definição |
+| `FindAssetFiContextV1` | Retorna o contexto de instituição financeira de um ativo. | Proprietário da definição |
+| `FindAssetFiLinkV1` | Retorna a instituição à qual uma carteira está vinculada para um ativo. | Proprietário da definição ou a carteira |
+| `FindAssetFiTransferReceiptV1` | Busca um recibo de transferência entre instituições. | Proprietário da definição ou a carteira |
+
+## Instrumentos financeiros {#financial-instruments}
+
+Consulte [Instrumentos financeiros](/pt/blockchain/financial-instruments.md) para conhecer as instruções que criam esses registros.
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindBonds` | Lista os títulos de dívida. | Todo o livro-razão |
+| `FindBondById` | Busca um título de dívida. | Todo o livro-razão |
+| `FindRepoAgreements` | Lista os acordos de recompra. | Todo o livro-razão |
+| `FindSettlementReceiptById` | Busca o recibo de uma liquidação concluída. | Conta consultada (a conta no ID da liquidação) |
+| `FindFxCorridorPolicyRegistry` | Retorna todas as políticas de corredores FX. | Todo o livro-razão |
+| `FindFxCorridorPolicyById` | Busca uma política de corredor FX. | Todo o livro-razão |
+
+## Escrow e registros de prova {#escrow-and-proof-records}
+
+As consultas de escrow inspecionam os registros criados pelas [ISIs de escrow nativo de ativos](/pt/blockchain/escrow.md), incluindo escrows de mercado, bloqueios genéricos de ativos e escrows condicionais.
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindAssetEscrows` | Lista os registros de escrow de ativos. | Todo o livro-razão |
+| `FindAssetEscrowById` | Busca um escrow de ativos por ID. | Todo o livro-razão |
+| `FindAssetEscrowsBySeller` | Lista os escrows de ativos por vendedor. | Conta consultada (o vendedor) |
+| `FindAssetEscrowsByBuyer` | Lista os escrows de ativos por comprador. | Conta consultada (o comprador) |
+| `FindAssetEscrowsByStatus` | Lista os escrows de ativos por status. | Todo o livro-razão |
+| `FindAssetEscrowsByAssetDefinitionV1` | Lista todos os escrows de uma definição de ativo. | Proprietário da definição |
+| `FindProofRecordById` | Busca um registro de prova por ID. | Todo o livro-razão |
+| `FindProofRecords` | Lista os registros de provas. | Todo o livro-razão |
+| `FindProofRecordsByBackend` | Lista os registros de provas de um backend de provas. | Todo o livro-razão |
+| `FindProofRecordsByStatus` | Lista os registros de provas por status. | Todo o livro-razão |
+| `FindExecutionProofVerificationById` | Busca o recibo de uma prova de execução verificada. | Qualquer conta |
+
+## Nexus, disponibilidade de dados e pacotes {#nexus-data-availability-and-packages}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | Lista os programas de patrocínio de taxas. | Todo o livro-razão |
+| `FindFeeSponsorProgramIds` | Lista os IDs dos programas de patrocínio de taxas. | Todo o livro-razão |
+| `FindFeeSponsorProgramById` | Busca um programa de patrocínio de taxas. | Conta consultada (o patrocinador) |
+| `FindFeeSponsorProgramsBySponsor` | Lista os programas de um patrocinador. | Conta consultada (o patrocinador) |
+| `FindDataspaceNameOwnerById` | Resolve o proprietário do nome de um espaço de dados. | Qualquer conta |
+| `FindDaPinIntentByTicket` | Busca uma intenção de pin de disponibilidade de dados por tíquete. | Todo o livro-razão |
+| `FindDaPinIntentByManifest` | Busca uma intenção de pin por referência de manifesto. | Todo o livro-razão |
+| `FindDaPinIntentByAlias` | Busca uma intenção de pin por alias. | Todo o livro-razão |
+| `FindDaPinIntentByLaneEpochSequence` | Busca uma intenção de pin por pista, época e sequência. | Todo o livro-razão |
+| `FindMusubiExactPackageV1` | Lê o registro exato de um pacote e suas revisões atuais. | Qualquer conta |
+| `FindMusubiExactReleaseV1` | Lê o snapshot exato de uma versão. | Qualquer conta |
+| `FindMusubiProviderBundleAttestationV1` | Lê a atestação do pacote de arquivo emitida por um provedor. | Qualquer conta |
+| `FindMusubiResolverIndexV1` | Lista, por páginas, o índice finalizado do resolvedor. | Qualquer conta |
+| `FindMusubiVersionsV1` | Lista, por páginas, as versões finalizadas de um pacote. | Qualquer conta |
+| `FindMusubiMaintainersV1` | Lista, por páginas, os mantenedores aceitos e os convites pendentes. | Qualquer conta |
+| `FindMusubiArchiveLocationsV1` | Lista, por páginas, os locais finalizados no SoraFS de um arquivo empacotado. | Qualquer conta |
+| `FindMusubiArchiveRetentionV1` | Lista, por páginas, os registros de retenção de arquivos empacotados. | Qualquer conta |
+| `FindMusubiAliasV1` | Lê o destino e a revisão atuais de um alias global. | Qualquer conta |
+| `FindMusubiAliasHistoryV1` | Lista, por páginas, o histórico imutável de redirecionamentos de um alias global. | Qualquer conta |
+| `FindMusubiOrderedPrefixV1` | Lista, por páginas, os pacotes sob um prefixo estrutural ordenado. | Qualquer conta |
+
+## Oráculos e vínculos sociais {#oracles-and-social-bindings}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindOracleFeeds` | Lista os feeds de oráculos. | Qualquer conta |
+| `FindOracleFeedById` | Busca um feed de oráculo. | Qualquer conta |
+| `FindOracleHistoryByFeedId` | Lista o histórico retido de um feed. | Todo o livro-razão |
+| `FindOracleProviderStatsByFeedId` | Lista as estatísticas dos provedores de um feed. | Todo o livro-razão |
+| `FindOracleProviderStatsByKey` | Busca as estatísticas de um provedor em um feed. | Todo o livro-razão |
+| `FindOracleDisputes` | Lista as disputas de oráculos. | Todo o livro-razão |
+| `FindOracleDisputesByFeedId` | Lista as disputas de um feed. | Todo o livro-razão |
+| `FindOracleDisputeById` | Busca uma disputa. | Todo o livro-razão |
+| `FindOracleChanges` | Lista as mudanças propostas para feeds. | Todo o livro-razão |
+| `FindOracleChangeById` | Busca uma mudança proposta para um feed. | Todo o livro-razão |
+| `FindDefiOracleAttestationsByKey` | Lista as atestações de oráculos DeFi de um domínio e um assunto. | Todo o livro-razão |
+| `FindLatestDefiOracleAttestation` | Busca a atestação de oráculo DeFi mais recente de um domínio e um assunto. | Todo o livro-razão |
+| `FindTwitterBindingByHash` | Resolve um vínculo com o Twitter por hash. | Todo o livro-razão |
+| `FindTwitterBindingsByUaid` | Lista os vínculos com o Twitter de uma conta universal. | Todo o livro-razão |
+
+## Gatilhos, contratos, transações e blocos {#triggers-contracts-transactions-and-blocks}
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | Lista os IDs dos gatilhos ativos. | Todo o livro-razão |
+| `FindTriggers` | Lista os gatilhos. | Todo o livro-razão |
+| `FindTriggerById` | Busca um gatilho por ID. | Todo o livro-razão |
+| `FindContractManifestByArtifactId` | Busca o manifesto de um contrato inteligente por espaço de dados e hash do código. | Qualquer conta |
+| `FindGameSessionById` | Busca uma sessão de jogo. | Qualquer conta |
+| `FindReplayGameSessionById` | Busca uma sessão de jogo de reexecução com suas entradas assinadas. | Qualquer conta |
+| `FindTransactions` | Lista as transações confirmadas. | Todo o livro-razão, ou conta consultada quando o filtro seleciona uma única autoridade exata |
+| `FindBlocks` | Lista os blocos. | Todo o livro-razão |
+| `FindBlockHeaders` | Lista os cabeçalhos dos blocos. | Todo o livro-razão |
+
+## SoraFS {#sorafs}
+
+As consultas do SoraFS leem os registros de armazenamento que o livro-razão mantém.
+
+| Consulta | Finalidade | Acesso |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | Resolve o proprietário de um provedor do SoraFS. | Qualquer conta |
+| `FindSorafsPinManifest`, `FindSorafsPinManifests` | Leem um manifesto de pin ou os percorrem por páginas. | Qualquer conta |
+| `FindSorafsOrderbookPolicy`, `FindSorafsOrderbookStatus` | Leem a política e os contadores do livro de ofertas de armazenamento. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`, `FindSorafsOrderbookOrders` | Leem ordens. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | Lê o cancelamento de uma ordem. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`, `FindSorafsOrderbookTrades` | Leem negociações. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`, `FindSorafsOrderbookReceipts` | Leem recibos de liquidação. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`, `FindSorafsOrderbookChannels` | Leem canais de liquidação. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | Lista, por páginas, os eventos do livro de ofertas. | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | Lê a política de reservas e aluguéis. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`, `FindSorafsReserveProviders` | Leem as contas de reserva dos provedores. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`, `FindSorafsReserveMovements` | Leem os movimentos de reservas. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`, `FindSorafsReserveAppeals` | Leem os recursos relativos a reservas. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | Lista, por páginas, os eventos de reservas. | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`, `FindSorafsRepairTasks` | Leem as tarefas de reparo. | Qualquer conta |
+| `FindSorafsRepairStatus`, `FindSorafsRepairEvents` | Leem os contadores e os eventos de reparo. | Qualquer conta |
+| `FindSorafsProofOutcome`, `FindSorafsProofOutcomeEvents` | Leem os resultados das provas de armazenamento. | Qualquer conta |
+| `FindSorafsPopIssuerPolicy`, `FindSorafsPopRegistryStatus` | Leem a política de emissores de PoP e os contadores do registro. | Qualquer conta |
+| `FindSorafsPopCredentialCommitmentByDigest`, `FindSorafsPopCommitmentRootByVersion` | Leem os compromissos das credenciais PoP. | Qualquer conta |
+| `FindSorafsPopRevocationPublicationByVersion`, `FindSorafsPopRevocationByNonceCommitment` | Leem as revogações de PoP. | Qualquer conta |
+| `FindSorafsPopAuditDigestBySequence` | Lê uma entrada de auditoria de PoP. | Qualquer conta |
+| `FindSorafsCitizenBondBySerialCommitment`, `FindSorafsCitizenBondSnapshot` | Leem os compromissos das cauções de cidadania. | Todo o livro-razão |
+| `FindSorafsReputationJournalAuthorityPolicy` | Lê a política do registrador de reputação. | `CanManageSorafsReputationJournalPolicy`, `CanRecordSorafsReputationJournal` ou `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`, `FindSorafsReputationJournalEvents` | Leem as entradas de reputação. | Qualquer conta |
+| `FindSorafsModerationPolicy`, `FindSorafsModerationStatus` | Leem a política e os contadores de moderação. | Qualquer conta |
+| `FindSorafsModerationAppeal`, `FindSorafsModerationCase` | Leem um recurso ou um caso. | Qualquer conta |
+| `FindSorafsModerationCommit`, `FindSorafsModerationReveal` | Leem o compromisso ou a revelação de um jurado. | Qualquer conta |
+| `FindSorafsModerationChallenge`, `FindSorafsModerationOutcome` | Leem uma contestação ou um resultado. | Qualquer conta |
+| `FindSorafsModerationNoShow`, `FindSorafsModerationEvents` | Leem as penalidades por não comparecimento e os eventos. | Qualquer conta |
+| `FindSorafsModerationJurorEligibility` | Lê a elegibilidade de um jurado. | O jurado ou `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | Lê um snapshot completo da moderação. | `CanManageSorafsModeration` |
+
+## Filtragem e paginação {#filtering-and-pagination}
+
+As consultas iteráveis podem oferecer suporte a predicados e seletores. Use os filtros tipados do SDK específicos da consulta, para que a entrada do filtro corresponda ao tipo de saída da consulta. Para conjuntos de resultados grandes, use parâmetros de consulta como cursor e limit em vez de buscar todas as linhas de uma vez.
+
+| Parâmetro | Significado |
 | --- | --- |
-| `FindAccountById` |Encontre uma conta pelo ID de conta canônico.|
-| `FindAccountByAlias` |Resolva um apelido de conta para uma conta.|
-| `FindAccounts` |Listar contas registradas.|
-| `FindAccountIds` |Liste os IDs de conta registrados.|
-| `FindAccountsWithAsset` |Listar contas que possuem uma determinada definição de ativo.|
-| `FindAliasesByAccountId` |Listar apelidos vinculados a uma conta.|
-| `FindAccountRecoveryPolicyByAlias` |Encontre a política de recuperação para um alias.|
-| `FindAccountRecoveryRequestByAlias` |Encontre a solicitação de recuperação para um alias.|
-| `FindRoles` |Listar funções.|
-| `FindRoleIds` |Listar IDs de função.|
-| `FindRolesByAccountId` |Listar funções concedidas a uma conta.|
-| `FindPermissionsByAccountId` |Listar permissões concedidas a uma conta.|
+| `limit`, `offset` | Quantas linhas retornar no total e quantas pular antes. |
+| `fetch_size` | Quantas linhas retornar em um lote. O padrão é 100 e o máximo é 10.000. |
+| `sort_by_metadata_key`, `order` | Ordenação das linhas por uma chave de metadados, em ordem crescente ou decrescente. |
 
-## Domínios e pares de rede {#domains-and-peers}
-
-|Consulta|Propósito|
-| --- | --- |
-| `FindDomainById` |Encontre um domínio por `DomainId`.|
-| `FindDomains` |Listar domínios registrados.|
-| `FindDomainsByAccountId` |Liste os domínios possuídos por uma conta.|
-| `FindDomainEndorsements` |Listar registros de endosso de domínio.|
-| `FindDomainEndorsementPolicy` |Retorne a política de endosso do domínio.|
-| `FindDomainCommittee` |Retorne o comitê de domínio.|
-| `FindPeers` |Liste os pares de rede confiáveis conhecidos pelo livro-razão da blockchain.|
-
-## Ativos, NFTs, e RWAs {#assets-nfts-and-rwas}
-
-|Consulta|Propósito|
-| --- | --- |
-| `FindAssets` |Listar saldos de ativos.|
-| `FindAssetsDefinitions` |Listar definições de ativos.|
-| `FindAssetsByAccountId` |Listar os ativos mantidos por uma conta.|
-| `FindAssetById` |Encontre um saldo de ativo por `AssetId`.|
-| `FindAssetDefinitionById` |Encontre uma definição de ativo pelo ID.|
-| `FindNfts` | Lista NFTs. |
-| `FindNftsByAccountId` |Lista NFTs pertencente a uma conta.|
-| `FindRwas` |Listar lotes de ativos do mundo real registrados.|
-
-## Depósito em garantia e registros de prova {#escrow-and-proof-records}
-
-As consultas de escrow inspecionam os registros criados por [custódia de ativo nativo ISIs](/pt/blockchain/escrow.md), incluindo escrows do mercado, bloqueios genéricos de ativos e registros de escrow anônimos.
-
-|Consulta|Propósito|
-| --- | --- |
-| `FindAssetEscrows` |Listar registros de caução de ativos.|
-| `FindAssetEscrowById` |Encontre um depósito em garantia de ativo por ID.|
-| `FindAssetEscrowsBySeller` |Listar cauções de ativos por vendedor.|
-| `FindAssetEscrowsByBuyer` |Listar cauções de ativos por comprador.|
-| `FindAssetEscrowsByStatus` |Listar cauções de ativos por status.|
-| `FindAnonymousAssetEscrows` |Listar registros de custódia de ativos anônimos.|
-| `FindAnonymousAssetEscrowById` |Encontre um depósito em garantia de ativo anônimo pelo ID.|
-| `FindAnonymousAssetEscrowsBySeller` |Listar cauções anônimas por vendedor.|
-| `FindAnonymousAssetEscrowsByBuyer` |Listar cauções anônimas por comprador.|
-| `FindAnonymousAssetEscrowsByStatus` |Listar cauções anônimas por status.|
-| `FindProofRecordById` |Encontre um registro de prova pelo ID.|
-| `FindProofRecords` |Listar registros de prova.|
-| `FindProofRecordsByBackend` |Listar registros de prova para um backend de prova.|
-| `FindProofRecordsByStatus` |Listar registros de prova por status.|
-
-## Nexus, Disponibilidade de Dados e Pacotes {#nexus-data-availability-and-packages}
-
-|Consulta|Propósito|
-| --- | --- |
-| `FindRepoAgreements` |Listar acordos de repositório armazenados na blockchain.|
-| `FindTwitterBindingByHash` |Resolva uma vinculação do Twitter por hash criptográfico.|
-| `FindDaPinIntentByTicket` |Encontrar uma intenção de pino de disponibilidade de dados por ticket.|
-| `FindDaPinIntentByManifest` |Encontre uma intenção de pin por referência de manifesto técnico.|
-| `FindDaPinIntentByAlias` |Encontrar uma intenção de pin pelo alias.|
-| `FindDaPinIntentByLaneEpochSequence` |Encontre uma intenção de pin por pista de execução, época e sequência.|
-| `FindLaneRelayEnvelopeByRef` |Encontre um contêiner de dados de revezamento de pista verificado.|
-| `FindSorafsProviderOwner` |Resolva o proprietário de um provedor SoraFS.|
-| `FindDataspaceNameOwnerById` |Resolve um proprietário de nome de espaço de dados.|
-| `FindMusubiExactPackageV1` |Leia um registro exato de pacote e suas revisões atuais.|
-| `FindMusubiExactReleaseV1` |Leia um instantâneo exato da versão.|
-| `FindMusubiProviderBundleAttestationV1` |Leia a declaração de atestado do pacote de arquivamento de um provedor.|
-| `FindMusubiResolverIndexV1` |Pagine o índice definitivo do resolvedor.|
-| `FindMusubiVersionsV1` |Versões finalizadas da página para um pacote.|
-| `FindMusubiMaintainersV1` |Página aceita mantenedores e convites pendentes.|
-| `FindMusubiArchiveLocationsV1` |Página finalizada SoraFS localizações para um arquivo.|
-| `FindMusubiArchiveRetentionV1` |Página de registros de retenção de arquivos.|
-| `FindMusubiAliasV1` |Leia o alvo atual e a revisão de um alias global.|
-| `FindMusubiAliasHistoryV1` |Página o histórico de retargeting imutável de um alias global.|
-| `FindMusubiOrderedPrefixV1` |Pacotes de página sob um prefixo estrutural ordenado.|
-
-## Gatilhos, Contratos, Transações e Blocos {#triggers-contracts-transactions-and-blocks}
-
-|Consulta|Propósito|
-| --- | --- |
-| `FindActiveTriggerIds` |Listar IDs de gatilho ativos.|
-| `FindTriggers` |Listar gatilhos.|
-| `FindTriggerById` |Encontre um gatilho pelo ID.|
-| `FindContractManifestByCodeHash` |Encontre um manifesto técnico de contrato inteligente pelo hash criptográfico do código.|
-| `FindTransactions` |Listar transações confirmadas.|
-| `FindBlocks` |Listar blocos.|
-| `FindBlockHeaders` |Listar cabeçalhos de bloco.|
-
-## Filtragem e Paginação {#filtering-and-pagination}
-
-Consultas iteráveis podem expor suporte a predicados e seletores. Use filtros tipados específicos da consulta do SDK para que a entrada do filtro corresponda ao tipo de saída da consulta. Para conjuntos de resultados grandes, use parâmetros de consulta como cursor e limite em vez de buscar todas as linhas de uma vez.
+Quando ainda restam linhas, a resposta traz um cursor. Envie o cursor ao mesmo endpoint do Torii, assinado pela mesma conta, para ler o próximo lote.

@@ -1,78 +1,78 @@
 ---
 translation_locale: az
 translation_source: /cookbook/index.md
-translation_source_hash: 58f5247ece30d3755c38d4d24ae4553a35e0d0437476092d568a1be5c8a2ed28
+translation_source_hash: 1fc8744cf7d610659380c2922cd158e0a41ab88ee955976d9eb3c0a04bd593f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha 3 Tətbiq Resept Kitabı {#iroha-3-application-cookbook}
+# Iroha 3 tətbiqləri üçün nümunələr toplusu {#iroha-3-application-cookbook}
 
-Əleyhinə qurmaq Iroha 3 kiçik, təsdiqlənə bilən reseptlərlə başlayır Taira testnet və saxlamaq Minamoto əsas şəbəkə yalnız-oxu. Hər bir resept onun ictimai oxu olub-olmadığını bildirir, normal maliyyələşdirilmiş hesab yazısı və ya icazə ilə məhdudlaşdırılmış əməliyyat. Əmrlər cari vəziyyəti istifadə edir I105 hesab identifikatorları, açıq rüsum seçimi və daxil edilmiş davranış Iroha protokolun yekunlaşdırılması [`0010c5a70039eac101a4846499ba9ceaf43eb65c`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c).
+Kiçik, yoxlanıla bilən nümunələrlə Iroha 3 üzərində tətbiqlər qurun. Oxunuşlar ictimai Taira test şəbəkəsindən istifadə edir. Yazma əməliyyatlarının çoxu öz maşınınızda yaratdığınız lokal şəbəkədə işləyir; orada müştəri hesabının vəsaiti və lazım olan icazələrin əksəriyyəti var. Əmrlər I105 hesab ID-lərindən, komissiyanın açıq seçimindən və Iroha-nın [`a75648058b70af6a961af0570ed8142520aeca8b`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b) kommitindəki davranışdan istifadə edir.
 
-[Taira-ə qoşul](./connect-to-taira.md) ilə başlayın. Bu, komanda xətti reseptləri tərəfindən təkrar istifadə olunan müştəri konfiqurasiyasını və ödəniş metadatayı yaradır. Heç vaxt bu sənədləşmədən ödəniş aktivinin ID-sini kopyalamayın: onu hazırki Taira testnet maliyyələşdirmə xidməti cavabından əldə edin.
+Lokal şəbəkə və onun `./localnet/client.toml` faylını əldə etmək üçün [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsi ilə başlayın. Test şəbəkəsinə tranzaksiya göndərmək üçün `taira.client.toml` faylını yaradan [Taira-ya qoşulma](./connect-to-taira.md) nümunəsini izləyin.
 
 ## Giriş səviyyələri {#access-levels}
 
-- İctimai — heç bir kriptoqrafik imzalayan və ya şəbəkə icazəsi tələb edilmir.
-- Yazmağa hazır — maliyyələşdirilmiş Taira test hesabından, açıq ödəniş edən şəxsindən və testnet maliyyələşdirmə xidmətinin qaytardığı cari ödəniş aktivindən istifadə edin.
-- İcazə tələb olunur — Taira adlı proqram icra mühitinə və ya idarə olunan ad məkanına icazə verməlidir. Bu icazə mövcud olmadıqda yaradılmış yerli şəbəkədən istifadə edin; yerli uğur Taira avtorizasiya əsasını təmin etmir.
+- **Açıq oxunuş** — imzalayan olmadan Taira ilə işləyir.
+- **Taira-ya yazma** — faucet xidmətinin maliyyələşdirdiyi Taira hesabı tələb edir.
+- **Lokal şəbəkə** — yaradılmış lokal şəbəkədə işləyir. Hesabınızda nümunədə göstərilən domen, icazə və ya balans olduqda eyni əmrlər Taira-da da işləyir; lokal uğur Taira-da səlahiyyət vermir.
 
-Heç bir aşpaz kitabı resepti Minamoto ünvanına yazı göndərmir.
+Nümunələr toplusundakı heç bir nümunə Minamoto-ya yazma əməliyyatı göndərmir.
 
-## Başla və təqdim et {#start-and-submit}
+## Başlanğıc və göndərmə {#start-and-submit}
 
-|Resept|Taira giriş|Sən nə ilə bitirirsən|
-| --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------- |
-| [Taira-ə qoşul](./connect-to-taira.md)                             |Yazmağa hazır|Maliyyələşdirilmiş I105 kriptoqrafik imzalayıcı, canlı ödəniş aktivləri və tətbiq edilmiş kanare əməliyyatı|
-| [Əməliyyatları göndərin və təsdiqləyin](./submit-and-verify-transactions.md) |Yazmağa hazır|Ödəniş qiyməti təxmininə, terminal proqram təminatı işləmə iş axışı nəticəsinə və saxlanmış protokol nəticə qeydinə malik əməliyyat|
+| Nümunə | Giriş səviyyəsi | Nəticədə nə əldə edirsiniz |
+| --------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| [Taira-ya qoşulma](./connect-to-taira.md) | Taira-ya yazma | Vəsaiti olan I105 hesabı və tətbiq edilmiş bir test tranzaksiyası |
+| [Tranzaksiyaların göndərilməsi və yoxlanması](./submit-and-verify-transactions.md) | Taira-ya yazma | Komissiyası təxmin edilmiş tranzaksiya, konveyerin yekun nəticəsi və saxlanılmış qəbz |
 
-## blokçeyn dəftər vəziyyəti {#ledger-state}
+## Reyestr vəziyyəti {#ledger-state}
 
-|Resept| Taira giriş|Sən nə ilə bitirirsən|
-| ------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| [Hesablar və təxəllüslər](./accounts-and-aliases.md) |İcazə tələb olunur| Bir I105 hesabı və həll edilə bilən insan tərəfindən oxuna bilən ləqəb |
-| [Mübadilə edilə bilən aktivlər](./fungible-assets.md)           |İcazə tələb olunur|Qeydiyyatdan keçmiş təyinat, verilmiş balans və təsdiqlənmiş köçürmə|
-| [NFTs](./nfts.md)                                 |İcazə tələb olunur|Qeydiyyatdan keçmiş NFT, mülkiyyət ötürülüb və dövlət sonrası sorğu|
-| [Metaməlumat](./metadata.md)                         |Sahib olduğunuz obyektlər üçün yazmağa hazır; əks halda icazə tələb olunur|Dəqiq oxumağı izləyən metadata yazısı|
-| [Blokçeyn dəftər vəziyyətini sorğu et](./query-ledger-state.md)     |İctimai dövlət üçün ictimai|Səhifələnmiş və yazı olmadan süzülmüş nəticələr|
+| Nümunə | Giriş səviyyəsi | Nəticədə nə əldə edirsiniz |
+| ------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| [Hesablar və ləqəblər](./accounts-and-aliases.md) | Açıq oxunuş, sonra lokal şəbəkə | I105 hesabı və ona yönələn oxunaqlı ləqəb |
+| [Əvəzolunan aktivlər](./fungible-assets.md) | Açıq oxunuş, sonra lokal şəbəkə | Qeydiyyatdan keçmiş tərif, emissiya edilmiş balans və yoxlanmış köçürmə |
+| [NFT](./nfts.md) | Açıq oxunuş, sonra lokal şəbəkə | Qeydiyyatdan keçmiş NFT, köçürülmüş sahiblik və son vəziyyətin sorğusu |
+| [Metaməlumat](./metadata.md) | Açıq oxunuş, sonra Taira-ya yazma | Metaməlumatın yazılması və ardınca dəqiq oxunuşu |
+| [Reyestr vəziyyətinin sorğulanması](./query-ledger-state.md) | Açıq oxunuş | Yazma olmadan səhifələnmiş və filtrlənmiş nəticələr |
 
 ## Giriş və avtomatlaşdırma {#access-and-automation}
 
-|Resept| Taira giriş        |Sən nə ilə bitirirsən|
-| --------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
-| [İcazələr və rollar](./permissions-and-roles.md) |İcazə tələb olunur|Təkrar istifadə oluna bilən rolda toplanmış məhdudlaşdırılmış icazə|
-| [Axın hadisələri](./stream-events.md)                 |İctimai|Kəsilmədən sonra uzlaşan təkrar qoşulan SSE istifadəçi|
-| [Səbəblər](./triggers.md)                           |İcazə tələb olunur|Texniki çağırış tetikleyicisi, icra protokolu nəticəsi qeydi və tamamlanma hadisəsi|
-| [Çoximzalı](./multisig.md)                           |Yazmağa hazır|Çəkiyə əsaslanan çox imzalı hesab və kvorum tərəfindən təsdiqlənmiş təklif|
+| Nümunə | Giriş səviyyəsi | Nəticədə nə əldə edirsiniz |
+| --------------------------------------------------- | ------------- | --------------------------------------------------------------------- |
+| [İcazələr və rollar](./permissions-and-roles.md) | Lokal şəbəkə | Başqa hesabın istifadə etdiyi, sonra rola yığılan məhdud əhatəli icazə |
+| [Hadisələrin axınla oxunması](./stream-events.md) | Açıq oxunuş | Yenidən qoşulan və bağlantı kəsildikdən sonra vəziyyəti tutuşduran SSE istehlakçısı |
+| [Triggerlər](./triggers.md) | Lokal şəbəkə | Çağırışla işləyən trigger, icra qəbzi və tamamlanma hadisəsi |
+| [Çoximzalı hesab](./multisig.md) | Lokal şəbəkə | Çəkili çoximzalı hesab və kvorumun razılıq verdiyi təklif |
 
-## Tətbiq nümunələri {#application-patterns}
+## Tipik tətbiq ssenariləri {#application-patterns}
 
-|Resept| Taira giriş|Sən nə ilə bitirirsən|
-| --------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Ağıllı müqavilələr](./smart-contracts.md) |İcazə tələb olunur|Yoxlanıldı Kotodama batkod, yerləşdirmə artefaktları və müqavilənin texniki çağırışı|
-| [Wallet Connect](./wallet-connect.md) |Bağlantı aktiv olduqda yazmağa hazır|Cüzdan tərəfindən təsdiqlənmiş aktiv köçürməsi və uzlaşdırılmış əməliyyat kriptoqrafik xəşi|
-| [Yerli depozit](./native-escrow.md)     |Əmlak sahibləri üçün yazmağa hazır; mübahisələrin həlli icazə tələb edir|Sorğulanan son vəziyyətlə yerli blok və ya bazar yeri depoziti|
+| Nümunə | Giriş səviyyəsi | Nəticədə nə əldə edirsiniz |
+| --------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
+| [Smart müqavilələr](./smart-contracts.md) | Lokal şəbəkə, sonra Taira-ya yazma | Sınaqdan keçirilmiş Kotodama müqaviləsi, onun yerləşdirilməsi və müqavilə çağırışı |
+| [Wallet Connect](./wallet-connect.md) | Lokal şəbəkə | Pulqabının razılıq verdiyi aktiv köçürməsi və onun tranzaksiya heşi |
+| [Daxili eskrou](./native-escrow.md) | Lokal şəbəkə | Yekun vəziyyəti sorğulanmış daxili kilid və ya ticarət meydançası eskrousu |
 
-## Yoxlanılmış nümunə səthləri {#verified-example-surfaces}
+## Yoxlanılmış nümunə interfeysləri {#verified-example-surfaces}
 
-Aşağıdakı işarələr hər bir reseptdə icra edilə bilən nümunələri təsvir edir, xüsusiyyəti əldə edə biləcək hər SDK deyil.
+Aşağıdakı işarələr imkandan istifadə edə bilən bütün SDK-ları deyil, hər nümunədəki kodları göstərir.
 
-|Resept| HTTP / curl | CLI | Rust | JavaScript | Python | Kotodama |
+| Nümunə | HTTP / curl | CLI | Rust | JavaScript | Python | Kotodama |
 | --------------------- | :---------: | :-: | :--: | :--------: | :----: | :------: |
-|Taira ilə əlaqə qurun|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Təqdim et və təsdiqlə|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Hesablar və ləqəblər|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Mübadilə edilə bilən aktivlər|      ✓      |  ✓  |  —   |     ✓      |   —    |    —     |
-| NFTs                  |      ✓      |  ✓  |  —   |     —      |   —    |    ✓     |
-|Metaməlumat|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Blok zənciri dəftər vəziyyətini sorğulamaq|      ✓      |  ✓  |  ✓   |     ✓      |   —    |    —     |
-|İcazələr və rollar|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Hadisələri yayımla|      ✓      |  —  |  —   |     ✓      |   —    |    —     |
-|Tətiklər|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Çox imzalı|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Ağıllı müqavilələr|      —      |  ✓  |  —   |     —      |   —    |    ✓     |
-|Cüzdan əlaqəsi|      ✓      |  —  |  ✓   |     ✓      |   —    |    —     |
-|Yerli depozit|      —      |  —  |  ✓   |     ✓      |   ✓    |    ✓     |
+| Taira-ya qoşulma | ✓ | ✓ | — | — | — | — |
+| Göndərmə və yoxlama | ✓ | ✓ | — | — | — | — |
+| Hesablar və ləqəblər | ✓ | ✓ | — | — | — | — |
+| Əvəzolunan aktivlər | ✓ | ✓ | — | ✓ | — | — |
+| NFT | ✓ | ✓ | — | — | — | ✓ |
+| Metaməlumat | ✓ | ✓ | — | — | — | — |
+| Reyestr vəziyyətinin sorğulanması | ✓ | ✓ | ✓ | ✓ | — | — |
+| İcazələr və rollar | — | ✓ | ✓ | — | — | — |
+| Hadisələrin axınla oxunması | ✓ | ✓ | — | ✓ | — | — |
+| Triggerlər | — | ✓ | ✓ | — | — | — |
+| Çoximzalı hesab | — | ✓ | ✓ | — | — | — |
+| Smart müqavilələr | — | ✓ | — | — | — | ✓ |
+| Wallet Connect | — | ✓ | ✓ | ✓ | — | — |
+| Daxili eskrou | — | — | ✓ | ✓ | ✓ | ✓ |
 
-Hər resept istehsal memarlığına, əməliyyatlara, SDK və API təlimatlarına bağlantı verir. Resept özü bir uğurlu yolu göstərir. Həmçinin nəticəni sübut etmək üçün lazım olan yoxlamaları da ehtiva edir.
+Hər nümunə real istismar arxitekturası, istismar, SDK və API üzrə tövsiyələrə keçid verir. Nümunənin özü bir uğurlu yolu göstərir. Ona nəticəni təsdiqləmək üçün lazım olan yoxlamalar da daxildir.

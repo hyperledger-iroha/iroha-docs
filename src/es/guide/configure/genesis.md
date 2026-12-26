@@ -1,16 +1,16 @@
 ---
 translation_locale: es
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9de4942cc9486218fc39c80b09cdbde26dc3cbd7b07be68d095704658c6edb6d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# génesis de la blockchain {#genesis}
+# Génesis {#genesis}
 
-El génesis de la blockchain define el estado inicial de la cadena. La fuente editable es un manifiesto técnico JSON, y un nodo Iroha 3 consume un archivo de transacción firmado Norito.
+El génesis define el estado inicial de la cadena. La fuente editable es un manifiesto JSON, y un nodo de Iroha 3 consume un archivo Norito firmado. El hash del bloque de ese archivo firmado es el ID de la red, así que dos redes con archivos de génesis distintos son redes distintas aunque usen el mismo ID de cadena.
 
-::: details Manifiesto técnico génesis de blockchain predeterminado
+::: details Manifiesto de génesis predeterminado
 
 <<< @/snippets/genesis.json
 
@@ -18,41 +18,75 @@ El génesis de la blockchain define el estado inicial de la cadena. La fuente ed
 
 ## Archivos {#files}
 
-El repositorio ascendente envía un manifiesto técnico predeterminado en `defaults/genesis.json`. Las redes generadas por Kagami escriben su propio manifiesto técnico y transacción firmada en el directorio de salida:
+El repositorio original incluye una plantilla fuente incompleta en `defaults/genesis.template.json`. Un archivo `.template.json` no se puede validar ni firmar, y un nodo no puede usarlo. Las redes generadas con Kagami escriben un manifiesto completo y el archivo firmado en el directorio de salida:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-El `README.md` generado en ese directorio registra los archivos exactos y los comandos de lanzamiento para el perfil seleccionado.
+Tanto `kagami localnet generate` como `kagami network create` escriben estos archivos:
 
-## Configuración de par de red {#peer-configuration}
+| Archivo | Contenido | Quién lo necesita |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | Manifiesto editable | La persona que crea la red |
+| `genesis.signed.nrt` | Bloque génesis firmado | Todos los nodos |
+| `genesis.expected_hash` | ID de la red, en una línea | Todos los nodos y todos los clientes |
+| `genesis.public_key` | Clave que verifica la firma del génesis | Todos los nodos, mediante `[genesis]` |
+| `nexus-amx-context.v1.bin` | Ajustes de Nexus que cubre la firma | Todos los nodos, para obtener mensajes de error legibles |
+| `genesis.private_key` | Clave de firma, en `secrets/` con `network create` | Nadie más que quien crea la red; mantenla sin conexión |
 
-Los pares apuntan a la transacción de génesis firmada en la sección `[genesis]` de `config.toml`:
+El `README.md` generado en ese directorio indica los archivos exactos y los comandos de inicio del perfil seleccionado.
+
+## Configuración del nodo {#peer-configuration}
+
+Los nodos apuntan al archivo de génesis firmado en la sección `[genesis]`. En una red creada con `kagami network create`, esta sección está en el `network.toml` compartido:
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-Todos los pares de la red deben usar la misma transacción de génesis firmada y la misma clave pública de génesis.
+Usa `expected_hash = "hash:..."` para escribir el valor en el propio archivo. Un nodo que tiene un archivo de génesis incorrecto se niega a iniciar.
+
+Todos los nodos de la red deben coincidir en el archivo de génesis firmado, su hash esperado y la clave pública del génesis.
+
+## Qué fija el génesis {#what-genesis-fixes}
+
+El génesis se ejecuta una vez, como bloque 1. Contiene:
+
+- el ID de la cadena y el modo de consenso, `permissioned` o `npos`
+- los primeros validadores, con una prueba de posesión de cada clave
+- la cadencia de bloques, que no se puede cambiar más tarde
+- las primeras cuentas, activos, permisos y parámetros en la cadena
+- un compromiso con los ajustes de consenso de la configuración `nexus`, `gov` y `oracle` de cada nodo
+
+La lista de validadores debe contener exactamente `3f + 1` nodos, de 4 a 31. Consulta [Configuración y gestión](/es/guide/configure/overview.md) para saber cómo comprueba un nodo su propio archivo con el génesis firmado.
 
 ## Firmar el génesis {#signing-genesis}
 
-Si edita un manifiesto manualmente, valídelo y fírmelo antes de iniciar los pares:
+Si editas un manifiesto a mano, valídalo y fírmalo antes de iniciar los nodos:
 
 ```bash
+mkdir ./signed
 cargo run --bin kagami -- genesis validate ./genesis.json
 cargo run --bin kagami -- genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` debe ser un archivo normal de un solo enlace, propiedad del usuario y con modo `0600`, que contenga un único multihash canónico de clave privada y termine con un salto de línea. Kagami rechaza los enlaces simbólicos y nunca acepta una clave privada de génesis sin procesar en la línea de comandos.
+`--config` indica el archivo de nodo de un validador, que solo puede leer su propietario. Pásalo para que la firma cubra los ajustes que usan tus nodos. El archivo no debe usar `extends`. Escribe en un directorio nuevo, porque Kagami se niega a sustituir un `genesis.expected_hash` que contiene un ID distinto. Copia los tres archivos de salida en todos los nodos y entrega `genesis.expected_hash` a los clientes. Cada firma lleva una hora de creación, así que firmar de nuevo el mismo manifiesto crea un nuevo ID de red.
 
-Para los perfiles NPoS o Nexus, incluya la topología y las pruebas de posesión BLS que exige el perfil generado. Los comandos `localnet`, `wizard` y de generación de perfiles de Kagami se ocupan automáticamente de esos detalles.
+`GENESIS_PRIVATE_KEY_FILE` debe ser un archivo normal con un único enlace y modo `0600`, que pertenezca al propietario y contenga un solo multihash canónico de clave privada y un salto de línea final. Kagami rechaza los enlaces simbólicos y nunca acepta una clave privada de génesis sin procesar en la línea de comandos.
+
+En ambos modos de consenso, el manifiesto debe enumerar los validadores con una prueba de posesión de cada clave. `kagami localnet generate` y `kagami network create` gestionan esos detalles automáticamente.
 
 ## Volver a confirmar el génesis {#recommitting-genesis}
 
-Un par solo confirma el génesis cuando su almacenamiento está vacío. Para probar un génesis nuevo en una red local desechable, detenga los pares, elimine el directorio de estado generado y arranque con el nuevo génesis firmado. No sustituya el génesis de una red activa salvo que todos los validadores coordinen la misma migración.
+Un nodo solo confirma el génesis cuando su almacenamiento está vacío. Para probar un génesis nuevo, detén los nodos y genera una red local nueva en un directorio vacío. No elimines solo el directorio de estado: un validador generado puede afirmar una sola vez que su clave es nueva y, después de eso, se niega a iniciar con un historial vacío.
+
+No puedes sustituir el génesis en una red en funcionamiento. Un génesis firmado distinto es una red distinta, y sus nodos rechazan los bloques y las conexiones de la red anterior.

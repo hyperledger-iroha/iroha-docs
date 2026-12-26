@@ -1,23 +1,34 @@
 ---
 translation_locale: hy
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Iroha բինարների հետ աշխատելը {#working-with-iroha-binaries}
+# Աշխատանք Iroha-ի երկուական ֆայլերի հետ {#working-with-iroha-binaries}
 
-Iroha 3 օպերատորի աշխատանքային հոսքը պտտվում է չորս հիմնական բինարների շուրջ.
+Այս էջը բացատրում է, թե ինչ է անում Iroha-ի յուրաքանչյուր ծրագիր և ինչպես այն կառուցել ու գործարկել։
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) հանգույցային դեյմոնի գործարկման համար
-- `iroha3d_taira` քանոնիկ Taira վավերացնող արձակիչի համար
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli)՝ CLI եւ օպերատորի հրամանների համար
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) բանալիների, գենեզիզի, տեղական ցանցերի եւ պրոֆիլների համար:
+Iroha 3-ի օպերատորի աշխատանքը հիմնված է չորս հիմնական երկուական ֆայլերի վրա՝
 
-## Կառուցեք աղբյուրից {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)՝ հանգույցի դեմոնն աշխատեցնելու համար
+- `iroha3d_taira`՝ Taira-ի վալիդատորի կանոնիկ գործարկիչը
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)՝ CLI-ի և օպերատորի հրամանների համար
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)՝ բանալիների, գենեզիսի, տեղային ցանցերի և պրոֆիլների համար
 
-Upstream աշխատատեղի արմատից.
+Պահոցը պարունակում է նաև հատուկ խնդիրների համար նախատեսված գործիքներ՝
+
+| Երկուական ֆայլ | Նպատակ |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama փաթեթների](/hy/guide/tutorials/musubi.md) կառավարում |
+| `koto` | Kotodama պայմանագրերի կոմպիլացում և փորձարկում, ինչպես նաև լեզվի աջակցություն խմբագրիչներում |
+| `iroha_monitor` | Մի քանի հանգույցի հետևում տերմինալից |
+| `izanami` | [Քաոսային թեստերի](/hy/guide/advanced/chaos-testing.md) գործարկում փորձնական հանգույցների ցանցում |
+
+## Կառուցում սկզբնական կոդից {#build-from-source}
+
+Հիմնական աշխատանքային տարածքի արմատից՝
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Դրանից հետո բինարների թողարկումը հասանելի է `target/release/`.
+Դրանից հետո թողարկման երկուական ֆայլերը հասանելի են `target/release/`-ում։
 
-Հրամանատարի մակերեսը ստուգելու համար.
+`kagami`-ն և `iroha3d`-ն կառուցեք նույն տեղային պատճենից։ `kagami localnet up`-ը գործարկում է իր կողքին գտնվող `iroha3d` երկուական ֆայլը և մերժում այլ սկզբնական կոդից կառուցվածը։
+
+Հրամանների կազմը զննելու համար՝
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## Գործարկել ուղղակիորեն պահեստից {#run-directly-from-the-repository}
+## Անմիջական գործարկում պահոցից {#run-directly-from-the-repository}
 
-Եթե դուք չեք ցանկանում տեղադրել որեւէ բան գլոբալ մակարդակով, օգտագործեք `cargo run`:
+Եթե չեք ցանկանում որևէ բան գլոբալ տեղադրել, օգտագործեք `cargo run`՝
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Պատկերը {#docker-image}
+## Docker պատկեր {#docker-image}
 
-Upstream աշխատանքային տարածքը օգտագործում է `kagami localnet` եւ `kagami docker` ՝ ստեղծելու համար Docker Compose ֆայլեր, որոնք համապատասխանում են ստուգված կոդին: `hyperledger/iroha:dev` պատկերը կարող է օգտագործվել այդ ստեղծված ֆայլերի հետ:
+Հիմնական աշխատանքային տարածքը `kagami localnet generate`-ի և `kagami docker`-ի միջոցով գեներացնում է տեղային պատճենի կոդին համապատասխանող Docker Compose ֆայլեր։ Պատկերը պետք է կառուցված լինի Git-ի նույն վերանայումից, ինչ Kagami-ն։ Կառուցեք այն տեղային պիտակով՝
 
-Գործարկեք CLI կոնտեյներում.
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI-ն գործարկեք կոնտեյներում՝
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Գործարկել Kagami կոնտեյներում.
+Kagami-ն գործարկեք կոնտեյներում՝
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Համանախագահների մեկնարկի համար առաջադրեք localnet եւ նախ կազմեք ֆայլը.
+Հանգույցները գործարկելու համար նախ գեներացրեք տեղային ցանց և Compose ֆայլ՝
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Ո՞ր երկկողմը պետք է օգտագործեմ: {#which-binary-should-i-use}
+`./localnet`-ի ֆայլերը պարունակում են գաղտնի բանալիներ։ Հանգույցների գրացուցակների սեփականատերը պետք է լինի այն օգտատիրոջ ID-ն, որով դեմոնն աշխատում է կոնտեյներում։ Linux-ում `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>`-ը պատրաստում է նախագիծ՝ ճիշտ սեփականատերերով։
 
-- Օգտագործեք `iroha3d`, երբ սկսում եք գործարկել կամ գործում եք հանգույցները հանրային Taira վավերացողի թողարկմանից դուրս:
-- Օգտագործեք `iroha3d_taira --sora` միայն քանոնիկ Taira հավաստիացնողի տեղակայման համար: Այն պարտադրում է Taira շղթայի, պահեստավորման եւ վազքի ժամանակի ստորագրող պրոֆիլը.
-- Օգտագործեք `iroha` այն ժամանակ, երբ պետք է կատարեք հարցում գլխավոր գրասենյակը, ներկայացնեք գործարքներ կամ ստուգեք օպերատորի վերջային կետերը:
-- Օգտագործեք `kagami` այն ժամանակ, երբ ձեզ անհրաժեշտ է բանալիներ, գենեզիզային մանիֆեսներ, պրոֆիլների փաթեթներ կամ տեղական ցանցի ակտիվներ:
+Եթե կոնտեյներներ պետք չեն, `kagami localnet up`-ն ուղղակիորեն գործարկում և կառավարում է չորս վալիդատորից բաղկացած ցանց։
+
+## Ո՞ր երկուական ֆայլն օգտագործել {#which-binary-should-i-use}
+
+- Օգտագործեք `iroha3d`-ն, երբ հանգույցներ եք գործարկում կամ շահագործում հանրային Taira-ի վալիդատորի թողարկումից դուրս։
+- `iroha3d_taira --sora`-ն օգտագործեք միայն Taira վալիդատորի կանոնիկ տեղակայման համար. այն պարտադիր է դարձնում Taira-ի շղթայի, պահոցի և կատարման միջավայրի ստորագրողի պրոֆիլը։ Այն աշխատում է միայն Unix համակարգերում։
+- Օգտագործեք `iroha`-ն, երբ պետք է հարցումներ կատարել մատյանում, ուղարկել գործարքներ կամ զննել օպերատորի վերջնակետերը։
+- Օգտագործեք `kagami`-ն, երբ ձեզ անհրաժեշտ են բանալիներ, գենեզիսի մանիֆեստներ, պրոֆիլների հավաքածուներ կամ տեղային ցանցի ֆայլեր։

@@ -1,32 +1,46 @@
 ---
 translation_locale: az
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6+codex
 ---
 
-# İnteqrasiya Problemlərinin Həlli {#troubleshooting-integration-issues}
+# İnteqrasiya problemlərinin həlli {#troubleshooting-integration-issues}
 
-Bu bölmə Iroha 3 inteqrasiyası üçün problem həll etmə məsləhətləri təklif edir. Əgər yaşadığınız problem burada təsvir edilməyibsə, bizə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə müraciət edin.
+[Tranzaksiyam ilişib qalıb](./overview.md#transaction-stuck) · [Balansım dəyişməyib](./overview.md#balance-unchanged) · [Taira faucet xidmətindən vəsait almaq mümkün olmadı](./overview.md#faucet-failed)
 
-## Müştəri əlaqə qura bilmir {#client-cannot-connect}
+## Müştəri qoşula bilmir {#client-cannot-connect}
 
-Müştəri konfiqurasiyasının şəbəkə iştirakçısının Torii ünvanına işarə etdiyini yoxlayın:
+Müştəri konfiqurasiyasının qovşağın Torii ünvanını göstərdiyini yoxlayın:
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-CLI yoxlamaları üçün eyni faylı açıq şəkildə göndərin:
+CLI yoxlamaları üçün eyni faylı açıq şəkildə ötürün:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-Əgər şəbəkə tərəfdaşı Docker və ya Kubernetes-də işləyirsə, müştəri prosesindən əlçatan olan host və ya xidmət ünvanından istifadə edin. Konteyner içində `127.0.0.1` host maşın deyil.
+Qovşaq Docker və ya Kubernetes-də işləyirsə, müştəri prosesindən əlçatan olan server və ya xidmət ünvanından istifadə edin. Konteynerin daxilindəki `127.0.0.1` konteyneri işlədən kompüter deyil.
 
-İctimai Taira testlər üçün, imzasız API son nöqtə sındırma cihazından başlayın:
+::: details Sürətli yoxlamalar · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` yoxlamasından yalnız prosesin cavab verib-vermədiyini müəyyən etmək üçün istifadə edin. Trafikin qəbulu üçün `/readyz` yoxlamasından istifadə edin. O, `Ready` və ya səbəbi göstərən bir cümlə ilə `503` cavabını verir.
+
+:::
+
+Açıq Taira sınaqları üçün imzasız son nöqtə yoxlamasından başlayın:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -36,45 +50,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-Əgər bu əmrlər `502`, TLS, DNS və ya zaman aşımı xətaları ilə uğursuz olarsa, şəbəkəyə çıxışı düzəldin və ya hesab açarlarını və ya əməliyyat yükünü düzəltməkdən əvvəl ictimai testnet API son nöqtəsini gözləyin.
+Bu əmrlər `502`, TLS, DNS və ya vaxt aşımı xətaları ilə uğursuz olursa, hesab açarlarını və ya tranzaksiya məzmunlarını sazlamazdan əvvəl şəbəkə bağlantısını düzəldin və ya hamıya açıq test şəbəkəsinin son nöqtəsini gözləyin.
 
-## Əməliyyatlar rədd edilir {#transactions-are-rejected}
+**Yoxlama**
 
-Əksər əməliyyat uğursuzluqlarına şəxsiyyət və ya səlahiyyət uyğunsuzluğu səbəb olur:
+Yoxlamaları tətbiqin işlədiyi hostda aparın. URL ünvanını düzəldin, `Ready` cavabını gözləyin və SDK ilə yenidən oxuyun.
 
-- Müştəri konfiqurasiyasında olan hesabın açıq açarı imzalamaq üçün istifadə olunan şəxsi açarla uyğun gəlmir
-- hesab blockchain genesis-də və ya əvvəlki əməliyyat tərəfindən qeydiyyatdan keçməyib
-- hesabda proqramın icra mühiti doğrulayıcısı tərəfindən tələb olunan icazə tokeni və ya rol yoxdur
-- bir domen ID-si öz məlumatlar sahəsi kvalifikasiyasını itirib, məsələn `domain.dataspace`
+## Tranzaksiyalar rədd edilir {#transactions-are-rejected}
 
-Xətaları oxumağı asanlaşdırmaq üçün CLI əmrlərini ayıklayarkən `--output-format text` istifadə edin:
+Tranzaksiya xətalarının çoxuna kimlik və ya avtorizasiya uyğunsuzluğu səbəb olur:
+
+- müştəri başqa şəbəkənin `chain` və ya `network_id` dəyərindən istifadə edir, məsələn, siz yeni lokal şəbəkə yaratdıqdan sonra
+- hesab genezisdə və ya əvvəlki tranzaksiya ilə qeydiyyatdan keçməyib
+- hesabda icraçının tələb etdiyi icazə tokeni və ya rol yoxdur
+- hesab tranzaksiya komissiyasını ödəyə bilmir
+- domen ID-sində `domain.dataspace` formasındakı məlumat məkanı hissəsi yoxdur
+
+[Tranzaksiyalar rədd edilir](./overview.md#transaction-rejected)
+
+## Sorğular boş nəticə qaytarır {#queries-return-empty-results}
+
+Boş sorğu nəticələri həmişə sorğunun uğursuz olduğunu bildirmir. Yoxlayın:
+
+- obyekti yaratmalı olan tranzaksiya təsdiqlənib
+- sorğulanan domen, aktiv tərifi və ya hesab ID-si kanonikdir
+- səhifələmə və ya filtrlər gözlənilən sətri kənarda qoymur
+- müştəri başqa lokal şəbəkəyə deyil, nəzərdə tutulan şəbəkəyə qoşulub
+
+Domen yoxlamalarını ən geniş sorğudan başlayın:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-## Sorğular boş nəticələr verir {#queries-return-empty-results}
+[Balansım dəyişməyib](./overview.md#balance-unchanged)
 
-Boş sorğu nəticələri həmişə sorğunun uğursuz olduğunu göstərmir. Yoxlayın:
+## Hadisə və ya blok axınları vaxtından əvvəl dayanır {#event-or-block-streams-stop-early}
 
-- obyekti yaratmalı olan əməliyyat yekunlaşdırıldı
-- sorğulanan domen, aktiv tərifi və ya hesab ID-si tək protokol-standartdır
-- səhifələmə və ya filtrlər gözlənilən sətri istisna etmir
-- müştəri nəzərdə tutulan şəbəkəyə qoşulub, başqa yerli şəbəkəyə yox
-
-Domain yoxlamaları üçün ən geniş sorğu ilə başlayın:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
-```
-
-## Hadisə və ya blok axınları erkən dayandırılır {#event-or-block-streams-stop-early}
-
-Blok və hadisə axını nümunələri Torii axın API son nöqtələrinə əsaslanır. Şəbəkə qohumunun hələ işlədiyini yoxlayın, sonra zaman aşımı ilə test edin:
+Blok və hadisə axını nümunələri Torii-nin axın son nöqtələrindən asılıdır. Qovşağın hələ də işlədiyini yoxlayın, sonra vaxt limiti ilə sınaqdan keçirin:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-HTTP inteqrasiyaları üçün, API son nöqtə yollarınızı mövcud [Torii API nöqtə sonu istinadı](/az/reference/torii-endpoints.md) ilə müqayisə edin.
+`--timeout` hadisələr hələ gəlsə belə, həmin müddətdən sonra bütün abunəni bitirir. `ledger blocks` üçün `CanReadAllLedgerData` icazəsi olan hesab lazımdır. Yaradılmış lokal şəbəkə müştərisində bu icazə var.
+
+[Hadisə və ya blok axınları vaxtından əvvəl dayanır](./overview.md#event-stream)
+
+HTTP inteqrasiyaları üçün son nöqtə yollarınızı cari [Torii son nöqtələri üzrə istinad](/az/reference/torii-endpoints.md) səhifəsi ilə müqayisə edin.

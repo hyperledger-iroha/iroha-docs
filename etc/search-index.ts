@@ -1,4 +1,5 @@
 import type MarkdownIt from 'markdown-it'
+import { englishRelativePath } from './locales'
 
 export interface SearchHeading {
   anchor: string
@@ -7,9 +8,37 @@ export interface SearchHeading {
 }
 
 interface SearchMarkdownEnvironment {
+  relativePath?: string
   frontmatter?: {
     search?: boolean
   }
+}
+
+// Readers often paste a diagnostic or command that appears only in an example.
+// Stable section IDs let the same keywords find the translated answer in each locale.
+const aliases: Record<string, string> = {
+  'cookbook/connect-to-taira.md#_1-separate-liveness-from-readiness': '/readyz /livez 503',
+  'cookbook/connect-to-taira.md#_2-run-the-public-diagnostics': 'iroha taira doctor',
+  'cookbook/connect-to-taira.md#_4-claim-testnet-xor': 'faucet XOR',
+  'reference/permissions.md#reading-ledger-data': 'CanReadAllLedgerData',
+  'cookbook/connect-to-taira.md#troubleshooting': 'faucet resume 404 502',
+  'cookbook/query-ledger-state.md#_1-page-through-a-public-taira-resource': 'GET /v1/domains next_cursor',
+  'cookbook/submit-and-verify-transactions.md#_3-wait-for-terminal-pipeline-state':
+    'tx status Applied Rejected Expired',
+  'guide/configure/client-configuration.md#core-fields': 'client.toml torii_url network_id',
+  'help/installation-issues.md#troubleshooting-python-toolchain': 'pip unsupported wheel iroha_python',
+  'help/integration-issues.md#client-cannot-connect': '502 DNS TLS timeout',
+  'help/overview.md#transaction-rejected': '--fee-payer authority',
+  'help/integration-issues.md#event-or-block-streams-stop-early': 'CanReadAllLedgerData',
+  'help/deployment-issues.md#new-network-creates-no-blocks': 'this validator key has no safety record for this chain',
+}
+
+// VitePress serializes this function for the browser. Keep it self-contained.
+// Preserve exact symbols alongside MiniSearch's usual punctuation-delimited words.
+export function tokenizeSearch(text: string): string[] {
+  const words = text.split(/[\n\r\p{Z}\p{P}]+/u)
+  const symbols = text.split(/\s+/u).filter((word) => /^(?:--[\w-]+|\/[\w./-]+|\w+_\w+)$/u.test(word))
+  return words.concat(symbols)
 }
 
 function inlineTitle(token: ReturnType<MarkdownIt['parse']>[number] | undefined): string {
@@ -27,40 +56,57 @@ export function renderSearchHeadings(
   environment: SearchMarkdownEnvironment,
   markdown: MarkdownIt,
 ): string {
-  if (environment.frontmatter?.search === false) return '[]'
+  // VitePress strips frontmatter in md.render(), but this compact index uses
+  // md.parse(). Left intact, the closing YAML delimiter becomes a Setext heading.
+  const frontmatter = /^\uFEFF?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/u.exec(source)?.[0] ?? ''
+  if (environment.frontmatter?.search === false || /^search:\s*false\s*(?:#.*)?$/mu.test(frontmatter)) return '[]'
 
-  const tokens = markdown.parse(source, environment)
+  const tokens = markdown.parse(source.slice(frontmatter.length), environment)
+  const path = englishRelativePath(environment.relativePath ?? '')
   const parentTitles: string[] = []
   const sections: SearchHeading[] = []
+  const terms = new Set<string>()
+
+  function finishSection(): void {
+    const section = sections.at(-1)
+    if (!section) return
+    const alias = aliases[`${path}#${section.anchor}`]
+    // Keep only short code literals in the unstored search field. Never ship
+    // example bodies, generated output, or duplicate copies of the prose.
+    section.text = [alias, ...terms].filter(Boolean).join(' ')
+    terms.clear()
+  }
 
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index]
+    if (token.type === 'inline' && sections.length) {
+      for (const child of token.children ?? []) {
+        if (child.type !== 'code_inline') continue
+        const value = child.content.trim()
+        if (value.length <= 96 && /[a-zA-Z]|^[45]\d\d$/u.test(value)) terms.add(value)
+      }
+    }
     if (token.type !== 'heading_open') continue
 
     const level = Number.parseInt(token.tag.slice(1), 10) - 1
     const title = inlineTitle(tokens[index + 1])
     if (level < 0 || !title) continue
 
-    const titles = parentTitles.slice(0, level)
-    titles[level] = title
-    const compactTitles = titles.filter(Boolean)
-
+    finishSection()
+    parentTitles.length = level
+    parentTitles.push(title)
     sections.push({
       anchor: token.attrGet('id') ?? '',
-      text: title,
-      titles: compactTitles,
+      text: '',
+      titles: parentTitles.filter(Boolean),
     })
-
-    if (level === 0) {
-      parentTitles.splice(0, parentTitles.length, title)
-    } else {
-      parentTitles[level] = title
-    }
+    index += 1
   }
-
+  finishSection()
   return JSON.stringify(sections)
 }
 
 export function splitSearchHeadings(_path: string, rendered: string): SearchHeading[] {
-  return JSON.parse(rendered) as SearchHeading[]
+  // VitePress passes an empty string for a page that disappeared while the dev server was indexing it.
+  return rendered ? (JSON.parse(rendered) as SearchHeading[]) : []
 }

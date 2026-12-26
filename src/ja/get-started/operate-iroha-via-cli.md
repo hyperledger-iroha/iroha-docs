@@ -1,193 +1,231 @@
 ---
 translation_locale: ja
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: ebe1f2b122c40c86ac6049eb3ba71492e9495c1690fac6c86352bd3e575b08c4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# CLI を介して Iroha 3 を操作する {#operate-iroha-3-via-cli}
+# CLI で Iroha 3 を操作する {#operate-iroha-3-via-cli}
 
-`iroha` バイナリは Iroha 3 のコマンドラインクライアントです。これを使用してブロックチェーンの台帳状態を照会し、トランザクションを送信し、オペレーターの API エンドポイントを検査します。
+`iroha` バイナリは、Iroha 3 のコマンドラインクライアントです。台帳の状態の照会、トランザクションの送信、運用者向けエンドポイントの調査に使用します。
 
 ## 1. 前提条件 {#_1-prerequisites}
 
-まずローカルネットワークを始めてください:
+先にローカルネットワークを起動します：
 
-- [Iroha 3 を起動](./launch-iroha.md)
+- [Iroha 3 の起動](./launch-iroha.md)
 
-以下の例は、[Iroha 3 を起動](./launch-iroha.md)で作成されたローカルネットから生成されたクライアント構成を前提としています。
+以下の例では、`iroha` が `PATH` にあることを前提とし、[Iroha 3 の起動](./launch-iroha.md)で作成したローカルネットワークの、生成済みクライアント設定を使用します。
 
 ```bash
 ./localnet/client.toml
 ```
 
-## 2. 基本 CLI 設定 {#_2-basic-cli-setup}
+## 2. CLI の基本設定 {#_2-basic-cli-setup}
 
-最上位のヘルプを表示する:
+最上位のヘルプを表示します：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI は、これらの最上位の指揮グループに編成されています:
+各グループと各コマンドには、`iroha ledger asset --help` のように個別のヘルプがあります。CLI は、次の最上位のコマンドグループで構成されています。
 
-- `account` アカウント指向のショートカット用
-- `tx` トランザクションレベルのヘルパー用
-- `ledger` ブロックチェーン台帳の読み書き用
-- `ops` オペレーター診断用
-- API アプリの `app` ヘルパー
-- 契約展開および技術的呼び出しのための`contract`
-- `tools` は診断および開発者用ユーティリティ向けです
-- Taira および Nexus 指向のワークフロー向けの`taira`
+| グループ | 用途 |
+| --- | --- |
+| `account` | アカウントと、そのメタデータ、ロール、権限、履歴 |
+| `ledger` | ドメイン、資産、NFT、ロール、パラメーター、マルチシグアカウント、ブロック、イベント |
+| `tx` | トランザクションのステータス、バッチ、トランザクション用ヘルパー |
+| `explorer` | フィルターとページングを備えたエクスプローラーのフィード |
+| `trigger` | トリガーの登録、確認、実行 |
+| `contract` | コントラクトのコード、エイリアス、呼び出し、ビュー、ローカルデバッグ |
+| `app` | エイリアスの設定やガバナンスなど、アプリ API のヘルパー |
+| `dataspace` | データスペース定義の計画、適用、確認 |
+| `ops` | 運用者向けの診断 |
+| `taira` | Taira テストネット：診断、フォーセット、オンボーディング |
+| `tools` | アドレス変換、鍵のヘルパー、その他の開発者向けユーティリティ |
+| `offline`、`soracloud`、`sccp` | オフラインのエンコーダーとレポート、SoraCloud アプリサービス、SORA のクロスチェーン移転と証明 |
 
-`ledger` グループには、`ledger transaction` のようなドメイン固有のトランザクションヘルパーも含まれています。
+グローバルオプションは、グループ名の前に指定します。
 
-人間が読みやすいオペレーター出力には`--output-format text`を使用し、厳密な自動化モードには`--machine`を使用してください。
+| オプション | 効果 |
+| --- | --- |
+| `--config <PATH>` | クライアント設定を選択する |
+| `--fee-payer authority` | 署名するアカウントがトランザクション手数料を支払う。送信するすべてのトランザクションで、手数料の支払者を明示する必要がある |
+| `--output-format text` または `json` | 出力形式を選択する。既定値は、ターミナルではテキスト、パイプでは JSON |
+| `--machine` | 厳格な自動化モード：JSON 出力を使用し、設定のフォールバックは行わない |
 
-## 3. パブリック Taira テストネットを試す {#_3-try-the-public-taira-testnet}
+代わりにスポンサーに支払ってもらうには、`--fee-payer sponsor` を、スポンサーの `--fee-program` および `--fee-program-revision` とともに使用します。
 
-ローカルネットワークピアを実行したり、暗号署名者を作成したりする前に、読み取り専用の Taira チェックを試すことができます。これらのコマンドは公開の Torii JSON ルートを使用し、テストネットの XOR を消費しません。
+## 3. 公開 Taira テストネットを試す {#_3-try-the-public-taira-testnet}
 
-Taira のステータスを確認してください:
+ローカルピアの実行や署名者の作成の前に、読み取り専用の Taira のチェックを試すことができます。これらのコマンドは Torii の公開 JSON ルートを使用し、テストネット XOR を消費しません。
+
+Taira のステータスを確認します：
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 ```
 
-`universal` データスペースのパブリックドメインを一覧表示してください:
+`universal` データスペースの公開ドメインを一覧表示します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-いくつかの資産の定義と現在の供給量をリストしてください：
+いくつかの資産定義と、その現在の供給量を一覧表示します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-もし現在の `iroha` バイナリを持っている場合は、Taira 診断ヘルパーを実行してください:
+現在の `iroha` バイナリがある場合は、Taira の診断ヘルパーを実行します：
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml`は、署名付きコマンドをテストする準備ができたときにのみ作成してください。[SORA Nexus データスペースに接続](/ja/get-started/sora-nexus-dataspaces.md)で構成、テストネットの資金提供サービス、およびカナリアフローを確認してください。Taira に対して書き込みコマンドを実行するのは、アカウントがテストネットの資金提供サービスの手数料資産で資金提供されるまで行わないでください。
+`taira.client.toml` は、署名付きコマンドをテストする準備ができてから作成してください。設定については [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)を、フォーセットについては [Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)を参照してください。フォーセットがアカウントに資金を送るまで、Taira に対して書き込みコマンドを実行しないでください。
 
-任意の料金支払い Taira CLI の例について、テストネット資金提供サービスヘルパーを[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)から`taira_faucet_claim.py`として保存し、次にテストネット XOR を最初に取得してください:
+残高が表示されたら、小さなトランザクションを送信します。
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-テストネットの資金提供サービスのパズルや請求ルートが `502` を返す場合は、待ってから再試行してください。それはアカウントキーを再生成するサインではなく、パブリックテストネットの可用性の問題です。
+## 4. 基本的な台帳コマンド {#_4-basic-ledger-commands}
 
-残高が表示されたら、書き込みに手数料資産のメタデータを添付します:
+すべてのドメインを一覧表示します：
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## 4. 基本的なブロックチェーン台帳コマンド {#_4-basic-ledger-commands}
-
-すべてのドメインをリストする:
+一覧コマンドには、`--filter`、`--sort`、`--select`、`--limit`、`--cursor` という共通のオプションがあります。たとえば、資産定義を 2 つのフィールドだけで表示するには、次のようにします。
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-通常のドメイン作成は宣言的エイリアスプランナーを使用します。`ledger domain` コマンドには `register` サブコマンドはありません。`AliasSetupPlanRequestV1` を `docs.universal` 用に、SDK またはオンボーディングサービスでシークレットなしのインテントを準備し、それから計画して適用してください。
+クライアントアカウントの XOR 残高を読み取ります。
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+簡単な ping トランザクションを送信します：
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+トランザクションを送信するコマンドは、手数料を見積もり、署名して送信し、トランザクションが適用されるまで待ちます。レシートには、トランザクションの `hash` が含まれます。これを使って、トランザクションをもう一度検索できます。
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+最近のブロックを読み取るか、ブロックイベントを購読します：
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` は、各イベントを Base64 でエンコードされた Norito として出力します。イベントを JSON で読み取るには、[イベントストリームのルート](/ja/cookbook/stream-events.md)を使用します。
+
+### ドメインを作成する {#create-a-domain}
+
+ドメインはリースされる名前であるため、`ledger domain` に `register` コマンドはありません。Musubi ウォレットは、1 年分の賃料を見積もって支払い、ドメインを自分のアカウントに登録します。
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` は、署名者を `local` という名前で Musubi の非公開ウォレットストアにコピーします。`--wallet` を指定しない場合、どちらのコマンドも `default` という名前のウォレットを使用します。
+
+`iroha` クライアントでも、事前に確認できる JSON インテントから同じことができます。インテントについては [SNS レジストラー API](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md) で説明しています。プランは 1 分以内に適用するか、作成し直してください。
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-インテントはデータスペースID、標準オーナーアカウント、リース期間、および現在の料金価格検証ガードを固定します。プランナーはライブ状態を検証し、提出する正確なアトミック`EnsureAlias`プランを返します。他のネットワークからガード値を手でコピーしないでください。
+インテントは、データスペース ID、正規の所有者アカウント、リース期間、現在の見積もりガードを固定します。別のネットワークのガード値を手作業でコピーしないでください。
 
-シンプルなピングトランザクションを送信します:
+## 5. 運用者向けコマンド {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
-```
-
-最近のブロックを読み取るか、ブロックイベントを購読してください:
+コンセンサスの運用者コマンドには、バリデーターが受け入れる鍵が必要です。この鍵は `client.toml` に入れず、所有者だけが読み取れるファイルを明示的に渡してください。パスは絶対パスでなければなりません。生成されたローカルネットワークには、このような鍵が含まれています。
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## 5. オペレーターコマンド {#_5-operator-commands}
-
-コンセンサスオペレーターのコマンドには、許可リストに登録されたソフトウェアランタイムキーが必要です。`client.toml`に入れず、所有者専用ファイルを明示的に渡してください:
-
-```bash
-: "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-非権威的なキュー、ソフトウェア処理のワークフロー、選挙、および実行レーンの診断：
+キュー、パイプライン、選出、レーンの診断（正式な情報源ではなく参考情報）：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-最高かつロックされたコンセンサスクォーラム証明書:
+コンセンサスレーンと、それぞれにおけるこのノードの状態：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi qc
+  --output-format text ops sumeragi lanes
 ```
 
-オンチェーンのコンセンサスパラメータ：
+記録された、バリデーターの不正行為の証拠：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. 次に行く場所 {#_6-where-to-go-next}
+`ops sumeragi params` など一部の運用者コマンドには、`developer` または `full` の[テレメトリプロファイル](/ja/reference/torii-endpoints.md#telemetry-profiles)を使用するノードも必要です。生成されたローカルネットワークは `extended` を使用します。運用者鍵を使わずにオンチェーンパラメーターを読み取るには、次のコマンドを使用します。
 
+```bash
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. 次のステップ {#_6-where-to-go-next}
+
+- [クックブック](/ja/cookbook/)
 - [SDK チュートリアル](/ja/guide/tutorials/)
-- [Torii API エンドポイント](/ja/reference/torii-endpoints.md)
-- [Iroha バイナリを扱う](/ja/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
+- [Torii エンドポイント](/ja/reference/torii-endpoints.md)
+- [Iroha バイナリの使用](/ja/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/README.md)
 
-ソースの作業ツリーから完全な Markdown ヘルプのスナップショットを再生成するには、次を実行します:
+コマンドの完全なリファレンスを Markdown ファイルに書き出すには、次を実行します。
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > ./iroha-cli.md
 ```

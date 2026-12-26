@@ -1,25 +1,23 @@
 ---
 translation_locale: es
 translation_source: /help/installation-issues.md
-translation_source_hash: 1a2519123edc5224e720e23ef3e2bc2a7b4dba38ef87af49216c31c054c85a2a
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Solución de problemas de instalación {#troubleshooting-installation-issues}
 
-Esta sección ofrece consejos para la solución de problemas de la instalación de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
+## Comprobaciones rápidas {#quick-checks}
 
-## Revisiones rápidas {#quick-checks}
+La mayoría de los fallos de instalación tienen uno de estos cuatro orígenes:
 
-La mayoría de los fallos de instalación provienen de uno de cuatro lugares:
+- una cadena de herramientas de Rust anterior a la versión fijada por el espacio de trabajo original
+- `cargo` o `rustc` que apuntan a una instalación distinta de la de `rustup`
+- herramientas de compilación del sistema que faltan, como un compilador de C, `pkg-config` o CMake
+- fragmentos de código generados o artefactos de compilación locales que quedan obsoletos tras cambiar de revisión del código fuente
 
-- un conjunto de herramientas Rust más antiguo que la versión fijada por el espacio de trabajo ascendente
-- `cargo` o `rustc` resolviendo a una instalación diferente de `rustup`
-- faltan herramientas de compilación del sistema como un compilador de C, `pkg-config`, o CMake
-- fragmentos generados obsoletos o artefactos de compilación locales después de cambiar revisiones de origen
-
-Desde la copia de trabajo del código fuente Iroha, comience con:
+Desde la copia de trabajo del repositorio de Iroha, empieza con:
 
 ```bash
 rustup show
@@ -28,130 +26,46 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-Si `cargo metadata` falla, arregla la cadena de herramientas local antes de ejecutar `pnpm refresh:iroha --source /path/to/iroha`, porque la actualización puede invocar Kagami para generar el esquema del modelo de datos actual.
+Comprueba que `cargo metadata` devuelva el espacio de trabajo en formato JSON.
 
-## Solución de problemas Rust Cadena de herramientas {#troubleshooting-rust-toolchain}
+## Solución de problemas de la cadena de herramientas de Rust {#troubleshooting-rust-toolchain}
 
-A veces, las cosas no salen según lo planeado. Especialmente si tuviste `rust` en tu sistema hace un tiempo, pero no actualizaste. Un problema similar puede ocurrir en Python: XKCD tiene un ejemplo famoso de cómo podría verse eso:
+A veces las cosas no salen según lo previsto, sobre todo si instalaste `rust` en tu sistema hace tiempo y no lo has actualizado. En Python puede darse un problema parecido: XKCD tiene un ejemplo famoso de cómo puede verse:
 
 <div class="flex justify-center">
 
-![Python cómic de solución de problemas del entorno](/img/install-troubles.png)
+![Cómic sobre la solución de problemas del entorno de Python](/img/install-troubles.png)
 
 </div>
 
-### Verificar la versión Rust {#check-rust-version}
+### Comprobar la versión de Rust {#check-rust-version}
 
-En aras de preservar tanto tu cordura como la nuestra, asegúrate de tener la versión correcta de `cargo` emparejada con la versión correcta de `rustc`. El espacio de trabajo ascendente actual declara `rust-version = "1.92"` y bloquea el canal de la cadena de herramientas en `rust-toolchain.toml`. Para mostrar las versiones, haz
-
-```bash
-$ cargo -V
-$ cargo 1.93.1 (...)
-```
-
-y luego
+El espacio de trabajo fija Rust 1.99.1 en `rust-toolchain.toml`. Ejecuta estos comandos desde el directorio del código fuente de Iroha para instalar y verificar esa versión.
 
 ```bash
-$ rustc --version
-$ rustc 1.93.1 (...)
+rustup toolchain install 1.99.1
+rustup show active-toolchain
+cargo +1.99.1 --version
+rustc +1.99.1 --version
 ```
 
-Si tienes versiones más altas, estás bien. Si tienes versiones más bajas, puedes ejecutar el siguiente comando para actualizarlo:
+Si hay otra versión activa, revisa `RUSTUP_TOOLCHAIN` y la salida de `rustup override list`.
+
+## Solución de problemas de la cadena de herramientas de Python {#troubleshooting-python-toolchain}
+
+Al instalar el paquete Wheel de Python con pip durante la [configuración del cliente de Python](/es/guide/tutorials/python.md), puedes encontrarte con un error como: `iroha_python-*.whl is not a supported wheel on this platform`.
+
+Este error significa que el wheel no es adecuado para tu sistema o que pip es demasiado antiguo para reconocerlo. Comprueba que tienes Python 3.10 o posterior y que el wheel se compiló para tu sistema operativo y tu tipo de CPU. Si copiaste el wheel desde otra máquina, vuelve a compilarlo en esta.
+
+Si ambos coinciden, actualiza `pip` en el entorno virtual activo.
 
 ```bash
-$ rustup toolchain update stable
+python -m pip install --upgrade pip
 ```
 
-### Verificar ubicación de la instalación {#check-installation-location}
-
-Si obtienes números de versión más bajos y actualizaste la cadena de herramientas y no funcionó… digamos que es un problema común, pero no tiene una solución común.
-
-En primer lugar, debe establecer dónde está instalada la versión que desea usar:
+Si el problema continúa, [ponte en contacto con nosotros](/es/help/) y envíanos las salidas de los comandos.
 
 ```bash
-$ rustup which rustc
-$ rustup which cargo
-```
-
-Las instalaciones de los toolchains por parte del usuario suelen estar en `~/.rustup/toolchains/stable-*/bin/`. Si ese es el caso, deberías poder ejecutar
-
-```bash
-$ rustup toolchain update stable
-```
-
-y eso debería solucionar tus problemas.
-
-### Verifique la versión predeterminada Rust {#check-the-default-rust-version}
-
-Otra opción es que tengas el conjunto de herramientas `stable` actualizado, pero no esté configurado como predeterminado. Ejecuta:
-
-```bash
-$ rustup default stable
-```
-
-Instalar una versión de `nightly` o configurar una versión específica de Rust sin luego desactivarla puede causar este problema.
-
-### Verifica si hay otras versiones Rust {#check-if-there-are-other-rust-versions}
-
-Continuando por el agujero de conejo de la solución de problemas, podríamos tener alias de shell:
-
-```bash
-$ type rustc
-$ type cargo
-```
-
-Si estos apuntan a ubicaciones distintas de la que viste al ejecutar `rustup which *`, entonces tienes un problema. Ten en cuenta que agregar alias como estos no es suficiente:
-
-```bash
-$ alias rustc "~/.rustup/toolchains/stable-*/bin/rustc"
-$ alias cargo "~/.rustup/toolchains/stable-*/bin/cargo"
-```
-
-La lógica interna aún puede fallar independientemente de cómo organices tus alias de shell.
-
-La solución más simple sería eliminar las versiones que no usas.
-
-Sin embargo, es más fácil decirlo que hacerlo, ya que implica rastrear todas las versiones de rustup instaladas y disponibles para usted. Por lo general, solo hay dos: la versión del gestor de paquetes del sistema y la que se instaló en la ubicación estándar en tu carpeta de inicio cuando ejecutaste el comando al principio de este tutorial. Para la primera, consulta el manual de tu distribución (Linux), (`apt remove rust`). Para la segunda, ejecuta:
-
-```bash
-$ rustup toolchain list
-```
-
-Y luego, para cada `<toolchain>` (sin los corchetes angulares, por supuesto):
-
-```bash
-$ rustup remove <toolchain>
-```
-
-Después de eliminar las cadenas de herramientas, este comando debería informar un error de comando no encontrado:
-
-```bash
-$ cargo --help
-```
-
-Ese error confirma que no queda instalado ningún conjunto de herramientas Rust activo. Luego ejecute:
-
-```bash
-$ rustup toolchain install stable
-```
-
-## Solución de problemas de la cadena de herramientas Python {#troubleshooting-python-toolchain}
-
-Cuando instala el paquete Python Wheel usando pip durante [Python configuración del cliente](/es/guide/tutorials/python.md), puede encontrarse con un error como: "iroha_python-*.whl no es una rueda compatible en esta plataforma".
-
-Este error significa que pip está desactualizado, por lo que necesitas actualizarlo. Antes que nada, se recomienda verificar tus OS para actualizaciones y realizar una actualización del sistema.
-
-Si esto no funciona, puedes intentar actualizar `pip` para tu directorio de usuario.
-
-`python -m pip install --upgrade pip`
-
-Asegúrese de que `pip` esté instalado en su directorio de inicio. Para hacer esto, ejecute `whereis pip` y verifique si `/home/username/.local/bin/pip` está entre las rutas. Si no, actualice la variable `PATH` de su shell.
-
-Si el problema persiste, por favor [contáctanos](/es/help/) y reporte los resultados.
-
-```
 python --version
-python3 --version
-pip --version
-pip3 --version
+python -m pip --version
 ```

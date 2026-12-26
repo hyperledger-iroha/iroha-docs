@@ -1,27 +1,27 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/trigger-examples.md
-translation_source_hash: d40a0298466fdcbd30a9fdff979887b033e069646fcf3e437527d4d4ec2d0684
+translation_source_hash: 6f9f1486ea263d24b9f8a6e8b7cc60ac4cc2809de153aa1f6cc6e9dd7d33cc71
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Oʻzgarishlarni qoʻzgʻatish {#event-trigger-example}
+# Hodisa triggeri misoli {#event-trigger-example}
 
-Ushbu misol Iroha 3 ma'lumotlar modelidagi kanonik domensiz hisob IDs va ko'zda tutilgan aktivlarni aniqlashdan foydalanadi.
+Bu misol ma’lumotlar triggerini bosqichma-bosqich rejalashtiradi. Ma’lumotlar triggeri reyestr obyekti o‘zgarganda biror amalni bajaradi. Misoldagi hisob identifikatorlarida domen yo‘q.
 
-Aytaylik , tarmoqda:
+Tarmoqda quyidagilar bor deb olaylik:
 
-- Alice’ning kaliti tomonidan boshqariladigan kanonik hisob
-- Mad Hatter’ning kaliti bilan nazorat qilinadigan kanonik hisob
-- `wonderland.universal` bo'yicha `tea` deb taxmin qilingan aktivni belgilash
-- har bir hisobda saqlanadigan ushbu aktivning balanslari
+- Alice kaliti bilan boshqariladigan kanonik hisob
+- Mad Hatter kaliti bilan boshqariladigan kanonik hisob
+- `wonderland.universal` ostida `tea` sifatida proyeksiyalangan aktiv ta’rifi
+- har bir hisobda shu aktivning balansi
 
-Maqsad Alice-ning choy balansini kuzatib boradigan triggerni ro'yxatdan o'tkazish va to'g'rilash ma'lumotlari bo'lganda Mad Hatter hisobidan transferni yuborishdir.
+Maqsad — Alice hisobidagi choy balansini kuzatadigan va mos ma’lumot hodisasi chiqarilganda Mad Hatter hisobidan choy o‘tkazadigan triggerni ro‘yxatdan o‘tkazish.
 
-## 1. Hisob-kitoblar va aktivlarni tayyorlash {#_1-prepare-accounts-and-assets}
+## 1. Hisoblar va aktivlarni tayyorlash {#_1-prepare-accounts-and-assets}
 
-Birinchi navbatda ishtirokchi hisobvaraqlarni va aktivni belgilashni qayd qiling. joriy Iroha da IDs hisob raqami hisob boshqaruvchilari tomonidan beriladi, prognoz qilingan domenlar esa `domain.dataspace` shaklidan foydalanadi:
+Avval ishtirokchi hisoblarni va aktiv ta’rifini ro‘yxatdan o‘tkazing. Hisob identifikatori hisobning kontrolleridan, masalan, uning kalitidan hosil bo‘ladi. Domenlar `domain.dataspace` shaklidan foydalanadi:
 
 ```text
 domain: wonderland.universal
@@ -29,31 +29,38 @@ asset definition projection: tea in wonderland.universal
 holder accounts: AccountId(controller=alice_key), AccountId(controller=mad_hatter_key)
 ```
 
-Aktiv ta’rifining kanonik oshkor etilmaydigan manzili mavjud. Ro‘yxatdan o‘tkazgach shu manzilni saqlang yoki so‘rov bilan oling va uni trigger amalida ishlating.
+Aktiv ta’rifining baribir mazmuni yashirin kanonik manzili bo‘ladi. Ro‘yxatdan o‘tkazgandan keyin bu manzilni saqlang yoki so‘rab oling va trigger amalida ishlating.
 
-## 2. Ishtirokchi vakolatini tanlang. {#_2-choose-the-trigger-authority}
+## 2. Triggerning vakolatli hisobini tanlash {#_2-choose-the-trigger-authority}
 
-Agar iloji bo'lsa, triggerning texnik hisobini maxsus hisobga o'rnating. O'ziga xos hisobda triggerni bajarish uchun qaysi ruxsatnomalar kerakligi aniqlanadi va triggerni operatorning shaxsiy imzolash kaliti bilan bog'lashni oldini oladi.
+Triggerning vakolatli hisobi — trigger qaysi hisob nomidan ishlasa, o‘sha hisob. Ma’lumotlar triggerida vakolatli hisob trigger nimani kuzatishi mumkinligini ham belgilaydi. U filtrda ko‘rsatilgan aynan o‘sha obyektning egasi bo‘lishi shart.
 
-Texnik hisobvaraq allaqachon mavjud bo'lishi va qo'zg'atuvchi ishga tushirish vositasida ko'rsatmalarni taqdim etish uchun ruxsat olishlari kerak.
+Alice hisobidagi choy balansini kuzatish uchun vakolatli hisob quyidagilardan biri bo‘lishi mumkin:
 
-## 3. Ijro qilinadigan elementni belgilash {#_3-define-the-executable}
+- Alice hisobi, chunki balans unda saqlanadi
+- `tea` ta’rifiga egalik qiladigan hisob
 
-Amalga oshirilishi mumkin bo'lgan ish o'tkazuvchisi voqea filtrini moslashtirganida yuboradigan ko'rsatma tartibidir. Ushbu misol uchun u bitta uzatishni o'z ichiga oladi:
+Boshqa hech qanday hisob, masalan, alohida texnik hisob, bu balansni kuzata olmaydi. Parlament `CanRegisterGlobalDataTrigger` bergan vakolatli hisob bundan mustasno. [Ma’lumotlar triggerining doirasi](/uz/blockchain/triggers.md#data-trigger-scope-and-capacity) bo‘limiga qarang.
+
+Bu misolda `tea` ta’rifining egasidan foydalaniladi. Mad Hatter choyi bu hisobda emas, shuning uchun uni ko‘chirishga ruxsat kerak. Mad Hatter vakolatli hisobga aynan shu balans uchun `CanTransferAsset` ruxsatini beradi.
+
+## 3. Bajariladigan dasturni belgilash {#_3-define-the-executable}
+
+Bajariladigan qism — hodisa filtri mos kelganda trigger yuboradigan ko‘rsatmalar ketma-ketligi. Bu misolda u bitta o‘tkazmadan iborat:
 
 ```text
 Transfer(
   source = AssetId(tea_definition, mad_hatter_account),
-  value = Numeric(1),
-  destination = AssetId(tea_definition, alice_account)
+  value = Quantity(1),
+  destination = alice_account
 )
 ```
 
-SDK ning so'nggi o'rnatilgan quruvchilaridan oxirgi operatsiya fayzli yukini ishlating. Ishga tushirish kodida eski matnli IDs ni qattiq kodlashdan qoching; ijro etilishini qurishdan oldin tahlil yoki so'rov kanonik IDs dan qoching.
+Yakuniy tranzaksiya foydali yuki uchun SDK tarkibidagi tiplangan tuzuvchilardan foydalaning. Bajariladigan dasturni tuzishdan oldin kanonik identifikatorlarni tahlil qiling yoki so‘rov bilan oling.
 
-## 4. O'yin filtrini aniqlang. {#_4-define-the-event-filter}
+## 4. Hodisa filtrini belgilash {#_4-define-the-event-filter}
 
-Ma'lumotlar hodisalari filtridan foydalanib , hodisalarni siz qiziqtirgan ob'ektga qisqartirasiz:
+Hodisalarni o‘zingizga kerakli obyekt bilan cheklaydigan ma’lumot hodisasi filtridan foydalaning:
 
 ```text
 EventFilterBox::Data(
@@ -62,28 +69,30 @@ EventFilterBox::Data(
 )
 ```
 
-Filtrlarni imkon qadar aniq belgilang. `AcceptAll` filtri nosozlikni aniqlashda foydali, ammo har bir mos hodisa triggerni baholash xarajatini keltirib chiqaradi.
+Faqat o‘zingizga kerakli hodisani, masalan, aktiv qo‘shilishi yoki kamayishini moslang. Bu o‘tkazmaning o‘zi Alice balansini o‘zgartiradi. Agar filtr bu o‘zgarishga ham mos kelsa, trigger chuqurlik cheklovigacha qayta-qayta ishga tushadi va butun tranzaksiya muvaffaqiyatsiz tugaydi. Bu yerda faqat aktiv kamayishini moslang, shunda choy qo‘shadigan o‘tkazma mos kelmaydi.
 
-## 5. Ishtirokchini ro'yxatga oling {#_5-register-the-trigger}
+Har bir ma’lumot hodisasiga mos keladigan filtr uchun `CanRegisterGlobalDataTrigger` kerak.
 
-Ishtirokchini quyidagicha yozib oling:
+## 5. Triggerni ro‘yxatdan o‘tkazish {#_5-register-the-trigger}
 
-- o'simlik `TriggerId`
-- bajarilishi mumkin bo'lgan ko'rsatmalarning ketma-ketligi
+Triggerni quyidagilar bilan ro‘yxatdan o‘tkazing:
+
+- barqaror `TriggerId`
+- bajariladigan ko‘rsatmalar ketma-ketligi
 - `Repeats::Indefinitely` yoki `Repeats::Exactly(n)`
-- texnik hisob raqami
-- hodisa filtrini
-- opsional metadatalar
+- triggerning vakolatli hisobi
+- hodisa filtri
+- ixtiyoriy metama’lumotlar
 
-Triggerni ro'yxatga olish o'zi normal operatsiya, shuning uchun ro'yxatdan o'tkazuvchi hisobvaraqqa triggerlarni qayd etish uchun ruxsat kerak. Texnik hisobvaraq triggerning bajarilishi uchun talab etiladigan ruxsatlarga ega.
+Triggerni ro‘yxatdan o‘tkazishning o‘zi oddiy tranzaksiyadir. Uni triggerning vakolatli hisobi imzolashi mumkin. Boshqa hisobga esa o‘sha vakolatli hisob uchun `CanRegisterTrigger` kerak.
 
-## Ijro buyruqlari {#execution-order}
+## Bajarilish tartibi {#execution-order}
 
-Bir blok bajarilganda:
+Ma’lumotlar triggeri hodisani keltirib chiqargan tranzaksiya ichida ishlaydi:
 
-1. Oddiy operatsiya yo'l-yo'riqlari birinchi o'rinni egallaydi.
-2. Ushbu ko'rsatmalar bilan hosil bo'lgan voqealar ma'lumotlari to'planadi.
-3. Filterlari o'sha tadbirlarga mos bo'lgan triggerlar rejalashtirilgan.
-4. Trigger hosil qilgan ta’sirlar blokni bajarish konveyerida, triggerlarning cheksiz rekursiv bajarilishiga yo‘l qo‘ymasdan qayta ishlanadi.
+1. Tranzaksiya ko‘rsatmalari bajariladi va ma’lumot hodisalarini chiqaradi.
+2. Har bir hodisa ro‘yxatdan o‘tgan ma’lumotlar triggerlari bilan solishtiriladi.
+3. Mos kelgan trigger darhol ishlaydi. Uning ko‘rsatmalari yana hodisalar chiqarishi, ular esa boshqa triggerlarni ishga tushirishi mumkin. Standart holatda bu zanjir uch triggergacha chuqur bo‘lishi mumkin.
+4. Tranzaksiya va barcha triggerlar birga muvaffaqiyatli yoki birga muvaffaqiyatsiz tugaydi. Mad Hatter hisobida choy qolmagan bo‘lsa, trigger muvaffaqiyatsiz tugaydi va Alice balansini o‘zgartirgan tranzaksiya ham muvaffaqiyatsiz tugaydi.
 
-Agar qo'zg'atuvchidan `Repeats::Exactly(n)` foydalangan bo'lsa, hisob-kitob tugaganda va xuddi shunday xulq-atvor kerak bo'lganda yangi qo'ng'iroqni ro'yxatga oling.
+Trigger `Repeats::Exactly(n)` dan foydalansa, Iroha uni oxirgi ishlashidan keyin o‘chiradi. Undan oldin yana takrorlashlar zarb qiling yoki triggerni qaytadan ro‘yxatdan o‘tkazing.

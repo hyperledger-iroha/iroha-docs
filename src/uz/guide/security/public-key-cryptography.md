@@ -1,35 +1,37 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/public-key-cryptography.md
-translation_source_hash: 3d317c00e75525d70f6cb9ef7f8eeec6911e2f124af8052cd2fc719b264d43f9
+translation_source_hash: c1cb678143fd2ccb8acb38549dfa34d3f09156bc99a11ee41dffef10849f585b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ommaviy Kalitli Kriptografiya {#public-key-cryptography}
+# Ochiq kalitli kriptografiya {#public-key-cryptography}
 
-Ommaviy kalitli kriptografiya bog'langan ommaviy kalit va shaxsiy kalitdan foydalanadi. Ommaviy kalitni bo'lishish mumkin. Shaxsiy kalit esa vakolatli shaxsning nazoratida qolishi kerak. Xavfsizlik qo'llab-quvvatlangan algoritmdan foydalanish, kalitlarni xavfsiz tasodifiylik bilan yaratish va shaxsiy kalitni himoya qilishga bog'liq.
+Ochiq kalitli kriptografiya o‘zaro bog‘langan ochiq kalit va maxfiy kalitdan foydalanadi. Ochiq kalitni boshqalarga berish mumkin. Maxfiy kalit esa vakolatli hisob nazoratida qolishi shart. Xavfsizlik qo‘llab-quvvatlanadigan algoritmdan foydalanishga, kalitlarni xavfsiz tasodifiylik bilan yaratishga va maxfiy kalitni himoya qilishga bog‘liq.
 
 ## Raqamli imzolar {#digital-signatures}
 
-Imzolovchi xususiy kalit bilan raqamli imzo yaratadi. Tekshiruvchi esa mos jamoa kalit bilan imzoni tekshiradi.
+Imzolovchi raqamli imzoni maxfiy kalit bilan yaratadi. Tekshiruvchi imzoni mos ochiq kalit yordamida tekshiradi.
 
-Yaroqli imzo imzolangan baytlar o'zgartirilmaganini va xususiy kalit egasi ularni tasdiqlaganini ko'rsatadi. U o'z-o'zidan biror kishini aniqlamaydi. Shaxsiyat omili ochiq kaliti yoki hisobni boshqaruvchi qanday ro‘yxatdan o‘tganligi va boshqarilganligiga bog‘liq.
+Haqiqiy imzo imzolangan baytlar o‘zgarmaganini va ularni maxfiy kalit egasi tasdiqlaganini ko‘rsatadi. U o‘z-o‘zidan shaxsni aniqlamaydi. Shaxs ochiq kalit yoki hisob kontrolleri qanday ro‘yxatdan o‘tkazilgani va boshqarilganiga bog‘liq.
 
-Imzolar yaxlitlik va ruxsat dalillarini taqdim etadi. Ular imzolanadigan mazmunni shifrlamaydi.
+Imzolar yaxlitlik va avtorizatsiya dalilini beradi. Ular imzolangan mazmunni shifrlamaydi.
 
-## Ommaviy kalit bilan shifrlash {#public-key-encryption}
+Iroha bir nechta imzo algoritmini, jumladan Ed25519, secp256k1 va ML-DSA-65 algoritmlarini qo‘llab-quvvatlaydi. ML-DSA-65 kvant kompyuterlari hujumiga bardosh berish uchun ishlab chiqilgan. Hisoblar qaysi algoritmlardan foydalanishi mumkinligini har bir tarmoq o‘zi belgilaydi. [Algoritmlar](./generating-cryptographic-keys.md#algorithms) bo‘limiga qarang.
 
-Ba'zi ochiq kalitli sxemalar ma'lumotlarni qabul qiluvchining ochiq kaliti uchun shifrlaydi. Qabul qiluvchi ushbu ma'lumotlarni mos keluvchi shaxsiy kalit bilan deshifrlaydi. Shifrlash va imzolar alohida operatsiyalar bo'lib, turli kalitlar yoki algoritmlardan foydalanishi mumkin.
+## Ochiq kalit bilan shifrlash {#public-key-encryption}
 
-Iroha tranzaksiya imzolash ommaviy blokcheyn rejistri ma'lumotlarini maxfiy qilmaydi. Ma'lumot tarkibi maxfiy bo'lishi kerak bo'lganda, joylashtirishning tasdiqlangan maxfiylik mexanizmidan foydalaning.
+Ochiq kalitli ayrim sxemalar ma’lumotni oluvchining ochiq kaliti uchun shifrlaydi. Oluvchi bu ma’lumot shifrini mos maxfiy kalit bilan ochadi. Shifrlash va imzolash alohida amallar bo‘lib, turli kalit yoki algoritmlardan foydalanishi mumkin.
 
-## Mijoz tomonidagi tugmalar {#keys-on-the-client-side}
+Iroha tranzaksiyasini imzolash ochiq reyestr ma’lumotlarini maxfiy qilmaydi. Foydali yuk mazmuni maxfiy qolishi kerak bo‘lsa, joylashtirish uchun tasdiqlangan maxfiylik mexanizmidan foydalaning.
 
-Har bir tranzaksiya sozlangan hisob-nazorat siyosatiga javob berishi kerak. Oddiy hisob bitta imzo kalitidan foydalanishi mumkin. Boshqariladigan hisob yanada murakkab nazorat siyosatidan foydalanishi mumkin.
+## Mijoz tomonidagi kalitlar {#keys-on-the-client-side}
 
-Mijoz dasturi shaxsiy kalitlar va boshqa boshqaruvchi materialni himoya qilishi kerak. Oddiy matnli mijoz konfiguratsiyasi faqat lokal rivojlantirish va nazorat qilinadigan sinovlar uchun mos keladi. Ishlab chiqarish integratsiyalari maxfiy menejer, apparat qo‘llab-quvvatlangan kalit saqlash, izolyatsiyalangan imzolash xizmati yoki boshqa auditdan o‘tkazilgan imzolash chegarasidan foydalanishi kerak.
+Har bir tranzaksiya hisob kontrollerining sozlangan siyosatini qanoatlantirishi shart. Oddiy hisob bitta imzolash kalitidan foydalanishi mumkin. Boshqaruv ostidagi hisob esa murakkabroq kontroller siyosatini qo‘llashi mumkin.
 
-Turli muhitlar va maqsadlar uchun alohida kalitlardan foydalaning. Bir xil kalitni qayta ishlatish ushbu foydalanishlarni bog‘laydi va ta’sirchanlik xavfini oshiradi.
+Mijoz dasturi maxfiy kalitlarni va kontrollerning boshqa maxfiy ma’lumotlarini himoya qilishi shart. Ochiq matnli mijoz konfiguratsiyasi faqat mahalliy ishlab chiqish va nazorat ostidagi sinovlar uchun yaroqli. Ishlab chiqarish muhitidagi integratsiyalar sirlar boshqaruvchisidan, kalitlarning apparat himoyasidagi omboridan, ajratilgan imzolash xizmatidan yoki auditdan o‘tgan boshqa himoyalangan imzolash muhitidan foydalanishi kerak.
+
+Turli muhit va maqsadlar uchun alohida kalitlardan foydalaning. Bitta kalitni qayta ishlatish bu foydalanishlarni bir-biriga bog‘laydi va kalit oshkor bo‘lganda zararni oshiradi.
 
 [Kriptografik kalitlarni yaratish](./generating-cryptographic-keys.md), [Kriptografik kalitlarni saqlash](./storing-cryptographic-keys.md) va [Operatsion xavfsizlik](./operational-security.md) bo‘limlariga qarang.
