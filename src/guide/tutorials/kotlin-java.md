@@ -38,6 +38,7 @@ Then select only the artifact your application needs:
 ```kotlin
 repositories {
     mavenLocal()
+    mavenCentral()
 }
 
 dependencies {

@@ -8,6 +8,7 @@ on:
       - .github/workflows/verify-first-transfer.yaml
       - examples/first-transfer/**
       - etc/first_transfer_report.py
+      - etc/wait_for_localnet.py
       - etc/*first-transfer.py
       - src/public/examples/first-transfer.zip
       - provenance/iroha.json
@@ -164,7 +165,7 @@ jobs:
           kagami localnet generate --bind-host 127.0.0.1 --peers 4 --out-dir ./localnet
           trap 'bash ./localnet/stop.sh' EXIT
           bash ./localnet/start.sh
-          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8080/readyz
+          python3 "$GITHUB_WORKSPACE/etc/wait_for_localnet.py"
           python3 first-transfer/run.py "$SDK" | tee "$RUNNER_TEMP/result.txt"
           grep -qx 'Recipient XOR 1' "$RUNNER_TEMP/result.txt"
           grep -Ex 'Applied and verified in [0-9]+[.][0-9] s' "$RUNNER_TEMP/result.txt" > "$RUNNER_TEMP/$SDK.txt"

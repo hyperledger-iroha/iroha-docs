@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from first_transfer_report import clients, summary
+import wait_for_localnet
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/first-transfer"))
@@ -17,6 +18,20 @@ import run
 
 
 class TransferTest(unittest.TestCase):
+    def test_cli_keeps_the_generated_config_when_the_shell_targets_another_network(self):
+        overrides = {key: "ignored" for key in run.CLIENT_OVERRIDES}
+        overrides["TORII_URL"] = "https://public.invalid/"
+        with patch.dict(run.os.environ, {**overrides, "PATH": "/tools"}, clear=True), \
+                patch.object(run.subprocess, "check_output", return_value="ok\n") as execute:
+            run.output(*run.CLI, "ledger", "domain", "list")
+            self.assertEqual(execute.call_args.kwargs["env"], {"PATH": "/tools"})
+            self.assertEqual(run.os.environ["TORII_URL"], "https://public.invalid/")
+
+    def test_dotnet_discovers_the_sdk_pin(self):
+        with patch.object(run.subprocess, "run") as build:
+            run.build("csharp")
+            self.assertEqual(build.call_args.kwargs["cwd"], run.ROOT / "csharp")
+
     def test_refuse_another_checkout(self):
         with patch.object(run, "output", return_value="old"), patch.object(run, "build") as build:
             with self.assertRaisesRegex(SystemExit, run.REVISION):
@@ -30,6 +45,20 @@ class TransferTest(unittest.TestCase):
             with patch.object(run, "CONFIG", config):
                 with self.assertRaisesRegex(SystemExit, "localnet"):
                     run.read_localnet()
+
+    def test_lowercase_only_the_raw_hex_for_the_sdk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "client.toml"
+            config.write_text('torii_url = "http://127.0.0.1:8080/"\n'
+                              'network_id_file = "genesis.expected_hash"\n'
+                              '[account]\nchain_discriminant = 753\n'
+                              f'private_key = "802620{"AbCD" * 16}"\npublic_key = "ed0120{"fEc1" * 16}"\n')
+            config.with_name("genesis.expected_hash").write_text("ExampleNetwork")
+            with patch.object(run, "CONFIG", config):
+                values = run.read_localnet()
+            self.assertEqual(values["IROHA_PRIVATE_KEY_HEX"], "abcd" * 16)
+            self.assertEqual(values["IROHA_PUBLIC_KEY_HEX"], "fec1" * 16)
+            self.assertEqual(values["IROHA_NETWORK_ID"], "ExampleNetwork")
 
     def test_require_exact_decimal_in_global_scope(self):
         row = {"account_id": "account", "asset": run.XOR, "scope": "global",
@@ -85,6 +114,33 @@ class TransferTest(unittest.TestCase):
             self.assertIn("Applied and verified in ", stdout.getvalue())
             self.assertTrue(stdout.getvalue().endswith("Recipient XOR 1\n"))
             self.assertNotIn("1" * 64, stdout.getvalue())
+
+
+class ReadinessTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.directory = Path(tmp.name)
+        for i in range(4):
+            (self.directory / f"peer{i}.pid").write_text(str(100 + i))
+
+    def test_every_peer_ready_in_the_same_round(self):
+        with patch.object(wait_for_localnet.os, "kill"), patch.object(wait_for_localnet.time, "sleep"), \
+                patch.object(wait_for_localnet, "probe", side_effect=[
+                    "ready", "ready", "HTTP 503", "ConnectionRefusedError",
+                    "HTTP 503", "ready", "ready", "ready",
+                    "ready", "ready", "ready", "ready",
+                ]) as probe, contextlib.redirect_stdout(io.StringIO()):
+            wait_for_localnet.wait(self.directory)
+        self.assertEqual([call.args[0] for call in probe.call_args_list], [8080, 8081, 8082, 8083] * 3)
+
+    def test_distinguish_a_stopped_peer_from_a_timeout(self):
+        with patch.object(wait_for_localnet.os, "kill", side_effect=ProcessLookupError), \
+                self.assertRaisesRegex(RuntimeError, "peer0 exited"):
+            wait_for_localnet.wait(self.directory)
+        with patch.object(wait_for_localnet.os, "kill"), patch.object(wait_for_localnet, "probe", return_value="HTTP 503"), \
+                contextlib.redirect_stdout(io.StringIO()), self.assertRaises(TimeoutError):
+            wait_for_localnet.wait(self.directory, timeout=0)
 
 
 class ReportTest(unittest.TestCase):

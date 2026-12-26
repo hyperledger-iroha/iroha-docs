@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
+translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -122,10 +122,10 @@ kagami keys --algorithm ed25519 --out-dir ./recipient
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
 export IROHA_PRIVATE_KEY_HEX="$(
-  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_PUBLIC_KEY_HEX="$(
-  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml | tr 'ABCDEF' 'abcdef'
 )"
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(

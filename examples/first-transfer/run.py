@@ -21,10 +21,20 @@ XOR = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
 TORII = "http://127.0.0.1:8080"
 CONFIG = ROOT / "localnet/client.toml"
 CLI = ["iroha", "--config", CONFIG, "--machine"]
+CLIENT_OVERRIDES = {
+    "TORII_URL", "CHAIN", "NETWORK_ID", "ACCOUNT_PROFILE", "ACCOUNT_PUBLIC_KEY",
+    "ACCOUNT_PRIVATE_KEY", "ACCOUNT_PRIVATE_KEY_FILE", "ACCOUNT_CHAIN_DISCRIMINANT",
+}
 
 
 def output(*command):
-    return subprocess.check_output(command, text=True, cwd=ROOT, timeout=120).strip()
+    # Even with --config, the CLI gives exported settings precedence over
+    # the generated network and account checked by read_localnet().
+    if command[0] == "iroha":
+        env = {key: value for key, value in os.environ.items() if key not in CLIENT_OVERRIDES}
+    else:
+        env = None
+    return subprocess.check_output(command, text=True, cwd=ROOT, env=env, timeout=320).strip()
 
 
 def build(sdk):
@@ -52,7 +62,8 @@ def build(sdk):
         return [project / ".build/debug/Transfer"]
     if sdk == "csharp":
         project = HERE / "csharp"
-        subprocess.run(["dotnet", "build", project, "-c", "Release"], cwd=ROOT, check=True)
+        # dotnet selects global.json starting at the working directory.
+        subprocess.run(["dotnet", "build", project, "-c", "Release"], cwd=ROOT / "csharp", check=True)
         return ["dotnet", project / "bin/Release/net10.0/Transfer.dll"]
     if sdk == "python":
         return [sys.executable, HERE / "python/transfer.py"]
@@ -77,8 +88,9 @@ def read_localnet():
         "IROHA_TORII_URL": TORII,
         "IROHA_NETWORK_ID": CONFIG.with_name("genesis.expected_hash").read_text().strip(),
         "IROHA_ASSET_DEFINITION": XOR,
-        "IROHA_PUBLIC_KEY_HEX": public_key[6:],
-        "IROHA_PRIVATE_KEY_HEX": private_key[6:],
+        # The Python SDK requires exactly 64 lowercase hexadecimal digits.
+        "IROHA_PUBLIC_KEY_HEX": public_key[6:].lower(),
+        "IROHA_PRIVATE_KEY_HEX": private_key[6:].lower(),
     }
 
 
@@ -143,7 +155,7 @@ def transfer(sdk):
             if sdk == "csharp":
                 for name in ("DYLD_LIBRARY_PATH", "LD_LIBRARY_PATH"):
                     env[name] = os.pathsep.join(filter(None, [str(ROOT / "target/release"), os.getenv(name)]))
-            subprocess.run(command, cwd=ROOT, env={**os.environ, **env}, check=True, timeout=120)
+            subprocess.run(command, cwd=ROOT, env={**os.environ, **env}, check=True, timeout=320)
         else:
             receipt = json.loads(output(*CLI, "--fee-payer", "authority", "ledger", "asset",
                                         "transfer", "--definition", XOR, "--account", sender,
