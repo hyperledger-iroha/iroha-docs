@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -54,7 +54,9 @@ SDK ཤོག་ལེབ་ག་ར་ནང་ལས་རིམ་ཆུང�
 
 ### སྤོ་སོར་འབད་ནི {#run-the-transfer}
 
-[བཟོ་ཡོད་པའི་ཡོངས་འབྲེལ་](/dz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)འགོ་བཙུགས་ཏེ་ SDK བཟོ། CLI ལག་ལེན་འཐབ་པ་ཅིན་ SDK བཟོ་ནི་འདི་གོམ་འགྱོ། ཡིག་མཛོད་འདི་ Iroha མཛོད་ཁང་གི་རྩ་བའི་སྣོད་འཛིན་ནང་སྲུངས།
+དང་པ་ SDK བཟོ། JavaScript གི་དོན་ལུ་ རང་བཞིན་ཆ་ཤས་བཟོ་སྐབས་ འགྱུར་བ་མ་འབད་བའི་འབྱུང་ཁུངས་ཐོ་བཀོད་འབད་ཚུགས་ནི་ལུ་ མཛོད་ཁང་གི་འདྲ་བཤུས་གཙང་ཏོག་ཏོ་ཅིག་ལག་ལེན་འཐབ། CLI ལག་ལེན་འཐབ་པ་ཅིན་ SDK བཟོ་ནི་འདི་གོམ་འགྱོ།
+
+[བཟོ་ཡོད་པའི་ཡོངས་འབྲེལ་](/dz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)འགོ་བཙུགས། ཡིག་མཛོད་འདི་ Iroha མཛོད་ཁང་གི་རྩ་བའི་སྣོད་འཛིན་ནང་སྲུངས།
 
 [འབྱུང་ཁུངས་ཀོཌ་དང་བཅས་པའི་ལས་འགུལ་ཚུ་ཕབ་ལེན་འབད་ནི](/examples/first-transfer.zip)
 

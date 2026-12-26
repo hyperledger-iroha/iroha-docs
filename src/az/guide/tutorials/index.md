@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ Tranzaksiya aid olduğu şəbəkəni göstərir, ona görə də müştəriyə so
 
 ### Köçürməni icra edin {#run-the-transfer}
 
-[Yaradılmış şəbəkəni](/az/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) başladın və SDK-nı yığın. CLI istifadə edirsinizsə, SDK mərhələsini ötürün. Arxivi Iroha repozitoriyasının kök qovluğunda saxlayın.
+Əvvəlcə SDK-nı yığın. JavaScript üçün repozitoriyanın təmiz nüsxəsindən istifadə edin ki, yerli komponentin yığılması zamanı mənbə kodunun dəyişdirilməmiş vəziyyəti qeydə alınsın. CLI istifadə edirsinizsə, SDK mərhələsini ötürün.
+
+[Yaradılmış şəbəkəni](/az/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) başladın. Arxivi Iroha repozitoriyasının kök qovluğunda saxlayın.
 
 [Layihələri mənbə kodu ilə endirin](/examples/first-transfer.zip)
 

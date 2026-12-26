@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ### 执行转账 {#run-the-transfer}
 
-启动[生成的网络](/zh-hans/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)并构建所选的 SDK。使用 CLI 时可以跳过构建 SDK 的步骤。将压缩包保存到 Iroha 仓库的根目录。
+先构建 SDK。对于 JavaScript，请使用刚检出且未经修改的工作树，以便在构建原生组件时记录原始源码的状态。使用 CLI 时可以跳过构建 SDK 的步骤。
+
+启动[生成的网络](/zh-hans/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)。将压缩包保存到 Iroha 仓库的根目录。
 
 [下载包含源代码的项目](/examples/first-transfer.zip)
 

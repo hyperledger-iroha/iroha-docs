@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ Une transaction désigne le réseau auquel elle est destinée ; un client a don
 
 ### Exécuter le transfert {#run-the-transfer}
 
-Démarrez le [réseau généré](/fr/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) et compilez votre SDK. Si vous utilisez la CLI, ignorez le SDK. Enregistrez l’archive à la racine du dépôt Iroha.
+Compilez d’abord le SDK. Pour JavaScript, utilisez une copie propre du dépôt afin que la compilation du composant natif enregistre l’état du code source sans modifications. Si vous utilisez la CLI, ignorez le SDK.
+
+Démarrez le [réseau généré](/fr/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network). Enregistrez l’archive à la racine du dépôt Iroha.
 
 [Télécharger les projets avec leur code source](/examples/first-transfer.zip)
 

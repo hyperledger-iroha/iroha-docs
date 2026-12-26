@@ -56,7 +56,9 @@ not the `chain` UUID from the client config.
 
 ### Run the transfer
 
-Start the [generated network](/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) and build your SDK. For the CLI, skip the SDK. Save the archive in the Iroha repository root.
+Build your SDK first. For JavaScript, use a clean checkout so the native build records the unmodified source. For the CLI, skip the SDK.
+
+Start the [generated network](/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network). Save the archive in the Iroha repository root.
 
 [Download the source projects](/examples/first-transfer.zip)
 

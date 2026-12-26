@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -54,7 +54,9 @@ Rust крейтынан тыш һәр SDK аккаунттар менән эшл
 
 ### Күсермәне башҡарыу {#run-the-transfer}
 
-[Булдырылған селтәрҙе](/ba/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) эшләтеп ебәрегеҙ һәм SDK-ны йыйығыҙ. CLI ҡулланһағыҙ, SDK йыйыу аҙымын үткәреп ебәрегеҙ. Архивты Iroha репозиторийының төп каталогына һаҡлағыҙ.
+Тәүҙә SDK-ны йыйығыҙ. JavaScript өсөн репозиторийҙың таҙа күсермәһен ҡулланығыҙ, сөнки натив компонентты йыйғанда сығанаҡ кодтың торошо теркәлә. CLI ҡулланһағыҙ, SDK йыйыу аҙымын үткәреп ебәрегеҙ.
+
+[Булдырылған селтәрҙе](/ba/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) эшләтеп ебәрегеҙ. Архивты Iroha репозиторийының төп каталогына һаҡлағыҙ.
 
 [Проекттарҙы сығанаҡ коды менән күсереп алыу](/examples/first-transfer.zip)
 

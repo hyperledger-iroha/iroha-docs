@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ Rust კრეიტის გარდა, ყოველი SDK ანგა�
 
 ### გადარიცხვის შესრულება {#run-the-transfer}
 
-გაუშვით [შექმნილი ქსელი](/ka/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) და ააგეთ თქვენი SDK. თუ CLI-ს იყენებთ, გამოტოვეთ SDK-ის აგება. შეინახეთ არქივი Iroha-ს საცავის ძირეულ საქაღალდეში.
+ჯერ ააგეთ SDK. JavaScript-ისთვის გამოიყენეთ საცავის სუფთა ასლი, რათა მშობლიური კომპონენტის აგებისას დაფიქსირდეს საწყისი კოდის უცვლელი მდგომარეობა. თუ CLI-ს იყენებთ, გამოტოვეთ SDK-ის აგება.
+
+გაუშვით [შექმნილი ქსელი](/ka/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network). შეინახეთ არქივი Iroha-ს საცავის ძირეულ საქაღალდეში.
 
 [პროექტების ჩამოტვირთვა საწყისი კოდით](/examples/first-transfer.zip)
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -54,7 +54,9 @@ SDK စာမျက်နှာတိုင်းတွင် အောက်ပ
 
 ### လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန် {#run-the-transfer}
 
-[ဖန်တီးထားသော ကွန်ရက်](/my/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)ကို စတင်ပြီး သင့် SDK ကို တည်ဆောက်ပါ။ CLI ကို သုံးလျှင် SDK အဆင့်ကို ကျော်ပါ။ ဖိုင်ကို Iroha သိုလှောင်ရုံ၏ ပင်မဖိုင်တွဲတွင် သိမ်းပါ။
+ဦးစွာ SDK ကို တည်ဆောက်ပါ။ JavaScript အတွက် မူရင်းကုဒ်၏ မပြောင်းလဲသေးသော အခြေအနေကို native အစိတ်အပိုင်း တည်ဆောက်ချိန်တွင် မှတ်တမ်းတင်နိုင်ရန် ပြင်ဆင်ထားခြင်းမရှိသော သိုလှောင်ရုံမိတ္တူကို သုံးပါ။ CLI ကို သုံးလျှင် SDK အဆင့်ကို ကျော်ပါ။
+
+[ဖန်တီးထားသော ကွန်ရက်](/my/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)ကို စတင်ပါ။ ဖိုင်ကို Iroha သိုလှောင်ရုံ၏ ပင်မဖိုင်တွဲတွင် သိမ်းပါ။
 
 [မူရင်းကုဒ်ပါ ပရောဂျက်များကို ဒေါင်းလုဒ်လုပ်ရန်](/examples/first-transfer.zip)
 

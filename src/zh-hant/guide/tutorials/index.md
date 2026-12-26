@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ translation_engine: claude-opus-5-6
 
 ### 執行轉帳 {#run-the-transfer}
 
-啟動[產生的網路](/zh-hant/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)並建置所選的 SDK。若使用 CLI，可略過建置 SDK 的步驟。將壓縮檔儲存到 Iroha 儲存庫的根目錄。
+先建置 SDK。使用 JavaScript 時，請用剛簽出且未經修改的工作樹，以便在建置原生元件時記錄原始碼未經修改的狀態。若使用 CLI，可略過建置 SDK 的步驟。
+
+啟動[產生的網路](/zh-hant/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)。將壓縮檔儲存到 Iroha 儲存庫的根目錄。
 
 [下載含原始碼的專案](/examples/first-transfer.zip)
 

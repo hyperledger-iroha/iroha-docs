@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
@@ -54,7 +54,9 @@ translation_engine: bing-translator-llm+gpt-6.3-astra
 
 ### ዝውውሩን ያከናውኑ {#run-the-transfer}
 
-[የፈጠሩትን አውታረ መረብ](/am/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ያስነሱና SDK ይገንቡ። CLI የሚጠቀሙ ከሆነ SDK መገንባት ይዝለሉ። ማህደሩን በ Iroha ማከማቻ ዋና አቃፊ ውስጥ ያስቀምጡ።
+መጀመሪያ SDK ይገንቡ። ለ JavaScript የአገርኛው ክፍል ግንባታ ያልተቀየረውን ምንጭ እንዲመዘግብ ለውጥ ያልተደረገበትን የማከማቻውን ቅጂ ይጠቀሙ። CLI የሚጠቀሙ ከሆነ SDK መገንባት ይዝለሉ።
+
+[የፈጠሩትን አውታረ መረብ](/am/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ያስነሱ። ማህደሩን በ Iroha ማከማቻ ዋና አቃፊ ውስጥ ያስቀምጡ።
 
 [ፕሮጀክቶቹን ከምንጭ ኮዳቸው ጋር ያውርዱ](/examples/first-transfer.zip)
 

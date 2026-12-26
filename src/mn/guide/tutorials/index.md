@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ SDK-ийн хуудас бүр ижил жижиг программыг ашиг
 
 ### Шилжүүлгийг гүйцэтгэх {#run-the-transfer}
 
-[Үүсгэсэн сүлжээгээ](/mn/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ажиллуулж, SDK-гаа бүтээнэ үү. CLI ашиглах бол SDK бүтээх алхмыг алгасна уу. Архивыг Iroha сангийн үндсэн хавтсанд хадгална уу.
+Эхлээд SDK-гаа бүтээнэ үү. JavaScript-ийн хувьд төрөлх бүрэлдэхүүнийг бүтээх үед эх кодын өөрчлөгдөөгүй төлөвийг бүртгэхийн тулд сангийн цэвэр хуулбарыг ашиглана уу. CLI ашиглах бол SDK бүтээх алхмыг алгасна уу.
+
+[Үүсгэсэн сүлжээгээ](/mn/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ажиллуулна уу. Архивыг Iroha сангийн үндсэн хавтсанд хадгална уу.
 
 [Төслүүдийг эх кодтой нь татах](/examples/first-transfer.zip)
 

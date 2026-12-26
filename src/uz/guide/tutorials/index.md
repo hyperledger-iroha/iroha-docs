@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ Tranzaksiyada u qaysi tarmoq uchun ekani ko‘rsatiladi, shuning uchun mijozga s
 
 ### O‘tkazmani bajarish {#run-the-transfer}
 
-[Yaratilgan tarmoqni](/uz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ishga tushiring va SDK ni yig‘ing. CLI ishlatsangiz, SDK bosqichini o‘tkazib yuboring. Arxivni Iroha repozitoriysining ildiz papkasiga saqlang.
+Avval SDK ni yig‘ing. JavaScript uchun repozitoriyning toza nusxasidan foydalaning, shunda mahalliy komponentni yig‘ishda manba kodining o‘zgartirilmagan holati qayd etiladi. CLI ishlatsangiz, SDK bosqichini o‘tkazib yuboring.
+
+[Yaratilgan tarmoqni](/uz/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) ishga tushiring. Arxivni Iroha repozitoriysining ildiz papkasiga saqlang.
 
 [Loyihalarni manba kodi bilan yuklab olish](/examples/first-transfer.zip)
 

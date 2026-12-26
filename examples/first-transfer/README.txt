@@ -3,10 +3,13 @@ https://docs.iroha.tech/guide/tutorials/#run-the-transfer
 
 1. Use the Iroha checkout named by REVISION in run.py. Build iroha3d,
    iroha and kagami and add their directory to PATH. Use Python 3.11+.
-2. Extract this archive at the checkout root. Keep the default four-peer
-   ./localnet running at http://127.0.0.1:8080 with its disposable client.
-3. For the CLI, run "python3 first-transfer/run.py cli" from the root.
-   For an SDK, complete its installation guide and replace cli with one of
+2. For an SDK, follow its installation guide first. Build the JavaScript
+   native host in a clean checkout before adding this archive or generating
+   ./localnet. The host records the source tree at build time.
+3. Start the default four-peer ./localnet at http://127.0.0.1:8080 with
+   its disposable client. Extract this archive at the checkout root.
+4. Run "python3 first-transfer/run.py cli" from the root. For an SDK,
+   replace cli with one of
 
    rust        cargo builds the project against the local crates
    javascript  build the Node.js 24 native host and dist first

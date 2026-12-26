@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/index.md
-translation_source_hash: e0a3965265177bdd8692b996aa3b6a688f7f6bab3785975829369d88a1d86462
+translation_source_hash: 5da343e6d667f781d657862320a3088f2084230064d818c09a85888460809f4f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -54,7 +54,9 @@ Rust クレートを除くすべての SDK は、アカウント、エンコー�
 
 ### 送金を実行する {#run-the-transfer}
 
-[生成したネットワーク](/ja/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)を起動し、使う SDK をビルドします。CLI を使う場合、SDK は不要です。アーカイブを Iroha リポジトリのルートに保存します。
+先に SDK をビルドします。JavaScript では、ネイティブビルド時に変更前のソースの状態を記録できるよう、チェックアウト直後のクリーンな作業ツリーを使います。CLI を使う場合、SDK は不要です。
+
+[生成したネットワーク](/ja/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)を起動します。アーカイブを Iroha リポジトリのルートに保存します。
 
 [ソースコード付きのプロジェクトをダウンロード](/examples/first-transfer.zip)
 
