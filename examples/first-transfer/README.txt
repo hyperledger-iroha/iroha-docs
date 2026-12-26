@@ -17,8 +17,8 @@ https://docs.iroha.tech/guide/tutorials/#run-the-transfer
                MOBILE_SDK_APPLE_ARTIFACT_DIR as in the Swift guide
 
 Each run sends 1 XOR plus fees from the generated client to a fresh account.
-The recipient's disposable key is discarded. Kotlin and Swift cap fees at
-1 XOR. The other clients request a fee quote. Use only the disposable local
+The recipient's disposable key is discarded. Python, Kotlin and Swift cap fees
+at 1 XOR. The other clients request a fee quote. Use only the disposable local
 network. Success requires both Applied and an exact recipient balance of
 1 XOR. Elapsed time includes sample compilation, submission and verification.
 It excludes node and SDK installation and localnet startup.

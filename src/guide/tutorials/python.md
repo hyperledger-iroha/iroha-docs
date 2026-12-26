@@ -127,7 +127,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -135,7 +137,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -143,9 +145,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-The empty `charge_limits` are a draft. `quote_and_sign` asks Torii for the exact
-fee of this payload, puts the returned limits into it, and signs. It accepts an
-Ed25519 private key only.
+`quote_and_sign` requires HTTPS. On this local HTTP network, `charge_limits` caps the fee at 1 XOR. Use `draft.sign` with the Ed25519 private key to sign that limit.
 
 `submit_transaction_envelope_and_wait` returns when the transaction is
 `Applied`. Save the hash before you submit. If the connection drops or the wait

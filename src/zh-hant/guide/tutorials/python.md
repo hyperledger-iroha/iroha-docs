@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-空的 `charge_limits` 是草稿。`quote_and_sign` 會向 Torii 查詢此酬載的確切費用，將回傳的限額放入酬載，然後簽署。它只接受 Ed25519 私鑰。
+`quote_and_sign` 需要 HTTPS。此本機網路使用 HTTP，因此請透過 `charge_limits` 將手續費上限設為 1 XOR。使用 `draft.sign` 和 Ed25519 私鑰簽署含有此上限的交易。
 
 `submit_transaction_envelope_and_wait` 會在交易成為 `Applied` 時回傳。送出之前應先儲存雜湊。如果連線中斷或等待逾時，請再次讀取狀態，而不要傳送新的交易：
 

@@ -44,8 +44,8 @@ def summary(selection, directory):
         "| --- | --- | ---: |",
         *rows,
         "",
-        "Time includes sample compilation, submission and balance verification. "
-        "Node and SDK installation and network startup are excluded.",
+        "Time starts when the launcher runs and ends after balance verification. "
+        "Node and SDK installation, Rust precompilation and network startup are excluded.",
     ]
     return "\n".join(report), passed == len(selected)
 

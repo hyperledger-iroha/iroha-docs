@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-အလွတ်ထားသော `charge_limits` မှာ မူကြမ်းသာ ဖြစ်သည်။ `quote_and_sign` သည် ဤပေးပို့သည့်ဒေတာအတွက် ဝန်ဆောင်ခအတိအကျကို Torii ထံ တောင်းပြီး ပြန်ရလာသည့် ကန့်သတ်ချက်များကို ဒေတာထဲထည့်ကာ လက်မှတ်ထိုးသည်။ Ed25519 လျှို့ဝှက်ကီးကိုသာ လက်ခံသည်။
+`quote_and_sign` အတွက် HTTPS လိုအပ်သည်။ ဤစက်တွင်း HTTP ကွန်ရက်၌ `charge_limits` ဖြင့် အခကြေးငွေကို အများဆုံး 1 XOR အထိ ကန့်သတ်ထားသည်။ ဤကန့်သတ်ချက်ပါသော ငွေပေးငွေယူကို လက်မှတ်ထိုးရန် Ed25519 ကိုယ်ပိုင်သော့နှင့် `draft.sign` ကို အသုံးပြုပါ။
 
 ထရန်ဇက်ရှင်၏ အခြေအနေ `Applied` ဖြစ်လာသောအခါ `submit_transaction_envelope_and_wait` က ရလဒ်ပြန်ပေးသည်။ မတင်သွင်းမီ ဟက်ရှ်ကို သိမ်းထားပါ။ ချိတ်ဆက်မှု ပြတ်သွားလျှင် သို့မဟုတ် စောင့်ဆိုင်းချိန် ကျော်လွန်လျှင် ထရန်ဇက်ရှင်အသစ် မပို့ဘဲ အခြေအနေကို ပြန်ဖတ်ပါ။
 

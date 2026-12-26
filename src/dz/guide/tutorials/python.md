@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-`charge_limits` སྟོངམ་ཚུ་ཟིན་བྲིས་ཨིན། `quote_and_sign` གིས་ Torii ལས་ནང་དོན་གནད་སྡུད་འདི་གི་འཐུས་ཏག་ཏག་ཞུ་སྟེ་ ལོག་ཐོབ་མི་ཚད་བཀག་ཚུ་དེ་ནང་བཙུགས་ཏེ་མིང་རྟགས་བཀོདཔ་ཨིན། འདི་གིས་ Ed25519 སྒེར་གྱི་ལྡེ་མིག་རྐྱངམ་ཅིག་ངོས་ལེན་འབདཝ་ཨིན།
+`quote_and_sign` ལུ་ HTTPS དགོ། ཉེ་གནས་ཀྱི་ HTTP ཡོངས་འབྲེལ་འདི་ནང་ `charge_limits` གིས་གླ་ཡོན་མཐོ་ཤོས་ 1 XOR ལུ་ཚད་བཟོཝ་ཨིན། ཚད་འདི་ཡོད་པའི་ཚོང་འབྲེལ་ལུ་མིང་རྟགས་བཀོད་ནི་ལུ་ `draft.sign` དང་ Ed25519 གི་སྒེར་གྱི་ལྡེ་མིག་ལག་ལེན་འཐབ།
 
 ཚོང་འབྲེལ་ `Applied` འགྱོཝ་ད་ `submit_transaction_envelope_and_wait` ལས་ལན་ཐོབ་ཨིན། མ་ཕུལ་བའི་ཧེ་མ་ཧེཤ་ཉར་བཞག། མཐུད་ལམ་ཆད་པ་ཡང་ན་བསྒུག་ཡུན་གྱི་དུས་ཚོད་ཚང་པ་ཅིན་ ཚོང་འབྲེལ་གསརཔ་གཏང་ནིའི་ཚབ་ལུ་གནས་ཚད་ལོག་ལྷག།
 

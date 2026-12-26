@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-Los `charge_limits` vacíos son un borrador. `quote_and_sign` pide a Torii la comisión exacta de esta carga útil, incluye en ella los límites devueltos y firma. Solo acepta una clave privada Ed25519.
+`quote_and_sign` requiere HTTPS. En esta red local con HTTP, `charge_limits` limita la comisión a 1 XOR. Use `draft.sign` con la clave privada Ed25519 para firmar ese límite.
 
 `submit_transaction_envelope_and_wait` devuelve el control cuando la transacción está en `Applied`. Guarda el hash antes de enviar. Si la conexión se interrumpe o se agota el tiempo de espera, vuelve a leer el estado en lugar de enviar una transacción nueva:
 

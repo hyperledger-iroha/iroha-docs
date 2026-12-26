@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-ባዶዎቹ የ`charge_limits` ገደቦች ረቂቅ ናቸው። `quote_and_sign` ለዚህ ይዘት የሚከፈለውን ትክክለኛ የአገልግሎት ክፍያ ከTorii ይጠይቃል፣ በምላሹ የተመለሱትን ገደቦች በይዘቱ ውስጥ ያስገባል፣ ከዚያም ይፈርማል። የሚቀበለው የEd25519 የግል ቁልፍ ብቻ ነው።
+`quote_and_sign` HTTPS ይፈልጋል። በዚህ የአካባቢ HTTP አውታረ መረብ ላይ `charge_limits` ከፍተኛውን ክፍያ 1 XOR ያደርጋል። ይህን ገደብ የያዘውን ግብይት ለመፈረም `draft.sign` እና የEd25519 የግል ቁልፍ ይጠቀሙ።
 
 የግብይቱ ሁኔታ `Applied` ሲሆን `submit_transaction_envelope_and_wait` ውጤቱን ይመልሳል። ግብይቱን ከማስገባትዎ በፊት ሃሹን ያስቀምጡ። ግንኙነቱ ከተቋረጠ ወይም የመጠበቂያ ጊዜው ካበቃ አዲስ ግብይት ከመላክ ይልቅ ሁኔታውን እንደገና ያንብቡ፦
 

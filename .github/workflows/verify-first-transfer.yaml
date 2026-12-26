@@ -140,10 +140,17 @@ jobs:
           tar -xf "$RUNNER_TEMP/tools.tar" -C "$RUNNER_TEMP/tools"
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
           echo "IROHAD_BIN=$RUNNER_TEMP/tools/iroha3d" >> "$GITHUB_ENV"
+          python3 -m zipfile -e "$GITHUB_WORKSPACE/src/public/examples/first-transfer.zip" .
       - name: Build the selected SDK
         working-directory: .upstream/iroha
         run: |
           case "$SDK" in
+            rust)
+              # Compile the dependency graph before four validators share
+              # the runner. The regular launcher rechecks the cached build.
+              cd first-transfer
+              CARGO_BUILD_JOBS=1 python3 -B -c 'import run; run.build("rust")'
+              ;;
             javascript)
               cargo fetch --locked
               export IROHA_ROOT="$PWD"
@@ -174,7 +181,6 @@ jobs:
         shell: bash
         working-directory: .upstream/iroha
         run: |
-          python3 -m zipfile -e ../../src/public/examples/first-transfer.zip .
           kagami localnet generate --bind-host 127.0.0.1 --peers 4 --out-dir ./localnet
           trap 'bash ./localnet/stop.sh' EXIT
           bash ./localnet/start.sh

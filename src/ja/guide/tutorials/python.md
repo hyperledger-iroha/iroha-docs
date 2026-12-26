@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-空の `charge_limits` は下書きです。`quote_and_sign` は、このペイロードの正確な手数料を Torii に問い合わせ、返された上限をペイロードに設定してから署名します。受け付けるのは Ed25519 の秘密鍵だけです。
+`quote_and_sign` には HTTPS が必要です。HTTP を使うこのローカルネットワークでは、`charge_limits` で手数料の上限を 1 XOR に設定します。Ed25519 の秘密鍵と `draft.sign` を使い、この上限を含むトランザクションに署名します。
 
 `submit_transaction_envelope_and_wait` は、トランザクションが `Applied` になると戻ります。送信前にハッシュを保存してください。接続が切れた場合や待機がタイムアウトした場合は、新しいトランザクションを送信せず、ステータスをもう一度読み取ってください：
 

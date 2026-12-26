@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/python.md
-translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
+translation_source_hash: 4ae150d0702b99679fa24dfba55aa69a7834b9174701628b4dfebf8fb157bbff
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -116,7 +116,9 @@ draft = TransactionDraft(
     TransactionConfig(
         network_id=network_id,
         authority=account_id,
-        fee_payment=authority_fee_payment(charge_limits=[]),
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
         chain_discriminant=CHAIN_DISCRIMINANT,
     )
 )
@@ -124,7 +126,7 @@ draft.transfer_asset_quantity(
     f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
 )
 
-envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+envelope = draft.sign(pair.private_key)
 tx_hash = envelope.hash_hex()
 print("submitting", tx_hash)
 
@@ -132,7 +134,7 @@ final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
 print("applied in block", final["status"]["block_height"])
 ```
 
-ה-`charge_limits` הריקות הן טיוטה. `quote_and_sign` מבקשת מ-Torii את העמלה המדויקת של המטען הזה, מכניסה לתוכו את המגבלות שהתקבלו וחותמת. היא מקבלת מפתח פרטי מסוג Ed25519 בלבד.
+הפעולה `quote_and_sign` דורשת HTTPS. ברשת המקומית הזו שפועלת על גבי HTTP, הפרמטר `charge_limits` מגביל את העמלה ל־1 XOR. השתמשו ב־`draft.sign` ובמפתח הפרטי של Ed25519 כדי לחתום על העסקה עם מגבלה זו.
 
 `submit_transaction_envelope_and_wait` חוזרת כשהעסקה מגיעה למצב `Applied`. שמרו את הגיבוב לפני השליחה. אם החיבור מתנתק או שההמתנה מגיעה לפסק זמן, קראו שוב את הסטטוס במקום לשלוח עסקה חדשה:
 
