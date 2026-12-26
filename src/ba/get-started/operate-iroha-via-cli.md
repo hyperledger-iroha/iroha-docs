@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,15 +11,15 @@ translation_engine: nllb-200-ct2
 
 ## 1. Кәрәкле шарттар {#_1-prerequisites}
 
-Иң тәүҙә урындағы селтәрҙе ҡуҙғатыу:
-
-- [Пуск Iroha 3](./launch-iroha.md)
-
-[Iroha 3-те эшләтеп ебәреү](./launch-iroha.md) локаль селтәрҙән барлыҡҡа килгән клиент конфигурацияһын түбәндәге миҫалдар ҡабул итә:
+Документта күрһәтелгән сығанаҡ ревизияһындағы [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) сығанаҡ коды күсермәһенән дүрт тиңдәшле локаль селтәрҙе генерациялағыҙ һәм эшләтеп ебәрегеҙ:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+Түбәндәге миҫалдар уның генерацияланған клиент конфигурацияһын — `./localnet/client.toml` ҡуллана.
 
 ## 2. Башлыса CLI ҡоролмаһы {#_2-basic-cli-setup}
 
@@ -75,7 +75,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml`-ды signed commands һынарға әҙер булғанда ғына булдырығыҙ. Config, faucet һәм canary flow өсөн [SORA Nexus Dataspaces-ҡа тоташыу](/ba/get-started/sora-nexus-dataspaces.md) бүлеген ҡарағыҙ. Account faucet fee asset менән fund ителмәйенсә Taira-ға write commands ебәрмәгеҙ.
+`taira.client.toml` файлын ҡултамғалы бойороҡтарҙы һынарға әҙер булғас ҡына булдырығыҙ. Көйләү, һынау активын алыу һәм контроль транзакция ебәреү тәртибе өсөн [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md) бүлеген ҡарағыҙ. Комиссия өсөн һынау активы иҫәпкә төшкәнсе Taira-ға яҙыу бойороҡтарын ебәрмәгеҙ.
 
 Һәр түләүле Taira CLI миҫал өсөн, faucet ярҙамсыһын һаҡлағыҙ [Testnet XOR алыу Taira](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) буйынса `taira_faucet_claim.py`, һуңынан тәүҙә testnet XOR талап итегеҙ:
 

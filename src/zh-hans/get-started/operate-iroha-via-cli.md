@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,15 +11,15 @@ translation_engine: nllb-200-ct2
 
 ## 1.先决条件 {#_1-prerequisites}
 
-首先启动一个本地网络:
-
-- [启动 Iroha 3](./launch-iroha.md)
-
-在 [启动 Iroha 3](./launch-iroha.md)中创建的本地网络中生成的客户端配置:
+在文档所述源代码修订版本的 [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) 检出副本中，生成并启动一个四对等节点的本地网络：
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+下面的示例使用其生成的客户端配置 `./localnet/client.toml`。
 
 ## 2. 基本的 CLI 设置 {#_2-basic-cli-setup}
 

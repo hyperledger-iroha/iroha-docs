@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -12,15 +12,15 @@ translation_engine: nllb-200-ct2
 
 ## (၁) ကြိုတင်လိုအပ်ချက်များ {#_1-prerequisites}
 
-ဒေသတွင်းကွန်ရက်ကို အစပြုပါ။
-
-- [လွှတ်တင်ခြင်း Iroha 3](./launch-iroha.md)
-
-အောက်ပါဥပမာများသည် [လွှတ်တင်ခြင်း Iroha 3](./launch-iroha.md) တွင် ဖန်တီးထားသော localnet မှထုတ်လုပ်သည့် client ဖွဲ့စည်းမှုကို ယူဆသည်-
+ဖော်ပြထားသော ရင်းမြစ်ကုဒ် revision ရှိ [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) checkout မှ peer လေးခုပါသော localnet ကို ဖန်တီးပြီး စတင်ပါ:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+အောက်ပါ ဥပမာများသည် ၎င်းမှ ထုတ်ပေးထားသော client ပြင်ဆင်သတ်မှတ်မှုဖြစ်သည့် `./localnet/client.toml` ကို အသုံးပြုသည်။
 
 ## (၂) အခြေခံ CLI Setup {#_2-basic-cli-setup}
 
@@ -76,7 +76,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml` ကို လက်မှတ်ရေးထိုးထားသော အမိန့်များကို စစ်ဆေးရန် အဆင်သင့်ဖြစ်ပါကသာ ဖန်တီးပါ။ config, testnet funding service နှင့် canary flow များအတွက် [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) ကိုကြည့်ပါ။ testnet funding service fee asset ဖြင့် အကုန်မဆောင်ရွက်ခင်အထိ Taira ကိုတိုက်ရိုက် write commands ကို မပြေးပါနဲ့။
+လက်မှတ်ထိုးထားသော command များကို စမ်းသပ်ရန် အဆင်သင့်ဖြစ်သည့်အခါမှသာ `taira.client.toml` ကို ဖန်တီးပါ။ ပြင်ဆင်သတ်မှတ်မှု၊ faucet နှင့် canary လုပ်ငန်းစဉ်အတွက် [SORA Nexus data space များနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) ကို ကြည့်ပါ။ အကောင့်တွင် faucet မှ အခကြေးငွေပေးရန် ပိုင်ဆိုင်မှုကို ဖြည့်ပေးပြီးသည်အထိ Taira ပေါ်တွင် ဒေတာရေးသားသော command များကို မလုပ်ဆောင်ပါနှင့်။
 
 အခွန်ပေးခြင်းအတွက် Taira CLI ဥပမာ, testnet ဘဏ္ဍာရေးဝန်ဆောင်မှုကူညီသူကို Save [Testnet ကို ရယူပါ။ XOR အပေါ် Taira](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) သို့ဖြစ်သည် `taira_faucet_claim.py`, ထို့နောက် claim testnet XOR ပထမက-
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,15 +11,15 @@ translation_engine: nllb-200-ct2
 
 ## 1. תנאים מוקדמים {#_1-prerequisites}
 
-להפעיל רשת מקומית קודם:
-
-- [שיגור Iroha 3](./launch-iroha.md)
-
-הדוגמאות הבאות מניעות את ההסדרים של הלקוח שנוצרו מהרשת המקומית שנוצרה ב [Lunch Iroha 3 ](./launch-iroha.md):
+מתוך עותק מקומי של [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) בגרסת המקור המתועדת, צרו והפעילו רשת מקומית בת ארבעה עמיתים:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+הדוגמאות שלהלן משתמשות בתצורת הלקוח שנוצרה עבורה, `./localnet/client.toml`.
 
 ## 2. הגדרות בסיסיות CLI {#_2-basic-cli-setup}
 
@@ -183,7 +183,7 @@ cargo run --bin iroha -- \
 - [SDK לימודי הדרכה](/he/guide/tutorials/)
 - [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
 - [עבודה עם Iroha בינרים](/he/reference/binaries.md)
-- [קובץ README של ה־CLI](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
 
 כדי לשחזר תמונת מצב מלאה של סיוע מרקדון מהמחאה המקורית, תפעול:
 
