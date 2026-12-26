@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii འདི་ HTTP, SSE, དང་ WebSocket འཛུལ་སྒོ་ག
 | `GET /v1/node/capabilities` | JSON | མཐུད་མཚམས་ལྕོགས་གྲུབ་དང་ གནད་སྡུད་དཔེ་ཚད་མེ་ཊ་ཌེ་ཊ། |
 | `GET /v1/time/now` | JSON | མཐུད་མཚམས་གྱང་-ཆུ་ཚོད་པར་རིས། |
 | `GET /v1/time/status` | JSON | དུས་ཚོད་མཉམ་འབྱུང་གནས་ཚད། ལག་ལེན་འཛིན་སྐྱོང་པའི་ཞུ་བའི་མིང་རྟགས་དགོ། |
+| `GET /v1/configuration`          | JSON           | ནོཌ་གི་སྒྲིག་སྟངས། ([བཀོལ་སྤྱོད་པའི་མིང་རྟགས།](#operator-request-protocol)) |
 
 SSE ཞུ་བ་གི་དོན་ལུ་ ཨའི་གི་རྒྱུན་དང་རྒྱབ་སྐྱོར་ཨེབ་གཏང་འབད་:
 

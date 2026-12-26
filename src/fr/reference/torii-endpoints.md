@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-source-amendment
 ---
@@ -39,6 +39,7 @@ Pour les détails sur le format, la négociation de contenu, les indicateurs de 
 | `GET /v1/node/capabilities`      | JSON           |Capacité du nœud et métadonnées du modèle de données|
 | `GET /v1/time/now`               | JSON           | Instantané de l’horloge système du nœud |
 | `GET /v1/time/status`            | JSON           |État de la synchronisation temporelle ; requiert la signature de requête de l'opérateur|
+| `GET /v1/configuration`          | JSON           | Paramètres du nœud ([signature de l’opérateur](#operator-request-protocol)) |
 
 Pour une demande SSE, annoncez le flux natif ainsi qu'une solution de repli typée :
 

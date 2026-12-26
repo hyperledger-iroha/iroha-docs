@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii ہے HTTP, SSE, اور WebSocket گیٹ وے Iroha 3. یہ دونوں لی
 |`GET /v1/node/capabilities` |JSON |نوڈ کی صلاحیت اور ڈیٹا ماڈل میٹا ڈیٹا |
 |`GET /v1/time/now` |JSON |نوڈ دیوار کی گھڑی سنیپ شاٹ |
 | `GET /v1/time/status` | JSON | وقت کی ہم آہنگی کی حیثیت؛ آپریٹر کی درخواست پر دستخط درکار ہیں |
+| `GET /v1/configuration`          | JSON           | نوڈ کی ترتیبات ([آپریٹر کے دستخط](#operator-request-protocol))   |
 
 SSE کی درخواست کے لئے، مقامی سلسلہ اور ٹائپ شدہ فال بیک کو اشتہار دیں:
 

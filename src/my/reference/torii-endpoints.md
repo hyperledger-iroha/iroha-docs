@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii သည် Iroha 3 အတွက် HTTP၊ SSE နှင့် WebSocket �
 |`GET /v1/node/capabilities` |JSON |Node အရည်အသွေးနှင့် ဒေတာပုံစံ metadata များ |
 |`GET /v1/time/now` |JSON |Local node system clock point-in-time ဒေတာအမြင် |
 | `GET /v1/time/status` | JSON | အချိန်ထပ်တူပြုမှု အခြေအနေ၊ အော်ပရေတာ တောင်းဆိုမှု လက်မှတ် လိုအပ်သည် |
+| `GET /v1/configuration`          | JSON           | နိုဒ်၏ ဆက်တင်များ ([အော်ပရေတာ လက်မှတ်](#operator-request-protocol)) |
 
 SSE တောင်းဆိုချက်အတွက် ဒေသခံစီးကြောင်းကို ထပ်မံရိုက်ထည့်လိုက်တဲ့ ကျော့ပြန်မှုတစ်ခုနဲ့ ကြော်ငြာပါ။
 

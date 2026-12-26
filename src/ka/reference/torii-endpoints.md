@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii არის Iroha 3-ის HTTP, SSE და WebSocket კარიბჭ�
 |`GET /v1/node/capabilities` |JSON |კვანძის შესაძლებლობა და მონაცემთა მოდელის მეტამონაცემები |
 |`GET /v1/time/now` |JSON |ადგილობრივი სისტემის საათის წერტილის დროის მონაცემების ნახვა |
 |`GET /v1/time/status` |JSON |დროის სინქრონიზაციის სტატუსი; საჭიროებს ოპერატორის მოთხოვნის ხელმოწერას |
+| `GET /v1/configuration`          | JSON           | კვანძის პარამეტრები ([ოპერატორის ხელმოწერა](#operator-request-protocol)) |
 
 SSE თხოვნისთვის, რეკლამირება მშობლიური ნაკადი და დამატებით ტიპირებული ჩამოტვირთვა:
 

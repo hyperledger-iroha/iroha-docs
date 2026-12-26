@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Para detalhes de formato, negociação de conteúdo, sinalizadores de layout, ha
 | `GET /v1/node/capabilities`      | JSON           |Capacidade do nó e metadados do modelo de dados|
 | `GET /v1/time/now`               | JSON           | Instantâneo do relógio do sistema do nó |
 | `GET /v1/time/status`            | JSON           |Status de sincronização de tempo; exige a assinatura da requisição pelo operador|
+| `GET /v1/configuration`          | JSON           | Configurações do nó ([assinatura do operador](#operator-request-protocol)) |
 
 Para uma solicitação SSE, anuncie o fluxo nativo e um fallback tipado:
 

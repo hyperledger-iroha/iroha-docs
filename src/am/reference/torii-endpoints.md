@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii የ Iroha 3 HTTP፣ SSE እና WebSocket ጌትዌይ ነው። ከመዝ�
 |`GET /v1/node/capabilities`|JSON|የኖድ ችሎታ እና የውሂብ-ሞዴል ሜታዳታ|
 |`GET /v1/time/now`|JSON|ኖድ የአካባቢ ስርዓት ሰዓት ነጥብ-በ-ጊዜ ውሂብ view|
 |`GET /v1/time/status`|JSON|የጊዜ ማመሳሰል ሁኔታ፤ የኦፕሬተር ጥያቄ ፊርማ ይፈልጋል|
+| `GET /v1/configuration`          | JSON           | የኖዱ ቅንብሮች ([የኦፕሬተር ፊርማ](#operator-request-protocol))             |
 
 ለ SSE ጥያቄ፣ ቤተኛ ዥረቱን እና የተተየበ ተተኪ አማራጩን ያስተዋውቁ -
 

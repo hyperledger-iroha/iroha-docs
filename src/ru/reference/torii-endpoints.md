@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii — шлюз HTTP, SSE и WebSocket для Iroha 3. Он предоста�
 |`GET /v1/node/capabilities`      | JSON           |Возможности узла и метаданные модели данных|
 | `GET /v1/time/now`               |JSON           |Снимок данных локальных системных часов узла|
 |`GET /v1/time/status`            | JSON           |Статус синхронизации времени; требует подписи запроса оператором|
+| `GET /v1/configuration`          | JSON           | Настройки узла ([подпись оператора](#operator-request-protocol)) |
 
 Для запроса SSE рекламируйте нативный поток плюс типизированную резервную версию:
 

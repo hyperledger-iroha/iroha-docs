@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -10,6 +10,8 @@ translation_engine: human-reviewed
 ཉེ་གནས་ཡོངས་འབྲེལ་མཉམ་རོགས་རིམ་སྒྲིག་འདི་ TOML ཡིག་སྣོད་ཚུ་ནང་གཞི་སྒྲིག་འབད་ཡོདཔ་ཨིན། འདི་ [`SetParameter`](/dz/blockchain/instructions.md#setparameter) བཀོད་རྒྱ་བརྒྱུད་དེ་བསྒྱུར་བཅོས་འབད་ཡོད་པའི་ རིམ་སྒྲིག་རིམ་སྒྲིག་ལས་སོ་སོ་ཨིན། ཐོན་སྐྱེད་སྤྱོད་ལམ་འདི་རིམ་སྒྲིག་ཡིག་སྣོད་ཡང་ན་ཨོན་-ཆིན་ཚད་བཟུང་ནང་ལུ་ངོས་འཛིན་འབད་དགོཔ་ཨིན། མཐའ་འཁོར་འགྱུར་ཅན་ཚུ་ཁྱད་རྣམ་སྒོ་སྒྲིག་མེན།
 
 གཞི་སྒྲིག་ཡིག་སྣོད་ལུ་ལམ་སྟོན་འབད་ནིའི་དོན་ལུ་ [`--config`](../iroha3d-cli#arg-config)CLI གྲོས་བསྡུར་ལག་ལེན་འཐབ་ཨིན།
+
+ལཱ་འབད་བཞིན་པའི་ནོཌ་གིས་ཞབས་ཏོག་ལེན་མི་ཚུ་ལུ་སྟོན་མི་སྒྲིག་སྟངས་ཚུ་ལྷག་ནི་ལུ་ གནང་བ་ཡོད་པའི་བཀོལ་སྤྱོད་པའི་ལྡེ་མིག་གིས་ [`GET /v1/configuration`](/dz/reference/torii-endpoints.md#operator-request-protocol) ལུ་མིང་རྟགས་བཀོད། TOML ཡིག་སྣོད་ཞུན་དག་འབད་ཚར་ཞིནམ་ལས་ ནོཌ་ལོག་འགོ་བཙུགས།
 
 ## དཔྱད་ཡིག་འདི་ {#template}
 

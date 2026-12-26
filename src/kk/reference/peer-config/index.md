@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm
 Жергілікті желі серіктес параметрлері мына жерде орнатылады TOML файлдар. Бұл тізбелік конфигурация арқылы өзгертілгеннен өзгеше [`SetParameter`](/kk/blockchain/instructions.md#setparameter) нұсқаулар. Өндірістік мінез-құлық конфигурацияда көрсетілуі тиіс файл немесе тізбек параметрі; ортаның айнымалылары функциялық шектеулер емес.
 
 Пайдалану [`--config`](../iroha3d-cli#arg-config) CLI конфигурациялық файлдың жолын көрсету үшін аргумент.
+
+Жұмыс істеп тұрған торап клиенттерге көрсететін параметрлерді оқу үшін [`GET /v1/configuration`](/kk/reference/torii-endpoints.md#operator-request-protocol) сұрауына оператордың рұқсат етілген кілтімен қол қойыңыз. TOML файлын өңдегеннен кейін торапты қайта іске қосыңыз.
 
 ## Үлгі {#template}
 

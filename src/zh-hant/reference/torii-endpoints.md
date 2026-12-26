@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 閘道。它同時提供面向帳
 |`GET /v1/node/capabilities`|JSON|節點能力和資料模型後設資料|
 |`GET /v1/time/now`|JSON|節點牆時鐘快照|
 |`GET /v1/time/status`|JSON|時間同步狀態；需要操作員請求簽章|
+| `GET /v1/configuration`          | JSON           | 節點設定 ([操作員簽章](#operator-request-protocol))                       |
 
 對於 SSE 請求,廣告原始流量加上輸入後退:
 

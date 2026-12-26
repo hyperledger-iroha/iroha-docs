@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii был HTTP, SSE, һәм WebSocket ҡапҡаһы өсөн Iroha 3. Ул �
 |`GET /v1/node/capabilities` |JSON |Нод мөмкинлектәре һәм мәғлүмәттәр моделе метамәғлүмәт |
 |`GET /v1/time/now` |JSON |Сноуд система сәғәтеенең снапшоттары |
 |`GET /v1/time/status` |JSON |Ваҡытты синхронлаштырыу торошо; операторҙың һорау ҡултамғаһын талап итә |
+| `GET /v1/configuration`          | JSON           | Төйөн көйләүҙәре ([оператор имзаһы](#operator-request-protocol)) |
 
 SSE һорауы өсөн, төп ағымды өҫтәп типографиялағы ҡабатлауҙы иғлан итегеҙ:
 

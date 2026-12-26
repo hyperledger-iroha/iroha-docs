@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii は Iroha 3 の HTTP、SSE、WebSocket ゲートウェイです。台帳�
 | `GET /v1/node/capabilities`      | JSON           |ノードの機能とデータモデルのメタデータ|
 |`GET /v1/time/now`| JSON           |ノードローカルシステムクロックデータスナップショット|
 | `GET /v1/time/status`            | JSON           |時間同期ステータス。運用担当者のリクエスト署名が必要|
+| `GET /v1/configuration`          | JSON           | ノードの設定 ([オペレーター署名](#operator-request-protocol))                  |
 
 SSE リクエストの場合、ネイティブストリームと型付きフォールバックを宣伝してください：
 

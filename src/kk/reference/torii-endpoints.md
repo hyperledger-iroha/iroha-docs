@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii — Iroha 3 үшін HTTP, SSE және WebSocket шлюзі. Ол тіз�
 | `GET /v1/node/capabilities`      | JSON           |Түйін мүмкіндігі және деректер үлгісі метадеректері|
 | `GET /v1/time/now`               | JSON           |Түйін жергілікті жүйелік сағат нүкте-мезгіл деректер көрінісі|
 | `GET /v1/time/status`            | JSON           |Уақытты синхрондау күйі; оператордың сұрауға қол қоюын талап етеді|
+| `GET /v1/configuration`          | JSON           | Торап параметрлері ([оператор қолтаңбасы](#operator-request-protocol)) |
 
 SSE сұрауы үшін, жергілікті ағынды жарнамалаңыз және терілген сақтық көшірмесін қосыңыз:
 

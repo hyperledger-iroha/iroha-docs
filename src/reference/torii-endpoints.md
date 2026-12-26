@@ -36,6 +36,7 @@ Norito RPC guidance, see the [Norito reference](/reference/norito.md).
 | `GET /v1/node/capabilities`      | JSON           | Node capability and data-model metadata                          |
 | `GET /v1/time/now`               | JSON           | Node wall-clock snapshot                                         |
 | `GET /v1/time/status`            | JSON           | Time synchronization status; requires the operator request signature |
+| `GET /v1/configuration`          | JSON           | Node settings ([operator signature](#operator-request-protocol)) |
 
 For an SSE request, advertise the native stream plus a typed fallback:
 

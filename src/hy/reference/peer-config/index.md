@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -10,6 +10,8 @@ translation_engine: nllb-200-ct2
 Տեղական հանգույցային կոֆիգուրացիան սահմանվում է TOML ֆայլերում: Սա տարբերվում է շղթայի վրա փոփոխված կոնֆիգորացիայից, որը փոխվում է [`SetParameter`](/hy/blockchain/instructions.md#setparameter) հրահանգների միջոցով: Արտադրման վարքագիծը պետք է ներկայացվի կազմավորման ֆայլում կամ շղթայի մեջ պարամետրով. Շրջակա միջավայրի փոփոխվողները չեն առանձնահատկությունների դարպասներ.
 
 Օգտագործեք [`--config`](../iroha3d-cli#arg-config) CLI փաստարկը ՝ կոնֆիգուրացիոն ֆայլի ուղին նշելու համար:
+
+Աշխատող հանգույցի՝ հաճախորդներին հասանելի կարգավորումները կարդալու համար ստորագրեք [`GET /v1/configuration`](/hy/reference/torii-endpoints.md#operator-request-protocol) հարցումը օպերատորի թույլատրված բանալիով։ TOML ֆայլը խմբագրելուց հետո վերագործարկեք հանգույցը։
 
 ## Թեմա {#template}
 

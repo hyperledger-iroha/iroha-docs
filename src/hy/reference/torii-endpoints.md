@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii է HTTP, SSE, եւ WebSocket դարպասային Iroha 3. Այն սպաս
 |`GET /v1/node/capabilities` |JSON |Նոդի կարողությունը եւ տվյալների մոդելի մետադատները |
 |`GET /v1/time/now` |JSON |Հանգույցի wall-clock snapshot |
 |`GET /v1/time/status` |JSON |Ժամանակի համաժամացման վիճակը. պահանջում է օպերատորի հարցման ստորագրությունը |
+| `GET /v1/configuration`          | JSON           | Հանգույցի կարգավորումներ ([օպերատորի ստորագրություն](#operator-request-protocol)) |
 
 SSE պահանջի համար գովազդեք բնային հոսքը գումարած տիպված հետընթացը.
 

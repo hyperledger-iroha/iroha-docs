@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii هو بوابة HTTP وSSE وWebSocket لـIroha 3. يقدّم واجها�
 | `GET /v1/node/capabilities`      | JSON           |قدرة العقدة وبيانات وصف نموذج البيانات|
 |`GET /v1/time/now`| JSON           |عرض بيانات توقيت النظام المحلي للنود|
 | `GET /v1/time/status` | JSON | حالة تزامن الوقت؛ يتطلب توقيع المشغّل على الطلب |
+| `GET /v1/configuration`          | JSON           | إعدادات العقدة ([توقيع المشغّل](#operator-request-protocol))     |
 
 للطلب SSE، قم بالإعلان عن البث الأصلي بالإضافة إلى بديل مكتوب:
 

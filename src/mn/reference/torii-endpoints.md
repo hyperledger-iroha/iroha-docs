@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c71aa22625a0f3fa597493f834fd9b5a42bcafefc9bd45d5944d4f5ca393c3b1
+translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05bb2f23ef3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
@@ -39,6 +39,7 @@ Torii нь Iroha 3-ын HTTP, SSE болон WebSocket гарц юм. Энэ н�
 | `GET /v1/node/capabilities`      | JSON           |Түгээмэл чадвар ба өгөгдлийн загварын мета мэдээлэл|
 | `GET /v1/time/now`               | JSON           |Төлөвлөсөн цэгийн цагийн өгөгдлийн орон нутгийн системийн цагийн үзүүлэлт|
 | `GET /v1/time/status` | JSON | Цагийн синхрончлолын төлөв; операторын хүсэлтийн гарын үсэг шаардана |
+| `GET /v1/configuration`          | JSON           | Зангилааны тохиргоо ([операторын гарын үсэг](#operator-request-protocol)) |
 
 SSE хүсэлтийн хувьд, үндэсний урсгалыг болон бичгийн нөөц хувилбарыг сурталчлаарай:
 

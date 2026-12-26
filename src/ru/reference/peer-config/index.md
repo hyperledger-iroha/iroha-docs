@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm
 Настройка узла локальной сети задана в TOML файлы. Это отличается от изменения конфигурации в цепочке через [`SetParameter`](/ru/blockchain/instructions.md#setparameter) инструкции. Поведение производства должно быть представлено в конфигурации файл или параметр в цепочке; переменные окружения не являются функциональными переключателями.
 
 Использовать [`--config`](../iroha3d-cli#arg-config) CLI аргумент для указания пути к файлу конфигурации.
+
+Чтобы прочитать настройки, которые работающий узел открывает клиентам, подпишите запрос [`GET /v1/configuration`](/ru/reference/torii-endpoints.md#operator-request-protocol) разрешённым ключом оператора. После изменения файла TOML перезапустите узел.
 
 ## Шаблон {#template}
 

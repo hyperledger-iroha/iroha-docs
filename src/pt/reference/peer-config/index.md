@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -10,6 +10,8 @@ translation_engine: bing-translator-llm
 A configuração local dos pares de rede é definida em arquivos TOML. Ela difere da configuração na cadeia, alterada por instruções [`SetParameter`](/pt/blockchain/instructions.md#setparameter). O comportamento de produção deve estar representado em um arquivo de configuração ou em um parâmetro na cadeia; variáveis de ambiente não funcionam como sinalizadores de recursos.
 
 Usar [`--config`](../iroha3d-cli#arg-config) CLI argumento para especificar o caminho para o arquivo de configuração.
+
+Para ler as configurações que o nó em execução expõe aos clientes, assine [`GET /v1/configuration`](/pt/reference/torii-endpoints.md#operator-request-protocol) com uma chave de operador autorizada. Reinicie o nó depois de editar o arquivo TOML.
 
 ## Modelo {#template}
 
