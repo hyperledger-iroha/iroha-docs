@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -21,15 +21,25 @@ Iroha 3 သည် အကောင့်နှင့် ပိုင်ဆို�
 
 ## အမြန်စတင်ခြင်း {#quickstart}
 
-ယခုမှ စတင်သူဖြစ်လျှင် အောက်ပါစာမျက်နှာများအတိုင်း အစဉ်လိုက် လုပ်ဆောင်ပါ:
+သင်လိုချင်သောရလဒ်ကိုရွေးချယ်ပါ။ ဘရောင်ဇာတွင် သင်စတင်နိုင်ပြီး နောက်ပိုင်းတွင် ကိရိယာများကို ထည့်သွင်းနိုင်သည်။
+
+<StartPaths />
+
+### သင့်ကိုယ်ပိုင်ကွန်ရက်အတွက် ကိရိယာများကို ထည့်သွင်းပါ။ {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 ထည့်သွင်းခြင်း](/my/get-started/install-iroha.md)
 2. [Iroha 3 စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md)
 3. [CLI ဖြင့် Iroha 3 ကို အသုံးပြုခြင်း](/my/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md)
-5. [သီးသန့်ဒေတာနေရာအတွက် ဝန်ဆောင်ခ ကျခံပေးခြင်း](/my/get-started/private-dataspace-fee-sponsor.md)
 
 ထို့နောက် ပိုင်ဆိုင်မှုများ၊ NFT၊ ခွင့်ပြုချက်များ၊ ထရစ်ဂါများ၊ လက်မှတ်များစွာသုံးစနစ်၊ စာချုပ်များနှင့် ဝေါလက်များအတွက် တိုတောင်းပြီး ကိုယ်တိုင်စစ်ဆေးနိုင်သော လက်တွေ့နမူနာများကို [လက်တွေ့နမူနာများ စုစည်းမှု](/my/cookbook/) တွင် ကြည့်ပါ။
+
+- [အက်ပလီကေးရှင်းတစ်ခုတည်ဆောက်ပါ။](/my/guide/applications.md)
+- [ပြဿနာဖြေရှင်းခြင်း။](/my/help/overview.md)
+
+### ရွေးချယ်နိုင်သော ကွန်ရက်အင်္ဂါရပ်များ {#optional-network-features}
+
+- [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md)
+- [သီးသန့်ဒေတာနေရာအတွက် ဝန်ဆောင်ခ ကျခံပေးခြင်း](/my/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

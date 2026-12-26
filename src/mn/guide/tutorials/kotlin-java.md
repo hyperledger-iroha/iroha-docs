@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Kotlin, Android ба Java {#kotlin-android-and-java}
+
+[Шилжүүлгийг гүйцэтгэх](/mn/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK нь JVM болон Android аппликейшнд зориулсан анхдагч клиентийн хэрэгсэл юм. Энэ нь Iroha репозиторын `kotlin/` дор байрладаг бөгөөд зөөврийн код Android хамаарал авахгүйн тулд платформоор хуваагдсан.
 
@@ -192,6 +194,10 @@ println(status)
 
 ### Үйл явдлыг урсгалаар авах {#stream-events}
 
+::: warning
+Зогсоохын тулд `stream.close()`-ийг дуудна уу. Урсгал зөвхөн шууд горимтой бөгөөд өнгөрсөн үйл явдлыг дахин илгээдэггүй. Илгээхээсээ өмнө нээж, дахин холбогдсоны дараа гүйлгээний статусыг уншина уу.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Зогсоохын тулд `stream.close()`-ийг дуудна уу. Урсгал зөвхөн шууд горимтой бөгөөд өнгөрсөн үйл явдлыг дахин илгээдэггүй. Илгээхээсээ өмнө нээж, дахин холбогдсоны дараа гүйлгээний статусыг уншина уу.
 
 ### Алдаа боловсруулах {#handle-errors}
 

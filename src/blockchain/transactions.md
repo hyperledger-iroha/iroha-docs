@@ -125,25 +125,9 @@ This is still read-only. Submitting a transaction requires a signed Norito
 envelope for the Taira network, a fee payment, and a faucet-funded Taira
 account.
 
-For fee-paying examples on Taira, save the faucet helper from
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)
-as `taira_faucet_claim.py`, then fund the signer through the public faucet
-first:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-If the faucet puzzle or claim route returns `502`, wait and retry before
-debugging the transaction itself.
+1. [Create a Taira Client Config](/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Derive the Taira account ID without printing a secret](/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Claim testnet XOR](/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Then submit a small transaction. `--fee-payer authority` says that the signing
 account pays the fee. The CLI asks the node for a quote, signs the transaction,

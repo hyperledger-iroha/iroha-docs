@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ Installez d’abord les éléments suivants :
 - en option, Docker avec Compose v2 sous Linux pour le réseau local en conteneurs
 - en option, Python 3.11 ou version ultérieure et [ripgrep](https://github.com/BurntSushi/ripgrep) pour les vérifications des contributeurs
 
-Exécutez `make doctor` dans la copie de travail pour lister ce qui manque, avec la commande qui installe chaque élément.
-
 ## 2. Cloner l’espace de travail {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Exécutez `make doctor` dans la copie de travail pour lister ce qui manque, avec la commande qui installe chaque élément.
 
 ## 3. Compiler l’espace de travail {#_3-build-the-workspace}
 
 Compilez ensemble le démon, le client en ligne de commande et l’outil réseau, puis ajoutez-les à votre `PATH` :
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 Pour les paquets de contrats, compilez aussi les outils Kotodama :
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 Pour des binaires optimisés, ajoutez `--release` et utilisez plutôt `target/release` :
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

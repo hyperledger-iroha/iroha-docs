@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ La CLI de Iroha y los clientes de los SDK usan configuración TOML. El repositor
 <<< @/snippets/client.template.toml
 
 :::
+
+## Construir una configuración de cliente {#build-a-client-configuration}
+
+Elija una red y descargue una plantilla inicial. Reemplace los marcadores de posición en su propia máquina. Verifique los identificadores de cadena y red con el operador. Guarde la clave privada en un archivo separado.
+
+<ClientTemplate />
 
 ## Campos principales {#core-fields}
 

@@ -1,16 +1,22 @@
 ---
 translation_locale: fr
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Résoudre les problèmes de configuration {#troubleshooting-configuration-issues}
 
-Cette section donne des conseils de dépannage pour la configuration d’Iroha 3. Assurez-vous d’abord d’avoir [vérifié les clés](./overview.md#check-the-keys), car elles sont la source de problèmes la plus courante dans Iroha.
+Laissez d’abord le démon vérifier la configuration. Il signale le premier problème et ne démarre pas le nœud :
 
-Si le problème que vous rencontrez n’est pas décrit ici, contactez-nous sur [Telegram](https://t.me/hyperledgeriroha).
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Valide la configuration résolue et les éléments de genèse disponibles, puis se termine sans ouvrir de socket réseau. Le démon affiche `Ready` lorsque la configuration et la genèse sont valides, ou `Pending` lorsque la configuration est valide mais que le bloc de genèse n’est pas disponible localement. Comme lors d’un démarrage réel, une identité de transport SoraNet ou de streaming manquante est d’abord créée.
+
+[Vérifier les clés](./overview.md#check-the-keys)
 
 ## Genèse obsolète dans une configuration Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

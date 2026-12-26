@@ -1,16 +1,22 @@
 ---
 translation_locale: dz
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # རིམ་སྒྲིག་གི་དཀའ་ངལ་སེལ་ཐབས {#troubleshooting-configuration-issues}
 
-དབྱེ་ཚན་འདི་ནང་ Iroha 3 རིམ་སྒྲིག་གི་དཀའ་ངལ་སེལ་ཐབས་བཤད་དེ་ཡོད། Iroha ནང་དཀའ་ངལ་མང་ཤོས་རང་ལྡེ་མིག་ལས་འབྱུངམ་ལས་ དང་པ་རང་ [ལྡེ་མིག་ཚུ་ཞིབ་དཔྱད་འབད་ཡོདཔ](./overview.md#check-the-keys) ངེས་གཏན་བཟོ།
+ཧེ་མ་རང་རྒྱབ་ཁའི་ལས་རིམ་ལུ་རིམ་སྒྲིག་ཞིབ་དཔྱད་འབད་བཅུག། དེ་གིས་དཀའ་ངལ་དང་པ་དེ་སྙན་ཞུ་འབདཝ་ཨིནམ་དང་ མཐུད་མཚམས་འགོ་མི་བཙུགས།
 
-ཁྱོད་ལུ་འབྱུང་མི་དཀའ་ངལ་དེ་ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ལས་ང་བཅས་ལུ་འབྲེལ་བ་འཐབ།
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+གཏན་འཁེལ་བཟོ་མི་རིམ་སྒྲིག་དང་ ཐོབ་ཚུགས་པའི་འགོ་ཐོག་སྡེབ་ཚན་གྱི་རྒྱུ་ཆ་བདེན་དཔྱད་འབད་དེ་ ཡོངས་འབྲེལ་སོ་ཀེཊི་ཚུ་ལུ་ཁ་བྱང་མ་བསྡམས་པར་ཕྱིར་ཐོན། རིམ་སྒྲིག་དང་འགོ་ཐོག་སྡེབ་ཚན་གཉིས་ཆ་ར་ནུས་ལྡན་ཨིན་པ་ཅིན་ རྒྱབ་ཁའི་ལས་རིམ་གྱིས་ `Ready` སྟོནམ་ཨིན། རིམ་སྒྲིག་ནུས་ལྡན་ཨིན་རུང་ འགོ་ཐོག་སྡེབ་ཚན་ས་གནས་ལུ་མེད་པ་ཅིན་ `Pending` སྟོནམ་ཨིན། དངོས་སུ་འགོ་བཙུགསཔ་ད་བཟུམ་སྦེ་ SoraNet སྐྱེལ་འདྲེན་ཡང་ན་རྒྱུན་སྤེལ་གྱི་ངོ་རྟགས་མེད་པ་ཅིན་ ཧེ་མ་རང་དེ་བཟོཝ་ཨིན།
+
+[ལྡེ་མིག་ཚུ་ཞིབ་དཔྱད་འབད།](./overview.md#check-the-keys)
 
 ## Docker Compose གཞི་སྒྲིག་ནང་དུས་མཐུན་མེད་པའི་འགོ་ཐོག་སྡེབ་ཚན {#outdated-genesis-on-a-docker-compose-setup}
 

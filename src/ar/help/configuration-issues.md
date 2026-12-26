@@ -1,16 +1,22 @@
 ---
 translation_locale: ar
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # استكشاف مشكلات الإعدادات وإصلاحها {#troubleshooting-configuration-issues}
 
-يقدّم هذا القسم نصائح لاستكشاف مشكلات إعدادات Iroha 3 وإصلاحها. احرص أولًا على [التحقق من المفاتيح](./overview.md#check-the-keys)، فهي أكثر مصادر المشكلات شيوعًا في Iroha.
+دع برنامج العقدة يفحص الإعدادات أولًا. فهو يبلّغ عن أول مشكلة ولا يشغّل العقدة:
 
-إذا لم تكن المشكلة التي تواجهها موصوفة هنا، فتواصل معنا عبر [Telegram](https://t.me/hyperledgeriroha).
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+يتحقق من الإعدادات النهائية ومواد التكوين المتاحة، ثم ينهي العمل من دون فتح منافذ الشبكة. يطبع البرنامج `Ready` عندما تكون الإعدادات وكتلة التكوين صالحتين، أو `Pending` عندما تكون الإعدادات صالحة لكن كتلة التكوين غير متاحة محليًا. وكما في التشغيل الفعلي، تُنشأ أولًا هوية نقل SoraNet أو هوية البث إن كانت مفقودة.
+
+[التحقق من المفاتيح](./overview.md#check-the-keys)
 
 ## كتلة تكوين قديمة في إعداد Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

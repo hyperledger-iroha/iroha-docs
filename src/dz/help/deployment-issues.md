@@ -1,14 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # བཀྲམ་སྤེལ་གྱི་དཀའ་ངལ་སེལ་ཐབས {#troubleshooting-deployment-issues}
 
-དབྱེ་ཚན་འདི་ནང་ Iroha 3 བཀྲམ་སྤེལ་གྱི་དཀའ་ངལ་སེལ་ཐབས་བཤད་དེ་ཡོད། ཁྱོད་ལུ་འབྱུང་མི་དཀའ་ངལ་དེ་ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ལས་ང་བཅས་ལུ་འབྲེལ་བ་འཐབ།
+[ངེའི་ནོཌ་གིས་བློཀ་མི་བཟོ་བས།](./overview.md#no-blocks) · [བཀོལ་སྤྱོད་ལམ་དེབ](/dz/guide/best-practices/operations.md#runbooks)
 
 ## བཟོ་བཏོན་འབད་མི་གྲུབ་ཆས་ཚུ་ལས་འགོ་བཙུགས། {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+གཏན་འཁེལ་བཟོ་མི་རིམ་སྒྲིག་དང་ ཐོབ་ཚུགས་པའི་འགོ་ཐོག་སྡེབ་ཚན་གྱི་རྒྱུ་ཆ་བདེན་དཔྱད་འབད་དེ་ ཡོངས་འབྲེལ་སོ་ཀེཊི་ཚུ་ལུ་ཁ་བྱང་མ་བསྡམས་པར་ཕྱིར་ཐོན། རིམ་སྒྲིག་དང་འགོ་ཐོག་སྡེབ་ཚན་གཉིས་ཆ་ར་ནུས་ལྡན་ཨིན་པ་ཅིན་ རྒྱབ་ཁའི་ལས་རིམ་གྱིས་ `Ready` སྟོནམ་ཨིན། རིམ་སྒྲིག་ནུས་ལྡན་ཨིན་རུང་ འགོ་ཐོག་སྡེབ་ཚན་ས་གནས་ལུ་མེད་པ་ཅིན་ `Pending` སྟོནམ་ཨིན། དངོས་སུ་འགོ་བཙུགསཔ་ད་བཟུམ་སྦེ་ SoraNet སྐྱེལ་འདྲེན་ཡང་ན་རྒྱུན་སྤེལ་གྱི་ངོ་རྟགས་མེད་པ་ཅིན་ ཧེ་མ་རང་དེ་བཟོཝ་ཨིན།
+
 དེ་ལས་འོག་གི་གནད་དོན་ཚུ་ཞིབ་དཔྱད་འབད།
 
 - `iroha3d --config <path>` དེ་མཉམ་རོགས་རང་གི་ TOML ཡིག་སྣོད་ལུ་གཏད་དེ་ཡོདཔ།
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 རྒྱབ་ཁའི་ལས་རིམ་གྱིས་ TOML རིམ་པ་གཅིག་ལས་ལྷག་སྟེ་ལྷགཔ་ད་ རིམ་སྒྲིག་རྗེས་འཚོལ་ལག་ལེན་འཐབ:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## ཡོངས་འབྲེལ་གསརཔ་གིས་སྡེབ་ཚན་མི་བཟོ་བས། {#new-network-creates-no-blocks}
+
+`blocks` འདི་རྩིས་དེབ་ཀྱི་མཐོ་ཚད་ཨིནམ་དང་ `peers` ཀྱིས་མཐུད་ཡོད་མི་མཉམ་རོགས་ཚུ་དང་ `queue_size` གིས་བསྒུག་སྟེ་ཡོད་མི་ཚོང་འབྲེལ་ཚུ་བརྩིཝ་ཨིན། བདེན་དཔྱད་པ་ཚུ་གིས་སྡེབ་ཚན་སྟོངམ་མི་བཟོ་ནི་དེ་གིས་ ཡོངས་འབྲེལ་གུ་ལཱ་མེདཔ་ད་མཐོ་ཚད་མ་འགྱུར་བར་སྡོད་མི་འདི་སྤྱིར་བཏང་ཨིན།
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 མཉམ་རོགས་ཚུ་མཐུད་ཚུགས་རུང་སྡེབ་ཚན་གྱི་མཐོ་ཚད་ 1 གུ་རང་ལུས་པ་ཅིན་ དྲན་ཐོ་ཚུ་ནང་ `this validator key has no safety record for this chain` འཚོལ། ཡོངས་འབྲེལ་གསརཔ་ཅིག་འགོ་དང་པ་འགོ་བཙུགསཔ་ད་ བདེན་དཔྱད་པ་རེ་རེ་ `--sumeragi-assert-fresh-key` དང་གཅིག་ཁར་ཐེངས་གཅིག་འགོ་བཙུགས་དགོ།
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami གིས་བཟོ་མི་འགོ་བཙུགས་ནིའི་ཡིག་ཚུགས་དང་ Compose ཡིག་སྣོད་གཉིས་ཀྱིས་ཁྱོད་ཀྱི་ཚབ་ལུ་ཟུར་རྟགས་འདི་བྱིནམ་ཨིན།
 
 གནད་སྡུད་བྱང་ཡོད་པའི་བདེན་དཔྱད་པ་ཅིག་ལུ་ཟུར་རྟགས་འདི་རྩ་ལས་ལག་ལེན་མ་འཐབ། དེ་བཟུམ་གྱི་བདེན་དཔྱད་པ་ཅིག་གིས་ ལཱ་འབད་བའི་བསྒང་ཡོད་པའི་མཉམ་རོགས་ཚུ་གིས་དེའི་ལྡེ་མིག་ལོག་ཐོ་བཀོད་མ་འབད་ཚུན་ཚོད་ ག་ཅི་ལུ་ཡང་མིང་རྟགས་མི་བཀོད། `kagami localnet generate` ལས་ཐོབ་མི་ཆག་པ་ཅིག་ནང་ བདེན་དཔྱད་པ་དེ་ཐབས་ལམ་འདི་ཐོག་ལས་ཐེངས་གཅིག་འགོ་བཙུགས་ནི་ལུ་ `nodes/peerN/state/sumeragi-reanchor` ཟེར་མི་ཡིག་སྣོད་སྟོངམ་ཅིག་བཟོ།
+
+**བདེན་དཔྱད་འབད་ནི**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+ལས་སྦྱོར་གྱིས་ལན་བྱིནམ་ཨིན་ན་མེན་ན་ཐག་བཅད་ནི་ལུ་རྐྱངམ་ཅིག་ `/livez` ལག་ལེན་འཐབ། ཡོངས་འབྲེལ་འགྲུལ་རྒྱུན་ལེན་ནི་ལུ་ `/readyz` ལག་ལེན་འཐབ། དེ་གིས་ `Ready` ཡང་ན་རྒྱུ་མཚན་བཀོད་པའི་བརྗོད་ཚིག་གཅིག་དང་བཅས་པའི་ `503` གི་ལན་བྱིནམ་ཨིན།
+
+[བདེན་དཔྱད་པ་སླར་གསོ་འབད་ནི།](/dz/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker དང་ Compose {#docker-and-compose}
 

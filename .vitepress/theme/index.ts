@@ -2,6 +2,7 @@
 
 import ThemeDefault from 'vitepress/theme'
 import { type EnhanceAppContext } from 'vitepress'
+import StartPaths from './learn/StartPaths.vue'
 import LayoutCustom from './components/LayoutCustom.vue'
 import MermaidRenderWrap from './components/MermaidRenderWrap.vue'
 import ByteLayout from './graphics/ByteLayout.vue'
@@ -19,6 +20,27 @@ export default {
   extends: ThemeDefault,
   Layout: LayoutCustom,
   enhanceApp({ app }: EnhanceAppContext) {
+    app.component('StartPaths', StartPaths)
+    app.component(
+      'DiagnosticGuide',
+      defineAsyncComponent(() => import('./learn/DiagnosticGuide.vue')),
+    )
+    app.component(
+      'TairaExplorer',
+      defineAsyncComponent(() => import('./learn/TairaExplorer.vue')),
+    )
+    app.component(
+      'PaymentPractice',
+      defineAsyncComponent(() => import('./learn/PaymentPractice.vue')),
+    )
+    app.component(
+      'AddressInspector',
+      defineAsyncComponent(() => import('./learn/AddressInspector.vue')),
+    )
+    app.component(
+      'ClientTemplate',
+      defineAsyncComponent(() => import('./learn/ClientTemplate.vue')),
+    )
     app.component('MermaidRenderWrap', MermaidRenderWrap)
     app.component('ByteLayout', ByteLayout)
     app.component('CommitteeBloom', CommitteeBloom)

@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # JavaScript እና TypeScript {#javascript-and-typescript}
+
+[ዝውውሩን ያከናውኑ](/am/guide/tutorials/index.md#run-the-transfer)
 
 የአሁኑ JavaScript SDK በIroha ምንጭ ኮድ ዛፍ ውስጥ ያለው `@iroha/iroha-js` ጥቅል ነው። በNode.js ውስጥ ተጠቅመውበት የመዝገቡን ሁኔታ ያንብቡ፣ ግብይቶችን ይገንቡና ይፈርሙ፣ የመጨረሻ ውሳኔ እስኪያገኙ ይጠብቁ፣ ክስተቶችን በዥረት ይቀበሉ፣ የKotodama ውሎችንም በኮምፓይለር ያቀናብሩ። በአሳሽ ውስጥ የሚሠሩ መተግበሪያዎች ከTorii ለማንበብና የኪስ ቦርሳ ለማገናኘት ከሞጁሎቹ ውስጥ ጥቂቶቹን ይጠቀማሉ።
 
@@ -15,8 +17,10 @@ translation_engine: bing-translator-llm+gpt-6.3-astra
 ጥቅሉ በአሁኑ ጊዜ በሕዝባዊው npm መዝገብ አይገኝም። ያነጣጠሩት ኖድ ከተገነባበት ተመሳሳይ ቋሚ የ Iroha ምንጭ ክለሳ ይገንቡት፦
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### ክስተቶችን በዥረት መቀበል {#stream-events}
 
+::: warning
+ዥረቱ ክስተቶችን የሚያስተላልፈው ሲከሰቱ ብቻ ነው። ያለፉ ክስተቶችን እንደገና አይልክም። ግብይቱን ከማስገባትዎ በፊት ዥረቱን ይክፈቱ። ግንኙነት ከተቋረጠ ዳግም ሲገናኙ የግብይቱን ሁኔታ ያንብቡ።
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-ዥረቱ ክስተቶችን የሚያስተላልፈው ሲከሰቱ ብቻ ነው። ያለፉ ክስተቶችን እንደገና አይልክም። ግብይቱን ከማስገባትዎ በፊት ዥረቱን ይክፈቱ። ግንኙነት ከተቋረጠ ዳግም ሲገናኙ የግብይቱን ሁኔታ ያንብቡ።
 
 ### ስህተቶችን ማስተናገድ {#handle-errors}
 

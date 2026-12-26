@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Umumiy qilib aytganda, Iroha 3 quyidagilarni birlashtiradi:
 
 ## Tezkor boshlash {#quickstart}
 
-Agar noldan boshlayotgan bo‘lsangiz, quyidagi sahifalarni tartib bilan o‘qing:
+O'zingiz xohlagan natijani tanlang. Siz brauzerda boshlashingiz va asboblarni keyinroq o'rnatishingiz mumkin.
+
+<StartPaths />
+
+### O'z tarmog'ingiz uchun asboblarni o'rnating {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md)
 2. [Iroha 3 ni ishga tushirish](/uz/get-started/launch-iroha.md)
 3. [Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)
-5. [Maxfiy ma’lumotlar makoni komissiyalariga homiylik qilish](/uz/get-started/private-dataspace-fee-sponsor.md)
 
 So‘ngra qisqa va tekshirsa bo‘ladigan misollar uchun [amaliy misollar to‘plamidan](/uz/cookbook/) foydalaning: aktivlar, NFT, ruxsatlar, triggerlar, ko‘p imzoli hisoblar, shartnomalar va hamyonlar.
+
+- [Ilova yarating](/uz/guide/applications.md)
+- [Muammolarni bartaraf etish](/uz/help/overview.md)
+
+### Ixtiyoriy tarmoq xususiyatlari {#optional-network-features}
+
+- [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)
+- [Maxfiy ma’lumotlar makoni komissiyalariga homiylik qilish](/uz/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

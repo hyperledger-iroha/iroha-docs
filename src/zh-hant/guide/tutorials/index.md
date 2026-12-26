@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -48,16 +48,76 @@ translation_engine: claude-opus-5-6
 2. 讀取節點狀態與某個帳戶的餘額。
 3. 移轉一單位的資產。
 4. 等待直到交易成為 `Applied`。
-5. 監看該交易的事件。
+5. 確認新收款人的餘額為 `1 XOR`。
 
 交易會指明其所屬的網路，因此除了端點之外，用戶端還需要三個值：網路 ID、私鑰，以及該金鑰所控制的帳戶。網路 ID 是該網路創世區塊的雜湊，而不是用戶端設定中的 `chain` UUID。
 
+### 執行轉帳 {#run-the-transfer}
+
+啟動[產生的網路](/zh-hant/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)並建置所選的 SDK。若使用 CLI，可略過建置 SDK 的步驟。將壓縮檔儲存到 Iroha 儲存庫的根目錄。
+
+[下載含原始碼的專案](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+使用 Python 3.11 或更新版本執行單一分頁中的命令。每次執行都會向一位新收款人轉帳 `1 XOR`。
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+檢查最後兩行。如要另外驗證餘額，請將 `<RECIPIENT>` 換成輸出中的地址。
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### 準備本機網路 {#prepare-a-local-network}
+
+只有在單獨執行程式碼片段時，才需要以下設定。
 
 [產生並啟動本機網路](/zh-hant/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)，然後建立接收者金鑰，並匯出範例所讀取的值。產生的用戶端具有 Ed25519 金鑰與已注資的 XOR 餘額：
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -70,7 +130,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

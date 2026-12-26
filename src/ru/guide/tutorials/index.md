@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,16 +48,76 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 2. Прочитать статус узла и балансы аккаунта.
 3. Перевести одну единицу актива.
 4. Дождаться, пока транзакция получит статус `Applied`.
-5. Следить за событиями транзакции.
+5. Убедитесь, что на счёте нового получателя есть `1 XOR`.
 
 В транзакции указано, для какой сети она предназначена, поэтому кроме конечной точки клиенту нужны три значения: ID сети, закрытый ключ и аккаунт, которым управляет этот ключ. ID сети — это хеш её генезис-блока. Это не UUID из поля `chain` в конфигурации клиента.
 
+### Выполнить перевод {#run-the-transfer}
+
+Запустите [созданную сеть](/ru/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) и соберите SDK. Для CLI сборка SDK не нужна. Сохраните архив в корне репозитория Iroha.
+
+[Скачать проекты с исходным кодом](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Выполните команды из одной вкладки с помощью Python 3.11 или новее. Каждый запуск отправляет `1 XOR` новому получателю.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Проверьте последние две строки. Чтобы отдельно проверить баланс, замените `<RECIPIENT>` адресом из вывода.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Подготовка локальной сети {#prepare-a-local-network}
+
+Следующая настройка нужна только для запуска отдельных фрагментов кода.
 
 [Сгенерируйте и запустите локальную сеть](/ru/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), затем создайте ключ получателя и экспортируйте значения, которые читают примеры. У сгенерированного клиента есть ключ Ed25519 и пополненный баланс XOR:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -70,7 +130,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

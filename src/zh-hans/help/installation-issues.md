@@ -1,14 +1,12 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # 排查安装问题 {#troubleshooting-installation-issues}
-
-本部分提供 Iroha 3 安装的故障排除提示。如果此处没有描述你遇到的问题，通过 [Telegram](https://t.me/hyperledgeriroha) 联系我们。
 
 ## 快速检查 {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-如果 `cargo metadata` 失败，在运行 `pnpm refresh:iroha --source /path/to/iroha` 之前先修复本地工具链，因为刷新过程可能会调用 Kagami 来生成当前的数据模型 schema。
+确认 `cargo metadata` 以 JSON 格式返回工作区信息。
 
 ## 排查 Rust 工具链问题 {#troubleshooting-rust-toolchain}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # サンプルとレシピ {#samples-and-recipes}
+
+[送金を実行する](/ja/guide/tutorials/index.md#run-the-transfer)
 
 Iroha のソースリポジトリには、ノードと同じリビジョンに追随する SDK のレシピとテストスイートがあります。
 

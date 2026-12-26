@@ -1,16 +1,22 @@
 ---
 translation_locale: ka
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # კონფიგურაციის პრობლემების აღმოფხვრა {#troubleshooting-configuration-issues}
 
-ეს სექცია გთავაზობთ რჩევებს Iroha 3-ის კონფიგურაციის პრობლემების აღმოსაფხვრელად. ჯერ აუცილებლად [შეამოწმეთ გასაღებები](./overview.md#check-the-keys), რადგან Iroha-ში პრობლემების ყველაზე ხშირი მიზეზი ისინია.
+ჯერ დემონს კონფიგურაცია შეამოწმებინეთ. ის პირველივე პრობლემას გაცნობებთ და კვანძს არ უშვებს:
 
-თუ თქვენი პრობლემა აქ აღწერილი არ არის, დაგვიკავშირდით [Telegram](https://t.me/hyperledgeriroha)-ით.
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+ამოწმებს საბოლოო კონფიგურაციასა და გენეზისის ხელმისაწვდომ მასალას, შემდეგ კი ქსელის სოკეტების გახსნის გარეშე სრულდება. დემონი ბეჭდავს `Ready`-ს, როცა კონფიგურაცია და გენეზისი სწორია, ან `Pending`-ს, როცა კონფიგურაცია სწორია, მაგრამ გენეზისის ბლოკი ლოკალურად ხელმისაწვდომი არ არის. როგორც ნამდვილი გაშვებისას, SoraNet-ის ტრანსპორტის ან ნაკადური გადაცემის იდენტობა, თუ ის აკლია, ჯერ იქმნება.
+
+[გასაღებების შემოწმება](./overview.md#check-the-keys)
 
 ## მოძველებული გენეზისი Docker Compose გარემოში {#outdated-genesis-on-a-docker-compose-setup}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[Шилжүүлгийг гүйцэтгэх](/mn/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK нь `iroha` крейт юм. Энэ нь зангилаатай ижил өгөгдлийн төрлүүдийг ашигладаг. Rust аппликейшнээс бүртгэлийн төлөвийг унших, гүйлгээ бүтээж гарын үсэг зурах, эцэслэлтийг хүлээх, үйл явдлыг урсгалаар авахад ашиглана уу.
 
@@ -23,10 +25,11 @@ Rust SDK нь `iroha` крейт юм. Энэ нь зангилаатай ижи
 Нэгдсэн төслийг (workspace) хувилж, сүлжээнийхээ ажиллуулж буй коммитыг сонгоод, CLI-г бүтээнэ үү. Репозитор Rust хэрэгслийн багцаа `rust-toolchain.toml`-д бэхэлсэн:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Дараа нь [дотоод сүлжээ бэлтгэж](/mn/guide/tutorials/index.md#prepare-a-local-network), үүсгэсэн клиентийн тохиргоогоор домэйнуудыг нь жагсаана уу:
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Үйл явдлыг урсгалаар авах {#stream-events}
 
+::: warning
+Илгээхээсээ өмнө урсгалыг нээнэ үү. Урсгал зөвхөн шууд горимтой: дахин холбогддоггүй, өнгөрсөн үйл явдлыг дахин илгээдэггүй. Тасалдсаны дараа гүйлгээний статусыг уншина уу.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Илгээхээсээ өмнө урсгалыг нээнэ үү. Урсгал зөвхөн шууд горимтой: дахин холбогддоггүй, өнгөрсөн үйл явдлыг дахин илгээдэггүй. Тасалдсаны дараа гүйлгээний статусыг уншина уу.
 
 `account.blocks().subscribe(height)` бүтэн блокуудыг урсгалаар өгнө. Дансанд `CanReadAllLedgerData` зөвшөөрөл шаардлагатай.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -9,6 +9,8 @@ translation_engine: gpt-6.3-astra
 # ལམ་སྟོན {#guide}
 
 Iroha གུ་བཟོ་སྐྲུན་འབདཝ་ད་དང་ དེ་བཀོལ་སྤྱོད་འབདཝ་ད་ཡང་ན་དེ་དང་གཅིག་ཁར་མཉམ་སྦྲེལ་འབདཝ་ད་དབྱེ་ཚན་འདི་ལག་ལེན་འཐབ། ཞབས་ཏོག་ལེན་མི་དང་པ་བཟོ་ནི་ལུ་ SDK སྦྱོང་ཚན་ཚུ་ལས་འགོ་བཙུགས། དེ་ལས་མཉམ་སྤྱོད་ཡོངས་འབྲེལ་གུ་བཀྲམ་སྤེལ་མ་འབད་བའི་ཧེ་མ་ལག་ལེན་ལེགས་ཤོམ་ཚུ་དང་བཀོལ་སྤྱོད་པའི་གཞི་བསྟུན་ཚུ་ལུ་བལྟ།
+
+[གློག་རིམ་བཟོ་བསྐྲུན་འབད།](/dz/guide/applications.md)
 
 ## དབྱེ་ཚན་ཚུ {#sections}
 

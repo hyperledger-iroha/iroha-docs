@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 არის ბლოკჩეინ-პლატფორმა ან
 
 ## სწრაფი დაწყება {#quickstart}
 
-თუ ნულიდან იწყებთ, ეს გვერდები თანმიმდევრობით გაიარეთ:
+აირჩიეთ სასურველი შედეგი. შეგიძლიათ დაიწყოთ ბრაუზერიდან და დააინსტალიროთ ინსტრუმენტები მოგვიანებით.
+
+<StartPaths />
+
+### დააინსტალირეთ ინსტრუმენტები თქვენი საკუთარი ქსელისთვის {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3-ის ინსტალაცია](/ka/get-started/install-iroha.md)
 2. [Iroha 3-ის გაშვება](/ka/get-started/launch-iroha.md)
 3. [Iroha 3-ის მართვა CLI-ით](/ka/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus-ის მონაცემთა სივრცეებთან დაკავშირება](/ka/get-started/sora-nexus-dataspaces.md)
-5. [კერძო მონაცემთა სივრცის საკომისიოების სპონსორობა](/ka/get-started/private-dataspace-fee-sponsor.md)
 
 შემდეგ გამოიყენეთ [მაგალითების კრებული](/ka/cookbook/), სადაც მოკლე, შემოწმებადი მაგალითებია: აქტივები, NFT, უფლებები, ტრიგერები, მრავალხელმოწერიანი ანგარიშები, კონტრაქტები და საფულეები.
+
+- [შექმენით აპლიკაცია](/ka/guide/applications.md)
+- [პრობლემების მოგვარება](/ka/help/overview.md)
+
+### არჩევითი ქსელის ფუნქციები {#optional-network-features}
+
+- [SORA Nexus-ის მონაცემთა სივრცეებთან დაკავშირება](/ka/get-started/sora-nexus-dataspaces.md)
+- [კერძო მონაცემთა სივრცის საკომისიოების სპონსორობა](/ka/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

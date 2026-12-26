@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: claude-opus-5-6
 # Qo‘llanma {#guide}
 
 Bu bo‘limdan Iroha asosida ishlab chiqayotganda, uni ekspluatatsiya qilayotganda yoki tizimlar bilan birlashtirayotganda foydalaning. Birinchi mijoz uchun SDK o‘quv qo‘llanmalaridan boshlang, umumiy tarmoqda joylashtirishdan oldin esa eng yaxshi amaliyotlar va operatorlar uchun ma’lumotnomalarga o‘ting.
+
+[Ilova yarating](/uz/guide/applications.md)
 
 ## Bo‘limlar {#sections}
 

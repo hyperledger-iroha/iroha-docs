@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # JavaScript اور TypeScript {#javascript-and-typescript}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 موجودہ JavaScript SDK، Iroha سورس ٹری کا `@iroha/iroha-js` پیکج ہے۔ Node.js سے لیجر کی حالت پڑھنے، ٹرانزیکشنز بنانے اور ان پر دستخط کرنے، حتمیت کا انتظار کرنے، ایونٹس اسٹریم کرنے اور Kotodama کنٹریکٹس کمپائل کرنے کے لیے اسے استعمال کریں۔ براؤزر ایپلیکیشنز Torii سے پڑھنے اور والیٹ جوڑنے کے لیے اس کے ماڈیولز کا ایک چھوٹا مجموعہ استعمال کرتی ہیں۔
 
@@ -15,8 +17,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 یہ پیکج فی الحال عوامی npm رجسٹری پر دستیاب نہیں۔ اسے Iroha کے اسی پن شدہ سورس ریویژن سے بلڈ کریں جو آپ کے ہدف نوڈ کا ہے:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+اسٹریم صرف لائیو ہوتی ہے اور گزشتہ ایونٹس دوبارہ نہیں بھیجتی۔ اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-اسٹریم صرف لائیو ہوتی ہے اور گزشتہ ایونٹس دوبارہ نہیں بھیجتی۔ اسے جمع کرانے سے پہلے کھولیں، اور دوبارہ جڑنے کے بعد ٹرانزیکشن کا اسٹیٹس پڑھیں۔
 
 ### خرابیوں سے نمٹیں {#handle-errors}
 

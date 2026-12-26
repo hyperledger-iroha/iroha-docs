@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -21,15 +21,25 @@ Iroha 3 መለያዎችንና ንብረቶችን ለመመዝገብ፣ በግል
 
 ## ፈጣን መነሻ {#quickstart}
 
-ለመጀመሪያ ጊዜ እየሠሩ ከሆነ እነዚህን ገጾች በቅደም ተከተል ይከተሉ፦
+የሚፈልጉትን ውጤት ይምረጡ. በአሳሹ ውስጥ መጀመር እና መሳሪያዎቹን በኋላ መጫን ይችላሉ.
+
+<StartPaths />
+
+### መሳሪያዎቹን ለራስዎ አውታረ መረብ ይጫኑ {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 መጫን](/am/get-started/install-iroha.md)
 2. [Iroha 3 ማስጀመር](/am/get-started/launch-iroha.md)
 3. [Iroha 3 በCLI ማስኬድ](/am/get-started/operate-iroha-via-cli.md)
-4. [ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md)
-5. [ለግል የውሂብ ቦታ የአገልግሎት ክፍያዎችን መሸፈን](/am/get-started/private-dataspace-fee-sponsor.md)
 
 ከዚያም ስለ ንብረቶች፣ NFT፣ ፈቃዶች፣ ቀስቅሴዎች፣ ባለብዙ ፊርማ መለያዎች፣ ውሎችና የኪስ ቦርሳዎች የተዘጋጁ አጫጭርና ውጤታቸውን ማረጋገጥ የሚችሉባቸውን ምሳሌዎች በ[ኮድ ምሳሌዎች መመሪያው](/am/cookbook/) ይመልከቱ።
+
+- [መተግበሪያ ይገንቡ](/am/guide/applications.md)
+- [መላ መፈለግ](/am/help/overview.md)
+
+### አማራጭ የአውታረ መረብ ባህሪያት {#optional-network-features}
+
+- [ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md)
+- [ለግል የውሂብ ቦታ የአገልግሎት ክፍያዎችን መሸፈን](/am/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

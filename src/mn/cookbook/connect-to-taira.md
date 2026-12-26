@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Taira-д холбогдох {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira-д хүрч байгааг батлаад, дотоод клиентийн
 
 ## Урьдчилсан шаардлага {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ба түүнээс хойш, мөн [Iroha 3 суулгах](/mn/get-started/install-iroha.md) хуудаснаас авсан `iroha`, `kagami` программууд.
+- `curl`, `jq`, мөн [Iroha 3 суулгах](/mn/get-started/install-iroha.md) хуудаснаас авсан `iroha`, `kagami` программууд.
 - Taira гинж, сүлжээний ID, төгсгөлийн цэг, дансны профайл, зориулалтын туршилтын сүлжээний түлхүүрээр үүсгэсэн `taira.client.toml`. [Taira клиентийн тохиргоо үүсгэх](/mn/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) хэсгийг дагаж, файл болон түлхүүрийг эх кодын хяналтаас гадуур байлгана уу.
 
 ## Алхмууд {#steps}

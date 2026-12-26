@@ -1,12 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # Kotlin དང་ Android དེ་ལས་ Java {#kotlin-android-and-java}
+
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK འདི་ JVM དང་ Android གློག་རིམ་ཚུ་གི་དོན་ལུ་སྔོན་སྒྲིག་ཞབས་ཏོག་ལེན་མིའི་མ་ལག་ཚོགས་ཨིན། འདི་ Iroha ཀོཌི་མཛོད་ཀྱི་ `kotlin/` འོག་ལུ་ཡོདཔ་དང་ གཞི་སྟེགས་སོ་སོར་སྤྱོད་བཏུབ་པའི་ཀོཌི་འདི་ Android གི་ཆ་ཤས་ཚུ་ལུ་བརྟེན་མ་དགོཔ་སྦེ་ གཞི་སྟེགས་ལྟར་དབྱེ་བཞག་ཡོད།
 
@@ -192,6 +194,10 @@ Torii གིས་ཚོང་འབྲེལ་ངོས་ལེན་འབ�
 
 ### འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
 
+::: warning
+བཀག་ནི་ལུ་ `stream.close()` འབོད། རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-བཀག་ནི་ལུ་ `stream.close()` འབོད། རྒྱུན་སྤེལ་འདི་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
 
 ### འཛོལ་བ་སེལ་ནི {#handle-errors}
 

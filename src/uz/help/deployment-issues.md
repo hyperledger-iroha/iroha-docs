@@ -1,14 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Joylashtirish muammolarini bartaraf etish {#troubleshooting-deployment-issues}
 
-Bu bo‘limda Iroha 3 joylashtirishlaridagi muammolarni bartaraf etish bo‘yicha maslahatlar berilgan. Siz duch kelgan muammo bu yerda tavsiflanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
+[Tugunim blok yaratmayapti](./overview.md#no-blocks) · [Amaliy yo‘riqnomalar](/uz/guide/best-practices/operations.md#runbooks)
 
 ## Yaratilgan artefaktlardan boshlash {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ Avval fon xizmatiga konfiguratsiyani tekshirtiring. U birinchi muammo haqida xab
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Aniqlangan konfiguratsiya va mavjud genezis materialini tekshiradi, so‘ngra tarmoq soketlarini ochmasdan ishni tugatadi. Konfiguratsiya va genezis yaroqli bo‘lsa, fon xizmati `Ready` yozuvini chiqaradi; konfiguratsiya yaroqli bo‘lib, genezis bloki mahalliy ravishda mavjud bo‘lmasa, `Pending` yozuvini chiqaradi. Haqiqiy ishga tushirishdagi kabi, yetishmayotgan SoraNet transport yoki oqim identifikatsiyasi avval yaratiladi.
+
 Keyin quyidagilarni tekshiring:
 
 - `iroha3d --config <path>` tugunning o‘z TOML fayliga ishora qiladi.
@@ -42,10 +44,21 @@ Keyin quyidagilarni tekshiring:
 Fon xizmati bir nechta TOML qatlamini o‘qiganda konfiguratsiya trassirovkasidan foydalaning:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Yangi tarmoq bloklar yaratmayapti {#new-network-creates-no-blocks}
+
+`blocks` — reyestr balandligi, `peers` ulangan tugunlar sonini, `queue_size` esa kutayotgan tranzaksiyalar sonini ko‘rsatadi. Validatorlar bo‘sh blok yaratmaydi, shuning uchun bo‘sh turgan tarmoqda balandlikning o‘zgarmasligi normal holat.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Tugunlar ulansa-yu, blok balandligi 1 da qolsa, jurnallardan `this validator key has no safety record for this chain` yozuvini qidiring. Yangi tarmoq birinchi marta ishga tushirilganda har bir validator bir marta `--sumeragi-assert-fresh-key` bilan ishga tushirilishi shart:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami yaratadigan ishga tushirish skripti va Compose fayli bu bayroqni siz uchun beradi.
 
 Ma’lumotlarini yo‘qotgan validator uchun bu bayroqdan hech qachon foydalanmang. Bunday validator ishlab turgan tugunlar uning kalitini qayta qayd etmaguncha hech narsani imzolamaydi. `kagami localnet generate` yaratgan to‘plamda validatorni bir marta shu tarzda ishga tushirish uchun bo‘sh `nodes/peerN/state/sumeragi-reanchor` faylini yarating.
+
+**Tekshirish**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` dan faqat jarayon javob berayotganini aniqlash uchun foydalaning. Trafikni qabul qilish uchun `/readyz` dan foydalaning. U `Ready` yoki sababni bir gapda aytadigan `503` javobini beradi.
+
+[Validatorni tiklash](/uz/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker va Compose {#docker-and-compose}
 

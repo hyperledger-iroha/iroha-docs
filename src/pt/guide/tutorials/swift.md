@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Swift e iOS {#swift-and-ios}
+
+[Executar a transferência](/pt/guide/tutorials/index.md#run-the-transfer)
 
 O SDK para Swift fornecido pelo workspace upstream é o pacote Swift `IrohaSwift`, em `IrohaSwift/`. O manifesto do pacote define três produtos de biblioteca — `IrohaSwift`, `IrohaSwiftMobileTransports` e `IrohaSwiftTransferUI` — e tem como alvo iOS 15+ e macOS 12+ com o Swift tools 5.9.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Receber eventos em tempo real {#stream-events}
 
+::: warning
+`streamEvents(filter:)` recebe um filtro sobre os campos de `ToriiEventFields`. Os streams são apenas em tempo real e não reproduzem eventos passados. Abra um antes de enviar e leia o status da transação após uma reconexão.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` recebe um filtro sobre os campos de `ToriiEventFields`. Os streams são apenas em tempo real e não reproduzem eventos passados. Abra um antes de enviar e leia o status da transação após uma reconexão.
 
 ## Tratar erros {#handle-errors}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # C# နှင့် .NET {#c-and-net}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK က .NET အက်ပ်များကို Torii နှင့် ချိတ်ဆက်ပေးသည်။ လယ်ဂျာအခြေအနေ ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်နှင့် ဖြစ်ရပ်များ ဆက်တိုက်ရယူရန် ၎င်းကို သုံးပါ။ မူရင်းကုဒ်သည် Iroha ကုဒ်သိုလှောင်ရာ၏ `csharp/` ဖိုင်တွဲတွင် ရှိသည်။
 
@@ -17,8 +19,10 @@ C# SDK က .NET အက်ပ်များကို Torii နှင့် ခ�
 .NET 10 SDK လိုအပ်သည်။ `csharp/global.json` တွင် ကုဒ်သိုလှောင်ရာရှိ ကုဒ်ကို တည်ဆောက်ရာ၌ သုံးသည့် ဗားရှင်းကို ပုံသေသတ်မှတ်ထားသည်။ မိမိနုဒ်နှင့် ကုဒ်မူကွဲတူသည့် မူရင်းကုဒ်သိုလှောင်ရာကို ပုံတူကူးပြီး SDK ကို တည်ဆောက်ပါ။
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရသည်။ မဖွင့်မီက ဖြစ်ခဲ့သည့် ဖြစ်ရပ်များကို ပြန်မပို့သဖြင့် မတင်သွင်းမီ ဖွင့်ထားပြီး ပြန်ချိတ်ဆက်ပြီးနောက် အခြေအနေ သို့မဟုတ် ထရန်ဇက်ရှင်မှတ်တမ်းကို ဖတ်ပါ။ ဖြစ်ရပ်တစ်ခုက နုဒ်တစ်ခု တွေ့ခဲ့သည့်အရာကို ပြောပြသည်။ ငွေပေးချေမှု အောင်မြင်ခြင်း ရှိမရှိ ဆုံးဖြတ်ရန် `SubmitAndWaitAsync` ကို သုံးပါ။
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရသည်။ မဖွင့်မီက ဖြစ်ခဲ့သည့် ဖြစ်ရပ်များကို ပြန်မပို့သဖြင့် မတင်သွင်းမီ ဖွင့်ထားပြီး ပြန်ချိတ်ဆက်ပြီးနောက် အခြေအနေ သို့မဟုတ် ထရန်ဇက်ရှင်မှတ်တမ်းကို ဖတ်ပါ။ ဖြစ်ရပ်တစ်ခုက နုဒ်တစ်ခု တွေ့ခဲ့သည့်အရာကို ပြောပြသည်။ ငွေပေးချေမှု အောင်မြင်ခြင်း ရှိမရှိ ဆုံးဖြတ်ရန် `SubmitAndWaitAsync` ကို သုံးပါ။
 
 `StreamEventsAsync` က ဖြစ်ရပ်အမျိုးအစားအားလုံးကို ပြန်ပေးပြီး `StreamProofEventsAsync` က သက်သေ စစ်ဆေးအတည်ပြုမှု ဖြစ်ရပ်များကို ပြန်ပေးသည်။
 

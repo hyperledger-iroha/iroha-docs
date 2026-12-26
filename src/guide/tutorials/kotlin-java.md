@@ -1,5 +1,7 @@
 # Kotlin, Android, and Java
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The Kotlin SDK is the default client stack for JVM and Android applications.
 It lives under `kotlin/` in the Iroha repository and is split by platform so
 portable code does not acquire Android dependencies.
@@ -212,6 +214,12 @@ such as `TransferWirePayloadEncoder`, for the instruction you want to send.
 
 ### Stream Events
 
+::: warning
+Call `stream.close()` to stop. The stream is live only and does not replay past
+events. Open it before you submit, and read the transaction status after a
+reconnect.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -228,10 +236,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Call `stream.close()` to stop. The stream is live only and does not replay past
-events. Open it before you submit, and read the transaction status after a
-reconnect.
 
 ### Handle Errors
 

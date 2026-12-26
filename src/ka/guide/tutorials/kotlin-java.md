@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin, Android და Java {#kotlin-android-and-java}
+
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK არის ნაგულისხმევი კლიენტი JVM და Android აპლიკაციებისთვის. ის Iroha-ს რეპოზიტორიის `kotlin/` დირექტორიაშია და პლატფორმების მიხედვით არის დაყოფილი, რათა პორტაბელური კოდი Android-ზე დამოკიდებული არ გახდეს.
 
@@ -192,6 +194,10 @@ println(status)
 
 ### მოვლენების ნაკადის მიღება {#stream-events}
 
+::: warning
+შესაჩერებლად გამოიძახეთ `stream.close()`. ნაკადი მხოლოდ რეალურ დროში მუშაობს და წარსულ მოვლენებს არ იმეორებს. გახსენით ის გაგზავნამდე და ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-შესაჩერებლად გამოიძახეთ `stream.close()`. ნაკადი მხოლოდ რეალურ დროში მუშაობს და წარსულ მოვლენებს არ იმეორებს. გახსენით ის გაგზავნამდე და ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
 
 ### შეცდომების დამუშავება {#handle-errors}
 

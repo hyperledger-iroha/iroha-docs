@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 は、大きく分けて次の要素を組み合わせています：
 
 ## クイックスタート {#quickstart}
 
-初めて使用する場合は、次のページを順番に進めてください：
+必要な結果を選択してください。ブラウザで開始して、後でツールをインストールできます。
+
+<StartPaths />
+
+### 独自のネットワーク用のツールをインストールする {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 のインストール](/ja/get-started/install-iroha.md)
 2. [Iroha 3 の起動](/ja/get-started/launch-iroha.md)
 3. [CLI で Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)
-5. [プライベートデータスペースの手数料を負担する](/ja/get-started/private-dataspace-fee-sponsor.md)
 
 続いて[クックブック](/ja/cookbook/)で、資産、NFT、権限、トリガー、マルチシグ、コントラクト、ウォレットに関する、短く検証可能なレシピを参照してください。
+
+- [アプリケーションを構築する](/ja/guide/applications.md)
+- [トラブルシューティング](/ja/help/overview.md)
+
+### オプションのネットワーク機能 {#optional-network-features}
+
+- [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)
+- [プライベートデータスペースの手数料を負担する](/ja/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

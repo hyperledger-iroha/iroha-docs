@@ -1,14 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # استكشاف مشكلات النشر وإصلاحها {#troubleshooting-deployment-issues}
 
-يقدّم هذا القسم نصائح لاستكشاف مشكلات نشر Iroha 3 وإصلاحها. إذا لم تكن المشكلة التي تواجهها موصوفة هنا، فتواصل معنا عبر [Telegram](https://t.me/hyperledgeriroha).
+[عقدتي لا تنتج كتلًا](./overview.md#no-blocks) · [أدلة إجراءات التشغيل](/ar/guide/best-practices/operations.md#runbooks)
 
 ## البدء بالنواتج المولّدة {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+يتحقق من الإعدادات النهائية ومواد التكوين المتاحة، ثم ينهي العمل من دون فتح منافذ الشبكة. يطبع البرنامج `Ready` عندما تكون الإعدادات وكتلة التكوين صالحتين، أو `Pending` عندما تكون الإعدادات صالحة لكن كتلة التكوين غير متاحة محليًا. وكما في التشغيل الفعلي، تُنشأ أولًا هوية نقل SoraNet أو هوية البث إن كانت مفقودة.
+
 ثم افحص هذه العناصر:
 
 - أن `iroha3d --config <path>` يشير إلى ملف TOML الخاص بالنظير نفسه.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 استخدم تتبّع الإعدادات عندما يقرأ برنامج العقدة أكثر من طبقة TOML واحدة:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## الشبكة الجديدة لا تنشئ كتلًا {#new-network-creates-no-blocks}
+
+`blocks` هو ارتفاع دفتر الأستاذ، و`peers` عدد النظراء المتصلين، و`queue_size` عدد المعاملات المنتظرة. ولا ينشئ المدققون كتلًا فارغة، لذا فإن بقاء الارتفاع ثابتًا في شبكة خاملة أمر طبيعي.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 إذا اتصل النظراء لكن ارتفاع الكتلة بقي عند 1، فابحث عن `this validator key has no safety record for this chain` في سجلات التشغيل. عند أول إقلاع لشبكة جديدة، يجب تشغيل كل مدقق مرة واحدة مع `--sumeragi-assert-fresh-key`:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 يمرّر نص بدء التشغيل وملف Compose اللذان يولّدهما Kagami هذا الخيار نيابةً عنك.
 
 لا تستخدم هذا الخيار أبدًا لمدقق فقد بياناته. فمثل هذا المدقق لا يوقّع شيئًا حتى يسجّل النظراء العاملون مفتاحه مرة أخرى. وفي حزمة من `kagami localnet generate`، أنشئ الملف الفارغ `nodes/peerN/state/sumeragi-reanchor` لتشغيل المدقق مرة واحدة بهذه الطريقة.
+
+**التحقق**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+لا تستخدم `/livez` إلا لتحديد هل تجيب العملية. واستخدم `/readyz` لقبول حركة الطلبات. وهو يجيب بـ `Ready`، أو بـ `503` مع جملة واحدة تذكر السبب.
+
+[استعادة مدقّق](/ar/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker وCompose {#docker-and-compose}
 

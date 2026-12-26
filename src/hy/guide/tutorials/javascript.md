@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # JavaScript և TypeScript {#javascript-and-typescript}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 JavaScript-ի ներկայիս SDK-ն Iroha-ի սկզբնական կոդի ծառի `@iroha/iroha-js` փաթեթն է։ Օգտագործեք այն Node.js-ից՝ մատյանի վիճակը կարդալու, գործարքներ կառուցելու և ստորագրելու, վերջնականության սպասելու, իրադարձությունների հոսքը ստանալու և Kotodama պայմանագրեր կոմպիլացնելու համար։ Դիտարկիչում աշխատող հավելվածները Torii-ից կարդալու և դրամապանակ միացնելու համար օգտագործում են դրա մոդուլների ավելի փոքր հավաքածու։
 
@@ -15,8 +17,10 @@ JavaScript-ի ներկայիս SDK-ն Iroha-ի սկզբնական կոդի ծա�
 Փաթեթը ներկայումս հասանելի չէ npm-ի հանրային ռեեստրում։ Այն կառուցեք Iroha-ի սկզբնական կոդի նույն ամրակայված վերանայումից, ինչ թիրախային հանգույցը՝
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չի ուղարկում։ Այն բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չի ուղարկում։ Այն բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
 
 ### Սխալների մշակում {#handle-errors}
 

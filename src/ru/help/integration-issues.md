@@ -1,14 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Устранение неполадок при интеграции {#troubleshooting-integration-issues}
 
-В этом разделе приведены советы по устранению неполадок при интеграции Iroha 3. Если ваша проблема здесь не описана, свяжитесь с нами через [Telegram](https://t.me/hyperledgeriroha).
+[Транзакция зависла](./overview.md#transaction-stuck) · [Баланс не изменился](./overview.md#balance-unchanged) · [Не удалось получить средства из крана Taira](./overview.md#faucet-failed)
 
 ## Клиент не может подключиться {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Если узел работает в Docker или Kubernetes, используйте адрес хоста или сервиса, доступный из процесса клиента. `127.0.0.1` внутри контейнера — это не хост-компьютер.
 
+::: details Быстрые проверки · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Используйте `/livez`, только чтобы определить, отвечает ли процесс. Для допуска трафика используйте `/readyz`. Он отвечает `Ready` или `503` с одним предложением, в котором указана причина.
+
+:::
+
 Публичные тесты в Taira начинайте с проверки конечной точки без подписи:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Если эти команды завершаются ошибками `502`, TLS, DNS или тайм-аута, восстановите сетевую доступность или дождитесь, пока заработает конечная точка публичной тестовой сети, и только потом отлаживайте ключи аккаунтов или полезные нагрузки транзакций.
 
+**Проверка**
+
+Выполните проверки на хосте приложения. Исправьте URL, дождитесь `Ready` и повторите запрос через SDK.
+
 ## Транзакции отклоняются {#transactions-are-rejected}
 
 Большинство сбоев транзакций вызвано несоответствием идентификаторов или прав:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - аккаунт не может оплатить комиссию за транзакцию
 - в ID домена не указано пространство данных, как в `domain.dataspace`
 
-Отправьте тестовую транзакцию. Каждой команде CLI, которая отправляет транзакцию, нужен `--fee-payer`. При отладке используйте `--output-format text`, чтобы ошибки было легче читать:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Транзакции отклоняются](./overview.md#transaction-rejected)
 
 ## Запросы возвращают пустой результат {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Баланс не изменился](./overview.md#balance-unchanged)
+
 ## Потоки событий или блоков прерываются раньше времени {#event-or-block-streams-stop-early}
 
 Примеры потоков блоков и событий используют конечные точки потоковой передачи Torii. Убедитесь, что узел всё ещё работает, а затем выполните проверку с тайм-аутом:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` завершает всю подписку по истечении этого времени, даже если события ещё поступают. Для `ledger blocks` нужен аккаунт с разрешением `CanReadAllLedgerData`. У созданного клиента локальной сети оно есть.
+
+[Потоки событий или блоков прерываются раньше времени](./overview.md#event-stream)
 
 При интеграции по HTTP сравните пути своих конечных точек с текущим [справочником по конечным точкам Torii](/ru/reference/torii-endpoints.md).

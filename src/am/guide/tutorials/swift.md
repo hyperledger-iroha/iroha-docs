@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # Swift እና iOS {#swift-and-ios}
+
+[ዝውውሩን ያከናውኑ](/am/guide/tutorials/index.md#run-the-transfer)
 
 ከዋናው የኮድ ማከማቻ የሚቀርበው የSwift SDK በ`IrohaSwift/` ሥር ያለው `IrohaSwift` የተባለው የSwift ጥቅል ነው። የጥቅሉ ገላጭ ፋይል `IrohaSwift`፣ `IrohaSwiftMobileTransports` እና `IrohaSwiftTransferUI` የተባሉ ሦስት የላይብረሪ ምርቶችን ይገልጻል። በSwift መሣሪያዎች ስሪት 5.9 ለiOS 15+ እና ለmacOS 12+ እንዲገነቡም ይወስናል።
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## ክስተቶችን በዥረት መቀበል {#stream-events}
 
+::: warning
+`streamEvents(filter:)` በ`ToriiEventFields` ውስጥ ባሉት መስኮች ላይ የሚሠራ ማጣሪያ ይቀበላል። ዥረቶቹ ክስተቶችን በሚከሰቱበት ጊዜ ብቻ ያስተላልፋሉ፣ ያለፉትንም እንደገና አይልኩም። ግብይቱን ከማስገባትዎ በፊት አንድ ዥረት ይክፈቱ። ዳግም ከተገናኙ በኋላ የግብይቱን ሁኔታ ያንብቡ።
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` በ`ToriiEventFields` ውስጥ ባሉት መስኮች ላይ የሚሠራ ማጣሪያ ይቀበላል። ዥረቶቹ ክስተቶችን በሚከሰቱበት ጊዜ ብቻ ያስተላልፋሉ፣ ያለፉትንም እንደገና አይልኩም። ግብይቱን ከማስገባትዎ በፊት አንድ ዥረት ይክፈቱ። ዳግም ከተገናኙ በኋላ የግብይቱን ሁኔታ ያንብቡ።
 
 ## ስህተቶችን ማስተናገድ {#handle-errors}
 

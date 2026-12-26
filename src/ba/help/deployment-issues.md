@@ -1,14 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Йәйелдереү проблемаларын хәл итеү {#troubleshooting-deployment-issues}
 
-Был бүлектә Iroha 3-тө йәйелдергәндә килеп сыҡҡан проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Һеҙ осратҡан проблема бында тасуирланмаһа, [Telegram](https://t.me/hyperledgeriroha) аша беҙгә мөрәжәғәт итегеҙ.
+[Минең төйөн блоктар булдырмай](./overview.md#no-blocks) · [Эш күрһәтмәләре](/ba/guide/best-practices/operations.md#runbooks)
 
 ## Булдырылған артефакттарҙан башлау {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Барлыҡ көйләүҙәрҙе иҫәпкә алып төҙөлгән конфигурацияны һәм генезис блогына ҡағылышлы булған материалдарҙы тикшерегеҙ, шунан селтәр сокеттарын адресҡа бәйләмәйенсә эште тамамлағыҙ. Конфигурация һәм генезис блогы дөрөҫ булһа, демон `Ready` тип сығара, ә конфигурация дөрөҫ булып та генезис блогы локаль рәүештә булмаһа, `Pending` тип сығара. Ғәҙәти эшләтеп ебәреүҙәге кеүек үк, SoraNet транспорты йәки ағым аша тапшырыу өсөн идентификация мәғлүмәттәре булмаһа, тәүҙә улар булдырыла.
+
 Унан һуң түбәндәгеләрҙе тикшерегеҙ:
 
 - `iroha3d --config <path>` төйөндөң үҙ TOML файлына юлды күрһәтә.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 Демон бер нисә TOML ҡатламын уҡыһа, конфигурацияны уҡыу барышын ентекләп күҙәтеүҙе ҡабыҙығыҙ:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Яңы селтәр блоктар төҙөмәй {#new-network-creates-no-blocks}
+
+`blocks` реестр бейеклеген, `peers` тоташҡан төйөндәр һанын, ә `queue_size` сиратта көткән транзакциялар һанын күрһәтә. Валидаторҙар буш блоктар булдырмай, шуға күрә селтәрҙә эш булмағанда бейеклектең үҙгәрмәүе — ғәҙәти хәл.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Төйөндәр бер-береһенә тоташһа ла, блок бейеклеге 1 булып ҡалһа, журналдарҙан `this validator key has no safety record for this chain` хәбәрен эҙләгеҙ. Яңы селтәр тәүгә эш башлағанда һәр валидаторҙы бер тапҡыр `--sumeragi-assert-fresh-key` флагы менән эшләтеп ебәрергә кәрәк:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami төҙөгән эшләтеп ебәреү скрипты һәм Compose файлы был флагты һеҙҙең өсөн тапшыра.
 
 Мәғлүмәттәрен юғалтҡан валидатор өсөн был флагты бер ҡасан да ҡулланмағыҙ. Эшләп торған төйөндәр уның асҡысын яңынан теркәгәнсе, бындай валидатор бер нәмәгә лә ҡул ҡуймай. Валидаторҙы бер тапҡыр ошо тәртиптә эшләтеп ебәреү өсөн `kagami localnet generate` төҙөгән тупланмала буш `nodes/peerN/state/sumeragi-reanchor` файлын булдырығыҙ.
+
+**Тикшереү**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ярҙамында процестың яуап биреү-бирмәүен генә тикшерегеҙ. Трафикты төйөнгә йүнәлтергәме икәнен билдәләү өсөн `/readyz` ҡулланығыҙ. Ул `Ready` йәки сәбәбен бер һөйләм менән аңлатып, `503` яуабын ҡайтара.
+
+[Валидаторҙы тергеҙеү](/ba/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker һәм Compose {#docker-and-compose}
 

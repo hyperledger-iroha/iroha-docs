@@ -1,12 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # Swift དང་ iOS {#swift-and-ios}
+
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
 འབྱུང་ཁུངས་ངོ་མའི་ལཱ་གི་ས་སྒོ་ལས་བཀྲམ་སྤེལ་འབད་མི་ Swift SDK འདི་ `IrohaSwift/` འོག་གི་ `IrohaSwift` ཟེར་མི་ Swift ཐུམ་སྒྲིལ་ཨིན། དེའི་ཐུམ་སྒྲིལ་ཁ་གསལ་ཡིག་སྣོད་ནང་དཔེ་མཛོད་ཐོན་སྐྱེད་ `IrohaSwift` དང་ `IrohaSwiftMobileTransports` དེ་ལས་ `IrohaSwiftTransferUI` གསུམ་ངེས་འཛིན་འབད་ཡོདཔ་དང་ Swift ལག་ཆས་ 5.9 དང་གཅིག་ཁར་ iOS 15+ དང་ macOS 12+ ལུ་དམིགས་ཡོད།
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## འབྱུང་རྐྱེན་རྒྱུན་སྤེལ་འབད་ནི {#stream-events}
 
+::: warning
+`streamEvents(filter:)` གིས་ `ToriiEventFields` ནང་གི་ས་སྒོ་ཚུ་ལུ་ཚགས་མ་ཅིག་ལེནམ་ཨིན། རྒྱུན་སྤེལ་ཚུ་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་རྒྱུན་སྤེལ་ཅིག་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` གིས་ `ToriiEventFields` ནང་གི་ས་སྒོ་ཚུ་ལུ་ཚགས་མ་ཅིག་ལེནམ་ཨིན། རྒྱུན་སྤེལ་ཚུ་ཐད་ཀར་རྐྱངམ་ཅིག་ཨིནམ་དང་ཧེ་མའི་འབྱུང་རྐྱེན་ཚུ་ལོག་མི་གཏང་། མ་ཕུལ་བའི་ཧེ་མ་རྒྱུན་སྤེལ་ཅིག་ཁ་ཕྱེ་སྟེ་ ལོག་མཐུད་ཞིནམ་ལས་ཚོང་འབྲེལ་གྱི་གནས་ཚད་ལྷག།
 
 ## འཛོལ་བ་སེལ་ནི {#handle-errors}
 

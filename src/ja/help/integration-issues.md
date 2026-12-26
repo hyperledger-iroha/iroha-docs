@@ -1,14 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # 統合に関する問題のトラブルシューティング {#troubleshooting-integration-issues}
 
-このセクションでは、Iroha 3 の統合に関するトラブルシューティングのヒントを紹介します。発生している問題がここに記載されていない場合は、[Telegram](https://t.me/hyperledgeriroha) でお問い合わせください。
+[トランザクションが進まない](./overview.md#transaction-stuck) · [残高が変わらない](./overview.md#balance-unchanged) · [Taira のフォーセットで入金できない](./overview.md#faucet-failed)
 
 ## クライアントが接続できない {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 ピアを Docker または Kubernetes で実行している場合は、クライアントのプロセスから到達できるホストまたはサービスのアドレスを使用してください。コンテナ内の `127.0.0.1` は、ホストマシンではありません。
 
+::: details 簡単な確認 · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` は、プロセスが応答するかどうかの判断にのみ使用してください。トラフィックの受け入れ判断には `/readyz` を使用します。応答は、`Ready`、または理由を示す 1 文を伴う `503` です。
+
+:::
+
 公開 Taira のテストでは、まず署名なしのエンドポイントプローブを実行してください：
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 これらのコマンドが `502`、TLS、DNS、またはタイムアウトのエラーで失敗する場合は、アカウント鍵やトランザクションペイロードをデバッグする前に、ネットワークの到達可能性を修正するか、公開テストネットのエンドポイントが復旧するのを待ってください。
 
+**確認する**
+
+アプリの実行環境から確認します。URL を修正し、`Ready` を待って SDK で再度読み取ります。
+
 ## トランザクションが拒否される {#transactions-are-rejected}
 
 トランザクションの失敗の多くは、ID または認可の不一致が原因です：
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - アカウントがトランザクション手数料を支払えない
 - ドメイン ID に、`domain.dataspace` のようなデータスペースの修飾がない
 
-テスト用のトランザクションを送信してください。トランザクションを送信する CLI コマンドでは、必ず `--fee-payer` が必要です。デバッグ中は、エラーを読みやすくするために `--output-format text` を使用してください：
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[トランザクションが拒否される](./overview.md#transaction-rejected)
 
 ## クエリが空の結果を返す {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[残高が変わらない](./overview.md#balance-unchanged)
+
 ## イベントやブロックのストリームが途中で止まる {#event-or-block-streams-stop-early}
 
 ブロックとイベントストリームの例は、Torii のストリーミング API エンドポイントを使用します。ピアが引き続き稼働していることを確認してから、タイムアウトを指定してテストします:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` は、イベントがまだ届いている場合でも、指定した時間が経過すると購読全体を終了します。`ledger blocks` には、`CanReadAllLedgerData` 権限を持つアカウントが必要です。生成されたローカルネットワークのクライアントはこの権限を持っています。
+
+[イベントやブロックのストリームが途中で止まる](./overview.md#event-stream)
 
 HTTP 連携では、エンドポイントのパスを現在の [Torii エンドポイントリファレンス](/ja/reference/torii-endpoints.md)と比較してください。

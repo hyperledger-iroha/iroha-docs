@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # トランザクション {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 ここまでは、まだ読み取り専用です。トランザクションを送信するには、Taira ネットワーク向けの署名済み Norito エンベロープ、手数料の支払い、フォーセットから資金を受け取った Taira アカウントが必要です。
 
-Taira で手数料を支払う例を実行するには、[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)のフォーセットヘルパーを `taira_faucet_claim.py` として保存し、先に公開フォーセットで署名者に資金を入れてください：
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-フォーセットのパズルまたは請求のルートが `502` を返す場合は、トランザクション自体をデバッグする前に、しばらく待ってから再試行してください。
+1. [Taira クライアント設定を作成する](/ja/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [シークレットを表示せずに Taira アカウント ID を導出する](/ja/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [テストネットの XOR を請求する](/ja/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 次に、小さなトランザクションを送信します。`--fee-payer authority` は、署名するアカウントが手数料を支払うことを示します。CLI は、ノードに見積もりを要求し、トランザクションに署名し、適用されるまで待機します：
 

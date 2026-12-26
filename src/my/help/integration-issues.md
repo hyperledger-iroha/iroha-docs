@@ -1,14 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # ထည့်သွင်းချိတ်ဆက်မှုဆိုင်ရာ ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-integration-issues}
 
-ဤအပိုင်းတွင် Iroha 3 ထည့်သွင်းချိတ်ဆက်မှုဆိုင်ရာ ပြဿနာများ ဖြေရှင်းရန် အကြံပြုချက်များ ပေးထားသည်။ သင်ကြုံတွေ့နေသည့် ပြဿနာကို ဤနေရာတွင် ဖော်ပြမထားလျှင် [Telegram](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။
+[ငွေပေးငွေယူ ပိတ်မိနေသည်](./overview.md#transaction-stuck) · [လက်ကျန်ငွေ မပြောင်းလဲပါ](./overview.md#balance-unchanged) · [Taira မှ စမ်းသပ်ငွေ တောင်းယူ၍ မရပါ](./overview.md#faucet-failed)
 
 ## ကလိုင်းယင့် ချိတ်ဆက်၍မရခြင်း {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 peer ကို Docker သို့မဟုတ် Kubernetes တွင် လည်ပတ်ထားလျှင် လက်ခံလည်ပတ်ပေးသည့် စက်၏ လိပ်စာနှင့် ဝန်ဆောင်မှုလိပ်စာတို့အနက် ကလိုင်းယင့်ပရိုဆက်စ်မှ ဆက်သွယ်နိုင်သော လိပ်စာကို သုံးပါ။ ကွန်တိန်နာအတွင်းရှိ `127.0.0.1` သည် ကွန်တိန်နာကို လက်ခံလည်ပတ်ပေးသည့် စက်ကို မညွှန်းပါ။
 
+::: details အမြန်စစ်ဆေးမှုများ · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+ပရိုဂရမ်က တုံ့ပြန်ခြင်းရှိမရှိ ဆုံးဖြတ်ရန်အတွက်သာ `/livez` ကို သုံးပါ။ တောင်းဆိုချက်များ လက်ခံသင့်မသင့် ဆုံးဖြတ်ရန် `/readyz` ကို သုံးပါ။ ၎င်းက `Ready` သို့မဟုတ် `503` နှင့်အတူ အကြောင်းရင်းဖော်ပြသည့် စာကြောင်းတစ်ကြောင်းကို ပြန်ပေးသည်။
+
+:::
+
 အများသုံး Taira ကွန်ရက်တွင် စမ်းသပ်ရန် ဆက်သွယ်ရာလိပ်စာသို့ လက်မှတ်မပါသည့် စမ်းသပ်တောင်းဆိုချက်ကို ဦးစွာ ပို့ပါ။
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 ဤကွန်မန်းများသည် `502`၊ TLS၊ DNS သို့မဟုတ် သတ်မှတ်ချိန်ကျော်လွန်မှု အမှားများဖြင့် မအောင်မြင်လျှင် အကောင့်ကီးများ သို့မဟုတ် ထရန်ဇက်ရှင်တွင် ပေးပို့သည့်ဒေတာကို အမှားမရှာမီ ကွန်ရက်ချိတ်ဆက်နိုင်မှု ပြဿနာကို ဖြေရှင်းပါ သို့မဟုတ် အများသုံး စမ်းသပ်ကွန်ရက်၏ ဆက်သွယ်ရာလိပ်စာ အသုံးပြုနိုင်သည်အထိ စောင့်ပါ။
 
+**စစ်ဆေးအတည်ပြုခြင်း**
+
+အက်ပ်လည်ပတ်သည့်စက်မှ စစ်ဆေးပါ။ URL ကို ပြင်ပြီး `Ready` ကို စောင့်ကာ SDK ဖြင့် ပြန်ဖတ်ပါ။
+
 ## ထရန်ဇက်ရှင်များ ငြင်းပယ်ခံရခြင်း {#transactions-are-rejected}
 
 ထရန်ဇက်ရှင် မအောင်မြင်သည့် ဖြစ်ရပ်အများစုမှာ ကိုယ်ပိုင်အမှတ်အသား သို့မဟုတ် လုပ်ပိုင်ခွင့် မကိုက်ညီသောကြောင့် ဖြစ်သည်။
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - အကောင့်က ထရန်ဇက်ရှင် ဝန်ဆောင်ခကို မပေးချေနိုင်ခြင်း
 - ဒိုမိန်း ID တွင် `domain.dataspace` ပုံစံအတိုင်း ပါရမည့် ဒေတာနေရာအမည် ပျောက်နေခြင်း
 
-စမ်းသပ်ထရန်ဇက်ရှင်တစ်ခု ပို့ပါ။ ထရန်ဇက်ရှင်တင်သွင်းသည့် CLI ကွန်မန်းတိုင်းတွင် `--fee-payer` လိုအပ်သည်။ အမှားရှာနေစဉ် အမှားစာများ ဖတ်ရလွယ်စေရန် `--output-format text` ကို သုံးပါ။
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[ထရန်ဇက်ရှင်များ ငြင်းပယ်ခံရခြင်း](./overview.md#transaction-rejected)
 
 ## ဒေတာဖတ်ရန် တောင်းဆိုချက်များက ရလဒ်အလွတ် ပြန်ပေးခြင်း {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[လက်ကျန်ငွေ မပြောင်းလဲပါ](./overview.md#balance-unchanged)
+
 ## ဖြစ်ရပ် သို့မဟုတ် ဘလောက် ဒေတာစီးကြောင်း စောစီးစွာ ရပ်သွားခြင်း {#event-or-block-streams-stop-early}
 
 ဘလောက်နှင့် ဖြစ်ရပ် ဒေတာစီးကြောင်း နမူနာများသည် Torii ၏ ဒေတာဆက်တိုက်ပို့လွှတ်ရေး ဆက်သွယ်ရာလိပ်စာများကို အားထားသည်။ peer လည်ပတ်နေဆဲဖြစ်ကြောင်း စစ်ဆေးပြီး အချိန်ကန့်သတ်၍ စမ်းသပ်ပါ။
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` က ဖြစ်ရပ်များ ရောက်လာနေဆဲဖြစ်လျှင်ပင် သတ်မှတ်ချိန်ပြည့်သည်နှင့် လက်ခံရယူရန် စာရင်းသွင်းမှုတစ်ခုလုံးကို အဆုံးသတ်သည်။ `ledger blocks` အတွက် `CanReadAllLedgerData` ခွင့်ပြုချက်ရှိသည့် အကောင့်လိုသည်။ အလိုအလျောက် ထုတ်ပေးထားသည့် စက်တွင်းကွန်ရက် ကလိုင်းယင့်တွင် ထိုခွင့်ပြုချက် ပါရှိသည်။
+
+[ဖြစ်ရပ် သို့မဟုတ် ဘလောက် ဒေတာစီးကြောင်း စောစီးစွာ ရပ်သွားခြင်း](./overview.md#event-stream)
 
 HTTP ဖြင့် ပေါင်းစပ်အသုံးပြုရာတွင် သင်၏ ဆက်သွယ်ရာလိပ်စာ လမ်းကြောင်းများကို လက်ရှိ [Torii ဆက်သွယ်ရာလိပ်စာ ကိုးကားချက်](/my/reference/torii-endpoints.md) နှင့် တိုက်စစ်ပါ။

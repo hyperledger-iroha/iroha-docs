@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ translation_engine: claude-opus-5-6
 - אופציונלי: Docker עם Compose v2 ב-Linux, לרשת המקומית בקונטיינרים
 - אופציונלי: Python 3.11 ומעלה ו-[ripgrep](https://github.com/BurntSushi/ripgrep), לבדיקות של תורמי קוד
 
-הריצו `make doctor` בעותק קוד המקור כדי לקבל רשימה של כל מה שחסר, עם הפקודה שמתקינה אותו.
-
 ## 2. שכפול ה-workspace {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+הריצו `make doctor` בעותק קוד המקור כדי לקבל רשימה של כל מה שחסר, עם הפקודה שמתקינה אותו.
 
 ## 3. בניית ה-workspace {#_3-build-the-workspace}
 
 בנו יחד את הדמון, את לקוח שורת הפקודה ואת כלי הרשת, ואז הוסיפו אותם ל-`PATH`:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 לעבודה עם חבילות חוזים, בנו גם את כלי Kotodama:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 לקבצים בינאריים ממוטבים, הוסיפו `--release` והשתמשו ב-`target/release` במקום:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

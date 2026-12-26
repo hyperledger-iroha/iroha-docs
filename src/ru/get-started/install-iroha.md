@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ translation_engine: claude-opus-5-6
 - при необходимости Docker с Compose v2 на Linux для локальной сети в контейнерах
 - при необходимости Python 3.11 или новее и [ripgrep](https://github.com/BurntSushi/ripgrep) для проверок, которые выполняют участники разработки
 
-Запустите `make doctor` в рабочей копии репозитория, чтобы увидеть, чего не хватает и какой командой это установить.
-
 ## 2. Клонирование рабочего пространства {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Запустите `make doctor` в рабочей копии репозитория, чтобы увидеть, чего не хватает и какой командой это установить.
 
 ## 3. Сборка рабочего пространства {#_3-build-the-workspace}
 
 Соберите вместе демон, клиент командной строки и сетевой инструмент, а затем добавьте их в `PATH`:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 Для пакетов контрактов соберите также инструменты Kotodama:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 Чтобы получить оптимизированные бинарные файлы, добавьте `--release` и используйте каталог `target/release`:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

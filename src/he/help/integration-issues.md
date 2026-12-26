@@ -1,14 +1,14 @@
 ---
 translation_locale: he
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # פתרון בעיות שילוב {#troubleshooting-integration-issues}
 
-המדור הזה מציע עצות לפתרון בעיות בשילוב של Iroha 3. אם הבעיה שלכם אינה מתוארת כאן, פנו אלינו דרך [Telegram](https://t.me/hyperledgeriroha).
+[העסקה שלי תקועה](./overview.md#transaction-stuck) · [היתרה שלי לא השתנתה](./overview.md#balance-unchanged) · [הבקשה לברז של Taira נכשלה](./overview.md#faucet-failed)
 
 ## הלקוח אינו מצליח להתחבר {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 אם העמית רץ ב-Docker או ב-Kubernetes, השתמשו בכתובת המחשב המארח או השירות שתהליך הלקוח יכול להגיע אליה. `127.0.0.1` בתוך קונטיינר אינו המחשב המארח.
 
+::: details בדיקות מהירות · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+השתמשו ב-`/livez` רק כדי לקבוע אם התהליך משיב. השתמשו ב-`/readyz` כדי להחליט אם להפנות אליו תעבורה. היא משיבה `Ready`, או `503` עם משפט אחד שמציין את הסיבה.
+
+:::
+
 לבדיקות מול Taira הציבורית, התחילו בבדיקה לא חתומה של נקודת הקצה:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 אם הפקודות האלה נכשלות עם `502` או עם שגיאות TLS, DNS או פסק זמן, תקנו את הגישה לרשת או המתינו לנקודת הקצה של רשת הבדיקות הציבורית לפני שאתם מחפשים תקלות במפתחות חשבון או במטעני עסקאות.
 
+**אימות**
+
+בצעו את הבדיקות במארח היישום. תקנו את כתובת ה־URL, המתינו ל־`Ready` וחזרו על הקריאה דרך ה־SDK.
+
 ## עסקאות נדחות {#transactions-are-rejected}
 
 רוב כשלי העסקאות נגרמים מאי-התאמה של זהות או של הרשאה:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - החשבון אינו יכול לשלם את עמלת העסקה
 - במזהה דומיין חסר מרחב הנתונים, למשל בצורה `domain.dataspace`
 
-שלחו עסקת בדיקה. כל פקודת CLI ששולחת עסקה זקוקה ל-`--fee-payer`. השתמשו ב-`--output-format text` בזמן ניפוי שגיאות, כדי שיהיה קל יותר לקרוא את השגיאות:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[עסקאות נדחות](./overview.md#transaction-rejected)
 
 ## שאילתות מחזירות תוצאות ריקות {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[היתרה שלי לא השתנתה](./overview.md#balance-unchanged)
+
 ## זרמי אירועים או בלוקים נעצרים מוקדם מדי {#event-or-block-streams-stop-early}
 
 דוגמאות של זרמי בלוקים ואירועים מסתמכות על נקודות הקצה להזרמה של Torii. ודאו שהעמית עדיין פועל, ואז בדקו עם פסק זמן:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` מסיים את המינוי כולו אחרי פרק הזמן הזה, גם כשאירועים עדיין מגיעים. `ledger blocks` דורשת חשבון עם ההרשאה `CanReadAllLedgerData`. ללקוח של הרשת המקומית שנוצרה יש אותה.
+
+[זרמי אירועים או בלוקים נעצרים מוקדם מדי](./overview.md#event-stream)
 
 לשילובי HTTP, השוו את הנתיבים של נקודות הקצה שלכם ל[חומר העזר הנוכחי על נקודות הקצה של Torii](/he/reference/torii-endpoints.md).

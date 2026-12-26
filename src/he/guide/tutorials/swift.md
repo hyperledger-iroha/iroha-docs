@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Swift ו-iOS {#swift-and-ios}
+
+[ביצוע ההעברה](/he/guide/tutorials/index.md#run-the-transfer)
 
 ה-SDK של Swift שמסופק מה-workspace במאגר המקור הוא חבילת Swift בשם `IrohaSwift` שנמצאת תחת `IrohaSwift/`. מניפסט החבילה שלו מגדיר שלושה מוצרי ספרייה: `IrohaSwift`, `IrohaSwiftMobileTransports` ו-`IrohaSwiftTransferUI`, ומיועד ל-iOS 15+ ול-macOS 12+ עם Swift tools 5.9.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## הזרמת אירועים {#stream-events}
 
+::: warning
+`streamEvents(filter:)` מקבלת מסנן על השדות שב-`ToriiEventFields`. הזרמים פועלים בזמן אמת בלבד ואינם שולחים שוב אירועים קודמים. פתחו זרם לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` מקבלת מסנן על השדות שב-`ToriiEventFields`. הזרמים פועלים בזמן אמת בלבד ואינם שולחים שוב אירועים קודמים. פתחו זרם לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
 
 ## טיפול בשגיאות {#handle-errors}
 

@@ -1,16 +1,22 @@
 ---
 translation_locale: ja
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # 設定に関する問題のトラブルシューティング {#troubleshooting-configuration-issues}
 
-このセクションでは、Iroha 3 の設定に関するトラブルシューティングのヒントを紹介します。Iroha で最もよくある問題の原因は鍵であるため、まず[鍵を確認](./overview.md#check-the-keys)してください。
+最初に、デーモンに設定を検査させてください。デーモンは最初の問題を報告し、ノードを起動しません：
 
-発生している問題がここに記載されていない場合は、[Telegram](https://t.me/hyperledgeriroha) でお問い合わせください。
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+解決済みの設定と利用可能なジェネシス関連データを検証し、ネットワークソケットをバインドせずに終了します。デーモンは、設定とジェネシスが有効な場合は `Ready` を、設定は有効でもジェネシスブロックがローカルにない場合は `Pending` を出力します。実際の起動時と同じく、SoraNet のトランスポート用アイデンティティやストリーミング用アイデンティティがない場合は、最初に作成します。
+
+[鍵を確認する](./overview.md#check-the-keys)
 
 ## Docker Compose 環境のジェネシスが古い {#outdated-genesis-on-a-docker-compose-setup}
 

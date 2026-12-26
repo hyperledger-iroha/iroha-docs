@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI və SDK müştəriləri TOML konfiqurasiyasından istifadə edir. Repo
 <<< @/snippets/client.template.toml
 
 :::
+
+## Müştəri konfiqurasiyasını yaradın {#build-a-client-configuration}
+
+Şəbəkə seçin və başlanğıc şablonunu endirin. Öz maşınınızdakı yer tutucuları dəyişdirin. Zəncir və şəbəkə identifikatorlarını operatorla yoxlayın. Şəxsi açarı ayrı bir faylda saxlayın.
+
+<ClientTemplate />
 
 ## Əsas sahələr {#core-fields}
 

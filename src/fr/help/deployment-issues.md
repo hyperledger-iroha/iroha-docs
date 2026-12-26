@@ -1,14 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Résoudre les problèmes de déploiement {#troubleshooting-deployment-issues}
 
-Cette section donne des conseils de dépannage pour les déploiements d’Iroha 3. Si le problème que vous rencontrez n’est pas décrit ici, contactez-nous sur [Telegram](https://t.me/hyperledgeriroha).
+[Mon nœud ne produit pas de blocs](./overview.md#no-blocks) · [Procédures d’exploitation](/fr/guide/best-practices/operations.md#runbooks)
 
 ## Commencer par les artefacts générés {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ Laissez d’abord le démon vérifier la configuration. Il signale le premier pr
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Valide la configuration résolue et les éléments de genèse disponibles, puis se termine sans ouvrir de socket réseau. Le démon affiche `Ready` lorsque la configuration et la genèse sont valides, ou `Pending` lorsque la configuration est valide mais que le bloc de genèse n’est pas disponible localement. Comme lors d’un démarrage réel, une identité de transport SoraNet ou de streaming manquante est d’abord créée.
+
 Vérifiez ensuite les points suivants :
 
 - `iroha3d --config <path>` désigne le fichier TOML propre au pair.
@@ -42,10 +44,21 @@ Vérifiez ensuite les points suivants :
 Utilisez le traçage de la configuration lorsque le démon lit plusieurs couches TOML :
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Un nouveau réseau ne crée aucun bloc {#new-network-creates-no-blocks}
+
+`blocks` est la hauteur du registre, `peers` compte les pairs connectés et `queue_size` compte les transactions en attente. Les validateurs ne créent pas de blocs vides ; il est donc normal que la hauteur ne change pas sur un réseau inactif.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Si les pairs se connectent mais que la hauteur de bloc reste à 1, cherchez `this validator key has no safety record for this chain` dans les journaux. Au premier démarrage d’un nouveau réseau, chaque validateur doit être lancé une fois avec `--sumeragi-assert-fresh-key` :
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Le script de démarrage et le fichier Compose générés par Kagami passent cette option à votre place.
 
 N’utilisez jamais cette option pour un validateur qui a perdu ses données. Un tel validateur ne signe rien tant que les pairs en service n’ont pas de nouveau enregistré sa clé. Dans un ensemble généré par `kagami localnet generate`, créez le fichier vide `nodes/peerN/state/sumeragi-reanchor` pour démarrer une fois le validateur de cette façon.
+
+**Vérifier**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+N’utilisez `/livez` que pour savoir si le processus répond. Utilisez `/readyz` pour décider d’envoyer du trafic au nœud. Il répond `Ready`, ou `503` avec une phrase qui en donne la raison.
+
+[Rétablir un validateur](/fr/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker et Compose {#docker-and-compose}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# և .NET {#c-and-net}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK-ն .NET հավելվածները միացնում է Torii-ին։ Դրա միջոցով կարելի է կարդալ մատյանի վիճակը, կառուցել և ստորագրել գործարքներ, սպասել վերջնականության և ստանալ իրադարձությունների հոսքը։ Սկզբնական կոդը Iroha-ի պահոցի `csharp/` գրացուցակում է։
 
@@ -17,8 +19,10 @@ C# SDK-ն .NET հավելվածները միացնում է Torii-ին։ Դրա 
 Անհրաժեշտ է .NET 10 SDK-ն։ `csharp/global.json`-ն ամրագրում է այն տարբերակը, որով կառուցվում է պահոցը։ Կլոնավորեք պահոցը ձեր հանգույցի նույն վերանայմամբ, ապա կառուցեք SDK-ն՝
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները։ Մինչև իր բացվելը տեղի ունեցած իրադարձություններն այն կրկին չի ուղարկում, ուստի հոսքը բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք կարգավիճակը կամ գործարքների պատմությունը։ Իրադարձությունը հայտնում է, թե ինչ է տեսել մեկ հանգույցը. վճարման հաջողվելը որոշելու համար օգտագործեք `SubmitAndWaitAsync`։
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Հոսքը փոխանցում է միայն ընթացիկ իրադարձությունները։ Մինչև իր բացվելը տեղի ունեցած իրադարձություններն այն կրկին չի ուղարկում, ուստի հոսքը բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք կարգավիճակը կամ գործարքների պատմությունը։ Իրադարձությունը հայտնում է, թե ինչ է տեսել մեկ հանգույցը. վճարման հաջողվելը որոշելու համար օգտագործեք `SubmitAndWaitAsync`։
 
 `StreamEventsAsync`-ը վերադարձնում է բոլոր տեսակի իրադարձությունները, իսկ `StreamProofEventsAsync`-ը՝ ապացույցների ստուգման իրադարձությունները։
 

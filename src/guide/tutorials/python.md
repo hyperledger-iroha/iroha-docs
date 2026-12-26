@@ -1,5 +1,7 @@
 # Python
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 `iroha-python` is the Python SDK. Use it to read ledger state, build and sign
 transactions, wait for finality, and stream events. It needs Python 3.10 or
 later. Build it from the same source revision as the node, so that both use the
@@ -35,6 +37,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -154,16 +157,18 @@ print(client.get_transaction_status(tx_hash))
 
 ### Stream Events
 
+::: warning
+The stream is live only. It does not send events that happened before it opened,
+so open it in another thread before you submit.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-The stream is live only. It does not send events that happened before it opened,
-so open it in another thread before you submit.
 
 ### Handle Errors
 

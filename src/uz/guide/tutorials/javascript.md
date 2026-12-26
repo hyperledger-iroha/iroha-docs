@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # JavaScript va TypeScript {#javascript-and-typescript}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 Joriy JavaScript SDK — Iroha manba kodi daraxtidagi `@iroha/iroha-js` paketi. Undan Node.js muhitida reyestr holatini o‘qish, tranzaksiyalarni tuzish va imzolash, yakuniylikni kutish, hodisalar oqimini o‘qish va Kotodama shartnomalarini kompilyatsiya qilish uchun foydalaning. Brauzer ilovalari Torii ma’lumotlarini o‘qish va hamyonni ulash uchun uning modullaridan kichikroq to‘plamini ishlatadi.
 
@@ -15,8 +17,10 @@ Joriy JavaScript SDK — Iroha manba kodi daraxtidagi `@iroha/iroha-js` paketi. 
 Paket hozircha ommaviy npm registrida mavjud emas. Uni maqsadli tuguningiz bilan bir xil, qat’iy belgilangan Iroha manba kodi reviziyasidan yig‘ing:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+Oqim faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-Oqim faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
 
 ### Xatolarni qayta ishlash {#handle-errors}
 

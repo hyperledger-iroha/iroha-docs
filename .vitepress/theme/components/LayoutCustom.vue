@@ -4,6 +4,8 @@ import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import CommitteeBloom from '../graphics/CommitteeBloom.vue'
 import HomeCapabilities, { type HomeCapabilitiesContent } from './HomeCapabilities.vue'
+import PageFeedback from '../learn/PageFeedback.vue'
+import StartPaths from '../learn/StartPaths.vue'
 import HomeJourney, { type HomeJourneyContent } from './HomeJourney.vue'
 import LocalizedShellA11y from './LocalizedShellA11y.vue'
 import NexusBuildPortal, { type NexusBuildPortalContent } from './NexusBuildPortal.vue'
@@ -13,7 +15,7 @@ const { Layout } = DefaultTheme
 const ShareFeedback = defineAsyncComponent(() => import('./ShareFeedback.vue'))
 const FEEDBACK_URL: string | undefined = import.meta.env.VITE_FEEDBACK_URL
 
-const { frontmatter, isDark } = useData()
+const { frontmatter, isDark, page } = useData()
 const isHome = computed(() => frontmatter.value.layout === 'home')
 const nexusPortal = computed(() => frontmatter.value.nexusPortal as NexusBuildPortalContent | undefined)
 const journey = computed(() => frontmatter.value.journey as HomeJourneyContent | undefined)
@@ -55,7 +57,11 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     >
       <CommitteeBloom />
     </template>
+    <template #doc-footer-before>
+      <PageFeedback :key="page.relativePath" />
+    </template>
     <template #home-features-before>
+      <StartPaths v-if="isHome" />
       <HomeJourney
         v-if="journey"
         :content="journey"

@@ -1,14 +1,14 @@
 ---
 translation_locale: am
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # የውህደት ችግሮችን መፍታት {#troubleshooting-integration-issues}
 
-ይህ ክፍል Iroha 3 ከሌሎች ሥርዓቶች ጋር ሲያዋህዱ የሚያጋጥሙ ችግሮችን ለመፍታት የሚረዱ ምክሮችን ይሰጣል። ያጋጠመዎት ችግር እዚህ ካልተገለጸ በ[Telegram](https://t.me/hyperledgeriroha) ያግኙን።
+[ግብይቴ ቆሟል](./overview.md#transaction-stuck) · [የሂሳቤ ቀሪ ገንዘብ አልተለወጠም](./overview.md#balance-unchanged) · [የTaira የሙከራ ገንዘብ ጥያቄ አልተሳካም](./overview.md#faucet-failed)
 
 ## ደንበኛው መገናኘት አይችልም {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 አቻው በDocker ወይም በKubernetes ውስጥ የሚሠራ ከሆነ የደንበኛው ሂደት ሊደርስበት የሚችለውን የአስተናጋጅ ኮምፒውተሩን ወይም የአገልግሎቱን አድራሻ ይጠቀሙ። በኮንቴይነር ውስጥ `127.0.0.1` አስተናጋጅ ኮምፒውተሩን አያመለክትም።
 
+::: details ፈጣን ፍተሻዎች · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ሂደቱ ምላሽ ይሰጥ እንደሆነ ለማወቅ ብቻ ይጠቀሙበት። የመረብ ትራፊክ ይቀበል እንደሆነ ለመወሰን `/readyz` ይጠቀሙ። ምላሹ `Ready` ወይም `503` ምክንያቱን ከሚገልጽ አንድ ዓረፍተ ነገር ጋር ይሆናል።
+
+:::
+
 በይፋዊው Taira ላይ ሙከራ ሲያደርጉ መጀመሪያ ወደ ግንኙነት ነጥቡ ያልተፈረመ የሙከራ ጥያቄ ይላኩ፦
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 እነዚህ ትእዛዞች በ`502`፣ በTLS፣ በDNS ወይም በመጠበቂያ ጊዜ ማብቃት ስህተት ካልተሳኩ በመለያ ቁልፎች ወይም በግብይት ይዘቶች ላይ ስህተት መፈለግ ከመጀመርዎ በፊት የአውታረ መረብ ግንኙነቱን ያስተካክሉ ወይም የይፋዊው የሙከራ መረብ የግንኙነት ነጥብ ተደራሽ እስኪሆን ይጠብቁ።
 
+**ማረጋገጥ**
+
+ምርመራዎቹን መተግበሪያው ከሚሠራበት ኮምፒውተር ያድርጉ። URL ያስተካክሉ፣ `Ready` ይጠብቁና በSDK እንደገና ያንብቡ።
+
 ## ግብይቶች ውድቅ ይደረጋሉ {#transactions-are-rejected}
 
 አብዛኛውን ጊዜ ግብይቶች የማይሳኩት ማንነቱ ወይም ፈቃዱ ከሚፈለገው ጋር ሳይዛመድ ሲቀር ነው፦
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - መለያው የግብይቱን የአገልግሎት ክፍያ መክፈል አይችልም
 - የጎራው ID የውሂብ ቦታውን ስም አላካተተም። ሙሉ ስሙ ለምሳሌ `domain.dataspace` የሚል ቅርጽ ይኖረዋል
 
-የሙከራ ግብይት ይላኩ። ግብይት ለሚያስገባ ማንኛውም የCLI ትእዛዝ `--fee-payer` ያስፈልጋል። ስህተቶችን በቀላሉ ማንበብ እንዲችሉ ችግሩን በሚመረምሩበት ጊዜ `--output-format text` ይጠቀሙ፦
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[ግብይቶች ውድቅ ይደረጋሉ](./overview.md#transaction-rejected)
 
 ## የንባብ ጥያቄዎች ባዶ ውጤት ይመልሳሉ {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[የሂሳቤ ቀሪ ገንዘብ አልተለወጠም](./overview.md#balance-unchanged)
+
 ## የክስተት ወይም የብሎክ ዥረቶች ቀድመው ይቋረጣሉ {#event-or-block-streams-stop-early}
 
 የብሎክና የክስተት ዥረት ምሳሌዎች በTorii የዥረት ግንኙነት ነጥቦች ላይ የተመሠረቱ ናቸው። አቻው አሁንም እየሠራ መሆኑን ያረጋግጡና የመጠበቂያ ጊዜውን ገድበው ይሞክሩ፦
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 ክስተቶች መድረሳቸውን ቢቀጥሉም `--timeout` የተወሰነው ጊዜ ሲያበቃ የደንበኝነት ምዝገባውን በሙሉ ያቋርጣል። ለ`ledger blocks` የ`CanReadAllLedgerData` ፈቃድ ያለው መለያ ያስፈልጋል። ለአካባቢ አውታረ መረቡ የተመነጨው ደንበኛ ይህ ፈቃድ አለው።
+
+[የክስተት ወይም የብሎክ ዥረቶች ቀድመው ይቋረጣሉ](./overview.md#event-stream)
 
 በHTTP አማካይነት ስርዓቶችን ሲያገናኙ የግንኙነት ነጥቦችዎን ዱካዎች ከወቅታዊው [የTorii የግንኙነት ነጥቦች ማጣቀሻ](/am/reference/torii-endpoints.md) ጋር ያነጻጽሩ።

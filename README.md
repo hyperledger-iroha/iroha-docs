@@ -133,3 +133,71 @@ reachability and matching copy hashes do not make the artifacts `current`.
 
 Documentation is available under the Creative Commons Attribution 4.0
 International License (CC-BY-4.0). See [LICENSE](LICENSE).
+
+## Reader checks
+
+Use these goals for a first-time reader walkthrough. Start timing after the
+listed prerequisites are in place. Record the language, device type, elapsed
+time and first step that needed help. Keep account details and transaction
+hashes out of the notes.
+
+| Task | Prerequisite | Finish when | Target |
+| --- | --- | --- | --- |
+| Explore Taira | Browser | The reader can explain one block and its receipts | 1 minute |
+| Receive test XOR | Wallet with Taira faucet support | Test XOR appears in the new account | 5 minutes |
+| Build with an SDK | Installed SDK and running localnet | A new recipient has exactly 1 XOR | 15 minutes |
+| Run a network | Installed node and CLI tools | The four-validator network applies a test transaction | 10 minutes |
+
+Record an unavailable testnet separately. Use the offline example to check
+whether readers can identify the rejected transaction while Taira is down.
+
+The SDK guide links to a reproducible ZIP of the source projects in
+`examples/first-transfer/`. Use Python 3.11 or later to update and check it.
+
+```bash
+python3 etc/package-first-transfer.py
+python3 etc/package-first-transfer.py --check
+python3 -B etc/test-first-transfer.py
+```
+
+The **Verify a first transfer on a disposable localnet** workflow runs
+the CLI, Rust, Python, JavaScript, Kotlin and C# independently by default.
+Launch it manually to select one client or the full set. Pushing changes to
+the examples, archive, verification scripts, workflow or pin on a
+`verify-sdk/**` branch also runs the full set. The jobs share one build of
+the pinned tools. Each job starts its own network and measures the time
+from running the example to verifying the recipient balance. The summary shows passes, attempts and
+missing reports. Swift requires a local Apple toolchain. Keep normal builds
+and tests independent of that checkout. Vitest also executes the six offline
+application examples and compares their output to the guide.
+
+After building, check the ranking of common troubleshooting queries and all
+search anchors in each language. The browser suite uses local fixtures for
+Taira and exercises mobile, desktop and all three right-to-left languages.
+It checks the troubleshooting choices and their links in all 21 languages.
+
+```bash
+pnpm check:search
+pnpm exec playwright-core install --only-shell chromium
+pnpm check:readers
+```
+
+Use `pnpm check:search --public-path /iroha-docs/` for the backup build.
+Add representative searches to `etc/search-index-quality.ts` as problems are
+reported. These checks use a fixed query set. The site does not collect
+readers’ search strings or transaction hashes for analytics.
+
+When `VITE_FEEDBACK_URL` is set, the page footer sends a rating only on a
+reader's click. Ratings use the existing feedback endpoint with `kind` set
+to `other`, `feedback` set to `rating:helpful` or `rating:unhelpful`, the
+page pathname in `location.pathname` and the page language in `language`.
+Without a configured endpoint, readers can still open a documentation issue.
+
+To prioritize recurring issues, provide an export with one feedback JSON
+object per line on standard input. The local report shows counts per page
+and language, ordered by bugs and negative ratings. It omits free text,
+contacts and URL parameters. Keep the input file outside the repository.
+
+```bash
+pnpm --silent report:feedback < /path/to/feedback.ndjson
+```

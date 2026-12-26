@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin、Android、Java {#kotlin-android-and-java}
+
+[送金を実行する](/ja/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK は、JVM と Android のアプリケーション向けの既定のクライアントスタックです。Iroha リポジトリの `kotlin/` にあり、移植可能なコードが Android の依存関係を取り込まないように、プラットフォームごとに分割されています。
 
@@ -192,6 +194,10 @@ println(status)
 
 ### イベントをストリーミングする {#stream-events}
 
+::: warning
+停止するには `stream.close()` を呼び出します。ストリームはライブ配信のみで、過去のイベントはリプレイされません。送信する前にストリームを開き、再接続後はトランザクションのステータスを読み取ってください。
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-停止するには `stream.close()` を呼び出します。ストリームはライブ配信のみで、過去のイベントはリプレイされません。送信する前にストリームを開き、再接続後はトランザクションのステータスを読み取ってください。
 
 ### エラーを処理する {#handle-errors}
 

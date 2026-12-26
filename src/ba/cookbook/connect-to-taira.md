@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+gpt-6.3-astra
+translation_engine: nllb-200-ct2+gpt-6.3-astra+codex
 ---
 
 # Taira-ға тоташыу {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira-ға тоташып булғанын тикшерегеҙ, клиентт�
 
 ## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 йәки яңыраҡ версияһы, шулай уҡ [Iroha 3-тө урынлаштырыу](/ba/get-started/install-iroha.md) бүлегендәге `iroha` һәм `kagami` башҡарылма файлдары.
+- `curl`, `jq`, шулай уҡ [Iroha 3-тө урынлаштырыу](/ba/get-started/install-iroha.md) бүлегендәге `iroha` һәм `kagami` башҡарылма файлдары.
 - Taira блоктар сылбырын, селтәр ID-һын, мөрәжәғәт нөктәһен, аккаунт профилен һәм һынау селтәре өсөн айырым асҡысты күрһәтеп төҙөлгән `taira.client.toml` файлы. [Taira өсөн клиент конфигурацияһын булдырыу](/ba/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) бүлегендәге күрһәтмәләрҙе үтәгеҙ. Файлды һәм уның асҡысын версиялар менән идара итеү системаһына индермәгеҙ.
 
 ## Аҙымдар {#steps}

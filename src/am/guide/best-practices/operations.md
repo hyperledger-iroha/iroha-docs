@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
+translation_source_hash: 61c862d87b0472d6406bb958d914e3968ddea10be18550a3286eebe4ad78946b
 translation_status: machine-validated
-translation_engine: bing-translator-llm+gpt-6.3-astra
+translation_engine: bing-translator-llm+gpt-6.3-astra+codex
 ---
 
 # ሥራ ማስኬድ {#operations}
@@ -21,24 +21,156 @@ translation_engine: bing-translator-llm+gpt-6.3-astra
 
 ## የአሠራር መመሪያዎች {#runbooks}
 
-- አቻን እንደገና ሲያስጀምሩ፣ የTorii አፈጻጸም ሲቀንስ፣ ቁልፍ ሲጋለጥ፣ የፈቃድ ስህተት ሲከሰት፣ የአገልግሎት ክፍያውን የሚሸፍን መለያ ቀሪ ሒሳብ ሲሟጠጥ፣ ወረፋዎች ሲቆሙና የመረብ መከፋፈል ምልክቶች ሲታዩ የሚከተሏቸውን የአሠራር መመሪያዎች ይጻፉ።
-- ከመጻፍ ክዋኔዎች በፊት የሚደረጉትን የንባብ ብቻ ፍተሻዎች በትክክል ያካትቱ። ይህ በተለይ ለአቻ ምዝገባ፣ ለፈቃድ አሰጣጥና ለግቤት ለውጦች ያስፈልጋል።
-- የአደጋ ጊዜ መገናኛ አድራሻዎችና ጉዳይን ለበላይ አካል የማስተላለፊያ ደንቦች የግል የአሠራር ውሂብ ከያዙ ከሰነዶቹ ማከማቻ ውጭ ያስቀምጧቸው።
-- ከእያንዳንዱ ችግር፣ ልምምድ ወይም ዋና ማሻሻያ በኋላ የአሠራር መመሪያዎቹን ይከልሱ።
+ከተለያዩ ኖዶች የተወሰዱ በርካታ ናሙናዎችን ያነጻጽሩ። ምሳሌዎቹ የአካባቢ አውታረ መረብ ይጠቀማሉ።
 
-[የአሠራር ደህንነት](/am/guide/security/operational-security.md) ይመልከቱ።
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+### የቆመ የስምምነት ሂደት {#stalled-consensus}
+
+`blocks` የመዝገቡን ከፍታ ያሳያል፣ `peers` የተገናኙትን አቻዎች ይቆጥራል፣ `queue_size` ደግሞ በተጠባባቂነት ላይ ያሉትን ግብይቶች ይቆጥራል። አረጋጋጮች ባዶ ብሎኮችን ስለማይፈጥሩ እንቅስቃሴ በሌለበት አውታረ መረብ ላይ ከፍታው አለመለወጡ የተለመደ ነው።
+
+ሥራ ወረፋ ላይ እያለ ቁመቱ በሁሉም ኖዶች ላይ ከቆመ ምልዓተ ጉባኤውን ይፈትሹና ግንኙነቱን ይመልሱ። ብሎኮች መረጋገጥ ካልጀመሩ ለተረኛው ቡድን ያሳውቁ።
+
+::: details ፈጣን ፍተሻዎች · Sumeragi
+
+በኖዱ ይፋዊ የአንድ ጊዜ ሁኔታ ቅጂና በPrometheus በተሰበሰበ የመለኪያ ውሂብ ይጀምሩ። ከዚያ የኦፕሬተር ማንነት ማረጋገጫ የሚፈልገውን የስምምነት ሁኔታ ለማየት CLI ይጠቀሙ። ዒላማው ኖድ የኦፕሬተሩን ቁልፍ የፈቀደ መሆን አለበት፣ ቁልፉም የሚጫነው ፕሮግራሙ ሲሠራ ብቻ ነው። ዱካው ሙሉ መሆን አለበት፣ ፋይሉንም ማንበብ የሚፈቀደው ለባለቤቱ ብቻ ነው። በ`kagami localnet generate` የተፈጠረ የአካባቢ አውታረ መረብ ለአገልግሎት ዝግጁ የሆነ ቁልፍ አለው፦
+
+```bash
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
+
+curl -fsS -H 'Accept: application/json' "$TORII/status" | jq .
+curl -fsS "$TORII/metrics" | grep -E '^sumeragi_(halted|committed_height|applied_height)'
+
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi status
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi diagnostics
+```
+
+:::
+
+| አመልካች | የPrometheus ምሳሌዎች | የሚከታተሉት |
+| --- | --- | --- |
+| የሥራ ሂደት | `sumeragi_committed_height`፣ `sumeragi_applied_height` | የሥራ ጫና ሲኖር ሁለቱም አብረው ማደግ ይገባቸዋል |
+| የስምምነት ሙከራ ለውጦች | `view_changes`፣ `rate(sumeragi_view_changes_total[5m])`፣ `rate(sumeragi_timeout_votes_total[5m])` | እሴቶቹ እየጨመሩ ከሄዱ በጊዜ አጠባበቅ፣ በኖዶች አደረጃጀት፣ በይዘት ወይም በአውታረ መረብ ላይ ችግር እንዳለ ያመለክታሉ |
+| የቆመ የስምምነት ሂደት | `sumeragi_halted` | እሴቱ 1 በሆነ ቁጥር ኦፕሬተር ያስፈልጋል። የ`reason` መለያ ምልክት ምክንያቱን ይገልጻል |
+
+[የኖዶች ብዛትና ምልአተ ጉባኤ](/am/guide/advanced/metrics.md#node-count-and-quorum) · [ምን እንደሚለካ](/am/guide/advanced/metrics.md#what-to-measure)
+
+### Torii ዘግይቷል ወይም አይገኝም {#torii-degraded}
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+የስምምነት ሂደቱ ሥራ መቀበል ሲችል `/readyz` የሚመልሰው `Ready` ነው። የስምምነት ሂደቱን የሚያስኬደው ክፍል ሳይኖር ወይም ቆሞ ሳለ፣ ኖዱ በድንገተኛ ጊዜ Fast ሁነታ ሲሠራ ወይም የነቃ የISO 20022 ድልድይ የኦዲት መዝገቦቹን በቋሚነት ማከማቸት ሲያቅተው `503` ይመልሳል። የጥያቄዎችን ፍሰት ለመቆጣጠር `/readyz`፣ እንደገና ማስነሳት እንደሚያስፈልግ ለመወሰን ደግሞ `/livez` ይጠቀሙ።
+
+**ማረጋገጥ**
+
+ዝግጁ ያልሆኑ ኖዶችን ከትራፊክ ያስወግዱ። የውጭ ንባብ ብቻ ካልተሳካ ፕሮክሲውን ይፈትሹ። `Ready` ሲመለስና ንባብ ሲሳካ ትራፊኩን ይመልሱ።
+
+### የወረፋ አቅም መሟጠጥ {#queue-saturation}
+
+ዋናው መመዘኛ የወረፋው የለውጥ አቅጣጫ ነው። የሚገቡ ግብይቶች TPS ከሚጸድቁ ግብይቶች TPS በልጦ ወረፋው እያደገ ከቀጠለ፣ የአጭር ጊዜ ናሙናዎች ጥሩ ቢመስሉም የተሰማራው ሥርዓት ከአቅሙ በላይ ጫና አለበት።
+
+::: details ፈጣን ፍተሻዎች · /metrics
+
+```bash
+curl -fsS --max-time 10 http://127.0.0.1:8080/metrics | grep -E '^(queue_size|sumeragi_tx_queue_(depth|saturated))'
+```
+
+| መገለጫ | `/status` | ፊርማ ያላቸው የሁኔታ፣ የመስመርና የችግር መለያ መረጃዎች | `/metrics` | ፊርማ ያላቸው የስምምነት ግቤቶች |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | አይ | አይ | አይ | አይ |
+| `operator` (ነባሪ) | አዎ | አዎ | አይ | አይ |
+| `extended` | አዎ | አዎ | አዎ | አይ |
+| `developer` | አዎ | አዎ | አይ | አዎ |
+| `full` | አዎ | አዎ | አዎ | አዎ |
+
+:::
+
+| አመልካች | የPrometheus ምሳሌዎች | የሚከታተሉት |
+| --- | --- | --- |
+| የወረፋ ርዝመት | `queue_size`፣ `sumeragi_tx_queue_depth` | ጫናው ከፍተኛ ሲሆንም ከገደብ ማለፍ የለበትም |
+| የወረፋ አቅም መሟጠጥ | `sumeragi_tx_queue_saturated` | እሴቶቹ ያለማቋረጥ ከዜሮ የተለዩ ከሆኑ ጫናው ከአቅም በላይ ነው |
+
+**ማረጋገጥ**
+
+የመላክና ዳግም የመሞከር ፍጥነት ይቀንሱ። ወረፋው ሲቀንስ፣ ጫናው ሲወገድና ብሎኮች ሲጨምሩ ቀስ በቀስ ይመለሱ።
+
+### አረጋጋጭን መመለስ {#validator-recovery}
+
+ማከማቻው ደህና ከሆነ የውቅር ስህተቶችን አስተካክለው እንደተለመደው ዳግም ያስጀምሩ። ውሂብ ከጠፋ ከታች ያለውን የመመለሻ ሂደት ይከተሉ።
+
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+በሥራ ላይ የሚውለውን ውቅርና የሚገኘውን የጀነሲስ ውሂብ ትክክለኛነት ያረጋግጡ። ከዚያም የአውታረ መረብ ሶኬቶችን ከአድራሻ ጋር ሳያያይዙ ይውጡ። ውቅሩና ጀነሲሱ ትክክል ከሆኑ የጀርባ አገልግሎቱ `Ready` ያሳያል። ውቅሩ ትክክል ሆኖ የጀነሲስ ብሎክ በአካባቢው ካልተገኘ ደግሞ `Pending` ያሳያል። ልክ ኖዱ ለሥራ ሲነሳ እንደሚደረገው፣ የSoraNet ማጓጓዣ ወይም የዥረት ስርጭት ማንነት ከጎደለ በቅድሚያ ይፈጠራል።
+
+::: warning `--sumeragi-assert-fresh-key`
+ውሂቡ ለጠፋበት አረጋጋጭ ይህን አማራጭ ፈጽሞ አይጠቀሙ። እንዲህ ያለው አረጋጋጭ በሥራ ላይ ያሉት አቻዎች ቁልፉን እንደገና እስኪመዘግቡ ድረስ በምንም ነገር ላይ አይፈርምም። በ`kagami localnet generate` በተመነጨ ጥቅል ውስጥ አረጋጋጩን በዚህ መንገድ አንድ ጊዜ ለማስነሳት `nodes/peerN/state/sumeragi-reanchor` የተባለ ባዶ ፋይል ይፍጠሩ።
+:::
+
+**ማረጋገጥ**
+
+ወደ ሌላ አረጋጋጭ ከማለፍዎ በፊት ኖዱ ሌሎቹን መድረሱንና እንደገና ድምፅ መስጠቱን ያረጋግጡ።
+
+| አመልካች | የPrometheus ምሳሌዎች | የሚከታተሉት |
+| --- | --- | --- |
+| የሥራ ሂደት | `sumeragi_committed_height`፣ `sumeragi_applied_height` | የሥራ ጫና ሲኖር ሁለቱም አብረው ማደግ ይገባቸዋል |
+| መፈረም | `sumeragi_signer_present`፣ `sumeragi_abstaining`፣ `sumeragi_unanchored` | ይህ ኖድ ድምፅ ይሰጥ እንደሆነ ያሳያል። ቁልፉ ከማረጋገጫ መሠረቱ ጋር ያልተሳሰረ አረጋጋጭ አይፈርምም |
+
+### ከመጠባበቂያ ቅጂ መመለስ {#restore-backup}
+
+ዋናውን አረጋጋጭ ያቁሙ። የተመለሰውን ቅጂ ከመስመር ውጭ ይፈትሹ። ማንኛውም ፍተሻ ካልተሳካ እንደቆመ ይተዉትና ለተረኛው ቡድን ያሳውቁ።
+
+ቅጂን መልሶ መጫን መሳካቱን ለተጨባጭ ሥራ በማይውሉ አስተናጋጅ ኮምፒውተሮች ላይ ያረጋግጡ። ኖዱ ቆሞ ሳለ ብሎኮቹን ማንበብ እንደሚቻል ለማረጋገጥ `iroha3d --config <file> --check-storage` ያስኪዱ። ብሎኮቹን እንደገና ለማስፈጸምና ውጤቶቹን ከተረጋገጡት ጋር ለማነጻጸር `--check-replay` ያስኪዱ።
+
+```bash
+iroha3d --config node/config.toml --check-storage && \
+  iroha3d --config node/config.toml --check-replay
+```
+
+የአረጋጋጭን ውሂብ መልሰው ከጫኑ ወይም ከቀዱ በኋላ አረጋጋጩን አንድ ጊዜ በ`--sumeragi-storage-restored` ያስነሱ። በአንድ ጊዜ ቢበዛ የ`f` አረጋጋጮችን ውሂብ መልሰው ይጫኑ።
+
+**ማረጋገጥ**
+
+ወደ ሌላ አረጋጋጭ ከማለፍዎ በፊት ኖዱ ሌሎቹን መድረሱንና እንደገና ድምፅ መስጠቱን ያረጋግጡ።
+
+[`--sumeragi-storage-restored`](/am/reference/iroha3d-cli.md#arg-sumeragi-storage-restored)
 
 ## መጠባበቂያ ቅጂዎችና መልሶ ማግኘት {#backups-and-recovery}
 
 - እንደ ሥርዓቱ ፍላጎት ውሂቡን መልሶ ማግኘት የሚያስፈልግበትን የጊዜ ነጥብ መሠረት አድርገው የአቻውን ማከማቻ መጠባበቂያ ቅጂ ያዘጋጁ። የቅጂው ውሂብ እርስ በርሱ እንዲጣጣም በመጀመሪያ ኖዱን ያቁሙ።
 - `<data_dir>/state/kura-sumeragi-records` በማንኛውም መጠባበቂያ ቅጂና የዲስክ ምስል ውስጥ አያካትቱ። እነዚህ የአረጋጋጩ የፊርማ ደህንነት መዝገቦች ናቸው። የቆየ ቅጂ አረጋጋጩ ሁለት ጊዜ ድምፅ እንዳይሰጥ ሊከላከል አይችልም።
-- ቅጂን መልሶ መጫን መሳካቱን ለተጨባጭ ሥራ በማይውሉ አስተናጋጅ ኮምፒውተሮች ላይ ያረጋግጡ። ኖዱ ቆሞ ሳለ ብሎኮቹን ማንበብ እንደሚቻል ለማረጋገጥ `iroha3d --config <file> --check-storage` ያስኪዱ። ብሎኮቹን እንደገና ለማስፈጸምና ውጤቶቹን ከተረጋገጡት ጋር ለማነጻጸር `--check-replay` ያስኪዱ።
-- የአረጋጋጭን ውሂብ መልሰው ከጫኑ ወይም ከቀዱ በኋላ አረጋጋጩን አንድ ጊዜ በ`--sumeragi-storage-restored` ያስነሱ። በአንድ ጊዜ ቢበዛ የ`f` አረጋጋጮችን ውሂብ መልሰው ይጫኑ።
 - የአረጋጋጭ አስተናጋጅ ኮምፒውተር ባይገኝም የተፈረመውን የጀነሲስ ብሎክ፣ የልቀት ሜታዳታን፣ የአቻ ውቅርንና የቁልፍ ጥበቃ መዝገቦችን መልሶ ማግኘት እንዲቻል ያድርጉ።
 - መልሶ የማግኘት ሂደቱ ውሂብን ከሌሎች አቻዎች ጋር የሚያመሳስል፣ ከመጠባበቂያ ቅጂ መልሶ የሚጭን ወይም የተበላሸውን አቻ በአዲስ ማንነት የሚተካ መሆኑን ይመዝግቡ።
 - በተጨባጭ ሥራ ላይ ችግር እስኪከሰት ድረስ ጠብቀው ከመጠባበቂያ ቅጂ መልሶ የመጫን ሂደቶችን ለመጀመሪያ ጊዜ ፈጽሞ አይሞክሩ።
 
+[ከመጠባበቂያ ቅጂ መመለስ](#restore-backup)
+
 ## የለውጥ አስተዳደር {#change-management}
+
+- ከመጻፍ ክዋኔዎች በፊት የሚደረጉትን የንባብ ብቻ ፍተሻዎች በትክክል ያካትቱ። ይህ በተለይ ለአቻ ምዝገባ፣ ለፈቃድ አሰጣጥና ለግቤት ለውጦች ያስፈልጋል።
+- የአደጋ ጊዜ መገናኛ አድራሻዎችና ጉዳይን ለበላይ አካል የማስተላለፊያ ደንቦች የግል የአሠራር ውሂብ ከያዙ ከሰነዶቹ ማከማቻ ውጭ ያስቀምጧቸው።
+- ከእያንዳንዱ ችግር፣ ልምምድ ወይም ዋና ማሻሻያ በኋላ የአሠራር መመሪያዎቹን ይከልሱ።
+
+[የአሠራር ደህንነት](/am/guide/security/operational-security.md) ይመልከቱ።
 
 - በሰንሰለቱ ላይ የሚደረጉ የውቅር ለውጦችን ግምገማ፣ የቅድመ ፍተሻ ንባቦች፣ ፈቃድና ከለውጡ በኋላ ማረጋገጥ እንደሚያስፈልጋቸው ግብይቶች ይያዙ።
 - የኖድ ቅንብሮችን ለመቀየር የኖዱን ፋይል ያስተካክሉ፣ በ`--check-config` ይፈትሹትና ኖዱን እንደገና ያስነሱ። ቅንብሮቹን ከርቀት የሚቀይር በይነገጽ የለም።

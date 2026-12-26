@@ -1,14 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Устранение неполадок при развёртывании {#troubleshooting-deployment-issues}
 
-В этом разделе приведены советы по устранению неполадок при развёртывании Iroha 3. Если ваша проблема здесь не описана, свяжитесь с нами через [Telegram](https://t.me/hyperledgeriroha).
+[Узел не создаёт блоки](./overview.md#no-blocks) · [Руководства по эксплуатации](/ru/guide/best-practices/operations.md#runbooks)
 
 ## Начните со сгенерированных артефактов {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Проверить итоговую конфигурацию и доступные материалы генезиса, а затем завершить работу, не занимая сетевые сокеты. Демон выводит `Ready`, если конфигурация и генезис действительны, или `Pending`, если конфигурация действительна, но генезис-блок локально недоступен. Как и при настоящем запуске, отсутствующая идентичность транспорта SoraNet или потоковой передачи сначала создаётся.
+
 Затем проверьте следующее:
 
 - `iroha3d --config <path>` указывает на собственный файл TOML узла.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 Если демон читает более одного слоя TOML, используйте трассировку конфигурации:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## Новая сеть не создаёт блоки {#new-network-creates-no-blocks}
+
+`blocks` — высота реестра, `peers` — число подключённых узлов, а `queue_size` — число ожидающих транзакций. Валидаторы не создают пустые блоки, поэтому неизменная высота в простаивающей сети — это нормально.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 Если узлы подключаются друг к другу, но высота блоков остаётся равной 1, найдите в журналах `this validator key has no safety record for this chain`. При первом запуске новой сети каждый валидатор нужно один раз запустить с флагом `--sumeragi-assert-fresh-key`:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Скрипт запуска и файл Compose, которые создаёт Kagami, передают этот флаг за вас.
 
 Никогда не используйте этот флаг для валидатора, который потерял свои данные. Такой валидатор ничего не подписывает, пока работающие узлы заново не запишут его ключ. В комплекте файлов, созданном командой `kagami localnet generate`, создайте пустой файл `nodes/peerN/state/sumeragi-reanchor`, чтобы один раз запустить валидатор таким способом.
+
+**Проверка**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Используйте `/livez`, только чтобы определить, отвечает ли процесс. Для допуска трафика используйте `/readyz`. Он отвечает `Ready` или `503` с одним предложением, в котором указана причина.
+
+[Восстановление валидатора](/ru/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker и Compose {#docker-and-compose}
 

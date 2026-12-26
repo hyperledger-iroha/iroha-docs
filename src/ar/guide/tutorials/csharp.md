@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # لغة C# ومنصة .NET {#c-and-net}
+
+[تنفيذ التحويل](/ar/guide/tutorials/index.md#run-the-transfer)
 
 تربط حزمة SDK الخاصة بـ C# تطبيقات .NET بـ Torii. استخدمها لقراءة حالة دفتر الأستاذ، وبناء المعاملات وتوقيعها، وانتظار النهائية، وبث الأحداث. وتوجد الشيفرة المصدرية في مجلد `csharp/` من مستودع Iroha.
 
@@ -17,8 +19,10 @@ translation_engine: claude-opus-5-6
 تحتاج إلى .NET 10 SDK. ويثبّت `csharp/global.json` الإصدار الذي يُبنى به المستودع. استنسخ المستودع عند النسخة نفسها التي تشغّلها عقدتك، ثم ابنِ حزمة SDK:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## بث الأحداث {#stream-events}
 
+::: warning
+البث مباشر فقط. وهو لا يعيد الأحداث التي وقعت قبل فتحه، لذا افتحه قبل الإرسال، واقرأ الحالة أو سجل المعاملات بعد إعادة الاتصال. ويخبرك الحدث بما رأته عقدة واحدة؛ فاستخدم `SubmitAndWaitAsync` لتقرير هل نجحت عملية الدفع.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-البث مباشر فقط. وهو لا يعيد الأحداث التي وقعت قبل فتحه، لذا افتحه قبل الإرسال، واقرأ الحالة أو سجل المعاملات بعد إعادة الاتصال. ويخبرك الحدث بما رأته عقدة واحدة؛ فاستخدم `SubmitAndWaitAsync` لتقرير هل نجحت عملية الدفع.
 
 تعيد `StreamEventsAsync` كل أنواع الأحداث، وتعيد `StreamProofEventsAsync` أحداث التحقق من الإثباتات.
 

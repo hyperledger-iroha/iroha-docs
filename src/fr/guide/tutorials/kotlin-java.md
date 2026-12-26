@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android et Java {#kotlin-android-and-java}
+
+[Exécuter le transfert](/fr/guide/tutorials/index.md#run-the-transfer)
 
 Le SDK Kotlin est la pile cliente par défaut pour les applications JVM et Android. Il se trouve sous `kotlin/` dans le dépôt Iroha et est divisé par plateforme, afin que le code portable n’acquière pas de dépendances Android.
 
@@ -192,6 +194,10 @@ Les classes d’instruction publiques comme `SetKeyValueInstruction` décrivent 
 
 ### Suivre les événements en continu {#stream-events}
 
+::: warning
+Appelez `stream.close()` pour arrêter. Le flux est uniquement en direct et ne rejoue pas les événements passés. Ouvrez-le avant de soumettre, et lisez le statut de la transaction après une reconnexion.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Appelez `stream.close()` pour arrêter. Le flux est uniquement en direct et ne rejoue pas les événements passés. Ouvrez-le avant de soumettre, et lisez le statut de la transaction après une reconnexion.
 
 ### Gérer les erreurs {#handle-errors}
 

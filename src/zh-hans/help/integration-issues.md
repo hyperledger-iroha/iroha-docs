@@ -1,14 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # 排查集成问题 {#troubleshooting-integration-issues}
 
-本部分提供 Iroha 3 集成的故障排除提示。如果此处没有描述你遇到的问题，通过 [Telegram](https://t.me/hyperledgeriroha) 联系我们。
+[交易卡住了](./overview.md#transaction-stuck) · [余额没有变化](./overview.md#balance-unchanged) · [无法从 Taira 水龙头领取测试币](./overview.md#faucet-failed)
 
 ## 客户端无法连接 {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 如果对等节点在 Docker 或 Kubernetes 中运行，使用客户端进程可以访问的主机地址或服务地址。容器内的 `127.0.0.1` 并不指向主机。
 
+::: details 快速检查 · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` 只用于判断进程是否响应。使用 `/readyz` 进行流量准入。它会返回 `Ready`，或返回 `503` 以及一句说明原因的文字。
+
+:::
+
 对于公共 Taira 测试，首先进行未签名的端点探测：
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 如果这些命令因 `502`、TLS、DNS 或超时错误而失败，在调试账户密钥或交易载荷之前，先修复网络可达性问题，或等待公共测试网端点恢复。
 
+**验证**
+
+在运行应用的主机上检查。纠正 URL，等待 `Ready` 响应，然后通过 SDK 再次读取。
+
 ## 交易被拒绝 {#transactions-are-rejected}
 
 大多数交易失败是由身份或授权不匹配造成的：
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - 账户无法支付交易费用
 - 域 ID 缺少数据空间限定，例如 `domain.dataspace`
 
-发送一笔测试交易。每个提交交易的 CLI 命令都需要 `--fee-payer`。调试时使用 `--output-format text`，使错误信息更易读：
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[交易被拒绝](./overview.md#transaction-rejected)
 
 ## 查询返回空结果 {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[余额没有变化](./overview.md#balance-unchanged)
+
 ## 事件流或区块流提前停止 {#event-or-block-streams-stop-early}
 
 区块流和事件流的示例依赖 Torii 流式传输端点。确认对等节点仍在运行，然后使用超时进行测试：
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 到达指定时间后，`--timeout` 会结束整个订阅，即使事件仍在到达。`ledger blocks` 需要具有 `CanReadAllLedgerData` 权限的账户。生成的本地网络客户端拥有该权限。
+
+[事件流或区块流提前停止](./overview.md#event-stream)
 
 对于 HTTP 集成，将你的端点路径与当前的 [Torii 端点参考](/zh-hans/reference/torii-endpoints.md)进行比较。

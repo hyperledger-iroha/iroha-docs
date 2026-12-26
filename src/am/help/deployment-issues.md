@@ -1,14 +1,14 @@
 ---
 translation_locale: am
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # የማሰማራት ችግሮችን መፍታት {#troubleshooting-deployment-issues}
 
-ይህ ክፍል Iroha 3 ሲያሰማሩ የሚያጋጥሙ ችግሮችን ለመፍታት የሚረዱ ምክሮችን ይሰጣል። ያጋጠመዎት ችግር እዚህ ካልተገለጸ በ[Telegram](https://t.me/hyperledgeriroha) ያግኙን።
+[ኖዴ ብሎኮችን አይፈጥርም](./overview.md#no-blocks) · [የአሠራር መመሪያዎች](/am/guide/best-practices/operations.md#runbooks)
 
 ## በመነጩ ፋይሎች ይጀምሩ {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+በሥራ ላይ የሚውለውን ውቅርና የሚገኘውን የጀነሲስ ውሂብ ትክክለኛነት ያረጋግጡ። ከዚያም የአውታረ መረብ ሶኬቶችን ከአድራሻ ጋር ሳያያይዙ ይውጡ። ውቅሩና ጀነሲሱ ትክክል ከሆኑ የጀርባ አገልግሎቱ `Ready` ያሳያል። ውቅሩ ትክክል ሆኖ የጀነሲስ ብሎክ በአካባቢው ካልተገኘ ደግሞ `Pending` ያሳያል። ልክ ኖዱ ለሥራ ሲነሳ እንደሚደረገው፣ የSoraNet ማጓጓዣ ወይም የዥረት ስርጭት ማንነት ከጎደለ በቅድሚያ ይፈጠራል።
+
 ከዚያ የሚከተሉትን ይፈትሹ፦
 
 - `iroha3d --config <path>` ወደ አቻው የራሱ TOML ፋይል እንደሚጠቁም።
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 በስተጀርባ የሚሠራው ፕሮግራም ከአንድ በላይ የTOML ንብርብሮችን ሲያነብ የውቅር እሴቶቹን ምንጭ ለመከታተል የሚያስችለውን ባህሪ ይጠቀሙ፦
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## አዲሱ አውታረ መረብ ብሎኮችን አይፈጥርም {#new-network-creates-no-blocks}
+
+`blocks` የመዝገቡን ከፍታ ያሳያል፣ `peers` የተገናኙትን አቻዎች ይቆጥራል፣ `queue_size` ደግሞ በተጠባባቂነት ላይ ያሉትን ግብይቶች ይቆጥራል። አረጋጋጮች ባዶ ብሎኮችን ስለማይፈጥሩ እንቅስቃሴ በሌለበት አውታረ መረብ ላይ ከፍታው አለመለወጡ የተለመደ ነው።
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 አቻዎቹ ቢገናኙም የብሎክ ከፍታው በ1 ላይ ከቀረ በክንውን መዝገቦቹ ውስጥ `this validator key has no safety record for this chain` የሚለውን መልእክት ይፈልጉ። አዲስ አውታረ መረብ ለመጀመሪያ ጊዜ ሲነሳ እያንዳንዱን አረጋጋጭ በ`--sumeragi-assert-fresh-key` አንድ ጊዜ ማስነሳት አለብዎት፦
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami የሚያመነጫቸው የማስነሻ ስክሪፕትና የCompose ፋይል ይህን አማራጭ በእርስዎ ፈንታ ያስተላልፋሉ።
 
 ውሂቡ ለጠፋበት አረጋጋጭ ይህን አማራጭ ፈጽሞ አይጠቀሙ። እንዲህ ያለው አረጋጋጭ በሥራ ላይ ያሉት አቻዎች ቁልፉን እንደገና እስኪመዘግቡ ድረስ በምንም ነገር ላይ አይፈርምም። በ`kagami localnet generate` በተመነጨ ጥቅል ውስጥ አረጋጋጩን በዚህ መንገድ አንድ ጊዜ ለማስነሳት `nodes/peerN/state/sumeragi-reanchor` የተባለ ባዶ ፋይል ይፍጠሩ።
+
+**ማረጋገጥ**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ሂደቱ ምላሽ ይሰጥ እንደሆነ ለማወቅ ብቻ ይጠቀሙበት። የመረብ ትራፊክ ይቀበል እንደሆነ ለመወሰን `/readyz` ይጠቀሙ። ምላሹ `Ready` ወይም `503` ምክንያቱን ከሚገልጽ አንድ ዓረፍተ ነገር ጋር ይሆናል።
+
+[አረጋጋጭን መመለስ](/am/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker እና Compose {#docker-and-compose}
 

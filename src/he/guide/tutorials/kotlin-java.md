@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Kotlin, Android ו-Java {#kotlin-android-and-java}
+
+[ביצוע ההעברה](/he/guide/tutorials/index.md#run-the-transfer)
 
 ה-SDK של Kotlin הוא ערכת הלקוח של ברירת המחדל ליישומי JVM ו-Android. הוא נמצא תחת `kotlin/` במאגר Iroha ומחולק לפי פלטפורמה, כדי שקוד נייד לא יקבל תלויות ב-Android.
 
@@ -192,6 +194,10 @@ println(status)
 
 ### הזרמת אירועים {#stream-events}
 
+::: warning
+קראו ל-`stream.close()` כדי לעצור. הזרם פועל בזמן אמת בלבד ואינו שולח שוב אירועים קודמים. פתחו אותו לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-קראו ל-`stream.close()` כדי לעצור. הזרם פועל בזמן אמת בלבד ואינו שולח שוב אירועים קודמים. פתחו אותו לפני השליחה, וקראו את סטטוס העסקה אחרי התחברות מחדש.
 
 ### טיפול בשגיאות {#handle-errors}
 

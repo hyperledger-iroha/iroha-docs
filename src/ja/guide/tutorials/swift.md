@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Swift と iOS {#swift-and-ios}
+
+[送金を実行する](/ja/guide/tutorials/index.md#run-the-transfer)
 
 上流のワークスペースで提供される Swift SDK は、`IrohaSwift/` にある Swift パッケージ `IrohaSwift` です。パッケージマニフェストは、`IrohaSwift`、`IrohaSwiftMobileTransports`、`IrohaSwiftTransferUI` の 3 つのライブラリ製品を定義しており、Swift ツール 5.9 を使用して iOS 15 以降と macOS 12 以降を対象としています。
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## イベントをストリーミングする {#stream-events}
 
+::: warning
+`streamEvents(filter:)` は、`ToriiEventFields` のフィールドに対するフィルターを受け取ります。ストリームはライブ配信のみで、過去のイベントはリプレイされません。送信する前にストリームを開き、再接続後はトランザクションのステータスを読み取ってください。
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` は、`ToriiEventFields` のフィールドに対するフィルターを受け取ります。ストリームはライブ配信のみで、過去のイベントはリプレイされません。送信する前にストリームを開き、再接続後はトランザクションのステータスを読み取ってください。
 
 ## エラーを処理する {#handle-errors}
 

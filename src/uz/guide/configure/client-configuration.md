@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI va SDK mijozlari TOML konfiguratsiyasidan foydalanadi. Repozitoriyda j
 <<< @/snippets/client.template.toml
 
 :::
+
+## Mijoz konfiguratsiyasini yarating {#build-a-client-configuration}
+
+Tarmoqni tanlang va boshlang'ich shablonni yuklab oling. O'zingizning mashinangizda to'ldirgichlarni almashtiring. Operator bilan zanjir va tarmoq identifikatorlarini tekshiring. Shaxsiy kalitni alohida faylda saqlang.
+
+<ClientTemplate />
 
 ## Asosiy maydonlar {#core-fields}
 

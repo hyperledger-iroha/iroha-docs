@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Swift և iOS {#swift-and-ios}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 Հիմնական պահոցի աշխատանքային տարածքի տրամադրած Swift SDK-ն `IrohaSwift` Swift փաթեթն է՝ `IrohaSwift/` գրացուցակում։ Փաթեթի մանիֆեստը սահմանում է գրադարանային երեք արտադրանք՝ `IrohaSwift`, `IrohaSwiftMobileTransports` և `IrohaSwiftTransferUI`, և նախատեսված է iOS 15+ և macOS 12+ հարթակների համար՝ Swift tools 5.9-ով։
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+`streamEvents(filter:)`-ը ընդունում է ֆիլտր՝ ըստ `ToriiEventFields`-ի դաշտերի։ Հոսքերը փոխանցում են միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չեն ուղարկում։ Հոսքը բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)`-ը ընդունում է ֆիլտր՝ ըստ `ToriiEventFields`-ի դաշտերի։ Հոսքերը փոխանցում են միայն ընթացիկ իրադարձությունները և անցյալ իրադարձությունները կրկին չեն ուղարկում։ Հոսքը բացեք ուղարկելուց առաջ, իսկ վերամիանալուց հետո կարդացեք գործարքի կարգավիճակը։
 
 ## Սխալների մշակում {#handle-errors}
 

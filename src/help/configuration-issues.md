@@ -1,11 +1,19 @@
 # Troubleshooting Configuration Issues
 
-This section offers troubleshooting tips for Iroha 3 configuration. Make sure you
-[checked the keys](./overview.md#check-the-keys) first, as it is the most
-common source of issues in Iroha.
+Let the daemon check the configuration first. It reports the first problem and
+does not start the node:
 
-If the issue you are experiencing is not described here, contact us via
-[Telegram](https://t.me/hyperledgeriroha).
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Validate the resolved configuration and available genesis material, then exit
+without binding network sockets. The daemon prints `Ready` when the
+configuration and genesis are valid, or `Pending` when the configuration is
+valid but the genesis block is not available locally. As on a real start, a
+missing SoraNet transport or streaming identity is created first.
+
+[Check the keys](./overview.md#check-the-keys)
 
 ## Outdated genesis on a Docker Compose setup
 

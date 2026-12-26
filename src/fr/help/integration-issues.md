@@ -1,14 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Résoudre les problèmes d’intégration {#troubleshooting-integration-issues}
 
-Cette section donne des conseils de dépannage pour l’intégration d’Iroha 3. Si le problème que vous rencontrez n’est pas décrit ici, contactez-nous sur [Telegram](https://t.me/hyperledgeriroha).
+[Ma transaction reste en attente](./overview.md#transaction-stuck) · [Mon solde n’a pas changé](./overview.md#balance-unchanged) · [Le robinet de Taira a échoué](./overview.md#faucet-failed)
 
 ## Le client ne peut pas se connecter {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Si le pair s’exécute dans Docker ou Kubernetes, utilisez l’adresse d’hôte ou de service joignable depuis le processus client. À l’intérieur d’un conteneur, `127.0.0.1` ne désigne pas la machine hôte.
 
+::: details Vérifications rapides · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+N’utilisez `/livez` que pour savoir si le processus répond. Utilisez `/readyz` pour décider d’envoyer du trafic au nœud. Il répond `Ready`, ou `503` avec une phrase qui en donne la raison.
+
+:::
+
 Pour les tests publics sur Taira, commencez par une vérification non signée des points de terminaison :
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Si ces commandes échouent avec `502` ou des erreurs TLS, DNS ou d’expiration, rétablissez l’accès réseau ou attendez que le point de terminaison du réseau de test public soit disponible avant de déboguer les clés de compte ou les charges utiles des transactions.
 
+**Vérifier**
+
+Lancez ces contrôles depuis l’hôte de l’application. Corrigez l’URL, attendez `Ready` et relancez la lecture avec le SDK.
+
 ## Les transactions sont rejetées {#transactions-are-rejected}
 
 La plupart des échecs de transaction viennent d’une identité ou d’une autorisation qui ne correspond pas :
@@ -48,12 +66,7 @@ La plupart des échecs de transaction viennent d’une identité ou d’une auto
 - le compte ne peut pas payer les frais de transaction
 - il manque à un ID de domaine la qualification par son espace de données, comme `domain.dataspace`
 
-Envoyez une transaction de test. Toute commande de la CLI qui soumet une transaction exige `--fee-payer`. Utilisez `--output-format text` pendant le débogage pour lire les erreurs plus facilement :
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Les transactions sont rejetées](./overview.md#transaction-rejected)
 
 ## Les requêtes renvoient des résultats vides {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ Pour vérifier les domaines, commencez par la requête la plus large :
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Mon solde n’a pas changé](./overview.md#balance-unchanged)
+
 ## Les flux d’événements ou de blocs s’arrêtent prématurément {#event-or-block-streams-stop-early}
 
 Les exemples de flux de blocs et d’événements reposent sur les points de terminaison de diffusion en continu de Torii. Vérifiez que le pair est toujours en cours d’exécution, puis testez avec un délai d’expiration :
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` met fin à l’abonnement entier après ce délai, même lorsque des événements continuent d’arriver. `ledger blocks` exige un compte doté de la permission `CanReadAllLedgerData`. Le client du réseau local généré la possède.
+
+[Les flux d’événements ou de blocs s’arrêtent prématurément](./overview.md#event-stream)
 
 Pour les intégrations HTTP, comparez les chemins de vos points de terminaison avec la [référence des points de terminaison Torii](/fr/reference/torii-endpoints.md) actuelle.

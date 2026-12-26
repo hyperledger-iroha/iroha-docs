@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# və .NET {#c-and-net}
+
+[Köçürməni icra edin](/az/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK-sı .NET tətbiqlərini Torii-yə qoşur. Ondan reyestrin vəziyyətini oxumaq, tranzaksiyaları qurmaq və imzalamaq, yekunluğu gözləmək və hadisələri axınla oxumaq üçün istifadə edin. Mənbə kodu Iroha repozitoriyasının `csharp/` qovluğundadır.
 
@@ -17,8 +19,10 @@ O, .NET 10 üçün nəzərdə tutulub və yalnız Ed25519 açarları ilə imzala
 Sizə .NET 10 SDK-sı lazımdır. `csharp/global.json` repozitoriyanın yığıldığı versiyanı bərkidir. Repozitoriyanı qovşağınızla eyni reviziyada klonlayın, sonra SDK-nı yığın:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Onda domeni, hesabı və ya aktiv tərifini qeydiyyatdan keçirmək üçün tipl
 
 ## Hadisələrin axınla oxunması {#stream-events}
 
+::: warning
+Axın yalnız canlıdır. O, açılmazdan əvvəl baş vermiş hadisələri təkrar göndərmir, ona görə də onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə statusu və ya tranzaksiya tarixçəsini oxuyun. Hadisə bir qovşağın nə gördüyünü bildirir; ödənişin uğurlu olub-olmadığına qərar vermək üçün `SubmitAndWaitAsync` metodundan istifadə edin.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Axın yalnız canlıdır. O, açılmazdan əvvəl baş vermiş hadisələri təkrar göndərmir, ona görə də onu tranzaksiyanı göndərməzdən əvvəl açın, yenidən qoşulduqdan sonra isə statusu və ya tranzaksiya tarixçəsini oxuyun. Hadisə bir qovşağın nə gördüyünü bildirir; ödənişin uğurlu olub-olmadığına qərar vermək üçün `SubmitAndWaitAsync` metodundan istifadə edin.
 
 `StreamEventsAsync` bütün hadisə növlərini, `StreamProofEventsAsync` isə sübutların yoxlanması hadisələrini qaytarır.
 

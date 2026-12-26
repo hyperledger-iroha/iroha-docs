@@ -1,14 +1,12 @@
 ---
 translation_locale: ka
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # ინსტალაციის პრობლემების აღმოფხვრა {#troubleshooting-installation-issues}
-
-ეს სექცია გთავაზობთ რჩევებს Iroha 3-ის ინსტალაციის პრობლემების აღმოსაფხვრელად. თუ თქვენი პრობლემა აქ აღწერილი არ არის, დაგვიკავშირდით [Telegram](https://t.me/hyperledgeriroha)-ით.
 
 ## სწრაფი შემოწმებები {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-თუ `cargo metadata` შეცდომას აბრუნებს, `pnpm refresh:iroha --source /path/to/iroha`-ის გაშვებამდე ლოკალური ინსტრუმენტების ნაკრები გამართეთ, რადგან განახლებამ მონაცემთა მოდელის მიმდინარე სქემის გენერირებისთვის შეიძლება Kagami გამოიძახოს.
+დარწმუნდით, რომ `cargo metadata` სამუშაო სივრცის აღწერას JSON ფორმატში აბრუნებს.
 
 ## Rust-ის ინსტრუმენტების ნაკრების პრობლემების აღმოფხვრა {#troubleshooting-rust-toolchain}
 

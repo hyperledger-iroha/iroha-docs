@@ -1,14 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Integratsiya muammolarini bartaraf etish {#troubleshooting-integration-issues}
 
-Bu bo‘limda Iroha 3 integratsiyasidagi muammolarni bartaraf etish bo‘yicha maslahatlar berilgan. Siz duch kelgan muammo bu yerda tavsiflanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
+[Tranzaksiyam to‘xtab qoldi](./overview.md#transaction-stuck) · [Balansim o‘zgarmadi](./overview.md#balance-unchanged) · [Taira kranidan mablag‘ olib bo‘lmadi](./overview.md#faucet-failed)
 
 ## Mijoz ulana olmayapti {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Tugun Docker yoki Kubernetes ichida ishlasa, mijoz jarayoni yetib bora oladigan xost yoki xizmat manzilidan foydalaning. Konteyner ichidagi `127.0.0.1` — xost mashinasi emas.
 
+::: details Tezkor tekshiruvlar · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` dan faqat jarayon javob berayotganini aniqlash uchun foydalaning. Trafikni qabul qilish uchun `/readyz` dan foydalaning. U `Ready` yoki sababni bir gapda aytadigan `503` javobini beradi.
+
+:::
+
 Ommaviy Taira sinovlarini imzosiz so‘nggi nuqta tekshiruvidan boshlang:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Agar bu buyruqlar `502`, TLS, DNS yoki taym-aut xatolari bilan tugasa, hisob kalitlari yoki tranzaksiya foydali yuklaridagi nosozlikni izlashdan oldin tarmoqqa ulanishni tuzating yoki ommaviy sinov tarmog‘ining so‘nggi nuqtasi ishga tushishini kuting.
 
+**Tekshirish**
+
+Tekshiruvlarni ilova ishlayotgan hostdan bajaring. URL manzilini tuzating, `Ready` javobini kuting va SDK orqali qayta o‘qing.
+
 ## Tranzaksiyalar rad etilmoqda {#transactions-are-rejected}
 
 Tranzaksiya xatolarining ko‘pi identifikator yoki avtorizatsiya mos kelmasligidan kelib chiqadi:
@@ -48,12 +66,7 @@ Tranzaksiya xatolarining ko‘pi identifikator yoki avtorizatsiya mos kelmasligi
 - hisob tranzaksiya komissiyasini to‘lay olmaydi
 - domen identifikatorida ma’lumotlar makoni ko‘rsatilmagan; to‘g‘ri shakli `domain.dataspace` kabi bo‘ladi
 
-Sinov tranzaksiyasini yuboring. Tranzaksiya yuboradigan har bir CLI buyrug‘iga `--fee-payer` kerak. Nosozlikni izlashda xatolarni o‘qish osonroq bo‘lishi uchun `--output-format text` dan foydalaning:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Tranzaksiyalar rad etilmoqda](./overview.md#transaction-rejected)
 
 ## So‘rovlar bo‘sh natija qaytarmoqda {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ Domenlarni tekshirishda eng keng so‘rovdan boshlang:
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Balansim o‘zgarmadi](./overview.md#balance-unchanged)
+
 ## Hodisa yoki blok oqimlari muddatidan oldin to‘xtamoqda {#event-or-block-streams-stop-early}
 
 Blok va hodisa oqimi misollari Torii oqim so‘nggi nuqtalariga tayanadi. Tugun hali ham ishlayotganini tekshiring, so‘ng taym-aut bilan sinab ko‘ring:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` hodisalar hali kelayotgan bo‘lsa ham, shu vaqtdan keyin butun obunani tugatadi. `ledger blocks` uchun `CanReadAllLedgerData` ruxsatiga ega hisob kerak. Yaratilgan mahalliy tarmoq mijozida bu ruxsat bor.
+
+[Hodisa yoki blok oqimlari muddatidan oldin to‘xtamoqda](./overview.md#event-stream)
 
 HTTP integratsiyalarida so‘nggi nuqta yo‘llaringizni joriy [Torii so‘nggi nuqtalari ma’lumotnomasi](/uz/reference/torii-endpoints.md) bilan solishtiring.

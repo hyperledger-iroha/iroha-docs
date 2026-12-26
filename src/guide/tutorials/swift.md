@@ -1,5 +1,7 @@
 # Swift and iOS
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The Swift SDK shipped by the upstream workspace is the `IrohaSwift` Swift
 package under `IrohaSwift/`. Its package manifest defines three library
 products—`IrohaSwift`, `IrohaSwiftMobileTransports`, and
@@ -220,15 +222,17 @@ IDs and canonical unprefixed Base58 asset-definition IDs before signing.
 
 ## Stream Events
 
+::: warning
+`streamEvents(filter:)` takes a filter over the fields in `ToriiEventFields`. The
+streams are live only and do not replay past events. Open one before you submit,
+and read the transaction status after a reconnect.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` takes a filter over the fields in `ToriiEventFields`. The
-streams are live only and do not replay past events. Open one before you submit,
-and read the transaction status after a reconnect.
 
 ## Handle Errors
 

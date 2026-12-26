@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Iroha 3 の起動 {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 
 | 方法 | 選ぶ場面 |
 | --- | --- |
-| [管理ネットワーク](#managed-network) | 1 つのコマンドでネットワークを用意したく、ファイルの保存場所は問わない場合 |
 | [生成バンドル](#_1-generate-a-local-multi-peer-network) | 固定のポート、読みやすい設定、自分で制御できるスクリプトが必要な場合 |
+| [管理ネットワーク](#managed-network) | 1 つのコマンドでネットワークを用意したく、ファイルの保存場所は問わない場合 |
 
 パスとポートが予測できるため、他のページでは生成バンドルを使用します。
-
-## 管理ネットワーク {#managed-network}
-
-`kagami localnet up` は、鍵とジェネシスを作成し、4 つのバリデーターを起動し、4 つすべてがテストトランザクションをコミットした時点で終了します。
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-出力には、ネットワークの `account` と `client config` が含まれます。このパスを `iroha` クライアントに渡します。
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` を使うと、同じパスを後でもう一度表示できます。ファイルはプロジェクト外の非公開ディレクトリに置かれ、Git リポジトリまたは Musubi ワークスペースごとに 1 つのストアが使われます。`down` はバリデーターを停止しますが台帳は残すため、次の `up` は停止したところから続行します。`kagami localnet reset local` はその台帳を廃止し、`kagami localnet logs --peer 0 --follow` はバリデーターのログを表示します。
-
-ローカルストレージとパッケージレジストリも必要なネットワークを作成するときは、`--with-storage` を追加します。例：`kagami localnet up registry --with-storage`。
 
 ## 1. 複数ピアのローカルネットワークを生成する {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - Torii の HTTP ポート `8080` から `8083`
 - すぐに使えるクライアント設定 `./localnet/client.toml`
 
+## 2. ネットワークが稼働していることを確認する {#_2-verify-that-the-network-is-up}
+
+最初のピアのステータスエンドポイントを確認します：
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` は台帳の高さ、`peers` は接続中のピアの数、`queue_size` は待機中のトランザクションの数です。バリデーターは空のブロックを作成しないため、アイドル状態のネットワークで高さが変わらないのは正常です。
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+トランザクションを送信する前に、応答が `Ready` になるまで待ちます。 [トラブルシューティング →](/ja/help/overview.md)
+
+台帳の高さだけを読み取るには、次のコマンドを使用します。
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+付属のクライアント設定を CLI に指定すれば、すぐに使用できます：
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+新しいネットワークには、`universal.universal` ドメインがすでに含まれています。トランザクションを送信して、バリデーターが新しいブロックに合意することを確認します。
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+このコマンドは、トランザクションが適用されるまで待ってから、そのレシートを表示します。
+
+::: tip
+CLI のチュートリアル中はネットワークを稼働させたままにし、終了後に停止してください。
+
+[CLI で Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha を起動する他の方法 {#other-options}
+
+### 管理ネットワーク {#managed-network}
+
+`kagami localnet up` は、鍵とジェネシスを作成し、4 つのバリデーターを起動し、4 つすべてがテストトランザクションをコミットした時点で終了します。
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+出力には、ネットワークの `account` と `client config` が含まれます。このパスを `iroha` クライアントに渡します。
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` を使うと、同じパスを後でもう一度表示できます。ファイルはプロジェクト外の非公開ディレクトリに置かれ、Git リポジトリまたは Musubi ワークスペースごとに 1 つのストアが使われます。`down` はバリデーターを停止しますが台帳は残すため、次の `up` は停止したところから続行します。`kagami localnet reset local` はその台帳を廃止し、`kagami localnet logs --peer 0 --follow` はバリデーターのログを表示します。
+
+ローカルストレージとパッケージレジストリも必要なネットワークを作成するときは、`--with-storage` を追加します。例：`kagami localnet up registry --with-storage`。
+
 ### Docker Compose {#docker-compose}
 
 Compose v2 を備えた Linux では、ヘルパースクリプトが公開済みのイメージを使って、別の 4 バリデーターのプロジェクトを準備します。
@@ -104,38 +148,7 @@ kagami docker \
 
 コンテナは `localnet/nodes/` をマウントするため、コンテナのユーザーがこれらのファイルを所有している必要があります。ヘルパースクリプトはこの設定を自動で行います。手動のコマンドを使う場合は、自分で設定する必要があります。
 
-## 2. ネットワークが稼働していることを確認する {#_2-verify-that-the-network-is-up}
-
-最初のピアのステータスエンドポイントを確認します：
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` は台帳の高さ、`peers` は接続中のピアの数、`queue_size` は待機中のトランザクションの数です。バリデーターは空のブロックを作成しないため、アイドル状態のネットワークで高さが変わらないのは正常です。
-
-台帳の高さだけを読み取るには、次のコマンドを使用します。
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-付属のクライアント設定を CLI に指定すれば、すぐに使用できます：
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-新しいネットワークには、`universal.universal` ドメインがすでに含まれています。トランザクションを送信して、バリデーターが新しいブロックに合意することを確認します。
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-このコマンドは、トランザクションが適用されるまで待ってから、そのレシートを表示します。
-
-## 3. Nexus プロファイル {#_3-nexus-profile}
+### Nexus プロファイル {#_3-nexus-profile}
 
 `kagami localnet` で作成したローカルネットワークは、単純な開発者用ネットワークです。レーンやプルーフオブステークのバリデーターなど、SORA Nexus の動作をテストするには、代わりに Nexus バンドルを生成します。
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 ソースツリーの `defaults/nexus/config.toml` は、運用者向けの例です。利用者が用意する必要のある鍵ファイルとジェネシスハッシュを指定しているため、そのままでは起動しません。既存の Nexus ネットワーク用にピアを準備するには、`kagami wizard` を使用します。[SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)を参照してください。
 
-## 4. ローカルネットワークを停止する {#_4-stop-the-local-network}
+## ローカルネットワークを停止する {#_4-stop-the-local-network}
 
 ネイティブで動作する、生成済みのローカルネットワークの場合：
 
@@ -164,4 +177,8 @@ docker compose down
 
 どちらの方法でも台帳は保持されます。以前と同じコマンドで、ネットワークをもう一度起動できます。空の台帳から始めるには、ディレクトリを削除して新しく生成します。
 
-ネットワークが稼働したら、[CLI で Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)に進んでください。
+**管理ネットワーク**
+
+```bash
+kagami localnet down
+```

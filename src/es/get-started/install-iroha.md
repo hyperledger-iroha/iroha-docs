@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ Instala primero lo siguiente:
 - opcionalmente, Docker con Compose v2 en Linux para la red local en contenedores
 - opcionalmente, Python 3.11 o posterior y [ripgrep](https://github.com/BurntSushi/ripgrep) para las comprobaciones de los colaboradores
 
-Ejecuta `make doctor` en la copia de trabajo para ver todo lo que falta, con el comando que instala cada cosa.
-
 ## 2. Clonar el espacio de trabajo {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Ejecuta `make doctor` en la copia de trabajo para ver todo lo que falta, con el comando que instala cada cosa.
 
 ## 3. Compilar el espacio de trabajo {#_3-build-the-workspace}
 
 Compila juntos el daemon, el cliente de línea de comandos y la herramienta de red, y añádelos a tu `PATH`:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 Para los paquetes de contratos, compila también las herramientas de Kotodama:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 Para obtener binarios optimizados, añade `--release` y usa `target/release` en su lugar:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

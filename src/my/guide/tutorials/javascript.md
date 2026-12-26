@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
+translation_source_hash: 5db2763fa72888d4835bbd40be0ba80b02788b8090298af3b1ea9cfb791883e6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # JavaScript နှင့် TypeScript {#javascript-and-typescript}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 လက်ရှိ JavaScript SDK သည် Iroha မူရင်းကုဒ်ဖိုင်တွဲအောက်ရှိ `@iroha/iroha-js` ပက်ကေ့ချ် ဖြစ်သည်။ လယ်ဂျာအခြေအနေ ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်၊ ဖြစ်ရပ်များ ဆက်တိုက်ရယူရန်နှင့် Kotodama စာချုပ်များကို ကွန်ပိုင်လုပ်ရန် Node.js မှ ၎င်းကို သုံးပါ။ ဘရောက်ဇာအက်ပ်များက Torii မှ ဖတ်ရန်နှင့် ဝေါလက်ချိတ်ဆက်ရန် ၎င်း၏ မော်ဂျူးအနည်းငယ်ကို သုံးသည်။
 
@@ -15,8 +17,10 @@ translation_engine: nllb-200-ct2+gpt-6.3-astra
 လက်ရှိတွင် အများသုံး npm မှတ်ပုံတင်စာရင်းမှ ဤပက်ကေ့ချ်ကို မရနိုင်သေးပါ။ ရည်ရွယ်သည့် နုဒ်အတွက် ပုံသေသတ်မှတ်ထားသော Iroha မူရင်းကုဒ်ဗားရှင်း တစ်ခုတည်းမှ တည်ဆောက်ပါ:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/javascript/iroha_js
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd javascript/iroha_js
 npm ci --ignore-scripts
 export IROHA_ROOT="$(cd ../.. && pwd -P)"
 (cd "$IROHA_ROOT" && cargo fetch --locked)
@@ -126,6 +130,7 @@ const signed = await quoteAndSignTransaction(
   { canonicalAuth: { accountId, privateKey: keys.privateKey } },
 );
 const hash = signed.hash.toString("hex");
+console.log("Submitting", hash);
 
 const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
   timeoutMs: 60_000,
@@ -141,21 +146,22 @@ console.log(result.status.kind, result.status.block_height);
 
 ### ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပြီး ပြန်ချိတ်ဆက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
+:::
+
 ```js
-const watcher = new AbortController();
+const signal = AbortSignal.timeout(60_000);
 const filter = field("tx_hash")
   .eq(hash)
   .and(field("tx_status").in(["Approved", "Rejected"]));
 
-for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+for await (const event of torii.streamEvents({ filter, signal })) {
   if (event.event === "stream_error") throw new Error("event stream ended");
   console.log(event.data.status, event.data.rejection_code);
-  watcher.abort();
   break;
 }
 ```
-
-ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပြီး ပြန်ချိတ်ဆက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
 
 ### အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
 

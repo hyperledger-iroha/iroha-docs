@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Iroha 3 شروع کریں {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 | طریقہ | کب منتخب کریں |
 | --- | --- |
-| [منظم نیٹ ورک](#managed-network) | جب آپ ایک کمانڈ سے نیٹ ورک چاہتے ہوں اور اس سے فرق نہ پڑتا ہو کہ اس کی فائلیں کہاں ہیں |
 | [تیار کردہ بنڈل](#_1-generate-a-local-multi-peer-network) | جب آپ مقررہ پورٹس، قابلِ مطالعہ کنفیگریشنز اور اپنے اختیار والے اسکرپٹس چاہتے ہوں |
+| [منظم نیٹ ورک](#managed-network) | جب آپ ایک کمانڈ سے نیٹ ورک چاہتے ہوں اور اس سے فرق نہ پڑتا ہو کہ اس کی فائلیں کہاں ہیں |
 
 باقی صفحات تیار کردہ بنڈل استعمال کرتے ہیں، کیونکہ اس کے پاتھ اور پورٹس پہلے سے معلوم ہوتے ہیں۔
-
-## منظم نیٹ ورک {#managed-network}
-
-`kagami localnet up` کلیدیں اور جینیسس بناتا ہے، چار ویلیڈیٹرز شروع کرتا ہے، اور اس وقت واپس آتا ہے جب چاروں ایک ٹیسٹ ٹرانزیکشن کمٹ کر چکے ہوں:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-آؤٹ پٹ میں نیٹ ورک کا `account` اور `client config` شامل ہوتے ہیں۔ وہ پاتھ `iroha` کلائنٹ کو دیں:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` بعد میں یہی پاتھ دوبارہ دکھاتا ہے۔ فائلیں آپ کے پروجیکٹ سے باہر ایک نجی ڈائریکٹری میں رہتی ہیں، اور ہر Git ریپوزٹری یا Musubi ورک اسپیس کا اپنا الگ اسٹور ہوتا ہے۔ `down` ویلیڈیٹرز کو بند کرتا ہے اور لیجر کو برقرار رکھتا ہے، اس لیے اگلا `up` وہیں سے جاری رہتا ہے جہاں آپ رکے تھے۔ `kagami localnet reset local` اس لیجر کو ریٹائر کر دیتا ہے، اور `kagami localnet logs --peer 0 --follow` کسی ویلیڈیٹر کا لاگ دکھاتا ہے۔
-
-اگر نیٹ ورک کو مقامی اسٹوریج اور پیکج رجسٹری بھی درکار ہو تو اسے بناتے وقت `--with-storage` شامل کریں، مثلاً `kagami localnet up registry --with-storage`۔
 
 ## 1. کئی پیئرز والا مقامی نیٹ ورک بنائیں {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - Torii کی HTTP پورٹس `8080` تا `8083`
 - `./localnet/client.toml` پر استعمال کے لیے تیار کلائنٹ کنفیگریشن
 
+## 2. تصدیق کریں کہ نیٹ ورک چل رہا ہے {#_2-verify-that-the-network-is-up}
+
+پہلے پیئر پر اسٹیٹس اینڈ پوائنٹ جانچیں:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` لیجر کی اونچائی ہے، `peers` جڑے ہوئے پیئرز کی گنتی ہے، اور `queue_size` انتظار میں موجود ٹرانزیکشنز کی گنتی ہے۔ ویلیڈیٹرز خالی بلاکس نہیں بناتے، اس لیے غیر مصروف نیٹ ورک پر اونچائی کا ایک ہی رہنا معمول کی بات ہے۔
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+ٹرانزیکشن بھیجنے سے پہلے `Ready` کے جواب کا انتظار کریں۔ [مسائل کا حل →](/ur/help/overview.md)
+
+صرف لیجر کی اونچائی پڑھنے کے لیے یہ استعمال کریں:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+آپ CLI کو فوراً بنڈل میں شامل کلائنٹ کنفیگریشن کے ساتھ استعمال کر سکتے ہیں:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+نئے نیٹ ورک میں `universal.universal` ڈومین پہلے سے موجود ہوتا ہے۔ یہ جاننے کے لیے کہ ویلیڈیٹرز نئے بلاک پر متفق ہوتے ہیں، ایک ٹرانزیکشن بھیجیں:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+کمانڈ ٹرانزیکشن کے لاگو ہونے تک انتظار کرتی ہے، پھر اس کی رسید دکھاتی ہے۔
+
+::: tip
+CLI کا سبق مکمل ہونے تک نیٹ ورک چلنے دیں۔ پھر اسے بند کریں۔
+
+[CLI سے Iroha 3 چلائیں](/ur/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha چلانے کے دوسرے طریقے {#other-options}
+
+### منظم نیٹ ورک {#managed-network}
+
+`kagami localnet up` کلیدیں اور جینیسس بناتا ہے، چار ویلیڈیٹرز شروع کرتا ہے، اور اس وقت واپس آتا ہے جب چاروں ایک ٹیسٹ ٹرانزیکشن کمٹ کر چکے ہوں:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+آؤٹ پٹ میں نیٹ ورک کا `account` اور `client config` شامل ہوتے ہیں۔ وہ پاتھ `iroha` کلائنٹ کو دیں:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` بعد میں یہی پاتھ دوبارہ دکھاتا ہے۔ فائلیں آپ کے پروجیکٹ سے باہر ایک نجی ڈائریکٹری میں رہتی ہیں، اور ہر Git ریپوزٹری یا Musubi ورک اسپیس کا اپنا الگ اسٹور ہوتا ہے۔ `down` ویلیڈیٹرز کو بند کرتا ہے اور لیجر کو برقرار رکھتا ہے، اس لیے اگلا `up` وہیں سے جاری رہتا ہے جہاں آپ رکے تھے۔ `kagami localnet reset local` اس لیجر کو ریٹائر کر دیتا ہے، اور `kagami localnet logs --peer 0 --follow` کسی ویلیڈیٹر کا لاگ دکھاتا ہے۔
+
+اگر نیٹ ورک کو مقامی اسٹوریج اور پیکج رجسٹری بھی درکار ہو تو اسے بناتے وقت `--with-storage` شامل کریں، مثلاً `kagami localnet up registry --with-storage`۔
+
 ### Docker Compose {#docker-compose}
 
 Compose v2 والے Linux پر ایک معاون اسکرپٹ شائع شدہ امیج استعمال کر کے چار ویلیڈیٹرز کا الگ پروجیکٹ تیار کرتا ہے:
@@ -104,38 +148,7 @@ kagami docker \
 
 کنٹینرز `localnet/nodes/` کو ماؤنٹ کرتے ہیں، اس لیے ان فائلوں کا مالک کنٹینر کا صارف ہونا چاہیے۔ معاون اسکرپٹ یہ کام آپ کے لیے کر دیتا ہے؛ دستی کمانڈ کے ساتھ آپ کو یہ خود کرنا ہوگا۔
 
-## 2. تصدیق کریں کہ نیٹ ورک چل رہا ہے {#_2-verify-that-the-network-is-up}
-
-پہلے پیئر پر اسٹیٹس اینڈ پوائنٹ جانچیں:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` لیجر کی اونچائی ہے، `peers` جڑے ہوئے پیئرز کی گنتی ہے، اور `queue_size` انتظار میں موجود ٹرانزیکشنز کی گنتی ہے۔ ویلیڈیٹرز خالی بلاکس نہیں بناتے، اس لیے غیر مصروف نیٹ ورک پر اونچائی کا ایک ہی رہنا معمول کی بات ہے۔
-
-صرف لیجر کی اونچائی پڑھنے کے لیے یہ استعمال کریں:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-آپ CLI کو فوراً بنڈل میں شامل کلائنٹ کنفیگریشن کے ساتھ استعمال کر سکتے ہیں:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-نئے نیٹ ورک میں `universal.universal` ڈومین پہلے سے موجود ہوتا ہے۔ یہ جاننے کے لیے کہ ویلیڈیٹرز نئے بلاک پر متفق ہوتے ہیں، ایک ٹرانزیکشن بھیجیں:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-کمانڈ ٹرانزیکشن کے لاگو ہونے تک انتظار کرتی ہے، پھر اس کی رسید دکھاتی ہے۔
-
-## Nexus پروفائل {#_3-nexus-profile}
+### Nexus پروفائل {#_3-nexus-profile}
 
 `kagami localnet` سے بنایا گیا مقامی نیٹ ورک ایک سادہ ڈیولپر نیٹ ورک ہے۔ SORA Nexus کا طرزِ عمل، مثلاً اس کی لینز اور پروف آف اسٹیک ویلیڈیٹرز، آزمانے کے لیے اس کے بجائے Nexus بنڈل بنائیں:
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 سورس ٹری میں `defaults/nexus/config.toml` آپریٹرز کے لیے ایک مثال ہے۔ اس میں کلیدی فائلوں اور جینیسس ہیش کے حوالے ہیں جو آپ کو فراہم کرنے ہوتے ہیں، اس لیے یہ اپنے آپ شروع نہیں ہوتی۔ موجودہ Nexus نیٹ ورک کے لیے پیئر تیار کرنے کی خاطر `kagami wizard` استعمال کریں؛ [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md) دیکھیں۔
 
-## 4. مقامی نیٹ ورک بند کریں {#_4-stop-the-local-network}
+## مقامی نیٹ ورک بند کریں {#_4-stop-the-local-network}
 
 تیار کردہ نیٹو مقامی نیٹ ورک کے لیے:
 
@@ -164,4 +177,8 @@ docker compose down
 
 دونوں لیجر کو برقرار رکھتے ہیں۔ نیٹ ورک کو پہلے والی کمانڈ ہی سے دوبارہ شروع کریں۔ خالی لیجر سے آغاز کرنے کے لیے ڈائریکٹری حذف کریں اور نئی بنائیں۔
 
-نیٹ ورک چلنے لگے تو [CLI سے Iroha 3 چلائیں](/ur/get-started/operate-iroha-via-cli.md) پر جائیں۔
+**منظم نیٹ ورک**
+
+```bash
+kagami localnet down
+```

@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# и .NET {#c-and-net}
+
+[Выполнить перевод](/ru/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK подключает приложения .NET к Torii. Используйте его, чтобы читать состояние реестра, собирать и подписывать транзакции, ждать окончательности и получать события потоком. Исходный код находится в каталоге `csharp/` репозитория Iroha.
 
@@ -17,8 +19,10 @@ C# SDK подключает приложения .NET к Torii. Использу
 Вам понадобится .NET 10 SDK. Файл `csharp/global.json` закрепляет версию, с которой собирается репозиторий. Клонируйте репозиторий на той же ревизии, что и ваш узел, затем соберите SDK:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## Потоковое получение событий {#stream-events}
 
+::: warning
+Поток передаёт только текущие события. Он не воспроизводит те, что произошли до его открытия, поэтому откройте его до отправки, а после повторного подключения прочитайте статус или историю транзакций. Событие сообщает, что увидел один узел; чтобы решить, успешен ли платёж, используйте `SubmitAndWaitAsync`.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Поток передаёт только текущие события. Он не воспроизводит те, что произошли до его открытия, поэтому откройте его до отправки, а после повторного подключения прочитайте статус или историю транзакций. Событие сообщает, что увидел один узел; чтобы решить, успешен ли платёж, используйте `SubmitAndWaitAsync`.
 
 `StreamEventsAsync` возвращает события всех типов, а `StreamProofEventsAsync` — события проверки доказательств.
 

@@ -11,38 +11,11 @@ There are two ways to run the network:
 
 | Way | Choose it when |
 | --- | --- |
-| [Managed network](#managed-network) | you want a network with one command and do not care where its files live |
 | [Generated bundle](#_1-generate-a-local-multi-peer-network) | you want fixed ports, readable configs, and scripts you control |
+| [Managed network](#managed-network) | you want a network with one command and do not care where its files live |
 
 The other pages use the generated bundle, because its paths and ports are
 predictable.
-
-## Managed Network
-
-`kagami localnet up` creates the keys and genesis, starts four validators, and
-returns when all four have committed a test transaction:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-The output includes the network's `account` and `client config`. Pass that path
-to the `iroha` client:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` prints the same path again later. The files live in a
-private directory outside your project, one store for each Git repository or
-Musubi workspace. `down` stops the validators and keeps the ledger, so the next
-`up` continues where you stopped. `kagami localnet reset local` retires that ledger, and
-`kagami localnet logs --peer 0 --follow` prints a validator's log.
-
-Add `--with-storage` when you create a network that also needs local storage and
-a package registry, for example `kagami localnet up registry --with-storage`.
 
 ## 1. Generate a Local Multi-Peer Network
 
@@ -85,6 +58,80 @@ The default generated stack exposes:
 - Torii HTTP ports `8080` to `8083`
 - a ready-made client config at `./localnet/client.toml`
 
+## 2. Verify That the Network Is Up
+
+Check the status endpoint on the first peer:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` is the ledger height, `peers` counts the connected peers, and
+`queue_size` counts the transactions that are waiting. Validators do not create
+empty blocks, so a height that stays the same on an idle network is normal.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Wait for `Ready` before sending a transaction. [Troubleshooting →](/help/overview.md)
+
+To read only the ledger height, use:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+You can immediately point the CLI at the bundled client config:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+A new network already contains the `universal.universal` domain. Send a transaction to
+confirm that the validators agree on a new block:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+The command waits until the transaction is applied, then prints its receipt.
+
+::: tip
+Leave the network running for the CLI tutorial. Stop it when you finish.
+
+[Operate Iroha 3 via CLI](/get-started/operate-iroha-via-cli.md)
+:::
+
+## Other ways to run Iroha {#other-options}
+
+### Managed Network
+
+`kagami localnet up` creates the keys and genesis, starts four validators, and
+returns when all four have committed a test transaction:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+The output includes the network's `account` and `client config`. Pass that path
+to the `iroha` client:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` prints the same path again later. The files live in a
+private directory outside your project, one store for each Git repository or
+Musubi workspace. `down` stops the validators and keeps the ledger, so the next
+`up` continues where you stopped. `kagami localnet reset local` retires that ledger, and
+`kagami localnet logs --peer 0 --follow` prints a validator's log.
+
+Add `--with-storage` when you create a network that also needs local storage and
+a package registry, for example `kagami localnet up registry --with-storage`.
+
 ### Docker Compose
 
 On Linux with Compose v2, a helper script uses the published image to prepare a
@@ -115,41 +162,7 @@ The containers mount `localnet/nodes/`, so the container user must own those
 files. The helper script sets this up for you; with the manual command you must
 do it yourself.
 
-## 2. Verify That the Network Is Up
-
-Check the status endpoint on the first peer:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` is the ledger height, `peers` counts the connected peers, and
-`queue_size` counts the transactions that are waiting. Validators do not create
-empty blocks, so a height that stays the same on an idle network is normal.
-
-To read only the ledger height, use:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-You can immediately point the CLI at the bundled client config:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-A new network already contains the `universal.universal` domain. Send a transaction to
-confirm that the validators agree on a new block:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-The command waits until the transaction is applied, then prints its receipt.
-
-## 3. Nexus Profile
+### Nexus Profile {#_3-nexus-profile}
 
 A local network created with `kagami localnet` is a plain developer network. To
 test SORA Nexus behavior, such as its lanes and proof-of-stake validators,
@@ -169,7 +182,7 @@ on its own. To prepare a peer for an existing Nexus network, use
 `kagami wizard`; see
 [Connect to SORA Nexus dataspaces](/get-started/sora-nexus-dataspaces.md).
 
-## 4. Stop the Local Network
+## Stop the Local Network {#_4-stop-the-local-network}
 
 For a native generated localnet:
 
@@ -187,5 +200,8 @@ docker compose down
 Both keep the ledger. Start the network again with the same command as before.
 To begin with an empty ledger, delete the directory and generate a new one.
 
-After the network is running, continue with
-[Operate Iroha 3 via CLI](/get-started/operate-iroha-via-cli.md).
+**Managed Network**
+
+```bash
+kagami localnet down
+```

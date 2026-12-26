@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Запуск Iroha 3 {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 
 | Способ | Когда выбирать |
 | --- | --- |
-| [Управляемая сеть](#managed-network) | вы хотите получить сеть одной командой и вам не важно, где лежат её файлы |
 | [Сгенерированный комплект](#_1-generate-a-local-multi-peer-network) | вам нужны фиксированные порты, читаемые конфигурации и скрипты под вашим контролем |
+| [Управляемая сеть](#managed-network) | вы хотите получить сеть одной командой и вам не важно, где лежат её файлы |
 
 На остальных страницах используется сгенерированный комплект, потому что его пути и порты предсказуемы.
-
-## Управляемая сеть {#managed-network}
-
-`kagami localnet up` создаёт ключи и генезис, запускает четыре валидатора и завершается, когда все четыре зафиксировали тестовую транзакцию:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-В выводе есть поля `account` и `client config` этой сети. Передайте путь к конфигурации клиенту `iroha`:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` позже снова выведет тот же путь. Файлы хранятся в приватном каталоге вне вашего проекта, по одному хранилищу на каждый репозиторий Git или рабочее пространство Musubi. `down` останавливает валидаторы и сохраняет реестр, поэтому следующий `up` продолжит с того места, где вы остановились. `kagami localnet reset local` выводит этот реестр из использования, а `kagami localnet logs --peer 0 --follow` показывает журнал валидатора.
-
-Добавьте `--with-storage`, если создаёте сеть, которой нужны также локальное хранилище и реестр пакетов, например `kagami localnet up registry --with-storage`.
 
 ## 1. Создание локальной сети из нескольких узлов {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - порты HTTP Torii с `8080` по `8083`
 - готовую конфигурацию клиента в `./localnet/client.toml`
 
+## 2. Проверка работы сети {#_2-verify-that-the-network-is-up}
+
+Проверьте конечную точку статуса на первом узле:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` — высота реестра, `peers` — число подключённых узлов, а `queue_size` — число ожидающих транзакций. Валидаторы не создают пустые блоки, поэтому неизменная высота в простаивающей сети — это нормально.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Перед отправкой транзакции дождитесь ответа `Ready`. [Устранение неполадок →](/ru/help/overview.md)
+
+Чтобы прочитать только высоту реестра, выполните:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+Вы можете сразу указать CLI конфигурацию клиента из комплекта:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+В новой сети уже есть домен `universal.universal`. Отправьте транзакцию, чтобы убедиться, что валидаторы согласуют новый блок:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Команда ждёт применения транзакции, а затем выводит её квитанцию.
+
+::: tip
+Оставьте сеть запущенной на время работы с CLI. Остановите её по завершении.
+
+[Работа с Iroha 3 через CLI](/ru/get-started/operate-iroha-via-cli.md)
+:::
+
+## Другие способы запуска Iroha {#other-options}
+
+### Управляемая сеть {#managed-network}
+
+`kagami localnet up` создаёт ключи и генезис, запускает четыре валидатора и завершается, когда все четыре зафиксировали тестовую транзакцию:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+В выводе есть поля `account` и `client config` этой сети. Передайте путь к конфигурации клиенту `iroha`:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` позже снова выведет тот же путь. Файлы хранятся в приватном каталоге вне вашего проекта, по одному хранилищу на каждый репозиторий Git или рабочее пространство Musubi. `down` останавливает валидаторы и сохраняет реестр, поэтому следующий `up` продолжит с того места, где вы остановились. `kagami localnet reset local` выводит этот реестр из использования, а `kagami localnet logs --peer 0 --follow` показывает журнал валидатора.
+
+Добавьте `--with-storage`, если создаёте сеть, которой нужны также локальное хранилище и реестр пакетов, например `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 На Linux с Compose v2 вспомогательный скрипт подготавливает из опубликованного образа отдельный проект с четырьмя валидаторами:
@@ -104,38 +148,7 @@ kagami docker \
 
 Контейнеры монтируют `localnet/nodes/`, поэтому эти файлы должны принадлежать пользователю контейнера. Вспомогательный скрипт настраивает это сам; при ручном запуске команды это нужно сделать вам.
 
-## 2. Проверка работы сети {#_2-verify-that-the-network-is-up}
-
-Проверьте конечную точку статуса на первом узле:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` — высота реестра, `peers` — число подключённых узлов, а `queue_size` — число ожидающих транзакций. Валидаторы не создают пустые блоки, поэтому неизменная высота в простаивающей сети — это нормально.
-
-Чтобы прочитать только высоту реестра, выполните:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-Вы можете сразу указать CLI конфигурацию клиента из комплекта:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-В новой сети уже есть домен `universal.universal`. Отправьте транзакцию, чтобы убедиться, что валидаторы согласуют новый блок:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-Команда ждёт применения транзакции, а затем выводит её квитанцию.
-
-## 3. Профиль Nexus {#_3-nexus-profile}
+### Профиль Nexus {#_3-nexus-profile}
 
 Локальная сеть, созданная командой `kagami localnet`, — это простая сеть для разработки. Чтобы проверить поведение SORA Nexus, например полосы и валидаторов proof-of-stake, сгенерируйте комплект Nexus:
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 `defaults/nexus/config.toml` в дереве исходного кода — это пример для операторов. В нём указаны файлы ключей и хеш генезиса, которые должны предоставить вы, поэтому сам по себе он не запустится. Чтобы подготовить узел для существующей сети Nexus, используйте `kagami wizard`; см. раздел [Подключение к пространствам данных SORA Nexus](/ru/get-started/sora-nexus-dataspaces.md).
 
-## 4. Остановка локальной сети {#_4-stop-the-local-network}
+## Остановка локальной сети {#_4-stop-the-local-network}
 
 Для сгенерированной локальной сети без контейнеров:
 
@@ -164,4 +177,8 @@ docker compose down
 
 Оба способа сохраняют реестр. Чтобы снова запустить сеть, выполните ту же команду, что и раньше. Чтобы начать с пустого реестра, удалите каталог и сгенерируйте новый.
 
-Когда сеть заработает, перейдите к разделу [Работа с Iroha 3 через CLI](/ru/get-started/operate-iroha-via-cli.md).
+**Управляемая сеть**
+
+```bash
+kagami localnet down
+```

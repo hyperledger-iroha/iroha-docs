@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# 与 .NET {#c-and-net}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK 将 .NET 应用程序连接到 Torii。使用它读取账本状态、构建并签名交易、等待最终性，以及流式接收事件。源代码位于 Iroha 仓库的 `csharp/` 目录中。
 
@@ -17,8 +19,10 @@ C# SDK 将 .NET 应用程序连接到 Torii。使用它读取账本状态、构�
 你需要 .NET 10 SDK。`csharp/global.json` 固定了构建该仓库所用的版本。克隆与你的节点修订版本相同的仓库，然后构建 SDK：
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## 流式接收事件 {#stream-events}
 
+::: warning
+事件流只提供实时数据。它不会重放打开之前发生的事件，因此应在提交之前打开它，并在重新连接后读取状态或交易历史记录。事件只说明一个节点看到了什么；要判断支付是否成功，使用 `SubmitAndWaitAsync`。
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-事件流只提供实时数据。它不会重放打开之前发生的事件，因此应在提交之前打开它，并在重新连接后读取状态或交易历史记录。事件只说明一个节点看到了什么；要判断支付是否成功，使用 `SubmitAndWaitAsync`。
 
 `StreamEventsAsync` 返回所有事件类型，`StreamProofEventsAsync` 返回证明验证事件。
 

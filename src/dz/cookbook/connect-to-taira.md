@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Taira ལུ་མཐུད་ནི {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira ལུ་མཐུད་ཚུགསཔ་ངེས་གཏན་བཟ�
 
 ## སྔོན་དགོས {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ཡན་ཆད་དང་ [Iroha 3 གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md) ལས་ཐོབ་མི་ `iroha` དང་ `kagami` བཱའི་ན་རི་ཚུ།
+- `curl`, `jq` དང་ [Iroha 3 གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md) ལས་ཐོབ་མི་ `iroha` དང་ `kagami` བཱའི་ན་རི་ཚུ།
 - Taira སྡེབ་ཐག་དང་ ཡོངས་འབྲེལ་གྱི་ ID མཐུད་ས་ རྩིས་ཐོའི་གསལ་སྡུད་དང་བརྟག་དཔྱད་ཡོངས་འབྲེལ་ལུ་ཟུར་བཞག་མི་ལྡེ་མིག་གིས་བཟོ་མི་ `taira.client.toml` ཅིག། [Taira ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་བཟོ་ནི](/dz/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) ལྟར་འབད་དེ་ ཡིག་སྣོད་དང་དེ་གི་ལྡེ་མིག་འབྱུང་ཁུངས་ཀོཌི་ཚད་འཛིན་ནང་མ་བཙུགས།
 
 ## རིམ་པ་ཚུ {#steps}

@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Swift va iOS {#swift-and-ios}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 Asosiy ish maydoni yetkazadigan Swift SDK — `IrohaSwift/` katalogidagi `IrohaSwift` Swift paketi. Uning paket manifesti uchta kutubxona mahsulotini — `IrohaSwift`, `IrohaSwiftMobileTransports` va `IrohaSwiftTransferUI` — belgilaydi hamda Swift vositalari 5.9 bilan iOS 15+ va macOS 12+ tizimlariga mo‘ljallangan.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+`streamEvents(filter:)` `ToriiEventFields` maydonlari bo‘yicha filtrni qabul qiladi. Oqimlar faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Oqimni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` `ToriiEventFields` maydonlari bo‘yicha filtrni qabul qiladi. Oqimlar faqat jonli uzatiladi va o‘tgan hodisalarni qayta yubormaydi. Oqimni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa tranzaksiya holatini o‘qing.
 
 ## Xatolarni qayta ishlash {#handle-errors}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK-ն `iroha` crate-ն է։ Այն օգտագործում է տվյալների նույն տիպերը, ինչ հանգույցը։ Դրա միջոցով Rust հավելվածից կարող եք կարդալ մատյանի վիճակը, կառուցել և ստորագրել գործարքներ, սպասել վերջնականության և ստանալ իրադարձությունների հոսքը։
 
@@ -23,10 +25,11 @@ Rust SDK-ն `iroha` crate-ն է։ Այն օգտագործում է տվյալն�
 Կլոնավորեք աշխատանքային տարածքը, անցեք այն քոմիթին, որով աշխատում է ձեր ցանցը, և կառուցեք CLI-ն։ Պահոցն իր Rust գործիքաշարի տարբերակն ամրագրում է `rust-toolchain.toml`-ում՝
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Այնուհետև [պատրաստեք տեղային ցանց](/hy/guide/tutorials/index.md#prepare-a-local-network) և կլիենտի գեներացված կազմաձևումով ցուցակագրեք դրա դոմենները՝
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Իրադարձությունների հոսքի ստացում {#stream-events}
 
+::: warning
+Հոսքը բացեք ուղարկելուց առաջ։ Այն փոխանցում է միայն ընթացիկ իրադարձությունները. չի վերամիանում և անցյալ իրադարձությունները կրկին չի ուղարկում։ Ընդհատումից հետո կարդացեք գործարքի կարգավիճակը։
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Հոսքը բացեք ուղարկելուց առաջ։ Այն փոխանցում է միայն ընթացիկ իրադարձությունները. չի վերամիանում և անցյալ իրադարձությունները կրկին չի ուղարկում։ Ընդհատումից հետո կարդացեք գործարքի կարգավիճակը։
 
 `account.blocks().subscribe(height)`-ը հոսքով փոխանցում է ամբողջական բլոկները։ Հաշվին անհրաժեշտ է `CanReadAllLedgerData` թույլտվությունը։
 

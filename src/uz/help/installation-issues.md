@@ -1,14 +1,12 @@
 ---
 translation_locale: uz
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # O‘rnatish muammolarini bartaraf etish {#troubleshooting-installation-issues}
-
-Bu bo‘limda Iroha 3 ni o‘rnatishdagi muammolarni bartaraf etish bo‘yicha maslahatlar berilgan. Siz duch kelgan muammo bu yerda tavsiflanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
 
 ## Tezkor tekshiruvlar {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` xato bilan tugasa, `pnpm refresh:iroha --source /path/to/iroha` ni ishga tushirishdan oldin mahalliy vositalar to‘plamini tuzating, chunki yangilash joriy ma’lumotlar modeli sxemasini yaratish uchun Kagami vositasini chaqirishi mumkin.
+`cargo metadata` ish maydoni tavsifini JSON formatida qaytarishini tekshiring.
 
 ## Rust vositalar to‘plami muammolarini bartaraf etish {#troubleshooting-rust-toolchain}
 

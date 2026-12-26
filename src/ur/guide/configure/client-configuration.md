@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha کے CLI اور SDK کلائنٹس TOML کنفیگریشن استعمال 
 <<< @/snippets/client.template.toml
 
 :::
+
+## کلائنٹ کنفیگریشن بنائیں {#build-a-client-configuration}
+
+ایک نیٹ ورک کا انتخاب کریں اور ایک ابتدائی ٹیمپلیٹ ڈاؤن لوڈ کریں۔ پلیس ہولڈرز کو اپنی مشین پر تبدیل کریں۔ آپریٹر کے ساتھ چین اور نیٹ ورک کے شناخت کنندگان کی تصدیق کریں۔ نجی کلید کو الگ فائل میں رکھیں۔
+
+<ClientTemplate />
 
 ## بنیادی فیلڈز {#core-fields}
 

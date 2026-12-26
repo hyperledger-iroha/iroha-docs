@@ -1,14 +1,14 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # פתרון בעיות פריסה {#troubleshooting-deployment-issues}
 
-המדור הזה מציע עצות לפתרון בעיות בפריסות של Iroha 3. אם הבעיה שלכם אינה מתוארת כאן, פנו אלינו דרך [Telegram](https://t.me/hyperledgeriroha).
+[הצומת שלי לא מייצר בלוקים](./overview.md#no-blocks) · [נוהלי תפעול](/he/guide/best-practices/operations.md#runbooks)
 
 ## התחלה מן הארטיפקטים שנוצרו {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+מאמת את התצורה המחושבת ואת חומרי הבראשית הזמינים, ומסיים בלי לפתוח שקעי רשת. הדמון מדפיס `Ready` כשהתצורה ובלוק הבראשית תקינים, או `Pending` כשהתצורה תקינה אבל בלוק הבראשית אינו זמין מקומית. כמו בהפעלה אמיתית, זהות חסרה לתעבורה של SoraNet או להזרמה נוצרת קודם.
+
 אחר כך בדקו את הפריטים האלה:
 
 - `iroha3d --config <path>` מפנה לקובץ ה-TOML של העמית עצמו.
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 השתמשו במעקב אחר התצורה כשהדמון קורא יותר משכבת TOML אחת:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## רשת חדשה אינה יוצרת בלוקים {#new-network-creates-no-blocks}
+
+`blocks` הוא גובה ספר החשבונות, `peers` סופר את העמיתים המחוברים, ו-`queue_size` סופר את העסקאות הממתינות. מאמתים אינם יוצרים בלוקים ריקים, ולכן גובה שאינו משתנה ברשת לא פעילה הוא מצב תקין.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 אם העמיתים מתחברים אבל גובה הבלוק נשאר 1, חפשו ביומנים את `this validator key has no safety record for this chain`. באתחול הראשון של רשת חדשה, יש להפעיל כל מאמת פעם אחת עם `--sumeragi-assert-fresh-key`:
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 סקריפט ההפעלה וקובץ ה-Compose ש-Kagami יוצר מעבירים את הדגל הזה עבורכם.
 
 לעולם אל תשתמשו בדגל הזה עבור מאמת שאיבד את הנתונים שלו. מאמת כזה אינו חותם על דבר עד שהעמיתים הפעילים רושמים שוב את המפתח שלו. בחבילה שנוצרה באמצעות `kagami localnet generate`, צרו את הקובץ הריק `nodes/peerN/state/sumeragi-reanchor` כדי להפעיל את המאמת פעם אחת בדרך הזאת.
+
+**אימות**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+השתמשו ב-`/livez` רק כדי לקבוע אם התהליך משיב. השתמשו ב-`/readyz` כדי להחליט אם להפנות אליו תעבורה. היא משיבה `Ready`, או `503` עם משפט אחד שמציין את הסיבה.
+
+[שחזור מאמת](/he/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker ו-Compose {#docker-and-compose}
 

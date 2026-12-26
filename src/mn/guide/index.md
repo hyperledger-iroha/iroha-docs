@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: claude-opus-5-6
 # Гарын авлага {#guide}
 
 Iroha дээр хөгжүүлэх, түүнийг ажиллуулах эсвэл түүнтэй интеграц хийх үедээ энэ хэсгийг ашиглана уу. Анхны клиентдээ SDK хичээлүүдээс эхэлж, хуваалцсан сүлжээнд байршуулахаас өмнө шилдэг туршлага болон операторын лавлагаа руу шилжинэ үү.
+
+[Аппликейшн үүсгэх](/mn/guide/applications.md)
 
 ## Хэсгүүд {#sections}
 

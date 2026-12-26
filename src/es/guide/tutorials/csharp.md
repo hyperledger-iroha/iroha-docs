@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# y .NET {#c-and-net}
+
+[Ejecutar la transferencia](/es/guide/tutorials/index.md#run-the-transfer)
 
 El SDK de C# conecta aplicaciones .NET con Torii. Úsalo para leer el estado del libro mayor, construir y firmar transacciones, esperar la finalidad y recibir eventos en tiempo real. El código fuente está en el directorio `csharp/` del repositorio de Iroha.
 
@@ -17,8 +19,10 @@ Está destinado a .NET 10 y firma solo con claves Ed25519. Para una cuenta con o
 Necesitas el SDK de .NET 10. `csharp/global.json` fija la versión con la que se compila el repositorio. Clona el repositorio en la misma revisión que tu nodo y después compila el SDK:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ No tiene ningún método tipado para registrar un dominio, una cuenta o una defi
 
 ## Recibir eventos en tiempo real {#stream-events}
 
+::: warning
+El flujo es solo en vivo. No reproduce los eventos anteriores a su apertura, así que ábrelo antes de enviar y lee el estado o el historial de transacciones después de reconectarte. Un evento te dice lo que vio un nodo; usa `SubmitAndWaitAsync` para decidir si un pago se completó correctamente.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-El flujo es solo en vivo. No reproduce los eventos anteriores a su apertura, así que ábrelo antes de enviar y lee el estado o el historial de transacciones después de reconectarte. Un evento te dice lo que vio un nodo; usa `SubmitAndWaitAsync` para decidir si un pago se completó correctamente.
 
 `StreamEventsAsync` devuelve todos los tipos de evento, y `StreamProofEventsAsync` devuelve los eventos de verificación de pruebas.
 

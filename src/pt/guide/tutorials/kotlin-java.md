@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android e Java {#kotlin-android-and-java}
+
+[Executar a transferência](/pt/guide/tutorials/index.md#run-the-transfer)
 
 O SDK para Kotlin é a pilha de cliente padrão para aplicações JVM e Android. Ele fica em `kotlin/` no repositório do Iroha e é dividido por plataforma para que o código portável não adquira dependências do Android.
 
@@ -192,6 +194,10 @@ As classes públicas de instrução, como `SetKeyValueInstruction`, descrevem um
 
 ### Receber eventos em tempo real {#stream-events}
 
+::: warning
+Chame `stream.close()` para parar. O stream é apenas em tempo real e não reproduz eventos passados. Abra-o antes de enviar e leia o status da transação após uma reconexão.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Chame `stream.close()` para parar. O stream é apenas em tempo real e não reproduz eventos passados. Abra-o antes de enviar e leia o status da transação após uma reconexão.
 
 ### Tratar erros {#handle-errors}
 

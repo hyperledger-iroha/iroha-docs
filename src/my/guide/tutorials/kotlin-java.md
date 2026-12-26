@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Kotlin၊ Android နှင့် Java {#kotlin-android-and-java}
+
+[လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန်](/my/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK သည် JVM နှင့် Android အက်ပ်များအတွက် မူလသတ်မှတ်ထားသည့် ကလိုင်းယင့်ဆော့ဖ်ဝဲအစု ဖြစ်သည်။ Iroha ကုဒ်သိုလှောင်ရာ၏ `kotlin/` အောက်တွင် ရှိပြီး စနစ်အမျိုးမျိုးတွင် သုံးနိုင်သည့် ကုဒ်က Android အစိတ်အပိုင်းများကို မှီခိုစရာမလိုအောင် ပလက်ဖောင်းအလိုက် ခွဲထားသည်။
 
@@ -192,6 +194,10 @@ Torii က ထရန်ဇက်ရှင်ကို လက်ခံသည့်
 
 ### ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
+::: warning
+ရပ်ရန် `stream.close()` ကို ခေါ်ပါ။ ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပြီး ပြန်ချိတ်ဆက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-ရပ်ရန် `stream.close()` ကို ခေါ်ပါ။ ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းကို ဖွင့်ပြီး ပြန်ချိတ်ဆက်ပြီးနောက် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
 
 ### အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
 

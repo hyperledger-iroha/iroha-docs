@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# et .NET {#c-and-net}
+
+[Exécuter le transfert](/fr/guide/tutorials/index.md#run-the-transfer)
 
 Le SDK C# connecte les applications .NET à Torii. Utilisez-le pour lire l’état du registre, construire et signer des transactions, attendre la finalité et suivre les événements en continu. Le code source se trouve dans le répertoire `csharp/` du dépôt Iroha.
 
@@ -17,8 +19,10 @@ Il cible .NET 10 et ne signe qu’avec des clés Ed25519. Pour un compte doté d
 Vous avez besoin du SDK .NET 10. `csharp/global.json` épingle la version avec laquelle le dépôt est compilé. Clonez le dépôt à la même révision que votre nœud, puis compilez le SDK :
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Il n’a pas de méthode typée pour enregistrer un domaine, un compte ou une d�
 
 ## Suivre les événements en continu {#stream-events}
 
+::: warning
+Le flux est uniquement en direct. Il ne rejoue pas les événements survenus avant son ouverture ; ouvrez-le donc avant de soumettre, et lisez le statut ou l’historique des transactions après une reconnexion. Un événement vous indique ce qu’un seul nœud a vu ; utilisez `SubmitAndWaitAsync` pour déterminer si un paiement a réussi.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Le flux est uniquement en direct. Il ne rejoue pas les événements survenus avant son ouverture ; ouvrez-le donc avant de soumettre, et lisez le statut ou l’historique des transactions après une reconnexion. Un événement vous indique ce qu’un seul nœud a vu ; utilisez `SubmitAndWaitAsync` pour déterminer si un paiement a réussi.
 
 `StreamEventsAsync` renvoie tous les types d’événements, et `StreamProofEventsAsync` renvoie les événements de vérification de preuve.
 

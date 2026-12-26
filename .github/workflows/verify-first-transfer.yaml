@@ -1,0 +1,199 @@
+name: Verify a first transfer on a disposable localnet
+
+on:
+  # An explicit branch prefix also works before the workflow lands on main.
+  push:
+    branches: ['verify-sdk/**']
+    paths:
+      - .github/workflows/verify-first-transfer.yaml
+      - examples/first-transfer/**
+      - etc/first_transfer_report.py
+      - etc/*first-transfer.py
+      - src/public/examples/first-transfer.zip
+      - provenance/iroha.json
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: Client to build and run (Swift requires a locally validated Apple bridge)
+        type: choice
+        default: all
+        options: [all, cli, rust, javascript, python, kotlin, csharp]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_INCREMENTAL: '0'
+  SELECTION: ${{ inputs.sdk || 'all' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      clients: ${{ steps.pinned.outputs.clients }}
+      commit: ${{ steps.pinned.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the download and select the documented revision
+        id: pinned
+        run: |
+          python3 etc/package-first-transfer.py --check
+          python3 -B etc/test-first-transfer.py
+          node -e 'console.log("commit=" + require("./provenance/iroha.json").source.commit)' >> "$GITHUB_OUTPUT"
+          clients=$(python3 etc/first_transfer_report.py "$SELECTION")
+          echo "clients=$clients" >> "$GITHUB_OUTPUT"
+
+  tools:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: hyperledger-iroha/iroha
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - name: Build the pinned localnet tools once
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ needs.plan.outputs.commit }}"
+          df -h .
+          free -h
+          cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha -p iroha_kagami --bin kagami
+          tar -C target/debug -cf "$RUNNER_TEMP/tools.tar" iroha3d iroha kagami
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localnet-tools
+          path: ${{ runner.temp }}/tools.tar
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  transfer:
+    needs: [plan, tools]
+    name: Verify ${{ matrix.sdk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ${{ fromJSON(needs.plan.outputs.clients) }}
+    env:
+      SDK: ${{ matrix.sdk }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: matrix.sdk == 'javascript'
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          repository: hyperledger-iroha/iroha
+          ref: ${{ needs.plan.outputs.commit }}
+          path: .upstream/iroha
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.sdk == 'kotlin'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        if: matrix.sdk == 'csharp'
+        with:
+          global-json-file: .upstream/iroha/csharp/global.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: localnet-tools
+          path: ${{ runner.temp }}
+      - name: Install the matching localnet tools
+        working-directory: .upstream/iroha
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ needs.plan.outputs.commit }}"
+          mkdir -p "$RUNNER_TEMP/tools"
+          tar -xf "$RUNNER_TEMP/tools.tar" -C "$RUNNER_TEMP/tools"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          echo "IROHAD_BIN=$RUNNER_TEMP/tools/iroha3d" >> "$GITHUB_ENV"
+      - name: Build the selected SDK
+        working-directory: .upstream/iroha
+        run: |
+          case "$SDK" in
+            javascript)
+              cargo fetch --locked
+              export IROHA_ROOT="$PWD"
+              cd javascript/iroha_js
+              npm ci --ignore-scripts
+              CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true \
+              CARGO_TARGET_DIR="$IROHA_ROOT/target" \
+              IROHA_JS_CARGO_LOCKFILE_PATH="$IROHA_ROOT/Cargo.lock" \
+              IROHA_JS_CARGO_PATH="$(rustup which cargo)" \
+              RUSTC="$(rustup which rustc)" RUSTDOC="$(rustup which rustdoc)" npm run build:native
+              npm run build:dist
+              ;;
+            python)
+              python3 -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+              (cd python/iroha_native && IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native)
+              python3 -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+              python3 -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+              python3 -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
+              ;;
+            kotlin|csharp)
+              cargo build --locked --release -p connect_norito_bridge
+              if [[ "$SDK" == kotlin ]]; then
+                (cd kotlin && ./gradlew :core-jvm:publishToMavenLocal)
+              fi
+              ;;
+          esac
+      - name: Submit once, wait for Applied and check the recipient
+        shell: bash
+        working-directory: .upstream/iroha
+        run: |
+          python3 -m zipfile -e ../../src/public/examples/first-transfer.zip .
+          kagami localnet generate --bind-host 127.0.0.1 --peers 4 --out-dir ./localnet
+          trap 'bash ./localnet/stop.sh' EXIT
+          bash ./localnet/start.sh
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8080/readyz
+          python3 first-transfer/run.py "$SDK" | tee "$RUNNER_TEMP/result.txt"
+          grep -qx 'Recipient XOR 1' "$RUNNER_TEMP/result.txt"
+          grep -Ex 'Applied and verified in [0-9]+[.][0-9] s' "$RUNNER_TEMP/result.txt" > "$RUNNER_TEMP/$SDK.txt"
+      - name: Record unsuccessful attempts
+        if: failure()
+        run: echo failed > "$RUNNER_TEMP/$SDK.txt"
+      - name: Retain only the outcome and elapsed time
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-transfer-${{ matrix.sdk }}
+          path: ${{ runner.temp }}/${{ matrix.sdk }}.txt
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  summary:
+    needs: [plan, transfer]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: first-transfer-*
+          path: results
+          merge-multiple: true
+      - name: Report passing and attempted clients
+        if: always()
+        run: python3 etc/first_transfer_report.py "$SELECTION" results >> "$GITHUB_STEP_SUMMARY"

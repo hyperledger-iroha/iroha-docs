@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Транзакциялар {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 Бұл әлі де тек оқуға арналған. Транзакция жіберу үшін Taira желісіне арналған, қол қойылған Norito конверті, комиссия төлемі және faucet қызметі қаржыландырған Taira аккаунты қажет.
 
-Taira желісінде комиссия төлейтін мысалдар үшін [Taira желісінде сынақ XOR алу](/kk/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бетіндегі faucet көмекші скриптін `taira_faucet_claim.py` атауымен сақтаңыз, содан кейін алдымен қол қоюшыны жалпыға ашық faucet қызметі арқылы қаржыландырыңыз:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Faucet есебінің немесе өтінімінің маршруты `502` қайтарса, транзакцияның өзін жөндемес бұрын біраз күтіп, қайталап көріңіз.
+1. [Taira клиент конфигурациясын жасау](/kk/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Құпияны экранға шығармай Taira аккаунт ID-ін алу](/kk/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Сынақ желісінің XOR токенін алу](/kk/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Содан кейін шағын транзакция жіберіңіз. `--fee-payer authority` комиссияны қол қоятын аккаунт төлейтінін білдіреді. CLI түйіннен алдын ала есепті сұрап, транзакцияға қол қояды және ол қолданылғанша күтеді:
 

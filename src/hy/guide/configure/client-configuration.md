@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Iroha CLI-ն և SDK կլիենտներն օգտագործում են TOML կազ
 <<< @/snippets/client.template.toml
 
 :::
+
+## Կառուցեք հաճախորդի կոնֆիգուրացիա {#build-a-client-configuration}
+
+Ընտրեք ցանց և ներբեռնեք մեկնարկային ձևանմուշ: Փոխարինեք տեղապահները ձեր սեփական մեքենայի վրա: Ստուգեք շղթայի և ցանցի նույնացուցիչները օպերատորի հետ: Անձնական բանալին պահեք առանձին ֆայլում:
+
+<ClientTemplate />
 
 ## Հիմնական դաշտեր {#core-fields}
 

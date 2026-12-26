@@ -1,8 +1,6 @@
 # Troubleshooting Deployment Issues
 
-This section offers troubleshooting tips for Iroha 3 deployments. If the
-issue you are experiencing is not described here, contact us via
-[Telegram](https://t.me/hyperledgeriroha).
+[My node produces no blocks](./overview.md#no-blocks) · [Runbooks](/guide/best-practices/operations.md#runbooks)
 
 ## Start with generated artifacts
 
@@ -27,6 +25,12 @@ does not start the node:
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+Validate the resolved configuration and available genesis material, then exit
+without binding network sockets. The daemon prints `Ready` when the
+configuration and genesis are valid, or `Pending` when the configuration is
+valid but the genesis block is not available locally. As on a real start, a
+missing SoraNet transport or streaming identity is created first.
+
 Then check these items:
 
 - `iroha3d --config <path>` points at the peer's own TOML file.
@@ -47,10 +51,23 @@ Then check these items:
 Use config tracing when the daemon reads more than one TOML layer:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## New network creates no blocks
+
+`blocks` is the ledger height, `peers` counts the connected peers, and
+`queue_size` counts the transactions that are waiting. Validators do not create
+empty blocks, so a height that stays the same on an idle network is normal.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 If the peers connect but the block height stays at 1, look for
 `this validator key has no safety record for this chain` in the logs. On the first
@@ -67,6 +84,22 @@ Never use this flag for a validator that has lost its data. Such a validator sig
 nothing until the running peers have recorded its key again. In a bundle from
 `kagami localnet generate`, create the empty file
 `nodes/peerN/state/sumeragi-reanchor` to start the validator once this way.
+
+**Verify**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Use `/livez` only to decide whether the process answers. Use `/readyz` for
+traffic admission. It answers `Ready`, or `503` with one sentence that names the
+reason.
+
+[Recover a validator](/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker and Compose
 

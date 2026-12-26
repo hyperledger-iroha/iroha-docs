@@ -1,14 +1,14 @@
 ---
 translation_locale: es
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Solución de problemas de integración {#troubleshooting-integration-issues}
 
-Esta sección ofrece consejos para solucionar problemas de integración de Iroha 3. Si el problema que tienes no se describe aquí, ponte en contacto con nosotros por [Telegram](https://t.me/hyperledgeriroha).
+[Mi transacción está atascada](./overview.md#transaction-stuck) · [Mi saldo no ha cambiado](./overview.md#balance-unchanged) · [Falló el grifo de Taira](./overview.md#faucet-failed)
 
 ## El cliente no puede conectarse {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Si el nodo se ejecuta en Docker o Kubernetes, usa la dirección del host o del servicio a la que pueda llegar el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
 
+::: details Comprobaciones rápidas · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Usa `/livez` solo para decidir si el proceso responde. Usa `/readyz` para la admisión de tráfico. Responde `Ready`, o `503` con una frase que indica el motivo.
+
+:::
+
 Para las pruebas públicas en Taira, empieza con un sondeo sin firma del endpoint:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Si estos comandos fallan con errores `502`, de TLS, de DNS o de tiempo de espera agotado, corrige la conectividad de red o espera a que el endpoint público de la red de pruebas esté disponible antes de depurar las claves de cuenta o las cargas útiles de las transacciones.
 
+**Verificar**
+
+Ejecuta las comprobaciones desde el equipo de la aplicación. Corrige la URL, espera a que aparezca `Ready` y repite la lectura con el SDK.
+
 ## Se rechazan las transacciones {#transactions-are-rejected}
 
 La mayoría de los fallos de transacciones se deben a una discrepancia de identidad o de autorización:
@@ -48,12 +66,7 @@ La mayoría de los fallos de transacciones se deben a una discrepancia de identi
 - la cuenta no puede pagar la comisión de la transacción
 - a un ID de dominio le falta el espacio de datos que lo cualifica, como `domain.dataspace`
 
-Envía una transacción de prueba. Todo comando de la CLI que envía una transacción necesita `--fee-payer`. Usa `--output-format text` durante la depuración para que los errores sean más fáciles de leer:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Se rechazan las transacciones](./overview.md#transaction-rejected)
 
 ## Las consultas devuelven resultados vacíos {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ Para comprobar dominios, empieza por la consulta más amplia:
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Mi saldo no ha cambiado](./overview.md#balance-unchanged)
+
 ## Los flujos de eventos o bloques se interrumpen antes de tiempo {#event-or-block-streams-stop-early}
 
 Los ejemplos de flujos de bloques y de eventos dependen de los endpoints de streaming de Torii. Verifica que el nodo sigue en ejecución y después haz una prueba con un tiempo de espera:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` termina toda la suscripción después de ese tiempo, aunque sigan llegando eventos. `ledger blocks` necesita una cuenta con el permiso `CanReadAllLedgerData`. El cliente de la red local generada lo tiene.
+
+[Los flujos de eventos o bloques se interrumpen antes de tiempo](./overview.md#event-stream)
 
 En las integraciones HTTP, compara las rutas de tus endpoints con la [referencia de endpoints de Torii](/es/reference/torii-endpoints.md) actual.

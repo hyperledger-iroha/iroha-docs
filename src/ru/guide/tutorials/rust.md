@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[Выполнить перевод](/ru/guide/tutorials/index.md#run-the-transfer)
 
 Rust SDK — это крейт `iroha`. Он использует те же типы данных, что и сам узел. Используйте его, чтобы читать состояние реестра, собирать и подписывать транзакции, ждать окончательности и получать события потоком в приложении на Rust.
 
@@ -23,10 +25,11 @@ Rust SDK — это крейт `iroha`. Он использует те же ти
 Клонируйте рабочее пространство, переключитесь на коммит, на котором работает ваша сеть, и соберите CLI. Репозиторий закрепляет набор инструментов Rust в `rust-toolchain.toml`:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Затем [подготовьте локальную сеть](/ru/guide/tutorials/index.md#prepare-a-local-network) и выведите список её доменов, используя сгенерированную конфигурацию клиента:
@@ -64,7 +67,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Потоковое получение событий {#stream-events}
 
+::: warning
+Откройте поток до отправки. Он передаёт только текущие события: не подключается повторно и не воспроизводит прошлые. После прерывания прочитайте статус транзакции.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Откройте поток до отправки. Он передаёт только текущие события: не подключается повторно и не воспроизводит прошлые. После прерывания прочитайте статус транзакции.
 
 `account.blocks().subscribe(height)` передаёт потоком полные блоки. Аккаунту нужно разрешение `CanReadAllLedgerData`.
 

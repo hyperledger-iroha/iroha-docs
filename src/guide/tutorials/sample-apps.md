@@ -1,5 +1,7 @@
 # Samples and Recipes
 
+[Run the transfer](/guide/tutorials/index.md#run-the-transfer)
+
 The Iroha source repository contains SDK recipes and test suites that track the
 same revision as the node.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
@@ -48,16 +48,76 @@ SDK စာမျက်နှာတိုင်းတွင် အောက်ပ
 2. နုဒ်အခြေအနေနှင့် အကောင့်တစ်ခု၏ လက်ကျန်များကို ဖတ်ပါ။
 3. ပိုင်ဆိုင်မှုတစ်မျိုးမှ တစ်ယူနစ် လွှဲပြောင်းပါ။
 4. ထရန်ဇက်ရှင် `Applied` ဖြစ်သည်အထိ စောင့်ပါ။
-5. ထရန်ဇက်ရှင်၏ ဖြစ်ရပ်များကို စောင့်ကြည့်ပါ။
+5. လက်ခံသူအသစ်ထံတွင် `1 XOR` ရှိကြောင်း စစ်ဆေးပါ။
 
 ထရန်ဇက်ရှင်တွင် သက်ဆိုင်ရာ ကွန်ရက်ကို ဖော်ပြသဖြင့် ကလိုင်းယင့်အတွက် ဆက်သွယ်ရာလိပ်စာအပြင် တန်ဖိုးသုံးခု လိုသည်။ ယင်းတို့မှာ ကွန်ရက် ID၊ လျှို့ဝှက်ကီးနှင့် ထိုကီးက ထိန်းချုပ်သည့် အကောင့်တို့ ဖြစ်သည်။ ကွန်ရက် ID သည် ကွန်ရက်၏ မူလဘလောက် ဟက်ရှ် ဖြစ်သည်။ ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ရှိ `chain` UUID မဟုတ်ပါ။
 
+### လွှဲပြောင်းမှုကို လုပ်ဆောင်ရန် {#run-the-transfer}
+
+[ဖန်တီးထားသော ကွန်ရက်](/my/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)ကို စတင်ပြီး သင့် SDK ကို တည်ဆောက်ပါ။ CLI ကို သုံးလျှင် SDK အဆင့်ကို ကျော်ပါ။ ဖိုင်ကို Iroha သိုလှောင်ရုံ၏ ပင်မဖိုင်တွဲတွင် သိမ်းပါ။
+
+[မူရင်းကုဒ်ပါ ပရောဂျက်များကို ဒေါင်းလုဒ်လုပ်ရန်](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Python 3.11 သို့မဟုတ် ပိုသစ်သော ဗားရှင်းဖြင့် တက်ဘ်တစ်ခုမှ ညွှန်ကြားချက်များကို လုပ်ဆောင်ပါ။ တစ်ကြိမ်လုပ်တိုင်း လက်ခံသူအသစ်ထံ `1 XOR` ပို့ပါသည်။
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+နောက်ဆုံး စာကြောင်းနှစ်ကြောင်းကို စစ်ဆေးပါ။ လက်ကျန်ကို သီးခြားစစ်ဆေးရန် `<RECIPIENT>` နေရာတွင် ပြသထားသော လိပ်စာကို ထည့်ပါ။
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### စက်တွင်းကွန်ရက် ပြင်ဆင်ခြင်း {#prepare-a-local-network}
+
+အောက်ပါ ပြင်ဆင်မှုသည် ကုဒ်အပိုင်းများကို တစ်ခုချင်းစီ လုပ်ဆောင်ရန်အတွက်သာ လိုအပ်ပါသည်။
 
 [စက်တွင်းကွန်ရက်ကို ဖန်တီးပြီး စတင်ပါ](/my/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)။ ထို့နောက် လက်ခံသူကီးကို ဖန်တီးပြီး နမူနာများက ဖတ်မည့် တန်ဖိုးများကို ထုတ်ပေးပါ။ ဖန်တီးပေးထားသည့် ကလိုင်းယင့်တွင် Ed25519 ကီးနှင့် ငွေဖြည့်ထားသည့် XOR လက်ကျန် ရှိသည်။
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -70,7 +130,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

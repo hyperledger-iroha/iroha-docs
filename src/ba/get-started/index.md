@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -21,15 +21,25 @@ Iroha 3 — аккаунттарҙы һәм активтарҙы теркәү, �
 
 ## Тиҙ башлау {#quickstart}
 
-Эште башынан башлаһағыҙ, биттәрҙе ошо тәртиптә ҡарап сығығыҙ:
+Һеҙгә кәрәкле һөҙөмтәне һайлағыҙ. Һеҙ браузерҙа башлап, ҡоралдарҙы һуңыраҡ ҡуйырға мөмкин.
+
+<StartPaths />
+
+### Үҙ селтәре өсөн ҡоралдар ҡуйыу . {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3-тө урынлаштырыу](/ba/get-started/install-iroha.md)
 2. [Iroha 3-тө эшләтеп ебәреү](/ba/get-started/launch-iroha.md)
 3. [Iroha 3 менән CLI аша эшләү](/ba/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md)
-5. [Ябыҡ мәғлүмәт киңлегендә комиссияларҙы спонсор булараҡ түләү](/ba/get-started/private-dataspace-fee-sponsor.md)
 
 Һуңынан [практик миҫалдар йыйынтығына](/ba/cookbook/) мөрәжәғәт итегеҙ. Унда активтар, NFT, рөхсәттәр, триггерҙар, күп ҡултамға, контракттар һәм янсыҡтар буйынса ҡыҫҡа, һөҙөмтәһен тикшереп булған миҫалдар бар.
+
+- [Ҡушымта төҙөү .](/ba/guide/applications.md)
+- [Төҙөкһөҙлөктәрҙе бөтөрөү](/ba/help/overview.md)
+
+### Һорау буйынса селтәр функциялары {#optional-network-features}
+
+- [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md)
+- [Ябыҡ мәғлүмәт киңлегендә комиссияларҙы спонсор булараҡ түләү](/ba/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

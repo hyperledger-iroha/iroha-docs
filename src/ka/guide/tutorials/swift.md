@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Swift და iOS {#swift-and-ios}
+
+[გადარიცხვის შესრულება](/ka/guide/tutorials/index.md#run-the-transfer)
 
 საწყისი სამუშაო სივრცის Swift SDK არის Swift პაკეტი `IrohaSwift` დირექტორიაში `IrohaSwift/`. მისი მანიფესტი განსაზღვრავს ბიბლიოთეკის სამ პროდუქტს — `IrohaSwift`-ს, `IrohaSwiftMobileTransports`-სა და `IrohaSwiftTransferUI`-ს — და განკუთვნილია iOS 15+-ისა და macOS 12+-ისთვის, Swift-ის ინსტრუმენტების ვერსიით 5.9.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## მოვლენების ნაკადის მიღება {#stream-events}
 
+::: warning
+`streamEvents(filter:)` იღებს ფილტრს `ToriiEventFields`-ის ველებზე. ნაკადები მხოლოდ მიმდინარე მოვლენებს გადასცემს და წარსულ მოვლენებს აღარ იმეორებს. ნაკადი გაგზავნამდე გახსენით, ხოლო ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` იღებს ფილტრს `ToriiEventFields`-ის ველებზე. ნაკადები მხოლოდ მიმდინარე მოვლენებს გადასცემს და წარსულ მოვლენებს აღარ იმეორებს. ნაკადი გაგზავნამდე გახსენით, ხოლო ხელახლა დაკავშირების შემდეგ ტრანზაქციის სტატუსი წაიკითხეთ.
 
 ## შეცდომების დამუშავება {#handle-errors}
 

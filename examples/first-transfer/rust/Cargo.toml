@@ -1,0 +1,11 @@
+[package]
+name = "first-transfer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+iroha = { path = "../../crates/iroha" }
+eyre = "0.6"

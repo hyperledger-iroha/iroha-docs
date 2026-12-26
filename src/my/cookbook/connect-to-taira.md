@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Taira သို့ ချိတ်ဆက်ခြင်း {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira သို့ ချိတ်ဆက်နိုင်ကြောင်း 
 
 ## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`၊ `jq`၊ Python 3.11 သို့မဟုတ် နောက်ပိုင်းဗားရှင်းနှင့် [Iroha 3 ထည့်သွင်းခြင်း](/my/get-started/install-iroha.md) မှ `iroha` နှင့် `kagami` ဘိုင်နရီများ။
+- `curl`၊ `jq` နှင့် [Iroha 3 ထည့်သွင်းခြင်း](/my/get-started/install-iroha.md) မှ `iroha` နှင့် `kagami` ဘိုင်နရီများ။
 - Taira ချိန်း၊ ကွန်ရက် ID၊ ဆက်သွယ်ရာလိပ်စာ၊ အကောင့်ပရိုဖိုင်နှင့် စမ်းသပ်ကွန်ရက်သီးသန့်ကီးဖြင့် ဖန်တီးထားသော `taira.client.toml` ဖိုင်။ [Taira ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ဖန်တီးခြင်း](/my/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) အတိုင်း လုပ်ဆောင်ပြီး ဖိုင်နှင့် ၎င်း၏ကီးကို မူရင်းကုဒ်ဗားရှင်းထိန်းချုပ်စနစ်ထဲ မထည့်ပါနှင့်။
 
 ## အဆင့်များ {#steps}

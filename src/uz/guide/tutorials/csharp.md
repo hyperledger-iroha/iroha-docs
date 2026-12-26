@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # C# va .NET {#c-and-net}
+
+[O‘tkazmani bajarish](/uz/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK to‘plami .NET ilovalarini Torii xizmatiga ulaydi. Undan reyestr holatini o‘qish, tranzaksiyalarni tuzish va imzolash, yakuniylikni kutish hamda hodisalar oqimini o‘qish uchun foydalaning. Manba kodi Iroha repozitoriysining `csharp/` katalogida joylashgan.
 
@@ -17,8 +19,10 @@ U .NET 10 uchun mo‘ljallangan va faqat Ed25519 kalitlari bilan imzolaydi. Kali
 Sizga .NET 10 SDK kerak. Repozitoriy qaysi versiya bilan yig‘ilishi `csharp/global.json` faylida qat’iy belgilangan. Repozitoriyni tuguningiz bilan bir xil reviziyada klonlang, so‘ngra SDK to‘plamini yig‘ing:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Unda domen, hisob yoki aktiv ta’rifini ro‘yxatdan o‘tkazish uchun tiplanga
 
 ## Hodisalar oqimini o‘qish {#stream-events}
 
+::: warning
+Oqim faqat jonli uzatiladi. U ochilishidan oldin yuz bergan hodisalarni qayta yubormaydi, shuning uchun uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa holatni yoki tranzaksiyalar tarixini o‘qing. Hodisa bitta tugun nimani ko‘rganini bildiradi; to‘lov muvaffaqiyatli o‘tganini aniqlash uchun `SubmitAndWaitAsync` dan foydalaning.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Oqim faqat jonli uzatiladi. U ochilishidan oldin yuz bergan hodisalarni qayta yubormaydi, shuning uchun uni tranzaksiyani yuborishdan oldin oching, qayta ulangandan keyin esa holatni yoki tranzaksiyalar tarixini o‘qing. Hodisa bitta tugun nimani ko‘rganini bildiradi; to‘lov muvaffaqiyatli o‘tganini aniqlash uchun `SubmitAndWaitAsync` dan foydalaning.
 
 `StreamEventsAsync` barcha hodisa turlarini, `StreamProofEventsAsync` esa isbotni tekshirish hodisalarini qaytaradi.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ Les clients CLI et SDK d’Iroha utilisent une configuration TOML. Le dépôt fo
 <<< @/snippets/client.template.toml
 
 :::
+
+## Créer une configuration client {#build-a-client-configuration}
+
+Choisissez un réseau et téléchargez un modèle de départ. Remplacez les espaces réservés sur votre propre machine. Vérifiez les identifiants de la chaîne et du réseau auprès de l'opérateur. Conservez la clé privée dans un fichier séparé.
+
+<ClientTemplate />
 
 ## Champs principaux {#core-fields}
 

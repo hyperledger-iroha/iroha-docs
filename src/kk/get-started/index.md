@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 — аккаунттар мен активтерді тіркеуге, �
 
 ## Жылдам бастау {#quickstart}
 
-Нөлден бастасаңыз, мына беттерді ретімен оқыңыз:
+Қалаған нәтижені таңдаңыз. Браузерден бастап, құралдарды кейінірек орнатуға болады.
+
+<StartPaths />
+
+### Жеке желіңізге арналған құралдарды орнатыңыз {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3 орнату](/kk/get-started/install-iroha.md)
 2. [Iroha 3 желісін іске қосу](/kk/get-started/launch-iroha.md)
 3. [Iroha 3 жүйесін CLI арқылы басқару](/kk/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus деректер кеңістіктеріне қосылу](/kk/get-started/sora-nexus-dataspaces.md)
-5. [Жабық деректер кеңістігінің комиссияларына демеушілік ету](/kk/get-started/private-dataspace-fee-sponsor.md)
 
 Содан кейін қысқа, тексеруге болатын мысалдарды [мысалдар жинағынан](/kk/cookbook/) қараңыз: активтер, NFT, рұқсаттар, триггерлер, көп қолтаңба, келісімшарттар және әмияндар.
+
+- [Қолданба құрастыру](/kk/guide/applications.md)
+- [Ақаулықтарды жою](/kk/help/overview.md)
+
+### Қосымша желі мүмкіндіктері {#optional-network-features}
+
+- [SORA Nexus деректер кеңістіктеріне қосылу](/kk/get-started/sora-nexus-dataspaces.md)
+- [Жабық деректер кеңістігінің комиссияларына демеушілік ету](/kk/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # Iroha 3-ün işə salınması {#launch-iroha-3}
@@ -16,30 +16,10 @@ Sizə `PATH` dəyişənində [Iroha 3-ün quraşdırılması](/az/get-started/in
 
 | Yol | Nə vaxt seçməli |
 | --- | --- |
-| [İdarə olunan şəbəkə](#managed-network) | şəbəkəni bir əmrlə qurmaq istəyirsiniz və fayllarının harada saxlandığı sizin üçün önəmli deyil |
 | [Yaradılmış dəst](#_1-generate-a-local-multi-peer-network) | sabit portlar, oxunaqlı konfiqurasiyalar və özünüzün idarə etdiyi skriptlər istəyirsiniz |
+| [İdarə olunan şəbəkə](#managed-network) | şəbəkəni bir əmrlə qurmaq istəyirsiniz və fayllarının harada saxlandığı sizin üçün önəmli deyil |
 
 Digər səhifələr yaradılmış dəstdən istifadə edir, çünki onun yolları və portları əvvəlcədən məlumdur.
-
-## İdarə olunan şəbəkə {#managed-network}
-
-`kagami localnet up` açarları və genezisi yaradır, dörd validatorun hamısını işə salır və onların hər biri test tranzaksiyasını təsdiqlədikdən sonra başa çatır:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-Çıxışda şəbəkənin `account` və `client config` dəyərləri var. Həmin yolu `iroha` müştərisinə ötürün:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` eyni yolu sonradan yenidən çap edir. Fayllar layihənizdən kənarda, özəl qovluqda saxlanılır; hər Git repozitoriyası və ya Musubi iş sahəsi üçün bir ayrıca yaddaş var. `down` validatorları dayandırır və reyestri saxlayır, ona görə də növbəti `up` dayandığınız yerdən davam edir. `kagami localnet reset local` həmin reyestri istifadədən çıxarır, `kagami localnet logs --peer 0 --follow` isə bir validatorun loqunu çap edir.
-
-Lokal yaddaşa və paket reyestrinə də ehtiyacı olan şəbəkə yaradarkən `--with-storage` əlavə edin, məsələn, `kagami localnet up registry --with-storage`.
 
 ## 1. Çoxqovşaqlı lokal şəbəkənin yaradılması {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ Standart yaradılmış dəst bunları təqdim edir:
 - Torii HTTP portları: `8080`–`8083`
 - `./localnet/client.toml` yolunda hazır müştəri konfiqurasiyası
 
+## 2. Şəbəkənin işlədiyinin yoxlanması {#_2-verify-that-the-network-is-up}
+
+Birinci qovşağın status son nöqtəsini yoxlayın:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` reyestrin hündürlüyüdür, `peers` qoşulmuş qovşaqların, `queue_size` isə gözləyən tranzaksiyaların sayını göstərir. Validatorlar boş blok yaratmır, ona görə də boş dayanan şəbəkədə hündürlüyün dəyişməməsi normaldır.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Tranzaksiya göndərməzdən əvvəl `Ready` cavabını gözləyin. [Problemlərin həlli →](/az/help/overview.md)
+
+Yalnız reyestrin hündürlüyünü oxumaq üçün bundan istifadə edin:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+CLI-ni dərhal dəstdəki müştəri konfiqurasiyasına yönəldə bilərsiniz:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+Yeni şəbəkədə artıq `universal.universal` domeni var. Validatorların yeni blok üzrə razılığa gəldiyini yoxlamaq üçün tranzaksiya göndərin:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Əmr tranzaksiya tətbiq edilənə qədər gözləyir, sonra onun qəbzini çap edir.
+
+::: tip
+CLI təlimatı boyunca şəbəkə işləsin. Bitirəndə onu dayandırın.
+
+[Iroha 3-ün CLI ilə idarə edilməsi](/az/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha-nı işə salmağın digər yolları {#other-options}
+
+### İdarə olunan şəbəkə {#managed-network}
+
+`kagami localnet up` açarları və genezisi yaradır, dörd validatorun hamısını işə salır və onların hər biri test tranzaksiyasını təsdiqlədikdən sonra başa çatır:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+Çıxışda şəbəkənin `account` və `client config` dəyərləri var. Həmin yolu `iroha` müştərisinə ötürün:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` eyni yolu sonradan yenidən çap edir. Fayllar layihənizdən kənarda, özəl qovluqda saxlanılır; hər Git repozitoriyası və ya Musubi iş sahəsi üçün bir ayrıca yaddaş var. `down` validatorları dayandırır və reyestri saxlayır, ona görə də növbəti `up` dayandığınız yerdən davam edir. `kagami localnet reset local` həmin reyestri istifadədən çıxarır, `kagami localnet logs --peer 0 --follow` isə bir validatorun loqunu çap edir.
+
+Lokal yaddaşa və paket reyestrinə də ehtiyacı olan şəbəkə yaradarkən `--with-storage` əlavə edin, məsələn, `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 Compose v2 olan Linux-da köməkçi skript dərc edilmiş imicdən istifadə edərək ayrıca dörd validatorlu layihə hazırlayır:
@@ -104,38 +148,7 @@ kagami docker \
 
 Konteynerlər `localnet/nodes/` qovluğunu qoşur, ona görə də həmin fayllar konteyner istifadəçisinə məxsus olmalıdır. Köməkçi skript bunu sizin üçün edir; əl ilə daxil edilən əmrdən istifadə etdikdə bunu özünüz etməlisiniz.
 
-## 2. Şəbəkənin işlədiyinin yoxlanması {#_2-verify-that-the-network-is-up}
-
-Birinci qovşağın status son nöqtəsini yoxlayın:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` reyestrin hündürlüyüdür, `peers` qoşulmuş qovşaqların, `queue_size` isə gözləyən tranzaksiyaların sayını göstərir. Validatorlar boş blok yaratmır, ona görə də boş dayanan şəbəkədə hündürlüyün dəyişməməsi normaldır.
-
-Yalnız reyestrin hündürlüyünü oxumaq üçün bundan istifadə edin:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-CLI-ni dərhal dəstdəki müştəri konfiqurasiyasına yönəldə bilərsiniz:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-Yeni şəbəkədə artıq `universal.universal` domeni var. Validatorların yeni blok üzrə razılığa gəldiyini yoxlamaq üçün tranzaksiya göndərin:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-Əmr tranzaksiya tətbiq edilənə qədər gözləyir, sonra onun qəbzini çap edir.
-
-## 3. Nexus profili {#_3-nexus-profile}
+### Nexus profili {#_3-nexus-profile}
 
 `kagami localnet` ilə yaradılan lokal şəbəkə adi tərtibatçı şəbəkəsidir. SORA Nexus davranışını, məsələn, onun zolaqlarını və steyk əsaslı validatorlarını sınamaq üçün bunun əvəzinə Nexus dəsti yaradın:
 
@@ -147,7 +160,7 @@ O, yuxarıdakı dəstlə eyni fayl adlarından istifadə edir, ona görə də m�
 
 Mənbə kodundakı `defaults/nexus/config.toml` operatorlar üçün nümunədir. Orada sizin təqdim etməli olduğunuz açar faylları və genezis heşi göstərilir, ona görə də o, özbaşına işə düşmür. Mövcud Nexus şəbəkəsi üçün qovşaq hazırlamaq məqsədilə `kagami wizard` əmrindən istifadə edin; bax: [SORA Nexus məlumat məkanlarına qoşulma](/az/get-started/sora-nexus-dataspaces.md).
 
-## 4. Lokal şəbəkənin dayandırılması {#_4-stop-the-local-network}
+## Lokal şəbəkənin dayandırılması {#_4-stop-the-local-network}
 
 Konteynersiz yaradılmış lokal şəbəkə üçün:
 
@@ -164,4 +177,8 @@ docker compose down
 
 Hər ikisi reyestri saxlayır. Şəbəkəni əvvəlki əmrlə yenidən işə salın. Boş reyestrdən başlamaq üçün qovluğu silin və yenisini yaradın.
 
-Şəbəkə işə düşdükdən sonra [Iroha 3-ün CLI ilə idarə edilməsi](/az/get-started/operate-iroha-via-cli.md) səhifəsi ilə davam edin.
+**İdarə olunan şəbəkə**
+
+```bash
+kagami localnet down
+```

@@ -217,6 +217,13 @@ export function auditableEnglishLeakageWords(locale: string, sourceContent: stri
 export function untranslatedEnglishRuns(sourceContent: string, targetContent: string): string[] {
   if (/^\s*<<<\s+\S+\s*$/u.test(sourceContent) && sourceContent === targetContent) return []
   const sourceVisible = visibleProse(sourceContent)
+  // Avoid compiling a different Unicode regexp for every possible phrase
+  // in a translation. ASCII runs can only match if they occur in the
+  // source, allowing for horizontal whitespace and Unicode case folding.
+  const foldedSource = sourceVisible
+    .replace(/[ \t]+/gu, ' ')
+    .replace(/ſ/gu, 's')
+    .toLowerCase()
   const targetVisible = visibleProse(targetContent)
   const words = [...targetVisible.matchAll(new RegExp(ASCII_WORD_SOURCE, 'gu'))]
   const candidates = new Set<string>()
@@ -231,6 +238,7 @@ export function untranslatedEnglishRuns(sourceContent: string, targetContent: st
       previousEnd = nextStart + words[end][0].length
       if (!runWords.some((word) => ENGLISH_LEAKAGE_WORDS.has(word.toLocaleLowerCase()))) continue
       const run = runWords.join(' ')
+      if (!foldedSource.includes(run.toLowerCase())) continue
       const escaped = run.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&').replace(/ /gu, '[ \\t]+')
       if (new RegExp(`(?<![\\p{L}\\p{M}])${escaped}(?![\\p{L}\\p{M}])`, 'iu').test(sourceVisible)) {
         candidates.add(run)

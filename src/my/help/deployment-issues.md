@@ -1,14 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # တပ်ဆင်လည်ပတ်ခြင်းဆိုင်ရာ ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-deployment-issues}
 
-ဤအပိုင်းတွင် Iroha 3 တပ်ဆင်လည်ပတ်ခြင်းဆိုင်ရာ ပြဿနာများ ဖြေရှင်းရန် အကြံပြုချက်များ ပေးထားသည်။ သင်ကြုံတွေ့နေသည့် ပြဿနာကို ဤနေရာတွင် ဖော်ပြမထားလျှင် [Telegram](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။
+[ကျွန်ုပ်၏ နုတ်ဒ်သည် ဘလောက်များ မထုတ်ပါ](./overview.md#no-blocks) · [လုပ်ထုံးလုပ်နည်း လမ်းညွှန်များ](/my/guide/best-practices/operations.md#runbooks)
 
 ## အလိုအလျောက် ထုတ်ပေးထားသည့် ဖိုင်များမှ စတင်စစ်ဆေးခြင်း {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+တန်ဖိုးအားလုံး ဖြည့်စွက်တွက်ချက်ပြီးသည့် ပြင်ဆင်သတ်မှတ်ချက်နှင့် ရရှိနိုင်သည့် မူလဘလောက်ဆိုင်ရာ ဒေတာများကို စစ်ဆေးအတည်ပြုပြီး ကွန်ရက်ဆော့ကက်များကို လိပ်စာနှင့် မချိတ်ဘဲ ထွက်ပါ။ ပြင်ဆင်သတ်မှတ်ချက်နှင့် မူလဘလောက် မှန်ကန်လျှင် နောက်ခံပရိုဂရမ်က `Ready` ဟု ပြသည်။ ပြင်ဆင်သတ်မှတ်ချက် မှန်ကန်သော်လည်း စက်တွင်း၌ မူလဘလောက် မရှိလျှင် `Pending` ဟု ပြသည်။ အမှန်တကယ် စတင်လည်ပတ်ချိန်တွင်ကဲ့သို့ပင် SoraNet ဒေတာပို့ဆောင်ရေး သို့မဟုတ် ဒေတာစီးကြောင်းအတွက် ကိုယ်ပိုင်အမှတ်အသား မရှိသေးလျှင် ဦးစွာ ဖန်တီးပေးသည်။
+
 ထို့နောက် အောက်ပါအချက်များကို စစ်ဆေးပါ။
 
 - `iroha3d --config <path>` က ထို peer ၏ ကိုယ်ပိုင် TOML ဖိုင်ကို ညွှန်းထားသည်။
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 နောက်ခံပရိုဂရမ်က TOML အလွှာတစ်ခုထက်ပို၍ ဖတ်သည့်အခါ ပြင်ဆင်သတ်မှတ်ချက်၏ မူလရင်းမြစ်ကို အောက်ပါအတိုင်း ခြေရာခံပါ။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## ကွန်ရက်အသစ်တွင် ဘလောက်များ မထွက်ခြင်း {#new-network-creates-no-blocks}
+
+`blocks` သည် လယ်ဂျာ၏ ဘလောက်အမြင့်၊ `peers` သည် ချိတ်ဆက်ထားသည့် peer အရေအတွက်၊ `queue_size` သည် စောင့်နေသော ထရန်ဇက်ရှင်အရေအတွက် ဖြစ်သည်။ အတည်ပြုသူများက ဘလောက်အလွတ် မဖန်တီးသဖြင့် အလုပ်မရှိသော ကွန်ရက်တွင် အမြင့်မပြောင်းခြင်းသည် ပုံမှန်ဖြစ်သည်။
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 peer များ ချိတ်ဆက်နိုင်သော်လည်း ဘလောက်အမြင့်က 1 တွင်ပင် ရပ်နေလျှင် လုပ်ဆောင်မှုမှတ်တမ်းများတွင် `this validator key has no safety record for this chain` ကို ရှာပါ။ ကွန်ရက်အသစ်တစ်ခုကို ပထမဆုံး စတင်ချိန်တွင် အတည်ပြုသူတိုင်းကို `--sumeragi-assert-fresh-key` ဖြင့် တစ်ကြိမ် စတင်ရမည်။
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami က ထုတ်ပေးသည့် စတင်လည်ပတ်ရေး စခရစ်နှင့် Compose ဖိုင်တို့တွင် ဤရွေးချယ်စရာကို အလိုအလျောက် ထည့်ပေးထားသည်။
 
 ဒေတာပျောက်ဆုံးထားသည့် အတည်ပြုသူအတွက် ဤရွေးချယ်စရာကို မည်သည့်အခါမျှ မသုံးပါနှင့်။ လည်ပတ်နေသည့် peer များက ၎င်း၏ ကီးကို ပြန်လည်မှတ်တမ်းမတင်မချင်း ထိုအတည်ပြုသူသည် မည်သည့်အရာကိုမျှ လက်မှတ်မထိုးပါ။ `kagami localnet generate` မှ ရသည့် ဖိုင်အစုတွင် အတည်ပြုသူကို ဤနည်းဖြင့် တစ်ကြိမ် စတင်ရန် `nodes/peerN/state/sumeragi-reanchor` ဖိုင်အလွတ်ကို ဖန်တီးပါ။
+
+**စစ်ဆေးအတည်ပြုခြင်း**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+ပရိုဂရမ်က တုံ့ပြန်ခြင်းရှိမရှိ ဆုံးဖြတ်ရန်အတွက်သာ `/livez` ကို သုံးပါ။ တောင်းဆိုချက်များ လက်ခံသင့်မသင့် ဆုံးဖြတ်ရန် `/readyz` ကို သုံးပါ။ ၎င်းက `Ready` သို့မဟုတ် `503` နှင့်အတူ အကြောင်းရင်းဖော်ပြသည့် စာကြောင်းတစ်ကြောင်းကို ပြန်ပေးသည်။
+
+[အတည်ပြုသူကို ပြန်လည်အသုံးပြုခြင်း](/my/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker နှင့် Compose {#docker-and-compose}
 

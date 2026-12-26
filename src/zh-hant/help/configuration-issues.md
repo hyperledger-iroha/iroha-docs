@@ -1,16 +1,22 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/configuration-issues.md
-translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
+translation_source_hash: f351249e7285c7dda7568a2ac4c0baf00e04eba62b246634e6974040d2d84ed5
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # 設定問題疑難排解 {#troubleshooting-configuration-issues}
 
-本節提供 Iroha 3 設定的疑難排解提示。請務必先[檢查金鑰](./overview.md#check-the-keys)，因為這是 Iroha 中最常見的問題來源。
+先讓常駐程式檢查設定。它會回報第一個問題，且不會啟動節點：
 
-如果此處未說明您遇到的問題，請透過 [Telegram](https://t.me/hyperledgeriroha) 與我們聯絡。
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+驗證解析後的設定與可用的創世資料，然後在不繫結網路通訊端的情況下結束。當設定與創世區塊皆有效時，常駐程式會印出 `Ready`；當設定有效但本機沒有創世區塊時，則印出 `Pending`。與實際啟動時相同，如果缺少 SoraNet 傳輸身分或串流身分，會先建立該身分。
+
+[檢查金鑰](./overview.md#check-the-keys)
 
 ## Docker Compose 環境中的創世區塊已過期 {#outdated-genesis-on-a-docker-compose-setup}
 

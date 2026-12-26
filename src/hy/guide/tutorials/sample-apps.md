@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Նմուշներ և օրինակներ {#samples-and-recipes}
+
+[Կատարել փոխանցումը](/hy/guide/tutorials/index.md#run-the-transfer)
 
 Iroha-ի սկզբնական կոդի պահոցը պարունակում է SDK-ի օրինակներ և թեստերի հավաքածուներ, որոնք համապատասխանում են հանգույցի նույն վերանայմանը։
 

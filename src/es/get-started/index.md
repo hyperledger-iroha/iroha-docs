@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ A grandes rasgos, Iroha 3 combina:
 
 ## Inicio rápido {#quickstart}
 
-Si empiezas desde cero, sigue estas páginas en orden:
+Elija el resultado que desee. Puede comenzar en el navegador e instalar las herramientas más tarde.
+
+<StartPaths />
+
+### Instala las herramientas para tu propia red. {#install-the-tools-for-your-own-network}
 
 1. [Instalar Iroha 3](/es/get-started/install-iroha.md)
 2. [Iniciar Iroha 3](/es/get-started/launch-iroha.md)
 3. [Operar Iroha 3 con la CLI](/es/get-started/operate-iroha-via-cli.md)
-4. [Conectarse a los espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
-5. [Patrocinar las comisiones de un espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
 
 Después usa las [recetas](/es/cookbook/), que son breves y verificables: activos, NFT, permisos, disparadores, multifirma, contratos y billeteras.
+
+- [Construir una aplicación](/es/guide/applications.md)
+- [Solución de problemas](/es/help/overview.md)
+
+### Funciones de red opcionales {#optional-network-features}
+
+- [Conectarse a los espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
+- [Patrocinar las comisiones de un espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

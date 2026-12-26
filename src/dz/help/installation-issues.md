@@ -1,14 +1,12 @@
 ---
 translation_locale: dz
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # གཞི་བཙུགས་ཀྱི་དཀའ་ངལ་སེལ་ཐབས {#troubleshooting-installation-issues}
-
-དབྱེ་ཚན་འདི་ནང་ Iroha 3 གཞི་བཙུགས་ཀྱི་དཀའ་ངལ་སེལ་ཐབས་བཤད་དེ་ཡོད། ཁྱོད་ལུ་འབྱུང་མི་དཀའ་ངལ་དེ་ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ལས་ང་བཅས་ལུ་འབྲེལ་བ་འཐབ།
 
 ## མགྱོགས་པར་ཞིབ་དཔྱད་འབད་ཐངས {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` མཐར་མ་འཁྱོལ་བ་ཅིན་ `pnpm refresh:iroha --source /path/to/iroha` གཡོག་མ་བཀོལ་བའི་ཧེ་མ་ས་གནས་ཀྱི་ལག་ཆས་ཀྱི་ཚོགས་བཅོ་ཁ་རྐྱབ། ག་ཅི་འབད་ཟེར་བ་ཅིན་ བསྐྱར་གསོ་འབདཝ་ད་ད་ལྟོའི་གནད་སྡུད་དཔེ་གཞིའི་གནད་སྡུད་བཀོད་རིས་བཟོ་ནི་ལུ་ Kagami འབོད་སྲིད།
+`cargo metadata` གིས་ལཱ་གི་ས་སྒོ་ JSON ནང་ལུ་ལོག་བྱིནམ་ངེས་གཏན་བཟོ།
 
 ## Rust ལག་ཆས་ཀྱི་ཚོགས་ཀྱི་དཀའ་ངལ་སེལ་ཐབས {#troubleshooting-rust-toolchain}
 

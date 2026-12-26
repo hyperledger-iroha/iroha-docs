@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/transactions.md
-translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
+translation_source_hash: cb1062b03631d865cf203bcc59adca492350169a7319557822398afe72a7411f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Гүйлгээ {#transactions}
@@ -105,21 +105,9 @@ curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
 
 Энэ нь мөн л зөвхөн уншина. Гүйлгээ илгээхэд Taira сүлжээнд зориулсан гарын үсэгтэй Norito бүрхүүл, хураамжийн төлбөр, токен түгээгчээр санхүүжүүлсэн Taira данс хэрэгтэй.
 
-Taira дээр хураамж төлдөг жишээнд [Taira дээр туршилтын XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хэсгийн токен түгээгчийн туслах скриптийг `taira_faucet_claim.py` нэрээр хадгалж, эхлээд гарын үсэг зурагчийг нийтийн токен түгээгчээр санхүүжүүлнэ үү:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Токен түгээгчийн бодлого эсвэл нэхэмжлэлийн маршрут `502` буцаавал гүйлгээг өөрийг нь дебаг хийхээс өмнө хүлээгээд дахин оролдоно уу.
+1. [Taira клиентийн тохиргоо үүсгэх](/mn/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Нууц түлхүүрийг хэвлэхгүйгээр Taira дансны ID-г гаргах](/mn/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Туршилтын XOR нэхэмжлэх](/mn/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
 Дараа нь жижиг гүйлгээ илгээнэ үү. `--fee-payer authority` нь гарын үсэг зурж буй данс хураамжийг төлнө гэсэн үг. CLI зангилаанаас урьдчилсан тооцоолол авч, гүйлгээнд гарын үсэг зурж, хэрэгжих хүртэл нь хүлээнэ:
 

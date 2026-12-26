@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: claude-opus-5-6
 # Guide {#guide}
 
 Utilisez cette section lorsque vous développez avec Iroha, l’exploitez ou l’intégrez. Commencez par les tutoriels des SDK pour créer un premier client, puis passez aux bonnes pratiques et aux références pour opérateurs avant tout déploiement sur un réseau partagé.
+
+[Créer une application](/fr/guide/applications.md)
 
 ## Sections {#sections}
 

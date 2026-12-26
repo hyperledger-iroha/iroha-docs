@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3 היא פלטפורמת בלוקצ'יין לרישום חשבונות ו
 
 ## התחלה מהירה {#quickstart}
 
-אם אתם מתחילים מאפס, עברו על הדפים האלה לפי הסדר:
+בחר את התוצאה הרצויה. אתה יכול להתחיל בדפדפן ולהתקין את הכלים מאוחר יותר.
+
+<StartPaths />
+
+### התקן את הכלים עבור הרשת שלך {#install-the-tools-for-your-own-network}
 
 1. [התקנת Iroha 3](/he/get-started/install-iroha.md)
 2. [הפעלת Iroha 3](/he/get-started/launch-iroha.md)
 3. [תפעול Iroha 3 באמצעות ה-CLI](/he/get-started/operate-iroha-via-cli.md)
-4. [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md)
-5. [מימון עמלות למרחב נתונים פרטי](/he/get-started/private-dataspace-fee-sponsor.md)
 
 אחר כך השתמשו ב[ספר המתכונים](/he/cookbook/) למתכונים קצרים שאפשר לאמת: נכסים, NFT, הרשאות, טריגרים, חתימות מרובות, חוזים וארנקים.
+
+- [בנה אפליקציה](/he/guide/applications.md)
+- [פתרון בעיות](/he/help/overview.md)
+
+### תכונות רשת אופציונליות {#optional-network-features}
+
+- [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md)
+- [מימון עמלות למרחב נתונים פרטי](/he/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

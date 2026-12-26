@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -48,16 +48,76 @@ SDK کا ہر صفحہ ایک ہی چھوٹا پروگرام استعمال کر
 2. نوڈ کا اسٹیٹس اور ایک اکاؤنٹ کے بیلنس پڑھیں۔
 3. کسی اثاثے کی ایک اکائی منتقل کریں۔
 4. ٹرانزیکشن کے `Applied` ہونے کا انتظار کریں۔
-5. ٹرانزیکشن کے ایونٹس دیکھیں۔
+5. تصدیق کریں کہ نئے وصول کنندہ کے پاس `1 XOR` ہے۔
 
 ٹرانزیکشن میں اس نیٹ ورک کی نشاندہی ہوتی ہے جس کے لیے وہ بنی ہے، اس لیے کلائنٹ کو اینڈ پوائنٹ کے علاوہ تین قدریں درکار ہیں: نیٹ ورک آئی ڈی، ایک نجی کلید، اور وہ اکاؤنٹ جسے یہ کلید کنٹرول کرتی ہے۔ نیٹ ورک آئی ڈی نیٹ ورک کے جینیسس بلاک کا ہیش ہے۔ یہ کلائنٹ کنفیگریشن کا `chain` UUID نہیں ہے۔
 
+### منتقلی چلائیں {#run-the-transfer}
+
+[بنایا گیا نیٹ ورک](/ur/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) شروع کریں اور اپنی SDK بلڈ کریں۔ CLI کے لیے SDK کا مرحلہ چھوڑ دیں۔ آرکائیو کو Iroha ریپوزٹری کی بنیادی ڈائریکٹری میں محفوظ کریں۔
+
+[سورس کوڈ سمیت پروجیکٹس ڈاؤن لوڈ کریں](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Python 3.11 یا اس سے نئے ورژن کے ساتھ ایک ٹیب کے کمانڈ چلائیں۔ ہر بار ایک نئے وصول کنندہ کو `1 XOR` بھیجا جاتا ہے۔
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+آخری دو سطریں دیکھیں۔ بیلنس کی علیحدہ تصدیق کے لیے `<RECIPIENT>` کی جگہ دکھایا گیا پتہ درج کریں۔
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### مقامی نیٹ ورک تیار کریں {#prepare-a-local-network}
+
+اگلی ترتیب صرف کوڈ کے الگ الگ ٹکڑے چلانے کے لیے درکار ہے۔
 
 [مقامی نیٹ ورک بنائیں اور شروع کریں](/ur/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)، پھر وصول کنندہ کی کلید بنائیں اور وہ قدریں ایکسپورٹ کریں جو مثالیں پڑھتی ہیں۔ تیار کردہ کلائنٹ کے پاس ایک Ed25519 کلید اور رقم والا XOR بیلنس ہوتا ہے:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -70,7 +130,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

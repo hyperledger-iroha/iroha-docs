@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # 示例程序与实战示例 {#samples-and-recipes}
+
+[执行转账](/zh-hans/guide/tutorials/index.md#run-the-transfer)
 
 Iroha 源代码仓库包含 SDK 实战示例和测试套件，它们与节点使用同一修订版本。
 

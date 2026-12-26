@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
+translation_source_hash: 61c862d87b0472d6406bb958d914e3968ddea10be18550a3286eebe4ad78946b
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Operações {#operations}
@@ -21,24 +21,156 @@ Consulte [Desempenho e métricas](/pt/guide/advanced/metrics.md).
 
 ## Guias de operação (runbooks) {#runbooks}
 
-- Escreva runbooks para reinicialização de nós, degradação do Torii, comprometimento de chaves, erros de permissão, esgotamento de fundos do patrocinador de taxas, filas travadas e sintomas de partição de rede.
-- Inclua verificações exatas somente leitura antes das operações de escrita, especialmente para registro de nós, concessões de permissão e mudanças de parâmetros.
-- Mantenha os contatos de emergência e as regras de escalonamento fora do repositório da documentação se eles contiverem dados operacionais privados.
-- Revise os runbooks após cada incidente, ensaio ou atualização importante.
+Compare várias amostras de nós diferentes. Os exemplos usam uma rede local.
 
-Consulte [Segurança operacional](/pt/guide/security/operational-security.md).
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+### Consenso parado {#stalled-consensus}
+
+`blocks` é a altura do livro-razão, `peers` conta os nós conectados e `queue_size` conta as transações que estão aguardando. Os validadores não criam blocos vazios, então é normal que a altura não mude em uma rede ociosa.
+
+Se houver trabalho na fila e a altura parar em todos os nós, verifique o quórum e restabeleça a conectividade. Acione a equipe de plantão se as confirmações não forem retomadas.
+
+::: details Verificações rápidas · Sumeragi
+
+Comece pelo snapshot público do nó e pela coleta do Prometheus; depois, use a CLI para obter o estado do consenso com autenticação de operador. A chave de operador deve ser permitida pelo nó de destino e só é carregada em tempo de execução. O caminho dela deve ser absoluto, e somente o proprietário pode ter acesso de leitura ao arquivo. Uma rede local criada com `kagami localnet generate` já tem uma chave pronta para uso:
+
+```bash
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
+
+curl -fsS -H 'Accept: application/json' "$TORII/status" | jq .
+curl -fsS "$TORII/metrics" | grep -E '^sumeragi_(halted|committed_height|applied_height)'
+
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi status
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi diagnostics
+```
+
+:::
+
+| Sinal | Exemplos no Prometheus | O que observar |
+| --- | --- | --- |
+| Avanço | `sumeragi_committed_height`, `sumeragi_applied_height` | Os dois devem subir juntos sob carga |
+| Mudanças de visão | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | Valores crescentes indicam problemas de tempo, topologia, carga útil ou rede |
+| Consenso parado | `sumeragi_halted` | Qualquer valor 1 exige um operador; o rótulo `reason` informa o motivo |
+
+[Número de nós e quórum](/pt/guide/advanced/metrics.md#node-count-and-quorum) · [O que medir](/pt/guide/advanced/metrics.md#what-to-measure)
+
+### O Torii está lento ou indisponível {#torii-degraded}
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/readyz` retorna `Ready` quando a admissão ao consenso está disponível. Ele retorna `503` enquanto o driver de consenso está ausente ou parado, quando o nó opera no modo de emergência Fast ou quando uma ponte ISO 20022 habilitada não consegue persistir seus registros de auditoria. Use `/readyz` para controlar o tráfego e `/livez` para decidir sobre reinicializações.
+
+**Verificar**
+
+Retire do serviço os nós que não estiverem prontos. Se apenas as leituras externas falharem, verifique o proxy. Restabeleça o tráfego após obter `Ready` e uma leitura bem-sucedida.
+
+### Saturação da fila {#queue-saturation}
+
+A regra principal é a direção da fila. Se o TPS enviado for maior que o TPS confirmado e a fila continuar crescendo, a implantação está sobrecarregada, mesmo que amostras curtas pareçam saudáveis.
+
+::: details Verificações rápidas · /metrics
+
+```bash
+curl -fsS --max-time 10 http://127.0.0.1:8080/metrics | grep -E '^(queue_size|sumeragi_tx_queue_(depth|saturated))'
+```
+
+| Perfil | `/status` | Status, pistas e diagnósticos assinados | `/metrics` | Parâmetros de consenso assinados |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | não | não | não | não |
+| `operator` (padrão) | sim | sim | não | não |
+| `extended` | sim | sim | sim | não |
+| `developer` | sim | sim | não | sim |
+| `full` | sim | sim | sim | sim |
+
+:::
+
+| Sinal | Exemplos no Prometheus | O que observar |
+| --- | --- | --- |
+| Profundidade da fila | `queue_size`, `sumeragi_tx_queue_depth` | Deve permanecer limitada durante o pico de carga |
+| Saturação da fila | `sumeragi_tx_queue_saturated` | Valores diferentes de zero mantidos por algum tempo significam sobrecarga |
+
+**Verificar**
+
+Reduza os envios e as novas tentativas. Retome aos poucos quando a fila esvaziar, a saturação cessar e os blocos avançarem.
+
+### Recuperar um validador {#validator-recovery}
+
+Se o armazenamento estiver intacto, corrija os erros de configuração e reinicie normalmente. Se houve perda de dados, siga o procedimento de restauração abaixo.
+
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+Valida a configuração resolvida e o material de gênesis disponível e, em seguida, encerra sem vincular sockets de rede. O daemon exibe `Ready` quando a configuração e o gênesis são válidos, ou `Pending` quando a configuração é válida, mas o bloco gênesis não está disponível localmente. Assim como em uma inicialização real, uma identidade ausente de transporte SoraNet ou de streaming é criada antes.
+
+::: warning `--sumeragi-assert-fresh-key`
+Nunca use essa opção para um validador que perdeu seus dados. Um validador assim não assina nada até que os nós em execução tenham registrado sua chave novamente. Em um pacote de `kagami localnet generate`, crie o arquivo vazio `nodes/peerN/state/sumeragi-reanchor` para iniciar o validador uma vez dessa maneira.
+:::
+
+**Verificar**
+
+Confirme que o nó se sincronizou com os demais e voltou a votar antes de intervir em outro validador.
+
+| Sinal | Exemplos no Prometheus | O que observar |
+| --- | --- | --- |
+| Avanço | `sumeragi_committed_height`, `sumeragi_applied_height` | Os dois devem subir juntos sob carga |
+| Assinatura | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Mostra se este nó vota. Um validador com uma chave não ancorada não assina |
+
+### Restaurar um backup {#restore-backup}
+
+Pare o validador original. Verifique a cópia restaurada offline. Se qualquer verificação falhar, mantenha o validador parado e acione a equipe de plantão.
+
+Valide as restaurações em hosts que não sejam de produção. Com o nó parado, execute `iroha3d --config <file> --check-storage` para confirmar que os blocos podem ser lidos e `--check-replay` para executá-los novamente e comparar os resultados com os certificados.
+
+```bash
+iroha3d --config node/config.toml --check-storage && \
+  iroha3d --config node/config.toml --check-replay
+```
+
+Depois de restaurar ou clonar os dados de um validador, inicie-o uma vez com `--sumeragi-storage-restored`. Restaure no máximo `f` validadores por vez.
+
+**Verificar**
+
+Confirme que o nó se sincronizou com os demais e voltou a votar antes de intervir em outro validador.
+
+[`--sumeragi-storage-restored`](/pt/reference/iroha3d-cli.md#arg-sumeragi-storage-restored)
 
 ## Backups e recuperação {#backups-and-recovery}
 
 - Faça backup do armazenamento do nó de acordo com o ponto de recuperação exigido pela implantação. Pare o nó primeiro, para que a cópia seja consistente.
 - Deixe `<data_dir>/state/kura-sumeragi-records` fora de todos os backups e imagens de disco. Esses são os registros de segurança de assinatura do validador, e uma cópia antiga não pode impedi-lo de votar duas vezes.
-- Valide as restaurações em hosts que não sejam de produção. Com o nó parado, execute `iroha3d --config <file> --check-storage` para confirmar que os blocos podem ser lidos e `--check-replay` para executá-los novamente e comparar os resultados com os certificados.
-- Depois de restaurar ou clonar os dados de um validador, inicie-o uma vez com `--sumeragi-storage-restored`. Restaure no máximo `f` validadores por vez.
 - Mantenha recuperáveis o gênesis assinado, os metadados de versão, a configuração dos nós e os registros de custódia de chaves, mesmo que um host de validador esteja indisponível.
 - Documente se um procedimento de recuperação sincroniza a partir de outros nós, restaura a partir de um backup ou substitui um nó com falha por uma nova identidade.
 - Nunca teste procedimentos de restauração pela primeira vez durante um incidente em produção.
 
+[Restaurar um backup](#restore-backup)
+
 ## Gestão de mudanças {#change-management}
+
+- Inclua verificações exatas somente leitura antes das operações de escrita, especialmente para registro de nós, concessões de permissão e mudanças de parâmetros.
+- Mantenha os contatos de emergência e as regras de escalonamento fora do repositório da documentação se eles contiverem dados operacionais privados.
+- Revise os runbooks após cada incidente, ensaio ou atualização importante.
+
+Consulte [Segurança operacional](/pt/guide/security/operational-security.md).
 
 - Trate as mudanças de configuração na cadeia como transações que exigem revisão, leituras de verificação prévia, autorização e verificação posterior à mudança.
 - Altere as configurações do nó editando o arquivo dele, verificando-o com `--check-config` e reiniciando o nó. Não há interface remota que as altere.

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 - 可选：Linux 上带有 Compose v2 的 Docker，用于容器化的本地网络
 - 可选：Python 3.11 或更高版本以及 [ripgrep](https://github.com/BurntSushi/ripgrep)，用于贡献者检查
 
-在检出目录中运行 `make doctor`，列出缺少的所有内容以及对应的安装命令。
-
 ## 2. 克隆工作区 {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+在检出目录中运行 `make doctor`，列出缺少的所有内容以及对应的安装命令。
 
 ## 3. 构建工作区 {#_3-build-the-workspace}
 
 一起构建守护进程、命令行客户端和网络工具，然后将它们加入 `PATH`：
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 如果要使用合约软件包，还需要构建 Kotodama 工具：
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 如果需要优化的二进制文件，添加 `--release`，并改用 `target/release`：
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

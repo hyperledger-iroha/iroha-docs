@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # C# እና .NET {#c-and-net}
+
+[ዝውውሩን ያከናውኑ](/am/guide/tutorials/index.md#run-the-transfer)
 
 የC# SDK የ .NET መተግበሪያዎችን ከTorii ጋር ያገናኛል። የመዝገቡን ሁኔታ ለማንበብ፣ ግብይቶችን ለመገንባትና ለመፈረም፣ የመጨረሻ ውሳኔ እስኪያገኙ ለመጠበቅና ክስተቶችን በዥረት ለመቀበል ይጠቀሙበት። ምንጭ ኮዱ በIroha ኮድ ማከማቻ ውስጥ በ`csharp/` ማውጫ ይገኛል።
 
@@ -17,8 +19,10 @@ translation_engine: gpt-6.3-astra
 የ .NET 10 SDK ያስፈልግዎታል። `csharp/global.json` የማከማቻው ኮድ የሚገነባበትን ትክክለኛ ስሪት ይወስናል። የኮድ ማከማቻውን ኖድዎ በሚጠቀምበት ክለሳ ይቅዱና SDK-ውን ይገንቡ፦
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## ክስተቶችን በዥረት መቀበል {#stream-events}
 
+::: warning
+ዥረቱ በወቅቱ የሚከሰተውን ብቻ ያሳያል። ከመከፈቱ በፊት የተከሰቱትን እንደገና ስለማይልክ ግብይቱን ከማስገባትዎ በፊት ይክፈቱት። እንደገና ሲገናኙ ሁኔታውን ወይም የግብይት ታሪኩን ያንብቡ። ክስተት የሚገልጸው አንድ ኖድ ያየውን ነው። ክፍያ መሳካቱን ለማወቅ `SubmitAndWaitAsync` ይጠቀሙ።
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-ዥረቱ በወቅቱ የሚከሰተውን ብቻ ያሳያል። ከመከፈቱ በፊት የተከሰቱትን እንደገና ስለማይልክ ግብይቱን ከማስገባትዎ በፊት ይክፈቱት። እንደገና ሲገናኙ ሁኔታውን ወይም የግብይት ታሪኩን ያንብቡ። ክስተት የሚገልጸው አንድ ኖድ ያየውን ነው። ክፍያ መሳካቱን ለማወቅ `SubmitAndWaitAsync` ይጠቀሙ።
 
 `StreamEventsAsync` ሁሉንም የክስተት ዓይነቶች ይመልሳል፣ `StreamProofEventsAsync` ደግሞ የማስረጃ ማረጋገጫ ክስተቶችን ይመልሳል።
 

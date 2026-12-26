@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/csharp.md
-translation_source_hash: a509ca882ef5f9ce6b0fe444a050fda88309a6c2807fc87e622358c300134189
+translation_source_hash: 9beb9ab171b844db05eac449fb19d5726745291cff24660bea7e820da8914afa
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # C# һәм .NET {#c-and-net}
+
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
 C# SDK .NET ҡушымталарын Torii-ға тоташтыра. Уны реестр торошон уҡыу, транзакциялар төҙөү һәм уларға ҡул ҡуйыу, тулыһынса раҫланыуҙы көтөү һәм ваҡиғаларҙы ағым аша алыу өсөн ҡулланығыҙ. Сығанаҡ код Iroha репозиторийының `csharp/` каталогында урынлашҡан.
 
@@ -17,8 +19,10 @@ C# SDK .NET ҡушымталарын Torii-ға тоташтыра. Уны ре�
 Һеҙгә .NET 10 SDK кәрәк. Репозиторийҙы йыйыу өсөн ҡулланылған версия `csharp/global.json` файлында нығытылған. Репозиторийҙың төйөнөгөҙ менән бер үк редакцияһын клонлағыҙ, шунан SDK-ны йыйығыҙ:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
-cd iroha/csharp
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cd csharp
 dotnet restore Hyperledger.Iroha.Sdk.sln
 dotnet build Hyperledger.Iroha.Sdk.sln -c Release
 ```
@@ -175,6 +179,10 @@ Console.WriteLine(latest?.RawKind ?? "unknown");
 
 ## Ваҡиғаларҙы ағым аша алыу {#stream-events}
 
+::: warning
+Ағым реаль ваҡытта ғына эшләй. Ул асылғанға тиклем булған ваҡиғаларҙы ҡабат ебәрмәй, шуға күрә ағымды транзакцияны ебәрер алдынан асығыҙ, ә яңынан тоташҡас, статусты йәки транзакциялар тарихын уҡығыҙ. Ваҡиға бер төйөндөң нимә күргәнен хәбәр итә. Түләүҙең уңышлы үтеүен асыҡлау өсөн `SubmitAndWaitAsync` ҡулланығыҙ.
+:::
+
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(1));
 
@@ -190,8 +198,6 @@ await foreach (var item in client.Torii.StreamPipelineEventsAsync(filter, stop.T
     }
 }
 ```
-
-Ағым реаль ваҡытта ғына эшләй. Ул асылғанға тиклем булған ваҡиғаларҙы ҡабат ебәрмәй, шуға күрә ағымды транзакцияны ебәрер алдынан асығыҙ, ә яңынан тоташҡас, статусты йәки транзакциялар тарихын уҡығыҙ. Ваҡиға бер төйөндөң нимә күргәнен хәбәр итә. Түләүҙең уңышлы үтеүен асыҡлау өсөн `SubmitAndWaitAsync` ҡулланығыҙ.
 
 `StreamEventsAsync` бөтә төр ваҡиғаларҙы, ә `StreamProofEventsAsync` иҫбатлауҙарҙы тикшереү ваҡиғаларын ҡайтара.
 

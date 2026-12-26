@@ -1,14 +1,12 @@
 ---
 translation_locale: mn
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Суурилуулалтын асуудлыг шийдвэрлэх {#troubleshooting-installation-issues}
-
-Энэ хэсэг Iroha 3-ын суурилуулалтын асуудлыг шийдвэрлэх зөвлөмжийг агуулна. Танд тулгарсан асуудлыг энд тайлбарлаагүй бол [Telegram](https://t.me/hyperledgeriroha)-аар бидэнтэй холбогдоно уу.
 
 ## Хурдан шалгалт {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` амжилтгүй болбол `pnpm refresh:iroha --source /path/to/iroha`-г ажиллуулахаас өмнө дотоод хэрэгслийн багцаа засна уу, учир нь шинэчлэлт одоогийн өгөгдлийн загварын схемийг үүсгэхийн тулд Kagami-г дуудаж болно.
+`cargo metadata` ажлын талбарын мэдээллийг JSON хэлбэрээр буцааж буйг шалгана уу.
 
 ## Rust хэрэгслийн багцын асуудлыг шийдвэрлэх {#troubleshooting-rust-toolchain}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Python {#python}
+
+[منتقلی چلائیں](/ur/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` Python SDK ہے۔ اسے لیجر کی حالت پڑھنے، ٹرانزیکشنز بنانے اور ان پر دستخط کرنے، حتمیت کا انتظار کرنے اور ایونٹس اسٹریم کرنے کے لیے استعمال کریں۔ اس کے لیے Python 3.10 یا بعد کا ورژن درکار ہے۔ اسے اسی سورس ریویژن سے بلڈ کریں جو نوڈ کا ہے، تاکہ دونوں ایک ہی ترسیلی فارمیٹ استعمال کریں۔
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -139,15 +142,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### ایونٹس اسٹریم کریں {#stream-events}
 
+::: warning
+اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس نہیں بھیجتی، اس لیے جمع کرانے سے پہلے اسے کسی دوسرے تھریڈ میں کھولیں۔
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-اسٹریم صرف لائیو ہوتی ہے۔ یہ اپنے کھلنے سے پہلے کے ایونٹس نہیں بھیجتی، اس لیے جمع کرانے سے پہلے اسے کسی دوسرے تھریڈ میں کھولیں۔
 
 ### خرابیوں سے نمٹیں {#handle-errors}
 

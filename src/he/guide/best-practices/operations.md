@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
+translation_source_hash: 61c862d87b0472d6406bb958d914e3968ddea10be18550a3286eebe4ad78946b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # תפעול {#operations}
@@ -21,24 +21,156 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ## נוהלי תפעול {#runbooks}
 
-- כתבו נוהלי תפעול להפעלה מחדש של עמית, לירידה בביצועי Torii, לחשיפת מפתח, לטעויות בהרשאות, להתרוקנות החשבון של מממן העמלות, לתורים תקועים ולתסמינים של פיצול ברשת.
-- כללו בדיקות מדויקות לקריאה בלבד לפני פעולות כתיבה, בעיקר לפני רישום עמיתים, הענקת הרשאות ושינוי פרמטרים.
-- שמרו את אנשי הקשר לחירום ואת כללי ההסלמה מחוץ למאגר התיעוד אם הם כוללים נתונים תפעוליים פרטיים.
-- סקרו את נוהלי התפעול אחרי כל תקרית, תרגול או שדרוג מרכזי.
+השוו כמה דגימות מצמתים שונים. הדוגמאות משתמשות ברשת מקומית.
 
-ראו [אבטחה תפעולית](/he/guide/security/operational-security.md).
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+### קונצנזוס שנעצר {#stalled-consensus}
+
+`blocks` הוא גובה ספר החשבונות, `peers` סופר את העמיתים המחוברים, ו-`queue_size` סופר את העסקאות הממתינות. מאמתים אינם יוצרים בלוקים ריקים, ולכן גובה שאינו משתנה ברשת לא פעילה הוא מצב תקין.
+
+אם יש עבודה בתור והגובה קפוא בכל הצמתים, בדקו שיש מניין חוקי ושחזרו את הקישוריות. אם קיבוע הבלוקים לא מתחדש, פנו לצוות התורן.
+
+::: details בדיקות מהירות · Sumeragi
+
+התחילו בתמונת המצב הציבורית של הצומת ובאיסוף של Prometheus, ואחר כך השתמשו ב-CLI כדי לקבל את מצב הקונצנזוס שדורש אימות של מפעיל. צומת היעד צריך להתיר את מפתח המפעיל, והמפתח נטען רק בזמן הריצה. הנתיב שלו חייב להיות מוחלט, ורק הבעלים של הקובץ רשאי לקרוא אותו. ברשת מקומית שנוצרה עם `kagami localnet generate` יש מפתח מוכן לשימוש:
+
+```bash
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
+
+curl -fsS -H 'Accept: application/json' "$TORII/status" | jq .
+curl -fsS "$TORII/metrics" | grep -E '^sumeragi_(halted|committed_height|applied_height)'
+
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi status
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$OPERATOR_KEY_FILE" \
+  --output-format json ops sumeragi diagnostics
+```
+
+:::
+
+| מדד | דוגמאות Prometheus | במה להתמקד |
+| --- | --- | --- |
+| התקדמות | `sumeragi_committed_height`, `sumeragi_applied_height` | שניהם צריכים לעלות יחד תחת עומס |
+| החלפות מבט | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | ערכים עולים מצביעים על בעיה בתזמון, בטופולוגיה, במטען או ברשת |
+| קונצנזוס שנעצר | `sumeragi_halted` | כל ערך של 1 מחייב טיפול של מפעיל; התווית `reason` מציינת את הסיבה |
+
+[מספר הצמתים והקוורום](/he/guide/advanced/metrics.md#node-count-and-quorum) · [מה למדוד](/he/guide/advanced/metrics.md#what-to-measure)
+
+### Torii איטי או לא זמין {#torii-degraded}
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/readyz` מחזיר `Ready` כשהקליטה לקונצנזוס זמינה. הוא מחזיר `503` כשמנוע ההפעלה של הקונצנזוס חסר או עצור, כשהצומת רץ במצב החירום Fast, או כשגשר ISO 20022 מופעל אינו יכול לשמור את רשומות הביקורת שלו. השתמשו ב-`/readyz` כדי לאפשר או לחסום תעבורה, וב-`/livez` כדי להחליט על הפעלה מחדש.
+
+**אימות**
+
+הוציאו מסבב התעבורה צמתים שאינם מוכנים. אם רק קריאות חיצוניות נכשלות, בדקו את שרת ה־Proxy. החזירו את התעבורה לאחר קבלת `Ready` וקריאה מוצלחת.
+
+### רוויית התור {#queue-saturation}
+
+הכלל העיקרי הוא מגמת התור. אם ה-TPS שנשלח גבוה מה-TPS שמאושר סופית והתור ממשיך לגדול, הפריסה עמוסה מדי גם אם דגימות קצרות נראות תקינות.
+
+::: details בדיקות מהירות · /metrics
+
+```bash
+curl -fsS --max-time 10 http://127.0.0.1:8080/metrics | grep -E '^(queue_size|sumeragi_tx_queue_(depth|saturated))'
+```
+
+| פרופיל | `/status` | סטטוס חתום, נתיבים ואבחון | `/metrics` | פרמטרי קונצנזוס חתומים |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | לא | לא | לא | לא |
+| `operator` (ברירת מחדל) | כן | כן | לא | לא |
+| `extended` | כן | כן | כן | לא |
+| `developer` | כן | כן | לא | כן |
+| `full` | כן | כן | כן | כן |
+
+:::
+
+| מדד | דוגמאות Prometheus | במה להתמקד |
+| --- | --- | --- |
+| עומק התור | `queue_size`, `sumeragi_tx_queue_depth` | צריך להישאר מוגבל בעומס שיא |
+| רוויית התור | `sumeragi_tx_queue_saturated` | ערכים מתמשכים שאינם אפס פירושם עומס יתר |
+
+**אימות**
+
+האטו הגשות וניסיונות חוזרים. חזרו בהדרגה לקצב הרגיל כשהתור מתרוקן, הרוויה חולפת והבלוקים מתקדמים.
+
+### שחזור מאמת {#validator-recovery}
+
+אם האחסון תקין, תקנו שגיאות תצורה והפעילו מחדש כרגיל. אם אבד מידע, פעלו לפי נוהל השחזור שלהלן.
+
+```bash
+iroha3d --config node/config.toml --check-config
+```
+
+מאמת את התצורה המחושבת ואת חומרי הבראשית הזמינים, ומסיים בלי לפתוח שקעי רשת. הדמון מדפיס `Ready` כשהתצורה ובלוק הבראשית תקינים, או `Pending` כשהתצורה תקינה אבל בלוק הבראשית אינו זמין מקומית. כמו בהפעלה אמיתית, זהות חסרה לתעבורה של SoraNet או להזרמה נוצרת קודם.
+
+::: warning `--sumeragi-assert-fresh-key`
+לעולם אל תשתמשו בדגל הזה עבור מאמת שאיבד את הנתונים שלו. מאמת כזה אינו חותם על דבר עד שהעמיתים הפעילים רושמים שוב את המפתח שלו. בחבילה שנוצרה באמצעות `kagami localnet generate`, צרו את הקובץ הריק `nodes/peerN/state/sumeragi-reanchor` כדי להפעיל את המאמת פעם אחת בדרך הזאת.
+:::
+
+**אימות**
+
+לפני טיפול במאמת אחר, ודאו שהצומת הסתנכרן עם עמיתיו וחזר להצביע.
+
+| מדד | דוגמאות Prometheus | במה להתמקד |
+| --- | --- | --- |
+| התקדמות | `sumeragi_committed_height`, `sumeragi_applied_height` | שניהם צריכים לעלות יחד תחת עומס |
+| חתימה | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | מראה אם הצומת הזה מצביע. מאמת שהמפתח שלו אינו מעוגן אינו חותם |
+
+### שחזור מגיבוי {#restore-backup}
+
+עצרו את המאמת המקורי. בדקו את העותק המשוחזר במצב לא מקוון. אם אחת הבדיקות נכשלת, השאירו את המאמת כבוי ופנו לצוות התורן.
+
+ודאו ששחזורים תקינים במחשבים מארחים שאינם בסביבת ייצור. כשהצומת עצור, הריצו `iroha3d --config <file> --check-storage` כדי לוודא שהבלוקים קריאים, ו-`--check-replay` כדי לבצע אותם שוב ולהשוות את התוצאות לאלה שאושרו בתעודה.
+
+```bash
+iroha3d --config node/config.toml --check-storage && \
+  iroha3d --config node/config.toml --check-replay
+```
+
+אחרי ששחזרתם או שכפלתם נתונים של מאמת, הפעילו אותו פעם אחת עם `--sumeragi-storage-restored`. שחזרו לכל היותר `f` מאמתים בו-זמנית.
+
+**אימות**
+
+לפני טיפול במאמת אחר, ודאו שהצומת הסתנכרן עם עמיתיו וחזר להצביע.
+
+[`--sumeragi-storage-restored`](/he/reference/iroha3d-cli.md#arg-sumeragi-storage-restored)
 
 ## גיבויים ושחזור {#backups-and-recovery}
 
 - גבו את אחסון העמיתים לפי נקודת השחזור שהפריסה דורשת. עצרו קודם את הצומת, כדי שהעותק יהיה עקבי.
 - אל תכללו את `<data_dir>/state/kura-sumeragi-records` בשום גיבוי או תמונת דיסק. אלה רשומות הבטיחות של חתימות המאמת, ועותק ישן אינו יכול למנוע ממנו להצביע פעמיים.
-- ודאו ששחזורים תקינים במחשבים מארחים שאינם בסביבת ייצור. כשהצומת עצור, הריצו `iroha3d --config <file> --check-storage` כדי לוודא שהבלוקים קריאים, ו-`--check-replay` כדי לבצע אותם שוב ולהשוות את התוצאות לאלה שאושרו בתעודה.
-- אחרי ששחזרתם או שכפלתם נתונים של מאמת, הפעילו אותו פעם אחת עם `--sumeragi-storage-restored`. שחזרו לכל היותר `f` מאמתים בו-זמנית.
 - ודאו שאפשר לשחזר את בלוק הבראשית החתום, את המטא-נתונים של הגרסה, את תצורת העמיתים ואת רשומות המשמורת על המפתחות גם כשמחשב מארח של מאמת אינו זמין.
 - תעדו אם נוהל השחזור מסתנכרן מעמיתים אחרים, משחזר מגיבוי או מחליף עמית שכשל בזהות חדשה.
 - לעולם אל תבדקו נוהלי שחזור בפעם הראשונה בזמן תקרית בסביבת ייצור.
 
+[שחזור מגיבוי](#restore-backup)
+
 ## ניהול שינויים {#change-management}
+
+- כללו בדיקות מדויקות לקריאה בלבד לפני פעולות כתיבה, בעיקר לפני רישום עמיתים, הענקת הרשאות ושינוי פרמטרים.
+- שמרו את אנשי הקשר לחירום ואת כללי ההסלמה מחוץ למאגר התיעוד אם הם כוללים נתונים תפעוליים פרטיים.
+- סקרו את נוהלי התפעול אחרי כל תקרית, תרגול או שדרוג מרכזי.
+
+ראו [אבטחה תפעולית](/he/guide/security/operational-security.md).
 
 - התייחסו לשינויי תצורה בשרשרת כאל עסקאות שמחייבות סקירה, קריאות מוקדמות, אישור ובדיקה אחרי השינוי.
 - כדי לשנות הגדרות של צומת, ערכו את הקובץ שלו, בדקו אותו עם `--check-config` והפעילו את הצומת מחדש. אין ממשק מרוחק שמשנה אותן.

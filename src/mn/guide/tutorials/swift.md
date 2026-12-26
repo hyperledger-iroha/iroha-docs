@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Swift ба iOS {#swift-and-ios}
+
+[Шилжүүлгийг гүйцэтгэх](/mn/guide/tutorials/index.md#run-the-transfer)
 
 Эх нэгдсэн төсөлд (workspace) багтсан Swift SDK нь `IrohaSwift/` дор байрлах `IrohaSwift` Swift багц юм. Багцын манифест нь `IrohaSwift`, `IrohaSwiftMobileTransports`, `IrohaSwiftTransferUI` гэсэн сангийн гурван бүтээгдэхүүн тодорхойлдог бөгөөд Swift tools 5.9-тэй iOS 15+ ба macOS 12+-д зориулагдсан.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Үйл явдлыг урсгалаар авах {#stream-events}
 
+::: warning
+`streamEvents(filter:)` нь `ToriiEventFields` дахь талбарууд дээрх шүүлтүүр авна. Урсгалууд зөвхөн шууд горимтой бөгөөд өнгөрсөн үйл явдлыг дахин илгээдэггүй. Илгээхээсээ өмнө нэгийг нээж, дахин холбогдсоны дараа гүйлгээний статусыг уншина уу.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` нь `ToriiEventFields` дахь талбарууд дээрх шүүлтүүр авна. Урсгалууд зөвхөн шууд горимтой бөгөөд өнгөрсөн үйл явдлыг дахин илгээдэггүй. Илгээхээсээ өмнө нэгийг нээж, дахин холбогдсоны дараа гүйлгээний статусыг уншина уу.
 
 ## Алдаа боловсруулах {#handle-errors}
 

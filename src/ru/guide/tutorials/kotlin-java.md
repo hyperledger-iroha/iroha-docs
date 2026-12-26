@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: e379979e5b033988ea4ceac69cfcba61c522b7ccf1058e481c7091cda9be03e1
+translation_source_hash: d9b53daf3c5b56b547fc2109bd28ccb3d0b4f46da1135a18051aaf0473d5235f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Kotlin, Android и Java {#kotlin-android-and-java}
+
+[Выполнить перевод](/ru/guide/tutorials/index.md#run-the-transfer)
 
 Kotlin SDK — стандартный клиентский стек для приложений JVM и Android. Он находится в каталоге `kotlin/` репозитория Iroha и разделён по платформам, чтобы переносимый код не получал зависимостей от Android.
 
@@ -192,6 +194,10 @@ println(status)
 
 ### Потоковое получение событий {#stream-events}
 
+::: warning
+Чтобы остановить поток, вызовите `stream.close()`. Поток передаёт только текущие события и не воспроизводит прошлые. Откройте его до отправки, а после повторного подключения прочитайте статус транзакции.
+:::
+
 ```kotlin
 import org.hyperledger.iroha.sdk.client.stream.EventFields
 import org.hyperledger.iroha.sdk.client.stream.ToriiEvent
@@ -208,8 +214,6 @@ val stream = client.newEventStreamClient().subscribe(
     },
 )
 ```
-
-Чтобы остановить поток, вызовите `stream.close()`. Поток передаёт только текущие события и не воспроизводит прошлые. Откройте его до отправки, а после повторного подключения прочитайте статус транзакции.
 
 ### Обработка ошибок {#handle-errors}
 

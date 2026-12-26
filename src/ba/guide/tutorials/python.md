@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/python.md
-translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
+translation_source_hash: 74723909cc4633fe8b766e937de7ce3c81c572614e7a0ef6c7254ff3ceb00228
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Python {#python}
+
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
 `iroha-python` — Python SDK. Уны реестр торошон уҡыу, транзакциялар төҙөү һәм уларға ҡул ҡуйыу, тулыһынса раҫланыуҙы көтөү һәм ваҡиғаларҙы ағым аша алыу өсөн ҡулланығыҙ. Уға Python 3.10 йәки яңыраҡ версия кәрәк. Тапшырыу форматы икеһендә лә бер үк булһын өсөн уны төйөн менән бер үк сығанаҡ код редакцияһынан йыйығыҙ.
 
@@ -33,6 +35,7 @@ python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lo
 cd python/iroha_native
 IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
 cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
 python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
 python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
@@ -139,15 +142,17 @@ print(client.get_transaction_status(tx_hash))
 
 ### Ваҡиғаларҙы ағым аша алыу {#stream-events}
 
+::: warning
+Ағым реаль ваҡытта ғына эшләй. Ул асылғанға тиклем булған ваҡиғаларҙы ебәрмәй, шуға күрә транзакцияны ебәрер алдынан уны икенсе башҡарыу ағымында асығыҙ.
+:::
+
 ```python
 watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
 
-for event in client.stream_events(filter=watch):
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
     print(event.hash, event.status, event.rejection_code)
     break
 ```
-
-Ағым реаль ваҡытта ғына эшләй. Ул асылғанға тиклем булған ваҡиғаларҙы ебәрмәй, шуға күрә транзакцияны ебәрер алдынан уны икенсе башҡарыу ағымында асығыҙ.
 
 ### Хаталарҙы эшкәртеү {#handle-errors}
 

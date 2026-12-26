@@ -1,14 +1,12 @@
 ---
 translation_locale: ja
 translation_source: /help/installation-issues.md
-translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
+translation_source_hash: d03c946f5724f33e70fd1d856b5c1abc22d2273ca50895729a1a5527b11b0527
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # インストールに関する問題のトラブルシューティング {#troubleshooting-installation-issues}
-
-このセクションでは、Iroha 3 のインストールに関するトラブルシューティングのヒントを紹介します。発生している問題がここに記載されていない場合は、[Telegram](https://t.me/hyperledgeriroha) でお問い合わせください。
 
 ## 簡単な確認 {#quick-checks}
 
@@ -28,7 +26,7 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-`cargo metadata` が失敗する場合は、`pnpm refresh:iroha --source /path/to/iroha` を実行する前に、ローカルのツールチェーンを修正してください。この更新処理では、現在のデータモデルスキーマを生成するために Kagami が呼び出されることがあるためです。
+`cargo metadata` がワークスペースの情報を JSON 形式で返すことを確認します。
 
 ## Rust ツールチェーンのトラブルシューティング {#troubleshooting-rust-toolchain}
 

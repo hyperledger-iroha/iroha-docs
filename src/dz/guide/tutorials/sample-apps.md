@@ -1,12 +1,14 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
+translation_source_hash: 367d3b0385484296519d35dabf490d36a925d669a89c6e912cb61ae3b9323183
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
 
 # དཔེ་སྟོན་དང་ལག་ལེན་དཔེ་མཚོན་ཚུ {#samples-and-recipes}
+
+[སྤོ་སོར་འབད་ནི](/dz/guide/tutorials/index.md#run-the-transfer)
 
 Iroha འབྱུང་ཁུངས་ཀོཌི་གི་ཀོཌི་མཛོད་ནང་ མཐུད་མཚམས་དང་བསྐྱར་བཅོས་གཅིག་པ་ལུ་རྗེས་འཇུག་འབད་མི་ SDK ལག་ལེན་དཔེ་མཚོན་དང་བརྟག་དཔྱད་ཆ་ཚན་ཚུ་ཡོད།
 

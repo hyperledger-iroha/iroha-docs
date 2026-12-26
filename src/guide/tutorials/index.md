@@ -47,21 +47,81 @@ Every SDK page uses the same small program:
 2. Read the node status and the balances of an account.
 3. Transfer one unit of an asset.
 4. Wait until the transaction is `Applied`.
-5. Watch the transaction's events.
+5. Check that the new recipient has `1 XOR`.
 
 A transaction names the network it is for, so a client needs three values
 besides the endpoint: the network ID, a private key, and the account that the
 key controls. The network ID is the hash of the network's genesis block. It is
 not the `chain` UUID from the client config.
 
+### Run the transfer
+
+Start the [generated network](/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) and build your SDK. For the CLI, skip the SDK. Save the archive in the Iroha repository root.
+
+[Download the source projects](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Run one tab with Python 3.11 or later. Each run sends `1 XOR` to a new recipient.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Check the last two lines. To verify the balance independently, replace `<RECIPIENT>` with the printed address.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Prepare a Local Network
+
+The following setup is only for running individual snippets.
 
 [Generate and start a local network](/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network),
 then create a recipient key and export the values that the examples read. The
 generated client has an Ed25519 key and a funded XOR balance:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -74,7 +134,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

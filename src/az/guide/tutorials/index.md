@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
+translation_source_hash: 84cc2be5cbcb1541d934aabade20956e0850818ef9596b0b94b18d2e73b20949
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -48,16 +48,76 @@ Hər SDK səhifəsi eyni kiçik proqramdan istifadə edir:
 2. Qovşağın statusunu və hesabın balanslarını oxuyun.
 3. Aktivin bir vahidini köçürün.
 4. Tranzaksiya `Applied` olana qədər gözləyin.
-5. Tranzaksiyanın hadisələrini izləyin.
+5. Yeni alıcının balansında `1 XOR` olduğunu yoxlayın.
 
 Tranzaksiya aid olduğu şəbəkəni göstərir, ona görə də müştəriyə son nöqtədən başqa üç dəyər lazımdır: şəbəkə ID-si, şəxsi açar və bu açarın idarə etdiyi hesab. Şəbəkə ID-si şəbəkənin genezis blokunun heşidir. O, müştəri konfiqurasiyasındakı `chain` UUID dəyəri deyil.
 
+### Köçürməni icra edin {#run-the-transfer}
+
+[Yaradılmış şəbəkəni](/az/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network) başladın və SDK-nı yığın. CLI istifadə edirsinizsə, SDK mərhələsini ötürün. Arxivi Iroha repozitoriyasının kök qovluğunda saxlayın.
+
+[Layihələri mənbə kodu ilə endirin](/examples/first-transfer.zip)
+
+```bash
+python3 -m zipfile -e first-transfer.zip .
+```
+
+Bir nişandakı əmrləri Python 3.11 və ya daha yeni versiya ilə icra edin. Hər icrada yeni alıcıya `1 XOR` göndərilir.
+
+::: code-group
+
+```bash [CLI]
+python3 first-transfer/run.py cli
+```
+
+```bash [Rust]
+python3 first-transfer/run.py rust
+```
+
+```bash [Python]
+python3 first-transfer/run.py python
+```
+
+```bash [JavaScript]
+python3 first-transfer/run.py javascript
+```
+
+```bash [Kotlin]
+python3 first-transfer/run.py kotlin
+```
+
+```bash [Swift]
+python3 first-transfer/run.py swift
+```
+
+```bash [C#]
+python3 first-transfer/run.py csharp
+```
+
+:::
+
+Son iki sətri yoxlayın. Balansı ayrıca yoxlamaq üçün `<RECIPIENT>` yerinə göstərilən ünvanı yazın.
+
+```text
+Applied and verified in 12.4 s
+Recipient XOR 1
+```
+
+```bash
+RECIPIENT='<RECIPIENT>'
+ACCOUNT_PATH="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$RECIPIENT")"
+curl -fsS -H 'Accept: application/json' \
+  "http://127.0.0.1:8080/v1/accounts/$ACCOUNT_PATH/assets"
+```
+
 ### Lokal şəbəkənin hazırlanması {#prepare-a-local-network}
+
+Aşağıdakı quraşdırma yalnız ayrı-ayrı kod parçalarını icra etmək üçün lazımdır.
 
 [Lokal şəbəkə yaradın və işə salın](/az/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), sonra alıcı üçün açar yaradın və nümunələrin oxuduğu dəyərləri ixrac edin. Yaradılmış müştərinin Ed25519 açarı və vəsaiti olan XOR balansı var:
 
 ```bash
-kagami keys --out-dir ./recipient
+kagami keys --algorithm ed25519 --out-dir ./recipient
 
 export IROHA_TORII_URL=http://127.0.0.1:8080
 export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
@@ -70,7 +130,7 @@ export IROHA_PUBLIC_KEY_HEX="$(
 export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
 export IROHA_RECIPIENT="$(
   iroha --config ./localnet/client.toml \
-    tools address convert "$(cat ./recipient/public.key)" --format i105
+    tools address convert --network-prefix 753 "$(cat ./recipient/public.key)"
 )"
 ```
 

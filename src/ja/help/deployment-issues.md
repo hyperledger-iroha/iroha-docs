@@ -1,14 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /help/deployment-issues.md
-translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
+translation_source_hash: 5a686f66de21aed09a6878c3c31f1e455f11aadc37074586cd2d0646de171231
 translation_status: machine-validated
-translation_engine: claude-opus-5-6
+translation_engine: claude-opus-5-6+codex
 ---
 
 # デプロイに関する問題のトラブルシューティング {#troubleshooting-deployment-issues}
 
-このセクションでは、Iroha 3 のデプロイに関するトラブルシューティングのヒントを紹介します。発生している問題がここに記載されていない場合は、[Telegram](https://t.me/hyperledgeriroha) でお問い合わせください。
+[ノードがブロックを生成しない](./overview.md#no-blocks) · [ランブック](/ja/guide/best-practices/operations.md#runbooks)
 
 ## 生成されたアーティファクトから確認する {#start-with-generated-artifacts}
 
@@ -28,6 +28,8 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 ```
 
+解決済みの設定と利用可能なジェネシス関連データを検証し、ネットワークソケットをバインドせずに終了します。デーモンは、設定とジェネシスが有効な場合は `Ready` を、設定は有効でもジェネシスブロックがローカルにない場合は `Pending` を出力します。実際の起動時と同じく、SoraNet のトランスポート用アイデンティティやストリーミング用アイデンティティがない場合は、最初に作成します。
+
 次に、以下の項目を確認してください：
 
 - `iroha3d --config <path>` が、そのピア自身の TOML ファイルを指している。
@@ -42,10 +44,21 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
 デーモンが複数の TOML レイヤーを読み取る場合は、設定のトレースを使用してください：
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config --check-config
 ```
 
 ## 新しいネットワークでブロックが作成されない {#new-network-creates-no-blocks}
+
+`blocks` は台帳の高さ、`peers` は接続中のピアの数、`queue_size` は待機中のトランザクションの数です。バリデーターは空のブロックを作成しないため、アイドル状態のネットワークで高さが変わらないのは正常です。
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
 
 ピアが接続しているのにブロックの高さが 1 のまま変わらない場合は、ログで `this validator key has no safety record for this chain` を探してください。新しいネットワークの初回起動時には、すべてのバリデーターを一度だけ `--sumeragi-assert-fresh-key` を付けて起動する必要があります：
 
@@ -56,6 +69,20 @@ iroha3d --config node/config.toml --sumeragi-assert-fresh-key
 Kagami が生成する起動スクリプトと Compose ファイルは、このフラグを自動的に渡します。
 
 データを失ったバリデーターには、このフラグを絶対に使用しないでください。そのようなバリデーターは、稼働中のピアがその鍵を改めて記録するまで、何にも署名しません。`kagami localnet generate` で作成したバンドルでは、空のファイル `nodes/peerN/state/sumeragi-reanchor` を作成すると、バリデーターを一度だけこの方法で起動できます。
+
+**確認する**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` は、プロセスが応答するかどうかの判断にのみ使用してください。トラフィックの受け入れ判断には `/readyz` を使用します。応答は、`Ready`、または理由を示す 1 文を伴う `503` です。
+
+[バリデーターの復旧](/ja/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker と Compose {#docker-and-compose}
 

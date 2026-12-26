@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Swift 與 iOS {#swift-and-ios}
+
+[執行轉帳](/zh-hant/guide/tutorials/index.md#run-the-transfer)
 
 上游工作區提供的 Swift SDK，是位於 `IrohaSwift/` 之下的 `IrohaSwift` Swift 套件。其套件資訊清單定義三個程式庫產品：`IrohaSwift`、`IrohaSwiftMobileTransports` 與 `IrohaSwiftTransferUI`，並以 iOS 15+ 與 macOS 12+ 為目標，使用 Swift tools 5.9。
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## 串流事件 {#stream-events}
 
+::: warning
+`streamEvents(filter:)` 接受以 `ToriiEventFields` 中的欄位建構的篩選條件。這些串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` 接受以 `ToriiEventFields` 中的欄位建構的篩選條件。這些串流僅提供即時資料，不會重放過去的事件。應在送出之前開啟串流，並在重新連線後讀取交易狀態。
 
 ## 處理錯誤 {#handle-errors}
 

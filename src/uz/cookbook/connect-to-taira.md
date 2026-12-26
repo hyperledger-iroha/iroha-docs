@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
+translation_source_hash: b82362cfa40d393d4991a726e0052f12144b4c9b879e6af7a9a2e1c3c4d61a34
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # Taira tarmog‘iga ulanish {#connect-to-taira}
@@ -14,7 +14,7 @@ Taira tarmog‘iga ulanish mumkinligini tasdiqlang, mahalliy mijoz konfiguratsiy
 
 ## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 yoki undan yangi versiya hamda [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md) sahifasidagi `iroha` va `kagami` bajariladigan fayllari.
+- `curl`, `jq` hamda [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md) sahifasidagi `iroha` va `kagami` bajariladigan fayllari.
 - Taira zanjiri, tarmoq identifikatori, so‘nggi nuqtasi, hisob profili va alohida sinov tarmog‘i kaliti bilan yaratilgan `taira.client.toml`. [Taira mijoz konfiguratsiyasini yaratish](/uz/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) bo‘limiga amal qiling hamda fayl va uning kalitini versiyalarni boshqarish tizimidan tashqarida saqlang.
 
 ## Qadamlar {#steps}

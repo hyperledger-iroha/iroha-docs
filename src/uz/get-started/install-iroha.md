@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
+translation_source_hash: 3cd0f3fb78ff464819a24cdfaa7c37d541c2a71aa0e306f980e3331ef68fac39
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,21 +19,22 @@ Avval quyidagilarni o‘rnating:
 - ixtiyoriy: konteynerdagi mahalliy tarmoq uchun Linux tizimida Compose v2 bilan Docker
 - ixtiyoriy: hissa qo‘shuvchilar tekshiruvlari uchun Python 3.11 yoki undan yangi versiya va [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-Yetishmayotgan narsalar va ularni o‘rnatadigan buyruqlar ro‘yxatini chiqarish uchun ishchi nusxada `make doctor` buyrug‘ini ishga tushiring.
-
 ## 2. Ish maydonini klonlash {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
 ```
+
+Yetishmayotgan narsalar va ularni o‘rnatadigan buyruqlar ro‘yxatini chiqarish uchun ishchi nusxada `make doctor` buyrug‘ini ishga tushiring.
 
 ## 3. Ish maydonini yig‘ish {#_3-build-the-workspace}
 
 Fon xizmati, buyruqlar qatori mijozi va tarmoq vositasini birga yig‘ing, so‘ng ularni `PATH` ga qo‘shing:
 
 ```bash
-cargo build -p irohad -p iroha_cli -p iroha_kagami
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
@@ -42,13 +43,13 @@ export PATH="$PWD/target/debug:$PATH"
 Shartnoma paketlari uchun Kotodama vositalarini ham yig‘ing:
 
 ```bash
-cargo build -p musubi -p kotodama_toolchain
+cargo build --locked -p musubi -p kotodama_toolchain
 ```
 
 Optimallashtirilgan bajariladigan fayllar uchun `--release` qo‘shing va buning o‘rniga `target/release` dan foydalaning:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami

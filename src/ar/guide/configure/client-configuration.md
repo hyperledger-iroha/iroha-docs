@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
+translation_source_hash: 3f3c7cb6d5b81b6651c7dbf57b0411d070da1edcf978c8b4168cc37034e1d161
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -15,6 +15,12 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 <<< @/snippets/client.template.toml
 
 :::
+
+## بناء تكوين العميل {#build-a-client-configuration}
+
+اختر شبكة وقم بتنزيل قالب البداية. استبدل العناصر النائبة على جهازك الخاص. تحقق من معرفات السلسلة والشبكة مع المشغل. احتفظ بالمفتاح الخاص في ملف منفصل.
+
+<ClientTemplate />
 
 ## الحقول الأساسية {#core-fields}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-6
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Iroha 3 желісін іске қосу {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 
 | Тәсіл | Қашан таңдау керек |
 | --- | --- |
-| [Басқарылатын желі](#managed-network) | желіні бір пәрменмен алғыңыз келсе және файлдарының қайда сақталатыны маңызды болмаса |
 | [Жасалған бума](#_1-generate-a-local-multi-peer-network) | тұрақты порттар, оқуға ыңғайлы конфигурациялар және өзіңіз басқаратын скрипттер қажет болса |
+| [Басқарылатын желі](#managed-network) | желіні бір пәрменмен алғыңыз келсе және файлдарының қайда сақталатыны маңызды болмаса |
 
 Басқа беттер жасалған буманы пайдаланады, себебі оның жолдары мен порттары алдын ала белгілі.
-
-## Басқарылатын желі {#managed-network}
-
-`kagami localnet up` кілттер мен генезисті жасайды, төрт валидаторды іске қосады және төртеуі де сынақ транзакциясын бекіткеннен кейін аяқталады:
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-Шығыста желінің `account` және `client config` мәндері болады. Сол жолды `iroha` клиентіне беріңіз:
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-`kagami context show` кейін сол жолды қайта шығарады. Файлдар жобаңыздан тыс жеке каталогта сақталады; әрбір Git репозиторийі немесе Musubi жұмыс кеңістігі үшін бөлек қойма болады. `down` валидаторларды тоқтатады, бірақ тізілімді сақтайды, сондықтан келесі `up` тоқтаған жерден жалғастырады. `kagami localnet reset local` сол тізілімді пайдаланудан шығарады, ал `kagami localnet logs --peer 0 --follow` валидатор логын шығарады.
-
-Жергілікті қойма мен пакеттер тізбесі де қажет желіні жасағанда `--with-storage` қосыңыз, мысалы, `kagami localnet up registry --with-storage`.
 
 ## 1. Бірнеше түйіні бар жергілікті желіні жасау {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - Torii қызметінің `8080` – `8083` HTTP порттары
 - `./localnet/client.toml` файлындағы дайын клиент конфигурациясы
 
+## 2. Желінің жұмыс істеп тұрғанын тексеру {#_2-verify-that-the-network-is-up}
+
+Бірінші түйіндегі мәртебе соңғы нүктесін тексеріңіз:
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` — тізілім биіктігі, `peers` — қосылған түйіндер саны, ал `queue_size` — күтіп тұрған транзакциялар саны. Валидаторлар бос блок жасамайды, сондықтан бос тұрған желіде биіктіктің өзгермеуі — қалыпты жағдай.
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Транзакцияны жібермес бұрын `Ready` жауабын күтіңіз. [Ақауларды жою →](/kk/help/overview.md)
+
+Тек тізілім биіктігін оқу үшін мынаны пайдаланыңыз:
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+CLI құралын бірге берілген клиент конфигурациясына бірден бағыттай аласыз:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+Жаңа желіде `universal.universal` домені бірден болады. Валидаторлардың жаңа блок бойынша келісетінін растау үшін транзакция жіберіңіз:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Пәрмен транзакция қолданылғанша күтеді, содан кейін оның түбіртегін шығарады.
+
+::: tip
+CLI сабағы кезінде желіні қосулы қалдырыңыз. Аяқтаған соң тоқтатыңыз.
+
+[Iroha 3 жүйесін CLI арқылы басқару](/kk/get-started/operate-iroha-via-cli.md)
+:::
+
+## Iroha іске қосудың басқа тәсілдері {#other-options}
+
+### Басқарылатын желі {#managed-network}
+
+`kagami localnet up` кілттер мен генезисті жасайды, төрт валидаторды іске қосады және төртеуі де сынақ транзакциясын бекіткеннен кейін аяқталады:
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+Шығыста желінің `account` және `client config` мәндері болады. Сол жолды `iroha` клиентіне беріңіз:
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+`kagami context show` кейін сол жолды қайта шығарады. Файлдар жобаңыздан тыс жеке каталогта сақталады; әрбір Git репозиторийі немесе Musubi жұмыс кеңістігі үшін бөлек қойма болады. `down` валидаторларды тоқтатады, бірақ тізілімді сақтайды, сондықтан келесі `up` тоқтаған жерден жалғастырады. `kagami localnet reset local` сол тізілімді пайдаланудан шығарады, ал `kagami localnet logs --peer 0 --follow` валидатор логын шығарады.
+
+Жергілікті қойма мен пакеттер тізбесі де қажет желіні жасағанда `--with-storage` қосыңыз, мысалы, `kagami localnet up registry --with-storage`.
+
 ### Docker Compose {#docker-compose}
 
 Compose v2 бар Linux жүйесінде көмекші скрипт жарияланған образды пайдаланып, төрт валидаторлы бөлек жоба дайындайды:
@@ -104,38 +148,7 @@ kagami docker \
 
 Контейнерлер `localnet/nodes/` каталогын қосады, сондықтан бұл файлдардың иесі контейнер пайдаланушысы болуы керек. Көмекші скрипт мұны сіз үшін реттейді; пәрменді қолмен іске қоссаңыз, мұны өзіңіз жасауыңыз керек.
 
-## 2. Желінің жұмыс істеп тұрғанын тексеру {#_2-verify-that-the-network-is-up}
-
-Бірінші түйіндегі мәртебе соңғы нүктесін тексеріңіз:
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` — тізілім биіктігі, `peers` — қосылған түйіндер саны, ал `queue_size` — күтіп тұрған транзакциялар саны. Валидаторлар бос блок жасамайды, сондықтан бос тұрған желіде биіктіктің өзгермеуі — қалыпты жағдай.
-
-Тек тізілім биіктігін оқу үшін мынаны пайдаланыңыз:
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-CLI құралын бірге берілген клиент конфигурациясына бірден бағыттай аласыз:
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-Жаңа желіде `universal.universal` домені бірден болады. Валидаторлардың жаңа блок бойынша келісетінін растау үшін транзакция жіберіңіз:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-Пәрмен транзакция қолданылғанша күтеді, содан кейін оның түбіртегін шығарады.
-
-## 3. Nexus профилі {#_3-nexus-profile}
+### Nexus профилі {#_3-nexus-profile}
 
 `kagami localnet` арқылы жасалған жергілікті желі — әзірлеушілерге арналған қарапайым желі. SORA Nexus мүмкіндіктерін, мысалы, оның жолақтары мен үлес дәлелдемесі валидаторларын сынау үшін оның орнына Nexus бумасын жасаңыз:
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 Бастапқы код ағашындағы `defaults/nexus/config.toml` — операторларға арналған мысал. Онда өзіңіз беруге тиіс кілт файлдары мен генезис хэші аталған, сондықтан ол өздігінен іске қосылмайды. Бар Nexus желісіне түйін дайындау үшін `kagami wizard` пайдаланыңыз; [SORA Nexus деректер кеңістіктеріне қосылу](/kk/get-started/sora-nexus-dataspaces.md) бетін қараңыз.
 
-## 4. Жергілікті желіні тоқтату {#_4-stop-the-local-network}
+## Жергілікті желіні тоқтату {#_4-stop-the-local-network}
 
 Контейнерсіз жасалған жергілікті желі үшін:
 
@@ -164,4 +177,8 @@ docker compose down
 
 Екеуі де тізілімді сақтайды. Желіні бұрынғы пәрменмен қайта іске қосыңыз. Бос тізілімнен бастау үшін каталогты өшіріп, жаңасын жасаңыз.
 
-Желі іске қосылғаннан кейін [Iroha 3 жүйесін CLI арқылы басқару](/kk/get-started/operate-iroha-via-cli.md) бетімен жалғастырыңыз.
+**Басқарылатын желі**
+
+```bash
+kagami localnet down
+```

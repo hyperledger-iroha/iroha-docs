@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
+translation_source_hash: 42da482ac61574ff2c895f29e236466378814048135d66ea0146ead11d23e000
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Swift һәм iOS {#swift-and-ios}
+
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
 Төп проект менән бергә таратылған Swift SDK — `IrohaSwift/` каталогындағы `IrohaSwift` исемле Swift пакеты. Пакет манифесында өс китапхана продукты — `IrohaSwift`, `IrohaSwiftMobileTransports` һәм `IrohaSwiftTransferUI` — билдәләнгән. Пакет Swift 5.9 ҡоралдары менән iOS 15+ һәм macOS 12+ өсөн йыйыуға тәғәйенләнгән.
 
@@ -189,13 +191,15 @@ let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
 
 ## Ваҡиғаларҙы ағым аша алыу {#stream-events}
 
+::: warning
+`streamEvents(filter:)` методы `ToriiEventFields` ҡырҙары буйынса фильтр ҡабул итә. Ағымдар реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Транзакцияны ебәрер алдынан ағымды асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
+:::
+
 ```swift
 for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
     print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
-
-`streamEvents(filter:)` методы `ToriiEventFields` ҡырҙары буйынса фильтр ҡабул итә. Ағымдар реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Транзакцияны ебәрер алдынан ағымды асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
 
 ## Хаталарҙы эшкәртеү {#handle-errors}
 

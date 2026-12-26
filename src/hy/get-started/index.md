@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /get-started/index.md
-translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
+translation_source_hash: 5e080948226ad8c6aa28e7d68374ece71b3c0ec45e84f0ce6acb680357ae7f80
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -21,15 +21,25 @@ Iroha 3-ը բլոկչեյն հարթակ է, որը թույլ է տալիս գ�
 
 ## Արագ մեկնարկ {#quickstart}
 
-Եթե սկսում եք զրոյից, այս էջերն անցեք հերթով՝
+Ընտրեք ձեր ուզած արդյունքը: Կարող եք սկսել զննարկիչից և ավելի ուշ տեղադրել գործիքները:
+
+<StartPaths />
+
+### Տեղադրեք գործիքները ձեր սեփական ցանցի համար {#install-the-tools-for-your-own-network}
 
 1. [Iroha 3-ի տեղադրում](/hy/get-started/install-iroha.md)
 2. [Iroha 3-ի գործարկում](/hy/get-started/launch-iroha.md)
 3. [Iroha 3-ի կառավարում CLI-ով](/hy/get-started/operate-iroha-via-cli.md)
-4. [Միացում SORA Nexus-ի տվյալների տարածքներին](/hy/get-started/sora-nexus-dataspaces.md)
-5. [Տվյալների մասնավոր տարածքի միջնորդավճարների հովանավորում](/hy/get-started/private-dataspace-fee-sponsor.md)
 
 Ապա օգտվեք [գործնական օրինակների ժողովածուից](/hy/cookbook/), որտեղ կան կարճ, ստուգելի օրինակներ ակտիվների, NFT-ների, թույլտվությունների, տրիգերների, բազմաստորագրային հաշիվների, պայմանագրերի և դրամապանակների մասին։
+
+- [Կառուցեք հավելված](/hy/guide/applications.md)
+- [Անսարքությունների վերացում](/hy/help/overview.md)
+
+### Ցանցի ընտրովի առանձնահատկություններ {#optional-network-features}
+
+- [Միացում SORA Nexus-ի տվյալների տարածքներին](/hy/get-started/sora-nexus-dataspaces.md)
+- [Տվյալների մասնավոր տարածքի միջնորդավճարների հովանավորում](/hy/get-started/private-dataspace-fee-sponsor.md)
 
 ## SDK {#sdks}
 

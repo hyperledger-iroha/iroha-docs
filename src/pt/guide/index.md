@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/index.md
-translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
+translation_source_hash: 7e687d88c968c38c1d459f20550a2dbc46d123f4e1c79bd32910b831aea81eac
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -9,6 +9,8 @@ translation_engine: bing-translator-llm+claude-opus-5-6
 # Guia {#guide}
 
 Use esta seção quando estiver desenvolvendo com o Iroha, operando-o ou integrando-o. Comece pelos tutoriais dos SDKs para criar um primeiro cliente e, em seguida, passe para as boas práticas e as referências de operador antes de fazer implantações em uma rede compartilhada.
+
+[Crie um aplicativo](/pt/guide/applications.md)
 
 ## Seções {#sections}
 

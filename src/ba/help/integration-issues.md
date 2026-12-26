@@ -1,14 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /help/integration-issues.md
-translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
+translation_source_hash: b3ecb5b9ce1023ac098f32f26548c34f1be91a36316dd9680f7f9633f4f3be65
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+codex
 ---
 
 # Интеграция проблемаларын хәл итеү {#troubleshooting-integration-issues}
 
-Был бүлектә Iroha 3 менән интеграциялағанда килеп сыҡҡан проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Һеҙ осратҡан проблема бында тасуирланмаһа, [Telegram](https://t.me/hyperledgeriroha) аша беҙгә мөрәжәғәт итегеҙ.
+[Транзакциям туҡтап ҡалды](./overview.md#transaction-stuck) · [Балансым үҙгәрмәне](./overview.md#balance-unchanged) · [Taira таратыу хеҙмәтенән аҡса алып булманы](./overview.md#faucet-failed)
 
 ## Клиент тоташа алмай {#client-cannot-connect}
 
@@ -26,6 +26,20 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 
 Төйөн Docker йәки Kubernetes мөхитендә эшләһә, клиент процесы тоташа алған хост йәки хеҙмәт адресын ҡулланығыҙ. Контейнер эсендә `127.0.0.1` адресы хост компьютерын күрһәтмәй.
 
+::: details Тиҙ тикшереүҙәр · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` ярҙамында процестың яуап биреү-бирмәүен генә тикшерегеҙ. Трафикты төйөнгә йүнәлтергәме икәнен билдәләү өсөн `/readyz` ҡулланығыҙ. Ул `Ready` йәки сәбәбен бер һөйләм менән аңлатып, `503` яуабын ҡайтара.
+
+:::
+
 Асыҡ Taira селтәрендә һынауҙы мөрәжәғәт нөктәһенә ҡул ҡуйылмаған һынау һорауы ебәреүҙән башлағыҙ:
 
 ```bash
@@ -38,6 +52,10 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 Был командалар `502`, TLS, DNS йәки көтөү ваҡыты үтеү хатаһы менән тамамланһа, аккаунт асҡыстарында йәки транзакцияның файҙалы мәғлүмәттәрендә хата эҙләй башлар алдынан селтәргә тоташыуҙы яйға һалығыҙ йәки асыҡ һынау селтәренең мөрәжәғәт нөктәһе эшләй башлағанын көтөгөҙ.
 
+**Тикшереү**
+
+Тикшереүҙәрҙе ҡушымта эшләгән хоста башҡарығыҙ. URL адресын төҙәтегеҙ, `Ready` яуабын көтөгөҙ һәм SDK аша ҡабат уҡығыҙ.
+
 ## Транзакциялар кире ҡағыла {#transactions-are-rejected}
 
 Транзакциялар күбеһенсә таныу мәғлүмәттәре йәки вәкәләттәр тап килмәү арҡаһында үтәлмәй:
@@ -48,12 +66,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - аккаунт транзакция комиссияһын түләй алмай
 - домен ID-һында мәғлүмәт киңлеге күрһәтелмәгән, тулы яҙылышҡа миҫал — `domain.dataspace`
 
-Һынау транзакцияһын ебәрегеҙ. Транзакция тапшырған һәр CLI командаһына `--fee-payer` кәрәк. Хаталарҙы уҡыу еңелерәк булһын өсөн көйләү ваҡытында `--output-format text` ҡулланығыҙ:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Транзакциялар кире ҡағыла](./overview.md#transaction-rejected)
 
 ## Уҡыу һорауҙары буш һөҙөмтә ҡайтара {#queries-return-empty-results}
 
@@ -70,6 +83,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
+[Балансым үҙгәрмәне](./overview.md#balance-unchanged)
+
 ## Ваҡиғалар йәки блоктар ағымы ваҡытынан алда туҡтай {#event-or-block-streams-stop-early}
 
 Блоктар һәм ваҡиғалар ағымдары менән эшләү миҫалдарында Torii-ҙың ағым аша тапшырыу өсөн мөрәжәғәт нөктәләре ҡулланыла. Төйөндөң һаман эшләп торғанын тикшерегеҙ, шунан көтөү ваҡытын сикләп һынағыҙ:
@@ -80,5 +95,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout
 ```
 
 `--timeout` күрһәтелгән ваҡыт үткәс, ваҡиғалар һаман килеп торһа ла, яҙылыуҙы тулыһынса туҡтата. `ledger blocks` өсөн `CanReadAllLedgerData` рөхсәте булған аккаунт кәрәк. Локаль селтәр өсөн автоматик рәүештә булдырылған клиентта был рөхсәт бар.
+
+[Ваҡиғалар йәки блоктар ағымы ваҡытынан алда туҡтай](./overview.md#event-stream)
 
 HTTP аша интеграциялағанда мөрәжәғәт нөктәләрегеҙгә юлдарҙы [Torii мөрәжәғәт нөктәләре](/ba/reference/torii-endpoints.md) белешмәһенең ағымдағы версияһындағы юлдар менән сағыштырығыҙ.

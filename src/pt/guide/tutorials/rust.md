@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
+translation_source_hash: 0e9585d13512b957064a1d15f6160d1d238194e3c29782a071eace7c4039760b
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
+
+[Executar a transferência](/pt/guide/tutorials/index.md#run-the-transfer)
 
 O SDK para Rust é o crate `iroha`. Ele usa os mesmos tipos de dados que o próprio nó. Use-o para ler o estado do livro-razão, montar e assinar transações, aguardar o resultado definitivo e receber eventos em tempo real em uma aplicação Rust.
 
@@ -23,10 +25,11 @@ O repositório upstream expõe atualmente:
 Clone o workspace, faça checkout do commit que a sua rede executa e compile a CLI. O repositório fixa seu toolchain Rust em `rust-toolchain.toml`:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout "<IROHA_COMMIT>"
-cargo build --release -p iroha_cli --bin iroha
+git checkout --detach a75648058b70af6a961af0570ed8142520aeca8b
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Em seguida, [prepare uma rede local](/pt/guide/tutorials/index.md#prepare-a-local-network) e liste os domínios dela com a configuração de cliente gerada:
@@ -64,7 +67,7 @@ Fixe a revisão do Git do Iroha usada pela sua rede:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "a75648058b70af6a961af0570ed8142520aeca8b", package = "iroha" }
 eyre = "0.6"
 ```
 
@@ -163,6 +166,10 @@ client.submit_transaction_and_wait(&transaction)?;
 
 ### Receber eventos em tempo real {#stream-events}
 
+::: warning
+Abra o stream antes de enviar. Ele é apenas em tempo real: não se reconecta nem reproduz eventos passados. Após uma interrupção, leia o status da transação.
+:::
+
 ```rust
 use iroha::{
     blocking::AccountClient,
@@ -184,8 +191,6 @@ while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
     }
 }
 ```
-
-Abra o stream antes de enviar. Ele é apenas em tempo real: não se reconecta nem reproduz eventos passados. Após uma interrupção, leia o status da transação.
 
 `account.blocks().subscribe(height)` transmite blocos completos. A conta precisa da permissão `CanReadAllLedgerData`.
 

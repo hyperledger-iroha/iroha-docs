@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 20e1531ead901595d506bb41c58c231874fefa21d9593f0fe946f3622a008bb2
+translation_source_hash: 3c5c7f4f87bc41319ba95d75cdf0c56b2f9759073d1ac6e80abb35153c3b7f30
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-6
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex
 ---
 
 # 啟動 Iroha 3 {#launch-iroha-3}
@@ -16,30 +16,10 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 | 方式 | 適用情況 |
 | --- | --- |
-| [受管理的網路](#managed-network) | 您想用一個命令取得網路，且不在意其檔案存放位置 |
 | [產生的檔案包](#_1-generate-a-local-multi-peer-network) | 您需要固定的連接埠、可閱讀的設定檔，以及可自行控制的指令碼 |
+| [受管理的網路](#managed-network) | 您想用一個命令取得網路，且不在意其檔案存放位置 |
 
 其他頁面使用產生的檔案包，因為其路徑與連接埠是可預測的。
-
-## 受管理的網路 {#managed-network}
-
-`kagami localnet up` 會建立金鑰與創世區塊、啟動四個驗證節點，並在四個節點都已提交一筆測試交易後結束：
-
-```bash
-kagami localnet up
-kagami localnet status
-```
-
-輸出包含網路的 `account` 與 `client config`。將該路徑傳給 `iroha` 用戶端：
-
-```bash
-iroha --config '<client config path>' ledger domain list
-kagami localnet down
-```
-
-之後執行 `kagami context show` 可再次輸出相同的路徑。這些檔案存放在專案之外的私有目錄中，每個 Git 儲存庫或 Musubi 工作區各有一個存放區。`down` 會停止驗證節點並保留帳本，因此下一次執行 `up` 時會從上次停止的地方繼續。`kagami localnet reset local` 會淘汰該帳本，而 `kagami localnet logs --peer 0 --follow` 會輸出驗證節點的日誌。
-
-如果建立的網路還需要本機儲存與套件登錄庫，請加上 `--with-storage`，例如 `kagami localnet up registry --with-storage`。
 
 ## 1. 產生本機多對等節點網路 {#_1-generate-a-local-multi-peer-network}
 
@@ -79,6 +59,70 @@ bash ./localnet/start.sh
 - Torii 的 HTTP 連接埠 `8080` 到 `8083`
 - 位於 `./localnet/client.toml` 的現成用戶端設定檔
 
+## 2. 驗證網路已啟動 {#_2-verify-that-the-network-is-up}
+
+檢查第一個對等節點的狀態端點：
+
+```bash
+curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
+```
+
+`blocks` 是帳本高度，`peers` 是已連線的對等節點數，`queue_size` 是等待中的交易數。驗證節點不會建立空區塊，因此閒置網路的高度維持不變是正常現象。
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+等到收到 `Ready` 回應後再提交交易。 [疑難排解 →](/zh-hant/help/overview.md)
+
+若只要讀取帳本高度，請使用：
+
+```bash
+curl -fsS http://127.0.0.1:8080/status/blocks
+```
+
+您可以立即讓 CLI 使用隨附的用戶端設定檔：
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+新網路已包含 `universal.universal` 網域。送出一筆交易，以確認驗證節點能就新區塊達成共識：
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+該命令會等待交易套用完成，然後輸出其收據。
+
+::: tip
+進行 CLI 教學時請保持網路運作。完成後再停止網路。
+
+[透過 CLI 操作 Iroha 3](/zh-hant/get-started/operate-iroha-via-cli.md)
+:::
+
+## 執行 Iroha 的其他方式 {#other-options}
+
+### 受管理的網路 {#managed-network}
+
+`kagami localnet up` 會建立金鑰與創世區塊、啟動四個驗證節點，並在四個節點都已提交一筆測試交易後結束：
+
+```bash
+kagami localnet up
+kagami localnet status
+```
+
+輸出包含網路的 `account` 與 `client config`。將該路徑傳給 `iroha` 用戶端：
+
+```bash
+iroha --config '<client config path>' ledger domain list
+```
+
+之後執行 `kagami context show` 可再次輸出相同的路徑。這些檔案存放在專案之外的私有目錄中，每個 Git 儲存庫或 Musubi 工作區各有一個存放區。`down` 會停止驗證節點並保留帳本，因此下一次執行 `up` 時會從上次停止的地方繼續。`kagami localnet reset local` 會淘汰該帳本，而 `kagami localnet logs --peer 0 --follow` 會輸出驗證節點的日誌。
+
+如果建立的網路還需要本機儲存與套件登錄庫，請加上 `--with-storage`，例如 `kagami localnet up registry --with-storage`。
+
 ### Docker Compose {#docker-compose}
 
 在具備 Compose v2 的 Linux 上，可以用輔助指令碼搭配已發布的映像檔，準備另一個獨立的四驗證節點專案：
@@ -104,38 +148,7 @@ kagami docker \
 
 容器會掛載 `localnet/nodes/`，因此這些檔案的擁有者必須是容器使用者。輔助指令碼會替您完成此設定；若使用手動命令，則必須自行處理。
 
-## 2. 驗證網路已啟動 {#_2-verify-that-the-network-is-up}
-
-檢查第一個對等節點的狀態端點：
-
-```bash
-curl -fsS -H 'Accept: application/json' http://127.0.0.1:8080/status
-```
-
-`blocks` 是帳本高度，`peers` 是已連線的對等節點數，`queue_size` 是等待中的交易數。驗證節點不會建立空區塊，因此閒置網路的高度維持不變是正常現象。
-
-若只要讀取帳本高度，請使用：
-
-```bash
-curl -fsS http://127.0.0.1:8080/status/blocks
-```
-
-您可以立即讓 CLI 使用隨附的用戶端設定檔：
-
-```bash
-iroha --config ./localnet/client.toml ledger domain list
-```
-
-新網路已包含 `universal.universal` 網域。送出一筆交易，以確認驗證節點能就新區塊達成共識：
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority \
-  tx ping --msg "hello from iroha"
-```
-
-該命令會等待交易套用完成，然後輸出其收據。
-
-## 3. Nexus 設定檔 {#_3-nexus-profile}
+### Nexus 設定檔 {#_3-nexus-profile}
 
 以 `kagami localnet` 建立的本機網路是單純的開發者網路。若要測試 SORA Nexus 的行為，例如其通道與權益證明驗證節點，請改為產生 Nexus 檔案包：
 
@@ -147,7 +160,7 @@ kagami sora-network generate --profile nexus --peers 4 --out-dir ./nexus
 
 原始碼樹中的 `defaults/nexus/config.toml` 是供維運人員參考的範例。它指定的金鑰檔案與創世區塊雜湊必須由您提供，因此無法直接啟動。若要為現有的 Nexus 網路準備對等節點，請使用 `kagami wizard`；詳見[連線至 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md)。
 
-## 4. 停止本機網路 {#_4-stop-the-local-network}
+## 停止本機網路 {#_4-stop-the-local-network}
 
 對於所產生並以原生方式執行的本機網路：
 
@@ -164,4 +177,8 @@ docker compose down
 
 兩者都會保留帳本。使用與先前相同的命令即可再次啟動網路。若要從空的帳本開始，請刪除該目錄並產生新的目錄。
 
-網路開始執行後，請繼續閱讀[透過 CLI 操作 Iroha 3](/zh-hant/get-started/operate-iroha-via-cli.md)。
+**受管理的網路**
+
+```bash
+kagami localnet down
+```

@@ -9,7 +9,7 @@ Minamoto.
 
 ## Prerequisites
 
-- `curl`, `jq`, Python 3.11 or later, and the `iroha` and `kagami` binaries
+- `curl`, `jq`, and the `iroha` and `kagami` binaries
   from [Install Iroha 3](/get-started/install-iroha.md).
 - A `taira.client.toml` created with the Taira chain, network ID, endpoint,
   account profile, and a dedicated testnet key. Follow
