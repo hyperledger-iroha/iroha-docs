@@ -1,11 +1,10 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # Rust {#rust}
 
 Rust իրականացումը գործում է հիմնական աշխատանքային տարածքում եւ շարունակում է մնալ Iroha 3 կոդային բազայի հետ աշխատելու ամենաուղղակի միջոցը:
@@ -23,15 +22,16 @@ Rust իրականացումը գործում է հիմնական աշխատան�
 Նախագծի ներկայիս վիճակի համար սկսեք CLI հղումից եւ աշխատանքային տարածքից:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 Գործարկեք հղումային հաճախորդը ստուգված կանխարգելված հաճախորդի կոնֆիգերի միջոցով.
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Փորձեք Taira Միայն կարդալ {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-Այն բանից հետո, երբ դուք ստեղծեք `taira.client.toml`, նույն բինարը կարող է գործարկել ստորագրված կանարի հրամանները դեմ Taira. պահեք դրանք առանձին սովորական միավորների փորձարկումներից, քանի որ նրանք պահանջում են գազի կողմից ֆինանսավորված հաշիվ եւ կենդանի փորձարկման ցանցի հասանելիություն:
+`taira.client.toml`-ը ստեղծելուց հետո նույն երկուական ֆայլը կարող է `iroha taira account`-ով գրանցել և ֆինանսավորել հաշիվ, ինչպես նաև Taira-ում ներկայացնել մատյանի սովորական ստորագրված հրամաններ։ Դրանք պահեք սովորական միավորային թեստերից առանձին, քանի որ դրանք պահանջում են փորձնական միջոցների տրամադրման ծառայությամբ ֆինանսավորված հաշիվ և կենդանի փորձնական ցանցի հասանելիություն։
 
 ## Օգտագործելով Rust հաճախորդի վարկանիշը {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Գլխավոր հաշվարկով կառավարվող պահպանումների աշխատանքային հոսքերի համար դիտեք [Ակտիվների ներկառուցված էսքրո](/hy/blockchain/escrow.md#rust-sdk). Rust տվյալների մոդելը ներկայումս ունի շուկայական պահպանակի, ընդհանուր ակտիվների փակման, անանուն պահպանակների, հարցումների եւ իրադարձությունների ամենատարածված տիպային ծավալը:
+Մատյանի կողմից կառավարվող էսկրոուի աշխատանքային հոսքերի համար տես [Ակտիվների բնիկ էսկրոու](/hy/blockchain/escrow.md#rust-sdk)։ Rust-ի տվյալների մոդելը ներկայումս ունի ամենաամբողջական տիպավորված ծածկույթը շուկայական էսկրոուի, ակտիվների ընդհանուր արգելափակումների, պայմանական էսկրոուի, հարցումների և իրադարձությունների համար։
 
 Դուք կարող եք վերականգնել տեղական CLI օգնության snapshot հետ:
 

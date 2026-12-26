@@ -1,19 +1,20 @@
 ---
 translation_locale: ur
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
-
 # استفسارات {#queries}
 
 Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر پڑھتے ہیں۔ موجودہ ڈیٹا ماڈل دو وسیع استفسار شکلوں کا پتہ چلتا ہے:
 
 - singular queries، جو ایک اعتراض یا ایک قدر واپس کرتے ہیں
-- iterable queries، جو ایک سٹریم یا مجموعہ واپس کرتے ہیں اور فلٹرنگ، ترتیب، پروجیکشن، اور صفحہ بstream کے ساتھ مل کر کیا جا سکتا ہے جہاں استفسار کی قسم اس کی حمایت کرتا
+- **قابل تکرار استفسارات**، جو مکمل آئٹمز کے بیچ واپس کرتے ہیں
 
 دستی طور پر استفسار لفافے بنانے کے بجائے SDK ٹائپڈ بلڈرز یا CLI استعمال کریں۔ ذیل میں دیئے گئے نام `iroha_data_model::query` کی طرف سے سامنے آنے والے موجودہ استفسار کی اقسام ہیں۔
+
+ایپلیکیشن کی فہرستوں کے لیے [Torii مجموعہ استفسارات](/ur/cookbook/query-ledger-state.md) استعمال کریں، جو فلٹرنگ، ترتیب، منتخب فیلڈز، مجموعی حسابات اور کرسر کے ذریعے صفحہ بندی فراہم کرتے ہیں۔ دستخط شدہ `POST /v1/query` واحد استفسارات اور دس قابل تکرار آغاز قبول کرتا ہے۔ `FindPeers`، `FindAssetFiTransferReceiptV1`، `FindAssetFiContextV1` اور `FindAssetEscrowsByAssetDefinitionV1` کو عارضی کرسر موڈ درکار ہے، جو پہلا بیچ تسلسل کے بغیر واپس کرتا ہے۔ `FindAccountIds`، `FindTriggers`، `FindActiveTriggerIds`، `FindAssetUidPoliciesV1`، `FindAssetUidEnrollmentV1` اور `FindAssetFiLinkV1` محفوظ کرسرز بھی قبول کرتے ہیں۔ ان دسوں کے لیے سب سے میل کھانے والی شرط، محدود گنتی اور صفر آفسیٹ لازمی ہیں، اور میٹا ڈیٹا کے مطابق ترتیب کی اجازت نہیں۔ Torii ہر دوسری قابل تکرار شکل کو HTTP 400 `query_validation_failed` اور ایسے پیغام کے ساتھ مسترد کرتا ہے جو `signed_query_shape_not_admitted` سے شروع ہوتا ہے، استفسار کا نام بتاتا ہے اور مجموعہ اینڈ پوائنٹس درج کرتا ہے۔ نیچے دی گئی فہرست میں آن چین نفاذ میں استعمال ہونے والے استفسارات بھی شامل ہیں؛ یہاں کسی استفسار کی موجودگی کا مطلب یہ نہیں کہ دستخط شدہ `/v1/query` اسے قبول کرتا ہے۔
 
 ## چلانے کا وقت اور ترتیب {#runtime-and-configuration}
 
@@ -50,24 +51,29 @@ Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر 
 |`FindDomainEndorsements` |ڈومین کی منظوری کے ریکارڈ درج کریں۔ |
 |`FindDomainEndorsementPolicy` |ڈومین کی منظوری کی پالیسی واپس کریں۔ |
 |`FindDomainCommittee` |ڈومین کمیٹی واپس. |
-|`FindPeers` |ان قابلِ اعتماد peers کی فہرست دیں جو رجسٹر کو معلوم ہیں۔ |
+| `FindPeers` | لیجر کو معلوم قابلِ اعتماد ہم مرتبہ نوڈز کی فہرست دیں۔ |
 
 ## اثاثہ جات، NFTs، اور RWAs {#assets-nfts-and-rwas}
 
 |استفسار |مقصد |
 | --- | --- |
 |`FindAssets` |اثاثوں کے بیلنس درج کریں۔ |
-|`FindAssetsDefinitions` |اثاثہ جات کی تعریفیں درج کریں۔ |
+|`FindAssetDefinitions` |اثاثہ جات کی تعریفیں درج کریں۔ |
 |`FindAssetsByAccountId` |ایک اکاؤنٹ کے ذریعہ رکھے گئے اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetById` |`AssetId` سے ایک اثاثہ بیلنس تلاش کریں۔ |
 |`FindAssetDefinitionById` |ID سے اثاثہ کی ایک تعریف تلاش کریں۔ |
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | اثاثے کی ایک تعریف کے لیے UID کی پالیسیوں کی فہرست دکھائیں۔ فہرست کو کسی مخصوص UID تک محدود کیا جا سکتا ہے۔ یہ پالیسیاں صرف اثاثے کی تعریف کا مالک پڑھ سکتا ہے۔ |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | اثاثے کی تعریف کے مالک کو دکھائیں کہ آیا تمام اثاثہ رکھنے والوں کے لیے UID کی لازمی رجسٹریشن فعال ہے۔ |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | مالیاتی ادارے کی اہلیت، ایک مبہم حوالے کے لیے اس ادارے کی تصدیق، اور بٹوے کا موجودہ ربط دیکھیں۔ |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | اثاثے کی تعریف، اس کے مخصوص نسخے، بھیجنے والے بٹوے، عمل درآمد کی کال کے ہیش اور کال کے ریکارڈ میں ترتیب نمبر کی مدد سے منتقلی کی ناقابل تغیر رسید تلاش کریں۔ |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | اثاثے کا متوقع نسخہ اور متوقع UID دے کر کسی مخصوص ربط کی منظوری یا منتقلی کے لیے مالیاتی ادارے کا موجودہ سیاق دیکھیں۔ |
 |`FindNfts` |فہرست NFTs. |
 |`FindNftsByAccountId` |ایک اکاؤنٹ کے مالک کی فہرست NFTs۔ |
 |`FindRwas` |رجسٹرڈ حقیقی دنیا کے اثاثوں کی فہرست. |
 
 ## ایایسکرو اور ثبوت ریکارڈ {#escrow-and-proof-records}
 
-ایایسکرو استفسارات [نیٹیو اثاثہ ایایسکرو ISIs](/ur/blockchain/escrow.md) کے ذریعہ بنائے گئے ریکارڈوں کا معائنہ کرتے ہیں ، بشمول مارکیٹ پلیس ایایسکرو ، عام اثاثہ تالے ، اور گمنام ایایسکرو ریکارڈز۔
+ایسکرو استفسارات [مقامی اثاثہ ایسکرو ISIs](/ur/blockchain/escrow.md) کے بنائے گئے ریکارڈز کا معائنہ کرتے ہیں، جن میں مارکیٹ پلیس ایسکرو، عام اثاثہ تالے اور مشروط ایسکرو شامل ہیں۔
 
 |استفسار |مقصد |
 | --- | --- |
@@ -76,29 +82,24 @@ Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر 
 |`FindAssetEscrowsBySeller` |بیچنے والے کے مطابق اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetEscrowsByBuyer` |خریدار کے ذریعہ اثاثوں کی فہرست بنائیں۔ |
 |`FindAssetEscrowsByStatus` |اسٹیٹس کے لحاظ سے اثاثہ جات کی فہرست بنائیں۔ |
-|`FindAnonymousAssetEscrows` |گمنام اثاثوں کے کریڈٹ ریکارڈز درج کریں۔ |
-|`FindAnonymousAssetEscrowById` |ID تک ایک گمنام اثاثہ ایسکرو تلاش کریں. |
-|`FindAnonymousAssetEscrowsBySeller` |بیچنے والے کے مطابق گمنام گروہوں کی فہرست بنائیں۔ |
-|`FindAnonymousAssetEscrowsByBuyer` |خریدار کی طرف سے گمنام کریڈٹ درج کریں۔ |
-|`FindAnonymousAssetEscrowsByStatus` |anonymous escrows کو status کے مطابق درج کریں۔ |
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | اثاثے کے ایک مخصوص نسخے کے لیے امانت کا وہ دائرہ دیکھیں جس کی ابتدا ہو چکی ہے، اور اس کے تمام ریکارڈ پڑھیں، چاہے ریکارڈ کی تعداد صفر ہو۔ |
 |`FindProofRecordById` |ID سے ایک ثبوت ریکارڈ تلاش کریں. |
 |`FindProofRecords` |ثبوت ریکارڈ درج کریں. |
 |`FindProofRecordsByBackend` |ایک ثبوت بیک اینڈ کے لئے ثبوت ریکارڈز درج کریں. |
 |`FindProofRecordsByStatus` |حیثیت کے لحاظ سے ثبوت ریکارڈ درج کریں۔ |
 
-## Nexus، ڈیٹا کی دستیابی اور پیکیج {#nexus-data-availability-and-packages}
+## SORA Nexus، ڈیٹا کی دستیابی اور پیکیج {#nexus-data-availability-and-packages}
 
 |استفسار |مقصد |
 | --- | --- |
-|`FindRepoAgreements` |آن لائن ذخیرہ شدہ مخزن معاہدوں کی فہرست بنائیں۔ |
+| `FindRepoAgreements` | آن چین محفوظ ری پو اور ریورس ری پو معاہدوں کی فہرست بنائیں۔ |
 |`FindTwitterBindingByHash` |ہیش کے ذریعہ ٹویٹر بائنڈنگ کو حل کریں۔ |
 |`FindDaPinIntentByTicket` |ٹکٹ کے ذریعے ڈیٹا کی دستیابی پن کا ارادہ تلاش کریں. |
 |`FindDaPinIntentByManifest` |مینیفیس ریفرنس کے ذریعہ پن کی نیت تلاش کریں۔ |
 |`FindDaPinIntentByAlias` |عرف کی طرف سے ایک پن ارادہ تلاش کریں. |
 |`FindDaPinIntentByLaneEpochSequence` |لین، دورانیہ، اور ترتیب کے مطابق پن کا ارادہ تلاش کریں. |
-|`FindLaneRelayEnvelopeByRef` |ایک تصدیق شدہ لین ریلے لفافہ تلاش کریں. |
 |`FindSorafsProviderOwner` |SoraFS فراہم کنندہ کے مالک کو حل کریں. |
-|`FindDataspaceNameOwnerById` |ایک ڈیٹا اسپیس نام مالک کو حل کریں. |
+| `FindDataspaceNameOwnerById` | کسی ڈیٹا اسپیس عرف کے فعال SNS مالک کا تعین کریں۔ |
 |`FindMusubiExactPackageV1` |ایک عین مطابق پیکج ریکارڈ اور اس کے موجودہ نظر ثانیوں کو پڑھیں. |
 |`FindMusubiExactReleaseV1` |ایک عین مطابق ریلیز اسنیپ شاٹ پڑھیں۔ |
 |`FindMusubiProviderBundleAttestationV1` |ایک فراہم کنندہ کے آرکائیو کٹ کی تصدیق پڑھیں۔ |
@@ -118,11 +119,11 @@ Iroha استفسارات لیجر کی حالت کو تبدیل کیے بغیر 
 |`FindActiveTriggerIds` |فعال ٹرگر درج کریں IDs. |
 |`FindTriggers` |فہرست ٹرگرز. |
 |`FindTriggerById` |ID سے ایک ٹرگر تلاش کریں. |
-|`FindContractManifestByCodeHash` |کوڈ ہیش کے ذریعے ایک ذہین معاہدے کی دستاویزی تلاش کریں. |
+| `FindContractManifestByArtifactId` | اسمارٹ کنٹریکٹ کا مینی فیسٹ اس کی ڈیٹا اسپیس آرٹیفیکٹ ID کے ذریعے تلاش کریں۔ |
 |`FindTransactions` |مقررہ ٹرانزیکشنز کی فہرست |
 |`FindBlocks` |فہرست بلاکس. |
 |`FindBlockHeaders` |بلاک ہیڈرز کی فہرست. |
 
 ## فلٹرنگ اور صفحہ بندی {#filtering-and-pagination}
 
-Iterable queries predicate اور selector کی حمایت کو بے نقاب کرسکتے ہیں۔ SDK سے استفسار کے مخصوص ٹائپ کردہ فلٹرز کا استعمال کریں تاکہ فلٹر ان پٹ استفسار آؤٹ پٹ کی قسم سے مماثل ہو۔ بڑے نتائج کے سیٹوں کے ل query ، ہر سطر کو ایک ساتھ لینے کے بجائے کرسر اور حد جیسے استفسار پیرامیٹرز استعمال کریں۔
+فلٹر، ترتیب، فیلڈز کے انتخاب اور فہرست کے کرسرز کی پیروی کے لیے مجموعہ SDK بلڈرز یا CLI کی `list` کمانڈز استعمال کریں۔ دستخط شدہ قابل تکرار استفسارات مکمل آئٹمز واپس کرتے ہیں: ان کے سلیکٹر کی ایک ہی، ڈیٹا سے خالی ترتیب ہوتی ہے اور وہ کبھی پروجیکشن نہیں کرتا۔ JSON تحریری لفافہ نامعلوم پیرامیٹرز کو مسترد کرتا ہے، جن میں `ids_projection`، `lane_id` اور `dsid` شامل ہیں۔ محفوظ کرسر صرف اس Torii پروسیس میں موجود رہتا ہے جس نے پہلی درخواست پوری کی، اس لیے ہر تسلسل اسی انسٹینس کو بھیجیں جب تک کوئی کرسر باقی نہ رہے؛ ری اسٹارٹ یا فیل اوور کے بعد استفسار دوبارہ شروع کریں۔

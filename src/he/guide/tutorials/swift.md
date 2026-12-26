@@ -1,11 +1,10 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # Swift ו-iOS {#swift-and-ios}
 
 ה- Swift SDK שנשלח על ידי חלל העבודה העליון הוא החבילה `IrohaSwift` Swift תחת `IrohaSwift/`. מוניפסט החבילה שלו מגדיר שלושה מוצרי ספריה `IrohaSwift`, `IrohaSwiftMobileTransports`, ו `IrohaSwiftTransferUI`, ומטרת ל- iOS 15+ ו- macOS 12+ עם כלים של Swift 5.9.
@@ -30,20 +29,31 @@ targets: [
 ]
 ```
 
-התאימו את הנתיב ליישום שלכם. אל תעתיקו את הנתיב הנוכחי `examples/ios/ConnectMinimalApp` כמות שהוא; מניפסט זה פותר את `../../IrohaSwift` אל `examples/IrohaSwift`.
+התאימו את הנתיב ליישום שלכם. ‏`examples/ios/ConnectMinimalApp/Package.swift` מציג את אותה תלות עם הנתיב היחסי `../../../IrohaSwift`.
 
-לפני פתרון החבילה, ודא שהגשר קיים בשורש חלל העבודה:
+לפני פתרון החבילה, בנו את הגשר המקורי הנוכחי. לפיתוח ולבדיקות מקומיים, הריצו את הפקודה הזו משורש סביבת העבודה:
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+python3.12 scripts/test_swift_local.py
 ```
 
-זה מייצר `dist/NoritoBridge.xcframework`; `IrohaSwift/Package.swift` מתייחס אליו כ `../dist/NoritoBridge.xcframework`.
+בניות שחרור מפיקות את `dist/NoritoBridge.xcframework` באמצעות `make bridge-xcframework`, הדורשת את `SOURCE_DATE_EPOCH`, ‏`NORITO_BRIDGE_OUT_DIR`, ‏`NORITO_BRIDGE_BUILD_DIR`, ‏`NORITO_BRIDGE_ARCHIVE_OUTPUT` ו־`MOBILE_SDK_CARGO_LOCKFILE`. ‏`IrohaSwift/Package.swift` מפנה אל הגשר בתור `../dist/NoritoBridge.xcframework`.
 
-## CocoaPods {#cocoapods}
+כדי להשתמש במקום זאת בגשר שפורסם, התקינו את ארכיון ה־`NoritoBridge` התואם באמצעות כלי האימות לצרכן לפני ש־SwiftPM פותר את החבילה. נדרשים לשם כך עותק עבודה נקי של ה־commit המפיק או של ה־commit הצאצא המדויק שמקבע אותו באופן מכני, עותק חיצוני לקריאה בלבד של קובץ ה־`Cargo.lock` של אותו עותק עבודה, Python 3.10+ וכלי שורת הפקודה של Apple, אך לא שרשרת הכלים של Rust של המפיק. קחו את ה־SHA-256 של הארכיון ואת ה־commit המפיק המלא מראיות שחרור שאומתו באופן עצמאי, ולא מהקובץ שהורד עצמו:
 
-בסיס הקוד כולל גם `IrohaSwift/IrohaSwift.podspec`. הוא מכריז על `IrohaSwift` קופסה, Swift 5.9, ו-iOS 15. הפודספיק מושך Swift מקורות מאגף הראשי; הגשר המקומי עדיין חייב להיות נוכח וקשורים לקוד העסקאות, חתימה שאינה Ed25519, וConnect crypto.
+```bash
+python3 -I -S -B scripts/validate_norito_bridge_archive.py \
+  --consumer \
+  --root /absolute/path/to/clean-release-checkout \
+  --archive /absolute/path/to/NoritoBridge-v0.1.0.xcframework.zip \
+  --expected-sha256 "$TRUSTED_NORITO_ARCHIVE_SHA256" \
+  --expected-source-commit "$TRUSTED_NORITO_SOURCE_COMMIT" \
+  --lockfile-path /absolute/read-only-release-input/Cargo.lock \
+  --install-dir /absolute/path/to/clean-release-checkout/dist
+```
+
+`IrohaSwift/VERSION` קובע את גרסת החבילה והארכיון. השחרור הציבורי החתום הראשון עדיין לא קודם. ראו [התקנת NoritoBridge אצל הצרכן](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation).
 
 ## התחלה מהירה {#quickstart}
 
@@ -52,13 +62,13 @@ import Foundation
 import IrohaSwift
 
 let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
-let sdk = IrohaSDK(toriiClient: torii)
+let sdk = IrohaSDK(baseURL: torii.baseURL)
 
 let keypair = try Keypair.generate()
 let accountId = try keypair.accountId()
 
 if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
+    let balances = try await torii.accountAssets(of: accountId).page()
     print("balances:", balances)
 }
 ```
@@ -89,7 +99,7 @@ if #available(iOS 15.0, macOS 12.0, *) {
 
 ```swift
 let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
+    networkId: try NetworkId(literal: "<exact-network-id>"),
     authority: accountId,
     assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
     quantity: "1",
@@ -103,15 +113,15 @@ if #available(iOS 15.0, macOS 12.0, *) {
         transfer: transfer,
         keypair: keypair
     )
-    print(status.content.status.kind)
+    print(status.status.kind)
 }
 ```
 
-`TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest` ו `UnshieldRequest` מסכימים את החשבון הקנוני IDs והגדרת נכס Base58 הלא מקובלת קנונית IDs לפני חתימה.
+`TransferRequest`, ‏`MintRequest` ו־`BurnRequest` מאמתים מזהי חשבון קנוניים ומזהי הגדרות נכסים קנוניים בקידוד Base58 ללא קידומת לפני החתימה.
 
 ## משכנתא מקומי {#native-escrow}
 
-Swift בונה הוראות שוק ושל אבטחה אנונימית כצריכים מועילים של Norito JSON באמצעות `NativeEscrowInstructionBuilders` או עוזרים הוותיקים `IrohaSDK.build*Escrow*`. ראה [ אבטחת נכסים מקומיים ](/he/blockchain/escrow.md#swift-and-ios) לדוגמאות, שדות הוכחה אנונימיים, ואת סימן רשות פתרון מחלוקת.
+Swift בונה הוראות נאמנות שוק כמטעני Norito JSON באמצעות `NativeEscrowInstructionBuilders` או עזרי `IrohaSDK.build*Escrow*` המקבילים. ראו [נאמנות נכסים מובנית](/he/blockchain/escrow.md#swift-and-ios) לדוגמאות ולאסימון ההרשאה לפתרון מחלוקות.
 
 ## חתימה {#signing}
 
@@ -144,8 +154,14 @@ let request = try ConnectClient.makeWebSocketRequest(
 let client = ConnectClient(request: request)
 await client.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
 let keyPair = try ConnectCrypto.generateKeyPair()
+let session = try ConnectSession(
+    networkID: try NetworkId(literal: "<exact-network-id>"),
+    appPublicKey: keyPair.publicKey,
+    nonce: nonce,
+    relayToken: "<token>",
+    client: client
+)
 ```
 
 `ConnectSession` מטפל בפיקוחים פתוחים וסגורים, קריאת קספת מוצפנת, מפתחות כיוון, בקרת זרימה, זרמי אירועים, זרמים של יתרה, וכתבי דיאגנוסטיקה.
@@ -155,13 +171,13 @@ let keyPair = try ConnectCrypto.generateKeyPair()
 מקור Swift כולל כיום:
 
 - `ToriiClient` HTTP עוזרים לחשבונות, נכסים, שם כינוי, דפים של חוקר, RWA, חוזים, מלטסיג, ממשל, מחברות, זמינות נתונים, נכסים סודיים, מצב הערך/זמן הפעלה, בריאות, מדידות, וזרמים SSE
-- `IrohaSDK` בונים עסקאות ועוזרים להגיש/הצבעה עבור העברה, הנפקה, שריפה, כיסוי, ללא כיסוי. ZK העברה, ZK רישום נכסים, מטא-מנתונים, דרישות מזהה, רישום רב סיג, הוראות לניהול.
+- בוני עסקאות של `IrohaSDK` ועזרי הגשה ובדיקת מצב חוזרת עבור העברה, הנפקה, שריפה, רישום נכסי ZK, מטא־נתונים, תביעות מזהים, רישום ריבוי חתימות, פריסת חוזים והצבעות ממשל
 - תמיכה בשורה של עסקאות בהמתנה דרך `PendingTransactionQueue` ו `FilePendingTransactionQueue`
 - כתובת חשבון ועוזרי I105 באמצעות `AccountAddress` ו `AccountId`
 - גבי חתימה Ed25519, secp256k1, ML-DSA, BLS, GOST ו SM2, עם תמיכה בישר מקומית, כאשר זה נחוץ.
 - הוראות אבטחה מקומית לבניית מטען נתונים לשוק ואבטחה אנונימית
 - חיבור WebSocket, מסגרת, קריפטו, ישיבה, בתור, חזרה, ועוזרי דיאגנסטיקה
-- הכנות של Kagemusha, תוספת וחיסוי טייפ, מצב הפעולה, פתק, חבילת צמתים, קבלה ומודלים של זרם QR
+- כלי עזר לפורמט התעבורה KAGEMUSHA V1 ומתאם פלטפורמת iPhone לספק Advance של הארנק הניטיבי, להרשמה, להתאוששות ולקריאות החלפה שאושרו לקבלה
 - SoraFS, סיועי זמינות הנתונים וחיבורת ראיות
 
 ## API דוגמא {#api-examples}
@@ -171,7 +187,7 @@ let keyPair = try ConnectCrypto.generateKeyPair()
 ## מקורות ראיות {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
+- `IrohaSwift/VERSION`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

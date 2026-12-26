@@ -8,7 +8,7 @@ or an on-chain parameter; environment variables are not feature gates.
 Use [`--config`](../iroha3d-cli#arg-config) CLI argument to specify the path to the configuration file.
 
 To read the settings a running peer exposes to clients, sign
-[`GET /v1/configuration`](/reference/torii-endpoints.md#configuration-reads-and-updates)
+[`GET /v1/configuration`](/reference/torii-endpoints.md#operator-request-protocol)
 with an authorized operator key. Restart the peer after editing its TOML file.
 
 ## Template

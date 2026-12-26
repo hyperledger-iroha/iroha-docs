@@ -1,22 +1,21 @@
 ---
 translation_locale: my
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Iroha ကို ဖွဲ့စည်းခြင်း {#configuring-iroha}
 
-Local network peer configuration ကို set လုပ်ထားသည် TOML ဖိုင်တွေ။ ဒါက on-chain configuration ကွဲပြားပါတယ်။ [`SetParameter`](/my/blockchain/instructions.md#setparameter) ညွှန်ကြားချက်။ ထုတ်လုပ်မှု အပြုအမူကို ဖွဲ့စည်းပုံတစ်ခုမှာ ကိုယ်စားပြုဖို့လိုတယ်။ file သို့မဟုတ် on-chain parameter တစ်ခု၊ Environment variables တွေမှာ feature gates မရှိပါ။
+စက်တွင်း peer ပြင်ဆင်သတ်မှတ်မှုကို TOML ဖိုင်များတွင် သတ်မှတ်သည်။ ၎င်းသည် [`SetParameter`](/my/blockchain/instructions.md#setparameter) ညွှန်ကြားချက်များဖြင့် ပြောင်းလဲသော ဘလော့ခ်ချိန်းပေါ်ရှိ ပြင်ဆင်သတ်မှတ်မှုနှင့် ကွာခြားသည်။ တကယ့်လုပ်ငန်းသုံးအပြုအမူကို ပြင်ဆင်သတ်မှတ်မှုဖိုင် သို့မဟုတ် ဘလော့ခ်ချိန်းပေါ်ပါရာမီတာတွင် ဖော်ပြရမည်။ ပတ်ဝန်းကျင်တန်ဖိုးများကို အင်္ဂါရပ်ဖွင့်ပိတ်ကိရိယာအဖြစ် မသုံးရပါ။
 
 အသုံးပြုခြင်း [`--config`](../iroha3d-cli#arg-config) CLI ဖွဲ့စည်းမှုဖိုင်သို့ လမ်းကြောင်းကို သတ်မှတ်ရန် argument ကို။
 
-လည်ပတ်နေသော နိုဒ်က ကလိုင်းယင့်များထံ ဖော်ပြထားသည့် ဆက်တင်များကို ဖတ်ရန် ခွင့်ပြုထားသည့် အော်ပရေတာသော့ဖြင့် [`GET /v1/configuration`](/my/reference/torii-endpoints.md#configuration-reads-and-updates) ကို လက်မှတ်ထိုးပါ။ နိုဒ်၏ TOML ဖိုင်ကို ပြင်ပြီးနောက် နိုဒ်ကို ပြန်လည်စတင်ပါ။
+လည်ပတ်နေသော နိုဒ်က ကလိုင်းယင့်များထံ ဖော်ပြထားသည့် ဆက်တင်များကို ဖတ်ရန် ခွင့်ပြုထားသည့် အော်ပရေတာသော့ဖြင့် [`GET /v1/configuration`](/my/reference/torii-endpoints.md#operator-request-protocol) ကို လက်မှတ်ထိုးပါ။ နိုဒ်၏ TOML ဖိုင်ကို ပြင်ပြီးနောက် နိုဒ်ကို ပြန်လည်စတင်ပါ။
 
 ## Template ကို {#template}
 
-ပါရမီတာတိုင်းရဲ့ အသေးစိတ်ဖော်ပြချက်အတွက် [ပမာဏများ](./params.md) ကို ကြည့်ပါ။
+ပါရာမီတာတစ်ခုချင်းစီ၏ အသေးစိတ်ဖော်ပြချက်အတွက် [ပါရာမီတာများ](./params.md) ကို ကြည့်ပါ။
 
 ::: details `peer.template.toml`
 

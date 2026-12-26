@@ -1,11 +1,10 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 Rust の実装はメインワークスペースに存在し、Iroha 3 コードベースを扱う最も直接的な方法のままです。
@@ -23,15 +22,16 @@ Rust の実装はメインワークスペースに存在し、Iroha 3 コード�
 プロジェクトの現状については、参照 CLI と作業スペース自体から始めてください:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 チェックインされたデフォルトクライアント設定でリファレンスクライアントを実行します:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## 試す Taira 読み取り専用 {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-`taira.client.toml` を作成した後、同じバイナリは署名付きカナリアコマンドを Taira に対して実行できます。これらは普通のユニットテストとは別にしておいてください。なぜなら、テストネット資金があるアカウントと実際のテストネットの利用可能性が必要だからです。
+`taira.client.toml` を作成した後、同じバイナリで `iroha taira account` を使ってアカウントをオンボーディングして資金を入れ、Taira に対して通常の署名付き台帳コマンドを送信できます。これらは普通のユニットテストとは別にしておいてください。なぜなら、フォーセットから資金供給を受けたアカウントと実際のテストネットの利用可能性が必要だからです。
 
 ## Rust クライアントソフトウェアパッケージを使用する {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-ブロックチェーン台帳エスクローのワークフローによって管理されるものについては、[ネイティブ資産エスクロー](/ja/blockchain/escrow.md#rust-sdk) を参照してください。Rust データモデルは、現在、マーケットプレイスエスクロー、汎用資産ロック、匿名エスクロー、クエリ、およびイベントに対して最も完全な型付きカバレッジを提供しています。
+台帳で管理されるエスクローのワークフローについては、[ネイティブ資産エスクロー](/ja/blockchain/escrow.md#rust-sdk) を参照してください。Rust データモデルは、現在、マーケットプレイスエスクロー、汎用資産ロック、条件付きエスクロー、クエリ、およびイベントに対して最も完全な型付きカバレッジを提供しています。
 
 次の方法でローカルの CLI ヘルプデータのスナップショットを再生成できます:
 

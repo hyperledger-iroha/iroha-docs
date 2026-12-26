@@ -1,11 +1,10 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Pruebas de Caos con Izanami {#chaos-testing-with-izanami}
 
 Izanami es el orquestador de la red de caos del espacio de trabajo de Iroha de origen. Inicia un clúster desechable de Iroha en local, envía una carga de trabajo configurable e inyecta fallos en los pares de red seleccionados para que los operadores puedan comprobar si la red sigue avanzando ante fallos controlados.
@@ -17,8 +16,9 @@ Usa Izanami para comprobaciones de resiliencia en la preproducción, reproducci�
 Ejecuta Izanami desde el [Iroha repositorio de origen](https://github.com/hyperledger-iroha/iroha), no desde este repositorio de documentación:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 

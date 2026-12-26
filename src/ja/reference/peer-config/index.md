@@ -1,18 +1,17 @@
 ---
 translation_locale: ja
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Iroha の設定 {#configuring-iroha}
 
 ローカルネットワークピアの構成は次で設定されます TOML ファイル。これは、チェーン上での構成変更によるものとは異なります [`SetParameter`](/ja/blockchain/instructions.md#setparameter) 指示。生産の動作は設定で表現されなければなりません ファイルまたはオンチェーンのパラメータ; 環境変数は機能ゲートではありません。
 
 使う [`--config`](../iroha3d-cli#arg-config) CLI 設定ファイルへのパスを指定するための引数。
 
-稼働中のノードがクライアントに公開している設定を読み取るには、許可されたオペレーター鍵で [`GET /v1/configuration`](/ja/reference/torii-endpoints.md#configuration-reads-and-updates) に署名します。TOML ファイルを編集したら、ノードを再起動してください。
+稼働中のノードがクライアントに公開している設定を読み取るには、許可されたオペレーター鍵で [`GET /v1/configuration`](/ja/reference/torii-endpoints.md#operator-request-protocol) に署名します。TOML ファイルを編集したら、ノードを再起動してください。
 
 ## テンプレート {#template}
 

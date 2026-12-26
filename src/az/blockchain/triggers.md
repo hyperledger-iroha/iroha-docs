@@ -1,11 +1,10 @@
 ---
 translation_locale: az
 translation_source: /blockchain/triggers.md
-translation_source_hash: 9443b139623544fd3c54b324e54b7e06f57820c70ffd0856f05aacac9f7591a3
+translation_source_hash: 0e315e4ae322b60664c124e887c0b907f05d73331d55d5065657aef1d5347df5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Tətikləyicilər {#triggers}
 
 Triglər bir hadisə filtrini icra olunan hərəkətə bağlayır. Bir hadisə trigərin filtrinə uyğundursa, Iroha blok icrasının bir hissəsi kimi trigər hərəkətini qiymətləndirir.
@@ -54,7 +53,25 @@ Zaman tetikleyiciləri zaman hadisəsi filtrindən istifadə edir. Dünya vəziy
 
 Tetikleyici icazəsi prinsipi, icra edilə bilən faylı işə salmaq üçün istifadə olunan hesaba aiddir. Uzunömürlü tetikleyicilər üçün tələb olunan icazələrin açıq və operatorun şəxsi hesabından ayrılmış olması üçün xüsusi texniki hesabdan istifadə edin.
 
-Avtorizasiya prinsipi icra olunan təlimatlar və ya müqavilənin texniki çağırışı üçün tələb olunan icazələrə malik olmalıdır. Trigger-i qeydiyyatdan keçirən hesab da aktiv proqram icra mühitinin validadoru altında trigger-ləri qeydiyyatdan keçirmək icazəsinə malik olmalıdır.
+Səlahiyyətli hesabın icra olunan təlimatlar və ya müqavilə çağırışı üçün tələb olunan icazələri olmalıdır. Genezisdən kənarda başqa səlahiyyətli hesab üçün birbaşa `Register::trigger` qeydiyyatı `CanRegisterTrigger { authority }` tələb edir. Müqavilənin aktivləşdirilməsi müqavilənin öz qeydiyyatdan keçmiş subyekti altında manifest tətikləyicisini qeydiyyatdan keçirə bilər.
+
+### Məlumat tətikləyicilərinin əhatə dairəsi və tutumu {#data-trigger-scope-and-capacity}
+
+Məlumat tətikləyicisinin filtri onun səlahiyyətli hesabına məxsus subyektlər daxilində qalmalıdır:
+
+- `Account` filtri məhz səlahiyyətli hesabın özünü göstərməlidir
+- `Domain`, `AssetDefinition`, `Nft` və ya `Rwa` filtri səlahiyyətli hesaba məxsus bir domeni, aktiv tərifini, NFT-ni və ya RWA-nı göstərməlidir
+- `Trigger` filtri eyni səlahiyyətli hesaba malik tətikləyicini göstərməlidir
+- `Bond` filtri səlahiyyətli hesaba məxsus aktiv tərifini göstərməlidir
+- `Asset` filtri aktivdən, onun aktiv tərifindən və ya köçürmənin mənbə ya təyinat hesabından ən azı birini məhdudlaşdırmalıdır və hər məhdudiyyət səlahiyyətli hesaba aid olmalıdır: hesabı səlahiyyətli hesab olan aktiv ID-si, onun sahib olduğu aktiv tərifi və ya onun öz hesabı
+
+Bütün digər məlumat filtrləri tətikləyicinin səlahiyyətli hesabı üçün `CanRegisterGlobalDataTrigger { authority }` tələb edir. Buraya `Any`, subyekt uyğunlaşdırıcısı olmayan filtr, səlahiyyətli hesabın sahib olmadığı subyekti göstərən filtr və `Peer`, `Role`, `Configuration`, `RuntimeUpgrade` və `Governance` kimi digər hadisə ailələri daxildir. Iroha bu icazəni birbaşa qeydiyyatdan keçirən hesabın öz icazələrində yoxlayır, buna görə də rol onu verə bilməz. Parlament girov qoymuş vətəndaşın təqdim etdiyi `ProposeGlobalDataTriggerPermissionGovernance` təklifi vasitəsilə bu icazəni bir hesab üçün verir və ya ləğv edir, genezis isə belə tətikləyicini qeydiyyatdan keçirməzdən əvvəl onu verməlidir. Başqa səlahiyyətli hesab üçün birbaşa qeydiyyat genezisdən kənarda yenə də `CanRegisterTrigger` tələb edir.
+
+Iroha tətikləyicinin hər dəfə işə düşməli olduğu anda əhatə dairəsini yenidən yoxlayır. Sahiblik əhatəli tətikləyici onun səlahiyyətli hesabı subyektə artıq sahib olmadığı müddətdə buraxılır, qlobal tətikləyici isə qeydiyyatdan keçirən hesabın icazəsi olmadığı müddətdə buraxılır.
+
+Iroha hər tətikləyici səlahiyyətli hesabı üçün ən çox 64, ümumilikdə isə 4,096 məlumat tətikləyicisi qəbul edir. Hər məlumat hadisəsi üçün o, namizədləri dəqiq subyekt və hadisə ailəsi üzrə açarlanmış indeksdə axtarır və onları tətikləyici ID-si sırası ilə qiymətləndirir; işə düşən tətikləyicinin yaratdığı hadisələr növbəti namizəddən əvvəl dərinlik üzrə emal olunur. Bir əməliyyat kaskadlar daxil olmaqla məlumat tətikləyicilərini ən çox 256 dəfə işə sala bilər, iç-içəlik isə ağıllı müqavilənin `execution_depth` parametri ilə məhdudlaşır. İndeks skanları, filtr yoxlamaları, işə düşmələr, habelə tətikləyici gövdələrinin təlimatları və IVM icrası blokun ümumi qaz büdcəsindən istifadə edir.
+
+Məlumat tətikləyicisi kaskadı hadisəni yaradan əməliyyat, zaman tətikləyicisinin işə düşməsi və ya konveyer tətikləyicisinin işə düşməsi ilə birlikdə atomar şəkildə icra olunur. Tətikləyici uğursuz olarsa, işə düşmə və ya dərinlik limitini aşarsa, yaxud qaz büdcəsini tükəndirərsə, Iroha kaskadı mənbəyi ilə birlikdə geri qaytarır.
 
 ## Təkrar cəhd siyasəti {#retry-policy}
 

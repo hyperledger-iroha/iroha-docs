@@ -1,11 +1,10 @@
 ---
 translation_locale: am
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # ምርጥ ልምዶች {#best-practices}
 
 ይህ ክፍል ለ Iroha መተግበሪያዎች እና አውታረ መረቦች ምርት-ተኮር መመሪያዎችን ይሰበስባል። የተደራጀው እርስዎ ማድረግ በሚፈልጓቸው ውሳኔዎች መሰረት እንጂ እነሱን ለመተግበር በሚከሰተው ባህሪ አይደለም.
@@ -30,7 +29,7 @@ translation_engine: bing-translator-llm
 - ሆን ተብሎ የሚበረክት የብሎክቼይን መዝገብ ሁኔታን ሞዴል ያድርጉ። ለትልቅ፣ ለግል ወይም ለከፍተኛ ውሂብ ሜታዳታን እንደ ቆሻሻ መጣያ አይጠቀሙ።
 - ውድቅ፣ ጊዜው ያለፈበት፣ እንደገና መሞከር እና የዘገየ ሁኔታን ማስተናገድ በሚችሉ የስራ ፍሰቶች ግብይቶችን ያስገቡ።
 - ከሰፊ የአስተዳዳሪ መዳረሻ ይልቅ ጠባብ ፈቃዶችን፣ የወሰኑ ቴክኒካል መለያዎችን እና ግልጽ የአሠራር ሩጫ ደብተሮችን ይምረጡ።
-- መጀመሪያ በሚጣል የአካባቢ አውታረመረብ ላይ ባህሪን ያረጋግጡ፣ ከዚያ ከማንኛውም የዋና መረብ ኦፕሬሽን በፊት በ Taira ወይም በሌላ የተጋራ የሙከራ መረብ ላይ ይለማመዱ።
+- ለአማራጭ ምርመራዎች ሊጣሉ የሚችሉ የአካባቢ አውታረ መረቦችን እና የጋራ የሙከራ አውታረ መረቦችን ይጠቀሙ። ሙሉ የሪግሬሽን ሙከራ ሩጫዎች፣ ልምምዶች እና የረጅም ጊዜ የጽናት ሙከራ ቆይታዎች የማሰማራት ቅድመ ሁኔታዎች አይደሉም፤ የተፈረመ ምንጭ ጥበቃ እና የማሰማራቱ የሥራ ሂደት የራሱ ፍተሻዎች አሁንም ይተገበራሉ።
 
 ## ተዛማጅ ማጣቀሻዎች {#related-references}
 

@@ -1,11 +1,10 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 Rust tətbiqi əsas iş sahəsində yerləşir və Iroha 3 kod bazası ilə işləməyin ən birbaşa yolu olaraq qalır.
@@ -23,15 +22,16 @@ Yuxarı axın anbarı hazırda bu məlumatları göstərir:
 Layihənin cari vəziyyəti üçün CLI istinadını və öz iş sahəsini istifadə edərək başlayın:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 Yoxlanılmış standart müştəri konfiqurasiyası ilə referans müştərini işə salın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Sına Taira Yalnız Oxuma {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-Siz `taira.client.toml` yaratdıqdan sonra, eyni ikilik fayl imzalanmış kanarya əmrlərini Taira-ə qarşı işlədə bilər. Bunları adi vahid testlərdən ayırın, çünki onlar testnet-də maliyyələşən hesab və canlı testnet mövcudluğu tələb edir.
+Siz `taira.client.toml` yaratdıqdan sonra, eyni ikilik fayl `iroha taira account` ilə hesabı qoşa və maliyyələşdirə, həmçinin Taira-ya qarşı adi imzalanmış reyestr əmrlərini göndərə bilər. Bunları adi vahid testlərdən ayırın, çünki onlar testnet-də maliyyələşən hesab və canlı testnet mövcudluğu tələb edir.
 
 ## Rust Müştəri proqram təminat paketindən istifadə {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Blokçeyn dəftər hesabı vasitəsilə idarə olunan kirayə iş axınları üçün baxın [Yerli Aktiv Depoziti](/az/blockchain/escrow.md#rust-sdk). Rust məlumat modeli hal-hazırda bazar kirayəsi, ümumi aktiv kilidləri, anonim kirayə, sorğular və hadisələr üçün ən tam növ əhatəsini təmin edir.
+Reyestr tərəfindən idarə olunan eskrou iş axınları üçün [Yerli Aktiv Depoziti](/az/blockchain/escrow.md#rust-sdk) bölməsinə baxın. Rust məlumat modeli hal-hazırda bazar eskrousu, ümumi aktiv kilidləri, şərti eskrou, sorğular və hadisələr üçün ən tam tipli əhatəni təmin edir.
 
 Siz lokal CLI kömək nöqtəsi-vaxt məlumat baxışını aşağıdakıla yenidən yarada bilərsiniz:
 

@@ -1,19 +1,20 @@
 ---
 translation_locale: uz
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: 6f6627aff13f868fa2c5e4d7e8fe52b2cadc12ff67f8ffcb607ac0611de82d90
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
-
 # So'rovlar {#queries}
 
 Iroha so‘rovlari reyestr holatini o‘zgartirmasdan o‘qiydi. Joriy ma’lumot modeli ikki keng so‘rov shaklini taqdim etadi:
 
 - bir obyekt yoki bitta qiymatni qaytaradigan yagona so‘rovlar
-- iterable so‘rovlar, ular oqim yoki to‘plamni qaytaradi va agar so‘rov turi qo‘llab-quvvatlasa filtratsiya, saralash, projektsiya va sahifalash bilan birlashtirilishi mumkin
+- **iteratsiyali so‘rovlar**, ular to‘liq elementlardan iborat paketlarni qaytaradi
 
 SDK tipidagi quruvchilar yoki CLI dan foydalaning, so‘rov ma’lumotlari konteynerlarini qo‘lda qurish o‘rniga. Quyida keltirilgan nomlar `iroha_data_model::query` tomonidan taqdim etilgan joriy so‘rov turlari hisoblanadi.
+
+Ilova ro‘yxatlari uchun filtrlash, saralash, tanlangan maydonlar, agregatlar va kursor bo‘yicha sahifalashni ta’minlaydigan [Torii to‘plam so‘rovlari](/uz/cookbook/query-ledger-state.md) dan foydalaning. Imzolangan `POST /v1/query` yagona so‘rovlarni va o‘nta iteratsiyali so‘rov boshlanishini qabul qiladi. `FindPeers`, `FindAssetFiTransferReceiptV1`, `FindAssetFiContextV1` va `FindAssetEscrowsByAssetDefinitionV1` vaqtinchalik kursor rejimini talab qiladi; bu rejim birinchi paketni davomsiz qaytaradi. `FindAccountIds`, `FindTriggers`, `FindActiveTriggerIds`, `FindAssetUidPoliciesV1`, `FindAssetUidEnrollmentV1` va `FindAssetFiLinkV1` saqlanadigan kursorlarni ham qabul qiladi. O‘ntasining hammasi barchasiga mos keluvchi predikatni, cheklangan sanashni, nol siljishni va metama’lumot bo‘yicha saralash yo‘qligini talab qiladi. Torii boshqa har qanday iteratsiyali shaklni HTTP 400 `query_validation_failed` va `signed_query_shape_not_admitted` bilan boshlanadigan, so‘rov nomini ko‘rsatadigan hamda to‘plam oxirgi nuqtalarini sanab o‘tadigan xabar bilan rad etadi. Quyidagi katalog zanjirdagi bajarilishda ishlatiladigan so‘rovlarni ham qamrab oladi; so‘rovning bu yerda mavjudligi imzolangan `/v1/query` uni qabul qilishini anglatmaydi.
 
 ## dasturiy ta'minotni bajarish muhiti va sozlamalar {#runtime-and-configuration}
 
@@ -57,17 +58,22 @@ SDK tipidagi quruvchilar yoki CLI dan foydalaning, so‘rov ma’lumotlari konte
 |So'rov| Maqsad |
 | --- | --- |
 | `FindAssets` |Aktiv balanslarini ro'yxatlang.|
-| `FindAssetsDefinitions` |Aktiv ta'riflarini ro'yxatlang.|
+| `FindAssetDefinitions` |Aktiv ta'riflarini ro'yxatlang.|
 | `FindAssetsByAccountId` |Hisobda saqlanayotgan aktivlarni ro'yxatlang.|
 | `FindAssetById` |`AssetId` bo‘yicha bitta aktiv balansini toping.|
 | `FindAssetDefinitionById` |ID bo‘yicha bitta aktiv ta’rifini toping.|
+| [`FindAssetUidPoliciesV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid.rs) | Bitta aktiv ta’rifiga tegishli UID siyosatlarini ro‘yxatlang. Istasangiz, ro‘yxatni UID bo‘yicha filtrlang. Bu siyosatlarni faqat aktiv ta’rifining egasi o‘qiy oladi. |
+| [`FindAssetUidEnrollmentV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_uid_enrollment.rs) | Barcha aktiv egalari uchun majburiy UID ro‘yxatidan o‘tish talabi amal qilishini yoki qilmasligini aktiv ta’rifining egasiga ko‘rsating. |
+| [`FindAssetFiLinkV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Moliya muassasasining talablarga muvofiqligi, mazmuni oshkor qilinmaydigan havola bo‘yicha bergan tasdig‘i va hamyonning joriy bog‘lanishi haqidagi ma’lumotlarni o‘qing. |
+| [`FindAssetFiTransferReceiptV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi.rs) | Aktiv ta’rifi, aktivning muayyan nusxasi, jo‘natuvchi hamyon, ijro chaqiruvining xeshi va o‘tkazmaning ijro bayonnomasidagi indeksi bo‘yicha o‘zgarmas o‘tkazma kvitansiyasini toping. |
+| [`FindAssetFiContextV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_fi_context.rs) | Aktivning kutilgan nusxasi va UID qiymatini ko‘rsatib, muayyan bog‘lanishni tasdiqlash yoki o‘tkazmani amalga oshirish uchun moliya muassasasining joriy kontekstini o‘qing. |
 | `FindNfts` | Roʻyxat NFTs. |
 | `FindNftsByAccountId` |Hisobga tegishli NFTs roʻyxati.|
 | `FindRwas` |Ro‘yxatga olingan real dunyo aktivlari partiyalarini ko‘rsatish.|
 
 ## Depozit va Dalillar Qaydnomalari {#escrow-and-proof-records}
 
-Escrow soʻrovlari [mahalliy aktiv depozit ISIs](/uz/blockchain/escrow.md) tomonidan yaratilgan yozuvlarni, jumladan, bozor escrowlarini, umumiy aktiv qulfini va anonim escrow yozuvlarini tekshiradi.
+Eskrou so‘rovlari [mahalliy aktiv eskrousi ISIs](/uz/blockchain/escrow.md) tomonidan yaratilgan yozuvlarni, jumladan bozor eskroulari, umumiy aktiv qulflari va shartli eskroularni tekshiradi.
 
 |So'rov| Maqsad |
 | --- | --- |
@@ -76,29 +82,24 @@ Escrow soʻrovlari [mahalliy aktiv depozit ISIs](/uz/blockchain/escrow.md) tomon
 | `FindAssetEscrowsBySeller` |Aktivlarni sotuvchi bo‘yicha ro‘yxatlang.|
 | `FindAssetEscrowsByBuyer` |Mijoz bo‘yicha aktivlarni garovga ro‘yxatlang.|
 | `FindAssetEscrowsByStatus` |Aktivlarni garov holatiga ko'ra ro‘yxatlang.|
-| `FindAnonymousAssetEscrows` |Anonim aktivlar omonat yozuvlarini ro'yxatlang.|
-| `FindAnonymousAssetEscrowById` |ID orqali bitta anonim aktiv eskrou toping.|
-| `FindAnonymousAssetEscrowsBySeller` |Sotuvchi bo‘yicha anonim eskroularni ro‘yxatlang.|
-| `FindAnonymousAssetEscrowsByBuyer` |Xaridor bo‘yicha anonim omonatlarni ro‘yxatlang.|
-| `FindAnonymousAssetEscrowsByStatus` |Anonim eskrolarni holatiga ko‘ra ro‘yxatlang.|
+| [`FindAssetEscrowsByAssetDefinitionV1`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/query/asset_escrow_scope.rs) | Yozuvlar soni nol bo‘lsa ham, aktivning bitta nusxasi uchun ishga tushirilgan eskrou doirasini va undagi barcha yozuvlarni o‘qing. |
 | `FindProofRecordById` |ID bo‘yicha bitta tasdiqlash yozuvini toping.|
 | `FindProofRecords` |Isbot yozuvlarini ro‘yxatlang.|
 | `FindProofRecordsByBackend` |Isbot orqa tizimi uchun isbot yozuvlarini roʻyxatlash.|
 | `FindProofRecordsByStatus` |Dalil yozuvlarini holatga ko‘ra ro‘yxatlang.|
 
-## Nexus, Ma'lumotlarning mavjudligi va Paketlar {#nexus-data-availability-and-packages}
+## SORA Nexus, Ma'lumotlarning mavjudligi va Paketlar {#nexus-data-availability-and-packages}
 
 |So'rov| Maqsad |
 | --- | --- |
-| `FindRepoAgreements` |Zanjirda saqlangan ombor kelishuvlarini roʻyxatlang.|
+| `FindRepoAgreements` |Zanjirda saqlangan repo va teskari repo kelishuvlarini ro‘yxatlang.|
 | `FindTwitterBindingByHash` |Kriptografik xesh orqali Twitter bog‘lanishini hal qiling.|
 | `FindDaPinIntentByTicket` |Chipta orqali ma'lumot mavjudligi pin ni toping.|
 | `FindDaPinIntentByManifest` |Manifest havolasiga ko‘ra pin niyatini toping.|
 | `FindDaPinIntentByAlias` |Alias orqali pin maqsadini toping.|
 | `FindDaPinIntentByLaneEpochSequence` |Ishga tushirish yo‘lagi, davr va ketma-ketlik bo‘yicha pin ni toping.|
-| `FindLaneRelayEnvelopeByRef` |Tekshirilgan yo‘l-relay ma’lumot konteynerini toping.|
 | `FindSorafsProviderOwner` |SoraFS provayderining egasini aniqlang.|
-| `FindDataspaceNameOwnerById` |Dataspace-nomi egasini aniqlash.|
+| `FindDataspaceNameOwnerById` |Ma’lumotlar makoni taxallusining faol SNS egasini aniqlash.|
 | `FindMusubiExactPackageV1` |Bir aniq paket yozuvini va uning joriy tahririyatlarini o'qing.|
 | `FindMusubiExactReleaseV1` |Bir aniq chiqarilgan snapshotni o'qing.|
 | `FindMusubiProviderBundleAttestationV1` |Bir provayderning arxiv-paket tasdig'ini o'qing.|
@@ -118,11 +119,11 @@ Escrow soʻrovlari [mahalliy aktiv depozit ISIs](/uz/blockchain/escrow.md) tomon
 | `FindActiveTriggerIds` |Faol trigger identifikatorlarini ro'yxatlang.|
 | `FindTriggers` |Tetiklagichlarni ro'yxatlash.|
 | `FindTriggerById` |Bitta triggerni ID bo‘yicha toping.|
-| `FindContractManifestByCodeHash` |Kodning kriptografik xeshiga ko‘ra aqlli shartnoma manifestini toping.|
+| `FindContractManifestByArtifactId` |Aqlli shartnoma manifestini uning ma’lumotlar makoni artefakti identifikatori bo‘yicha toping.|
 | `FindTransactions` |Yakunlangan tranzaksiyalar ro'yxatini tuzing.|
 | `FindBlocks` |Bloklarni ro'yxatlash.|
 | `FindBlockHeaders` |Blok sarlavhalarini ro'yxatlang.|
 
 ## Filtrlash va sahifalash {#filtering-and-pagination}
 
-Takrorlanuvchi so‘rovlar predikat va selektor qo‘llab-quvvatlashini ko‘rsatishi mumkin. Filtrlash kirishi so‘rov natijasining turiga mos kelishi uchun SDK dan so‘rovga xos turdagi filtrlardan foydalaning. Katta natija to‘plamlari uchun har bir qatorni bir vaqtning o‘zida olish o‘rniga kursor va limit kabi so‘rov parametrlaridan foydalaning.
+Filtrlash, saralash, maydonlarni tanlash va ro‘yxat kursorlariga amal qilish uchun to‘plam SDK quruvchilaridan yoki CLI `list` buyruqlaridan foydalaning. Imzolangan iteratsiyali so‘rovlar to‘liq elementlarni qaytaradi: ularning selektori ma’lumotsiz yagona tuzilishga ega va hech qachon proyeksiya qilmaydi. JSON muallif konverti noma’lum parametrlarni, jumladan `ids_projection`, `lane_id` va `dsid` ni rad etadi. Saqlangan kursor faqat birinchi so‘rovga xizmat ko‘rsatgan Torii jarayonida yashaydi, shuning uchun kursor qolmaguncha har bir davom so‘rovini o‘sha nusxaga yuboring; qayta ishga tushirish yoki zaxiraga o‘tishdan keyin so‘rovni qaytadan boshlang.

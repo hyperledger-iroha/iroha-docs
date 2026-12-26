@@ -1,21 +1,21 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: ac1db72b157d620c339badd0b7e39f64995622b5e5c24ec86404fbaae838500e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # JavaScript y TypeScript {#javascript-and-typescript}
 
-El actual JavaScript SDK es el paquete `@iroha/iroha-js` en el árbol de código fuente Iroha. Es el Node.js-primero SDK para Torii, constructores Norito, firma, paginación, vistas previas de Connect y transporte de comandos Kagemusha.
+El SDK de JavaScript actual es el paquete `@iroha/iroha-js` en el árbol de código fuente de Iroha. Es el SDK orientado principalmente a Node.js para Torii, constructores Norito, firma, paginación y vistas previas de Connect.
 
 ## Construir desde la fuente {#build-from-source}
 
 El paquete no está disponible actualmente en el registro público npm. Compílalo desde la misma revisión de fuente fijada Iroha que el nodo al que apuntas:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native
@@ -32,6 +32,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 const torii = new ToriiClient("http://127.0.0.1:8080", {
   authToken: "dev-token",
+  allowInsecure: true, // local development only
 });
 
 const keys = generateKeyPair();
@@ -99,7 +100,6 @@ El SDK se centra en:
 - Generación de claves y firma Ed25519
 - auxiliares de paginación y reintento
 - Conectar los ayudantes de arranque del navegador
-- Asistentes de transporte para preparación de Kagemusha, recarga, redención y estado de operación
 
 ## Referencias ascendentes {#upstream-references}
 

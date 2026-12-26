@@ -1,11 +1,10 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 تنفيذ Rust يعيش في مساحة العمل الرئيسية ويظل الطريقة الأكثر مباشرة للعمل مع قاعدة كود Iroha 3.
@@ -23,15 +22,16 @@ translation_engine: bing-translator-llm
 لحالة المشروع الحالية، ابدأ بالمرجع CLI وبيئة العمل نفسها:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 شغّل العميل المرجعي باستخدام تكوين العميل الافتراضي المُسجَّل:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## حاول Taira للقراءة فقط {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-بعد إنشاء `taira.client.toml`، يمكن للملف الثنائي نفسه تشغيل أوامر كاناري موقعة ضد Taira. احتفظ بهذه منفصلة عن اختبارات الوحدة العادية لأنها تتطلب حسابًا ممولًا بشبكة تجريبية وتوافر شبكة تجريبية حية.
+بعد إنشاء `taira.client.toml`، يمكن للملف الثنائي نفسه تهيئة حساب وتمويله باستخدام `iroha taira account` وإرسال أوامر دفتر سجل موقعة عادية إلى Taira. احتفظ بهذه منفصلة عن اختبارات الوحدة العادية لأنها تتطلب حسابًا ممولًا من خدمة التمويل التجريبي وتوافر شبكة تجريبية حية.
 
 ## استخدام حزمة برامج العميل Rust {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-لعمليات سير العمل الخاصة بالضمان المُدار بواسطة دفتر الأستاذ، انظر [ضمان الأصل المحلي](/ar/blockchain/escrow.md#rust-sdk). يحتوي نموذج البيانات Rust حاليًا على أكثر تغطية نوعية كاملة لسوق الضمان، الأقفال العامة للأصول، الضمان المجهول، الاستفسارات، والأحداث.
+لعمليات سير العمل الخاصة بالضمان المُدار بواسطة دفتر السجل، انظر [ضمان الأصل المحلي](/ar/blockchain/escrow.md#rust-sdk). يحتوي نموذج البيانات في Rust حاليًا على أكمل تغطية محددة الأنواع لضمان السوق، وأقفال الأصول العامة، والضمان المشروط، والاستعلامات، والأحداث.
 
 يمكنك إعادة توليد عرض بيانات نقطة الوقت المحلي CLI للمساعدة باستخدام:
 

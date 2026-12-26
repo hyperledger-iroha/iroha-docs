@@ -1,11 +1,10 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # SDK Tutoriais {#sdk-tutorials}
 
 Estas páginas resumem os pontos de entrada do cliente Iroha 3 enviados a partir do espaço de trabalho principal, incluindo nomes de pacotes canônicos, caminhos de instalação e pontos de partida mínimos.
@@ -22,7 +21,7 @@ Estas páginas resumem os pontos de entrada do cliente Iroha 3 enviados a partir
    - [Swift e iOS](/pt/guide/tutorials/swift.md)
 4. Revise o [aplicativos de exemplo](/pt/guide/tutorials/sample-apps.md) quando quiser uma referência completa do aplicativo cliente.
 5. Use [Incorporar Kaigi](/pt/guide/tutorials/kaigi.md) quando quiser adicionar reuniões de áudio/vídeo com suporte a carteira no seu próprio aplicativo.
-6. Use [Musubi pacotes](/pt/guide/tutorials/musubi.md) quando precisar de bibliotecas de origem Kotodama reutilizáveis com dependências de registro on-chain fixadas.
+6. Comece o [percurso pela linguagem Kotodama](/pt/guide/tutorials/kotodama.md) para escrever contratos e, depois, use os [pacotes do Musubi](/pt/guide/tutorials/musubi.md) para bibliotecas reutilizáveis de código-fonte Kotodama com dependências fixadas do registro na cadeia.
 
 ## Amostras {#samples}
 

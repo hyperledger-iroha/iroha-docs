@@ -1,11 +1,10 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # اختبار الفوضى مع إيزانامي {#chaos-testing-with-izanami}
 
 إيزانامي هو منسق الفوضى في مساحة العمل العليا Iroha. يقوم ببدء عنقود محلي Iroha مؤقت، ويقدم عبء عمل قابل للتكوين، ويحقن الأخطاء في الأقران المختارين في الشبكة لكي يتمكن المشغلون من التحقق مما إذا كانت الشبكة تواصل التقدم تحت الفشل المسيطر عليه.
@@ -17,8 +16,9 @@ translation_engine: bing-translator-llm
 قم بتشغيل Izanami من [Iroha مستودع المصدر](https://github.com/hyperledger-iroha/iroha)، وليس من مستودع الوثائق هذا:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 

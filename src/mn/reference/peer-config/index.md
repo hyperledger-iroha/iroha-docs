@@ -1,18 +1,17 @@
 ---
 translation_locale: mn
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Iroha тохируулах {#configuring-iroha}
 
 Орон нутгийн сүлжээний хамтрагчийн тохиргоо нь энд тохируулагдана TOML файлууд. Энэ нь гинж дээрх тохиргоо өөрчлөгдсөнөөс ялгаатай юм [`SetParameter`](/mn/blockchain/instructions.md#setparameter) заавар. Үйлдвэрлэлийн үйлдлийг тохиргоонд илэрхийлэх ёстой файл эсвэл сүлжээнд байгаа параметр; орчны хувьсагчууд нь онцлогийн хаалт биш юм.
 
 Хэрэглэх [`--config`](../iroha3d-cli#arg-config) CLI төлөвлөлтийн файлын замыг заах аргумент.
 
-Ажиллаж буй зангилааны клиентүүдэд харуулдаг тохиргоог уншихын тулд [`GET /v1/configuration`](/mn/reference/torii-endpoints.md#configuration-reads-and-updates) хүсэлтэд операторын зөвшөөрөгдсөн түлхүүрээр гарын үсэг зурна уу. TOML файлыг засварласны дараа зангилааг дахин эхлүүлнэ үү.
+Ажиллаж буй зангилааны клиентүүдэд харуулдаг тохиргоог уншихын тулд [`GET /v1/configuration`](/mn/reference/torii-endpoints.md#operator-request-protocol) хүсэлтэд операторын зөвшөөрөгдсөн түлхүүрээр гарын үсэг зурна уу. TOML файлыг засварласны дараа зангилааг дахин эхлүүлнэ үү.
 
 ## Хавтлага {#template}
 

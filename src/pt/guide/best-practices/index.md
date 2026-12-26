@@ -1,11 +1,10 @@
 ---
 translation_locale: pt
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Melhores Práticas {#best-practices}
 
 Esta seção coleta orientações voltadas para a produção para aplicações e redes Iroha. Ela está organizada pela decisão que você precisa tomar, e não pelo recurso que por acaso a implementa.
@@ -30,7 +29,7 @@ Use-o como uma lista de verificação antes de um ensaio de testnet compartilhad
 - Modele intencionalmente o estado do livro-razão blockchain durável. Não use metadados como um depósito para dados grandes, privados ou de alta rotatividade.
 - Envie transações através de fluxos de trabalho idempotentes que possam lidar com rejeição, expiração, tentativas e status atrasado.
 - Prefira permissões restritas, contas técnicas dedicadas e manuais operacionais explícitos em vez de acesso amplo de administrador.
-- Prove o comportamento em uma rede local descartável primeiro, depois ensaie em Taira ou em outro testnet compartilhado antes de qualquer operação na mainnet.
+- Use redes locais descartáveis e testnets compartilhadas para diagnósticos opcionais. Execuções completas de regressão, ensaios e durações de testes de resistência não são pré-requisitos de implantação; a custódia do código-fonte assinado e as verificações próprias do fluxo de trabalho de implantação continuam valendo.
 
 ## Referências Relacionadas {#related-references}
 

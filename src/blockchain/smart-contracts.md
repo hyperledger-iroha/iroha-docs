@@ -15,9 +15,58 @@ compiles to deterministic IVM bytecode, conventionally stored as a `.to`
 artifact for deployment. Kotodama targets IVM only. It does not target
 RISC-V or WebAssembly.
 
+Each compiler diagnostic has a stable code, explained in the
+[Kotodama diagnostics](/reference/kotodama-diagnostics.md) reference.
+
 The first release supports only ABI version 1. The syscall and pointer-ABI
 policy is one unconditional V1 contract enforced by admission and execution;
 there is no alternate runtime mode.
+
+## Working With Records
+
+Keep each stored entity in a record. Read it once into a `var` binding,
+update its fields, and store the record back explicitly.
+
+```kotodama
+seiyaku Counters {
+    permission CounterAdmin;
+
+    struct Counter {
+        int value,
+    }
+
+    state StateMap<Name, Counter> Values;
+    error enum CounterError {
+        Missing = 1,
+        AlreadyExists = 2,
+    }
+
+    const int STEP = 1;
+
+    fn add(int current, int step) -> int {
+        return current + step;
+    }
+
+    kotoage fn create(Name id) authorize(CounterAdmin) {
+        require(!Values.contains(key: id), CounterError::AlreadyExists);
+        Values[id] = Counter { value: 0 };
+    }
+
+    kotoage fn increment(Name id) authorize(CounterAdmin) {
+        var counter = Values.get(key: id).expect(CounterError::Missing);
+        counter.value = add(current: counter.value, step: STEP);
+        Values[id] = counter;
+    }
+}
+```
+
+`expect(CounterError::Missing)` rejects a missing value with that error. A
+map entry's field cannot be assigned in place, so `Values[id].value = ...`
+is rejected; copy, change, and store the record instead. The
+instance-scoped `CounterAdmin` permission guards both writes. The current
+account owner or a holder of that exact permission can grant it to callers
+as `CanUseContractPermission` with the deployed `contract` address and
+`permission: "CounterAdmin"`.
 
 ## When To Use Smart Contracts
 
@@ -52,6 +101,19 @@ The proof binds the overlay to the executed bytecode. Depending on pipeline
 policy, validators can verify the proof and replay execution as an
 additional safety check.
 
+## IVM Syscalls
+
+IVM bytecode calls the host through numbered syscalls. The ABI version 1
+syscalls below are generated from the pinned Iroha source.
+
+::: details ABI version 1 syscalls
+
+```generated-reference
+ivm-syscalls
+```
+
+:::
+
 ## Deployed Contract Calls
 
 `Executable::ContractCall` invokes a deployed contract instance by address.
@@ -64,16 +126,28 @@ Every deployed address retains a `ContractLifecycleControlV1` record,
 including while the contract is inactive. The record contains immutable
 first-deployment provenance, the current and pending owner, any revocable
 Parliament delegation, the active code hash, a non-zero compare-and-swap
-revision, and any retained emergency hold. A direct deployment records the
-deploying account. A Parliament deployment records its proposer,
-proposal-content ID, and successful governance attempt ID.
+revision, and any retained emergency hold. A direct deployment makes the
+deploying account the owner and records it as the deployment origin. A
+Parliament deployment makes Parliament the owner and records its proposer,
+proposal-content ID, and successful governance attempt ID as provenance.
 
-The lifecycle owner is either one account or Parliament. Account ownership
-changes use a separate offer and acceptance; accepting an offer clears any
-Parliament delegation. An account owner can allow Parliament to activate or
-deactivate the contract, then revoke that delegation, but delegation never
-allows Parliament to transfer ownership. Parliament-owned changes and
-Parliament acceptance are enacted through certified governance effects.
+Raw deployment into a protected namespace is rejected. Addresses there are
+created only by the certified Parliament deployment path.
+
+The lifecycle owner is either one account or Parliament. An account owner
+uses `OfferContractOwnership` and may withdraw the offer with
+`CancelContractOwnershipOffer`. A Parliament owner uses certified
+`OfferOwnership` and `CancelOwnershipOffer` actions. A pending account
+accepts with `AcceptContractOwnership`, and a pending Parliament accepts
+through certified `AcceptParliamentOwnership`. Accepting an offer clears
+any Parliament delegation. An account cannot be unregistered while it owns
+a contract or is the pending owner in an outstanding offer.
+
+An account owner can allow Parliament to activate or deactivate the
+contract, then revoke that delegation, but delegation never allows
+Parliament to transfer ownership or change the delegation. Parliament-owned
+changes and Parliament acceptance are enacted through certified governance
+effects.
 
 Raw `ActivateContractInstance` and `DeactivateContractInstance`
 instructions are available only to the current account owner. They must
@@ -95,23 +169,27 @@ hook is pending.
 
 Invoke the staged hook with `Executable::ContractCall` at the same contract
 address and new code hash, using the exact `hajimari` or `kaizen`
-entrypoint and the arguments declared by its manifest. The runtime supplies
-the address-and-selector-scoped `CanInvokeContractEntrypoint` permission;
-callers must not create or grant that permission. The pending marker
-contains a runtime-generated, deterministic `transition_id` and the new
-`code_hash`; a `Kaizen` marker also contains `previous_code_hash`. Clients
-neither calculate nor submit `transition_id`. A successful hook consumes
-the marker atomically, while a failed hook leaves it pending for a later
-retry.
+entrypoint and the arguments declared by its manifest. The caller must hold
+the address-and-selector-scoped `CanInvokeContractEntrypoint` permission
+for that hook; ownership alone does not authorize the call. The current
+account lifecycle owner, an exact holder, a smart-contract code manager, or
+genesis can grant it. The pending marker contains a runtime-generated,
+deterministic `transition_id` and the new `code_hash`; a `Kaizen` marker
+also contains `previous_code_hash`. Clients neither calculate nor submit
+`transition_id`. A successful hook consumes the marker atomically, while a
+failed hook leaves it pending for a later retry.
 
 An Emergency-tier Parliament proposal can impose a hold for at most 3,600
 blocks when it binds the current revision, code hash, and a non-zero
-incident digest. Calls are blocked from the imposition height up to, but
-not including, the expiry height. Expiry restores execution but does not
-erase the hold. A certified `CompleteEmergencyHoldRetrospective` action
-must later bind the exact hold IDs and digest plus a non-zero finding root
-before the record is cleared; another hold cannot be imposed while that
-retrospective remains outstanding.
+incident digest. Its Policy Jury certificate needs Aye votes from at least
+two-thirds of the original seats. The hold changes no code, ownership, or
+delegation. Direct and trigger-backed calls are blocked from the imposition
+height up to, but not including, the expiry height. Expiry restores
+execution but does not erase the hold. A certified
+`CompleteEmergencyHoldRetrospective` action must later bind the exact hold
+IDs and digest plus a non-zero finding root before the record is cleared;
+another hold cannot be imposed while that retrospective remains
+outstanding.
 
 When the app API is enabled, read the retained state with
 `GET /v1/gov/contracts/{contract_address}`. Its `found` field means that a

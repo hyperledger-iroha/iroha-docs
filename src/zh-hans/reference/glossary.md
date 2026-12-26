@@ -1,16 +1,17 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
-
 # 词汇表 <!-- omit in toc --> {#glossary}
 
 在此,您可以找到所有与 Iroha 有关的实体的定义.
 
 - [对等节点](#peer)
+- [数据空间](#data-space)
+- [通道](#lane)
 - [资产](#asset)
 - [拜占庭的故障耐受性 (BFT) ](#byzantine-fault-tolerance-bft)
 - [Iroha 组件](#iroha-components)
@@ -42,11 +43,25 @@ translation_engine: nllb-200-ct2
 
 ## 对等节点 {#peer}
 
-在 Iroha 中的对等节点是指其他 Iroha 进程和客户端应用程序可以连接到的 Iroha 过程实例. 一台机器可以容纳多个 Iroha 对等节点.对等节点在资源和能力方面是平等的,但有一个重要例外:只有一个对等节点在 Iroha 网络启动阶段运行创世块.
+对等节点是一个 Iroha 节点进程，接受其他对等节点和客户端应用的连接。一台机器可以运行多个对等节点，每个节点使用独立的配置和存储。每个从空状态启动共识的对等节点都会验证并应用网络已签名的创世数据；从已认证快照恢复的对等节点则从该状态继续运行。
 
 其他区块链可能与节点或验证符相同的概念.
 
 一个对等节点可以是其主机系统上的过程. 它也可以包含在一个 Docker 容器和 Kubernetes 子中.
+
+## 数据空间 {#data-space}
+
+数据空间是 SORA Nexus 中承载机构或应用的状态、权限、治理、隐私与访问策略以及应用程序的环境。它由 `DataSpaceId` 标识，并由数据空间目录（`[[nexus.dataspace_catalog]]`）定义。通道引用数据空间目录条目，但从不创建这些条目。
+
+数据空间与其[通道](#lane)是不同的概念：多个通道可以服务于同一个数据空间，而添加通道并不会创建数据空间。例如，[默认 SORA Nexus 配置](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml)将 `core`、`governance` 和 `zk` 通道分配给 `universal` 数据空间。
+
+独立签名的数据空间根是一个单独的执行边界，拥有自己的已签名创世、状态、共识实例和本地最终性。数据空间目录条目本身并不会创建这样的根。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
+
+## 通道 {#lane}
+
+通道是[数据空间](#data-space)的一种路由、分发和认证机制。通道目录（`[[nexus.lane_catalog]]`）定义通道。在每个通道的 `LaneConfig` 中，`id` 是其 `LaneId`，`dataspace_id` 是其所属数据空间的 `DataSpaceId`。即使在每个数据空间只有一个通道的部署中，这两个标识符也不可互换。
+
+全局链直接对通道 `0` 进行排序；其他活跃的公共通道认证有序批次，由全局链合并这些批次并针对共享状态执行。通道证书不会改变状态，也不构成状态最终性。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
 
 ## 资产 {#asset}
 
@@ -80,7 +95,7 @@ translation_engine: nllb-200-ct2
 
 ## 拜占庭的故障耐受性 (BFT) {#byzantine-fault-tolerance-bft}
 
-能够在包含一定比例的恶意行为者网络中正常运行的特性.Iroha 能够与其同等网络中最多33%的恶意行为者进行操作.
+在包含一定比例恶意参与者的网络中仍能正常运行的特性。Sumeragi 委员会恰好有 `3f + 1` 个验证者，最多可容忍 `f` 个拜占庭验证者，即少于委员会的三分之一。
 
 ## Iroha 组件 {#iroha-components}
 
@@ -92,7 +107,7 @@ translation_engine: nllb-200-ct2
 
 ### Torii (门) {#torii-gate}
 
-包含[对等节点](#peer)传入请求处理逻辑的模块。它用于接收、接受和路由传入的指令及 HTTP 查询，也用于处理运行时配置更新。
+包含[对等节点](#peer)入站请求处理逻辑的模块，用于接收、接受和路由入站指令、HTTP 查询及运维配置检查请求。
 
 ### Kura (仓库) {#kura-warehouse}
 
@@ -108,7 +123,7 @@ translation_engine: nllb-200-ct2
 
 ### 智能合同 {#smart-contracts}
 
-智能合同是基于区块链的程序,在满足特定条件时运行. 在 Iroha 中,智能合约使用[核心 Iroha 特殊指令](#core-iroha-special-instructions)实现.
+智能合约是基于区块链的程序，在满足特定条件时运行。在 Iroha 3 中，智能合约使用 Kotodama 编写，并编译为 IVM 字节码（`.to`）；合约通过主机调用发出 [Iroha 特殊指令](#core-iroha-special-instructions)来更改状态。
 
 ### 触发器 {#triggers}
 
@@ -116,11 +131,11 @@ translation_engine: nllb-200-ct2
 
 ### 版本化 {#versioning}
 
-每个请求都标记着它属于的 API 版本. 它允许 Iroha 客户端/对等节点软件的不同二进制版本的组合相互操作,这反过来可以在 Iroha 网络中进行软件升级.
+Iroha 3 的首个版本只支持一种规范的区块传输格式版本。应用创世数据后，`/v1/api/version` 端点会报告 `SignedBlock::WIRE_VERSION`；在此之前会返回不可用响应。这仅说明支持的传输格式，既不协商不同协议布局之间的兼容性，也不授权网络升级。
 
 ### 希吉里 (对等节点声誉系统) {#hijiri-peer-reputation-system}
 
-Iroha 的声誉系统.它允许优先与具有良好的轨迹记录的[对等节点](#peer)进行沟通,并减少恶意的[对等节点](#peer)造成的伤害.
+Iroha 的对等节点与账户信誉系统。其由共识掌管的参数保存 Hijiri 费用策略和账户风险记录，而受治理的观察者注册表会签发账户证明，以调整账户的风险评分。
 
 ## Iroha 模块 {#iroha-modules}
 
@@ -132,7 +147,7 @@ Iroha 的第三方扩展,提供了定制功能.
 
 #### 实用性 Iroha 特殊指示 {#utility-iroha-special-instructions}
 
-这套 [isi](#iroha-special-instructions-isi)包含像 `If`这样的逻辑指令,类似于 `Notify`这样的I/O相关指令和`Sequence`这样的组合.它们主要被用作[定制指令](#custom-iroha-special-instruction).
+这组 [isi](#iroha-special-instructions-isi) 包含不会更改特定于域的实体的指令，例如 `Log`、`ExecuteTrigger`、`SetParameter` 和 `Upgrade`。Iroha 3 没有 `If`、`Notify` 或 `Sequence` 指令。
 
 ### 核心 Iroha 特殊指示 {#core-iroha-special-instructions}
 
@@ -160,4 +175,4 @@ Iroha 的第三方扩展,提供了定制功能.
 
 ## 领导者 {#leader}
 
-在 Iroha 网络中，系统会随机选出一个对等节点，并授予其创建下一个区块的特殊权限。在实现[拜占庭容错](#byzantine-fault-tolerance-bft)的网络中，可以通过[视图变更](#view-change)撤销该权限。
+对于每个高度和视图，Sumeragi 根据委员会、已认证的领导者种子以及已提交的跳过领导者历史，以确定性方式推导提议者。[视图切换](#view-change) 按照相同的[拜占庭容错](#byzantine-fault-tolerance-bft)规则，轮换到委员会中下一个符合条件的成员。

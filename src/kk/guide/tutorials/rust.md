@@ -1,11 +1,10 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 Rust жүзеге асыру негізгі жұмыс аймағында орналасқан және Iroha 3 код базасымен жұмыс істеудің ең тікелей тәсілі болып қала береді.
@@ -23,15 +22,16 @@ Rust жүзеге асыру негізгі жұмыс аймағында орн
 Жобаның ағымдағы жағдайы үшін CLI сілтемесінен және жұмыс кеңістігінен бастау:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 Тексерілген әдепкі клиент конфигурациясымен сілтеме клиентін іске қосыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Сынап көріңіз Taira Тек оқу үшін {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-`taira.client.toml` жасағаннан кейін бірдей бинарлық файл Taira қарсы қол қойылған канарий командаларын орындай алады. Бұларды қарапайым бірлік тесттерінен бөлек сақтаңыз, өйткені олар тестнетке қаржыландырылған есептік жазбаны және тірі тестнеттің қолжетімділігін қажет етеді.
+`taira.client.toml` жасағаннан кейін сол бинарлық файл `iroha taira account` арқылы есептік жазбаны қосып, қаржыландыра алады және Taira желісіне кәдімгі қол қойылған тізілім командаларын жібере алады. Бұларды қарапайым бірлік тесттерінен бөлек сақтаңыз, өйткені олар тестнетке қаржыландырылған есептік жазбаны және тірі тестнеттің қолжетімділігін қажет етеді.
 
 ## Rust Клиенттік бағдарламалық жасақтама пакетін пайдалану {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Блокчейн тізілімімен басқарылатын кепілдік жұмыс ағындары үшін қараңыз [Туынды активтерді сенімхатта сақтау](/kk/blockchain/escrow.md#rust-sdk). Қазіргі уақытта Rust деректер моделі нарықтағы кеплдіктерге, жалпы активтерді жабуға, анонимді кеплдіктерге, сұраныстарға және оқиғаларға ең толық типтелген қамтуды қамтамасыз етеді.
+Тізілім басқаратын эскроу жұмыс ағындары үшін [Туынды активтерді сенімхатта сақтау](/kk/blockchain/escrow.md#rust-sdk) бөлімін қараңыз. Қазіргі уақытта Rust деректер моделі нарықтық эскроуға, жалпы активтерді құлыптауға, шартты эскроуға, сұрауларға және оқиғаларға ең толық типтелген қамтуды қамтамасыз етеді.
 
 Сіз жергілікті CLI көмек уақыттық нүкте деректер көрінісін келесі арқылы қайта жасай аласыз:
 

@@ -1,18 +1,17 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # 配置 Iroha {#configuring-iroha}
 
 當地對等節點配置設定在 TOML 檔案中.這與透過[`SetParameter`](/zh-hant/blockchain/instructions.md#setparameter)指令改變的鏈上配置不同.生產行為必須在一個配置檔案或鏈上引數中表示;環境變數不是特徵門
 
 使用[`--config`](../iroha3d-cli#arg-config) CLI 引數來指定配置檔案的路徑.
 
-若要讀取執行中節點向用戶端公開的設定，請使用獲授權的操作員金鑰為 [`GET /v1/configuration`](/zh-hant/reference/torii-endpoints.md#configuration-reads-and-updates) 請求簽章。編輯 TOML 檔案後，請重新啟動節點。
+若要讀取執行中節點向用戶端公開的設定，請使用獲授權的操作員金鑰為 [`GET /v1/configuration`](/zh-hant/reference/torii-endpoints.md#operator-request-protocol) 請求簽章。編輯 TOML 檔案後，請重新啟動節點。
 
 ## 模板 {#template}
 

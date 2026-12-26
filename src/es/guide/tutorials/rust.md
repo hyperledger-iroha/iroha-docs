@@ -1,11 +1,10 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 La implementación de Rust se encuentra en el espacio de trabajo principal y sigue siendo la forma más directa de trabajar con la base de código de Iroha 3.
@@ -23,15 +22,16 @@ El repositorio ascendente actualmente expone:
 Para el estado actual del proyecto, comienza con la referencia CLI y el propio espacio de trabajo:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 Ejecute el cliente de referencia con la configuración de cliente predeterminada registrada:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Probar Taira Solo lectura {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-Después de crear `taira.client.toml`, el mismo binario puede ejecutar comandos de canario firmados contra Taira. Mantén esos separados de las pruebas unitarias ordinarias porque requieren una cuenta financiada en la red de prueba y la disponibilidad de la red de prueba en vivo.
+Después de crear `taira.client.toml`, el mismo binario puede incorporar y financiar una cuenta con `iroha taira account` y enviar comandos firmados ordinarios del libro mayor contra Taira. Mantén esos separados de las pruebas unitarias ordinarias porque requieren una cuenta financiada en la red de prueba y la disponibilidad de la red de prueba en vivo.
 
 ## Usando el paquete de software cliente Rust {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ Si necesita los ejemplos más completos de cómo se utilizan en la práctica las
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Para los flujos de trabajo de depósito en garantía gestionados por libro mayor, consulte [Custodia de Activos Nativos](/es/blockchain/escrow.md#rust-sdk). El modelo de datos Rust actualmente tiene la cobertura tipada más completa para depósitos en garantía de mercado, bloqueos de activos genéricos, depósitos en garantía anónimos, consultas y eventos.
+Para los flujos de trabajo de depósito en garantía gestionados por libro mayor, consulte [Custodia de Activos Nativos](/es/blockchain/escrow.md#rust-sdk). El modelo de datos Rust actualmente tiene la cobertura tipada más completa para depósitos en garantía de mercado, bloqueos de activos genéricos, depósitos en garantía condicionales, consultas y eventos.
 
 Puede regenerar una captura local de la ayuda de la CLI con:
 

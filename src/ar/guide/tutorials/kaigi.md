@@ -1,11 +1,10 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # تضمين Kaigi في تطبيق JavaScript {#embed-kaigi-in-a-javascript-app}
 
 Kaigi يسجل دورة حياة الاجتماع على Iroha بينما ينقل المتصفح الصوت والفيديو عبر WebRTC. يخزن دفتر الأستاذ على البلوكشين المكالمة، تغييرات قائمة الحضور، البيانات الوصفية المشفرة للإشارة، والحالة النهائية؛ فهو ليس وسيطًا للوسائط.
@@ -35,7 +34,8 @@ Kaigi يسجل دورة حياة الاجتماع على Iroha بينما ينق
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-النظيف SDK الحزمة لا تحتوي على مساحة عمل Cargo المطلوبة بواسطة `npm run build:native`, لذا أعد بناؤه في Iroha نسخة عمل من الشيفرة المصدرية بعد SDK التغييرات. الموثقة SDK المصدر مثبت عند [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+النظيف SDK الحزمة لا تحتوي على مساحة عمل Cargo المطلوبة بواسطة `npm run build:native`, لذا أعد بناؤه في Iroha نسخة عمل من الشيفرة المصدرية بعد SDK التغييرات. الموثقة SDK المصدر مثبت عند [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js).
 
 ## تحقق من نقطة النهاية API {#check-the-endpoint}
 

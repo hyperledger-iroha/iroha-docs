@@ -1,11 +1,10 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Izanami کے ساتھ افراتفری ٹیسٹنگ {#chaos-testing-with-izanami}
 
 Izanami Iroha کام کی جگہ میں افراتفری نیٹ ورک آرکیسٹریٹر ہے۔ یہ ایک ڈسپوزایبل مقامی Iroha کلسٹر شروع کرتا ہے ، ترتیب دینے کے قابل ورک لوڈ پیش کرتا ہے ، اور منتخب نیٹ ورک نوڈ میں غلطیوں کا انجیکشن دیتا ہے تاکہ آپریٹرز چیک کرسکیں کہ آیا کنٹرول شدہ خرابی کے تحت نیٹ ورک کو ترقی ملتی رہی ہے۔
@@ -17,8 +16,9 @@ Izanami Iroha کام کی جگہ میں افراتفری نیٹ ورک آرکی�
 Izanami کو [Iroha ماخذ ذخیرہ سے چلائیں ](https://github.com/hyperledger-iroha/iroha)، اس دستاویزات کے ذخیرہ سے نہیں:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 
@@ -34,7 +34,7 @@ cargo run -p izanami -- --allow-net --peers 4 --faulty 1 --duration 120s
 cargo run -p izanami -- --tui --allow-net
 ```
 
-Izanami صارف کی configuration directory میں TUI اور CLI ترتیبات محفوظ رکھتا ہے۔ پہلی ریلیز کی فائل میں واضح V1 configuration byte ہوتا ہے؛ prerelease یا دوسری unversioned configurations رد ہوتی ہیں اور migrate کرنے کے بجائے دوبارہ بنانی چاہییں۔ موجودہ profile دوبارہ استعمال کرنے سے پہلے دکھائی گئی configuration کا جائزہ لیں۔
+Izanami صارف کی ترتیبات کی ڈائریکٹری میں TUI اور CLI ترتیبات مستقل محفوظ کرتا ہے۔ پہلی ریلیز کی فائل میں ساخت ظاہر کرنے والا ایک واضح V1 بائٹ ہوتا ہے؛ قبل از ریلیز یا دیگر بے نسخہ ترتیبات مسترد ہوتی ہیں اور انہیں منتقل کرنے کے بجائے دوبارہ بنانا چاہیے۔ موجودہ پروفائل دوبارہ استعمال کرنے سے پہلے دکھائی گئی ترتیبات کا جائزہ لیں۔
 
 ## بیس لائن رن {#baseline-run}
 
@@ -99,7 +99,7 @@ cargo run -p izanami -- \
 |غلطی |CLI پرچم|یہ کیا کام کرتا ہے |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
 |حادثہ اور دوبارہ شروع |`--fault-enable-crash-restart` |نیٹ ورک نوڈ عمل کے نقصان اور بحالی |
-|اسٹوریج کو مٹائیں اور دوبارہ شروع کریں |`--fault-enable-wipe-storage` |لاپتہ مقامی ریاست سے بازیابی |
+| ذخیرہ صاف کریں اور دوبارہ شروع کریں | `--fault-enable-wipe-storage` | مقامی حالت دستیاب نہ ہونے کے بعد بحالی |
 |غلط ٹرانزیکشن سپیم |`--fault-enable-spam-invalid-transactions` |قبولیت اور مسترد کرنے کے راستے |
 |نیٹ ورک کی تاخیر |`--fault-enable-network-latency` |آہستہ گپ شپ اور تاخیر سے اتفاق رائے کے پیغامات |
 |نیٹ ورک پارٹیشن |`--fault-enable-network-partition` |عارضی طور پر قابل اعتماد نیٹ ورک نوڈ تنہائی |
@@ -155,7 +155,7 @@ Upstream Izanami کیٹلاگ CLI پروفائلز کے لئے عام بلاکچ
 - RS16 دستخط شدہ دستیابی بیک لوگ، زیر التواء سیشن اور متفقہ ٹریفک میں تاخیر
 - CPU ، میموری، ڈسک، اور میزبان پر نیٹ ورک کے saturation نیٹ ورک نوڈ چل رہا ہے
 
-توثیق کی تاخیر کے تجزیہ کے لئے، مین لوپ ڈیبگ logs فعال کریں:
+توثیق کی تاخیر کا تجزیہ کرنے کے لیے مرکزی لوپ کے خرابی تلاش کرنے والے لاگز فعال کریں:
 
 ```bash
 RUST_LOG=iroha_core::sumeragi::main_loop=debug \

@@ -1,11 +1,10 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # SDK Учебные пособия {#sdk-tutorials}
 
 Эти страницы суммируют точки входа клиента Iroha 3, поставляемые из основной рабочей области, включая канонические имена пакетов, пути установки и минимальные стартовые точки.
@@ -22,7 +21,7 @@ translation_engine: bing-translator-llm
    - [Swift и iOS](/ru/guide/tutorials/swift.md)
 4. Просмотрите [примерные приложения](/ru/guide/tutorials/sample-apps.md), когда вам нужна полная справка по клиентскому приложению.
 5. Используйте [Вставить Kaigi](/ru/guide/tutorials/kaigi.md), когда вы хотите добавить аудио/видео встречи с поддержкой кошелька в своё приложение.
-6. Используйте [Musubi пакеты](/ru/guide/tutorials/musubi.md), когда вам нужны повторно используемые исходные библиотеки Kotodama с закрепленными зависимостями реестра в цепочке.
+6. Начните с [обзора языка Kotodama](/ru/guide/tutorials/kotodama.md), чтобы писать контракты, а затем используйте [пакеты Musubi](/ru/guide/tutorials/musubi.md) для многократно используемых библиотек исходного кода Kotodama с закреплёнными зависимостями от реестра в блокчейне.
 
 ## Образцы {#samples}
 

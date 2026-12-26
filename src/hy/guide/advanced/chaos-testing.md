@@ -1,11 +1,10 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Զիզանամիի հետ քաոսային փորձարկում {#chaos-testing-with-izanami}
 
 Izanami- ը քաոսային ցանցի նվագախմբողն է վերածառային Iroha աշխատանքային տարածքում: Այն սկսում է մեկ անգամ օգտագործվող տեղական Iroha կլաստերը, ներկայացնում է կազմաձեւելի աշխատանքային բեռնվածք եւ սխալներ ներարկում ընտրված հանգույցներին, որպեսզի օպերատորները կարողանան ստուգել, թե արդյոք ցանցը շարունակում է առաջընթաց կատարել վերահսկվող ձախողության դեպքում.
@@ -17,8 +16,9 @@ Izanami- ը քաոսային ցանցի նվագախմբողն է վերածառ
 Գործարկել Izanami- ն [Iroha աղբյուրային պահեստից ](https://github.com/hyperledger-iroha/iroha), այլ ոչ թե այս փաստաթղթերի պահեստից.
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 
@@ -175,7 +175,7 @@ RUST_LOG=iroha_core::sumeragi::main_loop=debug \
 - p95 ուշացում գերազանցում է `--latency-p95-threshold`
 - հերթերը աճում են մնացած ընթացքի ընթացքում, երբ փակվում է խախտումների պատուհանը
 - մերժված կամ ժամկետով ավարտված գործարքները չեն բացատրվում ընտրված աշխատանքային բեռնվածությամբ
-- Peer- ի վերսկսումը, պահեստային մաքրումը կամ բաժնետոմսերի վերականգնումը պահանջում է ձեռքով մաքրել
+- հանգույցի վերագործարկումը, պահոցի մաքրումը կամ ցանցի բաժանումից հետո վերականգնումը պահանջում են ձեռքով մաքրում
 
 Սխալվելուց հետո կրկնեք նույն սերմնաբուծությունը եւ մեկ պակաս պակասի տիպը: Դա պահում է աշխատանքային բեռնվածությունն ու ժամանակավորությունը կրկնվող, մինչդեռ նեղացնում է սխալների մակերեւույթը.
 

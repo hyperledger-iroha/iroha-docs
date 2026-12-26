@@ -1,11 +1,10 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # Rust {#rust}
 
 Rust დანერგვა ცხოვრობს ძირითად სამუშაო სივრცეში და რჩება ყველაზე პირდაპირი გზა Iroha 3 კოდის ბაზასთან მუშაობისთვის.
@@ -23,15 +22,16 @@ Rust დანერგვა ცხოვრობს ძირითად ს
 პროექტის ამჟამინდელი მდგომარეობისთვის, დაიწყეთ რეფერენციით CLI და თვით სამუშაო სივრცე:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 განახორციელეთ რეფერენციური კლიენტი ჩანთებული შეტყობინებით კლიენტის კონფიგურაციით:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## შეეცადეთ Taira მხოლოდ წაკითხვა {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-მას შემდეგ, რაც თქვენ შექმნით `taira.client.toml`, იმავე ბინარს შეუძლია გაუშვას ხელმოწერილი კანარიული ბრძანებები Taira. შეინახეთ ისინი ცალკე ჩვეულებრივი ერთეული ტესტებისგან, რადგან მათ სჭირდებათ ტესტნეტის მიერ დაფინანსებული ანგარიში და ცოცხალი ტესტნიტის ხელმისაწვდომობა.
+`taira.client.toml`-ის შექმნის შემდეგ იმავე ბინარს შეუძლია `iroha taira account`-ით ანგარიშის რეგისტრაცია და დაფინანსება, ასევე Taira-ზე ჩვეულებრივი ხელმოწერილი რეესტრის ბრძანებების გაგზავნა. ისინი ჩვეულებრივი ერთეულის ტესტებისგან ცალკე შეინახეთ, რადგან მათ სატესტო ტოკენების გამცემით დაფინანსებული ანგარიში და ცოცხალი სატესტო ქსელის ხელმისაწვდომობა სჭირდება.
 
 ## Rust კლიენტის პროგრამული უზრუნველყოფის პაკეტის გამოყენებით {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-ბლოკჩეინის რეესტრი-ის მიერ მართული საფინანსო სამუშაო პროცესების შესახებ იხილეთ [ნაციონალური აქტივების დაფარვა](/ka/blockchain/escrow.md#rust-sdk). Rust მონაცემთა მოდელს ამჟამად აქვს ყველაზე სრულყოფილი ტიპირებული დაფარვა ბაზრის საფინანსოსთვის, ზოგადი აქტივების საკეტებისთვის, ანონიმური საფინანსოთი, მოთხოვნები და მოვლენები .
+რეესტრის მიერ მართული ესქროს სამუშაო ნაკადებისთვის იხილეთ [ადგილობრივი აქტივების ესქრო](/ka/blockchain/escrow.md#rust-sdk). Rust-ის მონაცემთა მოდელს ამჟამად ყველაზე სრული ტიპიზებული დაფარვა აქვს მარკეტპლეისის ესქროს, აქტივების ზოგადი საკეტების, პირობითი ესქროს, მოთხოვნებისა და მოვლენებისთვის.
 
 თქვენ შეგიძლიათ რეგენერაცია ადგილობრივი CLI დახმარება წერტილის დროში მონაცემების ნახვა ერთად:
 

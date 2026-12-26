@@ -1,11 +1,10 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Rust {#rust}
 
 የ Rust አተገባበር በዋናው የስራ ቦታ ላይ ይኖራል እና ከ Iroha 3 ኮድ ቤዝ ጋር ለመስራት በጣም ቀጥተኛ መንገድ ሆኖ ይቆያል።
@@ -23,15 +22,16 @@ translation_engine: bing-translator-llm
 ለፕሮጀክቱ ወቅታዊ ሁኔታ በማጣቀሻው CLI እና በስራ ቦታው ይጀምሩ -
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 ```
 
 የማጣቀሻ ደንበኛውን በተመዘገበው ነባሪ የደንበኛ ውቅር ያሂዱ -
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## ይሞክሩ Taira ተነባቢ-ብቻ {#try-taira-read-only}
@@ -54,7 +54,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-`taira.client.toml`ን ከፈጠሩ በኋላ፣ ያው ሁለትዮሽ የተፈረሙ የካናሪ ትዕዛዞችን በ Taira ላይ ማሄድ ይችላል። እነዚያን ከተራ አሃድ ፈተናዎች ይለዩ ምክንያቱም በቴስትኔት የተደገፈ መለያ እና የቀጥታ የቴስትኔት መገኘት ስለሚያስፈልጋቸው ነው።
+`taira.client.toml`ን ከፈጠሩ በኋላ፣ ያው ሁለትዮሽ ፕሮግራም በ`iroha taira account` መለያን ማስመዝገብና ገንዘብ መሙላት እንዲሁም መደበኛ የተፈረሙ የብሎክቼይን መዝገብ ትዕዛዞችን ወደ Taira ማስገባት ይችላል። እነዚያን ከተራ አሃድ ሙከራዎች ይለዩ፣ ምክንያቱም ከፋውሴት ገንዘብ የተሞላለት መለያ እና የቀጥታ የቴስትኔት መገኘት ስለሚያስፈልጋቸው ነው።
 
 ## የ Rust የደንበኛ ሶፍትዌር ጥቅልን በመጠቀም {#using-the-rust-client-crate}
 
@@ -71,7 +71,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-በብሎክቼይን መዝገብ escrow የስራ ፍሰቶች ለሚተዳደር፣ [ቤተኛ ንብረት Escrow](/am/blockchain/escrow.md#rust-sdk) ይመልከቱ። የ Rust የውሂብ ሞዴል በአሁኑ ጊዜ ለገበያ ቦታ escrow፣ አጠቃላይ የንብረት መቆለፊያዎች፣ ማንነታቸው ያልታወቀ escrow፣ መጠይቆች እና ክስተቶች በጣም የተሟላ የተተየበ ሽፋን አለው።
+በብሎክቼይን መዝገብ ለሚተዳደሩ escrow የስራ ፍሰቶች፣ [ቤተኛ ንብረት Escrow](/am/blockchain/escrow.md#rust-sdk) ይመልከቱ። የ Rust የውሂብ ሞዴል በአሁኑ ጊዜ ለገበያ ቦታ escrow፣ ለአጠቃላይ የንብረት መቆለፊያዎች፣ ለሁኔታዊ escrow፣ ለመጠይቆች እና ለክስተቶች በጣም የተሟላ የተተየበ ሽፋን አለው።
 
 የአካባቢያዊ CLI የእገዛ ነጥብ-በጊዜ ውሂብ እይታን በሚከተሉት መልኩ ማደስ ይችላሉ -
 

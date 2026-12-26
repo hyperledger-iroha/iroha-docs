@@ -1,23 +1,23 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-delta
 ---
-
 # استفسار شدہ لیجر حالت {#query-ledger-state}
 
 ## نتیجہ {#outcome}
 
-Taira کے JSON وسائل پڑھیں اور مطلوبہ فیلڈز منتخب کریں، پھر filters، منطقی pagination، sorting، fetch sizes اور صرف آگے بڑھنے والے cursor continuation کے ساتھ typed Iroha استفسارات استعمال کریں۔ server کے بھیجے گئے `--select` tuple کو جانچنے سے پہلے selector projection پر انحصار نہ کریں۔
+Taira کے JSON وسائل پڑھیں اور ان کی پروجیکشن کریں، پھر HTTP پر، CLI سے اور SDKs سے Torii مجموعہ استفسارات کو فلٹرز، ترتیب، سرور سائیڈ پروجیکشن، مجموعی حسابات، صفحے کی حدوں اور غیر شفاف `next_cursor` تسلسل کے ساتھ استعمال کریں۔ آپ ٹرانزیکشن کی تاریخ اور Explorer فیڈز میں بھی صفحہ بہ صفحہ گزریں گے، اور فہرستوں کے لیے دستخط شدہ ٹائپ شدہ استفسارات استعمال نہیں کریں گے، کیونکہ وہ فہرستوں کو فلٹر، ترتیب یا پروجیکٹ نہیں کرتے۔
 
 ## لازمی شرائط {#prerequisites}
 
 - `curl` ، `jq`، Node.js 24، اور موجودہ `iroha` CLI.
 - Taira تک رسائی صرف پڑھنے کے لئے۔
-- دستخط شدہ ٹائپڈ استفسارات کی مثالوں کے لئے، Taira کے لئے کلائنٹ ترتیب یا ایک مقامی نیٹ ورک پیدا کیا.
+- CLI مثالوں کے لئے، Taira یا کسی پیدا کردہ مقامی نیٹ ورک کے لئے کلائنٹ ترتیب۔
 - Rust مثال کے لئے، ہدف نیٹ ورک کے طور پر ایک ہی Iroha ماخذ کی نظر ثانی پر منسلک ایک منصوبہ.
+- SDK مثالوں کے لیے، اسی نظرثانی سے `@iroha/iroha-js` یا `iroha_python`۔
 
 ## قدم {#steps}
 
@@ -30,25 +30,23 @@ Taira کے JSON وسائل پڑھیں اور مطلوبہ فیلڈز منتخب 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
 const seen = new Set()
+let cursor = null
 
-for (let offset = 0; ; offset += limit) {
+do {
   const url = new URL('/v1/domains', root)
   url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
+    sort: 'id',
+    limit: '5',
+    ...(cursor ? { cursor } : {}),
   })
 
   const response = await fetch(url, {
@@ -63,106 +61,228 @@ for (let offset = 0; ; offset += limit) {
     seen.add(domain.id)
     console.log(domain.id)
   }
-  if (page.items.length < limit || seen.size >= page.total) break
-}
+  cursor = page.next_cursor
+} while (cursor)
 ```
 
 :::
 
-یہ HTTP سطح `limit` اور `offset` کا استعمال کرتی ہے۔ جب راستہ سستا گنتی موڈ کا استعمال کرتا ہے تو ایک متروک یا حد بندی شدہ `total` کو معمول کے مطابق علاج کریں۔
+یہ HTTP سطح `limit` اور ایک غیر شفاف `next_cursor` کے ذریعے صفحہ بندی کرتی ہے؛ اسے بغیر تبدیلی کے `cursor` کے طور پر واپس بھیجیں جب تک کہ یہ `null` نہ ہو جائے۔ `total` صرف اس وقت ظاہر ہوتا ہے جب آپ `include_total=true` کی درخواست کریں، جس کے لیے پورا اسکین کرنا پڑتا ہے۔
 
-### ایک ٹائپڈ CLI استفسار کو فلٹر کریں اور بیچ کریں۔ {#_2-filter-and-batch-a-typed-cli-query}
+### CLI کے ساتھ ایک مجموعہ فلٹر کریں {#_2-filter-a-collection-with-the-cli}
 
-CLI ایک ٹائپ شدہ تکرار پذیر استفسار کو سیریل بناتا ہے اور سرور کے تسلسل کرسرز کو اندرونی طور پر پیروی کرتا ہے۔ یہاں منطقی نتیجہ ایک سطر تک محدود ہوتا ہے ، جبکہ `--fetch-size 1` ہر دورہ واپسی میں حاصل کردہ زیادہ سے زیادہ بیچ کو کنٹرول کرتا ہے۔
+CLI فلٹر، پروجیکشن اور صفحے کا سائز مجموعہ کے اینڈ پوائنٹ کو بھیجتا ہے اور ایک صفحہ، `{items, next_cursor}`، پرنٹ کرتا ہے۔ `next_cursor` کے `null` ہونے تک اس کی پیروی کرنے کے لیے `--all` شامل کریں۔
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
+DOMAIN_FILTER='id = "universal.universal"'
 
 iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+  ledger domain list \
+  --filter "$DOMAIN_FILTER" \
+  --select id \
+  --limit 1
 ```
 
-صفحہ بندی سے پہلے فلٹرنگ ہوتی ہے۔ استفسار کے مخصوص ٹائپ کردہ پیشگوئیاں استعمال کریں۔ کسی اکاؤنٹ یا اثاثے کے لئے پیشگوئی کو محفوظ طریقے سے ڈومین کے لئے دوبارہ استعمال نہیں کیا جاسکتا ہے۔
+صفحہ بندی سے پہلے فلٹرنگ ہوتی ہے۔ ہر مجموعہ صرف اپنے فیلڈز قبول کرتا ہے؛ نامعلوم فیلڈ کچھ بھی میچ نہ کرنے کے بجائے `invalid_filter` واپس کرتا ہے۔
+
+فلٹرز SQL کی `WHERE` شق کی طرح لکھے جاتے ہیں:
+
+```text
+quantity >= 10.5 and status in ["active", "paused"]
+owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
+metadata.`display-name` is not null
+```
+
+موازنے `=`، `!=`، `<`، `<=`، `>`، `>=`، `in [...]` اور `not in [...]` ہیں؛ `exists(field)`، `field is null` اور `field is not null` موجودگی کی جانچ کرتے ہیں۔ انہیں `and`، `or`، `not` اور قوسین کے ساتھ ملائیں۔ `metadata.<key>` میٹا ڈیٹا کے ایک اندراج کی نشاندہی کرتا ہے؛ راستے کے ایسے حصے کو جو شناخت کنندہ نہ ہو، جیسے `display-name`، بیک ٹکس میں بند کریں۔ اعشاریے عین ہوتے ہیں، اس لیے `10.5` اور `"10.5"` ایک ہی لفظی قدر ہیں۔ `!=` اور `not in` ان قطاروں سے بھی میل کھاتے ہیں جن میں وہ فیلڈ موجود نہ ہو۔
+
+ہر مجموعہ `list` کمانڈ، بشمول `ledger asset list`، `tx list` اور `explorer` کمانڈز، ایک جیسے فلیگز لیتی ہے: `--filter` (متبادل نام `--where`)، `--sort`، `--select`، `--limit`، `--cursor`، `--all` اور `--include-total`۔ `-o jsonl` کے ساتھ، `--all` صفحات آتے ہی ہر سطر میں ایک قطار پرنٹ کرتا ہے:
+
+```bash
+iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+```
 
 ### ایک مستحکم میٹا ڈیٹا کلید کے مطابق ترتیب دیں۔ {#_3-sort-by-a-stable-metadata-key}
 
-ٹائپڈ استفسار کی ترتیب ایک میٹا ڈیٹا کلید پر لسانیاتی ہے۔ اس کلید کے بغیر آئٹمز رن ٹائم کی وضاحت شدہ ترتیب پر عمل کرتے ہیں ، لہذا مجموعہ میں مستقل طور پر آباد کردہ کلید کا استعمال کریں۔
+مجموعہ کی ترتیب کی کلیدیں اعلان شدہ فیلڈز اور `metadata.<key>` قبول کرتی ہیں؛ نزولی ترتیب کے لیے کلید سے پہلے `-` لگائیں۔ صعودی ترتیب میں کلید کے بغیر قطاریں پہلے آتی ہیں اور برابری کی صورت میں قطار کی شناخت کے مطابق ترتیب ہوتی ہے، لہذا مجموعہ میں مستقل طور پر آباد کردہ کلید کا استعمال کریں۔
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
+  account list \
+  --sort metadata.key \
   --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  | jq '[.items[] | {id, metadata}]'
 ```
 
-داخل ہونے والے CLI پارس `--select` JSON اور منتخب کرنے والے tuple آگے بڑھاتا ہے، لیکن موجودہ ہلکے وزن کے استفسار DSL سرور پر اس سلیکٹر کا جائزہ نہیں لیتا ہے. ابھی تک اس کے ارد گرد پروجیکشن معاہدہ کی تعمیر نہیں کرتے ہیں. ایک ٹائپڈ SDK پروجیکشن صرف اس کے بعد ہدف رن ٹائم اس کی حمایت کرتا ہے، یا تصدیق شدہ نتیجہ کلائنٹ کی طرف سے `jq` یا JavaScript جیسا کہ اوپر بیان کیا گیا ہے۔
+`--select` سرور سائیڈ پروجیکشن ہے: `--select id,metadata` صرف وہی فیلڈز واپس کرتا ہے، اور نامعلوم فیلڈ `invalid_select` واپس کرتا ہے۔ ہر منتخب فیلڈ مکمل قطار سے اپنا JSON راستہ برقرار رکھتا ہے، اس لیے اثاثوں کی تعریفوں پر `select=id,alias_binding.status` سے `{"id": …, "alias_binding": {"status": …}}` ملتا ہے، اور جس فیلڈ سے قطار خالی ہو اس کے لیے `null`۔ دستخط شدہ ٹائپ شدہ استفسارات ہمیشہ مکمل آئٹمز واپس کرتے ہیں، اس لیے ان کے نتائج کی پروجیکشن کلائنٹ کی طرف `jq` یا JavaScript سے کریں، جیسا کہ اوپر دکھایا گیا ہے۔
 
 ### Rust تکرار کرنے والے کو غیر شفاف کرسرز پر عمل کرنے دیں۔ {#_4-let-the-rust-iterator-follow-opaque-cursors}
 
-`Pagination` منطقی نتیجہ سیٹ کو محدود کرتا ہے۔ `FetchSize` ہر سرور بیچ کو کنٹرول کرتا ہے۔ واپس آنے والا تکرار کنندہ شفاف طور پر سرور کے ذریعہ تیار کردہ کرسر کا استعمال کرتے ہوئے تسلسل کی درخواستیں بھیجتا ہے۔
+`limit` صفحے کا سائز مقرر کرتا ہے۔ `list` سے واپس آنے والا تکرار کنندہ موجودہ صفحہ استعمال ہو جانے کے بعد ہی سرور کے `next_cursor` کے ساتھ اگلے صفحے کی درخواست کرتا ہے، اور `take` منطقی نتیجے کو محدود کرتا ہے۔ یہاں `client` ایک `iroha::blocking::Client` ہے۔
 
 ```rust
-use std::num::NonZeroU64;
+use iroha::collections::{Collection, ListQuery, SortKey};
 
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
-};
+let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
-
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+for definition in client.list(Collection::AssetDefinitions, query).take(25) {
+    let definition = definition?;
+    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
 }
 ```
 
-`ForwardCursor` اختیار سے منسلک ، عمل کے مقامی اور صرف فارورڈ ہے۔ اسے کبھی بھی تجزیہ نہ کریں ، اس کا ترکیب نہ کریں ، اسے مجاز اکاؤنٹس کے مابین بانٹیں ، یا اسے Torii کی مثالوں میں پورٹیبل ریزیومے ٹوکن کے طور پر برقرار رکھیں۔ اگر اس کی میعاد ختم ہوجاتی ہے تو ، ایپلیکیشن لیول چیک پوائنٹ کے ساتھ اصل استفسار کو دوبارہ شروع کریں۔
+`client.list_page(&collection, &query)` ایک صفحہ اس کے `next_cursor` کے ساتھ واپس کرتا ہے۔ `iroha::collections` Torii کی مشترکہ استفساری زبان کو دوبارہ برآمد کرتا ہے، اس لیے `field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()` کی صورت میں بنایا گیا فلٹر بالکل اسی طرح رینڈر اور توثیق ہوتا ہے جس طرح Torii اسے پارس کرتا ہے۔ غیر ہم وقت `iroha::client::Client` میں یہی طریقے ہیں؛ اس کا `list` ایک اسٹریم واپس کرتا ہے جسے آپ `TryStreamExt::try_next` سے پڑھتے ہیں۔
+
+`next_cursor` ایک غیر شفاف کی سیٹ پوزیشن ہے جو اپنے مجموعے، راستے، فلٹر، ترتیب اور مجموعی حساب سے بندھی ہوتی ہے۔ اسے کبھی پارس یا خود تیار نہ کریں، اور کسی مختلف فلٹر یا ترتیب کے ساتھ دوبارہ استعمال نہ کریں؛ Torii اسے `invalid_cursor` کے ساتھ مسترد کرتا ہے۔ `limit`، `select` اور `include_total` صفحات کے درمیان بدل سکتے ہیں۔ صفحات کے درمیان شامل یا حذف کی گئی قطاریں کبھی بعد کے صفحے میں غیر متعلقہ قطاروں کو دہراتی یا چھوڑتی نہیں ہیں۔
+
+### 5. JSON استفسار بھیجیں اور قطاروں کا مجموعی حساب کریں {#_5-send-a-json-query-and-aggregate-rows}
+
+`POST …/query` یہی کنٹرولز ایک JSON آبجیکٹ کی صورت میں لیتا ہے۔ اس کا `filter` وہ JSON شکل بھی استعمال کر سکتا ہے جو پروگرام بناتے ہیں: `op` (`and`، `or`، `not`، `eq`، `ne`، `lt`، `lte`، `gt`، `gte`، `in`، `nin`، `exists` یا `is_null`) اور `args` والے نوڈز۔ JSON شکل میں اعشاریے `"10.5"` جیسی عین اسٹرنگز ہوتے ہیں۔
+
+```bash
+curl -fsS https://taira.sora.org/v1/assets/definitions/query \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{
+        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
+        "sort": ["-id"],
+        "select": ["id", "alias_binding.alias"],
+        "limit": 20
+      }' \
+  | jq '{items, next_cursor}'
+```
+
+صرف `POST` `aggregate` قبول کرتا ہے، جو فلٹر شدہ قطاروں کو گروپ کرتا ہے اور `select` کے ساتھ ملایا نہیں جا سکتا۔ `having` گروپس کو فلٹر کرتا ہے، اور `sort` گروپ فیلڈز اور میٹرک کے متبادل ناموں کو استعمال کر سکتا ہے:
+
+```bash
+curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{
+        "filter": "quantity > 0",
+        "aggregate": {
+          "group_by": ["scope"],
+          "metrics": [
+            {"alias": "holders", "fn": "count"},
+            {"alias": "supply", "fn": "sum", "field": "quantity"}
+          ],
+          "having": "holders >= 10"
+        },
+        "sort": ["-supply"]
+      }' \
+  | jq '.items'
+```
+
+فنکشنز `count`، `sum`، `min`، `max`، `avg` اور `distinct_count` ہیں۔ ایک مجموعی حساب زیادہ سے زیادہ 8 `group_by` فیلڈز اور 16 میٹرکس لیتا ہے۔ مجموعی حسابات اور `include_total` مکمل مماثل مجموعے کو اسکین کرتے ہیں، اس لیے انہیں صرف ضرورت کے وقت طلب کریں۔ `total` اور `count` عین ہوتے ہیں؛ `avg` چھ اعشاری مقامات یا مجموعے کے پیمانے، جو بھی زیادہ ہو، پر صفر کی جانب گول ہوتا ہے۔
+
+### 6. ٹرانزیکشن کی تاریخ میں صفحہ بہ صفحہ گزریں {#_6-page-through-transaction-history}
+
+ٹرانزیکشنز (`POST /v1/transactions/query`)، اکاؤنٹ کی ٹرانزیکشنز (`/v1/accounts/{account_id}/transactions`)، اکاؤنٹ کی نقل و حرکت (`/v1/accounts/{account_id}/history`)، معاہدے کی سرگرمی (`/v1/contracts/activity`) اور معاہدے کے واقعات (`/v1/contracts/events`) تاریخی مجموعے ہیں۔ قطاریں سب سے نئی پہلے آتی ہیں اور کرسر بلاک کوآرڈینیٹس رکھتا ہے، اس لیے صفحہ بندی کے دوران کمٹ ہونے والی ٹرانزیکشنز بعد کے صفحات کو کبھی نہیں سرکاتیں۔ تاریخی مجموعے حسبِ منشا ترتیب، `include_total=true` اور مجموعی حساب کو مسترد کرتے ہیں۔ فلٹر کے اعلیٰ سطحی `and` میں `block_height` کی نچلی حد اسکین کو جلد ختم کر دیتی ہے:
+
+```bash
+curl -fsS https://taira.sora.org/v1/transactions/query \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"filter": "block_height >= 1200 and result_ok = false", "limit": 20}' \
+  | jq '{rows: [.items[] | {entrypoint_hash, block_height, timestamp_ms}], next_cursor}'
+
+iroha --config ./localnet/client.toml \
+  tx list --account "<I105_ACCOUNT>" --filter 'result_ok = false' --limit 10
+```
+
+ہر صفحے کا اسکین بجٹ محدود ہوتا ہے، اس لیے ایک منتخب فلٹر `next_cursor` کے ساتھ مختصر یا خالی صفحہ واپس کر سکتا ہے؛ اس کی پیروی کرتے رہیں یہاں تک کہ وہ `null` ہو جائے۔ اگر اسکین محفوظ تسلسل جاری کرنے سے پہلے اپنا بجٹ ختم کر دے تو درخواست `query_scan_limit_exceeded` کے ساتھ ناکام ہو جاتی ہے۔
+
+ٹرانزیکشن کی قطاروں میں `block_height` اور `block_index` ہوتے ہیں۔ فہرست والا فیلڈ اس وقت میل کھاتا ہے جب اس کا کوئی بھی عنصر میل کھائے، اس لیے `asset_definition_ids = "<DEFINITION_ID>"` ان ٹرانزیکشنز کو رکھتا ہے جن کی واضح ہدایات، بشمول ملٹی سگ تجویز کے اندر کی ہدایات، اس تعریف کا حوالہ دیتی ہیں۔ معاہدہ کالز کے اثاثہ اثرات اس فیلڈ میں شامل نہیں ہوتے۔ اکاؤنٹ کی نقل و حرکت میں `movement_index` شامل ہوتا ہے، اس لیے ایک ٹرانزیکشن کی کئی نقل و حرکتیں الگ الگ صفحہ بند ہوتی ہیں، اور ان میں فلٹرنگ کے لیے `asset_id` اور `asset_definition_id` ہوتے ہیں۔ معاہدے کے واقعات `block_height`، `output_index` اور `emission_index` کی ترتیب میں ہوتے ہیں۔
+
+### 7. Explorer فیڈز پڑھیں {#_7-read-explorer-feeds}
+
+Explorer فیڈز `filter`، `select`، `limit` اور `cursor` کے ساتھ `GET /v1/explorer/{collection}` اور `POST /v1/explorer/{collection}/query` استعمال کرتی ہیں۔ فیڈز `accounts`، `domains`، `asset-definitions`، `assets`، `nfts`، `rwas`، `blocks`، `transactions`، `transactions/latest`، `instructions` اور `instructions/latest` ہیں۔ یہ سرور کی ایک مقررہ ترتیب رکھتی ہیں، حسبِ منشا ترتیب، `include_total=true` اور مجموعی حساب کو مسترد کرتی ہیں، اور بطور طے شدہ ہر صفحے میں 25 قطاریں اور زیادہ سے زیادہ 100 قطاریں دیتی ہیں۔ فلٹر شدہ صفحہ تسلسل کے ساتھ خالی ہو سکتا ہے، اور کرسر مکمل فلٹر اور کال کرنے والے کی مرئیت سے بندھا ہوتا ہے۔
+
+رکنیت کے سلیکٹرز، جیسے اکاؤنٹس پر `domain`، صرف فلٹر کے لیے ہیں اور بیرونی عطفی شرط میں ایک اسٹرنگ مساوات لیتے ہیں:
+
+```bash
+iroha --config ./localnet/client.toml \
+  explorer accounts \
+  --filter 'domain = "universal.universal" and owned_assets > 0' \
+  --limit 25
+```
+
+[اینڈ پوائنٹ کا حوالہ](/ur/reference/torii-endpoints.md#collection-queries) ہر فیڈ کے رکنیت سلیکٹرز درج کرتا ہے۔
+
+### 8. SDK سے اجازتیں، رکنیتیں اور مینی فیسٹ پڑھیں {#_8-read-permissions-subscriptions-and-manifests-from-an-sdk}
+
+مؤثر اجازت کی قطاروں میں `name` اور `payload` ہوتے ہیں، جن میں رولز سے وراثت میں ملنے والی اجازتیں بھی شامل ہیں۔ رکنیت کے منصوبوں میں `id`، `provider`، `billing` اور `pricing` ہوتے ہیں؛ رکنیتیں سادہ قطاریں ہیں جن میں `id`، `owned_by`، چھوٹے حروف والا `status`، حالت کے فیلڈز، `invoice` اور `plan` ہوتے ہیں۔ UAID مینی فیسٹ ریکارڈز `items` میں ہوتے ہیں، جن کا دائرہ راستے میں موجود UAID طے کرتا ہے۔ JavaScript، Python، Swift، Kotlin اور C# SDKs مجموعوں کے لیے یکساں استفساری کنٹرولز، صفحہ اور کرسر ایٹریٹر فراہم کرتے ہیں۔
+
+::: code-group
+
+```js [JavaScript]
+import { ToriiClient } from '@iroha/iroha-js/torii'
+
+const client = new ToriiClient('https://taira.sora.org')
+const permissions = await client.accountPermissions('<I105_ACCOUNT>').list({
+  filter: 'name = "CanRegisterDomain"',
+  includeTotal: true,
+})
+const subscriptions = await client.subscriptions.list({
+  filter: 'status = "active"',
+})
+const manifests = await client.uaidManifests('<UAID>').list({
+  filter: 'dataspace_id = 11 and status = "Active"',
+})
+const blocks = await client.explorerBlocks.list({ limit: 5 })
+console.log(permissions.total, blocks.items.map((block) => block.height))
+```
+
+```python [Python]
+from iroha_python import ToriiClient
+
+with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
+    permissions = client.accounts.permissions("<I105_ACCOUNT>").list(include_total=True)
+    plans = client.subscription_plans.list(limit=10)
+    manifests = client.uaid_manifests("<UAID>").list(filter="dataspace_id = 11")
+    history = client.accounts.history("<I105_ACCOUNT>")
+    for row in history.iter(filter="result_ok = true", limit=50):
+        print(row["block_height"], row["movement_index"])
+```
+
+:::
 
 ## تصدیق کریں {#verify}
 
-عین مطابق ڈومین فلٹر کو صرف `wonderland.universal` واپس کرنا چاہئے۔ نتیجہ کی تصدیق کریں اس کے بجائے صرف کامیاب CLI آؤٹ پٹ گننے کے بجائے:
+عین مطابق ڈومین فلٹر کو صرف `universal.universal` واپس کرنا چاہئے۔ نتیجہ کی تصدیق کریں اس کے بجائے صرف کامیاب CLI آؤٹ پٹ گننے کے بجائے:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
+  | jq -e '[.items[].id] == ["universal.universal"]'
 ```
 
-پیجائزڈ ایپلی کیشن استفسارات کے لئے، یہ بھی ٹیسٹ کریں کہ IDs صفحات پر بار بار نہیں ہوتا ہے، مطلوبہ منطقی حد کبھی بھی تجاوز نہیں کی جاتی ہے، اور ختم ہونے والے کرسر کے بعد دوبارہ کوشش کرنا ایک دستاویزی چیک پوائنٹ سے دوبارہ شروع ہوتا ہے.
+صفحہ بند ایپلی کیشن استفسارات کے لئے یہ بھی ٹیسٹ کریں کہ IDs صفحات میں دہرائے نہیں جاتے، مطلوبہ منطقی حد کبھی تجاوز نہیں کی جاتی، اور مسترد شدہ کرسر ایک دستاویزی چیک پوائنٹ سے دوبارہ شروع ہوتا ہے۔
 
 ## خرابی کا سراغ لگانا {#troubleshooting}
 
 - ایک واحد استفسار متكرر فلٹر ، ترتیب ، صفحہ بندی ، یا حصول پیرامیٹرز کو قبول نہیں کرتا ہے۔ جب ان کنٹرولز کی ضرورت ہو تو اس سے متعلق فہرست استفسار کا استعمال کریں۔
-- `fetch_size` ایک غیر صفر بیچ اشارہ ہے، مجموعی نتائج کی حد نہیں. موجودہ ڈیفالٹ `100` ہے، اور رن ٹائم اس کی زیادہ سے زیادہ اقدار کو مسترد کرتا ہے.
-- نامعلوم، ختم ہونے والا یا غیر ملکی کرسر جان بوجھ کر دوبارہ استعمال نہیں کیا جاسکتا ہے۔ استفسار کو دوبارہ شروع کریں؛ opaque قدر کی مرمت کرنے کی کوشش نہ کریں۔
-- میٹا ڈیٹا ترتیب عام فیلڈ ترتیب نہیں ہے۔ اگر ہر شے میں منتخب کردہ کلید شامل نہیں ہے تو ، لاپتہ کلیدی آرڈر کی دستاویز کریں یا ایک اور حکمت عملی منتخب کریں۔
-- CLI تجزیہ کرتا ہے اور آگے بڑھاتا ہے `--select` ، لیکن موجودہ سرور ہلکے وزن والے سلیکٹر ٹپل کا جائزہ نہیں لیتا ہے۔ کلائنٹ سائڈ پروجیکشن لاگو کریں جب تک کہ سرور سائڈ سلیکٹر سپورٹ کی تعیناتی شدہ رن ٹائم کے لئے تصدیق نہ کی جائے۔
-- وسیع لامحدود استفسارات نیٹ ورک نوڈ کے کام، کلائنٹ میموری اور کرسر کی زندگی کا خطرہ بڑھاتے ہیں۔ ایک منطقی حد مقرر کریں اور صارف کے لئے مناسب سائز حاصل کریں۔
-- عوامی JSON وسائل کے پیرامیٹرز اور دستخط شدہ typed query parameters باہم متعلق ہیں، لیکن یہ ایک دوسرے کے بدلے استعمال ہونے والے serialization formats نہیں ہیں۔ typed query envelopes کے لیے SDK یا CLI کو ترجیح دیں۔
+- `limit` صفحے کا سائز ہے، کل نتیجہ نہیں: کم از کم 1 اور زیادہ سے زیادہ نوڈ کا `torii.app_api_max_list_limit` (ڈیفالٹ 500)؛ Torii کا ڈیفالٹ 100 ہے۔ مزید پڑھنے کے لیے `next_cursor`، `--all` یا SDK تکرار کنندہ کی پیروی کریں۔
+- `invalid_cursor` کا مطلب ہے کہ کرسر غلط ساخت کا ہے یا کسی مختلف مجموعے، راستے، فلٹر، ترتیب یا مجموعی حساب سے تعلق رکھتا ہے۔ استفسار دوبارہ شروع کریں؛ غیر شفاف قدر کی مرمت کی کوشش نہ کریں۔
+- ایک انتخابی فلٹر ایسا مختصر یا خالی صفحہ واپس کر سکتا ہے جس کا `next_cursor` null نہ ہو۔ جب تک یہ `null` نہ ہو جائے، اس کی پیروی جاری رکھیں۔
+- `--filter` اور HTTP `filter` پیرامیٹر Torii کی متنی گرامر لیتے ہیں، جیسے `id = "universal.universal"` یا `exists(metadata.tier)`۔ JSON شرطیہ آبجیکٹ فلٹر متن نہیں ہے اور غلط `filter` کے طور پر ناکام ہوتا ہے؛ صرف `POST …/query` کا باڈی JSON شکل قبول کرتا ہے۔
+- `(column 17)` جیسی پوزیشن کے ساتھ `invalid_filter` نحوی غلطی کی نشاندہی کرتا ہے۔ `&&`، `||` اور `!` کے بجائے `and`، `or` اور `not` استعمال کریں، متنی اقدار کو واوین میں رکھیں، اور `display-name` جیسے راستے کے حصوں کو بیک ٹکس میں بند کریں۔
+- نامعلوم مجموعہ فیلڈ کے لیے `details.expected` قبول شدہ فیلڈز درج کرتا ہے، اور `details.hint`، جب موجود ہو، ملتا جلتا نام یا `metadata.<key>` راستہ تجویز کرتا ہے۔ نامعلوم پیرامیٹر یا باڈی رکن کے لیے `invalid_query` قبول شدہ نام درج کرتا ہے۔ CLI یہ اشارے پرنٹ کرتا ہے اور غلط فلیگز اور Torii کی `invalid_*` تردیدوں پر اسٹیٹس `4` کے ساتھ ختم ہوتا ہے۔
+- `query_scan_limit_exceeded` قطار، گروپ اور منفرد قدر کی حدوں، اور ان تاریخی اسکینز کا احاطہ کرتا ہے جو محفوظ تسلسل پیدا نہیں کر سکتے۔ فلٹر کو محدود کریں، مثلاً تاریخی مجموعوں پر `block_height` کی حدوں کے ساتھ۔ `query_capacity_exceeded` کا مطلب ہو سکتا ہے کہ پڑھائی نے اپنے منظور شدہ بائٹ بجٹ سے تجاوز کیا؛ چھوٹا صفحہ یا زیادہ منتخب استفسار استعمال کریں۔
+- قطاروں میں نئے فیلڈز شامل ہو سکتے ہیں؛ جو فیلڈز آپ کا کلائنٹ نہیں جانتا انہیں نظر انداز کریں۔
+- وسیع لامحدود استفسارات نیٹ ورک نوڈ کے کام اور کلائنٹ میموری کو بڑھاتے ہیں۔ صارف کے لئے مناسب منطقی حد اور صفحے کا سائز مقرر کریں۔
+- دستخط شدہ `/v1/query` فہرست سازی کا API نہیں ہے۔ یہ واحد استفسارات اور چند غیر فلٹر شدہ تکرار پذیر آغاز قبول کرتا ہے، اور دوسروں، جیسے `FindDomains` یا `FindAssetDefinitions`، کو `signed_query_shape_not_admitted` کے ساتھ مسترد کرتا ہے۔ مجموعہ اینڈ پوائنٹس، CLI `list` کمانڈز اور SDK مجموعہ ریڈرز ایک ہی فلٹر، ترتیب اور کرسر گرامر استعمال کرتے ہیں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [pinned commit پر cursor-backed pagination انضمام ٹیسٹ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [پنڈ commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs) پر query builder اور selector کا رویہ۔
-- [پنڈ commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs) میں استفسار پیرامیٹرز اور کرسر ماڈل۔
+- [مقررہ commit پر Torii مجموعہ استفسار معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
+- [مقررہ کمٹ پر مشترکہ استفساری زبان](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [مقررہ کمٹ پر CLI مجموعہ فلیگز](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
+- [مقررہ commit پر Rust مجموعہ پڑھائی اور کرسر تکرار کنندہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
+- [مقررہ commit پر دستخط شدہ استفسار کا داخلہ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
 - [استفسارات](/ur/blockchain/queries.md)
 - [استفسار کا حوالہ](/ur/reference/queries.md)
+- [Torii مجموعہ اینڈ پوائنٹس](/ur/reference/torii-endpoints.md#collection-queries)
+- [سٹریم واقعات](/ur/cookbook/stream-events.md)
 - [JavaScript اور TypeScript](/ur/guide/tutorials/javascript.md)

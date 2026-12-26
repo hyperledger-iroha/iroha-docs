@@ -1,11 +1,10 @@
 ---
 translation_locale: ja
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # ベストプラクティス {#best-practices}
 
 このセクションでは、Iroha アプリケーションおよびネットワークの運用指向のガイダンスをまとめています。これは、実装する機能ではなく、あなたが下す必要のある意思決定ごとに整理されています。
@@ -30,7 +29,7 @@ translation_engine: bing-translator-llm
 - 大規模で耐久性のあるブロックチェーン台帳の状態を意図的に設計してください。大きな、プライベートな、または更新頻度の高いデータの投棄場としてメタデータを使用しないでください。
 - 拒否、期限切れ、再試行、および遅延ステータスを処理できる冪等ワークフローを通じてトランザクションを送信します。
 - 広範な管理者アクセスよりも、狭い権限、専用の技術アカウント、明確な運用手順書を優先してください。
-- まず使い捨てのローカルネットワークで挙動を確認し、その後、Taira や他の共有テストネットでリハーサルを行ってから、メインネットでの操作を行ってください。
+- 任意の診断には、使い捨てのローカルネットワークと共有テストネットを使用してください。完全な回帰テスト、リハーサル、ソークテストの期間はデプロイの前提条件ではありません。ただし、署名済みソースの保管と、デプロイワークフロー自体のチェックは引き続き適用されます。
 
 ## 関連参考文献 {#related-references}
 

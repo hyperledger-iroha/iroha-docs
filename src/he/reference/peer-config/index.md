@@ -1,18 +1,17 @@
 ---
 translation_locale: he
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # הגדרת Iroha {#configuring-iroha}
 
 תצורת הצומת המקומית מוגדרת בקובצי TOML. היא שונה מן התצורה בשרשרת שמשתנה באמצעות הוראות [`SetParameter`](/he/blockchain/instructions.md#setparameter). התנהגות הייצור חייבת להיות מיוצגת בקובץ תצורה או בפרמטר בשרשרת; משתני סביבה אינם שערי הפעלה לתכונות.
 
 השתמשו ב[ `--config`](../iroha3d-cli#arg-config) CLI כדי לציין את הנתיב לקובץ ההסדרות .
 
-כדי לקרוא את ההגדרות שהצומת הפעיל חושף ללקוחות, חתמו על בקשת [`GET /v1/configuration`](/he/reference/torii-endpoints.md#configuration-reads-and-updates) באמצעות מפתח מפעיל מורשה. לאחר עריכת קובץ ה־TOML של הצומת, הפעילו את הצומת מחדש.
+כדי לקרוא את ההגדרות שהצומת הפעיל חושף ללקוחות, חתמו על בקשת [`GET /v1/configuration`](/he/reference/torii-endpoints.md#operator-request-protocol) באמצעות מפתח מפעיל מורשה. לאחר עריכת קובץ ה־TOML של הצומת, הפעילו את הצומת מחדש.
 
 ## תבנית {#template}
 

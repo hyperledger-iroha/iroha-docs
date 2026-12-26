@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -34,7 +34,8 @@ Demo `file:../iroha/javascript/iroha_js` singil-singil bog'liqligi orqali `@iroh
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -47,7 +48,7 @@ npm install
 npm run dev
 ```
 
-toza SDK paketida `npm run build:native` tomonidan talab etiladigan yuk ish maydonini o'z ichiga olmaydi, shuning uchun uni Iroha manbai checkout-da qayta qurish kerak. SDK o'zgarishlaridan so'ng hujjatlashtirilgan SDK manbasi [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) raqamiga biriktirilgan.
+toza SDK paketida `npm run build:native` tomonidan talab etiladigan yuk ish maydonini o'z ichiga olmaydi, shuning uchun uni Iroha manbai checkout-da qayta qurish kerak. SDK o'zgarishlaridan so'ng hujjatlashtirilgan SDK manbasi [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js) raqamiga biriktirilgan.
 
 ## Keyingi nuqtani tekshiring {#check-the-endpoint}
 

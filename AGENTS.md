@@ -17,11 +17,16 @@
 - Use Node.js 24 and pnpm 9. Install with `pnpm install --frozen-lockfile`.
 - Normal install, test, and build commands must not fetch Iroha source or
   require `../iroha`.
-- Never source generated material from a mutable branch. The only supported
-  refresh is `pnpm refresh:iroha --source /path/to/iroha`, using the exact
-  commit in `provenance/iroha.json`.
+- Never source generated material from a mutable branch. Generate references
+  only from the exact commit pinned in `provenance/iroha.json`, which must have
+  a GitHub-verified signature and be reachable from `source.track`. Refresh with
+  the scheduled workflow, or with `pnpm select:iroha` followed by
+  `pnpm refresh:iroha --source /path/to/iroha --pin <commit> --ref <ref>`.
 - Keep generated snippets, OpenAPI, schemas, CLI output, and provenance hashes
   checked in. Review their diffs like source code.
+- Pages cite Iroha source at the pinned commit. After the pin moves, correct the
+  cookbook and the other citing pages against it in English and every
+  translation, then run `pnpm move:iroha-citations --source /path/to/iroha`.
 
 ## Content Policy
 
@@ -35,6 +40,36 @@
   affected translations in the same change.
 - Keep code, identifiers, commands, URLs, and wire-format details unchanged in
   translations.
+
+## SORA Nexus Terminology and Article Framing
+
+- Use **data space** and **data spaces** in English prose, headings, and captions.
+  Do not write "dataspace" as an English word. Preserve exact code identifiers,
+  configuration keys, commands, file paths, and URLs.
+- Always write **SORA Nexus** for the platform or protocol. Reserve unqualified
+  **Nexus** for the BIS Nexus project; preserve literal API and file names.
+- Lead articles, diagrams, and institutional examples with **data spaces**:
+  environments for an institution's or application's state, authority,
+  governance, privacy/access policy, and applications. Call a bank's or national
+  system's environment a data space, never a lane.
+- A **lane** is a routing, dissemination, and certification mechanism associated
+  with a data space. `LaneId` and `DataSpaceId` identify different things;
+  `LaneConfig.dataspace_id` records their binding. Multiple lanes may share one
+  data space. Creating or scaling a lane does not create a data space.
+- Data spaces belong in the **data space catalog** (`[[nexus.dataspace_catalog]]`);
+  lanes belong in the **lane catalog** (`[[nexus.lane_catalog]]`). A lane entry
+  references its data space; it does not define or replace the data space entry.
+- Explain lanes when transaction processing or capacity is relevant, after the
+  data space model. The global chain sequences lane `0` directly; other active
+  public lanes certify ordered batches that the global chain merges and executes
+  against shared state. Lane certification is not separate state finality.
+- An independently executing data space root has its own signed genesis, State,
+  consensus instance, and local finality. Do not infer an independent root from
+  a data space catalog entry or a lane. Do not describe every data space as having
+  a separate root.
+- Before drafting SORA Nexus material, read the [data space and lane glossary](src/reference/glossary.md#data-space)
+  and confirm any execution/finality claims against the implementation. Use
+  "Bank A's data space uses a lane to route transactions," never "Bank A is a lane."
 
 ## Internationalization
 

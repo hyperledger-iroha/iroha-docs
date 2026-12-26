@@ -1,28 +1,30 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # տեղադրել Iroha 3 {#install-iroha-3}
 
 Այս էջը ներառում է Iroha 3 գործիքների շղթայի եւ բինարների ներկա տեղադրման աշխատանքային հոսքը ՝ օգտագործելով վերեւում գտնվող `hyperledger-iroha/iroha` աշխատատեղը:
+
+Անմիջապես հոսթի վրա տեղադրելու համար հետևեք ստորև բերված Rust-ի հրահանգներին։ Docker-ի միջոցով չորս վավերացնող հանգույց գործարկելու համար սկսեք [Iroha 3-ի գործարկում](/hy/get-started/launch-iroha.md) ուղեցույցից։
 
 ## 1. Նախապայմաններ {#_1-prerequisites}
 
 Նախ տեղադրեք հետեւյալը.
 
-- [rustup](https://www.rust-lang.org/tools/install), այնպես որ փակված `rust-toolchain.toml` գործիքային շղթան (`1.93.1`) տեղադրվում է ավտոմատ կերպով:
+- [rustup](https://www.rust-lang.org/tools/install), այնպես որ փակված `rust-toolchain.toml` գործիքային շղթան (`1.99.1`) տեղադրվում է ավտոմատ կերպով:
 - `git`
 - optionally, Docker եւ Docker Compose տեղական բազմակողմանի արագ մեկնարկի համար:
 
 ## 2. Կլոնիր աշխատանքային տարածքը {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ## 3. Կառուցեք աշխատանքային տարածքը {#_3-build-the-workspace}
@@ -64,7 +66,8 @@ cargo run --bin kagami -- --help
 
 Ներկայիս աղբյուրի աջակցությամբ տեղական ցանցային հոսքը ստեղծվում է Kagami: Այն գրում է հանգույցների կոնֆիգներ, գենեզիզ արվեստախաղեր, հաճախորդների կոնֆիդ, օգնական սցենարներ եւ ընտրանքային Compose ֆայլ, որը համապատասխանում է ստուգված կոդին.
 
-- `kagami localnet` ներկառուցված տեղական հանգույցային գրքերի համար
+- `kagami localnet up`՝ Kagami-ի մեկնարկած և վերահսկած կառավարվող տեղային ցանցի համար
+- `kagami localnet generate`՝ տեղային հանգույցները անմիջապես աշխատեցնող սկրիպտների համար
 - `kagami docker` Docker Compose համար, որը ստեղծվել է տեղական ցանցի ցուցակից
 
 Շարունակեք [Բեռնելը Iroha 3](/hy/get-started/launch-iroha.md):

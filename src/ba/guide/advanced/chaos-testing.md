@@ -1,11 +1,10 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Izanami менән хаос һынауҙары {#chaos-testing-with-izanami}
 
 Izanami - Iroha өҫкө ағымындағы эш майҙанындағы хаос селтәре оркестраторы. Ул бер тапҡыр ҡулланылған урындағы Iroha кластерын башлай, конфигурацияланған эш йөкләмәһен тапшыра һәм һайланған пирҙарға хаталарҙы инжекциялай, шуға күрә операторҙар контролгә алынған уңышһыҙлыҡ ваҡытында селтәрҙең алға китешен тикшерә ала.
@@ -17,8 +16,9 @@ Izanami-ны производствоға тиклемге сыҙамлылыҡ 
 Izanami-ны [Iroha сығанаҡ репозиторийынан](https://github.com/hyperledger-iroha/iroha) түгел, ә был документтар репозиторияһынан эшләтергә:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 
@@ -58,7 +58,7 @@ cargo run -p izanami -- \
 
 Был йүгереү бары тик кластер һоралған блок маҡсатына еткән, ваҡыт үтеү ваҡыты эсендә алға китеш яһаған һәм факультатив p95 блок интервале сигенән түбән ҡалған осраҡта ғына уңышлы була.
 
-Команданы, орлоҡто, Iroha commit, peer count, faulty-peer count, workload profile, target TPS һәм latency thresholdты яҙҙырығыҙ. Был ҡиммәттәрһеҙ башҡа оператор шул уҡ уңышһыҙлыҡ моделен ҡабатлай алмай.
+Журналдар менән бергә бойороҡто, генераторҙың башланғыс ҡиммәтен, Iroha коммитын, төйөндәрҙең һәм хаталы төйөндәрҙең һанын, эш күләме профилен, маҡсатлы TPS һәм тотҡарланыу сиген яҙып алығыҙ. Был ҡиммәттәрһеҙ башҡа оператор шул уҡ өҙөклөк күренешен ҡабатлай алмай.
 
 ## Эш йөкләмәһе профилдәре {#workload-profiles}
 
@@ -99,7 +99,7 @@ cargo run -p izanami -- \
 |Гонаһ |CLI флаг |Ул нимә эшләй ?|
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
 |Авария һәм яңынан стартлау |`--fault-enable-crash-restart` |Пирҙар процесын юғалтыу һәм тергеҙеү |
-|Һаҡлауҙы һүндереп , ҡабаттан ҡуҙғатыу |`--fault-enable-wipe-storage` |Юғалған урындағы дәүләттән һауыҡтырыу |
+| Һаҡлағысты таҙартыу һәм яңынан эшләтеп ебәреү | `--fault-enable-wipe-storage` | Урындағы хәл юғалғандан һуң тергеҙеү |
 |Яуыз транзакция спамы |`--fault-enable-spam-invalid-transactions` |Ҡабул итеү һәм кире ҡағыу юлдары |
 |Ауырыу ваҡыты |`--fault-enable-network-latency` |Тәкәббер һөйләшеүҙәр һәм һуңғараҡ килеү хәбәрҙәре |
 |Сеть бүлеү |`--fault-enable-network-partition` |Ваҡытлыса ышаныслы тиңдәрҙән айырылып тороу |

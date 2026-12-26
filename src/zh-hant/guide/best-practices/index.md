@@ -1,11 +1,10 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # 最好的做法 {#best-practices}
 
 這一節收集 Iroha 應用程式和網路的生產指導. 它是由您需要做出的決定組織的,而不是執行它的功能.
@@ -30,7 +29,7 @@ translation_engine: nllb-200-ct2
 - 模型的持久賬本狀態是故意的.不要使用後設資料作為大型,私人或高率資料的傾倒場地.
 - 透過冪等工作流程提交交易,可處理拒絕,過期,重新嘗試和延遲狀態.
 - 偏好狹窄的許可權,專用的技術帳戶和明確的操作執行簿,而不是寬泛的管理員訪問.
-- 首先在一次性本地網路上證明行為,然後在任何主要網路操作之前在 Taira 或其他共享測試網上練習.
+- 使用一次性本地網路和共享測試網進行可選診斷。完整的迴歸執行、演練和浸泡測試時長都不是部署前提；已簽名原始碼的保管以及部署工作流自身的檢查仍然適用。
 
 ## 相關引用 {#related-references}
 
