@@ -58,12 +58,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: Identify the runner distribution
+        id: image
+        run: |
+          source /etc/os-release
+          echo "version=$ID-$VERSION_ID" >> "$GITHUB_OUTPUT"
+      - name: Reuse the three binaries only for this pin, OS and architecture
+        id: tools
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tools.tar
+          key: iroha-localnet-dev-v1-${{ steps.image.outputs.version }}-${{ runner.arch }}-${{ needs.plan.outputs.commit }}
       - uses: actions/checkout@v4
+        if: steps.tools.outputs.cache-hit != 'true'
         with:
           repository: hyperledger-iroha/iroha
           ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - name: Build the pinned localnet tools once
+        if: steps.tools.outputs.cache-hit != 'true'
         run: |
           test "$(git rev-parse HEAD)" = "${{ needs.plan.outputs.commit }}"
           df -h .

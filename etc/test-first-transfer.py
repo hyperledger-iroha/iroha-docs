@@ -55,7 +55,8 @@ class TransferTest(unittest.TestCase):
                               f'private_key = "802620{"AbCD" * 16}"\npublic_key = "ed0120{"fEc1" * 16}"\n')
             config.with_name("genesis.expected_hash").write_text("ExampleNetwork")
             with patch.object(run, "CONFIG", config):
-                values = run.read_localnet()
+                sender_key, values = run.read_localnet()
+            self.assertEqual(sender_key, "ed0120" + "fEc1" * 16)
             self.assertEqual(values["IROHA_PRIVATE_KEY_HEX"], "abcd" * 16)
             self.assertEqual(values["IROHA_PUBLIC_KEY_HEX"], "fec1" * 16)
             self.assertEqual(values["IROHA_NETWORK_ID"], "ExampleNetwork")
@@ -86,7 +87,7 @@ class TransferTest(unittest.TestCase):
             config.write_text('torii_url="http://127.0.0.1:8080/"\n'
                               'network_id_file="genesis.expected_hash"\n'
                               '[account]\nchain_discriminant=753\n'
-                              f'private_key="802620{"1" * 64}"\npublic_key="ed0120{"2" * 64}"\n')
+                              f'private_key="802620{"1" * 64}"\npublic_key="ed0120{"AB" * 32}"\n')
             (local / "genesis.expected_hash").write_text("example")
             submissions = []
 
@@ -98,6 +99,8 @@ class TransferTest(unittest.TestCase):
                     (cmd[-1] / "public.key").write_text("recipient")
                     return ""
                 if "convert" in cmd:
+                    if cmd[-1] != "recipient":
+                        self.assertEqual(cmd[-1], "ed0120" + "AB" * 32)
                     return cmd[-1]
                 self.assertIn("transfer", cmd)
                 submissions.append(cmd)

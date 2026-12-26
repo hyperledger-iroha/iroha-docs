@@ -84,7 +84,9 @@ def read_localnet():
     if not (re.fullmatch(r"802620[0-9a-fA-F]{64}", private_key)
             and re.fullmatch(r"ed0120[0-9a-fA-F]{64}", public_key)):
         raise SystemExit("Use the generated Ed25519 client.")
-    return {
+    # The CLI requires the exact public key literal, including its prefix
+    # and canonical casing. Only the SDKs receive raw hexadecimal bytes.
+    return public_key, {
         "IROHA_TORII_URL": TORII,
         "IROHA_NETWORK_ID": CONFIG.with_name("genesis.expected_hash").read_text().strip(),
         "IROHA_ASSET_DEFINITION": XOR,
@@ -140,8 +142,8 @@ def transfer(sdk):
         raise SystemExit(f"Run from the Iroha checkout at {REVISION}.")
     if not CONFIG.is_file():
         raise SystemExit("Generate and start ./localnet first.")
-    env = read_localnet()
-    sender = address("ed0120" + env["IROHA_PUBLIC_KEY_HEX"])
+    sender_key, env = read_localnet()
+    sender = address(sender_key)
     print("Block", get("/status")["blocks"], flush=True)
     print("Sender XOR", balance(sender), flush=True)
     command = build(sdk)
