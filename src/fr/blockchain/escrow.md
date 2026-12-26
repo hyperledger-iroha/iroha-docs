@@ -1,34 +1,33 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Compte séquestre d'actif natif {#native-asset-escrow}
+# Séquestre natif d’actifs {#native-asset-escrow}
 
-Le séquestre natif est un mécanisme de garde géré par un grand livre pour les actifs numériques. Au lieu d'envoyer des actifs à un compte détenu par l'application et de compter sur le code de l'application pour protéger ce compte, mise sous séquestre ISIs transférer la valeur dans un compte de garde de protocole déterministe et enregistrer le cycle de vie du séquestre dans l'état mondial.
+Le séquestre natif est un mécanisme de garde d’actifs numériques géré par le registre. Au lieu d’envoyer des actifs à un compte de l’application et de compter sur le code de celle-ci pour protéger ce compte, les ISI de séquestre déplacent la valeur vers un compte de garde déterministe du protocole et consignent le cycle de vie du séquestre dans l’état mondial.
 
-Utilisez un séquestre natif pour le règlement de la place de marché, une coordination des paiements hors chaîne de style Aitai, des verrous d'étape et des flux de travail de séquestre protégés nécessitant un état du cycle de vie visible sur le grand livre.
+Utilisez le séquestre natif pour le règlement sur une place de marché, la coordination de paiements hors chaîne à la manière d’Aitai, les verrous par étape et les paiements libérés lorsque des comptes désignés attestent que des conditions sont remplies. Chaque enregistrement fait partie de l’état public du registre.
 
-## Concepts {#concepts}
+## Notions {#concepts}
 
-|Concept|Description|
+| Notion | Description |
 | --- | --- |
-| `EscrowId` |Identifiant sélectionné par l'appelant encapsulant un hachage cryptographique. Il doit être unique à travers les séquestres transparents et anonymes.|
-| `AssetEscrowRecord` |Enregistrement transparent de séquestre ou de verrouillage d'actif numérique.|
-| `AnonymousAssetEscrowRecord` |Enregistrement séquestre protégé par des neutralisateurs, des engagements et des pièces justificatives de preuve.|
-|Compte de garde|Compte de protocole déterministe dérivé de l'ID de chaîne, de l'ID d'entiercement et de la définition de l'actif.|
-|Hachages de preuves|Ces hachages peuvent identifier des factures, des jugements, des messages, des manifestes de stockage ou d’autres preuves hors chaîne. La charge utile de la preuve elle-même n’est pas stockée dans l’enregistrement d’entiercement.|
+| `EscrowId` | Identifiant choisi par l’appelant, construit autour d’un hash. Il doit être unique parmi tous les séquestres et verrous du réseau. |
+| `AssetEscrowRecord` | Enregistrement d’un séquestre ou d’un verrou. Son type est `Marketplace`, `Lock` ou `Conditional`. |
+| Compte de garde | Compte de protocole déterministe, dérivé de l’ID de réseau, de l’ID du séquestre et de la définition d’actif. Personne ne détient de clé pour ce compte. |
+| Hashs des justificatifs | Les hashs des justificatifs peuvent identifier des factures, des jugements, des messages, des manifestes de stockage ou d’autres justificatifs hors chaîne. Le contenu du justificatif lui-même n’est pas stocké dans l’enregistrement du séquestre. |
 
-Les enregistrements transparents contiennent le vendeur, l'acheteur optionnel, la définition de l'actif, le montant total, le compte de garde, le statut du cycle de vie, le type de comportement, le montant restant, le principal d'autorisation de libération optionnel, l'horodatage d'expiration optionnel, les hachages cryptographiques des preuves, les horodatages et les détails de résolution optionnels.
+Les enregistrements contiennent le vendeur, l’acheteur facultatif, la définition d’actif, le montant total, le compte de garde, le statut dans le cycle de vie, le type de comportement, le montant restant, l’autorité de libération facultative, l’horodatage d’expiration facultatif, les hashs des éléments de preuve, les conditions, les horodatages et les détails de résolution facultatifs.
 
-Les montants en séquestre doivent être des quantités d'actifs numériques positives et doivent correspondre à la spécification numérique de la définition de l'actif. Tant qu'un séquestre ou un verrouillage est actif, les transferts génériques d'actifs ne peuvent pas vider le compte de garde ; les voies de sortie de garde sont le séquestre ISIs décrit ci-dessous.
+Les montants placés sous séquestre doivent être des quantités d’actif numériques et positives, et respecter la spécification numérique de la définition d’actif. Tant qu’un séquestre ou un verrou est actif, les transferts d’actifs génériques ne peuvent pas vider le compte de garde ; les seules sorties possibles sont les ISI de séquestre décrites ci-dessous. Une définition d’actif ne peut pas être désenregistrée tant qu’un séquestre actif l’utilise.
 
-## Service séquestre du marché {#marketplace-escrow}
+## Séquestre de place de marché {#marketplace-escrow}
 
-L'entiercement du marché coordonne la libération d'un actif sur la chaîne avec un processus de paiement ou de livraison hors chaîne.
+Le séquestre de place de marché coordonne la libération d’un actif sur la chaîne avec un processus de paiement ou de livraison hors chaîne.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI |Qui le soumet|Effet|
+| ISI | Qui la soumet | Effet |
 | --- | --- | --- |
-| `OpenAssetEscrow` |Vendeur|Verrouille l'actif numérique du vendeur sous la garde du protocole et crée un enregistrement de marché `Open`.|
-| `AcceptAssetEscrow` |Acheteur|Enregistre l'acheteur et déplace `Open` vers `Accepted`. Le vendeur ne peut pas accepter sa propre escrow.|
-| `MarkEscrowPaymentSent` |Acheteur accepté| Déplace `Accepted` vers `PaymentSent` après que l'acheteur envoie le paiement hors chaîne. |
-| `ReleaseAssetEscrow` |Vendeur|Déplace `PaymentSent` vers `Released` et transfère le montant total en séquestre à l'acheteur.|
-| `CancelAssetEscrow` |Vendeur|Déplace `Open` ou `Accepted` vers `Cancelled` et rembourse le vendeur avant que le paiement ne soit marqué.|
-| `OpenEscrowDispute` |Vendeur ou acheteur accepté|Déplace `Accepted` ou `PaymentSent` vers `Disputed` et ajoute des hachages cryptographiques de preuves.|
-| `ResolveEscrowDispute` |Compte avec `CanResolveEscrowDispute`|Déplace `Disputed` vers `Resolved` et répartit le montant entre l'acheteur et le vendeur.|
+| `OpenAssetEscrow` | Vendeur | Verrouille l’actif numérique du vendeur sous la garde du protocole et crée un enregistrement de place de marché `Open`. |
+| `AcceptAssetEscrow` | Acheteur | Enregistre l’acheteur et fait passer `Open` à `Accepted`. Le vendeur ne peut pas accepter son propre séquestre. |
+| `MarkEscrowPaymentSent` | Acheteur accepté | Fait passer `Accepted` à `PaymentSent` après l’envoi du paiement hors chaîne par l’acheteur. |
+| `ReleaseAssetEscrow` | Vendeur | Fait passer `PaymentSent` à `Released` et transfère à l’acheteur la totalité du montant sous séquestre. |
+| `CancelAssetEscrow` | Vendeur | Fait passer `Open` ou `Accepted` à `Cancelled` et rembourse le vendeur avant que le paiement ne soit marqué. |
+| `OpenEscrowDispute` | Vendeur ou acheteur accepté | Fait passer `Accepted` ou `PaymentSent` à `Disputed` et ajoute les hashs des justificatifs. |
+| `ResolveEscrowDispute` | Compte doté de `CanResolveEscrowDispute` | Fait passer `Disputed` à `Resolved` et répartit le montant entre l’acheteur et le vendeur. |
 
-Les montants de résolution des litiges doivent être non négatifs, et `buyer_amount + seller_amount` doit être égal au montant de l'entiercement. Les parts de valeur zéro sont autorisées, mais la répartition totale doit tenir compte du solde bloqué.
+Les montants de résolution d’un litige ne doivent pas être négatifs, et `buyer_amount + seller_amount` doit être égal au montant du séquestre. Une part peut être nulle, mais la répartition complète doit couvrir tout le solde verrouillé.
 
-### Rust Exemple {#rust-example}
+### Exemple Rust {#rust-example}
 
-Cet exemple suppose que les comptes du vendeur et de l'acheteur existent déjà, que la définition de l'actif est enregistrée comme numérique et que le vendeur dispose d'un solde suffisant.
+Cet exemple suppose que les comptes du vendeur et de l’acheteur existent déjà, que la définition d’actif est enregistrée comme numérique et que le vendeur a un solde suffisant. Chaque compte paie ses propres frais de transaction. `submit` rend la main une fois la transaction définitive.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Verrous d'actifs génériques {#generic-asset-locks}
+Pour lire le résultat, voir [Requêtes et événements](#queries-and-events).
 
-Les verrous d'actifs utilisent le même type d'enregistrement de garde, mais ils ne sont pas des offres acheteur-vendeur. Ils bloquent des fonds pour un compte de destination et nécessitent éventuellement un mandataire séparé d'autorisation de libération pour prélever les fonds.
+## Verrous d’actifs génériques {#generic-asset-locks}
 
-| ISI |Qui le soumet|Effet|
+Les verrous d’actifs utilisent le même type d’enregistrement de garde, mais ce ne sont pas des offres entre un acheteur et un vendeur. Ils verrouillent des fonds pour un compte de destination et peuvent exiger une autorité de libération distincte pour les tirages.
+
+| ISI | Qui la soumet | Effet |
 | --- | --- | --- |
-| `OpenAssetLock` |Compte source|Verrouille un montant positif, enregistre la destination comme l'acheteur du disque, et définit le statut sur `Locked`.|
-| `DrawdownAssetLock` |Autorisation de libération principale, ou destination lorsque aucune autorisation de libération principale n'est définie|Transfère tout ou partie de la garde restante vers la destination.|
-| `CancelAssetLock` |Ouvre-porte|Annule un verrou actif et rembourse le montant restant à l'initiateur.|
-| `ExpireAssetLock` |Tout principal d'autorisation de transaction après la date limite|Expire un verrou avec `expires_at_ms` dans le passé et rembourse le montant restant à l'ouvreur.|
+| `OpenAssetLock` | Compte source | Verrouille un montant positif, enregistre la destination comme acheteur de l’enregistrement et définit le statut `Locked`. |
+| `DrawdownAssetLock` | Autorité de libération, ou destination si aucune autorité de libération n’est définie | Transfère tout ou partie du montant restant sous garde à la destination. |
+| `CancelAssetLock` | Compte qui a créé le verrou | Annule un verrou actif et rembourse le montant restant à ce compte. |
+| `ExpireAssetLock` | Toute autorité de transaction après l’échéance | Fait expirer un verrou dès que l’heure du bloc atteint `expires_at_ms` et rembourse le montant restant à l’initiateur. Un verrou sans `expires_at_ms` ne peut pas expirer. |
 
-`DrawdownAssetLock` conserve l'enregistrement dans `Locked` tant qu'un certain montant reste. Lorsque le montant restant atteint zéro, le statut devient `DrawnDown` et l'enregistrement est fermé.
+`DrawdownAssetLock` et `CancelAssetLock` contiennent tous deux le montant restant auquel le signataire s’attend. Si une autre transaction a modifié le verrou entre-temps, les montants diffèrent et l’instruction échoue. Une nouvelle tentative ne peut donc pas payer deux fois.
+
+`DrawdownAssetLock` maintient l’enregistrement à `Locked` tant qu’il reste un montant. Lorsque le montant restant atteint zéro, le statut devient `DrawnDown` et l’enregistrement est clos.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python expose actuellement des aides de haut niveau pour les verrous génériques : `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock` et `expire_asset_lock`. Pour la place de marché et l'entiercement anonyme à partir de Python, utilisez le `InstructionBox` canonique JSON par la trappe de secours JSON de SDK, ou soumettez via un SDK qui expose les constructeurs d'entiercement de première classe.
+Pour un verrou avec échéance, passez `Some(expires_at_ms)` à sa création. Passé ce moment, n’importe quel compte peut soumettre `ExpireAssetLock::new(lock_id)`.
+
+## Séquestre conditionnel {#conditional-escrow}
+
+Un séquestre conditionnel verrouille des fonds jusqu’à ce que des comptes désignés, appelés attestateurs, confirment une liste de conditions. Aucune partie n’a besoin de libérer les fonds à la main : la dernière attestation conforme verse la totalité du montant au bénéficiaire.
+
+| ISI | Qui la soumet | Effet |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Compte source | Verrouille un montant positif et enregistre le bénéficiaire, les conditions et l’heure d’expiration. Le statut est `Locked`. |
+| `AttestEscrowCondition` | Attestateur désigné par la condition | Enregistre une valeur pour la condition suivante. La dernière condition libère la totalité du montant au profit du bénéficiaire et définit `Released`. |
+| `ExpireConditionalEscrow` | Toute autorité de transaction après l’échéance | Rembourse la totalité du montant à l’initiateur et définit `Expired`. |
+
+<FlowScene name="conditionalEscrow">
+
+1. L’initiateur verrouille les fonds dans un compte de garde pour lequel personne ne peut signer.
+2. Chaque attestateur confirme sa condition, dans l’ordre.
+3. La dernière confirmation verse la totalité du montant au bénéficiaire.
+4. Si l’échéance passe avant, n’importe qui peut déclencher le remboursement à l’initiateur.
+
+</FlowScene>
+
+Il existe deux types de condition :
+
+- `Oracle` désigne un attestateur, un numéro d’ordre et un test. Le test est soit `Equals`, qui compare une valeur booléenne, un texte ou une quantité, soit `QuantityAtMost`, qui accepte une quantité jusqu’à une limite.
+- `Within` fixe une fenêtre de temps, comptée à partir du bloc qui ouvre le séquestre. Un séquestre peut en avoir une au plus.
+
+Les règles suivantes s’appliquent :
+
+- Un séquestre a de 1 à 64 conditions avec des ID uniques, dont au moins une est de type `Oracle`. Il peut contenir jusqu’à 64 hashs d’éléments de preuve.
+- Les numéros d’ordre commencent à 1 et ne comportent pas de trou. Les attestateurs doivent agir dans cet ordre.
+- Une attestation dont la valeur échoue au test est rejetée et ne change rien.
+- L’échéance est `expires_at_ms` ou la fin de la fenêtre `Within`, selon ce qui arrive en premier. Les attestations sont rejetées passé ce moment.
+- L’initiateur ne peut ni annuler ni modifier le séquestre.
+
+Dans cet exemple, un entrepôt confirme la livraison, puis un inspecteur indique une température d’au plus 8 degrés :
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Un séquestre conditionnel peut aussi constituer un volet d’un règlement atomique. Voir [Instruments financiers](/fr/blockchain/financial-instruments.md#settlement).
+
+## Verrous contrôlés par un contrat {#contract-controlled-locks}
+
+Un contrat intelligent peut détenir un verrou que lui seul peut faire évoluer. Le payeur signe un appel au contrat, et le contrat crée le verrou dans la même transaction. Ensuite, ni le payeur ni la destination ne peuvent directement effectuer un tirage sur le verrou, l’annuler ou le faire expirer : chaque modification doit provenir du même contrat déployé.
+
+Les contrats Kotodama utilisent les fonctions suivantes :
+
+| Fonction | Effet |
+| --- | --- |
+| `ledger::asset_lock::open` | Verrouille un montant sous une clé choisie par le contrat. |
+| `ledger::asset_lock::drawdown` | Verse tout ou partie du montant restant à la destination. |
+| `ledger::asset_lock::cancel` | Rembourse le montant restant au payeur. |
+| `ledger::asset_lock::expire` | Rembourse le montant restant après `expires_at_ms`. |
+
+`release_until_ms` fixe le dernier moment auquel le contrat peut effectuer un versement. `cancel_not_before_ms` fixe le premier moment auquel il peut annuler. Les deux sont figés à la création du verrou. Les ISI correspondantes, comme `OpenControlledAssetLockV1`, sont rejetées lorsqu’un compte les soumet en dehors d’un appel de contrat.
 
 ## Litiges {#disputes}
 
-Un séquestre du marché peut entrer en litige depuis `Accepted` ou `PaymentSent`. Seul le vendeur ou l'acheteur enregistré peut ouvrir le litige. La résolution nécessite `CanResolveEscrowDispute`, accordé directement au compte du résolveur ou hérité par un rôle.
+Un séquestre de place de marché peut passer en litige depuis `Accepted` ou `PaymentSent`. Seul le vendeur ou l’acheteur enregistré peut ouvrir le litige. La résolution exige `CanResolveEscrowDispute`, accordée directement au compte qui tranche ou héritée par un rôle.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Séquestre anonyme {#anonymous-escrow}
-
-L'entiercement anonyme utilise le même cycle de vie du marché, mais le financement et la clôture des mouvements d'actifs sont protégés. Le registre public conserve toujours le vendeur, l'acheteur, le statut, des preuves de hachages cryptographiques, des horodatages et des enregistrements de mouvements liés par preuve. Les montants et les destinataires à l'intérieur des notes protégées sont représentés par des engagements, des annulateurs et des pièces jointes de preuve.
-
-|Transparent ISI|Anonyme ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-L'outil de portefeuille ou de générateur de preuve doit construire la pièce justificative et les entrées publiques. L'ouverture crée un engagement d'entiercement. La libération, l'annulation et la résolution de litiges anonymes doivent consommer exactement un engagement d'entiercement et créer les engagements de sortie de l'acheteur, du vendeur ou partagés requis par l'action.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Pour le modèle de transaction protégé sous-jacent, voir [Transactions anonymes](/fr/blockchain/anonymous-transactions.md).
+## Utilisation avec les SDK {#sdk-usage}
 
-## SDK Utilisation {#sdk-usage}
+Les SDK couvrent différentes parties du séquestre natif. Rust dispose du modèle de données typé complet.
 
-Le support de l'entiercement est exposé différemment à travers le SDKs. Rust possède le modèle de données typé canonique. Python expose actuellement des assistants de verrouillage d'actifs génériques. JavaScript et TypeScript utilisent les appels hôtes d'entiercement Kotodama. Kotlin/JVM et Swift fournissent des constructeurs de charge utile typés pour le marché et l'entiercement anonyme.
-
-| SDK |Utilisez cette surface|Portée|
+| SDK | Interface à utiliser | Portée |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` |Séquestre du marché, verrous génériques, séquestre anonyme, requêtes et événements.|
-| [Python](#python-asset-locks) | `Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, et les assistants du client `*_and_wait` |Verrous d'actifs génériques. Les helpers de marché et d'entiercement anonyme ne sont pas encore des méthodes de première classe Python.|
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `compileKotodamaProgram` de `@iroha/iroha-js/kotodama-compiler` |L'hôte de séquestre appelle à l'intérieur des contrats Kotodama.|
-| [Kotlin / JVM](#kotlin-and-jvm) |`InstructionTemplate` classes in `org.hyperledger.iroha.sdk.core.model.instructions`|Modèles d'instructions personnalisées pour place de marché et séquestre anonyme.|
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` et `IrohaSDK.build*Escrow*` assistants| Marché et charges utiles d'instructions de séquestre anonyme Norito JSON. |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Toutes les instructions, toutes les requêtes et tous les événements de séquestre et de verrou. |
+| [Python](#python-asset-locks) | Méthodes de `TransactionDraft` et utilitaires client `*_and_wait` | Verrous d’actifs génériques et séquestre conditionnel, ainsi que les requêtes d’enregistrements. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | Fonctions `build*Instruction` et `compileKotodamaProgram` de `@iroha/iroha-js/kotodama-compiler` | Séquestre conditionnel, annulation de verrous d’actifs et appels de séquestre dans les contrats Kotodama. |
+| [Kotlin / JVM](#kotlin-and-jvm) | Classes `InstructionTemplate` dans `org.hyperledger.iroha.sdk.core.model.instructions` | Séquestre de place de marché. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` et utilitaires `IrohaSDK.build*Escrow*` | Séquestre de place de marché et annulation de verrous d’actifs. |
 
-Les exemples ci-dessous se concentrent sur la construction des instructions. Le financement des comptes, la gestion des signatures et la soumission des transactions suivent le flux normal pour chaque SDK.
+Les exemples ci-dessous portent sur la construction des instructions. L’approvisionnement des comptes, la gestion des signatures et la soumission des transactions suivent le parcours normal de chaque SDK.
 
 ### Rust SDK {#rust-sdk}
 
-Utilisez le Rust SDK lorsque vous avez besoin d'une couverture native complète ou du support pour les requêtes/événements. Les exemples ci-dessus montrent la publication sur le marché, le tirage générique de verrouillage, la résolution de litiges et la construction d'entiercement anonyme avec `iroha::data_model::isi::escrow`.
+Utilisez le SDK Rust lorsque vous avez besoin de la couverture native complète ou de la prise en charge des requêtes et des événements. Les exemples ci-dessus montrent la libération sur une place de marché, le tirage sur un verrou générique, la libération conditionnelle et la résolution de litiges avec `iroha::data_model::isi::escrow`.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Verrouillages d'actifs {#python-asset-locks}
+`FindAssetEscrowById` exige la permission `CanReadAllLedgerData`. Un vendeur ou un acheteur qui ne la possède pas peut utiliser `FindAssetEscrowsBySeller` ou `FindAssetEscrowsByBuyer` pour ses propres enregistrements.
 
-Le Python SDK expose des aides de première classe pour les verrouillages d'actifs génériques. Utilisez-les pour les paiements liés à des étapes, les tirages par un responsable d'autorisation de libération, l'annulation par l'initiateur, et les remboursements à l'expiration.
+### Verrous d’actifs en Python {#python-asset-locks}
+
+Le SDK Python propose des utilitaires dédiés aux verrous d’actifs génériques. Utilisez-les pour les paiements par étape, les tirages par une autorité de libération, l’annulation par l’initiateur et les remboursements après expiration. La configuration du client sélectionne le réseau, et `fee_payment` détermine qui paie les frais.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Pour un verrouillage à deux parties, omettez `release_authority` ; le compte de destination peut ensuite soumettre `drawdown_asset_lock`.
+Pour un verrou entre deux parties, omettez `release_authority` ; le compte de destination peut alors soumettre `drawdown_asset_lock`. Si vous omettez `expected_remaining_amount` dans un tirage, le client lit d’abord l’enregistrement et utilise sa valeur actuelle. `cancel_asset_lock_and_wait` exige toujours cet argument.
 
-### JavaScript et TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Pour le séquestre conditionnel, utilisez `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` et `expire_conditional_escrow_and_wait`. Construisez les conditions avec `OracleCondition` et `DeadlineCondition` de `iroha_python.settlement`.
 
-Le JavaScript SDK n'expose actuellement pas de générateurs de transactions d'entiercement natifs directs. Pour les applications JavaScript ou TypeScript qui déploient des contrats Kotodama, compilez les appels de l'hôte d'entiercement avec le compilateur Kotodama.
+### Kotodama depuis JavaScript et TypeScript {#javascript-and-typescript-kotodama}
 
-Les appels natifs d'hôte d'entiercement nécessitent des indications d'accès explicites car le compilateur ne peut pas dériver des ensembles d'accès plus restreints pour l'entiercement opaque ISIs. Utilisez des indications génériques sur les points d'entrée exportés qui appellent les fonctions intégrées `escrow_*`.
+Le SDK JavaScript construit directement les instructions de séquestre conditionnel :
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` construit le remboursement après l’échéance, et `buildCancelAssetLockInstruction` annule un verrou d’actif générique.
+
+Pour le séquestre de place de marché, compilez un contrat Kotodama qui appelle `ledger::escrow` :
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Pour les litiges, utilisez `escrow_open_dispute(offer, evidence)` et `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. L'hôte d'entiercement anonyme accepte les appels Norito avec les octets de charge utile de la requête, par exemple `anonymous_escrow_open_offer(request)`.
+Les autres fonctions sont `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` et `resolve_dispute`. L’[exemple de séquestre natif](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) couvre tout le cycle de vie sur une place de marché.
 
 ### Kotlin et JVM {#kotlin-and-jvm}
 
-Les modèles Kotlin/JVM SDK modélisent l'entiercement natif en tant que modèles d'instructions personnalisées. Chaque modèle valide les champs requis et expose la carte d'arguments canonique utilisée par le générateur de transactions.
+Le SDK Kotlin/JVM modélise le séquestre natif sous forme de modèles d’instructions personnalisées. Chaque modèle valide les champs obligatoires et expose la table canonique des arguments utilisée par le constructeur de transactions.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Les modèles anonymes sont disponibles sous `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction` et `ResolveAnonymousEscrowDisputeInstruction`. Android Les appelants Java peuvent utiliser les constructeurs correspondants `NativeEscrowInstructions.*` de l'artifact Android.
+Les appelants Java sous Android peuvent utiliser les constructeurs `NativeEscrowInstructions.*` correspondants, fournis par l’artefact Android.
 
 ### Swift et iOS {#swift-and-ios}
 
-Le Swift SDK crée des instructions d'entiercement en tant que charges utiles Norito JSON. Utilisez `NativeEscrowInstructionBuilders` directement, ou appelez l'assistant équivalent `IrohaSDK.build*Escrow*` lorsque votre application possède déjà une instance `IrohaSDK`.
+Le SDK Swift construit les instructions de séquestre sous forme de charges utiles JSON Norito. Utilisez directement `NativeEscrowInstructionBuilders`, ou appelez l’utilitaire `IrohaSDK.build*Escrow*` équivalent lorsque votre application possède déjà une instance `IrohaSDK`.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Les constructeurs anonymes Swift prennent des listes de nullificateurs, des listes d'engagements de sortie, un dictionnaire de preuves, et des valeurs optionnelles `rootHint`. Le jeton de permission du résolveur de litiges est disponible en tant que `NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock` annule un verrou d’actif générique. Le jeton de permission pour résoudre les litiges est disponible sous `NativeEscrowPermissions.canResolveEscrowDispute`.
 
 ## Requêtes et événements {#queries-and-events}
 
-Utilisez des requêtes en fiducie pour les pages de statut, les tâches de rapprochement et les outils de support :
+Utilisez les requêtes de séquestre pour les pages de statut, les tâches de rapprochement et les outils d’assistance :
 
-|Requête|But|
-| --- | --- |
-| `FindAssetEscrowById` |Lisez un séquestre ou un verrou transparent par `EscrowId`.|
-| `FindAssetEscrows` |Lister les registres de séquestre et de verrouillage transparents.|
-| `FindAssetEscrowsBySeller` |Lister les dossiers ouverts par un vendeur ou un ouvreur de serrure.|
-| `FindAssetEscrowsByBuyer` |Liste des séquestres de marché acceptés par un acheteur ou des verrous visant une destination.|
-| `FindAssetEscrowsByStatus` |Lister les enregistrements par `AssetEscrowStatus`.|
-| `FindAnonymousAssetEscrowById` |Lisez une séquestre anonyme par `EscrowId`.|
-| `FindAnonymousAssetEscrows*` |Lister les séquestres anonymes par tous les enregistrements, vendeur, acheteur ou statut.|
+| Requête | Objet | Qui peut l’exécuter |
+| --- | --- | --- |
+| `FindAssetEscrowById` | Lire un séquestre ou un verrou par `EscrowId`. | Détenteur de `CanReadAllLedgerData` |
+| `FindAssetEscrows` | Lister les enregistrements de séquestre et de verrou. | Détenteur de `CanReadAllLedgerData` |
+| `FindAssetEscrowsByStatus` | Lister les enregistrements par `AssetEscrowStatus`. | Détenteur de `CanReadAllLedgerData` |
+| `FindAssetEscrowsBySeller` | Lister les enregistrements ouverts par un vendeur ou par le compte qui a créé un verrou. | Ce vendeur |
+| `FindAssetEscrowsByBuyer` | Lister les séquestres de place de marché acceptés par un acheteur, ou les verrous et séquestres conditionnels qui paient une destination. | Cet acheteur |
+| `FindAssetEscrowsByAssetDefinitionV1` | Lister tous les séquestres qui détiennent une définition d’actif donnée. | Propriétaire de la définition d’actif |
 
-`EscrowEventFilter` peut s'abonner à des événements d'entiercement natifs transparents et de verrouillage par ID d'entiercement, vendeur, acheteur, statut et masque d'ensemble d'événements. La famille d'événements inclut `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed` et `Resolved`. Les dossiers d'entiercement anonymes sont inspectés via les requêtes d'entiercement anonymes.
+Avant la première requête `FindAssetEscrowsByAssetDefinitionV1`, le propriétaire soumet une fois `InitializeAssetEscrowReadScopeV1` pour cette définition d’actif.
 
-## Notes opérationnelles {#operational-notes}
+`EscrowEventFilter` permet de s’abonner aux événements de séquestre et de verrou par ID de séquestre, vendeur, acheteur, statut et masque d’événements. La famille d’événements comprend `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` et `Resolved`. Un tirage sur un verrou émet `Released`.
 
-- Stockez les grosses factures, les journaux de discussion, les jugements ou les dossiers d'audit en dehors du registre d'entiercement et joignez leurs hachages cryptographiques comme preuve.
-- Utilisez la dérivation stable `EscrowId` dans les applications afin que les nouvelles tentatives ne puissent pas créer de séquestres en double pour la même offre.
-- Accorder `CanResolveEscrowDispute` uniquement aux comptes ou rôles qui gèrent le processus de litige.
-- Considérez la vérification des paiements hors chaîne comme une politique d'application. Iroha enregistre la garde et les transitions de cycle de vie ; il ne vérifie pas les paiements en monnaie fiduciaire ou les rails de paiement externes par lui-même.
+## Notes d’exploitation {#operational-notes}
+
+- Stockez les factures volumineuses, les historiques de discussion, les jugements ou les dossiers d’audit en dehors de l’enregistrement du séquestre et joignez leurs hashs comme justificatifs.
+- Utilisez une dérivation stable d’`EscrowId` dans les applications, afin que de nouvelles tentatives ne puissent pas créer de séquestres en double pour la même offre.
+- N’accordez `CanResolveEscrowDispute` qu’aux comptes ou aux rôles qui gèrent la procédure de litige.
+- Considérez la vérification des paiements hors chaîne comme une politique de l’application. Iroha enregistre la garde et les transitions du cycle de vie ; il ne vérifie pas par lui-même les circuits de paiement en monnaie fiduciaire ou externes.

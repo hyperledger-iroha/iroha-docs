@@ -1,36 +1,36 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: 29f2bdb390fc93b97f8ed9108634f70e21ba747c8606fb84093d37e9586516c1
+translation_source_hash: d881427c381f087e11c71aa4b28a30b9c7c3671903b5e7edacf4ade308d17f60
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# ფუნქციური აქტივები {#fungible-assets}
+# ურთიერთჩანაცვლებადი აქტივები {#fungible-assets}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-შეამოწმეთ აქტივების ცოცხალი Taira განსაზღვრები და შეავსეთ რეესტრი, გამოშვება, გადაცემა, განადგურება და ბალანსის შემოწმების ნაკადი გენერირებულ ლოკალურ ქსელში. რეცეპტი იყენებს კანონიკურ არასწორ Base58 აქტივების განსაზღვრის ID- ს, დომენის კვალიფიცირებული ალტერნატივებს, დომენების გარეშე I105 ანგარიშის ID- ს და აშკარად გადახდის საფასურს.
+შექმენით საკუთარი ტოკენი. დაათვალიერეთ Taira-ზე არსებული აქტივების განსაზღვრებები, შემდეგ გენერირებულ ლოკალურ ქსელში დაარეგისტრირეთ, გამოუშვით, გადარიცხეთ და გაანადგურეთ აქტივი და შეამოწმეთ ბალანსები. მაგალითი იყენებს აქტივის განსაზღვრებების კანონიკურ, უპრეფიქსო Base58 ID-ებს, დომენით დაზუსტებულ ფსევდონიმებს, ანგარიშების უდომენო I105 ID-ებს და საკომისიოს გადახდის ცხად მითითებას.
 
 ## წინაპირობები {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ან უფრო გვიან, Node.js 24, და მიმდინარე `iroha` CLI.
-- მხოლოდ წაკითხვის საშუალებით Taira.
-- წაკითხვის გასვლისთვის, წარმოქმნილი ადგილობრივი ქსელი [გაშვება Iroha](/ka/get-started/launch-iroha.md)-დან, `./localnet/client.toml` და Torii-თან ერთად `http://127.0.0.1:8080`.
+- `curl`, `jq`, Node.js 24 და ბინარული ფაილების `iroha`, `kagami` და `musubi` მიმდინარე ვერსიები.
+- Taira-ზე მხოლოდ წაკითხვის წვდომა.
+- ჩაწერის ეტაპებისთვის — გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md), ფაილით `./localnet/client.toml` და Torii-ით მისამართზე `http://127.0.0.1:8080`.
 
 ## ნაბიჯები {#steps}
 
-### 1. შეამოწმეთ Taira განსაზღვრები კრიპტოგრაფიული ხელმოწერის გარეშე. {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Taira-ს განსაზღვრებების დათვალიერება ხელმომწერის გარეშე {#_1-inspect-taira-definitions-without-a-signer}
 
-აქტივების განმარტებები შეიცავს არაგამჭვირვალე Base58 ID- ს, ჩვენების სახელწოდებას, აქტივების ემისიის პოლიტიკას, ციფრულ მასშტაბს, ვარიანტურ ალიასებს, მფლობელს და საერთო რაოდენობას. კონკრეტული ბალანსში შედის ასევე მისი მფლობელის ანგარიში და ვარიანტის მონაცემთა სივრცე.
+აქტივის განსაზღვრებას აქვს გაუმჭვირვალე Base58 ID, საჩვენებელი სახელი, გამოშვებადობის პოლიტიკა, ათობითი ნიშნების რაოდენობა, არასავალდებულო ფსევდონიმი, მფლობელი და სრული რაოდენობა. კონკრეტულ ბალანსს ასევე ახლავს მფლობელი ანგარიში და მონაცემთა სივრცის არასავალდებულო ფარგლები.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -54,58 +54,75 @@ for (const definition of items) {
 
 :::
 
-განახორციელეთ JavaScript ფორმა `node taira-assets.mjs`. საჯარო აქტივების ID-ები არის შიშველი Base58 ღირებულებები; წაკითხადი მნიშვნელობა, როგორიცაა `cookbook_credit#wonderland.universal` არის ალიასი რომელიც გადაწყვეტს ერთ-ერთ ამ ID-ს.
+JavaScript ვარიანტი გაუშვით ბრძანებით `node taira-assets.mjs`. აქტივების საჯარო ID-ები უპრეფიქსო Base58 მნიშვნელობებია; ადვილად წასაკითხი მნიშვნელობა, მაგალითად `cookbook_credit#docs.universal`, ფსევდონიმია, რომელიც ერთ-ერთ ასეთ ID-ს შეესაბამება.
 
-### 2. მოამზადეთ ადგილობრივი ავტორიზაციის სათაური და მიმართულება {#_2-prepare-the-local-authority-and-destination}
+### 2. ლოკალური უფლებამოსილი ანგარიშისა და მიმღების მომზადება {#_2-prepare-the-local-authority-and-destination}
 
-გამოიყვანეთ ადგილობრივი ავტორიზაციის პრინციპალი გენერირებულ კონფიგურაციაში არსებული საჯარო გასაღებიდან და აირჩიეთ სხვა რეგისტრირებული ანგარიში როგორც მიმღები. არ არის დაბეჭდილი კერძო გასაღები.
+აქტივის ყოველი განსაზღვრება ეკუთვნის დომენს, რომლის მფლობელიც მისი შემქმნელია. შეიძინეთ დომენი ლოკალური კლიენტის ანგარიშისთვის:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-### 3. დაარეგისტრირეთ ციფრული განსაზღვრება {#_3-register-a-numeric-definition}
+საჯარო გასაღებიდან გამოიყვანეთ კლიენტის ანგარიშის ID, შემდეგ შექმენით მეორე ანგარიში, რომელიც აქტივს მიიღებს. პირადი გასაღები არ იბეჭდება.
 
-ეს ადგილობრივი მხოლოდ ID არის მოქმედი პრეფიქსის გარეშე Base58 აქტივების განსაზღვრის მისამართი. ალიასი უზრუნველყოფს ადამიანის მიერ წაკითხული `domain.dataspace` პროექცია. მასშტაბური `2` საშუალებას ორ ცალკეულ ციფრებს; გამორიცხვა `--mint-once` ინარჩუნებს გათვალისწინებული `Infinitely` პოლიტიკა.
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
+```
+
+თუ ამ ქსელში სხვა მაგალითი უკვე შეასრულეთ, გამოტოვეთ ბრძანებები `musubi`, `kagami` და `account register` და მხოლოდ ცვლადები დააყენეთ.
+
+### 3. რიცხვითი განსაზღვრების რეგისტრაცია {#_3-register-a-numeric-definition}
+
+ფსევდონიმი, მაგალითად `cookbook_credit#docs.universal`, საშუალებას იძლევა Base58 ID-ის ნაცვლად ადვილად წასაკითხი სახელი გამოიყენოთ. დომენის მფლობელს შეუძლია საკუთარ თავს მიანიჭოს ამ დომენში აქტივების ფსევდონიმების მართვის უფლება:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload`-ს მხოლოდ [კანონიკური JSON](/ka/blockchain/metadata.md#json-input-for-the-cli)-ის სახით იღებს, ჰარების გარეშე.
+
+დაარეგისტრირეთ განსაზღვრება. მასშტაბი `2` ორ ათწილად ნიშანს უშვებს; თუ `--mint-once`-ს გამოტოვებთ, ნაგულისხმევი პოლიტიკა `Infinitely` დარჩება.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-არ გამოიყენოთ ეს ID Taira. საჯარო ბლოკჩეინის ქსელის რეგისტრაციისთვის საჭიროა ახალი კანონიკური ID, თქვენი აპლიკაციისთვის გამოყოფილი დომენი / ალტერნატივა, საფასურის დაფინანსება და შესრულების გარემოს აქტივების რეგისტრაციის ნებართვა
+ეს ID კერძო ქსელისთვის განკუთვნილი მაგალითია. Taira-ზე განსაზღვრებას სჭირდება საკუთარი ID და დომენი, რომელიც თქვენს ანგარიშს იქ იჯარით აქვს აღებული. Rust-ში `AssetDefinitionId::derive_from_components(domain, name)` სწორ ID-ს თქვენი დომენისა და აქტივის სახელიდან გამოიყვანს.
 
-### 4. გამოშვება, გადაცემა და განადგურება {#_4-mint-transfer-and-burn}
+### 4. გამოშვება, გადარიცხვა და განადგურება {#_4-mint-transfer-and-burn}
 
-ყველა დაწერის ბრძანება აირჩევს ავტორიზაციის სათაურის გადამხდელად. CLI ციტირებს ზუსტ ტრანზაქციას სანამ ხელმოწერა და ელოდება დეფოლუტურად.
+ჩაწერის ყველა ბრძანება საკომისიოს გადამხდელად უფლებამოსილ ანგარიშს აშკარად ირჩევს. CLI ხელმოწერამდე ზუსტად ამ ტრანზაქციის საკომისიოს აფასებს და ნაგულისხმევად შედეგს ელოდება.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -131,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-განადგურების შემდეგ, ელოდეთ წყაროს ბალანსს `64.50`, დანიშნულების ბალანსას `25.50` და საერთო რაოდენობას `90.00`.
+განადგურების შემდეგ წყაროს ბალანსი `64.50` უნდა იყოს, მიმღების ბალანსი — `25.50`, სრული რაოდენობა კი — `90.00`.
 
-::: warning ნებართვის საზღვარი
+::: warning უფლებების საზღვარი
 
-Taira-ზე, მიაწერეთ საფანჯროდან გამომდინარე `taira.tx-metadata.json` და გამოიყენეთ `--fee-payer authority` თითოეული წერისათვის. რეგისტრაციისა და გამოცემისათვის საჭიროა აქტიური ვალიდატორის ნებართვა; გადაცემა და განადგურება საჭიროებს ავტორიზაციის პრინციპს წყაროს ბალანსზე. ტესტნეტის მიერ დაფინანსებული ანგარიში არ არის ავტომატურად გამომცემელი.
+განსაზღვრების დასარეგისტრირებლად მისი დომენის მფლობელობაა საჭირო. განსაზღვრების მფლობელს შეუძლია აქტივის გამოშვება და `CanMintAssetWithDefinition`-ით სხვა ანგარიშისთვის გამოშვების ნების დართვა. გადარიცხვასა და განადგურებას უფლებამოსილება საწყის ბალანსზე სჭირდება.
 
 :::
 
 ## შემოწმება {#verify}
 
-წაიკითხეთ ორივე კონკრეტული ბალანსი და შემდეგ განსაზღვრა. ეს post-სახელმწიფო შეკითხვები წარმატების კრიტერიუმია; წარდგენის პროტოკოლის შედეგების რეგისტრაცია თავისთავად არ არის.
+წაიკითხეთ ორივე კონკრეტული ბალანსი, შემდეგ კი განსაზღვრება. წარმატების კრიტერიუმი სწორედ შედეგად მიღებული მდგომარეობის ეს მოთხოვნებია; გაგზავნის ქვითარი თავისთავად საკმარისი არ არის. ბოლო ბრძანება ყველა მფლობელის სიას აბრუნებს:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -154,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-აპლიკაციის განცხადებებმა უნდა შეადარონ ციფრული მნიშვნელობები, როგორც ფიქსირებული წერტილის დეციმალები და არა ორმაგი მცურავი წერტილის მნიშვნელობა და უნდა შემოწმონ განსაზღვრის ID-ი და ანგარიში.
+აპლიკაციის შემოწმებებმა რიცხვითი მნიშვნელობები ფიქსირებულმძიმიან ათწილადებად უნდა შეადაროს და არა ორობით მცურავმძიმიან მნიშვნელობებად, ანგარიშთან ერთად კი განსაზღვრების ID-იც უნდა შეამოწმოს.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- ID, რომელიც შეიცავს `#`, არის ალიასი ან ბეტონის ბალანსი ლიტერალური, და არა კანონიკური აქტივის განსაზღვრის ID. გამოიყენეთ ცარიელი Base58 ღირებულება `--definition`-ით, ან გადაიტანეთ დაბმული საიდუმო სახელი `--definition-alias`.
-- `Scale` შეცდომები ნიშნავს, რომ რაოდენობას აქვს უფრო მეტი ფრაქციონალური ციფრები, ვიდრე განსაზღვრა აძლევს საშუალებას.
-- `Mintability` უარყოფა ნიშნავს `Once`, `Not` ან `Limited(n)` პოლიტიკის გამოშვების ამოწურვას ან აკრძალვას. არ გადაწეროთ ისტორია; გამოიყენეთ პოლიტიკა, რომელიც დაბრუნებულია განსაზღვრის კითხვით.
-- ნაბიჯი 2 მიზანმიმართულად ირჩევს რეგისტრირებულ დანიშნულების ანგარიშს. თუ აქტივების მიღება არის `ExplicitOnly`, განსაზღვრეთ დანიშნულება ბალანსის ავტორიზებული ნიშნით მიმდინარეობა გადარიცხვის წინ. ანალოგიური სახელწოდების CLI მცველი არ რეგისტრირებს ანგარიშს ან ბალანსს; ის აბორტებს სხვა ინსტრუქციის დამატების ნაცვლად.
-- საფასურის უარყოფა ხდება ჩვეულებრივი ინსტრუქციის წარმატებამდე. აირჩიეთ გადამხდელი, გამოიყენეთ ქსელის საფასური აქტივების მეტადატალი და შეამოწმეთ მისი ბალანსი.
-- თუ ფიქსირებული ადგილობრივი განსაზღვრა უკვე არსებობს ადრეული გაშვების შემდეგ, დაიწყეთ ახლად წარმოქმნილი ადგილობრივი ქსელი ან გააგრძელეთ მისი არსებული მდგომარეობა. არასოდეს შეცვალოთ არასწორად ჩამოყალიბებული შემთხვევითი სტრიკი Base58 ID- ით.
+- ID, რომელიც `#`-ს შეიცავს, ფსევდონიმი ან კონკრეტული ბალანსის ჩანაწერია და არა აქტივის განსაზღვრების კანონიკური ID. გამოიყენეთ Base58 მნიშვნელობა დანამატების გარეშე `--definition`-ით ან გადაეცით მიბმული ფსევდონიმი `--definition-alias`-ით.
+- `Scale` შეცდომა ნიშნავს, რომ რაოდენობას უფრო მეტი ათწილადი ციფრი აქვს, ვიდრე განსაზღვრება უშვებს.
+- `Mintability` უარყოფა ნიშნავს, რომ `Once`, `Not` ან `Limited(n)` პოლიტიკამ გამოშვება ამოწურა ან აკრძალა. ისტორიას ნუ გადააკეთებთ; გამოიყენეთ პოლიტიკა, რომელსაც განსაზღვრების მოთხოვნა აბრუნებს.
+- ნაგულისხმევად, დაურეგისტრირებელ ანგარიშის ID-ზე გადარიცხვა ამ ანგარიშს ქმნის. ქსელს ამის გამორთვა შეუძლია, ამიტომ მე-2 ნაბიჯი მიმღებს ჯერ არეგისტრირებს.
+- `Can't register asset definition` ნიშნავს, რომ ხელმომწერი `--domain`-ში მითითებულ დომენს არ ფლობს. შეცდომა, რომელიც `CanManageAssetDefinitionAlias`-ს ახსენებს, ნიშნავს, რომ ფსევდონიმის უფლება მინიჭებული არ არის.
+- საკომისიოს გამო უარყოფა ინსტრუქციის შესრულებამდე ხდება. აირჩიეთ გადამხდელი და შეამოწმეთ მისი XOR ბალანსი.
+- თუ ფიქსირებული ლოკალური განსაზღვრება წინა გაშვებიდან უკვე არსებობს, ახალი გენერირებული ლოკალური ქსელი გაუშვით ან არსებულ მდგომარეობასთან გააგრძელეთ. Base58 ID-ის ნაცვლად არასოდეს ჩასვათ არასწორი ფორმატის შემთხვევითი სტრიქონი.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [აქტივების სიცოცხლის ციკლის ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust აქტივების კონსტრუქციის მაგალითები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
+- [აქტივის სასიცოცხლო ციკლის ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [Rust-ით აქტივების აგების მაგალითები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [აქტივები](/ka/blockchain/assets.md)
 - [ინსტრუქციები](/ka/blockchain/instructions.md)
-- [ნებართვის ტოკენები](/ka/reference/permissions.md)
+- [უფლებების ტოკენები](/ka/reference/permissions.md)
 - [JavaScript და TypeScript](/ka/guide/tutorials/javascript.md)

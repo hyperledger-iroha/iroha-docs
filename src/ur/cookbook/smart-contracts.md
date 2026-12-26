@@ -1,213 +1,199 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# ایک ذہین معاہدہ بنائیں اور اس پر عمل درآمد کریں {#build-and-deploy-a-smart-contract}
+# اسمارٹ کنٹریکٹ بنائیں اور ڈیپلائے کریں {#build-and-deploy-a-smart-contract}
 
 ## نتیجہ {#outcome}
 
-ایک Kotodama V1 معاہدے کی جانچ پڑتال اور مرتب کریں، مقامی طور پر اس کے عوامی داخلے پوائنٹ کو انجام دیں، تصدیق شدہ IVM آرٹیفیکٹ کو تعینات کریں، تعینات کردہ داخلہ پوائنٹ کی نقالی کریں، اور اسے واضح طور پر فیس کوٹ شدہ مجاز اکاؤنٹس کی طرف سے ادا کردہ فیس کے ساتھ جمع کروائیں.
+ایک چھوٹا Kotodama کنٹریکٹ لکھیں، اسے اپنے کمپیوٹر پر ٹیسٹ کریں، مقامی نیٹ ورک پر ڈیپلائے کریں، اور کال کریں۔ یہ کنٹریکٹ لیجر کی حالت میں سلام گنتا ہے۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- Iroha ذریعہ چیک آؤٹ `0010c5a70039eac101a4846499ba9ceaf43eb65c`، Rust، اور کارگو پر کمیٹی.
-- موجودہ `iroha` CLI اور ایک فنڈ Taira کلائنٹ سے [سے رابطہ کریں Taira](./connect-to-taira.md).
-- `IROHA_CONFIG` اور `IROHA_PRIVATE_KEY_FILE` میں مطلق راستے۔ کلیدی فائل کو مالک کے زیر انتظام ، ایک لنک کی باقاعدہ فائل ہونا ضروری ہے جس میں موڈ `0600` ہے۔ تعیناتی مددگار جان بوجھ کر کوئی ان لائن نجی کلید دلیل نہیں رکھتا ہے۔
-- Taira آپریٹر کی منظوری۔ معاہدے کے کوڈ کی رجسٹریشن کے لئے `CanRegisterSmartContractCode` کی ضرورت ہوتی ہے ، اور محفوظ تعیناتی کے لئے گورننس تفویض اور قانون سازی کی ضرورت ہوسکتی ہے۔ اگر Taira نے اس رسائی کی اجازت نہیں دی ہے تو ، ایک تخلیق شدہ مقامی نیٹ ورک پر تعینات کریں جس کی ابتدا اجازت دیتا ہے۔
+- کمٹ `a75648058b70af6a961af0570ed8142520aeca8b` پر Iroha کا سورس چیک آؤٹ، جس میں ایک ہی بلڈ کے `kagami`، `iroha3d` اور `iroha` آپ کے `PATH` پر ہوں۔ [Iroha انسٹال کریں](/ur/get-started/install-iroha.md) دیکھیں۔
+- `koto` کمپائلر، اسی صفحے سے۔
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+آپ کو رقم والا اکاؤنٹ درکار نہیں۔ ڈیپلائے کرتے وقت `kagami` ایک مقامی نیٹ ورک بناتا ہے جس میں رقم والا ڈیولپر اکاؤنٹ ہوتا ہے۔
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+کام ان ٹولز میں تقسیم ہے:
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| ٹول | کس لیے استعمال کریں |
+| --- | --- |
+| `koto` | ایک ایک Kotodama فائل کو جانچنا، ٹیسٹ کرنا، فارمیٹ کرنا اور کمپائل کرنا |
+| `kagami contract` | مقامی نیٹ ورک پر کنٹریکٹس ڈیپلائے اور کال کرنا |
+| `musubi` | کنٹریکٹ کا پیکج کے طور پر انتظام کرنا، اور اسے Taira یا کسی اور نیٹ ورک پر ڈیپلائے کرنا |
+| `iroha contract` | بائٹ کوڈ کو مقامی طور پر ڈی بگ کرنا اور کسی بھی نیٹ ورک پر کنٹریکٹس پڑھنا |
 
-## قدم {#steps}
+## مراحل {#steps}
 
-### ایک معروف Kotodama V1 معاہدے کی کاپی۔ {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. کنٹریکٹ لکھیں {#_1-write-the-contract}
 
-منسلک Iroha چیک آؤٹ کے اندر کام کریں اور مرتب کنندہ کا ٹوپل ریٹرن نمونہ کاپی کریں تاکہ ماخذ اور ٹولچین ایک ہی کمیٹ پر رہیں.
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-مکمل ذریعہ چھوٹا ہے اور موجودہ `seiyaku`/`kotoage` ترکیب کا استعمال کرتا ہے:
+اپنی Git ریپوزٹری میں ایک ڈائریکٹری بنائیں، اور یہ فائل `contracts/hello.ko` کے نام سے محفوظ کریں۔ یہ Iroha ریپوزٹری کی [`hello` مثال](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) ہے:
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama Iroha ورچوئل مشین اور اس کے موجودہ ABI کو نشانہ بناتا ہے۔ یہ ایک WASM یا EVM سورس زبان نہیں ہے۔
+| کلیدی لفظ | مطلب |
+| --- | --- |
+| `seiyaku` | کنٹریکٹ |
+| `state` | ایک قدر جسے لیجر کالز کے درمیان محفوظ رکھتا ہے |
+| `hajimari` | ابتدائی حالت مقرر کرنے والا فنکشن؛ یہ ایک بار چلتا ہے |
+| `kotoage fn` | عوامی فنکشن جسے ٹرانزیکشن کال کرتی ہے؛ یہ حالت بدل سکتا ہے |
+| `view fn` | عوامی فنکشن جو صرف حالت پڑھتا ہے؛ اسے ٹرانزیکشن درکار نہیں |
+| `authorize(anyone)` | فنکشن کو کون کال کر سکتا ہے؛ ہر عوامی فنکشن میں یہ بتانا لازم ہے |
 
-### 2۔ آرٹی فیکٹس کی جانچ پڑتال، تعمیر اور تصدیق {#_2-check-build-and-verify-the-artifact}
+Kotodama، Iroha ورچوئل مشین (IVM) کے بائٹ کوڈ میں کمپائل ہوتی ہے۔ یہ WASM یا EVM کی سورس زبان نہیں۔
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. اسے ٹیسٹ کریں {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+ٹیسٹس ایک الگ ماڈیول میں ہوتے ہیں جو کنٹریکٹ کو نامزد کرتا ہے۔ یہ فائل `tests/hello.test.ko` کے نام سے محفوظ کریں:
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-پہلا بلڈ آرٹیفیکٹ اور تصدیق شدہ معاون ریکارڈز شائع کرتا ہے۔ دوسرا صرف پڑھنے کے `--verify` موڈ میں چلتا ہے اور ناکام ہوجاتا ہے اگر کوئی موجودہ آؤٹ پٹ موجودہ ماخذ سے بالکل مماثل نہیں ہوتا ہے۔ `.to` فائل اور اس کی مینی فیسٹ کو ایک جائزہ لینے والے بلڈ آؤٹ پٹس کے طور پر علاج کریں۔
-
-### بائٹ کوڈ کو مقامی طور پر چلائیں {#_3-run-the-bytecode-locally}
-
-`compute` ایک عوامی `kotoage` انٹری پوائنٹ ہے۔ اسے `debug-call` کے ساتھ چلائیں ، جو کسی لین دین کی پیش کش یا ادائیگی کیے بغیر مقامی آزمائشی ڈیٹا کے خلاف کام کرتا ہے۔
+کنٹریکٹ جانچیں، پھر ٹیسٹ چلائیں۔ ٹیسٹ کمپائل شدہ کنٹریکٹ کو نیٹ ورک کے بغیر، مقامی IVM میں چلاتا ہے:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama انٹیجرز کو JSON سٹرنگ کے طور پر پیش کیا جاتا ہے، لہذا ڈکوڈ ٹوپل `["3", "5"]` ہے۔
+### 3. بائٹ کوڈ کمپائل کریں اور اس کا جائزہ لیں {#_3-compile-and-inspect-the-bytecode}
 
-### 4۔ مقامی معاون کے ذریعے تعینات کریں۔ {#_4-deploy-through-the-native-helper}
-
-مددگار بائٹ کوڈ کے ٹکڑے اپ لوڈ کرتا ہے ، دستخط شدہ مینی فیسٹ رجسٹر کرتا ہے ، اور ایک `CommitContractDeployment` آپریشن پیش کرتا ہے۔ یہ ہر ٹرانزیکشن کی فیس کوٹیشن دیتا ہے اور کسی ایسے کوٹیشن سے انکار کرتا ہے جو منتخب کردہ ادائیگی کنندہ یا گیس بانڈ کو تبدیل کرے۔
+`kagami contract deploy` آپ کے لیے کمپائل کر دیتا ہے۔ فائل خود اس وقت بلڈ کریں جب آپ عین آرٹیفیکٹ کا جائزہ لینا یا ڈی بگر میں کوئی ایک انٹری پوائنٹ چلانا چاہیں:
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-خالی `charge_limits` درخواست ایک کاپی شدہ اثاثہ شناخت نہیں ہے: مددگار دستخط کرنے سے پہلے عین مطابق لائیو کوٹیشن قبول کرتا ہے۔ واپسی چارج اثاثے کے ساتھ موازنہ کریں موجودہ فوسیٹ کا جواب۔ معاہدہ کالز صرف ٹائپ کردہ براہ راست کوٹیشن کے ذریعے فیس انتخاب قبول کرتی ہیں۔ `gas_asset_id` لین دین میٹا ڈیٹا پہلی ریلیز کے معاہدے کا حصہ نہیں ہے.
+`.to` فائل بائٹ کوڈ ہے۔ مینی فیسٹ میں انٹری پوائنٹس، ان کے آرگیومنٹس، اور انہیں کال کرنے کے مجاز درج ہوتے ہیں۔ بعد میں تصدیق کرنے کے لیے کہ دونوں فائلیں اب بھی سورس سے مطابقت رکھتی ہیں، کمانڈ `--verify` کے ساتھ دہرائیں؛ یہ کچھ نہیں لکھتی۔
 
-### 5۔ تعینات انٹری پوائنٹ کی نقالی کریں اور کال کریں۔ {#_5-simulate-and-call-the-deployed-entrypoint}
-
-تخروپن Torii پر عوامی داخلے پوائنٹ کو جمع کرانے کے بغیر چلاتا ہے۔ مندرجہ ذیل کال ایک لین دین ہے اور اس وجہ سے اتھارٹی فیس ادا کرنے والا صریح طور پر منتخب کرتا ہے۔ دونوں امجاز اکاؤنٹسات 1,500,000 گیس کی حد کو پابند کرتے ہیں۔
+### 4. اسے مقامی نیٹ ورک پر ڈیپلائے کریں {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
+
+`deploy` سورس کمپائل کرتا ہے، بائٹ کوڈ اپ لوڈ کرتا ہے، مینی فیسٹ رجسٹر کرتا ہے، اور کنٹریکٹ کا انسٹینس بناتا ہے۔ یہ ہر ٹرانزیکشن پر آپ کے کمپیوٹر پر دستخط کرتا ہے اور اس کے Applied ہونے تک انتظار کرتا ہے۔ کنٹریکٹ کو عرفی نام `Hello::universal` ملتا ہے: یہ `universal` ڈیٹا اسپیس میں اس کا نام ہے۔
+
+اگر ڈیپلائمنٹ درمیان میں رک جائے تو `kagami contract saved` اس کا جرنل دکھاتا ہے۔ انہی دستخط شدہ ٹرانزیکشنز کے ساتھ جاری رکھنے کے لیے `kagami contract deploy --resume <JOURNAL>` چلائیں۔
+
+### 5. اسے ابتدائی حالت دیں اور کال کریں {#_5-initialize-and-call-it}
+
+ڈیپلائمنٹ `hajimari` نہیں چلاتی۔ جب تک آپ اسے نہ چلائیں، کنٹریکٹ ہر دوسری کال رد کر دیتا ہے:
+
+```bash
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
+```
+
+ہر کال ایک ٹرانزیکشن ہے جس کی فیس ادا ہوتی ہے۔ `--max-fee` وہ زیادہ سے زیادہ رقم مقرر کرتا ہے جو آپ ادا کرنے پر راضی ہیں؛ ڈیفالٹ نیٹ ورک کے فیس اثاثے کی 1000 اکائیاں ہے۔ `--readback` کال کے Applied ہونے کے بعد ایک ویو فنکشن چلاتا ہے اور اس کا نتیجہ دکھاتا ہے۔
+
+آرگیومنٹس ایک JSON آبجیکٹ کی شکل میں دیں۔ `int` قدریں اعشاری اسٹرنگز کی شکل میں لکھیں، مثلاً `--args '{"step":"2"}'`۔
+
+### 6. Taira پر ڈیپلائے کریں {#_6-deploy-to-taira}
+
+`kagami` آپ کے اپنے نیٹ ورکس کا انتظام کرتا ہے۔ Taira کے لیے کنٹریکٹ کو Musubi پیکج میں رکھیں، جو اسے ایک والیٹ سے اور آپ کی ملکیت والے ڈومین میں کنٹریکٹ کے عرفی نام سے جوڑتا ہے:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+رقم والا کوئی بھی عام اکاؤنٹ ڈیپلائے کر سکتا ہے؛ آپریٹر کی اجازت درکار نہیں۔ ڈومین کا سالانہ کرایہ ہوتا ہے، اس لیے تخمینہ پڑھیں۔ کالز، ویو فنکشنز اور اپ گریڈز کے لیے [Musubi پیکجز](/ur/guide/tutorials/musubi.md) دیکھیں۔
 
 ## تصدیق کریں {#verify}
 
-عرفی کو حل کریں ، واپس آنے والے کوڈ ہیش کے ذریعہ آن لائن مینی فیسٹ حاصل کریں ، اور ایک ہی عوامی داخلہ پوائنٹ کو کینونیکل ایڈریس کے ذریعہ نقالی بنائیں:
+ٹرانزیکشن کے بغیر کاؤنٹر پڑھیں:
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract view Hello::universal --entrypoint count
 ```
 
-تعینات صرف اس وقت مکمل ہوتا ہے جب مستعار واپس آنے والے ایڈریس پر حل ہوجاتا ہے ، منیفیس ایک ہی کوڈ ہیش ، مقامی اور Torii تخروپن کی واپسی `["3", "5"]` کے تحت پڑھنے کے قابل ہو جاتا ہے ، اور جمع کردہ کال `Applied` تک پہنچ جاتی ہے۔
+ایک سلام کے بعد نتیجہ `"1"` ہوتا ہے۔ پھر یہی کنٹریکٹ `iroha` CLI کے ذریعے پڑھیں، جو کسی بھی نیٹ ورک اور کسی بھی کلائنٹ کنفیگریشن کے ساتھ کام کرتا ہے:
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
 
-- `CanRegisterSmartContractCode` ناکامیوں کے لئے Taira آپریٹر کی تفویض یا مقامی نیٹ ورک پر جینیس / بوٹسٹریپ تبدیلی کی ضرورت ہوتی ہے۔ ایک عام اکاؤنٹ اس حقیقت کے بعد خود کو یہ اجازت نہیں دے سکتا۔
-- گورننس یا محفوظ لین کی تردید کا مطلب یہ ہے کہ تعیناتی کو اس نیٹ ورک کے ذریعہ مطلوبہ عین مطابق منظوری دینے والے تفویض کی ضرورت ہے۔ منظوری دینے والوں کی فہرست کو مربوط کریں؛ اکاؤنٹ IDs ایجاد نہ کریں۔
-- ایک manifest یا ABI عدم مطابقت کا مطلب ہے کہ بائٹ کوڈ ، manifest اور node runtime ایک ہی artifact کی وضاحت نہیں کرتے ہیں۔ `--verify` کے ساتھ pinned commit پر تعمیر کریں.
-- `fee quote changed ... gas bound` کا مطلب ہے کہ مطلوبہ ٹائپ کردہ ارادے اور براہ راست کوٹ متفق نہیں ہیں۔ ایک دستخط شدہ لین دین میں ترمیم کرنے کے بجائے دوبارہ پیش رفت کریں.
-- تعیناتی مددگار ان لائن چابیاں ، اجازت دینے والے کلیدی فائل طریقوں ، symlinks کو مسترد کرتا ہے ، اور نیٹ ورک میں جمع کرنے سے پہلے منسلک فائلوں کو ضرب دیتا ہے۔
-- صرف نقطہ نظر کے اندراج کی غلطی کا مطلب ہے کہ `compute` غلط کمانڈ فیملی سے روٹ کیا گیا تھا۔ یہ نمونہ `kotoage` کا اعلان کرتا ہے۔ لہذا کال سمیلیشن یا جمع کرانے کا استعمال کریں۔
-- معاہدے کے کالز کو مثبت ٹائپ شدہ گیس کی حد کی ضرورت ہوتی ہے۔ پہلی ریلیز کال کا معاہدہ اعلی سطح کے گیس یا فیس اثاثہ میٹا ڈیٹا کو مسترد کرتا ہے۔
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+عرفی نام سے وہی ایڈریس حاصل ہونا چاہیے جو `build/deployment.json` میں ہے۔ نیٹ ورک کو `kagami localnet down` سے بند کریں؛ یہ لیجر کو برقرار رکھتا ہے۔
+
+## مسائل کا حل {#troubleshooting}
+
+- `koto` کمپائلر کی ہر خرابی کے ساتھ ایک کوڈ بتاتا ہے۔ `koto explain <CODE>` دکھاتا ہے کہ اس کا مطلب کیا ہے اور اسے کیسے ٹھیک کیا جائے۔
+- ابتدائی حالت مقرر ہونے سے پہلے کال رد ہونے کا مطلب ہے کہ `hajimari` ابھی نہیں چلا۔ ڈیپلائمنٹ کا آؤٹ پٹ عین کمانڈ دکھاتا ہے۔
+- اگر انٹری پوائنٹ کوئی اجازت ڈیکلیئر کرے، جیسے `authorize(Increment)`، تو اجازت نہ رکھنے والے کی کال رد ہو جاتی ہے۔ کنٹریکٹ کا مالک یہ اجازت `CanUseContractPermission` کے ذریعے دیتا ہے؛ [اسمارٹ کنٹریکٹس](/ur/blockchain/smart-contracts.md) دیکھیں۔
+- جو کنٹریکٹ اثاثے منتقل کرے یا لیجر کے دوسرے آبجیکٹس بدلے، وہ اپنے الگ اکاؤنٹ کے طور پر کام کرتا ہے۔ مطلوبہ اجازتیں اور بیلنس اسی اکاؤنٹ کو دیں، کال کرنے والے کو نہیں۔
+- `kagami` اور `iroha3d` ایک ہی بلڈ کے ہونے چاہییں۔ اگر دوبارہ بلڈ کرنے کے بعد `localnet up` محفوظ شدہ لیجر کو رد کر دے تو `kagami localnet reset local` چلائیں۔
+- نیٹ ورک کسی نیم اسپیس کو محفوظ قرار دے سکتا ہے۔ وہاں کنٹریکٹس گورننس کی منظور شدہ تجویز سے ڈیپلائے ہوتے ہیں، اور براہِ راست ڈیپلائمنٹ رد کر دی جاتی ہے۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [Kotodama V1 کمانڈ پر عملدرآمد پنڈل کمیٹ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [ٹپل ریٹرن ماخذ کا نمونہ پنڈ commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko) پر
-- [پنڈل کمیٹ پر مقامی تعیناتی معاون](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [کنٹریکٹ انٹیگریشن ٹیسٹ پر پنڈ commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
-- [ذہین معاہدے](/ur/blockchain/smart-contracts.md)
-- [CLI حوالہ](/ur/get-started/operate-iroha-via-cli.md)
+- [پن شدہ کمٹ پر کنٹریکٹ کی مثالیں](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [پن شدہ کمٹ پر Kotodama ٹول چین کی کمانڈ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [پن شدہ کمٹ پر Kagami رہنما](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [پن شدہ کمٹ پر کنٹریکٹ ڈیپلائمنٹ کی تصریح](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [پن شدہ کمٹ پر کنٹریکٹ کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
+- [اسمارٹ کنٹریکٹس](/ur/blockchain/smart-contracts.md)
+- [CLI کا حوالہ](/ur/get-started/operate-iroha-via-cli.md)

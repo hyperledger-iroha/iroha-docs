@@ -1,70 +1,70 @@
 ---
 translation_locale: my
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT သည် ပိုင်ရှင်တစ်ဦးတည်းရှိသော ထူးခြားသော blockchain ledger ပစ္စည်းဖြစ်သည်။ မှတ်တမ်းတစ်ခုသည် ၎င်း၏ ကိုယ်ပိုင်လက္ခဏာ၊ မီတာဒေတာ၊ ဘဝပတ်ဝန်းကျင်ဖြစ်ရပ်များနှင့် ပိုင်ဆိုင်မှုလွှဲပြောင်းမှု အဓိပ္ပာယ်ကောက်ယူမှုလိုအပ်သော်လည်း ကိန်းဂဏန်းညီမျှမှုမရှိတဲ့အခါ NFTs ကိုအသုံးပြုပါ။
+Iroha NFT သည် ပိုင်ရှင်တစ်ဦးသာရှိသည့် ထပ်တူမရှိသော လယ်ဂျာအော့ဘ်ဂျက်ဖြစ်သည်။ မှတ်တမ်းတစ်ခုအတွက် ကိုယ်ပိုင်အမှတ်အသား၊ မက်တာဒေတာ၊ သက်တမ်းအဆင့်ဆိုင်ရာ ဖြစ်ရပ်များနှင့် ပိုင်ဆိုင်ခွင့် လွှဲပြောင်းပုံ စည်းမျဉ်းများ လိုအပ်သော်လည်း ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် လက်ကျန် မလိုအပ်လျှင် NFT များကို သုံးပါ။
 
-NFT သည် ကိန်းဂဏန်း [အရင်းအမြစ်](/my/blockchain/assets.md) နှင့်မတူဘဲ တိကျမှု၊ အရင်းအမြစ်ထုတ်လွှင့်ရေးမူဝါဒ (သို့) အကောင့်တစ်စောင်အရေအတွက်မရှိပါ။ NFT သည် မှတ်ပုံတင်ပစ္စည်းတစ်ခုအဖြစ်တည်ရှိပြီး ပိုင်ဆိုင်မှုကို တိုက်ရိုက်မှတ်တမ်းတင်ထားသည်။
+ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် [ပိုင်ဆိုင်မှု](/my/blockchain/assets.md) နှင့် မတူဘဲ NFT တွင် ကိန်းဂဏန်းတိကျမှု၊ အသစ်ထုတ်ဝေနိုင်မှု သို့မဟုတ် အကောင့်အလိုက် ပမာဏများ မရှိပါ။ NFT သည် မှတ်ပုံတင်ထားသည့် အော့ဘ်ဂျက်တစ်ခုတည်းအဖြစ် တည်ရှိပြီး ပိုင်ဆိုင်ခွင့်ကို ထိုအော့ဘ်ဂျက်ပေါ်တွင် တိုက်ရိုက် မှတ်တမ်းတင်ထားသည်။
 
 ## ဖွဲ့စည်းပုံ {#structure}
 
-မှတ်ပုံတင်ထားသော `Nft` တွင်:
+မှတ်ပုံတင်ထားသည့် `Nft` တစ်ခုတွင် အောက်ပါတို့ ပါဝင်သည်:
 
-- `id`: a `NftId`
-- `content`: NFT ကို ဖော်ပြတဲ့ metadata များ
-- `owned_by`: NFT ကို ပိုင်ဆိုင်ထားသော စာရင်း
+- `id`: `NftId` တစ်ခု
+- `content`: NFT အကြောင်း ဖော်ပြသည့် မက်တာဒေတာ
+- `owned_by`: NFT ကို ပိုင်ဆိုင်သည့် အကောင့်
 
-`content` ကွင်းသည် `Metadata` မြေပုံတစ်ခုဖြစ်သည်။ အသေးစိတ်ထားပါ: သရုပ်ဖော်ရေးကွင်းများ၊ တည်ငြိမ်သော ရည်ညွှန်းချက်များ၊ cryptographic hashes များ၊ URIs သို့မဟုတ် SoraFS လမ်းကြောင်းများကို သိုလှောင်ပါ။ ကြီးမားသောစာရွက်စာတမ်းများ၊ မီဒီယာများ၊ သို့မဟုတ် high-churn application state off-chain ကို သိမ်းဆည်းပြီး စစ်ဆေးနိုင်သည့် ရည်ညွှန်းချက်ကိုသာ NFT တွင် သိမ်းဆည်းပါ။
+`content` အကွက်သည် `Metadata` အတွဲစာရင်းဖြစ်သည်။ အရွယ်အစား သေးငယ်စေရန် ဖော်ပြချက်အကွက်များ၊ မပြောင်းလဲသည့် ရည်ညွှန်းချက်များ၊ ဟက်ရှ်များ၊ URI သို့မဟုတ် SoraFS လမ်းကြောင်းများကိုသာ ထိုနေရာတွင် သိမ်းပါ။ စာရွက်စာတမ်းကြီးများ၊ မီဒီယာဖိုင်များ သို့မဟုတ် မကြာခဏ ပြောင်းလဲသည့် အက်ပ်အခြေအနေကို ချိန်းပြင်ပတွင် သိမ်းပြီး NFT ပေါ်တွင် စစ်ဆေးအတည်ပြုနိုင်သည့် ရည်ညွှန်းချက်ကိုသာ ထားပါ။
 
-## Taira တွင် ဤအလုပ်ခွင်ကို run လုပ်ပါ။ {#try-it-on-taira}
+## Taira တွင် စမ်းကြည့်ခြင်း {#try-it-on-taira}
 
-အများပြည်သူ Taira testnet မှာ လက်ရှိမှာ NFT မှတ်တမ်းတွေ ရှိမရှိကို စစ်ဆေးပါ။
+အများသုံး Taira စမ်းသပ်ကွန်ရက်တွင် လောလောဆယ် NFT မှတ်တမ်းများ ရှိမရှိ စစ်ဆေးပါ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-NFT လမ်းကြောင်းများအတွက် live OpenAPI စာရွက်စာတမ်းကို စစ်ဆေးပါ node ကဖွင့်ထားသည်
+နုဒ်က ဖွင့်ပေးထားသည့် NFT လမ်းကြောင်းများကို လက်ရှိလည်ပတ်နေသည့် စနစ်၏ OpenAPI စာတမ်းတွင် စစ်ဆေးပါ:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-အလွတ် `items` array သည် အများသုံး testnet တွင် သက်ဝင်သော တုံ့ပြန်မှုတစ်ခုဖြစ်သည်။ ဆိုလိုသည်မှာ လက်ရှိစာမျက်နှာတွင် NFTs မရှိခြင်းမဟုတ်ဘဲ NFT ညွှန်ကြားချက်များ မရရှိခြင်းပါ။
+အများသုံး စမ်းသပ်ကွန်ရက်တွင် `items` အာရေး ဗလာဖြစ်ခြင်းသည် မှန်ကန်သည့် တုံ့ပြန်ချက်တစ်ခုဖြစ်သည်။ လက်ရှိစာမျက်နှာတွင် NFT များ မရှိဟုသာ ဆိုလိုသည်။ NFT ညွှန်ကြားချက်များကို သုံး၍မရဟု မဆိုလိုပါ။
 
 ## NFT အထောက်အထားများ {#nft-ids}
 
-`NftId` သည် ဤစာသားပုံစံကို အသုံးပြုသည်-
+`NftId` ကို အောက်ပါစာသားပုံစံဖြင့် ရေးသည်:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-ဥပမာ၊ `badge$docs.universal` သည် `badge` NFT ကို `docs.universal` ဒိုမင်ထဲတွင် ဖော်ထုတ်သည်။ အချက်အလက်နေရာကို ချန်ထားပါက လက်ရှိစစ်ဆေးသူသည် `universal` အချက်အလက်နေရာအား အသုံးပြု၍ `badge$docs` ကို `badge$docs.universal` သို့ ဖြေရှင်းပေးပါသည်။
+ဥပမာ `badge$docs.universal` သည် `docs.universal` ဒိုမိန်းရှိ `badge` NFT ကို ညွှန်းသည်။ ဒေတာနေရာကို ချန်ထားလျှင် စာသားခွဲခြမ်းဖတ်သည့် ပရိုဂရမ်က `universal` ဒေတာနေရာကို သုံးသဖြင့် `badge$docs` ကို `badge$docs.universal` ဟု သတ်မှတ်သည်။
 
-NFT ID များအတွက် တည်ငြိမ်သောနာမည်များကို အသုံးပြုပါ။ ID သည် ညွှန်ကြားချက်များ၊ မေးမြန်းမှုများ၊ ခွင့်ပြုချက်များ၊ ဖြစ်ရပ်စစ် filter များနှင့် application references များတွင်အသုံးပြုသည့် အရာဝတ္ထုသမိုင်းဖြစ်သည်။
+NFT ID များအတွက် မပြောင်းလဲသည့် အမည်များကို သုံးပါ။ ညွှန်ကြားချက်များ၊ ဒေတာဖတ်ရန် တောင်းဆိုချက်များ၊ ခွင့်ပြုချက်များ၊ ဖြစ်ရပ်စစ်ထုတ်ကိန်းများနှင့် အက်ပ်မှ ရည်ညွှန်းချက်များတွင် အော့ဘ်ဂျက်ကို ခွဲခြားသတ်မှတ်ရန် ထို ID ကို သုံးသည်။
 
-## သက်တမ်း စက်ဝန်း {#lifecycle}
+## စတင်ချိန်မှ အဆုံးသတ်ချိန်အထိ အဆင့်များ {#lifecycle}
 
-NFT သက်တမ်း စက်ဝန်း လုပ်ငန်းများ အသုံးပြုခြင်း Iroha သင်ကြားမှုလုပ်ငန်းများ:
+NFT သက်တမ်းအဆင့်အလိုက် လုပ်ဆောင်ချက်များအတွက် Iroha အထူးညွှန်ကြားချက်များကို သုံးသည်:
 
-- [`Register`](/my/blockchain/instructions.md#un-register) ဖန်တီးပေးတယ် NFT အစောပိုင်း `content`.
-- [`Unregister`](/my/blockchain/instructions.md#un-register) ဖယ်ရှားပေးသည် NFT.
-- [`Transfer`](/my/blockchain/instructions.md#transfer) ပြောင်းလဲမှု `owned_by`.
-- [`SetKeyValue` နှင့် `RemoveKeyValue`](/my/blockchain/instructions.md#setkeyvalue-removekeyvalue) update ကို NFT မီတာဒေတာ။
+- [`Register`](/my/blockchain/instructions.md#un-register) က ကနဦး `content` ဖြင့် NFT ကို ဖန်တီးသည်။ လက်မှတ်ထိုးသည့် အကောင့်က ပိုင်ရှင်ဖြစ်လာသည်။
+- [`Unregister`](/my/blockchain/instructions.md#un-register) က NFT ကို ဖယ်ရှားသည်။
+- [`Transfer`](/my/blockchain/instructions.md#transfer) က `owned_by` ကို ပြောင်းလဲသည်။
+- [`SetKeyValue` နှင့် `RemoveKeyValue`](/my/blockchain/instructions.md#setkeyvalue-removekeyvalue) တို့က NFT မက်တာဒေတာကို ပြင်ဆင်သည်။
 
-## ဒေသတွင်းမှာ စမ်းကြည့်ပါ။ {#try-it-locally}
+## မိမိစက်တွင် စမ်းကြည့်ခြင်း {#try-it-locally}
 
-[CLI လမ်းညွှန်](/my/get-started/operate-iroha-via-cli.md) ကနေ client ဖွဲ့စည်းမှုကို ဖန်တီးထားပြီး ဒေသတွင်းကွန်ရက်ကို စတင်ခဲ့တယ်လို့ ဒီဥပမာတွေက ယူဆတယ်။
+ဤနမူနာများတွင် စက်တွင်းကွန်ရက်ကို စတင်လည်ပတ်ထားပြီး [CLI လမ်းညွှန်](/my/get-started/operate-iroha-via-cli.md) အတိုင်း ထုတ်ပေးထားသည့် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ရှိပြီးဖြစ်သည်ဟု ယူဆထားသည်။ ထရန်ဇက်ရှင် တင်သွင်းသည့် ကွန်မန်းများတွင် ဝန်ဆောင်ခ ပေးမည့်သူကို `--fee-payer authority` ဖြင့် သတ်မှတ်သည်။
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Generated localnet ကို Setup လုပ်ပြီးသားပါ။ `wonderland.universal` ၎င်း၏ SNS ခြားနားတဲ့ ဒိုမင်တစ်ခု သုံးချင်ရင် ပထမဦးဆုံးအနေနဲ့ ကြေညာချက်နဲ့ ဖန်တီးပါ။ `app alias setup plan` နှင့် `app alias setup apply` Workflow ကို [ဒိုမင်များ](/my/blockchain/domains.md#registration).
+ထုတ်ပေးထားသည့် စက်တွင်းကွန်ရက်တွင် `wonderland.universal` နှင့် ၎င်း၏ SNS ငှားရမ်းခွင့်ကို ပြင်ဆင်ပေးထားပြီးဖြစ်သည်။ အခြားဒိုမိန်းတစ်ခု သုံးရန် [ဒိုမိန်းများ](/my/blockchain/domains.md#registration) တွင် ဖော်ပြထားသည့် လိုချင်သောအခြေအနေကို ကြိုတင်သတ်မှတ်သည့် `app alias setup plan` နှင့် `app alias setup apply` လုပ်ငန်းစဉ်ဖြင့် ထိုဒိုမိန်းကို ဦးစွာ ဖန်တီးပါ။
 
-NFT ကို မှတ်ပုံတင်ပါ။ မှတ်ပုံတင်သည် စံဝင်မှတ်သွင်းချက်မှ အစောပိုင်းစာရင်း JSON ကိုဖတ်သည်။
+NFT တစ်ခုကို မှတ်ပုံတင်ပါ။ မှတ်ပုံတင်ရာတွင် ကနဦးအကြောင်းအရာပါ JSON ကို စံအဝင်မှ ဖတ်သည်:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-NFT ကို တိုက်ရိုက်စစ်ဆေးပြီး ပြီးရင် စာရင်းအပြည့်ပါတဲ့ NFTs အားလုံးကိုစာရင်းသွင်းပါ။
+NFT ကို တိုက်ရိုက်စစ်ဆေးပြီးနောက် NFT အားလုံးကို စာရင်းပြပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-metadata key ကိုထည့်ပြီး NFT ကိုပြန်ဖတ်ပါ။
+မက်တာဒေတာကီးတစ်ခု ထည့်ပြီး NFT ကို ထပ်ဖတ်ပါ။
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-metadata key ကို ဖယ်ရှားပါ။
+မက်တာဒေတာကီးကို ဖယ်ရှားပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-NFT ကို ရွေးချယ်ပြီး လွှဲပြောင်းပါ။ လက်ရှိပိုင်ရှင်ကို `owned_by` မှဖတ်ဖို့ `ledger nft get` ကိုသုံးပြီး ရည်ရွယ်ချက် အကောင့် ID ကိုရှာဖို့ `ledger account list all` ကိုသုံးပါ။
+လိုအပ်လျှင် NFT ကို လွှဲပြောင်းပါ။ လက်ရှိပိုင်ရှင်ကို `owned_by` မှ ဖတ်ရန် `ledger nft get` ကို သုံးပြီး လက်ခံမည့် အကောင့် ID ကို ရှာရန် `account list` ကို သုံးပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-NFT နမူနာကို walkthrough လုပ်ပြီးနောက် ဖယ်ရှားပါ။ သင်က လွှဲပြောင်းခဲ့ရင် ပြန်လွှဲပြောင်းပေးပါ (သို့) လက်ရှိပိုင်ရှင်ရဲ့ အကောင့် ညွှန်ကြားချက်နဲ့ မှတ်ပုံတင်ခြင်းမပြုရန် အမိန့်ကိုပို့ပါ။
+အဆင့်လိုက် လုပ်ဆောင်ပြီးလျှင် နမူနာ NFT ကို ဖယ်ရှားပါ။ အခြားအကောင့်သို့ လွှဲပြောင်းပြီးနောက်တွင်ပင် ထို NFT ၏ ဒိုမိန်းပိုင်ရှင်က ၎င်းကို ဖယ်ရှားနိုင်သည်။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## မေးခွန်းများနှင့် ဖြစ်ရပ်များ {#queries-and-events}
+## ဒေတာဖတ်ရန် တောင်းဆိုချက်များနှင့် ဖြစ်ရပ်များ {#queries-and-events}
 
-အသုံးပြုခြင်း [`FindNfts`](/my/reference/queries.md#assets-nfts-and-rwas) စာရင်းသွင်းရန် NFTs နှင့် [`FindNftsByAccountId`](/my/reference/queries.md#assets-nfts-and-rwas) စာရင်းသွင်းရန် NFTs အကောင့်တစ်ခုရဲ့ ပိုင်ရှင်ပါ။
+NFT ကို စာရင်းပြရန် [`FindNfts`](/my/reference/queries.md#assets-nfts-and-rwas)၊ တစ်ခုတည်း ဖတ်ရန် [`FindNftById`](/my/reference/queries.md#assets-nfts-and-rwas) နှင့် အကောင့်တစ်ခု ပိုင်ဆိုင်သည့် NFT ကို စာရင်းပြရန် [`FindNftsByAccountId`](/my/reference/queries.md#assets-nfts-and-rwas) ကို သုံးပါ။
 
-NFT မှတ်ပုံတင်ခြင်း၊ ဖျက်သိမ်းခြင်း၊ လွှဲပြောင်းခြင်းနှင့် metadata update များ ထုတ်လွှင့်ခြင်း NFT ဒေတာဖြစ်ရပ်များ။ `Nft` ဒေတာဖြစ်ရပ် filter ကို blockchain ledger ပြောင်းလဲခြင်းများအတွက် subscribe လုပ်နေစဉ် သို့မဟုတ် build trigger များကို တုံ့ပြန်မှု NFT ဘဝ စက်ဝန်း ဖြစ်ရပ်များ။
+NFT မှတ်ပုံတင်ခြင်း၊ ဖျက်ခြင်း၊ လွှဲပြောင်းခြင်းနှင့် မက်တာဒေတာ ပြင်ဆင်ခြင်းတို့က NFT ဒေတာဖြစ်ရပ်များ ထုတ်ပေးသည်။ လယ်ဂျာအပြောင်းအလဲများကို လက်ခံရယူရန် စာရင်းသွင်းသည့်အခါ သို့မဟုတ် NFT သက်တမ်းအဆင့်ဆိုင်ရာ ဖြစ်ရပ်များကို တုံ့ပြန်မည့် ထရစ်ဂါများ တည်ဆောက်သည့်အခါ `Nft` ဒေတာဖြစ်ရပ် စစ်ထုတ်ကိန်းကို သုံးပါ။
 
 ## ခွင့်ပြုချက်များ {#permissions}
 
-Default permission surface မှာ NFT သီးသန့် tokens တွေ ပါဝင်ပါတယ်။
+ဒိုမိန်းပိုင်ရှင်က ထိုဒိုမိန်းထဲရှိ NFT ကို ထိန်းချုပ်သည်။ NFT ပိုင်ရှင်က ၎င်းကို လွှဲပြောင်းနိုင်သော်လည်း တိုကင်မရှိလျှင် ၎င်း၏ အကြောင်းအရာကို ပြောင်းခြင်း သို့မဟုတ် ၎င်းကို ဖယ်ရှားခြင်း မပြုနိုင်ပါ။
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| လုပ်ဆောင်ချက် | မူလသတ်မှတ်ချက်အရ လုပ်နိုင်သူ | အခြားအကောင့်အတွက် တိုကင် |
+| --- | --- | --- |
+| NFT တစ်ခု မှတ်ပုံတင်ခြင်း | ဒိုမိန်းပိုင်ရှင် | `CanRegisterNft` |
+| NFT တစ်ခုကို မှတ်ပုံတင်မှ ပယ်ဖျက်ခြင်း | ဒိုမိန်းပိုင်ရှင် | `CanUnregisterNft` |
+| NFT တစ်ခု လွှဲပြောင်းခြင်း | NFT ပိုင်ရှင် သို့မဟုတ် ဒိုမိန်းပိုင်ရှင် | `CanTransferNft` |
+| NFT အကြောင်းအရာ ပြောင်းခြင်း | ဒိုမိန်းပိုင်ရှင် | `CanModifyNftMetadata` |
 
-ခွင့်ပြုချက် စစ်ဆေးမှုများကို တက်ကြွသော ဆော့ဝဲ အကောင်အထည်ဖော်ရေး ပတ်ဝန်းကျင် အတည်ပြုသူက အကောင်အ ထမ်းဆောင်ပေးသည်၊ ထို့ကြောင့် ကွန်ရက်တစ်ခုသည် အကောင်အက်ရှင်ကို အဆင့်မြှင့်တင်ခြင်းဖြင့် ခွင့်ပြုချက်ကို ပြုပြင်နိုင်သည်။ လက်ရှိ အလိုလျောက် token စာရင်းအတွက် [ခွင့်ပြုချက် လက်မှတ်များ](/my/reference/permissions.md) ကို ကြည့်ပါ။
+ကွန်ရက်၏ [ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်](/my/blockchain/permissions.md#runtime-validators) က ဤစည်းမျဉ်းများကို လိုက်နာစေသဖြင့် ကွန်ရက်က ၎င်းကို အဆင့်မြှင့်၍ လုပ်ဆောင်ခွင့်ကို စိတ်ကြိုက်သတ်မှတ်နိုင်သည်။ မူလသတ်မှတ်ထားသော တိုကင်စာရင်းအတွက် [ခွင့်ပြုချက်တိုကင်များ](/my/reference/permissions.md) ကို ကြည့်ပါ။
 
-## NFTs ကို ရွေးချယ်ခြင်း {#choosing-nfts}
+## NFT ရောင်းချခြင်း {#selling-nfts}
 
-မှတ်တမ်းများအတွက် NFT ကို အသုံးပြုပါ။ ထူးခြားမှုနှင့် ပိုင်ဆိုင်မှု အရေးပါသည်
+ရိုးရိုးလွှဲပြောင်းမှုတွင် ငွေကောက်ခံခြင်း မရှိပါ။ ဒေတာမော်ဒယ်တွင် ပုံသေဈေးဖြင့် ရောင်းချသည့် နည်းလမ်းလည်း ပါသည်။ ရောင်းသူက NFT တစ်ခုကို ဈေးသတ်မှတ်၍ ကမ်းလှမ်းပြီး ဝယ်သူက တစ်ဆင့်တည်းတွင် ငွေပေးချေကာ ၎င်းကို ရယူသည်။ မူလသတ်မှတ်ထားသော ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က ဤညွှန်ကြားချက်များကို ငြင်းပယ်သည်။ [NFT ရောင်းချရန် ကမ်းလှမ်းချက်များ](/my/blockchain/financial-instruments.md#nft-offers) ကို ကြည့်ပါ။
 
-- အထောက်အထားများ၊ အမှတ်တံဆိပ်များ၊ လိုင်စင်များနှင့် အတည်ပြုချက်များ
-- ကိုယ်စားလှယ်လောင်း သို့မဟုတ် ဝင်ရောက်ခွင့် မှတ်တမ်းများ
-- ကိုယ်ပိုင်လက္ခဏာနဲ့ ချည်နှောင်ထားတဲ့ (သို့) အကောင့်ပိုင် လျှောက်ထားချက် မှတ်တမ်းများ
-- ချိတ်ဆက်မှုအပြင် မီဒီယာများ၊ စာရွက်စာတမ်းများ သို့မဟုတ် နည်းပညာထုတ်ပြန်ချက်များကို ရည်ညွှန်းခြင်း
+## NFT ကို ရွေးသုံးသင့်သည့် အခြေအနေများ {#choosing-nfts}
 
-fungible balance များအတွက် numeric asset ကိုသုံးပြီး data တွေဟာ ရှိနေတဲ့ blockchain ledger object တစ်ခုရဲ့ compact attribute တစ်ခုသာဖြစ်တဲ့အခါ plain [metadata များ](/my/blockchain/metadata.md) ကို အသုံးပြုပါ။
+ထပ်တူမရှိခြင်းနှင့် ပိုင်ဆိုင်ခွင့်တို့ အရေးပါသည့် အောက်ပါမှတ်တမ်းများအတွက် NFT ကို သုံးပါ:
 
-နောက်တစ်ချက်ကြည့်ပါ-
+- အသိအမှတ်ပြုလက်မှတ်များ၊ တံဆိပ်များ၊ လိုင်စင်များနှင့် မှန်ကန်ကြောင်း ထောက်ခံချက်များ
+- အဖွဲ့ဝင်ဖြစ်မှု သို့မဟုတ် ဝင်ရောက်ခွင့်မှတ်တမ်းများ
+- မည်သူမည်ဝါဖြစ်ကြောင်း အထောက်အထားနှင့် ချိတ်ထားသည့် သို့မဟုတ် အကောင့်တစ်ခုက ပိုင်ဆိုင်သည့် အက်ပ်မှတ်တမ်းများ
+- ချိန်းပြင်ပရှိ မီဒီယာဖိုင်များ၊ စာရွက်စာတမ်းများ သို့မဟုတ် အကြောင်းအရာဖော်ပြချက်ဖိုင်များအတွက် ရည်ညွှန်းချက်များ
 
-- [ပိုက်ဆံများ](/my/blockchain/assets.md)
-- [မီတာဒေတာ](/my/blockchain/metadata.md)
-- [ညွှန်ကြားချက်](/my/blockchain/instructions.md)
-- [မေးခွန်းများ](/my/blockchain/queries.md)
+အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော လက်ကျန်များအတွက် ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှုကို သုံးပါ။ ဒေတာသည် ရှိပြီးသား လယ်ဂျာအော့ဘ်ဂျက်၏ ဂုဏ်သတ္တိတစ်ခုကို ဖော်ပြသည့် အချက်အလက်အကျဉ်းသာဖြစ်လျှင် ရိုးရိုး [မက်တာဒေတာ](/my/blockchain/metadata.md) ကို သုံးပါ။
+
+ဆက်လက်ကြည့်ရှုရန်:
+
+- [ပိုင်ဆိုင်မှုများ](/my/blockchain/assets.md)
+- [မက်တာဒေတာ](/my/blockchain/metadata.md)
+- [ညွှန်ကြားချက်များ](/my/blockchain/instructions.md)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်များ](/my/blockchain/queries.md)

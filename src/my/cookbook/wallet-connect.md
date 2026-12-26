@@ -1,217 +1,199 @@
 ---
 translation_locale: my
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# Wallet Connect: အရင်းအမြစ်လွှဲပြောင်းမှုကို ခွင့်ပြုပါ {#wallet-connect-approve-an-asset-transfer}
+# Wallet Connect: ပိုင်ဆိုင်မှု လွှဲပြောင်းမှုကို အတည်ပြုခြင်း {#wallet-connect-approve-an-asset-transfer}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Iroha Connect session ကို browser တစ်ခုမှာ ဖန်တီးပြီး I105 wallet ID တစ်ခုအတွက် cryptographic ခွင့်ပြုချက် ရယူပါ၊ အဲဒီ wallet ကို Torii ရဲ့ asset transfer-generated starter structure ကို လက်မှတ်ထိုးဖို့ တောင်းဆို၊ သီးခြားလက်မှတ်တင်ပြီး Applied finality ကို စောင့်ပါ။
+Iroha Connect ဖြင့် အက်ပ်က ဝေါလက်၏ကီးကို မည်သည့်အခါမျှ ကိုင်ဆောင်ရန် မလိုဘဲ ဝေါလက်ထံ လက်မှတ်တောင်းနိုင်သည်။ Node.js မှ Connect ဆက်သွယ်မှုတစ်ခု ဖွင့်ပြီး ဝေါလက်ကို တွဲချိတ်ပါ။ XOR လွှဲပြောင်းမှုတစ်ခုအတွက် လက်မှတ်ထိုးပေးရန် တောင်းဆိုပြီး လက်မှတ်ထိုးထားသော ထရန်ဇက်ရှင်ကို တင်သွင်းကာ Applied အပြီးသတ်အတည်ပြုမှုကို စောင့်ပါ။ ထို့နောက် ထိုလုပ်ငန်းစဉ်ကိုပင် ဘရောက်ဇာရှိ စာမျက်နှာနှင့် ၎င်း၏ဆာဗာအကြား ခွဲဝေလုပ်ဆောင်ပါ။
 
-## လိုအပ်ချက်များ {#prerequisites}
+အက်ပ်နှင့် ဝေါလက်သည် တစ်ဖက်မှတစ်ဖက်အထိ ကုဒ်ဝှက်ထားသော ဖရိမ်များကို Torii မှတစ်ဆင့် ဖလှယ်သည်။ Torii က ဖရိမ်များကို တစ်ဆင့်ပို့ပေးပြီး ထရန်ဇက်ရှင် သို့မဟုတ် လက်မှတ်ကို မဖတ်နိုင်ပါ။
 
-- `@iroha/iroha-js` နှင့် HTTPS ကို အသုံးပြုသော ရှာဖွေရေးစနစ်။
-- Iroha Connect v1 ကို အကောင်အထည်ဖော်ပြီး Ed25519 I105 account တစ်ခုတည်းသောဖုန်းကို ထိန်းချုပ်တဲ့ ပိုက်ဆံအိတ်တစ်ခု။
-- လက်ရှိ Taira ကွင်းဆက် ID နှင့် ကွင်းဆက်ခွဲခြားချက်၊ ပိုက်ဆံအိတ်၏ မှတ်ပုံတင်ထားသော အက္ခရာငယ် Ed25519 အများသုံးကီး hex, ပိုင်ဆိုင်သည့် လွှဲပြောင်းနိုင်သော အရင်းအမြစ်တစ်ခုနှင့် တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်း I105 ရည်ရွယ်ချက်ဖြစ်သည်။
-- လက်ရှိ Taira testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု တုံ့ပြန်ချက်မှ ပြန်လည်ပေးပို့ထားသော အခွန်အရင်းအမြစ် ID။ ဥပမာသည် ထို ID နှင့် တိုက်ရိုက်ခွန်စျေးနှုန်းခန့်မှန်းချက်ကို စစ်ဆေးသည်။ ၎င်းမှာ ဘယ်တော့မှ ကူးယူထားတဲ့ အရင်းအမြစ်အသိမှတ်ပြုမှုကို ထည့်သွင်းခြင်း မရှိပါ။
-- Connect ကိုရွေးချယ်ထားသော Torii တွင်ဖွင့်နိုင်ရမည်။ QR သို့မဟုတ် နက်ရှိုင်းသော link ကိုပြရန်မတိုင်မီ စစ်ဆေးပါ။
+<FlowScene name="walletConnect">
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+1. အက်ပ်က Torii ပေါ်တွင် ဆက်သွယ်မှုတစ်ခု ဖွင့်ပြီး လင့်ခ် သို့မဟုတ် QR ကုဒ်ကို ပြသည်။
+2. ဝေါလက်က လင့်ခ်ကို ဖွင့်ပြီး ဆက်သွယ်မှုတွင် ပါဝင်သည်။
+3. အက်ပ်က ထရန်ဇက်ရှင်ကို ကုဒ်ဝှက်ထားသည့် မက်ဆေ့ချ်ဖြင့် ပို့သည်။
+4. ဝေါလက်က ထရန်ဇက်ရှင်ကို ပြပြီး အသုံးပြုသူက အတည်ပြုသည်။ ကီးသည် ဝေါလက်အပြင်သို့ မည်သည့်အခါမျှ မရောက်ပါ။
+5. လက်မှတ်ကို အက်ပ်ထံ ပြန်ပို့သည်။
+6. အက်ပ်က လက်မှတ်ကို စစ်ဆေးပြီး ထရန်ဇက်ရှင်ကို တင်သွင်းသည်။
 
-Taira သည် Connect ကိုပိတ်ထားသည်သို့မဟုတ် `404`/`503` ကိုပြန်ပို့ပါက, Connect ကိုဖွင့်ထားသော Local Network တစ်ခုကိုအသုံးပြုပါ။ သာမန်အရင်းအမြစ်လွှဲပြောင်းမှုတစ်ခုမှာ Wallet က လွှဲပြောင်းနိုင်သည့် အရေအတွက်နှင့် အခွန်စာရင်းများ လုံလောက်စွာပိုင်ဆိုင်ရန်လိုအပ်သည်။
+</FlowScene>
 
-## ခြေလှမ်း {#steps}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-### (၁) Wallet launch control တစ်ခုကို ပေးပါ။ {#_1-provide-one-wallet-launch-control}
+- [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်။ `./localnet/client.toml` ပါရှိပြီး Torii သည် `http://127.0.0.1:8080` တွင် လည်ပတ်နေသည်။ မူလသတ်မှတ်ချက်အရ Connect ကို ဖွင့်ထားသည် (`connect.enabled`)။
+- Node.js 24 နှင့် စက်တွင် တိုက်ရိုက်လည်ပတ်ပေးသည့် မော်ဂျူးပါဝင်သော စက်တွင်း၌ တည်ဆောက်ထားသည့် `@iroha/iroha-js` ပက်ကေ့ချ်။ [JavaScript SDK ကို မူရင်းကုဒ်မှ တည်ဆောက်ရန် ပြင်ဆင်နည်း](/my/guide/tutorials/javascript.md#build-from-source) အတိုင်း လုပ်ဆောင်ပါ။
+- နမူနာဝေါလက်ကို လည်ပတ်ရန် ရယူထားသော Iroha မူရင်းကုဒ်မိတ္တူနှင့် Rust ကိရိယာအစုံ။
+- `iroha` နှင့် `kagami` ဘိုင်နရီများ။
 
-အောက်ပါ JavaScript သည် လျှောက်လွှာစာမျက်နှာတွင် ဤအချက်ကို မျှော်မှန်းသည်-
+## အဆင့်များ {#steps}
 
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
+### 1. အက်ပ်ရေးသားခြင်း {#_1-write-the-application}
 
-QR ကို အခြားကိရိယာတစ်ခုပေါ်က ငွေကြေးအိတ်အတွက် ထပ်တူသော URI ကုဒ်ကို ပေးပါ။ URI သည် ငွေကြေးစကင်လုပ်ထားသည့် Relay Token ကို ထိန်းထားသည်၊ ထို့ကြောင့် Analytics, logs, referrers သို့မဟုတ် crash အစီရင်ခံစာများတွင်မထည့်ပါနဲ့။
-
-### (၂) ဖန်တီးခြင်း၊ အတည်ပြုခြင်း၊ လက်မှတ်ရေးထိုးခြင်းနှင့် တင်ပြခြင်း၊ {#_2-create-approve-sign-and-submit}
-
-ဤ browser module သည်သင်၏ application state မှအဓိကတန်ဖိုးများကိုလက်ခံသည်။ ပထမ `POST /v1/assets/transfer` သည် လက်မှတ်ရေးထိုးမှုနယ်ပယ်များကိုဖယ်ရှားပြီး အခွန်စျေးနှုန်းခန့်မှန်းချက်နှင့်အတူဗားရှင်းထုတ်ရောင်းချမှုစတင်တည်ဆောက်မှုကိုပြန်ပေးသည်။ ဒုတိယသည်တူညီသောလွှဲပြောင်းခြင်းတောင်းဆိုချက်သို့တော့ Wallet ၏ အများသုံးပုန်းနှင့် သီးခြားလက်မှတ်ကိုသာထည့်သွင်းသည်။
+`NexusAppClient` က ဆက်သွယ်မှု၊ ထရန်ဇက်ရှင်နှင့် တင်သွင်းမှုတို့ကို ကိုင်တွယ်ပေးသည်။ အောက်ပါကုဒ်ကို `wallet-transfer.mjs` အဖြစ် သိမ်းပါ။
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` က အတည်ပြုချက်ကို လက်မှတ်ထိုးသည့်ကီးဖြင့် အတည်ပြုထားသော အကောင့်ကို ထိန်းချုပ်နိုင်ကြောင်း စစ်ဆေးသည်။ `transferWithWallet` က ထရန်ဇက်ရှင်ကို တည်ဆောက်ပြီး ဝေါလက်ထံ ပို့သည်။ ပြန်ရလာသည့် လက်မှတ်ကို စစ်ဆေးပြီး ထရန်ဇက်ရှင်ကို တင်သွင်းကာ `Applied` ဖြစ်သည်အထိ စောင့်သည်။
+
+`chargeLimits` သည် ဝေါလက်က ပေးရန် သဘောတူထားသော အများဆုံးပမာဏ ဖြစ်သည်။ ထိုကန့်သတ်ချက်သည် လက်မှတ်ထိုးထားသည့် ထရန်ဇက်ရှင်၏ အစိတ်အပိုင်းဖြစ်သည်။ Iroha က အမှန်တကယ် ကျသင့်သည့်ပမာဏကိုသာ နုတ်ယူပြီး ကန့်သတ်ချက်ထက် ကျော်လွန်လျှင် ထရန်ဇက်ရှင်ကို ငြင်းပယ်သည်။
+
+### 2. ဆက်သွယ်မှု စတင်ခြင်း {#_2-start-the-session}
+
+လွှဲပြောင်းမှုကို လက်ခံမည့် အကောင့်တစ်ခု ဖန်တီးပါ။
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+ကိန်းရှင်များကို သတ်မှတ်ပြီး အက်ပ်ကို စတင်ပါ။
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+စခရစ်က `iroha://connect` URI ကို ရေးထုတ်ပြီး စောင့်နေသည်။ လက်တွေ့သုံးအက်ပ်က ထို URI ကို QR ကုဒ်အဖြစ် ပြသည်။ ဝေါလက်က စက်တစ်ခုတည်းပေါ်တွင် ရှိလျှင် လင့်ခ်အဖြစ် ပြသည်။ URI တွင် ဝေါလက်၏ တစ်ဆင့်ပို့တိုကင် ပါသဖြင့် ဒေတာဆန်းစစ်မှု၊ လုပ်ဆောင်မှုမှတ်တမ်းများ၊ လင့်ခ်ညွှန်းပို့သည့် လိပ်စာများနှင့် အက်ပ်ရုတ်တရက် ရပ်သွားသည့် အစီရင်ခံစာများတွင် မပါစေပါနှင့်။ ဆက်သွယ်မှုကို ငါးမိနစ်ကြာ မသုံးလျှင် သက်တမ်းကုန်သည်။
+
+### 3. နမူနာဝေါလက်ဖြင့် အတည်ပြုခြင်း {#_3-approve-with-the-example-wallet}
+
+Iroha မူရင်းကုဒ်တွင် ကွန်မန်းလိုင်းမှ သုံးသည့် ဝေါလက်ငယ်တစ်ခု ပါရှိသည်။ မမေးဘဲ တောင်းဆိုချက်တိုင်းကို အတည်ပြုသဖြင့် စက်တွင်းကွန်ရက်တွင်သာ သုံးပါ။
+
+ဒုတိယတာမီနယ်တစ်ခုတွင် ရယူထားသော Iroha မူရင်းကုဒ်မိတ္တူရှိရာသို့ သွားပါ။ `LOCALNET` ကို သင်ထုတ်လုပ်ထားသည့် ကွန်ရက်၏ ဖိုင်လမ်းကြောင်းအပြည့်အစုံ၊ `WALLET_URI` ကို ရေးထုတ်ပေးထားသည့် URI အဖြစ် သတ်မှတ်ပါ။
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+ဝေါလက်က ထရန်ဇက်ရှင်အဖြစ် ပေးပို့သည့်ဒေတာကို ကုဒ်ဖြည်ပြီး ကွန်ရက်၏ ကလိုင်းယင့်အကောင့်ဖြင့် ၎င်း၏ဟက်ရှ်ကို လက်မှတ်ထိုးသည်။ ထို့နောက် အက်ပ်က ထရန်ဇက်ရှင်ဟက်ရှ်နှင့် `Applied` ကို ရေးထုတ်သည်။ ငြင်းပယ်သည့်အခါ လုပ်ဆောင်ပုံကို ကြည့်ရန် ဆက်သွယ်မှုအသစ် စတင်ပြီး `--action reject` ထည့်ပါ။ `kagami keys` အတွက် ဖိုင်တွဲအသစ် လိုသဖြင့် နောက်တစ်ကြိမ်မှစ၍ ထိုကွန်မန်းကို ကျော်ပါ။
+
+ဒုတိယကီးသည် အကောင့်၏ ချိန်းပြင်ပ လက်မှတ်ထိုးကီး ဖြစ်သည်။ ဝေါလက်က ယင်းကို `sign_raw` တောင်းဆိုချက်များအတွက် သုံးပြီး ထရန်ဇက်ရှင်များအတွက် မည်သည့်အခါမျှ မသုံးပါ။ ထို့ကြောင့် အက်ပ်က ဒေတာအကြမ်းကို လက်မှတ်ထိုးရန် တောင်းဆိုခြင်းဖြင့် ထရန်ဇက်ရှင်လက်မှတ် မရနိုင်ပါ။ ဤလက်တွေ့နမူနာတွင် ထိုသို့ တောင်းဆိုခြင်း မရှိသော်လည်း နမူနာဝေါလက်အတွက် ထိုကိန်းရှင် လိုအပ်သည်။
+
+### 4. ဘရောက်ဇာစာမျက်နှာမှ တွဲချိတ်ခြင်း {#_4-pair-from-a-browser-page}
+
+ဘရောက်ဇာက Connect ဆက်သွယ်မှုကို ထိန်းထားနိုင်သော်လည်း ပိုင်ဆိုင်မှုလွှဲပြောင်းရန် ထရန်ဇက်ရှင် မတည်ဆောက်နိုင်ပါ။ အကောင့် ID များကို ကုဒ်ဖြည်ရန် စက်တွင် တိုက်ရိုက်လည်ပတ်ပေးသည့် မော်ဂျူး လိုအပ်သည်။ ထရန်ဇက်ရှင်ကို သင့်ဆာဗာပေါ်တွင် ထားပြီး စာမျက်နှာကို ဝေါလက်နှင့် တွဲချိတ်စေပါ။
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-`token_app`, `token_management` နှင့် `token_relay` တို့ကို application memory တွင် သိမ်းထားပါ။ Wallet launch URI/token ကိုသာ wallet သို့ဖြတ်သန်းသည်။ Connect ခွင့်ပြုချက်သည် အကောင့်အမှတ်အသားဖြင့် လက်မှတ်ထိုးခြင်းခံထားရပြီး ခွင့်ပြုမှုအတွင်းရှိ X25519 `walletPublicKey` သည် ယာယီ သယ်ယူပို့ဆောင်ရေးသော့တစ်ခုဖြစ်ပြီး အကောင့်၏ Ed25519 လက်မှတ်ထိုးသော သော့မဟုတ်ပေ။
+`networkId` သည် `NetworkId` တစ်ခုဖြစ်ပြီး `launchLink` သည် သင့်စာမျက်နှာရှိ လင့်ခ်ဒြပ်စင် ဖြစ်သည်။ `prepare` နှင့် `submit` က သင့်ကိုယ်ပိုင်ဆာဗာ၏ ဆက်သွယ်ရာလိပ်စာနှစ်ခုကို ခေါ်သုံးသည်။ `prepare` က ပေးပို့သည့်ဒေတာကို `Uint8Array` အဖြစ် ပြန်ပေးသည်။ ဆာဗာတွင် အဆင့် 1 မှ `client` ကို သုံးပါ။
 
-### (၃) Wallet implementation မှာ Rust frame အမျိုးအစားတွေကို အသုံးပြုပါ။ {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust ပရိုတိုကော် မျက်နှာပြင်သည် လက်မှတ်ကို ချိတ်ဆက်နိုင်သည်မှာ ငွေကြေးစက္ကူသည် တောင်းဆိုသော ငွေလွှဲပြောင်းမှုကို ဖေါ်ထုတ်ပြီးနောက်၊ ၎င်း၏ တိကျသော ရည်ရွယ်ချက်၊ အသုံးချသည့် မူဝါဒများကို ပြသပြီး ခွင့်ပြုထားသော အကောင့်ခလုတ်ဖြင့် လက်မှတ်ထိုးပြီးနောက်သာဖြစ်သည်။ ဤအကူအညီသည် သက်ဆိုင်ရာလက်မှတ်ကို လက်ခံသည်။ ၎င်းသည် တစ်ခုကို မဖန်တီးပါ။
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes` ကို စာမျက်နှာသို့ ပို့ပြီး မူကြမ်းကို ဆာဗာတွင် ထားပါ။ `finalizeAndSubmit` က အကောင့်ကို မထိန်းချုပ်နိုင်သည့် ကီးနှင့် ပေးပို့သည့်ဒေတာနှင့် မကိုက်ညီသော လက်မှတ်ကို ငြင်းပယ်သည်။
+
+စာမျက်နှာနှင့် Torii နှစ်ခုလုံး HTTPS သုံးရမည်။ Torii တွင် `torii.cors.enabled = true` ဟု သတ်မှတ်ပြီး စာမျက်နှာ၏ မူလလိပ်စာကို `torii.cors.allowed_origins` စာရင်းထဲ ထည့်ရမည်။ မူရင်းကုဒ်ဖိုင်တွဲများတွင် တွဲချိတ်ရန် ခလုတ်နှင့် ဒိုင်ယာလော့ဂ်အကွက်ကို အသင့်သုံးနိုင်သည့် [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md) လည်း ပါရှိသည်။
+
+### 5. ဝေါလက်ရေးသားရာတွင် Rust ဖရိမ်အမျိုးအစားများ သုံးခြင်း {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+ဝေါလက်က တောင်းဆိုထားသည့် ထရန်ဇက်ရှင်ကို ကုဒ်ဖြည်ပြီး ၎င်း၏ ရည်ရွယ်ချက်အတိအကျကို ပြသကာ မူဝါဒကို ကျင့်သုံး၍ အတည်ပြုထားသော အကောင့်ကီးဖြင့် လက်မှတ်ထိုးပြီးမှသာ Rust ပရိုတိုကော၏ ကြားခံစနစ်က လက်မှတ်ကို ကုဒ်ဝှက်ပိတ်သိမ်းနိုင်သည်။ ဤအကူလုပ်ဆောင်ချက်က ထိုသို့ စစ်ဆေးပြီးသော လက်မှတ်ကို လက်ခံသည်။ လက်မှတ်ကို ကိုယ်တိုင် ဖန်တီးမပေးပါ:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-Repository ၏ `connect_app` နှင့် `connect_wallet` နမူနာများသည် ပရိုတိုကော စမ်းသပ်မှု လက်ရာများဖြစ်သည် - ၎င်းတို့သည် deterministic transport key များကိုအသုံးပြုပြီး output တွင် tokens ကိုဖေါ်ပြကြပြီး wallet test လက်ရာသည် dummy လက်မှတ်တစ်ခုပြန်လည်ပေးသည်။ ၎င်းတို့ကို frame များကိုသာ လေ့လာရန် အသုံးပြု၍ ဘယ်တော့မှ Taira wallet implementation အဖြစ်မသုံးပါ။
+`connect_app` နှင့် `connect_wallet` နမူနာများက တစ်ဖက်စီအတွက် ဖရိမ်အစဉ်အပြည့်အစုံကို ပြသည်။ ပရိုတိုကောအသေးစိတ်ကို ရေးထုတ်ပြီး အသုံးပြုသူထံ ခွင့်မတောင်းသဖြင့် ဖရိမ်များလေ့လာရန်နှင့် စက်တွင်း၌ စမ်းသပ်ရန် သုံးပါ။ အများသုံးကွန်ရက်အတွက် ဝေါလက်အဖြစ် မည်သည့်အခါမျှ မသုံးပါနှင့်။
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-ပြန်ပို့သော cryptographic hash ကိုထိန်းသိမ်းပြီး အများပြည်သူပိုင်ရှင်များ API အဆုံးမှတ်မှတစ်ဆင့် ရည်ရွယ်ချက်၏ post-state ကိုအတည်ပြုပါ။
+ရေးထုတ်ပေးသည့် ဟက်ရှ်ဖြင့် ထရန်ဇက်ရှင်ကို ရှာပြီး လက်ခံသူ၏ လက်ကျန်ကို ဖတ်ပါ။
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-စစ်ဆေးမှုက JavaScript စားပွဲထိုးက တင်သွင်းထားတဲ့ ငွေကြေးဆိုင်ရာ cryptographic hash အတွက် `Applied` ကို စောင့်ကြည့်ပြီး ရည်မှန်းချက် holding က လွှဲပြောင်းမှုကို ထင်ဟပ်တဲ့အခါသာ အောင်မြင်ပါတယ်။ HTTP လက်ခံခြင်း (သို့မဟုတ်) Wallet ခွင့်ပြုချက်တစ်ခုတည်းဟာ blockchain ledger ရဲ့ အဆုံးသတ်မှု မဟုတ်ဘူး။
+တင်သွင်းထားသော ဟက်ရှ်အတွက် အက်ပ်က `Applied` ဟု ပြပြီး လက်ခံသူ၏ လက်ကျန်တွင် လွှဲပြောင်းသည့်ပမာဏ ပါဝင်မှသာ စစ်ဆေးအတည်ပြုမှု အောင်မြင်သည်။ ဝေါလက်က အတည်ပြုရုံ သို့မဟုတ် HTTP က လက်ခံရုံဖြင့် လယ်ဂျာပေါ်တွင် အပြီးသတ်အတည်ပြုမှု မရသေးပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- `404`, `503`, (သို့) `enabled: false` ကနေ Connect status မှဆိုသည်မှာ ထို node တွင် relay session ကိုမဖန်တီးနိုင်ပါ။ localnet သို့ပြောင်းပါ; app သို့မဟုတ် စီမံခန့်ခွဲမှု tokens များကိုကိုယ်သင်သယ်ဆောင်ခြင်းသို့ ပြန်မသွားပါနဲ့။
-- `USER_DENIED` ဟာ ငွေကြေးအစီအစဉ်ပါ။ ထပ်တလဲလဲ ခွင့်ပြုချက် အချက်ပြမှုတွေကို ဖွင့်မယ့်အစား terminal user ရလဒ်အဖြစ် ထိန်းသိမ်းပါ။
-- ခွင့်ပြုချက်စာရင်းနဲ့ မလိုက်ဖက်မှု (သို့) လက်မှတ်လက်မှတ်အမှားက အစည်းအဝေးကို ပိတ်ပစ်ရပါမယ်။ လက္ခဏာ ချည်နှောင်မှု ကျရှုံးသွားပြီးနောက် ငွေကြေးဝယ်သူထံ လက်မှတ်ထိုးဖို့ ဘယ်တော့မှ မေတ္တာရပ်ခံပါ။
-- `public_key_hex does not control authority` ဆိုသည်မှာ မှတ်ပုံတင် အချက်အလက်များနှင့် ခွင့်ပြုထားသော I105 ကိုယ်စားလှယ်လက္ခဏာ သဘောမတူခြင်း ဖြစ်သည်။
-- လက်မှတ်တစ်ခု (သို့) ထုတ်ပေးထားတဲ့ စtarter ဖွဲ့စည်းမှု ငြင်းပယ်ခြင်းဆိုသည်မှာ ပြင်ဆင်ပြီး တင်သွင်းကြားတွင် ပြောင်းလဲသော request field သို့မဟုတ် live fee ကုန်ကျစရိတ်ခန့်မှန်းချက်ကို ဆိုလိုသည်။ တောင်းဆိုချက်အသစ်တစ်ခုကို တည်ဆောက်ပါ။ အဟောင်းလက်မှတ်ကို ဘယ်တော့မှ အစားထိုးမလုပ်ပါ။
-- လက်မှတ်ထိုးပြီးသား တောင်းဆိုချက်တစ်ခုရဲ့ တိကျတဲ့ ပြန်လည်ဖြည့်စွက်မှုက idempotent ပါ။ အချိန်ကာလကို အသစ်စဖို့ အကြောင်းပြချက်အဖြစ် မယူဆခင်ပြန်လာတဲ့ ငွေချေးမှုအတွက် cryptographic hash ကိုမေးပါ။
+- ဆက်သွယ်မှု ဖန်တီးချိန်တွင် `404` သို့မဟုတ် `503` ရလျှင် ဤနုဒ်က Connect ဆက်သွယ်မှုများကို တစ်ဆင့်မပို့ပေးပါ။ `connect.enabled = true` သတ်မှတ်ထားသော နုဒ်ကို သုံးပါ။ အက်ပ်သုံး သို့မဟုတ် စီမံခန့်ခွဲရေးသုံး တိုကင်များကို ဝေါလက်ထံ ကိုယ်တိုင် မပို့ပါနှင့်။
+- `Connect WebSocket requires wss://` ဆိုလျှင် Torii က ရိုးရိုး HTTP ကို သုံးနေသည်။ စက်တွင်းကွန်ရက်အတွက်သာ `allowInsecure` ကို သတ်မှတ်ပါ။
+- အတည်ပြုရန် ငြင်းပယ်ခြင်းသည် အသုံးပြုသူ၏ ဆုံးဖြတ်ချက်ဖြစ်သည်။ နောက်ဆုံးဆုံးဖြတ်ချက်အဖြစ် လက်ခံပြီး အတည်ပြုရန် ထပ်ခါတလဲလဲ မမေးပါနှင့်။
+- `approval_account_mismatch` ဆိုလျှင် ဝေါလက်၏ လက်မှတ်ထိုးကီးက ၎င်းဖော်ပြထားသည့် အကောင့်ကို မထိန်းချုပ်နိုင်ပါ။ ဆက်သွယ်မှုကို ပိတ်ပြီး လက်မှတ် မတောင်းပါနှင့်။
+- လက်မှတ်ထိုးထားသည့် ရည်ရွယ်ချက်တွင် ကောက်ခံနိုင်သည့် ကန့်သတ်ပမာဏ မပါကြောင်း သို့မဟုတ် တွက်ချက်ရရှိသည့် ဝန်ဆောင်ခက လက်မှတ်ထိုးထားသည့် အများဆုံးပမာဏထက် ကျော်လွန်ကြောင်း အမှားပြလျှင် `chargeLimits` တန်ဖိုး နည်းလွန်းသည် သို့မဟုတ် အခြားပိုင်ဆိုင်မှုကို ညွှန်းထားသည်။ လက်မှတ်ဟောင်းက ကန့်သတ်ချက်အသစ်များအတွက် အကျုံးမဝင်သဖြင့် ထရန်ဇက်ရှင်အသစ် တည်ဆောက်ပါ။
+- `submissionState` ကို `unknown` သို့မဟုတ် `submitted` ဟု သတ်မှတ်ထားသည့် `NexusAppError` သည် Torii က လက်ခံပြီးသော ထရန်ဇက်ရှင်တစ်ခုနှင့် သက်ဆိုင်နိုင်သည်။ အစမှ ပြန်မစမီ `signedTransactionHashHex` ဖြင့် ရှာပါ။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုမှာ Browser Connect အကောင်အထည်ဖော်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [Browser Connect ကို ပိတ်ထားသော Source-code ပြင်ဆင်မှုတွင် စမ်းသပ်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust app frame နမူနာကို pinned source code revision ကို](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust ပိုက်ဆံအိတ်ဖောင်ဒေးရှင်း နမူနာမှာပိတ်ထားတဲ့ source code ပြန်လည်ဆန်းစစ်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [Pinned Torii OpenAPI အစီအစဉ်](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
-- [SORA Nexus ဝန်ဆောင်မှု](/my/blockchain/sora-nexus-services.md)
-- [ငွေကြေးအထောက်အပံ့များ](./fungible-assets.md)
-- [ငွေပေးချေမှုများကို တင်ပြခြင်း၊ စစ်ဆေးခြင်း](./submit-and-verify-transactions.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Nexus အက်ပ်ကလိုင်းယင့်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဘရောက်ဇာသုံး Connect ကုဒ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဘရောက်ဇာသုံး Connect စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Rust အက်ပ်ဖရိမ် နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Rust ဝေါလက်ဖရိမ် နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ အကောင့်လက်မှတ်ထိုးကီးများ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
+- [SORA Nexus ဝန်ဆောင်မှုများ](/my/blockchain/sora-nexus-services.md)
+- [အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော ပိုင်ဆိုင်မှုများ](./fungible-assets.md)
+- [ထရန်ဇက်ရှင်များ တင်သွင်းခြင်းနှင့် စစ်ဆေးအတည်ပြုခြင်း](./submit-and-verify-transactions.md)

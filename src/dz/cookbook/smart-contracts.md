@@ -1,212 +1,199 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# རིག་རྩལ་ཅན་གྱི་ཆིངས་ཡིག་བཟོ་ནི་དང་ ལག་ལེན་འཐབ་ནི་ {#build-and-deploy-a-smart-contract}
 
-## གྲུབ་འབྲས་ {#outcome}
+# རིག་རྩལ་གན་རྒྱ་བཟོ་སྐྲུན་དང་བཀྲམ་སྤེལ་འབད་ནི {#build-and-deploy-a-smart-contract}
 
-Kotodama V1 ལས་འཆམ་དེ་ བརྟག་ཞིབ་འབད་ཞིནམ་ལས་ བསྡུ་སྒྲིག་འབད་ཞིནམ་ལས་ ས་གནས་ཀྱི་ནང་འཁོད་ལུ་ མི་མང་གི་འཛུལ་སྒོ་འདི་ལག་ལེན་བསྟར་སྤྱོད་འབད་ཞིནམ་ལས་ དབྱེ་དཔྱད་ཅན་གྱི་ IVM ཅ་ཆས་ཚུ་ སྤོ་བཤུད་འབད་ཞིནམ་ལས་ སྤོ་བཤུབས་འབད་ཡོད་པའི་འཛུལ་སྒོ་དེ་ སིམ་ལེཊི་འབད་ཞིནམ་ལས་ གཞུང་གིས་གསལ་ཏོག་ཏོ་སྦེ་ སྙན་ཞུ་འབད་ཐོག་ལས་ སྤྲོད་པའི་འཐུས་དང་གཅིག་ཁར་ ཕུལ་དགོ།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+Kotodama གན་རྒྱ་ཆུང་ཀུ་ཅིག་བྲིས་ རང་གི་གློག་རིག་གུ་བརྟག་དཔྱད་འབད་ ས་གནས་ཡོངས་འབྲེལ་གུ་བཀྲམ་སྤེལ་འབད་དེ་འབོད། གན་རྒྱ་དེ་གིས་རྩིས་དེབ་ཀྱི་གནས་སྟངས་ནང་ཁམས་འདྲིའི་གྱངས་ཁ་རྐྱབ་ཨིན།
 
-- Iroha ལས་ཁུངས་ནང་ལས་ བཏང་མི་ཡིག་ཚང་ `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust དང་ ཅ་ཅོ་གཟེར་ཁ་ཐོ་བཀོད་འབད་ཡོདཔ་ཨིན།
-- ད་ལྟོའི་ `iroha` CLI མཉམ་འབྲེལ་འབད་ཡོད་པའི་ དངུལ་ཕོགས་སྤྲོད་མི་ Taira ཚོང་མགྲོན་པ་ཅིག་ལས་ [ འབྲེལ་བ་འཐབ་ནི་ Taira](./connect-to-taira.md).
-- `IROHA_CONFIG` དང་ `IROHA_PRIVATE_KEY_FILE` ནང་ལུ་ ཆ་ཚང་འགྲུལ་ལམ། ལྡེ་མིག་ཡིག་སྣོད་འདི་ ཐབས་ལམ་`0600` དང་ཅིག་ཁར་ ཇོ་བདག་གིས་འཛིན་མི་ འབྲེལ་ལམ་རྐྱང་པའི་དུས་རྒྱུན་ཡིག་སྣོད་ཅིག་འོང་དགོ། བཀྲམ་སྤེལ་གྲོགས་རམ་པ་ལུ་ བསམ་བཞིན་དུ་ ནང་ཐིག་སྒེར་གྱི་ལྡེ་མིག་སྒྲུབ་བྱེད་མེདཔ་ཨིན།
-- Taira ལས་འཛིན་གྱི་ ངོས་ལེན་འབད་ཐབས། གྲོས་ཆོད་ཀྱི་ལས་རིམ་ཨང་རྟགས་གུ་ ཐོ་བཀོད་འབད་དགོ་པ་ཅིན་ `CanRegisterSmartContractCode` དེ་ལས་ ཉེན་སྲུང་ཅན་གྱི་ལག་ལེན་འཐབ་ཐངས་ཚུ་གིས་ གཞུང་སྐྱོང་གི་འགན་ཁུར་དང་ ལག་ལེན་འཐབ་ཐངས་ཚུ་ དགོཔ་ཨིན། གལ་སྲིད་ Taira གིས་ ཐོབ་ཐངས་དེ་མ་བྱིན་པ་ཅིན་ ཐོན་སྐྱེད་འབད་མི་ ས་གནས་ཁ་ཐུག་ལས་ འབྲེལ་བ་འཐབ་ཐངས་ནང་ལུ་ ལག་ལེན་འཐབ་ཐབས།
+## སྔོན་དགོས {#prerequisites}
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+- ཀོ་མིཊི་ `a75648058b70af6a961af0570ed8142520aeca8b` གུའི་ Iroha འབྱུང་ཁུངས་ཀོཌི་གི་འདྲ་བཤུས་ཅིག་དང་ བཟོ་སྐྲུན་གཅིག་པ་ལས་ཐོན་མི་ `kagami`, `iroha3d` དང་ `iroha` ཁྱོད་ཀྱི་ `PATH` ནང་དགོ། [Iroha གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md) བལྟ།
+- ཤོག་ལེབ་དེ་ར་ལས་ `koto` ཕྱོགས་སྒྲིག་པ།
+- `jq`.
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+ཁྱོད་ལུ་དངུལ་བཙུགས་ཡོད་པའི་རྩིས་ཐོ་མི་དགོ། བཀྲམ་སྤེལ་འབདཝ་ད་ `kagami` གིས་དངུལ་བཙུགས་ཡོད་པའི་གསར་བཟོ་པའི་རྩིས་ཐོ་ཅན་གྱི་ས་གནས་ཡོངས་འབྲེལ་ཅིག་བཟོཝ་ཨིན།
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+ལག་ཆས་འདི་ཚུ་གིས་ལཱ་བགོ་སྟེ་འབདཝ་ཨིན།
 
-## རིམ་པ་ཚུ་ {#steps}
+| ལག་ཆས | ལག་ལེན |
+| --- | --- |
+| `koto` | Kotodama ཡིག་སྣོད་རེ་རེ་སྦེ་ཞིབ་དཔྱད་ བརྟག་དཔྱད་ རྩ་སྒྲིག་སྒྲིག་ནི་དང་ཕྱོགས་སྒྲིག་འབད་ནི |
+| `kagami contract` | ས་གནས་ཡོངས་འབྲེལ་གུ་གན་རྒྱ་བཀྲམ་སྤེལ་འབད་ནི་དང་འབོད་ནི |
+| `musubi` | གན་རྒྱ་ཐུམ་སྒྲིལ་སྦེ་འཛིན་སྐྱོང་འཐབ་སྟེ་ Taira ཡང་ན་ཡོངས་འབྲེལ་གཞན་གུ་བཀྲམ་སྤེལ་འབད་ནི |
+| `iroha contract` | རང་གི་གློག་རིག་གུ་བཱའིཊི་ཀོཌི་གི་སྐྱོན་སེལ་ནི་དང་ཡོངས་འབྲེལ་ག་འདི་གུ་ཡང་གན་རྒྱ་ལྷག་ནི |
 
-### 1. ངོ་ཤེས་ཅན་གྱི་ Kotodama V1 གྱི་ཞལ་འཆེས་ཀྱི་འདྲ་བཤུས་ {#_1-copy-a-known-good-kotodama-v1-contract}
+## རིམ་པ་ཚུ {#steps}
 
-བཙུགས་ཡོད་པའི་ Iroha བརྟག་ཞིབ་ནང་ལུ་ལཱ་འབད་དེ་ བསྡུ་སྒྲིག་འབད་མི་གི་ཊུཔལ་ལོག་དཔེ་ཚད་འདྲ་བཤུས་རྐྱབ་སྟེ་ འབྱུང་ཁུངས་དང་ལག་ཆས་རིམ་སྒྲིག་འདི་ ཁས་བླངས་གཅིག་ཁར་སྡོད་དགོ།
+### 1. གན་རྒྱ་འབྲི་ནི {#_1-write-the-contract}
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-འབྱུང་ཁུངས་ཆ་ཚང་འདི་ཆུང་ཀུ་ཨིནམ་དང་ ད་ལྟོའི་`seiyaku`/`kotoage` ཚིག་སྦྱོར་འདི་ལག་ལེན་འཐབ་ཨིན།
+རང་གི་ Git ཀོཌི་མཛོད་ནང་སྣོད་ཐོ་ཅིག་བཟོ་སྟེ་ཡིག་སྣོད་འདི་ `contracts/hello.ko` སྦེ་ཉར་བཞག། འདི་ Iroha ཀོཌི་མཛོད་ནང་གི་ [`hello` དཔེ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) ཨིན།
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama གིས་ Iroha བརྡ་དོན་འཕྲུལ་ཆས་དང་དེའི་ད་ལྟོའི་ ABI ལུ་དམིགས་གཏད་བསྐྱེདཔ་ཨིན། འདི་ WASM ཡང་ན་ EVM འབྱུང་ཁུངས་སྐད་ཡིག་མིན།
+| གཙོ་ཚིག | གོ་དོན |
+| --- | --- |
+| `seiyaku` | གན་རྒྱ་ཅིག |
+| `state` | འབོད་ཐེངས་ཚུ་གི་བར་ན་རྩིས་དེབ་ཀྱིས་ཉར་བཞག་མི་གནས་གོང་ |
+| `hajimari` | འགོ་ཐོག་གནས་སྟངས་བཀོད་མི་ལས་འགན་ ཐེངས་གཅིག་གཡོག་བཀོལཝ་ཨིན |
+| `kotoage fn` | ཚོང་འབྲེལ་གྱིས་འབོད་མི་མི་མང་ལས་འགན་ གནས་སྟངས་བསྒྱུར་ཚུགས |
+| `view fn` | གནས་སྟངས་ལྷག་ནི་རྐྱངམ་ཅིག་གི་མི་མང་ལས་འགན་ ཚོང་འབྲེལ་མི་དགོ |
+| `authorize(anyone)` | ལས་འགན་ག་གིས་འབོད་ཆོག་ག་ མི་མང་ལས་འགན་རེ་རེ་གིས་འདི་བཀོད་དགོ |
 
-### 2. བཟོ་སྐྲུན་དང་བརྟག་དཔྱད་འབད་ {#_2-check-build-and-verify-the-artifact}
+Kotodama དེ་ Iroha Virtual Machine (IVM) གི་བཱའིཊི་ཀོཌི་ལུ་ཕྱོགས་སྒྲིག་འབདཝ་ཨིན། འདི་ WASM ཡང་ན་ EVM གྱི་འབྱུང་ཁུངས་སྐད་ཡིག་མེན།
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. བརྟག་དཔྱད་འབད་ནི {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+བརྟག་དཔྱད་ཚུ་གན་རྒྱའི་མིང་བཀོད་མི་སྡེ་ཕྲན་ལོགས་སུ་ཅིག་ནང་ཡོད། ཡིག་སྣོད་འདི་ `tests/hello.test.ko` སྦེ་ཉར་བཞག།
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-བཟོ་བསྐྲུན་འགོ་དང་པ་འདི་གིས་ ཅ་རྙིང་དང་ བདེན་བཤད་འབད་ཡོད་པའི་ ཟུར་འཁོར་ཚུ་ དཔར་བསྐྲུན་འབདཝ་ཨིན། གཉིས་པ་འདི་ ལྷག་རྐྱངམ་ཅིག་ `--verify` ཐབས་ལམ་ནང་གཡོག་བཀོལཝ་ཨིནམ་དང་ ད་ལྟོ་ཡོད་པའི་ཐོན་འབྲས་གང་རུང་ཅིག་གིས་ ད་ལྟོའི་འབྱུང་ཁུངས་དང་ ཏན་ཏན་སྦེ་མཐུན་སྒྲིག་མ་འབད་བ་ཅིན་ འཐུས་ཤོར་བྱུངམ་ཨིན། `.to` ཡིག་སྣོད་དང་ དེ་གི་གསལ་སྟོན་འདི་ བསྐྱར་ཞིབ་འབད་ཡོད་པའི་བཟོ་བསྐྲུན་ཨའུཊི་པུཊི་གཅིག་སྦེ་ བརྩི་འཇོག་འབད།
-
-### 3. བའི་ཊི་ཀོཌ་འདི་ ས་གནས་ནང་ལུ་ལག་ལེན་འཐབ་དགོ། {#_3-run-the-bytecode-locally}
-
-`compute`འདི་ མི་མང་གི་འཛུལ་སྒོ་ `kotoage`ཨིན། ཁྱོད་ཀྱིས་དེ་ `debug-call` ལག་ལེན་འཐབ་སྟེ་ལག་ལེན་འབད་དོ་ཡོདཔ་ད་ འདི་གིས་ ས་གནས་ཀྱི་བརྟག་དཔྱད་གནས་སྡུད་གྱི་ཐད་ཁར་ བཏང་མ་དགོ་པར་ ཡང་ན་ དངུལ་སྤྲོད་མ་དགོ་པར་ ལག་ལེན་འབདཝ་ཨིན།
+གན་རྒྱ་ཞིབ་དཔྱད་འབད་དེ་བརྟག་དཔྱད་གཡོག་བཀོལ། བརྟག་དཔྱད་ཀྱིས་ཕྱོགས་སྒྲིག་འབད་མི་གན་རྒྱ་དེ་ཡོངས་འབྲེལ་མེད་པར་ས་གནས་ IVM ནང་གཡོག་བཀོལཝ་ཨིན།
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama ཧྲིལ་གྲངས་ཚུ་ JSON ཡིག་རྒྱུན་སྦེ་བཏོན་ཡོདཔ་ལས་ ཌི་ཀོཌི་འབད་ཡོད་པའི་ཊུཔལ་འདི་ `["3", "5"]` ཨིན།
+### 3. བཱའིཊི་ཀོཌི་ཕྱོགས་སྒྲིག་འབད་དེ་ཞིབ་ལྟ་འབད་ནི {#_3-compile-and-inspect-the-bytecode}
 
-### 4. རང་ལུགས་ཀྱི་རོགས་པ་བརྒྱུད་དེ་ བགོ་བཀྲམ་འབད་ {#_4-deploy-through-the-native-helper}
-
-གྲོགས་རམ་པ་གིས་ བཱའིཊི་ཀོཌི་ཆ་ཤས་ཚུ་སྐྱེལ་བཙུགས་འབདཝ་ཨིན་ མིང་རྟགས་བཀོད་ཡོད་པའི་གསལ་བསྒྲགས་འདི་ཐོ་བཀོད་འབདཝ་ཨིན་ དེ་ལས་ `CommitContractDeployment` བཀོལ་སྤྱོད་གཅིག་བཙུགསཔ་ཨིན། འདི་གིས་ ཚོང་འབྲེལ་ག་ར་ལུ་ འཐུས་-ཚིག་བརྗོད་བཀལཝ་ཨིནམ་དང་ སེལ་འཐུ་འབད་ཡོད་པའི་ དངུལ་སྤྲོད་མི་ཡང་ན་ རླངས་རླུང་བཀག་ཆ་བསྒྱུར་བཅོས་འབད་མི་ ཚིག་བརྗོད་ཅིག་ ངོས་ལེན་མི་འབད།
+`kagami contract deploy` གིས་ཁྱོད་ཀྱི་ཚབ་ལུ་ཕྱོགས་སྒྲིག་འབདཝ་ཨིན། གྲུབ་ཆས་ངོ་མ་བསྐྱར་ཞིབ་འབད་ནི་ཡང་ན་སྐྱོན་སེལ་ཆས་ནང་འཛུལ་ས་གཅིག་གཡོག་བཀོལ་ནི་ཨིན་པ་ཅིན་ ཡིག་སྣོད་རང་གིས་བཟོ་སྐྲུན་འབད།
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-`charge_limits` སྟོངམ་གྱི་ཞུ་བ་འདི་འདྲ་བཤུས་རྐྱབ་ཡོད་པའི་རྒྱུ་དངོས་ངོས་འཛིན་འབད་མི་ཅིག་མེན་: གྲོགས་རམ་པ་གིས་ མིང་རྟགས་མ་བཀོད་པའི་ཧེ་མ་ ཐད་རི་བ་རི་ དངོས་ཡོད་ཚིག་བརྗོད་འདི་ངོས་ལེན་འབདཝ་ཨིན། ད་ལྟོའི་བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་ལན་དང་གཅིག་ཁར་ ལོག་སྤྲོད་ཡོད་པའི་ གླ་ཆ་རྒྱུ་དངོས་འདི་ ག་བསྡུར་འབད། གན་རྒྱ་འབོད་བརྡ་ཚུ་གིས་ ཡིག་དཔར་རྐྱབས་ཡོད་པའི་ཐད་རི་བ་རི་ཚིག་བརྗོད་བརྒྱུད་དེ་རྐྱངམ་ཅིག་ འཐུས་སེལ་འཐུ་འདི་ངོས་ལེན་འབདཝ་ཨིན། `gas_asset_id` བརྗེ་སོར་མེ་ཊ་ཌེ་ཊ་འདི་ འགོ་དང་པ་བཏོན་པའི་གན་རྒྱ་གི་ཆ་ཤས་མེན།
+`.to` ཡིག་སྣོད་དེ་བཱའིཊི་ཀོཌི་ཨིན། ཁ་གསལ་ཡིག་སྣོད་ནང་འཛུལ་ས་ཚུ་དང་ དེ་ཚུ་གི་ནང་འཇུག་གནས་གོང་ དེ་ལས་ག་གིས་འབོད་ཆོག་ག་ཐོ་བཀོད་ཡོད། ཤུལ་ལས་ཡིག་སྣོད་གཉིས་ཆ་ར་ད་རུང་འབྱུང་ཁུངས་ཀོཌི་དང་མཐུནམ་ངེས་གཏན་བཟོ་ནི་ལུ་ `--verify` དང་གཅིག་ཁར་བརྡ་བཀོད་ལོག་གཡོག་བཀོལ། འདི་གིས་ག་ནི་ཡང་མི་འབྲི།
 
-### 5. བཏང་ཡོད་པའི་འཛུལ་སྒོ་འདི་ སི་མུལ་དང་འབོ་འབད། {#_5-simulate-and-call-the-deployed-entrypoint}
-
-བརྟག་དཔྱད་འདི་གིས་ Torii གུ་མི་མང་འཛུལ་སྒོ་འདི་ བཙུགས་མ་དགོ་པར་ གཡོག་བཀོལཝ་ཨིན། འོག་གི་འབོད་བརྡ་འདི་ ཚོང་འབྲེལ་ཅིག་ཨིནམ་ལས་ གནང་བ་གཙོ་བོ་འཐུས་སྤྲོད་མི་འདི་ གསལ་ཏོག་ཏོ་སྦེ་སེལ་འཐུ་འབདཝ་ཨིན། བརྡ་བཀོད་གཉིས་ཆ་ར་གིས་ བརྗེ་སོར་ལག་ལེན་འཐབ་ནིའི་འགྲོ་སོང་ཚད་གཞི་ ༡,༥༠༠,༠༠༠ བསྡམ་བཞགཔ་ཨིན།
+### 4. ས་གནས་ཡོངས་འབྲེལ་གུ་བཀྲམ་སྤེལ་འབད་ནི {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+`deploy` གིས་འབྱུང་ཁུངས་ཀོཌི་ཕྱོགས་སྒྲིག་འབད་ བཱའིཊི་ཀོཌི་ཡར་བསྐྱལ་ ཁ་གསལ་ཡིག་སྣོད་ཐོ་བཀོད་འབད་དེ་གན་རྒྱའི་དཔེ་གཟུགས་བཟོཝ་ཨིན། དེ་གིས་ཁྱོད་ཀྱི་གློག་རིག་གུ་ཚོང་འབྲེལ་རེ་རེ་ལུ་མིང་རྟགས་བཀོད་དེ་ Applied མ་འགྱོ་ཚུན་བསྒུགཔ་ཨིན། གན་རྒྱ་ལུ་མིང་གཞན་ `Hello::universal` ཐོབ་ཨིན། འདི་ `universal` གནད་སྡུད་ས་ཁོངས་ནང་གི་དེ་གི་མིང་ཨིན།
 
-མིང་གཞན་འདི་སེལ་འཐུ་འབད་ཞིནམ་ལས་ ལོག་སྤྲོད་ཡོད་པའི་ཨང་རྟགས་ཧ་ཤི་གིས་ ཨོན་-ཅེན་མེ་ནིཕཊ་འདི་འབག་འོང་ དེ་ལས་ ཚད་ལྡན་ཁ་བྱང་གིས་ མི་མང་འཛུལ་སྒོ་གཅིགཔོ་འདི་ དཔེ་སྟོན་འབད།
+བཀྲམ་སྤེལ་ཕྱེད་ཀར་བཀག་སོང་པ་ཅིན་ `kagami contract saved` གིས་དེ་གི་ཉིན་ཐོ་སྟོནམ་ཨིན། མིང་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་དེ་ཚུ་རང་གིས་འཕྲོ་མཐུད་ནི་ལུ་ `kagami contract deploy --resume <JOURNAL>` གཡོག་བཀོལ།
+
+### 5. འགོ་ཐོག་གནས་སྟངས་བཀོད་དེ་འབོད་ནི {#_5-initialize-and-call-it}
+
+བཀྲམ་སྤེལ་འབདཝ་ད་ `hajimari` གཡོག་མི་བཀོལ། ཁྱོད་ཀྱིས་དེ་གཡོག་མ་བཀོལ་ཚུན་གན་རྒྱ་གིས་འབོད་ནི་གཞན་ག་ར་ངོས་ལེན་མི་འབད།
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-མིང་གཞན འདི་ལོག་ཐོབ་པའི་ཁ་བྱང་ལུ་ སེལ འབད་ནི་ གསལ་སྟོན་ཡིག་ཆ འདི་ ལས་རིམ་ཨང་རྟགས བསྡུས་རྟགས གཅིག་པའི་འོག་ལུ་ལྷག་ཚུགས་ནི་ ས་གནས དང་ Torii ལད་ཟློས གཉིས་ཆ་ར་གིས་ `["3", "5"]` ལོག་བྱིན་ནི་དང་ ཕུལ འབད་མི་ ལས་རིམ་འབོད འདི་ `Applied` ལུ་ལྷོད་པའི་སྐབས་རྐྱངམ་ཅིག་ བཀྲམ་སྤེལ ཆ་ཚང་ཨིན།
+འབོད་ཐེངས་རེ་འཐུས་སྤྲོད་མི་ཚོང་འབྲེལ་རེ་ཨིན། `--max-fee` གིས་ཁྱོད་ཀྱིས་སྤྲོད་ནི་ལུ་ཁས་ལེན་འབད་མི་ཚད་མཐོ་ཤོས་བཀོདཔ་ཨིན། སྔོན་སྒྲིག་དེ་ཡོངས་འབྲེལ་གྱི་འཐུས་སྤྲོད་ནིའི་རྒྱུ་དངོས་ཆ་ཕྲན་ 1000 ཨིན། `--readback` གིས་གན་རྒྱ་འབོད་མི་དེ་ Applied འགྱོ་ཞིནམ་ལས་ལྷག་ནིའི་ལས་འགན་གཡོག་བཀོལ་ཏེ་གྲུབ་འབྲས་བཏོནམ་ཨིན།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+ནང་འཇུག་གནས་གོང་ཚུ་ JSON དངོས་པོ་གཅིག་སྦེ་སྤྲོད། `int` གནས་གོང་ཚུ་བཅུ་ཚག་ཡིག་རྒྱུན་སྦེ་བྲིས། དཔེར་ན་ `--args '{"step":"2"}'` ཨིན།
 
-- `CanRegisterSmartContractCode` གྱི་འཛོལ་བ་ཚུ་གིས་ Taira ལས་འཛིན་གྱི་གྲོགས་རམ་ ཡང་ན་ ས་གནས་བརྟག་དཔྱད་དྲ་རྒྱ ལུ་ འགོ་ཐོག/འགོ་སྒྲིག བསྒྱུར་བཅོས་འབད་དགོཔ་ཨིན། སྤྱིར་བཏང་རྩིས་ཐོ་འདི་གིས་ རང་གིས་རང་ལུ་ཆོག་ཐམ་འདི་བྱིན་མ་ཚུགསཔ་ཨིན།
-- སྲིད་སྐྱོང་འབད་ནི་དང་ ཡང་ན་ ཉེན་སྲུང་ཅན་གྱི་ལམ་ལུགས་ལུ་ རྒྱབ་སྐྱོར་འབད་མ་དགོ་པའི་དོན་ལས་ ལག་ལེན་འཐབ་ནིའི་དོན་ལས་ འབྲེལ་མཐུད་དེ་ཅིག་གིས་ དགོས་མཁོ་ཡོད་མི་ ངོས་ལེན་ཡིག་ཆ་ཚུ་ ངེས་བདེན་སྦེ་ བཏང་དགོཔ་ཨིན། ངོས་ལེན་གྱི་ཐོ་ཡིག་འདི་ མཉམ་སྒྲིག་འབད། རྩིས་རྩིས་ IDs བཟོ་མི་དགོ།
-- གསལ་སྟོན་ཡིག་ཆ ཡང་ན་ ABI མ་མཐུན་པའི་དོན་དག་དེ་ བཱའིཊི་ཨང་རྟགས, གསལ་སྟོན་ཡིག་ཆ དང་ མཐུད་མཚམས ལག་བསྟར་མཉེན་ཆས འདི་ གཅིག་མཚུངས བཟོས་དངོས གསལ་བཀོད་མི་འབདཝ་ཨིན་མས། `--verify` ལུ་ གཏན་སྦྱར་ཡོད་པའི Git commit ལུ་སླར་གསོ་འབདཝ་ཨིན།
-- `fee quote changed ... gas bound` ཟེར་མི་འདི་ ཞུ་བ་འབད་ཡོད་པའི་ཡིག་དཔར་རྐྱབ་ཡོད་པའི་དམིགས་ཡུལ་དང་ འཚོ་བའི་ཚིག་བརྗོད་འདི་ མོས་མཐུན་མེདཔ་ཨིན། མིང་རྟགས་བཀོད་ཡོད་པའི་ཚོང་འབྲེལ་ཅིག་ལེགས་བཅོས་འབད་ནི་ལས་ ལོག་སྟེ་སྔོན་སྒྲིག་འབད།
-- བཀྲམ་སྤེལ་གྲོགས་རམ་པ་གིས་ ཡོངས་འབྲེལ་མ་ཕུལ་བའི་ཧེ་མ་ གྲལ་ཐིག་ནང་ལྡེ་མིག་ཚུ་ གནང་བ་ཡོད་པའི་ལྡེ་མིག་-ཡིག་སྣོད་ཐབས་ལམ་ བརྡ་མཚོན་འབྲེལ་ལམ་ཚུ་ དེ་ལས་ འབྲེལ་མཐུད་འབད་ཡོད་པའི་ཡིག་སྣོད་ཚུ་ བསྒྱུར་བཅོས་འབདཝ་ཨིན།
-- མཐོང་སྣང་རྐྱངམ་ཅིག་གི་འཛུལ་སྒོའི་འཛོལ་བ་འདི་གིས་ `compute` འདི་ བརྡ་བཀོད་བཟའ་ཚང་འཛོལ་བ་བརྒྱུད་དེ་ འགྲུལ་ལམ་བཏང་ཡོདཔ་སྦེ་ཨིན། དཔེ་ཚད་འདི་གིས་ `kotoage` གསལ་བསྒྲགས་འབདཝ་ལས་ འབོད་བརྡ་བརྟག་དཔྱད་ཡང་ན་ ཕུལ་ནི་ལག་ལེན་འཐབ།
-- གན་རྒྱ་ཁ་པར་ཚུ་ལུ་ རླངས་རྫས་ཚད་གཞི་ངེས་གཏན་དགོཔ་ཨིན། འགོ་ཐོག་བཏོན་པའི་འབོད་བརྡའི་གན་རྒྱ་འདི་གིས་ མཐོ་རིམ་རླངས་རྫས་ཡང་ན་ འཐུས་རྒྱུ་དངོས་མེ་ཊ་ཌེ་ཊ་འདི་ ངོས་ལེན་མི་འབད།
+### 6. Taira གུ་བཀྲམ་སྤེལ་འབད་ནི {#_6-deploy-to-taira}
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+`kagami` གིས་ཁྱོད་རང་གི་ཡོངས་འབྲེལ་ཚུ་འཛིན་སྐྱོང་འཐབ་ཨིན། Taira ལུ་གན་རྒྱ་དེ་ Musubi ཐུམ་སྒྲིལ་ཅིག་ནང་བཙུགས། དེ་གིས་གན་རྒྱ་དེ་དངུལ་ཁུག་ཅིག་དང་ཁྱོད་ལུ་དབང་མི་མངའ་ཁོངས་ནང་གི་གན་རྒྱའི་མིང་གཞན་ཅིག་ལུ་སྦྲེལཝ་ཨིན།
 
-- [Kotodama V1 བཀའ་རྒྱ་ལག་ལེན་འབད་ཐབས། པིན་ཌི་གི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [པིན་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko) ལུ་ ཊུ་པལ་-ལོག་འབྱུང་ཁུངས་དཔེ་ཚད།
-- [རང་བཞིན་གནས་སྟངས་ནང་ལུ་ གྲོགས་རམ་འབད་མི་ ཕབ་ལེན་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [ཟད་འགྲོ་བཏང་བཞག་མི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs) ལུ་ སྦྲེལ་མཐུད་འབད་ནིའི་དོན་ལས་ བརྟག་དཔྱད་འབདཝ་ཨིན།
-- [མཁས་མཆོག་གི་འཆམ་ཁ་](/dz/blockchain/smart-contracts.md)
-- [CLI གི་ཁ་བྱང་](/dz/get-started/operate-iroha-via-cli.md)
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+དངུལ་བཙུགས་ཡོད་པའི་རྩིས་ཐོ་སྤྱིར་བཏང་ཅིག་གིས་བཀྲམ་སྤེལ་འབད་ཚུགས། བཀོལ་སྤྱོད་པ་ལས་གནང་བ་ཞུ་མི་དགོ། མངའ་ཁོངས་ལུ་ལོ་བསྟར་གླ་ཆ་གནསཔ་ལས་སྔོན་རྩིས་ལྷག། འབོད་ནི་དང་ལྷག་ནི་ རིམ་པ་ཡར་སེང་གི་དོན་ལུ་ [Musubi ཐུམ་སྒྲིལ་ཚུ](/dz/guide/tutorials/musubi.md) བལྟ།
+
+## བདེན་དཔྱད་འབད་ནི {#verify}
+
+ཚོང་འབྲེལ་མེད་པར་གྱངས་ཁ་རྐྱབ་མི་ལྷག།
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+ཁམས་འདྲི་ཐེངས་གཅིག་གི་ཤུལ་ལས་གྲུབ་འབྲས་ `"1"` ཨིན། དེ་ལས་ཡོངས་འབྲེལ་དང་ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་ག་ཅི་དང་ཡང་ལཱ་འབད་བཏུབ་མི་ `iroha` CLI ཐོག་ལས་གན་རྒྱ་དེ་ར་ལྷག།
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+མིང་གཞན་ལས་འཚོལ་ཐོབ་མི་ཁ་བྱང་དེ་ `build/deployment.json` ནང་གི་ཁ་བྱང་འོང་དགོ། `kagami localnet down` གིས་ཡོངས་འབྲེལ་བཀག། དེ་གིས་རྩིས་དེབ་ཉར་བཞགཔ་ཨིན།
+
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
+
+- `koto` གིས་ཕྱོགས་སྒྲིག་པའི་འཛོལ་བ་རེ་དང་གཅིག་ཁར་ཀོཌི་རེ་སྟོནམ་ཨིན། `koto explain <CODE>` གིས་དེ་གི་གོ་དོན་དང་འཛོལ་བ་སེལ་ཐངས་སྟོནམ་ཨིན།
+- འགོ་ཐོག་གནས་སྟངས་མ་བཀོད་པའི་ཧེ་མ་འབོད་མི་ངོས་ལེན་མ་འབད་མི་དེ་ `hajimari` གཡོག་མ་བཀོལ་བར་ཡོདཔ་ཨིན། བཀྲམ་སྤེལ་ཕྱིར་འདོན་ནང་བརྡ་བཀོད་ཏག་ཏག་བཏོནམ་ཨིན།
+- འཛུལ་ས་ནང་ `authorize(Increment)` བཟུམ་གྱི་གནང་བ་ཅིག་དགོཔ་སྦེ་བཀོད་ཡོད་པ་ཅིན་ གནང་བ་མེད་མི་ལུ་འབོད་མི་བཅུག། གན་རྒྱའི་ཇོ་བདག་གིས་ `CanUseContractPermission` ཐོག་ལས་གནང་བ་སྤྲོདཔ་ཨིན། [རིག་རྩལ་གན་རྒྱ་ཚུ](/dz/blockchain/smart-contracts.md) བལྟ།
+- རྒྱུ་དངོས་སྤོ་སོར་འབད་མི་ཡང་ན་རྩིས་དེབ་ཀྱི་དངོས་པོ་གཞན་བསྒྱུར་མི་གན་རྒྱ་གིས་རང་གི་རྩིས་ཐོ་སྦེ་ལཱ་འབདཝ་ཨིན། དགོ་པའི་གནང་བ་དང་ལྷག་ལུས་ཚུ་འབོད་མི་ལུ་མེན་པར་རྩིས་ཐོ་དེ་ལུ་སྤྲོད།
+- `kagami` དང་ `iroha3d` གཉིས་བཟོ་སྐྲུན་གཅིག་པ་ལས་འོང་དགོ། ལོག་བཟོ་སྐྲུན་འབད་ཞིནམ་ལས་ `localnet up` གིས་གསོག་འཇོག་འབད་མི་རྩིས་དེབ་ངོས་ལེན་མ་འབད་བ་ཅིན་ `kagami localnet reset local` གཡོག་བཀོལ།
+- ཡོངས་འབྲེལ་གྱིས་མིང་གི་ས་ཁོངས་ཅིག་སྲུང་སྐྱོབ་འབད་ཚུགས། དེ་ཁར་གན་རྒྱ་ཚུ་ཆ་འཇོག་གྲུབ་མི་གཞུང་སྐྱོང་གི་གྲོས་འཆར་ཐོག་ལས་བཀྲམ་སྤེལ་འབདཝ་དང་ ཐད་ཀར་བཀྲམ་སྤེལ་ངོས་ལེན་མི་འབད།
+
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
+
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་གན་རྒྱའི་དཔེ་ཚུ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Kotodama ལག་ཆས་ཀྱི་ཚོགས་ཀྱི་བརྡ་བཀོད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Kagami ལམ་སྟོན](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་གན་རྒྱ་བཀྲམ་སྤེལ་གྱི་ཁྱད་ཚད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་གན་རྒྱའི་མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
+- [རིག་རྩལ་གན་རྒྱ་ཚུ](/dz/blockchain/smart-contracts.md)
+- [CLI གཞི་བསྟུན](/dz/get-started/operate-iroha-via-cli.md)

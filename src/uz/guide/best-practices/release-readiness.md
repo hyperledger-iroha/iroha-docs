@@ -1,52 +1,53 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 984957526424a4e0ec9f29a6da1bb64699245bb135e8157bbe684bc3d87de4cc
+translation_source_hash: 5acf21c5fb677817a8e22382148ff9ebb5bf84eca95ddcae0f05d0e96346f5a7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Chiqarishga tayyorgarlik {#release-readiness}
+# Relizga tayyorlik {#release-readiness}
 
-Iroha ilovasini yoki tarmoq o'zgarishini ilgari surishdan oldin, tegishli xavfni ochib beradigan eng kichik muhitda xulq-atvorni isbotlang, so'ngra ulashilgan testnet va ishlab chiqarish darvozalari orqali ongli tarzda harakat qiling.
+Iroha ilovasi yoki tarmoqdagi o‘zgarishni keyingi bosqichga o‘tkazishdan oldin uning ishlashini tegishli xavfni ko‘rsata oladigan eng kichik muhitda isbotlang. Keyin umumiy sinov tarmog‘i va ishlab chiqarish bosqichlaridan shoshilmasdan o‘ting.
 
-## Localnet Shlyuzi {#localnet-gate}
+## Mahalliy tarmoq bosqichi {#localnet-gate}
 
-- Vaqtinchalik mahalliy tarmoqni ayni Iroha yo‘nalishi va amalda imkon qadar yaqin tasdiqlovchilar soni bilan ishga tushiring.
-- Tranzaksiya tuzuvchilari, so'rovni tahlil qilish, rad etishni boshqarish va konfiguratsiyani yuklash uchun birlik testlarini ishga tushiring.
-- Keyinchalik ilova foydalanadigan bir xil SDK yoki CLI shakl orqali eng kichik muvaffaqiyatli o‘qish va yozish yo‘llarini mashq qiling.
-- Kutilayotgan tranzaksiya kriptografik xeshlarini, holatlarini, voqealarni va holat o‘qishlarini test artefaktlarida saqlang.
+- Xuddi shu Iroha yo‘nalishi va amalda imkon boricha yaqin validatorlar soni bilan vaqtinchalik mahalliy tarmoqni ishga tushiring.
+- Tranzaksiya tuzuvchilari, so‘rovlarni tahlil qilish, rad etishni qayta ishlash va konfiguratsiyani yuklash uchun birlik testlarini bajaring.
+- Eng kichik muvaffaqiyatli o‘qish va yozish yo‘llarini ilova keyinchalik ishlatadigan SDK yoki CLI shaklining o‘zida sinab ko‘ring.
+- Kutilayotgan tranzaksiya xeshlari, holatlari, hodisalar va holat o‘qishlarini sinov artefaktlariga yozib oling.
 
-Buni [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) va [SDK Darsliklar](/uz/guide/tutorials/) ko‘ring.
+[Iroha 3 ni ishga tushirish](/uz/get-started/launch-iroha.md) va [SDK o‘quv qo‘llanmalari](/uz/guide/tutorials/) sahifalariga qarang.
 
-## Ulashilgan Testnet Darvoza {#shared-testnet-gate}
+## Umumiy sinov tarmog‘i bosqichi {#shared-testnet-gate}
 
-- API endpoint xatti-harakati, to‘lovlar, hisobni moliyalashtirish, kechikish va operatsion mashqlar uchun Taira yoki boshqa umumiy testnetdan foydalaning.
-- Jonli testnet yozuvlarini ixtiyoriy qilganda, odatiy test ishlari tarmoq mavjudligiga bog‘liq bo‘lmaydi yoki testnet mablag‘larini sarflamaydi.
-- Har bir jonli test tranzaksiyasini yuborishdan oldin imzolovchi mablag‘ini, to‘lov aktivining metadata ma’lumotlarini, ruxsat beruvchi asosiy huquqlarni va kutilayotgan holatni tekshiring.
-- Terminal holatni kuting, so‘ng natijaviy holatni faqat o‘qish uchun so‘rov bilan tekshiring.
+- So‘nggi nuqtalar ishlashi, komissiyalar, hisobga mablag‘ kiritish, kechikish va operatsion mashqlar uchun Taira yoki boshqa umumiy sinov tarmog‘idan foydalaning.
+- Jonli sinov tarmog‘iga yozish faqat ataylab yoqilganda ishlasin. Shunda oddiy testlar tarmoq mavjudligiga bog‘liq bo‘lmaydi va sinov tarmog‘idagi mablag‘ni sarflamaydi.
+- Har bir jonli sinov tranzaksiyasini yuborishdan oldin imzolovchi mablag‘ini, komissiya aktivi metama’lumotlarini, vakolatli hisob ruxsatlarini va kutilayotgan holatni tekshiring.
+- Yakuniy holatni kuting, keyin hosil bo‘lgan holatni faqat o‘qiydigan so‘rov bilan tekshiring.
 
-Buni [SORA 3 ustida qurish: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md) ko‘ring.
+[SORA 3 asosida ishlab chiqish: Taira va Minamoto](/uz/get-started/sora-nexus-dataspaces.md) sahifasiga qarang.
 
-## Asosiy tarmoq yoki Ishlab chiqarish eshigi {#mainnet-or-production-gate}
+## Asosiy tarmoq yoki ishlab chiqarish bosqichi {#mainnet-or-production-gate}
 
-- Ishlab chiqarish uchun alohida imzolovchilar, mablag‘lar, domenlar va konfiguratsiya yo‘llaridan foydalaning. Sinov tarmog‘i kalitlari yoki kran haqidagi taxminlarni ishlab chiqarishga ko‘chirmang.
+- Ishlab chiqarish uchun alohida imzolovchilar, mablag‘, domenlar va konfiguratsiya yo‘llaridan foydalaning. Sinov tarmog‘i kalitlarini yoki kranga oid taxminlarni ishlab chiqarish muhitiga ko‘chirmang.
 - Zarur SDK o‘rtasidagi ssenariylarni [Moslik matritsasi](/uz/reference/compatibility-matrix.md) yordamida tasdiqlang. Joylashtirishda ishlatiladigan aniq CLI, tugun ikkilik fayli, konfiguratsiya va tarmoq relizini alohida mahkamlang va sinang.
-- Chiqarish oynasidan oldin ruxsatlarni, to‘lov homiyligini, stavka cheklovlarini, monitoringni, zaxira holatini va qaytarish mezonlarini ko‘rib chiqing.
-- Yuqori ta’sirga ega yozuvlar uchun yozma tranzaksiya yoki migratsiya rejasini talab qiling.
+- Reliz oynasidan oldin ruxsatlar, komissiya homiyligi, so‘rovlar tezligi cheklovlari, monitoring, zaxira nusxalar holati va ortga qaytarish mezonlarini ko‘rib chiqing.
+- Katta ta’sirli yozuvlar uchun yozma tranzaksiya yoki migratsiya rejasini talab qiling.
 
-## Qaytarish va Tiklash {#rollback-and-recovery}
+## Ortga qaytarish va tiklash {#rollback-and-recovery}
 
-- Kod joylashtirish orqali qaysi o‘zgarishlarni bekor qilish mumkinligini, qaysi o‘zgarishlar zanjirda tranzaksiya talab qilishini va qaysi o‘zgarishlarni to‘g‘ridan-to‘g‘ri bekor qilib bo‘lmasligini aniqlang.
-- Zanjir ustidagi ma'lumot o'zgarishlari uchun birinchi ishlab chiqarish yozuvidan oldin kompensatsion tranzaksiyalar yoki ko'chirish skriptlarini tayyorlang.
-- Tarmoq o'zgarishlari uchun, chiqarilish vaqtida avvalgi ikkilik fayl, konfiguratsiya paketi, imzolanmış blokcheyn genesis va operatsion ishlash qo'llanmasini mavjud holda saqlang.
-- Radd etish darajasi, navbat o‘sishi, kechikish yoki tarmoq hamkorining sog‘lig‘i kabi obyektiv signallarga asoslanib rolloutni to‘xtatish uchun qaror nuqtasini belgilang.
+- Qaysi o‘zgarishlarni kodni qayta joylashtirish bilan ortga qaytarish mumkinligini, qaysilari zanjirdagi tranzaksiyani talab qilishini va qaysilarini bevosita bekor qilib bo‘lmasligini belgilang.
+- Zanjirdagi ma’lumotlarni o‘zgartirish uchun ishlab chiqarish muhitidagi birinchi yozuvdan oldin o‘zgarishni qoplaydigan tranzaksiyalar yoki migratsiya skriptlarini tayyorlang.
+- Tarmoqdagi o‘zgarishlar uchun reliz davomida oldingi bajariladigan fayl, konfiguratsiya to‘plami, imzolangan genezis va ish yo‘riqnomasini qo‘l ostida saqlang.
+- Tugunni yangilashdan oldin uni to‘xtating va yangi bajariladigan faylni `--check-config`, `--check-storage` va `--check-replay` bilan ishga tushiring. Bu tekshiruvlar saqlangan reyestrni o‘zgartirmaydi.
+- Rad etishlar ulushi, navbat o‘sishi, kechikish yoki tugunlar holati kabi xolis ko‘rsatkichlar asosida bosqichma-bosqich chiqarishni to‘xtatish uchun qaror nuqtasini belgilang.
 
-## Yakuni ro‘yxat {#final-checklist}
+## Yakuniy nazorat ro‘yxati {#final-checklist}
 
-- Konfiguratsiya muhitga xos va faqat test uchun mo‘ljallangan maxfiy ma’lumotlarni o‘z ichiga olmaydi.
-- Tranzaksiya takrorlash xulq-atvori idempotent yoki aniq chegaralangan.
-- Ilova rad etish, muddati tugash, vaqt tugashi va API tugun mavjud emasligi xatolarini ajrata oladi.
-- Monitoring oqim tezligi, kechikish, navbat chuqurligi, rad etishlar, ko‘rinish o‘zgarishlari va tegishli biznes voqealarini o‘z ichiga oladi.
-- Operatorlar kutilgan nosozlik holatlari uchun ish qo'llanmalarga ega.
-- Xavfsizlik tekshiruvi asosiy saqlash, ruxsatlar, tarmoqga ochiqlik va avtomatlashtirish ruxsat tamoyilini qamrab oldi.
+- Konfiguratsiya aynan shu muhitga xos va unda faqat sinov uchun mo‘ljallangan sirlar yo‘q.
+- Tranzaksiyani qayta yuborish idempotent yoki aniq cheklangan.
+- Ilova rad etish, muddat tugashi, taym-aut va so‘nggi nuqtaning mavjud emasligi bilan bog‘liq xatolarni bir-biridan farqlay oladi.
+- Monitoring o‘tkazish qobiliyati, kechikish, navbat chuqurligi, rad etishlar, ko‘rinishni almashtirishlar va tegishli biznes hodisalarini qamrab oladi.
+- Operatorlarda kutiladigan nosozlik turlari uchun ish yo‘riqnomalari bor.
+- Xavfsizlik tekshiruvi kalitlarni saqlash, ruxsatlar, tarmoq ochiqligi va avtomatlashtirish vakolatlarini qamrab olgan.

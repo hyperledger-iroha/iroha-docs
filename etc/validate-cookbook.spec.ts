@@ -50,10 +50,7 @@ async function fixture(): Promise<string> {
     COOKBOOK_ROUTES.map((route) => {
       let source = route === 'index.md' ? '# Cookbook\n' : VALID_RECIPE
       if (route === 'query-ledger-state.md') {
-        source = source.replace(
-          'iroha --help',
-          `DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'`,
-        )
+        source = source.replace('iroha --help', `iroha ledger domain list --filter 'id = "universal.universal"'`)
       }
       return writeFile(path.join(cookbook, route), source)
     }),
@@ -151,7 +148,7 @@ const filter = { Pipeline: { Transaction: { status: 'Committed' } } }`,
 
     const issues = await validateCookbook(root)
     expect(issues).toContain(
-      'stream-events.md: Taira SSE examples must use the current FilterExpr transaction-status form',
+      'stream-events.md: Taira SSE examples must use the text filter grammar for the transaction status',
     )
     expect(issues).toContain('stream-events.md: contains the retired typed event-filter shape')
   })
@@ -161,7 +158,7 @@ const filter = { Pipeline: { Transaction: { status: 'Committed' } } }`,
     const target = path.join(root, 'src', 'cookbook', 'stream-events.md')
     const source = (await readFile(target, 'utf8')).replace(
       'iroha --help',
-      `const filter = { op: 'eq', args: ['tx_status', 'Approved'] }
+      `const filter = 'tx_status = "Approved"'
 const url = new URL('/v1/events/sse', baseUrl)
 async function* streamOnce() {
   await reconcile()
@@ -214,32 +211,32 @@ jq -e '.result == [3, 5]' address.json`,
     )
   })
 
-  test('rejects retired nested query predicate JSON', async () => {
+  test('rejects retired query predicate JSON', async () => {
     const root = await fixture()
     const target = path.join(root, 'src', 'cookbook', 'query-ledger-state.md')
     const source = (await readFile(target, 'utf8')).replace(
+      `iroha ledger domain list --filter 'id = "universal.universal"'`,
       `DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'`,
-      `DOMAIN_PREDICATE='{"Atom":{"Id":{"Atom":{"Equals":"wonderland.universal"}}}}'`,
     )
     await writeFile(target, source)
 
     const issues = await validateCookbook(root)
-    expect(issues).toContain('query-ledger-state.md: domain filtering must use the current lightweight predicate JSON')
-    expect(issues).toContain('query-ledger-state.md: contains the retired nested typed-predicate JSON')
+    expect(issues).toContain('query-ledger-state.md: domain filtering must use the text filter grammar')
+    expect(issues).toContain('query-ledger-state.md: contains the retired predicate JSON')
   })
 
   test('rejects an inlined retired query predicate without the expected variable', async () => {
     const root = await fixture()
     const target = path.join(root, 'src', 'cookbook', 'query-ledger-state.md')
     const source = (await readFile(target, 'utf8')).replace(
-      `DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'`,
+      `iroha ledger domain list --filter 'id = "universal.universal"'`,
       `curl --data '{"Atom":{"Id":{"Atom":{"Equals":"wonderland.universal"}}}}'`,
     )
     await writeFile(target, source)
 
     const issues = await validateCookbook(root)
-    expect(issues).toContain('query-ledger-state.md: domain filtering must use the current lightweight predicate JSON')
-    expect(issues).toContain('query-ledger-state.md: contains the retired nested typed-predicate JSON')
+    expect(issues).toContain('query-ledger-state.md: domain filtering must use the text filter grammar')
+    expect(issues).toContain('query-ledger-state.md: contains the retired predicate JSON')
   })
 
   test('requires the canonical policy-derived multisig account', async () => {

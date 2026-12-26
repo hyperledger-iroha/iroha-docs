@@ -3,43 +3,43 @@ translation_locale: pt
 translation_source: /guide/security/password-security.md
 translation_source_hash: 093be5b91700b9a6f85b45dc873c8c29d90397d5c9e3c842a77bfb03e97b37da
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Segurança de Senha {#password-security}
+# Segurança de senhas {#password-security}
 
-Senhas podem proteger consoles de operadores, armazenamentos secretos, backups e arquivos de chave locais. Uma senha é apenas um controle. Use-a junto com a custódia segura de chaves, controles de acesso e autenticação multifator onde estiver disponível.
+As senhas podem proteger consoles de operador, repositórios de segredos, backups e arquivos de chaves locais. Uma senha é apenas um dos controles. Use-a junto com a custódia segura de chaves, controles de acesso e autenticação multifator, quando disponível.
 
-## Use senhas únicas e geradas {#use-unique-generated-passwords}
+## Usar senhas únicas e geradas {#use-unique-generated-passwords}
 
 - Gere uma senha diferente para cada conta e ambiente.
-- Use um gerenciador de senhas para criar e armazenar senhas longas e aleatórias.
-- Use uma frase-senha de várias palavras apenas quando suas palavras forem selecionadas aleatoriamente de uma lista suficientemente grande.
-- Mantenha nomes, datas, endereços, citações, padrões de teclado e fragmentos reutilizados fora das senhas.
-- Use um token gerado pelo serviço ou uma chave criptográfica em vez de uma senha digitada por um humano quando o serviço suportar esse método.
+- Use um gerenciador de senhas para criar e armazenar senhas aleatórias longas.
+- Use uma frase-senha com várias palavras somente quando elas forem escolhidas aleatoriamente em uma lista suficientemente grande.
+- Não use em senhas nomes, datas, endereços, citações, padrões de teclado nem trechos reutilizados.
+- Use um token gerado pelo serviço ou uma chave criptográfica em vez de uma senha digitada por uma pessoa quando o serviço oferecer suporte a esse método.
 
 O comprimento e a imprevisibilidade importam mais do que substituições decorativas. Adicionar um símbolo a uma palavra previsível não torna o resultado seguro.
 
-## Proteger Contas Baseadas em Senha {#protect-password-based-accounts}
+## Proteger contas baseadas em senha {#protect-password-based-accounts}
 
-- Ative a autenticação multifator resistente a phishing onde estiver disponível.
-- Aplique limites de taxa, política de bloqueio e alertas para falhas de autenticação repetidas.
-- Envie senhas apenas por canais autenticados e criptografados.
-- Mantenha senhas e códigos de recuperação fora de logs, linhas de comando, repositórios de código-fonte, arquivos de configuração, tickets e chats.
-- Armazene verificadores de senha do lado do servidor com uma função de hash de senha com sal e difícil de processar na memória, e parâmetros apropriados para a implantação.
+- Habilite a autenticação multifator resistente a phishing onde ela estiver disponível.
+- Aplique limites de taxa de requisições, uma política de bloqueio e alertas a falhas de autenticação repetidas.
+- Envie senhas somente por canais autenticados e criptografados.
+- Mantenha senhas e códigos de recuperação fora de logs, linhas de comando, repositórios de código-fonte, arquivos de configuração, chamados e chats.
+- Armazene os verificadores de senha do lado do servidor com uma função de hash de senhas com salt e uso intensivo de memória, com parâmetros adequados à implantação.
 
-## Armazenamento, Recuperação e Substituição {#storage-recovery-and-replacement}
+## Armazenamento, recuperação e substituição {#storage-recovery-and-replacement}
 
-- Use um gerenciador de senhas auditado com backups criptografados e testados.
-- Armazene os códigos de recuperação separadamente do dispositivo que eles recuperam. Uma cópia em papel protegida offline pode ser apropriada para o material de recuperação.
-- Limite o acesso às exportações do gerenciador de senhas e mídias de backup.
-- Substitua uma senha após suspeita de exposição, reutilização não autorizada ou um evento de política que exija substituição.
+- Use um gerenciador de senhas auditado, com backups criptografados e testados.
+- Guarde os códigos de recuperação separados do dispositivo que eles recuperam. Uma cópia offline protegida, em papel, pode ser adequada para o material de recuperação.
+- Limite o acesso às exportações do gerenciador de senhas e às mídias de backup.
+- Substitua uma senha após suspeita de exposição, reutilização não autorizada ou um evento de política que exija a substituição.
 - Teste os procedimentos de recuperação de conta antes do lançamento em produção.
 
 ::: warning
 
-Uma senha que desbloqueia uma chave privada não pode tornar segura uma cópia exposta dessa chave. Se houver suspeita de exposição da chave privada, siga o procedimento de substituição ou revogação de chave da implantação.
+Uma senha que desbloqueia uma chave privada não pode tornar segura uma cópia exposta dessa chave. Se houver suspeita de exposição da chave privada, siga o procedimento de substituição ou revogação de chaves da implantação.
 
 :::
 
-Veja [Segurança Operacional](./operational-security.md) e [Armazenando Chaves Criptográficas](./storing-cryptographic-keys.md).
+Consulte [Segurança operacional](./operational-security.md) e [Armazenar chaves criptográficas](./storing-cryptographic-keys.md).

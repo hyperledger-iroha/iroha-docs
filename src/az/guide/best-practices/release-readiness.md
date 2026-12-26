@@ -1,52 +1,53 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 984957526424a4e0ec9f29a6da1bb64699245bb135e8157bbe684bc3d87de4cc
+translation_source_hash: 5acf21c5fb677817a8e22382148ff9ebb5bf84eca95ddcae0f05d0e96346f5a7
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Buraxılış Hazırlığı {#release-readiness}
+# Buraxılışa hazırlıq {#release-readiness}
 
-Bir Iroha tətbiqini və ya şəbəkə dəyişikliklərini təşviq etməzdən əvvəl müvafiq riski aşkar edə biləcək ən kiçik mühitdə davranışı sübut edin, sonra paylaşılmış test şəbəkəsi və istehsal qapılarından diqqətlə keçin.
+Iroha tətbiqinin və ya şəbəkəsinin dəyişikliyini növbəti mərhələyə keçirməzdən əvvəl davranışı müvafiq riski üzə çıxara bilən ən kiçik mühitdə təsdiqləyin, sonra ortaq test şəbəkəsinin və real istismarın yoxlama mərhələlərindən ardıcıl keçin.
 
-## Localnet Qapısı {#localnet-gate}
+## Lokal şəbəkə mərhələsi {#localnet-gate}
 
-- Eyni Iroha trayla və ən yaxın praktik doğrulayıcı sayı ilə istifadə olunacaq müvəqqəti lokal şəbəkəni işə salın.
-- Əməliyyat qurucuları, sorğu təhlili, rədd etmə idarəsi və konfiqurasiya yükləməsi üçün vahid testləri işə salın.
-- Daha sonra tətbiqin istifadə edəcəyi eyni SDK və ya CLI formasından keçən ən kiçik uğurlu oxu və yazı yollarını məşq edin.
-- Gözlənilən əməliyyat kriptoqrafik xəşlərini, statusları, hadisələri və vəziyyət oxumalarını test sənədlərində qeyd edin.
+- Eyni Iroha buraxılış xətti və praktik olaraq ən yaxın sayda validatorla müvəqqəti lokal şəbəkə işə salın.
+- Tranzaksiya qurucuları, sorğu cavablarının təhlili, rəddlərin emalı və konfiqurasiyanın yüklənməsi üçün modul testlərini icra edin.
+- Ən kiçik uğurlu oxuma və yazma yollarını tətbiqin sonradan istifadə edəcəyi eyni SDK və ya CLI forması ilə sınaqdan keçirin.
+- Gözlənilən tranzaksiya heşlərini, statusları, hadisələri və vəziyyət oxunuşlarını test artefaktlarında saxlayın.
 
-Baxın [Başlat Iroha 3](/az/get-started/launch-iroha.md) və [SDK Dərsliklər](/az/guide/tutorials/).
+[Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md) və [SDK dərslikləri](/az/guide/tutorials/) səhifələrinə baxın.
 
-## Paylaşılan Testnet Qapısı {#shared-testnet-gate}
+## Ortaq test şəbəkəsi mərhələsi {#shared-testnet-gate}
 
-- API son nöqtə davranışı, ödəniş haqları, hesabın maliyyələşdirilməsi, gecikmə və əməliyyat məşqləri üçün Taira və ya başqa bir paylaşılan testnet-dən istifadə edin.
-- Canlı testnet yazılarını könüllü saxlayın ki, adi test işləri şəbəkənin mövcudluğuna bağlı olmayacaq və testnet vəsaitlərini xərcləməyəcək.
-- Hər bir canlı test əməliyyatını təqdim etməzdən əvvəl kriptoqrafik imzaçının maliyyələşdirilməsini, ödəniş aktivinin metadatasını, icazə verən əsas icazələrini və gözlənilən vəziyyəti təsdiqləyin.
-- Terminal vəziyyət üçün gözləyin, sonra əldə olunan vəziyyəti yalnız oxumaq üçün sorğu ilə yoxlayın.
+- Son nöqtələrin davranışını, komissiyaları, hesabların maliyyələşdirilməsini, gecikməni və əməliyyat məşqlərini yoxlamaq üçün Taira və ya başqa ortaq test şəbəkəsindən istifadə edin.
+- Canlı test şəbəkəsinə yazmaları standart olaraq söndürülmüş saxlayın ki, adi test icraları şəbəkənin əlçatanlığından asılı olmasın və test şəbəkəsinin vəsaitini xərcləməsin.
+- Hər canlı test tranzaksiyasını göndərməzdən əvvəl imzalayanın vəsaitini, komissiya aktivinin metaməlumatını, səlahiyyətli hesabın icazələrini və gözlənilən vəziyyəti yoxlayın.
+- Yekun statusu gözləyin, sonra yaranan vəziyyəti yalnız oxuyan sorğu ilə yoxlayın.
 
-Bax [SORA 3 üzərində qurun: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md).
+[SORA 3 üçün tətbiqlərin hazırlanması: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md) səhifəsinə baxın.
 
-## Əsas şəbəkə və ya İstehsal Qapısı {#mainnet-or-production-gate}
+## Əsas şəbəkə və ya real istismar mərhələsi {#mainnet-or-production-gate}
 
-- Ayrı istehsal kriptoqrafik imzalayıcılarından, maliyyələşdirmədən, domenlərdən və konfiqurasiya yollarından istifadə edin. Testnet açarlarını və ya testnet maliyyələşdirmə xidməti fərziyyələrini təşviq etməyin.
-- Tələb olunan çarpaz-SDK ssenariləri [Uyğunluq Matrisi](/az/reference/compatibility-matrix.md) ilə təsdiqləyin. Ayrı-ayrılıqda yerləşdirmədə istifadə olunan dəqiq CLI, şəbəkə həmkarı ikili faylı, konfiqurasiya və şəbəkə buraxılışını pinləyin və test edin.
-- Buraxılış pəncərəsindən əvvəl icazələri, ödəniş sponsorluğunu, tarif limitlərini, monitorinqi, ehtiyat nüsxə vəziyyətini və geri qaytarma kriteriyalarını nəzərdən keçirin.
-- Yüksək təsirə malik yazılar üçün yazılı əməliyyat və ya miqrasiya planı tələb edin.
+- Real istismar üçün ayrı imzalayanlardan, vəsaitdən, domenlərdən və konfiqurasiya yollarından istifadə edin. Test şəbəkəsinin açarlarını və faucet xidmətinə əsaslanan fərziyyələri real istismara keçirməyin.
+- Tələb olunan SDK-lararası ssenariləri [Uyğunluq matrisi](/az/reference/compatibility-matrix.md) ilə təsdiqləyin. Yerləşdirmənin istifadə etdiyi dəqiq CLI, qovşaq icra faylı, konfiqurasiya və şəbəkə buraxılışını ayrıca bərkidin və sınaqdan keçirin.
+- Buraxılış vaxtından əvvəl icazələri, komissiya sponsorluğunu, sorğu tezliyi limitlərini, monitorinqi, ehtiyat nüsxələrin vəziyyətini və əvvəlki versiyaya qayıdış meyarlarını nəzərdən keçirin.
+- Yüksək təsirli yazmalar üçün yazılı tranzaksiya və ya miqrasiya planı tələb edin.
 
-## Geri alma və Bərpa {#rollback-and-recovery}
+## Əvvəlki versiyaya qayıtma və bərpa {#rollback-and-recovery}
 
-- Hansı dəyişikliklərin kod yerləşdirmə vasitəsilə geri alınacağını, hansılarının zəncirdə əməliyyat tələb etdiyini və hansılarının birbaşa geri alınamayacağını müəyyən edin.
-- Zəncirdaxili məlumat dəyişikləri üçün, ilk istehsal yazısından əvvəl kompensasiyaedici əməliyyatları və ya miqrasiya skriptlərini hazırlayın.
-- Şəbəkə dəyişiklikləri üçün buraxılış zamanı əvvəlki ikilik, konfiqurasiya paketi, imzalanmış blokçeyn başlanğıc faylı və əməliyyat icra kitabçasını əlçatan saxlayın.
-- Reddedilmə dərəcəsi, sıra artımı, gecikmə və ya şəbəkə tərəfdaşının sağlamlığı kimi obyektiv siqnallara əsaslanaraq yayımı dayandırmaq üçün bir qərar nöqtəsi təyin edin.
+- Hansı dəyişikliklərin kodun yerləşdirilməsi ilə geri qaytarıla biləcəyini, hansılarının zəncirdaxili tranzaksiya tələb etdiyini və hansılarının birbaşa geri qaytarıla bilmədiyini müəyyən edin.
+- Zəncirdəki məlumatların dəyişdirilməsi üçün real istismarda ilk yazmadan əvvəl kompensasiyaedici tranzaksiyalar və ya miqrasiya skriptləri hazırlayın.
+- Şəbəkə dəyişiklikləri üçün buraxılış zamanı əvvəlki icra faylını, konfiqurasiya dəstini, imzalanmış genezisi və istismar reqlamentini əlçatan saxlayın.
+- Qovşağı yeniləməzdən əvvəl onu dayandırın və yeni icra faylını `--check-config`, `--check-storage` və `--check-replay` ilə işə salın. Bu yoxlamalar saxlanılmış reyestri dəyişmir.
+- Rədd edilmə nisbəti, növbənin böyüməsi, gecikmə və ya qovşaqların sağlamlığı kimi obyektiv siqnallara əsasən yayımın dayandırılması üçün qərar nöqtəsi müəyyən edin.
 
-## Son Yoxlama Siyahısı {#final-checklist}
+## Yekun yoxlama siyahısı {#final-checklist}
 
-- Konfiqurasiya mühitə xasdır və yalnız test üçün nəzərdə tutulmuş gizli məlumatları özündə saxlamır.
-- Əməliyyatın təkrar cəhdi davranışı idempotentdir və ya açıq şəkildə məhdudlaşdırılıb.
-- Tətbiq rədd edilməni, müddətin bitməsini, zaman aşımını və API son nöqtənin əlçatan olmaması xətalarını fərqləndirə bilər.
-- Monitorinq keçirilmə sürəti, gecikmə, növbə dərinliyi, rədd etmələr, görünüş dəyişiklikləri və müvafiq biznes hadisələrini əhatə edir.
-- Operatorların gözlənilən nasazlıq rejimləri üçün iş kitabçaları var.
-- Təhlükəsizlik yoxlaması əsas saxlama, icazələr, şəbəkə açıqlığı və avtomatlaşdırma səlahiyyət prinsiplərini əhatə etdi.
+- Konfiqurasiya mühitə xasdır və yalnız test üçün nəzərdə tutulmuş məxfi dəyərləri ehtiva etmir.
+- Tranzaksiyaların təkrar cəhd davranışı idempotentdir və ya açıq şəkildə məhdudlaşdırılıb.
+- Tətbiq rədd edilməni, müddətin bitməsini, vaxt aşımını və son nöqtənin əlçatmazlığını bir-birindən ayıra bilir.
+- Monitorinq ötürmə qabiliyyətini, gecikməni, növbənin dərinliyini, rəddləri, raund dəyişikliklərini və müvafiq biznes hadisələrini əhatə edir.
+- Operatorların gözlənilən nasazlıq növləri üçün istismar reqlamentləri var.
+- Təhlükəsizlik yoxlaması açar kastodisini, icazələri, şəbəkənin açıqlığını və avtomatlaşdırmanın səlahiyyətlərini əhatə edib.

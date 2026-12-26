@@ -1,53 +1,54 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/best-practices/data-modeling.md
-translation_source_hash: 423f8c17d5d7072d1733ccac2337d70243f6e725f7786e9f2fc7052b0dc7444d
+translation_source_hash: 0d75717181cf9b5931d9330e9b774c4909ea9a3dd90d56d23854fa22aea5f02a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 資料建模 {#data-modeling}
 
-賬本資料應該圍繞所有權,轉移行為,許可界限和查詢模式進行模擬.選擇可以支援可審計性和確定性執行的最小的鏈上表示.
+帳本資料應圍繞擁有權、移轉行為、權限邊界與查詢模式來建模。請選擇能夠支援可稽核性與確定性執行的最小鏈上表示法。
 
-## 域名和帳戶 {#domains-and-accounts}
+## 網域與帳戶 {#domains-and-accounts}
 
-- 使用域名來表示管理和政策邊界. 保持域名穩定,因為它們出現在帳戶和資產識別器中.
-- 避免一個單個帳戶載入不相關的責任. 使用使用者,服務,觸發器,運營商和費用贊助者的單獨帳戶.
-- 在配置和測試中使用規範帳戶和域名識別符號. Iroha 名字在規範解析後對案例敏感.
-- 保持測試和生產身份在名稱,域名和配置檔案路徑中明顯分別.
+- 使用網域表示行政與政策邊界。網域名稱應保持穩定，因為它們會出現在帳戶別名與資產別名中。帳戶 ID 不包含網域。
+- 避免讓單一帳戶承擔互不相關的責任。使用者、服務、觸發器、維運人員與費用贊助者應使用不同的帳戶。
+- 在設定與測試中使用規範的帳戶與網域識別碼。Iroha 名稱在規範剖析後區分大小寫。
+- 讓測試與正式環境的身分，在名稱、網域與設定檔路徑上能夠明顯區分。
 
-檢視 [域名](/zh-hant/blockchain/domains.md), [帳戶](/zh-hant/blockchain/accounts.md)和 [名稱](/zh-hant/reference/naming.md).
+請參閱[網域](/zh-hant/blockchain/domains.md)、[帳戶](/zh-hant/blockchain/accounts.md)與[命名慣例](/zh-hant/reference/naming.md)。
 
-## 資產和 NFTs {#assets-and-nfts}
+## 資產與 NFT {#assets-and-nfts}
 
-- 使用數值資產來計算可轉移的餘額和數量.
-- 使用 NFTs 或特定域的物件用於獨有的記錄.
-- 避免僅在後設資料中編碼承載價值的狀態。資產和 NFTs 提供後設資料所不具備的生命週期事件、轉移語意和權限檢查。
-- 在將資產暴露於應用程式之前,定義準確性,供應政策,發行人責任和銷毀/鑄造許可權.
+- 對同質化餘額與可移轉的數量使用數值資產。
+- 對具有唯一擁有者的記錄使用 NFT 或領域專屬的物件。
+- 避免只在中繼資料中編碼承載價值的狀態。資產與 NFT 提供中繼資料所沒有的生命週期事件、移轉語意與權限檢查。
+- 在向應用程式公開資產之前，先定義精確度、供應政策、發行方責任，以及銷毀與鑄造的授權主體。
 
-檢視 [資產](/zh-hant/blockchain/assets.md), [NFTs](/zh-hant/blockchain/nfts.md), 和 [RWAs](/zh-hant/blockchain/rwas.md).
+請參閱[資產](/zh-hant/blockchain/assets.md)、[NFT](/zh-hant/blockchain/nfts.md) 與[現實世界資產（RWA）](/zh-hant/blockchain/rwas.md)。
 
-## 超級資料 {#metadata}
+## 中繼資料 {#metadata}
 
-- 使用大型賬本物件的緊屬性,如標籤,整合 IDs,政策標誌,雜湊, URIs 或內容地址引用的後設資料.
-- 保持穩定和記錄的後設資料金鑰.在客戶依賴後更改關鍵名字會造成遷移問題.
-- 不要直接儲存大型檔案,日誌,私人使用者資料或高率應用狀態在後設資料中.
-- 當後設資料指向鏈外資料時,儲存可驗證的引用,例如內容雜湊, URI, SoraFS 路徑,明確參考或緊密承諾.
+- 使用中繼資料存放帳本物件的精簡屬性，例如標籤、整合 ID、政策旗標、雜湊、URI 或以內容定址的參照。
+- 讓中繼資料鍵保持穩定並加以記錄。在用戶端依賴鍵名稱之後才變更鍵名稱，會造成遷移問題。
+- 不要將大型文件、日誌、使用者的私人資料或頻繁變動的應用程式狀態直接儲存在中繼資料中。
+- 當中繼資料指向鏈外資料時，請儲存可驗證的參照，例如內容雜湊、URI、SoraFS 路徑、資訊清單參照或精簡的承諾。
 
-檢視[後設資料和賬本儲存選項](/zh-hant/guide/configure/metadata-and-store-assets.md)和 [後設資料](/zh-hant/blockchain/metadata.md).
+請參閱[中繼資料與帳本儲存方式的選擇](/zh-hant/guide/configure/metadata-and-store-assets.md)與[中繼資料](/zh-hant/blockchain/metadata.md)。
 
-## 根據模型的許可證 {#permissions-by-model}
+## 依模型設計權限 {#permissions-by-model}
 
-- 設計角色圍繞著業務運營,而不是實施便利性.一個以工作或服務命名的角色比一個以廣泛技術能力命名的角色更容易進行審計.
-- 擴充套件許可權令牌到滿足工作流程的最小物件.
-- 作為高影響許可權,鑄造、銷毀,對等節點管理,執行器更改,觸發管理和後設資料突變的許可權.
-- 為臨時許可權新增明確的撤銷和輪替程式。
+- 圍繞業務操作設計角色，而不是圍繞實作上的便利。以職務或服務命名的角色，比以廣泛技術能力命名的角色更容易稽核。
+- 將權限權杖的範圍限縮至能滿足工作流程的最小物件。
+- 將鑄造、銷毀、對等節點管理、執行器變更、觸發器管理與中繼資料變更的權限，視為高影響權限。
+- 在上線之前決定由誰持有全網路範圍的權限。在預設執行器下，其中部分權限只能由創世區塊授予，包括 `CanManagePeers`、`CanManageRoles` 與 `CanUpgradeExecutor`。
+- 為暫時性權限加入明確的撤銷與輪替程序。
 
-檢視 [許可證](/zh-hant/blockchain/permissions.md)和 [許可證代幣 ](/zh-hant/reference/permissions.md).
+請參閱[權限](/zh-hant/blockchain/permissions.md)與[權限權杖](/zh-hant/reference/permissions.md)。
 
-## 查詢形狀 {#query-shape}
+## 查詢設計 {#query-shape}
 
-- 選擇支援應用程式最經常需要的查詢的識別符號和後設資料金鑰.
-- 頁面化廣泛的結果集,避免使用者介面需要無限制的帳本範圍掃描正常操作.
-- 每當它們用於關鍵的應用行為時,將鏈外索引從賬本資料和事件中可重建.
+- 選擇能支援應用程式最常用查詢的識別碼與中繼資料鍵。
+- 對大範圍的結果集進行分頁，並避免讓使用者介面的一般動作需要不受限制地掃描整個帳本。
+- 只要鏈外索引用於關鍵的應用程式行為，就應確保可以從帳本資料與事件重建這些索引。

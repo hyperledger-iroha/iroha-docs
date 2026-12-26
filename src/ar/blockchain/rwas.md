@@ -1,45 +1,53 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# الأصول الواقعية {#real-world-assets}
+# أصول العالم الحقيقي {#real-world-assets}
 
-الأصول الواقعية (RWAs) تمثل الأصول خارج السلسلة التي يتم تتبع ملكيتها أو السيطرة عليها على السلسلة. في Iroha، يعتبر RWA دفعة مسجلة في دفتر السجل البلوكشين مع معرف تم إنشاؤه، وحساب مالك، وكمية، وبيانات تجارية، وأصل/سجل المصدر، ووسائط التحكم في دورة الحياة اختيارية.
+تمثّل أصول العالم الحقيقي (RWA) أصولًا خارج السلسلة تُتتبَّع ملكيتها أو السيطرة عليها على السلسلة. وفي Iroha، تكون RWA وحدة مسجّلة في دفتر الأستاذ لها معرّف مولَّد وحساب مالك وكمية وبيانات وصفية تجارية وبيانات منشأ وضوابط اختيارية لدورة الحياة.
 
-RWAs يختلف عن أرصدة الأصول الرقمية:
+::: warning
 
-- الأصل الرقمي هو رصيد قابل للاستبدال يحتفظ به حساب
-- يعد NFT سجلاً فريداً على السلسلة له مالك واحد
-- الـ RWA هو جزء يمكنه حمل بيانات الأعمال الوصفية، والكمية، والاحتجازات، والتجميدات، وحالة الاسترداد، والأصل، وسياسة المتحكم
+ترفض وحدة التنفيذ الافتراضية كل تعليمات RWA، حتى في كتلة التكوين. وعلى شبكة تستخدمها يمكنك قراءة بيانات RWA، لكن الاستعلامات لا تُرجع شيئًا لأن أحدًا لا يستطيع تسجيل وحدة. ولاستخدام RWA، يجب أن تثبّت الشبكة [وحدة تنفيذ](/ar/blockchain/permissions.md#runtime-validators) تقبل `RwaInstructionBox`. وتصف بقية هذه الصفحة ما تفعله التعليمات على شبكة كهذه.
 
-استخدم RWAs عندما يحتاج دفتر الأستاذ البلوكتشين إلى تمثيل دفعة محددة خارج السلسلة بدلاً من مجرد رصيد قابل للاستبدال.
+:::
 
-## RWA دفعة {#rwa-lot}
+لتمثيل أصل خارج السلسلة على شبكة تستخدم وحدة التنفيذ الافتراضية، استخدم [أصلًا عدديًا](/ar/blockchain/assets.md) للكمية القابلة للتجزئة، أو [رمز NFT](/ar/blockchain/nfts.md) لعنصر واحد، أو [سندًا](/ar/blockchain/financial-instruments.md#bonds) للدين.
 
-تحتوي كمية RWA على:
+تختلف أصول RWA عن أرصدة الأصول العددية:
 
-- `id`: معرّف بروتوكول-معيار مفرد تم إنشاؤه RWA، معروضًا كـ `<hash>$<domain>`
-- `owned_by`: الحساب الذي يمتلك القطعة حالياً
-- `quantity`: الكمية المتبقية التي تمثلها الدفعة
-- `spec`: تحديد الكمية، مثل المقياس العشري
-- `primary_reference`: السجل الرئيسي لنتيجة البروتوكول خارج السلسلة، شهادة، فاتورة، أو مرجع سجل
-- `status`: نص حالة العمل اختياري
-- `metadata`: الحقول المدمجة JSON المستخدمة للسياق التجاري والفهرسة
-- `parents`: المصادر المستخدمة لاشتقاق هذه الدفعة
-- `controls`: حسابات المتحكم، أدوار المتحكم، والعمليات الممكنة للمتحكم
-- `is_frozen` و `held_quantity`: حالة دورة الحياة التي يفرضها بيئة تنفيذ البرامج
+- الأصل العددي رصيد قابل للاستبدال يحمله حساب
+- رمز NFT سجل فريد على السلسلة له مالك واحد
+- RWA وحدة يمكن أن تحمل بيانات وصفية تجارية وكمية وعمليات احتجاز وتجميد وحالة استرداد وبيانات منشأ وسياسة متحكّم
 
-حافظ على حمولة السلسلة مضغوطة. خزّن المستندات القانونية الكبيرة، تقارير التفتيش، وحزم التدقيق خارج WSV، ثم ضع قيمة ملخص تشفيرية، URI، مسار SoraFS، أو مرجع البيان الفني في بيانات RWA.
+استخدم أصول RWA عندما يحتاج دفتر الأستاذ إلى تمثيل وحدة معيّنة خارج السلسلة بدلًا من مجرد رصيد قابل للاستبدال.
 
-## المعرفات {#identifiers}
+## وحدة RWA {#rwa-lot}
 
-`RegisterRwa` لا يقبل `id` الذي يختاره العميل الطالِب، ولا يقبل حقل `owner`. تصبح الجهة المخوِّلة للمعاملة الحساب الأولي `owned_by`، وتولّد بيئة تنفيذ البرنامج `RwaId` في النطاق الهدف.
+تحتوي وحدة RWA على:
 
-الشكل النصي لمعرف RWA هو:
+- `id`: معرّف RWA المعياري المولَّد، ويُعرض بالصيغة `<hash>$<domain>`
+- `owned_by`: الحساب الذي يملك الوحدة حاليًا
+- `quantity`: الكمية القائمة التي تمثّلها الوحدة
+- `spec`: مواصفة الكمية، مثل عدد المنازل العشرية
+- `primary_reference`: المرجع الرئيسي خارج السلسلة لإيصال أو شهادة أو فاتورة أو سجل رسمي
+- `status`: نص اختياري للحالة التجارية
+- `metadata`: حقول JSON صغيرة تُستخدم للسياق التجاري والفهرسة
+- `parents`: الوحدات المصدر التي اشتُقّت منها هذه الوحدة
+- `controls`: حسابات المتحكّمين وأدوار المتحكّمين وعمليات المتحكّم المُفعَّلة
+- `is_frozen` و`held_quantity`: حالة دورة الحياة التي تفرضها بيئة التشغيل
+
+أبقِ الحمولة المخزّنة على السلسلة صغيرة. خزّن المستندات القانونية الكبيرة وتقارير الفحص وحزم المراجعة خارج WSV، ثم ضع ملخصًا تشفيريًا أو URI أو مسار SoraFS أو مرجعًا إلى ملف بيان في البيانات الوصفية لوحدة RWA.
+
+## المعرّفات {#identifiers}
+
+لا تقبل `RegisterRwa` قيمة `id` يختارها المستدعي، ولا تقبل الحقل `owner`. ويصبح حساب تفويض المعاملة هو حساب `owned_by` الأولي، وتولّد بيئة التشغيل `RwaId` في النطاق المستهدف.
+
+الصيغة النصية لمعرّف RWA هي:
 
 ```text
 <generated-hash>$<domain>
@@ -51,39 +59,41 @@ RWAs يختلف عن أرصدة الأصول الرقمية:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-يجب على التطبيقات تخزين معرف الأعمال الخاص بها في `primary_reference` أو `metadata`، ثم اكتشاف `RwaId` الذي تم إنشاؤه من `RwaEvent::Created`، `FindRwas`، `/v1/rwas`، أو مسار المستكشف الذي تم تعيينه بعد اكتمال المعاملة.
+ينبغي أن تخزّن التطبيقات معرّفها التجاري في `primary_reference` أو `metadata`، ثم تعثر على `RwaId` المولَّد من `RwaEvent::Created` أو `FindRwas` أو `/v1/rwas` أو مجموعة مسارات المستكشف بعد اعتماد المعاملة.
 
 ## دورة الحياة {#lifecycle}
 
-تشمل سير العمل الشائعة RWA:
+من أشكال سير العمل الشائعة مع RWA:
 
-|عملية|السلوك المنفذ|
+| العملية | السلوك |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `RegisterRwa`                              |إنشاء دفعة بمعرف مُولد في مجال؛ يصبح مبدأ تفويض المعاملة `owned_by`.|
-| `TransferRwa`                              |نقل الكمية إلى حساب آخر. يمكن للنقل الكامل تغيير `owned_by`. يخلق النقل الجزئي دفعة فرعية منفصلة بمعرف مُنشأ.|
-| `HoldRwa`                                  |كمية الاحتياطي. يتطلب وجود وحدة تحكم مكوَّنة و`hold_enabled`.|
-|`ReleaseRwa`|إزالة الكمية المحتجزة. يتطلب وجود وحدة تحكم مُعدة و`hold_enabled`.|
-| `FreezeRwa`                                |حظر عمليات المالك العادية. يتطلب وحدة تحكم مُعدة و`freeze_enabled`.|
-| `UnfreezeRwa`                              |إعادة تمكين عمليات المالك العادية. يتطلب وجود وحدة تحكم مُكوَّنة و`freeze_enabled`.|
-|`RedeemRwa`|اطرح الكمية من التداول بشكل دائم. يمكن للمالك أو المراقب تقديمها عندما يكون `redeem_enabled` صحيحًا.|
-| `MergeRwas`                                |دمج الكميات من الدفعات الأم ذات نفس النطاق والمواصفات في دفعة فرعية مُنشأة.|
-| `ForceTransferRwa`                         |تحريك الكمية عبر تدفق وحدة التحكم. يتطلب وجود وحدة تحكم مُعدة و`force_transfer_enabled`.|
-|`SetRwaControls`|استبدل سياسة التحكم في الدفعة. يتطلب ذلك من المالك أو المسؤول.|
-| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |تحديث بيانات المجموعة. يتطلب وجود المالك أو المتحكم؛ المجموعات المجمدة تتطلب متحكمًا.|
+| `RegisterRwa` | تنشئ وحدة بمعرّف مولَّد في نطاق؛ ويصبح حساب تفويض المعاملة هو `owned_by`. |
+| `TransferRwa` | تنقل كمية إلى حساب آخر. ويمكن أن يغيّر النقل الكامل `owned_by`. أما النقل الجزئي فينشئ وحدة فرعية منفصلة بمعرّف مولَّد. |
+| `HoldRwa` | تحتجز كمية. وتتطلب متحكّمًا مضبوطًا و`hold_enabled`. |
+| `ReleaseRwa` | تُنهي احتجاز كمية محتجزة. وتتطلب متحكّمًا مضبوطًا و`hold_enabled`. |
+| `FreezeRwa` | تمنع عمليات المالك العادية. وتتطلب متحكّمًا مضبوطًا و`freeze_enabled`. |
+| `UnfreezeRwa` | تتيح عمليات المالك العادية من جديد. وتتطلب متحكّمًا مضبوطًا و`freeze_enabled`. |
+| `RedeemRwa` | تطرح كمية من التداول نهائيًا. ويجوز للمالك أو لمتحكّم إرسالها عندما تكون قيمة `redeem_enabled` هي true. |
+| `MergeRwas` | تجمع كميات من وحدات أم لها النطاق والمواصفة نفساهما في وحدة فرعية مولّدة. وليس للوحدة الفرعية ضوابط. |
+| `ForceTransferRwa` | تنقل كمية عبر تدفق خاص بالمتحكّم. وتتطلب متحكّمًا مضبوطًا و`force_transfer_enabled`. |
+| `SetRwaControls` | تستبدل سياسة ضوابط الوحدة. وتتطلب المالك أو متحكّمًا. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | تحدّث البيانات الوصفية للوحدة. وتتطلب المالك أو متحكّمًا؛ وتتطلب الوحدات المجمّدة متحكّمًا. |
 
-لا يوجد تعليمات `UnregisterRwa` في الكود الحالي. قم بإلغاء دفعة خارج السلسلة باستخدام `RedeemRwa` عندما يتم تسليم الكمية الممثلة أو استهلاكها أو تسويتها أو إزالتها من التداول بطريقة أخرى.
+لا يمكن نقل الكمية المحتجزة ولا دمجها ولا استردادها ولا نقلها قسرًا. وما دامت الوحدة مجمّدة، لا يستطيع نقلها أو دمجها أو استردادها إلا متحكّم.
 
-## البيانات الوصفية والتحكمات {#metadata-and-controls}
+لا توجد تعليمة `UnregisterRwa`. أخرج وحدة خارج السلسلة من التداول باستخدام `RedeemRwa` عندما تُسلَّم الكمية الممثَّلة أو تُستهلك أو تُسوّى أو تُزال من التداول بأي طريقة أخرى.
 
-استخدم البيانات الوصفية للحقائق الموجزة التي تساعد التطبيقات على تحديد الدفعة والتحقق منها:
+## البيانات الوصفية والضوابط {#metadata-and-controls}
 
-- فئة الأصول، المُصدر، الوصي، أو مرجع السجل
-- المستودع، الخزنة، ISIN، الفاتورة، أو معرفات الشهادات
-- تجزئات تشفيرية للمحتوى للشهادات والمستندات القانونية
-- SoraFS مسارات أو مراجع البيان الفني لحزم الأدلة الأكبر
-- نضج، اختصاص، أو علامات الامتثال المستخدمة من قبل الخدمات خارج السلسلة
+استخدم البيانات الوصفية للحقائق الموجزة التي تساعد التطبيقات على تحديد الوحدة والتحقق منها:
 
-تم تنفيذ `RwaControlPolicy` وله هذه الحقول:
+- فئة الأصل أو جهة الإصدار أو أمين الحفظ أو مرجع السجل الرسمي
+- معرّفات المستودع أو الخزنة أو ISIN أو الفاتورة أو الشهادة
+- قيم تجزئة محتوى الإفادات والمستندات القانونية
+- مسارات SoraFS أو مراجع ملفات البيان لحزم الأدلة الأكبر
+- وسوم الاستحقاق أو الولاية القضائية أو الامتثال التي تستخدمها الخدمات خارج السلسلة
+
+لـ `RwaControlPolicy` هذه الحقول:
 
 ```json
 {
@@ -96,45 +106,67 @@ RWAs يختلف عن أرصدة الأصول الرقمية:
 }
 ```
 
-يمكن لحسابات وحدات التحكم والأدوار تنفيذ العمليات الممكّنة فقط بواسطة أعلام البوليان المقابلة. يحتوي الحمولة الحالية للتحكم على هويات وحدات التحكم وأعلام العمليات. تقع قوائم السماح بالنقل والقواعد المتداخلة `transfers` خارج هذه الحمولة.
+لا تستطيع حسابات المتحكّم وأدواره إلا تنفيذ العمليات التي تفعّلها الأعلام المنطقية المقابلة. ولا تتضمن السياسة قائمة بالوجهات المسموح بالنقل إليها.
 
-## الاستعلامات، الأحداث، و APIs {#queries-events-and-apis}
+## الاستعلامات والأحداث وواجهات API {#queries-events-and-apis}
 
-استخدم [`FindRwas`](/ar/reference/queries.md#assets-nfts-and-rwas) لسرد المسجل RWA الكثير. يمكن للتطبيقات التي تحتاج إلى تحديثات مباشرة الاشتراك في [`Rwa` أحداث البيانات](/ar/blockchain/filters.md#data-event-filters) للمنشأة، تم تغيير المالك، تم تقسيمها، تم دمجها، تم استردادها، مجمدة، غير مجمدة, الأحداث المحتجزة، والمحررة، والمنقولة بالقوة، وتغيير السيطرة، وبيانات التعريف.
+استخدم [`FindRwas`](/ar/reference/queries.md#assets-nfts-and-rwas) لعرض وحدات RWA المسجّلة. وتستطيع التطبيقات التي تحتاج إلى تحديثات حية الاشتراك في [أحداث بيانات `Rwa`](/ar/blockchain/filters.md#data-event-filters) لأحداث الإنشاء، وتغيّر المالك، والتقسيم، والدمج، والاسترداد، والتجميد، وفك التجميد، والاحتجاز، وإنهاء الاحتجاز، والنقل القسري، وتغيّر الضوابط، والبيانات الوصفية.
 
-Torii يُظهر مسارات حالة السلسلة مثل `/v1/rwas` و `/v1/rwas/query`, بالإضافة إلى استكشاف المسارات مثل `/v1/explorer/rwas` و `/v1/explorer/rwas/{rwa_id}` عندما يتم تمكين عائلة المسار تلك. يجب أن يفضل العملاء المولَّدون النسخة الحية [`/openapi.json`](/ar/reference/torii-endpoints.md#common-endpoints) وثيقة للشكل الدقيق للاستجابة التي يكشف عنها العقدة.
+يوفّر Torii مسارات لحالة السلسلة مثل `/v1/rwas` و`/v1/rwas/query`، إضافةً إلى مسارات المستكشف مثل `/v1/explorer/rwas` و`/v1/explorer/rwas/{rwa_id}` عند تفعيل مجموعة المسارات تلك. وينبغي أن يعتمد العملاء المولَّدون على المستند الحي [`/openapi.json`](/ar/reference/torii-endpoints.md#common-endpoints) لمعرفة الشكل الدقيق للاستجابة التي توفّرها العقدة.
 
-### شغّل سير العمل هذا على Taira {#try-it-on-taira}
+### التجربة على Taira {#try-it-on-taira}
 
-تحقق مما إذا كان لدى الجمهور Taira حاليًا RWA أرصدة مسجلة:
+تحقق مما إذا كانت على Taira العامة وحدات RWA مسجّلة حاليًا:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-سرد طرق RWA المكشوفة بواسطة مستند Taira OpenAPI المباشر:
+اعرض مسارات RWA المذكورة في مستند OpenAPI الحي لشبكة Taira:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-من المتوقع أن يكون الإخراج `items` فارغًا عندما لم يتم تسجيل أي قطع عامة بعد. التسجيل، التحويل، الحجز، التجميد، والاسترداد هي معاملات موقعة.
+من المتوقع أن يكون ناتج `items` فارغًا عندما لا تكون في الشبكة أي وحدات. والتسجيل والنقل والاحتجاز والتجميد والاسترداد كلها معاملات موقّعة.
 
-## جرّبه {#try-it}
+## التجربة {#try-it}
 
-تستخدم الأمثلة أدناه الأسطح Python SDK من [إعداد مشترك](/ar/guide/tutorials/python.md#shared-setup). استبدل معرفات الحسابات، المفاتيح الخاصة، ومعرفات الدفعات المولدة بالقيم من شبكتك الخاصة قبل تقديم المعاملة.
+تستخدم الأمثلة أدناه واجهات Python SDK من [الإعداد المشترك](/ar/guide/tutorials/python.md#shared-setup). استبدل معرّفات الحسابات والمفاتيح الخاصة ومعرّفات الوحدات المولّدة بقيم من شبكتك قبل إرسال معاملة. ولا تعمل الأمثلة التي تغيّر دفتر الأستاذ إلا على شبكة تقبل وحدة تنفيذها تعليمات RWA.
 
-### اكتشف مسارات RWA API {#discover-rwa-api-routes}
+تتشارك الأمثلة عنصرين مساعدين. يحدد `NETWORK_ID` و`CHAIN_DISCRIMINANT` شبكتك، ويجعل `authority_fee_payment` الحساب الموقّع يدفع الرسوم:
 
-يطلب هذا المثال للقراءة فقط من عقدة Torii الجارية معرفة أي مسارات RWA المواجهة للتطبيق مفعلة:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### استكشاف مسارات RWA API {#discover-rwa-api-routes}
+
+يسأل هذا المثال للقراءة فقط عقدة Torii عاملة عن مسارات RWA الموجّهة إلى التطبيقات والمُفعَّلة لديها:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-إذا كانت القائمة فارغة، فقد يظل العقدة يدعم تعليمات واستعلامات RWA من خلال Torii APIs الأخرى، لكنه لا يعرض عائلة المسار الاختيارية JSON.
+إذا كانت القائمة فارغة، فقد تظل العقدة تدعم تعليمات RWA واستعلاماتها عبر واجهات Torii API أخرى، لكنها لا تعرض مجموعة مسارات JSON الاختيارية.
 
-### تسجيل سجل نتيجة بروتوكول المخزن {#register-a-warehouse-receipt}
+### تسجيل إيصال مستودع {#register-a-warehouse-receipt}
 
-استخدم مسودة عندما يجب أن يصبح إجراء تجاري واحد معاملة موقعة واحدة. يذهب رقم سجل نتيجة البروتوكول التجاري في `primary_reference`؛ يتم إنشاء معرف دفتر الأستاذ المتعلق بالبلوكشين بعد الانتهاء من المعاملة.
+استخدم مسودة عندما ينبغي أن يتحول إجراء تجاري واحد إلى معاملة موقّعة واحدة. ويوضع رقم الإيصال التجاري في `primary_reference`؛ أما معرّف دفتر الأستاذ فيُولَّد بعد اعتماد المعاملة.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-بعد الانتهاء من المعاملة، القم بإنشاء قائمة بمعرفات RWA. تكشف مسارات حالة السلسلة عن معرفات معيار البروتوكول الواحد؛ استخدم الأحداث أو مسارات تفاصيل المستكشف عندما تحتاج لمطابقة المعرف مع `primary_reference` أو البيانات الوصفية:
+بعد اعتماد المعاملة، اسرد الوحدات التي يملكها الحساب للعثور على معرّف RWA المولّد:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-يمكن أيضًا للعقد الممكّنة بـ Explorer أن تعيد توقعات أكثر تفصيلاً:
+تستطيع العقد التي تفعّل مسارات المستكشف أن تُرجع المرجع التجاري أيضًا:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### تحويل مع حجز مؤقت {#transfer-with-a-temporary-hold}
+### النقل مع احتجاز مؤقت {#transfer-with-a-temporary-hold}
 
-استخدم المعرف RWA الذي تم إنشاؤه والذي أعادته السلسلة. يفترض هذا المثال أن `alice` هو المالك ومهيأ أيضاً كمتحكم مع `hold_enabled`.
+استخدم معرّف RWA المولَّد الذي تُرجعه السلسلة. يفترض هذا المثال أن `alice` هي المالكة، وأنها مضبوطة أيضًا كمتحكّم مع تفعيل `hold_enabled`.
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-قدّم `ReleaseRwa` بعد نجاح العملية خارج السلسلة:
+أرسل `ReleaseRwa` بعد نجاح العملية خارج السلسلة:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### إضافة عناصر التحكم وبيانات تدقيق البيانات {#add-controls-and-audit-metadata}
+### إضافة الضوابط وبيانات المراجعة الوصفية {#add-controls-and-audit-metadata}
 
-الضوابط والبيانات الوصفية منفصلة. استخدم الضوابط لسياسة المتحكم، والبيانات الوصفية للحقائق التي تحتاج التطبيقات أو المدققون لعرضها:
+الضوابط والبيانات الوصفية منفصلتان. استخدم الضوابط لسياسة المتحكّم، والبيانات الوصفية للحقائق التي تحتاج التطبيقات أو المراجعون إلى عرضها:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### استبدال أو إيقاف تشغيل الكمية {#redeem-or-retire-quantity}
+### استرداد كمية أو إخراجها من التداول {#redeem-or-retire-quantity}
 
-قدّم `RedeemRwa` بعد تسليم الأصل خارج السلسلة المُمثل، أو استهلاكه، أو إيقاف تشغيله، أو إزالته من التداول بطريقة أخرى. هذا يخصم نهائيًا الكمية المقدمة من الدفعة. يجب أن تحتوي الدفعة على `redeem_enabled`. يجب أن يكون الموقع التشفيري هو المالك أو متحكم.
+أرسل `RedeemRwa` بعد أن يُسلَّم الأصل الممثَّل خارج السلسلة أو يُستهلك أو يُخرج من الخدمة أو يُزال من التداول بأي طريقة أخرى. ويطرح ذلك الكمية المرسلة من الوحدة نهائيًا. ويجب أن يكون `redeem_enabled` مُفعَّلًا في الوحدة. ويجب أن يكون الموقّع هو المالك أو متحكّمًا.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### تجميد أثناء مراجعة الامتثال {#freeze-during-compliance-review}
+### التجميد أثناء مراجعة الامتثال {#freeze-during-compliance-review}
 
-قدّم `FreezeRwa` عندما يجب على المراجعة خارج السلسلة منع عمليات المالك العادي. يجب أن يكون الموقع التشفيري متحكمًا. يجب أن تحتوي الدفعة على `freeze_enabled`.
+أرسل `FreezeRwa` عندما تستلزم مراجعة خارج السلسلة منع عمليات المالك العادية. ويجب أن يكون الموقّع متحكّمًا. ويجب أن يكون `freeze_enabled` مُفعَّلًا في الوحدة.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-قدّم `UnfreezeRwa` بعد اجتياز المراجعة:
+أرسل `UnfreezeRwa` بعد اجتياز المراجعة:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### الفاتورة المستحقة {#invoice-receivable}
+### فاتورة مستحقة التحصيل {#invoice-receivable}
 
-مثل فاتورة كدفعة RWA عن طريق تخزين رقم الفاتورة في `primary_reference` والبيانات الوصفية. بعد التسجيل، استخدم المعرف المُنشأ للنقل والاسترداد.
+مثّل فاتورة على شكل وحدة RWA بتخزين رقم الفاتورة في `primary_reference` وفي البيانات الوصفية. وبعد التسجيل، استخدم المعرّف المولَّد للنقل والاسترداد.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-عندما يتم تمويل الحسابات المستحقة أو دفعها، استخدم معرف دفعة الفاتورة المولدة:
+عندما يُموَّل المبلغ المستحق التحصيل أو يُدفع، استخدم المعرّف المولَّد لوحدة الفاتورة:
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-استرد المبلغ الممثل بعد تسوية المعاملة المالية خارج السلسلة:
+استردّ المبلغ الممثَّل بعد التسوية خارج السلسلة:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### تقاعد رصيد الكربون {#carbon-credit-retirement}
+### إخراج رصيد كربون من التداول {#carbon-credit-retirement}
 
-قدّم `RedeemRwa` لإزالة الاعتمادات الكربونية المزعومة من التداول. خزّن الشهادة خارج السلسلة أو إثبات التسجيل في البيانات الوصفية:
+أرسل `RedeemRwa` لإخراج أرصدة الكربون المطالَب بها من التداول. وخزّن الشهادة الصادرة خارج السلسلة أو إثبات السجل الرسمي في البيانات الوصفية:
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### دمج مجموعتين {#merge-two-lots}
+### دمج وحدتين {#merge-two-lots}
 
-ادمج الوحدات عندما يتم دمج موقفين خارج السلسلة. يجب أن يكون الوالدان في نفس النطاق ويستخدمان نفس مواصفة الكمية. بيئة تنفيذ البرمجيات تولد معرف الوحدة الفرعية.
+ادمج الوحدات عند توحيد مركزين خارج السلسلة. ويجب أن تكون الوحدات الأم في النطاق نفسه وأن تستخدم مواصفة الكمية نفسها. وتولّد بيئة التشغيل معرّف الوحدة الفرعية.
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-لمثال المعاملة الكامل Python، انظر [الأصول الواقعية](/ar/guide/tutorials/python.md#real-world-assets).
+للاطلاع على مثال معاملة Python الكامل، راجع [أصول العالم الحقيقي](/ar/guide/tutorials/python.md#real-world-assets).
 
-## المستندات ذات الصلة {#related-docs}
+## مستندات ذات صلة {#related-docs}
 
 - [الأصول](/ar/blockchain/assets.md)
 - [البيانات الوصفية](/ar/blockchain/metadata.md)
-- [Iroha عمليات التعليمات](/ar/blockchain/instructions.md)
-- [استفسارات](/ar/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API نقاط النهاية](/ar/reference/torii-endpoints.md#app-and-sora-route-families)
+- [تعليمات Iroha الخاصة](/ar/blockchain/instructions.md)
+- [الاستعلامات](/ar/reference/queries.md#assets-nfts-and-rwas)
+- [نقاط نهاية Torii](/ar/reference/torii-endpoints.md#app-and-sora-route-families)

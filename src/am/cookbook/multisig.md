@@ -1,106 +1,76 @@
 ---
 translation_locale: am
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ክብደት ያለው Multisig {#weighted-multisig}
+# ክብደት የተመደበለት ባለብዙ ፊርማ {#weighted-multisig}
 
 ## ውጤት {#outcome}
 
-በ Taira ላይ ባለ ሶስት አባላት ክብደት ያለው ባለብዙ ሲግ መለያ ያስመዝግቡ፣ የሜታዳታ መመሪያን ያቅርቡ፣ ምልአተ ጉባኤውን ለማሟላት በቂ ክብደት ያጽድቁት እና ከመልቲሲግ መለያ ሁኔታ አፈፃፀሙን ያረጋግጡ።
+በርካታ ሰዎች በጋራ የሚቆጣጠሩት መለያ ይፍጠሩ። በአካባቢ አውታረ መረብ ላይ ለሦስት አባላት የየራሳቸው ክብደት የተመደበበት ባለብዙ ፊርማ መለያ ይመዘግባሉ። ሜታዳታ ለመቀየር የውሳኔ ሐሳብ ያቀርባሉ፣ ምልአተ ጉባኤ ለማሟላት በሚበቃ ክብደት ያጸድቁታል፣ ውጤቱንም በባለብዙ ፊርማ መለያው ሁኔታ ያረጋግጣሉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- በ `SIGNER_A`፣ `SIGNER_B` እና `SIGNER_C` ውስጥ ሶስት ነጠላ ፕሮቶኮል-ስታንዳርድ I105 ፈራሚ መታወቂያዎች።
-- በገንዘብ የተደገፈ Taira ውቅሮች ለምስጠራ ፈራሚዎች A እና C። ፕሮፖዛል እና እያንዳንዱ አጽዳጊ ለራሳቸው ግብይት ይከፍላሉ።
-- `taira.tx-metadata.json` አሁን ካለው የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ምላሽ የተገነባ፣ ከተገለበጠ የክፍያ ንብረት መታወቂያ በጭራሽ።
-- A Rust የደንበኛ ፕሮጀክት በተመሳሳይ ላይ ተጣብቋል Iroha ምንጭ ክለሳ እንደ Taira ለመመዝገቢያ ደረጃ. የኋለኛው ፕሮፖዛል እና የማጽደቅ ደረጃዎች CLI.
-- የአሁኑ አስፈፃሚ ባለብዙ ሲግ ባህሪ ነቅቷል። ምዝገባው በነባሪው Iroha 3 የሶፍትዌር ማስፈጸሚያ አካባቢ ውስጥ ለተራ መለያዎች ይገኛል፣ ምንም እንኳን Taira ፖሊሲ እና ክፍያ መግቢያ አሁንም ተፈጻሚ ይሆናል። የህዝብ ማሰማራቱ ከከለከለ localnetን ይጠቀሙ።
+- በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ ከ`./localnet/client.toml` ጋር፣ እንዲሁም የ`iroha` እና `kagami` ሁለትዮሽ ፋይሎች።
+- `jq` እና `openssl`።
+
+ለእያንዳንዱ አባል አንድ ደንበኛ ይፍጠሩ። የውሳኔ ሐሳብ የሚያቀርብ ወይም የሚያጸድቅ እያንዳንዱ አባል የራሱን ግብይት ወጪ ስለሚከፍል ለA እና C ገንዘብ ያስገቡ። ገንዘቡን ማስተላለፍ እያንዳንዱን መለያም ይመዘግባል፦
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. ክብደት ያለው ፖሊሲ ይመዝገቡ {#_1-register-a-weighted-policy}
+### 1. ክብደት የተመደበለት ፖሊሲ ይመዝግቡ {#_1-register-a-weighted-policy}
 
-ክሪፕቶግራፊክ ፈራሚ C ክብደት አለው 2; A እና B እያንዳንዳቸው ክብደት 1 አላቸው. ስለዚህ የ 3 ምልአተ ጉባኤ C ሲደመር A ወይም B ያስፈልገዋል. ከመመዝገቡ በፊት ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ መለያ ከዚያ ትክክለኛ ፖሊሲ ያውጡ እና ከዚያ ተመሳሳይ እሴት ወደ `MultisigRegister::with_account` ያስተላልፉ -
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-የታተመውን ዋጋ ለ CLI ደረጃዎች ያስቀምጡ
+ፖሊሲው የአባላትን ይፋዊ ቁልፎች፣ የእያንዳንዱን ክብደትና ምልአተ ጉባኤውን ይዘረዝራል። የፈራሚ C ክብደት 2 ነው። A እና B እያንዳንዳቸው 1 ክብደት አላቸው። ስለዚህ የ3 ምልአተ ጉባኤ ለማሟላት ከC ጋር A ወይም B ያስፈልጋል።
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-በተሰካው የምንጭ ኮድ ክለሳ፣ የ CLI የምዝገባ ትዕዛዙ የሶፍትዌር ማስፈጸሚያ አካባቢ እንደገና ከመክፈቱ በፊት ጊዜያዊ ዘሩን ያትማል። ያንን ዘር እንደ ተቆጣጣሪው እንደገና አይጠቀሙበት። የመቆጣጠሪያ የግል ቁልፍ የለም የባለብዙ ሲግ የፈቃድ ባለቤት የሚመጣው ከጸደቁ ሀሳቦች ብቻ ነው።
+የመለያው ID ከፖሊሲው ስለሚመነጭ ተመሳሳይ ቁልፎች፣ ክብደቶችና ምልአተ ጉባኤ ሁልጊዜ ያንኑ መለያ ይሰጣሉ። የተቆጣጣሪ የግል ቁልፍ የለም። በባለብዙ ፊርማ መለያው ስም የመሥራት ሥልጣን የሚገኘው ከጸደቁ የውሳኔ ሐሳቦች ብቻ ነው። መለያ ለሌላቸው አባላት መለያ ይፈጠርላቸዋል። `--transaction-ttl` ለውሳኔ ሐሳብ ማጽደቂያዎች የሚሰበሰቡበትን ጊዜ ይገድባል። ነባሪው አንድ ሰዓት ነው።
 
-### 2. አንድ መመሪያ ሳያስገቡ ይገንቡ {#_2-build-one-instruction-without-submitting-it}
+### 2. አንድ ትእዛዝ ሳያስገቡ ይገንቡ {#_2-build-one-instruction-without-submitting-it}
 
-ዓለም አቀፋዊ `-o` ማብሪያ / ማጥፊያ የመመሪያ ድርድርን ወደ መደበኛ ውፅዓት ተከታታይ ያደርገዋል። ግብይት አያቀርብም እና ስለዚህ ምንም ክፍያ አያወጣም።
+አጠቃላይ ማብሪያው `--emit-instructions` የትእዛዝ ድርድርን በመደበኛ ውጤት መውጫ ያትማል። ግብይት ስለማያስገባ የአገልግሎት ክፍያ አያወጣም። እሴቱ [መደበኛ JSON](/am/blockchain/metadata.md#json-input-for-the-cli) መሆን ስላለበት ትእዛዙ ከእሴቱ በኋላ የአዲስ መስመር ምልክት አይልክም።
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -108,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. እንደ ምስጠራ ፈራሚ ሀ ያቅርቡ {#_3-propose-as-signer-a}
+### 3. እንደ ፈራሚ A የውሳኔ ሐሳብ ያቅርቡ {#_3-propose-as-signer-a}
 
-ፕሮፖዛሉ በራስ-ሰር የራሱን ክብደት ያበረክታል። በ CLI የታተመውን ትክክለኛውን መመሪያ ምስጠራ ሃሽ ይያዙ; ማጽደቆች ከዚያ ምስጠራ ሃሽ ጋር ይጣመራሉ።
+የውሳኔ ሐሳቡን ያቀረበው አባል ክብደት በራስ ሰር ይቆጠራል። ለአንድ ጊዜ ብቻ የሚያገለግለው እሴት ይህን የውሳኔ ሐሳብ ይለያል። ያስቀምጡትና እንደገና መሞከር ካስፈለገዎ ያንኑ እሴት ይጠቀሙ።
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-አሁንም በመጠባበቅ ላይ ያለውን ፕሮፖዛል በግልጽ ውሱን መራጭ ይዘርዝሩ -
+ማጽደቂያው ሁለቱንም እሴቶች ይገልጻል። `proposal_id` የውሳኔ ሐሳቡን ይመርጣል፣ `instructions_hash` ደግሞ የትክክለኛ ይዘቱ የምስጠራ ማሰሪያ እሴት ነው። የJSON ደረሰኙ እነዚህን እሴቶች ስለማያካትት እዚህ የጽሑፍ ውጤቱ ያስፈልጋል።
+
+እስኪጸድቅ የሚጠብቀውን የውሳኔ ሐሳብ በዝርዝር ያሳዩና ከማጽደቅዎ በፊት ይዘቱን ይፈትሹ፦
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. እንደ ምስጠራ ፈራሚ C ያጽድቁ {#_4-approve-as-signer-c}
+### 4. እንደ ፈራሚ C ያጽድቁ {#_4-approve-as-signer-c}
 
-የ A ክብደት 1 ሲደመር C ክብደት 2 ምልአተ ጉባኤ 3 ላይ ደርሷል እና የታቀደውን መመሪያ እንደ መልቲሲግ መለያ ያስፈጽማል።
+የA ክብደት 1 ከC ክብደት 2 ጋር ሲደመር ለምልአተ ጉባኤ የሚያስፈልገው 3 ይሟላል፣ በሐሳብ ደረጃ የቀረበውም ትእዛዝ በባለብዙ ፊርማው መለያ ስም ይፈጸማል።
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-የ Rust ደንበኛ በተመሳሳይ ፖሊሲ የተገኘ መለያ እና ከላይ በተጠቀሱት ሁለት የህይወት ኡደት መመሪያዎች መቀጠል ይችላል።
+### 5. በRust ተመሳሳይ ሥራ ይሥሩ {#_5-do-the-same-from-rust}
+
+እዚህ `registrar`፣ `signer_a_client` እና `signer_c_client` የ`iroha::blocking::Client` እሴቶች ሲሆኑ `key_a`፣ `key_b` እና `key_c` የአባላቱ የ`PublicKey` እሴቶች ናቸው፦
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
 
-## አረጋግጥ {#verify}
+`nonce_bytes` ዜሮ ያልሆነ በዘፈቀደ የተመረጠ `[u8; 32]` ነው። ከፖሊሲው ጋር የማይዛመድ የመለያ ID በምዝገባ ወቅት ውድቅ ይደረጋል።
 
-የድህረ-ግዛቱን ያንብቡ እና ፕሮፖዛሉ በመጠባበቅ ላይ እንዳልሆነ ያረጋግጡ -
+## ማረጋገጥ {#verify}
+
+የተገኘውን ሁኔታ ያንብቡና የውሳኔ ሐሳቡ በመጠባበቅ ላይ አለመሆኑን ያረጋግጡ፦
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-የሜታዳታ እሴቱ `"approved"` መሆን አለበት፣ የተያዘው መመሪያ ምስጠራ ሃሽ ከአሁን በኋላ በመጠባበቅ ላይ ሆኖ መታየት የለበትም፣ እና የተፈተሸው ተቆጣጣሪ ክብደቶችን `1, 1, 2` ከሸአተ ጉባኤ `3` ጋር ማሳየት አለበት።
+የሜታዳታው እሴት `"approved"` መሆን አለበት። የውሳኔ ሐሳቡ በዝርዝሩ ውስጥ መገኘት የለበትም። የተመረመረው ፖሊሲ የሚፈለገው ዝቅተኛ መጠን `3` እና ጠቅላላ ክብደቱ `4` መሆኑን ማሳየት አለበት።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- `signatory is not part of multisig` ማለት ሀሳብ ያቀረበው ወይም የሚያፀድቀው ደንበኛ በፖሊሲው ውስጥ ከተመዘገቡት I105 መታወቂያዎች ጋር አይዛመድም ማለት ነው።.
-- የብዝሃ መለያው የታቀዱትን መመሪያዎች ለማስፈጸም ፍቃድ ከሌለው የመጨረሻው ማጽደቅ ውድቅ ሊደረግ ይችላል። ለግለሰብ ምስጠራ ፈራሚዎች ብቻ ሳይሆን ለመልቲሲግ መለያ የፈቃድ ባለቤትን ይስጡ እና ከዚያ የቀረው ምስጠራ ፈራሚ እንደገና እንዲሞክር ያድርጉ።
-- የጎደለ በመጠባበቅ ላይ ያለ ፕሮፖዛል ምልአተ ጉባኤው አስቀድሞ ደርሷል፣ TTL ጊዜው አልፎበታል ወይም የተሳሳተ መመሪያ ሃሽ/መለያ መራጭ ጥቅም ላይ ውሏል ማለት ነው። እንደገና ከማቅረቡ በፊት የድህረ-ግዛቱን ይጠይቁ።
-- የተባዙ ማጽደቆች ክብደት አይጨምሩም። እያንዳንዱ የተመዘገበ ፈራሚ የተዋቀረውን ክብደት ቢበዛ አንድ ጊዜ ያበረክታል።
-- መቆጣጠሪያው የተከለከለ ስለሆነ መደበኛ ግብይት በቀጥታ መፈረም። ሁልጊዜ `MultisigPropose` እና `MultisigApprove` ይጠቀሙ።
-- በኋላ ላይ ትዕዛዞች በ CLI ምዝገባ ወቅት የታተመውን መለያ ማግኘት ካልቻሉ ጊዜያዊ ዘሩን ያዙት። ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ መለያ ከታዘዘው ፖሊሲ ያውጡ እና ከላይ እንደሚታየው በዚያ ዋጋ ይመዝገቡ።
+- `not qualified to propose multisig` ወይም `not qualified to approve multisig` ከታየ የደንበኛው ቁልፍ በፖሊሲው የአባላት ዝርዝር ውስጥ የለም።
+- `multisig occurrence already reserved` ከታየ ይህን ለአንድ ጊዜ ብቻ የሚያገለግል እሴት የያዘ የውሳኔ ሐሳብ መዝገቡ ላይ ደርሷል። ለአንድ ጊዜ ብቻ በሚያገለግል አዲስ እሴት ሌላ ከመፍጠርዎ በፊት የቀደመውን ይፈልጉ።
+- ባለብዙ ፊርማው መለያ የቀረቡትን ትእዛዞች የመፈጸም ፈቃድ ከሌለው የመጨረሻው ማጽደቂያ ውድቅ ሊደረግ ይችላል። ሥልጣኑን ለእያንዳንዱ ፈራሚ ብቻ ሳይሆን ለባለብዙ ፊርማው መለያ ራሱ ይስጡ። ከዚያ ካልፈረሙት አንዱ እንደገና እንዲሞክር ያድርጉ።
+- በመጠባበቅ ላይ የነበረ የውሳኔ ሐሳብ ካልታየ ምልአተ ጉባኤው ቀድሞውኑ ተሟልቶ፣ TTL አብቅቶ ወይም የተሳሳተ መለያ ተመርጦ ሊሆን ይችላል። እንደገና ሐሳብ ከማቅረብዎ በፊት የተገኘውን ሁኔታ በንባብ ጥያቄ ይፈትሹ።
+- ደጋግሞ ማጽደቅ ክብደት አይጨምርም። የመፈረም መብት ላለው እያንዳንዱ የተመዘገበ አባል በውቅሩ የተመደበለት ክብደት ቢበዛ አንድ ጊዜ ይቆጠራል።
+- የውሳኔ ሐሳብ ለማንሳት `ledger multisig cancel` ከሐሳቡ ID እና ሃሽ እንዲሁም ለአንድ ጊዜ ብቻ ከሚያገለግል አዲስ እሴት ጋር ያስኪዱ። ስረዛው ራሱ የውሳኔ ሐሳብ ስለሆነ ያንኑ ምልአተ ጉባኤ ይፈልጋል።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የመልቲሲግ ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)
-- [Multisig የውሂብ ሞዴል በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI በተሰካው የምንጭ-ኮድ ክለሳ ላይ ባለብዙ SIG ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የባለብዙ ፊርማ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የባለብዙ ፊርማ የውሂብ ሞዴል](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ የባለብዙ ፊርማ አተገባበር በCLI](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
 - [ግብይቶች](/am/blockchain/transactions.md)
-- [ፈቃዶች እና ሚናዎች](./permissions-and-roles.md)
+- [ፈቃዶችና ሚናዎች](./permissions-and-roles.md)

@@ -1,6 +1,6 @@
 # Chaos Testing with Izanami
 
-Izanami is the chaosnet orchestrator in the upstream Iroha workspace. It
+Izanami is a chaos-testing tool in the upstream Iroha workspace. It
 starts a disposable local Iroha cluster, submits a configurable workload,
 and injects faults into selected peers so operators can check whether the
 network keeps making progress under controlled failure.
@@ -36,10 +36,10 @@ For an interactive run configuration:
 cargo run -p izanami -- --tui --allow-net
 ```
 
-Izanami persists TUI and CLI settings under the user config directory. The
-first-release file has one explicit V1 layout byte; pre-release or otherwise
-unversioned settings are rejected and should be recreated rather than migrated.
-Review the displayed settings before reusing a current profile.
+Izanami saves the settings of each run in the user config directory. The TUI
+starts from the saved settings, and flags you pass override them. Runs without
+`--tui` use only the flags and their defaults. Review the displayed settings
+before you start a run.
 
 ## Baseline Run
 
@@ -60,6 +60,9 @@ cargo run -p izanami -- \
   --submitters 1 \
   --seed 42
 ```
+
+`--peers` must be a valid validator group of `3f + 1` peers: 4, 7, 10, and so on
+up to 31. `--faulty` cannot exceed `f`, so a four-peer run allows one faulty peer.
 
 This run succeeds only if the cluster reaches the requested block target,
 keeps making progress within the timeout, and stays under the optional p95
@@ -101,20 +104,24 @@ cargo run -p izanami -- \
 ```
 
 Use `--nexus` when the run should use the embedded SORA Nexus defaults from
-the upstream workspace.
+the upstream workspace. These defaults also select NPoS consensus.
+
+Pass `--diagnostic-dir <DIR>` to keep a copy of the peers' diagnostics. Izanami
+deletes the cluster when the run ends.
 
 ## Fault Controls
 
 When `--faulty` is greater than zero, at least one fault scenario must be
 enabled. Fault toggles default to enabled, and boolean flags can be
-disabled with `=false`.
+disabled with `=false`. Izanami waits between 5 and 20 seconds between faults;
+change the range with `--fault-interval-min` and `--fault-interval-max`.
 
 | Fault                    | CLI flag                                   | What it exercises                          |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
 | Crash and restart        | `--fault-enable-crash-restart`             | Peer process loss and recovery             |
 | Wipe storage and restart | `--fault-enable-wipe-storage`              | Recovery from missing local state          |
 | Invalid transaction spam | `--fault-enable-spam-invalid-transactions` | Admission and rejection paths              |
-| Network latency          | `--fault-enable-network-latency`           | Slow gossip and delayed consensus messages |
+| Network latency          | `--fault-enable-network-latency`           | Slow gossip between peers                  |
 | Network partition        | `--fault-enable-network-partition`         | Temporary trusted-peer isolation           |
 | CPU stress               | `--fault-enable-cpu-stress`                | Local validation and scheduling pressure   |
 | Disk saturation          | `--fault-enable-disk-saturation`           | Local storage pressure                     |
@@ -148,17 +155,28 @@ easier to distinguish startup noise from the effect of the fault.
 
 ## Scenario Shapes
 
-The upstream Izanami catalog maps common blockchain communication-failure
-shapes to CLI profiles. You can model them with the same flags:
+The upstream
+[Izanami scenario catalog](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/izanami_communication_vulnerabilities.md)
+maps common blockchain communication-failure shapes to CLI profiles. You can
+model them with the same flags:
 
 | Scenario              | Typical shape                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Targeted load         | `--faulty 0`, high `--tps`, one submitter, high `--max-inflight`                                                         |
 | Transient failure     | Enable crash/restart only inside a bounded fault window                                                                  |
-| Stopping and recovery | Use a large faulty-peer population with crash/restart                                                                    |
+| Stopping and recovery | Use the largest `--faulty` value the peer count allows, with crash/restart                                               |
 | Leader isolation      | Use exactly one faulty peer with only the network-partition fault; Izanami follows Sumeragi leader telemetry             |
 
-Keep one variable fixed at a time. If you change peer count, workload
+Izanami cannot drop network packets, so it does not reproduce packet-loss
+scenarios.
+
+To run the whole set, use the matrix script from the source tree:
+
+```bash
+scripts/run_izanami_communication_vulnerability_matrix.sh --mode quick
+```
+
+Change one variable at a time. If you change peer count, workload
 profile, fault window, and TPS in the same run, the result is difficult to
 interpret.
 
@@ -169,23 +187,20 @@ During the run, watch the same signals used for performance validation:
 - block-height progress across every running peer
 - submitted, accepted, rejected, and timed-out transactions
 - queue depth, queue saturation, and endpoint backpressure
-- view changes, recovery paths, missing blocks, and missing quorum
-  certificates
-- signed RS16 availability backlog, pending sessions, and delayed consensus
-  traffic
+- view changes and timeout votes
+- requests for missing blocks and block bodies
 - CPU, memory, disk, and network saturation on the host running the peers
 
-For validation-latency analysis, enable main-loop debug logs:
+The final `izanami::summary` log line reports the result of the run. To see more
+of Izanami's own activity, raise the log level with `--log-filter` or `RUST_LOG`:
 
 ```bash
-RUST_LOG=iroha_core::sumeragi::main_loop=debug \
-  cargo run -p izanami -- --allow-net --seed 42
+RUST_LOG=izanami=debug cargo run -p izanami -- --allow-net --seed 42
 ```
 
-Each block should emit `block validation timings` with `stateless_ms`,
-`execution_ms`, and `total_ms`. Compare those timings with p95 block
-intervals, view-change counters, and queue pressure before changing
-consensus timers.
+Compare p95 block intervals with `sumeragi_commit_latency_ms`, view-change
+counters, and queue pressure before you change timing settings. See
+[Performance and Metrics](./metrics.md#prometheus-signals).
 
 ## Interpreting Results
 

@@ -1,128 +1,231 @@
 ---
 translation_locale: hy
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Հարցումներ {#queries}
 
-Iroha հարցումները կարդում են գլխավոր գրքի վիճակը ՝ առանց դրա մուտացիայի: Ներկայիս տվյալների մոդելը բացահայտում է երկու լայն հարցման ձեւեր.
+Iroha-ի հարցումները կարդում են մատյանի վիճակը՝ առանց այն փոխելու։ Տվյալների ընթացիկ մոդելը տրամադրում է հարցումների երկու ընդհանուր ձև՝
 
-- singular հարցումներ, որոնք վերադարձնում են մեկ օբյեկտ կամ մի արժեք
-- կրկնվող հարցումները, որոնք վերադարձնում են հոսք կամ հավաքածու եւ կարող են համատեղվել ֆիլտրման, դասակարգման, արտացոլման եւ էջավորման հետ, որտեղ հարցման տեսակն աջակցում է այն
+- **եզակի հարցումներ**, որոնք վերադարձնում են մեկ օբյեկտ կամ մեկ արժեք
+- **իտերացվող հարցումներ**, որոնք վերադարձնում են հոսք կամ հավաքածու և կարող են համակցվել ֆիլտրման, դասավորման, դաշտերի ընտրության և էջավորման հետ, եթե հարցման տեսակն աջակցում է դրանց
 
-Օգտագործեք SDK տիպված շինարարներ կամ CLI ՝ ձեռքով հարցման փաթեթները կառուցելու փոխարեն: Ստորեւ բերված անունները ներկայիս հարցման տեսակներն են, որոնք բացահայտվել են `iroha_data_model::query`- ի կողմից:
+Հարցումների ծրարները ձեռքով կազմելու փոխարեն օգտագործեք SDK-ի տիպավորված կառուցիչները կամ CLI-ն։ Ստորև բերված անունները հարցումների ընթացիկ տեսակներն են, որոնք տրամադրում է `iroha_data_model::query`-ը։
 
-## Գործընթացային ժամկետը եւ կարգավորումը {#runtime-and-configuration}
+## Ով կարող է կատարել հարցում {#who-can-run-a-query}
 
-|Հարցում |Նպատակ |
+Հարցումը ստորագրում է գրանցված հաշիվը, իսկ կատարիչը ստուգում է, թե ինչ կարող է կարդալ այդ հաշիվը։ Լռելյայն կատարիչի դեպքում յուրաքանչյուր աղյուսակի **Հասանելիություն** սյունակում օգտագործվում են հետևյալ արժեքները՝
+
+| Հասանելիություն | Ով կարող է կատարել հարցումը |
 | --- | --- |
-|`FindAbiVersion` |Վերադարձնել կատարող ABI տարբերակը: |
-|`FindExecutorDataModel` |Վերադարձ կատարողի տվյալների մոդելի նկարագրությունը: |
-|`FindParameters` |Վերադարձ առնել շղթայի վրա կատարողի կարգավորման պարամետրերը: |
+| Ցանկացած հաշիվ | Յուրաքանչյուր գրանցված հաշիվ։ |
+| Սուբյեկտ | Հաշիվը, որին վերաբերում է հարցումը, այդ հաշվի համար `CanReadAccountData`-ի տիրապետողը կամ `CanReadAllLedgerData`-ի տիրապետողը։ |
+| Ամբողջ մատյան | `CanReadAllLedgerData`-ի տիրապետողը։ |
 
-## հաշիվներ եւ թույլտվություններ {#accounts-and-permissions}
+Մյուս արժեքները նշում են անհրաժեշտ հաշիվը կամ [թույլտվության թոքենը](/hy/reference/permissions.md)։ `CanReadAllLedgerData`-ն կարելի է տրամադրել միայն գենեզիսի բլոկում, ուստի դրա տիրապետողներին ընտրեք նախքան ցանցը գործարկելը։
 
-|Հարցում |Նպատակ |
+## Կատարման միջավայր և կազմաձևում {#runtime-and-configuration}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindAbiVersion` | Վերադարձնել կատարիչի ABI-ի տարբերակը։ | Ցանկացած հաշիվ |
+| `FindExecutorDataModel` | Վերադարձնել կատարիչի տվյալների մոդելի նկարագրությունը։ | Ցանկացած հաշիվ |
+| `FindParameters` | Վերադարձնել կատարիչի՝ շղթայում պահվող կազմաձևման պարամետրերը։ | Ցանկացած հաշիվ |
+
+## Հաշիվներ և թույլտվություններ {#accounts-and-permissions}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindAccountById` | Գտնել մեկ հաշիվ՝ ըստ հաշվի կանոնիկ ID-ի։ | Սուբյեկտ |
+| `FindAccountController` | Վերադարձնել հաշիվը վերահսկող բանալին կամ բազմաստորագրային քաղաքականությունը։ | Սուբյեկտ |
+| `FindAccountByAlias` | Հաշվի այլանվամբ որոշել հաշիվը։ | `CanResolveAccountAlias` |
+| `FindAccounts` | Թվարկել գրանցված հաշիվները։ | Ամբողջ մատյան |
+| `FindAccountIds` | Թվարկել գրանցված հաշիվների ID-ները։ | Ամբողջ մատյան |
+| `FindAccountsWithAsset` | Թվարկել տվյալ սահմանման ակտիվ ունեցող հաշիվները։ | Ամբողջ մատյան |
+| `FindAliasesByAccountId` | Թվարկել հաշվին կապված այլանունները։ | Սուբյեկտ և `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | Այլանվամբ գտնել վերականգնման քաղաքականությունը։ | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | Այլանվամբ գտնել վերականգնման հայտը։ | `CanResolveAccountAlias` |
+| `FindRoles` | Թվարկել դերերը։ | Ամբողջ մատյան |
+| `FindRoleIds` | Թվարկել դերերի ID-ները։ | Ամբողջ մատյան |
+| `FindRolesByAccountId` | Թվարկել հաշվին տրամադրված դերերը։ | Սուբյեկտ |
+| `FindPermissionsByAccountId` | Թվարկել հաշվին տրամադրված թույլտվությունները։ | Սուբյեկտ |
+
+## Դոմեններ և հանգույցներ {#domains-and-peers}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindDomainById` | Գտնել մեկ դոմեն՝ ըստ `DomainId`-ի։ | Ցանկացած հաշիվ |
+| `FindDomains` | Թվարկել գրանցված դոմենները։ | Ցանկացած հաշիվ |
+| `FindDomainsByAccountId` | Թվարկել հաշվին պատկանող դոմենները։ | Սուբյեկտ |
+| `FindDomainEndorsements` | Թվարկել դոմենների հավանությունների գրառումները։ | Ամբողջ մատյան |
+| `FindDomainEndorsementPolicy` | Վերադարձնել դոմենի հավանությունների քաղաքականությունը։ | Ցանկացած հաշիվ |
+| `FindDomainCommittee` | Վերադարձնել դոմենի կոմիտեն։ | Ցանկացած հաշիվ |
+| `FindPeers` | Թվարկել մատյանին հայտնի վստահելի հանգույցները։ | Ամբողջ մատյան |
+
+## Ակտիվներ, NFT-ներ և RWA-ներ {#assets-nfts-and-rwas}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindAssets` | Թվարկել ակտիվների մնացորդները։ | Ամբողջ մատյան |
+| `FindAssetDefinitions` | Թվարկել ակտիվների սահմանումները։ | Ամբողջ մատյան |
+| `FindAssetsByAccountId` | Թվարկել հաշվին պատկանող ակտիվները։ | Սուբյեկտ |
+| `FindAssetById` | Գտնել ակտիվի մեկ մնացորդ՝ ըստ `AssetId`-ի։ | Սուբյեկտ (տիրապետողը) |
+| `FindAssetDefinitionById` | Գտնել ակտիվի մեկ սահմանում՝ ըստ ID-ի։ | Ցանկացած հաշիվ |
+| `FindAssetDefinitionDirectHome` | Գտնել տվյալների տարածքը, որին անմիջականորեն պատկանում է ակտիվի սահմանումը։ | Ցանկացած հաշիվ |
+| `FindNfts` | Թվարկել NFT-ները։ | Ամբողջ մատյան |
+| `FindNftById` | Գտնել մեկ NFT՝ ըստ ID-ի։ | Ամբողջ մատյան |
+| `FindNftsByAccountId` | Թվարկել հաշվին պատկանող NFT-ները։ | Սուբյեկտ |
+| `FindNftSaleOfferById` | Գտնել NFT-ի վաճառքի մեկ առաջարկ։ | Ամբողջ մատյան |
+| `FindRwas` | Թվարկել իրական աշխարհի ակտիվների գրանցված լոտերը։ | Ամբողջ մատյան |
+
+Այս հարցումները կարդում են ինքնության և հաստատությունների գրառումներ, որոնք ակտիվի սեփականատերը կարող է կցել սահմանմանը՝
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | Թվարկել ակտիվի՝ առանձին անձանց համար սահմանված քաղաքականությունները կամ ընտրել դրանցից մեկը։ | Սահմանման սեփականատեր |
+| `FindAssetUidEnrollmentV1` | Ցույց տալ, թե արդյոք ակտիվը պահանջում է բոլոր տիրապետողների ընդգրկումը։ | Սահմանման սեփականատեր |
+| `FindAssetFiContextV1` | Վերադարձնել ակտիվի՝ ֆինանսական հաստատության համատեքստը։ | Սահմանման սեփականատեր |
+| `FindAssetFiLinkV1` | Վերադարձնել հաստատությունը, որին դրամապանակը կապված է տվյալ ակտիվի համար։ | Սահմանման սեփականատերը կամ դրամապանակը |
+| `FindAssetFiTransferReceiptV1` | Գտնել հաստատության փոխանցման մեկ անդորրագիր։ | Սահմանման սեփականատերը կամ դրամապանակը |
+
+## Ֆինանսական գործիքներ {#financial-instruments}
+
+Այս գրառումները ստեղծող հրահանգների մասին տե՛ս [Ֆինանսական գործիքներ](/hy/blockchain/financial-instruments.md)։
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindBonds` | Թվարկել պարտատոմսերը։ | Ամբողջ մատյան |
+| `FindBondById` | Գտնել մեկ պարտատոմս։ | Ամբողջ մատյան |
+| `FindRepoAgreements` | Թվարկել հետգնման համաձայնագրերը։ | Ամբողջ մատյան |
+| `FindSettlementReceiptById` | Գտնել մեկ ավարտված վերջնահաշվարկի անդորրագիրը։ | Սուբյեկտ (վերջնահաշվարկի ID-ում նշված հաշիվը) |
+| `FindFxCorridorPolicyRegistry` | Վերադարձնել FX միջանցքների բոլոր քաղաքականությունները։ | Ամբողջ մատյան |
+| `FindFxCorridorPolicyById` | Գտնել մեկ FX միջանցքի քաղաքականություն։ | Ամբողջ մատյան |
+
+## Էսքրոուի և ապացույցների գրառումներ {#escrow-and-proof-records}
+
+Էսքրոուի հարցումները ցույց են տալիս [ակտիվների ներկառուցված էսքրոուի ISI-ներով](/hy/blockchain/escrow.md) ստեղծված գրառումները, այդ թվում՝ առևտրային հարթակի էսքրոուները, ակտիվների ընդհանուր արգելափակումները և պայմանական էսքրոուները։
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindAssetEscrows` | Թվարկել ակտիվների էսքրոուի գրառումները։ | Ամբողջ մատյան |
+| `FindAssetEscrowById` | Գտնել ակտիվի մեկ էսքրոու՝ ըստ ID-ի։ | Ամբողջ մատյան |
+| `FindAssetEscrowsBySeller` | Թվարկել ակտիվների էսքրոուները՝ ըստ վաճառողի։ | Սուբյեկտ (վաճառողը) |
+| `FindAssetEscrowsByBuyer` | Թվարկել ակտիվների էսքրոուները՝ ըստ գնորդի։ | Սուբյեկտ (գնորդը) |
+| `FindAssetEscrowsByStatus` | Թվարկել ակտիվների էսքրոուները՝ ըստ կարգավիճակի։ | Ամբողջ մատյան |
+| `FindAssetEscrowsByAssetDefinitionV1` | Թվարկել ակտիվի մեկ սահմանման բոլոր էսքրոուները։ | Սահմանման սեփականատեր |
+| `FindProofRecordById` | Գտնել ապացույցի մեկ գրառում՝ ըստ ID-ի։ | Ամբողջ մատյան |
+| `FindProofRecords` | Թվարկել ապացույցների գրառումները։ | Ամբողջ մատյան |
+| `FindProofRecordsByBackend` | Թվարկել ապացույցների գրառումները մեկ ապացուցման համակարգի համար։ | Ամբողջ մատյան |
+| `FindProofRecordsByStatus` | Թվարկել ապացույցների գրառումները՝ ըստ կարգավիճակի։ | Ամբողջ մատյան |
+| `FindExecutionProofVerificationById` | Գտնել կատարման մեկ ստուգված ապացույցի անդորրագիրը։ | Ցանկացած հաշիվ |
+
+## Nexus, տվյալների հասանելիություն և փաթեթներ {#nexus-data-availability-and-packages}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | Թվարկել միջնորդավճարների հովանավորման ծրագրերը։ | Ամբողջ մատյան |
+| `FindFeeSponsorProgramIds` | Թվարկել միջնորդավճարների հովանավորման ծրագրերի ID-ները։ | Ամբողջ մատյան |
+| `FindFeeSponsorProgramById` | Գտնել միջնորդավճարների հովանավորման մեկ ծրագիր։ | Սուբյեկտ (հովանավորը) |
+| `FindFeeSponsorProgramsBySponsor` | Թվարկել մեկ հովանավորի ծրագրերը։ | Սուբյեկտ (հովանավորը) |
+| `FindDataspaceNameOwnerById` | Որոշել տվյալների տարածքի անվան սեփականատիրոջը։ | Ցանկացած հաշիվ |
+| `FindDaPinIntentByTicket` | Գտնել տվյալների հասանելիության ամրացման մտադրությունը՝ ըստ տոմսի։ | Ամբողջ մատյան |
+| `FindDaPinIntentByManifest` | Գտնել ամրացման մտադրությունը՝ ըստ մանիֆեստի հղման։ | Ամբողջ մատյան |
+| `FindDaPinIntentByAlias` | Գտնել ամրացման մտադրությունը՝ ըստ այլանվան։ | Ամբողջ մատյան |
+| `FindDaPinIntentByLaneEpochSequence` | Գտնել ամրացման մտադրությունը՝ ըստ գոտու, էպոխայի և հերթական համարի։ | Ամբողջ մատյան |
+| `FindMusubiExactPackageV1` | Կարդալ մեկ կոնկրետ փաթեթի գրառումը և դրա ընթացիկ վերանայումները։ | Ցանկացած հաշիվ |
+| `FindMusubiExactReleaseV1` | Կարդալ մեկ կոնկրետ թողարկման վիճակի պատկերը։ | Ցանկացած հաշիվ |
+| `FindMusubiProviderBundleAttestationV1` | Կարդալ մեկ մատակարարի հավաստումը արխիվի փաթեթի վերաբերյալ։ | Ցանկացած հաշիվ |
+| `FindMusubiResolverIndexV1` | Էջերով կարդալ կախվածությունների որոշման վերջնականացված ինդեքսը։ | Ցանկացած հաշիվ |
+| `FindMusubiVersionsV1` | Էջերով կարդալ մեկ փաթեթի վերջնականացված տարբերակները։ | Ցանկացած հաշիվ |
+| `FindMusubiMaintainersV1` | Էջերով կարդալ ընդունված սպասարկողներին և սպասող հրավերները։ | Ցանկացած հաշիվ |
+| `FindMusubiArchiveLocationsV1` | Էջերով կարդալ մեկ արխիվի վերջնականացված SoraFS տեղակայությունները։ | Ցանկացած հաշիվ |
+| `FindMusubiArchiveRetentionV1` | Էջերով կարդալ արխիվների պահպանման գրառումները։ | Ցանկացած հաշիվ |
+| `FindMusubiAliasV1` | Կարդալ գլոբալ այլանվան ընթացիկ թիրախը և վերանայումը։ | Ցանկացած հաշիվ |
+| `FindMusubiAliasHistoryV1` | Էջերով կարդալ գլոբալ այլանվան թիրախի փոփոխությունների անփոփոխելի պատմությունը։ | Ցանկացած հաշիվ |
+| `FindMusubiOrderedPrefixV1` | Էջերով կարդալ մեկ կարգավորված կառուցվածքային նախածանցի փաթեթները։ | Ցանկացած հաշիվ |
+
+## Օրակուլներ և սոցիալական կապակցումներ {#oracles-and-social-bindings}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindOracleFeeds` | Թվարկել օրակուլների հոսքերը։ | Ցանկացած հաշիվ |
+| `FindOracleFeedById` | Գտնել օրակուլի մեկ հոսք։ | Ցանկացած հաշիվ |
+| `FindOracleHistoryByFeedId` | Թվարկել հոսքի պահպանված պատմությունը։ | Ամբողջ մատյան |
+| `FindOracleProviderStatsByFeedId` | Թվարկել հոսքի մատակարարների վիճակագրությունը։ | Ամբողջ մատյան |
+| `FindOracleProviderStatsByKey` | Գտնել մեկ հոսքի մեկ մատակարարի վիճակագրությունը։ | Ամբողջ մատյան |
+| `FindOracleDisputes` | Թվարկել օրակուլների վերաբերյալ վեճերը։ | Ամբողջ մատյան |
+| `FindOracleDisputesByFeedId` | Թվարկել հոսքի վերաբերյալ վեճերը։ | Ամբողջ մատյան |
+| `FindOracleDisputeById` | Գտնել մեկ վեճ։ | Ամբողջ մատյան |
+| `FindOracleChanges` | Թվարկել հոսքերի առաջարկված փոփոխությունները։ | Ամբողջ մատյան |
+| `FindOracleChangeById` | Գտնել հոսքի մեկ առաջարկված փոփոխություն։ | Ամբողջ մատյան |
+| `FindDefiOracleAttestationsByKey` | Թվարկել DeFi օրակուլի հավաստումները դոմենի և սուբյեկտի համար։ | Ամբողջ մատյան |
+| `FindLatestDefiOracleAttestation` | Գտնել DeFi օրակուլի վերջին հավաստումը դոմենի և սուբյեկտի համար։ | Ամբողջ մատյան |
+| `FindTwitterBindingByHash` | Հեշով որոշել Twitter-ի կապակցումը։ | Ամբողջ մատյան |
+| `FindTwitterBindingsByUaid` | Թվարկել ունիվերսալ հաշվի Twitter կապակցումները։ | Ամբողջ մատյան |
+
+## Տրիգերներ, պայմանագրեր, գործարքներ և բլոկներ {#triggers-contracts-transactions-and-blocks}
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | Թվարկել ակտիվ տրիգերների ID-ները։ | Ամբողջ մատյան |
+| `FindTriggers` | Թվարկել տրիգերները։ | Ամբողջ մատյան |
+| `FindTriggerById` | Գտնել մեկ տրիգեր՝ ըստ ID-ի։ | Ամբողջ մատյան |
+| `FindContractManifestByArtifactId` | Գտնել խելացի պայմանագրի մանիֆեստը՝ ըստ տվյալների տարածքի և կոդի հեշի։ | Ցանկացած հաշիվ |
+| `FindGameSessionById` | Գտնել մեկ խաղային աշխատաշրջան։ | Ցանկացած հաշիվ |
+| `FindReplayGameSessionById` | Գտնել վերարտադրման մեկ խաղային աշխատաշրջան՝ իր ստորագրված մուտքային տվյալներով։ | Ցանկացած հաշիվ |
+| `FindTransactions` | Թվարկել ամրագրված գործարքները։ | Ամբողջ մատյան, կամ Սուբյեկտ, երբ ֆիլտրն ընտրում է մեկ կոնկրետ լիազորող հաշիվ |
+| `FindBlocks` | Թվարկել բլոկները։ | Ամբողջ մատյան |
+| `FindBlockHeaders` | Թվարկել բլոկների վերնագրերը։ | Ամբողջ մատյան |
+
+## SoraFS {#sorafs}
+
+SoraFS հարցումները կարդում են մատյանում պահվող՝ պահոցի գրառումները։
+
+| Հարցում | Նշանակություն | Հասանելիություն |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | Որոշել SoraFS մատակարարի սեփականատիրոջը։ | Ցանկացած հաշիվ |
+| `FindSorafsPinManifest`, `FindSorafsPinManifests` | Կարդալ ամրացման մեկ մանիֆեստ կամ էջերով դիտել բոլորը։ | Ցանկացած հաշիվ |
+| `FindSorafsOrderbookPolicy`, `FindSorafsOrderbookStatus` | Կարդալ պահոցի պատվերների ցուցակի քաղաքականությունը և հաշվիչները։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`, `FindSorafsOrderbookOrders` | Կարդալ պատվերները։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | Կարդալ պատվերի չեղարկումը։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`, `FindSorafsOrderbookTrades` | Կարդալ առևտրային գործարքները։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`, `FindSorafsOrderbookReceipts` | Կարդալ վերջնահաշվարկների անդորրագրերը։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`, `FindSorafsOrderbookChannels` | Կարդալ վերջնահաշվարկների ալիքները։ | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | Էջերով կարդալ պատվերների ցուցակի իրադարձությունները։ | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | Կարդալ պահուստի և վարձավճարի քաղաքականությունը։ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`, `FindSorafsReserveProviders` | Կարդալ մատակարարների պահուստային հաշիվները։ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`, `FindSorafsReserveMovements` | Կարդալ պահուստի շարժերը։ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`, `FindSorafsReserveAppeals` | Կարդալ պահուստի վերաբերյալ բողոքարկումները։ | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | Էջերով կարդալ պահուստի իրադարձությունները։ | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`, `FindSorafsRepairTasks` | Կարդալ վերանորոգման առաջադրանքները։ | Ցանկացած հաշիվ |
+| `FindSorafsRepairStatus`, `FindSorafsRepairEvents` | Կարդալ վերանորոգման հաշվիչներն ու իրադարձությունները։ | Ցանկացած հաշիվ |
+| `FindSorafsProofOutcome`, `FindSorafsProofOutcomeEvents` | Կարդալ պահպանման ապացույցների արդյունքները։ | Ցանկացած հաշիվ |
+| `FindSorafsPopIssuerPolicy`, `FindSorafsPopRegistryStatus` | Կարդալ PoP թողարկողի քաղաքականությունը և ռեեստրի հաշվիչները։ | Ցանկացած հաշիվ |
+| `FindSorafsPopCredentialCommitmentByDigest`, `FindSorafsPopCommitmentRootByVersion` | Կարդալ PoP վկայականների հանձնառությունները։ | Ցանկացած հաշիվ |
+| `FindSorafsPopRevocationPublicationByVersion`, `FindSorafsPopRevocationByNonceCommitment` | Կարդալ PoP հետկանչերը։ | Ցանկացած հաշիվ |
+| `FindSorafsPopAuditDigestBySequence` | Կարդալ PoP աուդիտի մեկ գրառում։ | Ցանկացած հաշիվ |
+| `FindSorafsCitizenBondBySerialCommitment`, `FindSorafsCitizenBondSnapshot` | Կարդալ քաղաքացիների գրավների հանձնառությունները։ | Ամբողջ մատյան |
+| `FindSorafsReputationJournalAuthorityPolicy` | Կարդալ հեղինակության գրանցողի քաղաքականությունը։ | `CanManageSorafsReputationJournalPolicy`, `CanRecordSorafsReputationJournal` կամ `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`, `FindSorafsReputationJournalEvents` | Կարդալ հեղինակության գրառումները։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationPolicy`, `FindSorafsModerationStatus` | Կարդալ մոդերացիայի քաղաքականությունը և հաշվիչները։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationAppeal`, `FindSorafsModerationCase` | Կարդալ մեկ բողոքարկում կամ գործ։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationCommit`, `FindSorafsModerationReveal` | Կարդալ ժյուրիի անդամի հանձնառությունը կամ բացահայտումը։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationChallenge`, `FindSorafsModerationOutcome` | Կարդալ առարկությունը կամ արդյունքը։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationNoShow`, `FindSorafsModerationEvents` | Կարդալ չներկայանալու տույժերն ու իրադարձությունները։ | Ցանկացած հաշիվ |
+| `FindSorafsModerationJurorEligibility` | Կարդալ, թե արդյոք ժյուրիի անդամն իրավասու է։ | Ժյուրիի անդամը կամ `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | Կարդալ մոդերացիայի վիճակի ամբողջական պատկերը։ | `CanManageSorafsModeration` |
+
+## Ֆիլտրում և էջավորում {#filtering-and-pagination}
+
+Իտերացվող հարցումները կարող են աջակցել պրեդիկատներին և սելեկտորներին։ Օգտագործեք SDK-ի՝ տվյալ հարցմանը հատուկ տիպավորված ֆիլտրեր, որպեսզի ֆիլտրի մուտքը համապատասխանի հարցման ելքի տիպին։ Արդյունքների մեծ հավաքածուների դեպքում օգտագործեք հարցման պարամետրեր, օրինակ՝ կուրսոր և սահմանաչափ, բոլոր տողերը միանգամից ստանալու փոխարեն։
+
+| Պարամետր | Նշանակություն |
 | --- | --- |
-|`FindAccountById` |Գտեք մեկ հաշիվ քանոնիկ հաշիվով ID. |
-|`FindAccountByAlias` |Բացահայտեք հաշիվ, որը կոչվում է հաշիվ:|
-|`FindAccounts` |Ցուցադրել գրանցված հաշիվները: |
-|`FindAccountIds` |Գրանցված հաշիվ IDs. |
-|`FindAccountsWithAsset` |Ցուցադրել հաշիվները, որոնք պարունակում են տվյալ ակտիվի սահմանումը: |
-|`FindAliasesByAccountId` |Հաշիվի հետ կապված կեղծանունների ցանկ: |
-|`FindAccountRecoveryPolicyByAlias` |Գտեք կեղծանունի համար վերականգնման քաղաքականությունը: |
-|`FindAccountRecoveryRequestByAlias` |Գտիր ապատեղեկատվության պահանջը: |
-|`FindRoles` |Թողարկեք դերերը: |
-|`FindRoleIds` |Ցուցակի դերը IDs. |
-|`FindRolesByAccountId` |Հաշվի համար տրված դերակատարությունների ցուցակը: |
-|`FindPermissionsByAccountId` |Հաշիվի համար տրված թույլտվությունների ցանկը: |
+| `limit`, `offset` | Ընդհանուր քանի տող վերադարձնել և սկզբից քանիսը բաց թողնել։ |
+| `fetch_size` | Քանի տող վերադարձնել մեկ խմբաքանակում։ Լռելյայն արժեքը 100 է, առավելագույնը՝ 10,000։ |
+| `sort_by_metadata_key`, `order` | Տեսակավորել տողերն ըստ մետատվյալների բանալու՝ աճման կամ նվազման կարգով։ |
 
-## Դոմեյններ եւ հանգույցներ {#domains-and-peers}
-
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindDomainById` |Գտեք մեկ տիրույթ `DomainId`. |
-|`FindDomains` |Ցուցադրել գրանցված տիրույթները: |
-|`FindDomainsByAccountId` |Ցուցադրել հաշիվի սեփականատերերի տիրույթները: |
-|`FindDomainEndorsements` |Դոմեյնների հավատարմագրերի ցանկը: |
-|`FindDomainEndorsementPolicy` |Վերադարձ տիրույթի հաստատման քաղաքականությունը: |
-|`FindDomainCommittee` |Վերադարձ տիրույթի հանձնաժողովը: |
-|`FindPeers` |Հաշվապահական գրքում հայտնի վստահելի հանգույցների ցանկ։ |
-
-## Գործիքներ, NFTs եւ RWAs {#assets-nfts-and-rwas}
-
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindAssets` |Նշեք ակտիվների հաշվեկշիռները: |
-|`FindAssetsDefinitions` |Նշեք ակտիվների սահմանումները: |
-|`FindAssetsByAccountId` |Հաշվեի կողմից պահվող ակտիվների ցուցակում: |
-|`FindAssetById` |Գտեք մեկ ակտիվի մնացորդը `AssetId`: |
-|`FindAssetDefinitionById` |Գտեք ID կողմից ակտիվի մեկ սահմանումը: |
-|`FindNfts` |Ցուցակ NFTs. |
-|`FindNftsByAccountId` |NFTs ցուցակ, որը պատկանում է հաշվին: |
-|`FindRwas` |Ցուցակում գրանցված իրական աշխարհի ակտիվների տեղերը: |
-
-## Գանձման եւ ապացույցների փաստաթղթերը {#escrow-and-proof-records}
-
-Պահպանման հարցումները ստուգում են [նացիոն ակտիվների պահպանման ISIs](/hy/blockchain/escrow.md) կողմից ստեղծված արձանագրությունները, ներառյալ շուկայական պահպանումները, ընդհանուր ակտիվների փակիչները եւ անանուն պահպանակային արձանագրություններն։
-
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindAssetEscrows` |Գրանցեք ակտիվների գրառումները: |
-|`FindAssetEscrowById` |Գտեք ID մինչեւ մեկ ակտիվի պահապան: |
-|`FindAssetEscrowsBySeller` |Հաշվարկեք վաճառողի կողմից ստացված ակտիվները: |
-|`FindAssetEscrowsByBuyer` |Գնորդի կողմից գրավված ակտիվների ցուցակը: |
-|`FindAssetEscrowsByStatus` |Հաշվարկային ակտիվների ցուցակը ըստ վիճակի: |
-|`FindAnonymousAssetEscrows` |Գրանցեք անանուն ակտիվների պահպանակային գրառումները: |
-|`FindAnonymousAssetEscrowById` |Գտեք մեկ անանուն ակտիվի պահապան ID. |
-|`FindAnonymousAssetEscrowsBySeller` |Գրանցեք անանուն գրավիչները վաճառողի համաձայն: |
-|`FindAnonymousAssetEscrowsByBuyer` |Գնորդի կողմից անանուն գրավյալների ցանկը: |
-|`FindAnonymousAssetEscrowsByStatus` |Անանուն գրավյալների ցուցակը ըստ վիճակի: |
-|`FindProofRecordById` |Գտեք մեկ ապացույցի արձանագրություն ID: |
-|`FindProofRecords` |Ցուցադրեք ապացույցների փաստաթղթերը: |
-|`FindProofRecordsByBackend` |Ցուցադրեք ապացույցների փաստաթղթերը ապացույցի հետագա վերջի համար: |
-|`FindProofRecordsByStatus` |Թողարկեք ապացույցների փաստաթղթերը ըստ վիճակի: |
-
-## Nexus, Տվյալների մատչելիությունը եւ փաթեթները {#nexus-data-availability-and-packages}
-
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindRepoAgreements` |Ցուցահանդես պահեստային պայմանագրեր, որոնք պահպանվում են շղթայով: |
-|`FindTwitterBindingByHash` |Հաշշի միջոցով լուծեք Twitter- ի կապը: |
-|`FindDaPinIntentByTicket` |Գտեք տվյալների մատչելիության փոստի մտադրությունը տոմսով: |
-|`FindDaPinIntentByManifest` |Գտեք փայտի մտադրությունը բացատրական հղումով:|
-|`FindDaPinIntentByAlias` |Գտեք մետաղադրույքի մտադրություն կեղծ անունով:|
-|`FindDaPinIntentByLaneEpochSequence` |Գտեք գոտի, ժամանակաշրջանի եւ հաջորդականության համաձայն փաթեթավորման նպատակ: |
-|`FindLaneRelayEnvelopeByRef` |Գտեք վավերացված երթուղային ռելե փաթեթ: |
-|`FindSorafsProviderOwner` |Բացահայտել SoraFS մատակարարի սեփականատիրոջը: |
-|`FindDataspaceNameOwnerById` |Բացահայտեք տվյալների տարածքի անվանումի սեփականատերը: |
-|`FindMusubiExactPackageV1` |Կարդացեք մեկ ճշգրիտ փաթեթային արձանագրությունը եւ դրա ներկայիս վերանայմանները: |
-|`FindMusubiExactReleaseV1` |Կարդացեք մեկ ճշգրիտ արձանագրություն: |
-|`FindMusubiProviderBundleAttestationV1` |Կարդացեք մեկ մատակարարի արխիվային փաթեթավորման վկայականը: |
-|`FindMusubiResolverIndexV1` |Հրապարակեք վերջնական լուծման ինդեքսը: |
-|`FindMusubiVersionsV1` |էջը վերջնականացված տարբերակներ մեկ փաթեթ. |
-|`FindMusubiMaintainersV1` |Էջը ընդունել է պահապանների եւ սպասարկվող հրավիրումների: |
-|`FindMusubiArchiveLocationsV1` |Էջը վերջնականացրել է SoraFS վայրերը մեկ արխիվի համար: |
-|`FindMusubiArchiveRetentionV1` |Կայքի արխիվային պահեստավորման փաստաթղթերը: |
-|`FindMusubiAliasV1` |Կարդացեք գլոբալ alias- ի ներկայիս թիրախը եւ վերանայման մասին: |
-|`FindMusubiAliasHistoryV1` |Գլոբալ alias- ի անփոխարինելի վերանայման պատմությունը: |
-|`FindMusubiOrderedPrefixV1` |Էջի փաթեթները մեկ կարգավորված կառուցվածքային նախադրյալի ներքո: |
-
-## Գործարկիչներ, պայմանագրեր, գործարքներ եւ բլոկներ {#triggers-contracts-transactions-and-blocks}
-
-|Հարցում |Նպատակ |
-| --- | --- |
-|`FindActiveTriggerIds` |Բացրեք ակտիվ գործարկիչը IDs. |
-|`FindTriggers` |Թողարկիչները. |
-|`FindTriggerById` |Գտեք մեկ գործարկիչ մինչեւ ID. |
-|`FindContractManifestByCodeHash` |Գտեք խելացի պայմանագրերի մանիֆեսը կոդով: |
-|`FindTransactions` |Վավերացված գործարքների ցուցակը: |
-|`FindBlocks` |Ցուցակի բլոկներ: |
-|`FindBlockHeaders` |Ցուցադրեք բլոկի գլխավորությունները: |
-
-## Ֆիլտրումը եւ էջերը {#filtering-and-pagination}
-
-Iterable հարցումները կարող են բացահայտել predicate եւ ընտրողի աջակցությունը: Օգտագործեք հարցման հատուկ տիպված ֆիլտրեր SDK-ից, որպեսզի ֆիլտրի մուտքը համապատասխանի հարցման արտադրանքի տեսակին: Մեծ արդյունքների հավաքածուների համար օգտագործեք հարցման պարամետրեր, ինչպիսիք են կուրսորն ու սահմանը, փոխարենը միանգամից վերցնելով յուրաքանչյուր շարք:
+Եթե դեռ տողեր են մնում, պատասխանը պարունակում է կուրսոր։ Հաջորդ խմբաքանակը կարդալու համար կուրսորն ուղարկեք Torii-ի նույն վերջնակետին՝ նույն հաշվի ստորագրությամբ։

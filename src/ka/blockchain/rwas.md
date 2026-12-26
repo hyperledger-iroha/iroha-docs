@@ -1,43 +1,51 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # რეალური აქტივები {#real-world-assets}
 
-რეალური აქტივები (RWAs) მოდელი ქსელის გარეთ აქტივების, რომელთა საკუთრება ან კონტროლი არის აღრიცხული ქსელში. Iroha, დასახელება RWA არის დარეგისტრირებული ბლოკჩეინის რეესტრის პარტია, რომელსაც გენერირებულია იდენტიფიკატორი, მფლობელის ანგარიში, რაოდენობა, ბიზნესის მეტამონაცემები, წარმომავლობა და სიცოცხლის ციკლის ნორმატიული კონტროლი
+რეალური აქტივები (RWA) აღწერს ჯაჭვის გარეთ არსებულ აქტივებს, რომელთა მფლობელობა ან კონტროლი ჯაჭვზე აღირიცხება. Iroha-ში RWA არის რეესტრში რეგისტრირებული ლოტი გენერირებული იდენტიფიკატორით, მფლობელი ანგარიშით, რაოდენობით, საქმიანი მეტამონაცემებით, წარმომავლობითა და სასიცოცხლო ციკლის არასავალდებულო კონტროლით.
 
-RWAs განსხვავდება ციფრული აქტივების ბალანსებისგან:
+::: warning
 
-- ციფრული აქტივი არის ანგარიშის მიერ განთავსებული საფონდო ბალანსი.
-- NFT არის უნიკალური ჩანაწერი ერთ მფლობელთან ერთად ქსელში.
-- RWA არის პარტია, რომელსაც შეუძლია მოიტანოს ბიზნესის მეტამონაცემები, რაოდენობა, შენახვა, გაყინვა, გამოსყიდვის მდგომარეობა, წარმომავლობა და კონტროლერის პოლიტიკა
+ნაგულისხმევი შემსრულებელი ყოველ RWA ინსტრუქციას უარყოფს, გენეზისის ბლოკშიც. ქსელში, რომელიც მას იყენებს, RWA მონაცემების წაკითხვა შეგიძლიათ, მაგრამ მოთხოვნები არაფერს აბრუნებს, რადგან ლოტს ვერავინ დაარეგისტრირებს. RWA-ის გამოსაყენებლად ქსელმა უნდა დააყენოს [შემსრულებელი](/ka/blockchain/permissions.md#runtime-validators), რომელიც `RwaInstructionBox`-ს უშვებს. გვერდის დანარჩენი ნაწილი აღწერს, რას აკეთებს ინსტრუქციები ასეთ ქსელში.
 
-გამოიყენეთ RWAs, როდესაც ბლოკჩეინის რეესტრმა უნდა წარმოადგინოს კონკრეტული ქსელის გარეთ პარტიის ნაცვლად მხოლოდ ჩანაცვლებადი წონასწორობა.
+:::
 
-## RWA ობიექტი {#rwa-lot}
+ჯაჭვის გარეთ არსებული აქტივის წარმოსადგენად ნაგულისხმევი შემსრულებლის მქონე ქსელში გამოიყენეთ [რიცხვითი აქტივი](/ka/blockchain/assets.md) დაყოფადი რაოდენობისთვის, [NFT](/ka/blockchain/nfts.md) ერთი ნივთისთვის ან [ობლიგაცია](/ka/blockchain/financial-instruments.md#bonds) ვალისთვის.
 
-RWA პარტიის შემცველია:
+RWA რიცხვითი აქტივების ბალანსებისგან განსხვავდება:
 
-- `id`: წარმოქმნილი კანონიკური RWA იდენტიფიკატორი, რომელიც აღნიშნულია როგორც `<hash>$<domain>`
-- `owned_by`: ანგარიში, რომელიც ამჟამად პარტიის მფლობელია
-- `quantity`: პარტიის მიერ წარმოდგენილი გამოტანილი რაოდენობა
-- `spec`: რაოდენობის სპეციფიკა, მაგალითად დეციმალური მასშტაბი
-- `primary_reference`: ძირითადი ქსელის გარეთ ქვითრი, სერტიფიკატი, ანგარიში ან რეესტრის მითითება
-- `status`: ვაკანსიური ბიზნეს სტატუსის ტექსტი
-- `metadata`: კომპაქტური JSON ველები, რომლებიც გამოიყენება ბიზნეს კონტექსტისა და ინდექსირებისთვის.
-- `parents`: ამ პარტიის მოსაპოვებლად გამოყენებული წყარო პარტები
-- `controls`: კონტროლის ანგარიშები, კონტროლის როლები და კონტროლის ოპერაციების ჩართვა
-- `is_frozen` და `held_quantity`: შესრულების გარემოს მიერ გატარებული სიცოცხლის ციკლის მდგომარეობა
+- რიცხვითი აქტივი ურთიერთჩანაცვლებადი ბალანსია, რომელიც ანგარიშს აქვს
+- NFT უნიკალური ჩანაწერია ჯაჭვზე, რომელსაც ერთი მფლობელი ჰყავს
+- RWA ლოტია, რომელსაც შეიძლება ჰქონდეს საქმიანი მეტამონაცემები, რაოდენობა, დაკავებები, გაყინვები, გამოსყიდვის მდგომარეობა, წარმომავლობა და კონტროლერის პოლიტიკა
 
-შეინახეთ ჯაჭვზე არსებული დატვირთვის კომპაქტი. შენახეთ დიდი სამართლებრივი დოკუმენტები, ინსპექტირების ანგარიშები და აუდიტის ბუნდები WSV-ს გარეთ, შემდეგ დააყენეთ კრიპტოგრაფიული დიჯესტი, URI, SoraFS გზა ან ტექნიკური მანიფესტის რეფერენცია RWA მეტადატაში .
+RWA გამოიყენეთ, როცა რეესტრმა ჯაჭვის გარეთ არსებული კონკრეტული ლოტი უნდა წარმოადგინოს და არა მხოლოდ ურთიერთჩანაცვლებადი ბალანსი.
+
+## RWA ლოტი {#rwa-lot}
+
+RWA ლოტი შეიცავს:
+
+- `id`: RWA-ის გენერირებული კანონიკური იდენტიფიკატორი, რომელიც ჩანს როგორც `<hash>$<domain>`
+- `owned_by`: ანგარიში, რომელიც ლოტს ამჟამად ფლობს
+- `quantity`: ლოტით წარმოდგენილი ამჟამად არსებული რაოდენობა
+- `spec`: რაოდენობის სპეციფიკაცია, მაგალითად ათობითი ნიშნების რაოდენობა
+- `primary_reference`: მთავარი მითითება ჯაჭვის გარეთ არსებულ ქვითარზე, სერტიფიკატზე, ინვოისზე ან რეგისტრის ჩანაწერზე
+- `status`: საქმიანი სტატუსის არასავალდებულო ტექსტი
+- `metadata`: კომპაქტური JSON ველები საქმიანი კონტექსტისა და ინდექსაციისთვის
+- `parents`: საწყისი ლოტები, რომლებისგანაც ეს ლოტი მიიღეს
+- `controls`: კონტროლერი ანგარიშები, კონტროლერის როლები და კონტროლერის ჩართული ოპერაციები
+- `is_frozen` და `held_quantity`: სასიცოცხლო ციკლის მდგომარეობა, რომლის დაცვასაც შესრულების გარემო უზრუნველყოფს
+
+ჯაჭვზე შენახული შიგთავსი კომპაქტური უნდა იყოს. დიდი იურიდიული დოკუმენტები, ინსპექტირების დასკვნები და აუდიტის მასალა WSV-ის გარეთ შეინახეთ, RWA-ის მეტამონაცემებში კი დაიჯესტი, URI, SoraFS-ის გზა ან მანიფესტის მითითება ჩაწერეთ.
 
 ## იდენტიფიკატორები {#identifiers}
 
-`RegisterRwa` არ იღებს მოთხოვნის მქონე კლიენტის მიერ არჩეულ `id` ველს და არ იღებს `owner` ველს. ტრანზაქციის ავტორიზაციის პრინციპული ხდება საწყისი `owned_by` ანგარიში, ხოლო შესრულების გარემო წარმოქმნის მიზნობრივ დომენში `RwaId`.
+`RegisterRwa` არ იღებს გამომძახებლის არჩეულ `id`-ს და არც ველს `owner`. ტრანზაქციის უფლებამოსილი ანგარიში საწყისი `owned_by` ანგარიში ხდება, `RwaId`-ს კი შესრულების გარემო სამიზნე დომენში აგენერირებს.
 
 RWA ID-ის ტექსტური ფორმაა:
 
@@ -51,39 +59,41 @@ RWA ID-ის ტექსტური ფორმაა:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-აპლიკაციები უნდა შეინახონ თავიანთი ბიზნეს-იდენტიფიკატორი `primary_reference` ან `metadata`, შემდეგ აღმოაჩინონ წარმოქმნილი `RwaId` `RwaEvent::Created`, `FindRwas`, `/v1/rwas`, ან მკვლევრის მარშრუტი, რომელიც განისაზღვრება გარიგების დასრულების შემდეგ.
+აპლიკაციებმა თავიანთი საქმიანი იდენტიფიკატორი `primary_reference`-ში ან `metadata`-ში უნდა შეინახონ, ტრანზაქციის დაფიქსირების შემდეგ კი გენერირებული `RwaId` `RwaEvent::Created`-ით, `FindRwas`-ით, `/v1/rwas`-ით ან ექსპლორერის მარშრუტებით უნდა გაიგონ.
 
-## სიცოცხლის ციკლი {#lifecycle}
+## სასიცოცხლო ციკლი {#lifecycle}
 
-საერთო RWA სამუშაო პროცესები მოიცავს:
+RWA-სთან მუშაობის გავრცელებული პროცესებია:
 
-|ოპერაცია |განხორციელებული ქცევა |
+| ოპერაცია | ქცევა |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |შეიქმნას გენერირებული ID- ს პარტია დომენში; ტრანზაქციის ავტორიზაციის პრინციპი ხდება `owned_by`. |
-|`TransferRwa` |გადაიტანეთ რაოდენობა სხვა ანგარიშზე. სრული ტრანსფერი შეიძლება შეიცვალოს `owned_by`. ნაწილობრივი ტრანსფერით შეიქმნება ცალკე საბავშვო პარტია გენერირებული ID- ით. |
-|`HoldRwa` |სათადარიგო რაოდენობა. საჭიროებს კონფიგურირებულ მმართველს და `hold_enabled`. |
-|`ReleaseRwa` |ავიცილეთ დაკავებული რაოდენობა. საჭიროა კონფიგურირებული კონტროლერი და `hold_enabled`. |
-|`FreezeRwa` |ჩვეულებრივი მფლობელის ოპერაციების დაბლოკვა. საჭიროებს კონფიგურირებულ კონტროლერს და `freeze_enabled`. |
-|`UnfreezeRwa` |რეაბილიტაცია ჩვეულებრივი მფლობელის ოპერაციების. საჭიროებს კონფიგურირებულ კონტროლერს და `freeze_enabled`. |
-|`RedeemRwa` |მუდმივად ამოიღეთ რაოდენობა მიმოქცევადან. პატრონს ან კონტროლერს შეუძლია წარუდგინოს ეს ინფორმაცია, როდესაც `redeem_enabled` არის ჭეშმარიტი |
-|`MergeRwas` |შეაერთეთ მშობლიური პარტიების რაოდენობა იმავე დომენით და სპეციფიკაციით წარმოქმნილი ბავშვის პარტიად. |
-|`ForceTransferRwa` |გადაადგილება რაოდენობა კონტროლერის ნაკადის მეშვეობით. მოითხოვს კონფიგურირებული კონტროლერი და `force_transfer_enabled`. |
-|`SetRwaControls` |ლოტის კონტროლის პოლიტიკას ჩაანაცვლებს. ამისთვის საჭიროა მფლობელი ან კონტროლერი.|
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |განახლება პარტიის მეტამონაცემები. მოითხოვს მფლობელს ან კონტროლერს; გაყინული პარტიები საჭიროებს კონტროლერს. |
+| `RegisterRwa` | დომენში ქმნის ლოტს გენერირებული ID-ით; ტრანზაქციის უფლებამოსილი ანგარიში `owned_by` ხდება. |
+| `TransferRwa` | რაოდენობა სხვა ანგარიშზე გადააქვს. სრულმა გადაცემამ შეიძლება `owned_by` შეცვალოს. ნაწილობრივი გადაცემა ცალკე შვილობილ ლოტს ქმნის გენერირებული ID-ით. |
+| `HoldRwa` | აკავებს რაოდენობას. სჭირდება კონფიგურირებული კონტროლერი და `hold_enabled`. |
+| `ReleaseRwa` | ათავისუფლებს დაკავებულ რაოდენობას. სჭირდება კონფიგურირებული კონტროლერი და `hold_enabled`. |
+| `FreezeRwa` | ბლოკავს მფლობელის ჩვეულებრივ ოპერაციებს. სჭირდება კონფიგურირებული კონტროლერი და `freeze_enabled`. |
+| `UnfreezeRwa` | კვლავ რთავს მფლობელის ჩვეულებრივ ოპერაციებს. სჭირდება კონფიგურირებული კონტროლერი და `freeze_enabled`. |
+| `RedeemRwa` | რაოდენობას მიმოქცევიდან სამუდამოდ აკლებს. როცა `redeem_enabled` ჭეშმარიტია, მისი გაგზავნა მფლობელს ან კონტროლერს შეუძლია. |
+| `MergeRwas` | აერთიანებს ერთი დომენისა და სპეციფიკაციის მშობელი ლოტების რაოდენობებს გენერირებულ შვილობილ ლოტში. შვილობილ ლოტს კონტროლი არ აქვს. |
+| `ForceTransferRwa` | რაოდენობა კონტროლერის პროცესით გადააქვს. სჭირდება კონფიგურირებული კონტროლერი და `force_transfer_enabled`. |
+| `SetRwaControls` | ანაცვლებს ლოტის კონტროლის პოლიტიკას. სჭირდება მფლობელი ან კონტროლერი. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | აახლებს ლოტის მეტამონაცემებს. სჭირდება მფლობელი ან კონტროლერი; გაყინულ ლოტებს კონტროლერი სჭირდება. |
 
-ამჟამინდელ კოდში არ არის მითითება `UnregisterRwa`. `RedeemRwa`-თან ერთად რიგგარეშე პარტიის განადგურება, როდესაც წარმოდგენილი რაოდენობა მიწოდებულია, მოიხმარება, დარეგულირდება ან სხვანაირად ამოღებულია მიმოქცევისგან.
+დაკავებული რაოდენობის გადარიცხვა, გაერთიანება, გამოსყიდვა ან იძულებითი გადარიცხვა შეუძლებელია. სანამ ლოტი გაყინულია, მისი გადარიცხვა, გაერთიანება ან გამოსყიდვა მხოლოდ კონტროლერს შეუძლია.
+
+ინსტრუქცია `UnregisterRwa` არ არსებობს. ჯაჭვის გარეთ არსებული ლოტი `RedeemRwa`-ით ხმარებიდან ამოიღეთ, როცა წარმოდგენილი რაოდენობა მიწოდებულია, მოხმარებულია, მასზე ანგარიშსწორება დასრულებულია ან ის სხვაგვარად გამოვიდა ბრუნვიდან.
 
 ## მეტამონაცემები და კონტროლი {#metadata-and-controls}
 
-გამოიყენეთ მეტამონაცემები მოკლე ფაქტებისთვის, რომლებიც აპლიკაციებს ლოტის ამოცნობასა და შემოწმებაში ეხმარება:
+მეტამონაცემები გამოიყენეთ მოკლე ფაქტებისთვის, რომლებიც აპლიკაციებს ლოტის ამოცნობასა და შემოწმებაში ეხმარება:
 
-- აქტივების კლასის, ემიტენტის, მფლობელის ან რეესტრის მითითება
-- საწყობის, საფონდის, ISIN, ანგარიშის ან სერტიფიკატის იდენტიფიცირების მონაცემები
-- შინაარსის კრიპტოგრაფიული ჰეშები ატესტაციებისა და სამართლებრივი დოკუმენტებისათვის
-- SoraFS გზები ან ტექნიკური მანიფესტის რეფერენციები უფრო დიდი მტკიცებულებების ბუნდებისთვის
-- ვადა, იურისდიქციის ან შესაბამისობის ეტიკეტები, რომლებიც გამოიყენება არაფარგლებში არსებული სერვისების მიერ
+- აქტივის კლასი, ემიტენტი, კასტოდიანი ან რეგისტრის მითითება
+- საწყობის, საცავის, ISIN-ის, ინვოისის ან სერტიფიკატის იდენტიფიკატორები
+- დამოწმებებისა და იურიდიული დოკუმენტების შიგთავსის ჰეშები
+- SoraFS-ის გზები ან მანიფესტის მითითებები მტკიცებულებების უფრო დიდი ნაკრებებისთვის
+- დაფარვის თარიღის, იურისდიქციის ან შესაბამისობის ტეგები, რომლებსაც ჯაჭვის გარეთ მომუშავე სერვისები იყენებს
 
-განხორციელებულ `RwaControlPolicy`-ში მოცემულია შემდეგი ველები:
+`RwaControlPolicy`-ს ეს ველები აქვს:
 
 ```json
 {
@@ -96,45 +106,67 @@ RWA ID-ის ტექსტური ფორმაა:
 }
 ```
 
-კონტროლერის ანგარიშებსა და როლებს შეუძლია განახორციელოს მხოლოდ ოპერაციები, რომლებიც შეუძლიათ შესაბამისი ბულური დროშებით. მიმდინარე მართვის დატვირთვა შეიცავს მმართველის ვინაობასა და ოპერაციის დროშებს. გადაცემის ნებადართული სიები და ჩაფლული `transfers` წესები ამ სასარგებლო დატვირთვის გარეთ არის.
+კონტროლერ ანგარიშებსა და როლებს მხოლოდ იმ ოპერაციების შესრულება შეუძლია, რომლებიც შესაბამისი ლოგიკური ალმებითაა ჩართული. პოლიტიკას ნებადართული გადარიცხვების სია არ აქვს.
 
-## შეკითხვები, მოვლენები და APIs {#queries-events-and-apis}
+## მოთხოვნები, მოვლენები და API {#queries-events-and-apis}
 
-გამოყენება [`FindRwas`](/ka/reference/queries.md#assets-nfts-and-rwas) რეგისტრირებულ სიაში RWA აპლიკაციები, რომლებსაც საჭიროებენ ცოცხალ განახლებებს, შეუძლიათ გამოიწერონ: [`Rwa` მონაცემთა მოვლენები](/ka/blockchain/filters.md#data-event-filters) შექმნილი, მფლობელობის შეცვლილი, გაყოფილი, გაერთიანებული, გამოსყიდული, გაყინული, გაუხინული, ჩატარებული, გათავისუფლებული, ძალის გადაცემა, კონტროლის შეცვლა და მეტადატატების მოვლენები.
+რეგისტრირებული RWA ლოტების ჩამოსათვლელად გამოიყენეთ [`FindRwas`](/ka/reference/queries.md#assets-nfts-and-rwas). აპლიკაციებს, რომლებსაც განახლებები რეალურ დროში სჭირდება, შეუძლია გამოიწეროს [`Rwa` მონაცემთა მოვლენები](/ka/blockchain/filters.md#data-event-filters) ლოტის შექმნის, მფლობელის შეცვლის, გაყოფის, გაერთიანების, გამოსყიდვის, გაყინვის, გაყინვის მოხსნის, დაკავების, გათავისუფლების, იძულებითი გადაცემის, კონტროლის შეცვლისა და მეტამონაცემების შესახებ.
 
-Torii გამოავლინებს ჯაჭვური სახელმწიფოს მარშრუტებს, როგორიცაა: `/v1/rwas` და `/v1/rwas/query`, და მკვლევართა მარშრუტები, როგორიცაა: `/v1/explorer/rwas` და `/v1/explorer/rwas/{rwa_id}` როდესაც ეს მარშრუტის ოჯახი ჩართულია. გენერირებული კლიენტები უნდა აირჩიონ პირდაპირი [`/openapi.json`](/ka/reference/torii-endpoints.md#common-endpoints) დოკუმენტი ზუსტად პასუხის ფორმისთვის, რომელიც განთავსებულია კვანძით.
+Torii იძლევა ჯაჭვის მდგომარეობის მარშრუტებს, როგორიცაა `/v1/rwas` და `/v1/rwas/query`, და ექსპლორერის მარშრუტებს, როგორიცაა `/v1/explorer/rwas` და `/v1/explorer/rwas/{rwa_id}`, როცა მარშრუტების ეს ჯგუფი ჩართულია. კვანძის პასუხის ზუსტი ფორმისთვის გენერირებულმა კლიენტებმა მიმდინარე [`/openapi.json`](/ka/reference/torii-endpoints.md#common-endpoints) დოკუმენტს უნდა მიანიჭონ უპირატესობა.
 
-### განახორციელეთ ეს სამუშაო პროცესი Taira {#try-it-on-taira}
+### მოსინჯვა Taira-ზე {#try-it-on-taira}
 
-შეამოწმეთ, აქვს თუ არა საჯარო Taira ამჟამად რეგისტრირებული RWA პარტიები:
+შეამოწმეთ, არის თუ არა ამჟამად საჯარო Taira-ზე რეგისტრირებული RWA ლოტები:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-ჩამოთვალეთ RWA მარშრუტები, რომლებიც განთავსებულია ცოცხალი Taira OpenAPI დოკუმენტის მიხედვით:
+ჩამოთვალეთ RWA მარშრუტები, რომლებსაც Taira-ს მიმდინარე OpenAPI დოკუმენტი აჩვენებს:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-ცარიელი `items` გამოშვება მოსალოდნელია, როდესაც საჯარო პარტიები ჯერ არ არის დარეგისტრირებული. რეგისტრაცია, გადაცემა, შენახვა, გაყინვა და გამოსასყიდი ხელმოწერილია ოპერაციები.
+როცა ქსელში ლოტები არ არის, `items`-ის ცარიელი შედეგი მოსალოდნელია. რეგისტრაცია, გადარიცხვა, დაკავება, გაყინვა და გამოსყიდვა ხელმოწერილი ტრანზაქციებია.
 
-## სცადე. {#try-it}
+## მოსინჯვა {#try-it}
 
-ქვემოთ მოცემული მაგალითები იყენებენ Python SDK ზედაპირებს [საერთო განლაგება](/ka/guide/tutorials/python.md#shared-setup). ტრანზაქციის წარდგენის წინ შეცვალეთ ანგარიშის ID-ები, კერძო გასაღებები და გენერირებული პარტიის ID თქვენი საკუთარი ქსელის მნიშვნელობებით.
+ქვემოთ მოცემული მაგალითები იყენებს Python SDK-ის საშუალებებს ნაწილიდან [საერთო მომზადება](/ka/guide/tutorials/python.md#shared-setup). ტრანზაქციის გაგზავნამდე ანგარიშების ID-ები, პირადი გასაღებები და გენერირებული ლოტების ID-ები თქვენი ქსელის მნიშვნელობებით შეცვალეთ. მაგალითები, რომლებიც რეესტრს ცვლის, მხოლოდ იმ ქსელში მუშაობს, რომლის შემსრულებელიც RWA ინსტრუქციებს უშვებს.
 
-### აღმოაჩინეთ RWA API მარშრუტები {#discover-rwa-api-routes}
+მათ ორი საერთო დამხმარე ფუნქცია აქვს. `NETWORK_ID` და `CHAIN_DISCRIMINANT` თქვენს ქსელს განსაზღვრავს, `authority_fee_payment` კი საკომისიოს ხელმომწერ ანგარიშს ახდევინებს:
 
-აღნიშნული მხოლოდ წაკითხვის მაგალითი ითხოვს მიმდინარე Torii კვანძს, რომელ აპლიკაციის მიმართულებით RWA მარშრუტებიც არის ჩართული:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API მარშრუტების მოძიება {#discover-rwa-api-routes}
+
+ეს მაგალითი მხოლოდ კითხულობს და მომუშავე Torii კვანძს ეკითხება, აპლიკაციებისთვის განკუთვნილი რომელი RWA მარშრუტებია ჩართული:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-თუ ჩამონათვალი ცარიელია, კვანძში შეიძლება კვლავ იყოს RWA ინსტრუქციების და შეკითხვების მხარდაჭერა სხვა Torii APIs საშუალებით, მაგრამ იგი არ გამოავლინებს ვარიანტულ JSON მარშრუტის ოჯახს.
+თუ სია ცარიელია, კვანძი RWA ინსტრუქციებსა და მოთხოვნებს შეიძლება Torii-ს სხვა API-ით მაინც უჭერდეს მხარს, მაგრამ JSON მარშრუტების ამ არასავალდებულო ჯგუფს არ იძლევა.
 
-### რეგისტრაცია საწყობის ქვითრზე {#register-a-warehouse-receipt}
+### საწყობის ქვითრის რეგისტრაცია {#register-a-warehouse-receipt}
 
-გამოიყენეთ პროექტი, როდესაც ერთი ბიზნეს მოქმედება უნდა გახდეს ერთი ხელმოწერილი ტრანზაქცია. ბიზნესპროტოკოლის შედეგების რეკორდის ნომერი შედის `primary_reference`; ბლოკჩეინის რეესტრის ID გენერირდება ტრანზაკციის დასრულების შემდეგ.
+მონახაზი გამოიყენეთ, როცა ერთი საქმიანი მოქმედება ერთ ხელმოწერილ ტრანზაქციად უნდა იქცეს. საქმიანი ქვითრის ნომერი `primary_reference`-ში იწერება; რეესტრის ID ტრანზაქციის დაფიქსირების შემდეგ გენერირდება.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ტრანზაქციის დასრულების შემდეგ, სია გენერირებს RWA ID-ებს. ჯაჭვური სახელმწიფოს მარშრუტები გამოყოფენ კანონიკურ ID-ებს; გამოიყენეთ მოვლენების ან ექსპლუატორის დეტალური მარშრუტები, როდესაც თქვენ უნდა შეესაბამოთ ID-ს `primary_reference` ან მეტადატებზე:
+ტრანზაქციის დაფიქსირების შემდეგ ანგარიშის კუთვნილი ლოტები ჩამოთვალეთ, რომ RWA-ს გენერირებული ID იპოვოთ:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Explorer-ის ჩართულმა კვანძებმა ასევე შეიძლება დაუბრუნოს უფრო მდიდარი პროექციები:
+კვანძებს, რომლებზეც ექსპლორერის მარშრუტებია ჩართული, საქმიანი მითითების დაბრუნებაც შეუძლია:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### გადაყვანა დროებით შეჩერებით {#transfer-with-a-temporary-hold}
+### გადაცემა დროებითი დაკავებით {#transfer-with-a-temporary-hold}
 
-გამოიყენეთ ჯაჭვის მიერ გენერირებული RWA ID. ამ მაგალითში ვარაუდობენ, რომ `alice` არის მფლობელი და ასევე კონფიგურირებულია როგორც კონტროლერი `hold_enabled`.
+გამოიყენეთ ჯაჭვის მიერ დაბრუნებული გენერირებული RWA ID. ეს მაგალითი გულისხმობს, რომ `alice` მფლობელია და ამავე დროს კონტროლერად არის კონფიგურირებული, `hold_enabled`-ით.
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-წარადგინეთ `ReleaseRwa` შემდეგ, რაც ციხის გარეთ პროცესი წარმატებით დასრულდა:
+როცა ჯაჭვის გარეთ მიმდინარე პროცესი წარმატებით დასრულდება, გააგზავნეთ `ReleaseRwa`:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### დამატება კონტროლის და აუდიტის მეტამონაცემები {#add-controls-and-audit-metadata}
+### კონტროლისა და აუდიტის მეტამონაცემების დამატება {#add-controls-and-audit-metadata}
 
-კონტროლი და მეტამონაცემები ცალკე არიან. გამოიყენეთ კონტროლის პოლიტიკაზე კონტროლი, ხოლო იმ ფაქტებზე მეტამონაცემების გამოყენება, რომლებიც განაცხადებში ან აუდიტორებში უნდა იყოს წარმოდგენილი:
+კონტროლი და მეტამონაცემები ერთმანეთისგან ცალკეა. კონტროლი კონტროლერის პოლიტიკისთვის გამოიყენეთ, მეტამონაცემები კი — ფაქტებისთვის, რომელთა ჩვენებაც აპლიკაციებს ან აუდიტორებს სჭირდება:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### გადახდის ან გათავისუფლების რაოდენობა {#redeem-or-retire-quantity}
+### რაოდენობის გამოსყიდვა ან ხმარებიდან ამოღება {#redeem-or-retire-quantity}
 
-წარადგინეთ `RedeemRwa` მას შემდეგ, რაც წარმოდგენილი ქსელის გარეთ აქტივი მიწოდებულია, მოიხმარება, ამოქმედდება ან სხვაგვარად ამოღებულია ბრუნვისგან. ეს მუდმივად ამცირებს წარდგენილ რაოდენობას პარტიიდან. პარტიას უნდა ჰქონდეს `redeem_enabled`. კრიპტოგრაფიული ხელმოწერა უნდა იყოს მესაკუთრე ან კონტროლერი.
+`RedeemRwa` გააგზავნეთ მას შემდეგ, რაც ჯაჭვის გარეთ არსებული წარმოდგენილი აქტივი მიწოდებულია, მოხმარებულია, ხმარებიდან ამოღებულია ან მიმოქცევიდან სხვაგვარად გავიდა. ის გაგზავნილ რაოდენობას ლოტს სამუდამოდ აკლებს. ლოტს `redeem_enabled` უნდა ჰქონდეს. ხელმომწერი მფლობელი ან კონტროლერი უნდა იყოს.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### გაყინვა შესაბამისობის გადამოწმების დროს {#freeze-during-compliance-review}
+### გაყინვა შესაბამისობის შემოწმებისას {#freeze-during-compliance-review}
 
-წარადგინეთ `FreezeRwa`, როდესაც რიგგარეშე მიმოხილვის შედეგად ჩვეულებრივი მფლობელის ოპერაციები უნდა დაბლოკდეს. კრიპტოგრაფიული ხელმომწერი უნდა იყოს კონტროლერი. პარტია უნდა ჰქონდეს `freeze_enabled`.
+`FreezeRwa` გააგზავნეთ, როცა ჯაჭვის გარეთ მიმდინარე შემოწმების გამო მფლობელის ჩვეულებრივი ოპერაციები უნდა დაიბლოკოს. ხელმომწერი კონტროლერი უნდა იყოს. ლოტს `freeze_enabled` უნდა ჰქონდეს.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-წარადგინეთ `UnfreezeRwa` განხილვის შემდეგ:
+შემოწმების წარმატებით დასრულების შემდეგ გააგზავნეთ `UnfreezeRwa`:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ანგარიშსწორება {#invoice-receivable}
+### ინვოისით მისაღები თანხა {#invoice-receivable}
 
-წარმოაჩინეთ ინფაქტურა RWA პარტიის სახით, სათვალოს ნომერი შეინახეთ `primary_reference` და მეტატალღები. რეგისტრაციის შემდეგ გამოიყენეთ გენერირებული ID გადარიცხვისა და გამოსასყიდისთვის.
+ინვოისი RWA ლოტად წარმოადგინეთ: ინვოისის ნომერი `primary_reference`-სა და მეტამონაცემებში შეინახეთ. რეგისტრაციის შემდეგ გადაცემისა და გამოსყიდვისთვის გენერირებული ID გამოიყენეთ.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-როდესაც მოვალეობა დაფინანსებულია ან გადახდილია, გამოიყენეთ გამომუშავებული ანგარიშგების პარტიის ID:
+როცა მოთხოვნა დაფინანსდება ან გადახდილი იქნება, გამოიყენეთ ინვოისის ლოტის გენერირებული ID:
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-აღსადგენელი თანხა გადაიხადოს ფინანსური ტრანზაქციების დაფარვის შემდეგ:
+ჯაჭვის გარეთ ანგარიშსწორების შემდეგ გამოისყიდეთ წარმოდგენილი ოდენობა:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### ნახშირბადის კრედიტის გამოყენებიდან ამოღება {#carbon-credit-retirement}
+### ნახშირბადის კრედიტის ხმარებიდან ამოღება {#carbon-credit-retirement}
 
-წარადგინეთ `RedeemRwa` იმისთვის, რომ მოითხოვებული ნახშირბადის კრედიტები მიმოქცევიდან ამოიღონ. შეინახეთ სერტიფიკატი ან რეესტრის მტკიცებულება მეტადატაში:
+გააგზავნეთ `RedeemRwa`, რომ გამოყენებული ნახშირბადის კრედიტები მიმოქცევიდან ამოიღოთ. ჯაჭვის გარეთ არსებული სერტიფიკატი ან რეგისტრის დამადასტურებელი საბუთი მეტამონაცემებში შეინახეთ:
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### გაერთიანეთ ორი ობიექტი {#merge-two-lots}
+### ორი ლოტის გაერთიანება {#merge-two-lots}
 
-გაერთიანება როდესაც ორი ქსელის გარეთ პოზიციაა კონსოლიდირებული. მშობლები უნდა იყოს იმავე დომენში და გამოიყენოს იგივე რაოდენობის სპეციფიკა. შესრულების გარემო იწარმოებს ბავშვის პარტიის ID.
+გააერთიანეთ ლოტები, როცა ჯაჭვის გარეთ ორი პოზიცია ერთიანდება. საწყისი ლოტები ერთსა და იმავე დომენში უნდა იყოს და რაოდენობის ერთი და იგივე სპეციფიკაცია უნდა ჰქონდეს. შვილობილი ლოტის ID-ს შესრულების გარემო აგენერირებს.
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python გარიგების სრული მაგალითისთვის იხილეთ [რეალური აქტივები](/ka/guide/tutorials/python.md#real-world-assets).
+Python ტრანზაქციის სრული მაგალითი იხილეთ გვერდზე [რეალური აქტივები](/ka/guide/tutorials/python.md#real-world-assets).
 
 ## დაკავშირებული დოკუმენტები {#related-docs}
 
 - [აქტივები](/ka/blockchain/assets.md)
 - [მეტამონაცემები](/ka/blockchain/metadata.md)
-- [Iroha ინსტრუქციული ოპერაციები](/ka/blockchain/instructions.md)
-- [კითხვები](/ka/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API საბოლოო ნიშნები](/ka/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Iroha-ს სპეციალური ინსტრუქციები](/ka/blockchain/instructions.md)
+- [მოთხოვნები](/ka/reference/queries.md#assets-nfts-and-rwas)
+- [Torii-ს ენდპოინტები](/ka/reference/torii-endpoints.md#app-and-sora-route-families)

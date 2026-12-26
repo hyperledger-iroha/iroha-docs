@@ -3,13 +3,13 @@ translation_locale: am
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# ድጋፍ ይቀበሉ {#receive-support}
+# ድጋፍ ማግኘት {#receive-support}
 
-ከጊዜ ወደ ጊዜ፣ ከሌሎች ጋር በዝርዝር መወያየት የምትፈልጋቸው ስለ Iroha ጥያቄዎች ሊኖሩዎት ይችላሉ። ከማህበረሰባችን ጋር በፍጥነት ለመገናኘት ሶስት መንገዶች አሉ ቴሌግራም፣ Discord እና GitHub።
+አልፎ አልፎ ስለ Iroha ከሌሎች ጋር በዝርዝር ሊወያዩባቸው የሚፈልጓቸው ጥያቄዎች ሊኖሩዎት ይችላሉ። ከማኅበረሰባችን ጋር በፍጥነት የሚገናኙባቸው ሦስት መንገዶች Telegram፣ Discord እና GitHub ናቸው።
 
-ማህበረሰቡ ለግንኙነት [ቴሌግራም](https://t.me/hyperledgeriroha) እና [LF Decentralized Trust Discord](https://discord.gg/hyperledger) ይጠቀማል። ለፕሮጀክት ጥያቄዎች የ`iroha` ቻናልን ይጠቀሙ።
+ማኅበረሰቡ ለመገናኘት [Telegram](https://t.me/hyperledgeriroha) እና [LF Decentralized Trust Discord](https://discord.gg/hyperledger) ይጠቀማል። ፕሮጀክቱን ለሚመለከቱ ጥያቄዎች የ`iroha` ቻናልን ይጠቀሙ።
 
-በመጨረሻም፣ ሰነዶችን የማዘመን ጥያቄ፣ ለዋና ቡድን የቀረበ ጥቆማ፣ ወይም ያገኙት ስህተት [የ GitHub ጉዳይ ይፍጠሩ](https://github.com/hyperledger-iroha/iroha/issues/new/choose) ይችላሉ።
+በመጨረሻም ሰነዶቹ እንዲዘምኑ ለመጠየቅ፣ ለዋናው ቡድን ሐሳብ ለማቅረብ ወይም ያገኙትን የፕሮግራም ስህተት ለማሳወቅ [በGitHub ላይ ጉዳይ መክፈት](https://github.com/hyperledger-iroha/iroha/issues/new/choose) ይችላሉ።

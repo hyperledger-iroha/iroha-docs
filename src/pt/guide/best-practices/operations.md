@@ -1,51 +1,56 @@
 ---
 translation_locale: pt
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: de9e8129467b1111a58cee07acf43382d6cf3c352211a1511659ced422b46778
+translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Operações {#operations}
 
-Prontidão operacional significa que a rede pode ser observada, alterada, copiada e recuperada sem depender de acesso improvisado aos hosts validadores.
+Prontidão operacional significa que a rede pode ser observada, alterada, salva em backup e recuperada sem depender de acesso improvisado aos hosts de validadores.
 
 ## Observabilidade {#observability}
 
-- Ative perfis de telemetria intencionalmente. Use `extended` quando `/metrics` for necessário e `full` durante execuções de teste que precisam de rotas operacionais detalhadas Sumeragi.
-- Painel de controle aceitou taxa de transferência, taxa de transferência rejeitada, latência de commit, profundidade da fila, saturação da fila, alterações de visualização, mensagens de consenso descartadas e pressão de armazenamento.
-- Mantenha visualizações de dados de ponto no tempo de status, coleta de métricas, logs e configuração de implantação no mesmo conjunto de artefatos de incidente ou benchmark.
-- Alerta sobre crescimento contínuo da fila, picos inesperados de rejeição, altura de bloco parada, mudança de visualização frequente e alterações na saúde dos pares da rede.
+- Escolha o perfil de telemetria de forma intencional. O padrão, `operator`, atende `/status` e também as rotas de status do Sumeragi para requisições assinadas por uma chave de operador. Use `extended` quando `/metrics` for necessário e `full` em execuções de teste que também precisem das rotas de desenvolvedor.
+- Exiba em painéis a vazão aceita, a vazão rejeitada, a latência de confirmação, a profundidade da fila, a saturação da fila, as mudanças de visão, as mensagens de consenso descartadas e a pressão sobre o armazenamento.
+- Mantenha os snapshots de status, as coletas de métricas, os logs e a configuração de implantação no mesmo conjunto de artefatos do incidente ou do benchmark.
+- Emita alertas para crescimento contínuo da fila, picos inesperados de rejeições, altura de bloco estagnada, mudanças de visão frequentes e mudanças na integridade dos nós.
 
-Veja [Desempenho e Métricas](/pt/guide/advanced/metrics.md).
+Consulte [Desempenho e métricas](/pt/guide/advanced/metrics.md).
 
-## Guia de execução {#runbooks}
+## Guias de operação (runbooks) {#runbooks}
 
-- Escreva procedimentos operacionais para reiniciar pares de rede e tratar degradação da Torii, comprometimento de chaves, erros de permissão, esgotamento do patrocinador de taxas, filas travadas e sintomas de partição da rede.
-- Inclua verificações exatas de somente leitura antes das operações de escrita, especialmente para registro de pares de rede, concessão de permissões e alterações de parâmetros.
-- Mantenha os contatos de emergência e as regras de escalonamento fora do repositório de documentos se incluírem dados operacionais privados.
-- Revise os runbooks após cada incidente, ensaio ou grande atualização.
+- Escreva runbooks para reinicialização de nós, degradação do Torii, comprometimento de chaves, erros de permissão, esgotamento de fundos do patrocinador de taxas, filas travadas e sintomas de partição de rede.
+- Inclua verificações exatas somente leitura antes das operações de escrita, especialmente para registro de nós, concessões de permissão e mudanças de parâmetros.
+- Mantenha os contatos de emergência e as regras de escalonamento fora do repositório da documentação se eles contiverem dados operacionais privados.
+- Revise os runbooks após cada incidente, ensaio ou atualização importante.
 
-Veja [Segurança Operacional](/pt/guide/security/operational-security.md).
+Consulte [Segurança operacional](/pt/guide/security/operational-security.md).
 
-## Backups e Recuperação {#backups-and-recovery}
+## Backups e recuperação {#backups-and-recovery}
 
-- Faça backup do armazenamento de pares da rede de acordo com o ponto de recuperação exigido pela implantação. Valide as restaurações em hosts não produtivos.
-- Mantenha recuperáveis a gênese assinada, os metadados da versão, a configuração dos pares e os registros de custódia de chaves, mesmo que um host validador fique indisponível.
-- Documente se o procedimento de recuperação reconstrói o estado desde a gênese, restaura um instantâneo ou substitui um par com falha por uma nova identidade.
-- Nunca teste procedimentos de restauração pela primeira vez durante um incidente de produção.
+- Faça backup do armazenamento do nó de acordo com o ponto de recuperação exigido pela implantação. Pare o nó primeiro, para que a cópia seja consistente.
+- Deixe `<data_dir>/state/kura-sumeragi-records` fora de todos os backups e imagens de disco. Esses são os registros de segurança de assinatura do validador, e uma cópia antiga não pode impedi-lo de votar duas vezes.
+- Valide as restaurações em hosts que não sejam de produção. Com o nó parado, execute `iroha3d --config <file> --check-storage` para confirmar que os blocos podem ser lidos e `--check-replay` para executá-los novamente e comparar os resultados com os certificados.
+- Depois de restaurar ou clonar os dados de um validador, inicie-o uma vez com `--sumeragi-storage-restored`. Restaure no máximo `f` validadores por vez.
+- Mantenha recuperáveis o gênesis assinado, os metadados de versão, a configuração dos nós e os registros de custódia de chaves, mesmo que um host de validador esteja indisponível.
+- Documente se um procedimento de recuperação sincroniza a partir de outros nós, restaura a partir de um backup ou substitui um nó com falha por uma nova identidade.
+- Nunca teste procedimentos de restauração pela primeira vez durante um incidente em produção.
 
-## Gestão de Mudanças {#change-management}
+## Gestão de mudanças {#change-management}
 
-- Trate as alterações de configuração on-chain como transações que exigem revisão, leituras preliminares, autorização e verificação após a alteração.
-- Implante atualizações binárias de pares de rede com um plano de compatibilidade e um ponto de decisão de reversão.
-- Evite alterar a topologia dos pares de rede, o tempo de consenso e a carga de trabalho do aplicativo na mesma janela de manutenção, a menos que o plano de migração exija.
-- Registre os hashes criptográficos da transação e as alturas dos blocos para mudanças operacionais.
+- Trate as mudanças de configuração na cadeia como transações que exigem revisão, leituras de verificação prévia, autorização e verificação posterior à mudança.
+- Altere as configurações do nó editando o arquivo dele, verificando-o com `--check-config` e reiniciando o nó. Não há interface remota que as altere.
+- Reinicie um validador por vez e aguarde até que ele tenha se sincronizado antes de reiniciar o próximo.
+- Distribua as atualizações dos binários dos nós com um plano de compatibilidade e um ponto de decisão para reversão.
+- Evite alterar a topologia dos nós, as configurações de consenso e a carga de trabalho da aplicação na mesma janela de manutenção, a menos que o plano de migração exija isso.
+- Registre os hashes das transações e as alturas dos blocos das mudanças operacionais.
 
-Veja [Recarga Rápida](/pt/guide/advanced/hot-reload.md) e [Matriz de Compatibilidade](/pt/reference/compatibility-matrix.md).
+Consulte [Recarregamento a quente](/pt/guide/advanced/hot-reload.md) e [Matriz de compatibilidade](/pt/reference/compatibility-matrix.md).
 
-## Revisões de Capacidade {#capacity-reviews}
+## Revisões de capacidade {#capacity-reviews}
 
-- Execute novamente as verificações de carga quando a contagem de validadores, hardware, posicionamento na rede, mix de carga de trabalho ou parâmetros de consenso mudarem.
-- Meça o aquecimento, o estado estacionário e a carga máxima esperada em vez de confiar em uma amostra curta de melhor desempenho.
-- Compare a taxa de transferência aceita com a taxa de transferência comprometida e a profundidade da fila. Se o valor enviado TPS exceder o comprometido TPS e as filas crescerem, a rede ultrapassou seu limite operacional sustentável.
+- Execute novamente os testes de carga quando mudarem o número de validadores, o hardware, a localização na rede, a composição da carga de trabalho ou os parâmetros de consenso.
+- Meça o aquecimento, o regime estável e o pico de carga esperado em vez de confiar em uma amostra curta de vazão no melhor caso.
+- Compare a vazão aceita com a vazão confirmada e a profundidade da fila. Se o TPS enviado exceder o TPS confirmado e as filas crescerem, a rede terá ultrapassado sua faixa sustentável.

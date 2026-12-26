@@ -1,34 +1,34 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/metadata.md
-translation_source_hash: bb486994faabb29fb48609a886862e44e565148be4800ec1244218ef37e2e54b
+translation_source_hash: 165297d757dcd97a31288667413e8c033281d7e13f4396fe37f67153ad501280
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Metama’lumot {#metadata}
+# Metama’lumotlar {#metadata}
 
 ## Natija {#outcome}
 
-Taira-dagi metama’lumotni o‘qing, aniq to‘lovli tranzaksiya orqali hisobning bitta metama’lumot qiymatini o‘rnating va tekshiring, so‘ng qiymatni olib tashlang. Reyestr obyekti metama’lumotini tranzaksiya to‘lovi metama’lumotidan alohida tutasiz.
+Taira tarmog‘ida metama’lumotlarni o‘qing, komissiya to‘lovi aniq ko‘rsatilgan tranzaksiya bilan hisobning bitta metama’lumot qiymatini belgilab, tekshiring va qiymatni yana olib tashlang. Metama’lumotlar — hisob, domen, aktiv ta’rifi, NFT yoki triggerda saqlanadigan JSON qiymatlarining kichik xaritasi.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 yoki undan keyingi, va joriy `iroha` CLI.
-- [Taira-ga ulanish](./connect-to-taira.md) bo‘limida yaratilgan, moliyalashtirilgan `taira.client.toml` va `taira.tx-metadata.json`.
-- Maqsad hisob metama’lumoti ustidan vakolat. Misol sozlangan vakolat hisobining o‘zini nishonga oladi; boshqa hisob aniq ruxsatni talab qiladi.
+- `curl`, `jq`, Python 3.11 yoki undan yangi versiya va joriy `iroha` CLI vositasi.
+- [Taira tarmog‘iga ulanish](./connect-to-taira.md) sahifasida yaratilgan, hisobiga mablag‘ kiritilgan `taira.client.toml`.
+- Maqsadli hisob metama’lumotlari ustidan vakolat. Misolda maqsad sifatida sozlangan vakolatli hisobning o‘zi olingan; boshqa hisob uchun aniq ruxsat kerak.
 
 ## Qadamlar {#steps}
 
-### 1. Metama’lumotni imzolovchisiz o‘qish {#_1-read-metadata-without-a-signer}
+### 1. Metama’lumotlarni imzolovchisiz o‘qish {#_1-read-metadata-without-a-signer}
 
-Metama’lumot — tekshirilgan `Name` kalitlaridan JSON qiymatlariga xarita. Bo‘sh xaritalar va filtrning bo‘sh natijasi yaroqli hisoblanadi.
+Metama’lumotlar — `Name` kalitlarini JSON qiymatlariga moslaydigan, tekshiriladigan to‘plam. Bo‘sh to‘plamlar va filtrlangandan keyingi bo‘sh natija to‘g‘ri hisoblanadi.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=100' \
-  | jq '.items[] \
-    | select((.metadata // {} | length) > 0) \
+  | jq '.items[]
+    | select((.metadata // {} | length) > 0)
     | {id, name, metadata}'
 
 curl -fsS -H 'Accept: application/json' \
@@ -36,55 +36,48 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Kichik tavsifiy yoki indekslash maydonlari uchun metama’lumotdan foydalaning. Katta foydali yuklarni reyestrdan tashqarida saqlang va ularning o‘rniga kriptografik dayjest, URI yoki SoraFS havolasini yozing.
+Metama’lumotlardan kichik tavsifiy yoki indekslash maydonlari uchun foydalaning. Katta foydali yuklarni reyestrdan tashqarida saqlang va o‘rniga dayjest, URI yoki SoraFS havolasini yozing.
 
-### 2. Maqsad hisobini aniqlang {#_2-derive-the-target-account}
+### 2. Maqsadli hisobni hosil qilish {#_2-derive-the-target-account}
 
-Taira sozlamasidan faqat ochiq kalitni o‘qing va uni kanonik, domensiz I105 shakliga aylantiring.
+Taira konfiguratsiyasidan faqat ochiq kalitni o‘qing va uni domensiz kanonik I105 shakliga o‘tkazing.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### 3. Bir JSON qiymatni belgilang {#_3-set-one-json-value}
+### 3. Bitta JSON qiymatini belgilash {#_3-set-one-json-value}
 
-Standart kirishdan olingan JSON hisobning `cookbook_profile` qiymatiga aylanadi. `--metadata ./taira.tx-metadata.json` esa tranzaksiya metama’lumoti konteyneriga to‘lov maydonlarini qo‘shadi. Bu ikki xaritaning vazifasi boshqa-boshqa.
+Standart kirishdan o‘qilgan JSON hisobning `cookbook_profile` qiymatiga aylanadi. U [kanonik JSON](/uz/blockchain/metadata.md#json-input-for-the-cli) bo‘lishi shart: kalitlari saralangan, bo‘shliqlarsiz va oxirida satr uzilishisiz. Umumiy `--metadata <PATH>` parametri boshqacha: u xaritani hisobga emas, tranzaksiyaning o‘ziga biriktiradi.
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
       --fee-payer authority \
-      --metadata ./taira.tx-metadata.json \
-      ledger account meta set \
+      account meta set \
       --id "$TAIRA_ACCOUNT_ID" \
       --key cookbook_profile
 ```
 
-CLI to‘lov narxini oladi, tranzaksiyani imzolaydi va yuboradi hamda odatda yakunlanishini kutadi. Keyingi amal shu qiymatga bog‘liq bo‘lsa, `--no-wait` ni qo‘shmang.
+CLI standart holatda komissiya smetasini oladi, imzolaydi, yuboradi va kutadi. Keyingi amal bu qiymatga bog‘liq bo‘lsa, `--no-wait` ni qo‘shmang.
 
 ::: warning Ruxsat chegarasi
 
-Faol tekshiruvchi har bir obyektni kim o‘zgartira olishini belgilaydi. Boshqa hisobni yangilash odatda `CanModifyAccountMetadata` ni talab qiladi; domenlar, aktiv ta’riflari, NFTs va qo‘zg‘atuvchilarning o‘z maqsadli metama’lumot ruxsatlari bor. Taira zarur ruxsatni bermagan bo‘lsa, ayni hisob buyruqlarini `./localnet/client.toml` bilan bajaring, vakolatning kanonik I105 ID-sini yaratilgan mahalliy tarmoqdagi qiymatga almashtiring va Taira to‘lov metama’lumoti faylini bermang. Mahalliy to‘lovchini baribir aniq tanlang.
+Har bir obyektni kim o‘zgartirishi mumkinligini tarmoq ijrochisi hal qiladi. Boshqa hisobni yangilash uchun odatda `CanModifyAccountMetadata` kerak; domenlar, aktiv ta’riflari, NFT tokenlari va triggerlarning har biri uchun alohida metama’lumot ruxsatlari bor. Mahalliy tarmoqda mashq qilish uchun xuddi shu buyruqlarni `./localnet/client.toml` va o‘sha hisobning kanonik I105 identifikatori bilan bajaring.
 
 :::
 
-### 4. Kalitni olib tashlang {#_4-remove-the-key}
+### 4. Kalitni o‘chirish {#_4-remove-the-key}
 
-Avval yakunlangan qiymatni o‘qing, so‘ng alohida olib tashlash tranzaksiyasini yuboring.
+Avval yakunlangan qiymatni o‘qing, keyin olib tashlash uchun alohida tranzaksiya yuboring.
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account meta get \
+iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile \
   | tee cookbook-profile.json
@@ -94,23 +87,22 @@ jq -e '.version == 1' cookbook-profile.json
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger account meta remove \
+  account meta remove \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile
 ```
 
-Python ilovalari uchun mos tiplashtirilgan quruvchilar — `Instruction.set_account_key_value` va `Instruction.remove_account_key_value`; ularni tranzaksiya metama’lumoti va [Python qo‘llanmasidagi](/uz/guide/tutorials/python.md#shared-setup) kutish yordamchisi bilan yuboring.
+Python ilovalari uchun mos tiplangan tuzuvchilar — `Instruction.set_account_key_value` va `Instruction.remove_account_key_value`; ularni [Python o‘quv qo‘llanmasidagi](/uz/guide/tutorials/python.md#shared-setup) kutuvchi yordamchi funksiya bilan yuboring.
 
 ## Tekshirish {#verify}
 
-O‘rnatish tranzaksiyasidan keyin `meta get` `version: 1` qiymatli obyektni qaytarishi kerak. Olib tashlangach, bevosita qidiruv qiymat qaytarmasligi kerak:
+Qiymat o‘rnatish tranzaksiyasidan keyin `meta get` `version: 1` ko‘rsatilgan obyektni qaytarishi shart. Olib tashlangandan keyin bevosita qidirish endi qiymat qaytarmasligi kerak:
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account get \
+iroha --config ./taira.client.toml --machine account get \
   --id "$TAIRA_ACCOUNT_ID" > /dev/null
 
-if iroha --config ./taira.client.toml --machine ledger account meta get \
+if iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile; then
   printf '%s\n' 'metadata key still exists' >&2
@@ -120,22 +112,22 @@ else
 fi
 ```
 
-Hisobni alohida o‘qish yo‘q metama’lumot kalitini tarmoq yoki hisob xatosidan farqlash imkonini beradi. Ishlab chiqarish kodi qiymatni o‘rnatgach, to‘liq JSON-ni ham tekshirishi kerak.
+Hisobni alohida o‘qish metama’lumot kaliti yo‘qligini tarmoq yoki hisob xatosidan farqlaydi. Ishlab chiqarish kodi qiymat o‘rnatilgandan keyin butun JSON qiymatini ham tekshirishi kerak.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-- Standart kirishda bitta haqiqiy JSON qiymat bo‘lishi kerak. Qatorlar uchun JSON tirnoq kerak; obyektlar va massivlar to‘g‘ri tuzilgan bo‘lishi kerak.
-- Metama’lumot kalitlari `Name` qiymatlari bo‘lib, tahlildan keyin registrga sezgir. Har bir sxema o‘zgarishi uchun yangi versiyali kalit yaratish o‘rniga barqaror kalitlar lug‘atini saqlang.
-- `--metadata` tranzaksiya metama’lumotidir; u reyestr obyektining metama’lumotini o‘rnatmaydi. Ikkinchisi uchun obyektning `meta set` quyi buyrug‘idan foydalaning.
-- Muvaffaqiyatli yuborishdan keyingi eskirgan o‘qish tarqalish kechikishi bo‘lishi mumkin. `Applied` yakuniy holatini kuting va qayta yuborishdan oldin so‘rovni takrorlang.
-- Ruxsat rad etilishi maqsad obyekt va vakolat doirasini ko‘rsatadi. Mahalliy tarmoqda mashq qiling yoki aniq tokenni so‘rang; kirish nazoratini chetlab o‘tish uchun xususiy ilova ma’lumotini ochiq metama’lumot maydoniga ko‘chirmang.
-- Maxfiy kalitlar, xom shaxsiy identifikatorlar, kirish tokenlari yoki katta hujjatlarni hech qachon metama’lumotda saqlamang.
+- Standart kirishda bitta to‘g‘ri JSON qiymati bo‘lishi shart. Satrlar JSON qo‘shtirnoqlarida yozilishi, obyektlar va massivlar esa to‘g‘ri tuzilgan bo‘lishi kerak.
+- Metama’lumot kalitlari `Name` qiymatlari bo‘lib, tahlildan keyin ularda katta-kichik harflar farqlanadi. Sxemaning har bir o‘zgarishi uchun versiyali kalitlar yaratish o‘rniga kalit nomlarining barqaror ro‘yxatini saqlang.
+- `--metadata` tranzaksiya metama’lumotlariga tegishli; u reyestr obyekti metama’lumotlarini o‘rnatmaydi. Buning uchun tegishli obyektning `meta set` quyi buyrug‘idan foydalaning.
+- Yozuvdan so‘ng darhol eski qiymat qaytsa, o‘qish bir blok orqada qolgan tugunga tushgan bo‘lishi mumkin. Qayta yuborishdan oldin so‘rovni takrorlang.
+- Ruxsat sababli rad etish maqsadli obyektni va vakolat chegarasini ko‘rsatadi. Mahalliy tarmoqda mashq qiling yoki aniq tokenni so‘rang; kirish nazoratini chetlab o‘tish uchun ilovaning maxfiy ma’lumotlarini ochiq metama’lumot maydoniga ko‘chirmang.
+- Maxfiy kalitlar, xom shaxsiy identifikatorlar, kirish tokenlari yoki katta hujjatlarni hech qachon metama’lumotlarda saqlamang.
 
 ## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Mahkamlangan commitdagi metama’lumot so‘rovi integratsiya sinovlari](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/queries/metadata.rs)
-- [Mahkamlangan commitdagi Python SDK tranzaksiya quruvchilari](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/README.md)
-- [Metama’lumot](/uz/blockchain/metadata.md)
-- [Metama’lumot va reyestrda saqlash variantlari](/uz/guide/configure/metadata-and-store-assets.md)
-- [Ko‘rsatma manbai](/uz/reference/instructions.md)
+- [Qat’iy belgilangan kommitdagi metama’lumot so‘rovlari integratsiya testlari](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/queries/metadata.rs)
+- [Qat’iy belgilangan kommitdagi Python SDK tranzaksiya tuzuvchilari](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/README.md)
+- [Metama’lumotlar](/uz/blockchain/metadata.md)
+- [Metama’lumotlar va reyestr omborini tanlash](/uz/guide/configure/metadata-and-store-assets.md)
+- [Ko‘rsatmalar ma’lumotnomasi](/uz/reference/instructions.md)
 - [Ruxsat tokenlari](/uz/reference/permissions.md)

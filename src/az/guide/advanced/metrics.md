@@ -1,31 +1,31 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: 9b015c57343cae9a159d4ba365ae03f0a422f8ff27da20aa5fd91a31346e0281
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Performans və Ölçülər {#performance-and-metrics}
+# Məhsuldarlıq və metrikalar {#performance-and-metrics}
 
-Iroha performans iş yükündən, təsdiqləyici topologiyasından, şəbəkə şərtlərindən və konsensus parametrlərindən asılıdır. Buna görə də, tək bir TPS nömrəsi yalnız sabit konfiqurasiyaya malik benchmark icrası ilə əlaqələndirildiyi zaman faydalıdır.
+Iroha-nın məhsuldarlığı iş yükündən, validatorların topologiyasından, şəbəkə şəraitindən və konsensus ayarlarından asılıdır. Buna görə tək bir TPS rəqəmi yalnız sabit konfiqurasiya ilə aparılmış məhsuldarlıq testinə bağlı olduqda faydalıdır.
 
-Tutum planlaması üçün performansı əməliyyat məlumatı konteyneri kimi qəbul edin:
+Tutumun planlaşdırılması üçün məhsuldarlığa iş həddi kimi yanaşın:
 
-- şəbəkə tələb olunan əməliyyat sürətini qəbul edir
-- protokolun yekunlaşdırılması gecikməsi hədəf büdcə daxilində qalır
-- əməliyyat növbələri məhdud qalır
-- konsensus təkrarlanan baxış dəyişikliklərinə və ya bərpa yollarına əsaslanmır
+- şəbəkə tələb olunan tranzaksiya tezliyini qəbul edir
+- təsdiqləmə gecikməsi, yəni təklifin icrasından onun blokunun təsdiqlənməsinə qədər keçən vaxt, hədəf büdcəsini aşmır
+- tranzaksiya növbələri məhdud qalır
+- konsensus təkrarlanan raund dəyişikliklərinə və ya bərpa yollarına arxalanmır
 
-Bu səhifədən istifadə edərək müəyyən bir düyün sayı, şəbəkə gecikmə həddi və hədəf TPS üçün yerləşdirmənin yüksək, orta və ya aşağı performans vəziyyətində olub-olmadığını təxmin edə bilərsiniz.
+Verilmiş qovşaq sayı, şəbəkə gecikməsi həddi və hədəf TPS üçün yerləşdirmənin yüksək, orta və ya aşağı məhsuldarlıq vəziyyətində olduğunu qiymətləndirmək üçün bu səhifədən istifadə edin.
 
-## Nəyi Ölçmək {#what-to-measure}
+## Nəyi ölçmək lazımdır {#what-to-measure}
 
-İctimai node vaxt nöqtəsi məlumat baxışı və Prometheus yığımı ilə başlayın, sonra operator tərəfindən təsdiqlənmiş konsensus vəziyyəti üçün CLI istifadə edin. Operator açarı hədəf node tərəfindən icazə verilməli və yalnız proqram icra mühitində yüklənir:
+Qovşağın açıq anlıq görüntüsü və Prometheus metrikalarının toplanması ilə başlayın, sonra operator autentifikasiyası tələb edən konsensus vəziyyəti üçün CLI-dən istifadə edin. Hədəf qovşaq operator açarına icazə verməlidir və açar yalnız icra zamanı yüklənir. Onun yolu mütləq yol olmalıdır və faylı yalnız sahibi oxuya bilməlidir. `kagami localnet generate` ilə yaradılmış lokal şəbəkədə istifadəyə hazır açar var:
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -36,15 +36,13 @@ iroha --config ./localnet/client.toml \
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi diagnostics
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+
+iroha --config ./localnet/client.toml ledger parameter list all
 ```
 
-İctimai Taira anonim düyün anlarının şəklini öyrənmək üçün faydalıdır. Onun operator diaqnostikaları Taira operator açarı olmadan qəsdən mövcud deyil:
+`ops sumeragi lanes` eyni statusu hər konsensus zolağı üçün, `ops sumeragi evidence list` isə validatorların qeydə alınmış pozuntularını göstərir.
+
+İctimai Taira anonim qovşaq anlıq görüntülərinin formasını öyrənmək üçün faydalıdır. Onun operator diaqnostikası Taira operatorunun açarı olmadan qəsdən əlçatan deyil:
 
 ```bash
 TAIRA=https://taira.sora.org
@@ -56,91 +54,104 @@ curl -fsS "$TAIRA/v1/time/now" \
   | jq '{now_ms, offset_ms}'
 ```
 
-Öz yerləşdirməniz üçün istehsal tutumu rəqəmləri kimi ictimai testnet müşahidələrindən istifadə etməyin.
+İctimai test şəbəkəsindəki müşahidələrdən öz yerləşdirməniz üçün real istismar tutumunun göstəriciləri kimi istifadə etməyin.
 
-Telemetriya görünürlüğü konfiqurasiya edilmiş profilə bağlıdır. `operator` status və diaqnostika anlıqlarını aktiv edir. `extended` `/metrics` və bahalı zamanlamaları əlavə edir, Əvvəllər `developer` lider, QC, parametrlər və sübut kimi inkişafçı zaman nöqtəsi məlumat baxışlarını əlavə edir, lakin `/metrics`-ü aktiv etmir. Bir işləmə həm dəstələrə ehtiyac duyursa, `full`-dən istifadə edin. `telemetry_profile` tək ilk buraxılış telemetriya açarıdır.
+Qovşağın nəyi göstərməsi onun konfiqurasiya faylındakı `telemetry_profile` dəyərindən asılıdır:
+
+| Profil | `/status` | İmzalı status, zolaqlar və diaqnostika | `/metrics` | İmzalı konsensus parametrləri |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | xeyr | xeyr | xeyr | xeyr |
+| `operator` (standart) | bəli | bəli | xeyr | xeyr |
+| `extended` | bəli | bəli | bəli | xeyr |
+| `developer` | bəli | bəli | xeyr | bəli |
+| `full` | bəli | bəli | bəli | bəli |
 
 ```toml
 telemetry_profile = "full"
 ```
 
-## Performans Səviyyələri {#performance-bands}
+`/status` və `/metrics` üçün imza lazım deyil, ona görə də onları girişə nəzarət olmadan internetə açmayın. Yaradılmış lokal şəbəkələr `extended` profilindən istifadə edir. Orada `full` seçənə qədər `ops sumeragi params` rədd edilir, lakin `iroha ledger parameter list all` eyni zəncir parametrlərini oxuyur.
 
-Müşahidə olunan hədəf keçid sürəti üçün bu zolaqlardan istifadə edin `Y` TPS və gecikmə büdcəsi `L` millisekund. İş yükünü kifayət qədər uzun müddət işlədin ki, istismar, sabit vəziyyət və ən azı bir gözlənilən yüksək yüklər dövrünü əhatə etsin.
+## Məhsuldarlıq səviyyələri {#performance-bands}
 
-|Qrup|Şərtlər|Mənası|
+Hədəf ötürmə qabiliyyəti `Y` TPS və gecikmə büdcəsi `L` millisaniyə olan müşahidə edilmiş test üçün bu səviyyələrdən istifadə edin. İş yükünü isinmə mərhələsini, sabit iş dövrünü və gözlənilən pik yükün ən azı bir dövrünü əhatə edəcək qədər uzun işlədin.
+
+| Səviyyə | Şərtlər | Mənası |
 | --- | --- | --- |
-|Yüksək|Qəbul edilmiş ötürmə `Y` səviyyəsində və ya üstündədir, p95 protokol yekunlaşdırma gecikməsi `0.8 * L`-dən aşağıdır, növbələr tutumun 10%-dən aşağı qalır və görünüş-dəyişmə/bərpa sayğacları düz qalır|Yerinə yetirmə tələb olunan iş yükü üçün boşluğa sahibdir|
-|Orta|Qəbul olunan vasitəçilik `Y`-a yaxındır, p95 protokol tamamlanma gecikməsi `L`-in altında, növbələr tutumun 50%-dən aşağı səviyyədə stabildir və görünüş dəyişiklikləri nadirdir|Yerləşdirmə işləyir, lakin məhdud ani yüklənmə dözümlülüyü var|
-|Aşağı|Qəbul edilmiş ötürmə `Y`-dan aşağıdır, p95 protokolun yekunlaşdırma gecikməsi `L`-i aşır, iş zamanı növbələr artır və ya görünüş dəyişikliyi/backpressure sayğacları davamlı olaraq yüksəlir|Tələb olunan iş yükü ən azı bir dar nöqtəni aşır|
+| Yüksək | Qəbul edilən ötürmə qabiliyyəti `Y` və ya daha yüksəkdir, təsdiqləmə gecikməsinin p95 dəyəri `0.8 * L` dəyərindən aşağıdır, növbələr tutumun 10%-dən aşağı qalır və raund dəyişikliyi/bərpa sayğacları artmır | Yerləşdirmənin tələb olunan iş yükü üçün ehtiyatı var |
+| Orta | Qəbul edilən ötürmə qabiliyyəti `Y` dəyərinə yaxındır, təsdiqləmə gecikməsinin p95 dəyəri `L` dəyərindən aşağıdır, növbələr tutumun 50%-dən aşağı səviyyədə sabitdir və raund dəyişiklikləri nadirdir | Yerləşdirmə işləyir, lakin qəfil yük artımına dözümü məhduddur |
+| Aşağı | Qəbul edilən ötürmə qabiliyyəti `Y` dəyərindən aşağıdır, təsdiqləmə gecikməsinin p95 dəyəri `L` dəyərini aşır, növbələr test zamanı böyüyür və ya raund dəyişikliyi/əks təzyiq sayğacları davamlı artır | Tələb olunan iş yükü ən azı bir dar yerin imkanını aşır |
 
-Əsas qayda növbənin istiqamətidir. Əgər təqdim olunan TPS sonlaşdırılmış TPS-dən böyükdürsə və növbə böyüməyə davam edirsə, quraşdırma hətta kiçik nümunələr sağlam görünsə də yüklənir.
+Əsas qayda növbənin istiqamətidir. Göndərilən TPS təsdiqlənən TPS dəyərindən böyükdürsə və növbə böyüməyə davam edirsə, qısa ölçmələr sağlam görünsə də, yerləşdirmə həddindən artıq yüklənib.
 
-## Node sayı və kvorum {#node-count-and-quorum}
+## Qovşaqların sayı və kvorum {#node-count-and-quorum}
 
-Daha çox doğrulayıcı səhv tolere etməni artırır, lakin əlaqələndirmə, imza və şəbəkə yayılma xərclərini artırır. İlk buraxılış Sumeragi protokolu bunu tələb edir:
+Validatorların sayının artması nasazlığa dözümü yaxşılaşdırır, lakin koordinasiya, imza və şəbəkədə yayma xərclərini artırır. İlk buraxılışın Sumeragi protokolu bunları tələb edir:
 
-- dəqiq `n = 3f + 1` səsvermə komitəsi
-- `4 <= n <= 31`, yəni etibarlı ölçülər 4, 7, 10 və sairədir
-- konsensusun yekunlaşması üçün `2f + 1` iştirakçı sayı
-- müşahidəçi şəbəkə yoldaşları blokları sinxronizasiya edir, amma səs vermir, təklif etmir və ya toplaşdıra bilmirlər
+- dəqiq `n = 3f + 1` ölçülü səsvermə komitəsi
+- `4 <= n <= 31`, yəni etibarlı ölçülər 4, 7, 10 və bu qayda ilə davam edir
+- `2f + 1` ölçülü təsdiqləmə kvorumu
+- müşahidəçi qovşaqlar blokları sinxronlaşdırır, lakin səs vermir və təklif irəli sürmür
 
-|Təsdiqləyicilər|Xəta büdcəsi|konsensusun yekunlaşdırılması üçün kvorum|Tutum qeydi|
+| Validatorlar | Nasazlıq büdcəsi | Təsdiqləmə kvorumu | Tutum qeydi |
 | --- | --- | --- | --- |
-| 4 | 1 | 3 |Bir səhv tolerantlığı üçün ümumi minimum|
-| 7 | 2 | 5 |Daha davamlı, daha çox səs və yayım trafiki ilə|
-| 10 | 3 | 7 |Daha yüksək əlaqələndirmə xərci; şəbəkə və giriş tənzimlənməsi daha çox əhəmiyyət daşıyır|
-| 31 | 10 | 21 |Maksimum ilk buraxılış komitəsi; müqayisə koordinasiyası və imza xərclərini diqqətlə|
+| 4 | 1 | 3 | Bir nasazlığa dözüm üçün adi minimum |
+| 7 | 2 | 5 | Daha dayanıqlıdır, səs və yayılma trafiki daha çoxdur |
+| 10 | 3 | 7 | Koordinasiya xərci daha yüksəkdir; şəbəkənin və giriş trafikinin tənzimlənməsi daha vacibdir |
+| 31 | 10 | 21 | İlk buraxılışda ən böyük komitə; koordinasiya və imza xərcini diqqətlə ölçün |
 
-blokçeyn mənşə nəsli və başlanğıc təsdiqi uyğun gəlməyən komitə ölçülərini rədd edir; buraxılışın qəbul edə bilməyəcəyi bir topologiyanı benchmark etməyin.
+Genezisin yaradılması və işə düşmə yoxlaması uyğun olmayan komitə ölçülərini rədd edir; buraxılışın qəbul edə bilmədiyi topologiyanın məhsuldarlığını ölçməyin.
 
-“X düyünləri”ni qiymətləndirərkən, səsvermə təsdiqləyiciləri ilə müşahidəçiləri ayırın. Müşahidəçilərin əlavə edilməsi adətən təsdiqləyiciləri əlavə etməkdən daha ucuz başa gəlir, amma müşahidəçilər hələ də blok yayımı, blok sinxronizasiyası, disk və şəbəkə bant genişliyindən istifadə edirlər.
+“X qovşaq” göstəricisini qiymətləndirərkən səs verən validatorları müşahidəçilərdən ayırın. Müşahidəçi əlavə etmək adətən validatorların sayını artırmaqdan ucuz başa gəlir, lakin müşahidəçilər də blokların yayılması və sinxronlaşdırılması üçün resurs, disk və şəbəkənin ötürmə zolağını istifadə edir.
 
-## Performansa Təsir Edən Faktorlar {#factors-that-influence-performance}
+## Məhsuldarlığa təsir edən amillər {#factors-that-influence-performance}
 
-### İş Yükü Forması {#workload-shape}
+### İş yükünün xarakteri {#workload-shape}
 
-Eyni TPS hər əməliyyatın nə etdiyindən asılı olaraq ucuz və ya bahalı ola bilər. Qeyd:
+Hər tranzaksiyanın nə etdiyindən asılı olaraq eyni TPS ucuz və ya baha başa gələ bilər. Bunları qeyd edin:
 
-- əməliyyat başına təlimatların sayı
-- imza sayı və imzalama alqoritmləri
-- əməliyyat bayt ölçüsü və dekompressiya olunmuş yükgöndərmə ölçüsü
+- hər tranzaksiyadakı təlimatların sayı
+- imzaların sayı və imza alqoritmləri
+- tranzaksiyanın bayt ölçüsü və məzmunun açılmış ölçüsü
 - oxuma/yazma nisbəti
-- metaməlumat ölçüsü və aktiv əməliyyatları
-- ağıllı müqavilə, tetikleyici və IVM icra xərci
-- sorğu yüklənməsi eyni şəbəkə yoldaşlarına qarşı işləyir
+- metaməlumatın ölçüsü və aktiv əməliyyatları
+- smart müqavilə, trigger və IVM icrasının xərci
+- eyni qovşaqlarda işləyən sorğu yükü
 
-Kiçik köçürmə əməliyyatları müqavilə-yüklü və ya metadata-yüklü iş yüklərinin vasitəsi deyil.
+Kiçik köçürmə tranzaksiyaları müqavilələrin və ya metaməlumatın çox olduğu iş yüklərini təmsil etmir.
 
-### Razılaşma Tempi {#consensus-cadence}
+### Konsensusun ritmi {#consensus-cadence}
 
-Effektiv Sumeragi parametr zaman nöqtəsi məlumat görüntüsü imzalanmış dəyişməz blok kadençası və saat sürüşməsi sərhədini ehtiva edir:
+Qüvvədə olan Sumeragi parametrlərinin anlıq görüntüsündə imzalanmış dəyişməz blok ritmi və saat fərqi həddi var:
 
 - `block_cadence_ms`
 - `max_clock_drift_ms`
 
-Onları ilə yoxlayın:
+Onları bununla yoxlayın:
 
 ```bash
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+iroha --config ./localnet/client.toml ledger parameter list all | jq .sumeragi
 ```
 
-`block_cadence_ms` imzalanmış blokçeyn başlanğıcı ilə təyin olunur və başlanğıcda dondurulur; bu, canlı tənzimləmə düyməsi deyil. Yalnız fərqli imzalanmış blokçeyn başlanğıcı girişlərinə malik şəbəkələri ayrı benchmark ssenariləri kimi müqayisə edin. Baxış dəyişiklikləri, çatışmayan yük götürmələri və ya tərs təzyiq meydana gəldikdə, daha qısa dövr adətən davamlı ötürülən məlumatın artmasındansa, yüklənməni daha görünən edir.
+`block_cadence_ms` dəyəri imzalanmış genezisdə təsbit olunub və dəyişə bilməz; o, iş zamanı dəyişdirilə bilən tənzimləmə ayarı deyil. İmzalanmış genezis girişləri fərqli olan şəbəkələri yalnız ayrıca məhsuldarlıq testi ssenariləri kimi müqayisə edin. Raund dəyişiklikləri, çatışmayan məzmunun yüklənməsi və ya əks təzyiq görünməyə başladıqdan sonra daha qısa ritm adətən davamlı ötürmə qabiliyyətini artırmır, sadəcə həddindən artıq yükü daha görünən edir.
 
-### Namizəd və Daxilolma Hüdudları {#candidate-and-ingress-bounds}
+### Namizəd blokun və daxil olan trafikin limitləri {#candidate-and-ingress-bounds}
 
-Qovşaq-yerli Sumeragi sərhədlər, bir təsdiqləyicinin nə qədər namizəd və bərpa işi saxlaya biləcəyini müəyyən edir:
+Blokun ölçüsü zəncirdəki parametrdir, ona görə də bütün validatorlar eyni limitləri tətbiq edir: tranzaksiyaların ən böyük sayı (blok parametrlərində `max_transactions`) və ən böyük məzmun (Sumeragi parametrlərində `max_block_bytes`).
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies` və `sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks` və `sumeragi.queues.ready_bodies`
+Vaxt ayarlarının dəyişdirilməsi hər qovşaq üçün lokaldır. Ölçmələr problem göstərmirsə, onları təyin etməyin. Hər ayar validatorların sayına uyğun standart dəyər alır:
 
-Çox kiçik sərhədlər növbə və ya yük bərpası təzyiqi yaradır; həddindən böyük sərhədlər isə saxlanılan yaddaşı və sui-istifadə edən şəbəkəyə mövcud iş miqdarını artırır Həmyaşıdı. Hər dəfə bir sərhədi dəyişdirməzdən əvvəl diaqnostikaların müəyyən zaman nöqtəsinə aid verilənlər görüntüsünü proses yaddaşı, mesaj işlənməsi və bədən çatışmazlığı göstəriciləri ilə müqayisə edin:
+| Qovşaq ayarı | Nəyi idarə edir |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | Qovşağın liderdən imtina etməzdən əvvəl gözlədiyi vaxt (2000 ms, 10 və daha çox validatorla 3000 ms) |
+| `sumeragi.view_timeout_max_ms` | Təkrarlanan uğursuzluqlardan sonra ən uzun gözləmə (30000 ms) |
+| `sumeragi.build_timeout_ms` | Liderin blok qurmağa sərf edə biləcəyi vaxt |
+| `sumeragi.rebroadcast_interval_ms` | Qovşağın konsensus vəziyyətini hansı tezliklə yenidən göndərdiyi |
+| `sumeragi.fetch_retry_ms` | Çatışmayan blok gövdəsini başqa qovşaqdan istəməzdən əvvəl keçən vaxt |
+| `sumeragi.sync_batch`, `sumeragi.sync_retry_ms` | Geriliyi aradan qaldıran sorğuların ölçüsü və təkrar cəhd vaxtı |
+| `sumeragi.max_observers` | Qovşağın izlədiyi müşahidəçilərin sayı (64) |
+
+Qovşaq işə düşəndə bu dəyərləri birlikdə yoxlayır və irəliləyişi dayandıra biləcək kombinasiyanı rədd edir. Hər dəfə bir dəyəri dəyişməzdən əvvəl diaqnostikanın anlıq görüntüsünü prosesin yaddaşı və aşağıdakı Sumeragi metrikaları ilə müqayisə edin:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -148,79 +159,90 @@ iroha --config ./localnet/client.toml \
   --output-format json ops sumeragi diagnostics
 ```
 
-### Şəbəkə Şəraitləri {#network-conditions}
+### Şəbəkə şəraiti {#network-conditions}
 
-Konsensus performansı aşağıdakılara həssasdır:
+Konsensusun məhsuldarlığı bunlara həssasdır:
 
-- RTT təsdiqləyicilər arasında
-- titrəmə və paket itkisi
-- blok yükləri və imzalanmış RS16 parçalar üçün genişlik
-- regionlar arasında qeyri-bərabər əlaqələr
-- NAT, firewall və ya şəbəkə digər düyünlərə qoşulmanı gecikdirən ötürücü davranış
+- validatorlar arasında RTT
+- gecikmənin dəyişkənliyi və paket itkisi
+- blokların məzmunu üçün ötürmə zolağının eni. Lider hər məzmunu itkiyə davamlı kodla (Reed-Solomon, RS16) kodlaşdırılmış parçalara bölür, ona görə də validatorlar blokda olduğundan daha çox bayt göndərir
+- regionlar arasında asimmetrik bağlantılar
+- qovşaqların bağlantısını ləngidən NAT, şəbəkə ekranı və ya retranslyator davranışı
 
-Planlaşdırma qaydası olaraq, gecikmə büdcəsini bir neçə doğrulayıcı tura, həmçinin icra və diskdə yadda saxlama vaxtını əhatə edəcək qədər yüksək qoyun. Əgər p95 şəbəkə RTT artıq istənilən p95 protokol yekunlaşma gecikməsinə yaxınsa, hədəf realist deyil.
+Planlaşdırma qaydası olaraq gecikmə büdcəsini validatorlar arasında bir neçə gediş-gəlişi, həmçinin icra və diskə yazma vaxtını əhatə edəcək qədər böyük təyin edin. Şəbəkənin p95 RTT dəyəri artıq təsdiqləmə gecikməsi üçün istənilən p95 dəyərinə yaxındırsa, hədəf real deyil.
 
-### Növbələr və Qəbul Məhdudiyyətləri {#queues-and-admission-limits}
+### Növbələr və qəbul limitləri {#queues-and-admission-limits}
 
-Qəbul və növbə parametrləri şəbəkə dostunun nə qədər ani təzyiqi qəbul edə biləcəyini müəyyən edir:
+Qəbul və növbə ayarları qovşağın qəfil yük artımına nə qədər tab gətirə biləcəyini müəyyən edir:
 
 - `queue.capacity`
 - `queue.capacity_per_user`
 - `queue.max_retained_bytes`
 - `queue.transaction_time_to_live_ms`
-- blok zənciri başlanğıc əməliyyatı limitləri, məsələn, maksimum imzalar, təlimatlar, baytlar və dekompressiya olunmuş baytlar
-- p2p növbə hədləri və konsensus giriş limitləri
+- genezisdəki tranzaksiya limitləri, məsələn, imzaların, təlimatların, baytların və açılmış baytların ən böyük sayı
+- `network.p2p_queue_cap_high` və `network.p2p_queue_cap_low` kimi P2P növbə limitləri
 
-Yüksək növbə tutumu bir müddət üçün yüklənməni gizlədə bilər, amma davamlı işləmə sürətini artırmır. Sabit növbə sağlamdır; artan növbə isə gecikmədir.
+Böyük növbə tutumu həddindən artıq yükü bir müddət gizlədə bilər, lakin davamlı ötürmə qabiliyyətini artırmır. Sabit növbə sağlamdır; böyüyən növbə yığılmış işdir.
 
-### Avadanlıq və Saxlama {#hardware-and-storage}
+### Avadanlıq və yaddaş {#hardware-and-storage}
 
-Hər bir təsdiqləyicini ölçün, yalnız lideri deyil:
+Yalnız lideri deyil, bütün validatorları ölçün:
 
-- CPU doğrulama, imza yoxlaması və icra zamanı doyma
-- növbələrdən yaddaş təzyiqi, vaxt nöqtəsi məlumat baxışları və yük bərpa tamponları
-- blok saxlama və zaman nöqtəsi üzrə məlumat görüntüləri üçün disk yazma gecikməsi
-- şəbəkə göndərmə/qəbul doyması
-- iş yükü tərəfindən istifadə edildikdə ixtiyari aparat sürətləndirmə parametrləri
+- yoxlama, imzaların yoxlanması və icra zamanı CPU yüklənməsi
+- növbələrin, anlıq görüntülərin və məzmunun bərpası buferlərinin yaddaşa təsiri
+- blokların və anlıq görüntülərin saxlanması zamanı diskə yazma gecikməsi
+- şəbəkədə göndərmə/qəbul yüklənməsi
+- iş yükü istifadə etdikdə istəyə bağlı aparat sürətləndirməsi ayarları
 
-Ən yavaş səs verən yoxlayıcı şəbəkənin son gecikməsini müəyyən edə bilər.
+Şəbəkənin ən yüksək gecikmələrini səs verən ən yavaş validatorun sürəti müəyyən edə bilər.
 
-## Prometey Siqnalları {#prometheus-signals}
+## Prometheus siqnalları {#prometheus-signals}
 
-Metrlərin adları yoxlanılmış telemetriya kataloqundan gəlir. Seriyaların mövcudluğu və nümunə götürülməsi hələ də quruluş xüsusiyyətlərindən və `telemetry_profile`-dən asılıdır, buna görə bir dashbord yaratmadan əvvəl hədəf nodda `/metrics`-i yoxlayın.
+Metrikaların adları repozitoriyadakı [telemetriya kataloqundan](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_telemetry/src/metrics/catalog_v2.tsv) götürülür. Sıraların mövcudluğu və ölçmə tezliyi yenə də yığma xüsusiyyətlərindən və `telemetry_profile` dəyərindən asılıdır, ona görə də panel hazırlamazdan əvvəl hədəf qovşaqda `/metrics` cavabını yoxlayın.
 
-Ümumi siqnallar bunlardır:
+Sumeragi sıralarının `lane` etiketi var. Onun dəyəri əsas zəncir üçün `global`, zolaqlar üçün isə zolağın nömrəsidir.
 
-|Siqnal|Prometey nümunələri|Nəyə baxmalı|
+Geniş yayılmış siqnallar bunlardır:
+
+| Siqnal | Prometheus nümunələri | Nəyi izləməli |
 | --- | --- | --- |
-|Qəbul edilmiş ötürmə sürəti| `sum(rate(txs{type="accepted"}[5m]))` |Sabit vəziyyətdə hədəf TPS-ə çatmalı və ya onu aşmalıdır|
-|Rədd etmələr| `sum(rate(txs{type="rejected"}[5m]))` |Test planı ilə izah edilə bilməlidir|
-|protokolun yekunlaşdırılma gecikməsi| `histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))` |p95/p99-i gecikmə büdcəsi ilə müqayisə edin|
-|Növbə dərinliyi| `queue_size`, `sumeragi_tx_queue_depth` |Yüksək yüklənmə zamanı məhdud qalmalıdır|
-|Növbənin doyması| `sumeragi_tx_queue_saturated` |Davamlı sıfırdan fərqli dəyərlər həddindən artıq yüklənmə deməkdir|
-|Dəyişiklikləri göstər| `view_changes`, `sumeragi_view_change_suggest_total`, `sumeragi_view_change_install_total` |Yüksələn dəyərlər zamanlama, topologiya, yükləmə və ya şəbəkə problemi göstərir|
-|Atılmış mesajlar| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Yük zamanı düşmələr adətən gecikmə artımlarını izah edir|
-|Yük və DA bərpası| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Davamlı sorğular, artan yaş və ya təkrarlanan DA qapılar bədən və ya parça əldə etmə çətinliyini göstərir|
-|konsensusun yekunlaşdırılması üçün kvorum| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Sayılan imzalar tələb olunan səs çoxluğuna tez çatmalıdır|
+| Qəbul edilən ötürmə qabiliyyəti | `sum(rate(txs{type="accepted"}[5m]))` | Sabit iş dövründə hədəf TPS dəyərinə çatmalı və ya onu keçməlidir |
+| Rəddlər | `sum(rate(txs{type="rejected"}[5m]))` | Test planı ilə izah oluna bilməlidir |
+| Təsdiqləmə gecikməsi | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_commit_latency_ms_bucket[5m])))` | p95/p99 dəyərlərini gecikmə büdcəsi ilə müqayisə edin |
+| Tətbiq gecikməsi | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_apply_latency_ms_bucket[5m])))` | Təsdiqləmədən davamlı yaddaşa yazılmaya qədər keçən vaxt; yavaş disklər onu artırır |
+| İrəliləyiş | `sumeragi_committed_height`, `sumeragi_applied_height` | Yük altında hər ikisi birlikdə artmalıdır |
+| Növbənin dərinliyi | `queue_size`, `sumeragi_tx_queue_depth` | Pik yük zamanı məhdud qalmalıdır |
+| Növbənin dolması | `sumeragi_tx_queue_saturated` | Uzun müddət sıfırdan fərqli dəyərlər həddindən artıq yük deməkdir |
+| Raund dəyişiklikləri | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | Artan dəyərlər vaxt ayarları, topologiya, məzmun və ya şəbəkə problemini göstərir |
+| Atılmış mesajlar | `sum by (lane, queue) (rate(sumeragi_dropped_total[5m]))`, `p2p_dropped_posts`, `p2p_dropped_broadcasts` | Yük zamanı atılan mesajlar adətən gecikmədəki kəskin artımları izah edir |
+| Geriliyin aradan qaldırılması və çatışmayan gövdələr | `sum by (lane, kind) (rate(sumeragi_fetch_requests_total[5m]))` | Sabit tezlik qovşağın davamlı olaraq blokları (`sync`) və ya blok gövdələrini (`body`) əldən verdiyini bildirir |
+| Dayanmış konsensus | `sumeragi_halted` | 1 dəyəri həmişə operatorun müdaxiləsini tələb edir; səbəbi `reason` etiketi göstərir |
+| İmzalama | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Bu qovşağın səs verib-vermədiyini göstərir. Açarı təsbit olunmamış validatorlar imzalamır |
 
-Bir metrik yalnız `/v1/sumeragi/status` mövcud olduqda, JSON nöqtəsində vaxt məlumatlarının görünüşünü Prometheus skreypi ilə eyni işləmə artefaktlarında tutun.
+Hazırkı lider kimi dəyər yalnız `/v1/sumeragi/status` cavabında varsa, JSON anlıq görüntüsünü Prometheus metrikaları ilə birlikdə eyni testin artefaktlarında saxlayın.
 
-## Təxmin İş Axını {#estimation-workflow}
+Mənbə kodunda bu sıralar üçün Grafana paneli ([`sumeragi_consensus.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/grafana/sumeragi_consensus.json)) və Prometheus xəbərdarlıqları ([`sumeragi_rules.yml`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/alerts/sumeragi_rules.yml)) var. Xəbərdarlıqlar dayanmış konsensusu, ləngimiş təsdiqləmələri, blokun tətbiqini gözləyən qovşağı və təsbit olunmamış açarı əhatə edir.
+
+Prometheus olmadan tez baxmaq üçün `iroha_monitor` bir və ya bir neçə qovşağın vəziyyətini terminalda göstərir:
+
+```bash
+cargo run -p iroha_monitor -- --attach http://127.0.0.1:8080
+```
+
+## Qiymətləndirmə iş axını {#estimation-workflow}
 
 1. Ssenarini müəyyən edin:
-   - təsdiqləyici sayı və müşahidəçi sayı
+   - validatorların və müşahidəçilərin sayı
    - konsensus rejimi
-   - target TPS
-   - p95 və p99 protokolunun yekunlaşdırılması-latentlik büdcələri
-   - əməliyyat qarışığı
-   - gözlənilən şəbəkə RTT, sıçrayış və bant genişliyi
-2. Effektiv konfiqurasiyanı qeyd edin:
+   - hədəf TPS
+   - təsdiqləmə gecikməsi üçün p95 və p99 büdcələri
+   - tranzaksiyaların tərkibi
+   - gözlənilən şəbəkə RTT dəyəri, gecikmə dəyişkənliyi və ötürmə zolağı
+2. Qüvvədə olan konfiqurasiyanı qeyd edin:
 
    ```bash
-   iroha --config ./localnet/client.toml \
-     --operator-private-key-file "$OPERATOR_KEY_FILE" \
-     --output-format json ops sumeragi params \
-     > artifacts/sumeragi-params.json
+   iroha --config ./localnet/client.toml ledger parameter list all \
+     > artifacts/parameters.json
    iroha --config ./localnet/client.toml \
      --operator-private-key-file "$OPERATOR_KEY_FILE" \
      --output-format json ops sumeragi status \
@@ -231,36 +253,36 @@ Bir metrik yalnız `/v1/sumeragi/status` mövcud olduqda, JSON nöqtəsində vax
      > artifacts/sumeragi-diagnostics.json
    ```
 
-3. İş yükünü hədəf TPS üzərində işlədin.
-4. Qaçışın əvvəlində, ortasında və sonunda vəziyyət və göstəriciləri qeyd edin.
-5. İşi performans-zolaq cədvəli ilə təsnif edin.
-6. Əgər zolaq Orta və ya Aşağıdırsa, bir faktoru bir vaxtda dəyişdirin və təkrarlayın.
+3. İş yükünü hədəf TPS ilə işlədin.
+4. Testin əvvəlində, ortasında və sonunda statusu və metrikaları qeydə alın.
+5. Testi məhsuldarlıq səviyyələri cədvəlinə əsasən təsnif edin.
+6. Səviyyə orta və ya aşağıdırsa, hər dəfə bir amili dəyişin və testi təkrarlayın.
 
-## Benchmark Hesabat Şablonu {#benchmark-report-template}
+## Məhsuldarlıq testi hesabatının şablonu {#benchmark-report-template}
 
-Performans göstəricilərini yalnız onları təkrarlamaq üçün kifayət qədər kontekst ilə birlikdə dərc edin:
+Məhsuldarlıq göstəricilərini yalnız onları təkrar əldə etmək üçün kifayət qədər kontekstlə dərc edin:
 
-- Iroha protokolun yekunlaşdırılması, buraxılışı və xüsusiyyət bayraqları
-- təsdiqləyici və müşahidəçi sayı
-- konsensus rejimi, imzalı blok kadençası və DA tərtibatı
-- dəqiq `3f + 1` komitə, kvorum və müşahidəçi siyahısı
-- `sumeragi.block`, `sumeragi.queues`, `sumeragi.limits`, şəbəkə-giriş və əməliyyat-növbəsi sərhədləri
+- Iroha kommiti, buraxılışı və imkan bayraqları
+- validatorların və müşahidəçilərin sayı
+- konsensus rejimi və imzalanmış blok ritmi
+- dəqiq `3f + 1` komitəsi, kvorum və müşahidəçilərin siyahısı
+- zəncirdəki blok limitləri, dəyişdirilmiş `sumeragi` vaxt ayarları, `network` və `queue` hədləri
 - telemetriya profili
-- avadanlıq, saxlama və OS detallar
-- şəbəkə RTT, tərpənmə, itkilər və genişlik fərziyyələri
-- əməliyyat qarışığı və yük ölçüləri
-- təklif olunan TPS və işləmə müddəti
-- qəbul edildi/rədd edildi TPS
-- p50/p95/p99 protokolunun yekunlaşma gecikməsi
-- növbə dərinliyi və doyma
-- dəyişikləri baxın, batmış mesajlar, blok alınmalarının itməsi və DA-qapı sayğacları
-- CPU, hər bir təsdiqləyici üzrə yaddaş, disk və şəbəkə istifadəsi
+- avadanlıq, yaddaş və OS təfərrüatları
+- şəbəkə RTT dəyəri, gecikmə dəyişkənliyi, paket itkisi və ötürmə zolağı haqqında fərziyyələr
+- tranzaksiyaların tərkibi və məzmunun ölçüləri
+- verilən TPS və testin müddəti
+- qəbul/rədd edilən TPS
+- təsdiqləmə gecikməsinin p50/p95/p99 dəyərləri
+- növbənin dərinliyi və dolması
+- raund dəyişiklikləri, atılmış mesajlar və geriliyi aradan qaldıran sorğular
+- validatorların hər biri üzrə CPU, yaddaş, disk və şəbəkə istifadəsi
 
-Bu detallarsız, TPS nömrəsi hekayəvi kimi qəbul edilməlidir.
+Bu təfərrüatlar olmadan TPS rəqəmi əsaslandırılmamış məlumat sayılmalıdır.
 
-## Əlaqəli Səhifələr {#related-pages}
+## Əlaqəli səhifələr {#related-pages}
 
-- [Izanami ilə Xaos Testi](./chaos-testing.md)
-- [Torii API son nöqtələr](../../reference/torii-endpoints.md)
-- [Iroha 3-i CLI vasitəsilə işlədin](../../get-started/operate-iroha-via-cli.md)
-- [şəbəkə həmkarı konfiqurasiya istinadı](../../reference/peer-config/params.md)
+- [Izanami ilə xaos testi](./chaos-testing.md)
+- [Torii son nöqtələri](../../reference/torii-endpoints.md)
+- [Iroha 3-ün CLI ilə idarə edilməsi](../../get-started/operate-iroha-via-cli.md)
+- [Qovşaq konfiqurasiyası üzrə istinad](../../reference/peer-config/params.md)

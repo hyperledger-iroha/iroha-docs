@@ -1,47 +1,111 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# 取引 {#transactions}
+# トランザクション {#transactions}
 
-トランザクションは、ブロックチェーン上で作業を実行するための署名付きリクエストです。実行可能なペイロードは、[指示](./instructions.md) の順序付けられたシーケンス、契約の技術的呼び出し、IVM バイトコード、または証明された IVM 実行である可能性があります。現在の契約実行モデルについては [スマートコントラクト](./smart-contracts.md) を参照してください。
+**トランザクション**は、ブロックチェーン上で処理を実行するための、署名済みのリクエストです。実行可能ペイロードは、次のいずれかの形式をとります：
 
-取引は状態を変更する作業や実行可能な作業を行います。読み取り専用の検査は署名付きクエリまたは公開読み取り API エンドポイントを使用し、取引を作成しません。
+| `Executable` のバリアント | 内容 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Instructions` | 順序付きの[命令](./instructions.md)の列 |
+| `ContractCall` | デプロイ済みコントラクトの 1 つのエントリーポイントの呼び出し |
+| `Batch` | 命令とコントラクト呼び出しを順序付きで組み合わせたもの |
+| `Ivm` | 1 回だけ実行され、デプロイされない IVM バイトコード |
+| `IvmProved` | 実行の証明を伴う IVM バイトコード。ネットワークはこれを受け入れず、キューがこの種のトランザクションをすべて拒否します。 |
 
-最終的なブロックに承認された取引は、実行拒否を含むその実行結果とともに保存されます。無効なデータコンテナやキューによって拒否された取引のように、ブロック承認前に拒否された要求は、ブロックに保存されません。
+現在のコントラクト実行モデルについては、[スマートコントラクト](./smart-contracts.md)を参照してください。
 
-プライバシー保護された資産移動については、[匿名取引](./anonymous-transactions.md) を参照してください。匿名取引では、公開されるアカウント間の残高変更の代わりに、シールド資産ノート、暗号的コミットメント値、ヌリファイア、およびゼロ知識証明が使用されます。
+トランザクションはアトミックです。すべての命令とコントラクト呼び出しが順番どおりにまとめて有効になるか、どれも有効にならないかのどちらかです。
 
-選択された透明な実行効果に関する証拠については、[FastPQ](./fastpq.md) を参照してください。FastPQ は通常のトランザクション実行後に実行証人を消費し、サポートされる状態遷移のための決定論的な証明バッチを構築します。
+トランザクションは、状態を変更する処理や実行可能な処理を行います。読み取り専用の調査では、署名済みクエリまたは公開の読み取りエンドポイントを使用し、トランザクションは作成しません。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+コミット済みブロックに受け入れられたトランザクションは、実行時に拒否された場合も含めて、その実行結果とともに保存されます。無効なエンベロープや、キューに拒否されたトランザクションなど、ブロックに受け入れられる前に拒否されたリクエストは、ブロックに保存されません。
 
-署名アカウントなしで、エクスプローラルートを使用して最近の公開 Taira ブロックおよびトランザクションのステータスを確認してください：
+## トランザクションの内容 {#what-a-transaction-contains}
+
+送信者は次のすべてのフィールドに署名するため、途中で誰かが変更することはできません：
+
+| フィールド | 意味 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain` | ジェネシスブロックから導出された `NetworkId`。あるネットワーク用に署名されたトランザクションは、チェーン ID が同じでも、他のすべてのネットワークで無効 |
+| `authority` | トランザクションを送信し、その権限が適用されるアカウント |
+| `creation_time_ms` | クライアントがトランザクションを作成した時刻 |
+| `time_to_live_ms` | トランザクションが待機できる時間。これを過ぎると期限切れになる。必須で、既定では最長 1 日 |
+| `nonce` | 他の内容が同じ 2 つのトランザクションを区別するための、任意の数値 |
+| `instructions` | 実行可能ペイロード |
+| `fee_payment` | 手数料の支払者と、支払いに同意する上限額 |
+| `metadata` | 任意の[メタデータ](./metadata.md) |
+| `attachments` | 命令が使う任意の証明 |
+
+`fee_payment` は、認可主体、または台帳上のスポンサープログラムのどちらかを指定します。手数料の種類ごとに請求の上限を設定でき、ガス上限も含みます。ガス上限は、トランザクションがコントラクトまたは IVM バイトコードを実行する場合に必須です。署名はこの上限も対象とするため、トランザクションの費用が、送信者の同意した額を超えることはありません。メタデータキーの `fee_sponsor`、`gas_limit`、`gas_asset_id` は拒否されます。
+
+1 つの鍵で管理されるアカウントは、1 回だけ署名します。マルチシグポリシーを持つアカウントは、ポリシーを満たすのに十分なメンバーの署名を含みます。
+
+ネットワークは、すべてのトランザクションのサイズを制限します。既定値は、ガバナンスが変更できるオンチェーンパラメーターです：
+
+| パラメーター | 既定値 |
+| --------------------- | ------- |
+| `max_signatures` | 16 |
+| `max_instructions` | 100,000 |
+| `ivm_bytecode_size` | 4 MiB |
+| `max_tx_bytes` | 10 MiB |
+| `max_metadata_depth` | 8 |
+| `max_time_to_live_ms` | 1 日 |
+
+## トランザクションの処理の流れ {#what-happens-to-a-transaction}
+
+<FlowScene name="transactionStatus">
+
+1. ピアがトランザクションを受け入れ、キューに入れます。
+2. バリデーターがキューからトランザクションを取り出し、ブロックに入れます。
+3. すべての命令が成功すると、トランザクションは承認されます。
+4. 命令が 1 つでも失敗すると、トランザクションは拒否され、手数料を除いて何も変更されません。
+5. 有効期間を超えて待機すると、期限切れになり、実行されることはありません。
+
+</FlowScene>
+
+| ステータス | 意味 |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `Queued` | ピアがトランザクションを受け入れ、ブロックへの取り込みを待っている |
+| `Expired` | 有効期間を超えて待機したため、実行されない |
+| `Approved` | ブロック内で正常に実行された |
+| `Rejected` | ブロック内で実行され、失敗した。手数料を除いて何も変更されず、理由が保存される |
+
+トランザクションは、そのブロックがコミットされると確定し、ブロックが適用されると、その効果がクエリに反映されます。Rust クライアントの `submit_transaction_and_wait` と `iroha tx status --wait` は、どちらもその時点まで待機します。HTTP リクエストが受け入れられたことは、1 つのピアがトランザクションをキューに入れたことしか意味しません。
+
+プライバシーを保護した資産の移動については、[匿名トランザクション](./anonymous-transactions.md)を参照してください。匿名トランザクションは、アカウント間の公開の残高変更の代わりに、シールドされた資産のノート、コミットメント、ヌリファイア、ゼロ知識証明を使います。
+
+選択された透明な実行の効果に関する証明の証拠については、[FastPQ](./fastpq.md) を参照してください。FastPQ は、通常のトランザクション実行の後に実行ウィットネスを受け取り、対応する状態遷移について、決定論的な証明バッチを構築します。
+
+## Taira で試す {#try-it-on-taira}
+
+エクスプローラーのルートを使うと、署名アカウントがなくても、公開 Taira の最近のブロックとトランザクションのステータスを確認できます：
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/explorer/blocks?page=1&per_page=3' \
+curl -fsS 'https://taira.sora.org/v1/explorer/blocks?limit=3' \
   | jq '{pagination, blocks: [.items[] | {height, hash, transactions_total, transactions_rejected}]}'
 
-curl -fsS 'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=5' \
+curl -fsS 'https://taira.sora.org/v1/explorer/transactions?limit=5' \
   | jq '{pagination, txs: [.items[] | {hash, block, status, executable}]}'
 ```
 
-以前にアプリが送信したトランザクションを追跡するには、リストから `hash` をコピーし、エクスプローラーの詳細ルートを確認してください。
+エクスプローラーは、ハッシュを `hash:<HEX>#<CHECKSUM>` と表記します。詳細ルートが受け取るのは 16 進数の部分だけで、これは CLI と SDK が出力するものと同じです：
 
 ```bash
-TX_HASH='<transaction-hash>'
+TX_HASH='<HEX>'
 
 curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-これはまだ読み取り専用です。トランザクションを送信するには、署名済みの Norito データコンテナ、正しいチェーンID、手数料メタデータ、そしてテストネットで資金が供給された Taira アカウントが必要です。
+ここまでは、まだ読み取り専用です。トランザクションを送信するには、Taira ネットワーク向けの署名済み Norito エンベロープ、手数料の支払い、フォーセットから資金を受け取った Taira アカウントが必要です。
 
-手数料支払いの例については、Taira で、テストネット資金提供サービスヘルパーを[Taira でテストネット XOR を入手](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)から`taira_faucet_claim.py`として保存し、まず公開テストネット資金提供サービスを通じて暗号署名者に資金を提供してください。
+Taira で手数料を支払う例を実行するには、[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)のフォーセットヘルパーを `taira_faucet_claim.py` として保存し、先に公開フォーセットで署名者に資金を入れてください：
 
 ```bash
 export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
@@ -55,59 +119,36 @@ iroha --config ./taira.client.toml ledger asset get \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-テストネットの資金提供サービスのパズルまたは請求ルートが `502` を返す場合は、トランザクション自体をデバッグする前に待って再試行してください。
+フォーセットのパズルまたは請求のルートが `502` を返す場合は、トランザクション自体をデバッグする前に、しばらく待ってから再試行してください。
 
-それから、取引を提出する際に Taira 手数料資産のメタデータを添付してください：
+次に、小さなトランザクションを送信します。`--fee-payer authority` は、署名するアカウントが手数料を支払うことを示します。CLI は、ノードに見積もりを要求し、トランザクションに署名し、適用されるまで待機します：
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "faucet-funded taira transaction"
+  --fee-payer authority \
+  tx ping --msg "faucet-funded taira transaction"
 ```
+
+完全なレシピは、[トランザクションを送信して検証する](/ja/cookbook/submit-and-verify-transactions.md)を参照してください。
 
 ## オフライントランザクション {#offline-transactions}
 
-Iroha には2つのオフライントランザクションワークフローがあります：
+Iroha には、2 つのオフライントランザクションのワークフローがあります：
 
-- オフライン署名は、署名デバイスが切断されている間に通常の署名済みトランザクションを作成します。このトランザクションは、オンラインクライアントが署名済みデータコンテナを Torii に提出するまで処理されないため、依然として正しいチェーンID、認可プリンシパル、権限、手数料が必要です。およびトランザクションの寿命。
-- 影武者オフラインキャッシュは、ウォレットがオンラインのときにトップアップし、両方のウォレットがオフラインのときでも受信者主導のウォレット間譲渡をサポートし、受信者がオンラインに戻ったときに生成されたノート状態を換金します。
+- **オフライン署名**は、署名用デバイスがネットワークから切断されている間に、通常の署名済みトランザクションを作成します。オンラインのクライアントが署名済みエンベロープを Torii に送信するまで、トランザクションは処理されません。そのため、正しいネットワーク ID、認可主体、権限、手数料、トランザクションの有効期間が必要なことに変わりはありません。
+- **Kagemusha オフラインキャッシュ**は、オンラインの間にウォレットに資金をチャージし、2 つのウォレットが両方ともオフラインの間に互いに支払えるようにし、後で資金を台帳に戻します。ウォレットがオンラインに戻るまで、台帳からオフラインの支払いは見えません。このワークフローは実装済みですが、実際の資金を扱うことはまだ認定されていません。[オフラインで支払う](/ja/blockchain/payments.md#pay-offline)を参照してください。
 
-Torii は、`/v1/offline/*` の下で完全なカゲムシャのライフサイクルを公開します:
+## トランザクションを作成する {#create-a-transaction}
 
-|メソッドと API エンドポイント|目的|
-| --- | --- |
-| `GET /v1/offline/readiness` |Kagemusha の準備状況を `asset_definition_id` に対して評価する|
-| `POST /v1/offline/receiver-lineage` |署名付き受信者リクエストの証明保持アクティブ登録系譜を解決する|
-| `POST /v1/offline/top-up` |署名済みのオンラインからオフラインへのチャージ操作を提出する|
-| `POST /v1/offline/redeem` |署名済みのオフライン償還操作を送信する|
-| `GET /v1/offline/operations/{operation_id}` |トップアップまたは償還の正典的地位を読む|
-
-オフライン操作を構築する前に、資産の準備状況を確認してください：
-
-```bash
-curl -fsS --get https://taira.sora.org/v1/offline/readiness \
-  --data-urlencode 'asset_definition_id=<canonical_asset_definition_id>' \
-  | jq '{ready, blockers, artifact_set}'
-```
-
-準備状態はウォレットをアクティブなブリッジ ABI 21および認証済み V4 アーティファクトセットに結び付けます。系統、チャージ、および償還リクエストは型付き`application/x-norito`アーカイブを使用します。チャージおよび償還の戻り値 `202 Accepted` は、操作リソースを指す `Location` ヘッダーを伴う；埋め込まれたゼロでない操作IDが冪等性キーを提供する。
-
-典型的な流れは次の通りです：
-
-1. 準備状況を確認し、`ready` が false である場合、または何らかのブロッカーが適用される場合は停止してください。
-2. 型付きの Swift または JVM ウォレットを使用して、正規のチャージアーカイブを構築し、提出し、操作が最終的なチェーン状態に達するまで、入力ノートの状態と操作IDの両方を保持してください。
-3. 必要な場合には受信者登録の系統を解決し、各ネットワークピアの引き継ぎをローカルで構築して確認し、転送を承認する前に暗号化されたノートの状態を保持します。
-4. 受信者がオンラインのとき、標準的な引換アーカイブを作成し、提出し、その操作リソースを最終段階までポーリングします。
-
-ブロックチェーン台帳は、ノートの状態がオンラインのライフサイクルを通じて戻るまで、矛盾するオフラインの引き渡しを検知することはできません。したがって、ウォレットおよびオペレーターのポリシーは、価値の上限、有効期限、受け入れ可能な発行者、耐久性のあるローカルストレージ、および照合ウィンドウを強制すべきです。
-
-こちらは、`Grant` 命令を使用して新しいトランザクションを作成する例です。このトランザクションでは、Mouse が Alice に指定された役割 (`role_id`) を付与しています。[完全な例](./permissions.md#register-a-new-role) を確認してください。
+次に、`Grant` 命令を使って新しいトランザクションを作成する例を示します。このトランザクションでは、Mouse が、指定されたロール（`role_id`）を Alice に付与しています。[完全な例](./permissions.md#register-a-new-role)を参照してください。
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
+// Mouse pays the fee. Get charge limits from a fee quote on a fee-paying network.
+let fee_payment = FeePaymentIntent::authority(Vec::new(), None);
+let grant_role_tx = TransactionBuilder::new(network_id, mouse_id, fee_payment)
     .with_instructions([grant_role])
-    .sign(mouse_private_key);
+    .sign(&mouse_private_key);
 ```
+
+`network_id` は、クライアント設定から取得されます。アプリケーションでは、[Rust チュートリアル](/ja/guide/tutorials/rust.md)のクライアントを使ってください。このクライアントは、手数料の見積もりとトランザクションの送信も行います。

@@ -1,63 +1,55 @@
 ---
 translation_locale: am
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: e14be7d9314f26f40f6aa30678fddcfcfea39eda9b98016f1b2f84838203c548
+translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ከ Taira ጋር ይገናኙ {#connect-to-taira}
+# ከTaira ጋር መገናኘት {#connect-to-taira}
 
 ## ውጤት {#outcome}
 
-Taira ሊደረስበት የሚችል መሆኑን ያረጋግጡ፣ ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መለያ መታወቂያ ከአካባቢያዊ ደንበኛ ውቅር ያውጡ፣ ምስጠራ ፈራሚውን በቴስትኔት XOR የገንዘብ ድጋፍ ያድርጉ እና አንድ በክፍያ የተጠቀሰ የካናሪ ግብይት ያስገቡ። ይህ የተግባር መመሪያ ወደ Minamoto የመጻፍ ክዋኔ በጭራሽ አይልክም።
+ከTaira ጋር መገናኘት እንደሚቻል ያረጋግጡ፣ ከአካባቢው የደንበኛ ውቅር መደበኛውን የI105 መለያ ID ያመንጩ፣ ለፈራሚው የሙከራ መረቡን XOR ያስገቡለትና የአገልግሎት ክፍያው የተገመተ አንድ የሙከራ ግብይት ያስገቡ። ይህ የኮድ ምሳሌ ወደ Minamoto የመጻፍ ጥያቄ ፈጽሞ አይልክም።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Python ስሪት 3.11 ወይም ከዚያ በኋላ፣ እና የአሁኑ `iroha` እና `kagami` ሁለትዮሽ።
-- በ Taira ሰንሰለት፣ API የመጨረሻ ነጥብ፣ የመለያ መገለጫ እና የተወሰነ የቴስትኔት ቁልፍ የተፈጠረ `taira.client.toml`። [የ Taira የደንበኛ ውቅር ይፍጠሩ](/am/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)ን ይከተሉ እና ፋይሉን ከምንጭ ቁጥጥር ውጭ ያድርጉት።
-- ለመሮጥ ዝግጁ `taira_faucet_claim.py` ከ [Testnet ያግኙ XOR በርቷል Taira](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira), ከደንበኛው ውቅር አጠገብ ተቀምጧል።
+- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ የኋላ ስሪት፣ እንዲሁም ከ[Iroha 3 መጫን](/am/get-started/install-iroha.md) የሚገኙት የ`iroha` እና `kagami` ሁለትዮሽ ፋይሎች።
+- የTaira ሰንሰለት፣ የመረብ ID፣ የግንኙነት ነጥብ፣ የመለያ መገለጫና ለሙከራ መረቡ ብቻ የተመደበ ቁልፍ የያዘ `taira.client.toml` ፋይል። [የTaira ደንበኛ ውቅር ይፍጠሩ](/am/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) ላይ ያሉትን ደረጃዎች ይከተሉ፣ ፋይሉንም ሆነ ቁልፉን በምንጭ ኮድ ስሪት ቁጥጥር ውስጥ አያስገቡ።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. ሕያውነትን ከዝግጁነት ይለዩ {#_1-separate-liveness-from-readiness}
+### 1. ሂደቱ መሥራቱን ከዝግጁነቱ ለይተው ይፈትሹ {#_1-separate-liveness-from-readiness}
 
-`/livez` ግልጽ የሆነ የጽሑፍ ሂደት-ሕያው ምርመራ ነው።. `/status`፣ `/health` እና `/readyz` ይመለሳሉ JSON። የሚፈለገው ንዑስ ስርዓት ሲታገድ የሚሮጥ ኖድ `503` ከዝግጁነት መመርመሪያዎች በህጋዊ መንገድ መመለስ ይችላል።
+`/livez` እና `/readyz` ተራ ጽሑፍ የሚመልሱ የፍተሻ ነጥቦች ሲሆኑ `/status` JSON ይመልሳል። በሥራ ላይ ያለ ኖድ ገና በስምምነት ሂደቱ መሳተፍ ካልቻለ ከ`/readyz` `503` መመለሱ መደበኛ ነው።
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
-curl -sS -H 'Accept: application/json' \
-  -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
+curl -sS -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
 ```
 
-ሂደቱ ምላሽ መስጠቱን ለማወቅ `/livez`ን ብቻ ይጠቀሙ። ትራፊክን ለመቀበል `/readyz`ን ይጠቀሙ፤ `503`ን እንደ መቋረጥ ከመቁጠርዎ በፊት የ JSON የእንቅፋት ዝርዝሮቹን ይመርምሩ።
+`/livez` ሂደቱ ምላሽ ይሰጥ እንደሆነ ለማወቅ ብቻ ይጠቀሙበት። የመረብ ትራፊክ ይቀበል እንደሆነ ለመወሰን `/readyz` ይጠቀሙ። ምላሹ `Ready` ወይም `503` ምክንያቱን ከሚገልጽ አንድ ዓረፍተ ነገር ጋር ይሆናል።
 
-### 2. የህዝብ ምርመራዎችን ያሂዱ {#_2-run-the-public-diagnostics}
+### 2. ይፋዊውን ምርመራ ያስኪዱ {#_2-run-the-public-diagnostics}
 
-ይህ ቼክ ተነባቢ-ብቻ ነው እና ምስጠራ ፈራሚ ውቅረትን አይጭንም -
+ይህ ፍተሻ ለንባብ ብቻ የሚያገለግል ሲሆን የፈራሚውን ውቅር አይጭንም፦
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-ዶክተሩ ከባድ DNS፣ TLS፣ ሰንሰለት ወይም API የመጨረሻ ነጥብ ውድቀትን ሲዘግብ መጻፍዎን አይቀጥሉ። የተሞላ የህዝብ ወረፋ ጊዜያዊ ነው; ይጠብቁ እና በተገደበ ፖሊሲ እንደገና ይሞክሩ።
+የምርመራ መሣሪያው በDNS፣ TLS፣ በሰንሰለቱ ወይም በግንኙነት ነጥቡ ላይ ከባድ ብልሽት ካሳየ ወደ መጻፍ ደረጃው አይቀጥሉ። ይፋዊው ወረፋ መሙላቱ ጊዜያዊ ነው። ትንሽ ይጠብቁና በተወሰነ ገደብ እንደገና ይሞክሩ።
 
-### 3. ሚስጥር ሳያትሙ የ Taira መለያ መታወቂያውን ያግኙ {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. ሚስጥሩን ሳያሳዩ የTaira መለያ ID ያመንጩ {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-የህዝብ ቁልፉን ከማዋቀሩ ብቻ ያንብቡ እና ከዚያ በ Taira I105 መገለጫ ኮድ ያድርጉት። የ `[account].domain` እሴት የማስተላለፊያ አውድ ያቀርባል; የመለያ መታወቂያው አካል አይደለም።
+ከውቅሩ ይፋዊ ቁልፉን ብቻ ያንብቡ፣ ከዚያም በTaira I105 መገለጫ መሠረት ወደ ኮድ ይቀይሩት። የመለያ ID ጎራ አይይዝም።
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -65,49 +57,49 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-ውጤቱ ጎራ የሌለው ነጠላ ፕሮቶኮል-መደበኛ I105 አድራሻ ነው። እንደ `wallet@payments.universal` ያሉ ስሞች ተለዋጭ ስሞች ናቸው እና በጥብቅ የመለያ መስኮች ውስጥ ጥቅም ላይ ከመዋላቸው በፊት መፈታት አለባቸው።
+ውጤቱ ጎራ የማይዝ መደበኛ የI105 አድራሻ ነው። እንደ `wallet@payments.universal` ያሉ ስሞች ተለዋጭ ስሞች ናቸው። ጥብቅ መስፈርት ባላቸው የመለያ መስኮች ውስጥ ከመጠቀምዎ በፊት ስሞቹ የሚያመለክቷቸውን መለያዎች ማግኘት አለብዎት።
 
-### 4. የአሁኑን Taira ክፍያ ንብረት ይጠይቁ {#_4-claim-the-current-taira-fee-asset}
+### 4. የሙከራ መረብ XOR ይጠይቁ {#_4-claim-testnet-xor}
 
-የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ምላሽ ለክፍያ ንብረት ፍቺ የእውነት ምንጭ ነው። መታወቂያውን ከሌላ አውታረ መረብ ወይም ከአሮጌ ሩጫ ከመቅዳት ይልቅ የተመለሰውን Base58 መታወቂያ ያስቀምጡ።
-
-```bash
-python3 ./taira_faucet_claim.py "$TAIRA_ACCOUNT_ID" \
-  | tee taira-faucet.json
-
-export TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet.json)"
-jq -n --arg gas_asset_id "$TAIRA_FEE_ASSET" \
-  '{gas_asset_id: $gas_asset_id}' > taira.tx-metadata.json
-```
-
-ቀሪ ሒሳቡን ቢበዛ ለአንድ ደቂቃ ይመርጡ። የገንዘብ ድጋፍ ግብይቱ ከመታየቱ በፊት የቴስትኔት የገንዘብ ድጋፍ አገልግሎት `202 Accepted` ሊመለስ ይችላል።
+Taira የአገልግሎት ክፍያ በXOR (`xor#universal`) ያስከፍላል። የሙከራ ቶከን ማከፋፈያውን ፖሊሲ ያንብቡ፣ የተፈረመ ጥያቄ ያዘጋጁና ያስገቡ። ማከፋፈያው መለያዎ ከሌለ ይፈጥርልዎታል፣ የጥያቄውንም የአገልግሎት ክፍያ ይሸፍናል።
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`gas_asset_id` የግብይት ሜታዳታ ነው። ግልጽ የሆነው `--fee-payer authority` ምርጫው ከፊርማው ጋር የተሳሰረ ነው፣ እና CLI ከመፈረሙ በፊት ትክክለኛ የክፍያ ዋጋ ግምት ያገኛል።.
+`prepare` የማከፋፈያውን የሥራ ማስረጃ እንቆቅልሽ ይፈታና የተፈረመውን ጥያቄ በአዲስ ማውጫ ያስቀምጣል። `submit` ጥያቄውን ይልክና ውጤቱን ይጠብቃል። ከዚያ ቀሪ ሒሳቡን ያንብቡ፦
 
-## አረጋግጥ {#verify}
+```bash
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
+```
 
-የምዝግብ ማስታወሻ መመሪያ ያስገቡ፣ የ JSON ደረሰኝ ያስቀምጡ እና የተተገበረውን የመጨረሻነት ይጠብቁ። `--no-wait`ን መተው የመጀመሪያውን ግቤት ማረጋገጫ እንዲጠብቅ ያደርገዋል። ግልጽ የሆነው ሁኔታ ንባብ የመጨረሻውን የሶፍትዌር ማቀነባበሪያ የስራ ፍሰት ሁኔታን ያረጋግጣል።
+`musubi wallet create` እና በመቀጠል `musubi wallet fund` ቢያስኬዱ በእነዚህ ሁለት ትእዛዞች Musubi በሚያስተዳድረው ቁልፍ ተመሳሳይ ሥራ ይከናወናል።
+
+## ማረጋገጥ {#verify}
+
+በክንውን መዝገብ ላይ የመጻፍ ትእዛዝ ያስገቡ፣ የJSON ደረሰኙን ያስቀምጡና ግብይቱ Applied የሚል የመጨረሻ ውሳኔ እስኪያገኝ ይጠብቁ። በግልጽ የመረጡት `--fee-payer authority` የሚፈርሙበት ይዘት አካል ነው። CLI ከመፈረሙ በፊት ትክክለኛውን የአገልግሎት ክፍያ ግምት ያገኛል። `--no-wait` ካልጨመሩ ግብይቱን የማስገባት ሂደት ማረጋገጫ እስኪደርስ ይጠብቃል። ሁኔታውን ለይተው ማንበብዎ የተከታታይ የሥራ ሂደቱን የመጨረሻ ሁኔታ ያረጋግጣል።
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-connect' \
+  tx ping --msg 'cookbook-connect' \
   > taira-connect-submission.json
 
 jq '{hash, fee_quote}' taira-connect-submission.json
@@ -115,27 +107,27 @@ TAIRA_TX_HASH="$(jq -er '.hash' taira-connect-submission.json)"
 
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000
 ```
 
-የመጨረሻው ትዕዛዝ የሚሳካው ግብይቱ ነባሪው `Applied` ተርሚናል ሁኔታ ላይ ከደረሰ በኋላ ብቻ ነው። ምስጠራውን ሃሽ በሙከራ ማስረጃ ውስጥ ያስቀምጡ; የግል ቁልፉን ወይም ሙሉውን የደንበኛ ውቅር በጭራሽ አያከማቹ።
+የመጨረሻው ትእዛዝ የሚሳካው ግብይቱ `Applied` ወደሚለው የማጠናቀቂያ ሁኔታ ከደረሰ በኋላ ብቻ ነው። ሃሹን ከሙከራው ማስረጃ ጋር ያቆዩ። የግል ቁልፉንም ሆነ ሙሉ የደንበኛ ውቅሩን ከሃሹ ጋር ፈጽሞ አያስቀምጡ።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- `/livez` JSON ሲጠየቅ `406` ይመልሳል ምክንያቱም ያ API የመጨረሻ ነጥብ `text/plain` ነው። ከላይ እንደሚታየው `Accept: text/plain` ይላኩ።
-- `/health` ወይም `/readyz` `/livez` እና `/status` በሚሰሩበት ጊዜም ቢሆን `503` በማሽን ሊነበብ በሚችል እንቅፋት ሊመለሱ ይችላሉ። ያንን እንቅፋት ያስተካክሉ ወይም ይጠብቁ; ቁልፎችን እንደገና ማደስ የኖድ ዝግጁነትን አይለውጥም።
-- የቴስትኔት የገንዘብ ድጋፍ አገልግሎት `502`፣ የጊዜ ማብቂያ ወይም የቆየ የስራ ማረጋገጫ መልህቅ የህዝብ አገልግሎት ውድቀት ነው። አዲስ እንቆቅልሽ አምጡ እና በኋላ እንደገና ይሞክሩ።
-- የ I105 ቅድመ ቅጥያ ስህተት ማለት ይፋዊ ቁልፉ በተሳሳተ መገለጫ ተመዝግቧል ማለት ነው። እንደገና ያሂዱ `iroha tools address convert --profile taira`።
-- የክፍያ ዋጋ አለመቀበል ብዙውን ጊዜ የፈቃድ ርዕሰ መምህሩ የገንዘብ ድጋፍ አልተደረገለም፣ የክፍያ ንብረት ሜታዳታ ጊዜው ያለፈበት ወይም ምንም ግልጽ ክፍያ ከፋይ አልተመረጠም ማለት ነው።
-- ይህ ካናሪ ከተሳካ በኋላ ምዝገባ፣ መስጠት ወይም የስም ቦታ አስተዳደር አሁንም ውድቅ ሊደረግ ይችላል። እነዚያ ክዋኔዎች የተለየ የሶፍትዌር ማስፈጸሚያ አካባቢ ፈቃዶችን ይፈልጋሉ; Taira መዳረሻ ካልተሰጠ በተፈጠረው የአካባቢ አውታረመረብ ላይ ይለማመዱዋቸው።
+- `/livez` እና `/status` እየሠሩም `/readyz` `503` ሊመልስ ይችላል። ኖዱን ይጠብቁ። ቁልፎችን እንደገና ማመንጨት የኖዱን ዝግጁነት አይቀይርም።
+- ለሙከራ ቶከን ማከፋፈያው ጥያቄ `404` ከተመለሰ በተሰማራው ሥርዓት ላይ ማከፋፈያ የለም ማለት ነው። `502` መመለስ ወይም የመጠበቂያ ጊዜ ማብቃት የይፋዊው አገልግሎት ብልሽት ምልክት ነው። ቆይተው እንደገና ይሞክሩ። `submit` ከተቋረጠ ሌላ ጥያቄ ከማዘጋጀትዎ በፊት `taira account faucet resume --journal ./taira-faucet-journal` ያስኪዱ።
+- የመረብ ID ስህተት ከታየ Taira ወደ መነሻ ሁኔታው ተመልሷል ወይም ውቅሩ የሌላ መረብ ነው። `network_id` ኦፕሬተሩ ይፋ ከሚያደርገው እሴት ጋር ያነጻጽሩ።
+- የI105 ቅድመ ቅጥያ ስህተት ይፋዊ ቁልፉ በተሳሳተ መገለጫ ኮድ እንደተደረገ ያሳያል። `iroha tools address convert --profile taira` እንደገና ያስኪዱ።
+- የአገልግሎት ክፍያ ግምት ጥያቄ ውድቅ የሚደረገው ብዙውን ጊዜ ኃላፊነት ያለበት መለያ XOR ስለሌለው ወይም ከፋዩ በግልጽ ስላልተመረጠ ነው።
+- ይህ ሙከራ ከተሳካ በኋላም ምዝገባ፣ አዲስ ዩኒቶችን መፍጠር ወይም የስም ክልል አስተዳደር ውድቅ ሊደረጉ ይችላሉ። እነዚህ ክዋኔዎች የተለዩ የራንታይም ፈቃዶች ይፈልጋሉ። Taira ላይ ለመሥራት ፈቃድ ካልተሰጥዎ በተፈጠረው የአካባቢ አውታረ መረብ ላይ ይለማመዷቸው።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [Taira CLI ምርመራ እና የካናሪ ምንጭ በተሰካው የምንጭ-ኮድ ክለሳ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/taira.rs)
-- [ግልጽ የሆነ የክፍያ ምርጫ እና CLI የማስረከቢያ ምንጭ በተሰካው የምንጭ-ኮድ ክለሳ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Taira የመለያ እና የቴስትኔት የገንዘብ ድጋፍ አገልግሎት መመሪያ](/am/get-started/sora-nexus-dataspaces.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ውስጥ ያለው የTaira CLI ምርመራዎችና የሙከራ ቶከን ማከፋፈያ ምንጭ ኮድ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/taira.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የአገልግሎት ክፍያን በግልጽ የመምረጥና በCLI የማስገባት ምንጭ ኮድ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [የTaira መለያና የሙከራ ቶከን ማከፋፈያ መመሪያ](/am/get-started/sora-nexus-dataspaces.md)
 - [የደንበኛ ውቅር](/am/guide/configure/client-configuration.md)
 - [ግብይቶች](/am/blockchain/transactions.md)

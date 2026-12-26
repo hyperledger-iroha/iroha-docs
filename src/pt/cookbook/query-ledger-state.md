@@ -1,168 +1,208 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Consultar o estado do livro-razão da blockchain {#query-ledger-state}
+# Consultar o estado do livro-razão {#query-ledger-state}
 
 ## Resultado {#outcome}
 
-Leia e projete os recursos Taira JSON, depois use consultas digitadas Iroha com filtros, paginação lógica, ordenação, tamanhos de busca e continuação de cursor apenas para frente. Você também evitará depender da projeção de seletor antes que o servidor avalie o tuplo encaminhado `--select`.
+Leia domínios, contas, ativos, NFTs e transações com filtros, ordenação, seleção de campos e paginação. Você usará a mesma linguagem de consulta por HTTP, na CLI e em Rust e lerá registros individuais com uma consulta assinada.
 
 ## Pré-requisitos {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, e o atual `iroha` CLI.
-- Acesso somente leitura Taira.
-- Para exemplos de consultas digitadas assinadas, uma configuração de cliente para Taira ou uma rede local gerada.
-- Para o exemplo Rust, um projeto fixado na mesma revisão de origem Iroha que a rede de destino.
+- `curl`, `jq`, Node.js 24 e a CLI `iroha` atual.
+- Acesso somente leitura à Taira.
+- Para os exemplos da CLI e de Rust, uma configuração de cliente para a Taira ou para uma [rede local](/pt/get-started/launch-iroha.md) gerada.
+- Para o exemplo em Rust, um projeto fixado na mesma revisão do código-fonte do Iroha que a rede de destino.
 
 ## Passos {#steps}
 
-### 1. Folhear um recurso público Taira {#_1-page-through-a-public-taira-resource}
+### 1. Paginar um recurso público da Taira {#_1-page-through-a-public-taira-resource}
 
-Rotas de recursos são úteis para dashboards e verificações básicas. Solicite JSON, vincule a cada página e projete apenas os campos que a aplicação precisa após verificar a resposta.
+Todas as coleções aceitam os mesmos controles:
+
+| Controle | Exemplo | Significado |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | linhas a manter, escritas como uma cláusula SQL `WHERE` |
+| `sort` | `-quantity,id` | chaves de ordenação; `-` significa ordem decrescente |
+| `select` | `id,name` | campos a retornar |
+| `limit` | `50` | linhas por página; o padrão é 100, e os nós permitem até 500 por padrão |
+| `cursor` | o `next_cursor` anterior | continua depois de uma página |
+| `include_total` | `true` | também retorna o número exato de linhas correspondentes |
+
+Uma página contém `items` e `next_cursor`. Leia as páginas até que `next_cursor` seja `null`. Uma página pode ser curta, ou até vazia, e ainda ter um cursor.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Esta superfície HTTP usa `limit` e `offset`. Trate um `total` omitido ou limitado como normal quando a rota usa um modo de contagem mais barato.
+Um total custa uma varredura completa; portanto, solicite-o somente quando for exibi-lo.
 
-### 2. Filtrar e agrupar uma consulta digitada CLI {#_2-filter-and-batch-a-typed-cli-query}
-
-O CLI serializa uma consulta iterável tipada e segue internamente os cursores de continuação do servidor. Aqui, o resultado lógico é limitado a uma linha, enquanto `--fetch-size 1` controla o lote máximo buscado por viagem de ida e volta.
+Filtros longos cabem melhor no corpo de um `POST`. `POST` também pode agrupar linhas e calcular totais por grupo. Este exemplo conta os domínios de cada proprietário:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-A filtragem acontece antes da paginação. Use predicados tipados específicos da consulta; um predicado para uma conta ou ativo não pode ser reutilizado com segurança para um domínio.
+### 2. Filtrar e processar em lote com a CLI {#_2-filter-and-batch-with-the-cli}
 
-### 3. Classificar por uma chave de metadados estável {#_3-sort-by-a-stable-metadata-key}
-
-A ordenação de consultas digitadas é lexicográfica sobre uma chave de metadados. Itens sem essa chave seguem a ordenação definida pelo tempo de execução do software, portanto use uma chave populada de forma consistente em toda a coleção.
+Os comandos `list` da CLI recebem os mesmos controles como opções:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-O CLI registrado analisa `--select` JSON e encaminha o tupla seletor, mas a consulta leve atual DSL não avalia esse seletor no servidor. Não construa um contrato de projeção em torno dele ainda. Use uma projeção digitada SDK somente depois que o tempo de execução do software alvo a suportar, ou projete o resultado validado no lado do cliente com `jq` ou JavaScript como acima.
+Os filtros aceitam `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` e `is null`, combinados com `and`, `or` e `not`. As strings usam aspas duplas.
 
-### 4. Permitir que o iterador Rust siga cursores opacos {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` segue todos os cursores. Com `-o jsonl`, exibe uma linha por registro à medida que as páginas chegam:
 
-`Pagination` delimita o conjunto de resultados lógica. `FetchSize` controla cada lote de servidor. O iterador retornado envia de forma transparente solicitações de continuação usando o cursor gerado pelo servidor.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. Filtrar por metadados e selecionar campos {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` acessa uma entrada de metadados. Filtre por ela, ordene por ela ou retorne-a. Coloque entre crases uma chave que não seja um identificador simples:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Paginar em Rust {#_4-page-from-rust}
+
+O cliente Rust monta a mesma consulta a partir de partes tipadas. `list_page` lê uma página, e `list` retorna um iterador que busca mais páginas quando precisa delas:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-Um `ForwardCursor` é vinculado à autoridade, local ao processo e somente para frente. Nunca o analise, sintetize, compartilhe entre indivíduos de autorização ou persista como um token de currículo portátil entre instâncias Torii. Se expirar, reinicie a consulta original com um ponto de verificação deliberado no nível da aplicação.
+### 5. Ler um registro com uma consulta assinada {#_5-read-one-record-with-a-signed-query}
+
+Comandos como `account get` e `ledger asset get` enviam uma consulta assinada para um único registro. `ledger query stdin` envia qualquer consulta compatível como JSON, por exemplo, os parâmetros da rede:
+
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+A assinatura permite que a rede retorne dados que somente a sua conta pode ler. A [referência de consultas](/pt/reference/queries.md) lista os tipos de consulta.
 
 ## Verificar {#verify}
 
-O filtro de domínio exato deve retornar apenas `wonderland.universal`. Verifique o resultado em vez de contar apenas uma saída bem-sucedida CLI:
+O filtro de domínio exato deve retornar apenas `universal.universal`. Verifique o resultado em vez de considerar suficiente que a CLI termine com sucesso:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Para consultas de aplicativo paginadas, também teste se os IDs não se repetem entre as páginas, o limite lógico solicitado nunca é excedido e a tentativa após um cursor expirado reinicia a partir de um ponto de verificação documentado.
+Em consultas paginadas de aplicações, teste também se os IDs não se repetem entre as páginas e se o seu código para quando `next_cursor` é `null`.
 
 ## Solução de problemas {#troubleshooting}
 
-- Uma consulta singular não aceita parâmetros iteráveis de filtro, ordenação, paginação ou busca. Use a consulta de lista correspondente quando esses controles forem necessários.
-- `fetch_size` é uma sugestão de lote diferente de zero, não o limite total de resultados. O padrão atual é `100`, e o tempo de execução do software rejeita valores acima do seu máximo.
-- Um cursor desconhecido, expirado ou estrangeiro não é intencionalmente reutilizável. Reinicie a consulta; não tente reparar o valor opaco.
-- A ordenação por metadados não é uma ordenação geral de campos. Se cada item não contiver a chave selecionada, documente a ordem das chaves ausentes ou escolha outra estratégia.
-- A CLI analisa e encaminha `--select`, mas o servidor atual não avalia a tupla leve de seletores. Aplique a projeção no cliente, a menos que o suporte a seletores no servidor tenha sido verificado no ambiente de execução implantado.
-- Consultas amplas e ilimitadas aumentam o trabalho dos pares na rede, a memória do cliente e o risco de tempo de vida do cursor. Defina um limite lógico e um tamanho de busca apropriado para o consumidor.
-- Parâmetros de recurso público JSON e parâmetros de consulta digitada assinados são formatos de serialização relacionados, mas não intercambiáveis. Prefira SDK ou CLI para contêineres de dados de consulta digitada.
+- `400 invalid_query` lista os nomes de parâmetro aceitos. Cada controle só pode aparecer uma vez.
+- `400 invalid_filter` informa a coluna de um erro de sintaxe ou o nome de campo mais próximo quando um campo é desconhecido. Em um shell, coloque o filtro inteiro entre aspas simples.
+- `400 invalid_cursor` significa que o filtro, a ordenação ou o caminho mudou entre as páginas. Comece novamente pela primeira página. `limit` e `select` podem mudar.
+- `signed_query_shape_not_admitted` significa que uma consulta assinada solicitou uma listagem. Use um comando de coleção. As consultas assinadas aceitam tipos de registro único e algumas listas completas de IDs.
+- `query_scan_limit_exceeded` significa que a consulta lê linhas demais. Adicione um filtro `id` ou remova `include_total`.
+- Um nó público retorna somente dados públicos a uma requisição não assinada. Uma linha ausente pode ser uma regra de visibilidade, não um objeto inexistente.
 
-## Fonte e documentos relacionados {#source-and-related-docs}
+## Código-fonte e documentação relacionada {#source-and-related-docs}
 
-- [Testes de integração de paginação baseada em cursor no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Comportamento do construtor de consultas e do seletor no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Parâmetros de consulta e modelo de cursor no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [Especificação das consultas de coleções no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [JSON de consulta assinada no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [Exemplo em Rust de consulta de coleções no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Consultas](/pt/blockchain/queries.md)
-- [Referência de consulta](/pt/reference/queries.md)
+- [Referência de consultas](/pt/reference/queries.md)
 - [JavaScript e TypeScript](/pt/guide/tutorials/javascript.md)

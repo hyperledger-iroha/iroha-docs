@@ -1,54 +1,58 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/best-practices/network-deployment.md
-translation_source_hash: 7839268b8c1f6700b0c26652e3308fa4e8acef4717d8527c609b6f30fb8c84ab
+translation_source_hash: e8434c18a05921b4f0a8b3b6628f42a4a806fde2cca273c9a2c3fdcd5329b351
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # 网络部署 {#network-deployment}
 
-将 Iroha 网络视为一个协调系统. 在网络启动之前,验证者必须同意创世学,拓扑,可信赖的对等节点和共识相关的配置继续完成区块.
+将 Iroha 网络视为一个协同运行的系统。所有验证节点必须使用相同的已签名创世区块和相同的共享 `network.toml`。如果节点配置中的某项共识设置与已签名的创世区块不同，节点会拒绝启动。
 
-## 环境分离 {#environment-separation}
+## 环境隔离 {#environment-separation}
 
-- 为本地开发,共享测试网络,阶段化和生产提供单独的配置捆绑.
-- 在生产中不要再使用 localnet 或 Taira 密钥材料.
-- 保持对等节点配置,客户端配置,签署的起源,脚本和部署笔记作为一个版本的发布构件.
-- 在存储库和部署模板之外保存私钥.
+- 为本地开发、共享测试网、预发布环境和生产环境分别维护独立的配置包。
+- 为每个非一次性的环境生成全新的密钥。不要在生产环境中重复使用本地网络或 Taira 的密钥材料。
+- 将对等节点配置、客户端配置、已签名的创世区块、脚本和部署说明放在一起，作为一个带版本的发布构件保存。
+- 将私钥存储在仓库和部署模板之外。
 
-见 [网络部署关键](/zh-hans/guide/configure/keys-for-network-deployment.md).
+参见[网络部署密钥](/zh-hans/guide/configure/keys-for-network-deployment.md)。
 
-## 创世纪和拓扑 {#genesis-and-topology}
+## 创世区块与拓扑 {#genesis-and-topology}
 
-- 让每个验证者都使用相同的签署创世交易,可靠的对等节点集,拓,在个人资料要求时,验证者拥有权证明.
-- 用至少四个验证器来实现最小的拜占庭错误耐受性部署.
-- 在能力规划中,与观察者分别进行验证. 观察者不会投票,提出或收集信息,但它们仍然消耗存储,区块同步和网络带宽.
-- 把创世,执行器和拓变化视为协调的迁移而不是单对等节点编辑.
+- 在每台验证节点主机上运行 `kagami node init`，并且只收集其输出的验证节点行。`kagami network create` 会检查它们的持有证明，并写入每个节点共享的文件。私钥绝不会离开其所在主机。
+- 使用 `3f + 1` 个验证节点。最少为四个，可以容忍一个故障验证节点。
+- 在上线前选定验证节点和共识设置。在许可制网络中，验证节点由创世区块固定。
+- 在容量规划中将验证节点与观察节点分开考虑。观察节点不投票也不提议，但仍会占用存储、区块同步和网络带宽。
+- 不要计划在运行中的网络上替换创世区块。已签名的创世区块不同，就会形成不同的网络。
 
-参见 [Genesis](/zh-hans/reference/genesis.md), [对等节点管理](/zh-hans/guide/configure/peer-management.md)和 [绩效和指标](/zh-hans/guide/advanced/metrics.md#node-count-and-quorum).
+参见[创世区块](/zh-hans/reference/genesis.md)、[对等节点管理](/zh-hans/guide/configure/peer-management.md)和[性能与指标](/zh-hans/guide/advanced/metrics.md#node-count-and-quorum)。
 
-## Torii 和网络访问 {#torii-and-network-access}
+## Torii 与网络访问 {#torii-and-network-access}
 
-- 当它暴露在主机或私人网络之外时,将 Torii 置于反向代理或防火墙后面.
-- 在部署需要时,终止 TLS,并在边缘应用基本身份验证,速度限制和要求尺寸控制.
-- 只有环境所需的端点才可公布.运营商和远程测量路线应比公共仅阅读路线更为有限.
-- 当对等节点不应直接接受远程流量时,将听者地址绑定到主机本地接口.
+- 如果在主机或私有网络之外开放 Torii，将其置于反向代理或防火墙之后。
+- 在部署有需要时，在网络边缘终止 TLS，并应用基本身份验证、速率限制和请求大小控制。CLI 和 Rust 客户端会发送 `client.toml` 中 `[basic_auth]` 的基本身份验证凭据。
+- 只发布该环境需要的端点。运维路由和遥测路由应比公开的只读路由受到更严格的限制。`/status` 和 `/metrics` 不需要签名，因此应在网络边缘对其加以限制。
+- 如果对等节点不应直接接受远程流量，将监听地址绑定到主机本地接口。
 
-查看 [Torii 端点](/zh-hans/reference/torii-endpoints.md)和 [虚拟私人网络](/zh-hans/guide/security/vpn.md).
+参见 [Torii 端点](/zh-hans/reference/torii-endpoints.md)和[虚拟专用网络](/zh-hans/guide/security/vpn.md)。
 
-## 统一和能力 {#consensus-and-capacity}
+## 共识与容量 {#consensus-and-capacity}
 
-- 在调整共识计时器之前,测量部署. 较低的时间限制只能在网络,存储和执行层保持跟踪时减少延迟.
-- 观察队列方向,而不仅仅是短暂的吞吐量样本.随着稳定的负载而增长的排队意味着网络过载.
-- 记录每一个基准指标的有效 Sumeragi 参数,远程测量配置文件,验证器计数,网络 RTT,工作负载形状和硬件详细信息.
-- 每次更改一个有限的排列或有效载荷恢复限度,并保留前后延迟,流量,内存和反压力证据.
+- 在选择出块间隔之前，先对部署进行测量。已签名的创世区块会固定该间隔，因此应在验证节点数量和网络延迟相同的网络上进行测试。
+- 除非测量结果表明默认的 `sumeragi.view_timeout_base_ms` 过短，否则保留默认值。它只对各节点自身有效，不会改变出块间隔。
+- 关注队列的变化趋势，而不只是吞吐量的短时采样。如果队列在负载稳定时不断增长，说明网络已过载。
+- 为每次基准测试记录实际生效的 Sumeragi 参数、遥测配置、验证节点数量、网络 RTT、工作负载特征和硬件详情。
+- 每次只更改一项有界队列限制或载荷恢复限制，并保留更改前后的延迟、流量、内存和背压数据。
 
-查看 [绩效和指标](/zh-hans/guide/advanced/metrics.md).
+参见[性能与指标](/zh-hans/guide/advanced/metrics.md)。
 
-## 纯金属和工艺管理 {#bare-metal-and-process-management}
+## 裸机与进程管理 {#bare-metal-and-process-management}
 
-- 保持每个对等节点 `config.toml`,私钥,存储目录和端口的分别.
-- 使用 systemd 等进程管理器,明确重新启动,记录和资源政策.
-- 保存生成的 README 和从 Kagami localnet捆绑中启动命令,当将测试拓进行转换到管理的主机时.
+- 每个对等节点的 `config.toml`、数据目录和端口都要相互独立。数据目录在 `secrets/` 中保存节点的密钥，在 `state/` 中保存其账本。
+- 每次使用更改过的二进制文件或配置启动之前，运行 `iroha3d --config <file> --check-config`。
+- 使用 systemd 等进程管理器，并明确设置重新启动、日志和资源策略。
+- 将测试拓扑迁移到受管理的主机时，保留 Kagami 本地网络文件包中生成的 README 和启动命令。
 
-查看 [在 Bare Metal](/zh-hans/guide/advanced/running-iroha-on-bare-metal.md)上运行 Iroha.
+参见[在裸机上运行 Iroha](/zh-hans/guide/advanced/running-iroha-on-bare-metal.md)。

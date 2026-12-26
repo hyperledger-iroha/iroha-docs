@@ -3,13 +3,13 @@ translation_locale: he
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# לקבל תמיכה {#receive-support}
+# קבלת תמיכה {#receive-support}
 
-מפעם לפעם, ייתכן שיש לך שאלות על Iroha שרצית לדון בהפרטים עם אחרים. יש שלושה דרכים ליצור קשר במהירות עם הקהילה שלנו: טלגרם, דיסקורד, ו- GitHub.
+מדי פעם עשויות להיות לכם שאלות על Iroha שתרצו לדון בהן לעומק עם אחרים. יש שלוש דרכים ליצור קשר מהיר עם הקהילה שלנו: Telegram, Discord ו-GitHub.
 
-הקהילה משתמשת [טלגרם](https://t.me/hyperledgeriroha) ו [ LF Decentralized Trust Discord](https://discord.gg/hyperledger) לתקשורת. השתמשו בערוץ `iroha` לשאלות פרויקטים.
+הקהילה מתקשרת דרך [Telegram](https://t.me/hyperledgeriroha) ודרך [LF Decentralized Trust Discord](https://discord.gg/hyperledger). השתמשו בערוץ `iroha` לשאלות על הפרויקט.
 
-לבסוף, אתה יכול [ ליצור בעיה GitHub ](https://github.com/hyperledger-iroha/iroha/issues/new/choose), בין אם זו בקשה לעדכן מסמכים, הצעה עבור הקבוצה המרכזית, או שגיאה שמצאת.
+לבסוף, אפשר [ליצור issue ב-GitHub](https://github.com/hyperledger-iroha/iroha/issues/new/choose), בין שמדובר בבקשה לעדכן את התיעוד, בהצעה לצוות הליבה או בבאג שמצאתם.

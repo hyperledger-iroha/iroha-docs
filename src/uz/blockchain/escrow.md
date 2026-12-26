@@ -1,34 +1,33 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Mahalliy aktiv eskrousi {#native-asset-escrow}
+# Aktivlar uchun o‘rnatilgan eskrou {#native-asset-escrow}
 
-Mahalliy eskrou — raqamli aktivlar uchun reyestr boshqaradigan saqlov mexanizmi. Aktivlarni ilovaga tegishli hisobga yuborib, shu hisobni himoyalash mantiqini ilova kodida yuritish o‘rniga, eskrou ISIs qiymatni deterministik protokol saqlov hisobiga o‘tkazadi va eskrouning hayot siklini global holatda qayd etadi.
+O‘rnatilgan eskrou — sonli aktivlarni reyestrning o‘zi boshqaradigan saqlash mexanizmi. Aktivlarni ilovaga tegishli hisobga yuborib, o‘sha hisobni himoya qilishni ilova kodiga ishonib topshirish o‘rniga, eskrou ISI ko‘rsatmalari qiymatni protokolning deterministik saqlash hisobiga ko‘chiradi va eskrou hayot siklini global holatda qayd etadi.
 
-Mahalliy eskroudan bozor hisob-kitoblari, Aitai uslubidagi zanjirdan tashqari to‘lovlarni muvofiqlashtirish, bosqichli qulflar hamda hayot sikli holati reyestrda ko‘rinishi kerak bo‘lgan himoyalangan eskrou jarayonlari uchun foydalaning.
+O‘rnatilgan eskroudan savdo maydonchalaridagi hisob-kitob, Aitai uslubidagi zanjirdan tashqari to‘lovlarni muvofiqlashtirish, bosqichli qulflar hamda ko‘rsatilgan hisoblar shartlar bajarilganini tasdiqlaganda beriladigan to‘lovlar uchun foydalaning. Har bir yozuv ochiq reyestr holatidir.
 
 ## Tushunchalar {#concepts}
 
-|Tushuncha |Tavsifi |
+| Tushuncha | Tavsif |
 | --- | --- |
-|`EscrowId` |Chaqiruvchi tanlaydigan, xeshni o‘rab turuvchi identifikator. U shaffof va anonim eskroular bo‘ylab yagona bo‘lishi shart. |
-|`AssetEscrowRecord` |Shaffof raqamli aktiv eskrousi yoki qulf yozuvi. |
-|`AnonymousAssetEscrowRecord` |Nullifikatorlar, majburiyatlar va isbotlar bilan ta’minlangan himoyalangan eskrou yozuvi. |
-|Saqlov hisobi |Eskrou identifikatori va aktiv ta’rifidan hosil qilinadigan deterministik protokol hisobi. |
-|Dalil xeshi |Hisob-faktura, sud qarori, xabar, saqlov manifesti yoki zanjirdan tashqari boshqa dalilni belgilashi mumkin. Dalilning o‘zi eskrouda saqlanmaydi. |
+| `EscrowId` | Chaqiruvchi tanlaydigan, xeshni o‘rab turadigan identifikator. U tarmoqdagi barcha eskroular va qulflar orasida yagona bo‘lishi shart. |
+| `AssetEscrowRecord` | Bitta eskrou yoki qulf yozuvi. Uning turi `Marketplace`, `Lock` yoki `Conditional`. |
+| Saqlash hisobi | Tarmoq identifikatori, eskrou identifikatori va aktiv ta’rifidan hosil qilinadigan deterministik protokol hisobi. Uning kaliti hech kimda yo‘q. |
+| Dalil xeshlari | Dalil xeshlari hisob-fakturalar, qarorlar, xabarlar, saqlash manifestlari yoki zanjirdan tashqari boshqa dalillarni ko‘rsatishi mumkin. Dalilning o‘z mazmuni eskrou yozuvida saqlanmaydi. |
 
-Shaffof yozuvlar sotuvchi, ixtiyoriy xaridor, aktiv ta’rifi, umumiy miqdor, saqlov hisobi, hayot sikli holati, xatti-harakat turi, qolgan miqdor, ixtiyoriy chiqarish vakolati, ixtiyoriy amal qilish muddati, dalil xeshlari, vaqt belgilari va ixtiyoriy yechim ma’lumotlarini o‘z ichiga oladi.
+Yozuvlarda sotuvchi, ixtiyoriy xaridor, aktiv ta’rifi, umumiy summa, saqlash hisobi, hayot sikli holati, xatti-harakat turi, qolgan summa, ixtiyoriy chiqarish vakolati, ixtiyoriy muddat vaqt belgisi, dalil xeshlari, shartlar, vaqt belgilari va ixtiyoriy hal etish tafsilotlari bo‘ladi.
 
-Eskrou miqdori musbat raqamli aktiv miqdori bo‘lishi va aktiv ta’rifining raqamli xususiyatlariga mos kelishi shart. Eskrou yoki qulf faol ekan, oddiy aktiv o‘tkazmalari saqlov hisobini bo‘shata olmaydi; saqlovdan chiqishning yagona yo‘llari quyida ko‘rsatilgan eskrou ISIs hisoblanadi.
+Eskrou summalari musbat sonli aktiv miqdorlari bo‘lishi va aktiv ta’rifining sonli spetsifikatsiyasiga mos kelishi shart. Eskrou yoki qulf faol ekan, umumiy aktiv o‘tkazmalari saqlash hisobini bo‘shata olmaydi; undan chiqish yo‘llari — quyida tavsiflangan eskrou ISI ko‘rsatmalari. Faol eskrou foydalanayotgan aktiv ta’rifini ro‘yxatdan chiqarib bo‘lmaydi.
 
-## Bozor eskrousi {#marketplace-escrow}
+## Savdo maydonchasi eskrousi {#marketplace-escrow}
 
-Bozor eskrousi zanjirdagi aktivni zanjirdan tashqari to‘lov yoki yetkazib berish jarayoni bilan bog‘laydi.
+Savdo maydonchasi eskrousi zanjirdagi aktivni bo‘shatishni zanjirdan tashqari to‘lov yoki yetkazib berish jarayoni bilan muvofiqlashtiradi.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-|ISI |Kim yuboradi |Ta’siri|
+| ISI | Kim yuboradi | Ta’siri |
 | --- | --- | --- |
-|`OpenAssetEscrow` |Sotuvchi |Sotuvchining raqamli aktivini protokol saqlovida qulflaydi va `Open` holatidagi bozor yozuvini yaratadi. |
-|`AcceptAssetEscrow` |Xaridor |Xaridorni qayd etib, `Open` holatini `Accepted` ga o‘tkazadi. Sotuvchi o‘z eskrousini qabul qila olmaydi. |
-|`MarkEscrowPaymentSent` |Qabul qilingan xaridor |Xaridor zanjirdan tashqari haqni yuborgach, `Accepted` holatini `PaymentSent` ga o‘tkazadi. |
-|`ReleaseAssetEscrow` |Sotuvchi |`PaymentSent` holatini `Released` ga o‘tkazadi va eskroudagi butun miqdorni xaridorga beradi. |
-|`CancelAssetEscrow` |Sotuvchi |`Open` yoki `Accepted` holatini `Cancelled` ga o‘tkazadi va haq yuborilgani belgilanmasidan oldin aktivni sotuvchiga qaytaradi. |
-|`OpenEscrowDispute` |Sotuvchi yoki qabul qilingan xaridor |`Accepted` yoki `PaymentSent` holatini `Disputed` ga o‘tkazib, dalil xeshlarini qo‘shadi. |
-|`ResolveEscrowDispute` |`CanResolveEscrowDispute` vakolatiga ega hisob |`Disputed` holatini `Resolved` ga o‘tkazadi va miqdorni xaridor bilan sotuvchi o‘rtasida taqsimlaydi. |
+| `OpenAssetEscrow` | Sotuvchi | Sotuvchining sonli aktivini protokol saqlovida qulflaydi va `Open` holatidagi savdo maydonchasi yozuvini yaratadi. |
+| `AcceptAssetEscrow` | Xaridor | Xaridorni qayd etadi va holatni `Open` dan `Accepted` ga o‘tkazadi. Sotuvchi o‘z eskrousini qabul qila olmaydi. |
+| `MarkEscrowPaymentSent` | Qabul qilgan xaridor | Xaridor zanjirdan tashqari to‘lovni yuborgandan keyin holatni `Accepted` dan `PaymentSent` ga o‘tkazadi. |
+| `ReleaseAssetEscrow` | Sotuvchi | Holatni `PaymentSent` dan `Released` ga o‘tkazadi va eskroudagi butun summani xaridorga o‘tkazadi. |
+| `CancelAssetEscrow` | Sotuvchi | To‘lov belgilanmasidan oldin holatni `Open` yoki `Accepted` dan `Cancelled` ga o‘tkazadi va mablag‘ni sotuvchiga qaytaradi. |
+| `OpenEscrowDispute` | Sotuvchi yoki qabul qilgan xaridor | Holatni `Accepted` yoki `PaymentSent` dan `Disputed` ga o‘tkazadi va dalil xeshlarini qo‘shadi. |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute` ruxsatiga ega hisob | Holatni `Disputed` dan `Resolved` ga o‘tkazadi va summani xaridor bilan sotuvchi o‘rtasida bo‘ladi. |
 
-Nizoni hal qilish miqdorlari manfiy bo‘lmasligi va `buyer_amount + seller_amount` eskrou miqdoriga teng bo‘lishi shart. Nol miqdorli ulushlarga ruxsat beriladi, biroq jami taqsimot qulflangan balansni to‘liq qoplashi kerak.
+Nizoni hal qilishdagi summalar manfiy bo‘lmasligi, `buyer_amount + seller_amount` esa eskrou summasiga teng bo‘lishi shart. Nolga teng qismlarga ruxsat beriladi, lekin umumiy taqsimot qulflangan balansni to‘liq qamrab olishi kerak.
 
-### Rust Misol {#rust-example}
+### Rust misoli {#rust-example}
 
-Bu misolda sotuvchi va xaridor hisoblari allaqachon mavjud, aktiv ta’rifi raqamli sifatida ro‘yxatdan o‘tgan va sotuvchining balansi yetarli deb hisoblanadi.
+Bu misolda sotuvchi va xaridor hisoblari allaqachon mavjud, aktiv ta’rifi sonli sifatida ro‘yxatdan o‘tgan va sotuvchining balansi yetarli deb olinadi. Har bir hisob o‘z tranzaksiya komissiyasini o‘zi to‘laydi. `submit` tranzaksiya yakuniy bo‘lgandan keyin qaytadi.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
+Natijani o‘qish uchun [So‘rovlar va hodisalar](#queries-and-events) bo‘limiga qarang.
+
 ## Umumiy aktiv qulflari {#generic-asset-locks}
 
-Aktiv qulflari ayni saqlov yozuvi turidan foydalanadi, ammo ular xaridor va sotuvchi o‘rtasidagi takliflar emas. Ular belgilangan hisob uchun mablag‘ni qulflaydi va mablag‘ni yechish uchun alohida chiqarish vakolatini talab qiladi.
+Aktiv qulflari xuddi shu saqlash yozuvi turidan foydalanadi, lekin ular xaridor va sotuvchi o‘rtasidagi takliflar emas. Ular mablag‘ni oluvchi hisob uchun qulflaydi va mablag‘ni yechib olish uchun alohida chiqarish vakolatiga ega hisobni ixtiyoriy ravishda talab qilishi mumkin.
 
-|ISI |Kim yuboradi |Ta’siri |
+| ISI | Kim yuboradi | Ta’siri |
 | --- | --- | --- |
-|`OpenAssetLock` |Manba hisobi |Musbat miqdorni qulflaydi, maqsad hisobni yozuv xaridori sifatida qayd etadi va holatni `Locked` ga o‘rnatadi. |
-|`DrawdownAssetLock` |Chiqarish vakolati yoki u ko‘rsatilmagan bo‘lsa maqsad hisob |Qolgan saqlovni qisman yoki butunlay maqsad hisobga o‘tkazadi. |
-|`CancelAssetLock` |Qulfni ochgan hisob |Aktiv qulfini bekor qiladi va qolgan miqdorni uni ochgan hisobga qaytaradi. |
-|`ExpireAssetLock` |Muddat tugagach istalgan tranzaksiya vakolati |`expires_at_ms` vaqti o‘tgan qulfni tugatadi va qolgan miqdorni uni ochgan hisobga qaytaradi. |
+| `OpenAssetLock` | Manba hisob | Musbat summani qulflaydi, oluvchini yozuvda xaridor sifatida qayd etadi va holatni `Locked` qilib belgilaydi. |
+| `DrawdownAssetLock` | Chiqarish vakolatiga ega hisob yoki bunday hisob belgilanmagan bo‘lsa, oluvchi | Saqlovda qolgan summaning bir qismini yoki hammasini oluvchiga o‘tkazadi. |
+| `CancelAssetLock` | Qulfni yaratgan hisob | Faol qulfni bekor qiladi va qolgan summani shu hisobga qaytaradi. |
+| `ExpireAssetLock` | Muddat o‘tgandan keyin istalgan tranzaksiyaning vakolatli hisobi | Blok vaqti `expires_at_ms` ga yetgach, qulf muddatini tugatadi va qolgan summani qulfni yaratgan hisobga qaytaradi. `expires_at_ms` bo‘lmagan qulfning muddati tugashi mumkin emas. |
 
-`DrawdownAssetLock` biror miqdor qolgan ekan, yozuvni `Locked` holatida saqlaydi. Qolgan miqdor nolga yetganda holat `DrawnDown` bo‘ladi va yozuv yopiladi.
+`DrawdownAssetLock` va `CancelAssetLock` imzolovchi kutayotgan qolgan summani o‘z ichiga oladi. Boshqa tranzaksiya qulfni oldinroq o‘zgartirgan bo‘lsa, summalar farq qiladi va ko‘rsatma bajarilmaydi. Shu sababli qayta urinish ikki marta to‘lay olmaydi.
+
+Biror summa qolgan ekan, `DrawdownAssetLock` yozuvni `Locked` holatida saqlaydi. Qolgan summa nolga yetganda holat `DrawnDown` bo‘ladi va yozuv yopiladi.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python hozir umumiy qulflar uchun yuqori darajali `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock` va `expire_asset_lock` yordamchilarini taqdim etadi. Python-da bozor yoki anonim eskrou yaratish uchun SDK-ning JSON o‘tish yo‘li orqali kanonik `InstructionBox` JSON qiymatidan foydalaning yoxud eskrou uchun birinchi darajali tuzuvchilarni taqdim etadigan SDK orqali yuboring.
+Muddatli qulf uchun uni yaratayotganda `Some(expires_at_ms)` ni bering. Shu vaqtdan keyin istalgan hisob `ExpireAssetLock::new(lock_id)` ni yuborishi mumkin.
+
+## Shartli eskrou {#conditional-escrow}
+
+Shartli eskrou mablag‘ni tasdiqlovchi deb ataladigan, ko‘rsatilgan hisoblar shartlar ro‘yxatini tasdiqlaguncha qulflaydi. Hech bir tomon mablag‘ni qo‘lda chiqarishi shart emas: oxirgi mos tasdiqnoma butun summani benefitsiarga to‘laydi.
+
+| ISI | Kim yuboradi | Ta’siri |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Manba hisob | Musbat summani qulflaydi va benefitsiar, shartlar hamda muddat tugash vaqtini yozadi. Holat `Locked` bo‘ladi. |
+| `AttestEscrowCondition` | Shartda ko‘rsatilgan tasdiqlovchi | Navbatdagi shart uchun qiymatni yozadi. Oxirgi shart butun summani benefitsiarga chiqaradi va `Released` ni belgilaydi. |
+| `ExpireConditionalEscrow` | Muddat o‘tgandan keyin istalgan tranzaksiyaning vakolatli hisobi | Butun summani eskrouni yaratgan hisobga qaytaradi va `Expired` ni belgilaydi. |
+
+<FlowScene name="conditionalEscrow">
+
+1. Eskrouni yaratgan hisob mablag‘ni hech kim uning nomidan imzolay olmaydigan saqlash hisobida qulflaydi.
+2. Har bir tasdiqlovchi o‘z shartini navbati bilan tasdiqlaydi.
+3. Oxirgi tasdiq butun summani benefitsiarga to‘laydi.
+4. Muddat undan oldin o‘tib ketsa, mablag‘ni eskrouni yaratgan hisobga qaytarishni istalgan kishi ishga tushirishi mumkin.
+
+</FlowScene>
+
+Shartlarning ikki turi bor:
+
+- `Oracle` bitta tasdiqlovchini, tartib raqamini va tekshiruvni ko‘rsatadi. Tekshiruv mantiqiy, matnli yoki miqdoriy qiymatni solishtiradigan `Equals` yoki belgilangan cheklovgacha bo‘lgan miqdorni qabul qiladigan `QuantityAtMost` bo‘ladi.
+- `Within` eskrou ochilgan blokdan hisoblanadigan vaqt oralig‘ini belgilaydi. Eskrouda bunday shart ko‘pi bilan bitta bo‘lishi mumkin.
+
+Quyidagi qoidalar amal qiladi:
+
+- Eskrouda takrorlanmas identifikatorli 1 tadan 64 tagacha shart bo‘ladi va ulardan kamida bittasi `Oracle` bo‘lishi kerak. U ko‘pi bilan 64 ta dalil xeshini olib yurishi mumkin.
+- Tartib raqamlari 1 dan boshlanadi va oraliqsiz davom etadi. Tasdiqlovchilar shu tartibda harakat qilishi shart.
+- Qiymati tekshiruvdan o‘tmagan tasdiqnoma rad etiladi va hech narsani o‘zgartirmaydi.
+- Muddat — `expires_at_ms` yoki `Within` oralig‘ining oxiri, qaysi biri oldinroq bo‘lsa. Undan keyingi tasdiqnomalar rad etiladi.
+- Eskrouni yaratgan hisob uni bekor qila olmaydi va o‘zgartira olmaydi.
+
+Bu misolda avval ombor yetkazib berilganini tasdiqlaydi, so‘ng inspektor harorat ko‘pi bilan 8 daraja ekanini bildiradi:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Shartli eskrou atomik hisob-kitobning bitta qismi ham bo‘lishi mumkin. [Moliyaviy instrumentlar](/uz/blockchain/financial-instruments.md#settlement) sahifasiga qarang.
+
+## Shartnoma boshqaradigan qulflar {#contract-controlled-locks}
+
+Aqlli shartnoma faqat shu shartnomaning o‘zi harakatlantira oladigan qulfga egalik qilishi mumkin. To‘lovchi shartnoma chaqiruvini imzolaydi va shartnoma qulfni o‘sha tranzaksiyada yaratadi. Shundan keyin to‘lovchi ham, oluvchi ham qulfdan bevosita mablag‘ yechib ololmaydi, uni bekor qila olmaydi va muddatini tugata olmaydi: har bir o‘zgarish o‘sha joylashtirilgan shartnomadan kelishi shart.
+
+Kotodama shartnomalari quyidagi funksiyalardan foydalanadi:
+
+| Funksiya | Ta’siri |
+| --- | --- |
+| `ledger::asset_lock::open` | Shartnoma tanlagan kalit ostida summani qulflaydi. |
+| `ledger::asset_lock::drawdown` | Qolgan summaning bir qismini yoki hammasini oluvchiga to‘laydi. |
+| `ledger::asset_lock::cancel` | Qolgan summani to‘lovchiga qaytaradi. |
+| `ledger::asset_lock::expire` | `expires_at_ms` dan keyin qolgan summani qaytaradi. |
+
+`release_until_ms` shartnoma to‘lov qila oladigan oxirgi vaqtni belgilaydi. `cancel_not_before_ms` esa u bekor qila oladigan eng birinchi vaqtni belgilaydi. Ikkalasi ham qulf yaratilganda qat’iy belgilanadi. `OpenControlledAssetLockV1` kabi mos ISI ko‘rsatmalarini hisob shartnoma chaqiruvidan tashqarida yuborsa, ular rad etiladi.
 
 ## Nizolar {#disputes}
 
-Bozor eskrousi `Accepted` yoki `PaymentSent` holatidan nizoga o‘tishi mumkin. Nizoni faqat qayd etilgan sotuvchi yoki xaridor ochadi. Uni hal qilish uchun yechuvchi hisobga bevosita berilgan yoki rol orqali meros bo‘lgan `CanResolveEscrowDispute` vakolati talab etiladi.
+Savdo maydonchasi eskrousi `Accepted` yoki `PaymentSent` holatidan nizoga o‘tishi mumkin. Nizoni faqat yozuvda qayd etilgan sotuvchi yoki xaridor ochishi mumkin. Uni hal qilish uchun `CanResolveEscrowDispute` kerak; bu ruxsat hal qiluvchi hisobga bevosita berilgan yoki rol orqali o‘tgan bo‘lishi mumkin.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Anonim eskrou {#anonymous-escrow}
-
-Anonim eskrou bozor eskrousi bilan bir xil hayot siklidan foydalanadi, ammo uni moliyalashtirish va yopishdagi aktiv harakatlari himoyalangan. Ochiq yozuvda sotuvchi, xaridor, holat, dalil xeshlari, vaqt belgilari va isbotga bog‘langan harakat yozuvlari saqlanadi. Himoyalangan notalardagi miqdor va oluvchilar majburiyatlar, nullifikatorlar va isbot ilovalari bilan ifodalanadi.
-
-|Ochiq ISI |Anonim ISI |
-| --- | --- |
-|`OpenAssetEscrow` |`OpenAnonymousAssetEscrow` |
-|`AcceptAssetEscrow` |`AcceptAnonymousAssetEscrow` |
-|`MarkEscrowPaymentSent` |`MarkAnonymousEscrowPaymentSent` |
-|`ReleaseAssetEscrow` |`ReleaseAnonymousAssetEscrow` |
-|`CancelAssetEscrow` |`CancelAnonymousAssetEscrow` |
-|`OpenEscrowDispute` |`OpenAnonymousEscrowDispute` |
-|`ResolveEscrowDispute` |`ResolveAnonymousEscrowDispute` |
-
-Hamyon yoki isbotlovchi vosita isbot ilovasi va ochiq kirishlarni yaratishi shart. Eskrouni ochish aynan bitta eskrou majburiyatini yaratadi. Chiqarish, bekor qilish va anonim nizoni hal etish aynan shu bitta majburiyatni sarflab, amal talabiga qarab xaridor, sotuvchi yoki taqsimlangan chiqish majburiyatlarini yaratishi kerak.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Asosiy himoyalangan tranzaksiya modeli uchun [Anonim tranzaksiyalar](/uz/blockchain/anonymous-transactions.md) bo‘limiga qarang.
+## SDK to‘plamidan foydalanish {#sdk-usage}
 
-## SDK dan foydalanish {#sdk-usage}
+SDK to‘plamlari o‘rnatilgan eskrouning turli qismlarini qamrab oladi. Rust to‘plamida to‘liq tiplangan ma’lumotlar modeli bor.
 
-Eskrou qo‘llab-quvvatlashi SDKs bo‘yicha turlicha taqdim etiladi. Rust kanonik tiplashtirilgan ma’lumotlar modeliga ega. Python hozircha umumiy aktiv qulfi yordamchilarini taqdim etadi. JavaScript va TypeScript Kotodama eskrou mezbon chaqiruvlaridan foydalanadi. Kotlin/JVM va Swift bozor hamda anonim eskrou uchun tiplashtirilgan foydali yuk tuzuvchilarini beradi.
-
-| SDK | Foydalaniladigan interfeys | Qamrov |
+| SDK | Foydalaniladigan interfeys | Qamrovi |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Bozor eskrousi, umumiy qulflar, anonim eskrou, so‘rovlar va hodisalar. |
-| [Python](#python-asset-locks) | `Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock` va mijozdagi `*_and_wait` yordamchilari | Umumiy aktiv qulflari. Bozor va anonim eskrou yordamchilari hali birinchi darajali Python usullari emas. |
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `@iroha/iroha-js/kotodama-compiler` dagi `compileKotodamaProgram` | Kotodama shartnomalari ichidagi eskrou mezbon chaqiruvlari. |
-| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` dagi `InstructionTemplate` sinflari | Bozor va anonim eskrouning maxsus ko‘rsatma shablonlari. |
-| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` va `IrohaSDK.build*Escrow*` yordamchilari | Bozor va anonim eskrou uchun Norito JSON ko‘rsatma foydali yuklari. |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Eskrou va qulfga oid barcha ko‘rsatmalar, so‘rovlar va hodisalar. |
+| [Python](#python-asset-locks) | `TransactionDraft` metodlari va mijozning `*_and_wait` yordamchilari | Umumiy aktiv qulflari va shartli eskrou hamda yozuvlar bo‘yicha so‘rovlar. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` funksiyalari va `@iroha/iroha-js/kotodama-compiler` dagi `compileKotodamaProgram` | Shartli eskrou, aktiv qulfini bekor qilish va Kotodama shartnomalari ichidagi eskrou chaqiruvlari. |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` ichidagi `InstructionTemplate` klasslari | Savdo maydonchasi eskrousi. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` va `IrohaSDK.build*Escrow*` yordamchilari | Savdo maydonchasi eskrousi va aktiv qulfini bekor qilish. |
 
-Quyidagi misollar ko‘rsatmalarni tuzishga qaratilgan. Hisobni mablag‘ bilan ta’minlash, imzolarni boshqarish va tranzaksiyani yuborish har bir SDK ning odatiy jarayoniga amal qiladi.
+Quyidagi misollar asosan ko‘rsatmalarni tuzishga bag‘ishlangan. Hisobga mablag‘ kiritish, imzolarni boshqarish va tranzaksiyani yuborish har bir SDK uchun odatdagi tartibda bajariladi.
 
 ### Rust SDK {#rust-sdk}
 
-Mahalliy imkoniyatlarning to‘liq qamrovi yoki so‘rov va hodisa qo‘llab-quvvatlashi kerak bo‘lsa, Rust SDK dan foydalaning. Yuqoridagi misollar `iroha::data_model::isi::escrow` yordamida bozor eskrousini bo‘shatish, umumiy qulfdan mablag‘ yechish, nizoni hal qilish va anonim eskrou tuzishni ko‘rsatadi.
+O‘rnatilgan imkoniyatlarni to‘liq qamrash yoki so‘rov/hodisalarni qo‘llab-quvvatlash kerak bo‘lsa, Rust SDK to‘plamidan foydalaning. Yuqoridagi misollarda `iroha::data_model::isi::escrow` yordamida savdo maydonchasida mablag‘ni chiqarish, umumiy qulfdan yechib olish, shartli chiqarish va nizoni hal qilish ko‘rsatilgan.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python aktiv qulflari {#python-asset-locks}
+`FindAssetEscrowById` uchun `CanReadAllLedgerData` ruxsati kerak. Bu ruxsati yo‘q sotuvchi yoki xaridor o‘z yozuvlari uchun `FindAssetEscrowsBySeller` yoki `FindAssetEscrowsByBuyer` dan foydalanishi mumkin.
 
-Python SDK umumiy aktiv qulflari uchun birinchi darajali yordamchilarni taqdim etadi. Ulardan bosqichma-bosqich to‘lovlar, bo‘shatish vakolati bajaradigan yechimlar, ochuvchining bekor qilishi va muddat tugagandagi qaytarishlar uchun foydalaning.
+### Python yordamida aktiv qulflari {#python-asset-locks}
+
+Python SDK umumiy aktiv qulflari uchun to‘laqonli yordamchi funksiyalarni taqdim etadi. Ulardan bosqichma-bosqich to‘lovlar, chiqarish vakolatiga ega hisobning mablag‘ yechib olishi, qulfni yaratgan hisobning bekor qilishi va muddat tugaganda mablag‘ni qaytarish uchun foydalaning. Mijoz konfiguratsiyasi tarmoqni tanlaydi, `fee_payment` esa komissiyani kim to‘lashini belgilaydi.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Ikki tomonli qulfda `release_authority` ni kiritmang; shunda maqsad hisob `drawdown_asset_lock` ni yuborishi mumkin.
+Ikki tomonlama qulf uchun `release_authority` ni ko‘rsatmang; shunda oluvchi hisob `drawdown_asset_lock` ni yuborishi mumkin. Yechib olishda `expected_remaining_amount` ni ko‘rsatmasangiz, mijoz avval yozuvni o‘qiydi va uning joriy qiymatidan foydalanadi. `cancel_asset_lock_and_wait` esa bu argumentni har doim talab qiladi.
 
-### JavaScript va TypeScript Kotodama {#javascript-and-typescript-kotodama}
+Shartli eskrou uchun `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait` va `expire_conditional_escrow_and_wait` dan foydalaning. Shartlarni `iroha_python.settlement` ichidagi `OracleCondition` va `DeadlineCondition` bilan tuzing.
 
-JavaScript SDK hozir mahalliy eskrou tranzaksiyalarining bevosita tuzuvchilarini taqdim etmaydi. Kotodama shartnomalarini joylashtiradigan JavaScript yoki TypeScript ilovalarida eskrou mezbon chaqiruvlarini Kotodama kompilyatori bilan yig‘ing.
+### JavaScript va TypeScript uchun Kotodama {#javascript-and-typescript-kotodama}
 
-Mahalliy eskrou mezbon chaqiruvlari aniq kirish ko‘rsatmalarini talab qiladi, chunki kompilyator yashirin eskrou ISIs uchun torroq kirish majmuasini hosil qila olmaydi. `escrow_*` ichki amallarini chaqiradigan eksport qilingan kirish nuqtalarida umumiy ko‘rsatmalardan foydalaning.
+JavaScript SDK shartli eskrou ko‘rsatmalarini bevosita tuzadi:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` muddatdan keyin mablag‘ni qaytarish ko‘rsatmasini tuzadi, `buildCancelAssetLockInstruction` esa umumiy aktiv qulfini bekor qiladi.
+
+Savdo maydonchasi eskrousi uchun `ledger::escrow` ni chaqiradigan Kotodama shartnomasini kompilyatsiya qiling:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Nizolar uchun `escrow_open_dispute(offer, evidence)` va `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)` dan foydalaning. Anonim eskrou mezbon chaqiruvlari Norito so‘rov foydali yuki baytlarini qabul qiladi; masalan, `anonymous_escrow_open_offer(request)`.
+Qolgan funksiyalar: `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute` va `resolve_dispute`. [O‘rnatilgan eskrou namunasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) savdo maydonchasi eskrousining butun hayot siklini qamrab oladi.
 
 ### Kotlin va JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK mahalliy eskrouni maxsus ko‘rsatma shablonlari sifatida modellashtiradi. Har bir shablon majburiy maydonlarni tekshiradi va tranzaksiya tuzuvchisi ishlatadigan kanonik argumentlar xaritasini taqdim etadi.
+Kotlin/JVM SDK o‘rnatilgan eskrouni maxsus ko‘rsatma shablonlari sifatida modellashtiradi. Har bir shablon majburiy maydonlarni tekshiradi va tranzaksiya tuzuvchisi ishlatadigan kanonik argumentlar xaritasini taqdim etadi.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Anonim shablonlar `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction` va `ResolveAnonymousEscrowDisputeInstruction` nomlari bilan mavjud. Android Java chaqiruvchilari Android artefaktidagi mos `NativeEscrowInstructions.*` tuzuvchilaridan foydalanishi mumkin.
+Android tizimida Java kodidan chaqiruvchilar Android artefaktidagi mos `NativeEscrowInstructions.*` tuzuvchilaridan foydalanishi mumkin.
 
 ### Swift va iOS {#swift-and-ios}
 
-Swift SDK eskrou ko‘rsatmalarini Norito JSON foydali yuklari sifatida tuzadi. `NativeEscrowInstructionBuilders` dan bevosita foydalaning yoki ilovangizda `IrohaSDK` nusxasi mavjud bo‘lsa, unga teng `IrohaSDK.build*Escrow*` yordamchisini chaqiring.
+Swift SDK eskrou ko‘rsatmalarini Norito JSON foydali yuklari sifatida tuzadi. `NativeEscrowInstructionBuilders` dan bevosita foydalaning yoki ilovangizda allaqachon `IrohaSDK` nusxasi bo‘lsa, unga teng `IrohaSDK.build*Escrow*` yordamchi funksiyasini chaqiring.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Anonim Swift tuzuvchilari nullifikatorlar ro‘yxati, natija majburiyatlari ro‘yxati, isbot lug‘ati va ixtiyoriy `rootHint` qiymatlarini qabul qiladi. Nizoni hal qiluvchi ruxsat tokeni `NativeEscrowPermissions.canResolveEscrowDispute` sifatida mavjud.
+`NativeEscrowInstructionBuilders.cancelAssetLock` umumiy aktiv qulfini bekor qiladi. Nizoni hal qiluvchining ruxsat tokeni `NativeEscrowPermissions.canResolveEscrowDispute` sifatida mavjud.
 
 ## So‘rovlar va hodisalar {#queries-and-events}
 
-Holat sahifalari, solishtirish vazifalari va yordam vositalari uchun eskrou so‘rovlaridan foydalaning:
+Holat sahifalari, solishtirish vazifalari va yordam xizmati vositalari uchun eskrou so‘rovlaridan foydalaning:
 
-| So‘rov | Vazifasi |
-| --- | --- |
-| `FindAssetEscrowById` | Bitta oshkora eskrou yoki qulfni `EscrowId` bo‘yicha o‘qish. |
-| `FindAssetEscrows` | Oshkora eskrou va qulf yozuvlarini ro‘yxatlash. |
-| `FindAssetEscrowsBySeller` | Sotuvchi yoki qulf ochuvchisi yaratgan yozuvlarni ro‘yxatlash. |
-| `FindAssetEscrowsByBuyer` | Xaridor qabul qilgan bozor eskroularini yoki maqsad hisobga yo‘naltirilgan qulflarni ro‘yxatlash. |
-| `FindAssetEscrowsByStatus` | Yozuvlarni `AssetEscrowStatus` bo‘yicha ro‘yxatlash. |
-| `FindAnonymousAssetEscrowById` | Bitta anonim eskrouni `EscrowId` bo‘yicha o‘qish. |
-| `FindAnonymousAssetEscrows*` | Anonim eskroularni barcha yozuvlar, sotuvchi, xaridor yoki holat bo‘yicha ro‘yxatlash. |
+| So‘rov | Maqsadi | Kim bajara oladi |
+| --- | --- | --- |
+| `FindAssetEscrowById` | Bitta eskrou yoki qulfni `EscrowId` bo‘yicha o‘qish. | `CanReadAllLedgerData` egasi |
+| `FindAssetEscrows` | Eskrou va qulf yozuvlari ro‘yxatini olish. | `CanReadAllLedgerData` egasi |
+| `FindAssetEscrowsByStatus` | Yozuvlar ro‘yxatini `AssetEscrowStatus` bo‘yicha olish. | `CanReadAllLedgerData` egasi |
+| `FindAssetEscrowsBySeller` | Sotuvchi yoki qulfni yaratgan hisob ochgan yozuvlar ro‘yxatini olish. | O‘sha sotuvchi |
+| `FindAssetEscrowsByBuyer` | Xaridor qabul qilgan savdo maydonchasi eskroulari yoki oluvchiga to‘laydigan qulflar va shartli eskroular ro‘yxatini olish. | O‘sha xaridor |
+| `FindAssetEscrowsByAssetDefinitionV1` | Bitta aktiv ta’rifi saqlanayotgan har bir eskrou ro‘yxatini olish. | Aktiv ta’rifining egasi |
 
-`EscrowEventFilter` eskrou identifikatori, sotuvchi, xaridor, holat va hodisalar majmuasi niqobi bo‘yicha oshkora mahalliy eskrou hamda qulf hodisalariga obuna bo‘la oladi. Hodisalar oilasiga `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed` va `Resolved` kiradi. Anonim eskrou yozuvlari anonim eskrou so‘rovlari orqali tekshiriladi.
+Birinchi `FindAssetEscrowsByAssetDefinitionV1` so‘rovidan oldin egasi o‘sha aktiv ta’rifi uchun `InitializeAssetEscrowReadScopeV1` ni bir marta yuboradi.
 
-## Ishlatishga oid qaydlar {#operational-notes}
+`EscrowEventFilter` eskrou va qulf hodisalariga eskrou identifikatori, sotuvchi, xaridor, holat va hodisalar to‘plami niqobi bo‘yicha obuna bo‘lishi mumkin. Hodisalar oilasiga `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested` va `Resolved` kiradi. Qulfdan yechib olish `Released` hodisasini chiqaradi.
 
-- Katta hisob-fakturalar, suhbat jurnallari, qarorlar yoki tekshiruv paketlarini eskrou yozuvidan tashqarida saqlang va ularning xeshlarini dalil sifatida biriktiring.
-- Ilovalarda `EscrowId` ni barqaror hosil qiling, shunda qayta urinishlar bitta taklif uchun takroriy eskrou yarata olmaydi.
-- `CanResolveEscrowDispute` ni faqat nizo jarayonini boshqaradigan hisoblar yoki rollarga bering.
-- Zanjirdan tashqari to‘lovni tekshirishni ilova siyosati deb hisoblang. Iroha saqlov va hayot davri o‘tishlarini qayd etadi; fiat yoki tashqi to‘lov tizimlarini o‘zi tekshirmaydi.
+## Ishlatishga oid eslatmalar {#operational-notes}
+
+- Katta hisob-fakturalar, chat jurnallari, qarorlar yoki audit to‘plamlarini eskrou yozuvidan tashqarida saqlang va ularning xeshlarini dalil sifatida biriktiring.
+- Ilovalarda `EscrowId` ni barqaror tarzda hosil qiling, shunda qayta urinishlar bitta taklif uchun takroriy eskroular yarata olmaydi.
+- `CanResolveEscrowDispute` ni faqat nizolar jarayonini yuritadigan hisoblar yoki rollarga bering.
+- Zanjirdan tashqari to‘lovni tekshirishga ilova siyosati sifatida qarang. Iroha saqlash va hayot sikli o‘tishlarini qayd etadi; fiat yoki tashqi to‘lov tizimlarini o‘zi tekshirmaydi.

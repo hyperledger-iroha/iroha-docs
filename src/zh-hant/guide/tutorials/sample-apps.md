@@ -1,23 +1,41 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: 4979ab2c52eba4040d7f003f3da73dbc333fa7e047b0259816d0d34f97377749
+translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 樣本和操作指南 {#samples-and-recipes}
+# 範例程式與實作範例 {#samples-and-recipes}
 
-Iroha 源儲存庫包含 SDK 操作指南和測試套件,跟蹤與節點相同的修訂.
+Iroha 原始碼儲存庫包含與節點採用相同修訂版的 SDK 範例與測試套件。
 
-## JavaScript 操作指南 {#javascript-recipes}
+## Rust 範例 {#rust-examples}
 
-[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes) 包含確定性交易批次處理、Nexus 應用程式轉帳、NFT 和帳戶反覆運算、ISO 橋接流程，以及 Torii 串流的針對性範例。每個範例都會說明它是離線執行，還是需要即時 Torii 端點。
+[`crates/iroha/examples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples) 包含兩個程式。`tutorial.rs` 會註冊一個帳戶與一個資產定義，然後鑄造並銷毀該資產。`nexus_app_transfer.rs` 示範應用程式如何要求錢包簽署移轉；它使用模擬的錢包與節點。
 
-## Swift 和iOS {#swift-and-ios}
+## JavaScript 實作範例 {#javascript-recipes}
 
-使用 `IrohaSwift/Tests/IrohaSwiftTests` 對於與電流相比驗證的例子 Swift SDK. 檢視 [Swift 和iOS](/zh-hant/guide/tutorials/swift.md) 用於包裝和橋樑安裝.
+[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes) 包含聚焦於特定主題的範例，涵蓋確定性的交易批次處理、Nexus 應用程式移轉、NFT 與帳戶迭代、ISO 跨鏈橋流程，以及 Torii 串流。每個範例都會說明它是離線執行，還是需要實際的 Torii 端點。
+
+[`examples/walletless-follow-game`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/walletless-follow-game) 是一個靜態網頁。它會在瀏覽器中建立工作階段金鑰，並準備一筆交易，由贊助者使用 JavaScript SDK 簽署並送出。
+
+## Swift 與 iOS {#swift-and-ios}
+
+使用 `IrohaSwift/Tests/IrohaSwiftTests` 取得已依目前 Swift SDK 驗證的範例。套件與橋接設定請參閱 [Swift 與 iOS](/zh-hant/guide/tutorials/swift.md)。
+
+[`examples/ios`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/ios) 包含範例應用程式：`ConnectMinimalApp` 會準備錢包連線，而 `NoritoDemo` 與 `NoritoDemoXcode` 是 SwiftUI 應用程式。
 
 ## Android {#android}
 
-對於新的 Android 工作,使用 Kotlin-first `core-jvm`, `client-android`和 `offline-wallet-android`模組,描述在 [Kotlin, Android 和Java](/zh-hant/guide/tutorials/kotlin-java.md). Kotlin SDK 是 Android 消費者的規範起點.
+新的 Android 開發工作，請使用 [Kotlin、Android 與 Java](/zh-hant/guide/tutorials/kotlin-java.md) 中所述以 Kotlin 為優先的 `core-jvm`、`client-android` 與 `kagemusha-wallet-android` 模組。Kotlin SDK 是 Android 使用者的標準起點。
+
+[`examples/android`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/android) 包含兩個使用 Kotlin SDK 的應用程式：一個維運主控台，以及一個可使用離線簽署交易的零售錢包。
+
+## C# {#c}
+
+[`csharp/samples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/csharp/samples) 包含兩個主控台程式。一個會從節點讀取資料，並簽署已取得報價的移轉。另一個會贖回機密票據。設定方式請參閱 [C# 與 .NET](/zh-hant/guide/tutorials/csharp.md)。
+
+## Kotodama 合約 {#kotodama-contracts}
+
+[`examples/coffee-club`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/coffee-club) 是一個完整的 [Musubi](/zh-hant/guide/tutorials/musubi.md) 套件：一個計算獎勵點數的合約，以及四項測試。旁邊的 `hello`、`map`、`nft` 與 `transfer` 目錄各包含一個簡短的合約及其編譯後的位元組碼。

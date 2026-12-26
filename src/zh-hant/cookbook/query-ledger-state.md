@@ -1,168 +1,208 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 查詢賬本狀態 {#query-ledger-state}
+# 查詢帳本狀態 {#query-ledger-state}
 
-## 結果 {#outcome}
+## 成果 {#outcome}
 
-閱讀和投影 Taira JSON 資源,然後使用編寫的 Iroha 查詢以過濾器,邏輯頁面化,排序,搜尋尺寸和僅向前傳導執行緒延續.您還將避免在伺服器評估轉發的`--select`tuple之前依靠選擇器投影.
+使用篩選、排序、欄位選取與分頁，讀取網域、帳戶、資產、NFT 與交易。您將透過 HTTP、CLI 與 Rust 使用相同的查詢語言，並以已簽署的查詢讀取單一記錄。
 
-## 預先條件 {#prerequisites}
+## 先決條件 {#prerequisites}
 
-- `curl`,`jq`, Node.js 24,以及電流 `iroha` CLI.
-- 僅可讀的 Taira 訪問.
-- 在簽署的輸入查詢示例中,為 Taira 或生成的本地網路設定客戶端.
-- 在 Rust 例子中,一個專案與目標網路相同的 Iroha 來源修改.
+- `curl`、`jq`、Node.js 24，以及目前的 `iroha` CLI。
+- 唯讀的 Taira 存取。
+- CLI 與 Rust 範例需要適用於 Taira 或所產生[本機網路](/zh-hant/get-started/launch-iroha.md)的用戶端設定。
+- Rust 範例需要一個固定於與目標網路相同 Iroha 原始碼修訂版的專案。
 
 ## 步驟 {#steps}
 
-### 1. 頁面透過一個公共資源 Taira {#_1-page-through-a-public-taira-resource}
+### 1. 分頁瀏覽公開的 Taira 資源 {#_1-page-through-a-public-taira-resource}
 
-資源路線對於儀錶板和煙霧檢查是有用的.請 JSON,連結每個頁面,並在檢查響應後僅投影應用程式需要的欄位.
+每個集合都接受相同的控制項：
+
+| 控制項 | 範例 | 意義 |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | 要保留的資料列，寫法類似 SQL 的 `WHERE` 子句 |
+| `sort` | `-quantity,id` | 排序鍵；`-` 表示遞減排序 |
+| `select` | `id,name` | 要回傳的欄位 |
+| `limit` | `50` | 每頁的資料列數；預設為 100，而節點預設最多允許 500 |
+| `cursor` | 前一個 `next_cursor` | 從某一頁之後繼續 |
+| `include_total` | `true` | 同時回傳相符資料列的確切數量 |
+
+一頁包含 `items` 與 `next_cursor`。持續讀取頁面，直到 `next_cursor` 為 `null`。頁面可能不足一頁，甚至是空的，但仍帶有游標。
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-這一 HTTP 表面使用`limit`和`offset`.當路線採用更便宜的計數模式時,將遺漏或侷限的 `total`視為正常的.
+計算總數需要完整掃描，因此只有在要顯示總數時才應要求取得。
 
-### 2. 過和批次輸入 CLI 查詢. {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI 將輸入的可重複查詢序列化,並內部跟隨伺服器延續線索.在這裡邏輯結果僅限於一個行,而 `--fetch-size 1`則控制每次迴路檢索的最大批次.
+較長的篩選條件更適合放在 `POST` 本文中。`POST` 也可以將資料列分組，並計算每組的總計。下列範例會計算每個擁有者的網域數量：
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-過發生在頁面化之前.使用查詢特定型別的預言;一個帳戶或資產的預言不能安全地重複用於域名.
+### 2. 使用 CLI 篩選與批次處理 {#_2-filter-and-batch-with-the-cli}
 
-### 3. 根據穩定的後設資料金鑰進行排序 {#_3-sort-by-a-stable-metadata-key}
-
-型別查詢排序是對一個後設資料金鑰進行詞彙化.沒有該金鑰的專案遵循執行階段的定義順序,因此使用在整個集合中一致填充的金鑰.
+CLI 的 `list` 命令以選項形式接受相同的控制項：
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-已註冊的 CLI 解析`--select` JSON 並轉發選擇器tuple,但當前的輕量級查詢 DSL 不評估伺服器上的選擇器.尚未圍繞它構建投影合同.僅在目標執行階段支援後使用輸入的 SDK 投影,或者用上述 `jq`或 JavaScript 來投影驗證的結果客戶端.
+篩選條件支援 `=`、`!=`、`<`、`<=`、`>`、`>=`、`in [...]`、`exists(...)` 與 `is null`，並可用 `and`、`or` 與 `not` 組合。字串使用雙引號。
 
-### 4. 讓 Rust 回覆器遵循不透明的線索. {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` 會依循所有游標。搭配 `-o jsonl` 時，它會在頁面到達時，以每列一行的方式印出：
 
-`Pagination`限制了邏輯結果集. `FetchSize`控制每個伺服器批次.返回的代器透過伺服器生成的線索器透明地傳送延續請求.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. 依中繼資料篩選並選取欄位 {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` 指向一個中繼資料項目。您可以依該項目篩選、排序，或將其回傳。若鍵不是單純的識別碼，應以反引號括住：
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. 使用 Rust 分頁 {#_4-page-from-rust}
+
+Rust 用戶端以具型別的元件建構相同的查詢。`list_page` 會讀取一頁，而 `list` 會回傳一個迭代器，在需要時擷取後續頁面：
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-一個 `ForwardCursor` 是受授權主體約束的,過程本地,只能向前進行分析.永遠不要解析它,合成它,在權限主體之間分享它,或者在 Torii 例項中保留它作為一個行動式簡歷代幣.如果它過期,請重新啟動原始查詢,使用了故意的應用級檢查點.
+### 5. 使用已簽署的查詢讀取單一記錄 {#_5-read-one-record-with-a-signed-query}
+
+`account get` 與 `ledger asset get` 等命令會針對單一記錄傳送已簽署的查詢。`ledger query stdin` 會以 JSON 傳送任何受支援的查詢，例如網路參數：
+
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+有了簽章，網路就可以回傳只有您的帳戶才能讀取的資料。[查詢參考](/zh-hant/reference/queries.md)列出各種查詢類型。
 
 ## 驗證 {#verify}
 
-確切域名過濾器應該只返回 `wonderland.universal`. 驗證結果,而不是單獨計算成功的 CLI 出口:
+精確的網域篩選條件應只回傳 `universal.universal`。應驗證結果，而不要只以 CLI 成功結束作為依據：
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-對於頁面化應用查詢,也檢驗 IDs 不會在不同頁面中重複,要求的邏輯限制從來沒有超過,並在過期後重新嘗試緩衝器從文件化檢查點開始.
+若為應用程式的分頁查詢，還應測試 ID 不會在不同頁面重複出現，並確認程式碼會在 `next_cursor` 為 `null` 時停止。
 
-## 解決問題 {#troubleshooting}
+## 疑難排解 {#troubleshooting}
 
-- 一個單一查詢不接受可重複過濾器,排序,頁面化或搜尋引數.在需要這些控制時使用相應的列表查詢.
-- `fetch_size`是一個非零批次暗示,而不是總結果限制.當前預設是`100`,執行階段拒絕超過其最大值的值.
-- 一個未知,過期或外國的緩衝器是故意無法重複使用的.重新啟動查詢;不要試圖修復不透明值.
-- 大資料分類不是一般的場地分類.如果每個專案都沒有所選的關鍵,請記錄缺失關鍵順序或選擇另一個策略.
-- CLI 解析和轉發`--select`,但當前的伺服器不評估輕量級選擇器.除非對部署的執行階段進行驗證,否則應應用客戶端投影.
-- 大範圍的無限查詢增加了對等節點工作,客戶端記憶體和線索終身風險. 設定一個合乎消費者的邏輯限制和搜尋量.
-- 公開 JSON 資源參數與已簽署的型別化查詢參數彼此相關，但並不是可互換的序列化格式。對於型別化查詢封套，請優先使用 SDK 或 CLI。
+- `400 invalid_query` 會列出可接受的參數名稱。每個控制項只能出現一次。
+- `400 invalid_filter` 會指出語法錯誤位於第幾個字元；如果欄位未知，則會提供最接近的欄位名稱。在 shell 中，應以單引號括住整個篩選條件。
+- `400 invalid_cursor` 表示篩選條件、排序或路徑在各頁之間有所變更。請從第一頁重新開始。`limit` 與 `select` 可以變更。
+- `signed_query_shape_not_admitted` 表示已簽署的查詢要求取得清單。請改用集合命令。已簽署的查詢接受單一記錄類型與少數完整的 ID 清單。
+- `query_scan_limit_exceeded` 表示查詢讀取的資料列過多。加入 `id` 篩選條件，或移除 `include_total`。
+- 對於未簽署的請求，公開節點只會回傳公開資料。缺少某個資料列可能是可見性規則所致，而不是物件不存在。
 
-## 來源及相關檔案 {#source-and-related-docs}
+## 來源與相關文件 {#source-and-related-docs}
 
-- [在固定的 commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)中支援 cursor 的頁面化整合測試
-- [查詢構建者和選擇者的行為在固定提交中](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [在固定 commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs) 中查詢引數和執行緒模型
+- [固定提交中的集合查詢規格](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [固定提交中的已簽署查詢 JSON](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [固定提交中的 Rust 集合查詢範例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [查詢](/zh-hant/blockchain/queries.md)
 - [查詢參考](/zh-hant/reference/queries.md)
-- [JavaScript 和 TypeScript](/zh-hant/guide/tutorials/javascript.md)
+- [JavaScript 與 TypeScript](/zh-hant/guide/tutorials/javascript.md)

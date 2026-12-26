@@ -1,14 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Конфигурация клиента {#client-configuration}
 
-Iroha, CLI и SDK клиенты используют конфигурацию TOML. Репозиторий поставляет текущий стандарт по умолчанию в `defaults/client.toml`; сгенерированные локальные сети также записывают соответствующий `client.toml` в свой выходной каталог.
+Iroha CLI и клиенты SDK используют конфигурацию TOML. Текущий вариант по умолчанию находится в репозитории в `defaults/client.toml`; сгенерированные локальные сети также записывают соответствующий `client.toml` в свой выходной каталог.
 
 ::: details Шаблон конфигурации клиента
 
@@ -18,34 +18,38 @@ Iroha, CLI и SDK клиенты используют конфигурацию T
 
 ## Основные поля {#core-fields}
 
-Как минимум, конфигурация клиента определяет цепочку, конечную точку Torii API и учетную запись для подписи:
+Конфигурация клиента как минимум определяет цепочку, сеть, конечную точку Torii и подписывающий аккаунт:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` выбирает цепочку, к которой относятся отправленные транзакции.
-- `torii_url` указывает на сетевого узла Torii HTTP API.
-- `[account].domain` используется ярлыками и кодированием селектора адресов CLI; канонический `AccountId` сам по себе не имеет домена.
-- `[account].public_key` и `[account].private_key` подписывают транзакции.
+- `chain` выбирает цепочку, к которой относятся отправляемые транзакции.
+- `network_id_file` указывает файл `genesis.expected_hash`, который Kagami записывает рядом с подписанным генезисом. Чтобы записать значение прямо в файле конфигурации, используйте `network_id = "hash:..."`. Задайте ровно один из этих двух параметров. ID сети выводится из генезис-блока, поэтому он различает две сети с одинаковым ID цепочки.
+- `torii_url` указывает на HTTP API Torii узла.
+- `[account].chain_discriminant` выбирает сетевой префикс [адресов аккаунтов I105](/ru/reference/i105.md). Для публичной сети SORA вместо него можно указать `profile = "taira"` или `profile = "minamoto"`.
+- `[account].public_key` и соответствующий закрытый ключ подписывают транзакции. Задайте ровно один из параметров `private_key_file` и `private_key`. Файл ключа должен быть обычным файлом, который может читать только его владелец.
 
-Учётная запись уже должна существовать в цепочке. Для сети по умолчанию это обеспечивается с помощью встроенного технического манифеста генезиса блокчейна.
+Неизвестные ключи отклоняются. ID аккаунта не содержит домена, поэтому в `[account]` нет поля `domain`.
+
+Аккаунт уже должен существовать в реестре. В локальной сети по умолчанию об этом заботится манифест генезиса из комплекта.
 
 ::: info Чувствительность к регистру
 
-Iroha имена чувствительны к регистру после канонического разбора. Например, `wonderland.universal`, `Wonderland.universal` и `looking_glass.universal` являются различными литералами домена.
+После канонического разбора имена Iroha чувствительны к регистру. Например, `wonderland.universal`, `Wonderland.universal` и `looking_glass.universal` — это разные литералы доменов.
 
 :::
 
 ## Базовая аутентификация {#basic-authentication}
 
-Необязательный раздел `[basic_auth]` добавляет заголовок HTTP `Authorization` к запросам клиента. Сетевые узлы Iroha напрямую не интерпретируют эти учетные данные; используйте их, когда Torii находится за обратным прокси, таким как Nginx.
+Необязательный раздел `[basic_auth]` добавляет к запросам клиента HTTP-заголовок `Authorization`. Сами узлы Iroha не обрабатывают эти учётные данные; используйте их, когда Torii находится за обратным прокси, например Nginx.
 
 ```toml
 [basic_auth]
@@ -53,9 +57,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## Настройки транзакции {#transaction-settings}
+## Настройки транзакций {#transaction-settings}
 
-Поведение транзакции настраивается с помощью раздела `[transaction]`:
+Поведение транзакций настраивается в разделе `[transaction]`:
 
 ```toml
 [transaction]
@@ -64,31 +68,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` — это время жизни транзакции в миллисекундах.
-- `status_timeout_ms` контролирует, как долго клиент ожидает состояния транзакции.
-- `nonce = true` просит клиента включить криптографическое значение случайного числа, чтобы повторяющиеся транзакции создавали разные криптографические хэши.
+- `time_to_live_ms` — срок жизни транзакции в миллисекундах.
+- `status_timeout_ms` определяет, как долго клиент ждёт статуса транзакции.
+- `nonce = true` указывает клиенту добавлять nonce, чтобы у повторяющихся транзакций были разные хеши.
 
-## Настройки очереди подключения {#connect-queue-settings}
+Показаны значения по умолчанию. `time_to_live_ms` должно быть не меньше 1000, а `status_timeout_ms` не может быть больше `time_to_live_ms`.
 
-Текущие клиенты Iroha также могут использовать дополнительный раздел `[connect]` для состояния локальной очереди:
+Конфигурация не указывает, кто платит комиссии за транзакции. В CLI выбирайте плательщика в каждой команде, которая отправляет транзакцию, например с помощью `--fee-payer authority`.
+
+## Переопределение через переменные окружения {#environment-overrides}
+
+SDK и CLI читают следующие переменные. Если переменная задана, она имеет приоритет над файлом:
+
+| Переменная | Поле |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Настройки очереди Connect {#connect-queue-settings}
+
+CLI `iroha` также читает необязательный раздел `[connect]` с настройками локального состояния очереди:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Используйте это, когда рабочему процессу необходимо надежное клиентское хранилище очереди.
+CLI использует этот каталог для просмотра и экспорта диагностики очереди [Iroha Connect](/ru/cookbook/wallet-connect.md). Значение по умолчанию — `~/.iroha/connect`. Этот раздел относится только к CLI: программа, которая загружает тот же файл через SDK для Rust, должна сначала удалить его.
 
 ## Генерация конфигураций {#generating-configurations}
 
-Для одноразовых локальных сетей предпочтительнее использовать Kagami, потому что он записывает соответствующие конфигурации Iroha 3, генезис блокчейна, скрипты и README:
+Для одноразовых локальных сетей лучше использовать Kagami: он записывает согласованные конфигурации Iroha 3, генезис, скрипты и README:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Используйте сгенерированный `./localnet/client.toml` с CLI:
+Запустите узлы командой `bash ./localnet/start.sh`, а затем используйте в CLI сгенерированный `./localnet/client.toml`:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
+
+Для сети на отдельных машинах `kagami network create` записывает `client.toml` для аккаунта оператора. См. [Ключи для развёртывания сети](/ru/guide/configure/keys-for-network-deployment.md).

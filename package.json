@@ -25,6 +25,7 @@
     "cli": "tsx etc/cli"
   },
   "devDependencies": {
+    "@fontsource-variable/sora": "^5.3.1",
     "@mdit-vue/shared": "^0.12.1",
     "@mdit/plugin-katex": "^0.4.8",
     "@scale-codec/definition-compiler": "^4.0.1",

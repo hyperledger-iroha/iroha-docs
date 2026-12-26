@@ -1,75 +1,77 @@
 ---
 translation_locale: am
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# Iroha የመመሪያ ክዋኔዎች {#iroha-special-instructions}
+# የIroha ልዩ ትእዛዞች {#iroha-special-instructions}
 
-ስለ [Iroha እንዴት እንደሚሰራ](/am/blockchain/iroha-explained) ስናወራ Iroha የዓለም መንግስትን ለመለወጥ ብቸኛው መንገድ የማስተማሪያ ስራዎች ናቸው ብለናል። ስለዚህ ምን ዓይነት ትምህርት ነው ክዋኔዎች አሉን? በዚህ አጋዥ ስልጠና ውስጥ ቋንቋ-ተኮር መመሪያዎችን ካነበቡ፣ ሁለት መመሪያዎችን አስቀድመው አይተዋል `Register<Account>` እና `Mint<Numeric>`።
+ስለ [Iroha አሠራር](/am/blockchain/iroha-explained) ስንነጋገር የIroha ልዩ ትእዛዞች (ISI) የመዝገቡን ወቅታዊ ሁኔታ እንደሚቀይሩ ጠቅሰናል። ስማርት ውሎችም ሁኔታውን የሚቀይሩት በእነዚሁ ትእዛዞች ነው። በዚህ ደረጃ በደረጃ በሚሰጥ ትምህርት ውስጥ ለየፕሮግራም ቋንቋው የተዘጋጁትን መመሪያዎች ካነበቡ `Register<Account>` እና `Mint<Quantity, Asset>` የተባሉትን ሁለት ትእዛዞች አስቀድመው አይተዋል።
 
-የ Iroha የማስተማሪያ ስራዎች ሙሉ ዝርዝር ይኸውና -
+ይህ ገጽ አብዛኞቹ መተግበሪያዎች የሚጠቀሙባቸውን ትእዛዞች ያብራራል። [የትእዛዞች ማጣቀሻው](/am/reference/instructions.md) ሁሉንም ትእዛዞች ይዘረዝራል፣ አውታረ መረብ በነባሪ የሚቀበላቸውንም ይጠቁማል።
 
-|መመሪያ|መግለጫዎች|
+| ትእዛዝ | መግለጫዎች |
 | --------------------------------------------------------- | ------------------------------------------------ |
-|[ይመዝገቡ/ይመዝገቡ](#un-register)|በብሎክቼይን ላይ ለአዲስ አካል መታወቂያ ይስጡ።|
-|[Mint/Burn](#mint-burn)|ሚንት/አቃጥል የቁጥር ንብረቶች ወይም ድግግሞሾችን ቀስቅሰዋል።|
-|[SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue)|የብሎክቼይን ነገር ሜታዳታ ያዘምኑ።|
-|[SetParameter](#setparameter)|ሰንሰለት-ሰፊ መለኪያ ያዘጋጁ.|
-|[Grant/Revoke](#grant-revoke)|ፈቃዶችን እና ሚናዎችን ይስጡ ወይም ያስወግዱ።|
-|[ማስተላለፍ](#transfer)|የባለቤትነት ወይም የንብረት ዋጋን ያስተላልፉ።|
-|[ቤተኛ escrow እና የንብረት መቆለፊያዎች](#native-escrow-and-asset-locks)|በፕሮቶኮል ጥበቃ ውስጥ የቁጥር ንብረቶችን ይቆልፉ።|
-|[የአቶሚክ የግል የፋይናንስ ግብይት ስምምነት](#atomic-private-settlement)|ሚስጥራዊ የፕሮቶኮል ውሂብ ቡድኖችን እና የአቶሚክ ቅርቅቦችን ያስተዳድሩ።|
-|[ExecuteTrigger](#executetrigger)|ቀስቅሴዎችን ያስፈጽሙ።|
-|[Log/Custom/Upgrade](#other-instructions)|የሶፍትዌር ማስፈጸሚያ አካባቢ ባህሪን ይግቡ፣ ያራዝሙ ወይም ያሻሽሉ።|
+| [መመዝገብና ምዝገባን መሰረዝ](#un-register) | በብሎክ ሰንሰለቱ ላይ ለአዲስ አካል ID መስጠት። |
+| [Mint/Burn](#mint-burn) | በቁጥር ለሚለኩ ንብረቶች አዲስ ዩኒቶችን መፍጠር ወይም ከስርጭት ማስወጣት፣ የቀስቅሴ ድግግሞሽን መጨመር ወይም መቀነስ። |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | የመዝገብ አካላትን ሜታዳታ ማዘመን። |
+| [SetParameter](#setparameter) | በመላው ሰንሰለት ላይ የሚሠራ ግቤት ማቀናበር። |
+| [Grant/Revoke](#grant-revoke) | ፈቃዶችንና ሚናዎችን መስጠት ወይም መሻር። |
+| [Transfer](#transfer) | ባለቤትነትን ወይም የንብረት መጠንን ማስተላለፍ። |
+| [አብሮገነብ ኤስክሮና የንብረት መቆለፊያዎች](#native-escrow-and-asset-locks) | በቁጥር የሚለኩ ንብረቶችን በፕሮቶኮሉ አደራ ሥር መቆለፍ። |
+| [የፋይናንስ ትእዛዞች](#financial-instructions) | የግብይት ሒሳብ ማወራረድ፣ ቦንዶችንና የመልሶ ግዥ ስምምነቶችን ማስኬድ፣ ገደቦችን መወሰን። |
+| [የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ](#atomic-private-settlement) | ሚስጥራዊ ስብስቦችንና በአንድ የማይከፋፈል ክዋኔ የሚፈጸሙ ጥቅሎችን ማስተዳደር። |
+| [ExecuteTrigger](#executetrigger) | ቀስቅሴዎችን ማስፈጸም። |
+| [Log/Custom/Upgrade](#other-instructions) | የራንታይሙን አሠራር በክንውን መዝገብ መያዝ፣ ማስፋት ወይም ማሻሻል። |
 
-በ Iroha የማስተማሪያ ስራዎች ማጠቃለያ እንጀምር; እያንዳንዱ መመሪያ ምን ዓይነት ዕቃዎች ሊጠራ ይችላል እና ለእያንዳንዱ ነገር ምን አይነት መመሪያዎች ይገኛሉ.
+መጀመሪያ የIroha ልዩ ትእዛዞችን ባጭሩ እንመልከት። እያንዳንዱ ትእዛዝ ለየትኞቹ ነገሮች እንደሚጠራና ለእያንዳንዱ ነገር የትኞቹ ትእዛዞች እንዳሉ እናያለን።
 
 ## ማጠቃለያ {#summary}
 
-ለእያንዳንዱ መመሪያ, ይህ መመሪያ ሊሠራ የሚችልባቸው የነገሮች ዝርዝር አለ. ለምሳሌ፣ የዝውውር ልዩነቶች በባለቤትነት ሊኖሩ የሚችሉ የብሎክቼይን መዝገብ ዕቃዎችን እና የቁጥር ንብረቶችን ይሸፍናሉ፣ ማውጣት ደግሞ የቁጥር ንብረቶችን ይሸፍናል እና ድግግሞሾችን ያስነሳል።
+እያንዳንዱ ትእዛዝ ሊፈጸምባቸው የሚችሉ ነገሮች ዝርዝር አለው። ለምሳሌ የማስተላለፍ ትእዛዝ ዓይነቶች ባለቤት ሊኖራቸው ለሚችሉ የመዝገብ ነገሮችና በቁጥር ለሚለኩ ንብረቶች ያገለግላሉ። አዲስ ዩኒቶችን የመፍጠር ትእዛዝ ደግሞ በቁጥር ለሚለኩ ንብረቶችና ለቀስቅሴ ድግግሞሾች ይሠራል።
 
-አንዳንድ መመሪያዎች መድረሻ እንዲገለጽ ይጠይቃሉ። ለምሳሌ, ንብረቶችን ካስተላለፉ, ሁልጊዜ ወደ የትኛው መለያ እንደሚያስተላልፉ መግለጽ ያስፈልግዎታል. በሌላ በኩል, የሆነ ነገር ሲመዘገቡ, የሚያስፈልግዎ ነገር መመዝገብ የሚፈልጉት ነገር ብቻ ነው.
+ለአንዳንድ ትእዛዞች መድረሻውን መግለጽ ያስፈልጋል። ለምሳሌ ንብረት ሲያስተላልፉ ወደ የትኛው መለያ እንደሚያስተላልፉ ሁልጊዜ መግለጽ አለብዎት። ለምዝገባ ግን የሚያስፈልግዎት መመዝገብ የሚፈልጉት ነገር ብቻ ነው።
 
-|መመሪያ|ነገሮች|መዳረሻ|
+| ትእዛዝ | ነገሮች | መድረሻ |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-|[EnsureAlias](#ensurealias)|ተራ ጎራ፣ ዳታ ስፔስ-ተለዋጭ ስም እና የመለያ-ተለዋጭ ስም ማዋቀር|                      |
-|[ይመዝገቡ/ይመዝገቡ](#un-register)|መለያዎች፣ የንብረት ፍቺዎች፣ NFTs፣ ሚናዎች፣ ቀስቅሴዎች፣ የአውታረ መረብ እኩዮች; የጎራ ማስወገድ|                      |
-|[Mint/Burn](#mint-burn)|የቁጥር ንብረቶች፣ ድግግሞሾችን ቀስቅሴ|መለያዎች ወይም ቀስቅሴዎች|
-|[SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue)|[ሜታዳታ](./metadata.md) ያላቸው ነገሮች ጎራዎች፣ መለያዎች፣ የንብረት ፍቺዎች፣ NFTs፣ RWAs፣ ቀስቅሴዎች|                      |
-|[SetParameter](#setparameter)|ሰንሰለት መለኪያዎች|                      |
-|[Grant/Revoke](#grant-revoke)|[ሚናዎች፣ የፍቃድ ምልክቶች](/am/blockchain/permissions.md)|መለያዎች ወይም ሚናዎች|
-|[ማስተላለፍ](#transfer)|ጎራዎች፣ የንብረት ፍቺዎች፣ የቁጥር ንብረቶች፣ NFTs|መለያዎች|
-|[ቤተኛ escrow እና የንብረት መቆለፊያዎች](#native-escrow-and-asset-locks)|የቁጥር ንብረት escrows፣ የንብረት መቆለፊያዎች፣ ስም-አልባ escrow ክሪፕቶግራፊያዊ ኮሚትመንቶች|ገዢዎች፣ መድረሻዎች ወይም የክርክር ክፍፍል|
-|[የአቶሚክ የግል የፋይናንስ ግብይት ስምምነት](#atomic-private-settlement)|በመንገድ ወሰን ያላቸው ሚስጥራዊ የፕሮቶኮል ውሂብ ቡድኖች፣ የፖሊሲ ሽክርክሪቶች፣ የተጠናቀቁ ጥቅሎች እና የማቋረጥ ጠቋሚዎች|                      |
-|[ExecuteTrigger](#executetrigger)|ቀስቅሴዎች|                      |
-|[Log/Custom/Upgrade](#other-instructions)|ምዝግብ ማስታወሻዎች፣ አስፈፃሚ-ተኮር ጭነቶች፣ አስፈፃሚ ማሻሻያዎች|                      |
+| [EnsureAlias](#ensurealias) | መደበኛ የጎራ፣ የውሂብ ቦታ ተለዋጭ ስምና የመለያ ተለዋጭ ስም ዝግጅት | |
+| [መመዝገብና ምዝገባን መሰረዝ](#un-register) | መለያዎች፣ የንብረት ዓይነት መግለጫዎች፣ NFT፣ ሚናዎች፣ ቀስቅሴዎች፣ አቻዎች፣ ጎራን ከምዝገባ መሰረዝ | |
+| [Mint/Burn](#mint-burn) | በቁጥር የሚለኩ ንብረቶች፣ የቀስቅሴ ድግግሞሾች | መለያዎች ወይም ቀስቅሴዎች |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [ሜታዳታ](./metadata.md) ያላቸው ነገሮች፦ ጎራዎች፣ መለያዎች፣ የንብረት ዓይነት መግለጫዎች፣ NFT፣ RWA፣ ቀስቅሴዎች | |
+| [SetParameter](#setparameter) | የሰንሰለቱ ግቤቶች | |
+| [Grant/Revoke](#grant-revoke) | [ሚናዎች፣ የፈቃድ ቶከኖች](/am/blockchain/permissions.md) | መለያዎች ወይም ሚናዎች |
+| [Transfer](#transfer) | ጎራዎች፣ የንብረት ዓይነት መግለጫዎች፣ በቁጥር የሚለኩ ንብረቶች፣ NFT | መለያዎች |
+| [አብሮገነብ ኤስክሮና የንብረት መቆለፊያዎች](#native-escrow-and-asset-locks) | በቁጥር የሚለኩ ንብረቶች ኤስክሮ፣ የንብረት መቆለፊያዎች፣ ቅድመ ሁኔታ ያላቸው ኤስክሮዎች | ገዢዎች፣ መዳረሻዎች ወይም በክርክር ውሳኔ መሠረት የሚደረግ ክፍፍል |
+| [የፋይናንስ ትእዛዞች](#financial-instructions) | የሒሳብ ማወራረጃ ሂደቱ ክፍሎች፣ ቦንዶች፣ የመልሶ ግዥ ስምምነቶች፣ የንብረት ማስተላለፍ ቁጥጥሮች | መለያዎች |
+| [የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ](#atomic-private-settlement) | ለአንድ መስመረ ዝውውር የተወሰኑ ሚስጥራዊ ስብስቦች፣ ፖሊሲዎችን በአዲስ መተካት፣ የተጠናቀቁ ጥቅሎችና የማቋረጫ ምልክቶች | |
+| [ExecuteTrigger](#executetrigger) | ቀስቅሴዎች | |
+| [Log/Custom/Upgrade](#other-instructions) | የክንውን መዛግብት፣ ለየአስፈጻሚው የተዘጋጁ ይዘቶች፣ የአስፈጻሚ ማሻሻያዎች | |
 
-ከሚነኩት የብሎክቼይን መዝገብ ነገር አንፃር ISI ን የሚመለከትበት ሌላ መንገድም አለ -
+ISI የሚሠሩባቸውን የመዝገብ ነገሮች መሠረት በማድረግም ትእዛዞቹን መመልከት ይቻላል፦
 
-|ዒላማ|መመሪያዎች|
+| ዒላማ | ትእዛዞች |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|መለያ|መለያዎችን ይመዝገቡ/ይመዝገቡ፣ ንብረቶችን ይቀበሉ፣ የመለያ ሜታዳታን ያዘምኑ፣ ፈቃዶችን እና ሚናዎችን ይስጡ/ይሰርዙ|
-|ጎራ|የጎራ ማዋቀርን ያረጋግጡ፣ ጎራዎችን ይመዝገቡ፣ የጎራ ባለቤትነትን ያስተላልፉ፣ የጎራ ሜታዳታን ያዘምኑ|
-|የንብረት ፍቺ|ፍቺዎችን ይመዝገቡ/ይመዝገቡ፣ ባለቤትነትን ያስተላልፉ፣ ሜታዳታን ያዘምኑ|
-|ንብረት|ሚንት / ማቃጠል የቁጥር ብዛት ፣ የቁጥር ብዛት ያስተላልፉ|
-|Escrow|ክፍያ የተላከውን ክፍያ ይክፈቱ፣ ይቀቀቃሉ፣ ይሰርዙ፣ መጨቃጨቅ፣ መፍታት፣ ያውርዱ ወይም ጊዜው ያለፈባቸው ቤተኛ የጥበቃ መዝገቦችን ያበቃል|
-|NFT|ይመዝገቡ/ይመዝገቡ NFTs፣ ባለቤትነትን ያስተላልፉ፣ ሜታዳታን ያዘምኑ|
-|RWA|ዕጣዎችን ይመዝገቡ ፣ ብዛት ያስተላልፉ ፣ ይያዙ / ይልቀቁ ፣ ያቀዘቅዙ / ያላቅቁ ፣ ማስመለስ ፣ ማዋሃድ ፣ ሜታዳታ እና መቆጣጠሪያዎችን ያዘምኑ|
-|ቀስቅሴ|ይመዝገቡ/ይመዝገቡ፣ ሚንት/ማቃጠል ቀስቅሴ ድግግሞሽ፣ ቀስቅሴ ያስፈጽሙ፣ ቀስቅሴ ሜታዳታን ያዘምኑ|
-|ዓለም|የአውታረ መረብ እኩዮችን እና ሚናዎችን ይመዝገቡ / ይመዝገቡ ፣ መለኪያዎችን ያዘጋጁ ፣ አስፈፃሚውን ያሻሽሉ|
+| መለያ | መለያዎችን መመዝገብ/ምዝገባ መሰረዝ፣ ንብረቶችን መቀበል፣ የመለያ ሜታዳታን ማዘመን፣ ፈቃዶችንና ሚናዎችን መስጠት/መሻር |
+| ጎራ | ጎራው መዘጋጀቱን ማረጋገጥ፣ ጎራዎችን ከምዝገባ መሰረዝ፣ የጎራ ባለቤትነትን ማስተላለፍ፣ የጎራ ሜታዳታን ማዘመን |
+| የንብረት ዓይነት መግለጫ | መግለጫዎችን መመዝገብ/ምዝገባ መሰረዝ፣ ባለቤትነትን ማስተላለፍ፣ ሜታዳታን ማዘመን |
+| ንብረት | በቁጥር የተወሰኑ አዲስ ዩኒቶችን መፍጠር/ከስርጭት ማስወጣት፣ የተወሰነ መጠን ማስተላለፍ |
+| ኤስክሮ | አብሮ በተገነባው የአደራ ጥበቃ ሥርዓት ውስጥ መዝገቦችን መክፈት፣ መቀበል፣ ክፍያ መላኩን ምልክት ማድረግ፣ መልቀቅ፣ መሰረዝ፣ ክርክር ማንሳት፣ መፍታት፣ ምስክርነት መስጠት፣ ከተያዘው መውሰድ ወይም ጊዜውን ማብቃት |
+| NFT | NFT መመዝገብ/ምዝገባ መሰረዝ፣ ባለቤትነትን ማስተላለፍ፣ ሜታዳታን ማዘመን |
+| RWA | ጥቅሎችን መመዝገብ፣ የተወሰነ መጠን ማስተላለፍ፣ ይዞ ማቆየት/መልቀቅ፣ ማገድ/እገዳ ማንሳት፣ መዋጀት፣ ማዋሃድ፣ ሜታዳታንና መቆጣጠሪያዎችን ማዘመን |
+| ቀስቅሴ | መመዝገብ/ምዝገባ መሰረዝ፣ የቀስቅሴ ድግግሞሽን መጨመር/መቀነስ፣ ቀስቅሴውን ማስፈጸም፣ የቀስቅሴ ሜታዳታን ማዘመን |
+| የመዝገቡ ወቅታዊ ሁኔታ | አቻዎችንና ሚናዎችን መመዝገብ/ምዝገባ መሰረዝ፣ ግቤቶችን ማቀናበር፣ አስፈጻሚውን ማሻሻል |
 
-## CLI ምሳሌዎች {#cli-examples}
+## የCLI ምሳሌዎች {#cli-examples}
 
-በዚህ ገጽ ላይ ያሉት ምሳሌዎች ከነባሪው የአካባቢ ደንበኛ ውቅር አንጻር ከላይኛው ተፋሰስ Iroha የስራ ቦታ ትዕዛዞችን እያሄዱ ነው ብለው ያስባሉ።
+በዚህ ገጽ ያሉት ምሳሌዎች የ`iroha` ሁለትዮሽ ፋይልንና የ[አካባቢ አውታረ መረብ](/am/get-started/launch-iroha.md) የደንበኛ ውቅርን ይጠቀማሉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-`iroha` ሁለትዮሽ ከጫኑ በምትኩ `iroha --config ./defaults/client.toml` ይጠቀሙ። ከታች ያሉትን ቦታ ያዢዎች ከአውታረ መረብዎ እሴቶች ጋር ይተኩ -
+ግብይት የሚያስገባ እያንዳንዱ ትእዛዝ `--fee-payer` ያስፈልገዋል። `authority` የሚለው እሴት የአገልግሎት ክፍያውን የሚከፍለው የሚፈርመው መለያ መሆኑን ያመለክታል። ከታች ያሉትን ቦታ ያዥዎች በአውታረ መረብዎ እሴቶች ይተኩ፦
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-የህዝብ Taira የሙከራ መረብን ሲያነጣጥሩ የ Taira የደንበኛ ውቅር ይጠቀሙ። ክፍያ የሚከፍሉ ምሳሌዎችን ከማስኬድዎ በፊት፣ የቴስትኔት የገንዘብ ድጋፍ አገልግሎት አጋዥን ከ[Testnet XOR ን በ Taira ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) እንደ `taira_faucet_claim.py` ያስቀምጡ፣ ከዚያ ቴስትኔት XOR ከቴስትኔት የገንዘብ ድጋፍ አገልግሎት ይጠይቁ -
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-በቴስትኔት የተደገፈው ንብረት ከታየ በኋላ፣ ግብይቶችን ለመፃፍ አስፈላጊውን የግብይት ማስፈጸሚያ ወጪ የንብረት ሜታዳታ ያያይዙ -
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+ምሳሌዎቹን ለሕዝብ ክፍት በሆነው የTaira የሙከራ መረብ ላይ ለማስኬድ የTaira ደንበኛ ውቅር ይጠቀሙና በቅድሚያ የሙከራ መረብ XOR ይጠይቁ። [በTaira ላይ የሙከራ መረብ XOR ማግኘት](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) የሚለውን ይመልከቱ።
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` ጎራዎችን እና SNS የኪራይ ውሉን ለመፍጠር ተራው የመጀመሪያ ልቀት መንገድ ነው።. ትክክለኛውን የውሂብ ቦታ፣ ባለቤት፣ የሊዝ ውል ውል በመግለፅ ያስራል፣ እና የክፍያ-ዋጋ ማረጋገጫ ጠባቂ፣ ከዚያ ሁሉንም አስፈላጊ ሁኔታዎችን በአቶሚክ ይፈጥራል ወይም ይጠግናል። የተረጋገጠውን `POST /v1/aliases/setup/plan` API የመጨረሻ ነጥብ ወይም ተዛማጅ CLI የስራ ፍሰት ይጠቀሙ -
+`EnsureAlias` ጎራዎችንና በSora Name Service (SNS) የሚያገኟቸውን የሊዝ ውሎች ይፈጥራል። ትክክለኛውን የውሂብ ቦታ፣ ባለቤቱን፣ የሊዝ ጊዜውንና የዋጋ ግምት መጠበቂያውን በግልጽ ገልጾ ያስተሳስራል። ከዚያ የሚያስፈልገውን ሁኔታ በሙሉ በአንድ የማይከፋፈል ክዋኔ ይፈጥራል ወይም ይጠግናል። ማንነት የሚረጋገጥበትን `POST /v1/aliases/setup/plan` የግንኙነት ነጥብ ወይም ተጓዳኙን የCLI የሥራ ሂደት ይጠቀሙ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-ዓላማው እና እቅዱ ከሚስጥር የፀዱ ናቸው፣ ነገር ግን የተግባር እርምጃው ከተዋቀረው መለያ ጋር መደበኛ ግብይት ያቀርባል። እቅድ ከሰንሰለቱ ጋር የተሳሰረ ነው, ፈቃድ ባለቤት, የቀጥታ-ሁኔታ መልህቅ እና የጊዜ ገደብ; በተለየ አውታረ መረብ ላይ አንዱን በጭራሽ አይጠቀሙ።
+የፍላጎት መግለጫውም ሆነ ዕቅዱ ሚስጥራዊ መረጃ አይዙም። የመተግበሪያው ደረጃ ግን በውቅሩ በተመረጠው መለያ መደበኛ ግብይት ፈርሞ ያስገባል። ዕቅዱ ከአውታረ መረቡ፣ ኃላፊነት ካለበት መለያ፣ ከወቅታዊው ሁኔታ መነሻ ነጥብና ከጊዜ ገደቡ ጋር የተሳሰረ ነው። በሌላ አውታረ መረብ ላይ ፈጽሞ እንደገና አይጠቀሙበት።
 
-## (የተለመደ) ይመዝገቡ {#un-register}
+## መመዝገብና ምዝገባን መሰረዝ {#un-register}
 
-መመዝገብ እና መመዝገብ በብሎክቼይን ላይ ላለው አዲስ አካል መታወቂያ ለመስጠት የሚያገለግሉ መመሪያዎች ናቸው።
+በብሎክ ሰንሰለቱ ላይ ለአዲስ አካል ID ለመስጠት የሚያገለግሉት የመመዝገብና ምዝገባ የመሰረዝ ትእዛዞች ናቸው።
 
-ሊመዘገብ የሚችለው ነገር ሁሉ ሁለቱም `Registrable` እና `Identifiable` ናቸው፣ ነገር ግን `Identifiable` የሆነው ነገር ሁሉ `Registrable` አይደለም። አብዛኛዎቹ ነገሮች በቀጥታ የተመዘገቡ ናቸው፣ ነገር ግን በአንዳንድ ሁኔታዎች በብሎክቼይን ውስጥ ያለው ውክልና በጣም ብዙ ውሂብ አለው። ለደህንነት እና ለአፈጻጸም ምክንያቶች፣ ለእንደዚህ አይነት የውሂብ አወቃቀሮች ግንበኞች እንጠቀማለን (ለምሳሌ፣ `NewAccount`)፣ እና የአውታረ መረብ አቻ ምዝገባ የተለየ የይዞታ ማረጋገጫ መመሪያ አለው። እንደ አንድ ደንብ, ሊመዘገቡ የሚችሉ ነገሮች ሁሉ ያልተመዘገቡ ሊሆኑ ይችላሉ, ነገር ግን ይህ ከባድ እና ፈጣን ህግ አይደለም.
+ሊመዘገብ የሚችል ነገር ሁሉ `Registrable` እና `Identifiable` ነው። `Identifiable` የሆነ ሁሉ ግን `Registrable` አይደለም። አብዛኞቹ ነገሮች በቀጥታ ይመዘገባሉ፣ በአንዳንድ ጊዜ ግን በብሎክ ሰንሰለቱ ላይ የሚቀመጠው ቅርጻቸው እጅግ የበዛ ተጨማሪ ውሂብ ይይዛል። ለደህንነትና ለአፈጻጸም ሲባል እንደ `NewAccount` ላሉ የውሂብ መዋቅሮች ገንቢዎችን እንጠቀማለን። አቻ ለመመዝገብም የቁልፍ ባለቤትነት ማስረጃ የሚቀበል የተለየ ትእዛዝ አለ። በአጠቃላይ ሊመዘገብ የሚችል ነገር ሁሉ ከምዝገባም ሊሰረዝ ይችላል፣ ሆኖም ከዚህ ደንብ የሚለዩ ሁኔታዎች አሉ።
 
-መለያዎችን፣ የንብረት ፍቺዎችን፣ NFTs ን፣ የአውታረ መረብ እኩዮችን፣ ሚናዎችን እና ቀስቅሴዎችን መመዝገብ ይችላሉ። የጎራ ማዋቀር `EnsureAlias` ይጠቀማል; ጥሬው `Register::Domain` ክፍያ ለ ተይዟል ጀነሲስ / ቡት ማሰሪያ። የአውታረ መረብ አቻ ምዝገባ `RegisterPeerWithPop`ን ይጠቀማል፣ ይህም ለአውታረ መረብ አቻ ቁልፍ የይዞታ ማረጋገጫ ይይዛል። በአካል ስሞች ላይ ስለተጣሉት ገደቦች ለማወቅ የእኛን [ስምምነቶችን መሰየም](/am/reference/naming.md) ይመልከቱ።
+መለያዎችን፣ የንብረት ዓይነት መግለጫዎችን፣ NFT፣ አቻዎችን፣ ሚናዎችንና ቀስቅሴዎችን መመዝገብ ይችላሉ። ጎራ ለማዘጋጀት `EnsureAlias` ያገለግላል። ጥሬው የ`Register::Domain` ይዘት ለጀነሲስ ብሎክና ለመነሻ ዝግጅት ብቻ የተያዘ ነው። አቻ ለመመዝገብ የአቻውን ቁልፍ የባለቤትነት ማስረጃ የያዘው `RegisterPeerWithPop` ያገለግላል። በአካላት ስሞች ላይ የተጣሉትን ገደቦች ለማወቅ [የስያሜ ደንቦች](/am/reference/naming.md) ይመልከቱ።
 
-የ RWA ሎቶች በተለየው `RegisterRwa` መመሪያ ይፈጠራሉ። የአሁኑ ኮድ የ `UnregisterRwa` መመሪያ አያቀርብም፤ የተወከለውን መጠን ከዝውውር ለማስወገድ `RedeemRwa`ን ይጠቀሙ።
+የRWA ጥቅሎች ለዚሁ በተዘጋጀው `RegisterRwa` ትእዛዝ ይፈጠራሉ። `UnregisterRwa` የሚባል ትእዛዝ የለም። የተወከለውን መጠን ከስርጭት ለማስወጣት `RedeemRwa`ን ይጠቀሙ። ነባሪው አስፈጻሚ የRWA ትእዛዞችን ውድቅ ስለሚያደርግ አውታረ መረቡ የሚቀበላቸውን አስፈጻሚ መጫን አለበት። [የገሃዱ ዓለም ንብረቶችን](/am/blockchain/rwas.md) ይመልከቱ።
 
 ::: info
 
-የእርስዎን [blockchain ጀነሲስ ብሎክ](/am/guide/configure/genesis.md) በ `genesis.json` ውስጥ ለማዋቀር በወሰኑት ላይ በመመስረት (በተለይ የፍቃድ ቶከኖች ምዝገባን ያካተቱ ወይም ያላካተቱ) መለያ የመመዝገብ ሂደት በጣም የተለየ ሊሆን እንደሚችል ልብ ይበሉ። በአጠቃላይ, እንደሚከተለው ማጠቃለል እንችላለን.
-
-- በሕዝብ blockchain ውስጥ ማንኛውም ሰው መለያ መመዝገብ መቻል አለበት።
-- በግል blockchain ውስጥ፣ መለያዎችን ለመመዝገብ ልዩ ሂደት ሊኖር ይችላል። በተለመደው የግል blockchain ውስጥ፣ ማለትም፣ መለያዎችን ለመመዝገብ ምንም ልዩ ሂደቶች የሌሉበት blockchain፣ ሌላ መለያ ለመመዝገብ መለያ ያስፈልግዎታል።
-
-እነዚህን ልዩነቶች በዝርዝር እንነጋገራለን [የግል እና ይፋዊ blockchains ያወዳድሩ](/am/guide/configure/modes.md)።
+ማንኛውም የተመዘገበ መለያ ሌላ መለያ መመዝገብ ይችላል። Iroha መለያው ለመጀመሪያ ጊዜ ንብረት ሲቀበልም ሊፈጥረው ይችላል። ይህ ይደረግ እንደሆነ፣ አንድ ግብይት ስንት መለያዎችን ሊፈጥር እንደሚችልና ምን የአገልግሎት ክፍያ እንደሚጠየቅ የሚወስነው የመረቡ የመለያ አቀባበል ፖሊሲ ነው። [መለያዎችን](/am/blockchain/accounts.md) ይመልከቱ።
 
 :::
 
 ::: info
 
-የአውታረ መረብ አቻ መመዝገብ በአሁኑ ጊዜ ወደ አውታረ መረቡ የተቀናበረው የመጀመሪያ የታመነ የአውታረ መረብ አቻ አካል ያልሆኑ የአውታረ መረብ እኩዮችን ለመጨመር ብቸኛው መንገድ ነው።
+በመጀመሪያው የታመኑ አቻዎች ስብስብ ውስጥ ያልነበረን አቻ ለማከል ይመዝግቡት።
 
 :::
 
-የብሎክቼይን ነገሮችን ለመመዝገብ ቋንቋ-ተኮር መመሪያን ይጠቀሙ -
+የብሎክ ሰንሰለቱን ነገሮች ለመመዝገብ ለሚጠቀሙበት የፕሮግራም ቋንቋ የተዘጋጀውን መመሪያ ይከተሉ፦
 
-|የጣቢያ ካርታ|መመሪያ|
+| ቋንቋ | መመሪያ |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-|CLI|ጎራዎችን ለማዘጋጀት እና መለያዎችን እና ንብረቶችን ለመመዝገብ [Iroha CLI](/am/get-started/operate-iroha-via-cli.md) ን ይጠቀሙ።|
-|Rust|[Rust አጋዥ ስልጠና](/am/guide/tutorials/rust.md) ን ይጠቀሙ።|
-|Kotlin/ጃቫ|[Kotlin/Java](/am/guide/tutorials/kotlin-java.md) ን ይጠቀሙ።|
-|Python|[Python አጋዥ ስልጠና](/am/guide/tutorials/python.md) ን ይጠቀሙ።|
-|JavaScript/TypeScript|[JavaScript/TypeScript](/am/guide/tutorials/javascript.md) ን ይጠቀሙ።|
+| CLI | ጎራዎችን ለማዘጋጀትና መለያዎችንና ንብረቶችን ለመመዝገብ [Iroha CLI](/am/get-started/operate-iroha-via-cli.md) ይጠቀሙ። |
+| Rust | [Rust](/am/guide/tutorials/rust.md) የሚለውን ደረጃ በደረጃ የሚሰጥ ትምህርት ይከተሉ። |
+| Kotlin/Java | [Kotlin/Java](/am/guide/tutorials/kotlin-java.md) የሚለውን ደረጃ በደረጃ የሚሰጥ ትምህርት ይከተሉ። |
+| Python | [Python](/am/guide/tutorials/python.md) የሚለውን ደረጃ በደረጃ የሚሰጥ ትምህርት ይከተሉ። |
+| JavaScript/TypeScript | [ደረጃ በደረጃ የሚሰጠውን የJavaScript/TypeScript ትምህርት](/am/guide/tutorials/javascript.md) ይጠቀሙ። |
 
-መደበኛውን የጎራ ማዋቀርን ያቅዱ እና ይተግብሩ እና ከዚያ ጎራውን በማይፈለግበት ጊዜ ይመዝገቡ -
+የተለመደውን የጎራ ዝግጅት ያቅዱና ይተግብሩ። ጎራው ከዚያ በኋላ ሳያስፈልግዎት ሲቀር ከምዝገባ ይሰርዙት፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-መለያዎችን ይመዝገቡ እና ይመዝገቡ -
+መለያዎችን ይመዝግቡ ወይም ምዝገባቸውን ይሰርዙ። የ`BOB`ን ምዝገባ ለመሰረዝ ፈራሚው ለዚያ መለያ `CanUnregisterAccount` ያስፈልገዋል። ፈቃዱን `BOB` ሊሰጥ ይችላል። [ምዝገባና ፈቃዶችን](/am/blockchain/accounts.md#registration-and-permissions) ይመልከቱ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-የንብረት ፍቺዎችን ይመዝገቡ እና ይመዝገቡ -
+የንብረት ዓይነት መግለጫዎችን ይመዝግቡ ወይም ምዝገባቸውን ይሰርዙ። በጎራው ውስጥ መግለጫ መመዝገብ የሚችለው የጎራው ባለቤት ብቻ ነው፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-ይመዝገቡ እና ይመዝገቡ NFTs። NFT ምዝገባ ይዘቱን JSON ከመደበኛ ግቤት ያነባል -
+NFT ይመዝግቡና ምዝገባቸውን ይሰርዙ። NFT ሲመዘገብ የይዘቱ JSON ከመደበኛው ግብዓት ይነበባል፦
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-ሚናዎችን ይመዝገቡ እና ይመዝገቡ -
+ሚናዎችን ይመዝግቡና ምዝገባቸውን ይሰርዙ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-ቀስቅሴዎችን ይመዝገቡ እና ይመዝገቡ። ቀስቅሴ ምዝገባ የተጠናቀረ IVM ባይት ኮድ ወይም ተከታታይ የመመሪያ ዝርዝር ያስፈልገዋል። ይህ የቀደመው ምሳሌ `Log` መመሪያን ከ CLI ጋር ይገነባል እና ወደ ቀስቅሴ ምዝገባ ያስገባል -
+ቀስቅሴዎችን ይመዝግቡ ወይም ምዝገባቸውን ይሰርዙ። ለቀስቅሴ ምዝገባ በኮምፓይለር የተዘጋጀ የIVM ባይትኮድ ወይም ወደ ተከታታይ ውሂብ የተቀየረ የትእዛዝ ዝርዝር ያስፈልጋል። ይህ ምሳሌ በCLI የ`Log` ትእዛዝ ገንብቶ ውጤቱን በቀጥታ ለቀስቅሴ ምዝገባ እንደ ግብዓት ያስተላልፋል። ቀስቅሴው በየሰዓቱ አንድ ጊዜ፣ በድምሩ 24 ጊዜ ይነሳል፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-የአውታረ መረብ እኩዮችን ይመዝገቡ እና ይመዝገቡ። የ BLS ቁልፍን እና PoP ከሌሉዎት በ `kagami` ይፍጠሩ -
+አቻዎችን ይመዝግቡ ወይም ምዝገባቸውን ይሰርዙ። ፈራሚው `CanManagePeers` ያስፈልገዋል። ይህን ፈቃድ ሊሰጥ የሚችለው ጀነሲስ ብቻ ነው፣ በመነጨ የአካባቢ አውታረ መረብም ውስጥ አይካተትም። የBLS ቁልፍና PoP አስቀድመው ከሌልዎት በ`kagami` ያመንጯቸው፦
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## ሚንት / ማቃጠል {#mint-burn}
+## አዲስ ዩኒቶችን መፍጠርና ከስርጭት ማስወጣት {#mint-burn}
 
-ማውጣት እና ማጥፋት የቁጥር ንብረቶችን እና ቀስቅሴዎችን ከተወሰኑ ድግግሞሾች ጋር ሊያመለክት ይችላል። አንዳንድ ንብረቶች የማይመረቱ ተብለው ሊታወቁ ይችላሉ, ይህም ማለት ከተመዘገቡ በኋላ አንድ ጊዜ ብቻ ሊሰጡ ይችላሉ.
+አዲስ ዩኒቶችን መፍጠርና ዩኒቶችን ከስርጭት ማስወጣት በቁጥር ለሚለኩ ንብረቶችና የድግግሞሽ ብዛታቸው ለተገደበ ቀስቅሴዎች ይሠራል። የንብረት ዓይነት መግለጫው ለንብረቱ አዲስ ዩኒቶችን ያለገደብ፣ አንድ ጊዜ ወይም ለተወሰነ የድግግሞሽ ብዛት ብቻ መፍጠር ይቻል እንደሆነ ወይም ጨርሶ እንደማይቻል ይወስናል።
 
-ንብረቶች ለአንድ የተወሰነ መለያ ይሰጣሉ, ብዙውን ጊዜ ንብረቱን በመጀመሪያ ያስመዘገበው. የንብረት መጠኖች አሉታዊ አይደሉም፣ ስለዚህ በፍፁም የንብረት `$-1.0` ሊኖርዎት ወይም አሉታዊ መጠን ሊያጠፉ እና ችግር ሊያጋጥሙዎት አይችሉም።
+የንብረት ዓይነት መግለጫው ባለቤትም ሆነ [አዲስ ዩኒቶችን የመፍጠር ፈቃድ](/am/reference/permissions.md) ያለው መለያ ለማንኛውም መለያ አዲስ ዩኒቶችን መፍጠር ይችላል። ቀሪ ሒሳቡን የያዘው መለያ፣ የመግለጫው ባለቤት ወይም ዩኒቶችን ከስርጭት የማስወጣት ፈቃድ ያለው መለያ ዩኒቶቹን ከስርጭት ማስወጣት ይችላል። የንብረት መጠን ከዜሮ ስለማያንስ `$-1.0` ያህል ንብረት መያዝም ሆነ አሉታዊ መጠን ከስርጭት በማስወጣት አዲስ ዩኒቶችን መፍጠር ፈጽሞ አይቻልም።
 
-የብሎክቼይን ንብረቶችን ለማውጣት ቋንቋ-ተኮር መመሪያን ይጠቀሙ -
+ለብሎክ ሰንሰለቱ ንብረቶች አዲስ ዩኒቶችን ለመፍጠር ለሚጠቀሙበት የፕሮግራም ቋንቋ የተዘጋጀውን መመሪያ ይከተሉ፦
 
 - [CLI](/am/get-started/operate-iroha-via-cli.md)
 - [Rust](/am/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 - [Python](/am/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/am/guide/tutorials/javascript.md)
 
-ንብረቶችን የማጥፋት ምሳሌዎች እነሆ -
+የንብረት ዩኒቶችን ከስርጭት የማስወጣት ምሳሌዎች እነሆ፦
 
 - [CLI](/am/get-started/operate-iroha-via-cli.md)
 - [Rust](/am/guide/tutorials/rust.md)
 
-የቁጥር ንብረቶችን ማውጣት እና ማጥፋት -
+በቁጥር ለሚለኩ ንብረቶች አዲስ ዩኒቶችን ይፍጠሩና ዩኒቶችን ከስርጭት ያስወጡ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-ቀስቅሴ ድግግሞሾችን ያውጡ እና ያጥፉ -
+ቀስቅሴው የሚደገምበትን ብዛት ይጨምሩና ይቀንሱ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## ማስተላለፍ {#transfer}
 
-ዝውውሮች ባለቤትነትን ወይም እሴትን በመለያዎች መካከል ያንቀሳቅሳሉ። አጠቃላይ የዝውውር ልዩነቶች ጎራዎችን፣ የንብረት ፍቺዎችን፣ የቁጥር ንብረቶችን እና NFTs ይሸፍናሉ። RWA የቁጥር እንቅስቃሴ በ[የገሃዱ ዓለም ንብረቶች](/am/blockchain/rwas.md) ውስጥ የተገለጹትን የወሰኑ `TransferRwa` እና `ForceTransferRwa` መመሪያዎችን ይጠቀማል።
+ዝውውሮች ባለቤትነትን ወይም እሴትን ከአንድ መለያ ወደ ሌላ ያስተላልፋሉ። አጠቃላይ የዝውውር ትእዛዝ ዓይነቶች ጎራዎችን፣ የንብረት ዓይነት መግለጫዎችን፣ በቁጥር የሚለኩ ንብረቶችንና NFT ያካትታሉ። የRWA መጠን ለማስተላለፍ በ[የገሃዱ ዓለም ንብረቶች](/am/blockchain/rwas.md) የተገለጹት `TransferRwa` እና `ForceTransferRwa` የተባሉት ልዩ ትእዛዞች ያገለግላሉ።
 
-ይህንን ለማድረግ መለያ መሰጠት አለበት [ንብረቶችን ለማስተላለፍ ፈቃድ](/am/reference/permissions.md)። ንብረቶችን በ [CLI](/am/get-started/operate-iroha-via-cli.md) ወይም [Rust](/am/guide/tutorials/rust.md) እንዴት ማስተላለፍ እንደሚቻል ምሳሌን ይመልከቱ።
+መለያ የራሱን ቀሪ ሒሳቦች ማስተላለፍ ይችላል። ሌላ መለያ የያዘውን ቀሪ ሒሳብ ለማስተላለፍ [የማስተላለፍ ፈቃድ](/am/reference/permissions.md) ያስፈልገዋል። በ[CLI](/am/get-started/operate-iroha-via-cli.md) ወይም በ[Rust](/am/guide/tutorials/rust.md) ንብረት እንዴት እንደሚያስተላልፉ የሚያሳየውን ምሳሌ ይመልከቱ።
 
-የቁጥር ንብረቶችን ያስተላልፉ;
+በቁጥር የሚለኩ ንብረቶችን ያስተላልፉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-ጎራ፣ የንብረት ፍቺ እና NFT ባለቤትነት ያስተላልፉ
+የጎራ፣ የንብረት ዓይነት መግለጫና የNFT ባለቤትነትን ያስተላልፉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
-## ቤተኛ Escrow እና የንብረት መቆለፊያዎች {#native-escrow-and-asset-locks}
+## አብሮገነብ ኤስክሮና የንብረት መቆለፊያዎች {#native-escrow-and-asset-locks}
 
-ቤተኛ የማስያዣ መመሪያዎች በብሎክቼይን መዝገብ ፕሮቶኮል የሚተዳደሩ የቁጥር ንብረቶችን ይቆልፋሉ። ለገበያ ቦታ አይነት የፋይናንሺያል ግብይት ማጠናቀቂያ፣ አጠቃላይ የንብረት መቆለፊያዎች እና ማንነታቸው ያልታወቁ የተከለለ የዋስትና ፍሰቶች ያገለግላሉ።
+አብሮገነብ የኤስክሮ ትእዛዞች በቁጥር የሚለኩ ንብረቶችን መዝገቡ በሚያስተዳድረው የፕሮቶኮሉ የአደራ ማቆያ ውስጥ ይቆልፋሉ። በገበያ ሥርዓት ሒሳብ ለማወራረድ፣ ለአጠቃላይ የንብረት መቆለፊያዎችና ቅድመ ሁኔታ ላላቸው ክፍያዎች ያገለግላሉ።
 
-የገበያ ቦታ ማስያዣ `OpenAssetEscrow`፣ `AcceptAssetEscrow`፣ `MarkEscrowPaymentSent`፣ `ReleaseAssetEscrow`፣ `CancelAssetEscrow`፣ `OpenEscrowDispute` እና `ResolveEscrowDispute` ይጠቀማል። አጠቃላይ የንብረት መቆለፊያዎች `OpenAssetLock`፣ `DrawdownAssetLock` ይጠቀማሉ፣ `CancelAssetLock`፣ እና `ExpireAssetLock`። ስም-አልባ escrow የገበያ ቦታውን የሕይወት ኡደት በ`OpenAnonymousAssetEscrow`፣ `AcceptAnonymousAssetEscrow`፣ `MarkAnonymousEscrowPaymentSent`፣ `ReleaseAnonymousAssetEscrow`፣ `CancelAnonymousAssetEscrow`፣ `OpenAnonymousEscrowDispute` እና `ResolveAnonymousEscrowDispute` ያንፀባርቃል።
+የገበያ ኤስክሮ `OpenAssetEscrow`፣ `AcceptAssetEscrow`፣ `MarkEscrowPaymentSent`፣ `ReleaseAssetEscrow`፣ `CancelAssetEscrow`፣ `OpenEscrowDispute` እና `ResolveEscrowDispute`ን ይጠቀማል። አጠቃላይ የንብረት መቆለፊያዎች `OpenAssetLock`፣ `DrawdownAssetLock`፣ `CancelAssetLock` እና `ExpireAssetLock`ን ይጠቀማሉ። ቅድመ ሁኔታ ያለው ኤስክሮ `OpenConditionalEscrow`፣ `AttestEscrowCondition` እና `ExpireConditionalEscrow`ን ይጠቀማል።
 
-እነዚህ ISIs በአሁኑ ጊዜ አንደኛ ደረጃ የለዎትም CLI ትዕዛዞች. የተተየበ ተጠቀም SDK ግንበኞች ወይም ተከታታይ የመመሪያ ጭነቶች፣ እና ይመልከቱ [ቤተኛ ንብረት Escrow](/am/blockchain/escrow.md) ለሕይወት ዑደት ዝርዝሮች፣ ፈቃዶች፣ ጥያቄዎች፣ ክስተቶች እና Rust ምሳሌዎች.
+CLI ለእነዚህ ISI የውሂብ ዓይነታቸው የተገለጸ ትእዛዞች የሉትም። ዓይነታቸው የተገለጸ የSDK መገንቢያዎችን ወይም ወደ ተከታታይ ውሂብ የተቀየሩ የትእዛዝ ይዘቶችን ይጠቀሙ። ለሕይወት ዑደቱ ዝርዝር፣ ለፈቃዶች፣ ለንባብ ጥያቄዎች፣ ለክስተቶችና ለRust ምሳሌዎች [አብሮገነቡን የንብረት ኤስክሮ](/am/blockchain/escrow.md) ይመልከቱ።
 
-## አቶሚክ የግል የፋይናንስ ግብይት ስምምነት {#atomic-private-settlement}
+## የፋይናንስ ትእዛዞች {#financial-instructions}
 
-የሚተዳደረው የአቶሚክ-የግል-ማጠናቀቂያ መመሪያ ቤተሰብ ከግልፅ ቤተኛ የተለየ ነው AMX። `ActivatePrivateSettlementPoolV1` ከተሻሻለ የአስተዳደር ትንበያ እና ከነጠላ ፕሮቶኮል-መደበኛ መነሻ ክሪፕቶግራፊያዊ ኮሚትመንቶች አንድ መንገድ ወሰን ያለው ሚስጥራዊ የፕሮቶኮል መረጃ ቡድን ያቋቁማል። `FinalizeAtomicPrivateSettlementV1` አንድ ሙሉ በኮሚቴ የተረጋገጠ ጥቅል በአቶሚክ ይተገበራል፣ `AbortAtomicPrivateSettlementV1` ደግሞ በስፖንሰር የተፈቀደውን የህዝብ ተርሚናል ምልክት ማድረጊያ ብቻ ያትማል።
+Iroha ለተለመዱ የፋይናንስ የሥራ ሂደቶች አብረውት የተገነቡ ትእዛዞች አሉት፦
 
-`RotatePrivateSettlementPoolPolicyV1` በግላዊነት አስተዳደር የተገደበ ነው። ትክክለኛውን የአሁኑን የአስተዳደር ክሪፕቶግራፊያዊ ዳይጀስትን ይጠይቃል፣ መንገዱን፣ የፕሮቶኮል መረጃ ቡድንን፣ ንብረትን አስገዳጅ ክሪፕቶግራፊያዊ ኮሚትመንትን፣ የስቴት ድንበርን፣ የድጋሚ አጫውት ስብስቦችን እና የተጠናቀቁ የደረሰኞችን ይጠብቃል፣ የህዝብ ክለሳውን በአንድ ያራምዳል፣ እና አዲስ የኦዲተር ቁልፍ ዘመን ይጠቀማል። ሽክርክሪቱ በማካተት ቁመቱ ላይ ይሠራል እና ያንን ቁመት ለተመሳሳይ መንገድ/ፑል ከደረሰኝ ጋር ማጋራት አይችልም። የህዝብ ክለሳ የተከታታይነት የደረሰኞችን ከማሽከርከር በፊት መጠናቀቁን ያቆያል፣ እንደገና መጀመር፣ ትክክለኛ እና ትክክለኛ-ድጋሚ አጫውት። በበረራ ውስጥ ያሉ የድሮ ፖሊሲ ቅርቅቦች ተዘግተዋል። ኦፕሬተሮች ለተከማቹ ካፕሱሎች የቆዩ ዲክሪፕት ቁልፎችን መያዝ አለባቸው ወይም ከማጥፋታቸው በፊት የካፕሱል መጠቅለልን ማስተዳደር እና መሞከር አለባቸው።
+- `DvpIsi`፣ `PvpIsi` እና `SettleAtomic` በርካታ ቀሪ ሒሳቦችን በአንድ እርምጃ ይለዋወጣሉ። በሁሉም የሒሳብ ማወራረጃ ሂደቱ ክፍሎች ዝውውር ይፈጸማል ወይም በአንዱም አይፈጸምም።
+- `RepoIsi` እና ተጓዳኝ ትእዛዞቹ የመልሶ ግዥ ስምምነቶችን ይከፍታሉ፣ ይፈትሻሉ፣ ይዘጋሉ።
+- `RegisterBond` እና ተጓዳኝ ትእዛዞቹ ቦንድ ያወጣሉ፣ ወቅታዊ ወለዱንና የመዋጃ ዋጋውንም ይከፍላሉ።
+- `SetAssetTransferAvailability`፣ `SetAssetTransferControl` እና `SetAssetHoldingLimit` ንብረት አውጪው የመለያን ዝውውሮች ለጊዜው እንዲያቆም፣ መለያው በቀን፣ በሳምንት ወይም በወር የሚያስተላልፈውን መጠን ወይም ቀሪ ሒሳቡን እንዲገድብ ያስችሉታል።
 
-መንገዱ በነባሪነት ተሰናክሏል እና ለምርት ብቁ አይደለም። ለማዋቀር፣ ለፍቃድ ዋና፣ ለኦዲት፣ ለማገገም እና ለመልቀቂያ መስፈርቶች [አቶሚክ የግል አቋራጭ-ዳታስፔስ የፋይናንስ ግብይት ማጠናቀቂያን ያሂዱ](/am/get-started/atomic-private-settlement)ን ይመልከቱ።
+የእያንዳንዱን የሕይወት ዑደትና የፈቃድ አሰጣጥ ለማወቅ [የፋይናንስ መሣሪያዎችን](/am/blockchain/financial-instruments.md) ይመልከቱ።
 
-## ስጦታ / መሻር {#grant-revoke}
+## የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ {#atomic-private-settlement}
 
-የስጦታ እና የመሻር መመሪያዎችን ለመለያ [ፈቃዶች እና ሚናዎች](permissions.md) ያገለግላሉ።
+በአስተዳደር ሥር ያሉት የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ የማወራረጃ ትእዛዞች ከግልጹ Native AMX የተለዩ ናቸው። `ActivatePrivateSettlementPoolV1` ሚስጥራዊ ክፍሎቹ ከተሰወሩበት የአስተዳደር ውሂብ ቅንጫቢና ከመደበኛ የመነሻ ምስጠራ ማሰሪያ እሴቶች ለአንድ መስመረ ዝውውር ብቻ የሚያገለግል አንድ ሚስጥራዊ ስብስብ ይፈጥራል። `RegisterAtomicPrivateSettlementPrepareV1` ኮሚቴዎቹ የተዘጋጀውን ጥቅል ለማጽደቅ ድምፅ ከመስጠታቸው በፊት ጥቅሉ የሚጠቀምበትን ሁኔታ ይቆልፋል። `FinalizeAtomicPrivateSettlementV1` ኮሚቴው ያረጋገጠውን አንድ ሙሉ ጥቅል ሳይከፋፍል ይተገብራል። `AbortAtomicPrivateSettlementV1` ግን ስፖንሰሩ የፈቀደውን ይፋዊ የማብቂያ ምልክት ብቻ ያትማል።
 
-`Grant` ለተጠቃሚው አንድ ነጠላ ፍቃድ ወይም የፈቃድ ቡድን ("ሚና") በቋሚነት ለመስጠት ይጠቅማል። የተሰጡ ሚናዎች እና ፈቃዶች ሊወገዱ የሚችሉት በ`Revoke` መመሪያ ብቻ ነው። ስለዚህ, እነዚህ መመሪያዎች በጥንቃቄ ጥቅም ላይ መዋል አለባቸው.
+`RotatePrivateSettlementPoolPolicyV1`ን መጠቀም የሚችለው የግላዊነት አስተዳደር ብቻ ነው። ትእዛዙ ትክክለኛውን ወቅታዊ የአስተዳደር ሃሽ ውጤት ይፈልጋል። መስመረ ዝውውሩን፣ ስብስቡን፣ ንብረቱን የሚያስረውን የምስጠራ ማሰሪያ እሴት፣ የሁኔታውን የመጨረሻ ወሰን፣ እንደገና የማስኬጃ ስብስቦችንና የመጨረሻ ውሳኔ ያገኙ ደረሰኞችን እንዳሉ ያቆያል። ይፋዊውን የክለሳ ቁጥር በአንድ ይጨምራል፣ ከቀድሞው የበለጠ አዲስ የኦዲተር ቁልፍ ዘመንም ይጠቀማል። የፖሊሲ ለውጡ የሚነቃው በተካተተበት ከፍታ ሲሆን በዚያው ከፍታ ለዚያው መስመረ ዝውውርና ስብስብ ደረሰኝ መካተት አይችልም። ይፋዊው የክለሳ ታሪክ ከለውጡ በፊት የመጨረሻ ውሳኔ ያገኙ ደረሰኞች ሥርዓቱ ዳግም ሲነሳ ጸንተው እንዲቆዩና እንዳሉ እንደገና ቢያስኬዷቸውም ተጨማሪ ለውጥ እንዳያመጡ ያደርጋል። በስብስቡ ላይ የተዘጋጀ ጥቅል ተመዝግቦ እያለ የፖሊሲ ለውጥ ውድቅ ይደረጋል። ኦፕሬተሮች ለተከማቹ ካፕሱሎች የቆዩትን ምስጠራ መፍቻ ቁልፎች ማቆየት ወይም ቁልፎቹን ከማጥፋታቸው በፊት ካፕሱሎቹን በአዲስ መጠቅለያ የማሸግ ሂደትን በአስተዳደር መወሰንና መሞከር አለባቸው።
 
-በመለያ ላይ ሚና ይስጡ እና ይሰርዙ -
+አስተዳደሩ በእያንዳንዱ የውሂብ ቦታ የሒሳብ ማወራረጃ ስብስብ እስኪያነቃ ድረስ ይህ ሂደት ምንም አይሠራም። ለተጨባጭ ሥራ ብቁ መሆኑም አልተረጋገጠም። ውቅርን፣ ኃላፊነት ያለበትን መለያ፣ ኦዲትን፣ መልሶ ማግኘትንና ልቀትን የሚመለከቱ መስፈርቶችን ለማወቅ [በውሂብ ቦታዎች መካከል የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ](/am/get-started/atomic-private-settlement) ይመልከቱ።
+
+## መስጠትና መሻር {#grant-revoke}
+
+የመስጠትና የመሻር ትእዛዞች የመለያን [ፈቃዶችና ሚናዎች](permissions.md) ለማስተዳደር ያገለግላሉ።
+
+`Grant` ለመለያ አንድ ፈቃድ ወይም የፈቃዶች ስብስብ («ሚና») ይሰጣል። የተሰጠው ፈቃድ በ`Revoke` ትእዛዝ እስኪሻር ወይም በፈቃዱ የተጠቀሰው አካል ምዝገባ እስኪሰረዝ ድረስ ይጸናል። ፈቃዶችን በጥንቃቄ ይስጡ።
+
+ለመለያ ሚና ይስጡና ይሻሩ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-የፍቃድ ቶከኖችን ይስጡ እና ይሰርዙ። የፍቃድ ትዕዛዞች የፍቃድ ነገርን ከመደበኛ ግቤት ያነባሉ -
+የፈቃድ ቶከኖችን ይስጡና ይሻሩ። የፈቃድ ትእዛዞች የፈቃድ ውሂብ አካልን ከመደበኛው ግብዓት ያነባሉ፦
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-በአንድ ሚና ላይ ፈቃዶችን ይስጡ እና ይሰርዙ -
+ለአንድ ሚና ፈቃዶችን ይስጡና ይሻሩ፦
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-እነዚህ መመሪያዎች ነገርን [ሜታዳታ](/am/blockchain/metadata.md) ያዘምኑ። ሜታዳታ ግቤት ለማስገባት ወይም ለመተካት `SetKeyValue` እና አንዱን ለመሰረዝ `RemoveKeyValue` ይጠቀሙ።
+እነዚህ ትእዛዞች የመዝገብ አካላትን [ሜታዳታ](/am/blockchain/metadata.md) ያዘምናሉ። የሜታዳታ ግቤት ለማከል ወይም ለመተካት `SetKeyValue`፣ ለመሰረዝ ደግሞ `RemoveKeyValue` ይጠቀሙ።
 
-ሜታዳታ `set` ትእዛዞች ያነባሉ JSON እሴቱን ከ መደበኛ ግቤት
+የሜታዳታ `set` ትእዛዞች የJSON እሴቱን ከመደበኛው ግብዓት ያነባሉ፦
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-ተመሳሳይ ስርዓተ-ጥለት ለሂሳቦች፣ ለንብረት ፍቺዎች፣ NFTs፣ RWAs እና ቀስቅሴዎች ይገኛል -
+ይኸው አሠራር ለመለያዎች፣ ለንብረት ዓይነት መግለጫዎች፣ ለNFT፣ ለRWA እና ለቀስቅሴዎችም ይሠራል፦
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` በነቃ የውሂብ ሞዴል እና አስፈፃሚ የተጋለጡ ሰንሰለት-ሰፊ መለኪያዎችን ይለውጣል።
+`SetParameter` በሥራ ላይ ያሉት የውሂብ ሞዴልና አስፈጻሚ የሚያቀርቧቸውን በመላው ሰንሰለት ላይ የሚሠሩ ግቤቶች ይቀይራል።
 
-በመደበኛ ግቤት ላይ አንድ ነጠላ መለኪያ JSON ነገር በማለፍ መለኪያ ያዘጋጁ -
+ግቤት ለመወሰን ግቤቱን የሚገልጽ አንድ የJSON ኦብጀክት በመደበኛው ግብዓት በኩል ያስተላልፉ። ኦብጀክቱ የግቤቶቹን ቡድንና በውስጡ ያለ አንድ ግቤት በስም ይጠቅሳል። ይህ ምሳሌ የአንድ ብሎክ ግብይቶች ከ512 እንዳይበልጡ ይገድባል፦
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-ይህ መመሪያ [ቀስቅሴዎች](./triggers.md) ለማስፈጸም ጥቅም ላይ ይውላል።
+ይህ ትእዛዝ [ቀስቅሴዎችን](./triggers.md) ለማስፈጸም ያገለግላል።
 
-CLI ቀስቅሴዎችን መመዝገብ እና የማስፈጸሚያ ክስተቶችን በቀጥታ ለመቀስቀስ መመዝገብ ይችላል። የተተየበ `execute trigger` ትዕዛዝ አይሰጥም፣ ስለዚህ ሀ ለማስገባት በእጅ `ExecuteTrigger` መመሪያ፣ ተከታታይ `InstructionBox` በ SDK ወይም አስፈፃሚ መሳሪያ ያመነጩ እና የተገኘውን JSON ድርድር በ`ledger transaction stdin` በኩል ያስተላልፉ -
-
-```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
-
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
-```
-
-## ሌሎች መመሪያዎች {#other-instructions}
-
-Iroha እንዲሁም ለሶፍትዌር ማስፈጸሚያ አካባቢ እና ለአስፈፃሚ ውህደት ዝቅተኛ ደረጃ መመሪያዎችን ያጋልጣል -
-
-- `Log` በአፈፃፀም ጊዜ የምዝግብ ማስታወሻ ግቤት ያውጡ
-- `CustomInstruction` አስፈፃሚ-ተኮር JSON ጭነቶችን ይያዙ
-- `Upgrade` የአስፈፃሚ ማሻሻልን ያግብሩ
-
-ከፒንግ ረዳት ጋር `Log` መመሪያ ያስገቡ -
+በዚህ መንገድ ሊፈጸም የሚችለው `ExecuteTrigger` ማጣሪያ ያለው፣ በጥሪ የሚነሳ ቀስቅሴ ብቻ ነው። የJSON ኦብጀክትን እንደ ጥሪ ግብዓት ማስተላለፍ ይችላሉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
+
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
-ብጁ አስፈፃሚ መመሪያን እንደ ተከታታይ `InstructionBox` ያስገቡ። ጭነቱ ቅርፅ አስፈፃሚ-ተኮር ነው፣ ስለዚህ መመሪያውን በተዛመደ SDK ወይም አስፈፃሚ መሳሪያ ያመነጩ -
+## ሌሎች ትእዛዞች {#other-instructions}
+
+Iroha ከራንታይሙና ከአስፈጻሚው ጋር ለማዋሃድ የሚያገለግሉ የዝቅተኛ ደረጃ ትእዛዞችንም ያቀርባል፦
+
+- `Log`፦ በአፈጻጸም ጊዜ በክንውን መዝገብ ውስጥ ግቤት መጻፍ
+- `CustomInstruction`፦ ለተወሰነ አስፈጻሚ የተዘጋጁ የJSON ይዘቶችን ይይዛል። ነባሪው አስፈጻሚ የሚቀበለው የራሱን ባለብዙ ፊርማ ይዘቶች ብቻ ነው።
+- `Upgrade`፦ በኮምፓይለር ወደ IVM ባይትኮድ የተቀየረ [አስፈጻሚ](/am/blockchain/permissions.md#runtime-validators) ይጭናል። መለያው `CanUpgradeExecutor` ያስፈልገዋል።
+
+በፒንግ አጋዥ ተግባር የ`Log` ትእዛዝ ያስገቡ፦
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
+```
+
+ለጫኑት አስፈጻሚ ብጁ ትእዛዝ ወደ ተከታታይ ውሂብ በተቀየረ `InstructionBox` መልክ ያስገቡ። የይዘቱ ቅርጽ እንደ አስፈጻሚው ስለሚለያይ ትእዛዙን በተጓዳኙ SDK ወይም በአስፈጻሚው መሣሪያዎች ያመንጩ፦
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-አስፈፃሚውን ከተጠናቀረ IVM የባይት ኮድ ፋይል ያሻሽሉ -
+በኮምፓይለር ከተዘጋጀ የIVM ባይትኮድ ፋይል አስፈጻሚውን ያሻሽሉ፦
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

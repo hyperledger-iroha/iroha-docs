@@ -1,168 +1,208 @@
 ---
 translation_locale: am
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# መጠይቅ blockchain መዝገብ ሁኔታ {#query-ledger-state}
+# የመዝገቡን ሁኔታ መጠየቅ {#query-ledger-state}
 
 ## ውጤት {#outcome}
 
-Taira JSON ግብዓቶችን ያንብቡ እና ያዘጋጁ፣ ከዚያ የተተየቡ Iroha መጠይቆችን በማጣሪያዎች፣ አመክንዮአዊ ገጽ ማድረግ፣ መደርደር፣ መጠኖችን ማምጣት እና ወደፊት-ብቻ ጠቋሚ ቀጣይነት ይጠቀሙ። እንዲሁም አገልጋዩ የተላለፈውን `--select` tuple ከመገምገሙ በፊት በመራጭ ትንበያ ላይ ከመታመን ይቆጠባሉ።
+ማጣሪያ፣ ቅደም ተከተል፣ የመስክ ምርጫና ውጤቶችን በገጽ የመከፋፈል ዘዴ ተጠቅመው ጎራዎችን፣ መለያዎችን፣ ንብረቶችን፣ NFT እና ግብይቶችን ያንብቡ። በHTTP፣ በCLI እና በRust ተመሳሳይ የንባብ ጥያቄ ቋንቋ ይጠቀማሉ። በተፈረመ የንባብ ጥያቄም ግቤቶችን አንድ በአንድ ያነባሉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Node.js 24፣ እና የአሁኑ `iroha` CLI።
-- ተነባቢ ብቻ Taira መዳረሻ።
-- ለተፈረሙ የተተየቡ መጠይቅ ምሳሌዎች፣ የደንበኛ ውቅር ለ Taira ወይም የመነጨ የአካባቢ አውታረ መረብ።
-- ለ Rust ምሳሌ፣ ከዒላማው አውታረ መረብ ጋር በተመሳሳዩ Iroha ምንጭ ክለሳ ላይ የተሰካ ፕሮጀክት።
+- `curl`፣ `jq`፣ Node.js 24 እና የአሁኑ `iroha` CLI።
+- ለንባብ ብቻ የሚያገለግል የTaira መዳረሻ።
+- ለCLI እና Rust ምሳሌዎች የTaira ወይም የተፈጠረ [የአካባቢ አውታረ መረብ](/am/get-started/launch-iroha.md) የደንበኛ ውቅር።
+- ለRust ምሳሌ፣ የታለመው መረብ የሚጠቀምበትን የIroha ምንጭ ኮድ ክለሳ ብቻ እንዲጠቀም የተዋቀረ ፕሮጀክት።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. ገጽ በይፋዊ Taira ምንጭ በኩል {#_1-page-through-a-public-taira-resource}
+### 1. ይፋዊ የTaira ውሂብን በገጽ በገጽ ያንብቡ {#_1-page-through-a-public-taira-resource}
 
-የመርጃ መንገዶች ለዳሽቦርዶች እና ለጭስ ፍተሻዎች ጠቃሚ ናቸው። JSON ን ይጠይቁ፣ እያንዳንዱን ገጽ ያስሩ እና ምላሹን ካረጋገጡ በኋላ አፕሊኬሽኑ የሚፈልጓቸውን መስኮች ብቻ ያዘጋጁ።
+ሁሉም ስብስቦች ተመሳሳይ መቆጣጠሪያዎችን ይቀበላሉ፦
+
+| መቆጣጠሪያ | ምሳሌ | ትርጉም |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | እንደ SQL `WHERE` ሐረግ የሚጻፍ የሚቀሩትን ረድፎች መምረጫ |
+| `sort` | `-quantity,id` | የቅደም ተከተል ቁልፎች። `-` ከትልቅ ወደ ትንሽ ማለት ነው |
+| `select` | `id,name` | የሚመለሱ መስኮች |
+| `limit` | `50` | በገጽ የረድፎች ብዛት። ነባሪው 100 ነው፣ ኖዶች በነባሪ እስከ 500 ይፈቅዳሉ |
+| `cursor` | የቀደመው `next_cursor` | ከአንድ ገጽ በኋላ ለመቀጠል |
+| `include_total` | `true` | መስፈርቱን የሚያሟሉ ረድፎችን ትክክለኛ ብዛትም ለመመለስ |
+
+እያንዳንዱ ገጽ `items` እና `next_cursor` ይይዛል። `next_cursor` እሴቱ `null` እስኪሆን ድረስ ገጾቹን ያንብቡ። ገጹ አጭር አልፎ ተርፎም ባዶ ሆኖ ሳለ የቦታ ጠቋሚ ሊኖረው ይችላል።
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-ይህ HTTP ወለል `limit` እና `offset` ይጠቀማል። መንገዱ ርካሽ የመቁጠር ሁነታን ሲጠቀም የተተወውን ወይም የታሰረውን `total` እንደተለመደው ይያዙ።
+ጠቅላላ ብዛቱን ለማወቅ ሁሉንም ረድፎች ማሰስ ስለሚያስፈልግ ለእይታ ሲያቀርቡት ብቻ ይጠይቁት።
 
-### 2. የተተየበ CLI መጠይቅን ያጣሩ እና ያጣሩ {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI የተተየበ ተደጋጋሚ መጠይቅን ተከታታይ ያደርገዋል እና የአገልጋይ ቀጣይ ጠቋሚዎችን ከውስጥ ይከተላል። እዚህ አመክንዮአዊ ውጤቱ በአንድ ረድፍ ብቻ የተገደበ ሲሆን `--fetch-size 1` በአንድ ዙር ጉዞ የሚመጣውን ከፍተኛውን ባች ይቆጣጠራል።
+ረጃጅም ማጣሪያዎችን በ`POST` ጥያቄ አካል ውስጥ ማስገባት ይሻላል። `POST` ረድፎችን በቡድን ለመከፋፈልና የእያንዳንዱን ቡድን ድምር ለማስላትም ያገለግላል። ይህ ምሳሌ የእያንዳንዱን ባለቤት ጎራዎች ይቆጥራል፦
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-ማጣራት የሚከሰተው ከገጽ ከመውጣቱ በፊት ነው። በጥያቄ ላይ የተመሰረቱ የተተየቡ ትንበያዎችን ይጠቀሙ; ለመለያ ወይም ለንብረት ቅድመ ሁኔታ ለጎራ ደህንነቱ በተጠበቀ ሁኔታ እንደገና ጥቅም ላይ ሊውል አይችልም።
+### 2. በCLI ያጣሩና በጥቅል ያደራጁ {#_2-filter-and-batch-with-the-cli}
 
-### 3. በተረጋጋ ሜታዳታ ቁልፍ ደርድር {#_3-sort-by-a-stable-metadata-key}
-
-የተተየበ የመጠይቅ መደርደር በአንድ ሜታዳታ ቁልፍ ላይ የተመሰረተ መዝገበ ቃላት ነው። ያ ቁልፍ የሌላቸው እቃዎች በሶፍትዌር ማስፈጸሚያ አካባቢ የተገለጸውን ቅደም ተከተል ይከተላሉ፣ ስለዚህ በክምችቱ ውስጥ በቋሚነት የሚሞላ ቁልፍ ይጠቀሙ።
+የCLI `list` ትእዛዞች እነዚሁን መቆጣጠሪያዎች እንደ አማራጭ ይቀበላሉ፦
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-ተመዝግቦ የገባው CLI `--select` JSON ይተነትናል እና የመራጩን ቱፕል ያስተላልፋል፣ ነገር ግን አሁን ያለው ቀላል ክብደት ያለው መጠይቅ DSL ያንን መራጭ በአገልጋዩ ላይ አይገመግምም። በዙሪያው የትንበያ ውል ገና አይገነቡ። የተተየበ SDK ትንበያ ይጠቀሙ የታለመው የሶፍትዌር ማስፈጸሚያ አካባቢ ከሚደግፈው በኋላ ብቻ ወይም የተረጋገጠውን ውጤት ከላይ እንደተገለፀው በ `jq` ወይም JavaScript ያዘጋጁ።
+ማጣሪያዎች `=`፣ `!=`፣ `<`፣ `<=`፣ `>`፣ `>=`፣ `in [...]`፣ `exists(...)` እና `is null` ይደግፋሉ። እነዚህን በ`and`፣ `or` እና `not` ማጣመር ይቻላል። ሕብረቁምፊዎች በድርብ ጥቅሶች ይታጠራሉ።
 
-### 4. Rust ተደጋጋሚው ግልጽ ያልሆኑ ጠቋሚዎችን ይከተል {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` ሁሉንም የቦታ ጠቋሚዎች ይከተላል። ከ`-o jsonl` ጋር ሲጠቀሙበት ገጾቹ ሲደርሱ በእያንዳንዱ መስመር አንድ ረድፍ ያትማል፦
 
-`Pagination` የአመክንዮአዊ ውጤት ስብስብ ገደቦችን ያዘጋጃል።. `FetchSize` እያንዳንዱን የአገልጋይ ስብስብ ያስተዳድራል።. የተመለሰው ተደጋጋሚው በአገልጋይ የመነጨውን ጠቋሚ በመጠቀም ቀጣይ ጥያቄዎችን በግልፅ ይልካል።.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. በሜታዳታ ያጣሩና መስኮችን ይምረጡ {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` አንድ የሜታዳታ ግቤት ይጠቁማል። በግቤቱ ያጣሩ፣ በእሱ መሠረት ይደርድሩ ወይም ግቤቱን ይመልሱ። ቀላል መታወቂያ ያልሆነ ቁልፍ በግራ ዘንበል ባሉ ነጠላ ጥቅሶች ያጥሩ፦
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. በRust ገጽ በገጽ ያንብቡ {#_4-page-from-rust}
+
+የRust ደንበኛ የውሂብ ዓይነታቸው ከተወሰነላቸው ክፍሎች ተመሳሳይ የንባብ ጥያቄ ይገነባል። `list_page` አንድ ገጽ ያነባል። `list` ደግሞ ተጨማሪ ገጾች ሲያስፈልጉት የሚያመጣ ተራ በተራ አንባቢ ይመልሳል፦
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-A `ForwardCursor` በስልጣን የታሰረ፣ ሂደት-አካባቢያዊ እና ወደፊት-ብቻ ነው። በፍፁም አይተነትኑት፣ አያዋህዱት፣ በፍቃድ ርእሰ መምህራን መካከል አያካፍሉት፣ ወይም በ Torii አጋጣሚዎች ላይ እንደ ተንቀሳቃሽ ከቆመበት ቀጥል ቶከን አያቆዩት። ጊዜው ካለፈ፣ ሆን ተብሎ በመተግበሪያ ደረጃ የፍተሻ ነጥብ ዋናውን ጥያቄ እንደገና ያስጀምሩት።
+### 5. በተፈረመ የንባብ ጥያቄ አንድ ግቤት ያንብቡ {#_5-read-one-record-with-a-signed-query}
 
-## አረጋግጥ {#verify}
+እንደ `account get` እና `ledger asset get` ያሉ ትእዛዞች ለአንድ ግቤት የተፈረመ የንባብ ጥያቄ ይልካሉ። `ledger query stdin` ማንኛውንም የሚደገፍ የንባብ ጥያቄ፣ ለምሳሌ የመረቡን ግቤቶች የሚጠይቅ ጥያቄ፣ በJSON ቅርጽ ይልካል፦
 
-ትክክለኛው የጎራ ማጣሪያ `wonderland.universal` ብቻ መመለስ አለበት። የተሳካ CLI መውጫን ብቻውን ከመቁጠር ይልቅ ውጤቱን ያረጋግጡ
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+ፊርማው መረቡ የእርስዎ መለያ ብቻ ማንበብ የሚችለውን ውሂብ እንዲመልስ ያስችላል። [የንባብ ጥያቄ ማጣቀሻው](/am/reference/queries.md) የንባብ ጥያቄ ዓይነቶችን ይዘረዝራል።
+
+## ማረጋገጥ {#verify}
+
+ጎራውን በትክክል የሚያዛምደው ማጣሪያ `universal.universal` ብቻ መመለስ ይገባዋል። CLI ያለ ስህተት መጠናቀቁን ብቻ በቂ አድርገው ሳይወስዱ ውጤቱን ያረጋግጡ፦
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-ለገጽ አፕሊኬሽን መጠይቆች፣ እንዲሁም መታወቂያዎች በገጾች ላይ እንደማይደገሙ፣ የተጠየቀው አመክንዮአዊ ገደብ በጭራሽ እንደማያልፍ እና ጊዜው ያለፈበት ጠቋሚ ከሰነድ የፍተሻ ነጥብ እንደገና ከጀመረ በኋላ እንደገና መሞከሩን ይሞክሩ።
+ውጤቶቻቸው በገጽ ለሚከፋፈሉ የመተግበሪያ የንባብ ጥያቄዎች ID በተለያዩ ገጾች እንደማይደገሙና `next_cursor` እሴቱ `null` ሲሆን ኮድዎ እንደሚቆምም ይሞክሩ።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- ነጠላ መጠይቅ ሊደጋገም የሚችል ማጣሪያ፣ መደርደር፣ ገጽ አወጣጥ ወይም መለኪያዎችን አምጡ አይቀበልም። እነዚያ መቆጣጠሪያዎች በሚያስፈልጉበት ጊዜ ተጓዳኝ የዝርዝር መጠይቁን ይጠቀሙ።
-- `fetch_size` ዜሮ ያልሆነ ባች ፍንጭ እንጂ አጠቃላይ የውጤት ገደብ አይደለም።. አሁን ያለው ነባሪ `100` ነው፣ እና የሶፍትዌር ማስፈጸሚያ አካባቢ ከከፍተኛው በላይ እሴቶችን ውድቅ ያደርጋል።
-- ያልታወቀ፣ ጊዜው ያለፈበት ወይም የውጭ ጠቋሚ ሆን ተብሎ እንደገና ጥቅም ላይ ሊውል አይችልም። ጥያቄውን እንደገና ያስጀምሩ; ግልጽ ያልሆነውን እሴት ለመጠገን አይሞክሩ.
-- ሜታዳታ መደርደር ከ አጠቃላይ የመስክ መደርደር ጋር ተመሳሳይ አይደለም። አንዳንድ እቃዎች የተመረጠው ቁልፍ ከሌላቸው ለጎደሉ ቁልፎች ቅደም ተከተል ይመዝግቡ ወይንም የተለየ ስትራቴጂ ይምረጡ
-- CLI `--select`ን ይተነትናል እና ያስተላልፋል፣ ነገር ግን የአሁኑ አገልጋይ ቀላል ክብደት ያለውን መራጭ ቱፕል አይገመግምም። ለተዘረጋው የሶፍትዌር ማስፈጸሚያ አካባቢ የአገልጋይ-ጎን መራጭ ድጋፍ ካልተረጋገጠ በስተቀር የደንበኛ-ጎን ትንበያን ይተግብሩ።
-- ሰፊ ያልተገደቡ መጠይቆች የአውታረ መረብ አቻ ስራን፣ የደንበኛ ማህደረ ትውስታን እና የጠቋሚ የህይወት ዘመን ስጋትን ይጨምራሉ። ለተጠቃሚው ተስማሚ የሆነ አመክንዮአዊ ገደብ እና የማምጣት መጠን ያዘጋጁ።
-- ይፋዊ JSON የመርጃ መለኪያዎች እና የተፈረሙ የተተየቡ መጠይቅ መለኪያዎች ተዛማጅ ናቸው ነገር ግን ሊለዋወጡ የሚችሉ ተከታታይ ቅርጸቶች አይደሉም። ለተተየቡ የመጠይቅ ውሂብ መያዣዎች SDK ወይም CLI ን ይምረጡ።
+- `400 invalid_query` ተቀባይነት ያላቸውን የግቤት ስሞች ይዘረዝራል። እያንዳንዱ መቆጣጠሪያ አንድ ጊዜ ብቻ ሊገለጽ ይችላል።
+- `400 invalid_filter` የአጻጻፍ ስህተቱ ያለበትን ዓምድ ወይም መስኩ የማይታወቅ ከሆነ በጣም የሚቀርበውን የመስክ ስም ይጠቁማል። በሼል ውስጥ ማጣሪያውን በሙሉ በነጠላ ጥቅሶች ያጥሩ።
+- `400 invalid_cursor` ከታየ በገጾች መካከል ማጣሪያው፣ ቅደም ተከተሉ ወይም ዱካው ተቀይሯል። ከመጀመሪያው ገጽ እንደገና ይጀምሩ። `limit` እና `select` ሊቀየሩ ይችላሉ።
+- `signed_query_shape_not_admitted` ማለት በተፈረመ የንባብ ጥያቄ ዝርዝር ተጠይቋል ማለት ነው። በምትኩ የስብስብ ትእዛዝ ይጠቀሙ። የተፈረሙ የንባብ ጥያቄዎች አንድ ግቤት የሚመልሱ ዓይነቶችንና ጥቂት ሙሉ የID ዝርዝሮችን ይቀበላሉ።
+- `query_scan_limit_exceeded` ከታየ የንባብ ጥያቄው ከመጠን በላይ ረድፎችን ያነባል። የ`id` ማጣሪያ ይጨምሩ ወይም `include_total` ያስወግዱ።
+- ይፋዊ ኖድ ላልተፈረመ ጥያቄ የሚመልሰው ይፋዊ ውሂብን ብቻ ነው። ረድፍ ያልታየው በታይነት ደንብ ምክንያት ሊሆን ይችላል። ይህ የግድ አካሉ የለም ማለት አይደለም።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ በጠቋሚ የተደገፈ የገጽ እጥፍ ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የመጠይቅ ገንቢ እና መራጭ ባህሪ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [የመጠይቅ መለኪያዎች እና ጠቋሚ ሞዴል በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
-- [መጠይቆች](/am/blockchain/queries.md)
-- [የመጠይቅ ማጣቀሻ](/am/reference/queries.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የስብስብ የንባብ ጥያቄዎች ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የተፈረመ የንባብ ጥያቄ JSON](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የRust የስብስብ የንባብ ጥያቄ ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
+- [የንባብ ጥያቄዎች](/am/blockchain/queries.md)
+- [የንባብ ጥያቄዎች ማጣቀሻ](/am/reference/queries.md)
 - [JavaScript እና TypeScript](/am/guide/tutorials/javascript.md)

@@ -1,28 +1,30 @@
 ---
 translation_locale: my
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# အဖြစ်အပျက်များကို Stream {#stream-events}
+# ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-တိုက်ရိုက် Taira ဆော့ဖ်ဝဲ processing workflow အဖြစ်အပျက်များကို server ပေးပို့သောအဖြစ်အပျက်များ (SSE) ကိုသုံးစွဲခြင်း၊ အကန့်အသတ် backkoff နှင့်ပြန်လည်ဆက်သွယ်ခြင်းနှင့်သက်တမ်းရှည်အခြေအနေ refresh API အပြီးသတ်မှတ်ချက်မှာ replay cursor မရှိတာကြောင့်၊ ဖြစ်ရပ်တွေကို သတင်းအချက်အလက်တွေအဖြစ် မှတ်တမ်းတင်ပေးရန် မလိုပါ။
+ဆာဗာမှ ပေးပို့သည့် ဖြစ်ရပ်များ (SSE) မှတစ်ဆင့် Taira ၏ အဆင့်ဆင့် လုပ်ဆောင်သည့် လုပ်ငန်းစဉ်မှ လက်ရှိဖြစ်ရပ်များကို လက်ခံရယူပါ။ ချိတ်ဆက်မှု ပြတ်သွားလျှင် သတ်မှတ်ကန့်သတ်ချက်အထိ စောင့်ချိန်တိုး၍ ပြန်ချိတ်ပါ။ အစားထိုးဒေတာစီးကြောင်း ဖွင့်ပြီးနောက် ရေရှည်သိမ်းထားသည့် အခြေအနေကို ပြန်ဖတ်၍ မွမ်းမံပါ။ လုပ်ငန်းစဉ်၏ ဖြစ်ရပ်များက ထရန်ဇက်ရှင်များနှင့် ဘလောက်များတွင် ဖြစ်ပျက်သမျှကို ဖော်ပြသည်။ ဆက်သွယ်ရာလိပ်စာ၌ ယခင်ဖြစ်ရပ်များကို ပြန်ရယူရန် နေရာညွှန်တန်ဖိုး မရှိသဖြင့် ဖြစ်ရပ်များကို မှတ်တမ်းအပြည့်အစုံအဖြစ် မယူဆဘဲ အသိပေးချက်များအဖြစ် သုံးပါ။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- အများပြည်သူ မီးခိုးစမ်းသပ်မှုအတွက် `curl`.
-- Node.js 24 အတွက် JavaScript စားသုံးသူ။
-- `https://taira.sora.org/v1/events/sse` သည် အများပြည်သူ၊ ဖတ်နိုင်မှုသာရှိသော စီးကြောင်းတစ်ခုဖြစ်သည်။ ဤနည်းပြသည် Minamoto သို့မဟုတ် Taira ရေးသားခြင်းများကို မလုပ်ဆောင်ပါ။
+- အများသုံးကွန်ရက်တွင် အခြေခံလုပ်ဆောင်ချက်များ စမ်းသပ်ရန် `curl`။
+- JavaScript ဖြင့် ဖြစ်ရပ်လက်ခံသည့် ပရိုဂရမ်အတွက် Node.js 24။
+- လက်မှတ်ထိုးသူ မလိုပါ။ `https://taira.sora.org/v1/events/sse` သည် အများသုံး ဖတ်ရန်သီးသန့် ဒေတာစီးကြောင်းဖြစ်သည်။ ဤလက်တွေ့နမူနာက Minamoto သို့မဟုတ် Taira တွင် ဒေတာမရေးသွင်းပါ။ အမည်မဖော်ဘဲ လက်ခံရယူရန် စာရင်းသွင်းသူသည် အများသုံးဒေတာနေရာများမှ ဖြစ်ရပ်များကို မြင်ရသည်။
 
-## ခြေလှမ်း {#steps}
+စက်တွင်းကွန်ရက်ကို ပြောင်း၍ စောင့်ကြည့်လိုလျှင် `http://127.0.0.1:8080` ကို သုံးပါ။
 
-### 1. SSE တုံ့ပြန်မှုကို အတည်ပြုပါ။ {#_1-confirm-the-sse-response}
+## အဆင့်များ {#steps}
 
-Taira သည် `Accept` ခေါင်းစဉ်တွင် အကြိုက်ဆုံးဖြစ်ရပ်စီးကြောင်းနှင့် JSON ကျော့ပြန်မှု နှစ်ခုစလုံးပါဝင်ပါကသာ ယခုလမ်းကြောင်းကို ညှိနှိုင်းသည်။ curl ဘူဖာကိုပိတ်ပါ။ အမိန့်သည် ၁၅ စက္ကန့်အကြာတွင် အဆုံးသတ်သည်; ငြိမ်သက်သောကာလအတွင်း နှလုံးခုန်ချက် မှတ်ချက်များကိုသာ လက်ခံခြင်းသည် သက်ဝင်သည်။
+### 1. SSE တုံ့ပြန်ချက်ကို စစ်ဆေးအတည်ပြုခြင်း {#_1-confirm-the-sse-response}
+
+ဖြစ်ရပ်ဒေတာစီးကြောင်းကို တောင်းပြီး အမှားတုံ့ပြန်ချက်များအတွက် အစားထိုးနည်းလမ်းအဖြစ် JSON ကို သတ်မှတ်ပါ။ curl ၏ ဒေတာယာယီစုထားခြင်းကို ပိတ်ပါ။ ကွန်မန်းသည် 15 စက္ကန့်အကြာတွင် အဆုံးသတ်သည်။ ဖြစ်ရပ်မရှိသည့် အချိန်အတွင်း ချိတ်ဆက်နေဆဲဖြစ်ကြောင်း မှတ်ချက်များသာ ရရှိခြင်းသည် ပုံမှန်ဖြစ်သည်။
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-မပို့ပါနဲ့ `Last-Event-ID`. Torii ဒါက SSE API endpoint က live fan-out stream တစ်ခုဖြစ်ပြီး replay log မဟုတ်ဘဲ replay request တွေကို ပယ်ချပါတယ်။
+`Last-Event-ID` မပို့ပါနှင့်။ Torii ၏ SSE ဆက်သွယ်ရာလိပ်စာသည် လက်ရှိဖြစ်ရပ်များကို လက်ခံသူများစွာထံ ဖြန့်ပို့သည့် ဒေတာစီးကြောင်းဖြစ်သည်။ ယခင်ဖြစ်ရပ်များကို ပြန်ပို့ရန် သိမ်းထားသည့် မှတ်တမ်းမဟုတ်သဖြင့် ပြန်ပို့ရန် တောင်းဆိုချက်များကို ငြင်းပယ်သည်။
 
-### 2. filtered JavaScript စားသုံးသူကိုထည့်ပါ။ {#_2-add-a-filtered-javascript-consumer}
+`data` စာကြောင်းတစ်ကြောင်းစီသည် JSON အော့ဘ်ဂျက်တစ်ခု ဖြစ်သည်။ `category` သည် `Pipeline`၊ `Data` သို့မဟုတ် `Other` ဖြစ်ပြီး `event` က ဖြစ်ရပ်အမျိုးအစားကို ဖော်ပြသည်။
 
-အောက်ပါအတိုင်း `stream-taira.mjs` အဖြစ် သိမ်းထားပါ။ ၎င်းသည် Fetch ကို တိုက်ရိုက်အသုံးပြု၍ တောင်းဆိုချက်သည် Taira ၏လိုအပ်သော Mixed `Accept` ခေါင်းစဉ်ကိုပို့နိုင်သည်။ လက်ရှိ `FilterExpr` သည်အတည်ပြုသော ငွေလဲလှယ်မှုဖြစ်ရပ်များကိုရွေးချယ်ပြီး ဆန်းစစ်သူသည် ပြန်လည်ဖြည့်စွက်ခြင်းခလုတ်မရှိဘဲ SSE ဘောင်များကိုသုံးစွဲသည်။
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+ရယူမည့် ဖြစ်ရပ်အရေအတွက် လျှော့ရန် `filter` ထည့်ပါ။ [ဒေတာစုများမှ ဒေတာဖတ်ရန် တောင်းဆိုချက်များ](./query-ledger-state.md) နှင့် ရေးထုံးတူသည်။
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| စစ်ထုတ်ကိန်း အကွက် | တန်ဖိုးများ |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`၊ `tx_block_height`၊ `tx_lane_id`၊ `tx_dataspace_id` | ထရန်ဇက်ရှင်၊ ဘလောက်၊ လုပ်ဆောင်မှုလမ်းကြောင်း သို့မဟုတ် ဒေတာနေရာ တစ်ခု |
+| `block_height` | ဘလောက်နံပါတ်တစ်ခု |
+| `proof_backend`၊ `proof_call_hash`၊ `proof_envelope_hash` | သက်သေစစ်ဆေးအတည်ပြုမှု ဖြစ်ရပ်များ |
+
+`=` နှင့် `in [...]` ကို `and`၊ `or` တို့ဖြင့် ဆက်၍ သုံးပါ။ အခြားအကွက် သို့မဟုတ် လုပ်ဆောင်သင်္ကေတတစ်ခုခု သုံးလျှင် `invalid_filter` အမှားဖြင့် မအောင်မြင်ပါ။
+
+### 2. စစ်ထုတ်ကိန်းပါသော JavaScript လက်ခံပရိုဂရမ် ထည့်ခြင်း {#_2-add-a-filtered-javascript-consumer}
+
+အောက်ပါကုဒ်ကို `stream-taira.mjs` အဖြစ် သိမ်းပါ။ Fetch ကို တိုက်ရိုက်သုံးသဖြင့် အခြားပက်ကေ့ချ်များအပေါ် မမှီခိုပါ။ စစ်ထုတ်ကိန်းက အတည်ပြုထားသည့် ထရန်ဇက်ရှင်ဖြစ်ရပ်များကို ရွေးပြီး ဖတ်ခွဲသည့်ပရိုဂရမ်က ယခင်ဖြစ်ရပ်များကို ပြန်ရယူရန် နေရာညွှန်တန်ဖိုး မသုံးဘဲ SSE ဖရိမ်များကို လက်ခံဖတ်သည်။
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Taira တွင် အနည်းဆုံး ငွေပေးချေမှုတစ်ခု `Approved` ကိုရောက်ရှိသည်အထိ ၎င်းကို Run:
+Taira တွင် အနည်းဆုံး ထရန်ဇက်ရှင်တစ်ခု `Approved` အခြေအနေသို့ ရောက်သည်အထိ ၎င်းကို လည်ပတ်စေပါ:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE နှလုံးခုန်ချက် မှတ်ချက်တွေက အလွတ်ချိတ်ဆက်မှုတွေကို အသက်ရှင်စေပေမဲ့ blockchain ledger မှာယူမှုကို မတည်ဆောက်ပါ။ စီစဉ်မှု (သို့) ပြီးပြည့်စုံမှု အရေးပါတဲ့အခါ ဘလော့ခ်အမြင့်တွေ၊ ငွေပေးချေမှု cryptographic hashes တွေနဲ့ blockchain ledger မေးမြန်းမှုတွေ သုံးတယ်။
+SSE တွင် ချိတ်ဆက်မှု ရှိနေသေးကြောင်း အခါအားလျော်စွာ ပို့သည့် မှတ်ချက်များက ဒေတာအဝင်အထွက်မရှိချိန်၌ ချိတ်ဆက်မှု မပြတ်စေရန် ထိန်းပေးသည်။ လယ်ဂျာပေါ်ရှိ အစဉ်ကိုမူ ထိုမှတ်ချက်များဖြင့် မသတ်မှတ်နိုင်ပါ။ အစဉ်မှန်ရန် သို့မဟုတ် အချက်အလက်ပြည့်စုံရန် အရေးကြီးလျှင် ဘလောက်အမြင့်များ၊ ထရန်ဇက်ရှင်ဟက်ရှ်များနှင့် လယ်ဂျာမှ ဒေတာဖတ်ရန် တောင်းဆိုချက်များကို သုံးပါ။
 
-နောက်ဆုံး 25 စူးစမ်းရှာဖွေသူတောင်းဆိုချက်သည် အများပြည်သူရဲ့ ရောဂါစစ်ဆေးမှုတစ်ခုသာဖြစ်သည်။ ထုတ်လုပ်သူသုံးစွဲသူသည် `reconcile()` ကို ၎င်း၏ ရေရှည်တည်တံ့သော အသုံးအဆောင်အရင်းအမြစ်များအတွက် မေးမြန်းမှုများနှင့် စစ်ဆေးရေးဂိတ်အတွက် လုံလောက်စွာကြီးမားသည့် ပြန်လည်ထူထောင်ရေးဘောင်ဖြင့် အစားထိုးရန် (သို့) ဖြန့်ဖြူးရန်လိုအပ်သည်။ ကန့်သတ်ထားတဲ့ point-in-time ဒေတာအမြင်တစ်ခုတည်းက ဘယ်ဖြစ်ရပ်မှ လွတ်သွားတာ သက်သေမပြနိုင်ဘူး။
+ရှာဖွေကြည့်ရှုသည့် ကိရိယာမှ နောက်ဆုံး 25 ခုကို တောင်းယူခြင်းသည် အများသုံးဒေတာဖြင့် ပြဿနာရှာဖွေရန်သာ ဖြစ်သည်။ လက်တွေ့သုံး ဖြစ်ရပ်လက်ခံပရိုဂရမ်တွင် အက်ပ်က အမြဲသိမ်းထားသည့် အရင်းအမြစ်များမှ ဒေတာဖတ်ရန် တောင်းဆိုချက်များဖြင့် `reconcile()` ကို အစားထိုးရမည် သို့မဟုတ် တိုးချဲ့ရမည်။ ပြန်လည်ရယူနိုင်သည့် အတိုင်းအတာကိုလည်း ပြန်စနိုင်ရန် မှတ်သားထားသည့်နေရာအထိ လွှမ်းခြုံနိုင်အောင် သတ်မှတ်ရမည်။ အကန့်အသတ်ဖြင့် ရယူထားသည့် အချိန်တစ်ခုရှိ အခြေအနေမိတ္တူ တစ်ခုတည်းဖြင့် မည်သည့်ဖြစ်ရပ်မျှ မလွတ်ခဲ့ကြောင်း သက်သေမပြနိုင်ပါ။
 
-pinned source-code revision တွင် `ToriiClient.streamEvents()` သည်သာ `Accept: text/event-stream` ကိုပို့ပေးသည်; live Taira သည် `406` နှင့်အတူ ကျဉ်းမြောင်းသော ခေါင်းစဉ်ကို ပယ်ချသည်။ SDK နှင့် အများပြည်သူ API အဆုံးသတ်မှတ်ချက်သည်တူညီသောမီဒီယာအမျိုးအစားများကို ညှိနှိုင်းမချင်းအထက်တွင် raw Fetch ပုံစံကိုအသုံးပြုပါ။
+### 3. ကလိုင်းယင့်လိုက်ဘရီ သို့မဟုတ် CLI ကို သုံးခြင်း {#_3-use-a-client-library-or-the-cli}
 
-## စစ်ဆေးပါ {#verify}
+JavaScript SDK က ဖရိမ်များကို ဖတ်ခွဲပေးသည်။ `stream_error` နှင့် ပြန်လည်ချိတ်ဆက်ခြင်းကို သင့်ကုဒ်က ကိုင်တွယ်ရဆဲဖြစ်သည်။
 
-terminal တစ်ခုမှာ JavaScript သုံးစွဲသူကို run လုပ်ပါ။ နောက်တစ်ခုမှာတော့ public transaction point-in-time data view ကို ဖတ်လိုက်ပါ။
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI ဖြင့် မည်သည့်ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ကိုမဆို သုံး၍ အလားတူ ဖြစ်ရပ်များကို စောင့်ကြည့်နိုင်သည်။
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+ဖြစ်ရပ်တစ်ခုစီကို Norito ဖြင့် ကုဒ်သွင်းထားသည့် ဒေတာပါသော Base64 စာသားအဖြစ် ရေးထုတ်သဖြင့် Norito ကုဒ်ဖြည်သည့် ကိရိယာများနှင့် သင့်တော်သည်။ ဖြစ်ရပ်များကို JSON အဖြစ် ဖတ်လိုလျှင် SSE လမ်းကြောင်းကို သုံးပါ။
+
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
+
+တာမီနယ်တစ်ခုတွင် JavaScript ဖြစ်ရပ်လက်ခံပရိုဂရမ်ကို လည်ပတ်စေပါ။ အခြားတာမီနယ်တစ်ခုတွင် အများကြည့်နိုင်သည့် ထရန်ဇက်ရှင်များ၏ အချိန်တစ်ခုရှိ အခြေအနေမိတ္တူကို ဖတ်ပါ:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-သင် ဂရုစိုက်တဲ့ ငွေပေးချေမှု ဖြစ်ရပ်တိုင်းအတွက် Point-in-time ဒေတာအမြင်မှာ ၎င်းရဲ့ cryptographic hash ကိုရှာဖွေပါ၊ (သို့) တိုက်ရိုက် မေးမြန်းပါ။ ကန့်သတ်ထားတဲ့ စာမျက်နှာက ပိုဟောင်းတဲ့ ငွေကြေးကို ရှောင်ရှားနိုင်သည်။ အဲဒီနောက်မှာ စားသုံးသူကို ရပ်ပြီး ပြန်စတင်ပေးရပါမယ်၊ ၎င်းဟာ ဖြစ်ရပ် ID ကို မပေးဘဲ ပြန်လည်ဆက်သွယ်ဖို့လိုပြီး အစားထိုးမှု စီးကြောင်း ဖွင့်ပြီးတဲ့ နောက်မှာ ရောဂါရှာဖွေရေး အသစ်တစ်ခုကို ပုံနှိပ်ရမယ်။
+သင်စောင့်ကြည့်သည့် ထရန်ဇက်ရှင်ဖြစ်ရပ်တစ်ခုစီ၏ ဟက်ရှ်ကို အချိန်တစ်ခုရှိ အခြေအနေမိတ္တူထဲတွင် ရှာပါ သို့မဟုတ် ထိုဟက်ရှ်ဖြင့် ဒေတာဖတ်ရန် တိုက်ရိုက်တောင်းဆိုပါ။ စာမျက်နှာတွင် ဖော်ပြနိုင်သည့် အရေအတွက် ကန့်သတ်ထားသဖြင့် အစောပိုင်း ထရန်ဇက်ရှင်များ မပါဘဲ နေနိုင်သည်။ ထို့နောက် ဖြစ်ရပ်လက်ခံပရိုဂရမ်ကို ရပ်ပြီး ပြန်စပါ။ ပရိုဂရမ်သည် ဖြစ်ရပ် ID မပေးဘဲ ပြန်လည်ချိတ်ဆက်ရမည်။ ဒေတာစီးကြောင်းအသစ် ဖွင့်ပြီးနောက် ပြဿနာရှာဖွေရေး အချက်အလက်အသစ်ကို ရေးထုတ်ရမည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- နှလုံးခုန်တဲ့ မှတ်ချက်တွေနဲ့ ဆက်နွယ်မှုတစ်ခုရှိပေမဲ့ ဒေတာဖြစ်ရပ်မရှိတာ ကျန်းမာတယ်။ ရွေးချယ်ထားတဲ့ ဆော့ဖ်ဝဲ စီမံခန့်ခွဲရေး အလုပ်ခွင်အခြေအနေက တိတ်ဆိတ်လောက်တယ်။
-- `406 Not Acceptable` တိုက်ရိုက် Taira ပုံမှန်ဆိုလိုတာက ကြော်ငြာထားတဲ့ တောင်းဆိုချက်ကိုပဲ ဆိုလိုတာပါ။ `text/event-stream`. ပို့ပေးပါ။ `text/event-stream, application/json` အထက်က ပြထားသလိုပါပဲ။
-- `stream_error` ဖြစ်ရပ်က ဆာဗာက နောက်ဆုတ်မှု (သို့) အခြား terminal stream အခြေအနေတစ်ခုကို ရှာဖွေတွေ့ရှိထားတာကို ညွှန်ပြတယ်။ Torii သည် ဒီအဖြစ်အပျက်ကို တစ်ကြိမ်ပို့ပြီး စီးကြောင်းကိုပိတ်လိုက်တယ်၊ ပြန်လည်ဆက်သွယ်ခြင်းမတိုင်ခင် ငြိမ်းအောင်လုပ်ပါ။
-- Torii မလုပ်တဲ့အခါမှာတောင် Proxy က SSE ကို buffer လုပ်နိုင်တယ်။ Proxy ထဲက တုံ့ပြန်မှု buffering နဲ့ compression တွေကို Disable လုပ်ပြီး `curl -N` ကို diagnostics မှာ ထားပါ။
-- API အဆုံးသတ်မှတ်ချက်မှာ ပြန်လည်ပြသမှု ညွှန်ကြားချက်မရှိဘူး၊ ဒီအစား လက်ရှိ blockchain ledger အခြေအနေကို မေးမြန်းပါ။
+- ဒေတာဖြစ်ရပ်များ မရသော်လည်း ချိတ်ဆက်မှု ရှိနေသေးကြောင်း မှတ်ချက်များ ရနေလျှင် ချိတ်ဆက်မှု ပုံမှန်ဖြစ်သည်။ အဆင့်ဆင့် လုပ်ဆောင်သည့် လုပ်ငန်းစဉ်တွင် သင်ရွေးထားသော အခြေအနေအတွက် ဖြစ်ရပ်အသစ် မရှိသေးခြင်းသာ ဖြစ်နိုင်သည်။
+- `400` နှင့်အတူ `invalid_filter` ရလျှင် စစ်ထုတ်ကိန်းတွင် ဖြစ်ရပ်ဒေတာစီးကြောင်းများက မပံ့ပိုးသည့် အကွက်၊ တန်ဖိုး သို့မဟုတ် လုပ်ဆောင်သင်္ကေတ ပါနေသည်။
+- `400` နှင့်အတူ `stream_resume_unsupported` ရလျှင် ကလိုင်းယင့်က `Last-Event-ID` ပို့ခဲ့သည်။ ဘရောက်ဇာ၏ `EventSource` ကလတ်စ်သည် ဆာဗာက ဖြစ်ရပ် ID များ ပို့မှသာ ထိုသို့ လုပ်ဆောင်သည်။ Torii က ၎င်းတို့ကို မပို့ပါ။
+- `stream_error` ဖြစ်ရပ်က ဆာဗာသည် နောက်ကျကျန်ရစ်မှု သို့မဟုတ် ဒေတာစီးကြောင်းကို အဆုံးသတ်ရမည့် အခြားအခြေအနေတစ်ခုကို တွေ့ရှိကြောင်း ဖော်ပြသည်။ Torii က ထိုဖြစ်ရပ်ကို တစ်ကြိမ်ပို့ပြီး ဒေတာစီးကြောင်းကို ပိတ်သည်။ ပြန်လည်မချိတ်ဆက်မီ ဒေတာကို တိုက်ဆိုင်ညှိယူပါ။
+- Torii က SSE ကို ကြားခံမှတ်ဉာဏ်တွင် ခေတ္တစုထားခြင်း မရှိသော်လည်း ပရောက်စီက ထိုသို့ စုထားနိုင်သည်။ ပရောက်စီတွင် တုံ့ပြန်ချက်များကို ခေတ္တစုထားခြင်းနှင့် ချုံ့ခြင်းကို ပိတ်ပါ။ ပြဿနာရှာဖွေရာတွင် `curl -N` ကို ဆက်သုံးပါ။
+- ချိတ်ဆက်မှု ပြတ်တောက်စဉ် လွတ်သွားသည့် ဖြစ်ရပ်များကို ဖြည့်ရန် နောက်ရသည့်ဖြစ်ရပ်နှင့် ယခင်ဖြစ်ရပ် ဆက်တိုက်ဖြစ်သည်ဟု မည်သည့်အခါမျှ မယူဆပါနှင့်။ ဆက်သွယ်ရာလိပ်စာတွင် ယခင်ဖြစ်ရပ်များကို ပြန်ရယူရန် နေရာညွှန်တန်ဖိုး မရှိသဖြင့် လယ်ဂျာ၏ လက်ရှိအခြေအနေကို ဖတ်ပါ။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [JavaScript ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်ချက်မှာ streaming recipe](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုတွင် ပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr စာမေးပွဲကို ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုမှာ စစ်ဆေးတယ်။](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii event routing at the pinned source code revision](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ JavaScript ဖြင့် ဒေတာဆက်တိုက်ရယူသည့် လက်တွေ့နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ SSE ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Torii စစ်ထုတ်ကိန်း ဖတ်ခွဲသည့်ပရိုဂရမ်](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဒေတာဆက်တိုက်ရယူခြင်းဆိုင်ရာ သတ်မှတ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Torii ဖြစ်ရပ်များ ပို့ဆောင်ရာလမ်းကြောင်း သတ်မှတ်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
 - [ဖြစ်ရပ်များ](/my/blockchain/events.md)
-- [Torii API အဆုံးသတ်မှတ်ချက်များ](/my/reference/torii-endpoints.md)
-- [မေးမြန်းချက် blockchain ledger အခြေအနေ](./query-ledger-state.md)
+- [Torii ဆက်သွယ်ရာလိပ်စာများ](/my/reference/torii-endpoints.md)
+- [လယ်ဂျာအခြေအနေ ဖတ်ခြင်း](./query-ledger-state.md)

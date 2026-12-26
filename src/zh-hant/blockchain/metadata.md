@@ -1,33 +1,33 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 9a257b40ec61c39183709a700f935ddd828c0fde2b375e97b126e78686058500
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 後設資料 {#metadata}
+# 中繼資料 {#metadata}
 
-後設資料是附加到帳本物件上的、經過檢查的鍵值映射。鍵是 `Name` 值，值是 JSON（`Json`）承載資料。
+中繼資料是附加於帳本物件、經過檢查的鍵值對應表。鍵為 `Name` 值，而值為 JSON（`Json`）酬載。
 
-下列物件可以攜帶後設資料:
+以下物件可以帶有中繼資料：
 
-- 域名
+- 網域
 - 帳戶
-- 資產
+- 資產餘額
 - 資產定義
-- NFTs
-- RWAs
+- NFT
+- RWA
 - 觸發器
 - 交易
 
-使用在賬本狀態下屬於的小型描述或索引欄位的後設資料. 大型有效載荷應儲存在 WSV 外,並由一個摘要, URI 或 SoraFS 路徑引用.
+請將中繼資料用於屬於帳本狀態的小型描述性欄位或索引欄位。大型酬載應儲存在 WSV 之外，並以摘要、URI 或 SoraFS 路徑引用。
 
-關於選擇後設資料,資產 NFTs,RWAs 或鏈外儲存的指南,請參見 [後設資料和賬本儲存選擇](/zh-hant/guide/configure/metadata-and-store-assets.md).
+若要了解如何在中繼資料、資產、NFT、RWA 或鏈外儲存之間做選擇，請參閱[中繼資料與帳本儲存方式的選擇](/zh-hant/guide/configure/metadata-and-store-assets.md)。
 
-## 在 Taira 試看. {#try-it-on-taira}
+## 在 Taira 上試用 {#try-it-on-taira}
 
-透過正常的資源閱讀,可以看到後設資料.該命令列出目前具有後設資料的 Taira 資產定義:
+中繼資料可以透過一般的資源讀取看到。以下命令會列出目前帶有中繼資料的 Taira 資產定義：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -36,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-使用域名和帳戶的模式:
+網域與帳戶也使用相同的模式：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -46,20 +46,42 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-將空輸出視為有效的結果. 這意味著 Taira 物件的當前頁面沒有後設資料,而不是端點失敗了.
+請將空白輸出視為有效的結果。這表示目前這一頁的 Taira 物件沒有中繼資料，而不是端點發生失敗。
 
-## 更新後設資料 {#updating-metadata}
+## 更新中繼資料 {#updating-metadata}
 
-用 Iroha 特殊指令更改後設資料:
+中繼資料透過 Iroha 特殊指令變更：
 
-- [`SetKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue)插入或取代一個鑰匙
-- [`RemoveKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue) 刪除一個鑰匙
+- [`SetKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue) 插入或取代鍵
+- [`RemoveKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue) 移除鍵
+
+兩者都適用於網域、帳戶、資產定義、NFT、RWA 與觸發器。資產餘額有自己的一對指令：`SetAssetKeyValue` 與 `RemoveAssetKeyValue`。交易中繼資料是已簽署交易的一部分，之後無法變更。
+
+在交易中，中繼資料值預設最多可巢狀 8 層。此限制由鏈上參數 `max_metadata_depth` 設定。部分帳戶鍵保留給帳本自身使用，例如儲存資產移轉控制的鍵；對這些鍵的寫入會遭到拒絕。
 
 提交交易的授權主體必須具備目前執行階段驗證器要求的權限。如需預設權限介面，請參閱[權限權杖](/zh-hant/reference/permissions.md)。
 
+## CLI 的 JSON 輸入 {#json-input-for-the-cli}
+
+`meta set` 會從標準輸入讀取值，且只接受規範 JSON 形式：
+
+- 物件的鍵依字母順序排列
+- 各部分之間沒有空格或換行
+- 值之後沒有換行
+
+否則，命令會停止並顯示 `Json payload is valid but not in canonical lexical form`。請使用 `printf` 而非 `echo`，因為 `echo` 會加上換行。`jq -cSj .` 可以轉換大多數現有的 JSON 檔案：
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+同樣的規則也適用於權限的 `payload`。其外層的 JSON 可以包含空格與換行。
+
 ## 事件 {#events}
 
-中繼資料發生變更時會發出資料事件。通用事件有效負載為 `MetadataChanged<Id>`：
+中繼資料變更時會發出資料事件。通用的事件酬載為 `MetadataChanged<Id>`：
 
 ```mermaid
 classDiagram
@@ -74,17 +96,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-使用 [資料事件過濾器](/zh-hant/blockchain/filters.md#data-event-filters),只會訂閱對整合重要的實體型別或物件 ID 的後設資料事件.
+新增或取代鍵時的事件為 `MetadataInserted`，刪除鍵時則為 `MetadataRemoved`。
+
+使用[資料事件篩選器](/zh-hant/blockchain/filters.md#data-event-filters)，只訂閱與您的整合相關的實體類型或物件 ID 的中繼資料事件。
 
 ## 查詢 {#queries}
 
-後設資料會作為被查詢物件的一部分傳回。例如，可使用 [`FindAccountById`](/zh-hant/reference/queries.md#accounts-and-permissions)、[`FindDomainById`](/zh-hant/reference/queries.md#domains-and-peers) 或 [`FindAssetDefinitionById`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)。對於 NFTs，使用 [`FindNfts`](/zh-hant/reference/queries.md#assets-nfts-and-rwas) 或 [`FindNftsByAccountId`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)；對於 RWA 批次，使用 [`FindRwas`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)。然後讀取物件的後設資料欄位。NFT 查詢回應會將 NFT `content` 映射作為記錄的後設資料公開。
+中繼資料會作為所查詢物件的一部分回傳。例如，可以使用 [`FindAccountById`](/zh-hant/reference/queries.md#accounts-and-permissions)、[`FindDomainById`](/zh-hant/reference/queries.md#domains-and-peers) 或 [`FindAssetDefinitionById`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)。NFT 請使用 [`FindNfts`](/zh-hant/reference/queries.md#assets-nfts-and-rwas) 或 [`FindNftsByAccountId`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)，RWA 批次則使用 [`FindRwas`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)。然後讀取物件的中繼資料欄位。NFT 查詢回應會將 NFT 的 `content` 對應表公開為記錄中繼資料。
 
-後設資料鍵是帳本狀態的一部分，因此應保持穩定；如果 JSON 值能明確攜帶版本，就不要把應用程式特定的版本編碼到鍵名中。
+中繼資料的鍵是帳本狀態的一部分，因此應保持穩定。如果 JSON 值可以明確帶有版本資訊，就應避免將應用程式專屬且經常變動的版本編碼到鍵名中。

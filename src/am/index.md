@@ -1,70 +1,185 @@
 ---
 translation_locale: am
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
-  text: "ሰነድ"
-  tagline: "ዲተርሚኒስቲክ ብሎክቼይን መድረክ ለ SORA Nexus፣ SDKs እና ኦፕሬተር የስራ ፍሰቶች"
+  text: "ሰነዶች"
+  tagline: "መዝገቡ እንዴት እንደሚሠራ ይወቁ፣ የራስዎን አውታረ መረብ ያስኬዱ፣ በSORA Nexus ላይ ይገንቡ"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 አርማ"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "የHyperledger Iroha 3 አርማ"
+  actions:
+    - theme: brand
+      text: "ይጀምሩ"
+      link: /am/get-started/
+    - theme: alt
+      text: "እንዴት እንደሚሠራ ይመልከቱ"
+      link: /am/blockchain/iroha-explained
+
+journey:
+  title: "ከፊርማ እስከ መጨረሻው ሁኔታ"
+  details: "በመዝገቡ ላይ የሚደረግ እያንዳንዱ ለውጥ ተመሳሳይ መንገድ ይከተላል። አንድ ግብይት በአውታረ መረቡ ውስጥ ሲያልፍ ይከታተሉ፣ ወይም በቅርበት ለማየት አንድ ደረጃ ይምረጡ።"
+  steps:
+    - title: "ደንበኛው ግብይቱን ፈርሞ ወደ Torii ይልካል፤ Torii የአቻው የአውታረ መረብ መግቢያ በር ነው።"
+    - title: "Torii ፊርማውን፣ አውታረ መረቡንና ገደቦቹን ያረጋግጣል፤ ከዚያም ግብይቱን ወረፋ ውስጥ ያስገባል።"
+    - title: "የSumeragi መሪ ግብይቶችን ከወረፋው ወስዶ ቀጣዩን ብሎክ ለአረጋጋጮች ኮሚቴ ያቀርባል።"
+    - title: "አረጋጋጮች ብሎኩን ያስፈጽማሉ፣ ድምፅ ይሰጣሉ፣ ከዚያም ያጸድቁታል። የመዝገቡ ወቅታዊ ሁኔታ ይለወጣል፤ Kura ብሎኩን ያከማቻል።"
+    - title: "ክስተቶች የጸደቀውን ውጤት ያሳውቃሉ፤ ደንበኛውም ግብይቱ የመጨረሻ መሆኑን ያውቃል።"
+
+capabilities:
+  title: "Iroha ምን ማድረግ ይችላል"
+  details: "እያንዳንዱ የመድረኩ ክፍል፣ ከሚያብራራው ገጽ ጋር።"
+  groups:
+    - crest: sumeragi
+      title: "ስምምነት እና የማደግ አቅም"
+      items:
+        - title: "የSumeragi ስምምነት"
+          link: /am/blockchain/consensus
+        - title: "መስመሮች እና የውሂብ ቦታዎች"
+          link: /am/blockchain/lanes-and-dataspaces
+        - title: "አረጋጋጮች እና ስቴኪንግ"
+          link: /am/blockchain/staking
+        - title: "የመዝገቡ ወቅታዊ ሁኔታ እና የብሎክ ማከማቻ"
+          link: /am/blockchain/world
+    - crest: asset
+      title: "ንብረቶች እና መዛግብት"
+      items:
+        - title: "ንብረቶች"
+          link: /am/blockchain/assets
+        - title: "NFTዎች"
+          link: /am/blockchain/nfts
+        - title: "የገሃዱ ዓለም ንብረቶች"
+          link: /am/blockchain/rwas
+        - title: "የፋይናንስ መሣሪያዎች"
+          link: /am/blockchain/financial-instruments
+    - crest: account
+      title: "መለያዎች እና መዳረሻ"
+      items:
+        - title: "መለያዎች እና ተለዋጭ ስሞች"
+          link: /am/blockchain/accounts
+        - title: "ጎራዎች"
+          link: /am/blockchain/domains
+        - title: "ፈቃዶች እና ሚናዎች"
+          link: /am/blockchain/permissions
+        - title: "ባለብዙ ፊርማ መለያዎች"
+          link: /am/cookbook/multisig
+    - crest: ivm
+      title: "ውሎች እና አውቶሜሽን"
+      items:
+        - title: "ስማርት ውሎች"
+          link: /am/blockchain/smart-contracts
+        - title: "ቀስቅሴዎች"
+          link: /am/blockchain/triggers
+        - title: "ክስተቶች"
+          link: /am/blockchain/events
+        - title: "የMusubi ጥቅሎች"
+          link: /am/guide/tutorials/musubi
+    - crest: bank
+      title: "ክፍያዎች እና ሒሳብ ማወራረድ"
+      items:
+        - title: "ክፍያዎች"
+          link: /am/blockchain/payments
+        - title: "አብሮገነብ ኤስክሮ"
+          link: /am/blockchain/escrow
+        - title: "በውሂብ ቦታዎች መካከል ሒሳብ ማወራረድ"
+          link: /am/get-started/atomic-private-settlement
+        - title: "በስፖንሰር የሚሸፈኑ ክፍያዎች"
+          link: /am/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "ግላዊነት እና ማስረጃዎች"
+      items:
+        - title: "ማንነትን የሚሰውሩ ግብይቶች"
+          link: /am/blockchain/anonymous-transactions
+        - title: "የግል መለያ መረጃዎች"
+          link: /am/blockchain/ram-lfe
+        - title: "የFastPQ የማስፈጸም ማስረጃዎች"
+          link: /am/blockchain/fastpq
+    - crest: parliament
+      title: "አስተዳደር እና ሥራ ማስኬድ"
+      items:
+        - title: "ፓርላማ እና የቀጥታ ማሻሻያዎች"
+          link: /am/blockchain/governance
+        - title: "አውታረ መረብ መፍጠር እና ማስኬድ"
+          link: /am/guide/configure/peer-management
+        - title: "ውቅር"
+          link: /am/guide/configure/overview
+        - title: "መለኪያዎች"
+          link: /am/guide/advanced/metrics
+    - crest: bridge
+      title: "የNexus አገልግሎቶች"
+      items:
+        - title: "ክላውድ፣ ማከማቻ እና ዥረት"
+          link: /am/blockchain/sora-nexus-services
+        - title: "ወደ ሌሎች ሰንሰለቶች የሚያገናኙ ድልድዮች"
+          link: /am/blockchain/interoperability
+        - title: "የKaigi ጥሪዎች"
+          link: /am/guide/tutorials/kaigi
+        - title: "የኪስ ቦርሳ ግንኙነቶች"
+          link: /am/cookbook/wallet-connect
+    - crest: norito
+      title: "የገንቢ መሣሪያዎች"
+      items:
+        - title: "SDKዎች ለስድስት መድረኮች"
+          link: /am/guide/tutorials/
+        - title: "Torii API"
+          link: /am/reference/torii-endpoints
+        - title: "የNorito የውሂብ ቅርጸት"
+          link: /am/reference/norito
+        - title: "የትእዛዝ መስመር ደንበኛ"
+          link: /am/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "በ Iroha 3 / SORA Nexus ላይ ይገንቡ"
-  details: "በ Taira የሙከራ መረብ ይጀምሩ፣ የአሁኑን የግብይት ፍሰት ይማሩ እና ለምርት ዝግጁ መተግበሪያዎችን ለመገንባት ያተኮሩ የተግባር መመሪያዎችን ይጠቀሙ።"
+  title: "በIroha 3 / SORA Nexus ላይ ይገንቡ"
+  details: "በTaira የሙከራ መረብ ይጀምሩ፣ የአሁኑን የግብይት ሂደት ይወቁ፣ መተግበሪያዎችን ለመገንባት አጫጭር የኮድ ምሳሌዎችን ይጠቀሙ።"
   primaryAction:
-    text: "በ Taira ጀምር"
+    text: "በTaira ይጀምሩ"
     link: /am/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "የተግባር መመሪያ ስብስቡን ያስሱ"
+    text: "የኮድ ምሳሌዎች መመሪያውን ያስሱ"
     link: /am/cookbook/
   recipes:
-    title: "ታዋቂ የተግባር መመሪያዎች"
+    title: "ታዋቂ ምሳሌዎች"
     items:
-      - title: "ግብይትን ያስገቡ እና ያረጋግጡ"
+      - title: "ግብይት ማስገባት እና ማረጋገጥ"
         link: /am/cookbook/submit-and-verify-transactions
-      - title: "ሊለዋወጡ የሚችሉ ንብረቶችን ያንቀሳቅሱ"
+      - title: "እርስ በርስ የሚተካኩ ንብረቶችን ማስተላለፍ"
         link: /am/cookbook/fungible-assets
-      - title: "የብሎክቼይን መዝገብ ሁኔታን ይጠይቁ"
+      - title: "የመዝገብ ሁኔታን መጠየቅ"
         link: /am/cookbook/query-ledger-state
-      - title: "ክስተቶችን በዥረት ይልቀቁ"
+      - title: "ክስተቶችን በዥረት መቀበል"
         link: /am/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "መጀመር"
-    details: "የአሁኑን የስራ ቦታ ይገንቡ፣ የአካባቢ አውታረ መረብ ያስጀምሩ እና Iroha 3 CLI ን መጠቀም ይጀምሩ"
+    title: "መጀመሪያ"
+    details: "የአሁኑን የሥራ ቦታ ይገንቡ፣ የአካባቢ አውታረ መረብ ያስጀምሩ፣ Iroha 3 CLIን መጠቀም ይጀምሩ"
     link: /am/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
     title: "መመሪያ"
-    details: "SDKs፣ ምርጥ ልምዶችን፣ ውቅረትን፣ ደህንነትን እና የኦፕሬተር የስራ ፍሰቶችን ያግኙ"
+    details: "SDKዎችን፣ ምርጥ ልምዶችን፣ ውቅርን፣ ደህንነትን እና የኦፕሬተር የሥራ ሂደቶችን ያግኙ"
     link: /am/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
-    title: "አርክቴክቸር"
-    details: "Torii፣ Sumeragi፣ Norito፣ IVM እና Nexus የውሂብ-ቦታ ሞዴልን ይረዱ"
+    title: "የሥርዓት ንድፍ"
+    details: "Toriiን፣ Sumeragiን፣ Noritoን፣ IVMን እና የNexusን የውሂብ ቦታ ሞዴል ይረዱ"
     link: /am/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
     title: "ማጣቀሻ"
-    details: "የአሁኑን ሁለትዮሽ፣ የብሎክቼይን ጀነሲስ፣ Torii እና የተኳኋኝነት ማመሳከሪያ ገጾችን ያማክሩ"
+    details: "ስለ ሁለትዮሽ ፋይሎች፣ ጀነሲስ፣ Torii እና ተኳኋኝነት የተዘጋጁ ወቅታዊ የማጣቀሻ ገጾችን ይመልከቱ"
     link: /am/reference/
 footer: true
 ---

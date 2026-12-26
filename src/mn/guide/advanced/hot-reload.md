@@ -1,45 +1,52 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Халуун дахин ачаалалт Iroha нь Docker Саванд {#hot-reload-iroha-in-a-docker-container}
+# Docker контейнер дахь Iroha-г шууд солих {#hot-reload-iroha-in-a-docker-container}
 
-Зөвхөн локал алдааг олж засахад халуун ачаалал ашигла. Энгийн локал хөгжүүлэлтэд хэв шинжийг дахин байгуулах эсвэл шинэ Kagami багцаас үүсгэсэн Docker Compose стекээ дахин эхлүүлэхийг илүүд үзнэ үү.
+Шууд солихыг зөвхөн дотоод дебагт ашиглана уу. Дотоод ердийн хөгжүүлэлтэд дүрсийг дахин бүтээх эсвэл Kagami-ийн шинэ багцаас үүсгэсэн Docker Compose стекийг дахин эхлүүлэхийг эрхэмлэнэ үү.
 
-## Сүлжээний хамтрагч Binary-г солих {#replace-the-peer-binary}
+## Пирийн бинар файлыг солих {#replace-the-peer-binary}
 
-Дээд түвшний ажлын орчингоос Linux-тэй нийцсэн демон бинар гаргаж ав:
+Эх нэгдсэн төслөөс (workspace) Linux-ийн дэмоны бинар файлыг бүтээнэ үү. Бүтээх зорилт нь дүрсийн CPU-ийн төрөл болон C сантай таарах ёстой, жишээ нь:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Үүнийг ажиллаж байгаа сүлжээний оролцогч контейнерт хуулж, дараа нь тэр контейнерийг дахин эхлүүлнэ үү:
+Түүнийг ажиллаж буй пирийн контейнерт хуулаад, дараа нь тэр контейнерийг дахин эхлүүлнэ үү:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-Савны нэрийг нотлохын тулд `docker ps`-ийг ашиглана уу. Үүссэн стэкт сүлжээний түнш савнууд `./docker-compose.yml`-ээр тодорхойлогддог.
+Бүх пир Iroha-ийн ижил хувилбарыг ажиллуулах ёстой. Протокол эсвэл гүйцэтгэлийн бодлого нь өөр пирүүд хоорондоо холбогдохоос татгалзана.
 
-## Нэг удаагийн сүлжээнд блокчэйн үүсгэгчийг дахин амлах {#recommit-genesis-in-a-disposable-network}
+Контейнерийн нэрийг `docker ps`-ээр нягтална уу. Үүсгэсэн стект пирийн контейнеруудыг `./docker-compose.yml` тодорхойлдог.
 
-Сүлжээний хамтрагч нь сан нь хоосон үед л блокчэйн генийг эхлүүлдэг. Түр хэрэглээний Docker сүлжээний хувьд багцыг зогсоож, үүсгэсэн төлөвийг устгаж, гарын үсэг зурсан блокчэйн гений багцыг дахин үүсгэх эсвэл солиж, дахин эхлүүлнэ:
+## Түр зуурын сүлжээнд генезисийг дахин эцэслэн батлах {#recommit-genesis-in-a-disposable-network}
+
+Пир зөвхөн хадгалах сан нь хоосон үед генезисийг эцэслэн батална. Түр зуурын Docker сүлжээний хувьд стекийг зогсоож, хуучин багцыг төлөвтэй нь хамт устгаад, шинэ багц үүсгэж, дахин эхлүүлнэ үү:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-Төлөв байдал нь хадгалагдах ёстой сүлжээнд блокчейн генезисийг сольж болохгүй.
+Энэ нь хуучин сүлжээний бүртгэлийг устгана. Үзүүлсэнчлэн Compose файлыг багцын хавтасны гадна хадгална уу. `kagami docker` зөвхөн BLS-normal баталгаажуулагчийг дэмждэг бөгөөд энэ нь `localnet generate`-ийн анхдагч сонголт юм.
+
+Төлөвийг нь хадгалах ёстой сүлжээнд генезисийг бүү соль.
 
 ## Өөрийн тохиргоог ашиглах {#use-custom-configuration}
 
-Одоогийн сүлжээний хөршийн тохиргоо нь TOML байна. Үүсгэсэн `config.toml`, `genesis.signed.nrt` ба холбогдох түлхүүр файлуудыг савны замууд руу холбох mount хийх эсвэл хуулж оруулна уу зураг, дараа нь сүлжээний хөршийг дахин эхлүүл. Үүсгэсэн файлуудыг нэгт байлга; өөр өөр Kagami ажиллуулсан файлуудыг холих нь десериализаци эсвэл нийцлийн алдаа үүсгэж болзошгүй.
+Пирийн тохиргоо нь TOML форматтай. Үүсгэсэн багцад пир бүрд нэг файл байна: `peer0.toml`-оос `peer3.toml` хүртэл. Compose файл тэдгээр тус бүрийг хэштэй нь хамт агуулж, пирийн түлхүүр болон төлөвийг `./localnet/nodes/`-оос холбоно.
+
+Тохиргоог өөрчлөхийн тулд `./localnet` доторх пирийн файлыг засаж, `kagami docker`-ийг `--force`-той дахин ажиллуулаад, стекийг дахин эхлүүлнэ үү. Контейнер доторх хуулбарыг бүү зас. Үүсгэсэн файлуудыг хамтад нь хадгална уу: зангилаа гарын үсэгтэй генезистэйгээ таарахгүй тохиргооноос татгалздаг.

@@ -69,6 +69,38 @@ does not permit commercial use. The setup downloads the
 neither model is redistributed here. Review both model cards and the license
 before use.
 
+## Graphics
+
+Use an animated graphic when order or movement is the point, and Mermaid for a
+static structure. Put the explanation in an ordered list inside the component.
+The list is normal page text, so search, translation, and readers without
+JavaScript still get it:
+
+```md
+<FlowScene name="trigger">
+
+1. A transaction changes the ledger, and the change produces an event.
+2. Iroha compares the event with the filter of each trigger.
+3. The matching trigger starts its action under its own authority.
+4. The action changes the world state as part of the same block.
+
+</FlowScene>
+```
+
+| Component | Shows | Defined in |
+| --- | --- | --- |
+| `FlowScene` | Messages that move between parts of a system | `graphics/scenes.ts` |
+| `ByteLayout` | The fields of a binary header | `graphics/byte-layouts.ts` |
+| `CommitteeBloom` | A validator committee that you can take offline | `graphics/committee.ts` |
+| `ShardRecovery` | Erasure-coded rows that you can lose and rebuild | `graphics/ShardRecovery.vue` |
+| `EpochTimeline` | The handover between two validator committees | `graphics/EpochTimeline.vue` |
+
+The files are in `.vitepress/theme/`. The list must have one item for each step of
+the scene, and unit tests check the scene data. Add every new word inside a
+graphic to `graphics/labels.ts` and to all locales in
+`graphics/label-translations.ts`. Animations stop when a reader asks the system
+for reduced motion.
+
 ## Generated References
 
 Only maintainers should refresh generated material. Use a clean Iroha checkout

@@ -1,34 +1,33 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 產業資產保證 {#native-asset-escrow}
+# 原生資產託管 {#native-asset-escrow}
 
-本地保證是對數值資產進行賬本管理的保管機制.而不是將資產傳送到應用程式擁有的帳戶,並依賴應用程式程式碼來保護該帳戶,託管 ISIs 將價值轉移到確定性協議保管帳戶中,並記錄託管的生命週期在世界狀態.
+原生託管是由帳本管理的數值資產保管機制。使用託管時，不必將資產傳送到應用程式擁有的帳戶，再依賴應用程式程式碼來保護該帳戶；託管 ISI 會將價值移入確定性的協定保管帳戶，並將託管的生命週期記錄在世界狀態中。
 
-使用本地託管用於市場結算,Aitai式的鏈外支付協調,里程碑鎖和需要賬本可見生命週期狀態的保護託管工作流.
+原生託管適用於市集結算、Aitai 式的鏈外付款協調、里程碑鎖定，以及在指名帳戶鑑證條件已滿足後釋放的付款。每筆記錄都是公開的帳本狀態。
 
 ## 概念 {#concepts}
 
-|概念|描述|
+| 概念 | 說明 |
 | --- | --- |
-|`EscrowId`|被呼叫者選擇的識別符號包裹一個雜湊. 在透明和匿名的保證券中,它必須是獨特的. |
-|`AssetEscrowRecord`|透明的數值資產保證或鎖定記錄.|
-|`AnonymousAssetEscrowRecord`|透過無效證書,承諾和證明附件支援的保證記錄.|
-|託管帳戶|來自鏈 ID,保證券 ID 和資產定義的確定性協議帳戶. |
-|證據的.|證據雜湊可以識別賬單,判決,訊息,儲存表或其他離鏈的證據.證據的有效載荷本身沒有儲存在保險記錄中. |
+| `EscrowId` | 由呼叫者選定、封裝雜湊的識別碼。它在該網路的所有託管與鎖定中必須是唯一的。 |
+| `AssetEscrowRecord` | 單一託管或鎖定的記錄。其類型為 `Marketplace`、`Lock` 或 `Conditional`。 |
+| 保管帳戶 | 由網路 ID、託管 ID 與資產定義衍生的確定性協定帳戶。沒有任何人持有其金鑰。 |
+| 佐證雜湊 | 佐證雜湊可以識別發票、判決、訊息、儲存資訊清單或其他鏈外佐證資料。佐證資料的酬載本身不會儲存在託管記錄中。 |
 
-透明記錄包含賣方,選購者,資產定義,總額,保管帳戶,生命週期狀況,行為型別,剩餘金額,選擇性釋放許可權,可選的過期時間印,證據雜湊,時間印和可選的解決細節.
+記錄包含賣方、選用的買方、資產定義、總金額、保管帳戶、生命週期狀態、行為類型、剩餘金額、選用的釋放授權主體、選用的到期時間戳記、佐證雜湊、條件、時間戳記，以及選用的解決詳細資料。
 
-擔保金額必須是正數資產量,並且必須符合資產定義的數值規範.當擔保金或鎖存活時,通用資產轉讓不能耗盡保管帳戶;以下描述的擔保金 ISIs 是擔保金的退出路徑.
+託管金額必須是正數的數值型資產數量，且必須符合資產定義的數值規格。在託管或鎖定有效期間，一般的資產移轉無法提走保管帳戶中的資產；保管的退出途徑為下述託管 ISI。只要仍有有效的託管使用某個資產定義，就無法將其取消註冊。
 
-## 市場託管 {#marketplace-escrow}
+## 市集託管 {#marketplace-escrow}
 
-市場託管協調鏈上資產釋放與鏈外支付或交貨工作流程.
+市集託管會將鏈上的資產釋放，與鏈外的付款或交付工作流程加以協調。
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-|ISI|誰提出了?|影響|
+| ISI | 送出者 | 效果 |
 | --- | --- | --- |
-|`OpenAssetEscrow`|賣家|鎖定賣方數值資產在協議保管中,並建立一個 `Open`市場記錄. |
-|`AcceptAssetEscrow`|買家|記錄買方並將 `Open`轉移到 `Accepted`.賣方不能接受自己的託管. |
-|`MarkEscrowPaymentSent`|接受的買家|在買方傳送鏈外支付後,轉移`Accepted`到 `PaymentSent`. |
-|`ReleaseAssetEscrow`|賣家|轉移`PaymentSent`到 `Released`並將全部託管轉移給買方. |
-|`CancelAssetEscrow`|賣家|轉移 `Open`或 `Accepted`到 `Cancelled`並在支付標記之前退款給賣方. |
-|`OpenEscrowDispute`|賣家或被接受的買家|移動 `Accepted`或 `PaymentSent`到 `Disputed`,並新增證據. |
-|`ResolveEscrowDispute`|在 `CanResolveEscrowDispute` 中的帳戶|轉移`Disputed`到 `Resolved`,並將金額分為買方和賣方. |
+| `OpenAssetEscrow` | 賣方 | 將賣方的數值資產鎖定於協定保管之中，並建立 `Open` 市集記錄。 |
+| `AcceptAssetEscrow` | 買方 | 記錄買方，並將 `Open` 轉為 `Accepted`。賣方不能接受自己的託管。 |
+| `MarkEscrowPaymentSent` | 已接受託管的買方 | 在買方送出鏈外付款之後，將 `Accepted` 轉為 `PaymentSent`。 |
+| `ReleaseAssetEscrow` | 賣方 | 將 `PaymentSent` 轉為 `Released`，並將全部託管金額移轉給買方。 |
+| `CancelAssetEscrow` | 賣方 | 在標記付款之前，將 `Open` 或 `Accepted` 轉為 `Cancelled`，並退款給賣方。 |
+| `OpenEscrowDispute` | 賣方或已接受託管的買方 | 將 `Accepted` 或 `PaymentSent` 轉為 `Disputed`，並附加佐證雜湊。 |
+| `ResolveEscrowDispute` | 具有 `CanResolveEscrowDispute` 的帳戶 | 將 `Disputed` 轉為 `Resolved`，並在買方與賣方之間分配金額。 |
 
-爭端解決金額必須是非負面的,並且 `buyer_amount + seller_amount`必須等於託管金額.零價值的結算段被允許,但整個分開必須佔鎖定餘額.
+解決爭議的金額不得為負數，且 `buyer_amount + seller_amount` 必須等於託管金額。其中一方的金額可以為零，但分配總額必須完整涵蓋已鎖定的餘額。
 
-### Rust 舉例 {#rust-example}
+### Rust 範例 {#rust-example}
 
-這種例子假設賣方和買方的帳戶已經存在,資產定義被註冊為數值,並且賣方有足夠的餘額.
+此範例假設賣方與買方帳戶已經存在、資產定義已註冊為數值型，且賣方有足夠的餘額。每個帳戶各自支付交易費用。`submit` 會在交易最終確認後回傳。
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## 一般資產鎖 {#generic-asset-locks}
+若要讀取結果，請參閱[查詢與事件](#queries-and-events)。
 
-資產鎖使用相同的保管記錄型別,但它們不是買家-賣家的報價.它們鎖定了目的地帳戶的資金,並需要另一個發放許可權部門提取資金.
+## 通用資產鎖定 {#generic-asset-locks}
 
-|ISI|誰提出了?|影響|
+資產鎖定使用相同的保管記錄型別，但並不是買賣雙方之間的要約。它會為目的地帳戶鎖定資金，並可選擇要求由另一個釋放授權主體提取資金。
+
+| ISI | 送出者 | 效果 |
 | --- | --- | --- |
-|`OpenAssetLock`|來源帳戶|鎖定正額,記錄目的地作為記錄買家,並設定狀態為 `Locked`. |
-|`DrawdownAssetLock`|釋放許可權帳戶；未設定釋放許可權時則為目的地帳戶|轉移部分或全部剩餘的監護到目的地.|
-|`CancelAssetLock`|鎖開啟器|取消一個活躍的鎖,並退還剩餘的金額給開啟器. |
-|`ExpireAssetLock`|經過最後期限後的任何交易授權主體機構|在過去使用 `expires_at_ms` 的鎖期到期,並將剩餘的金額退還給開啟器. |
+| `OpenAssetLock` | 來源帳戶 | 鎖定一筆正數金額，將目的地記錄為該筆記錄的買方，並將狀態設為 `Locked`。 |
+| `DrawdownAssetLock` | 釋放授權主體；若未設定釋放授權主體，則為目的地 | 將剩餘保管金額的一部分或全部移轉至目的地。 |
+| `CancelAssetLock` | 建立鎖定的帳戶 | 取消作用中的鎖定，並將剩餘金額退還給該帳戶。 |
+| `ExpireAssetLock` | 期限之後的任何交易授權主體 | 在區塊時間達到 `expires_at_ms` 後使鎖定到期，並將剩餘金額退還給開立者。沒有 `expires_at_ms` 的鎖定無法到期。 |
 
-`DrawdownAssetLock`在 `Locked`中保持記錄,而部分數額仍然存在.當剩餘數量達到零時,狀態將成為`DrawnDown`,並且記錄會關閉.
+`DrawdownAssetLock` 與 `CancelAssetLock` 都帶有簽署者預期的剩餘金額。如果其他交易先變更了鎖定，金額就會不一致，指令也會失敗。因此，重試不會造成重複付款。
+
+只要仍有剩餘金額，`DrawdownAssetLock` 就會讓記錄維持在 `Locked`。剩餘金額歸零時，狀態會變為 `DrawnDown`，記錄隨即關閉。
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python 目前暴露了一般鎖的高階輔助器: `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, 和 `expire_asset_lock`. 對於市場和匿名的託管 Python, 使用規範 `InstructionBox` JSON 透過 SDK 現在, JSON 逃離門,或透過一個 SDK 這揭示了一流的託管製造商.
+若鎖定有期限，請在開立時傳入 `Some(expires_at_ms)`。在該時間之後，任何帳戶都可以送出 `ExpireAssetLock::new(lock_id)`。
+
+## 條件式託管 {#conditional-escrow}
+
+條件式託管會鎖定資金，直到稱為鑑證者的指名帳戶確認一系列條件為止。無須由任何一方手動釋放資金：最後一次相符的鑑證會將全部金額支付給受益人。
+
+| ISI | 送出者 | 效果 |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | 來源帳戶 | 鎖定一筆正數金額，並記錄受益人、條件與到期時間。狀態為 `Locked`。 |
+| `AttestEscrowCondition` | 條件所指名的鑑證者 | 為下一個條件記錄一個值。最後一個條件會將全部金額釋放給受益人，並設定 `Released`。 |
+| `ExpireConditionalEscrow` | 期限之後的任何交易授權主體 | 將全部金額退還給開立者，並設定 `Expired`。 |
+
+<FlowScene name="conditionalEscrow">
+
+1. 開立者將資金鎖定在沒有任何人可以代為簽署的保管帳戶中。
+2. 每位鑑證者依序確認自己的條件。
+3. 最後一次確認會將全部金額支付給受益人。
+4. 如果期限先到，任何人都可以觸發退款給開立者。
+
+</FlowScene>
+
+條件有兩種：
+
+- `Oracle` 指明一位鑑證者、一個序號與一項測試。測試可以是 `Equals`，用於比較布林值、文字或數量；也可以是 `QuantityAtMost`，接受不超過上限的數量。
+- `Within` 設定一個時間範圍，從開立託管的區塊開始計算。每個託管最多只能有一個。
+
+適用下列規則：
+
+- 一個託管有 1 至 64 個具有唯一 ID 的條件，且至少一個是 `Oracle`。它最多可帶有 64 個佐證雜湊。
+- 序號從 1 開始，且沒有間斷。鑑證者必須依此順序進行操作。
+- 若鑑證的值未通過測試，該鑑證會遭到拒絕，且不會變更任何內容。
+- 期限為 `expires_at_ms` 或 `Within` 時間範圍的結束時間，以較早者為準。期限過後的鑑證會遭到拒絕。
+- 開立者無法取消或變更託管。
+
+在此範例中，倉庫確認已交貨，然後檢驗員回報溫度不超過 8 度：
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+條件式託管也可以作為原子結算的一個結算分支。請參閱[金融工具](/zh-hant/blockchain/financial-instruments.md#settlement)。
+
+## 由合約控制的鎖定 {#contract-controlled-locks}
+
+智慧合約可以持有只有該合約才能動用的鎖定。付款方簽署對合約的呼叫，合約則在同一筆交易中開立鎖定。此後，付款方與目的地都無法直接提取、取消或使鎖定到期：每次變更都必須來自同一個已部署的合約。
+
+Kotodama 合約使用下列函式：
+
+| 函式 | 效果 |
+| --- | --- |
+| `ledger::asset_lock::open` | 以合約選定的鍵鎖定一筆金額。 |
+| `ledger::asset_lock::drawdown` | 將部分或全部剩餘金額支付給目的地。 |
+| `ledger::asset_lock::cancel` | 將剩餘金額退還給付款方。 |
+| `ledger::asset_lock::expire` | 在 `expires_at_ms` 之後退還剩餘金額。 |
+
+`release_until_ms` 設定合約可以撥付款項的最後時間。`cancel_not_before_ms` 設定合約可以取消的最早時間。兩者在開立鎖定時即固定。對應的 ISI（例如 `OpenControlledAssetLockV1`）若由帳戶在合約呼叫之外送出，會遭到拒絕。
 
 ## 爭議 {#disputes}
 
-一個市場託管可以從 `Accepted`或 `PaymentSent`進入爭端.只有註冊的賣家或買家才能開啟爭端.解決需要 `CanResolveEscrowDispute`,無論是直接向解決者帳戶授予,還是透過角色繼承.
+市集託管可以從 `Accepted` 或 `PaymentSent` 進入爭議。只有記錄中的賣方或買方可以提出爭議。解決爭議需要 `CanResolveEscrowDispute`，可以直接授予解決者帳戶，也可以透過角色繼承。
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## 匿名的託管 {#anonymous-escrow}
-
-匿名保證券使用相同的市場生命週期,但資金和關閉資產的流動都受到保護.公開記錄仍然儲存賣方,買家,狀態,證明雜湊,時刻印章和與證據連結的移動記錄.遮蔽票據中的數額和收件人以承諾,廢除符和證明附件表示.
-
-|透明 ISI |匿名 ISI|
-| --- | --- |
-|`OpenAssetEscrow`|`OpenAnonymousAssetEscrow`|
-|`AcceptAssetEscrow`|`AcceptAnonymousAssetEscrow`|
-|`MarkEscrowPaymentSent`|`MarkAnonymousEscrowPaymentSent`|
-|`ReleaseAssetEscrow`|`ReleaseAnonymousAssetEscrow`|
-|`CancelAssetEscrow`|`CancelAnonymousAssetEscrow`|
-|`OpenEscrowDispute`|`OpenAnonymousEscrowDispute`|
-|`ResolveEscrowDispute`|`ResolveAnonymousEscrowDispute`|
-
-錢包或證明工具必須構建證明附件和公共輸入.開放創造了一個保險承諾.釋放,取消和匿名糾紛解決必須花費一個保險承諾並建立該行動所需的買方,賣方或分產承諾.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-對於底層的遮蔽交易模式,見 [匿名交易](/zh-hant/blockchain/anonymous-transactions.md).
+## SDK 用法 {#sdk-usage}
 
-## SDK 使用 {#sdk-usage}
+各 SDK 涵蓋原生託管的不同部分。Rust 具有完整的具型別資料模型。
 
-在 SDKs 中,託管支援的曝光方式不同. Rust 具有標準型別的資料模型. Python 目前暴露了通用資產鎖定輔助器.JavaScript 和 TypeScript 使用 Kotodama 託管主機呼叫. Kotlin/JVM 和 Swift 為市場和匿名託管提供型別的有效載荷構建者.
-
-|SDK|使用這個表面.|範圍|
+| SDK | 使用的介面 | 範圍 |
 | --- | --- | --- |
-| [Rust](#rust-sdk) |`iroha::data_model::isi::escrow`|商場託管,通用鎖,匿名託管,查詢和活動.|
-| [Python](#python-asset-locks) |`Instruction.open_asset_lock`,`TransactionDraft.open_asset_lock`,和客戶 `*_and_wait`的助手 |市場和匿名託管還不是一流的 Python 方法. |
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) |`compileKotodamaProgram`從 `@iroha/iroha-js/kotodama-compiler` |Kotodama 合約中的託管主機呼叫。 |
-| [Kotlin / JVM](#kotlin-and-jvm) |在 `org.hyperledger.iroha.sdk.core.model.instructions` 中的`InstructionTemplate`類|市場和匿名的託管定製說明模板. |
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders`和`IrohaSDK.build*Escrow*`的助手 |市場和匿名託管 Norito JSON 指令有效載荷. |
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | 所有託管與鎖定的指令、查詢及事件。 |
+| [Python](#python-asset-locks) | `TransactionDraft` 方法與用戶端 `*_and_wait` 輔助函式 | 通用資產鎖定與條件式託管，以及記錄查詢。 |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` 函式，以及來自 `@iroha/iroha-js/kotodama-compiler` 的 `compileKotodamaProgram` | 條件式託管、取消資產鎖定，以及 Kotodama 合約內的託管呼叫。 |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` 中的 `InstructionTemplate` 類別 | 市集託管。 |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` 與 `IrohaSDK.build*Escrow*` 輔助函式 | 市集託管與取消資產鎖定。 |
 
-下面的例子側重於指令構建. 帳戶融資,簽名管理和交易提交遵循每個 SDK 的正常流量.
+以下範例著重於指令的建構。帳戶資金、簽章管理與交易送出，則依照各 SDK 的一般流程進行。
 
 ### Rust SDK {#rust-sdk}
 
-當您需要完整的本地覆蓋或查詢/事件支援時使用 Rust SDK. 上面的例子顯示了市場釋出,通用鎖定拉,爭端解決和匿名保證構建與 `iroha::data_model::isi::escrow`.
+需要完整的原生功能涵蓋範圍，或查詢與事件支援時，請使用 Rust SDK。上述範例以 `iroha::data_model::isi::escrow` 示範市集釋放、通用鎖定提取、條件式釋放與爭議解決。
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
+`FindAssetEscrowById` 需要 `CanReadAllLedgerData` 權限。沒有此權限的賣方或買方，可以使用 `FindAssetEscrowsBySeller` 或 `FindAssetEscrowsByBuyer` 查詢自己的記錄。
+
 ### Python 資產鎖定 {#python-asset-locks}
 
-Python SDK 將一流的輔助者暴露在通用資產鎖中. 使用它們進行里程碑式支付,釋放授權主體機構的提款,開戶方取消和過期退款.
+Python SDK 為通用資產鎖定提供完整支援的輔助函式。可用於里程碑付款、由釋放授權主體提取、由開立者取消，以及到期退款。用戶端設定決定所使用的網路，`fee_payment` 則設定由誰支付費用。
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-對於雙方鎖,遺漏 `release_authority`;目的地帳戶可以提交 `drawdown_asset_lock`.
+對於雙方鎖定，請省略 `release_authority`；目的地帳戶隨後即可送出 `drawdown_asset_lock`。如果在提取時省略 `expected_remaining_amount`，用戶端會先讀取記錄並使用其目前的值。`cancel_asset_lock_and_wait` 一律需要該引數。
 
-### JavaScript 和 TypeScript Kotodama {#javascript-and-typescript-kotodama}
+對於條件式託管，請使用 `open_conditional_escrow_and_wait`、`attest_escrow_condition_and_wait` 與 `expire_conditional_escrow_and_wait`。以 `iroha_python.settlement` 中的 `OracleCondition` 與 `DeadlineCondition` 建構條件。
 
-其他 JavaScript SDK 目前沒有曝光直接的本地託管交易構建者. JavaScript 或 TypeScript 部署的應用 Kotodama 合同,編譯託管主機呼叫 Kotodama 編譯器.
+### JavaScript 與 TypeScript Kotodama {#javascript-and-typescript-kotodama}
 
-原生託管主機呼叫需要明確的訪問提示,因為編譯器無法為不透明託管 ISIs 獲得更窄的訪問集合.在出口入口點上使用呼叫`escrow_*`內建的野生卡指引.
+JavaScript SDK 可直接建構條件式託管指令：
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` 會建構期限之後的退款，而 `buildCancelAssetLockInstruction` 會取消通用資產鎖定。
+
+若為市集託管，請編譯呼叫 `ledger::escrow` 的 Kotodama 合約：
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-在爭端中,使用 `escrow_open_dispute(offer, evidence)` 和 `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`.匿名託管主機呼叫接受 Norito 請求有效載荷位元組,例如 `anonymous_escrow_open_offer(request)`.
+其他函式包括 `ledger::escrow::accept`、`mark_payment_sent`、`cancel`、`open_dispute` 與 `resolve_dispute`。[原生託管範例程式](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)涵蓋完整的市集生命週期。
 
-### Kotlin 和 JVM {#kotlin-and-jvm}
+### Kotlin 與 JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK 模型本地託管作為自定義指令模板.每個模板驗證了所需的欄位,並揭示了交易構造商使用的定律引數地圖.
+Kotlin/JVM SDK 將原生託管建模為自訂指令範本。每個範本都會驗證必要欄位，並公開交易建構器所使用的規範引數對應表。
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-匿名模板可提供: `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction`, 和 `ResolveAnonymousEscrowDisputeInstruction`. Android Java呼叫者可以使用匹配 `NativeEscrowInstructions.*` 建築師從 Android 藝術品.
+Android Java 呼叫者可以使用 Android 構件中對應的 `NativeEscrowInstructions.*` 建構器。
 
-### Swift 和iOS {#swift-and-ios}
+### Swift 與 iOS {#swift-and-ios}
 
-Swift SDK 將保證說明構建為 Norito JSON 的有效載荷. 直接使用 `NativeEscrowInstructionBuilders`,或者在您的應用程式已經擁有一個 `IrohaSDK`例項時,撥打對等式的 `IrohaSDK.build*Escrow*`輔助器.
+Swift SDK 會將託管指令建構為 Norito JSON 酬載。請直接使用 `NativeEscrowInstructionBuilders`；如果您的應用程式已持有 `IrohaSDK` 執行個體，則可以呼叫對等的 `IrohaSDK.build*Escrow*` 輔助函式。
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-匿名的 Swift 構建者採用無效列表,輸出承諾列表,證明詞典和可選的 `rootHint`值.爭端解決許可權代幣是`NativeEscrowPermissions.canResolveEscrowDispute`.
+`NativeEscrowInstructionBuilders.cancelAssetLock` 會取消通用資產鎖定。爭議解決者權限權杖可透過 `NativeEscrowPermissions.canResolveEscrowDispute` 取得。
 
-## 查詢和事件 {#queries-and-events}
+## 查詢與事件 {#queries-and-events}
 
-使用保證查詢狀態頁面,調整工作和支援工具:
+狀態頁面、對帳工作與支援工具，請使用託管查詢：
 
-|查詢|目的|
-| --- | --- |
-|`FindAssetEscrowById`|按 `EscrowId`閱讀一個透明的託管或鎖定.|
-|`FindAssetEscrows`|列出透明的託管和鎖定記錄.|
-|`FindAssetEscrowsBySeller`|列出賣家或鎖開戶開啟的記錄. |
-|`FindAssetEscrowsByBuyer`|列出買方接受的市場保證券或針對目的地鎖定. |
-|`FindAssetEscrowsByStatus`|在 `AssetEscrowStatus`之前列出記錄. |
-|`FindAnonymousAssetEscrowById`|透過 `EscrowId`閱讀一個匿名的託管.|
-|`FindAnonymousAssetEscrows*`|按所有記錄,賣家,買家或身份列出匿名託管.|
+| 查詢 | 用途 | 可執行者 |
+| --- | --- | --- |
+| `FindAssetEscrowById` | 依 `EscrowId` 讀取單一託管或鎖定。 | `CanReadAllLedgerData` 的持有者 |
+| `FindAssetEscrows` | 列出託管與鎖定記錄。 | `CanReadAllLedgerData` 的持有者 |
+| `FindAssetEscrowsByStatus` | 依 `AssetEscrowStatus` 列出記錄。 | `CanReadAllLedgerData` 的持有者 |
+| `FindAssetEscrowsBySeller` | 列出由賣方或建立鎖定的帳戶所開立的記錄。 | 該賣方 |
+| `FindAssetEscrowsByBuyer` | 列出由買方接受的市集託管，或付款給某個目的地的鎖定與條件式託管。 | 該買方 |
+| `FindAssetEscrowsByAssetDefinitionV1` | 列出持有某一資產定義的所有託管。 | 資產定義的擁有者 |
 
-`EscrowEventFilter` 可以訂閱透明的本地託管和按託管鎖定活動 ID, 銷售者,買家,狀態和事件設定面具. `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, 和 `Resolved`. 透過匿名的託管查詢來檢查匿名託管記錄.
+在首次執行 `FindAssetEscrowsByAssetDefinitionV1` 查詢之前，擁有者需針對該資產定義送出一次 `InitializeAssetEscrowReadScopeV1`。
 
-## 運營說明 {#operational-notes}
+`EscrowEventFilter` 可以依託管 ID、賣方、買方、狀態與事件集遮罩，訂閱託管與鎖定事件。此事件系列包括 `Opened`、`Accepted`、`PaymentSent`、`Released`、`Cancelled`、`Expired`、`Disputed`、`Attested` 與 `Resolved`。鎖定提取會發出 `Released`。
 
-- 儲存大型賬單,聊天日誌,判斷或審計包在託管記錄之外,並將它們的雜湊作為證據.
-- 在申請中使用穩定的 `EscrowId`衍生值,以便重新嘗試不能為相同的報價建立重複託管.
-- 授予 `CanResolveEscrowDispute`僅為經營爭端程式的帳戶或角色.
-- 視支付鏈外驗證為應用政策. Iroha 記錄保管和生命週期過渡;它不單獨驗證法定或外部支付軌道.
+## 維運注意事項 {#operational-notes}
+
+- 將大型發票、聊天記錄、判決或稽核檔案包儲存在託管記錄之外，並附上其雜湊作為佐證資料。
+- 在應用程式中使用穩定的 `EscrowId` 衍生方式，避免重試時為同一個要約建立重複的託管。
+- 只將 `CanResolveEscrowDispute` 授予負責處理爭議程序的帳戶或角色。
+- 將鏈外付款的驗證視為應用程式政策。Iroha 會記錄保管與生命週期轉換，但本身不會驗證法幣或外部支付管道。

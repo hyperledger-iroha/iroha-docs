@@ -1,7 +1,7 @@
 # Accounts
 
 An account is an authority that can sign transactions and own ledger state.
-In the current Iroha 3 data model, `AccountId` is canonical and domainless:
+`AccountId` is canonical and does not contain a domain:
 it is derived from the account controller and encoded canonically as
 [I105](/reference/i105.md). Human-readable domain and dataspace context belongs
 to separate account-alias bindings.
@@ -18,7 +18,7 @@ A registered `Account` contains:
 
 The transaction payload used to create an account is `NewAccount`. It carries
 the same identity, metadata, label, UAID, and opaque ID fields used by the
-registered account.
+registered account, and an optional `controller`.
 
 `uaid` complements the canonical `AccountId`; it does not replace it. Use it
 when Nexus services need a stable user or organization handle across
@@ -31,22 +31,44 @@ service-layer flow.
 
 ## Account controllers
 
-The controller defines how the account authorizes actions. The default client
-flow uses an Ed25519 key pair, but the data model also supports richer
-controllers such as multisignature policy controllers.
+The controller defines how the account authorizes actions. There are two kinds:
+
+| Controller | How it signs |
+| --- | --- |
+| Single key | One key pair signs for the account. The default client configuration uses Ed25519. |
+| Multisignature | Several keys sign. Each key has a weight, and a transaction needs signatures whose weights reach a threshold. |
+
+The account ID is a commitment to the controller: a fixed-length value that
+identifies the key or policy but does not reveal it. The network records the key of
+a single-key account when the account first signs. A multisignature account must
+state its policy when it is registered. See
+[Multisignature Accounts](/cookbook/multisig.md).
 
 Client configuration stores the signing authority separately from peer
 configuration:
 
 ```toml
 [account]
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = { digest_function = "ed25519", payload = "..." }
+private_key = "802620..."
 ```
 
 See [client configuration](/guide/configure/client-configuration.md) and
 [key generation](/guide/security/generating-cryptographic-keys.md) for the
-current key formats.
+key formats.
+
+An account can also change how it is controlled:
+
+- `AddSignatory`, `RemoveSignatory`, and `SetAccountQuorum` change a multisignature
+  policy. The account itself signs them.
+- `SetAccountRecoveryPolicy` names guardians for an account that has an alias.
+  If the owner loses the key, enough guardians can approve a new one. The change
+  takes effect after a waiting period, in which the account can cancel it.
+- `SetAccountSigningKeyV1` adds a second key that signs API requests but never
+  transactions. A network must activate this feature first.
+
+See the [instruction reference](/reference/instructions.md#accounts-and-aliases).
 
 ## Try It on Taira
 
@@ -87,14 +109,31 @@ and requires the faucet-funded Taira setup described in
 
 Accounts are registered and unregistered with the generic
 [`Register` and `Unregister`](/blockchain/instructions.md#un-register)
-instructions. The active runtime validator decides who can create accounts
-and which permission tokens or roles are required.
+instructions. By default, any registered account can register another account.
+
+Only the account itself, or an account that holds `CanUnregisterAccount` for it,
+can unregister it. An account cannot pay the fee for its own removal, because the
+removal also takes away the balance that pays the fee. Use a fee sponsor, or grant
+`CanUnregisterAccount` to another account and let that account send the
+instruction.
+
+Iroha can also create an account when it first receives an asset or an NFT. The
+chain parameter `iroha:default_account_admission_policy` controls this:
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| `mode` | `ImplicitReceive` creates accounts on first receipt. `ExplicitOnly` requires registration. | `ImplicitReceive` |
+| `max_implicit_creations_per_tx` | Most accounts that one transaction can create this way | 16 |
+| `max_implicit_creations_per_block` | Most accounts that one block can create this way | No limit |
+| `implicit_creation_fee` | Fee for each account created this way | None |
+| `min_initial_amounts` | Smallest first receipt for each asset definition | None |
+| `default_role_on_create` | Role that the new account receives | None |
 
 After registration, an account can:
 
 - sign transactions
-- hold assets
-- own domains
+- hold assets and NFTs
+- own domains, asset definitions, triggers, and contracts
 - receive roles and permission tokens
 - store metadata
 - participate in alias, rekey, recovery, and Nexus identity flows when those
@@ -105,7 +144,7 @@ After registration, an account can:
 If a transaction is rejected unexpectedly, check that:
 
 - the client public key matches the private key used for signing
-- the account was registered in genesis or by a committed transaction
+- the account exists: it was registered, or it has received an asset
 - the authority has the permissions required by the instruction
 - strict account fields use the canonical I105 account ID, while readable
   names are resolved through an active account-alias binding

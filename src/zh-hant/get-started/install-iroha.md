@@ -1,39 +1,51 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 安裝 Iroha 3 {#install-iroha-3}
 
-本頁面涵蓋了使用上游 `hyperledger-iroha/iroha` 工作空間的 Iroha 3 工具鏈和二進位制器的當前安裝工作流.
+本頁說明如何使用上游的 `hyperledger-iroha/iroha` 工作區，安裝 Iroha 3 工具鏈與二進位檔的目前流程。
 
-## 1.先決條件 {#_1-prerequisites}
+## 1. 先決條件 {#_1-prerequisites}
 
-首先安裝這些:
+請先安裝以下項目：
 
-- [rustup](https://www.rust-lang.org/tools/install),因此固定的 `rust-toolchain.toml`工具鏈 (`1.93.1`) 已自動安裝
+- [rustup](https://www.rust-lang.org/tools/install)，用於自動安裝 `rust-toolchain.toml` 中固定的工具鏈（`1.99.1`）
 - `git`
-- 選項: Docker 和 Docker Compose 用於當地的多個對等節點快速啟動
+- 選用：在 Linux 上安裝 Docker 與 Compose v2，以使用容器化的本機網路
+- 選用：Python 3.11 或更新版本以及 [ripgrep](https://github.com/BurntSushi/ripgrep)，用於貢獻者檢查
 
-## 2. 克隆工作場所 {#_2-clone-the-workspace}
+在簽出目錄中執行 `make doctor`，即可列出所有缺少的項目，以及安裝各項目的命令。
+
+## 2. 複製工作區 {#_2-clone-the-workspace}
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
-## 3. 建立工作場所 {#_3-build-the-workspace}
+## 3. 建置工作區 {#_3-build-the-workspace}
 
-建立一切:
+一併建置常駐程式、命令列用戶端與網路工具，然後將它們加入 `PATH`：
 
 ```bash
-cargo build --workspace
+cargo build -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-為了一個較小的操作員集中構建,只編譯主要二進位制:
+`kagami` 會啟動並檢查與其位於同一目錄的 `iroha3d`，因此兩者應從同一個簽出目錄建置。
+
+若要處理合約套件，還需建置 Kotodama 工具：
+
+```bash
+cargo build -p musubi -p kotodama_toolchain
+```
+
+若要取得最佳化的二進位檔，請加上 `--release`，並改用 `target/release`：
 
 ```bash
 cargo build --release \
@@ -42,29 +54,36 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-由此產生的二進位制字元是以 `target/debug/`或 `target/release/`編寫.
+產生的二進位檔會寫入 `target/debug/` 或 `target/release/`。
 
-## 4. 檢查安裝的工具 {#_4-verify-the-installed-tools}
+`cargo build --workspace` 會編譯所有 crate，大約需要 20 分鐘。只有在開發 Iroha 本身時才需要執行。
+
+## 4. 驗證已安裝的工具 {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-您通常使用的四個二進位制是:
+通常會使用的二進位檔如下：
 
-- `iroha3d`用於標準的對等節點守護程式
-- `iroha3d_taira` 對於規範 Taira 驗證器啟動器
-- `iroha` 對於 CLI 訪問 Torii 和運營商端點
-- `kagami` 對於金鑰,創世表和區域網配置檔案
+| 二進位檔 | 用途 |
+| --- | --- |
+| `iroha3d` | 執行對等節點 |
+| `iroha3d_taira` | 以固定的網路配置執行 Taira 驗證節點 |
+| `iroha` | 讀取帳本、送出交易，以及查詢維運端點 |
+| `kagami` | 啟動本機網路、部署合約，以及建立金鑰與創世區塊 |
+| `musubi` | 建置、測試、部署及呼叫 Kotodama 合約套件 |
+| `koto` | 檢查、編譯、測試及格式化獨立的 Kotodama 原始檔 |
 
-## 5.可選的區域網和 Docker 路徑 {#_5-optional-localnet-and-docker-path}
+## 5. 選用的本機網路與 Docker 途徑 {#_5-optional-localnet-and-docker-path}
 
-目前源支援的本地網路流是由 Kagami 生成的.它編寫了對等節點配置,創世構件,客戶端配置,輔助指令碼以及與檢查出來的程式碼匹配的可選組合檔案:
+Kagami 會建立與簽出程式碼相符的本機網路：
 
-- `kagami localnet` 用於原生本機對等節點指令碼
-- `kagami docker`為 Docker Compose 從區域網目錄中生成
+- `kagami localnet up` 會為您啟動並管理一個四驗證節點網路
+- `kagami localnet generate` 會將對等節點設定檔、已簽署的創世區塊、用戶端設定檔，以及啟動與停止指令碼寫入您選擇的目錄
+- `kagami docker` 會為產生的目錄寫入 Docker Compose 檔案
 
-繼續使用 [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md).
+接著請繼續閱讀[啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)。

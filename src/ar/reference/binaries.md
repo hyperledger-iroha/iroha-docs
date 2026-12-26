@@ -1,23 +1,34 @@
 ---
 translation_locale: ar
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# العمل مع الثنائيات Iroha {#working-with-iroha-binaries}
+# العمل مع ملفات Iroha التنفيذية {#working-with-iroha-binaries}
 
-تدور سير عمل مشغل Iroha 3 حول أربعة ثنائيات أساسية:
+تشرح هذه الصفحة ما يفعله كل برنامج من برامج Iroha وكيفية بنائه وتشغيله.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) لتشغيل خادم نظير الشبكة
-- `iroha3d_taira` لمشغّل مصدّق Taira للبروتوكول الموحّد الفردي
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) لـ CLI وأوامر المشغل
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) للمفاتيح، ونشأة البلوكشين، والشبكات المحلية، والملفات الشخصية
+يدور سير عمل المشغّل في Iroha 3 حول أربعة ملفات تنفيذية رئيسية:
+
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) لتشغيل برنامج العقدة للنظير
+- `iroha3d_taira`، وهو أداة الإطلاق المعيارية لمدقق Taira
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) لأوامر CLI وأوامر المشغّل
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) للمفاتيح وكتلة التكوين والشبكات المحلية وملفات التعريف
+
+يحتوي المستودع أيضًا على أدوات لمهام محددة:
+
+| الملف التنفيذي | الغرض |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | إدارة [حزم Kotodama](/ar/guide/tutorials/musubi.md) |
+| `koto` | تصريف عقود Kotodama واختبارها، وتوفير دعم اللغة للمحررات |
+| `iroha_monitor` | مراقبة عدة نظراء من طرفية |
+| `izanami` | تشغيل [اختبارات الفوضى](/ar/guide/advanced/chaos-testing.md) على شبكة من نظراء الاختبار |
 
 ## البناء من المصدر {#build-from-source}
 
-من جذر مساحة العمل العليا:
+من جذر مساحة العمل الأصلية:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-ثم تتوفر الملفات التنفيذية للإصدار في `target/release/`.
+تصبح الملفات التنفيذية للإصدار بعد ذلك متاحة في `target/release/`.
 
-لفحص واجهة الأوامر:
+ابنِ `kagami` و`iroha3d` من النسخة المحلية نفسها. ويشغّل `kagami localnet up` ملف `iroha3d` التنفيذي المجاور له، ويرفض أي ملف مبني من مصدر مختلف.
+
+لفحص الأوامر المتاحة:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,20 +50,24 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## تشغيل مباشرة من المستودع {#run-directly-from-the-repository}
+## التشغيل مباشرةً من المستودع {#run-directly-from-the-repository}
 
-إذا كنت لا تريد تثبيت أي شيء على مستوى النظام، استخدم `cargo run`:
+إذا كنت لا تريد تثبيت أي شيء على مستوى النظام، فاستخدم `cargo run`:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker صورة {#docker-image}
+## صورة Docker {#docker-image}
 
-يستخدم مساحة العمل العليا `kagami localnet` و `kagami docker` لتوليد ملفات Docker Compose التي تتطابق مع الكود الذي تم سحبه. يمكن استخدام صورة `hyperledger/iroha:dev` مع تلك الملفات المولدة.
+تستخدم مساحة العمل الأصلية `kagami localnet generate` و`kagami docker` لتوليد ملفات Docker Compose تطابق الشيفرة الموجودة في النسخة المحلية. ويجب بناء الصورة من نسخة Git نفسها التي بُني منها Kagami. ابنِ صورة بوسم محلي:
+
+```bash
+docker build -t hyperledger/iroha:dev .
+```
 
 شغّل CLI في حاوية:
 
@@ -64,17 +81,21 @@ docker run -t hyperledger/iroha:dev iroha --help
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-لبدء تشغيل نظير الشبكة، قم أولاً بإنشاء شبكة محلية وملف Compose:
+لبدء تشغيل النظراء، ولّد أولًا شبكة محلية وملف Compose:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## أي النسخ الثنائية يجب أن أستخدم؟ {#which-binary-should-i-use}
+تحتوي الملفات في `./localnet` على مفاتيح خاصة. ويجب أن يكون معرّف المستخدم الذي يشغّل العقدة في الحاوية مالكًا لمجلدات العقد. وعلى Linux، يجهّز `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` مشروعًا بالملكية الصحيحة.
 
-- استخدم `iroha3d` عندما تبدأ أو تشغّل أقران الشبكة خارج إصدار المحقق العام Taira.
-- استخدم `iroha3d_taira --sora` فقط لنشر مدقق واحد لبروتوكول قياسي Taira؛ فهو يفرض سلسلة Taira والتخزين وملف توقيع وقت التشغيل.
-- استخدم `iroha` عندما تحتاج إلى استعلام دفتر الأستاذ الخاص بالبلوكتشين، أو تقديم المعاملات، أو فحص نقاط نهاية المشغل API.
+إذا لم تكن بحاجة إلى حاويات، فإن `kagami localnet up` يبدأ شبكة من أربعة مدققين ويديرها مباشرة.
+
+## أي ملف تنفيذي ينبغي أن أستخدم؟ {#which-binary-should-i-use}
+
+- استخدم `iroha3d` عندما تبدأ نظراء أو تشغّلهم خارج الإصدار العام لمدققي Taira.
+- لا تستخدم `iroha3d_taira --sora` إلا لنشر معياري لمدقق على Taira؛ فهو يفرض ملف تعريف Taira للسلسلة والتخزين وموقّع بيئة التشغيل. ولا يعمل إلا على أنظمة Unix.
+- استخدم `iroha` عندما تحتاج إلى الاستعلام من دفتر الأستاذ أو إرسال المعاملات أو فحص نقاط نهاية المشغّل.
 - استخدم `kagami` عندما تحتاج إلى مفاتيح أو بيانات genesis أو حزم ملفات التعريف أو أصول الشبكة المحلية.

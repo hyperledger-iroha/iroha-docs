@@ -1,51 +1,56 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: de9e8129467b1111a58cee07acf43382d6cf3c352211a1511659ced422b46778
+translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Operaciones {#operations}
 
-La preparación operativa significa que la red puede ser observada, modificada, respaldada y recuperada sin depender del acceso improvisado a los hosts validador.
+La preparación operativa significa que la red se puede observar, modificar, respaldar con copias de seguridad y recuperar sin depender de un acceso improvisado a los hosts de los validadores.
 
 ## Observabilidad {#observability}
 
-- Habilite perfiles de telemetría de forma intencionada. Use `extended` cuando se necesite `/metrics` y `full` durante las pruebas que requieran rutas detalladas de operadores Sumeragi.
-- Tablero de control: rendimiento aceptado, rendimiento rechazado, latencia de confirmación, profundidad de la cola, saturación de la cola, cambios de vista, mensajes de consenso descartados y presión de almacenamiento.
-- Mantenga las instantáneas de estado, las capturas de métricas, los registros y la configuración de despliegue en el mismo conjunto de artefactos del incidente o prueba de rendimiento.
-- Alerta sobre el crecimiento sostenido de la cola, picos inesperados de rechazo, altura de bloque detenida, cambios frecuentes de vista y cambios en la salud de los pares de la red.
+- Elige el perfil de telemetría de forma deliberada. El predeterminado, `operator`, sirve `/status` y las rutas de estado de Sumeragi para las solicitudes firmadas con una clave de operador. Usa `extended` cuando se necesite `/metrics`, y `full` durante las ejecuciones de prueba que también necesiten las rutas de desarrollador.
+- Muestra en un panel el rendimiento aceptado, el rendimiento rechazado, la latencia de confirmación, la profundidad de la cola, la saturación de la cola, los cambios de vista, los mensajes de consenso descartados y la presión sobre el almacenamiento.
+- Guarda las instantáneas de estado, las muestras de métricas, los registros y la configuración del despliegue en el mismo conjunto de artefactos del incidente o de la prueba de rendimiento.
+- Genera alertas ante un crecimiento sostenido de la cola, picos de rechazo inesperados, una altura de bloque estancada, cambios de vista continuos y cambios en el estado de los nodos.
 
-Ver [Rendimiento y Métricas](/es/guide/advanced/metrics.md).
+Consulta [Rendimiento y métricas](/es/guide/advanced/metrics.md).
 
-## Libros de procedimientos {#runbooks}
+## Manuales de operación {#runbooks}
 
-- Escriba runbooks para el reinicio de pares de red, degradación Torii, compromiso de claves, errores de permisos, agotamiento de patrocinadores de tarifas, colas atascadas y síntomas de partición de red.
-- Incluya verificaciones de solo lectura exactas antes de las operaciones de escritura, especialmente para el registro de pares de red, la concesión de permisos y los cambios de parámetros.
-- Mantenga los contactos de emergencia y las reglas de escalamiento fuera del repositorio de documentos si incluyen datos operativos privados.
-- Revisa los manuales de procedimientos después de cada incidente, ensayo o actualización importante.
+- Escribe guías operativas para el reinicio de nodos, la degradación de Torii, las claves comprometidas, los errores de permisos, el agotamiento del patrocinador de comisiones, las colas atascadas y los síntomas de partición de la red.
+- Incluye comprobaciones exactas de solo lectura antes de las operaciones de escritura, sobre todo para el registro de nodos, la concesión de permisos y los cambios de parámetros.
+- Mantén los contactos de emergencia y las reglas de escalado fuera del repositorio de la documentación si incluyen datos operativos privados.
+- Revisa las guías operativas después de cada incidente, ensayo o actualización importante.
 
-Ver [Seguridad Operativa](/es/guide/security/operational-security.md).
+Consulta [Seguridad operativa](/es/guide/security/operational-security.md).
 
 ## Copias de seguridad y recuperación {#backups-and-recovery}
 
-- Respaldar el almacenamiento de los pares de red según el punto de recuperación requerido por la implementación. Validar las restauraciones en hosts que no sean de producción.
-- Mantenga recuperables el génesis firmado, los metadatos de versión, la configuración de los pares y los registros de custodia de claves, incluso si un host validador no está disponible.
-- Documente si un procedimiento de recuperación se reconstruye desde el génesis de la blockchain, se restaura desde una vista de datos en un punto en el tiempo o reemplaza un nodo de red fallido con una nueva identidad.
-- Nunca pruebe los procedimientos de restauración por primera vez durante un incidente de producción.
+- Haz copias de seguridad del almacenamiento de los nodos según el punto de recuperación que exija el despliegue. Detén primero el nodo para que la copia sea coherente.
+- Excluye `<data_dir>/state/kura-sumeragi-records` de todas las copias de seguridad e imágenes de disco. Son los registros de seguridad de firma del validador, y una copia antigua no puede evitar que vote dos veces.
+- Valida las restauraciones en hosts que no sean de producción. Con el nodo detenido, ejecuta `iroha3d --config <file> --check-storage` para confirmar que los bloques se pueden leer, y `--check-replay` para volver a ejecutarlos y comparar los resultados con los certificados.
+- Después de restaurar o clonar los datos de un validador, inícialo una vez con `--sumeragi-storage-restored`. Restaura como máximo `f` validadores a la vez.
+- Asegúrate de poder recuperar el génesis firmado, los metadatos de la versión, la configuración de los nodos y los registros de custodia de claves aunque un host de validador no esté disponible.
+- Documenta si un procedimiento de recuperación sincroniza desde otros nodos, restaura desde una copia de seguridad o sustituye un nodo con fallos por una identidad nueva.
+- No pruebes nunca los procedimientos de restauración por primera vez durante un incidente en producción.
 
-## Gestión del cambio {#change-management}
+## Gestión de cambios {#change-management}
 
-- Trate los cambios de configuración en la cadena como transacciones que requieren revisión, lecturas preliminares, autorización y verificación posterior al cambio.
-- Desplegar actualizaciones binarias de pares de la red con un plan de compatibilidad y un punto de decisión para revertir.
-- Evite cambiar la topología de los pares de la red, el tiempo de consenso y la carga de trabajo de la aplicación en la misma ventana de mantenimiento a menos que el plan de migración lo requiera.
-- Registra los hashes criptográficos de las transacciones y las alturas de bloque para los cambios operativos.
+- Trata los cambios de configuración en la cadena como transacciones que requieren revisión, lecturas de comprobación previa, autorización y verificación posterior al cambio.
+- Para cambiar los ajustes de un nodo, edita su archivo, compruébalo con `--check-config` y reinicia el nodo. No existe ninguna interfaz remota que los cambie.
+- Reinicia los validadores de uno en uno y espera a que cada uno se ponga al día antes de reiniciar el siguiente.
+- Despliega las actualizaciones del binario de los nodos con un plan de compatibilidad y un punto de decisión para la reversión.
+- Evita cambiar la topología de nodos, los ajustes de consenso y la carga de trabajo de las aplicaciones en la misma ventana de mantenimiento, salvo que el plan de migración lo exija.
+- Registra los hashes de las transacciones y las alturas de bloque de los cambios operativos.
 
-Vea [Recarga en caliente](/es/guide/advanced/hot-reload.md) y [Matriz de compatibilidad](/es/reference/compatibility-matrix.md).
+Consulta [Recarga en caliente](/es/guide/advanced/hot-reload.md) y [Matriz de compatibilidad](/es/reference/compatibility-matrix.md).
 
 ## Revisiones de capacidad {#capacity-reviews}
 
-- Vuelva a ejecutar las comprobaciones de carga cuando cambien el número de validadores, el hardware, la ubicación en la red, la combinación de cargas de trabajo o los parámetros de consenso.
-- Mida el calentamiento, el estado estable y la carga máxima esperada en lugar de depender de una muestra de rendimiento óptimo a corto plazo.
-- Compare el rendimiento aceptado con el rendimiento comprometido y la profundidad de la cola. Si lo enviado TPS supera lo comprometido TPS y las colas crecen, la red ha superado su límite operativo sostenible.
+- Repite las pruebas de carga cuando cambien el número de validadores, el hardware, la ubicación en la red, la composición de la carga de trabajo o los parámetros del consenso.
+- Mide el calentamiento, el estado estable y la carga máxima esperada en lugar de basarte en una muestra corta del rendimiento en el mejor de los casos.
+- Compara el rendimiento aceptado con el rendimiento confirmado y la profundidad de la cola. Si los TPS enviados superan los TPS confirmados y las colas crecen, la red ha sobrepasado su límite sostenible.

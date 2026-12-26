@@ -1,26 +1,32 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 解決問題 {#troubleshooting}
+# 疑難排解 {#troubleshooting}
 
-如果您在工作中遇到問題, Iroha. 如果有什麼不對,請 [檢視鑰匙](#check-the-keys) 如果這沒有幫助,請檢視每個階段的故障解決說明:
+如果您在使用 Iroha 時遇到問題，本節可提供協助。如果出現問題，請先[檢查金鑰](#check-the-keys)。如果沒有幫助，請查看各階段的疑難排解說明：
 
 - [安裝問題](./installation-issues.md)
-- [配置問題](./configuration-issues.md)
+- [設定問題](./configuration-issues.md)
 - [部署問題](./deployment-issues.md)
 - [整合問題](./integration-issues.md)
 
-如果您所遇到的問題未被描述在這裡,請透過 [電報](https://t.me/hyperledgeriroha)聯絡我們.
+如果此處未說明您遇到的問題，請透過 [Telegram](https://t.me/hyperledgeriroha) 與我們聯絡。
 
-## 檢視鑰匙 {#check-the-keys}
+## 檢查金鑰 {#check-the-keys}
 
-大多數問題是由於無法匹配的金鑰而產生的. 這就是為什麼我們建議遵循這個規則:如果有問題,首先檢查鍵.
+大多數問題是因金鑰不相符而產生。因此，我們建議遵循這項規則：**如果出現問題，請先檢查金鑰**。
 
-這裡有一個簡單的解釋:當對等節點金鑰不與可信任對等節點陣列中的金鑰相匹配時,無法區分出現的錯誤資訊.因此,如果您有透過環境變數定義的金鑰的Helm圖表或Kubernetes部署,在調查更高層次故障之前,請比較配置的 [`public_key`](/zh-hant/reference/peer-config/params.md#param-public-key),[`private_key`](/zh-hant/reference/peer-config/params.md#param-private-key)和 [`trusted_peers`](/zh-hant/reference/peer-config/params.md#param-trusted-peers)等值.
+簡單說明：對等節點的金鑰與受信任對等節點陣列中的金鑰不符時，所產生的錯誤訊息無法加以區分，因為這樣會洩露對等節點的公鑰。在調查更高層級的失敗之前，請先在每個對等節點上比較下列值：
 
-如果有疑問, [生成一個新的鑰匙對](/zh-hant/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/zh-hant/reference/peer-config/params.md#param-public-key) 與節點 `secrets/validator.key` 中的金鑰
+- [`trusted_peers`](/zh-hant/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/zh-hant/reference/peer-config/params.md#param-trusted-peers-pop)，其中必須包含每個驗證節點的持有證明
+
+`iroha3d --config <file> --check-config` 會回報與 `public_key` 不相符的私鑰。
+
+如有疑問，請[產生新的金鑰對](/zh-hant/guide/security/generating-cryptographic-keys.md)。

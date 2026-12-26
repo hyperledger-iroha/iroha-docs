@@ -1,26 +1,32 @@
 ---
 translation_locale: hy
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Խնդիրների լուծում {#troubleshooting}
 
-Այս բաժինը նախատեսված է օգնել, եթե դուք հանդիպում եք խնդիրների, երբ աշխատում եք Iroha: Եթե ինչ-որ բան սխալ է կատարվում, խնդրում ենք նախ ստուգել [ կաբույժները](#check-the-keys): Եթե դա չի օգնում, ստուգեք յուրաքանչյուր փուլի խնդրի լուծման հրահանգները.
+Այս բաժինը նախատեսված է օգնելու, երբ Iroha-ի հետ աշխատելիս խնդիրներ եք ունենում։ Եթե ինչ-որ բան սխալ է ընթանում, նախ [ստուգեք բանալիները](#check-the-keys)։ Եթե դա չի օգնում, յուրաքանչյուր փուլի համար տե՛ս խնդիրների լուծման ցուցումները՝
 
-- [Մուտքագրման խնդիրներ](./installation-issues.md)
-- [Ստեղծման խնդիրներ](./configuration-issues.md)
-- [Բնակչության տեղակայման հարցեր](./deployment-issues.md)
-- [Ինտգրացիոն հարցեր](./integration-issues.md)
+- [Տեղադրման խնդիրներ](./installation-issues.md)
+- [Կազմաձևման խնդիրներ](./configuration-issues.md)
+- [Տեղակայման խնդիրներ](./deployment-issues.md)
+- [Ինտեգրման խնդիրներ](./integration-issues.md)
 
-Եթե ձեր խնդիրն այստեղ չի նկարագրվել, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha) միջոցով:
+Եթե ձեր հանդիպած խնդիրն այստեղ նկարագրված չէ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha)-ով։
 
-## Փորձեք բանալիները {#check-the-keys}
+## Բանալիների ստուգում {#check-the-keys}
 
-Խնդիրների մեծ մասն առաջանում է չհամընկնող բանալիներից։ Այդ պատճառով խորհուրդ ենք տալիս հետևել այս կանոնին. **Եթե ինչ-որ բան սխալ է, նախ ստուգեք բանալիները**։
+Խնդիրների մեծ մասն առաջանում է չհամապատասխանող բանալիների պատճառով։ Ուստի խորհուրդ ենք տալիս հետևել այս կանոնին. **եթե ինչ-որ բան սխալ է ընթանում, նախ ստուգեք բանալիները**։
 
-Ահա մի կարճ բացատրություն. հնարավոր չէ տարբերել սխալների հաղորդագրությունները, որոնք առաջանում են, երբ հանգույցների բանալիները չեն համապատասխանում վստահելի հանգույցի շարքում գտնվող բանալիներին, քանի որ դա կբացահայտի հանգույցի հանրային բանալին: Հետեւաբար, եթե դուք ունեք Helm քարտեզներ կամ Kubernetes տեղակայումները միջավայրի փոփոխականների միջոցով սահմանված բանալիների հետ, նախքան ավելի բարձր մակարդակի ձախողումների ուսումնասիրումը համեմատեք կազմավորված [`public_key`](/hy/reference/peer-config/params.md#param-public-key), [`private_key`](/hy/reference/peer-config/params.md#param-private-key), եւ [`trusted_peers`](/hy/reference/peer-config/params.md#param-trusted-peers) արժեքները:
+Համառոտ բացատրություն. հնարավոր չէ տարբերակել սխալի հաղորդագրությունները, որոնք առաջանում են, երբ հանգույցների բանալիները չեն համապատասխանում վստահելի հանգույցների զանգվածի բանալիներին, քանի որ դա կբացահայտեր հանգույցների հանրային բանալին։ Նախքան ավելի բարձր մակարդակի ձախողումներն ուսումնասիրելը յուրաքանչյուր հանգույցում համեմատեք հետևյալ արժեքները՝
 
-Եթե կասկածի տակ եք, [ ստեղծեք նոր զույգ բանալիներ ](/hy/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/hy/reference/peer-config/params.md#param-public-key)-ը և հանգույցի `secrets/validator.key`-ում գտնվող բանալին
+- [`trusted_peers`](/hy/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/hy/reference/peer-config/params.md#param-trusted-peers-pop)-ը, որը պետք է պարունակի յուրաքանչյուր վալիդատորի տիրապետման ապացույցը
+
+`iroha3d --config <file> --check-config`-ը հաղորդում է, եթե գաղտնի բանալին չի համապատասխանում `public_key`-ին։
+
+Կասկածի դեպքում [գեներացրեք բանալիների նոր զույգ](/hy/guide/security/generating-cryptographic-keys.md)։

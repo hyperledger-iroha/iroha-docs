@@ -1,46 +1,174 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# JavaScript و TypeScript {#javascript-and-typescript}
+# JavaScript وTypeScript {#javascript-and-typescript}
 
-الحزمة الحالية JavaScript SDK هي الحزمة `@iroha/iroha-js` في شجرة مصدر Iroha. إنها Node.js-الأولى SDK لـ Torii، وبناة Norito، والتوقيع، والتقسيم إلى صفحات، ومعاينات Connect، ونقل أوامر Kagemusha.
+حزمة JavaScript SDK الحالية هي حزمة `@iroha/iroha-js` في شجرة مصدر Iroha. استخدمها من Node.js لقراءة حالة دفتر الأستاذ، وبناء المعاملات وتوقيعها، وانتظار النهائية، وبث الأحداث، وتصريف عقود Kotodama. وتستخدم تطبيقات المتصفح مجموعة أصغر من وحداتها للقراءة من Torii وربط محفظة.
 
 ## البناء من المصدر {#build-from-source}
 
-الحزمة غير متوفرة حاليًا من السجل العام npm. قم ببنائها من نفس مراجعة المصدر المثبتة Iroha كما هو الحال بالنسبة للعقدة التي تستهدفها:
+الحزمة غير متاحة حاليًا في سجل npm العام. ابنِها من نسخة مصدر Iroha المثبّتة نفسها التي بُنيت منها العقدة المستهدفة:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha/javascript/iroha_js
-npm install
+npm ci --ignore-scripts
+export IROHA_ROOT="$(cd ../.. && pwd -P)"
+(cd "$IROHA_ROOT" && cargo fetch --locked)
+
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true \
+CARGO_TARGET_DIR="$IROHA_ROOT/target" \
+IROHA_JS_CARGO_LOCKFILE_PATH="$IROHA_ROOT/Cargo.lock" \
+IROHA_JS_CARGO_PATH="$(rustup which --toolchain 1.99.1 cargo)" \
+RUSTC="$(rustup which --toolchain 1.99.1 rustc)" \
+RUSTDOC="$(rustup which --toolchain 1.99.1 rustdoc)" \
 npm run build:native
+
 npm run build:dist
 ```
 
-البناء الأصلي يلف `cargo build -p iroha_js_host` ويسجل مجموع الاختيار الخاص بالمنصة المستخدم عند بدء تشغيل SDK. البناء المصدر يضع المضيف الذي تم التحقق منه في `native/`. قم بتعيين `IROHA_JS_NATIVE_DIR` فقط عند توفير مضيف تم بناؤه بشكل منفصل وتم التحقق من المجموع الاختباري له عن قصد. الحزمة هي ESM-فقط؛ من CommonJS، استخدم `import()` الديناميكي.
+تحتاج إلى Node.js 24 وRust 1.99.1 مثبّتًا عبر `rustup`. ويتوقف البناء الأصلي إذا كان أحد هذه المتغيرات مفقودًا. واترك `RUSTC_BOOTSTRAP` وجميع متغيرات `CARGO_PROFILE_*` من دون ضبط.
+
+يغلّف البناء الأصلي الأمر `cargo build -p iroha_js_host`، ويسجّل مجموع التحقق الخاص بالمنصة الذي تستخدمه حزمة SDK عند بدء التشغيل. ويضع البناء من المصدر ذلك المكوّن الأصلي المتحقق منه في `native/`. ولا تضبط `IROHA_JS_NATIVE_DIR` إلا عندما تقدّم عن قصد مكوّنًا أصليًا بُني على حدة وتحقق منه مجموع التحقق. والحزمة من نوع ESM فقط؛ ومن CommonJS استخدم `import()` الديناميكي.
+
+أضف الحزمة المبنية إلى تطبيقك بواسطة مسارها:
+
+```bash
+npm install /path/to/iroha/javascript/iroha_js
+```
 
 ## البدء السريع {#quickstart}
 
+تقرأ الأمثلة متغيرات البيئة من [إعداد شبكة محلية](/ar/guide/tutorials/index.md#prepare-a-local-network).
+
+### الاتصال {#connect}
+
 ```js
-import { ToriiClient } from "@iroha/iroha-js/torii";
-import { generateKeyPair } from "@iroha/iroha-js/crypto";
+import {
+  AccountAddress,
+  LocalSigningContext,
+  NetworkId,
+  ToriiClient,
+  buildTransferAssetInstruction,
+  field,
+  loadKeyPair,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
 
-const torii = new ToriiClient("http://127.0.0.1:8080", {
-  authToken: "dev-token",
+const networkId = NetworkId.parse(process.env.IROHA_NETWORK_ID);
+const chainDiscriminant = 753;
+
+const keys = loadKeyPair(Buffer.from(process.env.IROHA_PRIVATE_KEY_HEX, "hex"), {
+  algorithm: "ed25519",
 });
+const accountId = AccountAddress.fromAccount({
+  publicKey: keys.publicKey,
+  algorithm: keys.algorithm,
+}).toI105(chainDiscriminant);
 
-const keys = generateKeyPair();
-console.log(keys.publicKey);
+const torii = new ToriiClient(process.env.IROHA_TORII_URL, {
+  localSigningContext: new LocalSigningContext(networkId, chainDiscriminant),
+  allowInsecure: true, // Only for http:// on your own machine.
+});
 ```
 
-## حاول Taira للقراءة فقط {#try-taira-read-only}
+`chainDiscriminant` هو بادئة العنوان للشبكة: 753 افتراضيًا و369 على Taira. ولا تضع `allowInsecure` عندما تستخدم نقطة النهاية HTTPS. ومن دونه يرفض العميل إرسال بيانات الاعتماد أو الطلبات الموقّعة عبر HTTP غير المشفّر.
 
-استخدم `fetch` المدمج في Node.js 24 لفحص Taira قبل إضافة توقيع و Norito رمز المعاملة:
+تنشئ `generateKeyPair()` مفتاح ML-DSA-65 جديدًا. ومرّر `{ algorithm: "ed25519" }` للحصول على مفتاح Ed25519.
+
+### القراءة {#read}
+
+```js
+const { status } = await torii.getStatusSnapshot();
+console.log(status.peers, status.queue_size);
+
+for await (const balance of torii.accountAssets(accountId).iterate({ limit: 100 })) {
+  console.log(balance.asset, balance.quantity);
+}
+
+const xor = await torii.accountAssets(accountId).list({
+  filter: field("asset").eq(process.env.IROHA_ASSET_DEFINITION),
+  limit: 10,
+});
+console.log(xor.items[0]?.quantity);
+```
+
+تقرأ `list` صفحة واحدة وتعيد `items` و`nextCursor` و`total`. وتتبع `iterate` المؤشر نيابةً عنك. والكميات سلاسل نصية عشرية؛ لا تحوّلها إلى أرقام JavaScript.
+
+تعمل المجموعات `domains`، `accounts`، `assetDefinitions`، `nfts`، `rwas`، `transactions`، `subscriptions`، `contractEvents`، `assetHolders(id)`، `accountTransactions(id)`، `accountPermissions(id)` كلها بالطريقة نفسها.
+
+### الإرسال والتأكيد {#submit-and-confirm}
+
+```js
+const definition = process.env.IROHA_ASSET_DEFINITION;
+
+const signed = await quoteAndSignTransaction(
+  torii,
+  {
+    networkId,
+    authority: accountId,
+    instructions: [
+      buildTransferAssetInstruction({
+        sourceAssetHoldingId: `${definition}#${accountId}`,
+        quantity: "1",
+        destinationAccountId: process.env.IROHA_RECIPIENT,
+      }),
+    ],
+    feePayment: { payer: "authority", chargeLimits: [] },
+    privateKey: keys.privateKey,
+    privateKeyAlgorithm: keys.algorithm,
+  },
+  { canonicalAuth: { accountId, privateKey: keys.privateKey } },
+);
+const hash = signed.hash.toString("hex");
+
+const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
+  timeoutMs: 60_000,
+});
+console.log(result.status.kind, result.status.block_height);
+```
+
+يبيّن `feePayment` أن حساب التوقيع يدفع الرسوم. والقائمة الفارغة مسودة. وتطلب `quoteAndSignTransaction` من Torii الرسوم الدقيقة لهذه الحمولة، وتضع فيها الحدود المعادة، ثم توقّع. ولا تفرض الشبكة أبدًا أكثر من الحدود الموقّعة.
+
+القيمة الافتراضية لـ `privateKeyAlgorithm` هي Ed25519، لذا مرّر خوارزمية مفتاحك. ويوقّع `canonicalAuth` طلب التقدير ولا يقبل إلا مفتاح Ed25519.
+
+تكتمل `submitTransactionAndWait` عندما تصبح المعاملة `Applied`. وللاستعلام الدوري بصورة منفصلة، استدعِ `submitTransaction` ثم `waitForTransactionStatus(hash)`.
+
+### بث الأحداث {#stream-events}
+
+```js
+const watcher = new AbortController();
+const filter = field("tx_hash")
+  .eq(hash)
+  .and(field("tx_status").in(["Approved", "Rejected"]));
+
+for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+  if (event.event === "stream_error") throw new Error("event stream ended");
+  console.log(event.data.status, event.data.rejection_code);
+  watcher.abort();
+  break;
+}
+```
+
+البث مباشر فقط ولا يعيد الأحداث الماضية. افتحه قبل الإرسال، واقرأ حالة المعاملة بعد إعادة الاتصال.
+
+### معالجة الأخطاء {#handle-errors}
+
+| الخطأ | المعنى |
+| --- | --- |
+| `ToriiHttpError` | رفض Torii الطلب. اقرأ `status` و`envelopeCode` و`errorMessage` و`rejectCode`. |
+| `ListQueryError`، `FilterSyntaxError` | الاستعلام غير صالح. لم ترسله حزمة SDK. |
+| `TransactionStatusError` | انتهت المعاملة إلى `Rejected` أو `Expired`. |
+| `TransactionTimeoutError` | النتيجة غير معروفة. تحقق من `hashHex`؛ ولا ترسل معاملة جديدة. |
+
+## تجربة Taira للقراءة فقط {#try-taira-read-only}
+
+استخدم `fetch` المدمج في Node.js 24 لفحص Taira قبل إضافة التوقيع وشيفرة معاملات Norito:
 
 ```js
 const root = "https://taira.sora.org";
@@ -63,7 +191,7 @@ const assets = await fetch(`${root}/v1/assets/definitions?limit=5`).then((res) =
   res.json(),
 );
 for (const asset of assets.items) {
-  console.log(asset.id, asset.name, asset.total_quantity);
+  console.log(asset.id, asset.name, asset.mintable);
 }
 ```
 
@@ -73,9 +201,9 @@ for (const asset of assets.items) {
 node taira-readonly.mjs
 ```
 
-انتقل إلى الاستدعاءات الفنية الموقعة SDK فقط بعد أن تعمل هذه الفحوصات للقراءة فقط. يمكن لـ Taira العام إرجاع خطأ في طابور ممتلئ أو بوابة مؤقتًا، لذلك احتفظ باختبارات الشبكة الحية اختيارية في CI.
+لا تنتقل إلى استدعاءات SDK الموقّعة إلا بعد نجاح هذه الفحوص المخصصة للقراءة فقط. وقد تُرجع شبكة Taira العامة مؤقتًا خطأ امتلاء قائمة الانتظار أو خطأ بوابة، لذا اجعل اختبارات الشبكة العاملة اختيارية في CI.
 
-استيرادات المسار الفرعي المفيدة:
+استيرادات مفيدة من المسارات الفرعية للحزمة:
 
 ```js
 import { ToriiClient } from "@iroha/iroha-js/torii";
@@ -83,25 +211,45 @@ import { noritoEncodeInstruction } from "@iroha/iroha-js/norito";
 import { generateKeyPair } from "@iroha/iroha-js/crypto";
 ```
 
-لاستخدام Connect bootstrap المخصص للمتصفح فقط، استخدم `@iroha/iroha-js/connect-browser` بدلًا من استيراد واجهة `ToriiClient` المخصصة للنود أولاً.
+## تطبيقات المتصفح {#browser-applications}
 
-## الضمان المحلي {#native-escrow}
+لتهيئة Connect في المتصفح وحده، استخدم `@iroha/iroha-js/connect-browser` بدلًا من استيراد واجهة `ToriiClient` المصمّمة لبيئة Node أولًا. ولعمليات القراءة وبث الأحداث، استخدم `ToriiBrowserClient` من `@iroha/iroha-js/torii-browser`.
 
-يمكن لتطبيقات JavaScript و TypeScript استخدام الضمانة الأصلية من خلال عقود Kotodama. قم بتجميع استدعاءات وظائف المضيف للضمانة باستخدام `@iroha/iroha-js/kotodama-compiler`; مباشر منشئو معاملات الضمان الأصليون غير مكشوفين حاليًا بواسطة JavaScript SDK. انظر [ضمان الأصل الأصلي](/ar/blockchain/escrow.md#javascript-and-typescript-kotodama) لمثال الاستدعاء التقني لمضيف الضمان.
+يتطلب إنشاء الحسابات، وفك ترميز الحسابات الخام، وتحليل صيغة I105، وقبول المفاتيح العامة أو المتحكّمات متعددة التوقيعات، وجود رابط Rust الأصلي المتحقَّق منه. وتحتفظ صادرات المتصفح بالأسماء العامة نفسها وأنواع TypeScript نفسها، لكن كل نقطة دخول لقبول الحسابات تطرح خطأً يفيد بعدم توفر المكوّن الأصلي قبل أن تقرأ مدخلاتها. ولا يكفي أن يكون العنوان سليم البنية لقبوله. استخدم بيئة Node.js مع المضيف الأصلي المتحقَّق منه لبناء المعاملات التي تعتمد على الحسابات، وإتمام التوقيع الخارجي، وقبول حسابات Connect، والنشر. ويبقى النقل عبر المتصفح، وحساب تجزئة النواتج، وتهيئة Connect متاحة ما دامت لا تقبل حسابًا.
+
+تضيف الحزمة المنفصلة `@iroha/connect-widget` في `javascript/iroha_connect_widget` زرّ محفظة على هيئة مكوّن ويب:
+
+```html
+<iroha-connect
+  torii-url="https://torii.example"
+  network-id="<network-id>"
+  app-name="Demo shop"
+></iroha-connect>
+```
+
+يطلق المكوّن `iroha-connect-approved`، مع حساب المحفظة في `event.detail.accountId`، و`iroha-connect-disconnected`. ويجب أن تسمح عقدة Torii بمنشأ صفحتك (origin): اضبط `torii.cors.enabled = true` وأضف المنشأ إلى `torii.cors.allowed_origins`. راجع [ربط محفظة](/ar/cookbook/wallet-connect.md) للاطلاع على التسلسل الكامل.
+
+## الضمان المدمج {#native-escrow}
+
+تستطيع تطبيقات JavaScript وTypeScript استخدام ضمان السوق عبر عقود Kotodama. صرّف استدعاءات المضيف الخاصة بالضمان باستخدام `@iroha/iroha-js/kotodama-compiler`. وراجع [الضمان المدمج للأصول](/ar/blockchain/escrow.md#javascript-and-typescript-kotodama) للاطلاع على مثال استدعاء المضيف الخاص بالضمان.
+
+للضمان المشروط دوال بناء تعليمات مباشرة: `buildOpenConditionalEscrowInstruction` و`buildAttestEscrowConditionInstruction` و`buildExpireConditionalEscrowInstruction`. واستخدم `buildCancelAssetLockInstruction` لإلغاء قفل أصل.
 
 ## التغطية الحالية {#current-coverage}
 
-يركز SDK على:
+تركّز حزمة SDK على ما يلي:
 
-- Torii HTTP و WebSocket مساعدين
-- Norito منشئو المعاملات والتعليمات
-- Kotodama التجميع، بما في ذلك الاستدعاءات التقنية للمضيف بواسطة نظام الضمان
-- توقيع Ed25519 وتوليد المفاتيح
-- مساعدو الترقيم وإعادة المحاولة
-- الاتصال بمساعدي التمهيد للمتصفح
-- مساعدو نقل جاهزية كاجيموشا، التعبئة، الاسترداد، وحالة التشغيل
+- أدوات Torii المساعدة لاتصالات HTTP والأحداث المرسلة من الخادم وWebSocket
+- دوال بناء معاملات Norito وتعليماته
+- تصريف Kotodama، بما فيه الدوال المدمجة لاستدعاءات المضيف الخاصة بالضمان
+- التوقيع وتوليد المفاتيح باستخدام ML-DSA-65 (الافتراضي) وEd25519 وخوارزميات أخرى
+- أدوات مساعدة للتقسيم إلى صفحات وإعادة المحاولة
+- أدوات مساعدة لتهيئة Connect في المتصفح
+- مكالمات Kaigi الخاصة؛ راجع [تفويض Kaigi](/ar/guide/tutorials/kaigi.md)
+- قراءة أدلة محفظة Kagemusha: تحميل سجلات الإصدار والنهائية والحقب
 
-## المراجع العليا {#upstream-references}
+## مراجع المستودع الأصلي {#upstream-references}
 
 - `javascript/iroha_js/README.md`
+- `javascript/iroha_js/recipes`
 - `javascript/iroha_js/package.json`

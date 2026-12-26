@@ -1,46 +1,109 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# SDK הדרכים {#sdk-tutorials}
+# מדריכים מעשיים ל-SDK {#sdk-tutorials}
 
-דפים אלה מתארים את נקודות הכניסה של הלקוח Iroha 3 שנשלחו ממרחב העבודה הראשי, כולל שמות חבילות קנוניים, דרכים התקנת ומנקודות התחלה מינימליות.
+הדפים האלה מסכמים את נקודות הכניסה ללקוחות של Iroha 3 שמסופקות מה-workspace הראשי, כולל שמות החבילות הקנוניים, נתיבי ההתקנה ונקודות התחלה מינימליות.
 
 ## סדר מומלץ {#recommended-order}
 
-1. [להתקין Iroha 3](/he/get-started/install-iroha.md)
-2. [שיגור Iroha 3](/he/get-started/launch-iroha.md)
+1. [התקנת Iroha 3](/he/get-started/install-iroha.md)
+2. [הפעלת Iroha 3](/he/get-started/launch-iroha.md)
 3. בחרו SDK:
    - [Rust](/he/guide/tutorials/rust.md)
    - [Python](/he/guide/tutorials/python.md)
    - [JavaScript / TypeScript ](/he/guide/tutorials/javascript.md)
-   - [Kotlin, Android, ו- Java](/he/guide/tutorials/kotlin-java.md)
+   - [Kotlin, Android ו-Java](/he/guide/tutorials/kotlin-java.md)
    - [Swift ו-iOS](/he/guide/tutorials/swift.md)
-4. בדוק את אפליקציות הדוגמא [](/he/guide/tutorials/sample-apps.md) כאשר אתה רוצה תיקון שלם של יישום קלינט.
-5. השתמש [הטמעת Kaigi](/he/guide/tutorials/kaigi.md) כאשר אתה רוצה להוסיף פגישות אוודיו / וידאו תומכות בארנק שלך אפליקציה משלך.
-6. השתמשו בקבוצות [Musubi ](/he/guide/tutorials/musubi.md) כאשר אתם צריכים ספריות מקורות Kotodama שניתן להשתמש בהן שוב עם תלונות רישום על שרשרת.
+   - [C# ו-.NET](/he/guide/tutorials/csharp.md)
+4. עיינו ב[יישומים לדוגמה](/he/guide/tutorials/sample-apps.md) כשאתם צריכים דוגמה של יישום לקוח שלם.
+5. השתמשו ב[הרשאות Kaigi](/he/guide/tutorials/kaigi.md) כדי לשלב פעולות הקשורות להוכחה במחזור החיים של פגישה עם מצב מאומת של ספר החשבונות.
+6. השתמשו ב[חבילות Musubi](/he/guide/tutorials/musubi.md) כשאתם צריכים ספריות מקור של Kotodama לשימוש חוזר, עם תלויות קבועות מהמרשם שבשרשרת.
 
-## דגימות {#samples}
+## בחירת SDK {#choose-an-sdk}
 
-מרחב העבודה העליון מכיל מתכונים JavaScript ופרויקטים דגימאיים של Swift/iOS. עבור Android, התחל עם מודולים Kotlin SDK והניסויים שלהם.
+בנו כל SDK מאותה גרסת קוד כמו הצומת שאתם מתחברים אליו.
 
-- [תמונה של דוגמאות אפליקציות ](/he/guide/tutorials/sample-apps.md)
-- [כרוך Kaigi באפליקציה JavaScript ](/he/guide/tutorials/kaigi.md)
+| SDK | חבילה | דרישות | אלגוריתמי מפתח לחתימה |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | כל מה שהבנייה של `iroha` מפעילה |
+| Python | `iroha-python` | Python 3.10 ואילך | Ed25519 לעסקאות עם אומדן; אלגוריתמים אחרים דרך כלי העזר הקריפטוגרפיים |
+| JavaScript | `@iroha/iroha-js` | Node.js 24, ESM | ML-DSA-65 כברירת מחדל, Ed25519 ואחרים |
+| Kotlin ו-Java | `core-jvm`, `client-android` | רמת API של Java 8, או Android API 24 | ML-DSA-65, Ed25519 ואחרים |
+| Swift | `IrohaSwift` | iOS 15 או macOS 12, Swift tools 5.9 | ML-DSA-65 כברירת מחדל, Ed25519 ואחרים |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | Ed25519 בלבד |
+
+פרט ל-crate של Rust, כל SDK משתמש בספריית native שנבנתה מקוד המקור של Iroha לחלק מעבודת החשבונות, הקידוד והחתימה שלו או לכולה. כל דף מפרט למה היא נחוצה.
+
+## הדוגמה המשותפת {#the-shared-example}
+
+כל דף SDK משתמש באותה תוכנית קטנה:
+
+1. התחברות לנקודת קצה אחת של Torii.
+2. קריאת הסטטוס של הצומת והיתרות של חשבון.
+3. העברת יחידה אחת של נכס.
+4. המתנה עד שהעסקה מגיעה למצב `Applied`.
+5. מעקב אחרי האירועים של העסקה.
+
+עסקה נוקבת בשם הרשת שאליה היא מיועדת, ולכן לקוח זקוק לשלושה ערכים נוסף על נקודת הקצה: מזהה הרשת, מפתח פרטי והחשבון שהמפתח שולט בו. מזהה הרשת הוא הגיבוב של בלוק הבראשית של הרשת. הוא אינו ה-UUID של `chain` מתצורת הלקוח.
+
+### הכנת רשת מקומית {#prepare-a-local-network}
+
+[צרו והפעילו רשת מקומית](/he/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), ואז צרו מפתח לנמען וייצאו את הערכים שהדוגמאות קוראות. ללקוח שנוצר יש מפתח Ed25519 ויתרת XOR זמינה:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+`802620` מסמן בתצורה מפתח פרטי של Ed25519, ו-`ed0120` מסמן מפתח ציבורי של Ed25519. 64 הספרות ההקסדצימליות שאחרי כל קידומת הן המפתח הגולמי שה-SDK מקבלים. הנכס הוא XOR, שמשמש ברשת הזאת גם לתשלום עמלת הרשת. במדיניות החשבונות של ברירת המחדל, ההעברה יוצרת את חשבון הנמען.
+
+::: warning
+השתמשו במשתני סביבה רק במפתחות זמניים. יישום בסביבת ייצור טוען את המפתח שלו ממאגר מפתחות או ממנהל סודות.
+:::
+
+### מה פירוש "הסתיים" {#what-done-means}
+
+בקשת HTTP שהתקבלה אינה עסקה שהסתיימה. כל ה-SDK מדווחים על הצלחה רק אחרי שהמצב הגלובלי של הצומת מראה שהעסקה הגיעה למצב `Applied` בבלוק. `Rejected` ו-`Expired` הם כשלים סופיים.
+
+אם החיבור מתנתק אחרי השליחה, התוצאה אינה ידועה. שמרו את גיבוב העסקה ובקשו את הסטטוס שלה. אל תבנו ואל תשלחו עסקה שנייה: שתיהן עלולות להיות מוחלות.
+
+## דוגמאות {#samples}
+
+ה-workspace שבמאגר המקור מכיל מתכונים ל-JavaScript, פרויקטים לדוגמה ל-Swift/iOS ול-Android ודוגמאות ליישומי מסוף ב-C#.
+
+- [סקירת היישומים לדוגמה](/he/guide/tutorials/sample-apps.md)
+- [הרשאות Kaigi ביישום JavaScript](/he/guide/tutorials/kaigi.md)
 
 ## מקור האמת {#source-of-truth}
 
-כל הדפים SDK כאן נגזרו ממרחב העבודה העליון הנוכחי:
+כל דפי ה-SDK כאן נגזרים מה-workspace הנוכחי במאגר המקור:
 
 - `crates/iroha`
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (מראה ג'אווה של פני השטח Kotlin-ראשון Android)
+- `java/iroha_android` (העתק ב-Java של ממשק ה-Android שנכתב קודם כול ל-Kotlin)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
-כאשר יש ספק, העדיפים את README ואת הנתונים המטאטאוניים של החבילה במדרגות אלה; הם מתארים את התיקון המקור שאתה בונה.
+כשיש ספק, העדיפו את ה-README ואת המטא-נתונים של החבילה שבתיקיות האלה; הם מתארים את גרסת הקוד שאתם בונים.

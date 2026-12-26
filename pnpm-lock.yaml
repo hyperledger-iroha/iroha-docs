@@ -33,6 +33,9 @@ importers:
         specifier: ^3.5.22
         version: 3.5.22(typescript@5.6.3)
     devDependencies:
+      '@fontsource-variable/sora':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mdit-vue/shared':
         specifier: ^0.12.1
         version: 0.12.1
@@ -732,6 +735,9 @@ packages:
   '@eslint/js@8.57.1':
     resolution: {integrity: sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
+  '@fontsource-variable/sora@5.3.1':
+    resolution: {integrity: sha512-51uJPQjPEb8Laes5+iVksx/Zv4sLPbhkF+/d6W8AlD+bsdsEQIROdCd6o9Blt3RVxwtiUup3BdoJjjVips5LGA==}
 
   '@headlessui/vue@1.7.23':
     resolution: {integrity: sha512-JzdCNqurrtuu0YW6QaDtR2PIYCKPUWq28csDyMvN4zmGccmE7lz40Is6hc3LA4HFeCI7sekZ/PQMTNmn9I/4Wg==}
@@ -4259,6 +4265,8 @@ snapshots:
       - supports-color
 
   '@eslint/js@8.57.1': {}
+
+  '@fontsource-variable/sora@5.3.1': {}
 
   '@headlessui/vue@1.7.23(vue@3.5.22(typescript@5.6.3))':
     dependencies:

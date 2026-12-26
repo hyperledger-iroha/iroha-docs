@@ -1,14 +1,17 @@
 # Data Model
 
-Iroha stores ledger state in the `World`. Its first-release data model uses
-the following canonical identities and entities:
+Iroha stores ledger state in the `World`. This page shows which objects the
+ledger holds, how they refer to each other, and how readable aliases relate to
+the exact identifiers. Its first-release data model uses the following canonical
+identities and entities:
 
 - domains are dataspace-qualified, for example `payments.universal`
 - accounts are canonical and domainless; the account ID is derived from the
   account controller
-- asset definitions can keep a domain/name projection, but their canonical
-  textual address is an opaque Base58 identifier
-- assets are balances held by accounts for a specific asset definition
+- asset definitions have a name and can have an owning domain, but their
+  canonical textual address is an opaque Base58 identifier
+- assets are balances held by accounts for a specific asset definition, either
+  for the whole ledger or separately for each dataspace
 - NFTs are uniquely owned records with domain-qualified IDs and metadata
   content
 - RWAs are generated-ID lots that represent off-chain assets with current
@@ -38,13 +41,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -73,7 +81,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -83,13 +92,12 @@ Rwa --> Account : owned_by
 
 ## Example
 
-In an Iroha 3 network, `wonderland.universal` is a domain inside the
-`universal` dataspace. The canonical accounts in this example are controlled
-by their keys or policies and encoded as domainless I105 account IDs. Readable
-labels such as `alice@wonderland.universal` are separate aliases bound to those
-IDs. A projected asset definition can still be constructed from a domain and
-name such as `rose` in `wonderland.universal`, while the canonical asset
-definition address used on the wire is the generated Base58 address.
+In an Iroha 3 network, `wonderland.universal` is a domain inside the `universal`
+dataspace. The canonical accounts in this example are controlled by their keys
+or policies and encoded as domainless I105 account IDs. Readable labels such as
+`alice@wonderland.universal` are separate aliases bound to those IDs. The asset
+definition named `rose` belongs to `wonderland.universal`. Its canonical ID is a
+Base58 address, and that address is what transactions carry.
 
 ```mermaid
 classDiagram
@@ -106,12 +114,12 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
@@ -130,22 +138,29 @@ IDs remain the stable identifiers stored in strict ledger fields.
 | Domain name    | `DomainId` in `domain.dataspace` form               | `domain.dataspace`                                    | SNS `domain` namespace record                                                 |
 | Dataspace name | numeric `DataSpaceId` from the active Nexus catalog | dataspace alias such as `universal`, `paynet`, or `zk` | SNS `dataspace` namespace record plus the active dataspace catalog            |
 
-Account aliases are the user-facing account names. They survive account
-rekeying because the alias points at the active account ID through world-state
-indexes and account rekey records. Use `SetPrimaryAccountAlias` for the
-account's primary label, `SetAccountAliasBinding` for additional non-primary
-aliases, and `FindAccountByAlias` or `FindAliasesByAccountId` for reads.
-Account aliases normally require an active SNS account-alias lease acquired
-with `AcquireAccountAliasLease` and renewed with `RenewAccountAliasLease`.
+Account aliases are the user-facing account names. They survive account rekeying
+because the alias points at the active account ID through world-state indexes
+and account rekey records. An account alias is leased from SNS, the SORA Name
+Service, for a limited time. These instructions manage it:
+
+| Instruction                        | Use it to                                                                        |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias`                      | Lease an alias and bind it to an account in one step, at a price you have agreed |
+| `RenewAliasLease`                  | Extend the lease before it ends                                                  |
+| `ConfigureAliasAutoRenew`          | Let the ledger renew the lease automatically                                     |
+| `RebindAccountAlias`               | Point an alias that you hold at another account                                  |
+| `CompareAndSetPrimaryAccountAlias` | Choose the account's primary alias, if it still has the value you expect         |
+
+Read aliases with `FindAccountByAlias` or `FindAliasesByAccountId`.
 
 Asset aliases name asset definitions, not individual account balances. Asset
 aliases and contract aliases are direct bindings from a readable name to an
 existing canonical target. Asset aliases are set with `SetAssetDefinitionAlias`;
-the alias name segment must match the asset definition display name or
-projected definition name. Contract aliases are set with `SetContractAlias`;
-the alias dataspace must match the dataspace encoded in the contract address.
-Both bindings can carry `lease_expiry_ms`; after expiry they stop resolving
-when the grace window elapses and are swept from world-state indexes.
+the alias name segment must match the asset definition's `name`. Contract
+aliases are set with `SetContractAlias`; the alias dataspace must match the
+dataspace encoded in the contract address. Both bindings can carry
+`lease_expiry_ms`; after expiry they stop resolving when the grace window of 369
+hours elapses and are swept from world-state indexes.
 
 Domains do not have a separate `DomainAlias` object. A domain identifier is
 already a dataspace-qualified name such as `payments.universal`. SNS tracks

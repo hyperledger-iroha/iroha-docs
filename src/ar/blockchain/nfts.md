@@ -1,70 +1,70 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-يعد Iroha NFT كائن دفتر أستاذ فريد في سلسلة الكتل له مالك واحد. استخدم NFTs عندما يحتاج السجل إلى هويته الخاصة وبيانات التعريف الخاصة به وأحداث دورة الحياة وخصائص نقل الملكية، ولكنه لا يحتاج إلى رصيد رقمي.
+رمز NFT في Iroha كائن فريد في دفتر الأستاذ له مالك واحد. استخدم رموز NFT عندما يحتاج سجل إلى هوية خاصة به وبيانات وصفية وأحداث لدورة الحياة وقواعد لنقل الملكية، ولا يحتاج إلى رصيد عددي.
 
-على عكس [أصل](/ar/blockchain/assets.md) الرقمي، فإن NFT ليس له دقة، أو سياسة إصدار الأصول، أو كميات لكل حساب. يوجد NFT ككائن مسجل واحد، ويتم تتبع الملكية مباشرة على هذا الكائن.
+بخلاف [الأصل](/ar/blockchain/assets.md) العددي، ليس لرمز NFT دقة ولا قابلية سكّ ولا كميات لكل حساب. ويوجد NFT ككائن مسجّل واحد، وتُتتبَّع الملكية على ذلك الكائن مباشرةً.
 
-## هيكل {#structure}
+## البنية {#structure}
 
-يحتوي `Nft` المسجل على:
+يحتوي `Nft` المسجّل على:
 
-- `id`: an `NftId`
-- `content`: بيانات وصفية تصف NFT
-- `owned_by`: الحساب الذي يملك NFT
+- `id`: معرّف من النوع `NftId`
+- `content`: بيانات وصفية تصف رمز NFT
+- `owned_by`: الحساب الذي يملك رمز NFT
 
-حقل `content` هو خريطة `Metadata`. اجعله مضغوطًا: خزّن الحقول الوصفية، المراجع المستقرة، التجزئات التشفيرية، URIs، أو مسارات SoraFS هناك. خزّن المستندات الكبيرة، الوسائط، أو حالة التطبيق عالية التغير خارج السلسلة واحتفظ فقط بالإشارة القابلة للتحقق على NFT.
+الحقل `content` خريطة من النوع `Metadata`. أبقِه صغيرًا: خزّن فيه الحقول الوصفية أو المراجع الثابتة أو قيم التجزئة أو عناوين URI أو مسارات SoraFS. وخزّن المستندات الكبيرة أو الوسائط أو حالة التطبيق الكثيرة التغيّر خارج السلسلة، واحتفظ على NFT بمرجع قابل للتحقق فقط.
 
-## جرّبه على Taira {#try-it-on-taira}
+## التجربة على Taira {#try-it-on-taira}
 
-تحقق مما إذا كان لدى شبكة الاختبار العامة Taira حاليًا سجلات NFT:
+تحقق مما إذا كانت على شبكة الاختبار العامة Taira سجلات NFT حاليًا:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-تحقق من المستند المباشر OpenAPI للمسارات NFT المكشوفة بواسطة العقدة:
+افحص مستند OpenAPI الحي بحثًا عن مسارات NFT التي توفّرها العقدة:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-مصفوفة `items` فارغة هي استجابة صالحة على شبكة اختبار عامة. هذا يعني أنه لا توجد NFTs في الصفحة الحالية، وليس أن تعليمات NFT غير متوفرة.
+مصفوفة `items` الفارغة استجابة صالحة على شبكة اختبار عامة. وهي تعني أنه لا توجد رموز NFT في الصفحة الحالية، لا أن تعليمات NFT غير متاحة.
 
 ## NFT هويات {#nft-ids}
 
-`NftId` يستخدم هذا النموذج النصي:
+يستخدم `NftId` الصيغة النصية التالية:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-على سبيل المثال، `badge$docs.universal` يحدد `badge` NFT في مجال `docs.universal`. إذا تم حذف مساحة البيانات، يستخدم المحلل الحالي مساحة البيانات `universal`، لذلك `badge$docs` يتحول إلى `badge$docs.universal`.
+فمثلًا، يعرّف `badge$docs.universal` رمز NFT المسمّى `badge` في النطاق `docs.universal`. وإذا حُذفت مساحة البيانات، يستخدم المحلّل مساحة البيانات `universal`، فيُفسَّر `badge$docs` على أنه `badge$docs.universal`.
 
-استخدم أسماء ثابتة لمعرفات NFT. المعرف هو هوية الكائن المستخدمة من قبل التعليمات والاستعلامات والأذونات ومرشحات الأحداث ومراجع التطبيقات.
+استخدم أسماء ثابتة لمعرّفات NFT. فالمعرّف هو هوية الكائن التي تستخدمها التعليمات والاستعلامات والأذونات وعوامل تصفية الأحداث والمراجع في التطبيقات.
 
 ## دورة الحياة {#lifecycle}
 
-NFT عمليات دورة الحياة تستخدم Iroha عمليات التعليمات:
+تستخدم عمليات دورة حياة NFT تعليمات Iroha الخاصة:
 
-- [`Register`](/ar/blockchain/instructions.md#un-register) يخلق NFT مع الحرف الأول `content`.
-- [`Unregister`](/ar/blockchain/instructions.md#un-register) يزيل الـ NFT.
-- [`Transfer`](/ar/blockchain/instructions.md#transfer) تغييرات `owned_by`.
-- [`SetKeyValue` و `RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) تحديث NFT البيانات الوصفية.
+- تنشئ [`Register`](/ar/blockchain/instructions.md#un-register) رمز NFT مع `content` أولي. ويصبح الحساب الموقّع هو المالك.
+- [`Unregister`](/ar/blockchain/instructions.md#un-register) تزيل رمز NFT.
+- [`Transfer`](/ar/blockchain/instructions.md#transfer) تغيّر `owned_by`.
+- [`SetKeyValue` و`RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) تحدّثان البيانات الوصفية لرمز NFT.
 
-## جربه محليًا {#try-it-locally}
+## التجربة محليًا {#try-it-locally}
 
-تفترض هذه الأمثلة أنك قد أطلقت شبكة محلية ولديك تكوين العميل الذي تم إنشاؤه من [CLI دليل](/ar/get-started/operate-iroha-via-cli.md):
+تفترض هذه الأمثلة أنك شغّلت شبكة محلية ولديك إعدادات العميل المولّدة من [دليل CLI](/ar/get-started/operate-iroha-via-cli.md). وتسمّي الأوامر التي ترسل معاملة دافعَ الرسوم باستخدام `--fee-payer authority`:
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-يقوم الشبكة المحلية المولدة بالفعل بإعداد `wonderland.universal` وعقدها SNS. لاستخدام نطاق مختلف، قم بإنشائه أولاً باستخدام `app alias setup plan` و`app alias setup apply` التوضيحيين كما هو موضح في [النطاقات](/ar/blockchain/domains.md#registration).
+تُعدّ الشبكة المحلية المولَّدة `wonderland.universal` وعقد إيجاره في SNS مسبقًا. ولاستخدام نطاق آخر، أنشئه أولًا بسير العمل التصريحي `app alias setup plan` و`app alias setup apply` الموضح في [النطاقات](/ar/blockchain/domains.md#registration).
 
-سجّل NFT. تقوم عملية التسجيل بقراءة المحتوى الأولي JSON من الإدخال القياسي:
+سجّل NFT. يقرأ التسجيل المحتوى الأولي بصيغة JSON من الإدخال القياسي:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-افحص الـ NFT مباشرة ثم قم بإدراج جميع الـ NFTs مع الإدخالات الكاملة:
+افحص رمز NFT مباشرة ثم اسرد جميع رموز NFT:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-أضف مفتاح بيانات وصفية واقرأ NFT مرة أخرى:
+أضف مفتاحًا إلى البيانات الوصفية واقرأ رمز NFT مرة أخرى:
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 أزل مفتاح البيانات الوصفية:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-يمكنك نقل NFT اختياريًا. استخدم `ledger nft get` لقراءة المالك الحالي من `owned_by`، واستخدم `ledger account list all` للعثور على معرف حساب الوجهة.
+انقل رمز NFT اختياريًا. استخدم `ledger nft get` لقراءة المالك الحالي من `owned_by`، واستخدم `account list` للعثور على معرّف الحساب الوجهة.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-قم بإزالة المثال NFT بعد الإرشادات. إذا قمت بنقله، إما أن تعيده مرة أخرى أو تقدم أمر إلغاء التسجيل باستخدام إعدادات حساب المالك الحالي.
+أزل رمز NFT التجريبي بعد انتهاء الشرح. ويستطيع مالك نطاق رمز NFT إزالته، حتى بعد نقله إلى حساب آخر:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## الاستفسارات والفعاليات {#queries-and-events}
+## الاستعلامات والأحداث {#queries-and-events}
 
-استخدم [`FindNfts`](/ar/reference/queries.md#assets-nfts-and-rwas) قائمة NFTs و [`FindNftsByAccountId`](/ar/reference/queries.md#assets-nfts-and-rwas) قائمة NFTs مملوك من قبل حساب.
+استخدم [`FindNfts`](/ar/reference/queries.md#assets-nfts-and-rwas) لسرد رموز NFT، و[`FindNftById`](/ar/reference/queries.md#assets-nfts-and-rwas) لقراءة رمز واحد، و[`FindNftsByAccountId`](/ar/reference/queries.md#assets-nfts-and-rwas) لسرد رموز NFT التي يملكها حساب.
 
-NFT إصدار التسجيل والحذف والنقل وتحديثات البيانات الوصفية NFT أحداث البيانات. استخدم `Nft` تصفية أحداث البيانات عند الاشتراك في تغييرات دفتر الأستاذ في البلوكشين أو عند إنشاء محفزات تستجيب لـ NFT أحداث دورة الحياة.
+يُصدر تسجيل NFT وحذفه ونقله وتحديث بياناته الوصفية أحداث بيانات خاصة بـ NFT. استخدم عامل تصفية أحداث البيانات `Nft` عند الاشتراك في تغييرات دفتر الأستاذ أو عند بناء محفزات تستجيب لأحداث دورة حياة NFT.
 
 ## الأذونات {#permissions}
 
-تتضمن واجهة الإذن الافتراضية الرموز المحددة بـ NFT:
+يتحكم مالك النطاق في رموز NFT الموجودة فيه. ويستطيع مالك رمز NFT نقله، لكنه لا يستطيع تغيير محتواه أو إزالته دون رمز إذن:
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| الإجراء | من يستطيع تنفيذه افتراضيًا | رمز الإذن لحساب آخر |
+| --- | --- | --- |
+| تسجيل رمز NFT | مالك النطاق | `CanRegisterNft` |
+| إلغاء تسجيل رمز NFT | مالك النطاق | `CanUnregisterNft` |
+| نقل رمز NFT | مالك رمز NFT أو مالك النطاق | `CanTransferNft` |
+| تغيير محتوى رمز NFT | مالك النطاق | `CanModifyNftMetadata` |
 
-تتم فرض فحوصات الأذونات بواسطة مدقق وقت التشغيل البرمجي النشط، لذلك يمكن للشبكة تخصيص التفويض عن طريق ترقية المنفذ. انظر [رموز الإذن](/ar/reference/permissions.md) لقائمة الرموز الافتراضية الحالية.
+تفرض [وحدة التنفيذ](/ar/blockchain/permissions.md#runtime-validators) في الشبكة هذه القواعد، لذلك تستطيع الشبكة تخصيص التصريح بترقيتها. راجع [رموز الأذونات](/ar/reference/permissions.md) للاطلاع على القائمة الافتراضية.
 
-## اختيار NFTs {#choosing-nfts}
+## بيع رموز NFT {#selling-nfts}
 
-استخدم NFT للسجلات حيث تكون الخصوصية والملكية مهمة:
+لا يحصّل النقل العادي ثمنًا. ويتضمن نموذج البيانات أيضًا بيعًا بسعر ثابت: يعرض البائع رمز NFT بسعر محدد، ويدفع المشتري ويستلمه في خطوة واحدة. وترفض وحدة التنفيذ الافتراضية هذه التعليمات. راجع [عروض NFT](/ar/blockchain/financial-instruments.md#nft-offers).
 
-- الشهادات، الأوسمة، التراخيص، والإقرارات
+## اختيار رموز NFT {#choosing-nfts}
+
+استخدم NFT للسجلات التي يهم فيها التفرد والملكية:
+
+- الشهادات والشارات والتراخيص والإفادات
 - سجلات العضوية أو الوصول
-- سجلات التطبيقات المرتبطة بالهوية أو المملوكة للحساب
-- الإشارات إلى الوسائط أو الوثائق أو المراسيم التقنية خارج السلسلة
+- سجلات التطبيقات المرتبطة بهوية أو المملوكة لحساب
+- المراجع إلى وسائط أو مستندات أو ملفات بيان خارج السلسلة
 
-استخدم أصلًا رقميًا للأرصدة القابلة للاستبدال، واستخدم [البيانات الوصفية](/ar/blockchain/metadata.md) العادي عندما تكون البيانات مجرد سمة مضغوطة لكائن دفتر الأستاذ البلوكتشين الموجود.
+استخدم أصلًا عدديًا للأرصدة القابلة للاستبدال، واستخدم [البيانات الوصفية](/ar/blockchain/metadata.md) العادية عندما لا تكون البيانات إلا سمة صغيرة لكائن موجود في دفتر الأستاذ.
 
 انظر أيضًا:
 
 - [الأصول](/ar/blockchain/assets.md)
 - [البيانات الوصفية](/ar/blockchain/metadata.md)
-- [تعليمات](/ar/blockchain/instructions.md)
-- [استفسارات](/ar/blockchain/queries.md)
+- [التعليمات](/ar/blockchain/instructions.md)
+- [الاستعلامات](/ar/blockchain/queries.md)

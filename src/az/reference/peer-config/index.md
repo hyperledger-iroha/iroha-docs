@@ -1,20 +1,37 @@
 ---
 translation_locale: az
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha Konfiqurasiya olunur {#configuring-iroha}
+# Iroha-nın konfiqurasiyası {#configuring-iroha}
 
-Yerel şəbəkə əlaqə nöqtəsinin konfiqurasiyası təyin olunur TOML fayllar. Bu, zəncirdə konfiqurasiyanın dəyişdirilməsi ilə fərqlidir [`SetParameter`](/az/blockchain/instructions.md#setparameter) təlimatlar. İstehsal davranışı konfiqurasiyada əks etdirilməlidir fayl və ya zəncirdəki parametr; mühit dəyişənləri xüsusiyyət qapıları deyildir.
+Lokal qovşaq konfiqurasiyası TOML fayllarında təyin edilir. O, [`SetParameter`](/az/blockchain/instructions.md#setparameter) təlimatları ilə dəyişdirilən zəncirdaxili konfiqurasiyadan fərqlidir. Real istismar davranışı konfiqurasiya faylında və ya zəncir parametrində ifadə olunmalıdır; mühit dəyişənləri xüsusiyyətləri açıb-söndürən vasitə deyil.
 
-İstifadə et [`--config`](../iroha3d-cli#arg-config) CLI Konfiqurasiya faylının yolunu göstərmək üçün arqument.
+Bu səhifədə qovşaq faylının necə yazıldığı, bir neçə fayla necə bölündüyü və nəticənin necə yoxlandığı göstərilir. Giriş üçün [Qovşağın konfiqurasiyası](/az/guide/configure/overview.md) səhifəsinə baxın.
+
+Konfiqurasiya faylının yolunu göstərmək üçün [`--config`](../iroha3d-cli#arg-config) CLI arqumentindən istifadə edin.
+
+`kagami node init` işlək qovşaq faylı yazır. İşə yarayan ən kiçik fayl bütün qovşaqların paylaşdığı faylı genişləndirir və bir qovşağın dəyərlərini əlavə edir:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## Şablon {#template}
 
-Hər bir parametrin ətraflı təsviri üçün zəhmət olmasa [Parametrlər](./params.md) istinadına baxın.
+Hər parametrin ətraflı təsviri üçün [Parametrlər](./params.md) istinad səhifəsinə baxın.
 
 ::: details `peer.template.toml`
 
@@ -22,9 +39,9 @@ Hər bir parametrin ətraflı təsviri üçün zəhmət olmasa [Parametrlər](./
 
 :::
 
-## Konfiqurasiya fayllarını tərtib etmək {#composing-configuration-files}
+## Konfiqurasiya fayllarının birləşdirilməsi {#composing-configuration-files}
 
-TOML konfiqurasiya fayllarında əlavə `extends` sahəsi var, hansı ki digər TOML fayla(fayllara) işarə edir. Bu tək bir yol və ya birdən çox yol ola bilər:
+TOML konfiqurasiya fayllarında başqa TOML faylına və ya fayllarına işarə edən əlavə `extends` sahəsi var. O, bir yol və ya bir neçə yol ola bilər:
 
 ::: code-group
 
@@ -38,7 +55,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha `extends` ilə göstərilən bütün faylları rekursiv şəkildə oxuyacaq və onları qatlar şəklində birləşdirəcək, burada sonrakılar əvvəlkiləri parametr səviyyəsində üstələyəcək. Məsələn, əgər `config.toml` oxunursa:
+Iroha `extends` sahəsində göstərilən bütün faylları rekursiv oxuyur və onları qatlara yığır; sonrakı qatlar əvvəlkiləri parametr səviyyəsində əvəz edir. Məsələn, `config.toml` oxunduqda:
 
 ::: code-group
 
@@ -61,8 +78,21 @@ max_content_len = 2048
 
 :::
 
-Nəticədə yaranan konfiqurasiya `a.toml`-dən `chain`, `b.toml`-dən `max_content_len` və `config.toml`-dən `torii.address` olacaq (`b.toml`-nı əvəz edir).
+Yaranan konfiqurasiyada `chain` `a.toml` faylından, `max_content_len` `b.toml` faylından, `torii.address` isə `config.toml` faylından (`b.toml` faylındakını əvəz edir) götürülür.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+Bu qaydalar da tətbiq olunur:
 
-Keçmək [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI Konfiqurasiyanın necə oxunduğunu və təhlil edildiyini görmək üçün bayraq.
+- `extends` içindəki yol onu ehtiva edən faylın qovluğundan başlayır.
+- Mühit dəyişəni bütün fayllardakı dəyəri əvəz edir.
+- Siyahı bir dəyərdir. Sonrakı fayl bütün siyahını əvəz edir.
+- Bir qovşaq faylı ən çoxu 64 fayl yükləyə bilər, dərinlik isə 32 səviyyəni keçə bilməz. Fayllar bir-birinə dairəvi istinad edə və simvolik keçid ola bilməz.
+
+## Problemlərin həlli {#troubleshooting}
+
+Faylı qovşağı işə salmadan yoxlayın. Əmr çatışmayan, yanlış və naməlum ayarları bildirir:
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+Konfiqurasiyanın necə oxunub təhlil edildiyini izləmək üçün [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI bayrağını ötürün.

@@ -1,23 +1,34 @@
 ---
 translation_locale: mn
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Iroha Байнариудтай ажиллах {#working-with-iroha-binaries}
+# Iroha-ийн бинар файлуудтай ажиллах {#working-with-iroha-binaries}
 
-Тэр Iroha 3 операторын ажлын урсгал дөрвөн үндсэн хоёртын системийн эргэн тойронд эргэлддэг:
+Энэ хуудас Iroha-ийн программ бүр юу хийдэг, хэрхэн бүтээж ажиллуулахыг тайлбарлана.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) сүлжээний ижил түвшнийDaemon ажиллуулахад
-- `iroha3d_taira` ганц протокол-стандарт Taira баталгаажуулагч эхлүүлэгчийн хувьд
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) ийн тулд CLI ба операторын командууд
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) түлхүүрүүд, блокчейн генезис, локалнетүүд, ба профайлууд
+Iroha 3 операторын ажлын урсгал үндсэн дөрвөн бинар файлд тулгуурладаг:
 
-## Эх сурвалжаас барих {#build-from-source}
+- пирийн дэмон ажиллуулах [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)
+- Taira баталгаажуулагчийг эхлүүлэх каноник `iroha3d_taira`
+- CLI болон операторын командуудад зориулсан [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)
+- түлхүүр, генезис, дотоод сүлжээ, профайлд зориулсан [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)
 
-Дээд урсгалын ажлын орчны үндэснээс:
+Репозиторт мөн тодорхой ажилд зориулсан хэрэгслүүд бий:
+
+| Программ | Зориулалт |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama багцуудыг](/mn/guide/tutorials/musubi.md) удирдах |
+| `koto` | Kotodama гэрээг эмхэтгэх, турших, редакторын хэлний дэмжлэг өгөх |
+| `iroha_monitor` | Хэд хэдэн пирийг терминалаас ажиглах |
+| `izanami` | Туршилтын пирүүдийн сүлжээнд [эмх замбараагүй нөхцөлийн туршилт](/mn/guide/advanced/chaos-testing.md) явуулах |
+
+## Эх кодоос бүтээх {#build-from-source}
+
+Эх нэгдсэн төслийн (workspace) үндсэн хавтаснаас:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Нээлтийн бинар файлууд дараа нь `target/release/` дээр байрлах болно.
+Дараа нь хувилбарын бинар файлууд `target/release/`-д бэлэн болно.
 
-Командын самбарыг шалгахын тулд:
+`kagami` ба `iroha3d`-г нэг хуулбараас бүтээнэ үү. `kagami localnet up` хажууд нь байгаа `iroha3d` бинар файлыг ажиллуулж, өөр эх кодоос гарсныг нь хүлээн авахаас татгалзана.
+
+Командуудыг үзэхийн тулд:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## Сангаас шууд ажиллуул {#run-directly-from-the-repository}
+## Репозитороос шууд ажиллуулах {#run-directly-from-the-repository}
 
-Хэрэв та ямар нэг зүйлийг дэлхий даяар суулгахыг хүсэхгүй бол `cargo run` ашиглаарай:
+Юу ч глобалаар суулгахыг хүсэхгүй бол `cargo run`-ыг ашиглана уу:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Зураг {#docker-image}
+## Docker дүрс {#docker-image}
 
-Дээд түвшний ажлын талбар нь шалгаж гаргаж авсан кодтой таарах Docker Compose файлуудыг үүсгэхийн тулд `kagami localnet` ба `kagami docker`-ийг ашигладаг. `hyperledger/iroha:dev` зургийг эдгээр үүсгэсэн файлуудтай ашиглаж болно.
+Эх нэгдсэн төсөл (workspace) `kagami localnet generate` ба `kagami docker`-ээр сонгосон кодтой таарах Docker Compose файлуудыг үүсгэдэг. Дүрсийг Kagami-тай ижил Git хувилбараас бүтээсэн байх ёстой. Дотоод шошготойгоор бүтээнэ үү:
 
-Контейнер дотор CLI-ийг ажиллуулна уу:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI-г контейнерт ажиллуулна уу:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-Контейнерт Kagami-г ажиллуулна:
+Kagami-г контейнерт ажиллуулна уу:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Сүлжээний ижил зэрэглэлийн системийг эхлүүлэхийн тулд эхлээд localnet ба Compose файлыг үүсгээрэй:
+Пир эхлүүлэхийн тулд эхлээд дотоод сүлжээ болон Compose файл үүсгэнэ үү:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Али binary-г ашиглах ёстой вэ? {#which-binary-should-i-use}
+`./localnet` доторх файлууд хувийн түлхүүр агуулна. Контейнер дотор дэмоныг ажиллуулдаг хэрэглэгчийн ID зангилааны хавтаснуудыг эзэмшдэг байх ёстой. Linux дээр `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` төслийг зөв эзэмшилтэйгээр бэлтгэнэ.
 
-- Нийт олон Taira батлагчийн хувилбараас гадуур сүлжээний хамтрагчийг эхлүүлэх буюу ажиллуулах үед `iroha3d`-ыг ашиглана уу.
-- `iroha3d_taira --sora`-г зөвхөн каноник Taira баталгаажуулагч байршуулалтад ашиглана; энэ нь Taira-ийн сүлжээ, хадгалалт болон гүйцэтгэх орчны гарын үсэг зурагчийн профайлыг мөрдүүлнэ.
-- Blockchain бүртгэлийн түүхийг асууж, гүйлгээ явуулах эсвэл операторын API төгсгөлүүдийг шалгах хэрэгтэй бол `iroha`-ыг ашиглана уу.
-- Түлхүүр, блокчэйн genesis техникийн баримт бичиг, профайл багц, эсвэл localnet хөрөнгүүд хэрэгтэй бол `kagami` ашиглана уу.
+Контейнер хэрэггүй бол `kagami localnet up` дөрвөн баталгаажуулагчтай сүлжээг шууд эхлүүлж, удирдана.
+
+## Аль бинар файлыг ашиглах вэ? {#which-binary-should-i-use}
+
+- Нийтийн Taira баталгаажуулагчийн хувилбараас гадуур пир эхлүүлэх эсвэл ажиллуулах үедээ `iroha3d`-г ашиглана уу.
+- `iroha3d_taira --sora`-г зөвхөн Taira-ийн каноник баталгаажуулагчийн байршуулалтад ашиглана уу; энэ нь Taira-ийн гинж, хадгалалт, ажиллах үеийн гарын үсэг зурагчийн профайлыг мөрдүүлдэг. Зөвхөн Unix системд ажиллана.
+- Бүртгэлийг лавлах, гүйлгээ илгээх, операторын төгсгөлийн цэгүүдийг шалгах шаардлагатай бол `iroha`-г ашиглана уу.
+- Түлхүүр, генезисийн манифест, профайлын багц эсвэл дотоод сүлжээний файлууд хэрэгтэй үед `kagami`-г ашиглана уу.

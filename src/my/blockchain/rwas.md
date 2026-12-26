@@ -1,89 +1,99 @@
 ---
 translation_locale: my
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# လက်တွေ့ကမ္ဘာဆိုင်ရာ အရင်းအမြစ်များ {#real-world-assets}
+# လက်တွေ့ကမ္ဘာရှိ ပိုင်ဆိုင်မှုများ {#real-world-assets}
 
-Real-world assets (RWAs) သည်အပိုင်ဆိုင်မှု သို့မဟုတ် ထိန်းချုပ်မှုကိုကွင်းဆက်ပေါ်တွင် ခြေရာခံထားသောချိတ်ဆက်ပြင်ပအရင်းအမြစ်ပုံစံဖြစ်သည်။ Iroha တွင် RWA သည်ထုတ်လုပ်သည့်မှတ်ပုံတင်မှတ်တမ်း၊ ပိုင်ရှင်စာရင်း၊ အရေအတွက်တစ်ခု၊ စီးပွားရေးမီတာဒေတာများ၊ မူလနေရာနှင့်ရွေးချယ်စရာသက်တမ်းလည်ပတ်ရေးစက်ဝန်းထိန်းချုပ်မှုများရှိသည့် မှတ်ပုံတင် blockchain ledger များဖြစ်သည်။
+လက်တွေ့ကမ္ဘာရှိ ပိုင်ဆိုင်မှုများ (RWA) သည် ပိုင်ဆိုင်ခွင့် သို့မဟုတ် ထိန်းချုပ်ခွင့်ကို ချိန်းပေါ်တွင် ခြေရာခံမှတ်တမ်းတင်ထားသည့် ချိန်းပြင်ပ ပိုင်ဆိုင်မှုများကို ကိုယ်စားပြုသည်။ Iroha တွင် RWA တစ်ခုသည် လယ်ဂျာတွင် မှတ်ပုံတင်ထားသော အစုတစ်ခုဖြစ်ပြီး စနစ်က ထုတ်ပေးသည့် အမှတ်အသား၊ ပိုင်ရှင်အကောင့်၊ ပမာဏ၊ လုပ်ငန်းဆိုင်ရာ မက်တာဒေတာ၊ မူလရင်းမြစ်နှင့် လက်ဆင့်ကမ်းမှတ်တမ်း၊ လိုလျှင် ထည့်နိုင်သည့် သက်တမ်းအဆင့်အလိုက် ထိန်းချုပ်ချက်များ ပါဝင်သည်။
 
-RWAs သည် ကိန်းဂဏန်းအရ အရင်းအမြစ်လက်ကျန်များနှင့် ကွဲပြားသည်။
+::: warning
 
-- ဂဏန်းအရင်းအမြစ်ဆိုသည်မှာ အကောင့်တစ်ခုတွင် ထိန်းသိမ်းထားသော fungible balance ဖြစ်ပါသည်။
-- NFT ဆိုသည်မှာ တစ်ခုတည်းသော ပိုင်ရှင်တစ်ဦးနှင့်အတူ တသီးတသန့် ချိတ်ဆက်ထားသည့် မှတ်တမ်းဖြစ်ပါသည်။
-- RWA ဆိုသည်မှာ လုပ်ငန်းဆိုင်ရာ metadata များ၊ အရေအတွက်များ၊ သိမ်းဆည်းထားမှုများ၊ အအေးခံခြင်း၊ ပြန်လည်ဖြည့်စွက်မှုအခြေအနေများ၊ မူလနေရာများနှင့် ထိန်းချုပ်သူ၏မူဝါဒများကို သယ်ဆောင်နိုင်သော ပဲရစ်ဖြစ်သည်။
+မူလသတ်မှတ်ထားသော ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က မူလဘလောက်တွင်ပင် RWA ညွှန်ကြားချက်တိုင်းကို ငြင်းပယ်သည်။ ထိုပရိုဂရမ်သုံးသည့် ကွန်ရက်တွင် RWA ဒေတာကို ဖတ်နိုင်သော်လည်း မည်သူမျှ အစုတစ်ခုကို မှတ်ပုံမတင်နိုင်သဖြင့် ဒေတာဖတ်ရန် တောင်းဆိုချက်များက ဘာမျှ ပြန်မပေးပါ။ RWA သုံးရန် ကွန်ရက်တွင် `RwaInstructionBox` ကို လက်ခံသည့် [ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်](/my/blockchain/permissions.md#runtime-validators) ကို ထည့်သွင်းရမည်။ ဤစာမျက်နှာ၏ ကျန်အပိုင်းတွင် ထိုကွန်ရက်မျိုး၌ ညွှန်ကြားချက်များ၏ လုပ်ဆောင်ပုံကို ဖော်ပြထားသည်။
 
-RWAs ကို blockchain ledger သည် fungible balance တစ်ခုတည်းမဟုတ်ဘဲ specific off-chain lot တစ်ခုကို ကိုယ်စားပြုရန်လိုအပ်သည့်အခါ အသုံးပြုပါ။
+:::
 
-## RWA ပမာဏ {#rwa-lot}
+မူလသတ်မှတ်ထားသော ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်သုံးသည့် ကွန်ရက်တွင် ချိန်းပြင်ပ ပိုင်ဆိုင်မှုကို ကိုယ်စားပြုရန် အပိုင်းခွဲနိုင်သည့် ပမာဏအတွက် [ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှု](/my/blockchain/assets.md)၊ တစ်ခုတည်းသော ပစ္စည်းအတွက် [NFT](/my/blockchain/nfts.md) သို့မဟုတ် ကြွေးမြီအတွက် [ငွေချေးစာချုပ်](/my/blockchain/financial-instruments.md#bonds) ကို သုံးပါ။
 
-RWA အပိုင်းတွင် အောက်ပါအတိုင်း ပါဝင်သည်-
+RWA များသည် ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှုလက်ကျန်များနှင့် ကွာခြားသည်:
 
-- `id`: ထုတ်ပေးသော Single Protocol Standard RWA ID ကို `<hash>$<domain>` အဖြစ် ပြသသည်။
-- `owned_by`: လက်ရှိတွင် လတ်တလောပိုင်ဆိုင်နေသော အကောင့်
-- `quantity`: အစုလိုက်အပြုံလိုက် ကိုယ်စားပြုထားသော ကြွင်းချက်အရေအတွက်
-- `spec`: ဒသမကိန်းအတိုင်းအတာလို အရေအတွက်သတ်မှတ်ချက်။
-- `primary_reference`: အဓိက ချိတ်ဆက်မှုအပြင် ပရိုတိုကောလ် ရလဒ် မှတ်တမ်း၊ လက်မှတ်၊ ငွေစက္ကူ (သို့) မှတ်ပုံတင် အညွှန်း
-- `status`: လုပ်ငန်းအခြေအနေ စာသားကို ရွေးချယ်ပါ။
-- `metadata`: စီးပွားရေးအခြေအနေနှင့် ညွှန်းကိန်းတင်ခြင်းအတွက် အသုံးပြုသော အသေးစား JSON ကွင်းများ။
-- `parents`: ဤပမာဏကို ထုတ်ယူရန် အသုံးပြုသော အရင်းအမြစ်များ
-- `controls`: ထိန်းချုပ်သူစာရင်း၊ ထိန်းချုပ်သူအခန်းကဏ္ဍများနှင့် ထိန်းချုပ်သူလုပ်ငန်းများကို ခွင့်ပြုထားသည်
-- `is_frozen` နှင့် `held_quantity`: ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်က အားဖြည့်ပေးသော သက်တမ်းပတ်ဝန်းကျင် အခြေအနေ
+- ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှုဆိုသည်မှာ အကောင့်တစ်ခုက ကိုင်ဆောင်ထားပြီး အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော လက်ကျန်ဖြစ်သည်
+- NFT ဆိုသည်မှာ ပိုင်ရှင်တစ်ဦးတည်းရှိသည့် ချိန်းပေါ်မှ ထပ်တူမရှိသော မှတ်တမ်းတစ်ခုဖြစ်သည်
+- RWA ဆိုသည်မှာ လုပ်ငန်းဆိုင်ရာ မက်တာဒေတာ၊ ပမာဏ၊ ပမာဏကို ဆိုင်းငံ့ထားမှု၊ အစုကို ပိတ်ထားမှု၊ ပြန်လည်ရွေးယူမှု အခြေအနေ၊ မူလရင်းမြစ်နှင့် လက်ဆင့်ကမ်းမှတ်တမ်း၊ ထိန်းချုပ်သူဆိုင်ရာ မူဝါဒတို့ ပါဝင်နိုင်သည့် အစုတစ်ခုဖြစ်သည်
 
-WSV အပြင်တွင် ဥပဒေဆိုင်ရာ စာရွက်စာတမ်းကြီးများ၊ စစ်ဆေးမှု အစီရင်ခံစာများနှင့် စစ်ဆေးရေး ဘက်ဂျက်များကို သိုလှောင်ထားပြီးနောက် URI, SoraFS လမ်းကြောင်း (သို့မဟုတ်) နည်းပညာ အထောက်အထားကို RWA မီတာဒေတာထဲ ထည့်ပါ။
+လယ်ဂျာတွင် အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော လက်ကျန်တစ်ခုသာ ဖော်ပြရုံဖြင့် မလုံလောက်ဘဲ ချိန်းပြင်ပရှိ သီးခြားအစုတစ်ခုကို ကိုယ်စားပြုရန် လိုအပ်လျှင် RWA များကို သုံးပါ။
 
-## အထောက်အထားများ {#identifiers}
+## RWA အစု {#rwa-lot}
 
-`RegisterRwa` သည် requesting client-selected `id` ကိုလက်မခံဘဲ၊ `owner` field ကိုလည်း လက်မခံပါ။ transaction authorization principal သည်ပထမဆုံး `owned_by` အကောင့်ဖြစ်လာပြီး software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်က ရည်မှန်းချက်ဒိုမီနိုင်မှာ `RwaId` ကိုဖန်တီးတယ်။
+RWA အစုတစ်ခုတွင် အောက်ပါတို့ ပါဝင်သည်:
 
-RWA ID ရဲ့ စာသားပုံစံက-
+- `id`: စနစ်က ထုတ်ပေးသည့် စံပုံစံ RWA အမှတ်အသား။ `<hash>$<domain>` ဟု ပြသသည်
+- `owned_by`: အစုကို လက်ရှိပိုင်ဆိုင်သည့် အကောင့်
+- `quantity`: အစုက ကိုယ်စားပြုသည့် လက်ကျန်ပမာဏ
+- `spec`: ဒဿမနေရာ အရေအတွက်ကဲ့သို့ ပမာဏဆိုင်ရာ သတ်မှတ်ချက်
+- `primary_reference`: ချိန်းပြင်ပရှိ အဓိက အတည်ပြုမှတ်တမ်း၊ အသိအမှတ်ပြုလက်မှတ်၊ ငွေတောင်းခံလွှာ သို့မဟုတ် မှတ်ပုံတင်စာရင်း ရည်ညွှန်းချက်
+- `status`: လိုလျှင် ထည့်နိုင်သည့် လုပ်ငန်းအခြေအနေ ဖော်ပြချက်စာသား
+- `metadata`: လုပ်ငန်းနောက်ခံ အချက်အလက်များ ဖော်ပြရန်နှင့် အညွှန်းပြုရန် သုံးသည့် အရွယ်ငယ်သော JSON အကွက်များ
+- `parents`: ဤအစုကို ဆင့်ပွားဖန်တီးရာတွင် သုံးခဲ့သည့် မူလအစုများ
+- `controls`: ထိန်းချုပ်သူ အကောင့်များ၊ ထိန်းချုပ်သူ အခန်းကဏ္ဍများနှင့် ဖွင့်ထားသည့် ထိန်းချုပ်သူ လုပ်ဆောင်ချက်များ
+- `is_frozen` နှင့် `held_quantity`: ရန်းတိုင်မ်က မဖြစ်မနေ လိုက်နာစေသည့် သက်တမ်းအဆင့် အခြေအနေ
+
+ချိန်းပေါ်ရှိ ပေးပို့ဒေတာကို အရွယ်သေးအောင် ထားပါ။ အရွယ်ကြီးသည့် ဥပဒေဆိုင်ရာ စာရွက်စာတမ်းများ၊ စစ်ဆေးရေးအစီရင်ခံစာများနှင့် စာရင်းစစ်ဆေးမှု ဒေတာအစုများကို WSV ပြင်ပတွင် သိမ်းပါ။ ထို့နောက် ဟက်ရှ်အနှစ်ချုပ်၊ URI၊ SoraFS လမ်းကြောင်း သို့မဟုတ် အကြောင်းအရာဖော်ပြချက်ဖိုင် ရည်ညွှန်းချက်ကို RWA မက်တာဒေတာတွင် ထည့်ပါ။
+
+## အမှတ်အသားများ {#identifiers}
+
+`RegisterRwa` က ခေါ်သုံးသူ ရွေးထားသည့် `id` ကို လက်မခံသကဲ့သို့ `owner` အကွက်ကိုလည်း လက်မခံပါ။ ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်သည် ကနဦး `owned_by` အကောင့်ဖြစ်လာပြီး ရန်းတိုင်မ်က ပစ်မှတ်ဒိုမိန်းတွင် `RwaId` ကို ထုတ်ပေးသည်။
+
+RWA ID ၏ စာသားပုံစံမှာ အောက်ပါအတိုင်းဖြစ်သည်:
 
 ```text
 <generated-hash>$<domain>
 ```
 
-ဥပမာ-
+ဥပမာ:
 
 ```text
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-`primary_reference` သို့မဟုတ် `metadata` တွင် လျှောက်လွှာများ၏ လုပ်ငန်းအမှတ်တံဆိပ်ကို သိမ်းထားပြီးနောက် `RwaEvent::Created`, `FindRwas`၊ `/v1/rwas` မှထုတ်လုပ်သော `RwaId` သို့မဟုတ် ငွေပေးချေမှု ပြီးဆုံးပြီးနောက် သတ်မှတ်ထားသည့် စူးစမ်းရှာဖွေရေးလမ်းကြောင်းကို ရှာဖွေရန် လိုအပ်သည်။
+အက်ပ်များသည် မိမိတို့၏ လုပ်ငန်းသုံး အမှတ်အသားကို `primary_reference` သို့မဟုတ် `metadata` တွင် သိမ်းသင့်သည်။ ထရန်ဇက်ရှင် အပြီးသတ်အတည်ပြုပြီးနောက် စနစ်က ထုတ်ပေးသည့် `RwaId` ကို `RwaEvent::Created`၊ `FindRwas`၊ `/v1/rwas` သို့မဟုတ် ဘလောက်ချိန်း ကြည့်ရှုရေးကိရိယာ၏ လမ်းကြောင်းအစုမှ ရှာယူသင့်သည်။
 
-## သက်တမ်း စက်ဝန်း {#lifecycle}
+## စတင်ချိန်မှ အဆုံးသတ်ချိန်အထိ အဆင့်များ {#lifecycle}
 
-ပုံမှန် RWA အလုပ်ဖြစ်စဉ်များမှာ အောက်ပါအရာတွေ ပါဝင်ပါတယ်။
+အသုံးများသည့် RWA လုပ်ငန်းစဉ်များတွင် အောက်ပါတို့ ပါဝင်သည်:
 
-|လုပ်ဆောင်ချက်|အကောင်အထည်ဖော်ထားသော အပြုအမူ|
+| လုပ်ဆောင်ချက် | လုပ်ဆောင်ပုံ |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |Domain တစ်ခုမှာ Generated-ID Lot ကို ဖန်တီးပါ။ ငွေပေးချေခွင့်ပြုမှု မူလကိန်းက `owned_by` ဖြစ်လာတယ်။ |
-|`TransferRwa` |တစ်ခြားအကောင့်သို့အရေအတွက်ပြောင်းပါ။ အပြည့်အဝလွှဲပြောင်းခြင်းသည် `owned_by` ကိုပြောင်းလဲနိုင်သည်။ တစ်စိတ်တစ်ပိုင်းလွှဲပြောင်းမှုသည်ထုတ်လုပ်သော ID နှင့်အတူ သီးသန့်ကလေးစုကိုဖန်တီးသည်။ |
-|`HoldRwa` |ထိန်းချုပ်ရေးကိရိယာနဲ့ `hold_enabled` ကို သတ်မှတ်ဖို့ လိုအပ်ပါတယ်။|
-|`ReleaseRwa` |ထိန်းသိမ်းထားသော ပမာဏကို ဖယ်ရှားပါ။ configured controller နဲ့ `hold_enabled` ကိုလိုအပ်တယ်။ |
-|`FreezeRwa` |သာမန်ပိုင်ရှင် လုပ်ငန်းတွေကို ပိတ်လိုက်ပါ Configured controller နဲ့ `freeze_enabled` လိုပါတယ်။ |
-|`UnfreezeRwa` |ပုံမှန်ပိုင်ရှင် လုပ်ငန်းတွေကို ပြန်လည်ဖွင့်ပေးပါ။ ကွန်ပြူတာ ထိန်းချုပ်ရေးစနစ်နဲ့ `freeze_enabled` ကို လိုအပ်ပါတယ်။ |
-|`RedeemRwa` |အရေအတွက်ကို လည်ပတ်မှုမှအမြဲတမ်း နှုတ်ယူပါ။ `redeem_enabled` မှန်တဲ့အခါ ပိုင်ရှင် (သို့) ထိန်းချုပ်သူက တင်ပြနိုင်ပါတယ်။ |
-|`MergeRwas` |တူညီတဲ့ နယ်ပယ်နဲ့ သီးခြားသတ်မှတ်ချက်ရှိတဲ့ မိဘအစုတွေကနေ ထုတ်ထားတဲ့ ကလေးအစုကို ပေါင်းစပ်ပါ။ |
-|`ForceTransferRwa` |Controller စီးဆင်းမှုတစ်ခုမှတစ်ဆင့် အရေအတွက်ကို ရွေ့ရှားပါ။ configured controller နှင့် `force_transfer_enabled` ကိုလိုအပ်သည်။ |
-|`SetRwaControls` |ပဲခူးထိန်းချုပ်ရေး မူဝါဒကို အစားထိုးပါ။ ပိုင်ရှင် (သို့) ထိန်းချုပ်သူ လိုအပ်တယ်။|
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |အစု metadata ကို update လုပ်ပါ။ ပိုင်ရှင် (သို့) ထိန်းချုပ်သူကို လိုအပ်တယ်။ အေးခဲတဲ့ အစုတွေက ထိန်းချုပ်သူလိုပါတယ်။ |
+| `RegisterRwa` | ဒိုမိန်းတစ်ခုတွင် စနစ်က ID ထုတ်ပေးသည့် အစုတစ်ခု ဖန်တီးသည်။ ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်သည် `owned_by` ဖြစ်လာသည်။ |
+| `TransferRwa` | ပမာဏကို အခြားအကောင့်တစ်ခုသို့ လွှဲပြောင်းသည်။ အားလုံးလွှဲလျှင် `owned_by` ပြောင်းနိုင်သည်။ တစ်စိတ်တစ်ပိုင်းသာ လွှဲလျှင် စနစ်က ID ထုတ်ပေးသည့် သီးခြားဆင့်ပွားအစုတစ်ခု ဖန်တီးသည်။ |
+| `HoldRwa` | ပမာဏကို သီးသန့်ဖယ်၍ ဆိုင်းငံ့ထားသည်။ ပြင်ဆင်သတ်မှတ်ထားသည့် ထိန်းချုပ်သူနှင့် `hold_enabled` လိုအပ်သည်။ |
+| `ReleaseRwa` | ပမာဏကို ဆိုင်းငံ့ထားခြင်းမှ လွှတ်ပေးသည်။ ပြင်ဆင်သတ်မှတ်ထားသည့် ထိန်းချုပ်သူနှင့် `hold_enabled` လိုအပ်သည်။ |
+| `FreezeRwa` | ပိုင်ရှင်၏ ပုံမှန်လုပ်ဆောင်ချက်များကို ပိတ်ထားသည်။ ပြင်ဆင်သတ်မှတ်ထားသည့် ထိန်းချုပ်သူနှင့် `freeze_enabled` လိုအပ်သည်။ |
+| `UnfreezeRwa` | ပိုင်ရှင်၏ ပုံမှန်လုပ်ဆောင်ချက်များကို ပြန်ဖွင့်သည်။ ပြင်ဆင်သတ်မှတ်ထားသည့် ထိန်းချုပ်သူနှင့် `freeze_enabled` လိုအပ်သည်။ |
+| `RedeemRwa` | လည်ပတ်သုံးစွဲနေသည့် ပမာဏမှ အပြီးတိုင် နုတ်ယူသည်။ `redeem_enabled` မှန်လျှင် ပိုင်ရှင် သို့မဟုတ် ထိန်းချုပ်သူတစ်ဦးက တင်သွင်းနိုင်သည်။ |
+| `MergeRwas` | ဒိုမိန်းနှင့် သတ်မှတ်ချက်တူသော မူလအစုများမှ ပမာဏများကို အသစ်ဖန်တီးသည့် ဆင့်ပွားအစုတစ်ခုတွင် ပေါင်းစည်းသည်။ ဆင့်ပွားအစုတွင် ထိန်းချုပ်ချက်များ မပါပါ။ |
+| `ForceTransferRwa` | ထိန်းချုပ်သူ၏ လုပ်ငန်းစဉ်မှတစ်ဆင့် ပမာဏကို လွှဲပြောင်းသည်။ ပြင်ဆင်သတ်မှတ်ထားသည့် ထိန်းချုပ်သူနှင့် `force_transfer_enabled` လိုအပ်သည်။ |
+| `SetRwaControls` | အစု၏ ထိန်းချုပ်မှုမူဝါဒကို အစားထိုးသည်။ ပိုင်ရှင် သို့မဟုတ် ထိန်းချုပ်သူတစ်ဦး ဖြစ်ရမည်။ |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | အစု၏ မက်တာဒေတာကို ပြင်ဆင်သည်။ ပိုင်ရှင် သို့မဟုတ် ထိန်းချုပ်သူတစ်ဦး ဖြစ်ရမည်။ ပိတ်ထားသည့် အစုများအတွက် ထိန်းချုပ်သူ ဖြစ်ရမည်။ |
 
-လက်ရှိကုဒ်မှာ `UnregisterRwa` မှာ ညွှန်ကြားချက်မရှိပါ။ ကိုယ်စားပြုထားတဲ့ ပမာဏကို ပို့ပေးတဲ့အခါ၊ စားသုံးတဲ့အခါ၊ သတ်မှတ်တဲ့အခါ (သို့) အခြားနည်းနဲ့ လည်ပတ်မှုကနေ ဖယ်ရှားတဲ့အခါ `RedeemRwa` နဲ့ ချိတ်ဆက်ထားတဲ့ လတ်တစ်လတ်ကို ဖျက်သိမ်းဖို့ပါ။
+ဆိုင်းငံ့ထားသည့် ပမာဏကို လွှဲပြောင်းခြင်း၊ ပေါင်းစည်းခြင်း၊ ပြန်လည်ရွေးယူခြင်း သို့မဟုတ် အတင်းအကျပ် လွှဲပြောင်းခြင်း မပြုနိုင်ပါ။ အစုတစ်ခုကို ပိတ်ထားစဉ် ထိန်းချုပ်သူကသာ ၎င်းကို လွှဲပြောင်းခြင်း၊ ပေါင်းစည်းခြင်း သို့မဟုတ် ပြန်လည်ရွေးယူခြင်း ပြုနိုင်သည်။
 
-## Metadata နှင့် Controls များ {#metadata-and-controls}
+`UnregisterRwa` ညွှန်ကြားချက် မရှိပါ။ ကိုယ်စားပြုထားသည့် ပမာဏကို လွှဲအပ်ပြီး၊ သုံးစွဲပြီး၊ စာရင်းရှင်းလင်းပြီး သို့မဟုတ် အခြားနည်းဖြင့် လည်ပတ်သုံးစွဲမှုမှ ဖယ်ရှားပြီးသည့်အခါ ချိန်းပြင်ပ အစုကို `RedeemRwa` ဖြင့် စာရင်းမှ ပယ်ဖျက်ပါ။
 
-အသေးစိတ် အချက်အလက်များအတွက် metadata များကို အသုံးပြုပြီး အက်ပ်များကို လတ်တလောတွင် ရှာဖွေ၊ စစ်ဆေးနိုင်ရန် ကူညီပေးပါမည်။
+## မက်တာဒေတာနှင့် ထိန်းချုပ်ချက်များ {#metadata-and-controls}
 
-- ရင်းနှီးမြှုပ်နှံမှု အမျိုးအစား၊ ထုတ်ပြန်သူ၊ ထိန်းသိမ်းသူ သို့မဟုတ် မှတ်ပုံတင် အညွှန်း
-- သိုလှောင်ရုံ၊ ထုပ်ပိုးခန်း၊ ISIN, ငွေစက္ကူစာရင်း (သို့) လိုင်စင်အမှတ်တံဆိပ်
-- Certifications နှင့် Legal Documents များအတွက် content cryptographic hashes များ
-- SoraFS ပိုကြီးမားတဲ့ အထောက်အထားအစုအတွက် လမ်းကြောင်းများ (သို့) နည်းပညာထုတ်ပြန်ချက် ကိုးကားမှု။
-- Off-chain ဝန်ဆောင်မှုများမှ အသုံးပြုသော maturity, jurisdiction သို့မဟုတ် compliance tags များ
+အက်ပ်များက အစုကို ခွဲခြားသတ်မှတ်ပြီး စစ်ဆေးအတည်ပြုနိုင်ရန် အထောက်အကူပြုသည့် အချက်အလက်အကျဉ်းများအတွက် မက်တာဒေတာကို သုံးပါ:
 
-အကောင်အထည်ဖော်ထားသော `RwaControlPolicy` တွင် အောက်ပါ ကွင်းများရှိသည် -
+- ပိုင်ဆိုင်မှုအမျိုးအစားအုပ်စု၊ ထုတ်ဝေသူ၊ ကိုယ်စား ထိန်းသိမ်းပေးသူ သို့မဟုတ် မှတ်ပုံတင်စာရင်း ရည်ညွှန်းချက်
+- ကုန်လှောင်ရုံ၊ လုံခြုံသိုလှောင်ရာ၊ ISIN၊ ငွေတောင်းခံလွှာ သို့မဟုတ် အသိအမှတ်ပြုလက်မှတ်တို့၏ အမှတ်အသားများ
+- မှန်ကန်ကြောင်း ထောက်ခံချက်များနှင့် ဥပဒေဆိုင်ရာ စာရွက်စာတမ်းများ၏ အကြောင်းအရာဟက်ရှ်များ
+- ပိုကြီးသည့် အထောက်အထားအစုများအတွက် SoraFS လမ်းကြောင်းများ သို့မဟုတ် အကြောင်းအရာဖော်ပြချက်ဖိုင် ရည်ညွှန်းချက်များ
+- ချိန်းပြင်ပ ဝန်ဆောင်မှုများက သုံးသည့် သက်တမ်းစေ့ချိန်၊ တရားစီရင်ပိုင်ခွင့်နယ်မြေ သို့မဟုတ် စည်းမျဉ်းလိုက်နာမှုဆိုင်ရာ အမှတ်အသားများ
+
+`RwaControlPolicy` တွင် အောက်ပါအကွက်များ ပါသည်။
 
 ```json
 {
@@ -96,45 +106,67 @@ RWA ID ရဲ့ စာသားပုံစံက-
 }
 ```
 
-Controller အကောင့်များနှင့် Roles များသည် သက်ဆိုင်ရာ Boolean Flag များမှအခွင့်ပြုသောလုပ်ဆောင်ချက်များကိုသာဆောင်ရွက်နိုင်သည်။ လက်ရှိထိန်းချုပ်မှု အသုံးဝင်မှုတွင် Controller Identities နှင့် Operation Flag များပါဝင်သည်။ Transfer allow-lists နှင့် nested `transfers` စည်းမျဉ်းများသည်ဤအသုံးဝင်မှု၏အပြင်သို့ဖြစ်သည်။
+ထိန်းချုပ်သူ အကောင့်များနှင့် အခန်းကဏ္ဍများသည် သက်ဆိုင်ရာ အမှန်အမှားပြ ကိန်းရှင်များဖြင့် ဖွင့်ထားသည့် လုပ်ဆောင်ချက်များကိုသာ လုပ်နိုင်သည်။ ဤမူဝါဒတွင် လွှဲပြောင်းခွင့်ပြုထားသူ စာရင်း မပါပါ။
 
-## မေးမြန်းချက်များ၊ ဖြစ်ရပ်များနှင့် APIs {#queries-events-and-apis}
+## ဒေတာဖတ်ရန် တောင်းဆိုချက်များ၊ ဖြစ်ရပ်များနှင့် API {#queries-events-and-apis}
 
-အသုံးပြုခြင်း [`FindRwas`](/my/reference/queries.md#assets-nfts-and-rwas) မှတ်ပုံတင်ခြင်း RWA တိုက်ရိုက် update တွေလိုတဲ့ Application တွေက subscribe လုပ်လို့ရပါတယ်။ [`Rwa` ဒေတာဖြစ်ရပ်များ](/my/blockchain/filters.md#data-event-filters) ဖန်တီး၊ ပိုင်ရှင်ပြောင်း၊ ခွဲ၊ ပေါင်းစပ်၊ ပြန်လည်ဝယ်၊ အေးခဲ၊ မအေးခဲ ကျင်းပ၊ ထုတ်လွှတ်ခြင်း၊ အင်အားလွှဲပြောင်းခြင်း၊ ထိန်းချုပ်မှု ပြောင်းလဲခြင်းနှင့် မီတာဒေတာဖြစ်ရပ်များ။
+မှတ်ပုံတင်ထားသည့် RWA အစုများကို စာရင်းပြရန် [`FindRwas`](/my/reference/queries.md#assets-nfts-and-rwas) ကို သုံးပါ။ အပြောင်းအလဲများ ဖြစ်ပေါ်ချိန်တွင်ပင် သိရှိရန် လိုအပ်သည့် အက်ပ်များသည် ဖန်တီးခြင်း၊ ပိုင်ရှင်ပြောင်းခြင်း၊ အစုခွဲခြင်း၊ ပေါင်းစည်းခြင်း၊ ပြန်လည်ရွေးယူခြင်း၊ ပိတ်ခြင်း၊ ပြန်ဖွင့်ခြင်း၊ ပမာဏကို ဆိုင်းငံ့ခြင်း၊ ဆိုင်းငံ့မှု ရုပ်သိမ်းခြင်း၊ အတင်းအကျပ် လွှဲပြောင်းခြင်း၊ ထိန်းချုပ်ချက် ပြောင်းလဲခြင်းနှင့် မက်တာဒေတာဆိုင်ရာ [`Rwa` ဒေတာဖြစ်ရပ်များ](/my/blockchain/filters.md#data-event-filters) ကို လက်ခံရယူရန် စာရင်းသွင်းနိုင်သည်။
 
-Torii ကွင်းဆက်အခြေအနေလမ်းကြောင်းများကို ဖေါ်ပြထားသည် `/v1/rwas` နှင့် `/v1/rwas/query`, ဒါ့အပြင် စူးစမ်းရှာဖွေရေးလမ်းကြောင်းတွေလည်း ရှိပါတယ်။ `/v1/explorer/rwas` နှင့် `/v1/explorer/rwas/{rwa_id}` ဒီလမ်းကြောင်းမိသားစုကို ဖွင့်ထားတဲ့အခါ Generated Client တွေက Live [`/openapi.json`](/my/reference/torii-endpoints.md#common-endpoints) node တစ်ခုက ဖော်ပြတဲ့ တိကျတဲ့ တုံ့ပြန်မှုပုံစံအတွက် စာရွက်စာတမ်းပါ။
+Torii က `/v1/rwas` နှင့် `/v1/rwas/query` ကဲ့သို့ ချိန်းအခြေအနေဆိုင်ရာ လမ်းကြောင်းများကို ဖွင့်ပေးထားသည်။ ဘလောက်ချိန်း ကြည့်ရှုရေး လမ်းကြောင်းအုပ်စုကို ဖွင့်ထားလျှင် `/v1/explorer/rwas` နှင့် `/v1/explorer/rwas/{rwa_id}` ကဲ့သို့ လမ်းကြောင်းများကိုလည်း ပံ့ပိုးပေးသည်။ နုဒ်က ပေးသည့် တုံ့ပြန်ချက်ပုံစံ အတိအကျကို သိရန် အလိုအလျောက်ထုတ်လုပ်ထားသော ကလိုင်းယင့်များသည် လက်ရှိလည်ပတ်နေသည့် စနစ်၏ [`/openapi.json`](/my/reference/torii-endpoints.md#common-endpoints) စာတမ်းကို ဦးစားပေးသုံးသင့်သည်။
 
-### Taira တွင် ဤလုပ်ငန်းစဉ်ကို run လုပ်ပါ။ {#try-it-on-taira}
+### Taira တွင် စမ်းကြည့်ခြင်း {#try-it-on-taira}
 
-အများပြည်သူ Taira ကတော့ လက်ရှိမှာ RWA ပွဲတွေ မှတ်ပုံတင်ထားလားဆိုတာ စစ်ဆေးပါ။
+အများသုံး Taira တွင် လက်ရှိ မှတ်ပုံတင်ထားသည့် RWA အစုများ ရှိမရှိ စစ်ဆေးပါ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-စာရင်းပေးပါ RWA တိုက်ရိုက် ထုတ်လွှင့်ထားသော လမ်းကြောင်းများ Taira OpenAPI စာရွက်စာတမ်း:
+လက်ရှိလည်ပတ်နေသည့် Taira ၏ OpenAPI စာတမ်းတွင် ဖော်ပြထားသော RWA လမ်းကြောင်းများကို စာရင်းပြပါ:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-ပွင့်လင်းသော `items` ထုတ်လွှင့်မှုသည် အများပြည်သူအတွက် မှတ်ပုံတင်ထားခြင်း မရှိသေးသည့်အခါ မျှော်လင့်ရသည်။ မှတ်ပုံတင်ခြင်း၊ လွှဲပြောင်းခြင်း၊ ထိန်းသိမ်းခြင်း၊ အအေးခံခြင်းနှင့် ပြန်လည်ဝယ်ယူခြင်းတို့သည် လက်မှတ်ရေးထိုးထားသော ငွေပေးချေမှုများဖြစ်သည်။
+ကွန်ရက်တွင် အစုမရှိလျှင် `items` အထွက်ဒေတာ ဗလာဖြစ်ခြင်းမှာ ပုံမှန်ဖြစ်သည်။ မှတ်ပုံတင်ခြင်း၊ လွှဲပြောင်းခြင်း၊ ပမာဏကို ဆိုင်းငံ့ခြင်း၊ အစုကို ပိတ်ထားခြင်းနှင့် ပြန်လည်ရွေးယူခြင်းတို့သည် လက်မှတ်ပါ ထရန်ဇက်ရှင်များဖြစ်သည်။
 
-## စမ်းကြည့်ပါ {#try-it}
+## စမ်းကြည့်ခြင်း {#try-it}
 
-အောက်ပါဥပမာများသည် Python SDK မျက်နှာပြင်များကို [မျှဝေထားသော Setup](/my/guide/tutorials/python.md#shared-setup) မှအသုံးပြုသည်။ ငွေပေးချေမှု မတင်မီတွင် အကောင့် ID များ၊ ပုဂ္ဂလိက သော့များနှင့် ထုတ်လုပ်သော အစုအဝေး ID များကို မိမိ၏ ကွန်ရက်မှ တန်ဖိုးများဖြင့် အစားထိုးပါ။
+အောက်ပါနမူနာများတွင် [ဘုံပြင်ဆင်သတ်မှတ်နည်း](/my/guide/tutorials/python.md#shared-setup) မှ Python SDK လုပ်ဆောင်ချက်များကို သုံးသည်။ ထရန်ဇက်ရှင် မတင်သွင်းမီ အကောင့် ID၊ လျှို့ဝှက်ကီးများနှင့် ထုတ်ပေးထားသည့် အစု ID တို့ကို သင့်ကွန်ရက်မှ တန်ဖိုးများဖြင့် အစားထိုးပါ။ လယ်ဂျာကို ပြောင်းလဲသည့် နမူနာများသည် ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က RWA ညွှန်ကြားချက်များကို လက်ခံသည့် ကွန်ရက်တွင်သာ အလုပ်လုပ်သည်။
 
-### ရှာဖွေပါ RWA API လမ်းကြောင်းများ {#discover-rwa-api-routes}
+နမူနာများတွင် အကူကိရိယာနှစ်ခုကို မျှသုံးသည်။ `NETWORK_ID` နှင့် `CHAIN_DISCRIMINANT` က သင့်ကွန်ရက်ကို ခွဲခြားသတ်မှတ်ပြီး `authority_fee_payment` က လက်မှတ်ထိုးသည့် အကောင့်ကို ဝန်ဆောင်ခ ပေးစေသည်။
 
-Read Only နမူနာမှာ Running Torii node ကို App-facing RWA လမ်းကြောင်းတွေကို ဖွင့်ထားတာကို တောင်းဆိုပါတယ်။
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API လမ်းကြောင်းများ ရှာဖွေခြင်း {#discover-rwa-api-routes}
+
+ဤဖတ်ရန်သီးသန့် နမူနာတွင် အက်ပ်သုံး RWA လမ်းကြောင်းများအနက် မည်သည့်လမ်းကြောင်းများ ဖွင့်ထားကြောင်း လည်ပတ်နေသည့် Torii နုဒ်ထံ မေးမြန်းသည်:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-စာရင်းက အလွတ်ဖြစ်ပါက RWA ညွှန်ကြားချက်များနှင့် အခြား Torii APIs မှတစ်ဆင့် မေးမြန်းမှုများကို node ကထောက်ပံ့နိုင်သော်လည်း ရွေးချယ်စရာ JSON လမ်းကြောင်းမိသားစုကို ဖော်ပြခြင်းမရှိပါ။
+စာရင်းဗလာဖြစ်လျှင် နုဒ်က အခြား Torii API များမှတစ်ဆင့် RWA ညွှန်ကြားချက်များနှင့် ဒေတာဖတ်ရန် တောင်းဆိုချက်များကို ပံ့ပိုးပေးနေဆဲ ဖြစ်နိုင်သော်လည်း စိတ်ကြိုက်ရွေးဖွင့်နိုင်သည့် JSON လမ်းကြောင်းအုပ်စုကို ဖွင့်ပေးမထားပါ။
 
-### Warehouse Protocol ရလဒ် မှတ်တမ်းကို မှတ်ပုံတင်ပါ။ {#register-a-warehouse-receipt}
+### ကုန်လှောင်ရုံ လက်ခံဖြတ်ပိုင်း မှတ်ပုံတင်ခြင်း {#register-a-warehouse-receipt}
 
-လုပ်ငန်းဆောင်ရွက်မှုတစ်ခုဟာ လက်မှတ်ထိုးထားတဲ့ ငွေပေးချေမှုတစ်ခု ဖြစ်လာတဲ့အခါ မူကြမ်းကို အသုံးပြုပါ။ စီးပွားရေးပရိုတိုကော ရလဒ် မှတ်တမ်းနံပါတ်သည် `primary_reference` သို့သွားပြီး ငွေပေးချေးမှု ပြီးဆုံးပြီးနောက် blockchain ledger ID ကို ဖန်တီးသည်။
+လုပ်ငန်းဆိုင်ရာ လုပ်ဆောင်ချက်တစ်ခုကို လက်မှတ်ပါ ထရန်ဇက်ရှင်တစ်ခုအဖြစ် ပြုလုပ်လိုလျှင် မူကြမ်းကို သုံးပါ။ လုပ်ငန်း၏ အတည်ပြုမှတ်တမ်းနံပါတ်ကို `primary_reference` တွင် ထည့်ပြီး ထရန်ဇက်ရှင်ကို အပြီးသတ်အတည်ပြုပြီးနောက် လယ်ဂျာ ID ကို ထုတ်ပေးသည်။
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ငွေပေးချေမှု ပြီးဆုံးပြီးနောက် စာရင်းက RWA ID များကို ဖန်တီးသည်။ Chain-state လမ်းကြောင်းများတွင် တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်း ID များကို ဖော်ပြထားသည်၊ ID ကို `primary_reference` သို့ ပြန်လည်သတ်မှတ်ရန်လိုအပ်တဲ့အခါ ဖြစ်ရပ်များ သို့မဟုတ် Explorer အသေးစိတ်လမ်းကြောင်းများကို အသုံးပြုပါ။
+ထရန်ဇက်ရှင်ကို အပြီးသတ်အတည်ပြုပြီးနောက် ထုတ်ပေးထားသည့် RWA ID ကို ရှာရန် အကောင့်ပိုင် အစုများကို စာရင်းပြပါ။
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Explorer ကို ခွင့်ပြုထားတဲ့ node တွေဟာ ပိုကြွယ်ဝတဲ့ projections တွေကိုလည်း ပြန်ပို့နိုင်ပါတယ်-
+အချက်အလက် ရှာဖွေကြည့်ရှုသည့် လမ်းကြောင်းများကို ဖွင့်ထားသော နုဒ်များက လုပ်ငန်းဆိုင်ရာ ကိုးကားချက်ကိုလည်း ပြန်ပေးနိုင်သည်။
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### ယာယီရပ်ဆိုင်းခြင်းနှင့်အတူ ရွှေ့ပြောင်းခြင်း {#transfer-with-a-temporary-hold}
+### ယာယီထိန်းထားမှုဖြင့် လွှဲပြောင်းခြင်း {#transfer-with-a-temporary-hold}
 
-RWA ID ကို အသုံးပြုပြီး ချိတ်ဆက်မှုကနေ ပြန်ပို့ပေးပါ။ ဒီဥပမာမှာ `alice` သည်ပိုင်ရှင်ဖြစ်တယ်လို့ ယူဆပြီး `hold_enabled` နဲ့ ထိန်းချုပ်သူအဖြစ်လည်း သတ်မှတ်ထားတယ်။
+ချိန်းက ထုတ်ပေးပြီး ပြန်ပို့လာသည့် RWA ID ကို သုံးပါ။ ဤနမူနာတွင် `alice` သည် ပိုင်ရှင်ဖြစ်သည့်အပြင် `hold_enabled` ဖွင့်ထားသည့် ထိန်းချုပ်သူအဖြစ်လည်း သတ်မှတ်ထားသည်ဟု ယူဆသည်။
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-`ReleaseRwa` ကို ချိတ်ဆက်မှုအပြင် လုပ်ငန်းစဉ် အောင်မြင်ပြီးနောက် တင်ပြပါ
+ချိန်းပြင်ပ လုပ်ငန်းစဉ် အောင်မြင်ပြီးနောက် `ReleaseRwa` ကို တင်သွင်းပါ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Controls နှင့် Audit Metadata များကိုထည့်သွင်းခြင်း {#add-controls-and-audit-metadata}
+### ထိန်းချုပ်ချက်များနှင့် စာရင်းစစ်မက်တာဒေတာ ထည့်ခြင်း {#add-controls-and-audit-metadata}
 
-Controls နှင့် metadata တို့သည် သီးခြားဖြစ်ပါသည်။ Controller Policy အတွက် controls များကိုအသုံးပြုပြီး Applications သို့မဟုတ် Auditors တွေကပြသရန်လိုအပ်သော အချက်အလက်များအတွက် metadata ကိုသုံးပါ။
+ထိန်းချုပ်ချက်များနှင့် မက်တာဒေတာသည် သီးခြားစီဖြစ်သည်။ ထိန်းချုပ်သူဆိုင်ရာ မူဝါဒအတွက် ထိန်းချုပ်ချက်များကို သုံးပြီး အက်ပ်များ သို့မဟုတ် စာရင်းစစ်များက ဖော်ပြရန်လိုသည့် အချက်အလက်များအတွက် မက်တာဒေတာကို သုံးပါ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ပြန်လည်သိမ်းဆည်းခြင်း (သို့) ထုတ်ပယ်ခြင်း ပမာဏ {#redeem-or-retire-quantity}
+### ပမာဏကို ပြန်လည်ရွေးယူခြင်း သို့မဟုတ် အသုံးပြုမှုမှ ပယ်ဖျက်ခြင်း {#redeem-or-retire-quantity}
 
-`RedeemRwa` ကို တင်သွင်းခြင်းသည် ကိုယ်စားပြုထားသော ကွင်းဆက်ပြင်ပ အရင်းအမြစ်ကို ပေးပို့ခြင်း၊ စားသုံးခြင်း၊ ဖျက်သိမ်းခြင်း သို့မဟုတ် အခြားနည်းလမ်းဖြင့် လည်ပတ်မှုမှ ဖယ်ရှားပြီးနောက်ဖြစ်သည်။ ဤအချက်က တင်ပြထားသော ပမာဏကို အစုအဝေးမှ အမြဲတမ်းနှုတ်ယူသည်။ ပမာဏမှာ `redeem_enabled` ရှိရမည်ဖြစ်သည်။ cryptographic လက်မှတ်ထိုးသူသည်ပိုင်ရှင် သို့မဟုတ် ထိန်းချုပ်သူဖြစ်ရမည်။
+အစုက ကိုယ်စားပြုသည့် ချိန်းပြင်ပ ပိုင်ဆိုင်မှုကို လွှဲအပ်ပြီး၊ သုံးစွဲပြီး၊ အသုံးပြုမှု ရပ်ဆိုင်းပြီး သို့မဟုတ် အခြားနည်းဖြင့် လည်ပတ်သုံးစွဲမှုမှ ဖယ်ရှားပြီးသည့်အခါ `RedeemRwa` ကို တင်သွင်းပါ။ ဤညွှန်ကြားချက်က တင်သွင်းသည့် ပမာဏကို အစုမှ အပြီးတိုင် နုတ်ယူသည်။ အစုတွင် `redeem_enabled` ကို ဖွင့်ထားရမည်။ လက်မှတ်ထိုးသူသည် ပိုင်ရှင် သို့မဟုတ် ထိန်းချုပ်သူတစ်ဦး ဖြစ်ရမည်။
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### လိုက်နာမှု စစ်ဆေးရာတွင် အေးခဲစေခြင်း {#freeze-during-compliance-review}
+### စည်းမျဉ်းလိုက်နာမှု စစ်ဆေးနေစဉ် ခေတ္တပိတ်ထားခြင်း {#freeze-during-compliance-review}
 
-`FreezeRwa` ကို တင်ပြပါ ၀ င်သည့်အခါ ချိတ်ဆက်မှုအပြင် စာရင်းစစ်ဆေးမှုက သာမန်ပိုင်ရှင်လုပ်ငန်းများကို ပိတ်ဆို့ရန်လိုအပ်သည်။ cryptographic လက်မှတ်ထိုးသူသည် ထိန်းချုပ်သူဖြစ်ရမည်ဖြစ်သည်။ Lot တွင် `freeze_enabled` ပါရှိရပါမည်။
+ချိန်းပြင်ပ စိစစ်မှုအတွက် ပိုင်ရှင်၏ ပုံမှန်လုပ်ဆောင်ချက်များကို ပိတ်ထားရန် လိုအပ်လျှင် `FreezeRwa` ကို တင်သွင်းပါ။ လက်မှတ်ထိုးသူသည် ထိန်းချုပ်သူ ဖြစ်ရမည်။ အစုတွင် `freeze_enabled` ကို ဖွင့်ထားရမည်။
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-`UnfreezeRwa` ကို ပြန်လည်စစ်ဆေးပြီးနောက် တင်ပြပါ-
+စိစစ်မှု အောင်မြင်ပြီးနောက် `UnfreezeRwa` ကို တင်သွင်းပါ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ငွေကြေးပေးချေမှု {#invoice-receivable}
+### ငွေတောင်းခံလွှာအရ ရရန်ရှိငွေ {#invoice-receivable}
 
-ငွေပေးချေမှု စာရင်းကို RWA စာရင်းနံပါတ်ကို ထည့်သွင်းထားခြင်းဖြင့် `primary_reference` မှတ်ပုံတင်ပြီးနောက် ထုတ်ပေးထားတဲ့ ID ကို လွှဲပြောင်းဖို့နဲ့ ပြန်ဆပ်ဖို့ သုံးပါ။
+ငွေတောင်းခံလွှာအမှတ်ကို `primary_reference` နှင့် မက်တာဒေတာတွင် သိမ်း၍ ငွေတောင်းခံလွှာကို RWA အစုတစ်ခုအဖြစ် ကိုယ်စားပြုပါ။ မှတ်ပုံတင်ပြီးနောက် လွှဲပြောင်းရန်နှင့် ပြန်လည်ရွေးယူရန် စနစ်က ထုတ်ပေးသည့် ID ကို သုံးပါ။
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ငွေကြေးပေးချေမှု (သို့) ပေးချေမှု ရှိပါက ထုတ်လုပ်ထားသော စာရင်းအင်း ID ကို အသုံးပြုပါ။
+ရရန်ရှိငွေအပေါ် အခြေခံ၍ ငွေကြေးထောက်ပံ့မှု ရရှိသည့်အခါ သို့မဟုတ် ထိုငွေကို ပေးချေပြီးသည့်အခါ စနစ်က ထုတ်ပေးသည့် ငွေတောင်းခံလွှာအစု ID ကို သုံးပါ:
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ရင်းနှီးမြှုပ်နှံမှုအပြင် ငွေကြေးပူးပေါင်းဆောင်ရွက်ချက်များကို ဖြေရှင်းပြီးနောက် ကိုယ်စားပြုထားသော ပမာဏကို ပြန်လည်ဖြည့်ဆည်းခြင်း
+ချိန်းပြင်ပတွင် စာရင်းရှင်းလင်းပြီးနောက် အစုက ကိုယ်စားပြုသည့် ပမာဏကို ပြန်လည်ရွေးယူပါ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### ကာဗွန်ကရက်ဒစ် အငြိမ်းစား {#carbon-credit-retirement}
+### ကာဗွန်ခရက်ဒစ် အသုံးပြုပြီးအဖြစ် ပယ်ဖျက်ခြင်း {#carbon-credit-retirement}
 
-အဆိုပြုထားတဲ့ ကာဗွန်ကရက်ဒစ်များကို လည်ပတ်မှုမှ ဖယ်ရှားရန် `RedeemRwa` ကို တင်ပြပါ။ ကွင်းဆက်အပြင်မှာ ရှိတဲ့ လက်မှတ် (သို့) မှတ်ပုံတင် အထောက်အထားကို မီတာဒေတာထဲ သိမ်းဆည်းပါ။
+တောင်းခံရယူပြီးသည့် ကာဗွန်ခရက်ဒစ်များကို လည်ပတ်သုံးစွဲမှုမှ ဖယ်ရှားရန် `RedeemRwa` ကို တင်သွင်းပါ။ ချိန်းပြင်ပရှိ အသိအမှတ်ပြုလက်မှတ် သို့မဟုတ် မှတ်ပုံတင်စာရင်းမှ သက်သေကို မက်တာဒေတာတွင် သိမ်းပါ:
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### နှစ်ခု ပေါင်းစပ်ပါ {#merge-two-lots}
+### အစုနှစ်ခု ပေါင်းခြင်း {#merge-two-lots}
 
-Lots များကို ပေါင်းစပ်ခြင်းသည် ချိတ်ဆက်မှုအပြင် နေရာနှစ်ခု စုစည်းသောအခါဖြစ်ပါသည်။ မိဘများသည် domain တစ်ခုတည်းရှိပြီး အရေအတွက်သတ်မှတ်ချက်တစ်ခုတည်းကိုအသုံးပြုရမည်ဖြစ်သည်။ ဆော့ဝဲလုပ်ဆောင်ရေးဝန်းကျင်က child lot ID ကိုဖန်တီးသည်။
+ချိန်းပြင်ပရှိ ကိုင်ဆောင်မှုနှစ်ခုကို တစ်ခုတည်းအဖြစ် စုပေါင်းသည့်အခါ အစုများကို ပေါင်းစည်းပါ။ မူလအစုများသည် ဒိုမိန်းတစ်ခုတည်းတွင် ရှိရပြီး တူညီသည့် ပမာဏသတ်မှတ်ချက်ကို သုံးရမည်။ ရန်းတိုင်မ်က ဆင့်ပွားအစု ID ကို ထုတ်ပေးသည်။
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python ငွေပေးချေမှု အပြည့်အဝအတွက် [လက်တွေ့လောကဆိုင်ရာ အရင်းအမြစ်များ](/my/guide/tutorials/python.md#real-world-assets) ကို ကြည့်ပါ။
+Python ထရန်ဇက်ရှင် နမူနာအပြည့်အစုံအတွက် [လက်တွေ့ကမ္ဘာရှိ ပိုင်ဆိုင်မှုများ](/my/guide/tutorials/python.md#real-world-assets) ကို ကြည့်ပါ။
 
-## ဆက်စပ်သော စာရွက်စာတမ်းများ {#related-docs}
+## ဆက်စပ်စာရွက်စာတမ်းများ {#related-docs}
 
-- [ပိုက်ဆံများ](/my/blockchain/assets.md)
-- [မီတာဒေတာ](/my/blockchain/metadata.md)
-- [Iroha သင်ကြားမှု လုပ်ငန်းများ](/my/blockchain/instructions.md)
-- [မေးခွန်းများ](/my/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API အဆုံးသတ်မှတ်ချက်များ](/my/reference/torii-endpoints.md#app-and-sora-route-families)
+- [ပိုင်ဆိုင်မှုများ](/my/blockchain/assets.md)
+- [မက်တာဒေတာ](/my/blockchain/metadata.md)
+- [Iroha အထူးညွှန်ကြားချက်များ](/my/blockchain/instructions.md)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်များ](/my/reference/queries.md#assets-nfts-and-rwas)
+- [Torii ဆက်သွယ်ရာလိပ်စာများ](/my/reference/torii-endpoints.md#app-and-sora-route-families)

@@ -1,63 +1,55 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: e14be7d9314f26f40f6aa30678fddcfcfea39eda9b98016f1b2f84838203c548
+translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Подключиться к Taira {#connect-to-taira}
+# Подключение к Taira {#connect-to-taira}
 
 ## Результат {#outcome}
 
-Подтвердите, что Taira доступен, определите канонический идентификатор аккаунта I105 из локальной конфигурации клиента, пополните криптографического подписанта тестнет XOR и отправьте одну транзакцию с канарейкой с указанной комиссией. Этот рецепт никогда не отправляет запись в Minamoto.
+Убедитесь, что Taira доступна, выведите канонический ID аккаунта I105 из локальной конфигурации клиента, пополните аккаунт подписанта тестовыми XOR и отправьте одну тестовую транзакцию с оценкой комиссии. Этот рецепт никогда не отправляет запись в Minamoto.
 
 ## Предварительные требования {#prerequisites}
 
-- `curl`, `jq`, Python версии 3.11 или выше, а также текущие бинарные файлы `iroha` и `kagami`.
-- A `taira.client.toml`, созданный с использованием цепочки Taira, конечной точки API, профиля аккаунта и выделенного ключа тестовой сети. Следуйте [Создать клиентскую конфигурацию Taira](/ru/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) и храните файл вне системы управления исходным кодом.
-- Готовый к запуску `taira_faucet_claim.py` от [Получить тестовую сеть XOR на Taira](/ru/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira), сохранённый рядом с конфигурацией клиента.
+- `curl`, `jq`, Python 3.11 или новее и бинарные файлы `iroha` и `kagami` из раздела [Установка Iroha 3](/ru/get-started/install-iroha.md).
+- Файл `taira.client.toml`, созданный с цепочкой, ID сети, конечной точкой и профилем аккаунта Taira и отдельным тестовым ключом. Следуйте разделу [Создание конфигурации клиента Taira](/ru/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) и не добавляйте этот файл и его ключ в систему контроля версий.
 
 ## Шаги {#steps}
 
-### 1. Разделите проверку живости и готовности {#_1-separate-liveness-from-readiness}
+### 1. Разделите проверки работоспособности и готовности {#_1-separate-liveness-from-readiness}
 
-`/livez` — это проверка работоспособности процесса в виде обычного текста. `/status`, `/health` и `/readyz` возвращают JSON. Рабочий узел может законно возвращать `503` из проверок готовности, когда необходимая подсистема заблокирована.
+`/livez` и `/readyz` — это проверки, отвечающие обычным текстом, а `/status` возвращает JSON. Работающий узел может обоснованно вернуть `503` из `/readyz`, если он ещё не может участвовать в консенсусе.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
-curl -sS -H 'Accept: application/json' \
-  -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
+curl -sS -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
 ```
 
-Используйте `/livez` только для того, чтобы определить, отвечает ли процесс. Используйте `/readyz` для допуска трафика и проверьте его детали блокировщика JSON перед тем, как рассматривать `503` как сбой.
+Используйте `/livez`, только чтобы определить, отвечает ли процесс. Для допуска трафика используйте `/readyz`. Он отвечает `Ready` или `503` с одним предложением, в котором указана причина.
 
-### 2. Запустите общедоступную диагностику {#_2-run-the-public-diagnostics}
+### 2. Запустите публичную диагностику {#_2-run-the-public-diagnostics}
 
-Эта проверка только для чтения и не загружает конфигурацию криптографического подписанта:
+Эта проверка только читает данные и не загружает конфигурацию подписанта:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Не продолжайте писать, когда врач сообщает о жестком DNS, TLS, цепочечном или API сбое конечной точки. Переполненная публичная очередь является временной; подождите и повторите попытку с ограниченной политикой.
+Не переходите к записи, если команда doctor сообщает о серьёзном сбое DNS, TLS, цепочки или конечной точки. Переполнение публичной очереди временное; подождите и повторите попытку с ограниченным числом повторов.
 
-### 3. Получите идентификатор аккаунта Taira, не выводя секрет {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Получите ID аккаунта Taira, не выводя секрет {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Считайте только открытый ключ из конфигурации, затем закодируйте его с помощью профиля Taira I105. Значение `[account].domain` обеспечивает контекст маршрутизации; оно не является частью идентификатора аккаунта.
+Прочитайте из конфигурации только открытый ключ, затем закодируйте его по профилю Taira I105. ID аккаунта не содержит домена.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -65,49 +57,49 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-Выходной результат — это бездоменный канонический адрес I105. Имена, такие как `wallet@payments.universal`, являются псевдонимами и должны быть разрешены перед использованием в строгих полях учетной записи.
+Результат — канонический адрес I105 без домена. Имена вроде `wallet@payments.universal` — это псевдонимы, и их нужно разрешить, прежде чем использовать в полях, где требуется строгий ID аккаунта.
 
-### 4. Получите текущий актив комиссии Taira {#_4-claim-the-current-taira-fee-asset}
+### 4. Получите тестовые XOR {#_4-claim-testnet-xor}
 
-Ответ службы финансирования тестовой сети является источником истины для определения актива комиссии. Сохраняйте возвращенный Base58 ID вместо того, чтобы копировать ID из другой сети или старого запуска.
-
-```bash
-python3 ./taira_faucet_claim.py "$TAIRA_ACCOUNT_ID" \
-  | tee taira-faucet.json
-
-export TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet.json)"
-jq -n --arg gas_asset_id "$TAIRA_FEE_ASSET" \
-  '{gas_asset_id: $gas_asset_id}' > taira.tx-metadata.json
-```
-
-Проверяйте баланс не более одной минуты. Сервис финансирования тестовой сети может вернуть `202 Accepted` до того, как транзакция финансирования станет видимой.
+Taira взимает комиссии в XOR (`xor#universal`). Прочитайте политику крана, подготовьте подписанную заявку и отправьте её. Кран создаёт ваш аккаунт, если его ещё нет, и платит комиссии за эту заявку.
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`gas_asset_id` — это метаданные транзакции. Явный выбор `--fee-payer authority` привязан к подписи, и CLI получает точную оценку стоимости комиссии до того, как подпишет.
+`prepare` решает задачу крана на доказательство работы и сохраняет подписанную заявку в новом каталоге. `submit` отправляет её и ждёт результата. Затем прочитайте баланс:
 
-## Проверить {#verify}
+```bash
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
+```
 
-Отправьте инструкцию журнала, сохраните запись результата протокола JSON и ожидайте окончательного применения. Пропуск `--no-wait` также заставляет первоначальную отправку ожидать подтверждения; явное чтение статуса подтверждает окончательное состояние рабочего процесса программной обработки.
+`musubi wallet create`, а затем `musubi wallet fund` выполняют ту же работу двумя командами, с ключом, которым управляет Musubi.
+
+## Проверка {#verify}
+
+Отправьте инструкцию записи в журнал, сохраните квитанцию JSON и дождитесь окончательности Applied. Явный выбор `--fee-payer authority` входит в то, что вы подписываете, и CLI получает точную оценку комиссии до подписания. Если не указывать `--no-wait`, отправка ждёт подтверждения; явное чтение статуса доказывает конечное состояние конвейера.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-connect' \
+  tx ping --msg 'cookbook-connect' \
   > taira-connect-submission.json
 
 jq '{hash, fee_quote}' taira-connect-submission.json
@@ -115,27 +107,27 @@ TAIRA_TX_HASH="$(jq -er '.hash' taira-connect-submission.json)"
 
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000
 ```
 
-Окончательная команда выполняется только после того, как транзакция достигает состояния терминала по умолчанию `Applied`. Храните криптографический хэш в тестовых доказательствах; никогда не сохраняйте с ним приватный ключ или полную конфигурацию клиента.
+Последняя команда завершается успешно, только когда транзакция достигает конечного состояния `Applied`. Сохраните хеш в материалах тестирования; никогда не храните вместе с ним закрытый ключ или полную конфигурацию клиента.
 
 ## Устранение неполадок {#troubleshooting}
 
-- `/livez` возвращает `406`, когда запрашивается JSON, потому что этот API конечный пункт `text/plain`. Отправьте `Accept: text/plain`, как показано выше.
-- `/health` или `/readyz` могут возвращать `503` с машинно-читаемым блокером, даже когда `/livez` и `/status` работают. Исправьте или дождитесь этого блокера; повторная генерация ключей не изменит готовность узла.
-- Служба финансирования тестовой сети `502`, тайм-аут или устаревший якорь доказательства работы являются сбоем публичной службы. Получите новую задачу и попробуйте позже.
-- Ошибка префикса I105 означает, что открытый ключ был закодирован с неправильным профилем. Повторно выполните `iroha tools address convert --profile taira`.
-- Отклонение запроса на оплату обычно означает, что основной счет авторизации не был профинансирован, метаданные актива комиссии устарели или не был выбран явный плательщик комиссии.
-- Регистрация, выдача или управление пространством имён могут быть отклонены даже после успешного выполнения этого канарейки. Для этих операций требуются отдельные разрешения времени выполнения программного обеспечения; репетируйте их в созданной локальной сети, когда доступ Taira не предоставлен.
+- `/readyz` может возвращать `503`, пока `/livez` и `/status` работают. Дождитесь готовности узла; повторная генерация ключей на неё не повлияет.
+- Ответ `404` от крана означает, что в этом развёртывании крана нет. Ответ `502` или тайм-аут — это сбой публичного сервиса; повторите попытку позже. Если выполнение `submit` было прервано, запустите `taira account faucet resume --journal ./taira-faucet-journal`, прежде чем готовить другую заявку.
+- Ошибка ID сети означает, что сеть Taira была сброшена или конфигурация предназначена для другой сети. Сравните `network_id` со значением, которое публикует оператор.
+- Ошибка префикса I105 означает, что открытый ключ закодирован с неверным профилем. Снова выполните `iroha tools address convert --profile taira`.
+- Отказ в оценке комиссии обычно означает, что у полномочного аккаунта нет XOR или плательщик комиссии не был указан явно.
+- Даже если этот тест прошёл успешно, регистрация, выпуск или управление пространством имён всё ещё могут быть отклонены. Для этих операций нужны отдельные разрешения среды выполнения; если доступ в Taira не выдан, отработайте их в сгенерированной локальной сети.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Taira CLI диагностика и пробный источник на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/taira.rs)
-- [Явный выбор комиссии и источник подачи CLI в закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Руководство по аккаунту Taira и услугам финансирования тестовой сети](/ru/get-started/sora-nexus-dataspaces.md)
+- [Исходный код диагностики и крана в CLI Taira на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/taira.rs)
+- [Исходный код явного выбора комиссии и отправки в CLI на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Руководство по аккаунту и крану Taira](/ru/get-started/sora-nexus-dataspaces.md)
 - [Конфигурация клиента](/ru/guide/configure/client-configuration.md)
 - [Транзакции](/ru/blockchain/transactions.md)

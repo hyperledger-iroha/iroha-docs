@@ -1,70 +1,70 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT 是一個具有一個所有者的獨特賬本物件. 使用 NFTs 當記錄需要自己的身份,後設資料,生命週期事件和所有權轉移語義時,但不需要數字餘額時.
+Iroha NFT 是具有單一擁有者的唯一帳本物件。當記錄需要自己的身分、中繼資料、生命週期事件與擁有權移轉語意，但不需要數值餘額時，請使用 NFT。
 
-與數值 [資產](/zh-hant/blockchain/assets.md)不同,一個 NFT 沒有精度,可選性或每帳戶的數量. NFT 存在為一個註冊物件,所有權直接追蹤該物件.
+與數值型[資產](/zh-hant/blockchain/assets.md)不同，NFT 沒有精確度、可鑄造性或每個帳戶的數量。NFT 以單一已註冊物件的形式存在，擁有權直接記錄於該物件上。
 
 ## 結構 {#structure}
 
-已註冊的 `Nft` 包含:
+已註冊的 `Nft` 包含：
 
-- `id`:一個 `NftId`
-- `content`:描述 NFT 的後設資料
-- `owned_by`:持有 NFT 的帳戶
+- `id`：`NftId`
+- `content`：描述該 NFT 的中繼資料
+- `owned_by`：擁有該 NFT 的帳戶
 
-`content` 欄位是 `Metadata` 映射。應保持精簡：在其中儲存描述性欄位、穩定引用、雜湊、URIs 或 SoraFS 路徑。大型文件、媒體或頻繁變動的應用狀態應儲存在鏈下，NFT 上只保留可驗證的引用。
+`content` 欄位是一個 `Metadata` 對應表。請保持精簡：在其中儲存描述性欄位、穩定的參照、雜湊、URI 或 SoraFS 路徑。大型文件、媒體或頻繁變動的應用程式狀態應儲存在鏈外，只在 NFT 上保留可驗證的參照。
 
-## 在 Taira 試看. {#try-it-on-taira}
+## 在 Taira 上試用 {#try-it-on-taira}
 
-檢查公開 Taira 測試網是否目前擁有 NFT 記錄:
+檢查公開的 Taira 測試網目前是否有 NFT 記錄：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-檢視節點暴露的 NFT 路線的現場 OpenAPI 文件:
+檢查即時 OpenAPI 文件中，節點所公開的 NFT 路由：
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-虛空的 `items`陣列是公共測試網上的有效響應.這意味著當前頁面中沒有 NFTs,而不是說 NFT 指令不可用.
+在公開測試網上，空的 `items` 陣列是有效的回應。這表示目前這一頁沒有任何 NFT，而不是無法使用 NFT 指令。
 
-## NFT IDs {#nft-ids}
+## NFT ID {#nft-ids}
 
-`NftId`使用以下文字形式:
+`NftId` 使用以下文字形式：
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-例如, `badge$docs.universal` 在 `docs.universal` 域中識別`badge` NFT.如果遺漏資料空間,當前的解析器使用`universal` 資料空間,因此 `badge$docs` 解決為`badge$docs.universal`.
+例如，`badge$docs.universal` 識別 `docs.universal` 網域中的 `badge` NFT。如果省略資料空間，剖析器會使用 `universal` 資料空間，因此 `badge$docs` 會解析為 `badge$docs.universal`。
 
-使用 NFT IDs 的穩定名稱. ID 是指令,查詢,許可權,事件過濾器和應用參考所使用的物件身份.
+請為 NFT ID 使用穩定的名稱。此 ID 是指令、查詢、權限、事件篩選器與應用程式參照所使用的物件身分。
 
 ## 生命週期 {#lifecycle}
 
-NFT 生命週期運營使用 Iroha 特殊指示:
+NFT 生命週期操作使用 Iroha 特殊指令：
 
-- [`Register`](/zh-hant/blockchain/instructions.md#un-register)建立 NFT 的初始 `content`.
-- [`Unregister`](/zh-hant/blockchain/instructions.md#un-register)刪除了 NFT.
-- [`Transfer`](/zh-hant/blockchain/instructions.md#transfer)`owned_by`的變化
-- [`SetKeyValue`和 `RemoveKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue)更新的 NFT 後設資料.
+- [`Register`](/zh-hant/blockchain/instructions.md#un-register) 會以初始 `content` 建立 NFT。簽署的帳戶成為擁有者。
+- [`Unregister`](/zh-hant/blockchain/instructions.md#un-register) 移除 NFT。
+- [`Transfer`](/zh-hant/blockchain/instructions.md#transfer) 變更 `owned_by`。
+- [`SetKeyValue` 與 `RemoveKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue) 更新 NFT 中繼資料。
 
-## 在本地試看 {#try-it-locally}
+## 在本機試用 {#try-it-locally}
 
-這些例子假設您已經啟動了本地網路,並從 [CLI 指南](/zh-hant/get-started/operate-iroha-via-cli.md)生成的客戶端配置:
+這些範例假設您已啟動本機網路，並擁有依照 [CLI 指南](/zh-hant/get-started/operate-iroha-via-cli.md)產生的用戶端設定。會送出交易的命令以 `--fee-payer authority` 指名費用支付者：
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,95 +72,101 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-生成的本地網路已經設定了 `wonderland.universal` 和其 SNS 要使用不同的域名,首先用宣告符建立一個域名 `app alias setup plan` 和 `app alias setup apply` 工作流程 [域名](/zh-hant/blockchain/domains.md#registration).
+所產生的本機網路已設定好 `wonderland.universal` 及其 SNS 租約。若要使用其他網域，請先依照[網域](/zh-hant/blockchain/domains.md#registration)中說明的宣告式 `app alias setup plan` 與 `app alias setup apply` 工作流程建立該網域。
 
-註冊一個 NFT.註冊從標準輸入中讀取初始內容 JSON:
+註冊 NFT。註冊時會從標準輸入讀取初始內容 JSON：
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-直接檢查 NFT,然後列出所有 NFTs,包含全部條目:
+直接檢視 NFT，然後列出所有 NFT：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-新增一個後設資料鍵,然後再次讀取 NFT:
+新增中繼資料鍵，然後再次讀取 NFT：
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-刪除後設資料金鑰:
+移除該中繼資料鍵：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-選擇地轉移 NFT.使用`ledger nft get`來讀取當前所有者從 `owned_by`,並使用`ledger account list all`找到目的地帳戶 ID.
+您可以選擇移轉該 NFT。使用 `ledger nft get` 從 `owned_by` 讀取目前的擁有者，並使用 `account list` 尋找目的地帳戶 ID。
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-透過後刪除例 NFT. 如果您將其轉移,則要麼將它轉移回來,要麼提交與當前所有者帳戶配置的非註冊命令.
+完成演練後，移除範例 NFT。NFT 所在網域的擁有者可以將其移除，即使它已移轉至其他帳戶也一樣：
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## 查詢和事件 {#queries-and-events}
+## 查詢與事件 {#queries-and-events}
 
-使用[`FindNfts`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)列出 NFTs 和[`FindNftsByAccountId`](/zh-hant/reference/queries.md#assets-nfts-and-rwas)列出由帳戶所有的 NFTs.
+使用 [`FindNfts`](/zh-hant/reference/queries.md#assets-nfts-and-rwas) 列出 NFT，使用 [`FindNftById`](/zh-hant/reference/queries.md#assets-nfts-and-rwas) 讀取單一項目，並使用 [`FindNftsByAccountId`](/zh-hant/reference/queries.md#assets-nfts-and-rwas) 列出某個帳戶所擁有的 NFT。
 
-NFT 註冊,刪除,傳輸和後設資料更新發出 NFT 資料事件. 訂閱帳本變更或構建反應 NFT 生命週期事件時使用`Nft`資料事件過濾器.
+NFT 的註冊、刪除、移轉與中繼資料更新都會發出 NFT 資料事件。訂閱帳本變更，或建置會對 NFT 生命週期事件做出反應的觸發器時，請使用 `Nft` 資料事件篩選器。
 
-## 許可證 {#permissions}
+## 權限 {#permissions}
 
-預設授權表面包括 NFT 特定的代幣:
+網域擁有者控制網域中的 NFT。NFT 的擁有者可以移轉它，但若沒有權杖，則無法變更其內容或將其移除：
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| 動作 | 預設可執行者 | 其他帳戶所需的權杖 |
+| --- | --- | --- |
+| 註冊 NFT | 網域擁有者 | `CanRegisterNft` |
+| 取消註冊 NFT | 網域擁有者 | `CanUnregisterNft` |
+| 移轉 NFT | NFT 擁有者或網域擁有者 | `CanTransferNft` |
+| 變更 NFT 內容 | 網域擁有者 | `CanModifyNftMetadata` |
 
-透過活躍的執行階段驗證器執行許可檢查,因此一個網路可透過升級執行器來定製授權. [許可證程式碼](/zh-hant/reference/permissions.md) 對於當前預設代幣列表.
+這些規則由網路的[執行器](/zh-hant/blockchain/permissions.md#runtime-validators)強制執行，因此網路可以透過升級執行器來自訂授權。預設權杖清單請參閱[權限權杖](/zh-hant/reference/permissions.md)。
 
-## 選擇 NFTs {#choosing-nfts}
+## 出售 NFT {#selling-nfts}
 
-使用 NFT 用於特殊性和所有權的記錄:
+單純的移轉不會收取款項。資料模型也提供固定價格出售：賣方以某個價格提供 NFT，買方則在一個步驟中付款並取得它。預設執行器會拒絕這些指令。請參閱 [NFT 出售要約](/zh-hant/blockchain/financial-instruments.md#nft-offers)。
 
-- 證書,章,許可證和證明
-- 成員身份或訪問記錄
-- 身份相關或帳戶所有的申請記錄
-- 鏈外媒體,文件或公佈的引用
+## 選用 NFT {#choosing-nfts}
 
-使用數值資產用於可存餘額,並且使用簡單的 [後設資料](/zh-hant/blockchain/metadata.md),當資料只是現有賬本物件的一種緊屬性.
+對於重視唯一性與擁有權的記錄，請使用 NFT：
 
-此外,請參見:
+- 憑證、徽章、授權許可與鑑證
+- 會員資格或存取記錄
+- 與身分繫結或由帳戶擁有的應用程式記錄
+- 對鏈外媒體、文件或資訊清單的參照
+
+同質化餘額請使用數值資產；如果資料只是現有帳本物件的精簡屬性，則使用一般的[中繼資料](/zh-hant/blockchain/metadata.md)。
+
+另請參閱：
 
 - [資產](/zh-hant/blockchain/assets.md)
-- [超值資料](/zh-hant/blockchain/metadata.md)
-- [指示](/zh-hant/blockchain/instructions.md)
+- [中繼資料](/zh-hant/blockchain/metadata.md)
+- [指令](/zh-hant/blockchain/instructions.md)
 - [查詢](/zh-hant/blockchain/queries.md)

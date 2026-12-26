@@ -1,192 +1,231 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: ebe1f2b122c40c86ac6049eb3ba71492e9495c1690fac6c86352bd3e575b08c4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
-# 通过 CLI 运行 Iroha 3 {#operate-iroha-3-via-cli}
 
-`iroha`二进制是 Iroha 3 的命令行客户端. 使用它查询账本状态,提交交易和检查操作员端点.
+# 通过 CLI 操作 Iroha 3 {#operate-iroha-3-via-cli}
 
-## 1.先决条件 {#_1-prerequisites}
+`iroha` 二进制文件是 Iroha 3 的命令行客户端。使用它查询账本状态、提交交易，以及检查运维端点。
 
-首先启动一个本地网络:
+## 1. 前提条件 {#_1-prerequisites}
+
+首先启动一个本地网络：
 
 - [启动 Iroha 3](./launch-iroha.md)
 
-在 [启动 Iroha 3](./launch-iroha.md)中创建的本地网络中生成的客户端配置:
+以下示例假定 `iroha` 位于 `PATH` 中，并使用[启动 Iroha 3](./launch-iroha.md) 中创建的本地网络所生成的客户端配置：
 
 ```bash
 ./localnet/client.toml
 ```
 
-## 2. 基本的 CLI 设置 {#_2-basic-cli-setup}
+## 2. CLI 基本设置 {#_2-basic-cli-setup}
 
-展示最高水平的帮助:
+显示顶层帮助：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI 分为以下最高级别指挥组:
+每个命令组和命令都有自己的帮助，例如 `iroha ledger asset --help`。CLI 分为以下顶层命令组：
 
-- `account` 针对账户指导的快捷方式
-- `tx` 对于交易级助理
-- `ledger`用于链上读取和写入
-- `ops` 用于操作员诊断
-- `app`用于应用程序的 API 助手
-- `contract` 关于合同部署和调用
-- `tools`用于诊断和开发者公用事业
-- `taira` 对于 Taira 和 Nexus- 工作流程
+| 命令组 | 用途 |
+| --- | --- |
+| `account` | 账户及其元数据、角色、权限和历史记录 |
+| `ledger` | 域、资产、NFT、角色、参数、多签账户、区块和事件 |
+| `tx` | 交易状态、批次和交易辅助工具 |
+| `explorer` | 带过滤和分页功能的区块浏览器数据 |
+| `trigger` | 注册、查看和运行触发器 |
+| `contract` | 合约代码、别名、调用、视图和本地调试 |
+| `app` | 应用 API 辅助工具，例如别名设置和治理 |
+| `dataspace` | 规划、应用和检查数据空间定义 |
+| `ops` | 运维诊断 |
+| `taira` | Taira 测试网：诊断、水龙头和新用户接入 |
+| `tools` | 地址转换、密钥辅助工具和其他开发者实用工具 |
+| `offline`, `soracloud`, `sccp` | 离线编码器和报告、SoraCloud 应用服务，以及 SORA 跨链转移和证明 |
 
-`ledger`集团还包含特定领域的交易助理,如`ledger transaction`.
+全局选项放在命令组名称之前：
 
-使用 `--output-format text`用于人可读操作员输出和 `--machine`用于严格的自动化模式.
+| 选项 | 效果 |
+| --- | --- |
+| `--config <PATH>` | 选择客户端配置 |
+| `--fee-payer authority` | 由签名账户支付交易费用；每笔提交的交易都需要显式指定费用支付方 |
+| `--output-format text` 或 `json` | 选择输出格式；在终端中默认为文本，在管道中默认为 JSON |
+| `--machine` | 严格的自动化模式：输出 JSON，且不使用配置回退 |
 
-## 3. 尝试公共测试网 Taira {#_3-try-the-public-taira-testnet}
+如果要改由赞助方支付，使用 `--fee-payer sponsor`，并提供赞助方的 `--fee-program` 和 `--fee-program-revision`。
 
-在运行本地对等节点或创建签名器之前,您可以尝试仅阅读的 Taira 检查.这些命令使用公共的 Torii JSON 路线,并且不使用测试网 XOR.
+## 3. 试用公共 Taira 测试网 {#_3-try-the-public-taira-testnet}
 
-检查 Taira 的状态:
+在运行本地对等节点或创建签名者之前，你可以先尝试对 Taira 进行只读检查。这些命令使用公开的 Torii JSON 路由，不会花费测试网 XOR。
+
+检查 Taira 状态：
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 ```
 
-列出 `universal` 数据空间中的公共域名:
+列出 `universal` 数据空间中的公开域：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-列出一些资产定义及其当前供应:
+列出几个资产定义及其当前供应量：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-如果您有当前的 `iroha`二进制,请运行 Taira 诊断辅助器:
+如果你有当前版本的 `iroha` 二进制文件，运行 Taira 诊断辅助工具：
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-仅在准备测试签署命令时创建 `taira.client.toml`.查看[连接到 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)为配置,水龙头和 canary 流程.直到账户通过水龙头费资产融资之前,不要对 Taira 进行写入命令.
+只有在准备好测试需要签名的命令时，才创建 `taira.client.toml`。配置参见[连接 SORA Nexus 数据空间](/zh-hans/get-started/sora-nexus-dataspaces.md)，水龙头参见[在 Taira 上获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)。在水龙头为账户充值之前，不要对 Taira 运行写入命令。
 
-对于任何付费 Taira CLI 例如,拯救水龙头辅助器 [获取测试网 XOR 在 Taira](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) 作为 `taira_faucet_claim.py`, 然后索赔测试网 XOR 首先:
+看到余额后，发送一笔小额交易：
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-如果水龙头拼图或索赔路线返回 `502`,请等待,再试一次.这是一个公共测试网可用性问题,而不是一个重建账户密钥的信号
+## 4. 基本账本命令 {#_4-basic-ledger-commands}
 
-在余额可见后,附加费用资产的元数据以写:
+列出所有域：
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## 4. 基本账本指令 {#_4-basic-ledger-commands}
-
-列出所有域名:
+列表命令使用相同的选项：`--filter`、`--sort`、`--select`、`--limit` 和 `--cursor`。例如，只显示资产定义的两个字段：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-普通域名创建使用声明别名计划器; `ledger domain` 命令没有 `register` 准备一个无秘密的机器. `AliasSetupPlanRequestV1` 目的 `docs.universal` 和你的 SDK 或安装服务,然后规划并应用:
+读取客户端账户的 XOR 余额：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+发送一笔简单的 ping 交易：
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+提交交易的命令会获取费用报价、签名、提交，并等待交易被应用。回执中包含交易的 `hash`。用它再次查找该交易：
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+读取最近的区块或订阅区块事件：
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` 将每个事件输出为 Base64 编码的 Norito。如果要以 JSON 格式读取事件，使用[事件流路由](/zh-hans/cookbook/stream-events.md)。
+
+### 创建域 {#create-a-domain}
+
+域是租用的名称，因此 `ledger domain` 没有 `register` 命令。Musubi 钱包会获取一年租金的报价，支付租金，并将该域注册到你的账户：
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` 将签名者复制到 Musubi 的私有钱包存储中，名称为 `local`。如果不带 `--wallet`，两个命令都使用名为 `default` 的钱包。
+
+`iroha` 客户端也可以根据 JSON 意图文件完成同样的操作，你可以先审查该文件。[SNS 注册服务 API](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md) 对该意图作了说明。在一分钟内应用计划，否则需要重新创建：
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-意图键是数据空间 ID,规范所有者帐户,租期限和当前报价保护.计划器验证现实状态并返回提交的精确原子`EnsureAlias`计划.不要手动复制其他网络的保护值.
+该意图固定了数据空间 ID、规范的所有者账户、租期和当前的报价保护值。不要从其他网络手动复制保护值。
 
-发送一个简单的ping交易:
+## 5. 运维命令 {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
-```
-
-阅读最近的区块或订阅区块事件:
+共识运维命令需要验证节点接受的密钥。不要将其放入 `client.toml`，而应显式传入仅所有者可访问的文件。路径必须是绝对路径。生成的本地网络包含这样一个密钥：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## 5. 操作员指挥 {#_5-operator-commands}
-
-共识操作员命令需要一个允许列出的运行时密钥.将其保持在 `client.toml`之外,并明确传递仅限所有者读取的文件:
-
-```bash
-: "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-无权威排队,管道,选举和通道诊断:
+非权威性的队列、流水线、选举和通道诊断：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-最高和最密封的定数证书:
+共识通道以及此节点在每条通道中的状态：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi qc
+  --output-format text ops sumeragi lanes
 ```
 
-链上共识参数:
+已记录的验证节点不当行为证据：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. 接下来要去哪里 {#_6-where-to-go-next}
+某些运维命令（例如 `ops sumeragi params`）还需要节点使用 `developer` 或 `full` [遥测配置](/zh-hans/reference/torii-endpoints.md#telemetry-profiles)。生成的本地网络使用 `extended`。如果要在没有运维密钥的情况下读取链上参数，使用：
 
+```bash
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. 后续步骤 {#_6-where-to-go-next}
+
+- [实战手册](/zh-hans/cookbook/)
 - [SDK 教程](/zh-hans/guide/tutorials/)
 - [Torii 端点](/zh-hans/reference/torii-endpoints.md)
-- [与 Iroha 二进制](/zh-hans/reference/binaries.md) 合作
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
+- [使用 Iroha 二进制文件](/zh-hans/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/README.md)
 
-为了从源检查中恢复一个完整的Markdown帮助快照,运行:
+如果要将完整的命令参考写入 Markdown 文件，运行：
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > ./iroha-cli.md
 ```

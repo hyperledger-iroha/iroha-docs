@@ -1,18 +1,18 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Executando Iroha em Hardware Nativo {#running-iroha-on-bare-metal}
+# Executar o Iroha em bare metal {#running-iroha-on-bare-metal}
 
-Use este fluxo de trabalho para executar pares de rede diretamente nos hosts, em vez de usar o Docker Compose. A árvore de código-fonte atual fornece geradores do Kagami que gravam a gênese correspondente, as configurações dos pares e do cliente e os scripts de inicialização e parada.
+Use este fluxo de trabalho quando quiser executar os nós diretamente nos hosts em vez de usar o Docker Compose. O Kagami grava o gênesis, as configurações dos nós e a configuração do cliente correspondentes entre si, além dos scripts de início e parada.
 
-## 1. Construa os Binários {#_1-build-the-binaries}
+## 1. Compilar os binários {#_1-build-the-binaries}
 
-Do espaço de trabalho Iroha a montante:
+A partir do workspace upstream do Iroha:
 
 ```bash
 cargo build --release \
@@ -23,51 +23,82 @@ cargo build --release \
 
 Isso produz:
 
-- `target/release/iroha3d` para o daemon de pares da rede
-- `target/release/iroha` para o CLI
-- `target/release/kagami` para chave, gênese da blockchain e geração de rede local
+- `target/release/iroha3d` para o daemon do nó
+- `target/release/iroha` para a CLI
+- `target/release/kagami` para gerar chaves, gênesis, redes locais e redes
 
-## 2. Gerar uma Rede Local {#_2-generate-a-local-network}
+## 2. Gerar uma rede local {#_2-generate-a-local-network}
 
-Gerar uma localnet de quatro pares Iroha 3:
-
-```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
-```
-
-O diretório de saída contém os arquivos gerados `genesis.json`, `genesis.signed.nrt`, `config.toml` de pares de rede, `client.toml`, scripts auxiliares e um `README.md` gerado com comandos exatos para esse pacote.
-
-## 3. Iniciar pares de rede {#_3-start-peers}
-
-Para uma localnet descartável gerada, use o script gerado:
+Gere uma rede local Iroha 3 com quatro nós:
 
 ```bash
-./localnet/start.sh
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Se você precisar conectar cada par de rede a um gerenciador de processos como systemd, use o comando de inicialização registrado em `./localnet/README.md` para cada par de rede. Mantenha o `config.toml`, a chave privada, o diretório de armazenamento e as portas de cada par de rede separados.
+O diretório de saída deve ser novo ou estar vazio. Depois, ele contém os arquivos gerados `genesis.json` e `genesis.signed.nrt`, um arquivo `peerN.toml` por nó, `client.toml`, scripts auxiliares e um `README.md` gerado com os comandos exatos para esse pacote. As chaves e o estado de cada nó ficam em `nodes/peerN/`.
 
-## 4. Operar a Rede {#_4-operate-the-network}
+O nó `0` atende o Torii na porta 8080 e o P2P na porta 1337. Cada nó seguinte usa a próxima porta. Use `--base-api-port` e `--base-p2p-port` para alterá-las.
+
+::: tip
+
+`kagami localnet up` cria e inicia uma rede de quatro validadores que o Kagami gerencia para você. Ela mantém o livro-razão entre as execuções. Use `kagami localnet status`, `logs` e `down` para operá-la e `kagami localnet reset <NAME>` para desativá-la.
+
+:::
+
+## 3. Iniciar os nós {#_3-start-peers}
+
+Para uma rede local descartável gerada, use o script gerado:
+
+```bash
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
+```
+
+Defina `IROHAD_BIN` para escolher o binário `iroha3d` que o script inicia. Cada nó grava seu log em `peerN.log`.
+
+Se precisar integrar cada nó a um gerenciador de processos, como o systemd, inicie cada um com `iroha3d --config <file>`. Mantenha separados o arquivo de configuração, as chaves privadas, o diretório de armazenamento e as portas de cada nó.
+
+## 4. Operar a rede {#_4-operate-the-network}
 
 Use a configuração de cliente gerada:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-Pare a localnet gerada com:
+Pare a rede local gerada com:
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## 5. Notas de Produção {#_5-production-notes}
+## 5. Executar nós em hosts separados {#_5-run-peers-on-separate-hosts}
 
-- Gere chaves particulares novas para produção e armazene-as fora do repositório.
-- Faça todos os pares concordarem com a mesma transação de gênese assinada, a topologia, os pares confiáveis e as PoPs dos validadores.
-- Vincule os endereços do ouvinte apenas às interfaces locais do host quando o par de rede não deve ser acessível a partir de outras máquinas.
-- Use um proxy reverso ou firewall para exposição Torii, autenticação básica, TLS e limitação de taxa.
-- Trate mudanças na gênese ou na topologia de consenso como migrações coordenadas, não como edições de arquivos de um único par.
+Uma rede local mantém todas as chaves em uma única máquina; portanto, use-a somente para desenvolvimento. Para hosts separados, execute `kagami node init` em cada um e `kagami network create` uma única vez. Nenhuma chave privada sai do seu host. Siga [Criar os primeiros validadores](/pt/guide/configure/peer-management.md#create-the-first-validators).
 
-Para desenvolvimento local com contêiner, use o fluxo de trabalho [Iniciar Iroha 3](../../get-started/launch-iroha.md) Docker Compose.
+A primeira inicialização de uma nova rede precisa de uma flag adicional:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Não inclua a flag na unidade do systemd. Todas as inicializações posteriores usam apenas:
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. Notas para produção {#_6-production-notes}
+
+- Gere chaves privadas novas para produção e armazene-as fora do repositório.
+- Dê a todos os nós o mesmo `network.toml` e o mesmo arquivo de gênesis assinado, para que concordem sobre os validadores e suas provas de posse.
+- Execute `iroha3d --config <file> --check-config` antes de cada inicialização com um arquivo alterado.
+- Deixe os registros de segurança do consenso (`kura-sumeragi-records` no diretório de estado) fora dos backups. Um registro antigo restaurado poderia permitir que um validador votasse duas vezes.
+- Vincule os endereços de escuta a interfaces locais do host somente quando o nó não deva ser acessível a partir de outras máquinas.
+- Use um proxy reverso ou um firewall para controlar a exposição do Torii, a autenticação básica, o TLS e a limitação de taxa de requisições.
+- Não edite o gênesis nem a lista de validadores em um único nó. Eles são fixos durante toda a vida da rede.
+
+Para o desenvolvimento local em contêineres, use o fluxo de trabalho com Docker Compose de [Iniciar o Iroha 3](../../get-started/launch-iroha.md).

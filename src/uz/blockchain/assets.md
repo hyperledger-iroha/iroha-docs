@@ -1,68 +1,69 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 2ed64cf36a3d8b4ba0fbe7523de6954ab76aac2f30f2632842430af44583defe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Aktivlar {#assets}
 
-Iroha aktivi hisobda saqlanadigan sonli qoldiqdir. Har bir aniq qoldiq `AssetDefinition` ga ishora qiladi; ta’rif aktiv qanday nomlanishi, zarb qilinishi, ko‘rsatilishi va bo‘linishini belgilaydi.
+Iroha aktivi — hisobda turadigan sonli balans. Har bir aniq balans `AssetDefinition` ga ishora qiladi, bu ta’rif esa aktiv qanday nomlanishi, zarb qilinishi, ko‘rsatilishi va bo‘linishi mumkinligini belgilaydi.
 
 ## Aktiv ta’rifi {#asset-definition}
 
-`AssetDefinition`da quyidagilar mavjud:
+`AssetDefinition` quyidagilarni o‘z ichiga oladi:
 
-- `id`: kanonik aktiv ta’rifi manzili
-- `name`: inson o‘qiy oladigan ko‘rinish nomi
-- `description`: inson o‘qiy oladigan tavsif
-- `alias`: `<name>#<domain>.<dataspace>` yoki `<name>#<dataspace>` shaklidagi taxallus
-- `spec`: raqamli aniqlik va balanslar uchun cheklovlar
+- `id`: aktiv ta’rifining kanonik manzili
+- `name`: odam o‘qiy oladigan ko‘rsatiladigan nom
+- `description`: odam o‘qiy oladigan, majburiy bo‘lmagan tavsif
+- `alias`: `<name>#<domain>.<dataspace>` yoki `<name>#<dataspace>` shaklidagi majburiy bo‘lmagan taxallus
+- `spec`: balanslar uchun sonli aniqlik va cheklovlar
 - `mintable`: zarb qilish siyosati
-- `logo`: ixtiyoriy ravishda `SoraFS` URI
-- `metadata`: ixtiyoriy kalit-qiymat metama’lumotlari
-- `balance_scope_policy`: balanslar global yoki ma’lumotlar makoni bilan cheklanishini belgilaydi
+- `logo`: majburiy bo‘lmagan `SoraFS` URI manzili
+- `metadata`: ixtiyoriy kalit-qiymat ko‘rinishidagi metama’lumotlar
+- `balance_scope_policy`: balanslar globalmi yoki ma’lumotlar makoni bilan cheklanganmi
+- `owning_domain`: ta’rif tegishli bo‘lgan domen, agar bo‘lsa
 - `owned_by`: ta’rifni ro‘yxatdan o‘tkazgan yoki unga egalik qiladigan hisob
 - `total_quantity`: chiqarilgan umumiy miqdor
-- `confidential_policy`: himoya qilingan aktivlar operatsiyalari siyosati
+- `confidential_policy`: himoyalangan aktiv amallari siyosati
 
-Aktiv ta’rifi identifikatorlari kanonik yashirin manzillardir. Ta’rif domen va nomdan tuzilganda, Iroha UX va so‘rovlar uchun shu domen/nom proyeksiyasini saqlashi mumkin, biroq kanonik matn shakli hosil qilingan manzildir.
+Aktiv ta’rifi identifikatorlari mazmuni yashirin kanonik manzillardir. Ta’rif domen va nomdan tuzilganda, Iroha bu domen/nom proyeksiyasini foydalanuvchi interfeysi (UX) va so‘rovlar uchun saqlab qolishi mumkin, lekin kanonik matn shakli yaratilgan manzildir.
 
-## Aktiv qoldig‘i {#asset-balance}
+## Aktiv balansi {#asset-balance}
 
-`Asset`da quyidagilar mavjud:
+`Asset` quyidagilarni o‘z ichiga oladi:
 
-- `id`: aktiv ta’rifi, ega hisobi va ixtiyoriy qoldiq doirasini birlashtiradigan `AssetId`;
-- `value`: `Numeric` balans
+- `id`: aktiv ta’rifi, egasi bo‘lgan hisob va majburiy bo‘lmagan balans doirasini birlashtiradigan `AssetId`
+- `value`: `Quantity` balansi; u manfiy bo‘lishi mumkin emas
 
-Ega hisob kanonik va domensiz. Aktiv ta’rifi ma’lumotlar makoni bilan aniqlashtirilgan domen ostida, masalan `payments.universal`, proyeksiya qilinishi mumkin.
+Egasi bo‘lgan hisob kanonik va domensizdir. Aktiv ta’rifi ma’lumotlar makoni ko‘rsatilgan domen ostida proyeksiyalanishi mumkin, masalan, `payments.universal`.
 
 ## Zarb qilish imkoniyati {#mintability}
 
-Aktiv ta’riflari quyidagi qo‘shimcha chiqarish rejimlarini qo‘llab-quvvatlaydi:
+Aktiv ta’riflari quyidagi zarb qilish rejimlarini qo‘llab-quvvatlaydi:
 
 | Rejim | Ma’nosi |
 | ------------ | ----------------------------------------------------------------- |
-| `Infinitely` | Moslashuvchan taklif. Aktivni qayta-qayta zarb qilish va yoqish mumkin. |
-| `Once` | Qat’iy taklif belgisi. Bir marta zarb qilish, keyin yoqish mumkin. |
-| `Not` | Yoqish mumkin, ammo qayta chiqarib bo‘lmaydigan qat’iy taklif tokeni. |
-|`Limited(n)` |Siyosat cheklangan sonli qoʻshimcha operatsiyalarda yangi aktiv birliklari chiqarilishiga imkon beradi. |
+| `Infinitely` | O‘zgaruvchan taklif hajmi. Aktivni qayta-qayta zarb qilish va yo‘q qilish mumkin. |
+| `Once` | Taklif hajmi qat’iy belgilangan token. Uni bir marta zarb qilish, keyin esa yo‘q qilish mumkin. |
+| `Not` | Taklif hajmi qat’iy belgilangan, yo‘q qilish mumkin, lekin qayta zarb qilib bo‘lmaydigan token. |
+| `Limited(n)` | Siyosat cheklangan sondagi qo‘shimcha amallarda yangi aktiv birliklarini chiqarishga ruxsat beradi. |
 
-Odatiy moslashuvchan aktivlar uchun `Infinitely`, qat’iy yoki chegaralangan taklifli aktivlar uchun `Once` yoxud `Limited(n)` dan foydalaning. Aktiv taklifi allaqachon yaratilmagan bo‘lsa, `Not` ni boshlang‘ich siyosat sifatida ishlatmang.
+Odatdagi o‘zgaruvchan hajmli aktivlar uchun `Infinitely`, hajmi qat’iy belgilangan yoki yuqoridan cheklangan aktivlar uchun `Once` yoki `Limited(n)` dan foydalaning. Aktivning taklif hajmi allaqachon belgilanmagan bo‘lsa, `Not` ni boshlang‘ich siyosat sifatida ishlatmang.
 
-## Qoldiq doirasi {#balance-scope}
+## Balans doirasi {#balance-scope}
 
-`balance_scope_policy` balanslar qanday guruhlanishini belgilaydi:
+`balance_scope_policy` balanslar qanday guruhlanishini boshqaradi:
 
-- `Global`: har bir hisob va aktiv ta’rifi jufti uchun bitta qoldiq yo‘li
+- `Global`: har bir hisob va aktiv ta’rifi uchun bitta balans guruhi
 - `DataspaceRestricted`: balanslar ma’lumotlar makoni konteksti bo‘yicha ajratiladi
 
-Ma’lumotlar makoni bilan cheklangan balanslar ayni aktiv ta’rifi bir nechta Nexus ma’lumotlar makonida ishlatilsa-yu, balanslar ajratilgan holda qolishi kerak bo‘lganda foydali.
+Ma’lumotlar makoni bilan cheklangan balanslar bitta aktiv ta’rifi bir nechta Nexus ma’lumotlar makonida ishlatilib, balanslar esa bir-biridan ajratilgan holda qolishi kerak bo‘lganda foydali.
 
-## Taira da sinab ko‘rish {#try-it-on-taira}
+## Taira tarmog‘ida sinab ko‘rish {#try-it-on-taira}
 
-Bu faqat o‘qish chaqiruvlari ochiq Taira sinov tarmog‘idagi haqiqiy aktiv ta’riflarini ko‘rsatadi:
+Quyidagi faqat o‘qiydigan chaqiruvlar ommaviy Taira sinov tarmog‘idagi haqiqiy aktiv ta’riflarini ko‘rsatadi:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +72,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Joriy Taira XOR haq aktivi ta’rifini toping:
+Taira tarmog‘ining joriy XOR komissiya aktivi ta’rifini toping:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -80,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-Metama’lumotga ega ta’riflarni qidiring:
+Metama’lumotlari bor ta’riflarni qidiring:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -89,34 +90,37 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-Uchala misol ham faqat o‘qiydi. Taira da aktiv zarb qilish, yoqish yoki o‘tkazish uchun sinov mablag‘i bilan ta’minlangan hisob va [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md) bo‘limidagi himoyalangan jarayondan foydalaning.
+Uchala misol ham faqat o‘qiydi. Taira tarmog‘ida aktivlarni zarb qilish, yo‘q qilish yoki o‘tkazish uchun krandan mablag‘ olgan hisobdan va [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md) sahifasidagi himoyalangan tartibdan foydalaning.
 
-Taira-da haq talab qiladigan aktiv misoli uchun [Taira-da sinov tarmog‘i XOR aktivini olish](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) bo‘limidagi yordamchini `taira_faucet_claim.py` sifatida saqlang. Avval sinov mablag‘i aktivini oling, keyin uni tranzaksiyaning gaz aktivi sifatida ishlating:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-```
-
-So‘ng `ledger asset mint`, `ledger asset burn` va `ledger asset transfer` buyruqlariga `--metadata ./taira.tx-metadata.json` ni qo‘shing.
+Har bir `ledger asset mint`, `burn` va `transfer` buyrug‘i uchun komissiya to‘lovchi hisob kerak. Imzolovchi hisobdan to‘lash uchun `--fee-payer authority` dan foydalaning.
 
 ## Ko‘rsatmalar {#instructions}
 
-Aktivlar Iroha maxsus ko‘rsatmalari bilan ro‘yxatdan o‘tkaziladi, chiqariladi, yoqiladi va o‘tkaziladi:
+Aktivlarni Iroha maxsus ko‘rsatmalari bilan ro‘yxatdan o‘tkazish, zarb qilish, yo‘q qilish va o‘tkazish mumkin:
 
 - [`Register` va `Unregister`](/uz/blockchain/instructions.md#un-register)
 - [`Mint` va `Burn`](/uz/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/uz/blockchain/instructions.md#transfer)
 - [`SetKeyValue` va `RemoveKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
+Standart holatda quyidagi qoidalar amal qiladi:
+
+| Amal | Kim bajara oladi | Boshqa hisoblar uchun tokenlar |
+| --- | --- | --- |
+| Domenda ta’rifni ro‘yxatdan o‘tkazish | Domen egasi | Yo‘q |
+| Zarb qilish | Ta’rif egasi | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Yo‘q qilish | Balans egasi yoki ta’rif egasi | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Balansni o‘tkazish | Balans egasi | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+Ta’rif egasi hisoblarni ham cheklashi mumkin: o‘tkazmalarni bloklash, ma’lum davr uchun chiquvchi summani cheklash yoki balansga yuqori chegara qo‘yish. [Aktiv o‘tkazmalarini nazorat qilish](/uz/blockchain/financial-instruments.md#asset-transfer-controls) bo‘limiga qarang.
+
 Shuningdek qarang:
 
 - [CLI qo‘llanmasi](/uz/get-started/operate-iroha-via-cli.md)
-- [Rust qo‘llanmasi](/uz/guide/tutorials/rust.md)
-- [Python qo‘llanmasi](/uz/guide/tutorials/python.md)
-- [JavaScript/TypeScript qo‘llanmasi](/uz/guide/tutorials/javascript.md)
+- [Rust o‘quv qo‘llanmasi](/uz/guide/tutorials/rust.md)
+- [Python o‘quv qo‘llanmasi](/uz/guide/tutorials/python.md)
+- [JavaScript/TypeScript o‘quv qo‘llanmasi](/uz/guide/tutorials/javascript.md)
 - [Ma’lumotlar modeli](/uz/blockchain/data-model.md)
-- [NFTs](/uz/blockchain/nfts.md)
+- [NFT](/uz/blockchain/nfts.md)
+- [Aktivlar uchun o‘rnatilgan eskrou](/uz/blockchain/escrow.md)
+- [Moliyaviy instrumentlar](/uz/blockchain/financial-instruments.md)

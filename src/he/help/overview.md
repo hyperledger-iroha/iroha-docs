@@ -1,26 +1,32 @@
 ---
 translation_locale: he
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # פתרון בעיות {#troubleshooting}
 
-הפרק הזה נועד לעזור אם אתה נתקל בבעיות בעת עבודה עם Iroha. אם משהו הולך לא בסדר, בבקשה. [בדוק את המפתחות.](#check-the-keys) אם זה לא עוזר, בדוק את הוראות פתרון בעיות עבור כל שלב.
+המדור הזה נועד לעזור אם אתם נתקלים בבעיות בעבודה עם Iroha. אם משהו משתבש, קודם [בדקו את המפתחות](#check-the-keys). אם זה לא עוזר, עיינו בהוראות לפתרון בעיות של כל שלב:
 
-- [בעיות התקנת ](./installation-issues.md)
-- [בעיות בהסדרות ](./configuration-issues.md)
-- [בעיות הפעלת ](./deployment-issues.md)
-- [בעיות אינטגרציה](./integration-issues.md)
+- [בעיות התקנה](./installation-issues.md)
+- [בעיות תצורה](./configuration-issues.md)
+- [בעיות פריסה](./deployment-issues.md)
+- [בעיות שילוב](./integration-issues.md)
 
-אם הבעיה שאתם חווים אינה מתוארת כאן, התקשרו אלינו באמצעות [טלגרם ](https://t.me/hyperledgeriroha).
+אם הבעיה שלכם אינה מתוארת כאן, פנו אלינו דרך [Telegram](https://t.me/hyperledgeriroha).
 
-## בדוק את המפתחות. {#check-the-keys}
+## בדיקת המפתחות {#check-the-keys}
 
-רוב הבעיות מתעוררות כתוצאה מפתחות שאינן מקבילות. לכן אנו ממליצים לעקוב אחר הכלל הזה: אם משהו משתבש, בדוק קודם את המפתחות.
+רוב הבעיות נובעות ממפתחות שאינם תואמים. לכן אנחנו ממליצים לפעול לפי הכלל הזה: **אם משהו משתבש, בדקו קודם את המפתחות**.
 
-הסבר קצר: אי אפשר להבדיל בין הודעות השגיאה שנוצרות כאשר מפתחות הצמתים אינם תואמים למפתחות במערך הצמתים המהימנים, משום שהבדלה כזאת הייתה חושפת את המפתח הציבורי של הצומת. לכן, אם יש לכם תרשימי Helm או פריסות Kubernetes שבהם המפתחות מוגדרים באמצעות משתני סביבה, השוו את הערכים המוגדרים של [`public_key`](/he/reference/peer-config/params.md#param-public-key), ‏[`private_key`](/he/reference/peer-config/params.md#param-private-key) ו־[`trusted_peers`](/he/reference/peer-config/params.md#param-trusted-peers) לפני שתבדקו כשלים ברמה גבוהה יותר.
+הנה הסבר קצר: אי אפשר להבחין בין הודעות השגיאה שמופיעות כשמפתחות העמיתים אינם תואמים למפתחות שבמערך העמיתים המהימנים, מפני שהדבר היה חושף את המפתח הציבורי של העמיתים. לפני שאתם חוקרים כשלים ברמה גבוהה יותר, השוו את הערכים האלה בכל עמית:
 
-אם אין ספק, [ יצר זוג מפתחות חדש ](/he/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/he/reference/peer-config/params.md#param-public-key) והמפתח שב-`secrets/validator.key` של הצומת
+- [`trusted_peers`](/he/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/he/reference/peer-config/params.md#param-trusted-peers-pop), שחייב להכיל הוכחת החזקה לכל מאמת
+
+`iroha3d --config <file> --check-config` מדווח על מפתח פרטי שאינו תואם ל-`public_key`.
+
+אם יש ספק, [צרו זוג מפתחות חדש](/he/guide/security/generating-cryptographic-keys.md).

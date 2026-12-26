@@ -1,20 +1,50 @@
 ---
 translation_locale: my
 translation_source: /reference/data-model-schema.md
-translation_source_hash: cf27b1f313a695b648ae450564a51120af0e3e39641ed140a187d128b930da97
+translation_source_hash: d31cece5fef52384fc88f44904ca2c604c6b3f2d41d83633b81f536d0301374b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# ဒေတာပုံစံ အစီအစဉ် {#data-model-schema}
+# ဒေတာမော်ဒယ်၏ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက် {#data-model-schema}
 
-Torii ကတော့ Active Data-Model Schema ကို `GET /v1/schema` မှာ လုပ်ဆောင်ပေးပါတယ်။ အဲဒီမျက်နှာပြင်ကို enable လုပ်တဲ့အခါမှာ
+ဒေတာမော်ဒယ်၏ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်တွင် ထရန်ဇက်ရှင်များ၊ ဒေတာဖတ်ရန် တောင်းဆိုချက်များ၊ ဖြစ်ရပ်များနှင့် သိမ်းထားသည့် အခြေအနေတို့၌ Iroha သုံးသည့် အမျိုးအစားအားလုံးကို စာရင်းပြထားသည်။ ကလိုင်းယင့်အတွက် ဒေတာအမျိုးအစားများ ထုတ်လုပ်ရန် သို့မဟုတ် တည်ဆောက်ထားသည့် ဗားရှင်းနှစ်ခုကို နှိုင်းယှဉ်ရန် သုံးပါ။
+
+## ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်အပြည့်အစုံ ရယူခြင်း {#get-the-full-schema}
+
+Kagami က ၎င်းကိုယ်တိုင် တည်ဆောက်ထားသည့် ဗားရှင်း၏ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်ကို JSON အဖြစ် ရေးထုတ်သည်။
 
 ```bash
-export TORII_URL=http://127.0.0.1:8180
-
-curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
-  > iroha-data-model-schema.json
+kagami advanced schema > iroha-data-model-schema.json
 ```
 
-Check-in လုပ်ထားတဲ့ စာရွက်စာတမ်း snippet ကနေ ၎င်းရဲ့ provenance status ကို စောင့်ဆိုင်းနေစဉ်မှာ bindings တွေကို မဖန်တီးပါနဲ့။ Live node တုံ့ပြန်မှုက အဲဒီ node ရဲ့ compiled data model အတွက် အာဏာရှိပြီး သင့်ရဲ့ integration သုံးတဲ့ node build အနားမှာ ပိတ်ထားပါ။
+သင်ပေါင်းစပ်ချိတ်ဆက်မည့် နုဒ်နှင့် တူညီသည့် မူရင်းကုဒ်ဗားရှင်းမှ `kagami` ကို တည်ဆောက်ပြီး ဖိုင်ကို ၎င်းက ဖော်ပြသည့် ဗားရှင်းနှင့်အတူ ထားပါ။ ဤဗားရှင်းအတွက် ဖိုင်ကို ကုဒ်သိုလှောင်ရာတွင်လည်း [`specs/references/schema.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/references/schema.json) အဖြစ် ထည့်ထားသည်။
+
+ဖိုင်သည် JSON အော့ဘ်ဂျက်တစ်ခုတည်း ဖြစ်သည်။ ကီးတစ်ခုစီမှာ ဒေတာအမျိုးအစားအမည်ဖြစ်ပြီး တန်ဖိုးတစ်ခုစီက ထိုအမျိုးအစားကို အခြားအမျိုးအစားများမှ မည်သို့တည်ဆောက်ကြောင်း ဖော်ပြသည်။ ဥပမာအားဖြင့် `Transfer` ပါသည့် အမည်များကို ရှာပြီး သတ်မှတ်ချက်တစ်ခုကို ရေးထုတ်ပါ။
+
+```bash
+jq -r 'keys[] | select(contains("Transfer"))' iroha-data-model-schema.json
+
+jq '.CanTransferNft' iroha-data-model-schema.json
+```
+
+မူလဘလောက် အကြောင်းအရာဖော်ပြချက်ဖိုင်၏ ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်ကိုပါ ရေးထုတ်ရန် `--genesis-out <FILE>` ထည့်ပါ။
+
+## လည်ပတ်နေသည့် နုဒ်ကို စစ်ဆေးခြင်း {#check-a-running-node}
+
+Torii က `GET /v1/schema` တွင် အနှစ်ချုပ် ပေးသည်။ အုပ်စုတစ်ခုစီရှိ ဒေတာအမျိုးအစားအရေအတွက်နှင့် အက္ခရာစဉ်အတိုင်း ပထမဆုံး အမျိုးအစားအမည် 64 ခု ပါဝင်သည်။ အမျိုးအစားသတ်မှတ်ချက်များ မပါပါ။
+
+```bash
+export TORII_URL=http://127.0.0.1:8080
+
+curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
+  | jq '{types_total, structs, enums}'
+```
+
+အရေအတွက် မတူလျှင် နုဒ်နှစ်ခု သုံးနေသည့် ဒေတာမော်ဒယ်များ မတူကြောင်း သိနိုင်သည်။ အရေအတွက်တူရုံဖြင့် မော်ဒယ်များ တူကြောင်း သက်သေမပြနိုင်သဖြင့် တူညီသည့် မူရင်းကုဒ်ဗားရှင်းများကို သုံးပါ။
+
+ဤလမ်းကြောင်းသည် မူလသတ်မှတ်ချက်အတိုင်း တည်ဆောက်ထားသော `iroha3d` တွင် ပါဝင်သည်။ Cargo ၏ `schema-endpoint` လုပ်ဆောင်ချက် မပါဘဲ တည်ဆောက်ထားလျှင် `404` ပြန်ပေးသည်။
+
+## ဆက်စပ်ကိုးကားချက်များ {#related-references}
+
+ဒေတာဖွဲ့စည်းပုံ သတ်မှတ်ချက်က ဒေတာအမျိုးအစားများကို ဖော်ပြပြီး HTTP လမ်းကြောင်းများကို မဖော်ပြပါ။ တောင်းဆိုချက်များနှင့် တုံ့ပြန်ချက်များအတွက် [Torii API ကွန်ဆိုးလ်](./torii-api-console.md) ကို သုံးပါ။ ထိုအမျိုးအစားများ၏ ဘိုင်နရီပုံစံအတွက် [Norito](./norito.md) ကို ကြည့်ပါ။

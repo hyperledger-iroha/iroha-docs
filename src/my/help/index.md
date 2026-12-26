@@ -3,13 +3,13 @@ translation_locale: my
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# ထောက်ပံ့မှု ရယူပါ။ {#receive-support}
+# အကူအညီ ရယူခြင်း {#receive-support}
 
-တစ်ခါတစ်လေမှာ Iroha အကြောင်း မေးခွန်းတွေရှိပြီး အခြားသူတွေနဲ့ အသေးစိတ် ဆွေးနွေးချင်ပါတယ်။ ကျွန်တော်တို့အသိုင်းအဝိုင်းနဲ့ အမြန်ဆက်သွယ်ဖို့ နည်းလမ်း သုံးခုရှိပါတယ်။ Telegram, Discord နဲ့ GitHub.
+တစ်ခါတစ်ရံ Iroha နှင့် ပတ်သက်၍ အခြားသူများနှင့် အသေးစိတ် ဆွေးနွေးလိုသည့် မေးခွန်းများ ရှိနိုင်သည်။ ကျွန်ုပ်တို့၏ အသိုင်းအဝိုင်းနှင့် အမြန်ဆက်သွယ်ရန် Telegram၊ Discord နှင့် GitHub ဟူ၍ နည်းလမ်းသုံးမျိုး ရှိသည်။
 
-လူမှုအသိုင်းအဝိုင်းက ဆက်သွယ်ရေးအတွက် [အွန်လိုင်း](https://t.me/hyperledgeriroha) နဲ့ [LF Decentralized Trust ငြင်းခုံမှု](https://discord.gg/hyperledger) ကိုသုံးတယ်။ စီမံကိန်းမေးခွန်းတွေအတွက် `iroha` လမ်းကြောင်းကို သုံးပါ။
+အသိုင်းအဝိုင်းအတွင်း ဆက်သွယ်ရန် [Telegram](https://t.me/hyperledgeriroha) နှင့် [LF Decentralized Trust Discord](https://discord.gg/hyperledger) ကို သုံးသည်။ ပရောဂျက်ဆိုင်ရာ မေးခွန်းများကို `iroha` ချန်နယ်တွင် မေးပါ။
 
-နောက်ဆုံးအနေနဲ့ [GitHub စာရင်းကို ဖန်တီးပါ။](https://github.com/hyperledger-iroha/iroha/issues/new/choose) ကို လုပ်နိုင်ပါတယ်၊ စာရွက်စာတမ်းကို မွမ်းမံဖို့ တောင်းဆိုမှုဖြစ်ဖြစ်၊ အဓိကအဖွဲ့အတွက် အကြံပြုချက် ဖြစ်ဖြစ်၊ ဒါမှမဟုတ် တွေ့ရှိထားတဲ့ အမှားတစ်ခုဖြစ်ဖြစ်ပါ။
+နောက်ဆုံးအနေဖြင့် စာတမ်းများကို မွမ်းမံပေးရန် တောင်းဆိုလိုလျှင်ဖြစ်စေ၊ အဓိကအဖွဲ့ကို အကြံပြုလိုလျှင်ဖြစ်စေ၊ သင်တွေ့ရှိထားသည့် ကုဒ်အမှားကို အသိပေးလိုလျှင်ဖြစ်စေ [GitHub တွင် ဆွေးနွေးရန် အကြောင်းအရာအသစ် တင်နိုင်သည်](https://github.com/hyperledger-iroha/iroha/issues/new/choose)။

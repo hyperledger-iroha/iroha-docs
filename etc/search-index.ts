@@ -62,5 +62,6 @@ export function renderSearchHeadings(
 }
 
 export function splitSearchHeadings(_path: string, rendered: string): SearchHeading[] {
-  return JSON.parse(rendered) as SearchHeading[]
+  // VitePress passes an empty string for a page that disappeared while the dev server was indexing it.
+  return rendered ? (JSON.parse(rendered) as SearchHeading[]) : []
 }

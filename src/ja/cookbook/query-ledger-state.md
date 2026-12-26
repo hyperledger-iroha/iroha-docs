@@ -1,168 +1,208 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# ブロックチェーン台帳の状態を照会する {#query-ledger-state}
+# 台帳の状態を照会する {#query-ledger-state}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-リソース Taira JSON を読み取り、投影し、その後、フィルター、論理ページネーション、ソート、取得サイズ、および前方専用カーソルの継続を使用して型付き Iroha クエリを使用します。また、サーバーが転送された `--select` タプルを評価する前にセレクタ投影に依存することは避けます。
+フィルター、並べ替え、フィールドの選択、ページングを使って、ドメイン、アカウント、資産、NFT、トランザクションを読み取ります。HTTP、CLI、Rust で同じクエリ言語を使用し、署名済みクエリで単一のレコードを読み取ります。
 
 ## 前提条件 {#prerequisites}
 
-- `curl`、`jq`、Node.js 24、そして現在の`iroha` CLI。
-- 読み取り専用 Taira アクセス。
-- 署名付き型クエリの例については、Taira のクライアント設定または生成されたローカルネットワーク用の設定です。
-- 例として Rust の場合、ターゲットネットワークと同じ Iroha ソースリビジョンに固定されたプロジェクト。
+- `curl`、`jq`、Node.js 24、および現在の `iroha` CLI。
+- Taira への読み取り専用アクセス。
+- CLI と Rust の例では、Taira または生成された[ローカルネットワーク](/ja/get-started/launch-iroha.md)のクライアント設定。
+- Rust の例では、対象ネットワークと同じ Iroha のソースリビジョンに固定されたプロジェクト。
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. 公開 Taira のリソースをページングする {#_1-page-through-a-public-taira-resource}
+### 1. 公開 Taira のリソースをページ単位で読み取る {#_1-page-through-a-public-taira-resource}
 
-リソースルートは、ダッシュボードやスモークチェックに便利です。JSON を要求し、すべてのページにバインドし、レスポンスを確認した後にアプリケーションが必要とするフィールドだけをプロジェクトしてください。
+どのコレクションでも、同じ制御を使用できます：
+
+| 制御 | 例 | 意味 |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | 残す行。SQL の `WHERE` 句のように記述する |
+| `sort` | `-quantity,id` | 並べ替えキー。`-` は降順を意味する |
+| `select` | `id,name` | 返すフィールド |
+| `limit` | `50` | 1 ページあたりの行数。既定値は 100 で、ノードは既定で 500 まで許可する |
+| `cursor` | 前回の `next_cursor` | ページの続きから読み取る |
+| `include_total` | `true` | 一致する行の正確な数も返す |
+
+ページには `items` と `next_cursor` が含まれます。`next_cursor` が `null` になるまでページを読み取ってください。ページの行数が少なかったり、空だったりしても、カーソルが返されることがあります。
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-この HTTP サーフェスは `limit` と `offset` を使用します。ルートがより安価なカウントモードを使用する場合、省略されたまたは境界付きの `total` は通常のものとして扱います。
+合計を求めるには全件の走査が必要なので、合計を表示する場合にのみ要求してください。
 
-### 2. 型付き CLI クエリをフィルタリングしてバッチ処理する {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI は型付きイテラブルクエリをシリアライズし、内部的にサーバーの継続カーソルに従います。ここでは論理的な結果は1行に制限されており、一方 `--fetch-size 1` は1回の往復で取得される最大バッチを制御します。
+長いフィルターは `POST` の本文に入れるほうが適しています。`POST` では、行をグループ化し、グループごとの合計を計算することもできます。次の例は、所有者ごとのドメイン数を数えます：
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-フィルタリングはページネーションの前に行われます。クエリ固有の型付き述語を使用してください。アカウントや資産の述語をドメインに安全に再利用することはできません。
+### 2. CLI でフィルターとバッチ取得を行う {#_2-filter-and-batch-with-the-cli}
 
-### 3. 安定したメタデータキーで並べ替える {#_3-sort-by-a-stable-metadata-key}
-
-入力されたクエリのソートは、1つのメタデータキーに対して辞書式順序になります。そのキーを持たない項目は、ソフトウェア実行時に定義された順序に従うため、コレクション全体で一貫して値が設定されているキーを使用してください。
+CLI の `list` コマンドでは、同じ制御をオプションとして指定できます：
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-チェックイン済みの CLI は `--select` JSON を解析し、セレクタタプルを転送しますが、現在のライトウェイトクエリ DSL はサーバーでそのセレクタを評価しません。まだそれに基づいてプロジェクション契約を構築しないでください。ターゲットソフトウェアのランタイムがサポートするようになった後にのみ、型付きの SDK プロジェクションを使用するか、上記のように`jq`または JavaScript を使用してクライアント側で検証済みの結果をプロジェクトしてください。
+フィルターでは、`=`、`!=`、`<`、`<=`、`>`、`>=`、`in [...]`、`exists(...)`、`is null` を使用でき、`and`、`or`、`not` で組み合わせられます。文字列はダブルクォートで囲みます。
 
-### 4. Rust イテレーターを不透明なカーソルに従わせる {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` は、すべてのカーソルをたどります。`-o jsonl` を指定すると、ページが届くたびに 1 行につき 1 レコードを出力します：
 
-`Pagination` は論理結果セットを制限します。`FetchSize` は各サーバーバッチを制御します。返されるイテレータは、サーバー生成のカーソルを使用して継続要求を透過的に送信します。
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. メタデータでフィルターし、フィールドを選択する {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` は、メタデータの 1 つのエントリを指します。これを使って、フィルター、並べ替え、値の取得ができます。単純な識別子ではないキーは、バッククォートで囲んでください：
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Rust でページを読み取る {#_4-page-from-rust}
+
+Rust クライアントは、型付きの部品から同じクエリを構築します。`list_page` は 1 ページを読み取り、`list` は必要に応じて次のページを取得するイテレーターを返します：
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-A `ForwardCursor`は権限に縛られ、プロセスローカルで、前方のみです。決して解析したり、合成したり、認可主体間で共有したり、Torii インスタンス間でポータブルなレジュメトークンとして永続化したりしないでください。期限が切れた場合は、意図的なアプリケーションレベルのチェックポイントで元のクエリを再実行してください。
+### 5. 署名済みクエリで 1 つのレコードを読み取る {#_5-read-one-record-with-a-signed-query}
+
+`account get` や `ledger asset get` などのコマンドは、1 つのレコードに対する署名済みクエリを送信します。`ledger query stdin` は、対応している任意のクエリを JSON として送信します。次はネットワークパラメーターの例です：
+
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+署名があることで、ネットワークは自分のアカウントだけが読み取れるデータを返せます。クエリ型の一覧は[クエリリファレンス](/ja/reference/queries.md)を参照してください。
 
 ## 確認する {#verify}
 
-正確なドメインフィルターは、`wonderland.universal` のみを返すべきです。単に成功した CLI の終了を数えるのではなく、結果を確認してください:
+ドメインを厳密に指定したフィルターは、`universal.universal` だけを返すはずです。CLI が正常終了したことだけで判断せず、結果を検証してください：
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-ページ分割されたアプリケーションのクエリについては、IDがページ間で重複しないこと、要求された論理的上限が決して超えられないこと、そして期限切れのカーソルの後で再試行すると文書化されたチェックポイントから再開されることもテストしてください。
+ページ分割を使用するアプリケーションのクエリでは、ページ間で ID が重複しないこと、および `next_cursor` が `null` になったときにコードが停止することもテストしてください。
 
 ## トラブルシューティング {#troubleshooting}
 
-- 単一のクエリは、反復可能なフィルター、ソート、ページネーション、フェッチパラメータを受け付けません。これらの制御が必要な場合は、対応するリストクエリを使用してください。
-- `fetch_size` は非ゼロのバッチヒントであり、合計結果の制限ではありません。現在のデフォルトは `100` であり、ソフトウェアの実行時はその最大値を超える値を拒否します。
-- 不明、期限切れ、または外部のカーソルは、意図的に再利用できません。クエリを再起動し、opaque値の修復を試みないでください。
-- メタデータの並べ替えは一般的なフィールドの並べ替えではありません。すべての項目が選択したキーを持っていない場合は、キーが欠落している順序を記録するか、別の戦略を選択してください。
-- CLI は`--select`を解析して転送しますが、現在のサーバーは軽量セレクタタプルを評価しません。展開されたソフトウェアランタイムでサーバーサイドセレクタのサポートが確認されるまで、クライアント側投影を適用してください。
-- 広範で制限のないクエリは、ネットワークのピア作業、クライアントのメモリ、カーソルの寿命リスクを増加させます。論理的な制限と、利用者に適したフェッチサイズを設定してください。
-- パブリック JSON リソースパラメータと署名付き型付きクエリパラメータは関連していますが、相互に置き換え可能なシリアル化形式ではありません。型付きクエリデータコンテナには SDK または CLI を使用してください。
+- `400 invalid_query` は、受け付けるパラメーター名を一覧表示します。各制御は 1 回しか指定できません。
+- `400 invalid_filter` は、構文エラーの列、またはフィールドが不明な場合に最も近いフィールド名を示します。シェルでは、フィルター全体をシングルクォートで囲んでください。
+- `400 invalid_cursor` は、ページ間でフィルター、並べ替え、またはパスが変わったことを意味します。最初のページからやり直してください。`limit` と `select` は変更できます。
+- `signed_query_shape_not_admitted` は、署名済みクエリで一覧を要求したことを意味します。代わりにコレクションのコマンドを使用してください。署名済みクエリで使用できるのは、単一レコードの型と、いくつかの完全な ID 一覧です。
+- `query_scan_limit_exceeded` は、クエリが読み取る行が多すぎることを意味します。`id` フィルターを追加するか、`include_total` を削除してください。
+- 公開ノードは、署名のないリクエストには公開データだけを返します。行が見つからない場合、オブジェクトが存在しないのではなく、可視性のルールによる可能性があります。
 
-## ソースおよび関連文書 {#source-and-related-docs}
+## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [ピン留めされたソースコードのリビジョンでのカーソルバック型ページネーション統合テスト](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [ピン留めされたソースコードのリビジョンにおけるクエリビルダーとセレクターの動作](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [ピン留めされたソースコードのリビジョンにおけるクエリパラメータとカーソルモデル](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [固定されたコミットにおけるコレクションクエリの仕様](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [固定されたコミットにおける署名済みクエリの JSON](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [固定されたコミットにおける Rust のコレクションクエリの例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [クエリ](/ja/blockchain/queries.md)
-- [問い合わせ参照](/ja/reference/queries.md)
+- [クエリリファレンス](/ja/reference/queries.md)
 - [JavaScript と TypeScript](/ja/guide/tutorials/javascript.md)

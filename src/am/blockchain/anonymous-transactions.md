@@ -1,249 +1,105 @@
 ---
 translation_locale: am
 translation_source: /blockchain/anonymous-transactions.md
-translation_source_hash: c5f10d1395e0b7704d29f4a535dd317b2cabe9c838208f76b7b776dd029089c0
+translation_source_hash: 2039ee0429d6b59537fc90b4208ad9ff9bf9a813d9fffc2a409466adced8b455
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ስም-አልባ ግብይቶች {#anonymous-transactions}
+# ማንነትን የሚሰውሩ ግብይቶች {#anonymous-transactions}
 
-በ Iroha ውስጥ ማንነታቸው ያልታወቁ ግብይቶች የሚገነቡት ከሚስጥር የንብረት ስራዎች ነው። የኪስ ቦርሳ ከህዝብ ወደ መለያ የሚደረጉ ዝውውሮችን በህዝብ መጠን ከመመዝገብ ይልቅ ዋጋውን ወደ የተከለለ የብሎክቼይን መዝገብ ያስተላልፋል እና ከዚያም ዜሮ የእውቀት ማረጋገጫዎችን በመጠቀም ግልጽ ያልሆኑ ማስታወሻዎችን ያጠፋል።
+Iroha የግል ስብስቦችን በመጠቀም የክፍያ ዝርዝሮች በይፋዊው መዝገብ ላይ እንዳይሰፍሩ ማድረግ ይችላል። ስብስቡ በመለያዎች ቀሪ ሒሳብ ፋንታ የተመሰጠሩ ኖቶችን ይይዛል። እያንዳንዱ ዝውውር የተሰወሩት ኖቶች ገቢና ወጪ እኩል መሆኑን የሚያረጋግጥ የዜሮ ዕውቀት ማስረጃ ይይዛል። የትኞቹ ስብስቦች እንዳሉ፣ እያንዳንዳቸው ምን እንደሚደብቁና ምን ይፋ ሆኖ እንደሚቆይ ለማወቅ ይህን ገጽ ይጠቀሙ።
 
-የህዝብ blockchain መዝገብ አሁንም ሚስጥራዊ ክዋኔ መከናወኑን ይመዘግባል። የክሪፕቶግራፊያዊ ኮሚትመንቶችን፣ ናሊፋየሮችን፣ የማረጋገጫ ምስጠራ ሃሽዎችን እና ክስተቶችን ይመዘግባል፣ ነገር ግን የማስታወሻ ባለቤቱን፣ ተቀባዩን ወይም ከተከለለ-ወደ-መከላከያ ግብይቶች መጠን አይመዘግብም። የተለመደው የግብይት ዳታ ኮንቴይነር አሁንም የሚያስገባውን መለያ ሊያሳይ ይችላል፣ ስለዚህ እዚህ 'ስም-አልባ' ማለት ማንነቱ ያልታወቀ የንብረት እንቅስቃሴ እንጂ አውቶማቲክ የአውታረ መረብ ደረጃ ወይም የመለያ ደረጃ ማንነትን መደበቅ አይደለም።
+::: warning ለተጨባጭ ሥራ ብቁ መሆኑ አልተረጋገጠም
+በአንድ አውታረ መረብ ላይ ስብስብ የሚኖረው አስተዳደሩ ከፈጠረው በኋላ ብቻ ነው። ከታች የተዘረዘሩት ፕሮቶኮሎች በኖዱ ውስጥ ተተግብረዋል። በአንድ ግንባታ ውስጥ መኖራቸው ግን የደህንነት ኦዲት እንደተደረገ ወይም የተሰማራው ሥርዓት ለሥራ ዝግጁ መሆኑ እንደተገለጸ አያመለክትም። በዚህ ብቻ ተመሥርተው ለእውነተኛ ገንዘብ አይጠቀሙባቸው።
+:::
 
-## የግንባታ ብሎኮች {#building-blocks}
+## የግል ስብስቦች {#private-pools}
 
-|ጽንሰ-ሐሳብ|የብሎክቼይን መዝገብ ውክልና|
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-|የተከለለ ማስታወሻ|ንብረት፣ መጠን፣ የባለቤት ውሂብ እና የዘፈቀደ የያዘ የግል የኪስ ቦርሳ መዝገብ።|
-|ክሪፕቶግራፊያዊ ኮሚትመንት|መስኮቹን ሳይገልጥ በምስጠራ ከማስታወሻ ጋር የሚገናኝ ባለ 32 ባይት የህዝብ እሴት።|
-|መሻር|ማስታወሻ ሲወጣ የሚገኝ ባለ 32-ባይት የህዝብ እሴት። Iroha ድርብ ወጪን ለመከላከል ተደጋጋሚ ናሊፋየሮችን ውድቅ ያደርጋል።|
-|የመርክል ሥር|የንብረቱ ክሪፕቶግራፊያዊ ኮሚትመንት ዛፍ የቅርብ ጊዜ ስር። የወጡ ማስታወሻዎች መኖራቸውን ለማሳየት ማስረጃዎች ይጠቀሙበታል።|
-|የማረጋገጫ አባሪ|የማረጋገጫ ባይት እና የማረጋገጫ-ቁልፍ ማመሳከሪያ ወይም የመስመር ውስጥ ማረጋገጫ ቁልፍ የያዘ `ProofAttachment`|
-|ሚስጥራዊ ክስተት|እንደ `ConfidentialEvent::Shielded`፣ `Transferred` ወይም `Unshielded` ያሉ የብሎክቼይን መዝገብ ክስተት።|
+የኪስ ቦርሳው የዝውውሩን ማስረጃ በአካባቢው ያዘጋጃል፣ በ`SubmitPrivacyProofV1` ደግሞ ያስገባዋል። ኖዱ ለተጠቀሰው ፕሮቶኮል ኮምፓይል የተደረገውን ማረጋገጫ ይመርጣል፣ አስተዳደሩ ያጸደቃቸውን ገደቦች ሁሉ ይተገብራል፣ ማስረጃውን ይፈትሻል፣ ከዚያም ስብስቡን ያዘምናል። ወጪ የተደረጉትን ኖቶች ዳግም ከመጠቀም የሚያግዱትን እሴቶች ይመዘግባል፣ የአዲሶቹን ኖቶች የምስጠራ ማሰሪያ እሴቶችም ይጨምራል። ዳግም አጠቃቀምን የሚያግድ እሴት የአንድ ጊዜ መለያ ምልክት ነው። ከኖቶቹ የትኛው ወጪ እንደተደረገ ሳይገልጥ ያው ገንዘብ ለሁለተኛ ጊዜ ወጪ እንዳይደረግ ይከላከላል።
 
-ዋናዎቹ መመሪያዎች የሚከተሉት ናቸው
+| የፕሮቶኮል መታወቂያ | ገንዘብ የሚገባበትና የሚወጣበት መንገድ | እንዲሰወር የታሰበው መረጃ |
+| ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
+| `orchard-halo2-actions-v1` | በስብስቡ መጠባበቂያ በኩል በይፋ ገንዘብ ማስገባትና ማውጣት | በስብስቡ ውስጥ ያሉት መጠን፣ ላኪና ተቀባይ |
+| `iroha-ivm-private-note-stark-v1` | በስብስቡ መጠባበቂያ በኩል በይፋ ገንዘብ ማስገባትና ማውጣት | በስብስቡ ውስጥ ያሉት መጠን፣ ላኪና ተቀባይ |
+| `monero-fcmp-plus-plus-v1` | የለም። ስብስቡ ሲፈጠር አስተዳደሩ ኖቶቹን ይወስናል | ላኪ |
+| `pq-masp-stark-v1` | የለም። ስብስቡ ሲፈጠር አስተዳደሩ ኖቶቹን ይወስናል | መጠን፣ ላኪና ተቀባይ |
+| `anonymous-pgc-k-out-of-n-v1` | የለም። ስብስቡ ሲፈጠር አስተዳደሩ የተመሰጠሩ መለያዎችን ይወስናል | ይፋ ከሆነው የመለያዎች ስብስብ ውስጥ ላኪና ተቀባይ የትኞቹ እንደሆኑ |
 
-- `RegisterZkAsset` ንብረቱን እንደ ZK አቅም ይመዘግባል እና ማስተላለፍን፣ ጋሻን እና የማረጋገጫ ቁልፎችን ያስራል።
-- `Shield` የህዝብ ቀሪ ሂሳብን ያስከፍላል እና የተከለለ ማስታወሻ ክሪፕቶግራፊያዊ ኮሚትመንትን ይጨምራል።
-- `ZkTransfer` የተከለሉ ማስታወሻዎችን ወደ አዲስ የተከለለ ማስታወሻ ክሪፕቶግራፊያዊ ኮሚትመንቶች ያጠፋል።
-- `Unshield` የተከለሉ ማስታወሻዎችን ያወጣል እና የህዝብ መለያ ቀሪ ሂሳብን ያሰድራል።
-- `ScheduleConfidentialPolicyTransition` እና `CancelConfidentialPolicyTransition` የንብረቱን ሚስጥራዊ ፖሊሲ በአስተዳደር ይለውጡ።
+`ironwood-halo2-actions-v1` ሌላ የOrchard ዓይነት ስብስብ ነው። `SubmitPrivacyIronwoodProofV1` የተባለ የራሱን ትእዛዝ ይጠቀማል። ሁሉም አረጋጋጮች የሚደግፉትና አስተዳደሩ ያጸደቀው የራንታይም ማሻሻያ እስኪያነቃው ድረስ አይሠራም።
 
-የንብረት ፍቺም ይይዛል [`AssetConfidentialPolicy`](/am/reference/data-model-schema.md). የፖሊሲው ሁነታ የትኞቹ ፍሰቶች ትክክለኛ እንደሆኑ ይቆጣጠራል -
+መጠባበቂያ ያለው ስብስብ ገንዘብን በሦስት መንገዶች ያዘዋውራል፦
 
-|ሞድ|ትርጉም|
-| ----------------- | ---------------------------------------------------------------- |
-|`TransparentOnly`|የተለመዱ የህዝብ ቀሪ ሒሳቦች እና ዝውውሮች ብቻ ይቀበላሉ።|
-|`Convertible`|ተጠቃሚዎች በሕዝብ ቀሪ ሒሳቦች እና በተከለሉ ማስታወሻዎች መካከል እሴትን ሊያንቀሳቅሱ ይችላሉ።|
-|`ShieldedOnly`|የንብረት አሰጣጥ እና ማስተላለፎች በተከለለው የብሎክቼይን መዝገብ ውስጥ መቆየት አለባቸው።|
+1. **ገንዘብ ማስገባት**። ጥያቄውን ያስገባው መለያ ከመደበኛ ንብረት የተወሰነ መጠን ወደ መጠባበቂያው አስገብቶ የግል ኖቶችን ይቀበላል። መጠኑ ይፋዊ ነው።
+2. **የግል ዝውውር**። በስብስቡ ውስጥ ኖቶች ወጪ ይደረጋሉ፣ አዳዲስ ኖቶችም ይፈጠራሉ። ምንም መጠን ይፋ አይደረግም።
+3. **ገንዘብ ማውጣት**። ኖቶች ወጪ ይደረጋሉ፣ ከመጠባበቂያውም ጥያቄውን ላስገባው መለያ ገንዘብ ይከፈላል። መጠኑ ይፋዊ ነው።
 
-## እነሱን እንዴት መጠቀም እንደሚቻል {#how-to-use-them}
+መጠባበቂያው ሲጀመር ባዶ ስለሆነ ስብስቡ ከገባለት ገንዘብ በላይ ፈጽሞ ሊከፍል አይችልም።
 
-1. በአረጋጋጭ አንጓዎች ላይ ሚስጥራዊ ድጋፍን አንቃ። አረጋጋጮች በአረጋጋጩ ጀርባ፣ በንቁ የማረጋገጫ ቁልፎች፣ በPoseidon/Pedersen መለኪያ መታወቂያዎች እና በሚስጥር ህጎች ስሪት ላይ መስማማት አለባቸው። አንጓዎች የአውታረ መረብ እኩዮችን ወይም የማይዛመድ ሚስጥራዊ ባህሪ ምስጠራ ዳይፈስት ያላቸውን ብሎኮች ውድቅ ያደርጋሉ።
-2. በወረዳዎቹ የሚጠቀሙባቸውን የማረጋገጫ ቁልፎችን እና የመለኪያ ስብስቦችን ያትሙ ወይም ይመዝገቡ። የኪስ ቦርሳዎች እና ኦፕሬተሮች ቁልፎችን በ `VerifyingKeyId` ማመልከት አለባቸው፣ ለምሳሌ `halo2/ipa:vk_transfer`።
-3. ንብረቱን እንደ ZK አቅም በ`RegisterZkAsset` ያስመዝግቡ ወይም ከ`TransparentOnly` ወደ `Convertible` ወይም `ShieldedOnly` የፖሊሲ ሽግግር ያድርጉ።
-4. የህዝብ ገንዘቦችን በ`Shield` ይከላከሉ። የኪስ ቦርሳው ግብይቱን ከማቅረቡ በፊት ለተቀባዩ ማስታወሻ ክሪፕቶግራፊያዊ ኮሚትመንት ዋጋ እና የተመሰጠረ ጭነት ይፈጥራል።
-5. በ`ZkTransfer` በግል ያስተላልፉ። የኪስ ቦርሳው የግቤት ማስታወሻዎች ባለቤት መሆኑን፣ የግብአት እና የውጤት እሴቶቹ የቀሪ ሒሳብ መሆናቸውን እና እያንዳንዱ የወጪ ማስታወሻ በቅርብ ጊዜ ክሪፕቶግራፊያዊ ኮሚትመንት ዛፍ ላይ እንደተጣበቀ ማረጋገጫ ይፈጥራል።
-6. የንብረት ፖሊሲው ሲፈቅድ ብቻ መከላከያን ያንቀሳቅሱ። `Unshield` የህዝብ መጠን እና የተቀባዩ ሂሳብን ያሳያል፣ የግል ማስታወሻውን ያጠፋል እና የግል ለውጥ ውጤቶችን መፍጠር ይችላል።.
-7. ሚስጥራዊ ክስተቶችን፣ የማረጋገጫ መዝገቦችን፣ የዋጋ ሁኔታን እና ማንነታቸው ያልታወቁ የዋስትና መዝገቦችን በተተየቡ መጠይቆች እና Torii API የመጨረሻ ነጥቦችን በማንበብ ኦዲት ያድርጉ።
+ስብስብ ለመፍጠር የ`CanEnactGovernance` ፈቃድ ያስፈልጋል። ትእዛዞቹ `BootstrapPrivacyOrchardPoolV1`፣ `BootstrapPrivacyIronwoodPoolV1`፣ `BootstrapPrivacyPgcAccountsV1` እና ለቀሪዎቹ ሦስት ፕሮቶኮሎች `BootstrapPrivacyProofManagedPoolV1` ናቸው።
 
-## CLI ምሳሌዎች {#cli-examples}
+`SubmitPrivacyProofV1` በማንኛውም ቀሪ ሒሳብ ላይ ለውጥ የማያመጡ ማስረጃዎችንም ይይዛል። እነዚህም የእሴት ክልል ማስረጃዎች፣ የፖሊኖሚያል የምስጠራ ማሰሪያ እሴቶችና ስም ሳይገለጽ የሚቀርቡ የማንነት ማረጋገጫዎች ናቸው።
 
-የ ZK CLI ትዕዛዞች ለኦፕሬተር እና ለሙከራ ፍሰቶች የታሰቡ ናቸው። የማምረቻ ቦርሳዎች የተገኙትን መመሪያዎች ከማስገባትዎ በፊት ክሪፕቶግራፊያዊ ኮሚትመንቶችን፣ የተመሰጠሩ ጭነቶችን እና ማረጋገጫዎችን ከኪስ ቦርሳ/ፕሮቨር ቤተ-መጽሐፍት ጋር ማመንጨት አለባቸው።
+### ይፋ ሆኖ የሚቆየው መረጃ {#what-stays-public}
 
-ድብልቅ ZK አቅም ያለው ንብረት ይመዝገቡ -
+በግል ስብስብ ውስጥ ለሚካሄድ እያንዳንዱ ግብይት የሚከተሉት መረጃዎች በመዝገቡ ላይ ይሰፍራሉ፦
+
+- ግብይቱን ፈርሞ የሚያስገባው መለያና የግብይቱ የአውታረ መረብ አገልግሎት ክፍያ
+- ፕሮቶኮሉ፣ ስብስቡና የንብረት ዓይነት መግለጫው
+- ግብይቱ የተካሄደበት ጊዜና ማስረጃው የተመሠረተበት የስብስቡ ሥር
+- የግብዓቶችና የውጤቶች ብዛት፣ ፕሮቶኮሉ የሚጠቀምባቸው ከሆነም ዳግም አጠቃቀምን የሚያግዱ እሴቶች፣ የአዲሶቹ ኖቶች የምስጠራ ማሰሪያ እሴቶችና የተመሰጠሩ ኖቶች
+- የገንዘብ ዝውውሩ መጠንና አቅጣጫ (ወደ ውስጥ ወይም ወደ ውጭ) እንዲሁም የመጠባበቂያው ቀሪ ሒሳብ
+
+አንዳንድ ፕሮቶኮሎች ተጨማሪ መረጃ ይፋ ያደርጋሉ፦
+
+- የግል ኖት፣ የFCMP++ እና የPQ-MASP ስብስቦች ከእያንዳንዱ የተመሰጠረ ኖት ጋር የተቀባዩን ቁልፍ ይፋ ያደርጋሉ። ተቀባዩ አንድን ቁልፍ ደጋግሞ ከተጠቀመ እነዚያን ክፍያዎች እርስ በርስ ማያያዝ ይቻላል።
+- PQ-MASP የፈቃድ መስጫ ቁልፉን የሃሽ ውጤት ይፋ ያደርጋል። ያንን ቁልፍ ደጋግሞ መጠቀም በእሱ የተፈጸሙ ወጪዎችን እርስ በርስ ያገናኛል።
+- PGC እጩ መለያዎችን በሙሉና የተቀባዮችን ብዛት ይፋ ያደርጋል። ላኪውና ተቀባዮቹ የሚሰወሩት በእነዚያ መለያዎች መካከል ብቻ ነው።
+
+አረጋጋጮችንና ኦዲተሮችን ጨምሮ መዝገቡን ማንበብ የሚችል ሁሉ እነዚህን መረጃዎች ያያል። ከአንድ መለያ ብዙ ግብይቶችን ማስገባት ግብይቶቹን እርስ በርስ ያገናኛል። የገባውና የወጣው ገንዘብ መጠን መዛመዱም እንዲሁ ያገናኛቸዋል። ፕሮቶኮሎቹ በአውታረ መረቡ ላይ ያለውን የውሂብ ፍሰት አይደብቁም። ጥያቄን የሚቀበል ኖድ አሁንም ጥያቄው ከየት እንደመጣ ማየት ይችላል።
+
+### ኖዱ ምን እንደሚደግፍ መፈተሽ {#check-what-a-node-supports}
+
+`GET /v1/privacy/capabilities` በሥራ ላይ ባለው ግንባታ ውስጥ ያሉትን ፕሮቶኮሎች በትክክል ለይቶ ይመልሳል። እያንዳንዳቸው ለአገልግሎት መገኘታቸውን ወይም አለመገኘታቸውን ከምክንያቱ ጋር ያሳያል። ጥያቄውን አንድ መለያ መፈረም አለበት። `Available` የሚገልጸው ኮምፓይል የተደረገውን ማረጋገጫ ነው። ስብስብ መኖሩን ወይም በፕሮቶኮሉ ላይ ኦዲት መደረጉን አያሳይም።
+
+የSDK ዘዴዎች፦
+
+| SDK | ዘዴ |
+| ---------- | ----------------------------------------- |
+| Rust | `get_privacy_capabilities` |
+| Python | `ToriiClient.privacy_capabilities_v1` |
+| JavaScript | `getPrivacyExact12CapabilityManifestV1` |
+| Swift | `getPrivacyExact12CapabilityManifestV1` |
+| Kotlin | `HttpClientTransport.getPrivacyCapabilities` |
+
+በውሂብ ቦታዎች መካከል በግል ሒሳብ ለማወራረድ [የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ](/am/get-started/atomic-private-settlement) የሚለውን ይመልከቱ።
+
+## የኪስ ቦርሳ ማስረጃዎች {#wallet-proofs}
+
+SDK ለሚስጥራዊ ኖቶች የተለየ የአካባቢ ማስረጃ ማመንጫም ይይዛሉ። የውሂብ ሞዴሉ `Shield`፣ `ZkTransfer` ወይም `Unshield` የሚባል ትእዛዝ ስለሌለው እነዚህ ማስረጃዎች መዝገቡን ለመቀየር ፈቃድ አይሰጡም። የንብረት ዓይነት መግለጫዎች የሚስጥራዊነት ፖሊሲ ሁነታ (`TransparentOnly`፣ `Convertible` ወይም `ShieldedOnly`) ሊይዙ ይችላሉ። በዚህ ፖሊሲ ሥር ኖቶችን የሚፈጥር ወይም ወጪ የሚያደርግ ትእዛዝ ግን የለም።
+
+ዓይነቱ የተወሰነ `NetworkId`፣ `AssetDefinitionId` እና ባለቤትነቱ የሚተላለፍ `Zeroizing<[u8; 32]>` የወጪ ቁልፍ ተጠቅመው `iroha_core_zk::confidential::ConfidentialProver` ይፍጠሩ። የአንድ ወይም የሁለት እውነተኛ ኖቶችን እሴት የሚገልጠውን ውሂብ ከነባለቤትነቱ ወደ `prove_transfer` ወይም `prove_unshield` ያስተላልፉ።
+
+`ConfidentialTree::Paths`ን ትክክለኛነቱ ከተረጋገጠ ሥርና ለእያንዳንዱ እውነተኛ ግብዓት ከአንድ ብቻ የአባልነት ዱካ ጋር ይጠቀሙ። ቦታ ለመሙላት የሚያገለግል ኖት ወይም ዱካ አያስፈልግም። የዱካው አቅጣጫዎች ከግብዓቱ ቅጠል ተራ ቁጥር ጋር መዛመድ አለባቸው።
+
+በ`prove_unshield` ውስጥ `None` ሙሉውን መጠን ወደ ይፋዊው ቀሪ ሒሳብ መመለስን ይመርጣል፣ `Some(change)` ደግሞ በግል የሚቀረውን ትክክለኛ መጠን ይሰጣል። ማስረጃ አመንጪው መደበኛ የስሌት ወረዳዎችንና ቁልፎችን መርጦ ማስረጃውን በራሱ መሣሪያ ላይ ያረጋግጣል። ከማህደረ ትውስታ ሲወገድ የወጪ ቁልፉና በባለቤትነት የያዘው እሴቶችን የሚገልጥ ውሂብ ይጠፋሉ። ብልሽቶችን በ`ConfidentialProverError` ያስተናግዱ።
+
+ለJavaScript በራስዎ መሣሪያ ላይ ማስረጃዎችን ለመፍጠር `ConfidentialProver`፣ `proveTransfer()` እና `proveRedemption()` የሚጠቀመውን [የSDK የኪስ ቦርሳ ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/README.md#native-privacy-bridge) ይመልከቱ።
+
+ለPython [የኪስ ቦርሳ ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/examples/confidential_redemption.py) ይመልከቱ። `ConfidentialProver` ግብይት ሳያስገቡ በራስዎ መሣሪያ ላይ ማስረጃ እንዲያመነጩ `prove_transfer` እና `prove_unshield` ያቀርባል።
+
+ማስረጃውን ከማመንጨትዎ በፊት የግል ተመላሽ ኖቱን እሴት የሚገልጠውን ውሂብ በደህና ያስቀምጡ። የአዲሱን ቅጠል ተራ ቁጥር ትክክለኛነት ካረጋገጡ በኋላ ያስቀመጡትን እሴት መግለጫ ውሂብ መልሰው ይገንቡና ከእነዚህ አጋዥ ተግባራት አንዱን ይጠቀሙ፦ `ConfidentialUnshieldOutputV3::into_input` (Rust)፣ `ConfidentialChange.to_input` (Python)፣ `ConfidentialChange.asInput` (Swift)፣ `ConfidentialChangeNote.toInput` (Kotlin)፣ `ConfidentialChangeNote.ToInput` ([C#](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/csharp/README.md#local-confidential-wallet-proofs))፣ `confidentialChangeToInput` (JavaScript)። እነዚህ ተግባራት የኪስ ቦርሳውን ነባሪ መለያያ እሴት ይጠቀማሉ። ይህ እሴት ወጪ ከተደረገው ግብዓት መለያያ እሴት ሊለይ ይችላል።
+
+## በአካባቢዎ የሚሠራ ምሳሌ {#local-example}
+
+ምሳሌውን ከትግበራው የምንጭ ኮድ ማከማቻ ያስኪዱ። ሥርዓተ ክወናው የሚያመነጫቸውን የዘፈቀደ እሴቶች ተጠቅሞ ግብይት ሳያስገባ በኮምፒውተርዎ ላይ ማስረጃ ይፈጥራል፦
 
 ```bash
-iroha app zk register-asset \
-  --asset <asset-definition-id> \
-  --allow-shield true \
-  --allow-unshield true \
-  --vk-transfer halo2/ipa:vk_transfer \
-  --vk-unshield halo2/ipa:vk_unshield \
-  --vk-shield halo2/ipa:vk_shield
+cargo run -p iroha_core_zk --example confidential_redemption
 ```
 
-ለተከለለው ማስታወሻ የተመሰጠረ የተመሰጠረ ጭነት ውሂብ መያዣ ይገንቡ -
+## የግላዊነት ገደቦች {#privacy-limits}
 
-```bash
-iroha app zk envelope \
-  --ephemeral-pubkey 0101010101010101010101010101010101010101010101010101010101010101 \
-  --nonce-hex 020202020202020202020202020202020202020202020202 \
-  --ciphertext-b64 AQIDBA== \
-  --print-json \
-  --output note-envelope.bin
-```
+ይህ ክፍል በኪስ ቦርሳው ውስጥ በአካባቢው የሚዘጋጁ ማስረጃዎችን ይመለከታል። የግብዓት የምስጠራ ማሰሪያ እሴቶች ይፋዊ ናቸው፣ ወጪውንም ጥቅም ላይ ከዋሉት ኖቶች ጋር ያገናኛሉ። ማስረጃዎቹ የኖቶችን መጠን፣ ለአንድ ጊዜ ብቻ የሚያገለግሉ እሴቶችን፣ የወጪ ቁልፎችንና የMerkle ዱካዎችን ይደብቃሉ። በይፋ ወደ መደበኛ ንብረት የሚቀየሩ መጠኖች ግን መታየታቸውን ይቀጥላሉ። ማስረጃዎቹ ግብይቶችን እርስ በርስ ማያያዝ እንዳይቻል አያደርጉም፣ የመለያውን ማንነትም ሆነ በአውታረ መረብ ደረጃ የሚታየውን ማንነት አይሰውሩም።
 
-CLI የንብረት ፖሊሲውን፣ የማረጋገጫ-ቁልፍ ማጣቀሻዎችን እና የተመሰጠረ የማስታወሻ ውሂብ መያዣን ያዘጋጃል። `shield` ወይም `unshield` የግብይት ንዑስ ትዕዛዞችን አያጋልጥም። እነዚያን መመሪያዎች በ SDK ይገንቡ እና እንደ ተራ የተፈረመ ግብይት ከክፍያ ዋጋ ግምት ጋር ያቅርቡ።
-
-ያልተሸፈነ የማረጋገጫ አባሪ ይህ ቅርጽ አለው -
-
-```bash
-cat > unshield-proof.json <<'JSON'
-{
-  "backend": "halo2/ipa",
-  "proof_b64": "BASE64_PROOF_BYTES",
-  "vk_ref": {
-    "backend": "halo2/ipa",
-    "name": "vk_unshield"
-  }
-}
-JSON
-```
-
-## SDK ምሳሌ {#sdk-example}
-
-ትክክለኛው የማረጋገጫ ባይት የሚመጣው ከተዋቀረው የማረጋገጫ ጀርባ ነው። የግብይቱ ጭነት የህዝብ ግብዓቶችን እና የማረጋገጫ አባሪውን ብቻ ይፈልጋል -
-
-```rust
-use iroha_data_model::{
-    isi::zk::{Unshield, ZkTransfer},
-    prelude::{AccountId, AssetDefinitionId, InstructionBox},
-    proof::{ProofAttachment, ProofBox, VerifyingKeyId},
-};
-
-fn transfer_instruction(
-    asset: AssetDefinitionId,
-    input_nullifier: [u8; 32],
-    output_commitment: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_transfer");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    ZkTransfer::new(
-        asset,
-        vec![input_nullifier],
-        vec![output_commitment],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-
-fn unshield_instruction(
-    asset: AssetDefinitionId,
-    recipient: AccountId,
-    amount: u128,
-    input_nullifier: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_unshield");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    Unshield::new(
-        asset,
-        recipient,
-        amount,
-        vec![input_nullifier],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-```
-
-## ስም-አልባ የንብረት Escrow {#anonymous-asset-escrow}
-
-ስም-አልባ የንብረት escrow ተመሳሳይ የተከለለ የማስተላለፊያ ማሽነሪዎችን ለተቀመጠ እሴት ይጠቀማል። ተዋዋይ ወገኖች እና የ escrow ሁኔታ አሁንም በ escrow መዝገብ ውስጥ ተመዝግበዋል, ነገር ግን የገንዘብ ድጋፍ, መለቀቅ, መሰረዝ, እና የመፍትሄ የፋይናንሺያል ማስተላለፊያ ክፍሎች የተከለሉ ኑሊፋየሮችን እና የውጤት ክሪፕቶግራፊያዊ ኮሚትመንቶችን ይጠቀማሉ።
-
-ለዝርዝር escrow ISI ባህሪ እና ምሳሌዎች፣ [ቤተኛ ንብረት Escrow](/am/blockchain/escrow.md#anonymous-escrow) ይመልከቱ።
-
-የሕይወት ዑደቱ የሚከተለው ነው-
-
-1. `OpenAnonymousAssetEscrow` የተከለሉ የገንዘብ ማስታወሻዎችን ያጠፋል እና አንድ የማስያዣ ክሪፕቶግራፊያዊ ኮሚትመንት ይፈጥራል።
-2. `AcceptAnonymousAssetEscrow` ገዢውን ይመዘግባል።
-3. `MarkAnonymousEscrowPaymentSent` ገዢው ክፍያ ከሰንሰለት ውጪ እንደላከ ይመዘግባል።
-4. `ReleaseAnonymousAssetEscrow` የ escrow ክሪፕቶግራፊያዊ ኮሚትመንት ዋጋን ለገዢ ውፅዓት ክሪፕቶግራፊያዊ ኮሚትመንቶችን ያጠፋል።
-5. `CancelAnonymousAssetEscrow` ክፍያው ምልክት በማይደረግበት ጊዜ የ escrow ክሪፕቶግራፊያዊ ኮሚትመንትን ወደ ሻጩ የውጤት ክሪፕቶግራፊያዊ ኮሚትመንቶች ይመልሳል።
-6. `OpenAnonymousEscrowDispute` እና `ResolveAnonymousEscrowDispute` አከራካሪ የሆኑ ማስያዣዎችን በማስረጃ ምስጠራ ሃሽ እና በመፍቺ ቁጥጥር ስር ያለ ክፍፍል ይያዛሉ።
-
-የ escrow መዝገቦችን እና ሁኔታዎችን ለመመርመር በ[መጠይቆች](/am/reference/queries.md#escrow-and-proof-records) ውስጥ የተዘረዘሩትን ማንነታቸው ያልታወቁ የዋስትና መጠይቆችን ይጠቀሙ።
-
-## ሒሳብ {#math}
-
-ከታች ያለው ማስታወሻ ሚስጥራዊ የንብረት ፍሰትን ይገልጻል። ትግበራዎች ከንብረቱ ፖሊሲ እና አረጋጋጭ መዝገብ ቤት የነቃ ወረዳ እና መለኪያ መታወቂያዎችን ይጠቀማሉ፣ ስለዚህ ደንበኞች የክሪፕቶግራፊያዊ ኮሚትመንቶችን፣ ናሊፋየሮችን እና የማረጋገጫ ባይቶችን እንደ የኪስ ቦርሳ/አረጋጋጭ ግልጽ ያልሆኑ ውጤቶች አድርገው መያዝ አለባቸው።
-
-የተከለለ ማስታወሻ እንደሚከተለው ሊገለጽ ይችላል-
-
-$$
-n = (\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-`owner` ከተቀባዩ እይታ ወይም ወጪ ቁሳቁስ የተገኘ ሲሆን `rho` ማስታወሻ የዘፈቀደ ነው።
-
-የማስታወሻው ክሪፕቶግራፊያዊ ኮሚትመንት የተደበቀ ክሪፕቶግራፊያዊ ኮሚትመንት ነው -
-
-$$
-C = \mathsf{Commit}(\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-ለአሁኑ ሚስጥራዊ የዝውውር ወረዳዎች፣ የህዝብ ግብዓቶች የማስታወሻ ክሪፕቶግራፊያዊ ኮሚትመንቶች፣ ኑሊፋየሮች፣ የመርክል ሥር፣ የንብረት መለያ እና የሰንሰለት መለያን ያካትታሉ። ወረዳው የዚህን ቅርጽ ክሪፕቶግራፊያዊ ኮሚትመንት ግንኙነት ያስፈጽማል -
-
-$$
-C = H_c(\mathsf{amount}, \rho, \mathsf{owner\_tag}, \mathsf{asset\_tag})
-$$
-
-ማስታወሻ ሲጠፋ የኪስ ቦርሳው ናሊፋየር ያገኛል -
-
-$$
-N = H_n(\mathsf{spend\_key}, \rho, \mathsf{asset\_tag}, \mathsf{chain\_tag})
-$$
-
-`N` ይፋዊ ነው።. ማስታወሻውን አይገልጽም, ነገር ግን ለዚያ ማስታወሻ እና ሰንሰለት የተረጋጋ ነው, ስለዚህ Iroha በተመሳሳዩ ናሊፋየር ጋር ሁለተኛ ወጪን ውድቅ ማድረግ ይችላል.
-
-የክሪፕቶግራፊያዊ ኮሚትመንት ዛፍ የማስታወሻ መኖሩን ያረጋግጣል። የኪስ ቦርሳ ክሪፕቶግራፊያዊ ኮሚትመንት `C_i` ካጠፋ፣ ማረጋገጫው ከ`C_i` ወደ የቅርብ ጊዜ የህዝብ ሥር የግል የሜርክል መንገድን ያካትታል።
-
-$$
-\mathsf{MerkleRoot}(C_i, \mathsf{path}) = R
-$$
-
-ከተከለለ ወደ ተከለለ ዝውውር፣ ማረጋገጫው የእሴት መጠን እንዲጠበቅም ያስገድዳል፦
-
-$$
-\sum \mathsf{inputs} = \sum \mathsf{outputs}
-$$
-
-ላልተከላከለ፣ የህዝብ መጠን የሚከተሉትን ያካትታል -
-
-$$
-\sum \mathsf{inputs} = \mathsf{public\_amount} + \sum \mathsf{private\_change}
-$$
-
-የቀረበው ማስረጃ እንደሚከተለው ሊጠቃለል ይችላል-
-
-$$
-\mathsf{Verify}(\mathsf{vk}, \mathsf{public\_inputs}, \pi) = \mathsf{true}
-$$
-
-`public_inputs` የክሪፕቶግራፊያዊ ኮሚትመንቶች፣ ናሊፋየሮች፣ ሥር፣ የንብረት መለያ፣ የሰንሰለት መለያ እና ማንኛውም የህዝብ መከላከያ መጠን ያሉበት። ምስክሩ የማስታወሻ መጠኖችን፣ የዘፈቀደነትን፣ የወጪ ቁሳቁስን እና የሜርክል መንገዶችን ይዟል። አረጋጋጮች ማረጋገጫውን ያረጋግጣሉ እና የውጤት ክሪፕቶግራፊያዊ ኮሚትመንቶችን በመጨመር እና የግቤት ናሊፋየሮችን እንደወጡ ምልክት በማድረግ የብሎክቼይን መዝገብ ሁኔታን ይለውጣሉ።
-
-## ይፋዊ ምንድን ነው {#what-is-public}
-
-ማንነታቸው ያልታወቁ ግብይቶች እያንዳንዱን የሚታይ እውነታ የግል አያደርጉም። የሚከተለው ውሂብ አሁንም ይፋዊ ሊሆን ይችላል።
-
-- የግብይቱ ምስጠራ ሃሽ፣ የብሎክ ቁመት እና ማዘዣ
-- አፕሊኬሽኑ የግል የመግቢያ ነጥብ ወይም የመልሶ ማቋቋም ስርዓተ-ጥለት ካልተጠቀመ በስተቀር የማስረከቢያ ግብይት ፈቃድ ባለቤት
-- ጥቅም ላይ የዋለው የንብረት ፍቺ
-- ቅጣቶች እና የውጤት ክሪፕቶግራፊያዊ ኮሚትመንቶች
-- የምስጠራ ማስታወሻዎች፣ የማረጋገጫ-ቁልፍ ማጣቀሻዎች እና አማራጭ የውሂብ መያዣ ምስጠራ ሃሽ
-- የህዝብ መጠን እና ተቀባይ መለያ ለ `Unshield`
-- ስም-አልባ የዋስትና ሻጭ፣ ገዢ፣ ሁኔታ፣ የጊዜ ማህተሞች እና ማስረጃ ምስጠራ ሃሽዎች
-
-ይህ ይፋዊ ሜታዳታ እርስዎ ለመጠበቅ እየሞከሩ ያለውን የንግድ ግንኙነት እንዳያሳይ አፕሊኬሽኖችን ይንደፉ።
-
-## ተዛማጅ ማጣቀሻ {#related-reference}
-
-- [`AssetConfidentialPolicy`](/am/reference/data-model-schema.md)
-- [`ConfidentialEvent`](/am/reference/data-model-schema.md)
-- [`ProofAttachment`](/am/reference/data-model-schema.md)
-- [`SignedTransaction.attachments`](/am/reference/data-model-schema.md)
-- [የማስረጃ እና የማረጋገጫ መጠይቆች](/am/reference/queries.md#escrow-and-proof-records)
+መተግበሪያው በፕሮቶኮሉ ቁጥጥር ሥር ያለ፣ አስቀድሞ የተተገበረና የራሱ የፈቃድና የሁኔታ ፍተሻዎች ያሉት የመዝገብ ክዋኔ መጠቀም አለበት። በራስዎ መሣሪያ ላይ የተረጋገጠ ማስረጃ ብቻውን ወጪን አያጸድቅም፣ በመዝገቡ ላይም ግቤት አይፈጥርም።

@@ -1,257 +1,327 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
-# Kaigi ҡушымтаһына JavaScript ҡушылған {#embed-kaigi-in-a-javascript-app}
 
-Kaigi осрашыуының ғүмере циклын Iroha шул уҡ ваҡытта браузер аудио һәм видео алып бара WebRTC. Букмекер шылтыратыуҙы, исемлек мутацияларын, шифрланған сигналдар метамәғлүмәттәрен һәм һуңғы статусты һаҡлай; ул медиа релейы түгел.
+# Ҡушымтаға Kaigi аша шылтыратыу мөмкинлеген өҫтәү {#add-kaigi-calls-to-an-application}
 
-Был дәреслек хәҙерге [Iroha JavaScript демо](https://github.com/soramitsu/iroha-demo-javascript) буйынса үткәрелә. Демонстрацияла беренсе тапҡыр сығарылған ҡушымта профиле тормошҡа ашырыла:
+Kaigi Iroha селтәрендә шылтыратыу тураһында мәғлүмәт теркәй. Унда шылтыратыуҙы кем ойошторғаны, кем ҡатнашҡаны, хеҙмәттең күпме ваҡыт күрһәтелгәне һәм шылтыратыуҙың ҡасан тамамланғаны яҙыла. Уны осрашыуға кем ҡушыла алыуын контролдә тотоу, ағзалыҡты иҫбатлау һәм хеҙмәттән файҙаланыу тураһында отчет биреү өсөн ҡулланығыҙ. Реестр аша бер ҡасан да аудио йәки видео тапшырылмай.
 
-- бер хужа һәм бер ҡунаҡ
-- `transparent` Kaigi хосусилыҡ режимы
-- `authenticated` бүлмә полисы
-- `RevealAfterJoin` Яҡындары менән танышыу тәртибе
-- саҡырыу метамәғлүмәттәрендә шифрланған тәҡдим һәм commit ителгән транзакция метамәғлилдәрендә шифрлы яуап.
+Шылтыратыу өсөн ике конфиденциаллек режимының береһе ҡулланыла. `Transparent` режимында шылтыратҡанда һәр ғәмәл өсөн ҡултамға етә. `ZkRosterV1` режимында шылтыратыуҙың йәшәү циклындағы һәр ғәмәл һәм хеҙмәттән файҙаланыу тураһындағы һәр яҙма өсөн өҫтәмә рәүештә иҫбатлау талап ителә. Янсыҡ ҡултамғаһы транзакцияның ысынлығын раҫлай, ә иҫбатлау ҡул ҡуйыусының ошо ағзаға һәм ошо шылтыратыуға ҡараған серҙе белеүен күрһәтә.
 
-Kaigi протоколы шулай уҡ `zk-roster-v1` билдәләй, әммә хәҙерге демо был иҫбатлау ағымды барлыҡҡа килтермәй йәки тапшырмай. Әгәр һеҙҙең күпер тулыһынса ғәмәлдәге иҫбатлау килешеүе үтәлмәй икән, шәхси режимда идара итеүҙе күрһәтмәгеҙ.
+Транзакцияларға ҡул ҡуйыусылар, ҡатнашыусыларҙың тәүге аккаунттары, ағзалар исемлегенең криптографик бәйләү ҡиммәттәре, ғәмәлдәрҙең башҡарылыу ваҡыты, шылтыратыу оҙайлығы һәм түләү иҫәпләнгән газ күләме реестрҙа күренеп ҡала. Был иҫбатлауҙар транзакция ебәреүҙе аноним итмәй, ағзалыҡ йәки түләү суммаларын йәшермәй һәм билдәле бер аудио йә видео ағымдың ысынлап та тапшырылыуын таныҡламай.
 
-## Шарттар {#prerequisites}
+## Шылтыратыу нисек үтә {#how-a-call-works}
 
-Һеҙгә кәрәк:
+<FlowScene name="kaigiCall">
 
-- Node.js 20 йәки яңы һәм Rust ҡорамалдар сылбырлы
-- Kaigi‐ҡа һәләтле Torii һуңғы пункт
-- айырым финансланған хужа һәм ҡунаҡ иҫәбе
-- привилегированный кошелек йәки ҡушымта күперендә һәр иҫәбенең ҡултамғалау асҡысы
-- камера һәм микрофон рөхсәттәре ике браузер контекста ла
+1. Ойоштороусы реестрҙа шылтыратыу булдыра.
+2. Ойоштороусы ҡатнашыусыны саҡыра.
+3. Ҡатнашыусы ҡушыла.
+4. Ойоштороусы шылтыратыуҙың күпме дауам итеүен хәбәр итә.
+5. Ҡатнашыусы сыға.
+6. Ойоштороусы шылтыратыуҙы тамамлай.
 
-Демонстрация `@iroha/iroha-js`-тың `file:../iroha/javascript/iroha_js` локаль бәйлелеген ҡуллана. Демонстрацияны ҡуйыр алдынан SDK-ны Iroha сығанағынан төҙөгөҙ:
+</FlowScene>
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+| Аҙым | Кем ҡул ҡуя | Инструкция | Һөҙөмтә |
+| --- | --- | --- | --- |
+| Булдырыу | Ойоштороусы | `CreateKaigi` | Шылтыратыу күп тигәндә 24 сәғәт ғәмәлдә була |
+| Саҡырыу | Ойоштороусы | Ҡатнашыусы күрһәтелгән `JoinKaigi` | Ҡушылыуға бер рөхсәт |
+| Ҡушылыу | Ҡатнашыусы | `JoinKaigi` | Ҡатнашыусы ағза була |
+| Файҙаланыу тураһында отчет биреү | Ойоштороусы | `RecordKaigiUsage` | Дөйөм күрһәткестәргә оҙайлыҡ һәм газ өҫтәлә |
+| Сығыу | Ҡатнашыусы | `LeaveKaigi` | Ҡатнашыусы ағзалыҡтан сыға |
+| Алып ташлау | Ойоштороусы | Ҡатнашыусы күрһәтелгән `LeaveKaigi` | Ағза йәки саҡырыу алып ташлана |
+| Тамамлау | Ойоштороусы | `EndKaigi` | Шылтыратыу ябыла |
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+Айырым күрһәтелмәһә, бүлмә `Authenticated` режимында эшләй һәм уға инеү өсөн саҡырыу кәрәк. `Public` бүлмәһенә теләһә кем ҡушыла ала, ә сығарылған аккаунтҡа ойоштороусы уны саҡырғанға тиклем инеү тыйыла. 24 сәғәт үткәс, теләһә ҡайһы теркәлгән аккаунт шылтыратыуҙы тамамлай ала.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+Ойоштороусы шылтыратыу доменының хужаһы булырға йәки шул домен өсөн `CanModifyDomainMetadata` рөхсәтенә эйә булырға тейеш.
 
-Таҙа SDK пакетта йөк өсөн кәрәкле эш урыны юҡ `npm run build:native`, Шулай итеп, уны яңынан Iroha сығанаҡ иҫәбен алыуҙан һуң SDK үҙгәрештәр. SDK сығанағы ҡуйылған [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+## CLI ярҙамында йәшерен шылтыратыуҙы һынау {#try-a-private-call-with-the-cli}
 
-## Ахыр сиккә иғтибар итегеҙ . {#check-the-endpoint}
-
-Йәмәғәт Taira тест селтәре өсөн, иң тәүҙә Torii ға барып етеүсәнлеген тикшерегеҙ:
+Булдырылған [локаль селтәрҙә](/ba/guide/tutorials/index.md#prepare-a-local-network) йәшерен шылтыратыуҙар өҫтәмә көйләүһеҙ эшләй, ә уның клиент аккаунты `universal.universal` доменында шылтыратыуҙар ойоштора ала. Тәүҙә ҡатнашыусының клиент конфигурацияһын булдырығыҙ һәм ҡатнашыусыға бер аҙ XOR ебәрегеҙ. Һәр йәшерен аҙымда мәғлүмәтте асмайынса иҫбатлау тапшырыла. Локаль селтәрҙә бер аҙым яҡынса 20 XOR тора, шуға күрә бер шылтыратыуға 100 XOR етә:
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Был һорауҙар Torii һәм уның реклама ителгән API документына барып етеү мөмкинлеген генә иҫбатлай. Улар Kaigi саҡырыуының булыуын йәки аҡса янсығығыҙ транзакциялар тапшыра ала икәнен иҫбат итмәй.
+Ойоштороусы шылтыратыу булдыра һәм ҡатнашыусыны саҡыра:
 
-Эҙләмәгеҙ `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}`, йәки `/v1/kaigi/relays/health` ҡултамғаланмаған `curl` Был өс маршрут өсөн рөхсәт ителгән операторҙың ҡултамғаһы кәрәк. Реле ваҡиғалар ағымы каноник теүәл селтәр иҫәбенә ҡултамғаһын талап итә.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-Демонстрацияла, Һайлауҙарҙы асығыҙ, Torii URL индерегеҙ һәм һуңғы нөктәләрҙе асыҡлау өсөн UUID сылбырҙы, аныҡ `NetworkId` һәм селтәр префиксын йөкмәтергә рөхсәт итегеҙ. Яҙа торған күпер һайланған һуңғы нөккәгә бөтә өс ҡиммәтте лә бәйләргә тейеш; бер ҡасан да `NetworkId` сылбырҙан йәки префикстан UUID төҙөлмәһен.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Юл һәм аутентификация моделе {#route-and-authentication-model}
+Ҡатнашыусы үҙенең клиент конфигурацияһын һәм сер файлын ҡулланып ҡушыла һәм сыға:
 
-Kaigi яҙмалары ябай комиссия иҫәбе һәм ҡул ҡуйылған транзакциялар эсендә күрһәтмәләр. уларҙы `POST /v1/pipeline/transactions` аша тапшырырға һәм һуңғы блок иҫбатлау көтә.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Ғаризала түбәндәгеләр яҙылған:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Маршрут |Ышандырыу |
-| ----------------------------------- | --------------------------------------- |
-|`/v1/kaigi/calls/{call_id}` |йәмәғәтселек |
-|`/v1/kaigi/calls/{call_id}/signals` |кананик теүәл селтәр иҫәбенә ғариза |
-|`/v1/kaigi/calls/{call_id}/events` |кананик теүәл селтәр иҫәбенә ғариза |
+Ойоштороусы хеҙмәттән файҙаланыу тураһында отчет бирә һәм шылтыратыуҙы тамамлай. Отчетта күрһәтелгән ваҡыт шылтыратыуҙың ғәмәлдәге оҙайлығынан арта алмай:
 
-JavaScript SDK уларҙы `getKaigiCall` һәм `listKaigiCallSignals` тип асыҡлай. Сигнал исемлеге курсорҙың теүәл битләүен ҡуллана. Ҡайтарылған курсорҙы үҙгәрешһеҙ ҡабаттан ҡулланығыҙ; уны оффсет йәки ваҡыт тамғаһы менән генә дауам итеү менән алмаштырмағыҙ.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Киреһенсә , ҡултамғалар ҡуйығыҙ {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-Интеграцияны өс сиккә бүлеү:
+CLI тәүге тапҡыр ҡулланғанда сер файлын булдыра. Уны һаҡлағыҙ, сөнки шылтыратыуҙан сығыу йәки уны тамамлау өсөн шул уҡ сер кәрәк. `app kaigi show` шылтыратыу тураһында мәғлүмәтте, ә `app kaigi standing` үҙегеҙҙең ағзалыҡ мәғлүмәттәрен сығара.
 
-|Сиктәре |Яуаплылыҡ |
-| ----------------- | -------------------------------------------------------------------- |
-|Рендерер |осрашыу формаһы, саҡырыу һылтанмаһы, киң мәғлүмәт саралары контроле, WebRTC тәҡдимдәр һәм яуаптар |
-|Сифатлы күпер |Ключлы инеү, түләү ставкаһы, инструкциялар төҙөү, ҡул ҡуйыу, тамамлау ваҡытын көтөп |
-|Torii |шылтыратыу рекорды, тапшырылған сигнал уҡый, транзакция тапшырыу |
+Iroha репозиторийындағы `scripts/kaigi_demo.sh` скрипты ваҡытлы селтәрҙә йәшерен шылтыратыуҙы башынан аҙағына тиклем үткәрә.
 
-Рендерлаусыға ҡараған күпер асыҡтан-асыҡ һуңғы пункттың идентификацияһын ҡабул итергә тейеш һәм шәхси асҡыс материалын сик артында һаҡларға тейеш.
+## Интеграцияны әҙерләү {#prepare-the-integration}
+
+Был биттең ҡалған өлөшөндә JavaScript SDK ҡулланыла. Python, Swift, Kotlin, Java, C# һәм Rust телдәрендә лә иҫбатлауҙар һәм инструкциялар менән эшләү өсөн шул уҡ функциялар бар. Rust өсөн `iroha::kaigi` модуленән башлағыҙ. Башҡа телдәр өсөн `KaigiPrivateCallsV1`, `KaigiBlindingV1` һәм `KaigiSessionCallsV1` менән башлағыҙ.
+
+Төйөн менән бер үк сығанаҡ код редакцияһынан йыйылған JavaScript SDK һәм платформаға хас өҫтәмәне ҡулланығыҙ. Тәүҙә [пакетты](/ba/guide/tutorials/javascript.md) платформаға хас өҫтәмәһе менән бергә йыйығыҙ.
+
+`buildKaigiAuthorizationProofV1` һәм `buildKaigiUsageProofV1` өсөн Node-тың платформаға хас бәйләү модуле кәрәк. Браузерҙағы код локаль ҡушымтаның иҫбатлауҙар булдырыу һәм ҡул ҡуйыу өсөн яуаплы ышаныслы компонентын саҡырырға тейеш. Браузер өсөн инеү нөктәһе был иҫбатлауҙарҙы булдырмай.
+
+Йәшерен шылтыратыуҙарҙы ҡабул иткән селтәрҙә ике тикшереү асҡысы бар. Береһе йәшәү циклы ғәмәлдәре, икенсеһе хеҙмәттән файҙаланыу өсөн тәғәйенләнгән. Блокчейнда һаҡланған `zk_validity_policy_v1` параметрының `proofs.kaigi_authorization_vk` һәм `proofs.kaigi_usage_vk` ҡырҙарында ошо асҡыстар күрһәтелә. Ике асҡысты ла генезис блогына урынлаштырығыҙ. Улар төйөн конфигурацияһына инмәй.
+
+## Төп сығанаҡтан контексты уҡыу {#read-the-authoritative-context}
+
+Иҫбатлау шылтыратыуҙың ул булдырылған мәлдәге теүәл торошо өсөн генә яраҡлы. Иҫбатлауҙы булдырыр алдынан ғына шул торошто Torii-ҙан уҡығыҙ:
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` текст рәүешендә `<domain>:<call-name>` тип яҙыла, мәҫәлән, `universal.universal:standup`. Һорауға ҡул ҡуйыла, ә яуап шул һорауға ҡул ҡуйған аккаунтҡа ғына ҡағыла. Билдәһеҙ шылтыратыу өсөн метод `null` ҡайтара.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Ҡыр | Ҡулланылышы |
+| --- | --- |
+| `admission_granted` | Был аккаунтҡа шылтыратыуға ҡушылырға рөхсәт ителгәнме |
+| `original_account_id` | Иҫбатлауҙың `subjectId` ҡиммәте |
+| `sequence` | Иҫбатлауҙың `participationSequence` ҡиммәте |
+| `active_commitment_hex` | Һеҙҙең һаҡланған криптографик бәйләү ҡиммәтегеҙ, шылтыратыуҙан сығыу йәки уны тамамлау өсөн кәрәк |
+| `roster_root_hex` | Ойоштороусының шылтыратыуҙы тамамлау һәм хеҙмәттән файҙаланыу иҫбатлауҙарындағы `preRosterRoot` ҡиммәте |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` ҡыры ойоштороусы һәм ағзалар өсөн генә бар. Тәүге тапҡыр ҡушылған кеше ойоштороусы аккаунтының ID-һын саҡырыуҙан ала.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Һәр ғәмәл тороштоң айырым бер өлөшөн бәйләй:
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Ғәмәл | Бәйләнгән торош | Иҫбатлау ҡасан иҫкерә |
+| --- | --- | --- |
+| `hostCreate` | Нулгә тиң тәртип номеры һәм буш ағзалар исемлегенең `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` тамыры | Исемде икенсе шылтыратыу алғанда |
+| `join` | Ҡатнашыусының тәртип номеры, һаҡланған криптографик бәйләү ҡиммәте юҡ | Үҙегеҙҙең ағзалыҡ торошоғоҙ үҙгәргәндә |
+| `leave` | Ҡатнашыусының тәртип номеры һәм һаҡланған криптографик бәйләү ҡиммәте | Үҙегеҙҙең ағзалыҡ торошоғоҙ үҙгәргәндә |
+| `hostEnd` | Нулгә тиң тәртип номеры, ойоштороусының һаҡланған криптографик бәйләү ҡиммәте һәм ағзалар исемлегенең тамыры | Ағзалар исемлегенең тамыры үҙгәргәндә |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+Ҡатнашыусының тәртип номеры берҙән башлана. Сыҡҡанда был номер ҡулланылып бөтә, ә яңынан ҡушылғанда киләһе номер ҡулланыла. Аккаунт асҡысын алмаштырғанда башланғыс субъект һәм тәртип номеры һаҡлана. Ғәмәлдәге вариҫ аккаунт транзакцияға ҡул ҡуя һәм тәүге аккаунттың ID-һын `originalAccountId` итеп тапшыра.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Ҡушылыу иҫбатлауын төҙөү һәм беркетеү {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+Түбәндәге функция ҡушылыу инструкцияһын төҙөй. Янсыҡ ҡатламы комиссия түләүе индерелгән транзакцияға ҡул ҡуя, уны ебәрә һәм тулыһынса раҫланыуын көтә.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Реаль demo һөҙөмтәһе шулай уҡ finalized block evidence һәм quote ителгән fee-ны үҙ эсенә ала. Transaction hash-ты ғына уңыш тип иҫәпләмәгеҙ.
+`blinding` — ағзаның сере. Уны `generateKaigiBlindingV1()` булдыра. Серҙе янсыҡтың яҡланған һаҡлағысына яҙығыҙ, сөнки шылтыратыуҙан сығыу өсөн шул уҡ сер кәрәк. Иҫбатлау функцияһы үҙенә тапшырылған массивты таҙарта, шуға күрә миҫалда уның күсермәһе тапшырыла.
 
-## Килешмәне саҡырыу {#invite-contract}
+Ҡайтарылған криптографик бәйләү ҡиммәте, нуллификатор һәм авторизация — Pasta скалярҙарының каноник байттары. Криптографик бәйләү ҡиммәтенең тышсаһында `commitment` ҡыры ғына, нуллификатор тышсаһында `digest` ҡыры ғына бар. JSON форматында һәр скаляр теүәл 32 байтлыҡ массив итеп күрһәтелә. Бөтә биттарҙы һаҡлағыҙ һәм каноник булмаған ҡиммәттәрҙе кире ҡағығыҙ. Һөҙөмтәләге скалярҙарҙы реестрҙың `Hash` тибы аша үҙгәртмәгеҙ, ирекле байттарҙы ялан модуле буйынса ҡалдыҡҡа килтермәгеҙ һәм был тышсаларға шәхесте асыҡларға ярҙам иткән билдәләр өҫтәмәгеҙ.
 
-Зинһар , шылтыратығыҙ . ID туранан-тура `domain.dataspace:meeting` формаһы. демо түбәндәге шылтыратыуҙар тыуҙыра `kaigi.universal` һәм криптографик рәүештә 24 байтлы осраҡлы саҡырыу серен ҡуллана, ул 32 төҫлө base64url хәрефтәре булып кодлана.
+## Йәшәү циклын тамамлау {#complete-the-lifecycle}
 
-Каноник саҡырыу бер `call` һәм бер `secret` параметрҙы үҙ эсенә ала:
+Йәшерен режимдағы `CreateKaigi`, `JoinKaigi`, `LeaveKaigi` һәм `EndKaigi` инструкцияларының һәр береһенә дүрт элемент та кәрәк. Улар — криптографик бәйләү ҡиммәте, нуллификатор, ағзалар исемлегенең тамыры һәм иҫбатлау. `buildKaigiAuthorizationProofV1` функцияһында ярашлы ғәмәлде ҡулланығыҙ һәм ҡайтарылған артефакттарҙы тейешле инструкцияны төҙөү сараһына ҡушығыҙ:
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- Булдырғанда `privacyMode: { mode: "ZkRosterV1" }` ҡулланыла.
+- Сығыу өсөн шулай уҡ `activeCommitment`, йәғни `active_commitment_hex` байттары кәрәк.
+- Ойоштороусы шылтыратыуҙы тамамлағанда шулай уҡ `hostCommitment`, йәғни ойоштороусының `active_commitment_hex` байттары, һәм `preRosterRoot` кәрәк. Иҫбатлауҙы ҡушмайынса тамамлау инструкцияһына ҡул ҡуйыу ғына етмәй.
+
+Ойоштороусы саҡырыу ебәргәндә йәки ҡатнашыусыны сығарғанда иҫбатлау тапшырылмай.
+
+Иҫбатлау булдырғандан һуң шылтыратыу үҙгәрһә, селтәр транзакцияны кире ҡаға, әммә комиссияны барыбер ала. Ойоштороусының иҫбатлауы иҫкерһә, `kaigiStaleStateV1(error)` ҡиммәт ҡайтара. Контексты яңынан уҡығыҙ һәм яңы иҫбатлау булдырығыҙ. Ебәреү һөҙөмтәһе билдәһеҙ булһа, тағы бер ғәмәл кәрәкме икәнен хәл итер алдынан тәүге транзакцияның тулыһынса раҫланыу-раҫланмауын һәм унан һуңғы торошто асыҡлағыҙ.
+
+`torii.streamKaigiCallEvents(callId)` түбәндәге ваҡиғалар тураһында хәбәр итә — `roster_updated`, `ended`, `relay_manifest_updated` һәм `usage_updated`. Шылтыратыу тураһындағы мәғлүмәтегеҙҙе яңыртыу өсөн уны ҡулланығыҙ.
+
+## Ойоштороусының асыу мәғлүмәттәре менән ҡулланыуҙы теркәү {#record-usage-with-the-host-opening}
+
+Хеҙмәттән йәшерен файҙаланыу өсөн файҙаланыу схемаһы ярҙамында айырым иҫбатлау төҙөргә кәрәк. Ул ойоштороусының криптографик бәйләү ҡиммәтен асыу өсөн һаҡланған шул уҡ мәғлүмәттәрҙе селтәргә, шылтыратыуға, тәүге ойоштороусыға, ағымдағы тамырға, реестр билдәләгән сегмент индексына, нулдән ҙур оҙайлыҡҡа, түләү иҫәпләнгән газ күләменә һәм хеҙмәттән файҙаланыуҙың криптографик бәйләү ҡиммәтенә бәйләй. Ойоштороусының һаҡланған криптографик бәйләү ҡиммәтен һәм киләһе сегмент индексын ысынлығы раҫланған тороштан уҡығыҙ. Асыҡтан күрһәтелгән оҙайлыҡты һәм газ өсөн түләүҙе теүәл `bigint` ҡиммәттәре менән бирегеҙ:
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Ҡулланма эсендә кире ҡайтыу `#/kaigi` буйынса тап шул уҡ һорау. Дупликат, билдәһеҙ, буш, ҡапланған йәки каноник булмаған параметрҙарҙы кире ҡағыу. Демо осрашыуҙың тамамланыуын `scheduledStartMs`ҙан һуң 24 сәғәткә ҡуя.
+Ойоштороусы криптографик бәйләү ҡиммәтен асыу өсөн баштағы яҡланған мәғлүмәттәрҙе `context.blinding` аша тапшыра. Функция һәр саҡырылғанда үҙгәртеп була торған ошо күренештәге мәғлүмәттәрҙе ҡуллана һәм таҙарта. Платформаға хас генератор `context.hostCommitment` ҡиммәтенә тап килмәгән асыу мәғлүмәттәрен кире ҡаға һәм иҫбатлауҙы ҡайтарыр алдынан тулыһынса тикшерә. Ебәргәндә ойоштороусының ғәмәлдәге ҡул ҡуйыу мәғлүмәттәрен һәм шул уҡ асыҡ метрикаларҙы ҡулланығыҙ. Реестрға ҡабул иткәндә ағымдағы тамыр, сегмент, тикшереүсе сәйәсәте һәм түләү иҫәпләү ҡағиҙәләре был яҙманы индерергә рөхсәт итәме икәнен билдәләйҙәр.
 
-Саҡырыу сере host offer metadata-һын шифрҙан аса. Ул bearer secret: уны log-ҡа яҙмағыҙ, analytics-ҡа индермәгеҙ һәм ledger metadata-һында һаҡламағыҙ. Host-тың айырым X25519 key pair-ы guest answer signal-дарын шифрҙан аса һәм host session эсендә генә локаль ҡалырға тейеш.
+Хеҙмәттән файҙаланыу тураһындағы отчет — ойоштороусының статистикаһы. Уның буйынса аҡса күсерелмәй.
 
-## Осрашыуҙың ғүмере {#meeting-lifecycle}
+## Тибы билдәләнгән шылтыратыуҙар өсөн медиа асҡыстары һәм түләү {#typed-calls-media-keys-and-payment}
 
-### Ҡунаҡсы {#host}
+Селтәр идара итеү ҡарарына ярашлы `iroha.kaigi.sessions.v1` өҫтәмәһен ҡабул итә ала. Айырым күрһәтелмәһә, ул әүҙем түгел. Өҫтәмә әүҙемләштерелгәндән һуң булдырылған шылтыратыуҙарҙың тибы билдәләнгән була. Тибы билдәләнгән шылтыратыу өсөн `getKaigiCall` функцияһы `instance_hex` ҡайтара. Бындай шылтыратыуҙа түбәндәге өҫтәмә мөмкинлектәр бар:
 
-1. Һайланған аҡса янсығы идентификацияһының UUID, `NetworkId` һәм префикс менән тура килеүен тикшер.
-2. Урындағы киң мәғлүмәт сараларын асығыҙ һәм `RTCPeerConnection` булдырығыҙ.
-3. SDP тәҡдимен төҙөгөҙ һәм ICE йыйылышын тамамлауҙы көтөгөҙ.
-4. саҡырыу серен һәм хост Kaigi сигнал асҡыс парын булдырыу.
-5. Саҡырыуҙың серен саҡырыу менән шифрлағыҙ.
-6. `CreateKaigi` йөкмәткеле транзакцияны асыҡ һәм раҫланған режимда иҫкә алыу һәм ҡул ҡуйыу.
-7. Шылтыратыуҙы туранан-тура күрһәтер алдынан, блок иҫбатлауын көтөгөҙ.
+| Мөмкинлек | Нимә эшләй |
+| --- | --- |
+| Медиа асҡысы | Һәр ағза шифрланған медиа өсөн айырым асҡыстың хешын теркәй |
+| Тариф | Ойоштороусы минутына бер хаҡ билдәләй, уны үҙгәртеп булмай |
+| Депозит | Ағза алдан түләй һәм күп тигәндә шул сумманы юғалта ала |
+| Ваучер | Ағза үҙенә нисә миллисекунд хеҙмәт күрһәтелгәнен ҡултамғаһы менән раҫлай |
+| Түләү талабы | Ойоштороусыға раҫланған ваҡыт өсөн түләнә, был ваҡыт шылтыратыу оҙайлығынан артмай |
+| Аҡсаны кире ҡайтарыу | Депозиттың ҡалған өлөшө ағзаға кире ҡайтарыла |
+| Алып ташлау | Ябылған шылтыратыуҙы ете көн буйы уҡып була, шунан уны теләһә кем алып ташлай ала |
 
-Хост сессияларын асыҡ тотоғоҙ. Хост аккаунтының каноник һорауға ҡултамғаһы менән сигнал маршрутын тикшерегеҙ, Ҡунаҡ сигналы асҡысы менән тәүге дөрөҫ яуапты шифрлау һәм уны ҡулланыу `setRemoteDescription`. Алып барыу `nextCursor` өҫтәмә биттәр бар саҡта уҡ алға.
+Ағза депозит асҡанда тап Torii күрһәткән тарифты һәм шылтыратыу экземплярын ҡуллана, шунан шул депозит өсөн ваучерҙарға ҡул ҡуя:
 
-### Ҡунаҡ {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Саҡырыуҙы тикшереп ҡарағыҙ һәм раҫлағыҙ.
-2. Халыҡ-ара шылтыратыуҙар яҙмаһын алып килеп, саҡырыу серҙәре менән уның тәҡдимдәрен шифрлағыҙ.
-3. Берәй осрашыуҙың тамамланыуын, ваҡыты бөткәнен, туранан-тура булмағанын йә үтә күренмәүен кире ҡаҡ.
-4. Урындағы киң мәғлүмәт сараларын асығыҙ, тәҡдимде ҡулланығыҙ, SDP яуапты булдырығыҙ һәм ICE йыйыуҙы тамамлағыҙ.
-5. Хосттың Kaigi асыҡ асҡысына яуапты шифрлау.
-6. `JoinKaigi` һәм каноник яуаптың метамәғлүмәттәре булған транзакцияны комиссия иҫәбе итеп ҡул ҡуйығыҙ.
-7. Guest-ты joined итеп күрһәтер алдынан finalized block evidence-ты көтөгөҙ.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Ахырҙа {#end}
-
-Ҡунаҡсы ғына `EndKaigi` тапшыра ала. Пир бәйләнешен һәм медиа-тректарҙы яба, ҡул ҡуйылған инструкцияны тапшыра һәм тамамланыуын көтә. Асыҡ ҡатнашыусы `LeaveKaigi` ҡуллана ала; `zk-roster-v1` сығанағы беренсе сығарыу протоколында сылбырҙан ситтә, һәм урындағы инструкция һаҡсыллыҡ ҡалдырып артефакттарҙы кире ҡаға.
-
-## ҡулланма WebRTC {#manual-webrtc-fallback}
-
-Демола урындағы үҫеш өсөн алдынғы сигнализация юлы һаҡлана. Ул хостҡа һәм ҡунаҡҡа сей WebRTC тәҡдимдәрен күсереп яҙырға һәм яуаптар бирергә мөмкинлек бирә, әгәр автоматик иҫәп яҙмаһы ярҙамында сигналдар булмай.
-
-Ул Kaigi яҙмаһын барлыҡҡа килтермәй, берләштермәй йәки тамамламай, транзакцияның йомғаҡлауын тәьмин итмәй һәм ул сылбырҙағы ағым менән тигеҙ тип күрһәтелмәҫ.
-
-## Интеграцияны һынағыҙ {#test-the-integration}
-
-Хәҙерге йүнәлешле демо-суиттарҙы үтәгеҙ:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Һынауҙар хәҙерге үтә күренмәле профилде, тығыҙ саҡырыу анализлауҙы, шифрланған сигнал биреүҙе, локаль сессияны дауам итеүҙе һәм ҡулдан күсереүҙе үҙ эсенә ала. Ысын медиа тесты өсөн ике аҡсалата кошелек һәм ике тәҙрә йәки ҡоролма талап ителә; WebRTC һәм рендерлаусы һынауҙар камераны, микрофонды, NAT аша сығыуҙы, каноник һорауға аутентификацияны йәки тере транзакцияның тамамланыуын иҫбат итмәй.
+Депозитты ебәрер алдынан кешегә тарифты күрһәтегеҙ. Ойоштороусы хаҡ билдәләгәнгә тиклем `call.tariff` ҡыры булмай. `cumulativeMs` — аҡса һалынғандан алып хеҙмәт күрһәтелгән дөйөм ваҡыт, шуға күрә һәр яңы ваучер алдағыһын алмаштыра. Ваучерҙы ойоштороусыға ебәрегеҙ. Ойоштороусы уны `buildClaimKaigiUsageInstruction` ярҙамында тапшыра.
 
-CLI матрицаһы һәм йәшәү циклы өсөн [Torii һуңғы пункттарын ҡарағыҙ: Kaigi сессиялары](/ba/reference/torii-endpoints.md#kaigi-sessions).
+## Аудио һәм видео тапшырыу {#carry-audio-and-video}
+
+Аудио һәм видео өсөн кодекты ҡушымтағыҙ тәьмин итә. Шифрланған медиа тапшырыу өсөн тоташыу SDK-ға бәйле:
+
+- Rust SDK бындай тоташыуҙы тәьмин итә. `iroha::kaigi::live::KaigiLive` тибы билдәләнгән шылтыратыуҙың ағзаларын күҙәтә, асҡыстар булдыра һәм алмаштыра, һәр кадрҙы шифрлай. `kaigi-soranet` мөмкинлеге ҡабыҙылһа, медиа SoraNet ретрансляторы аша `iroha_kaigi_route` крейтындағы үҙәккә тапшырыла. Үҙәктә бер ҡасан да медиа асҡысы булмай.
+- Башҡа SDK бындай тоташыуҙы тәьмин итмәй. Улар реестр инструкцияларын һәм иҫбатлауҙарҙы булдыра, ә медиа һәм сигналдар тапшырыу өсөн тоташыуҙы ҡушымтағыҙ тәьмин итә.
+
+Асҡыстар менән алмашыу өсөн X25519 ҡулланыла. Ул киләсәктәге квант компьютеры һөжүменән һаҡламай.
+
+Ретрансляторҙар реестры (`RegisterKaigiRelay`, `SetKaigiRelayManifest` һәм `ReportKaigiRelayHealth`) ретранслятор операторҙарын һәм өстән һигеҙгә тиклем ретранслятор аша үткән маршруттарҙы теркәй. SDK бындай маршрут аша медиа ебәрмәй.
+
+## Сикләүҙәр һәм йәйелдереүгә яраҡлылыҡ {#limits-and-deployment-qualification}
+
+Тибы билдәләнгән шылтыратыуҙар өсөн өҫтәмәһе булмаған селтәрҙә шылтыратыуға түбәндәге сикләүҙәр ҡуйыла:
+
+| Ресурс | Иң ҙур ҡиммәт |
+| --- | --- |
+| Бер үк ваҡытта ҡатнашыусылар | `4096` |
+| Мәғлүмәттәре һаҡланған йәшерен субъекттар | `4096` |
+| Ғәмәл нуллификаторҙары | `8194` |
+| Хеҙмәттән файҙаланыуҙың криптографик бәйләү ҡиммәттәре | `4096` |
+| Кодланған яҙма | `1 MiB` |
+| Ғәмәлдә булыу мөҙҙәте | 24 сәғәт |
+
+Кодланған яҙма шулай уҡ метамәғлүмәттәр өсөн көйләнгән лимитҡа һыйырға тейеш. Ҡабул иткәндә һәр әүҙем ағзаның сығыуы һәм ойоштороусының шылтыратыуҙы тамамлауы өсөн урын һәм нуллификаторҙар алдан бүленә. Өҫтәмә ғәмәлдәргә юл асыу өсөн һаҡланған тарих юйылмай. Бындай шылтыратыуҙың исемен бүтән бер ҡасан да ҡулланып булмай.
+
+Тибы билдәләнгән шылтыратыуҙа ла бер үк ваҡытта 4 096 ағза ҡатнаша ала, ул күп тигәндә 24 сәғәт дауам итә. Унда нуллификаторҙар исемлеге һаҡланмай, ә ағзалыҡ тураһында 65 536-ға тиклем яҙма һаҡлана.
+
+Һәр иҫәпләү схемаһында асыҡ инеү мәғлүмәттәре өсөн теүәл бер бағана бар:
+
+| Иҫәпләү схемаһы | Мәғлүмәттәр схемаһы | Домен күләме | Юлдар һаны |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Төйөндәр һәр асыҡ юлды ышаныслы контекст менән сағыштыра һәм идара итеү тәртибендә раҫланған тикшереүсе сәйәсәтенең үтәлешен тәьмин итә.
+
+Kaigi аша йәшерен шылтыратыуҙар эш мөхитендә ҡулланыу өсөн әлегә һынау үтмәгән. Иҫбатлауҙарға бойондороҡһоҙ криптографик аудит үткәрергә, ә тулы йәшәү циклын дүрт валидатор менән йәйелдереп һынарға кәрәк.

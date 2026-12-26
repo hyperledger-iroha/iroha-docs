@@ -1,26 +1,117 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: 621d1795fd1c3cc62462a9a91af68fe684c0ff5293f5e77801420dc8318bac38
+translation_source_hash: f707ebae6f79dcffd092d676f830ccd07cb4793a4ccfb2f2e2be2d923213f4f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Musubi Kotodama Paketlər {#musubi-kotodama-packages}
+# Musubi Kotodama paketləri {#musubi-kotodama-packages}
 
-Musubi Kotodama mənbə paketləri üçün ilk buraxılış paket meneceridir. O, dəqiq zəncirdəki asılılıq qrafını həll edir, SoraFS mənbəni autentifikasiya edir seçilmiş iş sahəsini arxivləşdirir, tərtib edir və sınaqdan keçirir, tək protokol-standart CAR arxivlərini qurur və dəyişməz versiyaları Iroha vasitəsilə yayımlayır.
+Musubi, Iroha-nın smart müqavilə dili olan Kotodama üçün paket meneceri və müqavilə alətidir. O, müqaviləni kompüterinizdə yaradır, kompilyasiya edir və sınaqdan keçirir, şəbəkəyə yerləşdirir və çağırır.
 
-İhtiyacınız olduqda Musubi-dən istifadə edin:
+Musubi ortaq kitabxanaları da idarə edir. O, zəncirdəki asılılıqların dəqiq qrafını müəyyən edir, SoraFS mənbə arxivlərini autentifikasiya edir, kanonik CAR arxivləri qurur və Iroha vasitəsilə dəyişməz buraxılışlar dərc edir.
 
-- təkrar istifadəyə yararlı Kotodama funksiyalar kitabxanalarını dərc edin
-- `Musubi.lock` daxilində dəqiq ötürücü qrafı pin edin
-- bitmiş SoraFS arxiv kriptoqrafik öhdəlik dəyərlərindən asılılıq mənbəyini yenidən qurmaq
-- bir paket və ya çox paketli iş mühitini qurmaq və sınaqdan keçirmək
-- paketləri zəncirdəki qeydiyyat vasitəsilə yoxlamaq, yayımlamaq, dartmaq, saxlamaq və ya təxəllüs vermək
+Musubi-dən bunlar üçün istifadə edin:
 
-## Paket Adları {#package-names}
+- Kotodama müqaviləsini yaratmaq, sınaqdan keçirmək, yerləşdirmək və çağırmaq
+- təkrar istifadə edilə bilən Kotodama funksiya kitabxanalarını dərc etmək
+- dəqiq tranzitiv asılılıq qrafını `Musubi.lock` faylında bərkitmək
+- asılılığın mənbə kodunu SoraFS arxivlərinin yekunlaşmış kommitmentlərindən yenidən qurmaq
+- bir paketi və ya çoxpaketli iş sahəsini yığmaq və sınaqdan keçirmək
+- zəncirdəki paket reyestri vasitəsilə paketlərə baxmaq, onları dərc etmək, geri çəkmək (yank), saxlamaq və ya onlara ləqəb vermək
 
-tək protokol-standart paket seçicilərindən istifadə:
+## Musubi-nin quraşdırılması {#install-musubi}
+
+Əmri Iroha repozitoriyasının kök qovluğundan yığın:
+
+```bash
+cargo build --release --locked -p musubi
+export PATH="$PWD/target/release:$PATH"
+musubi --help
+```
+
+## Müqavilənin yaradılması və sınaqdan keçirilməsi {#create-and-test-a-contract}
+
+`musubi new` artıq işləyən paket yaradır: sayğac müqaviləsi, dörd test, README və `.gitignore`.
+
+```bash
+musubi new counter
+cd counter
+
+musubi check
+musubi test
+musubi build
+```
+
+`check` xətaları tapır, `test` testləri kompüterinizdəki Iroha virtual maşınında icra edir, `build` isə baytkodu `target/kotodama/local/counter/dev/counter.to` faylına yazır. Bu əmrlərin heç birinə şəbəkə və ya pulqabı lazım deyil.
+
+Bir testi icra etmək üçün `musubi test --filter owner_raises_the_count --exact` əmrindən istifadə edin. Artıq mövcud olan qovluqda paket yaratmaq üçün `musubi init` əmrindən istifadə edin.
+
+## Müqavilənin yerləşdirilməsi və çağırılması {#deploy-and-call-a-contract}
+
+Bu addımlar `../localnet` qovluğundakı [lokal şəbəkədən](/az/guide/tutorials/index.md#prepare-a-local-network) istifadə edir. Əvvəlcə Musubi-yə pulqabı verin və müqavilənin adı üçün domen alın:
+
+```bash
+musubi wallet import --wallet local --config ../localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Musubi pulqabılarını layihənizdən kənardakı özəl qovluqda saxlayır. İctimai test şəbəkəsi üçün bunun əvəzinə `musubi wallet create` və `musubi wallet fund` əmrlərindən istifadə edin: onlar Taira şəbəkəsində hesab yaradır və onu faucet xidmətindən maliyyələşdirir.
+
+Paketi şəbəkəyə bağlayın və müqaviləyə zəncirdə ad verin. Sonra onu yerləşdirin:
+
+```bash
+musubi network configure localnet --wallet local \
+  --contract counter --alias counter::docs.universal
+musubi deploy --activate \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+```
+
+`network configure` əmri `Musubi.networks.toml` faylını yazır. Orada şəbəkə ID-si və pulqabı konfiqurasiyasının yolu saxlanılır, açar isə heç vaxt saxlanılmır.
+
+`deploy` müqaviləni `production` profili ilə yenidən yığır, komissiyaları göstərir, tranzaksiyaları göndərir və onlar `Applied` olana qədər gözləyir. Sayğac müqaviləsi ilkin vəziyyətini təyin edən `hajimari` hook funksiyasını elan edir. Həmin funksiya icra olunana qədər müqavilə bütün digər çağırışları rədd edir. `--activate` onu yerləşdirmədən sonra icra edir.
+
+`--max-fee` hook funksiyası üçün ödəməyə razı olduğunuz ən böyük məbləğdir və `--max-fee-asset` seçiminin göstərdiyi aktivlə ifadə olunur. Yuxarıdakı ID yaradılmış lokal şəbəkədəki XOR aktivinə aiddir. Müqavilə çağırışı əvvəlcə bütün gas limiti üçün komissiyanı rezerv edir (orada təxminən 75 XOR), sonra isə yalnız istifadə etdiyi gas üçün ödəyir; bu müqavilə üçün həmin məbləğ 1 XOR-dan azdır.
+
+Sayğacı yalnız onun `Increment` icazəsinə malik olanlar dəyişə bilər. `deploy` əmrinin göstərdiyi müqavilə ünvanı ilə bu faylı `increment.json` adı ilə saxlayın:
+
+```json
+{
+  "name": "CanUseContractPermission",
+  "payload": {"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}
+}
+```
+
+`payload` dəyərini boşluqsuz bir sətirdə saxlayın. CLI onu yalnız [kanonik JSON](/az/blockchain/metadata.md#json-input-for-the-cli) kimi qəbul edir.
+
+Hesabınıza icazə verin, müqaviləni çağırın və nəticəni oxuyun:
+
+```bash
+iroha --config ../localnet/client.toml --fee-payer authority \
+  account permission grant --id "<YOUR_ACCOUNT_ID>" < increment.json
+
+musubi call --entrypoint increment --args '{"step":"1"}' \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+musubi view --contract counter --entrypoint current
+```
+
+`int` arqumentlərini `"1"` kimi onluq sətirlərlə yazın. `call` imzalamazdan əvvəl çağırışı simulyasiya edir və simulyasiya uğursuz olduqda dayanır. `view` vəziyyəti oxuyur və heç bir xərc tələb etmir.
+
+### Yarımçıq qalmış yerləşdirmənin bərpası {#recover-an-interrupted-deployment}
+
+`deploy` və `call` imzalanmış tranzaksiyaları göndərməzdən əvvəl onları `target/` qovluğundakı jurnalda saxlayır. Əmr dayanarsa, həmin jurnalın yolu ilə davam edin:
+
+```bash
+musubi deploy --resume '<JOURNAL>'
+musubi call --resume '<JOURNAL>'
+```
+
+Bundan sonra Musubi eyni tranzaksiyaları izləyir; yenilərini imzalamır. `--prepare` göndərmədən jurnal yaradır, `--cancel <JOURNAL>` isə heç vaxt göndərilməmiş planı ləğv edir.
+
+## Paket adları {#package-names}
+
+Kanonik paket selektorlarının forması:
 
 ```text
 namespace/package
@@ -32,11 +123,11 @@ Dəqiq buraxılış identifikatorları versiyanı əlavə edir:
 namespace/package@version
 ```
 
-Bir ad sahəsinin əvvəlində heç bir `@` yoxdur. Bir ad sahəsi ya `universal` kimi bir məlumat sahəsi kökü, ya da `dex.universal` kimi domen-təyin olunmuş məlumat sahəsidir. Blokçeyn dəftəri bu struktur ad sahəsini paketi iddia etmədən əvvəl bir sabit ev məlumat sahəsinə bağlayır.
+Ad məkanının əvvəlində `@` olmur. Ad məkanı ya `universal` kimi məlumat məkanının kökü, ya da `dex.universal` kimi domenlə dəqiqləşdirilmiş məlumat məkanıdır. Paketə sahiblik iddiası irəli sürülməzdən əvvəl reyestr həmin struktur ad məkanını bir sabit əsas məlumat məkanına bağlayır.
 
-## texniki manifest və Lockfile {#manifest-and-lockfile}
+## Manifest və kilid faylı {#manifest-and-lockfile}
 
-Bir paket bağlı ilk buraxılış `Musubi.toml` sxeməsindən istifadə edir. Texniki manifesto `manifest-version = 1`, Kotodama nəşr `"1"` və IVM ABI versiya `1`-ü elan etməlidir; alternativ texniki manifesto və ya ABI rejimi yoxdur.
+Paket ilk buraxılışın qapalı `Musubi.toml` sxemindən istifadə edir. Manifest `manifest-version = 1`, Kotodama nəşri `"1"` və IVM ABI versiyası `1` dəyərlərini elan etməlidir; alternativ manifest və ya ABI rejimi yoxdur.
 
 ```toml
 manifest-version = 1
@@ -57,21 +148,37 @@ package = "std.universal/math"
 version = "^1.0.0"
 ```
 
-Asılılıqlar dəqiq versiyalardan, qayçı (caret) və ya tilde tələblərindən, `1.*` kimi joker simvollardan və `>=1.0.0,<2.0.0` kimi vergüllə ayrılmış müqayisə dəstlərindən istifadə edə bilər. Asılılıq cədvəlinin açarı valideyn-lokal idxal təxəllüsüdür; `package` həmişə tək protokol-standart reyestr seçicisidir.
+Bu nümunə kitabxanadır. Paket müqavilələri və testləri də elan edə bilər:
 
-`Musubi.lock` qrafı dəqiq başlanğıcdan törəyən `NetworkId` və yekunlaşdırılmış qeydiyyat anbarına bağlayır. O, seçilmiş iş sahəsi köklərini və dəyişməz buraxılış düyünlərini qeyd edir, buraya buraxılış, mənbə, interfeys, arxiv, ABI və dəqiq asılılıq-kənar kriptoqrafik öhdəlik dəyərləri daxildir. Həll olunmuş qrafik tələb etdikdə paralel versiyalara icazə verilir.
+```toml
+[[contract]]
+name = "counter"
+path = "contracts/counter.ko"
 
-## Taira SoraFS Konfiqurasiya edilir, alınır {#configure-taira-sorafs-fetching}
+[[test]]
+name = "counter"
+path = "tests/counter.test.ko"
+```
 
-Taira bu iş axını üçün ictimai test şəbəkəsidir. Yoxlanılmış zəncir və cari sabitlənmiş genesis-dən törəmə şəbəkə şəxsiyyəti ilə Taira müştəri konfiqurasiyasından başlayın, sonra isə aşağıda provayder-əsaslı autentifikasiya olunmuş fetch bağlamalarını əlavə edin. Bir Taira sıfırlaması `NetworkId`-ı dəyişə bilər; onu sabit zəncir UUID-dən nəticə çıxarmaq əvəzinə imzalanmış yerləşdirmə profilindən yeniləyin. Hesab imzalama materialı və təminatçı operator açarları yalnız sahibin icra mühitindəki proqram fayllarında qalmalıdır.
+`[lints]` cədvəli kompilyatorun hər lint qaydası üçün səviyyə təyin edir, məsələn, `unused-local = "deny"`. `koto explain --list` lint qaydalarını sadalayır. Bir neçə paketi birlikdə yığmaq üçün onları `Musubi.toml` faylında `members` olan `[workspace]` cədvəli yerləşən bir qovluğun altına qoyun.
+
+Asılılıqlar dəqiq versiyalardan, karet və ya tilda tələblərindən, `1.*` kimi əvəzedici işarələrdən və `>=1.0.0,<2.0.0` kimi vergüllə ayrılmış müqayisə dəstlərindən istifadə edə bilər. Asılılıq cədvəlinin açarı əsas paket daxilində lokal idxal ləqəbidir; `package` isə həmişə paket reyestrindəki kanonik selektordur.
+
+`Musubi.lock` qrafı genezisdən törədilmiş dəqiq `NetworkId` dəyərinə və paket reyestrinin yekunlaşmış anlıq görüntüsünə bağlayır. O, seçilmiş iş sahəsi köklərini və dəyişməz buraxılış düyünlərini, o cümlədən buraxılış, mənbə, interfeys, arxiv, ABI və dəqiq asılılıq tili kommitmentlərini qeyd edir. Həll edilmiş qraf tələb edirsə, paralel versiyalara icazə verilir.
+
+## Taira üçün SoraFS yükləməsinin konfiqurasiyası {#configure-taira-sorafs-fetching}
+
+Bu bölmə yalnız paketiniz paket reyestrindəki kitabxanadan asılı olduqda lazımdır.
+
+Taira bu iş axını üçün ictimai test şəbəkəsidir. Repozitoriyadakı zəncir ID-si və cari bərkidilmiş, genezisdən törədilmiş şəbəkə kimliyi olan Taira müştəri konfiqurasiyasından başlayın, sonra aşağıdakı provayderə xas autentifikasiyalı yükləmə bağlamalarını əlavə edin. Taira-nın sıfırlanması `NetworkId` dəyərini dəyişə bilər; onu sabit zəncir UUID dəyərindən çıxarmayın, imzalanmış yerləşdirmə profilindən yeniləyin. Hesabın imzalama materialı və provayder operatorunun açarları yalnız sahibinin oxuya bildiyi, icra zamanı istifadə olunan fayllarda qalmalıdır.
 
 ```toml
 torii_url = "https://taira.sora.org/"
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 
 [musubi.fetch]
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 client_id = "musubi-taira"
 request_timeout_ms = 30000
 
@@ -82,131 +189,180 @@ operator_public_key = "REPLACE_WITH_PROVIDER_AUTHORIZED_OPERATOR_PUBLIC_KEY"
 operator_private_key_file = "./secrets/taira-sorafs-provider.key"
 ```
 
-İctimai testnet kökündən Taira-in qəbul edilmiş təminatçılarını kəşf edin:
+Bu `network_id` dəyərindən istifadə etməzdən əvvəl onu qovşağın bildirdiyi dəyərlə və operatorun elanı ilə müqayisə edin:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+Taira-nın qəbul edilmiş provayderlərini ictimai test şəbəkəsinin kök ünvanından tapın:
 
 ```bash
 export TAIRA_ROOT=https://taira.sora.org
 curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
 ```
 
-Təchizatçı kataloqu təchizatçı kimliklərini və elan edilmiş API son nöqtələrini təqdim edir. Seçilmiş təchizatçıdan uyğun operator icazəsini əldə edin. Proqramın icra mühiti həmin açardan bağlı axın tokenlərini tələb etmək üçün istifadə edir; tokenlər həm CLI arqumentləri, həm də kilidləmə faylı məzmunu deyildir.
+Provayderlər kataloqu provayderlərin kimliklərini və elan olunmuş son nöqtələrini verir. Uyğun operator avtorizasiyasını seçdiyiniz provayderdən alın. İcra mühiti həmin açardan məhdud axın tokenlərini istəmək üçün istifadə edir; tokenlər nə CLI arqumentidir, nə də kilid faylının məzmunudur.
 
-İstifadə etməyin Taira doğrulayıcı pin URL kimi `url`. Qeydiyyatdan keçmiş təsdiqləyicilər daxil edilib SoraFS yaddaş deaktiv edilib. Onların `https://taira-validator-{1,2,3,4}.sora.org` API son nöqtələr pin qeydiyyatını qəbul edir, arxiv oxumaları isə seçilmiş təsdiqlənmiş provayderdən istifadə edir HTTPS mənbə
+`url` kimi Taira validatorunun bərkitmə URL ünvanından istifadə etməyin. Repozitoriyadakı validatorlarda daxili SoraFS yaddaşı söndürülüb. Onların `https://taira-validator-{1,2,3,4}.sora.org` son nöqtələri bərkitmə qeydiyyatını qəbul edir, arxiv oxunuşları isə seçdiyiniz qəbul edilmiş provayderin HTTPS mənbəyindən (origin) istifadə edir.
 
-## Yerli İş Axını {#local-workflow}
+## Lokal iş axını {#local-workflow}
 
-Yuxarı axın Iroha iş sahəsi kökündən, paket qovluğunu yaradın və ya ora daxil olun və Cargo vasitəsilə Musubi işlədin:
-
-```bash
-mkdir -p examples/swap-core
-cd examples/swap-core
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  init . --namespace dex.universal --name swap-core --export quote
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  add std.universal/math --version '^1.0.0' --rename math
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- fetch --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- check --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- build --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- test --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- package --config client.toml
-```
-
-`fetch` yekunlaşdırılmış qeydiyyat qrafikini həll edir, icazə verildikdə `Musubi.lock`-i yeniləyir və autentifikasiya edilmiş SoraFS yerlərindən dəyişməz yerli keşini doldurur. `check`, `build`, `test` və `package` öz işlərinə başlamazdan əvvəl eyni qrafik və keş yoxlamalarını həyata keçirirlər.
-
-`--locked`-dən hər hansı bir kilid faylı dəyişikliklərini rədd etmək üçün istifadə edin. `--offline`-dən yalnız həm reyestr indeksi, həm də tələb olunan bütün arxivlər artıq keşdə olduqda istifadə edin. `--frozen` bu iki şərti birləşdirir. Offline keşdə çatışmazlıq baş verir; Musubi heç vaxt həll olunmamış kilid faylını yazmır.
-
-Asılılıq mənbələri, `math::add()` kimi ixtisaslaşdırılmış texniki çağırışları deterministik daxili Kotodama adlara yenidən yazarq əlaqələndirilir. Bir asılılıq texniki İxrac edilmemiş funksiyaya çağırış rədd olunur. İdxal edilmiş kitabxanalar funksiyaları ortaya qoyur; yerli `[[contract]]` və `[[test]]` hədəflər açıq paket hədəfləri olaraq qalır.
-
-## Keşin Yoxlanılması və Təmir Edilməsi {#cache-verification-and-repair}
-
-İctimai cache əmrləri, qeydiyyatda dərc olunmuş dəyişməz arxivlərdə işləyir:
+Kitabxana paketi yaradın, asılılıq əlavə edin və hər addımı yuxarıdakı bölmədəki müştəri konfiqurasiyası ilə icra edin:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache verify --all --config client.toml
+mkdir swap-core
+cd swap-core
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache repair --config client.toml
+musubi init . --template library \
+  --namespace dex.universal --name swap-core --export quote
+musubi add std.universal/math --version '^1.0.0' --rename math
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache prune --dry-run --config client.toml
+musubi fetch --config client.toml
+musubi check --config client.toml
+musubi build --config client.toml
+musubi test --config client.toml
+musubi package --config client.toml
 ```
 
-`cache repair` etibarlı nəslini qarantinə alır və yekunlaşdırılmış təminatçı sübutu icazə verdikdə dəqiq arxivləri yenidən götürür. Budama canlı boş olmayan mutasiya üçün qəsdən bağlanmış uğursuzluq şəklindədir; təsnif edilmiş namizədləri yoxlamaq üçün `--dry-run`-dən istifadə edin.
+`fetch` paket reyestrinin yekunlaşmış qrafını həll edir, icazə verildikdə `Musubi.lock` faylını yeniləyir və dəyişməz lokal keşi autentifikasiya olunmuş SoraFS yerlərindən doldurur. `check`, `build`, `test` və `package` öz işlərindən əvvəl eyni qraf və keş yoxlamalarını aparır.
 
-## Qablaşdırma və Yayım {#packaging-and-publishing}
+Kilid faylının hər hansı dəyişikliyini rədd etmək üçün `--locked` istifadə edin. `--offline` seçimindən yalnız paket reyestrinin indeksi və tələb olunan bütün arxivlər artıq keşdə olduqda istifadə edin. `--frozen` bu iki məhdudiyyəti birləşdirir. Oflayn rejimdə keşdə tapılmayan element xəta verir; Musubi heç vaxt həll edilməmiş kilid faylı yazmır.
 
-Arxivi yazmazdan əvvəl təmiz müsbət fayl dəstini yoxlayın, sonra tək protokol-standart paketini qurun:
+Asılılıqların mənbə kodu `math::add()` kimi dəqiqləşdirilmiş çağırışların deterministik daxili Kotodama adlarına çevrilməsi ilə əlaqələndirilir. Asılılığın ixrac edilməmiş funksiyasına edilən çağırış rədd edilir. İdxal edilmiş kitabxanalar funksiyalar təqdim edir; lokal `[[contract]]` və `[[test]]` hədəfləri isə paketin açıq göstərilən hədəfləri olaraq qalır.
+
+## Keşin yoxlanması və bərpası {#cache-verification-and-repair}
+
+Açıq keş əmrləri paket reyestrində kommitmenti olan dəyişməz arxivlərlə işləyir:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --list --locked --config client.toml
+musubi cache verify --all --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --locked --config client.toml
+musubi cache repair --config client.toml
+
+musubi cache prune --dry-run --config client.toml
 ```
 
-`package` yazır `target/package/<namespace>-<name>-<version>.car`. CAR tək protokol-standart paketi texniki manifestini, semantik buraxılış texniki manifestini, dəqiq yoxlama kilidini, mənbə ağacını bağlayır, interfeys kriptoqrafik xülasə dəyəri və SoraFS arxiv kriptoqrafik öhdəlik dəyəri. İlk buraxılış CLI-də ayrıca `pack`, `--car-out`, `--sorafs-manifest-out` və ya `--source-plan-out` əmrləri yoxdur.
+`cache repair` etibarlı keş qovluğunun zədələnmiş elementlərini karantinə alır və yekunlaşmış provayder dəlilləri icazə verdikdə dəqiq arxivləri yenidən yükləyir. Silinəsi elementi olan canlı təmizləmə qəsdən şübhəli halda rədd etmə prinsipi ilə işləyir; təsnif edilmiş namizədlərə baxmaq üçün `--dry-run` istifadə edin.
 
-Nəşr imzalanmış, bərpa edilə bilən şəbəkə iş axınıdır. Seçilmiş `client.toml` tələb olunan `[musubi.publication]` bağlanmaları, həmçinin hesab və Taira şəbəkə konfiqurasiyasını daxil etməlidir. Dəqiq olaraq bir iş sahəsi üzvünü paketləyin:
+## Paketləmə və dərc {#packaging-and-publishing}
+
+Arxivi yazmazdan əvvəl paketə daxil ediləcək faylların təmiz siyahısını yoxlayın, sonra kanonik paketi yığın:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  publish -p dex.universal/swap-core --locked --config client.toml
+musubi package --list --locked --config client.toml
+
+musubi package --locked --config client.toml
 ```
 
-Əməliyyat jurnalı və toxum-ingress sərhədi davamlı olduqdan sonra geri qayıtmaq üçün `--detach`-dən istifadə edin. Davamlı bir əməliyyatı `publish --resume <operation-id> --config client.toml` ilə davam etdirin. Daha dar `--recover <operation-id>` yolu yalnız yenidən qurur təmiz əvvəlcədən daxil edilmiş jurnal üçün əskik dəyişməz əlavə qeydlər. Nəşr `--dry-run` və ya ümumi ictimai yükləmə ehtiyatı yoxdur; yerli qabaqcadan yoxlama üçün `package --list` və `package`-i işlədin.
+`package` nəticəni `target/package/<namespace>-<name>-<version>.car` faylına yazır. CAR kanonik paket manifestini, semantik buraxılış manifestini, dəqiq yoxlama kilidini, mənbə ağacını, interfeys daycestini və SoraFS arxiv kommitmentini bağlayır. İlk buraxılışın CLI-sində ayrıca `pack`, `--car-out`, `--sorafs-manifest-out` və ya `--source-plan-out` əmrləri yoxdur.
 
-## Qeydiyyat Sorğuları və Həyat Dövrü {#registry-queries-and-lifecycle}
+Dərc etmə imzalanan və davam etdirilə bilən şəbəkə iş axınıdır. Seçilmiş `client.toml` faylında hesab və Taira şəbəkə konfiqurasiyası ilə yanaşı, tələb olunan `[musubi.publication]` bağlamaları da olmalıdır:
 
-Eyni Taira müştəri konfiqurasiyası ilə yekunlaşdırılmış reyestri axtarın və yoxlayın:
+| Açar | Dəyər |
+| --- | --- |
+| `seed_ingress_url` | Arxivi qəbul edən xidmətin HTTPS ünvanı |
+| `storage_coordinator_url` | Arxivi bərkidən və replikasiya edən xidmətin HTTPS ünvanı |
+| `ingress_broker` | Qəbul edilmiş giriş xidmətinin hesab ID-si |
+| `seed_provider` | İlk SoraFS saxlama provayderinin ID-si |
+| `expected_policy_revision` | Paket reyestri siyasətinin gözlədiyiniz redaksiyası |
+| `provider_gateways` | Hər provayder üçün: `provider_id`, `url` və `attestation_url` |
+| `request_timeout_ms` | İstəyə bağlı sorğu vaxt aşımı |
+| `namespace_delegation_file` | Ad məkanı sahibinin sizə dərc etməyə icazə verdiyinin istəyə bağlı sübutu |
+
+Bu dəyərləri paket reyestrinin operatorundan alın. Paketin ad məkanı reyestrdə qeydiyyatdan keçmiş olmalıdır və `musubi publish` şərti `local` ad məkanını rədd edir. İş sahəsinin dəqiq bir üzvünü paketləşdirin:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  search swap --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  info dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  versions dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  alias resolve swap --config client.toml
+musubi publish -p dex.universal/swap-core --locked --config client.toml
 ```
 
-Yank, mövcud dəqiq kilidlər yenidən yaradılabilər halda qalarkən, dəyişməz bir buraxılışı yeni qərarlardan çıxarır. Əvvəlcə cari yank dəyişikliyini oxuyun, sonra isə müqayisə-və-təyinat mutasiyasını təqdim edin:
+Əməliyyat jurnalı və arxivin giriş xidmətinə ilk ötürülməsi davamlı yaddaşda qeydə alınan kimi əmrin tamamlanması üçün `--detach` istifadə edin. Davamlı saxlanılan əməliyyatı `publish --resume <operation-id> --config client.toml` ilə davam etdirin. Daha dar təyinatlı `--recover <operation-id>` yolu yalnız arxiv hələ ötürülməmiş, toxunulmamış jurnal üçün çatışmayan dəyişməz köməkçi faylları yenidən qurur. Dərc etmə üçün `--dry-run` və ya ümumi açıq yükləmə ehtiyat variantı yoxdur; lokal ilkin yoxlama üçün `package --list` və `package` icra edin.
+
+## Paket reyestri sorğuları və həyat dövrü {#registry-queries-and-lifecycle}
+
+Yekunlaşmış paket reyestrində eyni Taira müştəri konfiqurasiyası ilə axtarış aparın və ona baxın:
+
+```bash
+musubi search swap --config client.toml
+musubi info dex.universal/swap-core --config client.toml
+musubi versions dex.universal/swap-core --config client.toml
+musubi alias resolve swap --config client.toml
+```
+
+Geri çəkmə (yank) dəyişməz buraxılışı yeni asılılıq həllərindən çıxarır, mövcud dəqiq kilidlər isə təkrar yaradıla bilən olaraq qalır. Əvvəlcə geri çəkmənin cari redaksiyasını oxuyun, sonra yalnız bu redaksiya dəyişməyibsə tətbiq olunan dəyişikliyi göndərin. Redaksiya `/v1/musubi/queries/exact-release` sorğusunun nəticəsindəki `revisions.yank` dəyəridir:
 
 ```bash
 : "${EXPECTED_YANK_REVISION:?set the current non-zero yank revision}"
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  yank dex.universal/swap-core 0.1.0 \
+musubi yank dex.universal/swap-core 0.1.0 \
   --expected-revision="$EXPECTED_YANK_REVISION" \
   --reason="bad archive" \
   --config client.toml
 ```
 
-O vəziyyəti geri çevirmək üçün eyni paket, versiya və yeni oxunmuş reviziya ilə `unyank` istifadə edin. Paket sahibi və tərtibatçı rolları yayımlama, geri çəkmə, metadataları idarə edir, və arxiv-lokasiya icazələri. Qlobal əlaltılar öz qiymətli qeydiyyatı, yenidən hədəfləmə tarixi və müqayisə-və-təyin yeniləmələrinə malikdirlər; onlar paket mülkiyyəti üçün qısayollar deyillər.
+Bu vəziyyəti geri qaytarmaq üçün eyni paket, versiya və yenicə oxunmuş redaksiya ilə `unyank` istifadə edin. Paketin sahibliyi və texniki məsul şəxs rolları dərc etmə, geri çəkmə (yank), metaməlumat və arxiv yeri icazələrini idarə edir. Qlobal ləqəblərin öz ödənişli qeydiyyatı, hədəf dəyişikliklərinin tarixçəsi və yalnız dəyişməyibsə yeniləməyə imkan verən redaksiyaları var; onlar paketə sahibliyin qısa yolu deyil.
 
-## Iroha Səthlər {#iroha-surfaces}
+`musubi owner` paketin iştirakçılarını idarə edir. `invite` rol təklif edir, `accept` onu qəbul edir, `list`, `set-role` və `remove` isə üzvləri idarə edir. Sahib hər şeyi idarə edir. Texniki məsul şəxsə bu dörd icazədən biri və ya bir neçəsi verilə bilər: `--publish`, `--yank`, `--metadata` və `--archive-locations`.
 
-Musubi ilk buraxılış V1 təlimatları və sorğularından istifadə edir:
+## Müştəri kodunun yaradılması {#generate-client-code}
 
-|Səth|Məqsəd|
+`musubi bindgen` kompilyasiya edilmiş müqaviləni oxuyur və tətbiq üçün tipləşdirilmiş sorğu qurucuları və nəticə dekoderləri yazır:
+
+```bash
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language typescript --out counter.ts
+```
+
+`--language` seçimi `typescript`, `swift` və `kotlin` dəyərlərini qəbul edir. Yaradılmış kod tranzaksiyaları imzalamır və komissiya seçmir; ondan uyğun [SDK](/az/guide/tutorials/index.md) ilə istifadə edin.
+
+## Redaktorlar və skriptlər {#editors-and-scripts}
+
+`musubi lsp` redaktorlar üçün dil serveridir. O, iş sahəsinin müqavilələri və kitabxanaları üçün diaqnostika və naviqasiya təqdim edir.
+
+Skriptlər üçün `--format json` standart çıxışa bir JSON sənədi yazır. `check`, `build` və `test` kod skan alətləri üçün `--format sarif` seçimini də qəbul edir. Çıxış statusu nasazlığın növünü bildirir:
+
+| Status | Mənası |
+| --- | --- |
+| 0 | Uğurlu |
+| 2 | Yanlış istifadə, manifest və ya iş sahəsi |
+| 3 | Kilid faylı problemi |
+| 4 | Asılılıq problemi və ya oflayn rejimdə çatışmayan fayl |
+| 5 | Paket reyestri və ya şəbəkə nasazlığı |
+| 6 | İcazə yoxdur |
+| 7 | Etibarsız paket, arxiv və ya keş |
+| 8 | Kompilyator xətası |
+| 9 | Dərc etmə uğursuzluğu |
+| 10 | Fayl xətası |
+| 11 | Test uğursuz oldu |
+| 70 | Daxili xəta |
+
+## Iroha interfeysləri {#iroha-surfaces}
+
+Musubi ilk buraxılışın V1 təlimatlarından və sorğularından istifadə edir:
+
+| İnterfeys | Təyinatı |
 | ---------------------------------------------------- | -------------------------------------------------------------- |
-| `RegisterMusubiNamespaceBindingV1`                   |Bir ad sahəsini sabit ev məlumat məkanına bağlayın.|
-| `RegisterMusubiArchiveV1`                            |Dəyişməz təsdiqlənmiş mənbə arxivinin kriptoqrafik öhdəlik dəyərini qeydiyyatdan keçirin.|
-| `AddMusubiArchiveLocationV1`                         |Sınaqdan çıxmış SoraFS arxiv yerini əlavə edin və ya yeniləyin.|
-| `PublishMusubiReleaseV1`                             |Bir paketi tələb edin və ya yeniləyin və bir dəyişməz buraxılış dərc edin.|
-| `SetMusubiReleaseYankV1`                             |Dəqiq buraxılışın çıxarılmış vəziyyətini müqayisə edib təyin et.|
-| `InviteMusubiPackageMaintainerV1`                    |Açıq paket rolu dəvət axınını başladın.|
-| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1`    |İdarə olunan qlobal əvəzetməni qeydiyyatdan keçirin və ya yenidən hədəfləyin.|
-| `AssertMusubiReleaseDigestV1`                        |Dəqiq dəyişməz buraxılış kriptoqrafik xülasə dəyərini təsdiqləyin.|
-| `FindMusubiExactPackageV1`                           |Bir paket və onun dəyişikliklərini oxuyun.|
-| `FindMusubiExactReleaseV1`                           |Bir dəqiq buraxılış anının surətini oxuyun.|
-| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` |Həll edin və ya təsdiqlənmiş buraxılış namizədlərini siyahıya alın.|
-| `FindMusubiArchiveLocationsV1`                       |Təklif olunmuş təminatçı tərəfindən dəstəklənən arxiv yerlərini oxuyun.|
-| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1`     |Cari alias hədəfini və ya onun dəyişməz tarixçəsini oxuyun.|
+| `RegisterMusubiNamespaceBindingV1` | Ad məkanını onun sabit əsas məlumat məkanına bağlamaq. |
+| `RegisterMusubiArchiveV1` | Autentifikasiya olunmuş mənbə arxivinin dəyişməz kommitmentini qeydiyyatdan keçirmək. |
+| `RegisterMusubiProviderBundleAttestationV1` | Saxlama provayderinin arxivi saxladığını göstərən sübutu qeydə almaq. |
+| `AddMusubiArchiveLocationV1` | Sübut edilmiş SoraFS arxiv yerini əlavə etmək və ya onun müddətini uzatmaq. |
+| `RetireMusubiArchiveLocationV1` | Arxiv yerini istifadədən çıxarmaq. |
+| `PublishMusubiReleaseV1` | Paketə sahiblik iddiası irəli sürmək və ya onu yeniləmək və bir dəyişməz buraxılışı dərc etmək. |
+| `SetMusubiReleaseYankV1` | Redaksiya dəyişməyibsə, dəqiq buraxılışın geri çəkilmə (yank) vəziyyətini təyin etmək. |
+| `SetMusubiPackageMetadataV1` | Paketin dəyişə bilən metaməlumatını dəyişmək. |
+| `InviteMusubiPackageMaintainerV1` | Paket rolu üçün açıq dəvət prosesini başlatmaq. |
+| `RecoverMusubiPackageV1` | Paketə nəzarəti idarəetmə vasitəsilə bərpa etmək. |
+| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` | İdarəetmə ilə təsdiqlənən qlobal ləqəbi qeydiyyatdan keçirmək və ya onun hədəfini dəyişmək. |
+| `SetMusubiArtifactTakedownV1` | Artefaktı idarəetmə vasitəsilə bloklamaq və ya bərpa etmək. |
+| `AssertMusubiReleaseDigestV1` | Dəyişməz buraxılışın dəqiq daycestini təsdiqləmək. |
+| `FindMusubiExactPackageV1` | Bir dəqiq paketi və onun redaksiyalarını oxumaq. |
+| `FindMusubiExactReleaseV1` | Bir dəqiq buraxılışın anlıq görüntüsünü oxumaq. |
+| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` | Yekunlaşmış buraxılış namizədlərini seçmək və ya sadalamaq. |
+| `FindMusubiMaintainersV1` | Paketin üzvlərini sadalamaq. |
+| `FindMusubiArchiveLocationsV1` | Provayderlərin saxladığı yekunlaşmış arxiv yerlərini oxumaq. |
+| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` | Ləqəbin cari hədəfini və ya onun dəyişməz tarixçəsini oxumaq. |
+| `FindMusubiOrderedPrefixV1` | Paketləri adlarının başlanğıcına görə sadalamaq. |
 
-Torii tətbiq marşrutu ailəsini `/v1/musubi/*` altında göstərir. MCP alətləri mövcud `iroha.musubi.queries.*` və `iroha.musubi.instructions.*` adlarından istifadə edir. Daha geniş API xəritəsi üçün [Torii API son nöqtələr](/az/reference/torii-endpoints.md) və [sorğu istinadı](/az/reference/queries.md) baxın.
+Torii tətbiq marşrutları ailəsini `/v1/musubi/*` altında təqdim edir. MCP alətləri cari `iroha.musubi.queries.*` və `iroha.musubi.instructions.*` adlarından istifadə edir. API-nin daha geniş xəritəsi üçün [Torii son nöqtələri](/az/reference/torii-endpoints.md) və [sorğular üzrə istinad](/az/reference/queries.md) səhifələrinə baxın.

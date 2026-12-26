@@ -1,59 +1,96 @@
 ---
 translation_locale: es
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 6f023150bc7e1b726eb3ce865e3216600bd70e9521060ec1762cf656c9548a55
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Claves para el Despliegue de la Red {#keys-for-network-deployment}
+# Claves para el despliegue de la red {#keys-for-network-deployment}
 
-Cada red necesita material de clave distinto para clientes, pares de red, firma del génesis de la blockchain y, para NPoS o perfiles Nexus, identidades de validadores BLS.
+Cada red necesita material de claves distinto para los clientes, los validadores, las conexiones entre nodos y la firma del génesis. En esta página se enumeran las claves, dónde reside cada una y cómo crearlas.
 
-## Dónde se usan las llaves {#where-keys-are-used}
+## Dónde se usan las claves {#where-keys-are-used}
 
-- Las claves de firma del cliente se almacenan en `client.toml` bajo `[account]`.
-- Las claves de identidad de los pares de la red se almacenan en cada par de la red `config.toml` como `public_key` y `private_key`.
-- El descubrimiento de pares de red utiliza la clave pública de cada par de red en `trusted_peers`.
-- BLS los validadores Pruebas-de-Posesión se almacenan en `trusted_peers_pop` para perfiles NPoS.
-- La firma del génesis de la blockchain utiliza el `[genesis].public_key` en la configuración del par de red y la clave privada correspondiente al firmar el manifiesto técnico.
+| Clave | Algoritmo | Ubicación de la clave privada | Ubicación de la clave pública |
+| --------------------- | --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Identidad del validador | BLS-normal o ML-DSA-65 | `<data_dir>/secrets/validator.key` | `public_key` en el archivo del nodo y `trusted_peers` en `network.toml` |
+| Identidad de transporte | Ed25519 | `<data_dir>/secrets/transport.key` | Se deriva de la clave privada |
+| Identidad de streaming | Ed25519 | `<data_dir>/secrets/streaming.key` | Se deriva de la clave privada |
+| Clave de firma del génesis | ML-DSA-65 o Ed25519 | `secrets/genesis.private_key` de la red creada | `[genesis].public_key` en `network.toml` |
+| Clave de la cuenta del cliente | Cualquier algoritmo que permita la red | `private_key_file` o `private_key` en `client.toml` | `[account].public_key` y la cuenta registrada en la cadena |
 
-Para implementaciones locales o de prueba, deja que Kagami genere todos estos archivos juntos:
+Un archivo de nodo no contiene claves privadas. `iroha3d` acepta un archivo de clave solo si es un archivo normal con un único enlace y solo puede leerlo su propietario. En el primer inicio crea la clave de transporte o de streaming que falte. Nunca crea ni sustituye `validator.key`.
 
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+Cada validador tiene además una prueba de posesión en `trusted_peers_pop`. Esta prueba que el operador tiene la clave privada del validador. Ambos modos de consenso necesitan una por cada validador:
+
+```toml
+trusted_peers = ["ea0130...@203.0.113.7:1337"]
+trusted_peers_pop = [
+  { public_key = "ea0130...", pop_hex = "..." },
+]
 ```
 
-Para una red o perfil existente, utilice el flujo guiado:
+Un nodo de confianza sin una prueba es un observador. Si la lista está vacía, no hay validadores.
+
+## Redes locales {#local-networks}
+
+Para despliegues locales o de prueba, deja que Kagami genere todos estos archivos juntos:
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+```
+
+## Redes en equipos separados {#networks-on-separate-machines}
+
+Crea las claves de cada validador en el equipo que las va a usar. En cada host:
+
+```bash
+kagami node init --dir ./node --public-address 203.0.113.7:1337
+```
+
+Esto escribe las tres claves del nodo en `./node/secrets/` y un `./node/config.toml` inicial. Se niega a sustituir claves existentes. Las últimas líneas de la salida incluyen una línea `validator:` que solo contiene valores públicos. Envía esa línea a la persona que crea la red, que después ejecuta:
+
+```bash
+kagami network create --out-dir ./network \
+  --validator "$VALIDATOR_A" --validator "$VALIDATOR_B" \
+  --validator "$VALIDATOR_C" --validator "$VALIDATOR_D"
+```
+
+Este comando crea en `./network/secrets/` la clave de firma del génesis y una clave de la cuenta del operador. Nunca distribuyas ese directorio. Los archivos que necesitan todos los nodos no contienen claves privadas. Consulta [Gestión de nodos](/es/guide/configure/peer-management.md#create-the-first-validators) para ver el procedimiento completo, incluido el primer inicio.
+
+Para preparar un observador para la red Sora Nexus existente, usa el flujo guiado:
 
 ```bash
 cargo run --bin kagami -- wizard
 ```
 
-## Generar Parejas de Claves Individuales {#generate-individual-key-pairs}
+## Generar pares de claves individuales {#generate-individual-key-pairs}
 
-Utilice `kagami keys` para material de clave independiente:
+Usa `kagami keys` para generar material de claves independiente:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-Para el material del validador BLS, incluya una Prueba de Posesión:
+Sin `--algorithm`, el comando crea una clave ML-DSA-65.
+
+Para el material de un validador, incluye una prueba de posesión. `--pop` funciona con `bls_normal` y `ml-dsa`:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-Use `--seed-hex` solo con un secreto hexadecimal exacto de 32 bytes para reproducir configuraciones de desarrollo. Para el despliegue en producción, omítalo para que Kagami use la aleatoriedad del sistema operativo, y luego mueva la exportación de la clave privada no encriptada hacia el límite de custodia aprobado. El comando nunca imprime claves privadas.
+Usa `--seed-hex` solo con un secreto hexadecimal exacto de 32 bytes para obtener datos de prueba reproducibles en desarrollo. En un despliegue de producción, omítelo para que Kagami use la aleatoriedad del sistema operativo, y traslada después la exportación sin cifrar de la clave privada al perímetro de custodia aprobado. El comando nunca muestra claves privadas.
 
-## Consistencia de par de red {#peer-consistency}
+## Coherencia entre nodos {#peer-consistency}
 
-Todos los validadores deben estar de acuerdo en la misma transacción génesis de la blockchain, topología, claves públicas de pares confiables de la red y validador PoPs. La falta de una clave de par de red o una coincidencia incorrecta puede impedir que la red se inicie o alcance el consenso.
+Todos los validadores deben coincidir en el mismo génesis firmado, las claves públicas de los nodos de confianza y las pruebas de posesión de los validadores. Para garantizarlo, entrega a todos los nodos el mismo `network.toml`. Una sola clave de nodo que falte o no coincida puede impedir que la red se inicie o alcance el consenso.
 
-Para un despliegue mínimo tolerante a fallos bizantinos, use al menos cuatro pares de red. Cada par de red debe tener su propia clave privada, pero cada configuración de par de red necesita el mismo conjunto de pares de red de confianza.
+Una red necesita al menos cuatro validadores, y el número debe ser `3f + 1`: 4, 7, 10, y así sucesivamente hasta 31. Cada nodo debe tener su propia clave privada, pero la configuración de todos los nodos necesita el mismo conjunto de nodos de confianza.
 
-## Cuentas de clientes {#client-accounts}
+## Cuentas de cliente {#client-accounts}
 
-La cuenta del cliente en `client.toml` ya debe existir en la cadena. Puede ser registrada por el manifiesto técnico génesis de la blockchain o por una transacción posterior. Evite usar la identidad de firma del génesis de la blockchain como una cuenta de aplicación de larga duración; los privilegios del génesis de la blockchain solo se aplican durante la ronda de génesis de la blockchain, y los clientes de producción deben usar sus propias cuentas y roles.
+La cuenta de cliente de `client.toml` ya debe existir en la cadena. Se puede registrar en el manifiesto de génesis o mediante una transacción posterior. Evita usar la identidad que firma el génesis como cuenta de aplicación de larga duración; los privilegios del génesis solo se aplican durante la ronda de génesis, y los clientes de producción deberían usar sus propias cuentas y roles.

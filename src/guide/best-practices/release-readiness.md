@@ -52,6 +52,9 @@ See
   scripts before the first production write.
 - For network changes, keep the previous binary, config bundle, signed
   genesis, and operational runbook available during the release.
+- Before you upgrade a node, stop it and run the new binary with `--check-config`,
+  `--check-storage`, and `--check-replay`. These checks do not change the stored
+  ledger.
 - Set a decision point for aborting the rollout based on objective signals
   such as rejection rate, queue growth, latency, or peer health.
 

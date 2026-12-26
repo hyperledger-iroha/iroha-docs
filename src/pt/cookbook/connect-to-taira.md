@@ -1,63 +1,55 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: e14be7d9314f26f40f6aa30678fddcfcfea39eda9b98016f1b2f84838203c548
+translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Conectar-se a Taira {#connect-to-taira}
+# Conectar-se à Taira {#connect-to-taira}
 
 ## Resultado {#outcome}
 
-Confirme que Taira está acessível, derive o ID da conta canônica I105 a partir de uma configuração de cliente local, financie o signatário criptográfico com XOR da testnet e envie uma transação canária com taxa cotada. Esta receita nunca envia uma escrita para Minamoto.
+Confirme que a Taira está acessível, derive o ID de conta I105 canônico de uma configuração de cliente local, adicione XOR da rede de testes à conta signatária e envie uma transação de teste com a taxa cotada. Esta receita nunca envia uma gravação à Minamoto.
 
 ## Pré-requisitos {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ou posterior, e os binários atuais `iroha` e `kagami`.
-- Um `taira.client.toml` criado com a cadeia Taira, ponto de extremidade API, perfil de conta e uma chave dedicada de testnet. Siga [Criar uma Configuração de Cliente Taira](/pt/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) e mantenha o arquivo fora do controle de versão.
-- O `taira_faucet_claim.py` pronto para uso de [Obter Testnet XOR em Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira), salvo ao lado da configuração do cliente.
+- `curl`, `jq`, Python 3.11 ou posterior e os binários `iroha` e `kagami` de [Instalar o Iroha 3](/pt/get-started/install-iroha.md).
+- Um `taira.client.toml` criado com a cadeia, o ID da rede, o endpoint e o perfil de conta da Taira e uma chave dedicada da rede de testes. Siga [Criar uma configuração de cliente da Taira](/pt/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) e mantenha o arquivo e a chave dele fora do controle de versão.
 
 ## Passos {#steps}
 
-### 1. Separe a vivacidade da prontidão {#_1-separate-liveness-from-readiness}
+### 1. Distinguir entre processo ativo e nó pronto {#_1-separate-liveness-from-readiness}
 
-`/livez` é uma verificação de vivacidade de processo em texto simples. `/status`, `/health` e `/readyz` retornam JSON. Um nó em execução pode legitimamente retornar `503` das verificações de prontidão quando um subsistema necessário está bloqueado.
+`/livez` e `/readyz` são sondagens em texto simples, e `/status` retorna JSON. Um nó em execução pode retornar legitimamente `503` em `/readyz` quando ainda não consegue participar do consenso.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
-curl -sS -H 'Accept: application/json' \
-  -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
+curl -sS -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
 ```
 
-Use `/livez` apenas para decidir se o processo responde. Use `/readyz` para admissão de tráfego e inspecione seus detalhes do bloqueador JSON antes de tratar um `503` como uma interrupção.
+Use `/livez` somente para decidir se o processo responde. Use `/readyz` para a admissão de tráfego. Ele responde `Ready`, ou `503` com uma frase que indica o motivo.
 
-### 2. Execute os diagnósticos públicos {#_2-run-the-public-diagnostics}
+### 2. Executar os diagnósticos públicos {#_2-run-the-public-diagnostics}
 
-Esta verificação é somente leitura e não carrega a configuração do signatário criptográfico:
+Esta verificação é somente leitura e não carrega a configuração do signatário:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Não continue a escrever quando o médico relatar uma falha difícil DNS, TLS, em cadeia ou API no endpoint. Uma fila pública saturada é transitória; espere e tente novamente com uma política limitada.
+Não prossiga para uma gravação quando o diagnóstico informar uma falha grave de DNS, TLS, cadeia ou endpoint. Uma fila pública saturada é transitória; aguarde e tente novamente com uma política limitada.
 
-### 3. Derive o ID da conta Taira sem imprimir um segredo {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Derivar o ID da conta da Taira sem exibir um segredo {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Leia apenas a chave pública da configuração, depois codifique-a com o perfil Taira I105. O valor `[account].domain` fornece o contexto de roteamento; não é parte do ID da conta.
+Leia somente a chave pública na configuração e, em seguida, codifique-a com o perfil I105 da Taira. Um ID de conta não contém um domínio.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -65,49 +57,49 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-A saída é um endereço canônico sem domínio I105. Nomes como `wallet@payments.universal` são apelidos e devem ser resolvidos antes de serem usados em campos de conta estritos.
+A saída é um endereço I105 canônico sem domínio. Nomes como `wallet@payments.universal` são aliases e devem ser resolvidos antes de serem usados em campos de conta estritos.
 
-### 4. Reivindique o ativo de taxa atual Taira {#_4-claim-the-current-taira-fee-asset}
+### 4. Resgatar XOR da rede de testes {#_4-claim-testnet-xor}
 
-A resposta do serviço de financiamento da testnet é a fonte de verdade para a definição do ativo de taxa. Mantenha o ID Base58 retornado em vez de copiar um ID de outra rede ou de uma execução antiga.
-
-```bash
-python3 ./taira_faucet_claim.py "$TAIRA_ACCOUNT_ID" \
-  | tee taira-faucet.json
-
-export TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet.json)"
-jq -n --arg gas_asset_id "$TAIRA_FEE_ASSET" \
-  '{gas_asset_id: $gas_asset_id}' > taira.tx-metadata.json
-```
-
-Verifique o saldo por no máximo um minuto. O serviço de financiamento da testnet pode retornar `202 Accepted` antes que a transação de financiamento seja visível.
+A Taira cobra as taxas em XOR (`xor#universal`). Leia a política do faucet, prepare um resgate assinado e envie-o. O faucet cria a sua conta se ela não existir e paga as taxas do resgate.
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`gas_asset_id` é metadado da transação. A seleção explícita `--fee-payer authority` está vinculada à assinatura, e o CLI obtém uma estimativa exata do preço da taxa antes de assinar.
+`prepare` resolve o desafio de prova de trabalho do faucet e salva o resgate assinado em um novo diretório. `submit` o envia e aguarda o resultado. Em seguida, leia o saldo:
+
+```bash
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
+```
+
+`musubi wallet create` seguido de `musubi wallet fund` faz o mesmo trabalho em dois comandos, com uma chave que o Musubi gerencia.
 
 ## Verificar {#verify}
 
-Envie uma instrução de log, mantenha o registro do resultado do protocolo JSON e aguarde a finalização Aplicada. Omitir `--no-wait` também faz com que a submissão inicial aguarde confirmação; a leitura explícita do status prova o estado final do pipeline de processamento.
+Envie uma instrução de log, guarde o recibo JSON e aguarde a finalidade Applied. A escolha explícita de `--fee-payer authority` faz parte do que você assina, e a CLI obtém uma cotação exata da taxa antes de assinar. A omissão de `--no-wait` faz o envio aguardar a confirmação; a leitura explícita do status comprova o estado final do pipeline.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-connect' \
+  tx ping --msg 'cookbook-connect' \
   > taira-connect-submission.json
 
 jq '{hash, fee_quote}' taira-connect-submission.json
@@ -115,27 +107,27 @@ TAIRA_TX_HASH="$(jq -er '.hash' taira-connect-submission.json)"
 
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000
 ```
 
-O comando final só tem sucesso após a transação atingir o estado terminal padrão `Applied`. Mantenha o hash criptográfico como evidência de teste; nunca armazene a chave privada ou a configuração completa do cliente junto com ele.
+O último comando só é bem-sucedido depois que a transação atinge o estado terminal `Applied`. Guarde o hash nas evidências de teste; nunca armazene com ele a chave privada nem a configuração completa do cliente.
 
 ## Solução de problemas {#troubleshooting}
 
-- `/livez` retorna `406` quando solicitado por JSON porque aquele endpoint API está `text/plain`. Envie `Accept: text/plain` como mostrado acima.
-- `/health` ou `/readyz` podem retornar `503` com um bloqueador legível por máquina, mesmo enquanto `/livez` e `/status` funcionam. Corrija ou espere por esse bloqueador; regenerar as chaves não alterará a prontidão do nó.
-- Um erro `502` do dispensador, um tempo limite ou uma âncora de prova de trabalho obsoleta indicam falha do serviço público. Obtenha um novo desafio e tente novamente mais tarde.
-- Um erro de prefixo I105 significa que a chave pública foi codificada com o perfil errado. Execute `iroha tools address convert --profile taira` novamente.
-- A rejeição de uma cotação de taxa geralmente indica que a conta com autoridade não tem fundos, que os metadados do ativo de taxa estão obsoletos ou que nenhum pagador explícito foi selecionado.
-- O registro, a emissão ou o gerenciamento de namespace ainda podem ser rejeitados após o sucesso deste canário. Essas operações requerem permissões de tempo de execução de software separadas; ensaie-as na rede local gerada quando o acesso Taira não tiver sido concedido.
+- `/readyz` pode retornar `503` enquanto `/livez` e `/status` funcionam. Aguarde o nó; gerar novas chaves não mudará a prontidão dele.
+- Um `404` do faucet significa que a implantação não tem faucet. Um `502` ou um timeout é uma falha do serviço público; tente novamente mais tarde. Se `submit` foi interrompido, execute `taira account faucet resume --journal ./taira-faucet-journal` antes de preparar outro resgate.
+- Um erro de ID da rede significa que a Taira foi reinicializada ou que a configuração é para outra rede. Compare `network_id` com o valor que o operador publica.
+- Um erro de prefixo I105 significa que a chave pública foi codificada com o perfil errado. Execute novamente `iroha tools address convert --profile taira`.
+- Uma rejeição da cotação da taxa geralmente significa que a autoridade não tem XOR ou que nenhum pagador da taxa foi selecionado explicitamente.
+- O registro, a cunhagem ou o gerenciamento de namespace ainda podem ser rejeitados depois que este teste for bem-sucedido. Essas operações exigem permissões separadas no ambiente de execução; ensaie-as na rede local gerada quando o acesso à Taira não tiver sido concedido.
 
-## Fonte e documentos relacionados {#source-and-related-docs}
+## Código-fonte e documentação relacionada {#source-and-related-docs}
 
-- [Taira CLI diagnósticos e origem canário no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/taira.rs)
-- [Seleção explícita de taxa e fonte de envio CLI no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Taira guia de serviço de conta e financiamento em testnet](/pt/get-started/sora-nexus-dataspaces.md)
+- [Código-fonte dos diagnósticos e do faucet da Taira na CLI, no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/taira.rs)
+- [Código-fonte da seleção explícita de taxas e do envio pela CLI no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Guia de contas e do faucet da Taira](/pt/get-started/sora-nexus-dataspaces.md)
 - [Configuração do cliente](/pt/guide/configure/client-configuration.md)
 - [Transações](/pt/blockchain/transactions.md)

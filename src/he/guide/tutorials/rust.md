@@ -1,42 +1,44 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
 
-יישום Rust חי במרחב העבודה העיקרי ונשאר הדרך המובילה ביותר לעבוד עם בסיס הקוד Iroha 3.
+ה-SDK של Rust הוא ה-crate `iroha`. הוא משתמש באותם טיפוסי נתונים כמו הצומת עצמו. השתמשו בו כדי לקרוא את מצב ספר החשבונות, לבנות עסקאות ולחתום עליהן, להמתין לסופיות ולהזרים אירועים מיישום Rust.
 
-## מה אתה מקבל {#what-you-get}
+## מה מקבלים {#what-you-get}
 
-המלאי העליון מגלה כיום:
+מאגר המקור חושף כרגע:
 
-- קופסת הלקוח `iroha` Rust
-- ה- `iroha` CLI כלקוח התייחסות המלא ביותר
-- מודל נתונים משותף, קריפטו וקופסאות Norito המשמשות על ידי שכבת SDK
+- ה-crate `iroha`, לקוח Rust שכולל לקוח אסינכרוני ולקוח חוסם
+- ה-CLI `iroha`, יישום שלם שבנוי על ה-crate הזה
+- את ה-crates המשותפים של מודל הנתונים, הקריפטוגרפיה ו-Norito שבהם משתמשת שכבת ה-SDK
 
-## נקודת התחלה המומלצת {#recommended-starting-point}
+## נקודת התחלה מומלצת {#recommended-starting-point}
 
-למצב הנוכחי של הפרויקט, תתחיל עם המסמך CLI ומרחב העבודה עצמו:
+שכפלו את ה-workspace, עברו לקומיט שהרשת שלכם מריצה ובנו את ה-CLI. המאגר קובע את ערכת הכלים של Rust ב-`rust-toolchain.toml`:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-cargo build --workspace
+git checkout "<IROHA_COMMIT>"
+cargo build --release -p iroha_cli --bin iroha
 ```
 
-תפעיל את לקלינט ההשוואה עם הגדרת הלקוח המקובל הנעברת:
+אחר כך [הכינו רשת מקומית](/he/guide/tutorials/index.md#prepare-a-local-network) והציגו את רשימת הדומיינים שלה עם תצורת הלקוח שנוצרה:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --release -p iroha_cli --bin iroha -- \
+  --config ./localnet/client.toml ledger domain list
 ```
 
-## נסה Taira לקרוא בלבד {#try-taira-read-only}
+## ניסוי Taira בקריאה בלבד {#try-taira-read-only}
 
-מאותו מקום עבודה, נסה את עוזר האבחנה הציבורי Taira:
+מאותו עותק של ה-workspace, נסו את כלי האבחון ל-Taira הציבורית:
 
 ```bash
 cargo run --bin iroha -- taira doctor \
@@ -44,42 +46,177 @@ cargo run --bin iroha -- taira doctor \
   --json
 ```
 
-עבור בדיקות ברמה של מסלול, השתמשו ישירות JSON API של Torii:
+לבדיקות ברמת נקודת הקצה, השתמשו ישירות ב-JSON API של Torii:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
-לאחר שאתה יוצר `taira.client.toml`, אותו בינרי יכול להפעיל פקודות קאנאריות חתומות נגד Taira. לשמור את אלה נפרדים מבדיקות יחידות רגילות כי הם דורשים חשבון מימון מכבר וקיום טסטנט זמינות.
+אחרי שיצרתם את `taira.client.toml`, אותו קובץ בינארי יכול להריץ פקודות ניסיון חתומות מול Taira. הפרידו אותן מבדיקות יחידה רגילות, מפני שהן דורשות חשבון שקיבל כספים מהברז ורשת בדיקות זמינה.
 
-## שימוש בכספת הלקוח Rust {#using-the-rust-client-crate}
+## שימוש ב-crate הלקוח של Rust {#using-the-rust-client-crate}
 
-תדביקו את התיקון של Iroha Git המשמש על ידי הרשת שלך:
+קבעו את גרסת הקוד של Iroha ב-Git לזו שהרשת שלכם משתמשת בה:
 
 ```toml
 [dependencies]
 iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+eyre = "0.6"
 ```
 
-אם אתה צריך את הדוגמאות המלאות ביותר של השימוש בפועל במשטח Rust, בדוק:
+לעותק מקומי של קוד המקור, השתמשו ב-`iroha = { path = "/path/to/iroha/crates/iroha" }`.
 
+הדוגמאות שלהלן משתמשות בלקוח החוסם שב-`iroha::blocking`. ביישום אסינכרוני, השתמשו ב-`iroha::client::Client::builder(config).build()?` והוסיפו `.await` לקריאות הרשת. הלקוח החוסם מחזיר שגיאה כשקוראים לו בתוך סביבת ריצה אסינכרונית.
+
+### התחברות {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+קובץ התצורה מציין את כתובת ה-URL של Torii, את מזהה הרשת ואת החשבון עם המפתח הפרטי שלו. הלקוח חותם על כל עסקה במפתח הזה.
+
+כדי ליצור מזהה חשבון למפתח חדש:
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` יוצרת מפתח ML-DSA-65.
+
+### קריאה {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+`list` מבקשת את העמוד הבא כשהלולאה מגיעה אליו. `list_page` קוראת עמוד אחד. `Collection` נותן שם לכל רשימה, כגון `Domains`, `Accounts`, `AssetDefinitions`, `Nfts` ו-`Transactions`.
+
+### שליחה ואישור {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+ארגומנט העמלה קובע שהחשבון החותם משלם. `submit` בונה את העסקה, מבקשת מ-Torii את העמלה המדויקת שלה, מוסיפה את המגבלות שהתקבלו, חותמת, שולחת וממתינה עד שהעסקה מגיעה למצב `Applied`. `submit_all` מכניסה כמה הוראות לעסקה אחת.
+
+כדי לשמור את הגיבוב לפני השליחה, בצעו את אותם שלבים בעצמכם:
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### הזרמת אירועים {#stream-events}
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+פתחו את הזרם לפני השליחה. הוא פועל בזמן אמת בלבד: הוא אינו מתחבר מחדש ואינו שולח שוב אירועים קודמים. אחרי הפרעה, קראו את סטטוס העסקה.
+
+`account.blocks().subscribe(height)` מזרימה בלוקים מלאים. לחשבון נחוצה ההרשאה `CanReadAllLedgerData`.
+
+### טיפול בשגיאות {#handle-errors}
+
+קריאות וזרמים מחזירים `iroha::Error`:
+
+| גרסה | משמעות |
+| --- | --- |
+| `Api` | Torii דחה את הבקשה. `code()` מחזירה את קוד השגיאה. |
+| `InvalidListQuery` | השאילתה אינה תקינה. ה-SDK לא שלח אותה. |
+| `Http` | לתגובה יש סטטוס שגיאה בלי שגיאה מובנית. |
+| `Transport`, `Timeout` | הבקשה נכשלה או נמשכה זמן רב מדי. |
+| `StreamClosed`, `StreamProtocol` | זרם האירועים הסתיים בשגיאה. |
+
+`submit` מחזירה `eyre::Report`. בצעו לו downcast כדי למצוא את הסיבה. `TransactionRejectionReason` מכיל את סיבת הדחייה. `TransactionDispatchOutcomeUnknownError` פירושו שהעסקה עדיין עשויה להצליח: בדקו לפי הגיבוב שלה, ואל תשלחו עסקה חדשה.
+
+## דוגמאות נוספות {#find-more-examples}
+
+כדי לראות איך משתמשים בממשקי Rust בפועל, עיינו ב:
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
 
-לתהליכי escrow המנוהלים ב-ledger, ראו [escrow מובנה לנכסים](/he/blockchain/escrow.md#rust-sdk). מודל הנתונים של Rust מספק כיום את הכיסוי המלא ביותר בעל טיפוסים עבור escrow של שוק, נעילות נכסים כלליות, escrow אנונימי, שאילתות ואירועים.
+ה-crate כולל גם סליקה פרטית, פעולות תשלום עמידות, קודי QR לתשלום, שאילתות על חבילות Musubi ו[שיחות Kaigi](/he/guide/tutorials/kaigi.md).
 
-אתה יכול לשחזר תמונת מצב של עזרה מקומית CLI עם:
+לתהליכי נאמנות שספר החשבונות מנהל, ראו [נאמנות מובנית לנכסים](/he/blockchain/escrow.md#rust-sdk). למודל הנתונים של Rust יש כרגע הכיסוי המלא ביותר עם טיפוסים לנאמנות לזירת מסחר, לנעילות נכסים כלליות, לנאמנות אנונימית, לשאילתות ולאירועים.
+
+כדי לכתוב לקובץ את חומר העזר המלא של ה-CLI, הריצו:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+cargo run --release -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli.md
 ```
-
-## הערות {#notes}
-
-- CLI מספקת כיום כיסוי טוב יותר מאשר המסמכים של תיבת קופסה עצמאית.
-- עבור זרמים בסגנון המפעיל, המסמך CLI הוא המקור הנוכחי ביותר.

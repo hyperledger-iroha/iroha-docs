@@ -1,71 +1,79 @@
 ---
 translation_locale: fr
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: 98e5c7e9db1ba8468cfd5409409b0e8d02251311dc85492f7b71675e983dc4fd
+translation_source_hash: 7ee9f4ca3641323302fe3ba14cee800f8ebb9c2b22a81f10a0cfdd4b11daf206
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Soumettre et vérifier les transactions {#submit-and-verify-transactions}
+# Soumettre et vérifier des transactions {#submit-and-verify-transactions}
 
 ## Résultat {#outcome}
 
-Préflight d'une transaction Taira, accepter une estimation exacte des frais, la signer et la soumettre, attendre la finalité appliquée et vérifier la transaction engagée par le hachage cryptographique.
+Contrôlez au préalable une transaction Taira, acceptez un devis de frais exact, signez et soumettez la transaction, attendez la finalité Applied et vérifiez par son hash la transaction finalisée.
+
+<FlowScene name="feeQuote">
+
+1. Le client envoie la transaction non signée à Torii et demande un devis de frais.
+2. Torii renvoie les frais exacts.
+3. Le client ajoute le devis à la transaction et la signe.
+4. Le client soumet la transaction signée une seule fois.
+5. Les validateurs la finalisent dans un bloc.
+6. Le client demande le statut jusqu’à lire `Applied`.
+
+</FlowScene>
 
 ## Prérequis {#prerequisites}
 
-- Un `taira.client.toml`, `taira.tx-metadata.json` et `TAIRA_ACCOUNT_ID` financé produit par [Connectez-vous à Taira](./connect-to-taira.md).
-- Le `iroha` CLI et `jq` actuels.
-- Un dispositif de signature cryptographique jetable Taira. Ne réutilisez pas sa clé ni ces commandes d'écriture sur Minamoto.
+- Un `taira.client.toml` approvisionné et le `TAIRA_ACCOUNT_ID` obtenu avec [Se connecter à Taira](./connect-to-taira.md).
+- La CLI `iroha` actuelle et `jq`.
+- Un signataire Taira jetable. Ne réutilisez ni sa clé ni ces commandes d’écriture sur Minamoto.
 
 ## Étapes {#steps}
 
-### 1. Prévoler le point de terminaison API, le principal d'autorisation et le solde des frais {#_1-preflight-the-endpoint-authority-and-fee-balance}
+### 1. Vérifier au préalable le point de terminaison, l’autorité et le solde pour les frais {#_1-preflight-the-endpoint-authority-and-fee-balance}
 
-Lisez d'abord la vue de données de point dans le temps de la file d'attente, puis prouvez que le solde des frais du principal d'autorisation est visible. Lisez l'ID de définition d'actif Base58 à partir des métadonnées générées par la recette de connexion.
+Lisez d’abord l’instantané de la file d’attente, puis prouvez que le solde de l’autorité destiné aux frais est visible.
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.gas_asset_id' taira.tx-metadata.json)"
-
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Arrêtez si le compte ou le solde des frais est absent. Une instruction valide ne peut pas passer l'admission des frais si son principal d'autorisation ne peut pas payer.
+Arrêtez-vous si le compte ou le solde pour les frais est absent. Une instruction valide ne peut pas être admise au contrôle des frais lorsque son autorité ne peut pas payer.
 
-### 2. Citez, signez et soumettez une fois {#_2-quote-sign-and-submit-once}
+### 2. Obtenir un devis, signer et soumettre une seule fois {#_2-quote-sign-and-submit-once}
 
-Le CLI envoie la charge utile exacte non signée pour une estimation de prix des frais, lie l'intention de paiement acceptée dans la transaction, signe et soumet. Le mode JSON renvoie le hachage cryptographique de la transaction, la transaction signée et le devis accepté ensemble.
+La CLI envoie la charge utile exacte non signée pour obtenir un devis de frais, lie l’intention de paiement acceptée à la transaction, signe et soumet. Le mode JSON renvoie ensemble le hash de la transaction, la transaction signée et le devis accepté.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-submit-verify' \
+  tx ping --msg 'cookbook-submit-verify' \
   > taira-submission.json
 
 jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-Ne pas utiliser `--no-wait` dans cette recette. La commande attend une confirmation avant d'écrire un enregistrement de résultat de protocole réussi.
+N’utilisez pas `--no-wait` dans cette recette. La commande attend la confirmation avant d’écrire un reçu de réussite.
 
-### 3. Attendre l'état de traitement final du pipeline {#_3-wait-for-terminal-pipeline-state}
+### 3. Attendre l’état final du pipeline {#_3-wait-for-terminal-pipeline-state}
 
-Utilisez l'assistant de statut saisi au lieu de déduire le succès de l'acceptation ou de l'admission dans la file d'attente de HTTP. Avec `--wait`, le périmètre de routage sûr est sélectionné automatiquement et la cible par défaut est la finalité appliquée.
+Utilisez la commande de statut typée au lieu de déduire la réussite de l’acceptation HTTP ou de l’admission dans la file d’attente. Avec `--wait`, la commande interroge l’ensemble du réseau et ne réussit que lorsque la transaction est Applied.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000 \
@@ -74,22 +82,22 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` et `Expired` sont des échecs définitifs, pas des états de succès pouvant être réessayés. Enregistrez leur raison avant de modifier ou de reconstruire la transaction.
+`Rejected` et `Expired` sont des échecs définitifs, et non des états de réussite à réessayer. Consignez leur motif avant de modifier ou de reconstruire la transaction.
 
 ### 4. Lire la transaction enregistrée {#_4-read-the-stored-transaction}
 
-Le statut du pipeline de traitement indique si le traitement est terminé. Une requête de transaction vérifie que la transaction admise est stockée sous le même hachage cryptographique.
+Le statut de pipeline indique si le traitement est terminé. Une requête sur la transaction vérifie que la transaction admise est stockée sous le même hash.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction get --hash "$TAIRA_TX_HASH" \
+  tx get --hash "$TAIRA_TX_HASH" \
   > taira-transaction.json
 
 jq . taira-transaction.json
 ```
 
-L'explorateur est une seconde surface d'observation en lecture seule. Il peut prendre un certain retard par rapport à la finalité du pipeline de traitement.
+L’explorateur est une seconde vue, en lecture seule, de la même transaction. Il écrit le hash en majuscules avec une somme de contrôle, sous la forme `hash:<HEX>#<CHECKSUM>`.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -97,11 +105,21 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Pour une instruction qui change l'état, terminez par une requête de l'objet qui a été modifié. Les recettes [Métadonnées](./metadata.md), [Actifs fongibles](./fungible-assets.md) et [NFTs](./nfts.md) incluent ces lectures après l'état.
+Pour envoyer vos propres instructions, transmettez-en un tableau JSON à `tx stdin` par un tube. Toute commande d’écriture de la CLI affiche ses instructions au lieu de les soumettre lorsque vous ajoutez `--emit-instructions`, et `--stdin-instructions` place les instructions reçues par le tube avant celles de la commande. Cet exemple envoie deux instructions dans une seule transaction atomique :
+
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+Pour une instruction qui modifie l’état, terminez par une requête sur l’objet modifié. Les recettes [Métadonnées](./metadata.md), [Actifs fongibles](./fungible-assets.md) et [NFT](./nfts.md) comprennent ces lectures de l’état obtenu.
 
 ## Vérifier {#verify}
 
-Vérifiez que les trois enregistrements correspondent au même hachage cryptographique et que l'explorateur ne signale plus un état en attente :
+Vérifiez que les trois enregistrements concordent sur le même hash et que l’explorateur n’indique plus d’état en attente :
 
 ```bash
 test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
@@ -109,24 +127,25 @@ test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/explorer/transactions/$TAIRA_TX_HASH" \
   | jq -e --arg hash "$TAIRA_TX_HASH" \
-    '.hash == $hash and .status == "Committed"'
+    '(.hash | ascii_downcase | contains($hash)) and .status == "Committed"'
 ```
 
-Conservez l'enregistrement du résultat du protocole de soumission et le statut final comme preuve de test. Ils contiennent du matériel de transaction public, pas la clé de signature.
+Conservez le reçu de soumission et le statut définitif comme preuves de test. Ils contiennent des données publiques de transaction, pas la clé de signature.
 
 ## Dépannage {#troubleshooting}
 
-- HTTP `202` ou un statut en file d'attente ne prouve que l'admission. Continuez à interroger le statut saisi jusqu'à ce qu'il soit Appliqué, Rejeté, Expiré ou que le délai imparti soit atteint.
-- Si la soumission expire après avoir retourné une empreinte cryptographique, interrogez cette empreinte cryptographique avant de créer une autre transaction. Une nouvelle soumission à l'aveugle crée une nouvelle charge utile citée et signée.
-- Une estimation du prix des frais peut être rejetée avant la signature. Vérifiez `--fee-payer authority`, `gas_asset_id`, le solde du mandant d'autorisation et l'ID de chaîne du réseau.
-- `Rejected` indique généralement la validation des instructions, les autorisations, les frais ou un état obsolète. Il s'agit d'une preuve confirmée d'une exécution échouée et ne doit pas être reclassé comme une tentative de transport.
-- Un explorateur `404` immédiatement après l'application peut présenter un retard d'indexation. Réessayez la lecture ; ne soumettez pas à nouveau la transaction.
-- Si une instruction privilégiée fonctionne sur un localnet généré mais que Taira la rejette, obtenez la permission exacte Taira ou l'affectation de l'espace de noms régulé. Le résultat local n'accorde pas le principal d'autorisation du réseau public.
+- Un `202` HTTP ou un statut de mise en file d’attente ne prouve que l’admission. Continuez à interroger le statut typé jusqu’à Applied, Rejected, Expired ou l’expiration du délai fixé.
+- Si la soumission expire après avoir renvoyé un hash, interrogez ce hash avant de construire une autre transaction. Soumettre de nouveau à l’aveugle crée une nouvelle charge utile, avec un nouveau devis et une nouvelle signature.
+- Pour un paiement qui ne doit pas être envoyé deux fois, signez-le avec `tx prepare --journal <DIR> < instructions.json`, puis envoyez-le avec `tx submit --journal <DIR>`. Après une interruption, `tx resume` suit la même transaction signée et n’en envoie jamais de nouvelle.
+- Un devis de frais peut être rejeté avant la signature. Vérifiez `--fee-payer authority`, le solde XOR de l’autorité et l’ID de réseau.
+- `Rejected` indique généralement un problème de validation des instructions, de permissions, de frais ou d’état périmé. C’est la preuve, inscrite au registre, d’une exécution échouée ; ne la requalifiez pas en nouvelle tentative de transport.
+- Un `404` de l’explorateur juste après Applied peut signifier que le nœud que vous avez atteint est en retard d’un bloc. Réessayez la lecture ; ne soumettez pas à nouveau la transaction.
+- Si une instruction privilégiée fonctionne sur un réseau local généré mais que Taira la rejette, obtenez la permission Taira exacte ou l’attribution d’un espace de noms par la gouvernance. Le résultat local n’accorde aucune autorité sur le réseau public.
 
-## Source et documents connexes {#source-and-related-docs}
+## Sources et documentation connexe {#source-and-related-docs}
 
-- [Soumission de transaction et mise en œuvre du devis de frais au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Mise en œuvre et tests de la confirmation de transaction au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/src/client.rs)
+- [Implémentation de la soumission des transactions et du devis de frais au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Implémentation et tests de la confirmation des transactions au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/src/client.rs)
 - [Transactions](/fr/blockchain/transactions.md)
 - [Guide de la CLI](/fr/get-started/operate-iroha-via-cli.md)
-- [Torii API points de terminaison](/fr/reference/torii-endpoints.md)
+- [Points de terminaison Torii](/fr/reference/torii-endpoints.md)

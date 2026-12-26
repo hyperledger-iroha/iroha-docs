@@ -1,34 +1,33 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Уугуул хөрөнгийн эскроу {#native-asset-escrow}
+# Хөрөнгийн нэйтив эскроу {#native-asset-escrow}
 
-Өндөрлөгийн арилжааны натив эскроу нь тоон хөрөнгийн хувьд блокчейн бүртгэлийн хадгалалтын механизмын удирддаг хэлбэр юм. Хөрөнгийг програмын эзэмшдэг данс руу илгээхийн оронд, мөн түүн дээр тулгуурлахын оронд тэр дансыг хамгаалах өргөдлийн код, баталгаажсан ISIs утгыг тодорхой протокол хадгалалтын данс руу шилжүүлэх ба баталгаажлалтын амьдралын мөчүүдийг дэлхийн төлөвт бүртгэх.
+Нэйтив эскроу бол тоон хөрөнгөд зориулсан, бүртгэлийн удирддаг хариуцан хадгалах механизм юм. Хөрөнгийг аппликейшний эзэмшдэг данс руу илгээж, тэр дансыг хамгаалахад аппликейшний кодод найдахын оронд эскроугийн ISI үнэ цэнийг протоколын детерминистик хариуцан хадгалах данс руу шилжүүлж, эскроугийн амьдралын мөчлөгийг дэлхийн төлөвт бичдэг.
 
-Танай зах зээлийн санхүүгийн гүйлгээний шийдвэрлэлийг нутгийн эскроу ашиглах, Aitai загварын хэв шинжийн төлбөрийн зохицуулалт, үе шатны түгжээ, блокчэйн бүртгэлийн амьдралын мөчлөгийн төлөвт харагдах шаардлагатай хамгаалагдсан эскроу ажлын урсгалууд.
+Нэйтив эскроуг худалдааны талбарын тооцоо, Aitai маягийн гинжээс гадуурх төлбөрийн зохицуулалт, үе шатны түгжээ, нэрлэсэн данснууд нөхцөл биелснийг гэрчлэхэд суллагддаг төлбөрт ашиглана уу. Бичлэг бүр бүртгэлийн ил төлөв юм.
 
-## Өгүүлэмжүүд {#concepts}
+## Үндсэн ойлголт {#concepts}
 
-|Түвшин|Тайлбар|
+| Ойлголт | Тайлбар |
 | --- | --- |
-| `EscrowId` |клиент сонгосон, криптографийн хэш ороосон таньж мэдэгдэх тэмдэгт хүсэж байна. Энэ нь ил тод ба нэрээ нууцалсан хадгаламжуудад давхцахгүй байх ёстой.|
-| `AssetEscrowRecord` | Ил тод тоон хөрөнгийн хадгаламж эсвэл түгжээний бичлэг.|
-| `AnonymousAssetEscrowRecord` | Nullifier, амлалт болон нотолгооны хавсралтаар баталгаажсан хамгаалалттай эскроугийн бүртгэл. |
-|Хадгаламжийн данс|Гинжний ID, хадгалах ID, болон хөрөнгийн тодорхойлолтоос гаралтай тодорхойлогдсон протоколын данс.|
-|Баримт нотолгооны криптографийн хэшүүд|Нотлох баримтыг криптографийн хэш нь нэхэмжлэл, шийдвэр, зурвас, хадгалалтын техникийн тайлан, эсвэл бусад гадаадлалт нотлох баримтыг тодорхойлох боломжтой. Нотлох баримтын агуулга нь эскроу бүртгэлд хадгалагддаггүй.|
+| `EscrowId` | Дуудагчийн сонгосон, хэшийг агуулсан танигч. Сүлжээ даяарх бүх эскроу, түгжээний дунд давтагдашгүй байх ёстой. |
+| `AssetEscrowRecord` | Нэг эскроу эсвэл түгжээний бичлэг. Төрөл нь `Marketplace`, `Lock` эсвэл `Conditional`. |
+| Хариуцан хадгалах данс | Сүлжээний ID, эскроугийн ID, хөрөнгийн тодорхойлолтоос гаргасан детерминистик протоколын данс. Түүний түлхүүр хэнд ч байхгүй. |
+| Нотлох баримтын хэш | Нотлох баримтын хэш нь нэхэмжлэх, шүүхийн шийдвэр, мессеж, хадгалалтын манифест эсвэл гинжээс гадуурх бусад нотлох баримтыг тодорхойлж болно. Нотлох баримтын агуулга өөрөө эскроугийн бичлэгт хадгалагддаггүй. |
 
-Тунгалаг бичиг баримт нь худалдагч, сонголтоор худалдан авагч, хөрөнгийн тодорхойлолт, нийт дүн, хадгалалтын данс, амьдралын мөчлөгийн статус, зан үйл төрлийг, үлдсэн дүнг, сонголтоор гаргах эрхийн үндэслэл, сонголтоор хүчин төгөлдөр хугацааны тэмдэг, нотолгооны криптографын хэшүүд, цаг хугацааны тэмдэг, мөн сонголтоор шийдвэрлэлийн дэлгэрэнгүй мэдээллийг агуулна.
+Бичлэгт худалдагч, заавал биш худалдан авагч, хөрөнгийн тодорхойлолт, нийт дүн, хариуцан хадгалах данс, амьдралын мөчлөгийн статус, төрөл, үлдсэн дүн, заавал биш суллах эрхтэй данс, заавал биш дуусах хугацаа, нотлох баримтын хэшүүд, нөхцөлүүд, цагийн тэмдэглэгээ, заавал биш шийдвэрлэлтийн дэлгэрэнгүй багтана.
 
-Эскроуны дүн нь эерэг тоон хөрөнгө байх ёстой бөгөөд хөрөнгийн тодорхойлолтын тоон үзүүлэлттэй нийцсэн байх шаардлагатай. Эскроу эсвэл түгжээг идэвхтэй байхад ерөнхий хөрөнгө шилжүүлэлтүүд хадгалалтын дансыг хоослох боломжгүй; хадгалалтын гарах замууд нь доор тайлбарласан эскроу ISIs юм.
+Эскроугийн дүн эерэг тоон хөрөнгийн хэмжээ байх ба хөрөнгийн тодорхойлолтын тоон тодорхойлолттой таарах ёстой. Эскроу эсвэл түгжээ идэвхтэй байхад хөрөнгийн энгийн шилжүүлэг хариуцан хадгалах данснаас мөнгө гаргаж чадахгүй; хадгалалтаас гарах зам нь зөвхөн доор тайлбарласан эскроугийн ISI юм. Идэвхтэй эскроу ашиглаж байхад хөрөнгийн тодорхойлолтыг бүртгэлээс хасаж болохгүй.
 
-## Зах зээлийн итгэмжлэгдсэн хадгаламж {#marketplace-escrow}
+## Худалдааны талбарын эскроу {#marketplace-escrow}
 
-Зах зээлийн эскроу нь гадаад төлбөр эсвэл хүргэлтийн ажлын урсгалтай хамт блокчэйн дэх хөрөнгийг гаргах үйл явцыг зохицуулдаг.
+Худалдааны талбарын эскроу нь хөрөнгийг гинжин дээр суллахыг гинжээс гадуурх төлбөр эсвэл хүргэлтийн ажлын урсгалтай уялдуулна.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI |Энийг хэн ирүүлдэг вэ|Нөлөө|
+| ISI | Хэн илгээдэг | Үйлчлэл |
 | --- | --- | --- |
-| `OpenAssetEscrow` |Худалдагч|Худалдагчийн тоон хөрөнгийг протоколын хадгалалтанд түгжиж, `Open` зах зээлийн бүртгэлийг үүсгэнэ.|
-| `AcceptAssetEscrow` |Худалдан авагч|Худалдан авагчаас бүртгэж, `Open`-г `Accepted` руу шилжүүлнэ. Худалдагч өөрийн зуучлалын дансыг хүлээн авч чадахгүй.|
-| `MarkEscrowPaymentSent` |Хүлээн авсан худалдан авагч|Худалдан авагч офф-чейн төлбөрийг илгээсний дараа `Accepted`-ийг `PaymentSent` руу шилжүүлнэ.|
-| `ReleaseAssetEscrow` |Худалдагч| `PaymentSent`-г `Released`-рүү шилжүүлж, бүрэн хадгаламжийн дүнг худалдан авагчаар дамжуулдаг.|
-| `CancelAssetEscrow` |Худалдагч|Төлбөр тэмдэглэгдэхээс өмнө `Open` эсвэл `Accepted`-ийг `Cancelled` руу шилжүүлж, худалдагчид буцаан төлбөрлөнө.|
-| `OpenEscrowDispute` |Худалдаачин эсвэл хүлээн зөвшөөрөгдсөн худалдан авагч| `Accepted` эсвэл `PaymentSent`-ийг `Disputed` руу шилжүүлж, нотлох баримтын криптографийн хэшийг нэмнэ.|
-| `ResolveEscrowDispute` |Данс `CanResolveEscrowDispute`-тай| `Disputed`-г `Resolved` руу шилжүүлж, мөнгийг худалдагч ба худалдан авагчийн хооронд хуваана.|
+| `OpenAssetEscrow` | Худалдагч | Худалдагчийн тоон хөрөнгийг протоколын хариуцан хадгалалтад түгжиж, `Open` төлөвтэй худалдааны талбарын бичлэг үүсгэнэ. |
+| `AcceptAssetEscrow` | Худалдан авагч | Худалдан авагчийг бичиж, `Open`-оос `Accepted` руу шилжүүлнэ. Худалдагч өөрийн эскроуг хүлээн зөвшөөрч болохгүй. |
+| `MarkEscrowPaymentSent` | Хүлээн зөвшөөрсөн худалдан авагч | Худалдан авагч гинжээс гадуурх төлбөрийг илгээсний дараа `Accepted`-ээс `PaymentSent` руу шилжүүлнэ. |
+| `ReleaseAssetEscrow` | Худалдагч | `PaymentSent`-ээс `Released` руу шилжүүлж, эскроуд байгаа бүх дүнг худалдан авагчид шилжүүлнэ. |
+| `CancelAssetEscrow` | Худалдагч | `Open` эсвэл `Accepted`-ээс `Cancelled` руу шилжүүлж, төлбөр илгээсэн гэж тэмдэглэхээс өмнө худалдагчид буцаан олгоно. |
+| `OpenEscrowDispute` | Худалдагч эсвэл хүлээн зөвшөөрсөн худалдан авагч | `Accepted` эсвэл `PaymentSent`-ээс `Disputed` руу шилжүүлж, нотлох баримтын хэшүүдийг нэмнэ. |
+| `ResolveEscrowDispute` | `CanResolveEscrowDispute`-тэй данс | `Disputed`-ээс `Resolved` руу шилжүүлж, дүнг худалдан авагч ба худалдагчийн хооронд хуваана. |
 
-Маргаан шийдвэрлэх хэмжээ нь сөрөг бус байх ёстой бөгөөд `buyer_amount + seller_amount` нь хадгаламжийн хэмжээнд тэнцүү байх ёстой. Тэг утгатай санхүүгийн шилжүүлгийн хэсгүүдийг зөвшөөрөх боловч бүхэл бүтэн хуваалт нь түгжигдсэн үлдэгдлийг хамрах ёстой.
+Маргаан шийдвэрлэх дүнгүүд сөрөг байж болохгүй бөгөөд `buyer_amount + seller_amount` нь эскроугийн дүнтэй тэнцүү байх ёстой. Тэг дүнтэй хэсэг байж болно, гэхдээ хуваалт бүхэлдээ түгжсэн үлдэгдлийг бүрэн хамрах ёстой.
 
-### Rust Жишээ {#rust-example}
+### Rust жишээ {#rust-example}
 
-Энэ жишээ нь борлуулагч ба худалдан авагчийн дансууд аль хэдийн бий гэсэн таамаглалтай, хөрөнгийн тодорхойлолт тоон хэлбэрээр бүртгэгдсэн, мөн борлуулагчийн үлдэгдэл хангалттай байгаа гэж үздэг.
+Энэ жишээ худалдагч, худалдан авагчийн данс аль хэдийн байгаа, хөрөнгийн тодорхойлолт тоон хэлбэрээр бүртгэгдсэн, худалдагч хангалттай үлдэгдэлтэй гэж үзнэ. Данс бүр өөрийн гүйлгээний хураамжийг төлнө. `submit` гүйлгээ эцэслэгдсэний дараа буцна.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
-## Ерөнхий хөрөнгийн түгжээ {#generic-asset-locks}
+Үр дүнг унших талаар [Лавлах хүсэлт ба үйл явдал](#queries-and-events) хэсгийг үзнэ үү.
 
-Хөрөнгө түгжээнүүд нь ижил хадгалалтын бүртгэлийн төрлийг ашигладаг боловч тэд худалдагч-зорилтот санал биш юм. Тэд хөрөнгийг очих данс руу түгжиж, сонголтоор тусдаа хөрөнгийг татах эрхийг баталгаажуулах эрх бүхий этгээдийг шаарддаг.
+## Хөрөнгийн ерөнхий түгжээ {#generic-asset-locks}
 
-| ISI |Энийг хэн ирүүлдэг вэ|Нөлөө|
+Хөрөнгийн түгжээ нь хариуцан хадгалалтын ижил төрлийн бичлэг ашигладаг боловч худалдан авагч, худалдагчийн хоорондын санал биш. Энэ нь хөрөнгийг хүлээн авах дансанд зориулж түгжих ба шаардлагатай бол түгжээнээс олгоход суллах эрхтэй тусдаа данс шаардаж болно.
+
+| ISI | Хэн илгээдэг | Үйлчлэл |
 | --- | --- | --- |
-| `OpenAssetLock` |Эх данс|Эерэг дүнг түгжиж, зорьсон газрыг бичлэгийг худалдан авагч гэж тэмдэглэж, төлөвийг `Locked` болгон тохируулна.|
-| `DrawdownAssetLock` |Гаргах зөвшөөрлийн гол этгээд, эсвэл гаргах зөвшөөрлийн гол этгээд тогтоогдоогүй тохиолдолд чиглэлийн газар|Үлдсэн хадгалалтыг хэсэгчлэн эсвэл бүхэлд нь очих газарт шилжүүлдэг.|
-| `CancelAssetLock` |Түлхүүр онгойлгч|Идэвхтэй түгжээг цуцалж, үлдсэн мөнгийг нээсэн хүнд буцаана.|
-| `ExpireAssetLock` |Хугацаа дууссаны дараа ямар ч гүйлгээний зөвшөөрлийн үндсэн нөхцөл|Өнгөрсөн хугацаанд `expires_at_ms` гэсэн түгжээг дуусгаж, үлдсэн дүнг нээсэн хүнд буцааж өгнө.|
+| `OpenAssetLock` | Эх данс | Эерэг дүнг түгжиж, хүлээн авах дансыг бичлэгийн худалдан авагч болгон бичээд, статусыг `Locked` болгоно. |
+| `DrawdownAssetLock` | Суллах эрхтэй данс; тийм данс тогтоогоогүй бол хүлээн авах данс | Хариуцан хадгалж буй үлдсэн дүнгийн хэсгийг эсвэл бүгдийг хүлээн авах дансанд шилжүүлнэ. |
+| `CancelAssetLock` | Түгжээг үүсгэсэн данс | Идэвхтэй түгжээг цуцалж, үлдсэн дүнг тэр дансанд буцаан олгоно. |
+| `ExpireAssetLock` | Эцсийн хугацааны дараа гүйлгээний аль ч эрх бүхий данс | Блокийн цаг `expires_at_ms`-д хүрмэгц түгжээг дуусгавар болгож, үлдсэн дүнг түгжээг үүсгэсэн дансанд буцаан олгоно. `expires_at_ms`-гүй түгжээний хугацаа дуусахгүй. |
 
-`DrawdownAssetLock` нь үлдсэн хэмжээ байхын хэрээр `Locked`-д бүртгэл хөтөлдөг. Үлдсэн хэмжээ тэглэгдэхэд, статус нь `DrawnDown` болж бүртгэл хаагдана.
+`DrawdownAssetLock` болон `CancelAssetLock` хоёулаа гарын үсэг зурагчийн хүлээж буй үлдсэн дүнг агуулна. Өөр гүйлгээ түгжээг түрүүлж өөрчилсөн бол дүн зөрж, заавар амжилтгүй болно. Тиймээс дахин оролдлого хоёр удаа төлж чадахгүй.
+
+Үлдсэн дүн байгаа үед `DrawdownAssetLock` бичлэгийг `Locked` төлөвт үлдээнэ. Үлдсэн дүн тэг болоход статус `DrawnDown` болж, бичлэг хаагдана.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python одоогоор ерөнхий түлхүүрийн хувьд өндөр түвшний туслах функцуудыг ил болгож байна: `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, ба `expire_asset_lock`. Маркетплейс болон Python-аас авсан нэргүй хадгаламжийн хувьд, нэг протокол-стандарт `InstructionBox` JSON-ийг SDK-ын JSON гарцын хаалгаар ашиглах, эсвэл анхан шатны нөөц баригчдыг ил гаргадаг SDK-оор дамжуулан илгээх.
+Эцсийн хугацаатай түгжээний хувьд нээхдээ `Some(expires_at_ms)` дамжуулна уу. Тэр хугацаанаас хойш аль ч данс `ExpireAssetLock::new(lock_id)` илгээж болно.
+
+## Нөхцөлт эскроу {#conditional-escrow}
+
+Нөхцөлт эскроу нь гэрчлэгч гэж нэрлэгдэх тодорхой данснууд нөхцөлүүдийн жагсаалтыг батлах хүртэл мөнгийг түгждэг. Аль ч тал мөнгийг гараар суллах шаардлагагүй: сүүлийн таарсан гэрчлэл бүх дүнг хүртэгчид төлнө.
+
+| ISI | Хэн илгээдэг | Үйлчлэл |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | Эх данс | Эерэг дүнг түгжиж, хүртэгч, нөхцөлүүд, дуусах хугацааг бичнэ. Статус `Locked` болно. |
+| `AttestEscrowCondition` | Нөхцөлд нэрлэсэн гэрчлэгч | Дараагийн нөхцөлийн утгыг бичнэ. Сүүлийн нөхцөл бүх дүнг хүртэгчид суллаж, статусыг `Released` болгоно. |
+| `ExpireConditionalEscrow` | Эцсийн хугацааны дараа гүйлгээний аль ч эрх бүхий данс | Бүх дүнг эскроуг үүсгэсэн дансанд буцаан олгож, статусыг `Expired` болгоно. |
+
+<FlowScene name="conditionalEscrow">
+
+1. Эскроуг үүсгэсэн данс мөнгийг хэн ч гарын үсэг зурж чадахгүй хариуцан хадгалах дансанд түгжинэ.
+2. Гэрчлэгч бүр өөрийн нөхцөлийг дарааллаар нь батална.
+3. Сүүлийн баталгаа бүх дүнг хүртэгчид төлнө.
+4. Эцсийн хугацаа түрүүлж өнгөрвөл хэн ч эскроуг үүсгэсэн дансанд буцаан олгох үйлдлийг эхлүүлж чадна.
+
+</FlowScene>
+
+Хоёр төрлийн нөхцөл бий:
+
+- `Oracle` нь нэг гэрчлэгч, дарааллын дугаар, нэг шалгуурыг нэрлэнэ. Шалгуур нь Буль, текст эсвэл хэмжээний утгыг харьцуулдаг `Equals`, эсвэл хязгаар хүртэлх хэмжээг хүлээн авдаг `QuantityAtMost` байна.
+- `Within` нь эскроуг үүсгэсэн блокоос тоолох хугацааны цонх тогтооно. Нэг эскроу хамгийн ихдээ нэгтэй байж болно.
+
+Дараах дүрмүүд үйлчилнэ:
+
+- Эскроу давтагдашгүй ID бүхий 1-ээс 64 нөхцөлтэй, дор хаяж нэг нь `Oracle` байна. Нотлох баримтын 64 хүртэлх хэш агуулж болно.
+- Дарааллын дугаар 1-ээс эхэлж, завсаргүй байна. Гэрчлэгчид тэр дарааллаар үйлдэл хийх ёстой.
+- Шалгуурт тэнцээгүй утгатай гэрчлэлийг татгалзах бөгөөд юу ч өөрчлөгдөхгүй.
+- Эцсийн хугацаа нь `expires_at_ms` эсвэл `Within` цонхны төгсгөлийн аль эрт нь байна. Түүнээс хойшхи гэрчлэлийг татгалзана.
+- Эскроуг үүсгэсэн данс түүнийг цуцлах, өөрчлөх боломжгүй.
+
+Энэ жишээнд агуулах хүргэлтийг баталж, дараа нь байцаагч хамгийн ихдээ 8 градусын температур мэдээлнэ:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+Нөхцөлт эскроу атомар тооцооны нэг хэсэг мөн байж болно. [Санхүүгийн хэрэгсэл](/mn/blockchain/financial-instruments.md#settlement) хуудсыг үзнэ үү.
+
+## Гэрээний удирддаг түгжээ {#contract-controlled-locks}
+
+Ухаалаг гэрээ зөвхөн өөрөө хөдөлгөж чадах түгжээг эзэмшиж болно. Төлөгч гэрээний дуудлагад гарын үсэг зурж, гэрээ тэр гүйлгээнд түгжээг үүсгэнэ. Үүний дараа төлөгч ч, хүлээн авах тал ч түгжээнээс шууд олгох, цуцлах, хугацааг нь дуусгах боломжгүй: өөрчлөлт бүр тэр байршуулсан гэрээнээс ирэх ёстой.
+
+Kotodama гэрээнүүд дараах функцүүдийг ашиглана:
+
+| Функц | Үйлчлэл |
+| --- | --- |
+| `ledger::asset_lock::open` | Гэрээний сонгосон түлхүүрийн дор тодорхой дүнг түгжинэ. |
+| `ledger::asset_lock::drawdown` | Үлдсэн дүнгийн зарим эсвэл бүгдийг хүлээн авах талд төлнө. |
+| `ledger::asset_lock::cancel` | Үлдсэн дүнг төлөгчид буцаан олгоно. |
+| `ledger::asset_lock::expire` | `expires_at_ms`-ийн дараа үлдсэн дүнг буцаан олгоно. |
+
+`release_until_ms` нь гэрээ төлбөр гаргаж чадах хамгийн сүүлийн хугацааг тогтооно. `cancel_not_before_ms` нь цуцалж чадах хамгийн эхний хугацааг тогтооно. Хоёулаа түгжээг үүсгэхэд тогтоно. `OpenControlledAssetLockV1` зэрэг харгалзах ISI-ийг данс гэрээний дуудлагаас гадуур илгээвэл татгалзана.
 
 ## Маргаан {#disputes}
 
-Зах зээлийн зуучлал `Accepted` эсвэл `PaymentSent`-ээс маргаан үүсгэж болно. Зөвхөн бүртгэлтэй худалдаачин эсвэл худалдан авагч л маргаан нээж болох юм. Маргааны шийдэл нь `CanResolveEscrowDispute`-ыг шаарддаг бөгөөд үүнийг шууд шийдвэрлэгчийн дансанд олгох эсвэл үүргээс удамшуулан авах боломжтой.
+Худалдааны талбарын эскроу `Accepted` эсвэл `PaymentSent` төлөвөөс маргаанд орж болно. Зөвхөн бичлэгт заасан худалдагч эсвэл худалдан авагч маргаан нээж чадна. Шийдвэрлэхэд `CanResolveEscrowDispute` шаардлагатай; үүнийг шийдвэрлэгч дансанд шууд олгох эсвэл үүргээр дамжуулан өвлүүлж болно.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## Нэргүй итгэмжлэгдсэн данс {#anonymous-escrow}
-
-Нэргүй эскроу нь зах зээлийн ижил амьдралын мөчлөгийг ашигладаг ч санхүүжилт болон хаалтын хөрөнгийн шилжүүлэг нь хамгаалалттай байна. Нийтийн бүртгэлд худалдагч, худалдан авагч, төлөв, нотлох баримтын хэш, цагийн тэмдэг болон нотолгоотой холбогдсон шилжилтийн бүртгэл хадгалагдана. Хамгаалалттай тэмдэглэл доторх дүн ба хүлээн авагчийг криптографийн амлалт, nullifier болон нотолгооны хавсралтаар төлөөлүүлнэ.
-
-| Ил тод ISI |Нэргүй ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-Төлбөрийн түрийвч эсвэл нотлох хэрэгслийн хэрэгсэл нь нотлох баримтын хавсралт болон олон нийтэд зориулсан оруулалтыг бүтээх ёстой. Нээх нь нэг зуучлалын криптографын баталгааны утгыг үүсгэдэг. Гаргах, цуцлах, мөн нэрээ нууцалсан маргаан шийдвэрлэхэд яг нэг криптографийн баталгааны үнийг зарцуулах ёстой бөгөөд үйлдлийг хэрэгжүүлэхэд шаардлагатай худалдан авагч, худалдагч, эсвэл хуваасан гаралтын криптографийн баталгааны утгуудыг үүсгэх ёстой.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Доорх хамгаалагдсан гүйлгээний загварыг үзнэ үү: [Нэргүй гүйлгээ](/mn/blockchain/anonymous-transactions.md).
+## SDK ашиглах {#sdk-usage}
 
-## SDK Ашиглалт {#sdk-usage}
+SDK нэйтив эскроугийн өөр өөр хэсгийг хамардаг. Rust бүрэн төрөлжүүлсэн өгөгдлийн загвартай.
 
-Эскроу дэмжлэг SDKs дээр өөр өөрөөр илэрдэг. Rust нь нэг протокол стандарттай төрөлжсөн өгөгдлийн загвартай. Python одоогоор ерөнхий хөрөнгө түгжих туслах хэрэгслүүдийг ил болгож байна. JavaScript ба TypeScript нь Kotodama эскроу хост-функцийн дуудлагыг ашигладаг. Kotlin/JVM ба Swift нь зах зээл болон нэргүй эскроугийн зориулалттай төрөлжүүлсэн өгөгдөл үүсгэгчийг өгдөг.
-
-| SDK |Энэ гадаргыг ашигла|Хүчин чадал|
+| SDK | Ашиглах интерфейс | Хамрах хүрээ |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` |Зах зээлийн итгэмжлэл, ерөнхий түгжигчид, нэргүй итгэмжлэл, асуултууд, ба үйл явдлууд.|
-| [Python](#python-asset-locks) | `Instruction.open_asset_lock`, `TransactionDraft.open_asset_lock`, ба үйлчлүүлэгч `*_and_wait` туслагчид |Ердийн хөрөнгө барьцаанууд. Худалдааны талбай болон нэргүй зуучлалын туслахууд одоогоор анхны зэрэгийн Python аргачлал биш байна.|
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `compileKotodamaProgram` - `@iroha/iroha-js/kotodama-compiler` | Kotodama гэрээний дотор Escrow хост-функцийн дуудлагууд.|
-| [Kotlin / JVM](#kotlin-and-jvm) |`InstructionTemplate` ангиуд `org.hyperledger.iroha.sdk.core.model.instructions` дотор|Зах зээл болон нэрээ нууцлах хадгалах захиалгын тусгай зааврын загварууд.|
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` ба `IrohaSDK.build*Escrow*` туслахууд|Зах зээл ба нэргүй хадгаламжийн Norito JSON зааварчилгааны өгөгдлүүд.|
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | Эскроу, түгжээний бүх заавар, лавлах хүсэлт, үйл явдал. |
+| [Python](#python-asset-locks) | `TransactionDraft`-ийн методууд болон клиентийн `*_and_wait` туслах функцүүд | Хөрөнгийн ерөнхий түгжээ ба нөхцөлт эскроу, мөн бичлэгийн лавлах хүсэлтүүд. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `build*Instruction` функцүүд болон `@iroha/iroha-js/kotodama-compiler`-ийн `compileKotodamaProgram` | Нөхцөлт эскроу, хөрөнгийн түгжээг цуцлах, Kotodama гэрээн доторх эскроугийн дуудлагууд. |
+| [Kotlin / JVM](#kotlin-and-jvm) | `org.hyperledger.iroha.sdk.core.model.instructions` дахь `InstructionTemplate` классууд | Худалдааны талбарын эскроу. |
+| [Swift / iOS](#swift-and-ios) | `NativeEscrowInstructionBuilders` болон `IrohaSDK.build*Escrow*` туслах функцүүд | Худалдааны талбарын эскроу ба хөрөнгийн түгжээг цуцлах. |
 
-Доорх жишээнүүд зааварчилгааны бүтэц дээр төвлөрнө. Дансны санхүүжилт, гарын үсэг удирдах, гүйлгээ хийх нь тус бүрийн SDK энгийн урсгалыг дагана.
+Доорх жишээнүүд заавар бүтээхэд төвлөрнө. Данс санхүүжүүлэх, гарын үсэг удирдах, гүйлгээ илгээх нь SDK бүрийн ердийн урсгалаар явагдана.
 
 ### Rust SDK {#rust-sdk}
 
-Бүрэн нутгийн хамгаалалт эсвэл асуулт/үйл явдлын дэмжлэг хэрэгтэй бол Rust SDK хэрэглэнэ үү. Дээрх жишээнүүд нь зах зээлийн нээгдэлт, ерөнхий түгжээ буцаан таталт, маргаан шийдвэрлэх, мөн `iroha::data_model::isi::escrow`-той нэрээ нууцлах хадгалах бүтээцийг харуулж байна.
+Нэйтив боломжийг бүрэн хамрах эсвэл лавлах хүсэлт, үйл явдлын дэмжлэг хэрэгтэй бол Rust SDK-г ашиглана уу. Дээрх жишээнүүд `iroha::data_model::isi::escrow`-ээр худалдааны талбарын суллалт, ерөнхий түгжээнээс олголт, нөхцөлт суллалт, маргаан шийдвэрлэлтийг харуулна.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python Хөрөнгийн түгжээ {#python-asset-locks}
+`FindAssetEscrowById` нь `CanReadAllLedgerData` зөвшөөрөл шаарддаг. Энэ зөвшөөрөлгүй худалдагч эсвэл худалдан авагч өөрийн бичлэгт `FindAssetEscrowsBySeller` эсвэл `FindAssetEscrowsByBuyer`-ийг ашиглаж болно.
 
-Python SDK нь ерөнхий хөрөнгийн түгжээний хувьд анхны зэрэглэлийн туслахуудыг иллэрүүлдэг. Үүнийг мөчлөгийн төлбөр, гаргалтын эрх бүхий голоор дуудаж авах, нээсэн этгээдээр цуцлах, хугацаа дууссаны буцаан олголтод ашиглаарай.
+### Python дахь хөрөнгийн түгжээ {#python-asset-locks}
+
+Python SDK хөрөнгийн ерөнхий түгжээнд зориулсан бэлэн туслах функцүүдтэй. Эдгээрийг үе шатны төлбөр, суллах эрхтэй дансны олголт, түгжээг үүсгэсэн дансны цуцлалт, хугацаа дууссаны буцаан олголтод ашиглана уу. Клиентийн тохиргоо сүлжээг сонгож, `fee_payment` хураамжийг хэн төлөхийг тогтооно.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-Хоёр талт түгжээгээр хийхдээ `release_authority`-ийг орхино; дараа нь хүлээн авагч данс нь `drawdown_asset_lock`-ийг илгээгээрэй.
+Хоёр талт түгжээнд `release_authority`-г орхино уу; тэгвэл хүлээн авах данс `drawdown_asset_lock`-ийг илгээж чадна. Олголтод `expected_remaining_amount`-ийг орхивол клиент эхлээд бичлэгийг уншиж, одоогийн утгыг нь ашиглана. `cancel_asset_lock_and_wait` тэр аргументыг үргэлж шаарддаг.
+
+Нөхцөлт эскроуд `open_conditional_escrow_and_wait`, `attest_escrow_condition_and_wait`, `expire_conditional_escrow_and_wait`-ийг ашиглана уу. Нөхцөлүүдийг `iroha_python.settlement`-ийн `OracleCondition` болон `DeadlineCondition`-оор бүтээнэ үү.
 
 ### JavaScript ба TypeScript Kotodama {#javascript-and-typescript-kotodama}
 
-JavaScript SDK нь одоогоор шууд нутгийн зуучлалын гүйлгээ бүтээх үйлчилгээ үзүүлдэггүй. JavaScript эсвэл TypeScript програмуудын хувьд Kotodama гэрээг байрлуулдаг бол зуучлалын host-function дуудлагыг Kotodama компайлераар бүрдүүлээрэй.
+JavaScript SDK нөхцөлт эскроугийн зааврыг шууд бүтээдэг:
 
-Эндэхийн эскроу хост-функцийн дуудах үед компилятор нь харанхуй эскроуд зориулсан нарийн хандалтын багцыг олох боломжгүй учир тодорхой хандалтын заавар шаардлагатай байдаг ISIs. Техникийн дуудах `escrow_*` хэрэгслүүдэд зориулсан экспортлогдсон орцонд wildcard заавар ашиглаарай.
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+`buildExpireConditionalEscrowInstruction` эцсийн хугацааны дараах буцаан олголтыг бүтээж, `buildCancelAssetLockInstruction` хөрөнгийн ерөнхий түгжээг цуцална.
+
+Худалдааны талбарын эскроуд `ledger::escrow`-г дуудсан Kotodama гэрээг эмхэтгэнэ үү:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-Маргааныг шийдвэрлэхэд `escrow_open_dispute(offer, evidence)` болон `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`-ийг ашиглана уу. Нэргүй хадгаламжийн сервер функц дуудах нь Norito хүсэлтийн өгөгдлийн байтуудыг хүлээн авдаг, жишээ нь `anonymous_escrow_open_offer(request)`.
+Бусад функц нь `ledger::escrow::accept`, `mark_payment_sent`, `cancel`, `open_dispute`, `resolve_dispute` юм. [Нэйтив эскроугийн жишээ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) худалдааны талбарын амьдралын мөчлөгийг бүтнээр нь хамарна.
 
 ### Kotlin ба JVM {#kotlin-and-jvm}
 
-Kotlin/JVM SDK загварууд төрөлх хадгаламжийг захиалгат зааврын загварууд болгон дүрслэдэг. Тус бүрийн загвар шаардлагатай талбарыг баталгаажуулж, гүйлгээний бүтээгчээр ашигладаг нэг протокол-стандарт аргументийн газрын зурагт нээлттэй болгодог.
+Kotlin/JVM SDK нэйтив эскроуг тусгай зааврын загвар болгон илэрхийлдэг. Загвар бүр шаардлагатай талбаруудыг шалгаж, гүйлгээ бүтээгчийн ашигладаг аргументуудын каноник харгалзааг өгнө.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-Нэргүй загваруудыг `OpenAnonymousAssetEscrowInstruction`, `AcceptAnonymousAssetEscrowInstruction`, `MarkAnonymousEscrowPaymentSentInstruction`, `ReleaseAnonymousAssetEscrowInstruction`, `CancelAnonymousAssetEscrowInstruction`, `OpenAnonymousEscrowDisputeInstruction`, болон `ResolveAnonymousEscrowDisputeInstruction` болгон ашиглаж болно. Android Java-г хүсэж буй клиентүүд нь Android бүтээмжээс тохирох `NativeEscrowInstructions.*` барилгачинуудыг ашиглаж болно.
+Android дээрх Java дуудагчид Android артефактын харгалзах `NativeEscrowInstructions.*` бүтээгч функцүүдийг ашиглаж болно.
 
 ### Swift ба iOS {#swift-and-ios}
 
-Swift SDK нь Norito JSON payload-ууд болгон эскроу зааврыг бүрдүүлдэг. `NativeEscrowInstructionBuilders`-ийг шууд ашиглаарай, эсвэл таны аппликейшнд аль хэдийн `IrohaSDK` instance байгаа бол тэнцүү `IrohaSDK.build*Escrow*` туслахыг дуудаарай.
+Swift SDK эскроугийн заавруудыг Norito JSON агуулга болгон бүтээдэг. `NativeEscrowInstructionBuilders`-ийг шууд ашиглана уу, эсвэл аппликейшн тань `IrohaSDK` инстанцтай бол харгалзах `IrohaSDK.build*Escrow*` туслах функцийг дуудна уу.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-Нэргүй Swift builder-үүд nullifier-ын жагсаалт, гаралтын амлалтын жагсаалт, нотолгооны dictionary болон сонголттой `rootHint` утгыг хүлээн авна. Маргаан шийдвэрлэгчийн зөвшөөрлийн токеныг `NativeEscrowPermissions.canResolveEscrowDispute`-оор авна.
+`NativeEscrowInstructionBuilders.cancelAssetLock` хөрөнгийн ерөнхий түгжээг цуцална. Маргаан шийдвэрлэгчийн зөвшөөрлийн токеныг `NativeEscrowPermissions.canResolveEscrowDispute`-ээр авч болно.
 
-## Асуултууд болон Үйл явдал {#queries-and-events}
+## Лавлах хүсэлт ба үйл явдал {#queries-and-events}
 
-Статусын хуудсууд, нийцлийн ажлууд, дэмжлэгийн хэрэгслүүдэд эскроу асуулгыг ашиглана уу:
+Эскроугийн лавлах хүсэлтийг статусын хуудас, тулгалтын ажил, дэмжлэгийн хэрэгсэлд ашиглана уу:
 
-|Асуулт|Зорилго|
-| --- | --- |
-| `FindAssetEscrowById` |Нэг тунгалаг хадгаламж эсвэл түгжээг `EscrowId`-аар уншина уу.|
-| `FindAssetEscrows` | Ил тод зуучлал болон түгжигдсэн бүртгэлийг жагсаана уу. |
-| `FindAssetEscrowsBySeller` |Худалдагч эсвэл түгжээ нээгчээс нээгдсэн бүртгэлүүдийг жагсаах.|
-| `FindAssetEscrowsByBuyer` |Худалдан авагч хүлээн зөвшөөрсөн зах зээлийн түр итгэмжлэлийг жагсаах эсвэл зорилтот газарт чиглэсэн түгжээг жагсаах.|
-| `FindAssetEscrowsByStatus` |Бичлэгүүдийг `AssetEscrowStatus`–аар жагсаана уу.|
-| `FindAnonymousAssetEscrowById` |Нэг нэргүй хадгаламжийг `EscrowId`-аас уншина уу.|
-| `FindAnonymousAssetEscrows*` |Бүх бүртгэл, худалдагч, худалдан авагч эсвэл статусын дагуу нэргүй эскроу жагсаах.|
+| Лавлах хүсэлт | Зорилго | Хэн ажиллуулж чадах |
+| --- | --- | --- |
+| `FindAssetEscrowById` | `EscrowId`-аар нэг эскроу эсвэл түгжээг унших. | `CanReadAllLedgerData`-тай данс |
+| `FindAssetEscrows` | Эскроу ба түгжээний бичлэгүүдийг жагсаах. | `CanReadAllLedgerData`-тай данс |
+| `FindAssetEscrowsByStatus` | Бичлэгүүдийг `AssetEscrowStatus`-аар жагсаах. | `CanReadAllLedgerData`-тай данс |
+| `FindAssetEscrowsBySeller` | Худалдагчийн, эсвэл түгжээг үүсгэсэн дансны үүсгэсэн бичлэгүүдийг жагсаах. | Тухайн худалдагч |
+| `FindAssetEscrowsByBuyer` | Худалдан авагчийн хүлээн зөвшөөрсөн худалдааны талбарын эскроу, эсвэл хүлээн авах талд төлдөг түгжээ, нөхцөлт эскроуг жагсаах. | Тухайн худалдан авагч |
+| `FindAssetEscrowsByAssetDefinitionV1` | Нэг хөрөнгийн тодорхойлолтыг агуулсан бүх эскроуг жагсаах. | Хөрөнгийн тодорхойлолтын эзэмшигч |
 
-`EscrowEventFilter` нь ил тод уугуул хадгаламж болон түгжих эвэнтүүдэд хадгаламжийн ID, худалдагч, худалдан авагч, төлөв, болон эвэнт-нэм маскаар захиалга өгөх боломжтой. Эвэнт гэр бүлд `Opened` ордог, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, ба `Resolved`. Нэрээ нууцлах хадгаламжийн бүртгэлүүдийг нэрээ нууцлах хадгаламжийн лавлагаагар шалгаж болно.
+Анхны `FindAssetEscrowsByAssetDefinitionV1` лавлах хүсэлтийн өмнө эзэмшигч тухайн хөрөнгийн тодорхойлолтод `InitializeAssetEscrowReadScopeV1`-ийг нэг удаа илгээнэ.
 
-## Үйл ажиллагааны тэмдэглэл {#operational-notes}
+`EscrowEventFilter` нь эскроугийн ID, худалдагч, худалдан авагч, статус, үйл явдлын багцын маскаар эскроу ба түгжээний үйл явдалд бүртгүүлж чадна. Үйл явдлын бүлэгт `Opened`, `Accepted`, `PaymentSent`, `Released`, `Cancelled`, `Expired`, `Disputed`, `Attested`, `Resolved` багтана. Түгжээнээс олголт хийхэд `Released` гарна.
 
-- Том хэмжээний нэхэмжлэл, чатны тэмдэглэл, шийдвэрүүд эсвэл аудитын багцуудыг эскроу бичиглэлээс гадна хадгалж, тэдгээрийн криптографик хешийг нотолгоо болгон хавсаргаарай.
-- Програмд тогтвортой `EscrowId` гаралтыг ашигла, ингэснээр дахин оролдлого нь ижил саналын хувьд давхардан хадгаламж үүсгэхгүй.
-- Зөвхөн маргаан шийдвэрлэх үйл явцыг гүйцэтгэдэг данс эсвэл үүрэгт Grant `CanResolveEscrowDispute` олгоно.
-- Гадны төлбөрийн баталгаажуулалтыг програмын бодлого гэж үзнэ үү. Iroha нь хадгалалт ба амьдралын мөчлөгийн шилжилтийг бүртгэдэг; үүнийгээ өөрөө бэлэн мөнгө эсвэл гадаад төлбөрийн сувгийг баталгаажуулахгүй.
+## Ашиглалтын тэмдэглэл {#operational-notes}
+
+- Том хэмжээтэй нэхэмжлэх, чатын лог, шүүхийн шийдвэр, аудитын багцыг эскроугийн бичлэгээс гадна хадгалж, хэшийг нь нотлох баримт болгон хавсаргана уу.
+- Дахин оролдлого нэг саналд давхардсан эскроу үүсгэхээс сэргийлж, аппликейшнд `EscrowId`-г тогтвортой аргаар гаргана уу.
+- `CanResolveEscrowDispute`-ийг зөвхөн маргааны үйл явцыг хариуцдаг данс эсвэл үүрэгт олгоно уу.
+- Гинжээс гадуурх төлбөрийн шалгалтыг аппликейшний бодлого гэж үзнэ үү. Iroha хариуцан хадгалалт болон амьдралын мөчлөгийн шилжилтийг бичдэг; мөнгөн тэмдэгтийн эсвэл гадаад төлбөрийн системийг өөрөө шалгадаггүй.

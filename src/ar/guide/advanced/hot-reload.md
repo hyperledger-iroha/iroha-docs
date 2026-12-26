@@ -1,45 +1,52 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# إعادة التحميل الساخن Iroha في حاوية Docker {#hot-reload-iroha-in-a-docker-container}
+# إعادة التحميل السريع لـ Iroha في حاوية Docker {#hot-reload-iroha-in-a-docker-container}
 
-استخدم إعادة التحميل السريع فقط لأغراض التصحيح المحلي. بالنسبة للتطوير المحلي العادي، يفضل إعادة بناء الصورة أو إعادة تشغيل المكدس Docker Compose الناتج من حزمة Kagami جديدة.
+لا تستخدم إعادة التحميل السريع إلا للتصحيح المحلي. وللتطوير المحلي المعتاد، يُفضَّل إعادة بناء الصورة أو إعادة تشغيل مجموعة خدمات Docker Compose المولَّدة من حزمة Kagami جديدة.
 
-## استبدل النظير الشبكي الثنائي {#replace-the-peer-binary}
+## استبدال الملف التنفيذي للنظير {#replace-the-peer-binary}
 
-بناء ملف ثنائي للشيطان متوافق مع لينكس من مساحة العمل الأصلية:
+ابنِ ملفًا تنفيذيًا للعقدة لنظام Linux من مساحة العمل الأصلية. ويجب أن يطابق الهدف نوع CPU ومكتبة C في الصورة، على سبيل المثال:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-انسخه في حاوية نظير الشبكة العاملة، ثم أعد تشغيل تلك الحاوية:
+انسخه إلى حاوية نظير قيد التشغيل، ثم أعد تشغيل تلك الحاوية:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-استخدم `docker ps` لتأكيد اسم الحاوية. في التكديس الناتج، يتم تعريف حاويات نظراء الشبكة بواسطة `./docker-compose.yml`.
+يجب أن يشغّل جميع النظراء نسخة Iroha نفسها. ويرفض النظراء الذين يختلف لديهم البروتوكول أو سياسة التنفيذ الاتصال بعضهم ببعض.
 
-## إعادة الالتزام ببداية البلوكشين في شبكة قابلة للاستخدام مرة واحدة {#recommit-genesis-in-a-disposable-network}
+استخدم `docker ps` للتأكد من اسم الحاوية. وفي مجموعة الخدمات المولَّدة، تُعرَّف حاويات النظراء في `./docker-compose.yml`.
 
-يقوم نظير الشبكة بإنشاء أصل البلوكشين فقط عندما يكون التخزين الخاص به فارغًا. بالنسبة لشبكة Docker القابلة للاستخدام لمرة واحدة، أوقف المجموعة، أزل الحالة المولدة، أعد إنشاء أو استبدل حزمة أصل البلوكشين الموقعة، وابدأ مرة أخرى:
+## إعادة اعتماد كتلة التكوين في شبكة مؤقتة {#recommit-genesis-in-a-disposable-network}
+
+لا يعتمد النظير كتلة التكوين إلا عندما يكون التخزين لديه فارغًا. في شبكة Docker مؤقتة، أوقف مجموعة الخدمات، واحذف الحزمة القديمة مع حالتها، وولّد حزمة جديدة، ثم ابدأ من جديد:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-لا تقم باستبدال أصل سلسلة الكتل على شبكة يجب الحفاظ على حالتها.
+يحذف هذا دفتر أستاذ الشبكة القديمة. أبقِ ملف Compose خارج مجلد الحزمة كما هو موضّح. ولا يدعم `kagami docker` إلا مدققي BLS-normal، وهو الخيار الافتراضي في `localnet generate`.
 
-## استخدام التكوين المخصص {#use-custom-configuration}
+لا تستبدل كتلة التكوين على شبكة يجب الحفاظ على حالتها.
 
-تكوين نظير الشبكة الحالي هو TOML. قم بتركيب الربط أو نسخ الملفات المولدة `config.toml`، `genesis.signed.nrt`، والملفات المفتاحية ذات الصلة إلى مسارات الحاوية المتوقعة بواسطة الصورة، ثم أعد تشغيل نظير الشبكة. احتفظ بالملفات المولَّدة معًا؛ فمزج الملفات من تشغيلات مختلفة Kagami يمكن أن يؤدي إلى فشل في إلغاء التسلسل أو فشل في التوافق.
+## استخدام إعدادات مخصصة {#use-custom-configuration}
+
+إعدادات النظير مكتوبة بصيغة TOML. وتحتوي الحزمة المولّدة على ملف واحد لكل نظير، من `peer0.toml` إلى `peer3.toml`. ويضمّن ملف Compose كل ملف منها مع قيمة تجزئته، ويوصل مفاتيح النظير وحالته من `./localnet/nodes/`.
+
+لتغيير إعداد، عدّل ملف النظير في `./localnet`، وشغّل `kagami docker` مرة أخرى مع `--force`، ثم ابدأ مجموعة الخدمات من جديد. لا تعدّل النسخة الموجودة داخل الحاوية. وأبقِ الملفات المولّدة معًا، لأن العقدة ترفض الإعدادات التي لا تطابق كتلة التكوين الموقّعة لديها.

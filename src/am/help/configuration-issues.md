@@ -1,67 +1,75 @@
 ---
 translation_locale: am
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# የማዋቀር ችግሮችን መላ መፈለግ {#troubleshooting-configuration-issues}
+# የውቅር ችግሮችን መፍታት {#troubleshooting-configuration-issues}
 
-ይህ ክፍል ለ Iroha 3 ውቅር የመላ መፈለጊያ ምክሮችን ይሰጣል። በ Iroha ውስጥ በጣም የተለመደው የጉዳዮች ምንጭ ስለሆነ መጀመሪያ [ቁልፎቹን ፈትሸዋል](./overview.md#check-the-keys)ን ያረጋግጡ።
+ይህ ክፍል የIroha 3 ውቅር ችግሮችን ለመፍታት የሚረዱ ምክሮችን ይሰጣል። በIroha ላይ ለሚከሰቱ ችግሮች በብዛት መንስኤ የሚሆኑት ቁልፎች ስለሆኑ በመጀመሪያ [ቁልፎቹን መፈተሽዎን](./overview.md#check-the-keys) ያረጋግጡ።
 
-እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+ያጋጠመዎት ችግር እዚህ ካልተገለጸ በ[Telegram](https://t.me/hyperledgeriroha) ያግኙን።
 
-## ጊዜው ያለፈበት blockchain ጀነሲስ በ Docker Compose ማዋቀር ላይ {#outdated-genesis-on-a-docker-compose-setup}
+## በDocker Compose ቅንብር ላይ ያለ ጊዜው ያለፈበት የጀነሲስ ብሎክ {#outdated-genesis-on-a-docker-compose-setup}
 
-የ Docker Compose ስሪት Iroha ሲጠቀሙ፣ ከአውታረ መረብ አቻ ኮንቴይነሮች አንዱ በ`Failed to deserialize raw genesis block` ስህተት ያልተሳካ ችግር ሊያጋጥምዎት ይችላል። ይህ ማለት ብዙውን ጊዜ የኔትወርክ አቻ፣ የተፈረመ የብሎክቼይን ጀነሲስ ግብይት እና የመነጨ ውቅር በተለያዩ Iroha ክለሳዎች ወይም መገለጫዎች ተዘጋጅቷል ማለት ነው።
+የIroha የDocker Compose ስሪትን ሲጠቀሙ ከአቻ ኮንቴይነሮቹ አንዱ `Error occurred while reading genesis block` ወይም `Signed genesis policy mismatch` በሚል ስህተት ሥራ ሊያቆም ይችላል። ይህ ብዙውን ጊዜ አቻው፣ የተፈረመው የጀነሲስ ፋይልና የተመነጨው ውቅር ከተለያዩ የIroha ክለሳዎች ወይም Kagami በተለያዩ ጊዜያት በማስኬድ እንደተዘጋጁ ያመለክታል።
 
-በእነዚህ ደረጃዎች ውድቀቱን ያረጋግጡ
+ብልሽቱን ለመመርመር እነዚህን ደረጃዎች ይከተሉ፦
 
-1. የአሁኑን ኮንቴይነሮች ለመፈተሽ `docker ps` ይጠቀሙ። በተፈጠረው መገለጫ ላይ በመመስረት ብዙውን ጊዜ `hyperledger/iroha:dev` ኮንቴይነሮችን ያያሉ። ነባሪው Docker Compose መገለጫ አራት የአውታረ መረብ አቻ ኮንቴይነሮችን ይዟል፣ ምንም እንኳን የእርስዎ የመነጨ `docker-compose.yml` ሊለያይ ይችላል።
+1. በአሁኑ ጊዜ እየሠሩ ያሉትን ኮንቴይነሮች ለማየት `docker ps` ይጠቀሙ። እንደ ተመነጨው መገለጫ ቢለያይም ብዙውን ጊዜ የሚያዩት `hyperledger/iroha:dev` ኮንቴይነሮችን ነው። ነባሪው የDocker Compose መገለጫ አራት የአቻ ኮንቴይነሮችን ይዟል። ለእርስዎ የተመነጨው `docker-compose.yml` ግን ሊለይ ይችላል።
 
-2. ምዝግብ ማስታወሻዎቹን ይፈትሹ እና `Failed to deserialize raw genesis block` ስህተቱን ይፈልጉ። የእርስዎን Iroha በዴሞን ሁነታ በ`docker compose up -d` ከጀመሩ `docker compose logs` ትዕዛዝን ይጠቀሙ።
+2. የክንውን መዝገቦቹን ይፈትሹና ከእነዚህ ስህተቶች አንዱ እንዳለ ይፈልጉ። Iroha በ`docker compose up -d` ትእዛዝ በስተጀርባ እንዲሠራ ካስነሱት `docker compose logs` ትእዛዝን ይጠቀሙ።
 
-እንዲህ ዓይነቱን ችግር መላ ለመፈለግ የሚቻልበት መንገድ በ Iroha አጠቃቀም ላይ የተመሰረተ ነው. ይህ መሰረታዊ ማሳያ ከሆነ እና የአውታረ መረብ አቻ ውሂብን ማቆየት ካላስፈለገዎት ተዛማጅ localnet ወይም Docker Compose ጥቅልን ከ Kagami ጋር እንደገና ያድሱ -
+ችግሩን የሚፈቱበት መንገድ እንደ Iroha አጠቃቀምዎ ይለያያል። ይህ ለቀላል ማሳያ ብቻ ከሆነና የአቻዎቹን ውሂብ ማቆየት ካላስፈለገዎት በአንድነት የሚሠሩትን አገልግሎቶች ያቁሙ፣ የቀድሞውን ጥቅል ከሁኔታ ውሂቡ ጋር ይሰርዙና በKagami ተዛማጅ ጥቅል ያመንጩ። የመያዣውን ምስልና Kagami ከአንድ የIroha ክለሳ ይገንቡ፦
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 ```
 
-ከዚያ የድሮውን የእቃ መያዢያ ሁኔታ ያስወግዱ እና እንደገና ከተፈጠረው `genesis.signed.nrt`፣ የአውታረ መረብ አቻ `config.toml` ፋይሎች እና `client.toml` እንደገና ያስጀምሩ።
+ከዚያ እንደገና ያስነሱና ዳግም የተመነጨውን `./localnet/client.toml` ይጠቀሙ።
 
-የ Iroha ምሳሌ ውሂብን ወደነበረበት መመለስ ከፈለጉ የሚከተሉትን ያድርጉ
-
-1. ውሂቡን ከመጀመሪያው (ያልተሳካ) የአውታረ መረብ አቻ የሚገለብጠውን ሁለተኛውን Iroha የአውታረ መረብ አቻ ያገናኙ።
-2. አዲሱ የአውታረ መረብ አቻ ውሂቡን ከመጀመሪያው የአውታረ መረብ አቻ ጋር እስኪያመሳስል ድረስ ይጠብቁ።
-3. አዲሱን የአውታረ መረብ አቻ ንቁ ይተውት።
-4. የመጀመሪያውን የአውታረ መረብ አቻ የብሎክቼይን ጀነሲስ እና ውቅር ፋይሎችን እንደ የተቀናጀ ፍልሰት አካል ብቻ ያዘምኑ።
+መዝገቡን ማቆየት ካስፈለገዎት የጀነሲስ ፋይሎችን አይንኩ። አውታረ መረቡ ሲፈጠር ጥቅም ላይ የዋሉትን `genesis.signed.nrt`፣ `genesis.expected_hash` እና የአቻውን ውቅር እንደነበሩ ይመልሱና አቻውን እንደገና ያስነሱ። የአቻውን `state` ማውጫ አይሰርዙ።
 
 ::: info
 
-በቀጥታ አውታረመረብ ላይ የብሎክቼይን ጀነሲስን ለመተካት ምንም አጠቃላይ አውቶማቲክ ዳግም የመፃፍ መንገድ የለም። ይህንን እንደ የተቀናጀ ፍልሰት አድርገው ይያዙት የድሮውን ሁኔታ ይጠብቁ፣ ተኳሃኝ የሆኑ የአውታረ መረብ እኩዮችን ያምጡ እና ኦፕሬተሮቹ በስደት እቅዱ ላይ ከተስማሙ በኋላ አረጋጋጮችን ወደ አዲሱ ውቅር ብቻ ያንቀሳቅሱ።
+በሥራ ላይ ባለ አውታረ መረብ ላይ የጀነሲስ ብሎክን መተካት አይችሉም። የተለየ የተፈረመ የጀነሲስ ብሎክ ሌላ አውታረ መረብ ይፈጥራል።
 
 :::
 
-## የግል እና የህዝብ ቁልፎች ባለብዙ ሃሽ ቅርጸት {#multihash-format-of-private-and-public-keys}
+## የተፈረመው የጀነሲስ ብሎክ ፖሊሲ አለመዛመድ {#signed-genesis-policy-mismatch}
 
-ከተመለከቱ [የደንበኛ ውቅር](/am/guide/configure/client-configuration.md), እዚያ ያሉት ቁልፎች በ ውስጥ እንደተሰጡ ያስተውላሉ [ባለብዙ ሃሽ ቅርጸት](https://github.com/multiformats/multihash).
+ይህ ስህተት በኖዱ ፋይል ውስጥ ያለ የስምምነት ቅንብር እሴት በተፈረመው የጀነሲስ ብሎክ ውስጥ ካለው እሴት እንደሚለይ ያሳያል። የትኛው ቅንብር እንደሆነ ኖዱን ይጠይቁ፦
 
-ከዚህ በፊት ከብዙ ሃሽ ጋር ሰርተህ የማታውቅ ከሆነ፣ በቀኝ በኩል የቁልፍ ባይት ሄክሳዴሲማል ውክልና እንዳልሆነ መገመት ተፈጥሯዊ ነው (ሁለት ምልክቶች ይልቁንም በ ASCII (ወይም UTF-8) እና በሁለቱም `public_key` እና `private_key` ቅጽበታዊ በሆነው ሕብረቁምፊ ላይ `from_hex` ጥሪ [] በ [] እና [] ቅጽበት ውስጥ [] በ [] ውስጥ በ [] (ወይም []) የተመሰጠሩ ባይቶች (ወይም []) እና [] በሁለቱም [] እና [] ቅጽበታዊ በሆነ ሕብረቁምፊ ላይ [] ይጠሩ.
+```bash
+iroha3d --config node/config.toml --check-config
+```
 
-እንዲሁም በሕብረቁምፊው ቃል በቃል `PrivateKey::try_from_str` መጥራት ትክክለኛውን ቁልፍ ብቻ ያስገኛል ብሎ ማሰብ ተፈጥሯዊ ነው። ስለዚህ በቁልፍ ውስጥ ያሉትን የቢቶች ብዛት ከተሳሳቱ ለምሳሌ 32 ባይት vs 64 የስህተት መልእክት ያስነሳል።
+`nexus-amx-context.v1.bin` ከተፈረመው የጀነሲስ ፋይል ጋር በአንድ ማውጫ ውስጥ ካለ ሪፖርቱ እሴቱ የሚለይበትን እያንዳንዱን የ`nexus` መስክ በስም ይጠቅሳል። ከአውታረ መረቡ ጋር የመጣውን የጋራ `network.toml` ፋይል እንደነበረ ይመልሱ። ሪፖርቱ ምንም የ`nexus` መስክ ካልጠቀሰ `chain`፣ `gov` እና `oracle` ይፈትሹ።
 
-እነዚህ ሁለቱም ግምቶች የተሳሳቱ ናቸው. እንደ አለመታደል ሆኖ የስህተት መልእክቶች ይህን አይነት ውድቀት ለማረም አይረዱም።
+## የማይታወቁ ግቤቶች {#unknown-parameters}
 
-እንዴት ማስተካከል እንደሚቻል `hex_literal` ተጠቀም። ይህ ደግሞ አስቀያሚ የቁምፊዎችን ሕብረቁምፊ ወደ ጥሩ ትንሽ ሠንጠረዥ ግልጽ የሆነ ሄክሳዴሲማል ቁጥሮች ይለውጠዋል።
+`iroha3d` የማያውቃቸውን ቁልፎች ውድቅ ያደርጋል። አጻጻፉን ያስተካክሉ ወይም ቁልፉን ያስወግዱ። እያንዳንዱ እሴት ከየትኛው ፋይል እንደመጣ ለማየት `--trace-config` ያክሉ።
 
-::: warning
+## የግልና የይፋዊ ቁልፎች መልቲሃሽ ቅርጸት {#multihash-format-of-private-and-public-keys}
 
-`try_from_str` አተገባበር እንኳን የተሰጠው ሕብረቁምፊ ትክክለኛ መሆኑን ማረጋገጥ አይችልም `PrivateKey` እና ካልሆነ ያስጠነቅቅዎታል።
+[የደንበኛ ውቅር](/am/guide/configure/client-configuration.md) የሚለውን ገጽ ሲመለከቱ ቁልፎቹ በ[መልቲሃሽ ቅርጸት](https://github.com/multiformats/multihash) እንደተሰጡ ያስተውላሉ።
 
-አንዳንድ ግልጽ ስህተቶችን ይይዛል, ለምሳሌ, ሕብረቁምፊው ልክ ያልሆነ ምልክት ከያዘ. ነገር ግን፣ ብዙ ቁልፍ ቅርጸቶችን ለመደገፍ አላማ ስለምንሰጥ፣ ሌላ ብዙ ማድረግ አይችልም። እንዲሁም መመሪያ ካላቀረቡ በስተቀር ቁልፉ ለተሰጠው መለያ ትክክለኛው የግል ቁልፍ መሆኑን ማወቅ አይችልም።
+ቁልፉን Kagami ወይም CLI እንዳተመው ሳይቀይሩ ይቅዱ። የመጀመሪያዎቹ ቁምፊዎች ስልተ ቀመሩንና የቁልፉን ርዝመት ስለሚያመለክቱ አያስወግዷቸው፦
 
-:::
+| ቅድመ ቅጥያ | የይፋዊ ቁልፍ ስልተ ቀመር |
+| -------- | -------------------- |
+| `ed0120` | Ed25519 |
+| `ea0130` | BLS-normal |
 
-እንደነዚህ ዓይነቶቹ ስውር ስህተቶችን ማስወገድ ይቻላል, ለምሳሌ, በቀጥታ ከሕብረቁምፊ ቃል በቃል በማጥፋት, ወይም ትርጉም በሚሰጥባቸው ቦታዎች ላይ አዲስ ቁልፍ-ጥንድ በማመንጨት.
+በብዛት የሚከሰቱት ስህተቶች እነዚህ ናቸው፦
+
+- **ሕብረቁምፊውን በራስዎ መፍታት።** ጽሑፉን ለSDK የቁልፍ ተንታኝ ያስተላልፉ። ከቅድመ ቅጥያው በኋላ ያሉት የአሥራ ስድስትዮሽ አሃዞች ጥሬው ቁልፍ ናቸው፣ ተንታኙ ግን ቅድመ ቅጥያው ያስፈልገዋል።
+- **ሁለቱን ቁልፎች ማምታታት።** የግል ቁልፍ ቅድመ ቅጥያ የዚያው ስልተ ቀመር ይፋዊ ቁልፍ ካለው ቅድመ ቅጥያ ይለያል።
+- **ጥንድ ያልሆኑ ቁልፎችን መጠቀም።** ደንበኞችና ኖዶች ውቅሩን ሲጭኑ ሁለቱን ቁልፎች ያነጻጽራሉ። ካልተዛመዱ አይነሱም።
+
+ተንታኙ ቅርጸቱ ትክክል የሆነ ማንኛውንም ቁልፍ ይቀበላል። ቁልፉ የሌላ መለያ መሆኑን ሊነግርዎት አይችልም። ቁልፎቹ ቢጫኑም ግብይቶች ውድቅ የሚደረጉ ከሆነ መለያው በዚህ አውታረ መረብ ላይ መመዝገቡን ያረጋግጡ።

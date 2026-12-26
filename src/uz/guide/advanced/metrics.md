@@ -1,31 +1,31 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: 9b015c57343cae9a159d4ba365ae03f0a422f8ff27da20aa5fd91a31346e0281
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ijro etish va o‘lchovlar {#performance-and-metrics}
+# Unumdorlik va metrikalar {#performance-and-metrics}
 
-Iroha unumdorligi ish yukiga, tasdiqlovchilar topologiyasiga, tarmoq sharoitlari va konsensus sozlamalariga bog‘liq. Shu sabab bir TPS raqami faqat ma’lum konfiguratsiyadagi mezon sinovi bilan birga berilganda foydali.
+Iroha unumdorligi ish yuki, validatorlar topologiyasi, tarmoq sharoiti va konsensus sozlamalariga bog‘liq. Shuning uchun bitta TPS soni faqat qat’iy belgilangan konfiguratsiyadagi unumdorlik sinoviga bog‘langanda foydali bo‘ladi.
 
-Sig‘imni rejalashtirish uchun, ish faoliyatini operatsion ma'lumot konteyneri sifatida ko‘ring:
+Sig‘imni rejalashtirishda unumdorlikka ishlash chegaralari sifatida qarang:
 
-- tarmoq so‘ralgan tranzaksiya tezligini qabul qiladi
-- protokolni yakunlash kechikishi maqsad qilingan byudjet ichida qoladi
-- tranzaksiya navlari cheklangan holda qoladi
-- konsensus takroriy ko‘rinish o‘zgarishlari yoki tiklanish yo‘llariga tayanmaydi
+- tarmoq so‘ralgan tranzaksiyalar tezligini qabul qiladi
+- yakunlash kechikishi, ya’ni taklifni bajarishdan uning blokini yakunlashgacha o‘tgan vaqt, belgilangan chegaradan chiqmaydi
+- tranzaksiya navbatlari cheklangan hajmda qoladi
+- konsensus ko‘rinishni takroran almashtirishga yoki tiklash yo‘llariga tayanib qolmaydi
 
-Ushbu sahifadan foydalanib, berilgan tugun soni, tarmoq kechikish chegarasi va maqsad TPS uchun tarqatish yuqori, o‘rta yoki past ishlash holatida ekanligini baholashingiz mumkin.
+Bu sahifadan joylashtirilgan tarmoq berilgan tugunlar soni, tarmoq kechikishi chegarasi va maqsadli TPS uchun yuqori, o‘rta yoki past unumdorlik holatida ekanini baholash uchun foydalaning.
 
-## Nimani o'lchash {#what-to-measure}
+## Nimani o‘lchash kerak {#what-to-measure}
 
-Jamoat tugunining nuqtai nazari vaqt ma'lumotlari ko'rinishidan va Prometheus skreplashidan boshlang, so'ng operatordan autentifikatsiyalangan konsensus holati uchun CLI dan foydalaning. Operator kaliti maqsad tugun tomonidan ruxsat berilishi kerak va faqat dasturiy ta'minot ishga tushirish muhitida yuklanadi:
+Avval tugunning ochiq holat nusxasi va Prometheus o‘qiydigan metrikalardan boshlang, so‘ngra operator autentifikatsiyasini talab qiladigan konsensus holatini CLI orqali oling. Operator kalitiga maqsadli tugun ruxsat bergan bo‘lishi kerak; kalit faqat ish vaqtida yuklanadi. Uning yo‘li mutlaq bo‘lishi, faylni esa faqat egasi o‘qiy olishi shart. `kagami localnet generate` bilan yaratilgan mahalliy tarmoqda tayyor kalit bor:
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -36,15 +36,13 @@ iroha --config ./localnet/client.toml \
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi diagnostics
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+
+iroha --config ./localnet/client.toml ledger parameter list all
 ```
 
-Jamoat Taira anonim tugun snapshots shaklini o‘rganishda foydalidir. Uning operator diagnostikasi Taira operator kalitisiz ataylab mavjud emas:
+`ops sumeragi lanes` har bir konsensus yo‘lagi uchun xuddi shu holatni, `ops sumeragi evidence list` esa validatorlarning qayd etilgan qoidabuzarliklarini ko‘rsatadi.
+
+Ommaviy Taira anonim o‘qiladigan tugun holati nusxalarining tuzilishini o‘rganish uchun foydali. Uning operator diagnostikasi Taira operator kalitisiz ataylab yopiq qo‘yilgan:
 
 ```bash
 TAIRA=https://taira.sora.org
@@ -56,91 +54,104 @@ curl -fsS "$TAIRA/v1/time/now" \
   | jq '{now_ms, offset_ms}'
 ```
 
-Ommaviy testnet kuzatuvlarini o'z joylashtirishingiz uchun ishlab chiqarish quvvati raqamlari sifatida ishlatmang.
+Ommaviy sinov tarmog‘idagi kuzatuvlarni o‘z tarmog‘ingizning ishlab chiqarish muhitidagi sig‘im ko‘rsatkichlari sifatida ishlatmang.
 
-Telemetriya ko‘rinishi sozlangan profilga bog‘liq. `operator` holat va diagnostika snapshot’larini yoqadi. `extended` esa `/metrics` va qimmatga tushadigan o‘lchovlarni qo‘shadi, bir vaqtlar `developer` lider, QC, parametrlar va dalillar kabi ishlab chiquvchi vaqt nuqtasi ma’lumot ko‘rinishlarini qo‘shadi, lekin `/metrics` ni yoqmaydi. Bir ishlov berishda ikkala to‘plam kerak bo‘lganda `full` dan foydalaning. `telemetry_profile` yagona birinchi chiqarilgan telemetriya kalitidir.
+Tugun nimalarni ko‘rsatishi uning tugun faylidagi `telemetry_profile` qiymatiga bog‘liq:
+
+| Profil | `/status` | Imzolangan holat, yo‘laklar va diagnostika | `/metrics` | Imzolangan konsensus parametrlari |
+| -------------------- | --------- | ------------------------------------- | ---------- | --------------------------- |
+| `disabled` | yo‘q | yo‘q | yo‘q | yo‘q |
+| `operator` (standart) | ha | ha | yo‘q | yo‘q |
+| `extended` | ha | ha | ha | yo‘q |
+| `developer` | ha | ha | yo‘q | ha |
+| `full` | ha | ha | ha | ha |
 
 ```toml
 telemetry_profile = "full"
 ```
 
-## Ishlash Guruhlari {#performance-bands}
+`/status` va `/metrics` imzo talab qilmaydi, shuning uchun ularni kirish nazoratisiz internetga ochmang. Yaratilgan mahalliy tarmoqlar `extended` profilidan foydalanadi. Ularda `full` tanlanmaguncha `ops sumeragi params` rad etiladi, ammo `iroha ledger parameter list all` zanjirdagi xuddi shu parametrlarni o‘qiydi.
 
-Ushbu tasmalardan maqsadli uzatish tezligi `Y` TPS va kechikish byudjeti `L` millisekundlarda kuzatiladigan ishni bajarish uchun foydalaning. Ish yukini yetarlicha uzoq davom ettiring, shunda qizdirish, barqaror holat va kutilayotgan maksimal yuk davrining kamida bitta davri o'z ichiga olsin.
+## Unumdorlik darajalari {#performance-bands}
 
-|Band|Shartlar|Ma'no|
+Quyidagi darajalardan maqsadli o‘tkazish qobiliyati `Y` TPS va kechikish byudjeti `L` millisekund bo‘lgan, kuzatilgan sinov uchun foydalaning. Ish yukini qizish davri, barqaror holat va kutilayotgan eng yuqori yukning kamida bitta davrini qamrab oladigan darajada uzoq ishlating.
+
+| Daraja | Shartlar | Ma’nosi |
 | --- | --- | --- |
-|Baland|Qabul qilingan o'tkazuvchanlik `Y` darajasida yoki undan yuqorida, p95 protokolni yakunlash kechikishi `0.8 * L` darajasidan past, navbatlar sig‘imning 10% dan pastda, va ko‘rinish-o‘zgartirish/qayta tiklash hisoblagichlari bir tekis|Joylashtirish so'ralgan ish yukini qabul qilish imkoniyatiga ega|
-|Oʻrta|Qabul qilingan o‘tkazish qobiliyati `Y` ga yaqin, p95 protokol yakunlanish kechikishi `L` dan past, navbatlar sig‘imning 50% dan pastida barqaror, va ko‘rinish o‘zgarishlari kam uchraydi|Joylashtirish ishlaydi, lekin cheklangan portlash chidamliligi mavjud|
-|Past|Qabul qilingan o'tkazish quvvati `Y`dan past, p95 protokol yakunlash kechikishi `L`dan oshadi, navbatlar ish davomida o'sadi yoki ko'rinish-o'zgarishi/ortiqcha bosim hisoblagichlari doimiy ravishda oshadi|So‘ralgan ish yuklamasi hech bo‘lmaganda bitta tıg‘iz nuqtadan oshib ketadi|
+| Yuqori | Qabul qilingan tranzaksiyalar tezligi `Y` ga teng yoki undan yuqori, yakunlash kechikishining p95 qiymati `0.8 * L` dan past, navbatlar sig‘imning 10% qismidan past, ko‘rinishni almashtirish va tiklash hisoblagichlari esa o‘zgarmaydi | Joylashtirilgan tarmoqda so‘ralgan ish yuki uchun zaxira quvvat bor |
+| O‘rta | Qabul qilingan tranzaksiyalar tezligi `Y` ga yaqin, yakunlash kechikishining p95 qiymati `L` dan past, navbatlar sig‘imning 50% qismidan pastda barqaror, ko‘rinishni almashtirishlar esa kam uchraydi | Tarmoq ishlaydi, lekin keskin yuk ortishiga bardoshi cheklangan |
+| Past | Qabul qilingan tranzaksiyalar tezligi `Y` dan past, yakunlash kechikishining p95 qiymati `L` dan oshadi, navbatlar sinov davomida o‘sadi yoki ko‘rinishni almashtirish/teskari bosim hisoblagichlari uzluksiz ortib boradi | So‘ralgan ish yuki kamida bitta tor joyning imkoniyatidan oshadi |
 
-Asosiy qoida - navbat yo'nalishi. Agar yuborilgan TPS yakunlangan TPS dan katta bo'lsa va navbat o'sishda davom etsa, qisqa namunalar sog'lom ko'rinsa ham, joylashtirish ortiqcha yuklangan bo'ladi.
+Asosiy qoida — navbatning o‘zgarish yo‘nalishi. Yuborilgan TPS yakunlangan TPS dan katta bo‘lib, navbat o‘sishda davom etsa, qisqa o‘lchovlar yaxshi ko‘rinsa ham, tarmoq haddan tashqari yuklangan bo‘ladi.
 
 ## Tugunlar soni va kvorum {#node-count-and-quorum}
 
-Ko‘proq tasdiqlovchilar nosozliklarga chidamliligini oshiradi, lekin muvofiqlashtirish, imzo va tarmoq taqsimoti xarajatlarini oshiradi. Birinchi chiqarilgan Sumeragi protokoli quyidagilarni talab qiladi:
+Validatorlarni ko‘paytirish nosozliklarga chidamlilikni oshiradi, lekin muvofiqlashtirish, imzolar va tarmoq bo‘ylab tarqatish xarajatlarini ham ko‘paytiradi. Birinchi relizdagi Sumeragi protokoli quyidagilarni talab qiladi:
 
-- aniq `n = 3f + 1` saylov qo‘mitasi
-- `4 <= n <= 31`, shuning uchun yaroqli o'lchamlar 4, 7, 10 va hokazo
-- `2f + 1` konsensus yakunlash kuorumi
-- kuzatuvchi tarmoq tengdoshlar bloklarni sinxronlaydi, lekin ovoz bermaydi, taklif qilmaydi yoki yig‘maydi
+- aynan `n = 3f + 1` a’zodan iborat ovoz beruvchi qo‘mita
+- `4 <= n <= 31`, ya’ni yaroqli o‘lchamlar 4, 7, 10 va hokazo
+- `2f + 1` ovozdan iborat yakunlash kvorumi
+- kuzatuvchi tugunlar bloklarni sinxronlaydi, lekin ovoz bermaydi va blok taklif qilmaydi
 
-|Tekshiruvchilar|Xato byudjeti|konsensus yakunlanishi uchun kvorum|Sig‘im eslatmasi|
+| Validatorlar | Ruxsat etilgan nosozliklar | Yakunlash kvorumi | Sig‘im bo‘yicha izoh |
 | --- | --- | --- | --- |
-| 4 | 1 | 3 |Bir xatoga chidamlilik uchun umumiy minimum|
-| 7 | 2 | 5 |Ko‘proq bardoshli, ko‘proq ovoz va tarqatish trafigi bilan|
-| 10 | 3 | 7 |Yuqariroq muvofiqlashtirish xarajati; tarmoq va kirish sozlamalari ko‘proq muhim|
-| 31 | 10 | 21 |Maksimal birinchi chiqarish qo‘mitasi; mezonlarni muvofiqlashtirish va imzo xarajatlarini diqqat bilan|
+| 4 | 1 | 3 | Bitta nosozlikka chidamlilik uchun odatdagi eng kichik o‘lcham |
+| 7 | 2 | 5 | Bardoshliroq, ovozlar va tarqatish trafigi ko‘proq |
+| 10 | 3 | 7 | Muvofiqlashtirish xarajati yuqoriroq; tarmoq va kirish trafigini sozlash muhimroq bo‘ladi |
+| 31 | 10 | 21 | Birinchi relizdagi eng katta qo‘mita; muvofiqlashtirish va imzolash xarajatini sinchiklab o‘lchang |
 
-blokcheyn genesi avlod va ishga tushirish tekshiruvi mos kelmaydigan qo'mita o'lchamlarini rad etadi; chiqarilishi qabul qila olmaydigan topologiyani o'lchamang.
+Genezis yaratish va ishga tushishdagi tekshiruv talabga mos kelmaydigan qo‘mita o‘lchamlarini rad etadi; reliz qabul qila olmaydigan topologiyada unumdorlik sinovini o‘tkazmang.
 
-“X tugunlarini” baholashda, ovoz beruvchi validatorlarni kuzatuvchilardan ajrating. Kuzatuvchilarni qo‘shish odatda validatorlarni qo‘shishdan kamroq xarajatlidir, lekin kuzatuvchilar hali ham bloklar gossipi, bloklar sinxronizatsiyasi, disk va tarmoq kengligi iste'mol qiladi.
+“X ta tugun” ni baholashda ovoz beruvchi validatorlarni kuzatuvchilardan ajrating. Kuzatuvchi qo‘shish odatda validator qo‘shishdan arzonroq, lekin kuzatuvchilar ham blok gossip xabarlari, bloklarni sinxronlash, disk va tarmoq o‘tkazuvchanligidan foydalanadi.
 
-## Ish faoliyatiga ta'sir qiluvchi omillar {#factors-that-influence-performance}
+## Unumdorlikka ta’sir qiluvchi omillar {#factors-that-influence-performance}
 
-### Ish hajmi shakli {#workload-shape}
+### Ish yukining tarkibi {#workload-shape}
 
-Bir xil TPS har bir tranzaksiya nima qilayotganiga qarab arzon yoki qimmat bo‘lishi mumkin. Qayd:
+Har bir tranzaksiya nima qilishiga qarab, bir xil TPS arzon ham, qimmat ham bo‘lishi mumkin. Quyidagilarni yozib qo‘ying:
 
-- har bir tranzaksiya uchun ko'rsatmalar soni
-- imzo soni va imzolash algoritmlari
-- tranzaksiya bayt o‘lchami va siqilmagan yuk hajmi
-- o‘qish/yazish nisbati
-- metama'lumot hajmi va aktiv operatsiyalari
-- aqlli shartnoma, trig‘er, va IVM ijro xarajatlari
-- so‘rov yuklamasi bir xil tarmoq hamkasblari qarshi ishlamoqda
+- har bir tranzaksiyadagi ko‘rsatmalar soni
+- imzolar soni va imzolash algoritmlari
+- tranzaksiyaning bayt hajmi va siqilishdan ochilgan foydali yuk hajmi
+- o‘qish va yozish nisbati
+- metama’lumotlar hajmi va aktiv amallari
+- aqlli shartnoma, trigger va IVM bajarilishining xarajati
+- xuddi shu tugunlarga tushayotgan so‘rovlar yuki
 
-Kichik pul o'tkazmalari shartnoma-ko'p yoki metadata-ko'p ish yuklamalarining vakili emas.
+Kichik o‘tkazma tranzaksiyalari shartnomalar yoki metama’lumotlar ko‘p ishlatiladigan ish yuklarining o‘rnini bosa oladigan o‘lchov emas.
 
-### Konsensus Kadansi {#consensus-cadence}
+### Konsensus sur’ati {#consensus-cadence}
 
-Samarali Sumeragi parametr vaqt nuqtasidagi maʼlumotlar ko‘rinishi imzolangan o‘zgarmas blok kadensiyasi va soat siljishi chegarasini o‘z ichiga oladi:
+Amaldagi Sumeragi parametrlari nusxasida imzolangan o‘zgarmas bloklar oralig‘i va soatlar farqining chegarasi bor:
 
 - `block_cadence_ms`
 - `max_clock_drift_ms`
 
-Ularni quyidagilar bilan tekshiring:
+Ularni quyidagi buyruq bilan ko‘ring:
 
 ```bash
-iroha --config ./localnet/client.toml \
-  --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi params
+iroha --config ./localnet/client.toml ledger parameter list all | jq .sumeragi
 ```
 
-`block_cadence_ms` imzolangan blokcheyn genesis orqali tuzatilgan va ishga tushirilganda muzlatiladi; bu jonli sozlash tugmasi emas. Turli imzolangan blokcheyn genesis kirishlari bilan tarmoqlarni faqat alohida benchmark ssenariylari sifatida solishtiring. Biror ko‘rinishdagi o‘zgarishlar, yetishmayotgan yukni olish yoki ortiqcha bosim paydo bo‘lganda, qisqaroq takt odatda barqaror o'tkazuvchanlikni oshirishdan ko‘ra haddan tashqari yukni ko‘proq ko‘rsatadi.
+`block_cadence_ms` imzolangan genezisda yakuniy belgilanadi va o‘zgarmaydi; u ish vaqtida sozlanadigan parametr emas. Imzolangan genezis ma’lumotlari har xil bo‘lgan tarmoqlarni faqat alohida unumdorlik sinovi ssenariylari sifatida solishtiring. Ko‘rinishni almashtirishlar, yetishmayotgan foydali yuk so‘rovlari yoki teskari bosim paydo bo‘lgach, bloklar oralig‘ini qisqartirish odatda barqaror o‘tkazish qobiliyatini oshirmaydi, balki ortiqcha yuklanishni yaqqolroq ko‘rsatadi.
 
-### Nomzod va Kirish Chegaralari {#candidate-and-ingress-bounds}
+### Blok va kirish chegaralari {#candidate-and-ingress-bounds}
 
-Tugundagi Sumeragi chegaralari tasdiqlovchi qancha nomzod va tiklash ishini saqlay olishini belgilaydi:
+Blok hajmi zanjirdagi parametrdir, shuning uchun har bir validator bir xil cheklovlarni qo‘llaydi: tranzaksiyalarning eng ko‘p soni (blok parametrlaridagi `max_transactions`) va foydali yukning eng katta hajmi (Sumeragi parametrlaridagi `max_block_bytes`).
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies` va `sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks`, va `sumeragi.queues.ready_bodies`
+Vaqt sozlamalarini qayta belgilash har bir tugunning o‘ziga tegishli. O‘lchov muammoni ko‘rsatmasa, ularni belgilamang. Har biri validatorlar soniga mos standart qiymatni oladi:
 
-Juda kichik chegaralar navbat yoki foydali yukni tiklash bosimini keltiradi; haddan tashqari katta chegaralar esa saqlanadigan xotira va yovuz tugun foydalanishi mumkin bo‘lgan ish hajmini oshiradi. Bir chegarani o‘zgartirishdan oldin diagnostika oniy nusxasini jarayon xotirasi, xabarlarni qayta ishlash va yo‘q tana metrikalari bilan solishtiring:
+| Tugun sozlamasi | Nimani boshqaradi |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | Tugun yetakchidan voz kechguncha kutadigan vaqt (2000 ms, 10 va undan ortiq validator bo‘lsa 3000 ms) |
+| `sumeragi.view_timeout_max_ms` | Takroriy muvaffaqiyatsizliklardan keyingi eng uzoq kutish (30000 ms) |
+| `sumeragi.build_timeout_ms` | Yetakchi blok tuzishga sarflashi mumkin bo‘lgan vaqt |
+| `sumeragi.rebroadcast_interval_ms` | Tugun o‘zining konsensus holatini qanchalik tez-tez qayta yuborishi |
+| `sumeragi.fetch_retry_ms` | Yetishmayotgan blok tanasini boshqa tugundan so‘rashgacha o‘tadigan vaqt |
+| `sumeragi.sync_batch`, `sumeragi.sync_retry_ms` | Ortda qolgan bloklarni yetkazib olish so‘rovlarining hajmi va qayta urinish vaqti |
+| `sumeragi.max_observers` | Tugun hisobini yuritadigan kuzatuvchilar soni (64) |
+
+Tugun ishga tushishda bu qiymatlarni birgalikda tekshiradi va oldinga siljishni to‘xtatib qo‘yishi mumkin bo‘lgan birikmani rad etadi. Qiymatlarni bittadan o‘zgartirishdan oldin diagnostika holati nusxasini jarayon xotirasi va quyidagi Sumeragi metrikalari bilan solishtiring:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -148,79 +159,90 @@ iroha --config ./localnet/client.toml \
   --output-format json ops sumeragi diagnostics
 ```
 
-### Tarmoq Shartlari {#network-conditions}
+### Tarmoq sharoitlari {#network-conditions}
 
-Konsensus ishlashi quyidagilarga sezgir:
+Konsensus unumdorligi quyidagilarga sezgir:
 
-- RTT validatorlar orasida
-- tebranish va paket yo‘qolishi
-- blokk yuklamalari va imzolangan RS16 bo‘laklar uchun tarmoqli kengligi
-- mintaqalar orasidagi asimmetrik bog'lanishlar
-- NAT, tarmoq sheriklari ulanishini kechiktiradigan firewall yoki ulash xatti-harakati
+- validatorlar orasidagi RTT
+- kechikish tebranishlari va paketlar yo‘qolishi
+- blok foydali yuklari uchun o‘tkazish qobiliyati. Yetakchi har bir foydali yukni yo‘qotishlarni tiklovchi kod bilan kodlangan bo‘laklarga ajratadi (Reed-Solomon, RS16), shuning uchun validatorlar blok hajmidan ko‘proq bayt yuboradi
+- mintaqalar orasidagi assimetrik aloqa kanallari
+- tugunlarning ulanishini kechiktiradigan NAT, xavfsizlik devori yoki uzatish tugunlari
 
-Rejalashda kechikish byudjetini bir necha tasdiqlovchi qatnovi, bajarish va diskka yozish vaqtini qoplaydigan darajada belgilang. p95 tarmoq RTT allaqachon istalgan p95 yakunlash kechikishiga yaqin bo‘lsa, maqsad amaliy emas.
+Rejalashtirishda kechikish byudjetini validatorlar orasidagi bir nechta borib-kelish vaqtini hamda bajarish va diskka yozish vaqtini qoplaydigan darajada katta belgilang. Tarmoqdagi RTT p95 qiymati istalgan p95 yakunlash kechikishiga allaqachon yaqin bo‘lsa, bunday maqsad haqiqatga to‘g‘ri kelmaydi.
 
-### Navbatlar va kirish cheklovlari {#queues-and-admission-limits}
+### Navbatlar va qabul qilish cheklovlari {#queues-and-admission-limits}
 
-Qabul qilish va navbat sozlamalari tarmoq hamkasbi qancha portlash bosimini yutishi mumkinligini belgilaydi:
+Qabul qilish va navbat sozlamalari tugun yukning qanchalik keskin ortishiga dosh berishini belgilaydi:
 
 - `queue.capacity`
 - `queue.capacity_per_user`
 - `queue.max_retained_bytes`
 - `queue.transaction_time_to_live_ms`
-- blockchain boshlang‘ich tranzaksiya cheklovlari, masalan, maksimal imzolar, ko‘rsatmalar, baytlar va siqilmagan baytlar
-- p2p navbati chegaralari va konsensus kirish cheklovlari
+- genezisdagi tranzaksiya cheklovlari, masalan, imzolar, ko‘rsatmalar, baytlar va siqilishdan ochilgan baytlarning eng ko‘p miqdori
+- `network.p2p_queue_cap_high` va `network.p2p_queue_cap_low` kabi P2P navbat chegaralari
 
-Yuoqri navbat sig‘imi ortiqcha yukni biroz vaqt yashirishi mumkin, lekin u barqaror o‘tish quvvatini oshirmaydi. Barqaror navbat sog‘lom; o‘sib borayotgan navbat esa orqaga qolishdir.
+Navbatning katta sig‘imi haddan tashqari yuklanishni bir muddat yashirishi mumkin, lekin barqaror o‘tkazish qobiliyatini oshirmaydi. Barqaror navbat — sog‘lom holat; o‘sib borayotgan navbat esa to‘planib qolgan ish.
 
-### Uskuna va Saqlash {#hardware-and-storage}
+### Apparat ta’minoti va ombor {#hardware-and-storage}
 
-Faqat rahbarni emas, har bir validatordni o'lchang:
+Faqat yetakchini emas, har bir validatorni o‘lchang:
 
-- CPU tekshirish, imzo tasdiqlash va bajarish vaqtida to‘yinganlik
-- navbatlardan keladigan xotira bosimi, vaqt nuqtasidagi maʼlumotlarni koʻrish va yukni tiklash tamponlari
-- blokli saqlash va vaqt nuqtasi bo‘yicha ma’lumotlarni ko‘rish uchun disk yozish kechikishi
-- tarmoq uzatish/qabul qilish to‘yinish
-- ish yuklamasi tomonidan ishlatilganda ixtiyoriy apparat tezlatish sozlamalari
+- tekshirish, imzolarni tekshirish va bajarish paytida CPU to‘yinishi
+- navbatlar, holat nusxalari va foydali yukni tiklash buferlari sababli xotiraga bosim
+- bloklar ombori va holat nusxalari uchun diskka yozish kechikishi
+- tarmoqda yuborish va qabul qilishning to‘yinishi
+- ish yuki foydalansa, ixtiyoriy apparat tezlatish sozlamalari
 
-Eng sekin ovoz beruvchi tekshiruvchi tarmoqning oxirgi kechikishini belgilashi mumkin.
+Tarmoqning eng yomon holatlardagi kechikishini ovoz beruvchi eng sekin validator belgilashi mumkin.
 
-## Prometey Signallari {#prometheus-signals}
+## Prometheus ko‘rsatkichlari {#prometheus-signals}
 
-Metriya nomlari tekshirilgan telemetriya katalogidan keladi. Seriyalar mavjudligi va namunalarni olish hali ham qurilish xususiyatlari va `telemetry_profile` ga bog‘liq, shuning uchun dashboard qurishdan oldin maqsad tugunida `/metrics` ni tekshiring.
+Metrika nomlari repozitoriyda saqlanadigan [telemetriya katalogidan](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_telemetry/src/metrics/catalog_v2.tsv) olingan. Qatorlarning mavjudligi va namuna olish baribir yig‘ish funksiyalari hamda `telemetry_profile` qiymatiga bog‘liq, shuning uchun boshqaruv panelini tuzishdan oldin maqsadli tugundagi `/metrics` chiqishini ko‘rib chiqing.
 
-Eng keng tarqalgan signalar quyidagilarni o'z ichiga oladi:
+Sumeragi qatorlarida `lane` yorlig‘i bor. Uning qiymati asosiy zanjir uchun `global`, yo‘lak uchun esa shu yo‘lakning raqami bo‘ladi.
 
-|Signal|Prometey misollari|Nimani tomosha qilish|
+Ko‘p ishlatiladigan ko‘rsatkichlar:
+
+| Ko‘rsatkich | Prometheus misollari | Nimaga e’tibor berish kerak |
 | --- | --- | --- |
-|Qabul qilingan o'tkazuvchanlik| `sum(rate(txs{type="accepted"}[5m]))` |Barqaror holatda maqsad TPS ga yetishi yoki oshishi kerak|
-|Rad etishlar| `sum(rate(txs{type="rejected"}[5m]))` |Test rejasi bilan tushuntirilishi kerak|
-|protokolni yakunlash kechikishi| `histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))` |p95/p99 ni kechikish byudjeti bilan solishtiring|
-|Navbat chuqurligi| `queue_size`, `sumeragi_tx_queue_depth` |Eng yuqori yuklama paytida chegaralangan bo‘lishi kerak|
-|Navbat to‘lishi| `sumeragi_tx_queue_saturated` |Uzluksiz noldan farqli qiymatlar ortiqcha yuklamani anglatadi|
-|Oʻzgarishlarni koʻrish| `view_changes`, `sumeragi_view_change_suggest_total`, `sumeragi_view_change_install_total` |O‘sib borayotgan qiymatlar vaqti, topologiyasi, yuklamasi yoki tarmoq muammosini ko‘rsatadi|
-|Tushirilgan xabarlar| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Yuk yuklash paytida tushishlar odatda kechikish cho'qqilarini tushuntiradi|
-|Yuk va DA tiklash| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Doimiy talablar, yoshning oshishi yoki takroriy DA eshiklar tanani yoki bo'lakni olish bilan bog'liq muammolarni ko'rsatadi|
-|konsensus yakunlanishi kvorumi| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Sanalgan imzolar kerakli kvorumga tezda yetishi kerak|
+| Qabul qilingan tranzaksiyalar tezligi | `sum(rate(txs{type="accepted"}[5m]))` | Barqaror holatda maqsadli TPS qiymatiga yetishi yoki undan oshishi kerak |
+| Rad etishlar | `sum(rate(txs{type="rejected"}[5m]))` | Sinov rejasi bilan izohlanishi kerak |
+| Yakunlash kechikishi | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_commit_latency_ms_bucket[5m])))` | p95/p99 qiymatlarini ruxsat etilgan kechikish bilan solishtiring |
+| Qo‘llash kechikishi | `histogram_quantile(0.95, sum by (le, lane) (rate(sumeragi_apply_latency_ms_bucket[5m])))` | Yakunlashdan doimiy omborga yozishgacha o‘tgan vaqt; sekin disklar uni oshiradi |
+| Oldinga siljish | `sumeragi_committed_height`, `sumeragi_applied_height` | Yuklama ostida ikkalasi birga o‘sishi kerak |
+| Navbat chuqurligi | `queue_size`, `sumeragi_tx_queue_depth` | Eng yuqori yuk paytida ham chegaradan chiqmasligi kerak |
+| Navbatning to‘lib qolishi | `sumeragi_tx_queue_saturated` | Uzoq vaqt noldan farqli qiymatlar haddan tashqari yuklanishni bildiradi |
+| Ko‘rinishni almashtirishlar | `view_changes`, `rate(sumeragi_view_changes_total[5m])`, `rate(sumeragi_timeout_votes_total[5m])` | O‘sayotgan qiymatlar vaqt sozlamalari, topologiya, foydali yuk yoki tarmoqdagi muammoni bildiradi |
+| Tashlab yuborilgan xabarlar | `sum by (lane, queue) (rate(sumeragi_dropped_total[5m]))`, `p2p_dropped_posts`, `p2p_dropped_broadcasts` | Kechikishning keskin oshishi odatda yuklama paytidagi tashlab yuborishlar bilan izohlanadi |
+| Yetkazib olish va yetishmayotgan tanalar | `sum by (lane, kind) (rate(sumeragi_fetch_requests_total[5m]))` | Barqaror sur’at tugunda muntazam ravishda bloklar (`sync`) yoki blok tanalari (`body`) yetishmayotganini bildiradi |
+| To‘xtagan konsensus | `sumeragi_halted` | Qiymat 1 bo‘lsa, operator aralashuvi kerak; sababi `reason` yorlig‘ida ko‘rsatiladi |
+| Imzolash | `sumeragi_signer_present`, `sumeragi_abstaining`, `sumeragi_unanchored` | Bu tugun ovoz berayotganini ko‘rsatadi. Kaliti langarlanmagan validator imzolamaydi |
 
-Agar metrik faqat `/v1/sumeragi/status` da mavjud bo'lsa, JSON vaqt nuqtasi ma'lumotlar ko'rinishini Prometheus skrepi bilan bir xil ishlash artefaktlarida saqlang.
+Joriy yetakchi kabi qiymat faqat `/v1/sumeragi/status` javobida bo‘lsa, JSON holat nusxasini Prometheus yig‘gan metrikalar bilan birga o‘sha sinov artefaktlariga saqlang.
 
-## Baholash Ish Jarayoni {#estimation-workflow}
+Manba kodi daraxtida shu qatorlar uchun Grafana boshqaruv paneli [`sumeragi_consensus.json`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/grafana/sumeragi_consensus.json) va Prometheus ogohlantirishlari [`sumeragi_rules.yml`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/dashboards/alerts/sumeragi_rules.yml) bor. Ogohlantirishlar to‘xtagan konsensus, to‘xtab qolgan yakunlashlar, blokni qo‘llashni kutayotgan tugun va langarlanmagan kalitni qamrab oladi.
 
-1. Vaziyatni aniqlang:
-   - validatorlar soni va kuzatuvchilar soni
-   - kelishuv rejimi
-   - maqsad TPS
-   - p95 va p99 protokolini yakunlash-kechikish byudjetlari
-   - tranzaksiya aralashmasi
-   - kutilayotgan tarmoq RTT, tebranish va kenglik
-2. Samarali konfiguratsiyani yozib oling:
+Prometheus xizmatisiz tezda ko‘rib chiqish uchun `iroha_monitor` bir yoki bir nechta tugun holatini terminalda ko‘rsatadi:
+
+```bash
+cargo run -p iroha_monitor -- --attach http://127.0.0.1:8080
+```
+
+## Baholash jarayoni {#estimation-workflow}
+
+1. Ssenariyni belgilang:
+   - validatorlar va kuzatuvchilar soni
+   - konsensus rejimi
+   - maqsadli TPS
+   - p95 va p99 yakunlash kechikishi byudjetlari
+   - tranzaksiyalar tarkibi
+   - tarmoqda kutilayotgan RTT, kechikish tebranishlari va o‘tkazuvchanlik
+2. Amaldagi konfiguratsiyani yozib qo‘ying:
 
    ```bash
-   iroha --config ./localnet/client.toml \
-     --operator-private-key-file "$OPERATOR_KEY_FILE" \
-     --output-format json ops sumeragi params \
-     > artifacts/sumeragi-params.json
+   iroha --config ./localnet/client.toml ledger parameter list all \
+     > artifacts/parameters.json
    iroha --config ./localnet/client.toml \
      --operator-private-key-file "$OPERATOR_KEY_FILE" \
      --output-format json ops sumeragi status \
@@ -231,36 +253,36 @@ Agar metrik faqat `/v1/sumeragi/status` da mavjud bo'lsa, JSON vaqt nuqtasi ma'l
      > artifacts/sumeragi-diagnostics.json
    ```
 
-3. Ish yukini maqsadli TPS da ishga tushiring.
-4. Ishga kirishish, o'rtasi va tugashida holat va metrikalarni qayd eting.
-5. Ishlash diapazonlari jadvali bilan yugurishni tasniflang.
-6. Agar guruh Oʻrta yoki Past boʻlsa, har safar bir omilni oʻzgartiring va takrorlang.
+3. Ish yukini maqsadli TPS bilan ishga tushiring.
+4. Sinovning boshida, o‘rtasida va oxirida holat va metrikalarni yozib oling.
+5. Sinovni unumdorlik darajalari jadvali bo‘yicha tasniflang.
+6. Daraja “O‘rta” yoki “Past” bo‘lsa, har safar bitta omilni o‘zgartirib, sinovni takrorlang.
 
-## Benchmark Hisobot Shabloni {#benchmark-report-template}
+## Benchmark hisoboti shabloni {#benchmark-report-template}
 
-Ishlash ko‘rsatkichlarini faqat ularni qayta tiklash uchun yetarli kontekst bilan e’lon qiling:
+Unumdorlik ko‘rsatkichlarini faqat ularni qayta hosil qilish uchun yetarli ma’lumot bilan birga e’lon qiling:
 
-- Iroha protokolni yakunlash, chiqarish va funksiyalar bayroqlari
-- tasdiqlovchi va kuzatuvchi sonlari
-- konsensus rejimi, imzolangan blok kadenasi va DA tartibi
-- aniq `3f + 1` qo‘mita, kvorum va kuzatuvchi ro‘yxati
-- `sumeragi.block`, `sumeragi.queues`, `sumeragi.limits`, tarmoq-kirish, va tranzaksiya-navbati chegaralari
+- Iroha kommiti, relizi va funksiya bayroqlari
+- validatorlar va kuzatuvchilar soni
+- konsensus rejimi va imzolangan bloklar oralig‘i
+- aniq `3f + 1` qo‘mitasi, kvorum va kuzatuvchilar ro‘yxati
+- zanjirdagi blok cheklovlari, qayta belgilangan `sumeragi` vaqt sozlamalari hamda `network` va `queue` chegaralari
 - telemetriya profili
-- apparat ta'minoti, saqlash va OS tafsilotlari
-- tarmoq RTT, tebranish, yo‘qotish va keng polosali taxminlar
-- tranzaksiya aralashmasi va yuk hajmlari
-- taklif qilindi TPS va ishlash davomiyligi
+- apparat, ombor va OS tafsilotlari
+- tarmoqdagi RTT, kechikish tebranishlari, yo‘qotishlar va o‘tkazuvchanlik bo‘yicha taxminlar
+- tranzaksiyalar tarkibi va foydali yuk hajmlari
+- berilgan TPS va sinov davomiyligi
 - qabul qilingan/rad etilgan TPS
-- p50/p95/p99 protokolni yakunlash kechikishi
-- navbat chuqurligi va to'yinganlik
-- o‘zgarishlarni ko‘rish, tushib qolgan xabarlar, yetishmayotgan bloklarni olish va DA-shlyuz hisoblagichlari
-- har bir tasdiqlovchi bo‘yicha CPU, xotira, disk va tarmoqdan foydalanish
+- p50/p95/p99 yakunlash kechikishi
+- navbat chuqurligi va to‘lib qolishi
+- ko‘rinishni almashtirishlar, tashlab yuborilgan xabarlar va yetkazib olish so‘rovlari
+- har bir validatorda CPU, xotira, disk va tarmoqdan foydalanish darajasi
 
-Bu tafsilotlarsiz, TPS raqami hikoya sifatida qabul qilinishi kerak.
+Bu tafsilotlarsiz TPS soniga ishonchli dalil deb qarab bo‘lmaydi.
 
 ## Tegishli sahifalar {#related-pages}
 
-- [Izanami bilan Chaqiriq Sinovi](./chaos-testing.md)
-- [Torii API oxir nuqtalar](../../reference/torii-endpoints.md)
-- [Iroha 3 ni CLI orqali boshqaring](../../get-started/operate-iroha-via-cli.md)
-- [tarmoq tengdosh konfiguratsiyasi ma'lumotnomasi](../../reference/peer-config/params.md)
+- [Izanami bilan xaos testlash](./chaos-testing.md)
+- [Torii so‘nggi nuqtalari](../../reference/torii-endpoints.md)
+- [Iroha 3 bilan CLI orqali ishlash](../../get-started/operate-iroha-via-cli.md)
+- [Tugun konfiguratsiyasi ma’lumotnomasi](../../reference/peer-config/params.md)

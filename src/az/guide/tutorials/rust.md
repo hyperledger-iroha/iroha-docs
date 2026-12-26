@@ -1,42 +1,44 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 9895b473a569a83441fac6e7116289b35d446be8a1fca2ccc073e73dcbd1985f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
 # Rust {#rust}
 
-Rust tətbiqi əsas iş sahəsində yerləşir və Iroha 3 kod bazası ilə işləməyin ən birbaşa yolu olaraq qalır.
+Rust SDK-sı `iroha` crate-idir. O, qovşağın özü ilə eyni məlumat tiplərindən istifadə edir. Ondan Rust tətbiqindən reyestrin vəziyyətini oxumaq, tranzaksiyaları qurmaq və imzalamaq, yekunluğu gözləmək və hadisələri axınla oxumaq üçün istifadə edin.
 
-## Nələr əldə edirsiniz {#what-you-get}
+## Nə əldə edirsiniz {#what-you-get}
 
-Yuxarı axın anbarı hazırda bu məlumatları göstərir:
+İlkin mənbə repozitoriyası hazırda bunları təqdim edir:
 
-- `iroha` Rust müştəri proqram təminatı paketi
-- `iroha` CLI-i ən tam istinad müştəri olaraq
-- paylaşılan məlumat modeli, kripto və Norito proqram paketləri SDK təbəqəsi tərəfindən istifadə olunur
+- asinxron və bloklayan müştəriləri olan `iroha` Rust müştəri crate-i
+- həmin crate üzərində qurulmuş tam tətbiq olan `iroha` CLI
+- SDK səviyyəsinin istifadə etdiyi ortaq məlumat modeli, kriptoqrafiya və Norito crate-ləri
 
-## Tövsiyə olunan Başlanğıc Nöqtəsi {#recommended-starting-point}
+## Tövsiyə olunan başlanğıc nöqtəsi {#recommended-starting-point}
 
-Layihənin cari vəziyyəti üçün CLI istinadını və öz iş sahəsini istifadə edərək başlayın:
+İş sahəsini klonlayın, şəbəkənizin işlətdiyi kommitə keçin və CLI-ni yığın. Repozitoriya öz Rust alətlər dəstini `rust-toolchain.toml` faylında bərkidir:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-cargo build --workspace
+git checkout "<IROHA_COMMIT>"
+cargo build --release -p iroha_cli --bin iroha
 ```
 
-Yoxlanılmış standart müştəri konfiqurasiyası ilə referans müştərini işə salın:
+Sonra [lokal şəbəkə hazırlayın](/az/guide/tutorials/index.md#prepare-a-local-network) və yaradılmış müştəri konfiqurasiyası ilə onun domenlərini sadalayın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+cargo run --release -p iroha_cli --bin iroha -- \
+  --config ./localnet/client.toml ledger domain list
 ```
 
-## Sına Taira Yalnız Oxuma {#try-taira-read-only}
+## Taira-nı yalnız oxuma rejimində sınayın {#try-taira-read-only}
 
-Eyni iş sahəsindən çıxış edib, ictimai Taira diaqnostika köməkçisini sınayın:
+İş sahəsinin eyni işçi nüsxəsindən ictimai Taira diaqnostika köməkçisini sınayın:
 
 ```bash
 cargo run --bin iroha -- taira doctor \
@@ -44,42 +46,177 @@ cargo run --bin iroha -- taira doctor \
   --json
 ```
 
-Marşrut səviyyəsində yoxlamalar üçün, Torii'ın JSON API'sini birbaşa istifadə edin:
+Marşrut səviyyəsində yoxlamalar üçün Torii-nin JSON API-sindən birbaşa istifadə edin:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
-Siz `taira.client.toml` yaratdıqdan sonra, eyni ikilik fayl imzalanmış kanarya əmrlərini Taira-ə qarşı işlədə bilər. Bunları adi vahid testlərdən ayırın, çünki onlar testnet-də maliyyələşən hesab və canlı testnet mövcudluğu tələb edir.
+`taira.client.toml` faylını yaratdıqdan sonra eyni icra faylı Taira-da imzalanmış sınaq (canary) əmrlərini icra edə bilər. Onları adi modul testlərindən ayrı saxlayın, çünki onlar faucet xidmətinin maliyyələşdirdiyi hesab və əlçatan canlı test şəbəkəsi tələb edir.
 
-## Rust Müştəri proqram təminat paketindən istifadə {#using-the-rust-client-crate}
+## Rust müştəri crate-indən istifadə {#using-the-rust-client-crate}
 
-Şəbəkəniz tərəfindən istifadə olunan Iroha Git dəyişiklikini bağlayın:
+Şəbəkənizin istifadə etdiyi Iroha Git reviziyasını bərkidin:
 
 ```toml
 [dependencies]
 iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+eyre = "0.6"
 ```
 
-Əgər sizə Rust səthlərin praktikada necə istifadə olunduğuna dair ən tam nümunələr lazımdırsa, baxın:
+Lokal işçi nüsxə üçün `iroha = { path = "/path/to/iroha/crates/iroha" }` sətrindən istifadə edin.
 
+Aşağıdakı nümunələr `iroha::blocking` modulundakı bloklayan müştəridən istifadə edir. Asinxron tətbiqdə `iroha::client::Client::builder(config).build()?` ifadəsindən istifadə edin və şəbəkə çağırışlarına `.await` əlavə edin. Bloklayan müştərini asinxron icra mühitinin daxilində çağırsanız, o, xəta qaytarır.
+
+### Qoşulma {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+Konfiqurasiya faylı Torii URL ünvanını, şəbəkə ID-sini və hesabı şəxsi açarı ilə birlikdə göstərir. Müştəri hər tranzaksiyanı bu açarla imzalayır.
+
+Yeni açar üçün hesab ID-si yaratmaq üçün:
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` ML-DSA-65 açarı yaradır.
+
+### Oxuma {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+`list` dövr növbəti səhifəyə çatanda onu istəyir. `list_page` bir səhifə oxuyur. `Collection` bütün siyahıların adlarını verir, məsələn, `Domains`, `Accounts`, `AssetDefinitions`, `Nfts` və `Transactions`.
+
+### Göndərmə və nəticənin yoxlanması {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+Komissiya arqumenti imzalayan hesabın ödədiyini bildirir. `submit` tranzaksiyanı qurur, Torii-dən onun dəqiq komissiyasını soruşur, qaytarılan limitləri əlavə edir, imzalayır, göndərir və tranzaksiya `Applied` olana qədər gözləyir. `submit_all` bir neçə təlimatı bir tranzaksiyaya yerləşdirir.
+
+Göndərməzdən əvvəl heşi saxlamaq üçün eyni addımları özünüz yerinə yetirin:
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### Hadisələrin axınla oxunması {#stream-events}
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+Axını tranzaksiyanı göndərməzdən əvvəl açın. O, yalnız canlıdır: yenidən qoşulmur və keçmiş hadisələri təkrar göndərmir. Kəsilmədən sonra tranzaksiyanın statusunu oxuyun.
+
+`account.blocks().subscribe(height)` tam blokları axınla göndərir. Hesaba `CanReadAllLedgerData` icazəsi lazımdır.
+
+### Xətaların emalı {#handle-errors}
+
+Oxunuşlar və axınlar `iroha::Error` qaytarır:
+
+| Variant | Mənası |
+| --- | --- |
+| `Api` | Torii sorğunu rədd edib. `code()` xəta kodunu qaytarır. |
+| `InvalidListQuery` | Sorğu yanlışdır. SDK onu göndərməyib. |
+| `Http` | Cavabın xəta statusu var, lakin strukturlaşdırılmış xəta yoxdur. |
+| `Transport`, `Timeout` | Sorğu uğursuz olub və ya çox uzun çəkib. |
+| `StreamClosed`, `StreamProtocol` | Hadisə axını xəta ilə bitib. |
+
+`submit` metodu `eyre::Report` qaytarır. Səbəbi tapmaq üçün onu konkret xəta tipinə çevirin. `TransactionRejectionReason` rədd edilmənin səbəbini saxlayır. `TransactionDispatchOutcomeUnknownError` tranzaksiyanın hələ uğurlu ola biləcəyini bildirir: onun heşini yoxlayın və yeni tranzaksiya göndərməyin.
+
+## Başqa nümunələr {#find-more-examples}
+
+Rust interfeyslərinin praktikada necə istifadə olunduğunu görmək üçün bunlara baxın:
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
 
-Blokçeyn dəftər hesabı vasitəsilə idarə olunan kirayə iş axınları üçün baxın [Yerli Aktiv Depoziti](/az/blockchain/escrow.md#rust-sdk). Rust məlumat modeli hal-hazırda bazar kirayəsi, ümumi aktiv kilidləri, anonim kirayə, sorğular və hadisələr üçün ən tam növ əhatəsini təmin edir.
+Bu crate məxfi hesablaşmanı, davamlı ödəniş əməliyyatlarını, ödəniş QR kodlarını, Musubi paket sorğularını və [Kaigi zənglərini](/az/guide/tutorials/kaigi.md) də əhatə edir.
 
-Siz lokal CLI kömək nöqtəsi-vaxt məlumat baxışını aşağıdakıla yenidən yarada bilərsiniz:
+Reyestrin idarə etdiyi eskrou iş axınları üçün [Daxili aktiv eskrousu](/az/blockchain/escrow.md#rust-sdk) səhifəsinə baxın. Ticarət meydançası eskrousu, ümumi aktiv kilidləri, anonim eskrou, sorğular və hadisələr üçün ən tam tipləşdirilmiş dəstək hazırda Rust məlumat modelindədir.
+
+Tam CLI istinadını fayla yazmaq üçün bu əmri icra edin:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+cargo run --release -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli.md
 ```
-
-## Qeydlər {#notes}
-
-- CLI hazırda müstəqil proqram paketi sənədlərindən daha yaxşı əhatə təmin edir.
-- Operator üslublu axınlar üçün CLI sənədləri ən aktual mənbədir.

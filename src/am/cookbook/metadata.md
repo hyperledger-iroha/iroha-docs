@@ -1,34 +1,34 @@
 ---
 translation_locale: am
 translation_source: /cookbook/metadata.md
-translation_source_hash: bb486994faabb29fb48609a886862e44e565148be4800ec1244218ef37e2e54b
+translation_source_hash: 165297d757dcd97a31288667413e8c033281d7e13f4396fe37f67153ad501280
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ሜዳዳታ {#metadata}
+# ሜታዳታ {#metadata}
 
 ## ውጤት {#outcome}
 
-በ Taira ላይ ሜታዳታ ያንብቡ፣ አንድ የመለያ ሜታዳታ እሴትን በግልፅ ክፍያ በሚከፍል ግብይት ያዘጋጁ እና ያረጋግጡ እና እሴቱን እንደገና ያስወግዱት። የብሎክቼይን መዝገብ ነገር ሜታዳታ ከግብይት ክፍያ ሜታዳታ እንዲለይ ያደርጋሉ።
+በTaira ላይ ሜታዳታ ያንብቡ። የአገልግሎት ክፍያ እንዲከፍል በግልጽ በተዋቀረ ግብይት አንድ የመለያ ሜታዳታ እሴት ያስቀምጡና ያረጋግጡ፣ ከዚያም እሴቱን ያስወግዱ። ሜታዳታ በመለያ፣ በጎራ፣ በንብረት ዓይነት መግለጫ፣ በNFT ወይም በቀስቅሴ ላይ የሚቀመጥ ቁልፎችን ከJSON እሴቶች ጋር የሚያዛምድ አነስተኛ ስብስብ ነው።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ፣ እና የአሁኑ `iroha` CLI።
-- በገንዘብ የተደገፈ `taira.client.toml` እና `taira.tx-metadata.json` ከ[ከ Taira ጋር ይገናኙ](./connect-to-taira.md)።
-- በዒላማው መለያ ሜታዳታ ላይ የፈቃድ ባለቤት። ምሳሌው የተዋቀረውን የፈቃድ ባለቤት ራሱ ያነጣጠረ ነው; ሌላ መለያ ትክክለኛ ፈቃድ ያስፈልገዋል።
+- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ የወጣ ስሪትና የአሁኑ `iroha` CLI።
+- [ከTaira ጋር መገናኘት](./connect-to-taira.md) በሚለው መመሪያ መሠረት ገንዘብ ለገባበት መለያ የተዘጋጀ `taira.client.toml`።
+- የዒላማውን መለያ ሜታዳታ የመለወጥ ሥልጣን። በምሳሌው ውስጥ ዒላማው በውቅሩ ኃላፊነት የተሰጠው መለያ ራሱ ነው። ለሌላ መለያ በትክክል የሚዛመድ ፈቃድ ያስፈልጋል።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. ያለ ምስጠራ ፈራሚ ሜታዳታ ያንብቡ {#_1-read-metadata-without-a-signer}
+### 1. ያለ ፈራሚ ሜታዳታ ያንብቡ {#_1-read-metadata-without-a-signer}
 
-ሜታዳታ የተረጋገጠ `Name` ወደ JSON ካርታ ነው። ባዶ ካርታዎች እና ባዶ የተጣራ ውፅዓት ትክክለኛ ውጤቶች ናቸው።
+ሜታዳታ የ`Name` ቁልፎችን ከJSON እሴቶች ጋር የሚያዛምድ፣ ትክክለኛነቱ የሚፈተሽ ስብስብ ነው። ባዶ ስብስቦችና ከማጣራት በኋላ የሚገኝ ባዶ ውጤት ተቀባይነት አላቸው።
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=100' \
-  | jq '.items[] \
-    | select((.metadata // {} | length) > 0) \
+  | jq '.items[]
+    | select((.metadata // {} | length) > 0)
     | {id, name, metadata}'
 
 curl -fsS -H 'Accept: application/json' \
@@ -36,55 +36,48 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-ለአነስተኛ ገላጭ ወይም መረጃ ጠቋሚ መስኮች ሜታዳታ ይጠቀሙ። ትላልቅ ሸክሞችን ከብሎክቼይን መዝገብ ውጭ ያስቀምጡ እና በምትኩ የምስጠራ ዳይጀስት እሴት፣ URI ወይም SoraFS ማጣቀሻ ያከማቹ።
+ለመግለጫ ወይም መረጃ ጠቋሚ ለመገንባት የሚያገለግሉ ትናንሽ መስኮችን በሜታዳታ ያስቀምጡ። ትላልቅ ይዘቶችን ከመዝገቡ ውጭ አስቀምጠው በምትካቸው የሃሽ ውጤት፣ URI ወይም የSoraFS ማጣቀሻ ያስቀምጡ።
 
-### 2. የታለመውን መለያ ያውጡ {#_2-derive-the-target-account}
+### 2. የታለመውን መለያ ID ያመንጩ {#_2-derive-the-target-account}
 
-የህዝብ ቁልፉን ከ Taira ውቅር ብቻ ያንብቡ እና ወደ ነጠላ ፕሮቶኮል-መደበኛ ጎራ አልባ I105 ቅጽ ይለውጡት።
+ከTaira ውቅር ይፋዊ ቁልፉን ብቻ ያንብቡና ጎራ ወደማይዘው መደበኛ የI105 ቅርጽ ይቀይሩት።
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### 3. አንድ JSON እሴት ያዘጋጁ {#_3-set-one-json-value}
+### 3. አንድ የJSON እሴት ያስቀምጡ {#_3-set-one-json-value}
 
-ከመደበኛ ግቤት የተነበበው JSON የመለያው `cookbook_profile` እሴት ይሆናል። በአንፃሩ፣ `--metadata ./taira.tx-metadata.json` የክፍያ መስኮችን ከግብይት ውሂብ መያዣ ጋር ያያይዛል። ሁለቱ ካርታዎች የተለያዩ ኢላማዎች እና አላማዎች አሏቸው።
+ከመደበኛ ግቤት የተነበበው JSON የመለያው `cookbook_profile` እሴት ይሆናል። [መደበኛ JSON](/am/blockchain/metadata.md#json-input-for-the-cli) መሆን አለበት። ቁልፎቹ በቅደም ተከተል የተደረደሩ መሆን አለባቸው፣ ክፍተትም ሆነ መጨረሻ ላይ የአዲስ መስመር ምልክት አይኑረው። አጠቃላይ አማራጩ `--metadata <PATH>` ይለያል። የቁልፍና የእሴት ጥንዶችን ስብስብ ከግብይቱ ራሱ ጋር እንጂ ከመለያው ጋር አያያይዝም።
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
       --fee-payer authority \
-      --metadata ./taira.tx-metadata.json \
-      ledger account meta set \
+      account meta set \
       --id "$TAIRA_ACCOUNT_ID" \
       --key cookbook_profile
 ```
 
-CLI ክፍያውን ይጠቅሳል፣ ይፈርማል፣ ያስገባል እና በነባሪነት ይጠብቃል። የሚቀጥለው ክዋኔ በዚህ እሴት ላይ በሚመረኮዝ ጊዜ `--no-wait` አይጨምሩ።
+በነባሪ CLI የአገልግሎት ክፍያውን ግምት ያቀርባል፣ ግብይቱን ይፈርማል፣ ያስገባል፣ ውጤቱንም ይጠብቃል። ቀጣዩ ክዋኔ በዚህ እሴት ላይ የሚመሠረት ከሆነ `--no-wait` አይጨምሩ።
 
-::: warning የፍቃድ ወሰን
+::: warning የፈቃድ ወሰን
 
-ንቁ አረጋጋጩ እያንዳንዱን ነገር ማን እንደሚቀይር ይወስናል። ሌላ መለያ ማዘመን በመደበኛነት `CanModifyAccountMetadata` ያስፈልገዋል; ጎራዎች፣ የንብረት ፍቺዎች፣ NFTs እና ቀስቅሴዎች የራሳቸው ኢላማ-ተኮር ሜታዳታ ፈቃዶች አሏቸው። Taira የሚፈለገውን የፈቃድ ባለቤት ካልሰጠ፣ ተመሳሳይ የመለያ ትዕዛዞችን በ`./localnet/client.toml` ያሂዱ፣ የመነጨውን የlocalnet የፈቃድ ባለቤት ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መታወቂያ ይተኩ እና የ Taira ክፍያ ሜታዳታ ፋይልን ይተዉት። ግልጽ የሆነውን የአካባቢ ክፍያ ከፋይ ምርጫ ያቆዩ።
+የመረቡ አስፈጻሚ እያንዳንዱን አካል ማን መቀየር እንደሚችል ይወስናል። ሌላ መለያ ለማዘመን በተለምዶ `CanModifyAccountMetadata` ያስፈልጋል። ጎራዎች፣ የንብረት ዓይነት መግለጫዎች፣ NFT እና ቀስቅሴዎች እያንዳንዳቸው ለየራሳቸው የተመደቡ የሜታዳታ ፈቃዶች አሏቸው። በአካባቢዎ አውታረ መረብ ላይ ለመለማመድ እነዚሁን ትእዛዞች `./localnet/client.toml` እና የዚያን መለያ መደበኛ የI105 ID በመጠቀም ያስኪዱ።
 
 :::
 
 ### 4. ቁልፉን ያስወግዱ {#_4-remove-the-key}
 
-በመጀመሪያ የተጠናቀቀውን እሴት ያንብቡ እና የተለየ የማስወገጃ ግብይት ያስገቡ።
+መጀመሪያ በመዝገቡ ላይ የጸደቀውን እሴት ያንብቡ፣ ከዚያም እሴቱን ለማስወገድ የተለየ ግብይት ያስገቡ።
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account meta get \
+iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile \
   | tee cookbook-profile.json
@@ -94,23 +87,22 @@ jq -e '.version == 1' cookbook-profile.json
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger account meta remove \
+  account meta remove \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile
 ```
 
-ለ Python መተግበሪያዎች፣ ተዛማጅ የተተየቡ ግንበኞች `Instruction.set_account_key_value` እና `Instruction.remove_account_key_value` ናቸው። ከግብይቱ ሜታዳታ እና ከ[Python አጋዥ ስልጠና](/am/guide/tutorials/python.md#shared-setup) በመጠባበቂያ ረዳት ያስገቡዋቸው።
+ለPython መተግበሪያዎች ተዛማጆቹ የውሂብ ዓይነታቸው የተወሰነላቸው መገንቢያዎች `Instruction.set_account_key_value` እና `Instruction.remove_account_key_value` ናቸው። [ደረጃ በደረጃ በሚሰጠው የPython ትምህርት](/am/guide/tutorials/python.md#shared-setup) የቀረበውን ውጤት የሚጠብቅ አጋዥ ተግባር ተጠቅመው ያስገቧቸው።
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-ከተቀመጠው ግብይት በኋላ `meta get` እቃውን በ `version: 1` መመለስ አለበት። ከተወገደ በኋላ፣ ቀጥተኛ ፍለጋ ከአሁን በኋላ እሴት መመለስ የለበትም -
+እሴቱን የሚያስቀምጠው ግብይት ከተፈጸመ በኋላ `meta get` የሚመልሰው ኦብጀክት `version: 1` መያዝ አለበት። እሴቱ ከተወገደ በኋላ ግን በቀጥታ ሲፈልጉት ምንም እሴት መመለስ የለበትም፦
 
 ```bash
-iroha --config ./taira.client.toml --machine ledger account get \
+iroha --config ./taira.client.toml --machine account get \
   --id "$TAIRA_ACCOUNT_ID" > /dev/null
 
-if iroha --config ./taira.client.toml --machine ledger account meta get \
+if iroha --config ./taira.client.toml --machine account meta get \
   --id "$TAIRA_ACCOUNT_ID" \
   --key cookbook_profile; then
   printf '%s\n' 'metadata key still exists' >&2
@@ -120,22 +112,22 @@ else
 fi
 ```
 
-የተለየ መለያ የተነበበ የጎደለውን ሜታዳታ ቁልፍ ከአውታረ መረብ ወይም ከመለያ ውድቀት ይለያል። የምርት ኮድ ካቀናበረ በኋላ ሙሉውን JSON እሴት ማረጋገጥ አለበት።
+መለያውን ለብቻው ማንበብ የሜታዳታ ቁልፉ አለመኖሩን ከመረብ ወይም ከመለያ ችግር ለመለየት ያስችላል። ለተጨባጭ ሥራ የሚውል ኮድ እሴቱን ካስቀመጠ በኋላ ሙሉውን የJSON እሴትም ማረጋገጥ ይገባዋል።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- መደበኛ ግቤት አንድ ትክክለኛ JSON እሴት መያዝ አለበት። ሕብረቁምፊዎች JSON ጥቅሶች ያስፈልጋቸዋል; እቃዎች እና ድርድሮች በደንብ መፈጠር አለባቸው.
-- የሜታዳታ ቁልፎች `Name` እሴቶች ናቸው እና ከተተነተኑ በኋላ ለጉዳይ ስሜታዊ ናቸው። ለእያንዳንዱ የመርሃግብር ለውጥ የተስተካከሉ ቁልፎችን ከመፍጠር ይልቅ የተረጋጋ የቁልፍ መዝገበ ቃላት ያስቀምጡ።
-- `--metadata` የግብይት ሜታዳታ ነው; . የብሎክቼይን መዝገብ ነገር ሜታዳታ አያዘጋጅም። ለኋለኛው የድርጅቱን `meta set` ንዑስ ትዕዛዝ ይጠቀሙ።
-- የተሳካ ማስረከቢያ እና የድሮ ንባብ ተከትሎ የማሰራጨት መዘግየት ሊሆን ይችላል። የተተገበረውን የመጨረሻነት ይጠብቁ እና እንደገና ከማስገባትዎ በፊት ጥያቄውን እንደገና ይሞክሩ።
-- የፍቃድ አለመቀበል የታለመውን ነገር እና የፍቃድ ርእሰ መምህሩን ድንበር ይለያል። በአገር ውስጥ ይለማመዱ ወይም ትክክለኛውን ቶከን ይጠይቁ; የመዳረሻ መቆጣጠሪያ ችግሮችን ለማስወገድ የግል መተግበሪያ ውሂብን ወደ ይፋዊ ሜታዳታ መስክ አያንቀሳቅሱ።
-- የግል ቁልፎችን፣ ጥሬ የግል መለያዎችን፣ የመዳረሻ ቶከኖችን ወይም ትላልቅ ሰነዶችን በሜታዳታ በጭራሽ አያስቀምጡ።
+- መደበኛው ግቤት አንድ ትክክለኛ የJSON እሴት መያዝ አለበት። ሕብረቁምፊዎች በJSON የጥቅስ ምልክቶች መከበብ አለባቸው፣ ኦብጀክቶችና ድርድሮችም ትክክለኛውን ቅርጽ መከተል አለባቸው።
+- የሜታዳታ ቁልፎች የ`Name` እሴቶች ናቸው። ከተተነተኑ በኋላ ትልልቅና ትንንሽ ፊደላት ተለይተው ይታያሉ። የውሂብ መዋቅር መግለጫው በተለወጠ ቁጥር የስሪት ቁጥር ያላቸውን ቁልፎች ከመፍጠር ይልቅ ቋሚ የቁልፍ ስሞችን ይጠቀሙ።
+- `--metadata` የግብይት ሜታዳታ ነው። በመዝገቡ ላይ ላለ ኦብጀክት ሜታዳታ አያስቀምጥም። ለዚህም የሚመለከተውን አካል የ`meta set` ንዑስ ትእዛዝ ይጠቀሙ።
+- ከጻፉ ወዲያውኑ የቀድሞው እሴት ከታየ የንባብ ጥያቄው በአንድ ብሎክ ወደኋላ ለቀረ ኖድ ደርሶ ሊሆን ይችላል። ግብይቱን ዳግም ከማስገባትዎ በፊት የንባብ ጥያቄውን እንደገና ይሞክሩ።
+- ጥያቄው በፈቃድ እጥረት ውድቅ ሲሆን ምላሹ የታለመውን ኦብጀክትና ኃላፊነት ለሚያርፍበት መለያ የተፈቀደውን የሥራ ወሰን ይገልጻል። በአካባቢዎ ይለማመዱ ወይም ለክዋኔው የተወሰነውን ቶከን ይጠይቁ። የመዳረሻ ቁጥጥርን ለማለፍ የመተግበሪያውን የግል ውሂብ ወደ ይፋዊ የሜታዳታ መስክ አያዛውሩ።
+- የግል ቁልፎችን፣ ጥሬ የግለሰብ መታወቂያዎችን፣ የመዳረሻ ቶከኖችን ወይም ትላልቅ ሰነዶችን በሜታዳታ ውስጥ ፈጽሞ አያከማቹ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የሜታዳታ መጠይቅ ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/queries/metadata.rs)
-- [Python SDK የግብይት ግንበኞች በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/README.md)
-- [ሜዳዳታ](/am/blockchain/metadata.md)
-- [ሜታዳታ እና blockchain መዝገብ ማከማቻ ምርጫዎች](/am/guide/configure/metadata-and-store-assets.md)
-- [የመመሪያ ማጣቀሻ](/am/reference/instructions.md)
-- [የፍቃድ ምልክቶች](/am/reference/permissions.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የሜታዳታ የንባብ ጥያቄ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/queries/metadata.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የPython SDK የግብይት መገንቢያዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/README.md)
+- [ሜታዳታ](/am/blockchain/metadata.md)
+- [ሜታዳታና በመዝገቡ ላይ የማከማቻ አማራጮች](/am/guide/configure/metadata-and-store-assets.md)
+- [የትእዛዞች ማጣቀሻ](/am/reference/instructions.md)
+- [የፈቃድ ቶከኖች](/am/reference/permissions.md)

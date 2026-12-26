@@ -1,0 +1,123 @@
+.VPNavBarTitle .title {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.VPNavBarTitle .logo {
+  transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+
+.VPNavBarTitle .title:hover .logo {
+  transform: rotate(72deg);
+}
+
+.VPSidebarItem.level-0 .text {
+  font-weight: 600 !important;
+  color: var(--vp-c-text-1);
+}
+
+.VPSidebarItem:is(.level-1, .level-2, .level-3, .level-4, .level-5) .text {
+  font-size: 0.85rem;
+  font-weight: 400 !important;
+  line-height: 1.45;
+  color: var(--vp-c-text-2);
+}
+
+.VPSidebarItem.is-link > .item {
+  margin-inline: -0.6rem;
+  padding-inline: 0.6rem;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.VPSidebarItem.is-link > .item:hover {
+  background: var(--vp-c-default-soft);
+}
+
+.VPSidebarItem.is-active > .item {
+  background: var(--vp-c-brand-soft);
+
+  .text {
+    font-weight: 600 !important;
+    color: var(--vp-c-brand-1) !important;
+  }
+}
+
+/* The colour scheme change spreads from the switch. LayoutCustom.vue sets the clip path. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root),
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root),
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+
+/* Letters in these scripts join or stack, so tighter spacing would break the words. */
+html:is(:lang(ar), :lang(ur), :lang(my), :lang(dz)) :is(h1, h2, h3, h4, .name, .text, .title) {
+  letter-spacing: normal !important;
+}
+
+/* Between the phone menu and the wide layout, long menu labels need the room that the search text takes. */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .VPNavBarMenuLink.VPNavBarMenuLink {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+
+  .VPNavBarMenu {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .VPNavBarSearch.VPNavBarSearch {
+    flex-grow: 0;
+    padding-inline: 12px 8px;
+  }
+
+  .VPNavBarSearch :is(.DocSearch-Button-Placeholder, .DocSearch-Button-Keys) {
+    display: none;
+  }
+
+  .VPNavBar :is(.content, .content-body) {
+    min-width: 0;
+  }
+
+  .VPNavBar .content-body {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBarMenuLink.VPNavBarMenuLink {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+}
+
+/* Dzongkha stacks letters vertically, so the usual sizes are too small to read. */
+html:lang(dz) {
+  .vp-doc :is(p, li, dt, dd) {
+    font-size: 1.15rem;
+    line-height: 1.95;
+  }
+
+  .vp-doc :is(td, th) {
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .VPSidebarItem .text,
+  .VPDocAsideOutline a,
+  .VPNavBarMenuLink.VPNavBarMenuLink {
+    font-size: 0.98rem;
+  }
+}

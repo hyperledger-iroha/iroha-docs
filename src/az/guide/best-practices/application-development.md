@@ -1,54 +1,55 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: f95261b0416abfcd87881135ceb9b604a1cdde2dd1afc79fecf9c113a256a8c7
+translation_source_hash: fd999248f8a1cde1dff0aa5df7ccb0ade266075c1ec6b34f522534d96590ca5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Tətbiq İnkişafı {#application-development}
+# Tətbiqlərin hazırlanması {#application-development}
 
-Iroha tətbiqləri əməliyyat davranışını açıq şəkildə göstərməli, imzalama vəziyyətini daxildə saxlamalı və sorğularla hadisələrdən istehsalda müşahidə etmək asan olan yollarla istifadə etməlidir.
+Iroha tətbiqləri tranzaksiyaların davranışını açıq göstərməli, imzalama vəziyyətini məhdud çərçivədə saxlamalı, sorğulardan və hadisələrdən real istismarda asan müşahidə olunan şəkildə istifadə etməlidir.
 
-## Müştəri Quraşdırması {#client-setup}
+## Müştərinin hazırlanması {#client-setup}
 
-- Müştəri konfiqurasiyasını tətbiq mənbə kodundan kənarda saxlayın. Zəncir ID-sini, Torii URL, imzalama hesabını və əməliyyat parametrlərini mühitə xüsusi konfiqurasiyadan yükləyin.
-- Yerəl şəbəkə, Taira, Minamoto və özəl şəbəkələr üçün `client.toml` fayllarını ayrı saxlayın. Kopyalanmış testnet kriptoqrafik imzalayıcı heç vaxt mainnet kriptoqrafik imzalayıcı olmamalıdır.
-- Əməliyyatın ömür müddətlərini və vəziyyət zaman aşımını diqqətlə təyin edin. Çox qısa ömür müddəti normal şəbəkə tələskənliyində bitə bilər, çox uzun ömür müddəti isə təkrar göndərişləri başa düşməyi çətinləşdirə bilər.
-- `nonce = true`-dan yalnız təkrarlanan əməliyyatların fərqli kriptoqrafik xeshlərə malik olması lazım olduqda istifadə edin. İdempotent biznes əməliyyatları üçün, yenidən cəhdlərin izlənə bilməsi üçün tətbiq sorğu ID-sini saxlayın və təkrar istifadə edin.
+- Müştəri konfiqurasiyasını tətbiqin mənbə kodundan kənarda saxlayın. Zəncir ID-sini, şəbəkə ID-sini, Torii URL ünvanını, imzalayan hesabı və tranzaksiya ayarlarını mühitə aid konfiqurasiyadan yükləyin.
+- Lokal şəbəkə, Taira, Minamoto və özəl şəbəkələr üçün `client.toml` fayllarını ayrı saxlayın. Kopyalanmış test şəbəkəsi imzalayanı heç vaxt əsas şəbəkənin imzalayanı olmamalıdır.
+- Tranzaksiyaların etibarlılıq müddətini və status üçün vaxt aşımını düşünərək təyin edin. Çox qısa müddət şəbəkə gecikməsinin adi dəyişkənliyi zamanı bitə bilər, çox uzun müddət isə təkrar göndərmələri təhlil etməyi çətinləşdirə bilər.
+- `nonce = true` ayarından yalnız təkrarlanan tranzaksiyaların heşləri fərqli olmalı olduqda istifadə edin. İdempotent biznes əməliyyatları üçün tətbiqin sorğu ID-sini saxlayın və yenidən istifadə edin ki, təkrar cəhdləri izləmək mümkün olsun.
 
-Cari TOML sahələri üçün [Müştəri Konfiqurasiyası](/az/guide/configure/client-configuration.md)-a baxın.
+Cari TOML sahələri üçün [Müştəri konfiqurasiyası](/az/guide/configure/client-configuration.md) səhifəsinə baxın.
 
-## Əməliyyatlar {#transactions}
+## Tranzaksiyalar {#transactions}
 
-- Xam JSON və ya sətir yığılmış yükləmələr əvəzinə, mümkün olduqda yazılmış SDK təlimatlardan əməliyyatlar qurun.
-- Oxunmağı yalnız sorğularla edilən preflight önəmli yazılar: hesabın mövcudluğu, aktiv balansları, icazə vəziyyəti, ödəniş aktivinin mövcudluğu və hədəf obyektinin vəziyyəti.
-- Əməliyyatı təqdim etməzdən əvvəl kriptoqrafik hash-i, səlahiyyətli əsas hesabı, təlimat xülasəsini və gözlənilən vəziyyət dəyişikliklərini qeyd edin.
-- `Rejected`, `Expired` və vaxt aşımı nəticələrini fərqli şəkildə müalicə edin. Vaxt aşımı o deməkdir ki, müştəri son statusu müşahidə etməyib; bu isə şəbəkənin əməliyyatı görməməzlikdən gəldiyini sübut etmir.
-- Uğurlu yazmadan sonra, əməliyyatın nəticəsini biznes əməliyyatına uyğun bir sorğu və ya hadisə yoxlama nöqtəsi ilə təsdiqləyin.
+- Mümkün olduqda tranzaksiyaları xam JSON və ya sətirlərdən yığılmış məzmun əvəzinə tipləşdirilmiş SDK təlimatlarından qurun.
+- Hər tranzaksiya üçün komissiyanı kimin ödəyəcəyini seçin: səlahiyyətli hesab, yoxsa sponsor.
+- Vacib yazmaları yalnız oxuyan sorğularla əvvəlcədən yoxlayın: hesabın mövcudluğu, aktiv balansları, icazələrin vəziyyəti, komissiya aktivinin kifayət etməsi və hədəf obyektin vəziyyəti.
+- Göndərməzdən əvvəl tranzaksiya heşini, səlahiyyətli hesabı, təlimatların xülasəsini və gözlənilən vəziyyət dəyişikliyini qeyd edin.
+- `Rejected`, `Expired` və vaxt aşımı nəticələrini fərqli emal edin. Vaxt aşımı müştərinin yekun statusu müşahidə etmədiyini bildirir; o, şəbəkənin tranzaksiyanı nəzərə almadığını sübut etmir.
+- Uğurlu yazmadan sonra yaranan vəziyyəti biznes əməliyyatına uyğun sorğu və ya hadisə nəzarət nöqtəsi ilə yoxlayın.
 
-Əməliyyat mexanikası üçün baxın [Əməliyyatlar](/az/blockchain/transactions.md).
+Tranzaksiyaların iş prinsipi üçün [Tranzaksiyalar](/az/blockchain/transactions.md) səhifəsinə baxın.
 
-## Sorğular və Tədbirlər {#queries-and-events}
+## Sorğular və hadisələr {#queries-and-events}
 
-- Cari vəziyyət üçün sorğulardan və dəyişiklik bildirişləri üçün hadisə axınlarından istifadə edin. Hadisə idarəsini təkrarlanan geniş sorğularla əvəz etməkdən çəkinin.
-- Hesab, aktiv və blok siyahıları kimi geniş təkrarlana bilən sorğuları səhifələyin.
-- Abunəliklər və tetikleyicilər üçün dar süzgəcləri seçin. Geniş süzgəclər diaqnostika üçün faydalıdır, lakin əlavə icra və müştəri tərəfi emalına səbəb ola bilər.
-- Yalnız oxumaq üçün tüstü yoxlamalarını imzalanmış əməliyyat testlərindən ayrı saxlayın ki, API son nöqtəsinin mövcudluğunu diaqnoz etmək daha asan olsun.
+- Cari vəziyyət üçün sorğulardan, dəyişiklik bildirişləri üçün hadisə axınlarından istifadə edin. Hadisələrin emalını təkrarlanan geniş sorğularla əvəz etməyin.
+- Hesab, aktiv və blok siyahıları kimi geniş iterasiyalı sorğuları səhifələyin.
+- Abunələr və triggerlər üçün dar filtrlərə üstünlük verin. Geniş filtrlər diaqnostika üçün faydalıdır, lakin lazımsız icra və müştəri tərəfində emal əlavə edə bilər.
+- Son nöqtənin əlçatanlığını diaqnostika etməyi asanlaşdırmaq üçün yalnız oxuyan ilkin yoxlamaları imzalanmış tranzaksiya testlərindən ayrı saxlayın.
 
-Baxın [Sorğular](/az/blockchain/queries.md), [Tədbirlər](/az/blockchain/events.md) və [Filtrlər](/az/blockchain/filters.md).
+[Sorğular](/az/blockchain/queries.md), [Hadisələr](/az/blockchain/events.md) və [Filtrlər](/az/blockchain/filters.md) səhifələrinə baxın.
 
-## Agent Dəstəyi ilə İnkişaf {#agent-assisted-development}
+## Agentlərin köməyi ilə tərtibat {#agent-assisted-development}
 
-- Agentlərdən əməliyyat kodunu yazmağı xahiş etməzdən əvvəl sənədləri, SDK kodunu və yalnız oxuma rejimli şəbəkə vəziyyətini yoxlamasına icazə verin.
-- Canlı şəbəkə testlərini `TAIRA_LIVE=1` kimi bir mühit bayrağı arxasında könüllü olaraq saxlayın.
-- Xahiş edirəm göstərişlərə şəxsi açarları, hesab bərpa materiallarını, API tokenlərini və ya ötürülmüş avtorizasiya başlıqlarını yapışdırmayın.
-- Hər hansı bir agent canlı testnet əməliyyatı göndərmədən əvvəl əməliyyat planı tələb edin. Plan şəbəkəni, səlahiyyət prinsipi, təlimatları, ödəniş aktivini, əvvəlcədən oxumaları, gözlənilən nəticəni və təkrar davranışı göstərməlidir.
+- Agentlərdən tranzaksiya kodu yazmağı istəməzdən əvvəl onlara sənədləri, SDK kodunu və şəbəkənin yalnız oxunan vəziyyətini araşdırmağa imkan verin.
+- Canlı şəbəkə testlərini standart olaraq söndürülmüş saxlayın və yalnız `TAIRA_LIVE=1` kimi mühit bayrağı ilə aktivləşdirin.
+- Şəxsi açarları, hesabın bərpa materialını, API tokenlərini və ya ötürülən autentifikasiya başlıqlarını promptlara yapışdırmayın.
+- Hər hansı agent canlı test şəbəkəsinə tranzaksiya göndərməzdən əvvəl tranzaksiya planı tələb edin. Planda şəbəkə, səlahiyyətli hesab, təlimatlar, komissiya aktivi, ilkin yoxlama oxumaları, gözlənilən nəticə və təkrar cəhd davranışı göstərilməlidir.
 
-Taira MCP iş axını üçün [SORA 3 üzərində qurun: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents)-a baxın.
+Taira MCP iş axını üçün [SORA 3 üçün tətbiqlərin hazırlanması: Taira və Minamoto](/az/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) səhifəsinə baxın.
 
-## SDK Gigiyena {#sdk-hygiene}
+## SDK ilə iş qaydaları {#sdk-hygiene}
 
-- Pin SDK və ikili versiyaları birlikdə [Uyğunluq Matrisi](/az/reference/compatibility-matrix.md) istifadə edərək.
-- Yaradılmış müştəri kodunu, parçaları və nümunələri sabitləşdirilmiş yuxarı axın iş sahəsinin versiyası ilə sinxron saxlayın.
-- Əməliyyat qurumu kodu üçün vahid testləri və tətbiqinizin asılı olduğu ən kiçik oxuma və yazma yolları üçün inteqrasiya testləri əlavə edin.
+- [Uyğunluq matrisi](/az/reference/compatibility-matrix.md) səhifəsinə əsasən SDK və icra faylı versiyalarını birlikdə bərkidin.
+- Yaradılmış müştəri kodunu, kod parçalarını və nümunələri ilkin mənbədəki iş sahəsinin bərkidilmiş reviziyası ilə sinxron saxlayın.
+- Tranzaksiya quran kod üçün modul testləri, tətbiqinizin asılı olduğu ən kiçik oxuma və yazma yolları üçün isə inteqrasiya testləri əlavə edin.

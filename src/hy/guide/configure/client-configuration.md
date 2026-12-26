@@ -1,16 +1,16 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Հաճախորդի կարգավորումը {#client-configuration}
+# Կլիենտի կազմաձևում {#client-configuration}
 
-Iroha CLI եւ SDK հաճախորդները օգտագործում են TOML կոֆիգուրացիան: Թղթադրամը ուղարկում է ընթացիկ կանխորոշումը `defaults/client.toml`; ստեղծված տեղական ցանցերը նույնպես գրում են համապատասխանող `client.toml` իրենց արտադրանքի ցուցահանդեսին:
+Iroha CLI-ն և SDK կլիենտներն օգտագործում են TOML կազմաձևում։ Պահոցը ներկայիս լռելյայն տարբերակը տրամադրում է `defaults/client.toml`-ում. գեներացված տեղային ցանցերը համապատասխան `client.toml` են գրում նաև իրենց ելքային գրացուցակում։
 
-::: details Հաճախորդի կարգավորման ձեւանմուշը
+::: details Կլիենտի կազմաձևման ձևանմուշ
 
 <<< @/snippets/client.template.toml
 
@@ -18,34 +18,38 @@ Iroha CLI եւ SDK հաճախորդները օգտագործում են TOML կ�
 
 ## Հիմնական դաշտեր {#core-fields}
 
-Առնվազն հաճախորդի կարգավորումը բացահայտում է շղթան, Torii վերջային կետը եւ ստորագրման հաշիվը.
+Կլիենտի կազմաձևումը նվազագույնը նշում է շղթան, ցանցը, Torii-ի վերջնակետը և ստորագրող հաշիվը՝
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` ընտրում է այն շղթան, որին պատկանում են ներկայացված գործարքները:
-- `torii_url` կետերը հանգույց Torii HTTP API:
-- `[account].domain`-ը օգտագործվում է CLI շտապուղներով եւ հասցեների ընտրողի կոդավորմամբ, իսկ քանոնիկ `AccountId`-ը ինքնուրույն դոմեյնային չէ:
-- `[account].public_key` եւ `[account].private_key` ստորագրման գործարքներ:
+- `chain`-ն ընտրում է այն շղթան, որին պատկանում են ուղարկված գործարքները։
+- `network_id_file`-ը նշում է `genesis.expected_hash` ֆայլը, որը Kagami-ն գրում է ստորագրված գենեզիսի կողքին։ Արժեքը հենց այս ֆայլում գրելու համար օգտագործեք `network_id = "hash:..."`։ Սահմանեք երկուսից միայն մեկը։ Ցանցի ID-ն ստացվում է գենեզիսի բլոկից, ուստի այն տարբերում է շղթայի նույն ID-ն ունեցող երկու ցանցերը։
+- `torii_url`-ը մատնանշում է հանգույցի Torii HTTP API-ն։
+- `[account].chain_discriminant`-ն ընտրում է [I105 հաշվի հասցեների](/hy/reference/i105.md) ցանցային նախածանցը։ SORA հանրային ցանցի համար դրա փոխարեն կարող եք գրել `profile = "taira"` կամ `profile = "minamoto"`։
+- `[account].public_key`-ը և դրա գաղտնի բանալին ստորագրում են գործարքները։ Սահմանեք `private_key_file`-ից և `private_key`-ից միայն մեկը։ Բանալու ֆայլը պետք է լինի սովորական ֆայլ, որը կարող է կարդալ միայն դրա սեփականատերը։
 
-Հաշիվը պետք է արդեն գոյություն ունենա շղթայի վրա: Սովորական տեղական ցանցի համար դա կարգավորվում է փաթեթավորված գենեզիսային մանիֆեստում:
+Անհայտ բանալիները մերժվում են։ Հաշվի ID-ն դոմեն չի պարունակում, ուստի `[account]`-ը չունի `domain` դաշտ։
 
-::: info Հավաքի զգայունությունը
+Հաշիվն արդեն պետք է գոյություն ունենա շղթայում։ Լռելյայն տեղային ցանցի համար դա ապահովում է ներառված գենեզիսի մանիֆեստը։
 
-Iroha անունները կանոնական զննարկումից հետո զգայուն են դեպքերի համար: Օրինակ, `wonderland.universal`, `Wonderland.universal` եւ `looking_glass.universal` տարբեր դոմեյնային բառեր են:
+::: info Մեծատառերի և փոքրատառերի տարբերակում
+
+Iroha-ի անունները կանոնիկ վերլուծությունից հետո տարբերակում են մեծատառերն ու փոքրատառերը։ Օրինակ՝ `wonderland.universal`-ը, `Wonderland.universal`-ը և `looking_glass.universal`-ը տարբեր դոմենների գրառումներ են։
 
 :::
 
-## Հիմնական վավերացում {#basic-authentication}
+## Հիմնական նույնականացում {#basic-authentication}
 
-Ընտրական `[basic_auth]` բաժինը հաճախորդի խնդրանքներին ավելացնում է HTTP `Authorization` գլուխը: Iroha հանգույցները ուղղակիորեն չեն մեկնաբանում այս հավատարմագրերը. օգտագործեք դրանք, երբ Torii-ը գտնվում է Nginx- ի նման հակառակ պրոկսի հետեւում:
+Ոչ պարտադիր `[basic_auth]` բաժինը կլիենտի հարցումներին ավելացնում է HTTP `Authorization` վերնագիր։ Iroha-ի հանգույցներն այս մուտքի տվյալներն ուղղակիորեն չեն մեկնաբանում. օգտագործեք դրանք, երբ Torii-ն հակադարձ պրոքսիի հետևում է, օրինակ՝ Nginx-ի։
 
 ```toml
 [basic_auth]
@@ -53,9 +57,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## Գործարքի կարգավորումները {#transaction-settings}
+## Գործարքների կարգավորումներ {#transaction-settings}
 
-Գործարքի վարքագիծը կարգավորվում է `[transaction]` բաժնում.
+Գործարքների վարքագիծը կազմաձևվում է `[transaction]` բաժնում՝
 
 ```toml
 [transaction]
@@ -64,31 +68,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms`-ը գործարքի կյանքի ժամկետն է միլիսիկունդներով:
-- `status_timeout_ms` վերահսկում է, թե որքան ժամանակ հաճախորդը սպասում է գործարքի կարգավիճակին:
-- `nonce = true` պահանջում է հաճախորդին ներառել ոչ մի բան, այնպես որ կրկնվող գործարքները առաջացնում են տարբեր hashes:
+- `time_to_live_ms`-ը գործարքի գործողության ժամկետն է միլիվայրկյաններով։
+- `status_timeout_ms`-ը սահմանում է, թե որքան է կլիենտն սպասում գործարքի կարգավիճակին։
+- `nonce = true`-ն կլիենտին հանձնարարում է ներառել նոնս, որպեսզի կրկնվող գործարքները տարբեր հեշեր ունենան։
 
-## Կապակցեք հերթի կարգավորումները {#connect-queue-settings}
+Ցուցադրված արժեքները լռելյայն արժեքներն են։ `time_to_live_ms`-ը պետք է լինի առնվազն 1000, իսկ `status_timeout_ms`-ը չի կարող գերազանցել `time_to_live_ms`-ը։
 
-Ներկայիս Iroha հաճախորդները կարող են նաեւ օգտագործել տեղական հերթի վիճակի համար ընտրական `[connect]` բաժինը.
+Կազմաձևումը չի նշում, թե ով է վճարում գործարքների միջնորդավճարները։ CLI-ն օգտագործելիս վճարողին ընտրեք գործարք ուղարկող յուրաքանչյուր հրամանում, օրինակ՝ `--fee-payer authority`։
+
+## Վերասահմանում միջավայրի փոփոխականներով {#environment-overrides}
+
+SDK-ն և CLI-ն կարդում են այս փոփոխականները։ Սահմանված փոփոխականը գերակա է ֆայլի նկատմամբ՝
+
+| Փոփոխական | Դաշտ |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect-ի հերթի կարգավորումներ {#connect-queue-settings}
+
+`iroha` CLI-ն կարդում է նաև ոչ պարտադիր `[connect]` բաժինը՝ հերթի տեղային վիճակի համար՝
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Օգտագործեք սա, երբ աշխատանքային հոսքը պահանջում է մշտական հաճախորդի կողմի հերթային պահեստավորում:
+CLI-ն այս գրացուցակն օգտագործում է [Iroha Connect](/hy/cookbook/wallet-connect.md)-ի հերթի ախտորոշիչ տվյալները զննելու և արտահանելու համար։ Լռելյայն արժեքը `~/.iroha/connect`-ն է։ Այս բաժինը վերաբերում է միայն CLI-ին. նույն ֆայլը Rust SDK-ով բեռնող ծրագիրը նախ պետք է հեռացնի այն։
 
-## Կոնֆիգուրացիաների ստեղծում {#generating-configurations}
+## Կազմաձևման ֆայլերի գեներացում {#generating-configurations}
 
-Տեղական ցանցերի համար նախընտրեք Kagami, քանի որ այն գրում է համընկնում Iroha 3 կոնֆիգներ, գենեզիս, սքրիպտներ եւ README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-Օգտագործեք արտադրված `./localnet/client.toml` ՝ CLI հետ:
+Ժամանակավոր տեղային ցանցերի համար նախընտրեք Kagami-ն, քանի որ այն գրում է Iroha 3-ի համապատասխան կազմաձևման ֆայլեր, գենեզիս, սկրիպտներ և README՝
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+Հանգույցները գործարկեք `bash ./localnet/start.sh` հրամանով, ապա CLI-ի հետ օգտագործեք գեներացված `./localnet/client.toml`-ը՝
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+Առանձին մեքենաներից կազմված ցանցի համար `kagami network create`-ը գրում է `client.toml` օպերատորի հաշվի համար։ Տե՛ս [Ցանցի տեղակայման բանալիներ](/hy/guide/configure/keys-for-network-deployment.md)։

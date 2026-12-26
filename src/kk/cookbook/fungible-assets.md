@@ -1,36 +1,36 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: 29f2bdb390fc93b97f8ed9108634f70e21ba747c8606fb84093d37e9586516c1
+translation_source_hash: d881427c381f087e11c71aa4b28a30b9c7c3671903b5e7edacf4ade308d17f60
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ауыстырылатын мүлік {#fungible-assets}
+# Өзара алмастырылатын активтер {#fungible-assets}
 
 ## Нәтиже {#outcome}
 
-Тірі Taira актив анықтамаларын тексеріп, тізімін толтырыңыз, жергілікті желіде жасалған өндіріс бойынша шығару, беру, жою және балансын тексеру ағынын жүргізіңіз. Рецепт бір протоколдық стандартқа сай префикссіз Base58 актив анықтамасы ID-ларын, доменмен сәйкестендірілген баламаларды, доменсіз I105 есеп-шот ID-ларын және нақты төлем төлеуді пайдаланады.
+Өз токеніңізді жасаңыз. Taira желісіндегі қолданыстағы актив анықтамаларын қарап шығып, содан кейін жасалған жергілікті желіде активті тіркеңіз, эмиссиялаңыз, аударыңыз және жойыңыз, баланстарды тексеріңіз. Мысал префикссіз канондық Base58 актив анықтамасы ID мәндерін, домені көрсетілген бүркеншік аттарды, доменсіз I105 аккаунт ID мәндерін және комиссия төлеушіні айқын көрсетуді пайдаланады.
 
-## Алдын ала шарттар {#prerequisites}
+## Алғышарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 немесе одан кейінгі нұсқа, Node.js 24, және қазіргі `iroha` CLI.
-- Тек оқу үшін Taira қолжетімділік.
-- Жазбаша нұсқаулық үшін [Жіберу Iroha](/kk/get-started/launch-iroha.md) құрастырған жергілікті желі, `http://127.0.0.1:8080` үстіндегі `./localnet/client.toml` және Torii бар.
+- `curl`, `jq`, Node.js 24 және ағымдағы `iroha`, `kagami` және `musubi` екілік файлдары.
+- Taira желісіне тек оқу үшін қол жеткізу.
+- Жазу қадамдары үшін [Iroha желісін іске қосу](/kk/get-started/launch-iroha.md) бетінен алынған, `./localnet/client.toml` файлы және `http://127.0.0.1:8080` мекенжайындағы Torii қызметі бар жасалған жергілікті желі.
 
 ## Қадамдар {#steps}
 
-### 1. Криптографиялық қолтаңба жоқ Taira анықтамаларын тексеру {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Taira анықтамаларын қол қоюшысыз қарап шығу {#_1-inspect-taira-definitions-without-a-signer}
 
-Актив анықтамалары түсініксіз Base58 идентификаторын, көрсету атауын, актив шығару саясатын, сандық шкаланы, таңдалған жағдайда лақап атын, иесін және жалпы санын қамтиды. Нақты баланс сонымен қатар оны ұстаушы есепшотын және таңдалған жағдайда деректер кеңістігі аясын қамтиды.
+Актив анықтамаларында мазмұны көрінбейтін Base58 ID-і, көрсетілетін атау, эмиссиялану саясаты, сандық масштаб, міндетті емес бүркеншік ат, ие және жалпы мөлшер болады. Нақты баланс сонымен қатар оның ұстаушы аккаунтын және міндетті емес деректер кеңістігі ауқымын қамтиды.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -54,58 +54,75 @@ for (const definition of items) {
 
 :::
 
-`node taira-assets.mjs` арқылы JavaScript формасын іске қосыңыз. Қоғамдық актив идентификаторлары таза Base58 мәндері болып табылады; `cookbook_credit#wonderland.universal` сияқты оқылатын мән — бұл сол идентификаторлардың біріне шешілетін лақап ат.
+JavaScript нұсқасын `node taira-assets.mjs` пәрменімен орындаңыз. Активтердің жалпыға ашық ID мәндері — таза Base58 мәндері; `cookbook_credit#docs.universal` сияқты оқуға ыңғайлы мән — сол ID мәндерінің бірін көрсететін бүркеншік ат.
 
-### 2. Жергілікті рұқсат етілген басты және мақсатты дайындау {#_2-prepare-the-local-authority-and-destination}
+### 2. Жергілікті уәкілетті аккаунт пен алушы аккаунтты дайындау {#_2-prepare-the-local-authority-and-destination}
 
-Жасалған баптаудан жергілікті уәкілетті субъектіні ашық кілттен шығарыңыз және алушы ретінде басқа тіркелген есеп жазбасын таңдаңыз. Жеке кілт басып шығарылмайды.
+Әрбір актив анықтамасы оны жасаушы иелік ететін доменге тиесілі. Жергілікті клиент аккаунты үшін домен алыңыз:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Клиенттің аккаунт ID-ін оның ашық кілтінен алып, содан кейін активті қабылдайтын екінші аккаунтты жасаңыз. Ешбір жеке кілт экранға шығарылмайды.
+
+```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
 ```
+
+Осы желіде басқа мысалды орындап қойған болсаңыз, `musubi`, `kagami` және `account register` пәрмендерін өткізіп жіберіп, тек айнымалыларды орнатыңыз.
 
 ### 3. Сандық анықтаманы тіркеу {#_3-register-a-numeric-definition}
 
-Бұл тек жергілікті ID префиксі жоқ дұрыс Base58 актив-анықтама мекенжайы болып табылады. АлIAS адамға оқылатын `domain.dataspace` проекцияны қамтамасыз етеді. Масштаб `2` екі бөлшек санға мүмкіндік береді; `--mint-once` болмаған жағдайда әдепкі `Infinitely` саясаты сақталады.
+`cookbook_credit#docs.universal` сияқты бүркеншік ат адамдарға Base58 ID орнына оқуға ыңғайлы атауды пайдалануға мүмкіндік береді. Домен иесі сол домендегі актив бүркеншік аттарын басқару рұқсатын өзіне бере алады:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload` мәнін тек бос орынсыз [канондық JSON](/kk/blockchain/metadata.md#json-input-for-the-cli) түрінде қабылдайды.
+
+Анықтаманы тіркеңіз. `2` масштабы үтірден кейін екі ондық таңбаға рұқсат береді; `--mint-once` берілмесе, әдепкі `Infinitely` саясаты сақталады.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-Оны Taira бойынша қайта пайдаланбаңыз. Қоғамдық блокчейн желісіне тіркелу үшін жаңадан бір протокол стандартты ID, сіздің қосымшаңызға арналған домен/алыс, ақы қаржыландыруы және бағдарламалық қамтамасыз ету жұмыс ортасының актив тіркеу рұқсаты қажет.
+Бұл ID — жабық желіге арналған мысал. Taira желісіндегі анықтамаға өз ID-і және аккаунтыңыз сол желіде жалға алған домен қажет. Rust тілінде `AssetDefinitionId::derive_from_components(domain, name)` доменіңіз бен актив атауынан жарамды ID шығарады.
 
-### 4. шығару, беру және жою {#_4-mint-transfer-and-burn}
+### 4. Эмиссиялау, аудару және жою {#_4-mint-transfer-and-burn}
 
-Барлық жазу командалары төлейтін тарап ретінде авторизация басшысын нақты көрсетеді. CLI транзакцияны қол қою алдында дәл көрсетеді және әдепкі бойынша күтіп тұрады.
+Барлық жазу пәрмені комиссия төлеуші ретінде уәкілетті аккаунтты айқын таңдайды. CLI қол қоймас бұрын дәл сол транзакцияның комиссиясын алдын ала есептейді және әдепкі бойынша нәтижені күтеді.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -131,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Жоюдан кейін дереккөз балансы `64.50`, тағайындалған балансы `25.50`, және жалпы сан `90.00` күтіңіз.
+Жоюдан кейін бастапқы баланс `64.50`, алушы балансы `25.50` және жалпы мөлшер `90.00` болуы керек.
 
-::: warning Рұқсат шегі
+::: warning Рұқсат шекарасы
 
-Taira үстіне краннан алынған `taira.tx-metadata.json` қосып, әр жазу үшін `--fee-payer authority` пайдаланыңыз. Тіркеу және шығару үшін активті валидатордың рұқсаты қажет; аудару және жою үшін бастапқы балансқа қатысты уәкілетті субъект қажет. Тестнетке қаржыландырылған аккаунт автоматты түрде шығарушы болмайды.
+Анықтаманы тіркеу үшін оның доменіне иелік ету қажет. Анықтама иесі активті эмиссиялай алады және `CanMintAssetWithDefinition` арқылы басқа аккаунтқа эмиссиялауға мүмкіндік бере алады. Аудару мен жою үшін бастапқы баланс бойынша өкілеттік қажет.
 
 :::
 
-## Растау {#verify}
+## Тексеру {#verify}
 
-Екі нақты балансты, содан кейін анықтаманы оқыңыз. Күй өзгергеннен кейінгі осы сұраулар — сәттілік өлшемі; тек жіберу түбіртегінің өзі жеткіліксіз.
+Алдымен екі нақты балансты, содан кейін анықтаманы оқыңыз. Сәттілік өлшемі — операциядан кейінгі күйге жіберілген осы сұраулар; жіберу түбіртегінің өзі жеткіліксіз. Соңғы пәрмен барлық ұстаушының тізімін шығарады:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -154,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Қолданбадағы тексерістер сандық мәндерді бинарлы қалқымалы нүкте мәндері емес, жылжымалы нүктелерсіз ондық сандар ретінде салыстыруы керек және тек есепшотты емес, анықтама идентификаторын да тексеруі қажет.
+Қолданбадағы тексерулер сандық мәндерді екілік өзгермелі нүктелі сандар емес, тұрақты нүктелі ондық сандар ретінде салыстыруы, сондай-ақ аккаунтпен қатар анықтама ID-ін де тексеруі керек.
 
 ## Ақауларды жою {#troubleshooting}
 
-- Ішінде `#` бар ID – бұл жалған ат немесе нақты баланс литералы, жеке протокол-стандарт активінің анықтамасы ID емес. `--definition` арқылы тек Base58 мәнін қолданыңыз немесе `--definition-alias` арқылы байланған атты өткізіңіз.
-- `Scale` қателері санның анықтамада рұқсат етілгеннен көп бөлшек саны бар екенін білдіреді.
-- `Mintability` қабылдамау `Once`, `Not` немесе `Limited(n)` саясаттың шығаруға мүмкіндігі таусылғанын немесе рұқсат етілмегенін білдіреді. Тарихты қайта жазбаңыз; анықтамалық сұрау арқылы қайтарылған саясатты пайдаланыңыз.
-- 2-қадам саналы түрде тіркелген тағайындалған есепшотты таңдайды. Егер активті қабылдау `ExplicitOnly` болса, тағайындалған балансты уәкілетті тұлға арқылы қамтамасыз етіңіз аударма жасамас бұрын ағын. Ұқсас аталған CLI сақшы есепшот немесе баланс тіркемейді; ол қосымша нұсқау қосудың орнына тоқтатады.
-- Төлемнің қабылданбауы қалыпты нұсқаулықтың сәтті орындалуынан бұрын болады. Төлеушіні таңдаңыз, желінің төлем активінің метадеректерін қолданыңыз және оның балансын тексеріңіз.
-- Егер алдыңғы іске қосудан тұрақты жергілікті анықтама бұрыннан бар болса, жаңа жасалған localnet-ті іске қосыңыз немесе оның бар күйімен жалғастырыңыз. Base58 ID үшін дұрыс емес кездейсоқ жолды ешқашан алмастыра бермеңіз.
+- `#` таңбасы бар ID — канондық актив анықтамасы ID-і емес, бүркеншік ат немесе нақты баланс литералы. `--definition` опциясымен таза Base58 мәнін пайдаланыңыз немесе байланған бүркеншік атты `--definition-alias` арқылы беріңіз.
+- `Scale` қателері мөлшердегі бөлшек цифрлар саны анықтама рұқсат еткеннен көп екенін білдіреді.
+- `Mintability` себебімен қабылдамау `Once`, `Not` немесе `Limited(n)` саясаты бойынша эмиссия мүмкіндігі таусылғанын немесе оған тыйым салынғанын білдіреді. Тарихты қайта жазбаңыз; анықтама сұрауы қайтарған саясатты пайдаланыңыз.
+- Әдепкі бойынша тіркелмеген аккаунт ID-іне аудару сол аккаунтты жасайды. Желі мұны өшіріп қоюы мүмкін, сондықтан 2-қадам алдымен алушы аккаунтты тіркейді.
+- `Can't register asset definition` қол қоюшының `--domain` ішіндегі доменге ие емес екенін білдіреді. `CanManageAssetDefinitionAlias` туралы қате бүркеншік атқа қатысты рұқсаттың берілмегенін білдіреді.
+- Комиссияға байланысты бас тарту нұсқау орындалғанға дейін болады. Төлеушіні таңдап, оның XOR балансын тексеріңіз.
+- Тұрақты жергілікті анықтама бұрынғы іске қосудан қалған болса, жаңа жергілікті желі жасап іске қосыңыз немесе оның бұрыннан бар күйімен жалғастырыңыз. Base58 ID орнына ешқашан пішімі дұрыс емес кездейсоқ жол қоймаңыз.
 
-## Дереккөз және қатысты құжаттар {#source-and-related-docs}
+## Бастапқы код және қатысты құжаттар {#source-and-related-docs}
 
-- [Бекітілген бастапқы код нұсқасында активтердің өмірлік циклін біріктіру тесттері](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust байланған дереккөз кодының нұсқасында активті құру мысалдары](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
+- [Бекітілген коммиттегі активтің өмірлік циклінің интеграциялық тесттері](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [Бекітілген коммиттегі Rust тілінде актив құрастыру мысалдары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Активтер](/kk/blockchain/assets.md)
 - [Нұсқаулар](/kk/blockchain/instructions.md)
-- [Рұқсат белгішелері](/kk/reference/permissions.md)
+- [Рұқсат токендері](/kk/reference/permissions.md)
 - [JavaScript және TypeScript](/kk/guide/tutorials/javascript.md)

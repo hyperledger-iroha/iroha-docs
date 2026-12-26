@@ -1,26 +1,32 @@
 ---
 translation_locale: pt
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Solução de problemas {#troubleshooting}
 
-Esta seção ajuda a resolver problemas durante o uso do Iroha. Se algo der errado, [verifique primeiro as chaves](#check-the-keys). Se isso não bastar, consulte as instruções de cada etapa:
+Esta seção destina-se a ajudar se você encontrar problemas ao trabalhar com o Iroha. Se algo der errado, [verifique as chaves](#check-the-keys) primeiro. Se isso não ajudar, consulte as instruções de solução de problemas de cada etapa:
 
 - [Problemas de instalação](./installation-issues.md)
 - [Problemas de configuração](./configuration-issues.md)
 - [Problemas de implantação](./deployment-issues.md)
 - [Problemas de integração](./integration-issues.md)
 
-Se o problema que você está enfrentando não estiver descrito aqui, entre em contato conosco via [Telegram](https://t.me/hyperledgeriroha).
+Se o problema que você está enfrentando não estiver descrito aqui, entre em contato conosco pelo [Telegram](https://t.me/hyperledgeriroha).
 
-## Verifique as chaves {#check-the-keys}
+## Verificar as chaves {#check-the-keys}
 
-A maioria dos problemas é causada por chaves incompatíveis. Por isso, recomendamos esta regra: **se algo der errado, verifique primeiro as chaves**.
+A maioria dos problemas decorre de chaves que não correspondem entre si. Por isso, recomendamos seguir esta regra: **se algo der errado, verifique primeiro as chaves**.
 
-O motivo é simples: não é possível diferenciar as mensagens de erro causadas por chaves de pares que não correspondem às do conjunto de pares confiáveis, pois isso exporia a chave pública do par. Se você usa gráficos Helm ou implantações Kubernetes com chaves definidas por variáveis de ambiente, compare os valores configurados de [`public_key`](/pt/reference/peer-config/params.md#param-public-key), [`private_key`](/pt/reference/peer-config/params.md#param-private-key) e [`trusted_peers`](/pt/reference/peer-config/params.md#param-trusted-peers) antes de investigar falhas de nível superior.
+Uma explicação rápida: não é possível diferenciar as mensagens de erro que surgem quando as chaves dos nós não correspondem às chaves da lista de nós confiáveis, porque isso exporia a chave pública dos nós. Antes de investigar falhas de nível mais alto, compare estes valores em todos os nós:
+
+- [`public_key`](/pt/reference/peer-config/params.md#param-public-key) e a chave no arquivo `secrets/validator.key` do nó
+- [`trusted_peers`](/pt/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/pt/reference/peer-config/params.md#param-trusted-peers-pop), que deve conter uma prova de posse para cada validador
+
+`iroha3d --config <file> --check-config` informa uma chave privada que não corresponde a `public_key`.
 
 Em caso de dúvida, [gere um novo par de chaves](/pt/guide/security/generating-cryptographic-keys.md).

@@ -1,28 +1,30 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Ծրագրային իրադարձություններ {#stream-events}
+# Իրադարձությունների հոսքի ստացում {#stream-events}
 
-## Արդյունքը {#outcome}
+## Արդյունք {#outcome}
 
-Սպառեք կենդանի Taira մշակման շղթայի իրադարձությունները սերվերի կողմից ուղարկված իրադարձությունների վրա (SSE), կրկին կապվեք սահմանափակ backkoff- ի հետ եւ թարմացրեք տեւական վիճակը փոխարինման հոսքը բացելուց հետո: Քանի որ վերջային կետը չունի կրկնօրինակման կուրսոր, դիտեք իրադարձությունները որպես ծանուցումներ, այլ ոչ թե ամբողջական պատմություն:
+Ստացեք Taira-ի մշակման շղթայի ընթացիկ իրադարձությունները server-sent events (SSE) հոսքով, վերամիացեք սահմանափակված, աստիճանաբար աճող դադարներով և փոխարինող հոսքը բացելուց հետո թարմացրեք մնայուն վիճակը։ Մշակման շղթայի իրադարձությունները հայտնում են, թե ինչ է կատարվում գործարքների և բլոկների հետ։ Քանի որ վերջնակետը անցյալ իրադարձությունները կրկին ստանալու կուրսոր չունի, իրադարձություններն ընկալեք որպես ծանուցումներ, ոչ թե ամբողջական պատմություն։
 
-## Նախադրյալներ {#prerequisites}
+## Նախապայմաններ {#prerequisites}
 
-- `curl` հանրային ծխի փորձարկման համար:
-- Node.js 24 համար JavaScript սպառողին:
-- Ոչ մի ստորագրող չի պահանջվում: `https://taira.sora.org/v1/events/sse` հանդիսանում է հանրային, միայն ընթերցվող հոսք. այս բաղադրատոմսը չի կատարում ոչ մի Minamoto կամ Taira գրություն:
+- `curl`՝ հանրային արագ ստուգման համար։
+- Node.js 24՝ JavaScript սպառողի համար։
+- Ստորագրող չի պահանջվում։ `https://taira.sora.org/v1/events/sse`-ը հանրային, միայն ընթերցման հոսք է. այս օրինակը Minamoto-ում կամ Taira-ում գրելու գործողություններ չի կատարում։ Անանուն բաժանորդը տեսնում է հանրային տվյալների տարածքների իրադարձությունները։
+
+Դրա փոխարեն տեղային ցանցին հետևելու համար օգտագործեք `http://127.0.0.1:8080`։
 
 ## Քայլեր {#steps}
 
-### 1. Հաստատեք SSE արձագանքը {#_1-confirm-the-sse-response}
+### 1. SSE պատասխանի ստուգում {#_1-confirm-the-sse-response}
 
-Taira-ը ներկայումս բանակցում է այս երթուղին միայն այն ժամանակ, երբ `Accept` գլխավորությունը ներառում է ինչպես նախընտրված իրադարձությունների հոսքը, այնպես էլ JSON հետընթացը: Անջատեք curl բուֆերումը: Կառավարությունը ավարտվում է 15 վայրկյանից հետո. Հաստատվում է միայն սրտի կոտրման մեկնաբանություններ ստանալը լռության ընթացքում:
+Պահանջեք իրադարձությունների հոսք՝ սխալների պատասխանների համար JSON-ը նշելով որպես պահուստային տարբերակ։ Անջատեք curl-ի բուֆերացումը։ Հրամանն ավարտվում է 15 վայրկյանից. հանգիստ ժամանակահատվածում միայն կապի ակտիվության (heartbeat) մեկնաբանություններ ստանալը նորմալ է։
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-Մի ուղարկեք `Last-Event-ID`: Torii-ի SSE վերջային կետը կենդանի երկրպագուային հոսք է, այլ ոչ թե կրկնօրինակ արձանագրություն, եւ մերժում է կրկնօրինակման պահանջները:
+Մի ուղարկեք `Last-Event-ID`։ Torii-ի SSE վերջնակետը հոսք է, որն ընթացիկ իրադարձություններն ուղարկում է բոլոր միացածներին, ոչ թե անցյալ իրադարձությունները կրկին ուղարկող լոգ, և մերժում է դրանք կրկին ուղարկելու հարցումները։
 
-### 2. Ավելացրեք ֆիլտրված JavaScript սպառող {#_2-add-a-filtered-javascript-consumer}
+Յուրաքանչյուր `data` տող մեկ JSON օբյեկտ է։ `category`-ն `Pipeline`, `Data` կամ `Other` է, իսկ `event`-ը նշում է տեսակը՝
 
-Պահպանեք հետեւյալը ՝ որպես `stream-taira.mjs`: Այն օգտագործում է Fetch- ը ուղղակիորեն, որպեսզի խնդրանքն կարողանա ուղարկել Taira -ի պահանջվող խառնված `Accept` գլուխը: Գործող `FilterExpr` -ը ընտրում է հաստատված գործարքների իրադարձությունները, եւ զննարկիչը սպառում է SSE շրջանակները առանց կրկնօրինակման կուրսորի:
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+Ավելի քիչ տվյալներ ստանալու համար ավելացրեք `filter`։ Այն օգտագործում է նույն տեքստային քերականությունը, ինչ [հավաքածուների հարցումները](./query-ledger-state.md)՝
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| Ֆիլտրի դաշտ | Արժեքներ |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | Մեկ գործարք, բլոկ, գոտի կամ տվյալների տարածք |
+| `block_height` | Բլոկի համար |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | Ապացույցների ստուգման իրադարձություններ |
+
+Օգտագործեք `=` և `in [...]`՝ միացնելով դրանք `and`-ով և `or`-ով։ Ցանկացած այլ դաշտ կամ օպերատոր ձախողվում է `invalid_filter` սխալով։
+
+### 2. Ֆիլտրով JavaScript սպառողի ավելացում {#_2-add-a-filtered-javascript-consumer}
+
+Հետևյալը պահպանեք որպես `stream-taira.mjs`։ Այն ուղղակիորեն օգտագործում է Fetch-ը, ուստի կախվածություններ չունի։ Ֆիլտրն ընտրում է հաստատված գործարքների իրադարձությունները, իսկ վերլուծիչը մշակում է SSE կադրերն առանց անցյալ իրադարձությունները կրկին ստանալու կուրսորի։
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Գործարկեք այն, մինչեւ առնվազն մեկ գործարքը հասնի `Approved` Taira:
+Թողեք, որ այն աշխատի, մինչև առնվազն մեկ գործարք Taira-ում հասնի `Approved` վիճակին՝
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE սրտի կոտրված մեկնաբանությունները պահում են անօգնական կապերը կենդանի, բայց չեն հաստատում գլխավոր գրքի կարգավորումը: Օգտագործեք բլոկի բարձրություններ, գործարքների շիշեր եւ գլխավոր գրկի հարցումներ, երբ կարգը կամ ամբողջականությունը կարեւոր է:
+SSE-ի կապի ակտիվության (heartbeat) մեկնաբանություններն անգործ միացումները պահում են բաց, բայց չեն որոշում մատյանի հերթականությունը։ Երբ կարևոր է հերթականությունը կամ ամբողջականությունը, օգտագործեք բլոկների բարձրությունները, գործարքների հեշերը և մատյանի հարցումները։
 
-Վերջին 25 հետազոտողի խնդրանքն ընդամենը հանրային ախտորոշում է: Արտադրման սպառողը պետք է փոխարինի կամ ընդլայնի `reconcile()` իր կայուն կիրառման ռեսուրսների հարցումներով եւ բավականաչափ մեծ վերականգնման սահմանով, որը բավարար է իր ստուգման կետի համար: Միայն սահմանափակ արձանագրությունը չի կարող ապացուցել, որ որեւէ իրադարձություն չի բաց թողնվել։
+Էքսփլորերից վերջին 25 գործարքի հարցումը միայն հանրային ախտորոշում է։ Արտադրական սպառողը պետք է `reconcile()`-ը փոխարինի կամ ընդլայնի իր հավելվածի մնայուն ռեսուրսների հարցումներով և վերականգնման այնպիսի սահմանով, որը բավարար է իր հսկիչ կետի համար։ Սահմանափակ պատկերն ինքնին չի կարող ապացուցել, որ ոչ մի իրադարձություն բաց չի թողնվել։
 
-Պինդված commit-ում, `ToriiClient.streamEvents()` ուղարկում է միայն `Accept: text/event-stream`; կենդանի Taira մերժում է ավելի նեղ գլխավորությունը `406`: Օգտագործեք վերեւում գտնվող "raw Fetch" ձեւը, մինչեւ որ SDK եւ հանրային վերջնական կետերը բանակցեն նույն մեդիա տեսակները:
+### 3. Կլիենտի գրադարանի կամ CLI-ի օգտագործում {#_3-use-a-client-library-or-the-cli}
 
-## Փորձարկել {#verify}
+JavaScript SDK-ն կադրերը վերլուծում է ձեր փոխարեն։ `stream_error`-ը և վերամիացումը այնուամենայնիվ մշակում է ձեր կոդը՝
 
-Մեկ տերմինալում գործարկեք JavaScript սպառող, մյուսում կարդացեք հանրային գործարքի ակնթարթական նկարը.
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI-ն նույն իրադարձություններին հետևում է կլիենտի ցանկացած կազմաձևումով՝
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+Այն յուրաքանչյուր իրադարձություն տպում է որպես Base64 տեքստ, որը պարունակում է Norito կոդավորումը, ուստի հարմար է Norito ապակոդավորող գործիքների համար։ Եթե ցանկանում եք իրադարձությունները կարդալ որպես JSON, օգտագործեք SSE երթուղին։
+
+## Ստուգում {#verify}
+
+Մի տերմինալում գործարկեք JavaScript սպառողը։ Մյուսում կարդացեք գործարքների հանրային պատկերը՝
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-Ցանկացած գործարքի իրադարձության համար, որը ձեզ հետաքրքրում է, գտնեք դրա hash- ը ակնթարթային նկարում կամ ուղղակիորեն կատարեք հարցում այն: սահմանված էջը կարող է բաց թողնել ավելի հին գործարքները: Այնուհետեւ դադարեցրեք եւ վերսկսել սպառողին. այն պետք է վերապակցվի առանց իրադարձության մատակարարման ID եւ պետք է տպագրի նոր ախտորոշում, երբ բացվի փոխարինիչ հոսքը:
+Ձեզ հետաքրքրող յուրաքանչյուր գործարքի իրադարձության համար գտեք դրա հեշը պատկերում կամ ուղղակի հարցում կատարեք դրանով։ Սահմանափակ էջում կարող են բացակայել ավելի հին գործարքները։ Այնուհետև կանգնեցրեք և վերագործարկեք սպառողը. այն պետք է վերամիանա առանց իրադարձության ID տրամադրելու և պետք է նոր ախտորոշում տպի, երբ բացվի փոխարինող հոսքը։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- Կապը սրտի կոտրման մեկնաբանությունների հետ, բայց ոչ մի տվյալների իրադարձություն առողջ է: Ընտրված մշակման շղթայի կարգավիճակը կարող է պարզապես լռել:
-- `406 Not Acceptable` ուղիղ եթերում Taira սովորաբար նշանակում է միայն `text/event-stream` գովազդված խնդրանք: ուղարկեք `text/event-stream, application/json` ճիշտ այնպես, ինչպես ցույց է տրվում վերեւում:
-- `stream_error` իրադարձությունը ցույց է տալիս, որ սերվերը հայտնաբերել է ուշացում կամ այլ վերջնական հոսքի վիճակ: Torii մի անգամ ուղարկում է այդ իրադարձությունը եւ փակում է հոսքը. reconcile նախքան վերապահովելը:
-- Պրոքսի կարող է բուֆեր SSE նույնիսկ, երբ Torii չի անում: Անջատեք արձագանքային բուֆերը եւ սեղմումը պրոկսիում, եւ պահեք `curl -N` ախտորոշման մեջ:
-- Երբեք մի լրացրեք անջատման բացակայություն ՝ ենթադրելով, որ հաջորդ իրադարձությունը հետեւում է նախորդին: Վերջնական կետը չունի կրկնօրինակման կուրսոր. Փոխարենը կատարեք հարցում ընթացիկ գլխավոր գրքի վիճակը:
+- Միացումը, որում կան կապի ակտիվության (heartbeat) մեկնաբանություններ, բայց չկան տվյալների իրադարձություններ, նորմալ է. մշակման շղթայի ընտրված կարգավիճակով պարզապես կարող են այդ պահին իրադարձություններ չլինել։
+- `invalid_filter`-ով `400`-ը նշանակում է, որ ֆիլտրում նշված դաշտը, արժեքը կամ օպերատորն իրադարձությունների հոսքերում չի աջակցվում։
+- `stream_resume_unsupported`-ով `400`-ը նշանակում է, որ կլիենտն ուղարկել է `Last-Event-ID`։ Դիտարկիչի `EventSource` դասը դա անում է միայն այն դեպքում, երբ սերվերն ուղարկում է իրադարձությունների ID-ներ, իսկ Torii-ն դրանք չի ուղարկում։
+- `stream_error` իրադարձությունը ցույց է տալիս, որ սերվերը հայտնաբերել է ուշացում կամ հոսքն ավարտող մեկ այլ պայման։ Torii-ն այդ իրադարձությունն ուղարկում է մեկ անգամ և փակում հոսքը. վերամիանալուց առաջ համադրեք տվյալները։
+- Պրոքսին կարող է բուֆերացնել SSE-ը նույնիսկ այն դեպքում, երբ Torii-ն դա չի անում։ Պրոքսիում անջատեք պատասխանների բուֆերացումն ու սեղմումը, իսկ ախտորոշման ժամանակ պահեք `curl -N`-ը։
+- Կապի ընդհատման բացը երբեք մի լրացրեք՝ ենթադրելով, որ հաջորդ իրադարձությունն անմիջապես հաջորդում է նախորդին։ Վերջնակետը չունի անցյալ իրադարձությունները կրկին ստանալու կուրսոր. փոխարենը հարցումով կարդացեք մատյանի ընթացիկ վիճակը։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [JavaScript հոսքային բաղադրատոմս փակված commit- ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs):
-- [SSE ինտեգրման փորձարկումները փակված commit-ի վրա](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr զննարկիչը փաթեթավորված commit-ում ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs):
-- [Torii իրադարձության երթեւեկությունը փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
-- [Տեղեկատվություն](/hy/blockchain/events.md)
-- [Torii վերջնական կետեր](/hy/reference/torii-endpoints.md)
-- [Հարցման գլխավոր գրքի վիճակը](./query-ledger-state.md)
+- [JavaScript-ով հոսքի ստացման օրինակը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [SSE-ի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [Torii-ի ֆիլտրերի վերլուծիչը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [Հոսքային փոխանցման մասնագիրը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [Torii-ի իրադարձությունների ուղղորդումը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
+- [Իրադարձություններ](/hy/blockchain/events.md)
+- [Torii-ի վերջնակետեր](/hy/reference/torii-endpoints.md)
+- [Մատյանի վիճակի հարցում](./query-ledger-state.md)

@@ -1,18 +1,18 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# በባዶ ብረት ላይ Iroha መሮጥ {#running-iroha-on-bare-metal}
+# Iroha በቀጥታ በኮምፒውተር ላይ ማስኬድ {#running-iroha-on-bare-metal}
 
-በ Docker Compose ሳይሆን የአውታረ መረብ እኩዮችን በቀጥታ በአስተናጋጆች ላይ ማስኬድ ሲፈልጉ ይህንን የስራ ሂደት ይጠቀሙ። የአሁኑ የምንጭ ዛፍ ተዛማጅ የብሎክቼይን ጀነሲስ፣ የአውታረ መረብ አቻ ውቅረቶች፣ የደንበኛ ውቅር እና የጅምር/ማቆሚያ ስክሪፕቶችን የሚጽፉ Kagami ጀነሬተሮችን ያቀርባል።
+አቻዎችን በDocker Compose በኩል ከማስኬድ ይልቅ በቀጥታ በአስተናጋጅ ኮምፒውተሮች ላይ ማስኬድ ሲፈልጉ ይህን የሥራ ሂደት ይጠቀሙ። Kagami እርስ በርሳቸው የሚዛመዱ የጀነሲስ ብሎክ፣ የአቻ ውቅሮች፣ የደንበኛ ውቅርና ማስነሻና ማቆሚያ ስክሪፕቶች ይጽፋል።
 
-## 1. ሁለትዮሽ ይገንቡ {#_1-build-the-binaries}
+## 1. ሁለትዮሽ ፋይሎቹን ይገንቡ {#_1-build-the-binaries}
 
-ከላይ Iroha የስራ ቦታ -
+ከዋናው የIroha የኮድ ማከማቻ ውስጥ፦
 
 ```bash
 cargo build --release \
@@ -21,53 +21,84 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-ይህ የሚያመርተው -
+ይህ የሚከተሉትን ያመነጫል፦
 
-- `target/release/iroha3d` ለአውታረ መረብ አቻ ዴሞን
-- `target/release/iroha` ለ CLI
-- `target/release/kagami` ለቁልፍ፣ ለብሎክቼይን ጀነሲስ እና ለlocalnet ትውልድ
+- ለአቻው የጀርባ አገልግሎት `target/release/iroha3d`
+- ለCLI `target/release/iroha`
+- `target/release/kagami` ቁልፍ፣ የጀነሲስ ብሎክ፣ የአካባቢ አውታረ መረብና ሌሎች አውታረ መረቦች ለመፍጠር
 
 ## 2. የአካባቢ አውታረ መረብ ይፍጠሩ {#_2-generate-a-local-network}
 
-ባለአራት አቻ Iroha 3 localnet ይፍጠሩ
+አራት አቻዎች ያሉት የIroha 3 የአካባቢ አውታረ መረብ ይፍጠሩ፦
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-የውጤት ማውጫው የመነጨውን `genesis.json`፣ `genesis.signed.nrt`፣ የአውታረ መረብ አቻ `config.toml` ፋይሎች፣ `client.toml`፣ አጋዥ ስክሪፕቶች እና የመነጨ `README.md` ለዚያ ጥቅል ትክክለኛ ትዕዛዞችን ይዟል።
+የውጤት ማውጫው አዲስ ወይም ባዶ መሆን አለበት። ከዚያ በውስጡ የተፈጠሩት `genesis.json`፣ `genesis.signed.nrt`፣ ለእያንዳንዱ አቻ አንድ `peerN.toml` ፋይል፣ `client.toml`፣ አጋዥ ስክሪፕቶችና ለዚያ ጥቅል ትክክለኛዎቹን ትእዛዞች የያዘ የተፈጠረ `README.md` ይገኛሉ። የእያንዳንዱ አቻ ቁልፎችና ሁኔታ በ`nodes/peerN/` ውስጥ ይገኛሉ።
 
-## 3. የአውታረ መረብ እኩዮችን ይጀምሩ {#_3-start-peers}
+አቻ `0` የTorii አገልግሎትን በፖርት 8080፣ የP2P አገልግሎትን ደግሞ በፖርት 1337 ይሰጣል። እያንዳንዱ ተከታይ አቻ ቀጣዩን ፖርት ይጠቀማል። ፖርቶቹን ለመቀየር `--base-api-port` እና `--base-p2p-port` ይጠቀሙ።
 
-ለተፈጠረ የሚጣል localnet፣ የመነጨውን ስክሪፕት ይጠቀሙ -
+::: tip
+
+`kagami localnet up` አራት አረጋጋጮች ያሉትን አውታረ መረብ ፈጥሮ ያስነሳል። Kagami አውታረ መረቡን ያስተዳድርልዎታል። በአንድ አፈጻጸምና በሚቀጥለው መካከል መዝገቡን ያቆያል። ለማንቀሳቀስ `kagami localnet status`፣ `logs` እና `down`፣ ከአገልግሎት ለማውጣት ደግሞ `kagami localnet reset <NAME>` ይጠቀሙ።
+
+:::
+
+## 3. አቻዎችን ያስነሱ {#_3-start-peers}
+
+ጊዜያዊ የአካባቢ አውታረ መረብ ከፈጠሩ አብሮ የተፈጠረውን ስክሪፕት ይጠቀሙ፦
 
 ```bash
-./localnet/start.sh
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
 ```
 
-እያንዳንዱን የአውታረ መረብ አቻ እንደ systemd ወዳለው የሂደት አስተዳዳሪ ማገናኘት ከፈለጉ ለእያንዳንዱ የአውታረ መረብ አቻ በ`./localnet/README.md` የተመዘገበውን የማስጀመሪያ ትዕዛዝ ይጠቀሙ። የእያንዳንዱን የአውታረ መረብ አቻ `config.toml`፣ የግል ቁልፍ፣ የማከማቻ ማውጫ እና ወደቦች ይለያዩ።
+ስክሪፕቱ የሚያስነሳውን የ`iroha3d` ሁለትዮሽ ፋይል ለመምረጥ `IROHAD_BIN` ያዋቅሩ። እያንዳንዱ አቻ የክንውን መዝገቡን በ`peerN.log` ውስጥ ይጽፋል።
 
-## 4. አውታረ መረቡን ያሂዱ {#_4-operate-the-network}
+እያንዳንዱን አቻ እንደ systemd ካለ የሂደት አስተዳዳሪ ጋር ማገናኘት ካስፈለገዎት እያንዳንዱን በ`iroha3d --config <file>` ያስነሱ። ለየአቻው የተለዩ የውቅር ፋይል፣ የግል ቁልፎች፣ የማከማቻ ማውጫና ፖርቶች ይጠቀሙ።
 
-የተፈጠረውን የደንበኛ ውቅር ይጠቀሙ -
+## 4. አውታረ መረቡን ያስኪዱ {#_4-operate-the-network}
+
+የተፈጠረውን የደንበኛ ውቅር ይጠቀሙ፦
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-የመነጨውን localnet በ
+የተፈጠረውን የአካባቢ አውታረ መረብ በሚከተለው ያቁሙ፦
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## 5. የምርት ማስታወሻዎች {#_5-production-notes}
+## 5. አቻዎችን በተለያዩ አስተናጋጅ ኮምፒውተሮች ላይ ያስኪዱ {#_5-run-peers-on-separate-hosts}
+
+የአካባቢ አውታረ መረብ ሁሉንም ቁልፎች በአንድ ኮምፒውተር ላይ ስለሚያስቀምጥ ለሶፍትዌር ልማት ብቻ ይጠቀሙበት። ለተለያዩ አስተናጋጅ ኮምፒውተሮች `kagami node init` በእያንዳንዳቸው ላይ ያስኪዱ፣ `kagami network create` ደግሞ አንድ ጊዜ ያስኪዱ። ምንም የግል ቁልፍ ከአስተናጋጅ ኮምፒውተሩ አይወጣም። [የመጀመሪያዎቹን አረጋጋጮች መፍጠር](/am/guide/configure/peer-management.md#create-the-first-validators) የሚለውን ይከተሉ።
+
+አዲስ አውታረ መረብ ለመጀመሪያ ጊዜ ሲነሳ አንድ ተጨማሪ የትእዛዝ አማራጭ ያስፈልጋል፦
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+ይህን አማራጭ በsystemd አሃድ ውስጥ አያካትቱ። በቀጣይ በሚያስነሱበት ጊዜ ሁሉ የሚከተለውን ብቻ ይጠቀሙ፦
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. ለተጨባጭ ሥራ የሚጠቅሙ ማስታወሻዎች {#_6-production-notes}
 
 - ለምርት አካባቢ አዲስ የግል ቁልፎችን ያመንጩ እና ከኮድ ማከማቻው ውጭ ያከማቹ።
-- እያንዳንዱ የአውታረ መረብ አቻ በተመሳሳይ የተፈረመ የብሎክቼይን ጀነሲስ ግብይት፣ ቶፖሎጂ፣ የታመኑ የአውታረ መረብ እኩዮች እና አረጋጋጭ PoPs ላይ እንዲስማሙ ያድርጉ።
-- የአድማጭ አድራሻዎችን ከአስተናጋጅ-አካባቢያዊ በይነገጾች ጋር ያያይዙት የአውታረ መረብ አቻው ከሌሎች ማሽኖች ሊደረስበት በማይችልበት ጊዜ ብቻ ነው።
-- ለ Torii መጋለጥ፣ መሰረታዊ ማድረግ፣ TLS እና የፍጥነት ገደብ የተገላቢጦሽ ፕሮክሲ ወይም ፋየርዎል ይጠቀሙ።
-- በብሎክቼይን ጀነሲስ ወይም በስምምነት ቶፖሎጂ ላይ የተደረጉ ለውጦችን እንደ የተቀናጁ ፍልሰት አድርገው ይያዙት እንጂ ነጠላ-አቻ ፋይል አርትዖቶች አይደሉም።
+- አቻዎች በአረጋጋጮችና በቁልፍ ይዞታ ማስረጃዎቻቸው ላይ እንዲስማሙ ለሁሉም ተመሳሳይ `network.toml` እና የተፈረመ የጀነሲስ ፋይል ይስጡ።
+- ፋይሉን ከቀየሩ በኋላ ኖዱን በሚያስነሱ ቁጥር በቅድሚያ `iroha3d --config <file> --check-config` ያስኪዱ።
+- የስምምነት ደህንነት መዝገቦችን (በሁኔታ ውሂብ ማውጫ ውስጥ ያለውን `kura-sumeragi-records`) በመጠባበቂያ ቅጂዎች ውስጥ አያካትቱ። የቆየ መዝገብ መልሶ መጫን አረጋጋጭ ሁለት ጊዜ ድምፅ እንዲሰጥ ሊያስችል ይችላል።
+- የማዳመጫ አድራሻዎቹን ከአስተናጋጅ ኮምፒውተሩ ውስጣዊ መገናኛዎች ጋር የሚያስተሳስሩት ሌሎች ኮምፒውተሮች አቻውን ማግኘት የሌለባቸው ሲሆን ብቻ ይሁን።
+- Torii-ን ለተጠቃሚዎች ለመክፈት፣ ለመሠረታዊ የማንነት ማረጋገጫ፣ ለTLS እና የጥያቄ ፍጥነትን ለመገደብ ተገላቢጦሽ ፕሮክሲ ወይም ፋየርዎል ይጠቀሙ።
+- በአንድ አቻ ላይ ብቻ የጀነሲስ ብሎኩን ወይም የአረጋጋጮችን ዝርዝር አይቀይሩ። አውታረ መረቡ እስካለ ድረስ ሁለቱም ቋሚ ናቸው።
 
-ለኮንቴይነር የአካባቢ ልማት፣ የ[አስጀምር Iroha 3](../../get-started/launch-iroha.md) Docker Compose የስራ ሂደትን ይጠቀሙ።
+በአካባቢዎ ኮንቴይነር ተጠቅመው መተግበሪያ ሲያለሙ በ[Iroha 3 ማስጀመር](../../get-started/launch-iroha.md) የተገለጸውን የDocker Compose የሥራ ሂደት ይጠቀሙ።

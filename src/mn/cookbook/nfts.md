@@ -1,69 +1,72 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
 ## Үр дүн {#outcome}
 
-Taira NFT төлөвийг шалгаж, дараа нь үүсгэсэн локал сүлжээнд өвөрмөц NFT бүртгэж, шинэчилж, шилжүүлж, асуухаар ажиллана. Ажлын урсгал нь бүрэн тодорхойлогдсон `name$domain.dataspace` NFT ID болон нэг протоколын стандарт I105 эзэмшигчийн ID-уудыг ашиглана.
+Taira дээрх NFT-ийн төлөвийг шалгаж, дараа нь үүсгэсэн дотоод сүлжээнд давтагдашгүй NFT-г бүртгэж, шинэчилж, шилжүүлж, лавлана уу. Ажлын урсгал бүрэн тодотгосон `name$domain.dataspace` NFT ID болон эзэмшигчийн каноник I105 ID-г ашиглана.
 
-## Өмнөх шаардлага {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 эсвэл дараа хувилбар, мөн одоогийн `iroha` CLI.
-- Зөвхөн унших Taira хандалт.
-- Бичихэд, [Эхлүүлэх Iroha](/mn/get-started/launch-iroha.md)-оос үүссэн локал сүлжээ, `http://127.0.0.1:8080`-д `./localnet/client.toml` ба Torii-той.
+- `curl`, `jq`, мөн одоогийн `iroha`, `kagami`, `musubi` программууд.
+- Taira-г зөвхөн унших хандалт.
+- Бичихэд [Iroha-г эхлүүлэх](/mn/get-started/launch-iroha.md) хуудсаар үүсгэсэн, `./localnet/client.toml`-той, Torii нь `http://127.0.0.1:8080` дээр ажилладаг дотоод сүлжээ.
 
-## Алхамууд {#steps}
+## Алхмууд {#steps}
 
 ### 1. Нийтийн Taira цуглуулгыг шалгах {#_1-inspect-the-public-taira-collection}
 
-Хоосон хуудас бол амжилттай уншсан гэсэн үг юм: энэ нь хүссэн хуудаст ямар ч ил харагдах NFTs байхгүй гэсэн үг юм.
+Хоосон хуудас нь амжилттай уншилт: хүссэн хуудсанд харагдах NFT байхгүй гэсэн үг.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs нь давтагдашгүй бүртгэлүүд бөгөөд тоон үлдэгдэл биш юм. Эдгээр нь ID, нэг эзэмшигч, мөн нягтралтай `content` мета өгөгдлийн газрын зурагтай байна.
+NFT нь тоон үлдэгдэл биш, давтагдашгүй бичлэгүүд юм. Тэдгээр нь ID, нэг эзэмшигч, JSON утгуудын авсаархан тольтой. Цуглуулга тэр толийг `metadata` гэж нэрлэдэг; NFT бичлэг болон `iroha` CLI түүнийг `content` гэж нэрлэдэг.
 
-### 2. Орон нутгийн эзэмшигчдийн иргэний үнэмлэхийг бэлтгэ {#_2-prepare-local-owner-ids}
+### 2. Дотоод эзэмшигчийн ID бэлтгэх {#_2-prepare-local-owner-ids}
 
-Энэ бичсэн жишээ нь бүртгэгдсэн `wonderland.universal` домэйнийг ашигладаг. Түүний хувийн түлхүүрийг ил гаргахгүйгээр тохируулагдсан зөвшөөрлийн эрхийг тодорхойлж, дараа нь шилжүүлгийн зориулалтаар өөр бүртгэлтэй дансыг сонго.
+NFT домэйнд хамаардаг бөгөөд домэйны эзэмшигч дотор нь NFT бүртгэж болно. Дотоод клиентийн дансанд домэйн авна уу:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` салгагч нь NFT текст хэлбэрт хамаарна. Бүхэл `wonderland.universal` домайн ба өгөгдлийн орон зайлсан_suffix-ийг хадгал.
+Клиентийн дансны ID-г хувийн түлхүүрийг нь ил гаргалгүйгээр гаргаж, дараа нь NFT хүлээн авах хоёр дахь данс үүсгэнэ үү:
+
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
+
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+Энэ сүлжээнд өөр жорыг аль хэдийн ажиллуулсан бол `musubi`, `kagami`, `account register` командуудыг алгасаж, зөвхөн хувьсагчдыг тохируулна уу.
+
+`$` тусгаарлагч нь NFT-ийн текст хэлбэрийн хэсэг юм. `docs.universal` домэйн ба өгөгдлийн орон зайн дагаврыг бүтнээр нь үлдээнэ үү.
 
 ### 3. NFT-ийг анхны агуулгатайгаар бүртгэх {#_3-register-the-nft-with-initial-content}
 
-CLI стандарт орноос анхны JSON объектыг уншдаг. Одоогийн эрхийн үндэс нь эзэмшигч болдог.
+CLI эхний JSON объектыг стандарт оролтоос уншина. Одоогийн эрх бүхий данс эзэмшигч болно.
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. Агуулгын газрын зураг шинэчлэх {#_4-update-the-content-map}
+### 4. Агуулгын хүснэгтийг шинэчлэх {#_4-update-the-content-map}
 
-Мета өгөгдлийн утгууд нь JSON байна. Түлхүүрийг тохируулах нь тухайн нэг бичлэгийг нэмэх эсвэл орлуулах бөгөөд бүх NFT бүртгэлийг орлохгүй.
+Метадатагийн утга нь JSON. Түлхүүрт утга тогтоох нь зөвхөн тэр нэг бичлэгийг нэмэх эсвэл солих бөгөөд NFT-ийн бичлэгийг бүхэлд нь солихгүй.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -89,7 +92,7 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
 
 ### 5. Эзэмшлийг шилжүүлэх {#_5-transfer-ownership}
 
-Нэг протокол-стандарт I105 дансны ID-уудыг хоёуланг нь ханга. Хэрэглэгдэхийн өмнө нэршлийг `--from` эсвэл `--to` болгон шийдвэрлэх ёстой.
+Хоёр дансны каноник I105 ID-г хоёуланг нь өгнө үү. Алиасыг `--from` эсвэл `--to`-д ашиглахаас өмнө тодорхойлуулах ёстой.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,72 +103,76 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning Өөрт олгосон зөвшөөрлийн хязгаар
+::: warning Зөвшөөрлийн хил хязгаар
 
-Он Taira-нд, бүр бичихэд мөн `--metadata ./taira.tx-metadata.json` ба тодорхой төлбөр төлөгч шаардлагатай. Бүртгэл, шилжүүлэг, устгал, болон мета өгөгдлийн шинэчлэлтийг идэвхтэй програмын гүйцэтгэлээр шалгаж байдаг орчин (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft`, ба `CanModifyNftMetadata` нь эхний зөвшөөрлийн давхраанд). Аппликейшндээ тодорхойлсон домайн ашиглах эсвэл энэ алхамын зааврыг localnet дээр хадгалаарай.
+Ижил командууд Taira дээр `taira.client.toml` болон тэнд данс нь түрээсэлсэн домэйнтой ажиллана. Домэйн эсвэл NFT-г эзэмшдэггүй дансанд яг тодорхой зөвшөөрөл хэрэгтэй: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` эсвэл `CanModifyNftMetadata`.
 
 :::
 
-Гэрээ эзэмшдэг ажлын урсгалын хувьд, Kotodama төрөлжсөн NFT хост функцийн дуудлагуудыг ил болгож байна. Доорх нь IVM барьсан баримт бичгийн тестээр угсарч, ажиллуулсан яг амьдралын мөчлөгийн тестийн жишээ юм:
+### 6. NFT-ийг гэрээнд ашиглах {#_6-use-nfts-in-a-contract}
+
+Гэрээ эзэмшдэг ажлын урсгалд Kotodama төрөлжүүлсэн NFT хост дуудлагууд өгдөг. Энэ жишээ NFT бүртгэж, шилжүүлж, агуулгыг нь шинэчилж, устгана:
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-Хоёр тогтмол I105 утгууд нь upstream туршилтын бүтээлүүд бөгөөд тестийн ажилллагч нь гүйцэтгэлээс өмнө чиглэлийг бүртгэдэг. Эдгээр нь CLI алхамын туршилт дахь `CURRENT_OWNER` болон `NEW_OWNER` биш юм. Программын гэрээний хувьд, түүний бодит ганц протокол-стандарт дансуудыг нийлүүлээд, дараа нь бүрдүүлж, туршиж, байрлуулж, [Өөрөө гүйцэтгэгдэх гэрээнүүд](./smart-contracts.md) дээрээс дуудах хэрэгтэй. Шинжилгээгүй байткодыг Taira руу илгээгээрэй биш, мөн гэрээний гүйцэтгэл нь програмын гүйцэтгэлийн орчны зөвшөөрлийг дамжсаар байгааг санаарай.
+Тогтмол хоёр дансны ID нь туршилтын утга юм. Тэдгээр нь CLI-ийн алхамчилсан зааврын `CURRENT_OWNER` ба `NEW_OWNER` биш. Аппликейшний гэрээнд дансуудыг аргументаар авч, дараа нь [Ухаалаг гэрээ](./smart-contracts.md)-ний дагуу эмхэтгэж, туршиж, байршуулж, дуудна уу. Гэрээ өөрийн бүртгэлийн дансаар үйлддэг тул тэр дансанд домэйн болон NFT-ийн эрх хэрэгтэй.
 
-## Баталгаажуулах {#verify}
+## Шалгах {#verify}
 
-Шууд NFT-ийг уншиж, түүний эзэн нь солигдсон ч агуулга нь холбогдсон хэвээр байгааг батал:
+NFT-г шууд уншиж, агуулга нь хавсаргаастай хэвээр эзэмшигч нь өөрчлөгдсөнийг шалгана уу:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-Хэрэв CLI бичлэгийг гаралтын өгөгдлийн саванд ороож байвал, JSON-ийг нэг удаа шалгаж, агуулсан NFT объектоор баталгаажааг хэрэглэнэ. Эрх мэдлийн тогтмол үүрэг нь `id`, `owned_by`, ба `content` юм.
+Дансны эзэмшдэг бүх NFT-г олохын тулд цуглуулгыг шүүнэ үү:
 
-## Алдааг олох болон засах {#troubleshooting}
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
-- `name$domain` зарим парсеруудад их хэмжээний өгөгдлийн сан руу үндсэн тохиргоогоор шилжиж болно, гэхдээ жор болон програмын ID нь тодорхой `name$domain.dataspace` хэлбэрийг ашиглах ёстой.
-- Ижил NFT ID-г дахин бүртгэхийг татгалзав. Шинэ localnet ашиглаарай эсвэл өөрчлөлтгүй шинэ ID-г тусдаа бичлэгийн хувьд сонгоорой.
-- Метадата оруулах мэдээлэл стандарт оруулганд хүчинтэй байх ёстой JSON. Давхар таслалын тэмдэггүй JSON шэл хэлбэрийн мөр нь метадата утга биш юм.
-- Одоогийн эзэмшигчээс өөр данс гаргасан шилжүүлэг нь яг тодорхой зөвшөөрөл шаарддаг; `--from`-ыг өөрчлсөн ч криптограф гарын үсэг өөрчлөгдөхгүй.
-- Шилжүүлсний дараа анхны клиент NFT-ыг өөрчлөх эсвэл бүртгэлээс устгахыг зөвшөөрөхгүй байж магадгүй. Шинэ эзэмшигчийн криптографийн гарын үсэг зурдаг эсвэл эрхтэй хянагчийг ашиглана уу.
-- Taira хоосон NFT цуглуулгыг буцааж болно. `items: []`-ийг NFT зааварчилгаа байхгүй гэдгийн нотолгоо гэж битгий үзээрэй.
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+- NFT-ийн ID-г үргэлж `name$domain.dataspace` бүтэн хэлбэрээр бичнэ үү. Shell-д `$` задрахгүйн тулд дан хашилтад авна уу.
+- Ижил NFT ID-г дахин бүртгэхээс татгалзана. Шинэ дотоод сүлжээ ашиглах, эсвэл өөр бичлэгт тогтвортой шинэ ID сонгоно уу.
+- Метадатагийн оролт нь стандарт оролт дахь хүчинтэй JSON байх ёстой. JSON хашилтгүй shell мөр нь метадатагийн утга биш.
+- Одоогийн эзэмшигчээс өөр дансны гарын үсэг зурсан шилжүүлэгт яг тохирох зөвшөөрөл хэрэгтэй; `--from`-ыг өөрчлөх нь гарын үсэг зурагчийг өөрчилдөггүй.
+- Шилжүүлсний дараа анхны клиентэд NFT-г өөрчлөх эсвэл бүртгэлээс хасах эрх байхгүй болж магадгүй. Шинэ эзэмшигчийн гарын үсэг зурагч эсвэл эрх бүхий хянагчийг ашиглана уу.
+- Taira хоосон NFT цуглуулга буцааж болно. `items: []`-ийг NFT-ийн заавар боломжгүйн нотолгоо гэж бүү үз.
 
-- [NFT тогтсон эх кодын хувилбарт интеграцийн туршилтууд](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT эх кодын тогтоогдсон хувилбарт хост-техникийн дуудлагын туршилтууд](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Тодорхой Kotodama NFT амьдралын мөчлөгийн туршилтын зүйлд тогтсон эх кодын хувилбар дээр](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/mn/blockchain/nfts.md)
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
+
+- [Бэхэлсэн коммит дахь NFT-ийн интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [Бэхэлсэн коммит дахь Kotodama-ийн NFT хост дуудлагын тестүүд](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Бэхэлсэн коммит дахь Kotodama-ийн NFT амьдралын мөчлөгийн яг туршилтын өгөгдөл](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/mn/blockchain/nfts.md)
 - [Метадата](/mn/blockchain/metadata.md)
 - [Заавар](/mn/blockchain/instructions.md)
-- [Өөрт нь зөвшөөрөл олгосон тэмдэглэгээ](/mn/reference/permissions.md)
+- [Зөвшөөрлийн токен](/mn/reference/permissions.md)

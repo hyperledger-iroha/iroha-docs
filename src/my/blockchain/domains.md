@@ -1,64 +1,64 @@
 ---
 translation_locale: my
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# ဒိုမင်များ {#domains}
+# ဒိုမိန်းများ {#domains}
 
-Domain တွေကို `World` မှာ မှတ်ပုံတင်ထားတဲ့ Name Spaces လို့ခေါ်ပါတယ်။ လက်ရှိ Iroha 3 ဒေတာမော်ဒယ်မှာ domain တစ်ခုဟာ ၎င်းရဲ့ မူလ data space ကနေ သတ်မှတ်ထားတာပါ။ ဒီတော့ Single Protocol Standard Identifier ကတော့:
+ဒိုမိန်းများသည် `World` တွင် အမည်ပေး၍ မှတ်ပုံတင်ထားသည့် အမည်နယ်ပယ်များဖြစ်သည်။ ဒိုမိန်းကို ၎င်းတည်ရှိရာ မိခင်ဒေတာနေရာနှင့် တွဲဖော်ပြရသဖြင့် စံအမှတ်အသားမှာ အောက်ပါအတိုင်းဖြစ်သည်။
 
 ```text
 domain.dataspace
 ```
 
-ဥပမာ `payments.universal` သည် `payments` ဒေတာနေရာအတွင်းရှိ `universal` နယ်ပယ်ကို အမည်ပေးသည်။
+ဥပမာ `payments.universal` သည် `universal` ဒေတာနေရာအတွင်းရှိ `payments` ဒိုမိန်းကို ရည်ညွှန်းသည်။
 
 ## ဖွဲ့စည်းပုံ {#structure}
 
-မှတ်ပုံတင်ထားသော `Domain` တွင်:
+မှတ်ပုံတင်ထားသည့် `Domain` တစ်ခုတွင် အောက်ပါတို့ ပါဝင်သည်:
 
-- `id`: ဒေတာနေရာအတွက် အရည်အချင်းပြည့်မီသော `DomainId`
-- `logo`: ဒိုမင်လောဂိုအတွက် ရွေးချယ်စရာ `SoraFS` URI။
-- `metadata`: key value ကို အလိုလို metadata လုပ်ပါ။
-- `owned_by`: domain ကိုပိုင်ဆိုင်သူစာရင်း၊ ပုံမှန်အားဖြင့် domain ကိုမှတ်ပုံတင်သူစာရင်း
+- `id`: ဒေတာနေရာအမည်ပါသော `DomainId`
+- `logo`: ဒိုမိန်းလိုဂိုအတွက် လိုလျှင် ထည့်နိုင်သည့် `SoraFS` URI
+- `metadata`: စိတ်ကြိုက် ကီးနှင့်တန်ဖိုးအတွဲများဖြင့် ဖွဲ့စည်းထားသည့် မက်တာဒေတာ
+- `owned_by`: ဒိုမိန်းကို ပိုင်ဆိုင်သည့် အကောင့်။ ပုံမှန်အားဖြင့် ဒိုမိန်းကို မှတ်ပုံတင်ခဲ့သည့် အကောင့်ဖြစ်သည်
 
-Domain တစ်ခုကို ရုပ်လုံးဖေါ်ဖို့ အသုံးပြုတဲ့ bootstrap payload ကတော့ `NewDomain`. ၎င်းဟာ `id`, ရွေးချယ်မှု `logo`, အစောပိုင်း `metadata`. ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်က ဖြည့်စွက် `owned_by` သာမန်ဖောက်သည်တွေက ဒီအသုံးဝင်ဝန်ဆောင်မှုကို တိုက်ရိုက်တင်ပို့တာမဟုတ်ဘူး။
+ဒိုမိန်းတစ်ခုကို စတင်ဖန်တီးရန် သုံးသည့် ကနဦးပေးပို့ဒေတာမှာ `NewDomain` ဖြစ်သည်။ ၎င်းတွင် `id`၊ လိုလျှင် ထည့်နိုင်သည့် `logo` နှင့် ကနဦး `metadata` တို့ ပါဝင်သည်။ ရန်းတိုင်မ်က လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်ကို အခြေခံ၍ `owned_by` ကို ဖြည့်ပေးသည်။ သာမန်ကလိုင်းယင့်များက ဤပေးပို့ဒေတာကို တိုက်ရိုက် မတင်သွင်းပါ။
 
 ## မှတ်ပုံတင်ခြင်း {#registration}
 
-သာမန်ဒိုမင်ဖန်တီးမှုသည် ကြေညာချက် alias setup flow ကိုအသုံးပြုသည်။ ဤသည်မှာ SNS ငှားရမ်းစာချုပ်၊ ပိုင်ရှင်စွမ်းဆောင်ရည်များ၊ အခွန်စျေးအတည်ပြုစောင့်ရှောက်ရေးနှင့် ဒိုမင်တန်းကို အက်တမ် `EnsureAlias` ငွေပေးချေမှုတစ်ခုတည်းတွင် ထိန်းသိမ်းထားပါသည်။ `Register::Domain` သည် genesis/bootstrap မျက်နှာပြင်တစ်ခုဖြစ်နေဆဲဖြစ်ပြီး `ledger domain` command တွင် `register` subcommand မရှိပါ။
+ပုံမှန်ဒိုမိန်းဖန်တီးရာတွင် လိုချင်သည့်ရလဒ်ကို ကြေညာ၍ အမည်ပွားသတ်မှတ်သည့် လုပ်ငန်းစဉ်ကို သုံးသည်။ ဤနည်းဖြင့် SNS ငှားရမ်းမှု၊ ပိုင်ရှင်၏ လုပ်ပိုင်ခွင့်များ၊ ငှားရမ်းခ ခန့်မှန်းချက် စစ်ဆေးမှုနှင့် ဒိုမိန်းဒေတာအတန်းတို့ကို အားလုံးအောင်မြင်မှသာ အကျိုးသက်ရောက်သည့် `EnsureAlias` ထရန်ဇက်ရှင်တစ်ခုတည်းတွင် ထားနိုင်သည်။ `Register::Domain` သည် မူလဘလောက်၌သာ အလုပ်လုပ်ပြီး `ledger domain` ကွန်မန်းတွင် `register` ကွန်မန်းခွဲ မရှိပါ။
 
-SDK (သို့) Onboarding ဝန်ဆောင်မှုတစ်ခုနဲ့ လျှို့ဝှက်ချက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်ကို ဖန်တီးပြီး CLI အစီအစဉ်ကို live state နဲ့ ဆန့်ကျင်ပြီး တိကျတဲ့ အစီအစဉ်ကို တင်ပြပါ။
+SDK သို့မဟုတ် အသုံးပြုသူသစ် လက်ခံသည့် ဝန်ဆောင်မှုဖြင့် လျှို့ဝှက်ဒေတာ မပါသော `AliasSetupPlanRequestV1` လုပ်ဆောင်လိုချက်တစ်ခု ဖန်တီးပါ။ ထို့နောက် CLI ဖြင့် လက်ရှိလည်ပတ်နေသည့် စနစ်၏ အခြေအနေအရ အစီအစဉ်ရေးဆွဲပြီး ထိုအစီအစဉ်အတိုင်း အတိအကျ တင်သွင်းပါ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ရည်ရွယ်ချက်ကို ဖော်ထုတ် `payments.universal`, ၎င်းရဲ့ ကိန်းဂဏန်း ဒေတာနေရာ၊ Single Protocol Standard I105 ပိုင်ရှင်၊ ငှားရမ်းဝယ်ယူမှု သက်တမ်းနှင့် လက်ရှိ မူဝါဒ/ပေးချေမှုခများ-စျေးနှုန်း အတည်ပြုစောင့်ရှောက်သူ။ စီမံကိန်းဆွဲသူ API အဆုံးသတ်မှတ်ချက်က `POST /v1/aliases/setup/plan`; ပြန်ပို့တဲ့ အစီအစဉ်က ချုပ်ဆက်၊ ငွေပေးချေမှု ခွင့်ပြုချက်နဲ့ ချည်နှောင်နေတာပါ။ အမည်၊ blockchain ledger အခြေအနေနဲ့ နောက်ဆုံးရက်။ Domain ကိုဖယ်ရှားခြင်းသည် [`Unregister`](/my/blockchain/instructions.md#un-register).
+လုပ်ဆောင်လိုချက်တွင် `payments.universal`၊ ၎င်း၏ ဒေတာနေရာအမှတ်၊ စံ I105 ပိုင်ရှင်လိပ်စာ၊ ငှားရမ်းခွင့် ရယူမည့်ကာလ၊ လက်ရှိမူဝါဒနှင့် ပေးချေငွေ ခန့်မှန်းချက်ကို စစ်ဆေးရန် တန်ဖိုးများ ပါဝင်သည်။ အစီအစဉ်ရေးဆွဲရန် ဆက်သွယ်ရာလိပ်စာမှာ `POST /v1/aliases/setup/plan` ဖြစ်သည်။ ပြန်ရသည့် အစီအစဉ်ကို ကွန်ရက်၊ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်၊ အခြေအနေနှင့် နောက်ဆုံးသတ်မှတ်ချိန်တို့ဖြင့် ချည်နှောင်ထားသည်။ ဒိုမိန်းဖယ်ရှားရန် [`Unregister`](/my/blockchain/instructions.md#un-register) ကိုပင် ဆက်သုံးသည်။
 
-Domain တစ်ခုကို ဖန်တီးရန် (သို့) ဖယ်ရှားရန်အတွက် Active software execution environment validator ကို အသုံးပြုပြီး Domain metadata တွေကို update လုပ်နိုင်ပါတယ်။ [`SetKeyValue` နှင့် `RemoveKeyValue`](/my/blockchain/instructions.md#setkeyvalue-removekeyvalue) ခွင့်ပြုချက်ပေးသူက ဒီဒိုမင်ကို ပြင်ဆင်ဖို့ ခွင့်ပြုချက်ကိုရတဲ့အခါမှာ
+ဒိုမိန်းပိုင်ရှင်သည် ဒိုမိန်းကို ဖယ်ရှားနိုင်သည်၊ အခြားအကောင့်သို့ လွှဲပြောင်းနိုင်သည်၊ ၎င်းအတွင်း ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များနှင့် NFT ကို မှတ်ပုံတင်နိုင်သည်။ အခြားအကောင့်များအတွက် `CanUnregisterDomain` ကဲ့သို့သော [ခွင့်ပြုချက်တိုကင်](/my/reference/permissions.md) လိုသည်။ ပိုင်ရှင် သို့မဟုတ် `CanModifyDomainMetadata` ရှိသည့် အကောင့်က [`SetKeyValue` နှင့် `RemoveKeyValue`](/my/blockchain/instructions.md#setkeyvalue-removekeyvalue) ဖြင့် ဒိုမိန်းမက်တာဒေတာကို မွမ်းမံနိုင်သည်။
 
-## Taira တွင် ဤအလုပ်ခွင်ကို run လုပ်ပါ။ {#try-it-on-taira}
+## Taira တွင် စမ်းကြည့်ခြင်း {#try-it-on-taira}
 
-အများပြည်သူ Taira testnet မှာ လက်ရှိ မြင်ရတဲ့ domain တွေကို စာရင်းပေးပါ။
+အများသုံး Taira စမ်းသပ်ကွန်ရက်တွင် လက်ရှိမြင်နိုင်သည့် ဒိုမိန်းများကို စာရင်းပြပါ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-အများပြည်သူ အကောင်အထည်ဖော်မှုလမ်းကြောင်းစာရင်းကို ဒေတာနေရာ အမည်မဲ့များသို့ ပြန်ညွှန်းပါ:
+အများသုံး လုပ်ဆောင်မှုလမ်းကြောင်းစာရင်းမှ သက်ဆိုင်ရာ ဒေတာနေရာအမည်ပွားများကို ပြန်ရှာပါ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,36 +67,29 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-App တစ်ခုမှာ domain ရှိမရှိ စစ်ဆေးဖို့ ပထမအမိန့်ကို အသုံးပြုပါ။ ဒေတာနေရာတစ်ခုဟာ အများပြည်သူ၊ ကန့်သတ်ထားတယ်၊ ဒါမှမဟုတ် core execution lane နောက်ကျနေလားဆိုတာ အတည်ပြုဖို့ အကောင်အထည်ဖော်လမ်းကြောင်းစာရင်းကို သုံးပါ။
+အက်ပ်က ဒိုမိန်းတစ်ခု ရှိမရှိ စစ်ဆေးလိုလျှင် ပထမကွန်မန်းကို သုံးပါ။ ဒေတာနေရာတစ်ခုသည် အများသုံးဖြစ်သလား၊ အသုံးပြုခွင့် ကန့်သတ်ထားသလား သို့မဟုတ် ပင်မလုပ်ဆောင်မှုလမ်းကြောင်းထက် နောက်ကျနေသလားဆိုသည်ကို အတည်ပြုလိုလျှင် လုပ်ဆောင်မှုလမ်းကြောင်းစာရင်းကို သုံးပါ။
 
-Taira မှာမကြိုးစားခင် testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု အကူအညီကို [Testnet XOR ကို Taira သို့ခေါ်ယူပါ။](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ `taira_faucet_claim.py` အဖြစ် သိမ်းဆည်းပြီး အများပြည်သူ testnet ဘဏ်ငွေပေးချေမှု ဝန်ဆောင်မှုမှတစ်ဆင့် cryptographic လက်မှတ်ထိုးမှုကို ဘဏ္ဍာပြုပြီး အခွန်ဒေတာများကို ချိတ်ဆက်ပါ:
+ဒိုမိန်းသတ်မှတ်ခြင်းသည် ဝန်ဆောင်ခပေးရသည့် ဒေတာရေးမှုဖြစ်သည်။ Taira တွင် မစမ်းမီ [Taira တွင် စမ်းသပ်ကွန်ရက်သုံး XOR ရယူခြင်း](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ၌ ဖော်ပြထားသည့်အတိုင်း စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်မှတစ်ဆင့် လက်မှတ်ထိုးသူ၏ အကောင့်သို့ ငွေဖြည့်ပါ။
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-ထပ်တလဲလဲ testnet run တွေမှာ ထူးခြားတဲ့ domain name တစ်ခုအတွက် ရည်ရွယ်ချက်ကို တည်ဆောက်ပြီး Taira ရဲ့ လက်ရှိ မူဝါဒနဲ့ fee-asset fee-price validation guard ကို အသုံးပြုပါ။ localnet သို့မဟုတ် Minamoto အတွက်ထုတ်လုပ်ထားတဲ့ အစီအစဉ်ကို ပြန်မသုံးပါ။
+စမ်းသပ်ကွန်ရက်တွင် ထပ်ခါထပ်ခါ လုပ်ဆောင်သည့်အခါ တစ်ကြိမ်လျှင် မထပ်သည့် ဒိုမိန်းအမည်တစ်ခုစီအတွက် လုပ်ဆောင်လိုချက်ကို တည်ဆောက်ပြီး Taira ၏ လက်ရှိမူဝါဒနှင့် ဝန်ဆောင်ခပေးမည့် ပိုင်ဆိုင်မှုအတွက် ခန့်မှန်းချက်ကို စစ်ဆေးရန် တန်ဖိုးကို သုံးပါ။ စက်တွင်းကွန်ရက် သို့မဟုတ် Minamoto အတွက် ထုတ်ထားသည့် အစီအစဉ်ကို ပြန်မသုံးပါနှင့်။
 
-## အခြားအဖွဲ့အစည်းများနှင့် ဆက်ဆံရေး {#relationship-to-other-entities}
+## အခြားအော့ဘ်ဂျက်များနှင့် ဆက်နွှယ်ပုံ {#relationship-to-other-entities}
 
-Domain များသည် blockchain ledger အရာဝတ္ထုများကိုစုစည်းပြီး domain-scoped ဒေတာများအတွက် နာမည်နေရာကိုပေးသည်။ Asset အဓိပ္ပါယ်ဖွင့်ဆိုချက်များသည် domain-qualified identifiers ကိုအသုံးပြုပြီး မေးမြန်းမှုများသည် domain များသို့မဟုတ် Account တွေဟာ လက်ရှိ Data Model မှာ domainless ဖြစ်ပေမဲ့ account တွေက domain တွေကို ပိုင်ဆိုင်နိုင်ပြီး Domain တွေအောက်မှာ အဓိပ္ပါယ်ဖွင့်ဆိုချက်တွေ ရှိတဲ့ Assets တွေကို သိမ်းထားနိုင်ပါတယ်။
+ဒိုမိန်းများက လယ်ဂျာရှိ အော့ဘ်ဂျက်များကို အုပ်စုဖွဲ့ပြီး ဒိုမိန်းအလိုက် ကန့်သတ်ထားသည့် ဒေတာအတွက် အမည်နယ်ပယ် ပေးသည်။ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်သည် ဒိုမိန်းတစ်ခုနှင့် သက်ဆိုင်နိုင်သည်။ NFT နှင့် RWA အမှတ်အသားများတွင် ဒိုမိန်းပါပြီး ဒေတာဖတ်ရန် တောင်းဆိုချက်များဖြင့် ဒိုမိန်းများကို စာရင်းထုတ်နိုင်သည် သို့မဟုတ် ဒိုမိန်းတစ်ခုအတွင်းရှိ အော့ဘ်ဂျက်များကို ရှာနိုင်သည်။ အကောင့်အမှတ်အသားများတွင် ဒိုမိန်းမပါသော်လည်း အကောင့်များက ဒိုမိန်းများကို ပိုင်ဆိုင်နိုင်ပြီး ဒိုမိန်းများအောက်တွင် အမျိုးအစားသတ်မှတ်ထားသည့် ပိုင်ဆိုင်မှုများကို ကိုင်ထားနိုင်သည်။
 
-အောက်ပါအတိုင်းလည်း ကြည့်ပါ။
+ဆက်လက်ကြည့်ရှုရန်:
 
-- [ကမ္ဘာကြီး](/my/blockchain/world.md)
-- [ပိုက်ဆံများ](/my/blockchain/assets.md)
-- [မီတာဒေတာ](/my/blockchain/metadata.md)
-- [အမည်ပေးခြင်းဆိုင်ရာ စည်းမျဉ်းများ](/my/reference/naming.md)
+- [လယ်ဂျာ၏ လက်ရှိအခြေအနေ (World)](/my/blockchain/world.md)
+- [ပိုင်ဆိုင်မှုများ](/my/blockchain/assets.md)
+- [မက်တာဒေတာ](/my/blockchain/metadata.md)
+- [အမည်ပေးစည်းမျဉ်းများ](/my/reference/naming.md)

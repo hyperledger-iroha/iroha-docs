@@ -1,39 +1,51 @@
 ---
 translation_locale: ru
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Установите Iroha 3 {#install-iroha-3}
+# Установка Iroha 3 {#install-iroha-3}
 
-На этой странице рассматривается текущий процесс установки инструментальной цепочки и бинарных файлов Iroha 3 с использованием исходного рабочего пространства `hyperledger-iroha/iroha`.
+На этой странице описан текущий порядок установки инструментов и бинарных файлов Iroha 3 из основного рабочего пространства `hyperledger-iroha/iroha`.
 
-## 1. Требования {#_1-prerequisites}
+## 1. Предварительные требования {#_1-prerequisites}
 
-Сначала установите это:
+Сначала установите:
 
-- [rustup](https://www.rust-lang.org/tools/install), поэтому закреплённая `rust-toolchain.toml` цепочка инструментов (`1.93.1`) устанавливается автоматически
+- [rustup](https://www.rust-lang.org/tools/install), чтобы закреплённый в `rust-toolchain.toml` набор инструментов (`1.99.1`) установился автоматически
 - `git`
-- при желании, Docker и Docker Compose для локального быстрого запуска с несколькими узлами
+- при необходимости Docker с Compose v2 на Linux для локальной сети в контейнерах
+- при необходимости Python 3.11 или новее и [ripgrep](https://github.com/BurntSushi/ripgrep) для проверок, которые выполняют участники разработки
 
-## 2. Клонировать рабочее пространство {#_2-clone-the-workspace}
+Запустите `make doctor` в рабочей копии репозитория, чтобы увидеть, чего не хватает и какой командой это установить.
+
+## 2. Клонирование рабочего пространства {#_2-clone-the-workspace}
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
-## 3. Постройте рабочее пространство {#_3-build-the-workspace}
+## 3. Сборка рабочего пространства {#_3-build-the-workspace}
 
-Постройте всё:
+Соберите вместе демон, клиент командной строки и сетевой инструмент, а затем добавьте их в `PATH`:
 
 ```bash
-cargo build --workspace
+cargo build -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-Для менее крупной сборки, ориентированной на операторов, компилируйте только основные бинарные файлы:
+`kagami` запускает и проверяет тот `iroha3d`, который лежит рядом с ним, поэтому собирайте оба из одной рабочей копии.
+
+Для пакетов контрактов соберите также инструменты Kotodama:
+
+```bash
+cargo build -p musubi -p kotodama_toolchain
+```
+
+Чтобы получить оптимизированные бинарные файлы, добавьте `--release` и используйте каталог `target/release`:
 
 ```bash
 cargo build --release \
@@ -42,29 +54,36 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Полученные бинарные файлы записываются в `target/debug/` или `target/release/`.
+Готовые бинарные файлы записываются в `target/debug/` или `target/release/`.
 
-## 4. Проверить установленные инструменты {#_4-verify-the-installed-tools}
+`cargo build --workspace` компилирует все крейты и занимает около 20 минут. Эта команда нужна, только если вы работаете над самой Iroha.
+
+## 4. Проверка установленных инструментов {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Четыре бинарных значения, которые вы обычно будете использовать, следующие:
+Обычно используются такие бинарные файлы:
 
-- `iroha3d` для стандартного сетевого демон-пирa
-- `iroha3d_taira` для канонического Taira процессора проверки
-- `iroha` для CLI доступа к Torii и конечным точкам оператора API
-- `kagami` для ключей, технических манифестов генезиса блокчейна и профилей локальной сети
+| Бинарный файл | Назначение |
+| --- | --- |
+| `iroha3d` | запуск узла |
+| `iroha3d_taira` | запуск валидатора Taira с фиксированной структурой сети |
+| `iroha` | чтение реестра, отправка транзакций и запросы к конечным точкам оператора |
+| `kagami` | запуск локальных сетей, развёртывание контрактов, создание ключей и генезиса |
+| `musubi` | сборка, тестирование, развёртывание и вызов пакетов контрактов Kotodama |
+| `koto` | проверка, компиляция, тестирование и форматирование отдельных исходных файлов Kotodama |
 
-## 5. Необязательная локальная сеть и путь Docker {#_5-optional-localnet-and-docker-path}
+## 5. Локальная сеть и Docker (необязательно) {#_5-optional-localnet-and-docker-path}
 
-Текущий поток локальной сети с поддержкой исходного кода генерируется Kagami. Он записывает конфигурации сетевых узлов, артефакты генезиса блокчейна, конфигурацию клиента, вспомогательные скрипты и необязательный файл Compose, который соответствует проверенному коду:
+Kagami создаёт локальные сети, которые соответствуют коду в рабочей копии:
 
-- `kagami localnet` для скриптов локальных сетевых пиров
-- `kagami docker` для Docker Compose, сгенерированный из каталога localnet
+- `kagami localnet up` запускает сеть из четырёх валидаторов и управляет ею за вас
+- `kagami localnet generate` записывает конфигурации узлов, подписанный генезис, конфигурацию клиента и скрипты запуска и остановки в выбранный вами каталог
+- `kagami docker` создаёт файл Docker Compose для сгенерированного каталога
 
-Продолжить с [Запуск Iroha 3](/ru/get-started/launch-iroha.md).
+Далее перейдите к разделу [Запуск Iroha 3](/ru/get-started/launch-iroha.md).

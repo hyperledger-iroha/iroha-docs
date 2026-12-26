@@ -1,39 +1,45 @@
 ---
 translation_locale: az
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Şəxsi Verilənlər Məkanı üçün Sponsor Haqları {#sponsor-fees-for-a-private-dataspace}
+# Özəl məlumat məkanı üçün komissiyaların sponsorluğu {#sponsor-fees-for-a-private-dataspace}
 
-Ödəniş sponsorluğu istifadəçilərə XOR saxlamadan özəl məlumat-məkan əməliyyatlarını təqdim etməyə imkan verir. İstifadəçi hələ də əməliyyatı imzalayır. Əməliyyatın metadatası sponsor hesabına işarə edir və proqram təminatı icra mühiti şəbəkə ödənişi üçün sponsorun XOR balansından məbləği çıxır.
+Komissiya sponsorluğu istifadəçilərə XOR saxlamadan tranzaksiya göndərməyə imkan verir. Tranzaksiyanı yenə də istifadəçi imzalayır. İmzalanmış komissiya bölməsi sponsor proqramını göstərir və reyestr komissiyanı sponsorun həmin proqrama qoyduğu balansdan tutur.
 
-İnteqrasiya üç hərəkətli hissədən ibarətdir:
+Sponsor proqramı bir hesaba məxsus zəncirdaxili qeyddir. Onun tərkibi belədir:
 
-1. düyün ödəniş sponsorluğuna imkan verir
-2. sponsor hesabı mövcuddur və XOR-a malikdir
-3. hər istifadəçinin həmin sponsor üçün `CanUseFeeSponsor` var
+1. redaksiya, yəni qaydaların və xərcləmə limitlərinin sabit toplusu
+2. seyf, yəni yalnız bu proqram üçün ayrılmış balans
+3. komissiyaları proqramın hesabına yaza bilən qoşulmuş istifadəçilər
 
-Bundan sonra, hər bir sponsorlu istifadəçi əməliyyatı yalnız bu metadata məlumatlarını tələb edir:
+Müştəri bir dəqiq proqram və redaksiya seçir:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-Bu səhifə iki ümumi nümunəni göstərir:
+Sponsor ödəyə bilmirsə, tranzaksiya rədd edilir. Reyestr heç vaxt bunun əvəzinə istifadəçidən komissiya tutmur.
 
-- Pulsuz istifadəçi yazır: sponsor XOR ödəyir və istifadəçi heç nə ödəmir.
-- Yerel-token ödənişləri: istifadəçi sponsoru bir tətbiq tokenində ödəyir və sponsor şəbəkəyə XOR ilə ödəyir.
+Bu səhifə iki geniş yayılmış üsulu göstərir:
 
-Əvvəlcə Taira və ya xüsusi test şəbəkəsindən istifadə edin. Yeni xüsusi verilənlər sahəsi operator və idarəetmə dəyişiklikləridir; müştəri konfiqurasiyası ilə yaradılmır.
+- **İstifadəçi üçün pulsuz yazma**: XOR komissiyasını sponsor ödəyir, istifadəçi isə heç nə ödəmir.
+- **Lokal tokenlə komissiya**: istifadəçi sponsora tətbiq tokeni ilə, sponsor isə şəbəkəyə XOR ilə ödəyir.
 
-## Nümunə Dəyərlər {#example-values}
+::: warning Sponsorluq yalnız qlobal reyestrdə işləyir
+Bu bələdçidən məlumat məkanınız ictimai şəbəkənin zolağı, məsələn, Taira-dakı `restricted` zolaq olduqda istifadə edin. Onun tranzaksiyalarının komissiyası şəbəkənin XOR aktivi ilə ödənilir.
 
-Aşağıdakı əmrlər bu yer tutuculardan istifadə edir:
+Öz reyestr kökünü işlədən özəl məlumat məkanı yalnız həmin məlumat məkanının daxilində mövcud olan öz komissiya valyutasını təyin edir və sponsor proqramlarını rədd edir. Onun istifadəçilərində həmin valyuta olmalıdır.
+:::
+
+Əvvəlcə Taira-dan və ya özəl test şəbəkəsindən istifadə edin. Yeni özəl məlumat məkanı operator və idarəetmə dəyişikliyidir; o, müştəri konfiqurasiyası ilə yaradılmır.
+
+## Nümunə dəyərlər {#example-values}
+
+Aşağıdakı əmrlər bu şərti dəyərlərdən istifadə edir:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-Eyni hesablar üçün aktiv hesab ləqəbləriniz yoxdursa, tək protokol-standart I105 hesab ID-lərindən istifadə edin.
+Yerləşdirmənizdə eyni hesabların aktiv ləqəbləri yoxdursa, kanonik I105 hesab ID-lərindən istifadə edin.
 
-## 1. Verilənlər məkanını hazırlayın {#_1-prepare-the-dataspace}
+## 1. Məlumat məkanının hazırlanması {#_1-prepare-the-dataspace}
 
-Təsvir olunan şəxsi məlumat məkanları kataloqu və yönləndirmə işindən başlayın [Qoşul SORA Nexus Məlumat məkanları](/az/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). Operatora yönəlmiş fraqment bu cür görünür:
+[SORA Nexus məlumat məkanlarına qoşulma](/az/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) səhifəsində təsvir edilən özəl məlumat məkanı kataloqu və marşrutlaşdırma işindən başlayın. Operatora yönəlmiş fraqment belə görünür:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-İstifadəçi əməliyyatlarına keçməzdən əvvəl yoxlayın ki:
+Zolaq `public` və ya `restricted` olur. Məlumat məkanının ID-si `manifest_hash` dəyərindən törədilir. Marşrutlaşdırma qaydası bir dəqiq hesaba, təlimat adına və ya hər ikisinə uyğun gəlir.
 
-- şəxsi icra zolağı `/status` düyünü cavabında görünür
-- İstifadəçi hesabları sizin şəxsi onboarding prosessiniz tərəfindən qəbul edilir
+İstifadəçi tranzaksiyalarına keçməzdən əvvəl bunları yoxlayın:
+
+- özəl zolaq qovşağın `/status` cavabında görünür
+- istifadəçi hesabları özəl ilkin qoşulma axınınızla qəbul edilir
 - sponsor hesabı mövcuddur
-- XOR ödəniş aktivi və ödəniş boşaldıcı hesab şəbəkədə etibarlıdır
+- şəbəkənin komissiya siyasətində sponsorun kastodi hesabı göstərilir (5-ci addım)
 
-## 2. Məlumat məkanında aktivləri qeydiyyatdan keçirin {#_2-register-assets-in-the-dataspace}
+## 2. Məlumat məkanında aktivlərin qeydiyyatı {#_2-register-assets-in-the-dataspace}
 
-İstifadəçilərin xüsusi məlumat sahəsində saxlayacağı aktiv təriflərini onları tətbiq məntiqinə qoşmazdan əvvəl qeyd edin. Yerli-token ödəniş nümunəsi üçün dərslik `usage#billing.team` istifadə edir:
+İstifadəçilərin özəl məlumat məkanında saxlayacağı aktiv təriflərini tətbiq məntiqinə qoşmazdan əvvəl qeydiyyatdan keçirin. Lokal tokenlə komissiya üsulu üçün dərslik `usage#billing.team` ləqəbindən istifadə edir:
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-Əvvəlcə domeni və aktiv ad məkanına sahib olan SNS icarəni qurun. `$BILLING_DOMAIN` üçün gizlisiz `AliasSetupPlanRequestV1` niyyət yaradın, bura rəqəmsal `team` məlumat sahəsi ID-si, tək protokol-standart sahibi, icarə müddəti və cari təklif qoruyucu daxildir:
+Əvvəlcə aktivin ad məkanına sahib olan domeni və SNS icarəsini qurun. `$BILLING_DOMAIN` üçün məxfi dəyər saxlamayan `AliasSetupPlanRequestV1` niyyətini yaradın; ona `team` məlumat məkanının rəqəmli ID-sini, kanonik sahibi, icarə müddətini və cari qiymət qorumasını daxil edin:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,24 +111,28 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-Sonra aktiv təyinatını qeydiyyatdan keçirin. Tək protokol-standart `--id` şəbəkə səviyyəsində aktiv təyinatı ID-sidir. Ləqəb isə inkişaf etdiricilər və son istifadəçilərin dataspace kodunda istifadə etməli olduğu şeydir:
+Sonra aktiv tərifini qeydiyyatdan keçirin. Kanonik `--id` şəbəkə səviyyəsində aktiv tərifinin ID-sidir. Tərtibatçılar və son istifadəçilər məlumat məkanının kodunda ləqəbdən istifadə etməlidir:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-yerli tokeni istifadəçiyə qeydiyyat zamanı vermək və ya keçirmək:
+İlkin qoşulma zamanı lokal tokeni istifadəçiyə emissiya edin və ya köçürün:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-Dataspace-də tətbiq aktivləri üçün eyni naxışdan istifadə edin. Hər token üçün bir aktiv tərifi qeydiyyatdan keçirin, hər birinə dataspace ləqəbi verin və SDK kodundan birmənalı protokol-standart aktiv tərifi ID-lərini sərt kodlaşdırmaq əvəzinə ləqəbə istinad edin.
+Məlumat məkanındakı tətbiq aktivləri üçün eyni üsuldan istifadə edin. Hər token üçün bir aktiv tərifi qeydiyyatdan keçirin, hər birinə məlumat məkanı ləqəbi verin və SDK kodunda kanonik aktiv tərifi ID-lərini sabit yazmaq əvəzinə ləqəbə istinad edin.
 
-## 3. İstifadəçi Ləqəblərini Qeydiyyatdan Keçirmək {#_3-register-user-aliases}
+## 3. İstifadəçi ləqəblərinin qeydiyyatı {#_3-register-user-aliases}
 
-Hesablar hələ də tək protokol-standart I105 hesab identifikatorlarıdır. İstifadəçi qarşılıqlı adlar hesab ləqəbləridir və ləqəblər həssas olmayan idarələr olmalıdır. məsələn, `alice@team` və ya `alice@members.team`. Telefon nömrələrini və ya e-poçt ünvanlarını ləqəb kimi istifadə etməyin. Bunlar növbəti bölmədəki şəxsi tanımlayıcı axınında aiddir.
+Hesablar yenə də kanonik I105 hesab ID-ləridir. İstifadəçilərə görünən adlar hesab ləqəbləridir və ləqəblər `alice@team` və ya `alice@members.team` kimi həssas məlumat daşımayan adlar olmalıdır. Telefon nömrələrindən və ya e-poçt ünvanlarından ləqəb kimi istifadə etməyin. Onların yeri növbəti bölmədəki məxfi identifikator axınıdır.
 
-Alias qurulumu, domen qurulması ilə eyni bəyanedici planlayıcıdan istifadə edir. SDK və ya onboarding xidməti, hesab-alias girişi hədəfləyən gizli olmayan `AliasSetupPlanRequestV1` niyyəti yaratmalıdır `$USER`, əsas rolu seçir, rəqəmsal məlumat sahəsi ID-sini pinləyir və cari icarə haqqı-qiymət yoxlama qoruyucusunu daşıyır. Sonra onu bir atomik əməliyyat kimi planlaşdırın və tətbiq edin:
+Ləqəbin qurulması domenin qurulması ilə eyni deklarativ planlaşdırıcıdan istifadə edir. SDK və ya ilkin qoşulma xidməti məxfi dəyər saxlamayan `AliasSetupPlanRequestV1` niyyətini yaratsın; onun hesab ləqəbi qeydi `$USER` hesabını hədəfləməli, əsas rolu seçməli, məlumat məkanının rəqəmli ID-sini sabitləməli və icarənin cari qiymət qorumasını daşımalıdır. Sonra onu planlaşdırın və bir atomik tranzaksiya kimi tətbiq edin:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-Əgər istifadəçi XOR-ı ödəməməlidirsə, təsdiqlənmiş sponsor-məlumatlı qeydiyyat xidmətindən istifadə edərək quraşdırma əməliyyatını hazırlayıb təqdim edin. İcarə götürmə və alias bağlama əməliyyatlarını müstəqil tətbiq əməliyyatlarına bölməyin.
+İstifadəçi XOR ödəməməlidirsə, qurma tranzaksiyasını hazırlamaq və göndərmək üçün sponsorluğu dəstəkləyən təsdiq edilmiş ilkin qoşulma xidmətindən istifadə edin. İcarənin alınmasını və ləqəbin bağlanmasını müstəqil tətbiq tranzaksiyalarına bölməyin.
 
-Ləqəb bağlandıqdan sonra onu CLI vasitəsilə yoxlayın:
+Ləqəb bağlandıqdan sonra onu CLI ilə yoxlayın:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-Yeni hesab yaradılması üçün, sabit `uaid` ilə `NewAccount` yaradan və lazım olduqda ilkin `label` təmin edən onboarding xidmətini seçin. Sadə `ledger account register --id` əmri yalnız tək protokol-standart hesab ID-ni qeyd edir.
+Yeni hesab yaratmaq üçün sabit `uaid` və lazım gəldikdə ilkin `label` ilə `NewAccount` quran ilkin qoşulma xidmətinə üstünlük verin. Sadə `account register --id` əmri yalnız kanonik hesab ID-sini qeydiyyatdan keçirir.
 
-## 4. Telefon və E-poçtu FHE ilə Şəxsi Qeydiyyatdan Keçirin {#_4-register-phone-and-email-privately-with-fhe}
+## 4. Telefon nömrələrinin və e-poçt ünvanlarının məxfi saxlanması {#_4-keep-phone-numbers-and-email-addresses-private}
 
-Telefon nömrələrini və elektron poçt ünvanlarını ictimai təxəllüslər deyil, şəxsi tanıtıcı iddialar kimi istifadə edin. FHE-dəstəklənmiş axın xam tanıtıcıları hesab təxəllüslərindən, əməliyyat metadata-sından və dünya vəziyyətindən kənarda saxlayır:
+Hesab ləqəbi ictimai addır, ona görə də tərkibində şəxsi telefon nömrəsi və ya e-poçt ünvanı olmamalıdır. Şəxsi əlaqə məlumatlarını tranzaksiya metaməlumatından, loqlardan və qlobal vəziyyətdən kənarda saxlayın.
 
-1. operator telefon və e-poçt üçün [RAM-LFE/FHE proqram siyasəti](/az/blockchain/ram-lfe.md) qeyd edir
-2. operator `phone#team` və `email#team` kimi aktiv identifikator siyasətləri qeyd edir
-3. pulqabı telefonu və ya e-poçtu yerli olaraq normallaşdırır
-4. pul kisəsi şifrələnmiş dəyəri həll ediciyə göndərir
-5. resolver `IdentifierResolutionReceipt` qaytarır
-6. istifadəçi protokol nəticəsi qeydi ilə `ClaimIdentifier`-ı təqdim edir
-7. zəncir xam telefon və ya e-poçt dəyəri deyil, qeyri-şəffaf identifikator və protokol nəticəsi qeydi kriptoqrafik xəşini saxlayır
+İstifadəçilər telefon nömrəsi və ya e-poçt ünvanı ilə tapılmalıdırsa, [RAM-LFE identifikator iddiasından](/az/blockchain/ram-lfe.md#claim-an-identifier) istifadə edin. O, reyestrdə yalnız qeyri-şəffaf identifikator saxlayır, lakin siyasətin sahibi və xidmət göstərən qovşaq xam dəyəri görür. Şifrələnmiş giriş üzrə iddialar mövcud deyil. Komissiya sponsorluğu bu addımdan asılı deyil.
 
-Operator tərəfi siyasət qurğusu SDK və ya xidmət tapşıırığıdır. Hər identifikator növü üçün bu təlimat cütlərini hazırlayın və təqdim edin:
+## 5. Komissiya siyasətinin yoxlanması {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+Komissiyalar qovşaq konfiqurasiyası deyil, zəncirin vəziyyətidir. Genezis `root_fees_v1` adlı bir xüsusi parametr təyin edir:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| Sahə | Mənası |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | Komissiya valyutası. Qlobal reyestrdə bu, şəbəkənin XOR aktividir |
+| `fee_sink_account_id` | Məhv edilmək əvəzinə köçürülən komissiyaları alan hesab |
+| `sponsor_vault_custody_account_id` | Bütün sponsor proqramlarının balanslarını saxlayan hesab |
+| `successful_claim_fee_exempt_authorities` | Uğurlu açıq XOR tələbi üçün komissiya ödəməyən hesablar |
+| `base_fee` | Hər adi tranzaksiya üçün ödəniş |
+| `per_byte_fee` | İmzalanmış tranzaksiyanın hər baytı üçün ödəniş |
+| `per_instruction_fee` | Hər daxili təlimat üçün ödəniş |
+| `per_gas_unit_fee` | İcranın ölçülmüş hər gas vahidi üçün ödəniş |
 
-E-poçt üçün bunu təkrarla:
+Nexus genezis şablonu `per_instruction_fee` üçün `0.001`, `per_gas_unit_fee` üçün `0.00005`, digər iki tarif üçün isə `0` təyin edir. İdarəetmə tarifləri və komissiya alan hesabı dəyişə bilər; dəyişiklik növbəti blokdan qüvvəyə minir. Valyuta və sponsorun kastodi hesabı genezisdən sonra dəyişə bilməz.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+Şəbəkə komissiyası məhv edilir. Uğurlu tranzaksiya gördüyü iş üçün ödəyir və heç vaxt imzaladığı limitdən artıq ödəmir. İcra zamanı rədd edilən tranzaksiya da gördüyü iş üçün ödəyir. Qəbul mərhələsində rədd edilən tranzaksiya heç nə ödəmir.
 
-Əməkdaşlıq prosesində, cüzdan və ya backend yerli səviyyədə normalizasiya etməlidir:
+## 6. Sponsorun yaradılması və maliyyələşdirilməsi {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-8-ci addımda sponsor metadata faylı yaradıldıqdan sonra, həmin metadata ilə istifadəçi tərəfindən imzalanmış iddia təlimatını təqdim edin:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-Cari CLI bu şəxsiyyət təlimatları üçün tipli əmrləri açmır. SDK ilə ardıcıl `InstructionBox` dəyərləri yaradın və onları `ledger transaction stdin` vasitəsilə təqdim edin:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-Onboarding xidmətində bu qoruyucu çəpərləri qoruyun:
-
-- hesab ləqəbləri yalnız insan tərəfindən oxuna bilən ünvanlardır
-- xam telefon və e-poçt dəyərləri heç vaxt təxəllüslərdə, metadatalarda, jurnallarda və ya əməliyyat yükündə görünmür
-- hesabın özəl identifikatorlar tələb etməzdən əvvəl `uaid` var
-- protokol nəticə qeydləri `policy_id`, `opaque_id`, `uaid`, `account_id` və son istifadə tarixi ilə bağlanır
-- resolver açarları və gizli-proqram kriptoqrafik öhdəlik dəyərləri idarəetmə tərəfindən nəzarət olunur
-
-## 5. Nodda Sponsorluğu Aktivləşdirin {#_5-enable-sponsorship-on-the-node}
-
-Ödəniş sponsorluğu bir şəbəkə qovşağı/proqram icra mühiti siyasətidir. Bunu Nexus ödəniş konfiqurasiyasında aktiv edin:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` şəbəkə ödənişi aktividir. SORA Nexus üçün bu XOR-dir. Şəbəkəniz tərəfindən göstərilən aktiv XOR ləqəbindən və ya tək protokol-standart XOR aktiv tərifi ID-sindən istifadə edin.
-
-`sponsor_max_fee = "0"` hər bir əməliyyat üzrə sponsor limitinin olmadığını bildirir. İstehsalda, dataspace əməliyyatlarınızın normal ölçüsünü və əməliyyat icra xərci profilini bildikdən sonra sıfır olmayan bir limit təyin edin.
-
-Bu konfiqurasiyanı yenidən başladın və ya adi operator prosesiniz vasitəsilə tətbiq edin.
-
-## 6. Sponsoru Yarat və Maliyyələşdir {#_6-create-and-fund-the-sponsor}
-
-Əgər ehtiyac varsa, sponsor açar cütlüyünü yaradın:
+Lazım gələrsə, sponsorun açar cütünü yaradın:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-İctimai açarı şəbəkəniz üçün hesab formatına çevirin:
+Açıq açarı şəbəkənizin hesab formatına çevirin:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-Sponsor hesabını şəxsi qeydiyyat prosesiniz vasitəsilə qeydiyyatdan keçirin:
+Sponsor hesabını özəl ilkin qoşulma axınınızla qeydiyyatdan keçirin:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-Sponsoru xəzinə, tələb hesabı və ya digər maliyyələşdirilmiş hesabdan XOR ilə maliyyələşdirin:
+Sponsora xəzinədən, tələb hesabından və ya balansı doldurulmuş başqa hesabdan XOR göndərin:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-Taira məşqləri üçün, testnet maliyyələşdirmə xidmət köməkçisini [Taira üzərində Testnet XOR əldə edin](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)-dən `taira_faucet_claim.py` kimi yadda saxlayın, sonra sponsorunu xəzinə köçürməsi əvəzinə ictimai testnet maliyyələşdirmə xidməti ilə maliyyələşdirin:
+Taira üzərindəki sınaqlar üçün [Taira-da test XOR-unun alınması](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) səhifəsində göstərildiyi kimi ictimai faucet xidmətindən istifadə edin.
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### Redaksiyanın yazılması {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+Qaydaları və limitləri `revision.json` kimi saxlayın. Bu redaksiya tətbiq tokeninin köçürmələri və loq mesajları üçün, özü də yalnız qoşulmuş istifadəçilərin yerinə ödəyir:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-Sponsorun XOR balansını yoxlayın:
+- Qayda dəqiq əməliyyatları sadalayır. Ümumiləşdirici işarə yoxdur və uyğun gələn qadağa qaydası icazə qaydasından üstündür. Selektorlar kod heşi və giriş nöqtələri ilə yerləşdirilmiş müqaviləni, dəqiq IVM proqram heşini və ya çoximzalı əməliyyatları da göstərə bilər.
+- `per_transaction` bir tranzaksiyanın ən çoxu nə qədər xərc çəkə biləcəyini göstərir. Digər limitlər bloka, bütün proqrama və `epoch_length_blocks` uzunluğundakı epoxada bir istifadəçiyə aiddir. Dördü də sıfırdan böyük olmalıdır.
+- `reserve_floor` sponsorluğun istifadə edə bilməyəcəyi balansdır.
+- Redaksiya sonradan dəyişdirilə bilməz. Qaydanı və ya limiti dəyişmək üçün 2-ci redaksiyanı hazırlayın.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### Proqramın yaradılması, maliyyələşdirilməsi və aktivləşdirilməsi {#create-fund-and-activate-the-program}
+
+Sponsor bu beş təlimatı məhz bu ardıcıllıqla imzalayır. CLI-də onlar üçün ayrıca əmr yoxdur, ona görə də bu nümunə Python SDK-dan istifadə edir:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. İstifadəçiyə Sponsor-a Giriş İcazəsi Verin {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` seyfdən çıxarışı ala bilən yeganə hesabdır. O, qeydiyyatdan keçmiş olmalıdır və sonradan dəyişə bilməz. `activate_at_height` redaksiyanın qüvvəyə minə biləcəyi ən erkən blokdur. Proqramın ən azı bir qoşulmuş istifadəçisi yoxdursa və o, məlumat məkanının standart proqramı deyilsə, yaxud seyfində ən azı `reserve_floor` və `per_transaction` cəmi qədər vəsait yoxdursa, aktivləşdirmə rədd edilir.
 
-Sponsor hər bir istifadəçiyə ona ödəniş etmək icazəsini verməlidir. Bu icazə istifadəçilərin təsadüfi sponsor hesablarını adlandırmasının qarşısını alır.
+Sponsor bu işi başqasına həvalə edə bilər. `CanManageFeeSponsorProgram` başqa hesaba bir sponsorun bütün proqramlarını idarə etməyə imkan verir. `CanEnrollFeeSponsorProgram` hesaba bir proqrama istifadəçi qoşmağa və oradan çıxarmağa icazə verir. Vəsaiti yalnız sponsorun özü çıxara bilər.
 
-Bunu sponsor hesabı kimi və ya proqram icra mühiti siyasətiniz tərəfindən icazə verilən əməliyyat hesabı kimi işlədin:
+## 7. İstifadəçinin qoşulması {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+Hər növbəti istifadəçi hesabını proqrama qoşun, məsələn, öz ilkin qoşulma xidmətinizdən:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-Xidmətlərə qoşulma üçün bunu normal bir hesab təmin etmə addımı kimi edin və qeyd edin:
+Hesab ID-sini hesab hələ mövcud olmamışdan əvvəl də qoşa bilərsiniz. Qayda həmin təlimata icazə verirsə, onun ilk sponsorlu tranzaksiyası hesabı qeydiyyatdan keçirə bilər. Proqrama qoşulmaq hər hansı təlimatı icra etmək icazəsi vermir.
+
+Tranzaksiyaları məlumat məkanınıza yönləndirilən hər kəsi əhatə etmək üçün redaksiyanın uyğunluq rejimini `enrolled_or_route_default` olaraq təyin edin və operatorlardan proqramı məlumat məkanları kataloqunda göstərmələrini istəyin:
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+İlkin qoşulma xidmətləri üçün bunları loqa yazın:
 
 - istifadəçi hesabı
-- sponsor hesabı
-- məlumat sahəsi və ya tətbiq
-- təsdiq bileti və ya idarəetmə qərarı
+- sponsor proqramı və redaksiyası
+- məlumat məkanı və ya tətbiq
+- razılıq bileti və ya idarəetmə qərarı
 
-İstifadəçinin icazələrini yoxlamaq üçün:
+## 8. Sponsorlu tranzaksiyanın göndərilməsi {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. Sponsor Metadatasını əlavə edin {#_8-attach-sponsor-metadata}
-
-Yenidən istifadə oluna bilən metadata faylı yaradın:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-Bu metadatanın daxil edildiyi hər hansı bir yazı sponsor tərəfindən ödənilir:
+Proqramı qlobal komissiya seçimləri ilə seçin:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-SDKs üçün imzalanmış əməliyyata eyni əməliyyat metadata obyektini əlavə edin. İstifadəçi əməliyyatı istifadəçinin açarı ilə imzalayır. Sponsor hər istifadəçi əməliyyatını imzalamır, çünki əvvəlki `CanUseFeeSponsor` qrantı icazədir.
+Hər göndərmə eyni ardıcıllıqla aparılır. CLI və SDK köməkçiləri bunu sizin üçün edir:
 
-## Nümunə 1: İstifadəçilər Heç Bir Ödəniş Etmir {#pattern-1-users-pay-no-fees}
+1. Proqram və redaksiya ilə dəqiq imzalanmamış tranzaksiyanı qurun.
+2. `POST /v1/fees/quote` sorğusunu istifadəçinin açarı ilə imzalayın. Qovşaq ödənişləri, proqramın qalan tutumunu və hər ödəniş üçün maksimumu qaytarır.
+3. Həmin maksimumları tranzaksiyaya yazın, onu imzalayın və göndərin.
 
-Tətbiq və ya operator bütün şəbəkə ödənişlərini əvəz etdikdə bunu istifadə edin.
+Komissiya təxmini vəsaiti rezerv etmir. Qovşaq tranzaksiyanı qəbul edərkən yenidən yoxlayır, sonra blok yekunlaşana qədər imzalanmış maksimumu rezerv edir.
 
-Tərtibatçı yoxlama siyahısı:
+| SDK | Sponsoru seçmək | Təxmin almaq və imzalamaq | Proqramı oxumaq |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. İstifadəçinin normal əməliyyat məlumat yükünü dəyişmədən saxlayın.
-2. `fee_sponsor` ilə əməliyyat metadatasını əlavə edin.
-3. İstifadəçi olaraq daxil olun.
-4. Məxfi məlumat sahəsi marşrutu vasitəsilə təqdim edin.
+Komissiya ayarlarını tranzaksiya metaməlumatına yazmayın. `fee_sponsor`, `gas_asset_id` və `gas_limit` açarları rədd edilir.
 
-İstifadəçi hesabının XOR balansına ehtiyacı yoxdur. Sponsor hesabı, konfiqurasiya edilmiş Nexus ödənişlərini ödəmək üçün kifayət qədər XOR saxlamalıdır.
+## Variant 1: istifadəçilər komissiya ödəmir {#pattern-1-users-pay-no-fees}
 
-## Nümunə 2: İstifadəçilər Yerli Token ilə Ödəyir {#pattern-2-users-pay-a-local-token}
+Bütün şəbəkə komissiyalarını tətbiq və ya operator öz üzərinə götürdükdə bu üsuldan istifadə edin.
 
-Bunu istifadə edin, istifadəçilər XOR saxlamamalıdır, amma məlumat sahəsi hələ də daxili tətbiq haqqı, kredit xərci və ya kvota tokeni istəyir.
+Tərtibatçı üçün yoxlama siyahısı:
 
-Bu nümunədə yerli token tətbiq ödənişidir. Bu, şəbəkə ödəniş aktivləri deyil. Sponsor hələ də şəbəkə ödənişini XOR ilə ödəyir.
+1. İstifadəçinin adi tranzaksiya məzmununu dəyişməyin.
+2. Komissiyanı ödəyən kimi sponsor proqramını və redaksiyanı seçin.
+3. Komissiya təxminini alın, sonra istifadəçi kimi imzalayın.
+4. Özəl məlumat məkanının marşrutu ilə göndərin.
 
-Məsələn, xüsusi məlumat sahəsində yerli token istifadə edin:
+İstifadəçi hesabında XOR balansı olması lazım deyil. Komissiyaları ödəmək üçün proqramın seyfində `reserve_floor` səviyyəsindən yuxarı kifayət qədər XOR qalmalıdır.
+
+## Variant 2: istifadəçilər lokal tokenlə ödəyir {#pattern-2-users-pay-a-local-token}
+
+İstifadəçilər XOR saxlamamalı olduqda, lakin məlumat məkanı yenə də daxili tətbiq haqqı, kredit xərclənməsi və ya kvota tokeni istədikdə bu üsuldan istifadə edin.
+
+Bu üsulda lokal token tətbiqə edilən ödənişdir. O, şəbəkənin komissiya aktivi deyil. Şəbəkə komissiyasını yenə də sponsor XOR ilə ödəyir.
+
+Məsələn, özəl məlumat məkanında lokal tokendən istifadə edin:
 
 ```text
 usage#billing.team
 ```
 
-İstifadəçiləri onboarding, abunəliyin yenilənməsi və ya kvota ayrılması zamanı `usage#billing.team` ilə təmin edin. Sonra istifadəçi əməliyyatını atomik edin:
+İlkin qoşulma, abunənin yenilənməsi və ya kvotanın ayrılması zamanı istifadəçilərin balansını `usage#billing.team` ilə doldurun. Sonra istifadəçi tranzaksiyasını atomik edin:
 
-1. yerli tokenləri istifadəçidən sponsorə köçürmək
-2. tələb olunan tətbiq əməliyyatını yerinə yetirin
-3. `fee_sponsor` metadatasını daxil edin ki, sponsor XOR ödəsin
+1. lokal tokenləri istifadəçidən sponsora köçürün
+2. istənilən tətbiq əməliyyatını yerinə yetirin
+3. XOR ödənişini sponsorun etməsi üçün sponsor proqramını seçin
 
-Minimal CLI tüstü testi sadəcə XOR tərəfindən sponsorluq edilən lokal-token köçürməsidir:
+CLI ilə minimal ilkin yoxlama sadəcə XOR komissiyasını sponsorun ödədiyi lokal token köçürməsidir:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-Həqiqi bir tətbiq üçün, yerli-jeton ödənişini ayrı bir ən yaxşı səy cəhdi olaraq təqdim etməyin. Həm ödənişi, həm də biznes təlimatını ehtiva edən bir imzalı əməliyyat yaradın və ya biznes əməliyyatını tətbiq etmədən əvvəl yerli jetonu toplayan bir müqavilə giriş nöqtəsini təqdim edin.
+Real tətbiqdə lokal token ödənişini nəticəsinə zəmanət verilməyən ayrıca tranzaksiya kimi göndərməyin. Həm ödənişi, həm də biznes təlimatını ehtiva edən bir imzalanmış tranzaksiya qurun və ya biznes əməliyyatını tətbiq etməzdən əvvəl lokal tokeni tutan müqavilə giriş nöqtəsi təqdim edin.
 
-Çevirim siyasətini tətbiqinizdə və ya müqavilənizdə saxlayın:
+Çevirmə siyasətini tətbiqinizdə və ya müqavilənizdə saxlayın:
 
-- hansı əməliyyat neçə yerli token vahiti başa gəlir
-- yerli token axını sponsor XOR yükləmələrinə necə xəritələşdirilir
-- istifadəçi balansı çox aşağı olduqda nə baş verir
-- sponsor XOR balansı çox aşağı olduqda nə baş verir
+- hansı əməliyyatın neçə lokal token vahidinə başa gəldiyi
+- lokal token daxilolmalarının sponsorun XOR balansının artırılması ilə necə əlaqələndirildiyi
+- istifadəçinin balansı çox aşağı olduqda nə baş verdiyi
+- proqramın seyfi və ya büdcəsi tükəndikdə nə baş verir
 
-::: warning
+Tranzaksiyadakı hər təlimat, o cümlədən token köçürməsi, proqram redaksiyasının icazə qaydasına uyğun gəlməlidir.
 
-Sponsorun həmin gas aktivində də ödəniş etməsini istəmirsinizsə, “yerli token haqqı” nümunəsi üçün `gas_asset_id` istifadə etməyin. Cari icra mühitində `fee_sponsor` sponsoru konfiqurasiya edilmiş icra xəttinin gas aktivi üzrə debetlərin də ödəyicisi edir. Yerli tokenlə istifadəçi haqqı toplamaq üçün tokeni köçürmə və ya müqavilə qaydası ilə açıq şəkildə alın.
+## Uğursuz sponsorlu tranzaksiyaların sazlanması {#debug-failed-sponsored-transactions}
 
-:::
+Rədd cavabında sabit kod, təkrar cəhdin kömək edib-etməyəcəyi, reyestrin hündürlüyü, proqram və redaksiya göstərilir:
 
-## Sponsorlu Əməliyyatları Sınaqdan Keçirmək Uğursuz Oldu {#debug-failed-sponsored-transactions}
-
-Ümumi rədd səbəbləri adətən bir çatışmayan quraşdırma addımına işarə edir:
-
-|Səhv mətn|Nəyə baxmalı|
+| Kod | Nəyi yoxlamalı |
 | --- | --- |
-| `fee sponsorship is disabled` | `nexus.fees.sponsorship_enabled` hələ də nodda `false` vəziyyətindədir. |
-| `fee sponsor is not authorized` |İstifadəçinin bu sponsor üçün `CanUseFeeSponsor` yoxdur.|
-| `fee asset ... is missing` |Sponsor təyin olunmuş XOR ödəniş aktivinə sahib deyil.|
-| `fee balance ... is insufficient` |Sponsorun XOR balansını artırın.|
-| `fee exceeds sponsor_max_fee` |Əməliyyat ölçüsünü/qazı artırın `sponsor_max_fee` və ya azaldın.|
-| `invalid nexus fee asset id` |`nexus.fees.fee_asset_id` və ya XOR aktiv ləqəbini düzəldin.|
+| `program_not_found`, `revision_not_found` | Sorğudakı proqram ID-sini və ya redaksiya nömrəsini. |
+| `program_not_active`, `revision_not_active` | Proqram hazırlanma mərhələsindədir, dayandırılıb və ya bağlanır, yaxud başqa redaksiya aktivdir. |
+| `beneficiary_not_eligible` | İstifadəçi proqrama qoşulmayıb və marşrutun uyğun standart proqramı yoxdur. |
+| `operation_not_allowed`, `operation_denied` | Heç bir icazə qaydası təlimata uyğun gəlmir və ya qadağa qaydası uyğun gəlir. |
+| `fee_asset_not_covered` | Redaksiyada bu komissiya valyutası üçün büdcə yoxdur. |
+| `program_transaction_limit_exceeded` | Komissiya `per_transaction` limitindən yüksəkdir. |
+| `program_block_budget_exhausted` | Növbəti bloku gözləyin. |
+| `program_epoch_budget_exhausted`, `beneficiary_epoch_budget_exhausted` | Növbəti epoxanı gözləyin və ya daha yüksək limitli redaksiyanı aktivləşdirin. |
+| `vault_insufficient` | Proqramı maliyyələşdirin. Balans `reserve_floor` səviyyəsindən yuxarı qalmalıdır. |
+| `signed_limit_exceeded` | Yeni komissiya təxmini istəyin və yenidən imzalayın. |
+| `invalid_program_configuration` | Məlumat məkanı öz reyestr kökünü işlədir və ya proqram qeydi etibarsızdır. |
 
-Nümunə 2-ni ayıklayarkən hər iki balansı yoxlayın:
+2-ci sxemi sazlayarkən sponsorun seyfi doldurmaq üçün istifadə etdiyiniz sərbəst XOR vəsaitini və istifadəçinin token balansını da yoxlayın:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## Sponsoru işlədin {#operate-the-sponsor}
+## Sponsorun idarə edilməsi {#operate-the-sponsor}
 
-Sponsoru xəzinədarlıq hesabı kimi müalicə edin:
+Sponsora xəzinə hesabı kimi yanaşın:
 
-- testnet, staging və mainnet üçün ayrı sponsor açarlarını saxlayın
-- sponsor XOR balansı qəbul minimal səviyyəsinə çatmazdan əvvəl xəbərdarlıq
-- trafik xarakterizə edildikdən sonra sıfırdan fərqli `sponsor_max_fee` limit təyin edin
-- tətbiqinizdə və ya keçidinizdə sponsorlu yazılara sürət məhdudiyyəti qoyun
-- istifadəçilər dataspaceni tərk etdikdə `CanUseFeeSponsor`-ı ləğv et
-- istifadəçi əməliyyatı kriptoqrafik xəşləri, yerli-token ödənişləri və sponsor XOR debetlərini uzlaşdırmaq
+- test şəbəkəsi, hazırlıq mühiti və əsas şəbəkə üçün ayrı-ayrı sponsor açarları saxlayın
+- seyfin balansı `reserve_floor` səviyyəsinə çatmazdan əvvəl xəbərdarlıq göndərin
+- ölçülmüş trafikə uyğun, `per_beneficiary_epoch` dəyəri aşağı olan limitlər təyin edin
+- tətbiqinizdə və ya şlüzünüzdə sponsorlu yazma əməliyyatlarının tezliyini məhdudlaşdırın
+- istifadəçilər məlumat məkanını tərk edəndə onları proqramdan çıxarın
+- istifadəçi tranzaksiyalarının heşlərini, lokal token ödənişlərini və hər tranzaksiya nəticəsindəki komissiya qəbzini tutuşdurun
 
-İstifadəçi üçün sponsorluğu ləğv et:
+Bir istifadəçini `UnenrollFeeSponsorBeneficiary` ilə dayandırın. Bütün proqramı `PauseFeeSponsorProgram` ilə dayandırın:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| Təlimat | Təsiri |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | Yeni sponsorluğu rədd edir. Seyfdən vəsait çıxarmaq olar |
+| `BeginCloseFeeSponsorProgram` | Dayandırılmış proqramın bağlanmasına başlayır |
+| `WithdrawFeeSponsorProgram` | Dayandırılmış və ya bağlanan proqramın seyfindəki balansı ödəniş hesabına göndərir |
+| `CloseFeeSponsorProgram` | Proqramı həmişəlik bağlayır. Onun adı bir daha istifadə edilə bilməz |
 
-## Əlaqəli Səhifələr {#related-pages}
+Python SDK-da bunların hər biri üçün qurucu var, məsələn, `Instruction.pause_fee_sponsor_program`.
 
-- [SORA Nexus Məlumat Məkanlarına qoşul](/az/get-started/sora-nexus-dataspaces.md)
-- [Iroha 3-i CLI vasitəsilə işlədin](/az/get-started/operate-iroha-via-cli.md)
+## Əlaqəli səhifələr {#related-pages}
+
+- [SORA Nexus məlumat məkanlarına qoşulma](/az/get-started/sora-nexus-dataspaces.md)
+- [Iroha 3-ün CLI ilə idarə edilməsi](/az/get-started/operate-iroha-via-cli.md)
 - [Aktivlər](/az/blockchain/assets.md)
 - [İcazələr](/az/blockchain/permissions.md)
-- [İcazə Jetonları](/az/reference/permissions.md)
+- [İcazə tokenləri](/az/reference/permissions.md)

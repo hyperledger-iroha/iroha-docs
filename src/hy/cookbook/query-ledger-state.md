@@ -1,168 +1,208 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Query անել գրանցամատյանի վիճակը {#query-ledger-state}
+# Մատյանի վիճակի հարցում {#query-ledger-state}
 
-## Արդյունքը {#outcome}
+## Արդյունք {#outcome}
 
-Կարդացեք եւ նախագծեք Taira JSON ռեսուրսները, այնուհետեւ օգտագործեք տիպված Iroha հարցումները ֆիլտրերով, տրամաբանական էջավորմամբ, կարգավորումով, վերցնելու չափերով եւ միայն առաջընթացային կուրսորի շարունակությամբ: Դուք նաեւ խուսափում եք կախված լինելու ընտրողի արտացոլման վրա, նախքան սերվերը գնահատելու է փոխանցված `--select` tuple- ը.
+Կարդացեք դոմենները, հաշիվները, ակտիվները, NFT-ները և գործարքները՝ ֆիլտրերով, տեսակավորմամբ, դաշտերի ընտրությամբ և էջավորմամբ։ Հարցումների նույն լեզուն կօգտագործեք HTTP-ով, CLI-ում և Rust-ում, իսկ առանձին գրառումները կկարդաք ստորագրված հարցումով։
 
-## Նախադրյալներ {#prerequisites}
+## Նախապայմաններ {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, եւ ընթացիկ `iroha` CLI.
-- Կարդալ միայն Taira մուտք:
-- ստորագրված տիպավորված հարցումների օրինակների համար Taira կամ ստեղծված տեղական ցանցի հաճախորդի կարգավորումը:
-- Rust օրինակում, նախագիծը կապված է նույն Iroha աղբյուրի վերանայման հետ, ինչ նպատակային ցանցը:
+- `curl`, `jq`, Node.js 24 և ընթացիկ `iroha` CLI։
+- Միայն ընթերցման մուտք Taira։
+- CLI-ի և Rust-ի օրինակների համար՝ կլիենտի կազմաձևում Taira-ի կամ գեներացված [տեղային ցանցի](/hy/get-started/launch-iroha.md) համար։
+- Rust-ի օրինակի համար՝ նախագիծ, որն ամրակայված է Iroha-ի սկզբնական կոդի նույն վերանայմանը, ինչ թիրախային ցանցը։
 
 ## Քայլեր {#steps}
 
-### 1. Գլխավոր էջ Taira հանրային ռեսուրս {#_1-page-through-a-public-taira-resource}
+### 1. Taira-ի հանրային ռեսուրսի էջավորված ընթերցում {#_1-page-through-a-public-taira-resource}
 
-Resource երթուղիները օգտակար են դաշբորդների եւ ծխի ստուգումների համար: Խնդրեք JSON, կապեք յուրաքանչյուր էջը, եւ նախագծեք միայն այն դաշտերը, որոնք պահանջվում են ծրագրի կողմից պատասխանը ստուգելուց հետո։
+Բոլոր հավաքածուներն ընդունում են նույն կառավարման պարամետրերը՝
+
+| Պարամետր | Օրինակ | Նշանակություն |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | տողերը, որոնք պետք է պահել. գրվում է ինչպես SQL-ի `WHERE` պայմանը |
+| `sort` | `-quantity,id` | տեսակավորման բանալիներ. `-` նշանակում է նվազման կարգով |
+| `select` | `id,name` | վերադարձվող դաշտերը |
+| `limit` | `50` | տողերի քանակը մեկ էջում. լռելյայն արժեքը 100 է, և հանգույցները լռելյայն թույլ են տալիս մինչև 500 |
+| `cursor` | նախորդ `next_cursor`-ը | շարունակել տվյալ էջից հետո |
+| `include_total` | `true` | վերադարձնել նաև համապատասխանող տողերի ճշգրիտ քանակը |
+
+Էջը պարունակում է `items` և `next_cursor`։ Էջերը կարդացեք, մինչև `next_cursor`-ը դառնա `null`։ Էջը կարող է լինել կարճ կամ նույնիսկ դատարկ և այնուամենայնիվ ունենալ կուրսոր։
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Այս HTTP մակերեւույթը օգտագործում է `limit` եւ `offset`: Հաշվի առնելով, որ երթուղին օգտագործում է ավելի էժան հաշվարկային ռեժիմ, բաց թողնված կամ սահմանված `total` կետը պետք է դիտարկվի որպես սովորական:
+Ընդհանուր քանակը հաշվելու համար պահանջվում է ամբողջական դիտանցում, ուստի խնդրեք այն միայն այն դեպքում, երբ ցուցադրում եք։
 
-### 2. Ֆիլտրեք եւ խմբացրեք CLI տիպված հարցումը {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI-ը սերիալացնում է տիպված կրկնվող հարցումը եւ հետեւում է սերվերի շարունակականության կուրսորներին ներքին: Այստեղ տրամաբանական արդյունքը սահմանափակվում է մեկ շարքով, մինչդեռ `--fetch-size 1` -ն վերահսկում է ամեն մի երթեւեկության ընթացքում բերված առավելագույն խմբաքանակը:
+Երկար ֆիլտրերն ավելի հարմար է տեղադրել `POST` մարմնում։ `POST`-ը կարող է նաև խմբավորել տողերը և հաշվել յուրաքանչյուր խմբի ընդհանուր արժեքները։ Այս օրինակը հաշվում է յուրաքանչյուր սեփականատիրոջ դոմենները՝
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Ֆիլտրումը տեղի է ունենում էջավորման առաջ: Օգտագործեք հարցման հատուկ տիպված նախադասություններ. հաշիվի կամ ակտիվի նախադասություն չի կարող անվտանգ վերաօգտագործվել դոմենի համար:
+### 2. Ֆիլտրում և խմբաքանակներ CLI-ով {#_2-filter-and-batch-with-the-cli}
 
-### 3. Սորտաժել կայուն մեթադատա բանալինով {#_3-sort-by-a-stable-metadata-key}
-
-Տիպված հարցման կարգավորումը բառապաշարային է մեկ մետադատա բանալի վրա: Առանց այդ բանալին պարունակվող տարրերը հետեւում են վազման ժամանակի սահմանված կարգավորմանը, այնպես որ օգտագործեք մի բանալին, որը համահունչ է հավաքածուի ամբողջությամբ:
+CLI-ի `list` հրամանները նույն պարամետրերն ընդունում են որպես ընտրանքներ՝
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-Փաստագրված CLI-ը վերլուծում է `--select` JSON եւ փոխանցում է ընտրողի թուպլին, բայց ներկայիս թեթեւ հարցումը DSL չի գնահատում այն ընտրողը սերվերում: Դեռեւս դրա շուրջ մի նախագծման պայմանագիր չեն կառուցում. Օգտագործեք SDK տիպված նախագծումը միայն այն բանից հետո, երբ թիրախային վազման ժամանակը աջակցում է դրան, կամ վավերացված արդյունքի հաճախորդի կողմը ներկայացրեք `jq` կամ JavaScript ՝ ինչպես նշված է վերեւում:
+Ֆիլտրերն աջակցում են `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` և `is null` գործողություններին, որոնք համակցվում են `and`-ով, `or`-ով և `not`-ով։ Տողային արժեքները գրվում են կրկնակի չակերտներում։
 
-### 4. Թող Rust վերարտադրողը հետեւի անչափանցիկ կուրսորներին: {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all`-ը հետևում է բոլոր կուրսորներին։ `-o jsonl`-ի հետ այն էջերի ստացմանը զուգընթաց յուրաքանչյուր տողում տպում է մեկ գրառում՝
 
-`Pagination` սահմանափակում է տրամաբանական արդյունքների հավաքածուն: `FetchSize` վերահսկում է յուրաքանչյուր սերվերի խմբաքանակ. վերադարձված վերարտադրողը թափանցիկորեն ուղարկում է շարունակման խնդրանքներ ՝ օգտագործելով սերվերի կողմից ստեղծված դասիչը:
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. Ֆիլտրում ըստ մետատվյալների և դաշտերի ընտրություն {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>`-ը հղվում է մետատվյալների մեկ գրառման։ Կարող եք ֆիլտրել կամ տեսակավորել ըստ դրա կամ վերադարձնել այն։ Եթե բանալին պարզ նույնացուցիչ չէ, այն վերցրեք հակառակ ապաթարցերի մեջ՝
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Էջավորում Rust-ով {#_4-page-from-rust}
+
+Rust կլիենտը նույն հարցումը կառուցում է տիպավորված մասերից։ `list_page`-ը կարդում է մեկ էջ, իսկ `list`-ը վերադարձնում է իտերատոր, որն անհրաժեշտության դեպքում ստանում է հաջորդ էջերը՝
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` -ը լիազորությունների վրա է հիմնված, գործընթացային տեղական եւ միայն հետագա: Երբեք մի վերլուծեք այն, սինթեզիրացրեք այն, կիսեք այն լիազոր հաշիվների միջեւ կամ պահպանեք այն որպես բեռնունակ վերարտադրման տոքեր Torii դեպքերում: Եթե այն ավարտվում է, վերսկսեք սկզբնական հարցումը ծրագրային մակարդակի դիտավորյալ ստուգման կետով:
+### 5. Մեկ գրառման ընթերցում ստորագրված հարցումով {#_5-read-one-record-with-a-signed-query}
 
-## Փորձարկել {#verify}
+`account get`-ի և `ledger asset get`-ի նման հրամանները մեկ գրառման համար ուղարկում են ստորագրված հարցում։ `ledger query stdin`-ը ցանկացած աջակցվող հարցում ուղարկում է որպես JSON, օրինակ՝ ցանցի պարամետրերի հարցումը՝
 
-Դոմենի ճշգրիտ ֆիլտրը պետք է վերադարձնի միայն `wonderland.universal` ։ Փորձեք ստուգել արդյունքը, այլ ոչ թե հաշվարկել հաջողված CLI ելք միայն.
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+Ստորագրության շնորհիվ ցանցը կարող է վերադարձնել տվյալներ, որոնք կարդալու իրավունք ունի միայն ձեր հաշիվը։ Հարցումների տիպերի ցանկը տե՛ս [հարցումների տեղեկատուում](/hy/reference/queries.md)։
+
+## Ստուգում {#verify}
+
+Դոմենի ճշգրիտ ֆիլտրը պետք է վերադարձնի միայն `universal.universal`։ Ստուգեք արդյունքը և մի բավարարվեք CLI-ի հաջող ավարտով՝
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Պահանջվող հավելվածների հարցումների համար նաեւ ստուգեք, որ IDs չի կրկնվում տարբեր էջերում, պահանջված տրամաբանական սահմանը երբեք չի գերազանցվում, եւ ժամկետն անցած պրոցեսորից հետո կրկին սկսվում է փաստաթղթավորված վերահսկողության կետից:
+Հավելվածի էջավորված հարցումների համար ստուգեք նաև, որ ID-ները տարբեր էջերում չեն կրկնվում և որ ձեր կոդը կանգ է առնում, երբ `next_cursor`-ը `null` է։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- Միավոր հարցումը չի ընդունում կրկնվող ֆիլտրի, կարգավորման, էջայնացման կամ վերցնելու պարամետրերը: Օգտագործեք համապատասխան ցուցակի հարցումը, երբ այդ վերահսկողությունները անհրաժեշտ են:
-- `fetch_size` ոչ զրոյական խմբաքանակի հուշում է, այլ ոչ թե ընդհանուր արդյունքի սահմանը: Ներկայիս կանխորոշումը `100` է, եւ վազման ժամանակը մերժում է առավելագույնից բարձր արժեքները:
-- Անհայտ, ժամկետով անցած կամ օտար կուրսորը դիտավորյալ չի կարող կրկնակի օգտագործվել: Վերագործարկեք հարցումը. Մի փորձեք վերականգնել անչափահաս արժեքը:
-- Մետադատայի դասակարգումը ընդհանուր դաշտային դասակարգում չէ: Եթե յուրաքանչյուր կետ չի պարունակում ընտրված բանալին, փաստաթղթագրեք բացակայում է բանալին կարգը կամ ընտրեք այլ ռազմավարություն:
-- CLI-ը վերլուծում եւ փոխանցում է `--select`, բայց ներկայիս սերվերը չի գնահատում թեթեւ ընտրիչի թուպլին: կիրառեք հաճախորդի կողմից նախագծումը, քանի դեռ սերվերի կողմից ընտրողի աջակցությունը հաստատված չէ տեղակայված վազման ժամանակի համար:
-- Տարածաշրջանային անսահմանափակ հարցումները մեծացնում են հանգույցների աշխատանքը, հաճախորդի հիշողությունը եւ կուրսորի կյանքի ռիսկը: Սահմանեք տրամաբանական սահման եւ գնել չափը համապատասխան սպառողի համար.
-- Հանրային JSON ռեսուրսային պարամետրերը եւ ստորագրված տիպավորված հարցման պարամետրները կապված են, բայց չեն փոխանակելի ցանցային ձևաչափեր: Տիպավորված հարցումների փաթեթների համար նախընտրեք SDK կամ CLI:
+- `400 invalid_query`-ն թվարկում է պարամետրերի ընդունելի անունները։ Յուրաքանչյուր պարամետր կարող է հանդիպել միայն մեկ անգամ։
+- `400 invalid_filter`-ը նշում է շարահյուսական սխալի սյունակը կամ, անհայտ դաշտի դեպքում, դաշտի ամենամոտ անունը։ Հրամանային թաղանթում ամբողջ ֆիլտրը վերցրեք միակի չակերտների մեջ։
+- `400 invalid_cursor`-ը նշանակում է, որ ֆիլտրը, տեսակավորումը կամ ուղին փոխվել է էջերի միջև։ Նորից սկսեք առաջին էջից։ `limit`-ը և `select`-ը կարող են փոխվել։
+- `signed_query_shape_not_admitted`-ը նշանակում է, որ ստորագրված հարցումը ցանկ է պահանջել։ Դրա փոխարեն օգտագործեք հավաքածուի հրաման։ Ստորագրված հարցումներն ընդունում են մեկ գրառման տիպեր և ID-ների մի քանի ամբողջական ցանկ։
+- `query_scan_limit_exceeded`-ը նշանակում է, որ հարցումը չափազանց շատ տողեր է կարդում։ Ավելացրեք `id` ֆիլտր կամ հեռացրեք `include_total`-ը։
+- Հանրային հանգույցը չստորագրված հարցմանը վերադարձնում է միայն հանրային տվյալներ։ Տողի բացակայության պատճառը կարող է լինել տեսանելիության կանոնը, ոչ թե օբյեկտի բացակայությունը։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Cursor-backed pagination ինտեգրման փորձարկումները pinned commit- ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Հարցման ստեղծողի եւ ընտրողի վարքագիծը փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Հարցման պարամետրերը եւ կուրսորի մոդելը փինված commit- ում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs):
+- [Հավաքածուների հարցումների մասնագիրը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [Ստորագրված հարցման JSON-ը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [Հավաքածուի հարցման Rust օրինակը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Հարցումներ](/hy/blockchain/queries.md)
-- [Հարցման հղում](/hy/reference/queries.md)
-- [JavaScript եւ TypeScript](/hy/guide/tutorials/javascript.md)
+- [Հարցումների տեղեկատու](/hy/reference/queries.md)
+- [JavaScript և TypeScript](/hy/guide/tutorials/javascript.md)

@@ -1,213 +1,199 @@
 ---
 translation_locale: fr
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Créer et déployer un contrat intelligent {#build-and-deploy-a-smart-contract}
+# Compiler et déployer un contrat intelligent {#build-and-deploy-a-smart-contract}
 
 ## Résultat {#outcome}
 
-Vérifiez et compilez un contrat Kotodama V1, exécutez son point d'entrée public localement, déployez l'artéfact IVM vérifié, simulez le point d'entrée déployé, et soumettez-le avec des frais payés par l'autorité explicitement cités.
+Écrivez un petit contrat Kotodama, testez-le sur votre ordinateur, déployez-le sur un réseau local et appelez-le. Le contrat compte des salutations dans l’état du registre.
 
 ## Prérequis {#prerequisites}
 
-- Une copie opérationnelle du code source Iroha au commit `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust, et Cargo.
-- Le `iroha` CLI actuel plus un client Taira financé de [Connectez-vous à Taira](./connect-to-taira.md).
-- Chemins absolus dans `IROHA_CONFIG` et `IROHA_PRIVATE_KEY_FILE`. Le fichier clé doit être un fichier régulier à lien unique détenu par le propriétaire avec le mode `0600` ; l'assistant de déploiement n'a intentionnellement aucun argument de clé privée en ligne.
-- Taira approbation de l'opérateur. L'enregistrement du code de contrat nécessite `CanRegisterSmartContractCode`, et les déploiements protégés peuvent nécessiter une attribution et une mise en œuvre de la gouvernance. Si Taira n'a pas accordé cet accès, effectuer le déploiement sur un réseau local généré dont le génesis de la blockchain accorde la permission.
+- Une copie de travail des sources d’Iroha au commit `a75648058b70af6a961af0570ed8142520aeca8b`, avec `kagami`, `iroha3d` et `iroha` issus de la même compilation dans votre `PATH`. Voir [Installer Iroha](/fr/get-started/install-iroha.md).
+- Le compilateur `koto`, obtenu sur la même page.
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+Vous n’avez pas besoin d’un compte approvisionné. `kagami` crée un réseau local avec un compte de développeur approvisionné lorsque vous déployez.
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+Ces outils se partagent le travail :
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| Outil | Utilisation |
+| --- | --- |
+| `koto` | vérifier, tester, formater et compiler des fichiers Kotodama individuels |
+| `kagami contract` | déployer et appeler des contrats sur un réseau local |
+| `musubi` | gérer un contrat sous forme de paquet et le déployer sur Taira ou un autre réseau |
+| `iroha contract` | déboguer du bytecode en local et lire des contrats sur n’importe quel réseau |
 
 ## Étapes {#steps}
 
-### 1. Copier un contrat Kotodama V1 connu pour être bon {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. Écrire le contrat {#_1-write-the-contract}
 
-Travaillez à l'intérieur du Iroha checkout épinglé et copiez l'exemple de retour de tuple du compilateur afin que la source et la chaîne d'outils restent sur le même commit.
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-Le code source complet est petit et utilise la syntaxe actuelle `seiyaku`/`kotoage` :
+Créez un répertoire dans votre dépôt Git et enregistrez ce fichier sous `contracts/hello.ko`. Il s’agit de l’[exemple `hello`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) du dépôt Iroha :
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama cible la Machine Virtuelle Iroha et son ABI actuel. Ce n'est pas un langage source WASM ou EVM.
+| Mot-clé | Signification |
+| --- | --- |
+| `seiyaku` | un contrat |
+| `state` | une valeur que le registre conserve entre les appels |
+| `hajimari` | la fonction qui définit le premier état ; elle s’exécute une seule fois |
+| `kotoage fn` | une fonction publique qu’une transaction appelle ; elle peut modifier l’état |
+| `view fn` | une fonction publique qui ne fait que lire l’état ; elle ne nécessite pas de transaction |
+| `authorize(anyone)` | qui peut appeler la fonction ; chaque fonction publique doit l’indiquer |
 
-### 2. Vérifier, construire et valider l'artéfact {#_2-check-build-and-verify-the-artifact}
+Kotodama se compile en bytecode pour la machine virtuelle Iroha (IVM). Ce n’est pas un langage source pour WASM ni pour l’EVM.
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. Le tester {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+Les tests se trouvent dans un module distinct qui désigne le contrat. Enregistrez ce fichier sous `tests/hello.test.ko` :
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-La première compilation publie l'artifact et les sidecars authentifiés. La deuxième s'exécute en mode lecture seule `--verify` et échoue si toute sortie existante ne correspond pas exactement à la source actuelle. Traitez le fichier `.to` et son manifeste technique comme une seule sortie de compilation révisée.
-
-### 3. Exécutez le bytecode localement {#_3-run-the-bytecode-locally}
-
-`compute` est un point d'entrée public `kotoage`. Exécutez-le avec `debug-call`, qui s'exécute contre des artefacts de test locaux sans soumettre ni payer pour une transaction.
+Vérifiez le contrat, puis exécutez le test. Le test exécute le contrat compilé dans une IVM locale, sans réseau :
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama les entiers sont rendus comme des chaînes JSON, donc le tuple décodé est `["3", "5"]`.
+### 3. Compiler et examiner le bytecode {#_3-compile-and-inspect-the-bytecode}
 
-### 4. Déployer via l'assistant natif {#_4-deploy-through-the-native-helper}
-
-L'assistant télécharge des morceaux de bytecode, enregistre le manifeste technique signé et soumet une opération `CommitContractDeployment`. Il propose un tarif pour chaque transaction et refuse un devis qui modifie le payeur sélectionné ou la limite de coût d'exécution de la transaction.
+`kagami contract deploy` compile pour vous. Compilez vous-même le fichier lorsque vous voulez examiner l’artefact exact ou exécuter un point d’entrée dans le débogueur :
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-La demande dont `charge_limits` est vide ne contient pas d’identifiant d’actif copié : l’outil accepte le devis actif exact avant de signer. Comparez l’actif facturé renvoyé avec la réponse actuelle du distributeur. Les appels de contrat n’acceptent la sélection des frais qu’au moyen du devis actif typé ; les métadonnées de transaction `gas_asset_id` ne font pas partie du contrat de première version.
+Le fichier `.to` est le bytecode. Le manifeste énumère les points d’entrée, leurs arguments et qui peut les appeler. Pour confirmer plus tard que les deux fichiers correspondent toujours à la source, répétez la commande avec `--verify` ; elle n’écrit alors rien.
 
-### 5. Simuler et appeler le point d'entrée déployé {#_5-simulate-and-call-the-deployed-entrypoint}
-
-La simulation exécute le point d’entrée public sur Torii sans le soumettre. L’appel suivant est une transaction et sélectionne donc explicitement l’autorité comme payeur des frais. Les deux commandes fixent la limite de gas à 1 500 000.
+### 4. Le déployer sur un réseau local {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
+
+`deploy` compile la source, envoie le bytecode, enregistre le manifeste et crée l’instance du contrat. La commande signe chaque transaction sur votre ordinateur et attend qu’elle soit Applied. Le contrat reçoit l’alias `Hello::universal`, son nom dans l’espace de données `universal`.
+
+Si un déploiement s’arrête en cours de route, `kagami contract saved` affiche son journal. Exécutez `kagami contract deploy --resume <JOURNAL>` pour continuer avec les mêmes transactions signées.
+
+### 5. L’initialiser et l’appeler {#_5-initialize-and-call-it}
+
+Le déploiement n’exécute pas `hajimari`. Le contrat refuse tout autre appel tant que vous ne l’avez pas exécuté :
+
+```bash
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
+```
+
+Chaque appel est une transaction qui paie des frais. `--max-fee` fixe le montant maximal que vous acceptez de payer ; la valeur par défaut est de 1000 unités de l’actif des frais du réseau. `--readback` exécute une vue une fois l’appel Applied et affiche son résultat.
+
+Passez les arguments sous forme d’un seul objet JSON. Écrivez les valeurs `int` sous forme de chaînes décimales, par exemple `--args '{"step":"2"}'`.
+
+### 6. Déployer sur Taira {#_6-deploy-to-taira}
+
+`kagami` gère vos propres réseaux. Pour Taira, placez le contrat dans un paquet Musubi, qui le lie à un portefeuille et à un alias de contrat dans un domaine dont vous êtes propriétaire :
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+Un compte approvisionné ordinaire peut déployer ; aucun octroi de l’opérateur n’est nécessaire. Un domaine coûte un loyer annuel ; lisez donc le devis. Voir [Paquets Musubi](/fr/guide/tutorials/musubi.md) pour les appels, les vues et les mises à niveau.
 
 ## Vérifier {#verify}
 
-Résolvez l'alias, récupérez le manifeste technique sur la chaîne via le hachage cryptographique du code retourné, et simulez la même entrée publique par adresse canonique :
+Lisez le compteur sans transaction :
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract view Hello::universal --entrypoint count
 ```
 
-Le déploiement est terminé uniquement lorsque l'alias se résout à l'adresse renvoyée, que le manifeste technique est lisible sous le même hachage cryptographique du code, que les simulations locales et Torii renvoient `["3", "5"]`, et que l'appel soumis atteint `Applied`.
+Le résultat est `"1"` après une salutation. Lisez ensuite le même contrat avec la CLI `iroha`, qui fonctionne avec n’importe quel réseau et n’importe quelle configuration de client :
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+L’alias doit se résoudre vers l’adresse indiquée dans `build/deployment.json`. Arrêtez le réseau avec `kagami localnet down` ; le registre est conservé.
 
 ## Dépannage {#troubleshooting}
 
-- `CanRegisterSmartContractCode` les échecs nécessitent une autorisation d'opérateur Taira ou un changement de genèse/bootstrap sur le réseau local. Un compte normal ne peut pas s'accorder cette permission après coup.
-- Le rejet dû à la gouvernance ou à la voie protégée signifie que le déploiement nécessite l'attribution exacte de l'approbateur requise par ce réseau. Coordonnez la liste des approbateurs ; n'inventez pas d'identifiants de compte.
-- Une incompatibilité du manifeste ou de l’ABI signifie que le bytecode, le manifeste et l’environnement d’exécution du nœud ne décrivent pas le même artefact. Reconstruisez au commit épinglé avec `--verify`.
-- `fee quote changed ... gas bound` signifie que l'intention tapée demandée et le devis en direct ne sont pas d'accord. Re-vérifiez plutôt que de modifier une transaction signée.
-- L'assistant de déploiement rejette les clés en ligne, les modes de fichier clé permissifs, les liens symboliques et les fichiers à liens multiples avant la soumission sur le réseau.
-- Une erreur de point d'entrée en lecture seule signifie que `compute` a été acheminé via la mauvaise famille de commandes. Cet exemple déclare `kotoage`, donc utilisez la simulation d'appel ou la soumission.
-- Les appels de contrat exigent une limite de gas typée et positive. Le contrat d’appel de la première version rejette le gas de niveau supérieur et les métadonnées de l’actif de frais.
+- `koto` indique un code avec chaque erreur du compilateur. `koto explain <CODE>` explique ce qu’elle signifie et comment la corriger.
+- Un appel refusé avant l’initialisation signifie que `hajimari` n’a pas été exécuté. La sortie du déploiement affiche la commande exacte.
+- Un appelant sans permission est refusé lorsque le point d’entrée en déclare une, comme `authorize(Increment)`. Le propriétaire du contrat l’accorde avec `CanUseContractPermission` ; voir [Contrats intelligents](/fr/blockchain/smart-contracts.md).
+- Un contrat qui déplace des actifs ou modifie d’autres objets du registre agit avec son propre compte. Accordez les permissions et les soldes nécessaires à ce compte, et non à l’appelant.
+- `kagami` et `iroha3d` doivent être issus de la même compilation. Si `localnet up` refuse le registre stocké après une recompilation, exécutez `kagami localnet reset local`.
+- Un réseau peut protéger un espace de noms. Les contrats y sont alors déployés par une proposition de gouvernance approuvée, et un déploiement direct est refusé.
 
-## Source et documents connexes {#source-and-related-docs}
+## Sources et documentation connexe {#source-and-related-docs}
 
-- [Kotodama V1 implémentation de la commande au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [Exemple de source retournant un tuple au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [Assistant de déploiement natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [Tests d'intégration de contrat au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
+- [Exemples de contrats au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [Commande de la chaîne d’outils Kotodama au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Guide de Kagami au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [Spécification du déploiement de contrats au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [Tests d’intégration des contrats au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
 - [Contrats intelligents](/fr/blockchain/smart-contracts.md)
-- [CLI référence](/fr/get-started/operate-iroha-via-cli.md)
+- [Référence de la CLI](/fr/get-started/operate-iroha-via-cli.md)

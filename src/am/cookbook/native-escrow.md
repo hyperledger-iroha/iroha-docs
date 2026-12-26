@@ -1,37 +1,38 @@
 ---
 translation_locale: am
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ቤተኛ ንብረት Escrow {#native-asset-escrow}
+# አብሮገነብ የንብረት ኤስክሮ {#native-asset-escrow}
 
 ## ውጤት {#outcome}
 
-በገበያ ቦታ ማስያዣ እና ከመድረሻ ጋር በተያያዘ የንብረት መቆለፊያ መካከል ይምረጡ፣ የአሁኑን የተተየበውን የህይወት ኡደት በ Rust ወይም Python ያስፈጽሙ፣ እያንዳንዱን የመቆለፊያ ድጋሚ ሙከራ በትክክል ከተመለከቱት ቀሪ መጠን ጋር ያያይዙ እና ቤተኛ Kotodama የማስያዣ ወለልን ከ JavaScript ያጠናቅሩ።
+ከገበያ ቦታ ኤስክሮና ተቀባዩ አስቀድሞ ከተወሰነ የንብረት መቆለፊያ አንዱን ይምረጡ። የውሂብ ዓይነታቸው የተወሰነላቸውን የአሁኑን ሂደት ደረጃዎች በRust ወይም በPython ያስኪዱ። የመቆለፊያ ክዋኔን እንደገና በሞከሩ ቁጥር ጥያቄውን ከመዝገቡ ካነበቡት ትክክለኛ ቀሪ መጠን ጋር ያስሩ። የKotodama አብሮገነብ የኤስክሮ ተግባራትን ከJavaScript ኮምፓይል ያድርጉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- የቁጥር ንብረት ፍቺ እና በቂ መጠን ያለው መክፈቻ/ሻጭ።
-- አንድ እርምጃ ለሚያቀርብ እያንዳንዱ አካል በገንዘብ የተደገፈ፣ ነጠላ-ቁልፍ I105 ደንበኞች። የክፍያ ንብረቱ ከአሁኑ Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ምላሽ ጋር የሚዛመድ በግብይት ፊርማ መለያ `fee_payment` ዓላማ የሚከፈል ቀጥታ ስርጭት ይጠቀሙ። የንብረት መታወቂያ ከሰነድ ውስጥ አያስገቡ።
-- የአሁኑ Rust ወይም Python SDK ከ Iroha ፕሮቶኮል ማጠናቀቂያ `0010c5a70039eac101a4846499ba9ceaf43eb65c`።
-- ለ JavaScript አቀናባሪ ምሳሌ፣ Node.js 24 እና አብሮ የተሰራ ጥቅል በአካባቢው ልማት አካባቢ `@iroha/iroha-js` እና ቤተኛ `iroha_js_host`; [JavaScript SDK ምንጭ-ግንባታ ማዋቀር](/am/guide/tutorials/javascript.md#build-from-source) የሚለውን ይከተሉ። የአሳሽ ግንባታዎች ቤተኛ አስተናጋጁን ከመጫን ይልቅ `compilerUrl` ማቅረብ አለባቸው።
-- Taira የንብረት ዝውውሩን እና የማስያዣ መመሪያዎችን ማጽደቅ አለበት። የንብረት ባለቤቶች የንብረት ፖሊሲያቸው በሚፈቅድበት ጊዜ መደበኛውን የሕይወት ዑደት መከተል ይችላሉ; . መፍታት ሀ ክርክር ዓለም አቀፋዊ `CanResolveEscrowDispute` ፈቃድ ያስፈልገዋል። አስፈላጊው የህዝብ blockchain አውታረ መረብ ፈቃድ ባለቤት በማይኖርበት ጊዜ የመነጨ የአካባቢ አውታረ መረብ ይጠቀሙ።
+- መጠኑ በቁጥር የሚገለጽ የንብረት ዓይነት መግለጫና በቂ ንብረት ያለው ኤስክሮ ከፋች/ሻጭ።
+- አንድን ደረጃ ለማስፈጸም ግብይት ለሚያስገባ እያንዳንዱ ወገን ገንዘብ ያለው ባለአንድ ቁልፍ የI105 መለያ። እያንዳንዱ ወገን ለራሱ ግብይቶች የመረቡን የአገልግሎት ክፍያ ይከፍላል።
+- በIroha የምንጭ ኮድ ክለሳ `a75648058b70af6a961af0570ed8142520aeca8b` የሚገኘው የአሁኑ የRust ወይም የPython SDK።
+- ለJavaScript ኮምፓይለር ምሳሌ Node.js 24፣ በራስዎ ኮምፒውተር ላይ የተገነባው የ`@iroha/iroha-js` ጥቅልና በሥርዓቱ ላይ በቀጥታ የሚሠራው `iroha_js_host` ያስፈልጋሉ። [JavaScript SDK-ን ከምንጭ ኮድ ለመገንባት የሚደረገውን ዝግጅት](/am/guide/tutorials/javascript.md#build-from-source) ይከተሉ። ለአሳሽ የተዘጋጁ ግንባታዎች በሥርዓቱ ላይ በቀጥታ የሚሠራውን አስተናጋጅ ከመጫን ይልቅ `compilerUrl` ማቅረብ አለባቸው።
+- በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ ወይም ወገኖቹ ንብረቱን የያዙበት ሌላ መረብ። የንብረቱ ፖሊሲ ከፈቀደ የንብረት ባለቤቶች የተለመደውን ሂደት ከጅምሩ እስከ ፍጻሜው መከተል ይችላሉ። ክርክር ለመፍታት አጠቃላዩ የ`CanResolveEscrowDispute` ፈቃድ ያስፈልጋል።
 
-የገበያ ቦታ ማስያዣ ሞዴሎች ሻጩን፣ ገዢውን፣ ከሰንሰለት ውጪ ክፍያን እና መለቀቅን ያካትታሉ። አጠቃላይ መቆለፊያዎች መድረሻን እና እንደ አማራጭ የተለየ የመልቀቂያ የፈቃድ ባለቤትን ይገልጻሉ። ከፊል መውደቅን፣ መሰረዝን እና ጊዜን ማለፍ ይፈቅዳሉ።
+የገበያ ቦታ ኤስክሮ ሞዴል ሻጩን፣ ገዢውን፣ ከሰንሰለቱ ውጭ የሚፈጸመውን ክፍያና ንብረቱን መልቀቅን ያካትታል። በአጠቃላይ የንብረት መቆለፊያዎች ላይ ተቀባዩ ይገለጻል፣ ከተፈለገም ንብረቱን ለመልቀቅ ኃላፊነት ያለበት የተለየ መለያ ይጠቀሳል። ንብረቱን በከፊል ማውጣት፣ መቆለፊያውን መሰረዝ ወይም ጊዜው እንዲያበቃ ማድረግ ይቻላል።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. የገበያ ቦታን በ Rust ያጠናቅቁ {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. በRust የገበያ ቦታ ኤስክሮ ያጠናቅቁ {#_1-complete-a-marketplace-escrow-with-rust}
 
-ይህ ተግባር እውነተኛ የተተየቡ መታወቂያዎችን እና ደንበኞችን ይቀበላል። 40 ክፍሎችን ይከፍታል፣ ገዢው ከሰንሰለት ውጪ ክፍያን እንዲቀበል እና ምልክት እንዲያደርግ ያስችለዋል፣ ከዚያም ሻጩ የጥበቃ መብትን እንዲለቅ ያስችለዋል። እያንዳንዱ ግቤት የፈቃድ ዋና ክፍያ ከፋይን በ`FeePaymentIntent` በኩል ይሰይማል።
+ይህ ተግባር የውሂብ ዓይነታቸው የተወሰነላቸውን እውነተኛ ID እና ደንበኞችን ይቀበላል። በ40 ዩኒቶች ኤስክሮ ይከፍታል። ገዢው የቀረበውን የሽያጭ ሐሳብ ተቀብሎ ከሰንሰለቱ ውጭ ክፍያ መፈጸሙን እንዲያመለክት፣ ከዚያም ሻጩ በአደራ የተጠበቀውን ንብረት እንዲለቅ ያስችላል። በእያንዳንዱ ግብይት የአገልግሎት ክፍያውን የሚከፍለው ኃላፊነት ያለበት መለያ መሆኑ በ`FeePaymentIntent` ይገለጻል። `submit` የሚመለሰው ግብይቱ Applied ከሆነ በኋላ ነው።
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-የጥበቃ መለያው የሚተዳደረው በብሎክቼይን መዝገብ ነው። መደበኛ የንብረት ማስተላለፍ ቶከን መስጠት ንቁ ጥበቃን ከ escrow የሕይወት ዑደት ውጭ እንዲፈስ አያደርገውም።
+`EscrowId::new(Hash::new("your-offer-name"))` ከስም የኤስክሮ ID ያመነጫል። በአደራ የመጠበቂያ መለያውን መዝገቡ ያስተዳድራል። መደበኛ የንብረት ማስተላለፊያ ቶከን ቢሰጥም ገና በአደራ እየተጠበቀ ያለውን ንብረት ከኤስክሮ ሂደቱ ውጭ ማውጣት አይቻልም።
 
-### 2. ከ Python ጋር አጠቃላይ መቆለፊያን ይክፈቱ እና በከፊል ይሳሉ {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. በPython አጠቃላይ መቆለፊያ ይፍጠሩና በከፊል ገንዘብ ያውጡ {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-የመልቀቂያ የፈቃድ ባለቤት ከመውረድ በፊት የተፈረመውን ቤተኛ መዝገብ ይፈትሻል። ያንን ትክክለኛ `remaining_amount` ማቅረብ ብሩህ ተስፋ ያለው ተመሳሳይነት ያስችላል የቆየ ትይዩ ጥያቄ ሁለት ጊዜ ከመክፈል ይልቅ ውድቅ ይደረጋል።
+ንብረቱን ለመልቀቅ ኃላፊነት ያለበት መለያ ንብረቱን ከማውጣቱ በፊት የተፈረመውን የመዝገቡን አብሮገነብ ግቤት በንባብ ጥያቄ ያገኛል። ያንኑ የ`remaining_amount` እሴት ማስተላለፍ ጥያቄዎችን በትይዩ እያስኬዱ ግጭት መኖሩን በአፈጻጸም ጊዜ ለመፈተሽ ያስችላል። በአደራ ከተያዘው ንብረት ሁለት ጊዜ ከመቀነስ ይልቅ በቀድሞው ሁኔታ ላይ የተመሠረተው ትይዩ ጥያቄ ውድቅ ይደረጋል።
+
+[ደረጃ በደረጃ በሚሰጠው የPython ትምህርት](/am/guide/tutorials/python.md) እንደተገለጸው ደንበኛውን ለአንድ የተወሰነ መረብ ይፍጠሩ፦
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+ተግባሩ ያንን ደንበኛ፣ የወገኖቹን መለያ ID እና የግል ቁልፎቻቸውን ጥሬ ባይቶች ይቀበላል። SDK የ`escrow_id` ጽሑፍን ሃሽ በማስላት የመዝገቡን የኤስክሮ ID ያመነጫል።
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK `expected_remaining_amount` ሲቀር በራስ-ሰር መጠየቅ ይችላል፣ ነገር ግን የታየውን እሴት ማለፍ የተፈረመውን ኢኮኖሚያዊ ቅድመ ሁኔታ በመተግበሪያ ኮድ ውስጥ እንዲታይ ያደርገዋል።
+`fee_payment` ካላስተላለፉ በስተቀር የአገልግሎት ክፍያውን የሚከፍለው ፈራሚው መለያ ነው።
 
-ለ Rust የመቆለፊያ ፍሰቶች፣ የአሁኑ ገንቢዎች እንዲሁ የሚታየውን መጠን ይፈልጋሉ -
+`expected_remaining_amount` ካልተሰጠ የPython SDK የንባብ ጥያቄውን በራሱ ማቅረብ ይችላል። ያነበቡትን እሴት ሲያስተላልፉ ግን በፊርማው የተካተተው የንብረቱን መጠን የሚመለከት ቅድመ ሁኔታ በመተግበሪያው ኮድ ውስጥ በግልጽ ይታያል።
+
+በRust የመቆለፊያ ሂደቶች ውስጥም የአሁኖቹ ገንቢ ተግባራት ያነበቡትን መጠን ይፈልጋሉ፦
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` ሶስት እሴቶችን ይወስዳል; `CancelAssetLock::new` ሁለት ይወስዳል። የሚጠበቀውን የቀረውን መጠን መተው የቆየ፣ ደህንነቱ ያልተጠበቀ የቴክኒክ ጥሪ ቅርፅን ይገልጻል።
+`DrawdownAssetLock::new` ሦስት እሴቶችን፣ `CancelAssetLock::new` ደግሞ ሁለት ይቀበላል። የተቆለፈው መጠን የተለየ ከሆነ ሁለቱም ጥያቄውን ውድቅ ያደርጋሉ።
 
-### 3. የ Kotodama የ escrow ወለልን ከ JavaScript ያጠናቅቁ {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. ከJavaScript የKotodama ኤስክሮ ኮድን ኮምፓይል ያድርጉ {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript ያልተተየቡ ቤተኛ መመሪያዎችን መፈልሰፍ አያስፈልገውም።. የአሁኑ አቀናባሪ አብሮገነብ የብሎክቼይን መዝገብ escrow አብሮገነብ ለ Kotodama ያጋልጣል። ማሰማራት እና ቴክኒካል ጥሪዎች ከዚያ [ብልጥ ውል ይገንቡ እና ያሰማሩ](./smart-contracts.md) ይከተሉ።
+በJavaScript የውሂብ ዓይነታቸው ያልተወሰነ አብሮገነብ ትእዛዞችን መፍጠር አያስፈልግም። የአሁኑ ኮምፓይለር የመዝገቡን አብሮገነብ የኤስክሮ ተግባራት ለKotodama ያቀርባል። ከዚያ ለማሰማራትና ጥሪ ለማድረግ [ስማርት ውል መገንባትና ማሰማራት](./smart-contracts.md) ላይ የተገለጹትን ደረጃዎች ይከተሉ።
 
-ይህንን እንደ `native_escrow.ko` ያስቀምጡ
+ይህን ኮድ በ`native_escrow.ko` ስም ያስቀምጡ፦
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-የሚከተለውን እንደ `compile-native-escrow.mjs` ያስቀምጡ እና ያንን ትክክለኛ ምንጭ ከ Node.js ለማጠናቀር ይጠቀሙበት።
+የሚከተለውን በ`compile-native-escrow.mjs` ስም ያስቀምጡና ያንኑ ምንጭ ኮድ ከNode.js ኮምፓይል ለማድረግ ይጠቀሙበት፦
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,19 +239,20 @@ console.log({
 })
 ```
 
-በቅድመ ሁኔታዎች ውስጥ ከተገለጸው ምንጭ ከተሰራው የጥቅል አካባቢ ያሂዱት -
+በቅድመ ሁኔታዎቹ ሥር እንደተገለጸው ከምንጭ ኮድ በተገነባው ጥቅል አካባቢ ያስኪዱት፦
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-ለገበያ ቦታ ማስያዣ፣ ጥያቄ `FindAssetEscrowById` እና ከተለቀቀ በኋላ የሁለቱም ወገኖች የንብረት ይዞታዎች። መዝገቡ `Released` መሆን አለበት፣ ተቀባዩን ገዢ ይሰይሙ እና ምንም ቀሪ ጥበቃ አያሳይም። ከላይ ላለው Python መቆለፊያ፣ የተመለሰውን መታወቂያ ይያዙ እና የተፈረመውን ጥያቄ ይድገሙት -
+ለገበያ ቦታ ኤስክሮ፣ ንብረቱ ከተለቀቀ በኋላ የ`FindAssetEscrowById` የንባብ ጥያቄ ያቅርቡ፣ ሁለቱ ወገኖች የያዙትንም የንብረት መጠን ይጠይቁ። የኤስክሮ መዝገቡ ሁኔታ `Released` መሆን አለበት። ሐሳቡን የተቀበለውን ገዢ መጥቀስና በአደራ የቀረ ንብረት አለመኖሩንም ማሳየት አለበት። ከላይ ለተጠቀሰው የPython መቆለፊያ የተመለሰውን ID ያስቀምጡና የተፈረመውን የንባብ ጥያቄ ይድገሙ፦
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-እንዲሁም የመድረሻውን ንብረት ይዞታ ይጠይቁ እና በአራት ክፍሎች መጨመሩን ያረጋግጡ። የግብይት ደረሰኝ ያለ escrow መዝገብ እና መድረሻ ድህረ-ሁኔታ ያልተሟላ ማረጋገጫ ነው።
+ተቀባዩ የያዘውንም የንብረት መጠን በንባብ ጥያቄ ያግኙና በአራት ዩኒቶች መጨመሩን ያረጋግጡ። የኤስክሮ መዝገቡንና ከግብይቱ በኋላ ያለውን የተቀባዩን ሁኔታ ሳይፈትሹ የግብይት ደረሰኙን ብቻ ማየት ለሙሉ ማረጋገጫ አይበቃም።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- `Not permitted` ሲከፈት ብዙውን ጊዜ የፈቃድ ርዕሰ መምህሩ የተመረጠውን ንብረት ወደ እስር ቤት ማስተላለፍ አይችልም ማለት ነው።. የክርክር አፈታት የተለየ ዓለም አቀፍ `CanResolveEscrowDispute` በር አለው።.
-- `expected remaining amount` አለመቀበል ብሩህ ተስፋ ያለው የጋራ ግጭት ነው።. መዝገቡን እንደገና ይጠይቁ፣ ሌላኛው መውረድ/መሰረዝ የታሰበ መሆኑን ይወስኑ እና አዲስ መመሪያ ይፈርሙ አዲሱ ሁኔታ ተቀባይነት ካለው ብቻ ነው።.
-- የታመነ መቆለፊያ መሳል የሚችለው የተዋቀረው የመልቀቂያ ፈቃድ ባለቤት ብቻ ነው። መድረሻው ገንዘቡን ስለሚቀበል ብቻ ሊለቀቀው አይችልም።
-- የገበያ ቦታ መለቀቅ የሚሰራው ከተቀበለ እና ክፍያ ከተላከ በኋላ ብቻ ነው። መሰረዙ በቀደሙት የህይወት ኡደት ግዛቶች ብቻ የተገደበ ነው።
-- ጊዜው የሚያበቃው ስልጣን ያለው የብሎክቼይን መዝገብ ጊዜን ይጠቀማል። የአካባቢ ስርዓት ሰዓት ማብቂያውን `ExpireAssetLock` እንደሚያልፍ እንደ ማረጋገጫ አድርገው አይቁጠሩት።
-- የክፍያ አለመሳካት ያንን የህይወት ኡደት ደረጃ የሚያቀርበው አካል ነው። ገዢን፣ ሻጭን/መክፈቻን ፈንድ ያድርጉ እና የፈቃድ ባለቤትን በተናጥል በ Taira ላይ ይልቀቁ።
+- ሲከፍቱ `Not permitted` ከተመለሰ ብዙውን ጊዜ ኃላፊነት ያለበት መለያ የተመረጠውን ንብረት በአደራ እንዲጠበቅ ማስተላለፍ አይችልም ማለት ነው። ክርክር ለመፍታት የተለየ አጠቃላይ የ`CanResolveEscrowDispute` ፈቃድ ያስፈልጋል።
+- ጥያቄው በ`expected remaining amount` ምክንያት ውድቅ ከሆነ በትይዩ በተካሄዱ ክዋኔዎች መካከል ግጭት ተገኝቷል። መዝገቡን እንደገና በንባብ ጥያቄ ይፈትሹ። ሌላው ንብረት የማውጣት ወይም የመሰረዝ ክዋኔ ሆን ተብሎ የተፈጸመ መሆኑን ይወስኑ። አዲሱ ሁኔታ ተቀባይነት ካለው ብቻ አዲስ ትእዛዝ ይፈርሙ።
+- ከታመነ መቆለፊያ ንብረት ማውጣት የሚችለው ንብረቱን ለመልቀቅ በውቅሩ ኃላፊነት የተሰጠው መለያ ብቻ ነው። ተቀባዩ ገንዘቡ የሚደርሰው ለእሱ ስለሆነ ብቻ ሊለቅቀው አይችልም።
+- በገበያ ቦታ ኤስክሮ ንብረቱን መልቀቅ የሚፈቀደው ገዢው የሽያጭ ሐሳቡን ከተቀበለና ክፍያው መላኩ ከተመዘገበ በኋላ ብቻ ነው። መሰረዝ የሚቻለው በቀደሙት የሂደቱ ደረጃዎች ብቻ ነው።
+- ጊዜው ማብቃቱ የሚወሰነው መዝገቡ በሚያሳየው ጊዜ ነው። በራስዎ ኮምፒውተር ሰዓት የመጠበቂያ ጊዜው ማብቃቱን `ExpireAssetLock` እንደሚሳካ የሚያሳይ ማስረጃ አድርገው አይውሰዱ።
+- የአገልግሎት ክፍያ ካልተሳካ ችግሩ የዚያን ደረጃ ግብይት ያስገባውን ወገን ይመለከታል። ለገዢው፣ ለሻጩ/ኤስክሮውን ለከፈተው ወገንና ንብረቱን ለመልቀቅ ኃላፊነት ላለበት መለያ ለየብቻ ገንዘብ ያስገቡ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [ቤተኛ escrow መመሪያ ሞዴል በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ ቤተኛ escrow ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python በተሰካው የምንጭ-ኮድ ክለሳ ላይ የማስያዣ ደንበኛ ዘዴዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama ቤተኛ escrow ናሙና በተሰካው የምንጭ-ኮድ ክለሳ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [ቤተኛ የንብረት escrow](/am/blockchain/escrow.md)
-- [ፈንገስ ሊሆኑ የሚችሉ ንብረቶች](./fungible-assets.md)
-- [ፈቃዶች እና ሚናዎች](./permissions-and-roles.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የአብሮገነብ ኤስክሮ የትእዛዝ ሞዴል](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የአብሮገነብ ኤስክሮ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የPython ደንበኛ የኤስክሮ ዘዴዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የKotodama አብሮገነብ ኤስክሮ ናሙና](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [አብሮገነብ የንብረት ኤስክሮ](/am/blockchain/escrow.md)
+- [እርስ በርስ የሚተካኩ ንብረቶች](./fungible-assets.md)
+- [ፈቃዶችና ሚናዎች](./permissions-and-roles.md)

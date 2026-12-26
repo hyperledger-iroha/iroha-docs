@@ -1,53 +1,54 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/security-and-access.md
-translation_source_hash: f0163734d618d91337b437da703743014d01c57c4cb603fbc2e66316f3654779
+translation_source_hash: ee909402374fdbf7b9b23667693ed8074299f54a05445581c176013070868613
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Təhlükəsizlik və Giriş {#security-and-access}
+# Təhlükəsizlik və giriş {#security-and-access}
 
-Iroha üzrə təhlükəsizlik təcrübəsi dar icazə prinsipi, idarə olunan açar saxlanması, açıq şəbəkə açıqlığı və audit edilə bilən dəyişikliklər əsasında qurulmalıdır.
+Iroha-da təhlükəsizlik təcrübəsi dar səlahiyyətlərə, nəzarət olunan açar kastodisinə, şəbəkəyə nəyin açıldığının aydın göstərilməsinə və audit edilə bilən dəyişikliklərə əsaslanmalıdır.
 
-## Açarın saxlanması {#key-custody}
+## Açarların saxlanması {#key-custody}
 
-- İstehsal səviyyəli entropiyaya malik istehsal açarları yaradın və şəxsi açarları repozitoriyalardan, məsələ izləyicilərindən, istəklərdən, söhbət qeydlərindən və CI çıxışından kənarda saxlayın.
-- Müştərilər, şəbəkə həmkarları, blokçeyn genesis imzalaması, təsdiqləyicilər, ödəniş sponsoru və texniki hesablar üçün ayrı açar materialından istifadə edin.
-- Açarları yazılı prosesə uyğun fırladın və canlı hadisədən əvvəl bərpa etməyi məşq edin.
-- Yüksək dəyərli imzalama açarları üçün, yerləşdirmə riski bunu əsaslandırdıqda, aparat dəstəyi ilə və ya əməliyyat sistemi dəstəyi ilə saxlamadan istifadə edin.
+- Real istismar açarlarını real istismara yararlı entropiya ilə yaradın və şəxsi açarları repozitoriyalardan, tapşırıq izləmə sistemlərindən, promptlardan, söhbət tarixçələrindən və CI çıxışından kənarda saxlayın.
+- Müştərilər, qovşaqlar, genezisin imzalanması, validatorlar, komissiya sponsorları və texniki hesablar üçün ayrı açar materialından istifadə edin.
+- Açarları yazılı prosesə uyğun rotasiya edin və bərpanı real insidentdən əvvəl sınaqdan keçirin.
+- Yerləşdirmənin riski bunu əsaslandırırsa, yüksək dəyərli imza açarları üçün aparatla və ya əməliyyat sistemi ilə qorunan yaddaşdan istifadə edin.
 
-Baxın [Kriptoqrafik Açarların Yaradılması](/az/guide/security/generating-cryptographic-keys.md) və [Kriptoqrafik Açarların Saxlanması](/az/guide/security/storing-cryptographic-keys.md).
+[Kriptoqrafik açarların yaradılması](/az/guide/security/generating-cryptographic-keys.md) və [Kriptoqrafik açarların saxlanması](/az/guide/security/storing-cryptographic-keys.md) səhifələrinə baxın.
 
 ## İcazələr {#permissions}
 
-- İş axışını dəstəkləyən ən kiçik icazə tokenini və ya rolu verin.
-- Xidmətlər, tetikleyicilər, agentlər və avtomatlaşdırma üçün xüsusi texniki hesabları üstün tutun. Uzunmüddətli avtomatlaşdırmanı şəxsi operator hesabı vasitəsilə işlətməkdən çəkinin.
-- İstehsal buraxılışından əvvəl şəbəkə bərabərinin idarə olunması, metadata dəyişiklikləri, buraxılış, məhv etmə, tetik qeydiyyatı, icraçı dəyişiklikləri və SORA/Nexus idarəçiliyi üçün icazələri nəzərdən keçirin.
-- Müvəqqəti icazələri onlara ehtiyac olan texniki xidmət pəncərəsindən və ya köçürmədən sonra ləğv edin.
+- İş axınına kifayət edən ən kiçik icazə tokenini və ya rolu verin.
+- Xidmətlər, triggerlər, agentlər və avtomatlaşdırma üçün ayrıca texniki hesablara üstünlük verin. Uzunmüddətli avtomatlaşdırmanı operatorun şəxsi hesabı ilə işlətməyin.
+- `CanManagePeers`, `CanManageRoles` və `CanUpgradeExecutor` icazələrinin kimdə olacağına genezisdə qərar verin. Standart icraçı onları sonradan heç kimə verməyə imkan vermir.
+- Real istismara başlamazdan əvvəl qovşaqların idarə edilməsi, metaməlumatın dəyişdirilməsi, emissiya, məhvetmə, triggerlərin qeydiyyatı, icraçının dəyişdirilməsi və SORA/Nexus idarəetməsi üzrə icazələri nəzərdən keçirin.
+- Müvəqqəti icazələri onları tələb edən texniki xidmət vaxtından və ya miqrasiyadan sonra geri alın.
 
-Baxın [İcazələr](/az/blockchain/permissions.md) və [İcazə Jetonları](/az/reference/permissions.md).
+[İcazələr](/az/blockchain/permissions.md) və [İcazə tokenləri](/az/reference/permissions.md) səhifələrinə baxın.
 
-## Şəbəkə İfşası {#network-exposure}
+## Şəbəkədən əlçatanlıq {#network-exposure}
 
-- Mühitə uyğun olaraq həmyaşıdlarla, Torii, telemetriya və operator marşrutlarını məhdudlaşdırın. İctimai oxuma girişi ictimai yazma və ya operator girişini ifadə etmir.
-- Quraşdırma üçün uyğun olan yerlərdə VPNs, firewall-lar, tərs proksi serverlər, TLS dayandırılması və sürət məhdudiyyətlərindən istifadə edin.
-- Əsas autentifikasiya məlumatlarını, proksi tokenlərini və göndərilən başlıqları mənbə nəzarətində saxlanılan konfiqurasiyadan kənarda saxlayın.
-- Səlahiyyətsiz müştərilərin məhdudlaşdırılmış marşrutlara çata bilmədiyini yoxlayın.
+- Qovşaqlararası, Torii, telemetriya və operator marşrutlarını mühitə uyğun məhdudlaşdırın. Oxumanın hamıya açıq olması yazmanın və ya operator girişinin də hamıya açıq olması demək deyil.
+- Yerləşdirməyə uyğun olduqda VPN, şəbəkə ekranları, əks proksilər, TLS bağlantısının sonlandırılması və sorğu tezliyi limitlərindən istifadə edin.
+- Baza autentifikasiyasının giriş məlumatlarını, proksi tokenlərini və ötürülən başlıqları repozitoriyaya əlavə edilən konfiqurasiyada saxlamayın.
+- Avtorizasiya olunmamış müştərilərin məhdudlaşdırılmış marşrutlara çata bilmədiyini sınaqdan keçirin.
 
-Baxın [Virtual Özəl Şəbəkələr](/az/guide/security/vpn.md) və [Torii API son nöqtələr](/az/reference/torii-endpoints.md).
+[Virtual özəl şəbəkələr](/az/guide/security/vpn.md) və [Torii son nöqtələri](/az/reference/torii-endpoints.md) səhifələrinə baxın.
 
-## Fırıldaqçılıq və Sui-istifadə Nəzarəti {#fraud-and-abuse-monitoring}
+## Fırıldaqçılığın və sui-istifadənin monitorinqi {#fraud-and-abuse-monitoring}
 
-- Blockchain jurnal hadisələrini və əməliyyat siqnallarını gözlənilməz aktiv hərəkətləri, icazə verilmələri, trigger dəyişikliklərini, şəbəkə tərəfdaş dəyişikliklərini və təkrar rədd edilmiş əməliyyatları izləmək üçün monitorinq edin.
-- Əməliyyat kriptoqrafik xəşləri, blok hündürlüklərini, hadisə qeydlərini, jurnalları və vəziyyət şəkillərini qoruyun.
-- Marşrut xəbərdarlıqları, təsirlənmiş aktivlərdən və ya iş axınlarından məsul olan təhlükəsizlik, əməliyyat və iş sahiblərinə göndərilir.
+- Aktivlərin gözlənilməz hərəkətini, icazə verilməsini, trigger dəyişikliklərini, qovşaq dəyişikliklərini və təkrar-təkrar rədd edilən tranzaksiyaları aşkar etmək üçün reyestr hadisələrini və istismar siqnallarını izləyin.
+- Dəlilləri tranzaksiya heşləri, blok hündürlükləri, hadisə qeydləri, loqlar və statusun anlıq görüntüləri ilə birlikdə saxlayın.
+- Xəbərdarlıqları təsirə məruz qalan aktivlərə və ya iş axınlarına cavabdeh olan təhlükəsizlik, istismar və biznes məsullarına yönəldin.
 
-Bax [Fırıldaqçılığın Monitorinqi](/az/guide/security/fraud-monitoring.md).
+[Fırıldaqçılığın monitorinqi](/az/guide/security/fraud-monitoring.md) səhifəsinə baxın.
 
-## Agent və Avtomatlaşdırma Təhlükəsizlik Qaydaları {#agent-and-automation-guardrails}
+## Agentlər və avtomatlaşdırma üçün məhdudiyyətlər {#agent-and-automation-guardrails}
 
-- Avtomatlaşdırmaya yalnız oxuma icazələri ilə başlayın və yazma səlahiyyəti əsasını yalnız iş axını nəzərdən keçirildikdən sonra əlavə edin.
-- Canlı şəbəkə dəyişiklikləri üçün açıq insan təsdiqi tələb olunur, istisna olaraq avtomatlaşdırma qəsdən yerləşdirilmiş istehsal xidməti olduqda.
-- Şəxsi açarları agent istemlərinə göstərməyin. Məxfiləri mühit dəyişənlərindən, açar kirayəçilərindən, aparat kriptoqrafik imzalayıcılarından və ya nəzərə alınmayan konfiqurasiya fayllarından yükləyən yerli koddan istifadə edin.
-- Auditləri dəstəkləyəcək şəkildə, gizli material sızdırmadan loqavtomatlaşdırma qərarlarını qeyd edin.
+- Avtomatlaşdırmaya yalnız oxuma icazələri ilə başlayın və yazma səlahiyyətini yalnız iş axını nəzərdən keçirildikdən sonra əlavə edin.
+- Avtomatlaşdırma düşünülərək yerləşdirilmiş real istismar xidməti deyilsə, canlı şəbəkədəki dəyişikliklər üçün insanın açıq razılığını tələb edin.
+- Şəxsi açarları agent promptlarında ifşa etməyin. Məxfi dəyərləri mühit dəyişənlərindən, açar zəncirlərindən, aparat imzalayanlarından və ya versiya nəzarətinin nəzərə almadığı konfiqurasiya fayllarından yükləyən lokal koddan istifadə edin.
+- Avtomatlaşdırmanın qərarlarını auditə kömək edən, lakin məxfi materialı ifşa etməyən şəkildə loqlayın.

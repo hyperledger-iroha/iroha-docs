@@ -1,56 +1,59 @@
 ---
 translation_locale: uz
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 - birinchi chiqarilgan Hyperledger Iroha platformasi. U o'z-o'zini uyushtirgan tarmoqlarni va bir deterministik kod bazasidan ko'p ma’lumotlar makonida SORA Nexus ishga tushirish modelini qo'llab-quvvatlaydi.
+Iroha 3 — hisoblar va aktivlarni ro‘yxatdan o‘tkazish, ularni aniq ruxsatlar asosida ko‘chirish va aqlli shartnomalarni bajarish uchun blokcheyn platformasi. Ayni bir dasturiy ta’minot ham o‘zingiz joylashtiradigan tarmoqni, ham ma’lumotlar makonlariga bo‘lingan SORA Nexus tarmog‘ini ishga tushiradi.
 
-Yuqori darajada Iroha 3 quyidagilarni birlashtiradi:
+Umumiy qilib aytganda, Iroha 3 quyidagilarni birlashtiradi:
 
-- Deterministik ijro etish va saqlash
-- portativ aqlli shartnomalar uchun Iroha Virtual mashina (IVM)
-- Norito kanonik serializatsiya formati sifatida
-- Torii mijoz, operator va ilovalarga ko'ra APIs uchun
-- Sumeragi majburiy ma'lumotlarning mavjudligi va ishonchli etkazib berish bo'yicha kelishuv
-- Inson o'qishi mumkin bo'lgan alohida bog'langan aliaslar bilan domensiz kanonik hisobotlar
+- deterministik bajarilish va saqlash
+- ko‘chma aqlli shartnomalar uchun Iroha virtual mashinasi (IVM)
+- kanonik uzatish formati sifatida Norito
+- mijoz, operator va ilovalarga mo‘ljallangan API uchun Torii
+- Sumeragi — bloklarni yakunlaydigan, Vizantiya nosozliklariga chidamli konsensus protokoli
+- domensiz kanonik hisoblar va ularga alohida bog‘lanadigan, odam o‘qiy oladigan taxalluslar
 
-## Tez ishga tushirish {#quickstart}
+## Tezkor boshlash {#quickstart}
 
-Agar siz to'g'ridan-to'g'ri boshlanmoqchi bo'lsangiz, quyidagi sahifalarga amal qiling:
+Agar noldan boshlayotgan bo‘lsangiz, quyidagi sahifalarni tartib bilan o‘qing:
 
-1. [Iroha 3](/uz/get-started/install-iroha.md) o'rnatish
-2. [Iroha 3](/uz/get-started/launch-iroha.md) ishga tushirish
-3. [Iroha 3 orqali CLI](/uz/get-started/operate-iroha-via-cli.md) orqali harakatlaning
-4. [SORA Nexus ma'lumotlar sohasi](/uz/get-started/sora-nexus-dataspaces.md) bilan bog'lanish
-5. [Sponsor xususiy ma'lumotlar maydonlari to'lovlari ](/uz/get-started/private-dataspace-fee-sponsor.md)
+1. [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md)
+2. [Iroha 3 ni ishga tushirish](/uz/get-started/launch-iroha.md)
+3. [Iroha 3 bilan CLI orqali ishlash](/uz/get-started/operate-iroha-via-cli.md)
+4. [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)
+5. [Maxfiy ma’lumotlar makoni komissiyalariga homiylik qilish](/uz/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+So‘ngra qisqa va tekshirsa bo‘ladigan misollar uchun [amaliy misollar to‘plamidan](/uz/cookbook/) foydalaning: aktivlar, NFT, ruxsatlar, triggerlar, ko‘p imzoli hisoblar, shartnomalar va hamyonlar.
 
-Ushbu saytda qayd etilgan SDK joriy kirish punktlari quyidagilardir:
+## SDK {#sdks}
+
+Bu saytda hujjatlashtirilgan joriy SDK kirish nuqtalari:
 
 - [Rust](/uz/guide/tutorials/rust.md)
 - [Python](/uz/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/uz/guide/tutorials/javascript.md)
 - [Kotlin, Android va Java](/uz/guide/tutorials/kotlin-java.md)
 - [Swift va iOS](/uz/guide/tutorials/swift.md)
+- [C# va .NET](/uz/guide/tutorials/csharp.md)
 
-## Operatorlarning ma'lumotlari {#operator-references}
+## Operatorlar uchun ma’lumotnomalar {#operator-references}
 
-Tarmoqni ishga tushirishda eng koʻp ishlatiladigan sahifalar:
+Tarmoqni ishlatishda eng ko‘p kerak bo‘ladigan sahifalar:
 
-- [Iroha ikkilamchilar bilan ishlash](/uz/reference/binaries.md)
-- [Ibtido ko'rsatkichi](/uz/reference/genesis.md)
-- [Torii oxirgi nuqtalari](/uz/reference/torii-endpoints.md)
-- [SORA Nexus ma'lumotlar sohasi](/uz/get-started/sora-nexus-dataspaces.md) bilan bog'lanish
-- [Sponsor xususiy ma'lumotlar maydonlari to'lovlari ](/uz/get-started/private-dataspace-fee-sponsor.md)
-- [Qo'shilish matrisi ](/uz/reference/compatibility-matrix.md)
+- [Iroha bajariladigan fayllari bilan ishlash](/uz/reference/binaries.md)
+- [Genezis ma’lumotnomasi](/uz/reference/genesis.md)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)
+- [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)
+- [Maxfiy ma’lumotlar makoni komissiyalariga homiylik qilish](/uz/get-started/private-dataspace-fee-sponsor.md)
+- [Moslik jadvali](/uz/reference/compatibility-matrix.md)
 
-## Ko'proq bilib oling {#learn-more}
+## Batafsil ma’lumot {#learn-more}
 
-- [Iroha manba ma'muriyati](https://github.com/hyperledger-iroha/iroha)
-- [Hujjatlar manbalari omborxonasi](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha manba kodi repozitoriysi](https://github.com/hyperledger-iroha/iroha)
+- [Hujjatlar manba kodi repozitoriysi](https://github.com/hyperledger-iroha/iroha-docs)

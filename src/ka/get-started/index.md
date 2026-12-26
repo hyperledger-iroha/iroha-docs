@@ -1,56 +1,59 @@
 ---
 translation_locale: ka
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 არის პირველი გამოშვების Hyperledger Iroha პლატფორმა. იგი მხარს უჭერს თვითმმართველ ქსელებს და მრავალდატანილი მონაცემთა სივრცის SORA Nexus განთავსების მოდელს ერთი დეტერმინისტური კოდის ბაზიდან.
+Iroha 3 არის ბლოკჩეინ-პლატფორმა ანგარიშებისა და აქტივების რეგისტრაციისთვის, აქტივების მკაფიოდ მინიჭებული უფლებებით გადასაადგილებლად და სმარტ-კონტრაქტების გასაშვებად. ერთი და იგივე პროგრამა ამუშავებს როგორც თქვენს საკუთარ ქსელს, ისე SORA Nexus-ს — მონაცემთა სივრცეებად დაყოფილ ქსელს.
 
-მაღალი დონის შემთხვევაში Iroha 3 აერთიანებს:
+ზოგადად, Iroha 3 აერთიანებს შემდეგს:
 
-- დეტერმინისტური შესრულება და შენახვა
-- Iroha ვირტუალური მანქანა (IVM) პორტატული ჭკვიანი ხელშეკრულებებისათვის
-- Norito როგორც კანონიკური სერიალიზაციის ფორმატი
-- Torii კლიენტისთვის, ოპერატორისა და აპლიკაციის მიმართულებისთვის APIs
-- Sumeragi კონსენსუსი სავალდებულო მონაცემების ხელმისაწვდომობისა და საიმედო მაუწყებლობის შესახებ
-- დომენის გარეშე ერთიანი პროტოკოლური სტანდარტული ანგარიშები, რომლებიც ცალკე კავშირშია ადამიანის მიერ წაკითხული ალიასით
+- დეტერმინისტულ შესრულებასა და შენახვას
+- Iroha Virtual Machine-ს (IVM) პორტატიული სმარტ-კონტრაქტებისთვის
+- Norito-ს, როგორც გადაცემის კანონიკურ ფორმატს
+- Torii-ს კლიენტის, ოპერატორისა და აპლიკაციის API-ისთვის
+- Sumeragi — ბიზანტიური მტყუნებებისადმი მედეგი კონსენსუსის პროტოკოლი, რომელიც ბლოკებს საბოლოოდ ადასტურებს
+- კანონიკურ ანგარიშებს, რომლებიც დომენს არ შეიცავს, და მათზე ცალკე მიბმულ, ადამიანისთვის გასაგებ ფსევდონიმებს
 
-## სწრაფი დასაწყისი {#quickstart}
+## სწრაფი დაწყება {#quickstart}
 
-თუ თავიდან იწყებთ, შემდეგ გვერდებს მიჰყევით:
+თუ ნულიდან იწყებთ, ეს გვერდები თანმიმდევრობით გაიარეთ:
 
-1. [დამონტაჟება Iroha 3](/ka/get-started/install-iroha.md)
-2. [გაშვება Iroha 3](/ka/get-started/launch-iroha.md)
-3. [ოპერირება Iroha 3 მეშვეობით CLI](/ka/get-started/operate-iroha-via-cli.md)
-4. [დაკავშირება SORA Nexus მონაცემთა სივრცეებთან](/ka/get-started/sora-nexus-dataspaces.md)
-5. [სპონსორი კერძო მონაცემთა სივრცის გადასახადები](/ka/get-started/private-dataspace-fee-sponsor.md)
+1. [Iroha 3-ის ინსტალაცია](/ka/get-started/install-iroha.md)
+2. [Iroha 3-ის გაშვება](/ka/get-started/launch-iroha.md)
+3. [Iroha 3-ის მართვა CLI-ით](/ka/get-started/operate-iroha-via-cli.md)
+4. [SORA Nexus-ის მონაცემთა სივრცეებთან დაკავშირება](/ka/get-started/sora-nexus-dataspaces.md)
+5. [კერძო მონაცემთა სივრცის საკომისიოების სპონსორობა](/ka/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+შემდეგ გამოიყენეთ [მაგალითების კრებული](/ka/cookbook/), სადაც მოკლე, შემოწმებადი მაგალითებია: აქტივები, NFT, უფლებები, ტრიგერები, მრავალხელმოწერიანი ანგარიშები, კონტრაქტები და საფულეები.
 
-ამ საიტზე დოკუმენტირებული მიმდინარე SDK შესასვლელი წერტილებია:
+## SDK {#sdks}
+
+ამ საიტზე აღწერილი SDK-ის მიმდინარე საწყისი გვერდებია:
 
 - [Rust](/ka/guide/tutorials/rust.md)
 - [Python](/ka/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/ka/guide/tutorials/javascript.md)
 - [Kotlin, Android და Java](/ka/guide/tutorials/kotlin-java.md)
 - [Swift და iOS](/ka/guide/tutorials/swift.md)
+- [C# და .NET](/ka/guide/tutorials/csharp.md)
 
-## ოპერატორის რეფერენციები {#operator-references}
+## ცნობარი ოპერატორებისთვის {#operator-references}
 
-გვერდები, რომლებიც ყველაზე ხშირად გამოიყენებთ ქსელის მართვის დროს:
+ქსელის გაშვებისას ყველაზე ხშირად ეს გვერდები დაგჭირდებათ:
 
-- [Iroha ბინარებთან მუშაობა](/ka/reference/binaries.md)
-- [ბლოკჩეინის გენეზისი რეფერენცია](/ka/reference/genesis.md)
-- [Torii API საბოლოო ნიშნები](/ka/reference/torii-endpoints.md)
-- [დაკავშირება SORA Nexus მონაცემთა სივრცეებთან](/ka/get-started/sora-nexus-dataspaces.md)
-- [სპონსორი კერძო მონაცემთა სივრცის გადასახადები](/ka/get-started/private-dataspace-fee-sponsor.md)
-- [შესაბამისობის მატრიცა](/ka/reference/compatibility-matrix.md)
+- [Iroha-ს ბინარულ ფაილებთან მუშაობა](/ka/reference/binaries.md)
+- [გენეზისის ცნობარი](/ka/reference/genesis.md)
+- [Torii-ს ენდპოინტები](/ka/reference/torii-endpoints.md)
+- [SORA Nexus-ის მონაცემთა სივრცეებთან დაკავშირება](/ka/get-started/sora-nexus-dataspaces.md)
+- [კერძო მონაცემთა სივრცის საკომისიოების სპონსორობა](/ka/get-started/private-dataspace-fee-sponsor.md)
+- [თავსებადობის მატრიცა](/ka/reference/compatibility-matrix.md)
 
-## გაიგეთ მეტი {#learn-more}
+## დამატებითი ინფორმაცია {#learn-more}
 
-- [Iroha წყარო რეპოზიტორი](https://github.com/hyperledger-iroha/iroha)
-- [დოკუმენტაციის წყარო რეპოზიტორი](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha-ს საწყისი კოდის რეპოზიტორია](https://github.com/hyperledger-iroha/iroha)
+- [დოკუმენტაციის საწყისი კოდის რეპოზიტორია](https://github.com/hyperledger-iroha/iroha-docs)

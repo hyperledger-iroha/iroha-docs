@@ -1,11 +1,16 @@
 # World
 
-`World` is the global entity that contains other entities. The `World`
-consists of:
+`World` is the global entity that contains other entities. Everything a query
+can read and an instruction can change is in it. This page explains what the
+`World` holds, how a committed block changes it, and how a peer stores blocks
+and rebuilds its state after a restart. The `World` consists of:
 
-- Iroha [configuration parameters](/guide/configure/client-configuration.md)
-- registered peers
+- on-chain parameters, such as block and transaction limits
+- registered peers and the consensus schedule
 - registered domains
+- registered [accounts](/blockchain/accounts.md) and their aliases
+- [asset definitions, balances](/blockchain/assets.md),
+  [NFTs](/blockchain/nfts.md), and [RWAs](/blockchain/rwas.md)
 - registered [triggers](/blockchain/triggers.md)
 - registered
   [roles](/blockchain/permissions.md#permission-groups-roles)
@@ -21,9 +26,9 @@ is the target of the (un)register
 ## World State View (WSV)
 
 World State View is the in-memory representation of the current blockchain
-state. It includes the `World`, committed block hashes, transaction indexes,
-and peers elected for the current epoch. Full block payloads are served from
-Kura rather than duplicated as mutable WSV data.
+state. It includes the `World`, committed block hashes, transaction indexes, and
+the current validator committee. Full block payloads are served from Kura rather
+than duplicated as mutable WSV data.
 
 The WSV is the state that queries read and that block execution mutates. It
 is not the durable source of truth by itself. Durable history is stored in
@@ -58,13 +63,19 @@ instructions in a transaction-scoped overlay. Data triggers invoked by those
 transactions run in the same block context. Time triggers are evaluated after
 transaction effects for the block.
 
-After consensus commits a block, the peer first enqueues the committed block
-in Kura. If this enqueue step fails, the WSV is not advanced and the
-consensus loop retries or requeues the block payload. When the block is
-accepted into Kura's queue, Iroha applies the post-execution block effects,
-updates derived indexes, and commits the staged WSV changes under a
-state-view lock. This keeps readers from observing a partially committed
-block.
+After consensus commits a block, the peer applies blocks strictly in height
+order:
+
+1. It prepares the new state. Usually it reuses the result it computed before
+   voting; otherwise it executes the block again.
+2. It compares its result with the result in the commit certificate.
+3. It writes the block and its certificate durably to Kura.
+4. It commits the staged WSV changes in one step, so readers never observe a
+   partially committed block.
+
+If the peer's own result differs from the certified one, it stops instead of
+applying the block. `iroha ops sumeragi status` then reports `apply_diverged`.
+The usual causes are a damaged state or a different software build.
 
 The consensus-critical rule is that peers must reach the same WSV from the
 same committed blocks. Direct local edits to WSV data bypass instructions and
@@ -72,37 +83,53 @@ will make peers disagree during validation or replay.
 
 ### Startup and Replay
 
-On startup, Iroha initializes Kura first and learns the stored block height.
-It then tries to load a state snapshot. If no snapshot is available, or if a
-snapshot is rejected as recoverable, Iroha creates an initial state and
-replays committed blocks from Kura. If a snapshot is valid but behind Kura,
-only the missing height range is replayed.
+On startup, Iroha initializes Kura first and learns the stored block height. It
+then tries to load a state snapshot. If no usable snapshot is available, Iroha
+creates an initial state and replays committed blocks from Kura. If a snapshot
+is valid but behind Kura, only the missing height range is replayed.
 
-Replay validates each stored block, reconstructs the commit roster for that
-height, applies the block effects to the WSV, and commits the resulting
-state. This means Kura is the recovery path for the WSV, while snapshots are
-an optimization that avoid replaying the whole chain.
+Replay checks each stored block and its commit certificate, executes it, and
+compares the result with the certified one. This means Kura is the recovery path
+for the WSV, while snapshots are an optimization that avoid replaying the whole
+chain.
+
+A peer writes a signed snapshot every 10 minutes by default, to
+[`snapshot.store_dir`](/reference/peer-config/params.md#param-snapshot-store-dir).
+
+::: info Snapshots need the keyed state commitment
+
+A peer can start from a snapshot only on a network that has adopted the keyed
+state commitment, `iroha.keyed-state.radix-blake3.v1`, through a governed
+runtime upgrade. On other networks the peer ignores snapshots that hold data and
+replays the chain from genesis, so a restart takes longer as the chain grows.
+
+:::
 
 ## Kura Storage
 
 _Kura_ is Iroha's persistent block storage. It stores signed blocks and
 recovery metadata. It does not store a second mutable copy of the WSV.
 
-Kura storage is rooted at [`kura.store_dir`](/reference/peer-config/params.md#param-kura-store-dir).
-Within that root, block data is split by lane or segment. The primary files
-for a segment are:
+Kura storage is rooted at
+[`kura.store_dir`](/reference/peer-config/params.md#param-kura-store-dir).
+Within that root, the global chain and each certified lane have their own files:
 
 | Path | Purpose |
 | --- | --- |
-| `blocks/<segment>/blocks.data` | Contiguous Norito-framed signed block payloads. |
-| `blocks/<segment>/blocks.index` | Fixed-size `(start, length)` entries that map block height to bytes in `blocks.data`. |
-| `blocks/<segment>/blocks.hashes` | Block hashes by height for fast lookup and startup validation. |
-| `blocks/<segment>/blocks.count.norito` | Durable commit marker recording how many block index entries are safe to use. |
-| `blocks/<segment>/da_blocks/` | Evicted block payloads kept outside `blocks.data` when disk-budget enforcement moves old bodies out of the hot file. |
-| `blocks/<segment>/pipeline/sidecars.norito` and `sidecars.index` | Pipeline recovery sidecars keyed by block height. |
-| `blocks/<segment>/pipeline/roster_sidecars.norito` and `roster_sidecars.index` | Recent commit-roster sidecars used by block sync and replay. |
-| `merge_ledger/<segment>.log` | Merge-ledger entries aligned with committed blocks. |
-| `commit-rosters.norito` | Retained commit certificates and validator checkpoints for recent blocks. |
+| `blocks/canonical/blocks.data` | Contiguous Norito-framed signed blocks, each with its commit certificate. |
+| `blocks/canonical/blocks.index` | Fixed-size `(start, length)` entries that map block height to bytes in `blocks.data`. |
+| `blocks/canonical/blocks.hashes` | Block hashes by height for fast lookup and startup validation. |
+| `blocks/canonical/blocks.count.norito` | Durable commit marker recording how many block index entries are safe to use. |
+| `blocks/canonical/da_blocks/` | Evicted block payloads kept outside `blocks.data` when disk-budget enforcement moves old bodies out of the hot file. |
+| `blocks/canonical/pipeline/sidecars.norito` and `sidecars.index` | Pipeline recovery sidecars keyed by block height. |
+| `lanes/<instance>/` | Certified blocks of one [lane](/blockchain/lanes-and-dataspaces.md) incarnation, one file for each lane height. |
+
+Two directories sit next to the Kura root, not inside it:
+
+| Path | Purpose |
+| --- | --- |
+| `<store_dir>-sumeragi-bodies/` | Block bodies that the peer has accepted but not applied yet. |
+| `<store_dir>-sumeragi-records/` | Safety records of what this validator has signed. Exclude them from backups and never copy them; see [View changes and recovery](/blockchain/consensus.md#view-changes-and-recovery). |
 
 Kura keeps a compact in-memory vector for the chain: each height has the
 block hash and, optionally, the block body. The genesis block remains cached,
@@ -110,15 +137,15 @@ and the most recent [`kura.blocks_in_memory`](/reference/peer-config/params.md#p
 non-genesis blocks keep their bodies in memory. Older block bodies are
 dropped from memory and reloaded from Kura files when needed.
 
-During initialization, `strict` mode validates stored blocks from the block
-payloads and rewrites the hash file if needed. `fast` mode starts from stored
-hash/index metadata and falls back to strict initialization if that metadata
-is inconsistent. If Kura detects a corrupt tail, it prunes storage to the
-last validated block.
+During initialization, `strict` mode, the default, validates every stored block
+and its link to the parent block. `fast` mode is for emergencies only: the peer
+starts limited diagnostics from a signed snapshot and does not take part in
+consensus. Return to `strict` afterwards. See
+[`kura.init_mode`](/reference/peer-config/params.md#param-kura-init-mode).
 
 Kura writes new blocks through a background writer. The writer appends block
 payloads, hashes, and index entries, then advances the durable count marker
-according to the configured fsync policy. When disk-budget enforcement is
-active, Kura can purge retired segments or evict older block bodies into
-`da_blocks/` while keeping hashes and index entries available for validation
-and lookup.
+according to the configured fsync policy: `batched` by default, or `always`.
+When disk-budget enforcement is active, Kura can evict older block bodies into
+`da_blocks/` while keeping hashes and index entries available for validation and
+lookup. By default there is no disk limit.

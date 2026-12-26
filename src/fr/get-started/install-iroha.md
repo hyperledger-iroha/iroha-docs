@@ -1,22 +1,25 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Installer Iroha 3 {#install-iroha-3}
 
-Cette page couvre le flux d'installation actuel pour la chaîne d'outils et les binaires Iroha 3 en utilisant l'espace de travail en amont `hyperledger-iroha/iroha`.
+Cette page décrit la procédure d’installation actuelle de la chaîne d’outils et des binaires d’Iroha 3 à partir de l’espace de travail en amont `hyperledger-iroha/iroha`.
 
 ## 1. Prérequis {#_1-prerequisites}
 
-Installez ceux-ci en premier :
+Installez d’abord les éléments suivants :
 
-- [rustup](https://www.rust-lang.org/tools/install), donc la chaîne d'outils `rust-toolchain.toml` épinglée (`1.93.1`) est installée automatiquement
+- [rustup](https://www.rust-lang.org/tools/install), pour que la chaîne d’outils épinglée dans `rust-toolchain.toml` (`1.99.1`) soit installée automatiquement
 - `git`
-- éventuellement, Docker et Docker Compose pour le démarrage rapide d’un réseau local à plusieurs pairs
+- en option, Docker avec Compose v2 sous Linux pour le réseau local en conteneurs
+- en option, Python 3.11 ou version ultérieure et [ripgrep](https://github.com/BurntSushi/ripgrep) pour les vérifications des contributeurs
+
+Exécutez `make doctor` dans la copie de travail pour lister ce qui manque, avec la commande qui installe chaque élément.
 
 ## 2. Cloner l’espace de travail {#_2-clone-the-workspace}
 
@@ -25,15 +28,24 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
-## 3. Construire l'espace de travail {#_3-build-the-workspace}
+## 3. Compiler l’espace de travail {#_3-build-the-workspace}
 
-Construis tout :
+Compilez ensemble le démon, le client en ligne de commande et l’outil réseau, puis ajoutez-les à votre `PATH` :
 
 ```bash
-cargo build --workspace
+cargo build -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-Pour une version plus petite axée sur l'opérateur, compilez uniquement les principaux binaires :
+`kagami` démarre et vérifie le `iroha3d` situé à côté de lui ; compilez donc les deux à partir de la même copie de travail.
+
+Pour les paquets de contrats, compilez aussi les outils Kotodama :
+
+```bash
+cargo build -p musubi -p kotodama_toolchain
+```
+
+Pour des binaires optimisés, ajoutez `--release` et utilisez plutôt `target/release` :
 
 ```bash
 cargo build --release \
@@ -42,29 +54,36 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Les binaires résultants sont écrits dans `target/debug/` ou `target/release/`.
+Les binaires obtenus sont écrits dans `target/debug/` ou `target/release/`.
+
+`cargo build --workspace` compile tous les crates et prend environ 20 minutes. Vous n’en avez besoin que si vous travaillez sur Iroha lui-même.
 
 ## 4. Vérifier les outils installés {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Les quatre fichiers binaires que vous utiliserez habituellement sont :
+Voici les binaires que vous utiliserez le plus souvent :
 
-- `iroha3d` pour un démon pair réseau standard
-- `iroha3d_taira` pour le lanceur de validateur canonique Taira
-- `iroha` pour accéder par la CLI à Torii et aux points de terminaison de l’opérateur
-- `kagami` pour les clés, les manifestes de genèse et les profils de réseau local
+| Binaire | Utilisez-le pour |
+| --- | --- |
+| `iroha3d` | exécuter un pair |
+| `iroha3d_taira` | exécuter un validateur Taira avec sa topologie réseau fixe |
+| `iroha` | lire le registre, soumettre des transactions et interroger les points de terminaison d’opérateur |
+| `kagami` | démarrer des réseaux locaux, déployer des contrats et créer des clés et une genèse |
+| `musubi` | compiler, tester, déployer et appeler des paquets de contrats Kotodama |
+| `koto` | vérifier, compiler, tester et formater des fichiers source Kotodama autonomes |
 
-## 5. Réseau local optionnel et chemin Docker {#_5-optional-localnet-and-docker-path}
+## 5. Réseau local et Docker (facultatif) {#_5-optional-localnet-and-docker-path}
 
-Le flux localnet actuel basé sur une source est généré par Kagami. Il écrit les configurations des pairs du réseau, les artefacts de genèse de la blockchain, la configuration du client, les scripts d'aide et un fichier Compose optionnel qui correspond au code extrait :
+Kagami crée des réseaux locaux qui correspondent au code de la copie de travail :
 
-- `kagami localnet` pour les scripts des pairs locaux natifs du réseau
-- `kagami docker` pour Docker Compose généré à partir d'un répertoire localnet
+- `kagami localnet up` démarre et gère pour vous un réseau de quatre validateurs
+- `kagami localnet generate` écrit les configurations des pairs, la genèse signée, la configuration du client et les scripts de démarrage et d’arrêt dans un répertoire de votre choix
+- `kagami docker` écrit un fichier Docker Compose pour un répertoire généré
 
-Continuez avec [Lancer Iroha 3](/fr/get-started/launch-iroha.md).
+Poursuivez avec [Lancer Iroha 3](/fr/get-started/launch-iroha.md).

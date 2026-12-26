@@ -1,55 +1,58 @@
 ---
 translation_locale: es
 translation_source: /guide/best-practices/network-deployment.md
-translation_source_hash: 7839268b8c1f6700b0c26652e3308fa4e8acef4717d8527c609b6f30fb8c84ab
+translation_source_hash: e8434c18a05921b4f0a8b3b6628f42a4a806fde2cca273c9a2c3fdcd5329b351
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Despliegue de red {#network-deployment}
+# Despliegue de la red {#network-deployment}
 
-Trate una red Iroha como un sistema coordinado. Los validadores deben ponerse de acuerdo sobre el génesis de la blockchain, la topología, los nodos confiables de la red y la configuración relevante para el consenso antes de que la red pueda iniciar y continuar finalizando bloques.
+Trata una red de Iroha como un sistema coordinado. Todos los validadores deben usar el mismo génesis firmado y el mismo `network.toml` compartido. Un nodo se niega a iniciarse cuando un ajuste de consenso de su configuración difiere del génesis firmado.
 
-## Separación del entorno {#environment-separation}
+## Separación de entornos {#environment-separation}
 
-- Mantenga paquetes de configuración separados para desarrollo local, testnet compartido, staging y producción.
-- Genere claves nuevas para cada entorno no desechable. No reutilice material de clave localnet o Taira en producción.
-- Mantenga la configuración del par de red, la configuración del cliente, el génesis de blockchain firmado, los scripts y las notas de implementación juntos como un artefacto de versión liberada.
-- Almacene las claves privadas fuera de los repositorios y plantillas de implementación.
+- Mantén paquetes de configuración distintos para desarrollo local, red de pruebas compartida, preproducción y producción.
+- Genera claves nuevas para cada entorno que no sea desechable. No reutilices en producción material de claves de una red local ni de Taira.
+- Mantén juntos, como un artefacto de versión con control de versiones, la configuración de los nodos, la configuración del cliente, el génesis firmado, los scripts y las notas de despliegue.
+- Guarda las claves privadas fuera de los repositorios y de las plantillas de despliegue.
 
-Ver [Claves para el Despliegue de la Red](/es/guide/configure/keys-for-network-deployment.md).
+Consulta [Claves para el despliegue de la red](/es/guide/configure/keys-for-network-deployment.md).
 
-## génesis y topología de blockchain {#genesis-and-topology}
+## Génesis y topología {#genesis-and-topology}
 
-- Haga que cada validador use la misma transacción génesis de blockchain firmada, el conjunto de pares de red confiables, la topología y las Pruebas de Posesión del validador cuando el perfil lo requiera.
-- Use al menos cuatro validadores para un despliegue mínimamente tolerante a fallos bizantinos.
-- Separe los validadores de los observadores en la planificación de capacidad. Los observadores no votan, no proponen ni recopilan, pero aún así consumen almacenamiento, sincronización de bloques y ancho de banda de red.
-- Trata los cambios de génesis, ejecutor y topología de la blockchain como migraciones coordinadas en lugar de ediciones de un solo nodo.
+- Ejecuta `kagami node init` en cada host de validador y recopila solo las líneas de validador que muestra. `kagami network create` comprueba sus pruebas de posesión y escribe los archivos que comparten todos los nodos. Las claves privadas nunca salen de sus hosts.
+- Usa `3f + 1` validadores. Cuatro es el mínimo y tolera un validador defectuoso.
+- Elige los validadores y los ajustes de consenso antes del lanzamiento. En una red con permisos, el génesis fija los validadores.
+- Separa los validadores de los observadores al planificar la capacidad. Los observadores no votan ni proponen, pero también consumen almacenamiento, sincronización de bloques y ancho de banda de red.
+- No cuentes con reemplazar el génesis en una red activa. Un génesis firmado distinto crea una red distinta.
 
-Vea [génesis de la blockchain](/es/reference/genesis.md), [Gestión de pares de red](/es/guide/configure/peer-management.md) y [Rendimiento y Métricas](/es/guide/advanced/metrics.md#node-count-and-quorum).
+Consulta [Génesis](/es/reference/genesis.md), [Gestión de nodos](/es/guide/configure/peer-management.md) y [Rendimiento y métricas](/es/guide/advanced/metrics.md#node-count-and-quorum).
 
-## Torii y Acceso a la Red {#torii-and-network-access}
+## Torii y acceso a la red {#torii-and-network-access}
 
-- Coloque Torii detrás de un proxy inverso o un cortafuegos cuando esté expuesto fuera del host o de la red privada.
-- Termina TLS y aplica autenticación básica, limitación de velocidad y controles de tamaño de solicitud en el borde cuando el despliegue los requiera.
-- Publique solo los endpoints API necesarios para el entorno. Las rutas de operador y telemetría deben ser más restringidas que las rutas públicas de solo lectura.
-- Vincule las direcciones del oyente a interfaces locales del host cuando los pares de la red no deban aceptar tráfico remoto directamente.
+- Coloca Torii detrás de un proxy inverso o un firewall cuando se exponga fuera del host o de la red privada.
+- Termina TLS y aplica autenticación básica, limitación de solicitudes y controles del tamaño de las solicitudes en el borde cuando el despliegue lo requiera. La CLI y el cliente de Rust envían las credenciales de autenticación básica de `[basic_auth]` en `client.toml`.
+- Publica solo los endpoints que necesite el entorno. Las rutas de operador y de telemetría deberían estar más restringidas que las rutas públicas de solo lectura. `/status` y `/metrics` no necesitan firma, así que restríngelas en el borde.
+- Vincula las direcciones de escucha a interfaces locales del host cuando los nodos no deban aceptar tráfico remoto directamente.
 
-Vea [Torii API puntos finales](/es/reference/torii-endpoints.md) y [Redes Privadas Virtuales](/es/guide/security/vpn.md).
+Consulta [Endpoints de Torii](/es/reference/torii-endpoints.md) y [Redes privadas virtuales](/es/guide/security/vpn.md).
 
-## Consenso y Capacidad {#consensus-and-capacity}
+## Consenso y capacidad {#consensus-and-capacity}
 
-- Mida el despliegue antes de ajustar los temporizadores de consenso. Los tiempos de espera más bajos pueden reducir la latencia solo mientras las capas de red, almacenamiento y ejecución se mantengan al día.
-- Observe la dirección de la cola, no solo muestras cortas del rendimiento. Una cola que crece durante una carga constante significa que la red está sobrecargada.
-- Registre los parámetros efectivos Sumeragi, el perfil de telemetría, el recuento de validadores, la red RTT, la forma de la carga de trabajo y los detalles del hardware para cada referencia.
-- Cambie un límite de cola limitada o de recuperación de carga útil a la vez, y conserve la evidencia de latencia, tráfico, memoria y contrapresión antes y después.
+- Haz mediciones del despliegue antes de elegir la cadencia de bloques. El génesis firmado fija la cadencia, así que pruébala en una red con el mismo número de validadores y el mismo retardo de red.
+- Conserva el valor predeterminado de `sumeragi.view_timeout_base_ms` salvo que las mediciones muestren que es demasiado corto. Es local de cada nodo y no cambia la cadencia de bloques.
+- Observa la tendencia de la cola, no solo muestras cortas del rendimiento. Una cola que crece con una carga constante significa que la red está sobrecargada.
+- Registra los parámetros efectivos de Sumeragi, el perfil de telemetría, el número de validadores, el RTT de la red, la forma de la carga de trabajo y los detalles del hardware en cada prueba de rendimiento.
+- Cambia cada vez un solo límite acotado, de cola o de recuperación de cargas útiles, y conserva las evidencias de latencia, tráfico, memoria y contrapresión de antes y después.
 
-Ver [Rendimiento y Métricas](/es/guide/advanced/metrics.md).
+Consulta [Rendimiento y métricas](/es/guide/advanced/metrics.md).
 
-## Gestión de hardware sin sistema operativo y de procesos {#bare-metal-and-process-management}
+## Hardware físico y gestión de procesos {#bare-metal-and-process-management}
 
-- Mantenga separados el `config.toml`, la clave privada, el directorio de almacenamiento y los puertos de cada par de la red.
-- Use administradores de procesos como systemd con reinicio explícito, registro y políticas de recursos.
-- Conserve los comandos generados README y de inicio de los paquetes localnet Kagami al traducir una topología de prueba a hosts gestionados.
+- Mantén separados el `config.toml`, el directorio de datos y los puertos de cada nodo. El directorio de datos contiene las claves del nodo en `secrets/` y su libro mayor en `state/`.
+- Ejecuta `iroha3d --config <file> --check-config` antes de cada inicio con un binario o una configuración modificados.
+- Usa gestores de procesos como systemd con políticas explícitas de reinicio, registro y recursos.
+- Conserva el README y los comandos de inicio generados en los paquetes de red local de Kagami cuando traslades una topología de prueba a hosts gestionados.
 
-Ver [Ejecutando Iroha en hardware físico](/es/guide/advanced/running-iroha-on-bare-metal.md).
+Consulta [Ejecutar Iroha en hardware físico](/es/guide/advanced/running-iroha-on-bare-metal.md).

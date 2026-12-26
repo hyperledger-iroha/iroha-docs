@@ -3,40 +3,40 @@ translation_locale: zh-hans
 translation_source: /guide/best-practices/index.md
 translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 最好的做法 {#best-practices}
+# 最佳实践 {#best-practices}
 
-这一节收集 Iroha 应用程序和网络的生产指导. 它是由您需要做出的决定组织的,而不是运行它的功能.
+本部分汇集了面向生产环境的 Iroha 应用程序和网络指南。内容按照你需要做出的决策组织，而不是按照恰好实现该决策的功能组织。
 
-在分享测试网络排练,生产启动或主要客户发布之前使用它作为一个检查列表.
+在进行共享测试网演练、生产环境上线或重大客户端发布之前，将本部分用作检查清单。
 
 ## 类别 {#categories}
 
-|类别|专注|
+| 类别 | 重点 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [应用程序开发](./application-development.md)|客户配置,交易提交,重新尝试,事件,查询和代理辅助开发|
-| [数据模型](./data-modeling.md) |域名,账户,资产, NFTs,元数据,链外的数据和命名协议|
-| [网络部署](./network-deployment.md) |创世,拓扑,对等节点密钥, Torii 暴露,共识设置和环境分离 |
-| [运营](./operations.md)|可观察性,运行簿,备份,变化管理,能力检查和事件处理|
-| [安全与访问](./security-and-access.md) |秘密处理,许可证,技术账户,网络访问和审计路径|
-| [释放准备性](./release-readiness.md)|地方网, Taira, Minamoto,兼容性检查,现场网络保障措施和反弹计划|
+| [应用程序开发](./application-development.md) | 客户端配置、交易提交、重试、事件、查询和智能体辅助开发 |
+| [数据建模](./data-modeling.md) | 域、账户、资产、NFT、元数据、链下数据和命名约定 |
+| [网络部署](./network-deployment.md) | 创世区块、拓扑、对等节点密钥、Torii 的开放范围、共识设置和环境隔离 |
+| [运维](./operations.md) | 可观测性、运维手册、备份、变更管理、容量检查和事故处理 |
+| [安全与访问](./security-and-access.md) | 机密信息处理、权限、技术账户、网络访问和审计记录 |
+| [发布准备](./release-readiness.md) | 本地网络、Taira、Minamoto、兼容性检查、在线网络的防护措施和回滚规划 |
 
-## 交叉切割规则 {#cross-cutting-rules}
+## 通用规则 {#cross-cutting-rules}
 
-- 保持本地开发,共享测试网络和生产配置的分离.
-- 处理起源,对等节点拓扑,执行程序政策和密钥材料作为控制部署构件.
-- 模型的持久账本状态是故意的.不要使用元数据作为大型,私人或高率数据的倾倒场地.
-- 通过幂等工作流程提交交易,可处理拒绝,过期,重新尝试和延迟状态.
-- 偏好狭窄的权限,专用的技术账户和明确的操作运行簿,而不是宽泛的管理员访问.
-- 首先在一次性本地网络上证明行为,然后在任何主要网络操作之前在 Taira 或其他共享测试网上练习.
+- 将本地开发、共享测试网和生产环境的配置分开。
+- 将创世区块、对等节点拓扑、执行器策略和密钥材料视为受控的部署构件。
+- 有意识地为需要长期保存的账本状态建模。不要将元数据当作存放大型、私密或频繁变化数据的场所。
+- 通过幂等的工作流提交交易，这些工作流应能够处理拒绝、过期、重试和状态延迟。
+- 优先采用范围较窄的权限、专用技术账户和明确的运维手册，而不是宽泛的管理员访问权限。
+- 先在一次性本地网络上证明行为正确，再在 Taira 或其他共享测试网上演练，最后才在主网上执行任何操作。
 
-## 相关引用 {#related-references}
+## 相关参考 {#related-references}
 
-- [配置和管理](/zh-hans/guide/configure/overview.md)
-- [安全性](/zh-hans/guide/security/)
-- [性能和指标](/zh-hans/guide/advanced/metrics.md)
+- [配置与管理](/zh-hans/guide/configure/overview.md)
+- [安全](/zh-hans/guide/security/)
+- [性能与指标](/zh-hans/guide/advanced/metrics.md)
 - [兼容性矩阵](/zh-hans/reference/compatibility-matrix.md)
 - [Torii 端点](/zh-hans/reference/torii-endpoints.md)
-- [许可证代币](/zh-hans/reference/permissions.md)
+- [权限令牌](/zh-hans/reference/permissions.md)

@@ -1,23 +1,34 @@
 ---
 translation_locale: ru
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Работа с бинарными файлами Iroha {#working-with-iroha-binaries}
 
-Рабочий процесс оператора Iroha 3 сосредоточен вокруг четырёх основных бинарных компонентов:
+На этой странице объясняется, что делает каждая программа Iroha и как её собрать и запустить.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) для запуска демона узла сети
-- `iroha3d_taira` для канонического Taira процессора проверки
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) для CLI и команды оператора
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) для ключей, блокчейн-генезиса, локальных сетей и профилей
+Работа оператора Iroha 3 строится вокруг четырёх основных бинарных файлов:
 
-## Собрать из исходников {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) — для запуска демона узла
+- `iroha3d_taira` — канонический модуль запуска валидатора Taira
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) — для команд CLI и команд оператора
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) — для ключей, генезиса, локальных сетей и профилей
 
-От корневой директории рабочего пространства источника:
+В репозитории также есть инструменты для отдельных задач:
+
+| Бинарный файл | Назначение |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | Управление [пакетами Kotodama](/ru/guide/tutorials/musubi.md) |
+| `koto` | Компиляция и тестирование контрактов Kotodama, поддержка языка в редакторах |
+| `iroha_monitor` | Наблюдение за несколькими узлами из терминала |
+| `izanami` | Запуск [хаос-тестов](/ru/guide/advanced/chaos-testing.md) в сети тестовых узлов |
+
+## Сборка из исходного кода {#build-from-source}
+
+В корне исходного рабочего пространства выполните:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Бинарные файлы релиза затем доступны в `target/release/`.
+После этого релизные бинарные файлы будут доступны в `target/release/`.
 
-Чтобы проверить командную поверхность:
+Собирайте `kagami` и `iroha3d` из одной и той же рабочей копии. `kagami localnet up` запускает бинарный файл `iroha3d`, который лежит рядом, и отклоняет файл, собранный из другого исходного кода.
+
+Чтобы посмотреть доступные команды:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,20 +50,24 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## Запуск напрямую из репозитория {#run-directly-from-the-repository}
+## Запуск непосредственно из репозитория {#run-directly-from-the-repository}
 
-Если вы не хотите устанавливать что-либо глобально, используйте `cargo run`:
+Если вы не хотите ничего устанавливать глобально, используйте `cargo run`:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker Изображение {#docker-image}
+## Образ Docker {#docker-image}
 
-Верхнеуровневое рабочее пространство использует `kagami localnet` и `kagami docker` для генерации файлов Docker Compose, соответствующих проверенному коду. Изображение `hyperledger/iroha:dev` можно использовать с этими сгенерированными файлами.
+Основное рабочее пространство использует `kagami localnet generate` и `kagami docker`, чтобы генерировать файлы Docker Compose, соответствующие коду рабочей копии. Образ нужно собрать из той же ревизии Git, что и Kagami. Соберите его с локальным тегом:
+
+```bash
+docker build -t hyperledger/iroha:dev .
+```
 
 Запустите CLI в контейнере:
 
@@ -64,17 +81,21 @@ docker run -t hyperledger/iroha:dev iroha --help
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-Для запуска сетевого узла сначала сгенерируйте локальную сеть и файл Compose:
+Для запуска узлов сначала сгенерируйте локальную сеть и файл Compose:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## Какой бинарный файл мне использовать? {#which-binary-should-i-use}
+Файлы в `./localnet` содержат закрытые ключи. Каталогами узлов должен владеть пользователь с тем же ID, от имени которого демон работает в контейнере. В Linux команда `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` подготавливает проект с правильным владельцем файлов.
 
-- Используйте `iroha3d`, когда вы запускаете или управляете сетевыми узлами вне публичного выпуска валидатора Taira.
-- Используйте `iroha3d_taira --sora` только для канонического развёртывания валидатора Taira: команда обеспечивает соответствие цепочке, хранилищу и профилю криптографического подписанта среды выполнения Taira.
-- Используйте `iroha`, когда вам необходимо запрашивать распределенный реестр блокчейнов, отправлять транзакции или проверять конечные точки оператора API.
-- Используйте `kagami`, когда вам нужны ключи, технические манифесты генезиса блокчейна, пакеты профилей или локальные активы сети.
+Если контейнеры вам не нужны, `kagami localnet up` напрямую запускает сеть из четырёх валидаторов и управляет ею.
+
+## Какой бинарный файл выбрать? {#which-binary-should-i-use}
+
+- Используйте `iroha3d`, когда запускаете или обслуживаете узлы вне публичного релиза валидатора Taira.
+- Используйте `iroha3d_taira --sora` только для канонического развёртывания валидатора Taira; эта программа требует соблюдения профиля Taira для цепочки, хранилища и подписанта среды выполнения. Она работает только в системах Unix.
+- Используйте `iroha`, если нужно запрашивать реестр, отправлять транзакции или просматривать конечные точки оператора.
+- Используйте `kagami`, когда вам нужны ключи, манифесты генезиса, комплекты профилей или файлы локальной сети.

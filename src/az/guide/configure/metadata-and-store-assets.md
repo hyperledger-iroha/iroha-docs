@@ -1,53 +1,53 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/metadata-and-store-assets.md
-translation_source_hash: b538b2cad11d4fd3b2b7d201a20882389049d3e4453f11baa6f854861bda6b51
+translation_source_hash: 444ea6dbe14a1169815a19ec28b1dcb3888e9561718e348b5e46077ac2e56174
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Meta məlumatlar və blokçeyn dəftərxanası Saxlama Seçimləri {#metadata-and-ledger-storage-choices}
+# Metaməlumat və reyestrdə saxlama seçimləri {#metadata-and-ledger-storage-choices}
 
-Iroha 3 məlumat modeli ixtiyari açar-dəyər məlumatları üçün ayrıca `Store` aktiv növü yoxdur. Aşağıdakı saxlama seçimlərindən istifadə edin.
+Iroha 3 məlumat modelində ixtiyari açar-dəyər məlumatı üçün ayrıca `Store` aktiv tipi yoxdur. Aşağıdakı saxlama seçimlərindən istifadə edin.
 
 ## Metaməlumat {#metadata}
 
-Blokçeyn dəftər obyektinə aid kiçik JSON sahələr üçün [metaməlumat](/az/blockchain/metadata.md) -dan istifadə edin:
+Reyestr obyektinə aid kiçik JSON sahələri üçün [metaməlumatdan](/az/blockchain/metadata.md) istifadə edin:
 
-- göstərilən adlar və etiketlər
-- inteqrasiya identifikatorları
+- görünən adlar və etiketlər
+- inteqrasiya ID-ləri
 - kiçik siyasət bayraqları
-- kriptoloji xəşlər, URIs, CIDs və ya SoraFS yolları ki, daha böyük yükə işarə edir
+- daha böyük məzmunu göstərən heşlər, URI, CID və ya SoraFS yolları
 
-Metaməlumat dünya vəziyyətinin bir hissəsidir və ona sahib olan obyektlə birlikdə qaytarılır. Açarları sabit saxlayın, dəyərləri sıxlaşdırın və icazələri açıq şəkildə göstərin. Böyük sənədləri, qeydləri və ya yüksək dəyişkən tətbiq vəziyyətini birbaşa metaməlumatda saxlamayın.
+Metaməlumat qlobal vəziyyətin bir hissəsidir və ona sahib olan obyektlə birlikdə qaytarılır. Açarları sabit, dəyərləri yığcam, icazələri isə açıq göstərilmiş saxlayın. Böyük sənədləri, loqları və ya tez-tez dəyişən tətbiq vəziyyətini birbaşa metaməlumatda saxlamayın.
 
-## Rəqəmsal Aktivlər və NFTs {#numeric-assets-and-nfts}
+## Ədədi aktivlər və NFT {#numeric-assets-and-nfts}
 
-Dövlət dəyər daşıdıqda [aktivlər](/az/blockchain/assets.md) və [NFTs](/az/blockchain/nfts.md)-dən istifadə edin:
+Vəziyyət dəyər daşıdıqda [aktivlərdən](/az/blockchain/assets.md) və [NFT](/az/blockchain/nfts.md) obyektlərindən istifadə edin:
 
-- dəyişdirilə bilən balanslar üçün rəqəmsal aktivlər
-- NFTs unikal olaraq sahib olunan qeydlər üçün
-- [RWAs](/az/blockchain/rwas.md) və digər domenə xas obyektlər aktiv məlumat modeli onları göstərdikdə
+- əvəzolunan balanslar üçün ədədi aktivlər
+- hər birinin bir sahibi olan unikal qeydlər üçün NFT
+- [RWA](/az/blockchain/rwas.md) və aktiv məlumat modeli təqdim etdikdə sahəyə xas digər obyektlər
 
-Aktivlər və NFTs öz şəxsiyyət nömrələrinə, həyat dövrü hadisələrinə, ötürülmə davranışına və icazə yoxlamalarına malikdirlər. Sahibliyin, çatışmazlığın və ya ötürmə tarixçəsinin vacib olduğu hallarda onlar metadan daha yaxşıdır.
+Aktivlərin və NFT obyektlərinin öz ID-ləri, həyat dövrü hadisələri, köçürmə davranışı və icazə yoxlamaları var. Sahiblik, məhdud say və ya köçürmə tarixçəsi vacib olduqda onlar metaməlumatdan daha uyğundur.
 
-## Zəncirdənkənar Məlumat {#off-chain-data}
+## Zəncirdənkənar məlumat {#off-chain-data}
 
-Böyük və ya dəyişkən məlumatlar üçün off-chain yaddaşdan istifadə edin. Yalnız stabil bir istinadı on-chain yadda saxlayın, məsələn:
+Böyük və ya dəyişkən məzmun üçün zəncirdənkənar yaddaşdan istifadə edin. Zəncirdə yalnız sabit istinad saxlayın, məsələn:
 
-- məzmun kriptoqrafik xeş
+- məzmunun heşi
 - a URI
-- bir SoraFS yol və ya texniki manifest istinadı
-- tətbiq sübutu tərəfindən istifadə olunan kompakt kriptoqrafik öhdəlik dəyəri
+- SoraFS yolu və ya manifest istinadı
+- tətbiq sübutunun istifadə etdiyi yığcam kommitment
 
-Bu, WSV-i kiçik saxlayır və eyni zamanda tətbiqlərin zəncirdənkənar məlumatın zəncirdəki istinada uyğun olduğunu yoxlamağa imkan verir.
+Bu, qlobal vəziyyət görünüşünü (WSV) kiçik saxlayır, eyni zamanda tətbiqlərə zəncirdənkənar məzmunun zəncirdəki istinada uyğun olduğunu yoxlamağa imkan verir.
 
-## Yerləşməyi Seçmək {#choosing-a-location}
+## Saxlama yerinin seçilməsi {#choosing-a-location}
 
-Bu qaydaya əməl edin:
+Bu sadə qaydaya əməl edin:
 
-- Əgər bu, blokçeyn jurnal obyektinin kompakt atributudursa, metadatalardan istifadə edin.
-- Əgər onun dəyəri varsa və ya ötürülə bilirsə, onu aktiv, NFT və ya domen-özəl obyekt kimi modelləşdirin.
-- Əgər o, böyükdürsə, yüksək dövriyyəlidirsə və ya tətbiq-özəlidisə, onu WSV-dən kənarda saxlayın və zəncirdə yoxlanıla bilən bir istinad qoyun.
+- Reyestr obyektinin yığcam atributudursa, metaməlumatdan istifadə edin.
+- Dəyər daşıyırsa və ya köçürülə bilirsə, onu aktiv, NFT və ya sahəyə xas obyekt kimi modelləşdirin.
+- Böyükdürsə, tez-tez dəyişirsə və ya yalnız tətbiqə aiddirsə, onu WSV-dən kənarda saxlayın və zəncirə yoxlanıla bilən istinad yazın.
 
-Metaməlumat icazələri üçün baxın [İcazə Jetonları](/az/reference/permissions.md).
+Metaməlumat icazələri üçün [İcazə tokenləri](/az/reference/permissions.md) səhifəsinə baxın.

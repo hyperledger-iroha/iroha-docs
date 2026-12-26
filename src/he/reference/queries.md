@@ -1,128 +1,231 @@
 ---
 translation_locale: he
 translation_source: /reference/queries.md
-translation_source_hash: 88dba1142d7b6a452a5f56d56640ceef47a52ca28e296d6d0ee5992b9005c3bb
+translation_source_hash: c64a3f84f65e952ae5b98088a9e850fd4ff48853f0eabcd32e167178015fc0d7
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # שאילתות {#queries}
 
-דרישות Iroha קוראים את מצב הספר הגדול ללא שינוי בו. מודל הנתונים הנוכחי חושף שני צורות חיפוש רחבות:
+שאילתות Iroha קוראות את מצב ספר החשבונות בלי לשנות אותו. מודל הנתונים הנוכחי חושף שתי צורות כלליות של שאילתות:
 
-- **שאילתות יחידניות**, המחזירות אובייקט אחד או ערך אחד
-- **שאילתות איטרטיביות**, המחזירות זרם או אוסף ואפשר לשלב אותן עם סינון, מיון, projection ועימוד כאשר סוג השאילתה תומך בכך
+- **שאילתות יחידות**, שמחזירות אובייקט אחד או ערך אחד
+- **שאילתות איטרביליות**, שמחזירות זרם או אוסף, ואפשר לשלב אותן עם סינון, מיון, בחירת שדות ועימוד כשסוג השאילתה תומך בכך
 
-השתמשו בבוני SDK בעלי טיפוס או ב־CLI במקום להרכיב מעטפות שאילתה ידנית. השמות להלן הם טיפוסי השאילתה הנוכחיים מתוך `iroha_data_model::query`.
+השתמשו בפונקציות הבנייה עם הטיפוסים של ה-SDK או ב-CLI, ואל תבנו מעטפות של שאילתות ידנית. השמות שלהלן הם סוגי השאילתות הנוכחיים ש-`iroha_data_model::query` חושף.
 
-## זמן ההפעלה וההסדר {#runtime-and-configuration}
+## מי יכול להריץ שאילתה {#who-can-run-a-query}
 
-|שאילתה |מטרה.|
+על שאילתה חותם חשבון רשום, ורכיב הביצוע בודק מה החשבון הזה רשאי לקרוא. בעמודה **גישה** שבכל טבלה מופיעים הערכים האלה, לפי רכיב הביצוע של ברירת המחדל:
+
+| גישה | מי יכול להריץ את השאילתה |
 | --- | --- |
-|`FindAbiVersion` |תחזירו את הגרסה של ABI. |
-|`FindExecutorDataModel` |תחזיר את תיאור דגם הנתונים של המוציא לפועל. |
-|`FindParameters` |להחזיר את פרמטרי ההסדר של המפעיל על שרשרת. |
+| כל חשבון | כל חשבון רשום. |
+| נושא השאילתה | החשבון שהשאילתה עוסקת בו, מחזיק ב-`CanReadAccountData` עבור אותו חשבון, או מחזיק ב-`CanReadAllLedgerData`. |
+| כל ספר החשבונות | מחזיק ב-`CanReadAllLedgerData`. |
 
-## חשבונות ורישיון {#accounts-and-permissions}
+ערכים אחרים מציינים את החשבון או את [אסימון ההרשאה](/he/reference/permissions.md) הדרוש. אפשר להעניק את `CanReadAllLedgerData` רק בבלוק הבראשית, ולכן בחרו את המחזיקים בו לפני שאתם משיקים רשת.
 
-|שאילתה |מטרה.|
+## סביבת ריצה ותצורה {#runtime-and-configuration}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindAbiVersion` | החזרת גרסת ה-ABI של רכיב הביצוע. | כל חשבון |
+| `FindExecutorDataModel` | החזרת התיאור של מודל הנתונים של רכיב הביצוע. | כל חשבון |
+| `FindParameters` | החזרת פרמטרי התצורה של רכיב הביצוע שבשרשרת. | כל חשבון |
+
+## חשבונות והרשאות {#accounts-and-permissions}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindAccountById` | איתור חשבון אחד לפי מזהה חשבון קנוני. | נושא השאילתה |
+| `FindAccountController` | החזרת המפתח או המדיניות מרובת החתימות ששולטים בחשבון. | נושא השאילתה |
+| `FindAccountByAlias` | פענוח של כינוי חשבון לחשבון. | `CanResolveAccountAlias` |
+| `FindAccounts` | רשימת החשבונות הרשומים. | כל ספר החשבונות |
+| `FindAccountIds` | רשימת מזהי החשבונות הרשומים. | כל ספר החשבונות |
+| `FindAccountsWithAsset` | רשימת החשבונות שמחזיקים בהגדרת נכס נתונה. | כל ספר החשבונות |
+| `FindAliasesByAccountId` | רשימת הכינויים שמקושרים לחשבון. | נושא השאילתה, וגם `CanResolveAccountAlias` |
+| `FindAccountRecoveryPolicyByAlias` | איתור מדיניות השחזור של כינוי. | `CanResolveAccountAlias` |
+| `FindAccountRecoveryRequestByAlias` | איתור בקשת השחזור של כינוי. | `CanResolveAccountAlias` |
+| `FindRoles` | רשימת התפקידים. | כל ספר החשבונות |
+| `FindRoleIds` | רשימת מזהי התפקידים. | כל ספר החשבונות |
+| `FindRolesByAccountId` | רשימת התפקידים שהוענקו לחשבון. | נושא השאילתה |
+| `FindPermissionsByAccountId` | רשימת ההרשאות שהוענקו לחשבון. | נושא השאילתה |
+
+## דומיינים ועמיתים {#domains-and-peers}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindDomainById` | איתור דומיין אחד לפי `DomainId`. | כל חשבון |
+| `FindDomains` | רשימת הדומיינים הרשומים. | כל חשבון |
+| `FindDomainsByAccountId` | רשימת הדומיינים שבבעלות חשבון. | נושא השאילתה |
+| `FindDomainEndorsements` | רשימת הרשומות של הבעות התמיכה בדומיינים. | כל ספר החשבונות |
+| `FindDomainEndorsementPolicy` | החזרת המדיניות של הבעות התמיכה בדומיין. | כל חשבון |
+| `FindDomainCommittee` | החזרת ועדת הדומיין. | כל חשבון |
+| `FindPeers` | רשימת העמיתים המהימנים שספר החשבונות מכיר. | כל ספר החשבונות |
+
+## נכסים, NFT ו-RWA {#assets-nfts-and-rwas}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindAssets` | רשימת יתרות הנכסים. | כל ספר החשבונות |
+| `FindAssetDefinitions` | רשימת הגדרות הנכסים. | כל ספר החשבונות |
+| `FindAssetsByAccountId` | רשימת הנכסים שחשבון מחזיק. | נושא השאילתה |
+| `FindAssetById` | איתור יתרת נכס אחת לפי `AssetId`. | נושא השאילתה (המחזיק) |
+| `FindAssetDefinitionById` | איתור הגדרת נכס אחת לפי מזהה. | כל חשבון |
+| `FindAssetDefinitionDirectHome` | איתור מרחב הנתונים שהגדרת נכס נמצאת בבעלותו הישירה. | כל חשבון |
+| `FindNfts` | רשימת ה-NFT. | כל ספר החשבונות |
+| `FindNftById` | איתור NFT אחד לפי מזהה. | כל ספר החשבונות |
+| `FindNftsByAccountId` | רשימת ה-NFT שבבעלות חשבון. | נושא השאילתה |
+| `FindNftSaleOfferById` | איתור הצעת מכירה אחת של NFT. | כל ספר החשבונות |
+| `FindRwas` | רשימת המנות הרשומות של נכסים מהעולם האמיתי. | כל ספר החשבונות |
+
+השאילתות האלה קוראות רשומות של זהות ושל מוסדות שבעל נכס יכול לצרף להגדרה:
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindAssetUidPoliciesV1` | רשימת סוגי המדיניות לכל אדם בנכס, או בחירת מדיניות אחת. | בעל ההגדרה |
+| `FindAssetUidEnrollmentV1` | הצגה אם נכס דורש שכל מחזיק בו יהיה רשום. | בעל ההגדרה |
+| `FindAssetFiContextV1` | החזרת ההקשר של המוסד הפיננסי של נכס. | בעל ההגדרה |
+| `FindAssetFiLinkV1` | החזרת המוסד שארנק מקושר אליו עבור נכס. | בעל ההגדרה או הארנק |
+| `FindAssetFiTransferReceiptV1` | איתור קבלה אחת של העברה בין מוסדות. | בעל ההגדרה או הארנק |
+
+## מכשירים פיננסיים {#financial-instruments}
+
+להוראות שיוצרות את הרשומות האלה, ראו [מכשירים פיננסיים](/he/blockchain/financial-instruments.md).
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindBonds` | רשימת איגרות החוב. | כל ספר החשבונות |
+| `FindBondById` | איתור איגרת חוב אחת. | כל ספר החשבונות |
+| `FindRepoAgreements` | רשימת הסכמי הרכישה החוזרת. | כל ספר החשבונות |
+| `FindSettlementReceiptById` | איתור הקבלה של סליקה אחת שהושלמה. | נושא השאילתה (החשבון שבמזהה הסליקה) |
+| `FindFxCorridorPolicyRegistry` | החזרת המדיניות של כל מסדרונות FX. | כל ספר החשבונות |
+| `FindFxCorridorPolicyById` | איתור המדיניות של מסדרון FX אחד. | כל ספר החשבונות |
+
+## רשומות נאמנות והוכחות {#escrow-and-proof-records}
+
+שאילתות הנאמנות בודקות את הרשומות שנוצרו באמצעות [ISI לנאמנות מובנית לנכסים](/he/blockchain/escrow.md), כולל נאמנויות של זירות מסחר, נעילות נכסים כלליות ונאמנויות מותנות.
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindAssetEscrows` | רשימת הרשומות של נאמנויות נכסים. | כל ספר החשבונות |
+| `FindAssetEscrowById` | איתור נאמנות נכס אחת לפי מזהה. | כל ספר החשבונות |
+| `FindAssetEscrowsBySeller` | רשימת נאמנויות הנכסים לפי מוכר. | נושא השאילתה (המוכר) |
+| `FindAssetEscrowsByBuyer` | רשימת נאמנויות הנכסים לפי קונה. | נושא השאילתה (הקונה) |
+| `FindAssetEscrowsByStatus` | רשימת נאמנויות הנכסים לפי סטטוס. | כל ספר החשבונות |
+| `FindAssetEscrowsByAssetDefinitionV1` | רשימת כל הנאמנויות של הגדרת נכס אחת. | בעל ההגדרה |
+| `FindProofRecordById` | איתור רשומת הוכחה אחת לפי מזהה. | כל ספר החשבונות |
+| `FindProofRecords` | רשימת רשומות ההוכחה. | כל ספר החשבונות |
+| `FindProofRecordsByBackend` | רשימת רשומות ההוכחה של מנוע הוכחה. | כל ספר החשבונות |
+| `FindProofRecordsByStatus` | רשימת רשומות ההוכחה לפי סטטוס. | כל ספר החשבונות |
+| `FindExecutionProofVerificationById` | איתור הקבלה של הוכחת הרצה אחת שאומתה. | כל חשבון |
+
+## Nexus, זמינות נתונים וחבילות {#nexus-data-availability-and-packages}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindFeeSponsorPrograms` | רשימת תוכניות מימון העמלות. | כל ספר החשבונות |
+| `FindFeeSponsorProgramIds` | רשימת המזהים של תוכניות מימון העמלות. | כל ספר החשבונות |
+| `FindFeeSponsorProgramById` | איתור תוכנית אחת למימון עמלות. | נושא השאילתה (המממן) |
+| `FindFeeSponsorProgramsBySponsor` | רשימת התוכניות של מממן אחד. | נושא השאילתה (המממן) |
+| `FindDataspaceNameOwnerById` | איתור הבעלים של שם מרחב נתונים. | כל חשבון |
+| `FindDaPinIntentByTicket` | איתור כוונת נעיצה של זמינות נתונים לפי כרטיס. | כל ספר החשבונות |
+| `FindDaPinIntentByManifest` | איתור כוונת נעיצה לפי הפניה למניפסט. | כל ספר החשבונות |
+| `FindDaPinIntentByAlias` | איתור כוונת נעיצה לפי כינוי. | כל ספר החשבונות |
+| `FindDaPinIntentByLaneEpochSequence` | איתור כוונת נעיצה לפי נתיב, תקופה ומספר סידורי. | כל ספר החשבונות |
+| `FindMusubiExactPackageV1` | קריאת רשומה מדויקת אחת של חבילה ושל המהדורות הנוכחיות שלה. | כל חשבון |
+| `FindMusubiExactReleaseV1` | קריאת תמונת מצב מדויקת אחת של גרסה. | כל חשבון |
+| `FindMusubiProviderBundleAttestationV1` | קריאת ההצהרה של ספק אחד על חבילת ארכיון. | כל חשבון |
+| `FindMusubiResolverIndexV1` | קריאה בעימוד של אינדקס הפותר הסופי. | כל חשבון |
+| `FindMusubiVersionsV1` | קריאה בעימוד של הגרסאות הסופיות של חבילה אחת. | כל חשבון |
+| `FindMusubiMaintainersV1` | קריאה בעימוד של מתחזקים שאישרו ושל הזמנות ממתינות. | כל חשבון |
+| `FindMusubiArchiveLocationsV1` | קריאה בעימוד של המיקומים הסופיים ב-SoraFS של ארכיון אחד. | כל חשבון |
+| `FindMusubiArchiveRetentionV1` | קריאה בעימוד של רשומות שמירת הארכיון. | כל חשבון |
+| `FindMusubiAliasV1` | קריאת היעד והמהדורה הנוכחיים של כינוי גלובלי. | כל חשבון |
+| `FindMusubiAliasHistoryV1` | קריאה בעימוד של היסטוריית שינויי היעד של כינוי גלובלי, שאינה ניתנת לשינוי. | כל חשבון |
+| `FindMusubiOrderedPrefixV1` | קריאה בעימוד של חבילות תחת קידומת מבנית מסודרת אחת. | כל חשבון |
+
+## אורקלים וקישורים לרשתות חברתיות {#oracles-and-social-bindings}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindOracleFeeds` | רשימת מקורות הנתונים של אורקלים. | כל חשבון |
+| `FindOracleFeedById` | איתור מקור נתונים אחד של אורקל. | כל חשבון |
+| `FindOracleHistoryByFeedId` | רשימת ההיסטוריה השמורה של מקור נתונים. | כל ספר החשבונות |
+| `FindOracleProviderStatsByFeedId` | רשימת הסטטיסטיקה של הספקים עבור מקור נתונים. | כל ספר החשבונות |
+| `FindOracleProviderStatsByKey` | איתור הסטטיסטיקה של ספק אחד עבור מקור נתונים אחד. | כל ספר החשבונות |
+| `FindOracleDisputes` | רשימת המחלוקות על אורקלים. | כל ספר החשבונות |
+| `FindOracleDisputesByFeedId` | רשימת המחלוקות על מקור נתונים. | כל ספר החשבונות |
+| `FindOracleDisputeById` | איתור מחלוקת אחת. | כל ספר החשבונות |
+| `FindOracleChanges` | רשימת השינויים המוצעים במקורות נתונים. | כל ספר החשבונות |
+| `FindOracleChangeById` | איתור שינוי מוצע אחד במקור נתונים. | כל ספר החשבונות |
+| `FindDefiOracleAttestationsByKey` | רשימת הצהרות האורקל של DeFi עבור דומיין ונושא. | כל ספר החשבונות |
+| `FindLatestDefiOracleAttestation` | איתור הצהרת האורקל האחרונה של DeFi עבור דומיין ונושא. | כל ספר החשבונות |
+| `FindTwitterBindingByHash` | איתור קישור ל-Twitter לפי ערך גיבוב. | כל ספר החשבונות |
+| `FindTwitterBindingsByUaid` | רשימת הקישורים ל-Twitter של חשבון אוניברסלי. | כל ספר החשבונות |
+
+## טריגרים, חוזים, עסקאות ובלוקים {#triggers-contracts-transactions-and-blocks}
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindActiveTriggerIds` | רשימת המזהים של הטריגרים הפעילים. | כל ספר החשבונות |
+| `FindTriggers` | רשימת הטריגרים. | כל ספר החשבונות |
+| `FindTriggerById` | איתור טריגר אחד לפי מזהה. | כל ספר החשבונות |
+| `FindContractManifestByArtifactId` | איתור מניפסט של חוזה חכם לפי מרחב נתונים וגיבוב הקוד. | כל חשבון |
+| `FindGameSessionById` | איתור סבב משחק אחד. | כל חשבון |
+| `FindReplayGameSessionById` | איתור סבב משחק אחד בהרצה חוזרת, עם הקלט החתום שלו. | כל חשבון |
+| `FindTransactions` | רשימת העסקאות שאושרו סופית. | כל ספר החשבונות, או נושא השאילתה כשהמסנן בוחר חשבון חותם מדויק אחד |
+| `FindBlocks` | רשימת הבלוקים. | כל ספר החשבונות |
+| `FindBlockHeaders` | רשימת כותרות הבלוקים. | כל ספר החשבונות |
+
+## SoraFS {#sorafs}
+
+שאילתות SoraFS קוראות רשומות אחסון שספר החשבונות מחזיק.
+
+| שאילתה | מטרה | גישה |
+| --- | --- | --- |
+| `FindSorafsProviderOwner` | איתור הבעלים של ספק SoraFS. | כל חשבון |
+| `FindSorafsPinManifest`, `FindSorafsPinManifests` | קריאת מניפסט נעיצה אחד או קריאה בעימוד של כולם. | כל חשבון |
+| `FindSorafsOrderbookPolicy`, `FindSorafsOrderbookStatus` | קריאת המדיניות והמונים של ספר ההצעות לאחסון. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookOrderById`, `FindSorafsOrderbookOrders` | קריאת הצעות. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookCancellationByOrderId` | קריאת הביטול של הצעה. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookTradeById`, `FindSorafsOrderbookTrades` | קריאת עסקאות מסחר. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookReceiptById`, `FindSorafsOrderbookReceipts` | קריאת קבלות סליקה. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookChannelById`, `FindSorafsOrderbookChannels` | קריאת ערוצי סליקה. | `CanSetSorafsPricing` |
+| `FindSorafsOrderbookEvents` | קריאה בעימוד של אירועי ספר ההצעות. | `CanSetSorafsPricing` |
+| `FindSorafsReservePolicy` | קריאת מדיניות הרזרבה ודמי החכירה. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveProviderById`, `FindSorafsReserveProviders` | קריאת חשבונות הרזרבה של ספקים. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveMovementById`, `FindSorafsReserveMovements` | קריאת תנועות ברזרבה. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveAppealById`, `FindSorafsReserveAppeals` | קריאת ערעורים על הרזרבה. | `CanSetSorafsReservePolicy` |
+| `FindSorafsReserveEvents` | קריאה בעימוד של אירועי הרזרבה. | `CanSetSorafsReservePolicy` |
+| `FindSorafsRepairTask`, `FindSorafsRepairTasks` | קריאת משימות תיקון. | כל חשבון |
+| `FindSorafsRepairStatus`, `FindSorafsRepairEvents` | קריאת המונים והאירועים של התיקון. | כל חשבון |
+| `FindSorafsProofOutcome`, `FindSorafsProofOutcomeEvents` | קריאת תוצאות של הוכחות אחסון. | כל חשבון |
+| `FindSorafsPopIssuerPolicy`, `FindSorafsPopRegistryStatus` | קריאת מדיניות המנפיק של PoP ומוני המרשם. | כל חשבון |
+| `FindSorafsPopCredentialCommitmentByDigest`, `FindSorafsPopCommitmentRootByVersion` | קריאת התחייבויות של אישורי PoP. | כל חשבון |
+| `FindSorafsPopRevocationPublicationByVersion`, `FindSorafsPopRevocationByNonceCommitment` | קריאת שלילות של PoP. | כל חשבון |
+| `FindSorafsPopAuditDigestBySequence` | קריאת רשומת ביקורת אחת של PoP. | כל חשבון |
+| `FindSorafsCitizenBondBySerialCommitment`, `FindSorafsCitizenBondSnapshot` | קריאת התחייבויות של ערבונות אזרחים. | כל ספר החשבונות |
+| `FindSorafsReputationJournalAuthorityPolicy` | קריאת המדיניות לרישום המוניטין. | `CanManageSorafsReputationJournalPolicy`, `CanRecordSorafsReputationJournal` או `CanResolveSorafsCapacityDispute` |
+| `FindSorafsReputationJournalEventBySourceId`, `FindSorafsReputationJournalEvents` | קריאת רשומות מוניטין. | כל חשבון |
+| `FindSorafsModerationPolicy`, `FindSorafsModerationStatus` | קריאת המדיניות והמונים של הפיקוח על תוכן. | כל חשבון |
+| `FindSorafsModerationAppeal`, `FindSorafsModerationCase` | קריאת ערעור אחד או תיק אחד. | כל חשבון |
+| `FindSorafsModerationCommit`, `FindSorafsModerationReveal` | קריאת ההתחייבות או החשיפה של מושבע. | כל חשבון |
+| `FindSorafsModerationChallenge`, `FindSorafsModerationOutcome` | קריאת השגה או תוצאה. | כל חשבון |
+| `FindSorafsModerationNoShow`, `FindSorafsModerationEvents` | קריאת קנסות על אי-הופעה ואירועים. | כל חשבון |
+| `FindSorafsModerationJurorEligibility` | קריאת הכשירות של מושבע. | המושבע, או `CanManageSorafsModeration` |
+| `FindSorafsModerationSnapshot` | קריאת תמונת מצב מלאה של הפיקוח על תוכן. | `CanManageSorafsModeration` |
+
+## סינון ועימוד {#filtering-and-pagination}
+
+שאילתות איטרביליות יכולות לתמוך בפרדיקטים ובבוררים. השתמשו במסננים עם טיפוסים שמיועדים לשאילתה מתוך ה-SDK, כדי שקלט המסנן יתאים לטיפוס הפלט של השאילתה. לקבוצות תוצאות גדולות, השתמשו בפרמטרים של השאילתה כגון סמן ומגבלה, ואל תביאו את כל השורות בבת אחת.
+
+| פרמטר | משמעות |
 | --- | --- |
-|`FindAccountById` |תמצא חשבון אחד לפי חשבון קנוני ID. |
-|`FindAccountByAlias` |לפתור חשבון בשם חשבון. |
-|`FindAccounts` |רשימה של חשבונות רשומים. |
-|`FindAccountIds` |רשימה חשבון רשום IDs. |
-|`FindAccountsWithAsset` |רשימה של חשבונות שיש להם תיאור נכס מסוים. |
-|`FindAliasesByAccountId` |רשימה של שם כינוי קשור לחשבון. |
-|`FindAccountRecoveryPolicyByAlias` |תמצא את מדיניות השיקום של שם פרטי. |
-|`FindAccountRecoveryRequestByAlias` |תמצא את בקשת השיקום עבור שם פרטי. |
-|`FindRoles` |רשימת תפקידים.|
-|`FindRoleIds` |תפקיד רשימה IDs. |
-|`FindRolesByAccountId` |רשימה של תפקידים שניתנו לחשבון. |
-|`FindPermissionsByAccountId` |רשימה של הרשויות שניתנו לחשבון. |
+| `limit`, `offset` | כמה שורות להחזיר בסך הכול, ועל כמה לדלג בהתחלה. |
+| `fetch_size` | כמה שורות להחזיר באצווה אחת. ברירת המחדל היא 100 והמרבי הוא 10,000. |
+| `sort_by_metadata_key`, `order` | מיון השורות לפי מפתח מטא-נתונים, בסדר עולה או יורד. |
 
-## דומיינים וצמתים {#domains-and-peers}
-
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindDomainById` |תמצא תחום אחד ב `DomainId`. |
-|`FindDomains` |רשימה של תחומים רשומים. |
-|`FindDomainsByAccountId` |רשימה דומנים בבעלות חשבון. |
-|`FindDomainEndorsements` |רשום רישומי אישור תחום. |
-|`FindDomainEndorsementPolicy` |תחזיר את מדיניות אישור הדומיין. |
-|`FindDomainCommittee` |תחזיר את ועדת הדומיין.|
-|`FindPeers` |רשימה של צמתים אמינים ידועים בספר. |
-
-## נכסים, NFTs, ו RWAs {#assets-nfts-and-rwas}
-
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindAssets` |רשימה של סולציות נכסים. |
-|`FindAssetsDefinitions` |רשימה של הגדרות נכסים. |
-|`FindAssetsByAccountId` |רשימה של נכסים שנחזיקו בחשבון. |
-|`FindAssetById` |מצא סכום נכס אחד על ידי `AssetId`. |
-|`FindAssetDefinitionById` |מצא הגדרה אחת של נכס על ידי ID. |
-|`FindNfts` |רשימה NFTs. |
-|`FindNftsByAccountId` |רשימה NFTs בבעלות חשבון. |
-|`FindRwas` |רשימה רשומה של נכסים אמיתיים. |
-
-## רשומות נאמנות והוכחה {#escrow-and-proof-records}
-
-שאילתות נאמנות בודקות את הרשומות שנוצרו על ידי [ה־ISIs של נאמנות מובנית לנכסים](/he/blockchain/escrow.md), ובהן נאמנויות של זירת מסחר, נעילות נכסים כלליות ורשומות נאמנות אנונימיות.
-
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindAssetEscrows` |מציג רשומות נאמנות לנכסים. |
-|`FindAssetEscrowById` |מוצא נאמנות נכסים אחת לפי ID. |
-|`FindAssetEscrowsBySeller` |מציג נאמנויות נכסים לפי מוכר. |
-|`FindAssetEscrowsByBuyer` |מציג נאמנויות נכסים לפי קונה. |
-|`FindAssetEscrowsByStatus` |מציג נאמנויות נכסים לפי מצב. |
-|`FindAnonymousAssetEscrows` |מציג רשומות נאמנות אנונימית לנכסים.|
-|`FindAnonymousAssetEscrowById` |מוצא נאמנות אנונימית אחת לנכסים לפי ID. |
-|`FindAnonymousAssetEscrowsBySeller` |מציג נאמנויות אנונימיות לפי מוכר.|
-|`FindAnonymousAssetEscrowsByBuyer` |מציג נאמנויות אנונימיות לפי קונה.|
-|`FindAnonymousAssetEscrowsByStatus` |מציג נאמנויות אנונימיות לפי מצב. |
-|`FindProofRecordById` |מוצא רשומת הוכחה אחת לפי ID. |
-|`FindProofRecords` |מציג רשומות הוכחה.|
-|`FindProofRecordsByBackend` |מציג רשומות הוכחה עבור מנגנון הוכחה. |
-|`FindProofRecordsByStatus` |מציג רשומות הוכחה לפי מצב. |
-
-## Nexus, זמינות הנתונים וארכיבים {#nexus-data-availability-and-packages}
-
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindRepoAgreements` |רשימה של הסכמי אחסון שמוצאים על שרשרת. |
-|`FindTwitterBindingByHash` |לפתור קישור טוויטר באמצעות האש. |
-|`FindDaPinIntentByTicket` |תמצאו כוונה של קישור זמינות נתונים לפי כרטיס.|
-|`FindDaPinIntentByManifest` |תמצאו כוונה של סימן על ידי התייחסות מפורשת. |
-|`FindDaPinIntentByAlias` |תמצאי כוונה של סימן תחת השם.|
-|`FindDaPinIntentByLaneEpochSequence` |תמצאו כוונה של סינור לפי שדה, תקופה וסדר. |
-|`FindLaneRelayEnvelopeByRef` |תמצא מעטפה מאושרת.|
-|`FindSorafsProviderOwner` |לפתור את הבעלים של ספק SoraFS. |
-|`FindDataspaceNameOwnerById` |לפתור בעל שמות חלל נתונים. |
-|`FindMusubiExactPackageV1` |קראו רישום מסגר מדויק אחד ושינויים הנוכחיים בו. |
-|`FindMusubiExactReleaseV1` |קורא תמונת מצב מדויקת אחת של הפצה.|
-|`FindMusubiProviderBundleAttestationV1` |קראו את תעודת האריכיון של ספקית אחת. |
-|`FindMusubiResolverIndexV1` |דף האינדקס של הגורם הסופי. |
-|`FindMusubiVersionsV1` |דף גרסאות סופיות עבור חבילת אחת. |
-|`FindMusubiMaintainersV1` |דף קיבל מחזיקים וזמנות ממתינות. |
-|`FindMusubiArchiveLocationsV1` |דף סיים את מקומות SoraFS לארכיון אחד. |
-|`FindMusubiArchiveRetentionV1` |דף רשומות אחסון ארכיון. |
-|`FindMusubiAliasV1` |קראו את המטרה הנוכחית וההפכה של שם גלובלי. |
-|`FindMusubiAliasHistoryV1` |תפרסם את ההיסטוריה הבלתי משתנה של התכלית העולמית. |
-|`FindMusubiOrderedPrefixV1` |חבילות עמודים תחת תצוגה מבוצעת אחת. |
-
-## גורמים, חוזים, עסקאות ובלוקים {#triggers-contracts-transactions-and-blocks}
-
-|שאילתה |מטרה.|
-| --- | --- |
-|`FindActiveTriggerIds` |מציג IDs של טריגרים פעילים. |
-|`FindTriggers` |מציג טריגרים. |
-|`FindTriggerById` |מוצא טריגר אחד לפי ID. |
-|`FindContractManifestByCodeHash` |מצא מסמך חוזים חכמים על ידי קוד האש.|
-|`FindTransactions` |רשימה של עסקאות commit. |
-|`FindBlocks` |בלוקים של רשימה.|
-|`FindBlockHeaders` |רשימה כותרות בלוק. |
-
-## סינון ושידור עמודים {#filtering-and-pagination}
-
-שאילתות איטרטיביות יכולות לתמוך ב-predicate וב-selector. השתמשו במסננים בעלי טיפוסים הייחודיים לשאילתה מתוך ה-SDK, כדי שקלט המסנן יתאים לסוג הפלט של השאילתה. עבור קבוצות תוצאות גדולות, השתמשו בפרמטרי שאילתה כגון cursor ו-limit במקום לאחזר את כל השורות בבת אחת.
+כשנותרות עוד שורות, התגובה נושאת סמן. שלחו את הסמן לאותה נקודת קצה של Torii, בחתימת אותו חשבון, כדי לקרוא את האצווה הבאה.

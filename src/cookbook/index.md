@@ -1,65 +1,63 @@
 # Iroha 3 Application Cookbook
 
-Build against Iroha 3 with small, verifiable recipes that start on the
-Taira testnet and keep Minamoto mainnet read-only. Each recipe states
-whether it is a public read, a normal funded-account write, or a
-permission-gated operation. Commands use current I105 account IDs, explicit
-fee selection, and the behavior checked in at Iroha commit
-[`0010c5a70039eac101a4846499ba9ceaf43eb65c`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c).
+Build against Iroha 3 with small, verifiable recipes. Reads use the public Taira
+testnet. Most writes run on a local network that you generate on your own
+machine, where the client account has funds and most of the permissions they
+need. Commands use I105 account IDs, explicit fee selection, and the behavior
+checked in at Iroha commit
+[`a75648058b70af6a961af0570ed8142520aeca8b`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b).
 
-Start with [Connect to Taira](./connect-to-taira.md). It creates the client
-configuration and fee metadata reused by the command-line recipes. Never
-copy a fee asset ID from this documentation: derive it from the current
-Taira faucet response.
+Start with [Launch Iroha](/get-started/launch-iroha.md) to get a local network and
+its `./localnet/client.toml`. To send transactions to the testnet, follow
+[Connect to Taira](./connect-to-taira.md), which creates `taira.client.toml`.
 
 ## Access levels
 
-- **Public** — no signer or network permission is required.
-- **Write-ready** — use a funded Taira test account, an explicit fee payer,
-  and the current fee asset returned by the faucet.
-- **Permission required** — Taira must grant the named runtime permission
-  or governed namespace. Use a generated local network when that grant is
-  not available; local success does not confer Taira authority.
+- **Public read** — runs against Taira without a signer.
+- **Taira write** — needs a Taira account funded by the faucet.
+- **Local network** — runs on a generated local network. The same commands work on
+  Taira when your account holds the domain, permission, or balance that the recipe
+  names; local success does not confer Taira authority.
 
 No cookbook recipe sends a write to Minamoto.
 
 ## Start and submit
 
-| Recipe                                                                | Taira access | What you finish with                                                 |
-| --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------- |
-| [Connect to Taira](./connect-to-taira.md)                             | Write-ready  | A funded I105 signer, live fee asset, and applied canary transaction |
-| [Submit and verify transactions](./submit-and-verify-transactions.md) | Write-ready  | A quoted transaction, terminal pipeline result, and stored receipt   |
+| Recipe                                                                | Access level | What you finish with                                               |
+| --------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| [Connect to Taira](./connect-to-taira.md)                             | Taira write  | A funded I105 account and one applied test transaction             |
+| [Submit and verify transactions](./submit-and-verify-transactions.md) | Taira write  | A quoted transaction, terminal pipeline result, and stored receipt |
 
 ## Ledger state
 
-| Recipe                                            | Taira access                                                 | What you finish with                                           |
-| ------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| [Accounts and aliases](./accounts-and-aliases.md) | Permission required                                          | An I105 account plus a resolvable human-readable alias         |
-| [Fungible assets](./fungible-assets.md)           | Permission required                                          | A registered definition, minted balance, and verified transfer |
-| [NFTs](./nfts.md)                                 | Permission required                                          | A registered NFT, transferred ownership, and post-state query  |
-| [Metadata](./metadata.md)                         | Write-ready for owned objects; permission required otherwise | A metadata write followed by an exact read                     |
-| [Query ledger state](./query-ledger-state.md)     | Public for public state                                      | Paginated and filtered results without a write                 |
+| Recipe                                            | Access level                    | What you finish with                                           |
+| ------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| [Accounts and aliases](./accounts-and-aliases.md) | Public read, then local network | An I105 account plus a resolvable human-readable alias         |
+| [Fungible assets](./fungible-assets.md)           | Public read, then local network | A registered definition, minted balance, and verified transfer |
+| [NFTs](./nfts.md)                                 | Public read, then local network | A registered NFT, transferred ownership, and post-state query  |
+| [Metadata](./metadata.md)                         | Public read, then Taira write   | A metadata write followed by an exact read                     |
+| [Query ledger state](./query-ledger-state.md)     | Public read                     | Paginated and filtered results without a write                 |
 
 ## Access and automation
 
-| Recipe                                              | Taira access        | What you finish with                                           |
-| --------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
-| [Permissions and roles](./permissions-and-roles.md) | Permission required | A scoped permission collected in a reusable role               |
-| [Stream events](./stream-events.md)                 | Public              | A reconnecting SSE consumer that reconciles after a disconnect |
-| [Triggers](./triggers.md)                           | Permission required | A by-call trigger, execution receipt, and completion event     |
-| [Multisig](./multisig.md)                           | Write-ready         | A weighted multisig account and quorum-approved proposal       |
+| Recipe                                              | Access level  | What you finish with                                                  |
+| --------------------------------------------------- | ------------- | --------------------------------------------------------------------- |
+| [Permissions and roles](./permissions-and-roles.md) | Local network | A scoped permission used by another account, then collected in a role |
+| [Stream events](./stream-events.md)                 | Public read   | A reconnecting SSE consumer that reconciles after a disconnect        |
+| [Triggers](./triggers.md)                           | Local network | A by-call trigger, execution receipt, and completion event            |
+| [Multisig](./multisig.md)                           | Local network | A weighted multisig account and quorum-approved proposal              |
 
 ## Application patterns
 
-| Recipe                                  | Taira access                                                         | What you finish with                                                 |
-| --------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Smart contracts](./smart-contracts.md) | Permission required                                                  | Checked Kotodama bytecode, deployment artifacts, and a contract call |
-| [Wallet Connect](./wallet-connect.md)   | Write-ready when Connect is enabled                                  | A wallet-approved asset transfer and reconciled transaction hash     |
-| [Native escrow](./native-escrow.md)     | Write-ready for asset owners; dispute resolution requires permission | A native lock or marketplace escrow with queried final state         |
+| Recipe                                  | Access level                    | What you finish with                                            |
+| --------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
+| [Smart contracts](./smart-contracts.md) | Local network, then Taira write | A tested Kotodama contract, its deployment, and a contract call |
+| [Wallet Connect](./wallet-connect.md)   | Local network                   | A wallet-approved asset transfer and its transaction hash       |
+| [Native escrow](./native-escrow.md)     | Local network                   | A native lock or marketplace escrow with queried final state    |
 
 ## Verified example surfaces
 
-The marks below describe runnable examples in each recipe, not every SDK
+The marks below describe the examples in each recipe, not every SDK
 that can access the feature.
 
 | Recipe                | HTTP / curl | CLI | Rust | JavaScript | Python | Kotodama |
@@ -72,11 +70,11 @@ that can access the feature.
 | Metadata              |      ✓      |  ✓  |  —   |     —      |   —    |    —     |
 | Query ledger state    |      ✓      |  ✓  |  ✓   |     ✓      |   —    |    —     |
 | Permissions and roles |      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-| Stream events         |      ✓      |  —  |  —   |     ✓      |   —    |    —     |
+| Stream events         |      ✓      |  ✓  |  —   |     ✓      |   —    |    —     |
 | Triggers              |      —      |  ✓  |  ✓   |     —      |   —    |    —     |
 | Multisig              |      —      |  ✓  |  ✓   |     —      |   —    |    —     |
 | Smart contracts       |      —      |  ✓  |  —   |     —      |   —    |    ✓     |
-| Wallet Connect        |      ✓      |  —  |  ✓   |     ✓      |   —    |    —     |
+| Wallet Connect        |      —      |  ✓  |  ✓   |     ✓      |   —    |    —     |
 | Native escrow         |      —      |  —  |  ✓   |     ✓      |   ✓    |    ✓     |
 
 Each recipe links to production architecture, operations, SDK, and API

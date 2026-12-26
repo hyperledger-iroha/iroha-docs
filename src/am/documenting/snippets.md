@@ -3,35 +3,35 @@ translation_locale: am
 translation_source: /documenting/snippets.md
 translation_source_hash: 48d6670f100c7c6368fa03f163c9ff9e0322d36e51c22f89562b23b0e2ee2a2f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# የኮድ ቅንጥቦች {#code-snippets}
+# የኮድ ቅንጫቢዎች {#code-snippets}
 
 የመነጩ ቅንጥቦች ምሳሌዎችን ካመነጫቸው የ Iroha ክለሳ ኮድ፣ ውቅር እና ስኪማዎች ጋር እንደተያያዙ ያቆያሉ።
 
-## መንፈስን የሚያድስ Iroha አርቲፋክቶች {#refreshing-iroha-artifacts}
+## ከIroha የተገኙ ፋይሎችን ማደስ {#refreshing-iroha-artifacts}
 
-መደበኛ የጣቢያ ግንባታዎች የአውታረ መረብ መዳረሻ ወይም የወንድም ወይም እህት ማከማቻ እንዳያስፈልጋቸው Iroha የተገኙ ቅንጥቦች ተመዝግበዋል።. በግልፅ ያድሷቸው -
+ድረ ጣቢያውን በተለመደው መንገድ ለመገንባት የአውታረ መረብ መዳረሻም ሆነ በዚያው ዋና ማውጫ ሥር ያለ ሌላ የኮድ ማከማቻ እንዳያስፈልግ ከIroha የተወሰዱት የኮድ ቅንጫቢዎች በምንጭ ኮዱ ማከማቻ ውስጥ ተመዝግበዋል። ለማደስ የሚከተለውን ትእዛዝ በቀጥታ ያስኪዱ፦
 
 ```bash
 pnpm refresh:iroha --source /path/to/iroha
 ```
 
-የተመዘገበው `etc/refresh-iroha.ts` የስራ ሂደት የንፁህ ምንጭ ፍተሻውን ከ`provenance/iroha.json` ጋር ያረጋግጣል፣ `/src/snippets` እና Torii OpenAPI ነጥብ-በ-ጊዜ ውሂብ እይታን ያድሳል፣ እና SHA-256 ምስጠራ ሃሾችን ያዘምናል። ይዘቱን እና የምንጩ ለውጦችን አንድ ላይ ይገምግሙ። መደበኛ ጥገኝነት መጫን እና VitePress ግንባታዎች ተለዋዋጭ ቅርንጫፍ ሳያመጡ ተመዝግበው የገቡ ፋይሎችን ይጠቀማሉ።
+በማከማቻው ውስጥ የተመዘገበው የ`etc/refresh-iroha.ts` የሥራ ሂደት ያልተቀየረውን የምንጭ ኮዱን የሥራ ቅጂ ከ`provenance/iroha.json` ጋር በማነጻጸር ያረጋግጣል፣ `/src/snippets` እና የTorii OpenAPI የአንድ ጊዜ ሁኔታ ቅጂን እንደገና ያመነጫል፣ የSHA-256 ሃሾችንም ያዘምናል። በይዘቱና ምንጩን በሚገልጸው መረጃ ላይ የተደረጉትን ለውጦች አብረው ይገምግሙ። ጥገኛ ጥቅሎችን በተለመደው መንገድ ሲጭኑና በVitePress ሲገነቡ ሊለወጥ የሚችል የኮድ ቅርንጫፍ ሳይወርድ በማከማቻው ውስጥ የተመዘገቡት ፋይሎች ጥቅም ላይ ይውላሉ።
 
-## ቅንጥቦችን ጨምሮ {#including-snippets}
+## ቅንጫቢዎችን ማካተት {#including-snippets}
 
-የመነጨ ወይም የአካባቢ ምንጭን ለማካተት [VitePress ኮድ-ቅንጭብ አገባብ](https://vitepress.dev/guide/markdown#import-code-snippets) ን ይጠቀሙ -
+የተመነጨ ወይም በአካባቢዎ ያለ ምንጭ ኮድ ለማካተት [የVitePress የኮድ ቅንጫቢዎች አጻጻፍ ሥርዓት](https://vitepress.dev/guide/markdown#import-code-snippets) ይጠቀሙ፦
 
 ```md
 <<< @/snippets/client.template.toml
 ```
 
-የተሰየመ ኮድ ክልል የክልሉን ስም በማያያዝ ሊካተት ይችላል -
+ስም የተሰጠውን የኮድ ክፍል ለማካተት የክፍሉን ስም መጨረሻ ላይ ይጨምሩ፦
 
 ```md
 <<< @/example_code/lorem.rs#ipsum
 ```
 
-በእጅ የተጻፉ ምሳሌዎችን ትንሽ ያድርጉት። ለህዝብ በይነገጾች፣ ለማዋቀሪያ አብነቶች፣ ለተፈጠሩ መርሃግብሮች እና ለትዕዛዝ ውፅዓት የታደሱ የምንጭ አርቲፋክቶችን ይምረጡ።
+በእጅ የሚጽፏቸው ምሳሌዎች አጭር ይሁኑ። ለይፋዊ መገናኛዎች፣ ለውቅር አብነቶች፣ ለተመነጩ የውሂብ መዋቅር መግለጫዎችና ለትእዛዝ ውጤቶች ከምንጭ ኮዱ የታደሱትን ፋይሎች መጠቀም ይመረጣል።

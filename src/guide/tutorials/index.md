@@ -14,20 +14,98 @@ starting points.
    - [JavaScript / TypeScript](/guide/tutorials/javascript.md)
    - [Kotlin, Android, and Java](/guide/tutorials/kotlin-java.md)
    - [Swift and iOS](/guide/tutorials/swift.md)
+   - [C# and .NET](/guide/tutorials/csharp.md)
 4. Review the [sample apps](/guide/tutorials/sample-apps.md) when you want a
    complete client application reference.
-5. Use [Embed Kaigi](/guide/tutorials/kaigi.md) when you want to add
-   wallet-backed audio/video meetings to your own app.
+5. Use [Kaigi authorization](/guide/tutorials/kaigi.md) to integrate proof-bound
+   meeting lifecycle actions with authenticated ledger state.
 6. Use [Musubi packages](/guide/tutorials/musubi.md) when you need reusable
    Kotodama source libraries with pinned on-chain registry dependencies.
 
+## Choose an SDK
+
+Build each SDK from the same source revision as the node you connect to.
+
+| SDK | Package | Needs | Key algorithms for signing |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | all that the `iroha` build enables |
+| Python | `iroha-python` | Python 3.10 or later | Ed25519 for quoted transactions; other algorithms through the crypto helpers |
+| JavaScript | `@iroha/iroha-js` | Node.js 24, ESM | ML-DSA-65 by default, Ed25519, and others |
+| Kotlin and Java | `core-jvm`, `client-android` | Java 8 API level, or Android API 24 | ML-DSA-65, Ed25519, and others |
+| Swift | `IrohaSwift` | iOS 15 or macOS 12, Swift tools 5.9 | ML-DSA-65 by default, Ed25519, and others |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | Ed25519 only |
+
+Except for the Rust crate, every SDK uses a native library built from the Iroha
+source for some or all of its account, encoding, and signing work. Each page
+lists what needs it.
+
+## The Shared Example
+
+Every SDK page uses the same small program:
+
+1. Connect to one Torii endpoint.
+2. Read the node status and the balances of an account.
+3. Transfer one unit of an asset.
+4. Wait until the transaction is `Applied`.
+5. Watch the transaction's events.
+
+A transaction names the network it is for, so a client needs three values
+besides the endpoint: the network ID, a private key, and the account that the
+key controls. The network ID is the hash of the network's genesis block. It is
+not the `chain` UUID from the client config.
+
+### Prepare a Local Network
+
+[Generate and start a local network](/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network),
+then create a recipient key and export the values that the examples read. The
+generated client has an Ed25519 key and a funded XOR balance:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+`802620` marks an Ed25519 private key in the config, and `ed0120` marks an
+Ed25519 public key. The 64 hexadecimal digits after each prefix are the raw key
+that the SDKs accept. The asset is XOR, which also pays
+the network fee on this network. With the default account policy, the transfer
+creates the recipient account.
+
+::: warning
+Use only disposable keys in environment variables. A production application
+loads its key from a keystore or a secret manager.
+:::
+
+### What "Done" Means
+
+An accepted HTTP request is not a finished transaction. All SDKs report success
+only after the node's global state shows the transaction as `Applied` in a
+block. `Rejected` and `Expired` are final failures.
+
+If the connection drops after you submit, the outcome is unknown. Keep the
+transaction hash and ask for its status. Do not build and send a second
+transaction: both could be applied.
+
 ## Samples
 
-The upstream workspace contains JavaScript recipes and Swift/iOS sample
-projects. For Android, start with the Kotlin SDK modules and their tests.
+The upstream workspace contains JavaScript recipes, Swift/iOS and Android sample
+projects, and C# console samples.
 
 - [Sample apps overview](/guide/tutorials/sample-apps.md)
-- [Embed Kaigi in a JavaScript app](/guide/tutorials/kaigi.md)
+- [Kaigi authorization in a JavaScript app](/guide/tutorials/kaigi.md)
 
 ## Source of Truth
 
@@ -39,6 +117,7 @@ All SDK pages here are derived from the current upstream workspace:
 - `kotlin`
 - `java/iroha_android` (Java mirror of the Kotlin-first Android surface)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
 When in doubt, prefer the README and package metadata in those directories;

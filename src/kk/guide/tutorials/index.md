@@ -1,46 +1,109 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# SDK Оқулықтар {#sdk-tutorials}
+# SDK практикалық сабақтары {#sdk-tutorials}
 
-Бұл беттер негізгі жұмыс кеңістігінен жіберілген Iroha 3 клиенттің кіру нүктелерін, соның ішінде бір протокол-стандартты пакет атауларын, орнату жолдарын және минималды бастау нүктелерін қысқаша сипаттайды.
+Бұл беттерде негізгі жұмыс кеңістігінен жеткізілетін Iroha 3 клиенттерінің бастау нүктелері қысқаша берілген: пакеттердің канондық атаулары, орнату жолдары және ең шағын бастапқы мысалдар.
 
-## Ұсынылатын реттік {#recommended-order}
+## Ұсынылатын рет {#recommended-order}
 
-1. [Iroha 3 орнатыңыз](/kk/get-started/install-iroha.md)
-2. [Жіберу Iroha 3](/kk/get-started/launch-iroha.md)
-3. Таңдаңыз SDK:
+1. [Iroha 3 орнату](/kk/get-started/install-iroha.md)
+2. [Iroha 3 желісін іске қосу](/kk/get-started/launch-iroha.md)
+3. SDK таңдаңыз:
    - [Rust](/kk/guide/tutorials/rust.md)
    - [Python](/kk/guide/tutorials/python.md)
    - [JavaScript / TypeScript](/kk/guide/tutorials/javascript.md)
-   - [Kotlin, Android, және Java](/kk/guide/tutorials/kotlin-java.md)
+   - [Kotlin, Android және Java](/kk/guide/tutorials/kotlin-java.md)
    - [Swift және iOS](/kk/guide/tutorials/swift.md)
-4. Толық клиенттік қосымшаның анықтамасын қажет етсеңіз, [мысал қолданбалар](/kk/guide/tutorials/sample-apps.md) қараңыз.
-5. Өз қолданбаңызға әмиянмен қамтамасыз етілген аудио/видео кездесулерді қосқыңыз келгенде [Орнату Kaigi](/kk/guide/tutorials/kaigi.md) пайдаланыңыз.
-6. Қайта қолдануға болатын Kotodama бастапқы кітапханаларға қажет болғанда тізімге тіркелген блокчейн тәуелділіктерімен бірге [Musubi қаптамалар](/kk/guide/tutorials/musubi.md) қолданыңыз.
+   - [C# және .NET](/kk/guide/tutorials/csharp.md)
+4. Толық клиент қолданбасының үлгісі қажет болса, [үлгі қолданбаларды](/kk/guide/tutorials/sample-apps.md) қараңыз.
+5. Кездесудің дәлелдемеге байланған өмірлік цикл әрекеттерін аутентификацияланған тізілім күйімен біріктіру үшін [Kaigi авторизациясын](/kk/guide/tutorials/kaigi.md) пайдаланыңыз.
+6. Блокчейндегі тізбеден нұсқасы бекітілген тәуелділіктері бар, қайта пайдалануға болатын Kotodama бастапқы код кітапханалары қажет болса, [Musubi пакеттерін](/kk/guide/tutorials/musubi.md) пайдаланыңыз.
+
+## SDK таңдау {#choose-an-sdk}
+
+Әр SDK-ді өзіңіз қосылатын түйінмен бірдей бастапқы код ревизиясынан құрастырыңыз.
+
+| SDK | Пакет | Қажет нәрселер | Қол қоюға арналған кілт алгоритмдері |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | `iroha` құрастырылымы қосатын барлық алгоритм |
+| Python | `iroha-python` | Python 3.10 немесе одан кейінгі нұсқа | Комиссиясы алдын ала есептелген транзакциялар үшін Ed25519; басқа алгоритмдер криптографиялық көмекші функциялар арқылы |
+| JavaScript | `@iroha/iroha-js` | Node.js 24, ESM | Әдепкі бойынша ML-DSA-65, Ed25519 және басқалары |
+| Kotlin және Java | `core-jvm`, `client-android` | Java 8 API деңгейі немесе Android API 24 | ML-DSA-65, Ed25519 және басқалары |
+| Swift | `IrohaSwift` | iOS 15 немесе macOS 12, Swift құралдары 5.9 | Әдепкі бойынша ML-DSA-65, Ed25519 және басқалары |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | Тек Ed25519 |
+
+Rust крейтінен басқа әрбір SDK аккаунт, кодтау және қол қою жұмысының бір бөлігі немесе бәрі үшін Iroha бастапқы кодынан құрастырылған нативті кітапхананы пайдаланады. Оның не үшін қажет екені әр бетте көрсетілген.
+
+## Ортақ мысал {#the-shared-example}
+
+Әр SDK беті бірдей шағын бағдарламаны пайдаланады:
+
+1. Бір Torii соңғы нүктесіне қосылу.
+2. Түйін мәртебесін және аккаунт баланстарын оқу.
+3. Активтің бір бірлігін аудару.
+4. Транзакция `Applied` болғанша күту.
+5. Транзакция оқиғаларын бақылау.
+
+Транзакция өзі арналған желіні атап көрсетеді, сондықтан клиентке соңғы нүктеден бөлек үш мән қажет: желі ID-і, жеке кілт және сол кілт басқаратын аккаунт. Желі ID-і — желінің генезис блогының хэші. Ол клиент конфигурациясындағы `chain` UUID мәні емес.
+
+### Жергілікті желіні дайындау {#prepare-a-local-network}
+
+[Жергілікті желіні жасап, іске қосыңыз](/kk/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), содан кейін алушының кілтін жасап, мысалдар оқитын мәндерді экспорттаңыз. Жасалған клиентте Ed25519 кілті және қаржыландырылған XOR балансы бар:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+Конфигурациядағы `802620` — Ed25519 жеке кілтінің, ал `ed0120` — Ed25519 ашық кілтінің белгісі. Әр префикстен кейінгі 64 он алтылық цифр — SDK қабылдайтын өңделмеген кілт. Актив — XOR, осы желіде желілік комиссия да сонымен төленеді. Әдепкі аккаунт саясатында аударым алушының аккаунтын жасайды.
+
+::: warning
+Орта айнымалыларында тек бір реттік кілттерді пайдаланыңыз. Өндірістік қолданба кілтін кілттер қоймасынан немесе құпия деректер менеджерінен жүктейді.
+:::
+
+### «Аяқталды» нені білдіреді {#what-done-means}
+
+Қабылданған HTTP сұранысы аяқталған транзакцияны білдірмейді. Барлық SDK түйіннің жаһандық күйі транзакцияны блокта `Applied` деп көрсеткеннен кейін ғана сәтті аяқталғанын хабарлайды. `Rejected` және `Expired` — түпкілікті сәтсіздіктер.
+
+Жібергеннен кейін қосылым үзілсе, нәтиже белгісіз болады. Транзакция хэшін сақтап, оның мәртебесін сұраңыз. Екінші транзакцияны құрастырып, жібермеңіз: екеуі де қолданылуы мүмкін.
 
 ## Үлгілер {#samples}
 
-Жоғарыдағы жұмыс кеңістігінде JavaScript рецептер және Swift/iOS үлгі жобалары бар. Android үшін Kotlin SDK модульдері мен олардың тесттерінен бастаңыз.
+Негізгі жұмыс кеңістігінде JavaScript мысалдары, Swift/iOS және Android үлгі жобалары, сондай-ақ C# консольдік үлгілері бар.
 
-- [Үлгі қосымшаларға шолу](/kk/guide/tutorials/sample-apps.md)
-- [JavaScript қосымшасында Kaigi кірістіру](/kk/guide/tutorials/kaigi.md)
+- [Үлгі қолданбаларға шолу](/kk/guide/tutorials/sample-apps.md)
+- [JavaScript қолданбасындағы Kaigi авторизациясы](/kk/guide/tutorials/kaigi.md)
 
-## Шындықтың көзі {#source-of-truth}
+## Негізгі дереккөз {#source-of-truth}
 
-Мұндағы барлық SDK беттер ағымдағы жоғары ағысты жұмыс кеңістігінен алынған:
+Мұндағы барлық SDK беті ағымдағы негізгі жұмыс кеңістігі негізінде жазылған:
 
 - `crates/iroha`
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (Kotlin-бірінші Android бетінің Java айнасы)
+- `java/iroha_android` (алдымен Kotlin тіліне бейімделген Android интерфейсінің Java нұсқасы)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
-Күмәндансаңыз, сол каталогтардағы README және пакет метадеректерін таңдаңыз; олар сіздің құрып жатқан дереккөз ревизияңызды сипаттайды.
+Күмәніңіз болса, сол каталогтардағы README файлы мен пакет метадеректеріне сүйеніңіз; оларда сіз құрастырып жатқан бастапқы код ревизиясы сипатталған.

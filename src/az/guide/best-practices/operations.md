@@ -1,51 +1,56 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/operations.md
-translation_source_hash: de9e8129467b1111a58cee07acf43382d6cf3c352211a1511659ced422b46778
+translation_source_hash: 402b533e2c30c3c61f84e919b46c58996ece04d54a6c93b961af43be23fa485a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Əməliyyatlar {#operations}
+# İstismar {#operations}
 
-Əməliyyat hazırlığı o deməkdir ki, şəbəkə müşahidə edilə, dəyişdirilə, ehtiyat nüsxəsi yaradıla və bərpa oluna bilər, təsdiqləyici hostlara müvəqqəti girişə güvənmədən.
+İstismara hazırlıq o deməkdir ki, validatorların serverlərinə plansız girişə arxalanmadan şəbəkəni müşahidə etmək, dəyişmək, ehtiyat nüsxəsini çıxarmaq və bərpa etmək mümkündür.
 
-## Müşahidə edilə bilənlik {#observability}
+## Müşahidə imkanları {#observability}
 
-- Telemetriya profillərini qəsdən aktivləşdirin. `/metrics` lazım olduqda `extended`-dan istifadə edin və ətraflı Sumeragi operator marşrutları tələb edən test işləri zamanı `full`-dən istifadə edin.
-- Tablo qəbul olunan ötürmə sürətini, rədd edilmiş ötürmə sürətini, protokolun yekunlaşma gecikməsini, növbə dərinliyini, növbənin doyma səviyyəsini, görünüş dəyişikliklərini, itirilmiş konsensus mesajlarını və yaddaş təzyiqini göstərir.
-- Status nöqtə-vaxt məlumat baxışlarını, metrikaların əldə olunmasını, qeydləri və yerləşdirmə konfiqurasiyasını eyni hadisə və ya benchmark sənəd dəstində saxlayın.
-- Davamlı növbə artımı, gözlənilməz rədd edilmə sıçrayışları, dayanmış blok hündürlüyü, görünüş dəyişikliyi dəyişiklikləri və şəbəkə həmkarı sağlamlığı dəyişiklikləri barədə xəbərdarlıq.
+- Telemetriya profilini düşünərək seçin. Standart `operator` profili `/status` marşrutuna, həmçinin operator açarı ilə imzalanmış sorğular üçün Sumeragi status marşrutlarına xidmət edir. `/metrics` lazım olduqda `extended`, tərtibatçı marşrutlarının da lazım olduğu test icralarında isə `full` profilindən istifadə edin.
+- Panellərdə qəbul edilən və rədd edilən ötürmə qabiliyyətini, təsdiqləmə gecikməsini, növbənin dərinliyini və doluluğunu, raund dəyişikliklərini, atılmış konsensus mesajlarını və yaddaşa düşən yükü göstərin.
+- Statusun anlıq görüntülərini, toplanmış metrikaları, loqları və yerləşdirmə konfiqurasiyasını eyni insident və ya məhsuldarlıq testi artefaktları dəstində saxlayın.
+- Növbənin davamlı böyüməsi, rəddlərin gözlənilməz artımı, dayanmış blok hündürlüyü, tez-tez təkrarlanan raund dəyişiklikləri və qovşaqların sağlamlıq dəyişiklikləri barədə xəbərdarlıq qurun.
 
-Baxın [Performans və Ölçülər](/az/guide/advanced/metrics.md).
+[Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md) səhifəsinə baxın.
 
-## İş dəftərləri {#runbooks}
+## İstismar reqlamentləri {#runbooks}
 
-- Şəbəkə həmkarının yenidən başlaması, Torii azalması, açar pozulması, icazə səhvləri, ödəniş sponsorunun tükənməsi, ilişmiş növbələr və şəbəkə parçalanması simptomları üçün runbuklar yazın.
-- Yazma əməliyyatlarından əvvəl dəqiq oxumaq üçün yoxlamaları daxil edin, xüsusən şəbəkə həmkarlarının qeydiyyatı, icazələrin verilməsi və parametr dəyişiklikləri üçün.
-- Təcili əlaqə məlumatlarını və eskalasiya qaydalarını sənədlər deposunun xaricində saxlayın, əgər onlar şəxsi əməliyyat məlumatlarını ehtiva edirsə.
-- Hər bir hadisə, təlim və ya böyük yeniləmədən sonra əməliyyat təlimatlarını nəzərdən keçirin.
+- Qovşağın yenidən işə salınması, Torii-nin işinin pisləşməsi, açarın ələ keçirilməsi, icazə səhvləri, komissiya sponsorunun vəsaitinin tükənməsi, ilişib qalmış növbələr və şəbəkənin parçalanması əlamətləri üçün istismar reqlamentləri yazın.
+- Yazma əməliyyatlarından, xüsusən qovşaq qeydiyyatından, icazə verilməsindən və parametr dəyişikliklərindən əvvəl yerinə yetirilməli dəqiq, yalnız oxuyan yoxlamaları daxil edin.
+- Fövqəladə əlaqə məlumatlarında və məsələnin yuxarı səviyyəyə qaldırılması qaydalarında özəl istismar məlumatları varsa, onları sənədləşdirmə repozitoriyasından kənarda saxlayın.
+- İstismar reqlamentlərini hər insidentdən, sınaqdan və ya böyük yeniləmədən sonra nəzərdən keçirin.
 
-Bax [Əməliyyat Təhlükəsizliyi](/az/guide/security/operational-security.md).
+[İstismar təhlükəsizliyi](/az/guide/security/operational-security.md) səhifəsinə baxın.
 
-## Ehtiyat nüsxələr və Bərpa {#backups-and-recovery}
+## Ehtiyat nüsxələr və bərpa {#backups-and-recovery}
 
-- Təqdimat tərəfindən tələb olunan bərpa nöqtəsinə uyğun olaraq şəbəkə həmkarı yaddaşını ehtiyat nüsxəsini çıxarın. Qeyri-istehsal hostlarında bərpaları yoxlayın.
-- İmzalanmış blockchain genesis, buraxılış metadata, şəbəkə həmkarı konfiqurasiyası və açar saxlanması qeydlərinin, hətta bir təsdiqləyici hostu mövcud olmasa belə bərpa edilə bilinməsini təmin edin.
-- Qurtarma prosedurunun blokzincir başlanğıcından yenidən qurulub-qurulmadığını, müəyyən vaxt nöqtəsindəki məlumat görüntüsündən bərpa edilib-edilmədiyini və ya uğursuz şəbəkə iştirakçısının yeni identitetlə əvəz olunub-olunmadığını sənədləşdirin.
-- Heç vaxt bərpa prosedurlarını istehsal hadisəsi zamanı ilk dəfə sınaqdan keçirməyin.
+- Qovşaq yaddaşının ehtiyat nüsxəsini yerləşdirmənin tələb etdiyi bərpa nöqtəsinə uyğun çıxarın. Nüsxənin ardıcıl olması üçün əvvəlcə qovşağı dayandırın.
+- `<data_dir>/state/kura-sumeragi-records` qovluğunu heç bir ehtiyat nüsxəyə və disk imicinə daxil etməyin. Bunlar validatorun imzalama təhlükəsizliyi qeydləridir və köhnə nüsxə onu iki dəfə səs verməkdən qoruya bilməz.
+- Bərpanı real istismarda olmayan serverlərdə yoxlayın. Qovşaq dayandırılmış halda blokların oxuna bildiyini təsdiqləmək üçün `iroha3d --config <file> --check-storage`, onları yenidən icra edib nəticələri sertifikatlaşdırılmış nəticələrlə müqayisə etmək üçün isə `--check-replay` seçimindən istifadə edin.
+- Validatorun məlumatlarını bərpa etdikdən və ya klonladıqdan sonra onu bir dəfə `--sumeragi-storage-restored` ilə işə salın. Eyni vaxtda ən çoxu `f` validatoru bərpa edin.
+- İmzalanmış genezisi, buraxılış metaməlumatını, qovşaq konfiqurasiyasını və açar kastodisi qeydlərini validatorun serveri əlçatan olmadıqda belə bərpa edilə bilən vəziyyətdə saxlayın.
+- Bərpa prosedurunun digər qovşaqlardan sinxronlaşdırdığını, ehtiyat nüsxədən bərpa etdiyini, yoxsa nasaz qovşağı yeni kimliklə əvəz etdiyini sənədləşdirin.
+- Bərpa prosedurlarını heç vaxt ilk dəfə real istismardakı insident zamanı sınaqdan keçirməyin.
 
-## Dəyişiklik İdarəetməsi {#change-management}
+## Dəyişikliklərin idarə edilməsi {#change-management}
 
-- Zəncirüstü konfiqurasiya dəyişikliklərini nəzərdən keçirilməyi, əvvəlcədən oxunmağı, icazəni və dəyişiklik sonrası yoxlamanı tələb edən əməliyyatlar kimi qəbul edin.
-- Şəbəkə həmkarı ikili yeniləmələrini uyğunluq planı və geri qaytarma qərar nöqtəsi ilə həyata keçirin.
-- Əgər miqrasiya planı tələb etmirsə, eyni texniki qulluq pəncərəsində şəbəkə həmkarlarının topologiyasını, konsensus vaxtlamasını və tətbiq iş yükünü dəyişməkdən çəkinin.
-- Əməliyyat dəyişiklikləri üçün əməliyyat kriptoqrafik xəşləri və blok hündürlüklərini qeyd edin.
+- Zəncirdaxili konfiqurasiya dəyişikliklərinə nəzərdən keçirmə, ilkin yoxlama oxumaları, avtorizasiya və dəyişiklikdən sonra yoxlama tələb edən tranzaksiyalar kimi yanaşın.
+- Qovşaq ayarlarını dəyişmək üçün qovşağın faylını redaktə edin, onu `--check-config` ilə yoxlayın və qovşağı yenidən işə salın. Bu ayarları dəyişən uzaq interfeys yoxdur.
+- Validatorları bir-bir yenidən işə salın və növbətisinə keçməzdən əvvəl yenidən işə salınan validatorun geriliyi aradan qaldırmasını gözləyin.
+- Qovşağın icra faylı yeniləmələrini uyğunluq planı və əvvəlki versiyaya qayıdış barədə qərar nöqtəsi ilə tətbiq edin.
+- Miqrasiya planı tələb etmirsə, qovşaq topologiyasını, konsensus ayarlarını və tətbiqin iş yükünü eyni texniki xidmət pəncərəsində dəyişməyin.
+- İstismar dəyişikliklərinin tranzaksiya heşlərini və blok hündürlüklərini qeyd edin.
 
-Baxın [İstidən Yenidən Yükləmə](/az/guide/advanced/hot-reload.md) və [Uyğunluq Matrisi](/az/reference/compatibility-matrix.md).
+[Operativ yenilənmə](/az/guide/advanced/hot-reload.md) və [Uyğunluq matrisi](/az/reference/compatibility-matrix.md) səhifələrinə baxın.
 
-## Tutum Baxışları {#capacity-reviews}
+## Tutumun yoxlanması {#capacity-reviews}
 
-- Doğrulayıcı sayı, avadanlıq, şəbəkə yerləşməsi, iş yükü qarışığı və ya konsensus parametrləri dəyişdikdə yükləmə yoxlamalarını yenidən işə salın.
-- Qısa, ən yaxşı hal göstəricisinə əsaslanmaq əvəzinə, qızma mərhələsini, sabit vəziyyəti və gözlənilən maksimum yükü ölçün.
-- Qəbul edilmiş ötürmə sürətini yekunlaşdırılmış ötürmə sürəti və növbə dərinliyi ilə müqayisə edin. Əgər təqdim edilmiş TPS yekunlaşdırılmış TPS-i aşır və növbələr böyüyürsə, şəbəkə davamlı işləmə həddini keçmişdir.
+- Validatorların sayı, avadanlıq, şəbəkədəki yerləşmə, iş yükünün tərkibi və ya konsensus parametrləri dəyişdikdə yük yoxlamalarını yenidən icra edin.
+- Ötürmə qabiliyyətinin ən yaxşı şəraitdəki qısa ölçməsinə güvənmək əvəzinə isinmə mərhələsini, sabit vəziyyəti və gözlənilən pik yükü ölçün.
+- Qəbul edilən ötürmə qabiliyyətini təsdiqlənmiş ötürmə qabiliyyəti və növbənin dərinliyi ilə müqayisə edin. Göndərilən TPS təsdiqlənmiş TPS-dən çoxdursa və növbələr böyüyürsə, şəbəkə davamlı saxlaya biləcəyi həddi aşıb.

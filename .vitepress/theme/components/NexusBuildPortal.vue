@@ -96,8 +96,8 @@ defineProps<{
 
 <style lang="scss" scoped>
 .nexus-portal {
-  max-width: 1200px;
-  margin: 48px auto 0;
+  max-width: 1240px;
+  margin: 6rem auto 0;
   padding-inline: 24px;
 }
 
@@ -111,12 +111,8 @@ defineProps<{
   padding: clamp(36px, 5vw, 64px);
   overflow: hidden;
   color: #ffffff;
-  background:
-    linear-gradient(118deg, transparent 0 56%, rgba(255, 255, 255, 0.11) 56% 73%, transparent 73%),
-    linear-gradient(132deg, #aa1832 0%, #5d1726 47%, #191923 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(20, 20, 28, 0.22);
+  background: #a50f1b;
+  border-radius: 20px;
 }
 
 .nexus-portal__intro,
@@ -131,18 +127,16 @@ defineProps<{
   font-weight: 700;
   line-height: 1;
   color: rgba(255, 255, 255, 0.8);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .nexus-portal__title {
   max-width: 760px;
   margin: 0;
   font-size: clamp(2.5rem, 5vw, 4.35rem);
-  font-weight: 760;
+  font-weight: 700;
   line-height: 1.02;
   color: #ffffff;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
 }
 
 .nexus-portal__details {
@@ -217,10 +211,8 @@ defineProps<{
 
 .nexus-portal__recipes {
   padding: 24px;
-  background: rgba(15, 16, 24, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 10px;
-  backdrop-filter: blur(12px);
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 14px;
 }
 
 .nexus-portal__recipes-title {
@@ -229,8 +221,6 @@ defineProps<{
   font-weight: 700;
   line-height: 1.3;
   color: rgba(255, 255, 255, 0.7);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .nexus-portal__recipe-list {

@@ -1,25 +1,25 @@
 ---
 translation_locale: ja
 translation_source: /help/installation-issues.md
-translation_source_hash: 1a2519123edc5224e720e23ef3e2bc2a7b4dba38ef87af49216c31c054c85a2a
+translation_source_hash: b02946a3d2a5f2a4b3160ad3833db27047d7f432dd5d6d3643ecb25cb31ce157
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# インストールの問題のトラブルシューティング {#troubleshooting-installation-issues}
+# インストールに関する問題のトラブルシューティング {#troubleshooting-installation-issues}
 
-このセクションでは、Iroha 3 のインストールに関するトラブルシューティングのヒントを提供します。ここに記載されていない問題が発生した場合は、[テレグラム](https://t.me/hyperledgeriroha) を通じてお問い合わせください。
+このセクションでは、Iroha 3 のインストールに関するトラブルシューティングのヒントを紹介します。発生している問題がここに記載されていない場合は、[Telegram](https://t.me/hyperledgeriroha) でお問い合わせください。
 
-## 迅速な確認 {#quick-checks}
+## 簡単な確認 {#quick-checks}
 
-ほとんどのインストールの失敗は、次の4つのうちの1つの原因です：
+インストールの失敗の多くは、次の 4 つのいずれかが原因です：
 
-- 上流ワークスペースによって指定されたバージョンより古い Rust ツールチェーン
-- `cargo` または `rustc` が `rustup` とは異なるインストール先に解決される
-- Cコンパイラ、`pkg-config`、またはCMakeのようなシステムビルドツールが不足しています
-- ソースのリビジョンを変更した後の古くなった生成スニペットやローカルビルド成果物
+- Rust ツールチェーンが、上流のワークスペースで固定されたバージョンより古い
+- `cargo` または `rustc` が、`rustup` とは異なるインストールを参照している
+- C コンパイラー、`pkg-config`、CMake などのシステムのビルドツールがない
+- ソースリビジョンを変更した後に、古い生成済みスニペットやローカルのビルドアーティファクトが残っている
 
-Iroha ソースコードの作業コピーから、次のものを開始してください:
+Iroha のソースのチェックアウトで、まず次を実行します：
 
 ```bash
 rustup show
@@ -28,130 +28,46 @@ rustc --version
 cargo metadata --no-deps
 ```
 
-もし `cargo metadata` が失敗した場合は、`pnpm refresh:iroha --source /path/to/iroha` を実行する前にローカルのツールチェーンを修正してください。リフレッシュによって現在のデータモデルスキーマを生成するために Kagami が呼び出される可能性があるからです。
+`cargo metadata` が失敗する場合は、`pnpm refresh:iroha --source /path/to/iroha` を実行する前に、ローカルのツールチェーンを修正してください。この更新処理では、現在のデータモデルスキーマを生成するために Kagami が呼び出されることがあるためです。
 
-## トラブルシューティング Rust ツールチェーン {#troubleshooting-rust-toolchain}
+## Rust ツールチェーンのトラブルシューティング {#troubleshooting-rust-toolchain}
 
-時には、物事は計画通りに進まないことがあります。特に、しばらく前にシステムに`rust`を入れたことがあるが、アップグレードしていなかった場合はなおさらです。Python でも同様の問題が発生する可能性があります：XKCD には、それがどのようなものかの有名な例があります。
+物事が計画どおりに進まないこともあります。以前から `rust` がシステムに入っていて、アップグレードしていなかった場合は特にそうです。Python でも同様の問題が起こることがあります。それがどのような状態になるかは、XKCD の有名な例が示しています：
 
 <div class="flex justify-center">
 
-![Python 環境トラブルシューティング漫画](/img/install-troubles.png)
+![Python 環境のトラブルシューティングを描いた漫画](/img/install-troubles.png)
 
 </div>
 
-### Rust のバージョンを確認してください {#check-rust-version}
+### Rust のバージョンを確認する {#check-rust-version}
 
-あなたと私たちの両方の正気を保つために、`cargo`の適切なバージョンが`rustc`の適切なバージョンと組み合わされていることを確認してください。現在の上流ワークスペースでは`rust-version = "1.92"`が宣言され、`rust-toolchain.toml`でツールチェーンチャネルが固定されています。バージョンを表示するには、次を実行してください
-
-```bash
-$ cargo -V
-$ cargo 1.93.1 (...)
-```
-
-そしてそれから
+ワークスペースの `rust-toolchain.toml` で Rust のバージョンを 1.99.1 に固定しています。Iroha のソースディレクトリで次のコマンドを実行し、このバージョンをインストールして確認してください。
 
 ```bash
-$ rustc --version
-$ rustc 1.93.1 (...)
+rustup toolchain install 1.99.1
+rustup show active-toolchain
+cargo +1.99.1 --version
+rustc +1.99.1 --version
 ```
 
-もしより新しいバージョンを持っていれば問題ありません。もしより古いバージョンを持っている場合は、以下のコマンドを実行して更新できます:
+別のバージョンが有効な場合は、`RUSTUP_TOOLCHAIN` の値と `rustup override list` の出力を確認してください。
+
+## Python ツールチェーンのトラブルシューティング {#troubleshooting-python-toolchain}
+
+[Python クライアントの設定](/ja/guide/tutorials/python.md)で pip を使用して Python Wheel パッケージをインストールするときに、`iroha_python-*.whl is not a supported wheel on this platform` のようなエラーが発生することがあります。
+
+このエラーは、ホイールがシステムに合っていないか、pip が古すぎてホイールを認識できないことを意味します。Python 3.10 以降を使用していること、およびホイールがお使いのオペレーティングシステムと CPU の種類向けにビルドされていることを確認してください。別のマシンからホイールをコピーした場合は、このマシンで再度ビルドしてください。
+
+両方とも適合している場合は、有効な仮想環境で `pip` を更新してください。
 
 ```bash
-$ rustup toolchain update stable
+python -m pip install --upgrade pip
 ```
 
-### インストール場所を確認 {#check-installation-location}
-
-もしより低いバージョン番号が出て、ツールチェーンを更新してもうまくいかなかった場合…これはよくある問題だと言えますが、一般的な解決策はありません。
-
-まず、使用したいバージョンがどこにインストールされているかを確認する必要があります。
+問題が解決しない場合は、出力結果を添えて[お問い合わせ](/ja/help/)ください。
 
 ```bash
-$ rustup which rustc
-$ rustup which cargo
-```
-
-ツールチェーンのユーザーインストールは通常 `~/.rustup/toolchains/stable-*/bin/` にあります。その場合は、実行できるはずです
-
-```bash
-$ rustup toolchain update stable
-```
-
-そしてそれであなたの問題は解決するはずです。
-
-### デフォルトの Rust バージョンを確認してください {#check-the-default-rust-version}
-
-もう一つの選択肢として、最新の `stable` ツールチェーンを持っているが、デフォルトとして設定されていない場合があります。次を実行してください:
-
-```bash
-$ rustup default stable
-```
-
-`nightly` バージョンをインストールするか、特定の Rust バージョンを設定した後にそれを解除しないままにすると、この問題が発生する可能性があります。
-
-### 他の Rust バージョンがあるか確認してください {#check-if-there-are-other-rust-versions}
-
-トラブルシューティングの迷路をさらに進めると、シェルエイリアスがあるかもしれません:
-
-```bash
-$ type rustc
-$ type cargo
-```
-
-これらが、`rustup which *` を実行したときに見た場所とは異なる場所を指している場合、問題があります。次のようなエイリアスを追加するだけでは不十分であることに注意してください:
-
-```bash
-$ alias rustc "~/.rustup/toolchains/stable-*/bin/rustc"
-$ alias cargo "~/.rustup/toolchains/stable-*/bin/cargo"
-```
-
-シェルのエイリアスをどのように配置しても、内部ロジックは依然として壊れる可能性があります。
-
-最も簡単な解決策は、使用していないバージョンを削除することです。
-
-しかし、インストールされて利用可能なすべての rustup のバージョンを追跡することを伴うため、言うは易く行うは難しいです。通常、バージョンは2つだけです：システムのパッケージマネージャーのバージョンと、このチュートリアルの最初にコマンドを実行したときにホームフォルダの標準の場所にインストールされたバージョン。前者については、（Linux）ディストリビューションのマニュアルを参照してください、(`apt remove rust`)。後者については、次を実行してください:
-
-```bash
-$ rustup toolchain list
-```
-
-そして、その後、すべての `<toolchain>` に対して（もちろん角括弧は付けずに）:
-
-```bash
-$ rustup remove <toolchain>
-```
-
-ツールチェーンを削除した後、このコマンドはコマンドが見つからないというエラーを報告するはずです:
-
-```bash
-$ cargo --help
-```
-
-そのエラーは、アクティブな Rust ツールチェーンがインストールされていないことを確認します。その後、次を実行してください:
-
-```bash
-$ rustup toolchain install stable
-```
-
-## トラブルシューティング Python ツールチェーン {#troubleshooting-python-toolchain}
-
-[Python クライアント設定](/ja/guide/tutorials/python.md)の間にpipを使用して Python Wheelパッケージをインストールすると、次のようなエラーが発生することがあります: "iroha_python-*.whlはこのプラットフォームではサポートされていないホイールです"。
-
-このエラーは、pipが古くなっていることを意味するので、更新する必要があります。まず最初に、OS の更新を確認し、システムのアップグレードを行うことが推奨されます。
-
-もしこれがうまくいかない場合は、ユーザーディレクトリのために `pip` を更新してみることができます。
-
-`python -m pip install --upgrade pip`
-
-自分のホームディレクトリに `pip` がインストールされていることを確認してください。そのためには、`whereis pip` を実行し、パスの中に `/home/username/.local/bin/pip` があるか確認してください。もしなければ、シェルの `PATH` 変数を更新してください。
-
-問題が続く場合は、[お問い合わせ](/ja/help/) を実行して結果を報告してください。
-
-```
 python --version
-python3 --version
-pip --version
-pip3 --version
+python -m pip --version
 ```

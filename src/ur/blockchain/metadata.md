@@ -1,33 +1,33 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 9a257b40ec61c39183709a700f935ddd828c0fde2b375e97b126e78686058500
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # میٹا ڈیٹا {#metadata}
 
-میٹا ڈیٹا ایک چیک شدہ کلیدی قدر کا نقشہ ہے جو لیجر اشیاء سے منسلک ہے۔ کلیدیں `Name` اقدار ہیں اور اقدار JSON (`Json`) پے لوڈ ہیں۔
+میٹا ڈیٹا کلید اور قدر کے جوڑوں کا ایک جانچا ہوا میپ ہے جو لیجر کے آبجیکٹس سے منسلک ہوتا ہے۔ کلیدیں `Name` قدریں ہوتی ہیں، اور قدریں JSON (`Json`) پے لوڈز ہوتی ہیں۔
 
-مندرجہ ذیل اشیاء میٹا ڈیٹا لے سکتے ہیں:
+ان آبجیکٹس میں میٹا ڈیٹا ہو سکتا ہے:
 
-- علاقہ جات
+- ڈومینز
 - اکاؤنٹس
-- اثاثے
-- اثاثہ جات کی تعریفیں
-- NFTs
-- RWAs
+- اثاثوں کے بیلنس
+- اثاثوں کی تعریفیں
+- NFT
+- RWA
 - ٹرگرز
-- لین دین
+- ٹرانزیکشنز
 
-چھوٹے وضاحتی یا انڈیکسنگ فیلڈز کے لئے میٹا ڈیٹا کا استعمال کریں جو لیجر کی حالت میں شامل ہیں۔ بڑے پے لوڈ کو WSV سے باہر ذخیرہ کیا جانا چاہئے اور ایک ڈائجسٹ ، URI ، یا SoraFS راستے کے ذریعہ حوالہ دیا جانا چاہئے.
+میٹا ڈیٹا کو ایسے چھوٹے وضاحتی یا انڈیکسنگ فیلڈز کے لیے استعمال کریں جنہیں لیجر کی حالت میں ہونا چاہیے۔ بڑے پے لوڈز کو WSV سے باہر محفوظ کریں اور ڈائجسٹ، URI یا SoraFS پاتھ سے ان کا حوالہ دیں۔
 
-میٹا ڈیٹا ، اثاثوں ، NFTs ، RWAs ، یا آف چین اسٹوریج کا انتخاب کرنے کے بارے میں رہنمائی کے ل see ، [میٹا ڈیٹا اور لیجر اسٹوریج کے اختیارات ](/ur/guide/configure/metadata-and-store-assets.md) دیکھیں.
+میٹا ڈیٹا، اثاثوں، NFT، RWA یا آف چین اسٹوریج میں سے انتخاب کی رہنمائی کے لیے [میٹا ڈیٹا اور لیجر اسٹوریج کے اختیارات](/ur/guide/configure/metadata-and-store-assets.md) دیکھیں۔
 
 ## Taira پر آزمائیں {#try-it-on-taira}
 
-میٹا ڈیٹا معمول کے وسائل کی تلاوتوں کے ذریعے نظر آتا ہے۔ اس کمانڈ میں Taira اثاثہ تعریفیں درج ہیں جن میں فی الحال میٹا ڈیٹا ہے:
+میٹا ڈیٹا وسائل کے عام ریڈز میں نظر آتا ہے۔ یہ کمانڈ Taira پر اثاثوں کی ان تعریفوں کی فہرست دیتی ہے جن میں اس وقت میٹا ڈیٹا موجود ہے:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -36,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-ڈومینز اور اکاؤنٹس کے لئے ایک ہی پیٹرن کا استعمال کریں:
+ڈومینز اور اکاؤنٹس کے لیے بھی یہی طریقہ استعمال کریں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -46,20 +46,42 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-خالی آؤٹ پٹ کو درست نتیجہ سمجھیں۔ اس کا مطلب یہ ہے کہ Taira اشیاء کے موجودہ صفحے میں میٹا ڈیٹا نہیں ہے ، لیکن یہ نہیں ہے کہ اختتامی نقطہ ناکام ہوا۔
+خالی آؤٹ پٹ کو درست نتیجہ سمجھیں۔ اس کا مطلب ہے کہ Taira آبجیکٹس کے موجودہ صفحے میں میٹا ڈیٹا نہیں، یہ نہیں کہ اینڈ پوائنٹ ناکام ہوا۔
 
-## میٹا ڈیٹا کو اپ ڈیٹ کرنا {#updating-metadata}
+## میٹا ڈیٹا اپ ڈیٹ کریں {#updating-metadata}
 
-میٹا ڈیٹا Iroha کے ساتھ تبدیل کیا جاتا ہے خصوصی ہدایات:
+میٹا ڈیٹا Iroha کی خصوصی انسٹرکشنز سے بدلا جاتا ہے:
 
-- [`SetKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) ایک کلید داخل کرتا ہے یا اسے تبدیل کرتا ہے۔
-- [`RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) ایک کلید کو ہٹا دیتا ہے
+- [`SetKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کلید شامل کرتی ہے یا اس کی قدر بدلتی ہے
+- [`RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کلید ہٹاتی ہے
 
-ٹرانزیکشن جمع کرانے والی اتھارٹی کے پاس فعال رن ٹائم ویلیڈیٹر کی ضرورت کی اجازت ہونی چاہئے۔ ڈیفالٹ اجازت سطح کے لئے ، [اجازت ٹوکن](/ur/reference/permissions.md) دیکھیں۔
+دونوں ڈومینز، اکاؤنٹس، اثاثوں کی تعریفوں، NFT، RWA اور ٹرگرز پر کام کرتی ہیں۔ اثاثے کے بیلنس کا اپنا جوڑا ہے: `SetAssetKeyValue` اور `RemoveAssetKeyValue`۔ ٹرانزیکشن کا میٹا ڈیٹا دستخط شدہ ٹرانزیکشن کا حصہ ہے اور بعد میں بدلا نہیں جا سکتا۔
 
-## واقعات {#events}
+ٹرانزیکشن میں میٹا ڈیٹا کی قدریں ڈیفالٹ کے طور پر 8 سطحوں تک نیسٹ کی جا سکتی ہیں۔ یہ حد آن چین پیرامیٹر `max_metadata_depth` مقرر کرتا ہے۔ اکاؤنٹ کی بعض کلیدیں خود لیجر کے لیے مخصوص ہیں، جیسے وہ کلید جو اثاثوں کی منتقلی کے کنٹرولز محفوظ رکھتی ہے، اور ان میں لکھنے کی کوشش رد کر دی جاتی ہے۔
 
-اعداد و شمار کے واقعات جب میٹا ڈیٹا تبدیل ہوتے ہیں تو جاری کیے جاتے ہیں۔ عام واقعہ کا پے لوڈ `MetadataChanged<Id>` ہے:
+ٹرانزیکشن جمع کرانے والے مجاز اکاؤنٹ کے پاس وہ اجازت ہونی چاہیے جو رن ٹائم کی فعال توثیق کے لیے درکار ہے۔ ڈیفالٹ اجازتوں کے لیے [اجازت کے ٹوکن](/ur/reference/permissions.md) دیکھیں۔
+
+## CLI کے لیے JSON ان پٹ {#json-input-for-the-cli}
+
+`meta set` قدر کو اسٹینڈرڈ ان پٹ سے پڑھتی ہے اور اسے صرف کینونیکل JSON کی صورت میں قبول کرتی ہے:
+
+- آبجیکٹ کی کلیدیں حروفِ تہجی کی ترتیب میں ہوں
+- حصوں کے درمیان کوئی اسپیس یا نئی سطر نہ ہو
+- قدر کے بعد کوئی نئی سطر نہ ہو
+
+ورنہ کمانڈ `Json payload is valid but not in canonical lexical form` کے پیغام کے ساتھ رک جاتی ہے۔ `echo` کے بجائے `printf` استعمال کریں، کیونکہ `echo` آخر میں نئی سطر شامل کرتا ہے۔ `jq -cSj .` زیادہ تر موجودہ JSON فائلوں کو تبدیل کر دیتا ہے:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+یہی اصول اجازت کے `payload` پر بھی لاگو ہوتا ہے۔ اس کے گرد موجود JSON میں اسپیس اور نئی سطریں ہو سکتی ہیں۔
+
+## ایونٹس {#events}
+
+میٹا ڈیٹا بدلنے پر ڈیٹا ایونٹس جاری ہوتے ہیں۔ ایونٹ کا عمومی پے لوڈ `MetadataChanged<Id>` ہے:
 
 ```mermaid
 classDiagram
@@ -74,17 +96,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-استعمال [ڈیٹا ایونٹ فلٹرز](/ur/blockchain/filters.md#data-event-filters) صرف ایکٹیٹ ٹائپ یا آبجیکٹ کے لئے میٹا ڈیٹا واقعات کی رکنیت ID انضمام کے لئے اہم ہے.
+جب کوئی کلید شامل یا تبدیل کی جائے تو ایونٹ `MetadataInserted` ہوتا ہے، اور جب حذف کی جائے تو `MetadataRemoved`۔
 
-## استفسارات {#queries}
+[ڈیٹا ایونٹ فلٹرز](/ur/blockchain/filters.md#data-event-filters) استعمال کر کے میٹا ڈیٹا کے صرف ان ایونٹس کو سبسکرائب کریں جو آپ کی انٹیگریشن کے لیے اہم انٹیٹی کی قسم یا آبجیکٹ آئی ڈی سے متعلق ہوں۔
 
-میٹا ڈیٹا مطلوبہ اعتراض کے حصے کے طور پر واپس کیا جاتا ہے۔ مثال کے طور پر ، استعمال کریں [`FindAccountById`](/ur/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/ur/reference/queries.md#domains-and-peers), یا [`FindAssetDefinitionById`](/ur/reference/queries.md#assets-nfts-and-rwas). استعمال [`FindNfts`](/ur/reference/queries.md#assets-nfts-and-rwas) یا [`FindNftsByAccountId`](/ur/reference/queries.md#assets-nfts-and-rwas) کے لئے NFTs, اور [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) کے لئے RWA بہت کچھ. پھر اعتراض کے میٹا ڈیٹا فیلڈ کو پڑھیں. NFT استفسار کے جوابات سے ظاہر ہوتا ہے NFT `content` نقشہ ریکارڈ میٹا ڈیٹا کے طور پر.
+## کوئریز {#queries}
 
-میٹا ڈیٹا چابیاں لیجر کی حالت کا حصہ ہیں ، لہذا انہیں مستحکم رکھیں اور ایپلیکیشن کے مخصوص ورژن کو انکوڈنگ سے بچیں جب JSON قدر اس ورژن کو صریح طور پر لے سکتی ہو۔
+میٹا ڈیٹا اسی آبجیکٹ کے ساتھ واپس آتا ہے جس کی کوئری کی جائے۔ مثال کے طور پر [`FindAccountById`](/ur/reference/queries.md#accounts-and-permissions)، [`FindDomainById`](/ur/reference/queries.md#domains-and-peers) یا [`FindAssetDefinitionById`](/ur/reference/queries.md#assets-nfts-and-rwas) استعمال کریں۔ NFT کے لیے [`FindNfts`](/ur/reference/queries.md#assets-nfts-and-rwas) یا [`FindNftsByAccountId`](/ur/reference/queries.md#assets-nfts-and-rwas)، اور RWA لاٹس کے لیے [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) استعمال کریں۔ پھر آبجیکٹ کا میٹا ڈیٹا فیلڈ پڑھیں۔ NFT کوئریز کے جواب میں NFT کا `content` میپ ریکارڈ کے میٹا ڈیٹا کے طور پر ملتا ہے۔
+
+میٹا ڈیٹا کی کلیدیں لیجر کی حالت کا حصہ ہیں، اس لیے انہیں مستحکم رکھیں۔ اگر JSON قدر میں ورژن صراحتاً رکھا جا سکتا ہو تو ایپلیکیشن کے بدلتے ورژن کلید کے نام میں شامل نہ کریں۔

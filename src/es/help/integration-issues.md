@@ -1,32 +1,32 @@
 ---
 translation_locale: es
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: 8af9be88715f52240cfdc442ceaad143ac1ff5fb2cb44617cab4330c3e4ce5b5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Solución de problemas de integración {#troubleshooting-integration-issues}
 
-Esta sección ofrece consejos para la solución de problemas de la integración de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
+Esta sección ofrece consejos para solucionar problemas de integración de Iroha 3. Si el problema que tienes no se describe aquí, ponte en contacto con nosotros por [Telegram](https://t.me/hyperledgeriroha).
 
 ## El cliente no puede conectarse {#client-cannot-connect}
 
-Verifique que la configuración del cliente apunte a la dirección Torii del par de la red:
+Comprueba que la configuración del cliente apunte a la dirección de Torii del nodo:
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-Para los cheques CLI, pase el mismo archivo explícitamente:
+Para las comprobaciones con la CLI, pasa explícitamente el mismo archivo:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-Si el par de red se ejecuta en Docker o Kubernetes, use la dirección del host o del servicio que sea accesible desde el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
+Si el nodo se ejecuta en Docker o Kubernetes, usa la dirección del host o del servicio a la que pueda llegar el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
 
-Para las pruebas públicas Taira, comience con una sonda de extremo API sin firmar:
+Para las pruebas públicas en Taira, empieza con un sondeo sin firma del endpoint:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -36,45 +36,49 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-Si estos comandos fallan con `502`, TLS, DNS o errores de tiempo de espera, solucione la conectividad de la red o espere al punto final de la testnet pública API antes de depurar las claves de la cuenta o las cargas útiles de las transacciones.
+Si estos comandos fallan con errores `502`, de TLS, de DNS o de tiempo de espera agotado, corrige la conectividad de red o espera a que el endpoint público de la red de pruebas esté disponible antes de depurar las claves de cuenta o las cargas útiles de las transacciones.
 
-## Las transacciones son rechazadas {#transactions-are-rejected}
+## Se rechazan las transacciones {#transactions-are-rejected}
 
-La mayoría de los fallos en las transacciones son causados por una discrepancia de identidad o autorización:
+La mayoría de los fallos de transacciones se deben a una discrepancia de identidad o de autorización:
 
-- la clave pública de la cuenta en la configuración del cliente no coincide con la clave privada utilizada para firmar
-- la cuenta no está registrada en el génesis de la blockchain ni por una transacción previa
-- la cuenta carece del token de permiso o del rol requerido por el validador de tiempo de ejecución del software
-- un ID de dominio carece de su calificación de espacio de datos, como `domain.dataspace`
+- el cliente usa el `chain` o el `network_id` de otra red, por ejemplo después de generar una red local nueva
+- la cuenta no está registrada en el génesis ni mediante una transacción anterior
+- a la cuenta le falta el token de permiso o el rol que exige el ejecutor
+- la cuenta no puede pagar la comisión de la transacción
+- a un ID de dominio le falta el espacio de datos que lo cualifica, como `domain.dataspace`
 
-Usa `--output-format text` mientras depuras los comandos CLI para que los errores sean más fáciles de leer:
+Envía una transacción de prueba. Todo comando de la CLI que envía una transacción necesita `--fee-payer`. Usa `--output-format text` durante la depuración para que los errores sean más fáciles de leer:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+cargo run --bin iroha -- --config ./localnet/client.toml \
+  --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Las consultas devuelven resultados vacíos {#queries-return-empty-results}
 
-Los resultados vacíos de la consulta no siempre significan que la consulta falló. Verifica:
+Un resultado vacío no siempre significa que la consulta haya fallado. Comprueba que:
 
-- la transacción que debería crear el objeto fue confirmada
-- el dominio consultado, la definición de activo o el ID de la cuenta es canónico
-- la paginación o los filtros no están excluyendo la fila esperada
-- el cliente está conectado a la red prevista, no a otra red local
+- se haya confirmado la transacción que debía crear el objeto
+- el ID consultado de dominio, definición de activo o cuenta sea canónico
+- la paginación o los filtros no excluyan la fila esperada
+- el cliente esté conectado a la red prevista y no a otra red local
 
-Para las comprobaciones de dominio, comienza con la consulta más amplia:
+Para comprobar dominios, empieza por la consulta más amplia:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
-## Los flujos de eventos o bloques se detienen temprano {#event-or-block-streams-stop-early}
+## Los flujos de eventos o bloques se interrumpen antes de tiempo {#event-or-block-streams-stop-early}
 
-Los ejemplos de flujo de bloques y eventos dependen de los endpoints de transmisión API de Torii. Verifique que el par de red todavía esté en funcionamiento y luego pruebe con un tiempo de espera:
+Los ejemplos de flujos de bloques y de eventos dependen de los endpoints de streaming de Torii. Verifica que el nodo sigue en ejecución y después haz una prueba con un tiempo de espera:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-Para las integraciones HTTP, compare sus rutas de endpoint API con el [Torii API referencia del endpoint](/es/reference/torii-endpoints.md) actual.
+`--timeout` termina toda la suscripción después de ese tiempo, aunque sigan llegando eventos. `ledger blocks` necesita una cuenta con el permiso `CanReadAllLedgerData`. El cliente de la red local generada lo tiene.
+
+En las integraciones HTTP, compara las rutas de tus endpoints con la [referencia de endpoints de Torii](/es/reference/torii-endpoints.md) actual.

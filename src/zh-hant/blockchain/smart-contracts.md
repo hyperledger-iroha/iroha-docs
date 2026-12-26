@@ -1,81 +1,130 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 4281cb307762443c85b67659310da69f1f1ea5b99926bad43b90abe36e87075e
+translation_source_hash: 04bf1c35e445d84a3dfec7dd13b4c1cde85aad7f901dd28f5ceecc82ff3fd751
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 智慧合同 {#smart-contracts}
+# 智慧合約 {#smart-contracts}
 
+智慧合約是在 Iroha 虛擬機器（IVM）上執行，並於交易中變更帳本狀態的程式。您可以用 Kotodama 撰寫智慧合約、加以部署，並呼叫其函式，這些函式稱為*進入點*。若要逐步部署並呼叫合約，請參閱[建置與部署智慧合約](/zh-hant/cookbook/smart-contracts.md)。
 
-Iroha 交易執行`Executable`的有效載荷.目前的資料模型支援:
+<FlowScene name="contract">
 
-- `Executable::Instructions`:一個順序的 Iroha 特殊指令集
-- `Executable::ContractCall`:向部署的合同例項進行附屬參考呼叫
-- `Executable::Ivm`:Iroha VM 位元組碼
-- `Executable::IvmProved`:Iroha VM 位元組碼,具有預先計算的指令覆蓋和證明承諾.
+1. 將 Kotodama 原始碼編譯為 IVM 位元組碼。
+2. 部署交易將位元組碼儲存在帳本上，並為其指定位址。
+3. 用戶端簽署一筆交易，呼叫該位址上的進入點。
+4. 每個驗證節點都在 IVM 中執行該程式，並得到相同的狀態變更。
+5. 該呼叫會回報應用程式可以追蹤的事件。
 
-Kotodama 是 Iroha 一個高層級的智慧合同語言 `.ko` 原始檔編譯到確定性 IVM 通常儲存的位元組碼 `.to` 用於部署的構件. Kotodama 目標 IVM 沒有針對性 RISC-V 或 WebAssembly.
+</FlowScene>
 
-第一個版本僅支援 ABI 版本 1. 系統呼叫和指標-ABI 政策是透過錄取和執行執行的無條件 V1 合同;沒有替代執行模式.
+一筆交易承載一個 `Executable` 酬載：
 
-## 什麼時候使用智慧合同 {#when-to-use-smart-contracts}
+- `Executable::Instructions`：一組有序的 Iroha 特殊指令
+- `Executable::ContractCall`：以參照方式呼叫已部署的合約執行個體
+- `Executable::Batch`：由指令與合約呼叫依序混合組成，全部一起成功或失敗
+- `Executable::Ivm`：Iroha VM 位元組碼
 
-在交易可以直接表達時,使用正常指令:
+資料模型還定義了 `Executable::IvmProved`，用於附有輸出證明的位元組碼。沒有任何網路接受它：Torii 會以 `PRTRY:PROVED_EXECUTION_UNAVAILABLE` 拒絕此類交易。
 
-- 登記或撤銷物件
-- 鑄造、銷毀或轉移資產
-- 更新的後設資料
-- 授予或撤銷許可證
+Kotodama 是 Iroha 的高階智慧合約語言。`.ko` 原始檔會編譯為確定性的 IVM 位元組碼，慣例上儲存為 `.to` 構件以供部署。Kotodama 只以 IVM 為目標，不以 RISC-V 或 WebAssembly 為目標。
+
+IVM 是唯一的虛擬機器，而版本 1 是唯一的應用程式二進位介面（ABI）。ABI 定義程式可以使用的系統呼叫與資料格式。節點會在接受程式時加以檢查，並在執行程式時再次檢查。
+
+## 何時使用智慧合約 {#when-to-use-smart-contracts}
+
+當交易可以直接表達時，請使用一般指令：
+
+- 註冊或取消註冊物件
+- 鑄造、銷毀或移轉資產
+- 更新中繼資料
+- 授予或撤銷權限
 - 執行觸發器
-- 設定鏈上引數
+- 設定鏈上參數
 
-使用智慧合同,當交易需要包裝邏輯時難以將其表達為靜態指令序列,或者如果部署的合約例項應該透過參考呼叫.
+當交易需要封裝好的邏輯，而該邏輯難以用靜態指令序列表達，或者應以參照方式呼叫已部署的合約執行個體時，請使用智慧合約。
 
-## IVM 執行式 {#ivm-executables}
+## IVM 可執行內容 {#ivm-executables}
 
-`Executable::Ivm`載有原始的 IVM 位元組碼.節點執行該位元組碼在連鎖配置的執行階段限制內.保持位元組碼小和確定性;合同是交易執行的一部分,因此影響共識.
+`Executable::Ivm` 帶有原始的 IVM 位元組碼。節點會在為該鏈所設定的執行階段限制內執行該位元組碼。請讓位元組碼保持精簡且具確定性；合約是交易執行的一部分，因此會影響共識。
 
-`Executable::IvmProved` 適用於檢測載體流,它載有:
+已編譯的程式以 48 位元組的標頭開頭。標頭會載明標頭版本、執行限制、ABI 版本，以及程式編譯時所針對之 ABI 的雜湊。
 
-- IVM 位元組碼
-- 一個確定性指令覆蓋
-- 執行事件承諾
-- gas政策承諾
+<ByteLayout name="ivm">
 
-證明將重疊連結到執行的位元組碼. 根據管道政策,驗證人員可以作為額外的安全檢查來驗證證明和重播執行.
+1. 前四個位元組拼成 `IVM`，後面接著一個零位元組。
+2. 標頭主要版本為 `1`。
+3. 標頭次要版本為 `1`。
+4. 模式為 `00`；若程式以零知識軌跡執行，則為 `01`。
+5. 週期上限適用於零知識軌跡。其他程式則為零。
+6. ABI 版本為 `1`。
+7. ABI 雜湊指明程式所預期的確切系統呼叫集合。
 
-## 部署的合同呼叫 {#deployed-contract-calls}
+</ByteLayout>
 
-`Executable::ContractCall`透過地址呼叫部署的合同例項. 在合同程式碼被單獨註冊時,使用此指令,並且交易應以引用方式呼叫它,而不是每次攜帶位元組程式碼.
+指令寬度為 32 位元，並使用 32 個 64 位元通用暫存器。暫存器 `r0` 的讀取值一律為零。請參閱[標頭規格](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/ivm_header.md)與 [IVM README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/README.md)。
 
-## 合同使用週期和所有權 {#contract-lifecycle-and-ownership}
+下列限制適用於每次執行。網路可以變更這些值：
 
-每個已部署地址都會保留一筆 `ContractLifecycleControlV1` 記錄，即使合約處於非作用中狀態也是如此。該記錄包含不可變的首次部署來源、目前和待定擁有者、任何可撤銷的 Parliament 委派、作用中程式碼雜湊、非零比較交換修訂版，以及任何保留的緊急暫停。直接部署會記錄部署帳戶。Parliament 部署會記錄其提議者、提案內容 ID 和成功的治理嘗試 ID。
+| 限制 | 預設值 |
+| --- | --- |
+| Gas | 簽署者在交易中設定的 gas 上限，且不得超過區塊的 gas 上限 |
+| 記憶體 | 1 MiB |
+| 輸出 | 4,096 個項目與 8 MiB |
+| 已部署合約的位元組碼大小 | 16 MiB |
 
-生命週期擁有者可以是一個帳戶或 Parliament。帳戶擁有權變更使用彼此獨立的要約和接受操作；接受要約會清除任何 Parliament 委派。帳戶擁有者可以允許 Parliament 啟用或停用合約，之後也可以撤銷該委派，但委派絕不允許 Parliament 轉移擁有權。由 Parliament 擁有的變更和 Parliament 接受操作會透過經認證的治理效果實施。
+Gas 用來計量程式的工作量。程式若耗盡 gas 就會停止，且其所有變更都會復原。
 
-原始 `ActivateContractInstance` 和 `DeactivateContractInstance` 指令僅供目前帳戶擁有者使用。它們必須攜帶記錄中完全相符的 `expected_revision`；過時或為零的修訂版會以失敗關閉方式失敗。原始啟用無法建立生命週期記錄，並且會在變更 `active_code_hash` 前驗證已註冊的成品、資訊清單和 ABI。停用會清除作用中程式碼雜湊，但保留擁有權和來源。每次成功的生命週期轉換都會推進修訂版並發出完整的轉換後狀態。
+## 呼叫已部署的合約 {#deployed-contract-calls}
 
-啟用也可以在一個清單宣告的生命週期子中進行. `EntryPointKind::Hajimari` 進入點 (`hajimari`/`始まり`) 階段 `Hajimari`. 重新將一個活躍地址轉換為其表包含一個 `EntryPointKind::Kaizen` 進入點 (`kaizen`/`改善`) 階段 `Kaizen`. 約束力立即變化,但合同還沒有完成: `Kotoage` 和 `View` 呼叫被拒絕直到確切的階段式子成功.另一個啟用也被拒絕,而子還在等待.
+`Executable::ContractCall` 會依位址呼叫已部署的合約執行個體。如果合約程式碼已另外註冊，且交易應以參照方式呼叫而不是每次都攜帶位元組碼，請使用此方式。該呼叫會指明合約位址、預期的程式碼雜湊、進入點及其引數。如果合約當時的程式碼不同，呼叫就會失敗。
 
-在同一合約位址和新程式碼雜湊上，透過 `Executable::ContractCall` 呼叫分階段的鉤子，使用確切的 `hajimari` 或 `kaizen` 進入點以及資訊清單宣告的引數。執行階段提供位址和選擇器範圍的 `CanInvokeContractEntrypoint` 許可權；呼叫者不得建立或授予該許可權。待處理標記包含由執行階段產生的確定性 `transition_id` 和新的 `code_hash`；`Kaizen` 標記還包含 `previous_code_hash`。使用者端不得計算或提交 `transition_id`。鉤子成功時以原子方式消耗該標記；失敗時則保持待處理狀態，以便稍後重試。
+合約位址以 `irohac` 開頭。它衍生自網路 ID、資料空間、部署者帳戶與部署編號，因此同一個合約在每個網路上的位址都不同。
 
-緊急級別議會的提案可以限制最多3600個區塊,如果它繫結了當前的修訂,程式碼雜湊和非零事件摘要.從施加高度到,但不包括,過期高度.過期恢復執行,但不會刪除保留.一個認證的 `CompleteEmergencyHoldRetrospective` 動作必須在記錄清除之前繫結確切保留 IDs 和摘要加上非零發現根;另一個保留不能被強加,而後期仍未完成.
+Kotodama 有四種進入點：
 
-當應用程式 API 啟動時,請用 `GET /v1/gov/contracts/{contract_address}`讀取保留狀態.其 `found` 欄位意味著存在生命週期記錄,而不是地址目前具有活躍程式碼.
+| 宣告 | 用途 |
+| --- | --- |
+| `kotoage fn`（`言挙げ fn`） | 可以變更狀態的公開函式 |
+| `view fn` | 只讀取狀態的公開函式 |
+| `hajimari`（`始まり`） | 首次啟用後執行一次，用來設定狀態 |
+| `kaizen`（`改善`） | 升級後執行一次，用來遷移狀態 |
 
-## 運營指導 {#operational-guidance}
+每個公開函式都會宣告誰可以呼叫它。`authorize(anyone)` 接受每個帳戶。`authorize(Name)` 只接受持有合約權限 `Name` 的帳戶。合約擁有者使用 [`CanUseContractPermission`](/zh-hant/reference/permissions.md) 授予該權限。
 
-- 保持合約的確定性.合對等節點為不應取決於本地牆鍾時間,主機檔案系統狀態,網路呼叫或其他對等節點本地輸入.
-- 請保持 payload 精簡。大型 bytecode 會增加交易大小和區塊傳播成本。
-- 對於簡單的賬本更改,最喜歡輸入說明.它們的審計更容易,執行也更便宜.
-- 將合同升級和註冊許可作為高風險的操作控制.
+## 合約生命週期與擁有權 {#contract-lifecycle-and-ownership}
 
-此外,請參見:
+每個已部署的位址都會保留一筆 `ContractLifecycleControlV1` 記錄，即使合約處於停用狀態也一樣。此記錄包含不可變的首次部署來源資訊、目前與待定的擁有者、任何可撤銷的議會委派、作用中的程式碼雜湊、上一個作用中程式碼的雜湊、非零的比較並交換修訂版，以及任何保留的緊急凍結。直接部署會將送出交易的帳戶指定為擁有者，並將其記錄為部署來源。議會部署則會將議會指定為擁有者，並且僅將提案者、提案內容 ID 與成功的治理審議程序 ID 記錄為來源資訊。
 
-- [指示](/zh-hant/blockchain/instructions.md)
+任何已註冊的帳戶只要支付費用，就可以註冊並部署合約構件。已設定的受保護命名空間則屬例外：在這些命名空間中，只有經認證的議會部署路徑才能建立第一筆生命週期記錄。
+
+生命週期擁有者可以是單一帳戶，也可以是議會。帳戶擁有權的變更，是先使用 `OfferContractOwnership`，再由待定擁有者執行 `AcceptContractOwnership`；目前擁有者可以使用 `CancelContractOwnershipOffer` 撤回尚未接受的要約。接受要約後，會清除任何議會委派。當帳戶擁有某個合約，或在尚未處理的要約中是待定擁有者時，移除該帳戶會遭到拒絕。
+
+擔任擁有者的帳戶可以允許議會升級、啟用或停用合約，之後再撤銷該委派。委派絕不允許議會移轉擁有權或變更委派本身。議會所擁有之合約的變更，以及由議會接受擁有權，都是透過經認證的治理效果來施行。
+
+原始的 `ActivateContractInstance` 與 `DeactivateContractInstance` 指令僅供目前擁有該合約的帳戶使用。這些指令必須帶有與記錄完全相符的 `expected_revision`；過時或為零的修訂版一律拒絕。原始啟用無法建立生命週期記錄，並且會在變更 `active_code_hash` 之前驗證已註冊的構件、資訊清單與 ABI。新程式碼必須讓合約的狀態保持可讀：不得移除或重新命名現有的狀態鍵，也不得變更其型別。如果新增單一值，則必須具有 `kaizen` 掛鉤來設定該值。停用會清除作用中的程式碼雜湊，但保留擁有權與來源資訊。每次成功的生命週期轉換都會推進修訂版，並發出完整的轉換後狀態。
+
+啟用時也可以預備一個在資訊清單中宣告的生命週期掛鉤。首次啟用時，如果資訊清單包含 `EntryPointKind::Hajimari` 進入點（`hajimari`/`始まり`），則會預備 `Hajimari`。如果將作用中的位址重新繫結至其資訊清單包含 `EntryPointKind::Kaizen` 進入點（`kaizen`/`改善`）的程式碼，則會預備 `Kaizen`。繫結會立即變更，但合約尚未就緒：在該確切的預備掛鉤成功之前，所有 `Kotoage` 與 `View` 呼叫都會遭到拒絕。當掛鉤仍待處理時，再次啟用也會遭到拒絕。
+
+在相同的合約位址與新的程式碼雜湊上，使用 `Executable::ContractCall` 呼叫已就緒的掛鉤，並採用確切的 `hajimari` 或 `kaizen` 進入點，以及其資訊清單所宣告的引數。呼叫者需要針對該確切位址與掛鉤的 `CanInvokeContractEntrypoint` 權限。擁有該合約的帳戶可以授予此權限，也可以授予給自己。待處理標記包含由執行階段產生的確定性 `transition_id` 與新的 `code_hash`；`Kaizen` 標記還包含 `previous_code_hash`。用戶端既不計算也不送出 `transition_id`。成功的掛鉤會以原子方式消耗該標記，而失敗的掛鉤則會讓標記維持待處理，以便之後重試。
+
+緊急層級的議會提案，只有在經過完整的議會管線，並取得原始政策陪審團席位至少三分之二的贊成票之後，才能實施凍結。凍結會與目前的修訂版、程式碼雜湊及一個非零的事故摘要繫結，且最長持續 3,600 個區塊。它只能暫停呼叫與觸發器執行：無法延長，也無法變更程式碼、擁有權或委派。從實施高度起，直到到期高度之前（不含到期高度），呼叫與相符的觸發器執行都會受到封鎖。到期後會自動恢復執行，但不會清除該凍結記錄。之後必須由經認證的 `CompleteEmergencyHoldRetrospective` 動作繫結確切的凍結 ID 與摘要，以及一個非零的調查結果根，記錄才會清除；在完成該事後檢討之前，無法實施另一次凍結。
+
+啟用應用程式 API 後，經過身分驗證的用戶端可以使用 `GET /v1/gov/contracts/{contract_address}` 讀取保留的狀態。其 `found` 欄位表示存在生命週期記錄，而不表示該位址目前有作用中的程式碼。
+
+## 維運指引 {#operational-guidance}
+
+- 讓合約保持確定性。合約行為不得依賴本機時鐘時間、主機檔案系統狀態、網路呼叫或其他對等節點本機的輸入。
+- 讓酬載保持精簡。大型位元組碼會增加交易大小與區塊傳播成本。
+- 簡單的帳本變更建議使用具型別的指令。它們更容易稽核，執行成本也更低。
+- 將合約擁有權與掛鉤權限視為高風險的維運控制項。擁有者可以替換合約的程式碼。
+
+另請參閱：
+
+- [建置與部署智慧合約](/zh-hant/cookbook/smart-contracts.md)
+- [指令](/zh-hant/blockchain/instructions.md)
 - [觸發器](/zh-hant/blockchain/triggers.md)
-- [許可證](/zh-hant/blockchain/permissions.md)
-- [資料模型方案](/zh-hant/reference/data-model-schema.md)
+- [權限](/zh-hant/blockchain/permissions.md)
+- [資料模型結構描述](/zh-hant/reference/data-model-schema.md)

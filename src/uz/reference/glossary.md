@@ -1,163 +1,233 @@
 ---
 translation_locale: uz
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 10df82bf24e81e0dfb3f95022a60562660c3655a31d0b0b82daeff466bda1475
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Atamalar lug‘ati <!-- omit in toc --> {#glossary}
+# Glossariy <!-- omit in toc --> {#glossary}
 
-Bu yerda Iroha bilan bog‘liq tushuncha va obyektlarning ta’riflari berilgan.
+Bu hujjatlarda ishlatiladigan atamalarning qisqa ta’riflari. Har bir yozuvda atama to‘liq tushuntirilgan sahifaga havola bor.
 
-- [Tugun](#peer)
-- [Aktiv](#asset)
-- [Vizantiya xatolariga chidamlilik (BFT)](#byzantine-fault-tolerance-bft)
-- [Iroha komponentlari](#iroha-components)
-  - [Sumeragi (Imperator)](#sumeragi-emperor)
-  - [Torii (darvoza)](#torii-gate)
-  - [Kura (Ombor)](#kura-warehouse)
-  - [Kagami (Ustoz, namuna yoki ko‘zgu)](#kagami-teacher-and-exemplar-and-or-looking-glass)
-  - [Merkle daraxti (xesh daraxti)](#merkle-tree-hash-tree)
-  - [Aqlli shartnomalar](#smart-contracts)
-  - [Qo‘zg‘atuvchilar](#triggers)
-  - [Versiyalash](#versioning)
-  - [Hijiri (tugunlar obro‘si tizimi)](#hijiri-peer-reputation-system)
-- [Iroha modullari](#iroha-modules)
-- [Iroha maxsus ko‘rsatmalari (ISI)](#iroha-special-instructions-isi)
-  - [Yordamchi Iroha maxsus ko‘rsatmalari](#utility-iroha-special-instructions)
-  - [Asosiy Iroha maxsus ko‘rsatmalari](#core-iroha-special-instructions)
-  - [Muayyan sohaga xos Iroha maxsus ko‘rsatmalari](#domain-specific-iroha-special-instructions)
-  - [Maxsus Iroha ko‘rsatmasi](#custom-iroha-special-instruction)
-- [Iroha so‘rovi](#iroha-query)
-- [Ko‘rinishni almashtirish](#view-change)
-- [Global holat ko‘rinishi (WSV)](#world-state-view-wsv)
-- [Yetakchi](#leader)
+- [Tarmoq va konsensus](#network-and-consensus)
+- [Tugun komponentlari](#node-components)
+- [Reyestr obyektlari](#ledger-objects)
+- [Tranzaksiyalar va dasturlar](#transactions-and-programs)
+- [SORA Nexus va ilovalar](#sora-nexus-and-applications)
 
-## Blokcheyn reyestrlari {#blockchain-ledgers}
+## Tarmoq va konsensus {#network-and-consensus}
 
-Blokcheyn reyestrlari — moliyaviy yozuvlarni saqlash uchun blokcheyn texnologiyasidan foydalanadigan raqamli hisob tizimlari. Ularning nomi narx, axborot va tranzaksiya ma’lumoti kabi moliyaviy qaydlar yuritilgan an’anaviy hisob daftarlaridan kelib chiqqan.
+### Blokcheyn reyestrlari {#blockchain-ledgers}
 
-O‘rta asrlarda hisob daftarlari jamoatchilik ko‘rishi va yozuvlar to‘g‘riligini tekshirishi uchun ochiq bo‘lgan. Saqlangan ma’lumotning yaroqliligini tekshirish imkonini beradigan blokcheyn tizimlari shu g‘oyani davom ettiradi.
+Blokcheyn reyestri — ko‘plab kompyuterlar birgalikda yuritadigan yozuvlar to‘plami. Tranzaksiyalar bloklarga guruhlanadi va har bir blokda oldingi blokning xeshi ko‘rsatiladi. Eski blokdagi o‘zgarish uning xeshini o‘zgartiradi, shuning uchun boshqa kompyuterlar buni payqaydi.
 
-## Tugun {#peer}
+### Tugun {#peer}
 
-Iroha-da tugun — boshqa Iroha jarayonlari va mijoz ilovalari ulana oladigan Iroha jarayonining nusxasi. Bitta kompyuter bir nechta Iroha tuguniga mezbonlik qilishi mumkin. Tugunlar resurslari va imkoniyatlari jihatidan teng. Muhim istisno shuki, Iroha tarmog‘ini dastlab ishga tushirish bosqichida genezis blokini faqat bitta tugun bajaradi.
+Iroha tarmog‘ida tugun — boshqa Iroha jarayonlari va mijoz ilovalari ulana oladigan Iroha jarayonining nusxasi. Dastur nomi — `iroha3d`. Bitta mashinada bir nechta Iroha tuguni ishlashi mumkin.
 
-Boshqa blokcheynlarda ayni tushuncha tugun yoki tasdiqlovchi deb atalishi mumkin.
+Boshqa blokcheynlarda xuddi shu tushuncha node deb atalishi mumkin.
 
-Tugun mezbon tizimdagi jarayon bo‘lishi, Docker konteynerida yoki Kubernetes podida ishlashi mumkin.
+Tugun o‘z xost tizimidagi jarayon bo‘lishi mumkin. U Docker konteynerida va Kubernetes podida ham ishlashi mumkin.
 
-## Aktiv {#asset}
+### Validator {#validator}
 
-Blokcheyn kontekstida aktiv — qimmatli obyektning blokcheyndagi ifodasidir.
+Bloklar uchun ovoz beradigan tugun. Zanjirni ovoz bermasdan kuzatadigan tugun _kuzatuvchi_ deb ataladi. [Kvorum va kuzatuvchilar](/uz/blockchain/consensus.md#quorum-and-observers) bo‘limiga qarang.
 
-Aktivlar haqida batafsil ma’lumot [Aktivlar](/uz/blockchain/assets.md) bo‘limida berilgan.
+### Genezis bloki {#genesis-block}
 
-### O‘zaro almashtiriladigan aktivlar {#fungible-assets}
+Tarmoqning birinchi bloki. U dastlabki hisoblar, aktivlar va sozlamalarni yaratadi. Har bir tugunga bir xil imzolangan genezis bloki kerak. [Genezis bloki](/uz/guide/configure/genesis.md) sahifasiga qarang.
 
-Bunday aktivlarning birliklari bir-biriga teng bo‘lgani uchun ularni ayni turdagi boshqa birliklarga erkin almashtirish mumkin.
+### Tarmoq identifikatori {#network-id}
 
-Masalan, bir valyutaning barcha birliklari teng qiymatga ega va tovar xaridida ishlatilishi mumkin. Banknota yoki tanganing eskirishini hisobga olmaganda, o‘zaro almashtiriladigan aktivlar odatda bir xil ko‘rinadi.
+Genezis blokining xeshi. Imzolangan so‘rovlar va tranzaksiyalar uni o‘z ichiga oladi, shuning uchun bitta tarmoq uchun qo‘yilgan imzo boshqasida yaroqsiz bo‘ladi. Tarmoqda konfiguratsiyadan olingan yorliq bo‘lgan _zanjir identifikatori_ va hisob manzillari prefiksini belgilaydigan son bo‘lgan _zanjir diskriminanti_ ham bor.
 
-### O‘zaro almashtirilmaydigan aktivlar {#non-fungible-assets}
+### Vizantiya nosozliklariga chidamlilik (BFT) {#byzantine-fault-tolerance-bft}
 
-O‘zaro almashtirilmaydigan aktivlar o‘ziga xos xususiyatlari va noyobligi sababli qimmatli; ularning qiymatini boshqa aktivniki bilan bevosita tenglashtirib bo‘lmaydi.
+Ayrim validatorlar ishdan chiqqanda yoki insofsiz harakat qilganda ham to‘g‘ri ishlay olish qobiliyati. `3f + 1` validatordan iborat qo‘mita `f` ta nosoz validatorga chidaydi: 4 tadan 1 tasiga, 7 tadan 2 tasiga yoki 10 tadan 3 tasiga.
 
-- Rasmning qiymati rassom, yaratilgan davr va jamoatchilik qiziqishiga qarab farq qilishi mumkin.
-- Bir ko‘chadagi ikki uyning ta’mir holati turlicha bo‘lishi mumkin.
-- Zargarlik buyumlari ishlab chiqaruvchilari odatda turli dizaynlarni taklif qiladi.
+### Kvorum {#quorum}
 
-### Qo‘shimcha chiqariladigan aktivlar {#mintable-assets}
+Bosqich tugashi uchun rozi bo‘lishi kerak bo‘lgan validatorlar soni: `3f + 1` tadan `2f + 1` tasi.
 
-Bir xil turdagi qo‘shimcha birliklarni chiqarish mumkin bo‘lsa, aktiv qo‘shimcha chiqariladigan hisoblanadi.
+### Balandlik {#height}
 
-### Qo‘shimcha chiqarilmaydigan aktivlar {#non-mintable-assets}
+Blokning zanjirdagi o‘rni. Genezis blokining balandligi 1 ga teng.
 
-Aktivning boshlang‘ich miqdori bir marta belgilanib, keyin o‘zgarmasa, u qo‘shimcha chiqarilmaydigan hisoblanadi.
+### Ko‘rinish {#view}
 
-[Genezis bloki](/uz/guide/configure/genesis.md) bu ma’lumotni Iroha sozlamasida belgilaydi.
+Muayyan balandlikdagi blok bo‘yicha kelishuvga erishish uchun bitta urinish.
 
-## Bizansdagi xatolarga chidamlilik (BFT) {#byzantine-fault-tolerance-bft}
+### Ko‘rinishni almashtirish {#view-change}
 
-Tarmoq ishtirokchilarining muayyan qismi zararli bo‘lsa ham tizimning to‘g‘ri ishlay olish xususiyati. Iroha tugunlararo tarmog‘ida zararli tugunlar ulushi 33% gacha bo‘lganda ishlay oladi.
+Konsensusga erishish urinishi muvaffaqiyatsiz tugaganda bajariladigan jarayon. Tartibdagi keyingi validator navbatdagi ko‘rinishning [yetakchisi](#leader) bo‘ladi. [Ko‘rinishni almashtirish va tiklash](/uz/blockchain/consensus.md#view-changes-and-recovery) bo‘limiga qarang.
 
-## Iroha komponentlari {#iroha-components}
+### Yetakchi {#leader}
 
-Iroha funksiyalarini o‘z ichiga olgan Rust modullari.
+Bitta ko‘rinishda blokni tuzadigan validator. Har bir validator umumiy tasodifiy ma’lumotlardan har bir epoxa uchun bir xil tartibni hisoblaydi. Yetakchi o‘rni har bir balandlikda va har bir muvaffaqiyatsiz ko‘rinishdan keyin shu tartib bo‘ylab siljiydi.
+
+### Epoxa {#epoch}
+
+Validatorlar qo‘mitasi va tasodifiy boshlang‘ich qiymati o‘zgarmaydigan balandliklar oralig‘i. [Epoxalar va saylovlar](/uz/blockchain/consensus.md#epochs-and-elections) bo‘limiga qarang.
+
+### NPoS {#npos}
+
+Nominated Proof-of-Stake. Bu rejimda qo‘mitaga qaysi validatorlar kirishini steykka qo‘yilgan tokenlar belgilaydi. Ruxsatli rejimda buni tarmoq ishtirokchilari hal qiladi. [Steyking](/uz/blockchain/staking.md) sahifasiga qarang.
+
+## Tugun komponentlari {#node-components}
 
 ### Sumeragi (Imperator) {#sumeragi-emperor}
 
-Konsensus uchun javob beradigan Iroha moduli.
+Iroha tizimining [konsensus](/uz/blockchain/consensus.md) uchun javob beradigan moduli.
 
 ### Torii (Darvoza) {#torii-gate}
 
-[Tugun](#peer) uchun kiruvchi so‘rovlarni boshqarish mantiqini o‘z ichiga olgan modul. U kiruvchi ko‘rsatmalar va HTTP so‘rovlarini qabul qiladi hamda yo‘naltiradi, shuningdek bajarish muhiti sozlamalarining yangilanishlarini boshqaradi.
+[Tugunning](#peer) HTTP serveri. U tranzaksiyalar va so‘rovlarni qabul qiladi, hodisalarni oqim tarzida uzatadi, holat va operator marshrutlariga xizmat ko‘rsatadi. [Torii so‘nggi nuqtalari](./torii-endpoints.md) sahifasiga qarang.
 
 ### Kura (Ombor) {#kura-warehouse}
 
-Kura diskda imzolangan bloklar, blok xeshlari, balandlik indekslari, tiklash bo‘laklari va yakunlash tarkibi metama’lumotlarini saqlaydi. Holatning oniy tasviri bo‘lmasa yoki mahalliy bloklar omboridan ortda qolsa, [Global holat ko‘rinishi](#world-state-view-wsv) Kura bloklaridan qayta quriladi. [Kura saqlovi](/uz/blockchain/world.md#kura-storage) bo‘limiga qarang.
+Bloklarning doimiy ombori. Kura imzolangan bloklar, blok xeshlari, balandlik indekslari, tiklash uchun yordamchi fayllar va Commit sertifikatini tuzgan a’zolar ro‘yxati metama’lumotlarini diskda saqlaydi. Holat nusxasi mavjud bo‘lmasa yoki mahalliy bloklar omboridan orqada qolgan bo‘lsa, [global holat ko‘rinishi](#world-state-view-wsv) Kura bloklaridan qayta tuziladi. [Kura ombori](/uz/blockchain/world.md#kura-storage) bo‘limiga qarang.
 
-### Kagami (Ustoz, namuna yoki ko‘zgu) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+### Global holat ko‘rinishi (WSV) {#world-state-view-wsv}
 
-Ko‘p ishlatiladigan ma’lumotlar generatori. U kriptografik kalit juftliklari, genezis bloklari, hujjatlar va boshqa artefaktlarni yaratishi mumkin.
+Blokcheynning joriy holatining xotiradagi ifodasi. WSV tarkibida `World`, yakunlangan bloklar xeshlari, tranzaksiya indekslari, konsensus topologiyasi va so‘rovlar ishlatadigan hosila indekslar bor. U faqat yakunlangan bloklar orqali yangilanadi va uni [Kura](#kura-warehouse) asosida qayta tuzish mumkin. [Global holat ko‘rinishi](/uz/blockchain/world.md#world-state-view-wsv) bo‘limiga qarang.
+
+### Kagami (ustoz va namuna va/yoki ko‘zgu) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+
+Operator vositasi. U kalitlar, genezis bloklari va to‘liq mahalliy tarmoqlarni yaratadi, shuningdek, bloklar va sxemalarni ko‘zdan kechiradi. [Iroha bajariladigan fayllari bilan ishlash](./binaries.md) sahifasiga qarang.
+
+### Norito {#norito}
+
+Tranzaksiyalar, bloklar, ombor va Torii so‘rov va javob tanalarining ko‘pchiligi uchun ishlatiladigan ikkilik format. [Norito](./norito.md) sahifasiga qarang.
 
 ### Merkle daraxti (xesh daraxti) {#merkle-tree-hash-tree}
 
-Har bir blok balandligidagi holatni tasdiqlash va tekshirish uchun ishlatiladigan ma’lumotlar tuzilmasi. Iroha-ning joriy amalga oshirilishi ikkilik daraxtdan foydalanadi. Batafsil ma’lumot uchun [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree)-ga qarang.
+Xeshlar daraxti. U butun to‘plamni yubormasdan, bitta element katta to‘plamga tegishli ekanini isbotlaydi. Blok sarlavhasida shu blokdagi tranzaksiyalarning Merkle ildizi bor, shuning uchun mijoz tranzaksiya blokda ekanini tekshira oladi. Batafsil ma’lumot uchun [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree) sahifasiga qarang.
+
+## Reyestr obyektlari {#ledger-objects}
+
+### Hisob {#account}
+
+Aktivlarga egalik qiladigan va tranzaksiyalarni imzolaydigan identifikatsiya birligi. Uni bitta kalit yoki kalitlar guruhi boshqaradi. [Hisoblar](/uz/blockchain/accounts.md) sahifasiga qarang.
+
+### Hisob identifikatori va I105 {#account-id-and-i105}
+
+Hisob identifikatori — hisobni boshqaradigan qoidalardan hisoblab chiqariladigan 50 baytli qiymat. I105 uning matn shakli bo‘lib, tarmoqni ham ko‘rsatadi. [I105 hisob manzillari](./i105.md) sahifasiga qarang.
+
+### Taxallus {#alias}
+
+Hisobga, aktiv ta’rifiga yoki shartnomaga ishora qiluvchi o‘qish oson bo‘lgan yorliq, masalan, `alice@wonderland.universal`. [Nomlash qoidalari](./naming.md) sahifasiga qarang.
+
+### Domen {#domain}
+
+Aktivlar va boshqa obyektlarning nomlangan, egasi bor guruhi. Uning to‘liq nomi ma’lumotlar makonini ham o‘z ichiga oladi, masalan, `wonderland.universal`. [Domenlar](/uz/blockchain/domains.md) sahifasiga qarang.
+
+### Aktiv {#asset}
+
+Blokcheynlarda aktiv — qimmatga ega obyektning blokcheyndagi ifodasi.
+
+Aktivlar haqida qo‘shimcha ma’lumot [bu yerda](/uz/blockchain/assets.md).
+
+### O‘zaro almashtiriladigan aktivlar {#fungible-assets}
+
+Bunday aktivlarni shu turdagi boshqa aktivlarga osongina ayirboshlash mumkin, chunki ular o‘zaro almashtiriladi. Masalan, bitta valyutaning barcha birliklari qiymati bo‘yicha teng.
+
+### O‘zaro almashtirilmaydigan aktivlar {#non-fungible-assets}
+
+O‘zaro almashtirilmaydigan aktiv (NFT) — o‘z mazmuniga va bitta egasiga ega noyob obyekt. [NFT](/uz/blockchain/nfts.md) sahifasiga qarang.
+
+### Real dunyo aktivlari {#real-world-assets}
+
+Real dunyo aktivi (RWA) yozuvi reyestrdan tashqaridagi biror narsaning miqdorini, masalan, ombordagi tovarlarni ifodalaydi. [RWA](/uz/blockchain/rwas.md) sahifasiga qarang.
+
+### Zarb qilish imkoniyati {#mintability}
+
+Aktiv ta’rifining yangi birliklarni qanchalik tez-tez yaratish mumkinligini belgilaydigan sozlamasi: cheklovsiz, bir marta, belgilangan marta yoki hech qachon. [Zarb qilish imkoniyati](/uz/blockchain/assets.md#mintability) bo‘limiga qarang.
+
+### Metama’lumotlar {#metadata}
+
+Hisob, domen, aktiv ta’rifi yoki boshqa obyektga biriktirilgan nomlangan JSON qiymatlari. [Metama’lumotlar](/uz/blockchain/metadata.md) sahifasiga qarang.
+
+### Ruxsat va rol {#permission-and-role}
+
+Ruxsat hisobga bir turdagi amalni bajarish imkonini beradi. Rol — ruxsatlarning nomlangan guruhi. [Ruxsatlar](/uz/blockchain/permissions.md) sahifasiga qarang.
+
+## Tranzaksiyalar va dasturlar {#transactions-and-programs}
+
+### Tranzaksiya {#transaction}
+
+Reyestrni o‘zgartirish haqidagi imzolangan so‘rov. U ko‘rsatmalar yoki dasturni o‘z ichiga oladi. Undagi o‘zgarishlarning yo hammasi qo‘llanadi, yo hech biri qo‘llanmaydi. [Tranzaksiyalar](/uz/blockchain/transactions.md) sahifasiga qarang.
+
+### Iroha maxsus ko‘rsatmalari (ISI) {#iroha-special-instructions-isi}
+
+`Register`, `Mint` va `Transfer` kabi reyestr holatini o‘zgartiradigan o‘rnatilgan amallar. ISI haqida batafsil ma’lumot [bu yerda](/uz/blockchain/instructions.md).
+
+### Iroha uchun qo‘shimcha maxsus ko‘rsatma {#custom-iroha-special-instruction}
+
+Mazmunini tarmoqning o‘z _ijrochisi_ belgilaydigan ko‘rsatma. Ijrochi — ko‘rsatmalarni tekshiradigan va bajaradigan dastur; barcha tugunlar bir xil ijrochidan foydalanishi shart.
+
+### Iroha so‘rovi {#iroha-query}
+
+Global holat ko‘rinishini o‘zgartirmasdan o‘qish so‘rovi. So‘rovlar haqida batafsil ma’lumot [bu yerda](/uz/blockchain/queries.md).
+
+### Hodisa {#event}
+
+Reyestrda biror narsa, masalan, o‘tkazma yoki blokning yakunlanishi sodir bo‘lgani haqidagi xabar. Mijozlar hodisalarga obuna bo‘lishi mumkin. [Hodisalar](/uz/blockchain/events.md) sahifasiga qarang.
 
 ### Aqlli shartnomalar {#smart-contracts}
 
-Aqlli shartnomalar — muayyan shartlar bajarilganda ishga tushadigan blokcheyn dasturlari. Iroha-da aqlli shartnomalar [asosiy Iroha maxsus ko‘rsatmalari](#core-iroha-special-instructions) yordamida amalga oshiriladi.
+Reyestrda saqlanadigan hamda tranzaksiyalar yoki triggerlarda bajariladigan dasturlar. [Aqlli shartnomalar](/uz/blockchain/smart-contracts.md) sahifasiga qarang.
 
-### Qo‘zg‘atuvchilar {#triggers}
+### Kotodama {#kotodama}
 
-Muayyan blok yakunlanganda, belgilangan vaqtda (ayrim cheklovlar bilan) yoki boshqa hodisada Iroha maxsus ko‘rsatmasini chaqirish imkonini beradigan mexanizm. Qo‘zg‘atuvchilar haqida [batafsil ma’lumot](/uz/blockchain/triggers.md).
+Iroha aqlli shartnomalarini yozish tili. Kompilyator Iroha virtual mashinasida bajariladigan `.to` faylini hosil qiladi.
 
-### Versiyalash {#versioning}
+### IVM {#ivm}
 
-Har bir so‘rov tegishli API versiyasi bilan belgilanadi. Shu tufayli Iroha mijoz va tugun dasturlarining turli bajariluvchi versiyalari o‘zaro ishlay oladi hamda Iroha tarmog‘idagi dasturiy ta’minotni bosqichma-bosqich yangilash mumkin bo‘ladi.
+Iroha virtual mashinasi. U kompilyatsiya qilingan shartnomalarni ish hajmiga cheklov qo‘yib bajaradi, shunda har bir validator bir xil natija oladi.
 
-### Hijiri (tugunlar obro‘si tizimi) {#hijiri-peer-reputation-system}
+### Triggerlar {#triggers}
 
-Iroha obro‘ tizimi yaxshi tarixga ega [tugunlar](#peer) bilan aloqani ustuvorlashtirish va zararli [tugunlar](#peer) yetkazishi mumkin bo‘lgan ziyonni kamaytirish imkonini beradi.
+Trigger hodisa ro‘y berganda ko‘rsatmalar yoki shartnomani bajaradi: bu reyestr ma’lumotlarining o‘zgarishi, blok, vaqt yoki to‘g‘ridan-to‘g‘ri chaqiruv bo‘lishi mumkin. Triggerlar haqida batafsil ma’lumot [bu yerda](/uz/blockchain/triggers.md).
 
-## Iroha modullari {#iroha-modules}
+### Musubi {#musubi}
 
-Iroha-ga maxsus funksiyalar qo‘shadigan uchinchi tomon kengaytmalari.
+Kotodama manba kutubxonalari uchun paket menejeri. [Musubi paketlari](/uz/guide/tutorials/musubi.md) sahifasiga qarang.
 
-## Iroha maxsus ko‘rsatmalari (ISI) {#iroha-special-instructions-isi}
+### Hijiri {#hijiri}
 
-Iroha bilan birga taqdim etiladigan aqlli shartnomalar kutubxonasi. Ularni tranzaksiyalar yoki ro‘yxatdan o‘tgan hodisa tinglovchilari orqali chaqirish mumkin. ISI haqida [batafsil ma’lumot](/uz/blockchain/instructions.md).
+Hisoblarga xavf qiymatini beradigan va har bir xavf oralig‘i uchun komissiya koeffitsiyentini belgilaydigan zanjirdagi yozuvlar. Reyestr bu yozuvlarni saqlaydi va tekshiradi, ammo hech bir komissiya hisobida ulardan foydalanilmaydi. Ular tugunlar reytingiga ham, konsensusdagi ovoz berishga ham ta’sir qilmaydi.
 
-#### Yordamchi Iroha maxsus ko‘rsatmalari {#utility-iroha-special-instructions}
+## SORA Nexus va ilovalar {#sora-nexus-and-applications}
 
-Bu [ISI](#iroha-special-instructions-isi) to‘plamiga `If` kabi mantiqiy ko‘rsatmalar, `Notify` kabi kiritish-chiqarish amallari va `Sequence` kabi kompozitsiyalar kiradi. Ular asosan [maxsus ko‘rsatmalarni](#custom-iroha-special-instruction) tuzishda ishlatiladi.
+### Ma’lumotlar makoni {#data-space}
 
-### Asosiy Iroha maxsus ko‘rsatmalari {#core-iroha-special-instructions}
+O‘z nomlari, balanslari, ruxsatlari va siyosatiga ega muhit. [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasiga qarang.
 
-Har bir Iroha joylashtirishi bilan birga beriladigan [maxsus ko‘rsatmalar](#iroha-special-instructions-isi). Ularga ayrim [muayyan sohaga xos](#domain-specific-iroha-special-instructions) va [yordamchi ko‘rsatmalar](#utility-iroha-special-instructions) kiradi.
+### Yo‘lak {#lane}
 
-### Muayyan sohaga xos Iroha maxsus ko‘rsatmalari {#domain-specific-iroha-special-instructions}
+Global zanjir tartiblashidan oldin tranzaksiyalar paketlarini sertifikatlaydigan parallel yo‘l. Yo‘lak bitta ma’lumotlar makoniga tegishli.
 
-Muayyan obyekt sohasidagi amallarga — aktivlar, hisoblar, domenlar va tugunlarni boshqarishga — oid ko‘rsatmalar. Ular [global holat ko‘rinishini](#world-state-view-wsv) xavfsiz o‘zgartirish uchun zarur vositalarni taqdim etadi.
+### UAID {#uaid}
 
-### Maxsus Iroha ko‘rsatmasi {#custom-iroha-special-instruction}
+Universal hisob identifikatori; `uaid:` va o‘n oltilik ko‘rinishdagi xesh shaklida yoziladi. U bitta shaxsni uning bir nechta ma’lumotlar makonidagi hisoblari bilan bog‘laydi. [FHE va UAID](/uz/blockchain/sora-nexus-services.md#fhe-and-uaid) sahifasiga qarang.
 
-[Iroha modullari](#iroha-modules), mijozlar yoki uchinchi tomonlar taqdim etadigan ko‘rsatmalar faqat [asosiy ko‘rsatmalar](#core-iroha-special-instructions) yordamida tuzilishi mumkin. Iroha manba kodini tarmoqlantirib o‘zgartirish tavsiya etilmaydi: Iroha joylashtirishidagi [tugunlar](#peer) kelishmagan maxsus ko‘rsatmalar xato deb baholanadi va o‘zgartirilgan nusxani ishlatayotgan [tugunlar](#peer) tarmoqdan chiqariladi.
+### Kagemusha {#kagemusha}
 
-## Iroha so‘rovi {#iroha-query}
+Oflayn to‘lov hamyoni. Ikki qurilma tugunga ulanmasdan qiymat almashishi mumkin.
 
-Global holat ko‘rinishini o‘zgartirmasdan undan ma’lumot o‘qish so‘rovi. So‘rovlar haqida [batafsil ma’lumot](/uz/blockchain/queries.md).
+### Kaigi {#kaigi}
 
-## Ko‘rinishni almashtirish {#view-change}
+Ishtirokchilari va to‘lovi reyestrga yoziladigan maxfiy audio va video qo‘ng‘iroqlar. [Kaigi avtorizatsiyasi](/uz/guide/tutorials/kaigi.md) sahifasiga qarang.
 
-Konsensusga erishish urinishi muvaffaqiyatsiz bo‘lganda bajariladigan jarayon. Odatda u yangi [yetakchini](#leader) tanlashni o‘z ichiga oladi.
+### SoraFS {#sorafs}
 
-## Global holat ko‘rinishi (WSV) {#world-state-view-wsv}
+Bloklardan tashqaridagi fayllar uchun ombor. Mazmun xeshi bo‘yicha topiladi, provayderlar esa uni hali ham saqlayotganini isbotlaydi. [SoraFS](/uz/blockchain/sora-nexus-services.md#sorafs) sahifasiga qarang.
 
-Joriy blokcheyn holatining xotiradagi ifodasi. WSV tarkibiga `World`, yakunlangan blok xeshlari, tranzaksiya indekslari, konsensus topologiyasi va so‘rovlar ishlatadigan hosila indekslar kiradi. U faqat yakunlangan bloklar orqali yangilanadi va [Kura](#kura-warehouse) dan qayta tiklanishi mumkin. [Global holat ko‘rinishi](/uz/blockchain/world.md#world-state-view-wsv) bo‘limiga qarang.
+### Soracloud {#soracloud}
 
-## Yetakchi {#leader}
+SORA Nexus tugunlarida ilovalarni joylashtirish xizmati. [Soracloud](/uz/blockchain/sora-nexus-services.md#soracloud) sahifasiga qarang.
 
-Iroha tarmog‘ida bitta tugun tasodifiy tanlanib, unga keyingi blokni tuzish vakolati beriladi. [Vizantiya xatolariga chidamlilikni](#byzantine-fault-tolerance-bft) ta’minlaydigan tarmoqlarda bu vakolat [ko‘rinishni almashtirish](#view-change) orqali bekor qilinishi mumkin.
+### SoraNet {#soranet}
+
+Qaysi mijoz qaysi xizmat bilan aloqa qilayotganini yashiradigan uzatish tarmog‘i. [SoraNet](/uz/blockchain/sora-nexus-services.md#soranet) sahifasiga qarang.

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import {
+  PRODUCT_NAME_LINK_LABELS,
   auditableEnglishLeakageWords,
   auditableUntranslatedEnglishRuns,
   englishLeakageWords,
-  isPreservedTechnicalLinkLabel,
   untranslatedEnglishRuns,
 } from './audit-i18n-scripts'
+import { isPreservedTechnicalLinkLabel } from './translate'
 
 describe('translation audit English detection', () => {
   test('does not split accented localized words into English fragments', () => {
@@ -14,6 +15,14 @@ describe('translation audit English detection', () => {
 
     expect(englishLeakageWords(source, target)).toEqual([])
     expect(untranslatedEnglishRuns(source, target)).toEqual([])
+  })
+
+  test('does not split Uzbek words at o‘ and g‘', () => {
+    const source = 'Use the CLI or the Rust SDK to query triggers.'
+
+    expect(untranslatedEnglishRuns(source, 'Triggerlar uchun CLI yoki Rust SDK to‘plamidan foydalaning.')).toEqual([])
+    expect(englishLeakageWords(source, 'Rust SDK to‘plamidan foydalaning.')).toEqual([])
+    expect(untranslatedEnglishRuns(source, 'Rust SDK to query foydalaning.')).toEqual(['Rust SDK to query'])
   })
 
   test('still reports standalone English leakage and multiword runs', () => {
@@ -26,7 +35,9 @@ describe('translation audit English detection', () => {
 
   test('does not report ASCII words that are native to the selected locale', () => {
     expect(auditableEnglishLeakageWords('es', 'Use the real local profile.', 'Use el perfil local real.')).toEqual([])
-    expect(auditableEnglishLeakageWords('pt', 'Use local logs for real volume.', 'Use logs locais do volume real.')).toEqual([])
+    expect(
+      auditableEnglishLeakageWords('pt', 'Use local logs for real volume.', 'Use logs locais do volume real.'),
+    ).toEqual([])
     expect(
       auditableEnglishLeakageWords(
         'fr',
@@ -96,5 +107,11 @@ describe('translation audit link-label classification', () => {
 
   test('does not exempt ordinary untranslated link prose', () => {
     expect(isPreservedTechnicalLinkLabel('Install the CLI')).toBe(false)
+  })
+
+  test('lets a product name stay in English without protecting it from translation', () => {
+    expect(PRODUCT_NAME_LINK_LABELS.has('Iroha Connect')).toBe(true)
+    expect(isPreservedTechnicalLinkLabel('Iroha Connect')).toBe(false)
+    expect(PRODUCT_NAME_LINK_LABELS.has('Install the CLI')).toBe(false)
   })
 })

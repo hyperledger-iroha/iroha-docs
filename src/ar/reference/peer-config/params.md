@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: aaa577211346184bfa88516130f017e9176753fa67168733688d151946fc89a8
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 
 outline: [2, 3]
 ---
@@ -12,17 +12,26 @@ outline: [2, 3]
 import ParamTable from './ParamTable.vue';
 </script>
 
-# معلمات التكوين {#configuration-parameters}
+# معلمات الإعدادات {#configuration-parameters}
 
-[[فهرس]]
+تسرد هذه الصفحة إعدادات عقدة `iroha3d`. ولا تضبط معظم العقد سوى عناوينها ومفاتيحها، لأن لكل إعداد آخر قيمة افتراضية. لتتعلم كيف تكتب الملفات وتجمعها، اقرأ [إعدادات Iroha](./index.md) أولًا.
 
-## على مستوى الجذر {#root}
+- الاسم مثل `torii.address` يعني المفتاح `address` في الجدول `[torii]`.
+- تشير **البيئة** إلى متغير بيئة. وهو يحل محل القيمة الواردة من الملف.
+- ترفض العقدة أي ملف يحتوي على مفتاح غير معروف.
+- هذه الإعدادات محلية تخص عقدة واحدة. أما القواعد التي يجب أن يشترك فيها كل المدققين، مثل إيقاع الكتل، فتأتي من [كتلة التكوين](/ar/reference/genesis.md).
+
+لبعض أقسام الخدمات مفاتيح أكثر بكثير مما تعرضه هذه الصفحة. ويعرّفها كلها [الشيفرة المصدرية للإعدادات](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs).
+
+[[toc]]
+
+## المستوى الجذري {#root}
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-معرف السلسلة الذي يجب تضمينه في كل معاملة. يُستخدم لمنع هجمات الإعادة.
+اسم السلسلة. تستخدم كل عقد الشبكة القيمة نفسها، ويجب أن تطابق كتلة التكوين الموقّعة.
 
-هجوم الإعادة هو محاولة لتقديم معاملة صالحة إلى شبكة مختلفة عن الشبكة التي كانت مخصصة لها. نظرًا لأن `chain` جزء من حمولة المعاملة الموقعة، يتم رفض المعاملة الموقعة لسلسلة واحدة من قبل أقران الشبكة الذين يستخدمون معرف سلسلة مختلف.
+لا تحتوي المعاملات على هذه القيمة. بل تحتوي على [معرّف الشبكة](#param-genesis-expected-hash)، وهو قيمة تجزئة كتلة التكوين، ولذلك لا تكون المعاملة الموقّعة لشبكة صالحة على شبكة أخرى.
 
 <param-table type=string env=CHAIN />
 
@@ -40,7 +49,7 @@ CHAIN="00000000-0000-0000-0000-000000000000"
 
 ### `public_key` <Badge text="required" /> {#param-public-key}
 
-المفتاح العام لنظير الشبكة. يجب أن يستخدم نظراء شبكة مصادقة الإجماع مفاتيح BLS-Normal.
+المفتاح العام للنظير. يجب أن يكون مفتاح ML-DSA-65 أو BLS-normal، ويستخدم كل مدققي الشبكة الخوارزمية نفسها.
 
 <param-table type="public-key" env="PUBLIC_KEY" />
 
@@ -56,11 +65,19 @@ PUBLIC_KEY="ea01309060D021340617E9554CCBC2CF3CC3DB922A9BA323ABDF7C271FCC6EF69BE7
 
 :::
 
-### `private_key` <Badge text="required" /> {#param-private-key}
+### `private_key` {#param-private-key}
 
-المفتاح الخاص بنظير الشبكة. يجب أن يطابق `public_key`؛ يجب على أقران شبكة مدقق الإجماع استخدام مفاتيح BLS-عادية.
+المفتاح الخاص للنظير. يجب أن يطابق `public_key`.
 
-<param-table type="private-key" env="PRIVATE_KEY" />
+اضبط واحدًا فقط من `private_key` و[`private_key_file`](#param-private-key-file). يُبقي ملف المفتاح السر خارج الإعدادات.
+
+<param-table env="PRIVATE_KEY">
+<template #type>
+
+سلسلة نصية، مفتاح خاص بصيغة multihash
+
+</template>
+</param-table>
 
 ::: code-group
 
@@ -74,16 +91,68 @@ PRIVATE_KEY="8926201CA347641228C3B79AA43839DEDC85FA51C0E8B9B6A00F6B0D6B0423E9029
 
 :::
 
+### `private_key_file` {#param-private-key-file}
+
+ملف يحتوي على المفتاح الخاص للنظير ولا شيء غيره. وينبغي ألا يستطيع قراءته إلا مالك عملية العقدة.
+
+عند ضبط [`data_dir`](#param-data-dir) من دون ضبط أي مفتاح، تستخدم العقدة `<data_dir>/secrets/validator.key`.
+
+<param-table type="file-path" env="PRIVATE_KEY_FILE" />
+
+::: code-group
+
+```toml [Config File]
+private_key_file = "./secrets/validator.key"
+```
+
+```shell [Environment]
+PRIVATE_KEY_FILE="./secrets/validator.key"
+```
+
+:::
+
+### `data_dir` {#param-data-dir}
+
+مجلد العقدة. توضع مسارات الحالة التي لا يحددها الملف تحت `<data_dir>/state/`، وملفات المفاتيح تحت `<data_dir>/secrets/`. ويبدأ المسار النسبي من مجلد الملف الذي يحدده.
+
+<param-table type="file-path" />
+
+::: code-group
+
+```toml [Config File]
+data_dir = "."
+```
+
+:::
+
+### `chain_discriminant` {#param-chain-discriminant}
+
+رقم يحدد بادئة [عناوين الحسابات](/ar/reference/i105.md). استخدم `753` لشبكة Minamoto، أو `369` لشبكة Taira، أو قيمة أخرى لشبكتك الخاصة. ويجب أن تستخدم كل عقد الشبكة وعملاؤها القيمة نفسها.
+
+<param-table type="number" default-value="753" env="CHAIN_DISCRIMINANT" />
+
+::: code-group
+
+```toml [Config File]
+chain_discriminant = 369
+```
+
+```shell [Environment]
+CHAIN_DISCRIMINANT=369
+```
+
+:::
+
 ### `trusted_peers` {#param-trusted-peers}
 
-قائمة بالأقران الموثوقين في الشبكة المحددة مسبقًا.
+قائمة النظراء الموثوق بهم المحددين مسبقًا.
 
-يجب على المصادقين بالإجماع استخدام BLS-مفاتيح النظراء في الشبكة العادية. لكل محقق، قدم أيضًا مفتاحًا مطابقًا [`trusted_peers_pop`](#param-trusted-peers-pop) إدخال.
+يجب أن تستخدم كلها خوارزمية الإجماع نفسها التي تستخدمها هذه العقدة: ML-DSA-65 أو BLS-normal. وقدّم أيضًا لكل مدقق مدخلًا مطابقًا في [`trusted_peers_pop`](#param-trusted-peers-pop).
 
 <param-table env="TRUSTED_PEERS">
 <template #type>
 
-مصوفة من سلاسل نظراء الشبكة. استخدم `PUBLIC_KEY@ADDRESS` عندما يكون عنوان P2P معروفًا؛ كما يتم قبول `PUBLIC_KEY` بمفرده ويسمح باكتشاف عنوان نظير الشبكة من النميمة.
+مصفوفة من السلاسل النصية للنظراء. استخدم `PUBLIC_KEY@ADDRESS` عندما يكون عنوان P2P معروفًا؛ وتُقبل أيضًا `PUBLIC_KEY` وحدها، وتتيح اكتشاف عنوان النظير من الرسائل المتبادلة بين النظراء.
 
 </template>
 </param-table>
@@ -109,12 +178,12 @@ TRUSTED_PEERS='[
 
 ### `trusted_peers_pop` {#param-trusted-peers-pop}
 
-BLS إدخالات إثبات الحيازة لأقران شبكة المدقق الموثوق بها.
+مدخلات إثبات الحيازة للنظراء الموثوقين من المدققين. يُظهر الإثبات أن المدقق يملك المفتاح الخاص المقابل لمفتاحه العام. والنظير الموثوق الذي ليس له مدخل هو مراقب: يتابع السلسلة لكنه لا يصوّت.
 
 <param-table env="TRUSTED_PEERS_POP">
 <template #type>
 
-مصفوفة من الكائنات تحتوي على حقول `public_key` و `pop_hex`
+مصفوفة من الكائنات ذات الحقلين `public_key` و`pop_hex`
 
 </template>
 </param-table>
@@ -138,11 +207,20 @@ TRUSTED_PEERS_POP='[
 
 :::
 
-## الكتلة الأولى في سلسلة الكتل {#genesis}
+### الإعدادات الجذرية الأخرى {#root-other}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| --------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
+| `soranet_transport_public_key` | مشتق من مفتاح العقدة | مفتاح Ed25519 يعرّف العقدة في مصافحة نقل SoraNet |
+| `soranet_transport_private_key`، `soranet_transport_private_key_file` | مشتق من مفتاح العقدة | النصف الخاص من ذلك المفتاح؛ اضبط واحدًا على الأكثر |
+| `telemetry_profile` | `operator` | راجع [القياس عن بُعد](#telemetry) |
+| `lifecycle.exit_on_stdin_close` | `false` | إيقاف العقدة عند إغلاق مدخلها القياسي. مخصص فقط لبرنامج يشرف على العقدة |
+
+## كتلة التكوين {#genesis}
 
 ### `genesis.file` {#param-genesis-file}
 
-مسار الملف للحمل المبدئي لبلوكشين الموقع الذي تم إنشاؤه بواسطة `kagami genesis sign`. عادةً ما يقوم الملفات الشخصية المُنشأة بكتابته كملف Norito `.nrt`.
+مسار ملف حمولة كتلة التكوين الموقّعة التي يولّدها `kagami genesis sign`. وتكتبها ملفات التعريف المولّدة عادةً في ملف Norito بامتداد `.nrt`.
 
 <param-table type="file-path" env="GENESIS" />
 
@@ -161,7 +239,7 @@ GENESIS="./genesis.signed.nrt"
 
 ### `genesis.public_key` <Badge text="required" /> {#param-genesis-public-key}
 
-المفتاح العام لزوج مفاتيح الجينيسيس في البلوك تشين.
+المفتاح العام من زوج مفاتيح التكوين.
 
 <param-table type="public-key" env="GENESIS_PUBLIC_KEY" />
 
@@ -178,11 +256,44 @@ GENESIS_PUBLIC_KEY="ed01208BA62848CF767D72E7F7F4B9D2D7BA07FEE33760F79ABE5597A515
 
 :::
 
-## شبكة {#network}
+### `genesis.expected_hash_file` {#param-genesis-expected-hash-file}
+
+ملف يحتوي على معرّف الشبكة، وهو قيمة تجزئة كتلة التكوين الموقّعة. يكتبه Kagami عندما يوقّع كتلة التكوين. وترفض العقدة بدء التشغيل إذا كانت لكتلة التكوين لديها أو لسلسلتها المخزّنة قيمة تجزئة مختلفة.
+
+تحتاج العقدة إلى هذا الإعداد أو إلى [`genesis.expected_hash`](#param-genesis-expected-hash) عند كل بدء تشغيل.
+
+<param-table type="file-path" env="GENESIS_EXPECTED_HASH_FILE" />
+
+::: code-group
+
+```toml [Config File]
+[genesis]
+expected_hash_file = "./genesis.expected_hash"
+```
+
+```shell [Environment]
+GENESIS_EXPECTED_HASH_FILE="./genesis.expected_hash"
+```
+
+:::
+
+### `genesis.expected_hash` {#param-genesis-expected-hash}
+
+معرّف الشبكة نفسه، لملف ينبغي ألا يشير إلى ملف آخر. انسخ القيمة الكاملة التي يكتبها Kagami، مع البادئة `hash:` ومجموع التحقق.
+
+<param-table type="string" env="GENESIS_EXPECTED_HASH" />
+
+### `genesis.manifest_json` {#param-genesis-manifest-json}
+
+مسار اختياري لملف بيان التكوين غير الموقّع. تقارنه العقدة بكتلة التكوين الموقّعة عند بدء التشغيل.
+
+<param-table type="file-path" env="GENESIS_MANIFEST_JSON" />
+
+## الشبكة {#network}
 
 ### `network.address` <Badge text="required" /> {#param-network-address}
 
-عنوان للاتصال من نظير إلى نظير لغرض التوافق (سوميراجي) ومزامنة الكتل (مزامنة الكتلة_).
+عنوان الاتصال بين النظراء لأغراض الإجماع (sumeragi) ومزامنة الكتل (block_sync).
 
 <param-table type="socket-addr" env="P2P_ADDRESS" />
 
@@ -201,9 +312,9 @@ P2P_ADDRESS=0.0.0.0:1337
 
 ### `network.public_address` <Badge text="required" /> {#param-network-public-address}
 
-عنوان الند للند (خارجي، كما يراه نظراء الشبكة الآخرون).
+عنوان الاتصال بين النظراء (الخارجي، كما يراه النظراء الآخرون).
 
-سيتم تداوله بين نظراء الشبكة المتصلين حتى يتمكنوا من تداوله مع نظراء الشبكة الآخرين.
+يُرسل إلى النظراء المتصلين كي ينشروه بدورهم إلى نظراء آخرين.
 
 <param-table type="socket-addr" env="P2P_PUBLIC_ADDRESS" />
 
@@ -211,18 +322,18 @@ P2P_ADDRESS=0.0.0.0:1337
 
 ```toml [Config File]
 [network]
-public_address = "0.0.0.0:5000"
+public_address = "203.0.113.7:1337"
 ```
 
 ```shell [Environment]
-P2P_PUBLIC_ADDRESS=0.0.0.0:5000
+P2P_PUBLIC_ADDRESS=203.0.113.7:1337
 ```
 
 :::
 
 ### `network.block_gossip_size` {#param-network-block-gossip-size}
 
-كمية الكتل التي يمكن إرسالها في رسالة مزامنة واحدة.
+أكبر عدد من النظراء الذين يتلقون رسالة واحدة لمزامنة الكتل.
 
 <param-table type=number default-value=4 />
 
@@ -230,16 +341,16 @@ P2P_PUBLIC_ADDRESS=0.0.0.0:5000
 
 ```toml [Config File]
 [network]
-block_gossip_size = 256
+block_gossip_size = 8
 ```
 
 :::
 
 ### `network.block_gossip_period_ms` {#param-network-block-gossip-period-ms}
 
-الفاصل الزمني بين الطلبات الموجهة إلى الأقران في الشبكة للحصول على أحدث كتلة.
+الفترة الزمنية بين رسائل مزامنة الكتل. أقصر فترة هي 100 مللي ثانية، ويحدد `network.block_gossip_max_period_ms` أطولها (30 ثانية افتراضيًا).
 
-الثرثرة بشكل أكثر تكرارًا تقصر الوقت للتزامن، لكنها قد تُثقل الشبكة.
+يقصّر التبادل الأكثر تكرارًا زمن المزامنة، لكنه قد يحمّل الشبكة فوق طاقتها.
 
 <param-table type=millis default-value=10_000 default-note="10 seconds" />
 
@@ -254,9 +365,9 @@ block_gossip_period_ms = 1_000
 
 ### `network.transaction_gossip_size` {#param-network-transaction-gossip-size}
 
-الحد الأقصى لعدد المعاملات في رسالة دفعة الشائعات.
+أقصى عدد من المعاملات في رسالة واحدة لنشر دفعة بين النظراء، حتى 512.
 
-الحجم الأصغر يؤدي إلى وقت أطول للمزامنة، ولكنه مفيد إذا كان لديك فقدان حزم مرتفع.
+يطيل الحجم الأصغر زمن المزامنة، لكنه مفيد عند ارتفاع معدل فقدان الحزم.
 
 <param-table type=number default-value=500 />
 
@@ -271,9 +382,7 @@ transaction_gossip_size = 256
 
 ### `network.transaction_gossip_period_ms` {#param-network-transaction-gossip-period-ms}
 
-فترة النميمة حول المعاملة المعلقة بين نظائر الشبكة.
-
-الثرثرة بشكل أكثر تكرارًا تقصر الوقت للتزامن، لكنها قد تُثقل الشبكة.
+الفترة الفاصلة قبل إعادة إرسال المعاملات المعلّقة إلى النظراء. تُرسل المعاملة الجديدة فورًا ولا تنتظر هذه الفترة.
 
 <param-table type=millis default-value=1_000 default-note="1 second" />
 
@@ -288,7 +397,7 @@ transaction_gossip_period_ms = 5_000
 
 ### `network.idle_timeout_ms` {#param-network-idle-timeout-ms}
 
-مدة الوقت التي بعدها يتم قطع الاتصال مع نظير الشبكة إذا كان نظير الشبكة خاملاً.
+المدة التي يُنهى بعدها الاتصال بالنظير إذا كان خاملًا.
 
 <param-table type=millis default-value=300_000 default-note="5 minutes" />
 
@@ -301,11 +410,36 @@ idle_timeout_ms = 300_000
 
 :::
 
+### حدود الاتصال والوصول {#network-limits}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ------------------------------------------- | -------------- | ------------------------------------------------------------------- |
+| `network.max_incoming` | بلا حد | اتصالات النظراء الواردة في الوقت نفسه |
+| `network.max_total_connections` | حد مدمج | كل اتصالات النظراء في الوقت نفسه |
+| `network.preauth_timeout_ms` | `30_000` | المدة المتاحة لاتصال جديد كي يثبت هويته |
+| `network.preauth_max_connections_per_ip` | `8` | الاتصالات من عنوان IP واحد التي لم تثبت هويتها بعد |
+| `network.dial_timeout_ms` | `5_000` | المهلة الزمنية لمحاولة اتصال صادر واحدة |
+| `network.allowlist_only` | `false` | عدم قبول أي نظير إلا إذا كان مفتاحه في `network.allow_keys` |
+| `network.allow_keys`، `network.deny_keys` | فارغة | المفاتيح العامة للنظراء المقبولين أو المرفوضين |
+| `network.allow_cidrs`، `network.deny_cidrs` | فارغة | نطاقات عناوين IP المقبولة أو المرفوضة |
+| `network.max_frame_bytes` | نحو 32 MiB | أكبر رسالة مشفّرة. البيئة: `P2P_MAX_FRAME_BYTES` |
+
+### النقل والترحيل {#network-transport}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `network.quic_enabled` | `false` | أبقِه `false`. يتصل النظراء عبر TLS فوق TCP، وترفض العقدة بدء التشغيل مع `true`. البيئة: `P2P_QUIC` |
+| `network.tcp_nodelay` | `true` | إرسال حزم TCP الصغيرة بلا تأخير. البيئة: `P2P_TCP_NODELAY` |
+| `network.p2p_proxy` | لا شيء | وكيل لاتصالات النظراء الصادرة |
+| `network.relay_mode` | `disabled` | التمرير بين النظراء الذين لا يستطيعون الاتصال بعضهم ببعض: `disabled` أو `hub` أو `spoke` أو `assist` |
+| `network.relay_hub_addresses` | فارغة | مراكز الترحيل التي تتصل بها عقدة `spoke` أو `assist` |
+| `network.soranet_vpn.enabled` | `false` | خدمة SoraNet VPN. راجع [SoraNet](/ar/blockchain/sora-nexus-services.md#soranet) |
+
 ## Torii {#torii}
 
 ### `torii.address` <Badge text="required" /> {#param-torii-address}
 
-العنوان الذي يجب أن يستمع إليه خادم Torii والذي يقوم العميل أو العملاء بإرسال طلباتهم إليه.
+العنوان الذي يجب أن يستمع إليه خادم Torii والذي يرسل إليه العملاء طلباتهم.
 
 <param-table type=socket-addr env=API_ADDRESS />
 
@@ -324,19 +458,19 @@ API_ADDRESS=0.0.0.0:8080
 
 ### `torii.max_content_len` {#param-torii-max-content-len}
 
-أقصى عدد من البايتات في جسم الطلب الخام المقبول من قبل [Torii API نقاط النهاية](/ar/reference/torii-endpoints.md).
+أقصى عدد من البايتات في جسم الطلب الخام الذي تقبله [نقاط نهاية Torii](/ar/reference/torii-endpoints.md).
 
-يُستخدم هذا الحد لمنع الهجمات DOS.
+يُستخدم هذا الحد لمنع هجمات DOS.
 
 <param-table>
 <template #type>
 
-الرقم (بالبايتات)
+عدد (بالبايت)
 
 </template>
 <template #default-value>
 
-`64_000_000` (64 ميغابايت)
+`64_000_000` (64 مليون بايت)
 
 </template>
 </param-table>
@@ -352,7 +486,7 @@ max_content_len = 64_000_000
 
 ### `torii.query_idle_time_ms` {#param-torii-query-idle-time-ms}
 
-الوقت الذي يمكن أن تظل فيه الاستعلامات في المخزن إذا لم يتم الوصول إليها.
+المدة التي يمكن أن يبقى فيها الاستعلام في المخزن من دون الوصول إليه.
 
 <param-table type=millis default-value=10_000 default-note="10 seconds" />
 
@@ -395,24 +529,79 @@ query_store_capacity_per_user = 128
 
 :::
 
-## مسجل {#logger}
+### حدود الطلبات {#torii-limits}
+
+حدود المعدل الموصوفة بأنها «مرتفعة جدًا» لا تبطئ الاستخدام العادي. اضبط قيمًا أقل لعقدة عامة.
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| --------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| `torii.transport.http.max_connections` | `1024` | اتصالات TCP في الوقت نفسه |
+| `torii.transport.http.max_connections_per_ip` | `64` | اتصالات TCP من عنوان IP واحد |
+| `torii.transport.http.max_streams_per_client` | `32` | قنوات بث الأحداث وجلسات WebSocket لعميل واحد |
+| `torii.transport.trusted_proxy_cidrs` | فارغة | الوكلاء العكسيون الذين تعطي ترويسة `X-Forwarded-For` منهم عنوان العميل |
+| `torii.preauth_rate_per_ip_per_sec` | مرتفعة جدًا | الطلبات في الثانية من عنوان IP واحد |
+| `torii.query_rate_per_authority_per_sec` | مرتفعة جدًا | الاستعلامات في الثانية من حساب واحد |
+| `torii.tx_rate_per_authority_per_sec` | مرتفعة جدًا | المعاملات في الثانية من حساب واحد |
+| `torii.query_max_inflight` | `256` | الاستعلامات التي تعمل في الوقت نفسه |
+| `torii.query_heavy_max_inflight` | `64` | الاستعلامات المكلفة التي تعمل في الوقت نفسه |
+| `torii.app_api_default_list_limit` | `100` | عدد الصفوف في استجابة القائمة عندما لا يحدد العميل حدًا |
+| `torii.app_api_max_list_limit` | `500` | أقصى عدد من الصفوف يستطيع العميل طلبه |
+| `torii.events_buffer_capacity` | `10_000` | الأحداث المحتفظ بها لعملاء البث البطيئين |
+| `torii.ws_message_timeout_ms` | `10_000` | المهلة الزمنية لرسالة WebSocket واحدة |
+
+### المصادقة {#torii-auth}
+
+للاطلاع على ترويسات الطلبات، راجع [لمحة عن المصادقة](/ar/reference/torii-endpoints.md#authentication-at-a-glance).
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ---------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `torii.operator_signatures.enabled` | `true` | قبول طلبات المشغّل الموقّعة |
+| `torii.operator_signatures.allow_node_key` | `true` | قبول الطلبات الموقّعة بمفتاح العقدة |
+| `torii.operator_signatures.allowed_public_keys` | فارغة | المفاتيح العامة الأخرى للمشغّلين |
+| `torii.operator_auth.enabled` | `false` | اشتراط جلسة مشغّل أيضًا، تبدأ بمفتاح مرور (WebAuthn). ولا تغني الجلسة عن توقيع الطلب |
+| `torii.operator_auth.tokens` | فارغة | الرموز المميزة التي تستطيع تسجيل أول مفتاح مرور |
+| `torii.operator_auth.webauthn.rp_id`، `torii.operator_auth.webauthn.origins` | لا شيء | النطاق وعناوين الويب لمفاتيح المرور |
+| `torii.app_auth_max_clock_skew_secs` | `60` | فرق الساعة المسموح به لطلبات الحساب الموقّعة |
+| `torii.app_auth_nonce_ttl_secs` | `300` | المدة التي تتذكر فيها العقدة قيمة nonce للطلب. يجب أن تزيد على ضعف فرق الساعة |
+| `torii.require_api_token` | `false` | اشتراط رمز API مميز لمسارات التطبيقات |
+| `torii.api_tokens` | لا شيء | رموز API المميزة المقبولة |
+
+### الخدمات {#torii-services}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| -------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `torii.data_dir` | `./storage/torii` | الملفات التي يحتفظ بها Torii، مثل المرفقات وقوائم انتظار webhook |
+| `torii.transport.https.address` | لا شيء | مستمع HTTPS إضافي. اضبط أيضًا `certificate_chain` و`private_key` في الجدول نفسه |
+| `torii.cors.enabled`، `torii.cors.allowed_origins` | `false`، فارغة | صفحات الويب على نطاقات أخرى التي تستطيع استدعاء Torii |
+| `torii.mcp.enabled` | `true` | مسار `/v1/mcp` لوكلاء AI |
+| `torii.mcp.profile` | `read_only` | الأدوات التي يستطيع الوكلاء استخدامها: `read_only` أو `writer` أو `operator` |
+| `torii.connect.enabled` | `true` | جلسات محفظة IrohaConnect. البيئة: `CONNECT_ENABLED` |
+| `torii.webhooks_enabled` | `true` | مسارات webhook. البيئة: `TORII_WEBHOOKS_ENABLED` |
+| `torii.push.enabled` | `false` | الإشعارات الفورية على الأجهزة المحمولة |
+| `torii.iso_bridge.enabled` | `false` | رسائل الدفع ISO 20022. البيئة: `ISO_BRIDGE_ENABLED` |
+| `torii.zk_prover_enabled` | `true` | فحص إثباتات المرفقات في الخلفية. البيئة: `TORII_ZK_PROVER_ENABLED` |
+| `torii.transport.norito_rpc.stage` | `ga` | العملاء الذين يستطيعون استخدام أجسام Norito. راجع [Norito](/ar/reference/norito.md) |
+| `torii.account_onboarding` | لا شيء | جدول يتيح للعقدة دفع تكاليف إنشاء الحسابات |
+| `torii.faucet` | لا شيء | جدول يرسل أصول اختبار إلى الحسابات الجديدة |
+
+## سجل التشغيل {#logger}
 
 ### `logger.level` {#param-logger-level}
 
-مستوى تفصيل السجلات العام (انظر [`logger.filter`](#param-logger-filter) للتكوين المصقول).
+مستوى التفصيل _العام_ لسجل التشغيل (راجع [`logger.filter`](#param-logger-filter) لضبط أدق).
 
 <param-table default-value=INFO env=LOG_LEVEL>
 <template #type>
 
-سلسلة، القيم المحتملة:
+سلسلة نصية، والقيم الممكنة:
 
-- `TRACE`: جميع الأحداث، بما في ذلك العمليات منخفضة المستوى.
-- `DEBUG`: رسائل بمستوى التصحيح، مفيدة للتشخيص.
-- `INFO`: رسائل معلوماتية عامة.
-- `WARN`: تحذيرات تشير إلى مشكلات محتملة.
-- `ERROR`: أخطاء تعطل الوظيفة الطبيعية ولكنها تسمح بالاستمرار في التشغيل.
+- `TRACE`: جميع الأحداث، بما فيها العمليات منخفضة المستوى.
+- `DEBUG`: رسائل بمستوى تصحيح الأخطاء، مفيدة للتشخيص.
+- `INFO`: رسائل معلومات عامة.
+- `WARN`: تحذيرات تدل على مشكلات محتملة.
+- `ERROR`: أخطاء تعطّل العمل الطبيعي لكنها تسمح بمواصلة التشغيل.
 
-اختر المستوى الذي يناسب حالتك الاستخدامية بشكل أفضل. راجع [Stack Overflow](https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels) للحصول على تفاصيل إضافية حول كيفية استخدام مستويات السجل المختلفة.
+اختر المستوى الأنسب لحالتك. وراجع [Stack Overflow](https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels) لمزيد من التفاصيل عن استخدام مستويات سجل التشغيل المختلفة.
 
 </template>
 </param-table>
@@ -430,28 +619,22 @@ LOG_LEVEL=INFO
 
 :::
 
-::: tip تحديث بيئة تنفيذ البرمجيات
-
-هذا المعامل خاضع لتحديث تكوين بيئة تنفيذ البرمجيات من خلال نقاط نهاية المشغل API Torii.
-
-:::
-
 ### `logger.filter` {#param-logger-filter}
 
-مرشحات السجلات المحسنة بالإضافة إلى [`logger.level`](#param-logger-level). يسمح بتخصيص درجة التفصيل في السجلات لكل هدف.
+عوامل تصفية أدق لسجل التشغيل إضافةً إلى [`logger.level`](#param-logger-level). وتتيح تخصيص مستوى التفصيل لكل _هدف_.
 
 <param-table type=string env=LOG_FILTER>
 <template #type>
 
-سلسلة، تتكون من توجيه واحد أو أكثر مفصولة بفواصل. قد يكون لكل توجيه مستوى أقصى من التفصيل يُمكّن (مثل: يحدد) الفواصل والأحداث التي تتطابق. Iroha يعتبر المستويات الأقل حصرية (مثل `trace` أو `info`) أكثر تفصيلاً من المستويات الأكثر حصرية (مثل `error` أو `warn`).
+سلسلة نصية تتكون من توجيه واحد أو أكثر تفصل بينها فواصل. ويمكن أن يكون لكل توجيه _مستوى_ أقصى مقابل للتفصيل يفعّل (أي _يختار_) مقاطع التتبّع والأحداث المطابقة. ويعدّ Iroha المستويات الأقل حصرًا (مثل `trace` أو `info`) أكثر تفصيلًا من المستويات الأكثر حصرًا (مثل `error` أو `warn`).
 
-على مستوى عالٍ، تتكون البنية النحوية للتوجيهات من عدة أجزاء:
+على مستوى عام، تتكون صيغة التوجيهات من عدة أجزاء:
 
 ```
 target[span{field=value}]=level
 ```
 
-لمزيد من التفاصيل، انظر [`tracing-subscriber` توثيق](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/filter/struct.EnvFilter.html).
+لمزيد من التفاصيل، راجع [توثيق `tracing-subscriber`](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/filter/struct.EnvFilter.html).
 
 </template>
 
@@ -470,35 +653,29 @@ LOG_FILTER=iroha_core=debug,iroha_p2p=debug
 
 :::
 
-::: info تركيب مع [`logger.level`](#param-logger-level)
+::: info الجمع مع [`logger.level`](#param-logger-level)
 
-`logger.filter` يعمل بالتعاون مع [`logger.level`](#param-logger-level) ولا أيٌّ منهما يكتب فوق الآخر.
+يعمل `logger.filter` _مع_ [`logger.level`](#param-logger-level)، ولا يستبدل أي منهما الآخر.
 
-على سبيل المثال، إذا تم تعيين `logger.level` إلى `INFO` وتم تعيين `logger.filter` إلى `iroha_core=debug`، فإن مجموعة الفلاتر الناتجة ستكون `info,iroha_core=debug` (أي `info` لجميع الوحدات، `debug` لـ `iroha_core`).
-
-:::
-
-::: tip تحديث بيئة تنفيذ البرمجيات
-
-هذا المعامل خاضع لتحديث تكوين بيئة تنفيذ البرمجيات من خلال نقاط نهاية المشغل API Torii.
+فمثلًا، إذا ضُبط `logger.level` على `INFO` وضُبط `logger.filter` على `iroha_core=debug`، تكون مجموعة عوامل التصفية الناتجة `info,iroha_core=debug` (أي `info` لجميع الوحدات، و`debug` لـ `iroha_core`).
 
 :::
 
 ### `logger.format` {#param-logger-format}
 
-تنسيق السجلات.
+صيغة سجلات التشغيل.
 
 <param-table default-value=full env=LOG_FORMAT>
 <template #type>
 
-سلسلة، القيم المحتملة:
+سلسلة نصية، والقيم الممكنة:
 
-- `full`: المهيأ الافتراضي. يقوم هذا بإصدار سجلات قابلة للقراءة من قبل البشر، على شكل سطر واحد لكل حدث يحدث، مع عرض سياق النطاق الحالي قبل التمثيل المنسق للحدث.
-- `compact`: نسخة من المنسق الافتراضي، مُحسّنة لأطوال الأسطر القصيرة. يتم إلحاق الحقول من سياق النطاق الحالي إلى حقول الحدث المنسق، ولا يتم عرض أسماء النطاقات؛ يتم اختصار مستوى التفصيل إلى حرف واحد.
-- `pretty`: يصدر سجلات متعددة الأسطر وجميلة بشكل مفرط، محسّنة لسهولة قراءتها من قبل البشر. هذا مخصص بشكل أساسي للاستخدام في التطوير المحلي و تصحيح الأخطاء، أو لتطبيقات سطر الأوامر، حيث يكون التحليل الآلي والتخزين المدمج للسجلات أقل أهمية من القابلية للقراءة والجاذبية البصرية.
-- `json`: يُخرج سجلات JSON مفصولة بأسطر جديدة. هذا مخصص للاستخدام في الإنتاج مع الأنظمة التي يتم فيها استهلاك السجلات المنظمة كـ JSON بواسطة أدوات التحليل والعرض. مخرجات JSON غير محسّنة لسهولة القراءة البشرية.
+- `full`: المنسّق الافتراضي. يُخرج سجلات مقروءة للبشر من سطر واحد لكل حدث، مع عرض سياق مقطع التتبّع الحالي قبل التمثيل المنسّق للحدث.
+- `compact`: صورة من المنسّق الافتراضي محسّنة للأسطر القصيرة. تُلحق حقول سياق مقطع التتبّع الحالي بحقول الحدث المنسّق، ولا تُعرض أسماء مقاطع التتبّع؛ ويُختصر مستوى التفصيل إلى محرف واحد.
+- `pretty`: يُخرج سجلات متعددة الأسطر شديدة التنسيق ومحسّنة لسهولة قراءتها. وهو مخصص أساسًا للتطوير المحلي وتصحيح الأخطاء، أو لتطبيقات سطر الأوامر، حيث تكون سهولة القراءة والمظهر أهم من التحليل الآلي والتخزين المدمج لسجلات التشغيل.
+- `json`: يُخرج سجلات JSON مفصولة بأسطر جديدة. وهو مخصص لبيئات الإنتاج مع الأنظمة التي تستهلك فيها أدوات التحليل والعرض السجلات المهيكلة بصيغة JSON. ومخرجات JSON غير محسّنة لقراءة البشر.
 
-لمزيد من التفاصيل وعينات المخرجات، انظر [`tracing-subscriber` توثيق](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/index.html).
+لمزيد من التفاصيل وعينات المخرجات، راجع [توثيق `tracing-subscriber`](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/index.html).
 
 </template>
 </param-table>
@@ -516,15 +693,19 @@ LOG_FORMAT=json
 
 :::
 
+### `logger.terminal_colors` {#param-logger-terminal-colors}
+
+استخدام ألوان ANSI في مخرجات الطرفية. يستبدل `iroha3d` هذه القيمة دائمًا بخياره [`--terminal-colors`](../iroha3d-cli.md#arg-terminal-colors)، ولذلك اضبط الخيار بدلًا منها.
+
 ## Kura {#kura}
 
-Kura هو محرك التخزين الدائم لـ Iroha (باليابانية تعني مستودع).
+_Kura_ هو محرك التخزين الدائم في Iroha (ومعنى الكلمة باليابانية _مستودع_).
 
 ### `kura.blocks_in_memory` {#param-kura-blocks-in-memory}
 
-سيتم تخزين آخر N كتل على الأكثر في الذاكرة.
+يُخزَّن في الذاكرة آخر N كتلة على الأكثر.
 
-سيتم إزالة الكتل القديمة من الذاكرة وتحميلها من القرص إذا كانت هناك حاجة إليها.
+تُزال الكتل الأقدم من الذاكرة وتُحمَّل من القرص عند الحاجة إليها.
 
 <param-table type=number default-value=1024 env=KURA_BLOCKS_IN_MEMORY />
 
@@ -543,21 +724,21 @@ KURA_BLOCKS_IN_MEMORY=1024
 
 ### `kura.init_mode` {#param-kura-init-mode}
 
-Kura وضع التهيئة. `strict` هو الوضع العادي والافتراضي: يقوم بالتحقق من سجل البروتوكول الفردي القياسي، والمستندات المستعادة، والفهارس المساعدة، ومحاسبة التخزين قبل أن يصبح العقدة نشطة.
+نمط تهيئة Kura. النمط `strict` هو النمط العادي والافتراضي: فهو يتحقق من السجل المعياري ونواتج الاستعادة والفهارس المساعدة وحساب مساحة التخزين قبل أن تصبح العقدة نشطة.
 
-`fast` هو وضع خدمة متدهورة للطوارئ لاستعادة الرؤية التشغيلية عندما يشكل التدقيق الكامل عند بدء التشغيل خطر حدوث انقطاع. يتطلب تخزينًا تم تهيئته مسبقًا بواسطة `strict` وتوليد عرض بيانات لنقطة زمنية حالية يحتوي على خمسة عناصر بالضبط: `snapshot.data`، `snapshot.sha256`، `snapshot.sig`، `snapshot.fast.norito`، و `snapshot.merkle.json`. يربط توقيع المشغل المفصول بالنطاق قيمة ملخص التشفير للحمل المعلن والبيان الفني المحدود؛ البيان الفني يربط طول الحمولة، وهوية السلسلة/الشبكة، ارتفاع/هاش الجهاز الطرفي، هاش تشفير السياسات SCCP، ووجود خط النشأة. يرفض Fast سلالة التمهيد ويتطلب نفس العلامة/العدد/حدود الطرف بالضبط من durable Kura. تقبل العقد في الإصدار الأول تلك القطع الفنية الخمسة بالضبط وترفض أي مجموعة عدد أو أسماء ملفات للقطع الفنية أخرى.
+النمط `fast` نمط طوارئ بخدمة منخفضة لاستعادة إمكان مراقبة التشغيل عندما قد يؤدي الفحص الكامل عند بدء التشغيل إلى انقطاع الخدمة. وهو يتطلب تخزينًا سبقت تهيئته بالنمط `strict`، وجيلًا حاليًا من اللقطات يحتوي على خمسة نواتج بالضبط: `snapshot.data` و`snapshot.sha256` و`snapshot.sig` و`snapshot.fast.norito` و`snapshot.merkle.json`. ويربط توقيع مشغّل مفصول المجال الملخص التشفيري المعلن للحمولة بملف البيان المحدود الحجم؛ ويربط ملف البيان طول الحمولة، وهوية السلسلة والشبكة، والارتفاع النهائي وقيمة تجزئته، وقيمة تجزئة سياسة SCCP، ووجود نسب التهيئة الأولية. ويرفض النمط السريع نسب التهيئة الأولية، ويشترط أن يطابق حد العلامة والعدد والكتلة الأخيرة ما هو محفوظ في Kura تطابقًا تامًا. ولا تقبل عقد الإصدار الأول إلا تلك النواتج الخمسة، وترفض أي عدد آخر من النواتج أو أي مجموعة أخرى من أسماء الملفات.
 
-يستعرض بسرعة تلك الأسماء الخمسة ويربط البيانات الوصفية بالحزمة وملفات ميركل، لكنه لا يقرأ أو يجزّئ التوقيع التشفيري أو يحلل أو يفك تشفير محتوياتها. يقوم ببناء عالم/‎Nexus‎ الحد الأدنى من البيان الفني الموقع، ويربط بادئة التجزئة التشفيرية ‎Kura‎ الدقيقة للقراءة فقط، ويترك عرض بيانات النقطة الزمنية للعالم، ومصفوفة تجزئة الكتلة، وتاريخ المعاملات، والفهارس المشتقة، ويوميات الاسترداد الدائمة مغلقة. ميركل، تدقيقات عرض البيانات اللحظية المعيارية لبروتوكول واحد، تسوية الكتلة التاريخية/النهائية/SCCP، استعادة الارتفاع النشط Sumeragi، دمج واستعلام المجلات، قائمة مسار التنفيذ/مصادر الامتثال، أرشيفات مدعومة بـ Kura-SoraFS، تظل محاسبة التخزين التكرارية والمصالحات الخدمية الاختيارية مؤجلة. تظل إدخالات المعاملات المحلية، والمقترحات، والتصويت، وكتابات البروتوكول الواحد المعيارية، والمنتجون المساعدون معطلة. Kura نفسه يرفض بدء تشغيل الكاتب والطفرات الدائمة؛ سير عمل معالجة البرمجيات و FASTPQ قوائم انتظار الثبات ترفض العمل فورًا بدلاً من الاحتفاظ به أو ترميزه. Kura اقرأ APIs أيضًا قم بتعطيل سلوك الإصلاح ومزامنة المتانة: لا يتم ترقية السجلات المؤقتة المساعدة، ولا يتم نشر قطع الآثار المفقودة في مسار التنفيذ، ولا يتم مزامنة حواجز التقدم باستخدام fsync. Sumeragi ولا يتم إطلاق نشر المعاملات. Torii يكشف فقط عن عمليات الصحة، والنشاط، والاستعداد، وزملاء الشبكة، والتكوين؛ بينما تظل API-الإصدار، والحالة، والقياسات، وجميع مسارات الحالة/التاريخ العادية غير متاحة. يظل الاستعداد غير متاح حتى إعادة التشغيل الصارمة.
+يجرد الوضع السريع تلك الأسماء الخمسة ويربط ملفي الحمولة وMerkle ببياناتهما الوصفية، لكنه لا يقرأ محتوياتهما ولا يحسب تجزئتها ولا يحللها ولا يفك ترميزها. ويبني حدًا أدنى من حالة العالم وNexus من ملف البيان الموقّع، ويربط بادئة التجزئة الدقيقة في Kura بالذاكرة للقراءة فقط، ويترك حالة العالم في اللقطة ومصفوفة تجزئات الكتل وتاريخ المعاملات والفهارس المشتقة وملفات يومية الاستعادة الدائمة من دون فتح. وتبقى مؤجلةً عمليات فحص Merkle واللقطة المعيارية والدلالية، والمطابقة التاريخية للكتل والنهائية وSCCP، واستعادة الارتفاع النشط في Sumeragi، وملفات يومية الدمج والاستعلام، ومصادر بيانات المسارات والامتثال، وأرشيفات SoraFS المعتمدة على Kura، والحساب التكراري لحجم التخزين، وعمليات المطابقة الاختيارية للخدمات. ويبقى معطّلًا كل من قبول المعاملات المحلي والمقترحات والتصويت والكتابات المعيارية والمنتِجات المساعدة. ويرفض Kura نفسه بدء تشغيل الكاتب والتعديلات الدائمة؛ وترفض قوائم انتظار الحفظ الدائم الخاصة بخط المعالجة وFASTPQ العمل فورًا بدلًا من الاحتفاظ به أو ترميزه. وتعطّل واجهات API القراءة في Kura أيضًا سلوك الإصلاح ومزامنة الحفظ الدائم: فلا تُرقّى الملفات المرافقة المؤقتة، ولا تُنشر نواتج المسارات المفقودة، ولا تُفرَّغ حواجز التقدم إلى القرص. ولا يُشغَّل Sumeragi ولا نشر المعاملات بين النظراء. ولا يعرض Torii إلا عمليات السلامة وبقاء العملية والجاهزية والنظراء والإعدادات؛ وتبقى مسارات إصدار API والحالة والمقاييس وكل المسارات العادية للحالة والتاريخ غير متاحة. وتبقى الجاهزية غير متاحة حتى إعادة التشغيل في الوضع الصارم.
 
-استخدم `fast` فقط للحادث. بمجرد أن تكون الخدمة مستقرة، أوقف العقدة، واستعد `strict`، وأعد التشغيل حتى يتم تشغيل كل فحص مؤجل وإعادة بناء الفهرس قبل استئناف الإنتاج. الوضع السريع لا يتطلب سجل الدمج المؤجل ولا يقوم بإنشاء أو إصلاح أو تقليص أو استيراد تخزين بمعيار البروتوكول الواحد؛ يتم تجاهل اللواحق غير المنشورة ومراحل الاسترداد المساعدة المعلقة دون قراءتها أو تعديلها، ثم تترك للاسترداد الصارم. لا يزال تسلسل عرض البيانات لحظة-بلحظة المستوردة المعتمدة على التجزئة غير متاح. فشل عرض البيانات الحالي للحظة-بلحظة المفقود أو غير الصالح على الفور؛ لا يعود Fast أبدًا إلى إعادة إنشاء العالم الفارغ أو إعادة التشغيل التاريخية.
+لا تستخدم `fast` إلا أثناء حادث. وبعد استقرار الخدمة، أوقف العقدة، وأعد النمط `strict`، ثم أعد التشغيل كي يعمل كل فحص مؤجل وكل إعادة بناء للفهارس قبل أن يعود النظير إلى إنتاج الكتل. ولا يتطلب النمط السريع سجل الدمج المؤجل، ولا ينشئ التخزين المعياري أو يصلحه أو يقتطعه أو يستورده؛ وتُتجاهل الأجزاء الأخيرة غير المنشورة ومراحل الاستعادة المساعدة المعلّقة من دون قراءتها أو تغييرها، ثم تُترك للاستعادة بالنمط الصارم. ويبقى نسب اللقطات المستورد الذي لا يتضمن إلا قيم التجزئة غير متاح. وتفشل العملية فورًا إذا كانت اللقطة الحالية مفقودة أو غير صالحة؛ ولا يلجأ النمط السريع أبدًا إلى إعادة البناء من عالم فارغ أو بإعادة تنفيذ السجل السابق.
 
 <param-table default-value=strict>
 <template #type>
 
-سلسلة، القيم المحتملة:
+سلسلة نصية، والقيم الممكنة:
 
-- `strict`: التحقق الكامل والإنتاج الطبيعي
-- `fast`: بدء تشغيل طارئ محدود مع احتجاز الإنتاج حتى إعادة التشغيل الصارمة
+- `strict`: تحقق كامل وإنتاج عادي للكتل
+- `fast`: بدء تشغيل طارئ محدود؛ ولا ينتج النظير أي كتل حتى إعادة التشغيل بالنمط الصارم
 
 </template>
 </param-table>
@@ -573,9 +754,9 @@ init_mode = "fast"
 
 ### `kura.store_dir` {#param-kura-store-dir}
 
-يحدد الدليل[^paths] حيث تُخزن الكتل.
+يحدد المجلد[^paths] الذي تُخزَّن فيه الكتل.
 
-انظر أيضًا: [`snapshot.store_dir`](#param-snapshot-store-dir).
+راجع أيضًا: [`snapshot.store_dir`](#param-snapshot-store-dir).
 
 <param-table env=KURA_STORE_DIR type=file-path default-value=./storage />
 
@@ -592,11 +773,25 @@ KURA_STORE_DIR=/path/to/storage
 
 :::
 
+### استخدام القرص والحفظ الدائم {#kura-durability}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `kura.max_disk_usage_bytes` | `0` | أقصى مساحة قرص لتخزين الكتل؛ وتعني `0` عدم وجود حد. البيئة: `KURA_MAX_DISK_USAGE_BYTES` |
+| `kura.fsync_mode` | `batched` | تُفرغ `batched` الكتابات إلى القرص على فترات؛ وتُفرغها `always` بعد كل كتابة. البيئة: `KURA_FSYNC_MODE` |
+| `kura.fsync_interval_ms` | `50` | الفترة الزمنية لـ `batched`. البيئة: `KURA_FSYNC_INTERVAL_MS` |
+
 ### `kura.debug.output_new_blocks` <Badge type="warning" text="debug" /> {#param-kura-debug-output-new-blocks}
 
-علامة لتمكين طباعة الكتل الجديدة على وحدة التحكم.
+علم لتفعيل طباعة الكتل الجديدة في الطرفية.
 
-<param-table env=KURA_DEBUG_OUTPUT_NEW_BLOCKS type=bool default-value=false />
+<param-table env=KURA_DEBUG_OUTPUT_NEW_BLOCKS default-value=false>
+<template #type>
+
+قيمة منطقية
+
+</template>
+</param-table>
 
 ::: code-group
 
@@ -611,13 +806,13 @@ KURA_DEBUG_OUTPUT_NEW_BLOCKS=true
 
 :::
 
-## صف {#queue}
+## قائمة الانتظار {#queue}
 
 ### `queue.capacity` {#param-queue-capacity}
 
-الحد الأقصى لعدد المعاملات المنتظر في الطابور.
+الحد الأعلى لعدد المعاملات المنتظرة في قائمة الانتظار.
 
-<param-table type=number default-value=65_536 />
+<param-table type=number default-value=262_144 />
 
 ::: code-group
 
@@ -630,24 +825,24 @@ capacity = 1_048_576
 
 ### `queue.capacity_per_user` {#param-queue-capacity-per-user}
 
-الحد الأعلى لعدد المعاملات المنتظرة في الطابور لمستخدم واحد.
+الحد الأعلى لعدد المعاملات المنتظرة في قائمة الانتظار لمستخدم واحد.
 
-استخدم هذا الخيار لتطبيق التقييد.
+استخدم هذا الخيار لتقييد معدل المعاملات.
 
-<param-table type=number default-value=65_536 />
+<param-table type=number default-value=16_384 />
 
 ::: code-group
 
 ```toml [Config File]
 [queue]
-capacity_per_user = 1_048_576
+capacity_per_user = 1_024
 ```
 
 :::
 
 ### `queue.transaction_time_to_live_ms` {#param-queue-transaction-time-to-live-ms}
 
-سيتم إسقاط المعاملة بعد هذا الوقت إذا كانت لا تزال في القائمة.
+تُسقَط المعاملة بعد هذه المدة إذا كانت لا تزال في قائمة الانتظار.
 
 <param-table type=millis default-value=86_400_000 default-note="24 hours" />
 
@@ -660,57 +855,122 @@ transaction_time_to_live_ms = 43_200_000
 
 :::
 
+### الحدود الأخرى لقائمة الانتظار {#queue-other}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| --------------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `queue.max_retained_bytes` | 128 MiB | الذاكرة المقدّرة للمعاملات في قائمة الانتظار |
+| `queue.expired_cull_interval_ms` | `1_000` | الفترة بين عمليات فحص المعاملات المنتهية الصلاحية |
+| `queue.anonymous_ballots.pending_limit` | `1_024` | بطاقات اقتراع البرلمان المجهولة الهوية التي فُحصت وتنتظر كتلة. وهي لا تستخدم `queue.capacity` |
+
 ## Sumeragi {#sumeragi}
 
-### `sumeragi.debug.force_soft_fork` <Badge type="warning" text="debug" /> {#param-sumeragi-debug-force-soft-fork}
+Sumeragi هو محرك [الإجماع](/ar/blockchain/consensus.md). ويأتي نمط الإجماع وإيقاع الكتل واللجنة والنصاب من كتلة التكوين ودفتر الأستاذ. أما الإعدادات الواردة هنا فلا تتحكم إلا في العقدة المحلية.
 
-مفتاح للتصحيح فقط لتجربة مسارات معالجة الفوكات الناعمة Sumeragi. اتركه معطلًا خارج الاختبارات المراقبة؛ تغييره على شبكة إنتاج تعمل يمكن أن يجعل الأقران في الشبكة يختلفون حول سلوك التوافق.
+### `sumeragi.role` {#param-sumeragi-role}
 
-<param-table type=bool default-value=false />
+دور العقدة في الإجماع.
+
+<param-table default-value=validator>
+<template #type>
+
+سلسلة نصية، والقيم الممكنة:
+
+- `validator`: تشارك في بناء الكتل والتصويت
+- `observer`: تتلقى الكتل ولا تصوّت
+
+</template>
+</param-table>
 
 ::: code-group
 
 ```toml [Config File]
-[sumeragi.debug]
-force_soft_fork = true
+[sumeragi]
+role = "observer"
 ```
 
 :::
 
-## Nexus تسوية المعاملة المالية الخاصة الذرية {#nexus-atomic-private-settlement}
+### أمان المفاتيح {#sumeragi-key-safety}
 
-`[nexus.atomic_private_settlement]` يتحكم في مسار `AtomicPrivateSettlementV1` المنفصل. يتم تعطيله افتراضيًا. تتطلب إعداد `enabled = true` أيضًا `activation_height`؛ ومع ذلك، لا تزال عملية القبول تفشل مغلقة ما لم تكن القدرة على السلسلة، وفترة الإشعار، وملف الإثبات الثابت، وحوكمة التجمع/التدقيق نشطة.
+يجب ألا يوقّع المدقق أبدًا صوتين مختلفين للخطوة نفسها. وتمنع هذه الملفات ذلك بعد إعادة التشغيل. لا تستعدها من نسخة احتياطية.
 
-الحدود الرئيسية هي `max_participants`، `max_expiry_blocks`، `audit_timeout_blocks`، `prepare_timeout_blocks`، `commit_timeout_blocks`، `max_proof_bytes`، `max_capsule_bytes`، `max_carrier_bytes`، `sidecar_retention_blocks`، `sidecar_max_records`، و`sidecar_max_total_bytes`. يجب أن يكون `capsule_padding_classes_bytes` مجموعة فرعية متزايدة بصرامة من فئات الحشو V1. يقبل `permitted_policy_versions` فقط V1.
+| الإعداد | القيمة الافتراضية | الغرض |
+| -------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `sumeragi.records_dir` | بجوار `kura.store_dir`، وباسم `<name>-sumeragi-records` | سجل ما وقّعه كل مفتاح إجماع. يجب أن يكون خارج `kura.store_dir` |
+| `sumeragi.installation_log` | بجوار `kura.store_dir`، وباسم `<name>-sumeragi-installation.log` | سجل المفاتيح المثبّتة على هذه العقدة. يجب أن يكون خارج `records_dir` |
+| `sumeragi.retired_keys` | فارغة | مفاتيح الإجماع القديمة بعد التدوير. أبقِها في القائمة بصورة دائمة |
+| `sumeragi.keys.allowed_algorithms` | `["bls_normal", "ml-dsa"]` | خوارزميات مفاتيح الإجماع المقبولة |
+| `sumeragi.keys.activation_lead_blocks` | `1` | أقل عدد من الكتل بين نشر مفتاح جديد واستخدامه |
+| `sumeragi.keys.overlap_grace_blocks` | `8` | عدد الكتل التي يكون فيها المفتاحان القديم والجديد صالحين معًا |
 
-`max_capsule_bytes` يقيس بروتوكولًا واحدًا بالمعيار Norito لبايتات `PrivateSettlementAuditCapsuleV1` الكاملة، بما في ذلك AAD، قيمة التشفير العشوائي، النص المشفر، تأطير المتجه، وكل صف DEK ملفوف بواسطة المدقق؛ إنه ليس حدًا يعتمد فقط على النص المشفر. يجب أن تتناسب كل فئة حشو ممكنة مع حاوية البيانات الكاملة المحافظة على الأقل مع `default_min_auditor_approvals` من المدققين. هذا الإعداد للموافقة هو أيضًا حد أدنى مُنظَّم: Torii يرفض بوليصة تم قبولها حديثًا بقيمة `min_approvals` أقل ويرفض أي كبسولة فعلية تتجاوز حد البايت الواحد وفق معيار البروتوكول.
+### تجاوز القيم الزمنية {#sumeragi-timing}
 
-لا تحتوي هذه الإعدادات على تجاوز تنشيط متغير البيئة للإنتاج. انظر [تشغيل تسوية المعاملات المالية الخاصة الذرية عبر فضاءات البيانات](/ar/get-started/atomic-private-settlement) للحصول على مثال التكوين الكامل ومتطلبات التشغيل. المسار غير مؤهل للإنتاج حتى تمر بوابات الإصدار الخارجية الموثقة.
+تختار العقدة هذه القيم وفق حجم اللجنة. لا تضبط أيًا منها إلا بعد قياس مشكلة. وتتحقق العقدة من المجموعة الكاملة عند بدء التشغيل.
 
-## عرض بيانات لحظة زمنية معينة {#snapshot}
+| الإعداد | حتى 9 أعضاء | 10 أعضاء أو أكثر | الغرض |
+| ---------------------------------- | --------------- | ------------------ | --------------------------------------------------- |
+| `sumeragi.view_timeout_base_ms` | `2000` | `3000` | المهلة الأولى للمحاولة |
+| `sumeragi.view_timeout_max_ms` | `30000` | `30000` | أطول مهلة للمحاولة |
+| `sumeragi.rebroadcast_interval_ms` | `500` | `1000` | المدة قبل أن تعيد العقدة إرسال أصواتها |
+| `sumeragi.status_keepalive_ms` | `5000` | `5000` | الفترة بين رسائل الحالة عند الخمول |
+| `sumeragi.build_timeout_ms` | `200` | `200` | المدة المتاحة للقائد لبناء كتلة |
+| `sumeragi.fetch_retry_ms` | `250` | `500` | المدة قبل إعادة طلب متن كتلة مفقود |
+| `sumeragi.sync_batch` | `64` | `64` | عدد المدخلات في طلب مزامنة واحد |
+| `sumeragi.sync_retry_ms` | `1000` | `1000` | المدة قبل تكرار طلب المزامنة |
+| `sumeragi.max_observers` | `64` | `64` | عدد المراقبين الذين تتابعهم العقدة |
 
-هذه الوحدة مسؤولة عن قراءة وكتابة عروض البيانات اللحظية لـ [عرض حالة العالم](/ar/blockchain/world#world-state-view-wsv).
+## Nexus {#nexus}
 
-تخزن عروض البيانات اللحظية نقطة تحقق متسلسلة لعرض حالة العالم بحيث يمكن لند لشبكة إعادة التشغيل دون إعادة تشغيل كل كتلة من Kura. يظل Kura سجل الكتل الدائم ومصدر الحقيقة لإعادة التشغيل؛ عروض البيانات اللحظية هي مسار تسريع. عند بدء التشغيل، يقوم Iroha بفحص بيانات وصفة عرض البيانات في نقطة زمنية معينة مقابل السلسلة المُكوَّنة والكتل المخزنة قبل أن يقرر ما إذا كان سيقوم بتحميل عرض بيانات في نقطة زمنية معينة أو الرجوع إلى إعادة التشغيل.
+يصف `[nexus]` مسارات الشبكة ومساحات بياناتها. وتثبّت كتلة التكوين الموقّعة معظم هذا القسم، ولذلك ترفض العقد ذات القيم المختلفة بدء التشغيل. لا تغيّره إلا عبر الملف الذي تشترك فيه كل العقد. راجع [المسارات ومساحات البيانات](/ar/blockchain/lanes-and-dataspaces.md).
 
-::: tip مسح عروض بيانات النقطة الزمنية
+| الإعداد | القيمة الافتراضية | الغرض |
+| ---------------------------------------- | ---------- | ------------------------------------------------------------ |
+| `nexus.lane_count`، `nexus.lane_catalog` | `1`، فارغة | المسارات عند بدء الشبكة |
+| `nexus.dataspace_catalog` | فارغة | مساحات البيانات الأخرى إلى جانب `universal` |
+| `nexus.routing_policy` | مدمجة | القواعد التي ترسل المعاملة إلى مسار |
+| `nexus.autoscale.enabled` | `false` | إضافة المسارات وإزالتها مع تغيّر الحمل |
+| `nexus.registry.manifest_directory` | لا شيء | مجلد ملفات بيان المسارات |
+| `nexus.compliance.enabled` | `false` | فحص معاملات المسار وفق سياسة |
+| `nexus.storage.local_budget_bytes` | لا شيء | إجمالي مساحة القرص للكتل ولقطات الحالة وبيانات SoraFS |
 
-في حالة وجود مشكلة في نظام عرض البيانات في لحظة معينة، وإذا كنت تريد البدء من صفحة فارغة (من حيث عروض البيانات في نقطة زمنية معينة)، يمكنك إزالة الدليل المحدد بواسطة [`snapshot.store_dir`](#param-snapshot-store-dir).
+## التسوية الخاصة الذرية في Nexus {#nexus-atomic-private-settlement}
+
+يحدّ `[nexus.atomic_private_settlement]` من التخزين والطلبات التي تستخدمها عقدة واحدة لـ[التسوية الخاصة](/ar/get-started/atomic-private-settlement.md). لا تفعّل هذه الإعدادات الميزة ولا تغيّر ما تقبله السلسلة، فالسياسة المسجّلة على السلسلة هي التي تقرر ذلك.
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ----------------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `sidecar_max_records` | `256` | سجلات التسوية المشفّرة المحفوظة على هذه العقدة |
+| `sidecar_max_total_bytes` | 3 GiB | الحجم الإجمالي لتلك السجلات |
+| `sidecar_max_unbound_records_per_sponsor` | `32` | السجلات التي يستطيع راعٍ واحد الاحتفاظ بها قبل أن يصدّق عليها المدققون |
+| `sidecar_max_unbound_bytes_per_sponsor` | 384 MiB | حجم السجلات التي يستطيع راعٍ واحد الاحتفاظ بها قبل أن يصدّق عليها المدققون |
+| `max_inflight_requests` | `32` | الطلبات من نوع واحد التي تعمل في الوقت نفسه |
+| `max_inflight_requests_per_account` | `8` | طلبات الحساب الواحد التي تعمل في الوقت نفسه |
+
+## اللقطة {#snapshot}
+
+هذه الوحدة مسؤولة عن قراءة لقطات [عرض حالة العالم](/ar/blockchain/world#world-state-view-wsv) وكتابتها.
+
+تخزّن اللقطات نقطة تحقق متسلسلة من عرض حالة العالم كي يستطيع النظير إعادة التشغيل من دون إعادة تنفيذ كل كتلة من Kura. ويبقى Kura السجل الدائم للكتل والمرجع المعتمد لإعادة التنفيذ؛ أما اللقطات فوسيلة للتسريع. وعند بدء التشغيل، يقارن Iroha البيانات الوصفية للقطة بالسلسلة المضبوطة وبالكتل المخزّنة قبل أن يقرر هل يحمّل لقطة أم يلجأ إلى إعادة التنفيذ.
+
+::: tip مسح اللقطات
+
+إذا حدث خلل في نظام اللقطات وأردت البدء من جديد (فيما يخص اللقطات)، يمكنك إزالة المجلد المحدد في [`snapshot.store_dir`](#param-snapshot-store-dir).
 
 :::
 
 ### `snapshot.mode` {#param-snapshot-mode}
 
-الوضع الذي يعمل فيه نظام عرض البيانات في نقطة زمنية معينة.
+النمط الذي يعمل به نظام اللقطات.
 
 <param-table default-value=read_write env=SNAPSHOT_MODE>
 <template #type>
 
-سلسلة، القيم المحتملة:
+سلسلة نصية، والقيم الممكنة:
 
-- `read_write`: Iroha ينشئ عروض بيانات في نقطة زمنية مع فترة محددة بواسطة [`snapshot.create_every_ms`](#param-snapshot-create-every-ms). عند بدء التشغيل, Iroha يقرأ عرض بيانات لنقطة زمنية موجودة (إن وجدت) ويتحقق من أنها محدثة مع تخزين الكتل.
-- `readonly`: مشابه لـ `read_write` لكن Iroha لا ينشئ أي لقطات.
-- `disabled`: Iroha لا ينشئ أي عروض بيانات جديدة لحظة بلحظة ولا يقرأ عرضًا موجودًا عند بدء التشغيل.
+- `read_write`: ينشئ Iroha اللقطات بالفترة المحددة في [`snapshot.create_every_ms`](#param-snapshot-create-every-ms). وعند بدء التشغيل، يقرأ Iroha اللقطة الموجودة (إن وُجدت) ويتحقق من أنها محدّثة وفق تخزين الكتل.
+- `readonly`: مثل `read_write`، لكن Iroha لا ينشئ أي لقطات.
+- `disabled`: لا ينشئ Iroha لقطات جديدة، ولا يقرأ لقطة موجودة عند بدء التشغيل.
 
 </template>
 </param-table>
@@ -730,7 +990,7 @@ SNAPSHOT_MODE=readonly
 
 ### `snapshot.create_every_ms` {#param-snapshot-create-every-ms}
 
-تكرار اللقطات.
+معدل إنشاء اللقطات.
 
 <param-table type=millis default-value=600_000 default-note="10 minutes" />
 
@@ -745,9 +1005,9 @@ create_every_ms = 60_000
 
 ### `snapshot.store_dir` {#param-snapshot-store-dir}
 
-الدليل لتخزين اللقطات.
+المجلد الذي تُخزَّن فيه اللقطات. إذا غيّرت `kura.store_dir` وتركت هذا الإعداد، تستخدم العقدة المجلد `snapshot` داخله.
 
-انظر أيضًا: [`kura.store_dir`](#param-kura-store-dir)
+راجع أيضًا: [`kura.store_dir`](#param-kura-store-dir)
 
 <param-table type=file-path default-value=./storage/snapshot env=SNAPSHOT_STORE_DIR />
 
@@ -764,32 +1024,49 @@ SNAPSHOT_STORE_DIR="/path/to/storage"
 
 :::
 
-## التحكم عن بُعد {#telemetry}
+### التوقيع والحجم {#snapshot-signing}
 
-تقوم القياس عن بعد بتصدير تشخيص نظير الشبكة إلى مجمّع قياس عن بعد خارجي. قم بتكوين كل من `telemetry.name` و `telemetry.url` عندما يجب أن يبلغ نظير الشبكة المجمّع؛ اغفل القسم عندما لا يتم استخدام القياس عن بعد.
+| الإعداد | القيمة الافتراضية | الغرض |
+| ---------------------------------- | -------- | --------------------------------------------------- |
+| `snapshot.signing_private_key` | مفتاح العقدة | المفتاح الذي يوقّع اللقطات الجديدة |
+| `snapshot.verification_public_key` | مفتاح العقدة | المفتاح الذي يفحص اللقطة قبل أن تحمّلها العقدة |
+| `snapshot.max_payload_bytes` | 1 GiB | أكبر لقطة تحمّلها العقدة |
 
-`name` و `url` يجب أن يتم اقترانهما.
+## القياس عن بُعد {#telemetry}
 
-كل قسم `telemetry` اختياري.
+يتحكم `telemetry_profile` في القياسات التي تجريها العقدة وفي المسارات التي تقدّمها. أما القسم `[telemetry]` فمستقل واختياري، ويرسل بيانات تشخيص النظير إلى جامع قياسات خارجي.
 
-### `telemetry.name` {#param-telemetry-name}
+### `telemetry_profile` {#param-telemetry-profile}
 
-اسم العقدة ليتم عرضه على أجهزة القياس عن بُعد.
+<param-table default-value=operator env=TELEMETRY_PROFILE>
+<template #type>
 
-<param-table type=string />
+سلسلة نصية، والقيم الممكنة:
+
+- `disabled`: بلا قياس عن بُعد
+- `operator`: المقاييس ومسارات الحالة
+- `extended`: كل ما في `operator` مع قياسات أبطأ وأكثر تفصيلًا
+- `developer`: كل ما في `operator` مع مخرجات للمطورين
+- `full`: كل ما تدعمه النسخة المبنية
+
+</template>
+</param-table>
 
 ::: code-group
 
 ```toml [Config File]
-[telemetry]
-name = "iroha"
+telemetry_profile = "extended"
+```
+
+```shell [Environment]
+TELEMETRY_PROFILE=extended
 ```
 
 :::
 
 ### `telemetry.url` {#param-telemetry-url}
 
-الـ WebSocket URL لجامع القياس عن بُعد.
+عنوان URL بصيغة WebSocket لجامع القياسات. يجب أن يبدأ بـ `ws://` أو `wss://`.
 
 <param-table type=string />
 
@@ -804,7 +1081,7 @@ url = "ws://telemetry.example.com/submit"
 
 ### `telemetry.min_retry_period_ms` {#param-telemetry-min-retry-period-ms}
 
-الحد الأدنى للفترة الزمنية التي يجب انتظارها قبل إعادة الاتصال.
+أقل مدة انتظار قبل إعادة الاتصال.
 
 <param-table type=millis default-value=1_000  default-note="1 second" />
 
@@ -819,7 +1096,7 @@ min_retry_period_ms = 5_000
 
 ### `telemetry.max_retry_delay_exponent` {#param-telemetry-max-retry-delay-exponent}
 
-الأس الأقصى للقوة 2 المستخدم لزيادة التأخير بين إعادة الاتصال.
+أقصى أس للعدد 2 يُستخدم لزيادة التأخير بين محاولات إعادة الاتصال.
 
 <param-table type=number default-value=4 />
 
@@ -834,7 +1111,7 @@ max_retry_delay_exponent = 4
 
 ### `dev_telemetry.out_file` {#param-dev-telemetry-out-file}
 
-مسار الملف لكتابة تتبع التطوير
+مسار الملف الذي تُكتب فيه قياسات التطوير عن بُعد
 
 <param-table type=file-path />
 
@@ -846,3 +1123,54 @@ out_file = "/path/to/file.json"
 ```
 
 :::
+
+### التنبيهات وسلامة السجلات {#telemetry-other}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ---------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `telemetry.telegram_bot_key`، `telemetry.telegram_chat_id` | لا شيء | إرسال التنبيهات إلى محادثة Telegram. اضبط الاثنين معًا |
+| `telemetry.telegram_min_level` | لا شيء | أدنى مستوى يسبب تنبيهًا، مثل `WARN` |
+| `telemetry_integrity.enabled` | `true` | ربط السجلات المصدَّرة بقيم تجزئة، فيظهر أي سجل مفقود |
+| `telemetry_integrity.state_dir` | لا شيء | المجلد الذي يحفظ سلسلة التجزئة بعد إعادة التشغيل |
+
+## التخزين والتنفيذ {#storage-and-execution}
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| -------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `tiered_state.enabled` | `false` | نقل الحالة التي لا يكثر استخدامها إلى القرص |
+| `tiered_state.cold_store_root` | لا شيء | مجلد تلك الحالة |
+| `pipeline.workers` | `0` | خيوط التنفيذ التي تجهّز المعاملات؛ وتترك `0` الاختيار للعقدة |
+| `pipeline.parallel_apply` | `true` | تطبيق المعاملات غير المتعارضة على التوازي |
+| `concurrency.scheduler_max_threads` | `0` | أقصى عدد لخيوط المُجدوِل؛ وتستخدم `0` كل المعالجات. البيئة: `CONCURRENCY_SCHEDULER_MAX` |
+| `accel.enable_simd`، `accel.enable_metal`، `accel.enable_cuda` | `true` | استخدام تسريع العتاد عند توفره. وتبقى النتائج نفسها من دونه |
+| `accel.max_gpus` | لا شيء | أقصى عدد من GPU تستخدمه العقدة؛ ومع `0` لا تستخدم أيًا منها |
+| `norito.max_archive_len` | 1 GiB | أكبر أرشيف Norito تقرؤه العقدة. البيئة: `NORITO_MAX_ARCHIVE_LEN` |
+| `crypto.sm_intrinsics` | `auto` | تعليمات المعالج لخوارزميات SM: `auto` أو `force-enable` أو `force-disable`. البيئة: `CRYPTO_SM_INTRINSICS` |
+
+تأتي الخوارزميات التي تستطيع الحسابات التوقيع بها من كتلة التكوين، لا من `[crypto]`.
+
+## وقت الشبكة {#nts}
+
+يقارن `[nts]` ساعات النظراء. وهو لا يغيّر الإجماع ولا الطوابع الزمنية للكتل.
+
+| الإعداد | القيمة الافتراضية | الغرض |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `nts.sample_interval_ms` | `5_000` | الفترة بين عينات الساعة |
+| `nts.max_offset_ms` | `1_000` | فرق الساعة الذي تبلّغ العقدة عنده عن مشكلة. البيئة: `NTS_MAX_OFFSET_MS` |
+| `nts.enforcement_mode` | `warn` | تسجّل `warn` المشكلة في سجل التشغيل؛ وترفض `reject` أيضًا المعاملات التي تعتمد على وقت الشبكة. البيئة: `NTS_ENFORCEMENT_MODE` |
+
+## أقسام الخدمات {#services}
+
+يضبط كل قسم من هذه الأقسام خدمة اختيارية واحدة. اتبع الرابط لمعرفة الإعدادات التي تحتاج إليها الخدمة.
+
+| القسم | القيمة الافتراضية | الغرض | مزيد من المعلومات |
+| ------------------------ | ------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[sorafs]` | معطّل | تخزين الملفات والتثبيت والبوابة | [SoraFS](/ar/blockchain/sora-nexus-services.md#sorafs) |
+| `[soracloud_runtime]` | بلا إعداد للتشغيل والإيقاف؛ يتبع دفتر الأستاذ | التطبيقات المستضافة وآلات Inrou الافتراضية | [Soracloud](/ar/blockchain/sora-nexus-services.md#soracloud) |
+| `[streaming]` | مفعّل | المفاتيح وملفات الجلسات لبث Norito | [بث Norito](/ar/reference/norito.md#norito-streaming) |
+| `[gov]` | تثبّته كتلة التكوين | أصول التصويت، ومبالغ التأمين، وأحجام اللجان، وفترات التصويت | [الحوكمة](/ar/blockchain/governance.md) |
+| `[oracle]` | تثبّته كتلة التكوين | مكافآت أوراكل البيانات وعقوباته وأعداد الموافقات | [الشيفرة المصدرية للإعدادات](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs) |
+| `[confidential]`، `[zk]` | يحدده `confidential.enabled` | الأصول الخاصة وفحص الإثباتات | [المعاملات المجهولة الهوية](/ar/blockchain/anonymous-transactions.md) |
+| `[fraud_monitoring]` | معطّل من دون نقاط نهاية | خدمات خارجية لتقييم المخاطر | [مراقبة الاحتيال](/ar/guide/security/fraud-monitoring.md) |
+| `[sccp]` | مفعّل | خدمة تتعهد العملاء العابرين للسلاسل | [الشيفرة المصدرية للإعدادات](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user/sccp.rs) |
+| `[compute]`، `[content]` | `compute` معطّل | استدعاءات الحوسبة ومسارات المحتوى | [الشيفرة المصدرية للإعدادات](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_config/src/parameters/user.rs) |

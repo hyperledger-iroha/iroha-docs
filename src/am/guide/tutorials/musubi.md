@@ -1,42 +1,133 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/musubi.md
-translation_source_hash: 621d1795fd1c3cc62462a9a91af68fe684c0ff5293f5e77801420dc8318bac38
+translation_source_hash: f707ebae6f79dcffd092d676f830ccd07cb4793a4ccfb2f2e2be2d923213f4f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# Musubi Kotodama ጥቅሎች {#musubi-kotodama-packages}
+# የMusubi Kotodama ጥቅሎች {#musubi-kotodama-packages}
 
-Musubi ለ Kotodama ምንጭ ፓኬጆች የመጀመሪያ ልቀት ጥቅል አስተዳዳሪ ነው።. በሰንሰለት ላይ ትክክለኛ ጥገኝነት ግራፍ ይፈታል፣ የ SoraFS ምንጭን ያረጋግጣል የተመረጠውን የስራ ቦታ ማህደር፣ ያጠናቅራል እና ይፈትሻል፣ ነጠላ ፕሮቶኮል-ስታንዳርድ CAR ማህደሮችን ይገነባል፣ እና የማይለወጡ ልቀቶችን በ Iroha ያትማል።
+Musubi የIroha ስማርት ውል መጻፊያ ቋንቋ ለሆነው Kotodama የሚያገለግል የጥቅል አስተዳዳሪና የውል መሣሪያ ነው። በኮምፒውተርዎ ላይ ውል ይፈጥራል፣ በኮምፓይለር ያቀናብራል፣ ይፈትሻል። ከዚያም ውሉን በአውታረ መረብ ላይ ያሰማራል፣ ይጠራዋል።
 
-በሚፈልጉበት ጊዜ Musubi ይጠቀሙ -
+Musubi የጋራ ላይብረሪዎችንም ያስተዳድራል። በሰንሰለቱ ላይ ስሪቶቹ በትክክል የተወሰኑበትን የጥገኝነት ግራፍ ያዘጋጃል፣ የSoraFS ምንጭ ኮድ ማህደሮችን ትክክለኛነት ያረጋግጣል፣ መደበኛ የCAR ማህደሮችን ይገነባል፣ በIroha አማካይነትም ሊለወጡ የማይችሉ ልቀቶችን ያትማል።
 
-- እንደገና ጥቅም ላይ ሊውሉ የሚችሉ Kotodama የተግባር ቤተ-መጻህፍት መጻሕፍት ያትሙ
-- ትክክለኛውን መሸጋገሪያ ግራፍ በ `Musubi.lock` ውስጥ ይሰኩ
-- የጥገኝነት ምንጭን ከተጠናቀቀው SoraFS ማህደር ክሪፕቶግራፊያዊ ኮሚትመንቶችን እንደገና ይገንቡ
-- አንድ ጥቅል ወይም ባለብዙ ጥቅል የስራ ቦታ ይገንቡ እና ይሞክሩ
-- በሰንሰለት መዝገብ ቤት በኩል ፓኬጆችን ይፈትሹ፣ ያትሙ፣ ያንክኑ፣ ያቆዩ ወይም ተለዋጭ ስም ያግኙ
+የሚከተሉትን ማድረግ ሲያስፈልግዎት Musubi ይጠቀሙ፦
+
+- የKotodama ውል መፍጠር፣ መፈተሽ፣ ማሰማራትና መጥራት
+- ደጋግመው ሊጠቀሙባቸው የሚችሉ የKotodama ተግባራት ላይብረሪዎችን ማተም
+- ቀጥተኛና ተዘዋዋሪ ጥገኝነቶችን የሚያካትተውን ግራፍ በ`Musubi.lock` ውስጥ በትክክል ወስኖ ማስቀመጥ
+- ጥቅሉ የሚመሠረትባቸውን ጥቅሎች ምንጭ ኮድ የመጨረሻ ውሳኔ ካገኙ የSoraFS ማህደር የምስጠራ ማሰሪያ እሴቶች መልሶ መገንባት
+- አንድ ጥቅል ወይም በርካታ ጥቅሎችን የያዘ ስብስብ መገንባትና መፈተሽ
+- በሰንሰለቱ ላይ ባለው የጥቅል መዝገብ በኩል ጥቅሎችን መመርመር፣ ማተም፣ ማግለል፣ መንከባከብ ወይም ተለዋጭ ስም መስጠት
+
+## Musubi መጫን {#install-musubi}
+
+ከIroha ኮድ ማከማቻ ሥር ማውጫ ሆነው ትእዛዙን ይገንቡ፦
+
+```bash
+cargo build --release --locked -p musubi
+export PATH="$PWD/target/release:$PATH"
+musubi --help
+```
+
+## ውል መፍጠርና መፈተሽ {#create-and-test-a-contract}
+
+`musubi new` ወዲያውኑ የሚሠራ ጥቅል ይፈጥራል። ጥቅሉ የቆጣሪ ውል፣ አራት ሙከራዎች፣ README እና `.gitignore` ይዟል።
+
+```bash
+musubi new counter
+cd counter
+
+musubi check
+musubi test
+musubi build
+```
+
+`check` ስህተቶችን ያገኛል፣ `test` በኮምፒውተርዎ ላይ በሚገኘው Iroha Virtual Machine ውስጥ ሙከራዎቹን ያስኪዳል፣ `build` ደግሞ ባይትኮዱን በ`target/kotodama/local/counter/dev/counter.to` ውስጥ ይጽፋል። ከእነዚህ ትእዛዞች አንዳቸውም አውታረ መረብ ወይም የኪስ ቦርሳ አይፈልጉም።
+
+አንድ ሙከራ ለማስኬድ `musubi test --filter owner_raises_the_count --exact` ይጠቀሙ። ቀድሞ በነበረ ማውጫ ውስጥ ጥቅል ለመፍጠር `musubi init` ይጠቀሙ።
+
+## ውል ማሰማራትና መጥራት {#deploy-and-call-a-contract}
+
+በእነዚህ ደረጃዎች ውስጥ በ`../localnet` የሚገኘውን [የአካባቢ አውታረ መረብ](/am/guide/tutorials/index.md#prepare-a-local-network) እንጠቀማለን። መጀመሪያ ለMusubi የኪስ ቦርሳ ይስጡና ለውሉ ስም የሚያገለግል ጎራ ያግኙ፦
+
+```bash
+musubi wallet import --wallet local --config ../localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Musubi የኪስ ቦርሳዎችን ከፕሮጀክትዎ ውጭ ባለ የግል ማውጫ ውስጥ ያስቀምጣል። ለይፋዊው የሙከራ መረብ ግን `musubi wallet create` እና `musubi wallet fund` ይጠቀሙ። እነዚህ ትእዛዞች በTaira ላይ መለያ ይፈጥራሉ፣ ከቶከን ማከፋፈያውም ቶከኖችን ወደ መለያው ያስገባሉ።
+
+ጥቅሉን ከአውታረ መረቡ ጋር ያስተሳስሩና ለውሉ በሰንሰለቱ ላይ የሚያገለግል ስም ይስጡት። ከዚያ ውሉን ያሰማሩ፦
+
+```bash
+musubi network configure localnet --wallet local \
+  --contract counter --alias counter::docs.universal
+musubi deploy --activate \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+```
+
+`network configure` የ`Musubi.networks.toml` ፋይልን ይጽፋል። የአውታረ መረቡን ID እና የኪስ ቦርሳውን ውቅር ዱካ ያስቀምጣል። ቁልፍ ፈጽሞ አያስቀምጥም።
+
+`deploy` ውሉን በ`production` መገለጫ እንደገና ይገነባል፣ የአገልግሎት ክፍያዎቹን ያሳያል፣ ግብይቶቹን ይልካል፣ ሁኔታቸውም `Applied` እስኪሆን ይጠብቃል። ቆጣሪው የመጀመሪያ ሁኔታውን የሚወስን `hajimari` የተባለ የማስጀመሪያ ተግባር ይገልጻል። ያ ተግባር እስኪፈጸም ድረስ ውሉ ሌሎች ጥሪዎችን በሙሉ ውድቅ ያደርጋል። `--activate` ውሉ ከተሰማራ በኋላ ተግባሩን ያስኪዳል።
+
+`--max-fee` ለማስጀመሪያ ተግባሩ ለመክፈል የተስማሙበት ከፍተኛው መጠን ሲሆን የሚገለጸው `--max-fee-asset` በሚጠቅሰው ንብረት ነው። ከላይ ያለው ID በተፈጠረ የአካባቢ አውታረ መረብ ላይ XORን ይወክላል። የውል ጥሪ መጀመሪያ ለጠቅላላው የጋዝ ገደብ የሚበቃ የአገልግሎት ክፍያ ይይዛል። በዚያ አውታረ መረብ ላይ ይህ ወደ 75 XOR ይሆናል። በመጨረሻ የሚከፍለው ግን ለተጠቀመበት ጋዝ ብቻ ሲሆን ለዚህ ውል ከ1 XOR ያንሳል።
+
+ቆጣሪው እንዲቀይሩት የሚፈቅደው የ`Increment` ፈቃዱ ላላቸው ብቻ ነው። `deploy` ያተመውን የውል አድራሻ ተጠቅመው ይህን ፋይል በ`increment.json` ስም ያስቀምጡ፦
+
+```json
+{
+  "name": "CanUseContractPermission",
+  "payload": {"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}
+}
+```
+
+`payload` ያለ ክፍተት በአንድ መስመር ላይ ይቆይ። CLI የሚቀበለው በ[መደበኛ JSON](/am/blockchain/metadata.md#json-input-for-the-cli) ቅርጽ ብቻ ነው።
+
+ፈቃዱን ለመለያዎ ይስጡ፣ ውሉን ይጥሩና ውጤቱን ያንብቡ፦
+
+```bash
+iroha --config ../localnet/client.toml --fee-payer authority \
+  account permission grant --id "<YOUR_ACCOUNT_ID>" < increment.json
+
+musubi call --entrypoint increment --args '{"step":"1"}' \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+musubi view --contract counter --entrypoint current
+```
+
+የ`int` ነጋሪ እሴቶችን እንደ `"1"` ባሉ የአስርዮሽ ሕብረቁምፊዎች ይጻፉ። `call` ከመፈረሙ በፊት ጥሪውን በማስመሰል ይሞክራል፣ ሙከራው ካልተሳካም ይቆማል። `view` ሁኔታውን ያነባል፣ ምንም አያስከፍልም።
+
+### የተቋረጠ የማሰማራት ሂደትን መቀጠል {#recover-an-interrupted-deployment}
+
+`deploy` እና `call` የተፈረሙትን ግብይቶች ከመላካቸው በፊት በ`target/` ሥር ባለ የሂደት መዝገብ ውስጥ ያስቀምጣሉ። ትእዛዙ ከቆመ የዚያን መዝገብ ዱካ ተጠቅመው ይቀጥሉ፦
+
+```bash
+musubi deploy --resume '<JOURNAL>'
+musubi call --resume '<JOURNAL>'
+```
+
+Musubi ከዚያ እነዚያኑ ግብይቶች ይከታተላል። አዲስ ግብይቶችን አይፈርምም። `--prepare` ግብይቶቹን ሳይልክ የሂደት መዝገቡን ይፈጥራል፣ `--cancel <JOURNAL>` ደግሞ ፈጽሞ ያልተላከን ዕቅድ ይሰርዛል።
 
 ## የጥቅል ስሞች {#package-names}
 
-ነጠላ ፕሮቶኮል-መደበኛ ጥቅል መራጮች የሚከተሉትን ይጠቀማሉ
+መደበኛ የጥቅል መምረጫዎች ይህን ቅርጽ ይጠቀማሉ፦
 
 ```text
 namespace/package
 ```
 
-ትክክለኛው የመልቀቂያ መለያዎች ስሪት ያክላሉ -
+የተወሰነ ልቀትን የሚለዩ መታወቂያዎች ስሪቱንም ይጨምራሉ፦
 
 ```text
 namespace/package@version
 ```
 
-ከስም ቦታ በፊት ምንም መሪ `@` የለም። የስም ቦታ እንደ `universal` ያለ የውሂብ ቦታ ስር ወይም እንደ `dex.universal` ያለ ጎራ ብቁ የሆነ የውሂብ ቦታ ነው። የብሎክቼይን መዝገብ ጥቅል ከመጠየቁ በፊት ያንን መዋቅራዊ የስም ቦታ ከአንድ የተረጋጋ የቤት ዳታ ቦታ ጋር ያገናኛል።
+ከስም ክልሉ በፊት `@` አይጻፍም። የስም ክልል እንደ `universal` ያለ የውሂብ ቦታ ሥር ወይም እንደ `dex.universal` ያለ በጎራ ስም የተለየ የውሂብ ቦታ ነው። የጥቅል ባለቤትነት ከመጠየቁ በፊት መዝገቡ በዚህ መልክ የተዋቀረውን የስም ክልል ከአንድ ቋሚ መነሻ የውሂብ ቦታ ጋር ያስተሳስራል።
 
-## የቴክኒክ ማኒፌስት እና የመቆለፊያ ፋይል {#manifest-and-lockfile}
+## ገላጭ ፋይልና ስሪቶችን የሚወስነው ፋይል {#manifest-and-lockfile}
 
-አንድ ጥቅል የተዘጋውን የመጀመሪያ ልቀት `Musubi.toml` እቅድ ይጠቀማል። ቴክኒካል ማኒፌስት `manifest-version = 1`፣ Kotodama እትም `"1"` እና IVM ABI ስሪት `1` ማወጅ አለበት። ተለዋጭ ቴክኒካዊ ማኒፌስት ወይም ABI ሁነታ የለም።
+ጥቅሉ በመጀመሪያው ልቀት የተወሰነውንና ተጨማሪ መስኮች የማይቀበለውን የ`Musubi.toml` የውሂብ መዋቅር መግለጫ ይጠቀማል። ገላጭ ፋይሉ `manifest-version = 1`፣ የKotodama እትም `"1"` እና የIVM ABI ስሪት `1` መግለጽ አለበት። ለገላጭ ፋይሉም ሆነ ለABI ሌላ የአሠራር ሁነታ የለም።
 
 ```toml
 manifest-version = 1
@@ -57,21 +148,37 @@ package = "std.universal/math"
 version = "^1.0.0"
 ```
 
-ጥገኞች ትክክለኛ ስሪቶችን፣ የእንክብካቤ ወይም የቲልዴ መስፈርቶችን፣ እንደ `1.*` ያሉ የዱር ካርዶችን እና በነጠላ ሰረዝ የተለዩ የንፅፅር ስብስቦችን እንደ `>=1.0.0,<2.0.0` መጠቀም ይችላሉ። የጥገኝነት ሰንጠረዥ ቁልፍ የወላጅ-አካባቢያዊ አስመጪ ተለዋጭ ስም ነው; . `package` ሁልጊዜ ነጠላ ፕሮቶኮል-መደበኛ የመመዝገቢያ መራጭ ነው።.
+ይህ ምሳሌ ላይብረሪ ነው። አንድ ጥቅል ውሎችንና ሙከራዎችንም ሊገልጽ ይችላል፦
 
-`Musubi.lock` ግራፉን ከትክክለኛው የጀነሲስ የተገኘ `NetworkId` እና ከተጠናቀቀው የመመዝገቢያ ቅጽበታዊ ገጽ እይታ ጋር ያገናኛል። የተመረጡትን የስራ ቦታ ሥሮች እና የማይለወጡ የመልቀቂያ አንጓዎችን ይመዘግባል፣ መለቀቅ፣ ምንጭ፣ በይነገጽ፣ ማህደር፣ ABI እና ትክክለኛ ጥገኝነት-ጠርዝ ክሪፕቶግራፊያዊ ኮሚትመንቶችን ጨምሮ። የተፈታው ግራፍ በሚፈልግበት ጊዜ ትይዩ ስሪቶች ይፈቀዳሉ።
+```toml
+[[contract]]
+name = "counter"
+path = "contracts/counter.ko"
 
-## አዋቅር Taira SoraFS ማምጣት {#configure-taira-sorafs-fetching}
+[[test]]
+name = "counter"
+path = "tests/counter.test.ko"
+```
 
-Taira ለዚህ የስራ ሂደት ይፋዊ የሙከራ መረብ ነው።. ከ Taira ደንበኛ ውቅር በተመዝግቦ በገባው ሰንሰለት እና አሁን በተሰካው የጀነሲስ የተገኘ የአውታረ መረብ መለያ ይጀምሩ፣ ከዚያ አቅራቢ-ተኮር የተረጋገጡ የማምጣት ማሰሪያዎችን ከዚህ በታች ያክሉ። የ Taira ዳግም ማስጀመር `NetworkId`ን ሊለውጠው ይችላል። ከተረጋጋው ሰንሰለት UUID ከመገመት ይልቅ ከተፈረመው የማሰማራት መገለጫ ያድሱት። የመለያ ፊርማ ቁሳቁስ እና የአቅራቢ ኦፕሬተር ቁልፎች በባለቤት-ብቻ የሶፍትዌር ማስፈጸሚያ አካባቢ ፋይሎች ውስጥ መቆየት አለባቸው።
+የ`[lints]` ሰንጠረዥ ለእያንዳንዱ የኮምፓይለር ኮድ ፍተሻ ደንብ ደረጃ ይወስናል። ለምሳሌ `unused-local = "deny"`። `koto explain --list` የፍተሻ ደንቦቹን ይዘረዝራል። በርካታ ጥቅሎችን በአንድነት ለመገንባት በአንድ ማውጫ ሥር ያስቀምጧቸው። በዚያ ማውጫ የሚገኘው `Musubi.toml` ፋይል `members` የያዘ የ`[workspace]` ሰንጠረዥ ሊኖረው ይገባል።
+
+ለጥገኝነቶች የተወሰኑ ስሪቶችን፣ በካሬት ወይም በቲልዳ ምልክት የሚገለጹ መስፈርቶችን፣ እንደ `1.*` ያሉ ተተኪ ምልክቶችንና እንደ `>=1.0.0,<2.0.0` ያሉ በኮማ የተለዩ የንጽጽር ሁኔታዎች ስብስቦችን መጠቀም ይቻላል። የጥገኝነት ሰንጠረዡ ቁልፍ ጥገኝነቱን የሚያስመጣው ጥቅል ብቻ የሚጠቀምበት ተለዋጭ ስም ነው። `package` ሁልጊዜ የጥቅል መዝገቡ መደበኛ መምረጫ ነው።
+
+`Musubi.lock` ግራፉን ከጀነሲስ ብሎኩ ከተገኘው ትክክለኛ `NetworkId` እና የመጨረሻ ውሳኔ ካገኘው የጥቅል መዝገቡ የአንድ ጊዜ ሁኔታ ቅጂ ጋር ያስተሳስራል። የተመረጡትን የጥቅሎች ስብስብ ሥሮችና ሊለወጡ የማይችሉትን የልቀት ኖዶች ይመዘግባል። እነዚህም የልቀቱን፣ የምንጭ ኮዱን፣ የበይነገጹን፣ የማህደሩን፣ የABI እና የእያንዳንዱን የተወሰነ የጥገኝነት ትስስር የምስጠራ ማሰሪያ እሴቶች ያካትታሉ። የጥገኝነት ግራፉ ሲዘጋጅ አስፈላጊ ሆኖ ከተገኘ በርካታ ስሪቶችን በትይዩ መጠቀም ይፈቀዳል።
+
+## ከTaira SoraFS ማምጣትን ማዋቀር {#configure-taira-sorafs-fetching}
+
+ይህ ክፍል የሚያስፈልግዎ ጥቅሉ ከጥቅል መዝገቡ በሚገኝ ላይብረሪ ላይ የተመሠረተ ከሆነ ብቻ ነው።
+
+ለዚህ የሥራ ሂደት የሚያገለግለው ይፋዊ የሙከራ መረብ Taira ነው። በኮድ ማከማቻው የተካተተውን ሰንሰለትና ከጀነሲስ ብሎኩ ተገኝቶ አሁን ለአገልግሎት የተወሰነውን የመረብ ማንነት በያዘ የTaira ደንበኛ ውቅር ይጀምሩ። ከዚያም ከታች የተዘረዘሩትን ለየአቅራቢው የተለዩ ትስስሮች ያክሉ። እነዚህ ትስስሮች ማንነትን በማረጋገጥ ውሂብ ለማምጣት ያገለግላሉ። Taira ከመነሻው እንደገና ሲዘጋጅ `NetworkId` ሊለወጥ ይችላል። ከማይለወጠው የሰንሰለት UUID ከመገመት ይልቅ ከተፈረመው የማሰማሪያ መገለጫ ያድሱት። የመለያ ፊርማ ውሂብና የአቅራቢዎች ኦፕሬተር ቁልፎች ባለቤቱ ብቻ ሊደርስባቸው በሚችልባቸውና በአፈጻጸም ጊዜ በሚነበቡ ፋይሎች ውስጥ መቆየት አለባቸው።
 
 ```toml
 torii_url = "https://taira.sora.org/"
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 
 [musubi.fetch]
-network_id = "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+network_id = "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 client_id = "musubi-taira"
 request_timeout_ms = 30000
 
@@ -82,131 +189,180 @@ operator_public_key = "REPLACE_WITH_PROVIDER_AUTHORIZED_OPERATOR_PUBLIC_KEY"
 operator_private_key_file = "./secrets/taira-sorafs-provider.key"
 ```
 
-የ Taira ተቀባይነት ያላቸውን አቅራቢዎች ከህዝብ የቴስትኔት ስርወ ያግኙ -
+ይህን `network_id` ከመጠቀምዎ በፊት ኖዱ ከሚያሳየው እሴትና ኦፕሬተሩ ካስታወቀው እሴት ጋር ያነጻጽሩት፦
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+በTaira ላይ የተፈቀደላቸውን አቅራቢዎች ከይፋዊው የሙከራ መረብ መነሻ አድራሻ ያግኙ፦
 
 ```bash
 export TAIRA_ROOT=https://taira.sora.org
 curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
 ```
 
-የአቅራቢው ካታሎግ የአቅራቢ ማንነቶችን እና የማስታወቂያ API የመጨረሻ ነጥቦችን ያቀርባል። ከተመረጠው አቅራቢ ተጓዳኝ የኦፕሬተር ፍቃድ ያግኙ። የሶፍትዌር ማስፈጸሚያ አካባቢ የታሰሩ የዥረት ቶከኖችን ለመጠየቅ ያንን ቁልፍ ይጠቀማል; ቶከኖች CLI ክርክሮች ወይም የመቆለፊያ ፋይል ይዘት አይደሉም።
+የአቅራቢዎች ካታሎግ የአቅራቢዎቹን ማንነቶችና ይፋ ያደረጓቸውን የግንኙነት ነጥቦች ያቀርባል። ከመረጡት አቅራቢ ተዛማጁን የኦፕሬተር ፈቃድ ያግኙ። ራንታይሙ ያንን ቁልፍ ተጠቅሞ የአጠቃቀም ገደብ ያላቸውን የዥረት ቶከኖች ይጠይቃል። ቶከኖቹ የCLI ነጋሪ እሴቶች አይደሉም፣ ስሪቶችን በሚወስነው ፋይል ውስጥም አይካተቱም።
 
-የ Taira አረጋጋጭ ፒን URL ን እንደ `url` አይጠቀሙ። ተመዝግበው የገቡት አረጋጋጮች SoraFS ማከማቻን ተካትተዋል። የእነሱ `https://taira-validator-{1,2,3,4}.sora.org` API የመጨረሻ ነጥቦቻቸው የፒን ምዝገባን ይቀበላሉ፣ የማህደር ንባብ ደግሞ የተመረጠውን የተቀበለውን አቅራቢ HTTPS አመጣጥ ይጠቀማሉ።
+ውሂብ እንዳይወገድ ለማስያዝ የሚያገለግለውን የTaira አረጋጋጭ URL ለ`url` አይመድቡ። በኮድ ማከማቻው ውስጥ በተካተቱት አረጋጋጮች ላይ አብሮ የተገነባው የSoraFS ማከማቻ እንዳይሠራ ተደርጓል። የ`https://taira-validator-{1,2,3,4}.sora.org` ግንኙነት ነጥቦቻቸው ውሂብን እንዳይወገድ የማስያዣ ምዝገባ ይቀበላሉ። ማህደሮችን ለማንበብ ግን ከተፈቀደላቸው አቅራቢዎች መካከል የተመረጠው አቅራቢ የHTTPS መነሻ አድራሻ ጥቅም ላይ ይውላል።
 
-## አካባቢያዊ የሥራ ፍሰት {#local-workflow}
+## በአካባቢዎ የሚከናወን የሥራ ሂደት {#local-workflow}
 
-ከላይኛው ተፋሰስ Iroha የስራ ቦታ ስር፣ የጥቅል ማውጫውን ይፍጠሩ ወይም ያስገቡ እና Musubi ን በጭነት በኩል ያሂዱ -
+የላይብረሪ ጥቅል ይፍጠሩ፣ ጥቅሉ የሚመሠረትበትን ሌላ ጥቅል ያክሉና ከላይ ባለው ክፍል የተገለጸውን የደንበኛ ውቅር ተጠቅመው እያንዳንዱን ደረጃ ያስፈጽሙ፦
 
 ```bash
-mkdir -p examples/swap-core
-cd examples/swap-core
+mkdir swap-core
+cd swap-core
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  init . --namespace dex.universal --name swap-core --export quote
+musubi init . --template library \
+  --namespace dex.universal --name swap-core --export quote
+musubi add std.universal/math --version '^1.0.0' --rename math
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  add std.universal/math --version '^1.0.0' --rename math
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- fetch --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- check --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- build --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- test --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- package --config client.toml
+musubi fetch --config client.toml
+musubi check --config client.toml
+musubi build --config client.toml
+musubi test --config client.toml
+musubi package --config client.toml
 ```
 
-`fetch` የተጠናቀቀውን የመመዝገቢያ ግራፍ ይፈታል፣ ሲፈቀድ `Musubi.lock`ን ያዘምናል፣ እና የማይለወጥ የአካባቢ መሸጎጫ ከተረጋገጡ SoraFS አካባቢዎች ይሞላል። `check`፣ `build`፣ `test` እና `package` ከራሳቸው ስራ በፊት ተመሳሳይ ግራፍ እና መሸጎጫ ፍተሻዎችን ያከናውናሉ።.
+`fetch` የመጨረሻ ውሳኔ ባገኘው የጥቅል መዝገብ መሠረት የጥገኝነት ግራፉን ያዘጋጃል፣ ሲፈቀድለት `Musubi.lock`ን ያድሳል፣ ሊለወጥ የማይችለውንም የአካባቢ መሸጎጫ ትክክለኛነታቸው ከተረጋገጠ የSoraFS መገኛዎች በሚያመጣው ውሂብ ይሞላል። `check`፣ `build`፣ `test` እና `package` የራሳቸውን ሥራ ከመጀመራቸው በፊት እነዚሁን የግራፍና የመሸጎጫ ፍተሻዎች ያካሂዳሉ።
 
-ማንኛውንም የመቆለፊያ ፋይል ለውጥ ላለመቀበል `--locked` ይጠቀሙ። `--offline` ሁለቱም የመመዝገቢያ መረጃ ጠቋሚ እና እያንዳንዱ አስፈላጊ ማህደር አስቀድመው ሲሸጎጡ ብቻ ይጠቀሙ። `--frozen` እነዚህን ሁለት ገደቦች ያጣምራል። ከመስመር ውጭ መሸጎጫ ማጣት አልተሳካም፤ Musubi ያልተፈታ የመቆለፊያ ፋይል በጭራሽ አይጽፍም።
+ስሪቶችን በሚወስነው ፋይል ላይ ማንኛውም ለውጥ ውድቅ እንዲደረግ `--locked` ይጠቀሙ። `--offline` የሚጠቀሙት የጥቅል መዝገቡ ጠቋሚም ሆነ ሁሉም አስፈላጊ ማህደሮች አስቀድመው በመሸጎጫው ውስጥ ሲገኙ ብቻ ይሁን። `--frozen` ሁለቱንም ገደቦች ያጣምራል። ከመስመር ውጭ ሲሠሩ የሚፈለገው ውሂብ በመሸጎጫው ውስጥ ካልተገኘ ክዋኔው አይሳካም። Musubi የጥገኝነት ስሪቶች ሳይወሰኑ የስሪት መወሰኛ ፋይል ፈጽሞ አይጽፍም።
 
-የጥገኝነት ምንጮች እንደ `math::add()` ያሉ ብቁ ቴክኒካል ጥሪዎችን ወደ ውስጣዊ Kotodama ስሞች እንደገና በመፃፍ የተገናኙ ናቸው። ጥገኝነት ቴክኒካል ወደ ውጭ ላልተላከ ተግባር መጥራት ውድቅ ተደርጓል። ከውጭ የሚመጡ ቤተ-መጻሕፍት ተግባራትን ያጋልጣሉ; የአካባቢ `[[contract]]` እና `[[test]]` ኢላማዎች ግልጽ የጥቅል ኢላማዎች ሆነው ይቆያሉ።
+ጥቅሉ የሚመሠረትባቸው ጥቅሎች ምንጭ ኮድ የሚገናኘው እንደ `math::add()` ያሉ ሙሉ ስም የሚጠቀሙ ጥሪዎችን በውስጣዊ የKotodama ስሞች መልሶ በመጻፍ ነው። ይህ ሂደት ለተመሳሳይ ግብዓት ሁልጊዜ ተመሳሳይ ስም ይሰጣል። ጥቅሉ ከሚመሠረትበት ጥቅል ለውጭ ጥቅም ያልተከፈተ ተግባርን ለመጥራት ቢሞክር ጥሪው ውድቅ ይሆናል። ወደ ጥቅሉ የሚያስገቧቸው ላይብረሪዎች ተግባራትን ያቀርባሉ። በጥቅሉ ውስጥ ያሉት `[[contract]]` እና `[[test]]` ግን በግልጽ የተገለጹ የጥቅል ዒላማዎች ሆነው ይቆያሉ።
 
-## መሸጎጫ ማረጋገጫ እና ጥገና {#cache-verification-and-repair}
+## መሸጎጫን ማረጋገጥና መጠገን {#cache-verification-and-repair}
 
-የህዝብ መሸጎጫ ትዕዛዞች የማይለወጡ፣ የታተሙ የመመዝገቢያ ማህደሮች ላይ ይሰራሉ -
+ይፋዊዎቹ የመሸጎጫ ትእዛዞች የሚሠሩት በጥቅል መዝገቡ ላይ በጸደቁና ሊለወጡ በማይችሉ ማህደሮች ላይ ነው፦
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache verify --all --config client.toml
+musubi cache verify --all --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache repair --config client.toml
+musubi cache repair --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache prune --dry-run --config client.toml
+musubi cache prune --dry-run --config client.toml
 ```
 
 `cache repair` የተበላሹ ታማኝ ወራሾችን ለይቶ ያቆያል፣ እና የተጠናቀቀ የአቅራቢ ማስረጃ ሲፈቅድ ትክክለኛዎቹን ማህደሮች እንደገና ያመጣል። ባዶ ያልሆነ ቀጥታ ለውጥ ሲኖር መከርከሙ ሆን ተብሎ በመዘጋት ይከሽፋል፤ የተመደቡትን እጩዎች ለመመርመር `--dry-run`ን ይጠቀሙ።
 
-## ማሸግ እና ህትመት {#packaging-and-publishing}
+## ማሸግና ማተም {#packaging-and-publishing}
 
-ማህደር ከመጻፍዎ በፊት ንፁህ አወንታዊ ፋይልን ይፈትሹ እና ከዚያ ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ ጥቅል ይገንቡ -
-
-```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --list --locked --config client.toml
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --locked --config client.toml
-```
-
-`package` `target/package/<namespace>-<name>-<version>.car` ይጽፋል። CAR ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ ጥቅል ቴክኒካል ማኒፌስት፣ የትርጓሜ ልቀት ቴክኒካል ማኒፌስት፣ ትክክለኛ የማረጋገጫ መቆለፊያ፣ የምንጭ ዛፍ፣ በይነገጽ ምስጠራ ዳይጀስት እሴት፣ እና SoraFS ማህደር ክሪፕቶግራፊያዊ ኮሚትመንት። በመጀመሪያው ልቀት CLI ውስጥ ምንም የተለየ `pack`፣ `--car-out`፣ `--sorafs-manifest-out` ወይም `--source-plan-out` ትዕዛዞች የሉም።
-
-ህትመት የተፈረመ፣ ሊጀመር የሚችል የአውታረ መረብ የስራ ፍሰት ነው። የተመረጠው `client.toml` የሚፈለጉትን `[musubi.publication]` ማሰሪያዎች እንዲሁም መለያውን እና Taira የአውታረ መረብ ውቅረትን መያዝ አለበት። በትክክል አንድ የስራ ቦታ አባል ያሽጉ -
+ማህደሩን ከመጻፍዎ በፊት ተጣርተው እንዲካተቱ የተመረጡትን ፋይሎች ይመርምሩ፣ ከዚያም መደበኛውን ጥቅል ይገንቡ፦
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  publish -p dex.universal/swap-core --locked --config client.toml
+musubi package --list --locked --config client.toml
+
+musubi package --locked --config client.toml
 ```
 
-የክዋኔው ጆርናል እና የዘር መግቢያ ድንበር ዘላቂ ከሆኑ በኋላ ለመመለስ `--detach`ን ይጠቀሙ። በ`publish --resume <operation-id> --config client.toml` ዘላቂ ቀዶ ጥገናን ይቀጥሉ። ጠባቡ `--recover <operation-id>` መንገድ እንደገና የሚገነባው ብቻ ነው ለንፁህ ቅድመ-መግቢያ ጆርናል የማይለወጡ ረዳት መዝገቦች ይጎድላሉ። ምንም ህትመት `--dry-run` ወይም አጠቃላይ የህዝብ ሰቀላ ተተኪ አማራጭ የለም; ለአካባቢያዊ ቅድመ በረራ `package --list` እና `package` ያሂዱ።
+`package` የሚጽፈው `target/package/<namespace>-<name>-<version>.car` ነው። CAR መደበኛውን የጥቅል ገላጭ ፋይል፣ የልቀቱን ትርጉማዊ ገላጭ ፋይል፣ ለማረጋገጫ የሚያገለግለውን ትክክለኛ የስሪት መወሰኛ ፋይል፣ የምንጭ ኮዱን ዛፋዊ መዋቅር፣ የበይነገጹን የሃሽ ውጤትና የSoraFS ማህደር የምስጠራ ማሰሪያ እሴት ያስተሳስራል። በመጀመሪያው ልቀት CLI ውስጥ `pack`፣ `--car-out`፣ `--sorafs-manifest-out` ወይም `--source-plan-out` የሚባሉ የተለዩ ትእዛዞች የሉም።
 
-## የመመዝገቢያ መጠይቆች እና የሕይወት ዑደት {#registry-queries-and-lifecycle}
+ጥቅል ማተም በአውታረ መረብ ላይ በፊርማ የሚከናወን ሂደት ሲሆን ቢቋረጥ ከቆመበት መቀጠል ይቻላል። የተመረጠው `client.toml` ከመለያውና ከTaira አውታረ መረብ ውቅር በተጨማሪ አስፈላጊዎቹን የ`[musubi.publication]` ትስስሮች መያዝ አለበት፦
 
-የተጠናቀቀውን መዝገብ ይፈልጉ እና ይፈትሹ በተመሳሳዩ Taira የደንበኛ ውቅር -
+| ቁልፍ | እሴት |
+| --- | --- |
+| `seed_ingress_url` | ማህደሩን የሚቀበለው አገልግሎት የHTTPS አድራሻ |
+| `storage_coordinator_url` | ማህደሩን እንዳይወገድ የሚይዘውና ቅጂዎቹን የሚያባዛው አገልግሎት የHTTPS አድራሻ |
+| `ingress_broker` | ፈቃድ ያገኘው የውሂብ መቀበያ አገልግሎት የመለያ ID |
+| `seed_provider` | የመጀመሪያው የSoraFS ማከማቻ አቅራቢ ID |
+| `expected_policy_revision` | የሚጠብቁት የጥቅል መዝገቡ ፖሊሲ ክለሳ |
+| `provider_gateways` | ለእያንዳንዱ አቅራቢ `provider_id`፣ `url` እና `attestation_url` |
+| `request_timeout_ms` | የጥያቄው መጠበቂያ ጊዜ የሚያበቃበት ገደብ (አማራጭ) |
+| `namespace_delegation_file` | የስም ክልሉ ባለቤት እንዲያትሙ የፈቀደልዎ መሆኑን የሚያሳይ ማስረጃ (አማራጭ) |
+
+እነዚህን እሴቶች ከጥቅል መዝገቡ ኦፕሬተር ያግኙ። የጥቅሉ የስም ክልል በብሎክቼይኑ መዝገብ ላይ የተመዘገበ መሆን አለበት። `musubi publish` ለቦታ ያዥነት የገባውን `local` የስም ክልል አይቀበልም። ከጥቅሎች ስብስቡ አባላት አንድ ብቻ ወደ ጥቅል ይቀይሩ፦
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  search swap --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  info dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  versions dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  alias resolve swap --config client.toml
+musubi publish -p dex.universal/swap-core --locked --config client.toml
 ```
 
-ያንኪንግ ከአዳዲስ ጥራቶች የማይለወጥ ልቀትን አያካትትም አሁን ያሉት ትክክለኛ መቆለፊያዎች ሊባዙ የሚችሉ ሲሆኑ። መጀመሪያ የአሁኑን የያንክ ክለሳ ያንብቡ፣ ከዚያ የንፅፅር እና የማዘጋጀት ሚውቴሽን ያስገቡ -
+የክዋኔው መዝገብና የመጀመሪያው የማህደር ቅበላ ወሰን በቋሚ ማከማቻ ላይ እንደተቀመጡ ወደ ጠሪው ለመመለስ `--detach` ይጠቀሙ። በቋሚነት የተመዘገበን ክዋኔ ከቆመበት ለመቀጠል `publish --resume <operation-id> --config client.toml` ይጠቀሙ። ይበልጥ ውስን የሆነው `--recover <operation-id>` የሚሠራው ማህደሩን መቀበል ሳይጀመር መዝገቡ እንደተፈጠረ ካለ ብቻ ነው። ይህም ከማይለወጡት አጃቢ ፋይሎች ውስጥ የጎደሉትን ብቻ መልሶ ይገነባል። ለሕትመት `--dry-run` ወይም ለሁሉም ክፍት የሆነ አጠቃላይ የመስቀያ መጠባበቂያ አማራጭ የለም። በራስዎ ኮምፒውተር ላይ ቅድመ ፍተሻ ለማድረግ `package --list` እና `package` ያስኪዱ።
+
+## የጥቅል መዝገብ የንባብ ጥያቄዎችና የሕይወት ዑደት {#registry-queries-and-lifecycle}
+
+ያንኑ የTaira ደንበኛ ውቅር ተጠቅመው የመጨረሻ ውሳኔ ባገኘው የጥቅል መዝገብ ውስጥ ይፈልጉና ይመርምሩ፦
+
+```bash
+musubi search swap --config client.toml
+musubi info dex.universal/swap-core --config client.toml
+musubi versions dex.universal/swap-core --config client.toml
+musubi alias resolve swap --config client.toml
+```
+
+የማይለወጥ ልቀትን ማግለል የጥቅሎች ጥገኝነት እንደ አዲስ ሲወሰን ያ ልቀት እንዳይመረጥ ያደርጋል። ሆኖም ቀድሞ የተወሰኑ ትክክለኛ ስሪቶችን ተጠቅሞ ተመሳሳይ ውጤት እንደገና ማግኘት ይቻላል። መጀመሪያ የአሁኑን የማግለል ክለሳ ያንብቡ። ከዚያም ክለሳውን አነጻጽሮ ሲዛመድ ብቻ እሴቱን የሚቀይር ጥያቄ ያቅርቡ። ክለሳው የሚገኘው በ`/v1/musubi/queries/exact-release` የንባብ ጥያቄ ውጤት ውስጥ በ`revisions.yank` ነው፦
 
 ```bash
 : "${EXPECTED_YANK_REVISION:?set the current non-zero yank revision}"
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  yank dex.universal/swap-core 0.1.0 \
+musubi yank dex.universal/swap-core 0.1.0 \
   --expected-revision="$EXPECTED_YANK_REVISION" \
   --reason="bad archive" \
   --config client.toml
 ```
 
-ያንን ሁኔታ ለመቀልበስ `unyank`ን ከተመሳሳይ ጥቅል፣ ስሪት እና አዲስ የተነበበ ክለሳ ጋር ይጠቀሙ። የጥቅል ባለቤትነት እና የጠባቂ ሚናዎች ህትመትን፣ ያንክን፣ ሜታዳታን ይቆጣጠራሉ፣ እና የማህደር-አካባቢ ፈቃዶች። ዓለም አቀፍ ተለዋጭ ስሞች የራሳቸው ዋጋ ያለው ምዝገባ፣ እንደገና ማነጣጠር ታሪክ እና ማወዳደር እና ማሻሻያዎች አሏቸው። የጥቅል ባለቤትነት አቋራጮች አይደሉም።
+ያንን ሁኔታ ለመቀልበስ `unyank`ን ከዚያው ጥቅልና ስሪት እንዲሁም አሁን ካነበቡት ክለሳ ጋር ይጠቀሙ። ማተምን፣ ማግለልን፣ ሜታዳታንና የማህደር መገኛዎችን የሚመለከቱ ፈቃዶች የሚወሰኑት በጥቅሉ ባለቤትነትና በጥቅሉ ተንከባካቢዎች ሚና ነው። አጠቃላይ ተለዋጭ ስሞች የራሳቸው ክፍያ ያለው ምዝገባ፣ የዒላማ ለውጥ ታሪክና የአሁኑ ክለሳ ከሚጠበቀው ጋር ሲዛመድ ብቻ የሚቀየሩ ክለሳዎች አሏቸው። የጥቅል ባለቤትነት ለማግኘት እንደ አቋራጭ አያገለግሉም።
 
-## Iroha ሽፈኖች {#iroha-surfaces}
+`musubi owner` የጥቅሉን አባላት ያስተዳድራል። `invite` ሚና እንዲይዙ ይጋብዛል፣ `accept` ሚናውን ይቀበላል፣ `list`፣ `set-role` እና `remove` ደግሞ አባላትን ያስተዳድራሉ። ባለቤቱ ሁሉንም ነገር ይቆጣጠራል። ጥቅሉን የሚንከባከብ ሰው ከአራቱ ፈቃዶች ማናቸውንም ሊያገኝ ይችላል። እነሱም `--publish`፣ `--yank`፣ `--metadata` እና `--archive-locations` ናቸው።
 
-Musubi የመጀመሪያ ልቀት V1 መመሪያዎችን እና መጠይቆችን ይጠቀማል -
+## የደንበኛ ኮድ ማመንጨት {#generate-client-code}
 
-|ሽፈን|ዓላማ|
+`musubi bindgen` በኮምፓይለር የተቀናበረ ውል ያነባል። ለመተግበሪያውም የውሂብ ዓይነት የተወሰነላቸውን የጥያቄ መገንቢያዎችና የውጤት ኮድ መፍቻዎች ይጽፋል፦
+
+```bash
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language typescript --out counter.ts
+```
+
+`--language` የሚቀበላቸው `typescript`፣ `swift` እና `kotlin` ናቸው። የመነጨው ኮድ ግብይቶችን አይፈርምም፣ የአገልግሎት ክፍያዎችንም አይመርጥም። ከሚዛመደው [SDK](/am/guide/tutorials/index.md) ጋር ይጠቀሙበት።
+
+## የኮድ አርታዒዎችና ስክሪፕቶች {#editors-and-scripts}
+
+`musubi lsp` ለኮድ አርታዒዎች የሚያገለግል የቋንቋ አገልጋይ ነው። በጥቅሎች ስብስቡ ውስጥ ባሉት ውሎችና ላይብረሪዎች ላይ የፍተሻ መረጃ ይሰጣል፣ በኮዱ ክፍሎች መካከል ለመዘዋወርም ያስችላል።
+
+ለስክሪፕቶች `--format json` አንድ የJSON ሰነድ ወደ መደበኛው ውጤት መውጫ ይጽፋል። `check`፣ `build` እና `test` ኮድ ለሚቃኙ መሣሪያዎች `--format sarif` ንም ይቀበላሉ። የመውጫ ሁኔታው የብልሽቱን ዓይነት ያመለክታል፦
+
+| ሁኔታ | ትርጉም |
+| --- | --- |
+| 0 | ተሳክቷል |
+| 2 | የተሳሳተ አጠቃቀም፣ ገላጭ ፋይል ወይም የጥቅሎች ስብስብ |
+| 3 | ስሪቶችን በሚወስነው ፋይል ላይ ያለ ችግር |
+| 4 | የጥገኝነት ችግር ወይም ከመረብ ውጭ በሚሠራ ሁነታ የጎደለ ፋይል |
+| 5 | የጥቅል መዝገብ ወይም የአውታረ መረብ ብልሽት |
+| 6 | ፈቃድ የለም |
+| 7 | ትክክለኛ ያልሆነ ጥቅል፣ ማህደር ወይም መሸጎጫ |
+| 8 | የኮምፓይለር ስህተት |
+| 9 | ማተም አልተሳካም |
+| 10 | የፋይል ስህተት |
+| 11 | አንድ ሙከራ አልተሳካም |
+| 70 | ውስጣዊ ስህተት |
+
+## ከIroha ጋር የሚያገናኙ ክፍሎች {#iroha-surfaces}
+
+Musubi በመጀመሪያው ልቀት የቀረቡትን የV1 ትእዛዞችና የንባብ ጥያቄዎች ይጠቀማል፦
+
+| መገናኛ | ዓላማ |
 | ---------------------------------------------------- | -------------------------------------------------------------- |
-|`RegisterMusubiNamespaceBindingV1`|የስም ቦታን ከተረጋጋው የቤት ዳታ ቦታ ጋር ያያይዙ።|
-|`RegisterMusubiArchiveV1`|የማይለወጥ የተረጋገጠ የምንጭ ማህደር ክሪፕቶግራፊያዊ ኮሚትመንት ይመዝገቡ።|
-|`AddMusubiArchiveLocationV1`|የተረጋገጠ SoraFS ማህደር ቦታ ያክሉ ወይም ያድሱ።|
-|`PublishMusubiReleaseV1`|ጥቅል ይጠይቁ ወይም ያዘምኑ እና አንድ የማይለወጥ ልቀት ያትሙ።|
-|`SetMusubiReleaseYankV1`|የጨረታ ማስከበሪያ እና የጨረታ ማስከበሪያ|
-|`InviteMusubiPackageMaintainerV1`|ግልጽ የሆነውን የጥቅል ሚና ግብዣ ፍሰት ይጀምሩ።|
-|`RegisterMusubiAliasV1` / `RetargetMusubiAliasV1`|የሚተዳደር አለምአቀፍ ተለዋጭ ስም ይመዝገቡ ወይም እንደገና ያነጣጠሩ።|
-|`AssertMusubiReleaseDigestV1`|ትክክለኛውን የማይለወጥ የመልቀቂያ ምስጠራ ዳይጀስት እሴትን ያረጋግጡ።|
-|`FindMusubiExactPackageV1`|አንድ ትክክለኛ ጥቅል እና ክለሳዎቹን ያንብቡ።|
-|`FindMusubiExactReleaseV1`|አንድ ትክክለኛ የመልቀቂያ ቅጽበታዊ ገጽ እይታን ያንብቡ።|
-|`FindMusubiResolverIndexV1` / `FindMusubiVersionsV1`|የተጠናቀቁ የመልቀቂያ እጩዎችን ይፍቱ ወይም ይዘርዝሩ።|
-|`FindMusubiArchiveLocationsV1`|የተጠናቀቁ በአቅራቢ የሚደገፉ የማህደር ቦታዎችን ያንብቡ።|
-|`FindMusubiAliasV1` / `FindMusubiAliasHistoryV1`|የአሁኑን ተለዋጭ ስም ኢላማ ወይም የማይለወጥ ታሪኩን ያንብቡ።|
+| `RegisterMusubiNamespaceBindingV1` | የስም ክልልን ከቋሚ መነሻ የውሂብ ቦታው ጋር ያስተሳስሩ። |
+| `RegisterMusubiArchiveV1` | ትክክለኛነቱ የተረጋገጠና ሊለወጥ የማይችል የምንጭ ኮድ ማህደር የምስጠራ ማሰሪያ እሴት ይመዝግቡ። |
+| `RegisterMusubiProviderBundleAttestationV1` | አንድ የማከማቻ አቅራቢ ማህደሩን እንደያዘ የሚያሳይ ማስረጃ ይመዝግቡ። |
+| `AddMusubiArchiveLocationV1` | ማስረጃ የቀረበለትን የSoraFS ማህደር መገኛ ያክሉ ወይም ያድሱ። |
+| `RetireMusubiArchiveLocationV1` | የማህደር መገኛን ከአገልግሎት ያውጡ። |
+| `PublishMusubiReleaseV1` | የጥቅል ባለቤትነት ይጠይቁ ወይም ጥቅሉን ያድሱ፣ አንድ ሊለወጥ የማይችል ልቀትም ያትሙ። |
+| `SetMusubiReleaseYankV1` | የተወሰነ ልቀት ክለሳን አነጻጽረው ሲዛመድ ብቻ የማግለል ሁኔታውን ይቀይሩ። |
+| `SetMusubiPackageMetadataV1` | ሊለወጥ የሚችለውን የጥቅል ሜታዳታ ይቀይሩ። |
+| `InviteMusubiPackageMaintainerV1` | አንድ ሰው በጥቅሉ ላይ ሚና እንዲይዝ ግልጽ ግብዣ የማቅረብ ሂደቱን ይጀምሩ። |
+| `RecoverMusubiPackageV1` | በአስተዳደር ውሳኔ ጥቅሉን የመቆጣጠር ሥልጣን መልሰው ያግኙ። |
+| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` | በአስተዳደር ሥር ያለ አጠቃላይ ተለዋጭ ስም ይመዝግቡ ወይም ዒላማውን ይቀይሩ። |
+| `SetMusubiArtifactTakedownV1` | በአስተዳደር ውሳኔ የግንባታ ውጤትን ያግዱ ወይም እገዳውን ያንሱ። |
+| `AssertMusubiReleaseDigestV1` | ትክክለኛውን የማይለወጥ የልቀት ሃሽ ውጤት ያረጋግጡ። |
+| `FindMusubiExactPackageV1` | አንድ የተወሰነ ጥቅልና ክለሳዎቹን ያንብቡ። |
+| `FindMusubiExactReleaseV1` | የአንድ የተወሰነ ልቀት የአንድ ጊዜ ሁኔታ ቅጂ ያንብቡ። |
+| `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` | የመጨረሻ ውሳኔ ካገኙ ዕጩ ልቀቶች ውስጥ ተስማሚውን ይምረጡ ወይም ዕጩዎቹን ይዘርዝሩ። |
+| `FindMusubiMaintainersV1` | የጥቅሉን አባላት ይዘርዝሩ። |
+| `FindMusubiArchiveLocationsV1` | አቅራቢዎች የሚያስተናግዷቸውንና የመጨረሻ ውሳኔ ያገኙትን የማህደር መገኛዎች ያንብቡ። |
+| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` | የተለዋጩን ስም ወቅታዊ ዒላማ ወይም ሊለወጥ የማይችለውን ታሪኩን ያንብቡ። |
+| `FindMusubiOrderedPrefixV1` | ጥቅሎችን በስማቸው መነሻ ፊደላት መሠረት ይዘርዝሩ። |
 
-Torii በ`/v1/musubi/*` ስር የመተግበሪያውን መንገድ ቤተሰብ ያጋልጣል። MCP መሳሪያዎች የአሁኑን `iroha.musubi.queries.*` እና `iroha.musubi.instructions.*` ስሞችን ይጠቀማሉ። ለሰፊው API ካርታ [Torii API የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md) እና [የመጠይቅ ማጣቀሻ](/am/reference/queries.md) ይመልከቱ።
+Torii የመተግበሪያውን ተዛማጅ መስመሮች በ`/v1/musubi/*` ሥር ያቀርባል። የMCP መሣሪያዎች አሁን በሥራ ላይ ያሉትን `iroha.musubi.queries.*` እና `iroha.musubi.instructions.*` ስሞች ይጠቀማሉ። ስለ API አጠቃላይ አወቃቀር ለማወቅ [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md) እና [የንባብ ጥያቄ ማጣቀሻ](/am/reference/queries.md) ይመልከቱ።

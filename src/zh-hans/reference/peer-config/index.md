@@ -1,20 +1,37 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 配置 Iroha {#configuring-iroha}
 
-当地对等节点配置设置在 TOML 文件中.这与通过[`SetParameter`](/zh-hans/blockchain/instructions.md#setparameter)指令改变的链上配置不同.生产行为必须在一个配置文件或链上参数中表示;环境变量不是特征门
+本地对等节点配置在 TOML 文件中设置。这不同于通过 [`SetParameter`](/zh-hans/blockchain/instructions.md#setparameter) 指令更改的链上配置。生产环境的行为必须由配置文件或链上参数表示；环境变量不是功能开关。
 
-使用[`--config`](../iroha3d-cli#arg-config) CLI 参数来指定配置文件的路径.
+本页介绍如何编写节点文件、将其拆分为多个文件并检查结果。入门介绍参见[配置节点](/zh-hans/guide/configure/overview.md)。
+
+使用 [`--config`](../iroha3d-cli#arg-config) CLI 参数指定配置文件的路径。
+
+`kagami node init` 会写入一个可用的节点文件。最小的实用文件扩展一个由所有节点共享的文件，并添加单个节点自己的值：
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## 模板 {#template}
 
-对于每个参数的详细描述,请参见 [参数](./params.md)参考文献.
+每个参数的详细说明参见[配置参数](./params.md)参考。
 
 ::: details `peer.template.toml`
 
@@ -22,9 +39,9 @@ translation_engine: nllb-200-ct2
 
 :::
 
-## 编写配置文件 {#composing-configuration-files}
+## 组合配置文件 {#composing-configuration-files}
 
-TOML 配置文件具有一个额外的 `extends` 字段,指向其他 TOML 文件. 它可能是单个路径或多个路径:
+TOML 配置文件还有一个 `extends` 字段，用于指向其他 TOML 文件。它可以是单个路径，也可以是多个路径：
 
 ::: code-group
 
@@ -38,7 +55,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha 将反复阅读`extends`中指定的所有文件,并将它们组建成层次,后者在参数级别上重写之前的文件.例如,如果阅读`config.toml`:
+Iroha 会递归读取 `extends` 中指定的所有文件，并将它们组合成多个层，其中后面的层在参数级别覆盖前面的层。例如，读取 `config.toml` 时：
 
 ::: code-group
 
@@ -61,8 +78,21 @@ max_content_len = 2048
 
 :::
 
-结果的配置将是 `chain` 来自 `a.toml`, `max_content_len` 来自 `b.toml`, 和 `torii.address` 来自 `config.toml` (重写) `b.toml`).
+最终的配置为：`chain` 来自 `a.toml`，`max_content_len` 来自 `b.toml`，`torii.address` 来自 `config.toml`（覆盖 `b.toml` 中的值）。
 
-## 解决问题 {#troubleshooting}
+以下规则同样适用：
 
-通过[`--trace-config`](../iroha3d-cli#arg-trace-config) CLI 旗,查看配置如何阅读和解析的痕迹.
+- `extends` 中的路径以包含它的文件所在目录为起点。
+- 环境变量会替换所有文件中的值。
+- 列表是一个整体值。后加载的文件会替换整个列表。
+- 一个节点文件最多可以加载 64 个文件，最多嵌套 32 层。这些文件不能循环引用，也不能是符号链接。
+
+## 故障排除 {#troubleshooting}
+
+在不启动节点的情况下检查文件。该命令会报告缺失、错误和未知的设置：
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+传入 [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI 标志，查看配置的读取和解析过程的跟踪信息。

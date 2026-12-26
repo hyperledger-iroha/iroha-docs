@@ -1,124 +1,141 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# მატარებლები {#triggers}
+# ტრიგერები {#triggers}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-დარეგისტრირეთ შეზღუდული ტექნიკური ბლოკის გამოძახების ტრიგერი ღილაკი Taira, განახორციელეთ იგი ერთხელ, დაელოდეთ გამოყენებული საბოლოო დადასტურებას და დაამტკიცეთ მისი წარმატებით დასრულება საბოლოო ბლოკის ისტორიიდან.
+შეინახეთ რეესტრში პატარა პროგრამა და მოგვიანებით გაუშვით. დაარეგისტრირებთ ტრიგერს, რომელსაც სამჯერ შესრულება შეუძლია, ერთხელ შეასრულებთ მას, დაელოდებით Applied ფინალურობას და წარმატებით დასრულებას დაფიქსირებული ბლოკების ისტორიიდან დაადასტურებთ.
 
 ## წინაპირობები {#prerequisites}
 
-- დაფინანსებული კრიპტოგრაფიული ხელმოწერა, `taira.client.toml`, `taira.tx-metadata.json` და `TAIRA_ACCOUNT_ID` [გაერთიანება Taira](./connect-to-taira.md).
-- Taira ნებართვა, რომ დარეგისტრირდეს გამშვები ღილაკი `TAIRA_ACCOUNT_ID` და განახორციელოს შედეგად მომავალი გამშვები. შესაბამისი ჯოკენები არის `CanRegisterTrigger` გათვალისწინებული `authority` და `CanExecuteTrigger` გათვალისწინებულია `trigger`.
-- თუ ეს თანხები არ არის ხელმისაწვდომი, გამოიყენეთ გენერირებული ადგილობრივი ქსელი და მისი ადმინისტრატორი კლიენტი. ტრიგერის ავტორიზაციის პრინციპს ასევე სჭირდება ყველა ნებართვა, რომელიც საჭიროა ინსტრუქციების შესრულებით ტრიგერი.
+- გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md) ფაილით `./localnet/client.toml` და მიმდინარე `iroha` CLI.
+- ქსელის ოპერატორის გასაღები დასრულების ისტორიისთვის. გენერირებული ქსელი მას ფაილში `./localnet/runtime/operator-signer.key` ინახავს.
+
+ანგარიშს საკუთარი ტრიგერების რეგისტრაცია, გაშვება და წაშლა განსაკუთრებული უფლების გარეშე შეუძლია. მაგალითის Taira-ზე გასაშვებად გამოიყენეთ `taira.client.toml`, დასრულება კი მე-3 ნაბიჯში აღწერილი წესით წაიკითხეთ.
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## ნაბიჯები {#steps}
 
-### 1. დარეგისტრირეთ ინსტრუქციით დამყარებული გამშვები ღილაკი {#_1-register-an-instruction-backed-trigger}
+### 1. ინსტრუქციებზე დაფუძნებული ტრიგერის რეგისტრაცია {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` იღებს JSON ინსტრუქციების მასაჟს. `Log` ინსტრუქცია ამ მაგალითზე ორიენტირებულია ტრიგერის ავტორიზაციაზე და არა მეორე ბლოკჩეინის რეესტრის ობიექტის ნებართვებზე.
+ტრიგერს აქვს მოქმედება, ფილტრი, რომელიც გაშვების დროს განსაზღვრავს, გამეორებების რაოდენობა და უფლებამოსილი ანგარიში. `--emit-instructions` ბრძანების ინსტრუქციებს გაგზავნის ნაცვლად ბეჭდავს, ამიტომ მოქმედებად CLI-ს ჩაწერის ნებისმიერი ბრძანება გამოგადგებათ. ამ მაგალითს ჟურნალის შეტყობინება ამარტივებს:
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-მისი დეკლარირებული ავტორიზაციის ხელმძღვანელი, და არა მოთხოვნის კლიენტი, რომელიც შემთხვევით განახორციელებს მას, ავტორიზაციას ინსტრუქციები შიგნით ქმედება.
+`--filter execute` ქმნის ტრიგერს, რომელიც მხოლოდ მაშინ სრულდება, როცა მას ვინმე გამოიძახებს. სხვა ფილტრებია `time` — დაწყების დროისა და არასავალდებულო პერიოდისთვის — და `data` — რეესტრის მოვლენებისთვის, მაგალითად ანგარიშის ან აქტივის ცვლილებისთვის.
 
-### 2. განცხადების შესრულებამდე შეამოწმეთ {#_2-inspect-the-declaration-before-execution}
+მოქმედების შიგნით მყოფ ინსტრუქციებს ტრიგერის უფლებამოსილი ანგარიში ავტორიზებს. ეს ხელმომწერია, თუ `--authority`-ს არ მიუთითებთ.
+
+### 2. განაცხადის შემოწმება შესრულებამდე {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-დაადასტურეთ I105 ავტორიზაციის პრინციპი, შესრულების ფილტრი, დარჩენილი გამეორებები და ერთიანი `Log` ინსტრუქცია, სანამ სხვა გადასახადი დაიხარჯავთ.
+სანამ კიდევ ერთ საკომისიოს დახარჯავთ, შეამოწმეთ უფლებამოსილი ანგარიში, შესრულების ფილტრი, დარჩენილი გამეორებები და ჟურნალის ერთადერთი ინსტრუქცია.
 
-### 3. შეასრულეთ და ელოდოთ ორივე ფენაზე {#_3-execute-and-wait-for-both-layers}
+### 3. შესრულება და ორივე ფენის მოლოდინი {#_3-execute-and-wait-for-both-layers}
 
-აღსრულების ტრანზაქცია და საგამოძრავებელი მოქმედება აქვს განსხვავებული მტკიცებულებები. `--wait` ელოდება გამოყენებული ტრანზაკციის საბოლოო განხორციელებას; `--trace` ასევე ანგარიშობს შესრულების გარემოს დასრულების დიაგნოსტიკას.
+ტრანზაქციასა და ტრიგერის მოქმედებას ცალ-ცალკე შედეგი აქვს. `--wait` ელოდება, სანამ ტრანზაქცია Applied გახდება. `--trace` ტრიგერის დასრულებასაც კითხულობს ბლოკების ისტორიიდან, რასაც ოპერატორის გასაღები სჭირდება:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust კლიენტები ქმნიან იმავე ორ ტიპირებულ ინსტრუქციას. აქ `authority` არის `AccountId` და `client` ნიშნები, როგორც ეს ანგარიში:
+ქსელში, რომლის ოპერატორიც არ ხართ, გასაღები და `--trace` გამოტოვეთ. ტრიგერის შესრულებამდე ეს ბრძანება მეორე ტერმინალში გაუშვით:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust კლიენტები იმავე ორ ტიპიზებულ ინსტრუქციას აგებს. აქ `client` არის `iroha::blocking::Client`, რომელიც ხელს აწერს `authority`-ში მითითებული `AccountId`-ით:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## შემოწმება {#verify}
 
-დასრულების საპოვნელად საბოლოო ბლოკების ისტორია დაასკანერეთ და განმეორების შემცირებული რაოდენობა შეამოწმეთ:
+დასრულება დაფიქსირებული ბლოკების ისტორიიდან წაიკითხეთ და ნახეთ გამეორებების შემცირებული რაოდენობა:
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-მინიმუმ ერთი დასრულება უნდა გამოხატოს წარმატების შესახებ. ტრიგერი უნდა დარჩეს აქტიური ორი შესრულების შემდეგ. წარმატებული წარდგენა წარმატებული ტრიგერის დასრულების გარეშე არ არის საკმარისი შემოწმება.
+ერთი დასრულება მაინც წარმატებული უნდა იყოს. ტრიგერი აქტიური უნდა დარჩეს და მას ორი შესრულება უნდა ჰქონდეს დარჩენილი. წარმატებული გაგზავნა ტრიგერის წარმატებული დასრულების გარეშე საკმარისი შემოწმება არ არის.
+
+დასრულების შემდეგ ტრიგერი წაშალეთ:
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- რეგისტრაციის უარყოფა არ არის ნებადართული ნიშნავს, რომ კრიპტოგრაფიულ ხელმოწერას არ აქვს `CanRegisterTrigger` დეკლარირებული ავტორიზაციის პრინციპისათვის. შესრულებისთვის საჭიროა ცალკე განსაზღვრული `CanExecuteTrigger` ტოქენი.
-- ტრანზაქცია შეიძლება მიაღწიოს Applied მაშინ, როდესაც ტრიგერი მოქმედება იუწყება წარუმატებლობა. წაიკითხეთ დასრულების შედეგი და შეცდომა; შემდეგ შეამოწმეთ ტრიგერი ავტორიზაციის ხელმძღვანელის ნებართვები თითოეული ჩასმული ინსტრუქციისათვის .
-- `trigger not found` შეიძლება ნიშნავდეს რეგისტრაციის ტრანზაქციის უარყოფას ან განხორციელებისათვის გამოყენებულ იქნა განსხვავებული Torii/ბმულიანი კონფიგურაცია.
-- როდესაც გამეორებების რაოდენობა ნულს მიაღწევს, დამატებითი გამეორებების მინიჭება კიდევ ერთი პრივილეგირებული ჩაწერის ოპერაციაა. ეს რეცეპტი შეუმჩნევლად არ გადააკეთოთ განუსაზღვრელი რაოდენობის გამეორების მქონე ტრიგერად.
-- გაწმენდის მიზნით, `ledger trigger unregister --id "$TRIGGER_ID"` ითხოვს `CanUnregisterTrigger` აღნიშნული მატჩისთვის და კონკრეტული საფასურის შერჩევისთვის.
+- `Can't register trigger owned by another account` ნიშნავს, რომ `--authority` ხელმომწერისგან განსხვავებულ ანგარიშს ასახელებს. ამას დასახელებული ანგარიშისთვის `CanRegisterTrigger` სჭირდება. სხვა ანგარიშს თქვენი ტრიგერის გასაშვებად `CanExecuteTrigger` სჭირდება, წასაშლელად კი — `CanUnregisterTrigger`.
+- ტრანზაქციამ შეიძლება Applied სტატუსს მიაღწიოს, ტრიგერის მოქმედებამ კი შეცდომა დააბრუნოს. წაიკითხეთ დასრულების შედეგი და შეცდომა; შემდეგ შეამოწმეთ, აქვს თუ არა ტრიგერის უფლებამოსილ ანგარიშს უფლებები ყოველი ჩადგმული ინსტრუქციისთვის.
+- თუ ტრიგერი ვერ მოიძებნა, რეგისტრაცია უარყოფილია ან სხვა ქსელს იყენებთ.
+- ოპერატორის უფლებამოსილების შეცდომა ნიშნავს, რომ გასაღების ფაილი არ არსებობს, მისი გზა აბსოლუტური არ არის ან კვანძი ამ გასაღებს არ იღებს.
+- როცა გამეორებები ნულამდე ჩამოდის, ქსელი ტრიგერს შლის. მანამდე დაამატეთ ახალი გამეორებები ბრძანებით `trigger mint --id "$TRIGGER_ID" --repetitions 3` ან ტრიგერი თავიდან დაარეგისტრირეთ.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [ტექნიკური გამოძახების ტრიგერი ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)
-- [ღონისძიების და განძრავების ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)
-- [გამოშვების ინსტრუქციის შესრულება ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
-- [გამამოწვევები](/ka/blockchain/triggers.md)
+- [გამოძახებით გასაშვები ტრიგერის ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [მოვლენებისა და ტრიგერების ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [ტრიგერის ინსტრუქციის შესრულება დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [ტრიგერები](/ka/blockchain/triggers.md)
 - [ტრიგერების მაგალითები](/ka/blockchain/trigger-examples.md)
 - [მოვლენები](./stream-events.md)

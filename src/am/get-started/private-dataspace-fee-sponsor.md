@@ -1,39 +1,45 @@
 ---
 translation_locale: am
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# ለግል ዳታ ቦታ የስፖንሰር ክፍያዎች {#sponsor-fees-for-a-private-dataspace}
+# ለግል የውሂብ ቦታ የአገልግሎት ክፍያዎችን መሸፈን {#sponsor-fees-for-a-private-dataspace}
 
-የክፍያ ስፖንሰርሺፕ ተጠቃሚዎች XOR ሳይይዙ የግል-ዳታ ቦታ ግብይቶችን እንዲያቀርቡ ያስችላቸዋል። ተጠቃሚው አሁንም ግብይቱን ይፈርማል። የግብይቱ ሜታዳታ የሚያመለክተው የስፖንሰር መለያን ነው፣ እና የሶፍትዌር ማስፈጸሚያ አካባቢ የስፖንሰር አድራጊውን XOR ቀሪ ሂሳብ ለኔትወርክ ክፍያ ይቀንሳል።
+የአገልግሎት ክፍያቸውን ስፖንሰር ሲሸፍንላቸው ተጠቃሚዎች XOR ሳይኖራቸው ግብይት ማስገባት ይችላሉ። አሁንም ግብይቱን የሚፈርመው ተጠቃሚው ነው። በተፈረመው የአገልግሎት ክፍያ ክፍል ውስጥ የስፖንሰሩ ፕሮግራም ይጠቀሳል። መዝገቡም ክፍያውን ስፖንሰሩ በዚያ ፕሮግራም ውስጥ ካስቀመጠው ቀሪ ሒሳብ ይቀንሳል።
 
-ውህደቱ ሶስት ተንቀሳቃሽ ክፍሎች አሉት -
+የስፖንሰር ፕሮግራም ባለቤቱ አንድ መለያ የሆነ በሰንሰለቱ ላይ የሚቀመጥ የመዝገብ ግቤት ነው። የሚከተሉትን ይይዛል፦
 
-1. ኖድ ክፍያ ስፖንሰርሺፕ ይፈቅዳል
-2. የስፖንሰር አካውንት አለ እና አለው XOR
-3. እያንዳንዱ ተጠቃሚ ለዚያ ስፖንሰር `CanUseFeeSponsor` አለው።
+1. ክለሳ፣ ማለትም ቋሚ የደንቦችና የወጪ ገደቦች ስብስብ
+2. ካዝና፣ ማለትም ለዚህ ፕሮግራም ብቻ የተመደበ ቀሪ ሒሳብ
+3. የአገልግሎት ክፍያቸውን በፕሮግራሙ ማስከፈል የሚችሉ የተመዘገቡ ተጠቃሚዎች
 
-ከዚያ በኋላ፣ እያንዳንዱ ስፖንሰር የተደረገ የተጠቃሚ ግብይት ይህን ሜታዳታ ብቻ ይፈልጋል -
+ደንበኛው አንድ የተወሰነ ፕሮግራምና ክለሳ ይመርጣል፦
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-ይህ ገጽ ሁለት የተለመዱ ቅጦችን ያሳያል -
+ስፖንሰሩ መክፈል ካልቻለ ግብይቱ ውድቅ ይሆናል። መዝገቡ በስፖንሰሩ ምትክ ተጠቃሚውን በፍጹም አያስከፍልም።
 
-- ነፃ ተጠቃሚ ጽፏል ስፖንሰር አድራጊው XOR ይከፍላል እና ተጠቃሚው ምንም አይከፍልም.
-- የአካባቢያዊ-ቶከን ክፍያዎች ተጠቃሚው ስፖንሰር ለማድረግ በመተግበሪያ ቶከን ይከፍላል፣ እና ስፖንሰር አድራጊው አውታረ መረቡን በ XOR ይከፍላል።
+ይህ ገጽ ሁለት የተለመዱ አሠራሮችን ያሳያል፦
 
-መጀመሪያ Taira ወይም የግል የሙከራ አውታረ መረብ ይጠቀሙ። አዲስ የግል ዳታ ቦታ ኦፕሬተር እና የአስተዳደር ለውጥ ነው; በደንበኛ ውቅር አልተፈጠረም.
+- **ለተጠቃሚው ነፃ የሆኑ የመጻፍ ክዋኔዎች**፦ ስፖንሰሩ XOR ይከፍላል፣ ተጠቃሚው ምንም አይከፍልም።
+- **በአካባቢው ቶከን የሚከፈሉ የአገልግሎት ክፍያዎች**፦ ተጠቃሚው ለስፖንሰሩ በመተግበሪያው ቶከን ይከፍላል፣ ስፖንሰሩ ደግሞ ለአውታረ መረቡ በXOR ይከፍላል።
 
-## ምሳሌ እሴቶች {#example-values}
+::: warning ስፖንሰር ክፍያን መሸፈን የሚችለው በአውታረ መረቡ የጋራ መዝገብ ላይ ብቻ ነው
+የውሂብ ቦታዎ የይፋዊ አውታረ መረብ መስመር ከሆነ፣ ለምሳሌ በTaira ላይ እንዳለው የ`restricted` መስመር፣ ይህን መመሪያ ይጠቀሙ። የግብይቶቹ የአገልግሎት ክፍያ የሚፈጸመው በአውታረ መረቡ XOR ነው።
 
-ከታች ያሉት ትዕዛዞች እነዚህን ቦታ ያዢዎች ይጠቀማሉ
+የራሱን የመዝገብ ሥር የሚያስኬድ የግል የውሂብ ቦታ በዚያው ቦታ ውስጥ ብቻ የሚኖር የራሱን የአገልግሎት ክፍያ ምንዛሬ ይወስናል፣ የስፖንሰር ፕሮግራሞችንም ውድቅ ያደርጋል። ተጠቃሚዎቹ ያንን ምንዛሬ መያዝ አለባቸው።
+:::
+
+መጀመሪያ Taira ወይም የግል የሙከራ መረብ ይጠቀሙ። አዲስ የግል የውሂብ ቦታ ለመፍጠር ኦፕሬተሩና አስተዳደሩ ለውጥ ማድረግ አለባቸው። በደንበኛ ውቅር አይፈጠርም።
+
+## የምሳሌ እሴቶች {#example-values}
+
+ከዚህ በታች ያሉት ትእዛዞች እነዚህን ቦታ ያዦች ይጠቀማሉ፦
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-ማሰማራትዎ ለተመሳሳይ መለያዎች ንቁ የመለያ ተለዋጭ ስሞች ከሌለው በስተቀር ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መለያ መታወቂያዎችን ይጠቀሙ።
+በሥርዓትዎ ውስጥ ለእነዚሁ መለያዎች በሥራ ላይ ያሉ ተለዋጭ ስሞች ከሌሉ መደበኛ የI105 መለያ ID ይጠቀሙ።
 
-## 1. የውሂብ ቦታን ያዘጋጁ {#_1-prepare-the-dataspace}
+## 1. የውሂብ ቦታውን ያዘጋጁ {#_1-prepare-the-dataspace}
 
-በ[ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) ውስጥ ከተገለጸው የግል ዳታ ቦታ ካታሎግ እና የማስተላለፊያ ስራ ይጀምሩ። ከኦፕሬተር ጋር የሚመለከት ቁርጥራጭ ይህን ይመስላል።
+በ[ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace) ውስጥ ከተገለጸው የግል የውሂብ ቦታዎች ካታሎግና የመስመረ ዝውውር ዝግጅት ይጀምሩ። ለኦፕሬተሩ የሚቀርበው የውቅር ክፍል ይህን ይመስላል፦
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-ወደ የተጠቃሚ ግብይቶች ከመሄድዎ በፊት የሚከተሉትን ያረጋግጡ -
+መስመር `public` ወይም `restricted` ይሆናል። የውሂብ ቦታው ID ከ`manifest_hash` ይገኛል። የመስመር ምርጫ ደንብ ከአንድ የተወሰነ መለያ፣ ከትእዛዝ ስም ወይም ከሁለቱም ጋር ይዛመዳል።
 
-- የግል ማስፈጸሚያ መስመር በኖድ `/status` ምላሽ ውስጥ ይታያል
-- የተጠቃሚ መለያዎች በእርስዎ የግል የመሳፈሪያ ፍሰት ይቀበላሉ
-- የስፖንሰር መለያው አለ
-- የ XOR ክፍያ ንብረት እና ክፍያ ማጠቢያ መለያ በአውታረ መረቡ ላይ የሚሰራ ነው።
+ወደ ተጠቃሚዎች ግብይት ከማለፍዎ በፊት የሚከተሉትን ያረጋግጡ፦
 
-## 2. በዳታ ቦታ ውስጥ ንብረቶችን ይመዝገቡ {#_2-register-assets-in-the-dataspace}
+- የግል መስመሩ በኖዱ `/status` ምላሽ ውስጥ መታየቱን
+- የግል ተጠቃሚ ማስጀመሪያ ሂደትዎ የተጠቃሚ መለያዎቹን መቀበሉን
+- የስፖንሰሩ መለያ መኖሩን
+- የአውታረ መረቡ የአገልግሎት ክፍያ ፖሊሲ የስፖንሰሮችን ገንዘብ በአደራ የሚጠብቅ መለያ ይጠቅሳል (ደረጃ 5)
 
-ተጠቃሚዎች ወደ አፕሊኬሽኑ አመክንዮ ከማገናኘትዎ በፊት በግል ዳታ ቦታ ውስጥ የሚይዙትን የንብረት ፍቺዎች ያስመዝግቡ። ለአካባቢያዊ-ቶከን ክፍያ ስርዓተ-ጥለት፣ አጋዥ ስልጠናው `usage#billing.team` ይጠቀማል -
+## 2. በውሂብ ቦታው ውስጥ ንብረቶችን ይመዝግቡ {#_2-register-assets-in-the-dataspace}
+
+ተጠቃሚዎች በግል የውሂብ ቦታው ውስጥ ለሚይዟቸው ንብረቶች የሚያገለግሉትን የንብረት ዓይነት መግለጫዎች ከመተግበሪያው አመክንዮ ጋር ከማገናኘትዎ በፊት ይመዝግቡ። በአካባቢው ቶከን የአገልግሎት ክፍያ የሚከፈልበትን አሠራር ለማሳየት ይህ ደረጃ በደረጃ የሚሰጥ ትምህርት `usage#billing.team`ን ይጠቀማል፦
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-በመጀመሪያ የንብረቱ የስም ቦታ ባለቤት የሆነውን ጎራ እና SNS የሊዝ ውል ያዋቅሩ። የቁጥር `team` የውሂብ ቦታ መታወቂያ፣ ነጠላ ፕሮቶኮል-መደበኛ ባለቤት፣ የሊዝ ውል እና የአሁኑን የየክፍያ ዋጋ ግምት ጠባቂን ጨምሮ ለ`$BILLING_DOMAIN` ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ ይፍጠሩ።
+መጀመሪያ የንብረቱን የስም ክልል የሚይዙትን ጎራና የSNS ሊዝ ያዘጋጁ። ለ`$BILLING_DOMAIN` ሚስጥር የማይዝ የ`AliasSetupPlanRequestV1` የድርጊት ዕቅድ ይፍጠሩ። የ`team` የውሂብ ቦታ ቁጥራዊ ID፣ መደበኛው የባለቤት መለያ፣ የሊዝ ጊዜውና የአሁኑ የዋጋ ግምት መጠበቂያ በዕቅዱ ውስጥ ይካተቱ፦
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-ከዚያ የንብረት ፍቺውን ያስመዝግቡ። ነጠላ ፕሮቶኮል-ስታንዳርድ `--id` የአውታረ መረብ ደረጃ የንብረት ፍቺ መታወቂያ ነው። ተለዋጭ ስም ገንቢዎች እና የመጨረሻ ተጠቃሚዎች በዳታ ቦታ ኮድ ውስጥ ሊጠቀሙበት የሚገባው ነው -
+ከዚያ የንብረት ዓይነት መግለጫውን ይመዝግቡ። መደበኛው `--id` በአውታረ መረቡ ደረጃ የሚያገለግለው የንብረት ዓይነት መግለጫ ID ነው። ገንቢዎችና የመጨረሻ ተጠቃሚዎች በውሂብ ቦታው ኮድ ውስጥ መጠቀም ያለባቸው ተለዋጭ ስሙን ነው፦
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-በሚሳፈሩበት ጊዜ የአካባቢውን ቶከን ለተጠቃሚ ያውጡ ወይም ያስተላልፉ -
+ተጠቃሚውን ወደ ሥርዓቱ ሲያስገቡ የአካባቢውን ቶከን አዲስ ዩኒቶች ይፍጠሩለት ወይም ቶከኑን ያስተላልፉለት፦
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-የተጠቃሚውን ቀሪ ሂሳብ ያረጋግጡ -
+የተጠቃሚውን ቀሪ ሒሳብ ይፈትሹ፦
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-በዳታ ቦታ ውስጥ ለትግበራ ንብረቶች ተመሳሳይ ስርዓተ-ጥለት ይጠቀሙ። በአንድ ቶከን አንድ የንብረት ፍቺ ይመዝገቡ፣ ለእያንዳንዳቸው የውሂብ ቦታ ተለዋጭ ስም ይስጡ እና ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ የንብረት ፍቺ መታወቂያዎችን ከ SDK ኮድ ተለዋጭ ስም ይመልከቱ።
+በውሂብ ቦታው ውስጥ ላሉ የመተግበሪያ ንብረቶችም ይህንኑ አሠራር ይከተሉ። ለእያንዳንዱ ቶከን አንድ የንብረት ዓይነት መግለጫ ይመዝግቡ፣ ለእያንዳንዱም በውሂብ ቦታው የሚያገለግል ተለዋጭ ስም ይስጡ። መደበኛ የንብረት ዓይነት መግለጫ ID በSDK ኮድ ውስጥ በቋሚነት ከመጻፍ ይልቅ ተለዋጭ ስሙን ይጥቀሱ።
 
-## 3. የተጠቃሚ ተለዋጭ ስሞችን ይመዝገቡ {#_3-register-user-aliases}
+## 3. የተጠቃሚዎችን ተለዋጭ ስሞች ይመዝግቡ {#_3-register-user-aliases}
 
-መለያዎች አሁንም ነጠላ ፕሮቶኮል-መደበኛ I105 መለያ መታወቂያዎች ናቸው። ተጠቃሚን የሚመለከቱ ስሞች የመለያ ተለዋጭ ስሞች ናቸው፣ እና ተለዋጭ ስሞች ሚስጥራዊነት የሌላቸው እጀታዎች መሆን አለባቸው እንደ `alice@team` ወይም `alice@members.team`። ስልክ ቁጥሮችን ወይም የኢሜይል አድራሻዎችን እንደ ተለዋጭ ስሞች አይጠቀሙ። እነዚያ በሚቀጥለው ክፍል ውስጥ ባለው የግል መለያ ፍሰት ውስጥ ናቸው።
+መለያዎች አሁንም በመደበኛ የI105 መለያ ID ይለያሉ። ለተጠቃሚዎች የሚታዩት ስሞች የመለያ ተለዋጭ ስሞች ናቸው። ተለዋጭ ስሞቹ እንደ `alice@team` ወይም `alice@members.team` ያሉ ሚስጥራዊ መረጃ የማይገልጹ ማጣቀሻዎች ሊሆኑ ይገባል። የስልክ ቁጥሮችን ወይም የኢሜይል አድራሻዎችን እንደ ተለዋጭ ስም አይጠቀሙ። እነዚህን ለማስተናገድ በሚቀጥለው ክፍል የተገለጸው የግል መታወቂያ ሂደት ያገለግላል።
 
-ተለዋጭ ስም ማዋቀር እንደ ጎራ ማዋቀር ተመሳሳይ ገላጭ እቅድ አውጪ ይጠቀማል። የ SDK ወይም የመሳፈሪያ አገልግሎት ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ እንዲፈጥር ያድርጉ መለያ-ተለዋጭ ስም የመግቢያ ኢላማ `$USER` ዋናውን ሚና ይመርጣል፣ የቁጥር ዳታ ቦታ መታወቂያውን ይሰካል እና የአሁኑን የሊዝ ክፍያ-ዋጋ ማረጋገጫ ጠባቂ ይይዛል። ከዚያ ያቅዱ እና እንደ አንድ የአቶሚክ ግብይት ይተግብሩ -
+ተለዋጭ ስምም ሆነ ጎራ ለማዘጋጀት የሚያገለግለው የሚፈለገውን ሁኔታ በመግለጽ የሚሠራው ያው የዕቅድ አዘጋጅ ነው። SDK ወይም የተጠቃሚዎች ማስጀመሪያ አገልግሎቱ ሚስጥር የማይዝ የ`AliasSetupPlanRequestV1` የድርጊት ዕቅድ እንዲፈጥር ያድርጉ። የመለያ ተለዋጭ ስም ግቤቱ `$USER`ን ዒላማ ያደርጋል፣ ዋናውን ሚና ይመርጣል፣ የውሂብ ቦታውን ቁጥራዊ ID አስቀድሞ ይወስናል፣ የአሁኑንም የሊዝ ዋጋ ግምት መጠበቂያ ይይዛል። ከዚያ የአፈጻጸም ዕቅዱን ያዘጋጁና በአንድ የማይከፋፈል ግብይት ይተግብሩት፦
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-ተጠቃሚው መክፈል ካልቻለበት XOR የማዋቀር ግብይቱን ለመገንባት እና ለማስገባት የተፈቀደውን ስፖንሰር የሚያውቅ የመሳፈሪያ አገልግሎት ይጠቀሙ። የሊዝ ግዢን እና ተለዋጭ ስም አስገዳጅነትን ወደ ገለልተኛ የመተግበሪያ ግብይቶች አይከፋፍሉ።
+ተጠቃሚው XOR መክፈል ከሌለበት የዝግጅት ግብይቱን ለመገንባትና ለማስገባት ስፖንሰርን የሚደግፈውን የጸደቀ የተጠቃሚዎች ማስጀመሪያ አገልግሎት ይጠቀሙ። ሊዝ ማግኘትንና ተለዋጭ ስም ማያያዝን ራሳቸውን በቻሉ የመተግበሪያ ግብይቶች አይከፋፍሉ።
 
-ተለዋጭ ስሙ ከተጣበቀ በኋላ ከ CLI ያረጋግጡ
+ተለዋጭ ስሙ ከተያያዘ በኋላ በCLI ያረጋግጡት፦
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-ለአዲስ መለያ መፍጠር፣ `NewAccount`ን በተረጋጋ `uaid` እና አስፈላጊ ከሆነም የመጀመሪያ `label` የሚገነባ የመሳፈሪያ አገልግሎትን ይምረጡ። ቀላሉ `ledger account register --id` ትዕዛዝ ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ መለያ መታወቂያ ብቻ ይመዘግባል።
+አዲስ መለያ ሲፈጥሩ ቋሚ `uaid` እና ካስፈለገም የመነሻ `label` በመጠቀም `NewAccount` የሚገነባ የተጠቃሚዎች ማስጀመሪያ አገልግሎት ቢመርጡ ይሻላል። ቀላሉ የ`account register --id` ትእዛዝ የሚመዘግበው መደበኛውን የመለያ ID ብቻ ነው።
 
-## 4. በ FHE ስልክ እና ኢሜል በግል ይመዝገቡ {#_4-register-phone-and-email-privately-with-fhe}
+## 4. የስልክ ቁጥሮችንና የኢሜይል አድራሻዎችን በሚስጥር ይያዙ {#_4-keep-phone-numbers-and-email-addresses-private}
 
-ስልክ ቁጥሮችን እና የኢሜይል አድራሻዎችን እንደ የግል መለያ የይገባኛል ጥያቄዎች ይጠቀሙ እንጂ ይፋዊ ተለዋጭ ስሞች አይደሉም። በ FHE የተደገፈው ፍሰት ጥሬ መለያዎችን ከመለያ ተለዋጭ ስሞች፣ የግብይት ሜታዳታ እና የአለም ሁኔታ ያስቀምጣል -
+የመለያ ተለዋጭ ስም ይፋዊ ማጣቀሻ ነው። የግል ስልክ ቁጥር ወይም የኢሜይል አድራሻ መያዝ የለበትም። የግል መገኛ መረጃዎችን በግብይት ሜታዳታ፣ በክንውን መዛግብትና በመዝገቡ ወቅታዊ ሁኔታ ውስጥ አያካትቱ።
 
-1. ኦፕሬተሩ ለስልክ እና ለኢሜል [RAM-LFE/FHE የፕሮግራም ፖሊሲ](/am/blockchain/ram-lfe.md) ይመዘግባል
-2. ኦፕሬተሩ እንደ `phone#team` እና `email#team` ያሉ ንቁ መለያ ፖሊሲዎችን ይመዘግባል
-3. የኪስ ቦርሳው ስልኩን ወይም ኢሜይሉን በአገር ውስጥ መደበኛ ያደርገዋል
-4. የኪስ ቦርሳው የተመሰጠረውን እሴት ወደ መፍትሄው ይልካል
-5. ፈቺው ይመልሳል `IdentifierResolutionReceipt`
-6. ተጠቃሚው ከደረሰኝ ጋር `ClaimIdentifier` ያቀርባል
-7. ሰንሰለቱ ግልጽ ያልሆነ መለያ እና የደረሰኝ ምስጠራ ሃሽ ያከማቻል እንጂ ጥሬው ስልክ ወይም የኢሜል ዋጋ አይደለም
+ተጠቃሚዎችን በስልክ ቁጥር ወይም በኢሜይል አድራሻ ማግኘት አስፈላጊ ከሆነ [የRAM-LFE መታወቂያ ባለቤትነት ጥያቄ](/am/blockchain/ram-lfe.md#claim-an-identifier) ይጠቀሙ። በመዝገቡ ላይ የሚቀመጠው ዝርዝሩ የማይታይ መታወቂያ ብቻ ነው። የፖሊሲው ባለቤትና ጥያቄውን የሚያስተናግደው ኖድ ግን ዋናውን እሴት ያያሉ። በተመሰጠረ ግብዓት ላይ የባለቤትነት ጥያቄ ማቅረብ አይቻልም። ስፖንሰር የአገልግሎት ክፍያ ለመሸፈን ይህን ደረጃ አይፈልግም።
 
-የኦፕሬተር-ጎን ፖሊሲ ማዋቀር SDK ወይም የአገልግሎት ተግባር ነው። ለእያንዳንዱ መለያ አይነት እነዚህን የመመሪያ ጥንዶች ይገንቡ እና ያስገቡ -
+## 5. የአገልግሎት ክፍያ ፖሊሲውን ይፈትሹ {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+የአገልግሎት ክፍያዎች የሰንሰለቱ ሁኔታ አካል ናቸው። በኖድ ውቅር አይወሰኑም። ጀነሲስ `root_fees_v1` የተባለ አንድ ልዩ ግቤት ያዘጋጃል፦
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| መስክ | ትርጉም |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | የአገልግሎት ክፍያ ምንዛሬ። በጋራ መዝገቡ ላይ ይህ የአውታረ መረቡ XOR ነው |
+| `fee_sink_account_id` | ከስርጭት ከመውጣት ይልቅ የሚተላለፉ የአገልግሎት ክፍያዎችን የሚቀበል መለያ |
+| `sponsor_vault_custody_account_id` | የሁሉንም የስፖንሰር ፕሮግራሞች ቀሪ ሒሳብ በአደራ የሚጠብቅ መለያ |
+| `successful_claim_fee_exempt_authorities` | ይፋዊ የXOR ማግኛ ጥያቄያቸው ሲሳካ የአገልግሎት ክፍያ የማይከፍሉ መለያዎች |
+| `base_fee` | ለእያንዳንዱ መደበኛ ግብይት የሚከፈል መጠን |
+| `per_byte_fee` | በተፈረመው ግብይት ውስጥ ለእያንዳንዱ ባይት የሚከፈል መጠን |
+| `per_instruction_fee` | ለእያንዳንዱ አብሮገነብ ትእዛዝ የሚከፈል መጠን |
+| `per_gas_unit_fee` | በአፈጻጸም ወቅት ለተለካ እያንዳንዱ የጋዝ ዩኒት የሚከፈል መጠን |
 
-ለኢሜል ይድገሙት -
+የNexus ጀነሲስ አብነት ለ`per_instruction_fee` የ`0.001`፣ ለ`per_gas_unit_fee` የ`0.00005`፣ ለቀሪዎቹ ሁለት ተመኖች ደግሞ የ`0` እሴት ይሰጣል። አስተዳደሩ ተመኖቹንና ክፍያ ተቀባዩን መለያ ሊቀይር ይችላል። ለውጡ ከቀጣዩ ብሎክ ጀምሮ ይሠራል። ከጀነሲስ በኋላ ምንዛሬውንም ሆነ የስፖንሰሮችን ገንዘብ በአደራ የሚጠብቀውን መለያ መቀየር አይቻልም።
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+ለአውታረ መረብ አገልግሎት የተከፈለው ገንዘብ በቋሚነት ከስርጭት ይወጣል። ለተሳካ ግብይት ክፍያው በተሠራው ሥራ ልክ ነው። በፊርማ ከጸደቀው ገደብ በጭራሽ አይበልጥም። በሚፈጸምበት ወቅት ውድቅ ለተደረገ ግብይትም በተሠራው ሥራ ልክ ይከፈላል። ገና በመቀበያው ላይ ውድቅ ለተደረገ ግብይት ግን ምንም አይከፈልም።
 
-በሚሳፈሩበት ጊዜ፣ የኪስ ቦርሳው ወይም የጀርባው ክፍል በአካባቢው መደበኛ መሆን አለበት -
+## 6. ስፖንሰሩን ይፍጠሩና ገንዘብ ያስገቡለት {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-የስፖንሰር ሜታዳታ ፋይል በደረጃ 8 ከተፈጠረ በኋላ በተጠቃሚ የተፈረመ የይገባኛል ጥያቄ መመሪያ በዚያ ሜታዳታ ያስገቡ -
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-የአሁኑ CLI ለእነዚህ የማንነት መመሪያዎች የተተየቡ ትዕዛዞችን አያጋልጥም። ተከታታይ `InstructionBox` እሴቶችን በ SDK ይፍጠሩ እና በ`ledger transaction stdin` በኩል ያስገቡ -
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-እነዚህን የጥበቃ መንገዶች በመሳፈሪያ አገልግሎት ውስጥ ያስቀምጡ -
-
-- የመለያ ተለዋጭ ስሞች በሰው ሊነበቡ የሚችሉ እጀታዎች ብቻ ናቸው
-- ጥሬ የስልክ እና የኢሜል እሴቶች በተለዋጭ ስሞች፣ ሜታዳታ፣ ምዝግብ ማስታወሻዎች ወይም የግብይት ጭነቶች ውስጥ በጭራሽ አይታዩም
-- መለያው የግል መለያዎችን ከመጠየቁ በፊት `uaid` አለው
-- የደረሰኞች ማሰር `policy_id`፣ `opaque_id`፣ `uaid`፣ `account_id` እና ጊዜው ያለፈበት
-- የመፍትሄ ቁልፎች እና የተደበቁ የፕሮግራም ክሪፕቶግራፊያዊ ኮሚትመንቶች በአስተዳደር ቁጥጥር ስር ናቸው
-
-## 5. በኖድ ላይ ስፖንሰርሺፕን አንቃ {#_5-enable-sponsorship-on-the-node}
-
-የክፍያ ስፖንሰርሺፕ የኖድ/የአሂድ ጊዜ ፖሊሲ ነው። በ Nexus የክፍያ ውቅር ውስጥ አንቃው -
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` የአውታረ መረብ ክፍያ ንብረት ነው። ለ SORA Nexus ይህ XOR ነው። በአውታረ መረብዎ የተጋለጠውን ገባሪ XOR ተለዋጭ ስም ወይም ነጠላ ፕሮቶኮል-ስታንዳርድ XOR የንብረት ፍቺ መታወቂያ ይጠቀሙ።
-
-`sponsor_max_fee = "0"` ማለት የግብይት ስፖንሰር ካፕ የለም ማለት ነው። ለምርት፣ የእርስዎን ዳታ ቦታ ግብይቶች መደበኛ መጠን እና የግብይት ማስፈጸሚያ ወጪ መገለጫ ካወቁ በኋላ ዜሮ ያልሆነ ካፕ ያዘጋጁ።
-
-ይህንን ውቅር በተለመደው የኦፕሬተር ሂደትዎ እንደገና ያስጀምሩ ወይም ይንከባለሉ።
-
-## 6. ስፖንሰር አድራጊውን ይፍጠሩ እና ይደግፉ {#_6-create-and-fund-the-sponsor}
-
-አስፈላጊ ከሆነ የስፖንሰር ቁልፍ ጥንድ ይፍጠሩ -
+ካስፈለገ ለስፖንሰሩ የቁልፍ ጥንድ ያመንጩ፦
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-የህዝብ ቁልፉን ለአውታረ መረብዎ ወደ መለያ ቅርጸት ይለውጡ -
+ይፋዊ ቁልፉን ወደ አውታረ መረብዎ የመለያ ቅርጸት ይቀይሩ፦
 
 ```bash
 iroha tools address convert \
@@ -298,13 +228,15 @@ iroha tools address convert \
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-ስፖንሰር አድራጊውን ከግምጃ ቤት፣ የይገባኛል ጥያቄ ሂሳብ ወይም ሌላ የገንዘብ ድጋፍ በማድረግ XOR የገንዘብ ድጋፍ ያድርጉ -
+ከግምጃ ቤት፣ ከገንዘብ መጠየቂያ መለያ ወይም ገንዘብ ካለበት ሌላ መለያ ለስፖንሰሩ XOR ይላኩ፦
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-ለ Taira ልምምዶች፣ የቴስትኔት የገንዘብ ድጋፍ አገልግሎት አጋዥን ከ [Testnet XOR ን በ Taira ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) እንደ `taira_faucet_claim.py` ያስቀምጡ፣ ከዚያ ከግምጃ ቤት ዝውውር ይልቅ ስፖንሰርውን በሕዝብ ቴስትኔት የገንዘብ ድጋፍ አገልግሎት ይደግፉ -
+በTaira ላይ ለሚያደርጓቸው ልምምዶች [በTaira ላይ የሙከራ መረብ XOR ማግኘት](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) በሚለው ገጽ እንደተገለጸው ይፋዊውን የሙከራ ቶከን ማከፋፈያ ይጠቀሙ።
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### ክለሳውን መጻፍ {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+ደንቦቹንና ገደቦቹን በ`revision.json` ስም ያስቀምጡ። ይህ ክለሳ የመተግበሪያውን ቶከን ለማስተላለፍና ለክንውን መዝገብ መልእክቶች የሚከፈለውን ይሸፍናል። ይህም ለተመዘገቡ ተጠቃሚዎች ብቻ ነው፦
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-የስፖንሰር አድራጊውን XOR ቀሪ ሂሳብ ያረጋግጡ -
+- ደንብ ክዋኔዎችን በትክክል ለይቶ ይዘረዝራል። ማንኛውንም ክዋኔ የሚወክል ምልክት የለም። ከክዋኔው ጋር የሚዛመድ የክልከላ ደንብ ካለ ከፈቃድ ደንብ ይቀድማል። መራጮች የተሰማራ ውልን ከኮዱ ሃሽና ከመግቢያ ነጥቦቹ ጋር፣ የተወሰነ የIVM ፕሮግራም ሃሽ ወይም ባለብዙ ፊርማ ክዋኔዎችንም ሊጠቅሱ ይችላሉ።
+- `per_transaction` አንድ ግብይት ሊያስወጣ የሚችለው ከፍተኛ መጠን ነው። ሌሎቹ ገደቦች በአንድ ብሎክ፣ በጠቅላላው ፕሮግራምና በ`epoch_length_blocks` ብሎኮች በሚቆይ አንድ ዘመን ውስጥ በአንድ ተጠቃሚ ላይ ይሠራሉ። አራቱም ከዜሮ መብለጥ አለባቸው።
+- `reserve_floor` ስፖንሰሩ ለክፍያ ሽፋን ሊጠቀምበት የማይፈቀድለት ቀሪ ሒሳብ ነው።
+- ክለሳን ማርትዕ አይቻልም። ደንብ ወይም ገደብ ለመቀየር ክለሳ 2ን ለሥራ ያዘጋጁ።
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### ፕሮግራሙን መፍጠር፣ ገንዘብ ማስገባትና ማንቃት {#create-fund-and-activate-the-program}
+
+ስፖንሰሩ እነዚህን አምስት ትእዛዞች በዚሁ ቅደም ተከተል ይፈርማል። CLI ለዚህ የተለየ ትእዛዝ ስለሌለው ይህ ምሳሌ Python SDK ይጠቀማል፦
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. ለተጠቃሚ ስፖንሰር አድራጊውን መዳረሻ ይስጡ {#_7-grant-a-user-access-to-the-sponsor}
+ከካዝናው የሚወጣን ገንዘብ መቀበል የሚችለው `payout_account_id` የሚያመለክተው መለያ ብቻ ነው። መለያው የተመዘገበ መሆን አለበት፣ በኋላም ሊቀየር አይችልም። `activate_at_height` ክለሳው በሥራ ላይ ሊውል የሚችልበት የመጀመሪያው ብሎክ ነው። ፕሮግራሙ እንዲነቃ ቢያንስ አንድ የተመዘገበ ተጠቃሚ ሊኖረው ወይም የውሂብ ቦታው ነባሪ ፕሮግራም ሊሆን ይገባል። በሁለቱም ሁኔታዎች ካዝናው ቢያንስ የ`reserve_floor` እና የ`per_transaction` ድምር ያህል ገንዘብ ሊይዝ ይገባል። እነዚህ መስፈርቶች ካልተሟሉ የማንቃት ጥያቄው ውድቅ ይሆናል።
 
-ስፖንሰር አድራጊው ለእያንዳንዱ ተጠቃሚ ክፍያ እንዲያስከፍል ፍቃድ መስጠት አለበት። ይህ ፍቃድ ተጠቃሚዎች የዘፈቀደ የስፖንሰር መለያዎችን እንዳይመርጡ የሚከለክለው ነው።
+ስፖንሰሩ ለዚህ ሥራ ሌላ መለያ ሊወክል ይችላል። `CanManageFeeSponsorProgram` ሌላ መለያ የአንድን ስፖንሰር ፕሮግራሞች በሙሉ እንዲያስተዳድር ይፈቅዳል። `CanEnrollFeeSponsorProgram` አንድ መለያ በአንድ ፕሮግራም ውስጥ ተጠቃሚዎችን እንዲመዘግብና እንዲያስወጣ ይፈቅዳል። ገንዘብ ማውጣት የሚችለው ግን ስፖንሰሩ ራሱ ብቻ ነው።
 
-ይህንን እንደ ስፖንሰር መለያ ያሂዱ፣ ወይም በሶፍትዌር ማስፈጸሚያ አካባቢ ፖሊሲዎ የተፈቀደው እንደ ኦፕሬሽን መለያ -
+## 7. ተጠቃሚ ይመዝግቡ {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+የእያንዳንዱን ተጨማሪ ተጠቃሚ መለያ በፕሮግራሙ ይመዝግቡ። ለምሳሌ ይህን ከተጠቃሚዎች ማስጀመሪያ አገልግሎትዎ ማድረግ ይችላሉ፦
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-ለመሳፈሪያ አገልግሎቶች፣ ይህንን መደበኛ የመለያ አቅርቦት እርምጃ ያድርጉት እና ይግቡ -
+መለያው ከመፈጠሩ በፊት የመለያውን ID በፕሮግራሙ መመዝገብ ይችላሉ። ደንቡ የምዝገባ ትእዛዙን የሚፈቅድ ከሆነ ስፖንሰሩ ክፍያውን የሚሸፍነው የመጀመሪያው ግብይት መለያውን ሊመዘግበው ይችላል። በፕሮግራሙ መመዝገብ ምንም ዓይነት ትእዛዝ የማስኬድ ፈቃድ አይሰጥም።
+
+ግብይታቸው ወደ ውሂብ ቦታዎ ለሚመራ ተጠቃሚዎች ሁሉ ክፍያውን ለመሸፈን የክለሳውን የብቁነት ሁነታ `enrolled_or_route_default` ያድርጉና ኦፕሬተሮቹ ፕሮግራሙን በውሂብ ቦታዎች ካታሎግ ውስጥ እንዲጠቅሱ ያድርጉ፦
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+ለተጠቃሚዎች ማስጀመሪያ አገልግሎቶች የሚከተሉትን በክንውን መዝገብ ያስፍሩ፦
 
 - የተጠቃሚ መለያ
-- የስፖንሰር መለያ
+- የስፖንሰሩን ፕሮግራምና ክለሳ
 - የውሂብ ቦታ ወይም መተግበሪያ
-- የማጽደቅ ትኬት ወይም የአስተዳደር ውሳኔ
+- የማጽደቂያ ትኬት ወይም የአስተዳደር ውሳኔ
 
-የተጠቃሚውን ድጎማዎች ለመመርመር -
+## 8. ስፖንሰር ክፍያውን የሚሸፍነውን ግብይት ያስገቡ {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. የስፖንሰር ሜታዳታ ያያይዙ {#_8-attach-sponsor-metadata}
-
-እንደገና ጥቅም ላይ ሊውል የሚችል ሜታዳታ ፋይል ይፍጠሩ -
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-ከዚህ ሜታዳታ ጋር የቀረበ ማንኛውም የመጻፍ ክዋኔ ለስፖንሰር አድራጊው እንዲከፍል ይደረጋል -
+ለሁሉም ትእዛዞች የሚሠሩትን የአገልግሎት ክፍያ አማራጮች ተጠቅመው ፕሮግራሙን ይምረጡ፦
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-ለ SDKs፣ ተመሳሳዩን የግብይት ሜታዳታ ነገር ከተፈረመው ግብይት ጋር ያያይዙት። ተጠቃሚው ግብይቱን በተጠቃሚው ቁልፍ ይፈርማል። ስፖንሰር አድራጊው እያንዳንዱን የተጠቃሚ ግብይት አይፈርምም ምክንያቱም የቀደመው `CanUseFeeSponsor` ስጦታ ፍቃድ ነው።
+ግብይት በገባ ቁጥር የሚከተለው ቅደም ተከተል አንድ ነው። CLI እና የSDK አጋዥ መሣሪያዎች እነዚህን ደረጃዎች ይፈጽሙልዎታል፦
 
-## ስርዓተ-ጥለት 1 ተጠቃሚዎች ምንም ክፍያ አይከፍሉም {#pattern-1-users-pay-no-fees}
+1. ፕሮግራሙንና ክለሳውን አካትተው የሚፈለገውን ግብይት በትክክል ያለ ፊርማ ይገንቡ።
+2. በተጠቃሚው ቁልፍ `POST /v1/fees/quote`ን ይፈርሙ። ኖዱ የሚከፈሉትን መጠኖች፣ የፕሮግራሙን ቀሪ አቅምና የእያንዳንዱን ክፍያ ከፍተኛ ገደብ ይመልሳል።
+3. እነዚያን ከፍተኛ ገደቦች በግብይቱ ውስጥ ያስቀምጡ፣ ግብይቱንም ፈርመው ያስገቡ።
 
-አፕሊኬሽኑ ወይም ኦፕሬተሩ ሁሉንም የአውታረ መረብ ክፍያዎች ሲወስድ ይህንን ይጠቀሙ።
+የክፍያ ግምት ገንዘብ አስቀድሞ አይይዝም። ኖዱ ግብይቱን ሲቀበል እንደገና ይፈትሻል። ከዚያም ብሎኩ የመጨረሻ ውሳኔ እስኪያገኝ ድረስ በፊርማ የጸደቀውን ከፍተኛ መጠን ለይቶ ይይዛል።
 
-የገንቢ ማረጋገጫ ዝርዝር -
+| SDK | ስፖንሰር መምረጥ | ግምት ማግኘትና መፈረም | ፕሮግራሙን ማንበብ |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. የተጠቃሚውን መደበኛ የግብይት ጭነት ሳይለወጥ ያቆዩት።
-2. የግብይት ሜታዳታ በ`fee_sponsor` ያክሉ።
-3. እንደ ተጠቃሚ ምልክት ያድርጉ።
-4. በግል የውሂብ ቦታ መንገድ በኩል ያስገቡ።
+የአገልግሎት ክፍያ ቅንብሮችን በግብይት ሜታዳታ ውስጥ አያስቀምጡ። `fee_sponsor`፣ `gas_asset_id` እና `gas_limit` የሚሉት ቁልፎች ውድቅ ይደረጋሉ።
 
-የተጠቃሚው መለያ XOR ቀሪ ሂሳብ አያስፈልገውም። የስፖንሰር መለያው የተዋቀሩትን Nexus ክፍያዎችን ለመሸፈን በቂ XOR መያዝ አለበት።
+## ስልት 1፦ ተጠቃሚዎች የአገልግሎት ክፍያ አይከፍሉም {#pattern-1-users-pay-no-fees}
 
-## ስርዓተ-ጥለት 2 ተጠቃሚዎች የአካባቢ ቶከን ይከፍላሉ {#pattern-2-users-pay-a-local-token}
+የአውታረ መረቡን የአገልግሎት ክፍያዎች በሙሉ መተግበሪያው ወይም ኦፕሬተሩ ሲሸፍን ይህን አሠራር ይጠቀሙ።
 
-ተጠቃሚዎች XOR ን መያዝ በማይኖርበት ጊዜ ይህንን ይጠቀሙ፣ ነገር ግን የውሂብ ቦታው አሁንም የውስጥ መተግበሪያ ክፍያ፣ የክሬዲት ወጪ ወይም የኮታ ቶከን ያስፈልገዋል።
+የገንቢዎች የፍተሻ ዝርዝር፦
 
-በዚህ ስርዓተ-ጥለት, የአካባቢ ቶከን የመተግበሪያ ክፍያ ነው. የአውታረ መረብ ክፍያ ንብረት አይደለም. ስፖንሰር አድራጊው አሁንም የኔትወርክ ክፍያውን በ XOR ይከፍላል።
+1. የተጠቃሚውን የተለመደ የግብይት ይዘት ሳይቀይሩ ያቆዩ።
+2. የስፖንሰሩን ፕሮግራምና ክለሳ እንደ አገልግሎት ክፍያ ከፋይ ይምረጡ።
+3. የክፍያ ግምት ያግኙ፣ ከዚያም እንደ ተጠቃሚው ይፈርሙ።
+4. ግብይቱን በግል የውሂብ ቦታው መስመረ ዝውውር በኩል ያስገቡ።
 
-ለምሳሌ፣ በግል የውሂብ ቦታ ውስጥ የአካባቢ ቶከን ይጠቀሙ -
+የተጠቃሚው መለያ የXOR ቀሪ ሒሳብ አያስፈልገውም። የፕሮግራሙ ካዝና ከ`reserve_floor` በላይ ለአገልግሎት ክፍያዎቹ የሚበቃ XOR መያዝ አለበት።
+
+## ስልት 2፦ ተጠቃሚዎች በአካባቢያዊ ቶከን ይከፍላሉ {#pattern-2-users-pay-a-local-token}
+
+ተጠቃሚዎች XOR መያዝ ሳይኖርባቸው በውሂብ ቦታው ውስጥ ግን የመተግበሪያውን ውስጣዊ የአገልግሎት ክፍያ መክፈል፣ ከተሰጣቸው ክሬዲት ላይ ወጪ ማድረግ ወይም የኮታ ቶከን መጠቀም ሲያስፈልጋቸው ይህን አሠራር ይጠቀሙ።
+
+በዚህ አሠራር የአካባቢው ቶከን ለመተግበሪያው ክፍያ ያገለግላል። የአውታረ መረቡ የአገልግሎት ክፍያ የሚከፈልበት ንብረት አይደለም። ስፖንሰሩ እንደቀድሞው የአውታረ መረቡን የአገልግሎት ክፍያ በXOR ይከፍላል።
+
+ለምሳሌ በግል የውሂብ ቦታው ውስጥ የአካባቢውን ቶከን ይጠቀሙ፦
 
 ```text
 usage#billing.team
 ```
 
-በመሳፈር፣ በደንበኝነት ምዝገባ እድሳት ወይም በኮታ ድልድል ወቅት ለተጠቃሚዎች በ`usage#billing.team` የገንዘብ ድጋፍ ያድርጉ። ከዚያ የተጠቃሚውን ግብይት አቶሚክ ያድርጉት -
+ተጠቃሚዎችን ወደ ሥርዓቱ ሲያስገቡ፣ የደንበኝነት ምዝገባቸውን ሲያድሱ ወይም ኮታ ሲመድቡላቸው `usage#billing.team` ወደ መለያቸው ያስገቡ። ከዚያ የተጠቃሚው ግብይት የሚከተሉትን በአንድ የማይከፋፈል ክዋኔ እንዲያከናውን ያድርጉ፦
 
-1. የአካባቢ ቶከኖችን ከተጠቃሚው ወደ ስፖንሰር አድራጊው ያስተላልፉ
-2. የተጠየቀውን የመተግበሪያ ተግባር ያከናውኑ
-3. ስፖንሰር አድራጊው እንዲከፍል `fee_sponsor` ሜታዳታን ያካትቱ XOR
+1. የአካባቢውን ቶከኖች ከተጠቃሚው ወደ ስፖንሰሩ ማስተላለፍ
+2. የተጠየቀውን የመተግበሪያ ክዋኔ መፈጸም
+3. ስፖንሰሩ በXOR እንዲከፍል የስፖንሰሩን ፕሮግራም ይምረጡ
 
-አነስተኛ CLI የየመጀመሪያ የስራ ሙከራ በ XOR ስፖንሰር የተደረገው የአካባቢያዊ-ቶከን ዝውውር ብቻ ነው።
+ለመሠረታዊ የCLI ፍተሻ የአገልግሎት ክፍያውን ስፖንሰሩ በXOR የሚሸፍንበትን የአካባቢ ቶከን ዝውውር ብቻ መሞከር በቂ ነው፦
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-ለእውነተኛ መተግበሪያ፣ የአካባቢያዊ-ቶከን ክፍያን እንደ የተለየ የምርጥ ጥረት ግብይት አያስገቡ። ክፍያውን እና የንግድ መመሪያውን የያዘ አንድ የተፈረመ ግብይት ይገንቡ ወይም የንግድ ስራውን ከመተግበሩ በፊት የአካባቢውን ቶከን የሚሰበስብ የኮንትራት መግቢያ ነጥብ ያጋልጡ።
+በተጨባጭ ሥራ ላይ በሚውል መተግበሪያ ውስጥ በአካባቢው ቶከን የሚከፈለውን ክፍያ መፈጸሙ ዋስትና በሌለው የተለየ ግብይት አያስገቡ። ክፍያውንና የሥራ ትእዛዙን አብሮ የሚይዝ አንድ የተፈረመ ግብይት ይገንቡ፣ ወይም የሥራ ክዋኔውን ከመፈጸሙ በፊት የአካባቢውን ቶከን የሚሰበስብ የውል መግቢያ ነጥብ ያቅርቡ።
 
-የልወጣ መመሪያን በመተግበሪያዎ ወይም ውልዎ ውስጥ ያስቀምጡ፦
+የልወጣ ፖሊሲውን በመተግበሪያዎ ወይም በውልዎ ውስጥ ያስቀምጡ፦
 
-- የትኛው ክዋኔ ምን ያህል የአካባቢ ቶከን ክፍሎች ያስከፍላል
-- XOR መሙላትን ስፖንሰር ለማድረግ የአካባቢ ቶከን ፍሰት ካርታዎች እንዴት እንደሚገኙ
-- የተጠቃሚ ቀሪ ሂሳብ በጣም ዝቅተኛ ከሆነ ምን ይከሰታል
-- ስፖንሰር XOR ቀሪ ሒሳብ በጣም ዝቅተኛ ከሆነ ምን ይከሰታል
+- እያንዳንዱ ክዋኔ ስንት የአካባቢ ቶከን ዩኒቶች እንደሚያስከፍል
+- በሚገባው የአካባቢ ቶከን መጠን መሠረት ለስፖንሰሩ ምን ያህል XOR እንደሚጨመር
+- የተጠቃሚው ቀሪ ሒሳብ ሳይበቃ ሲቀር ምን እንደሚሆን
+- በፕሮግራሙ ካዝና ያለው ገንዘብ ወይም በጀቱ ሲያልቅ ምን እንደሚሆን
 
-::: warning
+የቶከን ዝውውሩን ጨምሮ በግብይቱ ውስጥ ያለ እያንዳንዱ ትእዛዝ በፕሮግራሙ ክለሳ ውስጥ ካለ የፈቃድ ደንብ ጋር መዛመድ አለበት።
 
-ስፖንሰር አድራጊው በዚያ የግብይት ማስፈጸሚያ ወጪ ንብረት ውስጥ እንዲከፍል ካልፈለጉ በስተቀር `gas_asset_id`ን ለ"አካባቢያዊ-ቶከን ክፍያ" ስርዓተ-ጥለት አይጠቀሙ። አሁን ባለው የሶፍትዌር አፈፃፀም አካባቢ፣ `fee_sponsor` እንዲሁም ስፖንሰር ሰጪውን ለተዋቀሩ የሶፍትዌር ማቀነባበሪያ መስመር ጋዝ ንብረት ዴቢቶች ከፋይ ያደርገዋል። ለአካባቢያዊ-ቶከን ተጠቃሚ ክፍያዎች፣ ቶከኑን በዝውውር ወይም በኮንትራት ህግ በግልፅ ይሰብስቡ።
+## ስፖንሰር ክፍያቸውን የሚሸፍንላቸውና ያልተሳኩ ግብይቶችን መመርመር {#debug-failed-sponsored-transactions}
 
-:::
+ጥያቄ ውድቅ ሲሆን ምላሹ ቋሚ ኮድ፣ እንደገና መሞከር ሊጠቅም ይችል እንደሆነ የሚገልጽ መረጃ፣ የመዝገቡን ከፍታ፣ ፕሮግራሙንና ክለሳውን ይይዛል፦
 
-## ማረም ያልተሳካ ስፖንሰር የተደረጉ ግብይቶች {#debug-failed-sponsored-transactions}
-
-የተለመዱ ውድቅ ምክንያቶች ብዙውን ጊዜ አንድ የጎደለውን የማዋቀር ደረጃ ያመለክታሉ -
-
-|የስህተት ጽሑፍ|ምን ማረጋገጥ እንዳለበት|
+| ኮድ | የሚፈትሹት ነገር |
 | --- | --- |
-|`fee sponsorship is disabled`|`nexus.fees.sponsorship_enabled` አሁንም `false` በኖድ ላይ ነው።|
-|`fee sponsor is not authorized`|ተጠቃሚው ለዚህ ስፖንሰር `CanUseFeeSponsor` የለውም።|
-|`fee asset ... is missing`|ስፖንሰር አድራጊው የተዋቀረውን XOR የክፍያ ንብረት አይይዝም።|
-|`fee balance ... is insufficient`|የስፖንሰር አድራጊውን XOR ቀሪ ሂሳብ ይሙሉ።|
-|`fee exceeds sponsor_max_fee`|`sponsor_max_fee` ከፍ ያድርጉ ወይም የግብይት መጠን/ጋዝ ይቀንሱ።|
-|`invalid nexus fee asset id`|`nexus.fees.fee_asset_id` ወይም XOR የንብረት ተለዋጭ ስም ያስተካክሉ።|
+| `program_not_found`፣ `revision_not_found` | በጥያቄው ውስጥ ያለውን የፕሮግራም ID ወይም የክለሳ ቁጥር ይፈትሹ። |
+| `program_not_active`፣ `revision_not_active` | ፕሮግራሙ ተዘጋጅቶ ይጠብቃል፣ ለጊዜው ቆሟል፣ በመዘጋት ላይ ነው ወይም ሌላ ክለሳ በሥራ ላይ ነው። |
+| `beneficiary_not_eligible` | ተጠቃሚው አልተመዘገበም፣ ለመስመረ ዝውውሩም የሚዛመድ ነባሪ ፕሮግራም የለም። |
+| `operation_not_allowed`፣ `operation_denied` | ከአንድ ትእዛዝ ጋር የሚዛመድ የፈቃድ ደንብ የለም ወይም የሚዛመድ የክልከላ ደንብ አለ። |
+| `fee_asset_not_covered` | ክለሳው ለአገልግሎት ክፍያው ምንዛሬ በጀት የለውም። |
+| `program_transaction_limit_exceeded` | የአገልግሎት ክፍያው ከ`per_transaction` ይበልጣል። |
+| `program_block_budget_exhausted` | ቀጣዩን ብሎክ ይጠብቁ። |
+| `program_epoch_budget_exhausted`፣ `beneficiary_epoch_budget_exhausted` | ቀጣዩን ዘመን ይጠብቁ ወይም ከፍ ያለ ገደብ ያለውን ክለሳ ያንቁ። |
+| `vault_insufficient` | ለፕሮግራሙ ገንዘብ ያስገቡ። ቀሪ ሒሳቡ ሁልጊዜ ከ`reserve_floor` በላይ መሆን አለበት። |
+| `signed_limit_exceeded` | አዲስ የክፍያ ግምት ይጠይቁና እንደገና ይፈርሙ። |
+| `invalid_program_configuration` | የውሂብ ቦታው የራሱን የመዝገብ ሥር ያስኬዳል ወይም የፕሮግራሙ መዝገብ ግቤት ልክ አይደለም። |
 
-ስርዓተ-ጥለት 2ን ሲያርሙ ሁለቱንም ቀሪ ሒሳቦች ያረጋግጡ -
+በአሠራር 2 ላይ ስህተት ሲፈልጉ ካዝናውን መልሰው ለመሙላት የሚያገለግለውን የስፖንሰሩን ለሌላ ያልተመደበ XOR እና የተጠቃሚውን የቶከን ቀሪ ሒሳብም ይፈትሹ፦
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## ስፖንሰር ሰጪውን ያንቀሳቅሱ {#operate-the-sponsor}
+## የስፖንሰሩን ሥራ ማስተዳደር {#operate-the-sponsor}
 
-ስፖንሰር አድራጊውን እንደ የግምጃ ቤት ሂሳብ ይያዙት -
+የስፖንሰሩን መለያ እንደ ግምጃ ቤት መለያ ይያዙት፦
 
-- ለTestnet፣ Staging እና Mainnet የተለየ የስፖንሰር ቁልፎችን ያስቀምጡ
-- ስፖንሰር አድራጊው XOR ቀሪ ሒሳብ የመግቢያ ወለል ላይ ከመድረሱ በፊት ማንቂያ
-- ትራፊክ አንዴ ከታወቀ ዜሮ ያልሆነ `sponsor_max_fee` ካፕ ያዘጋጁ
-- ተመን ገደብ ስፖንሰር የተደረገ የመጻፍ ክዋኔዎች በመተግበሪያዎ ወይም በመግቢያዎ ውስጥ
-- ተጠቃሚዎች የውሂብ ቦታውን ለቀው ሲወጡ `CanUseFeeSponsor` ይሰርዙ
-- የተጠቃሚ ግብይት ምስጠራ ሃሽዎችን፣ የአካባቢያዊ-ቶከን ክፍያዎችን እና ስፖንሰር XOR ዴቢቶችን ያስታርቁ
+- ለሙከራ መረብ፣ ለቅድመ ልቀት አካባቢና ለዋናው መረብ የተለያዩ የስፖንሰር ቁልፎችን ይያዙ
+- የካዝናው ቀሪ ሒሳብ `reserve_floor` ላይ ከመድረሱ በፊት ማንቂያ እንዲላክ ያድርጉ
+- ከተለካው የግብይት ፍሰት ጋር የሚጣጣሙ ገደቦችን ያዘጋጁ፣ ለ`per_beneficiary_epoch` ዝቅተኛ እሴት ይስጡ
+- ስፖንሰሩ ክፍያቸውን የሚሸፍንላቸውን የመጻፍ ክዋኔዎች ብዛት በጊዜ ክፍል በመተግበሪያዎ ወይም በመግቢያ በርዎ ላይ ይገድቡ
+- ተጠቃሚዎች ከውሂብ ቦታው ሲወጡ ከፕሮግራሙ ምዝገባ ይሰርዟቸው
+- በእያንዳንዱ ግብይት ውጤት ውስጥ የተጠቃሚ ግብይቶችን ሃሾች፣ በአካባቢው ቶከን የተፈጸሙ ክፍያዎችንና የአገልግሎት ክፍያ ደረሰኙን ያመሳክሩ
 
-ለተጠቃሚ ስፖንሰርሺፕን ሰርዝ -
+ለአንድ ተጠቃሚ ብቻ የክፍያ ሽፋኑን ለማቆም `UnenrollFeeSponsorBeneficiary` ይጠቀሙ። ሙሉ ፕሮግራሙን ለማቆም `PauseFeeSponsorProgram` ይጠቀሙ፦
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| ትእዛዝ | ውጤት |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | አዲስ የክፍያ ሽፋን ጥያቄዎችን ውድቅ ያደርጋል። ከካዝናው ገንዘብ ማውጣት ይቻላል |
+| `BeginCloseFeeSponsorProgram` | ለጊዜው የቆመን ፕሮግራም የመዝጋት ሂደት ይጀምራል |
+| `WithdrawFeeSponsorProgram` | ለጊዜው የቆመ ወይም በመዘጋት ላይ ያለ ፕሮግራም የካዝና ቀሪ ሒሳብን ወደ ክፍያ ተቀባዩ መለያ ይልካል |
+| `CloseFeeSponsorProgram` | ፕሮግራሙን በቋሚነት ይዘጋል። ስሙን መልሶ መጠቀም አይቻልም |
+
+Python SDK ለእያንዳንዱ ትእዛዝ እንደ `Instruction.pause_fee_sponsor_program` ያለ መገንቢያ አለው።
 
 ## ተዛማጅ ገጾች {#related-pages}
 
-- [ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md)
-- [Iroha 3 በ CLI በኩል ያሂዱ](/am/get-started/operate-iroha-via-cli.md)
+- [ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md)
+- [Iroha 3 በCLI ማስኬድ](/am/get-started/operate-iroha-via-cli.md)
 - [ንብረቶች](/am/blockchain/assets.md)
 - [ፈቃዶች](/am/blockchain/permissions.md)
-- [የፍቃድ ቶከኖች](/am/reference/permissions.md)
+- [የፈቃድ ቶከኖች](/am/reference/permissions.md)

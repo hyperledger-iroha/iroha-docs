@@ -1,91 +1,88 @@
 ---
 translation_locale: he
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 8d6fd7101094ba21cfc2c5fb9a89d2acd7e67f13ff47b9f8c8e01bbbd7bf2836
+translation_source_hash: c17853c7bde90cd7c08f5fad9a2cf0af9c617784a77c520156645019276b64fe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# רשיונות ותפקידים {#permissions-and-roles}
+# הרשאות ותפקידים {#permissions-and-roles}
 
 ## התוצאה {#outcome}
 
-ליצור תפקיד שמספק לאחת החשבונות אישור לעדכן מטא נתונים על חשבון מסוים, להעניק אותם לנציג, להוכיח את הכתיבה המודלוגתית, ולהראות את ההוראות המתאימות בטייפ Rust.
+אפשרו לחשבון שני לעדכן את המטא-נתונים של החשבון שלכם, ולא שום דבר אחר. תעניקו הרשאה אחת מוגבלת בתחומה באופן ישיר, תוכיחו את הכתיבה בידי מיופה הכוח ותשללו את ההרשאה. אחר כך תכניסו את אותה הרשאה לתפקיד שאפשר לעשות בו שימוש חוזר.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- מטא-נתונים של לקוח Taira ושלם מיומנים מ- [חברו ל- Taira ](./connect-to-taira.md).
-- `TARGET_ACCOUNT` ו `DELEGATE_ACCOUNT` נקבעו לחשבון הקנוני של I105 IDs.
-- חשבון החתימה חייב להיות מורשה לנהל את הרשיונות המטרה ואת התפקידים. ב Taira זה מבצע מנהלי עם פקודת רשיונות; לקבל `CanManageRoles` והרשויות הנדרשות כדי להעניק את הרשיון המוגדר, או להפעיל את המתכון ברשת מקומית שנוצרה.
+- רשת מקומית שנוצרה לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), עם `./localnet/client.toml`, והקבצים הבינאריים `iroha` ו-`kagami`.
+- `jq`.
+- לשלבי התפקיד, חותם שמחזיק ב-`CanManageRoles`. בלוק הבראשית מעניק את ההרשאה הזאת; רשת מקומית שנוצרה בכלי אינה כוללת את ההענקה. ראו [תצורת בלוק הבראשית](/he/guide/configure/genesis.md).
 
-```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
-
-השתמשו בקונפיגורת קלינטה שנייה עבור המשלוח בעת ההוכחה של כתיבה:
+החשבון שאתם משתפים הוא חשבון הלקוח של הרשת. צרו את מיופה הכוח ושלחו לו מעט XOR לעמלות. ההעברה גם רושמת את החשבון:
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
-## צעדים {#steps}
+## שלבים {#steps}
 
-### 1. רשום תפקיד ריק {#_1-register-an-empty-role}
+### 1. הענקת הרשאה שמוגבלת לחשבון אחד {#_1-grant-a-permission-scoped-to-one-account}
 
-כל פקודת CLI שמשנה מצב מציינת במפורש את משלם העמלה. קובץ ה־metadata מכיל את נכס העמלה הנוכחי של Taira, שנגזר מתגובת ה־faucet.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. הוספת רשות מוגדרת לחשבון היעד {#_2-add-a-permission-scoped-to-the-target-account}
-
-סימני אישור נכתבים JSON אובייקטים. שמרו את החשבון בתוך `payload` כ I105 ID; שם כינוי אינו נכון בשדה קפדני זה.
+אסימוני הרשאה הם אובייקטי JSON עם טיפוסים. שמרו את החשבון בתוך `payload` כמזהה I105; כינוי אינו תקף בשדה הקפדני הזה.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. להעניק את התפקיד לנציג {#_3-assign-the-role-to-the-delegate}
+חשבון שולט במטא-נתונים של עצמו, ולכן הוא יכול לתת את ההרשאה הזאת לחשבון אחר בלי שום מנהל מערכת.
+
+### 2. שימוש בהרשאה שהוענקה {#_2-exercise-the-delegated-permission}
+
+השתמשו לכתיבה בחותם של החשבון שקיבל את ההרשאה וביתרת העמלה שלו. ערכי JSON נקראים מהקלט הסטנדרטי.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-התפקידים והתרומות שלהם לא נגמרו. לבטל אותם במפורש כאשר הגישה כבר לא נחוצה.
-
-### 4. השתמשו באישור המוסמך {#_4-exercise-the-delegated-permission}
-
-השתמשו בחתימה של המשלוח ובריבית המחיר עבור הכתיבה. הערכים JSON נלקחים מהכניסות סטנדרטיות.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger account meta set \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
+    account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-אותו מודל זמין לקוחות Rust. כאן `client` סימנים כמו `registrar_account`, אשר הופך להיות הבעלים הראשוני של התפקיד בדיוק כפי שהוא עושה בזרם CLI. כל שלושת משתנים החשבון כבר ננתחו ערכים `AccountId`:
+### 3. הכנסת ההרשאה לתפקיד {#_3-put-the-permission-in-a-role}
+
+תפקיד הוא קבוצת הרשאות בעלת שם. השתמשו בו כשכמה חשבונות זקוקים לאותה גישה. החותם זקוק ל-`CanManageRoles`. `ledger role register` יוצרת תפקיד ריק ומקצה אותו לחותם; הפקודות הבאות מוסיפות את ההרשאה ומקצות את התפקיד למיופה הכוח:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+אותו מודל זמין ללקוחות Rust. כאן `client` הוא `iroha::blocking::Client` שחותם בתור `registrar_account`, שנעשה הבעלים הראשון של התפקיד בדיוק כמו בתהליך של ה-CLI. שלושת משתני החשבון הם כבר ערכי `AccountId` מנותחים:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -98,7 +95,7 @@ let role = Role::new(role_id.clone(), registrar_account).add_permission(
     },
 );
 
-client.submit_all_blocking::<InstructionBox>(
+client.submit_all::<InstructionBox>(
     [
         Register::role(role).into(),
         Grant::account_role(role_id, delegate_account).into(),
@@ -107,34 +104,56 @@ client.submit_all_blocking::<InstructionBox>(
 )?;
 ```
 
-## לאמת {#verify}
+### 4. שלילת הגישה {#_4-revoke-the-access}
 
-רשום את שני הצדדים של המשימה, ולאחר מכן קרא את הערך המדויק שכתב הנציג:
+תוקפם של הרשאות ותפקידים אינו פג. שללו אותם כשהגישה כבר אינה נחוצה:
 
 ```bash
-iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
-iroha --config "$CONFIG" ledger account role list --id "$DELEGATE_ACCOUNT"
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 
-iroha --config "$CONFIG" ledger account meta get \
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+דלגו על הפקודה השנייה אם לא יצרתם את התפקיד.
+
+## אימות {#verify}
+
+אחרי שלב 2, קראו את ההרשאה ואת הערך המדויק שמיופה הכוח כתב:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-רשימת הרשיונות חייבת להכיל `CanModifyAccountMetadata` עם טווח ל- `TARGET_ACCOUNT`, רשימת תפקידים של המשלוח צריכה להכיל `ROLE_ID`, והמטא נתונים שקראו חייבים להחזיר את `"delegated"`.
+רשימת ההרשאות חייבת להכיל את `CanModifyAccountMetadata` שמוגבלת ל-`TARGET_ACCOUNT`, וקריאת המטא-נתונים חייבת להחזיר `"delegated"`.
+
+אחרי שלב 3, קראו את שני צידי ההקצאה:
+
+```bash
+iroha --config "$CONFIG" ledger role permission list --id "$ROLE_ID"
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+```
+
+אחרי שלב 4, חזרו על הכתיבה משלב 2. הרשת חייבת לדחות אותה.
 
 ## פתרון בעיות {#troubleshooting}
 
-- `Not permitted` בעת רישום, עריכה או מיתוי התפקיד אומר שהחתם חסר את הסמכות הנדרשת Taira. אל תחליף את הסימן המוגדר עם סימן גלובלי; בקש את התמיכה המדויקת או השתמש ב-localnet.
-- שגיאה בנתח עומס מועיל בדרך כלל פירושה `account` הוצא לצד `payload`, נקבע כינוי במקום I105 ID, או שהערך של JSON נכתב פעמיים .
-- דחייה על עמלה שייכת לחותם שהגיש את הצעד הזה. מימון למנהל ומעבירה באופן עצמאי ושומרת על הנתונים המטאטא של נכס תשלום המוצא מהפלטה.
-- מתן תפקיד מוצלח אינו עיקף את היקף הקודד בתצוגותיו. תפקיד זה יכול לשנות רק את החשבון המזומן במשאב הפועל של הרשאה.
-- כדי לנקות, להפעיל `ledger account role revoke`, לאחר מכן `ledger role permission revoke`, ולבסוף `ledger role unregister`; כל אחד מהם הוא כתיבה נפרדת וצריך לכלול `--fee-payer authority` ומטא-נתונים של תשלום.
+- `Can't register role` פירושו שלחותם אין `CanManageRoles`. אל תחליפו את ההרשאה המוגבלת בהרשאה רחבה יותר; בקשו את ההענקה ממפעיל הרשת.
+- שגיאה שנוקבת בשם של הרשאה בזמן שאתם מעניקים אותה פירושה שהחותם אינו שולט באובייקט שבמטען שלה. רק חשבון היעד, או חשבון שכבר מחזיק בהרשאה, יכול להעביר אותה הלאה.
+- שגיאת ניתוח של המטען פירושה בדרך כלל ש-`account` הוצב לצד `payload`, שנמסר כינוי במקום מזהה I105, או שערך ה-JSON הוקף במרכאות פעמיים.
+- דחייה בגלל עמלה שייכת לחותם ששולח את אותו שלב. הפקידו כספים בנפרד בחשבון המנהל ובחשבון של מיופה הכוח.
+- קריאת התפקידים או ההרשאות של חשבון אחר דורשת את `CanReadAccountData` עבור אותו חשבון, או את `CanReadAllLedgerData`.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של תפקידים ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/roles.rs)
-- [בדיקות אינטגרציה של רשיונות במתחם קשור](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/permissions.rs)
-- [מודל נתונים של הרשאות מבוסס ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/permission.rs)
-- [רשיונות ותפקידים ](/he/blockchain/permissions.md)
-- [תיקון רשיונות ](/he/reference/permissions.md)
+- [בדיקות אינטגרציה של תפקידים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/roles.rs)
+- [בדיקות אינטגרציה של הרשאות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/permissions.rs)
+- [מודל הנתונים של ההרשאות המובנות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/permission.rs)
+- [הרשאות ותפקידים](/he/blockchain/permissions.md)
+- [חומר עזר על אסימוני הרשאה](/he/reference/permissions.md)
 - [מטא-נתונים](./metadata.md)

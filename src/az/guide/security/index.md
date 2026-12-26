@@ -1,47 +1,47 @@
 ---
 translation_locale: az
 translation_source: /guide/security/index.md
-translation_source_hash: ec7fc2f950b007f52d837473ad7021565923e537df1d18b86055fb483cda375c
+translation_source_hash: d9790d9ca7ea3e55f26c523da8e16d05977fe5effd9496d3368788f498d42fd4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Təhlükəsizlik {#security}
 
-Hər hansı həssas məlumat və dəyəri idarə edən sistemdə olduğu kimi, Iroha yerləşdirməsini təhlükəsiz edin. İmzalama açarlarını, şəbəkə girişini, node əməliyyatlarını, monitorinq və hadisələrə cavabı qoruyun. Blokçeyn dəftəri bu nəzarətlərin ehtiyacını aradan qaldırmır.
+Iroha yerləşdirməsini həssas məlumat və dəyərlə işləyən istənilən sistem kimi qoruyun. İmza açarlarını, şəbəkəyə girişi, qovşaqların istismarını, monitorinqi və insidentə cavabı qoruyun. Reyestr bu nəzarət tədbirlərinə ehtiyacı aradan qaldırmır.
 
-### Naviqasiya {#navigation}
+## Naviqasiya {#navigation}
 
-Bu bölmədə Iroha şəbəkənizi təhlükəsizləşdirməyin müxtəlif aspektləri haqqında məlumat əldə edə bilərsiniz. Daha ətraflı öyrənmək üçün aşağıdakı mövzulardan birini seçin:
+Bu bölmədə Iroha şəbəkənizin təhlükəsizliyinin müxtəlif tərəfləri ilə tanış ola bilərsiniz. Daha çox öyrənmək üçün bu mövzulardan birini seçin:
 
-- [Təhlükəsizlik Prinsipləri](./security-principles):
+- [Təhlükəsizlik prinsipləri](./security-principles.md):
 
-Məlumatları qorumaq və pozuntu riskini azaltmaq üçün əsas prinsiplər.
+  Məlumatı qorumaq və sızma riskini azaltmaq üçün əsas prinsiplər.
 
-- [Virtual Özəl Şəbəkələr](./vpn.md):
+- [Virtual özəl şəbəkələr](./vpn.md):
 
-Şəxsi və ya konsorsium yerləşdirmələrində həmyaşıd-həmsöhbət, Torii və operator girişini məhdudlaşdırmaq üçün VPN-dən necə istifadə etmək olar.
+  Özəl və ya konsorsium yerləşdirmələrində qovşaqlararası, Torii və operator girişini məhdudlaşdırmaq üçün VPN-dən necə istifadə etməli.
 
-- [Əməliyyat Təhlükəsizliyi](./operational-security.md):
+- [İstismar təhlükəsizliyi](./operational-security.md):
 
-Giriş, izləmə, hadisələrə cavab və operator iş stansiyaları üçün gündəlik nəzarətlər.
+  Giriş, monitorinq, insidentə cavab və operatorların iş stansiyaları üçün gündəlik nəzarət tədbirləri.
 
-- [Fırıldaqçılığın Monitorinqi](./fraud-monitoring.md):
+- [Fırıldaqçılığın monitorinqi](./fraud-monitoring.md):
 
-Şübhəli fəaliyyətləri aşkar etmək və cavab sübutlarını qorumaq üçün blokçeyn dəftər hadisələrindən, sorğulardan, icazələrdən və əməliyyat siqnallarından necə istifadə etmək.
+  Şübhəli fəaliyyəti aşkar etmək və cavab üçün dəlilləri qorumaq məqsədilə reyestr hadisələrindən, sorğulardan, icazələrdən və istismar siqnallarından necə istifadə etməli.
 
-- [Şifrə Təhlükəsizliyi](./password-security.md):
+- [Parol təhlükəsizliyi](./password-security.md):
 
-Şifrə entropiyası, güclü şifrə qurumu və ümumi uğursuzluq nümunələri.
+  Parolun entropiyası, güclü parolun qurulması və geniş yayılmış səhvlər.
 
-- [İctimai Açar Kriptoqrafiyası](./public-key-cryptography.md):
+- [Açıq açar kriptoqrafiyası](./public-key-cryptography.md):
 
-İctimai açar şifrələməsi, imzalar və autentifikasiya edilmiş ünsiyyət.
+  Açıq açarla şifrələmə, imzalar və autentifikasiyalı rabitə.
 
-  - [Kriptoqrafik Açarların Yaradılması](./generating-cryptographic-keys.md):
+  - [Kriptoqrafik açarların yaradılması](./generating-cryptographic-keys.md):
 
-    `kagami` ilə dəstəklənən kriptoqrafik açarları yaradın.
+    Dəstəklənən kriptoqrafik açarları `kagami` ilə yaradın.
 
-  - [Kriptoqrafik Açarların Saxlanması](./storing-cryptographic-keys.md):
+  - [Kriptoqrafik açarların saxlanması](./storing-cryptographic-keys.md):
 
-Kriptoqrafik açarları yerləşdirməyə uyğun təbəqəli nəzarətlərlə saxlayın.
+    Kriptoqrafik açarları yerləşdirməyə uyğun çoxqatlı nəzarət tədbirləri ilə saxlayın.

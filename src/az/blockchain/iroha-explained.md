@@ -1,77 +1,91 @@
 ---
 translation_locale: az
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: ba591b2c1aa819837177625b1ae457b5fa492197576dc690b19ca2897562a436
+translation_source_hash: c7b750fea57b510d2881e5cf07ae8bbfd6949a80eae09e79485ba8b26b21585a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha İzah olundu {#iroha-explained}
+# Iroha-nın izahı {#iroha-explained}
 
-Iroha 3 ilk buraxılış Hyperledger Iroha platformasıdır. Eyni əsas öz-özünə yerləşdirilən şəbəkələri və məlumat məkanları və çoxzolaqlı yönləndirmə üçün SORA Nexus icra modelini dəstəkləyir.
+Iroha 3 Hyperledger Iroha platformasının ilk buraxılışıdır. Eyni nüvə həm özünüzün yerləşdirdiyi şəbəkələri, həm də məlumat məkanları və çoxzolaqlı marşrutlaşdırma üçün SORA Nexus icra modelini dəstəkləyir.
 
-## Əsas Tikinti Blokları {#core-building-blocks}
+Iroha hesabların, aktivlərin və digər obyektlərin ortaq reyestrini aparır. Müştərilər onu imzalanmış tranzaksiyalarla dəyişir, validatorlar qrupu isə hər dəyişiklik üzrə razılığa gəlir. Bu səhifə əsas hissələrin adlarını verir, tranzaksiyanın onlardan necə keçdiyini izləyir və reyestrin məlumat məkanlarına necə bölündüyünü göstərir.
 
-- `iroha3d` şəbəkə həmkarlarını işlədir
-- Torii müştəri və operator qovşağıdır
-- Sumeragi konsensusu idarə edir
-- Norito [tək protokol-standart ikilik format](/az/reference/norito.md)-dir
-- IVM daşına bilən ağıllı müqavilələri və baytkodu işlədir
-- Kotodama yüksək səviyyəli `.ko` müqavilələri IVM `.to` baytkoduna yığır
-- Kagami açarları, blokçeyn başlanğıcını, profilləri və lokal şəbəkələri hazırlayır
-- SORA Nexus xidmət təyyarələri tətbiq hostinqi, məxfilik nəqliyyatı, saxlanma və adlandırma üçün Soracloud, Inrou, SoraNet, SoraFS və SoraDNS əlavə edir
+## Əsas tərkib hissələri {#core-building-blocks}
+
+- **`iroha3d`** qovşaqları işlədir
+- **Torii** müştərilər və operatorlar üçün şlüzdür
+- **Sumeragi** konsensusu aparır
+- **Norito** [kanonik ikilik formatdır](/az/reference/norito.md)
+- **IVM** daşına bilən smart müqavilələri və baytkodu icra edir
+- **Kotodama** yüksək səviyyəli `.ko` müqavilələrini IVM `.to` baytkoduna kompilyasiya edir
+- **Kagami** açarları, genezisi, profilləri və lokal şəbəkələri hazırlayır
+- **SORA Nexus xidmət müstəviləri** tətbiqlərin yerləşdirilməsi, məxfi nəqliyyat, saxlama və adlandırma üçün Soracloud, Inrou, SoraNet, SoraFS və SoraDNS əlavə edir
 
 ## İcra modeli {#execution-model}
 
-Dünyanın vəziyyətinə edilən hər dəyişiklik hələ də əməliyyatlar vasitəsilə baş verir. Əməliyyatlar təlimatları və ya IVM baytkodunu daşıyır və Torii müştərilərin onları təqdim etməsinin və ya təsirini müşahidə etməsinin əsas yoludur.
+Qlobal vəziyyətin hər dəyişikliyi tranzaksiyalar vasitəsilə baş verir. Tranzaksiyalar təlimatları, müqavilə çağırışlarını və ya IVM baytkodunu daşıyır, Torii isə müştərilərin onları göndərdiyi və ya təsirini müşahidə etdiyi əsas vasitədir.
 
-- Nexus-məlumatlı konfiqurasiyalar bir neçə icra yolunu təyin edə bilər
-- məlumat sahələri iş yüklərini təcrid edir və eyni blockchain dəftər modeli hissəsi olaraq qalır
-- Routing siyasəti iş sinfini hansı icra zolağı və məlumat sahəsinin idarə edəcəyinə qərar verir
+<FlowScene name="transaction">
 
-## Çox-Məlumat Məkanlı Memarlıq {#multi-dataspace-architecture}
+1. Müştəri tranzaksiyanı imzalayır və istənilən qovşaqdakı Torii-yə göndərir.
+2. Qovşaq onu yoxlayır, öz növbəsinə qoyur və digər qovşaqlarla paylaşır.
+3. Cari Sumeragi lideri onu bloka daxil edir və bloku digər validatorlara göndərir. Onların hər biri bloku icra edir və hesabladığı nəticə üçün səs verir.
+4. Kvorum razılığa gəldikdə blok yekun olur. Hər qovşaq onu Kura-da saxlayır və öz qlobal vəziyyətini yeniləyir.
+5. Müştəri nəticəni tranzaksiyanın statusundan və ya hadisədən öyrənir.
 
-Məlumat məkanı yönləndirmə və ad sahəsi həddi olub, ayrı bir blokçeyn deyil. Proqramın icra mühiti hələ də bir `World`, bir əməliyyat modeli malikdir, və bir konsensus proqram təminatı emal iş axını. Nexus icra zolaqları boyunca işi necə bölüşdürmək və həmin icra zolaqlarının xidmət etdiyi verilənlər məkanlarını necə adlandırmaq barədə node-a məlumat verən kataloqlar əlavə edir.
+</FlowScene>
 
-Proqram icra mühitində verilənlər sahəsi ədədi `DataSpaceId` və kataloq metadatası ilə göstərilir. `DataSpaceId::UNIVERSAL` `0` kimi ayrılmışdır; standart kataloq `universal` verilənlər sahəsini ehtiva edir. Hər bir konfiqurasiya edilmiş verilənlər sahəsi malikdir:
+Tranzaksiya ya tam tətbiq olunur, ya da heç tətbiq olunmur. Bir təlimat uğursuz olarsa, tranzaksiya rədd edilir və onun heç bir təlimatı qüvvəyə minmir.
 
-- unikal ədədi identifikator
-- məsələn, `universal`, `governance` və ya `zk` kimi unikal ləqəb
-- operator səthləri üçün isteğe bağlı təsvir
-- rilay komitələrinin ölçüsünü təyin etmək üçün istifadə olunan sıfır olmayan `fault_tolerance` dəyər
+- Məlumat məkanları bir reyestr modeli daxilində adları, balansları və siyasəti ayırır
+- Zolaqlar tranzaksiyaları qlobal zəncir onları icra etməzdən əvvəl paralel şəkildə sertifikatlaşdırır
+- Marşrutlaşdırma tranzaksiyanı hansı zolağın və məlumat məkanının emal edəcəyini müəyyən edir
 
-icra zolaqları həmin məlumat məkanlarına bağlı icra və saxlama yollarıdır. Bir icra zolağı girişi `LaneId`-ı, xidmət etdiyi `DataSpaceId`-i, ləqəbi, görünürlüyü (`public` və ya `restricted`), saxlama profili (`full_replica`, `commitment_only` və ya `split_replica`), sübut sxemi və istəyə bağlı idarəçiliyi daşıyır, maliyyə əməliyyatının həlli və planlayıcı metaverisi. Proqram icra mühiti bu kataloqdan hər-zolaqlı saxlama geometriyasını çıxardır, o cümlədən Kura seqment adları və deterministik açar prefikslərini.
+## Çoxlu məlumat məkanı arxitekturası {#multi-dataspace-architecture}
+
+Məlumat məkanı öz adları, balansları, icazələri və siyasəti olan mühitdir. Məlumat məkanlarının çoxu qlobal zəncirin daxilindədir: onlar bir `World` strukturunu paylaşır və qlobal validatorların hər biri onların tranzaksiyalarını icra edir. Məlumat məkanı öz imzalanmış genezisi, validatorları və qlobal vəziyyəti olan müstəqil zəncir də ola bilər. [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi bu ikisini müqayisə edir.
+
+İcra zamanı məlumat məkanı rəqəmli `DataSpaceId` və kataloq metaməlumatı ilə təmsil olunur. `DataSpaceId::UNIVERSAL` üçün `0` dəyəri ayrılıb; standart kataloqda `universal` məlumat məkanı var. Konfiqurasiya edilmiş hər məlumat məkanında bunlar olur:
+
+- unikal rəqəmli ID
+- `universal`, `governance` və ya `zk` kimi unikal ləqəb
+- operator interfeysləri üçün istəyə bağlı təsvir
+- məlumat məkanı və retranslyator komitələrinin ölçüsünü müəyyən edən, sıfırdan fərqli `fault_tolerance` dəyəri
+
+Qovşaq konfiqurasiyasında zolaqlar kataloqu da var. Zolaq yazısında `LaneId`, onun xidmət etdiyi `DataSpaceId`, ləqəb, görünmə (`public` və ya `restricted`), saxlama profili (`full_replica`, `commitment_only` və ya `split_replica`), sübut sxemi və istəyə bağlı idarəetmə, hesablaşma və planlaşdırıcı metaməlumatı olur. Kataloq yazısı müəyyən iş sinfi üçün siyasəti təyin edir. O, ayrıca sertifikatlaşdıran zolağı işə salmır: bunun üçün zəncirdaxili `sumeragi_lane_policy` parametri lazımdır.
 
 Marşrutlaşdırma yolu belədir:
 
-1. Konfiqurasiya təsdiqlənmiş `DataSpaceCatalog`, `LaneCatalog` və `LaneRoutingPolicy` qurur. Çoxlu icra zolaqları, çoxlu məlumat sahələri və ya standart olmayan marşrutlaşdırma `nexus.enabled = true` tələb edir.
-2. Əməliyyat növbəsi aktiv icra zolağı yönləndiricisindən icra zolağı ID-si və məlumat sahəsi ID-si olan `RoutingDecision` tələb edir.
-3. Aydın marşrutlaşdırma qaydaları səlahiyyət/hesab və ya təlimat etiketi ilə uyğun gələ bilər. Uyğun qayda olmadıqda, marşrutlaşdırıcı məlumat sahəsini domen ID-lərindən, aktiv-təyinat proyeksiyalarından, məlumat sahəsinə aid icazələrdən, maliyyə köçürmə hissələrindən və ya səlahiyyət verənin bağlı hesab sahəsindən çıxara bilər.
-4. Həll olunmuş marşrut hər iki kataloqla yoxlanılır. Naməlum icra zolaqları, naməlum məlumat sahələri və zolaq/məlumat sahəsi uyğunsuzluqları determinist marşrutlama səhvləridir. Əgər bir əməliyyat iki fərqli məlumat sahəsi hədəfinə yazırsa, o, ziddiyyətli marşrut kimi rədd edilir; məlumat sahələri arasındakı DVP/PVP maliyyə əməliyyatının həlli universal koordinator icra yolu vasitəsilə yönləndirilir.
-5. Sumeragi və telemetriya, tapşırığı icra zolağı və məlumat sahəsi fəaliyyəti, artım siyahısı və kriptoqrafik öhdəlik dəyəri şəkilləri kimi görünən saxlayır.
+1. Konfiqurasiya yoxlanmış `DataSpaceCatalog`, `LaneCatalog` və `LaneRoutingPolicy` obyektlərini qurur.
+2. Tranzaksiya növbəsi aktiv zolaq marşrutlaşdırıcısından zolaq ID-sini və məlumat məkanı ID-sini ehtiva edən `RoutingDecision` istəyir.
+3. Açıq göstərilən marşrutlaşdırma qaydaları səlahiyyətli hesaba və ya təlimatın adına uyğun gələ bilər. Uyğun qayda olmadıqda marşrutlaşdırıcı məlumat məkanını domen ID-lərindən, aktiv təriflərinin proyeksiyalarından, məlumat məkanı ilə məhdudlaşan icazələrdən, hesablaşma hissələrindən və ya səlahiyyətli hesabın bağlandığı hesab əhatəsindən törədə bilər.
+4. Müəyyən edilmiş marşrut hər iki kataloqla yoxlanılır. Naməlum zolaqlar, naməlum məlumat məkanları və zolaqla məlumat məkanının uyğunsuzluğu deterministik marşrutlaşdırma xətalarıdır. İki fərqli məlumat məkanına toxunan tranzaksiya növbəyə daxil olmazdan əvvəl rədd edilir. Bunun üçün [məlumat məkanları arasında atomik protokoldan](/az/blockchain/lanes-and-dataspaces.md#atomic-transactions-across-data-spaces) istifadə edin.
+5. Telemetriya təyinatı zolağın və məlumat məkanının aktivliyi və yığılmış işi kimi göstərir.
 
-Buna görə obyekt identifikatorları əhəmiyyətlidir. Domenlər ID-lərində verilənlər məkanı ləqəbini ehtiva edir, məsələn `payments.universal`, beləliklə domen çatışlı yazılar yönləndirilə bilər. Hesablar isə tək protokol-standart və domensiz qalır, Beləliklə, eyni hesab fərqli tətbiq sahələrinə onun `AccountId`-ni dəyişdirmədən bağlana bilər. Aktiv tərifləri domen/dataspace proyeksiyasını daşıya bilər, bu da aktiv əməliyyatlarının düzgün dataspace marşrutunu miras almasına imkan verir.
+Obyekt identifikatorları məhz buna görə vacibdir. Domenlərin ID-sinə məlumat məkanının ləqəbi daxildir, məsələn, `payments.universal`, buna görə domenə aid yazma əməliyyatlarını marşrutlaşdırmaq mümkündür. Hesablar kanonik və domensiz qalır, ona görə də eyni hesab `AccountId` dəyəri dəyişmədən müxtəlif tətbiq sahələrinə bağlana bilər. Aktiv tərifinin sahib domeni və ya əsas məlumat məkanı ola bilər; bu, aktiv əməliyyatlarına məlumat məkanının düzgün marşrutunu götürməyə imkan verir.
 
-Nexus üstünlükləri olmadan, düyün tək bir icra yolundan və `universal` məlumat məkanından istifadə edir. Quraşdırılmış SORA profili bunu üç yollu kataloqu əvəz edir: `core` universal ictimai icra zolağı üçün, `governance` idarəetmə trafiki üçün və `zk` sıfır-bilik əlavə və müqavilə yerləşdirmə trafiki üçün.
+Standart olaraq qovşaq `universal` məlumat məkanında bir zolaqdan istifadə edir. `iroha3d --sora` ilə seçilən daxili SORA profili həmin məlumat məkanında (`DataSpaceId::UNIVERSAL == 0`) üç zolaq müəyyən edir:
 
-Bu üç standart iş yükü siniflərini ayırmaq üçün mövcuddur:
+| Zolaq | ID | Zolağın görünməsi | İş yükü |
+| --- | --- | --- | --- |
+| `core` | 0 | `public` | Adi reyestr trafiki və standart marşrutlaşdırma. |
+| `governance` | 1 | `public` | İdarəetmə təlimatları. |
+| `zk` | 2 | `public` | Sıfır bilik qoşmaları və müqavilələrin yerləşdirilməsi. |
 
-|Məlumat məkanı|icra zolağı|Niyə mövcuddur|
-| ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `universal` | `core`       |Sadə ictimai blokçeyn qeydiyyat trafiki və ehtiyat marşrutlaşdırma üçün ayrılmış standart verilənlər məkanı (`DataSpaceId::UNIVERSAL == 0`).|
-| `governance` | `governance` |Hökumət və parlament trafiki üçün məhdudlaşdırılmış icra zolağı, beləliklə idarəetmə təbəqəsinin fəaliyyəti ümumi tətbiq yazıları ilə qarışmır.|
-| `zk`         | `zk`         |Sıfır-bilik sübutları, əlavələr və müqavilə yerləşdirmə istiqamətləndirməsi üçün məhdud icra zolağı, sübuta əsaslanan iş axınlarını normal yazılardan ayrı saxlayır.|
+Məlumat məkanının bütün zolaqlarının görünməsi eynidir və `universal` həmişə açıqdır. `restricted` məlumat məkanına aid tranzaksiyalar yalnız onları almağa icazəsi olan qovşaqlarla paylaşılır. Görünmə təkbaşına məlumatı konfidensial etmir.
 
-Yalnız `universal` rezerv edilmiş əsas xəttdir. `governance` və `zk` paketlənmiş kataloqda və marşrut siyasətində kodlaşdırılmış SORA profil seçimləridir; operatorlar fərqli məlumat sahəsi sərhədlərinə ehtiyac olduqda fərqli kataloq təyin edə bilərlər.
+Sumeragi həmişə məlumat əlçatanlığından istifadə edir. O, Iroha 3 konsensus protokolunun bir hissəsidir və yerləşdirmə profili ilə söndürülə bilməz.
 
-Sumeragi həmişə məlumat əlçatanlığından və etibarlı yayımdan istifadə edir. Bu yollar Iroha 3 konsensus protokolunun bir hissəsidir və yerləşdirmə profili tərəfindən deaktiv edilə bilməz.
-
-Proqram təminatının icra mühiti davranışı konfiqurasiya fayllarından və zəncir üzərindəki parametrlərdən əldə olunur. Ətraf mühit dəyişənləri istehsal xüsusiyyət qapıları deyildir.
+İcra zamanı davranış konfiqurasiya fayllarından və zəncirdəki parametrlərdən götürülür. Mühit dəyişənləri real istismarda imkanları açıb-bağlamaq üçün nəzərdə tutulmayıb.
 
 ## Növbəti oxu {#read-next}
 
+- [Konsensus](/az/blockchain/consensus.md)
+- [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus xidmətləri](/az/blockchain/sora-nexus-services.md)
-- [Iroha 3-ı işə sal](/az/get-started/launch-iroha.md)
-- [Dünya, WSV və Kura saxlama](/az/blockchain/world.md)
-- [blokçeyn başlanğıc istinadı](/az/reference/genesis.md)
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
+- [Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md)
+- [Qlobal vəziyyət, WSV və Kura yaddaşı](/az/blockchain/world.md)
+- [Genezis üzrə istinad](/az/reference/genesis.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)

@@ -1,28 +1,30 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 流动事件 {#stream-events}
+# 流式接收事件 {#stream-events}
 
 ## 结果 {#outcome}
 
-通过服务器发送的事件 (SSE) 来消耗现场 Taira 管道事件,并在替换流开放后重新连接到限定的备份状态.由于端点没有重播缓冲器,所以将事件视为通知而不是完整的历史记录.
+通过服务器发送事件（SSE）接收实时的 Taira 流水线事件，使用有上限的退避策略重新连接，并在替换流打开后刷新持久状态。流水线事件报告交易和区块的变化情况。由于该端点没有重放游标，应将事件视为通知，而不是完整的历史记录。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- `curl`用于公共冒烟测试.
-- Node.js 24 对 JavaScript 消费者.
-- 没有需要签名. `https://taira.sora.org/v1/events/sse`是公开的,只能阅读的流程;这个操作指南不执行任何 Minamoto 或 Taira 写入.
+- 用于公开冒烟测试的 `curl`。
+- 用于 JavaScript 消费端的 Node.js 24。
+- 不需要签名者。`https://taira.sora.org/v1/events/sse` 是公开的只读流；本示例不执行任何 Minamoto 或 Taira 写入。匿名订阅者可以看到来自公共数据空间的事件。
+
+要改为跟踪本地网络，使用 `http://127.0.0.1:8080`。
 
 ## 步骤 {#steps}
 
-### 1. 确认 SSE 的反应 {#_1-confirm-the-sse-response}
+### 1. 确认 SSE 响应 {#_1-confirm-the-sse-response}
 
-Taira 目前只有当`Accept`标题包含既首选事件流,也包括 JSON 倒退时才会谈判这个路线.禁用 curl 缓冲.命令在15秒后结束;只能在静止期间收到心跳评论是有效的.
+请求事件流，并以 JSON 作为错误响应的回退格式。禁用 curl 缓冲。该命令在 15 秒后结束；在没有活动的时段只收到心跳注释属于正常情况。
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-不要发送 `Last-Event-ID`. Torii 现在, SSE 端点是一个直播风扇流,而不是重播日志,并且拒绝重播请求.
+不要发送 `Last-Event-ID`。Torii 的 SSE 端点是向所有订阅者分发的实时流，而不是重放日志，并且会拒绝重放请求。
 
-### 添加过的 JavaScript 消费者 {#_2-add-a-filtered-javascript-consumer}
+每个 `data` 行都是一个 JSON 对象。`category` 为 `Pipeline`、`Data` 或 `Other`，`event` 指明事件种类：
 
-保存下列内容为 `stream-taira.mjs`.它直接使用Fetch,以便请求可以发送 Taira 所需的混合 `Accept`标题.当前 `FilterExpr`选择已批准的交易事件,解析器则在没有重播缓冲器的情况下消耗 SSE 框架.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+添加 `filter` 以减少接收的内容。它使用与[集合查询](./query-ledger-state.md)相同的文本语法：
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| 过滤字段 | 值 |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`、`tx_block_height`、`tx_lane_id`、`tx_dataspace_id` | 一笔交易、一个区块、一个通道或一个数据空间 |
+| `block_height` | 区块编号 |
+| `proof_backend`、`proof_call_hash`、`proof_envelope_hash` | 证明验证事件 |
+
+使用 `=` 和 `in [...]`，并用 `and` 和 `or` 连接。任何其他字段或运算符都会失败，并返回 `invalid_filter`。
+
+### 2. 添加带过滤器的 JavaScript 消费者 {#_2-add-a-filtered-javascript-consumer}
+
+将以下内容保存为 `stream-taira.mjs`。它直接使用 Fetch，因此没有依赖项。过滤器选择已批准的交易事件，解析器在不使用重放游标的情况下处理 SSE 帧。
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-在 Taira 上,运行到至少一个交易达到 `Approved`:
+运行它，直到 Taira 上至少有一笔交易达到 `Approved`：
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE 心跳评论保持惰的连接活跃,但不会建立账本排序.当订单或完整性重要时使用区块高度,交易哈希和账本查询.
+SSE 心跳注释可以使空闲连接保持活动状态，但不能确定账本顺序。如果顺序或完整性很重要，使用区块高度、交易哈希和账本查询。
 
-最新25名探险家的请求只是一个公开诊断.生产消费者必须用其耐用的应用资源和足够大的检查点回收要求来取代或延长 `reconcile()`.仅限快照不能证明没有错过事件.
+对区块浏览器最新 25 笔交易的请求只是公开的诊断手段。生产环境的消费端必须替换或扩展 `reconcile()`，加入对其持久化应用程序资源的查询，并采用对其检查点而言足够大的恢复范围。仅凭有界快照，不能证明没有遗漏事件。
 
-在固定提交时, `ToriiClient.streamEvents()`只发送`Accept: text/event-stream`;直播 Taira 拒绝使用 `406` 缩小标题. 使用上面的原始 Fetch 形式,直到 SDK 和公共端点谈判相同的媒体类型.
+### 3. 使用客户端库或 CLI {#_3-use-a-client-library-or-the-cli}
+
+JavaScript SDK 会为你解析这些帧。你的代码仍要处理 `stream_error` 和重新连接：
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI 可以使用任何客户端配置跟踪相同的事件：
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+它将每个事件输出为包含 Norito 编码的 Base64 文本，因此适合能够解码 Norito 的工具。如果要以 JSON 形式读取事件，使用 SSE 路由。
 
 ## 验证 {#verify}
 
-在一个终端,运行 JavaScript 消费者.在另一个终端中,阅读公共交易快照:
+在一个终端中运行 JavaScript 消费端。在另一个终端中读取公开的交易快照：
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-对于您关心的每个交易事件,请在快照中找到其哈希或直接查询它. 有边界的页面可以省略旧交易.然后停止并且重新启动消费者:它必须在不提供事件 ID 的情况下重新连接,并在替代流开放后必须打印新的诊断.
+对于你关心的每个交易事件，在快照中查找其哈希值，或直接查询该哈希值。有界的页面可能不包含较早的交易。然后停止并重新启动消费端：它必须在不提供事件 ID 的情况下重新连接，并且必须在替换流打开后输出新的诊断信息。
 
-## 解决问题 {#troubleshooting}
+## 故障排除 {#troubleshooting}
 
-- 连接与心跳评论,但没有数据事件是健康的;所选管道状态可能只是安静.
-- `406 Not Acceptable`在直播上 Taira 通常只表示广告的请求`text/event-stream`. 发送 `text/event-stream, application/json` 正如上面所示.
-- `stream_error`事件表明服务器检测到滞后或其他终端流状况. Torii 发送该事件一次并关闭流;在重新连接之前调整.
-- 代理可以缓冲 SSE 即使 Torii 没有. 在代理中禁用响应缓冲和压缩,并在诊断中保持`curl -N`.
-- 永远不要通过假设下一个事件跟上前一个事件来填补连接缺口.端点没有重播缓冲器;反而查询当前账本状态.
+- 有心跳注释但没有数据事件的连接是健康的；所选的流水线状态可能只是暂时没有活动。
+- `400` 及 `invalid_filter` 表示过滤器指定了事件流不支持的字段、值或运算符。
+- `400` 及 `stream_resume_unsupported` 表示客户端发送了 `Last-Event-ID`。浏览器的 `EventSource` 类仅在服务器发送事件 ID 时才会这样做，而 Torii 不会发送。
+- `stream_error` 事件表示服务器检测到滞后或其他导致流终止的情况。Torii 只发送一次该事件，然后关闭流；应在重新连接之前进行核对。
+- 即使 Torii 没有缓冲，代理也可能对 SSE 进行缓冲。在代理中禁用响应缓冲和压缩，并在诊断时保留 `curl -N`。
+- 绝不要通过假定下一个事件紧接在前一个事件之后来填补断开连接造成的缺口。该端点没有重放游标；应改为查询当前的账本状态。
 
-## 来源及相关文件 {#source-and-related-docs}
+## 源码与相关文档 {#source-and-related-docs}
 
-- [JavaScript 在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)的流媒体操作指南
-- [SSE 集成测试在固定的提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr 解析器在固定的提交上](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii 事件路由在固定的提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
+- [固定提交版本中的 JavaScript 流式传输示例](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [固定提交版本中的 SSE 集成测试](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [固定提交版本中的 Torii 过滤器解析器](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [固定提交版本中的流式传输规范](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [固定提交版本中的 Torii 事件路由](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
 - [事件](/zh-hans/blockchain/events.md)
 - [Torii 端点](/zh-hans/reference/torii-endpoints.md)
-- [查询大本状态](./query-ledger-state.md)
+- [查询账本状态](./query-ledger-state.md)

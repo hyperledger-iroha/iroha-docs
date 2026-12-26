@@ -1,105 +1,169 @@
 ---
 translation_locale: az
 translation_source: /guide/security/fraud-monitoring.md
-translation_source_hash: 4739a0bfe80f14545a51c804abbe6a2dfa5497d546192f76096f938a0af70184
+translation_source_hash: a60dc24e2586e0b4fa379c52c25ed0f0ec2cb9a830a1c64a529f0b69284a1c7b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Fırıldaqçılığın Monitorinqi {#fraud-monitoring}
+# Fırıldaqçılığın monitorinqi {#fraud-monitoring}
 
-Bir Iroha yerləşdirilməsi üçün saxtakarlığın monitorinqi blokçeyn qeyd dəftəri hadisələri, sorğular, icazələr və tətbiq konteksti ətrafında qurulmuş əməliyyat nəzarətidir. Iroha nə təqdim edildiyini, qəbul edildiyini, rədd edildiyini və tamamlandığını qeyd edir. Sizin izləmə sisteminiz biznes prosesiniz üçün hansı nümunələrin şübhəli olduğunu müəyyən edir və həmin halları nəzərdən keçirənlərə və ya avtomatlaşdırılmış cavab nəzarətlərinə yönləndirir.
+Iroha yerləşdirməsi üçün fırıldaqçılığın monitorinqi reyestr hadisələri, sorğular, icazələr və tətbiq konteksti əsasında qurulan istismar nəzarətidir. Iroha nəyin göndərildiyini, qəbul edildiyini, rədd edildiyini və təsdiqləndiyini qeydə alır. Biznes prosesiniz üçün hansı ardıcıllıqların şübhəli olduğuna monitorinq sisteminiz qərar verir və həmin halları yoxlayıcılara və ya avtomatik cavab tədbirlərinə yönəldir.
 
-Fırıldaqçılığın izlənməsini valyuta yoxlayıcısına daxil edilmiş məntiqdən üstün tutulan ayrıca xidmət kimi qəbul edin. Xidmət blokçeyn dəftəri fəaliyyətinə abunə olmalı, onu zəncirxaric risk konteksti ilə zənginləşdirməli, sübutları saxlamalı və cavab əməliyyatlarını yalnız açıq icazəsi olan hesablar vasitəsilə təqdim etməlidir.
+Fırıldaqçılığın monitorinqinə validatorun daxilinə yerləşdirilmiş məntiq kimi deyil, ayrıca xidmət kimi yanaşın. Xidmət reyestr fəaliyyətinə abunə olmalı, onu zəncirdənkənar risk konteksti ilə zənginləşdirməli, dəlilləri saxlamalı və cavab tranzaksiyalarını yalnız açıq icazələri olan hesablar vasitəsilə göndərməlidir.
+
+Reyestrdə bir daxili nəzarət vasitəsi var: idarəetmə hər tranzaksiyanın icazə verilmiş skorinq sistemindən alınmış risk qiymətləndirməsini daşımasını tələb edə bilər. O, standart olaraq söndürülüb. [Risk qiymətləndirməsinin tələb edilməsi](#require-a-risk-assessment) bölməsinə baxın.
 
 ## Monitorinq modeli {#monitoring-model}
 
-Faydalı bir izləmə proqram təminatı işləmə prosesi dörd mərhələdən ibarətdir:
+Faydalı monitorinq konveyerinin dörd mərhələsi var:
 
-1. Torii hadisə axınlarından, sorğulardan və metriklərdən blokçeyn dəftəri və operator siqnallarını toplayın.
-2. Hadisələri müştəri vəziyyəti, qarşı tərəf siyahıları, tətbiq sessiyası identifikatorları, gözlənilən limitlər və iş nömrələri kimi zəncirdən kənar kontekstlə zənginləşdirin.
-3. Şübhəli davranışı deterministik qaydalar, nəzərdən keçirici növbələri və ya risk qiymətləndirməsi vasitəsilə aşkarlayın.
-4. Əgər idarəetmə prosesiniz bunu mümkün edirsə, operatorları xəbərdar etməklə, tətbiq tərəfi iş axınlarını dayandırmaqla, lazımsız icazələri ləğv etməklə və ya kompensasiyaedici əməliyyatlar təqdim etməklə cavab verin.
+1. **Toplama**: Torii hadisə axınlarından, sorğulardan və metrikalardan reyestr və operator siqnallarını toplayın.
+2. **Zənginləşdirmə**: hadisələrə müştərinin statusu, qarşı tərəflərin siyahıları, tətbiq sessiyasının identifikatorları, gözlənilən limitlər və iş ID-ləri kimi zəncirdənkənar kontekst əlavə edin.
+3. **Aşkarlama**: deterministik qaydalar, yoxlayıcı növbələri və ya risk balları ilə şübhəli davranışı aşkar edin.
+4. **Cavab**: operatorları xəbərdar edin, tətbiq tərəfindəki iş axınlarını dayandırın, lazımsız icazələri geri alın və ya idarəetmə prosesiniz icazə verdikdə kompensasiyaedici tranzaksiyalar göndərin.
 
-Siyasət qərarlarını konsensus xaricində saxlayın, hər bir doğrulayıcının eyni qərarı təkrar etməsi tələb olunmadıqca. Proqram icra mühiti doğrulaması icazələri və əməliyyat etibarlılığını tətbiq etməlidir. Fırıldaqçılığın izlənməsi riskləri izah etməli, sübutları qorumaq və operatorlara sürətli hərəkət etməyə kömək etməlidir.
+Validatorların hər biri eyni qərarı təkrar icra etməli deyilsə, siyasət qərarlarını konsensusdan kənarda saxlayın. İcra mühitindəki yoxlama icazələri və tranzaksiyaların etibarlılığını təmin etməlidir. Fırıldaqçılığın monitorinqi isə riski izah etməli, dəlilləri qorumalı və operatorların tez hərəkət etməsinə kömək etməlidir.
 
 ## Toplanacaq siqnallar {#signals-to-collect}
 
-Araşdırma üçün yalnız dar abunəliklərlə başlayın və daha geniş axınları əlavə edin:
+Dar abunələrdən başlayın və daha geniş axınları yalnız araşdırma üçün əlavə edin:
 
-|Siqnal|Mənbə|İstifadə et|
+| Siqnal | Mənbə | İstifadəsi |
 | --- | --- | --- |
-|Əməliyyatın vəziyyəti|proqram təminatı işləmə iş axını hadisələri|Təkrar rədd etmələri, uğursuz təsdiqləmə cəhdlərini və qeyri-adi təqdimat nümunələrini aşkar edin|
-|Hesabın həyat dövrü və metadatalar|Məlumat hadisələri və hesab sorğuları|Yeni hesabları, təxəllüs dəyişikliklərini, şəxsiyyət yeniləmələrini və gözlənilməz metadata redaktələrini aşkar edin|
-|Aktiv balansları və köçürmələr|Aktiv məlumat hadisələri və aktiv sorğuları|Yüksək dəyərli hərəkəti, sürətli yayılmanı, balans xərclərini və qeyri-adi tərəfdaşları aşkar edin|
-|Rollar və icazələr|Rol və icazə sorğuları, rol məlumatı hadisələri|Üstünlük artırılmasını, fövqəladə imtiyazları və köhnəlmiş yüksək riskli girişləri aşkarlayın|
-|Tətik və müqavilə dəyişiklikləri|Tetikleyici, müqavilə və icraçı hadisələri|Yeni avtomatlaşdırmanı, dəyişdirilmiş icra yollarını və şübhəli yeniləmə fəaliyyətini aşkar edin|
-|Konfiqurasiya və şəbəkə həmkarı dəyişiklikləri|Konfiqurasiya və şəbəkə həmkar hadisələri|Təsdiq, şəbəkələşmə və ya operator görünürlüğünə təsir edən idarəetmə dəyişikliklərini aşkarlayın|
-|Operator sağlamlığı| `/metrics` və Sumeragi status marşrutları |Şübhəli istifadəçi davranışını node yüklənməsindən, növbə təzyiqindən və ya şəbəkə nasazlıqlarından ayırın|
+| Tranzaksiya statusu | Konveyer hadisələri | Təkrarlanan rəddləri, uğursuz avtorizasiya cəhdlərini və qeyri-adi göndərmə ardıcıllıqlarını aşkar etmək |
+| Hesabın həyat dövrü və metaməlumatı | Məlumat hadisələri və hesab sorğuları | Yeni hesabları, ləqəb dəyişikliklərini, kimlik yeniləmələrini və gözlənilməz metaməlumat redaktələrini aşkar etmək |
+| Aktiv balansları və köçürmələr | Aktiv məlumat hadisələri və aktiv sorğuları | Böyük dəyərli hərəkətləri, vəsaitin sürətlə çoxlu hesaba paylanmasını, balansların boşaldılmasını və qeyri-adi qarşı tərəfləri aşkar etmək |
+| Rollar və icazələr | Rol və icazə sorğuları, rol məlumat hadisələri | Səlahiyyətlərin artırılmasını, fövqəladə hallarda verilmiş icazələri və köhnəlmiş yüksək riskli giriş hüquqlarını aşkar etmək |
+| Trigger və müqavilə dəyişiklikləri | Trigger, müqavilə və icraçı hadisələri | Yeni avtomatlaşdırmanı, dəyişmiş icra yollarını və şübhəli yeniləmə fəaliyyətini aşkar etmək |
+| Konfiqurasiya və qovşaq dəyişiklikləri | Konfiqurasiya və qovşaq hadisələri | Yoxlamaya, şəbəkəyə və ya operatorun müşahidə imkanına təsir edən idarəetmə dəyişikliklərini aşkar etmək |
+| Operator göstəriciləri | `/metrics` və Sumeragi status marşrutları | Şübhəli istifadəçi davranışını qovşağın həddindən artıq yüklənməsindən, növbə yükündən və ya şəbəkə nasazlıqlarından ayırmaq |
 
-Bir qayda yalnız hesablar, aktivlər, rollar və ya konfiqurasiya dəyişikliklərini tələb edirsə, bütün hadisə axını işləməmək üçün [hadisə filtrləri](/az/blockchain/filters.md)-dən istifadə edin. Dövri uzlaşma üçün, monitorun işləməməkdən sonra bərpa oluna bilməsi üçün axını səhifələnmiş [sorğular](/az/blockchain/queries.md) ilə birləşdirin.
+Qaydaya yalnız hesablar, aktivlər, rollar və ya konfiqurasiya dəyişiklikləri lazım olduqda bütün hadisə axınını emal etməmək üçün [hadisə filtrlərindən](/az/blockchain/filters.md) istifadə edin. Dövri uzlaşdırma üçün axını səhifələnən [sorğularla](/az/blockchain/queries.md) birləşdirin ki, monitorinq dayanmadan sonra bərpa oluna bilsin.
 
-## Aşkar etmə Qaydaları {#detection-rules}
+Hadisə axınları yalnız canlıdır. Onlarda keçmiş hadisələri yenidən oxumağa imkan verən kursor yoxdur, ona görə də bağlantısı kəsilən monitorinq sistemi aradakı hadisələri əldən verir. Emal etdiyiniz son blokun hündürlüyünü qeyd edin. Yenidən qoşulduqdan sonra çatışmayan blokları `/v1/blocks/stream` ünvanındakı blok axınından oxuyun və ya sorğularla tutuşdurun. Blok axını üçün `CanReadAllLedgerData` icazəsi lazımdır. Monitorinq sistemi məhdudlaşdırılmış məlumat məkanının hadisələrini də yalnız hesabının həmin məlumat məkanını oxumaq hüququ olduqda görür.
 
-Ümumi qayda ailələrinə daxildir:
+## Aşkarlama qaydaları {#detection-rules}
 
-|Qayda ailəsi|Nümunə vəziyyət|Tipik reaksiya|
+Geniş yayılmış qayda ailələri bunlardır:
+
+| Qayda ailəsi | Şərt nümunəsi | Adi cavab |
 | --- | --- | --- |
-|Sürət|Hesab qısa müddət ərzində gözləniləndən daha çox məbləğ və ya sayda köçürmə edir|Hesab üçün nəzərdən keçirənləri xəbərdar edin və tətbiq tərəfdən çıxarışları dayandırın|
-|Çıxış sayı|Vəsaitlər bir hesabdan bir çox yeni görünən hesablara keçir|Əlavə köçürmələrə icazə verməzdən əvvəl əl ilə təsdiq tələb edin|
-|Balansın azalması|Hesab balansının böyük bir hissəsi əsas, ləqəb və ya metada dəyişiklikdən qısa müddət sonra çıxır|Hesab ələ keçirilməsi mümkünsə yüksəldin|
-|Üstünlük artırılması|Yüksək riskli icazə və ya rol dəyişiklik pəncərəsinin xaricində verilir|Operatorlara xəbərdarlıq edin və qrant əməliyyatını yoxlayın|
-|Təkrarlanan rədd edilmələrin artımı|Bir kriptoqrafik imzalayan və ya müştəri təkrar-təkrar rədd edilən əməliyyatlar yaradır|Giriş məlumatlarının sui-istifadəsini, inteqrasiya xətalarını və ya yoxlamaları yoxlayın|
-|Avtomatlaşdırma dəyişikliyi|Tetikləyici, müqavilə və ya icraçı ilə əlaqəli obyekt gözlənilmədən dəyişir|Dəyişiklik nəzərdən keçirənə qədər asılı iş axınlarını dayandırın|
-|İdarəetməyə həssas dəyişiklik|şəbəkə eyni səviyyəli, konfiqurasiya və ya proqram təminatı icra mühiti vəziyyətində təsdiqlənmiş bilet olmadan dəyişikliklər baş verir|İdarəetmə qeydləri və insident prosesi ilə müqayisə edin|
+| Sürət | Hesab qısa müddətdə gözlənilən məbləğdən və ya saydan çox köçürmə edir | Yoxlayıcıları xəbərdar etmək və həmin hesab üçün tətbiq tərəfindəki çıxarışları dayandırmaq |
+| Çoxlu hesaba paylanma | Vəsait bir hesabdan ilk dəfə görünən çoxlu hesaba keçir | Əlavə köçürmələrə icazə verməzdən əvvəl əl ilə razılıq tələb etmək |
+| Balansın boşaldılması | Açar, ləqəb və ya metaməlumat dəyişikliyindən az sonra hesab balansının böyük hissəsi çıxır | Hesabın mümkün ələ keçirilməsi kimi məsələni yuxarı səviyyəyə qaldırmaq |
+| Səlahiyyətlərin artırılması | Yüksək riskli icazə və ya rol dəyişiklik pəncərəsindən kənarda verilir | Operatorları xəbərdar etmək və icazəni verən tranzaksiyanı yoxlamaq |
+| Rəddlərin kəskin artması | Bir imzalayan və ya müştəri təkrar-təkrar rədd edilən tranzaksiyalar yaradır | Giriş məlumatlarından sui-istifadəni, inteqrasiya xətalarını və ya zəiflik axtarışı cəhdlərini araşdırmaq |
+| Avtomatlaşdırma dəyişikliyi | Trigger, müqavilə və ya icraçı ilə bağlı obyekt gözlənilmədən dəyişir | Dəyişiklik yoxlanılana qədər ondan asılı iş axınlarını dayandırmaq |
+| İdarəetmə baxımından həssas dəyişiklik | Qovşaq, konfiqurasiya və ya icra mühitinin vəziyyəti təsdiqlənmiş bilet olmadan dəyişir | İdarəetmə qeydi və insident prosesi ilə müqayisə etmək |
 
-Qaydalar tələb etdikləri sübutlar, qiymətləndirdikləri zaman pəncərəsi, gördükləri tədbir və onu bağlaya biləcək şəxs və ya sistem haqqında açıq olmalıdır iş halı. Müştəri riski, aktiv növü və ya yurisdiksiya kimi meyarlardan asılı olan həddlər sizin monitorinq xidməti konfiqurasiyanızda olmalıdır, ixtiyari skriptlərdə deyil.
+Qaydalar tələb etdikləri dəlilləri, qiymətləndirdikləri vaxt aralığını, gördükləri tədbiri və işi bağlaya bilən şəxsi və ya sistemi açıq göstərməlidir. Müştəri riskindən, aktiv növündən və ya yurisdiksiyadan asılı hədlərin yeri müvəqqəti skriptlər deyil, monitorinq xidmətinizin konfiqurasiyasıdır.
 
-## Cavab Nəzarətləri {#response-controls}
+## Risk qiymətləndirməsinin tələb edilməsi {#require-a-risk-assessment}
 
-Bildirişləri aktiv etməzdən əvvəl cavab tədbirlərini planlaşdırın. Yüksək ciddiyyətli fırıldaqçılıq halının aşkarlanmasından məhdudlaşdırılmasına qədər sənədləşdirilmiş bir yolu olmalıdır:
+İdarəetmə `fraud_admission_policy_v1` xüsusi parametri ilə qəbul yoxlamasını aktivləşdirə bilər. Bundan sonra, növbəti blokdan başlayaraq hər qovşaq bütün tranzaksiyalara eyni qaydanı tətbiq edir:
 
-- Təsirə məruz qalmış domen və ya aktiv tərifinə cavabdeh olan təhlükəsizlik, əməliyyatlar və biznes sahiblərini məlumatlandırın
-- Aşkarlama qaydası tərəfindən istifadə olunan hadisə kursorunu, kriptoqrafik xəşi, əməliyyat kriptoqrafik xəşi, səlahiyyət prinsipi, yük və vaxt nöqtəsi üzrə verilənlər baxışını qoruyun
-- checkout, pul çıxarma, imzalama, körpü və ya maliyyə əməliyyatlarının tənzimlənməsi iş prosesləri kimi blokçeyn lövhəsinin xaricində olan tətbiq tərəfi fəaliyyətlərini dayandırmaq
-- insidentə cavab planı tərəfindən artıq əsaslandırılmayan rolları və ya icazələri ləğv edin
-- aktiv idarəetmə siyasəti və icazə modeli buna imkan verdikdə yalnız ardıcıl blokçeyn dəftər əməliyyatlarını təqdim edin
-- əlavələrin kriptoqrafik imzalayıcının pozulmasını göstərdiyi zaman açarları dəyişdirin
+| Sahə | Mənası |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `version` | Həmişə `1` |
+| `enabled` | Yoxlamanı aktivləşdirir. Standart olaraq söndürülüb |
+| `required_minimum_band` | Qəbul edilən ən aşağı dərəcə. Bu sahə yoxdursa, heç nə yoxlanmır |
+| `missing_assessment_permitted` | Qiymətləndirməsi olmayan tranzaksiyanın yenə də qəbul edilib-edilmədiyi |
+| `attesters` | 256-ya qədər skorinq sistemi; hər birinin `engine_id` dəyəri və açıq açarı var |
 
-İzləmə xidmətinə geniş yazma icazəsi verməkdən çəkinin. Cavab tədbirləri üçün tələb olunan ən az icazələr dəsti ilə xüsusi texniki hesabdan istifadə edin. yerinə yetirməyə icazə verilir. İnsan təsdiqi, aktivləri köçürə bilən, icazələri dəyişdirə bilən və ya yoxlayıcılara yönəlmiş konfiqurasiyanı dəyişdirə bilən hər hansı bir iş prosesinin bir hissəsi olaraq qalmalıdır.
+Müştəri imzalamazdan əvvəl skorinq xidmətindən qiymətləndirmə alır və nəticəni tranzaksiyanın metaməlumatına yazır:
 
-## Sübut və Saxlama {#evidence-and-retention}
+| Metaməlumat açarı | Dəyər |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `fraud_assessment_band` | `low`, `medium`, `high` və ya `critical` |
+| `fraud_assessment_tenant` | Balı istəyən ödəniş provayderinin adı |
+| `fraud_assessment_score_bps` | 10,000-ə qədər bal. O, dərəcəyə uyğun olmalıdır |
+| `fraud_assessment_envelope` | Norito ilə kodlaşdırılmış, base64 formatında imzalı `FraudAssessment` |
+| `fraud_assessment_digest` | İmzasız qiymətləndirmənin onaltılıq formatda heşi |
 
-Təsdiqləyici məlumat qovluğundan ayrı olan yalnız əlavə olunan sistemdə monitorinq sübutlarını saxlayın. Hər bir xəbərdarlıq aşağıdakıları əhatə etməlidir:
+Qovşaq gözlənilən dərəcəni iki şkaladan biri üzrə baldan müəyyən edir:
 
-- tədbir axını adı və kursor
-- mövcud olduqda blok hündürlüyü və ya blok kriptoqrafik hash
-- əməliyyat kriptoqrafik xəş və səlahiyyət prinsipi
-- təsirlənmiş hesab, domain, aktiv, rol, tetikleyici və ya konfiqurasiya ID-si
-- xam hadisə məlumat yükü və ya onun tək bir protokol-standart kriptoqrafik qarışııq dəyəri
-- xəbərdarlığı zənginləşdirmək üçün istifadə olunan nöqtə-vaxt məlumat baxışlarını sorğulayın
-- qayda adı, versiya, hədd, qiymət, və nəzərdən keçiricinin qərarı
+| Bal | `low` | `medium` | `high` | `critical` |
+| ------------- | ----------- | ----------- | ----------- | ------------ |
+| 1,000 və ya daha az | 0-249 | 250-549 | 550-749 | 750-1,000 |
+| 1,000-dən çox | 1,001-2,499 | 2,500-5,499 | 5,500-7,499 | 7,500-10,000 |
 
-Şəbəkənin məlumat idarəetmə siyasəti açıqca icazə vermədikcə, həssas istintaq qeydlərini ictimai blokçeyn dəftər metadata kimi saxlamayın. Əgər bağlantı yaratmağa ehtiyacınız varsa off-chain vəziyyətini on-chain vəziyyətinə keçirmək üçün, şəxsi məlumatları aşkar etməyən bir iş şəxsiyyəti, imzalanmış təsdiq sənədi və ya kriptoqrafik hash kriptoqrafik öhdəlik dəyərini üstün tutun.
+Skorinq sisteminizdə bir şkaladan istifadə edin. 0 ilə 10,000 arasındakı şkalada 1,000 və daha aşağı ballardan qaçın, çünki qovşaq onları kiçik şkala üzrə oxuyur: 900 balı `critical` deməkdir.
 
-## Tətbiq yoxlama siyahısı {#implementation-checklist}
+Siyasətdə attestasiya verən sistemlər göstərilibsə, zərf və daycest mütləqdir. Bu halda qovşaq skorinq sisteminin imzasını, imzalanmış balın metaməlumatdakı bala bərabər olduğunu və daycesti yoxlayır.
 
-- `/metrics` və operator marşrutları üçün tələb olunan telemetriya profilini aktivləşdirin.
+Bu yoxlamaya arxalanmazdan əvvəl onun məhdudiyyətlərini bilin:
+
+- O, minimumdan **aşağı** dərəcəni rədd edir. `required_minimum_band` sahəsi `low` olduqda `critical` daxil olmaqla bütün düzgün qiymətləndirmələr yoxlamadan keçir. Yoxlama hansısa sistemin nəyisə qiymətləndirdiyini sübut edir. O, riskli ödənişlərin qarşısını almır.
+- Qovşaq skorinq sisteminin `decision` sahəsini oxumur və qiymətləndirməni tranzaksiya ilə müqayisə etmir. İmzalanmış qiymətləndirmə başqa tranzaksiyaya əlavə edilə bilər. Təkrar istifadəni sizin xidmətiniz rədd etməlidir.
+- Attestasiya verən sistemlər göstərilməyibsə, bal yalnız göndərənin iddiasıdır.
+- Metaməlumat hamıya açıqdır. Ödəniş provayderi üçün təxəllüsdən istifadə edin və müştəri məlumatlarını heç vaxt daxil etməyin.
+- Daxili ödəniş və məxfi hesablaşma əməliyyatları metaməlumat göndərmir, ona görə də qiymətləndirmə tələb edən siyasət onları rədd edir.
+
+Qovşaq konfiqurasiyasındakı `[fraud_monitoring]` bölməsində yalnız skorinq xidmətinin `service_endpoints`, `connect_timeout_ms` (500) və `request_timeout_ms` (1500) ayarları var. Bu ayarlar tranzaksiyanı qəbul və ya rədd edə bilməz.
+
+Telemetriya aktivdirsə, `/metrics` yoxlama haqqında məlumat verir:
+
+| Metrika | Nəyi sayır |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `fraud_psp_assessments_total` | Ödəniş provayderi və dərəcə üzrə qiymətləndirmələr |
+| `fraud_psp_missing_assessment_total` | Qiymətləndirməsi olmayan tranzaksiyalar; səbəb `missing` və ya `permitted` |
+| `fraud_psp_invalid_metadata_total` | Sahə üzrə düzgün qurulmamış metaməlumat |
+| `fraud_psp_attestation_total` | Skorinq sistemi üzrə imza və daycest yoxlamalarının nəticələri |
+| `fraud_psp_score_bps` | Balların paylanması |
+
+## Hesabların risk qeydləri {#account-risk-records}
+
+Reyestr komissiya əmsalı siyasətini və hər hesab üçün risk dəyərini də saxlaya bilər. Bu hissə Hijiri adlanır. Yeniləmə üçün `CanSetHijiriParameters` icazəsi lazımdır.
+
+Bu qeydlərin ödənişlərə təsiri yoxdur. Heç bir komissiya hesablaması onları oxumur, onlar tranzaksiyaları bloklamır və validatorlara təsir etmir. Onlara dələduzluğa qarşı nəzarət vasitəsi kimi arxalanmayın.
+
+## Cavab tədbirləri {#response-controls}
+
+Xəbərdarlıqları aktivləşdirməzdən əvvəl cavab tədbirlərini hazırlayın. Yüksək təhlükəli fırıldaqçılıq halı üçün aşkarlamadan məhdudlaşdırmaya qədər sənədləşdirilmiş yol olmalıdır:
+
+- təsirə məruz qalan domen və ya aktiv tərifinə cavabdeh olan təhlükəsizlik, istismar və biznes məsullarını xəbərdar edin
+- aşkarlama qaydasının istifadə etdiyi blok hündürlüyünü, blok heşini, tranzaksiya heşini, səlahiyyətli hesabı, məzmunu və sorğunun anlıq görüntüsünü saxlayın
+- reyestrdən kənarda olan tətbiq əməliyyatlarını, məsələn, ödəniş, çıxarış, imzalama, körpü və ya hesablaşma iş axınlarını dayandırın
+- insidentə cavab planı ilə artıq əsaslandırılmayan rolları və ya icazələri geri alın
+- sonrakı reyestr tranzaksiyalarını yalnız aktiv idarəetmə siyasəti və icazə modeli icazə verdikdə göndərin
+- dəlillər imzalayanın ələ keçirildiyini göstərdikdə açarları rotasiya edin
+
+Monitorinq xidmətinə geniş yazma hüququ verməyin. Ona icazə verilən cavab tədbirləri üçün lazım olan ən kiçik icazələr dəsti ilə ayrıca texniki hesabdan istifadə edin. Aktivləri köçürə, icazələri dəyişə və ya validatorlara aid konfiqurasiyanı dəyişdirə bilən hər iş axınında insanın razılığı qalmalıdır.
+
+## Dəlillər və saxlanma müddəti {#evidence-and-retention}
+
+Monitorinq dəlillərini validatorun məlumat qovluğundan ayrı, yalnız əlavə etməyə icazə verən sistemdə saxlayın. Hər xəbərdarlıqda bunlar olmalıdır:
+
+- hadisə axınının adı və filtri
+- blokun hündürlüyü və heşi
+- tranzaksiyanın heşi və səlahiyyətli hesabı
+- təsirə məruz qalan hesab, domen, aktiv, rol, trigger və ya konfiqurasiya ID-si
+- hadisənin xam məzmunu və ya onun kanonik heşi
+- xəbərdarlığı zənginləşdirmək üçün istifadə olunan sorğuların anlıq görüntüləri
+- qaydanın adı, versiyası, həddi, balı və yoxlayıcının qərarı
+
+Şəbəkənin məlumat idarəetməsi siyasəti açıq şəkildə icazə vermədikcə həssas araşdırma qeydlərini reyestrin açıq metaməlumatı kimi saxlamayın. Zəncirdənkənar işi zəncirdəki vəziyyətlə əlaqələndirmək lazımdırsa, şəxsi təfərrüatları açıqlamayan iş identifikatoruna, imzalanmış attestasiyaya və ya heş kommitmentinə üstünlük verin.
+
+## Reallaşdırma üzrə yoxlama siyahısı {#implementation-checklist}
+
+- `/metrics` və operator marşrutları üçün lazım olan telemetriya profilini aktivləşdirin.
 - İzlədiyiniz obyektlər üçün dar filtrlərlə Torii hadisə axınlarına abunə olun.
-- Hadisə kursorlarını davam etdirin ki, monitor boşluqsuz davam edə bilsin.
-- Axınları müntəzəm cədvəl üzrə səhifələnmiş sorğularla uzlaşdırın.
-- Risk həddlərini və icazə siyahılarını versiya ilə idarə olunan konfiqurasiyada saxlayın.
-- Avtomatlaşdırılmış əməliyyatları aktivləşdirməzdən əvvəl xəbərdarlıq qaydalarını tarixi bloklar üzərində sınayın.
-- Cavab tədbirləri üçün xüsusi texniki hesablar istifadə edin.
-- Təkrar olunan cədvəl üzrə rol və icazə verilməsini nəzərdən keçirin.
-- Hücum cavab prosesinə fırıldaqçılıq-izləmə xəbərdarlıqlarını daxil edin.
+- Son emal edilmiş blokun hündürlüyünü davamlı yaddaşda saxlayın və yenidən qoşulduqdan sonra boşluqları doldurun.
+- Axınları müntəzəm cədvəl üzrə səhifələnən sorğularla uzlaşdırın.
+- Risk hədlərini və icazə siyahılarını versiya nəzarətində olan konfiqurasiyada saxlayın.
+- Avtomatik tədbirləri aktivləşdirməzdən əvvəl xəbərdarlıq qaydalarını tarixi bloklarda sınayın.
+- Cavab tədbirləri üçün ayrıca texniki hesablardan istifadə edin.
+- Verilmiş rolları və icazələri müntəzəm cədvəl üzrə nəzərdən keçirin.
+- Fırıldaqçılığın monitorinqi xəbərdarlıqlarını insidentə cavab prosesinə daxil edin.
 
-## Əlaqəli Səhifələr {#related-pages}
+## Əlaqəli səhifələr {#related-pages}
 
-- [Tədbirlər](/az/blockchain/events.md)
+- [Hadisələr](/az/blockchain/events.md)
+- [Hadisələrin axınla oxunması](/az/cookbook/stream-events.md)
 - [Filtrlər](/az/blockchain/filters.md)
 - [Sorğular](/az/blockchain/queries.md)
 - [İcazələr](/az/blockchain/permissions.md)
-- [Performans və Ölçülər](/az/guide/advanced/metrics.md)
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
-- [Əməliyyat Təhlükəsizliyi](/az/guide/security/operational-security.md)
+- [Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)
+- [İstismar təhlükəsizliyi](/az/guide/security/operational-security.md)

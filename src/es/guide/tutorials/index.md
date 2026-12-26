@@ -1,46 +1,109 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# SDK Tutoriales {#sdk-tutorials}
+# Tutoriales de los SDK {#sdk-tutorials}
 
-Estas páginas resumen los puntos de entrada del cliente Iroha 3 enviados desde el espacio de trabajo principal, incluidos los nombres canónicos de los paquetes, las rutas de instalación y los puntos de inicio mínimos.
+Estas páginas resumen los puntos de entrada de cliente de Iroha 3 que se publican desde el espacio de trabajo principal, incluidos los nombres canónicos de los paquetes, las vías de instalación y unos puntos de partida mínimos.
 
 ## Orden recomendado {#recommended-order}
 
 1. [Instalar Iroha 3](/es/get-started/install-iroha.md)
-2. [Lanzar Iroha 3](/es/get-started/launch-iroha.md)
+2. [Iniciar Iroha 3](/es/get-started/launch-iroha.md)
 3. Elige un SDK:
    - [Rust](/es/guide/tutorials/rust.md)
    - [Python](/es/guide/tutorials/python.md)
    - [JavaScript / TypeScript](/es/guide/tutorials/javascript.md)
-   - [Kotlin, Android, y Java](/es/guide/tutorials/kotlin-java.md)
-   - [Swift y iOS](/es/guide/tutorials/swift.md)
-4. Consulta el [aplicaciones de ejemplo](/es/guide/tutorials/sample-apps.md) cuando quieras una referencia completa de la aplicación cliente.
-5. Usa [Incrustar Kaigi](/es/guide/tutorials/kaigi.md) cuando quieras agregar reuniones de audio/video respaldadas por billetera a tu propia aplicación.
-6. Use [Musubi paquetes](/es/guide/tutorials/musubi.md) cuando necesite bibliotecas de origen Kotodama reutilizables con dependencias de registro en cadena fijadas.
+   - [Kotlin, Android y Java](/es/guide/tutorials/kotlin-java.md)
+   - [Swift e iOS](/es/guide/tutorials/swift.md)
+   - [C# y .NET](/es/guide/tutorials/csharp.md)
+4. Revisa las [aplicaciones de ejemplo](/es/guide/tutorials/sample-apps.md) cuando quieras una referencia completa de aplicación cliente.
+5. Usa la [autorización de Kaigi](/es/guide/tutorials/kaigi.md) para integrar las acciones del ciclo de vida de una reunión, vinculadas a pruebas, con el estado autenticado del libro mayor.
+6. Usa los [paquetes de Musubi](/es/guide/tutorials/musubi.md) cuando necesites bibliotecas de código fuente de Kotodama reutilizables, con dependencias fijadas del registro de paquetes en la cadena.
 
-## Muestras {#samples}
+## Elegir un SDK {#choose-an-sdk}
 
-El espacio de trabajo ascendente contiene recetas JavaScript y proyectos de muestra Swift/iOS. Para Android, comienza con los módulos Kotlin SDK y sus pruebas.
+Compila cada SDK desde la misma revisión del código fuente que el nodo al que te conectas.
 
-- [Resumen de aplicaciones de ejemplo](/es/guide/tutorials/sample-apps.md)
-- [Incrustar Kaigi en una aplicación JavaScript](/es/guide/tutorials/kaigi.md)
+| SDK | Paquete | Requisitos | Algoritmos de clave para firmar |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | todos los que habilita la compilación de `iroha` |
+| Python | `iroha-python` | Python 3.10 o posterior | Ed25519 para transacciones cotizadas; otros algoritmos mediante las utilidades criptográficas |
+| JavaScript | `@iroha/iroha-js` | Node.js 24, ESM | ML-DSA-65 de forma predeterminada, Ed25519 y otros |
+| Kotlin y Java | `core-jvm`, `client-android` | nivel de API de Java 8 o API de Android 24 | ML-DSA-65, Ed25519 y otros |
+| Swift | `IrohaSwift` | iOS 15 o macOS 12, herramientas de Swift 5.9 | ML-DSA-65 de forma predeterminada, Ed25519 y otros |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | solo Ed25519 |
 
-## Fuente de la verdad {#source-of-truth}
+Salvo el crate de Rust, todos los SDK usan una biblioteca nativa compilada a partir del código fuente de Iroha para una parte o la totalidad de su trabajo con cuentas, codificación y firma. Cada página indica qué la necesita.
 
-Todas las páginas SDK aquí provienen del espacio de trabajo corriente ascendente:
+## El ejemplo compartido {#the-shared-example}
+
+Todas las páginas de los SDK usan el mismo programa pequeño:
+
+1. Conectarse a un endpoint de Torii.
+2. Leer el estado del nodo y los saldos de una cuenta.
+3. Transferir una unidad de un activo.
+4. Esperar hasta que la transacción esté en `Applied`.
+5. Observar los eventos de la transacción.
+
+Una transacción indica la red a la que está destinada, por lo que un cliente necesita tres valores además del endpoint: el ID de red, una clave privada y la cuenta que controla esa clave. El ID de red es el hash del bloque génesis de la red. No es el UUID `chain` de la configuración del cliente.
+
+### Preparar una red local {#prepare-a-local-network}
+
+[Genera e inicia una red local](/es/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), y después crea una clave de destinatario y exporta los valores que leen los ejemplos. El cliente generado tiene una clave Ed25519 y saldo de XOR disponible:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+`802620` marca una clave privada Ed25519 en la configuración, y `ed0120` marca una clave pública Ed25519. Los 64 dígitos hexadecimales que siguen a cada prefijo son la clave sin procesar que aceptan los SDK. El activo es XOR, que también paga la comisión de red en esta red. Con la política de cuentas predeterminada, la transferencia crea la cuenta del destinatario.
+
+::: warning
+Usa solo claves desechables en las variables de entorno. Una aplicación de producción carga su clave desde un almacén de claves o un gestor de secretos.
+:::
+
+### Qué significa "terminada" {#what-done-means}
+
+Una solicitud HTTP aceptada no es una transacción terminada. Todos los SDK informan del éxito solo después de que el estado global del nodo muestre la transacción como `Applied` en un bloque. `Rejected` y `Expired` son fallos definitivos.
+
+Si la conexión se interrumpe después del envío, el resultado se desconoce. Conserva el hash de la transacción y consulta su estado. No construyas ni envíes una segunda transacción: podrían aplicarse ambas.
+
+## Ejemplos {#samples}
+
+El espacio de trabajo original contiene recetas de JavaScript, proyectos de ejemplo para Swift/iOS y Android, y ejemplos de consola en C#.
+
+- [Descripción general de las aplicaciones de ejemplo](/es/guide/tutorials/sample-apps.md)
+- [Autorización de Kaigi en una aplicación de JavaScript](/es/guide/tutorials/kaigi.md)
+
+## Fuente de referencia {#source-of-truth}
+
+Todas las páginas de SDK de esta sección se derivan del espacio de trabajo original actual:
 
 - `crates/iroha`
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (Espejo Java de la superficie Android inicial de Kotlin)
+- `java/iroha_android` (réplica en Java de la interfaz de Android diseñada primero en Kotlin)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
-En caso de duda, prefiera el README y los metadatos del paquete en esos directorios; describen la revisión de la fuente que está construyendo.
+En caso de duda, da preferencia al README y a los metadatos de los paquetes de esos directorios; describen la revisión del código fuente que estás compilando.

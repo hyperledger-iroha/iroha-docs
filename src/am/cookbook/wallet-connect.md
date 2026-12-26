@@ -1,217 +1,199 @@
 ---
 translation_locale: am
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 81b370bdc73a40ff2dbb8df0f91547ab4c279ed94600bdd6df367f29a949ec71
+translation_source_hash: 85e7e58680efba6a3e9a55ffd4db3a7d7c87488bcaf0222846fb663d0b23c74b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# Wallet ግንኙነት የንብረት ማስተላለፍን ያጽድቁ {#wallet-connect-approve-an-asset-transfer}
+# Wallet Connect፦ የንብረት ዝውውርን ማጽደቅ {#wallet-connect-approve-an-asset-transfer}
 
 ## ውጤት {#outcome}
 
-በአሳሽ ውስጥ የ Iroha የግንኙነት ክፍለ ጊዜ ይፍጠሩ፣ ለአንድ I105 የኪስ ቦርሳ ማንነት ምስጠራ ፍቃድ ያግኙ፣ ያ የኪስ ቦርሳ የ Torii ትክክለኛ የንብረት ማስተላለፍ የመነጨ ጀማሪ መዋቅር እንዲፈርም ይጠይቁ፣ የተነጠለውን ፊርማ ያስገቡ እና የተተገበረውን የመጨረሻነት ይጠብቁ።
+Iroha Connect መተግበሪያው የኪስ ቦርሳውን ቁልፍ በፍጹም ሳይይዝ ከኪስ ቦርሳው ፊርማ እንዲጠይቅ ያስችላል። ከNode.js የConnect ክፍለ ጊዜ ይክፈቱ፣ የኪስ ቦርሳ ያጣምሩ፣ አንድ የXOR ማስተላለፊያ ግብይት እንዲፈርም ይጠይቁት፣ የተፈረመውን ግብይት ያስገቡና Applied የሚል የመጨረሻ ውሳኔ እስኪያገኝ ይጠብቁ። ከዚያ ይህንኑ ሂደት በአሳሽ ገጽና በአገልጋዩ መካከል ይከፋፍሉ።
+
+መተግበሪያውና የኪስ ቦርሳው ከጫፍ እስከ ጫፍ የተመሰጠሩ ፍሬሞችን በTorii በኩል ይለዋወጣሉ። Torii ፍሬሞቹን ተቀብሎ ያስተላልፋል፣ ግብይቱንም ሆነ ፊርማውን ማንበብ አይችልም።
+
+<FlowScene name="walletConnect">
+
+1. መተግበሪያው በTorii ላይ ክፍለ ጊዜ ይከፍትና አገናኝ ወይም QR ኮድ ያሳያል።
+2. የኪስ ቦርሳው አገናኙን ይከፍትና ክፍለ ጊዜውን ይቀላቀላል።
+3. መተግበሪያው ግብይቱን በተመሰጠረ መልእክት ይልካል።
+4. የኪስ ቦርሳው ግብይቱን ያሳያል፣ ተጠቃሚውም ያጸድቀዋል። ቁልፉ ከኪስ ቦርሳው ፈጽሞ አይወጣም።
+5. ፊርማው ወደ መተግበሪያው ይመለሳል።
+6. መተግበሪያው ፊርማውን ይፈትሽና ግብይቱን ያስገባል።
+
+</FlowScene>
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `@iroha/iroha-js` እና HTTPS የሚጠቀም የአሳሽ መተግበሪያ።
-- Iroha v1ን ያገናኙ እና ባለ አንድ ቁልፍ Ed25519 I105 መለያን የሚቆጣጠር የኪስ ቦርሳ።
-- የአሁኑ Taira ሰንሰለት መታወቂያ እና ሰንሰለት መለያ፣ የኪስ ቦርሳው የተመዘገበው ትንሽ ሆሄያት Ed25519 የህዝብ ቁልፍ ሄክስ፣ በባለቤትነት ሊተላለፍ የሚችል ንብረት እና ነጠላ ፕሮቶኮል-ደረጃ I105 መድረሻ።
-- አሁን ባለው Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ምላሽ የተመለሰው የክፍያ ንብረት መታወቂያ። ምሳሌው የቀጥታ ክፍያ ዋጋ ግምት በዚያ መታወቂያ ላይ ያረጋግጣል; የተቀዳ የንብረት መለያን በጭራሽ አያካትትም።
-- ግንኙነት በተመረጠው Torii ላይ መንቃት አለበት። QR ወይም ጥልቅ አገናኝ ከማሳየትዎ በፊት ያረጋግጡ -
+- በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ ከ`./localnet/client.toml` ጋር፣ እንዲሁም በ`http://127.0.0.1:8080` ላይ የሚሠራ Torii። Connect በነባሪ ነቅቷል (`connect.enabled`)።
+- Node.js 24 እና በአካባቢዎ የተገነባ የ`@iroha/iroha-js` ጥቅል ከሥርዓቱ አስተናጋጅ ጋር። [JavaScript SDKን ከምንጭ ኮድ ለመገንባት የሚያስፈልገውን ዝግጅት](/am/guide/tutorials/javascript.md#build-from-source) ይከተሉ።
+- የናሙናውን የኪስ ቦርሳ ለማስኬድ የIroha ምንጭ ኮድ የሥራ ቅጂና የRust መሣሪያዎች ስብስብ።
+- የ`iroha` እና `kagami` ሁለትዮሽ ፋይሎች።
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/connect/status |
-  jq -e '{enabled, sessions_active} | select(.enabled == true)'
-```
+## ደረጃዎች {#steps}
 
-Taira ማገናኘት ተሰናክሏል ወይም `404`/`503` ከመለሰ፣ ኮኔክሽን የነቃ የመነጨ የአካባቢ አውታረ መረብ ይጠቀሙ። ተራ የንብረት ማስተላለፍ የኪስ ቦርሳው በቂ የሚተላለፍ መጠን እና የክፍያ ቀሪ ሂሳብ እንዲኖረው ይጠይቃል።
+### 1. መተግበሪያውን ይጻፉ {#_1-write-the-application}
 
-## እርምጃዎች {#steps}
-
-### 1. አንድ የኪስ ቦርሳ ማስጀመሪያ መቆጣጠሪያ ያቅርቡ {#_1-provide-one-wallet-launch-control}
-
-ከታች ያለው JavaScript ይህንን አካል በማመልከቻው ገጽ ላይ ይጠብቃል -
-
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
-
-በሌላ መሳሪያ ላይ ላለው የኪስ ቦርሳ ከ QR ኮድ ጋር ተመሳሳይ URI ይስጡ። URI በኪስ ቦርሳ ወሰን ያለው የማስተላለፊያ ቶከን ቶከን ይይዛል፣ ስለዚህ በመተንተን፣ ምዝግብ ማስታወሻዎች፣ ማጣቀሻዎች ወይም የብልሽት ሪፖርቶች ውስጥ አያስቀምጡት።
-
-### 2. ይፍጠሩ፣ ያጽድቁ፣ ይፈርሙ እና ያስገቡ {#_2-create-approve-sign-and-submit}
-
-ይህ የአሳሽ ሞጁል ከማመልከቻ ሁኔታዎ ተጨባጭ እሴቶችን ይቀበላል። የመጀመሪያው `POST /v1/assets/transfer` የመፈረም መስኮችን ትቶ የተስተካከለ የግብይት ማስጀመሪያ መዋቅር ከክፍያ ዋጋ ግምት ጋር ይመልሳል። ሁለተኛው ለተመሳሳይ የዝውውር ጥያቄ የኪስ ቦርሳውን የህዝብ ቁልፍ እና የተነጠለ ፊርማ ብቻ ይጨምራል።
+`NexusAppClient` ክፍለ ጊዜውን፣ ግብይቱንና የማስገባት ሂደቱን ያስተዳድራል። ይህን ኮድ በ`wallet-transfer.mjs` ስም ያስቀምጡ፦
 
 ```js
-import { AccountAddress } from '@iroha/iroha-js/address'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` ማጽደቂያውን ለመፈረም ያገለገለው ቁልፍ የጸደቀውን መለያ እንደሚቆጣጠር ያረጋግጣል። `transferWithWallet` ግብይቱን ይገነባል፣ ለኪስ ቦርሳው ይልካል፣ የተመለሰውን ፊርማ ያረጋግጣል፣ ግብይቱን ያስገባል፣ `Applied` እስኪሆንም ይጠብቃል።
+
+`chargeLimits` የኪስ ቦርሳው ለመክፈል የሚስማማበት ከፍተኛ መጠን ነው። ገደቡ የተፈረመው ግብይት አካል ነው። Iroha ከሒሳቡ ላይ የሚቀንሰው ትክክለኛውን ክፍያ ብቻ ነው። ክፍያው ከገደቡ ከበለጠ ግብይቱን ውድቅ ያደርጋል።
+
+### 2. ክፍለ ጊዜውን ያስጀምሩ {#_2-start-the-session}
+
+የሚተላለፈውን ንብረት የሚቀበል መለያ ይፍጠሩ፦
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+የተለዋዋጮቹን እሴቶች ይወስኑና መተግበሪያውን ያስጀምሩ፦
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+ስክሪፕቱ የ`iroha://connect` URI አትሞ ይጠብቃል። በተግባር መተግበሪያው ይህን URI እንደ QR ኮድ፣ የኪስ ቦርሳው በዚያው መሣሪያ ላይ ከሆነ ደግሞ እንደ አገናኝ ያሳያል። URI የኪስ ቦርሳውን መልእክት ተቀብሎ ለማስተላለፍ የሚያገለግል ቶከን ስለሚይዝ በትንታኔ ውሂብ፣ በክንውን መዛግብት፣ በአመላካች ገጽ አድራሻዎችና በድንገተኛ መቋረጥ ሪፖርቶች ውስጥ አያካትቱት። ክፍለ ጊዜው ለአምስት ደቂቃዎች ያለ እንቅስቃሴ ከቆየ ያበቃል።
+
+### 3. በናሙናው የኪስ ቦርሳ ያጽድቁ {#_3-approve-with-the-example-wallet}
+
+የIroha ምንጭ ኮድ ከትእዛዝ መስመር የሚሠራ ትንሽ የኪስ ቦርሳ ይዟል። ሳይጠይቅ ሁሉንም ጥያቄዎች ስለሚያጸድቅ በአካባቢ አውታረ መረብ ላይ ብቻ ይጠቀሙበት።
+
+በሁለተኛ ተርሚናል ወደ Iroha ምንጭ ኮድ የሥራ ቅጂ ይሂዱ። ለ`LOCALNET` የፈጠሩትን መረብ ሙሉ ዱካ፣ ለ`WALLET_URI` ደግሞ የታተመውን URI ይስጡ፦
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+የኪስ ቦርሳው የግብይቱን ይዘት ከኮድ ይፈታና በመረቡ የደንበኛ መለያ ሃሹን ይፈርማል። ከዚያ መተግበሪያው የግብይቱን ሃሽና `Applied` ያትማል። ጥያቄ ውድቅ ሲደረግ የሚከተለውን ሂደት ለማየት አዲስ ክፍለ ጊዜ ይጀምሩና `--action reject` ያስተላልፉ። `kagami keys` አዲስ ማውጫ ስለሚፈልግ በቀጣይ ሲያስኬዱ ይዝለሉት።
+
+ሁለተኛው ቁልፍ መለያው ከሰንሰለቱ ውጭ የሚፈርምበት ቁልፍ ነው። የኪስ ቦርሳው ለ`sign_raw` ጥያቄዎች ይጠቀምበታል፣ ለግብይቶች ግን በፍጹም አይጠቀምበትም። ስለዚህ መተግበሪያ በጥሬ ውሂብ ጥያቄ የግብይት ፊርማ ማግኘት አይችልም። ይህ የኮድ ምሳሌ የጥሬ ውሂብ ጥያቄ ባይልክም የናሙናው የኪስ ቦርሳ ተለዋዋጩን ይፈልጋል።
+
+### 4. ከአሳሽ ገጽ ያጣምሩ {#_4-pair-from-a-browser-page}
+
+አሳሽ የConnect ክፍለ ጊዜን ማቆየት ይችላል። የመለያ ID ከኮድ ለመፍታት የሥርዓቱ አስተናጋጅ ስለሚያስፈልግ ግን ንብረት የማስተላለፍ ግብይት መገንባት አይችልም። ግብይቱን በአገልጋይዎ ላይ ያቆዩና ገጹ ከኪስ ቦርሳው ጋር እንዲጣመር ያድርጉ፦
+
+```js
 import {
   createConnectAppSession,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
+  toHex,
 } from '@iroha/iroha-js/connect-browser'
+import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postJson(path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  chainId,
-  chainDiscriminant,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const derivedAuthority = AccountAddress.fromAccount({
-    publicKey: publicKeyHex,
-    algorithm: 'ed25519',
-  }).toI105(chainDiscriminant)
-  if (derivedAuthority !== authority) {
-    throw new Error('enrolled public key does not control authority')
-  }
-
-  const preview = createConnectSessionPreview({
-    chainId,
+  const torii = new ToriiBrowserClient(baseUrl, { networkId })
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
-    preview.sidBase64Url,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    preview,
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      permissions: {
-        methods: ['sign_transaction'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [] },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postJson('/v1/assets/transfer', transfer)
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return a pending-signature scaffold')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet response',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_scaffold_base64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postJson('/v1/assets/transfer', {
-      ...transfer,
-      public_key_hex: publicKeyHex,
-      signature_base64: encodeBase64(signature),
-    })
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -219,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-`token_app`፣ `token_management` እና `token_relay`ን በመተግበሪያ ማህደረ ትውስታ ውስጥ ያስቀምጡ። የኪስ ቦርሳው ማስጀመሪያ URI/ቶከን ብቻ ወደ ቦርሳው ይሻገራል። የግንኙነት ማጽደቁ በመለያው ማንነት የተፈረመ ነው; በማጽደቁ ውስጥ ያለው X25519 `walletPublicKey` ጊዜያዊ የመጓጓዣ ቁልፍ እንጂ የመለያው Ed25519 ፊርማ ቁልፍ አይደለም።
+`networkId` የ`NetworkId` ዓይነት ነው። `launchLink` በገጽዎ ላይ ያለ የአገናኝ አባል ነው። `prepare` እና `submit` በራስዎ አገልጋይ ላይ ያሉ ሁለት የግንኙነት ነጥቦችን ይጠራሉ። `prepare` ይዘቱን በ`Uint8Array` መልክ ይመልሳል። በአገልጋዩ ላይ በደረጃ 1 የተጠቀሰውን `client` ይጠቀሙ፦
 
-### 3. በኪስ ቦርሳ ትግበራ ውስጥ የ Rust የፍሬም ዓይነቶችን ይጠቀሙ {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-የ Rust ፕሮቶኮል ወለል ፊርማ ማተም የሚችለው የኪስ ቦርሳው የተጠየቀውን ግብይት ዲኮድ ካደረገ፣ ትክክለኛውን አላማ ካሳየ፣ ፖሊሲውን ከተተገበረ እና በተፈቀደው የመለያ ቁልፍ ከተፈረመ በኋላ ብቻ ነው። ይህ ረዳት ያንን የተረጋገጠ ፊርማ ይቀበላል; አንዱን አይፈጥርም -
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+`draft.signable.payloadBytes` ወደ ገጹ ይላኩና ረቂቁን በአገልጋዩ ላይ ያቆዩ። `finalizeAndSubmit` መለያውን የማይቆጣጠር ቁልፍና ከይዘቱ ጋር የማይዛመድ ፊርማ ውድቅ ያደርጋል።
+
+ገጹም ሆነ Torii HTTPS መጠቀም አለባቸው። Torii የገጹን መነሻ አድራሻ በ`torii.cors.allowed_origins` ውስጥ መዘርዘርና `torii.cors.enabled = true` የሚል ውቅር ሊኖረው የግድ ነው። በምንጭ ኮዱ ማውጫዎች ውስጥ አስቀድመው የተዘጋጁ የማጣመሪያ አዝራርና የንግግር ሳጥንም አሉ፣ [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_connect_widget/README.md)።
+
+### 5. የኪስ ቦርሳ ሲገነቡ የRust ፍሬም ዓይነቶችን ይጠቀሙ {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+የRust ፕሮቶኮል መገናኛ ፊርማን አሽጎ ማዘጋጀት የሚችለው የኪስ ቦርሳው የተጠየቀውን ግብይት ከኮድ ከፈታ፣ ትክክለኛውን ዓላማውን ካሳየ፣ ፖሊሲውን ከተገበረና በጸደቀው የመለያ ቁልፍ ከፈረመ በኋላ ብቻ ነው። ይህ አጋዥ ተግባር ያንን የተረጋገጠ ፊርማ ይቀበላል፣ ፊርማ ከራሱ አይፈጥርም፦
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -251,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-የማከማቻው `connect_app` እና `connect_wallet` ምሳሌዎች የፕሮቶኮል የሙከራ አብነቶች ናቸው ዲተርሚኒስቲክ የመጓጓዣ ቁልፎችን ይጠቀማሉ፣ በውፅዓት ውስጥ ቶከኖችን ያጋልጣሉ፣ እና የኪስ ቦርሳ የሙከራ አብነት የዱሚ ፊርማ ይመልሳል። ክፈፎችን ብቻ ለማጥናት ይጠቀሙባቸው፣ በጭራሽ እንደ Taira የኪስ ቦርሳ ትግበራ።
+የ`connect_app` እና `connect_wallet` ምሳሌዎች የሁለቱንም ወገኖች ሙሉ የፍሬም ቅደም ተከተል ለየብቻ ያሳያሉ። የፕሮቶኮሉን ዝርዝሮች ያትማሉ፣ ተጠቃሚውንም አይጠይቁም። ስለዚህ ፍሬሞችን ለማጥናትና በአካባቢዎ ለመሞከር ይጠቀሙባቸው። ለይፋዊ መረብ እንደ ኪስ ቦርሳ ፈጽሞ አይጠቀሙባቸው።
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-የተመለሰውን ምስጠራ ሃሽ ያስቀምጡ እና የመድረሻውን ድህረ-ሁኔታ በሕዝብ ባለቤቶች API የመጨረሻ ነጥብ ያረጋግጡ -
+ግብይቱን በታተመው ሃሽ ይፈልጉ፣ ከዚያም የመድረሻውን ቀሪ ሒሳብ ያንብቡ፦
 
 ```bash
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "account_id=$DESTINATION_ACCOUNT" \
-  --data-urlencode 'scope=global' |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-ማረጋገጫው የሚሳካው JavaScript አስተናጋጁ ለቀረበው ግብይት ምስጠራ ሃሽ `Applied` ሲመለከት እና የመድረሻ መያዣው ዝውውሩን ሲያንፀባርቅ ብቻ ነው። HTTP መቀበል ወይም የኪስ ቦርሳ ማፅደቅ ብቻውን የብሎክቼይን መዝገብ ፍጻሜ አይደለም።.
+ማረጋገጫው የሚሳካው መተግበሪያው ለገባው ሃሽ `Applied` የሚል ውጤት ሲያሳይና የመድረሻው ቀሪ ሒሳብ የተላለፈውን መጠን ሲያካትት ብቻ ነው። የኪስ ቦርሳው ማጽደቁ ወይም HTTP ግብይቱን መቀበሉ ብቻ ግብይቱ በመዝገቡ ላይ የመጨረሻ ውሳኔ አግኝቷል ማለት አይደለም።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- `404`፣ `503` ወይም `enabled: false` በግንኙነት ሁኔታ ውስጥ በዚያ ኖድ ላይ ምንም የማስተላለፊያ ክፍለ ጊዜ ሊፈጠር አይችልም ማለት ነው። ወደ ነቃ localnet ቀይር; መተግበሪያን ወይም የአስተዳደር ቶከኖችን እራስዎ ለማጓጓዝ አይመለሱ።
-- `USER_DENIED` የኪስ ቦርሳ ውሳኔ ነው።. ተደጋጋሚ የማጽደቅ ጥያቄዎችን ከመቀስቀስ ይልቅ እንደ የመጨረሻ ተጠቃሚ ውጤት ያቆዩት።
-- የማጽደቅ-መለያ አለመመጣጠን ወይም ልክ ያልሆነ የማጽደቅ ፊርማ ክፍለ-ጊዜውን መዝጋት አለበት። የማንነት ማሰር ካልተሳካ በኋላ የኪስ ቦርሳው እንዲፈርም በጭራሽ አይጠይቁ።
-- `public_key_hex does not control authority` ማለት የምዝገባ ውሂብ እና የጸደቀው I105 ማንነት አይዛመዱም ማለት ነው። ጊዜያዊ የኪስ ቦርሳ ማጓጓዣ ቁልፍ በዚህ መስክ መጠቀም አይቻልም።
-- ፊርማ ወይም የመነጨ የጀማሪ መዋቅር አለመቀበል ማለት ብዙውን ጊዜ የጥያቄ መስክ ወይም የቀጥታ ክፍያ ዋጋ ግምት በማዘጋጀት እና በማስገባት መካከል ተቀይሯል። አዲስ ጥያቄ ይገንቡ; የድሮውን ፊርማ በጭራሽ አይተክሉ።
-- ቀደም ሲል ተቀባይነት ያለው የተፈረመ ጥያቄ ትክክለኛ ድጋሚ ማጫወት አይደምፖተንት ነው። የጊዜ ማብቂያውን እንደገና ለመጀመር እንደ ምክንያት ከመያዝዎ በፊት የተመለሰውን የግብይት ምስጠራ ሃሽ ይጠይቁ።
+- ክፍለ ጊዜ ሲፈጠር `404` ወይም `503` ከተመለሰ ይህ ኖድ የConnect ክፍለ ጊዜ መልእክቶችን ተቀብሎ አያስተላልፍም። `connect.enabled = true` የተዋቀረበት ኖድ ይጠቀሙ። የመተግበሪያ ወይም የአስተዳደር ቶከኖችን ራስዎ ወደ ኪስ ቦርሳው አያስተላልፉ።
+- `Connect WebSocket requires wss://` ከታየ Torii ያልተመሰጠረ HTTP ይጠቀማል። `allowInsecure`ን ለአካባቢ አውታረ መረብ ብቻ ያንቁ።
+- የማጽደቂያ ጥያቄን ውድቅ ማድረግ የተጠቃሚው ውሳኔ ነው። የመጨረሻ ውሳኔ አድርገው ይቀበሉት፣ የማጽደቂያ ጥያቄውን ደጋግመው አያሳዩ።
+- `approval_account_mismatch` ማለት የኪስ ቦርሳው መፈረሚያ ቁልፍ የጠቀሰውን መለያ አይቆጣጠርም ማለት ነው። ክፍለ ጊዜውን ይዝጉ፣ ፊርማም አይጠይቁ።
+- በተፈረመው የክፍያ ሐሳብ ውስጥ የክፍያ ገደብ እንደጎደለ ወይም የተሰላው የአገልግሎት ክፍያ ከተፈረመበት ከፍተኛ መጠን እንደበለጠ የሚገልጽ ስህተት ከታየ `chargeLimits` በጣም ትንሽ ነው ወይም ሌላ ንብረት ይጠቅሳል። አዲስ ግብይት ይገንቡ። የቀድሞው ፊርማ አዲሶቹን ገደቦች አይሸፍንም።
+- `submissionState` እሴቱ `unknown` ወይም `submitted` የሆነበት `NexusAppError` ቀድሞውኑ Torii የተቀበለውን ግብይት ሊመለከት ይችላል። ሂደቱን ዳግም ከመጀመርዎ በፊት `signedTransactionHashHex` ይፈልጉ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የአሳሽ አገናኝ ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/src/connect.browser.js)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የአሳሽ አገናኝ ሙከራዎችን](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust የመተግበሪያ ፍሬም ምሳሌ በተሰካው የምንጭ-ኮድ ክለሳ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust የኪስ ቦርሳ ፍሬም ምሳሌ በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [ተሰክቷል Torii OpenAPI እቅድ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/artifacts/openapi/torii.json)
-- [SORA Nexus አገልግሎቶች](/am/blockchain/sora-nexus-services.md)
-- [ፈንገስ ሊሆኑ የሚችሉ ንብረቶች](./fungible-assets.md)
-- [ግብይቶችን ያስገቡ እና ያረጋግጡ](./submit-and-verify-transactions.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የNexus መተግበሪያ ደንበኛ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/nexusApp.js)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው በአሳሽ የሚሠራ የConnect አተገባበር](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/src/connect.browser.js)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት በአሳሽ የሚሠራ Connect ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/test/connect.browser.test.js)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የRust የመተግበሪያ ፍሬም ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_app.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የRust የኪስ ቦርሳ ፍሬም ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የመለያ መፈረሚያ ቁልፎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)
+- [የSORA Nexus አገልግሎቶች](/am/blockchain/sora-nexus-services.md)
+- [እርስ በርስ የሚተካኩ ንብረቶች](./fungible-assets.md)
+- [ግብይቶችን ማስገባትና ማረጋገጥ](./submit-and-verify-transactions.md)

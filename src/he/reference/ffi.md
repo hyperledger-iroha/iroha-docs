@@ -1,92 +1,128 @@
 ---
 translation_locale: he
 translation_source: /reference/ffi.md
-translation_source_hash: 2df23722cea2f918874f0109b31b24bb3d8dbd7f95c00d1d6d1568c5f81f68bc
+translation_source_hash: e30aa0c58c9a349d78a28cd1e4bfc5a73f98953be13501e497a81903bf64ece1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# אינטראפעסיות פונקציות זרות (FFI) {#foreign-function-interfaces-ffi}
+# ממשקי פונקציות זרות (FFI) {#foreign-function-interfaces-ffi}
 
-הקופסה `iroha_ffi` מספקת מקורים ותכונות לייצר קשרי C ABI מ- Rust APIs. היא משמשת כאשר סוגים Iroha צריכים לחצות גבול FFI, למשל על ידי קשרי SDK או אינטגרציות מארגנים.
+ה-SDK של Swift, Kotlin, Java ו-.NET קוראים לקוד Rust של Iroha דרך ספריית native אחת, `connect_norito_bridge`. הדף הזה מסביר מה הספרייה עושה, איך כל SDK טוען אותה ואיך לקרוא לה מקוד משלכם שתואם ל-C.
+
+רוב היישומים לעולם אינם קוראים לספרייה ישירות. השתמשו ב-[SDK](/he/guide/tutorials/index.md) אם קיים אחד לשפה שלכם.
 
 ## למה FFI {#why-ffi}
 
-פונקציה היא יחידה די מופשטת, ובזמן שרוב השפות מסכימות על מה צריכה לעשות פונקציה, הדרך בה פונקציות ייצגו שונה מאוד. יתר על כן, בשפות מסוימות, כגון Rust, ההשלכות של קריאת פונקציה והדברים שמותר לו לעשות הם גם שונים. כאשר Rust APIs צריך להתקשר משפה אחרת או מסביבה מארח שונה, Iroha משתמש בשטח פונקציה זרה (FFI) כדי לשוויון את השטח של המשחק.
+ממשק פונקציות זרות (FFI) מאפשר לקוד בשפה אחת לקרוא לקוד בשפה אחרת. Iroha משתמשת בו כדי שכל SDK יריץ אותו מימוש Rust של הפעולות שבהן הבדל קטן היה יוצר בעיית אבטחה:
 
-הסטנדרט העיקרי המשמש כיום הוא אינטרפייס בינארי יישום C. זה פשוט, זמין באופן נרחב, ויציב. בעיקרון, אתה יכול לעשות הכל ידוע, אבל Iroha מספק את הקופסא `iroha_ffi` כדי לייצר פונקציות תאימות ל- FFI מתוך קיים Rust API.
+- בדיקה של כתובות חשבון, שמות דומיינים ושמות אחרים
+- קידוד הוראות וחתימה על עסקאות
+- יצירה ובדיקה של הוכחות באפס ידיעה להעברות פרטיות ולשיחות Kaigi פרטיות
+- הפעלת הארנק הלא מקוון של Kagemusha
 
-כמובן, אפשר לממש זאת בדרך משלכם. ה-crate `iroha_ffi` רק מייצר את הקוד שבכל מקרה היה עליכם לכתוב. כתיבה ידנית של קוד התבנית הנדרש מחייבת מידה רבה של הקפדה ומשמעת. כל קריאה לפונקציה שחוצה את גבול ה-FFI היא `unsafe` ועלולה לגרום להתנהגות לא מוגדרת. פתרנו זאת באמצעות טיפוסי `repr(C)` **יציבים**.
+SDK שאינו יכול לטעון את הספרייה מדווח על שגיאה בפעולות האלה. הוא אינו עובר למימוש אחר כחלופה.
 
-::: info
+## איך כל SDK טוען קוד native {#how-each-sdk-loads-native-code}
 
-יוצא מן הכלל היחידי הם מדריכים. הבדיקת חוסר תוקף ואת החשיבות לא ניתן ליישם באופן גלובלי, ולכן מדריכים בר-אוטים (כרגיל) משמשים רק במקרים יוצאי דופן. בהתחשב בכך שאנו מספקים מעטפות תוכנה סביב כמעט כל מקרה של אובייקט במודל נתונים Iroha, אתה לא צריך להשתמש בנקודות ראיות בכלל.
+| SDK | ספריית native | איך היא נטענת |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Swift | `connect_norito_bridge` | `NoritoBridge.xcframework` סטטי, שמקושר באמצעות Swift Package Manager |
+| Kotlin ו-Java | `connect_norito_bridge` | JNI. חבילות Android כוללות אותה; בדיקות JVM במחשב המארח קוראות את התיקייה שב-`IROHA_NATIVE_LIBRARY_PATH` |
+| C# / .NET | `connect_norito_bridge` | P/Invoke. חבילת NuGet מכילה בניות ל-`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` ו-`win-x64` |
+| JavaScript / TypeScript | `iroha_js_host` | תוסף Node.js שנבנה באמצעות `npm run build:native`; נקודות הכניסה לדפדפן אינן משתמשות בו |
+| Python | `iroha_native._crypto` | מודול הרחבה של Python ב-wheel הנפרד `iroha-native` |
+| Rust | אין | יישומים משתמשים ישירות ב-crates של Rust |
+
+הספריות של JavaScript ושל Python הן crates נפרדים של Rust. שאר הדף עוסק ב-`connect_norito_bridge`.
+
+## בניית הגשר {#build-the-bridge}
+
+בנו אותו מאותה גרסת קוד כמו ה-SDK והצומת:
+
+```bash
+cargo build --locked --release -p connect_norito_bridge --lib
+```
+
+הבנייה מפיקה ספרייה דינמית, ספרייה סטטית וספריית Rust. הצהרות ה-C נמצאות ב-[`connect_norito_bridge.h`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/include/connect_norito_bridge.h). לפלטפורמות Apple, השתמשו ב-[`scripts/build_norito_xcframework.sh`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/scripts/build_norito_xcframework.sh), שאורז את הספרייה עבור Swift Package Manager.
+
+## בדיקת הגרסה תחילה {#check-the-version-first}
+
+לספרייה ולקובץ הכותרת שלה יש גרסת ABI (ממשק בינארי של יישומים) אחת משותפת. השוו ביניהן לפני כל קריאה אחרת, ועצרו אם הן שונות:
+
+```c
+#include <stdio.h>
+#include "connect_norito_bridge.h"
+
+int main(void) {
+    if (connect_norito_bridge_abi_version() != CONNECT_NORITO_BRIDGE_ABI_VERSION) {
+        fprintf(stderr, "bridge and header do not match\n");
+        return 1;
+    }
+    return 0;
+}
+```
+
+הגרסה בגרסת הקוד הזאת היא `34`. המספר לבדו אינו מוכיח שפונקציה קיימת, ולכן תוכנית שטוענת את הספרייה בזמן ריצה חייבת גם לאתר כל פונקציה שהיא זקוקה לה.
+
+## כללים לקריאה לפונקציות {#calling-rules}
+
+הפונקציות של C פועלות לפי אותו דפוס:
+
+- **ערך מוחזר.** `0` פירושו הצלחה. מספר שלילי הוא קוד שגיאה. קובץ הכותרת נוקב בשמות הקודים ומתאר כל פונקציה ששונה מכך.
+- **קלט.** העבירו מצביע ואורך. מחרוזות הן UTF-8 ואינן זקוקות לבית אפס בסוף.
+- **פלט.** העבירו כתובת של מצביע וכתובת של אורך. בהצלחה, הספרייה מקצה מאגר זיכרון וממלאת את שניהם.
+- **בעלות.** מאגר זיכרון שהוחזר שייך לכם, ואתם חייבים לשחרר אותו באמצעות `connect_norito_free`. אל תשתמשו בפונקציה `free` של C.
+- **נתונים פרטיים.** שחררו מאגרי זיכרון שהתקבלו מן הפונקציות `iroha_privacy_*` באמצעות `iroha_privacy_free_buffer`, שגם מוחקת את תוכן הזיכרון.
+
+::: warning
+
+הספרייה אינה יכולה לבדוק שמצביע תקין. אורך שגוי, מאגר זיכרון שמשתמשים בו אחרי שחרורו או פלט שחופף לקלט הם התנהגות לא מוגדרת.
 
 :::
 
 ## דוגמה {#example}
 
-הנה דוגמא של יצירת קשר:
+הפונקציה הזאת בודקת כתובת חשבון עבור רשת אחת וקוראת את מזהה החשבון שלה, שאורכו 50 בתים:
 
-```rust
-#[derive(FfiType)]
-struct DaysSinceEquinox(u32);
+```c
+#include <stdint.h>
+#include <string.h>
+#include "connect_norito_bridge.h"
 
-#[ffi_export]
-impl DaysSinceEquinox {
-    pub fn update_value(&mut self, a: &u8) {
-        self.0 = *a as u32;
+int read_account_id(const char *address, uint16_t network, uint8_t account_id[50]) {
+    uint8_t *canonical = NULL, *error = NULL;
+    unsigned long canonical_len = 0, error_len = 0;
+    uint16_t prefix = 0;
+
+    int32_t status = connect_norito_account_address_parse(
+        address, strlen(address), network, 1,
+        &canonical, &canonical_len, &prefix, &error, &error_len);
+
+    int ok = status == 0 && canonical_len == 50;
+    if (ok) {
+        memcpy(account_id, canonical, 50);
     }
+    connect_norito_free(canonical);
+    connect_norito_free(error);
+    return ok ? 0 : -1;
 }
 ```
 
-הדוגמה לעיל יוצרת את החיבורים הבאים עם `DaysSinceEquinox` המוצג כמרכיב חיוור:
+הארגומנט הרביעי קובע ש-`network` הוא מבחין השרשרת הצפוי. אם הכתובת שגויה, הפונקציה מחזירה `-200`, ו-`error` מכיל תיאור JSON. ראו [כתובות חשבון I105](./i105.md) לפורמט.
 
-```rust
-pub extern fn DaysSinceEquinox__update_value(handle: *mut DaysSinceEquinox, a: *const u8) -> FfiReturn {
-    // function implementation
-}
-```
+## פונקציות נפוצות {#common-functions}
 
-## FFI דור מחייב {#ffi-binding-generation}
+| משימה | פונקציה |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| קריאה או כתיבה של כתובת חשבון | `connect_norito_account_address_parse`, `connect_norito_account_address_render` |
+| בדיקת מפתח ציבורי לפני גזירת חשבון ממנו | `connect_norito_account_public_key_admit_v1` |
+| בדיקת שם `domain.dataspace` | `connect_norito_domain_id_validate_v1` |
+| בדיקת שם | `connect_norito_name_validate_v1` |
+| חתימה על מטען עסקה מקודד | `connect_norito_sign_transaction_payload_v1` |
+| הצגת עסקה חתומה כ-JSON | `connect_norito_decode_signed_transaction_json_v1` |
+| המרת הוראה אחת בין שני מבני Norito | `connect_norito_transcode_instruction_v1` |
 
-הקופסא `iroha_ffi` משמשת כדי ליצור פונקציות שניתן לקרוא באמצעות FFI. בהתחשב בתבניות ובשיטות של `Rust`, הן מייצרות את הקוד `unsafe` שתצטרך כדי לחצות את גבול הקישור.
+פונקציות שתלויות ב[מבנה Norito](./norito.md) מקבלות אותו כארגומנט: `CONNECT_NORITO_LAYOUT_CURRENT` (`0`) או `CONNECT_NORITO_LAYOUT_DENSE` (`1`). הספרייה לעולם אינה מנחשת את המבנה מתוך הבתים.
 
-סוג Rust הופך לסוג robust `repr(C)` שיכול לחצות את הגבול של FFI עם `FfiType::into_ffi`. זה הולך גם בדרך ההפוכה: סוג FFI `ReprC` הופך לסוגי `Rust` באמצעות `FfiType::try_from_ffi`.
-
-::: warning
-
-שימו לב כי ההשפעה הפוכה היא טועה וניתן לגרום להתנהגות לא מוגדרת. בעוד שאנחנו יכולים לעשות את כל המאמצים כדי למנוע את הטעויות הברורות ביותר, אתה חייב להבטיח את נכונות התוכנית בקצה שלך.
-
-:::
-
-המאפיינים העיקריים שמאפשרים את ייצור החיבור הם `ReprC`, `FfiType`, ו `FfiConvert`.
-
-|תכונה |תיאור |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|`ReprC` | המאפיין הזה מייצג סוג חזק שמתאים ל- C ABI. סוג זה יכול להיות משותף בבטחה FFI גבולות.                                                                |
-|`FfiType` | תכונה זו מגדירה `ReprC` סוג עבור נתון `Rust` סוג. `ReprC` סוג זה משמש במקום של `Rust` טופס ב API של המוצר FFI תפקוד. |
-|`FfiConvert` | תכונה זו מגדירה שתי שיטות. `into_ffi` ו `try_from_ffi` שימשו לבצע את ההפוך של `Rust` סוג "ל" או "מה" `ReprC` סוג.                                |
-
-שימו לב שאין העברה של הבעלות על FFI למעט סוגים של מדביקים לא ברורים. כל הסוגים האחרים הנושאים הבעלות, כגון `Vec<T>`, מקלנים.
-
-### שם: מאנגלינג {#name-mangling}
-
-שימו לב לשימוש בסימנים כפולים בשמות שנוצרו של אובייקטי FFI:
-
-- עבור שיטת `inherent_fn` המוגדרת על מבנה `StructName`, השם FFI יהיה `StructName__inherent_fn`.
-- עבור שיטת `MethodName` מתוך תכונה `TraitName` בתבנית `StructName`, השם FFI יהיה `StructName__TraitName__MethodName`.
-- כדי להגדיר את השדה `field_name` במבנה `StructName`, השם של הפונקציה FFI יהיה `StructName__set_field_name`.
-- כדי לקבל את השדה `field_name` במבנה `StructName`, השם של פונקציה FFI יהיה `StructName__field_name`.
-- כדי לקבל את השדה המשתנה `field_name` במבנה `StructName`, השם של פונקציה FFI יהיה `StrucuName__field_name_mut`.
-- עבור `module_name::fn_name`, השם של FFI יהיה `module_name::__fn_name`.
-- עבור traits שאינם גנריים ושאפשר לשתף את המימוש שלהם ב־FFI (ראו `Clone` להלן), שם ה־FFI יהיה `module_name::__clone`.
-
-  ```rust
-  impl Clone for Type1 {
-      fn clone(&self) -> Self;
-  }
-  impl Clone for Type2 {
-      fn clone(&self) -> Self;
-  }
-  ```
+קובץ הכותרת מצהיר גם על פונקציות לעמלות קמעונאיות, לבדיקות של עסקאות שאושרו סופית, לסליקות פרטיות, ל-Kaigi, להצבעות של הפרלמנט, ל-SoraFS ולארנק Kagemusha. [ה-README של הגשר](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/README.md) מתאר את כללי האבטחה שלהן.

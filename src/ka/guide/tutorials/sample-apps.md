@@ -1,23 +1,41 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: 4979ab2c52eba4040d7f003f3da73dbc333fa7e047b0259816d0d34f97377749
+translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# ნიმუშები და რეცეპტები {#samples-and-recipes}
+# ნიმუშები და მაგალითები {#samples-and-recipes}
 
-Iroha წყარო რეპოზიტორი შეიცავს SDK რეცეპტებს და ტესტის სუიტებს, რომლებიც აკონტროლებენ იმავე რევიზიონს, რაც კვანძია.
+Iroha-ს საწყისი კოდის რეპოზიტორია შეიცავს SDK-ის მაგალითებსა და ტესტების ნაკრებებს, რომლებიც კვანძის იმავე რევიზიას შეესაბამება.
 
-## JavaScript რეცეპტები {#javascript-recipes}
+## Rust მაგალითები {#rust-examples}
 
-[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes) შეიცავს კონკრეტულ მაგალითებს დეტერმინისტური ტრანზაქციების გადანაწილების შესახებ; Nexus აპლიკაციის გადარიცხვა, NFT და ანგარიშის განმეორება, ISO ხიდების ნაკადები და Torii ყველა რეცეპტი დოკუმენტებს, თუ ის მუშაობს ოფლაინ ან საჭიროებს პირდაპირი Torii API საბოლოო წერტილი.
+[`crates/iroha/examples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples) ორ პროგრამას შეიცავს. `tutorial.rs` არეგისტრირებს ანგარიშსა და აქტივის განსაზღვრებას, შემდეგ კი აქტივს გამოუშვებს და ანადგურებს. `nexus_app_transfer.rs` აჩვენებს, როგორ სთხოვს აპლიკაცია საფულეს გადარიცხვის ხელმოწერას; ის სიმულირებულ საფულესა და კვანძს იყენებს.
+
+## JavaScript მაგალითები {#javascript-recipes}
+
+[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes) შეიცავს ცალკეულ თემებზე მორგებულ მაგალითებს: ტრანზაქციების დეტერმინისტული დაჯგუფება, Nexus აპლიკაციის გადარიცხვები, NFT-ებისა და ანგარიშების გადავლა, ISO ხიდის პროცესები და Torii-ს ნაკადური გადაცემა. თითოეულ მაგალითში აღნიშნულია, მუშაობს ის ოფლაინ თუ Torii-ს მოქმედი ენდპოინტი სჭირდება.
+
+[`examples/walletless-follow-game`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/walletless-follow-game) სტატიკური ვებგვერდია. ის ბრაუზერში სესიის გასაღებს ქმნის და ამზადებს ტრანზაქციას, რომელსაც სპონსორი JavaScript SDK-ით აწერს ხელს და აგზავნის.
 
 ## Swift და iOS {#swift-and-ios}
 
-გამოიყენეთ `IrohaSwift/Tests/IrohaSwiftTests` იმ მაგალითებისათვის, რომლებიც გადამოწმებულია დენის Swift SDK მიმართულებით. იხილეთ [Swift და iOS](/ka/guide/tutorials/swift.md) შეფუთვისა და ხიდის მოწყობის შესახებ.
+მიმდინარე Swift SDK-თან შემოწმებული მაგალითებისთვის გამოიყენეთ `IrohaSwift/Tests/IrohaSwiftTests`. პაკეტისა და ხიდის მომზადება იხილეთ გვერდზე [Swift და iOS](/ka/guide/tutorials/swift.md).
+
+[`examples/ios`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/ios) შეიცავს სანიმუშო აპლიკაციებს: `ConnectMinimalApp` საფულესთან კავშირს ამზადებს, ხოლო `NoritoDemo` და `NoritoDemoXcode` SwiftUI აპლიკაციებია.
 
 ## Android {#android}
 
-ახალი Android მუშაობა, გამოიყენეთ Kotlin-პირველად `core-jvm`, `client-android`, და `offline-wallet-android` მოდულები აღწერილია: [Kotlin, Android, და ჯავა](/ka/guide/tutorials/kotlin-java.md). სააგენტო Kotlin SDK არის კანონიკური საწყისი წერტილი Android მომხმარებლისთვის.
+Android-ისთვის ახალი პროექტის დაწყებისას გამოიყენეთ პირველ რიგში Kotlin-ისთვის შექმნილი მოდულები `core-jvm`, `client-android` და `kagemusha-wallet-android`, რომლებიც აღწერილია გვერდზე [Kotlin, Android და Java](/ka/guide/tutorials/kotlin-java.md). Android-ის მომხმარებლებისთვის კანონიკური საწყისი წერტილი Kotlin SDK-ია.
+
+[`examples/android`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/android) შეიცავს ორ აპლიკაციას, რომლებიც Kotlin SDK-ს იყენებს: ოპერატორის კონსოლსა და საცალო მომხმარებლის საფულეს, რომელიც ოფლაინ ხელმოწერილ ტრანზაქციებთან მუშაობს.
+
+## C# {#c}
+
+[`csharp/samples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/csharp/samples) ორ კონსოლურ პროგრამას შეიცავს. ერთი კვანძიდან კითხულობს მონაცემებს და ხელს აწერს გადარიცხვას, რომლის საკომისიოც შეფასებულია. მეორე კონფიდენციალურ ჩანაწერებს გამოისყიდის. დაყენება აღწერილია გვერდზე [C# და .NET](/ka/guide/tutorials/csharp.md).
+
+## Kotodama კონტრაქტები {#kotodama-contracts}
+
+[`examples/coffee-club`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/coffee-club) [Musubi](/ka/guide/tutorials/musubi.md)-ს სრული პაკეტია: კონტრაქტი, რომელიც საპრიზო ქულებს ითვლის, ოთხი ტესტით. მის გვერდით მდებარე დირექტორიებიდან `hello`, `map`, `nft` და `transfer` თითოეულში ერთი მოკლე კონტრაქტი და მისი კომპილირებული ბაიტკოდია.

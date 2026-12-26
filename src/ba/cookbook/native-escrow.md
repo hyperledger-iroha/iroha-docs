@@ -1,37 +1,38 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Протоколға индерелгән актив эскроуы {#native-asset-escrow}
+# Активтар өсөн реестрҙағы эскроу {#native-asset-escrow}
 
 ## Һөҙөмтә {#outcome}
 
-Баҙар эскроуы менән тәғәйен урынға бәйле актив йоҙағы араһында һайлағыҙ, ағымдағы типланған тормош циклын Rust йәки Python менән үтәгеҙ, һәр ҡабатлауҙы үҙегеҙ күҙәткән ҡалған суммаға бәйләгеҙ һәм JavaScript аша протоколға индерелгән Kotodama эскроу интерфейсын компиляциялағыҙ.
+Сауҙа майҙансығы эскроуын йәки активты билдәле бер алыусы өсөн бикләүҙе һайлағыҙ. Rust йәки Python ярҙамында хәҙерге йәшәү циклының типтары билдәләнгән ғәмәлдәрен үтәгеҙ. Бикләү менән бәйле ғәмәлде ҡабатлап ҡараған һайын уны үҙегеҙ уҡыған ысын ҡалдыҡҡа бәйләгеҙ. JavaScript аша Kotodama-ның реестрҙағы эскроу интерфейсын компиляциялағыҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- Санлы активтар билдәләмәһе һәм етерлек күләмдә булған асыусы/сатыусы.
-- Берҙән-бер асҡыс менән финансланған I105 клиенттар өсөн һәр партияһы баҫҡыс тапшыра. ҡулланыу туранан-тура вәкәләтле иҫәп түләүле `fee_payment` маҡсат, уның түләү активы ағымдағы Taira faucet-ҡа яуап биреү; активты ҡуймағыҙ ID документтарҙан.
-- Хәҙерге Rust йәки Python SDK Iroha commit `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- өсөн JavaScript компилятор миҫалы, Node.js 24 плюс урындағы төҙөлгән `@iroha/iroha-js` пакеты һәм уның сығышы `iroha_js_host`; күҙәтеү [JavaScript SDK сығанаҡ төҙөлөшөн көйләү](/ba/guide/tutorials/javascript.md#build-from-source). Браузер төҙөү тәьмин ителергә тейеш `compilerUrl` урындағы хужаны йөкләү урынына.
-- Taira активтар күсереү һәм һаҡланыу инструкцияларын ҡабул итергә тейеш. Аҡса хужалары ғәҙәттәгесә йәшәү циклын ҡуллана ала, әгәр уларҙың актив сәйәсәте рөхсәт итһә; бәхәстәрҙе хәл итеү өсөн глобаль `CanResolveEscrowDispute` рөхсәтен талап итә.
+- Һанлы актив билдәләмәһе һәм ошо активтың етерлек берәмегенә эйә булған эскроу асыусы йәки һатыусы.
+- Аҙымдарҙың береһен үтәү өсөн транзакция ебәргән һәр яҡҡа бер асҡыслы, балансы тулыландырылған I105 аккаунты кәрәк. Һәр яҡ үҙ транзакциялары өсөн селтәр комиссияһын үҙе түләй.
+- Iroha репозиторийының `a75648058b70af6a961af0570ed8142520aeca8b` коммитындағы Rust йәки Python SDK-ның ағымдағы версияһы.
+- JavaScript компиляторы миҫалы өсөн — Node.js 24, локаль рәүештә йыйылған `@iroha/iroha-js` пакеты һәм уның платформаға хас `iroha_js_host` хосты. [JavaScript SDK-ны сығанаҡ кодтан йыйыуға әҙерлек](/ba/guide/tutorials/javascript.md#build-from-source) бүлегендәге күрһәтмәләрҙе үтәгеҙ. Браузер өсөн йыйылмаларҙа платформа хостын тейәү урынына `compilerUrl` ҡиммәтен бирергә кәрәк.
+- [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр йәки яҡтар активҡа эйә булған башҡа селтәр. Актив сәйәсәте рөхсәт итһә, хужалар ғәҙәти йәшәү циклын ҡуллана ала. Бәхәсте хәл итеү өсөн глобаль `CanResolveEscrowDispute` рөхсәте кәрәк.
 
-Баҙарҙа эскроу моделдәрен һатыусы, һатып алыусы, селтәрҙән тыш түләү һәм сығарыу. Дөйөм бикләүҙәр тәғәйенләнешен һәм мөмкинселек буйынса айырым сығарыу хоҡуғын атай; улар өлөшләтә түләтеүҙе, бөтөрөүҙе һәм ваҡытын тамамлауҙы тәьмин итә.
+Сауҙа майҙансығы эскроуы моделендә һатыусы, һатып алыусы, блокчейндан тыш түләү һәм активты яуаплы һаҡлауҙан сығарыу ҡаралған. Дөйөм тәғәйенләнешле бикләүҙә алыусы һәм, кәрәк булһа, активты һаҡлауҙан сығарырға вәкәләтле айырым аккаунт күрһәтелә. Бикләнгән активты өлөшләтә алырға, бикләүҙе ғәмәлдән сығарырға йәки мөҙҙәте үткәс тамамларға мөмкин.
 
 ## Аҙымдар {#steps}
 
-### 1. Rust менән баҙарҙа һаҡланған аҡсаны тултырығыҙ {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust телендә сауҙа майҙансығы эскроуын тамамлау {#_1-complete-a-marketplace-escrow-with-rust}
 
-Был функция ысын типтағы IDs һәм клиенттарҙы ала. Ул 40 берәмекте аса, һатып алыусыға сылбырҙан тыш түләүҙе ҡабул итергә һәм билдәләргә мөмкинлек бирә, һуңынан һатыусыға һаҡлыҡты азат итергә мөмкинлек бирә. Һәр тапшырыу хоҡуҡ түләүсе исемен `FeePaymentIntent` аша атай.
+Был функция типтары билдәләнгән ысын ID ҡиммәттәрен һәм клиенттарҙы ҡабул итә. Ул 40 берәмеккә эскроу аса, һатып алыусыға тәҡдимде ҡабул итеп, блокчейндан тыш түләү башҡарылғанын билдәләргә, шунан һатыусыға активты яуаплы һаҡлауҙан сығарырға мөмкинлек бирә. Һәр ебәреүҙә `FeePaymentIntent` аша комиссияны түләүсе итеп вәкәләтле аккаунт күрһәтелә, ә `submit` транзакцияның статусы Applied булғас эшен тамамлай.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-Һаҡлыҡ иҫәбенә иҫәп-хисап менән идара ителә. Ғәҙәттәгесә активтарҙы күсереү өсөн токен биреү актив һаҡлыҡты гарантиялы тормош циклынан тыш файҙаланыуға мөмкин итмәй.
+`EscrowId::new(Hash::new("your-offer-name"))` исем буйынса эскроу ID-һын иҫәпләп сығара. Яуаплы һаҡлау аккаунты менән реестр идара итә. Активты күсереү өсөн ғәҙәти рөхсәт токенын биреү эскроуҙың йәшәү циклынан тыш яуаплы һаҡлауҙағы активтарҙы сығарып алырға мөмкинлек бирмәй.
 
-### 2. Python менән дөйөм бикләүҙе асығыҙ һәм өлөшләтә төшөрөгөҙ. {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python телендә дөйөм бикләү булдырыу һәм аҡсаның бер өлөшөн алыу {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Азат итеү власы ҡул ҡуйылған туғандаш яҙманан яҙылыу алдынан һорау ала. был теүәл `remaining_amount` тапшырыу оптимистик бер үк ваҡытталыҡ бирә: һаҡлыҡты ике тапҡыр дебютлау урынына, иҫкергән параллель ғариза кире ҡағыла.
+Активты һаҡлауҙан сығарырға вәкәләтле аккаунт уны алыр алдынан реестрҙағы ҡултамғалы яҙманы һорай. Тап шул `remaining_amount` ҡиммәтен тапшырыу параллель ғәмәлдәрҙе оптимистик ысул менән контролдә тоторға мөмкинлек бирә. Яуаплы һаҡлауҙағы сумманы ике тапҡыр алыу урынына иҫкергән мәғлүмәтле параллель һорау кире ҡағыла.
+
+[Python буйынса аҙымлап өйрәнеү ҡулланмаһында](/ba/guide/tutorials/python.md) күрһәтелгәнсә, бер аныҡ селтәр өсөн клиент булдырығыҙ:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Функция ошо клиентты, яҡтарҙың аккаунт ID ҡиммәттәрен һәм йәшерен асҡыстарының эшкәртелмәгән байттарын ҡабул итә. SDK `escrow_id` тексының хешын иҫәпләп, реестрҙағы эскроу ID-һын таба.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK автоматик һорау бирә ала, әгәр `expected_remaining_amount` ҡалдырылһа, әммә күҙәтелгән ҡиммәтте тапшырыу ҡул ҡуйылған иҡтисади алдан билдәләүҙе ҡушымта кодында күренеп тора.
+`fee_payment` тапшырмаһағыҙ, комиссияны ҡул ҡуйыусы аккаунт түләй.
 
-Rust бикләү ағымы өсөн, ағымдағы конструкторҙар шулай уҡ күҙәтелгән күләмде талап итә:
+`expected_remaining_amount` күрһәтелмәһә, Python SDK ҡалдыҡты автоматик рәүештә һорай ала. Әммә үҙегеҙ уҡыған ҡиммәтте тапшырһағыҙ, ҡултамға менән раҫланған иҡтисади тәүшарт ҡушымта кодында асыҡ күренә.
+
+Rust телендә бикләү менән эшләгәндә лә хәҙерге конструкторҙарға үҙегеҙ уҡыған сумманы тапшырырға кәрәк:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` өс баһа ала; `CancelAssetLock::new` ике. көтөлгән ҡалған сумманы ситләтеү иҫке, хәүефһеҙ булмаған саҡырыу формаһын һүрәтләй.
+`DrawdownAssetLock::new` өс ҡиммәт ҡабул итә, ә `CancelAssetLock::new` — ике. Бикләнгән сумма башҡаса булһа, икеһе лә һорауҙы кире ҡаға.
 
-### 3. Kotodama иҫәбенә JavaScript иҫәбен алыу. {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript аша Kotodama эскроу интерфейсын компиляциялау {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript тибы булмаған урындағы күрһәтмәләрҙе уйлап табырға кәрәкмәй. Хәҙерге компилятор иҫәп-хисап ҡаҙнаһы эскровының Kotodama составында төҙөлгәнен аса; урынлаштырыу һәм саҡырыуҙар һуңынан [Аҡыллы килешеү төҙөү һәм урынлаштырыу](./smart-contracts.md).
+JavaScript-та реестр өсөн типтары билдәләнмәгән инструкциялар уйлап сығарырға кәрәкмәй. Хәҙерге компилятор Kotodama-ла реестрға индерелгән эскроу функцияларын ҡулланырға мөмкинлек бирә. Артабан йәйелдереү һәм саҡырыу өсөн [Смарт-контракт төҙөү һәм йәйелдереү](./smart-contracts.md) бүлегендәге күрһәтмәләрҙе үтәгеҙ.
 
-`native_escrow.ko` тип һаҡлағыҙ:
+Был кодты `native_escrow.ko` исеме менән һаҡлағыҙ:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Түбәндәгеләрҙе `compile-native-escrow.mjs` тип һаҡлағыҙ һәм был мәғлүмәтте Node.js сығанағынан туплау өсөн ҡулланығыҙ:
+Түбәндәге кодты `compile-native-escrow.mjs` исеме менән һаҡлағыҙ һәм уның ярҙамында тап ошо сығанаҡ кодты Node.js аша компиляциялағыҙ:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-Кәрәкле шарттарҙа һүрәтләнгән сығанаҡ-төҙөлгән пакет мөхитенән уны эшләтеп ебәреү:
+Уны алдан үтәлергә тейешле шарттар бүлегендә тасуирланған, пакет сығанаҡ кодтан йыйылған мөхиттә эшләтеп ебәрегеҙ:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## Тикшереү {#verify}
 
-Баҙар escrow-һы өсөн release-тан һуң `FindAssetEscrowById` һәм ике яҡтың да asset holdings-тарын query итегеҙ. Яҙма `Released` хәлдә булырға, ҡабул иткән һатып алыусыны атарға һәм custody ҡалмағанын күрһәтергә тейеш. Өҫтәге Python lock өсөн ҡайтарылған ID-ны һаҡлап, signed query-ҙы ҡабатлағыҙ:
+Сауҙа майҙансығы эскроуында активты һаҡлауҙан сығарғас, `FindAssetEscrowById` уҡыу һорауын ебәрегеҙ һәм ике яҡтың да актив баланстарын һорағыҙ. Яҙманың статусы `Released` булырға, унда тәҡдимде ҡабул иткән һатып алыусы күрһәтелергә һәм яуаплы һаҡлауҙа бер нәмә лә ҡалмауы күренергә тейеш. Юғарылағы Python миҫалында бикләү өсөн ҡайтарылған ID-ны һаҡлағыҙ һәм ҡултамғалы уҡыу һорауын ҡабатлағыҙ:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Шулай уҡ киләсәктең активтарын һорау һәм уның дүрт берәмеккә артҡанын раҫлау. Транзакция квитанцияһы иҫәбеһеҙ һәм тәғәйенләнешенән һуң билдәләнмәгән, тулы булмаған тикшереү булып тора.
+Алыусының актив балансын да һорағыҙ һәм уның дүрт берәмеккә артыуын раҫлағыҙ. Эскроу яҙмаһын һәм ғәмәлдән һуң алыусының торошон тикшермәйенсә, транзакция квитанцияһы буйынса ғына тулы тикшереү үткәреп булмай.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- `Not permitted` асылған ваҡытта, ғәҙәттә, орган һайланған активты һаҡ аҫтына ала алмай тигәнде аңлата. Яуызлыҡтарҙы хәл итеүгә айырым глобаль `CanResolveEscrowDispute` Ҡапҡа.
-- `expected remaining amount` кире ҡағыу оптимистик-конкуренция конфликты булып тора. рекорды ҡабаттан һорағыҙ, башҡа түләтеү / бөтөрөү ҡаралғанмы икәнен хәл итегеҙ һәм яңы күрһәтмәгә ҡул ҡуйығыҙ, тик әгәр яңы дәүләт ҡабул ителә икән.
-- Бары тик конфигурацияланған иреккә сығарыу органы ғына ышаныслы бик төшөрә ала. Юлға сығыу урыны аҡсаны аласаҡ өсөн генә уны иреккә сығара алмай.
-- Баҙарҙа сығарыу ҡабул итеү һәм түләү ебәреү дәүләтенән һуң ғына ғәмәлдә була; ғәмәлдән сығарыу тәүге йәшәү циклы дәүләттәренә генә сикләнә.
-- Иҫәпкә алыу ваҡыты иҫәбенә ҡулланыу. `ExpireAssetLock` үтәсәгенә дәлил итеп урындағы система сәғәтеенең ваҡытын ҡарамағыҙ.
-- Аҡсаны түләмәй ҡалһа, был ғүмер циклы этабын тапшырған яҡҡа ҡарай. Фонд һатып алыусыһы, һатыусы/асыҡлаусы һәм иреккә сығарыу власы үҙ аллы Taira.
+- Эскроу асҡанда `Not permitted` яуабы килһә, ғәҙәттә, вәкәләтле аккаунт һайланған активты яуаплы һаҡлауға күсерә алмай. Бәхәстәрҙе хәл итеү өсөн `CanResolveEscrowDispute` глобаль рөхсәте айырым тикшерелә.
+- `expected remaining amount` тигән сәбәп менән кире ҡағыу параллель ғәмәлдәрҙе оптимистик ысул менән контролдә тотҡанда ҡаршылыҡ тыуыуын аңлата. Яҙманы ҡабат уҡығыҙ, икенсе ғәмәлдә бикләнгән активтың бер өлөшөн алыу йәки бикләүҙе ғәмәлдән сығарыу ниәтләнгәнме икәнен асыҡлағыҙ һәм яңы торош һеҙгә яраһа ғына яңы инструкцияға ҡул ҡуйығыҙ.
+- Активты сығарыу ышанып тапшырылған осраҡта бикләнгән активты конфигурацияла күрһәтелгән вәкәләтле аккаунт ҡына ала ала. Алыусының был аҡсаны аласағы ғына уға активты һаҡлауҙан сығарыу хоҡуғын бирмәй.
+- Сауҙа майҙансығында активты тәҡдим ҡабул ителеп, түләү ебәрелгән тигән торошҡа күскәс кенә һаҡлауҙан сығарырға мөмкин. Ғәмәлдән сығарыу йәшәү циклының унан алдағы тороштарында ғына рөхсәт ителә.
+- Мөҙҙәттең үтеүе реестрҙағы ваҡыт буйынса билдәләнә. Локаль сәғәт буйынса көтөү ваҡытының үтеүен `ExpireAssetLock` ғәмәленең уңышлы үтәләсәгенә иҫбатлау тип ҡабул итмәгеҙ.
+- Комиссия түләү хатаһы йәшәү циклының шул аҙымында транзакция ебәргән яҡҡа ҡағыла. Һатып алыусының, һатыусының йәки эскроу асыусының һәм активты һаҡлауҙан сығарырға вәкәләтле аккаунттың баланстарын айырым-айырым тулыландырығыҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Ҡатырылған commit-та протокол эскроуының инструкция моделе](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Ҡатырылған commit-та протокол эскроуының интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python конфиденциаль клиенттарҙың билдәләнгән commit буйынса алымдары](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama фиктив commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko) буйынса урындағы депозит өлгөһө
-- [Протоколға индерелгән актив эскроуы](/ba/blockchain/escrow.md)
-- [Функциональ активтар](./fungible-assets.md)
-- [Рөхсәт һәм ролдәр](./permissions-and-roles.md)
+- [Беркетелгән коммитта реестрҙағы эскроу инструкциялары моделе](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [Беркетелгән коммитта реестрҙағы эскроу өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Беркетелгән коммитта Python клиентының эскроу менән эшләү методтары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Беркетелгән коммитта Kotodama телендә реестрҙағы эскроу миҫалы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Активтар өсөн реестрҙағы эскроу](/ba/blockchain/escrow.md)
+- [Үҙ-ара алмаштырыла торған активтар](./fungible-assets.md)
+- [Рөхсәттәр һәм ролдәр](./permissions-and-roles.md)

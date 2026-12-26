@@ -1,26 +1,26 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: de1805fa06b1b0d23095ebe521aa0573eb46fb0c1f6d2d1791ffaa445fae4b0d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Permissões {#permissions}
 
-As contas precisam de tokens de permissão para várias ações em uma blockchain, por exemplo, para emitir ou queimar ativos.
+As contas precisam de tokens de permissão para várias ações em uma blockchain, por exemplo para cunhar ou queimar ativos.
 
-Existe uma diferença entre uma blockchain pública e uma privada em termos de permissões concedidas aos usuários. Em uma blockchain pública, a maioria das contas possui o mesmo conjunto de permissões. Em uma blockchain privada, presume-se que a maioria das contas não seja capaz de fazer nada fora do princípio de autorização concedido a elas, a menos que a permissão relevante seja explicitamente concedida.
+Uma blockchain pública e uma privada diferem quanto às permissões concedidas aos usuários. Em uma blockchain pública, a maioria das contas tem o mesmo conjunto de permissões. Em uma blockchain privada, presume-se que a maioria das contas não possa fazer nada fora da autoridade que recebeu, a menos que a permissão correspondente seja concedida explicitamente.
 
-Ter permissão para fazer algo significa que a conta possui a correspondente `Permission`. Permissões podem ser concedidas diretamente ou através de um [`Role`](#permission-groups-roles), que agrupa um conjunto de permissões. As permissões são concedidas com o `Grant` instrução. Permissões e funções não expiram; remova-as com o `Revoke` instrução.
+Ter permissão para fazer algo significa que a conta tem a `Permission` correspondente. As permissões podem ser concedidas diretamente ou por meio de um [`Role`](#permission-groups-roles), que agrupa um conjunto de permissões. As permissões são concedidas com a instrução `Grant`. As permissões e os papéis não expiram; remova-os com a instrução `Revoke`.
 
-## Tokens de Permissão {#permission-tokens}
+## Tokens de permissão {#permission-tokens}
 
-Tokens de permissão são objetos tipados definidos pelo executor ativo. Alguns tokens são globais, como `CanManagePeers`, e outros são restritos a um objeto específico de ledger de blockchain, como uma conta, ativo, definição de ativo, domínio, NFT, função ou gatilho.
+Os tokens de permissão são objetos tipados definidos pelo executor ativo. Alguns tokens são globais, como `CanManagePeers`, e outros se restringem a um objeto específico do livro-razão, como uma conta, um ativo, uma definição de ativo, um domínio, um NFT, um papel ou um gatilho.
 
-Aqui estão alguns exemplos de parâmetros usados para vários tokens de permissão:
+Um token tem um `name` e um `payload`. A carga útil contém os parâmetros. Veja alguns exemplos de cargas úteis usadas em vários tokens de permissão:
 
-- Um token que concede permissão para modificar metadados de uma conta específica contém um campo `account`:
+- Um token que concede permissão para modificar os metadados de uma conta específica contém um campo `account`:
 
   ```json
   {
@@ -28,7 +28,7 @@ Aqui estão alguns exemplos de parâmetros usados para vários tokens de permiss
   }
   ```
 
-- Um token que concede permissão para transferir ativos para uma definição de ativo específica possui um campo `asset_definition`:
+- Um token que concede permissão para transferir ativos de uma definição de ativo específica contém um campo `asset_definition`:
 
   ```json
   {
@@ -36,27 +36,47 @@ Aqui estão alguns exemplos de parâmetros usados para vários tokens de permiss
   }
   ```
 
-- Um token global como `CanManagePeers` não possui campos:
+- Um token global como `CanManagePeers` não tem campos, portanto sua carga útil é `null`:
 
   ```json
-  {}
+  null
   ```
 
-### Tokens de Permissão Pré-configurados {#pre-configured-permission-tokens}
+Cada token se aplica somente ao objeto exato que ele indica. Um token para uma definição de ativo não cobre outra definição.
 
-Você pode encontrar a lista de tokens de permissão pré-configurados no capítulo [Referência](/pt/reference/permissions).
+### Tokens de permissão pré-configurados {#pre-configured-permission-tokens}
 
-## Grupos de Permissão (Funções) {#permission-groups-roles}
+A lista de tokens de permissão pré-configurados está no capítulo [Referência](/pt/reference/permissions).
 
-Um conjunto de permissões é chamado de papel. De forma semelhante aos tokens de permissão, os papéis podem ser concedidos usando a instrução `Grant` e revogados usando a instrução `Revoke`.
+### Quem pode conceder uma permissão {#who-can-grant-a-permission}
 
-Antes de conceder um papel a uma conta, o papel deve ser registrado primeiro.
+Você pode conceder uma permissão em dois casos:
 
-Funções são úteis quando várias contas devem receber o mesmo conjunto de permissões. Registre a função uma vez, conceda permissões à função e então conceda ou revogue a função para contas individuais.
+- Você é o proprietário do objeto que o token indica. Por exemplo, o proprietário de uma definição de ativo pode permitir que outra conta cunhe esse ativo, e o proprietário de uma conta pode permitir que outra conta altere os metadados dela.
+- Você já tem o mesmo token. A maioria dos tokens pode ser repassada dessa forma.
 
-### Registrar um novo cargo {#register-a-new-role}
+Alguns tokens são mais restritos. Um consentimento de liquidação, por exemplo, só pode vir do proprietário do saldo. Os tokens mais poderosos, como `CanManagePeers`, `CanManageRoles` e `CanUpgradeExecutor`, só podem ser concedidos no bloco gênesis. A [referência](/pt/reference/permissions.md#who-can-grant-a-token) lista essas exceções.
 
-Vamos registrar um novo papel que, quando concedido, permitirá que outra conta acesse o [metadados](/pt/blockchain/metadata.md) na conta de Mouse:
+## Grupos de permissões (papéis) {#permission-groups-roles}
+
+Um conjunto de permissões é chamado de **papel**. Assim como os tokens de permissão, os papéis podem ser concedidos com a instrução `Grant` e revogados com a instrução `Revoke`.
+
+Antes de conceder um papel a uma conta, é preciso registrar o papel.
+
+Os papéis são úteis quando várias contas devem receber o mesmo conjunto de permissões. Registre o papel uma vez, conceda permissões ao papel e depois conceda ou revogue o papel para contas individuais.
+
+Estas regras se aplicam aos papéis:
+
+| Ação | Do que o signatário precisa |
+| --- | --- |
+| Registrar um papel | `CanManageRoles` e o direito de conceder todas as permissões do papel |
+| Cancelar o registro de um papel | `CanManageRoles` |
+| Conceder ou revogar um papel | O próprio papel e o direito de conceder todas as permissões dele |
+| Adicionar ou remover uma permissão de um papel | O próprio papel e o direito de conceder essa permissão |
+
+### Registrar um novo papel {#register-a-new-role}
+
+Vamos registrar um novo papel que, quando concedido, dará a outra conta acesso aos [metadados](/pt/blockchain/metadata.md) da conta de Mouse. Mouse tem `CanManageRoles` e assina a instrução. O segundo argumento de `Role::new` é a primeira conta a receber o papel:
 
 ```rust
 let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
@@ -64,51 +84,58 @@ let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
     .add_permission(CanModifyAccountMetadata {
         account: mouse_id.clone(),
     });
-let register_role = Register::role(role);
+client.submit(
+    Register::role(role),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
 
 ### Conceder um papel {#grant-a-role}
 
-Após a função ser registrada, Mouse pode concedê-la a Alice:
+Depois que o papel for registrado, Mouse poderá concedê-lo a Alice:
 
 ```rust
-let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+client.submit(
+    Grant::account_role(role_id, alice_id),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
 ```
 
-## Validadores de Permissão {#permission-validators}
+Nos dois exemplos, `client` é um `Client` do SDK para Rust configurado com a conta de Mouse. O [guia de Rust](/pt/guide/tutorials/rust.md) mostra como criar um.
 
-As permissões existem para que apenas contas com o token de permissão necessário possam executar uma ação protegida. O executor padrão verifica as permissões durante a execução de instruções, consultas e expressões.
+## Validadores de permissões {#permission-validators}
 
-A superfície padrão do validador está agrupada por área do livro-razão da blockchain:
+As permissões existem para que somente as contas com o token de permissão exigido possam executar uma ação protegida. O executor padrão verifica as permissões antes de executar uma instrução ou uma consulta.
 
-- gerenciamento de pares de rede
+Os tokens padrão estão agrupados por área do livro-razão:
+
+- gerenciamento de nós
 - domínios e contas
-- ativos, NFTs, e cauções
+- ativos, NFTs e escrows
 - gatilhos
-- funções e permissões
-- executor e ambiente de execução, provas, pontes e módulos SORA/Nexus
+- papéis e permissões
+- executor/ambiente de execução, provas, pontes e módulos da SORA/Nexus
 
-A lista exata de tokens é suportada pela fonte no [Referência de Tokens de Permissão](/pt/reference/permissions.md).
+A lista exata de tokens, extraída do código-fonte, está na [referência de tokens de permissão](/pt/reference/permissions.md).
 
-### Validadores de tempo de execução de software {#runtime-validators}
+### Validadores do ambiente de execução {#runtime-validators}
 
-As verificações de permissão são impostas pelo executor ativo. O executor padrão fornece os validadores de permissão integrados e definições de token, e uma rede pode mudar a política atualizando o executor que utiliza.
+As verificações de permissão são aplicadas pelo executor ativo. O executor padrão fornece os validadores de permissões e as definições de tokens incorporados, e uma rede pode mudar a política atualizando o executor que usa.
 
-Os validadores retornam um veredicto de validação. Um validador pode permitir uma operação, negá-la com um motivo ou pulá-la se a operação estiver fora do escopo desse validador. O juiz selecionado combina esses veredictos para decidir se a instrução, consulta ou expressão pode prosseguir.
+O executor permite uma operação ou a nega informando o motivo. Se uma instrução de uma transação for negada, toda a transação será rejeitada e nenhuma de suas mudanças será aplicada.
 
-## Consultas Suportadas {#supported-queries}
+O executor padrão admite somente as instruções que conhece. A [referência de instruções](/pt/reference/instructions.md#availability) mostra quais instruções precisam de um executor diferente.
 
-Tokens de permissão e funções podem ser consultados.
+## Consultas disponíveis {#supported-queries}
 
-Consultas por funções:
+Os tokens de permissão e os papéis podem ser consultados.
+
+Consultas de papéis:
 
 - [`FindRoles`](/pt/reference/queries.md#accounts-and-permissions)
 - [`FindRoleIds`](/pt/reference/queries.md#accounts-and-permissions)
 - [`FindRolesByAccountId`](/pt/reference/queries.md#accounts-and-permissions)
 
-Consultas para tokens de permissão:
+Consultas de tokens de permissão:
 
 - [`FindPermissionsByAccountId`](/pt/reference/queries.md#accounts-and-permissions)

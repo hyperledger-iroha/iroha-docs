@@ -12,15 +12,18 @@ document, so probe those routes directly when checking a deployment.
 
 ## Component Map
 
-| Component              | Role                                                                                                                                        | Main surfaces                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Soracloud              | Application deployment, hosted services, private model/runtime state, and service lifecycle control.                                        | `/v1/soracloud/*`, `/api/*`, `iroha soracloud service ...`                                   |
-| Inrou                  | Soracloud hosted HTTP runtime for service revisions that need a live HTTP plane.                                                            | Soracloud runtime config, host capability adverts, replica runtime state                 |
-| SoraNet                | Privacy and transport overlay for circuits, relay traffic, VPN, Connect sessions, and streaming routes.                                     | `/v1/connect/*`, `/v1/vpn/*`, SoraNet route metadata                                     |
-| Data Availability (DA) | Availability evidence, commitment, and pin-intent layer for payloads that are referenced by Nexus lanes, SoraFS manifests, and proof flows. | `/v1/da/*`, `FindDaPinIntent*`, `[nexus.da]`                                             |
-| SoraFS                 | Content-addressed storage fabric for manifests, CAR payloads, pinned content, gateway fetches, and proof-of-retrievability flows.           | `/v1/sorafs/*`, `/sorafs/*`, `FindSorafsProviderOwner`                                   |
-| SoraDNS                | Deterministic naming and resolver-attestation layer for SORA-hosted services and content.                                                   | `/v1/soradns/*`, `/soradns/*`, resolver directory events                                 |
-| Aitai                  | App-level fiat and asset settlement corridor backed by native escrow records, not by a separate ledger.                                     | `OpenAssetEscrow`, `FindAssetEscrow*`, `EscrowEventFilter`, Kotodama `escrow_*` builtins |
+| Component | Role | Main surfaces |
+| --- | --- | --- |
+| [Soracloud](#soracloud) | Application deployment, hosted services, and service lifecycle control. | `/v1/soracloud/*`, `/api/*`, `iroha soracloud ...` |
+| [Inrou](#inrou) | Hosted HTTP runtime for Soracloud service revisions that need a live HTTP plane. | Soracloud runtime config, host capability adverts, replica runtime state |
+| [SoraNet](#soranet) | Three-hop reads of pinned public SoraFS content, and a paid VPN with one exit relay. | `iroha app sorafs private-read`, `/v1/vpn/*` |
+| [Data Availability (DA)](#data-availability-da) | Commitments and pin intents for payloads that Nexus lanes, SoraFS manifests, and proof flows refer to. | `/v1/da/*`, `iroha app da`, `FindDaPinIntent*`, `[nexus.da]` |
+| [SoraFS](#sorafs) | Content-addressed storage for manifests, CAR payloads, pinned content, gateway fetches, and proofs of retrievability. | `/v1/sorafs/*`, `/sorafs/*`, `sorafs_cli`, `FindSorafsProviderOwner` |
+| [SoraDNS](#soradns) | Deterministic naming and resolver attestation for SORA-hosted services and content. | `/v1/soradns/*`, `/soradns/*`, resolver directory events |
+| [Content hosting](#content-hosting) | Small static bundles that are stored on the ledger and served by Torii. | `/v1/content/*`, `iroha app content` |
+| [Kaigi](#kaigi) | Ledger records for calls: membership, usage, and payment. | `/v1/kaigi/*`, `iroha app kaigi` |
+| [Taikai](#taikai) | Signed segments of a live broadcast, published through DA. | `iroha app taikai`, `/v1/da/ingest` |
+| [Aitai](#aitai) | App-level fiat and asset settlement backed by native escrow records, not by a separate ledger. | `OpenAssetEscrow`, `FindAssetEscrow*`, `EscrowEventFilter`, Kotodama `escrow_*` builtins |
 
 ```mermaid
 flowchart LR
@@ -33,9 +36,8 @@ flowchart LR
     aitai --> escrow["Native escrow records"]
     content --> da["DA pin intents and commitments"]
     da --> storage["SoraFS providers"]
-    app --> net["SoraNet private route"]
-    net --> content
-    net --> route
+    app --> net["SoraNet (Rust)"]
+    net --> pinned["Pinned public SoraFS content"]
     ledger["Iroha world state and governance"] --> dns
     ledger --> route
     ledger --> content
@@ -49,15 +51,15 @@ flowchart LR
 
 A typical mixed-plane app uses all of the pieces together:
 
-1. Static frontend assets are packaged and pinned through SoraFS.
-2. The public host, for example `<app>.sora`, is registered through
-   SoraDNS.
-3. Soracloud routes `/api/v1/search` or `/api/v1/stream` to an Inrou HTTP
-   service.
-4. Soracloud routes `/api/auth` and `/api/v1/user` to deterministic IVM
-   handlers.
-5. Clients that need privacy can reach the same content or API route
-   through a SoraNet circuit.
+<FlowScene name="hostedApp">
+
+1. A browser opens the public host, for example `<app>.sora`, which is registered
+   through SoraDNS.
+2. Static frontend assets come from SoraFS, where they were packaged and pinned.
+3. Soracloud routes `/api/v1/search` to an Inrou HTTP service.
+4. Soracloud routes `/api/auth` and `/api/v1/user` to deterministic IVM handlers.
+
+</FlowScene>
 
 | Path              | Backing plane         | Why                                               |
 | ----------------- | --------------------- | ------------------------------------------------- |
@@ -65,29 +67,33 @@ A typical mixed-plane app uses all of the pieces together:
 | `/assets/*`       | SoraFS static content | Content-addressed assets and manifest proofs      |
 | `/api/auth*`      | Soracloud IVM         | Replay-safe auth and wallet challenge state       |
 | `/api/v1/user*`   | Soracloud IVM         | Governance-sensitive state mutations              |
-| `/api/v1/search*` | Soracloud Inrou       | Live HTTP service, cache, SSE, or collector state |
+| `/api/v1/search*` | Soracloud Inrou       | Live HTTP service with its own cache or index     |
 
 ### Content Publication
 
-SoraFS publication produces durable artifacts before a name points at them:
+SoraFS publication establishes storage and finality before a name points at it:
 
-1. Build a payload or directory.
-2. Pack it into a CAR archive and chunk plan.
-3. Build a Norito manifest with pin policy and governance data.
-4. Submit the manifest to Torii.
-5. Record a DA pin intent or availability commitment when the target
-   profile requires explicit evidence.
-6. Bind the manifest to a SoraDNS name or Soracloud static frontend route.
+<FlowScene name="sorafsPublish">
 
-### Private Fetch or Streaming Route
+1. The publisher packages the content and its manifest.
+2. The publisher registers a paid pin, and the ledger assigns providers.
+3. The publisher uploads the chunks to the assigned providers.
+4. Each provider verifies the complete payload and records its completion.
+5. The publisher reads the content back and checks every digest.
 
-SoraNet can sit in front of SoraFS or Soracloud:
+</FlowScene>
 
-1. The client resolves the name or manifest.
-2. A guard directory or route manifest chooses entry and exit relays.
-3. Traffic is padded and sent through the SoraNet circuit.
-4. The exit relay reaches the SoraFS gateway, Torii stream, or Soracloud
-   route.
+The full procedure is:
+
+1. Package the payload into a deterministic CAR, chunk plan, and Norito manifest.
+2. Register the paid pin and verify its finalized provider assignment against an
+   independently trusted checkpoint for the configured network.
+3. Upload authenticated source chunks to the assigned providers. Each provider
+   verifies the complete payload and submits its own native completion.
+4. Verify finalized completion for every assigned provider, then read back each
+   packaged asset and check its digest and length.
+5. Record any additional DA evidence required by the target profile and bind the
+   verified content to a SoraDNS name or Soracloud static frontend route.
 
 ## Aitai
 
@@ -131,7 +137,7 @@ on the node you are targeting:
 export TORII_URL=https://taira.sora.org
 
 curl -fsS "$TORII_URL/openapi.json" \
-  | jq '.paths | keys[] | select(test("^/v1/(soracloud|sorafs|soradns|connect|vpn|da)/"))'
+  | jq '.paths | keys[] | select(test("^/v1/(soracloud|sorafs|soradns|content|kaigi|connect|vpn|da)/"))'
 
 curl -fsS -H 'Accept: application/json' "$TORII_URL/status" | jq .
 ```
@@ -165,28 +171,34 @@ curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/soracloud/status" \
 
 Taira may expose deployment-specific control-plane routes that are not
 listed in the OpenAPI path map. Treat `/openapi.json` as the generated
-contract for the routes it contains, then confirm deployment-specific and
-public local SoraFS routes directly before documenting them as available.
+specification for the routes it contains, then confirm deployment-specific
+and public local SoraFS routes directly before documenting them as
+available.
 
 ## Soracloud
 
 Soracloud is the SORA application control plane. It tracks deployment
 bundles, service revisions, routing, rollout state, authoritative config
-entries, encrypted service secrets, model registry records, private
-inference sessions, and runtime receipts.
+entries, encrypted service secrets, model registry records, and runtime
+receipts.
 
 Soracloud uses two execution planes:
 
 | Execution plane        | Runtime | Use it for                                                                                   |
 | ---------------------- | ------- | -------------------------------------------------------------------------------------------- |
 | `DeterministicService` | `Ivm`   | Auth, vault state, certified reads, ordered mailbox handlers, governance-sensitive mutations |
-| `HttpService`          | `Inrou` | Live HTTP APIs, collector-heavy work, cache-backed services, SSE, browser-assisted flows     |
+| `HttpService`          | `Inrou` | Live HTTP APIs and cache-backed or index-backed services                                     |
 
 The control plane is authoritative. Deploy, upgrade, rollback, config,
 secret, model, and status commands submit through Torii and read committed
 world state; they do not rely on a separate CLI-local mirror. Public
 routing is longest-prefix based, so one registered host can split traffic
 between hosted HTTP routes and deterministic API routes.
+
+Soracloud also keeps ledger records for agents, models, training jobs, and
+Hugging Face leases (`iroha soracloud agent`, `model`, and `hf`). These
+commands manage records, artifacts, and leases. Soracloud does not run
+inference on an uploaded model or on a leased Hugging Face model.
 
 ### Scaffold a Split App
 
@@ -246,8 +258,9 @@ iroha soracloud app status \
 Repeat `--inrou-preseed-target` for every provider store required by the
 deployment policy. `release` builds and synchronizes the manifests, runs
 the app doctor, submits one canonical app-infrastructure mutation,
-reconciles authoritative status, and verifies the declared live targets. A
-preseed receipt is not optional when the app contains Inrou artifacts.
+reconciles authoritative status, and verifies the declared live targets. An
+app with Inrou artifacts needs either the preseed receipt or one signed
+validator receipt per planned host, passed with `--inrou-host-receipt`.
 
 For an already deployed service, use service-scoped commands:
 
@@ -295,11 +308,16 @@ Inrou is the hosted HTTP runtime used by Soracloud. An Iroha node with the
 embedded Soracloud runtime projects admitted Soracloud state into a local
 materialization plan, starts assigned hosted-service replicas as loopback
 services, and reports replica runtime state back into the authoritative
-model.
+model. Hosting is off by default. An operator turns it on with
+`[soracloud_runtime.inrou] enabled = true` on a host that can run the guest
+virtual machines.
 
-Use Inrou for workloads that need a live HTTP surface, such as
-collector-heavy APIs, SSE streams, cache-backed handlers, or
-browser-assisted services.
+Use Inrou for workloads that need a live HTTP surface, such as search APIs
+and cache-backed handlers. A replica answers requests but cannot open
+outbound network connections, so it cannot collect data from other sites. A
+`text/event-stream` response works only when the replica runs on the node
+that receives the request. An app that must work through any node should
+poll instead.
 
 ### Runtime Requirements
 
@@ -307,15 +325,21 @@ browser-assisted services.
 - Service manifest execution plane must be `HttpService`.
 - `HttpService + Inrou` requires exactly one `PersistentRootLeaseVolume`
   mounted at `/`.
-- Replicated Inrou services also need shared service or confidential lease
-  storage when they retain mutable shared state.
+- A service can add up to 32 data volumes. Each one is mounted at
+  `/var/lib/soracloud/volumes/<volume_name>`, and its name has at most 15
+  bytes.
+- Every volume belongs to one replica. Replicas share no disk, so keep state
+  that all replicas need in a deterministic service.
+- A service has one to four replicas, and each replica needs its own host.
 - Production hosting nodes should advertise real Inrou capacity instead of
   operating only as a proxy.
 
 ### Manifest Fragment
 
 The example below shows the shape of the two manifests. It is a fragment,
-not a complete deployment bundle.
+not a complete deployment bundle. `guest_images` needs at least one
+instruction set. `published_artifact` stays `null` until the publish step
+fills in the manifest digest and content ID of the image.
 
 ```jsonc
 // container_manifest.json
@@ -330,17 +354,18 @@ not a complete deployment bundle.
   },
   "inrou": {
     "schema_version": 1,
-    "guest_os": { "guest_os": "DebianSlim", "value": null },
     "guest_images": {
       "x86_64": {
         "kernel_image_path": "/inrou/x86_64/vmlinux",
         "rootfs_image_path": "/inrou/x86_64/rootfs.ext4",
         "initrd_image_path": null,
+        "published_artifact": null,
       },
       "aarch64": {
         "kernel_image_path": "/inrou/aarch64/vmlinux",
         "rootfs_image_path": "/inrou/aarch64/rootfs.ext4",
         "initrd_image_path": null,
+        "published_artifact": null,
       },
     },
   },
@@ -382,7 +407,7 @@ not a complete deployment bundle.
       "volume_name": "index_state",
       "kind": { "lease_volume": "ServiceLeaseVolume", "value": null },
       "storage_class": { "storage_class": "Warm", "value": null },
-      "mount_path": "/var/lib/solswap-indexer",
+      "mount_path": "/var/lib/soracloud/volumes/index_state",
       "max_total_bytes": 1073741824,
     },
   ],
@@ -401,77 +426,64 @@ SORACLOUD_LEASE_VOLUME_INDEX_STATE_MOUNT_PATH
 
 ## SoraNet
 
-SoraNet is the privacy and transport overlay. It provides relay-based
-routes for traffic that should not connect directly to the target gateway
-or service. The transport design uses entry, middle, and exit relay roles,
-QUIC transport, a Noise-based hybrid handshake, capability negotiation,
-relay directory metadata, and fixed-size padded cells.
+SoraNet is a network of relays that stand between a client and a service. It
+has two uses: private reads of public SoraFS content, and a paid VPN. Both
+are implemented but closed. The client and the relay refuse to open a
+connection until the QUIC transport is qualified for release, and there is
+no fallback to a direct connection.
 
-In Nexus deployments, SoraNet can carry content fetches, gateway traffic,
-VPN or Connect sessions, and Norito streaming routes. Directory entries can
-mark relays that support `norito-stream`, which lets clients prefer routes
-suitable for Torii RPC or streaming traffic.
+### Private Reads
 
-### Streaming Configuration
+A private read fetches a pinned public SoraFS object through an entry, a
+middle, and an exit relay. The entry relay sees who is reading, and the exit
+relay sees what is read. No single relay sees both. The three relays
+together, or an observer who compares timing and volume at both ends, can
+still link the reader to the content. SoraNet offers no guarantee against
+traffic analysis.
 
-The Nexus profile enables SoraNet provisioning for streaming routes:
+The ledger commits to the current relay directory in the custom parameter
+`soranet_directory_v1`. The client checks a directory against a proof of
+that parameter at a finalized block, then keeps a small set of entry relays,
+called guards, for 30 days. It uses two guards by default.
 
-```toml
-[streaming]
-feature_bits = 0b11
+The CLI has three steps:
 
-[streaming.soranet]
-enabled = true
-exit_multiaddr = "/dns/torii/udp/9443/quic"
-padding_budget_ms = 25
-access_kind = "authenticated"
-provision_spool_dir = "./storage/streaming/soranet_routes"
-provision_spool_max_bytes = 0
-provision_window_segments = 4
-provision_queue_capacity = 256
-```
+| Command | What it does |
+| --- | --- |
+| `iroha app sorafs private-read evidence` | Collect the directory and its finality proof |
+| `iroha app sorafs private-read update` | Verify that evidence and update the local directory archive |
+| `iroha app sorafs private-read fetch` | Read one object through the relays |
 
-Use `access_kind = "read-only"` for content routes that do not require
-viewer authentication. Use `authenticated` when the exit relay must enforce
-tickets or viewer identity before bridging to Torii or a hosted service.
+`fetch` takes the trusted manifest digest and a chunk plan. It uses a fresh
+circuit for the manifest and for each group of chunks, runs an authenticated
+hybrid handshake with every relay, and verifies the bytes it gets back. An
+object can be up to 64 MiB. Rust applications can use the
+`sorafs_orchestrator` crate.
 
-### SoraNet-Aware SoraFS Fetch
+Direct SoraFS gateway calls from a CLI or SDK reject the `soranet-strict`
+and `upload-pq-only` policies before network access. A `RoutePlan` only
+identifies candidate relays.
 
-The SoraFS fetch CLI can emit a local proxy manifest and spool SoraNet
-route metadata for browser extensions or SDK adapters. The orchestrator
-JSON must define `local_proxy` with `"emit_browser_manifest": true`, and
-the CLI must be built with `local-quic-proxy` support. On Taira, inspect
-the admitted provider catalog at the public testnet root, then populate the
-protected provider tuple issued for that provider:
+### Paid VPN
 
-```bash
-export TAIRA_ROOT=https://taira.sora.org
-curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
+The paid VPN carries a client's IP traffic through one relay to the public
+Internet. That relay is the exit. Its operator sees every destination and
+can link it to the client's network address and to the payment, so the VPN
+hides traffic only from the networks before the exit.
 
-: "${TAIRA_SORAFS_PROVIDER_ID:?set the admitted provider ID from Taira discovery}"
-: "${TAIRA_SORAFS_GATEWAY_KEY:?set the provider gateway key}"
-: "${TAIRA_SORAFS_PROVIDER_URL:?set the advertised provider base URL}"
-: "${TAIRA_SORAFS_STREAM_TOKEN_FILE:?set the issued stream-token file}"
+1. The client reads the public terms at `GET /v1/vpn/profile` and requests a
+   price with `POST /v1/vpn/quotes`.
+2. The payer locks the XOR for the lease with `OpenVpnLeaseEscrow`.
+3. `POST /v1/vpn/sessions` returns a ticket for the relay.
+4. The client signs vouchers for what it uses.
+5. The operator submits `SettleVpnLease` to collect the used amount and
+   return the rest. If the operator does not settle within the grace time, 15
+   minutes by default, anyone can submit `RefundExpiredVpnLease` to return
+   the whole fee to the payer.
 
-cargo run -p sorafs_orchestrator --features=local-quic-proxy --bin=sorafs_cli -- \
-  fetch \
-  --plan=artifacts/payload_plan.json \
-  --manifest-id=<manifest-digest-hex> \
-  --orchestrator-config=artifacts/orchestrator.json \
-  --provider=name=taira,provider-id="$TAIRA_SORAFS_PROVIDER_ID",gateway-key="$TAIRA_SORAFS_GATEWAY_KEY",base-url="$TAIRA_SORAFS_PROVIDER_URL",stream-token="$(cat "$TAIRA_SORAFS_STREAM_TOKEN_FILE")" \
-  --output=artifacts/payload.bin \
-  --json-out=artifacts/fetch_summary.json \
-  --local-proxy-manifest-out=artifacts/proxy_manifest.json \
-  --local-proxy-mode=bridge \
-  --local-proxy-norito-spool=storage/streaming/soranet_routes \
-  --local-proxy-kaigi-spool=storage/streaming/soranet_routes \
-  --local-proxy-kaigi-policy=authenticated \
-  --max-peers=2 \
-  --retry-budget=4
-```
-
-The summary records provider reports, chunk receipts, local proxy metadata,
-and the effective route settings used for the fetch.
+The ledger shows who paid which operator, when, and how much, and the total
+bytes and service time. For the VPN that protects your own validator network,
+see [Virtual Private Networks](/guide/security/vpn.md).
 
 ### Relay Incentive Verifier Roster
 
@@ -494,8 +506,8 @@ cannot produce an incentive snapshot.
 DA is the availability-evidence layer for payloads that are too large, too
 privacy-sensitive, or too service-specific to place directly in world
 state. It records deterministic commitments and retrieval obligations so
-validators, gateways, and clients can agree on which bytes were promised,
-which policy applies, and which evidence has been observed.
+validators, gateways, and clients can agree on which bytes were promised
+and which policy applies.
 
 DA does not replace Kura or SoraFS:
 
@@ -515,24 +527,28 @@ full payload.
 
 ### Lifecycle
 
-| Stage      | What is recorded                                                                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intent     | A ticket, manifest reference, alias, lane/epoch/sequence reference, retention policy, or replication target.                                          |
-| Commitment | Digest material that binds the manifest, lane payload, proof bundle, or content root to the ledger-visible record.                                    |
-| Evidence   | Availability votes, proof openings, provider attestations, or other profile-specific evidence accepted by the target network.                         |
-| Query      | Pin-intent lookups through `FindDaPinIntentByTicket`, `FindDaPinIntentByManifest`, `FindDaPinIntentByAlias`, or `FindDaPinIntentByLaneEpochSequence`. |
+| Stage | What happens |
+| --- | --- |
+| Intent | The producer signs an ingest request for a lane, epoch, and sequence. The node returns a signed receipt with the exact pin scope that it asks the producer to approve. |
+| Commitment | The producer signs that scope. A block then includes a commitment record and a pin intent, and every validator checks both. |
+| Storage | SoraFS providers store the payload and submit their own completion records. |
+| Query | Clients look up pin intents with `FindDaPinIntentByTicket`, `FindDaPinIntentByManifest`, `FindDaPinIntentByAlias`, or `FindDaPinIntentByLaneEpochSequence`. |
+
+DA ingest is closed until the network sets the custom parameter
+`iroha:da_ingest_admission_policy_v1`, which lists the accounts that may
+publish on each lane and the epochs in which they may do so. An account with
+`CanSetParameters` sets it. No shipped network template does. A
+[Taikai](#taikai) stream is the exception: it pays for its own admission.
 
 A typical DA-backed publication flow is:
 
 1. Build or receive the payload outside the WSV, for example a SoraFS CAR
    file or Nexus lane payload.
-2. Hash and describe the payload in a Norito manifest or route-specific
-   commitment record.
-3. Submit the manifest, pin intent, or commitment through `/v1/da/*` when
-   that route family is enabled, or through the network's signed
-   transaction path.
-4. Let validators or availability providers collect the evidence required
-   by the active proof policy.
+2. Send it with `iroha app da submit`, or with `POST /v1/da/ingest`. The
+   first request returns a receipt with status `pending_pin_authorization`.
+3. Check the receipt, sign the returned pin scope, and send the same request
+   again with that signature. `iroha app da submit` performs both requests.
+4. Wait for a block that includes the commitment and the pin intent.
 5. Query the resulting pin intent or commitment before promoting an alias,
    settlement proof, or gateway route that depends on the payload.
 
@@ -543,17 +559,17 @@ commitment. The important algorithms are deterministic so validators and
 gateways can recompute the same digests from the same bytes.
 
 1. **Canonicalize the submitted payload.** Torii accepts an ingest request
-   with `(lane_id, epoch, sequence)`, payload bytes, compression metadata,
-   chunk size, erasure profile, retention policy, and submitter signature.
-   The node decompresses gzip, deflate, or Zstandard payloads when
-   requested, then verifies that the canonical byte length equals
-   `total_size`.
+   with the network ID, `(lane_id, epoch, sequence)`, payload bytes,
+   compression metadata, chunk size, erasure profile, retention policy,
+   owner account, and submitter signature. The node decompresses gzip,
+   deflate, or Zstandard payloads when requested, then verifies that the
+   canonical byte length equals `total_size`. A payload has at most 64 MiB.
 2. **Validate lane and chunk parameters.** The lane must exist in the Nexus
-   lane catalog. `chunk_size` must be a non-zero power of two, at least two
-   bytes, and no larger than the configured maximum. The erasure profile
-   must include data shards and at least two parity shards. The lane
-   catalog selects the proof scheme, either `merkle_sha256` or
-   `kzg_bls12_381`.
+   lane catalog. `chunk_size` must be a power of two from 1 KiB to 2 MiB, and
+   the payload may have at most 1,024 source chunks. The erasure profile has
+   1 to 64 data shards, 2 to 64 parity shards, and at most 64 row-parity
+   stripes. Every lane uses the `sorafs_por_blake3` proof scheme, a proof of
+   retrievability over the BLAKE3 chunk tree.
 3. **Apply network policy.** The node enforces the configured replication
    and retention baseline for the blob class. Public metadata must stay
    plaintext; governance-only metadata is encrypted with the node's
@@ -579,11 +595,10 @@ gateways can recompute the same digests from the same bytes.
    `(lane_id, epoch, sequence, manifest_fingerprint)`. A duplicate with the
    same fingerprint is idempotent. A stale sequence or the same sequence
    with a different fingerprint is rejected.
-8. **Emit signed artifacts.** Torii computes a PDP commitment, signs a
-   `DaIngestReceipt`, builds a `DaCommitmentRecord`, and writes spool
-   artifacts for the manifest, PDP commitment, commitment record,
-   commitment schedule, pin intent, receipt file, and receipt log. The
-   receipt cursor advances monotonically per `(lane_id, epoch)`.
+8. **Emit signed artifacts.** Torii computes a PDP commitment and signs a
+   `DaIngestReceipt`. Once the producer has signed the pin scope, Torii
+   builds a `DaCommitmentRecord` and a pin intent and queues both for a
+   block. The receipt cursor advances monotonically per `(lane_id, epoch)`.
 
 Commitment records are what blocks carry. A record binds:
 
@@ -591,8 +606,7 @@ Commitment records are what blocks carry. A record binds:
 - caller blob ID and canonical manifest hash
 - lane proof scheme
 - chunk root
-- optional KZG commitment for KZG lanes
-- PDP/proof digest
+- PDP/proof digest, when present
 - retention class and storage ticket
 - Torii DA acknowledgement signature
 
@@ -600,18 +614,19 @@ Before a block embeds DA records, the block assembly path validates the
 bundle:
 
 - `(lane_id, epoch, sequence)` must be unique inside the bundle.
-- Manifest hashes must be non-zero and unique inside the bundle.
+- Manifest hashes and storage tickets must be non-zero and unique inside the
+  bundle.
 - The commitment proof scheme must match the configured lane policy.
-- Merkle lanes reject KZG commitments; KZG lanes require a non-zero KZG
-  commitment.
+- Records must be in canonical order.
 - Pin intents are canonicalized, sorted, and filtered by lane, manifest
   hash, storage ticket, owner account, and alias-collision rules.
 
 The block header stores hashes for DA proof policies, commitments, and pin
-intents. For membership proofs, the commitment bundle also exposes a Merkle
-root whose leaves are hashes of canonical Norito-encoded
-`DaCommitmentRecord` values. Parent nodes hash the concatenation of left
-and right children; an odd leaf is promoted unchanged to the next layer.
+intents. The commitment hash covers a version, the number of records, and a
+Merkle root. The leaves are hashes of canonical Norito-encoded
+`DaCommitmentRecord` values. Parent nodes hash the left and right children
+under a different domain tag, and an odd leaf is promoted unchanged to the
+next layer.
 
 ### Proof Verification
 
@@ -622,48 +637,29 @@ Verification checks:
 
 1. The proof bundle hash matches the block header's DA commitment hash.
 2. The proof block height matches the referenced block header.
-3. The index is in bounds and the commitment equals the bundle entry at
-   that index.
-4. The lane proof policy accepts the commitment.
+3. The index is in bounds, and the sibling path has the shape that this index
+   and bundle length require.
+4. The proof policies match the hash in the block header, and the lane policy
+   accepts the commitment.
 5. Folding the sibling path from the commitment leaf reconstructs the
    supplied root.
-6. The reconstructed root equals the bundle root.
+6. The version, bundle length, and root together hash to the DA commitment
+   hash in the block header.
 
 This proves that a specific availability commitment was included in a
-specific block payload; it does not prove that every replica is currently
+specific block payload; it does not prove that every replica is
 online. Live retrievability is checked separately through SoraFS provider
-fetches, PDP/PoTR checks, or profile-specific availability evidence.
+fetches and proof-of-retrievability checks.
 
 ### Consensus Interaction
 
-Consensus payload availability is mandatory, but it is not a second
-finality protocol. The leader broadcasts a signed `PayloadManifest` to the
-complete `3f + 1` committee. The first body and RS16 chunk occurrence
-targets Set A, whose `2f + 1` members include the leader and proxy tail. A
-bounded same-view retransmission expands body and chunk service to the
-whole committee.
-
-A manifest or partial shard set is not enough to vote. Before Prepare, each
-validator must authenticate the chunks, reconstruct the complete canonical
-body, verify its length, chunk root, and body hash, persist that body, and
-finish deterministic block validation. The validator retains the exact body
-through CommitQC application or certified recovery.
-
-When a peer learns a certificate before it has the body, it first requests
-authenticated chunks or the canonical body from certificate signers, then
-expands recovery to the frozen committee. Every response remains bound to
-the exact height context, proposal round, manifest, and body subject. The
-block is applied only after the locally reconstructed body matches the
-certificate.
+Consensus has its own data availability rule for blocks, which is separate
+from the DA records on this page. A validator votes for a block only after it
+holds the complete block body, and the nodes that signed a certificate serve
+that body to any node that missed it. No setting turns this off. See
+[Data availability and payload recovery](/blockchain/consensus.md#data-availability-and-payload-recovery).
 
 ### Operator Notes
-
-Iroha 3 consensus profiles always include signed manifest and RS16 payload
-dissemination, full-body-before-Prepare validation, DA bundle validation,
-and bounded recovery telemetry. The layout and protocol bounds are frozen
-into the signed height context; there is no local switch or timeout profile
-that can disable or redefine them. Node-local block and queue bounds still
-need to fit the deployment's signed layout and workload.
 
 For route discovery, start with the node's OpenAPI document:
 
@@ -698,14 +694,19 @@ query for provider ownership resolution.
 
 Taira is the canonical public SoraFS testnet. Its checked-in validator
 profile uses chain `fc56984b-2be7-431d-840e-21514d1883f0` and chain
-discriminant `369`. The `NetworkId` below is the exact identity of the
-current pinned Taira genesis. A Taira reset can change that hash while
-retaining the chain label, so refresh it from the current signed deployment
-profile and never derive it from the chain UUID. Taira's effective SoraFS
-settings are:
+discriminant `369`. The `NetworkId` is derived from the signed genesis, so a
+Taira reset can change it while the chain label stays the same. Never derive
+it from the chain UUID. Read the value that the endpoint serves:
 
-- network ID:
-  `hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94`
+```bash
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/capabilities \
+  | jq '{network_id, network_prefix}'
+```
+
+Compare it with a value from a trusted deployment profile before you sign
+anything. Taira's effective SoraFS settings are:
+
 - gateway base URL: `https://taira.sora.org`
 - pin Torii URLs: `https://taira-validator-1.sora.org` through
   `https://taira-validator-4.sora.org`
@@ -718,16 +719,14 @@ settings are:
 ```toml
 [sorafs.storage]
 enabled = false
-max_capacity_bytes = 13743895347
+max_capacity_bytes = 2684354560
 
 [sorafs.discovery]
 discovery_enabled = true
 known_capabilities = ["torii_gateway", "chunk_range_fetch", "potr_mldsa"]
 
 [sorafs.discovery.admission]
-envelopes_dir = "configs/soranexus/taira/sorafs_admission"
-trusted_council_keys = ["REPLACE_WITH_TAIRA_SORAFS_COUNCIL_PUBLIC_KEY"]
-signature_threshold = "REPLACE_WITH_TAIRA_SORAFS_COUNCIL_SIGNATURE_THRESHOLD"
+enabled = true
 
 [sorafs.discovery.publish]
 gateway_base_url = "https://taira.sora.org"
@@ -769,11 +768,10 @@ retention_grace_secs = 86400
 require_council_signatures = false
 ```
 
-The three top-level gateway values are inherited fail-closed defaults; all
-other values in the excerpt are explicit in Taira's checked-in profile. An
-operator must replace the discovery-admission placeholders with the signed
-deployment material. Every served request must carry a manifest envelope,
-pass provider admission, and use an advertised capability.
+The three top-level gateway values and the `[sorafs.repair]` and
+`[sorafs.gc]` tables are inherited defaults; all other values in the excerpt
+are explicit in Taira's checked-in profile. Every served request must carry a
+manifest envelope, pass provider admission, and use an advertised capability.
 
 The Taira validators have embedded SoraFS storage, repair, and garbage
 collection disabled. Their configured capacity remains part of the
@@ -786,8 +784,8 @@ keys. Public-testnet manifests, origin checks, and browser tests should use
 `sorafs.taira.sora.org` so their origin is visibly bound to Taira; do not
 treat the accepted `live` key as a recommendation to publish testnet
 content under a production-looking origin. Other deployments must use their
-own network identity, governance keys, provider admission material, pin
-endpoints, and capacity/repair policy.
+own network identity, governance keys, pin endpoints, and capacity/repair
+policy.
 
 ### Public Local CID and Site Gateways
 
@@ -808,13 +806,13 @@ capability; a cache miss does not authorize remote-provider hydration.
 Protected provider CAR and chunk routes remain separate authenticated
 protocol surfaces.
 
-Before reading bytes, Torii validates the local manifest's canonical
-encoding, semantic constraints, digest, and root CID. It then requires the
-authoritative local provider identity, governance admission, and governed
-compliance for the manifest, CID, and provider. Gateway rate/ban policy
-uses the effective client address, honoring forwarded addresses only
-through configured trusted proxies. Missing policy, compliance, identity,
-or admission state fails closed.
+Before reading bytes, Torii validates the local manifest's canonical encoding,
+semantic constraints, digest, and root CID. It then requires the authoritative
+local provider identity, governance admission, and governed compliance and
+takedown checks for the manifest, CID, and provider. Gateway rate/ban policy
+uses the effective client address, honoring forwarded addresses only through
+configured trusted proxies. Missing policy, compliance, takedown, identity, or
+admission state fails closed.
 
 One request holds an end-to-end public-gateway permit; the process-wide
 limit is 64 concurrent reads, with excess requests returning
@@ -833,30 +831,181 @@ or Wasm content is served only from a configured CID-derived isolated
 origin (or redirected there), preventing a shared path-gateway origin from
 executing untrusted content.
 
-### Pack, Build, and Submit
+### Moderation challenges
 
-The following mutation example uses the current pinned Taira `NetworkId`,
-pin endpoint, replication floor, and governance policy. Use a funded
-testnet account and a disposable owner-only key file. Taira admits
-permissionless pins without council signatures, but still charges the
-governed fee.
+SoraFS moderation challenge economics are consensus state. The active policy
+names the governance voting asset and the governance accounts used for escrow
+and slashing. Every challenge requires exactly 150 units of that
+asset; raising it atomically moves the bond into escrow. A case rejects a
+duplicate challenge identifier, a second challenge by the same account, or a
+reused evidence digest without changing balances or challenge counters.
+Once a case opens, its complete policy snapshot is authoritative for funding
+and settlement. A later governance-configuration or active-policy revision
+cannot change that case's asset, custody accounts, bond, slash, or grace window.
+
+The challenge-submission deadline and challenge-resolution deadline are
+distinct. Governance receives exactly 24 hours after submissions close to
+accept or reject a pending challenge. Pending challenges block ballot reveals
+only through that resolution deadline:
+
+- an accepted challenge stops the case and refunds the complete bond;
+- a rejected challenge lets the case continue, sends 25% of the bond to the
+  slash receiver (rounded down at the voting asset's precision), and refunds
+  the remainder; and
+- an unresolved challenge expires after the grace window, fails open, and
+  refunds the complete bond.
+
+`ExpireSorafsModerationChallenge` is permissionless and idempotent for a
+challenge that has already expired. Case finalization performs the same expiry
+settlement as a backstop, so an absent keeper cannot leave funds locked or keep
+reveals blocked. Each settlement is atomic: if any refund or slash leg fails,
+the complete settlement rolls back.
+
+Every pending challenge contributes to the aggregate liability of its exact
+asset-and-escrow balance. Ordinary transfers, burns, batched movements, and
+other protocol custody releases—including an overlapping SCCP route—must leave
+that combined reserve fully backed. Only the challenge's typed refund and slash
+settlement can consume its principal. Accounts and asset definitions remain
+retained while current or historical moderation state still needs them to
+validate or settle custody, even after active-policy rotation.
+
+### Publish and Verify Completion
+
+Use the deploy example with a gateway explicitly configured with `sorafs.gateway.require_manifest_envelope = false` for paid, automatically approved pins. Payment, admission, capability, compliance and finality checks still apply.
+
+The default `require_manifest_envelope = true` requires an envelope whose exact digest was recorded by successful `ApprovePinManifest`. Native approval verifies the configured active council roster and quorum. Local content verification does not replace council approval.
+
+`--manifest-signatures-out=PATH` in `sorafs_manifest_builder` requires an owner-only runtime seed file via `--council-signing-key-file=PATH` (32 raw Ed25519 bytes). It signs the final canonical manifest digest, separately from embedded signatures over the unsigned manifest. Keep the exact approved JSON bytes for gateway requests. Authenticated software custody requires no HSM; the generated signature alone does not establish approval.
+
+Build the publisher from the orchestrator crate and use a client configuration
+for the intended network:
 
 ```bash
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  car pack \
+cargo build -p sorafs_orchestrator --features cli-orchestrator --bin sorafs_cli
+
+sorafs_cli deploy \
+  --payload=./dist \
+  --name=site \
+  --client-config=./secrets/publisher.toml \
+  --finality-checkpoint=./trust/checkpoint.to \
+  --provider-url=https://provider-a.example.org/ \
+  --provider-url=https://provider-b.example.org/ \
+  --provider-url=https://provider-c.example.org/ \
+  --gateway-base-url=https://gateway.example.org/ \
+  --out-dir=artifacts/site \
+  --summary-out=artifacts/site.deploy.receipt.json
+```
+
+The checkpoint is a canonical `SumeragiFinalityCheckpoint` obtained through an
+independently authenticated channel. Its genesis-derived `network_id` must match
+the client configuration. A checkpoint returned by an untrusted publishing
+endpoint is not a trust anchor. The checkpoint must name a block that was
+committed before the publication assertion, and it must be at most 256
+validator epochs old. `/v1/sorafs/publish/proof` returns proof only to the
+account that signed the assertion, so the publisher needs no ledger-wide read
+permission. It does need the pin permissions and fee balance required by the
+network. The compact checkpoint retains the signed genesis,
+selected initial roster, certified tip and at most two predecessor decisions;
+verification checks embedded commit certificates and the configured `chain`.
+
+`deploy` verifies challenged native assertions for assignment and completion,
+stages bounded source chunks, waits for all assigned native completions, and
+verifies the digest and length of every packaged gateway asset. It retains the
+assignment proof, completion proof, and verified successor checkpoint in the
+output directory. A submitted transaction, HTTP success, or manifest query alone
+does not establish completed publication. Publication has a ten-minute
+deadline by default; `--client-deadline-secs` accepts 60 to 86,400 seconds.
+The generated manifest expires 48 hours after it is created unless you choose
+another expiry. Later offline storage does not refresh that expiry.
+Lower-level `car pack`, `manifest build`, and `manifest submit` commands
+produce artifacts or submit registration, but do not perform this complete
+verification.
+
+With `--name=site`, the output directory holds `site.car`, `site.plan.json`,
+and `site.manifest.to`. The proof files are `publication.assigned.proof.to`
+and `publication.completed.proof.to`, each next to the matching
+`.assertion.to` file. Leave the source directory unchanged until the command
+finishes, because `deploy` reads it again while it stages chunks.
+
+Offline `sorafs_cli manifest build` requires `--pin-retention-epoch=UNIX_SECS`;
+`iroha app sorafs toolkit pack` requires `--retention-epoch=UNIX_SECS`. Supply a
+positive absolute Unix expiry beyond the planned finalized registration plus the
+full ingest SLA. These commands do not read the clock, preserving deterministic
+output.
+
+### Provider Bootstrap and Recovery
+
+Initial admission is authenticated by the signed genesis through
+`InitializeSorafsProviderAdmissionV1`, which binds network-independent provider
+material to the actual network. Subsequent admission, renewal, and revocation use
+native Parliament governance. A local advert or operator configuration does not
+grant admission. Providers also need governed capacity, funded reserves, the
+current owner and completion policy, and permission to complete assignments.
+
+The stock daemon supports authenticated software custody. Select it with
+`sorafs.storage.provider_ingest_runtime.native_completion_credential`, an absolute
+owner-only private-key file matching the configured public binding and native
+provider owner. Use separate credentials for validator consensus and the
+`proof_outcome`, `repair`, `reserve`, and `orderbook` transaction roles; their
+bindings accept `software_credential`. Filesystem checkpoints provide process
+crash durability and concurrent-writer exclusion. Recovery still authenticates
+finalized ledger replay; software files do not provide a hardware rollback seal.
+
+Publisher uploads use `/v1/sorafs/publish/source` and remain staged outside the
+serving index until ordinary ingestion verifies the complete CAR and commitments.
+Optional `native_source_origins` enables assigned peers to fetch one verified
+chunk at a time through `/v1/sorafs/provider/source`. Repair uses the separate
+`sorafs.repair.source` configuration and `/v1/sorafs/repair/source`, which requires
+a current authorized repair lease. Both source paths enforce current admission,
+permission, exact native assignment or lease, and finalized ancestry before and
+after payload reads. Production origins use HTTPS; plaintext HTTP is limited to
+explicit numeric loopback addresses for local networks.
+
+The optional `[sorafs.repair.recovery]` setting lets `iroha3d` order replacements
+for listed original replicas once the ledger certifies a repair failure or
+escalation. Use a separate account with `CanIssueSorafsReplicationOrder`.
+With its private journal intact, this issuer makes at most one submission
+attempt per replica. Review uncertain outcomes manually. Issuing an order
+does not confirm successful ingestion.
+
+For automatic replacement, the repair report and its ledger submission must
+both fall in a later second than the original replica’s completion. Review
+earlier or same-second reports manually. The issuer checks current certified
+admission for the spare and at least one provider with a surviving completed
+copy. During recovery the receiver rechecks authorization for every peer that
+supplied metadata or verified chunks, including fallback peers.
+
+At restart, missing or corrupt payloads retain authenticated manifest
+metadata and remain unavailable for retrieval and proofs. Native repair
+clears quarantine only after reconstructing and verifying the payload
+commitments. Garbage collection follows finalized retention authority;
+volatile access recency is not a retention grant. A gateway that accepts
+stream tokens must record every request that it admits. For this, it also
+requires the configured atomic quota, sequencer, and reputation runtime
+providers. Native software signers alone do not meet these requirements.
+
+### Pack, Build, and Submit
+
+The following mutation example uses a Taira pin endpoint, replication floor,
+and governance policy. Set `TAIRA_NETWORK_ID` to the identity you checked in
+[Taira Testnet Profile](#taira-testnet-profile). Use a funded testnet account
+and a disposable owner-only key file. Taira admits permissionless pins
+without council signatures, but still charges the governed fee.
+
+```bash
+sorafs_cli car pack \
   --input=./dist \
   --car-out=artifacts/site.car \
   --plan-out=artifacts/site.chunk-plan.json \
   --summary-out=artifacts/site.car-summary.json
 
 : "${TAIRA_AUTHORITY:?set a funded Taira I105 account}"
-export TAIRA_NETWORK_ID='hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94'
+: "${TAIRA_NETWORK_ID:?set the verified Taira network ID}"
 export TAIRA_PIN_TORII_URL=https://taira-validator-1.sora.org
 export TAIRA_PRIVATE_KEY_FILE="${TAIRA_PRIVATE_KEY_FILE:-./secrets/taira-authority.ed25519}"
-export TAIRA_RETENTION_EPOCH=$(( $(date -u +%s) + 86400 ))
+export TAIRA_RETENTION_EPOCH=$(( $(date -u +%s) + 172800 ))
 
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  manifest build \
+sorafs_cli manifest build \
   --summary=artifacts/site.car-summary.json \
   --manifest-out=artifacts/site.manifest.to \
   --manifest-json-out=artifacts/site.manifest.json \
@@ -864,8 +1013,7 @@ cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
   --pin-storage-class=warm \
   --pin-retention-epoch="$TAIRA_RETENTION_EPOCH"
 
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  manifest submit \
+sorafs_cli manifest submit \
   --manifest=artifacts/site.manifest.to \
   --chunk-plan=artifacts/site.chunk-plan.json \
   --torii-url="$TAIRA_PIN_TORII_URL" \
@@ -876,11 +1024,17 @@ cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
   --response-out=artifacts/site.manifest.submit.body
 ```
 
+The retention epoch must lie beyond the 24-hour ingest window, or the ledger
+refuses the pin. The example keeps the content for two days.
+
 `manifest submit` requires `/v1/sorafs/pin/register`. If the target node
-does not route it, the command fails; the first-release CLI does not fall
-back to the generic `/transaction` endpoint.
+does not route it, the command fails.
 
 ### Verify and Fetch
+
+Torii resolves `/routing/v1/providers/{cid}` and `/routing/v1/peers/{peer_id}` online
+using certified ledger state and current provider adverts. Responses carry
+`Cache-Control: no-store`. Request a fresh route each time.
 
 The protected fetch tuple is provider-specific. Obtain its provider ID and
 advertised base URL from Taira's provider catalog, and obtain the gateway
@@ -890,29 +1044,23 @@ embedded storage disabled, so do not substitute a validator pin URL for a
 provider URL.
 
 ```bash
-export TAIRA_ROOT=https://taira.sora.org
-curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
-
-: "${TAIRA_SORAFS_PROVIDER_ID:?set the admitted provider ID from Taira discovery}"
-: "${TAIRA_SORAFS_GATEWAY_KEY:?set the provider gateway key}"
-: "${TAIRA_SORAFS_PROVIDER_URL:?set the advertised provider base URL}"
-: "${TAIRA_SORAFS_STREAM_TOKEN_FILE:?set the issued stream-token file}"
-
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  proof verify \
-  --manifest=artifacts/site.manifest.to \
-  --car=artifacts/site.car \
-  --chunk-plan=artifacts/site.chunk-plan.json \
+sorafs_cli proof verify \
+  --manifest=artifacts/site/site.manifest.to \
+  --car=artifacts/site/site.car \
+  --payload=./dist \
+  --chunk-plan=artifacts/site/site.plan.json \
   --summary-out=artifacts/site.verify.json
 
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  fetch \
-  --plan=artifacts/site.chunk-plan.json \
+sorafs_cli fetch \
+  --plan=artifacts/site/site.plan.json \
   --manifest-id=<manifest-digest-hex> \
-  --provider=name=taira,provider-id="$TAIRA_SORAFS_PROVIDER_ID",gateway-key="$TAIRA_SORAFS_GATEWAY_KEY",base-url="$TAIRA_SORAFS_PROVIDER_URL",stream-token="$(cat "$TAIRA_SORAFS_STREAM_TOKEN_FILE")" \
+  --provider name=primary,provider-id=<provider-id-hex>,gateway-key=<gateway-public-key-hex>,base-url=https://gateway.example.org/,stream-token="$(cat provider.token)" \
   --output=artifacts/site.fetch.tar \
   --json-out=artifacts/site.fetch.json
 ```
+
+`proof verify` needs `--payload` with the original source directory when the
+archive holds more than one file.
 
 ### Proof-of-Retrievability Checks
 
@@ -921,15 +1069,13 @@ Challenges are scheduled by the network's proof pipeline; the CLI surfaces
 their results.
 
 ```bash
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  por status \
+sorafs_cli por status \
   --torii-url="$TAIRA_PIN_TORII_URL" \
   --manifest=<manifest-digest-hex> \
   --status=failed \
   --limit=20
 
-cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
-  por report \
+sorafs_cli por report \
   --torii-url="$TAIRA_PIN_TORII_URL" \
   --week=<YYYY-Www> \
   --format=json
@@ -996,20 +1142,29 @@ and the selected pretty host.
 ```bash
 curl -i "$TORII_URL/v1/soradns/directory/latest"
 
-soradns_resolver directory fetch \
+soradns-resolver directory fetch \
   --record-url "$TORII_URL/v1/soradns/directory/latest" \
-  --directory-url https://gateway.example.org/soradns/directory/latest.car \
+  --directory-url https://gateway.example.org/soradns/directory.json \
+  --builder-public-key <directory-builder-public-key> \
+  --expected-root <directory-merkle-root> \
   --output ./state/soradns-directory
 
-soradns_resolver rad verify \
-  --rad ./state/soradns-directory/rad/resolver-a.norito
+soradns-resolver rad verify \
+  ./state/soradns-directory/rad/<resolver-id>.norito
 ```
+
+The builder key and the expected root are your trust anchors. Take them from
+a published governance decision, not from the node you are checking.
 
 Gateways should reject resolvers whose resolver attestation document is
 missing, expired, unsigned, or not anchored in the latest directory Merkle
 root. On a network where no resolver directory has been published yet,
 `/v1/soradns/directory/latest` can return `404` even though the route is
 enabled.
+
+With the built-in executor, the instructions that publish a directory, manage
+release signers, and revoke resolvers run only in genesis. A network that
+needs to change its directory later must install an executor that admits them.
 
 ### Public DNS Delegation
 
@@ -1022,29 +1177,131 @@ If a public DNS name should point at a SoraDNS gateway:
 - keep the canonical hash host under the SoraDNS gateway domain for GAR
   checks
 
+## Content Hosting
+
+Content hosting stores a small static bundle on the ledger, and Torii serves
+its files. Use it for a small page or document set that every node should
+hold. Use [SoraFS](#sorafs) for anything larger. A bundle is a tar archive of
+at most 1 MiB and 128 files by default, and its ID is the BLAKE2b hash of the
+archive.
+
+```bash
+iroha app content pack --root ./dist --bundle-out site.tar --manifest-out site.json
+iroha app content publish --root ./dist
+curl -fsS "$TORII_URL/v1/content/<bundle-id>/index.html"
+```
+
+Responses carry an `ETag` and support byte ranges. The manifest sets cache
+rules and who may read: everyone, holders of a role, or the account behind
+one UAID.
+
+With the built-in executor, `PublishContentBundle` runs only in genesis until
+governance activates the addition `iroha.permission.content_publish.v1`.
+After that, an account also needs a direct grant of
+`CanPublishContentBundle`. See
+[Governance and Runtime Upgrades](/blockchain/governance.md).
+
+## Kaigi
+
+Kaigi keeps the ledger side of a call: who hosts it, who may join, who is a
+member, and how much service was used. The ledger, the validators, and Torii
+carry no audio or video, so an application brings its own media transport.
+The encrypted media route through a SoraNet relay is closed for the same
+reason as [SoraNet](#soranet).
+
+```bash
+iroha app kaigi create --domain <domain-id> --call-name daily-sync \
+  --host <host-account>
+iroha app kaigi invite --help
+iroha app kaigi join --help
+iroha app kaigi end --help
+```
+
+A call uses one of two room policies. An authenticated room, the default,
+needs an invitation from the host for every member. In a public room, a
+participant joins with its own signature. A call has at most 4,096 members at
+one time and lasts at most 24 hours.
+
+A call also has a privacy mode. `Transparent` needs no proof. `ZkRosterV1`
+requires a zero-knowledge proof for each action. Neither mode hides who
+signed a transaction or when.
+
+Members can pay for a call once governance activates the addition
+`iroha.kaigi.sessions.v1`:
+
+1. The host sets one price per minute and a claim window with
+   `SetKaigiTariffV1`. The price cannot change during the call.
+2. A member deposits funds with `FundKaigiUsageV1`. The deposit is the most
+   the member can lose.
+3. During the call, the member signs vouchers for the service it received.
+4. The host submits the newest voucher with `ClaimKaigiUsageV1`.
+5. The rest goes back to the member with `RefundKaigiUsageV1`.
+
+Without this addition, a host can record usage with `RecordKaigiUsage`, but
+no funds move. To build a client, see
+[Integrate Kaigi authorization in a JavaScript app](/guide/tutorials/kaigi.md).
+
+## Taikai
+
+Taikai publishes a live broadcast as signed media segments that viewers can
+check. Anyone can open a stream. The publisher pays for it with an ordinary
+fee-bearing transaction, and the hash of that transaction identifies the
+stream.
+
+1. `iroha app taikai open-stream` submits the opening transaction.
+2. An encoder writes CMAF fragments, which are short pieces of video or
+   audio, to a directory.
+3. `iroha app taikai ingest watch` packs each fragment into a CAR archive and
+   a signed envelope, then sends it through `/v1/da/ingest`.
+4. A viewer checks the publisher's signature, the manifest, and the archive
+   before it plays a segment.
+
+```bash
+iroha app taikai open-stream --event-id global-keynote --stream-id stage-a
+
+iroha app taikai ingest watch \
+  --source-dir ./fragments \
+  --event-id global-keynote \
+  --stream-id stage-a \
+  --rendition-id 1080p \
+  --track-kind video \
+  --codec av1-main \
+  --bitrate-kbps 8000 \
+  --resolution 1920x1080 \
+  --stream-transaction-hash <opening-transaction-hash> \
+  --publish-da \
+  --operator-public-key <node-receipt-public-key>
+```
+
+`iroha app taikai bundle` packs a single segment. A `published` receipt
+confirms that the receiving node stored the segment. It does not prove that
+other providers hold a copy. The
+[segment envelope specification](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/taikai_segment_envelope.md)
+defines the formats.
+
 ## FHE and UAID
 
-FHE-related surfaces available to Nexus services include:
+A universal account ID (UAID) links one account to its identifier claims and
+to its rights in each dataspace. Fully homomorphic encryption (FHE) lets a
+service compute on encrypted values. This release implements UAIDs. It does
+not offer FHE: the available BFV encryption profile is insecure, so every
+network except the Taira testnet refuses FHE state, policies, and jobs. Taira
+accepts them only with a public test key. Use Taira FHE with synthetic data
+only, because anyone can decrypt it.
 
-- `iroha_crypto::fhe_bfv` implements deterministic BFV support for scalar
-  ciphertext evaluation. Identifier resolution uses
-  `BfvIdentifierPublicParameters` and `BfvIdentifierCiphertext`, where slot
-  0 stores the input byte length and later slots store one encrypted byte
-  each.
-- Soracloud state and job schemas model FHE ciphertext workloads with
-  governance-managed parameter sets, execution policies, ciphertext
-  commitments, query envelopes, and disclosure requests.
+### Universal Account IDs
 
-The BFV identifier path is used for privacy-preserving enrollment. A client
-can submit an encrypted identifier to the Torii resolver. The resolver
-evaluates it under the active identifier policy, derives an
-`OpaqueAccountId`, and emits a receipt. `ClaimIdentifier` then binds that
-receipt to the UAID attached to the target account.
+An account can claim a phone number or email address without writing the
+value on the ledger. The policy owner sends the normalized value to a node,
+the node derives an `OpaqueAccountId` and signs a receipt, and
+`ClaimIdentifier` binds that receipt to the UAID of the target account. The
+owner and the node both see the value. See [RAM-LFE](/blockchain/ram-lfe.md)
+for the steps and the trust model.
 
 The UAID is the identity and capability anchor around that flow. In the
 data model, `UniversalAccountId` is hash-backed and displays as
-`uaid:<hash>`. Parsers accept either `uaid:<hash>` or the raw 64-hex
-digest. `Account` and `NewAccount` include optional `uaid` and `opaque_ids`
+`uaid:<hash>` with 64 lowercase hex digits. Parsers accept only this form.
+`Account` and `NewAccount` include optional `uaid` and `opaque_ids`
 fields. Runtime registration enforces a one-to-one UAID-to-account index,
 rejects duplicate or colliding opaque identifiers, and rejects opaque
 identifiers without a UAID. Whenever a UAID account binding changes, the
@@ -1055,10 +1312,22 @@ Space Directory manifests attach capabilities to a UAID. An
 optional expiry epoch, and ordered allow/deny entries scoped by dataspace,
 program, method, asset, and AMX role. Evaluation is deny-wins: the first
 matching deny rejects the request, otherwise the latest matching allow
-candidate is checked against any amount limit. Publishing, expiring, and
-revoking these manifests is guarded by `CanPublishSpaceDirectoryManifest`.
+candidate is checked against any amount limit. Publish, expire, and revoke
+these manifests with `iroha app space-directory manifest`. The signer needs
+one of these permissions:
 
-For Soracloud FHE state, the implemented schemas are:
+| Permission | Scope |
+| --- | --- |
+| `CanPublishSpaceDirectoryManifest` | Every manifest in one dataspace |
+| `CanPublishSpaceDirectoryManifestForUaid` | One UAID in one dataspace |
+| `CanPublishSpaceDirectoryManifestForAccountDomain` | Accounts bound to one alias domain in one dataspace |
+
+### Encrypted Service State
+
+Soracloud service state accepts plaintext values and values that the client
+encrypted before submission. The schemas below describe FHE workloads. You
+can build and validate them locally, and use them on Taira within the limits
+above:
 
 | Schema                                    | What it controls                                                                                                            |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -1116,12 +1385,11 @@ records.
   availability commitments as governance-sensitive artifacts.
 - Use the same SORA Nexus profile consistently across validators in one
   network.
-- Keep Inrou root and shared lease volumes in manifests instead of relying
-  on ad hoc node-local paths.
+- Keep Inrou root and data volumes in manifests instead of relying on ad hoc
+  node-local paths.
 - Use SoraFS proof verification before promoting content aliases.
-- Monitor SoraNet handshake failures, Sumeragi body state and
-  missing-payload recovery, SoraFS gateway refusals, SoraDNS RAD freshness,
-  and Soracloud rollout health.
+- Monitor Sumeragi body state and missing-payload recovery, SoraFS gateway
+  refusals, SoraDNS RAD freshness, and Soracloud rollout health.
 - For public testnet usage, use the Taira profile and start with
   [Connect to SORA Nexus dataspaces](/get-started/sora-nexus-dataspaces.md).
 
@@ -1130,4 +1398,4 @@ See also:
 - [Torii endpoints](/reference/torii-endpoints.md)
 - [Data event filters](/blockchain/filters.md#data-event-filters)
 - [Query reference](/reference/queries.md#nexus-data-availability-and-packages)
-- [Canonical Taira validator configuration at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/configs/soranexus/taira/config.toml)
+- [Canonical Taira validator configuration at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/configs/soranexus/taira/config.toml)

@@ -1,67 +1,75 @@
 ---
 translation_locale: fr
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Résolution des problèmes de configuration {#troubleshooting-configuration-issues}
+# Résoudre les problèmes de configuration {#troubleshooting-configuration-issues}
 
-Cette section propose des conseils pour résoudre les problèmes de configuration d’Iroha 3. Commencez par [vérifier les clés](./overview.md#check-the-keys), car elles constituent la cause la plus fréquente de problèmes dans Iroha.
+Cette section donne des conseils de dépannage pour la configuration d’Iroha 3. Assurez-vous d’abord d’avoir [vérifié les clés](./overview.md#check-the-keys), car elles sont la source de problèmes la plus courante dans Iroha.
 
-Si le problème que vous rencontrez n'est pas décrit ici, contactez-nous via [Télégramme](https://t.me/hyperledgeriroha).
+Si le problème que vous rencontrez n’est pas décrit ici, contactez-nous sur [Telegram](https://t.me/hyperledgeriroha).
 
 ## Genèse obsolète dans une configuration Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
-Lorsque vous utilisez Iroha avec Docker Compose, l’un des conteneurs de pairs peut échouer avec l’erreur `Failed to deserialize raw genesis block`. Cela signifie généralement que le pair, la transaction de genèse signée et la configuration générée proviennent de révisions ou de profils Iroha différents.
+Lorsque vous utilisez la version Docker Compose d’Iroha, il peut arriver que l’un des conteneurs de pair échoue avec l’erreur `Error occurred while reading genesis block` ou `Signed genesis policy mismatch`. Cela signifie généralement que le pair, le fichier de genèse signé et la configuration générée proviennent de révisions différentes d’Iroha ou d’exécutions différentes de Kagami.
 
-Vérifiez la défaillance avec ces étapes :
+Recherchez la cause de l’échec avec ces étapes :
 
-1. Utilisez `docker ps` pour vérifier les conteneurs actifs. Selon le profil généré, vous verrez généralement des conteneurs `hyperledger/iroha:dev`. Le profil Docker Compose par défaut contient quatre conteneurs de pairs, mais votre fichier `docker-compose.yml` peut différer.
+1. Utilisez `docker ps` pour vérifier les conteneurs actuels. Selon le profil généré, vous verrez généralement des conteneurs `hyperledger/iroha:dev`. Le profil Docker Compose par défaut contient quatre conteneurs de pair, mais votre `docker-compose.yml` généré peut être différent.
 
-2. Vérifiez les journaux et recherchez l'erreur `Failed to deserialize raw genesis block`. Si vous avez démarré votre Iroha en mode daemon avec `docker compose up -d`, utilisez la commande `docker compose logs`.
+2. Consultez les journaux et cherchez l’une de ces erreurs. Si vous avez démarré Iroha en mode démon avec `docker compose up -d`, utilisez la commande `docker compose logs`.
 
-La manière de résoudre un tel problème dépend de l'utilisation de Iroha. Si c'est une démonstration de base et que vous n'avez pas besoin de conserver les données des pairs du réseau, régénérez un localnet correspondant ou un bundle Docker Compose avec Kagami :
+La façon de résoudre ce problème dépend de l’usage que vous faites d’Iroha. S’il s’agit d’une simple démonstration et que vous n’avez pas besoin de conserver les données des pairs, arrêtez la pile, supprimez l’ancien ensemble généré avec son état, et générez-en un cohérent avec Kagami. Compilez l’image et Kagami à partir de la même révision d’Iroha :
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 ```
 
-Supprimez ensuite l’ancien état des conteneurs et redémarrez avec le fichier `genesis.signed.nrt`, les fichiers `config.toml` des pairs et le fichier `client.toml` régénérés.
+Redémarrez ensuite, et utilisez le fichier `./localnet/client.toml` régénéré.
 
-Si vous devez restaurer les données de l'instance Iroha, procédez comme suit :
-
-1. Connectez un second pair Iroha qui copiera les données du premier pair défaillant.
-2. Attendez que le nouveau pair synchronise les données avec le premier.
-3. Laissez le nouveau pair actif.
-4. Ne mettez à jour les fichiers de genèse et de configuration du premier pair que dans le cadre d’une migration coordonnée.
+Si vous devez conserver le registre, ne touchez pas aux fichiers de genèse. Remettez en place exactement les fichiers `genesis.signed.nrt` et `genesis.expected_hash` et la configuration de pair avec lesquels le réseau a été créé, puis redémarrez le pair. Ne supprimez pas son répertoire `state`.
 
 ::: info
 
-Il n’existe pas de mécanisme automatique général pour remplacer la genèse d’un réseau actif. Procédez comme pour une migration coordonnée : conservez l’ancien état, démarrez des pairs compatibles et ne basculez les validateurs vers la nouvelle configuration qu’après l’accord des opérateurs sur le plan.
+Vous ne pouvez pas remplacer la genèse d’un réseau en service. Une genèse signée différente crée un réseau différent.
 
 :::
 
-## Format Multihash des clés privées et publiques {#multihash-format-of-private-and-public-keys}
+## Divergence de politique avec la genèse signée {#signed-genesis-policy-mismatch}
 
-Dans la [configuration du client](/fr/guide/configure/client-configuration.md), les clés sont données au [format multihash](https://github.com/multiformats/multihash).
+Cette erreur signifie qu’un réglage de consensus du fichier du nœud diffère de la valeur inscrite dans la genèse signée. Demandez au nœud lequel :
 
-Si vous n'avez jamais travaillé avec un multi-hash auparavant, il est naturel de supposer que le côté droit n'est pas une représentation hexadécimale des octets de la clé (deux symboles par octet), mais plutôt les octets encodés comme ASCII (ou UTF-8), et appeler `from_hex` sur le littéral de chaîne à la fois dans l'instanciation `public_key` et `private_key`.
+```bash
+iroha3d --config node/config.toml --check-config
+```
 
-Il est également naturel de supposer que l'appel de `PrivateKey::try_from_str` sur le littéral de chaîne ne donnerait que la clé correcte. Donc, si vous obtenez le nombre de bits de la clé incorrectement, par exemple 32 octets au lieu de 64, cela provoquerait un message d'erreur.
+Si `nexus-amx-context.v1.bin` se trouve à côté du fichier de genèse signé, le rapport indique chaque champ `nexus` qui diffère. Restaurez le fichier partagé `network.toml` fourni avec le réseau. Si le rapport n’indique aucun champ `nexus`, vérifiez `chain`, `gov` et `oracle`.
 
-Ces deux hypothèses sont incorrectes. Malheureusement, les messages d'erreur n'aident pas à déboguer ce type particulier de défaillance.
+## Paramètres inconnus {#unknown-parameters}
 
-Comment réparer : utilisez `hex_literal`. Cela transformera également une chaîne de caractères moche en un joli petit tableau de nombres évidemment hexadécimaux.
+`iroha3d` rejette les clés qu’il ne connaît pas. Corrigez l’orthographe ou supprimez la clé. Pour voir quel fichier a fourni chaque valeur, ajoutez `--trace-config`.
 
-::: warning
+## Format multihash des clés privées et publiques {#multihash-format-of-private-and-public-keys}
 
-Même l'implémentation `try_from_str` ne peut pas vérifier si une chaîne donnée est un `PrivateKey` valide et vous avertir si ce n'est pas le cas.
+Si vous regardez la [configuration du client](/fr/guide/configure/client-configuration.md), vous remarquerez que les clés y sont données au [format multi-hash](https://github.com/multiformats/multihash).
 
-Il détectera certaines erreurs évidentes, par exemple si la chaîne contient un symbole invalide. Cependant, comme nous visons à supporter de nombreux formats de clés, il ne peut pas faire grand-chose d'autre. Il ne peut pas non plus dire si la clé est la clé privée correcte pour le compte donné, sauf si vous soumettez une instruction.
+Copiez une clé exactement telle que Kagami ou la CLI l’a affichée. Les premiers caractères indiquent l’algorithme et la longueur de la clé ; ne les supprimez donc pas :
 
-:::
+| Préfixe | Algorithme de clé publique |
+| -------- | -------------------- |
+| `ed0120` | Ed25519 |
+| `ea0130` | BLS-normal |
 
-Ce genre d'erreurs subtiles peut être évité, par exemple, en désérialisant directement à partir de littéraux de chaîne, ou en générant une nouvelle paire de clés là où cela a du sens.
+Voici les erreurs les plus courantes :
+
+- **Décoder la chaîne vous-même.** Transmettez le texte à l’analyseur de clés du SDK. Les chiffres hexadécimaux qui suivent le préfixe sont la clé brute, mais l’analyseur a besoin du préfixe.
+- **Confondre les deux clés.** Une clé privée a un préfixe différent de celui de la clé publique du même algorithme.
+- **Utiliser des clés qui ne vont pas ensemble.** Les clients et les nœuds comparent les deux clés lorsqu’ils chargent la configuration, et refusent de démarrer si elles ne correspondent pas.
+
+Un analyseur accepte toute clé bien formée. Il ne peut pas vous signaler qu’une clé appartient à un autre compte. Si les clés se chargent mais que les transactions sont rejetées, vérifiez que le compte est enregistré sur ce réseau.

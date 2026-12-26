@@ -2,8 +2,8 @@
   "source": {
     "repo": "hyperledger-iroha/iroha",
     "repo_url": "https://github.com/hyperledger-iroha/iroha",
-    "revision": "0010c5a70039eac101a4846499ba9ceaf43eb65c",
-    "revision_url": "https://github.com/hyperledger-iroha/iroha/commit/0010c5a70039eac101a4846499ba9ceaf43eb65c",
+    "revision": "a75648058b70af6a961af0570ed8142520aeca8b",
+    "revision_url": "https://github.com/hyperledger-iroha/iroha/commit/a75648058b70af6a961af0570ed8142520aeca8b",
     "generated_at": "2026-08-30",
     "verification": "pending-signed-source-commit"
   },
@@ -25,12 +25,16 @@
     },
     {
       "name": "Swift"
+    },
+    {
+      "name": "C# / .NET"
     }
   ],
   "stories": [
     {
       "name": "Canonical account identity and I105 rendering",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
@@ -47,12 +51,14 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
     {
       "name": "Norito payload and shared-fixture parity",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
@@ -69,6 +75,7 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
@@ -80,12 +87,14 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
     {
       "name": "Offline wallet and payment flows",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },

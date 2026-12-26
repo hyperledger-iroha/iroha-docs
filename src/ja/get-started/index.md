@@ -1,56 +1,59 @@
 ---
 translation_locale: ja
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 は初回リリースの Hyperledger Iroha プラットフォームです。自己ホスト型ネットワークおよび単一の決定的なコードベースからのマルチデータスペース SORA Nexus デプロイメントモデルをサポートします。
+Iroha 3 は、アカウントと資産を登録し、明示的な権限のもとで資産を移転し、スマートコントラクトを実行するためのブロックチェーンプラットフォームです。同じソフトウェアで、自分でホストするネットワークと、データスペースに分割されたネットワークである SORA Nexus の両方が動作します。
 
-大まかに言うと、Iroha 3 は次のものを組み合わせています：
+Iroha 3 は、大きく分けて次の要素を組み合わせています：
 
-- 決定論的な実行と保存
-- ポータブルスマートコントラクトのための Iroha 仮想マシン (IVM)
-- Norito を正規のシリアライズ形式として
-- Torii クライアント、オペレーター、アプリ向け APIs
-- Sumeragi 必須のデータ可用性と信頼できるブロードキャストを伴うコンセンサス
-- ドメインなしの正規アカウントと、別々に紐付けられた人間が読めるエイリアス
+- 決定論的な実行とストレージ
+- 移植可能なスマートコントラクトのための Iroha Virtual Machine（IVM）
+- 正規のワイヤ形式である Norito
+- クライアント、運用者、アプリ向けの API を提供する Torii
+- ブロックを確定するビザンチン障害耐性コンセンサスプロトコル Sumeragi
+- ドメインを含まない正規のアカウントと、それとは別に紐づけられる、人が読めるエイリアス
 
 ## クイックスタート {#quickstart}
 
-もし何もない状態から始める場合は、これらのページを順番に進んでください:
+初めて使用する場合は、次のページを順番に進めてください：
 
-1. [Iroha 3 をインストールする](/ja/get-started/install-iroha.md)
-2. [Iroha 3 を起動](/ja/get-started/launch-iroha.md)
-3. [CLI を介して Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus データスペースに接続する](/ja/get-started/sora-nexus-dataspaces.md)
-5. [プライベートデータスペースの料金をスポンサーする](/ja/get-started/private-dataspace-fee-sponsor.md)
+1. [Iroha 3 のインストール](/ja/get-started/install-iroha.md)
+2. [Iroha 3 の起動](/ja/get-started/launch-iroha.md)
+3. [CLI で Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
+4. [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)
+5. [プライベートデータスペースの手数料を負担する](/ja/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+続いて[クックブック](/ja/cookbook/)で、資産、NFT、権限、トリガー、マルチシグ、コントラクト、ウォレットに関する、短く検証可能なレシピを参照してください。
 
-このサイトに記載されている現在の SDK エントリーポイントは次のとおりです:
+## SDK {#sdks}
+
+このサイトで現在説明している SDK の入り口は次のとおりです：
 
 - [Rust](/ja/guide/tutorials/rust.md)
 - [Python](/ja/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/ja/guide/tutorials/javascript.md)
-- [Kotlin、Android、そしてJava](/ja/guide/tutorials/kotlin-java.md)
+- [Kotlin、Android、Java](/ja/guide/tutorials/kotlin-java.md)
 - [Swift と iOS](/ja/guide/tutorials/swift.md)
+- [C# と .NET](/ja/guide/tutorials/csharp.md)
 
-## オペレーター参照 {#operator-references}
+## 運用者向けリファレンス {#operator-references}
 
-ネットワークを運用する際に最も頻繁に使用するページは次のとおりです:
+ネットワークの運用中に最もよく使うページは次のとおりです：
 
-- [Iroha バイナリを扱う](/ja/reference/binaries.md)
-- [ブロックチェーンのジェネシス参照](/ja/reference/genesis.md)
-- [Torii API エンドポイント](/ja/reference/torii-endpoints.md)
-- [SORA Nexus データスペースに接続する](/ja/get-started/sora-nexus-dataspaces.md)
-- [プライベートデータスペースの料金をスポンサーする](/ja/get-started/private-dataspace-fee-sponsor.md)
+- [Iroha バイナリの使用](/ja/reference/binaries.md)
+- [ジェネシスリファレンス](/ja/reference/genesis.md)
+- [Torii エンドポイント](/ja/reference/torii-endpoints.md)
+- [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)
+- [プライベートデータスペースの手数料を負担する](/ja/get-started/private-dataspace-fee-sponsor.md)
 - [互換性マトリックス](/ja/reference/compatibility-matrix.md)
 
-## 詳細を見る {#learn-more}
+## 詳細情報 {#learn-more}
 
-- [Iroha ソースリポジトリ](https://github.com/hyperledger-iroha/iroha)
+- [Iroha のソースリポジトリ](https://github.com/hyperledger-iroha/iroha)
 - [ドキュメントのソースリポジトリ](https://github.com/hyperledger-iroha/iroha-docs)

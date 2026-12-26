@@ -1,163 +1,233 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 10df82bf24e81e0dfb3f95022a60562660c3655a31d0b0b82daeff466bda1475
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 詞彙表 <!-- omit in toc --> {#glossary}
 
-在此,您可以找到所有與 Iroha 有關的實體的定義.
+本文件所用術語的簡短定義。每個條目都連結到完整說明該術語的頁面。
 
-- [對等節點](#peer)
-- [資產](#asset)
-- [拜占庭的故障耐受性 (BFT) ](#byzantine-fault-tolerance-bft)
-- [Iroha 元件](#iroha-components)
-  - [Sumeragi (皇帝)](#sumeragi-emperor)
-  - [Torii (門)](#torii-gate)
-  - [Kura (倉庫)](#kura-warehouse)
-  - [Kagami(教師和模範和/或鏡子)](#kagami-teacher-and-exemplar-and-or-looking-glass)
-  - [梅克爾樹 (哈什樹)](#merkle-tree-hash-tree)
-  - [智慧合同](#smart-contracts)
-  - [觸發器](#triggers)
-  - [版本](#versioning)
-  - [希吉里 (對等節點聲譽系統) ](#hijiri-peer-reputation-system)
-- [Iroha 模組](#iroha-modules)
-- [Iroha 特別指示 (ISI)](#iroha-special-instructions-isi)
-  - [實用性 Iroha 特殊指令](#utility-iroha-special-instructions)
-  - [核心 Iroha 特殊指示](#core-iroha-special-instructions)
-  - [域名特定的 Iroha 特殊指令](#domain-specific-iroha-special-instructions)
-  - [關稅 Iroha 特別說明](#custom-iroha-special-instruction)
-- [Iroha 查詢](#iroha-query)
-- [檢視變更](#view-change)
-- [世界狀態觀 (WSV) ](#world-state-view-wsv)
-- [領導者](#leader)
+- [網路與共識](#network-and-consensus)
+- [節點元件](#node-components)
+- [帳本物件](#ledger-objects)
+- [交易與程式](#transactions-and-programs)
+- [SORA Nexus 與應用程式](#sora-nexus-and-applications)
 
-## 區塊鏈賬本 {#blockchain-ledgers}
+## 網路與共識 {#network-and-consensus}
 
-區塊鏈賬本是使用區塊鏈技術儲存財務記錄的數字記錄系統.這些名字源於用於價格,新聞和交易資訊等金融記錄的古老書籍.
+### 區塊鏈帳本 {#blockchain-ledgers}
 
-在中世紀期間,賬本開放以供公眾檢視和驗證準確性.這種想法反映在基於區塊鏈的系統中,可以檢查儲存的資料是否有效.
+區塊鏈帳本是由許多電腦共同保存的記錄。交易會分組為區塊，而每個區塊都會指明前一個區塊的雜湊。變更舊區塊會改變其雜湊，因此其他電腦會察覺。
 
-## 對等節點 {#peer}
+### 對等節點 {#peer}
 
-在 Iroha 中的對等節點是指其他 Iroha 程序和客戶端應用程式可以連線到的 Iroha 過程例項. 一臺機器可以容納多個 Iroha 對等節點.對等節點在資源和能力方面是平等的,但有一個重要例外:只有一個對等節點在 Iroha 網路啟動階段執行創世塊.
+Iroha 中的對等節點，是指可供其他 Iroha 處理程序與用戶端應用程式連線的 Iroha 處理程序執行個體。其程式為 `iroha3d`。一台機器可以代管多個 Iroha 對等節點。
 
-其他區塊鏈可能與節點或驗證符相同的概念.
+其他區塊鏈可能會將相同的概念稱為節點。
 
-一個對等節點可以是其主機系統上的過程. 它也可以包含在一個 Docker 容器和 Kubernetes 子中.
+對等節點可以是其主機系統上的處理程序，也可以包含在 Docker 容器與 Kubernetes pod 中。
 
-## 資產 {#asset}
+### 驗證節點 {#validator}
 
-在區塊鏈的背景下,資產是對區塊鏈上的有價值物體的表示.
+對區塊進行投票的對等節點。跟隨鏈但不投票的對等節點稱為*觀察者*。請參閱[法定人數與觀察者](/zh-hant/blockchain/consensus.md#quorum-and-observers)。
 
-關於資產的額外資訊可在 [上找到](/zh-hant/blockchain/assets.md).
+### 創世區塊 {#genesis-block}
 
-### 性資產 {#fungible-assets}
+網路的第一個區塊。它會建立最初的帳戶、資產與設定。每個對等節點都需要相同的已簽署創世區塊。請參閱[創世區塊](/zh-hant/guide/configure/genesis.md)。
 
-這些資產可以很容易地換成同型別的其他資產,因為它們是可互換的.
+### 網路 ID {#network-id}
 
-例如,同一貨幣的所有單位的價值均等,並且可以用於購買商品.通常,可形資產外觀相同,除了紙幣和硬幣的磨損.
+創世區塊的雜湊。已簽署的請求與交易都包含此值，因此針對一個網路的簽章在另一個網路上無效。網路還具有*鏈 ID*，即設定中的標籤；以及*鏈判別值*，即決定其帳戶位址前綴的數字。
 
-### 無性資產 {#non-fungible-assets}
+### 拜占庭容錯（BFT） {#byzantine-fault-tolerance-bft}
 
-由於其特殊特徵和稀有性,非形資產是獨特的和有價值的;它們的價值與其他資產無法比較.
+在部分驗證節點故障或有不誠實行為時，仍能正確運作的能力。由 `3f + 1` 個驗證節點組成的委員會可容忍 `f` 個故障的驗證節點：4 個中的 1 個、7 個中的 2 個，或 10 個中的 3 個。
 
-- 一幅畫的價值可以根據藝術家,繪畫時間以及公眾對其感興趣而變化.
-- 一條街上的兩個房子可能有不同的維護水平.
-- 珠寶製造商通常提供各種不同的設計.
+### 法定人數 {#quorum}
 
-### 可鑄造資產 {#mintable-assets}
+一個步驟完成之前必須達成一致的驗證節點數量：`3f + 1` 個中的 `2f + 1` 個。
 
-如果可以發行更多相同型別的資產，該資產就是可鑄造的。
+### 高度 {#height}
 
-### 不可鑄造資產 {#non-mintable-assets}
+區塊在鏈中的位置。創世區塊的高度為 1。
 
-如果資產的初始數量只指定一次且不再變更，該資產就被視為不可鑄造。
+### 視圖 {#view}
 
-[Genesis塊](/zh-hant/guide/configure/genesis.md)為 Iroha 配置設定了此資訊.
+在特定高度上，針對區塊達成一致的一次嘗試。
 
-## 拜占庭的故障耐受性 (BFT) {#byzantine-fault-tolerance-bft}
+### 視圖變更 {#view-change}
 
-能夠在包含一定比例的惡意行為者網路中正常執行的特性.Iroha 能夠與其同等網路中最多33%的惡意行為者進行操作.
+在共識嘗試失敗時進行的程序。順序中的下一個驗證節點會成為下一個視圖的[領導者](#leader)。請參閱[視圖變更與復原](/zh-hant/blockchain/consensus.md#view-changes-and-recovery)。
 
-## Iroha 元件 {#iroha-components}
+### 領導者 {#leader}
 
-包含 Iroha 功能的 Rust 模組.
+在一個視圖中建構區塊的驗證節點。每個驗證節點都會根據共用的隨機資料，為每個紀元計算出相同的順序。領導者位置會在每個高度以及每次視圖失敗之後，沿著該順序移動。
 
-### Sumeragi (皇帝) {#sumeragi-emperor}
+### 紀元 {#epoch}
 
-負責共識的 Iroha 模組.
+具有固定驗證節點委員會與隨機種子的一段高度範圍。請參閱[紀元與選舉](/zh-hant/blockchain/consensus.md#epochs-and-elections)。
 
-### Torii (門) {#torii-gate}
+### NPoS {#npos}
 
-包含[對等節點](#peer)傳入要求處理邏輯的模組。它用於接收、接受和路由傳入的指令及 HTTP 查詢，也用於處理執行階段設定更新。
+提名權益證明。在此模式下，由質押的代幣決定哪些驗證節點加入委員會。在許可制模式下，則由網路的成員決定。請參閱[質押](/zh-hant/blockchain/staking.md)。
 
-### Kura (倉庫) {#kura-warehouse}
+## 節點元件 {#node-components}
 
-一個持續的塊儲存. Kura 儲存簽名區塊,區塊雜湊,高度索引,恢復輔助記錄和在磁碟上提交列表的後設資料. [世界狀況的看法](#world-state-view-wsv) 是從 Kura 當狀態快照不可或在本地區塊商店後面. [Kura 儲存](/zh-hant/blockchain/world.md#kura-storage).
+### Sumeragi（皇帝） {#sumeragi-emperor}
 
-### Kagami(教師和示範者及/或鏡子) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+負責[共識](/zh-hant/blockchain/consensus.md)的 Iroha 模組。
 
-通常使用的資料生成器. 它可以生成加密金鑰對,創世區塊,文件等.
+### Torii（門） {#torii-gate}
 
-### 梅克爾樹 (樹) {#merkle-tree-hash-tree}
+[對等節點](#peer)的 HTTP 伺服器。它接收交易與查詢、串流事件，並提供狀態與維運路由。請參閱 [Torii 端點](./torii-endpoints.md)。
 
-一個用於驗證和驗證每個區塊高度狀態的資料結構. Iroha 目前的實現是二進位制樹.檢視[Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree)詳細資訊.
+### Kura（倉庫） {#kura-warehouse}
 
-### 智慧合同 {#smart-contracts}
+持久的區塊儲存。Kura 會在磁碟上儲存已簽署的區塊、區塊雜湊、高度索引、復原附屬檔案與提交名冊中繼資料。當狀態快照無法使用，或落後於本機區塊儲存區時，[世界狀態檢視](#world-state-view-wsv)會從 Kura 區塊重建。請參閱 [Kura 儲存](/zh-hant/blockchain/world.md#kura-storage)。
 
-智慧合同是基於區塊鏈的程式,在滿足特定條件時執行. 在 Iroha 中,智慧合約使用[核心 Iroha 特殊指令](#core-iroha-special-instructions)實現.
+### 世界狀態檢視（WSV） {#world-state-view-wsv}
+
+目前區塊鏈狀態在記憶體中的表示。WSV 包含 `World`、已提交的區塊雜湊、交易索引、共識拓撲，以及查詢所使用的衍生索引。它只會透過已提交的區塊更新，並可以從 [Kura](#kura-warehouse) 重建。請參閱[世界狀態檢視](/zh-hant/blockchain/world.md#world-state-view-wsv)。
+
+### Kagami（教師與典範，以及／或鏡子） {#kagami-teacher-and-exemplar-and-or-looking-glass}
+
+維運人員工具。它會建立金鑰、創世區塊與完整的本機網路，並檢視區塊與結構描述。請參閱[使用 Iroha 二進位檔](./binaries.md)。
+
+### Norito {#norito}
+
+用於交易、區塊、儲存與大多數 Torii 本文的二進位格式。請參閱 [Norito](./norito.md)。
+
+### Merkle 樹（雜湊樹） {#merkle-tree-hash-tree}
+
+由雜湊組成的樹。它可以證明某個項目屬於一個大型集合，而不必傳送整個集合。區塊標頭包含其交易的 Merkle 根，因此用戶端可以檢查某筆交易是否位於該區塊中。更多詳細資訊請參閱 [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree)。
+
+## 帳本物件 {#ledger-objects}
+
+### 帳戶 {#account}
+
+擁有資產並簽署交易的身分。它由一把金鑰或一組金鑰控制。請參閱[帳戶](/zh-hant/blockchain/accounts.md)。
+
+### 帳戶 ID 與 I105 {#account-id-and-i105}
+
+帳戶 ID 是一個 50 位元組的值，根據控制該帳戶的規則計算而得。I105 是其文字形式，同時也會指明網路。請參閱 [I105 帳戶位址](./i105.md)。
+
+### 別名 {#alias}
+
+指向帳戶、資產定義或合約的易讀標籤，例如 `alice@wonderland.universal`。請參閱[命名慣例](./naming.md)。
+
+### 網域 {#domain}
+
+一組具名的資產與其他物件，並有一個擁有者。其完整名稱包含資料空間，例如 `wonderland.universal`。請參閱[網域](/zh-hant/blockchain/domains.md)。
+
+### 資產 {#asset}
+
+在區塊鏈的範疇中，資產是有價值的物件在區塊鏈上的表示。
+
+有關資產的更多資訊請參閱[這裡](/zh-hant/blockchain/assets.md)。
+
+### 同質化資產 {#fungible-assets}
+
+這類資產可以互換，因此能輕易與其他同類資產交換。例如，同一種貨幣的所有單位價值都相同。
+
+### 非同質化資產 {#non-fungible-assets}
+
+非同質化資產（NFT）是具有自身內容且只有一位擁有者的獨特物件。請參閱 [NFT](/zh-hant/blockchain/nfts.md)。
+
+### 現實世界資產 {#real-world-assets}
+
+現實世界資產（RWA）記錄代表帳本之外某項事物的數量，例如倉庫中的貨物。請參閱 [RWA](/zh-hant/blockchain/rwas.md)。
+
+### 可鑄造性 {#mintability}
+
+資產定義的一項設定，說明可以多常建立新單位：不限次數、一次、固定次數或永不。請參閱[可鑄造性](/zh-hant/blockchain/assets.md#mintability)。
+
+### 中繼資料 {#metadata}
+
+附加於帳戶、網域、資產定義或其他物件的具名 JSON 值。請參閱[中繼資料](/zh-hant/blockchain/metadata.md)。
+
+### 權限與角色 {#permission-and-role}
+
+權限允許帳戶執行一種動作。角色是一組具名的權限。請參閱[權限](/zh-hant/blockchain/permissions.md)。
+
+## 交易與程式 {#transactions-and-programs}
+
+### 交易 {#transaction}
+
+變更帳本的已簽署請求。其中包含指令或程式。所有變更要麼全部套用，要麼全部不套用。請參閱[交易](/zh-hant/blockchain/transactions.md)。
+
+### Iroha 特殊指令（ISI） {#iroha-special-instructions-isi}
+
+變更帳本狀態的內建操作，例如 `Register`、`Mint` 與 `Transfer`。關於 ISI 的更多資訊，請參閱[此處](/zh-hant/blockchain/instructions.md)。
+
+### 自訂 Iroha 特殊指令 {#custom-iroha-special-instruction}
+
+內容由網路自有的*執行器*定義的指令。執行器是檢查並執行指令的程式，所有對等節點都必須使用相同的執行器。
+
+### Iroha 查詢 {#iroha-query}
+
+讀取世界狀態檢視而不修改該檢視的請求。有關查詢的更多資訊請參閱[這裡](/zh-hant/blockchain/queries.md)。
+
+### 事件 {#event}
+
+關於帳本上發生某件事的通知，例如移轉或已提交的區塊。用戶端可以訂閱事件。請參閱[事件](/zh-hant/blockchain/events.md)。
+
+### 智慧合約 {#smart-contracts}
+
+儲存在帳本上，並在交易或觸發器中執行的程式。請參閱[智慧合約](/zh-hant/blockchain/smart-contracts.md)。
+
+### Kotodama {#kotodama}
+
+用於撰寫 Iroha 智慧合約的語言。編譯器會產生在 Iroha 虛擬機器中執行的 `.to` 檔案。
+
+### IVM {#ivm}
+
+Iroha 虛擬機器。它執行已編譯的合約，並限制其工作量，讓每個驗證節點都得到相同的結果。
 
 ### 觸發器 {#triggers}
 
-事件型別,允許呼叫一個 Iroha 具體區塊提交,時間 (含有一些警告) 等方面的特殊指示. [在這裡](/zh-hant/blockchain/triggers.md).
+觸發器會在事件發生時執行指令或合約，這類事件包括帳本資料變更、區塊、時間或直接呼叫。關於觸發器的更多資訊，請參閱[此處](/zh-hant/blockchain/triggers.md)。
 
-### 版本化 {#versioning}
+### Musubi {#musubi}
 
-每個請求都標記著它屬於的 API 版本. 它允許 Iroha 客戶端/對等節點軟體的不同二進製版本的組合相互操作,這反過來可以在 Iroha 網路中進行軟體升級.
+Kotodama 原始碼程式庫的套件管理工具。請參閱 [Musubi 套件](/zh-hant/guide/tutorials/musubi.md)。
 
-### 希吉里 (對等節點聲譽系統) {#hijiri-peer-reputation-system}
+### Hijiri {#hijiri}
 
-Iroha 的聲譽系統.它允許優先與具有良好的軌跡記錄的[對等節點](#peer)進行溝通,並減少惡意的[對等節點](#peer)造成的傷害.
+為帳戶指定風險值，並為每個風險範圍定義費用乘數的鏈上記錄。帳本會儲存並檢查這些記錄，但沒有任何費用計算會使用它們。它們不影響對等節點的排名，也不影響共識投票。
 
-## Iroha 模組 {#iroha-modules}
+## SORA Nexus 與應用程式 {#sora-nexus-and-applications}
 
-Iroha 的第三方擴充套件,提供了定製功能.
+### 資料空間 {#data-space}
 
-## Iroha 特殊指示 (ISI) {#iroha-special-instructions-isi}
+具有自己的名稱、餘額、權限與政策的環境。請參閱[通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)。
 
-提供 Iroha 的智慧合同庫. 這些可以透過交易或註冊活動聽眾來呼叫.更多資訊在 ISI [這裡](/zh-hant/blockchain/instructions.md).
+### 通道 {#lane}
 
-#### 實用性 Iroha 特殊指示 {#utility-iroha-special-instructions}
+在全域鏈為交易批次排序之前，先認證這些批次的平行路徑。每條通道屬於一個資料空間。
 
-這套 [isi](#iroha-special-instructions-isi)包含像 `If`這樣的邏輯指令,類似於 `Notify`這樣的I/O相關指令和`Sequence`這樣的組合.它們主要被用作[定製指令](#custom-iroha-special-instruction).
+### UAID {#uaid}
 
-### 核心 Iroha 特殊指示 {#core-iroha-special-instructions}
+通用帳戶 ID，寫成 `uaid:` 加上十六進位雜湊。它將一個身分連結到其在多個資料空間中的帳戶。請參閱 [FHE 與 UAID](/zh-hant/blockchain/sora-nexus-services.md#fhe-and-uaid)。
 
-[每次 Iroha 部署都提供了特殊指令](#iroha-special-instructions-isi).其中包括一些 [域名特定的指令](#domain-specific-iroha-special-instructions)以及 [實用性指令](#utility-iroha-special-instructions).
+### Kagemusha {#kagemusha}
 
-### 特定領域的特殊指示 Iroha {#domain-specific-iroha-special-instructions}
+離線支付錢包。兩部裝置無須連線至節點，即可交換價值。
 
-與特定領域的活動相關的指令:資產,帳戶,域名,對等節點管理).這些指令提供了安全和安全的方式對[世界狀態檢視](#world-state-view-wsv)進行變更所需的工具.
+### Kaigi {#kaigi}
 
-### 關稅 Iroha 特殊指示 {#custom-iroha-special-instruction}
+隱私的語音與視訊通話，其成員資格與付款會記錄在帳本上。請參閱 [Kaigi 授權](/zh-hant/guide/tutorials/kaigi.md)。
 
-由 [Iroha 模組](#iroha-modules)、使用者端或第三方提供的指令。這些指令只能使用[核心指令](#core-iroha-special-instructions)建置。不建議分叉和修改 Iroha 原始碼，因為 Iroha 部署中的[對等節點](#peer)未達成一致的特殊指令會被視為故障，因此執行修改例項的[對等節點](#peer)將被撤銷存取權。
+### SoraFS {#sorafs}
 
-## Iroha 查詢 {#iroha-query}
+區塊之外的檔案儲存空間。內容依其雜湊尋找，而提供者會證明自己仍持有該內容。請參閱 [SoraFS](/zh-hant/blockchain/sora-nexus-services.md#sorafs)。
 
-要求閱讀世界狀況檢視而不修改該檢視.更多關於查詢 [在](/zh-hant/blockchain/queries.md).
+### Soracloud {#soracloud}
 
-## 檢視變化 {#view-change}
+在 SORA Nexus 節點上代管應用程式的服務。請參閱 [Soracloud](/zh-hant/blockchain/sora-nexus-services.md#soracloud)。
 
-一個在未能達成共識的情況下進行的過程. 通常,這涉及選舉一個新的 [領導人](#leader).
+### SoraNet {#soranet}
 
-## 世界狀態的視角 (WSV) {#world-state-view-wsv}
-
-目前的區塊鏈狀態在記憶體中表示. WSV 包含了 `World`, 已提交的區塊雜湊,交易索引,共識拓和被查詢所使用的派生索引.它只有透過提交的區塊更新,可以從 [Kura](#kura-warehouse). 檢視 [世界狀況的看法](/zh-hant/blockchain/world.md#world-state-view-wsv).
-
-## 領導者 {#leader}
-
-在 Iroha 網路中，系統會隨機選出一個對等節點，並賦予其建立下一個區塊的特殊權限。在達成[拜占庭容錯](#byzantine-fault-tolerance-bft)的網路中，可透過[檢視變更](#view-change)撤銷此權限。
+隱藏哪個用戶端與哪項服務通訊的中繼網路。請參閱 [SoraNet](/zh-hant/blockchain/sora-nexus-services.md#soranet)。

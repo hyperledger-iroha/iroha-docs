@@ -1,124 +1,141 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # ٹرگرز {#triggers}
 
 ## نتیجہ {#outcome}
 
-Taira پر ایک محدود بائی کال ٹرگر رجسٹر کریں، اسے ایک بار انجام دیں، قابل اطلاق فائنلٹی کا انتظار کریں، اور اس کی کامیابی سے تکمیل کی تصدیق کریں.
+لیجر پر ایک چھوٹا پروگرام محفوظ کریں اور اسے بعد میں چلائیں۔ آپ ایک ٹرگر رجسٹر کریں گے جو تین بار چل سکتا ہے، اسے ایک بار چلائیں گے، Applied حتمیت کا انتظار کریں گے، اور کمٹ شدہ بلاک تاریخچے سے اس کی کامیاب تکمیل کی تصدیق کریں گے۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- ایک فنڈ دستخط، `taira.client.toml`, `taira.tx-metadata.json`, اور `TAIRA_ACCOUNT_ID` سے [سے رابطہ کریں Taira](./connect-to-taira.md).
-- Taira اجازت `TAIRA_ACCOUNT_ID` کے لئے ایک ٹرگر رجسٹر کرنے اور اس سے پیدا ہونے والے ٹرگر کو انجام دینے کے لئے۔ متعلقہ ٹوکنز `CanRegisterTrigger` کی طرف سے `authority` اور `CanExecuteTrigger` کی طرف سے`trigger` کی طرف سے scopeed ہیں.
-- اگر یہ اجازتیں دستیاب نہیں ہیں تو، ایک پیدا کردہ مقامی نیٹ ورک اور اس کے ایڈمنسٹریٹر کلائنٹ کا استعمال کریں. ٹرگر اتھارٹی کو بھی ہدایات کی طرف سے مطلوبہ تمام اجازتوں کی ضرورت ہوتی ہے کہ ٹرگر انجام دے گا.
+- [Iroha شروع کریں](/ur/get-started/launch-iroha.md) سے تیار کردہ مقامی نیٹ ورک، `./localnet/client.toml` سمیت، اور موجودہ `iroha` CLI۔
+- تکمیل کے تاریخچے کے لیے نیٹ ورک کی آپریٹر کلید۔ تیار کردہ نیٹ ورک اسے `./localnet/runtime/operator-signer.key` میں رکھتا ہے۔
+
+اکاؤنٹ کسی خاص اجازت کے بغیر اپنے ٹرگرز رجسٹر کر سکتا ہے، چلا سکتا ہے اور ہٹا سکتا ہے۔ یہ عملی مثال Taira پر چلانے کے لیے `taira.client.toml` استعمال کریں اور تکمیل اس طرح پڑھیں جیسے مرحلہ 3 میں بیان ہے۔
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## قدم {#steps}
+## مراحل {#steps}
 
-### 1۔ ایک ہدایات پر مبنی ٹرگر رجسٹر کریں۔ {#_1-register-an-instruction-backed-trigger}
+### 1. انسٹرکشنز پر مبنی ٹرگر رجسٹر کریں {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` ہدایات کی ایک JSON صف کو قبول کرتا ہے۔ A `Log` ہدایت اس مثال کو دوسرے لیجر آبجیکٹ کی اجازتوں کے بجائے ٹرگر اختیارات پر مرکوز رکھتی ہے.
+ٹرگر میں ایک کارروائی، ایک فلٹر جو بتاتا ہے کہ وہ کب چلتا ہے، تکرار کی تعداد، اور ایک مجاز اکاؤنٹ ہوتا ہے۔ `--emit-instructions` کمانڈ کی انسٹرکشنز جمع کرانے کے بجائے دکھاتا ہے، اس لیے آپ CLI کی کسی بھی تحریری کمانڈ کو کارروائی کے طور پر استعمال کر سکتے ہیں۔ لاگ پیغام اس مثال کو مختصر رکھتا ہے:
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-ٹرگر زیادہ سے زیادہ تین بار چل سکتا ہے۔ اس کی بیان کردہ اتھارٹی ، نہ کہ کال کرنے والا جو واقعتا اسے انجام دیتا ہے ، کارروائی کے اندر ہدایات کو اختیار دیتا ہے۔
+`--filter execute` ایسا ٹرگر بناتا ہے جو صرف کسی کے کال کرنے پر چلتا ہے۔ دوسرے فلٹرز یہ ہیں: `time`، آغاز کے وقت اور اختیاری وقفے کے لیے، اور `data`، لیجر کے ایونٹس کے لیے، جیسے کسی اکاؤنٹ یا اثاثے میں تبدیلی۔
 
-### 2۔ عمل درآمد سے پہلے declaration کا معائنہ کریں {#_2-inspect-the-declaration-before-execution}
+کارروائی کے اندر کی انسٹرکشنز ٹرگر کے مجاز اکاؤنٹ کے اختیار سے چلتی ہیں۔ جب تک آپ `--authority` نہ دیں، یہ دستخط کنندہ ہی ہوتا ہے۔
+
+### 2. عمل درآمد سے پہلے ڈیکلریشن کا جائزہ لیں {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-ایک اور فیس خرچ کرنے سے پہلے I105 اتھارٹی، عملدرآمد فلٹر، باقی تکرار، اور واحد `Log` ہدایات کی تصدیق کریں.
+مزید فیس خرچ کرنے سے پہلے مجاز اکاؤنٹ، execute فلٹر، باقی تکرار، اور واحد لاگ انسٹرکشن کی تصدیق کریں۔
 
-### 3۔ دونوں پرتوں کو انجام دیں اور انتظار کریں۔ {#_3-execute-and-wait-for-both-layers}
+### 3. چلائیں اور دونوں سطحوں کا انتظار کریں {#_3-execute-and-wait-for-both-layers}
 
-عملدرآمد کی لین دین اور ٹرگر کارروائی میں واضح ثبوت موجود ہیں۔ `--wait` لاگو شدہ لین دین کے اختتامی ہونے کا انتظار کرتا ہے۔ `--trace` بھی رن ٹائم تکمیل تشخیص کی اطلاع دیتا ہے۔
+ٹرانزیکشن اور ٹرگر کی کارروائی کے نتائج الگ الگ ہوتے ہیں۔ `--wait` ٹرانزیکشن کے Applied ہونے تک انتظار کرتا ہے۔ `--trace` بلاک تاریخچے سے ٹرگر کی تکمیل بھی پڑھتا ہے، جس کے لیے آپریٹر کلید درکار ہے:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust کلائنٹ ایک ہی دو ٹائپ کردہ ہدایات بناتے ہیں۔ یہاں `authority` اس اکاؤنٹ کے طور پر ایک `AccountId` اور `client` نشان ہے:
+جس نیٹ ورک کے آپ آپریٹر نہ ہوں، وہاں کلید اور `--trace` شامل نہ کریں۔ ٹرگر چلانے سے پہلے یہ کمانڈ دوسرے ٹرمینل میں شروع کریں:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust کلائنٹس یہی دو ٹائپ شدہ انسٹرکشنز بناتے ہیں۔ یہاں `client` ایک `iroha::blocking::Client` ہے جو `authority` میں موجود `AccountId` کے طور پر دستخط کرتا ہے:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## تصدیق کریں {#verify}
 
-مکمل ہونے کے لئے کمائی شدہ بلاک کی تاریخ کو اسکین کریں اور تخفیف شدہ تکرار گنتی کا معائنہ کریں:
+کمٹ شدہ بلاک تاریخچے سے تکمیل پڑھیں اور تکرار کی کم ہو چکی تعداد دیکھیں:
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-کم از کم ایک completion کو کامیابی رپورٹ کرنا ضروری ہے۔ Trigger کو دو executions باقی رکھتے ہوئے active رہنا چاہیے۔ کامیاب trigger completion کے بغیر صرف کامیاب submission کافی verification نہیں ہے۔
+کم از کم ایک تکمیل کو کامیابی کی اطلاع دینی چاہیے۔ ٹرگر کو فعال رہنا چاہیے اور اس کے دو عمل درآمد باقی ہونے چاہییں۔ ٹرگر کی کامیاب تکمیل کے بغیر صرف جمع کرانے کی کامیابی کافی تصدیق نہیں۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+کام مکمل ہونے پر ٹرگر ہٹا دیں:
 
-- رجسٹریشن کو مسترد کرنے کا مطلب یہ ہے کہ دستخط کنندہ کے پاس اعلان کردہ اتھارٹی کے لئے `CanRegisterTrigger` کی کمی ہے۔ عملدرآمد کے لئے علیحدہ حد تک `CanExecuteTrigger` ٹوکن کی ضرورت ہوتی ہے.
-- ایک ٹرانزیکشن قابل اطلاق تک پہنچ سکتی ہے جبکہ ٹرگر کارروائی ناکامی کی اطلاع دیتی ہے۔ تکمیل کا نتیجہ اور غلطی پڑھیں؛ پھر ہر سرایت کردہ ہدایات کے لئے ٹرگر اتھارٹی کی اجازتوں کو چیک کریں۔
-- `trigger not found` کا مطلب یہ ہوسکتا ہے کہ رجسٹریشن ٹرانزیکشن کو مسترد کردیا گیا تھا یا عمل درآمد کے لئے ایک مختلف Torii / چین ترتیب استعمال کی گئی تھی۔
-- جب تکرار صفر تک پہنچ جاتی ہے تو، مزید تکرار کرنا ایک اور اعزازی تحریر ہے۔ اس ہدایت کو خاموشی سے غیر معینہ ٹگر پر تبدیل نہ کریں.
-- صفائی کے لئے، `ledger trigger unregister --id "$TRIGGER_ID"` اس ٹرگر کے علاوہ واضح فیس کا انتخاب کرنے کے لئے `CanUnregisterTrigger` کی ضرورت ہے.
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
+
+## مسائل کا حل {#troubleshooting}
+
+- `Can't register trigger owned by another account` کا مطلب ہے کہ `--authority` میں دستخط کنندہ کے علاوہ کسی اور اکاؤنٹ کا نام ہے۔ اس کے لیے نامزد اکاؤنٹ کی `CanRegisterTrigger` درکار ہے۔ کسی دوسرے اکاؤنٹ کو آپ کا ٹرگر چلانے کے لیے `CanExecuteTrigger` اور اسے ہٹانے کے لیے `CanUnregisterTrigger` درکار ہے۔
+- ممکن ہے کہ ٹرانزیکشن Applied تک پہنچ جائے جبکہ ٹرگر کی کارروائی ناکامی کی اطلاع دے۔ تکمیل کا نتیجہ اور خرابی پڑھیں؛ پھر جانچیں کہ ٹرگر کے مجاز اکاؤنٹ کے پاس اس میں شامل ہر انسٹرکشن کی اجازتیں ہیں یا نہیں۔
+- ٹرگر نہ ملنے کا مطلب ہے کہ رجسٹریشن رد ہو گئی تھی یا آپ کوئی دوسرا نیٹ ورک استعمال کر رہے ہیں۔
+- آپریٹر کے اختیار سے متعلق خرابی کا مطلب ہے کہ کلیدی فائل موجود نہیں، اس کا پاتھ مطلق نہیں، یا نوڈ یہ کلید قبول نہیں کرتا۔
+- تکرار کی تعداد صفر ہونے پر نیٹ ورک ٹرگر ہٹا دیتا ہے۔ اس سے پہلے `trigger mint --id "$TRIGGER_ID" --repetitions 3` سے مزید تکرار شامل کریں، یا ٹرگر دوبارہ رجسٹر کریں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [بائی کال ٹرگر انٹیگریشن ٹیسٹ پر پنڈ commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)
-- [پنڈ commit پر واقعہ اور ٹرگر انضمام ٹیسٹ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)
-- [ٹرگر کی ہدایات پر عملدرآمد pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [پن شدہ کمٹ پر کال سے چلنے والے ٹرگر کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [پن شدہ کمٹ پر ایونٹس اور ٹرگرز کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [پن شدہ کمٹ پر ٹرگر کی انسٹرکشنز پر عمل درآمد](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [ٹرگرز](/ur/blockchain/triggers.md)
-- [ٹرگر کی مثالیں](/ur/blockchain/trigger-examples.md)
-- [واقعات](./stream-events.md)
+- [ٹرگرز کی مثالیں](/ur/blockchain/trigger-examples.md)
+- [ایونٹس](./stream-events.md)

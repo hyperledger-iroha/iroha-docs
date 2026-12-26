@@ -1,28 +1,30 @@
 ---
 translation_locale: he
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# הזרם של אירועים {#stream-events}
+# הזרמת אירועים {#stream-events}
 
 ## התוצאה {#outcome}
 
-צרכו אירועים חיים משרשרת העיבוד העיבוד של Taira באמצעות אירועים שנשלחים מהשרת (SSE), התחברו מחדש עם השהיה מעריכית מוגבלת ורעננו את המצב העמיד לאחר פתיחת הזרם החלופי. מאחר שה־endpoint אינו מספק סמן replay, התייחסו לאירועים כהתראות ולא כהיסטוריה מלאה.
+קלטו אירועי עיבוד חיים מ-Taira דרך אירועים שהשרת שולח (SSE), התחברו מחדש עם השהיה הולכת וגדלה עד גבול קבוע, ורעננו את המצב הקבוע אחרי שהזרם החלופי נפתח. אירועי עיבוד מדווחים מה קורה לעסקאות ולבלוקים. לנקודת הקצה אין סמן לשליחה חוזרת, ולכן התייחסו לאירועים כהודעות ולא כהיסטוריה מלאה.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- `curl` למבחן עשן ציבורי.
-- Node.js 24 עבור הצרכן של JavaScript.
-- לא נדרש חותם. `https://taira.sora.org/v1/events/sse` הוא זרם ציבורי, קריאה בלבד; המתכון הזה אינו מבצע שום Minamoto או Taira כתיבים.
+- `curl` לבדיקה ציבורית מהירה.
+- Node.js 24 לצרכן ב-JavaScript.
+- אין צורך בחותם. `https://taira.sora.org/v1/events/sse` הוא זרם ציבורי לקריאה בלבד; המתכון הזה אינו מבצע כתיבות ל-Minamoto או ל-Taira. מנוי אנונימי רואה אירועים ממרחבי נתונים ציבוריים.
 
-## צעדים {#steps}
+כדי לעקוב במקום זאת אחרי רשת מקומית, השתמשו ב-`http://127.0.0.1:8080`.
 
-### 1. אישר את תגובת SSE {#_1-confirm-the-sse-response}
+## שלבים {#steps}
 
-Taira משא ומתן כרגע על מסלול זה רק כאשר הכותרת של `Accept` כוללת את זרם האירועים המועדף על עצמו ואת ההפסקות של JSON. תבטיל את הגדרת ה- curl. הפקודה מסתיימת לאחר 15 שניות; קבלת תגובות בקצב הלב בלבד במהלך תקופה שקטה היא בתוקף .
+### 1. בדיקת תגובת SSE {#_1-confirm-the-sse-response}
+
+בקשו זרם אירועים, עם JSON כחלופה לתגובות שגיאה. כבו את האגירה של curl. הפקודה מסתיימת אחרי 15 שניות; בתקופה שקטה תקין לקבל רק הערות פעימה.
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-לא לשלוח `Last-Event-ID`. Torii זה... SSE נקודת סוף היא זרם חי של מעריצים, לא רלוג שיחזור, ומסרבת בקשות שיחזור.
+אל תשלחו `Last-Event-ID`. נקודת הקצה SSE של Torii היא זרם חי שמופץ לכל המאזינים, לא יומן לשליחה חוזרת, והיא דוחה בקשות לשליחה חוזרת.
 
-### 2. להוסיף צרכן JavaScript מסנן. {#_2-add-a-filtered-javascript-consumer}
+כל שורת `data` היא אובייקט JSON אחד. `category` הוא `Pipeline`, `Data` או `Other`, ו-`event` נוקב בסוג:
 
-שמור את הדברים הבאים כ `stream-taira.mjs`. הוא משתמש ב-Fetch ישירות כדי שהבקשה תוכל לשלוח Taira הוא נדרש מעורב `Accept` כותרת. הזרם `FilterExpr` בוחן את אירועי העסקה המאושרים, והמחקור צורב SSE צבעות ללא כורסור שידור.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+הוסיפו `filter` כדי לקבל פחות. הוא משתמש באותו תחביר טקסט כמו [שאילתות אוסף](./query-ledger-state.md):
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| שדה המסנן | ערכים |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | עסקה, בלוק, נתיב או מרחב נתונים אחד |
+| `block_height` | מספר בלוק |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | אירועים של אימות הוכחות |
+
+השתמשו ב-`=` וב-`in [...]`, בחיבור עם `and` ו-`or`. כל שדה או אופרטור אחר נכשל עם `invalid_filter`.
+
+### 2. הוספת צרכן JavaScript עם סינון {#_2-add-a-filtered-javascript-consumer}
+
+שמרו את הקוד הבא בשם `stream-taira.mjs`. הוא משתמש ישירות ב-Fetch, ולכן אין לו תלויות. המסנן בוחר אירועים של עסקאות שאושרו, והמנתח קולט מסגרות SSE בלי סמן לשליחה חוזרת.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-להפעיל אותו עד שמסחר אחד לפחות יגיע `Approved` על Taira:
+הריצו אותו עד שלפחות עסקה אחת מגיעה למצב `Approved` ב-Taira:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-הערות heartbeat של SSE משאירות חיבורים לא פעילים פתוחים, אך אינן קובעות את הסדר בספר החשבונות. כאשר הסדר או השלמות חשובים, השתמשו ב־block heights, ב־transaction hashes ובשאילתות של ספר החשבונות.
+הערות פעימה של SSE שומרות על חיבורים לא פעילים, אבל אינן קובעות את הסדר בספר החשבונות. כשהסדר או השלמות חשובים, השתמשו בגובהי בלוקים, בגיבובי עסקאות ובשאילתות על ספר החשבונות.
 
-בקשה האחרונה של 25 חוקרים היא רק אבחון ציבורי. צרכן ייצור חייב להחליף או להרחיב `reconcile()` עם שאילתות עבור משאבי היישום המתמשכים שלו וקבילת התאוששות גדולה מספיק עבור נקודת הביקור שלה. תמונת הזריקה המוגבלת לבדה לא יכולה להוכיח כי אף אירוע לא נעלמה.
+הבקשה ל-25 העסקאות האחרונות בסייר היא אבחון ציבורי בלבד. צרכן בסביבת ייצור חייב להחליף או להרחיב את `reconcile()` בשאילתות על המשאבים הקבועים של היישום ובגבול שחזור גדול מספיק לנקודת הביקורת שלו. תמונת המצב המוגבלת לבדה אינה יכולה להוכיח שלא הוחמצו אירועים.
 
-ב-Pinned commit, `ToriiClient.streamEvents()` שולח רק `Accept: text/event-stream`; חי Taira דוחה את הכותרת הנמוכה יותר עם `406`. השתמש בצילום Fetch הגורם למעלה עד ש SDK והנקודת סוף ציבורית יוועדו על אותם סוגים של מדיה.
+### 3. שימוש בספריית לקוח או ב-CLI {#_3-use-a-client-library-or-the-cli}
 
-## לאמת {#verify}
+ה-SDK של JavaScript מנתח את המסגרות בשבילכם. הקוד שלכם עדיין מטפל ב-`stream_error` ובהתחברות מחדש:
 
-בטרמינל אחד, הפעילו את צרכן ה-JavaScript. בטרמינל אחר, קראו את תמונת המצב הציבורית של העסקאות:
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+ה-CLI עוקב אחרי אותם אירועים עם כל תצורת לקוח:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+הוא מדפיס כל אירוע כטקסט Base64 שמכיל את קידוד Norito, ולכן הוא מתאים לכלים שמפענחים Norito. השתמשו בנקודת הקצה של SSE כשאתם רוצים לקרוא אירועים כ-JSON.
+
+## אימות {#verify}
+
+בחלון מסוף אחד, הריצו את הצרכן ב-JavaScript. באחר, קראו את תמונת המצב הציבורית של העסקאות:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-לכל אירוע עסקה שמעניין אתכם, אתרו את ה-hash שלו בתצלום המצב או בצעו עליו שאילתה ישירה. הדף המוגבל עלול להשמיט עסקאות ישנות יותר. לאחר מכן עצרו והפעילו מחדש את הצרכן: עליו להתחבר מחדש בלי לספק event ID ולהדפיס אבחון חדש לאחר פתיחת הזרם החלופי.
+לכל אירוע עסקה שחשוב לכם, מצאו את הגיבוב שלו בתמונת המצב או הריצו עליו שאילתה ישירה. העמוד המוגבל עלול להשמיט עסקאות ישנות יותר. אחר כך עצרו את הצרכן והפעילו אותו מחדש: הוא חייב להתחבר שוב בלי לספק מזהה אירוע, ולהדפיס אבחון חדש אחרי שהזרם המחליף נפתח.
 
 ## פתרון בעיות {#troubleshooting}
 
-- חיבור שמקבל הערות heartbeat אך אינו מקבל אירועי נתונים הוא תקין; ייתכן שמצב שרשרת עיבוד העיבוד שנבחר פשוט אינו מפיק אירועים.
-- `406 Not Acceptable` בשידור חי Taira פירושו בדרך כלל את בקשה המפורסמת רק `text/event-stream`. לשלוח `text/event-stream, application/json` בדיוק כפי שנראה למעלה.
-- אירוע `stream_error` מצביע על כך שהשרת זיהה עיכוב או מצב זרם טרמינל אחר. Torii שולח את האירוע הזה פעם אחת ומסגר את הזרם; מקושר לפני חיבור מחדש.
-- פרוקסי יכול להזיז את SSE גם כאשר Torii לא. תבטל את ההזיזת והתחפיסה של התגובה בפרוקסי, ותשמור על `curl -N` באבחון.
-- לעולם אל תמלאו פער שנוצר עקב ניתוק בהנחה שהאירוע הבא ממשיך את הקודם. לנקודת הקצה אין סמן replay; במקום זאת בצעו שאילתה על מצב ה-ledger הנוכחי.
+- חיבור עם הערות פעימה ובלי אירועי נתונים הוא תקין; ייתכן שפשוט אין כרגע פעילות בסטטוס העיבוד שנבחר.
+- `400` עם `invalid_filter` פירושו שהמסנן נוקב בשדה, בערך או באופרטור שזרמי אירועים אינם תומכים בו.
+- `400` עם `stream_resume_unsupported` פירושו שהלקוח שלח `Last-Event-ID`. המחלקה `EventSource` של הדפדפן עושה זאת רק כששרת שולח מזהי אירועים, ו-Torii אינו שולח אותם.
+- אירוע `stream_error` מציין שהשרת זיהה פיגור או מצב אחר שמסיים את הזרם. Torii שולח את האירוע הזה פעם אחת וסוגר את הזרם; השלימו את הפערים לפני שאתם מתחברים שוב.
+- פרוקסי יכול לאגור SSE גם כש-Torii אינו עושה זאת. כבו בפרוקסי את האגירה והדחיסה של התגובות, והשאירו את `curl -N` בפקודות האבחון.
+- לעולם אל תשלימו פער של ניתוק בהנחה שהאירוע הבא ממשיך את הקודם. לנקודת הקצה אין סמן לשליחה חוזרת; במקום זאת, הריצו שאילתה על המצב הנוכחי של ספר החשבונות.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [JavaScript טקסט זרימה ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [ניסויים של אינטגרציה SSE בביצוע commit הקשורות ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [המנתח Torii FilterExpr בקיומו הוסתר](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [סיבוב אירוע Torii ב- commit ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
+- [מתכון ההזרמה ב-JavaScript בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [בדיקות אינטגרציה של SSE בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [מנתח המסננים של Torii בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [מפרט ההזרמה בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [ניתוב האירועים של Torii בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
 - [אירועים](/he/blockchain/events.md)
-- [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
-- [שאילתת מצב ספר החשבונות](./query-ledger-state.md)
+- [נקודות הקצה של Torii](/he/reference/torii-endpoints.md)
+- [תשאול מצב ספר החשבונות](./query-ledger-state.md)

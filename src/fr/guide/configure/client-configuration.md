@@ -1,16 +1,16 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Configuration du client {#client-configuration}
 
-Iroha CLI et SDK clients utilisent la configuration TOML. Le dépôt fournit la valeur par défaut actuelle à `defaults/client.toml` ; les réseaux locaux générés écrivent également un `client.toml` correspondant dans leur répertoire de sortie.
+Les clients CLI et SDK d’Iroha utilisent une configuration TOML. Le dépôt fournit la valeur par défaut actuelle dans `defaults/client.toml` ; les réseaux locaux générés écrivent aussi un `client.toml` correspondant dans leur répertoire de sortie.
 
-::: details Modèle de configuration client
+::: details Modèle de configuration du client
 
 <<< @/snippets/client.template.toml
 
@@ -18,34 +18,38 @@ Iroha CLI et SDK clients utilisent la configuration TOML. Le dépôt fournit la 
 
 ## Champs principaux {#core-fields}
 
-Au minimum, une configuration client identifie la chaîne, le point de terminaison Torii API et le compte de signature :
+Au minimum, une configuration client identifie la chaîne, le réseau, le point de terminaison Torii et le compte signataire :
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
 - `chain` sélectionne la chaîne à laquelle appartiennent les transactions soumises.
-- `torii_url` pointe vers le pair réseau Torii HTTP API.
-- `[account].domain` est utilisé par les raccourcis CLI et le codage du sélecteur d'adresse ; le `AccountId` canonique lui-même est sans domaine.
-- `[account].public_key` et `[account].private_key` signent des transactions.
+- `network_id_file` désigne le fichier `genesis.expected_hash` que Kagami écrit à côté de la genèse signée. Pour écrire la valeur dans le fichier de configuration lui-même, utilisez `network_id = "hash:..."`. Définissez exactement l’un des deux. L’ID de réseau provient du bloc de genèse ; il permet donc de distinguer deux réseaux qui partagent le même ID de chaîne.
+- `torii_url` désigne l’API HTTP Torii du pair.
+- `[account].chain_discriminant` sélectionne le préfixe de réseau des [adresses de compte I105](/fr/reference/i105.md). Pour un réseau SORA public, vous pouvez écrire `profile = "taira"` ou `profile = "minamoto"` à la place.
+- `[account].public_key` et la clé privée correspondante signent les transactions. Définissez exactement l’un des champs `private_key_file` et `private_key`. Un fichier de clé doit être un fichier ordinaire que seul son propriétaire peut lire.
 
-Le compte doit déjà exister sur la chaîne. Pour le réseau local par défaut, cela est géré par le manifeste technique de genèse de la blockchain inclus.
+Les clés inconnues sont rejetées. Un ID de compte n’a pas de domaine ; `[account]` n’a donc pas de champ `domain`.
+
+Le compte doit déjà exister sur la chaîne. Pour le réseau local par défaut, le manifeste de genèse fourni s’en charge.
 
 ::: info Sensibilité à la casse
 
-Iroha les noms sont sensibles à la casse après l'analyse canonique. Par exemple, `wonderland.universal`, `Wonderland.universal` et `looking_glass.universal` sont des littéraux de domaine distincts.
+Les noms Iroha sont sensibles à la casse après l’analyse canonique. Par exemple, `wonderland.universal`, `Wonderland.universal` et `looking_glass.universal` sont des littéraux de domaine distincts.
 
 :::
 
 ## Authentification de base {#basic-authentication}
 
-La section facultative `[basic_auth]` ajoute un en-tête HTTP `Authorization` aux requêtes des clients. Les pairs réseau Iroha n'interprètent pas directement ces informations d'identification ; utilisez-les lorsque Torii est derrière un proxy inverse tel que Nginx.
+La section facultative `[basic_auth]` ajoute un en-tête HTTP `Authorization` aux requêtes du client. Les pairs Iroha n’interprètent pas directement ces identifiants d’accès ; utilisez-les lorsque Torii se trouve derrière un proxy inverse comme Nginx.
 
 ```toml
 [basic_auth]
@@ -55,7 +59,7 @@ password = "ilovetea"
 
 ## Paramètres de transaction {#transaction-settings}
 
-Le comportement des transactions est configuré avec la section `[transaction]` :
+Le comportement des transactions se configure dans la section `[transaction]` :
 
 ```toml
 [transaction]
@@ -65,30 +69,50 @@ nonce = false
 ```
 
 - `time_to_live_ms` est la durée de vie de la transaction en millisecondes.
-- `status_timeout_ms` contrôle combien de temps le client attend le statut de la transaction.
-- `nonce = true` demande au client d’inclure un nonce afin que des transactions répétées produisent des hachages différents.
+- `status_timeout_ms` détermine combien de temps le client attend le statut de la transaction.
+- `nonce = true` demande au client d’inclure un nonce, afin que des transactions répétées produisent des hashs différents.
 
-## Paramètres de la file d'attente de connexion {#connect-queue-settings}
+Les valeurs indiquées sont les valeurs par défaut. `time_to_live_ms` doit être d’au moins 1000, et `status_timeout_ms` ne peut pas être supérieur à `time_to_live_ms`.
 
-Les clients actuels Iroha peuvent également utiliser la section facultative `[connect]` pour l'état de la file d'attente locale :
+La configuration n’indique pas qui paie les frais de transaction. Avec la CLI, choisissez le payeur dans chaque commande qui soumet une transaction, par exemple `--fee-payer authority`.
+
+## Remplacements par variables d’environnement {#environment-overrides}
+
+Le SDK et la CLI lisent les variables suivantes. Une variable définie l’emporte sur le fichier :
+
+| Variable | Champ |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Paramètres de la file d’attente Connect {#connect-queue-settings}
+
+La CLI `iroha` lit aussi une section facultative `[connect]` pour l’état local des files d’attente :
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Utilisez ceci lorsqu'un flux de travail nécessite un stockage de file d'attente côté client durable.
+La CLI utilise ce répertoire pour inspecter et exporter les diagnostics de file d’attente d’[Iroha Connect](/fr/cookbook/wallet-connect.md). La valeur par défaut est `~/.iroha/connect`. Cette section appartient à la CLI : un programme qui charge le même fichier avec le SDK Rust doit d’abord la supprimer.
 
-## Génération de configurations {#generating-configurations}
+## Générer des configurations {#generating-configurations}
 
-Pour les réseaux locaux jetables, préférez Kagami car il écrit des configurations Iroha 3 correspondantes, le génesis de la blockchain, des scripts et un README :
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-Utilisez le `./localnet/client.toml` généré avec le CLI :
+Pour des réseaux locaux jetables, préférez Kagami, qui écrit des configurations Iroha 3, une genèse, des scripts et un README cohérents entre eux :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+Démarrez les pairs avec `bash ./localnet/start.sh`, puis utilisez avec la CLI le fichier `./localnet/client.toml` généré :
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+Pour un réseau de machines distinctes, `kagami network create` écrit un `client.toml` pour le compte de l’opérateur. Voir [Clés pour le déploiement d’un réseau](/fr/guide/configure/keys-for-network-deployment.md).

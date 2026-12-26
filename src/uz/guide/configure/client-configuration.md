@@ -1,16 +1,16 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# Mijozning konfiguratsiyasi {#client-configuration}
+# Mijoz konfiguratsiyasi {#client-configuration}
 
-Iroha CLI va SDK mijozlari TOML konfiguratsiyasidan foydalanadilar. Repository joriy andoza kodini `defaults/client.toml` ga jo'natadi; hosil qilingan mahalliy tarmoqlar ham o'zlarining chiqish direktoriyasiga moslashadigan `client.toml` yozib oladi.
+Iroha CLI va SDK mijozlari TOML konfiguratsiyasidan foydalanadi. Repozitoriyda joriy standart fayl `defaults/client.toml` da joylashgan; yaratilgan mahalliy tarmoqlar ham o‘z chiqish katalogiga mos `client.toml` faylini yozadi.
 
-::: details Mijozning konfiguratsiya namunalari
+::: details Mijoz konfiguratsiyasi shabloni
 
 <<< @/snippets/client.template.toml
 
@@ -18,34 +18,38 @@ Iroha CLI va SDK mijozlari TOML konfiguratsiyasidan foydalanadilar. Repository j
 
 ## Asosiy maydonlar {#core-fields}
 
-Kamida, mijoz konfiguratsiyasi zanjirni, Torii oxirgi nuqtani va imzo hisobini aniqlaydi:
+Mijoz konfiguratsiyasi eng kamida zanjirni, tarmoqni, Torii so‘nggi nuqtasini va imzolovchi hisobni ko‘rsatadi:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` taqdim etilgan bitimlar tegishli bo'lgan zanjirni tanlaydi.
-- `torii_url` tenglikdagi nuqtalar Torii HTTP API.
-- `[account].domain` CLI qisqartmalari va manzilni tanlash kodlash orqali ishlatiladi; kanonik `AccountId` o'zidan domensiz.
-- `[account].public_key` va `[account].private_key` bitimlarini imzolash.
+- `chain` yuboriladigan tranzaksiyalar tegishli bo‘lgan zanjirni tanlaydi.
+- `network_id_file` Kagami imzolangan genezis yoniga yozadigan `genesis.expected_hash` faylini ko‘rsatadi. Qiymatni faylning o‘ziga yozish uchun `network_id = "hash:..."` dan foydalaning. Ikkalasidan aynan bittasini belgilang. Tarmoq identifikatori genezis blokidan olinadi, shuning uchun u zanjir identifikatori bir xil bo‘lgan ikki tarmoqni farqlaydi.
+- `torii_url` tugunning Torii HTTP API manzilini ko‘rsatadi.
+- `[account].chain_discriminant` [I105 hisob manzillarining](/uz/reference/i105.md) tarmoq prefiksini tanlaydi. Ommaviy SORA tarmog‘i uchun buning o‘rniga `profile = "taira"` yoki `profile = "minamoto"` deb yozish mumkin.
+- `[account].public_key` va uning maxfiy kaliti tranzaksiyalarni imzolaydi. `private_key_file` va `private_key` dan aynan bittasini belgilang. Kalit fayli faqat egasi o‘qiy oladigan oddiy fayl bo‘lishi shart.
 
-Hisobot allaqachon zanjirda mavjud bo'lishi kerak. andoza mahalliy tarmoq uchun bu to'plamlangan genesis manifest tomonidan boshqariladi.
+Noma’lum kalitlar rad etiladi. Hisob identifikatorida domen yo‘q, shuning uchun `[account]` da `domain` maydoni ham yo‘q.
 
-::: info Kassa sezgirligi
+Hisob zanjirda oldindan mavjud bo‘lishi shart. Standart mahalliy tarmoqda buni to‘plamdagi genezis manifesti ta’minlaydi.
 
-Iroha nomlari kanonik tahlildan so'ng holatga mos keladi. Misol uchun, `wonderland.universal`, `Wonderland.universal` va `looking_glass.universal` alohida domen literallar hisoblanadi.
+::: info Katta va kichik harflar farqi
+
+Kanonik tahlildan keyin Iroha nomlarida katta va kichik harflar farqlanadi. Masalan, `wonderland.universal`, `Wonderland.universal` va `looking_glass.universal` — har xil domen yozuvlari.
 
 :::
 
-## Asosiy autentifikatsiya {#basic-authentication}
+## Oddiy autentifikatsiya {#basic-authentication}
 
-Opsional `[basic_auth]` bo'limi mijoz so'rovlariga HTTP `Authorization` boshliqini qo'shadi. Iroha tugunlar ushbu ma'lumotnomalarni to'g'ridan-to'g'ri talqin qilmaydilar; ularni Torii Nginx kabi terma proksi ortida bo'lganda ishlating .
+Ixtiyoriy `[basic_auth]` bo‘limi mijoz so‘rovlariga HTTP `Authorization` sarlavhasini qo‘shadi. Iroha tugunlari bu hisobga kirish ma’lumotlarini bevosita talqin qilmaydi; ulardan Torii Nginx kabi teskari proksi ortida turganda foydalaning.
 
 ```toml
 [basic_auth]
@@ -53,9 +57,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## Transaksiya moslamalari {#transaction-settings}
+## Tranzaksiya sozlamalari {#transaction-settings}
 
-Transaksiya xatti-harakati `[transaction]` bo'limi bilan moslanadi:
+Tranzaksiyalarning ishlash tartibi `[transaction]` bo‘limida sozlanadi:
 
 ```toml
 [transaction]
@@ -64,31 +68,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` - milisekundlarda operatsiya muddati.
-- `status_timeout_ms` mijoz tranzaksiya holatini qancha vaqt kutishini nazorat qiladi.
-- `nonce = true` mijozdan takrorlanayotgan operatsiyalar turli xil hashlarni keltirib chiqarishi uchun nonce qiymatini kiritishni so'raydi.
+- `time_to_live_ms` — tranzaksiyaning millisekundlarda ko‘rsatilgan amal qilish muddati.
+- `status_timeout_ms` mijoz tranzaksiya holatini qancha vaqt kutishini belgilaydi.
+- `nonce = true` mijozdan nonce qiymatini qo‘shishni so‘raydi, shunda takroriy tranzaksiyalar turli xeshlar hosil qiladi.
 
-## Chegara moslamalarini ulash {#connect-queue-settings}
+Ko‘rsatilgan qiymatlar — standart qiymatlar. `time_to_live_ms` kamida 1000 bo‘lishi shart, `status_timeout_ms` esa `time_to_live_ms` dan uzun bo‘lishi mumkin emas.
 
-Joriy Iroha mijozlari mahalliy navbat holati uchun `[connect]` bo'limidan ham foydalanishlari mumkin:
+Konfiguratsiyada tranzaksiya komissiyalarini kim to‘lashi ko‘rsatilmaydi. CLI vositasida to‘lovchini tranzaksiya yuboradigan har bir buyruqda tanlang, masalan `--fee-payer authority`.
+
+## Muhit o‘zgaruvchilari bilan almashtirish {#environment-overrides}
+
+SDK va CLI quyidagi o‘zgaruvchilarni o‘qiydi. Belgilangan o‘zgaruvchi fayldagi qiymatdan ustun turadi:
+
+| O‘zgaruvchi | Maydon |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect navbati sozlamalari {#connect-queue-settings}
+
+`iroha` CLI vositasi navbatning mahalliy holati uchun ixtiyoriy `[connect]` bo‘limini ham o‘qiydi:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Ish oqimi uchun uzoq muddatli mijoz tomoni navbatda saqlash kerak bo'lganda buni qo'llang.
+CLI bu katalogdan [Iroha Connect](/uz/cookbook/wallet-connect.md) navbati diagnostikasini ko‘rish va eksport qilish uchun foydalanadi. Standart qiymat — `~/.iroha/connect`. Bu bo‘lim faqat CLI uchun: xuddi shu faylni Rust SDK bilan yuklaydigan dastur avval uni olib tashlashi shart.
 
 ## Konfiguratsiyalarni yaratish {#generating-configurations}
 
-Bir martalik mahalliy tarmoqlar uchun Kagami ni afzal ko'rish kerak, chunki u Iroha 3 konfiguratsiyalari, genesis, skriptlar va README ga mos keladi:
+Vaqtinchalik mahalliy tarmoqlar uchun Kagami vositasini afzal ko‘ring, chunki u bir-biriga mos Iroha 3 konfiguratsiyalari, genezis, skriptlar va README faylini yozadi:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-hosil bo'lgan `./localnet/client.toml` dan CLI bilan foydalanish:
+Tugunlarni `bash ./localnet/start.sh` bilan ishga tushiring, so‘ng CLI bilan yaratilgan `./localnet/client.toml` dan foydalaning:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
+
+Alohida mashinalardan iborat tarmoq uchun `kagami network create` operator hisobiga mo‘ljallangan `client.toml` ni yozadi. [Tarmoqni joylashtirish uchun kalitlar](/uz/guide/configure/keys-for-network-deployment.md) sahifasiga qarang.

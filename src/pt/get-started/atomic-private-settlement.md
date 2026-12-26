@@ -1,167 +1,202 @@
 ---
 translation_locale: pt
 translation_source: /get-started/atomic-private-settlement.md
-translation_source_hash: d4c2c1a4e29e0352ac20be5320f79a2686527d55a19d65a6154aedcd63fa447e
+translation_source_hash: 9202bd60de6f2281a4456914306b234cebfce31601a6c5f543ea273d9a278d01
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Executar Liquidação Privada Atômica entre Espaços de Dados {#run-atomic-private-cross-dataspace-settlement}
+# Executar uma liquidação privada atômica entre espaços de dados {#run-atomic-private-cross-dataspace-settlement}
 
-`AtomicPrivateSettlementV1` coordena uma parte de transferência de acordo confidencial em cada um dos 2 a 255 SORA Nexus espaços de dados e finaliza cada etapa em um estado global transação. Um pacote rejeitado, expirado ou abortado não aplica nenhum trecho. Nativo Transparente AMX DvP/PvP permanece como um caminho de protocolo separado.
+`AtomicPrivateSettlementV1` coordena uma parte confidencial da liquidação em cada um de 2 a 255 espaços de dados da SORA Nexus e finaliza todas as partes em uma única transação de estado global. Um pacote rejeitado, expirado ou abortado não aplica nenhuma parte. O DvP/PvP transparente do Native AMX continua sendo um caminho de protocolo separado.
 
-::: warning Status de lançamento
-Este recurso está sujeito à governança, vem desativado por padrão e ainda não está qualificado para produção. Não o ative para valor real de CBDC até que todos os critérios publicados de funcionalidade, privacidade, tolerância a falhas, desempenho, builds reproduzíveis, revisão criptográfica independente e publicação de artefatos tenham sido atendidos para a versão exata.
+Use esta página para entender o que o protocolo mantém privado, definir a política da cadeia e os limites de nó necessários e acompanhar um pacote da prova ao recibo.
+
+::: warning Não qualificado para produção
+O protocolo é compilado em todos os nós e não tem uma opção de ativação no nó. Ele não faz nada até que a governança ative um pool de liquidação em cada espaço de dados. Não passou por uma revisão criptográfica independente e não está qualificado para produção. Não o use para valores reais de CBDC.
 :::
 
-## O que o protocolo esconde {#what-the-protocol-hides}
+## O que o protocolo oculta {#what-the-protocol-hides}
 
-Cada etapa utiliza uma prova de nota privada fixa de duas entradas e três saídas. Os validadores do comitê verificam a prova e uma transição de estado opaca; eles não recebem as partes em texto claro, ativo, quantidade, memorando ou resultado comercial. Um auditor local autorizado descriptografa a cápsula de auditoria preenchida, verifica seu conteúdo e assina uma aprovação separada por finalidade. A política padrão aceita uma aprovação do conjunto de auditores governados.
+Cada parte usa uma prova fixa de nota privada com duas entradas e três saídas. Os validadores do comitê verificam a prova e uma transição de estado opaca; eles não recebem em texto simples os participantes, o ativo, o valor, o memorando nem o resultado de negócio. Um auditor local autorizado descriptografa a cápsula de auditoria com preenchimento, confere esse conteúdo e assina uma aprovação com finalidade própria e separada. A política padrão aceita uma aprovação do conjunto governado de auditores.
 
 A transação portadora pública e o recibo revelam deliberadamente:
 
-- os identificadores de rede e pacote
-- rotas de espaço de dados do participante e contagem de participantes
-- tempos e alturas de expiração
-- identificadores estáveis e opacos de pool, raízes, anuladores, compromissos e slots fixos de texto cifrado
-- principais de autorização do comitê e disponibilidade exata de 3 de 4, certificados de Preparar e Confirmar
-- patrocinador, taxa de rede pública e status do terminal
+- os identificadores da rede e do pacote
+- as rotas dos espaços de dados participantes e o número de participantes
+- os horários e as alturas de expiração
+- identificadores opacos e estáveis de pools, raízes, anuladores, compromissos e posições fixas de texto cifrado
+- as autoridades dos comitês e os certificados exatos de 3 de 4 de disponibilidade, Prepare e Commit
+- digests das políticas de auditoria de cada pool, com suas épocas de chave e alturas de ativação
+- patrocinador, taxa pública da rede, um compromisso com os termos de ressarcimento e o status terminal
 
-Esta é a confidencialidade do conteúdo, não o anonimato do fluxo de tráfego. Tempo, contagem de participantes, identidade do espaço de dados e atividade do pool estável permanecem públicos. Um espaço de dados que hospeda apenas um CBDC também pode tornar o ativo inferível a partir da rota, mesmo que nenhum identificador literal do ativo seja publicado.
+Isso é confidencialidade do conteúdo, não anonimato do fluxo de tráfego. Os horários, o número de participantes, a identidade dos espaços de dados e a atividade dos pools estáveis continuam públicos. Um espaço de dados que hospeda uma única CBDC também pode permitir que o ativo seja deduzido a partir da rota, mesmo que nenhum identificador literal de ativo seja publicado.
+
+Quem pode ler o quê:
+
+| Leitor | O que vê |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| Qualquer pessoa que possa ler o livro-razão | A lista pública acima |
+| Os quatro validadores do comitê de uma parte | A prova, a cápsula criptografada, a mudança de estado opaca e as aprovações de auditoria dessa parte |
+| Um auditor indicado na política da parte | Os participantes, o ativo, os valores e o memorando dessa parte, já descriptografados, mas não os das outras partes |
+| A carteira que monta o pacote | Tudo de que precisa para provar cada parte que controla |
+
+### O financiamento a partir de contas comuns é público {#funding-from-ordinary-accounts-is-public}
+
+Um pacote pode retirar seu principal de saldos normais de contas em vez de notas privadas. Cada pagador assina um bloqueio de escrow, e as transações de registro e de finalização contêm o plano de pagamentos completo. Nesse modo, o próprio pagamento é público: pagador, destinatário, ativo, valor e horário de cada transferência ficam no livro-razão. O registro publica esses dados mesmo que o pacote seja abortado depois. Só permanecem confidenciais o mapeamento de ativos para espaços de dados e pools e os valores de taxa, ressarcimento e troco dentro dos pools.
+
+Mais dois limites se aplicam a todos os pacotes:
+
+- O patrocinador pode abortar a qualquer momento antes da finalização, inclusive depois que os certificados Commit existirem. Não aceite um patrocinador que possa agir em conluio com uma contraparte.
+- Um pool de liquidação não tem saída para um saldo normal de conta. A oferta do pool é definida quando a governança o ativa.
 
 ## Requisitos de implantação {#deployment-requirements}
 
-Antes da ativação, os operadores precisam de todos os seguintes:
+Antes de liquidar um pacote, os operadores precisam de tudo o que segue:
 
 1. exatamente quatro validadores para cada espaço de dados participante, com chaves de consenso BLS distintas e provas de posse
-2. obrigatório Sumeragi DA/RBC ativado para cada altura
-3. um pool de liquidação confidencial governado e raiz inicial em cada espaço de dados
-4. uma capacidade de nota privada V1 ativa e o perfil de prova de liquidação separado
-5. pelo menos um `PrivateSettlementAuditPolicyV1` local governado, incluindo assinatura distinta do auditor e chaves de criptografia híbrida, uma época de chave, validade de altura e um limite de aprovação
-6. armazenamento auxiliar privado suficiente para o período de retenção configurado
-7. uma conta patrocinadora neutra capaz de enviar a transação pública portadora final
+2. um registro de pista confirmado para cada rota participante, resolvido na altura que o pacote indica
+3. um pool de liquidação confidencial governado em cada espaço de dados, ativado com `ActivatePrivateSettlementPoolV1`
+4. a implementação de prova de notas privadas que o pool usa, permitida pela política de privacidade confirmada
+5. pelo menos uma `PrivateSettlementAuditPolicyV1` local governada, incluindo chaves distintas de assinatura e de criptografia híbrida dos auditores, uma época de chave, validade por altura, uma classe de preenchimento da cápsula e um limiar de aprovação
+6. armazenamento privado de sidecar suficiente para o período de retenção governado
+7. uma conta patrocinadora neutra que envie as transações de registro e de finalização e pague as respectivas taxas de rede
 
-Um auditor também pode operar um validador, mas deve usar chaves separadas de consenso, assinatura de auditor e criptografia do auditor. Mantenha as chaves de criptografia desativadas pelo período de retenção regulamentar, ou governe e teste o reembalamento da cápsula antes de desativá-las.
+Um auditor também pode operar um validador, mas deve usar chaves separadas para consenso, assinatura de auditor e criptografia de auditor. Guarde as chaves de descriptografia desativadas durante o período de retenção regulatório, ou governe e teste o reencapsulamento das cápsulas antes de desativá-las.
 
-A autoridade de quatro validadores é ancorada no estado; não é fornecida pelo cliente. No `authority_context_height` do manifesto, cada validador obtém do estado de consenso a lista ordenada exata de vias e espaços de dados e a encarnação ativa da via, exige que a altura obtida corresponda e verifica as quatro chaves BLS e suas provas de posse. O upload, a preparação e a admissão do recibo final usam a mesma autoridade histórica.
+A autoridade dos quatro validadores está ancorada no estado, não é fornecida pelo cliente. Na `authority_context_height` do manifesto, cada validador resolve a partir do estado de consenso a lista ordenada exata de membros da pista e do espaço de dados e a encarnação ativa da pista, exige que a altura resolvida coincida e verifica as quatro chaves BLS e as provas de posse. O envio, Prepare e a admissão do recibo final usam todos essa mesma autoridade histórica.
 
-## Configurar admissão {#configure-admission}
+Ativar ou rotacionar um pool exige a permissão `CanEnactGovernance`. Nenhuma das duas operações pode ser executada no bloco gênesis, porque a rota é resolvida no bloco anterior.
 
-Todo comportamento de produção vem da configuração do nó. Variáveis de ambiente não podem ativar esse caminho. O padrão fornecido é `enabled = false`; deixar o recurso desativado não requer configuração específica da liquidação.
+## Definir a política da cadeia {#set-the-chain-policy}
 
-Depois que a governança registrar a capacidade necessária e escolher uma altura de ativação com aviso adequado, configure cada nó relevante de forma consistente:
+Os limites de admissão são estado da cadeia, não configuração do nó. Eles ficam no parâmetro personalizado `private_settlement_policy_v1`. Se o parâmetro estiver ausente, todos os nós usam estes limites V1 incorporados:
+
+| Limite | Valor incorporado | Significado |
+| -------------------------- | -------------- | ----------------------------------------------------- |
+| `max_participants` | 255 | Máximo de partes em um pacote |
+| `max_expiry_blocks` | 7.200 | Maior intervalo entre a altura de contexto do pacote e sua expiração |
+| `audit_timeout_blocks` | 1.200 | Blocos permitidos para a aprovação da auditoria |
+| `prepare_timeout_blocks` | 1.200 | Blocos permitidos para Prepare |
+| `commit_timeout_blocks` | 1.200 | Blocos permitidos para Commit |
+| `capsule_padding_classes` | `0b1111` | Tamanhos de cápsula permitidos: 4, 16, 64 e 256 KiB |
+| `max_proof_bytes` | 8 MiB | Maior prova |
+| `max_capsule_bytes` | 1 MiB | Maior cápsula de auditoria codificada completa |
+| `max_carrier_bytes` | 4 MiB | Maior transação completa assinada pelo patrocinador |
+| `sidecar_retention_blocks` | 1.000.000 | Blocos durante os quais os validadores guardam o material criptografado |
+| `min_auditor_approvals` | 1 | Menor limiar de aprovação que uma política de auditoria pode usar |
+
+A governança altera um limite com `SetParameter`. Os limites atuais continuam em vigor até a altura agendada, que deve ser posterior à última expiração permitida por eles. Um pacote já registrado ainda pode ser finalizado ou abortado sob os limites com os quais começou.
+
+`max_capsule_bytes` limita a codificação Norito canônica de toda a `PrivateSettlementAuditCapsuleV1`: AAD, nonce, texto cifrado, enquadramento de vetores, identidades dos auditores e cada linha de DEK encapsulada. Não é um limite apenas do texto cifrado. `max_carrier_bytes` limita a transação canônica completa assinada pelo patrocinador, não apenas o pacote certificado. Os limites comuns de transação da rede continuam valendo como um teto independente.
+
+Cada política de auditoria fixa uma classe de preenchimento. A carteira preenche todas as cápsulas dessa política até o mesmo tamanho, de modo que o tamanho não depende do valor nem do memorando. Uma parte cujos dados de auditoria não cabem na classe é recusada antes que a carteira reserve qualquer nota.
+
+## Definir a capacidade do nó {#set-node-capacity}
+
+`[nexus.atomic_private_settlement]` contém apenas limites locais de armazenamento e de requisições. Eles não mudam o que a cadeia aceita:
 
 ```toml
 [nexus.atomic_private_settlement]
-enabled = true
-activation_height = 500000
-minimum_activation_notice_blocks = 7200
-proof_profile_version = 1
-max_participants = 255
-max_expiry_blocks = 7200
-audit_timeout_blocks = 1200
-prepare_timeout_blocks = 1200
-commit_timeout_blocks = 1200
-capsule_padding_classes_bytes = [4096, 16384, 65536, 262144]
-max_proof_bytes = 8388608
-max_capsule_bytes = 1048576
-max_carrier_bytes = 4194304
-sidecar_retention_blocks = 1000000
 sidecar_max_records = 256
 sidecar_max_total_bytes = 3221225472
-default_min_auditor_approvals = 1
-permitted_policy_versions = [1]
+sidecar_max_unbound_records_per_sponsor = 32
+sidecar_max_unbound_bytes_per_sponsor = 402653184
+max_inflight_requests = 32
+max_inflight_requests_per_account = 8
 ```
 
-O exemplo usa os limites V1 fornecidos, não uma recomendação de desempenho. Meça armazenamento, prova, cápsula, transação do transportador e contêineres de dados de latência em hardware pretendido antes de escolher os limites operacionais. Os três tempos limite de fase devem caber dentro de `max_expiry_blocks`, e a retenção de registros auxiliares deve ser pelo menos igual à janela de expiração.
-
-`max_capsule_bytes` limita a codificação canônica Norito de todo o `PrivateSettlementAuditCapsuleV1`: AAD, valor nonce criptográfico, texto cifrado, estrutura de vetor, identidades de auditores e cada linha DEK envolvida. Não é um limite apenas de texto cifrado. Cada classe de preenchimento configurada deve se ajustar ao contêiner de dados de cápsula inteira conservadora para pelo menos `default_min_auditor_approvals` auditores. Torii também rejeita uma política recém-admitida cujo `min_approvals` está abaixo do limite estabelecido, e rejeita qualquer cápsula real cuja codificação canônica completa seja muito grande.
-
-`max_carrier_bytes` limita a transação canônica completa assinada pelo patrocinador, não apenas o pacote certificado. A contagem inclui a estrutura de instrução registrada, autorização da transação principal e metadados, intenção de taxa e assinatura. Os limites comuns de transação na rede ainda se aplicam como um limite superior independente.
-
-A ativação falha fechada a menos que a capacidade governada esteja ativa, seu estado e alturas de ativação satisfaçam o período de aviso, o perfil de prova compilado corresponda a V1, e os registros de pool e auditoria na cadeia estejam atualizados. Habilitar apenas a bandeira de configuração é insuficiente.
+Estes são os valores padrão, não uma recomendação de desempenho. Os dois valores por patrocinador limitam os registros que um patrocinador pode manter antes que exista um certificado Prepare. `max_inflight_requests` se aplica separadamente às requisições de patrocinadores, às requisições de validadores e auditores e às leituras públicas de status. Um nó que atingiu o limite responde `503 private_settlement_overloaded`, ou `429 private_settlement_account_busy` para uma conta ocupada específica, com `Retry-After: 1`. Nenhuma das duas respostas diz algo sobre o resultado de um pacote.
 
 ## Fluxo de trabalho de liquidação {#settlement-workflow}
 
-O cliente constrói provas e cápsulas criptografadas localmente. Testemunhas secretas devem permanecer na carteira nativa ou no trabalhador nativo; não as serialize nos logs da aplicação, objetos Python, solicitações HTTP ou registros de coordenação duráveis.
+<FlowScene name="privateSettlement">
 
-A cápsula e os dados autenticados per-auditor DEK-wrap incluem o valor do resumo criptográfico do comitê exatamente ancorado ao estado e `authority_context_height`, assim como a rede, rota/encarnação, pacote, etapa, política, época chave e compromisso em texto simples. Uma chave encapsulada não pode ser movida para um registro diferente ou contexto de principal de autorização histórica.
+1. A carteira envia a prova e os detalhes criptografados de cada parte aos quatro validadores dessa parte.
+2. Um auditor descriptografa os detalhes da parte, confere-os e aprova.
+3. Cada comitê certifica Prepare. O patrocinador registra o pacote, e a cadeia global o bloqueia.
+4. Cada comitê vê os bloqueios no livro-razão e certifica Commit.
+5. Uma única transação global aplica todas as partes ou nenhuma.
 
-Para cada etapa canônica, o coordenador então executa esta sequência:
+</FlowScene>
 
-1. Envie o material criptografado provisório para todos os quatro validadores e obtenha um certificado de disponibilidade canônico exato 3-de-4.
-2. Solicite a um auditor autorizado que busque e descriptografe sua cápsula, recalcule as vinculações públicas, aplique a política local e envie uma aprovação.
-3. Solicite a preparação de votos dos quatro validadores. Cada validador verifica de forma independente e registra de forma durável o delta antes de votar. Persista o certificado canônico 3-de-4 de Preparação em cada respondedor registrado.
-4. Após cada etapa ter um certificado Prepare, construa a barreira Prepare completa e imutável. Solicite e persista os certificados Commit canônicos 3-de-4. Se o coordenador reiniciar, consulte os nós participantes sobre seus certificados Prepare e Commit localmente duráveis. selecione um certificado equivalente a quórum canônico e distribua-o novamente antes de continuar; nunca reconstrua um certificado a partir de um cache local não autenticado.
-5. Faça com que o patrocinador do manifesto técnico assine e envie exatamente uma transação portadora global. A transação portadora contém uma instrução `FinalizeAtomicPrivateSettlementV1` e o pacote certificado completo exato. Coordenador e WSV medem previamente a instrução de finalização completa apagada por tipo, incluindo a estrutura de instrução registrada. Torii e a vinculação central da transação portadora de uso único aplicam `max_carrier_bytes` sobre a transação exata assinada pelo patrocinador canônico. incluindo autorização principal, metadados, intenção de taxa e assinatura. Torii rejeita uma transação portadora antes do seu contexto de autorização principal, no ou após a última altura de ingresso que poderia alcançar a finalização por expiração, ou além do período de expiração governado.
-6. Consulte o status do pacote público e o registro de resultado do protocolo até a finalidade global. Trate o estado do registro auxiliar local como provisório até que ele se reconcilie com aquele registro terminal global imutável.
+O cliente constrói localmente as provas e as cápsulas criptografadas. Os dados secretos da testemunha devem permanecer na carteira nativa ou no worker nativo; não os serialize em logs da aplicação, objetos Python, requisições HTTP nem registros duráveis de coordenação.
 
-O cliente Rust expõe este fluxo através de métodos incluindo `certify_and_upload_private_settlement_legs_v1`, `prepare_private_settlement_bundle_v1`, `commit_private_settlement_bundle_v1` e `submit_private_settlement_bundle_v1`. A coordenação segura para reinício utiliza `recover_or_prepare_private_settlement_bundle_v1` e `recover_or_commit_private_settlement_bundle_v1`. Chamadas de comitê e auditor requerem credenciais de função explícitas; elas não reutilizam o signatário criptográfico da conta comum.
+Os dados autenticados da cápsula e do encapsulamento da DEK de cada auditor incluem o digest do comitê exato ancorado no estado e a `authority_context_height`, além da rede, da rota/encarnação, do pacote, da parte, da política, da época de chave e do compromisso com o texto simples. Uma chave encapsulada não pode ser transferida para outra lista de membros nem para outro contexto histórico de autoridade.
 
-## Gire uma política de auditor com segurança {#rotate-an-auditor-policy-safely}
+Para cada parte canônica, o coordenador executa então esta sequência:
 
-Use a instrução autorizada de governança de privacidade `RotatePrivateSettlementPoolPolicyV1`. Ela deve nomear o valor exato atual do resumo criptográfico da governança, manter a mesma rota, o mesmo conjunto e compromisso de vinculação de ativos, avançar a revisão da governança em um, use uma época de chave estritamente mais nova e diferentes resumos criptográficos de política/governança, e ative no bloco que contém a rotação. A fronteira do conjunto, raízes, nulificadores, saídas, conjuntos de repetição, e os registros de resultado do protocolo finalizados são preservados. Não inclua um registro de resultado do protocolo que toque a mesma rota/conjunto na altura de ativação da rotação; a instrução rejeita esse limite.
+1. Envie o material criptografado provisório aos quatro validadores, combine as contribuições deles em um certificado de disponibilidade de exatamente 3 de 4 e envie a parte certificada.
+2. Peça que um auditor autorizado busque e descriptografe a cápsula dele, recalcule os vínculos públicos, aplique a política local e envie uma aprovação.
+3. Solicite votos Prepare aos quatro validadores. Cada validador verifica a mudança de forma independente e a prepara de forma durável antes de votar. Persista o certificado Prepare canônico de 3 de 4 em todos os validadores que responderam e a prepararam.
+4. Depois que todas as partes tiverem um certificado Prepare, monte a barreira Prepare completa e imutável. O patrocinador a envia ao livro-razão global com `RegisterAtomicPrivateSettlementPrepareV1`. Essa transação bloqueia todos os anuladores, saídas e destinatários do pacote até que ele seja finalizado, abortado ou expire. Aguarde até que ela seja aplicada.
+5. Solicite e persista os certificados Commit canônicos de 3 de 4. Um validador só vota depois que o estado do seu próprio livro-razão contém os bloqueios registrados.
+6. Peça ao patrocinador que assine e envie uma transação com exatamente uma instrução `FinalizeAtomicPrivateSettlementV1` e o pacote certificado completo. Todas as partes são aplicadas nessa transação ou nenhuma é. Antes da finalização, o patrocinador pode enviar `AbortAtomicPrivateSettlementV1` em vez disso.
+7. Consulte o status público e o recibo do pacote até a finalidade global. Trate o estado local do sidecar como provisório até que ele seja reconciliado com esse registro terminal global e imutável.
 
-A projeção do conjunto público mantém toda a linhagem completa de revisões de políticas substituídas. Um registro de resultado de protocolo finalizado antes da rotação, portanto, permanece válido após a reinicialização, e reproduzir exatamente esse registro de resultado de protocolo continua sendo idempotente. A linhagem não autoriza trabalho inacabado: qualquer pacote de política antiga que atravesse o limite de ativação falha fechado antes de alterações no estado global. Retenha todas as chaves de descriptografia antigas necessárias para abrir cápsulas armazenadas, ou complete um reembrulho de cápsula governado e testado antes de destruí-la.
+O registro e a finalização são duas transações comuns, portanto o patrocinador paga a taxa de rede de cada uma. Uma parte designada pode ressarcir o patrocinador de forma privada, e somente se o pacote for liquidado.
 
-## Torii família de rotas {#torii-route-family}
+Se o coordenador reiniciar, ele lê novamente os certificados Prepare e Commit duráveis a partir dos membros do comitê. Ele nunca reconstrói um certificado a partir de um cache local não autenticado.
 
-Essas rotas usam objetos de requisição e resposta canônicos Norito. Respostas autenticadas e restritas usam comportamento de cache privado `no-store`.
+O cliente em Rust expõe esse fluxo por métodos que incluem `certify_and_upload_private_settlement_legs_v1`, `prepare_private_settlement_bundle_v1`, `register_private_settlement_prepare_and_wait_v1`, `commit_private_settlement_bundle_v1` e `submit_private_settlement_bundle_v1`. A coordenação resistente a reinicializações usa `recover_or_prepare_private_settlement_bundle_v1` e `recover_or_commit_private_settlement_bundle_v1`. As chamadas de comitê e de auditor exigem credenciais explícitas do papel; elas não reutilizam o signatário comum da conta.
 
-|Operação          |Método e caminho|Principal|
+`AccountClient::private_settlement` executa a mesma sequência para partes já preparadas e mantém um diário durável, de modo que um processo reiniciado retoma o mesmo pacote. O crate [`iroha_private_settlement`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_private_settlement/README.md) acrescenta antes disso a geração nativa de provas, o armazenamento criptografado de notas e a recuperação. Sua `OneCallPrivateSettlementOperation` só devolve uma liquidação depois de verificar o bloco de finalização em relação ao gênesis fixado.
+
+## Rotacionar uma política de auditor com segurança {#rotate-an-auditor-policy-safely}
+
+Use a instrução `RotatePrivateSettlementPoolPolicyV1`, que requer autorização da governança de privacidade. Ela deve indicar o digest de governança atual exato, manter a mesma rota, o mesmo pool e o mesmo compromisso de vínculo do ativo, avançar a revisão de governança em uma unidade, usar uma época de chave estritamente mais recente e digests de política/governança diferentes e ser ativada no bloco que contém a rotação. Uma rotação é recusada enquanto algum pacote registrado ainda usar o pool. A fronteira, as raízes, os anuladores, as saídas, os conjuntos de proteção contra repetição e os recibos finalizados do pool são preservados. Não inclua um recibo que envolva essa mesma rota/pool na altura de ativação da rotação; a instrução rejeita essa situação limítrofe.
+
+A projeção pública do pool conserva a linhagem completa das revisões de política substituídas. Por isso, um recibo finalizado antes da rotação continua válido após uma reinicialização, e repetir exatamente esse recibo continua idempotente. A linhagem não autoriza trabalho inacabado: qualquer pacote com a política antiga que cruze o limite de ativação é recusado por segurança antes que o estado global mude. Guarde todas as chaves de descriptografia antigas necessárias para abrir as cápsulas armazenadas ou conclua um reencapsulamento governado e testado das cápsulas antes de destruí-las.
+
+## Família de rotas do Torii {#torii-route-family}
+
+Estas rotas usam objetos Norito canônicos de requisição e de resposta. As respostas autenticadas e restritas usam o comportamento de cache privado `no-store`.
+
+| Operação | Método e caminho | Quem tem acesso |
 | ------------------ | -------------------------------------------------------------------------- | --------------------------- |
-|Carregar etapa| `POST /v1/nexus/private-settlements/legs`                                  |assinatura de conta canônica|
-|Compartilhamento de disponibilidade| `POST /v1/nexus/private-settlements/legs/availability-shares`              |assinatura de conta canônica|
-|Preparar voto| `POST /v1/nexus/private-settlements/phases/prepare-votes`                  |assinatura de conta canônica|
-|Confirmar voto| `POST /v1/nexus/private-settlements/phases/commit-votes`                   |assinatura de conta canônica|
-|Persistir fase QC| `POST /v1/nexus/private-settlements/phases/certificates`                   |assinatura de conta canônica|
-|Fase de recuperação QCs| `GET /v1/nexus/private-settlements/legs/{payload_digest}/phase-certificates` |patrocinador técnico de manifesto|
-|Status da etapa| `GET /v1/nexus/private-settlements/legs/{payload_digest}/status`           |assinatura de conta canônica|
-|Prova do comitê| `GET /v1/nexus/private-settlements/legs/{payload_digest}/committee-proof`  |validador de lista exata|
-|Cápsula de auditoria| `GET /v1/nexus/private-settlements/legs/{payload_digest}/audit-capsule`    |auditor governado|
-|Aprovação do auditor| `POST /v1/nexus/private-settlements/legs/{payload_digest}/audit-approvals` |auditor governado|
-|Enviar final/abort| `POST /v1/nexus/private-settlements/bundles`                               |patrocinador técnico de manifesto|
-|Status do pacote| `GET /v1/nexus/private-settlements/bundles/{bundle_id}`                    |público|
-|registro de resultado de protocolo ou abortar| `GET /v1/nexus/private-settlements/bundles/{bundle_id}/receipt`            |público|
+| Ler o contexto do pool | `POST /v1/nexus/private-settlements/context/{height}` | assinatura canônica da conta |
+| Enviar uma parte | `POST /v1/nexus/private-settlements/legs` | assinatura canônica da conta |
+| Contribuição de disponibilidade | `POST /v1/nexus/private-settlements/legs/availability-shares` | assinatura canônica da conta |
+| Voto Prepare | `POST /v1/nexus/private-settlements/phases/prepare-votes` | assinatura canônica da conta |
+| Voto Commit | `POST /v1/nexus/private-settlements/phases/commit-votes` | assinatura canônica da conta |
+| Persistir o QC de uma fase | `POST /v1/nexus/private-settlements/phases/certificates` | assinatura canônica da conta |
+| Recuperar os QCs das fases | `GET /v1/nexus/private-settlements/legs/{payload_digest}/phase-certificates` | patrocinador do manifesto |
+| Status de uma parte | `GET /v1/nexus/private-settlements/legs/{payload_digest}/status` | assinatura canônica da conta |
+| Prova do comitê | `GET /v1/nexus/private-settlements/legs/{payload_digest}/committee-proof` | validador da lista exata |
+| Prova retida | `POST /v1/nexus/private-settlements/legs/{payload_digest}/retained-proof` | validador da lista exata |
+| Cápsula de auditoria | `POST /v1/nexus/private-settlements/legs/{payload_digest}/audit-capsule` | auditor governado |
+| Cápsula retida | `POST /v1/nexus/private-settlements/legs/{payload_digest}/retained-capsule` | auditor governado |
+| Aprovação do auditor | `POST /v1/nexus/private-settlements/legs/{payload_digest}/audit-approvals` | auditor governado |
+| Enviar a transação | `POST /v1/nexus/private-settlements/bundles` | patrocinador do manifesto |
+| Status do pacote | `GET /v1/nexus/private-settlements/bundles/{bundle_id}` | público |
+| Recibo ou pacote abortado | `GET /v1/nexus/private-settlements/bundles/{bundle_id}/receipt` | público |
 
-O registro de protocolo e status público APIs expõe apenas os campos públicos documentados. Em particular, o status ordinário da etapa não revela contagens de aprovação ou o limite do auditor governante. Leituras restritas colapsam intencionalmente materiais ausentes, não autorizados e expirados por retenção na mesma classe de resposta indisponível. A rota de envio aceita exatamente uma instrução de finalização ou cancelamento assinada diretamente pelo patrocinador. Sua resposta `202` contém apenas o ID do pacote, a altura observada de admissão e o hash criptográfico da transação do transportador; não afirma que uma interrupção em fila já é final. Os SDKs exigem que ambos os identificadores sejam literais Norito `Hash` JSON com soma de verificação canônica e que a altura seja um inteiro não assinado de 64 bits exato; campos ausentes, adicionais, digitados incorretamente, não canônicos, com soma de verificação inválida, negativos, zero-negativos, fracionários ou que tenham transbordado falham de forma fechada. Use o status do pacote ou o registro de resultado do protocolo para o estado terminal autorizado. O código de status também é exato: esta rota de admissão de transação da operadora requer `202`, enquanto toda outra resposta de sucesso de liquidação privada V1 requer `200`. Os clientes rejeitam códigos alternativos bem-sucedidos `2xx` como desvio de contrato sem refletir o corpo de resposta inesperado através de erros do cliente. Eles expõem apenas um código de rejeição do servidor quando corresponder a `[A-Za-z0-9_.:-]{1,128}` e descartar causas do analisador/validador de respostas, impedindo que o conteúdo do corpo ou nomes de campos JSON escolhidos por atacantes reapareçam através de logs conscientes das causas.
+As APIs públicas de status e de recibo expõem apenas os campos públicos documentados. Em particular, o status comum de uma parte não revela a contagem de aprovações nem o limiar governado de auditores. As leituras restritas reúnem intencionalmente o material ausente, não autorizado e com retenção expirada na mesma classe de resposta de indisponibilidade. A rota de envio aceita exatamente uma instrução direta para registrar, finalizar ou abortar, assinada pelo patrocinador. Sua resposta `202` contém apenas o ID do pacote, a altura de admissão observada e o hash da transação portadora; ela não afirma que uma instrução para abortar que está na fila já é definitiva. Os SDKs exigem que os dois identificadores sejam literais JSON canônicos de `Hash` Norito com soma de verificação e que a altura seja um inteiro exato de 64 bits sem sinal; campos ausentes, adicionais, de tipo errado, não canônicos, com soma de verificação inválida, negativos, com zero negativo, fracionários ou com estouro são recusados por segurança. Use o status ou o recibo do pacote para obter o estado terminal autoritativo. A rota de recibo responde `Pending` com status 200 quando este nó não tem um registro terminal; isso não mostra que o pacote existe. O código de status também é exato: esta rota de admissão da transação portadora exige `202`, enquanto todas as outras respostas de sucesso V1 de liquidação privada exigem `200`. Os clientes rejeitam outros códigos `2xx` de sucesso como desvio do contrato, sem repetir o corpo inesperado da resposta nos erros do cliente. Eles só expõem um código de rejeição do servidor quando ele corresponde a `[A-Za-z0-9_.:-]{1,128}` e descartam as causas do analisador e da validação da resposta, o que impede que o conteúdo do corpo ou nomes de campos JSON escolhidos por um invasor reapareçam em logs que registram as causas.
 
-## Falha e recuperação {#failure-and-recovery}
+## Falhas e recuperação {#failure-and-recovery}
 
-Aprovações de auditor ausentes ou desatualizadas, menos de três votos de validadores, raízes ou épocas incorretas, nulificadores duplicados, provas ou cápsulas substituídas, ordem de etapas não canônica, pacotes expirados e termos de reembolso incompatíveis falham todos antes da mutação global. Certificados de commit nunca alteram o estado privado.
+Aprovações de auditor ausentes ou obsoletas, menos de três votos de validadores, raízes ou épocas incorretas, anuladores duplicados, provas ou cápsulas substituídas, partes em ordem não canônica, pacotes expirados e termos de ressarcimento divergentes falham todos antes de qualquer mudança global. Os certificados Commit nunca alteram o estado privado.
 
-Os validadores fazem o fsync de registros auxiliares, deltas em estágio e certificados de fase antes de reconhecê-los. Ao reiniciar, eles reconstruem reservas a partir de registros duráveis canônicos e, em seguida, conciliam registros imutáveis de resultados do protocolo global, marcadores de aborto ou expiração. O reconciliador supervisionado também executa a poda de retenção terminal na altura autorizada observada de forma síncrona, mesmo quando não há candidato terminal para reconciliar, e ele falha fechado em um erro de poda. Apenas um registro terminal global autoritário libera bloqueios em estágio. Reproduzir um registro de resultado de protocolo finalizado idêntico é idempotente; uma reprodução conflitante falha de forma determinística.
+Os validadores executam fsync nos sidecars, nas mudanças preparadas e nos certificados de fase antes de confirmar o recebimento deles. Ao reiniciar, eles reconstroem as reservas a partir de registros duráveis canônicos e depois as reconciliam com os recibos globais imutáveis, os marcadores de pacotes abortados ou a expiração. O reconciliador supervisionado também executa a limpeza de retenção dos registros terminais na altura autoritativa observada de forma síncrona, mesmo quando não há nenhum candidato terminal a reconciliar, e recusa por segurança em caso de erro na limpeza. Somente um registro terminal global autoritativo libera os bloqueios preparados. Repetir um recibo finalizado idêntico é idempotente; uma repetição conflitante falha de forma determinística.
 
-A identidade da reserva inclui a rota completa. Pontos de grupo usam `(route, pool_id, epoch, root)`, anuladores usam `(route, pool_id, nullifier)` e saídas usam `(route, pool_id, commitment)`. Valores opacos iguais em outra rota são independentes; uma colisão em rota exata permanece bloqueada após a reinicialização.
+A identidade da reserva inclui a rota completa. Os anuladores usam `(route, pool_id, nullifier)`, e as saídas usam `(route, pool_id, commitment)`. Valores opacos iguais em outra rota são independentes; uma colisão na rota exata permanece bloqueada após reinicializações. Um pacote não reserva o topo do pool. Uma parte é provada em relação a uma raiz retida com no máximo 1.024 épocas de idade, e os validadores acrescentam suas saídas à árvore atual quando o pacote é finalizado, de modo que outros pacotes podem ser liquidados no mesmo pool nesse intervalo.
 
-Alertas operacionais devem usar apenas os campos de pacote opaco, rota, fase, valor de resumo criptográfico, altura e classe de motivo. Nunca coloque cápsulas descriptografadas, identificadores de conta ou ativo, valores, memorandos, dados de visualização, testemunhas de prova ou cargas úteis de analisador em registros, eventos, rótulos de métricas ou intervalos de rastreamento.
+Os alertas operacionais devem usar apenas campos opacos de pacote, rota, fase, digest, altura e classe de motivo. Nunca coloque cápsulas descriptografadas, identificadores de conta ou de ativo, valores, memorandos, dados de chaves de visualização, testemunhas de prova nem cargas úteis do analisador em logs, eventos, rótulos de métricas ou spans de rastreamento.
 
-## Qualificação antes do valor real {#qualification-before-real-value}
+## Liquidar a um preço {#settle-at-a-price}
 
-Para a construção e configuração exatas que você pretende implantar, arquive evidências que cubram:
+Uma liquidação com preço troca duas moedas a uma cotação do livro de ofertas de um provedor de liquidez. Cada moeda permanece em seu próprio espaço de dados. A declaração pública indica o pool, a direção e quantas faixas de preço a negociação atravessou. Ela omite os dois valores e as reservas do provedor.
 
-- prova adversarial, cápsula, política, rotação de chaves, reembolso e casos de repetição
-- processos reais de quatro validadores para 2, 3, 4, 8 e 16 espaços de dados, incluindo reinicializações de validadores e coordenadores, perda de mensagens autenticada de 5%, 10% e 20%, partições de fase, recuperação e falhas no limite de persistência
-- análise de vazamento canário e diferencial através de Torii, P2P, blocos, Kura, visualizações de dados em um ponto no tempo, consultas, eventos, registros e telemetria
-- pelo menos cinco aquecimentos e trinta pacotes medidos por contagem de participantes da rede real, com p50, p95, p99, intervalos de confiança, recursos, tráfego, tamanhos de registro de prova e resultado do protocolo, e AMX transparente como o controle
-- testes rigorosos de espaço de trabalho, verificação de lint e formatação, sementes aleatórias, soak, builds reproduzíveis, SBOMs e hashes criptográficos de artefatos assinados
-- ambas as camadas formais: as verificações de simetria de contagem de etapas 3/255 e a configuração precisa do comitê de quatro validadores indexados N=2 focados em validadores mais falhas totalmente limitadas, falha principal de papel N=3, N=4 limpa e N=3 de expiração/replay, com orçamentos de falha independentes por comitê
-- revisão independente da relação de prova, seletores de slot fictício, vinculações de ativos e cápsulas, relação de reembolso, criptografia e máquina de estado de espaço de dados cruzado
+Trata-se de um conjunto separado de instruções e rotas em `/v1/nexus/private-swaps/`. Ele fica inativo até que a governança ative a adição `iroha.private_swap.v1` ao ambiente de execução ou que o gênesis assinado da rede a selecione. Não está qualificado para produção.
 
-Publique as evidências brutas e saneadas, o modelo de ameaças, o argumento do protocolo, as limitações, o ID de commit, a descrição do hardware e os relatórios de auditoria em um artefato imutável respaldado por DOI. Apenas os testes do repositório não transformam o recurso em um sistema de liquidação CBDC qualificado para produção.
+## Qualificação antes de usar valor real {#qualification-before-real-value}
 
-A partir do checkout final limpo Iroha, gere o inventário da fonte de lançamento e sele dentro de uma raiz de pacote pré-existente fora desse checkout:
+Os testes do repositório não fazem disto um sistema de liquidação de CBDC qualificado para produção. Para a compilação e a configuração exatas que você pretende implantar, reúna pelo menos:
 
-```sh
-python3 scripts/private_settlement_source_evidence.py \
-  --repository-root . \
-  --bundle-root /absolute/path/to/release-bundle
-```
+- casos adversariais de prova, cápsula, política, rotação de chaves, ressarcimento e repetição
+- comitês reais de quatro validadores para cada número de participantes que você planeja usar, com reinicializações de validadores e do coordenador, perda de mensagens e partições
+- análise de vazamento em Torii, tráfego entre nós, blocos, armazenamento, snapshots, eventos, logs e telemetria
+- latência e uso de recursos medidos no hardware pretendido
+- revisão independente da relação de prova, dos vínculos da cápsula de auditoria e do ressarcimento e da máquina de estados entre espaços de dados
 
-O produtor falha em arquivos preparados, não preparados, não rastreados ou não mesclados e em qualquer alteração de fonte durante a captura. Ele retém o objeto de commit bruto, inventário de árvore Git canônica, lista exata de caminhos binários, selo de origem determinístico e `Cargo.lock`; incluir toda declaração de artefato do seu resultado JSON no manifesto técnico final de lançamento. Isso não renuncia ao verificador final do pacote DOI ou a qualquer porta de liberação externa.
-
-O selo de origem é portátil e falha ao fechar: o produtor e o verificador final resolvem todo o grafo de links simbólicos arquivado, então um link que aparece na raiz mas escapa através de outro link, um ciclo, a travessia `.git`, ou um alvo no estilo Windows é rejeitado antes que os links sejam criados. Relatórios estruturados de origem e de gateway são analisados apenas a partir de arquivos estáveis limitados cujo valor de resumo criptográfico e comprimento correspondam ao manifesto técnico de lançamento, e cada tipo de carga útil de origem deve ocorrer exatamente uma vez.
-
-Cada execução de falha bruta e amostra de latência deve vincular o commit completo da versão, o SHA-256 de uma descrição de hardware fixo estruturada, e o SHA-256 de sua configuração de contagem exata de participantes. Arquivar um manifesto técnico de configuração canônica cobrindo N=2,3,4,8,16; cada entrada deve referenciar os bytes de configuração retidos e afirmar exatamente quatro validadores por espaço de dados, um quórum de 3 em 4, e RS16 DA/RBC obrigatórios assinados. O verificador de lançamento rejeita resumos produzidos em uma compilação, perfil de hardware ou configuração de rede diferente. Cada perda individual, corte de fase e linha de falha de persistência deve, adicionalmente, nomear referências de registro exatas JSONL globalmente não reutilizáveis dentro do limite SHA-256 artefatos de controlador autenticado e captura de atomicidade. O verificador de lançamento resolve esses resumos criptográficos e exige que as linhas correspondam à identidade da execução, índice do teste e parâmetros, reconhecimento do controlador ou resultado de recuperação, contagem de verificação contínua, e zero observações de visibilidade parcial e gastabilidade. Comparações p95/p99 de lançamentos posteriores também rejeitam uma linha de base assinada cujo hardware, configurações ou requisitos de medição diferem do candidato. O verificador final regenera todos os percentis relatados, MADs, e intervalos de confiança determinísticos a partir das amostras brutas arquivadas em vez de confiar em um resumo de benchmark separado. Ele também recarrega o manifesto técnico canário e reescaneia independentemente cada superfície de privacidade arquivada, de modo que um relatório não pode suprimir uma detecção secreta plantada após a reatribuição dos resumos criptográficos dos arquivos. Cada execução apenas-para-secretos deve reter seu loopback pcap não filtrado apenas para o proprietário, stderr bruto do tcpdump e estatísticas sem perda, manifesto técnico de porta canônica, arquivo de origem restrita empacotado e observações de atomicidade de todos os pares. O verificador final reroda a divisão de pacotes ligada à porta, as projeções de origem e as verificações de atomicidade de base para terminal a partir desses bytes arquivados, em vez de confiar nos resumos publicados.
-
-O arquivo também deve incluir manifestos técnicos canônicos de contagem de tráfego pareado e de pares diferenciais vinculando os caminhos de arquivos esquerdo e direito exatos, tipos, comprimentos em bytes e resumos criptográficos SHA-256 para cada superfície de privacidade necessária. Suas raízes declaradas devem conter exatamente o inventário de arquivos emparelhados. O verificador requer tamanhos de arquivo inteiros iguais e JSON formas públicas para superfícies comuns. A captura bruta de loopback portadora de entropia e o arquivo restrito de origem compactado são exceções de tamanho explícitas; ele compara, em vez disso, o tipo de link do pacote e os comprimentos por pacote, as identidades de origem restrita e os comprimentos de linha de forma fixa. Cada solicitação/resposta Torii, pacote público/restrito P2P, bloco, consulta, evento, registro e contagem de tráfego de telemetria também devem corresponder. Uma mudança na forma do pacote, vazamento estrutural de mesmo tamanho, reivindicação falsa de procedência, ou arquivo não emparelhado não pode ser ocultado reescrevendo o relatório de vazamento e seus hashes criptográficos.
+A [especificação do protocolo](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/private_settlement.md) e o [modelo de ameaças](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/private_settlement_threat_model.md) descrevem as premissas e os requisitos de lançamento ainda em aberto.

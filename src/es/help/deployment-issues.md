@@ -1,83 +1,103 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 9c1610a0553c1cad685fb76c34afe7dc8f5446d7a0afceaec0d7be1e26af620d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Solución de problemas de implementación {#troubleshooting-deployment-issues}
+# Solución de problemas de despliegue {#troubleshooting-deployment-issues}
 
-Esta sección ofrece consejos para la solución de problemas de las implementaciones de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
+Esta sección ofrece consejos para solucionar problemas de despliegue de Iroha 3. Si el problema que tienes no se describe aquí, ponte en contacto con nosotros por [Telegram](https://t.me/hyperledgeriroha).
 
-## Comenzar con artefactos generados {#start-with-generated-artifacts}
+## Empezar por los artefactos generados {#start-with-generated-artifacts}
 
-Para implementaciones locales y de prueba, prefiera artefactos generados por Kagami en lugar de archivos de pares de red escritos a mano:
+En despliegues locales y de prueba, da preferencia a los artefactos generados por Kagami frente a los archivos de nodo escritos a mano:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
 
-El directorio generado contiene configuraciones de pares de red, material de génesis de la blockchain, scripts de inicio y un README para la línea de construcción Iroha 3.
+El directorio generado contiene las configuraciones de los nodos, el material del génesis, scripts de inicio y un README para la línea de compilación de Iroha 3. Para validadores en máquinas separadas, usa `kagami node init` y `kagami network create`. Consulta [Claves para el despliegue de la red](/es/guide/configure/keys-for-network-deployment.md).
 
-## el par de red no arranca {#peer-does-not-start}
+## El nodo no se inicia {#peer-does-not-start}
 
-Verifica estos artículos primero:
+Deja que el daemon compruebe primero la configuración. Informa del primer problema y no inicia el nodo:
 
-- `iroha3d --config <path>` apunta al propio archivo TOML del par de la red.
-- `public_key` y `private_key` en la configuración de pares de la red pertenecen al mismo par de claves.
-- `genesis.public_key` coincide con la clave utilizada para firmar la transacción génesis de la blockchain.
-- Las identidades de los pares de la red de validadores usan claves BLS-Normal, y `trusted_peers_pop` contiene entradas de prueba de posesión para la clave local y los pares de red de confianza.
-- los puertos para Torii y P2P no están ya vinculados por otro proceso.
-- el directorio de la tienda Kura pertenece a la misma cadena y no fue copiado de un perfil de red diferente.
+```bash
+cargo run -p irohad --bin iroha3d -- --config ./config.toml --check-config
+```
 
-Use el seguimiento de configuración cuando el demonio lea más de una capa TOML:
+Después, comprueba estos puntos:
+
+- `iroha3d --config <path>` apunta al archivo TOML propio del nodo.
+- `public_key` en la configuración del nodo corresponde a la clave privada de `<data_dir>/secrets/validator.key`.
+- solo el usuario que ejecuta `iroha3d` puede leer los archivos de `<data_dir>/secrets/`.
+- `genesis.public_key` coincide con la clave usada para firmar la transacción génesis, y `genesis.expected_hash_file` indica el archivo de hash que se creó con ella.
+- las identidades de los nodos validadores usan claves BLS-Normal o ML-DSA-65, y `trusted_peers_pop` contiene una entrada de prueba de posesión para cada validador. Un observador no tiene entrada.
+- la configuración no contiene claves desconocidas.
+- los puertos de Torii y P2P no están ya en uso por otro proceso.
+- el directorio de almacenamiento de Kura pertenece a la misma cadena y no se copió de otro perfil de red.
+
+Usa la traza de configuración cuando el daemon lea más de una capa TOML:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 ```
 
-## Docker y Docker Compose {#docker-and-compose}
+## Una red nueva no crea bloques {#new-network-creates-no-blocks}
 
-Genera Compose a partir de la salida actual de Kagami localnet para que los argumentos de la línea de comandos y los archivos de configuración coincidan con el código revisado:
+Si los nodos se conectan pero la altura de bloque se queda en 1, busca `this validator key has no safety record for this chain` en los registros. En el primer inicio de una red nueva, cada validador debe iniciarse una vez con `--sumeragi-assert-fresh-key`:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+El script de inicio y el archivo Compose que genera Kagami incluyen esta opción por ti.
+
+No uses nunca esta opción con un validador que haya perdido sus datos. Un validador así no firma nada hasta que los nodos en ejecución han vuelto a registrar su clave. En un paquete de `kagami localnet generate`, crea el archivo vacío `nodes/peerN/state/sumeragi-reanchor` para iniciar el validador de esta forma una sola vez.
+
+## Docker y Compose {#docker-and-compose}
+
+Genera el archivo de Compose a partir de la salida actual de la red local de Kagami para que los argumentos de la línea de comandos y los archivos de configuración correspondan al código de tu copia de trabajo:
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-Si un despliegue de compose comienza y luego se detiene, inspeccione los registros del daemon para:
+Si un despliegue con compose se inicia y después se detiene sin avanzar, busca lo siguiente en los registros del daemon:
 
-- desajustado `chain`
-- un par de red que usa una transacción génesis de blockchain diferente o un manifiesto técnico
-- direcciones P2P anunciadas que solo funcionan dentro de la red del contenedor
-- reutilización del volumen local después de regenerar el génesis de la blockchain
+- un `chain` que no coincide
+- un nodo que usa una transacción o un manifiesto de génesis diferentes
+- direcciones P2P anunciadas que solo funcionan dentro de la red de contenedores
+- reutilización del estado antiguo de los nodos después de volver a generar el génesis
 
-Al probar un génesis de blockchain nuevo, elimine los volúmenes antiguos Kura antes de reiniciar la pila. Mantener el almacenamiento de bloques antiguo con un génesis de blockchain nuevo hará que la reproducción falle.
+El archivo Compose generado monta el directorio `nodes/peerN` de cada nodo desde el paquete de la red local. Cuando pruebes un génesis nuevo, detén los contenedores, elimina el paquete entero y vuelve a generar tanto el paquete como el archivo Compose. Un nodo no puede usar un almacenamiento de bloques antiguo con un génesis nuevo.
 
 ## Kubernetes {#kubernetes}
 
-Para Kubernetes, trate cada validador como infraestructura con estado:
+En Kubernetes, trata cada validador como infraestructura con estado:
 
-- dar a cada par de red una clave de identidad estable y un volumen persistente estable
-- exponer direcciones P2P que otros nodos de la red pueden resolver desde dentro del clúster
-- montar archivos de configuración y de génesis de blockchain como configuración inmutable para una implementación
-- desplegar todos los cambios de génesis o topología de blockchain deliberadamente, no como una actualización automática del config-map
+- asigna a cada nodo una clave de identidad estable y un volumen persistente estable. Nunca ejecutes dos pods con la misma clave de validador
+- expón direcciones P2P que otros nodos puedan resolver desde dentro del clúster
+- monta los archivos de configuración y de génesis como configuración inmutable durante cada despliegue
+- aplica todos los cambios del génesis o de la topología de forma deliberada, no como una actualización automática de un config map
 
-Si un pod se reinicia repetidamente, compare la configuración generada en el pod con la prevista en [`peer.template.toml`](/es/reference/peer-config/index.md#template) y compruebe si el par está reproduciendo datos antiguos de Kura.
+Si un pod se reinicia una y otra vez, compara la configuración generada en el pod con el [`peer.template.toml`](/es/reference/peer-config/index.md#template) esperado y comprueba si el nodo está reproduciendo datos antiguos de Kura.
 
 ## Perfil de Sora {#sora-profile}
 
-Los despliegues privados o locales Iroha 3 que usan Nexus, SoraFS o flujos de múltiples carriles deben iniciar el daemon estándar con el perfil Sora habilitado:
+Los despliegues privados o locales de Iroha 3 que habilitan SoraFS, carriles personalizados o el enrutamiento de varios carriles deben iniciar el daemon estándar con el perfil Sora habilitado. Sin `--sora`, el daemon no se inicia con una configuración así:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
 ```
 
-Usa el mismo perfil de forma constante en los validadores de la misma red.
+Usa el mismo perfil en todos los validadores de una misma red. No combines `--sora` con un archivo de nodo que contenga una clave `profile`. Esa clave ya selecciona un perfil integrado completo.
 
-Los validadores públicos Taira utilizan el lanzador dedicado, que aplica la cadena exacta de Taira, la lista, el almacenamiento incorporado deshabilitado SoraFS y el perfil de firmante en tiempo de ejecución. Valide la configuración renderizada de Taira antes de iniciarla:
+Los validadores de la red pública Taira usan el lanzador dedicado, que impone la cadena y la lista de validadores exactas de Taira, el almacenamiento SoraFS integrado deshabilitado y el perfil del firmante del entorno de ejecución. Valida la configuración generada de Taira antes de iniciarlo:
 
 ```bash
 iroha3d_taira --sora \
@@ -85,4 +105,4 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-No inicies un público Taira validador con genérico `iroha3d`; ver el [`iroha3d` CLI referencia](/es/reference/iroha3d-cli.md) para el perfil impuesto.
+No inicies un validador de la red pública Taira con el `iroha3d` genérico; consulta la [referencia de la CLI de `iroha3d`](/es/reference/iroha3d-cli.md) para ver el perfil que se impone.

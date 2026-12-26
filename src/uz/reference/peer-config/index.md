@@ -1,20 +1,37 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: dd44f8f12cc456d6f37e1ceb3e82cf4a979e80115c75e28dcb1fe4f29469aaf4
+translation_source_hash: 006286e8cce6fd9b9088c92013c161e0a0d8967169829cad0f4f72abbbf80b1c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha ni sozlash {#configuring-iroha}
+# Iroha konfiguratsiyasi {#configuring-iroha}
 
-Mahalliy tarmoq tengdosh konfiguratsiyasi quyida o‘rnatilgan TOML fayllar. Bu zanjir ustida o‘zgartirilgan konfiguratsiyadan farq qiladi [`SetParameter`](/uz/blockchain/instructions.md#setparameter) ko'rsatmalar. Ishlab chiqarish xatti-harakati konfiguratsiyada ifodalanishi kerak fayl yoki on-chain parametr; muhit o'zgaruvchilari xususiyat eshiklari emas.
+Mahalliy tugun konfiguratsiyasi TOML fayllarida belgilanadi. U [`SetParameter`](/uz/blockchain/instructions.md#setparameter) ko‘rsatmalari orqali o‘zgartiriladigan zanjirdagi konfiguratsiyadan farq qiladi. Ishlab chiqarish muhitidagi ishlash tartibi konfiguratsiya faylida yoki zanjirdagi parametrda ko‘rsatilishi shart; muhit o‘zgaruvchilari funksiyalarni yoqib-o‘chiradigan vosita emas.
 
-Foydalanish [`--config`](../iroha3d-cli#arg-config) CLI konfiguratsiya faylining yo‘lini ko‘rsatish uchun argument.
+Bu sahifada tugun faylini yozish, uni bir nechta faylga bo‘lish va natijani tekshirish ko‘rsatilgan. Kirish ma’lumoti uchun [Tugunni sozlash](/uz/guide/configure/overview.md) sahifasiga qarang.
+
+Konfiguratsiya fayli yo‘lini ko‘rsatish uchun [`--config`](../iroha3d-cli#arg-config) CLI argumentidan foydalaning.
+
+`kagami node init` ishlaydigan tugun faylini yozadi. Eng kichik foydali fayl barcha tugunlar uchun umumiy faylni kengaytiradi va bitta tugunning qiymatlarini qo‘shadi:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## Shablon {#template}
 
-Har bir parametrning batafsil tasnifi uchun iltimos, [Parametrlar](./params.md) manbasiga murojaat qiling.
+Har bir parametrning batafsil tavsifi uchun [Parametrlar](./params.md) ma’lumotnomasiga qarang.
 
 ::: details `peer.template.toml`
 
@@ -22,9 +39,9 @@ Har bir parametrning batafsil tasnifi uchun iltimos, [Parametrlar](./params.md) 
 
 :::
 
-## Konfiguratsiya fayllarini tuzish {#composing-configuration-files}
+## Konfiguratsiya fayllarini birlashtirish {#composing-configuration-files}
 
-TOML konfiguratsiya fayllarida qo'shimcha `extends` maydon mavjud bo'lib, u boshqa TOML fayl(lar)ga ishora qiladi. Bu bitta yo'l yoki bir nechta yo'llar bo'lishi mumkin:
+TOML konfiguratsiya fayllarida boshqa TOML fayli yoki fayllariga ishora qiladigan qo‘shimcha `extends` maydoni bor. Unda bitta yoki bir nechta yo‘l ko‘rsatilishi mumkin:
 
 ::: code-group
 
@@ -38,7 +55,7 @@ extends = ["file1.toml", "file2.toml"]
 
 :::
 
-Iroha `extends` ichida ko‘rsatilgan barcha fayllarni rekursiv ravishda o‘qiydi va ularni qatlamlarga joylashtiradi, bunda keyingilari parametr darajasida oldingilar ustiga yoziladi. Masalan, `config.toml` ni o‘qishda:
+Iroha `extends` da ko‘rsatilgan barcha fayllarni rekursiv o‘qiydi va ularni qatlamlarga birlashtiradi; keyingi qatlamlar oldingilarini parametr darajasida almashtiradi. Masalan, `config.toml` o‘qilganda:
 
 ::: code-group
 
@@ -61,8 +78,21 @@ max_content_len = 2048
 
 :::
 
-Hosil bo‘lgan konfiguratsiya `a.toml` dan `chain`, `b.toml` dan `max_content_len`, va `config.toml` dan `torii.address` bo‘ladi (`b.toml` ustiga yoziladi).
+Natijaviy konfiguratsiyada `chain` `a.toml` faylidan, `max_content_len` `b.toml` faylidan, `torii.address` esa `config.toml` faylidan olinadi (`b.toml` dagi qiymatni almashtiradi).
+
+Quyidagi qoidalar ham amal qiladi:
+
+- `extends` ichidagi yo‘l uni o‘z ichiga olgan fayl katalogidan boshlanadi.
+- Muhit o‘zgaruvchisi har bir fayldagi qiymatni almashtiradi.
+- Ro‘yxat bitta qiymat hisoblanadi. Keyingi fayl butun ro‘yxatni almashtiradi.
+- Bitta tugun fayli ko‘pi bilan 64 ta faylni 32 daraja chuqurlikkacha yuklay oladi. Fayllar bir-biriga aylanma tarzda ishora qila olmaydi va ramziy havola bo‘lishi mumkin emas.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-O'tkazish [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI konfiguratsiya qanday o‘qilganini va tahlil qilinganini kuzatish uchun bayroq.
+Tugunni ishga tushirmasdan faylni tekshiring. Buyruq yetishmayotgan, noto‘g‘ri va noma’lum sozlamalar haqida xabar beradi:
+
+```bash
+iroha3d --config config.toml --check-config
+```
+
+Konfiguratsiya qanday o‘qilishi va tahlil qilinishini kuzatish uchun [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI bayrog‘ini bering.

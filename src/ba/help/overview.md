@@ -1,26 +1,32 @@
 ---
 translation_locale: ba
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Проблемаларҙы хәл итеү {#troubleshooting}
 
-Был бүлектә һеҙ Iroha менән эшләгәндә проблемаларға осраһағыҙ ярҙам итергә тейеш. Әгәр ҙә берәй нәмә килеп сыҡһа, зинһар, [ тәүҙә ](#check-the-keys) асҡыстарын тикшерегеҙ. Әгәр был ярҙам итмәй икән, һәр этап өсөн проблемаларҙы хәл итеү буйынса күрһәтмәләрҙе тикшерегеҙ:
+Был бүлек Iroha менән эшләгәндә килеп сыҡҡан проблемаларҙы хәл итергә ярҙам итә. Берәй нәмә дөрөҫ эшләмәһә, тәүҙә [асҡыстарҙы тикшерегеҙ](#check-the-keys). Был ярҙам итмәһә, һәр этап өсөн проблемаларҙы хәл итеү буйынса күрһәтмәләрҙе ҡарағыҙ:
 
-- [Установка мәсьәләләре](./installation-issues.md)
-- [Конфигурация мәсьәләләре](./configuration-issues.md)
-- [Эшләү мәсьәләләре](./deployment-issues.md)
-- [Интеграция мәсьәләләре](./integration-issues.md)
+- [Урынлаштырыу проблемаларын хәл итеү](./installation-issues.md)
+- [Конфигурация проблемаларын хәл итеү](./configuration-issues.md)
+- [Йәйелдереү проблемаларын хәл итеү](./deployment-issues.md)
+- [Интеграция проблемаларын хәл итеү](./integration-issues.md)
 
-Әгәр һеҙ кисергән проблема бында һүрәтләнмәгән икән, [Telegram](https://t.me/hyperledgeriroha) аша беҙҙең менән бәйләнешкә инегеҙ.
+Һеҙ осратҡан проблема бында тасуирланмаһа, [Telegram](https://t.me/hyperledgeriroha) аша беҙгә мөрәжәғәт итегеҙ.
 
-## Ключтарҙы тикшерегеҙ {#check-the-keys}
+## Асҡыстарҙы тикшереү {#check-the-keys}
 
-Күпселек мәсьәләләр тиңдәшһеҙ асҡыстар һөҙөмтәһендә барлыҡҡа килә. Шуға күрә был ҡағиҙәгә буйһонорға кәңәш итәбеҙ: берәй нәмә килеп сыҡһа, иң тәүҙә асҡыстарҙы тикшерегеҙ.
+Проблемаларҙың күбеһе асҡыстарҙың бер-береһенә тап килмәүенән килеп сыға. Шуға күрә ошо ҡағиҙәне үтәргә кәңәш итәбеҙ: **берәй нәмә дөрөҫ эшләмәһә, тәүҙә асҡыстарҙы тикшерегеҙ**.
 
-Бына тиҙ аңлатма: пирҙарҙың асҡыстары  ышаныслы пирҙар араһындағы асҡыстар, сөнки ул пирҙың асыҡ асҡысын асасаҡ. Шулай итеп, әгәр һеҙҙә бар Helm диаграммалары йәки Kubernetes урынлаштырыуҙар менән асҡыстар билдәләнгән тирә-яҡ мөхит үҙгәреүсәндәре аша, [`public_key`](/ba/reference/peer-config/params.md#param-public-key), [`private_key`](/ba/reference/peer-config/params.md#param-private-key), һәм [`trusted_peers`](/ba/reference/peer-config/params.md#param-trusted-peers) юғары кимәлдәге уңышһыҙлыҡтарҙы тикшергәнгә тиклемге баһалар.
+Сәбәбе ябай. Төйөндәрҙең асҡыстары ышаныслы төйөндәр массивындағы асҡыстарға тап килмәгәндә һәр осраҡ өсөн айырым хата хәбәре биреп булмай, сөнки был төйөндөң асыҡ асҡысын фаш итер ине. Юғарыраҡ кимәлдәге етешһеҙлектәрҙең сәбәптәрен эҙләр алдынан һәр төйөндә түбәндәге ҡиммәттәрҙе сағыштырығыҙ:
 
-Шик булғанда, [ яңы асҡыс парын](/ba/guide/security/generating-cryptographic-keys.md) барлыҡҡа килтерегеҙ.
+- [`public_key`](/ba/reference/peer-config/params.md#param-public-key) һәм төйөндөң `secrets/validator.key` файлындағы асҡыс
+- [`trusted_peers`](/ba/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/ba/reference/peer-config/params.md#param-trusted-peers-pop), унда һәр валидатор өсөн асҡысҡа эйә булыуын иҫбатлау булырға тейеш
+
+`iroha3d --config <file> --check-config` командаһы йәшерен асҡыс `public_key` ҡиммәтенә тап килмәһә, был турала хәбәр итә.
+
+Шикләнһәгеҙ, [яңы асҡыстар пары булдырығыҙ](/ba/guide/security/generating-cryptographic-keys.md).

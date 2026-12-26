@@ -1,56 +1,59 @@
 ---
 translation_locale: es
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 es la plataforma Hyperledger Iroha de primera versión. Soporta redes autoalojadas y el modelo de despliegue de múltiples espacios de datos SORA Nexus desde una base de código determinista.
+Iroha 3 es una plataforma blockchain para registrar cuentas y activos, moverlos con permisos explícitos y ejecutar contratos inteligentes. El mismo software ejecuta tanto una red que alojas tú como SORA Nexus, una red dividida en espacios de datos.
 
-A un alto nivel, Iroha 3 combina:
+A grandes rasgos, Iroha 3 combina:
 
 - ejecución y almacenamiento deterministas
-- la Máquina Virtual Iroha (IVM) para contratos inteligentes portátiles
-- Norito como el formato de serialización canónico
-- Torii para cliente, operador y APIs orientado a la aplicación
-- Sumeragi consenso con disponibilidad de datos obligatoria y transmisión confiable
-- cuentas canónicas sin dominio con alias legibles por humanos vinculados por separado
+- la Iroha Virtual Machine (IVM) para contratos inteligentes portables
+- Norito como formato de transmisión canónico
+- Torii para las API de clientes, operadores y aplicaciones
+- Sumeragi, el protocolo de consenso tolerante a fallos bizantinos que finaliza los bloques
+- cuentas canónicas sin dominio, con alias legibles vinculados por separado
 
 ## Inicio rápido {#quickstart}
 
-Si estás comenzando desde cero, sigue estas páginas en orden:
+Si empiezas desde cero, sigue estas páginas en orden:
 
 1. [Instalar Iroha 3](/es/get-started/install-iroha.md)
-2. [Lanzar Iroha 3](/es/get-started/launch-iroha.md)
-3. [Operar Iroha 3 a través de CLI](/es/get-started/operate-iroha-via-cli.md)
-4. [Conectar a los espacios de datos SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
-5. [Patrocinar las tarifas del espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
+2. [Iniciar Iroha 3](/es/get-started/launch-iroha.md)
+3. [Operar Iroha 3 con la CLI](/es/get-started/operate-iroha-via-cli.md)
+4. [Conectarse a los espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
+5. [Patrocinar las comisiones de un espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+Después usa las [recetas](/es/cookbook/), que son breves y verificables: activos, NFT, permisos, disparadores, multifirma, contratos y billeteras.
 
-Las entradas actuales SDK documentadas en este sitio son:
+## SDK {#sdks}
+
+Los puntos de partida actuales de los SDK documentados en este sitio son:
 
 - [Rust](/es/guide/tutorials/rust.md)
 - [Python](/es/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/es/guide/tutorials/javascript.md)
-- [Kotlin, Android, y Java](/es/guide/tutorials/kotlin-java.md)
-- [Swift y iOS](/es/guide/tutorials/swift.md)
+- [Kotlin, Android y Java](/es/guide/tutorials/kotlin-java.md)
+- [Swift e iOS](/es/guide/tutorials/swift.md)
+- [C# y .NET](/es/guide/tutorials/csharp.md)
 
-## Referencias del Operador {#operator-references}
+## Referencias para operadores {#operator-references}
 
-Las páginas que más usarás al administrar una red son:
+Las páginas que más usarás mientras operas una red son:
 
-- [Trabajando con binarios Iroha](/es/reference/binaries.md)
-- [referencia de génesis de blockchain](/es/reference/genesis.md)
-- [Torii API puntos finales](/es/reference/torii-endpoints.md)
-- [Conectar a los espacios de datos SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
-- [Patrocinar las tarifas del espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
+- [Trabajar con los binarios de Iroha](/es/reference/binaries.md)
+- [Referencia del génesis](/es/reference/genesis.md)
+- [Endpoints de Torii](/es/reference/torii-endpoints.md)
+- [Conectarse a los espacios de datos de SORA Nexus](/es/get-started/sora-nexus-dataspaces.md)
+- [Patrocinar las comisiones de un espacio de datos privado](/es/get-started/private-dataspace-fee-sponsor.md)
 - [Matriz de compatibilidad](/es/reference/compatibility-matrix.md)
 
-## Aprender más {#learn-more}
+## Más información {#learn-more}
 
-- [Iroha repositorio de origen](https://github.com/hyperledger-iroha/iroha)
-- [Repositorio de fuente de documentación](https://github.com/hyperledger-iroha/iroha-docs)
+- [Repositorio del código fuente de Iroha](https://github.com/hyperledger-iroha/iroha)
+- [Repositorio del código fuente de la documentación](https://github.com/hyperledger-iroha/iroha-docs)

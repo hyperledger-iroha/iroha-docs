@@ -1,163 +1,233 @@
 ---
 translation_locale: az
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 10df82bf24e81e0dfb3f95022a60562660c3655a31d0b0b82daeff466bda1475
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Lüğət <!-- omit in toc --> {#glossary}
+# Terminlər lüğəti <!-- omit in toc --> {#glossary}
 
-Burada siz bütün Iroha-ilə əlaqəli obyektlərin təriflərini tapa bilərsiniz.
+Bu sənədlərdə işlənən terminlərin qısa tərifləri. Hər maddə termini tam izah edən səhifəyə keçid verir.
 
-- [şəbəkə əlaqəsi](#peer)
-- [Əmlak](#asset)
-- [Bizans səhv-dözümlülüyü (BFT)](#byzantine-fault-tolerance-bft)
-- [Iroha Komponentlər](#iroha-components)
-  - [Sumeragi (İmperator)](#sumeragi-emperor)
-  - [Torii (Qapı)](#torii-gate)
-  - [Kura (Anbar)](#kura-warehouse)
-  - [Kagami(Müəllim və Nümunə və/və ya güzgü)](#kagami-teacher-and-exemplar-and-or-looking-glass)
-  - [Merkle ağacı (kriptoqrafik hash ağacı)](#merkle-tree-hash-tree)
-  - [Ağıllı müqavilələr](#smart-contracts)
-  - [Səbəblər](#triggers)
-  - [Versiyalaşdırma](#versioning)
-  - [Hijiri (şəbəkə həmkarının nüfuz sistemi)](#hijiri-peer-reputation-system)
-- [Iroha Modullar](#iroha-modules)
-- [Iroha Təlimat əməliyyatları (ISI)](#iroha-special-instructions-isi)
-  - [Kommunal Iroha Təlimat əməliyyatları](#utility-iroha-special-instructions)
-  - [Əsas Iroha Təlimat əməliyyatları](#core-iroha-special-instructions)
-  - [Sahə-spesifik Iroha Təlim əməliyyatları](#domain-specific-iroha-special-instructions)
-  - [Xüsusi Iroha Xüsusi Təlimat](#custom-iroha-special-instruction)
-- [Iroha Sorğu](#iroha-query)
-- [Baxış dəyişdir](#view-change)
-- [Dünya dövlət baxışı (WSV)](#world-state-view-wsv)
-- [Lider](#leader)
+- [Şəbəkə və konsensus](#network-and-consensus)
+- [Qovşağın komponentləri](#node-components)
+- [Reyestr obyektləri](#ledger-objects)
+- [Tranzaksiyalar və proqramlar](#transactions-and-programs)
+- [SORA Nexus və tətbiqlər](#sora-nexus-and-applications)
 
-## Blokçeyn dəftərləri {#blockchain-ledgers}
+## Şəbəkə və konsensus {#network-and-consensus}
 
-Blockchain dəftərləri maliyyə qeydlərini saxlamaq üçün blockchain texnologiyasından istifadə edən rəqəmsal qeyd sistemi kimi fəaliyyət göstərir. Bunlar qiymətlər, xəbərlər və əməliyyat məlumatları kimi maliyyə qeydləri üçün istifadə olunan qədim kitabların adını daşıyır.
+### Blokçeyn reyestrləri {#blockchain-ledgers}
 
-Orta əsrlərdə mühasibat dəftərləri ictimai baxış və dəqiqlik yoxlaması üçün açıq idi. Bu fikir saxlanmış məlumatların etibarlılığını yoxlaya bilən blokçeyn əsaslı sistemlərdə də əks olunur.
+Blokçeyn reyestri çoxlu kompüterin birlikdə apardığı qeyddir. Tranzaksiyalar bloklara toplanır və hər blok özündən əvvəlki blokun heşini göstərir. Köhnə blokda edilən dəyişiklik onun heşini dəyişir, ona görə digər kompüterlər bunu aşkar edir.
 
-## şəbəkə əlaqəsi {#peer}
+### Qovşaq {#peer}
 
-Iroha-də bir şəbəkə həmkarı o deməkdir ki, digər Iroha prosesləri və müştəri tətbiqləri qoşula biləcəyi bir Iroha proses nümunəsidir. Bir maşın bir neçə Iroha şəbəkə həmkarına ev sahibliyi edə bilər. Şəbəkə iştirakçıları öz resursları və imkanları baxımından bərabərdirlər, lakin vacib bir istisna var: yalnız şəbəkə iştirakçılarından biri Iroha şəbəkəsinin başlanğıc mərhələsində blockchain başlanğıc blokunu işləyir.
+Iroha-da qovşaq dedikdə digər Iroha proseslərinin və müştəri tətbiqlərinin qoşula biləcəyi Iroha prosesi nəzərdə tutulur. Proqramın adı `iroha3d`-dir. Bir maşında bir neçə Iroha qovşağı işləyə bilər.
 
-Digər blok zəncirləri eyni anlayışı bir node və ya təsdiqçi kimi istinad edə bilər.
+Digər blokçeynlərdə eyni anlayış “node” adlana bilər.
 
-Şəbəkə tərəfdaşı onun host sistemində olan bir proses ola bilər. O həmçinin Docker konteynerində və Kubernetes podunda saxlanıla bilər.
+Qovşaq öz server sistemindəki proses ola bilər. O, Docker konteynerində və Kubernetes podunda da işləyə bilər.
 
-## Əmlak {#asset}
+### Validatorlar {#validator}
 
-Blokçeyn kontekstində aktiv, dəyərli bir obyektin blokçeyndə təmsil olunmasıdır.
+Bloklara səs verən qovşaqlar. Zənciri səs vermədən izləyən qovşaq _müşahidəçi_ adlanır. Bax: [Kvorum və müşahidəçilər](/az/blockchain/consensus.md#quorum-and-observers).
 
-Əlavə məlumat aktivlər haqqında mövcuddur [burada](/az/blockchain/assets.md).
+### Genezis bloku {#genesis-block}
 
-### Mübadilə edilə bilən aktivlər {#fungible-assets}
+Şəbəkənin ilk bloku. O, ilk hesabları, aktivləri və ayarları yaradır. Hər qovşağa eyni imzalanmış genezis bloku lazımdır. Bax: [Genezis bloku](/az/guide/configure/genesis.md).
 
-Belə aktivlər eyni tip digər aktivlərlə asanlıqla dəyişdirilə bilər, çünki onlar bir-birinin əvəzidir.
+### Şəbəkə ID-si {#network-id}
 
-Məsələn, eyni valyutanın bütün vahidləri dəyər baxımından bərabərdir və malların alınmasında istifadə oluna bilər. Adətən, dəyişdirilə bilən aktivlər görünüşcə eynidir, banknot və sikkələrin aşınması istisna olmaqla.
+Genezis blokunun heşi. İmzalanmış sorğularda və tranzaksiyalarda bu heş olur, buna görə bir şəbəkə üçün verilmiş imza başqa şəbəkədə etibarlı sayılmır. Şəbəkənin həmçinin konfiqurasiyadan götürülən etiket olan _zəncir ID-si_ və hesab ünvanlarının prefiksini müəyyən edən ədəd olan _zəncir diskriminantı_ var.
 
-### Fungible olmayan aktivlər {#non-fungible-assets}
+### Bizans nasazlıqlarına dözümlülük (BFT) {#byzantine-fault-tolerance-bft}
 
-Fərqlənməyən aktivlər özünəməxsus xüsusiyyətlərinə və nadirliyinə görə unikal və qiymətlidir; onların dəyəri digər aktivlərlə müqayisə edilə bilməz.
+Bəzi validatorlar nasaz olduqda və ya vicdansız davrandıqda düzgün işləmək qabiliyyəti. `3f + 1` validatordan ibarət komitə `f` nasaz üzvə dözür: 4 üzvdən 1, 7 üzvdən 2 və ya 10 üzvdən 3.
 
-- Bir rəsm əsərinin dəyəri, rəssamdan, rəsm edildiyi dövrdən və ictimaiyyətin ona olan marağından asılı olaraq dəyişə bilər.
-- Eyni küçədəki iki ev fərqli baxım səviyyələrinə sahib ola bilər.
-- Zinət əşyaları istehsalçıları adətən müxtəlif dizayn çeşidləri təklif edirlər.
+### Kvorum {#quorum}
 
-### Yaradılabilən aktivlər {#mintable-assets}
+Mərhələnin tamamlanması üçün razılaşmalı olan validatorların sayı: `3f + 1` üzvdən `2f + 1`.
 
-Bir əmlak daha eyni növdən buraxıla bilirsə, o, çap edilə biləndir.
+### Hündürlük {#height}
 
-### Çap edilə bilməyən aktivlər {#non-mintable-assets}
+Blokun zəncirdəki mövqeyi. Genezis blokunun hündürlüyü 1-dir.
 
-Əgər bir aktivin ilkin məbləği bir dəfə göstərilib və dəyişmirsə, bu, qeyri-mintable hesab olunur.
+### Raund {#view}
 
-[blokçeyn başlanğıc bloku](/az/guide/configure/genesis.md) bu məlumatı Iroha konfiqurasiyası üçün təyin edir.
+Müəyyən hündürlükdəki blok üzrə razılığa gəlmək üçün bir cəhd.
 
-## Bizans səhv-dözümlülüyü (BFT) {#byzantine-fault-tolerance-bft}
+### Raund dəyişikliyi {#view-change}
 
-Şəbəkədə müəyyən faizdə zərərli iştirakçılar olsa belə düzgün işləyə bilmə xüsusiyyəti. Iroha bərabərhüquqlu şəbəkəndə 33%-ə qədər zərərli iştirakçı ilə işləyə bilir.
+Konsensusa gəlmək cəhdi uğursuz olduqda baş verən proses. Validatorlar sırasındakı növbəti üzv növbəti raundun [lideri](#leader) olur. Bax: [Raund dəyişiklikləri və bərpa](/az/blockchain/consensus.md#view-changes-and-recovery).
 
-## Iroha Komponentlər {#iroha-components}
+### Lider {#leader}
 
-Rust modulları Iroha funksionallığını ehtiva edir.
+Validatorlar arasında bir raundda bloku quran üzv. Hər epoxa üçün bütün validatorlar ortaq təsadüfi verilənlərdən eyni sıranı hesablayır. Lider mövqeyi hər hündürlükdə və hər uğursuz raunddan sonra bu sıra ilə irəliləyir.
 
-### Sumeragi (İmperator) {#sumeragi-emperor}
+### Epoxa {#epoch}
 
-Iroha konsensusdan məsul modul.
+Validatorlar komitəsi və ilkin təsadüfi dəyəri sabit olan hündürlüklər aralığı. Bax: [Epoxalar və seçkilər](/az/blockchain/consensus.md#epochs-and-elections).
 
-### Torii (Darvaza) {#torii-gate}
+### NPoS {#npos}
 
-[şəbəkə əlaqəsi](#peer) üçün gələn sorğuların işlənməsi məntiqi moduludur. Bu modul gələn təlimatları və HTTP sorğularını qəbul etmək, yönləndirmək və işlətmək, eləcə də işləmə zamanı konfiqurasiya yeniləmələrini həyata keçirmək üçün istifadə olunur.
+Nominasiyalı steyk sübutu (Nominated Proof-of-Stake). Bu rejimdə komitəyə hansı validatorların daxil olacağını steyk edilmiş tokenlər müəyyən edir. İcazəli rejimdə buna şəbəkənin üzvləri qərar verir. Bax: [Steykinq](/az/blockchain/staking.md).
 
-### Kura (Anbar) {#kura-warehouse}
+## Qovşağın komponentləri {#node-components}
 
-Davamlı blok yaddaşı. Kura imzalanmış blokları, blok kriptoqrafik hash-larını, hündürlük indekslərini, bərpa köməkçi qeydlərini və blokun yekunlaşdırılması roster metadatasını disklərdə saxlayır. Əgər bir vəziyyət nöqtəsi-vaxt məlumat baxışı mövcud deyilsə və ya yerli blok mağazasından geri qalırsa, [Dünya Dövlət Görünüşü](#world-state-view-wsv) Kura bloklarından yenidən qurulur. Baxa bilərsiniz [Kura saxlama](/az/blockchain/world.md#kura-storage).
+### Sumeragi (imperator) {#sumeragi-emperor}
 
-### Kagami(Müəllim və Nümunə və/və ya güzgü) {#kagami-teacher-and-exemplar-and-or-looking-glass}
+[Konsensusa](/az/blockchain/consensus.md) cavabdeh olan Iroha modulu.
 
-Tez-tez istifadə olunan məlumatlar üçün generator. O, kriptoqrafik açar cütlərini, blokçeyn başlanğıc bloklarını, sənədləri və s. yarada bilər.
+### Torii (darvaza) {#torii-gate}
 
-### Merkle ağacı (kriptoqrafik hash ağacı) {#merkle-tree-hash-tree}
+[Qovşağın](#peer) HTTP serveri. O, tranzaksiyaları və sorğuları qəbul edir, hadisələri axınla ötürür, status və operator marşrutlarına xidmət göstərir. Bax: [Torii son nöqtələri](./torii-endpoints.md).
 
-Hər blok hündürlüyündə vəziyyəti yoxlamaq və təsdiqləmək üçün istifadə olunan verilənlər strukturu. Iroha-in hazırkı tətbiqi ikili ağacdır. Daha ətraflı məlumat üçün [Vikipediya](https://en.wikipedia.org/wiki/Merkle_tree)-a baxın.
+### Kura (anbar) {#kura-warehouse}
 
-### Ağıllı müqavilələr {#smart-contracts}
+Blokların daimi yaddaşı. Kura imzalanmış blokları, blok heşlərini, hündürlük indekslərini, bərpa üçün köməkçi faylları və təsdiqləyən üzv siyahılarının metaməlumatını diskdə saxlayır. Vəziyyətin anlıq görüntüsü olmadıqda və ya blokların lokal yaddaşından geri qaldıqda [Qlobal vəziyyət görünüşü](#world-state-view-wsv) Kura bloklarından yenidən qurulur. Bax: [Kura yaddaşı](/az/blockchain/world.md#kura-storage).
 
-Ağıllı müqavilələr müəyyən bir şərtlər dəsti yerinə yetirildikdə işləyən blokçeyn əsaslı proqramlardır. Iroha-də ağıllı müqavilələr [əsas Iroha təlim əməliyyatları](#core-iroha-special-instructions) istifadə edərək həyata keçirilir.
+### Qlobal vəziyyət görünüşü (WSV) {#world-state-view-wsv}
 
-### Səbəblər {#triggers}
+Blokçeynin cari vəziyyətinin yaddaşdakı təsviri. WSV `World` obyektini, təsdiqlənmiş blokların heşlərini, tranzaksiya indekslərini, konsensus topologiyasını və sorğuların istifadə etdiyi törəmə indeksləri ehtiva edir. O, yalnız təsdiqlənmiş bloklarla yenilənir və [Kura](#kura-warehouse) yaddaşından yenidən qurula bilər. Bax: [Qlobal vəziyyət görünüşü](/az/blockchain/world.md#world-state-view-wsv).
 
-Spesifik blokun başa çatdırılmasında, vaxtında (bəzi məhdudiyyətlərlə) və s. Iroha xüsusi təlimatı çağırmağa imkan verən bir hadisə növü. Aktivləşdiricilər haqqında daha ətraflı [burada](/az/blockchain/triggers.md).
+### Kagami (müəllim və nümunə və/və ya güzgü) {#kagami-teacher-and-exemplar-and-or-looking-glass}
 
-### Versiyalaşdırma {#versioning}
+Operator aləti. O, açarlar, genezis blokları və tam lokal şəbəkələr yaradır, həmçinin blokları və sxemləri təhlil edir. Bax: [Iroha icra faylları ilə iş](./binaries.md).
 
-Hər sorğu ona aid olan API versiyası ilə etiketlənir. Bu, Iroha müştəri/şəbəkə həmkarı proqramının fərqli ikili versiyalarının qarşılıqlı işləməsinə imkan verir ki, bu da öz növbəsində Iroha şəbəkəsində proqram təminatının yenilənməsinə imkan yaradır.
+### Norito {#norito}
 
-### Hijiri (şəbəkə həmkarının nüfuz sistemi) {#hijiri-peer-reputation-system}
+Tranzaksiyaların, blokların, yaddaşın və Torii gövdələrinin əksəriyyətinin binar formatı. Bax: [Norito](./norito.md).
 
-Iroha-nin reputasiya sistemi. Bu, yaxşı keçmişi olan [şəbəkə əlaqəliləri](#peer) ilə ünsiyyəti prioritetləşdirməyə və zərərli [şəbəkə əlaqəliləri](#peer) tərəfindən yaradıla biləcək zərərləri azaltmağa imkan verir.
+### Merkle ağacı (heş ağacı) {#merkle-tree-hash-tree}
 
-## Iroha Modullar {#iroha-modules}
+Heşlər ağacı. O, bütün çoxluğu göndərmədən bir elementin böyük çoxluğa aid olduğunu sübut edir. Blokun başlığında onun tranzaksiyalarının Merkle kökü var, ona görə müştəri tranzaksiyanın blokda olduğunu yoxlaya bilir. Ətraflı məlumat üçün [Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree) məqaləsinə baxın.
 
-Iroha üçün xüsusi funksionallıq təmin edən üçüncü tərəf əlavələri.
+## Reyestr obyektləri {#ledger-objects}
 
-## Iroha Təlimat əməliyyatları (ISI) {#iroha-special-instructions-isi}
+### Hesab {#account}
 
-Iroha ilə təmin edilmiş ağıllı müqavilələr kitabxanası. Bunlar ya əməliyyatlar vasitəsilə, ya da qeydiyyatdan keçmiş hadisə dinləyiciləri vasitəsilə çağırıla bilər. Daha çox məlumat üçün ISI [burada](/az/blockchain/instructions.md).
+Aktivlərə sahib olan və tranzaksiyaları imzalayan kimlik. Onu bir açar və ya açarlar qrupu idarə edir. Bax: [Hesablar](/az/blockchain/accounts.md).
 
-#### Kommunal Iroha Təlimat əməliyyatları {#utility-iroha-special-instructions}
+### Hesab ID-si və I105 {#account-id-and-i105}
 
-Bu [iş](#iroha-special-instructions-isi) dəsti `If` kimi məntiqi təlimatları, `Notify` kimi giriş/çıxış ilə əlaqəli və `Sequence` kimi tərkibləri ehtiva edir. Onlar əsasən [xüsusi təlimatlar](#custom-iroha-special-instruction) kimi istifadə olunur.
+Hesab ID-si hesabı idarə edən qaydalardan hesablanan 50 baytlıq dəyərdir. I105 onun mətn formasıdır və şəbəkəni də göstərir. Bax: [I105 hesab ünvanları](./i105.md).
 
-### Əsas Iroha Təlim əməliyyatları {#core-iroha-special-instructions}
+### Ləqəb {#alias}
 
-[Xüsusi təlimatlar](#iroha-special-instructions-isi) hər Iroha yerləşdirilməsi ilə təmin edilir. Bunlara bəzi [domenə xas](#domain-specific-iroha-special-instructions) və həmçinin [kommunal təlimatlar](#utility-iroha-special-instructions) daxildir.
+Hesaba, aktiv tərifinə və ya müqaviləyə işarə edən, oxunaqlı etiket, məsələn, `alice@wonderland.universal`. Bax: [Adlandırma qaydaları](./naming.md).
 
-### Sahə-spesifik Iroha Təlim əməliyyatları {#domain-specific-iroha-special-instructions}
+### Domen {#domain}
 
-Domenə xas fəaliyyətlərlə əlaqəli təlimatlar: aktivlər, hesablar, domenlər, şəbəkə bərabər idarəsi). Bunlar [Dünya Dövlət Görünüşü](#world-state-view-wsv)-də dəyişikliklər etmək üçün lazım olan alətləri təhlükəsiz və etibarlı şəkildə təmin edir.
+Aktivləri və digər obyektləri birləşdirən, öz sahibi olan adlandırılmış qrup. Tam adına məlumat məkanı da daxildir, məsələn, `wonderland.universal`. Bax: [Domenlər](/az/blockchain/domains.md).
 
-### Xüsusi Iroha Xüsusi Təlimat {#custom-iroha-special-instruction}
+### Aktiv {#asset}
 
-[Iroha Modullar](#iroha-modules)-da verilmiş təlimatlar, müştərilər və ya üçüncü şəxslər tərəfindən. Bunlar yalnız [Əsas Təlimatlar](#core-iroha-special-instructions) istifadə edilərək yaradıla bilər. Iroha mənbə kodunu forkladmaq və dəyişdirmək tövsiyə edilmir, Təlimat əməliyyatları Iroha yerləşdirməsində [şəbəkə əlaqəliləri](#peer) tərəfindən razılaşdırılmamış kimi hesab ediləcək və səhv kimi qiymətləndiriləcək, beləliklə [şəbəkə əlaqəliləri](#peer) dəyişdirilmiş nümunəni işlədərkən onların girişi ləğv ediləcək.
+Blokçeyn kontekstində aktiv dəyərli obyektin blokçeyndəki təsviridir.
 
-## Iroha Sorğu {#iroha-query}
+Aktivlər haqqında əlavə məlumat [buradadır](/az/blockchain/assets.md).
 
-Dünya Dövlət Baxışını dəyişdirmədən oxumaq üçün sorğu. Sorğular haqqında daha çox [burada](/az/blockchain/queries.md).
+### Əvəzolunan aktivlər {#fungible-assets}
 
-## Baxış dəyişdir {#view-change}
+Belə aktivlər bir-birini əvəz edə bildiyi üçün eyni növdən olan digər aktivlərlə asanlıqla dəyişdirilə bilər. Məsələn, eyni valyutanın bütün vahidləri bərabər dəyərə malikdir.
 
-Razılığın əldə olunmaması halında baş verən proses. Adətən bu, yeni [Lider](#leader)-in seçilməsini nəzərdə tutur.
+### Əvəzolunmaz aktivlər {#non-fungible-assets}
 
-## Dünya dövlət baxışı (WSV) {#world-state-view-wsv}
+Əvəzolunmayan aktiv (NFT) öz məzmunu və bir sahibi olan unikal obyektdir. Bax: [NFT](/az/blockchain/nfts.md).
 
-Cari blokçeyn vəziyyətinin yaddaşdakı təmsil olunması. WSV `World`, yekunlaşdırılmış blok kriptoqrafik xəşləri, əməliyyat indekslərini ehtiva edir, razılaşma topologiyası və sorğular tərəfindən istifadə olunan törədilmiş indekslər. O yalnız yekunlaşdırılmış bloklar vasitəsilə yenilənir və [Kura](#kura-warehouse)-dən bərpa edilə bilər. Bax [Dünya Dövlət Görünüşü](/az/blockchain/world.md#world-state-view-wsv).
+### Real dünya aktivləri {#real-world-assets}
 
-## Lider {#leader}
+Real dünya aktivi (RWA) qeydi reyestrdən kənarda olan bir şeyin, məsələn, anbardakı malların miqdarını təmsil edir. Bax: [RWA](/az/blockchain/rwas.md).
 
-Bir Iroha şəbəkəsində, şəbəkə iştirakçısı təsadüfi olaraq seçilir və növbəti bloku yaratmaq üçün xüsusi bir imtiyaz verilir. Bu imtiyaz, [baxış dəyişiklik](#view-change) vasitəsilə [Bizans səhv dözümlülüyü](#byzantine-fault-tolerance-bft)-a çatmış şəbəkələrdə ləğv edilə bilər.
+### Emissiya imkanı {#mintability}
+
+Aktiv tərifinin yeni vahidlərin nə qədər tez-tez yaradıla biləcəyini bildirən ayarı: məhdudiyyətsiz, bir dəfə, müəyyən sayda dəfə və ya heç vaxt. Bax: [Emissiya imkanı](/az/blockchain/assets.md#mintability).
+
+### Metaməlumat {#metadata}
+
+Hesaba, domenə, aktiv tərifinə və ya başqa obyektə əlavə edilmiş, adlandırılmış JSON dəyərləri. Bax: [Metaməlumat](/az/blockchain/metadata.md).
+
+### İcazə və rol {#permission-and-role}
+
+İcazə hesaba bir növ əməliyyat aparmağa imkan verir. Rol icazələrin adlandırılmış qrupudur. Bax: [İcazələr](/az/blockchain/permissions.md).
+
+## Tranzaksiyalar və proqramlar {#transactions-and-programs}
+
+### Tranzaksiya {#transaction}
+
+Reyestri dəyişmək üçün imzalanmış sorğu. Onun tərkibində təlimatlar və ya proqram olur. Bütün dəyişiklikləri ya tətbiq edilir, ya da heç biri tətbiq edilmir. Bax: [Tranzaksiyalar](/az/blockchain/transactions.md).
+
+### Iroha xüsusi təlimatları (ISI) {#iroha-special-instructions-isi}
+
+Reyestrin vəziyyətini dəyişən daxili əməliyyatlar, məsələn, `Register`, `Mint` və `Transfer`. ISI haqqında ətraflı məlumat [buradadır](/az/blockchain/instructions.md).
+
+### Fərdi Iroha xüsusi təlimatı {#custom-iroha-special-instruction}
+
+Məzmununu şəbəkənin öz _icraçısı_ müəyyən edən təlimat. İcraçı təlimatları yoxlayan və icra edən proqramdır və bütün qovşaqlar eyni icraçıdan istifadə etməlidir.
+
+### Iroha sorğusu {#iroha-query}
+
+Qlobal vəziyyət görünüşünü dəyişmədən onu oxumaq üçün müraciət. Sorğular haqqında ətraflı məlumat [buradadır](/az/blockchain/queries.md).
+
+### Hadisə {#event}
+
+Reyestrdə nəyinsə baş verdiyi, məsələn, köçürmənin edildiyi və ya blokun təsdiqləndiyi barədə bildiriş. Müştərilər hadisələrə abunə ola bilər. Bax: [Hadisələr](/az/blockchain/events.md).
+
+### Smart müqavilələr {#smart-contracts}
+
+Reyestrdə saxlanılan və tranzaksiyalarda və ya triggerlərdə icra olunan proqramlar. Bax: [Smart müqavilələr](/az/blockchain/smart-contracts.md).
+
+### Kotodama {#kotodama}
+
+Iroha smart müqavilələrini yazmaq üçün dil. Kompilyator Iroha virtual maşınında icra olunan `.to` faylı yaradır.
+
+### IVM {#ivm}
+
+Iroha virtual maşını. O, kompilyasiya edilmiş müqavilələri iş həcminə qoyulan limitlə icra edir, buna görə bütün validatorlar eyni nəticəni alır.
+
+### Triggerlər {#triggers}
+
+Trigger hadisə baş verdikdə təlimatları və ya müqaviləni icra edir. Hadisə reyestr verilənlərinin dəyişməsi, blok, vaxt və ya birbaşa çağırış ola bilər. Triggerlər haqqında ətraflı məlumat [buradadır](/az/blockchain/triggers.md).
+
+### Musubi {#musubi}
+
+Kotodama mənbə kitabxanaları üçün paket meneceri. Bax: [Musubi paketləri](/az/guide/tutorials/musubi.md).
+
+### Hijiri {#hijiri}
+
+Hesablara risk dəyəri verən və hər risk aralığı üçün komissiya əmsalı müəyyən edən zəncirdaxili qeydlər. Reyestr bu qeydləri saxlayır və yoxlayır, lakin heç bir komissiya hesablaması onlardan istifadə etmir. Onlar qovşaqların sıralanmasına və konsensus səsverməsinə təsir göstərmir.
+
+## SORA Nexus və tətbiqlər {#sora-nexus-and-applications}
+
+### Məlumat məkanı {#data-space}
+
+Öz adları, balansları, icazələri və siyasəti olan mühit. Bax: [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md).
+
+### Zolaq {#lane}
+
+Qlobal zəncir tranzaksiya toplularını sıralamazdan əvvəl onları sertifikatlaşdıran paralel yol. Zolaq bir məlumat məkanına aiddir.
+
+### UAID {#uaid}
+
+Universal hesab ID-si; `uaid:` və onaltılıq heş şəklində yazılır. O, bir kimliyi bir neçə məlumat məkanındakı hesabları ilə əlaqələndirir. Bax: [FHE və UAID](/az/blockchain/sora-nexus-services.md#fhe-and-uaid).
+
+### Kagemusha {#kagemusha}
+
+Oflayn ödəniş pulqabısı. İki cihaz qovşağa qoşulmadan dəyər mübadiləsi edə bilər.
+
+### Kaigi {#kaigi}
+
+Üzvlüyü və ödənişi reyestrdə qeyd olunan məxfi audio və video zənglər. Bax: [Kaigi avtorizasiyası](/az/guide/tutorials/kaigi.md).
+
+### SoraFS {#sorafs}
+
+Bloklardan kənardakı fayllar üçün saxlama xidməti. Məzmun heşinə görə tapılır və provayderlər onu hələ də saxladıqlarını sübut edir. Bax: [SoraFS](/az/blockchain/sora-nexus-services.md#sorafs).
+
+### Soracloud {#soracloud}
+
+SORA Nexus qovşaqlarında tətbiqlər üçün hostinq. Bax: [Soracloud](/az/blockchain/sora-nexus-services.md#soracloud).
+
+### SoraNet {#soranet}
+
+Hansı müştərinin hansı xidmətlə əlaqə saxladığını gizlədən ötürmə şəbəkəsi. Bax: [SoraNet](/az/blockchain/sora-nexus-services.md#soranet).

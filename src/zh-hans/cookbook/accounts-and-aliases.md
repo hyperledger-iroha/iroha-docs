@@ -1,49 +1,44 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 账户和姓名 {#accounts-and-aliases}
+# 账户与别名 {#accounts-and-aliases}
 
 ## 结果 {#outcome}
 
-在无域名的规范中安全工作 I105 账户 IDs 和单独绑定的人类可读的别名,如 `treasury@payments.universal`. 你会检查 Taira 根据自己的规范, ID, 解决别名,不使路由背景与身份混为一谈.
+安全地使用不含域的规范 I105 账户 ID，以及单独绑定的可读别名（例如 `treasury@payments.universal`）。你将查看 Taira 账户，派生自己的规范 ID，并解析别名。在本地网络上，你还将注册第二个账户，并为自己的账户设置别名。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- `curl`,`jq`, Python 3.11或以后的电流,以及 `iroha` CLI.
-- 一个 `taira.client.toml` 来自 [连接到 Taira](./connect-to-taira.md) 当你检查自己的账户时.
-- 通过 Taira 水龙头或网络的管理登录路径预期成功之前提供账户特定阅读.
+- `curl`、`jq`、Python 3.11 或更高版本，以及当前的 `iroha` CLI。
+- 查看自己的账户时，需要来自[连接到 Taira](./connect-to-taira.md) 的 `taira.client.toml`。
+- 通过 Taira 水龙头或网络受治理的接入流程开通的账户；在此之前，不要期望针对特定账户的读取会成功。
+- 对于写入步骤，需要[启动 Iroha](/zh-hans/get-started/launch-iroha.md) 中的本地网络，以及 `kagami` 和 `musubi` 二进制文件。
 
 ## 步骤 {#steps}
 
-### 1. 检查 Taira 的规范账户 {#_1-inspect-canonical-accounts-on-taira}
+### 1. 查看 Taira 上的规范账户 {#_1-inspect-canonical-accounts-on-taira}
 
-公开账户列表总是返回正文号 I105 IDs.主要别名是可选的,并单独报告.
+公开账户列表始终返回规范的 I105 ID。别名是可选的。使用 `select` 请求别名：
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-ID 从 `.id` 适用于严格的账户字段.不要添加一个域名. `.primary_alias` 的别名是面向用户的搜索密钥,而不是另一种正义身份.
+`.id` 中的 ID 可用于要求严格的账户字段。不要在其后附加域。别名是面向用户的查找键，而不是另一个规范身份。
 
-### 2. 导出和正常化您的 Taira I105 ID {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. 派生并规范化你的 Taira I105 ID {#_2-derive-and-normalize-your-taira-i105-id}
 
-在本地配置中只读取公钥.相同的公钥对不同的公共网络配置文件进行了不同编码,所以明确选择 `taira`.
+只从本地配置中读取公钥。对于不同的公共网络配置方案，同一公钥的编码也不同，因此应显式选择 `taira`。
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-规范值应与 `TAIRA_ACCOUNT_ID`相同. TOML 文件中的`[account].domain`设置可以是 `wonderland.universal`,但该值只影响路由和别名文本.
+规范化后的值应与 `TAIRA_ACCOUNT_ID` 完全相同。该 ID 是对公钥的承诺：它标识账户，但不会透露公钥。
 
-### 3. 阅读账户及其资产 {#_3-read-the-account-and-its-assets}
+### 3. 读取账户及其资产 {#_3-read-the-account-and-its-assets}
 
-在账户提供后,直接查询它并列出一个有界限的资产页面. URL -在使用其在路径之前加密 I105 值.
+账户开通后，直接查询该账户，并列出一页有界的资产。在路径中使用 I105 值之前，先对其进行 URL 编码。
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### 4. 查找与账户相关的名 {#_4-look-up-aliases-bound-to-the-account}
+在最后一页上，`next_cursor` 为 `null`。否则，将其作为 `cursor` 传回。
 
-逆解析器接受一个准确的规范帐户 ID.公开数据空间行可以在没有请求签名标题的情况下读取;限制的数据空间需要授权签署的请求.
+### 4. 查找绑定到账户的别名 {#_4-look-up-aliases-bound-to-the-account}
+
+反向解析器只接受一个确切的规范账户 ID。读取公共数据空间中的行无需请求签名标头；受限数据空间则需要获得授权的已签名请求。
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0`是有效的:一个账户不需要别名.如果存在绑定,解决其完全合格的别名,并比较返回帐户 ID:
+`total: 0` 是有效结果：账户并不需要别名。如果存在绑定，解析其确切的完全限定别名，并比较返回的账户 ID：
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning 许可范围
+### 5. 在本地网络上注册账户 {#_5-register-an-account-on-a-local-network}
 
-Taira 水龙头可以提供其申请人账户,但这不授予一般帐户注册或称管理权. 注册另一个账户需要在活跃的验证器下进行`CanRegisterAccount`.帐户密码通常还需要活跃的 SNS 租合同和适当的密码许可. 使用管理的登录/密码规划器,或对生成的本地网络进行注册练习.
-
-:::
-
-在本地网络上,一旦一个安全的签名供应步骤出口了新的规范 `NEW_ACCOUNT_ID`,登记表面是:
+Kagami 可以使用新密钥创建客户端配置。以下命令在 `./localnet/clients/alice.toml` 中为 `alice` 创建一份配置。输出目录必须是新目录或空目录，因此以后创建更多配置时，应使用另一个 `--out-dir`：
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-生成和存储相匹配的私钥在文档或应用程序库外. 注册丢弃控制密钥的 ID 创建了一个无法使用的帐户.
+`753` 是所生成本地网络的地址前缀。如果注册的 ID 对应的私钥已丢弃，创建的账户将无法使用，因此将 `alice.toml` 与你的其他本地密钥一起保存。
+
+### 6. 在本地网络上绑定别名 {#_6-bind-an-alias-on-a-local-network}
+
+与域一样，别名是租用的名称。首先获取一个用于容纳别名的域：
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+然后为客户端账户描述别名 `treasury@docs.universal`。报价保护为租金设定上限，并指明你接受的价格策略：
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` 是账户别名价格策略的 ID。为变更生成计划，查看报价中的租金，并在一分钟内应用该计划：
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+解析得到的 `account_id` 是 `OWNER` 的值。
+
+::: warning 权限边界
+
+Taira 水龙头可以创建领取者的账户，但这并不授予一般的账户注册权限或别名管理权限。注册另一个账户可能需要 `CanRegisterAccount`。别名还需要有效的租约，以及对其所在域或数据空间的权限。
+
+:::
 
 ## 验证 {#verify}
 
-证明公钥的配置, I105 编码,并称为结合所有 converge 在一个规范帐户 ID:
+证明配置中的公钥、I105 编码和别名绑定都指向同一个规范账户 ID：
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-存储规范帐户 IDs.使用规范账户 IDs 为签名,权限和交易说明.在应用程序边界解决一个别名.保留用于操作的规范账号 ID.
+存储规范账户 ID。对签名、权限和交易指令使用规范 ID。在应用程序边界解析别名。保留该操作所使用的规范账户 ID。
 
-## 解决问题 {#troubleshooting}
+## 故障排除 {#troubleshooting}
 
-- 一个解析或前置错误通常意味着一个地址为不同的网络配置文件编码.用 `--profile taira`来正常化,并拒绝不匹配.
-- 一个账户 `404` 在水龙头之后 `202` 在发送写入操作之前,请查询账户或资产.
-- `total: 0` 来自反向解析器意味着没有可见的代号绑定;这不是一个账户查找失败.
-- `401`或`403`来自一个别名路线表示数据空间有限或精确解析权限不足.不要作为倒退使用宽的前搜索.
-- 一个可读的 `name@domain.dataspace`值不被接受在任何地方需要一个正义的 I105 ID.首先解决它.
-- 如果本地账户注册成功,但 Taira 拒绝它,则区别是授权.获取 `CanRegisterAccount`;不要改变帐户 ID 以绕过验证.
+- 解析错误或前缀错误通常表示地址是针对另一个网络配置方案编码的。使用 `--profile taira` 进行规范化，并拒绝不匹配的地址。
+- 账户返回 `404` 表示该账户尚不存在。在发送写入操作之前，先完成水龙头领取。
+- 反向解析器返回 `total: 0` 表示没有绑定可见的别名，并不表示账户查找失败。
+- 别名路由返回 `401` 或 `403`，表示数据空间受限，或没有足够的精确解析权限。不要使用宽泛的前缀搜索作为回退方式。
+- 在要求规范 I105 ID 的地方，并非都接受可读的 `name@domain.dataspace` 值。应先解析它。
+- 如果本地账户注册成功，但 Taira 拒绝注册，区别在于授权。应获取 `CanRegisterAccount`；不要通过更改账户 ID 来绕过验证。
 
-## 来源及相关文件 {#source-and-related-docs}
+## 源码与相关文档 {#source-and-related-docs}
 
-- [在固定提交](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)中实现可尼卡帐户地址
-- [账户和别名 Torii 在固定定位的测试](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [固定提交版本中的规范账户地址实现](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [固定提交版本中的账户和别名 Torii 测试](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [账户](/zh-hans/blockchain/accounts.md)
 - [数据模型别名](/zh-hans/blockchain/data-model.md#aliases)
-- [命名公约](/zh-hans/reference/naming.md)
-- [许可证代币](/zh-hans/reference/permissions.md)
+- [命名约定](/zh-hans/reference/naming.md)
+- [权限令牌](/zh-hans/reference/permissions.md)

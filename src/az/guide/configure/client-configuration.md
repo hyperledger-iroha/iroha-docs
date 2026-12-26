@@ -1,51 +1,55 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Müştəri Konfiqurasiyası {#client-configuration}
+# Müştəri konfiqurasiyası {#client-configuration}
 
-Iroha CLI və SDK müştəriləri TOML konfiqurasiyasından istifadə edirlər. Anbar hazırkı standartı `defaults/client.toml` ünvanında təqdim edir; yaradılmış yerli şəbəkələr də çıxış qovluqlarına uyğun `client.toml` yazırlar.
+Iroha CLI və SDK müştəriləri TOML konfiqurasiyasından istifadə edir. Repozitoriyada cari standart konfiqurasiya `defaults/client.toml` faylındadır; yaradılan lokal şəbəkələr də çıxış qovluğuna uyğun `client.toml` faylını yazır.
 
-::: details Müştəri konfiqurasiya şablonu
+::: details Müştəri konfiqurasiyası şablonu
 
 <<< @/snippets/client.template.toml
 
 :::
 
-## Əsas Sahələr {#core-fields}
+## Əsas sahələr {#core-fields}
 
-Ən azı, bir müştəri konfiqurasiyası zənciri, Torii API son nöqtəsini və imzalama hesabını müəyyən edir:
+Müştəri konfiqurasiyası ən azı zənciri, şəbəkəni, Torii son nöqtəsini və imzalayan hesabı göstərir:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` göndərilən əməliyyatların aid olduğu zənciri seçir.
-- `torii_url` şəbəkə yoldaşı Torii HTTP API-ə işarə edir.
-- `[account].domain` CLI qısayolları və ünvan-seçici kodlaşdırması tərəfindən istifadə olunur; tək protokol-standart `AccountId` özü sahəsizdir.
-- `[account].public_key` və `[account].private_key` əməliyyatları imzalayır.
+- `chain` göndərilən tranzaksiyaların aid olduğu zənciri seçir.
+- `network_id_file` Kagami-nin imzalanmış genezisin yanında yazdığı `genesis.expected_hash` faylını göstərir. Dəyəri birbaşa faylın özündə yazmaq üçün `network_id = "hash:..."` istifadə edin. Bu ikisindən yalnız birini təyin edin. Şəbəkə ID-si genezis blokundan gəlir, ona görə də zəncir ID-si eyni olan iki şəbəkəni fərqləndirir.
+- `torii_url` qovşağın Torii HTTP API-sini göstərir.
+- `[account].chain_discriminant` [I105 hesab ünvanlarının](/az/reference/i105.md) şəbəkə prefiksini seçir. İctimai SORA şəbəkəsi üçün bunun əvəzinə `profile = "taira"` və ya `profile = "minamoto"` yaza bilərsiniz.
+- `[account].public_key` və onun şəxsi açarı tranzaksiyaları imzalayır. `private_key_file` və `private_key` seçimlərindən yalnız birini təyin edin. Açar faylı yalnız sahibinin oxuya bildiyi adi fayl olmalıdır.
 
-Hesabın artıq zəncirdə mövcud olması lazımdır. Varsayılan yerli şəbəkə üçün bu, daxil edilmiş blokçeyn başlanğıc texniki manifesti tərəfindən idarə olunur.
+Naməlum açarlar rədd edilir. Hesab ID-sində domen yoxdur, ona görə də `[account]` bölməsində `domain` sahəsi yoxdur.
 
-::: info Hərf həssaslığı
+Hesab zəncirdə artıq mövcud olmalıdır. Standart lokal şəbəkədə bunu dəstə daxil olan genezis manifesti təmin edir.
 
-Iroha adları tək protokol-standart analizindən sonra böyük-kiçik hərf fərqi nəzərə alınır. Məsələn, `wonderland.universal`, `Wonderland.universal` və `looking_glass.universal` fərqli domen literallarındır.
+::: info Böyük və kiçik hərflərin fərqi
+
+Kanonik təhlildən sonra Iroha adlarında böyük və kiçik hərflər fərqləndirilir. Məsələn, `wonderland.universal`, `Wonderland.universal` və `looking_glass.universal` fərqli domen adlarıdır.
 
 :::
 
-## Əsas Doğrulama {#basic-authentication}
+## Baza autentifikasiyası {#basic-authentication}
 
-Seçimli `[basic_auth]` bölməsi müştəri sorğularına HTTP `Authorization` başlığı əlavə edir. Iroha şəbəkə yoldaşları bu etimadnamələri birbaşa şərh etmir; onları Torii Nginx kimi bir əks proxy arxasında olduqda istifadə edin.
+İstəyə bağlı `[basic_auth]` bölməsi müştəri sorğularına HTTP `Authorization` başlığını əlavə edir. Iroha qovşaqları bu giriş məlumatlarını birbaşa şərh etmir; Torii Nginx kimi əks proksinin arxasında olduqda onlardan istifadə edin.
 
 ```toml
 [basic_auth]
@@ -53,9 +57,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## Əməliyyat Parametrləri {#transaction-settings}
+## Tranzaksiya ayarları {#transaction-settings}
 
-Əməliyyat davranışı `[transaction]` bölməsi ilə konfiqurasiya olunur:
+Tranzaksiya davranışı `[transaction]` bölməsi ilə konfiqurasiya edilir:
 
 ```toml
 [transaction]
@@ -64,31 +68,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` əməliyyatın ömür müddətidir, millisekundlarla.
-- `status_timeout_ms` müştərinin əməliyyat statusunu gözləmə müddətini idarə edir.
-- `nonce = true` müştəridən təkrar əməliyyatların fərqli kriptoqrafik həşlər yaratması üçün kriptoqrafik nonce dəyərini daxil etməyi xahiş edir.
+- `time_to_live_ms` tranzaksiyanın millisaniyə ilə yaşama müddətidir.
+- `status_timeout_ms` müştərinin tranzaksiya statusunu nə qədər gözlədiyini müəyyən edir.
+- `nonce = true` müştəridən nonce dəyəri əlavə etməyi istəyir ki, təkrarlanan tranzaksiyaların heşləri fərqli olsun.
 
-## Növbə Parametrlərinə Qoşul {#connect-queue-settings}
+Göstərilən dəyərlər standart dəyərlərdir. `time_to_live_ms` ən azı 1000 olmalıdır, `status_timeout_ms` isə `time_to_live_ms` dəyərindən uzun ola bilməz.
 
-Hazırkı Iroha müştərilər həmçinin yerli növbə vəziyyəti üçün seçimi `[connect]` bölməsini istifadə edə bilərlər:
+Konfiqurasiya tranzaksiya komissiyalarını kimin ödədiyini göstərmir. CLI ilə işləyərkən tranzaksiya göndərən hər əmrdə komissiyanı ödəyəni seçin, məsələn, `--fee-payer authority`.
+
+## Mühit dəyişənləri ilə əvəzləmə {#environment-overrides}
+
+SDK və CLI bu dəyişənləri oxuyur. Təyin edilmiş dəyişən fayldakı dəyərdən üstündür:
+
+| Dəyişən | Sahə |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect növbəsinin ayarları {#connect-queue-settings}
+
+`iroha` CLI lokal növbə vəziyyəti üçün istəyə bağlı `[connect]` bölməsini də oxuyur:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Bunu iş axını davamlı müştəri tərəfi növbə saxlamağa ehtiyac duyduqda istifadə edin.
+CLI bu qovluqdan [Iroha Connect](/az/cookbook/wallet-connect.md) növbə diaqnostikasını yoxlamaq və ixrac etmək üçün istifadə edir. Standart qovluq `~/.iroha/connect` qovluğudur. Bu bölmə CLI-yə aiddir: eyni faylı Rust SDK ilə yükləyən proqram əvvəlcə onu silməlidir.
 
-## Konfiqurasiyaların Yaradılması {#generating-configurations}
+## Konfiqurasiyaların yaradılması {#generating-configurations}
 
-Bir dəfəlik yerli şəbəkələr üçün Kagami-u seçin, çünki o, uyğun gələn Iroha 3 konfiqurasiyaları, blokçeyn ilkin konfiqurasiyasını, skriptləri və bir README yazır:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-Yaradılmış `./localnet/client.toml`-dən CLI ilə istifadə edin:
+Birdəfəlik lokal şəbəkələr üçün Kagami-yə üstünlük verin, çünki o, bir-birinə uyğun Iroha 3 konfiqurasiyalarını, genezisi, skriptləri və README faylını yazır:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+Qovşaqları `bash ./localnet/start.sh` ilə işə salın, sonra CLI ilə yaradılmış `./localnet/client.toml` faylından istifadə edin:
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+Ayrı-ayrı maşınlardan ibarət şəbəkə üçün `kagami network create` operator hesabına aid `client.toml` faylını yazır. Bax: [Şəbəkənin yerləşdirilməsi üçün açarlar](/az/guide/configure/keys-for-network-deployment.md).

@@ -1,70 +1,185 @@
 ---
 translation_locale: my
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
-  text: "စာရွက်စာတမ်း"
-  tagline: "SORA Nexus, SDKs နှင့် လုပ်ငန်းရှင်များအတွက် Deterministic blockchain platform များ"
+  text: "စာရွက်စာတမ်းများ"
+  tagline: "လယ်ဂျာ အလုပ်လုပ်ပုံကို လေ့လာပါ၊ သင့်ကိုယ်ပိုင်ကွန်ရက်ကို လည်ပတ်ပါ၊ SORA Nexus ပေါ်တွင် တည်ဆောက်ပါ"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 တံဆိပ်"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "Hyperledger Iroha 3 လိုဂို"
+  actions:
+    - theme: brand
+      text: "စတင်ရန်"
+      link: /my/get-started/
+    - theme: alt
+      text: "အလုပ်လုပ်ပုံကို ကြည့်ရန်"
+      link: /my/blockchain/iroha-explained
+
+journey:
+  title: "လက်မှတ်ထိုးခြင်းမှ အပြီးသတ်အခြေအနေအထိ"
+  details: "လယ်ဂျာတွင် ပြောင်းလဲမှုတိုင်းသည် တူညီသော အဆင့်များကို ဖြတ်သန်းရသည်။ ကွန်ရက်အတွင်း ထရန်ဇက်ရှင်တစ်ခု၏ ခရီးစဉ်ကို လိုက်ကြည့်ပါ၊ သို့မဟုတ် အဆင့်တစ်ခုကို ရွေးပြီး အနီးကပ် လေ့လာပါ။"
+  steps:
+    - title: "ကလိုင်းယင့်သည် ထရန်ဇက်ရှင်ကို လက်မှတ်ထိုးပြီး peer ၏ ကွန်ရက်ဂိတ်ဝေးဖြစ်သော Torii သို့ ပေးပို့သည်။"
+    - title: "Torii သည် လက်မှတ်၊ ကွန်ရက်နှင့် ကန့်သတ်ချက်များကို စစ်ဆေးပြီးနောက် ထရန်ဇက်ရှင်ကို တန်းစီစာရင်းထဲ ထည့်သည်။"
+    - title: "Sumeragi ခေါင်းဆောင်သည် တန်းစီစာရင်းမှ ထရန်ဇက်ရှင်များကို ယူပြီး နောက်ဘလောက်ကို အတည်ပြုသူကော်မတီသို့ အဆိုပြုသည်။"
+    - title: "အတည်ပြုသူများသည် ဘလောက်ကို လုပ်ဆောင်ပြီး မဲပေးကာ အပြီးသတ်အတည်ပြုကြသည်။ လယ်ဂျာ၏ လက်ရှိအခြေအနေ ပြောင်းလဲသွားပြီး Kura က ဘလောက်ကို သိမ်းဆည်းသည်။"
+    - title: "ဖြစ်ရပ်များက အတည်ပြုပြီးသည့် ရလဒ်ကို အသိပေးပြီး ကလိုင်းယင့်သည် ၎င်း၏ ထရန်ဇက်ရှင် အပြီးသတ်ဖြစ်ကြောင်း သိရှိသည်။"
+
+capabilities:
+  title: "Iroha ဖြင့် လုပ်ဆောင်နိုင်သည်များ"
+  details: "ပလက်ဖောင်း၏ ကဏ္ဍတိုင်းကို ရှင်းပြထားသည့် စာမျက်နှာနှင့်အတူ ဖော်ပြထားသည်။"
+  groups:
+    - crest: sumeragi
+      title: "အများသဘောတူညီမှုနှင့် တိုးချဲ့နိုင်မှု"
+      items:
+        - title: "Sumeragi အများသဘောတူညီမှု"
+          link: /my/blockchain/consensus
+        - title: "လုပ်ဆောင်မှုလမ်းကြောင်းများနှင့် ဒေတာနေရာများ"
+          link: /my/blockchain/lanes-and-dataspaces
+        - title: "အတည်ပြုသူများနှင့် အာမခံတင်ခြင်း"
+          link: /my/blockchain/staking
+        - title: "လယ်ဂျာ၏ လက်ရှိအခြေအနေနှင့် ဘလောက်သိုလှောင်မှု"
+          link: /my/blockchain/world
+    - crest: asset
+      title: "ပိုင်ဆိုင်မှုများနှင့် မှတ်တမ်းများ"
+      items:
+        - title: "ပိုင်ဆိုင်မှုများ"
+          link: /my/blockchain/assets
+        - title: "NFT များ"
+          link: /my/blockchain/nfts
+        - title: "လက်တွေ့ကမ္ဘာ ပိုင်ဆိုင်မှုများ"
+          link: /my/blockchain/rwas
+        - title: "ဘဏ္ဍာရေးဆိုင်ရာ စာချုပ်စာတမ်းများ"
+          link: /my/blockchain/financial-instruments
+    - crest: account
+      title: "အကောင့်များနှင့် ဝင်ရောက်ခွင့်"
+      items:
+        - title: "အကောင့်များနှင့် အမည်ပွားများ"
+          link: /my/blockchain/accounts
+        - title: "ဒိုမိန်းများ"
+          link: /my/blockchain/domains
+        - title: "ခွင့်ပြုချက်များနှင့် အခန်းကဏ္ဍများ"
+          link: /my/blockchain/permissions
+        - title: "လက်မှတ်များစွာသုံး အကောင့်များ"
+          link: /my/cookbook/multisig
+    - crest: ivm
+      title: "စာချုပ်များနှင့် အလိုအလျောက်လုပ်ဆောင်ခြင်း"
+      items:
+        - title: "စမတ်စာချုပ်များ"
+          link: /my/blockchain/smart-contracts
+        - title: "ထရစ်ဂါများ"
+          link: /my/blockchain/triggers
+        - title: "ဖြစ်ရပ်များ"
+          link: /my/blockchain/events
+        - title: "Musubi ပက်ကေ့ချ်များ"
+          link: /my/guide/tutorials/musubi
+    - crest: bank
+      title: "ငွေပေးချေမှုနှင့် စာရင်းရှင်းလင်းမှု"
+      items:
+        - title: "ငွေပေးချေမှုများ"
+          link: /my/blockchain/payments
+        - title: "စနစ်တွင်ပါဝင်သော ကြားခံအပ်နှံမှု"
+          link: /my/blockchain/escrow
+        - title: "ဒေတာနေရာများကြား စာရင်းရှင်းလင်းမှု"
+          link: /my/get-started/atomic-private-settlement
+        - title: "စပွန်ဆာပေး ဝန်ဆောင်ခများ"
+          link: /my/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "ကိုယ်ရေးလုံခြုံမှုနှင့် သက်သေများ"
+      items:
+        - title: "အမည်မဖော်သော ထရန်ဇက်ရှင်များ"
+          link: /my/blockchain/anonymous-transactions
+        - title: "လျှို့ဝှက် ကိုယ်ရေးအမှတ်အသားများ"
+          link: /my/blockchain/ram-lfe
+        - title: "FastPQ လုပ်ဆောင်မှု သက်သေများ"
+          link: /my/blockchain/fastpq
+    - crest: parliament
+      title: "အုပ်ချုပ်မှုနှင့် လည်ပတ်မှု"
+      items:
+        - title: "ပါလီမန်နှင့် မရပ်တန့်ဘဲ အဆင့်မြှင့်ခြင်း"
+          link: /my/blockchain/governance
+        - title: "ကွန်ရက်တစ်ခု ဖန်တီးပြီး လည်ပတ်ခြင်း"
+          link: /my/guide/configure/peer-management
+        - title: "ပြင်ဆင်သတ်မှတ်ချက်များ"
+          link: /my/guide/configure/overview
+        - title: "တိုင်းတာချက်များ"
+          link: /my/guide/advanced/metrics
+    - crest: bridge
+      title: "Nexus ဝန်ဆောင်မှုများ"
+      items:
+        - title: "ကလောက်ဒ်၊ သိုလှောင်မှုနှင့် တိုက်ရိုက်ထုတ်လွှင့်မှု"
+          link: /my/blockchain/sora-nexus-services
+        - title: "အခြားဘလောက်ချိန်းများသို့ ချိတ်ဆက်သည့် တံတားများ"
+          link: /my/blockchain/interoperability
+        - title: "Kaigi ခေါ်ဆိုမှုများ"
+          link: /my/guide/tutorials/kaigi
+        - title: "ဝေါလက်ချိတ်ဆက်မှုများ"
+          link: /my/cookbook/wallet-connect
+    - crest: norito
+      title: "ဆော့ဖ်ဝဲရေးသားသူများအတွက် ကိရိယာများ"
+      items:
+        - title: "ပလက်ဖောင်း ခြောက်ခုအတွက် SDK များ"
+          link: /my/guide/tutorials/
+        - title: "Torii API"
+          link: /my/reference/torii-endpoints
+        - title: "Norito ဒေတာဖော်မတ်"
+          link: /my/reference/norito
+        - title: "ကွန်မန်းလိုင်း ကလိုင်းယင့်"
+          link: /my/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "Iroha 3 / SORA Nexus ကို တည်ဆောက်ပါ။"
-  details: "Taira စမ်းသပ်ရေးကွန်ရက်ကို စပြီး လက်ရှိ ငွေပေးချေမှု စီးဆင်းမှုကို လေ့လာပြီး ထုတ်လုပ်မှု အဆင်သင့်ဖြစ်နေတဲ့ အက်ပ်တွေ တည်ဆောက်ဖို့ အာရုံစိုက်ထားတဲ့ ချက်ပြုတ်နည်းတွေကို အသုံးပြုပါ။"
+  title: "Iroha 3 / SORA Nexus ပေါ်တွင် တည်ဆောက်ပါ"
+  details: "Taira စမ်းသပ်ကွန်ရက်တွင် စတင်ပါ၊ လက်ရှိ ထရန်ဇက်ရှင်လုပ်ငန်းစဉ်ကို လေ့လာပါ၊ အက်ပ်များ တည်ဆောက်ရန် တိကျသော လက်တွေ့နမူနာများကို အသုံးပြုပါ။"
   primaryAction:
-    text: "Taira ကို စလိုက်ပါ"
+    text: "Taira တွင် စတင်ရန်"
     link: /my/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "ချက်ပြုတ်စာအုပ်ကို ကြည့်ပါ။"
+    text: "လက်တွေ့နမူနာများ ကြည့်ရန်"
     link: /my/cookbook/
   recipes:
-    title: "လူကြိုက်များတဲ့ ချက်ပြုတ်နည်း"
+    title: "လူကြိုက်များသော လက်တွေ့နမူနာများ"
     items:
-      - title: "ငွေပေးချေမှုတစ်ခု တင်သွင်းပြီး စစ်ဆေးခြင်း"
+      - title: "ထရန်ဇက်ရှင် တင်သွင်းပြီး စစ်ဆေးခြင်း"
         link: /my/cookbook/submit-and-verify-transactions
-      - title: "ဖောက်ထွင်းနိုင်သော အရင်းအမြစ်များကို ရွှေ့ပြောင်းခြင်း"
+      - title: "အစားထိုးလဲလှယ်နိုင်သော ပိုင်ဆိုင်မှုများ လွှဲပြောင်းခြင်း"
         link: /my/cookbook/fungible-assets
-      - title: "မေးမြန်းချက် blockchain ledger အခြေအနေ"
+      - title: "လယ်ဂျာအခြေအနေကို မေးမြန်းရှာဖွေခြင်း"
         link: /my/cookbook/query-ledger-state
-      - title: "Stream ဖြစ်ရပ်များ"
+      - title: "ဖြစ်ရပ်များကို တိုက်ရိုက်ရယူခြင်း"
         link: /my/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "စလုပ်ပါ"
-    details: "လက်ရှိ အလုပ်ခွင်ကို တည်ဆောက်ပြီး ဒေသတွင်းကွန်ရက်တစ်ခုစတင်ပြီး Iroha 3 CLI ကို အသုံးပြုဖို့ စပါ။"
+    title: "စတင်ရန်"
+    details: "လက်ရှိ အလုပ်နေရာ (workspace) ကို တည်ဆောက်ပါ၊ ဒေသတွင်းကွန်ရက်တစ်ခု စတင်ပါ၊ Iroha 3 CLI ကို စတင်အသုံးပြုပါ"
     link: /my/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
     title: "လမ်းညွှန်"
-    details: "SDKs ကိုရှာဖွေပါ၊ အကောင်းဆုံးကျင့်သုံးမှုတွေ၊ ဖွဲ့စည်းပုံ၊ လုံခြုံရေးနဲ့ လုပ်ငန်းရှင် အလုပ်ခွင်များ"
+    details: "SDK များ၊ အကောင်းဆုံးအလေ့အကျင့်များ၊ ပြင်ဆင်သတ်မှတ်ချက်များ၊ လုံခြုံရေးနှင့် အော်ပရေတာ လုပ်ငန်းစဉ်များကို ရှာဖွေပါ"
     link: /my/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
-    title: "ဗိသုကာ"
-    details: "Torii, Sumeragi, Norito, IVM နှင့် Nexus အချက်အလက်နေရာပုံစံကို နားလည်ပါ။"
+    title: "စနစ်ဖွဲ့စည်းပုံ"
+    details: "Torii၊ Sumeragi၊ Norito၊ IVM နှင့် Nexus ဒေတာနေရာမော်ဒယ်ကို နားလည်အောင် လေ့လာပါ"
     link: /my/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
-    title: "ရည်ညွှန်းချက်"
-    details: "လက်ရှိ binary, blockchain genesis, Torii နှင့် ကိုက်ညီမှု references စာမျက်နှာများကိုကြည့်ရှုပါ။"
+    title: "ကိုးကား"
+    details: "ဘိုင်နရီ၊ မူလဘလောက်၊ Torii နှင့် တွဲဖက်အသုံးပြုနိုင်မှုဆိုင်ရာ လက်ရှိ ကိုးကားစာမျက်နှာများကို ကြည့်ပါ"
     link: /my/reference/
 footer: true
 ---

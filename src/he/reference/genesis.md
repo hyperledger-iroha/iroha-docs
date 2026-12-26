@@ -1,29 +1,35 @@
 ---
 translation_locale: he
 translation_source: /reference/genesis.md
-translation_source_hash: ac6bad693ed382dede0818132b8649fe14726283508da897a32eea417e5bbb28
+translation_source_hash: fb7cbad1e213e189266d3ed34a21fe60677d1c10c9b892cb3d985044b1e48d61
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# הפניה בראשית {#genesis-reference}
+# חומר עזר על בלוק הבראשית {#genesis-reference}
 
-בזרם Iroha 3 זרימת עבודה, א `genesis.json` מניפסט מתאר את הראשון עסקאות ופרמטרים שיופעלו כאשר הרשת תתחיל.
+בתהליך העבודה הנוכחי של Iroha 3, מניפסט `genesis.json` מתאר את העסקאות והפרמטרים הראשונים שיוחלו כשהרשת מתחילה לפעול.
 
-הארטיפקט החתום שחולק לצמתים הוא א Norito-מוּצפָּן `.nrt` קוֹבֶץ מיוצר על ידי `kagami genesis sign`.
+הארטיפקט החתום שמופץ לעמיתים הוא קובץ `.nrt` בקידוד Norito, שנוצר באמצעות `kagami genesis sign`.
+
+בדף הזה מפורטים שדות המניפסט, ומוסבר איך ליצור בלוק בראשית, לחתום עליו ולהפיץ אותו באופן ידני. ברשת פיתוח, `kagami localnet up` עושה את כל זה עבורכם. למאמתים במחשבים נפרדים, השתמשו ב-`kagami node init` וב-`kagami network create`, כמתואר ב[מדריך לבלוק הבראשית](/he/guide/configure/genesis.md).
 
 ## שדות עיקריים {#main-fields}
 
-מניפסט בראשית יכול להגדיר:
+מניפסט הבראשית יכול להגדיר:
 
-- `chain` עבור מזהה השרשרת
-- `executor` עבור נתיב קוד בתים לשדרוג מבצע אופציונלי
-- `ivm_dir` עֲבוּר IVM ספריות בשימוש על ידי טריגרים ושדרוגים
-- `consensus_mode` עבור המצב הראשוני שמפרסם המניפסט
-- `transactions` עבור עדכוני פרמטרים מסודרים, הוראות, טריגרים וטופולוגיה
-- `crypto` עבור תמונת המצב הקריפטו הראשונית
+- `chain`, עבור מזהה השרשרת
+- `chain_discriminant`, עבור [קידומת הרשת של I105](/he/reference/i105.md) במזהי החשבונות שבמניפסט
+- `executor`, עבור נתיב אופציונלי לבייטקוד של שדרוג רכיב הביצוע
+- `ivm_dir`, עבור ספריות IVM שהטריגרים והשדרוגים משתמשים בהן
+- `consensus_mode`, עבור מצב הקונצנזוס של הרשת, `Permissioned` או `Npos`
+- `wire_protocol_version`, עבור גרסת פרוטוקול הקונצנזוס, שהיא `1`
+- `consensus_fingerprint`, עבור טביעת אצבע אופציונלית של פרמטרי הקונצנזוס
+- `sumeragi_context`, עבור הגדרות הקונצנזוס שכל הצמתים חייבים לחלוק, כגון פריסת זמינות הנתונים וערכי הגיבוב של המדיניות
+- `transactions`, עבור עדכוני פרמטרים, הוראות, טריגרים וטופולוגיה לפי הסדר
+- `crypto_admission_policy`, עבור אלגוריתמי החתימה שמותר לחשבונות להשתמש בהם; זהו שדה חובה
 
-בְּתוֹך `transactions`, ערכי טופולוגיה צמד מזהי צמתים ו PoPs יַחַד:
+בתוך `transactions`, רשומות הטופולוגיה מצמידות את מזהי העמיתים ל-PoPs שלהם:
 
 ```json
 {
@@ -32,47 +38,66 @@ translation_engine: nllb-200-ct2
 }
 ```
 
-## צור מניפסט {#generate-a-manifest}
+PoP, או הוכחת החזקה, מראה שהעמית מחזיק במפתח הפרטי של זהות המאמת שלו. היא יכולה לחסור בזמן שאתם עורכים את המניפסט, אבל חייבת להיות קיימת לפני שאתם חותמים. הטופולוגיה חייבת להכיל בדיוק `3f + 1` מאמתים, בין 4 ל-31.
 
-לְהִשְׁתַמֵשׁ Kagami כדי ליצור תבנית:
+## יצירת מניפסט {#generate-a-manifest}
+
+השתמשו ב-Kagami כדי ליצור תבנית:
 
 ```bash
 cargo run -p iroha_kagami -- genesis generate \
   --consensus-mode npos \
   --ivm-dir defaults \
+  --allowed-signing ed25519 \
+  --allowed-signing secp256k1 \
+  --allowed-signing bls_normal \
+  --allowed-signing ml-dsa \
   --genesis-public-key <PUBLIC_KEY> > genesis.json
 ```
 
-למען הציבור SORA Nexus מרחב נתונים, `npos` הוא מצב הקונצנזוס הצפוי. אַחֵר Iroha 3 פריסות עשויות להשתמש בהרשאה או NPoS בהתאם ליעד פּרוֹפִיל.
+חזרו על `--allowed-signing` עבור כל אלגוריתם במדיניות. Kagami אינו מוסיף דבר שהשמטתם. השתמשו ב-`--profile` עם `iroha3-dev`, `iroha3-taira` או `iroha3-nexus` כדי לבחור את מזהה השרשרת, את תזמון הבלוקים ואת מצב הקונצנזוס של רשת מוכרת.
 
-## חתמו על המניפסט {#sign-the-manifest}
+במרחב הנתונים הציבורי של SORA Nexus, מצב הקונצנזוס הצפוי הוא `npos`. פריסות אחרות של Iroha 3 יכולות להשתמש במצב מורשה או ב-NPoS, לפי פרופיל היעד.
 
-לאחר עריכה ואימות של JSON, לחתום אותו לפריסה `.nrt` לַחסוֹם:
+## חתימה על המניפסט {#sign-the-manifest}
+
+אחרי שערכתם את ה-JSON ואימתתם אותו, חתמו עליו כדי ליצור בלוק `.nrt` שאפשר לפרוס:
 
 ```bash
 cargo run -p iroha_kagami -- genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
-  --out-file genesis.signed.nrt
+  --out-file genesis.signed.nrt \
+  --expected-hash-out genesis.expected_hash
 ```
 
-`kagami genesis sign` קורא את המפתח הציבורי בראשית מהמניפסט ומשתמש המפתח הפרטי מקובץ רגיל בעל קישור יחיד להפקת ה- בלוק חתום שניתן לפריסה.הקובץ חייב להכיל מפתח פרטי קנוני אחד multihash ואחריו שורה חדשה; Kagami דוחה קישורים סמליים ואופנים אחרים מֵאֲשֶׁר `0600`. מפתחות פרטיים גולמיים אינם מתקבלים בשורת הפקודה.התוצאה הוא הקובץ שאליו צמתים צריכים להפנות מהתצורה שלהם.
+`kagami genesis sign` קוראת מהמניפסט את המפתח הציבורי של בלוק הבראשית, ומשתמשת במפתח הפרטי מתוך קובץ רגיל שבבעלות המשתמש ויש לו קישור יחיד, כדי להפיק את הבלוק החתום לפריסה. הקובץ חייב להכיל multihash קנוני אחד של מפתח פרטי ואחריו שורה חדשה; Kagami דוחה קישורים סמליים והרשאות קובץ שאינן `0600`. מפתחות פרטיים גולמיים אינם מתקבלים בשורת הפקודה. התוצאה היא הקובץ שהעמיתים צריכים להפנות אליו מהתצורה שלהם.
 
-## הגדר `iroha3d` {#configure-iroha3d}
+הקובץ `genesis.expected_hash` מכיל את מזהה הרשת: ערך הגיבוב הבדוק של בלוק הבראשית החתום. שלחו אותו למפעילי הצמתים ולמשתמשי הלקוח בערוץ שהם סומכים עליו. כך כל אחד מהם יכול לוודא שבלוק בראשית שייך לרשת המיועדת.
 
-כוון את הדמון אל גוש הבראשית החתום:
+## הגדרת `iroha3d` {#configure-iroha3d}
+
+הפנו את הדמון לבלוק הבראשית החתום:
 
 ```toml
 [genesis]
 file = "genesis.signed.nrt"
 public_key = "<PUBLIC_KEY>"
+expected_hash_file = "genesis.expected_hash"
 ```
+
+ערך הגיבוב הצפוי הוא חובה, גם כשהקובץ החתום נמצא אצל הצומת. הגדירו את `expected_hash_file` או את `expected_hash`. לקוחות משתמשים באותו קובץ בתור `network_id_file` שלהם.
 
 ## כלים קשורים {#related-tools}
 
-- `kagami genesis validate`
-- `kagami genesis normalize`
-- `kagami genesis embed-pop`
-- `kagami localnet`
-- `cargo xtask kagami-profiles`
+| פקודה | מטרה |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `kagami genesis validate` | בדיקת מניפסט ודיווח על מזהים לא תקינים |
+| `kagami genesis validate-prepared` | בדיקה שהמניפסט, הבלוק החתום, החותם ומזהה הרשת שייכים זה לזה |
+| `kagami genesis normalize` | הרחבת מניפסט והצגת העסקאות הסופיות לפי הסדר |
+| `kagami genesis embed-pop` | הוספת הוכחות החזקה למניפסט |
+| `kagami genesis materialize` | השלמת תבנית מקור עם הנכס שמאמתי NPoS מפקידים כסטייק |
+| `kagami verify` | בדיקת מניפסט מול פרופיל בעל שם |
+| `kagami localnet generate` | יצירת חבילה מקומית שלמה עם בלוק בראשית חתום |
+| `cargo xtask kagami-profiles` | יצירת החבילות של הפרופילים בעלי השם |
 
-לפרטי מימוש המחולל והפקודות, ראו את [קובץ README של Kagami](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami/README.md).
+למימוש המחולל ולפרטי הפקודות, ראו [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md).

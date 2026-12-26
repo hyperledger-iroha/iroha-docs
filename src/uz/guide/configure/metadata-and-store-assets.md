@@ -1,53 +1,53 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/metadata-and-store-assets.md
-translation_source_hash: b538b2cad11d4fd3b2b7d201a20882389049d3e4453f11baa6f854861bda6b51
+translation_source_hash: 444ea6dbe14a1169815a19ec28b1dcb3888e9561718e348b5e46077ac2e56174
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Metama'lumotlar va reyestrni saqlash tanlovlari {#metadata-and-ledger-storage-choices}
+# Metama’lumotlar va reyestr omborini tanlash {#metadata-and-ledger-storage-choices}
 
-Iroha 3 ma'lumot modeli istalgan kalit-qiymat ma'lumotlari uchun alohida `Store` aktiv turiga ega emas. Quyidagi saqlash variantlaridan foydalaning.
+Iroha 3 ma’lumotlar modelida ixtiyoriy kalit-qiymat ma’lumotlari uchun alohida `Store` aktiv turi yo‘q. Quyidagi saqlash usullaridan birini tanlang.
 
-## Metama'lumot {#metadata}
+## Metama’lumotlar {#metadata}
 
-Reyestr ob'ektiga tegishli kichik JSON maydonlari uchun [metama'lumot](/uz/blockchain/metadata.md) dan foydalaning:
+[Metama’lumotlardan](/uz/blockchain/metadata.md) reyestr obyektiga tegishli kichik JSON maydonlari uchun foydalaning:
 
-- ko‘rsatish nomlari va yorliqlari
+- ko‘rsatiladigan nomlar va yorliqlar
 - integratsiya identifikatorlari
-- kichik siyosiy bayroqlar
-- kriptografik xeshlar, URIs, CIDs yoki SoraFS yo‘llar, ular kattaroq yuklamalarga ishora qiladi
+- kichik siyosat bayroqlari
+- kattaroq foydali yuklarga ishora qiladigan xeshlar, URI, CID yoki SoraFS yo‘llari
 
-Metama'lumotlar dunyo holatining bir qismi bo'lib, uni egallagan obyekt bilan birga qaytariladi. Kalitlarni barqaror saqlang, qiymatlarni ixcham qiling va ruxsatlarni aniq belgilang. Katta hujjatlar, jurnallar yoki tez-tez o'zgaradigan ilova holatini to'g'ridan-to'g'ri metama'lumotlarda saqlamang.
+Metama’lumotlar global holatning bir qismi bo‘lib, ularga egalik qiladigan obyekt bilan birga qaytariladi. Kalitlarni barqaror, qiymatlarni ixcham, ruxsatlarni aniq saqlang. Katta hujjatlar, jurnallar yoki tez-tez o‘zgaradigan ilova holatini bevosita metama’lumotlarda saqlamang.
 
-## Raqamli Aktivlar va NFTs {#numeric-assets-and-nfts}
+## Sonli aktivlar va NFT {#numeric-assets-and-nfts}
 
-Holat qiymatga ega bo‘lganda [aktivlar](/uz/blockchain/assets.md) va [NFTs](/uz/blockchain/nfts.md) dan foydalaning:
+Holat qiymatga ega bo‘lsa, [aktivlar](/uz/blockchain/assets.md) va [NFT](/uz/blockchain/nfts.md) dan foydalaning:
 
-- fungible balanslar uchun raqamli aktivlar
-- NFTs yagona egalikdagi yozuvlar uchun
-- [RWAs](/uz/blockchain/rwas.md) va boshqa soha-ga xos obyektlar, faol maʼlumot modeli ularni ko‘rsatganda
+- o‘zaro almashtiriladigan balanslar uchun sonli aktivlar
+- yagona egaga tegishli yozuvlar uchun NFT
+- faol ma’lumotlar modeli taqdim etsa, [RWA](/uz/blockchain/rwas.md) va muayyan sohaga xos boshqa obyektlar
 
-Aktivlar va NFTs o‘z IDlariga, hayot davri hodisalariga, uzatish xatti-harakatlariga va ruxsat tekshiruvlariga ega. Ular egalik, noyoblik yoki uzatish tarixi muhim bo‘lganida metadatalardan yaxshiroqdir.
+Aktivlar va NFT o‘z identifikatorlari, hayot sikli hodisalari, o‘tkazish tartibi va ruxsat tekshiruvlariga ega. Egalik, cheklangan miqdor yoki o‘tkazmalar tarixi muhim bo‘lganda ular metama’lumotlardan yaxshiroq mos keladi.
 
-## Zanjirdan tashqari ma'lumot {#off-chain-data}
+## Zanjirdan tashqari ma’lumotlar {#off-chain-data}
 
-Katta yoki o‘zgarmaydigan bo‘lmagan ma’lumotlar uchun off-chain saqlashni ishlating. Zanjirda faqat barqaror havolani saqlang, masalan:
+Katta yoki o‘zgaruvchan foydali yuklar uchun zanjirdan tashqari ombordan foydalaning. Zanjirda faqat barqaror havolani saqlang, masalan:
 
-- kontent kriptografik xesh
+- kontent xeshi
 - a URI
-- bir SoraFS yo‘l yoki manifest havolasi
-- ilova isboti tomonidan ishlatiladigan ixcham kriptografik majburiyat qiymati
+- SoraFS yo‘li yoki manifest havolasi
+- ilova isboti ishlatadigan ixcham kommitment
 
-Bu WSV ni kichik saqlaydi, shu bilan birga ilovalarga off-chain yuklamasi on-chain manbasi bilan mos kelishini tekshirish imkonini beradi.
+Bu global holat ko‘rinishini (WSV) kichik saqlaydi, shu bilan birga ilovalarga zanjirdan tashqaridagi foydali yuk zanjirdagi havolaga mos kelishini tekshirish imkonini beradi.
 
-## Joy tanlash {#choosing-a-location}
+## Saqlash joyini tanlash {#choosing-a-location}
 
-Ushbu oddiy qoidadan foydalaning:
+Quyidagi oddiy qoidaga amal qiling:
 
-- Agar bu reyestr ob’ektining ixcham atributi bo‘lsa, metadata-dan foydalaning.
-- Agar u qiymatga ega yoki uzatilishi mumkin bo'lsa, uni aktiv, NFT yoki domenga oid ob'ekt sifatida modellashtiring.
-- Agar u katta, yuqori aylanishli yoki ilova-ga xos bo'lsa, uni WSV tashqarisida saqlang va blokcheynda tasdiqlanishi mumkin bo‘lgan havolani joylashtiring.
+- Ma’lumot reyestr obyektining ixcham atributi bo‘lsa, metama’lumotlardan foydalaning.
+- U qiymatga ega yoki o‘tkaziladigan bo‘lsa, uni aktiv, NFT yoki muayyan sohaga xos obyekt sifatida modellashtiring.
+- U katta, tez-tez o‘zgaradigan yoki faqat ilovaga tegishli maxfiy ma’lumot bo‘lsa, uni WSV tashqarisida saqlang va zanjirga tekshirish mumkin bo‘lgan havolani joylang.
 
-Metama'lumot ruxsatnomalari uchun, [Ruxsat tokenlari](/uz/reference/permissions.md) ga qarang.
+Metama’lumotlar ruxsatlari uchun [Ruxsat tokenlari](/uz/reference/permissions.md) sahifasiga qarang.

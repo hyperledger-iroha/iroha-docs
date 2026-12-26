@@ -1,39 +1,45 @@
 ---
 translation_locale: he
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# דמי תמיכה עבור חלל נתונים פרטי {#sponsor-fees-for-a-private-dataspace}
+# מימון עמלות למרחב נתונים פרטי {#sponsor-fees-for-a-private-dataspace}
 
-תמיכה בתשלום מאפשרת למשתמשים להגיש עסקאות במרחב נתונים פרטי מבלי להחזיק XOR. המשתמש עדיין חותם על העסקה. הנתונים המתאחדים של העסקה נקראים לחשבון ספנסור, וזמן ההפעלה מחייב את המשקל של הספנסור XOR עבור עמלות הרשת.
+מימון עמלות מאפשר למשתמשים לשלוח עסקאות בלי להחזיק XOR. המשתמש עדיין חותם על העסקה. סעיף העמלה החתום נוקב בתוכנית מימון, וספר החשבונות גובה את העמלה מהיתרה שהמממן הפקיד בתוכנית הזאת.
 
-האינטגרציה כוללת שלושה חלקים זזים:
+תוכנית מימון היא רשומה בשרשרת שנמצאת בבעלות חשבון אחד. יש בה:
 
-1. העמוד מאפשר תמיכה בתשלום.
-2. חשבון הספונזר קיים ויש לו XOR
-3. לכל משתמש יש `CanUseFeeSponsor` עבור ספונסר זה.
+1. מהדורה, שהיא קבוצה קבועה של כללים ומגבלות הוצאה
+2. כספת, שהיא יתרה שהוקצתה לתוכנית הזאת בלבד
+3. משתמשים שצורפו לתוכנית ורשאים לחייב אותה בעמלות
 
-לאחר מכן, כל עסקאות משתמשות ספנסוריות צריכות רק את הנתונים המתאים האלה:
+לקוח בוחר תוכנית ומהדורה מדויקות:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-עמוד זה מראה שני דפוסים משותפים:
+אם המממן אינו יכול לשלם, העסקה נדחית. ספר החשבונות לעולם אינו מחייב את המשתמש במקומו.
 
-- משתמש חופשי כותב: הספונסר משלם XOR והמשתמש אינו משלם כלום.
-- דמי סימנים מקומיים: המשתמש משלם לגיוס בטקנת אפליקציה, והגיוס משלם לרשת ב XOR.
+בדף הזה מוצגים שני דפוסים נפוצים:
 
-השתמש Taira או ברשת בדיקה פרטית תחילה. חלל נתונים פרטי חדש הוא מפעיל ושינוי בניהול; הוא לא נוצר על ידי הגדרת הלקוח.
+- **כתיבה חינם למשתמשים**: המממן משלם XOR והמשתמש אינו משלם דבר.
+- **עמלות באסימון מקומי**: המשתמש משלם למממן באסימון של היישום, והמממן משלם לרשת ב-XOR.
 
-## ערכים דוגמאיים {#example-values}
+::: warning המימון פועל רק בספר החשבונות הגלובלי
+השתמשו במדריך הזה כשמרחב הנתונים שלכם הוא נתיב ברשת ציבורית, כגון נתיב `restricted` ב-Taira. העסקאות שלו משלמות עמלות ב-XOR של הרשת.
 
-הפקודות הבאות משתמשות במקומות אלה:
+מרחב נתונים פרטי שמפעיל שורש משלו של ספר החשבונות קובע מטבע עמלה משלו, שקיים רק בתוך אותו מרחב נתונים, ודוחה תוכניות מימון. המשתמשים שלו חייבים להחזיק במטבע הזה.
+:::
+
+השתמשו קודם ב-Taira או ברשת בדיקות פרטית. מרחב נתונים פרטי חדש הוא שינוי שמבצעים מפעילים וממשל; תצורת הלקוח אינה יוצרת אותו.
+
+## ערכים לדוגמה {#example-values}
+
+הפקודות שלהלן משתמשות במצייני המיקום האלה:
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-השתמשו בחשבון קנוני I105 IDs אלא אם כן המשלוח שלכם יש שם כינוי של חשבון פעיל עבור אותם חשבונות.
+השתמשו במזהי חשבון I105 קנוניים, אלא אם בפריסה שלכם יש כינויי חשבון פעילים לאותם חשבונות.
 
-## 1. להכין את חלל הנתונים {#_1-prepare-the-dataspace}
+## 1. הכנת מרחב הנתונים {#_1-prepare-the-dataspace}
 
-התחל מהקטלוג של מרחבי נתונים פרטיים ועבודת ההסלול המתוארת ב [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). קטנטן פונה למפעיל נראה כך:
+התחילו מהגדרת הקטלוג והניתוב של מרחב הנתונים הפרטי, שמתוארת ב[התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace). קטע תצורה למפעילים נראה כך:
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-לפני שאתה עובר למערכות משתמשת, בדוק אם:
+נתיב הוא `public` או `restricted`. מזהה מרחב הנתונים נגזר מ-`manifest_hash`. כלל ניתוב תואם לחשבון מדויק אחד, לשם של הוראה, או לשניהם.
 
-- המסלול הפרטי מופיע בתגובה `/status`
-- חשבונות משתמשים מקבלים על ידי הזרימה הפרטית שלך.
-- החשבון של ספונסר קיים.
-- נכס הוצאות XOR והחשבונות של ספינת הוצאות הם תקפים ברשת
+לפני שאתם עוברים לעסקאות של משתמשים, ודאו את אלה:
 
-## רישום נכסים במרחב נתונים. {#_2-register-assets-in-the-dataspace}
+- הנתיב הפרטי מופיע בתגובת `/status` של הצומת
+- תהליך ההצטרפות הפרטי שלכם קולט את חשבונות המשתמשים
+- חשבון המממן קיים
+- מדיניות העמלות של הרשת נוקבת בחשבון משמורת של המממנים (שלב 5)
 
-רשום את ההגדרות של נכסים שהמשתמשים יחזיקו בתוך חלל הנתונים הפרטי לפני שתדביקו אותם לתוך ההיגיון של היישום. עבור דפוס תשלום סימן מקומי, הדרכה משתמשת `usage#billing.team`:
+## 2. רישום נכסים במרחב הנתונים {#_2-register-assets-in-the-dataspace}
+
+רשמו את הגדרות הנכסים שהמשתמשים יחזיקו במרחב הנתונים הפרטי לפני שאתם משלבים אותן בלוגיקה של היישום. לדפוס של עמלות באסימון מקומי, המדריך משתמש ב-`usage#billing.team`:
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-תחילה להגדיר את הדומיין והליז SNS שחזיקים במרחב שמות נכסים. ליצור כוונה ללא סוד `AliasSetupPlanRequestV1` עבור `$BILLING_DOMAIN`, כולל המרחב נתוני `team` המספרי ID, הבעלים הקנוני, תקופת השכרת, ומגן התמחור הנוכחי:
+הגדירו קודם את הדומיין ואת חכירת SNS שמרחב השמות של הנכסים שייך להם. צרו עבור `$BILLING_DOMAIN` הצהרת כוונה `AliasSetupPlanRequestV1` שאינה מכילה סודות, ובה המזהה המספרי של מרחב הנתונים `team`, הבעלים הקנוני, תקופת החכירה ותנאי האומדן הנוכחיים:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-לאחר מכן רשום את ההגדרה של נכס. הקנוניקה `--id` היא הגדרה של נכסים ברמת הרשת ID. התכופף הוא מה שהפתוחים והמשתמשים הסופי צריכים להשתמש בקוד חלל נתונים.
+אחר כך רשמו את הגדרת הנכס. ה-`--id` הקנוני הוא מזהה הגדרת הנכס ברמת הרשת. בקוד של מרחב הנתונים, מפתחים ומשתמשי קצה צריכים להשתמש בכינוי:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-הנפיקו או העבירו את הטוקן המקומי למשתמש במהלך האינטרנט:
+הנפיקו או העבירו את האסימון המקומי למשתמש במהלך ההצטרפות:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-בדוק את השוויון של המשתמש:
+בדקו את היתרה של המשתמש:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-השתמש באותו דפוס עבור נכסים של יישומים במרחב נתונים. רשום הגדרה אחת של נכס על כל טוקן, תן לכל אחד מהם שם פרופיל למרחב נתוני, ותתייחס לכינוי פרופיל מהקוד SDK במקום הגדרת נכס קנונית בקוד קשה IDs.
+השתמשו באותו דפוס לנכסי היישום במרחב הנתונים. רשמו הגדרת נכס אחת לכל אסימון, תנו לכל אחת כינוי במרחב הנתונים, והתייחסו לכינוי בקוד ה-SDK במקום לקבע בקוד מזהים קנוניים של הגדרות נכסים.
 
-## 3. רשום פרופיל שם המשתמש {#_3-register-user-aliases}
+## 3. רישום כינויים למשתמשים {#_3-register-user-aliases}
 
-החשבונות עדיין קנוניים I105 חשבון IDs. שמות המשתמשים הם כינויים של חשבונות, וכינוי צריך להיות ידיים לא רגישים כגון `alice@team` או `alice@members.team`. אל תשתמשו במספר טלפון או כתובות דואר אלקטרוני ככינוי. אלה שייכים לזרם מזהה פרטי בחלק הבא.
+חשבונות מזוהים עדיין במזהי חשבון I105 קנוניים. השמות שהמשתמשים רואים הם כינויי חשבון, והכינויים צריכים להיות שמות לא רגישים כגון `alice@team` או `alice@members.team`. אל תשתמשו במספרי טלפון או בכתובות דוא"ל ככינויים. הם שייכים לתהליך המזהים הפרטיים שבסעיף הבא.
 
-הגדרת האליס משתמשת באותו מתכנן דיקלרטיבי כמו הגדרת תחום. SDK או שירות אינטראקציה ליצור שירות ללא סודות `AliasSetupPlanRequestV1` כוונה אשר מטרות הכניסה לחשבונות `$USER`, בוחרת את התפקיד העיקרי, מחזיקה את חלל הנתונים המספריים ID, ואז לתכנן וליישום את זה כעסקה אטומית אחת:
+הגדרת כינוי משתמשת באותו מתכנן הצהרתי כמו הגדרת דומיין. בקשו מה-SDK או משירות ההצטרפות ליצור הצהרת כוונה `AliasSetupPlanRequestV1` שאינה מכילה סודות, שרשומת כינוי החשבון שבה מכוונת אל `$USER`, בוחרת את התפקיד הראשי, מקבעת את המזהה המספרי של מרחב הנתונים ונושאת את תנאי האומדן הנוכחיים של החכירה. לאחר מכן תכננו אותה והחילו אותה כעסקה אטומית אחת:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-אם המשתמש לא צריך לשלם XOR, השתמש בשירות ההזמנה המקובל של ספונסר כדי לבנות ולשלוח את העסקת הקמת. אל תחלקו רכישת השכרה ושינוי חיובי לעסקים יישום עצמאיים.
+אם המשתמש אינו אמור לשלם XOR, השתמשו בשירות ההצטרפות המאושר שתומך במימון כדי לבנות ולשלוח את עסקת ההגדרה. אל תפצלו את רכישת החכירה ואת קישור הכינוי לעסקאות יישום נפרדות.
 
-לאחר הקשר של השם השוואי, תבדקו את זה מ- CLI:
+אחרי שהכינוי מקושר, ודאו אותו מן ה-CLI:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-עבור יצירת חשבון חדש, מעדיפים שירות חיבור שמבנה `NewAccount` עם סטיבל `uaid` ו, אם צריך, ראשוני `label`. הפקודה פשוטה `ledger account register --id` רשום רק את החשבון הקנוני ID.
+ליצירת חשבון חדש, העדיפו שירות הצטרפות שבונה `NewAccount` עם `uaid` קבוע ועם `label` ראשוני, אם צריך. הפקודה הפשוטה `account register --id` רושמת רק את מזהה החשבון הקנוני.
 
-## רישום טלפון ומייל פרטי עם FHE {#_4-register-phone-and-email-privately-with-fhe}
+## 4. שמירה על פרטיות של מספרי טלפון וכתובות דוא"ל {#_4-keep-phone-numbers-and-email-addresses-private}
 
-השתמשו במספר טלפון וכתובת דואר אלקטרוני כביצועים של זיהוי פרטי, לא שם כינוי ציבורי. הזרימה המבוססת על FHE מומרת על זיהויים שבורים מחוץ לזיהוי חשבונות, מטא-נתונים של עסקאות, ומצב העולם:
+כינוי חשבון הוא שם ציבורי, ואסור שיכיל מספר טלפון פרטי או כתובת דוא"ל פרטית. אל תכללו פרטי קשר פרטיים במטא-נתונים של עסקאות, ביומנים ובמצב העולם.
 
-1. המפעיל רשום מדיניות תכנית [RAM-LFE/FHE ](/he/blockchain/ram-lfe.md) לטלפון ולמייל.
-2. המפעיל רשום מדיניות זיהוי פעילה כגון `phone#team` ו `email#team`
-3. הארנק מסדר את הטלפון או הדואר האלקטרוני מקומי.
-4. הארנק שולח את הערך המוצפן לפתרון.
-5. המפתר משובב `IdentifierResolutionReceipt`
-6. המשתמש שולח `ClaimIdentifier` עם הקבלה.
-7. השרשרת שומרת מזהה אטום וגיבוב קבלה, ולא את מספר הטלפון או כתובת הדואר האלקטרוני הגולמיים
+אם צריך לאתר משתמשים לפי מספר טלפון או כתובת דוא"ל, השתמשו ב[טענת מזהה של RAM-LFE](/he/blockchain/ram-lfe.md#claim-an-identifier). היא שומרת בספר החשבונות רק מזהה אטום, אך בעל המדיניות והצומת המשרת רואים את הערך הגולמי. טענות על קלט מוצפן אינן זמינות. מימון העמלות אינו תלוי בשלב הזה.
 
-הגדרת מדיניות מצד המפעיל היא משימה SDK או שירות. לבנות ולהגיש זוגות הוראות אלה עבור כל סוג של מזהה:
+## 5. בדיקת מדיניות העמלות {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+העמלות הן חלק ממצב השרשרת, לא מתצורת הצומת. בלוק הבראשית קובע פרמטר מותאם אחד בשם `root_fees_v1`:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| שדה | משמעות |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | מטבע העמלה. בספר החשבונות הגלובלי זהו ה-XOR של הרשת |
+| `fee_sink_account_id` | החשבון שמקבל עמלות שמועברות במקום להישרף |
+| `sponsor_vault_custody_account_id` | החשבון שמחזיק את היתרות של כל תוכניות המימון |
+| `successful_claim_fee_exempt_authorities` | חשבונות שאינם משלמים עמלה על בקשה ציבורית מוצלחת לקבלת XOR |
+| `base_fee` | החיוב על כל עסקה רגילה |
+| `per_byte_fee` | החיוב על כל בית של העסקה החתומה |
+| `per_instruction_fee` | החיוב על כל הוראה מובנית |
+| `per_gas_unit_fee` | החיוב על כל יחידה של גז ביצוע שנמדד |
 
-חזרו על זה עבור דואר אלקטרוני עם:
+תבנית הבראשית של Nexus קובעת את `per_instruction_fee` ל-`0.001`, את `per_gas_unit_fee` ל-`0.00005`, ואת שני התעריפים האחרים ל-`0`. הממשל יכול לשנות את התעריפים ואת חשבון היעד של העמלות; השינוי חל מהבלוק הבא. אי אפשר לשנות אחרי בלוק הבראשית את המטבע ואת חשבון המשמורת של המממנים.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+עמלת הרשת נשרפת. עסקה שהצליחה משלמת על העבודה שביצעה, ולעולם לא יותר מהמגבלה שנחתמה בה. גם עסקה שנדחית בזמן הביצוע משלמת על העבודה שלה. עסקה שנדחתה בשלב הקליטה אינה משלמת דבר.
 
-במהלך האינטרנט, הארנק או האחורי צריך להתרגל באופן מקומי:
+## 6. יצירת המממן והפקדת כספים בחשבונו {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-לאחר שנוצר הקובץ metadata של ספונסר בשלב 8, להגיש הוראה טענה חתומה על ידי המשתמש עם ה-metadata:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-הקו הנוכחי CLI אינו חושף פקודות מודפסות עבור הוראות זהות אלה. ליצור ערכים סדרתיים `InstructionBox` עם SDK ולשלוח אותם דרך `ledger transaction stdin`:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-שמרו על הגדרות האלה בשירות ההשגחה:
-
-- שם כינוי של חשבונות הם מחזיקים שניתן לקרוא רק על ידי אדם.
-- ערכי הטלפון והדוא״ל הגולמיים אינם מופיעים לעולם בכינויים, במטא־נתונים, ביומנים או במטעני עסקאות.
-- חשבון יש `uaid` לפני שהוא דורש מזהים פרטיים
-- הכספים קשורים `policy_id`, `opaque_id`, `uaid`, `account_id`, ומקיימים.
-- מפתחות resolver והתחייבויות של תוכניות מוסתרות נשלטות על ידי ממשל.
-
-## 5. לאפשר תמיכה בנקודה. {#_5-enable-sponsorship-on-the-node}
-
-תמיכה בתשלום היא מדיניות קו/זמן פועל. אפשר להפעיל אותה בהקנה התשלום Nexus:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` הוא נכס שכר הרשת. SORA Nexus זה... XOR. השתמשו בפעילות XOR פרופיל או קנוני XOR הגדרה של נכס ID חשוף על ידי הרשת שלך.
-
-`sponsor_max_fee = "0"` פירושו שאין גבול ספונסר על עסקאות. עבור ייצור, להגדיר גבול שאינו אפס לאחר שאתה יודע את הגודל הרגיל ואת הפרופיל הגז של העסקאות שלך תחום נתונים.
-
-להפעיל מחדש או לגלוש את ההסדר הזה באמצעות התהליך הרגיל של המפעיל שלך.
-
-## 6. ליצור ולממן את המתנדב {#_6-create-and-fund-the-sponsor}
-
-ליצור זוג מפתחות ספנסור אם זה נחוץ:
+צרו זוג מפתחות למממן, אם צריך:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-הפוך את המפתח הציבורי לתבנית החשבון לרשת שלך:
+המירו את המפתח הציבורי לפורמט החשבון של הרשת שלכם:
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-רשום את החשבון של הספונסר באמצעות זרימת האינטרנט הפרטית שלך:
+רשמו את חשבון המממן דרך תהליך ההצטרפות הפרטי שלכם:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-לממן את הספונסר עם XOR ממוצר, חשבון דמיה או חשבון מימון אחר:
+שלחו למממן XOR מקופה, מחשבון שקיבל כספים לפי בקשה, או מחשבון אחר שיש בו יתרה:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-עבור: Taira התרגילים, להציל את עוזר faucet [קבל Testnet XOR על Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) כמו `taira_faucet_claim.py`, לאחר מכן לממן את הספונסר באמצעות faucet הציבורית במקום העברת כספית:
+לתרגולים ב-Taira, השתמשו בברז הציבורי כמתואר ב[קבלת XOR לבדיקות ב-Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### כתיבת המהדורה {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+שמרו את הכללים והמגבלות בשם `revision.json`. המהדורה הזאת משלמת על העברות של אסימון היישום ועל הודעות יומן, ורק עבור משתמשים שצורפו לתוכנית:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-בדוק את המשקל XOR של הספונסר:
+- כלל מונה פעולות מדויקות. אין תו כללי, וכלל דחייה תואם גובר על כלל היתר. בוררים יכולים גם לנקוב בחוזה פרוס עם גיבוב הקוד ונקודות הכניסה שלו, בגיבוב מדויק של תוכנית IVM, או בפעולות מרובות חתימות.
+- `per_transaction` הוא הסכום המרבי שעסקה אחת יכולה לעלות. שאר המגבלות חלות על בלוק, על התוכנית כולה ועל משתמש אחד בתקופה של `epoch_length_blocks`. כל ארבע המגבלות חייבות להיות גדולות מאפס.
+- `reserve_floor` הוא היתרה שהמימון אינו רשאי להשתמש בה.
+- אי אפשר לערוך מהדורה. כדי לשנות כלל או מגבלה, הכינו את מהדורה 2.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### יצירת התוכנית, הפקדת כספים בה והפעלתה {#create-fund-and-activate-the-program}
+
+המממן חותם על חמש ההוראות האלה, בסדר הזה. ל-CLI אין פקודה ייעודית עבורן, ולכן הדוגמה משתמשת ב-SDK של Python:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. הענקת גישה של משתמש לנותן החסות {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` הוא החשבון היחיד שיכול לקבל משיכה מן הכספת. הוא חייב להיות רשום, ואי אפשר לשנות אותו אחר כך. `activate_at_height` הוא הבלוק המוקדם ביותר שבו המהדורה יכולה להיכנס לתוקף. ההפעלה נדחית אלא אם לתוכנית צורף לפחות משתמש אחד או שהיא ברירת המחדל של מרחב נתונים, ובכספת שלה יש לפחות `reserve_floor` ועוד `per_transaction`.
 
-נותן החסות חייב להעניק לכל משתמש הרשאה לחייב אותו בעמלות. ההרשאה הזו מונעת ממשתמשים לציין חשבונות חסות שרירותיים.
+מממן יכול להאציל את העבודה הזאת. `CanManageFeeSponsorProgram` מאפשר לחשבון אחר לנהל את כל התוכניות של מממן אחד. `CanEnrollFeeSponsorProgram` מאפשר לחשבון לצרף ולהסיר משתמשים בתוכנית אחת. רק המממן עצמו יכול למשוך כספים.
 
-תפעיל את זה כחשבון הספונסר, או כחשבון פעיל המאפשר על ידי מדיניות הפעלה שלך:
+## 7. צירוף משתמש לתוכנית {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+צרפו לתוכנית כל חשבון משתמש נוסף, למשל משירות ההצטרפות שלכם:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-עבור שירותי כניסה, להפוך את זה צעד רגיל של אספקת חשבונות וזומן:
+אפשר לצרף מזהה חשבון עוד לפני שהחשבון קיים. העסקה הממומנת הראשונה שלו יכולה אז לרשום אותו, אם כלל מתיר את ההוראה הזאת. הצירוף אינו מעניק הרשאה להריץ הוראה כלשהי.
 
-- חשבון משתמש
-- חשבון ספנסור
-- מרחב נתונים או יישום
-- כרטיס אישור או החלטה לניהול
+כדי לכסות את כל מי שהעסקאות שלו מנותבות למרחב הנתונים שלכם, הגדירו את מצב הזכאות של המהדורה ל-`enrolled_or_route_default`, ובקשו מהמפעילים לציין את התוכנית בקטלוג מרחבי הנתונים:
 
-כדי לבדוק את הרשאת המשתמש:
-
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
 ```
 
-## 8. תוסף מטא-נתוניםנסור {#_8-attach-sponsor-metadata}
+בשירותי הצטרפות, רשמו ביומן:
 
-ליצור קבוצה של מטא נתונים שניתן להשתמש בה שוב:
+- חשבון המשתמש
+- תוכנית המימון והמהדורה
+- מרחב הנתונים או היישום
+- פניית האישור או החלטת הממשל
 
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
+## 8. שליחת עסקה ממומנת {#_8-submit-a-sponsored-transaction}
 
-כל כתיבה שהוגשה עם המטאדייטה זו נטל על הספונצור:
+בחרו את התוכנית באמצעות אפשרויות העמלה הגלובליות:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-עבור SDKs, צרפו את אותו אובייקט מטא-נתונים של העסקה לעסקה החתומה. המשתמש חותם עליה במפתח שלו. נותן החסות אינו חותם על כל עסקת משתמש, מפני שהרשאת `CanUseFeeSponsor` שהוענקה קודם היא האישור.
+כל שליחה עוברת אותו רצף. ה-CLI וכלי העזר של ה-SDK מבצעים אותו עבורכם:
 
-## דפוס 1: משתמשים משלמים ללא תשלום {#pattern-1-users-pay-no-fees}
+1. בנו את העסקה המדויקת הלא חתומה, עם התוכנית והמהדורה.
+2. חתמו על `POST /v1/fees/quote` במפתח של המשתמש. הצומת משיב עם החיובים, הקיבולת שנותרה בתוכנית וסכום מרבי לכל חיוב.
+3. הכניסו את הסכומים המרביים האלה לעסקה, חתמו עליה ושלחו אותה.
 
-השתמשו בזה כאשר האפליקציה או המפעיל מקבלים את כל דמי הרשת.
+אומדן אינו משריין כסף. הצומת בודק שוב כשהוא קולט את העסקה, ואז משריין את הסכום המרבי החתום עד שהבלוק סופי.
 
-רשימת הבדיקה של המפתחים:
+| SDK | בחירת המממן | אומדן וחתימה | קריאת התוכנית |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. שמרו על המטען המשפחני הרגיל של המשתמש ללא שינוי.
-2. הוסף מטא נתונים על עסקאות עם `fee_sponsor`.
-3. תחתום כמשתמש.
-4. תשלחו דרך מסלול הנתונים הפרטיים.
+אל תכניסו הגדרות עמלה למטא-נתונים של העסקה. המפתחות `fee_sponsor`, `gas_asset_id` ו-`gas_limit` נדחים.
 
-חשבון המשתמש אינו זקוק לריבית XOR. החשבון המתורם חייב לשמור מספיק XOR כדי לכסות את הוצאות ההסדרות Nexus.
+## דפוס 1: המשתמשים אינם משלמים עמלות {#pattern-1-users-pay-no-fees}
 
-## דפוס 2: משתמשים משלמים סימן מקומי {#pattern-2-users-pay-a-local-token}
+השתמשו בדפוס הזה כשהיישום או המפעיל נושאים בכל עמלות הרשת.
 
-השתמשו בכך כאשר המשתמשים אינם אמורים להחזיק XOR, אך מרחב הנתונים עדיין זקוק לעמלת יישום פנימית, להוצאת אשראי או לאסימון מכסה.
+רשימת בדיקה למפתחים:
 
-בתבנית זו, הסימן המקומי הוא תשלום בקשה. זה לא נכס דמי רשת. הספונסר עדיין משלם את דמי הרשת ב XOR.
+1. השאירו את מטען העסקה הרגיל של המשתמש ללא שינוי.
+2. בחרו את תוכנית המימון ואת המהדורה כמשלם העמלה.
+3. בקשו אומדן, ואז חתמו כמשתמש.
+4. שלחו דרך המסלול של מרחב הנתונים הפרטי.
 
-לדוגמה, השתמשו בסימן מקומי במרחב הנתונים הפרטי:
+חשבון המשתמש אינו זקוק ליתרת XOR. בכספת של התוכנית חייב להישאר די XOR מעל `reserve_floor` כדי לכסות את העמלות.
+
+## דפוס 2: המשתמשים משלמים באסימון מקומי {#pattern-2-users-pay-a-local-token}
+
+השתמשו בדפוס הזה כשהמשתמשים אינם אמורים להחזיק XOR, אבל מרחב הנתונים עדיין זקוק לעמלת יישום פנימית, לניצול זיכוי או לאסימון מכסה.
+
+בדפוס הזה האסימון המקומי הוא תשלום של היישום. הוא אינו נכס העמלה של הרשת. המממן עדיין משלם את עמלת הרשת ב-XOR.
+
+לדוגמה, השתמשו באסימון מקומי במרחב הנתונים הפרטי:
 
 ```text
 usage#billing.team
 ```
 
-משתמשי קרן עם `usage#billing.team` במהלך הצטרפות, חידוש הכספים או חלוקת היקף. אז תעשה את העסקה של המשתמש אטומטית:
+ספקו למשתמשים `usage#billing.team` במהלך ההצטרפות, חידוש המינוי או הקצאת המכסה. לאחר מכן הפכו את עסקת המשתמש לאטומית:
 
-1. להעביר סימנים מקומיים מהמשתמש לאורח
-2. לבצע את פעולת האפליקציה המבוקשת
-3. לכלול `fee_sponsor` מעטהנתונים, כך שהמתורם משלם XOR
+1. העבירו אסימונים מקומיים מהמשתמש למממן
+2. בצעו את פעולת היישום המבוקשת
+3. בחרו את תוכנית המימון, כדי שהמממן ישלם XOR
 
-בדיקת עשן מינימלית CLI היא רק העברת הסימנים המקומיים שטורם על ידי XOR:
+בדיקה מינימלית ומהירה ב-CLI היא רק ההעברה של האסימון המקומי, במימון של XOR:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-ביישום אמיתי, אל תגישו את התשלום באסימון המקומי כעסקת מאמץ מיטבי נפרדת. בנו עסקה חתומה אחת שמכילה גם את התשלום וגם את ההוראה העסקית, או חשפו נקודת כניסה לחוזה שגובה את האסימון המקומי לפני החלת הפעולה העסקית.
+ביישום אמיתי, אל תשלחו את התשלום באסימון המקומי כעסקה נפרדת שהצלחתה אינה מובטחת. בנו עסקה חתומה אחת שמכילה גם את התשלום וגם את ההוראה העסקית, או חשפו נקודת כניסה בחוזה שגובה את האסימון המקומי לפני שהיא מחילה את הפעולה העסקית.
 
-שמור את מדיניות ההפוך באפליקציה או החוזה שלך:
+שמרו את מדיניות ההמרה ביישום או בחוזה שלכם:
 
-- איזה מבצע עולה כמה יחידות סימון מקומיות
-- איך מפות זרימת סימנים מקומיות לתרום XOR תוספים
-- מה קורה כאשר היתרה של המשתמש הוא נמוך מדי
-- מה קורה כאשר המשקל של ספונסר XOR הוא נמוך מדי
+- כמה יחידות של האסימון המקומי עולה כל פעולה
+- איך זרם האסימונים המקומיים הנכנס מתורגם למילוי מחדש של ה-XOR של המממן
+- מה קורה כשהיתרה של המשתמש נמוכה מדי
+- מה קורה כשהכספת או התקציב של התוכנית מתרוקנים
 
-::: warning
+כל הוראה בעסקה חייבת להתאים לכלל היתר של מהדורת התוכנית, כולל העברת האסימון.
 
-אל תשתמשו ב־`gas_asset_id` עבור תבנית "עמלת אסימון מקומי", אלא אם ברצונכם שגם נותן החסות יחויב בנכס הגז הזה. בזמן הריצה הנוכחי, `fee_sponsor` הופך את נותן החסות גם למשלם של חיובי נכס הגז המוגדרים בשרשרת העיבוד העיבוד. עבור עמלות משתמש באסימון מקומי, גבו את האסימון במפורש באמצעות העברה או כלל חוזה.
+## איתור תקלות בעסקאות ממומנות שנכשלו {#debug-failed-sponsored-transactions}
 
-:::
+דחייה כוללת קוד קבוע, ציון אם ניסיון חוזר יכול לעזור, את גובה ספר החשבונות, ואת התוכנית והמהדורה:
 
-## תיקון עסקאות חסכניות נכשלו {#debug-failed-sponsored-transactions}
-
-הסיבות הנפוצות לסירוב בדרך כלל מצביעות על צעד ייצור אחד חסר:
-
-|טקסט טעות |מה לבדוק?|
+| קוד | מה לבדוק |
 | --- | --- |
-|`fee sponsorship is disabled` |`nexus.fees.sponsorship_enabled` עדיין `false` על העמודה. |
-|`fee sponsor is not authorized` |למשתמש אין `CanUseFeeSponsor` עבור ספנסור זה. |
-|`fee asset ... is missing` |הספונסר אינו מחזיק בעסקי הוצאות XOR המוגדר. |
-| `fee balance ... is insufficient` | השלימו את יתרת ה־XOR של נותן החסות. |
-|`fee exceeds sponsor_max_fee` |להגדיל `sponsor_max_fee` או להפחית את גודל העסקה/גז. |
-|`invalid nexus fee asset id` |תיקון `nexus.fees.fee_asset_id` או התכילת נכס XOR. |
+| `program_not_found`, `revision_not_found` | את מזהה התוכנית או את מספר המהדורה שבבקשה. |
+| `program_not_active`, `revision_not_active` | התוכנית ממתינה להפעלה, מושהית או בתהליך סגירה, או שמהדורה אחרת פעילה. |
+| `beneficiary_not_eligible` | המשתמש לא צורף לתוכנית, ולמסלול אין תוכנית ברירת מחדל תואמת. |
+| `operation_not_allowed`, `operation_denied` | אין כלל היתר שתואם להוראה, או שכלל דחייה תואם לה. |
+| `fee_asset_not_covered` | למהדורה אין תקציב במטבע העמלה. |
+| `program_transaction_limit_exceeded` | העמלה גבוהה מ-`per_transaction`. |
+| `program_block_budget_exhausted` | המתינו לבלוק הבא. |
+| `program_epoch_budget_exhausted`, `beneficiary_epoch_budget_exhausted` | המתינו לתקופה הבאה, או הפעילו מהדורה עם מגבלה גבוהה יותר. |
+| `vault_insufficient` | הפקידו כספים בתוכנית. היתרה חייבת להישאר מעל `reserve_floor`. |
+| `signed_limit_exceeded` | בקשו אומדן חדש וחתמו שוב. |
+| `invalid_program_configuration` | מרחב הנתונים מפעיל שורש משלו של ספר החשבונות, או שרשומת התוכנית אינה תקינה. |
 
-בעת תיקון דפוס 2, בדוק את שני השוויונים:
+כשמנפים שגיאות בדפוס 2, בדקו גם את ה-XOR הפנוי של המממן, שבו ממלאים מחדש את הכספת, ואת יתרת האסימונים של המשתמש:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## תפעיל את המתורם {#operate-the-sponsor}
+## תפעול המממן {#operate-the-sponsor}
 
-תתייחסו לספונסר כמו לחשבון כספי:
+התייחסו למממן כאל חשבון קופה:
 
-- לשמור על מפתחות ספנסור נפרדות עבור רשת הבדיקה, סידור ורשת מרכזית.
-- אזהרה לפני ששלם הספונסר XOR יגיע לקומה של הכניסה
-- להגדיר גבול שאינו אפס `sponsor_max_fee` ברגע שהנועה מאופיינת
-- תעריף-גבול ספנסור כותבים בקשתך או שערה
-- ביטול `CanUseFeeSponsor` כאשר משתמשים עוזבים את חלל הנתונים.
-- להשוות את ה-hashes של עסקאות המשתמשים, תשלומי טוקנים מקומיים ודוברי ספונסרים XOR
+- החזיקו מפתחות מממן נפרדים לרשת הבדיקות, לסביבת הקדם-ייצור ולרשת הראשית
+- הפעילו התראה לפני שיתרת הכספת מגיעה ל-`reserve_floor`
+- קבעו מגבלות שמתאימות לתעבורה שנמדדה, עם `per_beneficiary_epoch` נמוך
+- הגבילו את קצב הכתיבות הממומנות ביישום או בשער שלכם
+- הסירו משתמשים מהתוכנית כשהם עוזבים את מרחב הנתונים
+- התאימו בין ערכי הגיבוב של עסקאות המשתמשים, התשלומים באסימון המקומי וקבלת העמלה שבתוצאה של כל עסקה
 
-ביטול תמיכה של משתמש:
+כדי לעצור משתמש אחד, השתמשו ב-`UnenrollFeeSponsorBeneficiary`. כדי לעצור את התוכנית כולה, השתמשו ב-`PauseFeeSponsorProgram`:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| הוראה | השפעה |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | דוחה מימון חדש. אפשר למשוך את הכספים מהכספת |
+| `BeginCloseFeeSponsorProgram` | מתחילה לסגור תוכנית מושהית |
+| `WithdrawFeeSponsorProgram` | שולחת את יתרת הכספת לחשבון התשלום של תוכנית מושהית או של תוכנית בתהליך סגירה |
+| `CloseFeeSponsorProgram` | סוגרת את התוכנית לצמיתות. אי אפשר להשתמש שוב בשם שלה |
+
+ב-SDK של Python יש פונקציית בנייה לכל אחת מהן, למשל `Instruction.pause_fee_sponsor_program`.
 
 ## דפים קשורים {#related-pages}
 
-- [חיבור ל- SORA Nexus נתונים](/he/get-started/sora-nexus-dataspaces.md)
-- [פעל Iroha 3 באמצעות CLI ](/he/get-started/operate-iroha-via-cli.md)
+- [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md)
+- [תפעול Iroha 3 באמצעות ה-CLI](/he/get-started/operate-iroha-via-cli.md)
 - [נכסים](/he/blockchain/assets.md)
-- [רשיונות](/he/blockchain/permissions.md)
-- [סימני רשות ](/he/reference/permissions.md)
+- [הרשאות](/he/blockchain/permissions.md)
+- [אסימוני הרשאה](/he/reference/permissions.md)

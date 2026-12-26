@@ -1,39 +1,51 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# տեղադրել Iroha 3 {#install-iroha-3}
+# Iroha 3-ի տեղադրում {#install-iroha-3}
 
-Այս էջը ներառում է Iroha 3 գործիքների շղթայի եւ բինարների ներկա տեղադրման աշխատանքային հոսքը ՝ օգտագործելով վերեւում գտնվող `hyperledger-iroha/iroha` աշխատատեղը:
+Այս էջը ներկայացնում է Iroha 3-ի գործիքաշարի և երկուական ֆայլերի տեղադրման ներկայիս ընթացքը՝ հիմնական `hyperledger-iroha/iroha` աշխատանքային տարածքի օգտագործմամբ։
 
 ## 1. Նախապայմաններ {#_1-prerequisites}
 
-Նախ տեղադրեք հետեւյալը.
+Նախ տեղադրեք հետևյալը՝
 
-- [rustup](https://www.rust-lang.org/tools/install), այնպես որ փակված `rust-toolchain.toml` գործիքային շղթան (`1.93.1`) տեղադրվում է ավտոմատ կերպով:
+- [rustup](https://www.rust-lang.org/tools/install), որպեսզի `rust-toolchain.toml`-ում ամրակայված գործիքաշարը (`1.99.1`) տեղադրվի ավտոմատ կերպով
 - `git`
-- optionally, Docker եւ Docker Compose տեղական բազմակողմանի արագ մեկնարկի համար:
+- ըստ ցանկության՝ Docker և Compose v2 Linux-ում՝ կոնտեյներացված տեղային ցանցի համար
+- ըստ ցանկության՝ Python 3.11 կամ ավելի նոր տարբերակ և [ripgrep](https://github.com/BurntSushi/ripgrep)՝ նախագծի մշակմանը մասնակցողների ստուգումների համար
 
-## 2. Կլոնիր աշխատանքային տարածքը {#_2-clone-the-workspace}
+Սկզբնական կոդի տեղային պատճենում գործարկեք `make doctor`-ը՝ բացակայող բաղադրիչների ցանկը և յուրաքանչյուրը տեղադրող հրամանը տեսնելու համար։
+
+## 2. Աշխատանքային տարածքի կլոնավորում {#_2-clone-the-workspace}
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
-## 3. Կառուցեք աշխատանքային տարածքը {#_3-build-the-workspace}
+## 3. Աշխատանքային տարածքի կառուցում {#_3-build-the-workspace}
 
-Կառուցեք ամեն ինչ.
+Միասին կառուցեք դեմոնը, հրամանի տողի կլիենտը և ցանցի գործիքը, ապա ավելացրեք դրանք ձեր `PATH`-ին՝
 
 ```bash
-cargo build --workspace
+cargo build -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-Ավելի փոքր օպերատորների վրա կենտրոնացած կառուցվածքի համար կազմեք միայն հիմնական բինարները.
+`kagami`-ն գործարկում և ստուգում է իր կողքին գտնվող `iroha3d`-ն, ուստի երկուսն էլ կառուցեք սկզբնական կոդի նույն տեղային պատճենից։
+
+Պայմանագրերի փաթեթների համար կառուցեք նաև Kotodama-ի գործիքները՝
+
+```bash
+cargo build -p musubi -p kotodama_toolchain
+```
+
+Օպտիմացված երկուական ֆայլերի համար ավելացրեք `--release` և դրա փոխարեն օգտագործեք `target/release`-ը՝
 
 ```bash
 cargo build --release \
@@ -42,29 +54,36 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Բինարները գրվում են `target/debug/` կամ `target/release/` հասցեով:
+Ստացված երկուական ֆայլերը գրվում են `target/debug/` կամ `target/release/` գրացուցակում։
 
-## 4. Ստուգեք տեղադրված գործիքները {#_4-verify-the-installed-tools}
+`cargo build --workspace`-ը կոմպիլացնում է բոլոր crate-ները և տևում է մոտ 20 րոպե։ Այն անհրաժեշտ է միայն այն դեպքում, երբ աշխատում եք հենց Iroha-ի կոդի վրա։
+
+## 4. Տեղադրված գործիքների ստուգում {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Այն չորս բինարները, որոնք դուք սովորաբար օգտագործում եք հետեւյալն են.
+Սովորաբար կօգտագործեք հետևյալ երկուական ֆայլերը՝
 
-- `iroha3d` ստանդարտ հանգույցային դեյմոնի համար
-- `iroha3d_taira` քանոնիկ Taira վավերացնող գործարկիչի համար
-- `iroha` ՝ CLI մուտքի համար Torii եւ օպերատորի վերջային կետերի:
-- `kagami` բանալիների, գեներիզային գրքերի եւ տեղական ցանցի պրոֆիլների համար:
+| Երկուական ֆայլ | Ինչի համար է |
+| --- | --- |
+| `iroha3d` | գործարկել հանգույց |
+| `iroha3d_taira` | գործարկել Taira վալիդատոր՝ իր ֆիքսված ցանցային կառուցվածքով |
+| `iroha` | կարդալ մատյանը, ուղարկել գործարքներ և հարցումներ կատարել օպերատորի վերջնակետերին |
+| `kagami` | գործարկել տեղային ցանցեր, տեղակայել պայմանագրեր, ստեղծել բանալիներ և գենեզիս |
+| `musubi` | կառուցել, թեստավորել, տեղակայել և կանչել Kotodama պայմանագրերի փաթեթներ |
+| `koto` | ստուգել, կոմպիլացնել, թեստավորել և ձևաչափել Kotodama-ի առանձին սկզբնական ֆայլեր |
 
-## 5. Ընտրովի տեղային ցանցի և Docker-ի ուղին {#_5-optional-localnet-and-docker-path}
+## 5. Ընտրովի տարբերակ՝ տեղային ցանց և Docker {#_5-optional-localnet-and-docker-path}
 
-Ներկայիս աղբյուրի աջակցությամբ տեղական ցանցային հոսքը ստեղծվում է Kagami: Այն գրում է հանգույցների կոնֆիգներ, գենեզիզ արվեստախաղեր, հաճախորդների կոնֆիդ, օգնական սցենարներ եւ ընտրանքային Compose ֆայլ, որը համապատասխանում է ստուգված կոդին.
+Kagami-ն ստեղծում է տեղային ցանցեր, որոնք համապատասխանում են սկզբնական կոդի տեղային պատճենին՝
 
-- `kagami localnet` ներկառուցված տեղական հանգույցային գրքերի համար
-- `kagami docker` Docker Compose համար, որը ստեղծվել է տեղական ցանցի ցուցակից
+- `kagami localnet up`-ը ձեզ համար գործարկում և կառավարում է չորս վալիդատորից բաղկացած ցանց
+- `kagami localnet generate`-ը ձեր ընտրած գրացուցակում գրում է հանգույցների կազմաձևման ֆայլերը, ստորագրված գենեզիսը, կլիենտի կազմաձևման ֆայլը և գործարկման ու կանգնեցման սկրիպտները
+- `kagami docker`-ը գեներացված գրացուցակի համար գրում է Docker Compose ֆայլ
 
-Շարունակեք [Բեռնելը Iroha 3](/hy/get-started/launch-iroha.md):
+Շարունակեք [Iroha 3-ի գործարկում](/hy/get-started/launch-iroha.md) էջով։

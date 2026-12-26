@@ -11,6 +11,11 @@ validator. The service should subscribe to ledger activity, enrich it with
 off-chain risk context, persist evidence, and submit response transactions only
 through accounts that have explicit permissions.
 
+The ledger has one built-in control: governance can require every
+transaction to carry a risk assessment from an approved scoring engine. It is
+off by default. See
+[Require a risk assessment](#require-a-risk-assessment).
+
 ## Monitoring Model
 
 A useful monitoring pipeline has four stages:
@@ -50,6 +55,13 @@ stream when a rule only needs accounts, assets, roles, or configuration changes.
 For periodic reconciliation, combine the stream with paginated
 [queries](/blockchain/queries.md) so the monitor can recover after downtime.
 
+Event streams are live only. They have no replay cursor, so a monitor that
+disconnects misses the events in between. Record the last block height you
+processed. After a reconnect, read the missing blocks from the block stream
+at `/v1/blocks/stream`, or reconcile with queries. The block stream needs the
+`CanReadAllLedgerData` permission. A monitor also sees events from a
+restricted dataspace only if its account has read access to that dataspace.
+
 ## Detection Rules
 
 Common rule families include:
@@ -69,6 +81,85 @@ evaluate, the action they take, and the person or system that can close the
 case. Thresholds that depend on customer risk, asset type, or jurisdiction
 belong in your monitoring service configuration, not in ad hoc scripts.
 
+## Require a Risk Assessment
+
+Governance can turn on an admission check with the custom parameter
+`fraud_admission_policy_v1`. Every node then applies the same rule to every
+transaction, starting with the next block:
+
+| Field                          | Meaning                                                             |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `version`                      | Always `1`                                                          |
+| `enabled`                      | Turns the check on. The default is off                              |
+| `required_minimum_band`        | Lowest band that is accepted. If it is absent, nothing is checked   |
+| `missing_assessment_permitted` | Whether a transaction without an assessment is still accepted       |
+| `attesters`                    | Up to 256 scoring engines, each with an `engine_id` and a public key |
+
+The client gets an assessment from the scoring service before it signs, and
+puts the result in the transaction metadata:
+
+| Metadata key                 | Value                                                            |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `fraud_assessment_band`      | `low`, `medium`, `high`, or `critical`                           |
+| `fraud_assessment_tenant`    | Name of the payment provider that asked for the score            |
+| `fraud_assessment_score_bps` | The score, up to 10,000. It must match the band                  |
+| `fraud_assessment_envelope`  | The signed `FraudAssessment`, Norito-encoded, as base64          |
+| `fraud_assessment_digest`    | Hash of the assessment without its signature, as hexadecimal     |
+
+The node derives the expected band from the score on one of two scales:
+
+| Score is      | `low`       | `medium`    | `high`      | `critical`   |
+| ------------- | ----------- | ----------- | ----------- | ------------ |
+| 1,000 or less | 0-249       | 250-549     | 550-749     | 750-1,000    |
+| Above 1,000   | 1,001-2,499 | 2,500-5,499 | 5,500-7,499 | 7,500-10,000 |
+
+Use one scale in your scoring engine. On a scale of 0 to 10,000, avoid scores
+of 1,000 or less, because the node reads them on the smaller scale: a score of
+900 is `critical`.
+
+The envelope and the digest are required when the policy lists attesters. The node then
+checks the engine's signature, that the signed score equals the metadata
+score, and the digest.
+
+Know the limits before you rely on this check:
+
+- It rejects a band **below** the minimum. With `required_minimum_band` set
+  to `low`, every valid assessment passes, including `critical`. The check
+  proves that an engine scored something. It does not block risky payments.
+- The node does not read the engine's `decision`, and it does not compare
+  the assessment with the transaction. A signed assessment can be attached
+  to a different transaction. Your service must reject reuse.
+- Without attesters, the score is only a claim by the sender.
+- The metadata is public. Use a pseudonym for the tenant, and never include
+  customer data.
+- The built-in payment and private-settlement operations send no metadata,
+  so a policy that requires an assessment rejects them.
+
+`[fraud_monitoring]` in the node configuration holds only the scoring
+service's `service_endpoints`, `connect_timeout_ms` (500), and
+`request_timeout_ms` (1500). These settings cannot accept or reject a
+transaction.
+
+With telemetry enabled, `/metrics` reports the check:
+
+| Metric                               | Counts                                                         |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `fraud_psp_assessments_total`        | Assessments, by tenant and band                                |
+| `fraud_psp_missing_assessment_total` | Transactions without one, with cause `missing` or `permitted`  |
+| `fraud_psp_invalid_metadata_total`   | Malformed metadata, by field                                   |
+| `fraud_psp_attestation_total`        | Signature and digest results, by engine                        |
+| `fraud_psp_score_bps`                | Distribution of scores                                         |
+
+## Account Risk Records
+
+The ledger can also store a fee-multiplier policy and a risk value for each
+account. This part is called Hijiri. An update needs the
+`CanSetHijiriParameters` permission.
+
+These records have no effect on payments. No fee calculation reads them, and
+they do not block transactions or affect validators. Do not rely on them as a
+fraud control.
+
 ## Response Controls
 
 Design response actions before enabling alerts. A high-severity fraud case
@@ -76,7 +167,7 @@ should have a documented path from detection to containment:
 
 - notify the security, operations, and business owners responsible for the
   affected domain or asset definition
-- preserve the event cursor, block hash, transaction hash, authority, payload,
+- preserve the block height, block hash, transaction hash, authority, payload,
   and query snapshot used by the detection rule
 - pause application-side actions that are outside the ledger, such as checkout,
   withdrawal, signing, bridge, or settlement workflows
@@ -97,8 +188,8 @@ configuration.
 Store monitoring evidence in an append-only system that is separate from the
 validator data directory. Each alert should include:
 
-- event stream name and cursor
-- block height or block hash when available
+- event stream name and filter
+- block height and block hash
 - transaction hash and authority
 - affected account, domain, asset, role, trigger, or configuration ID
 - raw event payload or a canonical hash of it
@@ -115,7 +206,7 @@ or hash commitment that does not expose private details.
 - Enable the telemetry profile needed for `/metrics` and operator routes.
 - Subscribe to Torii event streams with narrow filters for the objects you
   monitor.
-- Persist event cursors so the monitor can resume without gaps.
+- Persist the last processed block height, and fill gaps after a reconnect.
 - Reconcile streams with paginated queries on a regular schedule.
 - Keep risk thresholds and allow lists in version-controlled configuration.
 - Test alert rules against historical blocks before enabling automated actions.
@@ -126,6 +217,7 @@ or hash commitment that does not expose private details.
 ## Related Pages
 
 - [Events](/blockchain/events.md)
+- [Stream events](/cookbook/stream-events.md)
 - [Filters](/blockchain/filters.md)
 - [Queries](/blockchain/queries.md)
 - [Permissions](/blockchain/permissions.md)

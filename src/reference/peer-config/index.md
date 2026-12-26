@@ -5,7 +5,27 @@ configuration changed through [`SetParameter`](/blockchain/instructions.md#setpa
 instructions. Production behavior must be represented in a configuration file
 or an on-chain parameter; environment variables are not feature gates.
 
+This page shows how to write a node file, split it into several files and check
+the result. For an introduction, see
+[Configure a node](/guide/configure/overview.md).
+
 Use [`--config`](../iroha3d-cli#arg-config) CLI argument to specify the path to the configuration file.
+
+`kagami node init` writes a working node file. The smallest useful file extends a
+file that all nodes share and adds the values of one node:
+
+```toml
+extends = "network.toml"
+data_dir = "."
+public_key = "ea0130..."
+
+[network]
+address = "0.0.0.0:1337"
+public_address = "203.0.113.7:1337"
+
+[torii]
+address = "127.0.0.1:8080"
+```
 
 ## Template
 
@@ -61,6 +81,21 @@ max_content_len = 2048
 The resulting configuration will be `chain` from `a.toml`, `max_content_len` from `b.toml`, and `torii.address` from
 `config.toml` (overwrites `b.toml`).
 
+These rules also apply:
+
+- A path in `extends` starts at the directory of the file that contains it.
+- An environment variable replaces the value from every file.
+- A list is one value. A later file replaces the whole list.
+- One node file can load at most 64 files, 32 levels deep. The files cannot refer
+  to each other in a circle and cannot be symbolic links.
+
 ## Troubleshooting
+
+Check a file without starting the node. The command reports missing, wrong and
+unknown settings:
+
+```bash
+iroha3d --config config.toml --check-config
+```
 
 Pass [`--trace-config`](../iroha3d-cli#arg-trace-config) CLI flag to see a trace of how configuration is read and parsed.

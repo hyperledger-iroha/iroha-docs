@@ -1,63 +1,55 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: e14be7d9314f26f40f6aa30678fddcfcfea39eda9b98016f1b2f84838203c548
+translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Taira-т холбогдоно уу {#connect-to-taira}
+# Taira-д холбогдох {#connect-to-taira}
 
 ## Үр дүн {#outcome}
 
-Taira-д хандаж болох эсэхийг баталгаажуулж, локал клиент тохиргооноос ганц протокол-стандарт I105 дансны ID-г гаргаж, криптографын гарын үсэг зурагчийг тестнет XOR-аар санхүүжүүлж, нэг төлбөрийн үнийн санал бүхий канарей гүйлгээг илгээ. Энэхүү жор нь Minamoto-д бичих үйлдлийг огт илгээдэггүй.
+Taira-д хүрч байгааг батлаад, дотоод клиентийн тохиргооноос каноник I105 дансны ID-г гаргаж, гарын үсэг зурагчийг туршилтын XOR-оор санхүүжүүлж, хураамжийг нь урьдчилан тооцоолсон нэг туршилтын гүйлгээ илгээнэ үү. Энэ жор Minamoto руу бичилт хэзээ ч илгээдэггүй.
 
-## Өмнөх шаардлага {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 эсвэл шинэчилсэн хувилбар, мөн одоогийн `iroha` ба `kagami` бинар файлууд.
-- A `taira.client.toml` нь Taira гинж, API төгсгөл цэг, дансны профайл, болон зориулалтын тестнет түлхүүртэйгээр бүтээгдсэн. [Taira Клиент тохиргоог үүсгэх](/mn/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)-ийг дагаж, файлыг эх үүсвэрийн хяналтаас гараас хадгална уу.
-- [Тестнет XOR-ийг Taira-оос авна уу](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)-аас бэлэн ажиллах `taira_faucet_claim.py`, клиент тохиргооны хажууд хадгалагдсан.
+- `curl`, `jq`, Python 3.11 ба түүнээс хойш, мөн [Iroha 3 суулгах](/mn/get-started/install-iroha.md) хуудаснаас авсан `iroha`, `kagami` программууд.
+- Taira гинж, сүлжээний ID, төгсгөлийн цэг, дансны профайл, зориулалтын туршилтын сүлжээний түлхүүрээр үүсгэсэн `taira.client.toml`. [Taira клиентийн тохиргоо үүсгэх](/mn/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) хэсгийг дагаж, файл болон түлхүүрийг эх кодын хяналтаас гадуур байлгана уу.
 
-## Алхамууд {#steps}
+## Алхмууд {#steps}
 
-### 1. Амьдралтай байдлыг бэлэн байдлаас салгаж үзэх {#_1-separate-liveness-from-readiness}
+### 1. Ажиллаж байгаа эсэхийг бэлэн эсэхээс нь ялгах {#_1-separate-liveness-from-readiness}
 
-`/livez` нь энгийн текст хэлбэрийн процесс амьдралын байдлын шалгагч юм. `/status`, `/health`, ба `/readyz` нь JSON-ыг буцаана. Ажиллаж буй нодууд шаардлагатай дэд систем бөглөрсөн үед readiness шалгагчуудаас `503`-ыг хууль ёсоор буцааж болно.
+`/livez` ба `/readyz` нь энгийн текст шалгалт, `/status` нь JSON буцаана. Ажиллаж буй зангилаа зөвшилцөлд хараахан оролцож чадахгүй үедээ `/readyz`-аас `503` буцаах нь хэвийн.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
-curl -sS -H 'Accept: application/json' \
-  -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
+curl -sS -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
 ```
 
-Зөвхөн `/livez`-г ашиглан процесс хариу өгч байгаа эсэхийг шийдэж ашигла. `/readyz`-ийг тээврийн нэвтрүүлэгт ашиглаж, `503`-г тасралт гэж үзэхээс өмнө түүний JSON хаагчийн дэлгэрэнгүй мэдээллийг шалга.
+`/livez`-г зөвхөн процесс хариулж байгаа эсэхийг тогтооход ашиглана уу. Ачаалал хүлээн авах эсэхэд `/readyz`-г ашиглана уу. Энэ нь `Ready`, эсвэл шалтгааныг нэрлэсэн нэг өгүүлбэртэй `503` хариулна.
 
-### 2. Нийтийн оношилгоог ажиллуулна уу {#_2-run-the-public-diagnostics}
+### 2. Нийтийн оношилгоог ажиллуулах {#_2-run-the-public-diagnostics}
 
-Энэ шалгалт зөвхөн унших зориулалттай бөгөөд криптографийн гарын үсэг зурж буй тохиргоог ачаалдаггүй:
+Энэ шалгалт зөвхөн унших зориулалттай бөгөөд гарын үсэг зурагчийн тохиргоог ачаалдаггүй:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Эмч хатуу DNS, TLS гинж, эсвэл API эцсийн цэгийн алдаа мэдээлэх үед бичиж үргэлжлүүлээгүй байх. Дүүрсэн олон нийтийн ээлж түр зуурын шинжтэй; хүлээгээд хязгаарлагдмал бодлоготойгоор дахин оролд.
+Оношилгоо DNS, TLS, гинж эсвэл төгсгөлийн цэгийн ноцтой гэмтэл мэдээлбэл бичилт рүү бүү үргэлжлүүл. Нийтийн дараалал дүүрэх нь түр зуурын; хүлээгээд, хязгаартай бодлогоор дахин оролдоно уу.
 
-### 3. Нууцыг хэвлэхгүйгээр Taira дансны ID-г гаргана уу {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Нууц түлхүүрийг хэвлэхгүйгээр Taira дансны ID-г гаргах {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Зөвхөн тохиргооноос олон нийтийн түлхүүрийг уншиж, дараа нь Taira I105 профайл ашиглан кодлоорой. `[account].domain` утга нь дамжуулалтын контекстыг хангадаг; энэ нь дансны ID-ийн хэсэг биш юм.
+Тохиргооноос зөвхөн нийтийн түлхүүрийг уншиж, Taira I105 профайлаар кодолно уу. Дансны ID домэйн агуулдаггүй.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -65,49 +57,49 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-Гаралт нь домайнгүй нэг протоколын стандарт I105 хаяг юм. `wallet@payments.universal` гэх мэт нэрс нь овог нэрлэсэн нэр бөгөөд хатуу дансны талбарт ашиглагдахаас өмнө шийдэгдэх ёстой.
+Гаралт нь домэйнгүй каноник I105 хаяг юм. `wallet@payments.universal` зэрэг нэр нь алиас бөгөөд дансны хатуу талбарт ашиглахаас өмнө тодорхойлуулах ёстой.
 
-### 4. Одоогийн Taira төлбөрийн хөрөнгийг шаардъя {#_4-claim-the-current-taira-fee-asset}
+### 4. Туршилтын XOR нэхэмжлэх {#_4-claim-testnet-xor}
 
-Тестнетийн санхүүжилтийн үйлчилгээний хариу нь төлбөрийн активын тодорхойлолтын жинхэнэ эх сурвалж юм. Өөр сүлжээнээс эсвэл хуучин гүйцэтгэлээс ID хуулбарлахын оронд буцаагдсан Base58 ID-г хадгал.
-
-```bash
-python3 ./taira_faucet_claim.py "$TAIRA_ACCOUNT_ID" \
-  | tee taira-faucet.json
-
-export TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet.json)"
-jq -n --arg gas_asset_id "$TAIRA_FEE_ASSET" \
-  '{gas_asset_id: $gas_asset_id}' > taira.tx-metadata.json
-```
-
-Үлдэгдлийг нэг минут хүртэл давтан шалгана. Санхүүжилтийн гүйлгээ харагдахаас өмнө faucet `202 Accepted` буцааж болно.
+Taira хураамжийг XOR (`xor#universal`)-оор авдаг. Токен түгээгчийн бодлогыг уншиж, гарын үсэгтэй нэхэмжлэл бэлтгээд, илгээнэ үү. Токен түгээгч данс байхгүй бол үүсгэж, нэхэмжлэлийн хураамжийг төлнө.
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`gas_asset_id` нь гүйлгээний мета өгөгдөл юм. Ил тод `--fee-payer authority` сонголт нь гарын үсэгтэй холбогдсон байдаг бөгөөд CLI гарын үсэг зурахаас өмнө нарийн төлбөрийн дүнгийн таамаглал авч чадна.
+`prepare` токен түгээгчийн ажлын нотолгооны бодлогыг бодож, гарын үсэгтэй нэхэмжлэлийг шинэ хавтсанд хадгална. `submit` түүнийг илгээж, үр дүнг хүлээнэ. Дараа нь үлдэгдлийг уншина уу:
 
-## Баталгаажуулах {#verify}
+```bash
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
+```
 
-Лог зааврыг илгээж, JSON протоколын үр дүнгийн бичлэгийг хадгалаад, Applied эцсийн байдлыг хүлээнэ үү. Мөн `--no-wait`-г орхих нь анхны илгээлтийг баталгаажуулалтыг хүлээхэд хүргэдэг; тодорхой статус уншиж үзэх нь эцсийн програм хангамжийн боловсруулалтын ажлын урсгалын төлөвийг нотолдог.
+`musubi wallet create`, дараа нь `musubi wallet fund` нь Musubi-ийн удирддаг түлхүүрээр ижил ажлыг хоёр командаар гүйцэтгэнэ.
+
+## Шалгах {#verify}
+
+Логийн заавар илгээж, JSON баримтыг хадгалаад, Applied эцэслэлтийг хүлээнэ үү. Тодорхой заасан `--fee-payer authority` сонголт нь гарын үсэг зурах зүйлийн нэг хэсэг бөгөөд CLI гарын үсэг зурахаасаа өмнө яг тодорхой хураамжийн урьдчилсан тооцооллыг авна. `--no-wait`-ийг орхивол илгээлт баталгаажуулалтыг хүлээнэ; тусад нь хийсэн статусын уншилт дамжлагын эцсийн төлөвийг нотолно.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-connect' \
+  tx ping --msg 'cookbook-connect' \
   > taira-connect-submission.json
 
 jq '{hash, fee_quote}' taira-connect-submission.json
@@ -115,27 +107,27 @@ TAIRA_TX_HASH="$(jq -er '.hash' taira-connect-submission.json)"
 
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000
 ```
 
-Эцсийн команд амжилттай болно зөвхөн гүйлгээ нь анхны `Applied` терминалын төлөвт хүрсний дараа. Туршилтын нотлох баримтанд криптографийн хэшийг хадгал; хувийн түлхүүр эсвэл бүхэл бүтэн клиент тохиргоог үүнтэй хамт хадгалахгүй.
+Сүүлийн команд гүйлгээ `Applied` төгсгөлийн төлөвт хүрсний дараа л амжилттай болно. Хэшийг туршилтын нотлох баримтад хадгална уу; хувийн түлхүүр эсвэл клиентийн бүтэн тохиргоог хэзээ ч хамт бүү хадгал.
 
-## Алдааг олох болон засах {#troubleshooting}
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-- `/livez` нь JSON гэж асуусан үед `406`-г буцаадаг, учир нь тэр API төгсгөл нь `text/plain` байдаг. Дээрх шиг `Accept: text/plain`-г илгээнэ үү.
-- `/health` эсвэл `/readyz` нь `/livez` ба `/status` ажиллаж байгаа ч машин уншигдах боломжтой саадаар `503` буцааж магадгүй. Тэр саадыг засах эсвэл хүлээнэ үү; түлхүүрийг дахин үүсгэх нь зангилааны бэлэн байдалд нөлөөлөхгүй.
-- Faucet-ийн `502`, хугацаа хэтрэлт эсвэл хуучирсан proof-of-work тулгуур нь нийтийн үйлчилгээний алдаа юм. Шинэ таавар авч, дараа дахин оролдоно уу.
-- A I105 урд талын алдаа нь олон нийтийн түлхүүрийг буруу профилд кодлосон гэсэн үг юм. `iroha tools address convert --profile taira`-ыг дахин ажиллуулна уу.
-- Төлбөрийн үнийн санал татгалзах нь ихэвчлэн зөвшөөрлийн эрхийг санхүүжүүлээгүй, төлбөрийн хөрөнгийн метадата хуучирсан, эсвэл тодорхой төлбөр төлөгчийг сонгоогүй гэсэн утгатай.
-- Бүртгэл, гаргалт, эсвэл нэрийн сангийн удирдлагыг энэ канарын амжилттай болсон ч дахин татгалзаж болно. Эдгээр үйлдлүүд нь тусдаа програмын гүйцэтгэх орчны зөвшөөрлийг шаарддаг; Taira эрх олгогдоогүй үед үүсгэсэн дотоод сүлжээг дээр тэдгээрийг дасгал хийж турш.
+- `/livez` ба `/status` ажиллаж байхад `/readyz` `503` буцааж болно. Зангилааг хүлээнэ үү; түлхүүрийг дахин үүсгэх нь түүний бэлэн байдлыг өөрчлөхгүй.
+- Токен түгээгчийн `404` нь байршуулалтад токен түгээгч байхгүйг илтгэнэ. `502` эсвэл хугацаа хэтрэх нь нийтийн үйлчилгээний гэмтэл; дараа дахин оролдоно уу. `submit` тасалдсан бол өөр нэхэмжлэл бэлтгэхээс өмнө `taira account faucet resume --journal ./taira-faucet-journal`-г ажиллуулна уу.
+- Сүлжээний ID-ийн алдаа нь Taira дахин эхлүүлэгдсэн эсвэл тохиргоо өөр сүлжээнийх болохыг илтгэнэ. `network_id`-г операторын нийтэлсэн утгатай харьцуулна уу.
+- I105 угтварын алдаа нь нийтийн түлхүүрийг буруу профайлаар кодолсон гэсэн үг. `iroha tools address convert --profile taira`-г дахин ажиллуулна уу.
+- Хураамжийн урьдчилсан тооцооллоос татгалзах нь ихэвчлэн эрх бүхий дансанд XOR байхгүй, эсвэл хураамж төлөгчийг тодорхой сонгоогүй гэсэн үг.
+- Энэ туршилт амжилттай болсны дараа ч бүртгэх, шинээр гаргах, нэрийн орон зай удирдах үйлдлээс татгалзаж болно. Тэдгээр үйлдэлд рантаймын тусдаа зөвшөөрөл шаардлагатай; Taira-ийн эрх олгогдоогүй бол үүсгэсэн дотоод сүлжээнд урьдчилан туршина уу.
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
 
-- [Taira CLI оношилгоо ба канар эх сурвалж нь түгжсэн эх кодын шинэчлэлд байна](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/taira.rs)
-- [Тодорхой төлбөрийн сонголт ба CLI илгээх эх сурвалжийг хатгасан эх кодын хувилбараас](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Taira данс болон туршилтын сүлжээний санхүүжилтийн үйлчилгээний гарын авлага](/mn/get-started/sora-nexus-dataspaces.md)
-- [Клиент тохиргоо](/mn/guide/configure/client-configuration.md)
+- [Бэхэлсэн коммит дахь Taira CLI-ийн оношилгоо ба токен түгээгчийн эх код](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/taira.rs)
+- [Бэхэлсэн коммит дахь хураамжийг тодорхой сонгох ба CLI-аар илгээх эх код](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Taira данс ба токен түгээгчийн гарын авлага](/mn/get-started/sora-nexus-dataspaces.md)
+- [Клиентийн тохиргоо](/mn/guide/configure/client-configuration.md)
 - [Гүйлгээ](/mn/blockchain/transactions.md)

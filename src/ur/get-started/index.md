@@ -1,56 +1,59 @@
 ---
 translation_locale: ur
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 پہلی ریلیز کا Hyperledger Iroha پلیٹ فارم ہے۔ یہ ایک تعیناتی کوڈ بیس سے خود میزبان نیٹ ورک اور کثیر ڈیٹا اسپیس SORA Nexus کی تعیناتی ماڈل کی حمایت کرتا ہے۔
+Iroha 3 ایک بلاک چین پلیٹ فارم ہے جس پر آپ اکاؤنٹس اور اثاثے رجسٹر کر سکتے ہیں، انہیں واضح اجازتوں کے تحت منتقل کر سکتے ہیں، اور اسمارٹ کنٹریکٹس چلا سکتے ہیں۔ یہی سافٹ ویئر آپ کا خود ہوسٹ کردہ نیٹ ورک بھی چلاتا ہے اور SORA Nexus بھی، جو ڈیٹا اسپیسز میں تقسیم شدہ نیٹ ورک ہے۔
 
-ایک اعلی سطح پر، Iroha 3 یکجا کرتا ہے:
+مجموعی طور پر Iroha 3 ان چیزوں کو یکجا کرتا ہے:
 
-- تعیناتی عمل اور اسٹوریج
-- Iroha پورٹیبل سمارٹ معاہدوں کے لئے ورچوئل مشین (IVM)
-- Norito بطور معیاری سیریلائزیشن فارمیٹ
-- Torii کلائنٹ، آپریٹر اور ایپ کی طرف رخ کرنے والے کے لئے APIs
-- Sumeragi ڈیٹا کی لازمی دستیابی اور قابل اعتماد نشریات کے ساتھ اتفاق رائے
-- علیحدہ علیحدہ منسلک انسانی پڑھنے کے قابل عرفی ناموں والے ڈومینلیس کینونیکل اکاؤنٹس
+- ڈیٹرمنسٹک عمل درآمد اور اسٹوریج
+- پورٹیبل اسمارٹ کنٹریکٹس کے لیے Iroha ورچوئل مشین (IVM)
+- کینونیکل ترسیلی فارمیٹ کے طور پر Norito
+- کلائنٹس، آپریٹرز اور ایپلیکیشنز کے API کے لیے Torii
+- Sumeragi، بازنطینی خرابیوں کو برداشت کرنے والا اتفاقِ رائے کا پروٹوکول، جو بلاکس کو حتمی کرتا ہے
+- ڈومین کے بغیر کینونیکل اکاؤنٹس، جن سے پڑھنے میں آسان عرفی نام الگ سے منسلک کیے جاتے ہیں
 
 ## فوری آغاز {#quickstart}
 
-اگر آپ صفر سے شروع کر رہے ہیں تو، درج ذیل صفحات کو ترتیب دیں:
+اگر آپ بالکل نئے سرے سے شروع کر رہے ہیں تو یہ صفحات اسی ترتیب سے پڑھیں:
 
-1. [Iroha 3](/ur/get-started/install-iroha.md) انسٹال کریں
-2. [لانچنگ Iroha 3](/ur/get-started/launch-iroha.md)
-3. [Iroha 3 کے ذریعے CLI](/ur/get-started/operate-iroha-via-cli.md) پر کام کریں
-4. [SORA Nexus ڈیٹا بیسوں](/ur/get-started/sora-nexus-dataspaces.md) سے رابطہ کریں
-5. [سپانسر نجی ڈیٹا اسپیس فیسیں](/ur/get-started/private-dataspace-fee-sponsor.md)
+1. [Iroha 3 انسٹال کریں](/ur/get-started/install-iroha.md)
+2. [Iroha 3 شروع کریں](/ur/get-started/launch-iroha.md)
+3. [CLI سے Iroha 3 چلائیں](/ur/get-started/operate-iroha-via-cli.md)
+4. [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md)
+5. [نجی ڈیٹا اسپیس کے لیے فیس اسپانسر کریں](/ur/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+پھر مختصر اور قابلِ تصدیق [عملی مثالیں](/ur/cookbook/) دیکھیں: اثاثے، NFT، اجازتیں، ٹرگرز، ملٹی سگ، کنٹریکٹس اور والیٹس۔
 
-اس سائٹ میں دستاویزی طور پر درج موجودہ SDK داخلہ پوائنٹس:
+## SDK {#sdks}
+
+اس سائٹ پر SDK کے یہ موجودہ ابتدائی صفحات دستیاب ہیں:
 
 - [Rust](/ur/guide/tutorials/rust.md)
 - [Python](/ur/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/ur/guide/tutorials/javascript.md)
-- [Kotlin،Android، اور جاوا ](/ur/guide/tutorials/kotlin-java.md)
+- [Kotlin، Android اور Java](/ur/guide/tutorials/kotlin-java.md)
 - [Swift اور iOS](/ur/guide/tutorials/swift.md)
+- [C# اور .NET](/ur/guide/tutorials/csharp.md)
 
-## آپریٹر حوالہ جات {#operator-references}
+## آپریٹرز کے لیے حوالہ جات {#operator-references}
 
-وہ صفحات جن کا آپ نیٹ ورک چلانے کے دوران زیادہ تر استعمال کریں گے:
+نیٹ ورک چلاتے وقت آپ یہ صفحات سب سے زیادہ استعمال کریں گے:
 
-- [Iroha بائنریوں کے ساتھ کام کرنا](/ur/reference/binaries.md)
-- [پیدائش کا حوالہ](/ur/reference/genesis.md)
-- [Torii اختتام پوائنٹس](/ur/reference/torii-endpoints.md)
-- [SORA Nexus ڈیٹا بیسوں](/ur/get-started/sora-nexus-dataspaces.md) سے رابطہ کریں
-- [سپانسر نجی ڈیٹا اسپیس فیسیں](/ur/get-started/private-dataspace-fee-sponsor.md)
-- [مطابقت میٹرکس ](/ur/reference/compatibility-matrix.md)
+- [Iroha بائنریز کے ساتھ کام کرنا](/ur/reference/binaries.md)
+- [جینیسس کا حوالہ](/ur/reference/genesis.md)
+- [Torii اینڈ پوائنٹس](/ur/reference/torii-endpoints.md)
+- [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md)
+- [نجی ڈیٹا اسپیس کے لیے فیس اسپانسر کریں](/ur/get-started/private-dataspace-fee-sponsor.md)
+- [مطابقت کی میٹرکس](/ur/reference/compatibility-matrix.md)
 
 ## مزید جانیں {#learn-more}
 
-- [Iroha ماخذ ذخیرہ](https://github.com/hyperledger-iroha/iroha)
-- [دستاویزات کا ماخذ ذخیرہ](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha کی سورس ریپوزٹری](https://github.com/hyperledger-iroha/iroha)
+- [دستاویزات کی سورس ریپوزٹری](https://github.com/hyperledger-iroha/iroha-docs)

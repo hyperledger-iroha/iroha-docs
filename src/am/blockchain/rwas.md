@@ -1,89 +1,99 @@
 ---
 translation_locale: am
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # የገሃዱ ዓለም ንብረቶች {#real-world-assets}
 
-የገሃዱ ዓለም ንብረቶች (RWAs) ባለቤትነታቸው ወይም ቁጥጥራቸው በሰንሰለት ላይ ክትትል የሚደረግባቸው ከሰንሰለት ውጪ ያሉ ንብረቶችን ሞዴል። በ Iroha፣ RWA የተፈጠረ መለያ፣ የባለቤት መለያ፣ ብዛት፣ የንግድ ሜታዳታ፣ አመጣጥ እና አማራጭ የህይወት ዑደት መቆጣጠሪያዎች ያለው የተመዘገበ የብሎክቼይን መዝገብ ዕጣ ነው።
+የገሃዱ ዓለም ንብረቶች (RWA) ከሰንሰለቱ ውጭ ያሉ ንብረቶችን ይወክላሉ። የእነዚህን ንብረቶች ባለቤትነት ወይም ቁጥጥር በሰንሰለቱ ላይ ይከታተላሉ። በIroha ውስጥ RWA በመዝገቡ ላይ የተመዘገበ ጥቅል ነው። ሥርዓቱ ያመነጨለት መታወቂያ፣ የባለቤት መለያ፣ መጠን፣ የንግድ ሜታዳታና የአመጣጥ ታሪክ አሉት። እንደ አስፈላጊነቱ የሕይወት ዑደቱ መቆጣጠሪያዎችም ሊኖሩት ይችላሉ።
 
-RWAs ከቁጥር የንብረት ቀሪ ሒሳቦች የተለዩ ናቸው -
+::: warning
 
-- የቁጥር ንብረት በሂሳብ የተያዘ የፈንገስ ቀሪ ሂሳብ ነው
-- NFT አንድ ባለቤት ያለው ልዩ በሰንሰለት ላይ ያለ መዝገብ ነው
-- አንድ RWA የንግድ ሜታዳታ፣ ብዛት፣ መያዣ፣ በረዶ፣ የመቤዠት ሁኔታ፣ አመጣጥ እና የመቆጣጠሪያ ፖሊሲን ሊሸከም የሚችል ብዙ ነው።
+ነባሪው አስፈጻሚ በጀነሲስ ብሎክ ውስጥም ጭምር ሁሉንም የRWA ትእዛዞች ውድቅ ያደርጋል። ይህን አስፈጻሚ በሚጠቀም መረብ ላይ የRWA ውሂብ ማንበብ ይችላሉ፣ ግን ማንም ጥቅል መመዝገብ ስለማይችል የንባብ ጥያቄዎቹ ምንም አይመልሱም። RWA ለመጠቀም አውታረ መረቡ `RwaInstructionBox`ን የሚቀበል [አስፈጻሚ](/am/blockchain/permissions.md#runtime-validators) መጫን አለበት። ቀሪው የገጹ ክፍል ትእዛዞቹ በእንዲህ ያለ መረብ ላይ የሚፈጽሙትን ይገልጻል።
 
-የብሎክቼይን መዝገብ ከፈንገስ ቀሪ ሒሳብ ብቻ ይልቅ የተወሰነ ከሰንሰለት ውጪ ያለውን ዕጣ መወከል ሲፈልግ RWAs ይጠቀሙ።
+:::
 
-## RWA ሎጥ {#rwa-lot}
+ነባሪውን አስፈጻሚ በሚጠቀም መረብ ላይ ከሰንሰለቱ ውጭ ያለን ንብረት ለመወከል፣ ሊከፋፈል ለሚችል መጠን [በቁጥር የሚለካ ንብረት](/am/blockchain/assets.md)፣ ለአንድ ነጠላ ንጥል [NFT](/am/blockchain/nfts.md)፣ ለዕዳ ደግሞ [ቦንድ](/am/blockchain/financial-instruments.md#bonds) ይጠቀሙ።
 
-አንድ RWA ዕጣ የሚከተሉትን ያጠቃልላል
+RWA በቁጥር ከሚገለጹ የንብረት ቀሪ ሒሳቦች ይለያሉ፦
 
-- `id` የመነጨው ነጠላ ፕሮቶኮል-መደበኛ RWA መለያ፣ እንደ `<hash>$<domain>` ይታያል።
-- `owned_by` በአሁኑ ጊዜ የዕጣው ባለቤት የሆነው መለያ
-- `quantity` በዕጣ የተወከለው እጅግ በጣም ጥሩ መጠን
-- `spec` እንደ አስርዮሽ መለኪያ ያሉ የብዛታ ዝርዝር
-- `primary_reference` ዋናው ከሰንሰለት ውጪ ፕሮቶኮል የውጤት መዝገብ፣ የምስክር ወረቀት፣ ደረሰኝ ወይም የመመዝገቢያ ማጣቀሻ
-- `status` አማራጭ የንግድ ሁኔታ ጽሑፍ
-- `metadata` የታመቀ JSON ሜዳዎች ለንግድ አውድ እና መረጃ ጠቋሚ ጥቅም ላይ ይውላሉ
-- `parents` ይህንን ዕጣ ለማግኘት ጥቅም ላይ የዋሉ ምንጭ ዕጣዎች
-- `controls` የመቆጣጠሪያ መለያዎች፣ የመቆጣጠሪያ ሚናዎች እና የነቁ የመቆጣጠሪያ ስራዎች
-- `is_frozen` እና `held_quantity` በሶፍትዌር ማስፈጸሚያ አካባቢ የሚተገበር የህይወት ዑደት ሁኔታ
+- በቁጥር የሚገለጽ ንብረት በአንድ መለያ የተያዙ እርስ በርስ የሚተካኩ ዩኒቶች ቀሪ ሒሳብ ነው
+- NFT አንድ ባለቤት ብቻ ያለውና በሰንሰለቱ ላይ የሚገኝ ልዩ የመዝገብ ግቤት ነው
+- RWA የንግድ ሜታዳታ፣ መጠን፣ ተይዘው የቆዩ መጠኖች፣ እገዳዎች፣ የመዋጀት ሁኔታ፣ የአመጣጥ ታሪክና የተቆጣጣሪ ፖሊሲ ሊኖሩት የሚችል ጥቅል ነው
 
-በሰንሰለት ላይ ያለውን ጭነት የታመቀ ያድርጉት። ትላልቅ ህጋዊ ሰነዶችን፣ የፍተሻ ሪፖርቶችን እና የኦዲት ቅርቅቦችን ከ WSV ውጭ ያከማቹ፣ ከዚያ የምስጠራ ዳይጀስት እሴት፣ URI፣ SoraFS መንገድ ወይም ቴክኒካል አንጸባራቂ ማጣቀሻ በ RWA ሜታዳታ ውስጥ ያስቀምጡ።
+መዝገቡ እርስ በርስ የሚተካኩ ዩኒቶችን ቀሪ ሒሳብ ብቻ ከማሳየት ባለፈ ከሰንሰለቱ ውጭ ያለን የተወሰነ ጥቅል መወከል ሲኖርበት RWA ይጠቀሙ።
 
-## መለያዎች {#identifiers}
+## የRWA ጥቅል {#rwa-lot}
 
-`RegisterRwa` በደንበኛ የተመረጠውን `id` አይቀበልም እና `owner` መስክን አይቀበልም።. የግብይት ፈቃድ ርእሰ መምህሩ የመጀመሪያ `owned_by` መለያ ይሆናል፣ እና የሶፍትዌር ማስፈጸሚያ አካባቢ በዒላማው ጎራ ውስጥ `RwaId` ያመነጫል።.
+የRWA ጥቅል የሚከተሉትን ይይዛል፦
 
-የ RWA መታወቂያ ጽሑፋዊ ቅጽ -
+- `id`፦ ሥርዓቱ ያመነጨው መደበኛ የRWA መታወቂያ። በ`<hash>$<domain>` ቅርጽ ይታያል
+- `owned_by`፦ በአሁኑ ጊዜ የጥቅሉ ባለቤት የሆነው መለያ
+- `quantity`፦ ጥቅሉ ከሚወክለው መጠን ውስጥ ገና በስርጭት ላይ ያለው
+- `spec`፦ የመጠን አገላለጽ ዝርዝር፣ ለምሳሌ ከአሥርዮሽ ነጥቡ በኋላ የሚመጡ አኃዞች ብዛት
+- `primary_reference`፦ ከሰንሰለቱ ውጭ ያለውን ደረሰኝ፣ የምስክር ወረቀት፣ የክፍያ መጠየቂያ ወይም መዝገብ የሚጠቁም ዋና ማጣቀሻ
+- `status`፦ የንግድ ሁኔታውን የሚገልጽ አማራጭ ጽሑፍ
+- `metadata`፦ የንግድ አውዱን ለማሳየትና መረጃ ጠቋሚ ለማዘጋጀት የሚያገለግሉ አጭር የJSON መስኮች
+- `parents`፦ ይህ ጥቅል የተፈጠረባቸው መነሻ ጥቅሎች
+- `controls`፦ የተቆጣጣሪ መለያዎች፣ የተቆጣጣሪ ሚናዎችና ለተቆጣጣሪዎች የነቁ ክዋኔዎች
+- `is_frozen` እና `held_quantity`፦ ራንታይሙ የሚያስከብረው የሕይወት ዑደት ሁኔታ
+
+በሰንሰለቱ ላይ የሚቀመጠውን ይዘት መጠን አነስተኛ ያድርጉ። ትልልቅ የሕግ ሰነዶችን፣ የቁጥጥር ሪፖርቶችንና የኦዲት ሰነዶች ጥቅሎችን ከWSV ውጭ ያከማቹ። ከዚያ የሃሽ ውጤት፣ URI፣ የSoraFS ዱካ ወይም የገላጭ ፋይል ማጣቀሻ በRWA ሜታዳታ ውስጥ ያስገቡ።
+
+## መታወቂያዎች {#identifiers}
+
+`RegisterRwa` ጠሪው የመረጠውን `id` አይቀበልም፣ የ`owner` መስክም አይቀበልም። ለግብይቱ ኃላፊነት ያለበት መለያ የመጀመሪያው የ`owned_by` መለያ ይሆናል። ራንታይሙም `RwaId`ን በታለመው ጎራ ውስጥ ያመነጫል።
+
+የRWA ID በጽሑፍ ሲገለጽ የሚከተለውን ቅርጽ ይይዛል፦
 
 ```text
 <generated-hash>$<domain>
 ```
 
-ለምሳሌ:
+ለምሳሌ፦
 
 ```text
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-አፕሊኬሽኖች የንግድ መለያቸውን በ`primary_reference` ወይም `metadata` ውስጥ ማከማቸት አለባቸው፣ ከዚያም የተፈጠረውን `RwaId` ከ`RwaEvent::Created`፣ `FindRwas`፣ `/v1/rwas` ወይም ግብይቱ ከተጠናቀቀ በኋላ የተቀመጠውን የአሳሽ መንገድ ያግኙ።
+መተግበሪያዎች የንግድ መታወቂያቸውን በ`primary_reference` ወይም በ`metadata` ውስጥ ማስቀመጥ ይገባቸዋል። ግብይቱ ከጸደቀ በኋላ ሥርዓቱ ያመነጨውን `RwaId` ከ`RwaEvent::Created`፣ ከ`FindRwas`፣ ከ`/v1/rwas` ወይም ከመዝገብ አሳሹ የመዳረሻ መስመሮች ስብስብ ማግኘት ይገባቸዋል።
 
 ## የሕይወት ዑደት {#lifecycle}
 
-የተለመዱ RWA የስራ ፍሰቶች የሚከተሉትን ያካትታሉ
+ከተለመዱት የRWA የሥራ ሂደቶች መካከል የሚከተሉት ይገኙበታል፦
 
-|ቀዶ ጥገና|የተተገበረ ባህሪ|
+| ክዋኔ | አሠራር |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa`|በጎራ ውስጥ የመነጨ መታወቂያ ዕጣ ይፍጠሩ; የግብይት ፈቃድ ርእሰ መምህሩ `owned_by` ይሆናል።|
-|`TransferRwa`|ብዛቱን ወደ ሌላ መለያ ያንቀሳቅሱት። ሙሉ ዝውውር ሊለወጥ ይችላል `owned_by`። ከፊል ዝውውር የተፈጠረ መታወቂያ ያለው የተለየ የልጅ ዕጣ ይፈጥራል።|
-|`HoldRwa`|የመጠባበቂያ ብዛት። የተዋቀረ መቆጣጠሪያ እና `hold_enabled` ያስፈልገዋል።|
-|`ReleaseRwa`|የተያዘውን መጠን ያስወግዱ። የተዋቀረ መቆጣጠሪያ ያስፈልገዋል እና `hold_enabled`።|
-|`FreezeRwa`|ተራ የባለቤት ስራዎችን አግድ። የተዋቀረ መቆጣጠሪያ እና `freeze_enabled` ያስፈልገዋል።|
-|`UnfreezeRwa`|ተራ የባለቤት ስራዎችን እንደገና አንቃ። የተዋቀረ መቆጣጠሪያ እና `freeze_enabled` ያስፈልገዋል።|
-|`RedeemRwa`|መጠኑን ከስርጭት በቋሚነት ይቀንሱ። `redeem_enabled` እውነት በሚሆንበት ጊዜ ባለቤቱ ወይም ተቆጣጣሪው ሊያቀርቡት ይችላሉ።|
-|`MergeRwas`|ከወላጅ ዕጣዎች የሚመጡ መጠኖችን ከተመሳሳይ ጎራ እና ዝርዝር መግለጫ ጋር ወደ የመነጨ የልጅ ዕጣ ያዋህዱ።|
-|`ForceTransferRwa`|በመቆጣጠሪያ ፍሰት ውስጥ መጠኑን ያንቀሳቅሱ። የተዋቀረ መቆጣጠሪያ ያስፈልገዋል እና `force_transfer_enabled`።|
-|`SetRwaControls`|የሎጥ መቆጣጠሪያ ፖሊሲን ይተኩ። ባለቤቱን ወይም ተቆጣጣሪውን ይጠይቃል።|
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>`|የሎጥ ሜታዳታን ያዘምኑ። ባለቤቱን ወይም ተቆጣጣሪውን ይፈልጋል; የቀዘቀዙ ዕጣዎች መቆጣጠሪያ ያስፈልጋቸዋል።|
+| `RegisterRwa` | በአንድ ጎራ ውስጥ ሥርዓቱ ID የሚያመነጭለት ጥቅል ይፈጥራል። ለግብይቱ ኃላፊነት ያለበት መለያ `owned_by` ይሆናል። |
+| `TransferRwa` | መጠንን ወደ ሌላ መለያ ያስተላልፋል። ሙሉውን ማስተላለፍ `owned_by`ን ሊቀይር ይችላል። በከፊል ሲተላለፍ ሥርዓቱ ID የሚያመነጭለት የተለየ ንዑስ ጥቅል ይፈጠራል። |
+| `HoldRwa` | የተወሰነ መጠን ይዞ ያቆያል። በውቅሩ የተመደበ ተቆጣጣሪና `hold_enabled` ያስፈልጋሉ። |
+| `ReleaseRwa` | ተይዞ የቆየውን መጠን ይለቃል። በውቅሩ የተመደበ ተቆጣጣሪና `hold_enabled` ያስፈልጋሉ። |
+| `FreezeRwa` | የባለቤቱን መደበኛ ክዋኔዎች ያግዳል። በውቅሩ የተመደበ ተቆጣጣሪና `freeze_enabled` ያስፈልጋሉ። |
+| `UnfreezeRwa` | የባለቤቱን መደበኛ ክዋኔዎች እንደገና ያነቃል። በውቅሩ የተመደበ ተቆጣጣሪና `freeze_enabled` ያስፈልጋሉ። |
+| `RedeemRwa` | የተወሰነ መጠን በቋሚነት ከስርጭት ያስወጣል። የ`redeem_enabled` እሴት እውነት ሲሆን ባለቤቱ ወይም ተቆጣጣሪ ሊያስገባው ይችላል። |
+| `MergeRwas` | ጎራቸውና ዝርዝር መግለጫቸው አንድ የሆነ የመነሻ ጥቅሎችን መጠን በአንድ አዲስ ተዋጽኦ ጥቅል ውስጥ ያጣምራል። አዲሱ ጥቅል የቁጥጥር ዘዴዎች የሉትም። |
+| `ForceTransferRwa` | በተቆጣጣሪው የሥራ ሂደት በኩል መጠንን ያስተላልፋል። በውቅሩ የተመደበ ተቆጣጣሪና `force_transfer_enabled` ያስፈልጋሉ። |
+| `SetRwaControls` | የጥቅሉን የቁጥጥር ፖሊሲ በአዲስ ይተካል። ይህን ማድረግ የሚችለው ባለቤቱ ወይም ተቆጣጣሪ ነው። |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | የጥቅሉን ሜታዳታ ያዘምናል። ይህን ማድረግ የሚችለው ባለቤቱ ወይም ተቆጣጣሪ ነው። ጥቅሉ ከታገደ ግን ተቆጣጣሪ ብቻ ነው ማዘመን የሚችለው። |
 
-በአሁኑ ኮድ ውስጥ የ `UnregisterRwa` መመሪያ የለም። የተወከለው መጠን ሲደርስ፣ ጥቅም ላይ ሲውል፣ ሲጠናቀቅ ወይም በሌላ መንገድ ከዝውውር ሲወጣ፣ ከሰንሰለት ውጭ ያለውን ሎት በ `RedeemRwa` ከዝውውር ያስወግዱ።
+ለብቻው ተይዞ የቆየን መጠን ማስተላለፍ፣ ማዋሃድ፣ መዋጀት ወይም በግድ ማስተላለፍ አይቻልም። አንድ ጥቅል እንዳይንቀሳቀስ ታግዶ ሳለ ሊያስተላልፈው፣ ሊያዋህደው ወይም ሊዋጀው የሚችለው ተቆጣጣሪ ብቻ ነው።
 
-## ሜታዳታ እና መቆጣጠሪያዎች {#metadata-and-controls}
+`UnregisterRwa` የሚባል ትእዛዝ የለም። የተወከለው መጠን ለተቀባዩ ሲሰጥ፣ ፍጆታ ላይ ሲውል፣ ሒሳቡ ሲወራረድ ወይም በሌላ መንገድ ከስርጭት ሲወጣ ከሰንሰለቱ ውጭ ያለውን ጥቅል በ`RedeemRwa` ከአገልግሎት ያውጡ።
 
-መተግበሪያዎች ዕጣውን ለይተው እንዲያውቁ ለሚረዱ የታመቀ እውነታዎች ሜታዳታ ይጠቀሙ -
+## ሜታዳታና መቆጣጠሪያዎች {#metadata-and-controls}
 
-- የንብረት ክፍል፣ ሰጪ፣ ጠባቂ ወይም የመመዝገቢያ ማጣቀሻ
-- መጋዘን፣ ቮልት፣ ISIN፣ ደረሰኝ ወይም የምስክር ወረቀት መለያዎች
-- የምስክር ወረቀት እና ህጋዊ ሰነዶች የይዘት ምስጠራ ሃሽ
-- SoraFS ለትላልቅ ማስረጃ ጥቅሎች ዱካዎች ወይም ቴክኒካዊ አንጸባራቂ ማጣቀሻዎች
-- ከሰንሰለት ውጪ አገልግሎቶች ጥቅም ላይ የሚውሉ ብስለት፣ ስልጣን ወይም ተገዢነት መለያዎች
+መተግበሪያዎች ጥቅሉን ለይተው እንዲያውቁና እንዲያረጋግጡ የሚረዱ አጫጭር መረጃዎችን በሜታዳታ ውስጥ ያስቀምጡ፦
 
-የተተገበረው `RwaControlPolicy` እነዚህ መስኮች አሉት -
+- የንብረት ምድብ፣ አውጪ፣ በአደራ የሚጠብቅ አካል ወይም የመዝገብ ማጣቀሻ
+- የመጋዘን፣ የካዝና፣ የISIN፣ የክፍያ መጠየቂያ ወይም የምስክር ወረቀት መታወቂያዎች
+- የምስክርነቶችና የሕግ ሰነዶች ይዘት ሃሾች
+- ለትልልቅ የማስረጃ ጥቅሎች የSoraFS ዱካዎች ወይም የገላጭ ፋይል ማጣቀሻዎች
+- ከሰንሰለቱ ውጭ ያሉ አገልግሎቶች የሚጠቀሙባቸው የክፍያ ጊዜ መድረሻ፣ የሕግ ሥልጣን ክልል ወይም የደንብ ተገዢነት መለያ ምልክቶች
+
+`RwaControlPolicy` የሚከተሉት መስኮች አሉት፦
 
 ```json
 {
@@ -96,45 +106,67 @@ RWAs ከቁጥር የንብረት ቀሪ ሒሳቦች የተለዩ ናቸው -
 }
 ```
 
-የመቆጣጠሪያ መለያዎች እና ሚናዎች በተዛማጅ የቡሊያን ባንዲራዎች የነቁትን ስራዎች ብቻ ማከናወን ይችላሉ። የአሁኑ የቁጥጥር ጭነት የመቆጣጠሪያ ማንነቶችን እና የአሠራር ባንዲራዎችን ይዟል። የተፈቀዱ ዝርዝሮችን እና የጎጆ `transfers` ህጎችን ያስተላልፉ ከዚህ ጭነት ውጭ ናቸው።
+ተቆጣጣሪ መለያዎችና ሚናዎች ሊፈጽሙ የሚችሉት በየተጓዳኙ የቡሊያን ማብሪያና ማጥፊያ የነቁ ክዋኔዎችን ብቻ ነው። ፖሊሲው ዝውውር የተፈቀደላቸውን አካላት ዝርዝር አይይዝም።
 
-## መጠይቆች፣ ክስተቶች፣ እና APIs {#queries-events-and-apis}
+## የንባብ ጥያቄዎች፣ ክስተቶችና API {#queries-events-and-apis}
 
-ጥቅም [`FindRwas`](/am/reference/queries.md#assets-nfts-and-rwas) የተመዘገበውን ለመዘርዘር RWA ብዙ። የቀጥታ ዝመናዎችን የሚያስፈልጋቸው መተግበሪያዎች መመዝገብ ይችላሉ [`Rwa` የውሂብ ክስተቶች](/am/blockchain/filters.md#data-event-filters) ለተፈጠረ ፣ ለተለወጠ ፣ ለተከፋፈለ ፣ ለተዋሃደ ፣ ለተዋጀ ፣ የቀዘቀዘ ፣ ያልቀዘቀዘ ፣ ተይዟል፣ ተለቀቀ፣ በግዳጅ የተላለፈ፣ ቁጥጥሮች-ተለውጠዋል እና ሜታዳታ ክስተቶች።
+የተመዘገቡትን የRWA ጥቅሎች ለመዘርዘር [`FindRwas`](/am/reference/queries.md#assets-nfts-and-rwas) ይጠቀሙ። ለውጦች ወዲያውኑ እንዲደርሷቸው የሚፈልጉ መተግበሪያዎች የ[`Rwa` ውሂብ ክስተቶች](/am/blockchain/filters.md#data-event-filters) እንዲደርሷቸው ሊመዘገቡ ይችላሉ። እነዚህም ጥቅል ሲፈጠር፣ ባለቤቱ ሲቀየር፣ ሲከፈል፣ ሲዋሃድ፣ ሲዋጅ፣ ሲታገድ፣ እገዳው ሲነሳ፣ መጠን ተይዞ ሲቆይና ሲለቀቅ፣ ጥቅሉ በግዳጅ ሲተላለፍ ወይም መቆጣጠሪያዎቹ ሲቀየሩ የሚፈጠሩ ክስተቶችንና የሜታዳታ ክስተቶችን ያካትታሉ።
 
-Torii እንደ ሰንሰለት-ሁኔታ መንገዶችን ያጋልጣል `/v1/rwas` እና `/v1/rwas/query`, በተጨማሪም እንደ አሳሽ መንገዶች `/v1/explorer/rwas` እና `/v1/explorer/rwas/{rwa_id}` ያ መንገድ ቤተሰብ ሲነቃ። የመነጩ ደንበኞች ቀጥታ ስርጭትን መምረጥ አለባቸው [`/openapi.json`](/am/reference/torii-endpoints.md#common-endpoints) በ Node የተገለጠውን ትክክለኛ ምላሽ ለመስጠት ሰነድ.
+Torii እንደ `/v1/rwas` እና `/v1/rwas/query` ያሉ የሰንሰለቱን ሁኔታ የሚያሳዩ የመዳረሻ መስመሮችን ያቀርባል። የመዝገብ አሳሹ የመዳረሻ መስመሮች ቡድን ከነቃ እንደ `/v1/explorer/rwas` እና `/v1/explorer/rwas/{rwa_id}` ያሉትንም ያቀርባል። በራስ ሰር የተፈጠሩ ደንበኞች አንድ ኖድ የሚመልሰውን ምላሽ ትክክለኛ መዋቅር ለማወቅ ኖዱ በቀጥታ ለሚያቀርበው [`/openapi.json`](/am/reference/torii-endpoints.md#common-endpoints) ሰነድ ቅድሚያ መስጠት ይገባቸዋል።
 
-### ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
+### በTaira ላይ ይሞክሩት {#try-it-on-taira}
 
-ይፋዊ Taira በአሁኑ ጊዜ RWA ዕጣዎችን መመዝገቡን ያረጋግጡ -
+በይፋዊው Taira ላይ በአሁኑ ጊዜ የተመዘገቡ የRWA ጥቅሎች መኖራቸውን ይፈትሹ፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-በቀጥታ Taira OpenAPI ሰነድ የተጋለጡትን RWA መንገዶች ይዘርዝሩ -
+Taira በቀጥታ የሚያቀርበው የOpenAPI ሰነድ የሚያሳያቸውን የRWA መዳረሻ መስመሮች ይዘርዝሩ፦
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-እስካሁን ምንም የህዝብ ዕጣዎች ካልተመዘገቡ ባዶ `items` ውፅዓት ይጠበቃል። ምዝገባ፣ ማስተላለፍ፣ መያዝ፣ ማቆዝ እና መቤዠት የተፈረሙ ግብይቶች ናቸው።
+በአውታረ መረቡ ላይ ጥቅሎች ከሌሉ የ`items` ውጤት ባዶ መሆኑ የሚጠበቅ ነው። ምዝገባ፣ ማስተላለፍ፣ መጠን ይዞ ማቆየት፣ ጥቅልን ማገድና መዋጀት የተፈረሙ ግብይቶች ናቸው።
 
 ## ይሞክሩት {#try-it}
 
-ከታች ያሉት ምሳሌዎች ከ[የተጋራ ማዋቀር](/am/guide/tutorials/python.md#shared-setup) የ Python SDK ንጣፎችን ይጠቀማሉ። ግብይት ከማስገባትዎ በፊት የመለያ መታወቂያዎችን፣ የግል ቁልፎችን እና የተፈጠሩ የሎጥ መታወቂያዎችን ከራስዎ አውታረ መረብ እሴቶች ጋር ይተኩ።
+የሚከተሉት ምሳሌዎች በ[ጋራ ቅንብር](/am/guide/tutorials/python.md#shared-setup) የተገለጹትን የPython SDK በይነገጾች ይጠቀማሉ። ግብይት ከማስገባትዎ በፊት የመለያ ID፣ የግል ቁልፎችንና የመነጩትን የጥቅል ID በራስዎ አውታረ መረብ እሴቶች ይተኩ። መዝገቡን የሚቀይሩ ምሳሌዎች የሚሠሩት አስፈጻሚው የRWA ትእዛዞችን በሚቀበል አውታረ መረብ ላይ ብቻ ነው።
 
-### RWA API መንገዶችን ያግኙ {#discover-rwa-api-routes}
+ምሳሌዎቹ ሁለት አጋዥ ክፍሎችን በጋራ ይጠቀማሉ። `NETWORK_ID` እና `CHAIN_DISCRIMINANT` አውታረ መረብዎን ይለያሉ፣ `authority_fee_payment` ደግሞ የሚፈርመው መለያ የአገልግሎት ክፍያውን እንዲከፍል ያደርጋል፦
 
-ይህ ተነባቢ-ብቻ ምሳሌ የትኞቹን መተግበሪያ የሚመለከቱ RWA መንገዶች እንደነቁ የሚሮጥ Torii ኖድ ይጠይቃል -
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### የRWA API መስመሮችን ማግኘት {#discover-rwa-api-routes}
+
+ይህ ለንባብ ብቻ የሚያገለግል ምሳሌ በሥራ ላይ ያለን የTorii ኖድ ለመተግበሪያዎች ከተዘጋጁት የRWA መዳረሻ መስመሮች የትኞቹ እንደነቁ ይጠይቃል፦
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-ዝርዝሩ ባዶ ከሆነ፣ ኖድ አሁንም RWA መመሪያዎችን እና ጥያቄዎችን በሌሎች Torii APIs ሊደግፍ ይችላል፣ ነገር ግን የአማራጭ JSON መንገድ ቤተሰብን እያጋለጠ አይደለም።
+ዝርዝሩ ባዶ ከሆነ ኖዱ አማራጭ የሆነውን የJSON መዳረሻ መስመሮች ቡድን እያቀረበ አይደለም። ይሁን እንጂ በሌሎች የTorii API በኩል የRWA ትእዛዞችንና የንባብ ጥያቄዎችን ሊደግፍ ይችላል።
 
-### የመጋዘን ደረሰኝ ይመዝገቡ {#register-a-warehouse-receipt}
+### የመጋዘን ደረሰኝ መመዝገብ {#register-a-warehouse-receipt}
 
-አንድ የንግድ እርምጃ አንድ የተፈረመ ግብይት መሆን ሲገባው ረቂቅ ይጠቀሙ። የቢዝነስ ደረሰኝ ቁጥር ወደ ውስጥ ይገባል `primary_reference`; የብሎክቼይን መዝገብ መታወቂያ የሚመነጨው ግብይቱ ከተጠናቀቀ በኋላ ነው።
+አንድ የንግድ ተግባር በአንድ የተፈረመ ግብይት መፈጸም ሲኖርበት ረቂቅ ይጠቀሙ። የንግድ ደረሰኙን ቁጥር በ`primary_reference` ውስጥ ያስገቡ። የመዝገቡ ID የሚመነጨው ግብይቱ ከጸደቀ በኋላ ነው።
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ግብይቱ ከተጠናቀቀ በኋላ የመነጩ RWA መታወቂያዎችን ይዘርዝሩ። የሰንሰለት-ሁኔታ መስመሮች ነጠላ ፕሮቶኮል-መደበኛ መታወቂያዎችን ያጋልጣሉ; መታወቂያውን ከ`primary_reference` ወይም ሜታዳታ ጋር ማዛመድ ሲፈልጉ ክስተቶችን ወይም አሳሽ ዝርዝር መንገዶችን ይጠቀሙ -
+ግብይቱ ከጸደቀ በኋላ የመነጨውን የRWA ID ለማግኘት መለያው ባለቤት የሆነባቸውን ጥቅሎች ይዘርዝሩ፦
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-በአሳሽ የነቁ አንጓዎች የበለጸጉ ትንበያዎችን ሊመልሱ ይችላሉ -
+የመዝገብ አሳሹን መስመሮች ያነቁ ኖዶች የንግድ ማጣቀሻውንም ሊመልሱ ይችላሉ፦
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### በጊዜያዊ መያዣ ያስተላልፉ {#transfer-with-a-temporary-hold}
+### ለጊዜው ከተያዘ መጠን ጋር ማስተላለፍ {#transfer-with-a-temporary-hold}
 
-በሰንሰለቱ የተመለሰውን የመነጨውን RWA መታወቂያ ይጠቀሙ። ይህ የቀደመው ምሳሌ `alice` ባለቤቱ እንደሆነ ይገምታል እና እንዲሁም በ`hold_enabled` እንደ ተቆጣጣሪ ተዋቅሯል።
+ሰንሰለቱ አመንጭቶ የመለሰውን የRWA ID ይጠቀሙ። ይህ ምሳሌ `alice` ባለቤት እንደሆነችና በውቅሩ ውስጥ `hold_enabled` ያላት ተቆጣጣሪ ሆናም እንደተመደበች ይወስዳል።
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ከሰንሰለት ውጪ ያለው ሂደት ከተሳካ በኋላ `ReleaseRwa` ያስገቡ -
+ከሰንሰለቱ ውጭ የሚከናወነው ሂደት ከተሳካ በኋላ `ReleaseRwa`ን ያስገቡ፦
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### መቆጣጠሪያዎችን እና ኦዲት ሜታዳታን ያክሉ {#add-controls-and-audit-metadata}
+### መቆጣጠሪያዎችንና የኦዲት ሜታዳታን ማከል {#add-controls-and-audit-metadata}
 
-መቆጣጠሪያዎች እና ሜታዳታ የተለዩ ናቸው። ለተቆጣጣሪ ፖሊሲ መቆጣጠሪያዎችን እና መተግበሪያዎች ወይም ኦዲተሮች ማሳየት ለሚያስፈልጋቸው እውነታዎች ሜታዳታ ይጠቀሙ -
+መቆጣጠሪያዎችና ሜታዳታ የተለያዩ ናቸው። ለተቆጣጣሪ ፖሊሲ መቆጣጠሪያዎችን፣ መተግበሪያዎች ወይም ኦዲተሮች ማሳየት ለሚኖርባቸው መረጃዎች ደግሞ ሜታዳታን ይጠቀሙ፦
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ብዛት ማስመለስ ወይም ማቋረጥ {#redeem-or-retire-quantity}
+### መጠንን ማስመለስ ወይም ከአገልግሎት ማስወጣት {#redeem-or-retire-quantity}
 
-የተወከለው ከሰንሰለት ውጪ ያለው ንብረት ከደረሰ፣ ከተበላ፣ ከተቋረጠ ወይም በሌላ መንገድ ከስርጭት ከተወገደ በኋላ `RedeemRwa` ያስገቡ። ይህ የቀረበውን መጠን ከዕጣው በቋሚነት ይቀንሳል። ዕጣው `redeem_enabled` ሊኖረው ይገባል። ምስጠራ ፈራሚው ባለቤት ወይም ተቆጣጣሪ መሆን አለበት።
+ጥቅሉ የሚወክለው ከሰንሰለቱ ውጭ ያለው ንብረት ለተቀባዩ ከደረሰ፣ ጥቅም ላይ ውሎ ካለቀ፣ ከአገልግሎት ከወጣ ወይም በሌላ መንገድ ከስርጭት ከወጣ በኋላ `RedeemRwa`ን ያስገቡ። ይህ ትእዛዝ ያስገቡትን መጠን ከጥቅሉ ላይ በቋሚነት ይቀንሳል። ለጥቅሉ `redeem_enabled` መንቃት አለበት። ፈራሚው ባለቤቱ ወይም ተቆጣጣሪ መሆን አለበት።
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ተገዢነት ግምገማ ወቅት ያቀዘቅዙ {#freeze-during-compliance-review}
+### የደንብ ተገዢነት ግምገማ በሚካሄድበት ጊዜ ማገድ {#freeze-during-compliance-review}
 
-ከሰንሰለት ውጪ የሆነ ግምገማ ተራ የባለቤት ስራዎችን ማገድ ሲኖርበት `FreezeRwa` ያስገቡ። ምስጠራ ፈራሚው ተቆጣጣሪ መሆን አለበት። ዕጣው `freeze_enabled` ሊኖረው ይገባል።
+ከሰንሰለቱ ውጭ በሚደረግ ግምገማ ምክንያት የባለቤቱ መደበኛ ክዋኔዎች መታገድ ሲኖርባቸው `FreezeRwa`ን ያስገቡ። ፈራሚው ተቆጣጣሪ መሆን አለበት። ለጥቅሉ `freeze_enabled` መንቃት አለበት።
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ግምገማው ካለፈ በኋላ `UnfreezeRwa` ያስገቡ -
+ጥቅሉ ግምገማውን ካለፈ በኋላ `UnfreezeRwa`ን ያስገቡ፦
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ደረሰኝ ደረሰኝ {#invoice-receivable}
+### በክፍያ መጠየቂያ የሚሰበሰብ ገንዘብ {#invoice-receivable}
 
-የክፍያ መጠየቂያ ቁጥሩን በ`primary_reference` እና ሜታዳታ ውስጥ በማከማቸት ደረሰኝ እንደ RWA ዕጣ ይወክሉ። ከተመዘገቡ በኋላ ለማስተላለፍ እና ለመቤዠት የመነጨውን መታወቂያ ይጠቀሙ።
+የክፍያ መጠየቂያን በRWA ጥቅል ለመወከል የመጠየቂያውን ቁጥር በ`primary_reference` እና በሜታዳታ ውስጥ ያስቀምጡ። ከምዝገባ በኋላ ለማስተላለፍና ለመዋጀት ሥርዓቱ ያመነጨውን ID ይጠቀሙ።
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ደረሰኙ ሲደገፍ ወይም ሲከፈል፣ የመነጨውን የክፍያ መጠየቂያ ዕጣ መታወቂያ ይጠቀሙ -
+ሊሰበሰብ ባለው ሒሳብ ላይ ተመሥርቶ ፋይናንስ ሲሰጥ ወይም ሒሳቡ ሲከፈል ሥርዓቱ ለክፍያ መጠየቂያው ጥቅል ያመነጨውን ID ይጠቀሙ፦
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ከሰንሰለት ውጪ የፋይናንሺያል ግብይት እልባት በኋላ የተወከለውን መጠን ይውሰዱ -
+ከሰንሰለቱ ውጭ ሒሳብ ከተወራረደ በኋላ ጥቅሉ የሚወክለውን መጠን ይዋጁ፦
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### የካርቦን ክሬዲት ከጥቅም ማስወጣት {#carbon-credit-retirement}
+### የካርቦን ክሬዲትን ከአገልግሎት ማስወጣት {#carbon-credit-retirement}
 
-የይገባኛል ጥያቄዎችን ከስርጭት ለማስወገድ `RedeemRwa` ያስገቡ። ከሰንሰለት ውጪ ያለውን የምስክር ወረቀት ወይም የመመዝገቢያ ማረጋገጫ በሜታዳታ ውስጥ ያከማቹ -
+ጥቅም ላይ የዋሉ የካርቦን ክሬዲቶችን ከስርጭት ለማስወጣት `RedeemRwa`ን ያስገቡ። ከሰንሰለቱ ውጭ ያለውን የምስክር ወረቀት ወይም የመዝገብ ማስረጃ በሜታዳታ ውስጥ ያስቀምጡ፦
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### ሁለት ዕጣዎችን አዋህድ {#merge-two-lots}
+### ሁለት ጥቅሎችን ማዋሃድ {#merge-two-lots}
 
-ሁለት ከሰንሰለት ውጪ ያሉ ቦታዎች ሲዋሃዱ ዕጣዎችን ያዋህዱ። ወላጆች በአንድ ጎራ ውስጥ መሆን አለባቸው እና ተመሳሳይ መጠን ያለው መግለጫ መጠቀም አለባቸው. የሶፍትዌር ማስፈጸሚያ አካባቢ የልጁን ዕጣ መታወቂያ ያመነጫል።
+ከሰንሰለቱ ውጭ በተናጠል የተያዙ ሁለት የንብረት ድርሻዎች ሲጠቃለሉ ጥቅሎቹን ያዋህዱ። መነሻ ጥቅሎቹ በአንድ ጎራ ውስጥ መገኘትና መጠኑን በአንድ ዓይነት ደንብ መግለጽ አለባቸው። የንዑስ ጥቅሉን ID የሚያመነጨው ራንታይሙ ነው።
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-ለሙሉ Python ግብይት ምሳሌ፣ [የገሃዱ ዓለም ንብረቶች](/am/guide/tutorials/python.md#real-world-assets) ይመልከቱ።
+ሙሉውን የPython ግብይት ምሳሌ ለማየት [የገሃዱ ዓለም ንብረቶች](/am/guide/tutorials/python.md#real-world-assets) የሚለውን ገጽ ይመልከቱ።
 
 ## ተዛማጅ ሰነዶች {#related-docs}
 
 - [ንብረቶች](/am/blockchain/assets.md)
-- [ሜዳዳታ](/am/blockchain/metadata.md)
-- [Iroha የማስተማሪያ ስራዎች](/am/blockchain/instructions.md)
-- [መጠይቆች](/am/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md#app-and-sora-route-families)
+- [ሜታዳታ](/am/blockchain/metadata.md)
+- [የIroha ልዩ ትእዛዞች](/am/blockchain/instructions.md)
+- [የንባብ ጥያቄዎች](/am/reference/queries.md#assets-nfts-and-rwas)
+- [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md#app-and-sora-route-families)

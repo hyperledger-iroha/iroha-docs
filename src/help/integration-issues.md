@@ -15,7 +15,7 @@ torii_url = "http://127.0.0.1:8080/"
 For CLI checks, pass the same file explicitly:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
 If the peer runs in Docker or Kubernetes, use the host or service address that
@@ -40,19 +40,21 @@ keys or transaction payloads.
 
 Most transaction failures are caused by identity or authorization mismatch:
 
-- the account public key in the client config does not match the private key
-  used for signing
+- the client uses the `chain` or `network_id` of another network, for example after
+  you generated a new localnet
 - the account is not registered in genesis or by a prior transaction
-- the account lacks the permission token or role required by the runtime
-  validator
+- the account lacks the permission token or role that the executor requires
+- the account cannot pay the transaction fee
 - a domain ID is missing its dataspace qualification, such as
   `domain.dataspace`
 
-Use `--output-format text` while debugging CLI commands so errors are easier
-to read:
+Send a test transaction. Every CLI command that submits a transaction needs
+`--fee-payer`. Use `--output-format text` while debugging so errors are easier to
+read:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+cargo run --bin iroha -- --config ./localnet/client.toml \
+  --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Queries return empty results
@@ -67,7 +69,7 @@ Empty query results do not always mean the query failed. Check:
 For domain checks, start with the broadest query:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
 ```
 
 ## Event or block streams stop early
@@ -77,8 +79,12 @@ peer is still running, then test with a timeout:
 
 ```bash
 cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+cargo run --bin iroha -- --config ./localnet/client.toml ledger events --timeout 30s block
 ```
+
+`--timeout` ends the whole subscription after that time, even when events are
+still arriving. `ledger blocks` needs an account with the `CanReadAllLedgerData`
+permission. The generated localnet client has it.
 
 For HTTP integrations, compare your endpoint paths with the current
 [Torii endpoint reference](/reference/torii-endpoints.md).

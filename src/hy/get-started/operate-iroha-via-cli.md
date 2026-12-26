@@ -1,192 +1,231 @@
 ---
 translation_locale: hy
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: ebe1f2b122c40c86ac6049eb3ba71492e9495c1690fac6c86352bd3e575b08c4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# Գործարկել Iroha 3 միջոցով CLI {#operate-iroha-3-via-cli}
 
-`iroha` բինարը հրամանատարի գծի հաճախորդն է Iroha 3: Օգտագործեք այն, որպեսզի կատարեք հարցում գլխավոր գրքի վիճակը, ուղարկեք գործարքներ եւ ստուգեք օպերատորների վերջնական կետերը:
+# Iroha 3-ի կառավարում CLI-ով {#operate-iroha-3-via-cli}
+
+`iroha` երկուական ֆայլը Iroha 3-ի հրամանի տողի կլիենտն է։ Օգտագործեք այն մատյանի վիճակի հարցումների, գործարքներ ուղարկելու և օպերատորի վերջնակետերը զննելու համար։
 
 ## 1. Նախապայմաններ {#_1-prerequisites}
 
-Սկսեք տեղական ցանց:
+Նախ գործարկեք տեղային ցանց՝
 
-- [Ծրագիր Iroha 3](./launch-iroha.md)
+- [Iroha 3-ի գործարկում](./launch-iroha.md)
 
-Ստորեւ բերված օրինակները ենթադրում են [Lunch Iroha 3](./launch-iroha.md)-ում ստեղծված տեղական ցանցից առաջացած հաճախորդի կազմավորումը.
+Ստորև բերված օրինակները ենթադրում են, որ `iroha`-ն ձեր `PATH`-ում է, և օգտագործում են կլիենտի գեներացված կազմաձևումը [Iroha 3-ի գործարկում](./launch-iroha.md) էջում ստեղծված տեղային ցանցից՝
 
 ```bash
 ./localnet/client.toml
 ```
 
-## 2. Հիմնական CLI կարգավորումը {#_2-basic-cli-setup}
+## 2. CLI-ի հիմնական կարգավորում {#_2-basic-cli-setup}
 
-Ցույց տվեք լավագույն մակարդակի օգնությունը.
+Ցույց տվեք վերին մակարդակի օգնությունը՝
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI կազմակերպվում է հետեւյալ բարձր մակարդակի հրամանատարական խմբերի մեջ.
+Յուրաքանչյուր խումբ և հրաման ունի իր օգնության տեքստը, օրինակ՝ `iroha ledger asset --help`։ CLI-ն բաժանված է վերին մակարդակի հրամանների հետևյալ խմբերի՝
 
-- `account` հաշիվային ուղղված կարճատեւների համար
-- `tx` գործարքային մակարդակի օգնականների համար
-- `ledger` հաշվապահական գրասենյակի համար
-- `ops` օպերատորի ախտորոշման համար
-- `app` հավելվածի API օգնականների համար
-- `contract` պայմանագրային տեղակայման եւ հրավիրումների համար
-- `tools` ախտորոշման եւ զարգացման համար նախատեսված ծառայություններ
-- `taira`՝ Taira եւ Nexus ուղղված աշխատանքային հոսքերի համար
+| Խումբ | Ինչի համար է |
+| --- | --- |
+| `account` | հաշիվներ, դրանց մետատվյալները, դերերը, թույլտվությունները և պատմությունը |
+| `ledger` | դոմեններ, ակտիվներ, NFT-ներ, դերեր, պարամետրեր, բազմաստորագրային հաշիվներ, բլոկներ և իրադարձություններ |
+| `tx` | գործարքների կարգավիճակ, խմբաքանակներ և գործարքների օժանդակ հրամաններ |
+| `explorer` | էքսփլորերի հոսքեր՝ ֆիլտրերով և էջավորմամբ |
+| `trigger` | տրիգերների գրանցում, զննում և գործարկում |
+| `contract` | պայմանագրերի կոդ, այլանուններ, կանչեր, view ֆունկցիաներ և տեղային վրիպազերծում |
+| `app` | հավելվածների API-ի օժանդակ հրամաններ, օրինակ՝ այլանունների կարգավորում և կառավարում |
+| `dataspace` | տվյալների տարածքի սահմանման պլանավորում, կիրառում և ստուգում |
+| `ops` | օպերատորի ախտորոշում |
+| `taira` | Taira փորձարկման ցանցը՝ ախտորոշում, ֆոսեթ և սկզբնական միացում |
+| `tools` | հասցեների փոխակերպում, բանալիների օժանդակ հրամաններ և մշակողի այլ ուտիլիտներ |
+| `offline`, `soracloud`, `sccp` | անցանց կոդավորիչներ և հաշվետվություններ, SoraCloud հավելվածային ծառայություններ, ինչպես նաև SORA-ի միջշղթայական փոխանցումներ և ապացույցներ |
 
-`ledger` խումբը պարունակում է նաեւ դոմեյնային հատուկ գործարքների օգնականներ, ինչպիսիք են `ledger transaction`.
+Գլոբալ ընտրանքները գրվում են խմբի անունից առաջ՝
 
-Օգտագործեք `--output-format text` մարդու համար ընթերցելի օպերատորի արտադրանքի եւ `--machine` խիստ ավտոմատացման ռեժիմի համար:
+| Ընտրանք | Ազդեցություն |
+| --- | --- |
+| `--config <PATH>` | ընտրում է կլիենտի կազմաձևման ֆայլը |
+| `--fee-payer authority` | գործարքի միջնորդավճարը վճարում է ստորագրող հաշիվը. յուրաքանչյուր ուղարկվող գործարքի համար պետք է բացահայտ նշվի միջնորդավճար վճարողը |
+| `--output-format text` կամ `json` | ընտրում է ելքի ձևաչափը. լռելյայն տերմինալում տեքստ է, իսկ ելքը մեկ այլ ծրագրի փոխանցելիս՝ JSON |
+| `--machine` | խիստ ավտոմատացման ռեժիմ՝ JSON ելք և առանց կազմաձևման պահուստային տարբերակի |
 
-## 3. Փորձեք հանրային փորձարկման ցանցը Taira {#_3-try-the-public-taira-testnet}
+Որպեսզի դրա փոխարեն վճարի հովանավորը, օգտագործեք `--fee-payer sponsor`՝ հովանավորի `--fee-program`-ի և `--fee-program-revision`-ի հետ։
 
-Դուք կարող եք փորձել կարդալ միայն Taira ստուգումները նախքան տեղական հանգույցային կապ գործարկելը կամ ստորագրող ստեղծելը: Այս հրամանները օգտագործում են հանրային Torii JSON երթուղիներ եւ չեն ծախսում testnet XOR:
+## 3. Ծանոթացում Taira հանրային փորձարկման ցանցին {#_3-try-the-public-taira-testnet}
 
-Ստուգեք Taira վիճակը.
+Նախքան տեղային հանգույց գործարկելը կամ ստորագրող ստեղծելը կարող եք փորձել Taira-ի՝ միայն ընթերցում կատարող ստուգումները։ Այս հրամաններն օգտագործում են Torii-ի հանրային JSON երթուղիները և փորձարկման XOR չեն ծախսում։
+
+Ստուգեք Taira-ի կարգավիճակը՝
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 ```
 
-`universal` տվյալների տարածքում հանրային տիրույթները ցուցադրեք.
+Ցուցադրեք `universal` տվյալների տարածքի հանրային դոմենների ցանկը՝
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-Նշեք ակտիվների որոշ սահմանումներ եւ դրանց ներկայիս մատակարարումը.
+Ցուցադրեք ակտիվների մի քանի սահմանում և դրանց ընթացիկ ծավալը՝
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Եթե դուք ունեք ընթացիկ `iroha` երկկողմ, գործարկեք Taira ախտորոշման օգնականը:
+Եթե ունեք `iroha` երկուական ֆայլի ներկայիս տարբերակը, գործարկեք Taira-ի ախտորոշման օժանդակ հրամանը՝
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Ստեղծեք `taira.client.toml` միայն այն ժամանակ, երբ պատրաստ եք փորձարկել ստորագրված հրամանները: Նայեք [SORA Nexus Տվյալների տիրույթներին ](/hy/get-started/sora-nexus-dataspaces.md) ՝ կոնֆիգավորման, faucet եւ կանարի հոսքի համար: Մի գործադրեք գրելու հրամաններ Taira- ի դեմ, մինչեւ հաշիվը ֆինանսավորվի ջրահեղի վճարային ակտիվով.
+`taira.client.toml`-ը ստեղծեք միայն այն ժամանակ, երբ պատրաստ լինեք փորձարկել ստորագրվող հրամանները։ Կազմաձևման ֆայլի համար տե՛ս [Միացում SORA Nexus-ի տվյալների տարածքներին](/hy/get-started/sora-nexus-dataspaces.md), իսկ ֆոսեթի համար՝ [Փորձարկման XOR-ի ստացում Taira-ում](/hy/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)։ Գրառման հրամաններ Taira-ում մի գործարկեք, քանի դեռ ֆոսեթը չի ֆինանսավորել հաշիվը։
 
-Ցանկացած վճարովի Taira CLI օրինակ, պահեք faucet օգնականը [Ստանալ թեստային ցանցի XOR Taira-ում](/hy/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) որպես `taira_faucet_claim.py`, ապա նախ պահանջեք testnet XOR:
+Երբ մնացորդը երևա, ուղարկեք փոքր գործարք՝
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-Եթե faucet հանելուկը կամ պահանջի երթուղին վերադարձնում է `502`, սպասեք եւ կրկին փորձեք: Դա հանրային թեստնետի մատչելիության խնդիր է, այլ ոչ թե հաշիվի բանալիների վերականգնման ազդանշան:
+## 4. Մատյանի հիմնական հրամաններ {#_4-basic-ledger-commands}
 
-Բալանսը տեսանելի դարձնելուց հետո, միացրեք վճարային ակտիվի մետադատները գրելու համար.
+Ցուցադրեք բոլոր դոմենների ցանկը՝
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## 4. Ռեեստրի հիմնական հրամանները {#_4-basic-ledger-commands}
-
-Ցուցադրել բոլոր տիրույթները.
+Ցանկ վերադարձնող հրամաններն ունեն ընդհանուր ընտրանքներ՝ `--filter`, `--sort`, `--select`, `--limit` և `--cursor`։ Օրինակ՝ ցուցադրեք ակտիվների սահմանումները միայն երկու դաշտով՝
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-Սովորական տիրույթի ստեղծումը օգտագործում է հայտարարական alias պլանավորիչը. `ledger domain` հրամանը չունի `register` ենթհրամանատար: Նախապատրաստեք գաղտնիքազերծված `AliasSetupPlanRequestV1` մտադրություն `docs.universal` ՝ ձեր SDK կամ ներբորդման ծառայության միջոցով, ապա պլանավորել եւ կիրառել այն:
+Կարդացեք կլիենտային հաշվի XOR մնացորդը՝
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+Ուղարկեք ping պարզ գործարք՝
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Գործարք ուղարկող հրամանը հաշվարկում է միջնորդավճարը, ստորագրում, ուղարկում և սպասում, մինչև գործարքը կիրառվի։ Անդորրագիրը պարունակում է դրա `hash`-ը։ Օգտագործեք այն՝ գործարքը նորից գտնելու համար՝
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+Կարդացեք վերջին բլոկներից մեկը կամ բաժանորդագրվեք բլոկների իրադարձություններին՝
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events`-ը յուրաքանչյուր իրադարձություն տպում է որպես Base64-ով կոդավորված Norito։ Իրադարձությունները JSON-ով կարդալու համար օգտագործեք [իրադարձությունների հոսքի երթուղին](/hy/cookbook/stream-events.md)։
+
+### Դոմենի ստեղծում {#create-a-domain}
+
+Դոմենը վարձակալվող անուն է, ուստի `ledger domain`-ը չունի `register` հրաման։ Musubi դրամապանակը հաշվարկում է մեկ տարվա վարձավճարը, վճարում այն և դոմենը գրանցում ձեր հաշվի անունով՝
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import`-ը ստորագրողի տվյալները պատճենում է Musubi-ի դրամապանակի գաղտնի պահոց՝ `local` անունով։ Առանց `--wallet`-ի երկու հրամաններն էլ օգտագործում են `default` անունով դրամապանակը։
+
+`iroha` կլիենտը նույնը կարող է անել JSON մտադրության հիման վրա, որը նախ դուք եք ստուգում։ Մտադրությունը նկարագրված է [SNS գրանցողի API-ում](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md)։ Պլանը կիրառեք մեկ րոպեի ընթացքում կամ նորից ստեղծեք այն՝
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-Intent- ը փայլում է տվյալների տարածքը ID, կանոնիկ սեփականատերերի հաշիվը, վարձակալության ժամկետը եւ ընթացիկ կոտաժի պահպանումը: Պլանավորողը ստուգում է կենդանի վիճակը եւ վերադարձնում է հստակ ատոմային `EnsureAlias` ծրագիրը ներկայացնելու համար: Մի ձեռքով պատճենեք այլ ցանցից պահպանումի արժեքները.
+Մտադրությունն ամրակայում է տվյալների տարածքի ID-ն, սեփականատիրոջ կանոնիկ հաշիվը, վարձակալության ժամկետը և գնահատման ընթացիկ պահապան արժեքը։ Պահապան արժեքները ձեռքով մի պատճենեք այլ ցանցից։
 
-Հեռացրեք մի պարզ պինգ գործարք.
+## 5. Օպերատորի հրամաններ {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
-```
-
-Կարդացեք վերջին բլոկը կամ բաժանորդագրվեք բլոկի իրադարձություններին.
+Կոնսենսուսի օպերատորական հրամանները պահանջում են բանալի, որն ընդունում են վալիդատորները։ Այն մի պահեք `client.toml`-ում և բացահայտ փոխանցեք միայն սեփականատիրոջը հասանելի ֆայլը։ Ուղին պետք է լինի բացարձակ։ Գեներացված տեղային ցանցը ներառում է այդպիսի բանալի՝
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## 5. Օպերատորի հրամանատարներ {#_5-operator-commands}
-
-Համաձայնության օպերատորի հրամանները պահանջում են թույլատրելի ցուցակում գտնվող վազման բանալին: Պահպանեք այն `client.toml` եւ բացարձակապես փոխանցեք միայն սեփականատիրոջ ֆայլը.
-
-```bash
-: "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-Ոչ լիազորված հերթի, մշակման շղթայի, ընտրությունների եւ երթեւեկության ախտորոշման համար.
+Հերթի, մշակման շղթայի, ընտրությունների և գոտիների ախտորոշում, որը հավաստի աղբյուր չէ՝
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-Բարձրագույն եւ փակ քվորումի վկայականներ.
+Կոնսենսուսի գոտիները և այս հանգույցի վիճակը դրանցից յուրաքանչյուրում՝
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi qc
+  --output-format text ops sumeragi lanes
 ```
 
-Շղթայի վրա համաձայնության պարամետրեր.
+Վալիդատորների խախտումների գրանցված վկայությունները՝
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. Որտե՞ղ պետք է գնալ հաջորդը {#_6-where-to-go-next}
-
-- [SDK դասընթացներ](/hy/guide/tutorials/)
-- [Torii վերջնական կետեր](/hy/reference/torii-endpoints.md)
-- [Աշխատել Iroha բինարների հետ](/hy/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
-
-Որպեսզի վերականգնել ամբողջ Markdown օգնության snapshot աղբյուրի ստուգման, գործարկել:
+Օպերատորական որոշ հրամաններ, օրինակ՝ `ops sumeragi params`-ը, պահանջում են նաև հանգույց՝ `developer` կամ `full` [տելեմետրիայի պրոֆիլով](/hy/reference/torii-endpoints.md#telemetry-profiles)։ Գեներացված տեղային ցանցն օգտագործում է `extended`։ Շղթայում պահվող պարամետրերն առանց օպերատորի բանալու կարդալու համար օգտագործեք՝
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. Հաջորդ քայլեր {#_6-where-to-go-next}
+
+- [Գործնական օրինակների ժողովածու](/hy/cookbook/)
+- [SDK-ի ձեռնարկներ](/hy/guide/tutorials/)
+- [Torii-ի վերջնակետեր](/hy/reference/torii-endpoints.md)
+- [Աշխատանք Iroha-ի երկուական ֆայլերի հետ](/hy/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/README.md)
+
+Հրամանների ամբողջական տեղեկատուն Markdown ֆայլում գրելու համար գործարկեք՝
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

@@ -1,64 +1,64 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Домендар {#domains}
 
-Домендар `World` мәғлүмәттәрендә теркәлгән исемдәр киңлектәре тип атала. Хәҙерге Iroha 3 мәғлүмәт моделендә домен үҙенең атамаһы мәғлүмәт киңлеге менән квалификациялана, шуға күрә канон идентификаторы:
+Домендар — `World` объектында теркәлгән һәм үҙ исеме булған исемдәр киңлектәре. Домендың тулы исеменә ул ҡараған мәғлүмәт киңлеге инә, шуға күрә каноник идентификатор түбәндәгесә яҙыла:
 
 ```text
 domain.dataspace
 ```
 
-Мәҫәлән, `payments.universal` `payments` доменды `universal` мәғлүмәт киңлеге эсендә атаған.
+Мәҫәлән, `payments.universal` — `universal` мәғлүмәт киңлегендәге `payments` доменының исеме.
 
-## Структураһы {#structure}
+## Төҙөлөшө {#structure}
 
-`Domain` теркәлгән исемлектә:
+Теркәлгән `Domain` түбәндәгеләрҙе үҙ эсенә ала:
 
-- `id`: мәғлүмәт киңлеге буйынса квалификациялы `DomainId`
-- `logo`: домен логотибы өсөн факультатив `SoraFS` URI
-- `metadata`: үҙаллы төп мәғәнәле метамәғлүмәт
-- `owned_by`: доменға хужа булған иҫәп, ғәҙәттә уны теркәгән иҫәп
+- `id`: мәғлүмәт киңлеге күрһәтелгән `DomainId`
+- `logo`: домен логотибы өсөн мотлаҡ булмаған `SoraFS` URI-һы
+- `metadata`: асҡыс һәм ҡиммәт парҙарынан торған ирекле метамәғлүмәттәр
+- `owned_by`: доменға эйә булған аккаунт, ғәҙәттә, уны теркәгән аккаунт
 
-Бутстрап файҙалы йөкләмәһе ҡулланылған материализация домен `NewDomain`. Ул ташый `id`, факультатив `logo`, һәм башланғыс `metadata`. Йүгереү ваҡыты тулы `owned_by` ябай клиенттар был файҙалы йөкләмәне туранан-тура тапшыра алмай.
+Доменды булдырыу өсөн башланғыс файҙалы мәғлүмәттәр `NewDomain` объектында бирелә. Уға `id`, мотлаҡ булмаған `logo` һәм башланғыс `metadata` инә. Башҡарыу мөхите `owned_by` ҡырын вәкәләтле аккаунт мәғлүмәттәре буйынса тултыра. Ғәҙәти клиенттар был файҙалы мәғлүмәттәрҙе туранан-тура ебәрмәй.
 
-## Регистрация {#registration}
+## Теркәү {#registration}
 
-Ғәҙәти домен булдырыу декларатив ҡушамат ҡоролошо ағымын ҡуллана. Был SNS лизинг килешеүен, хужа мөмкинлектәрен, комиссия иҫәбе һаҡсыһын һәм домен рәтен бер атом `EnsureAlias` транзакцияһында тота. `Register::Domain` генез/bootstrap өҫкө йөҙө булып ҡала, ә `ledger domain` командаһының `register` аҫты командаһы юҡ.
+Ғәҙәти домен булдырыу өсөн псевдонимды декларатив ысул менән көйләү тәртибе ҡулланыла. Был осраҡта SNS ҡуртымы, эйәһенең вәкәләттәре, алдан иҫәпләнгән хаҡты һаҡлаусы шарт һәм домен яҙмаһы бер атомар `EnsureAlias` транзакцияһына инә. `Register::Domain` генезис блогында ғына эшләй, ә `ledger domain` командаһының `register` тигән ярҙамсы командаһы юҡ.
 
-SDK йәки инеү сервисы менән йәшерен булмаған `AliasSetupPlanRequestV1` ниәтен булдырығыҙ, һуңынан CLI уны тере торошҡа ҡаршы планлаштырығыҙ һәм шул уҡ планын тапшырығыҙ:
+SDK йәки теркәү хеҙмәте ярҙамында серле мәғлүмәттәрһеҙ `AliasSetupPlanRequestV1` ниәтен булдырығыҙ. Шунан CLI ярҙамында реестрҙың ағымдағы торошона ярашлы план төҙөгөҙ һәм тап шул планды ебәрегеҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Ниәт `payments.universal`, уның һанлы мәғлүмәттәр киңлеге, каноник I105 хужаһы, ҡуртымға алыу срогы һәм ағымдағы сәйәсәт / түләү комиссия иҫәбе һаҡсыһын асыҡлай. планерҙың һуңғы нөктәһе `POST /v1/aliases/setup/plan`; кире ҡайтарылған планы сылбырлы, вәкәләтле иҫәп менән бәйле, дәүләт һәм сроклы. Доменды алып ташлау һаман да [`Unregister`](/ba/blockchain/instructions.md#un-register) ҡуллана.
+Ниәт тасуирламаһында `payments.universal`, ул ҡараған мәғлүмәт киңлегенең һанлы идентификаторы, эйәһенең каноник I105 адресы, ҡуртымға алыу мөҙҙәте һәм ғәмәлдәге сәйәсәтте һәм алдан иҫәпләнгән түләүҙе һаҡлаусы шарт күрһәтелә. Планлаштырғысҡа мөрәжәғәт нөктәһе — `POST /v1/aliases/setup/plan`. Ул ҡайтарған план селтәргә, вәкәләтле аккаунтҡа, торошҡа һәм һуңғы мөҙҙәткә бәйле. Доменды юйыу өсөн элеккесә [`Unregister`](/ba/blockchain/instructions.md#un-register) ҡулланыла.
 
-Доменды булдырыу йәки алып ташлау өсөн домен менән идара итеүгә тейешле рөхсәт кәрәк. Домен метамәғлүмәттәре [`SetKeyValue` һәм `RemoveKeyValue`](/ba/blockchain/instructions.md#setkeyvalue-removekeyvalue) менән яңыртыла ала, әгәр хакимиәт был доменды үҙгәртергә рөхсәткә эйә булһа.
+Домен эйәһе доменды юя, башҡа аккаунтҡа тапшыра һәм унда актив билдәләмәләрен һәм NFT теркәй ала. Башҡа аккаунттарға [рөхсәт токены](/ba/reference/permissions.md), мәҫәлән, `CanUnregisterDomain` кәрәк. Домендың метамәғлүмәттәрен эйәһе йәки `CanModifyDomainMetadata` рөхсәте булған аккаунт [`SetKeyValue` һәм `RemoveKeyValue`](/ba/blockchain/instructions.md#setkeyvalue-removekeyvalue) ярҙамында яңырта ала.
 
-## Taira менән һынап ҡарағыҙ. {#try-it-on-taira}
+## Taira-ла һынап ҡарау {#try-it-on-taira}
 
-Хәҙерге ваҡытта асыҡ Taira тест селтәрендә күренә торған домендар исемлеген яҙығыҙ:
+Әлеге мәлдә асыҡ Taira һынау селтәрендә күренгән домендар исемлеген сығарығыҙ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-Йәмәғәт юлдары каталогын мәғлүмәттәр киңлеге исемдәренә ҡайтарыу картаһы:
+Асыҡ һыҙаттар каталогындағы яҙмаларға ниндәй мәғлүмәт киңлеге псевдонимдары тура килгәнен билдәләгеҙ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,36 +67,29 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-Домендың бармы-юҡмы икәнен тикшереү өсөн беренсе команданы ҡулланығыҙ. Мәғлүмәт киңлеге асыҡ, сикләнгән йәки төп юл артында ҡалғанын раҫларға кәрәк булғанда трасса каталогын ҡулланығыҙ.
+Ҡушымтаға домендың барлығын тикшерергә кәрәк булғанда беренсе команданы ҡулланығыҙ. Мәғлүмәт киңлеге асыҡмы, унда инеү сикләнгәнме йәки ул төп һыҙаттан артта ҡаламы икәнен белеү өсөн һыҙаттар каталогын ҡулланығыҙ.
 
-Domain setup — fee-paying write. Taira-ла уны һынағанға тиклем [Taira-ла Testnet XOR алыу](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бүлегендәге faucet helper-ҙы `taira_faucet_claim.py` итеп һаҡлағыҙ, signer-ҙы public faucet аша финанслағыҙ һәм fee metadata ҡушығыҙ:
+Доменды көйләү — комиссия түләнгән яҙыу ғәмәле. Уны Taira селтәрендә һынап ҡарар алдынан [Taira селтәрендә һынау өсөн XOR алыу](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бүлегендә тасуирланғанса таратыу хеҙмәте аша ҡул ҡуйыусы аккаунтҡа аҡса һалығыҙ:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-Ҡабатланған testnet эшләтеүҙәрендә уникаль домен исеме өсөн intent төҙөгөҙ һәм Taira-ның ғәмәлдәге policy һәм fee-asset quote guard-ын ҡулланығыҙ. localnet йәки Minamoto өсөн төҙөлгән plan-ды ҡабат ҡулланмағыҙ.
+Һынау селтәрендә ҡабат эшләткән һайын ниәтте ҡабатланмаҫ домен исеме өсөн төҙөгөҙ һәм Taira селтәренең ғәмәлдәге сәйәсәтен һәм комиссия түләү активы буйынса алдан иҫәпләнгән хаҡты тикшереү шартын ҡулланығыҙ. Локаль селтәр йәки Minamoto өсөн төҙөлгән планды ҡабат ҡулланмағыҙ.
 
-## Башҡа субъекттар менән мөнәсәбәттәр {#relationship-to-other-entities}
+## Башҡа объекттар менән бәйләнеше {#relationship-to-other-entities}
 
-Домендар төркөмө башлыҡ объекттары һәм домен масштабланған мәғлүмәттәр өсөн исемдәр киңлек бирә. активтар билдәләмәләре домен-ҡвалификациялы идентификаторҙарҙы ҡуллана, ә һорауҙар домендарҙы исемлеккә индерә йәки таба ала. Доменға сикләнгән объекттар. Хәҙерге мәғлүмәттәр моделендә иҫәптәрҙең үҙендә домен юҡ, әммә иҫәптәр домендарға эйә була һәм уларҙың билдәләмәләре домендар аҫтында йәшәй торған активтарҙы һаҡлай ала.
+Домендар реестр объекттарын төркөмләй һәм доменға ҡараған мәғлүмәттәр өсөн исемдәр киңлеге бирә. Актив билдәләмәһе доменға ҡарай ала, NFT һәм RWA идентификаторҙарына домен инә, ә уҡыу һорауҙары ярҙамында домендар исемлеген алырға йәки билдәле бер доменға ҡараған объекттарҙы табырға була. Аккаунт идентификаторҙарында домен юҡ, ләкин аккаунттар домендарға эйә була һәм билдәләмәләре домендарға ҡараған активтарҙы һаҡлай ала.
 
 Шулай уҡ ҡарағыҙ:
 
-- [Донъя](/ba/blockchain/world.md)
+- [World объекты](/ba/blockchain/world.md)
 - [Активтар](/ba/blockchain/assets.md)
-- [Метамәғлүмәттәре](/ba/blockchain/metadata.md)
-- [Исем йөрөтөү ҡағиҙәләре](/ba/reference/naming.md)
+- [Метамәғлүмәттәр](/ba/blockchain/metadata.md)
+- [Исем биреү ҡағиҙәләре](/ba/reference/naming.md)

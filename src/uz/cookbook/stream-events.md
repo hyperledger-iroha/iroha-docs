@@ -1,28 +1,30 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Oqim Tadbirlar {#stream-events}
+# Hodisalar oqimini o‘qish {#stream-events}
 
 ## Natija {#outcome}
 
-Server tomonidan yuborilgan voqealar (SSE) orqali jonli Taira dasturiy ta'minot ishlash ish jarayoni voqealarini iste'mol qiling, cheklangan oraliqda qayta ulaning va barqaror holatni yangilang almashinish oqimi ochilgandan keyin. Chunki API endpointida qayta ijro kursor mavjud emas, voqealarni to‘liq tarix sifatida emas, bildirishnomalar sifatida qabul qiling.
+Taira konveyerining jonli hodisalarini server yuboradigan hodisalar (SSE) orqali oling, kutish vaqti cheklangan oraliqlar bilan qayta ulaning va yangi oqim ochilgandan keyin doimiy holatni yangilang. Konveyer hodisalari tranzaksiyalar va bloklarda nima yuz berayotganini bildiradi. So‘nggi nuqtada qayta o‘qish kursori yo‘q, shuning uchun hodisalarga to‘liq tarix emas, balki bildirishnoma sifatida qarang.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl` ommaviy tutun sinovi uchun.
-- Node.js JavaScript iste'molchi uchun 24.
-- Imzolovchi talab qilinmaydi. `https://taira.sora.org/v1/events/sse` — ochiq, faqat o‘qiladigan oqim; bu retsept Minamoto yoki Taira’ga hech narsa yozmaydi.
+- Ommaviy tarmoqdagi tezkor sinov uchun `curl`.
+- JavaScript iste’molchisi uchun Node.js 24.
+- Imzolovchi kerak emas. `https://taira.sora.org/v1/events/sse` — ommaviy, faqat o‘qish uchun oqim; bu amaliy misol Minamoto yoki Taira tarmog‘iga hech narsa yozmaydi. Anonim obunachi ommaviy ma’lumotlar makonlaridagi hodisalarni ko‘radi.
+
+Mahalliy tarmoqni kuzatish uchun o‘rniga `http://127.0.0.1:8080` dan foydalaning.
 
 ## Qadamlar {#steps}
 
-### 1. SSE javobini tasdiqlang {#_1-confirm-the-sse-response}
+### 1. SSE javobini tekshirish {#_1-confirm-the-sse-response}
 
-Taira hozirgi vaqtda ushbu marshrut bo‘ylab faqat `Accept` sarlavhasi ham afzal ko‘rilgan voqea oqimini, ham JSON zaxira variantini o‘z ichiga olganida muzokaralar qiladi. curl keshini o‘chirib qo‘ying. Buyruq 15 soniyadan so‘ng tugaydi; jim davrda faqat yurak urishi sharhlarini qabul qilish to‘g‘ri hisoblanadi.
+Hodisalar oqimini so‘rang, xato javoblari uchun zaxira variant sifatida JSON ko‘rsating. Bunda curl buferlashini o‘chiring. Buyruq 15 soniyadan keyin tugaydi; sokin paytda faqat faollik izohlari kelishi normal holat.
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-`Last-Event-ID`ni yubormang. Torii ning SSE API endpointi jonli fan-out oqimi bo‘lib, qayta o‘ynash logi emas va qayta o‘ynash so‘rovlarini rad etadi.
+`Last-Event-ID` yubormang. Torii xizmatining SSE so‘nggi nuqtasi — qayta o‘qish jurnali emas, balki obunachilarga jonli tarqatiladigan oqim; u qayta o‘qish so‘rovlarini rad etadi.
 
-### 2. Filtrlashgan JavaScript iste'molchisini qo'shish {#_2-add-a-filtered-javascript-consumer}
+Har bir `data` satri — bitta JSON obyekti. `category` qiymati `Pipeline`, `Data` yoki `Other` bo‘ladi, `event` esa turini bildiradi:
 
-Quyidagini `stream-taira.mjs` sifatida saqlang. Bu bevosita Fetch-dan foydalanadi, shuning uchun so‘rov Taira talab qilinadigan aralash `Accept` sarlavhasini yuborishi mumkin. Joriy `FilterExpr` tasdiqlangan tranzaksiya voqealarini tanlaydi va parser SSE kadrlarni qayta ijro kursorisiz ishlatadi.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+Kamroq ma’lumot olish uchun `filter` qo‘shing. U [to‘plam so‘rovlari](./query-ledger-state.md) bilan bir xil matn grammatikasidan foydalanadi:
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| Filtr maydoni | Qiymatlari |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | Bitta tranzaksiya, blok, yo‘lak yoki ma’lumotlar makoni |
+| `block_height` | Blok raqami |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | Isbotni tekshirish hodisalari |
+
+`=` va `in [...]` dan foydalaning, ularni `and` va `or` bilan birlashtiring. Boshqa har qanday maydon yoki operator `invalid_filter` xatosini beradi.
+
+### 2. Filtrlangan JavaScript iste’molchisini qo‘shish {#_2-add-a-filtered-javascript-consumer}
+
+Quyidagini `stream-taira.mjs` nomida saqlang. U bevosita Fetch interfeysidan foydalanadi, shuning uchun bog‘liqliklari yo‘q. Filtr tasdiqlangan tranzaksiya hodisalarini tanlaydi, tahlilchi esa SSE kadrlarini qayta o‘qish kursorisiz o‘qiydi.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Uni kamida bitta tranzaksiya `Approved` ga Taira da yetmaguncha ishlating:
+Uni Taira tarmog‘ida kamida bitta tranzaksiya `Approved` holatiga yetguncha ishlating:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE yurak urishi izohlari bo'sh ulanishlarni faol holda saqlaydi, lekin reyestrning tartibini o'rnatmaydi. Tartib yoki to'liqlik muhim bo'lganda blok balandliklari, tranzaksiya kriptografik xeshlarini va reyestr so'rovlarini ishlating.
+SSE faollik izohlari bo‘sh turgan ulanishlarni ochiq saqlaydi, lekin reyestrdagi tartibni belgilamaydi. Tartib yoki to‘liqlik muhim bo‘lsa, blok balandliklari, tranzaksiya xeshlari va reyestr so‘rovlaridan foydalaning.
 
-Oxirgi 25 ta yozuvni explorer orqali so‘rash faqat ochiq diagnostikadir. Ishlab chiqarish iste’molchisi `reconcile()` ni o‘zining doimiy ilova resurslariga so‘rovlar bilan almashtirishi yoki kengaytirishi va nazorat nuqtasi uchun yetarli tiklash chegarasini belgilashi kerak. Cheklangan oniy nusxaning o‘zi hech bir hodisa o‘tkazib yuborilmaganini isbotlay olmaydi.
+Eksplorerdan oxirgi 25 ta yozuvni so‘rash faqat ommaviy diagnostika uchun. Ishlab chiqarish iste’molchisi `reconcile()` ni o‘z ilovasining doimiy resurslariga so‘rovlar va nazorat nuqtasi uchun yetarlicha katta tiklash chegarasi bilan almashtirishi yoki kengaytirishi shart. Cheklangan holat nusxasining o‘zi hech bir hodisa o‘tkazib yuborilmaganini isbotlay olmaydi.
 
-Belgilangan manba-kod reviziyasida, `ToriiClient.streamEvents()` faqat `Accept: text/event-stream` ni yuboradi; jonli Taira bu torroq sarlavhani `406` bilan rad etadi. SDK va jamoat API endpointlari bir xil media turlarini kelishib olishguncha yuqoridagi xom Fetch formasidan foydalaning.
+### 3. Mijoz kutubxonasi yoki CLI vositasidan foydalanish {#_3-use-a-client-library-or-the-cli}
+
+JavaScript SDK kadrlarni siz uchun tahlil qiladi. `stream_error` va qayta ulanishni baribir kodingiz qayta ishlaydi:
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI xuddi shu hodisalarni istalgan mijoz konfiguratsiyasi bilan kuzatadi:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+U har bir hodisani Norito kodlanishini o‘z ichiga olgan Base64 matni sifatida chiqaradi, shuning uchun Norito ma’lumotlarini dekodlaydigan vositalarga mos keladi. Hodisalarni JSON ko‘rinishida o‘qimoqchi bo‘lsangiz, SSE marshrutidan foydalaning.
 
 ## Tekshirish {#verify}
 
-Bir terminalda JavaScript iste’molchisini ishga tushiring. Boshqasida ochiq tranzaksiyalar oniy nusxasini o‘qing:
+Bitta terminalda JavaScript iste’molchisini ishga tushiring. Boshqasida ommaviy tranzaksiyalar holat nusxasini o‘qing:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-Sizga kerak bo‘lgan har bir tranzaksiya hodisasining xeshini oniy nusxadan toping yoki uni bevosita so‘rang. Cheklangan sahifada eski tranzaksiyalar bo‘lmasligi mumkin. Keyin iste’molchini to‘xtatib qayta ishga tushiring: u hodisa identifikatorini bermasdan qayta ulanishi va yangi oqim ochilgach yangilangan diagnostikani chiqarishi kerak.
+Sizga kerakli har bir tranzaksiya hodisasi uchun uning xeshini holat nusxasidan toping yoki uni bevosita so‘rang. Cheklangan sahifaga eskiroq tranzaksiyalar kirmay qolishi mumkin. Keyin iste’molchini to‘xtatib, qayta ishga tushiring: u hodisa identifikatorini yubormasdan qayta ulanishi va yangi oqim ochilgandan keyin yangi diagnostika natijasini chiqarishi shart.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-- Ma’lumot hodisalarisiz faqat heartbeat izohlari kelayotgan ulanish ham sog‘lom; tanlangan konveyer holati shunchaki tinch bo‘lishi mumkin.
-- `406 Not Acceptable` jonli Taira da odatda talablari faqat `text/event-stream` e’lon qilinishini anglatadi. `text/event-stream, application/json`ni yuqorida ko‘rsatilganidek aniq yuboring.
-- A `stream_error` voqea server kechikishni yoki boshqa terminal oqim sharoitini aniqlaganini bildiradi. Torii ushbu voqeani bir marta yuboradi va oqimni yopadi; qayta ulanishdan oldin muvofiqlashtiring.
-- Vekil Torii qilmasa ham SSE ni keshga olishi mumkin. Vekilda javobni keshga olish va siqishni o‘chirib qo‘ying, va `curl -N` diagnostikada saqlansin.
-- Aloqani uzilish bo'shligini keyingi hodisa oldingisini kuzatadi deb taxmin qilgan holda to'ldirmang. API endpointda qayta o'ynash kursor yo'q; buning o'rniga joriy blokcheyn ledger holatini so'rang.
+- Faollik izohlari kelib, ma’lumot hodisalari kelmayotgan ulanish sog‘lom; tanlangan konveyer holatida shunchaki sokinlik bo‘lishi mumkin.
+- `invalid_filter` bilan kelgan `400` filtrda hodisa oqimlari qo‘llab-quvvatlamaydigan maydon, qiymat yoki operator ko‘rsatilganini bildiradi.
+- `stream_resume_unsupported` bilan kelgan `400` mijoz `Last-Event-ID` yuborganini bildiradi. Brauzerdagi `EventSource` sinfi buni faqat server hodisa identifikatorlarini yuborganda qiladi, Torii esa ularni yubormaydi.
+- `stream_error` hodisasi server kechikishni yoki oqimni tugatadigan boshqa holatni aniqlaganini bildiradi. Torii bu hodisani bir marta yuboradi va oqimni yopadi; qayta ulanishdan oldin ma’lumotlarni solishtirib to‘ldiring.
+- Torii SSE ma’lumotlarini buferlamasa ham, proksi buni qilishi mumkin. Proksida javobni buferlash va siqishni o‘chiring, diagnostikada esa `curl -N` ni saqlab qoling.
+- Uzilishdagi bo‘shliqni keyingi hodisa oldingisidan bevosita keyin keladi, degan taxmin bilan hech qachon to‘ldirmang. So‘nggi nuqtada qayta o‘qish kursori yo‘q; o‘rniga reyestrning joriy holatini so‘rang.
 
 ## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [JavaScript pinlangan source-code revisiyasi bo‘yicha streaming retsepti](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE pinlangan manba-kod versiyasidagi integratsiya testlari](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr pinlangan manba-kod reviziyasida parser](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii pinlangan manba-kod versiyasida voqeani yo'naltirish](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
-- [Tadbirlar](/uz/blockchain/events.md)
-- [Torii API oxir nuqtalar](/uz/reference/torii-endpoints.md)
+- [Qat’iy belgilangan kommitdagi JavaScript oqim bo‘yicha amaliy misoli](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [Qat’iy belgilangan kommitdagi SSE integratsiya testlari](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [Qat’iy belgilangan kommitdagi Torii filtr tahlilchisi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [Qat’iy belgilangan kommitdagi oqim uzatish spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [Qat’iy belgilangan kommitdagi Torii hodisalarini marshrutlash](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
+- [Hodisalar](/uz/blockchain/events.md)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)
 - [Reyestr holatini so‘rash](./query-ledger-state.md)

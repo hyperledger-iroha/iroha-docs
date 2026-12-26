@@ -1,23 +1,41 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/sample-apps.md
-translation_source_hash: 4979ab2c52eba4040d7f003f3da73dbc333fa7e047b0259816d0d34f97377749
+translation_source_hash: b9f36d940cb855050b1ad45269340ddcc81216160b338178b63ba051c52cc383
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Үлгілер мен рецепттер {#samples-and-recipes}
+# Үлгілер және мысалдар {#samples-and-recipes}
 
-Iroha дерекқорында түйінмен бірдей нұсқаны бақылайтын SDK рецептер мен тест жинақтары бар.
+Iroha бастапқы код репозиторийінде түйінмен бірдей ревизияға сәйкес келетін SDK мысалдары мен тест жинақтары бар.
 
-## JavaScript Рецептер {#javascript-recipes}
+## Rust мысалдары {#rust-examples}
 
-[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes) анық транзакциялық топтастыру үшін бағытталған мысалдарды қамтиды, Nexus қосымша аударымдары, NFT және есептік қайталау, ISO көпір ағады, және Torii ағынды тарату. Әрбір рецепт оның офлайн жұмыс істейтінін немесе тікелей қажет екенін көрсетеді Torii API соңғы нүкте.
+[`crates/iroha/examples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples) ішінде екі бағдарлама бар. `tutorial.rs` аккаунт пен актив анықтамасын тіркейді, содан кейін активті эмиссиялайды және жояды. `nexus_app_transfer.rs` қолданбаның әмияннан аударымға қол қоюды қалай сұрайтынын көрсетеді; ол симуляцияланған әмиян мен түйінді пайдаланады.
+
+## JavaScript мысалдары {#javascript-recipes}
+
+[`javascript/iroha_js/recipes`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes) ішінде транзакцияларды детерминистік топтамаға біріктіру, Nexus қолданба аударымдары, NFT нысандары мен аккаунттарды аралау, ISO көпірінің ағындары және Torii ағынмен беруі бойынша нақты мысалдар бар. Әр мысалда оның офлайн орындалатыны немесе жұмыс істеп тұрған Torii соңғы нүктесін қажет ететіні көрсетілген.
+
+[`examples/walletless-follow-game`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/walletless-follow-game) — статикалық веб-бет. Ол браузерде сеанс кілтін жасап, транзакция дайындайды, ал демеуші оған JavaScript SDK арқылы қол қойып, жібереді.
 
 ## Swift және iOS {#swift-and-ios}
 
-Қазіргі Swift SDK бойынша тексерілген мысалдар үшін `IrohaSwift/Tests/IrohaSwiftTests` пайдаланыңыз. Пакет пен көпірді орнату үшін [Swift және iOS](/kk/guide/tutorials/swift.md) қараңыз.
+Ағымдағы Swift SDK бойынша тексерілген мысалдарды `IrohaSwift/Tests/IrohaSwiftTests` ішінен алыңыз. Пакет пен көпірді баптау үшін [Swift және iOS](/kk/guide/tutorials/swift.md) бетін қараңыз.
+
+[`examples/ios`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/ios) ішінде үлгі қолданбалар бар: `ConnectMinimalApp` әмиянмен қосылымды дайындайды, ал `NoritoDemo` және `NoritoDemoXcode` — SwiftUI қолданбалары.
 
 ## Android {#android}
 
-Жаңа Android жұмысына [Kotlin, Android, және Java](/kk/guide/tutorials/kotlin-java.md)-те сипатталған Kotlin-бірінші `core-jvm`, `client-android`, және `offline-wallet-android` модульдерді пайдаланыңыз. Kotlin SDK Android тұтынушылары үшін бірегей протокол-стандартты бастапқы нүкте болып табылады.
+Жаңа Android жобалары үшін [Kotlin, Android және Java](/kk/guide/tutorials/kotlin-java.md) бетінде сипатталған, алдымен Kotlin тіліне бейімделген `core-jvm`, `client-android` және `kagemusha-wallet-android` модульдерін пайдаланыңыз. Android әзірлеушілері үшін Kotlin SDK — негізгі бастау нүктесі.
+
+[`examples/android`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/android) ішінде Kotlin SDK пайдаланатын екі қолданба бар: оператор консолі және офлайн қол қойылған транзакциялармен жұмыс істейтін бөлшек сауда әмияны.
+
+## C# {#c}
+
+[`csharp/samples`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/csharp/samples) ішінде екі консольдік бағдарлама бар. Бірі түйіннен деректер оқып, комиссиясы алдын ала есептелген аударымға қол қояды. Екіншісі құпия ноталарды жалпыға ашық балансқа қайтарады. Баптау жолын [C# және .NET](/kk/guide/tutorials/csharp.md) бетінен қараңыз.
+
+## Kotodama келісімшарттары {#kotodama-contracts}
+
+[`examples/coffee-club`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/examples/coffee-club) — толық [Musubi](/kk/guide/tutorials/musubi.md) пакеті: сыйақы ұпайларын есептейтін келісімшарт және төрт сынақ. Оның қасындағы `hello`, `map`, `nft` және `transfer` каталогтарының әрқайсысында бір қысқа келісімшарт пен оның компиляцияланған байт-коды бар.

@@ -1,26 +1,32 @@
 ---
 translation_locale: ka
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # პრობლემების აღმოფხვრა {#troubleshooting}
 
-ეს მონაკვეთი განკუთვნილია იმისათვის, რომ დაგეხმაროთ, თუ Iroha-თან მუშაობისას პრობლემები შეგექმნებათ. თუ რამე არასწორია, გთხოვთ, პირველ რიგში [შეამოწმეთ გასაღები](#check-the-keys). თუ ეს არ დაგეხმარებათ, შეამოწმეთ თითოეული ეტაპის პრობლემების მოგვარების ინსტრუქცია:
+ეს სექცია დაგეხმარებათ, თუ Iroha-სთან მუშაობისას პრობლემა შეგხვდათ. თუ რამე რიგზე ვერ არის, ჯერ [შეამოწმეთ გასაღებები](#check-the-keys). თუ ამან არ უშველა, გაეცანით პრობლემების აღმოფხვრის ინსტრუქციებს ყოველი ეტაპისთვის:
 
-- [დამონტაჟების პრობლემები](./installation-issues.md)
-- [კონფიგურაციის საკითხები](./configuration-issues.md)
-- [განთავსების საკითხები](./deployment-issues.md)
-- [ინტეგრაციის საკითხები](./integration-issues.md)
+- [ინსტალაციის პრობლემები](./installation-issues.md)
+- [კონფიგურაციის პრობლემები](./configuration-issues.md)
+- [განთავსების პრობლემები](./deployment-issues.md)
+- [ინტეგრაციის პრობლემები](./integration-issues.md)
 
-თუ თქვენთან არსებული პრობლემა აქ არ არის აღწერილი, დაგვიკავშირდით [ტელეგრამი](https://t.me/hyperledgeriroha).
+თუ თქვენი პრობლემა აქ აღწერილი არ არის, დაგვიკავშირდით [Telegram](https://t.me/hyperledgeriroha)-ით.
 
-## შეამოწმეთ გასაღები. {#check-the-keys}
+## გასაღებების შემოწმება {#check-the-keys}
 
-უმრავლესობა პრობლემები წარმოიქმნება შეუდარებელი გასაღების შედეგად. ამიტომაც გირჩევთ დაიცვათ ეს წესი: თუ რამე არასწორია, პირველ რიგში გადაამოწმეთ გასაღებები.
+პრობლემების უმეტესობა გასაღებების შეუსაბამობის გამო ჩნდება. ამიტომ გირჩევთ, ამ წესს მიჰყვეთ: **თუ რამე რიგზე ვერ არის, ჯერ გასაღებები შეამოწმეთ**.
 
-აქ არის სწრაფი განმარტება: შეუძლებელია შეცდომათა შეტყობინებების დიფერენცირება, რომლებიც წარმოიქმნება მაშინ, როდესაც ქსელის კვანძების გასაღები არ არის შეესაბამება საიმედო ქსელის კვანძების არეალში არსებულ გასაღებს, რადგან ეს გამოავლინებდა ქსელური თანატოლთა საჯარო გასაღებს. როგორც ასეთი, თუ თქვენ გაქვთ Helm გრაფიკები ან Kubernetes განთავსებები გასაღები განსაზღვრული გარემოს ცვლადებით, შეადარეთ კონფიგურებული [`public_key`](/ka/reference/peer-config/params.md#param-public-key), [`private_key`](/ka/reference/peer-config/params.md#param-private-key), და [`trusted_peers`](/ka/reference/peer-config/params.md#param-trusted-peers) უფრო მაღალ დონეზე ჩავარდნის გამოკვლევის წინ.
+მოკლე განმარტება: შეცდომის შეტყობინებები, რომლებიც ჩნდება, როცა კვანძების გასაღებები სანდო კვანძების მასივის გასაღებებს არ ემთხვევა, ერთმანეთისგან ვერ განსხვავდება, რადგან ეს კვანძების საჯარო გასაღებს გაამჟღავნებდა. უფრო მაღალი დონის შეცდომების გამოკვლევამდე ყოველ კვანძზე შეადარეთ ეს მნიშვნელობები:
 
-ეჭვის შემთხვევაში, [შექმნას ახალი პარტიის გასაღები](/ka/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/ka/reference/peer-config/params.md#param-public-key) და გასაღები კვანძის ფაილში `secrets/validator.key`
+- [`trusted_peers`](/ka/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/ka/reference/peer-config/params.md#param-trusted-peers-pop), რომელიც ყველა ვალიდატორისთვის გასაღების ფლობის მტკიცებულებას უნდა შეიცავდეს
+
+`iroha3d --config <file> --check-config` იტყობინება, თუ პირადი გასაღები `public_key`-ს არ შეესაბამება.
+
+თუ ეჭვი გაქვთ, [შექმენით გასაღებების ახალი წყვილი](/ka/guide/security/generating-cryptographic-keys.md).

@@ -3,43 +3,43 @@ translation_locale: es
 translation_source: /guide/security/password-security.md
 translation_source_hash: 093be5b91700b9a6f85b45dc873c8c29d90397d5c9e3c842a77bfb03e97b37da
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Seguridad de la contraseña {#password-security}
+# Seguridad de las contraseñas {#password-security}
 
-Las contraseñas pueden proteger las consolas de operador, los almacenes secretos, las copias de seguridad y los archivos de claves locales. Una contraseña es solo un control. Úsela junto con la custodia segura de claves, los controles de acceso y la autenticación multifactor donde esté disponible.
+Las contraseñas pueden proteger consolas de operador, almacenes de secretos, copias de seguridad y archivos de claves locales. Una contraseña es solo un control más. Úsala junto con una custodia segura de claves, controles de acceso y autenticación multifactor cuando esté disponible.
 
-## Usa contraseñas únicas y generadas {#use-unique-generated-passwords}
+## Usar contraseñas únicas y generadas {#use-unique-generated-passwords}
 
-- Genera una contraseña diferente para cada cuenta y entorno.
-- Usa un gestor de contraseñas para crear y almacenar contraseñas largas y aleatorias.
-- Usa una frase de contraseña de varias palabras solo cuando sus palabras sean seleccionadas al azar de una lista lo suficientemente grande.
-- Mantén los nombres, fechas, direcciones, citas, patrones de teclado y fragmentos reutilizados fuera de las contraseñas.
-- Utilice un token generado por el servicio o una clave criptográfica en lugar de una contraseña introducida por un humano cuando el servicio admita ese método.
+- Genera una contraseña distinta para cada cuenta y cada entorno.
+- Usa un gestor de contraseñas para crear y guardar contraseñas aleatorias largas.
+- Usa una frase de contraseña de varias palabras solo cuando las palabras se elijan al azar de una lista lo bastante grande.
+- No incluyas en las contraseñas nombres, fechas, direcciones, citas, patrones de teclado ni fragmentos reutilizados.
+- Usa un token generado por el servicio o una clave criptográfica en lugar de una contraseña introducida por una persona cuando el servicio admita ese método.
 
-La longitud e imprevisibilidad importan más que las sustituciones decorativas. Agregar un símbolo a una palabra predecible no hace que el resultado sea seguro.
+La longitud y la imprevisibilidad importan más que las sustituciones decorativas. Añadir un símbolo a una palabra previsible no hace que el resultado sea seguro.
 
-## Proteger cuentas basadas en contraseña {#protect-password-based-accounts}
+## Proteger las cuentas con contraseña {#protect-password-based-accounts}
 
-- Habilite la autenticación multifactor resistente al phishing donde esté disponible.
-- Aplicar límites de velocidad, política de bloqueo y alertas a los fallos de autenticación repetidos.
-- Envía contraseñas solo a través de canales autenticados y encriptados.
-- Mantenga las contraseñas y los códigos de recuperación fuera de los registros, líneas de comando, repositorios de código, archivos de configuración, tickets y chats.
-- Almacene los verificadores de contraseña del lado del servidor con una función de hash de contraseñas con sal y de difícil memoria, y con parámetros apropiados para la implementación.
+- Activa la autenticación multifactor resistente al phishing donde esté disponible.
+- Aplica limitación de solicitudes, una política de bloqueo y alertas a los fallos de autenticación repetidos.
+- Envía contraseñas solo por canales autenticados y cifrados.
+- No dejes contraseñas ni códigos de recuperación en registros, líneas de comandos, repositorios de código fuente, archivos de configuración, tíquets ni chats.
+- Guarda los verificadores de contraseñas del servidor con una función de hash de contraseñas con sal y uso intensivo de memoria, y con parámetros adecuados para el despliegue.
 
-## Almacenamiento, Recuperación y Reemplazo {#storage-recovery-and-replacement}
+## Almacenamiento, recuperación y reemplazo {#storage-recovery-and-replacement}
 
-- Utiliza un gestor de contraseñas auditado con copias de seguridad encriptadas y verificadas.
-- Almacene los códigos de recuperación por separado del dispositivo que recuperan. Una copia en papel protegida y fuera de línea puede ser adecuada como material de recuperación.
-- Limite el acceso a las exportaciones del administrador de contraseñas y a los medios de respaldo.
-- Reemplace una contraseña después de una exposición sospechada, reutilización no autorizada o un evento de política que requiera su reemplazo.
-- Pruebe los procedimientos de recuperación de cuentas antes del lanzamiento en producción.
+- Usa un gestor de contraseñas auditado, con copias de seguridad cifradas y probadas.
+- Guarda los códigos de recuperación separados del dispositivo que recuperan. Una copia en papel, protegida y sin conexión, puede ser adecuada para el material de recuperación.
+- Limita el acceso a las exportaciones del gestor de contraseñas y a los soportes de las copias de seguridad.
+- Sustituye una contraseña cuando sospeches que ha quedado expuesta, tras una reutilización no autorizada o cuando un evento previsto en la política exija cambiarla.
+- Prueba los procedimientos de recuperación de cuentas antes del lanzamiento a producción.
 
 ::: warning
 
-Una contraseña que desbloquea una clave privada no puede hacer que una copia expuesta de esa clave sea segura. Si se sospecha exposición de la clave privada, siga el procedimiento de reemplazo o revocación de claves del despliegue.
+Una contraseña que desbloquea una clave privada no puede hacer segura una copia expuesta de esa clave. Si sospechas que una clave privada ha quedado expuesta, sigue el procedimiento de sustitución o revocación de claves del despliegue.
 
 :::
 
-Vea [Seguridad Operativa](./operational-security.md) y [Almacenamiento de Claves Criptográficas](./storing-cryptographic-keys.md).
+Consulta [Seguridad operativa](./operational-security.md) y [Almacenamiento de claves criptográficas](./storing-cryptographic-keys.md).

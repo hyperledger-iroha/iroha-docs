@@ -1,23 +1,34 @@
 ---
 translation_locale: ur
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Iroha بائنریوں کے ساتھ کام کرنا {#working-with-iroha-binaries}
+# Iroha بائنریز کے ساتھ کام کرنا {#working-with-iroha-binaries}
 
-Iroha 3 آپریٹر ورک فلو چار بنیادی بائنریوں کے گرد گھومتا ہے:
+یہ صفحہ بتاتا ہے کہ Iroha کا ہر پروگرام کیا کرتا ہے اور اسے کیسے بلڈ کیا اور چلایا جاتا ہے۔
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) ایک نیٹ ورک نوڈ ڈیمون چلانے کے لئے
-- `iroha3d_taira` کے لئے canonical Taira تصدیق کنندہ لانچر
-- CLI اور operator commands کے لیے [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli)
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) چابیاں، پیدائش، لوکل نیٹ ورک اور پروفائلز کے لئے
+Iroha 3 میں آپریٹر کا ورک فلو چار بنیادی بائنریز کے گرد گھومتا ہے:
 
-## ماخذ سے تعمیر کریں {#build-from-source}
+- پیئر ڈیمن چلانے کے لیے [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad)
+- Taira ویلیڈیٹر کے کینونیکل لانچر کے لیے `iroha3d_taira`
+- CLI اور آپریٹر کمانڈز کے لیے [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli)
+- کلیدوں، جینیسس، مقامی نیٹ ورکس اور پروفائلز کے لیے [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami)
 
-اوپر بہاؤ کے کام کی جگہ جڑ سے:
+ریپوزٹری میں مخصوص کاموں کے ٹولز بھی شامل ہیں:
+
+| بائنری | مقصد |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | [Kotodama پیکجز](/ur/guide/tutorials/musubi.md) کا انتظام |
+| `koto` | Kotodama کنٹریکٹس کمپائل اور ٹیسٹ کرنا، اور ایڈیٹرز کو زبان کی سپورٹ فراہم کرنا |
+| `iroha_monitor` | ٹرمینل سے کئی پیئرز پر نظر رکھنا |
+| `izanami` | آزمائشی پیئرز کے نیٹ ورک پر [کیاس ٹیسٹس](/ur/guide/advanced/chaos-testing.md) چلانا |
+
+## سورس سے بلڈ کریں {#build-from-source}
+
+اپ اسٹریم ورک اسپیس کی روٹ ڈائریکٹری سے:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-اس کے بعد ریلیز بائنری `target/release/` میں دستیاب ہیں.
+اس کے بعد ریلیز بائنریز `target/release/` میں دستیاب ہوتی ہیں۔
 
-کمانڈ کی سطح کا معائنہ کرنے کے لئے:
+`kagami` اور `iroha3d` کو ایک ہی چیک آؤٹ سے بلڈ کریں۔ `kagami localnet up` اپنے ساتھ موجود `iroha3d` بائنری چلاتا ہے اور کسی مختلف سورس والی بائنری کو رد کر دیتا ہے۔
+
+دستیاب کمانڈز دیکھنے کے لیے:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## ذخیرہ سے براہ راست چلائیں {#run-directly-from-the-repository}
+## ریپوزٹری سے براہِ راست چلائیں {#run-directly-from-the-repository}
 
-اگر آپ کسی بھی چیز کو عالمی سطح پر انسٹال نہیں کرنا چاہتے ہیں تو `cargo run` کا استعمال کریں۔
+اگر آپ کچھ بھی گلوبل طور پر انسٹال نہیں کرنا چاہتے تو `cargo run` استعمال کریں:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker تصویر {#docker-image}
+## Docker امیج {#docker-image}
 
-اپ اسٹریم کام کی جگہ استعمال کرتا ہے `kagami localnet` اور `kagami docker` پیدا کرنے کے لئے Docker Compose فائلیں جو چیک آؤٹ کوڈ سے ملتی ہیں. `hyperledger/iroha:dev` ان فائلوں کے ساتھ تصویر کا استعمال کیا جا سکتا ہے.
+اپ اسٹریم ورک اسپیس چیک آؤٹ کیے گئے کوڈ سے مطابقت رکھنے والی Docker Compose فائلیں بنانے کے لیے `kagami localnet generate` اور `kagami docker` استعمال کرتا ہے۔ امیج کو اسی Git ریویژن سے بلڈ ہونا چاہیے جس سے Kagami ہوا ہے۔ مقامی ٹیگ کے ساتھ ایک امیج بلڈ کریں:
 
-CLI کو ایک کنٹینر میں چلائیں:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+CLI کو کنٹینر میں چلائیں:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-ایک کنٹینر میں Kagami چلائیں:
+Kagami کو کنٹینر میں چلائیں:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-پیئر اسٹارٹ اپ کے لئے، ایک مقامی نیٹ ورک پیدا کریں اور سب سے پہلے فائل کو مرتب کریں:
+پیئرز شروع کرنے کے لیے پہلے مقامی نیٹ ورک اور Compose فائل تیار کریں:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## مجھے کون سا بائنری استعمال کرنا چاہئے؟ {#which-binary-should-i-use}
+`./localnet` کی فائلوں میں نجی کلیدیں ہوتی ہیں۔ کنٹینر میں ڈیمن چلانے والی یوزر آئی ڈی کو نوڈ ڈائریکٹریوں کا مالک ہونا چاہیے۔ Linux پر `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` پروجیکٹ کو درست ملکیت کے ساتھ تیار کرتا ہے۔
 
-- `iroha3d` کا استعمال کریں جب آپ پبلک Taira تصدیق کنندہ ریلیز کے باہر نیٹ ورک نوڈ شروع یا کام کر رہے ہو۔
-- Taira تصدیق کنندہ کی تعیناتی کے لئے صرف `iroha3d_taira --sora` کا استعمال کریں؛ یہ Taira کے سلسلے، اسٹوریج اور رن ٹائم سگنل پروفائل کو نافذ کرتا ہے.
-- `iroha` کا استعمال کریں جب آپ کو لیجر سے استفسار کرنے، لین دین جمع کروانے یا آپریٹر کے اختتام پوائنٹس کی جانچ پڑتال کرنے کی ضرورت ہو.
-- `kagami` کا استعمال کریں جب آپ کو چابیاں، پیدائش کے دستاویزات، پروفائل بنڈل، یا مقامی نیٹ اثاثوں کی ضرورت ہو.
+اگر آپ کو کنٹینرز کی ضرورت نہیں تو `kagami localnet up` چار ویلیڈیٹرز کا نیٹ ورک براہِ راست شروع کرتا اور سنبھالتا ہے۔
+
+## مجھے کون سی بائنری استعمال کرنی چاہیے؟ {#which-binary-should-i-use}
+
+- جب آپ عوامی Taira ویلیڈیٹر ریلیز سے باہر پیئرز شروع کر رہے ہوں یا چلا رہے ہوں تو `iroha3d` استعمال کریں۔
+- `iroha3d_taira --sora` صرف Taira ویلیڈیٹر کی کینونیکل ڈیپلائمنٹ کے لیے استعمال کریں؛ یہ Taira کی چین، اسٹوریج اور رن ٹائم دستخط کنندہ کا پروفائل نافذ کرتا ہے۔ یہ صرف Unix سسٹمز پر چلتا ہے۔
+- جب آپ کو لیجر کی کوئری کرنی ہو، ٹرانزیکشنز جمع کرانی ہوں یا آپریٹر اینڈ پوائنٹس کا معائنہ کرنا ہو تو `iroha` استعمال کریں۔
+- جب آپ کو کلیدیں، جینیسس مینی فیسٹس، پروفائل بنڈلز یا مقامی نیٹ ورک کی فائلیں درکار ہوں تو `kagami` استعمال کریں۔

@@ -1,20 +1,20 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: a6bd696ea751e78ae4342e46b92b9d580f3931ab506da39cbca65d4b1f6ad20f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Izanami bilan Chaqiriq Testi {#chaos-testing-with-izanami}
+# Izanami bilan xaos testlash {#chaos-testing-with-izanami}
 
-Izanami yuqori darajadagi Iroha ish maydonida chaosnet boshqaruvchisidir. U ishlatiladigan mahalliy Iroha klasterni ishga tushiradi, sozlanadigan ish yukini yuboradi va tanlangan tarmoq birikmalariga xatoliklarni kiritadi, shunda operatorlar tarmoq nazorat ostidagi nosozlikda ham rivojlanishni davom ettirayotganligini tekshirishi mumkin.
+Izanami — asosiy Iroha ish maydonidagi xaos testlash vositasi. U vaqtinchalik mahalliy Iroha klasterini ishga tushiradi, sozlanadigan ish yukini yuboradi va tanlangan tugunlarda nosozliklar hosil qiladi, shunda operatorlar boshqariladigan nosozlik sharoitida tarmoq oldinga siljishda davom etishini tekshira oladi.
 
-Oldingi ishlab chiqarish chidamliligi tekshiruvlari, regressiya takrorini va konsensus sozlamalarini amalga oshirish uchun Izanami-dan foydalaning. Uni ishlab chiqarish tarmog‘iga yo‘naltirmang: bu vosita shunday mo‘ljallangan tarmoq tengdoshlarini egallash, shu jumladan tarmoq tengdoshlarini qayta ishga tushirish, saqlashni tozalash, vaqtinchalik ishonchli tengdoshlar bo‘limlari va mahalliy CPU yoki disk bosimi.
+Izanami vositasidan ishlab chiqarishdan oldingi bardoshlilik tekshiruvlari, regressiyalarni takrorlash va konsensusni sozlash uchun foydalaning. Uni ishlab chiqarish tarmog‘iga yo‘naltirmang: vosita o‘zi ishga tushirgan tugunlarni to‘liq boshqarishga mo‘ljallangan, jumladan, tugunlarni qayta ishga tushirish, omborni tozalab tashlash, ishonchli tugunlarni vaqtincha ajratish hamda mahalliy CPU yoki diskka yuklama berish.
 
-## Oldingi talablar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-Izanami-ni bu hujjat repositorysidan emas, [Iroha manba ombori](https://github.com/hyperledger-iroha/iroha) dan ishga tushiring:
+Izanami vositasini bu hujjatlar repozitoriysidan emas, [Iroha manba kodi repozitoriysidan](https://github.com/hyperledger-iroha/iroha) ishga tushiring:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
@@ -22,23 +22,23 @@ cd iroha
 cargo build -p izanami
 ```
 
-Ikkiyuzlamali fayl tarmoqdagi tengdoshlarni yaratish va boshqarishga aniq ruxsat berilishi kerak. Har bir TUI bo'lmagan ishga tushirish uchun `--allow-net` ni o'tkazing yoki TUI dagi `allow_net` ni yoqing.
+Bajariladigan faylga tarmoqqa ulangan tugunlarni yaratish va boshqarishga aniq ruxsat berilishi shart. TUI ishlatilmaydigan har bir ishga tushirishda `--allow-net` ni bering yoki TUI ichida `allow_net` ni yoqing.
 
 ```bash
 cargo run -p izanami -- --allow-net --peers 4 --faulty 1 --duration 120s
 ```
 
-Interfaol ishga tushirish konfiguratsiyasi uchun:
+Ishga tushirishni interaktiv sozlash uchun:
 
 ```bash
 cargo run -p izanami -- --tui --allow-net
 ```
 
-Izanami foydalanuvchi konfiguratsiya papkasi ostida TUI va CLI sozlamalarni saqlaydi. Birinchi chiqarilgan faylda bitta aniq V1 tartib bayti mavjud; chiqarilishdan oldingi yoki boshqa versiyasiz sozlamalar rad etiladi va ular ko‘chirilish o‘rniga qayta yaratilishi kerak. Joriy profilni qayta ishlatishdan oldin ko'rsatilgan sozlamalarni ko'rib chiqing.
+Izanami har bir ishga tushirish sozlamalarini foydalanuvchi konfiguratsiyasi katalogida saqlaydi. TUI saqlangan sozlamalardan boshlaydi, siz bergan bayroqlar esa ulardan ustun turadi. `--tui` berilmagan ishga tushirishlar faqat bayroqlar va ularning standart qiymatlaridan foydalanadi. Ishga tushirishdan oldin ko‘rsatilgan sozlamalarni ko‘rib chiqing.
 
-## Asosiy Yugurish {#baseline-run}
+## Boshlang‘ich ishga tushirish {#baseline-run}
 
-Jiddiy xatolarni qo‘shishdan oldin, bir nusxalanadigan boshlang‘ich nuqtadan boshlang:
+Og‘ir nosozliklarni qo‘shishdan oldin bitta takrorlanadigan tayanch sinovdan boshlang:
 
 ```bash
 cargo run -p izanami -- \
@@ -56,32 +56,34 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-Bu ish faqat klaster so‘ralgan blok maqsadiga yetganida, vaqt tugash muddati ichida taraqqiyot qilganida va ixtiyoriy p95 blok intervalli chegarasidan pastda qolganida muvaffaqiyatli bo‘ladi.
+`--peers` `3f + 1` tugundan iborat yaroqli validatorlar guruhi bo‘lishi shart: 4, 7, 10 va hokazo, 31 gacha. `--faulty` `f` dan oshmasligi kerak, shuning uchun to‘rt tugunli ishga tushirishda bitta nosoz tugunga ruxsat beriladi.
 
-Buyruq, urug‘, Iroha protokolini yakunlash, tarmoq qo‘shnilar soni, nosoz qo‘shni soni, ish yukining profili, maqsad TPS va kechikish chegarasini loglar bilan qayd eting. Ushbu qiymatlar bo‘lmasa, boshqa operator bir xil xatolik naqshini takrorlay olmaydi.
+Bu ishga tushirish klaster so‘ralgan bloklar soniga yetsa, taym-aut doirasida oldinga siljishda davom etsa va bloklar oralig‘i bo‘yicha ixtiyoriy p95 chegarasidan oshmasagina muvaffaqiyatli bo‘ladi.
 
-## Ish yuklamasi profillari {#workload-profiles}
+Buyruq, boshlang‘ich qiymat, Iroha kommiti, tugunlar soni, nosoz tugunlar soni, ish yuki profili, maqsadli TPS va kechikish chegarasini jurnallar bilan birga yozib qo‘ying. Bu qiymatlarsiz boshqa operator aynan shu nosozlik shaklini takrorlay olmaydi.
 
-Izanamining ikki ish yuklanishi profili mavjud:
+## Ish yuki profillari {#workload-profiles}
 
-|Profil|Buni ishlating| Eslatmalar |
+Izanami ikkita ish yuki profiliga ega:
+
+| Profil | Nima uchun ishlatiladi | Izohlar |
 | -------- | -------------------------------------------------- | -------------------------------------- |
-| `stable` |Uzoq cho‘zilgan yugurishlar va takrorlanadigan ishlash tekshiruvlari|Ijro xavfsiz retseptlarni qo'llab-quvvatlaydi|
-| `chaos`  |Muvaffaqiyatsizlik yo'li qamrovi|Ataylab noto‘g‘ri retseptlarni o‘z ichiga oladi|
+| `stable` | Uzoq davom etadigan sinovlar va takrorlanadigan unumdorlik tekshiruvlari | Xavfsiz bajariladigan ssenariylarni afzal ko‘radi |
+| `chaos` | Nosozlik yo‘llarini qamrab olish | Ataylab noto‘g‘ri tuzilgan ssenariylarni o‘z ichiga oladi |
 
-Avvalo barqaror profilni ishlating:
+Avval barqaror profildan foydalaning:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile stable --seed 42
 ```
 
-Asosiy ma'lumot allaqachon tushunilganida, tartibsizlik profiliga o'ting:
+Tayanch sinov natijalari tushunarli bo‘lgach, xaos profiliga o‘ting:
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile chaos --seed 42
 ```
 
-Shartnoma joylashtirish retseptlari faqat aniq ruxsat berilgan bo'lsa, barqaror ishga tushirishlarda o‘chirilgan:
+Shartnomani joylashtirish ssenariylari aniq ruxsat berilmagan bo‘lsa, barqaror sinovlarda o‘chirilgan bo‘ladi:
 
 ```bash
 cargo run -p izanami -- \
@@ -90,23 +92,25 @@ cargo run -p izanami -- \
   --allow-contract-deploy-in-stable
 ```
 
-Yuqori oqim ish maydonidan kiritilgan SORA Nexus standartlarini ishlatish kerak bo'lganda `--nexus` dan foydalaning.
+Ishga tushirish asosiy ish maydoniga o‘rnatilgan standart SORA Nexus sozlamalaridan foydalanishi kerak bo‘lsa, `--nexus` dan foydalaning. Bu standart sozlamalar NPoS konsensusini ham tanlaydi.
 
-## Nosozlik nazorati {#fault-controls}
+Tugunlar diagnostikasining nusxasini saqlash uchun `--diagnostic-dir <DIR>` ni bering. Ishga tushirish tugaganda Izanami klasterni o‘chirib tashlaydi.
 
-`--faulty` noldan katta bo‘lganda, kamida bitta nosozlik ssenariysi yoqilgan bo‘lishi kerak. Nosozlik almashtirgichlari standart bo‘yicha yoqilgan, va mantiqiy bayroqlar `=false` yordamida o‘chirilishi mumkin.
+## Nosozliklarni boshqarish {#fault-controls}
 
-|Xato| CLI bayroq |U nima mashq qiladi|
+`--faulty` noldan katta bo‘lganda kamida bitta nosozlik ssenariysi yoqilgan bo‘lishi shart. Nosozlik kalitlari standart holatda yoqilgan, mantiqiy bayroqlarni esa `=false` bilan o‘chirish mumkin. Izanami nosozliklar orasida 5 dan 20 soniyagacha kutadi; oraliqni `--fault-interval-min` va `--fault-interval-max` bilan o‘zgartiring.
+
+| Nosozlik | CLI bayrog‘i | Nimani sinaydi |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
-|Yomon ishlash va qayta ishga tushirish| `--fault-enable-crash-restart`             |tarmoq tengdoshi jarayoni yo‘qotish va tiklash|
-|Xotirani tozalang va qayta ishga tushiring| `--fault-enable-wipe-storage`              |Mahalliy holat yo‘qolishidan tiklanish|
-|Noto‘g‘ri tranzaksiya spam| `--fault-enable-spam-invalid-transactions` |Qabul va rad etish yo'llari|
-|Tarmoq kechikishi| `--fault-enable-network-latency`           |Sekin mish-mish va kechikkan kelishuv xabarlari|
-|Tarmoq bo'linishi| `--fault-enable-network-partition`         |Vaqtinchalik ishonchli tengdoshlardan izolyatsiya|
-|CPU stress| `--fault-enable-cpu-stress`                |Mahalliy tekshiruv va jadval bosimi|
-|Disk to‘yinganligi| `--fault-enable-disk-saturation`           |Mahalliy saqlash bosimi|
+| Ishdan chiqish va qayta ishga tushish | `--fault-enable-crash-restart` | Tugun jarayonining to‘xtashi va tiklanishi |
+| Omborni tozalash va qayta ishga tushirish | `--fault-enable-wipe-storage` | Mahalliy holat yo‘qolganda tiklanish |
+| Noto‘g‘ri tranzaksiyalar oqimi | `--fault-enable-spam-invalid-transactions` | Qabul qilish va rad etish yo‘llari |
+| Tarmoq kechikishi | `--fault-enable-network-latency` | Tugunlar o‘rtasidagi sekin xabar tarqatish |
+| Tarmoq bo‘linishi | `--fault-enable-network-partition` | Ishonchli tugunlarni vaqtincha ajratib qo‘yish |
+| CPU yuklamasi | `--fault-enable-cpu-stress` | Mahalliy tekshirish va rejalashtirishga bosim |
+| Diskning to‘yinishi | `--fault-enable-disk-saturation` | Mahalliy omborga bosim |
 
-Faqat tarmoq bo'linishi bilan ishlash uchun:
+Faqat tarmoq bo‘linishi sinaladigan ishga tushirish uchun:
 
 ```bash
 cargo run -p izanami -- \
@@ -129,58 +133,65 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-`--fault-window-start` va `--fault-window-end` dan foydalanib, kiritilgan nosozlikdan oldin va keyin nazorat qilinadigan barqaror davrni saqlang. Bu ishga tushirish shovqini va nuqson ta'sirini ajratishni osonlashtiradi.
+Kiritilgan nosozlikdan oldin va keyin boshqariladigan barqaror davrni saqlash uchun `--fault-window-start` va `--fault-window-end` dan foydalaning. Bu ishga tushish davridagi tebranishlarni nosozlik ta’siridan ajratishni osonlashtiradi.
 
-## Ssenariy Shakllari {#scenario-shapes}
+## Ssenariy shakllari {#scenario-shapes}
 
-Upstream Izanami katalogi umumiy blokcheyn aloqa-xatolik shakllarini CLI profillariga xaritalaydi. Siz ularni bir xil bayroqlar bilan modellashtirishingiz mumkin:
+Asosiy repozitoriydagi [Izanami ssenariylar katalogi](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/izanami_communication_vulnerabilities.md) blokcheyn aloqasidagi keng tarqalgan nosozlik shakllarini CLI profillariga moslaydi. Ularni xuddi shu bayroqlar bilan modellashtirish mumkin:
 
-|Ssenariy|Odatdagi shakl|
+| Ssenariy | Odatdagi tuzilishi |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-|Maqsadli yuk| `--faulty 0`, yuqori `--tps`, bitta taqdim etuvchi, yuqori `--max-inflight`|
-|Vaqtinchalik nosozlik|Faqat cheklangan nosozlik oynasi ichida xato/qayta ishga tushirishni yoqish|
-|To‘xtash va tiklanish|Avariya/qayta ishga tushirish bilan katta nosoz tengdoshlar populyatsiyasidan foydalaning|
-|Liderning izolyatsiyasi|Faqat tarmoq-bo‘linish xatosiga ega bitta nosoz tarmoq tugunini ishlating; Izanami Sumeragi yetakchi telemetriyasini kuzatadi|
+| Maqsadli yuklama | `--faulty 0`, yuqori `--tps`, bitta yuboruvchi, yuqori `--max-inflight` |
+| Vaqtinchalik nosozlik | Ishdan chiqish/qayta ishga tushishni faqat cheklangan nosozlik oralig‘i ichida yoqing |
+| To‘xtash va tiklanish | Tugunlar soni ruxsat beradigan eng katta `--faulty` qiymatini ishdan chiqish/qayta ishga tushish bilan ishlating |
+| Yetakchini ajratib qo‘yish | Aynan bitta nosoz tugun va faqat tarmoq bo‘linishi nosozligidan foydalaning; Izanami Sumeragi yetakchisi telemetriyasini kuzatib boradi |
 
-Bir vaqtda bitta o'zgaruvchini barqaror saqlang. Agar siz tarmoq tengdoshlari sonini, ish yukini profili, xato oynasini va TPS ni bir xil ishda o'zgartirsangiz, natijani tushunish qiyin bo'ladi.
+Izanami tarmoq paketlarini tashlab yubora olmaydi, shuning uchun u paketlar yo‘qolishi ssenariylarini takrorlamaydi.
 
-## Nimani tomosha qilish {#what-to-watch}
-
-Yugurish paytida, ishlashni tasdiqlash uchun ishlatiladigan bir xil signalarga e'tibor bering:
-
-- har bir ishlayotgan tarmoq peerida blok-balandligi davomiyligi
-- taqdim etilgan, qabul qilingan, rad etilgan va vaqti tugagan tranzaksiyalar
-- navbat chuqurligi, navbat to'yinganligi va API tugun qarshiligi
-- o‘zgarishlarni ko‘rish, tiklash yo‘llari, yetishmayotgan bloklar va yetishmayotgan quorom sertifikatlari
-- imzolangan RS16 mavjudlik ortiqchiligi, kutayotgan sessiyalar, va kechiktirilgan konsensus trafigi
-- CPU, xotira, disk va tarmoq resurslarining tarmoq tengdoshlarini ishga tushirgan hostda to'lib ketishi
-
-Tekshirish-kechikish tahlili uchun asosiy tsikl nosozlik jurnalini yoqing:
+Butun to‘plamni ishga tushirish uchun manba kodi daraxtidagi matritsa skriptidan foydalaning:
 
 ```bash
-RUST_LOG=iroha_core::sumeragi::main_loop=debug \
-  cargo run -p izanami -- --allow-net --seed 42
+scripts/run_izanami_communication_vulnerability_matrix.sh --mode quick
 ```
 
-Har bir blok `stateless_ms`, `execution_ms` va `total_ms` bilan `block validation timings`ni chiqarishi kerak. Konsensus taymerlarini o‘zgartirishdan oldin ushbu vaqtlarni p95 blok intervallari, ko‘rish-o‘zgartirish sanagichlari va navbat bosimi bilan solishtiring.
+Bir vaqtda bitta o‘zgaruvchini o‘zgartiring. Bitta ishga tushirishda tugunlar soni, ish yuki profili, nosozlik oralig‘i va TPS qiymatini birga o‘zgartirsangiz, natijani talqin qilish qiyin bo‘ladi.
+
+## Nimalarni kuzatish kerak {#what-to-watch}
+
+Sinov davomida unumdorlikni tekshirishda ishlatiladigan ko‘rsatkichlarni kuzating:
+
+- ishlab turgan har bir tugunda blok balandligining o‘sishi
+- yuborilgan, qabul qilingan, rad etilgan va taym-aut bo‘lgan tranzaksiyalar
+- navbat chuqurligi, navbatning to‘lib qolishi va so‘nggi nuqtalardagi teskari bosim
+- ko‘rinishni almashtirishlar va taym-aut ovozlari
+- yetishmayotgan bloklar va blok tanalariga so‘rovlar
+- tugunlar ishlayotgan xostda CPU, xotira, disk va tarmoqning to‘yinishi
+
+Jurnaldagi oxirgi `izanami::summary` satri sinov natijasini bildiradi. Izanami dasturining o‘z faoliyatini batafsilroq ko‘rish uchun `--log-filter` yoki `RUST_LOG` orqali jurnal darajasini oshiring:
+
+```bash
+RUST_LOG=izanami=debug cargo run -p izanami -- --allow-net --seed 42
+```
+
+Vaqt sozlamalarini o‘zgartirishdan oldin bloklar orasidagi p95 oralig‘ini `sumeragi_commit_latency_ms`, ko‘rinishni almashtirish hisoblagichlari va navbat bosimi bilan solishtiring. [Unumdorlik va metrikalar](./metrics.md#prometheus-signals) sahifasiga qarang.
 
 ## Natijalarni talqin qilish {#interpreting-results}
 
-Agar tanlangan barcha tarmoq peerlari bloklarni yakunlashni davom ettirsa, ortiqcha zaxira cheksiz oshmasa va xatoliklar sozlangan oynaning tugashidan keyin yangi tiklash faoliyatini keltirib chiqarmasa, yugurishni sog'lom deb baholang.
+Tanlangan barcha tugunlar bloklarni yakunlashda davom etsa, to‘planib qolgan navbat cheksiz o‘smasa va sozlangan oraliq tugagandan keyin nosozliklar yangi tiklash faoliyatini keltirib chiqarmasa, sinovni sog‘lom deb hisoblang.
 
-Quyidagi hollarda yugurishni muvaffaqiyatsizlik deb hisoblang:
+Quyidagi hollarda sinovni muvaffaqiyatsiz deb hisoblang:
 
-- blok jarayoni `--progress-timeout` dan ko'proq vaqt to'xtab qoladi
-- tarmoq tengdoshlari balandliklari farq qiladi va qayta birlashmaydi
+- bloklar bo‘yicha oldinga siljish `--progress-timeout` dan uzoqroq to‘xtab qoladi
+- tugunlar balandligi bir-biridan uzoqlashadi va qayta tenglashmaydi
 - p95 kechikishi `--latency-p95-threshold` dan oshadi
-- xatolik oynasi yopilgandan keyin navbatlar qolgan ish davomida o'sadi
-- rad etilgan yoki vaqti tugagan tranzaksiyalar tanlangan ish yuklamasi bilan izohlanmaydi
-- tarmoq tengdoshini qayta ishga tushirish, saqlashni tozalash yoki bo‘limni tiklash qo‘lda tozalashni talab qiladi
+- nosozlik oralig‘i yopilgandan keyin navbatlar sinov oxirigacha o‘sib boradi
+- rad etilgan yoki taym-aut bo‘lgan tranzaksiyalarni tanlangan ish yuki bilan izohlab bo‘lmaydi
+- tugunni qayta ishga tushirish, omborni tozalash yoki tarmoq bo‘linishidan tiklanish qo‘lda tozalashni talab qiladi
 
-Muvaffaqiyatsizlikdan keyin, xuddi shu urug' bilan va bir xil xato turini kamaytirib qayta ishga tushiring. Bu ish yukini va vaqtini qayta ishlab chiqariladigan holda saqlaydi va muvaffaqiyatsizlik yuzasini toraytiradi.
+Muvaffaqiyatsizlikdan keyin sinovni xuddi shu boshlang‘ich qiymat bilan, nosozlik turlaridan bittasini kamaytirib qayta ishga tushiring. Bu ish yuki va vaqt sozlamalarini takrorlanadigan holda saqlab, nosozlik sababini izlash doirasini toraytiradi.
 
 ## Tegishli sahifalar {#related-pages}
 
-- [Ijro etish va o‘lchovlar](./metrics.md)
-- [Bare Metal-da Iroha ni ishga tushirish](./running-iroha-on-bare-metal.md)
-- [Torii API oxir nuqtalar](../../reference/torii-endpoints.md)
+- [Unumdorlik va metrikalar](./metrics.md)
+- [Iroha dasturini jismoniy serverda ishga tushirish](./running-iroha-on-bare-metal.md)
+- [Torii so‘nggi nuqtalari](../../reference/torii-endpoints.md)

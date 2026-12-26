@@ -5,12 +5,15 @@ each of 2 to 255 SORA Nexus dataspaces and finalizes every leg in one
 global state transaction. A rejected, expired, or aborted bundle applies no
 leg. Transparent Native AMX DvP/PvP remains a separate protocol path.
 
-::: warning Release status
-This feature is governed, disabled by default,
-and not yet production-qualified. Do not enable it for real CBDC value
-until the published functional, privacy, fault, performance,
-reproducible-build, independent-cryptographic-review, and
-artifact-publication gates have all passed for the exact release.
+Use this page to understand what the protocol keeps private, to set the
+chain policy and node limits it needs, and to follow one bundle from proof
+to receipt.
+
+::: warning Not qualified for production
+The protocol is compiled into every node and has no node switch. It does
+nothing until governance activates a settlement pool in each dataspace. It
+has not passed independent cryptographic review and is not qualified for
+production. Do not use it for real CBDC value.
 :::
 
 ## What the protocol hides
@@ -31,7 +34,10 @@ The public carrier and receipt deliberately reveal:
   ciphertext slots
 - committee authorities and exact 3-of-4 availability, Prepare, and Commit
   certificates
-- sponsor, public network fee, and terminal status
+- digests of each pool's audit policies, with their key epochs and
+  activation heights
+- sponsor, public network fee, a commitment to the reimbursement terms, and
+  terminal status
 
 This is content confidentiality, not traffic-flow anonymity. Timing,
 participant count, dataspace identity, and stable-pool activity remain
@@ -39,22 +45,51 @@ public. A dataspace that hosts only one CBDC may also make the asset
 inferable from the route even though no literal asset identifier is
 published.
 
+Who can read what:
+
+| Reader                                   | Sees                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| Anyone who can read the ledger           | The public list above                                                          |
+| The four validators of a leg's committee | That leg's proof, encrypted capsule, opaque state change, and audit approvals  |
+| An auditor named in the leg's policy     | The decrypted parties, asset, amounts, and memo of that leg, not of other legs |
+| The wallet that builds the bundle        | Everything it needs to prove each leg it controls                              |
+
+### Funding from ordinary accounts is public
+
+A bundle can take its principal from normal account balances instead of
+private notes. Each payer signs an escrow lock, and the registration and
+finalization transactions carry the complete payout plan. In this mode the
+payment itself is public: payer, recipient, asset, amount, and time of every
+transfer are on the ledger. Registration publishes them even if the bundle
+later aborts. Only the mapping from assets to dataspaces and pools, and the
+fee, reimbursement, and change values inside the pools, stay confidential.
+
+Two more limits apply to every bundle:
+
+- The sponsor can abort at any time before finalization, including after the
+  Commit certificates exist. Do not accept a sponsor who may collude with a
+  counterparty.
+- A settlement pool has no exit to a normal account balance. The pool's
+  supply is set when governance activates it.
+
 ## Deployment requirements
 
-Before activation, operators need all of the following:
+Before settling a bundle, operators need all of the following:
 
 1. exactly four validators for every participating dataspace, with distinct
    BLS consensus keys and proofs of possession
-2. mandatory Sumeragi DA/RBC enabled for every height
-3. a governed confidential settlement pool and initial root in every
-   dataspace
-4. an active V1 private-note capability and the separate settlement proof
-   profile
+2. a committed lane record for each participating route, resolved at the
+   height that the bundle names
+3. a governed confidential settlement pool in every dataspace, activated
+   with `ActivatePrivateSettlementPoolV1`
+4. the private-note proof implementation that the pool uses, permitted by
+   the committed privacy policy
 5. at least one governed local `PrivateSettlementAuditPolicyV1`, including
    distinct auditor signing and hybrid-encryption keys, a key epoch, height
-   validity, and an approval threshold
-6. enough private sidecar storage for the configured retention period
-7. a neutral sponsor account able to submit the final public carrier
+   validity, a capsule padding class, and an approval threshold
+6. enough private sidecar storage for the governed retention period
+7. a neutral sponsor account that submits the registration and finalization
+   transactions and pays their network fees
 
 An auditor may also operate a validator, but must use separate consensus,
 auditor-signing, and auditor-encryption keys. Keep retired decryption keys
@@ -68,65 +103,84 @@ state, requires the resolved height to match, and verifies the four BLS keys
 and proofs of possession. Upload, Prepare, and final receipt admission all use
 that same historical authority.
 
-## Configure admission
+Activating or rotating a pool needs the `CanEnactGovernance` permission.
+Neither can run in the genesis block, because the route is resolved at the
+preceding block.
 
-All production behavior comes from the node configuration. Environment
-variables cannot activate this path. The shipped default is
-`enabled = false`; leaving the feature disabled requires no
-settlement-specific configuration.
+## Set the chain policy
 
-After governance has registered the required capability and chosen an
-activation height with adequate notice, configure every relevant node
-consistently:
+Admission limits are chain state, not node configuration. They live in the
+custom parameter `private_settlement_policy_v1`. If the parameter is absent,
+every node uses these built-in V1 limits:
 
-```toml
-[nexus.atomic_private_settlement]
-enabled = true
-activation_height = 500000
-minimum_activation_notice_blocks = 7200
-proof_profile_version = 1
-max_participants = 255
-max_expiry_blocks = 7200
-audit_timeout_blocks = 1200
-prepare_timeout_blocks = 1200
-commit_timeout_blocks = 1200
-capsule_padding_classes_bytes = [4096, 16384, 65536, 262144]
-max_proof_bytes = 8388608
-max_capsule_bytes = 1048576
-max_carrier_bytes = 4194304
-sidecar_retention_blocks = 1000000
-sidecar_max_records = 256
-sidecar_max_total_bytes = 3221225472
-default_min_auditor_approvals = 1
-permitted_policy_versions = [1]
-```
+| Limit                      | Built-in value | Meaning                                               |
+| -------------------------- | -------------- | ----------------------------------------------------- |
+| `max_participants`         | 255            | Most legs in one bundle                               |
+| `max_expiry_blocks`        | 7,200          | Longest span from the bundle's context height to its expiry |
+| `audit_timeout_blocks`     | 1,200          | Blocks allowed for audit approval                     |
+| `prepare_timeout_blocks`   | 1,200          | Blocks allowed for Prepare                            |
+| `commit_timeout_blocks`    | 1,200          | Blocks allowed for Commit                             |
+| `capsule_padding_classes`  | `0b1111`       | Permitted capsule sizes: 4, 16, 64, and 256 KiB       |
+| `max_proof_bytes`          | 8 MiB          | Largest proof                                         |
+| `max_capsule_bytes`        | 1 MiB          | Largest complete encoded audit capsule                |
+| `max_carrier_bytes`        | 4 MiB          | Largest complete sponsor-signed transaction           |
+| `sidecar_retention_blocks` | 1,000,000      | Blocks that validators keep encrypted material        |
+| `min_auditor_approvals`    | 1              | Lowest approval threshold an audit policy may use     |
 
-The example uses the shipped V1 limits, not a performance recommendation.
-Measure storage, proof, capsule, carrier, and latency envelopes on the
-intended hardware before choosing operational bounds. The three phase
-timeouts must fit inside `max_expiry_blocks`, and sidecar retention must be
-at least that expiry window.
+Governance changes a limit with `SetParameter`. The current limits stay in
+force until the scheduled height, which must come after the last expiry that
+the current limits allow. A bundle that is already registered can still
+finalize or abort under the limits it started with.
 
 `max_capsule_bytes` limits the canonical Norito encoding of the whole
 `PrivateSettlementAuditCapsuleV1`: AAD, nonce, ciphertext, vector framing,
 auditor identities, and every wrapped-DEK row. It is not a ciphertext-only
-limit. Each configured padding class must fit the conservative whole-capsule
-envelope for at least `default_min_auditor_approvals` auditors. Torii also
-rejects a newly admitted policy whose `min_approvals` is below that governed
-floor, and rejects any actual capsule whose complete canonical encoding is too
-large.
+limit. `max_carrier_bytes` limits the complete canonical sponsor-signed
+transaction, not just the certified bundle. The ordinary network transaction
+limits still apply as an independent upper bound.
 
-`max_carrier_bytes` limits the complete canonical sponsor-signed transaction,
-not just the certified bundle. The count includes the registered instruction
-framing, transaction authority and metadata, fee intent, and signature. The
-ordinary network transaction limits still apply as an independent upper bound.
+Each audit policy fixes one padding class. The wallet pads every capsule
+under that policy to the same size, so the size does not depend on the
+amount or memo. A leg whose audit data does not fit the class is refused
+before the wallet reserves any note.
 
-Activation fails closed unless the governed capability is active, its state
-and activation heights satisfy the notice period, the compiled proof
-profile matches V1, and the on-chain pool and audit records are current.
-Enabling the configuration flag alone is insufficient.
+## Set node capacity
+
+`[nexus.atomic_private_settlement]` holds only local storage and request
+limits. They do not change what the chain accepts:
+
+```toml
+[nexus.atomic_private_settlement]
+sidecar_max_records = 256
+sidecar_max_total_bytes = 3221225472
+sidecar_max_unbound_records_per_sponsor = 32
+sidecar_max_unbound_bytes_per_sponsor = 402653184
+max_inflight_requests = 32
+max_inflight_requests_per_account = 8
+```
+
+These are the defaults, not a performance recommendation. The two
+per-sponsor values bound the records that one sponsor can hold before a
+Prepare certificate exists. `max_inflight_requests` applies separately to
+sponsor requests, validator and auditor requests, and public status reads.
+A node at its limit answers `503 private_settlement_overloaded`, or
+`429 private_settlement_account_busy` for one busy account, with
+`Retry-After: 1`. Neither answer says anything about the outcome of a
+bundle.
 
 ## Settlement workflow
+
+<FlowScene name="privateSettlement">
+
+1. The wallet sends each leg's proof and encrypted details to the four validators
+   of that leg.
+2. An auditor decrypts the details of the leg, checks them, and approves.
+3. Each committee certifies Prepare. The sponsor registers the bundle, and the
+   global chain locks it.
+4. Each committee sees the locks on the ledger and certifies Commit.
+5. One global transaction applies every leg, or none.
+
+</FlowScene>
 
 The client constructs proofs and encrypted capsules locally. Secret
 witnesses must remain in the native wallet or native worker; do not
@@ -141,8 +195,9 @@ authority context.
 
 For each canonical leg, the coordinator then performs this sequence:
 
-1. Upload the provisional encrypted material to all four validators and
-   obtain a canonical exact 3-of-4 availability certificate.
+1. Send the provisional encrypted material to all four validators, combine
+   their shares into an exact 3-of-4 availability certificate, and upload
+   the certified leg.
 2. Have an authorized auditor fetch and decrypt its capsule, recompute the
    public bindings, apply local policy, and submit an approval.
 3. Request Prepare votes from the four validators. Each validator
@@ -150,33 +205,46 @@ For each canonical leg, the coordinator then performs this sequence:
    Persist the canonical 3-of-4 Prepare certificate on every staged
    responder.
 4. After every leg has a Prepare certificate, build the immutable complete
-   Prepare barrier. Request and persist canonical 3-of-4 Commit
-   certificates. If the coordinator restarts, query participant nodes for
-   their locally durable Prepare and Commit certificates, select a canonical
-   quorum-equivalent certificate, and re-fan it out before continuing; never
-   reconstruct a certificate from an unauthenticated local cache.
-5. Have the manifest sponsor sign and submit exactly one global carrier.
-   The carrier contains one `FinalizeAtomicPrivateSettlementV1` instruction
-   and the exact complete certified bundle. Coordinator and WSV preflight
-   measure the complete boxed finalization instruction, including registered
-   instruction framing. Torii and the core one-shot carrier binding enforce
-   `max_carrier_bytes` over the exact canonical sponsor-signed transaction,
-   including authority, metadata, fee intent, and signature. Torii rejects a
-   carrier before its authority context, at or after the last ingress height
-   that could reach finality by expiry, or beyond the governed expiry span.
-6. Query the public bundle status and receipt until global finality. Treat
+   Prepare barrier. The sponsor submits it on the global ledger with
+   `RegisterAtomicPrivateSettlementPrepareV1`. This transaction locks every
+   nullifier, output, and recipient of the bundle until it finalizes,
+   aborts, or expires. Wait until it is applied.
+5. Request and persist canonical 3-of-4 Commit certificates. A validator
+   votes only after its own ledger state holds the registered locks.
+6. Have the sponsor sign and submit one transaction that contains exactly
+   one `FinalizeAtomicPrivateSettlementV1` instruction with the complete
+   certified bundle. Every leg applies in that transaction, or none does.
+   Before finalization the sponsor can submit
+   `AbortAtomicPrivateSettlementV1` instead.
+7. Query the public bundle status and receipt until global finality. Treat
    local sidecar state as provisional until it reconciles that immutable
    global terminal record.
+
+Registration and finalization are two ordinary transactions, so the sponsor
+pays the network fee for each. One designated leg can reimburse the sponsor
+privately, and only if the bundle settles.
+
+If the coordinator restarts, it reads the durable Prepare and Commit
+certificates back from the committee members. It never rebuilds a
+certificate from an unauthenticated local cache.
 
 The Rust client exposes this flow through methods including
 `certify_and_upload_private_settlement_legs_v1`,
 `prepare_private_settlement_bundle_v1`,
+`register_private_settlement_prepare_and_wait_v1`,
 `commit_private_settlement_bundle_v1`, and
 `submit_private_settlement_bundle_v1`. Restart-safe coordination uses
 `recover_or_prepare_private_settlement_bundle_v1` and
 `recover_or_commit_private_settlement_bundle_v1`. Committee and auditor calls
 require explicit role credentials; they do not reuse the ordinary account
 signer.
+
+`AccountClient::private_settlement` runs the same sequence for prepared legs
+and keeps a durable journal, so a restarted process resumes the same bundle.
+The [`iroha_private_settlement`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_private_settlement/README.md)
+crate adds native proving, encrypted note storage, and recovery in front of
+it. Its `OneCallPrivateSettlementOperation` returns a settlement only after
+it has verified the finalizing block against pinned genesis.
 
 ## Rotate an auditor policy safely
 
@@ -185,7 +253,8 @@ Use the privacy-governance-authorized
 current governance digest, keep the same route, pool, and asset-binding
 commitment, advance the governance revision by one, use a strictly newer key
 epoch and different policy/governance digests, and activate at the block that
-contains the rotation. The pool frontier, roots, nullifiers, outputs, replay
+contains the rotation. A rotation is refused while any registered bundle
+still uses the pool. The pool frontier, roots, nullifiers, outputs, replay
 sets, and finalized receipts are preserved. Do not include a receipt touching
 that same route/pool at the rotation's activation height; the instruction
 rejects that boundary.
@@ -206,6 +275,7 @@ behavior.
 
 | Operation          | Method and path                                                            | Principal                   |
 | ------------------ | -------------------------------------------------------------------------- | --------------------------- |
+| Read pool context  | `POST /v1/nexus/private-settlements/context/{height}`                      | canonical account signature |
 | Upload leg         | `POST /v1/nexus/private-settlements/legs`                                  | canonical account signature |
 | Availability share | `POST /v1/nexus/private-settlements/legs/availability-shares`              | canonical account signature |
 | Prepare vote       | `POST /v1/nexus/private-settlements/phases/prepare-votes`                  | canonical account signature |
@@ -214,9 +284,11 @@ behavior.
 | Recover phase QCs  | `GET /v1/nexus/private-settlements/legs/{payload_digest}/phase-certificates` | manifest sponsor            |
 | Leg status         | `GET /v1/nexus/private-settlements/legs/{payload_digest}/status`           | canonical account signature |
 | Committee proof    | `GET /v1/nexus/private-settlements/legs/{payload_digest}/committee-proof`  | exact roster validator      |
-| Audit capsule      | `GET /v1/nexus/private-settlements/legs/{payload_digest}/audit-capsule`    | governed auditor            |
+| Retained proof     | `POST /v1/nexus/private-settlements/legs/{payload_digest}/retained-proof`  | exact roster validator      |
+| Audit capsule      | `POST /v1/nexus/private-settlements/legs/{payload_digest}/audit-capsule`   | governed auditor            |
+| Retained capsule   | `POST /v1/nexus/private-settlements/legs/{payload_digest}/retained-capsule` | governed auditor           |
 | Auditor approval   | `POST /v1/nexus/private-settlements/legs/{payload_digest}/audit-approvals` | governed auditor            |
-| Submit final/abort | `POST /v1/nexus/private-settlements/bundles`                               | manifest sponsor            |
+| Submit transaction | `POST /v1/nexus/private-settlements/bundles`                               | manifest sponsor            |
 | Bundle status      | `GET /v1/nexus/private-settlements/bundles/{bundle_id}`                    | public                      |
 | Receipt or abort   | `GET /v1/nexus/private-settlements/bundles/{bundle_id}/receipt`            | public                      |
 
@@ -225,14 +297,16 @@ In particular, ordinary leg status does not reveal approval counts or the
 governed auditor threshold. Restricted reads intentionally collapse missing,
 unauthorized, and retention-expired material into the same unavailable
 response class.
-The submit route accepts exactly one direct sponsor-signed finalization or
-abort instruction. Its `202` response contains the bundle ID, observed
-admission height, and carrier hash only; it does not claim a queued abort is
+The submit route accepts exactly one direct sponsor-signed registration,
+finalization, or abort instruction. Its `202` response contains the bundle ID,
+observed admission height, and carrier hash only; it does not claim a queued abort is
 already final. The SDKs require both identifiers to be canonical checksummed
 Norito `Hash` JSON literals and the height to be an exact unsigned 64-bit
 integer; missing, additional, mistyped, non-canonical, checksum-invalid,
 negative, negative-zero, fractional, or overflowed fields fail closed. Use
-bundle status or receipt for authoritative terminal state.
+bundle status or receipt for authoritative terminal state. The receipt route
+answers `Pending` with status 200 when this node has no terminal record; that
+does not show that the bundle exists.
 The status code is exact as well: this carrier-admission route requires `202`,
 whereas every other private-settlement V1 success response requires `200`.
 Clients reject alternate successful `2xx` codes as contract drift without
@@ -259,107 +333,48 @@ authoritative global terminal record releases staged locks. Replaying an
 identical finalized receipt is idempotent; a conflicting replay fails
 deterministically.
 
-Reservation identity includes the complete route. Pool heads use
-`(route, pool_id, epoch, root)`, nullifiers use
+Reservation identity includes the complete route. Nullifiers use
 `(route, pool_id, nullifier)`, and outputs use
 `(route, pool_id, commitment)`. Equal opaque values on another route are
-independent; an exact-route collision remains locked across restart.
+independent; an exact-route collision remains locked across restart. A bundle
+does not reserve the pool's head. A leg proves against a retained root that
+is at most 1,024 epochs old, and validators append its outputs to the current
+tree when the bundle finalizes, so other bundles can settle in the same pool
+in between.
 
 Operational alerts should use only opaque bundle, route, phase, digest,
 height, and reason-class fields. Never place decrypted capsules, account or
-asset identifiers, amounts, memos, view data, proof witnesses, or parser
+asset identifiers, amounts, memos, view-key data, proof witnesses, or parser
 payloads in logs, events, metrics labels, or tracing spans.
+
+## Settle at a price
+
+A priced settlement exchanges two currencies at a rate from one liquidity
+provider's book. Each currency stays in its own dataspace. The public
+statement names the pool, the direction, and how many price bins the trade
+crossed. It omits both amounts and the provider's reserves.
+
+This is a separate set of instructions and routes under
+`/v1/nexus/private-swaps/`. It is inactive until governance activates the
+`iroha.private_swap.v1` runtime addition, or the network's signed genesis
+selects it. It is not qualified for production.
 
 ## Qualification before real value
 
-For the exact build and configuration you intend to deploy, archive
-evidence that covers:
+Repository tests do not make this a production-qualified CBDC settlement
+system. For the exact build and configuration you intend to deploy, collect
+at least:
 
 - adversarial proof, capsule, policy, key-rotation, reimbursement, and
   replay cases
-- real four-validator processes for 2, 3, 4, 8, and 16 dataspaces,
-  including validator and coordinator restarts, authenticated 5%, 10%, and
-  20% message loss, phase partitions, recovery, and persistence-boundary
-  crashes
-- canary and differential leakage analysis across Torii, P2P, blocks, Kura,
-  snapshots, queries, events, logs, and telemetry
-- at least five warmups and thirty measured bundles per real-network
-  participant count, with p50, p95, p99, confidence intervals, resources,
-  traffic, proof and receipt sizes, and transparent AMX as the control
-- strict workspace tests, lint and format checks, randomized seeds, soak,
-  reproducible builds, SBOMs, and signed artifact hashes
-- both formal layers: the 3/255-leg count-symmetry checks and the exact
-  four-validator committee-indexed N=2 validator-focused plus full bounded-
-  fault, paper-primary N=3 fault, N=4 clean, and N=3 expiry/replay
-  configurations, with fault budgets independent per committee
-- independent review of the proof relation, dummy-slot selectors, asset and
-  capsule bindings, reimbursement relation, cryptography, and
-  cross-dataspace state machine
+- real four-validator committees for each participant count you plan to use,
+  with validator and coordinator restarts, message loss, and partitions
+- leakage analysis across Torii, peer traffic, blocks, storage, snapshots,
+  events, logs, and telemetry
+- measured latency and resource use on the intended hardware
+- independent review of the proof relation, the audit capsule and
+  reimbursement bindings, and the cross-dataspace state machine
 
-Publish the raw and sanitized evidence, threat model, protocol argument,
-limitations, commit ID, hardware description, and audit reports in an
-immutable DOI-backed artifact. Repository tests alone do not turn the
-feature into a production-qualified CBDC settlement system.
-
-From the final clean Iroha checkout, generate the release source inventory and
-seal into a pre-existing bundle root outside that checkout:
-
-```sh
-python3 scripts/private_settlement_source_evidence.py \
-  --repository-root . \
-  --bundle-root /absolute/path/to/release-bundle
-```
-
-The producer fails on staged, unstaged, untracked, or unmerged files and on any
-source change during capture. It retains the raw commit object, canonical Git
-tree inventory, exact binary path list, deterministic source seal, and
-`Cargo.lock`; include every artifact declaration from its JSON result in the
-final release manifest. It does not waive the final DOI-bundle verifier or any
-external release gate.
-
-The source seal is portable and fail closed: the producer and final verifier
-resolve the entire archived symlink graph, so a link that appears in-root but
-escapes through another link, a cycle, `.git` traversal, or a Windows-style
-target is rejected before links are created. Structured source and gate reports
-are parsed only from bounded stable files whose digest and length match the
-release manifest, and each source payload kind must occur exactly once.
-
-Every raw fault run and latency sample must bind the full release commit,
-the SHA-256 of one structured pinned-hardware description, and the SHA-256
-of its exact participant-count configuration. Archive one canonical
-configuration manifest covering N=2,3,4,8,16; each entry must reference the
-retained configuration bytes and assert exactly four validators per
-dataspace, a 3-of-4 quorum, and mandatory signed RS16 DA/RBC. The release
-verifier rejects summaries produced on a different build, hardware profile,
-or network configuration. Every individual loss, phase-cut, and persistence-
-crash row must additionally name globally non-reusable exact JSONL record
-references inside SHA-256-bound authenticated-controller and atomicity-capture
-artifacts. The release verifier resolves those digests and requires the rows to
-match the run identity, trial index and parameters, controller acknowledgement
-or recovery result, continuous-check count, and zero partial visibility and
-spendability observations. Later-release p95/p99 comparisons also reject a
-signed baseline whose hardware, configurations, or measurement requirements
-differ from the candidate. The final verifier regenerates all reported
-percentiles, MADs, and deterministic confidence intervals from the archived
-raw samples instead of trusting a detached benchmark summary. It likewise
-reloads the canary manifest and independently rescans every archived
-privacy surface, so a report cannot suppress a planted secret hit after
-rebinding file digests. Each secret-only run must retain its owner-only
-unfiltered loopback pcap, raw tcpdump stderr and zero-drop statistics,
-canonical port manifest, packed restricted-source archive, and all-peer
-atomicity observations. The final verifier reruns the port-bound packet
-split, source projections, and baseline-to-terminal atomicity checks from
-those archived bytes rather than trusting the published summaries.
-
-The archive must also include canonical paired traffic-count and
-differential-pair manifests binding the exact left and right file paths,
-kinds, byte lengths, and SHA-256 digests for every required privacy surface.
-Its declared roots must contain exactly the paired archive inventory. The
-verifier requires equal whole-file sizes and JSON public shapes for ordinary
-surfaces. The entropy-bearing raw loopback capture and packed restricted-
-source archive are explicit size exceptions; it instead compares packet link
-type and per-packet lengths, restricted-source identities, and fixed-shape row
-lengths. Every Torii request/response, public/restricted P2P packet, block,
-query, event, log, and telemetry traffic count must also match. A packet-shape
-change, same-size structural leak, false provenance claim, or unpaired file
-cannot be hidden by rewriting the leakage report and its hashes.
+The [protocol specification](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/private_settlement.md)
+and [threat model](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/private_settlement_threat_model.md)
+state the assumptions and the open release requirements.

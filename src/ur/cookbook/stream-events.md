@@ -1,28 +1,30 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/stream-events.md
-translation_source_hash: 96f0a26000530fee15d121f815f9f5717a535dc3836cff9a2a447b1e5b70c41c
+translation_source_hash: 1a510d660f266d830b8586c83cfa37573fb65ae3e39188f8bc6cbdda0119561e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# سلسلہ وار واقعات {#stream-events}
+# ایونٹس اسٹریم کریں {#stream-events}
 
 ## نتیجہ {#outcome}
 
-سرور سے بھیجے گئے واقعات (SSE) پر براہ راست Taira پائپ لائن ایونٹس کا استعمال کریں ، محدود بیک اپ کے ساتھ دوبارہ رابطہ قائم کریں ، اور متبادل سلسلہ کھولنے کے بعد دیرپا حالت کو تازہ کریں۔ چونکہ اینڈ پوائنٹ میں کوئی ری پلے کرسر نہیں ہے ، لہذا ایونٹس کو مکمل تاریخ کی بجائے اطلاعات کے طور پر دیکھیں۔
+Taira کی پائپ لائن کے لائیو ایونٹس سرور سے بھیجے گئے ایونٹس (SSE) کے ذریعے حاصل کریں، ایک حد تک بڑھتے ہوئے وقفوں کے ساتھ دوبارہ جڑیں، اور نئی اسٹریم کھلنے کے بعد مستقل حالت تازہ کریں۔ پائپ لائن ایونٹس بتاتے ہیں کہ ٹرانزیکشنز اور بلاکس کے ساتھ کیا ہوتا ہے۔ چونکہ اس اینڈ پوائنٹ میں ری پلے کرسر نہیں، اس لیے ایونٹس کو مکمل تاریخچہ نہیں بلکہ اطلاعات سمجھیں۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- `curl` ایک عوامی دھواں ٹیسٹ کے لئے.
-- Node.js 24 کے لئے JavaScript صارف.
-- کوئی دستخط کرنے کی ضرورت نہیں ہے۔ `https://taira.sora.org/v1/events/sse` ایک عوامی ، صرف پڑھنے والا سلسلہ ہے۔ یہ نسخہ کسی بھی طرح کا Minamoto یا Taira لکھتا ہے.
+- عوامی ابتدائی جانچ کے لیے `curl`۔
+- JavaScript کنزیومر کے لیے Node.js 24۔
+- دستخط کنندہ درکار نہیں۔ `https://taira.sora.org/v1/events/sse` ایک عوامی، صرف پڑھنے والی اسٹریم ہے؛ یہ عملی مثال Minamoto یا Taira پر کچھ نہیں لکھتی۔ گمنام سبسکرائبر عوامی ڈیٹا اسپیسز کے ایونٹس دیکھتا ہے۔
 
-## قدم {#steps}
+اس کے بجائے مقامی نیٹ ورک کے ایونٹس دیکھنے کے لیے `http://127.0.0.1:8080` استعمال کریں۔
 
-### SSE ردعمل کی تصدیق کریں۔ {#_1-confirm-the-sse-response}
+## مراحل {#steps}
 
-Taira فی الحال اس راستے پر صرف اس وقت بات چیت کرتا ہے جب `Accept` ہیڈر میں ترجیحی ایونٹ اسٹریم اور JSON فال بیک دونوں شامل ہوں۔ curl بفرنگ کو غیر فعال کریں۔ کمانڈ 15 سیکنڈ کے بعد ختم ہوجاتی ہے۔ خاموش مدت کے دوران صرف دل کی دھڑکن کے تبصرے موزوں ہیں۔
+### 1. SSE جواب کی تصدیق کریں {#_1-confirm-the-sse-response}
+
+ایونٹ اسٹریم مانگیں، اور خرابی کے جوابات کے لیے JSON کو متبادل رکھیں۔ curl کی بفرنگ بند کریں۔ کمانڈ 15 سیکنڈ بعد ختم ہو جاتی ہے؛ خاموش وقفے میں صرف ہارٹ بیٹ تبصرے ملنا درست ہے۔
 
 ```bash
 curl -sS -N --max-time 15 \
@@ -30,19 +32,41 @@ curl -sS -N --max-time 15 \
   https://taira.sora.org/v1/events/sse
 ```
 
-نہ بھیجیں `Last-Event-ID`. Torii میں ہوں SSE endpoint ایک لائیو فین آؤٹ سٹریم ہے، ری پلے لاگ نہیں، اور ری پلے کی درخواستوں کو مسترد کرتا ہے.
+`Last-Event-ID` نہ بھیجیں۔ Torii کا SSE اینڈ پوائنٹ ایک لائیو اسٹریم ہے جو سب سبسکرائبرز کو ایک ساتھ بھیجی جاتی ہے، ری پلے لاگ نہیں، اور وہ پچھلے ایونٹس دوبارہ بھیجنے کی درخواستیں رد کر دیتا ہے۔
 
-### ایک فلٹرڈ JavaScript صارفین کو شامل کریں. {#_2-add-a-filtered-javascript-consumer}
+ہر `data` سطر ایک JSON آبجیکٹ ہے۔ `category` کی قدر `Pipeline`، `Data` یا `Other` ہوتی ہے، اور `event` قسم کا نام بتاتا ہے:
 
-مندرجہ ذیل کو `stream-taira.mjs` کے طور پر محفوظ کریں۔ یہ براہ راست Fetch کا استعمال کرتا ہے تاکہ درخواست Taira کی مطلوبہ مخلوط `Accept` ہیڈر بھیج سکے۔ موجودہ `FilterExpr` منظور شدہ ٹرانزیکشن ایونٹس کا انتخاب کرتا ہے ، اور تجزیہ کار ایک ری پلے کرسر کے بغیر SSE فریم استعمال کرتا ہے۔
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+کم ایونٹس وصول کرنے کے لیے `filter` شامل کریں۔ اس کی متنی گرامر وہی ہے جو [مجموعوں کی کوئریز](./query-ledger-state.md) کی ہے:
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| فلٹر فیلڈ | قدریں |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | ایک ٹرانزیکشن، بلاک، لین یا ڈیٹا اسپیس |
+| `block_height` | بلاک نمبر |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | ثبوتوں کی تصدیق کے ایونٹس |
+
+`=` اور `in [...]` استعمال کریں، جنہیں `and` اور `or` سے ملایا جا سکتا ہے۔ کوئی بھی دوسرا فیلڈ یا آپریٹر `invalid_filter` کے ساتھ ناکام ہو جاتا ہے۔
+
+### 2. فلٹر والا JavaScript کنزیومر شامل کریں {#_2-add-a-filtered-javascript-consumer}
+
+نیچے دیا گیا کوڈ `stream-taira.mjs` کے نام سے محفوظ کریں۔ یہ Fetch براہِ راست استعمال کرتا ہے، اس لیے اس کی کوئی ڈیپنڈنسی نہیں۔ فلٹر منظور شدہ ٹرانزیکشنز کے ایونٹس منتخب کرتا ہے، اور پارسر ری پلے کرسر کے بغیر SSE فریمز پڑھتا ہے۔
 
 ```js
 const baseUrl = 'https://taira.sora.org'
 const shutdown = new AbortController()
-const filter = {
-  op: 'eq',
-  args: ['tx_status', 'Approved'],
-}
+const filter = 'tx_status = "Approved"'
 
 process.once('SIGINT', () => shutdown.abort())
 process.once('SIGTERM', () => shutdown.abort())
@@ -52,7 +76,7 @@ const delay = (milliseconds) =>
 
 async function reconcile() {
   const response = await fetch(
-    `${baseUrl}/v1/explorer/transactions?page=1&per_page=25`,
+    `${baseUrl}/v1/explorer/transactions?limit=25`,
     { headers: { Accept: 'application/json' } },
   )
   if (!response.ok) {
@@ -63,7 +87,7 @@ async function reconcile() {
 
 async function* streamOnce() {
   const url = new URL('/v1/events/sse', baseUrl)
-  url.searchParams.set('filter', JSON.stringify(filter))
+  url.searchParams.set('filter', filter)
   const response = await fetch(url, {
     headers: { Accept: 'text/event-stream, application/json' },
     signal: shutdown.signal,
@@ -76,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -154,45 +178,70 @@ async function follow() {
 await follow()
 ```
 
-Taira پر کم از کم ایک لین دین `Approved` تک پہنچنے تک اسے چلائیں۔
+اسے اس وقت تک چلائیں جب تک Taira پر کم از کم ایک ٹرانزیکشن `Approved` تک نہ پہنچ جائے:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE دل کی دھڑکن کے تبصرے غیر فعال کنکشن کو زندہ رکھتے ہیں لیکن لیجر آرڈرنگ قائم نہیں کرتے ہیں۔ جب حکم یا مکملیت کا معاملہ ہوتا ہے تو بلاک اونچائیوں ، ٹرانزیکشن ہیشز اور لیجر کے استفسارات کا استعمال کریں۔
+SSE کے ہارٹ بیٹ کمنٹس غیر فعال کنکشنز کو زندہ رکھتے ہیں مگر لیجر کی ترتیب ثابت نہیں کرتے۔ جب ترتیب یا مکمل ہونا اہم ہو تو بلاک کی اونچائیاں، ٹرانزیکشن ہیشز اور لیجر کی کوئریز استعمال کریں۔
 
-تازہ ترین 25 ایکسپلورر کی درخواست صرف عوامی تشخیص ہے۔ ایک پروڈکشن صارف کو `reconcile()` کو اپنی پائیدار ایپلیکیشن وسائل کے لئے استفسارات اور اس کے چیک پوائنٹ کے لئے کافی بڑی بازیابی کا پابند کرکے تبدیل یا بڑھانا ہوگا۔ محدود سنیپ شاٹ اکیلے ہی یہ ثابت نہیں کرسکتا ہے کہ کوئی واقعہ غائب نہیں ہوا۔
+ایکسپلورر سے تازہ ترین 25 ٹرانزیکشنز کی درخواست صرف ایک عوامی تشخیص ہے۔ پروڈکشن کنزیومر کو `reconcile()` کی جگہ یا اس کے ساتھ اپنی ایپلیکیشن کے پائیدار وسائل کی کوئریز، اور اپنے چیک پوائنٹ کے لیے کافی بڑی بازیابی کی حد شامل کرنی چاہیے۔ محدود اسنیپ شاٹ اکیلا ثابت نہیں کر سکتا کہ کوئی ایونٹ نہیں چھوٹا۔
 
-منسلک کمیٹ پر ، `ToriiClient.streamEvents()` صرف `Accept: text/event-stream` بھیجتا ہے۔ لائیو Taira اس تنگ ہیڈر کو `406` کے ساتھ مسترد کرتا ہے۔ اوپر خام Fetch فارم کا استعمال کریں جب تک کہ SDK اور عوامی اختتامی نقطہ ایک ہی میڈیا کی اقسام پر بات چیت نہ کرے۔
+### 3. کلائنٹ لائبریری یا CLI استعمال کریں {#_3-use-a-client-library-or-the-cli}
+
+JavaScript SDK فریمز کو آپ کے لیے پارس کرتا ہے۔ `stream_error` اور دوبارہ جڑنے کو پھر بھی آپ کا کوڈ سنبھالتا ہے:
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI کسی بھی کلائنٹ کنفیگریشن کے ساتھ یہی ایونٹس دکھاتا ہے:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+یہ ہر ایونٹ کو Base64 متن کی شکل میں دکھاتا ہے جس میں Norito انکوڈنگ ہوتی ہے، اس لیے یہ ان ٹولز کے لیے موزوں ہے جو Norito ڈیکوڈ کرتے ہیں۔ جب آپ ایونٹس JSON میں پڑھنا چاہیں تو SSE روٹ استعمال کریں۔
 
 ## تصدیق کریں {#verify}
 
-ایک ٹرمینل میں، JavaScript صارف کو چلائیں۔ دوسرے میں، عوامی لین دین کا سنیپ شاٹ پڑھیں:
+ایک ٹرمینل میں JavaScript کنزیومر چلائیں۔ دوسرے میں ٹرانزیکشنز کا عوامی اسنیپ شاٹ پڑھیں:
 
 ```bash
 curl -fsS \
   -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=25' |
+  'https://taira.sora.org/v1/explorer/transactions?limit=25' |
   jq .
 ```
 
-ہر ٹرانزیکشن ایونٹ کے لئے آپ کو پرواہ ہے، اس کی ہیش شاٹ میں تلاش کریں یا اسے براہ راست استفسار کریں. حد بstream والے صفحے پرانے ٹرانزیکشنز کو خارج کر سکتے ہیں. پھر روک اور صارفین کو دوبارہ شروع کریں: اسے واقعہ ID کی فراہمی کے بغیر دوبارہ رابطہ کرنا ہوگا اور متبادل سلسلہ کھولنے کے بعد ایک نیا تشخیصی اشاعت شائع کرنا ہوگی۔
+جس ٹرانزیکشن ایونٹ سے آپ کو سروکار ہو، اس کا ہیش اسنیپ شاٹ میں تلاش کریں یا اس کی براہِ راست کوئری کریں۔ محدود صفحے میں پرانی ٹرانزیکشنز رہ سکتی ہیں۔ پھر کنزیومر کو بند کر کے دوبارہ شروع کریں: اسے ایونٹ آئی ڈی دیے بغیر دوبارہ جڑنا چاہیے اور متبادل اسٹریم کھلنے کے بعد نئی تشخیص دکھانی چاہیے۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+## مسائل کا حل {#troubleshooting}
 
-- دل کی دھڑکن تبصرے کے ساتھ ایک کنکشن لیکن کوئی ڈیٹا واقعات صحت مند ہے؛ منتخب پائپ لائن کی حیثیت صرف خاموش ہو سکتا ہے.
-- `406 Not Acceptable` پر براہ راست Taira عام طور پر صرف اشتہار کی درخواست کا مطلب ہے `text/event-stream`. اوپر دکھایا گیا بالکل اسی طرح `text/event-stream, application/json` بھیجیں۔
-- `stream_error` واقعہ اس بات کی نشاندہی کرتا ہے کہ سرور نے تاخیر کا پتہ لگایا یا ایک اور ٹرمینل اسٹریم حالت۔ Torii اس واقعے کو ایک بار بھیجتا ہے اور سٹریم بند کر دیتا ہے۔ دوبارہ منسلک کرنے سے پہلے مطابقت پذیر کریں۔
-- ایک پراکسی SSE کو بفر کر سکتا ہے یہاں تک کہ جب Torii نہیں کرتا ہے۔ پراکسی میں ردعمل کی بفرنگ اور کمپریشن کو غیر فعال کریں ، اور تشخیص میں `curl -N` کو برقرار رکھیں۔
-- کبھی بھی اگلا واقعہ پچھلے واقعے کے بعد ہونے کا اندازہ لگا کر ڈس کنکشن خلا کو نہ پُر کریں۔ اینڈپوائنٹ میں کوئی ری پلے کرسر نہیں ہے۔ اس کے بجائے موجودہ لیجر کی حیثیت سے استفسار کریں۔
+- ہارٹ بیٹ کمنٹس والا مگر ڈیٹا ایونٹس کے بغیر کنکشن درست حالت میں ہے؛ ممکن ہے کہ پائپ لائن کے منتخب کردہ اسٹیٹس کے ایونٹس ابھی نہ آ رہے ہوں۔
+- `invalid_filter` کے ساتھ `400` کا مطلب ہے کہ فلٹر میں ایسا فیلڈ، قدر یا آپریٹر ہے جسے ایونٹ اسٹریمز سپورٹ نہیں کرتیں۔
+- `stream_resume_unsupported` کے ساتھ `400` کا مطلب ہے کہ کلائنٹ نے `Last-Event-ID` بھیجا۔ براؤزر کی `EventSource` کلاس یہ صرف اس وقت کرتی ہے جب سرور ایونٹ آئی ڈیز بھیجے، جو Torii نہیں بھیجتا۔
+- `stream_error` ایونٹ ظاہر کرتا ہے کہ سرور نے پیچھے رہ جانا یا اسٹریم ختم کرنے والی کوئی اور حالت معلوم کی۔ Torii یہ ایونٹ ایک بار بھیجتا ہے اور اسٹریم بند کر دیتا ہے؛ دوبارہ جڑنے سے پہلے ملان کریں۔
+- پراکسی SSE کو بفر کر سکتی ہے چاہے Torii ایسا نہ کرے۔ پراکسی میں جواب کی بفرنگ اور کمپریشن بند کریں، اور تشخیص میں `curl -N` استعمال کرتے رہیں۔
+- کنکشن ٹوٹنے کے وقفے کو یہ فرض کر کے کبھی پُر نہ کریں کہ اگلا ایونٹ پچھلے کے فوراً بعد آیا ہے۔ اینڈ پوائنٹ میں ری پلے کرسر نہیں ہے؛ اس کے بجائے لیجر کی موجودہ حالت کی کوئری کریں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [JavaScript پنڈل commit پر سٹریمنگ ہدایت](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE پنڈ commit پر انٹیگریشن ٹیسٹ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events/sse_smoke.rs)
-- [Torii FilterExpr پینڈ کمیٹ پر تجزیہ کار](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/filter.rs)
-- [Torii پنڈ commit پر واقعہ روٹنگ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/routing.rs)
-- [واقعات](/ur/blockchain/events.md)
-- [Torii اختتام پوائنٹس](/ur/reference/torii-endpoints.md)
-- [استفسار لیجر کی حالت](./query-ledger-state.md)
+- [پن شدہ کمٹ پر JavaScript اسٹریمنگ کی عملی مثال](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/recipes/streaming.mjs)
+- [پن شدہ کمٹ پر SSE کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events/sse_smoke.rs)
+- [پن شدہ کمٹ پر Torii کا فلٹر پارسر](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/filter.rs)
+- [پن شدہ کمٹ پر اسٹریمنگ کی تصریح](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/streaming.md)
+- [پن شدہ کمٹ پر Torii میں ایونٹ روٹنگ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/routing.rs)
+- [ایونٹس](/ur/blockchain/events.md)
+- [Torii اینڈ پوائنٹس](/ur/reference/torii-endpoints.md)
+- [لیجر کی حالت کی کوئری کریں](./query-ledger-state.md)

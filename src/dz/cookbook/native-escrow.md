@@ -1,36 +1,38 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: gpt-6.3-astra
 ---
-# རང་སོའི་རྒྱུ་དངོས་ཚུ་གི་ ཉེན་སྲུང་འབད་ཐབས། {#native-asset-escrow}
 
-## གྲུབ་འབྲས་ {#outcome}
+# རང་ལུགས་རྒྱུ་དངོས་ཀྱི་བར་གཏོགས་བདག་ཉར {#native-asset-escrow}
 
-ཚོང་འབྲེལ་ས་ཁོངས་གི་བར་གཏོགས་བདག་ཉར་དང་ དམིགས་ཡུལ་ནང་བཅའ་མར་གཏོགས་མི་ རྒྱུ་དངོས་ཀྱི་བཀག་སྡོམ་ཚུ་གི་བར་ན་ གདམ་ཁ་རྐྱབས་ཞིནམ་ལས་ Rust ཡང་ན་ Python དང་གཅིག་ཁར་ ད་ལྟོའི་ཨེབ་གཏང་འབད་ཡོད་པའི་ཚེ་རིམ་དེ་ལག་ལེན་བསྟར་སྤྱོད་འབད། བཀག་སྡོམ་གི་བཀག་སྡོམ་རེ་ལུ་ ཁྱོད་ཀྱིས་ཐད་ཀར་དུ་མཐོང་མིའི་དངུལ་ཀྲམ་ལྷག་ལུས་ལུ་ བསྡུ་སྒྲིག་འབད། དེ་ལས་ JavaScript ལས་ རང་ལུགས་ཀྱི་ Kotodama བར་གཏོགས་བདག་ཉརའི་བཀག་སྡོམ་སྤེལ་འབད།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་དང་འབྱོར་ས་ངེས་བཟུང་འབད་མི་རྒྱུ་དངོས་བཀག་སྡོམ་གཉིས་ལས་གཅིག་གདམ། Rust ཡང་ན་ Python གྱིས་ད་ལྟོའི་རིགས་ངེས་ཅན་གྱི་འཁོར་རིམ་ལག་བསྟར་འབད། བཀག་སྡོམ་ལུ་ལོག་འབད་རྩོལ་བསྐྱེད་རེ་ལུ་ ཁྱོད་ཀྱིས་དངོས་སུ་མཐོང་མི་ལྷག་ལུས་ཀྱི་འབོར་ཚད་དང་སྦྲེལ། JavaScript ལས་ Kotodama གི་རང་ལུགས་བར་གཏོགས་བདག་ཉར་འབྲེལ་མཐུད་ཕྱོགས་སྒྲིག་འབད།
 
-- ཨང་གྲངས་རྒྱུ་དངོས་ངེས་ཚིག་དང་ འབོར་ཚད་ལངམ་སྦེ་ཡོད་མི་ ཁ་ཕྱེ་མི་/བཙོང་མི་ཅིག།
-- དངུལ་རྐྱང་གི་ལྡེ་མིག་ I105 ལས་བྱེདཔ་ཚུ་གི་དོན་ལུ་ ཐབས་ལམ་འདི་བཙུགས་ཏེ་ ལག་ལེན་འཐབ་ཨིན། འབྲེལ་ཡོད་དབང་འཛིན་ཀྱིས་སྤྲོད་འོང་མི་ `fee_payment` དམིགས་གཏད་ལག་ལེན་དེ་ ལག་ལེན་འཐབ་ནི་ཨིནམ་དང་ རིན་གོང་དངུལ་ཀྲམ་དེ་ ད་ལྟོའི་ Taira བརྟག་དཔྱད་ཊོ་ཀེན་ཞབས་ཏོག་གྱི་ལན་ཐོ་བཀོད་དང་འདྲན་འདྲ་ཨིན་; ཡིག་ཆ་ནང་ལས་ རྒྱུ་དངོས་ཅིག་ ID ནང་མ་སྦྲེལ་གཏང་།
-- ད་ལྟོའི་ Rust ཡང་ན་ Python SDK ལས་ Iroha ཁས་བླངས་འབད་ `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- གྱི་དོན་ལུ་ JavaScript དཔེ་སྒྲོམ་བཟོ་མི་ Node.js 24 དེ་ལས་ ས་གནས་ཀྱི་བཟོ་སྐྲུན་འབད་མི་ཅིག་ `@iroha/iroha-js` ཆ་ཚན་དང་ ཨའི་གི་ཐོན་ཁུངས་ `iroha_js_host`; ལྟ་རྟོག་འབད་ [JavaScript SDK འབྱུང་ཁུངས་-བཟོ་བསྐྲུན གཞི་སྒྲིག་འབདཝ་ཨིན།](/dz/guide/tutorials/javascript.md#build-from-source). བལྟ་བཤལཔ་གིས་བཟོ་སྐྲུན་འབད་དགོཔ་ཨིན། `compilerUrl` ས་གནས་ཀྱི་མགྲོན་པོ་ལུ་ བཀྲམ་སྤེལ་འབད་ནི་མེན་པར་
-- Taira གིས་ རྒྱུ་དངོས་གནས་སྤེལ་དང་ གཏན་འཁེལ་གྱི་བཀོད་རྒྱ་ཚུ་ ངོས་ལེན་འབད་དགོཔ་ཨིན། རྒྱུ་དངོས་གི་ཇོ་བདག་ཚུ་གིས་ རང་བཞིན་གྱི་ སྲིད་བྱུས་དེ་གིས་ དེ་གི་དོན་ལུ་ གོ་སྐབས་ཡོད་པ་ཅིན་ ཚེ་སྲོག་འཁོར་ལོའི་ལག་ལེན་འཐབ་ཚུགས། རྩོད་གཞི་འདི་ སེལ་ཐབས་ལུ་ འཛམ་གླིང་ཡོངས་ཀྱི་ `CanResolveEscrowDispute` གི་ཆོག་ཐམ་ དགོཔ་ཨིན། དགོས་མཁོ་ཅན་གྱི་ མི་མང་གི་དྲ་ལམ་དབང་འཛིན་མེད་པ་ཅིན་ ཐོན་སྐྱེད་འབད་མི་ ས་གནས་ཁ་ཐུག་གི་དྲ་ལམ་ལག་ལེན་འཐབ་འོང་།
+## སྔོན་དགོས {#prerequisites}
 
-ཚོང་ཁང་གི་ཚོང་ཚབ་དང་ཉོ་མི་ དེ་ལས་ ཕྱི་འབྲེལ་སྤྲོད་ལེན་ དེ་ལས་གསར་བཏོན་བཏོན་ཐབས། སྤྱིར་བཏང་བཀག་སྡོམ་ཚུ་གིས་ དམིགས་ཡུལ་ཅིག་དང་ གདམ་ཁ་རྐྱབ་པ་ཅིན་ གསར་བཏོན་བཀྲམ་སྤེལ་དབང་འཛིན་སོ་སོར་གྱི་ མིང་བཏགས་དོ་ཡོདཔ་ད་ ཁོང་གིས་ ཆ་ཤས་ཀྱི་ཕྱིར་འཐེན་འབད་ནི་དང་ བཏོན་གཏང་ནི་ དེ་ལས་ དུས་མཐའན་མཇུག་ལུ་ རྒྱབ་སྐྱོར་འབདཝ་ཨིན།
+- ཨང་གྲངས་ཅན་གྱི་རྒྱུ་དངོས་ཀྱི་རིགས་ངེས་འཛིན་ཅིག་དང་ འབོར་ཚད་ལངམ་སྦེ་ཡོད་མི་ཁ་ཕྱེ་མི་/བཙོང་མི་ཅིག།
+- རིམ་པ་ཕུལ་མི་རྩ་ཕན་རེ་ལུ་དངུལ་བཙུགས་ཡོད་པའི་ལྡེ་མིག་རྐྱང་པའི་ I105 རྩིས་ཐོ་རེ། རྩ་ཕན་རེ་རེ་གིས་རང་སོའི་ཚོང་འབྲེལ་གྱི་ཡོངས་འབྲེལ་འཐུས་སྤྲོདཔ་ཨིན།
+- Iroha ཀོ་མིཊི་ `a75648058b70af6a961af0570ed8142520aeca8b` ལས་ད་ལྟོའི་ Rust ཡང་ན་ Python SDK།
+- JavaScript ཕྱོགས་སྒྲིག་པའི་དཔེ་ལུ་ Node.js 24 དང་ ས་གནས་ལུ་བཟོ་སྐྲུན་འབད་མི་ `@iroha/iroha-js` ཐུམ་སྒྲིལ་དང་དེའི་རང་ལུགས་ `iroha_js_host` དགོ། [JavaScript SDK འབྱུང་ཁུངས་ལས་བཟོ་སྐྲུན་འབད་ནིའི་གཞི་སྒྲིག](/dz/guide/tutorials/javascript.md#build-from-source) ལྟར་འབད། བརྡ་འཚོལ་པའི་དོན་ལུ་བཟོ་སྐྲུན་འབདཝ་ད་ རང་ལུགས་ཧོསཊི་མངོན་གསལ་འབད་ནིའི་ཚབ་ལུ་ `compilerUrl` བྱིན་དགོ།
+- [Iroha འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་བཟོ་མི་ས་གནས་ཡོངས་འབྲེལ་ཡང་ན་རྩ་ཕན་ཚུ་གིས་རྒྱུ་དངོས་འཆང་སའི་ཡོངས་འབྲེལ་གཞན་ཅིག། རྒྱུ་དངོས་ཀྱི་སྲིད་བྱུས་ལས་གནང་བ་ཡོད་པ་ཅིན་ཇོ་བདག་ཚུ་གིས་འཁོར་རིམ་སྤྱིར་བཏང་ལག་ལེན་འཐབ་ཚུགས། རྩོད་ཉོགས་སེལ་ནི་ལུ་ཡོངས་ཁྱབ་ `CanResolveEscrowDispute` གནང་བ་དགོ།
 
-## རིམ་པ་ཚུ་ {#steps}
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་གྱི་དཔེ་གཞི་ནང་ བཙོང་མི་ ཉོ་མི་ སྡེབ་ཐག་གི་ཕྱི་ཁར་དངུལ་སྤྲོད་ནི་དང་བདག་ཉར་ལས་གཏང་ནི་ཚུ་ཚུདཔ་ཨིན། སྤྱིར་བཏང་བཀག་སྡོམ་ནང་འབྱོར་ས་བཀོདཔ་ཨིནམ་དང་ དགོ་པ་ཅིན་གཏང་དབང་ཡོད་མི་རྩིས་ཐོ་སོ་སོ་ཅིག་བཀོད་ཆོག། ཆ་ཤས་ཅིག་བཏོན་ནི་ ཆ་མེད་གཏང་ནི་དང་དུས་ཡུན་རྫོགས་ནི་ཚུ་ལུ་རྒྱབ་སྐྱོར་ཡོད།
 
-### 1. Rust དང་གཅིག་ཁར་ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར ཐོ་བཀོད་འདི་ མཇུག་བསྡུ་དགོ། {#_1-complete-a-marketplace-escrow-with-rust}
+## རིམ་པ་ཚུ {#steps}
 
-ལས་འགན་འདི་གིས་ ཡིག་དཔར་རྐྱབས་ཡོད་པའི་ཨའི་ཌི་ཚུ་དང་ མཁོ་མངགས་འབད་མི་ཚུ་ ངོ་མ་སྦེ་ཐོབ་ཨིན། འདི་གིས་ ཡན་ལག་༤༠ ཁ་ཕྱེ་སྟེ་ ཉོ་མི་གིས་ ངོས་ལེན་འབད་དེ་ རིམ་སྒྲིག་མེད་པའི་ ཏི་རུ་སྤྲོད་བཅུག་སྟེ་ བཙོང་མི་གིས་ བདག་འཛིན་འཐབ་བཅུགཔ་ཨིན། བཙུགས་མི་རེ་རེ་གིས་ `FeePaymentIntent` བརྒྱུད་དེ་ དབང་འཛིན་འཐུས་སྤྲོད་མི་ལུ་མིང་བཏགསཔ་ཨིན།
+### 1. Rust གིས་ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་མཇུག་བསྡུ། {#_1-complete-a-marketplace-escrow-with-rust}
+
+ལས་འགན་འདི་གིས་རིགས་ངེས་ཅན་གྱི་ ID དང་ཞབས་ཏོག་ལེན་མི་ངོ་མ་ཚུ་ལེནམ་ཨིན། ཆ་ཕྲན་ 40 གི་བར་གཏོགས་བདག་ཉར་ཁ་ཕྱེ་ ཉོ་མི་ལུ་ངོས་ལེན་འབད་བཅུག་སྟེ་སྡེབ་ཐག་ཕྱི་ཁར་དངུལ་སྤྲོད་ཡོད་པའི་རྟགས་བཀལ་བཅུག་ཞིནམ་ལས་ བཙོང་མི་ལུ་བདག་ཉར་ལས་གློད་བཅུགཔ་ཨིན། ཕུལ་ཐེངས་རེ་ལུ་ `FeePaymentIntent` ཐོག་ལས་འགན་འཁུར་མི་རྩིས་ཐོ་དེ་འཐུས་སྤྲོད་མི་སྦེ་བཀོདཔ་དང་ ཚོང་འབྲེལ་ Applied འགྱོ་ཞིནམ་ལས་ `submit` ལས་ལན་ཐོབ་ཨིན།
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -50,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -59,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-སྲུང་སྐྱོབ་རྩིས་ཐོ་འདི་ ལེ་ཇར་གིས་ འཛིན་སྐྱོང་འབད་དོ་ཡོདཔ་ཨིན། རྒྱུ་དངོས་གནས་སྤེལ་གྱི་རྒྱུན་ལྡན་རྟགས་མ་བྱིན་པ་ཅིན་ སྲུང་སྐྱོབ་བརྟན་ཏོག་ཏོ་དེ་ སྲུང་སྐྱོབ་ཚེ་ཚད་ཀྱི་མཐའ་མཚམས་ལས་ ཕྱི་ཁར་བཏོན་ཚུགསཔ་ཅིག་སྦེ་མི་འགྱུར་བས།
+`EscrowId::new(Hash::new("your-offer-name"))` གིས་མིང་ཅིག་ལས་བར་གཏོགས་བདག་ཉར་གྱི་ ID བཏོནམ་ཨིན། བདག་ཉར་རྩིས་ཐོ་དེ་རྩིས་དེབ་ཀྱིས་འཛིན་སྐྱོང་འཐབ་ཨིན། རྒྱུ་དངོས་སྤོ་སོར་སྤྱིར་བཏང་གི་གནང་བའི་ཊོ་ཀེན་སྤྲོད་རུང་ བར་གཏོགས་བདག་ཉར་གྱི་འཁོར་རིམ་ཕྱི་ཁ་ལས་ད་ལྟོ་བདག་ཉར་འོག་ལུ་ཡོད་མི་རྒྱུ་དངོས་བཏོན་འབག་མི་ཚུགས།
 
-### ༢. Python གྱི་ཐོག་ལས་ སྤྱིར་བཏང་བཀག་སྡོམ་ཅིག་ཕྱེ་སྟེ་ ཆ་ཤས་ཅིག་སྦེ་བཏོན་དགོ། {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python གྱིས་སྤྱིར་བཏང་རྒྱུ་དངོས་བཀག་སྡོམ་ཅིག་འགོ་བཙུགས་ཏེ་ཆ་ཤས་ཅིག་བཏོན། {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-བཀྲམ་སྤེལ་དབང་འཛིན་གྱིས་ ཡིག་ཆ་ཨེབ་གཏང་མ་འབད་བའི་ཧེ་མར་ ཐོ་བཀོད་འབད་ཡོད་པའི་ རང་བཞིན་གྱི་ཐོ་ཡིག་ཚུ་ དྲི་དཔྱད་འབདཝ་ཨིན། `remaining_amount` འདི་བདེན་པའི་མཐར་འཁྱོལ་ཅན་ཅིག་ཨིན་པ་ཅིན་ དུས་རྒྱུན་གྱི་མཉམ་འབྲེལ་ཞུ་ཡིག་འདི་ ཆ་མེད་གཏངམ་ཨིན། འདི་གིས་ བདག་ཉར ལས་དངུལ་ཐེངས་གཉིས་བཏོན་ནི་བཀགཔ་ཨིན།
+དངུལ་གཏང་དབང་ཡོད་མི་རྩིས་ཐོ་གིས་དངུལ་མ་བཏོན་པའི་ཧེ་མ་ མིང་རྟགས་བཀོད་པའི་རང་ལུགས་ཐོ་ལུ་འདྲི་དཔྱད་འབདཝ་ཨིན། `remaining_amount` དེ་རང་བྱིནམ་ད་ གདོང་ཐུག་མི་འབྱུང་བའི་རེ་བ་ཐོག་ལས་ལཱ་མཉམ་གཅིག་འབད་ཚུགས། བདག་ཉར་ལས་ཚར་གཉིས་བཏོག་ནིའི་ཚབ་ལུ་ མཉམ་གཅིག་འོང་མི་ཞུ་བ་གནས་སྟངས་རྙིངམ་ཅན་དེ་ངོས་ལེན་མི་འབད།
+
+[Python སྦྱོང་ཚན](/dz/guide/tutorials/python.md) ནང་བཟུམ་སྦེ་ཡོངས་འབྲེལ་ངེས་བཟུང་གཅིག་ལུ་ཞབས་ཏོག་ལེན་མི་བཟོ།
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+ལས་འགན་དེ་གིས་ཞབས་ཏོག་ལེན་མི་དེ་དང་རྩ་ཕན་ཚུ་གི་རྩིས་ཐོའི་ ID དང་སྒེར་གྱི་ལྡེ་མིག་གི་བཱའིཊི་རྗེན་པ་ཚུ་ལེནམ་ཨིན། SDK གིས་ `escrow_id` ཡི་གུ་ཧེཤ་འབད་དེ་རྩིས་དེབ་གུའི་བར་གཏོགས་བདག་ཉར་གྱི་ ID བཏོནམ་ཨིན།
 
 ```python
 import secrets
@@ -91,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -118,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -133,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -144,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK གིས་ `expected_remaining_amount` བརྗོད་མ་ཚར་བའི་སྐབས་ རང་བཞིན་གྱིས་དྲི་བ་དྲི་ཚུགས། ཨིན་རུང་ མཐོང་ཡོད་པའི་གོང་ཚད་འདི་བརྒལ་བ་ཅིན་ ཐོ་བཀོད་འབད་ཡོད་པའི་ དཔལ་འབྱོར་གྱི་གནས་སྟངས་འདི་ ལག་ལེན་ཡིག་ནང་མཐོང་ཚུགསཔ་བཟོཝ་ཨིན།
+`fee_payment` མ་སྤྲོད་པ་ཅིན་མིང་རྟགས་བཀོད་མི་རྩིས་ཐོ་གིས་འཐུས་སྤྲོདཔ་ཨིན།
 
-Rust བཀག་སྡོམ་གི་རྒྱུན་འགྲུལ་ཚུ་གི་དོན་ལུ་ ད་ལྟོའི་བཟོ་སྐྲུན་འབད་མི་ཚུ་གིས་ བརྟག་ཞིབ་འབད་ཡོད་པའི་གདམ་ཁ་དེ་ཡང་ དགོཔ་ཨིན།
+`expected_remaining_amount` མ་བྱིན་པ་ཅིན་ Python SDK གིས་རང་བཞིན་གྱིས་འདྲི་དཔྱད་འབད་ཚུགས། དེ་འབདཝ་ད་ མཐོང་མི་གནས་གོང་བྱིན་པ་ཅིན་མིང་རྟགས་བཀོད་མི་དཔལ་འབྱོར་གྱི་སྔོན་འགྲོའི་ཆ་རྐྱེན་དེ་གློག་རིམ་ཀོཌི་ནང་མཐོང་ཚུགས།
+
+Rust གི་བཀག་སྡོམ་བྱ་རིམ་ནང་ ད་ལྟོའི་བཟོ་ཆས་ཚུ་ལུ་ཡང་མཐོང་མི་འབོར་ཚད་དགོ:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -159,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` གིས་ གནས་གོང་གསུམ་ལེནམ་ཨིན། `CancelAssetLock::new` གིས་གཉིས་འབགཔ་ཨིན། རེ་བ་བསྐྱེད་ཡོད་པའི་ལྷག་ལུས་དངུལ་བསྡོམས་འདི་བཏོན་བཏང་མི་འདི་གིས་ ཉེན་སྲུང་མེད་པའི་འབོད་བརྡའི་དབྱིབས་རྙིངམ་ཅིག་འགྲེལ་བཤད་རྐྱབ་ཨིན།
+`DrawdownAssetLock::new` གིས་གནས་གོང་གསུམ་དང་ `CancelAssetLock::new` གིས་གཉིས་ལེནམ་ཨིན། བཀག་སྡོམ་འབད་མི་འབོར་ཚད་སོ་སོ་ཨིན་པ་ཅིན་གཉིས་ཆ་ར་གིས་ཞུ་བ་ངོས་ལེན་མི་འབད།
 
-### ༣. Kotodama གི་བར་གཏོགས་བདག་ཉརའི་ས་ཁོངས་འདི་ JavaScript ལས་ བསྡུ་སྒྲིག་འབད་དགོ། {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript ལས་ Kotodama གི་བར་གཏོགས་བདག་ཉར་འབྲེལ་མཐུད་ཕྱོགས་སྒྲིག་འབད། {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript གིས་ རང་ལུགས་ཀྱི་བསླབ་བྱ་ཚུ་བཟོ་མི་དགོ་། ད་ལྟོའི་ཡིག་འབྲུ་བསྡུ་སྒྲོམ་འདི་གིས་ ལེ་ཌཇར་ཨེགསརོཨའི་ནང་བཙུགས་ཡོད་པའི་ Kotodama ལུ་བཏོན་གཏངམ་ཨིན། བགོ་བཀྲམ་འབད་ནི་དང་འབོ་ནི་ དེ་ལས་ [ བཟོ་ཞིནམ་ལས་ གློག་རིག་གི་འཆམ་ཡིག་](./smart-contracts.md) གཞི་བཙུགས་འབདཝ་ཨིན།
+JavaScript ནང་རིགས་ངེས་འཛིན་མ་འབད་བའི་རང་ལུགས་བཀོད་རྒྱ་གསརཔ་བཟོ་མི་དགོ། ད་ལྟོའི་ཕྱོགས་སྒྲིག་པ་གིས་རྩིས་དེབ་ནང་ཚུད་པའི་བར་གཏོགས་བདག་ཉར་གྱི་ལས་འགན་ཚུ་ Kotodama ལས་ལག་ལེན་འཐབ་ཚུགསཔ་བཟོཝ་ཨིན། དེ་ལས་བཀྲམ་སྤེལ་དང་གན་རྒྱ་འབོད་ནི་འདི་ [རིག་རྩལ་གན་རྒྱ་བཟོ་སྐྲུན་དང་བཀྲམ་སྤེལ་འབད་ནི](./smart-contracts.md) ལྟར་འབད།
 
-འདི་ `native_escrow.ko` སྦེ་སྲུང་བཞག་འབད།
+འདི་ `native_escrow.ko` སྦེ་སྲུངས:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -184,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -195,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-འོག་གི་ཡིག་ཆ་འདི་ `compile-native-escrow.mjs`སྦེ་བཞག་ཞིནམ་ལས་ Node.js ལས་ངོ་མ་དེ་ བསྡུ་སྒྲིག་འབད་ནིའི་དོན་ལུ་ལག་ལེན་འཐབ་དགོ།
+གཤམ་གསལ་འདི་ `compile-native-escrow.mjs` སྦེ་སྲུང་སྟེ་ དེ་ལག་ལེན་འཐབ་ཐོག་ལས་ Node.js ནང་འབྱུང་ཁུངས་ཀོཌི་དེ་རང་ཕྱོགས་སྒྲིག་འབད:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -215,19 +239,20 @@ console.log({
 })
 ```
 
-སྔོན་སྒྲིག་དགོས་མཁོ་ཚུ་ནང་གསལ་བཀོད་འབད་ཡོད་པའི་འབྱུང་ཁུངས་བཟོ་བསྐྲུན་འབད་ཡོད་པའི་ཐུམ་སྒྲིལ་མཐའ་འཁོར་ལས་གཡོག་བཀོལ།
+སྔོན་མཁོ་ནང་བཤད་མི་འབྱུང་ཁུངས་ལས་བཟོ་སྐྲུན་འབད་བའི་ཐུམ་སྒྲིལ་གྱི་མཐའ་འཁོར་ལས་གཡོག་བཀོལ:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+## བདེན་དཔྱད་འབད་ནི {#verify}
 
-ཁྲོམ་ཁང༌ བར་གཏོགས་བདག་ཉར གི་དོན་ལུ གསར་བཏོན གྲུབ་ཞིནམ་ལས་ `FindAssetEscrowById` དང་ ཟས༌སྟོན༌ གཉིས་ཀྱི་ རྒྱུ་དངོས བདག་དབང་ཚུ ཚུ འདྲི་དཔྱད འབད། ཐོ་བཀོད་ འདི་ `Released` ཨིན་དགོ། ཁས་ལེན་འབད་མི ཉོ་མི གི་མིང་སྟོན་དགོ། བདག་ཉར ལྷག་ལུས་མེདཔ་སྟོན་དགོ། གོང་གི་ Python ལྡེ༌མིག༌ གི་དོན་ལུ ལོག་ཡོདཔ ID འདི་བཞག་སྟེ མིང་རྟགས་བཀོད འདྲི་དཔྱད ལོག་འབད།
+ཚོང་ཁྲོམ་གྱི་བར་གཏོགས་བདག་ཉར་ཨིན་པ་ཅིན་ བདག་ཉར་ལས་བཏང་ཤུལ་ལས་ `FindAssetEscrowById` དང་ཕྱོགས་གཉིས་ཆ་རང་གི་རྒྱུ་དངོས་འཆང་ཚད་འདྲི་དཔྱད་འབད། ཐོ་འདི་ `Released` ཨིནམ་དང་ ངོས་ལེན་འབད་མི་ཉོ་མིའི་མིང་བཀོད་དེ་ བདག་ཉར་ལུ་ག་ནི་ཡང་མ་ལུསཔ་སྟོན་དགོ། གོང་གི་ Python བཀག་སྡོམ་ལུ་ སླར་ལོག་ཐོབ་མི་ ID བཞག་སྟེ་མིང་རྟགས་བཀོད་མི་འདྲི་དཔྱད་དེ་ལོག་འབད:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -235,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-དེ་མ་ཚད་ འགྲོ་འགྲུལ་འབད་སའི་ས་ཁོངས་ཀྱི་ རྒྱུ་དངོས་གི་གནས་ཚད་ཡང་འཚོལ་ཞིནམ་ལས་ བརྒྱ་ཆ་༤ ལུ་ ཡར་སེང་སོང་ཡི་ཟེར་ངོས་ལེན་འབད་ཡོདཔ་ཨིན། གཏན་འཁེལ་གྱི་ཐོ་ཡིག་དང་ འགྲོ་འགྲུལ་འབད་བའི་ཤུལ་ལུ་ གནས་སྡུད་མེད་མི་ ཌེ་སི་ཊེནཊི་གི་རྩིས་ཐོ་བཀོད་འདི་ དམ་ཚིག་མ་ཚང་བའི་བདེན་འཛིན་ཨིན།
+འབྱོར་སའི་རྒྱུ་དངོས་འཆང་ཚད་ཡང་འདྲི་དཔྱད་འབད་དེ་ ཆ་ཕྲན་བཞི་ཡར་སེང་སོང་ཡོདཔ་ངེས་གཏན་བཟོ། བར་གཏོགས་བདག་ཉར་གྱི་ཐོ་དང་འབྱོར་སའི་ཤུལ་མའི་གནས་སྟངས་མེད་པར་ ཚོང་འབྲེལ་འཛིན་ཤོག་རྐྱངམ་ཅིག་གིས་ཞིབ་དཔྱད་མི་ཚང་།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-- `Not permitted` སྒོ་བསྡམས་པའི་སྐབས་ལུ་ དབང་འཛིན་གྱིས་ བཙག་འཐུ་འབད་ཡོད་མི་ རྒྱུ་དངོས་ཚུ་ ཉེན་སྲུང་གི་གནས་སྟངས་ནང་ བཏང་མི་ཚུགས་ཟེར་ཨིན་མས། རྩོད་གཞི་འདི་ སེལ་ཐབས་ལུ་ ཕྱོགས་སོ་སོ་སྦེ་ ཡོངས་འབྲེལ་སྒོ་ར་ `CanResolveEscrowDispute` ཡོདཔ་ཨིན།
-- `expected remaining amount` བཀག་ཆ་འདི་ རེ་བ་བཟང་པོ་-དུས་མཉམ་གྱི་འཁྲུག་རྩོད་ཅིག་ཨིན། དྲན་ཐོ་འདི་ལོག་སྟེ་འདྲི་དཔྱད་འབད་ཞིནམ་ལས་ གཞན་མི་འཐེན་བཏོན་/ཆ་མེད་གཏང་ནི་འདི་ དམིགས་གཏད་བསྐྱེད་ཡོདཔ་ཨིན་ན་མེན་ན་ ཐག་བཅད་ཞིནམ་ལས་ གནས་སྟངས་གསརཔ་འདི་ངོས་ལེན་འབད་ཚུགས་པ་ཅིན་རྐྱངམ་ཅིག་ བཀོད་རྒྱ་གསརཔ་ཅིག་ལུ་མིང་རྟགས་བཀོད།
-- ཐོ་བཀོད་འབད་ཡོད་པའི་དབང་འཛིན་རྐྱངམ་གཅིག་གིས་ ཡིད་ཆེས་ལྡན་པའི་བཀག་སྡོམ་ཅིག་བཏོན་ཚུགས། འགྲོ་འགྲུལ་འབད་སའི་ས་ཁོངས་དེ་ དངུལ་ཕོགས་ཐོབ་པའི་དོན་ལས་རྐྱངམ་གཅིག་ལུ་ བཏོན་གཏང་མི་ཚུགས་འོང་།
-- ཁྲོམ་ཁའི་གསར་བཏོན་འདི་ ངོས་ལེན་དང་ དངུལ་སྤྲོད་བཏང་པའི་གནས་སྟངས་ཀྱི་ཤུལ་ལས་རྐྱངམ་ཅིག་ ཆ་གནས་ཡོདཔ་ཨིན། ཆ་མེད་གཏང་ནི་འདི་ ཧེ་མའི་མི་ཚེ་འཁོར་རིམ་གནས་སྟངས་ཚུ་ལུ་ཚད་འཛིན་འབད་ཡོདཔ་ཨིན།
-- དུས་ཡུན་རྫོགས་མི་འདི་གིས་ དབང་ཚད་ཅན་གྱི་རྩིས་ཐོའི་དུས་ཚོད་ལག་ལེན་འཐབ་ཨིན། ཉེ་གནས་གྱང་ཆུ་ཚོད་དུས་ཚོད་མཇུག་བསྡུ་མི་འདི་ `ExpireAssetLock` འདི་འགྱོ་འོང་ཟེར་བའི་བདེན་ཁུངས་སྦེ་མ་བརྩི།
-- དངུལ་ཕོགས་མ་བྱིན་མི་དེ་ སྲོལ་འཁོར་གྱི་རིམ་པ་དེ་ ཕུལ་མི་སྡེ་ཚན་ལུ་ཨིན། མ་དངུལ་ཉོ་མི་དང་བཙོང་མི་/སྒོ་ཕྱེས་མི་ དེ་ལས་ རང་དབང་རང་བཙན་སྦེ་ Taira ལུ་གླར་སྤྱོད་འབད་ནིའི་དབང་ཚད་ཡོདཔ་ཨིན།
+- འགོ་བཙུགསཔ་ད་ `Not permitted` འཐོན་མི་འདི་མང་ཤོས་རང་ འགན་འཁུར་མི་རྩིས་ཐོ་གིས་གདམ་མི་རྒྱུ་དངོས་དེ་བདག་ཉར་ལུ་སྤོ་སོར་འབད་མ་ཚུགསཔ་ལས་ཨིན། རྩོད་ཉོགས་སེལ་ནི་ལུ་ཡོངས་ཁྱབ་གནང་བ་ `CanResolveEscrowDispute` སོ་སོར་ཞིབ་དཔྱད་འབདཝ་ཨིན།
+- `expected remaining amount` ངོས་ལེན་མ་འབད་མི་འདི་ གདོང་ཐུག་མི་འབྱུང་བའི་རེ་བ་ཐོག་ལཱ་མཉམ་གཅིག་འབདཝ་ད་གདོང་ཐུག་བྱུངམ་ཨིན། ཐོ་ལུ་ལོག་འདྲི་དཔྱད་འབད་དེ་ གཞན་མི་དངུལ་བཏོན་མི་ཡང་ན་ཆ་མེད་བཏང་མི་དེ་ཆེད་དམིགས་ཐོག་འབད་ཡོད་མེད་ཐག་བཅད། གནས་སྟངས་གསརཔ་དེ་ངོས་ལེན་འབད་བཏུབ་པ་ཅིན་རྐྱངམ་ཅིག་བཀོད་རྒྱ་གསརཔ་ལུ་མིང་རྟགས་བཀོད།
+- བློ་གཏད་ཅན་གྱི་བཀག་སྡོམ་ལས་དངུལ་བཏོན་ཚུགས་མི་འདི་ རིམ་སྒྲིག་འབད་མི་གཏང་དབང་ཡོད་པའི་རྩིས་ཐོ་རྐྱངམ་ཅིག་ཨིན། འབྱོར་ས་ལུ་དངུལ་ཐོབ་ནི་ཨིནམ་ཙམ་གྱིས་བཀག་སྡོམ་ལས་གཏང་མི་ཚུགས།
+- ཚོང་ཁྲོམ་ནང་ངོས་ལེན་འབད་དེ་དངུལ་བཏང་ཚར་བའི་གནས་སྟངས་ལུ་ལྷོད་ཤུལ་ལས་རྐྱངམ་ཅིག་བདག་ཉར་ལས་གཏང་ཆོག། ཆ་མེད་གཏང་ནི་འདི་བྱ་རིམ་གྱི་ཧེ་མའི་གནས་སྟངས་ཚུ་ལུ་རྐྱངམ་ཅིག་ཆོག།
+- དུས་ཡུན་རྫོགས་མ་རྫོགས་རྩིས་དེབ་ཀྱི་དུས་ཚོད་ཁུངས་ལྡན་ལུ་བསྟུནམ་ཨིན། ས་གནས་ཀྱི་ཆེ་འཁོར་ལྟར་དུས་ཚོད་ཚང་མི་འདི་ `ExpireAssetLock` མཐར་འཁྱོལ་ནིའི་བདེན་ཁུངས་སྦེ་མ་བརྩི།
+- འཐུས་སྤྲོད་མ་ཚུགས་མི་དེ་འཁོར་རིམ་གྱི་རིམ་པ་དེ་ཕུལ་མི་རྩ་ཕན་གྱི་དཀའ་ངལ་ཨིན། ཉོ་མི་དང་ བཙོང་མི་/ཁ་ཕྱེ་མི་ དེ་ལས་གློད་ནིའི་འགན་འཁུར་མི་རྩིས་ཐོ་ཚུ་ལུ་སོ་སོ་སྦེ་དངུལ་བཙུགས།
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
 
-- [རང་ལུགས་ཀྱི་བར་གཏོགས་བདག་ཉརའི་བརྡ་སྟོན་གྱི་རྣམ་གཞག་ ཚོད་བསྲེ་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [རང་ལུགས་ཀྱི་བར་གཏོགས་བདག་ཉརའི་མཐུན་འབྲེལ་གྱི་བརྟག་དཔྱད་ཚུ་ ཕིན་ཌ་གི་བཅའ་ཁྲིམས་ནང་ — གཏན་སྦྱར་ཡོད་པའི Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python ཟད་འགྲོ་ཕབ་ལེན་འབད་ནིའི་ ཐབས་ལམ་ཚུ་ — གཏན་སྦྱར་ཡོད་པའི Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama རང་སོའི་བར་གཏོགས་བདག་ཉར་གྱི་དཔེ་རྙིཊ་ཚུ་ ཕབ་ལེན་འབད་ཡོད་པའི་ Git commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [རང་སོའི་རྒྱུ་དངོས་གི་གཏའ་མ་](/dz/blockchain/escrow.md)
-- [དངུལ་རྐྱང་གི་རྒྱུ་དངོས་ཚུ་](./fungible-assets.md)
-- [འཁྲུན་ཆོད་དང་ འགན་ཁུར་ཚུ་](./permissions-and-roles.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་རང་ལུགས་བར་གཏོགས་བདག་ཉར་གྱི་བཀོད་རྒྱའི་དཔེ་གཞི](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་རང་ལུགས་བར་གཏོགས་བདག་ཉར་གྱི་མཉམ་སྦྲེལ་བརྟག་དཔྱད](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Python བར་གཏོགས་བདག་ཉར་ཞབས་ཏོག་ལེན་མིའི་ཐབས་ལམ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Kotodama རང་ལུགས་བར་གཏོགས་བདག་ཉར་གྱི་དཔེ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [རང་ལུགས་རྒྱུ་དངོས་ཀྱི་བར་གཏོགས་བདག་ཉར](/dz/blockchain/escrow.md)
+- [ཕན་ཚུན་བརྗེ་སོར་འབད་བཏུབ་པའི་རྒྱུ་དངོས](./fungible-assets.md)
+- [གནང་བ་དང་འགན་ཁུར](./permissions-and-roles.md)

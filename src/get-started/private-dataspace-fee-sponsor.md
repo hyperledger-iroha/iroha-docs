@@ -1,29 +1,39 @@
 # Sponsor Fees for a Private Dataspace
 
-Fee sponsorship lets users submit private-dataspace transactions without
-holding XOR. The user still signs the transaction. The transaction metadata
-points at a sponsor account, and the runtime debits the sponsor's XOR balance
-for the network fee.
+Fee sponsorship lets users submit transactions without holding XOR. The user
+still signs the transaction. The signed fee section names a sponsor program,
+and the ledger takes the fee from the balance that the sponsor put in that
+program.
 
-The integration has three moving parts:
+A sponsor program is an on-chain record owned by one account. It has:
 
-1. the node allows fee sponsorship
-2. the sponsor account exists and has XOR
-3. each user has `CanUseFeeSponsor` for that sponsor
+1. a revision, which is a fixed set of rules and spending limits
+2. a vault, which is a balance set aside for this program only
+3. enrolled users, who may charge fees to it
 
-After that, every sponsored user transaction only needs this metadata:
+A client selects one exact program and revision:
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
+
+If the sponsor cannot pay, the transaction is rejected. The ledger never
+charges the user instead.
 
 This page shows two common patterns:
 
 - **Free user writes**: the sponsor pays XOR and the user pays nothing.
 - **Local-token fees**: the user pays the sponsor in an app token, and the
   sponsor pays the network in XOR.
+
+::: warning Sponsorship works on the global ledger only
+Use this guide when your dataspace is a lane of a public network, such as a
+`restricted` lane on Taira. Its transactions pay fees in the network's XOR.
+
+A private dataspace that runs its own ledger root sets its own fee currency,
+which exists only inside that dataspace, and rejects sponsor programs. Its
+users must hold that currency.
+:::
 
 Use Taira or a private test network first. A new private dataspace is an
 operator and governance change; it is not created by client configuration.
@@ -38,13 +48,12 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
 Use canonical I105 account IDs unless your deployment has active account
@@ -62,12 +71,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,16 +84,20 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
+
+A lane is `public` or `restricted`. The dataspace ID is derived from
+`manifest_hash`. A routing rule matches one exact account, an instruction
+name, or both.
 
 Before moving to user transactions, check that:
 
 - the private lane appears in the node `/status` response
 - user accounts are admitted by your private onboarding flow
 - the sponsor account exists
-- the XOR fee asset and fee sink account are valid on the network
+- the network's fee policy names a sponsor custody account (step 5)
 
 ## 2. Register Assets in the Dataspace
 
@@ -109,6 +122,7 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
@@ -118,7 +132,9 @@ dataspace code:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
@@ -129,6 +145,7 @@ Mint or transfer the local token to a user during onboarding:
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -168,6 +185,7 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
@@ -189,128 +207,46 @@ iroha --config ./operator.client.toml \
 
 For new account creation, prefer an onboarding service that builds
 `NewAccount` with a stable `uaid` and, if needed, an initial `label`. The
-simple `ledger account register --id` command only registers the canonical
+simple `account register --id` command only registers the canonical
 account ID.
 
-## 4. Register Phone and Email Privately with FHE
+## 4. Keep Phone Numbers and Email Addresses Private
 
-Use phone numbers and email addresses as private identifier claims, not public
-aliases. The FHE-backed flow keeps raw identifiers out of account aliases,
-transaction metadata, and world state:
+An account alias is a public handle and must not contain a private phone
+number or email address. Keep private contact details out of transaction
+metadata, logs and world state.
 
-1. the operator registers a
-   [RAM-LFE/FHE program policy](/blockchain/ram-lfe.md) for phone and email
-2. the operator registers active identifier policies such as `phone#team` and
-   `email#team`
-3. the wallet normalizes the phone or email locally
-4. the wallet sends the encrypted value to the resolver
-5. the resolver returns an `IdentifierResolutionReceipt`
-6. the user submits `ClaimIdentifier` with the receipt
-7. the chain stores an opaque identifier and receipt hash, not the raw phone or
-   email value
+If users must be found by phone number or email address, use a
+[RAM-LFE identifier claim](/blockchain/ram-lfe.md#claim-an-identifier). It
+stores only an opaque identifier on the ledger, but the policy owner and the
+serving node see the raw value. Claims on encrypted input are unavailable.
+Fee sponsorship does not depend on this step.
 
-The operator-side policy setup is an SDK or service task. Build and submit
-these instruction pairs for each identifier type:
+## 5. Check the Fee Policy
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+Fees are chain state, not node configuration. Genesis sets one custom
+parameter named `root_fees_v1`:
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| Field                                     | Meaning                                                      |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id`                            | Fee currency. On the global ledger this is the network's XOR |
+| `fee_sink_account_id`                     | Account that receives fees that transfer instead of burn     |
+| `sponsor_vault_custody_account_id`        | Account that holds the balances of all sponsor programs      |
+| `successful_claim_fee_exempt_authorities` | Accounts that pay no fee for a successful public XOR claim   |
+| `base_fee`                                | Charge for every ordinary transaction                        |
+| `per_byte_fee`                            | Charge for each byte of the signed transaction               |
+| `per_instruction_fee`                     | Charge for each native instruction                           |
+| `per_gas_unit_fee`                        | Charge for each unit of measured execution gas               |
 
-Repeat it for email with:
+The Nexus genesis template sets `per_instruction_fee` to `0.001`,
+`per_gas_unit_fee` to `0.00005`, and the other two rates to `0`. Governance
+can change the rates and the sink; the change applies from the next block.
+The currency and the sponsor custody account cannot change after genesis.
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
-
-During onboarding, the wallet or backend should normalize locally:
-
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-After the sponsor metadata file is created in step 8, submit a user-signed
-claim instruction with that metadata:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-The current CLI does not expose typed commands for these identity
-instructions. Generate serialized `InstructionBox` values with the SDK and
-submit them through `ledger transaction stdin`:
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-Keep these guardrails in the onboarding service:
-
-- account aliases are human-readable handles only
-- raw phone and email values never appear in aliases, metadata, logs, or
-  transaction payloads
-- the account has a `uaid` before it claims private identifiers
-- receipts bind `policy_id`, `opaque_id`, `uaid`, `account_id`, and expiry
-- resolver keys and hidden-program commitments are controlled by governance
-
-## 5. Enable Sponsorship on the Node
-
-Fee sponsorship is a node/runtime policy. Enable it in the Nexus fee config:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` is the network fee asset. For SORA Nexus this is XOR. Use the
-active XOR alias or canonical XOR asset definition ID exposed by your network.
-
-`sponsor_max_fee = "0"` means there is no per-transaction sponsor cap. For
-production, set a non-zero cap after you know the normal size and gas profile
-of your dataspace transactions.
-
-Restart or roll this config through your normal operator process.
+The network fee is burned. A successful transaction pays for the work it
+did, never more than the limit it signed. A transaction that is rejected
+while it executes also pays for its work. A transaction refused at admission
+pays nothing.
 
 ## 6. Create and Fund the Sponsor
 
@@ -332,14 +268,16 @@ Register the sponsor account through your private onboarding flow:
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-Fund the sponsor with XOR from a treasury, claim account, or another funded
+Send the sponsor XOR from a treasury, claim account, or another funded
 account:
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -347,87 +285,198 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-For Taira rehearsals, save the faucet helper from
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)
-as `taira_faucet_claim.py`, then fund the sponsor with the public faucet
-instead of a treasury transfer:
+For Taira rehearsals, use the public faucet as shown in
+[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### Write the Revision
 
-python3 taira_faucet_claim.py "$SPONSOR"
+Save the rules and limits as `revision.json`. This revision pays for
+transfers of the app token and for log messages, and only for enrolled users:
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-Check the sponsor's XOR balance:
+- A rule lists exact operations. There is no wildcard, and a matching deny
+  rule overrides an allow rule. Selectors can also name a deployed contract
+  with its code hash and entrypoints, an exact IVM program hash, or multisig
+  operations.
+- `per_transaction` is the most that one transaction can cost. The other
+  limits apply to a block, to the whole program, and to one user in an epoch
+  of `epoch_length_blocks`. All four must be greater than zero.
+- `reserve_floor` is the balance that sponsorship may not use.
+- A revision cannot be edited. To change a rule or limit, stage revision 2.
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### Create, Fund, and Activate the Program
+
+The sponsor signs these five instructions, in this order. The CLI has no
+dedicated command for them, so this example uses the Python SDK:
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. Grant a User Access to the Sponsor
+`payout_account_id` is the only account that can receive a withdrawal from
+the vault. It must be registered, and it cannot change later.
+`activate_at_height` is the earliest block at which the revision can take
+effect. Activation is refused unless the program has at least one enrolled
+user or is a dataspace default, and its vault holds at least
+`reserve_floor` plus `per_transaction`.
 
-The sponsor must grant each user permission to charge fees to it. The grant is
-what prevents users from naming arbitrary sponsor accounts.
+A sponsor can delegate this work. `CanManageFeeSponsorProgram` lets another
+account manage all programs of one sponsor. `CanEnrollFeeSponsorProgram`
+lets an account enroll and remove users in one program. Only the sponsor
+itself can withdraw.
 
-Run this as the sponsor account, or as an operational account allowed by your
-runtime policy:
+## 7. Enroll a User
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+Enroll each further user account in the program, for example from your
+onboarding service:
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-For onboarding services, make this a normal account-provisioning step and log:
+You can enroll an account ID before the account exists. Its first sponsored
+transaction can then register it, if a rule allows that instruction.
+Enrollment does not grant permission to run any instruction.
+
+To cover everyone whose transactions are routed to your dataspace, set the
+revision's eligibility mode to `enrolled_or_route_default`, and have
+operators name the program in the dataspace catalog:
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+For onboarding services, log:
 
 - user account
-- sponsor account
+- sponsor program and revision
 - dataspace or application
 - approval ticket or governance decision
 
-To inspect a user's grants:
+## 8. Submit a Sponsored Transaction
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. Attach Sponsor Metadata
-
-Create a reusable metadata file:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-Any write submitted with this metadata is charged to the sponsor:
+Select the program with the global fee options:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-For SDKs, attach the same transaction metadata object to the signed
-transaction. The user signs the transaction with the user's key. The sponsor
-does not sign every user transaction because the prior `CanUseFeeSponsor`
-grant is the authorization.
+Every submission follows the same sequence. The CLI and the SDK helpers do
+it for you:
+
+1. Build the exact unsigned transaction with the program and revision.
+2. Sign `POST /v1/fees/quote` with the user's key. The node answers with the
+   charges, the program's remaining capacity, and a maximum for each charge.
+3. Put those maximums in the transaction, sign it, and submit it.
+
+A quote does not reserve money. The node checks again when it admits the
+transaction, and then reserves the signed maximum until the block is final.
+
+| SDK        | Select the sponsor                                       | Quote and sign            | Read the program             |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust       | `FeePaymentIntent::sponsor`                              | `quote_fees`              | `find_fee_sponsor_program_by_id` |
+| Python     | `sponsor_fee_payment`                                    | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
+
+Do not put fee settings in transaction metadata. The keys `fee_sponsor`,
+`gas_asset_id`, and `gas_limit` are rejected.
 
 ## Pattern 1: Users Pay No Fees
 
@@ -436,12 +485,12 @@ Use this when the application or operator absorbs all network fees.
 Developer checklist:
 
 1. Keep the user's normal transaction payload unchanged.
-2. Add transaction metadata with `fee_sponsor`.
-3. Sign as the user.
+2. Select the sponsor program and revision as the fee payer.
+3. Quote, then sign as the user.
 4. Submit through the private dataspace route.
 
-The user account does not need a XOR balance. The sponsor account must keep
-enough XOR to cover the configured Nexus fees.
+The user account does not need a XOR balance. The program's vault must keep
+enough XOR above `reserve_floor` to cover the fees.
 
 ## Pattern 2: Users Pay a Local Token
 
@@ -462,13 +511,15 @@ or quota allocation. Then make the user transaction atomic:
 
 1. transfer local tokens from the user to the sponsor
 2. perform the requested app operation
-3. include `fee_sponsor` metadata so the sponsor pays XOR
+3. select the sponsor program so that the sponsor pays XOR
 
 A minimal CLI smoke test is just the local-token transfer sponsored by XOR:
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -486,32 +537,32 @@ Keep conversion policy in your app or contract:
 - which operation costs how many local token units
 - how local token inflow maps to sponsor XOR top-ups
 - what happens when user balance is too low
-- what happens when sponsor XOR balance is too low
+- what happens when the program's vault or budget is exhausted
 
-::: warning
-
-Do not use `gas_asset_id` for the "local-token fee" pattern unless you want
-the sponsor to be charged in that gas asset too. In the current runtime,
-`fee_sponsor` also makes the sponsor the payer for configured pipeline-gas
-asset debits. For local-token user fees, collect the token explicitly with a
-transfer or contract rule.
-
-:::
+Every instruction in the transaction must match an allow rule of the
+program's revision, including the token transfer.
 
 ## Debug Failed Sponsored Transactions
 
-Common rejection reasons usually point to one missing setup step:
+A rejection carries a stable code, whether a retry can help, the ledger
+height, and the program and revision:
 
-| Error text | What to check |
+| Code | What to check |
 | --- | --- |
-| `fee sponsorship is disabled` | `nexus.fees.sponsorship_enabled` is still `false` on the node. |
-| `fee sponsor is not authorized` | The user does not have `CanUseFeeSponsor` for this sponsor. |
-| `fee asset ... is missing` | The sponsor does not hold the configured XOR fee asset. |
-| `fee balance ... is insufficient` | Top up the sponsor's XOR balance. |
-| `fee exceeds sponsor_max_fee` | Raise `sponsor_max_fee` or reduce transaction size/gas. |
-| `invalid nexus fee asset id` | Fix `nexus.fees.fee_asset_id` or the XOR asset alias. |
+| `program_not_found`, `revision_not_found` | The program ID or revision number in the request. |
+| `program_not_active`, `revision_not_active` | The program is staged, paused, or closing, or another revision is active. |
+| `beneficiary_not_eligible` | The user is not enrolled, and the route has no matching default program. |
+| `operation_not_allowed`, `operation_denied` | No allow rule matches an instruction, or a deny rule does. |
+| `fee_asset_not_covered` | The revision has no budget for the fee currency. |
+| `program_transaction_limit_exceeded` | The fee is above `per_transaction`. |
+| `program_block_budget_exhausted` | Wait for the next block. |
+| `program_epoch_budget_exhausted`, `beneficiary_epoch_budget_exhausted` | Wait for the next epoch, or activate a revision with a higher limit. |
+| `vault_insufficient` | Fund the program. The balance must stay above `reserve_floor`. |
+| `signed_limit_exceeded` | Request a new quote and sign again. |
+| `invalid_program_configuration` | The dataspace runs its own ledger root, or the program record is invalid. |
 
-When debugging pattern 2, check both balances:
+When debugging pattern 2, also check the sponsor's free XOR, which you use to
+refill the vault, and the user's token balance:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -530,25 +581,25 @@ iroha --config ./operator.client.toml \
 Treat the sponsor as a treasury account:
 
 - keep separate sponsor keys for testnet, staging, and mainnet
-- alert before the sponsor XOR balance reaches the admission floor
-- set a non-zero `sponsor_max_fee` cap once traffic is characterized
+- alert before the vault balance reaches `reserve_floor`
+- set limits that match measured traffic, with a low `per_beneficiary_epoch`
 - rate-limit sponsored writes in your application or gateway
-- revoke `CanUseFeeSponsor` when users leave the dataspace
-- reconcile user transaction hashes, local-token payments, and sponsor XOR
-  debits
+- unenroll users when they leave the dataspace
+- reconcile user transaction hashes, local-token payments, and the fee
+  receipt in each transaction result
 
-Revoke sponsorship for a user:
+Stop one user with `UnenrollFeeSponsorBeneficiary`. Stop the whole program
+with `PauseFeeSponsorProgram`:
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| Instruction                   | Effect                                                              |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram`      | Rejects new sponsorship. The vault can be withdrawn                 |
+| `BeginCloseFeeSponsorProgram` | Starts closing a paused program                                     |
+| `WithdrawFeeSponsorProgram`   | Sends vault balance to the payout account of a paused or closing program |
+| `CloseFeeSponsorProgram`      | Closes the program for good. Its name cannot be used again          |
+
+The Python SDK has a builder for each one, such as
+`Instruction.pause_fee_sponsor_program`.
 
 ## Related Pages
 

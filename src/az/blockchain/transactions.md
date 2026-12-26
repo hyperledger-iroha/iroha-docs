@@ -1,47 +1,111 @@
 ---
 translation_locale: az
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Əməliyyatlar {#transactions}
+# Tranzaksiyalar {#transactions}
 
-Əməliyyat blokçeyn üzərində iş yerinə yetirmək üçün imzalanmış sorğudur. Yerinə yetirilə bilən yük [təlimatlar](./instructions.md)-ın sıralanmış ardıcıllığı, müqavilənin texniki çağırışı, IVM baytkodu və ya sübut edilmiş IVM icra ola bilər. Mövcud müqavilə icra modelini görmək üçün [Ağıllı Müqavilələr](./smart-contracts.md)-ə baxın.
+**Tranzaksiya** blokçeyndə iş icra etmək üçün imzalanmış sorğudur. İcra olunan məzmun bu formalardan birini alır:
 
-Əməliyyatlar vəziyyəti dəyişdirən və ya icra edilə bilən işləri yerinə yetirir. Yalnız oxumaq üçün müfəttişlik imzalı sorğular və ya ümumi oxuma API son nöqtələrindən istifadə edir və əməliyyat yaratmır.
+| `Executable` variantı | Tərkibi |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Instructions` | [Təlimatların](./instructions.md) ardıcıl siyahısı |
+| `ContractCall` | Yerləşdirilmiş müqavilənin bir giriş nöqtəsinə çağırış |
+| `Batch` | Təlimatların və müqavilə çağırışlarının ardıcıl qarışığı |
+| `Ivm` | Bir dəfə icra olunan və yerləşdirilməyən IVM baytkodu |
+| `IvmProved` | İcrasının sübutu olan IVM baytkodu. Şəbəkə onu qəbul etmir: növbə hər belə tranzaksiyanı rədd edir |
 
-Tamamlanmış bloka daxil edilmiş əməliyyat, icra nəticəsi ilə birlikdə, icranın rədd edilməsi də daxil olmaqla, saxlanılır. Bloka daxil edilmədən əvvəl rədd edilmiş sorğular, məsələn, etibarsız məlumat konteyneri və ya növbə tərəfindən rədd edilmiş əməliyyat, blokda saxlanılmır.
+Müqavilələrin cari icra modeli üçün [Smart müqavilələr](./smart-contracts.md) səhifəsinə baxın.
 
-Məxfilik qoruyucu aktiv köçürmələri üçün baxın [Anonim Əməliyyatlar](./anonymous-transactions.md). Anonim əməliyyatlar açıq hesabdan hesab balans dəyişiklikləri əvəzinə qorunan aktiv qeydləri, kriptoqrafik öhdəlik dəyərləri, nullifierlər və sıfır-bilik sübutlarından istifadə edir.
+Tranzaksiya atomikdir. Onun bütün təlimatları və müqavilə çağırışları ya birlikdə, sıra ilə qüvvəyə minir, ya da heç biri.
 
-Seçilmiş şəffaf icra təsirləri üzərində sübut üçün baxın [FastPQ](./fastpq.md). FastPQ normal əməliyyat icrasından sonra icra şahidlərini istifadə edir və dəstəklənən vəziyyət keçidləri üçün deterministik sübut paketləri yaradır.
+Tranzaksiyalar vəziyyəti dəyişən və ya icra olunan iş görür. Yalnız oxumaqla yoxlama imzalanmış sorğulardan və ya açıq oxuma son nöqtələrindən istifadə edir və tranzaksiya yaratmır.
 
-## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
+Təsdiqlənmiş bloka qəbul edilmiş tranzaksiya icra nəticəsi ilə, o cümlədən icranın rəddi ilə birlikdə saxlanılır. Bloka qəbuldan əvvəl rədd edilmiş sorğular, məsələn, etibarsız zərf və ya növbənin rədd etdiyi tranzaksiya blokda saxlanılmır.
 
-İmza hesabı olmadan son ictimai Taira bloklarını və əməliyyat vəziyyətlərini yoxlamaq üçün kəşfiyyat marşrutlarından istifadə edin:
+## Tranzaksiyanın tərkibi {#what-a-transaction-contains}
+
+Göndərən bu sahələrin hamısını imzalayır, ona görə də yolda heç kim onları dəyişə bilməz:
+
+| Sahə | Mənası |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain` | Genezis blokundan törədilmiş `NetworkId`. Bir şəbəkə üçün imzalanmış tranzaksiya, zəncir ID-ləri eyni olsa belə, bütün digər şəbəkələrdə etibarsızdır |
+| `authority` | Tranzaksiyanı göndərən və icazələri tətbiq olunan hesab |
+| `creation_time_ms` | Müştərinin tranzaksiyanı yaratdığı vaxt |
+| `time_to_live_ms` | Tranzaksiyanın nə qədər gözləyə biləcəyi. Bundan sonra vaxtı bitir. Məcburidir və standart olaraq ən çoxu bir gündür |
+| `nonce` | Digər cəhətdən eyni olan iki tranzaksiyanı fərqləndirən istəyə bağlı ədəd |
+| `instructions` | İcra olunan məzmun |
+| `fee_payment` | Komissiyaları kimin ödədiyi və ən çoxu nə qədər ödəməyə razı olduğu |
+| `metadata` | İstəyə bağlı [metaməlumat](./metadata.md) |
+| `attachments` | Təlimatların istifadə etdiyi, istəyə bağlı sübutlar |
+
+`fee_payment` ya səlahiyyətli hesabı, ya da reyestrdəki sponsor proqramını göstərir. O, hər komissiya növü üçün maksimum məbləğ təyin edə bilər və tranzaksiya müqaviləni və ya IVM baytkodunu icra etdikdə məcburi olan gas limitini daşıyır. İmza bu limiti əhatə edir, ona görə də tranzaksiya heç vaxt göndərənin razılaşdığından baha başa gələ bilməz. `fee_sponsor`, `gas_limit` və `gas_asset_id` metaməlumat açarları rədd edilir.
+
+Bir açarla idarə olunan hesab bir dəfə imzalayır. Çoximzalı siyasəti olan hesab siyasətin tələbini ödəyəcək sayda üzvün imzalarını daşıyır.
+
+Şəbəkə hər tranzaksiyanın ölçüsünü məhdudlaşdırır. Standart dəyərlər idarəetmənin dəyişə biləcəyi zəncirdaxili parametrlərdir:
+
+| Parametr | Standart dəyər |
+| --------------------- | ------- |
+| `max_signatures` | 16 |
+| `max_instructions` | 100,000 |
+| `ivm_bytecode_size` | 4 MiB |
+| `max_tx_bytes` | 10 MiB |
+| `max_metadata_depth` | 8 |
+| `max_time_to_live_ms` | 1 gün |
+
+## Tranzaksiya ilə nə baş verir {#what-happens-to-a-transaction}
+
+<FlowScene name="transactionStatus">
+
+1. Qovşaq tranzaksiyanı qəbul edir və növbəyə qoyur.
+2. Validatorlardan biri onu növbədən götürüb bloka daxil edir.
+3. Bütün təlimatlar uğurla icra olunarsa, tranzaksiya uğurlu sayılır.
+4. Bir təlimat uğursuz olarsa, tranzaksiya rədd edilir və komissiya (varsa) istisna olmaqla heç nəyi dəyişmir.
+5. Tranzaksiya yaşama müddətindən çox gözləyərsə, vaxtı bitir və heç vaxt icra olunmur.
+
+</FlowScene>
+
+| Status | Mənası |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `Queued` | Qovşaq tranzaksiyanı qəbul edib və o, blok gözləyir |
+| `Expired` | Yaşama müddətindən çox gözləyib və icra olunmayacaq |
+| `Approved` | Blokda uğurla icra olunub |
+| `Rejected` | Blokda icra olunub və uğursuz olub. Komissiya (varsa) istisna olmaqla heç nəyi dəyişməyib, səbəbi isə saxlanılıb |
+
+Tranzaksiya onun bloku təsdiqləndikdə yekun olur, sorğular isə onun təsirini blok tətbiq edildikdə görür. Rust müştərisinin `submit_transaction_and_wait` metodu və `iroha tx status --wait` həmin anı gözləyir. Qəbul edilmiş HTTP sorğusu yalnız bir qovşağın tranzaksiyanı növbəyə qoyduğunu bildirir.
+
+Aktivlərin məxfiliyi qoruyan hərəkəti üçün [Anonim tranzaksiyalar](./anonymous-transactions.md) səhifəsinə baxın. Anonim tranzaksiyalar hesabdan hesaba açıq balans dəyişiklikləri əvəzinə qorunan aktiv qeydlərindən, kommitmentlərdən, nullifikatorlardan və sıfır bilik sübutlarından istifadə edir.
+
+Seçilmiş açıq icra nəticələri üzrə sübut dəlilləri üçün [FastPQ](./fastpq.md) səhifəsinə baxın. FastPQ tranzaksiyanın adi icrasından sonra icranın gizli sübut girişlərini qəbul edir və dəstəklənən vəziyyət keçidləri üçün deterministik sübut topluları qurur.
+
+## Taira-da sınayın {#try-it-on-taira}
+
+İmzalayan hesab olmadan Taira-nın son açıq bloklarını və tranzaksiya statuslarını yoxlamaq üçün eksplorer marşrutlarından istifadə edin:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/explorer/blocks?page=1&per_page=3' \
+curl -fsS 'https://taira.sora.org/v1/explorer/blocks?limit=3' \
   | jq '{pagination, blocks: [.items[] | {height, hash, transactions_total, transactions_rejected}]}'
 
-curl -fsS 'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=5' \
+curl -fsS 'https://taira.sora.org/v1/explorer/transactions?limit=5' \
   | jq '{pagination, txs: [.items[] | {hash, block, status, executable}]}'
 ```
 
-Əvvəl göndərdiyiniz əməliyyatı izləmək üçün siyahıdan `hash` kodunu kopyalayın və araşdırıcı detallar marşrutunu yoxlayın:
+Eksplorer heşi `hash:<HEX>#<CHECKSUM>` kimi yazır. Təfərrüat marşrutu yalnız onaltılıq hissəni qəbul edir; CLI və SDK də məhz onu çap edir:
 
 ```bash
-TX_HASH='<transaction-hash>'
+TX_HASH='<HEX>'
 
 curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Bu hələ də yalnız oxunandır. Əməliyyatı təqdim etmək üçün imzalanmış Norito məlumat konteyneri, düzgün zəncir ID-si, ödəniş metadatasi və testnet ilə maliyyələşdirilmiş Taira hesab tələb olunur.
+Bu hələ də yalnız oxumadır. Tranzaksiya göndərmək üçün Taira şəbəkəsi üzrə imzalanmış Norito zərfi, komissiya ödənişi və faucet xidmətinin balansını doldurduğu Taira hesabı lazımdır.
 
-Ödənişli nümunələr üçün Taira üzərində, testnet maliyyələşdirmə xidmət köməkçisini [Taira üzərində Testnet XOR əldə edin](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)-dən `taira_faucet_claim.py` kimi yadda saxlayın, sonra kriptoqrafik imzalayanı əvvəlcə ictimai testnet maliyyələşdirmə xidməti vasitəsilə maliyyələşdirin:
+Taira-da komissiya ödənilən nümunələr üçün [Taira-da test XOR-unun alınması](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) bölməsindəki faucet köməkçisini `taira_faucet_claim.py` kimi saxlayın, sonra əvvəlcə imzalayanın balansını ictimai faucet xidməti ilə doldurun:
 
 ```bash
 export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
@@ -55,59 +119,36 @@ iroha --config ./taira.client.toml ledger asset get \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Əgər testnet maliyyələşdirmə xidməti tapmacası və ya tələb yolu `502` qaytarırsa, tranzaksiyanı özü debug etməzdən əvvəl gözləyin və yenidən cəhd edin.
+Faucet tapşırığı və ya tələb marşrutu `502` qaytarırsa, tranzaksiyanın özünü sazlamazdan əvvəl gözləyin və yenidən cəhd edin.
 
-Sonra əməliyyatı təqdim edərkən Taira rüsum aktiv metadatasını əlavə edin:
+Sonra kiçik bir tranzaksiya göndərin. `--fee-payer authority` komissiyanı imzalayan hesabın ödədiyini bildirir. CLI qovşaqdan komissiya təxminini istəyir, tranzaksiyanı imzalayır və tətbiq edilənə qədər gözləyir:
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "faucet-funded taira transaction"
+  --fee-payer authority \
+  tx ping --msg "faucet-funded taira transaction"
 ```
 
-## Offline Əməliyyatlar {#offline-transactions}
+Tam nümunə üçün [Tranzaksiyaların göndərilməsi və yoxlanması](/az/cookbook/submit-and-verify-transactions.md) səhifəsinə baxın.
 
-Iroha-ın iki oflayn əməliyyat iş axını var:
+## Oflayn tranzaksiyalar {#offline-transactions}
 
-- Offline imzalama cihaz bağlandıqda normal imzalanmış əməliyyat yaradır. Əməliyyat, imzalanmış məlumat konteynerini Torii ünvanına göndərən onlayn müştəri təqdim edənə qədər işlənmir, buna görə də hələ də düzgün zəncir ID-si, avtorizasiya prinsipi, icazələr, ödənişlər tələb olunur, və əməliyyat ömrü.
-- Kagemusha oflayn nağd pulları onlayn olduqda cüzdana yükləyir, hər iki cüzdan oflayn olduqda alıcı tərəfindən başlanan cüzdandan cüzdana keçidləri dəstəkləyir və alıcı onlayna qayıtdıqda yaranmış qeyd vəziyyətini istifadə edir.
+Iroha-da iki oflayn tranzaksiya iş axını var:
 
-Torii `/v1/offline/*` altında tam Kagemusha həyat dövranını göstərir:
+- **Oflayn imzalama** imzalayan cihaz şəbəkədən ayrı olarkən adi imzalanmış tranzaksiya yaradır. Onlayn müştəri imzalanmış zərfi Torii-yə göndərənə qədər tranzaksiya emal olunmur, ona görə də ona yenə də düzgün şəbəkə ID-si, səlahiyyətli hesab, icazələr, komissiyalar və yaşama müddəti lazımdır.
+- **Kagemusha oflayn nağd vəsaiti** pulu pulqabıya o, onlayn olarkən yükləyir, iki pulqabının hər ikisi oflayn olarkən bir-birinə ödəməsinə imkan verir və pulu sonradan reyestrə qaytarır. Pulqabı yenidən onlayn olana qədər reyestr oflayn ödənişi görə bilmir. Bu iş axını reallaşdırılıb, lakin real pul üçün yararlılığı hələ təsdiqlənməyib. Bax: [Oflayn ödəniş](/az/blockchain/payments.md#pay-offline).
 
-|Metod və API son nöqtə|Məqsəd|
-| --- | --- |
-| `GET /v1/offline/readiness` |Kagemusha-nın bir `asset_definition_id` üçün hazırlığını qiymətləndirin|
-| `POST /v1/offline/receiver-lineage` |İmzalı qəbulçu sorğusu üçün sübut-a sahib aktiv qeydiyyat mənşəyini həll edin|
-| `POST /v1/offline/top-up` |İmzalı onlayn-dən-oflayna yükləmə əməliyyatını təqdim edin|
-| `POST /v1/offline/redeem` |İmzalanmış oflayn geri ödəmə əməliyyatını təqdim edin|
-| `GET /v1/offline/operations/{operation_id}` |Yeniləmə və ya çıxarışın tək protokol-standart statusunu oxuyun|
+## Tranzaksiyanın yaradılması {#create-a-transaction}
 
-Əməliyyata keçmədən əvvəl aktivin hazır olub-olmadığını yoxlayın:
-
-```bash
-curl -fsS --get https://taira.sora.org/v1/offline/readiness \
-  --data-urlencode 'asset_definition_id=<canonical_asset_definition_id>' \
-  | jq '{ready, blockers, artifact_set}'
-```
-
-Hazır vəziyyət pulqabını aktiv körpü ABI 21 və təsdiqlənmiş V4 artefakt dəsti ilə bağlayır. Soy, yükləmə və geri alma sorğuları yazılmış `application/x-norito` arxivlərdən istifadə edir. Əlavə ödəniş və geri ödəmə qaytarılması `202 Accepted` əməliyyat resursuna işarə edən `Location` başlığı ilə; daxil edilmiş sıfır olmayan əməliyyat ID-si idempotentlik açarını təmin edir.
-
-Tipik axın belədir:
-
-1. Sorğuya hazır olmağı yoxlayın və əgər `ready` yanlışdırsa və ya hər hansı bir bloklayıcı tətbiq olunursa dayandırın.
-2. Tək protokol-standart doldurma arxivi yaratmaq üçün yazılı Swift və ya JVM cüzdanından istifadə edin, bunu təqdim edin və əməliyyat son zəncir vəziyyətinə çatana qədər həm giriş notu vəziyyətini, həm də əməliyyat ID-sini saxlayın.
-3. Tələb olunduqda qəbul edənin qeydiyyat soy ağacını həll edin, hər bir şəbəkə qonşu ötürməsini yerli olaraq qurun və yoxlayın, və ötürməni təsdiqləməzdən əvvəl şifrəli qeyd vəziyyətini saxlayın.
-4. Qəbul edici onlayndaykən, tək protokol-standart geri ödəmə arxivini qurun, təqdim edin və onun əməliyyat resursunu yekunlaşana qədər sorğu edin.
-
-Blokçeyn dəftəri, qeyd vəziyyəti onlayn həyat dövrü vasitəsilə qayıtmayana qədər ziddiyyətli oflayn ötürməni görə bilməz. Buna görə də, cüzdan və operator siyasəti dəyər məhdudiyyətlərini, müddət bitməsini, qəbul edilmiş buraxanları, davamlı yerli saxlama və uyğunlaşdırma pəncərələrini tətbiq etməlidir.
-
-Burada `Grant` təlimatı ilə yeni bir əməliyyat yaratmaq nümunəsi var. Bu əməliyyatda, Mouse Alice-ə müəyyən edilmiş rol (`role_id`) verir. [tam nümunə](./permissions.md#register-a-new-role)-ni yoxlayın.
+`Grant` təlimatı ilə yeni tranzaksiya yaratmağın nümunəsi aşağıdadır. Bu tranzaksiyada Mouse göstərilən rolu (`role_id`) Alice-ə verir. [Tam nümunəyə](./permissions.md#register-a-new-role) baxın.
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
+// Mouse pays the fee. Get charge limits from a fee quote on a fee-paying network.
+let fee_payment = FeePaymentIntent::authority(Vec::new(), None);
+let grant_role_tx = TransactionBuilder::new(network_id, mouse_id, fee_payment)
     .with_instructions([grant_role])
-    .sign(mouse_private_key);
+    .sign(&mouse_private_key);
 ```
+
+`network_id` müştəri konfiqurasiyasından gəlir. Tətbiqdə [Rust dərsliyindəki](/az/guide/tutorials/rust.md) müştəridən istifadə edin; o, komissiyanı da təxmin edir və tranzaksiyanı göndərir.

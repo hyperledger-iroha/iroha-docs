@@ -1,258 +1,327 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Эмбед Kaigi-ийг JavaScript апп-д оруулах {#embed-kaigi-in-a-javascript-app}
+# Аппликейшнд Kaigi дуудлага нэмэх {#add-kaigi-calls-to-an-application}
 
-Kaigi нь уулзалтын амьдралын мөчийг Iroha дээр бичиж авадаг бөгөөд хөтчөр нь WebRTC дээр аудио ба видео дамжуулдаг. Блокчейн тэмдэглэл нь дуудлага, оролцогчдын жагсаалтын өөрчлөлтүүд, шифрлэгдсэн дохионы мета өгөгдөл, эцсийн статустыг хадгалдаг; энэ нь медиа дамжуулах суварга биш юм.
+Kaigi дуудлагыг Iroha дээр бүртгэнэ: хэн хөтөлж байгаа, хэн оролцож байгаа, үйлчилгээ хэр удаан үргэлжилсэн, хэзээ дууссан. Хуралд хэн нэгдэж болохыг хянах, гишүүнчлэлийг нотлох, хэрэглээг мэдээлэхэд ашиглана уу. Бүртгэл аудио, видеог хэзээ ч тээдэггүй.
 
-Энэхүү сургалт нь одоогийн [Iroha JavaScript демо](https://github.com/soramitsu/iroha-demo-javascript)-ийг даган явна. Демо нь анхны гарсан хувилбарын програмын профайлыг хэрэгжүүлдэг:
+Дуудлага хоёр нууцлалын горимын нэгтэй. `Transparent` дуудлагад үйлдэл бүрд гарын үсэг хангалттай. `ZkRosterV1` горим амьдралын мөчлөгийн үйлдэл бүр болон хэрэглээний бичлэг бүрд нотолгоо нэмж шаарддаг. Хэтэвчийн гарын үсэг гүйлгээг таниулж, нотолгоо нь гарын үсэг зурагч энэ гишүүн, энэ дуудлагад хамаарах нууц утгыг мэддэгийг харуулна.
 
-- нэг эзэн ба нэг зочин
-- `transparent` Kaigi нууцлалын горим
-- `authenticated` өрөөний бодлого
-- `RevealAfterJoin` сүлжээний түншийн таних шинж чанар
-- дуудлагын мета өгөгдөл дэх шифрлэгдсэн санал ба баталгаажсан гүйлгээний мета өгөгдөл дэх шифрлэгдсэн хариулт
+Гүйлгээнд гарын үсэг зурагчид, оролцогчдын анхны данс, бүрэлдэхүүний коммитмент, үйлдлийн цаг, үргэлжилсэн хугацаа, тооцсон газ бүртгэлд харагдсаар байна. Эдгээр нотолгоо гүйлгээ илгээлтийг нэргүй болгохгүй, гишүүнчлэл эсвэл төлбөрийн дүнг нуухгүй, тодорхой аудио, видео урсгал болсныг гэрчлэхгүй.
 
-Kaigi протокол мөн `zk-roster-v1`-ийг тодорхойлдог боловч одоогийн демо нь тэр баталгааны урсгалыг үүсгэх эсвэл оруулахгүй. Хэрэв таны гүүр одоогийн бүрэн баталгааны гэрээг хэрэгжүүлээгүй бол хувийн горимын удирдлагыг бүү үзүүл.
+## Дуудлага хэрхэн ажилладаг вэ {#how-a-call-works}
 
-## Өмнөх шаардлага {#prerequisites}
+<FlowScene name="kaigiCall">
 
-Танд хэрэгтэй:
+1. Хөтлөгч дуудлагыг бүртгэл дээр үүсгэнэ.
+2. Хөтлөгч оролцогчийг урина.
+3. Оролцогч нэгдэнэ.
+4. Хөтлөгч дуудлага хэр удаан үргэлжилснийг мэдээлнэ.
+5. Оролцогч гарна.
+6. Хөтлөгч дуудлагыг дуусгана.
 
-- Node.js 20 ба шинэ хувилбар болон Rust багажийн цуваа
-- a Kaigi-чадвартай Torii API төгсгөл
-- санхүүжүүлсэн хост ба зочны дансыг тусад нь байлгах
-- эрх дархтай түрийвч эсвэл програмын гүүр дэх тус бүрийн акаунтын гарын үсгийн түлхүүр
-- камер ба микрофоны зөвшөөрөл хоёр браузерийн нөхцөлд
+</FlowScene>
 
-Демо нь `file:../iroha/javascript/iroha_js` ах, дүүсийн хамаарал байдлаар дамжуулан `@iroha/iroha-js`-ыг хэрэглэж байна. Демог суулгахаас өмнө Iroha эх үүсвэрийн шалгалтаас SDK-г барьж бүтээ:
+| Алхам | Гарын үсэг зурах тал | Заавар | Үр дүн |
+| --- | --- | --- | --- |
+| Үүсгэх | Хөтлөгч | `CreateKaigi` | Дуудлага дээд тал нь 24 цаг оршино |
+| Урих | Хөтлөгч | Оролцогчийг нэрлэсэн `JoinKaigi` | Нэгдэх нэг удаагийн зөвшөөрөл |
+| Нэгдэх | Оролцогч | `JoinKaigi` | Оролцогч гишүүн болно |
+| Хэрэглээг мэдээлэх | Хөтлөгч | `RecordKaigiUsage` | Үргэлжилсэн хугацаа ба газ нийт дүнд нэмэгдэнэ |
+| Гарах | Оролцогч | `LeaveKaigi` | Оролцогч гишүүн байхаа болино |
+| Хасах | Хөтлөгч | Оролцогчийг нэрлэсэн `LeaveKaigi` | Гишүүн эсвэл урилга хасагдана |
+| Дуусгах | Хөтлөгч | `EndKaigi` | Дуудлага хаагдана |
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+Анхдагч болох `Authenticated` өрөөнд урилга шаардлагатай. `Public` өрөөнд хэн ч нэгдэж болох бөгөөд хасагдсан данс хөтлөгч урих хүртэл хориотой хэвээр байна. 24 цагийн дараа бүртгэгдсэн ямар ч данс дуудлагыг дуусгаж болно.
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+Хөтлөгч дуудлагын домэйныг эзэмшдэг, эсвэл тэр домэйны `CanModifyDomainMetadata` зөвшөөрөлтэй байх ёстой.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+## Нууцлалтай дуудлагыг CLI-аар туршиж үзэх {#try-a-private-call-with-the-cli}
 
-Цэвэр SDK багц нь шаардлагатай Cargo ажиллах орчныг агуулдаггүй `npm run build:native`, тэгээд үүнийг дахин барь Iroha эх кодын ажиллаж буй хуулбар дараа нь SDK өөрчлөлтүүд. Баримтжуулсан SDK эх сурвалжийг тогтоосон [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
-
-## API төгсгөлийг шалгана уу {#check-the-endpoint}
-
-Нийтийн Taira тестнетийн хувьд, эхлээд Torii-нд хандах боломжтой эсэхийг шалгана уу:
+Үүсгэсэн [дотоод сүлжээ](/mn/guide/tutorials/index.md#prepare-a-local-network)-нд нууцлалтай дуудлага нэмэлт тохиргоогүйгээр ажилладаг бөгөөд түүний клиентийн данс `universal.universal`-д дуудлага хөтөлж болно. Эхлээд оролцогчийн клиентийн тохиргоог үүсгэж, түүнд бага зэрэг XOR илгээнэ үү. Нууцлалтай алхам тэг мэдлэгийн нотолгоо агуулдаг бөгөөд дотоод сүлжээнд ойролцоогоор 20 XOR-ын өртөгтэй тул нэг дуудлагад 100 XOR хангалттай:
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Эдгээр хүсэлтүүд нь зөвхөн Torii ба түүний зар сурталчилгаанд дурдсан API баримт бичиг хүрч очих боломжтойг баталж байна. Тэд тодорхой Kaigi дуудлага байгаа эсэх, эсвэл таны түрийвч гүйлгээг илгээж чадах эсэхийг баталдаггүй.
+Хөтлөгч дуудлагыг үүсгэж, оролцогчийг урина:
 
-Гарын үсэггүй `curl` хүсэлтийг `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}`, эсвэл `/v1/kaigi/relays/health` дээр туршиж болохгүй. Эдгээр гурван маршрутын аль алинд нь зөвшөөрөгдсөн операторын гарын үсэг шаардлагатай. Дамжуулах үйл явдлын урсгалд ганц протокол-стандарттай яг сүлжээний дансны гарын үсэг шаардлагатай.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-Демо хувилбарт Settings-ийг нээж, Torii URL-г оруулж, API төгсгөл цэгийн илрүүлэг UUID гинж, яг `NetworkId`, болон сүлжээний урд талын кодыг ачаалуулахыг зөвшөөрнө үү. Бичих гүүр нь бүх гурван утгыг сонгогдсон API төгсгөлд холбох ёстой; гинж UUID эсвэл урд нь тавих тэмдэгээс `NetworkId` үүсгэж болохгүй.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Зам болон Баталгаажуулалтын Загвар {#route-and-authentication-model}
+Оролцогч өөрийн клиентийн тохиргоо болон нууц утгын файлаар нэгдэж, гарна:
 
-Kaigi нь энгийн иш татсан, гарын үсэг зурсан гүйлгээнд зааварчилгаа бичдэг. Үүнийг `POST /v1/pipeline/transactions` дээр дамжуулж, эцсийн блокийн нотлох баримтыг хүлээнэ үү.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Програмын уншлагууд нь:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Зам|Нэвтрэлт баталгаажуулалт|
-| ----------------------------------- | --------------------------------------- |
-| `/v1/kaigi/calls/{call_id}`         |нийтийн|
-| `/v1/kaigi/calls/{call_id}/signals` |нэг протокол-стандарт нарийн сүлжээний дансны хүсэлт|
-| `/v1/kaigi/calls/{call_id}/events`  |нэг протокол-стандарт нарийн сүлжээний дансны хүсэлт|
+Хөтлөгч хэрэглээг мэдээлж, дуудлагыг дуусгана. Мэдээлсэн хугацаа дуудлагын бодит үргэлжилсэн хугацаанаас урт байж болохгүй:
 
-JavaScript SDK үүнийг `getKaigiCall` ба `listKaigiCallSignals` болгон илчилж байна. Дохио жагсаалт нь яг курсорын хуудаслахыг ашигладаг. Буцаасан курсорыг өөрчлөлгүй дахин ашигла; үүнийг offset эсвэл зөвхөн timestamp-тай үргэлжлүүлэлтээр орлуулахгүй.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Рендерерийн гадна гарын үсгээ үргэлжлүүлэн зур {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-Интеграллыг гурван хязгаарлалтад хуваа:
+CLI нууц утгын файлыг анх ашиглахад үүсгэнэ. Үүнийг хадгална уу: дуудлагаас гарах эсвэл дуудлагыг дуусгахад ижил нууц утга хэрэгтэй. `app kaigi show` дуудлагыг, `app kaigi standing` өөрийн гишүүнчлэлийг хэвлэнэ.
 
-|Хил|Өөртөө хариуцлага|
-| ----------------- | -------------------------------------------------------------------- |
-|Өнгөт дүрслэгч|хурлын маягт, урилга холбоос, медиа хяналт, WebRTC санал болон хариултууд|
-|Эрх давуутай гүүр|түлхүүр хандалт, төлбөрийн үнийн тооцоо, зааварчилгаа барилга, гарын үсэг зуралт, эцсийн хүлээлт|
-| Torii             |дуудлагын бичлэг, эцэслэгдсэн дохионы уншилтууд, гүйлгээ илгээх|
+Iroha репозитор дахь `scripts/kaigi_demo.sh` түр сүлжээнд нууцлалтай дуудлагыг бүтнээр нь гүйцэтгэнэ.
 
-Рендерер рүү чиглэсэн гүүр нь API төгсгөл цэгийн танилтыг тодорхой хэлбэрээр хүлээн авах хэрэгтэй бөгөөд хувийн түлхүүрийн материалыг хил хязгаарын ард хадгалах ёстой. Одоогийн демо гадаргуу нь энэ багасгасан гэрээтэй ижил утгатай юм:
+## Нэгтгэлийг бэлтгэх {#prepare-the-integration}
+
+Энэ хуудасны үлдсэн хэсэг JavaScript SDK ашиглана. Python, Swift, Kotlin, Java, C#, Rust-д ижил нотолгоо, зааврын функцүүд бий. Rust дээр `iroha::kaigi` модулиас эхэлнэ үү. Бусад дээр `KaigiPrivateCallsV1`, `KaigiBlindingV1`, `KaigiSessionCallsV1`-ээс эхэлнэ үү.
+
+JavaScript SDK болон нэйтив нэмэлт модулийг зангилаатай ижил эх кодын хувилбараас ашиглана уу. Эхлээд [багцыг](/mn/guide/tutorials/javascript.md) нэйтив нэмэлт модультай нь хамт бүтээнэ үү.
+
+`buildKaigiAuthorizationProofV1` ба `buildKaigiUsageProofV1`-д Node-ийн нэйтив холболт шаардлагатай. Хөтчийн код нотолгоо үүсгэх, гарын үсэг зурахыг хариуцдаг, итгэмжлэгдсэн дотоод аппликейшний бүрдэл хэсгийг дуудах ёстой. Хөтчид зориулсан эхлэх цэг эдгээр нотолгоог үүсгэдэггүй.
+
+Нууцлалтай дуудлага хүлээн авдаг сүлжээ нотолгоо шалгах хоёр түлхүүртэй: нэг нь амьдралын мөчлөгийн үйлдэлд, нөгөө нь хэрэглээнд. Гинжин дэх `zk_validity_policy_v1` параметр тэдгээрийг `proofs.kaigi_authorization_vk` ба `proofs.kaigi_usage_vk`-д нэрлэнэ. Хоёр түлхүүрийг генезис блокт суулгана уу. Эдгээр нь зангилааны тохиргоо биш.
+
+## Албан ёсны контекстыг унших {#read-the-authoritative-context}
+
+Нотолгоо зөвхөн дуудлагын яг тухайн төлөвт хүчинтэй. Нотолгоо үүсгэхийн яг өмнө тэр төлөвийг Torii-оос уншина уу:
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` нь `<domain>:<call-name>` гэсэн текст хэлбэртэй, жишээ нь `universal.universal:standup`. Хүсэлтэд гарын үсэг зурдаг бөгөөд хариу нь зөвхөн гарын үсэг зурсан дансыг хамарна. Мэдэгдэхгүй дуудлагад метод `null` буцаана.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Талбар | Хэрэглээ |
+| --- | --- |
+| `admission_granted` | Дуудлага энэ дансыг нэгдэхийг зөвшөөрөх эсэх |
+| `original_account_id` | Нотолгооны `subjectId` |
+| `sequence` | Нотолгооны `participationSequence` |
+| `active_commitment_hex` | Хадгалсан коммитмент; гарах эсвэл дуусгахад хэрэгтэй |
+| `roster_root_hex` | Хөтлөгчийн дуусгах ба хэрэглээний нотолгооны `preRosterRoot` |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` зөвхөн хөтлөгч болон гишүүдэд харагдана. Анх удаа нэгдэж буй хүн хөтлөгчийн дансны ID-г урилгаас авна.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Үйлдэл бүр төлөвийн өөр хэсгийг холбодог:
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Үйлдэл | Холбосон төлөв | Нотолгоо хэзээ хуучрах |
+| --- | --- | --- |
+| `hostCreate` | Тэг дарааллын дугаар ба хоосон бүрэлдэхүүний үндэс `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | Өөр дуудлага нэрийг авахад |
+| `join` | Хадгалсан коммитментгүй, оролцогчийн дарааллын дугаар | Өөрийн гишүүнчлэлийн төлөв өөрчлөгдөхөд |
+| `leave` | Оролцогчийн дарааллын дугаар ба хадгалсан коммитмент | Өөрийн гишүүнчлэлийн төлөв өөрчлөгдөхөд |
+| `hostEnd` | Тэг дарааллын дугаар, хөтлөгчийн хадгалсан коммитмент, бүрэлдэхүүний үндэс | Бүрэлдэхүүний үндэс өөрчлөгдөхөд |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+Оролцогч нэгдүгээр дарааллын дугаараас эхэлнэ. Гарахад тэр дугаар зарцуулагдаж, дахин нэгдэхэд дараагийн дугаар ашиглагдана. Дансны түлхүүрийг солиход анхны субъект ба дарааллын дугаар хэвээр үлдэнэ. Идэвхтэй залгамжлагч данс гүйлгээнд гарын үсэг зурж, анхны дансны ID-г `originalAccountId` болгон дамжуулна.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Нэгдэх нотолгоог үүсгэж, хавсаргах {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+Дараах функц нэгдэх зааврыг бүтээнэ. Хэтэвчийн давхарга гүйлгээнд хураамжийн төлбөртэй нь хамт гарын үсэг зурж, илгээгээд, эцэслэлтийг хүлээнэ.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Жинхэнэ демо үр дүн нь мөн эцсийн блокийн нотлох баримт болон аль ч иш татсан хураамжийг агуулдаг. Гүйлгээний криптографийн хэшийг ганцаараа амжилт гэж бүү үз.
+`blinding` нь гишүүний нууц утга юм. `generateKaigiBlindingV1()` түүнийг үүсгэнэ. Дуудлагаас гарахад ижил нууц утга хэрэгтэй тул хэтэвчийн хамгаалалттай хадгалах санд хадгална уу. Нотолгооны функц хүлээн авсан массиваа арилгадаг тул жишээнд хуулбарыг дамжуулсан.
 
-## Өргөдлийн гэрээ {#invite-contract}
+Буцаж ирсэн коммитмент, нуллифайер, эрх олголт нь каноник Pasta скаляр байтууд юм. Коммитментийн бүрхүүл объект зөвхөн `commitment`, нуллифайерынх зөвхөн `digest` агуулна. JSON скаляр бүрийг яг 32 байтын массиваар илэрхийлнэ. Бүх битийг хэвээр хадгалж, каноник бус утгаас татгалзана уу. Скаляр гаралтыг бүртгэлийн `Hash` төрлөөр дамжуулж бүү хөрвүүл, дурын байтыг талбарын модулиар бүү бууруул, эдгээр бүрхүүл объектод таних мэдээллийн сэжүүр бүү хавсарга.
 
-Тодорхой `domain.dataspace:meeting` формын дуудлагын ID-г ашиглана уу. Демо нь `kaigi.universal` дор дуудлагуудыг үүсгэж, 32 үндсэн64 URL тэмдэгтээр дамжуулсан 24-н байтын криптографиар санамсаргүй урьдын нууцыг ашигладаг.
+## Амьдралын мөчлөгийг дуусгах {#complete-the-lifecycle}
 
-Нэг протоколын стандарт урилга нь яг нэг `call` болон нэг `secret` параметр агуулах ёстой:
+Нууцлалтай `CreateKaigi`, `JoinKaigi`, `LeaveKaigi`, `EndKaigi` заавар тус бүр коммитмент, нуллифайер, бүрэлдэхүүний үндэс, нотолгоо гэсэн дөрвөн утгыг бүрэн шаарддаг. `buildKaigiAuthorizationProofV1`-д таарах үйлдлийг ашиглаж, буцаж ирсэн артефактуудыг харгалзах заавар бүтээгчид хавсаргана уу:
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- Үүсгэх үйлдэл `privacyMode: { mode: "ZkRosterV1" }`-ийг ашиглана.
+- Гарах үйлдэлд `activeCommitment`, өөрөөр хэлбэл `active_commitment_hex`-ийн байтууд мөн хэрэгтэй.
+- Хөтлөгч дуусгахад `hostCommitment`, өөрөөр хэлбэл хөтлөгчийн `active_commitment_hex`-ийн байтууд, мөн `preRosterRoot` хэрэгтэй. Дуусгах зааварт нотолгоогүйгээр гарын үсэг зурах нь хангалтгүй.
+
+Хөтлөгчийн урилга болон хасалт нотолгоо агуулдаггүй.
+
+Нотолгоо үүсгэсний дараа дуудлага өөрчлөгдсөн бол сүлжээ гүйлгээнээс татгалзах боловч хураамжийг нь авна. Хөтлөгчийн хуучирсан нотолгоонд `kaigiStaleStateV1(error)` утга буцаана: контекстыг дахин уншиж, шинэ нотолгоо үүсгэнэ үү. Үр дүн нь тодорхойгүй илгээлтийн хувьд өөр үйлдэл хэрэгтэй эсэхийг шийдэхээс өмнө анхны гүйлгээний эцэслэлт болон үүссэн төлөвийг сэргээж тогтооно уу.
+
+`torii.streamKaigiCallEvents(callId)` нь `roster_updated`, `ended`, `relay_manifest_updated`, `usage_updated`-ийг мэдээлнэ. Дуудлагын харагдацаа шинэчлэхэд ашиглана уу.
+
+## Хөтлөгчийн нээлтээр хэрэглээг бүртгэх {#record-usage-with-the-host-opening}
+
+Нууцлалтай хэрэглээнд хэрэглээний нотолгооны схемээс (circuit) гаргасан тусдаа нотолгоо шаардлагатай. Энэ нь хөтлөгчийн хадгалсан коммитментийг нээх ижил өгөгдлийг сүлжээ, дуудлага, анхны хөтлөгч, одоогийн үндэс, бүртгэлийн хөтөлдөг сегментийн индекс, тэгээс их үргэлжлэх хугацаа, тооцсон газ, хэрэглээний коммитменттой холбоно. Хөтлөгчийн хадгалсан коммитмент болон дараагийн сегментийн индексийг баталгаажсан төлөвөөс уншина уу. Нийтэд ил үргэлжлэх хугацаа ба газын төлбөрт яг `bigint` утга ашиглана уу:
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Апп доторх балл-дахиалалт нь `#/kaigi`-д ижил яг хэвээрх асуулт юм. Давхарсан, танигдахгүй, хоосон, нэмж бөглөсөн, эсвэл ганц протокол стандартад нийцээгүй параметрүүдийг татгалз. Демонстрац нь уулзалтын хүчинтэй хугацааг `scheduledStartMs`-ээс хойш 24 цаг болгоно.
+Хөтлөгч анхны хамгаалалттай нээх өгөгдлийг `context.blinding`-ээр өгнө; функц дуудлага бүрд тэр өөрчлөгдөх боломжтой массивыг ашиглаад арилгана. Нэйтив үүсгэгч `context.hostCommitment`-тэй таарахгүй нээх өгөгдлөөс татгалзаж, нотолгоог буцаахаас өмнө бүрэн шалгадаг. Хөтлөгчийн идэвхтэй гарын үсэг зурах таних мэдээлэл болон ижил ил үзүүлэлтээр илгээнэ үү. Одоогийн үндэс, сегмент, шалгагчийн бодлого, тооцооны дүрэм бичлэгийг зөвшөөрөх эсэхийг бүртгэлийн хүлээн авалт тодорхойлно.
 
-Уригдсан нууц нь хостын саналын метадатыг тайлдаг. Энэ нь тээвэрлэгч нууц юм: үүнийг бүртгэж болохгүй, аналитикт хийж болохгүй, эсвэл блокчэйн бүртгэлийн метадатад хадгалах ёсгүй. Хостын тусдаа X25519 түлхүүр хос нь зочны хариултын дохиог тайлж, хостын сессид локал байх ёстой.
+Мэдээлсэн хэрэглээ нь хөтлөгчийн статистик юм. Мөнгө шилжүүлдэггүй.
 
-## Хуралдааны амьдралын цикл {#meeting-lifecycle}
+## Төрөлжүүлсэн дуудлага: медиа түлхүүр ба төлбөр {#typed-calls-media-keys-and-payment}
 
-### Зочин хүлээж авах газар {#host}
+Сүлжээ `iroha.kaigi.sessions.v1` нэмэлтийг засаглалын шийдвэрээр нэвтрүүлж болно. Анхдагчаар идэвхгүй. Үүний дараа үүсгэсэн дуудлагууд нь төрөлжүүлсэн дуудлага болно. Төрөлжүүлсэн дуудлагад `getKaigiCall` нь `instance_hex` буцаана. Төрөлжүүлсэн дуудлага дараахыг нэмнэ:
 
-1. Сонгогдсон хэтэвчийн таних тэмдэг нь API төгсгөлын гинж UUID, яг `NetworkId`, болон өмнөхлөлттэй нийцэж байгааг баталгаажуулна уу.
-2. Орон нутгийн медиаг нээгээд `RTCPeerConnection` үүсгээрэй.
-3. SDP саналыг үүсгээд ICE цугларалт дуусахыг хүлээнэ үү.
-4. Уригтын нууц ба хост Kaigi дохионы түлхүүрийн хосыг үүсгэ.
-5. Урилгын нууц үгээр саналыг шифрлэ.
-6. Тодорхой, баталгаажсан горимд `CreateKaigi` агуулсан гүйлгээг гарын үсэг зурж, төлбөрийн үнийн таамаглал авч үзнэ үү.
-7. Нийтэлсэн уригдахыг амьд гэж үзүүлэхээс өмнө баталгаажсан блокийн нотолгоог хүлээнэ үү.
+| Боломж | Юу хийдэг |
+| --- | --- |
+| Медиа түлхүүр | Гишүүн бүр шифрлэсэн медиад зориулсан тусдаа түлхүүрийн хэшийг бүртгэнэ |
+| Тариф | Хөтлөгч минутын нэг үнэ тогтооно, түүнийг өөрчлөх боломжгүй |
+| Орлого | Гишүүн урьдчилан төлнө; гишүүн үүнээс илүүг алдах боломжгүй |
+| Ваучер | Гишүүн хэдэн миллисекундийн үйлчилгээ хүрч ирснийг гарын үсгээр баталгаажуулна |
+| Нэхэмжлэл | Хөтлөгч гишүүний баталгаажуулсан хугацааны төлбөрийг авна; дээд хязгаар нь дуудлагад байсан хугацаа |
+| Буцаан олголт | Орлогын үлдсэн хэсэг гишүүнд буцна |
+| Устгалт | Хаагдсан дуудлага долоо хоног уншигдах боломжтой хэвээр байж, дараа нь хэн ч түүнийг устгаж болно |
 
-Хост сессийг нээлттэй байлга. Хост дансны ганц протокол стандарт хүсэлтийн гарын үсгээр дохионы маршрутыг шалга, эхний хүчин төгөлдөр хариуг хост дохионы түлхүүрээр тайлж `setRemoteDescription`-тэй хэрэглэ. Илүү олон хуудас байгаа тохиолдолд `nextCursor`-ийг яг таг үргэлжлүүлнэ.
+Гишүүн Torii-ийн мэдээлсэн яг тэр тариф, инстанцаар орлого нээж, дараа нь түүнд хамаарах ваучеруудад гарын үсэг зурна:
 
-### Зочин {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Тодорхой урилгыг задлан шинжлэн шалгаж баталгаажуулна уу.
-2. Олон нийтийн дуудлагын бүртгэлийг авч, урилга нууцаар түүний саналыг тайлна уу.
-3. Дууссан, хугацаа нь дууссан, шууд бус эсвэл ил тод бус хурлыг татгалз.
-4. Орон нутгийн хэвлэл мэдээллийг нээ, саналд бүртгүүл, SDP хариулт үүсгэж, ICE цуглуулалтыг дуусга.
-5. Хостын Kaigi нийтийн түлхүүрээр хариултыг шифрлэ.
-6. Төлбөрийн үнийн тооцоог аваад `JoinKaigi` болон стандарт протоколын нэг хариултын метадатаг агуулсан гүйлгээнд гарын үсэг зур.
-7. Зочин нэгдсэн гэж үзүүлэхээс өмнө эцэслэгдсэн блокийн баримтыг хүлээнэ үү.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Төгсгөл {#end}
-
-Зөвхөн хөтлөгч л `EndKaigi`-г илгээж болно. Сүлжээний хамтрагчийн холболт болон медиа замыг хааж, гарын үсэгтэй зааврыг илгээж, эцсийн байдлыг хүлээгээрэй. Ил тод оролцогч `LeaveKaigi`-ийг ашиглаж болно; `zk-roster-v1` гаралт нь анхны хувилбарын протоколд off-chain хэлбэрээр явагддаг бөгөөд нутгийн зааварчилгаа нууцлалын гарцын объектуудыг татгалздаг.
-
-## Гарын авлага WebRTC Нөөцлөлт {#manual-webrtc-fallback}
-
-Демо нь орон нутгийн хөгжүүлэлтэд зориулсан Ахисан түвшний дохионы замыг хадгалдаг. Энэ нь хост болон зочинд blockchain бүртгэлийн дохио автоматын үйлчилгээ байхгүй үед түүхий WebRTC санал болон хариу пакетуудыг хуулбарлах боломжийг олгодог.
-
-Энэ нь өөр горим гэж үзэж болно. Энэ нь Kaigi бүртгэл үүсгэх, нэгдэх эсвэл дуусгахгүй, гүйлгээний эцсийн байдлыг өгдөггүй бөгөөд сүлжээнд шууд дамжуулдаг урсгалтай тэнцүү гэж үзэж болохгүй.
-
-## Интеграцийг турших {#test-the-integration}
-
-Одоогийн анхаарлын төвд байгаа демо багцуудыг ажиллуулна уу:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Шалгалтууд нь одоогийн ил тод профайл, чанд урилгыг задлах, кодлогдсон дохиолол, орон нутгийн сессийн хадгалалт, гарын авлагын нөөцлөлтийг хамардаг. Бодит медиа тестэд хоёр санхүүжсэн түрийвч болон хоёр цонх эсвэл төхөөрөмж шаардлагатай хэвээр байна; Тоглоомжуулсан WebRTC ба рендерийн туршилтууд нь камер, микрофон, NAT дамжин өнгөрөх байдал, нэг протокол-стандартын хүсэлтийн баталгаажуулалт, эсвэл шууд гүйлгээний эцсийн байдлыг нотлохгүй.
+Орлогыг илгээхээс өмнө тарифыг хэрэглэгчид харуулна уу. Хөтлөгч үнэ тогтоох хүртэл `call.tariff` байхгүй. `cumulativeMs` нь орлого хийснээс хойших үйлчилгээний нийт хугацаа тул шинэ ваучер бүр өмнөхийг орлоно. Ваучерыг хөтлөгчид илгээнэ үү; хөтлөгч түүнийг `buildClaimKaigiUsageInstruction`-ээр илгээнэ.
 
-Бүтэн API төгсгөлийн матриц болон CLI амьдралын мөчлөгийг үзэхийн тулд [Torii API төгсгөлүүд: Kaigi хуралдаанууд](/mn/reference/torii-endpoints.md#kaigi-sessions) руу очно уу.
+## Аудио, видео дамжуулах {#carry-audio-and-video}
+
+Аудио, видеоны кодекийг аппликейшн өөрөө хангана. Шифрлэсэн медиа холболт SDK-гаас хамаарна:
+
+- Rust SDK-д энэ бий. `iroha::kaigi::live::KaigiLive` төрөлжүүлсэн дуудлагын гишүүдийг дагаж, түлхүүр үүсгэж, сольж, кадр бүрийг шифрлэнэ. `kaigi-soranet` боломжийг идэвхжүүлбэл медиа SoraNet-ийн дамжуулагч зангилаагаар дамжин `iroha_kaigi_route` крейтийн төв зангилаанд (hub) хүрнэ. Төв зангилаа медиа түлхүүрийг хэзээ ч эзэмшдэггүй.
+- Бусад SDK-д энэ байхгүй. Тэдгээр нь бүртгэлийн заавар ба нотолгоог үүсгэдэг бөгөөд медиа болон дохиоллын холболтыг аппликейшн өөрөө хангана.
+
+Түлхүүр солилцоонд X25519 ашигладаг бөгөөд энэ нь ирээдүйн квант компьютероос хамгаалдаггүй.
+
+Дамжуулагчийн бүртгэл (`RegisterKaigiRelay`, `SetKaigiRelayManifest`, `ReportKaigiRelayHealth`) нь дамжуулагч зангилааны операторууд болон гурваас найман дамжуулагчаас бүрдсэн маршрутыг бүртгэнэ. SDK медиаг ийм маршрутаар илгээдэггүй.
+
+## Хязгаар ба байршуулалтын шалгуур {#limits-and-deployment-qualification}
+
+Төрөлжүүлсэн дуудлагын нэмэлтгүй сүлжээн дэх дуудлага дараах хязгаартай:
+
+| Нөөц | Дээд хэмжээ |
+| --- | --- |
+| Нэгэн зэрэг байх оролцогч | `4096` |
+| Хадгалсан нууцлалтай субъект | `4096` |
+| Үйлдлийн нуллифайер | `8194` |
+| Хэрэглээний коммитмент | `4096` |
+| Кодолсон бичлэг | `1 MiB` |
+| Оршин тогтнох хугацаа | 24 цаг |
+
+Кодолсон бичлэг тохируулсан метадатагийн хязгаарт бас багтах ёстой. Хүлээн авалтын шат идэвхтэй гишүүн бүрийн гаралт болон хөтлөгчийн дуусгалтад зориулж зай ба нуллифайер нөөцөлдөг. Хадгалсан түүхийг нэмэлт үйлдэлд зай гаргахын тулд устгадаггүй. Ийм дуудлагын нэрийг дахин хэзээ ч ашиглах боломжгүй.
+
+Төрөлжүүлсэн дуудлага мөн нэгэн зэрэг 4,096 гишүүн зөвшөөрч, дээд тал нь 24 цаг үргэлжилнэ. Энэ нь нуллифайерын жагсаалт хөтөлдөггүй бөгөөд 65,536 хүртэлх гишүүнчлэлийн бичлэг хадгална.
+
+Нотолгооны схем бүр яг нэг ил оролтын баганатай:
+
+| Нотолгооны схем | Өгөгдлийн схем | Мужийн хэмжээ | Мөр |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Зангилаанууд ил мөр бүрийг албан ёсны контексттэй харьцуулж, засаглалын тогтоосон шалгагчийн бодлогыг мөрдүүлнэ.
+
+Нууцлалтай Kaigi дуудлага бодит ашиглалтад зөвшөөрөгдөөгүй. Нотолгоонууд криптографын бие даасан аудит, амьдралын мөчлөг бүхэлдээ дөрвөн баталгаажуулагчтай байршуулалтын туршилт шаардсан хэвээр байна.

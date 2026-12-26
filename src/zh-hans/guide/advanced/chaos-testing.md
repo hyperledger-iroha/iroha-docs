@@ -1,20 +1,20 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: a6bd696ea751e78ae4342e46b92b9d580f3931ab506da39cbca65d4b1f6ad20f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# 混沌测试与Izanami {#chaos-testing-with-izanami}
+# 使用 Izanami 进行混沌测试 {#chaos-testing-with-izanami}
 
-Izanami是上游 Iroha 工作空间中的混沌网管.它启动一次性本地 Iroha 集群,提交可配置的工作负载,并将故障注入选定的对等节点中,以便运营商可以检查网络是否在受控故障下继续取得进展.
+Izanami 是上游 Iroha 工作区中的混沌测试工具。它启动一个一次性的本地 Iroha 集群，提交可配置的工作负载，并向选定的对等节点注入故障，让运维人员能够检查网络在受控故障下是否持续取得进展。
 
-使用 Izanami进行产前弹性检查,回归复制和共识调整.不要指向生产网络:该工具旨在拥有它启动的对等节点,包括对等节点重启,存储 wipes,临时可信任对等节点分区和本地 CPU 或磁盘压力.
+将 Izanami 用于生产前的韧性检查、重现回归问题和共识调优。不要让它指向生产网络：该工具在设计上完全掌控由它启动的对等节点，包括重启对等节点、清除存储、暂时分隔受信任的对等节点，以及对本地 CPU 或磁盘施加压力。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-运行 Izanami 从 [Iroha 源存储库](https://github.com/hyperledger-iroha/iroha),而不是从本文档存储库:
+从 [Iroha 源码仓库](https://github.com/hyperledger-iroha/iroha)运行 Izanami，而不是从本文档仓库运行：
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
@@ -22,23 +22,23 @@ cd iroha
 cargo build -p izanami
 ```
 
-必须明确允许二进制器创建和操纵网络对等节点.通过 `--allow-net` 每次非 TUI 运行,或启用 `allow_net` 在 TUI 中.
+必须明确允许该二进制文件创建和操控联网的对等节点。每次以非 TUI 方式运行时传入 `--allow-net`，或在 TUI 中启用 `allow_net`。
 
 ```bash
 cargo run -p izanami -- --allow-net --peers 4 --faulty 1 --duration 120s
 ```
 
-对于交互式运行配置:
+要以交互方式配置运行：
 
 ```bash
 cargo run -p izanami -- --tui --allow-net
 ```
 
-在用户配置目录中, Izanami 仍然保留 TUI 和 CLI 设置.首次发布的文件有一个明确的 V1 布局字节;预发或其他未版本的设置被拒绝,并且应该重建而不是迁移.在重新使用当前的配置文件之前,请查看显示的设置.
+Izanami 将每次运行的设置保存在用户配置目录中。TUI 以已保存的设置启动，你传入的标志会覆盖这些设置。不带 `--tui` 的运行只使用标志及其默认值。在开始运行之前，检查所显示的设置。
 
 ## 基线运行 {#baseline-run}
 
-在添加严重故障之前,开始使用一个可复制的基线:
+在添加严重故障之前，先从一个可重现的基线开始：
 
 ```bash
 cargo run -p izanami -- \
@@ -56,32 +56,34 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-这个运行只能成功,如果集群达到所要求的区块目标,在截止时间内继续取得进展,并且保持在可选的p95区块间隔门以下.
+`--peers` 必须是包含 `3f + 1` 个对等节点的有效验证节点组：4、7、10，依此类推，最多 31。`--faulty` 不能超过 `f`，因此四个对等节点的运行允许一个故障对等节点。
 
-记录命令,种子, Iroha 提交,对等节点数量,故障对等节点数值,工作负载配置文件,目标 TPS 和延迟门.如果没有这些值,另一个操作员无法重复相同的失败模式.
+只有当集群达到所请求的目标区块、在超时时间内持续取得进展，并且不超过可选的 p95 出块间隔阈值时，此次运行才算成功。
 
-## 工作负载配置文件 {#workload-profiles}
+将命令、种子、Iroha 提交版本、对等节点数量、故障对等节点数量、工作负载配置、目标 TPS 和延迟阈值与日志一起记录。没有这些值，其他运维人员就无法重现相同的故障模式。
 
- Izanami 有两个工作负载配置文件:
+## 工作负载配置 {#workload-profiles}
 
-|个人资料|用它来|备忘录|
+Izanami 有两种工作负载配置：
+
+| 配置 | 用途 | 说明 |
 | -------- | -------------------------------------------------- | -------------------------------------- |
-|`stable`|长时间的浸泡运行和可复制性性能检查|喜欢安全的操作指南|
-|`chaos`|失败路径覆盖率|包含故意无效的操作指南|
+| `stable` | 长时间浸泡测试和可重现的性能检查 | 优先采用可安全执行的操作方案 |
+| `chaos` | 覆盖故障路径 | 包含有意设置为无效的操作方案 |
 
-首先使用稳定配置文件:
+先使用 stable 配置：
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile stable --seed 42
 ```
 
-如果已经理解了基线,就转向混乱的配置文件:
+充分了解基线之后，再切换到 chaos 配置：
 
 ```bash
 cargo run -p izanami -- --allow-net --workload-profile chaos --seed 42
 ```
 
-在稳定运行中禁用合同部署操作指南,除非明确允许:
+除非明确允许，否则 stable 运行会禁用合约部署操作方案：
 
 ```bash
 cargo run -p izanami -- \
@@ -90,23 +92,25 @@ cargo run -p izanami -- \
   --allow-contract-deploy-in-stable
 ```
 
-使用 `--nexus` 运行时应使用从上游工作空间内嵌的默认 SORA Nexus
+如果运行应使用上游工作区中内置的 SORA Nexus 默认值，使用 `--nexus`。这些默认值还会选择 NPoS 共识。
 
-## 错误控制 {#fault-controls}
+传入 `--diagnostic-dir <DIR>` 可保留对等节点诊断信息的副本。运行结束时，Izanami 会删除集群。
 
-当 `--faulty` 超过零时,必须启用至少一个故障场景.故障将默认切换为启动,并且可以使用 `=false` 禁用布鲁尔旗.
+## 故障控制 {#fault-controls}
 
-|错误|CLI 旗|它所做的一切|
+当 `--faulty` 大于零时，必须至少启用一个故障场景。故障开关默认启用，布尔标志可以使用 `=false` 禁用。Izanami 在两次故障之间等待 5 到 20 秒；使用 `--fault-interval-min` 和 `--fault-interval-max` 更改该范围。
+
+| 故障 | CLI 标志 | 测试内容 |
 | ------------------------ | ------------------------------------------ | ------------------------------------------ |
-|崩和重新启动|`--fault-enable-crash-restart`|对等节点流程损失和恢复|
-|擦除存储和重新启动|`--fault-enable-wipe-storage`|在失踪的地方状态中恢复|
-|无效的交易垃圾邮件|`--fault-enable-spam-invalid-transactions`|录取和拒绝的路径|
-|网络延迟|`--fault-enable-network-latency`|缓慢的八和延迟的共识信息|
-|网络分区|`--fault-enable-network-partition`|暂时的可信对等节点隔离|
-|CPU 压力|`--fault-enable-cpu-stress`|局部验证和规划压力|
-|磁盘度|`--fault-enable-disk-saturation`|局部存储压力|
+| 崩溃与重启 | `--fault-enable-crash-restart` | 对等节点进程丢失与恢复 |
+| 清除存储并重启 | `--fault-enable-wipe-storage` | 在本地状态缺失时恢复 |
+| 大量发送无效交易 | `--fault-enable-spam-invalid-transactions` | 准入路径和拒绝路径 |
+| 网络延迟 | `--fault-enable-network-latency` | 对等节点之间的 gossip 传播缓慢 |
+| 网络分区 | `--fault-enable-network-partition` | 暂时隔离受信任的对等节点 |
+| CPU 压力 | `--fault-enable-cpu-stress` | 本地验证和调度压力 |
+| 磁盘饱和 | `--fault-enable-disk-saturation` | 本地存储压力 |
 
-对于只为网络分区运行:
+只测试网络分区的运行：
 
 ```bash
 cargo run -p izanami -- \
@@ -129,58 +133,65 @@ cargo run -p izanami -- \
   --seed 42
 ```
 
-使用 `--fault-window-start` 和 `--fault-window-end` 保持注射故障之前和之后的控制稳定状态时期. 这使得更容易区分启动噪音与故障的影响.
+使用 `--fault-window-start` 和 `--fault-window-end`，在注入故障之前和之后各保留一段受控的稳态时间。这样更容易区分启动噪声和故障的影响。
 
-## 场景的形状 {#scenario-shapes}
+## 场景形态 {#scenario-shapes}
 
-上游的Izanami目录将常见的区块链通信失败形状映射到 CLI 配置文件.你可以用相同的旗来建模它们:
+上游的 [Izanami 场景目录](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/izanami_communication_vulnerabilities.md)将常见的区块链通信故障形态映射到 CLI 配置方案。你可以使用相同的标志对其建模：
 
-|场景|典型的形状|
+| 场景 | 典型形态 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-|目标载荷|`--faulty 0`,高`--tps`,一个提交人,高 `--max-inflight` |
-|暂时故障|只有在有限的故障窗口内启动机/重启|
-|停止和恢复|使用大量的故障对等节点群体与崩/重新启动|
-|领导人隔离|使用一个错误的对等节点,只有网络分区错误; Izanami 遵循 Sumeragi 的领先远程测量.|
+| 定向负载 | `--faulty 0`、较高的 `--tps`、一个提交者、较高的 `--max-inflight` |
+| 瞬时故障 | 仅在有界的故障窗口内启用崩溃/重启 |
+| 停止与恢复 | 使用对等节点数量所允许的最大 `--faulty` 值，并配合崩溃/重启 |
+| 领导者隔离 | 恰好使用一个故障对等节点，并且只启用网络分区故障；Izanami 会跟踪 Sumeragi 领导者遥测 |
 
-每次应固定一个变量。如果在同一次运行中同时更改对等节点数量、工作负载配置文件、故障窗口和 TPS，结果将难以解释。
+Izanami 无法丢弃网络数据包，因此不能重现丢包场景。
 
-## 需要注意的是什么? {#what-to-watch}
-
-在运行期间,注意用于性能验证的同样的信号:
-
-- 在每一个跑步对等节点的块高度进展
-- 提交,接受,拒绝和截止期的交易
-- 排队深度,排队和端点反压力
-- 查看变化,恢复路径,缺失的区块和缺失的法定人数证书
-- 签署的 RS16 可用性后期记录,待定会议和延迟共识流量.
-- CPU,存储器,磁盘和网络度在运行对等节点的主机上
-
-为了验证延迟分析,请启用主循环调试日志:
+要运行整套测试，使用源代码树中的矩阵脚本：
 
 ```bash
-RUST_LOG=iroha_core::sumeragi::main_loop=debug \
-  cargo run -p izanami -- --allow-net --seed 42
+scripts/run_izanami_communication_vulnerability_matrix.sh --mode quick
 ```
 
-每个区块都应发出 `block validation timings` 与 `stateless_ms`, `execution_ms` 和 `total_ms`.在改变共识计时器之前,将这些时间与 p95 区块间隔,视图变换计数器和队列压力进行比较.
+每次只更改一个变量。如果在同一次运行中更改对等节点数量、工作负载配置、故障窗口和 TPS，结果就难以解读。
 
-## 解释结果 {#interpreting-results}
+## 需要关注的内容 {#what-to-watch}
 
-当所有选择的对等节点继续提交区块时,对运行进行健康处理,后载不增长而无限,并且设置窗口结束后故障停止导致新的恢复活动.
+运行期间，观察与性能验证相同的信号：
 
-处理运行为失败时:
+- 每个正在运行的对等节点的区块高度进展
+- 已提交、已接受、被拒绝和超时的交易
+- 队列深度、队列饱和度和端点背压
+- 视图更换和超时投票
+- 对缺失区块和区块体的请求
+- 运行对等节点的主机上的 CPU、内存、磁盘和网络饱和度
 
-- 长于 `--progress-timeout`的区块进步摊位
-- 同等高度的差异,不重聚
-- 延迟 p95超过 `--latency-p95-threshold`
-- 一个故障窗口关闭后,排队在剩余的运行中增长.
-- 拒绝或截止期的交易不因选定的工作负载而解释
-- 对等节点重启、存储清除或分区恢复都需要手动清理。
+最后一行 `izanami::summary` 日志报告本次运行的结果。要查看 Izanami 自身的更多活动，使用 `--log-filter` 或 `RUST_LOG` 提高日志级别：
 
-在失败后,再使用相同的种子和一个较少的故障类型. 这使得工作负载和时间可重复,同时缩小故障表面.
+```bash
+RUST_LOG=izanami=debug cargo run -p izanami -- --allow-net --seed 42
+```
+
+更改时序设置之前，先将 p95 出块间隔与 `sumeragi_commit_latency_ms`、视图更换计数器和队列压力进行对比。参见[性能与指标](./metrics.md#prometheus-signals)。
+
+## 解读结果 {#interpreting-results}
+
+如果所有选定的对等节点都持续提交区块，积压没有无限增长，并且在配置的窗口结束后故障不再引发新的恢复活动，则将该次运行视为健康。
+
+出现以下情况时，将该次运行视为失败：
+
+- 区块进展停滞的时间超过 `--progress-timeout`
+- 各对等节点的高度出现分歧，并且没有重新收敛
+- p95 延迟超过 `--latency-p95-threshold`
+- 故障窗口关闭后，队列在运行的剩余时间内持续增长
+- 所选的工作负载无法解释被拒绝或超时的交易
+- 对等节点重启、存储清除或分区恢复需要手动清理
+
+发生失败后，使用相同的种子并减少一种故障类型，重新运行。这样可以在缩小故障范围的同时，使工作负载和时序保持可重现。
 
 ## 相关页面 {#related-pages}
 
-- [性能和指标](./metrics.md)
-- [运行 Iroha 在 Bare Metal](./running-iroha-on-bare-metal.md) 上
+- [性能与指标](./metrics.md)
+- [在裸机上运行 Iroha](./running-iroha-on-bare-metal.md)
 - [Torii 端点](../../reference/torii-endpoints.md)

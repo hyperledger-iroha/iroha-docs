@@ -1,70 +1,185 @@
 ---
 translation_locale: ba
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
   text: "Документация"
-  tagline: "SORA Nexus, SDKs һәм операторҙың эш ағымдары өсөн блокчейн платформаһы"
+  tagline: "Реестрҙың нисек эшләүен өйрәнегеҙ, үҙ селтәрегеҙҙе эшләтеп ебәрегеҙ һәм SORA Nexus нигеҙендә ҡушымталар төҙөгөҙ"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 логотип"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "Hyperledger Iroha 3 логотибы"
+  actions:
+    - theme: brand
+      text: "Башлау"
+      link: /ba/get-started/
+    - theme: alt
+      text: "Нисек эшләүен ҡарау"
+      link: /ba/blockchain/iroha-explained
+
+journey:
+  title: "Ҡултамғанан һуңғы торошҡа тиклем"
+  details: "Реестрҙағы һәр үҙгәреш бер үк юлды үтә. Бер транзакцияның селтәр аша үтеүен күҙәтегеҙ йәки яҡыныраҡ ҡарау өсөн берәй аҙымды һайлағыҙ."
+  steps:
+    - title: "Клиент транзакцияға ҡул ҡуя һәм уны төйөндөң селтәр шлюзына — Torii-ға ебәрә."
+    - title: "Torii ҡултамғаны, селтәрҙе һәм сикләүҙәрҙе тикшерә, шунан транзакцияны сиратҡа ҡуя."
+    - title: "Sumeragi лидеры сираттағы транзакцияларҙы ала һәм валидаторҙар комитетына киләһе блокты тәҡдим итә."
+    - title: "Валидаторҙар блокты башҡара, тауыш бирә һәм уны раҫлай. Глобаль торош үҙгәрә, ә Kura блокты һаҡлай."
+    - title: "Ваҡиғалар раҫланған һөҙөмтә тураһында хәбәр итә, һәм клиент үҙ транзакцияһының тамамланғанын белә."
+
+capabilities:
+  title: "Iroha мөмкинлектәре"
+  details: "Платформаның бөтә өлкәләре һәм уларҙы аңлатҡан биттәр."
+  groups:
+    - crest: sumeragi
+      title: "Консенсус һәм масштаблау"
+      items:
+        - title: "Sumeragi консенсусы"
+          link: /ba/blockchain/consensus
+        - title: "Һыҙаттар һәм мәғлүмәт киңлектәре"
+          link: /ba/blockchain/lanes-and-dataspaces
+        - title: "Валидаторҙар һәм стейкинг"
+          link: /ba/blockchain/staking
+        - title: "Глобаль торош һәм блоктарҙы һаҡлау"
+          link: /ba/blockchain/world
+    - crest: asset
+      title: "Активтар һәм яҙмалар"
+      items:
+        - title: "Активтар"
+          link: /ba/blockchain/assets
+        - title: "NFT-лар"
+          link: /ba/blockchain/nfts
+        - title: "Реаль донъя активтары"
+          link: /ba/blockchain/rwas
+        - title: "Финанс инструменттары"
+          link: /ba/blockchain/financial-instruments
+    - crest: account
+      title: "Аккаунттар һәм инеү хоҡуҡтары"
+      items:
+        - title: "Аккаунттар һәм псевдонимдар"
+          link: /ba/blockchain/accounts
+        - title: "Домендар"
+          link: /ba/blockchain/domains
+        - title: "Рөхсәттәр һәм ролдәр"
+          link: /ba/blockchain/permissions
+        - title: "Күп ҡултамғалы аккаунттар"
+          link: /ba/cookbook/multisig
+    - crest: ivm
+      title: "Контракттар һәм автоматлаштырыу"
+      items:
+        - title: "Смарт-контракттар"
+          link: /ba/blockchain/smart-contracts
+        - title: "Триггерҙар"
+          link: /ba/blockchain/triggers
+        - title: "Ваҡиғалар"
+          link: /ba/blockchain/events
+        - title: "Musubi пакеттары"
+          link: /ba/guide/tutorials/musubi
+    - crest: bank
+      title: "Түләүҙәр һәм иҫәпләшеү"
+      items:
+        - title: "Түләүҙәр"
+          link: /ba/blockchain/payments
+        - title: "Платформаға индерелгән эскроу"
+          link: /ba/blockchain/escrow
+        - title: "Мәғлүмәт киңлектәре араһында иҫәпләшеү"
+          link: /ba/get-started/atomic-private-settlement
+        - title: "Спонсор түләгән комиссиялар"
+          link: /ba/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "Конфиденциаллек һәм иҫбатлауҙар"
+      items:
+        - title: "Аноним транзакциялар"
+          link: /ba/blockchain/anonymous-transactions
+        - title: "Конфиденциаль идентификаторҙар"
+          link: /ba/blockchain/ram-lfe
+        - title: "FastPQ башҡарыу иҫбатлауҙары"
+          link: /ba/blockchain/fastpq
+    - crest: parliament
+      title: "Идара итеү һәм эксплуатациялау"
+      items:
+        - title: "Парламент һәм селтәрҙе туҡтатмай яңыртыу"
+          link: /ba/blockchain/governance
+        - title: "Селтәр булдырыу һәм эшләтеп ебәреү"
+          link: /ba/guide/configure/peer-management
+        - title: "Конфигурация"
+          link: /ba/guide/configure/overview
+        - title: "Метрикалар"
+          link: /ba/guide/advanced/metrics
+    - crest: bridge
+      title: "Nexus сервистары"
+      items:
+        - title: "Болот, һаҡлау һәм стриминг"
+          link: /ba/blockchain/sora-nexus-services
+        - title: "Башҡа блокчейндарға күперҙәр"
+          link: /ba/blockchain/interoperability
+        - title: "Kaigi шылтыратыуҙары"
+          link: /ba/guide/tutorials/kaigi
+        - title: "Янсыҡтарҙы тоташтырыу"
+          link: /ba/cookbook/wallet-connect
+    - crest: norito
+      title: "Программистар өсөн ҡоралдар"
+      items:
+        - title: "Алты платформа өсөн SDK-лар"
+          link: /ba/guide/tutorials/
+        - title: "Torii API"
+          link: /ba/reference/torii-endpoints
+        - title: "Norito мәғлүмәт форматы"
+          link: /ba/reference/norito
+        - title: "Команда юлы клиенты"
+          link: /ba/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "Iroha 3 / SORA Nexus өҫтөндә төҙөлөштәр"
-  details: "Taira тест селтәренән башлағыҙ, ғәмәлдәге транзакция ағымдарын белегеҙ һәм производствоға әҙер ҡушымталар төҙөү өсөн маҡсатлы рецепттар ҡулланығыҙ."
+  title: "Iroha 3 / SORA Nexus нигеҙендә ҡушымталар төҙөү"
+  details: "Taira һынау селтәренән башлағыҙ, транзакцияларҙы эшкәртеүҙең хәҙерге барышы менән танышығыҙ һәм ҡушымталар төҙөү өсөн аныҡ миҫалдарҙы ҡулланығыҙ."
   primaryAction:
-    text: "Taira менән башлана."
+    text: "Taira селтәренән башлау"
     link: /ba/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "Ҡушымталарҙы ҡарап сығығыҙ ."
+    text: "Миҫалдарҙы ҡарау"
     link: /ba/cookbook/
   recipes:
-    title: "Халыҡ-ара рецепттар"
+    title: "Популяр миҫалдар"
     items:
-      - title: "Транзакцияны тапшырыу һәм аныҡлау"
+      - title: "Транзакция ебәреү һәм тикшереү"
         link: /ba/cookbook/submit-and-verify-transactions
-      - title: "Функциональ активтарҙы күсереү"
+      - title: "Үҙ-ара алмаштырыла торған активтарҙы күсереү"
         link: /ba/cookbook/fungible-assets
-      - title: "Һорау яҙмаһының торошо"
+      - title: "Реестр торошон һоратыу"
         link: /ba/cookbook/query-ledger-state
-      - title: "Ағымлы ваҡиғалар"
+      - title: "Ваҡиғалар ағымын алыу"
         link: /ba/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "Башларға тырышығыҙ"
-    details: "Хәҙерге эш урынын төҙөү, урындағы селтәрҙе ҡуҙғатыу һәм Iroha 3 CLI менән башлау"
+    title: "Эш башлау"
+    details: "Ағымдағы эш киңлеген йыйығыҙ, локаль селтәрҙе эшләтеп ебәрегеҙ һәм Iroha 3 CLI-ҙы ҡуллана башлағыҙ"
     link: /ba/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
-    title: "Юлбашсы"
-    details: "SDKs, иң яҡшы тәжрибәләр, конфигурация, хәүефһеҙлек һәм операторҙың эш ағымдарын табығыҙ"
+    title: "Ҡулланма"
+    details: "SDK-ларҙы, иң яҡшы тәжрибәләрҙе, конфигурация һәм хәүефһеҙлек материалдарын, операторҙың эш процестарын табығыҙ"
     link: /ba/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
     title: "Архитектура"
-    details: "Torii, Sumeragi, Norito, IVM һәм Nexus мәғлүмәт киңлеге моделен аңлау"
+    details: "Torii, Sumeragi, Norito, IVM һәм Nexus мәғлүмәт киңлектәре моделе менән танышығыҙ"
     link: /ba/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
-    title: "Ссылка"
-    details: "Хәҙерге бинар, генез, Torii һәм яраҡлаштырыу буйынса белешмәләр битенә ҡарағыҙ."
+    title: "Белешмә"
+    details: "Бинар файлдар, генезис, Torii һәм ярашлылыҡ буйынса ғәмәлдәге белешмә биттәрен ҡарағыҙ"
     link: /ba/reference/
 footer: true
 ---

@@ -1,37 +1,38 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# ნაციონალური აქტივების დაფარვა {#native-asset-escrow}
+# აქტივების ჩაშენებული ესქროუ {#native-asset-escrow}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-შეარჩიეთ ბაზრის ესქროს და მიზანშეწონილი აქტივების ჩაკეტვა, განახორციელეთ მიმდინარე ტიპირებული სიცოცხლის ციკლი Rust ან Python-ით, დაუკავშირდით თითოეულ ჩაკეტვას რეალურად დაფიქსირებულ დანარჩენ თანხას და შეადგინეთ ადგილობრივი Kotodama ესქროს ზედაპირი JavaScript დან.
+აირჩიეთ მარკეტპლეისის ესქროუ ან მიმღებზე მიბმული აქტივის ჩაკეტვა, შეასრულეთ მიმდინარე ტიპიზებული სასიცოცხლო ციკლი Rust-ით ან Python-ით, ჩაკეტვის ყოველი ხელახალი ცდა თქვენს მიერ ნანახ დარჩენილ ოდენობას მიაბით და Kotodama-ს ესქროუს ჩაშენებული ფუნქციები JavaScript-დან დააკომპილირეთ.
 
 ## წინაპირობები {#prerequisites}
 
-- ნომერული აქტივის განსაზღვრა და გამხსნელი/გაყიდველი, რომელსაც აქვს საკმარისი რაოდენობა.
-- დაფინანსებული ერთგასაღებიანი I105 კლიენტები ყოველი მხარისთვის, რომელიც ნაბიჯს აგზავნის. გამოიყენეთ ავტორიტეტის მიერ გადახდილი მოქმედი `fee_payment` განზრახვა, რომლის საკომისიო აქტივი Taira-ს გამცემის მიმდინარე პასუხს ემთხვევა; დოკუმენტაციიდან აქტივის ID არ ჩასვათ.
-- ამჟამინდელი Rust ან Python SDK პროტოკოლიდან Iroha პროტოკოლის დასკვნით `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- JavaScript კომპილერის მაგალითისთვის, Node.js 24 პლუს ნაშენები ადგილობრივ განვითარების გარემოში `@iroha/iroha-js` პაკეტი და მისი მშობლიური `iroha_js_host`; დაიცავით [JavaScript SDK წყარო ნაგებობის კონფიგურაცია](/ka/guide/tutorials/javascript.md#build-from-source). ბრაუზერის ნაგებობები უნდა უზრუნველყოს `compilerUrl` ნაცვლად ადგილობრივი მასპინძლის დატვირთვის.
-- Taira უნდა აღიაროს აქტივების გადაცემა და საფინანსო ინსტრუქცია. აქტივების მფლობელებს შეუძლიათ გამოიყენონ ჩვეულებრივი სიცოცხლის ციკლი, როდესაც მათი აქტივების პოლიტიკა ამის საშუალებას იძლევა; დავისთვის საჭიროა გლობალური `CanResolveEscrowDispute` ნებართვა. გამოიყენეთ წარმოქმნილი ლოკალური ქსელი, როდესაც საჭირო საჯარო ბლოკჩეინის ქსელის ავტორიზაციის პრინციპი არ არსებობს.
+- აქტივის რიცხვითი განსაზღვრება და ჩაკეტვის შემქმნელი ან გამყიდველი, რომელიც საკმარის რაოდენობას ფლობს.
+- ერთგასაღებიანი დაფინანსებული I105 ანგარიში ყოველი მხარისთვის, რომელიც ნაბიჯს აგზავნის. თითოეული მხარე საკუთარი ტრანზაქციების ქსელურ საკომისიოს თავად იხდის.
+- მიმდინარე Rust ან Python SDK Iroha-ს კომიტიდან `a75648058b70af6a961af0570ed8142520aeca8b`.
+- JavaScript კომპილატორის მაგალითისთვის — Node.js 24, ლოკალურად აწყობილი პაკეტი `@iroha/iroha-js` და მისი ნატიური `iroha_js_host`; მიჰყევით გვერდს [JavaScript SDK-ის საწყისი კოდიდან აწყობა](/ka/guide/tutorials/javascript.md#build-from-source). ბრაუზერის აწყობებმა ნატიური ჰოსტის ჩატვირთვის ნაცვლად `compilerUrl` უნდა მიუთითოს.
+- გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md) ან სხვა ქსელი, სადაც მხარეები აქტივს ფლობენ. აქტივის მფლობელებს ჩვეულებრივი სასიცოცხლო ციკლის გამოყენება შეუძლიათ, თუ აქტივის პოლიტიკა ამას უშვებს. დავის გადასაწყვეტად საჭიროა გლობალური უფლება `CanResolveEscrowDispute`.
 
-მარკეტპლეისი ესქრო მოდელები გამყიდველი, მყიდველი, ქსელის გარეთ გადახდა და გათავისუფლება. ჯენერიკული საკეტები დასახელება მიმართულება და ვარიანტურად განსხვავებული გათავისუფლების ავტორიზაციის პრინციპი; ისინი მხარს უჭერენ ნაწილობრივ ამოღებას, გაუქმებასა და ვადის გასვლისას.
+მარკეტპლეისის ესქროუ აღწერს გამყიდველს, მყიდველს, ჯაჭვის გარეთ გადახდასა და გაცემას. ზოგადი ჩაკეტვა ასახელებს მიმღებს და, სურვილისამებრ, გაცემის ცალკე უფლებამოსილ ანგარიშს; ის უჭერს მხარს თანხის ნაწილობრივ გაცემას, გაუქმებასა და ვადის ამოწურვას.
 
 ## ნაბიჯები {#steps}
 
-### 1. შეავსეთ საბაზრო საფინანსო დავალიანება Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. მარკეტპლეისის ესქროუს დასრულება Rust-ით {#_1-complete-a-marketplace-escrow-with-rust}
 
-ეს ფუნქცია იღებს რეალურ ტიპირებულ ID-ს და კლიენტებს. ის გახსნის 40 ერთეულს, საშუალებას აძლევს მყიდველს მიიღოს და დააფიქსიროს ქსელის გარეთ გადახდის, შემდეგ გამყიდველს უშვებს მზრუნველობას. თითოეული წარდგენა ასახელებს ავტორიზაციის საფასურის გადამხდელს: `FeePaymentIntent`.
+ეს ფუნქცია რეალურ ტიპიზებულ ID-ებსა და კლიენტებს იღებს. ის ხსნის ესქროუს 40 ერთეულზე, მყიდველს აძლევს საშუალებას მიიღოს შეთავაზება და მონიშნოს ჯაჭვის გარეთ შესრულებული გადახდა, შემდეგ კი გამყიდველს — შენახული თანხა გასცეს. ყოველი გაგზავნა `FeePaymentIntent`-ით ასახელებს, რომ საკომისიოს უფლებამოსილი ანგარიში იხდის, `submit` კი შედეგს მას შემდეგ აბრუნებს, რაც ტრანზაქცია Applied ხდება.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-სათავსო ანგარიშს მართავს ბლოკჩეინის რეესტრი. აქტივების ტრანსფერის ჩვეულებრივი ტოკენის მინიჭება არ ხდის აქტიურ სათავსოს გათავისუფლებას საფინანსო გადამხდელების გარეთ.
+`EscrowId::new(Hash::new("your-offer-name"))` ესქროუს ID-ს სახელიდან გამოიყვანს. შენახვის ანგარიშს რეესტრი მართავს. აქტივის გადარიცხვის ჩვეულებრივი ტოკენის მინიჭება აქტიურად შენახული თანხის ესქროუს სასიცოცხლო ციკლის გვერდის ავლით გატანის საშუალებას არ იძლევა.
 
-### 2. გახსენით და ნაწილობრივ ამოიღეთ გენერული საკეტი Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. ზოგადი ჩაკეტვის შექმნა და თანხის ნაწილობრივი გაცემა Python-ით {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-გათავისუფლების ნებართვის მდივანი გამოკითხავს ხელმოწერილი მშობლიური ჩანაწერს, სანამ ამოიღებს. ზუსტი `remaining_amount` გაცემა უზრუნველყოფს ოპტიმისტურ თანამედროვეობას: მოძველებული პარალელური თხოვნა უარყიდება იმის მაგივრად, რომ ორჯერ დააბრუნოს შენახვა.
+გაცემის უფლებამოსილი ანგარიში თანხის ნაწილობრივ გაცემამდე რეესტრის ჩანაწერს ხელმოწერილი მოთხოვნით კითხულობს. ზუსტად ამ `remaining_amount`-ის გადაცემა ოპტიმისტურ პარალელურობას უზრუნველყოფს: მოძველებული პარალელური მოთხოვნა უარიყოფა და შენახულ თანხას ორჯერ აღარ ჩამოეჭრება.
+
+შექმენით კლიენტი ერთი კონკრეტული ქსელისთვის, როგორც გვერდზე [Python-ის პრაქტიკული გაკვეთილი](/ka/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+ფუნქცია იღებს ამ კლიენტს, მხარეების ანგარიშების ID-ებსა და პირადი გასაღებების დაუმუშავებელ ბაიტებს. რეესტრში გამოყენებულ ესქროუს ID-ს SDK ტექსტის `escrow_id` დაჰეშვით გამოიყვანს.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK-ს შეუძლია ავტომატურად გამოკითხოს, როდესაც `expected_remaining_amount` გამორიცხულია, მაგრამ დაკვირვებული ღირებულების გადატანა ხელს უწყობს ხელმოწერილი ეკონომიკური წინაპირობის ხილვას განაცხადის კოდში
+საკომისიოს ხელმომწერი ანგარიში იხდის, თუ `fee_payment`-ს არ გადასცემთ.
 
-Rust ჩაკეტვის ნაკადებისათვის, მიმდინარე კონსტრუქტორები ასევე ითხოვენ დაკვირვებულ რაოდენობას:
+თუ `expected_remaining_amount` გამოტოვებულია, Python SDK-ს მოთხოვნის ავტომატურად გაგზავნა შეუძლია, მაგრამ ნანახი მნიშვნელობის გადაცემა ხელმოწერილ ეკონომიკურ წინაპირობას აპლიკაციის კოდში თვალსაჩინოს ხდის.
+
+Rust-ში ჩაკეტვებთან მუშაობისას მიმდინარე კონსტრუქტორებსაც სჭირდება ნანახი ოდენობა:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` იღებს სამ ღირებულებას; `CancelAssetLock::new` იღებს ორს. მოსალოდნელი დარჩენილი თანხის გამორიცხვა აღწერს ძველ, უსაფრთხო ტექნიკურ მოწოდების ფორმას.
+`DrawdownAssetLock::new` სამ მნიშვნელობას იღებს; `CancelAssetLock::new` — ორს. ორივე უარყოფს მოთხოვნას, თუ ჩაკეტილი თანხა მითითებულისგან განსხვავდება.
 
-### 3. შეადგინეთ Kotodama დაფარვის ზედაპირი JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Kotodama-ს ესქროუს ინტერფეისის კომპილაცია JavaScript-იდან {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript არ საჭიროებს გამოიგონოს არატიპიზებული მშობლიური ინსტრუქციები. ამჟამინდელი კომპილერი ხსნის ბლოკჩეინის რეესტრი ესქრო ჩაშენებული Kotodama; განთავსება და ტექნიკური გამოძახებები შემდეგ მოჰყვება [შეიქმნას და განახორციელოს ჭკვიანი კონტრაქტი](./smart-contracts.md)
+JavaScript-ში არატიპიზებული ჩაშენებული ინსტრუქციების გამოგონება საჭირო არ არის. მიმდინარე კომპილატორი რეესტრის ესქროუს ჩაშენებულ ფუნქციებს Kotodama-სთვის ხელმისაწვდომს ხდის; განთავსება და გამოძახებები შემდეგ სრულდება ისე, როგორც აღწერილია გვერდზე [სმარტ-კონტრაქტის აგება და განთავსება](./smart-contracts.md).
 
-შეინახეთ ეს როგორც `native_escrow.ko`:
+შეინახეთ ეს ფაილში `native_escrow.ko`:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-შემდეგნაირად შეინახეთ `compile-native-escrow.mjs` და გამოიყენეთ მისი გამოყენებით, რათა ზუსტი წყარო Node.js-დან შეადგინოთ:
+შემდეგი კოდი შეინახეთ ფაილში `compile-native-escrow.mjs` და ზუსტად ეს საწყისი კოდი Node.js-დან მისი მეშვეობით დააკომპილირეთ:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-განახორციელეთ იგი წყაროზე შექმნილი პაკეტის გარემოში, რომელიც აღწერილია წინაპირობებში:
+გაუშვით ის საწყისი კოდიდან აწყობილი პაკეტის გარემოში, რომელიც წინაპირობებშია აღწერილი:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## შემოწმება {#verify}
 
-ბაზრის ესქროსთვის, შეკითხვა `FindAssetEscrowById` და ორივე მხარის აქტივების შენახვა გათავისუფლების შემდეგ. ჩანაწერი უნდა იყოს `Released`, სახელწოდება მიღებული მყიდველი, და არ აჩვენოს დარჩენილი მფლობელობა. ზემოთ Python საკეტისთვის, შეინახეთ დაბრუნებული ID და გაიმეორეთ ხელმოწერილი გამოძიება:
+მარკეტპლეისის ესქროუსთვის გაცემის შემდეგ მოითხოვეთ `FindAssetEscrowById` და ორივე მხარის აქტივების ბალანსები. ჩანაწერი უნდა იყოს `Released`, ასახელებდეს მყიდველს, რომელმაც პირობები მიიღო, და შენახული ნაშთი აღარ უნდა ჰქონდეს. ზემოთ მოცემული Python-ის ჩაკეტვისთვის შეინახეთ დაბრუნებული ID და გაიმეორეთ ხელმოწერილი მოთხოვნა:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-ასევე შეისწავლეთ დანიშნულების აქტივების შენახვა და დაადასტურეთ, რომ ეს ოთხი ერთეულით გაიზარდა. ტრანზაქციული ქვითრი ეშროვის ჩანაწერისა და მიმართულების პოსტ-სახელმწიფოს გარეშე არასრული შემოწმებაა.
+ასევე მოითხოვეთ მიმღების აქტივის ბალანსი და დარწმუნდით, რომ ის ოთხი ერთეულით გაიზარდა. ტრანზაქციის ქვითარი ესქროუს ჩანაწერისა და მიმღების მიღებული მდგომარეობის გარეშე არასრული შემოწმებაა.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- `Not permitted` გახსნის დროს, როგორც წესი, ნიშნავს, რომ ავტორიზაციის მფლობელმა არ შეიძლება გადასცეს შერჩეული აქტივი დაცვაში. დავების გადაწყვეტას აქვს ცალკე გლობალური კარიბჭე `CanResolveEscrowDispute`.
-- `expected remaining amount` უარყოფა არის ოპტიმიზმის კონფლიქტი-კონკურენცია. შეამოწმეთ რეკორდი, გადაწყვიტეთ იყო თუ არა განზრახული სხვა ამოღება / გაუქმება და ხელი მოაწერეთ ახალ ინსტრუქციას მხოლოდ იმ შემთხვევაში, თუ ახალი მდგომარეობა მისაღებია.
-- მხოლოდ კონფიგურირებული განთავისუფლების ავტორიზაციის ხელმძღვანელმა შეიძლება მოიპოვოს საიმედო საკეტი. დანიშნულების ადგილი ვერ გაათავისუფლებს მას მხოლოდ იმიტომ, რომ ის მიიღებს თანხებს.
-- ბაზარზე გათავისუფლება ძალაშია მხოლოდ მიღებისა და გადახდის გამოგზავნის შემდეგ; გაუქმება შეზღუდულია ადრეული სიცოცხლის ციკლის მდგომარეობებით.
-- ვადის გასვლა რეესტრის ავტორიტეტულ დროს იყენებს. ლოკალური სისტემური საათის ტაიმაუტი არ ჩათვალოთ იმის მტკიცებულებად, რომ `ExpireAssetLock` წარმატებით შესრულდება.
-- საფასურის გადაუხდელობა ეკუთვნის იმ მხარეს, რომელმაც წარუდგინა ეს ცხოვრების ციკლის ნაბიჯი. ფონდის მყიდველი, გამყიდველი/გამომხსნელი და გათავისუფლების ნებართვის პირი დამოუკიდებლად Taira.
+- გახსნისას `Not permitted` ჩვეულებრივ ნიშნავს, რომ უფლებამოსილ ანგარიშს არჩეული აქტივის შესანახად გადარიცხვა არ შეუძლია. დავის გადაწყვეტას ცალკე გლობალური უფლება `CanResolveEscrowDispute` სჭირდება.
+- `expected remaining amount`-ის გამო უარყოფა ოპტიმისტური პარალელურობის კონფლიქტია. ხელახლა მოითხოვეთ ჩანაწერი, გადაწყვიტეთ, იყო თუ არა სხვა ნაწილობრივი გაცემა ან გაუქმება განზრახული, და ახალ ინსტრუქციას ხელი მხოლოდ მაშინ მოაწერეთ, თუ ახალი მდგომარეობა მისაღებია.
+- სანდო ჩაკეტვიდან თანხის ნაწილობრივ გაცემა მხოლოდ გაცემის კონფიგურირებულ უფლებამოსილ ანგარიშს შეუძლია. მიმღები მას მხოლოდ იმიტომ ვერ გასცემს, რომ თანხას თავად მიიღებს.
+- მარკეტპლეისის ესქროუს გაცემა მხოლოდ მიღებისა და გადახდის გაგზავნის მდგომარეობის შემდეგ არის დასაშვები; გაუქმება სასიცოცხლო ციკლის უფრო ადრეული მდგომარეობებით შემოიფარგლება.
+- ვადის ამოწურვა რეესტრის ავტორიტეტულ დროს ეყრდნობა. ლოკალური სისტემური საათის ტაიმაუტი ნუ მიგაჩნიათ იმის მტკიცებულებად, რომ `ExpireAssetLock` წარმატებით შესრულდება.
+- საკომისიოს შეცდომა იმ მხარეს ეხება, რომელიც სასიცოცხლო ციკლის ამ ნაბიჯს აგზავნის. მყიდველი, გამყიდველი ან ჩაკეტვის შემქმნელი და გაცემის უფლებამოსილი ანგარიში ცალ-ცალკე დააფინანსეთ.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [ორიენტირებული საფინანსო ინსტრუქციის მოდელი, ჩაკეტილი წყარო კოდის რევიზიით](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [ადგილობრივი ესქრო ინტეგრაციის ტესტები დამაგრებული საწყისი კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python საფინანსო კლიენტის მეთოდები ჩაკეტილი წყარო კოდის გადახედვისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama ადგილობრივი საფინანსო ანაზღაურების ნიმუში ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [ნაციონალური აქტივების საფინანსო დაფარვა](/ka/blockchain/escrow.md)
-- [ფუნქციური აქტივები](./fungible-assets.md)
-- [ნებართვები და როლები](./permissions-and-roles.md)
+- [ჩაშენებული ესქროუს ინსტრუქციების მოდელი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [ჩაშენებული ესქროუს ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Python კლიენტის ესქროუს მეთოდები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Kotodama-ს ჩაშენებული ესქროუს ნიმუში დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [აქტივების ჩაშენებული ესქროუ](/ka/blockchain/escrow.md)
+- [ურთიერთჩანაცვლებადი აქტივები](./fungible-assets.md)
+- [უფლებები და როლები](./permissions-and-roles.md)

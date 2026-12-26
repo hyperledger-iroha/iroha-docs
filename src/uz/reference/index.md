@@ -1,23 +1,44 @@
 ---
 translation_locale: uz
 translation_source: /reference/index.md
-translation_source_hash: ea6507424c3e7d25377062b19c2c0dad9868addc712fe4f3abe176000baaffa3
+translation_source_hash: 8cd156e18e50733e326f0e3dfb7545e1da5d0267027a29891ebe46c525b7ddff
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Ma'lumotnoma {#reference}
+# Ma’lumotnoma {#reference}
 
-Ushbu bo'limda Iroha 3 hujjatlari to'plami uchun joriy operatorga qaraydigan ma'lumot materialini kuzatadi.
+Bu yerda Iroha 3 uchun aniq formatlar, marshrutlar, buyruqlar va sozlamalarni topasiz. Tushuntirishlarni [Iroha qanday ishlaydi](/uz/blockchain/iroha-explained.md) sahifasidan boshlang. Bosqichma-bosqich vazifalar uchun [Boshlash](/uz/get-started/index.md) va [Amaliy misollar to‘plami](/uz/cookbook/index.md) sahifalariga qarang.
 
-Bu yerdan boshlang:
+## HTTP API {#http-api}
 
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md) — marshrut guruhlari, vazifasi va autentifikatsiyasi
+- [Torii API konsoli](/uz/reference/torii-api-console.md) — so‘rov shakli bilan birga barcha hujjatlashtirilgan amallar
+- [So‘rovlar](/uz/reference/queries.md) — reyestr holatini o‘qiydigan so‘rovlar
+
+## Reyestr ma’lumotlari {#ledger-data}
+
+- [Ko‘rsatmalar](/uz/reference/instructions.md) — reyestr holatini o‘zgartiradigan amallar
+- [Ruxsatlar](/uz/reference/permissions.md) — ruxsat tokenlari va ular nimaga imkon berishi
 - [I105 hisob manzili formati](/uz/reference/i105.md)
-- [Iroha ikkilamchilar bilan ishlash](/uz/reference/binaries.md)
-- [Ibtido ko'rsatkichi](/uz/reference/genesis.md)
-- [Torii oxirgi nuqtalari](/uz/reference/torii-endpoints.md)
-- [Torii API konsol](/uz/reference/torii-api-console.md)
-- [Norito](/uz/reference/norito.md)
-- [Qo'shilish matrisi ](/uz/reference/compatibility-matrix.md)
+- [Nomlash qoidalari](/uz/reference/naming.md) — nomlar va taxalluslar qoidalari
+- [Ma’lumotlar modeli sxemasi](/uz/reference/data-model-schema.md) — barcha turlar JSON shaklida
+- [Norito](/uz/reference/norito.md) — tranzaksiyalar va saqlash uchun ikkilik format
 
-Amalga oshirish manbai va qo'shni kodning moslamalari uchun [Iroha ma'muriyati ](https://github.com/hyperledger-iroha/iroha)-ni ko'ring.
+## Tugunni ishlatish {#node-operation}
+
+- [Iroha bajariladigan fayllari bilan ishlash](/uz/reference/binaries.md) — dasturlar va ularni qanday yig‘ish
+- [`iroha3d` buyruqlar qatori](/uz/reference/iroha3d-cli.md) — tugun fon xizmatining parametrlari
+- [Tugun konfiguratsiyasi](/uz/reference/peer-config/index.md) va uning [parametrlari](/uz/reference/peer-config/params.md)
+- [Genezis ma’lumotnomasi](/uz/reference/genesis.md) — tarmoqning birinchi bloki
+
+## SDK {#sdks}
+
+- [Moslik jadvali](/uz/reference/compatibility-matrix.md) — har bir SDK nimalarni o‘z ichiga olishi
+- [Tashqi funksiya interfeyslari](/uz/reference/ffi.md) — SDK to‘plamlari asosidagi native kutubxona
+
+## Atamalar {#terms}
+
+- [Glossariy](/uz/reference/glossary.md)
+
+Implementatsiya manba kodi va kodga bevosita bog‘liq spetsifikatsiyalar uchun [Iroha repozitoriysiga](https://github.com/hyperledger-iroha/iroha) qarang.

@@ -1,60 +1,91 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: f04e5e78329996d70926c4fd5dc034d41605d0a82fffd6460f67b252269480d9
+translation_source_hash: dcc35ecde6b19498e014146228fa7b4683ee656d5ad5e6437e8002fb7e3f8b01
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # Torii 端點 {#torii-endpoints}
 
-Torii 是 Iroha 3 的 HTTP、SSE 和 WebSocket 閘道。它同時提供面向帳本的 APIs 和維運端點。
+Torii 是 Iroha 3 的 HTTP、SSE 與 WebSocket 閘道。它同時提供面向帳本的 API 與維運人員端點。
 
-目前的協議規則是:
+目前的協定規則如下：
 
-- 規範二進位制格式為 Norito
-- 在傳送 `Accept: application/json`時,許多終端也支援 JSON
-- 在Prometheus格式中顯示了指標.
+- 規範的二進位格式是 **Norito**
+- 傳送 `Accept: application/json` 時，許多端點也支援 JSON
+- 指標以 Prometheus 格式公開
 
-對於格式細節,內容談判,佈局標誌,方案雜湊和 Norito RPC 指導,請參見[Norito 參考](/zh-hant/reference/norito.md).
+使用本頁尋找某項工作所屬的路由系列、其所需的認證資訊，以及所有路由共用的規則。[Torii API 主控台](/zh-hant/reference/torii-api-console.md)列出每項已記載於文件的操作，以及其參數與結構描述。
 
-## 共同的端點 {#common-endpoints}
+格式細節、內容協商、配置旗標、結構描述雜湊與 Norito RPC 指引，請參閱 [Norito 參考](/zh-hant/reference/norito.md)。
 
-|端點|格式| 用途                                                          |
-| -------------------------------- | -------------- | ---------------------------------------------------------------- |
-|`POST /v1/pipeline/transactions`|Norito|提交簽署的交易|
-|`POST /v1/query`|Norito|提交一個簽名的查詢|
-|`GET /v1/events/ws`|WebSocket|訂閱活動流程|
-|`GET /v1/events/sse`|SSE|訂閱 SSE 以上的事件流|
-|`GET /v1/blocks/stream`|WebSocket|流動提交的區塊|
-|`GET /v1/peers`|JSON|Torii 所暴露的對等節點列表 |
-|`GET /livez`|文字|只有流程活力;它並不意味著協議準備性 |
-| `GET /readyz` | JSON | 完整節點就緒狀態，包括強制離線現金檢查 |
-|`GET /health`|JSON|準備探測器使用相同的離線現金不可變數|
-|`GET /v1/api/version`|文字|現在的區塊標題版本|
-|`GET /status`|Norito 或 JSON |高階診斷狀態; 明確請求 JSON |
-|`GET /metrics`|普羅梅蒂烏斯|普羅梅斯的剪傷端點|
-|`GET /v1/schema`|JSON|當啟用時,節點服務的資料模型方案快照|
-|`GET /openapi.json`|JSON|OpenAPI 檔案,用於活躍的 Torii HTTP 航線|
-|`GET /v1/parameters`|JSON|節點引數快照|
-|`GET /v1/node/capabilities`|JSON|節點能力和資料模型後設資料|
-|`GET /v1/time/now`|JSON|節點牆時鐘快照|
-|`GET /v1/time/status`|JSON|時間同步狀態|
+## 常用端點 {#common-endpoints}
 
-對於 SSE 請求,廣告原始流量加上輸入後退:
+| 端點 | 格式 | 用途 |
+| ---------------------------------------- | -------------- | -------------------------------------------------------------------- |
+| `POST /v1/pipeline/transactions` | Norito 或 JSON | 送出已簽署的交易；`202` 表示已准入，而非已執行 |
+| `GET /v1/pipeline/transactions/status` | Norito 或 JSON | 讀取單一交易雜湊的管線狀態 |
+| `POST /v1/pipeline/transactions/batch` | Norito | 在單一請求中送出多筆獨立的已簽署交易 |
+| `POST /v1/pipeline/transactions/details` | Norito 或 JSON | 以已簽署的查詢讀取單一交易的完整記錄 |
+| `POST /v1/fees/quote` | JSON | 為未簽署交易的費用意圖取得報價 |
+| `POST /v1/query` | Norito 或 JSON | 送出已簽署的查詢 |
+| `GET /v1/events/ws` | WebSocket | 訂閱事件串流 |
+| `GET /v1/events/sse` | SSE | 透過 SSE 訂閱事件串流 |
+| `GET /v1/blocks/stream` | WebSocket | 串流已提交的區塊 |
+| `GET /v1/peers` | Norito 或 JSON | 線上的對等節點；需要維運人員簽章 |
+| `GET /livez` | 文字 | 僅表示處理程序存活；不代表協定已就緒 |
+| `GET /readyz` | 文字 | 節點的准入就緒狀態；節點無法接受工作時為 `503` |
+| `GET /health` | 文字 | 確認 Torii 會回應請求；不測試就緒狀態 |
+| `GET /v1/api/version` | 文字 | 目前的區塊標頭版本 |
+| `GET /status` | Norito 或 JSON | 高階診斷狀態；若需要 JSON，請明確要求 |
+| `GET /metrics` | Prometheus | Prometheus 抓取端點 |
+| `GET /v1/schema` | JSON | 各類資料模型型別的數量，並附 64 個範例型別名稱 |
+| `GET /openapi.json` | JSON | 目前啟用之 Torii HTTP 路由的 OpenAPI 文件 |
+| `GET /v1/parameters` | JSON | 節點參數快照 |
+| `GET /v1/node/capabilities` | JSON | 節點能力與資料模型的中繼資料 |
+| `GET /v1/accounts/capabilities` | JSON | 網路身分與簽署演算法，無須帳戶即可讀取 |
+| `GET /v1/time/now` | JSON | 網路時間快照，包含偏移量與信賴度 |
+| `GET /v1/time/status` | JSON | 時間同步診斷資料；需要維運人員簽章 |
+
+共識准入可用時，`/readyz` 會回傳 `Ready`。當共識驅動程式不存在或已停止、節點以緊急 Fast 模式執行，或已啟用的 ISO 20022 橋接服務無法持久保存其稽核記錄時，則會回傳 `503`。請使用 `/readyz` 控管流量，並使用 `/livez` 決定是否重新啟動。
+
+SSE 路由會回應 `Accept: text/event-stream`：
 
 ```http
-Accept: text/event-stream, application/json
+Accept: text/event-stream
 ```
 
-Torii 首先在請求層上談判 JSON 或 Norito 的代表性,然後驗證原生`text/event-stream`響應.因此只傳送`text/event-stream`被拒絕使用`406`;[流事件操作指南](/zh-hant/cookbook/stream-events.md)使用完整標題.
+只接受其他媒體類型的請求會遭到拒絕，並回傳 `406`。如果無法開啟串流，例如因為身分驗證失敗，Torii 會回傳一般的 JSON 錯誤封套及其自身的狀態碼。事件串流與區塊串流不會為 `Last-Event-ID` 保留重放日誌：`/v1/events/sse` 與 `/v1/events/ws` 只傳遞訂閱之後發生的事件，而 `/v1/blocks/stream` 會從其訂閱請求中指定的區塊高度繼續。WebSocket 用戶端會提出子協定 `iroha-norito-v1`。完整的用戶端請參閱[串流事件範例](/zh-hant/cookbook/stream-events.md)。
 
-`/openapi.json`是該方案中表示的路線的生成合同,而不是完整的運營探測器庫存.當前文件遺漏了`/livez`和`/readyz`,其 `/health`描述可能會落後於準備處理器從現場文件生成路線客戶端,但直接對執行節點和固定處理器進行活力和準備驗證.確切的表面仍然取決於構建功能和執行階段配置.使用 [Torii API 控制檯](/zh-hant/reference/torii-api-console.md)來載入該現場文件,測試 JSON 路線,複製 curl 請求,並從當前的方案中生成客戶端程式碼.
+`/openapi.json` 是為結構描述中的路由產生的規格，而不是完整的路由清單。節點會省略其建置版本未包含的操作，而且部分已掛載的路由（例如公開的 SoraFS 閘道與代管應用程式閘道）並未列於此文件中。請從執行中節點的文件產生路由用戶端。使用 [Torii API 主控台](/zh-hant/reference/torii-api-console.md)可載入該即時文件、測試 JSON 路由、複製 curl 請求，並依目前的結構描述產生用戶端程式碼。
 
-每個名單支援的 OpenAPI 操作都包含一個`x-iroha-route-auth`物件.名單支援 MCP 的工具都暴露出與 `_meta["iroha/routeAuth"]`相同的合同.兩個投影都攜帶`schemaVersion`, `stableRouteId`, `authentication`和 `admission`.處理版本 `1`作為一個準確的合同:拒絕不支援的 `schemaVersion` 而不是猜測其認證或錄取標籤應該如何解釋.路線後設資料描述了請求邊界;它不會取代該邊界所要求的憑證.
+每個以目錄為依據的 OpenAPI 操作都包含 `x-iroha-route-auth` 物件。以目錄為依據的 MCP 工具則以 `_meta["iroha/routeAuth"]` 公開相同的資訊。兩種投影都帶有 `schemaVersion`、`stableRouteId`、`authentication` 與 `admission`。請將版本 `1` 視為精確的格式：遇到不支援的 `schemaVersion` 時應予以拒絕，而不要猜測應如何解讀其身分驗證或准入標籤。路由中繼資料描述的是請求邊界，並不能取代該邊界所需的認證資訊。
 
-## 試看直播 Taira 路線 {#try-live-taira-routes}
+## 身分驗證一覽 {#authentication-at-a-glance}
 
-公共的 Taira 測試網暴露出應用客戶端僅用於閱讀探索的相同的 Torii JSON 表面.這些命令不需要金鑰:
+`authentication` 標籤說明路由預期的認證資訊：
+
+| `authentication` | 呼叫者傳送的內容 |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `unauthenticated` | 不需要任何路由專屬內容 |
+| `torii_default` | 預設不需要任何內容；當節點設定 `torii.require_api_token` 時，則為 `x-api-token` 標頭 |
+| `canonical_account_signature` | 已註冊帳戶的[應用程式帳戶標頭](#app-account-request-protocol) |
+| `optional_canonical_account_signature` | 公開資料空間不需要任何內容；若要包含帳戶可以讀取的受限資料空間，則為應用程式帳戶標頭 |
+| `canonical_signed_body` | 本身已簽署的本文，例如交易或已簽署的查詢 |
+| `operator_signature` | 允許清單中某把金鑰的[維運人員標頭](#operator-request-protocol) |
+| `operator_credential_exchange` | 用於維運人員工作階段路由的 WebAuthn 註冊或登入資料 |
+| `onboarding_token` | `x-iroha-onboarding-token` 中的專用權杖，用於受贊助的帳戶開通 |
+| `identity_bound_signature` | 由特定驗證節點或受治理的稽核者金鑰產生的維運人員式簽章 |
+| `protocol_handshake` | 由協定定義的認證資訊，例如 Connect 工作階段權杖或 SoraFS 串流權杖 |
+| `manifest_conditional_content` | 公開的內容檔案包不需要任何內容；受角色或贊助者限制的檔案包則需要應用程式帳戶標頭 |
+| `nested_route_authentication` | MCP 工具呼叫所選路由的認證資訊，以工具引數傳入 |
+
+API 權杖是全節點的控制措施。啟用後，除了表中的認證資訊之外，還會另外套用。獨立私有資料空間的根一律需要 API 權杖。
+
+## 試用線上 Taira 路由 {#try-live-taira-routes}
+
+公開的 Taira 測試網提供與應用程式用戶端相同的 Torii JSON 介面，可用於唯讀探索。這些命令不需要金鑰：
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -72,7 +103,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{abi_version, data_model_version, query: .query.aggregate.supported_resources}'
 ```
 
-試看資源對當前世界狀況:
+嘗試針對目前的世界狀態讀取資源：
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/domains?limit=5" \
@@ -82,76 +113,210 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=5" \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-如果公開測試網路路線返回 `502`,時間停止,或報告一個和的佇列,將其視為端點可用性問題,然後在調整客戶端程式碼之前再嘗試.
+如果公開測試網路由回傳 `502`、逾時或回報佇列飽和，請將其視為端點可用性問題，稍後重試，然後再對您的用戶端程式碼進行偵錯。
 
-## 達成共識和執行階段端點 {#consensus-and-runtime-endpoints}
+## 共識與執行階段端點 {#consensus-and-runtime-endpoints}
 
-下面的每個 Sumeragi 路線都需要運營商請求籤名.狀態,診斷,流,領導者,關鍵, QC 和引數路線也需要設定遠端測量功能.
+下列每個 Sumeragi 路由都需要維運人員請求簽章。除了佐證資料路由之外，所有這些路由還需要啟用遙測的建置版本，以及會公開這些路由的[遙測設定檔](#telemetry-profiles)。
 
-|端點|格式| 用途                                                 |
-| ----------------------------------------- | -------------- | ------------------------------------------------------- |
-|`GET /v1/sumeragi/status`|Norito 或 JSON |權威的減產者持有的共識狀態|
-|`GET /v1/sumeragi/diagnostics`|JSON|無權威的管道,排隊和通道診斷|
-| `GET /v1/sumeragi/status/sse` | SSE | 持續的權威共識狀態串流 |
-|`GET /v1/sumeragi/leader`|JSON|目前的領導資訊 |
-|`GET /v1/sumeragi/qc`|Norito 或 JSON |最高的和鎖定的數證書快照|
-|`GET /v1/sumeragi/consensus-keys`|JSON|活躍的共識金鑰|
-|`GET /v1/sumeragi/bls-keys`|JSON|活躍的 BLS 共識金鑰|
-|`GET /v1/sumeragi/params`|JSON| 連鎖電流 Sumeragi 引數                    |
-|`GET /v1/sumeragi/evidence`|JSON|選擇性按查詢字串過的證據記錄|
-|`GET /v1/sumeragi/evidence/count`|JSON|證據記錄數量|
-|`GET /v1/runtime/abi/active`|JSON|活躍執行階段描述器 ABI |
-|`GET /v1/runtime/abi/hash`|JSON|活躍執行階段 ABI 雜湊|
-|`GET /v1/runtime/metrics`|JSON|執行階段指標快照|
-|`GET /v1/runtime/upgrades`|JSON|執行階段升級列表|
-|`POST /v1/runtime/upgrades/propose`|JSON|提議升級執行階段|
-|`POST /v1/runtime/upgrades/activate/{id}`|JSON|啟動擬議的執行階段升級|
-|`POST /v1/runtime/upgrades/cancel/{id}`|JSON|取消擬議的執行階段升級|
+| 端點 | 格式 | 用途 |
+| --------------------------------- | -------------- | ------------------------------------------------------- |
+| `GET /v1/sumeragi/status` | Norito 或 JSON | 由狀態縮減器維護、作為依據的共識狀態 |
+| `GET /v1/sumeragi/diagnostics` | JSON | 僅供參考的管線、佇列與通道診斷資料 |
+| `GET /v1/sumeragi/status/sse` | SSE | 作為依據的共識狀態的連續串流 |
+| `GET /v1/sumeragi/lanes` | Norito 或 JSON | 已提交的通道，以及此節點對每條通道的執行個體 |
+| `GET /v1/sumeragi/consensus-keys` | JSON | 有效的共識金鑰 |
+| `GET /v1/sumeragi/bls-keys` | JSON | 有效的 BLS 共識金鑰 |
+| `GET /v1/sumeragi/params` | JSON | 目前鏈上的 Sumeragi 參數 |
+| `GET /v1/sumeragi/evidence` | JSON | 佐證資料記錄，可選擇以查詢字串篩選 |
+| `GET /v1/sumeragi/evidence/count` | JSON | 佐證資料記錄的數量 |
 
-## 應用程式和 SORA 路線家庭 {#app-and-sora-route-families}
+目前的回合、領導者、鎖定與已提交高度，都是狀態快照的欄位。若要從驗證節點集合之外驗證最終性，請使用 `/v1/bridge/finality/*` 證明，而不是維運人員診斷資料。
 
-當 Torii 用面向應用程式的功能集構建時,它會暴露在探索者, SORA 服務,橋樑流量,證明和儲存的額外 JSON 家庭中.這些家庭並非所有網路配置檔案都啟用.
+執行階段升級是受治理的變更集。下列路由絕不會啟用變更集：它們只草擬提案與鑑證供本機簽署，而網路會在已核准變更集的生效高度套用該變更集。
 
-`/openapi.json`描述了在生成的app-API 目錄中註冊的路線;它對所包含的條目是權威的,而不是每個安裝的路線. 特別是公共局域 SoraFS CID 和已知路線在生成的檔案之外安裝,必須直接進行探測.
+| 端點 | 身分驗證 | 用途 |
+| --------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| `GET /v1/runtime/abi/active` | 帳戶簽章 | 目前啟用的 IVM ABI 版本 |
+| `GET /v1/runtime/abi/hash` | 無 | 目前啟用的 IVM ABI 雜湊 |
+| `GET /v1/runtime/metrics` | 帳戶簽章 | 執行階段指標快照 |
+| `GET /v1/runtime/release` | 維運人員簽章 | 此節點的發行版本，以及它能否執行目前與已排定的選用內容 |
+| `GET /v1/runtime/upgrades` | 維運人員簽章 | 已提交的執行階段選用內容，以及每個已記錄的變更集 |
+| `POST /v1/runtime/upgrades/draft` | 維運人員簽章 | 草擬變更集，以啟用此發行版本隨附的新增項目 |
+| `POST /v1/runtime/upgrades/propose` | 維運人員簽章 | 草擬用於排定變更集的 SORA 議會提案 |
+| `POST /v1/runtime/upgrades/attest/{id}` | 維運人員簽章 | 草擬此驗證節點的聲明，表明其發行版本支援已排定的變更集 |
+| `POST /v1/runtime/upgrades/cancel/{id}` | 維運人員簽章 | 草擬用於撤回已排定變更集的提案 |
+| `POST /v1/runtime/migrations/draft` | 維運人員簽章 | 草擬儲存遷移的一個步驟 |
+| `GET /v1/runtime/containments` | 維運人員簽章 | 緊急圍堵及其狀態 |
+| `GET /v1/runtime/boundaries` | 維運人員簽章 | 歷史邊界：採用錨點、啟動下限與檢查點 |
+| `GET /v1/runtime/checkpoint/package` | 維運人員簽章 | 此節點提供給新節點之檢查點套件的描述元 |
 
-|路線家族| 用途                                                                                                                   |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-|`/v1/accounts/*`, `/v1/domains/*`,`/v1/assets/*` |JSON 閱讀,查詢輔助器,登入輔助器以及投資組合或持有者的檢視|
-|`/v1/nfts/*`, `/v1/rwas/*`,`/v1/confidential/*` |NFT,現實資產,以及機密資產檢視|
-|`/v1/aliases/*`, `/v1/assets/aliases/*`,`/v1/sns/*`, `/v1/identifiers/*` |姓名,別名和識別符解析度|
-|`/v1/explorer/*`|基於探索器的帳戶,資產,區塊,交易,指令,指標和流量檢視.|
-|`/v1/transactions/*`, `/v1/pipeline/*`,`/v1/iso20022/*` |交易歷史,管道恢復或狀態以及 ISO 20022助理|
-|`/v1/contracts/*`|合同程式碼,部署,捆綁,呼叫,檢視,事件,活動,推進和狀態路線|
-|`/v1/multisig/*`, `/v1/controls/*` |多簽署的提案,批准和轉移控制輔助者 |
-|`/v1/bridge/*`, `/v1/ledger/*`,`/v1/proofs/*` |終止性,狀態證明,區塊證明,證明保留和證明查詢路線|
-|`/v1/da/*`|資料可用性攝入,清單,證明政策,承諾和明確意圖 |
-|`/v1/zk/*`|ZK 根,證明驗證, IVM 證明,投票計數,驗證鑰匙,證明記錄和附件 |
-|`/v1/gov/*`, `/v1/ministry/*` |管理提案,投票表,理事會狀態,保護名字空間,議程建議,頒佈和最終制定|
-|`/v1/nexus/*`, `/v1/sccp/*` |Nexus 通道,資料空間和跨鏈防護輔助員|
-|`/v1/musubi/*`|Musubi 包裝登錄檔閱和指令製造商|
-|`/v1/subscriptions/*`|訂閱計劃,訂閱生命週期,使用和收費助手|
-|`/v1/sorafs/*`, `/sorafs/*`,`/.well-known/sorafs/*` |SoraFS 供應商的發現,能力驗證,釘選,儲存收集和公開內容服務 |
-|`/v1/soracloud/*`, `/v1/soradns/*`,`/soradns/*`, `/api/*` |SoraCloud 服務生命週期,私人計算/模型流量,公開發現和託管應用程式路由 |
-|`/v1/connect/*`, `/v1/vpn/*` |Iroha 連線會話, WebSocket 運輸,VPN 會議,個人資料和收據|
-|`/v1/app-api/*`, `/v1/api/*`,`/v1/content/*` |應用程式 API 繫結和捆綁/CID 支援的內容路由 |
-|`/v1/operator/*`, `/v1/mcp` |運營商認證和本地 MCP JSON-RPC 橋樑 |
-|`/v1/offline/*`, `/v1/repo/*`,`/v1/space-directory/*`, `/v1/ram-lfe/*` |線上準備,儲存協議,資料空間清單和[RAM-LFE 助手](/zh-hant/blockchain/ram-lfe.md#torii-routes) |
-|`/v1/kaigi/*`, `/v1/webhooks/*`,`/v1/notify/*`, `/v1/telemetry/*` |合作,網路連線,推送通知和直播遠端測量整合|
+## 應用程式與 SORA 路由系列 {#app-and-sora-route-families}
 
-## 帳戶身份驗證、可見性和 Explorer 遊標 {#account-authentication-visibility-and-explorer-cursors}
+當 Torii 以面向應用程式的功能組合建置時，會公開更多 JSON 路由系列，供區塊瀏覽器、SORA 服務、跨鏈橋流程、證明與儲存使用。標準節點建置版本包含該功能組合，但只有在網路具備相應的狀態或服務時，各系列才會提供有用的回應。
 
-### 應用程式帳戶請求協議 {#app-account-request-protocol}
+`/openapi.json` 描述已在產生的應用程式 API 目錄中註冊的路由；對於其中所含的項目，它具有權威性，但並不涵蓋處理程序所掛載的每個路由。特別是，公開的本機 SoraFS CID 與 well-known 路由掛載於該份產生的文件之外，必須直接探測。
 
-面向應用程式的路由接受下列三種形式之一：不帶任何驗證標頭、一個直接單一金鑰證明，或一個多重簽章見證。每個驗證標頭最多隻能出現一次。
+下列各表依工作將所有系列分組。「帳戶」表示[應用程式帳戶標頭](#app-account-request-protocol)，「選用帳戶」表示未簽署的請求只能看到公開資料空間，「維運人員」表示[維運人員標頭](#operator-request-protocol)，而「無」表示只套用全節點的 API 權杖。[API 主控台](/zh-hant/reference/torii-api-console.md)列出每個系列的其餘路由。
 
-為了得到直接的證明,請把四個標題都放在一起:
+名稱包含 `draft`、`prepare`、`plan`、`propose` 或 `instructions` 的路由，會回傳未簽署的指令或交易，供呼叫者在本機檢查並簽署。Torii 絕不接受私鑰。
 
-- `X-Iroha-Account`:正確的規範小字母 `0x`帳戶地址六字母或活躍的規範 ASCII 帳戶別名. I105 文字不安全作為一個 HTTP 欄位值;使用規範六字母拼寫為該帳戶.
-- `X-Iroha-Signature`:嚴格填充的64基簽名有效載荷.
-- `X-Iroha-Timestamp-Ms`：規範的無符號十進位 Unix 毫秒時間戳，且位於設定的時鐘偏差視窗內。
-- `X-Iroha-Nonce`: 1至256可列印 ASCII 位元組 (`0x21` 透過 `0x7e`),在重播視窗中是唯一的.
+### 帳戶、名稱與身分 {#accounts-names-and-identity}
 
-已註冊的單鍵控制器簽署了這些位元組:
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| ---------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/v1/accounts/*` | 選用帳戶 | 列出帳戶，並讀取單一帳戶的資產、歷史、交易、角色與權限；`/v1/accounts/{uaid}/portfolio` 會合計單一通用帳戶 ID 之下所有帳戶的持有量 |
+| `/v1/accounts/{account_id}/signing-key` | 無 | 讀取帳戶所註冊的鏈外簽署金鑰（如有） |
+| `/v1/accounts/onboard/*` | 開通權杖 | 建立由贊助者支付費用的帳戶；`/v1/accounts/onboarding/readiness` 會回報該服務是否已就緒 |
+| `/v1/accounts/faucet/*` | 工作量證明謎題 | 在設有水龍頭的網路上請求測試資金；從 `/v1/accounts/faucet/puzzle` 開始 |
+| `/v1/accounts/recovery/*` | 帳戶 | 設定守護人，並提議、核准、取消或最終確認更換遺失的控制者 |
+| `/v1/aliases/*` | 帳戶；`resolve` 與 `by-account` 為選用帳戶 | 解析帳戶別名，並規劃別名的設定、續租與自動續租 |
+| `/v1/sns/*` | 無 | 讀取 SORA Name Service 的名稱與後綴政策 |
+| `/v1/identifiers/*`、`/v1/identifier-policies` | 解析時為帳戶；政策與收據為無 | 依已發布的政策，將加密的識別碼（例如電話號碼）解析為帳戶 |
+| `/v1/multisig/*` | 帳戶 | 提議、核准、取消及查詢多重簽章提案 |
+| `/v1/roles` | 選用帳戶 | 列出角色及其權限 |
+| `/v1/space-directory/*` | 讀取時為選用帳戶；草擬時為帳戶 | 讀取或草擬將通用帳戶 ID 繫結至資料空間的資訊清單 |
+
+### 資產與支付 {#assets-and-payments}
+
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| --------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `/v1/domains` | 選用帳戶 | 列出與查詢網域 |
+| `/v1/assets/*` | 選用帳戶；`transfer` 為帳戶 | 讀取資產定義、持有者與異動，解析資產別名，以及準備或送出移轉 |
+| `/v1/nfts`、`/v1/rwas` | 選用帳戶 | 列出與查詢 NFT 及現實世界資產批次 |
+| `/v1/nft-offers/*` | 無 | 讀取一次性的 NFT 出售要約，以及原生 NFT 市場是否可用 |
+| `/v1/bonds/*` | 無 | 讀取債券及其持有者的權益 |
+| `/v1/confidential/assets/{definition_id}/transitions` | 無 | 讀取機密資產的政策轉換 |
+| `/v1/controls/asset-transfer/query` | 帳戶 | 讀取適用於資產移轉的凍結與限額控制 |
+| `/v1/repo/agreements` | 清單為無；查詢時為帳戶 | 列出附買回協議 |
+| `/v1/subscriptions/*` | 讀取時為無；變更時為帳戶 | 讀取方案與訂閱，記錄使用量，以及收費、暫停、恢復或取消 |
+| `/v1/retail/recipients/*` | 帳戶 | 透過維運人員設定的銀行路由查找收款人 |
+| `/v1/fees/quote`、`/v1/fee-sponsor-programs/by-id`、`/v1/fee-sponsor-enrollments/by-id` | 帳戶 | 為交易的費用意圖取得報價，並讀取費用贊助方案與加入資格 |
+| `/v1/validation-fee/*` | 帳戶 | 取得驗證費報價，並讀取帳戶的每月狀態、對帳單、收據與治理提案 |
+| `/v1/kagemusha/*` | 帳戶 | 為離線現金錢包辦理加入，並復原其儲值收據與帳本最終性 |
+| `/v1/iso20022/*` | 維運人員，另需參與者或稽核角色 | 送出並追蹤 [ISO 20022 訊息](#iso-20022-bridge) |
+
+### 交易、歷史與證明 {#transactions-history-and-proofs}
+
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| --------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/v1/pipeline/*` | 送出時為已簽署的本文；`status` 為無；復原與預檢為維運人員 | 送出交易，並追蹤其在管線中的進度 |
+| `/v1/transactions/query` | 選用帳戶 | 查詢已提交的交易，由新到舊排列 |
+| `/v1/explorer/*` | 選用帳戶；`metrics` 為帳戶 | 帳戶、資產、網域、區塊、交易與指令的[區塊瀏覽器檢視](#ledger-visibility-and-explorer-cursors)，並提供 SSE 串流 |
+| `/v1/ledger/*` | `headers`、`state` 與 `state-proof` 為無；區塊與區塊證明為帳戶 | 讀取區塊標頭、狀態根，以及證明某項目屬於某區塊的證明 |
+| `/v1/bridge/finality/*` | 無 | 讀取可由驗證節點集合之外的用戶端驗證的最終性證明與證明組合 |
+| `/v1/proofs/*` | 單一證明為無；查詢時為已簽署的本文；`retention` 為維運人員 | 讀取已驗證證明的記錄 |
+| `/v1/zk/*` | 金鑰、證明與標籤為無；其餘為帳戶 | 讀取驗證金鑰與證明記錄、儲存證明附件，以及驗證一批證明 |
+| `/v1/privacy/*` | `capabilities` 為帳戶；核發時為發行者認證資訊 | 讀取隱私協定的能力，並在部署已設定發行者時核發匿名認證資訊 |
+| `/v1/triggers/*` | `completed` 為維運人員；生命週期證明為無 | 讀取已完成的觸發器執行記錄與觸發器生命週期見證資料 |
+| `/v1/amx/debit-approval/{height}` | 持有 `CanReadAllLedgerData` 的帳戶 | 證明某個高度上一筆原子跨資料空間交易的扣款核准 |
+
+### 合約、治理與應用程式 {#contracts-governance-and-applications}
+
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| --------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/v1/contracts/*` | 活動、事件與彙總資料為選用帳戶；`state` 為無；其餘為帳戶 | 呼叫、模擬、檢視及檢查[智慧合約](/zh-hant/blockchain/smart-contracts.md) |
+| `/v1/gov/*` | 大多數路由為帳戶；匿名選票為無 | 讀取公投、鎖定與計票結果，草擬議會提案與轉換，以及投票；`/v1/gov/stream` 會串流更新 |
+| `/v1/ministry/agenda/proposals/*` | 帳戶 | 草擬與讀取資訊部的議程提案 |
+| `/v1/musubi/*` | 帳戶 | 在 `queries/` 之下查詢 Musubi 套件登錄庫，並在 `instructions/` 之下建構其指令 |
+| `/v1/games/*` | 無 | 讀取支援的遊戲設定檔、工作階段與工作階段證明 |
+| `/v1/ram-lfe/*` | 政策為無；執行時為帳戶 | 執行[隱藏函式程式](/zh-hant/blockchain/ram-lfe.md#torii-routes)並驗證其收據 |
+| `/v1/soracles/*` | 無 | 讀取預言機資料饋送、其歷史，以及最新的 DeFi 鑑證 |
+| `/v1/connect/*` | Connect 工作階段權杖 | 在應用程式與錢包之間建立 [Iroha Connect](/zh-hant/cookbook/wallet-connect.md) 工作階段，並中繼其 WebSocket 訊框 |
+| `/v1/kaigi/*` | 請參閱 [Kaigi 工作階段](#kaigi-sessions) | 讀取會議記錄、信令中繼資料與中繼狀態 |
+| `/v1/notify/devices` | 帳戶 | 註冊或移除接收推播通知的裝置 |
+| `/v1/webhooks/*` | 維運人員 | 註冊、列出或刪除 webhook |
+| `/v1/mcp` | 所選工具之路由的身分驗證 | 將 Torii 路由提供為 Model Context Protocol 工具；預設設定檔為 `read_only`，並會隱藏維運人員路由 |
+
+### Nexus、跨鏈橋與儲存 {#nexus-bridges-and-storage}
+
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/v1/nexus/*` | 生命週期、質押與公開通道為無；隱私結算為帳戶或身分繫結簽章 | 讀取資料空間生命週期、驗證節點、質押量與待領獎勵；準備質押；執行隱私結算與隱私兌換 |
+| `/v1/sccp/*` | 無 | 讀取 SCCP 的輕量用戶端、委員會、訊息、證明、控制措施與治理就緒狀態 |
+| `/v1/da/*` | 資訊清單、承諾與政策為無；匯入或證明時為帳戶 | 匯入[資料可用性](/zh-hant/blockchain/sora-nexus-services.md)酬載，並證明或驗證其承諾 |
+| `/v1/sorafs/*` | 依工作而定 | 釘選、發布、修復及稽核已儲存的內容；探索提供者；追蹤申訴、內容審核、計費與透明度報告 |
+| `/routing/v1/*` | 無 | 尋找某個內容 ID 的提供者，或某個對等節點的位址 |
+| `/sorafs/cid/{cid}`、`/.well-known/sorafs/manifest` | 無 | 由此節點提供 SoraFS 內容 |
+| `/v1/evidence/*` | 獲指派之陪審員、稽核者或審查者的帳戶 | 在限時工作階段、法務保留與存取日誌的控管下，檢視 SoraFS 內容審核的佐證資料 |
+| `/v1/soracloud/*` | 帳戶；公開探索為無 | 部署與運作 SoraCloud 服務、應用程式、代理程式、模型與訓練工作 |
+| `/v1/content/{bundle}/{path}` | 依檔案包的資訊清單而定 | 提供鏈上內容檔案包中的檔案 |
+| `/api/*`、`/v1/app-api/*`、`/v1/api/cid/*` | 由代管服務設定 | 將請求路由至在 SoraCloud 上代管的應用程式 |
+| `/v1/soradns/directory/*` | 無 | 讀取最新的 SoraDNS 解析器目錄及其事件 |
+| `/v1/vpn/*` | 帳戶；`profile` 為無 | 取得報價並開啟 SoraNet VPN 工作階段，以及讀取其收據 |
+| `/v1/soranet/privacy/*` | 維運人員 | 收集保護隱私的中繼遙測資料 |
+
+SCCP 是 SORA 跨鏈協定。其路由只讀取已提交的狀態；移轉需要由議會啟用的路由，而且此協定尚不具備正式環境資格。
+
+### 節點運作 {#node-operation}
+
+| 路由系列 | 身分驗證 | 用途與主要路由 |
+| ------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `/v1/node/*` | `capabilities` 為無；投影為維運人員或帳戶 | 讀取節點的 ABI 版本、資料模型版本與查詢能力 |
+| `/v1/configuration`、`/v1/policy` | 維運人員 | 讀取目前使用中的節點設定與准入政策 |
+| `/v1/operator/auth/*` | WebAuthn；管理認證資訊時為維運人員 | 註冊維運人員安全金鑰，並開啟[維運人員工作階段](#operator-request-protocol) |
+| `/v1/telemetry/*` | 無 | 讀取最新的對等節點遙測快照，或串流即時網路遙測資料 |
+| `/v1/sumeragi/*`、`/v1/runtime/*` | 請參閱[共識與執行階段](#consensus-and-runtime-endpoints) | 觀察共識並準備執行階段升級 |
+| `/v1/debug/*`、`/debug/pprof/profile` | 維運人員 | 檢查跨資料空間的證明快取；CPU 分析需要具有 `profiling-endpoint` 功能的建置版本 |
+
+### 管線狀態讀取限制 {#pipeline-status-read-limits}
+
+`GET /v1/pipeline/transactions/status` 可能會因資源限制而拒絕讀取：
+
+- **413、`history_read_exceeds_request_budget`**：必要的歷史項目超出請求預算。`details.field` 指出資源，`details.actual` 是所需數量，而 `details.expected` 是限制。回應不含重試提示；以相同預算重複相同的請求，無法解決此限制。
+- **429**：本機讀取容量不足，無法完成請求。請依照 `Retry-After` 與相符的 `details.retry_after_seconds` 提示等待，然後再重試。
+
+這兩種拒絕都不能證明交易不存在，也不能確定最終的執行結果。
+
+## 集合查詢 {#collection-queries}
+
+列出集合的路由，例如 `/v1/accounts`、`/v1/assets/definitions`、`/v1/nfts`、`/v1/transactions/query` 與 `/v1/subscriptions`，共用同一種查詢語言。請將控制項作為查詢參數傳送至 `GET` 路由，或作為 JSON 成員傳送至對應的 `POST .../query` 路由。
+
+| 控制項 | 意義 |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `filter` | 針對資料列欄位的條件，最多 32 KiB |
+| `sort` | 最多 8 個以逗號分隔的欄位；開頭加上 `-` 表示遞減排序 |
+| `select` | 最多 64 個要回傳的欄位 |
+| `limit` | 每頁的資料列數；除非維運人員變更，否則預設值為 100，上限為 500 |
+| `cursor` | 上一頁的 `next_cursor` 值 |
+| `include_total` | 計算所有相符的資料列，並以 `total` 回傳數量 |
+| `aggregate` | 僅限 `POST`：將資料列分組，並計算 `count`、`sum`、`min`、`max`、`avg` 或 `distinct_count` |
+
+篩選條件以 `=`、`!=`、`<`、`<=`、`>`、`>=`、`in`、`not in`、`is null` 或 `exists()` 比較欄位，並以 `and`、`or` 與 `not` 組合條件。回應一律具有相同的形狀：
+
+```json
+{ "items": [], "next_cursor": null }
+```
+
+請持續讀取，直到 `next_cursor` 為 `null`。某一頁可能筆數不足或為空，但仍有下一頁。歷史集合（例如交易、帳戶歷史、資產異動與合約事件）會先回傳最新的資料列，並拒絕 `sort`、`include_total` 與 `aggregate`。
+
+Torii 不會默默忽略任何內容：未知的參數、集合未公開的欄位或格式錯誤的值，都會回傳 `400`，並附上指明控制項的代碼，例如 `invalid_filter` 或 `invalid_cursor`。檢查過多資料列的查詢會失敗並回傳 `query_scan_limit_exceeded`，此時請縮小篩選條件的範圍。[集合查詢規格](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)列出每個集合的欄位。
+
+## 帳戶身分驗證、可見性與區塊瀏覽器游標 {#account-authentication-visibility-and-explorer-cursors}
+
+### 應用程式帳戶請求協定 {#app-account-request-protocol}
+
+<FlowScene name="signedRequest">
+
+1. 用戶端為單一網路建構請求位元組並加以簽署。
+2. 請求帶有帳戶、公鑰、簽章、時間與 nonce。
+3. Torii 會檢查金鑰是否屬於該帳戶、簽章是否有效，以及請求是否為近期的新請求。
+4. Torii 只讀取此帳戶可以查看的資料空間。
+5. 用戶端收到結果。
+
+</FlowScene>
+
+面向應用程式的路由接受下列其中一種：不帶任何身分驗證標頭、一份直接的單一金鑰證明，或一份多重簽章見證資料。每個身分驗證標頭最多只能出現一次。
+
+若要直接證明，請同時傳送全部五個標頭：
+
+- `X-Iroha-Account`：確切的規範小寫 `0x` 帳戶位址十六進位形式，或有效的規範 ASCII 帳戶別名。I105 文字用作 HTTP 欄位值並不安全；請使用該帳戶的規範十六進位寫法。
+- `X-Iroha-Public-Key`：簽署者的規範公鑰位元組，不含演算法標記，採用嚴格且帶填補的 base64。帳戶 ID 是對控制者的承諾，不包含金鑰，因此請求必須提供該金鑰。
+- `X-Iroha-Signature`：採用嚴格且帶填補之 base64 的簽章酬載。
+- `X-Iroha-Timestamp-Ms`：規範的無號十進位 Unix 時間戳記，以毫秒為單位，且位於所設定的時鐘差異容許範圍內。
+- `X-Iroha-Nonce`：1 至 256 個可列印的 ASCII 位元組（`0x21` 至 `0x7e`），在重放時間範圍內必須唯一。
+
+已註冊的單一金鑰控制者會簽署下列確切位元組：
 
 ```text
 iroha.app.request.network.v1\0 || <genesis-derived network_id[32]> ||
@@ -163,24 +328,26 @@ iroha.app.request.network.v1\0 || <genesis-derived network_id[32]> ||
 <nonce>
 ```
 
-規範查詢建構會將原始查詢剖析為 `application/x-www-form-urlencoded`（`+` 表示空格），對各鍵值對進行百分號解碼，按 `(key, value)` 排序，然後重新進行表單編碼。協定最多允許 64 個解碼後的鍵值對和 64 KiB 原始查詢文字。必須對傳輸時的確切本文位元組進行雜湊。不得在固定的 32 位元組網路 ID 與大寫方法之間插入分隔符號。
+建構規範查詢時，會將原始查詢剖析為 `application/x-www-form-urlencoded`（`+` 表示空格），對各鍵值對進行百分比解碼，依 `(key, value)` 排序，然後再次進行表單編碼。此協定最多准入 64 個解碼後的鍵值對與 64 KiB 的原始查詢文字。請依照實際傳輸的內容，對本文位元組計算雜湊。不要在固定的 32 位元組網路 ID 與大寫的方法之間插入分隔符號。
 
-V1 驗證器還會在剖析前將方法權杖限制為 32 位元組、將百分號編碼的要求路徑限制為 64 KiB，並將直接帳戶身分限制為 36 KiB。帳戶別名有更嚴格的結構限制：三個名稱區段及其分隔符號。超過任一限制會在簽章驗證或按來源大小配置記憶體之前導致驗證失敗。
+V1 驗證器還會在剖析之前，將方法權杖限制為 32 位元組、將百分比編碼的請求路徑限制為 64 KiB，並將直接帳戶身分限制為 36 KiB。帳戶別名有更嚴格的結構限制：三個名稱區段加上其分隔符號。超出任何界限時，會在驗證簽章或依來源大小配置記憶體之前，就使身分驗證失敗。
 
-多重簽章控制器必須改為將 `X-Iroha-Witness` 作為嚴格且帶填補的 Base64 規範 Norito 傳送，並省略 `X-Iroha-Signature`、`X-Iroha-Timestamp-Ms` 和 `X-Iroha-Nonce`。在此形式下，`X-Iroha-Account` 是選擇性的；如果存在，它必須等於見證中的 `subject_account`。`CanonicalRequestWitnessV1` 包含 `schema_version`、`subject_account`、`timestamp_ms`、`nonce`、從方法到本文摘要的精確網路要求位元組之 Iroha `Hash`（不含新鮮度欄位），以及最多 64 個成員簽章。每個成員都對不含簽章陣列之同一承載的規範 Norito 編碼簽章。已驗證成員必須滿足該帳戶目前的多重簽章原則。編碼後的見證上限為 1 MiB。
+網路啟用新增項目 `iroha.account.signing_key.v1` 之後，帳戶可以註冊獨立的鏈外簽署金鑰。這類帳戶只能以該金鑰驗證 Torii 請求：由其控制者簽署的請求與多重簽章見證資料都會遭到拒絕。此時，簽章涵蓋的是包覆請求且繫結特定用途的封套，而不只是請求位元組。請從 `GET /v1/accounts/{account_id}/signing-key` 讀取已註冊的金鑰及其世代編號，封套的說明則請參閱[簽署金鑰規格](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/account_signing_keys.md)。
 
-提供無身份驗證標題選擇匿名訪問.提供任何部分,混合,重複,錯形,過時或重播的證明失敗了身份驗證;它從來沒有回到匿名可見性.
+多重簽章控制者則必須改為傳送 `X-Iroha-Witness`，其內容為採用嚴格且帶填補之 base64 的規範 Norito，並省略 `X-Iroha-Public-Key`、`X-Iroha-Signature`、`X-Iroha-Timestamp-Ms` 與 `X-Iroha-Nonce`。在此形式中，`X-Iroha-Account` 為選用；若有提供，則必須等於見證資料的 `subject_account`。`CanonicalRequestWitnessV1` 包含 `schema_version`、`subject_account`、`timestamp_ms`、`nonce`、一個 Iroha `Hash`、最多 64 個成員簽章，以及帳戶的多重簽章政策。該雜湊涵蓋特定網路的確切請求位元組，直到本文摘要為止，但不含時效性欄位。每個簽章以索引指明其成員，並依遞增順序排列。每位成員都簽署同一份酬載的規範 Norito 編碼，但不含簽章與政策。Torii 會檢查政策是否與帳戶承諾相符，且經過驗證的成員必須滿足該政策。編碼後的見證資料上限為 1 MiB。
 
-### 運營商請求協議 {#operator-request-protocol}
+不提供任何身分驗證標頭，表示選擇匿名存取。提供任何不完整、混用、重複、格式錯誤、過時或重放的證明，都會使身分驗證失敗；絕不會退而採用匿名可見範圍。
 
-標記為經營者認證的路線需要所有四個單標頭:
+### 維運人員請求協定 {#operator-request-protocol}
 
-- `x-iroha-operator-public-key`:規範的 Iroha 多密碼公鑰.
-- `x-iroha-operator-timestamp-ms`:在毫秒的規範未簽名的Unix時刻標誌.
-- `x-iroha-operator-nonce`: 1至256個可列印的 ASCII 位元組,是重播視窗中的該鍵的唯一位元組.
-- `x-iroha-operator-signature`:嚴格填充的64基簽名有效載荷.
+標示為需要維運人員身分驗證的路由，要求以下四個標頭全部存在，且各出現一次：
 
-標頭值不得包含前後空白。維運人員金鑰對以下內容簽署：
+- `x-iroha-operator-public-key`：規範的 Iroha multihash 公鑰。
+- `x-iroha-operator-timestamp-ms`：以毫秒為單位的規範無號十進位 Unix 時間戳記。
+- `x-iroha-operator-nonce`：1 至 256 個可列印的 ASCII 位元組，在重放時間範圍內對該金鑰必須唯一。
+- `x-iroha-operator-signature`：採用嚴格且帶填補之 base64 的簽章酬載。
+
+標頭值的前後不得有空白字元。維運人員金鑰會簽署：
 
 ```text
 iroha.operator.http-request.network.v1\0 || <genesis-derived network_id[32]> ||
@@ -192,236 +359,247 @@ iroha.operator.http-request.network.v1\0 || <genesis-derived network_id[32]> ||
 <nonce>
 ```
 
-路徑,查詢,體格,時刻印章和nonce規則是應用程式協議使用的相同的規範規規則.關鍵也必須由 `[torii.operator_signatures]`:列出在 `allowed_public_keys`,或明確啟用`allow_node_key`當使用節點鍵時.重放快取飽和時，系統會以 `503 Service Unavailable` 採用失敗關閉策略。
+路徑、查詢、本文、時間戳記與 nonce 的規則，與應用程式協定所使用的規範規則相同。該金鑰還必須獲得 `[torii.operator_signatures]` 准入：將它列入 `allowed_public_keys`，或在使用節點金鑰時明確啟用 `allow_node_key`。重放快取飽和時一律拒絕，並回傳 `503 Service Unavailable`。
 
-準確的申請簽名是必須的. `[torii.operator_auth].enabled = true`, 每個普通運營商路線也需要有效的路線 `x-iroha-operator-session`; 什麼時候 `require_mtls = true`, 它還要求 `x-forwarded-client-cert` 任何一個因素都不能取代請求籤名.
+確切的請求簽章一律為必填。當 `[torii.operator_auth].enabled = true` 時，每個一般的維運人員路由還需要有效的 `x-iroha-operator-session`；當 `require_mtls = true` 時，則另外需要來自受信任入口的 `x-forwarded-client-cert`。這兩項因素都不能取代請求簽章。
 
-WebAuthn 註冊和登入使用以下四個 JSON 端點:
+WebAuthn 註冊與登入使用以下四個 JSON 端點：
 
-|方法和端點| 用途                                  |
+| 方法與端點 | 用途 |
 | --------------------------------------------- | ---------------------------------------- |
-|`POST /v1/operator/auth/registration/options`|開始 WebAuthn 憑證註冊|
-|`POST /v1/operator/auth/registration/verify`|驗證和堅持憑證|
-|`POST /v1/operator/auth/login/options`|開始 WebAuthn 身份驗證|
-|`POST /v1/operator/auth/login/verify`|驗證宣告,併發出會議.|
+| `POST /v1/operator/auth/registration/options` | 開始 WebAuthn 認證資訊的註冊 |
+| `POST /v1/operator/auth/registration/verify` | 驗證並持久保存認證資訊 |
+| `POST /v1/operator/auth/login/options` | 開始 WebAuthn 身分驗證 |
+| `POST /v1/operator/auth/login/verify` | 驗證聲明並核發工作階段 |
 
-配置 `torii.operator_auth.tokens` 用專門的啟動鏈值.在任何證書存在之前,請傳送一個為 `x-iroha-operator-token`開始首次註冊.該代幣從來不授權普通操作員路線,而聽取者`x-api-token`值永遠不會用於此流程.一旦一個憑證存在,註冊另一個憑證需要進行驗證的會話.登入驗證返回會話代幣以與每個新鮮的網路操作員請求籤名一起傳送.憑證在 `<torii.data_dir>/operator_auth/operator_webauthn.json`下保留.
+將 `torii.operator_auth.tokens` 設為專用的啟動值。在尚無任何認證資訊之前，請以 `x-iroha-operator-token` 傳送其中一個值，以開始第一次註冊。該權杖絕不會授權一般的維運人員路由，而接聽程式的 `x-api-token` 值也絕不會重複用於此流程。一旦已有認證資訊，若要再註冊其他認證資訊，就需要經過身分驗證的工作階段。登入驗證會回傳工作階段權杖，您須將其與每個針對確切網路新產生的維運人員請求簽章一併傳送。認證資訊會持久保存在 `<torii.data_dir>/operator_auth/operator_webauthn.json` 之下。維運人員可以使用 `GET /v1/operator/auth/credentials` 列出認證資訊，並使用 `DELETE /v1/operator/auth/credentials/{credential_id}` 移除其中一項。
 
-ISO 20022路線採用兩個獨立的檢查. 要求必須首先透過運營商許可名單和簽字協議; ISO 處理器則需要相同的金鑰,以佔據以下描述的準確參與者或審計角色.
+ISO 20022 路由會套用兩項獨立的檢查。請求必須先通過此維運人員允許清單與簽章協定；接著，ISO 處理常式會要求同一把金鑰具有下述確切的參與者角色或稽核角色。
 
-### 賬本可見性和探險器曲者 {#ledger-visibility-and-explorer-cursors}
+### 帳本可見性與區塊瀏覽器游標 {#ledger-visibility-and-explorer-cursors}
 
-應用程式面向賬本閱讀使用上述可選的應用程式帳戶邊界.未簽名請求只接收為公開配置的資料空間.有效的簽名請求新增連線到呼叫者的當前 UAID 的資料空間,每個受限的資料空間以準確的 `CanReadRestrictedDataspace { dataspace }`許可命名,或者所有路線,如果帳戶有 `CanReadAllLedgerData`.
+面向應用程式的帳本讀取使用上述選用的應用程式帳戶邊界。未簽署的請求只會取得設定為公開的資料空間。有效的已簽署請求還會加入繫結至呼叫者目前 UAID 的資料空間，以及由確切的 `CanReadRestrictedDataspace { dataspace }` 權限所指名的每個受限制資料空間；當帳戶具有 `CanReadAllLedgerData` 時，則加入所有路由。
 
-使用與呼叫者的授權主體相匹配的路線:
+使用與呼叫者授權相符的路由：
 
-|方法和端點|驗證和可見性|
-| ------------------------------------- | --------------------------------------------------------------- |
-|`POST /v1/transactions/visible/query`|卡通帳戶簽名;應用呼叫者的可見性|
-|`POST /v1/transactions/query`|運營商請求籤名;允許全球運營商檢視|
-|`GET /v1/triggers/completed`|運營商請求籤名;讀取節點本地完成記錄|
+| 方法與端點 | 身分驗證與可見範圍 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `POST /v1/transactions/query` | 選用帳戶簽章；套用呼叫者的可見範圍 |
+| `POST /v1/pipeline/transactions/details` | 已簽署的查詢本文；讀取單一交易的完整內容 |
+| `GET /v1/triggers/completed` | 維運人員請求簽章；從已提交的執行結果讀取觸發器完成記錄 |
 
-同一可見性物件會篩選帳戶、網域、資產定義、資產、NFT、RWA、持有者和 Explorer 讀取。不存在的物件與位於呼叫者可見路由之外的物件會刻意保持不可區分。只有交易所記錄的每個路由區段均可見時，才會顯示已提交的交易和指令歷程。因此，只要有一個參與方路由區段超出呼叫者範圍，混合資料空間交易就會被隱藏；缺失、過時或格式錯誤的路由內容僅對全域讀取者可見。
+同一個可見範圍物件會篩選帳戶、網域、資產定義、資產、NFT、RWA、持有者與區塊瀏覽器（Explorer）讀取。不存在的物件與位於呼叫者可見路由之外的物件，刻意設計為無法區分。只有在為交易記錄的每個路由分支都可見時，才會顯示已提交的交易與指令歷史。因此，即使只有一個參與分支超出呼叫者的範圍，也會隱藏混合資料空間的交易；遺失、過時或格式錯誤的路由情境，只有全域讀取者才能看見。
 
-由世界狀態支援的六個 Explorer 集合使用不透明的規範 base64url 鍵集遊標。預設頁面限制為 25，最大值為 100，每頁最多檢查 512 個候選鍵。每個遊標都繫結至其集合、篩選條件、規範最後鍵，以及呼叫者的可見路由集摘要，因此不能在另一個查詢中重放，也不能在呼叫者可見性發生變更後重放。
+在 SSE、WebSocket、合約事件與重放路徑上，Torii 會先套用此範圍，再套用使用者篩選條件、分頁、計數或投影。長時間運作的串流會隨帳本權限變更重新評估相同的授權，並在存取權遭撤銷後，以通用的授權失敗終止。
 
-區塊,交易,最新交易,指令和最新指令的歷史游標還會固定已提交快照的高度與區塊雜湊.響應顯示`pagination.limit`, `pagination.snapshot_height`, `pagination.snapshot_hash`, `pagination.next_cursor`,和 `pagination.has_more`.另一個路線或過濾器設定的導向器,改變的可見性摘要,或者節點不再可以驗證的快照被關閉.在阻塞工作者執行時,歷史掃描仍然存在於 Torii 的查詢錄取許可中.
+區塊瀏覽器集合接受[集合查詢](#collection-queries)的 `filter`、`select`、`limit` 與 `cursor` 控制項，並拒絕 `sort`、`include_total` 與 `aggregate`。以世界狀態為後端的集合（帳戶、網域、資產定義、資產、NFT 與 RWA）使用不透明的規範 base64url 鍵集游標。預設的每頁上限為 25，最大值為 100，而單一頁面最多檢查 512 個候選鍵。每個游標都與其集合、篩選條件、規範的最後一個鍵，以及呼叫者可見路由集合的摘要繫結，因此無法在其他查詢中重放，也無法在呼叫者的可見範圍變更之後重放。
 
-Explorer WebSocket 串流會發出經過篩選的摘要，並隨著帳本許可權變更重新計算可見性。原生 `GET /v1/blocks/stream` 路由有所不同：它會發出完整的已簽署區塊，在交握期間要求 `CanReadAllLedgerData`，並在該許可權後來遭到撤銷時關閉。不要將原生串流用於限定資料空間範圍的 Explorer。
+區塊、交易、最新交易、指令與最新指令的歷史游標，還會固定已提交快照的高度與區塊雜湊。每個回應都包含 `items` 與 `next_cursor`。如果游標屬於其他路由或篩選條件組合、可見範圍摘要已變更，或節點無法再驗證快照，則一律拒絕。在阻塞式背景工作執行期間，歷史掃描仍受 Torii 的查詢准入許可約束。
 
-## ISO 20022 橋 {#iso-20022-bridge}
+區塊瀏覽器的 SSE 串流會發出經過篩選的摘要，並隨著帳本權限變更重新計算可見範圍。原生的 `GET /v1/blocks/stream` 路由則不同：它會發出完整的已簽署區塊，在交握期間要求 `CanReadAllLedgerData`，並在該權限之後遭撤銷時關閉。請勿將原生串流用於資料空間範圍的區塊瀏覽器。
 
-Torii 將 ISO 20022橋暴露在 `/v1/iso20022/*`下,當應用程式面向 API 和橋執行階段啟用時.橋是故意設定的:它不是一個一般用途的 ISO 20022清算閘道器,而是用於將選定的支付訊息轉換為簽署的 Iroha 轉賬和跟蹤其賬本狀態的支援子集.
+即時的 `GET /v1/sumeragi/status/sse` 共識診斷串流，同樣不是匿名的資料空間資料來源。每次嘗試連線時，它都需要完整的四個維運人員簽章標頭。用戶端會為確切的串流 URI 產生新的簽章，且不會跟隨重新導向，也不會透過自動傳輸重試再次傳送已簽署的嘗試。
 
-在允許任何提交之前配置一個持久的本地 `torii.iso_bridge.store_dir`. 配置欄位僅是可選的,因此節點可以啟動只用於閱讀或診斷使用:每個認證的 ISO 提交都需要目錄,並且在沒有永續性或重播重播防護標記或富記錄寫失敗時返回可複試`503 Service Unavailable`.
+## ISO 20022 橋接服務 {#iso-20022-bridge}
+
+啟用面向應用程式的 API 與橋接執行階段時，Torii 會在 `/v1/iso20022/*` 之下公開 ISO 20022 橋接服務。此橋接服務刻意限制了範圍：它不是通用的 ISO 20022 清算閘道，而是受支援的子集，用於將選定的付款訊息轉換為 Iroha 上已簽署的原子結算，並追蹤其帳本狀態。
+
+在准入任何送出之前，請設定持久的本機 `torii.iso_bridge.store_dir`。此設定欄位之所以為選用，只是為了讓節點能夠啟動以供唯讀或診斷使用：每次經過身分驗證的 ISO 送出都需要該目錄；當持久保存功能不存在，或重放刪除標記或完整記錄寫入失敗時，會回傳可重試的 `503 Service Unavailable`。
 
 ### Torii ISO 20022 端點 {#torii-iso-20022-endpoints}
 
-|方法和端點| 用途                                                                                            |
+| 方法與端點 | 用途 |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-|`POST /v1/iso20022/pacs008`|提交 FI 到 FI 客戶信貸轉賬,並構建匹配的 Iroha 資產轉賬|
-|`POST /v1/iso20022/pacs009`|提交用於 PvP 或與證券相關的現金資助的 FI 到 FI 信用轉賬|
-|`POST /v1/iso20022/pacs002`|提交對方所擁有的支付狀態報告;結算需要提交的交易證據 |
-|`POST /v1/iso20022/pacs004`|提交對方所擁有的付款申報表|
-|`POST /v1/iso20022/camt056`|提交原始人的取消支付請求|
-|`POST /v1/iso20022/sese023`|提交證券結算說明|
-|`POST /v1/iso20022/sese024`|提交對方所有的證券結算狀態資訊 |
-|`POST /v1/iso20022/sese025`|提交對方持有的證券結算確認|
-|`POST /v1/iso20022/colr012`|提交一個擔保替代資訊|
-|`GET /v1/iso20022/messages/{msg_id}`|閱讀一條經典的橋樑記錄|
-|`GET /v1/iso20022/audit/messages`|閱讀"改"的資訊審計表|
-|`GET /v1/iso20022/messages/{msg_id}/pacs002`|將當前支付狀況歸納為 `pacs.002` XML |
-|`GET /v1/iso20022/messages/{msg_id}/pacs004`|提交當前支付申報表為 `pacs.004` XML |
-|`GET /v1/iso20022/messages/{msg_id}/camt029`|輸出當前取消解析度為 `camt.029` XML |
-|`GET /v1/iso20022/messages/{msg_id}/sese024`|轉換當前結算狀態為 `sese.024` XML |
-|`GET /v1/iso20022/messages/{msg_id}/sese025`|提交當前結算確認號為 `sese.025` XML |
+| `POST /v1/iso20022/pacs008` | 送出金融機構間（FI-to-FI）的客戶匯款，並建構對應的原子結算 |
+| `POST /v1/iso20022/pacs009` | 送出金融機構之間（FI 對 FI）的貸記轉帳，用於 PvP 或與證券相關的現金撥付 |
+| `POST /v1/iso20022/pacs002` | 送出由交易對手負責的付款狀態回報；結算需要已提交交易的佐證資料 |
+| `POST /v1/iso20022/pacs004` | 送出由交易對手負責的付款退匯 |
+| `POST /v1/iso20022/camt056` | 送出由發起方負責的付款取消請求 |
+| `POST /v1/iso20022/sese023` | 送出證券結算指示 |
+| `POST /v1/iso20022/sese024` | 送出由交易對手負責的證券結算狀態訊息 |
+| `POST /v1/iso20022/sese025` | 送出由交易對手負責的證券結算確認 |
+| `POST /v1/iso20022/colr012` | 送出擔保品替換訊息 |
+| `GET /v1/iso20022/messages/{msg_id}` | 讀取單一訊息的規範橋接記錄 |
+| `GET /v1/iso20022/audit/messages` | 讀取可察覺竄改的訊息稽核資訊清單 |
+| `GET /v1/iso20022/messages/{msg_id}/pacs002` | 將目前的付款狀態呈現為 `pacs.002` XML |
+| `GET /v1/iso20022/messages/{msg_id}/pacs004` | 將目前的付款退匯呈現為 `pacs.004` XML |
+| `GET /v1/iso20022/messages/{msg_id}/camt029` | 將目前的取消處理結果呈現為 `camt.029` XML |
+| `GET /v1/iso20022/messages/{msg_id}/sese024` | 將目前的結算狀態呈現為 `sese.024` XML |
+| `GET /v1/iso20022/messages/{msg_id}/sese025` | 將目前的結算確認呈現為 `sese.025` XML |
 
-`pacs.008` 提交的內容必須提供資訊 ID, 銀行間結算金額,貨幣,結算日期,債務人和債權人 IBANs, 債務人和債權人 BICs. 當設定參考資料時,橋也會檢查 BIC, IBAN, 和 ISO 在生成的交易進入管道之前,4217個貨幣交叉路口.
+送出 `pacs.008` 時，必須提供訊息 ID、UETR、銀行間結算金額、貨幣、結算日期、付款人與收款人的 IBAN，以及付款人與收款人的 BIC。若已設定參考資料，在產生的交易進入管線之前，橋接服務還會檢查 BIC、IBAN 與 ISO 4217 貨幣的對照關係。
 
-`pacs.009`提交的資訊必須包含業務訊息 ID,資訊定義 ID,建立時間,銀行間結算額,貨幣,結算日期,指示和指令代理人 BICs,債務人和信貸者 IBANs.如果資訊包含`Purp`,橋樑目前只接受用於證券的資金: `Purp=SECU`.
+送出 `pacs.009` 時，必須提供業務訊息 ID、訊息定義 ID、建立時間、UETR、銀行間結算金額、貨幣、結算日期、指示代理機構與受指示代理機構的 BIC，以及付款人與收款人的 IBAN。如果訊息包含 `Purp`，橋接服務只接受證券用途的資金撥付：`Purp=SECU`。
 
-其他 `pacs.008` 和 `pacs.009` 提交端點接受 XML ISO 封裝，或橋接測試所用的扁平欄位格式。可選的 `SplmtryData` 欄位可以固定目標 Iroha 賬本、來源和目標帳戶 IDs 或位址以及資產定義 ID。回應為 `202 Accepted`，並包含 `message_id`、`transaction_hash`、`status`、`pacs002_code` 和解析後的賬本／帳戶／資產上下文。
+兩個端點都只接受 XML ISO 封套。每則訊息還必須在 `SplmtryData/Envlp` 內帶有一個 `NexusSettlement` 元素，其命名空間為 `urn:iroha:iso20022:nexus:v1`。該元素陳述傳送者的結算意圖，且每個欄位都是必要的：
 
-### 參與者授權和生命週期所有權 {#participant-authorization-and-lifecycle-ownership}
+| 欄位 | 意義 |
+| ------------------- | ------------------------------------------------------------------ |
+| `NetworkId` | 必須執行結算的網路 |
+| `ExpiresAtHeight` | 已提交的區塊高度超過此值後，即不得執行結算 |
+| `SourceAccountId` | 付款人 IBAN 所對應的帳戶 |
+| `TargetAccountId` | 收款人 IBAN 所對應的帳戶 |
+| `AssetDefinitionId` | 貨幣所對應的資產 |
 
-每個啟用橋都有參與者目錄.每個參與者入口都有一個獨特的參與者 ID,一個或多個運營商公鑰,一個或更多的財務識別符號,允許配置檔案集以及`originator`, `counterparty`或兩個角色.運營商金鑰和財務識別符不能屬於多個參與者.單獨配置 `audit_admin_keys`;審計管理員金鑰也不能成為參與者的突變金鑰.
+這些值必須等於閘道維運人員為該訊息設定的帳戶與資產；若不相符，橋接服務會予以拒絕，而不會自行選擇其中一方。每種已設定的貨幣也有金額上限。接著，橋接服務會送出一個 `SettleAtomic` 指令，因此結算要麼全部完成，要麼不變更任何內容。
 
-所有 ISO 路由都要求新的操作員簽章。對於首次提交 `pacs.008`、`pacs.009`、`sese.023` 或 `colr.012`，經過驗證的操作員必須屬於應用程式標頭 `From` 中的金融身分所識別的參與者。`To` 身分必須解析為具有 `counterparty` 角色的已設定參與者，且所選設定檔必須同時獲準用於雙方。持久准入記錄會儲存發起方、交易對手方、准入參與者和操作員金鑰，以及原始設定檔和內嵌簽章原則。
+回應為 `202 Accepted`，並附有 `message_id`、`transaction_hash`、`status`、`pacs002_code`，以及解析後的帳本、帳戶與資產情境。接受並不等於結算：請輪詢訊息記錄或其 `pacs.002` 文件，直到交易提交為止。
 
-生命週期授權來源於該不可改變的記錄,而不是來自呼叫者選擇的值:
+### 參與者授權與生命週期擁有權 {#participant-authorization-and-lifecycle-ownership}
 
-|生命週期資訊|要求參與者|
+每個已啟用的橋接服務都有參與者目錄。每個參與者項目都有唯一的參與者 ID、一把或多把維運人員公鑰、一個或多個金融識別碼、允許的設定檔集合，以及 `originator` 角色、`counterparty` 角色或兩者兼具。維運人員金鑰與金融識別碼不能屬於多個參與者。請另外設定 `audit_admin_keys`；稽核管理金鑰不能同時是參與者的變更金鑰。
+
+所有 ISO 路由都需要新的維運人員簽章。對於初始的 `pacs.008`、`pacs.009`、`sese.023` 或 `colr.012` 送出，經過身分驗證的維運人員必須屬於應用程式標頭 `From` 金融身分所識別的參與者。`To` 身分必須解析為具有 `counterparty` 角色的已設定參與者，且所選的設定檔必須允許雙方使用。持久准入會記錄發起方、交易對手、執行准入的參與者與維運人員金鑰，以及原始設定檔與內嵌簽章政策。
+
+生命週期授權衍生自該不可變記錄，而不是由呼叫者選擇的值：
+
+| 生命週期訊息 | 所需的參與者 |
 | ---------------------------------------------- | -------------------------------------------------- |
-|`pacs.002`, `pacs.004`,`sese.024`, `sese.025` |具有 `counterparty`角色的原始對方 |
-|`camt.056`|具有 `originator`角色的原始創始人|
+| `pacs.002`、`pacs.004`、`sese.024`、`sese.025` | 具有 `counterparty` 角色的原始交易對手 |
+| `camt.056` | 具有 `originator` 角色的原始發起方 |
 
-原始的個人資料和簽名政策將保留在整個檔案中呼叫者不能選擇一個較弱的配置檔案來更新. `pacs.002` 代表結算的程式碼 (`ACSC`, `ACCP`, `SETT`, 或 `SETTLED`) 只有當原始記錄被調整為結算 Torii 已提交交易證據.
+原始設定檔與簽章政策在整個生命週期中保持固定，因此呼叫者無法為更新選擇較弱的設定檔。只有當 Torii 具有已提交的佐證資料，證實交易成功時，代表結算的 `pacs.002` 代碼（`ACSC`、`ACCP`、`SETT` 或 `SETTLED`）才會將原始記錄變更為已結算。在此之前，請求會回傳 `503` 與代碼 `iso_settlement_outcome_pending`。
 
 原始交易的任一方都可以讀取其訊息記錄及產生的寄件匣文件。稽核端點只會傳回已驗證參與者為發起方或交易對手方的記錄。另行設定的稽核管理員可取得全域唯讀稽核檢視，但不能提交或變更訊息。系統不會揭露未知參與者或不相關訊息識別碼是否存在。
 
-### 持久重播身份和簽署的輸出箱檔案 {#durable-replay-identity-and-signed-outbox-documents}
+### 持久重放識別與已簽署的寄件匣文件 {#durable-replay-identity-and-signed-outbox-documents}
 
-重放重播防護標記是嚴格的准入邊界。對於無法讀取、過大、格式錯誤、名稱錯誤、衝突或明確不相容的重播防護標記，Torii 會中止啟動。對於結構描述版本明確不相容的詳細記錄、目前設定中不存在的參與者、設定檔或簽章原則，或缺失或不相符的即時重播防護標記，Torii 也會中止啟動。
+重放刪除標記是嚴格的准入邊界。如果刪除標記無法讀取、過大、格式錯誤、名稱錯誤、互相衝突或明確不相容，Torii 會中止啟動。如果完整記錄的結構描述版本明確不相容，目前的設定中缺少該記錄的參與者、設定檔或簽章政策，或者其有效的刪除標記遺失或不相符，同樣會中止啟動。
 
-其他詳細記錄損壞的處理方式不同：不可讀或過大的檔案、無效 JSON、無效的目前架構記錄、非規範檔名以及相互衝突的重播身分，會記入日誌或略過。不可讀或無效的目前版本稽核索引會根據保留的記錄重新產生；只有明確不相容的稽核索引版本才會中止啟動。請監控啟動日誌並核對重新產生的稽核資訊清單，不要假定每個損壞的詳細記錄檔案都會阻止節點提供服務。
+其他完整記錄的損壞有不同的處理方式：無法讀取或過大的檔案、無效的 JSON、無效的目前結構描述記錄、非規範檔名與互相衝突的重放身分，都會記入日誌或略過。無法讀取或無效的目前版本稽核索引，會從保留的記錄重新產生；只有明確不相容的稽核索引版本會中止啟動。請監控啟動日誌，並核對重新產生的稽核資訊清單，而不要假設每個損毀的完整記錄檔案都會阻止節點提供服務。
 
-每筆保留的詳細記錄都儲存不可變的參與者來源。即使詳細記錄內容遭到清除，一個獨立的持久重播防護標記仍會在完整的去重 TTL 期間保留訊息 ID、承載雜湊、業務訊息 ID 和 UETR。
+每筆保留的完整記錄都會保存不可變的參與者來源資訊。即使完整記錄的細節已清除，另一個持久的刪除標記仍會在整個去重 TTL 期間保存訊息 ID、酬載雜湊、業務訊息 ID 與 UETR。
 
-Torii 會在簽署或處理生命週期訊息之前持久化重放准入記錄。它絕不會逐出尚未到期的重放身分。如果設定容量完全由受保護記錄或尚未到期的重放身分佔用，提交會收到可重試的 `503 Service Unavailable`，且不會變更生命週期或記帳狀態。
+Torii 會先持久保存重放准入，再簽署或處理生命週期訊息。它絕不會逐出未到期的重放身分。如果所設定的容量已全部由受保護的記錄或未到期的重放身分占用，送出操作會收到可重試的 `503 Service Unavailable`，且不會變更生命週期或會計狀態。
 
-每個生成的 `pacs.002`, `pacs.004`, `camt.029`, `sese.024`或 `sese.025` 文件都以`application/xml` 為回應標題返回:
+每份產生的 `pacs.002`、`pacs.004`、`camt.029`、`sese.024` 或 `sese.025` 文件都會以 `application/xml` 回傳，並附有下列回應標頭：
 
-|標題| 含義                                               |
+| 標頭 | 意義 |
 | ------------------------------ | ----------------------------------------------------- |
-|`X-Iroha-Iso-Signature-Domain`|總是 `iroha.iso20022.outbound.v2`|
-|`X-Iroha-Iso-Signer`|配置橋簽名器的公開標準鑰匙|
-|`X-Iroha-Iso-Signature`|在域分隔的 XML 位元組上使用Base64簽名|
+| `X-Iroha-Iso-Signature-Domain` | 一律為 `iroha.iso20022.outbound.v2` |
+| `X-Iroha-Iso-Signer` | 所設定橋接簽署者的規範公鑰 |
+| `X-Iroha-Iso-Signature` | 對加上用途標記的 XML 位元組所做的 Base64 簽章 |
 
-驗證 UTF-8 位元組序列 `iroha.iso20022.outbound.v2`,一個零位元組,以及精確的響應體上的簽名. 在驗證之前不要重新格式化或正常化 XML.
+請對下列內容驗證簽章：UTF-8 位元組序列 `iroha.iso20022.outbound.v2`、一個零位元組，以及確切的回應本文。驗證之前，不要重新格式化或正規化 XML。
 
-### 額外的解析和繪圖支援 {#additional-parser-and-mapping-support}
+### 其他剖析器與對應支援 {#additional-parser-and-mapping-support}
 
-IVM ISO 輔助器還驗證並實現下列資訊家族,用於封裝驗證,定居地圖化或下游調整.它們沒有獨立的 Torii 路線.
+IVM ISO 輔助工具還會驗證並具體化下列訊息系列，用於封套驗證、結算對應或下游核對。它們沒有獨立的 Torii 路由。
 
-|訊息家庭|目前的支援|
+| 訊息系列 | 目前的支援 |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-|`head.001`|商業應用程式標題驗證 ISO 封,包括 `BizMsgIdr`, `MsgDefIdr`,建立時間和可選的傳送/接收者 BIC 欄位|
-|`pacs.007`, `pacs.028`,`pacs.029` |支付逆轉,狀態要求和調查解決/狀態分析|
-|`pain.001`, `pain.002` |客戶支付啟動和支付狀態報告驗證 |
-|`camt.052`, `camt.053`,`camt.054` | 帳戶報告、對帳單與通知的驗證                                                                                               |
+| `head.001` | ISO 封套的業務應用程式標頭驗證，包括 `BizMsgIdr`、`MsgDefIdr`、建立時間，以及選用的傳送方與接收方 BIC 欄位 |
+| `pacs.007`、`pacs.028`、`pacs.029` | 付款沖正、狀態請求，以及調查處理結果與狀態的剖析 |
+| `pain.001`、`pain.002` | 客戶付款發起與付款狀態回報的驗證 |
+| `camt.052`、`camt.053`、`camt.054` | 帳戶報告、對帳單與通知的驗證 |
 
-## Kaigi 會議 {#kaigi-sessions}
+## Kaigi 工作階段 {#kaigi-sessions}
 
-Kaigi 在 SORA Nexus 上提供付費的實時音訊/影片室. 使用它,當應用程式需要建立賬本支援的會話,變更名單,繼電錶格,加密訊號和使用計量,而不是將所有會議狀態關閉鏈.
+Kaigi 會在 Iroha 上記錄會議的建立、成員資格變更、中繼資訊清單、用量與結束狀態。媒體與信令傳輸由應用程式負責。私密動作會針對確切且已驗證真實性的帳本情境，證明知道承諾的開啟值；簽署者、原始參與者帳戶、持續時間與計費的 gas，在帳本上仍然可見。
 
-面向賬本的生命週期是:
+生命週期由 `CreateKaigi`、`JoinKaigi`、`LeaveKaigi`、`RecordKaigiUsage` 與 `EndKaigi` 組成。在 `ZkRosterV1` 模式中，建立、加入、離開與結束各自都需要完整的承諾、作廢符、目前的名冊根與授權證明。私密用量需要其專屬的用量證明。僅憑主持人的簽章，無法取代主持人的建立或結束授權。
 
-- `CreateKaigi`:在域名下建立呼叫,並儲存其政策,時間表,後設資料和可選的繼電說明書.
-- `JoinKaigi`:更新呼叫名單.在 `zk-roster-v1`模式下,公開呼叫檢視顯示了承諾和無效數量,而不是參與者帳戶 IDs.
-- `LeaveKaigi`:將參與者從透明呼叫中移除.私人模式的離開在首發協議中是離鏈的.
-- `RecordKaigiUsage`:新增計量時間和gas總數.
-- `EndKaigi`:結束會議並記錄最後的時刻.
+Torii 公開下列面向應用程式的讀取：
 
-Torii 揭示了以下面嚮應用程式的讀數:
-
-|路線|驗證| 用途                                    |
+| 路由 | 身分驗證 | 用途 |
 | ----------------------------------- | --------------------------------------- | ------------------------------------------ |
-|`/v1/kaigi/calls/{call_id}`|公共|目前的呼叫記錄|
-|`/v1/kaigi/calls/{call_id}/signals`|準確網路帳戶要求|頁面化的提交訊號傳輸後設資料|
-|`/v1/kaigi/calls/{call_id}/events`|準確網路帳戶要求|呼叫生命週期流程|
-|`/v1/kaigi/relays`|允許上市的運營商請求|連線總結|
-|`/v1/kaigi/relays/{relay_id}`|允許上市的運營商請求|一個繼電器的註冊和健康細節 |
-|`/v1/kaigi/relays/health`|允許上市的運營商請求|綜合繼電器健康|
-|`/v1/kaigi/relays/events`|準確網路帳戶要求|連線註冊和健康活動流程|
+| `/v1/kaigi/calls/{call_id}` | 無 | 目前的通話記錄 |
+| `/v1/kaigi/calls/{call_id}/signals` | 限定於確切網路的規範帳戶請求 | 已提交信令中繼資料的分頁清單 |
+| `/v1/kaigi/calls/{call_id}/events` | 限定於確切網路的規範帳戶請求 | 通話生命週期串流 |
+| `/v1/kaigi/relays` | 列於允許清單的維運人員請求 | 中繼摘要 |
+| `/v1/kaigi/relays/{relay_id}` | 列於允許清單的維運人員請求 | 單一中繼的註冊與健康狀態細節 |
+| `/v1/kaigi/relays/health` | 列於允許清單的維運人員請求 | 中繼健康狀態彙總 |
+| `/v1/kaigi/relays/events` | 限定於確切網路的規範帳戶請求 | 中繼註冊與健康狀態事件串流 |
 
-必須啟用應用程式 API。中繼摘要和健康狀態路由即使是唯讀的，也屬於營運者介面；未簽署的 `curl` 要求不是有效的可用性探測。工作階段狀態還會透過 `KaigiRosterSummary`、`KaigiRelayManifestUpdated`、`KaigiRelayHealthUpdated` 和 `KaigiUsageSummary` 等 Kaigi 網域事件反映。
+面向應用程式的檢視是一種投影，而不是完整且可作為依據的參與帳本。準備證明時，請從經過驗證的保留狀態取得原始身分與參與序號。
+
+中繼路由也取決於部署的應用程式 API 與遙測設定。Kaigi 網域事件包括 `KaigiRosterSummary`、`KaigiRelayManifestUpdated`、`KaigiRelayHealthUpdated` 與 `KaigiUsageSummary`。僅憑路由可以連線，並不能確立證明、媒體、中繼傳輸或部署已具備資格。
 
 ### CLI 冒煙測試 {#cli-smoke-test}
 
-開始使用 `iroha app kaigi` CLI 當您想驗證 Torii 端點在連線 UI 之前接受 Kaigi 交易時.快啟動命令會對配置的端點建立一個空間,列印其呼叫識別符號,並加入後設資料:
+快速入門命令會建立透明通話，並印出其識別碼與連線提示。所設定的帳戶必須對所選的現有完整限定網域具有權限。每個送出交易的命令都需要明確指定費用支付者：`--fee-payer authority` 會向送出交易的帳戶收費。
 
 ```bash
-iroha app kaigi quickstart \
-  --domain kaigi.universal \
-  --summary-out kaigi-summary.json
+iroha --fee-payer authority app kaigi quickstart \
+  --domain streaming.universal --summary-out kaigi-summary.json
 ```
 
-對於編寫的流量,明確管理房間生命週期:
+若要使用明確的透明生命週期，請分別使用已註冊的主持人帳戶與參與者帳戶。主持人動作使用主持人的用戶端設定執行，參與者動作則使用參與者的設定執行。
 
 ```bash
-iroha app kaigi create \
-  --domain kaigi.universal \
+iroha --config host.toml --fee-payer authority app kaigi create \
+  --domain streaming.universal \
   --call-name daily \
-  --host <i105-account-id> \
+  --host <host-i105-account-id> \
   --privacy-mode transparent \
   --room-policy authenticated
 
-iroha app kaigi join \
-  --domain kaigi.universal \
-  --call-name daily \
-  --participant <i105-account-id>
+iroha --config host.toml --fee-payer authority app kaigi invite \
+  --domain streaming.universal --call-name daily --participant <participant-i105-account-id>
 
-iroha app kaigi leave \
-  --domain kaigi.universal \
-  --call-name daily \
-  --participant <i105-account-id>
+iroha --config participant.toml --fee-payer authority app kaigi join \
+  --domain streaming.universal --call-name daily --participant <participant-i105-account-id>
 
-iroha app kaigi record-usage \
-  --domain kaigi.universal \
-  --call-name daily \
-  --duration-ms 120000 \
-  --billed-gas 1500
+iroha --config participant.toml --fee-payer authority app kaigi leave \
+  --domain streaming.universal --call-name daily --participant <participant-i105-account-id>
 
-iroha app kaigi end --domain kaigi.universal --call-name daily
+iroha --config host.toml --fee-payer authority app kaigi record-usage \
+  --domain streaming.universal --call-name daily --duration-ms 120000 --billed-gas 1500
+
+iroha --config host.toml --fee-payer authority app kaigi end \
+  --domain streaming.universal --call-name daily
 ```
 
-使用 `--room-policy public` 對於繼電器可以在沒有觀眾門票的情況下暴露的房間,或 `--room-policy authenticated` 當出口必須需要觀眾身份驗證時. `--privacy-mode zk-roster-v1` 只有在網路獲得了 Kaigi 列表和使用驗證鍵配置;否則連線,頁面,在確定性驗證過程中,私人使用記錄失敗.
+預設的已驗證會議室每次加入都需要一份主持人邀請。選擇 `--room-policy public` 即可讓任何帳戶加入。
 
-### JavaScript 整合 {#javascript-integration}
+對於私密通話，最簡單的選擇是 `--secret-file`：CLI 會將呼叫者的秘密值保存在該僅限擁有者存取的檔案中，並在本機為每個動作產生證明。若要改用外部證明程式，請使用 `create --privacy-mode zk-roster-v1`，並搭配 `--commitment-hex`、`--nullifier-hex`、`--roster-root-hex` 與 `--proof-hex`；之後的每個私密生命週期動作也需要其完整的證明構件。純量引數是規範的 32 位元組小端序 Pasta 值，而不是帶有標記的帳本雜湊。節點必須具有由 `zk.kaigi_authorization_vk` 與 `zk.kaigi_usage_vk` 選取的有效受治理金鑰。若證明或政策失敗，所請求的私密動作會遭到拒絕。
 
-目前的 [Iroha JavaScript 演示](https://github.com/soramitsu/iroha-demo-javascript)實現了透明,認證的一對一會議配置檔案.它不暴露協議的`zk-roster-v1`證明流程.它的渲染器建立 WebRTC 的提議和應答,而特權橋樑使用本地 [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js)工作副本來報價,簽署,提交併等待完成的 Kaigi 交易.
+目前的證明產生器、保留狀態的工作流程與資格限制，請參閱 [JavaScript 中的 Kaigi 授權](/zh-hant/guide/tutorials/kaigi.md)。
 
-檢視 [在 JavaScript App](/zh-hant/guide/tutorials/kaigi.md)中嵌入 Kaigi,準確的路線身份驗證,邀請格式,橋邊界和當前的演示測試指令.
+## 狀態與指標 {#status-and-metrics}
 
-## 狀態和指標 {#status-and-metrics}
+狀態與指標端點是最先應接入儀表板的項目：
 
-狀態和指標端點是第一個進入儀錶板的東西:
+- `/status` 公開最上層的對等節點、區塊、佇列與共識欄位
+- `/metrics` 公開 Prometheus 計數器、量測值與直方圖
 
-- `/status` 揭示頂級對等節點,區塊,佇列和共識領域
-- `/metrics` 暴露了Prometheus計量器,測量儀和歷史圖表
+節點忙於更新帳本時，`/status` 會回應 `503` 與代碼 `status_state_busy`。請稍候再重試；`/status/blocks` 與 `/health` 是較輕量的檢查。
 
-在啟用 Nexus 的節點上,狀態輸出還包括通道和資料空間意識的部分.當`nexus.enabled = false`時,這些部分會被省略.
+在已啟用 Nexus 的節點上，狀態輸出也包含與通道及資料空間相關的區段。當 `nexus.enabled = false` 時，會省略這些區段。
 
-## JSON vs Norito {#json-vs-norito}
+## JSON 與 Norito 的比較 {#json-vs-norito}
 
-幾個運營商端點預設返回 Norito.當端點支援 JSON,傳送:
+有幾個維運人員端點預設回傳 Norito。當端點支援 JSON 時，請傳送：
 
 ```http
 Accept: application/json
 ```
 
-這對於以下情況尤其有用:
+這對下列項目特別有用：
 
-- `/v1/sumeragi/status`
-- `/v1/sumeragi/qc`
+- `/status`
+- `/v1/pipeline/transactions/status`
+- `/v1/pipeline/preflight`
 
-當端點接收或直接輸入 Norito 時,使用`application/x-norito`作為內容型別或首選 `Accept`值.檢視 [Norito](/zh-hant/reference/norito.md#torii-and-norito-rpc)的運輸詳細資訊.
+當端點直接接受或回傳具型別的 Norito 時，請使用 `application/x-norito` 作為內容類型或偏好的 `Accept` 值。傳輸細節請參閱 [Norito](/zh-hant/reference/norito.md#torii-and-norito-rpc)。
 
-## 遠端測量個人資料 {#telemetry-profiles}
+## 遙測設定檔 {#telemetry-profiles}
 
-端點可見性取決於節點的 `telemetry.profile`設定.當前配置顯示了五個個人資料級別:
+端點是否可見取決於節點的 `telemetry.profile` 設定。目前的設定提供五個設定檔層級：
 
-|個人資料|`/status`|`/metrics`|開發人員的路線|
+| 設定檔 | `/status` | `/metrics` | 開發人員路由 |
 | ----------- | --------- | ---------- | ---------------- |
-|`disabled`|沒有.|沒有.|沒有.|
-|`operator`|是的.|沒有.|沒有.|
-|`extended`|是的.|是的.|沒有.|
-|`developer`|是的.|沒有.|是的.|
-|`full`|是的.|是的.|是的.|
+| `disabled` | 否 | 否 | 否 |
+| `operator` | 是 | 否 | 否 |
+| `extended` | 是 | 是 | 否 |
+| `developer` | 是 | 否 | 是 |
+| `full` | 是 | 是 | 是 |
 
-## CLI 快捷方式 {#cli-shortcuts}
+預設設定檔為 `operator`。開發人員路由為 `/v1/sumeragi/params`、`/v1/sumeragi/bls-keys` 與 `/v1/debug/axt/cache`。共識串流 `/v1/sumeragi/status/sse` 需要 `extended`、`developer` 或 `full`。其他共識與遙測路由可在 `disabled` 以外的所有設定檔中使用。
 
-`iroha` CLI 已經包裹了許多這些端點:
+## CLI 捷徑 {#cli-shortcuts}
+
+`iroha` CLI 已封裝其中許多端點：
 
 ```bash
 export IROHA_OPERATOR_KEY_FILE=/run/secrets/iroha/operator.key
@@ -431,13 +609,15 @@ iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERAT
 iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERATOR_KEY_FILE" \
-  ops sumeragi params
+  --output-format text ops sumeragi lanes
 iroha --config ./localnet/client.toml --operator-private-key-file "$IROHA_OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi evidence count
 ```
 
-## 上游引用 {#upstream-references}
+`ops sumeragi params` 僅適用於[遙測設定檔](#telemetry-profiles)為 `developer` 或 `full` 的節點。
 
-- [README API 和可觀測性概述](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/README.md)
-- [ISO 20022 橋接實作](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/src/iso20022_bridge.rs)
-- [效能和指標](/zh-hant/guide/advanced/metrics.md)
+## 上游參考資料 {#upstream-references}
+
+- [README API 與可觀測性概覽](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/README.md)
+- [ISO 20022 橋接服務實作](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/src/iso20022_bridge.rs)
+- [效能與指標](/zh-hant/guide/advanced/metrics.md)

@@ -1,46 +1,174 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: 37c9820c2e3df65bbb961157f07992403d3143fafc84abbf02554357dc22c9f3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # JavaScript және TypeScript {#javascript-and-typescript}
 
-Қазіргі JavaScript SDK Iroha дереккөз ағашындағы `@iroha/iroha-js` пакеті болып табылады. Бұл Torii, Norito құрастырушылар, қол қою, бет нөмірлеу, Connect алдын ала қараулар және Kagemusha командасын тасымалдау үшін Node.js-бірінші SDK.
+Қазіргі JavaScript SDK — Iroha бастапқы код ағашындағы `@iroha/iroha-js` пакеті. Оны Node.js ортасында тізілім күйін оқу, транзакцияларды құрастыру және оларға қол қою, түпкіліктілікті күту, оқиғаларды ағынмен алу және Kotodama келісімшарттарын компиляциялау үшін пайдаланыңыз. Браузер қолданбалары Torii-ден деректер оқу және әмиян қосу үшін оның модульдерінің шағын жиынын пайдаланады.
 
-## Дереккөзден құру {#build-from-source}
+## Бастапқы кодтан құрастыру {#build-from-source}
 
-Бұл пакет қазіргі уақытта жалпыға қолжетімді npm репестрінен табылмайды. Оны мақсат етіп отырған түйінмен бірдей бекітілген Iroha бастапқы өзгертуден жинаңыз:
+Бұл пакет қазір жалпыға ашық npm тізбесінде жоқ. Оны нысаналы түйініңізбен бірдей, бекітілген Iroha бастапқы код ревизиясынан құрастырыңыз:
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha/javascript/iroha_js
-npm install
+npm ci --ignore-scripts
+export IROHA_ROOT="$(cd ../.. && pwd -P)"
+(cd "$IROHA_ROOT" && cargo fetch --locked)
+
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true \
+CARGO_TARGET_DIR="$IROHA_ROOT/target" \
+IROHA_JS_CARGO_LOCKFILE_PATH="$IROHA_ROOT/Cargo.lock" \
+IROHA_JS_CARGO_PATH="$(rustup which --toolchain 1.99.1 cargo)" \
+RUSTC="$(rustup which --toolchain 1.99.1 rustc)" \
+RUSTDOC="$(rustup which --toolchain 1.99.1 rustdoc)" \
 npm run build:native
+
 npm run build:dist
 ```
 
-Туған жердегі құрастыру `cargo build -p iroha_js_host`-ны орап, SDK іске қосу кезінде қолданылатын платформаға тән тексеру сомасын жазады. Дереккөз құрастыру дәлелденген хостты `native/`-ге орналастырады. Тек бөлек құрылған, чекжұмысы тексерілген хостты саналы түрде ұсынған кезде `IROHA_JS_NATIVE_DIR`-ні орнатыңыз. Пакет тек ESM; CommonJS-тен динамикалық `import()` қолданыңыз.
+Сізге Node.js 24 және `rustup` арқылы орнатылған Rust 1.99.1 қажет. Осы айнымалылардың бірі болмаса, нативті құрастыру тоқтайды. `RUSTC_BOOTSTRAP` айнымалысын және барлық `CARGO_PROFILE_*` айнымалыларын орнатпаңыз.
+
+Нативті құрастыру `cargo build -p iroha_js_host` пәрменін орап орындайды және SDK іске қосылғанда пайдаланылатын, платформаға тән бақылау сомасын жазады. Бастапқы кодтан құрастыру осы тексерілген хост модулін `native/` ішіне салады. `IROHA_JS_NATIVE_DIR` айнымалысын бөлек құрастырылған, бақылау сомасы тексерілген хост модулін әдейі бергенде ғана орнатыңыз. Пакет тек ESM пішімінде; CommonJS кодында динамикалық `import()` пайдаланыңыз.
+
+Құрастырылған пакетті қолданбаңызға жолы арқылы қосыңыз:
+
+```bash
+npm install /path/to/iroha/javascript/iroha_js
+```
 
 ## Жылдам бастау {#quickstart}
 
+Мысалдар орта айнымалыларын [Жергілікті желіні дайындау](/kk/guide/tutorials/index.md#prepare-a-local-network) бөлімінен оқиды.
+
+### Қосылу {#connect}
+
 ```js
-import { ToriiClient } from "@iroha/iroha-js/torii";
-import { generateKeyPair } from "@iroha/iroha-js/crypto";
+import {
+  AccountAddress,
+  LocalSigningContext,
+  NetworkId,
+  ToriiClient,
+  buildTransferAssetInstruction,
+  field,
+  loadKeyPair,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
 
-const torii = new ToriiClient("http://127.0.0.1:8080", {
-  authToken: "dev-token",
+const networkId = NetworkId.parse(process.env.IROHA_NETWORK_ID);
+const chainDiscriminant = 753;
+
+const keys = loadKeyPair(Buffer.from(process.env.IROHA_PRIVATE_KEY_HEX, "hex"), {
+  algorithm: "ed25519",
 });
+const accountId = AccountAddress.fromAccount({
+  publicKey: keys.publicKey,
+  algorithm: keys.algorithm,
+}).toI105(chainDiscriminant);
 
-const keys = generateKeyPair();
-console.log(keys.publicKey);
+const torii = new ToriiClient(process.env.IROHA_TORII_URL, {
+  localSigningContext: new LocalSigningContext(networkId, chainDiscriminant),
+  allowInsecure: true, // Only for http:// on your own machine.
+});
 ```
 
-## Сынап көріңіз Taira Тек оқу үшін {#try-taira-read-only}
+`chainDiscriminant` — желінің мекенжай префиксі: әдепкі бойынша 753, Taira желісінде 369. Соңғы нүкте HTTPS пайдаланса, `allowInsecure` параметрін қоспаңыз. Онсыз клиент тіркелгі деректерін немесе қол қойылған сұраныстарды шифрланбаған HTTP арқылы жіберуден бас тартады.
 
-Node.js 24 ішіндегі кірістірілген `fetch`-ты Taira-ді қосу және Norito транзакциялық кодын енгізер алдында тексеру үшін пайдаланыңыз:
+`generateKeyPair()` жаңа ML-DSA-65 кілтін жасайды. Ed25519 кілті үшін `{ algorithm: "ed25519" }` мәнін беріңіз.
+
+### Оқу {#read}
+
+```js
+const { status } = await torii.getStatusSnapshot();
+console.log(status.peers, status.queue_size);
+
+for await (const balance of torii.accountAssets(accountId).iterate({ limit: 100 })) {
+  console.log(balance.asset, balance.quantity);
+}
+
+const xor = await torii.accountAssets(accountId).list({
+  filter: field("asset").eq(process.env.IROHA_ASSET_DEFINITION),
+  limit: 10,
+});
+console.log(xor.items[0]?.quantity);
+```
+
+`list` бір бетті оқып, `items`, `nextCursor` және `total` мәндерін қайтарады. `iterate` курсорды сіздің орныңызға өзі жылжытады. Мөлшерлер — ондық жолдар; оларды JavaScript сандарына түрлендірмеңіз.
+
+`domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `subscriptions`, `contractEvents`, `assetHolders(id)`, `accountTransactions(id)` және `accountPermissions(id)` дәл осылай жұмыс істейді.
+
+### Жіберу және растау {#submit-and-confirm}
+
+```js
+const definition = process.env.IROHA_ASSET_DEFINITION;
+
+const signed = await quoteAndSignTransaction(
+  torii,
+  {
+    networkId,
+    authority: accountId,
+    instructions: [
+      buildTransferAssetInstruction({
+        sourceAssetHoldingId: `${definition}#${accountId}`,
+        quantity: "1",
+        destinationAccountId: process.env.IROHA_RECIPIENT,
+      }),
+    ],
+    feePayment: { payer: "authority", chargeLimits: [] },
+    privateKey: keys.privateKey,
+    privateKeyAlgorithm: keys.algorithm,
+  },
+  { canonicalAuth: { accountId, privateKey: keys.privateKey } },
+);
+const hash = signed.hash.toString("hex");
+
+const result = await torii.submitTransactionAndWait(signed.signedTransaction, {
+  timeoutMs: 60_000,
+});
+console.log(result.status.kind, result.status.block_height);
+```
+
+`feePayment` комиссияны қол қоятын аккаунт төлейтінін білдіреді. Бос тізім — нобай ғана. `quoteAndSignTransaction` дәл осы мазмұнның нақты комиссиясын Torii-ден сұрап, қайтарылған шектеулерді мазмұнға енгізеді және қол қояды. Желі қол қойылған шектеулерден артық комиссияны ешқашан алмайды.
+
+`privateKeyAlgorithm` әдепкі бойынша Ed25519 болады, сондықтан өз кілтіңіздің алгоритмін беріңіз. `canonicalAuth` алдын ала есеп сұранысына қол қояды және тек Ed25519 кілтін қабылдайды.
+
+`submitTransactionAndWait` транзакция `Applied` болғанда аяқталады. Мәртебені бөлек сұрап тұру үшін `submitTransaction`, содан кейін `waitForTransactionStatus(hash)` әдісін шақырыңыз.
+
+### Оқиғаларды ағынмен алу {#stream-events}
+
+```js
+const watcher = new AbortController();
+const filter = field("tx_hash")
+  .eq(hash)
+  .and(field("tx_status").in(["Approved", "Rejected"]));
+
+for await (const event of torii.streamEvents({ filter, signal: watcher.signal })) {
+  if (event.event === "stream_error") throw new Error("event stream ended");
+  console.log(event.data.status, event.data.rejection_code);
+  watcher.abort();
+  break;
+}
+```
+
+Ағын тек нақты уақытта жұмыс істейді және өткен оқиғаларды қайта жібермейді. Оны транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң транзакция мәртебесін оқыңыз.
+
+### Қателерді өңдеу {#handle-errors}
+
+| Қате | Мағынасы |
+| --- | --- |
+| `ToriiHttpError` | Torii сұранысты қабылдамады. `status`, `envelopeCode`, `errorMessage` және `rejectCode` мәндерін оқыңыз. |
+| `ListQueryError`, `FilterSyntaxError` | Сұрау жарамсыз. SDK оны жіберген жоқ. |
+| `TransactionStatusError` | Транзакция `Rejected` немесе `Expired` мәртебесімен аяқталды. |
+| `TransactionTimeoutError` | Нәтиже белгісіз. `hashHex` мәнін тексеріңіз; жаңа транзакция жібермеңіз. |
+
+## Taira желісін тек оқу режимінде сынап көру {#try-taira-read-only}
+
+Қол қою мен Norito транзакция кодын қоспас бұрын Node.js 24 ішіндегі кіріктірілген `fetch` арқылы Taira желісін тексеріп көріңіз:
 
 ```js
 const root = "https://taira.sora.org";
@@ -63,19 +191,19 @@ const assets = await fetch(`${root}/v1/assets/definitions?limit=5`).then((res) =
   res.json(),
 );
 for (const asset of assets.items) {
-  console.log(asset.id, asset.name, asset.total_quantity);
+  console.log(asset.id, asset.name, asset.mintable);
 }
 ```
 
-Оны `taira-readonly.mjs` ретінде сақтаңыз, содан кейін іске қосыңыз:
+Оны `taira-readonly.mjs` атауымен сақтап, іске қосыңыз:
 
 ```bash
 node taira-readonly.mjs
 ```
 
-Осы тек оқу үшін арналған тексерулер жұмыс істегеннен кейін ғана қол қойылған SDK техникалық шақыруларға өтіңіз. Қоғамдық Taira уақытша қаныққан кезек немесе шлюз қатесін қайтаруы мүмкін, сондықтан тікелей желі тесттерін CI опция ретінде қалдырыңыз.
+Қол қойылатын SDK шақыруларына осы тек оқу тексерулері жұмыс істегеннен кейін ғана көшіңіз. Жалпыға ашық Taira желісі уақытша кезек толғанын немесе шлюз қатесін қайтаруы мүмкін, сондықтан CI ішінде нақты желідегі тесттер арнайы қосылғанда ғана орындалатын болсын.
 
-Пайдалы қосымша жол импорттары:
+Пайдалы ішкі жол импорттары:
 
 ```js
 import { ToriiClient } from "@iroha/iroha-js/torii";
@@ -83,25 +211,45 @@ import { noritoEncodeInstruction } from "@iroha/iroha-js/norito";
 import { generateKeyPair } from "@iroha/iroha-js/crypto";
 ```
 
-Тек браузерге арналған Connect bootstrap үшін Node-басты `ToriiClient` бетін импорттаудың орнына `@iroha/iroha-js/connect-browser` пайдаланыңыз.
+## Браузер қолданбалары {#browser-applications}
 
-## Табиғи сенімгерлік есеп {#native-escrow}
+Connect қосылымын тек браузерде бастау үшін алдымен Node ортасына арналған `ToriiClient` интерфейсін импорттаудың орнына `@iroha/iroha-js/connect-browser` модулін пайдаланыңыз. Деректерді оқу және оқиға ағындары үшін `@iroha/iroha-js/torii-browser` модуліндегі `ToriiBrowserClient` клиентін пайдаланыңыз.
 
-JavaScript және TypeScript қосымшалары Kotodama келісімшарттары арқылы жергілікті эскроуды пайдалана алады. Эскроу хост-функция шақыруларын `@iroha/iroha-js/kotodama-compiler` арқылы жинақтаңыз; тікелей Туған escrow транзакция жасаушылар қазіргі уақытта JavaScript SDK арқылы қол жетімді емес. Escrow хост-texникалық шақыру мысалы үшін [Туынды активтерді сенімхатта сақтау](/kk/blockchain/escrow.md#javascript-and-typescript-kotodama) қараңыз.
+Аккаунттарды құру, бастапқы аккаунт деректерін декодтау, I105 мәндерін талдау және ашық кілтті немесе көп қолтаңбалы контроллерді қабылдау үшін тексерілген нативті Rust байланысы қажет. Браузерге арналған экспорттар дәл сол жалпыға ашық атаулар мен TypeScript түрлерін сақтайды, бірақ аккаунтты қабылдайтын әрбір кіру нүктесі кіріс деректерін оқымай тұрып, нативті модульдің қолжетімсіз екенін білдіретін қате шығарады. Мекенжай құрылымының дұрыс болуы оны қабылдау үшін жеткіліксіз. Аккаунтқа тәуелді транзакцияларды құрастыру, сыртқы қол қоюды аяқтау, Connect арқылы аккаунтты қабылдау және орналастыру үшін тексерілген нативті хосты бар Node.js орындау ортасын пайдаланыңыз. Браузердегі тасымалдау қабаты, артефактілерді хэштеу және Connect сеансын бастау аккаунт қабылданбайтын жағдайларда қолжетімді болып қалады.
+
+`javascript/iroha_connect_widget` ішіндегі бөлек `@iroha/connect-widget` пакеті әмиян батырмасын веб-компонент ретінде қосады:
+
+```html
+<iroha-connect
+  torii-url="https://torii.example"
+  network-id="<network-id>"
+  app-name="Demo shop"
+></iroha-connect>
+```
+
+Ол `iroha-connect-approved` оқиғасын, онымен бірге `event.detail.accountId` ішіндегі әмиян аккаунтын, сондай-ақ `iroha-connect-disconnected` оқиғасын шығарады. Torii түйіні сіздің бетіңіздің бастапқы доменіне (origin) рұқсат беруі тиіс: `torii.cors.enabled = true` мәнін орнатып, сол доменді `torii.cors.allowed_origins` тізіміне қосыңыз. Толық реті [Әмиянды қосу](/kk/cookbook/wallet-connect.md) бөлімінде берілген.
+
+## Кіріктірілген эскроу {#native-escrow}
+
+JavaScript және TypeScript қолданбалары маркетплейс эскроуын Kotodama келісімшарттары арқылы пайдалана алады. Эскроудың хост шақыруларын `@iroha/iroha-js/kotodama-compiler` арқылы компиляциялаңыз. Эскроудың хост шақыруы мысалын [Активтерге арналған кіріктірілген эскроу](/kk/blockchain/escrow.md#javascript-and-typescript-kotodama) бетінен қараңыз.
+
+Шартты эскроудың тікелей нұсқау құрастырушылары бар: `buildOpenConditionalEscrowInstruction`, `buildAttestEscrowConditionInstruction` және `buildExpireConditionalEscrowInstruction`. Актив құлпының күшін жою үшін `buildCancelAssetLockInstruction` функциясын пайдаланыңыз.
 
 ## Ағымдағы қамту {#current-coverage}
 
-SDK назар аударады:
+SDK негізінен мыналарға арналған:
 
-- Torii HTTP және WebSocket көмекшілері
-- Norito транзакция және нұсқаулық құрастырушылар
-- Kotodama компиляциясы, оның ішінде эскроу хост-техникалық шақыру builtins
-- Ed25519 қол қою және кілт генерациясы
-- беттілеу және қайтадан көріп шығу көмекшілері
-- Браузерді қосуды бастапқы көмекшілермен қосу
-- Kagemusha дайындық, толықтыру, айырбастау және операциялық күйді тасымалдау көмекшілері
+- Torii HTTP, сервер жіберетін оқиғалар және WebSocket көмекші функциялары
+- Norito транзакциялары мен нұсқауларын құрастырғыштар
+- эскроу хост шақыруларының кіріктірілген функцияларын қоса, Kotodama кодын компиляциялау
+- ML-DSA-65 (әдепкі), Ed25519 және басқа алгоритмдермен қол қою және кілт жасау
+- беттеу мен қайталап көруге арналған көмекші функциялар
+- Connect сеансын браузерде бастауға арналған көмекші функциялар
+- құпия Kaigi қоңыраулары; [Kaigi авторизациясы](/kk/guide/tutorials/kaigi.md) бөлімін қараңыз
+- Kagemusha әмиянының дәлелдерін оқу: эмиссия, түпкіліктілік және эпоха жазбаларын жүктеу
 
-## Ағыстарға сілтемелер {#upstream-references}
+## Бастапқы жоба сілтемелері {#upstream-references}
 
 - `javascript/iroha_js/README.md`
+- `javascript/iroha_js/recipes`
 - `javascript/iroha_js/package.json`

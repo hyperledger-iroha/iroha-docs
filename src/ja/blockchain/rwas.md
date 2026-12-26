@@ -1,89 +1,99 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# 実物資産 {#real-world-assets}
+# 現実資産 {#real-world-assets}
 
-実世界の資産（RWAs）は、その所有権または管理がオンチェーンで追跡されるオフチェーン資産をモデル化します。Iroha では、RWA は、生成された識別子、所有者アカウント、数量、ビジネスメタデータ、出所、そして任意のライフサイクル制御を持つ登録されたブロックチェーン台帳ロットです。
+現実資産（RWA）は、所有権または管理をオンチェーンで追跡する、オフチェーンの資産を表します。Iroha の RWA は、生成された識別子、所有者のアカウント、数量、業務メタデータ、来歴、任意のライフサイクル制御を持つ、登録済みの台帳ロットです。
 
-RWAs は数値の資産残高とは異なります:
+::: warning
 
-- 数値資産とは、アカウントが保有する代替可能な残高です
-- 「NFT」は、1人の所有者を持つユニークなオンチェーン記録です
-- 一つの RWA ビジネスメタデータ、数量、保有、凍結、償還状態、出所、および管理方針を運ぶことができる多くのものです
+既定のエグゼキューターは、ジェネシスブロックの中でも、すべての RWA 命令を拒否します。これを使うネットワークでは、RWA データを読み取ることはできますが、誰もロットを登録できないため、クエリは何も返しません。RWA を使うには、`RwaInstructionBox` を受け入れる[エグゼキューター](/ja/blockchain/permissions.md#runtime-validators)をネットワークにインストールする必要があります。このページの以降の部分では、そのようなネットワークでの命令の動作を説明します。
 
-ブロックチェーンの台帳が単なる代替可能な残高だけでなく、特定のオフチェーンのロットを表す必要がある場合は、RWAs を使用してください。
+:::
+
+既定のエグゼキューターを使うネットワークでオフチェーン資産を表すには、分割可能な数量には[数値資産](/ja/blockchain/assets.md)を、単一の品目には [NFT](/ja/blockchain/nfts.md) を、債務には[債券](/ja/blockchain/financial-instruments.md#bonds)を使ってください。
+
+RWA は、数値資産の残高とは異なります：
+
+- 数値資産は、アカウントが保有する代替可能な残高である
+- NFT は、所有者が 1 人だけの、一意のオンチェーンレコードである
+- RWA は、業務メタデータ、数量、ホールド、凍結、償還の状態、来歴、コントローラーのポリシーを持つことができるロットである
+
+台帳で、代替可能な残高だけでなく、特定のオフチェーンのロットを表す必要がある場合に、RWA を使ってください。
 
 ## RWA ロット {#rwa-lot}
 
-1つの RWA ロットには以下が含まれます:
+RWA ロットには、次のものが含まれます：
 
-- `id`：生成された標準的な RWA 識別子で、`<hash>$<domain>`として表示されます
-- `owned_by`：現在その区画を所有しているアカウント
-- `quantity`：ロットによって表される未処理数量
-- `spec`：数量の指定、例えば小数のスケール
-- `primary_reference`：主なオフチェーンプロトコル結果記録、証明書、請求書、または登録参照
-- `status`：オプションの事業状況テキスト
-- `metadata`：ビジネスコンテキストおよびインデックス作成に使用されるコンパクトな JSON フィールド
-- `parents`：このロットを導出するために使用された元のロット
-- `controls`: コントローラーアカウント、コントローラーロール、有効なコントローラー操作
-- `is_frozen` と `held_quantity`：ソフトウェアランタイムによって強制されるライフサイクル状態
+- `id`：生成された正規の RWA 識別子。`<hash>$<domain>` と表示される
+- `owned_by`：現在ロットを所有しているアカウント
+- `quantity`：ロットが表す未償還の数量
+- `spec`：小数点以下の桁数など、数量の仕様
+- `primary_reference`：オフチェーンの受領書、証明書、請求書、または登録簿への主な参照
+- `status`：業務上のステータスを示すテキスト（任意）
+- `metadata`：業務のコンテキストとインデックス作成に使う、コンパクトな JSON フィールド
+- `parents`：このロットの導出元となったロット
+- `controls`：コントローラーのアカウント、コントローラーのロール、有効化されたコントローラーの操作
+- `is_frozen` と `held_quantity`：ランタイムが強制するライフサイクルの状態
 
-オンチェーンのペイロードをコンパクトに保ちます。大きな法的文書、検査報告書、および監査バンドルは WSV の外に保存し、暗号学的ダイジェスト値、URI、SoraFS パス、または技術的マニフェスト参照を RWA メタデータに入れます。
+オンチェーンのペイロードは、コンパクトに保ってください。大きな法的文書、検査報告書、監査バンドルは WSV の外に保存し、ダイジェスト、URI、SoraFS パス、またはマニフェストへの参照を RWA のメタデータに入れます。
 
 ## 識別子 {#identifiers}
 
-`RegisterRwa` は要求元クライアントが選択した `id` を受け入れず、`owner` フィールドも受け入れません。トランザクション認証の主体は初期の `owned_by` アカウントとなり、ソフトウェアの実行時にターゲットドメインで `RwaId` が生成されます。
+`RegisterRwa` は、呼び出し元が選んだ `id` を受け付けず、`owner` フィールドも受け付けません。トランザクションの認可主体が最初の `owned_by` アカウントになり、ランタイムが対象ドメイン内に `RwaId` を生成します。
 
-RWA IDの文字形式は次の通りです:
+RWA ID のテキスト形式は次のとおりです：
 
 ```text
 <generated-hash>$<domain>
 ```
 
-例えば：
+例：
 
 ```text
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-アプリケーションは、自社の識別子を `primary_reference` または `metadata` に保存し、その後、`RwaEvent::Created`、`FindRwas`、`/v1/rwas`、またはトランザクション完了後に設定されたエクスプローラルートから生成された `RwaId` を検出する必要があります。
+アプリケーションは、業務上の識別子を `primary_reference` または `metadata` に保存し、トランザクションがコミットされた後に、`RwaEvent::Created`、`FindRwas`、`/v1/rwas`、またはエクスプローラーのルートから、生成された `RwaId` を見つけてください。
 
 ## ライフサイクル {#lifecycle}
 
-一般的な RWA ワークフローには次のものがあります:
+RWA の一般的なワークフローには、次のものがあります：
 
-|操作|実装された動作|
+| 操作 | 動作 |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `RegisterRwa`                              |ドメイン内に生成IDロットを作成します。取引承認の主体は `owned_by` になります。|
-| `TransferRwa`                              |数量を別のアカウントに移動します。全額の転送は `owned_by` を変更できます。部分的な転送は、生成されたIDを持つ別の子ロットを作成します。|
-| `HoldRwa`                                  |予約数量。設定済みのコントローラーと`hold_enabled`が必要です。|
-| `ReleaseRwa`                               |保持されている数量を削除します。設定されたコントローラーと`hold_enabled`が必要です。|
-|`FreezeRwa`                                |通常の所有者操作をブロックします。構成されたコントローラーと`freeze_enabled`が必要です。|
-| `UnfreezeRwa`                              |通常のオーナー操作を再有効化します。構成済みのコントローラーと`freeze_enabled`が必要です。|
-|`RedeemRwa`                                |流通量から数量を恒久的に差し引くこと。所有者または管理者は、`redeem_enabled` が真であるときにこれを提出できます。|
-|`MergeRwas`                                |同じドメインと仕様を持つ親ロットの数量を組み合わせ、生成された子ロットにまとめる。|
-| `ForceTransferRwa`                         |コントローラーフローを通じて数量を移動します。構成されたコントローラーと`force_transfer_enabled`が必要です。|
-| `SetRwaControls`                           |ロット管理ポリシーを置き換えます。所有者または管理者が必要です。|
-| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |ロットのメタデータを更新します。所有者またはコントローラーが必要です；凍結されたロットはコントローラーが必要です。|
+| `RegisterRwa` | 生成された ID を持つロットをドメイン内に作成します。トランザクションの認可主体が `owned_by` になります。 |
+| `TransferRwa` | 数量を別のアカウントに移します。全量を移転すると、`owned_by` が変わることがあります。一部だけを移転すると、生成された ID を持つ別の子ロットが作成されます。 |
+| `HoldRwa` | 数量をホールドします。設定済みのコントローラーと `hold_enabled` が必要です。 |
+| `ReleaseRwa` | 数量のホールドを解除します。設定済みのコントローラーと `hold_enabled` が必要です。 |
+| `FreezeRwa` | 所有者の通常の操作をブロックします。設定済みのコントローラーと `freeze_enabled` が必要です。 |
+| `UnfreezeRwa` | 所有者の通常の操作を再び有効にします。設定済みのコントローラーと `freeze_enabled` が必要です。 |
+| `RedeemRwa` | 数量を流通から恒久的に差し引きます。`redeem_enabled` が true の場合、所有者またはコントローラーが送信できます。 |
+| `MergeRwas` | ドメインと仕様が同じ親ロットの数量を、生成された子ロットにまとめます。子ロットには制御がありません。 |
+| `ForceTransferRwa` | コントローラーのフローを通じて数量を移します。設定済みのコントローラーと `force_transfer_enabled` が必要です。 |
+| `SetRwaControls` | ロットの制御ポリシーを置き換えます。所有者またはコントローラーである必要があります。 |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | ロットのメタデータを更新します。所有者またはコントローラーである必要があります。凍結されたロットでは、コントローラーでなければなりません。 |
 
-現在のコードには`UnregisterRwa`の指示はありません。表された数量が納品、消費、決済、またはその他の方法で流通から除かれたときに、`RedeemRwa`でオフチェーンのロットを廃止してください。
+ホールド中の数量は、移転、統合、償還、強制移転ができません。ロットが凍結されている間は、コントローラーだけが移転、統合、償還できます。
 
-## メタデータとコントロール {#metadata-and-controls}
+`UnregisterRwa` 命令はありません。ロットが表す数量が引き渡し、消費、決済されたとき、またはその他の形で流通から除かれたときは、`RedeemRwa` を使ってオフチェーンのロットを廃止します。
 
-メタデータを使用して、アプリケーションがロットを識別および検証するのに役立つ簡潔な情報を提供します:
+## メタデータと制御 {#metadata-and-controls}
 
-- 資産クラス、発行者、保管機関、または登録リファレンス
-- 倉庫、金庫、ISIN、請求書、または証明書の識別子
-- 証明書および法的文書のためのコンテンツ暗号ハッシュ
-- SoraFS より大きな証拠バンドルのためのパスまたは技術マニフェスト参照
-- オフチェーンサービスによって使用される成熟度、法域、またはコンプライアンスタグ
+メタデータは、アプリケーションがロットを識別し、検証するのに役立つ、コンパクトな事実情報に使ってください：
 
-実装された `RwaControlPolicy` には次のフィールドがあります:
+- 資産クラス、発行者、カストディアン、または登録簿への参照
+- 倉庫、保管庫、ISIN、請求書、証明書の識別子
+- アテステーションと法的文書のコンテンツハッシュ
+- より大きな証拠バンドルの SoraFS パスまたはマニフェストへの参照
+- オフチェーンサービスが使う、満期、法域、コンプライアンスのタグ
+
+`RwaControlPolicy` には、次のフィールドがあります：
 
 ```json
 {
@@ -96,45 +106,67 @@ RWA IDの文字形式は次の通りです:
 }
 ```
 
-コントローラーのアカウントと役割は、対応するブールフラグによって有効になっている操作のみを実行できます。現在のコントロールペイロードには、コントローラーの識別情報と操作フラグが含まれています。転送の許可リストとネストされた `transfers` ルールは、このペイロードの外にあります。
+コントローラーのアカウントとロールが実行できるのは、対応するブール値フラグで有効化された操作だけです。このポリシーには、移転の許可リストはありません。
 
-## クエリ、イベント、および APIs {#queries-events-and-apis}
+## クエリ、イベント、API {#queries-events-and-apis}
 
-使う [`FindRwas`](/ja/reference/queries.md#assets-nfts-and-rwas) 登録済みを一覧表示する RWA たくさん。ライブ更新が必要なアプリケーションは購読することができます [`Rwa` データイベント](/ja/blockchain/filters.md#data-event-filters) 作成済み、所有者変更済み、分割済み、統合済み、償還済み、凍結済み、解除済み、 保持、解放、力の転送、制御の変更、およびメタデータのイベント。
+登録済みの RWA ロットを一覧表示するには、[`FindRwas`](/ja/reference/queries.md#assets-nfts-and-rwas) を使います。ライブ更新が必要なアプリケーションは、[`Rwa` データイベント](/ja/blockchain/filters.md#data-event-filters)を購読することで、作成、所有者の変更、分割、統合、償還、凍結、凍結解除、ホールド、ホールド解除、強制移転、制御の変更、メタデータのイベントを受け取れます。
 
-Torii チェーンステートルートなどを公開する `/v1/rwas` そして `/v1/rwas/query`, プラス探索ルートなど `/v1/explorer/rwas` そして `/v1/explorer/rwas/{rwa_id}` そのルートファミリーが有効になっているとき。生成されたクライアントはライブを優先するべきです [`/openapi.json`](/ja/reference/torii-endpoints.md#common-endpoints) ノードによって公開される正確な応答の形状のためのドキュメント。
+Torii は、`/v1/rwas` や `/v1/rwas/query` などのチェーン状態のルートを公開します。また、該当するルートファミリーが有効な場合は、`/v1/explorer/rwas` や `/v1/explorer/rwas/{rwa_id}` などのエクスプローラールートも公開します。生成されたクライアントでは、ノードが公開するレスポンスの正確な形式について、ライブの [`/openapi.json`](/ja/reference/torii-endpoints.md#common-endpoints) ドキュメントを優先してください。
 
-### Taira でこのワークフローを実行してください {#try-it-on-taira}
+### Taira で試す {#try-it-on-taira}
 
-現在、公開されている Taira に RWA ロットが登録されているか確認してください：
+公開 Taira に現在、登録済みの RWA ロットがあるかどうかを確認します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-ライブの Taira OpenAPI ドキュメントによって公開されている RWA ルートを一覧表示してください:
+ライブの Taira OpenAPI ドキュメントが公開している RWA ルートを一覧表示します：
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-公開ロットがまだ登録されていない場合、空の `items` 出力が予想されます。登録、譲渡、保留、凍結、および償還は署名された取引です。
+ネットワークにロットがない場合、`items` の出力が空になるのは正常です。登録、移転、ホールド、凍結、償還は、署名済みトランザクションです。
 
-## 試してみて {#try-it}
+## 試してみる {#try-it}
 
-以下の例では、[共通設定](/ja/guide/tutorials/python.md#shared-setup) の Python SDK サーフェスを使用しています。トランザクションを送信する前に、アカウントID、秘密鍵、および生成されたロットIDを自分のネットワークの値に置き換えてください。
+以下の例では、[共通のセットアップ](/ja/guide/tutorials/python.md#shared-setup)で用意した Python SDK の機能を使います。トランザクションを送信する前に、アカウント ID、秘密鍵、生成されたロット ID を、自分のネットワークの値に置き換えてください。台帳を変更する例は、エグゼキューターが RWA 命令を受け入れるネットワークでのみ動作します。
 
-### RWA API ルートを発見する {#discover-rwa-api-routes}
+これらの例は、2 つのヘルパーを共有します。`NETWORK_ID` と `CHAIN_DISCRIMINANT` はネットワークを識別し、`authority_fee_payment` は、署名するアカウントが手数料を支払うようにします：
 
-この読み取り専用の例は、実行中の Torii ノードに、どのアプリ向け RWA ルートが有効になっているかを尋ねます:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API ルートを確認する {#discover-rwa-api-routes}
+
+この読み取り専用の例では、稼働中の Torii ノードに、アプリ向けのどの RWA ルートが有効になっているかを問い合わせます：
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-リストが空の場合でも、ノードは他の Torii APIs を通じて RWA の命令やクエリをサポートする可能性がありますが、オプションの JSON ルートファミリーは公開していません。
+一覧が空の場合でも、ノードは他の Torii API を通じて RWA の命令とクエリに対応している可能性があります。ただし、任意の JSON ルートファミリーは公開していません。
 
-### 倉庫プロトコル結果記録を登録する {#register-a-warehouse-receipt}
+### 倉荷証券を登録する {#register-a-warehouse-receipt}
 
-1つのビジネスアクションが1つの署名済みトランザクションになる場合は、ドラフトを使用してください。ビジネスプロトコルの結果記録番号は`primary_reference`に入力します；ブロックチェーン台帳IDはトランザクションが確定した後に生成されます。
+1 つの業務操作を 1 つの署名済みトランザクションにする場合は、ドラフトを使います。業務上の受領番号は `primary_reference` に入れます。台帳の ID は、トランザクションがコミットされた後に生成されます。
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-取引が完了した後、生成された RWA ID を一覧表示します。チェーンステートルートは正規の ID を公開します。ID を `primary_reference` やメタデータに戻して照合する必要がある場合は、イベントやエクスプローラーの詳細ルートを使用してください。
+トランザクションがコミットされたら、アカウントが所有するロットを一覧表示し、生成された RWA ID を見つけます：
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-エクスプローラー対応ノードは、より詳細なプロジェクションも返すことができます:
+エクスプローラールートを有効にしているノードは、業務上の参照番号も返せます：
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### 一時保留付きで転送 {#transfer-with-a-temporary-hold}
+### 一時的な保留を付けて移転する {#transfer-with-a-temporary-hold}
 
-チェーンによって返された生成された RWA IDを使用してください。この例では`alice`がオーナーであり、`hold_enabled`とともにコントローラーとしても設定されていると仮定しています。
+チェーンが返した、生成済みの RWA ID を使います。この例では、`alice` が所有者であり、`hold_enabled` が有効なコントローラーとしても設定されていることを前提とします。
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-オフチェーンプロセスが成功した後、`ReleaseRwa` を提出してください:
+オフチェーンの処理が成功したら、`ReleaseRwa` を送信します：
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### コントロールと監査メタデータを追加 {#add-controls-and-audit-metadata}
+### 制御と監査用メタデータを追加する {#add-controls-and-audit-metadata}
 
-コントロールとメタデータは別です。コントロールはコントローラーポリシーに使用し、メタデータはアプリケーションや監査人が表示する必要のある事実に使用します:
+制御とメタデータは別のものです。制御はコントローラーのポリシーに使い、メタデータは、アプリケーションや監査人が表示する必要のある事実情報に使ってください：
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### 数量を引き換えるまたは廃止する {#redeem-or-retire-quantity}
+### 数量を償還または償却する {#redeem-or-retire-quantity}
 
-代表されるオフチェーン資産が配送、消費、廃止、またはその他の方法で流通から除外された後、`RedeemRwa`を提出してください。これにより、提出された数量がロットから恒久的に差し引かれます。ロットは`redeem_enabled`を持っている必要があります。暗号署名者は所有者または管理者でなければなりません。
+ロットが表すオフチェーン資産が引き渡されたとき、消費または廃止されたとき、またはその他の形で流通から除かれたときは、`RedeemRwa` を送信します。これにより、送信した数量がロットから恒久的に差し引かれます。ロットで `redeem_enabled` が有効になっている必要があります。署名者は、所有者またはコントローラーでなければなりません。
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### コンプライアンス審査中に凍結 {#freeze-during-compliance-review}
+### コンプライアンス審査中に凍結する {#freeze-during-compliance-review}
 
-オフチェーンのレビューが通常のオーナー操作をブロックする必要がある場合は、`FreezeRwa` を提出してください。暗号署名者はコントローラーでなければなりません。ロットには `freeze_enabled` が必要です。
+オフチェーンの審査のために、所有者の通常の操作をブロックする必要がある場合は、`FreezeRwa` を送信します。署名者は、コントローラーでなければなりません。ロットで `freeze_enabled` が有効になっている必要があります。
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-レビューが通過した後に `UnfreezeRwa` を提出してください:
+審査に合格したら、`UnfreezeRwa` を送信します：
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### 売掛金 {#invoice-receivable}
+### 売掛債権 {#invoice-receivable}
 
-請求書番号を`primary_reference`およびメタデータに保存することで、請求書を RWA ロットとして表現します。登録後、生成されたIDを転送および償還に使用します。
+請求書を RWA ロットとして表すには、請求書番号を `primary_reference` とメタデータに保存します。登録後は、生成された ID を移転と償還に使います。
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-売掛金が資金化されるか支払われる場合、生成された請求書ロットIDを使用してください:
+売掛債権の資金調達または支払いが行われたら、生成された請求書ロットの ID を使います：
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-オフチェーンの金融取引清算後に、表示された金額を引き換える:
+オフチェーンの決済後、ロットが表す金額を償還します：
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
 ### カーボンクレジットの償却 {#carbon-credit-retirement}
 
-請求されたカーボンクレジットを流通から除外するために `RedeemRwa` を提出してください。オフチェーン証明書または登録証明をメタデータに保存してください：
+利用済みとして申告されたカーボンクレジットを流通から除くには、`RedeemRwa` を送信します。オフチェーンの証明書または登録簿の証明は、メタデータに保存します：
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### 2つのロットを統合する {#merge-two-lots}
+### 2 つのロットを統合する {#merge-two-lots}
 
-オフチェーンのポジションが2つ統合されるときにロットを統合します。親は同じドメインにあり、同じ数量仕様を使用している必要があります。ソフトウェアの実行時に子ロットIDが生成されます。
+オフチェーンの 2 つのポジションを 1 つにまとめるときは、ロットを統合します。親ロットは、同じドメインにあり、同じ数量仕様を使っている必要があります。子ロットの ID は、ランタイムが生成します。
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-完全な Python トランザクションの例については、[実物資産](/ja/guide/tutorials/python.md#real-world-assets)を参照してください。
+Python でのトランザクションの完全な例については、[現実資産](/ja/guide/tutorials/python.md#real-world-assets)を参照してください。
 
 ## 関連ドキュメント {#related-docs}
 
 - [資産](/ja/blockchain/assets.md)
 - [メタデータ](/ja/blockchain/metadata.md)
-- [Iroha 命令操作](/ja/blockchain/instructions.md)
+- [Iroha 特殊命令](/ja/blockchain/instructions.md)
 - [クエリ](/ja/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API エンドポイント](/ja/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Torii エンドポイント](/ja/reference/torii-endpoints.md#app-and-sora-route-families)

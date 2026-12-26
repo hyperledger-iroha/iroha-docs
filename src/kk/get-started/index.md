@@ -1,56 +1,59 @@
 ---
 translation_locale: kk
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 — бұл бірінші нұсқалы Hyperledger Iroha платформасы. Ол өздігінен орналастырылған желілерді және бір детерминистік код базасынан көпмәліметтік SORA Nexus орналастыру моделін қолдайды.
+Iroha 3 — аккаунттар мен активтерді тіркеуге, оларды айқын рұқсаттар бойынша аударуға және смарт-келісімшарттарды іске қосуға арналған блокчейн платформасы. Бір бағдарламалық жасақтама өзіңіз орналастыратын желіні де, деректер кеңістіктеріне бөлінген SORA Nexus желісін де жұмыс істетеді.
 
-Жоғары деңгейде, Iroha 3 біріктіреді:
+Жалпы алғанда, Iroha 3 мыналарды біріктіреді:
 
 - детерминистік орындау және сақтау
-- Iroha портативті смарт-келісімшарттар үшін IVM виртуалды машина
-- Norito бір ғана протокол-стандартты сериализациялау форматы ретінде
-- Torii клиент үшін, оператор үшін және қолданбаға бағытталған APIs
-- Sumeragi міндетті деректерді қолжетімділікпен және сенімді таратуымен консенсус
-- доменсіз бір протокол-стандарт есептік жазбалар, жеке байланған адамға түсінікті лақап аттарымен
+- тасымалдануға болатын смарт-келісімшарттарға арналған Iroha Virtual Machine (IVM)
+- канондық желілік пішім ретінде Norito
+- клиенттерге, операторларға және қолданбаларға арналған API ұсынатын Torii
+- Sumeragi — блоктарды түпкілікті ететін, византиялық ақауларға төзімді консенсус протоколы
+- доменсіз канондық аккаунттар және оларға бөлек байланған, адамға түсінікті бүркеншік аттар
 
 ## Жылдам бастау {#quickstart}
 
-Егер сіз нөлден бастасаңыз, осы беттерді реттік тәртіппен орындаңыз:
+Нөлден бастасаңыз, мына беттерді ретімен оқыңыз:
 
-1. [Iroha 3 орнатыңыз](/kk/get-started/install-iroha.md)
-2. [Жіберу Iroha 3](/kk/get-started/launch-iroha.md)
-3. [CLI арқылы Iroha 3 жұмыс істеңіз](/kk/get-started/operate-iroha-via-cli.md)
+1. [Iroha 3 орнату](/kk/get-started/install-iroha.md)
+2. [Iroha 3 желісін іске қосу](/kk/get-started/launch-iroha.md)
+3. [Iroha 3 жүйесін CLI арқылы басқару](/kk/get-started/operate-iroha-via-cli.md)
 4. [SORA Nexus деректер кеңістіктеріне қосылу](/kk/get-started/sora-nexus-dataspaces.md)
-5. [Жеке деректер кеңістігіне төлемдерді демеуші болу](/kk/get-started/private-dataspace-fee-sponsor.md)
+5. [Жабық деректер кеңістігінің комиссияларына демеушілік ету](/kk/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+Содан кейін қысқа, тексеруге болатын мысалдарды [мысалдар жинағынан](/kk/cookbook/) қараңыз: активтер, NFT, рұқсаттар, триггерлер, көп қолтаңба, келісімшарттар және әмияндар.
 
-Осы сайтта құжатталған ағымдағы SDK кіріс нүктелері мыналар:
+## SDK {#sdks}
+
+Осы сайтта құжатталған ағымдағы SDK бастау нүктелері:
 
 - [Rust](/kk/guide/tutorials/rust.md)
 - [Python](/kk/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/kk/guide/tutorials/javascript.md)
-- [Kotlin, Android, және Java](/kk/guide/tutorials/kotlin-java.md)
+- [Kotlin, Android және Java](/kk/guide/tutorials/kotlin-java.md)
 - [Swift және iOS](/kk/guide/tutorials/swift.md)
+- [C# және .NET](/kk/guide/tutorials/csharp.md)
 
-## Операторлық сілтемелер {#operator-references}
+## Операторға арналған анықтама материалдары {#operator-references}
 
-Желіні басқара отырып ең жиі қолданатын беттеріңіз:
+Желіні жұмыс істету кезінде ең жиі қолданылатын беттер:
 
-- [Iroha бинарларымен жұмыс істеу](/kk/reference/binaries.md)
-- [блокчейн генезис сілтемесі](/kk/reference/genesis.md)
-- [Torii API соңғы нүктелері](/kk/reference/torii-endpoints.md)
+- [Iroha екілік файлдарымен жұмыс істеу](/kk/reference/binaries.md)
+- [Генезис анықтамасы](/kk/reference/genesis.md)
+- [Torii соңғы нүктелері](/kk/reference/torii-endpoints.md)
 - [SORA Nexus деректер кеңістіктеріне қосылу](/kk/get-started/sora-nexus-dataspaces.md)
-- [Жеке деректер кеңістігі үшін төлемдерді демеуші болу](/kk/get-started/private-dataspace-fee-sponsor.md)
-- [Сәйкестік матрицасы](/kk/reference/compatibility-matrix.md)
+- [Жабық деректер кеңістігінің комиссияларына демеушілік ету](/kk/get-started/private-dataspace-fee-sponsor.md)
+- [Үйлесімділік матрицасы](/kk/reference/compatibility-matrix.md)
 
-## Көбірек білу {#learn-more}
+## Толығырақ білу {#learn-more}
 
-- [Iroha бастапқы репозиторий](https://github.com/hyperledger-iroha/iroha)
-- [Құжаттаманың бастапқы репозиториі](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha бастапқы код репозиторийі](https://github.com/hyperledger-iroha/iroha)
+- [Құжаттаманың бастапқы репозиторийі](https://github.com/hyperledger-iroha/iroha-docs)

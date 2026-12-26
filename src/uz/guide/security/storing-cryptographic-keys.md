@@ -1,87 +1,103 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: ca47d222741be1fdd6ffecc703e66009225c4d003702765432988bbd70af506c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Kryptografik Kalitlarni Saqlash {#storing-cryptographic-keys}
+# Kriptografik kalitlarni saqlash {#storing-cryptographic-keys}
 
-Shaxsiy kalit uning avtorizatsiya qiluvchisi uchun ruxsat berilgan har bir amalni bajarishga vakolat berishi mumkin. Hech qachon shaxsiy kalitni ulashmang. Urug‘lik materiallari, tiklash sirlarini, egasi tokenlarini va eksport qilingan kalit fayllarini bir xil ehtiyotkorlik bilan himoya qiling.
+Maxfiy kalit o‘z vakolatli hisobiga ruxsat etilgan har qanday amalni tasdiqlashi mumkin. Maxfiy kalitni hech qachon boshqalarga bermang. Kalitning boshlang‘ich qiymati, tiklash sirlari, bearer tokenlari va eksport qilingan kalit fayllarini ham xuddi shunday ehtiyotkorlik bilan himoya qiling.
 
-Ishlab chiqarishni boshlashdan oldin saqlash dizaynini tanlang. Dizayn xavf ostidagi qiymat, hisobni boshqarish siyosati va joylashtirishning tiklash jarayoni bilan mos kelishi kerak.
+Kalitlarni saqlash usulini ishlab chiqarish muhitida ishga tushirishdan oldin tanlang. U xavf ostidagi qiymatga, hisob kontrolleri siyosatiga va joylashtirishning tiklash jarayoniga mos bo‘lishi shart.
 
-## Qamoq chegarasini aniqlang {#define-the-custody-boundary}
+## Kalitlarni saqlash chegarasini belgilash {#define-the-custody-boundary}
 
-- Har bir ruxsat etilgan shaxs, ochiq kalit, algoritm, muhit, maqsad, mas'ul shaxs, saqlash joyi, zahiralash va almashtirish tartibini inventarizatsiya qiling.
-- Rivojlanish, test, ishlab chiqarish, kundalik tranzaksiyalar, boshqaruv, joylashtirish va tiklash uchun alohida kalitlardan foydalaning.
-- Odamlar va jarayonlarga faqat ularning roli talab qiladigan kalitlarga kirish huquqini bering.
-- Xavf modeli talab qilganda yuqori qiymatli yoki boshqaruv imzolash uchun mustaqil tasdiq talab qilinsin.
-- Imzolovchi qaysi tarmoq va avtorizatsiya shaxsini ishlatishi mumkinligini qayd eting. Imzolash xizmati shu doiradan tashqari bo‘lgan so‘rovlarni rad etishi kerak.
+- Har bir vakolatli hisob, ochiq kalit, algoritm, muhit, maqsad, mas’ul saqlovchi, saqlash joyi, zaxira nusxa va almashtirish tartibi ro‘yxatini yuriting.
+- Ishlab chiqish, sinov, ishlab chiqarish, kundalik tranzaksiyalar, boshqaruv, joylashtirish va tiklash uchun alohida kalitlardan foydalaning.
+- Odamlar va jarayonlarga faqat ularning roli talab qiladigan kalitlardan foydalanish huquqini bering.
+- Xavf modeli talab qilsa, yuqori qiymatli yoki boshqaruvga oid imzolash uchun mustaqil tasdiqni majburiy qiling.
+- Imzolovchi qaysi tarmoq va vakolatli hisobdan foydalanishi mumkinligini qayd eting. Imzolash xizmati bu doiradan tashqaridagi so‘rovlarni rad etishi shart.
 
-## Mos Keladigan Saqlash Usulini Tanlang {#choose-an-appropriate-storage-method}
+## Mos saqlash usulini tanlash {#choose-an-appropriate-storage-method}
 
-Mahalliy rivojlanish, nazorat qilinadigan testlar yoki xavfsiz saqlash topshirig‘i uchun kalit ruxsatlari cheklangan faylga eksport qilinishi mumkin. Qo‘llab-quvvatlanadigan Unix platformasida yangi kalit katalogini `kagami` bilan yarating:
+Mahalliy ishlab chiqish, nazorat ostidagi sinovlar yoki kalitni xavfsiz topshirish uchun kalitni kirish ruxsatlari cheklangan faylga eksport qilish mumkin. Qo‘llab-quvvatlanadigan Unix platformasida kalitlar uchun yangi katalogni `kagami` bilan yarating:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Ota papka mavjud bo‘lishi kerak. Maqsad yangi bo‘lishi yoki hozirgi foydalanuvchi tomonidan allaqachon egalik qilinishi kerak, rejim `0700`, simvolik havolalardan xoli va bo‘sh bo‘lishi kerak. Kagami yozadi `public.key` va `private.key` bilan `0600` rejimida; `--pop` shuningdek `pop.hex` yozadi. Bu buyruq Kagami egalik qiluvchi fayl tizimi qoidalarini majburlay olmaydigan platformalarda bajarilmaydi.
+Ota katalog mavjud bo‘lishi, maqsadli katalog esa mavjud bo‘lmasligi kerak. Kagami uni faqat siz ocha oladigan qilib yaratadi. Kagami `public.key` va `private.key` fayllarini `0600` rejimida yozadi; `--pop` berilsa, `pop.hex` ham yoziladi. Kagami fayl tizimida faqat egasiga ruxsat berish qoidalarini ta’minlay olmaydigan platformalarda buyruq xato bilan tugaydi.
 
-Shaxsiy kalit fayli shifrlanmagan eksport hisoblanadi. Uni manba nazorati, umumiy papkalar, loglar, chiptalar, chat va qurilish artefaktlaridan uzoqda saqlang. Ishlab chiqarish kalitini uning tasdiqlangan saqlash chegarasiga import qiling, so‘ngra eksportni joylashtirish protsedurasiga muvofiq olib tashlang. Ishlab chiqarishda rivojlantirish kalitidan qayta foydalanmang.
+Maxfiy kalit fayli — shifrlanmagan eksport. Uni versiyalarni boshqarish tizimiga, umumiy jildlarga, jurnallarga, tiketlarga, chatga va yig‘ish artefaktlariga kiritmang. Ishlab chiqarish kalitini kalitlarni saqlash uchun tasdiqlangan himoyalangan muhitga import qiling, keyin eksport faylini joylashtirishda belgilangan tartib bo‘yicha o‘chiring. Ishlab chiqish kalitini ishlab chiqarish muhitida qayta ishlatmang.
 
-Ishlab chiqarishda, quyidagilar kabi auditi o‘tkazilgan saqlash chegarasini afzal ko‘ring:
+Ishlab chiqarish uchun kalitlarni saqlashning auditdan o‘tgan himoyalangan muhitini afzal ko‘ring, masalan:
 
-- apparat xavfsizlik moduli yoki apparat tomonidan qoʻllab-quvvatlanadigan kalit saqlash joyi
-- operatsion tizim yoki mobil kalitxona
-- yolg‘iz imzolash xizmati
-- faqat ruxsat berilgan ish yuklamasiga kalitni chiqaradigan maxfiy boshqaruvchi
+- apparat xavfsizlik moduli yoki apparat himoyasidagi kalitlar ombori
+- operatsion tizim yoki mobil qurilmaning kalitlar ombori
+- ajratilgan imzolash xizmati
+- kalitni faqat ruxsat berilgan ish yukiga beradigan sirlar boshqaruvchisi
 
-Tanlangan integratsiya ushbu xususiyatni qo‘llab-quvvatlaganda, kalit materialini eksport qilib bo‘lmaydigan qilib saqlang. Saqlash tizimi Iroha vakolat hisobasi talab qiladigan algoritm va imzolash operatsiyasini qo‘llab-quvvatlashini tasdiqlang.
+Tanlangan integratsiya qo‘llab-quvvatlasa, kalitlarni eksport qilib bo‘lmaydigan holatda saqlang. Kalitlarni saqlash tizimi Iroha vakolatli hisobi talab qiladigan algoritm va imzolash amalini qo‘llab-quvvatlashiga ishonch hosil qiling.
 
-Dam olayotganda shifrlash saqlangan nusxani himoya qiladi. U ruxsatsiz jarayon yoki operator deshifrlangan baytlarni olganidan keyin kalitni himoya qilmaydi. Mezbonni mustahkamlang, dasturiy ta'minot ishga tushirish muhitiga kirishni cheklang va imzolash faoliyatini kuzating.
+Saqlanayotgan ma’lumotni shifrlash uning saqlangan nusxasini himoya qiladi. Ruxsatsiz jarayon yoki operator shifri ochilgan baytlarni qo‘lga kiritgandan keyin bu kalitni himoya qilmaydi. Xost himoyasini kuchaytiring, bajarish muhitiga kirishni cheklang va imzolash faoliyatini monitoring qiling.
 
-## Imzolash Ish Jarayonlarini Himoya Qilish {#protect-signing-workflows}
+## Tugun kalit fayllari {#node-key-files}
 
-- Imzolash tizimlariga kirishda nomlangan operator shaxsini aniqlash, kuchli autentifikatsiya va tekshirilgan kirishni ishlating.
-- Xom kalitlarni buyruq satri argumentlaridan, shell tarixidan, muhitisni chiqarishlardan, jarayon ro‘yxatlaridan, xatolik hisobotlaridan va ilova yozuvlaridan uzoq tuting.
-- Faqat kerakli operatsiya uchun kriptografik imzolchining blokirovkasini oching. Foydalanishdan so‘ng sessiyani yoping yoki muddati o‘tsin.
-- Tasdiqlashdan oldin vakolatli shaxsni, tarmoqni, ko'rsatmalarni, aktivlarni va to'lovlarni ko'rsating.
-- Imtiyozli yoki yuqori qiymatli tranzaksiyalar uchun aniq tasdiqni talab qiling.
-- Agar maxsus mijoz integratsiyasi imzolashni topshirishi mumkin bo'lsa, xom shaxsiy kalitlarni brauzer sahifalari va umumiy maqsadli dastur jarayonlaridan tashqarida saqlang.
+`iroha3d` tugunning maxfiy kalitlarini `<data_dir>/secrets/` katalogidagi qat’iy belgilangan fayllardan o‘qiydi:
 
-Oddiy matnli mijoz konfiguratsiyasi faqat mahalliy rivojlantirish va nazorat qilinadigan testlar uchun mos keladi. Ishlab chiqarish integratsiyasi imzolarni tasdiqlangan saqlash chegarasi orqali olishi kerak. Aksiya Iroha CLI mijoz konfiguratsiyasidan shaxsiy kalitni o‘qiydi va umumiy tashqi kriptografik imzolash-xizmati adapterini taqdim etmaydi. Maxsus mijozlar tranzaksiya yuklamasining kriptografik xeshini yaratishi va tashqi imzolovchi tomonidan ishlab chiqarilgan imzoni qo‘shishi mumkin.
+| Fayl | Vazifasi | Fayl bo‘lmasa |
+| --------------- | ---------------------------------------------------- | ---------------------------------- |
+| `validator.key` | Tugunni identifikatsiya qiladi va uning konsensus ovozlarini imzolaydi | Tugun ishga tushishni rad etadi |
+| `transport.key` | Shifrlangan tugunlararo ulanishlarda tugunni identifikatsiya qiladi | Tugun yangi kalit yaratadi |
+| `streaming.key` | Tugunning o‘z oqim seanslari holat nusxalarini shifrlaydi | Tugun yangi kalit yaratadi |
 
-## Kalitlarni Zaxiralash va Tiklash {#back-up-and-recover-keys}
+Tugun boshqa foydalanuvchilar o‘qiy oladigan, ramziy havola bo‘lgan yoki bittadan ortiq qattiq havolasi bor kalit faylini rad etadi. Undan yuqoridagi kataloglarga boshqa foydalanuvchilar yoza olmasligi kerak.
 
-- Faqat tiklash siyosati zaxira qilishni talab qiladigan kalitlarni zaxiralang.
-- Zaxira nusxalarni shifrlang va ularni jonli imzolovchidan alohida saqlang.
-- Zaxira nusxaga ham jonli kalitga qo‘llaniladigan kirish va tasdiqlash nazoratlarini qo‘llang.
-- Majburiy vazifalar ajratilganida tiklash kredensiallarini mustaqil nazorat ostida saqlang.
-- Ishlab chiqarish kalit materialini ochmasdan testni tiklash.
-- Har bir zahira nusxasini yaratish, unga kirish, tiklash va yo‘q qilishni yozib boring va ko‘rib chiqing.
+`validator.key` faylini undan foydalanadigan xostning o‘zida `kagami node init` bilan yarating. Hech qachon ikkita tugunni bir xil validator kaliti bilan ishga tushirmang. Ikkalasi ham imzolasa, tarmoq bir-biriga zid ovozlarni qoidabuzarlik dalili sifatida qayd etishi mumkin.
 
-Aloqasi bo‘lmagan hamyon mnemonik formatining Iroha shaxsiy kalitini ifodalashi mumkin deb o‘ylamang. Faqat tanlangan saqlash tizimi tomonidan qo‘llab-quvvatlangan va sinovdan o‘tkazilgan tiklash formatidan foydalaning.
+`validator.key` faylining zaxira nusxasini tugun holatidan alohida saqlang. `<data_dir>/state/kura-sumeragi-records` katalogidagi konsensus xavfsizligi yozuvlarini hech bir zaxira nusxa yoki disk obraziga kiritmang. Ular validatorning ikki marta ovoz berishiga yo‘l qo‘ymaydi, eski nusxa esa buni qila olmaydi.
 
-## Ochiq yoki ishlatilmayotgan kalitlarni almashtirish {#replace-exposed-or-retired-keys}
+## Imzolash jarayonlarini himoya qilish {#protect-signing-workflows}
 
-Voqea sodir bo‘lishidan oldin zaxirani tayyorlang. Jarayon quyidagilarni aniqlashi kerak:
+- Operatorlar uchun nomma-nom identifikatorlar, kuchli autentifikatsiya va imzolash tizimlariga audit qilinadigan kirishdan foydalaning.
+- Xom kalitlarni buyruq satri argumentlariga, qobiq tarixiga, muhit o‘zgaruvchilari nusxalariga, jarayonlar ro‘yxatiga, nosozlik hisobotlariga va ilova jurnallariga tushirmang.
+- Imzolovchini faqat zarur amal uchun oching. Foydalangandan keyin seansni yoping yoki muddatini tugating.
+- Tasdiqlashdan oldin vakolatli hisob, tarmoq, ko‘rsatmalar, aktivlar va komissiyalarni ko‘rsating.
+- Imtiyozli yoki yuqori qiymatli tranzaksiyalar uchun aniq tasdiqlashni talab qiling.
+- Maxsus mijoz integratsiyasi imzolashni boshqa komponentga topshira olsa, xom maxfiy kalitlarni brauzer sahifalari va umumiy maqsadli ilova jarayonlaridan tashqarida saqlang.
 
-1. kalitni oshkor qilingan yoki xizmatdan chiqarilgan deb kim e'lon qilishi mumkin
-2. ta’sirlangan imzolovchi qanday ajratilgan
-3. yangi kalit qanday yaratiladi va tasdiqlangan saqlovga joylashtiriladi
-4. hisob uchun, qanday ruxsat etilgan boshqaruvchi almashtirish yoki ijtimoiy tiklash almashtirish kanonik `AccountId` yaratadi va bog‘langan holatni ko‘chiradi
-5. tugun yoki tarmoq hamkori uchun, qanday qilib ruxsat berilgan zanjir ustidagi konsensus kalitining aylantirilishi yoki o‘chirilishi BLS PoP, faollashtirish va qamrov siyosati, mahalliy kalit konfiguratsiyasi, `trusted_peers_pop` va joylashtirish topologiyasi bilan muvofiqlashtiriladi
-6. qanday bog‘liq konfiguratsiyalar, ilovalar va operatorlar yangi `AccountId`, ochiq kalit yoki tarmoq hamkori identifikatsiyasini qabul qiladi
-7. qanday qilib eski kalitning ruxsatnoma prinsipi olib tashlanadi va uning nusxalari arxivlanadi yoki yo‘q qilinadi
-8. tarmoq va unga bog‘liq ilovalar keyinchalik qanday tasdiqlanishi
+Ochiq matnli mijoz konfiguratsiyasi faqat mahalliy ishlab chiqish va nazorat ostidagi sinovlar uchun yaroqli. Ishlab chiqarish muhitidagi integratsiya imzolarni kalitlarni saqlash uchun tasdiqlangan himoyalangan muhitdan olishi kerak. Standart Iroha CLI maxfiy kalitni mijoz konfiguratsiyasidan yoki `private_key_file` ko‘rsatgan, faqat egasi ocha oladigan fayldan o‘qiydi. U tashqi imzolovchi uchun umumiy adapter taqdim etmaydi. Maxsus mijozlar tranzaksiya foydali yukining xeshini tuzib, tashqi imzolovchi yaratgan imzoni biriktirishi mumkin.
+
+## Kalitlarni zaxiralash va tiklash {#back-up-and-recover-keys}
+
+- Faqat tiklash siyosati zaxira nusxani talab qiladigan kalitlardan zaxira nusxa oling.
+- Zaxira nusxalarni shifrlang va ularni ishlayotgan imzolovchidan alohida saqlang.
+- Zaxira nusxaga ham ishlayotgan kalitdagi kirish va tasdiqlash nazoratini qo‘llang.
+- Vazifalarni ajratish talab qilinsa, tiklash uchun hisobga kirish ma’lumotlarini mustaqil saqlovchiga topshiring.
+- Zaxiradan tiklashni ishlab chiqarish kalitlarini oshkor qilmasdan sinab ko‘ring.
+- Zaxira nusxaning har bir yaratilishi, unga har bir kirish, undan tiklash va uning yo‘q qilinishini qayd eting va ko‘rib chiqing.
+
+Aloqasi bo‘lmagan hamyonning mnemonik formati Iroha maxfiy kalitini ifodalay oladi, deb taxmin qilmang. Faqat tanlangan kalitlarni saqlash tizimi qo‘llab-quvvatlaydigan va sinovdan o‘tgan tiklash formatidan foydalaning.
+
+## Oshkor bo‘lgan yoki foydalanishdan chiqarilgan kalitlarni almashtirish {#replace-exposed-or-retired-keys}
+
+Kalitni almashtirishga hodisa yuz berishidan oldin tayyorlaning. Tartibda quyidagilar belgilanishi shart:
+
+1. kalit oshkor bo‘lgan yoki foydalanishdan chiqarilgan deb kim e’lon qila oladi
+2. ta’sirlangan imzolovchi qanday ajratib qo‘yiladi
+3. yangi kalit qanday yaratiladi va tasdiqlangan himoyalangan saqlash muhitiga qanday joylanadi
+4. hisob uchun: kontrollerni ruxsat bilan almashtirish yoki ijtimoiy tiklash yangi kanonik `AccountId` identifikatorini qanday yaratadi va unga bog‘langan holatni qanday ko‘chiradi
+5. tugun uchun: zanjirda ruxsat etilgan konsensus kalitini almashtirish yoki o‘chirish yangi kalitning PoP isboti, faollashtirish va bir vaqtda amal qilish siyosati, mahalliy kalit konfiguratsiyasi, `trusted_peers_pop` hamda joylashtirish topologiyasi bilan qanday muvofiqlashtiriladi. Ruxsatli tarmoqda validatorlar genezisda qat’iy belgilanadi, shuning uchun oshkor bo‘lgan validator kalitini almashtirish yangi tarmoq yaratishni anglatadi
+6. bog‘liq konfiguratsiyalar, ilovalar va operatorlar yangi `AccountId`, ochiq kalit yoki tugun identifikatoriga qanday o‘tadi
+7. eski kalitning vakolati qanday olib tashlanadi va uning nusxalari qanday arxivlanadi yoki yo‘q qilinadi
+8. shundan keyin tarmoq va unga bog‘liq ilovalar qanday tekshiriladi
 
 ::: warning
 
-Shifrlash yoki yangi parol nusxalangan xususiy kalitni yana xavfsiz qilmaydi. Agar oshkor bo‘lish gumon qilinsa, kalitni ishlatishni to‘xtating va tasdiqlangan almashtirish yoki bekor qilish tartibiga rioya qiling.
+Shifrlash yoki yangi parol nusxalangan maxfiy kalitni yana xavfsiz qila olmaydi. Kalit oshkor bo‘lgani gumon qilinsa, undan foydalanishni to‘xtating va tasdiqlangan almashtirish yoki bekor qilish tartibiga amal qiling.
 
 :::
 
-Qarang [Kriptografik Kalitlarni Yaratish](./generating-cryptographic-keys.md), [Operatsion xavfsizlik](./operational-security.md), va [Xavfsizlik printsiplari](./security-principles.md).
+[Kriptografik kalitlarni yaratish](./generating-cryptographic-keys.md), [Operatsion xavfsizlik](./operational-security.md) va [Xavfsizlik tamoyillari](./security-principles.md) sahifalariga qarang.

@@ -1,21 +1,21 @@
 ---
 translation_locale: az
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Məlumat Modeli {#data-model}
+# Məlumat modeli {#data-model}
 
-Iroha blokçeyn jurnal vəziyyətini `World`da saxlayır. Onun ilk buraxılış məlumat modeli aşağıdakı tək protokol-standart identitetlər və vahidləri istifadə edir:
+Iroha reyestrin vəziyyətini `World` strukturunda saxlayır. Bu səhifə reyestrdə hansı obyektlərin olduğunu, onların bir-birinə necə istinad etdiyini və oxunaqlı ləqəblərin dəqiq identifikatorlarla necə əlaqələndiyini göstərir. İlk buraxılışın məlumat modeli bu kanonik kimliklərdən və obyektlərdən istifadə edir:
 
-- domenlər məlumat sahəsi-səlahiyyətli olur, məsələn `payments.universal`
-- hesablar tək protokol-standart və domensizdir; hesab ID-si hesab nəzarətçisindən alınır
-- aktiv tərifləri bir domen/ad proyeksiyasını saxlaya bilər, amma onların tək protokol-standart mətn ünvanı şəffaf olmayan Base58 identifikatorudur
-- aktivlər müəyyən bir aktiv tərifi üçün hesablar tərəfindən saxlanılan balanslardır
-- NFTs domenlə dəqiqləşdirilmiş ID-yə və metadata məzmununa malik, hər birinin yalnız bir sahibi olan qeydlərdir
-- RWAs mövcud sahib, miqdar, mənşə, metadatalar, saxlama, dondurma və həyat dövrü idarəetmələri ilə off-chain aktivləri təmsil edən yaradılmış ID-lərdir
+- domenlərdə məlumat məkanı göstərilir, məsələn, `payments.universal`
+- hesablar kanonik və domensizdir; hesab ID-si hesabın kontrollerindən törədilir
+- aktiv təriflərinin adı olur və onların sahib domeni ola bilər, lakin kanonik mətn ünvanı qeyri-şəffaf Base58 identifikatorudur
+- aktivlər hesabların müəyyən aktiv tərifi üzrə saxladığı balanslardır; onlar ya bütün reyestr üçün, ya da hər məlumat məkanı üçün ayrıca aparılır
+- NFT ID-lərində domen göstərilən, metaməlumat məzmunu olan və hər birinin bir sahibi olan qeydlərdir
+- RWA zəncirdənkənar aktivləri təmsil edən, ID-si yaradılan lotlardır; onların cari sahibi, miqdarı, mənşəyi, metaməlumatı, bloklamaları, dondurmaları və həyat dövrü üzrə nəzarət ayarları var
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -85,7 +91,7 @@ Rwa --> Account : owned_by
 
 ## Nümunə {#example}
 
-Iroha 3 şəbəkəsində, `wonderland.universal` `universal` məlumat sahəsinin içində bir domendir. Bu nümunədəki tək protokol-standart hesablar öz açarları və ya siyasətləri ilə idarə olunur və domen-siz I105 hesab ID-ləri kimi kodlaşdırılır. Oxuna bilən etiketlər, məsələn, `alice@wonderland.universal`, həmin ID-lərə bağlı ayrı təxəllüslərdir. Domen və ad əsasında proqnozlaşdırılmış bir əmlak tərifi hələ də yaradıla bilər. məsələn, `rose` `wonderland.universal`-də, protokol ötürülməsində istifadə olunan tək protokol-standart aktiv təyinat ünvanı isə yaradılmış Base58 ünvanıdır.
+Iroha 3 şəbəkəsində `wonderland.universal` domeni `universal` məlumat məkanının daxilindədir. Bu nümunədəki kanonik hesablar öz açarları və ya siyasətləri ilə idarə olunur və domensiz I105 hesab ID-ləri kimi kodlaşdırılır. `alice@wonderland.universal` kimi oxunaqlı etiketlər həmin ID-lərə bağlanmış ayrıca ləqəblərdir. `rose` adlı aktiv tərifi `wonderland.universal` domeninə aiddir. Onun kanonik ID-si Base58 ünvanıdır və tranzaksiyalarda məhz həmin ünvan yazılır.
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
 ## Ləqəblər {#aliases}
 
-Aliaslər insan qarşısında görünən adlardır və tək protokol-standartlı blokçeyn dəftər identifikatorlarının üzərinə yerləşdirilir. Onlar API, CLI, cüzdan və kəşfiyyat sərhədlərində faydalıdır, lakin tək protokol-standartlı ID-lər sərt blokçeyn dəftəri sahələrində saxlanan sabit identifikator olaraq qalır.
+Ləqəblər kanonik reyestr identifikatorları üzərində qurulmuş, insanlar üçün nəzərdə tutulan adlardır. Onlar API, CLI, pulqabı və eksplorer sərhədlərində faydalıdır, lakin ciddi reyestr sahələrində saxlanılan sabit identifikatorlar yenə də kanonik ID-lərdir.
 
-|Hədəf|tək protokol-standart hədəf| Ləqəb sözün mənası |Dəstək modeli|
+| Hədəf | Kanonik hədəf | Ləqəbin yazılışı | Əsas model |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|İstifadəçi hesabı|domen olmayan `AccountId` kimi kodlanmış I105 ünvanı olaraq| `name@domain.dataspace` və ya `name@dataspace`            | `AccountAlias`; əsas ləqəb `Account.label`dir, əlavə ləqəblər isə bindings-dir |
-|Aktivin tərifi|tək protokol-standart `AssetDefinitionId` Base58 ünvan| `name#domain.dataspace` və ya `name#dataspace`            | `AssetDefinitionAlias` bir aktiv tərifinə bağlı |
-|Müqavilə|tək protokol-standart Bech32m `ContractAddress`| `name::domain.dataspace` və ya `name::dataspace`          | `ContractAlias` yerləşdirilmiş müqavilə ünvanına bağlandı|
-|Domen adı| `DomainId` `domain.dataspace` formasında| `domain.dataspace` | SNS `domain` ad sahəsi qeydi|
-|Məlumat məkanı adı|aktiv Nexus kataloqdan rəqəmsal `DataSpaceId`| `universal`, `paynet` və ya `zk` kimi məlumat məkanı aliası|SNS `dataspace` ad sahəsi qeydi ilə birlikdə aktiv məlumat sahəsi kataloqu|
+| İstifadəçi hesabı | I105 ünvanı kimi kodlaşdırılmış domensiz `AccountId` | `name@domain.dataspace` və ya `name@dataspace` | `AccountAlias`; əsas ləqəb `Account.label` sahəsidir, əlavə ləqəblər bağlamalardır |
+| Aktiv tərifi | kanonik `AssetDefinitionId` Base58 ünvanı | `name#domain.dataspace` və ya `name#dataspace` | aktiv tərifinə bağlanmış `AssetDefinitionAlias` |
+| Müqavilə | kanonik Bech32m `ContractAddress` | `name::domain.dataspace` və ya `name::dataspace` | yerləşdirilmiş müqavilənin ünvanına bağlanmış `ContractAlias` |
+| Domen adı | `domain.dataspace` formasında `DomainId` | `domain.dataspace` | SNS `domain` ad məkanındakı qeyd |
+| Məlumat məkanının adı | aktiv Nexus kataloqundakı rəqəmli `DataSpaceId` | `universal`, `paynet` və ya `zk` kimi məlumat məkanı ləqəbi | SNS `dataspace` ad məkanındakı qeyd və aktiv məlumat məkanı kataloqu |
 
-Hesab ləqəbləri istifadəçiyə görünən hesab adlarıdır. Onlar hesabın açarlarının dəyişdirilməsindən qorunur, çünki ləqəb aktiv hesab ID-sinə dünya vəziyyəti indeksləri və hesab açar dəyişdirmə qeydləri vasitəsilə işarə edir. `SetPrimaryAccountAlias` hesabın əsas etiketi üçün, `SetAccountAliasBinding` əlavə qeyri-əsas ləqəblər üçün, və `FindAccountByAlias` və ya `FindAliasesByAccountId` isə oxumaq üçün istifadə edin. Hesab ləqəbləri adətən aktiv SNS hesab-ləqəb icarəsi tələb edir, bu icarə `AcquireAccountAliasLease` ilə əldə edilir və `RenewAccountAliasLease` ilə yenilənir.
+Hesab ləqəbləri istifadəçilərin gördüyü hesab adlarıdır. Hesabın açarı dəyişəndə də onlar qalır, çünki ləqəb qlobal vəziyyətin indeksləri və hesabın açar dəyişmə qeydləri vasitəsilə aktiv hesab ID-sinə yönəlir. Hesab ləqəbi SORA ad xidməti olan SNS-dən məhdud müddətə icarəyə götürülür. Onu bu təlimatlar idarə edir:
 
-Əmlak ləqəbləri fərdi hesab balanslarını deyil, əmlak təyinatlarını adlandırır. Əmlak ləqəbləri və müqavilə ləqəbləri oxuna bilən bir addan mövcud olan tək bir protokol-standart hədəfə birbaşa bağlamalardır. Aktiv ləqəbləri `SetAssetDefinitionAlias` ilə təyin edilir; ləqəb adı seqmenti aktiv tərifi göstərilən adla və ya proqnozlaşdırılmış tərif adı ilə uyğun olmalıdır. Müqavilə ləqəbləri `SetContractAlias` ilə təyin edilir; Təxəllüs dataspace müqavilə ünvanında kodlaşdırılmış dataspace ilə uyğun olmalıdır. Hər iki bağlama `lease_expiry_ms` daşıya bilər; müddət başa çatdıqdan sonra, güzəşt pəncərəsi bitdikdə həll etməyi dayandırır və dünya vəziyyəti indekslərindən silinir.
+| Təlimat | Nə üçündür |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | Ləqəbi razılaşdığınız qiymətə icarəyə götürmək və bir addımda hesaba bağlamaq |
+| `RenewAliasLease` | İcarəni bitməzdən əvvəl uzatmaq |
+| `ConfigureAliasAutoRenew` | Reyestrə icarəni avtomatik uzatmağa icazə vermək |
+| `RebindAccountAlias` | Sizdə olan ləqəbi başqa hesaba yönəltmək |
+| `CompareAndSetPrimaryAccountAlias` | Hələ gözlədiyiniz dəyərdədirsə, hesabın əsas ləqəbini seçmək |
 
-Domenlərin ayrıca `DomainAlias` obyekti yoxdur. Domen identifikatoru artıq `payments.universal` kimi dataspace-ə uyğunlaşdırılmış addır. SNS kirayə mülkiyyətini izləyir `domain` ad sahəsindəki domen adları üçün və `dataspace` ad sahəsindəki verilənlər məkanı ləqəbləri üçün. Qorunan `universal` verilənlər məkanı ləqəbi müəyyən edilmiş olaraq qalmalıdır.
+Ləqəbləri `FindAccountByAlias` və ya `FindAliasesByAccountId` ilə oxuyun.
+
+Aktiv ləqəbləri ayrı-ayrı hesab balanslarını deyil, aktiv təriflərini adlandırır. Aktiv ləqəbləri və müqavilə ləqəbləri oxunaqlı adı mövcud kanonik hədəfə birbaşa bağlayır. Aktiv ləqəbləri `SetAssetDefinitionAlias` ilə təyin olunur; ləqəbin ad seqmenti aktiv tərifinin `name` sahəsinə uyğun olmalıdır. Müqavilə ləqəbləri `SetContractAlias` ilə təyin olunur; ləqəbin məlumat məkanı müqavilə ünvanında kodlaşdırılmış məlumat məkanı ilə eyni olmalıdır. Hər iki bağlama `lease_expiry_ms` daşıya bilər; müddət bitdikdən sonra 369 saatlıq güzəşt müddəti keçəndə onlar artıq hədəfi göstərmir və qlobal vəziyyətin indekslərindən silinir.
+
+Domenlərin ayrıca `DomainAlias` obyekti yoxdur. Domen identifikatoru artıq məlumat məkanı göstərilən addır, məsələn, `payments.universal`. SNS domen adlarının icarə sahibliyini `domain` ad məkanında, məlumat məkanı ləqəblərinin icarə sahibliyini isə `dataspace` ad məkanında izləyir. Xüsusi ayrılmış `universal` məlumat məkanı ləqəbi həmişə təyin edilmiş qalmalıdır.
 
 ## Əlaqəli sənədlər {#related-docs}
 
-|Mövzu|Haraya getmək|
+| Mövzu | Hara baxmalı |
 | -------------------------------------- | ------------------------------------------- |
-|Domenlər| [Domenlər](/az/blockchain/domains.md)           |
-|Hesablar| [Hesablar](/az/blockchain/accounts.md)         |
-|Aktivlər| [Aktivlər](/az/blockchain/assets.md)             |
-| NFTs | [NFTs](/az/blockchain/nfts.md)                 |
-|Real dünya aktivləri| [Həqiqi Dünyada Aktivlər](/az/blockchain/rwas.md)    |
-|Metaməlumat| [Metaməlumat](/az/blockchain/metadata.md)         |
-|Qeydiyyat və köçürmə təlimatları| [Təlimatlar](/az/blockchain/instructions.md) |
-|proqram icra mühiti icazələri| [İcazələr](/az/blockchain/permissions.md) |
-|Adlandırma qaydaları| [Adlandırma qaydaları](/az/reference/naming.md)        |
+| Domenlər | [Domenlər](/az/blockchain/domains.md) |
+| Hesablar | [Hesablar](/az/blockchain/accounts.md) |
+| Aktivlər | [Aktivlər](/az/blockchain/assets.md) |
+| NFT | [NFT](/az/blockchain/nfts.md)                 |
+| Real dünya aktivləri | [Real dünya aktivləri](/az/blockchain/rwas.md) |
+| Metaməlumat | [Metaməlumat](/az/blockchain/metadata.md) |
+| Qeydiyyat və köçürmə təlimatları | [Təlimatlar](/az/blockchain/instructions.md) |
+| İcra mühitinin icazələri | [İcazələr](/az/blockchain/permissions.md) |
+| Adlandırma qaydaları | [Adlandırma qaydaları](/az/reference/naming.md) |

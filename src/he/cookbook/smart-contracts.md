@@ -1,213 +1,199 @@
 ---
 translation_locale: he
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: f1ea542f7a710830cd32465d141db8452e6418d426500995b9df7c9c4e1fd597
+translation_source_hash: 891a1ceaf39c67c535f0c02d00843d8a1bb3424f859e90f404c9d6dcbc8d186a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# תבנה ושימשו חוזה חכם {#build-and-deploy-a-smart-contract}
+# בנייה ופריסה של חוזה חכם {#build-and-deploy-a-smart-contract}
 
 ## התוצאה {#outcome}
 
-בודקים ומסיימים חוזה Kotodama V1, מבצעים את נקודת כניסה הציבורית שלו מקומית, להפעיל את המוצר IVM המאובטח, לחקות את נקודת הכניסה המוצבת; ולהגיש אותו בתשלום מוסמך מפורסם של הסוכנות.
+כתבו חוזה Kotodama קטן, בדקו אותו במחשב שלכם, פרסו אותו לרשת מקומית וקראו לו. החוזה סופר ברכות ושומר את המניין במצב ספר החשבונות.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- קישוט מקור Iroha ב- commit `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust ו- Cargo.
-- הלקוח הנוכחי `iroha` CLI ועוד לקוח מיומן Taira מ [חבר ל Taira ](./connect-to-taira.md).
-- מסלולים מוחלטים ב `IROHA_CONFIG` ו `IROHA_PRIVATE_KEY_FILE`. הקובץ המפתח חייב להיות קובץ רגיל בעל רישום אחד עם מצב `0600`; העוזר להגדיר במכוון אין טענת מפתח פרטי פנימית.
-- אישור מפעיל Taira. רישום קוד החוזה דורש `CanRegisterSmartContractCode`, ופיצוצים מוגנים עשויים דורשים מיתוי של ממשל וחקיקה. אם Taira לא העניק גישה כזו, לבצע את הפיצוץ ברשת מקומית שנוצרה אשר הגנזיה מעניקה את הרשות.
+- עותק קוד המקור של Iroha בקומיט `a75648058b70af6a961af0570ed8142520aeca8b`, עם `kagami`, `iroha3d` ו-`iroha` מאותה בנייה ב-`PATH` שלכם. ראו [התקנת Iroha](/he/get-started/install-iroha.md).
+- המהדר `koto`, מאותו דף.
+- `jq`.
 
-```bash
-TORII_URL=https://taira.sora.org
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-IROHA_PRIVATE_KEY_FILE=/absolute/path/to/taira-private-key.txt
-test -n "$TAIRA_ACCOUNT_ID"
-test -f "$IROHA_PRIVATE_KEY_FILE"
+אינכם זקוקים לחשבון שיש בו יתרה. `kagami` יוצר בזמן הפריסה רשת מקומית עם חשבון פיתוח שיש בו יתרה.
 
-CHAIN_ID="$({
-  python3 - "$IROHA_CONFIG" <<'PY'
-import sys
-import tomllib
+הכלים האלה מתחלקים בעבודה:
 
-with open(sys.argv[1], "rb") as config_file:
-    print(tomllib.load(config_file)["chain"])
-PY
-})"
-```
+| כלי | למה הוא משמש |
+| --- | --- |
+| `koto` | בדיקה, הרצת בדיקות, עיצוב והידור של קובצי Kotodama בודדים |
+| `kagami contract` | פריסת חוזים ברשת מקומית וקריאה להם |
+| `musubi` | ניהול חוזה כחבילה, ופריסה שלו ל-Taira או לרשת אחרת |
+| `iroha contract` | ניפוי באגים בבייטקוד באופן מקומי וקריאת חוזים בכל רשת |
 
-## צעדים {#steps}
+## שלבים {#steps}
 
-### 1. עותק של חוזה ידוע טוב Kotodama V1 {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. כתיבת החוזה {#_1-write-the-contract}
 
-לעבוד בתוך Iroha צ'אוקוט מחוברת ועתק את דגימת ההחזרה של הקמפיילר כך המקור ואת שרשרת הכלים להישאר על אותו commit.
-
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build/deployment
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
-
-המקור המושלם הוא קטן ומשתמש בסינטקס הנוכחי `seiyaku`/`kotoage`:
+צרו תיקייה במאגר ה-Git שלכם, ושמרו את הקובץ הזה בשם `contracts/hello.ko`. זוהי [הדוגמה `hello`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/hello/hello.ko) ממאגר Iroha:
 
 ```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    kotoage fn compute() -> (int, int) authorize("Entry") {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama מיועדת למכונה הווירטואלית של Iroha ול־ABI הנוכחי שלה. היא אינה שפת מקור של WASM או EVM.
+| מילת מפתח | משמעות |
+| --- | --- |
+| `seiyaku` | חוזה |
+| `state` | ערך שספר החשבונות שומר בין קריאות |
+| `hajimari` | הפונקציה שקובעת את המצב הראשון; היא רצה פעם אחת |
+| `kotoage fn` | פונקציה ציבורית שעסקה קוראת לה; היא יכולה לשנות מצב |
+| `view fn` | פונקציה ציבורית שרק קוראת מצב; היא אינה זקוקה לעסקה |
+| `authorize(anyone)` | מי רשאי לקרוא לפונקציה; כל פונקציה ציבורית חייבת לציין זאת |
 
-### 2. לבדוק, לבנות ולמתקן את האריפקט {#_2-check-build-and-verify-the-artifact}
+Kotodama מהודרת לבייטקוד עבור Iroha Virtual Machine (IVM). היא אינה שפת מקור של WASM או של EVM.
 
-```bash
-cargo run -p ivm --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. בדיקת החוזה {#_2-test-it}
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+הבדיקות נמצאות במודול נפרד שנוקב בשם החוזה. שמרו את הקובץ הזה בשם `tests/hello.test.ko`:
 
-cargo run -p ivm --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-הבניין הראשון מפרסם את הארטפקט וקובצי העזר המאומתים. השני פועל בקריאה בלבד `--verify` מצב וכישלון אם כל יצירה קיימת לא תואמת בדיוק את המקור הנוכחי. `.to` הקובץ והמניפסט שלו כוצאת מבנה בודדת אחת.
-
-### 3. להפעיל את קוד הביט מקומו {#_3-run-the-bytecode-locally}
-
-`compute` היא נקודת כניסה ציבורית של `kotoage`. הפעילו אותה באמצעות `debug-call`, שפועל על נתוני בדיקה מקומיים בלי לשלוח עסקה או לשלם עליה.
+בדקו את החוזה, ואז הריצו את הבדיקה. הבדיקה מריצה את החוזה המהודר ב-IVM מקומית, בלי רשת:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-call \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-call.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-call.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-מספרים של Kotodama מוצגים כמחרוזות JSON, ולכן ה־tuple המפוענח הוא `["3", "5"]`.
+### 3. הידור ובחינה של הבייטקוד {#_3-compile-and-inspect-the-bytecode}
 
-### 4. המשיכה באמצעות עוזר native {#_4-deploy-through-the-native-helper}
-
-העוזר מעלה חתיכות קוד בייט, רשום את המניפסט הנחתם ומגיש מבצע אחד `CommitContractDeployment`. הוא מציין על כל עסקאות ומסרב על תמחור שמשנה את משלם או מחויבת הגז שנבחר.
+`kagami contract deploy` מהדרת בשבילכם. בנו את הקובץ בעצמכם כשאתם רוצים לבחון את הארטיפקט המדויק או להריץ נקודת כניסה אחת במנפה הבאגים:
 
 ```bash
-printf '%s\n' \
-  '{"payer":"authority","value":{"charge_limits":[],"gas_limit":1500000}}' \
-  > ./build/fee-payment.json
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-cargo run -p iroha_cli --bin ivm_contract_deploy -- \
-  --torii-url "$TORII_URL" \
-  --chain-id "$CHAIN_ID" \
-  --authority "$TAIRA_ACCOUNT_ID" \
-  --private-key-file "$IROHA_PRIVATE_KEY_FILE" \
-  --code-file ./build/tuple_return_demo.to \
-  --contract-alias cookbook_tuple::universal \
-  --fee-payment-json ./build/fee-payment.json \
-  --out-dir ./build/deployment \
-  > ./build/deployment.json
-
-jq '{contract_address, code_hash_hex, final, fee_quotes}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-בקשת `charge_limits` ריקה אינה מזהה נכס שהועתק: כלי העזר מקבל את הצעת המחיר החיה המדויקת לפני החתימה. השוו את נכס העמלה שהוחזר לתגובה הנוכחית של ה-faucet. קריאות חוזה מקבלות בחירת עמלה רק באמצעות הצעת המחיר החיה המוקלדת; מטא-נתוני הטרנזקציה `gas_asset_id` אינם חלק מהחוזה בגרסה הראשונה.
+קובץ ה-`.to` הוא הבייטקוד. המניפסט מפרט את נקודות הכניסה, את הארגומנטים שלהן ומי רשאי לקרוא להן. כדי לוודא מאוחר יותר ששני הקבצים עדיין תואמים לקוד המקור, חזרו על הפקודה עם `--verify`; היא אינה כותבת דבר.
 
-### 5. סימול ולהתקשר לנקודת כניסה המוצבת. {#_5-simulate-and-call-the-deployed-entrypoint}
-
-הסימולציה מפעילה את נקודת הכניסה הציבורית ב Torii ללא הגשת. הקריאה הבאה היא עסקנה ולכן בחרת במפורש את משלמת עמלות הרשויות. שתי הפקודות מחייבות את גבול הדלק 1,500,000.
+### 4. פריסה לרשת מקומית {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-simulation.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-simulation.json
-
-iroha --config "$IROHA_CONFIG" \
-  --machine \
-  --fee-payer authority \
-  contract call \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  --wait \
-  --timeout-ms 60000 \
-  > ./build/deployed-call.json
-
-jq -e '.terminal_kind == "Applied"' ./build/deployed-call.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-## לאמת {#verify}
+`deploy` מהדרת את קוד המקור, מעלה את הבייטקוד, רושמת את המניפסט ויוצרת את מופע החוזה. היא חותמת על כל עסקה במחשב שלכם וממתינה עד שהעסקה מגיעה למצב Applied. החוזה מקבל את הכינוי `Hello::universal`: השם שלו במרחב הנתונים `universal`.
 
-לפתור את הכינוי, להביא את המניסט על שרשרת באמצעות האש הקוד החזר, ולדמון את אותה נקודת כניסה ציבורית על ידי כתובת קנוניקה:
+אם פריסה נעצרת באמצע, `kagami contract saved` מציגה את יומן הפעולות שלה. הריצו `kagami contract deploy --resume <JOURNAL>` כדי להמשיך עם אותן עסקאות חתומות.
+
+### 5. אתחול החוזה וקריאה לו {#_5-initialize-and-call-it}
+
+הפריסה אינה מריצה את `hajimari`. החוזה מסרב לכל קריאה אחרת עד שתעשו זאת:
 
 ```bash
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/deployment.json; })"
-CONTRACT_ADDRESS="$({ jq -er '.contract_address' ./build/deployment.json; })"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract call \
-  --simulate \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-simulation.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-simulation.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-השימוש מושלם רק כאשר האליס מתגבר על כתובת החזרת, המניפסט ניתן לקרוא תחת אותו קוד חישוב, סימולציות מקומיות ו Torii חוזרים `["3", "5"]`, והזמנה הנשלחת מגיעה `Applied`.
+כל קריאה היא עסקה שמשלמת עמלה. `--max-fee` קובע את הסכום המרבי שאתם מסכימים לשלם; ברירת המחדל היא 1000 יחידות של נכס העמלה של הרשת. `--readback` מריץ פונקציית קריאה אחרי שהקריאה מגיעה למצב Applied ומדפיס את התוצאה שלה.
+
+העבירו את הארגומנטים כאובייקט JSON אחד. כתבו ערכי `int` כמחרוזות עשרוניות, למשל `--args '{"step":"2"}'`.
+
+### 6. פריסה ל-Taira {#_6-deploy-to-taira}
+
+`kagami` מנהל את הרשתות שלכם. ל-Taira, הכניסו את החוזה לחבילת Musubi, שקושרת אותו לארנק ולכינוי חוזה בדומיין שבבעלותכם:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+חשבון רגיל שיש בו יתרה יכול לפרוס; לא נדרשת הענקה ממפעיל. דומיין עולה דמי חכירה שנתיים, ולכן קראו את האומדן. לקריאות, לפונקציות קריאה ולשדרוגים, ראו [חבילות Musubi](/he/guide/tutorials/musubi.md).
+
+## אימות {#verify}
+
+קראו את המונה בלי עסקה:
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+התוצאה היא `"1"` אחרי ברכה אחת. אחר כך קראו את אותו חוזה דרך ה-CLI `iroha`, שעובד עם כל רשת ועם כל תצורת לקוח:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+הכינוי חייב להתפענח לכתובת שב-`build/deployment.json`. עצרו את הרשת באמצעות `kagami localnet down`; ספר החשבונות נשמר.
 
 ## פתרון בעיות {#troubleshooting}
 
-- כישלונות `CanRegisterSmartContractCode` דורשים תורם למפעיל Taira או שינוי גנז / סטראפ ב-localnet. חשבון נורמלי לא יכול לתת את הזכות זו לאחר העובדה.
-- דחייה מצד הממשל או מצד נתיב מוגן פירושה שהפריסה זקוקה לייחוס המדויק של המאשרים שאותה רשת דורשת. יש לתאם את רשימת המאשרים; אין להמציא מזהי חשבון (account IDs).
-- אי־התאמה בין מניפסט ל־ABI פירושה שה־bytecode, המניפסט וסביבת הריצה של הצומת אינם מתארים את אותו ארטיפקט. השתמשו ב־`--verify`.
-- `fee quote changed ... gas bound` פירושו את התכוון הנדרש והתמחור חי לא מסכימים. תחזור לדרך במקום לשנות עסקאות חתומות.
-- העוזר להגדיר דוחה מפתחות קבועות, אופנים של קבצים מפתח מורשים, סימלינקים ומפחידים קבצים מקושרים לפני הגשת רשת.
-- טעות בנקודת כניסה תצפית בלבד פירושה `compute` נשלח דרך משפחת הפקודות הלא נכונה. הדגימה זו מכריז על `kotoage`, אז השתמשו בסימולציה של קריאה או העברה.
-- קריאות חוזה דורשות גבול של גז טופס חיובי. החוזה של קריאת הזמנה לשחרור הראשון מסירב את הנתונים הגזים או המטא-מכסים ברמה העליונה.
+- `koto` מדווח על קוד עם כל שגיאת מהדר. `koto explain <CODE>` מראה מה פירוש הקוד ואיך לתקן את השגיאה.
+- קריאה שנדחית לפני האתחול פירושה ש-`hajimari` עדיין לא רצה. פלט הפריסה מדפיס את הפקודה המדויקת.
+- צד קורא ללא הרשאה נדחה כשנקודת הכניסה מצהירה על הרשאה, כגון `authorize(Increment)`. הבעלים של החוזה מעניק אותה באמצעות `CanUseContractPermission`; ראו [חוזים חכמים](/he/blockchain/smart-contracts.md).
+- חוזה שמעביר נכסים או משנה אובייקטים אחרים בספר החשבונות פועל כחשבון משלו. העניקו לחשבון הזה את ההרשאות והיתרות שהוא זקוק להן, ולא לצד הקורא.
+- `kagami` ו-`iroha3d` חייבים לבוא מאותה בנייה. אם `localnet up` מסרבת לספר החשבונות השמור אחרי בנייה מחדש, הריצו `kagami localnet reset local`.
+- רשת יכולה להגן על מרחב שמות. חוזים שם נפרסים באמצעות הצעת ממשל שאושרה, ופריסה ישירה נדחית.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [Kotodama V1 יישום פקודה בקימת קישור](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
-- [דגימה של מקור ההחזרת כפולה ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [עוזר הפעלת native ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
-- [בדיקות אינטגרציה של החוזה בביצוע commit ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
+- [דוגמאות לחוזים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/examples/README.md)
+- [פקודת ערכת הכלים של Kotodama בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_toolchain/src/bin/koto.rs)
+- [המדריך ל-Kagami בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami/README.md)
+- [מפרט פריסת החוזים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/contract_deployment.md)
+- [בדיקות אינטגרציה של חוזים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/contracts.rs)
 - [חוזים חכמים](/he/blockchain/smart-contracts.md)
-- [דף CLI ](/he/get-started/operate-iroha-via-cli.md)
+- [חומר עזר על ה-CLI](/he/get-started/operate-iroha-via-cli.md)

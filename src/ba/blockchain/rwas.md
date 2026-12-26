@@ -1,44 +1,53 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
-# Реаль донъя активтары {#real-world-assets}
 
-Реаль донъя активтары (RWAs) - селтәрҙән тыш активтар моделе, уларҙың хужалығы йәки контроле сылбырҙа күҙәтелә. Iroha - RWA - теркәлгән бухгалтер партияһы, генерированный идентификаторы, хужа иҫәбенә, күләм, бизнес метаданмалар, килеп сығышы һәм факультатив йәшәү циклы контролдәре менән.
+# Реаль донъялағы активтар {#real-world-assets}
 
-RWAs һанлы активтар баланстарынан айырыла:
+Реаль донъялағы активтар (RWA) милек йәки идара итеү хоҡуғы блокчейнда күҙәтелгән, ә үҙҙәре блокчейндан тыш булған активтарҙы моделләштерә. Iroha-ла RWA — реестрҙа теркәлгән лот. Уның автоматик рәүештә булдырылған идентификаторы, эйә аккаунты, күләме, эшлекле метамәғлүмәттәре, килеп сығышы тураһындағы мәғлүмәттәре һәм, кәрәк булһа, йәшәү циклы менән идара итеү саралары бар.
 
-- цифрлы актив - иҫәптә һаҡланған күләмле баланс
-- NFT - бер хужаһы булған уникаль сылбырҙағы яҙма.
-- RWA - бизнес-метадаттарын, күләмде, һаҡлана, туңдырыла, ҡайтарыу торошон, килеп сығышын һәм контроллер сәйәсәтен йөрөтә алған партия.
+::: warning
 
-RWAs ҡулланғанда, иҫәп-хисап ҡаҙнаһы тик күләмле баланс урынына конкрет сылбырҙан тыш партияны сағылдырырға тейеш.
+Ғәҙәттәге башҡарыусы бөтә RWA инструкцияларын, шул иҫәптән генезис блогындағыларын да кире ҡаға. Уны ҡулланған селтәрҙә RWA мәғлүмәттәрен уҡырға мөмкин, әммә бер кем дә лот теркәй алмағанға күрә, уҡыу һорауҙары бер ни ҙә ҡайтармай. RWA менән эшләү өсөн селтәрҙә `RwaInstructionBox` ҡабул иткән [башҡарыусы](/ba/blockchain/permissions.md#runtime-validators) урынлаштырырға кәрәк. Был биттең ҡалған өлөшөндә ошондай селтәрҙә инструкциялардың нисек эшләүе тасуирлана.
 
-## RWA партияһы {#rwa-lot}
+:::
 
-RWA партияһында түбәндәгеләр бар:
+Ғәҙәттәге башҡарыусыны ҡулланған селтәрҙә блокчейндан тыш активты күрһәтеү өсөн бүленә торған күләмгә — [һан менән күрһәтелгән актив](/ba/blockchain/assets.md), бер әйбергә — [NFT](/ba/blockchain/nfts.md), ә бурысҡа [облигация](/ba/blockchain/financial-instruments.md#bonds) ҡулланығыҙ.
 
-- `id`: генерированный канонический идентификатор RWA, отображается как `<hash>$<domain>`
-- `owned_by`: партияның хәҙерге хужаһы булған иҫәп
-- `quantity`: партияла күрһәтелгән ҡалыпта торған күләм
-- `spec`: миҡдар күрһәткесе, мәҫәлән, унынсы үлсәм.
-- `primary_reference`: сираттан тыш төп квитанция, сертификат, иҫәп-хисап йәки реестр шиғыры
-- `status`: бизнес-статусы буйынса вариант
-- `metadata`: бизнес контексты һәм индексация өсөн ҡулланылған компактлы JSON баҫыуҙар
-- `parents`: был партияны сығарыу өсөн файҙаланылған сығанаҡ партиялары
-- `controls`: контроллер иҫәбтәре, контроллер роле һәм контроллер эшмәкәрлеге
-- `is_frozen` һәм `held_quantity`: йәшәү циклы дәүләте, хәрәкәт итеү ваҡыты менән үтәлгән
+RWA һан менән күрһәтелгән активтарҙың баланстарынан айырыла:
 
-WSV тышҡа ҙур юридик документтар, инспекция отчеттары һәм аудит пакеттарын һаҡлап ҡалығыҙ, һуңынан URI, SoraFS юлына йәки RWA метамәғлүмәтенә асыҡ һылтанма ҡуйығыҙ.
+- һан менән күрһәтелгән актив — аккаунттағы үҙ-ара алмаштырыла торған берәмектәр балансы
+- NFT — блокчейнда бер эйәһе булған уникаль яҙма
+- RWA — эшлекле метамәғлүмәттәре, күләме, тотоп ҡалыуҙар, туңдырыуҙар, ҡаплау торошо һәм килеп сығышы тураһында мәғлүмәттәре, шулай уҡ контролёр сәйәсәте була алған лот
+
+Реестрҙа үҙ-ара алмаштырыла торған берәмектәр балансын ғына түгел, блокчейндан тыш билдәле бер лотты күрһәтергә кәрәк булғанда RWA ҡулланығыҙ.
+
+## RWA лоты {#rwa-lot}
+
+RWA лоты түбәндәгеләрҙе үҙ эсенә ала:
+
+- `id`: автоматик рәүештә булдырылған каноник RWA идентификаторы, `<hash>$<domain>` рәүешендә күрһәтелә
+- `owned_by`: әлеге ваҡытта лотҡа эйә булған аккаунт
+- `quantity`: лотта күрһәтелгән һәм әйләнештә ҡалған күләм
+- `spec`: күләм спецификацияһы, мәҫәлән, өтөрҙән һуңғы унарлы урындар һаны
+- `primary_reference`: блокчейндан тыш төп квитанцияға, сертификатҡа, түләү иҫәбенә йәки реестрға һылтанма
+- `status`: эшлекле статусты тасуирлаған мотлаҡ булмаған текст
+- `metadata`: эшлекле контексты күрһәтеү һәм индексация өсөн ҡулланылған ҡыҫҡа JSON ҡырҙары
+- `parents`: ошо лотты булдырыу өсөн ҡулланылған сығанаҡ лоттар
+- `controls`: контролёр аккаунттары, контролёр ролдәре һәм контролёрға рөхсәт ителгән ғәмәлдәр
+- `is_frozen` һәм `held_quantity` — башҡарыу мөхите үтәлешен тәьмин иткән йәшәү циклы торошо
+
+Блокчейндағы файҙалы мәғлүмәттәр күләме бәләкәй булһын. Ҙур күләмле хоҡуҡи документтарҙы, тикшереү отчеттарын һәм аудит тупланмаларын WSV-нан тыш һаҡлағыҙ. Шунан RWA метамәғлүмәттәренә хеш-ҡиммәт, URI, SoraFS юлы йәки манифесҡа һылтанма индерегеҙ.
 
 ## Идентификаторҙар {#identifiers}
 
-`RegisterRwa` саҡырыусы тарафынан һайланған `id` билдәһен ҡабул итмәй, һәм ул `owner` полеһын ҡабул итмәй. Транзакция власы башланғыс `owned_by` иҫәбенә әүерелә, һәм үтәү ваҡыты маҡсатлы доменда `RwaId` сығара.
+`RegisterRwa` саҡырыусы һайлаған `id` ҡиммәтен дә, `owner` ҡырын да ҡабул итмәй. Транзакцияның вәкәләтле аккаунты тәүге `owned_by` аккаунты була, ә башҡарыу мөхите маҡсатлы доменда `RwaId` булдыра.
 
-RWA ID текстовый формаһында:
+RWA өсөн ID текст рәүешендә былай яҙыла:
 
 ```text
 <generated-hash>$<domain>
@@ -50,39 +59,41 @@ RWA ID текстовый формаһында:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-Ҡушымталар бизнес идентификаторын `primary_reference` йәки `metadata` эсендә һаҡларға, шунан `RwaEvent::Created`, `FindRwas`, `/v1/rwas` йәки транзакция commit булғандан һуң explorer маршруттары аша барлыҡҡа килгән `RwaId`-ны табырға тейеш.
+Ҡушымталар үҙҙәренең эшлекле идентификаторын `primary_reference` йәки `metadata` ҡырында һаҡларға, ә транзакция реестрҙа раҫланғас, автоматик рәүештә булдырылған `RwaId` ҡиммәтен `RwaEvent::Created`, `FindRwas`, `/v1/rwas` йәки күҙәткес маршруттары йыйылмаһы аша табырға тейеш.
 
-## Ғүмер циклы {#lifecycle}
+## Йәшәү циклы {#lifecycle}
 
-RWA дөйөм эш ағымдары:
+RWA менән эшләгәндә йыш башҡарылған ғәмәлдәр:
 
-|Операция |Ҡулланылған тәртип |
+| Ғәмәл | Нисек эшләй |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-|`RegisterRwa` |Доменда генерированный-ID партияһын булдырыу; транзакция власы `owned_by` булып китә. |
-|`TransferRwa` |Күләмде икенсе иҫәпкә күсер. Тулы күсереү `owned_by` үҙгәртә ала. өлөшләтә күсеү ID менән айырым бала партияһын булдыра. |
-|`HoldRwa` |Резерв күләме. Конфигурацияланған контроллер һәм `hold_enabled` кәрәк.|
-|`ReleaseRwa` |Ҡулланған күләмде алып ташлау. конфигурацияланған контроллер һәм `hold_enabled` кәрәк.|
-|`FreezeRwa` |Ғәҙәттән тыш хужалыҡ операцияларын туҡтата. Конфигурацияланған контроллер һәм `freeze_enabled` кәрәк.|
-|`UnfreezeRwa` |Ғәҙәттәгесә хужа операцияларын ҡабаттан булдырыу. Конфигурацияланған контроллер һәм `freeze_enabled`. |
-|`RedeemRwa` |Тирә-яҡ мөхиттән даими рәүештә күләмде ҡыҫҡартыу. Хужа йәки контроллер уны `redeem_enabled` дөрөҫ булған осраҡта тапшыра ала. |
-|`MergeRwas` |Бер үк доменға эйә булған ата-әсәләр партияһынан алынған күләмдәрҙе берләштереп, балалар партияһына әйләндереү. |
-|`ForceTransferRwa` |Күләмде контроллер ағымы аша күсер. Конфигурацияланған контроллер һәм `force_transfer_enabled` кәрәк. |
-|`SetRwaControls` |Партия контроле сәйәсәтен алмаштырыу. Хужа йәки контроллер талап итә. |
-|`SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |Загрузканың метамәғлүмәттәрен яңыртыу. Хужа йәки контроллер талап итә; туңдырылған загрузкаларға контроллер кәрәк. |
+| `RegisterRwa` | Доменда ID-һы автоматик рәүештә бирелгән лот булдыра. Транзакцияның вәкәләтле аккаунты `owned_by` була. |
+| `TransferRwa` | Күләмде башҡа аккаунтҡа күсерә. Тулыһынса күсергәндә `owned_by` үҙгәрергә мөмкин. Өлөшләтә күсергәндә ID-һы автоматик рәүештә бирелгән айырым сығарылма лот булдырыла. |
+| `HoldRwa` | Күләмде резервҡа ала. Көйләнгән контролёр һәм `hold_enabled` кәрәк. |
+| `ReleaseRwa` | Тотоп ҡалынған күләмде азат итә. Көйләнгән контролёр һәм `hold_enabled` кәрәк. |
+| `FreezeRwa` | Эйәһенең ғәҙәти ғәмәлдәрен тыя. Көйләнгән контролёр һәм `freeze_enabled` кәрәк. |
+| `UnfreezeRwa` | Эйәһенең ғәҙәти ғәмәлдәренә яңынан рөхсәт бирә. Көйләнгән контролёр һәм `freeze_enabled` кәрәк. |
+| `RedeemRwa` | Билдәле күләмде әйләнештән бөтөнләй сығара. `redeem_enabled` флагы ҡабыҙылғанда инструкцияны лот эйәһе йәки контролёр ебәрә ала. |
+| `MergeRwas` | Домены һәм спецификацияһы бер үк булған сығанаҡ лоттарҙың күләмдәрен яңы булдырылған сығарылма лотҡа берләштерә. Яңы лотта идара итеү саралары юҡ. |
+| `ForceTransferRwa` | Күләмде контролёр процедураһы аша күсерә. Көйләнгән контролёр һәм `force_transfer_enabled` кәрәк. |
+| `SetRwaControls` | Лот менән идара итеү сәйәсәтен алмаштыра. Лот эйәһе йәки контролёр талап ителә. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Лот метамәғлүмәттәрен яңырта. Лот эйәһе йәки контролёр кәрәк, туңдырылған лоттар өсөн контролёр мотлаҡ. |
 
-Хәҙерге кодта `UnregisterRwa` күрһәтмәһе юҡ. күрһәтелгән күләм тапшырылған, ҡулланылған, иҫәпләнгән йәки әйләнештән башҡа сығарылған ваҡытта `RedeemRwa` менән сылбырҙан тыш партияны алып ташларға.
+Тотоп ҡалынған күләмде күсереп, берләштереп, ҡаплап йәки мәжбүри күсереп булмай. Лот туңдырылған саҡта уны контролёр ғына күсерә, берләштерә йәки ҡаплай ала.
 
-## Метамәғлүмәт һәм контроль {#metadata-and-controls}
+`UnregisterRwa` инструкцияһы юҡ. Блокчейндан тыш лотта күрһәтелгән күләм тапшырылғас, тотонолғас, уның буйынса иҫәпләшеү тамамланғас йәки ул башҡа ысул менән әйләнештән сығарылғас, лотты `RedeemRwa` ярҙамында ҡулланыуҙан сығарығыҙ.
 
-Метамәғлүмәттәрҙе ҡулланып, программалар партияны асыҡларға һәм тикшерергә ярҙам итә:
+## Метамәғлүмәттәр һәм контроль саралары {#metadata-and-controls}
 
-- Активтар класы, эмитент, һаҡсы йәки реестр шиғыры
-- Склад, сейф, ISIN, счёт йәки сертификат идентификаторы
-- Аттестаттар һәм хоҡуҡи документтар өсөн йөкмәтке хашсылары
-- SoraFS ҙурыраҡ иҫбатлау тупланмалары өсөн юлдары йәки күрһәткескә һылтанмалар
-- Сираттан тыш хеҙмәтләндереүҙәрҙә ҡулланылған сроклылыҡ, юрисдикция йәки үтәлеш билдәләре
+Ҡушымталарға лотты танып белергә һәм тикшерергә ярҙам иткән ҡыҫҡа мәғлүмәттәрҙе метамәғлүмәттәрҙә һаҡлағыҙ:
 
-Ҡулланылған `RwaControlPolicy` түбәндәге өлкәләргә эйә:
+- актив класы, эмитент, яуаплы һаҡлаусы йәки реестрға һылтанма
+- склад, һаҡлағыс, ISIN, түләү иҫәбе йәки сертификат идентификаторҙары
+- таныҡлыҡтарҙың һәм хоҡуҡи документтарҙың эстәлек хештары
+- ҙур күләмле дәлил тупланмалары өсөн SoraFS юлдары йәки манифестарға һылтанмалар
+- блокчейндан тыш хеҙмәттәр ҡулланған ҡаплау мөҙҙәте, юрисдикция йәки талаптарға ярашлылыҡ тамғалары
+
+`RwaControlPolicy` түбәндәге ҡырҙарҙан тора:
 
 ```json
 {
@@ -95,45 +106,67 @@ RWA дөйөм эш ағымдары:
 }
 ```
 
-Контроллер иҫәбтәре һәм ролдәр бары тик тейешле Буль флагтары менән тәьмин ителгән операцияларҙы ғына башҡара ала.Хәҙерге контроллер йөкләмәһе контроллер идентификацияларын һәм эксплуатация флагтарын үҙ эсенә ала.Үҙгәртеү рөхсәт исемлектәрен һәм уйылған `transfers` ҡағиҙәләре был файҙалы йөкләмәҙән ситтә тора.
+Контролёр аккаунттары һәм ролдәре тейешле логик флагтар рөхсәт иткән ғәмәлдәрҙе генә башҡара ала. Сәйәсәттә рөхсәт ителгән күсереүҙәр исемлеге юҡ.
 
-## Һорауҙар, ваҡиғалар һәм APIs {#queries-events-and-apis}
+## Уҡыу һорауҙары, ваҡиғалар һәм API {#queries-events-and-apis}
 
-Ҡулланыу [`FindRwas`](/ba/reference/queries.md#assets-nfts-and-rwas) теркәлгән исемлеккә RWA бик күп. туранан-тура яңыртыуҙарға мохтаж булған ҡушымталар [`Rwa` мәғлүмәт ваҡиғалары](/ba/blockchain/filters.md#data-event-filters) барлыҡҡа килтерелгән, хужаһы үҙгәртелгән, бүленгән, берләштерелгән, һатып алынған, туңдырылған, туңмаған, Һаҡланған, сығарылған, көс менән күсерелгән, контролдәрҙе үҙгәрткән һәм метамәғлүмәт ваҡиғалары.
+Теркәлгән RWA лоттары исемлеген алыу өсөн [`FindRwas`](/ba/reference/queries.md#assets-nfts-and-rwas) ҡулланығыҙ. Үҙгәрештәрҙе шунда уҡ белергә тейешле ҡушымталар [`Rwa` мәғлүмәт ваҡиғаларына](/ba/blockchain/filters.md#data-event-filters) яҙыла ала. Был ваҡиғалар лотты булдырыуға, эйәһен алмаштырыуға, бүлеүгә, берләштереүгә, ҡаплауға, туңдырыуға, туңдырыуҙы бөтөрөүгә, тотоп ҡалыуға, азат итеүгә, мәжбүри күсереүгә, идара итеү сараларын үҙгәртеүгә һәм метамәғлүмәттәргә ҡағыла.
 
-Torii Сылбырлы дәүләт маршруттарын асыҡлай: `/v1/rwas` һәм `/v1/rwas/query`, шулай уҡ экспедиторҙар маршруттары, мәҫәлән: `/v1/explorer/rwas` һәм `/v1/explorer/rwas/{rwa_id}` генерацияланған клиенттар өҫтөнлөк бирергә тейеш тере [`/openapi.json`](/ba/reference/torii-endpoints.md#common-endpoints) Көйөргәҙе тарафынан асыҡланған яуап формаһы өсөн документ.
+Torii сылбыр торошон уҡыу өсөн `/v1/rwas` һәм `/v1/rwas/query` кеүек маршруттар бирә. Күҙәткес маршруттары төркөмө ҡабыҙылған булһа, `/v1/explorer/rwas` һәм `/v1/explorer/rwas/{rwa_id}` кеүек маршруттар ҙа асыла. Төйөн биргән яуаптың теүәл төҙөлөшөн белеү өсөн автоматик рәүештә булдырылған клиенттарға тәү сиратта төйөндөң ғәмәлдәге [`/openapi.json`](/ba/reference/torii-endpoints.md#common-endpoints) документын ҡулланырға кәрәк.
 
-### Taira менән һынап ҡарағыҙ. {#try-it-on-taira}
+### Taira-ла һынап ҡарау {#try-it-on-taira}
 
-Хәҙерге ваҡытта Taira йәмәғәтселеге RWA партияларын теркәгәнме, юҡмы икәнен тикшерегеҙ:
+Әлеге ваҡытта асыҡ Taira селтәрендә теркәлгән RWA лоттары бармы икәнен тикшерегеҙ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-RWA маршруттарын исемлек итеп яҙығыҙ, улар тере Taira OpenAPI документында асыҡланған:
+Taira селтәренең ғәмәлдәге OpenAPI документында күрһәтелгән RWA маршруттары исемлеген сығарығыҙ:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Әлегә асыҡ партиялар теркәлмәгән осраҡта буш `items` сығанағы көтөлә. Теркәлеү, күсереү, тотоу, туҡтатыу һәм түләтеү - ҡул ҡуйылған транзакциялар.
+Селтәрҙә лоттар булмаһа, `items` һөҙөмтәһенең буш булыуы тәбиғи. Теркәү, күсереү, тотоп ҡалыу, туңдырыу һәм ҡаплау — ҡул ҡуйылған транзакциялар.
 
-## Һынап ҡарағыҙ {#try-it}
+## Һынап ҡарау {#try-it}
 
-Түбәндәге миҫалдар ҡулланыу Python SDK өҫкө йөҙҙәр [Бергә урынлаштырыу](/ba/guide/tutorials/python.md#shared-setup). Хисапты алмаштырыу IDs, шәхси асҡыстар, һәм барлыҡҡа килгән партия IDs транзакцияны ебәрер алдынан үҙ селтәрегеҙҙәге ҡиммәттәр менән.
+Түбәндәге миҫалдарҙа [Уртаҡ көйләүҙәр](/ba/guide/tutorials/python.md#shared-setup) бүлегендәге Python SDK интерфейстары ҡулланыла. Транзакция ебәрер алдынан аккаунттарҙың ID ҡиммәттәрен, йәшерен асҡыстарҙы һәм лоттар өсөн булдырылған ID ҡиммәттәрен үҙ селтәрегеҙҙәгеләре менән алмаштырығыҙ. Реестрҙы үҙгәрткән миҫалдар башҡарыусыһы RWA инструкцияларын ҡабул иткән селтәрҙә генә эшләй.
 
-### RWA API маршруттарын табығыҙ. {#discover-rwa-api-routes}
+Улар ике уртаҡ ярҙамсы сараны ҡуллана. `NETWORK_ID` һәм `CHAIN_DISCRIMINANT` селтәрегеҙҙе билдәләй, ә `authority_fee_payment` комиссияны ҡул ҡуйыусы аккаунт түләүен тәьмин итә:
 
-Был уҡырға ғына булған миҫал Torii хәрәкәт итеүсе узелдан ҡушымтаға ҡараған RWA маршруттарҙың ҡайһыларын булдырыуҙы һорай:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### RWA API маршруттарын табыу {#discover-rwa-api-routes}
+
+Уҡыу менән генә сикләнгән был миҫалда эшләп торған Torii төйөнөнән ҡушымталар өсөн ниндәй RWA маршруттары ҡабыҙылғаны һорала:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -143,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Әгәр исемлек буш булһа, узел RWA күрһәтмәләрен һәм башҡа Torii APIs аша һорауҙарҙы һаман да хуплай ала, әммә ул факультатив JSON маршрут ғаиләһен асмай.
+Исемлек буш булһа, төйөн RWA инструкцияларын һәм уҡыу һорауҙарын башҡа Torii API аша ҡабул итеүе мөмкин, әммә ул мотлаҡ булмаған JSON маршруттары төркөмөн асмай.
 
-### Һаҡлыҡхананан квитанция яҙығыҙ {#register-a-warehouse-receipt}
+### Келәт квитанцияһын теркәү {#register-a-warehouse-receipt}
 
-Business action бер signed transaction булырға тейеш булғанда draft pattern ҡулланығыҙ. Trade invoice номеры `primary_reference`-кә инә; реестр ID-һы transaction commit булғандан һуң булдырыла.
+Бер эшлекле ғәмәлдән ҡул ҡуйылған бер транзакция төҙөргә кәрәк булғанда ҡаралама ҡулланығыҙ. Эшлекле операция квитанцияһының номеры `primary_reference` ҡырына яҙыла, ә реестрҙағы ID транзакция раҫланғандан һуң булдырыла.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -184,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Транзакция commit үтәгәндән һуң, исемлек барлыҡҡа килә RWA IDs. Сылбыр-хәллә маршруттары каноник IDs асыла; ваҡиғалар йәки Explorer деталдәр маршруттарын ҡулланығыҙ, әгәр һеҙгә кәрәк булһа, ID кире `primary_reference` йәки метамәғлүмәттәр менән тап килеү:
+Транзакция реестрҙа раҫланғас, булдырылған RWA ID-һын табыу өсөн аккаунтҡа ҡараған лоттар исемлеген сығарығыҙ:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Эксплорер менән тәьмин ителгән узелдар шулай уҡ бай проекцияларҙы кире ҡайтара ала:
+Күҙәткес маршруттары ҡабыҙылған төйөндәр эшлекле операцияға һылтанманы ла ҡайтара ала:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Ваҡытлы рәүештә күсереү {#transfer-with-a-temporary-hold}
+### Ваҡытлыса тотоп тороу менән күсереү {#transfer-with-a-temporary-hold}
 
-Сылбыр тарафынан кире ҡайтарылған генерацияланған RWA ID ҡулланығыҙ. Был миҫалда `alice` хужа тип фаразлана һәм шулай уҡ контроллер итеп `hold_enabled` менән конфигурациялана.
+Сылбыр булдырған һәм яуапта ҡайтарған RWA ID-һын ҡулланығыҙ. Был миҫалда `alice` лот эйәһе һәм бер үк ваҡытта `hold_enabled` ҡабыҙылған контролёр итеп көйләнгән тип иҫәпләнә.
 
 ```python
 warehouse_lot_id = (
@@ -216,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-`ReleaseRwa` сылбырҙан тыш процесты уңышлы тамамлағандан һуң тапшырығыҙ:
+Блокчейндан тыш процесс уңышлы тамамланғас, `ReleaseRwa` ебәрегеҙ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Контроль һәм аудит метамәғлүмәттәрен өҫтәү {#add-controls-and-audit-metadata}
+### Контроль саралары һәм аудит метамәғлүмәттәрен өҫтәү {#add-controls-and-audit-metadata}
 
-Контролдар һәм метамәғлүмәттәр айырым. контроллер сәйәсәте өсөн контролдәрҙе, ә заявкалар йәки аудиторҙар күрһәтергә тейеш булған факттар өсөн метамәғлимәттәрҙе ҡулланығыҙ:
+Идара итеү саралары һәм метамәғлүмәттәр айырым һаҡлана. Идара итеү сараларын контролёр сәйәсәте өсөн, ә метамәғлүмәттәрҙе ҡушымталар йәки аудиторҙар күрһәтергә тейешле факттар өсөн ҡулланығыҙ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Ҡайтарып алыу йәки әйләнештән сығарыу күләме {#redeem-or-retire-quantity}
+### Миҡдарҙы ҡаплау йәки әйләнештән сығарыу {#redeem-or-retire-quantity}
 
-Ҡабул итеү `RedeemRwa` күрһәтелгән сылбырҙан тыш актив тапшырылғандан һуң, ҡулланылғандан һуң, әйләнештән сығарылғандан һуң йәки башҡа юл менән әйләнештән алынғандан һуң. Был даими рәүештә тапшырылған күләмде партиянан айыра. `redeem_enabled`. Ҡул ҡуйыусы хужа йәки контроллер булырға тейеш.
+Лотта күрһәтелгән блокчейндан тыш актив тапшырылғас, тотонолғас, ҡулланыуҙан алынғас йәки башҡа ысул менән әйләнештән сығарылғас, `RedeemRwa` ебәрегеҙ. Был ғәмәл күрһәтелгән күләмде лоттан кире ҡайтарғыһыҙ итеп алып ташлай. Лот өсөн `redeem_enabled` ҡабыҙылған булырға тейеш. Ҡул ҡуйыусы лот эйәһе йәки контролёр булырға тейеш.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Тейешлелек буйынса тикшеренеүҙәр ваҡытында туҡтатыу {#freeze-during-compliance-review}
+### Талаптарға ярашлылыҡты тикшергәндә туңдырыу {#freeze-during-compliance-review}
 
-`FreezeRwa` тапшырыу, әгәр селтәрҙән тыш тикшереү ғәҙәти хужалыҡ эшмәкәрлеген ҡамасауларға тейеш. Ҡул ҡуйыусы контроллер булырға тейеш. партияһы `freeze_enabled`.
+Блокчейндан тыш тикшереү барышында лот эйәһенең ғәҙәти ғәмәлдәрен тыйырға кәрәк булғанда `FreezeRwa` ебәрегеҙ. Ҡул ҡуйыусы контролёр булырға тейеш. Лот өсөн `freeze_enabled` ҡабыҙылған булырға тейеш.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Тикшереү үткәндән һуң `UnfreezeRwa` тапшырыу:
+Тикшереү уңышлы үткәс, `UnfreezeRwa` ебәрегеҙ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Бушлай торған фактуралар {#invoice-receivable}
+### Түләү көткән иҫәп-фактура {#invoice-receivable}
 
-Бухгалтерлыҡ иҫәбенә RWA партияла иҫәп-хисап номерын һаҡлап `primary_reference` һәм метамәғлүмәттәр. теркәлгәндән һуң, булдырылған ID күсереү һәм ҡайтарыу өсөн.
+Түләү иҫәбен RWA лоты рәүешендә күрһәтеү өсөн иҫәп номерын `primary_reference` ҡырында һәм метамәғлүмәттәрҙә һаҡлағыҙ. Теркәгәндән һуң күсереү һәм ҡаплау өсөн автоматик рәүештә бирелгән ID-ны ҡулланығыҙ.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Кредитҡа аҡса түләнгәндә йәки финансланғанда, яһалған фактуралар партияһын ҡулланығыҙ ID:
+Дебитор бурысын финанслағанда йәки түләгәндә түләү иҫәбе лоты өсөн автоматик рәүештә бирелгән ID-ны ҡулланығыҙ:
 
 ```python
 invoice_lot_id = (
@@ -370,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Сираттан тыш иҫәп-хисап үткәрелгәндән һуң күрһәтелгән сумманы түләгеҙ:
+Блокчейндан тыш иҫәпләшеү тамамланғас, лотта күрһәтелгән сумманы ҡаплағыҙ:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
-### Углерод кредитын ғәмәлдән сығарыу {#carbon-credit-retirement}
+### Углерод кредитын әйләнештән сығарыу {#carbon-credit-retirement}
 
-`RedeemRwa` тапшырыу өсөн, әйләнешкә индерелгән углерод кредиттарын алып ташларға. Сираттан тыш сертификатты йәки реестр иҫбатлауҙы метамәғлүмәттә һаҡларға:
+Ҡулланылыуы тураһында белдерелгән углерод кредиттарын әйләнештән сығарыу өсөн `RedeemRwa` ебәрегеҙ. Блокчейндан тыш сертификатты йәки реестрҙан алынған иҫбатлауҙы метамәғлүмәттәрҙә һаҡлағыҙ:
 
 ```python
 carbon_lot_id = (
@@ -401,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Ике партияны берләштерегеҙ {#merge-two-lots}
+### Ике лотты берләштереү {#merge-two-lots}
 
-Ике ситтәге позиция тупланғанда лоттарҙы берләштерергә. Ата-әсәләр бер үк доменда булырға һәм бер үк күләмдә ҡулланырға тейеш. Йүгереү ваҡыты балалар партияһы ID барлыҡҡа килтерә.
+Блокчейндан тыш ике позиция бергә ҡушылғанда лоттарҙы берләштерегеҙ. Сығанаҡ лоттар бер доменда булырға һәм бер үк күләм спецификацияһын ҡулланырға тейеш. Сығарылма лоттың ID-һын башҡарыу мөхите булдыра.
 
 ```python
 warehouse_lot_id_2 = (
@@ -425,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Python операцияһының тулы миҫалы өсөн [Реаль донъя активтары](/ba/guide/tutorials/python.md#real-world-assets) ҡарағыҙ.
+Python телендә транзакцияның тулы миҫалын [Реаль донъялағы активтар](/ba/guide/tutorials/python.md#real-world-assets) бүлегендә ҡарағыҙ.
 
-## Төрлө документтар {#related-docs}
+## Бәйле документтар {#related-docs}
 
 - [Активтар](/ba/blockchain/assets.md)
-- [Метамәғлүмәттәре](/ba/blockchain/metadata.md)
-- [Iroha Махсус күрһәтмәләр](/ba/blockchain/instructions.md)
-- [Һорауҙар](/ba/reference/queries.md#assets-nfts-and-rwas)
-- [Torii сикләү пункттары](/ba/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Метамәғлүмәттәр](/ba/blockchain/metadata.md)
+- [Махсус Iroha инструкциялары](/ba/blockchain/instructions.md)
+- [Уҡыу һорауҙары](/ba/reference/queries.md#assets-nfts-and-rwas)
+- [Torii мөрәжәғәт нөктәләре](/ba/reference/torii-endpoints.md#app-and-sora-route-families)

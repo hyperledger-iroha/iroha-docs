@@ -1,79 +1,129 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/smart-contracts.md
-translation_source_hash: 4281cb307762443c85b67659310da69f1f1ea5b99926bad43b90abe36e87075e
+translation_source_hash: 04bf1c35e445d84a3dfec7dd13b4c1cde85aad7f901dd28f5ceecc82ff3fd751
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Contratos Inteligentes {#smart-contracts}
+# Contratos inteligentes {#smart-contracts}
 
-Iroha transações executam `Executable` cargas úteis. O modelo de dados atual suporta:
+Um contrato inteligente é um programa que é executado na Iroha Virtual Machine (IVM) e altera o estado do livro-razão em uma transação. Você pode escrever um em Kotodama, implantá-lo e chamar suas funções, que são chamadas de *pontos de entrada*. Para implantar e chamar um contrato passo a passo, consulte [Compilar e implantar um contrato inteligente](/pt/cookbook/smart-contracts.md).
 
-- `Executable::Instructions`: um conjunto ordenado de operações de Instrução Iroha
-- `Executable::ContractCall`: uma chamada por referência para uma instância de contrato implantada
-- `Executable::Ivm`: bytecode da VM Iroha
-- `Executable::IvmProved`: Iroha VM bytecode com uma sobreposição de instrução pré-computada e compromissos de prova
+<FlowScene name="contract">
 
-Kotodama é a linguagem de contrato inteligente de alto nível de Iroha. Um arquivo fonte `.ko` é compilado em bytecode determinístico IVM, normalmente armazenado como um artefato `.to` para implantação. Kotodama visa apenas IVM. Não visa RISC-V nem WebAssembly.
+1. Você compila o código-fonte Kotodama para bytecode da IVM.
+2. Uma transação de implantação armazena o bytecode no livro-razão e lhe atribui um endereço.
+3. Um cliente assina uma transação que chama um ponto de entrada nesse endereço.
+4. Cada validador executa o programa na IVM e obtém as mesmas mudanças de estado.
+5. A chamada emite eventos que as aplicações podem acompanhar.
 
-O primeiro lançamento suporta apenas a versão 1 do ABI. A política de syscall e ponteiro-ABI é um único contrato incondicional V1 aplicado pela admissão e execução; não há modo alternativo de tempo de execução de software.
+</FlowScene>
 
-## Quando Usar Contratos Inteligentes {#when-to-use-smart-contracts}
+Uma transação contém uma única carga útil `Executable`:
+
+- `Executable::Instructions`: um conjunto ordenado de Instruções Especiais do Iroha
+- `Executable::ContractCall`: uma chamada por referência a uma instância de contrato implantada
+- `Executable::Batch`: uma combinação ordenada de instruções e chamadas de contrato que têm sucesso ou falham juntas
+- `Executable::Ivm`: bytecode da VM do Iroha
+
+O modelo de dados também define `Executable::IvmProved`, para bytecode com uma prova de suas saídas. Nenhuma rede o aceita: o Torii rejeita uma transação desse tipo com `PRTRY:PROVED_EXECUTION_UNAVAILABLE`.
+
+Kotodama é a linguagem de alto nível do Iroha para contratos inteligentes. Um arquivo-fonte `.ko` é compilado para bytecode determinístico da IVM, normalmente armazenado como um artefato `.to` para implantação. A Kotodama gera código somente para a IVM. Ela não gera código para RISC-V nem para WebAssembly.
+
+A IVM é a única máquina virtual, e a versão 1 é a única interface binária de aplicação (ABI). A ABI define as chamadas de sistema e os formatos de dados que um programa pode usar. Os nós a verificam quando aceitam um programa e novamente quando o executam.
+
+## Quando usar contratos inteligentes {#when-to-use-smart-contracts}
 
 Use instruções normais quando a transação puder ser expressa diretamente:
 
-- registrar ou cancelar o registro de objetos
-- emitir, queimar ou transferir ativos
+- registrar objetos ou cancelar o registro deles
+- cunhar, queimar ou transferir ativos
 - atualizar metadados
 - conceder ou revogar permissões
 - executar um gatilho
-- definir parâmetros na blockchain
+- definir parâmetros na cadeia
 
-Use um contrato inteligente quando a transação precisar de lógica empacotada que seja difícil de expressar como uma sequência de instruções estática, ou quando uma instância de contrato implantada deva ser chamada por referência.
+Use um contrato inteligente quando a transação precisar de uma lógica empacotada que seja difícil de expressar como uma sequência estática de instruções, ou quando uma instância de contrato implantada deva ser chamada por referência.
 
-## IVM Executáveis {#ivm-executables}
+## Executáveis da IVM {#ivm-executables}
 
-`Executable::Ivm` carrega bytecode bruto IVM. Os nós executam esse bytecode dentro dos limites de tempo de execução do software configurados para a cadeia. Mantenha o bytecode pequeno e determinístico; contratos fazem parte da execução da transação e, portanto, afetam o consenso.
+`Executable::Ivm` contém bytecode bruto da IVM. Os nós executam esse bytecode dentro dos limites do ambiente de execução configurados para a cadeia. Mantenha o bytecode pequeno e determinístico; os contratos fazem parte da execução das transações e, portanto, afetam o consenso.
 
-`Executable::IvmProved` destina-se a fluxos que carregam comprovação. Ele transporta:
+Um programa compilado começa com um cabeçalho de 48 bytes. Ele informa a versão do cabeçalho, os limites de execução, a versão da ABI e o hash da ABI para a qual o programa foi compilado.
 
-- IVM bytecode
-- uma sobreposição de instrução determinística
-- um compromisso com eventos de execução
-- um compromisso com a política de gás
+<ByteLayout name="ivm">
 
-A prova vincula a sobreposição ao bytecode executado. Dependendo da política do pipeline de processamento, os validadores podem verificar a prova e reproduzir a execução como uma verificação de segurança adicional.
+1. Os primeiros quatro bytes formam `IVM` seguido de um byte zero.
+2. A versão principal do cabeçalho é `1`.
+3. A versão secundária do cabeçalho é `1`.
+4. O modo é `00`, ou `01` para um programa executado com um traço de conhecimento zero.
+5. O limite de ciclos se aplica a um traço de conhecimento zero. Ele é zero para os outros programas.
+6. A versão da ABI é `1`.
+7. O hash da ABI identifica o conjunto exato de chamadas de sistema que o programa espera.
 
-## Chamadas de Contrato Implantado {#deployed-contract-calls}
+</ByteLayout>
 
-`Executable::ContractCall` invoca uma instância de contrato implantado pelo endereço. Use isso quando o código do contrato estiver registrado separadamente e as transações devem chamá-lo por referência em vez de carregar o bytecode toda vez.
+As instruções têm 32 bits de largura e usam 32 registradores de uso geral de 64 bits. O registrador `r0` é sempre lido como zero. Consulte a [especificação do cabeçalho](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/ivm_header.md) e o [README da IVM](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/README.md).
 
-## Ciclo de Vida e Propriedade do Contrato {#contract-lifecycle-and-ownership}
+Estes limites se aplicam a cada execução. Uma rede pode alterar os valores:
 
-Todo endereço implantado mantém um registro `ContractLifecycleControlV1`, inclusive enquanto o contrato está inativo. O registro contém a procedência imutável da primeira implantação, o proprietário atual e pendente, qualquer delegação revogável do Parlamento, o hash criptográfico do código ativo, uma revisão compare-and-swap não zero, e qualquer retenção de emergência mantida. Um despacho direto registra a conta que está realizando o despacho. Um despacho do Parlamento registra seu proponente, o ID do conteúdo da proposta e o ID da tentativa de governança bem-sucedida.
+| Limite | Padrão |
+| --- | --- |
+| Gás | O limite de gás que o signatário define na transação, dentro do limite de gás do bloco |
+| Memória | 1 MiB |
+| Saída | 4.096 itens e 8 MiB |
+| Tamanho do bytecode de um contrato implantado | 16 MiB |
 
-O proprietário do ciclo de vida é ou uma conta ou o Parlamento. Mudanças na propriedade da conta usam uma oferta e aceitação separadas; aceitar uma oferta limpa qualquer delegação do Parlamento. Um proprietário de conta pode permitir que o Parlamento ative ou desative o contrato, e então revogar essa delegação, mas a delegação nunca permite que o Parlamento transfira a propriedade. Alterações de propriedade do Parlamento e a aceitação pelo Parlamento são realizadas por meio de efeitos de governança certificados.
+O gás mede o trabalho de um programa. Um programa que fica sem gás para, e todas as suas mudanças são desfeitas.
 
-As instruções brutas `ActivateContractInstance` e `DeactivateContractInstance` estão disponíveis apenas para o proprietário da conta atual. Elas devem conter o `expected_revision` exato do registro; revisões antigas ou zeradas falham ao fechar. A ativação bruta não pode criar um registro de ciclo de vida, e ela valida o artefato registrado, o manifesto técnico e ABI antes de alterar `active_code_hash`. A desativação limpa o hash criptográfico do código ativo, mas mantém a propriedade e a proveniência. Cada transição de ciclo de vida bem-sucedida avança a revisão e emite o estado completo posterior.
+## Chamadas de contratos implantados {#deployed-contract-calls}
 
-A ativação também pode preparar um gancho de ciclo de vida declarado no manifesto de estágio um. Uma primeira ativação cujo manifesto técnico contém um ponto de entrada `EntryPointKind::Hajimari` (`hajimari`/`始まり`) prepara `Hajimari`. Reassociar um endereço ativo ao código cujo manifesto técnico contém um ponto de entrada `EntryPointKind::Kaizen` (`kaizen`/`改善`) estágios `Kaizen`. A associação muda imediatamente, mas o contrato não está pronto: toda chamada `Kotoage` e `View` é rejeitada até que o hook em estágio exato seja bem-sucedido. Outra ativação também é rejeitada enquanto um hook está pendente.
+`Executable::ContractCall` invoca uma instância de contrato implantada pelo endereço. Use-a quando o código do contrato estiver registrado separadamente e as transações deverem chamá-lo por referência em vez de carregar o bytecode todas as vezes. A chamada indica o endereço do contrato, o hash de código esperado, o ponto de entrada e seus argumentos. Se o contrato tiver outro código nesse momento, a chamada falhará.
 
-Invoque o hook em estágio com `Executable::ContractCall` no mesmo endereço de contrato e novo hash criptográfico do código, usando exatamente o ponto de entrada `hajimari` ou `kaizen` e os argumentos declarados pelo seu manifesto técnico. O tempo de execução do software fornece a permissão `CanInvokeContractEntrypoint` com escopo de endereço e seletor; os chamadores não devem criar ou conceder essa permissão. O marcador pendente contém um `transition_id` determinístico gerado em tempo de execução e o novo `code_hash`; um marcador `Kaizen` também contém `previous_code_hash`. Os clientes não calculam nem enviam `transition_id`. Um hook bem-sucedido consome o marcador de forma atômica, enquanto um hook que falha o deixa pendente para uma nova tentativa posterior.
+Um endereço de contrato começa com `irohac`. Ele é derivado do ID da rede, do espaço de dados, da conta que faz a implantação e de um número de implantação, portanto o mesmo contrato tem um endereço diferente em cada rede.
 
-Uma proposta de Parlamento de nível de emergência pode impor uma suspensão por no máximo 3.600 blocos quando vincula a revisão atual, o hash criptográfico do código e um valor de digest criptográfico de incidente diferente de zero. As chamadas são bloqueadas desde a altura de imposição até, mas não incluindo, a altura de expiração. O vencimento restaura a execução, mas não apaga a retenção. Uma ação certificada `CompleteEmergencyHoldRetrospective` deve posteriormente vincular os IDs de retenção exatos e o valor do resumo criptográfico, além de uma raiz de constatação diferente de zero antes que o registro seja liberado; outro bloqueio não pode ser imposto enquanto essa retrospectiva permanecer pendente.
+A linguagem Kotodama tem quatro tipos de ponto de entrada:
 
-Quando o aplicativo API está habilitado, leia o estado retido com `GET /v1/gov/contracts/{contract_address}`. Seu campo `found` significa que existe um registro de ciclo de vida, não que o endereço atualmente tenha código ativo.
+| Declaração | Finalidade |
+| --- | --- |
+| `kotoage fn` (`言挙げ fn`) | Função pública que pode alterar o estado |
+| `view fn` | Função pública que apenas lê o estado |
+| `hajimari` (`始まり`) | É executado uma vez após a primeira ativação, para configurar o estado |
+| `kaizen` (`改善`) | É executado uma vez após uma atualização, para migrar o estado |
 
-## Orientação Operacional {#operational-guidance}
+Cada função pública declara quem pode chamá-la. `authorize(anyone)` admite todas as contas. `authorize(Name)` admite somente as contas que têm a permissão `Name` do contrato. O proprietário do contrato a concede com [`CanUseContractPermission`](/pt/reference/permissions.md).
 
-- Mantenha os contratos determinísticos. O comportamento do contrato não deve depender do tempo do relógio local, do estado do sistema de arquivos do host, de chamadas de rede ou de outras entradas locais de pares.
-- Mantenha os payloads compactos. Bytecode grande aumenta o tamanho da transação e o custo de propagação do bloco.
-- Prefira instruções digitadas para alterações simples no livro-razão da blockchain. Elas são mais fáceis de auditar e mais baratas de executar.
-- Trate as permissões de atualização e registro de contrato como controles operacionais de alto risco.
+## Ciclo de vida e propriedade do contrato {#contract-lifecycle-and-ownership}
 
-Veja também:
+Cada endereço implantado mantém um registro `ContractLifecycleControlV1`, inclusive enquanto o contrato está inativo. O registro contém a proveniência imutável da primeira implantação, o proprietário atual e o pendente, qualquer delegação revogável do Parlamento, o hash do código ativo, o hash do código que esteve ativo por último, uma revisão de comparação e troca diferente de zero e qualquer suspensão emergencial mantida. Uma implantação direta atribui a propriedade à conta que faz o envio e a registra como origem da implantação. Uma implantação do Parlamento atribui a propriedade ao Parlamento e registra o proponente, o ID do conteúdo da proposta e o ID da tentativa de governança bem-sucedida somente como proveniência.
 
+Qualquer conta registrada pode registrar um artefato de contrato e implantá-lo se pagar as taxas. Os namespaces protegidos configurados são a exceção: neles, somente o caminho certificado de implantação do Parlamento pode criar o primeiro registro de ciclo de vida.
+
+O proprietário do ciclo de vida é uma conta ou o Parlamento. As mudanças de propriedade entre contas usam `OfferContractOwnership`, seguida de `AcceptContractOwnership` pelo proprietário pendente; o proprietário atual pode retirar uma oferta ainda não aceita com `CancelContractOwnershipOffer`. A aceitação elimina qualquer delegação ao Parlamento. A remoção de uma conta é rejeitada enquanto ela for proprietária de um contrato ou for a proprietária pendente em uma oferta em aberto.
+
+Uma conta proprietária pode permitir que o Parlamento atualize, ative ou desative o contrato e depois revogar essa delegação. A delegação nunca permite que o Parlamento transfira a propriedade nem altere a própria delegação. As mudanças em contratos do Parlamento e a aceitação pelo Parlamento entram em vigor por meio de efeitos de governança certificados.
+
+As instruções brutas `ActivateContractInstance` e `DeactivateContractInstance` estão disponíveis somente para a conta proprietária atual. Elas devem conter a `expected_revision` exata do registro; revisões desatualizadas ou iguais a zero são recusadas por segurança. A ativação bruta não pode criar um registro de ciclo de vida e valida o artefato registrado, o manifesto e a ABI antes de alterar `active_code_hash`. O novo código deve manter legível o estado do contrato: ele não pode remover, renomear nem alterar o tipo de uma chave de estado existente. Se adicionar um valor único, deve ter um hook `kaizen` para definir esse valor. A desativação limpa o hash do código ativo, mas mantém a propriedade e a proveniência. Cada transição de ciclo de vida bem-sucedida avança a revisão e emite o estado posterior completo.
+
+A ativação também pode preparar um hook de ciclo de vida declarado no manifesto. Uma primeira ativação cujo manifesto contém um ponto de entrada `EntryPointKind::Hajimari` (`hajimari`/`始まり`) prepara `Hajimari`. Vincular novamente um endereço ativo a um código cujo manifesto contém um ponto de entrada `EntryPointKind::Kaizen` (`kaizen`/`改善`) prepara `Kaizen`. O vínculo muda imediatamente, mas o contrato não está pronto: todas as chamadas `Kotoage` e `View` são rejeitadas até que o hook exato preparado seja executado com sucesso. Outra ativação também é rejeitada enquanto houver um hook pendente.
+
+Invoque o hook preparado com `Executable::ContractCall` no mesmo endereço de contrato e com o novo hash de código, usando exatamente o ponto de entrada `hajimari` ou `kaizen` e os argumentos declarados em seu manifesto. O chamador precisa da permissão `CanInvokeContractEntrypoint` para esse endereço e esse hook exatos. A conta proprietária do contrato pode concedê-la, inclusive a si mesma. O marcador pendente contém um `transition_id` determinístico gerado pelo ambiente de execução e o novo `code_hash`; um marcador `Kaizen` também contém `previous_code_hash`. Os clientes não calculam nem enviam `transition_id`. Um hook bem-sucedido consome o marcador atomicamente, enquanto um hook que falha o deixa pendente para uma nova tentativa posterior.
+
+Uma proposta de emergência do Parlamento só pode impor uma suspensão por meio do pipeline completo do Parlamento e com votos Sim de pelo menos dois terços dos assentos originais do Júri de Políticas. A suspensão fica vinculada à revisão atual, ao hash do código e a um digest de incidente diferente de zero, e dura no máximo 3.600 blocos. Ela só pode suspender chamadas e a execução de gatilhos: não pode ser prorrogada nem alterar o código, a propriedade ou a delegação. As chamadas e as execuções de gatilhos correspondentes ficam bloqueadas desde a altura de imposição até a altura de expiração, sem incluir esta última. A expiração restabelece automaticamente a execução, mas não apaga a suspensão. Uma ação `CompleteEmergencyHoldRetrospective` certificada deve vincular depois os IDs e o digest exatos da suspensão, além de uma raiz de conclusões diferente de zero, antes que o registro seja limpo; outra suspensão não pode ser imposta até que essa retrospectiva seja concluída.
+
+Quando a API de aplicações está habilitada, um cliente autenticado pode ler o estado mantido com `GET /v1/gov/contracts/{contract_address}`. O campo `found` significa que existe um registro de ciclo de vida, não que o endereço tenha código ativo no momento.
+
+## Orientações operacionais {#operational-guidance}
+
+- Mantenha os contratos determinísticos. O comportamento de um contrato não deve depender da hora do sistema local, do estado do sistema de arquivos do host, de chamadas de rede nem de outras entradas locais do nó.
+- Mantenha as cargas úteis compactas. Um bytecode grande aumenta o tamanho da transação e o custo de propagação dos blocos.
+- Prefira instruções tipadas para mudanças simples no livro-razão. Elas são mais fáceis de auditar e mais baratas de executar.
+- Trate a propriedade do contrato e as permissões de hooks como controles operacionais de alto risco. O proprietário pode substituir o código do contrato.
+
+Consulte também:
+
+- [Compilar e implantar um contrato inteligente](/pt/cookbook/smart-contracts.md)
 - [Instruções](/pt/blockchain/instructions.md)
 - [Gatilhos](/pt/blockchain/triggers.md)
 - [Permissões](/pt/blockchain/permissions.md)

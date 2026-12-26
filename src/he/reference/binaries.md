@@ -1,23 +1,34 @@
 ---
 translation_locale: he
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: b27960bfc83d7cfc8bfb834979ff35da9bbcb6a99b883613fa71bb60eaa3aac9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# עבודה עם Iroha בינאריים {#working-with-iroha-binaries}
+# עבודה עם הקבצים הבינאריים של Iroha {#working-with-iroha-binaries}
 
-זרימת העבודה של המפעיל Iroha 3 מסתובבת סביב ארבעה בינרים עיקריים:
+הדף הזה מסביר מה עושה כל תוכנית של Iroha ואיך לבנות אותה ולהריץ אותה.
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) לניהול דיימון צומת
-- `iroha3d_taira` למוצא ההסכם הקנוני Taira
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) עבור פקודות CLI ושל המפעיל
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) עבור מפתחות, גנזיס, רשתות מקומיות ופרופילים
+תהליך העבודה של מפעילי Iroha 3 מתבסס על ארבעה קבצים בינאריים עיקריים:
 
-## בנייה ממקור {#build-from-source}
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/irohad) להפעלת הדמון של עמית
+- `iroha3d_taira` להפעלה הקנונית של מאמת ב-Taira
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli) לפקודות CLI ולפקודות מפעיל
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_kagami) למפתחות, לבלוק הבראשית, לרשתות מקומיות ולפרופילים
 
-מהשורש של חלל העבודה העליון:
+המאגר מכיל גם כלים למשימות מסוימות:
+
+| קובץ בינארי | מטרה |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `musubi` | ניהול [חבילות Kotodama](/he/guide/tutorials/musubi.md) |
+| `koto` | הידור ובדיקה של חוזי Kotodama, ותמיכת שפה לעורכי קוד |
+| `iroha_monitor` | מעקב אחרי כמה עמיתים ממסוף |
+| `izanami` | הרצת [בדיקות כאוס](/he/guide/advanced/chaos-testing.md) מול רשת של עמיתי בדיקה |
+
+## בנייה מקוד המקור {#build-from-source}
+
+מתיקיית השורש של ה-workspace במאגר המקור:
 
 ```bash
 cargo build --release \
@@ -26,9 +37,11 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-קובצי ההפעלה של גרסת ההפצה זמינים לאחר מכן תחת `target/release/`.
+הקבצים הבינאריים של הגרסה נמצאים אז ב-`target/release/`.
 
-כדי לבדוק את פני השטח של הפקודה:
+בנו את `kagami` ואת `iroha3d` מאותו עותק של קוד המקור. `kagami localnet up` מריצה את הקובץ הבינארי `iroha3d` שלצידה, ומסרבת לקובץ שנבנה מקוד מקור אחר.
+
+כדי לבדוק אילו פקודות קיימות:
 
 ```bash
 ./target/release/iroha3d --help
@@ -37,44 +50,52 @@ cargo build --release \
 ./target/release/kagami --help
 ```
 
-## להפעיל ישירות מהמחסן {#run-directly-from-the-repository}
+## הרצה ישירות מן המאגר {#run-directly-from-the-repository}
 
-אם אתה לא רוצה להתקין משהו באופן גלובלי, השתמש `cargo run`:
+אם אינכם רוצים להתקין דבר באופן גלובלי, השתמשו ב-`cargo run`:
 
 ```bash
 cargo run -p irohad --bin iroha3d -- --help
 cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run -p iroha_cli --bin iroha -- --help
+cargo run -p iroha_kagami --bin kagami -- --help
 ```
 
-## Docker תמונה {#docker-image}
+## תמונת Docker {#docker-image}
 
-מרחב העבודה העליון משתמש `kagami localnet` ו `kagami docker` כדי ליצור קבצים Docker Compose שמתאימים לקוד המוצא. תמונת `hyperledger/iroha:dev` יכולה לשמש עם הקבצים המובנים אלה.
+ה-workspace שבמאגר המקור משתמש ב-`kagami localnet generate` וב-`kagami docker` כדי ליצור קובצי Docker Compose שתואמים לקוד שבעותק שלכם. התמונה חייבת להיבנות מאותה גרסת קוד ב-Git כמו Kagami. בנו תמונה עם תג מקומי:
 
-תפעילו את CLI בקופסא:
+```bash
+docker build -t hyperledger/iroha:dev .
+```
+
+הריצו את ה-CLI בקונטיינר:
 
 ```bash
 docker run -t hyperledger/iroha:dev iroha --help
 ```
 
-להפעיל Kagami בקופסא:
+הריצו את Kagami בקונטיינר:
 
 ```bash
 docker run -t hyperledger/iroha:dev kagami --help
 ```
 
-עבור ההתחלתה של הצמתים, ליצור רשת מקומית ולהרכיב את הקובץ קודם:
+להפעלת עמיתים, צרו קודם רשת מקומית וקובץ Compose:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+cargo run -p iroha_kagami --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run -p iroha_kagami --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-## איזה בינארי אני צריך להשתמש? {#which-binary-should-i-use}
+הקבצים ב-`./localnet` מכילים מפתחות פרטיים. מזהה המשתמש שמריץ את הדמון בקונטיינר חייב להיות הבעלים של תיקיות הצמתים. ב-Linux, `scripts/check_docker_compose.sh --prepare <DIRECTORY> <IMAGE>` מכין פרויקט עם הבעלות הנכונה.
 
-- השתמש `iroha3d` כאשר אתה מתחיל או מפעיל צמתים מחוץ לשחרור האישור הציבורי Taira.
-- השתמש `iroha3d_taira --sora` רק לשימוש ב-validator Taira קנוני; זה מכיל את הפרופיל של שרשרת, אחסון ומחתרת זמן הפעלה של Taira.
-- השתמש `iroha` כאשר אתה צריך לדרוש את הספר הגדול, להגיש עסקאות או לבחון נקודות הסיום של המפעיל .
-- השתמשו ב־`kagami` כאשר דרושים מפתחות, מניפסטים של genesis, חבילות פרופיל או ארטיפקטים של רשת מקומית.
+אם אינכם זקוקים לקונטיינרים, `kagami localnet up` מפעילה ומנהלת ישירות רשת של ארבעה מאמתים.
+
+## באיזה קובץ בינארי להשתמש? {#which-binary-should-i-use}
+
+- השתמשו ב-`iroha3d` כשאתם מפעילים או מתפעלים עמיתים מחוץ לגרסת המאמת הציבורית של Taira.
+- השתמשו ב-`iroha3d_taira --sora` רק לפריסה קנונית של מאמת Taira; הוא אוכף את הפרופיל של Taira לשרשרת, לאחסון ולחותם של סביבת הריצה. הוא פועל רק במערכות Unix.
+- השתמשו ב-`iroha` כשאתם צריכים להריץ שאילתות על ספר החשבונות, לשלוח עסקאות או לבדוק נקודות קצה למפעילים.
+- השתמשו ב-`kagami` כשאתם צריכים מפתחות, מניפסטים של בלוק הבראשית, חבילות פרופיל או קבצים לרשת מקומית.

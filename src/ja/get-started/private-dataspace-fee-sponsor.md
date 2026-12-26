@@ -1,39 +1,45 @@
 ---
 translation_locale: ja
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: 37a2c29dccf3d2abacbbba16869d65b70b93545875a122470601194231c2263b
+translation_source_hash: ee1e6a7908ff1ef0de0a53f50039055b91b370a2664beca00af54094e5ae2141
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# プライベートデータスペースのスポンサー料金 {#sponsor-fees-for-a-private-dataspace}
+# プライベートデータスペースの手数料を負担する {#sponsor-fees-for-a-private-dataspace}
 
-手数料スポンサーシップにより、ユーザーは XOR を保有していなくてもプライベートデータスペースの取引を送信できます。ユーザーは依然として取引に署名します。取引メタデータはスポンサーアカウントを指し、ソフトウェアランタイムはネットワーク手数料のためにスポンサーの XOR 残高を引き落とします。
+手数料スポンサーを利用すると、ユーザーは XOR を保有していなくてもトランザクションを送信できます。トランザクションには、引き続きユーザーが署名します。署名された手数料セクションでスポンサープログラムを指定すると、台帳は、スポンサーがそのプログラムに入れた残高から手数料を差し引きます。
 
-その統合には三つの可動部分があります。
+スポンサープログラムは、1 つのアカウントが所有するオンチェーンレコードです。次の要素で構成されます。
 
-1. そのノードは手数料のスポンサーシップを可能にします
-2. スポンサーアカウントは存在し、XOR を持っています
-3. 各ユーザーはそのスポンサーに対して`CanUseFeeSponsor`を持っています
+1. リビジョン：ルールと支出上限を固定したセット
+2. ボールト：このプログラム専用に確保された残高
+3. 加入済みユーザー：プログラムに手数料を負担させることができるユーザー
 
-その後、すべてのスポンサー付きユーザーのトランザクションには、このメタデータだけが必要です:
+クライアントは、プログラムとリビジョンを 1 つずつ正確に指定します。
 
-```json
-{
-  "fee_sponsor": "<SPONSOR_ACCOUNT_I105>"
-}
+```text
+--fee-payer sponsor --fee-program <SPONSOR_ACCOUNT_I105>/<NAME> --fee-program-revision 1
 ```
 
-このページには、2つの一般的なパターンが表示されています。
+スポンサーが支払えない場合、トランザクションは拒否されます。台帳が代わりにユーザーへ請求することはありません。
 
-- 無料ユーザーは次のように書きます: スポンサーが XOR を支払い、ユーザーは何も支払いません。
-- ローカルトークンの手数料: ユーザーはアプリのトークンでスポンサーに支払い、スポンサーはネットワークに XOR で支払います。
+このページでは、よく使われる 2 つのパターンを説明します：
 
-まず Taira またはプライベートテストネットワークを使用してください。新しいプライベートデータスペースはオペレーターおよびガバナンスの変更であり、クライアントの設定によって作成されるものではありません。
+- **ユーザーの書き込みを無料にする**：スポンサーが XOR を支払い、ユーザーは何も支払いません。
+- **ローカルトークンによる手数料**：ユーザーがアプリのトークンでスポンサーに支払い、スポンサーが XOR でネットワークに支払います。
 
-## 例の値 {#example-values}
+::: warning スポンサー機能はグローバル台帳でのみ動作します。
+このガイドは、データスペースが公開ネットワークのレーンである場合（Taira の `restricted` レーンなど）に使用してください。このようなデータスペースのトランザクションは、手数料をネットワークの XOR で支払います。
 
-以下のコマンドはこれらのプレースホルダーを使用します：
+独自の台帳ルートを運用するプライベートデータスペースは、そのデータスペース内にだけ存在する独自の手数料通貨を設定し、スポンサープログラムを拒否します。そのユーザーは、その通貨を保有している必要があります。
+:::
+
+最初は Taira またはプライベートなテストネットワークを使用してください。新しいプライベートデータスペースの追加は、運用者とガバナンスによる変更です。クライアントの設定で作成されるものではありません。
+
+## 値の例 {#example-values}
+
+以下のコマンドでは、次のプレースホルダーを使用します：
 
 ```bash
 export DATASPACE="team"
@@ -41,20 +47,19 @@ export USER="<USER_ACCOUNT_I105>"
 export SPONSOR="<SPONSOR_ACCOUNT_I105>"
 export TREASURY="<TREASURY_ACCOUNT_I105>"
 export XOR_ASSET="xor#universal"
+export PROGRAM="wallet_payments"
+export PROGRAM_ID="$SPONSOR/$PROGRAM"
 export BILLING_DOMAIN="billing.team"
 export LOCAL_FEE_ASSET="usage#billing.team"
 export LOCAL_FEE_ASSET_ID="<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
 export USER_ALIAS="alice@team"
-export PHONE_POLICY="phone#team"
-export EMAIL_POLICY="email#team"
-export POLICY_OWNER="<IDENTIFIER_POLICY_OWNER_ACCOUNT_I105>"
 ```
 
-デプロイメントで同じアカウントに対して有効なアカウントエイリアスがある場合を除き、標準の I105 アカウントID を使用してください。
+デプロイ環境に同じアカウントの有効なアカウントエイリアスがない限り、正規の I105 アカウント ID を使用してください。
 
 ## 1. データスペースを準備する {#_1-prepare-the-dataspace}
 
-[SORA Nexus データスペースに接続する](/ja/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace)で説明されているプライベートデータスペースカタログとルーティングの作業から始めます。オペレーター向けのフラグメントは次のようになります:
+[SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md#_8-provision-a-new-dataspace)で説明している、プライベートデータスペースのカタログとルーティングの作業から始めます。運用者向けの設定の一部は、次のようになります：
 
 ```toml
 [[nexus.lane_catalog]]
@@ -62,12 +67,12 @@ index = 5
 alias = "team-private"
 description = "Private team lane"
 dataspace = "team"
-visibility = "private"
+visibility = "restricted"
 metadata = {}
 
 [[nexus.dataspace_catalog]]
 alias = "team"
-id = 42
+manifest_hash = "<32_BYTE_DATASPACE_MANIFEST_HASH_HEX>"
 description = "Private team dataspace"
 fault_tolerance = 1
 
@@ -75,27 +80,29 @@ fault_tolerance = 1
 lane = 5
 dataspace = "team"
 [nexus.routing_policy.rules.matcher]
-account_prefix = "team."
-description = "Route team domains to the private dataspace"
+account = "<TEAM_SERVICE_ACCOUNT_I105>"
+description = "Route the team service account to the private dataspace"
 ```
 
-ユーザー取引に移る前に、次のことを確認してください:
+レーンは `public` または `restricted` のいずれかです。データスペース ID は `manifest_hash` から導出されます。ルーティングルールは、特定の 1 つのアカウント、命令名、またはその両方に一致します。
 
-- プライベート実行レーンはノード `/status` の応答に表示されます
-- ユーザーアカウントは、あなたのプライベートなオンボーディングフローによって承認されます
-- スポンサーアカウントが存在します
-- ネットワーク上で XOR 手数料資産および手数料シンクアカウントは有効です
+ユーザーのトランザクションに進む前に、次の点を確認してください：
+
+- プライベートレーンがノードの `/status` レスポンスに表示されている
+- ユーザーアカウントが、非公開のオンボーディングフローで受け入れられている
+- スポンサーアカウントが存在する
+- ネットワークの手数料ポリシーが、スポンサーのカストディアカウントを指定している（手順 5）
 
 ## 2. データスペースに資産を登録する {#_2-register-assets-in-the-dataspace}
 
-ユーザーがプライベートデータスペース内で保持する資産定義を、アプリケーションロジックに組み込む前に登録してください。ローカルトークン料金パターンの場合、チュートリアルでは `usage#billing.team` を使用します:
+ユーザーがプライベートデータスペース内で保有する資産定義は、アプリケーションロジックに組み込む前に登録してください。ローカルトークンによる手数料のパターンでは、このチュートリアルは `usage#billing.team` を使用します：
 
 ```text
 <asset-name>#<domain>.<dataspace>
 usage#billing.team
 ```
 
-まず、ドメインと資産ネームスペースを所有する SNS リースを設定します。`$BILLING_DOMAIN`のために、秘密なしの`AliasSetupPlanRequestV1`インテントを作成し、数値の`team`データスペースID、標準的な所有者、リース期間、および現在の見積もりガードを含めます:
+まず、資産の名前空間を所有するドメインと SNS リースを設定します。`$BILLING_DOMAIN` に対して、秘密情報を含まない `AliasSetupPlanRequestV1` インテントを作成します。これには、`team` データスペースの数値 ID、正規の所有者、リース期間、現在の見積もりガードを含めます：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -104,31 +111,35 @@ iroha --config ./operator.client.toml \
   --plan-file ./billing-domain.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./billing-domain.plan.json
 ```
 
-次に、資産定義を登録します。標準の `--id` はネットワークレベルの資産定義IDです。エイリアスは、開発者やエンドユーザーがデータスペースコードで使用すべきものです：
+次に、資産定義を登録します。正規の `--id` は、ネットワークレベルの資産定義 ID です。データスペースのコードで開発者とエンドユーザーが使用するのは、エイリアスのほうです：
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset definition register \
+  --domain "$BILLING_DOMAIN" \
   --id "$LOCAL_FEE_ASSET_ID" \
   --name usage \
   --alias "$LOCAL_FEE_ASSET" \
   --scale 0
 ```
 
-オンボーディング中にユーザーにローカルトークンを発行または転送する:
+オンボーディング中に、ローカルトークンをミントするか、ユーザーに移転します：
 
 ```bash
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   ledger asset mint \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
   --quantity 100
 ```
 
-ユーザーの残高を確認してください：
+ユーザーの残高を確認します：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,13 +148,13 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-データスペース内のアプリケーション資産にも同じパターンを使用してください。トークンごとに1つの資産定義を登録し、それぞれにデータスペースのエイリアスを付け、正規資産定義IDをハードコーディングする代わりに SDK コードからそのエイリアスを参照してください。
+データスペース内のアプリケーション資産にも、同じパターンを使用します。トークンごとに 1 つの資産定義を登録し、それぞれにデータスペースのエイリアスを付けてください。SDK のコードでは、正規の資産定義 ID をハードコードせず、エイリアスを参照します。
 
-## 3. ユーザーの別名を登録する {#_3-register-user-aliases}
+## 3. ユーザーのエイリアスを登録する {#_3-register-user-aliases}
 
-アカウントは依然として正規の I105 アカウントIDです。ユーザー向けの名前はアカウントの別名であり、別名は `alice@team` や `alice@members.team` のような機密性の低いハンドルであるべきです。電話番号やメールアドレスを別名として使用しないでください。これらは次のセクションのプライベート識別子フローに含まれます。
+アカウントは、引き続き正規の I105 アカウント ID です。ユーザーに見える名前はアカウントエイリアスであり、`alice@team` や `alice@members.team` のように、機密情報を含まないハンドルにする必要があります。電話番号やメールアドレスをエイリアスとして使用しないでください。それらは、次のセクションで説明する非公開の識別子のフローで扱います。
 
-エイリアス設定は、ドメイン設定と同じ宣言型プランナーを使用します。SDK またはオンボーディングサービスに、アカウントエイリアスエントリが対象となるシークレットなしの `AliasSetupPlanRequestV1` インテントを作成させてください`$USER`は、主要な役割を選択し、数値データスペースIDを固定し、現在のリース料-価格検証ガードを保持します。その後、それを1つのアトミックトランザクションとして計画し適用します:
+エイリアスの設定には、ドメインの設定と同じ宣言型のプランナーを使用します。SDK またはオンボーディングサービスで、秘密情報を含まない `AliasSetupPlanRequestV1` インテントを作成します。そのアカウントエイリアスのエントリは、`$USER` を対象とし、プライマリの役割を選択し、データスペースの数値 ID を固定し、リースの現在の見積もりガードを含みます。その後、プランを作成し、1 つのアトミックなトランザクションとして適用します：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -152,12 +163,13 @@ iroha --config ./operator.client.toml \
   --plan-file ./user-alias.plan.json
 
 iroha --config ./operator.client.toml \
+  --fee-payer authority \
   app alias setup apply --plan-file ./user-alias.plan.json
 ```
 
-もしユーザーが XOR を支払うべきでない場合は、承認されたスポンサー対応のオンボーディングサービスを使用して、セットアップトランザクションを構築および送信してください。リース取得とエイリアスバインディングを独立したアプリケーショントランザクションに分割しないでください。
+ユーザーが XOR を支払わないようにする場合は、スポンサーに対応した承認済みのオンボーディングサービスを使用して、設定トランザクションを構築し、送信してください。リースの取得とエイリアスのバインドを、独立したアプリケーショントランザクションに分割しないでください。
 
-エイリアスがバインドされたら、CLI で確認してください。
+エイリアスをバインドしたら、CLI で確認します：
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -169,124 +181,42 @@ iroha --config ./operator.client.toml \
   --dataspace "$DATASPACE"
 ```
 
-新しいアカウントを作成する場合は、安定した`uaid`で`NewAccount`を構築し、必要に応じて初期の`label`を作成するオンボーディングサービスを利用してください。単純な`ledger account register --id`コマンドは、正規のアカウントIDのみを登録します。
+新しいアカウントの作成には、安定した `uaid` と、必要に応じて最初の `label` を指定して `NewAccount` を構築するオンボーディングサービスを推奨します。単純な `account register --id` コマンドは、正規のアカウント ID だけを登録します。
 
-## 4. FHE で電話とメールを非公開で登録する {#_4-register-phone-and-email-privately-with-fhe}
+## 4. 電話番号とメールアドレスを非公開に保つ {#_4-keep-phone-numbers-and-email-addresses-private}
 
-電話番号やメールアドレスは、公開エイリアスではなく、プライベート識別子のクレームとして使用してください。FHE に対応したフローは、生の識別子がアカウントエイリアス、取引メタデータ、ワールドステートに入らないようにします：
+アカウントエイリアスは公開されるハンドルであるため、個人の電話番号やメールアドレスを含めないでください。個人の連絡先情報は、トランザクションのメタデータ、ログ、ワールドステートに入れないでください。
 
-1. オペレーターは電話とメールのために[RAM-LFE/FHE プログラム方針](/ja/blockchain/ram-lfe.md)を登録します
-2. オペレーターは、`phone#team` や `email#team` のようなアクティブな識別子ポリシーを登録します
-3. そのウォレットは電話番号やメールをローカルで正規化します
-4. ウォレットは暗号化された値をリゾルバーに送信します
-5. リゾルバーは`IdentifierResolutionReceipt`を返します
-6. ユーザーはプロトコル結果記録と共に `ClaimIdentifier` を提出します
-7. チェーンは生の電話番号やメールアドレスの値ではなく、オペーク識別子とプロトコル結果のレコードの暗号ハッシュを保存します
+電話番号やメールアドレスでユーザーを検索できるようにする必要がある場合は、[RAM-LFE 識別子クレーム](/ja/blockchain/ram-lfe.md#claim-an-identifier)を使用してください。台帳に保存されるのは不透明な識別子だけですが、ポリシーの所有者とサービスを提供するノードには元の値が見えます。暗号化された入力に対するクレームは利用できません。手数料のスポンサー機能は、この手順に依存しません。
 
-オペレーター側のポリシー設定は SDK またはサービスタスクです。各識別子タイプごとにこれらの指示ペアを作成して提出してください。
+## 5. 手数料ポリシーを確認する {#_5-check-the-fee-policy}
 
-```text
-RegisterRamLfeProgramPolicy(
-  program_id = "phone_team",
-  owner = "$POLICY_OWNER",
-  backend = "bfv-programmed-sha3-256-v1",
-  verification_mode = "signed",
-  commitment = "<HIDDEN_PROGRAM_POLICY_COMMITMENT>",
-  resolver_public_key = "<RESOLVER_PUBLIC_KEY>"
-)
-ActivateRamLfeProgramPolicy(program_id = "phone_team")
+手数料はノードの設定ではなく、チェーンの状態です。ジェネシスは、`root_fees_v1` という名前のカスタムパラメーターを 1 つ設定します。
 
-RegisterIdentifierPolicy(
-  id = "$PHONE_POLICY",
-  owner = "$POLICY_OWNER",
-  normalization = "PhoneE164",
-  program_id = "phone_team",
-  note = "Private phone registration for team dataspace"
-)
-ActivateIdentifierPolicy(policy_id = "$PHONE_POLICY")
-```
+| フィールド | 意味 |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `fee_asset_id` | 手数料の通貨。グローバル台帳ではネットワークの XOR |
+| `fee_sink_account_id` | バーンされずに移転される手数料を受け取るアカウント |
+| `sponsor_vault_custody_account_id` | すべてのスポンサープログラムの残高を保持するアカウント |
+| `successful_claim_fee_exempt_authorities` | 公開 XOR の請求が成功した場合に手数料を支払わないアカウント |
+| `base_fee` | 通常のトランザクションごとの料金 |
+| `per_byte_fee` | 署名済みトランザクションの 1 バイトごとの料金 |
+| `per_instruction_fee` | ネイティブ命令ごとの料金 |
+| `per_gas_unit_fee` | 計測された実行ガスの 1 単位ごとの料金 |
 
-それをメールに対して繰り返してください:
+Nexus のジェネシステンプレートは、`per_instruction_fee` を `0.001`、`per_gas_unit_fee` を `0.00005`、残りの 2 つの料率を `0` に設定します。ガバナンスは料率と受取先を変更でき、変更は次のブロックから適用されます。通貨とスポンサーのカストディアカウントは、ジェネシスの後は変更できません。
 
-```text
-program_id = "email_team"
-policy_id = "$EMAIL_POLICY"
-normalization = "EmailAddress"
-```
+ネットワーク手数料はバーンされます。成功したトランザクションは、実行した処理の分だけを支払い、署名した上限を超えて支払うことはありません。実行中に拒否されたトランザクションも、処理した分を支払います。受け入れ時に拒否されたトランザクションは、何も支払いません。
 
-オンボーディング中、ウォレットやバックエンドはローカルで正規化する必要があります:
+## 6. スポンサーを作成して資金を入れる {#_6-create-and-fund-the-sponsor}
 
-```text
-PhoneE164: "+15551234567"
-EmailAddress: "alice@example.com"
-```
-
-ステップ8でスポンサーのメタデータファイルが作成された後、そのメタデータを含むユーザー署名済みの請求指示を提出してください:
-
-```text
-ClaimIdentifier(
-  account = "$USER",
-  receipt = IdentifierResolutionReceipt {
-    payload: {
-      policy_id: "$PHONE_POLICY",
-      opaque_id: "<OPAQUE_ACCOUNT_ID>",
-      uaid: "<USER_UAID>",
-      account_id: "$USER",
-      ...
-    },
-    attestation: "<RESOLVER_SIGNATURE_OR_PROOF>"
-  }
-)
-```
-
-現在の CLI は、これらのアイデンティティ命令に対して型指定されたコマンドを公開していません。SDK を使用してシリアル化された`InstructionBox`値を生成し、それを`ledger transaction stdin`を通じて送信してください：
-
-```bash
-printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./alice.client.toml \
-    --metadata ./sponsored-fee.json \
-    ledger transaction stdin
-```
-
-オンボーディングサービスでは、これらのガードレールを守ってください:
-
-- アカウントの別名は、人間が読めるハンドルに過ぎません
-- 生の電話番号やメールアドレスの値は、エイリアス、メタデータ、ログ、トランザクションのペイロードに表示されることはありません
-- そのアカウントは、プライベート識別子を主張する前に`uaid`があります
-- プロトコル結果の記録は `policy_id`、`opaque_id`、`uaid`、`account_id` にバインドされ、期限切れ
-- リゾルバーキーと隠されたプログラムの暗号コミットメント値はガバナンスによって管理されます
-
-## 5. ノードでスポンサーシップを有効にする {#_5-enable-sponsorship-on-the-node}
-
-手数料のスポンサーシップはノード/ランタイムのポリシーです。Nexus の手数料設定で有効にしてください:
-
-```toml
-[nexus.fees]
-fee_asset_id = "xor#universal"
-fee_sink_account_id = "<FEE_SINK_ACCOUNT_I105_OR_ALIAS>"
-base_fee = "0"
-per_byte_fee = "0"
-per_instruction_fee = "0.001"
-per_gas_unit_fee = "0.00005"
-sponsorship_enabled = true
-sponsor_max_fee = "0"
-```
-
-`fee_asset_id` はネットワーク手数料の資産です。SORA Nexus に関してはこれは XOR です。ネットワークによって公開されているアクティブな XOR エイリアスまたは標準的な XOR 資産定義IDを使用してください。
-
-`sponsor_max_fee = "0"` は、1 回のトランザクションあたりのスポンサー上限がないことを意味します。運用環境では、データスペーストランザクションの通常のサイズとトランザクション実行コストのプロファイルが分かった後に、0 以外の上限を設定してください。
-
-この設定を再起動するか、通常のオペレーターの手順で適用してください。
-
-## 6. スポンサーを作成して資金を提供する {#_6-create-and-fund-the-sponsor}
-
-必要に応じてスポンサーキー ペアを生成します:
+必要に応じて、スポンサーの鍵ペアを生成します：
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
 ```
 
-パブリックキーをネットワーク用のアカウント形式に変換してください：
+公開鍵を、使用するネットワークのアカウント形式に変換します：
 
 ```bash
 iroha tools address convert \
@@ -294,17 +224,19 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-プライベートオンボーディングフローを通じてスポンサーアカウントを登録してください:
+非公開のオンボーディングフローで、スポンサーアカウントを登録します：
 
 ```bash
 iroha --config ./operator.client.toml \
-  ledger account register --id "$SPONSOR"
+  --fee-payer authority \
+  account register --id "$SPONSOR"
 ```
 
-スポンサーに、金庫、請求アカウント、または他の資金提供済みアカウントから XOR を資金提供してください:
+トレジャリー、請求アカウント、または資金を持つ別のアカウントから、スポンサーに XOR を送ります。
 
 ```bash
 iroha --config ./treasury.client.toml \
+  --fee-payer authority \
   ledger asset transfer \
   --definition-alias "$XOR_ASSET" \
   --account "$TREASURY" \
@@ -312,116 +244,212 @@ iroha --config ./treasury.client.toml \
   --quantity 1000
 ```
 
-リハーサル用の Taira では、[Taira でテストネット XOR を入手](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)からテストネット資金提供サービスのヘルパーを`taira_faucet_claim.py`として保存し、その後、財務省の送金ではなく、公開テストネット資金提供サービスでスポンサーに資金を提供します：
+Taira でのリハーサルでは、[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)に示すとおり、公開フォーセットを使用してください。
 
-```bash
-export SPONSOR='<SPONSOR_TAIRA_I105_ACCOUNT_ID>'
-export XOR_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+### リビジョンを記述する {#write-the-revision}
 
-python3 taira_faucet_claim.py "$SPONSOR"
+ルールと上限を `revision.json` として保存します。このリビジョンは、アプリのトークンの移転とログメッセージの手数料を、加入済みユーザーに限って負担します。
 
-iroha --config ./sponsor.client.toml \
-  ledger asset get \
-  --definition "$XOR_ASSET" \
-  --account "$SPONSOR"
+```json
+{
+  "program_id": {
+    "sponsor": "<SPONSOR_ACCOUNT_I105>",
+    "name": "wallet_payments"
+  },
+  "revision": 1,
+  "eligibility": { "mode": "enrolled_only", "value": null },
+  "rules": [
+    {
+      "id": "app_writes",
+      "effect": { "effect": "allow", "value": null },
+      "selectors": [
+        {
+          "kind": "native_instruction",
+          "value": {
+            "wire_id": "iroha.transfer",
+            "asset_definition_id": "<LOCAL_FEE_ASSET_DEFINITION_BASE58>"
+          }
+        },
+        {
+          "kind": "native_instruction",
+          "value": { "wire_id": "iroha.log" }
+        }
+      ]
+    }
+  ],
+  "asset_budgets": [
+    {
+      "asset_definition_id": "<XOR_ASSET_DEFINITION_BASE58>",
+      "per_transaction": "1",
+      "per_block": "20",
+      "per_program_epoch": "500",
+      "per_beneficiary_epoch": "10",
+      "reserve_floor": "50",
+      "epoch_length_blocks": 3600
+    }
+  ]
+}
 ```
 
-スポンサーの XOR 残高を確認してください:
+- ルールには、操作を正確に列挙します。ワイルドカードはなく、一致する拒否ルールは許可ルールより優先されます。セレクターでは、コードハッシュとエントリーポイントを伴うデプロイ済みコントラクト、特定の IVM プログラムのハッシュ、マルチシグ操作も指定できます。
+- `per_transaction` は、1 つのトランザクションにかけられる費用の上限です。その他の上限は、1 つのブロック、プログラム全体、および `epoch_length_blocks` のエポックにおける 1 人のユーザーに適用されます。4 つすべてが 0 より大きくなければなりません。
+- `reserve_floor` は、スポンサー負担に使用できない残高です。
+- リビジョンは編集できません。ルールまたは上限を変更するには、リビジョン 2 をステージングします。
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger asset get \
-  --definition-alias "$XOR_ASSET" \
-  --account "$SPONSOR"
+### プログラムを作成し、資金を入れて有効化する {#create-fund-and-activate-the-program}
+
+スポンサーは、次の 5 つの命令にこの順序で署名します。CLI には専用のコマンドがないため、この例では Python SDK を使用します。
+
+```python
+from pathlib import Path
+
+from iroha_python import (
+    Instruction,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
+)
+
+program_id = f"{sponsor_account_id}/wallet_payments"
+network = {"chain_discriminant": chain_discriminant}
+
+draft = TransactionDraft(
+    TransactionConfig(
+        chain_discriminant=chain_discriminant,
+        network_id=network_id,
+        authority=sponsor_account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+    )
+)
+draft.add_instruction(
+    Instruction.create_fee_sponsor_program(
+        sponsor_account_id, payout_account_id, "wallet_payments", **network
+    )
+)
+draft.add_instruction(
+    Instruction.stage_fee_sponsor_program_revision(
+        Path("revision.json").read_text(encoding="utf-8"), **network
+    )
+)
+draft.add_instruction(
+    Instruction.fund_fee_sponsor_program(
+        program_id, xor_asset_definition_id, "500", **network
+    )
+)
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
+draft.add_instruction(
+    Instruction.activate_fee_sponsor_program_revision(
+        program_id, 1, activate_at_height, **network
+    )
+)
+
+envelope, quote = draft.quote_and_sign(client, sponsor_private_key)
+client.submit_transaction_envelope(envelope)
 ```
 
-## 7. ユーザーにスポンサーへのアクセス権を付与する {#_7-grant-a-user-access-to-the-sponsor}
+`payout_account_id` は、ボールトからの出金を受け取ることができる唯一のアカウントです。登録済みである必要があり、後から変更することはできません。`activate_at_height` は、リビジョンが有効になり得る最も早いブロックです。有効化は、次の 2 つの条件を両方とも満たさない限り拒否されます。1 つは、プログラムに加入済みユーザーが 1 人以上いるか、プログラムがデータスペースの既定になっていることです。もう 1 つは、ボールトの残高が `reserve_floor` と `per_transaction` の合計以上であることです。
 
-スポンサーは各ユーザーに対して料金を請求する権限を付与しなければなりません。この付与が、ユーザーが任意のスポンサーアカウントを指定することを防ぎます。
+スポンサーは、この作業を委任できます。`CanManageFeeSponsorProgram` を付与すると、別のアカウントが 1 つのスポンサーのすべてのプログラムを管理できます。`CanEnrollFeeSponsorProgram` を付与すると、アカウントが 1 つのプログラムでユーザーを加入させたり、加入を解除したりできます。出金できるのはスポンサー自身だけです。
 
-これをスポンサーアカウントとして、またはソフトウェア実行ポリシーで許可されている運用アカウントとして実行してください:
+## 7. ユーザーを加入させる {#_7-enroll-a-user}
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission grant --id "$USER"
+オンボーディングサービスなどから、追加のユーザーアカウントをそれぞれプログラムに加入させます。
+
+```python
+draft.add_instruction(
+    Instruction.enroll_fee_sponsor_beneficiary(
+        program_id, user_account_id, **network
+    )
+)
 ```
 
-オンボーディングサービスの場合、これを通常のアカウントプロビジョニング手順とし、ログを記録してください:
+アカウントが存在する前でも、アカウント ID を加入させることができます。その場合、ルールでその命令が許可されていれば、最初のスポンサー負担のトランザクションでアカウントを登録できます。加入しても、命令を実行する権限が付与されるわけではありません。
+
+トランザクションが自分のデータスペースにルーティングされるすべてのユーザーを対象にするには、リビジョンの適格性モードを `enrolled_or_route_default` に設定し、運用者にデータスペースカタログでプログラムを指定してもらいます。
+
+```toml
+[[nexus.dataspace_catalog]]
+alias = "team"
+fee_sponsor_program_id = "<SPONSOR_ACCOUNT_I105>/wallet_payments"
+```
+
+オンボーディングサービスでは、次の情報をログに記録します。
 
 - ユーザーアカウント
-- スポンサーアカウント
+- スポンサープログラムとリビジョン
 - データスペースまたはアプリケーション
-- 承認チケットまたはガバナンス決定
+- 承認チケットまたはガバナンスの決定
 
-ユーザーの権限を確認するには:
+## 8. スポンサー負担のトランザクションを送信する {#_8-submit-a-sponsored-transaction}
 
-```bash
-iroha --config ./operator.client.toml \
-  ledger account permission list --id "$USER"
-```
-
-## 8. スポンサーのメタデータを添付する {#_8-attach-sponsor-metadata}
-
-再利用可能なメタデータファイルを作成します:
-
-```bash
-printf '{
-  "fee_sponsor": "%s"
-}\n' "$SPONSOR" > sponsored-fee.json
-```
-
-このメタデータで提出されたすべての書き込みはスポンサーに請求されます：
+グローバルな手数料オプションでプログラムを選択します。
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
-  ledger transaction ping --msg "sponsored private-dataspace write"
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
+  tx ping --msg "sponsored private-dataspace write"
 ```
 
-〜のために SDKs, 署名済みトランザクションに同じトランザクションメタデータオブジェクトを添付します。ユーザーはユーザーのキーでトランザクションに署名します。 スポンサーは事前のため、すべてのユーザー取引に署名するわけではありません `CanUseFeeSponsor` 許可は承認です。
+どの送信も同じ手順で行われます。CLI と SDK のヘルパーは、この手順を自動で実行します。
 
-## パターン1：ユーザーは料金を支払わない {#pattern-1-users-pay-no-fees}
+1. プログラムとリビジョンを指定して、未署名のトランザクションを正確に構築します。
+2. ユーザーの鍵で `POST /v1/fees/quote` に署名します。ノードは、料金、プログラムの残り容量、各料金の上限を返します。
+3. これらの上限をトランザクションに設定し、署名して送信します。
 
-アプリケーションやオペレーターがすべてのネットワーク手数料を負担する場合にこれを使用します。
+見積もりを取得しても、資金は予約されません。ノードはトランザクションを受け入れるときに再度確認し、ブロックが確定するまで、署名された上限額を予約します。
 
-開発者チェックリスト:
+| SDK | スポンサーを選択する | 見積もって署名する | プログラムを読み取る |
+| ---------- | -------------------------------------------------------- | ------------------------- | ---------------------------- |
+| Rust | `FeePaymentIntent::sponsor` | `quote_fees` | `find_fee_sponsor_program_by_id` |
+| Python | `sponsor_fee_payment` | `TransactionDraft.quote_and_sign` | `get_fee_sponsor_program` |
+| JavaScript | `feePayment: { payer: "sponsor", programId, programRevision }` | `quoteAndSignTransaction` | `findFeeSponsorProgramById` |
 
-1. ユーザーの通常の取引ペイロードを変更しないでください。
-2. `fee_sponsor`でトランザクションのメタデータを追加します。
-3. ユーザーとしてサインインしてください。
-4. プライベートデータスペース経由で提出してください。
+手数料の設定をトランザクションのメタデータに入れないでください。`fee_sponsor`、`gas_asset_id`、`gas_limit` のキーは拒否されます。
 
-ユーザーアカウントは XOR の残高を必要としません。スポンサーアカウントは、設定された Nexus 手数料をカバーするのに十分な XOR を保持する必要があります。
+## パターン 1：ユーザーが手数料を支払わない {#pattern-1-users-pay-no-fees}
 
-## パターン2：ユーザーはローカルトークンを支払う {#pattern-2-users-pay-a-local-token}
+アプリケーションまたは運用者がネットワーク手数料をすべて負担する場合は、このパターンを使用します。
 
-ユーザーが XOR を保持すべきでない場合にこれを使用しますが、データスペースは依然として内部アプリ料金、クレジット支出、またはクォータトークンを必要とします。
+開発者向けのチェックリスト：
 
-このパターンでは、ローカルトークンはアプリケーションの支払いです。それはネットワーク手数料の資産ではありません。スポンサーは依然としてネットワーク手数料を XOR で支払います。
+1. ユーザーの通常のトランザクションペイロードは変更しません。
+2. 手数料の支払者として、スポンサープログラムとリビジョンを選択します。
+3. 手数料を見積もり、ユーザーとして署名します。
+4. プライベートデータスペースのルートを通じて送信します。
 
-例えば、プライベートデータスペースでローカルトークンを使用します：
+ユーザーアカウントに XOR の残高は必要ありません。プログラムのボールトには、手数料を賄えるだけの XOR を、`reserve_floor` を上回る分として保持しておく必要があります。
+
+## パターン 2：ユーザーがローカルトークンで支払う {#pattern-2-users-pay-a-local-token}
+
+ユーザーに XOR を保有させたくないものの、データスペース内部のアプリ手数料、クレジットの消費、またはクォータトークンが必要な場合は、このパターンを使用します。
+
+このパターンでは、ローカルトークンはアプリケーションへの支払いです。ネットワーク手数料の資産ではありません。ネットワーク手数料は、引き続きスポンサーが XOR で支払います。
+
+たとえば、プライベートデータスペースでローカルトークンを使用します：
 
 ```text
 usage#billing.team
 ```
 
-オンボーディング、サブスクリプション更新、またはクォータ割り当ての際に、`usage#billing.team`でユーザーに資金を提供します。その後、ユーザーのトランザクションをアトミックにします:
+オンボーディング、サブスクリプションの更新、クォータの割り当ての際に、ユーザーに `usage#billing.team` を入金します。その後、ユーザーのトランザクションをアトミックにします：
 
-1. ユーザーからスポンサーへのローカルトークンの転送
-2. 要求されたアプリ操作を実行する
-3. `fee_sponsor` のメタデータを含め、スポンサーが XOR を支払うようにする
+1. ローカルトークンをユーザーからスポンサーに移転する
+2. 要求されたアプリの操作を実行する
+3. スポンサーが XOR を支払うように、スポンサープログラムを選択する
 
-最小限の CLI スモークテストは、XOR がスポンサーするローカルトークンの転送だけです:
+CLI での最小限の動作確認は、スポンサーが XOR で手数料を負担するローカルトークンの移転だけです：
 
 ```bash
 iroha --config ./alice.client.toml \
-  --metadata ./sponsored-fee.json \
+  --fee-payer sponsor \
+  --fee-program "$PROGRAM_ID" \
+  --fee-program-revision 1 \
   ledger asset transfer \
   --definition-alias "$LOCAL_FEE_ASSET" \
   --account "$USER" \
@@ -429,35 +457,36 @@ iroha --config ./alice.client.toml \
   --quantity 1
 ```
 
-本物のアプリの場合、ローカルトークンの支払いを別のベストエフォート取引として送信しないでください。支払いとビジネス命令の両方を含む署名済みの取引を1つ作成するか、ビジネス操作を適用する前にローカルトークンを収集するコントラクトのエントリポイントを公開してください。
+実際のアプリでは、ローカルトークンでの支払いを、成功が保証されない別個のトランザクションとして送信しないでください。支払いと業務の命令の両方を含む署名済みトランザクションを 1 つ構築するか、業務の操作を適用する前にローカルトークンを徴収するコントラクトのエントリーポイントを公開してください。
 
-アプリや契約書に換算ポリシーを記載してください:
+換算のポリシーは、アプリまたはコントラクトに保持します：
 
-- どの操作が何ローカルトークン単位の費用か
-- ローカルトークンの流入がスポンサー XOR のチャージにどのように対応するか
-- ユーザーの残高が低すぎると何が起こるか
-- スポンサー XOR の残高が低すぎるとどうなりますか
+- どの操作にローカルトークンが何単位かかるか
+- ローカルトークンの流入を、スポンサーの XOR の補充にどう対応付けるか
+- ユーザーの残高が少なすぎる場合に何が起こるか
+- プログラムのボールトまたは予算を使い切った場合に何が起こるか
 
-::: warning
+トランザクション内のすべての命令は、トークンの移転を含めて、プログラムのリビジョンの許可ルールに一致しなければなりません。
 
-使用しないでください `gas_asset_id` スポンサーに請求されることを望まない限り、「ローカルトークン手数料」パターン用 その取引実行コスト資産も。その現在のソフトウェアの実行環境では、 `fee_sponsor` また、スポンサーを設定されたパイプラインガス資産の借方の支払者にします。 ローカルトークンのユーザーフィーについては、転送または契約ルールでトークンを明示的に収集してください。
+## 失敗したスポンサー負担のトランザクションをデバッグする {#debug-failed-sponsored-transactions}
 
-:::
+拒否には、固定のコード、再試行で解決する可能性があるかどうか、台帳の高さ、プログラムとリビジョンが含まれます。
 
-## スポンサー付き取引のデバッグに失敗しました {#debug-failed-sponsored-transactions}
-
-一般的な却下の理由は、通常、1つの設定手順が欠けていることを示しています:
-
-|エラーテキスト|確認すること|
+| コード | 確認する内容 |
 | --- | --- |
-| `fee sponsorship is disabled` | `nexus.fees.sponsorship_enabled` はまだノード上で `false` です。 |
-| `fee sponsor is not authorized` |ユーザーはこのスポンサーに対して`CanUseFeeSponsor`を持っていません。|
-| `fee asset ... is missing` |スポンサーは設定された XOR 料金資産を保有していません。|
-| `fee balance ... is insufficient` |スポンサーの XOR 残高をチャージしてください。|
-| `fee exceeds sponsor_max_fee` |`sponsor_max_fee`を上げるか、取引サイズ/ガスを減らしてください。|
-| `invalid nexus fee asset id` |`nexus.fees.fee_asset_id` または XOR のアセットエイリアスを修正してください。|
+| `program_not_found`、`revision_not_found` | リクエスト内のプログラム ID またはリビジョン番号。 |
+| `program_not_active`、`revision_not_active` | プログラムがステージング中、一時停止中、またはクローズ処理中であるか、別のリビジョンが有効になっています。 |
+| `beneficiary_not_eligible` | ユーザーが加入しておらず、ルートに該当する既定のプログラムもありません。 |
+| `operation_not_allowed`、`operation_denied` | 命令に一致する許可ルールがないか、拒否ルールに一致しています。 |
+| `fee_asset_not_covered` | リビジョンに、手数料の通貨に対する予算がありません。 |
+| `program_transaction_limit_exceeded` | 手数料が `per_transaction` を超えています。 |
+| `program_block_budget_exhausted` | 次のブロックまで待ちます。 |
+| `program_epoch_budget_exhausted`、`beneficiary_epoch_budget_exhausted` | 次のエポックまで待つか、上限の高いリビジョンを有効化します。 |
+| `vault_insufficient` | プログラムに資金を追加します。残高は `reserve_floor` を上回っていなければなりません。 |
+| `signed_limit_exceeded` | 新しい見積もりをリクエストし、もう一度署名します。 |
+| `invalid_program_configuration` | データスペースが独自の台帳ルートを運用しているか、プログラムのレコードが無効です。 |
 
-パターン2をデバッグする際は、両方の残高を確認してください：
+パターン 2 をデバッグするときは、ボールトの補充に使うスポンサーの未使用の XOR と、ユーザーのトークン残高も確認してください。
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -471,34 +500,32 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-## スポンサーを操作する {#operate-the-sponsor}
+## スポンサーを運用する {#operate-the-sponsor}
 
-スポンサーを財務口座として扱う:
+スポンサーはトレジャリーアカウントとして扱ってください：
 
-- テストネット、ステージング、メインネット用のスポンサーキーを分けて保持する
-- スポンサー XOR の残高が入場限度に達する前に警告する
-- トラフィックが特定されたら、ゼロでない `sponsor_max_fee` 上限を設定する
-- アプリケーションまたはゲートウェイでのスポンサード書き込みのレート制限
-- ユーザーがデータスペースを離れるときに `CanUseFeeSponsor` を取り消す
-- ユーザー取引の暗号ハッシュ、ローカルトークンの支払い、およびスポンサー XOR の引き落としを照合する
+- テストネット、ステージング、メインネットで別々のスポンサー鍵を使用する
+- ボールトの残高が `reserve_floor` に達する前にアラートを出す
+- 測定したトラフィックに合わせて上限を設定し、`per_beneficiary_epoch` は低くする
+- アプリケーションまたはゲートウェイで、スポンサー負担の書き込みのレートを制限する
+- ユーザーがデータスペースから離れたら、加入を解除する
+- ユーザーのトランザクションハッシュ、ローカルトークンでの支払い、各トランザクション結果に含まれる手数料レシートを照合する
 
-ユーザーのスポンサーシップを取り消す：
+1 人のユーザーを停止するには `UnenrollFeeSponsorBeneficiary` を使用します。プログラム全体を停止するには `PauseFeeSponsorProgram` を使用します。
 
-```bash
-printf '{
-  "name": "CanUseFeeSponsor",
-  "payload": {
-    "sponsor": "%s"
-  }
-}\n' "$SPONSOR" |
-  iroha --config ./sponsor.client.toml \
-    ledger account permission revoke --id "$USER"
-```
+| 命令 | 効果 |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `PauseFeeSponsorProgram` | 新しいスポンサー負担を拒否します。ボールトからの出金は可能です。 |
+| `BeginCloseFeeSponsorProgram` | 一時停止中のプログラムのクローズを開始する |
+| `WithdrawFeeSponsorProgram` | 一時停止中またはクローズ処理中のプログラムのボールト残高を、払い出し先アカウントに送る |
+| `CloseFeeSponsorProgram` | プログラムを完全にクローズします。その名前は二度と使用できません。 |
+
+Python SDK には、`Instruction.pause_fee_sponsor_program` のように、それぞれに対応するビルダーがあります。
 
 ## 関連ページ {#related-pages}
 
-- [SORA Nexus データスペースに接続](/ja/get-started/sora-nexus-dataspaces.md)
-- [CLI を介して Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
+- [SORA Nexus データスペースへの接続](/ja/get-started/sora-nexus-dataspaces.md)
+- [CLI で Iroha 3 を操作する](/ja/get-started/operate-iroha-via-cli.md)
 - [資産](/ja/blockchain/assets.md)
 - [権限](/ja/blockchain/permissions.md)
-- [許可トークン](/ja/reference/permissions.md)
+- [権限トークン](/ja/reference/permissions.md)

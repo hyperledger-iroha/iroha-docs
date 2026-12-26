@@ -1,34 +1,33 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/escrow.md
-translation_source_hash: c42f54fbbde05e6302d9966de2c77cad8677a92b30c25a6fa54b42e217bc6ac9
+translation_source_hash: 9a74e0a9a8cd630f2220597639bd97cc413c3961e074eb00db2835bd73bf91ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# ضمان الأصل الأصلي {#native-asset-escrow}
+# الضمان المدمج للأصول {#native-asset-escrow}
 
-الضمان الأصلي هو آلية حفظ تدار بواسطة دفتر حسابات البلوك تشين للأصول الرقمية. بدلاً من إرسال الأصول إلى حساب مملوك للتطبيق والاعتماد على كود التطبيق لحماية ذلك الحساب، حساب الضمان ISIs لنقل القيمة إلى حساب وصاية بروتوكول حتمي وتسجيل دورة حياة الضمان في الحالة العالمية.
+الضمان المدمج آلية حفظ أمين يديرها دفتر الأستاذ للأصول العددية. فبدلًا من إرسال الأصول إلى حساب يملكه التطبيق والاعتماد على شيفرة التطبيق لحماية ذلك الحساب، تنقل تعليمات ISI الخاصة بالضمان القيمة إلى حساب حفظ أمين حتمي يتبع البروتوكول، وتسجّل دورة حياة الضمان في حالة العالم.
 
-استخدم الضمانة المحلية لتسوية المعاملات المالية في السوق، وتنسيق الدفع خارج السلسلة على طريقة Aitai، وأقفال المراحل، وسير عمل الضمانة المحمية التي تحتاج إلى أن تكون مرئية في حالة دورة حياة دفتر السجلات على البلوكشين.
+استخدم الضمان المدمج لتسوية معاملات الأسواق، وتنسيق الدفع خارج السلسلة على طريقة Aitai، وأقفال مراحل الإنجاز، والمدفوعات التي يُفرج عنها عندما تقدّم حسابات مسمّاة إفادات باستيفاء الشروط. وكل سجل جزء من الحالة العلنية لدفتر الأستاذ.
 
-## مفاهيم {#concepts}
+## المفاهيم {#concepts}
 
-|مفهوم|الوصف|
+| المفهوم | الوصف |
 | --- | --- |
-| `EscrowId` |طلب معرف يحدده العميل ويحتوي على تجزئة تشفيرية. يجب أن يكون فريدًا بين الأمانات الشفافة والمجهولة.|
-| `AssetEscrowRecord` |سجل إيداع أو قفل للأصول الرقمية شفاف|
-| `AnonymousAssetEscrowRecord` |سجل الضمان المحمي مدعوم بالمُلغيّات، وقيم الالتزام التشفيري، ومرفقات الإثبات.|
-|حساب الحفظ|حساب البروتوكول الحتمي مشتق من معرف السلسلة، ومعرف الضمان، وتعريف الأصل.|
-|أدلة التجزئة التشفيرية|يمكن لتجزئات التشفير للأدلة تحديد الفواتير والأحكام والرسائل والمخطوطات التقنية للتخزين أو أي أدلة خارج السلسلة أخرى. لم يتم تخزين محتوى الأدلة نفسه في سجل الضمان.|
+| `EscrowId` | معرّف يختاره المستدعي ويغلّف قيمة تجزئة. ويجب أن يكون فريدًا بين جميع الضمانات والأقفال على الشبكة. |
+| `AssetEscrowRecord` | سجل ضمان واحد أو قفل واحد. ونوعه `Marketplace` أو `Lock` أو `Conditional`. |
+| حساب الحفظ الأمين | حساب بروتوكول حتمي مشتق من معرّف الشبكة ومعرّف الضمان وتعريف الأصل. ولا يملك أحد مفتاحًا له. |
+| قيم تجزئة الأدلة | يمكن لقيم تجزئة الأدلة أن تحدد فواتير أو أحكامًا أو رسائل أو ملفات بيان تخزين أو أدلة أخرى خارج السلسلة. ولا تُخزَّن حمولة الدليل نفسها في سجل الضمان. |
 
-تحمل السجلات الشفافة البائع، المشتري الاختياري، تعريف الأصل، المبلغ الإجمالي، حساب الحفظ، حالة دورة الحياة، نوع السلوك، المبلغ المتبقي، الموكل الاختياري لتفويض الإفراج، الطابع الزمني الاختياري لانتهاء الصلاحية، تجزئات التشفير للأدلة، الطوابع الزمنية، وتفاصيل الحل الاختيارية.
+تحمل السجلات البائع، والمشتري الاختياري، وتعريف الأصل، والمبلغ الإجمالي، وحساب الحفظ الأمين، وحالة دورة الحياة، ونوع السلوك، والمبلغ المتبقي، وحساب تفويض اختياريًا بالإفراج، وطابعًا زمنيًا اختياريًا لانتهاء الصلاحية، وقيم تجزئة الأدلة، والشروط، والطوابع الزمنية، وتفاصيل اختيارية لحل النزاع.
 
-يجب أن تكون مبالغ الضمان كميات أصول رقمية موجبة ويجب أن تتطابق مع المواصفة الرقمية لتعريف الأصل. بينما يكون الضمان أو القفل نشطًا، لا يمكن لتحويلات الأصول العامة استنزاف حساب الحراسة؛ مسارات الخروج من الحراسة هي الضمان ISIs الموضح أدناه.
+يجب أن تكون مبالغ الضمان كميات موجبة من أصول عددية، وأن تطابق المواصفة العددية لتعريف الأصل. وما دام الضمان أو القفل نشطًا، لا تستطيع عمليات نقل الأصول العامة تفريغ حساب الحفظ الأمين؛ ومسارات الخروج منه هي تعليمات ISI الخاصة بالضمان الموضحة أدناه. ولا يمكن إلغاء تسجيل تعريف أصل ما دام ضمان نشط يستخدمه.
 
-## حساب الضمان في السوق {#marketplace-escrow}
+## ضمان الأسواق {#marketplace-escrow}
 
-تقوم خدمة الضمان في السوق بتنسيق إصدار الأصول على السلسلة مع سير عمل الدفع أو التسليم خارج السلسلة.
+ينسّق ضمان الأسواق بين الإفراج عن أصل على السلسلة وسير عمل للدفع أو التسليم خارج السلسلة.
 
 ```mermaid
 stateDiagram-v2
@@ -43,31 +42,32 @@ stateDiagram-v2
     Disputed --> Resolved: ResolveEscrowDispute
 ```
 
-| ISI |من يقدمها|تأثير|
+| ISI | من يرسلها | الأثر |
 | --- | --- | --- |
-| `OpenAssetEscrow` |بائع|يقوم بقفل الأصل الرقمي للبائع في وصاية البروتوكول وينشئ سجل سوقي `Open`.|
-| `AcceptAssetEscrow` |المشتري|يسجل المشتري وينقل `Open` إلى `Accepted`. لا يمكن للبائع قبول الضمان الخاص به.|
-| `MarkEscrowPaymentSent` |المشتري المقبول|ينقل `Accepted` إلى `PaymentSent` بعد أن يرسل المشتري الدفع خارج السلسلة.|
-| `ReleaseAssetEscrow` |بائع|ينقل `PaymentSent` إلى `Released` وينقل المبلغ المودَع بالكامل إلى المشتري.|
-| `CancelAssetEscrow` |بائع|ينقل `Open` أو `Accepted` إلى `Cancelled` ويعيد للبائع المبلغ قبل أن يتم تحديد الدفع.|
-| `OpenEscrowDispute` |البائع أو المشتري المقبول|ينقل `Accepted` أو `PaymentSent` إلى `Disputed` ويُلحق به هاشات التشفير للأدلة.|
-| `ResolveEscrowDispute` |حساب برقم `CanResolveEscrowDispute`|ينقل `Disputed` إلى `Resolved` ويقسم المبلغ بين المشتري والبائع.|
+| `OpenAssetEscrow` | البائع | تقفل الأصل العددي للبائع في الحفظ الأمين للبروتوكول وتنشئ سجل سوق بالحالة `Open`. |
+| `AcceptAssetEscrow` | المشتري | تسجّل المشتري وتنقل الحالة من `Open` إلى `Accepted`. ولا يستطيع البائع قبول ضمانه بنفسه. |
+| `MarkEscrowPaymentSent` | المشتري المقبول | تنقل الحالة من `Accepted` إلى `PaymentSent` بعد أن يرسل المشتري الدفع خارج السلسلة. |
+| `ReleaseAssetEscrow` | البائع | تنقل الحالة من `PaymentSent` إلى `Released` وتنقل كامل المبلغ المودع في الضمان إلى المشتري. |
+| `CancelAssetEscrow` | البائع | تنقل الحالة من `Open` أو `Accepted` إلى `Cancelled` وترد المبلغ إلى البائع قبل تعليم الدفع بأنه أُرسل. |
+| `OpenEscrowDispute` | البائع أو المشتري المقبول | تنقل الحالة من `Accepted` أو `PaymentSent` إلى `Disputed` وتُلحق قيم تجزئة الأدلة. |
+| `ResolveEscrowDispute` | حساب يملك `CanResolveEscrowDispute` | تنقل الحالة من `Disputed` إلى `Resolved` وتقسّم المبلغ بين المشتري والبائع. |
 
-يجب أن تكون مبالغ تسوية النزاعات غير سالبة، ويجب أن يساوي `buyer_amount + seller_amount` مبلغ الضمان. يُسمح بأجزاء التحويل المالي بقيمة صفر، ولكن يجب أن يشمل التقسيم كله الرصيد المقفل.
+يجب ألا تكون مبالغ حل النزاع سالبة، ويجب أن يساوي `buyer_amount + seller_amount` مبلغ الضمان. ويُسمح بأن تكون إحدى الحصتين صفرًا، لكن يجب أن يغطي التقسيم كله الرصيد المقفل.
 
-### Rust مثال {#rust-example}
+### مثال Rust {#rust-example}
 
-يفترض هذا المثال أن حسابات البائع والمشتري موجودة بالفعل، وأن تعريف الأصل مسجل كرقمي، وأن لدى البائع رصيد كافٍ.
+يفترض هذا المثال أن حسابي البائع والمشتري موجودان مسبقًا، وأن تعريف الأصل مسجّل بنوع عددي، وأن لدى البائع رصيدًا كافيًا. ويدفع كل حساب رسوم معاملته. وتنتهي `submit` بعد أن تصبح المعاملة نهائية.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
             ReleaseAssetEscrow,
         },
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -78,114 +78,240 @@ fn release_marketplace_escrow(
     asset_definition_id: AssetDefinitionId,
 ) -> eyre::Result<()> {
     let escrow_id = EscrowId::new(Hash::new("docs-marketplace-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller_client.submit_blocking(OpenAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(40_u64),
-        vec![Hash::new("invoice:2026-001")],
-    ))?;
+    seller_client.submit(
+        OpenAssetEscrow::with_evidence_hashes(
+            escrow_id,
+            asset_definition_id,
+            Quantity::from(40_u64),
+            vec![Hash::new("invoice:2026-001")],
+        ),
+        fee.clone(),
+    )?;
 
-    buyer_client.submit_blocking(AcceptAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkEscrowPaymentSent::new(escrow_id))?;
-    seller_client.submit_blocking(ReleaseAssetEscrow::new(escrow_id))?;
-
-    let record = seller_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Released);
-    assert_eq!(record.remaining_amount, Numeric::zero());
+    buyer_client.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer_client.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller_client.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
     Ok(())
 }
 ```
 
+لقراءة النتيجة، راجع [الاستعلامات والأحداث](#queries-and-events).
+
 ## أقفال الأصول العامة {#generic-asset-locks}
 
-تستخدم قفلات الأصول نفس نوع سجل الحفظ، لكنها ليست عروضًا بين المشتري والبائع. فهي تقفل الأموال لحساب الوجهة وقد تتطلب اختياريًا تفويضًا منفصلًا لرفع الأموال.
+تستخدم أقفال الأصول نوع سجل الحفظ الأمين نفسه، لكنها ليست عروضًا بين بائع ومشترٍ. فهي تقفل الأموال لصالح حساب وجهة، وتشترط اختياريًا حساب تفويض منفصلًا بالإفراج لسحب الأموال.
 
-| ISI |من يقدمها|تأثير|
+| ISI | من يرسلها | الأثر |
 | --- | --- | --- |
-| `OpenAssetLock` |الحساب المصدر|يقفل مبلغًا إيجابيًا، ويسجل الوجهة كمشتري السجل، ويضبط الحالة على `Locked`.|
-| `DrawdownAssetLock` |المخول بالإفراج، أو الوجهة عند عدم تعيين مخول بالإفراج|ينقل جزءًا أو كل ما تبقى من الوصاية إلى الوجهة.|
-| `CancelAssetLock` |مفتاح القفل|يلغي القفل النشط ويعيد المبلغ المتبقي إلى الشخص الذي قام بفتحه.|
-| `ExpireAssetLock` |أي تفويض لمعاملة بعد انتهاء الموعد النهائي|تنتهي صلاحية قفل بـ `expires_at_ms` في الماضي وتُعيد المبلغ المتبقي إلى الفاتح.|
+| `OpenAssetLock` | الحساب المصدر | تقفل مبلغًا موجبًا، وتسجّل الوجهة بوصفها المشتري في السجل، وتضبط الحالة على `Locked`. |
+| `DrawdownAssetLock` | حساب التفويض بالإفراج، أو الوجهة عند عدم تعيين حساب تفويض بالإفراج | تنقل جزءًا من المبلغ المتبقي في الحفظ الأمين أو كله إلى الوجهة. |
+| `CancelAssetLock` | الحساب الذي أنشأ القفل | تلغي قفلًا نشطًا وترد المبلغ المتبقي إلى ذلك الحساب. |
+| `ExpireAssetLock` | أي حساب تفويض للمعاملة بعد الموعد النهائي | تُنهي صلاحية القفل عندما يبلغ وقت الكتلة `expires_at_ms` وتعيد المبلغ المتبقي إلى منشئ القفل. ولا يمكن أن تنتهي صلاحية قفل من دون `expires_at_ms`. |
 
-`DrawdownAssetLock` يحتفظ بالسجل في `Locked` بينما يبقى بعض المبلغ. عندما يصل المبلغ المتبقي إلى الصفر، يصبح الوضع `DrawnDown` ويتم إغلاق السجل.
+تحمل كل من `DrawdownAssetLock` و`CancelAssetLock` المبلغ المتبقي الذي يتوقعه الموقّع. وإذا غيّرت معاملة أخرى القفل أولًا، يختلف المبلغان وتفشل التعليمة. لذا لا يمكن أن تؤدي إعادة المحاولة إلى الدفع مرتين.
+
+تُبقي `DrawdownAssetLock` السجل بالحالة `Locked` ما دام هناك مبلغ متبقٍّ. وعندما يصل المبلغ المتبقي إلى صفر، تصبح الحالة `DrawnDown` ويُغلق السجل.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
-        isi::escrow::{CancelAssetLock, DrawdownAssetLock, ExpireAssetLock, OpenAssetLock},
+        isi::escrow::{CancelAssetLock, DrawdownAssetLock, OpenAssetLock},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
 
-fn drawdown_and_close_asset_locks(
+fn drawdown_and_cancel_asset_lock(
     opener_client: &Client,
-    destination_client: &Client,
     release_authority_client: &Client,
     asset_definition_id: AssetDefinitionId,
     destination: AccountId,
     release_authority: AccountId,
 ) -> eyre::Result<()> {
-    let trusted_lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let lock_id = EscrowId::new(Hash::new("docs-asset-lock-trusted"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        trusted_lock_id,
-        asset_definition_id.clone(),
-        destination.clone(),
-        Numeric::from(40_u64),
-        Some(release_authority),
-        None,
-        vec![Hash::new("milestone-plan-v1")],
-    ))?;
+    // Lock 40 units for the destination, without an expiry time.
+    opener_client.submit(
+        OpenAssetLock::with_options(
+            lock_id,
+            asset_definition_id,
+            destination,
+            Quantity::from(40_u64),
+            Some(release_authority),
+            None,
+            vec![Hash::new("milestone-plan-v1")],
+        ),
+        fee.clone(),
+    )?;
 
-    release_authority_client.submit_blocking(DrawdownAssetLock::new(
-        trusted_lock_id,
-        Numeric::from(15_u64),
-    ))?;
+    // Pay 15 of the 40 units. The lock keeps 25.
+    release_authority_client.submit(
+        DrawdownAssetLock::new(lock_id, Quantity::from(15_u64), Quantity::from(40_u64)),
+        fee.clone(),
+    )?;
 
-    let partially_drawn =
-        opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(partially_drawn.status, AssetEscrowStatus::Locked);
-    assert_eq!(partially_drawn.remaining_amount, Numeric::from(25_u64));
-
-    opener_client.submit_blocking(CancelAssetLock::new(trusted_lock_id))?;
-    let cancelled = opener_client.query_single(FindAssetEscrowById::new(trusted_lock_id))?;
-    assert_eq!(cancelled.status, AssetEscrowStatus::Cancelled);
-
-    let expiring_lock_id = EscrowId::new(Hash::new("docs-asset-lock-expiring"));
-    opener_client.submit_blocking(OpenAssetLock::with_options(
-        expiring_lock_id,
-        asset_definition_id,
-        destination,
-        Numeric::from(10_u64),
-        None,
-        Some(0),
-        Vec::new(),
-    ))?;
-
-    destination_client.submit_blocking(ExpireAssetLock::new(expiring_lock_id))?;
-    let expired = opener_client.query_single(FindAssetEscrowById::new(expiring_lock_id))?;
-    assert_eq!(expired.status, AssetEscrowStatus::Expired);
+    // Refund the remaining 25 units to the opener.
+    opener_client.submit(
+        CancelAssetLock::new(lock_id, Quantity::from(25_u64)),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-Python يوفّر حالياً مساعدين على مستوى عالٍ للأقفال العامة: `open_asset_lock`، `drawdown_asset_lock`، `cancel_asset_lock`، و`expire_asset_lock`. للسوق والضمان المجهول من Python، استخدم بروتوكولًا قياسيًا واحدًا `InstructionBox` JSON من خلال فتحة الهروب الخاصة بـ SDK JSON، أو قدّم من خلال SDK الذي يكشف عن منشئي الضمان من الدرجة الأولى.
+لقفل له موعد نهائي، مرّر `Some(expires_at_ms)` عند إنشائه. وبعد ذلك الوقت، يستطيع أي حساب إرسال `ExpireAssetLock::new(lock_id)`.
+
+## الضمان المشروط {#conditional-escrow}
+
+يقفل الضمان المشروط الأموال إلى أن تؤكد حسابات مسمّاة، تُدعى مقدّمي الإفادات، قائمة من الشروط. ولا يحتاج أي طرف إلى الإفراج عن الأموال يدويًا: فآخر إفادة مطابقة تدفع المبلغ كاملًا إلى المستفيد.
+
+| ISI | من يرسلها | الأثر |
+| --- | --- | --- |
+| `OpenConditionalEscrow` | حساب المصدر | تقفل مبلغًا موجبًا وتسجّل المستفيد والشروط ووقت انتهاء الصلاحية. والحالة هي `Locked`. |
+| `AttestEscrowCondition` | مقدّم الإفادة الذي يسمّيه الشرط | تسجّل قيمة للشرط التالي. ويُفرج الشرط الأخير عن المبلغ كاملًا للمستفيد ويضبط الحالة على `Released`. |
+| `ExpireConditionalEscrow` | أي حساب تفويض للمعاملة بعد الموعد النهائي | تعيد المبلغ كاملًا إلى منشئ الضمان وتضبط الحالة على `Expired`. |
+
+<FlowScene name="conditionalEscrow">
+
+1. يقفل منشئ الضمان الأموال في حساب حفظ أمين لا يستطيع أحد التوقيع عنه.
+2. يؤكد كل مقدّم إفادة شرطه بالترتيب.
+3. يدفع التأكيد الأخير المبلغ كاملًا إلى المستفيد.
+4. إذا انقضى الموعد النهائي أولًا، يستطيع أي شخص بدء رد المبلغ إلى منشئ الضمان.
+
+</FlowScene>
+
+هناك نوعان من الشروط:
+
+- يسمّي `Oracle` مقدّم إفادة واحدًا ورقمًا تسلسليًا واختبارًا. والاختبار إما `Equals`، الذي يقارن قيمة منطقية أو نصية أو كمية، أو `QuantityAtMost`، الذي يقبل كمية لا تتجاوز حدًا معيّنًا.
+- يحدد `Within` نافذة زمنية تُحسب من الكتلة التي تفتح الضمان. ويمكن أن يكون للضمان شرط واحد منه على الأكثر.
+
+تنطبق هذه القواعد:
+
+- للضمان من 1 إلى 64 شرطًا بمعرّفات فريدة، ويكون شرط واحد منها على الأقل من نوع `Oracle`. ويمكن أن يحمل ما يصل إلى 64 قيمة تجزئة للأدلة.
+- تبدأ الأرقام التسلسلية من 1 ولا فجوات فيها. ويجب أن يتصرف مقدّمو الإفادات بهذا الترتيب.
+- تُرفض الإفادة التي تحمل قيمة لا تجتاز الاختبار، ولا تغيّر شيئًا.
+- الموعد النهائي هو `expires_at_ms` أو نهاية نافذة `Within`، أيهما أسبق. وتُرفض الإفادات بعده.
+- لا يستطيع منشئ الضمان إلغاءه أو تغييره.
+
+في هذا المثال، يؤكد مستودع التسليم، ثم يبلّغ مفتّش عن درجة حرارة لا تزيد على 8 درجات:
+
+```rust
+use std::num::NonZeroU32;
+
+use iroha::{
+    blocking::Client,
+    data_model::{
+        escrow::{
+            ConditionalEscrowCondition, ConditionalEscrowOracleCondition,
+            ConditionalEscrowPredicate, ConditionalEscrowValue,
+        },
+        isi::escrow::{AttestEscrowCondition, OpenConditionalEscrow},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+};
+use iroha_crypto::Hash;
+
+fn pay_on_delivery(
+    buyer_client: &Client,
+    warehouse_client: &Client,
+    inspector_client: &Client,
+    warehouse: AccountId,
+    inspector: AccountId,
+    supplier: AccountId,
+    asset_definition_id: AssetDefinitionId,
+    expires_at_ms: u64,
+) -> eyre::Result<()> {
+    let escrow_id = EscrowId::new(Hash::new("docs-conditional-escrow-001"));
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
+
+    let conditions = vec![
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "delivered".parse()?,
+            attestor: warehouse,
+            predicate: ConditionalEscrowPredicate::Equals(ConditionalEscrowValue::Bool(true)),
+            sequence: NonZeroU32::new(1).expect("nonzero"),
+        }),
+        ConditionalEscrowCondition::Oracle(ConditionalEscrowOracleCondition {
+            id: "max_temperature".parse()?,
+            attestor: inspector,
+            predicate: ConditionalEscrowPredicate::QuantityAtMost(Quantity::from(8_u64)),
+            sequence: NonZeroU32::new(2).expect("nonzero"),
+        }),
+    ];
+
+    buyer_client.submit(
+        OpenConditionalEscrow::new(
+            escrow_id,
+            asset_definition_id,
+            supplier,
+            Quantity::from(500_u64),
+            conditions,
+            expires_at_ms,
+        ),
+        fee.clone(),
+    )?;
+
+    warehouse_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "delivered".parse()?,
+            ConditionalEscrowValue::Bool(true),
+            Some(Hash::new("delivery-note-778")),
+        ),
+        fee.clone(),
+    )?;
+
+    // The last condition passes, so the supplier receives 500 units.
+    inspector_client.submit(
+        AttestEscrowCondition::new(
+            escrow_id,
+            "max_temperature".parse()?,
+            ConditionalEscrowValue::Quantity(Quantity::from(6_u64)),
+            None,
+        ),
+        fee,
+    )?;
+
+    Ok(())
+}
+```
+
+يمكن أن يكون الضمان المشروط أيضًا جزءًا من تسوية ذرية. راجع [الأدوات المالية](/ar/blockchain/financial-instruments.md#settlement).
+
+## الأقفال التي يتحكم فيها العقد {#contract-controlled-locks}
+
+يستطيع العقد الذكي الاحتفاظ بقفل لا يمكن لغير العقد تحريكه. يوقّع الدافع استدعاءً للعقد، وينشئ العقد القفل في المعاملة نفسها. وبعد ذلك، لا يستطيع الدافع ولا الوجهة السحب من القفل أو إلغاءه أو إنهاء صلاحيته مباشرةً: فكل تغيير يجب أن يأتي من العقد المنشور نفسه.
+
+تستخدم عقود Kotodama هذه الدوال:
+
+| الدالة | الأثر |
+| --- | --- |
+| `ledger::asset_lock::open` | تقفل مبلغًا تحت مفتاح يختاره العقد. |
+| `ledger::asset_lock::drawdown` | تدفع جزءًا من المبلغ المتبقي أو كله إلى الوجهة. |
+| `ledger::asset_lock::cancel` | تعيد المبلغ المتبقي إلى الدافع. |
+| `ledger::asset_lock::expire` | تعيد المبلغ المتبقي بعد `expires_at_ms`. |
+
+يحدد `release_until_ms` آخر وقت يستطيع فيه العقد الدفع. ويحدد `cancel_not_before_ms` أول وقت يستطيع فيه الإلغاء. وتثبَّت القيمتان عند إنشاء القفل. أما تعليمات ISI المقابلة، مثل `OpenControlledAssetLockV1`، فتُرفض عندما يرسلها حساب خارج استدعاء عقد.
 
 ## النزاعات {#disputes}
 
-يمكن لخدمة الضمان في السوق الدخول في نزاع من `Accepted` أو `PaymentSent`. يمكن فقط للبائع أو المشتري المسجل فتح النزاع. يتطلب الحل `CanResolveEscrowDispute`، سواء تم منحه مباشرة لحساب المحلّل أو تم توريثه من خلال دور.
+يمكن أن يدخل ضمان الأسواق في نزاع من الحالة `Accepted` أو `PaymentSent`. ولا يستطيع فتح النزاع إلا البائع أو المشتري المسجّل. ويتطلب الحل الإذن `CanResolveEscrowDispute`، سواء مُنح مباشرةً لحساب من يحل النزاع أو اكتُسب عبر دور.
 
 ```rust
 use iroha::{
-    client::Client,
+    blocking::Client,
     data_model::{
         isi::escrow::{OpenEscrowDispute, ResolveEscrowDispute},
         prelude::*,
+        transaction::FeePaymentIntent,
     },
 };
 use iroha_crypto::Hash;
@@ -198,115 +324,60 @@ fn resolve_disputed_escrow(
     court: AccountId,
     escrow_id: EscrowId,
 ) -> eyre::Result<()> {
-    admin_client.submit_blocking(Grant::account_permission(
-        Permission::from(CanResolveEscrowDispute),
-        court,
-    ))?;
+    let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    buyer_client.submit_blocking(OpenEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        vec![Hash::new("buyer-payment-receipt")],
-    ))?;
+    admin_client.submit(
+        Grant::account_permission(Permission::from(CanResolveEscrowDispute), court),
+        fee.clone(),
+    )?;
 
-    court_client.submit_blocking(ResolveEscrowDispute::with_evidence_hashes(
-        escrow_id,
-        Numeric::from(30_u64),
-        Numeric::from(10_u64),
-        vec![Hash::new("court-judgement-001")],
-    ))?;
+    buyer_client.submit(
+        OpenEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            vec![Hash::new("buyer-payment-receipt")],
+        ),
+        fee.clone(),
+    )?;
 
-    let record = admin_client.query_single(FindAssetEscrowById::new(escrow_id))?;
-    assert_eq!(record.status, AssetEscrowStatus::Resolved);
-    assert_eq!(
-        record.resolution.as_ref().map(|resolution| resolution.buyer_amount.clone()),
-        Some(Numeric::from(30_u64)),
-    );
-
-    Ok(())
-}
-```
-
-## حساب ضمان مجهول {#anonymous-escrow}
-
-الضمان المجهول يستخدم نفس دورة حياة السوق، لكن تمويل وتحويل الأصول عند الإغلاق تكون محمية. لا يزال السجل العام يخزن البائع، والمشتري، والحالة, الأدلة تشمل التجزئات التشفيرية، الطوابع الزمنية، وسجلات الحركة المرتبطة بالإثبات. يتم تمثيل المبالغ والمستلمين داخل الملاحظات المحمية من خلال قيم الالتزام التشفيرية، والمُبَطلات، وملحقات الإثبات.
-
-|شفاف ISI|مجهول ISI|
-| --- | --- |
-| `OpenAssetEscrow` | `OpenAnonymousAssetEscrow` |
-| `AcceptAssetEscrow` | `AcceptAnonymousAssetEscrow` |
-| `MarkEscrowPaymentSent` | `MarkAnonymousEscrowPaymentSent` |
-| `ReleaseAssetEscrow` | `ReleaseAnonymousAssetEscrow` |
-| `CancelAssetEscrow` | `CancelAnonymousAssetEscrow` |
-| `OpenEscrowDispute` | `OpenAnonymousEscrowDispute` |
-| `ResolveEscrowDispute` | `ResolveAnonymousEscrowDispute` |
-
-يجب على محفظة الأدوات أو أدوات المُثبِت بناء مرفق الإثبات والمدخلات العامة. الفتح ينشئ قيمة التزام تشفيرية واحدة لحساب الضمان. الإفراج، الإلغاء، ويجب أن تنفق آلية حل النزاعات المجهولة الهوية بالضبط قيمة واحدة من الالتزام التشفيري في الضمان وتُنشئ قيم الالتزام التشفيري المطلوبة للعملية للبائع، أو المشتري، أو لنتيجة التقسيم.
-
-```rust
-use iroha::{
-    client::Client,
-    data_model::{
-        isi::escrow::{
-            AcceptAnonymousAssetEscrow, MarkAnonymousEscrowPaymentSent,
-            OpenAnonymousAssetEscrow,
-        },
-        prelude::*,
-        proof::ProofAttachment,
-    },
-};
-use iroha_crypto::Hash;
-
-fn open_anonymous_escrow(
-    seller_client: &Client,
-    buyer_client: &Client,
-    escrow_id: EscrowId,
-    asset_definition_id: AssetDefinitionId,
-    funding_nullifiers: Vec<[u8; 32]>,
-    escrow_commitment: [u8; 32],
-    proof: ProofAttachment,
-    root_hint: Option<[u8; 32]>,
-) -> eyre::Result<()> {
-    seller_client.submit_blocking(OpenAnonymousAssetEscrow::with_evidence_hashes(
-        escrow_id,
-        asset_definition_id,
-        funding_nullifiers,
-        escrow_commitment,
-        proof,
-        root_hint,
-        vec![Hash::new("shielded-invoice")],
-    ))?;
-
-    buyer_client.submit_blocking(AcceptAnonymousAssetEscrow::new(escrow_id))?;
-    buyer_client.submit_blocking(MarkAnonymousEscrowPaymentSent::new(escrow_id))?;
+    // Split the 40 units: 30 to the buyer and 10 to the seller.
+    court_client.submit(
+        ResolveEscrowDispute::with_evidence_hashes(
+            escrow_id,
+            Quantity::from(30_u64),
+            Quantity::from(10_u64),
+            vec![Hash::new("court-judgement-001")],
+        ),
+        fee,
+    )?;
 
     Ok(())
 }
 ```
 
-للنموذج الأساسي للمعاملة المحمية، انظر [المعاملات المجهولة](/ar/blockchain/anonymous-transactions.md).
+## استخدام SDK {#sdk-usage}
 
-## SDK الاستخدام {#sdk-usage}
+تغطي حزم SDK أجزاء مختلفة من الضمان المدمج. ولدى Rust نموذج البيانات الكامل المحدد الأنواع.
 
-يتم عرض دعم الحساب الضماني بشكل مختلف عبر SDKs. يحتوي Rust على نموذج بيانات من النوع الموحد للبروتوكول. يعرض Python حاليًا مساعدين لقفل الأصول العامة. JavaScript و TypeScript يستخدمان استدعاءات دالة المضيف الخاصة بالضمان Kotodama. Kotlin/JVM و Swift يوفرون منشئي بيانات محددة النوع للسوق والضمان المجهول.
-
-| SDK |استخدم هذه السطح|نطاق|
+| SDK | الواجهة المستخدمة | المجال |
 | --- | --- | --- |
-| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` |ضمان السوق، الأقفال العامة، الضمان المجهول، الاستفسارات، والأحداث.|
-| [Python](#python-asset-locks) |مساعدو `Instruction.open_asset_lock`، `TransactionDraft.open_asset_lock`، والعميل `*_and_wait`|قفل الأصول العامة. المساعدون في السوق والضمان المجهول ليسوا بعد طرقًا من الدرجة الأولى Python.|
-| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | `compileKotodamaProgram` من `@iroha/iroha-js/kotodama-compiler` |استدعاءات وظائف المضيف الضمانية داخل عقود Kotodama.|
-| [Kotlin / JVM](#kotlin-and-jvm) | `InstructionTemplate` الفصول في `org.hyperledger.iroha.sdk.core.model.instructions` |نماذج تعليمات مخصصة للسوق والضمان المجهول.|
-| [Swift / iOS](#swift-and-ios) |`NativeEscrowInstructionBuilders` و `IrohaSDK.build*Escrow*` المساعدون|بيانات تعليمات السوق ووكيل الضمان المجهول Norito JSON.|
+| [Rust](#rust-sdk) | `iroha::data_model::isi::escrow` | جميع تعليمات الضمان والقفل واستعلاماتها وأحداثها. |
+| [Python](#python-asset-locks) | دوال `TransactionDraft` ودوال العميل المساعدة `*_and_wait` | أقفال الأصول العامة والضمان المشروط، إضافةً إلى استعلامات السجلات. |
+| [JavaScript / TypeScript](#javascript-and-typescript-kotodama) | دوال `build*Instruction`، و`compileKotodamaProgram` من `@iroha/iroha-js/kotodama-compiler` | الضمان المشروط، وإلغاء قفل الأصل، واستدعاءات الضمان داخل عقود Kotodama. |
+| [Kotlin / JVM](#kotlin-and-jvm) | أصناف `InstructionTemplate` في `org.hyperledger.iroha.sdk.core.model.instructions` | ضمان الأسواق. |
+| [Swift / iOS](#swift-and-ios) | الأدوات المساعدة `NativeEscrowInstructionBuilders` و`IrohaSDK.build*Escrow*` | ضمان الأسواق وإلغاء قفل الأصل. |
 
-تركز الأمثلة أدناه على بناء التعليمات. تمويل الحساب، إدارة التوقيع، وإرسال المعاملات تتبع التدفق الطبيعي لكل SDK.
+تركّز الأمثلة أدناه على إنشاء التعليمات. أما تمويل الحسابات وإدارة التوقيعات وإرسال المعاملات فتتبع التدفق المعتاد في كل SDK.
 
 ### Rust SDK {#rust-sdk}
 
-استخدم Rust SDK عندما تحتاج إلى تغطية أصلية كاملة أو دعم الاستعلام/الحدث. توضح الأمثلة أعلاه إصدار السوق، سحب القفل العام، حل النزاعات، وبناء الوساطة المجهولة مع `iroha::data_model::isi::escrow`.
+استخدم حزمة SDK الخاصة بـ Rust عندما تحتاج إلى تغطية أصلية كاملة أو إلى دعم الاستعلامات والأحداث. وتعرض الأمثلة أعلاه الإفراج في الأسواق، والسحب من القفل العام، والإفراج المشروط، وحل النزاعات باستخدام `iroha::data_model::isi::escrow`.
 
 ```rust
 use iroha::{
-    client::Client,
-    data_model::{isi::escrow::OpenAssetEscrow, prelude::*},
+    blocking::Client,
+    data_model::{
+        isi::escrow::OpenAssetEscrow, prelude::*, transaction::FeePaymentIntent,
+    },
 };
 use iroha_crypto::Hash;
 
@@ -316,23 +387,25 @@ fn open_and_read(
 ) -> eyre::Result<AssetEscrowRecord> {
     let escrow_id = EscrowId::new(Hash::new("docs-rust-sdk-escrow"));
 
-    client.submit_blocking(OpenAssetEscrow::new(
-        escrow_id,
-        asset_definition_id,
-        Numeric::from(10_u64),
-    ))?;
+    client.submit(
+        OpenAssetEscrow::new(escrow_id, asset_definition_id, Quantity::from(10_u64)),
+        FeePaymentIntent::authority(Vec::new(), None),
+    )?;
 
-    client.query_single(FindAssetEscrowById::new(escrow_id))
+    Ok(client
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?)
 }
 ```
 
-### Python أقفال الأصول {#python-asset-locks}
+يحتاج `FindAssetEscrowById` إلى الإذن `CanReadAllLedgerData`. ويمكن للبائع أو المشتري الذي لا يملكه استخدام `FindAssetEscrowsBySeller` أو `FindAssetEscrowsByBuyer` لسجلاته الخاصة.
 
-Python SDK يوفر أدوات مساعدة من الدرجة الأولى لأقفال الأصول العامة. استخدمها لمدفوعات المعالم، والسحب من قبل صاحب تفويض الإصدار، والإلغاء من قبل الفاتح، واسترداد الأموال عند انتهاء الصلاحية.
+### أقفال الأصول في Python {#python-asset-locks}
+
+توفّر حزمة SDK الخاصة بـ Python دوال مساعدة مخصصة لأقفال الأصول العامة. استخدمها لمدفوعات مراحل الإنجاز، وعمليات السحب بواسطة حساب التفويض بالإفراج، والإلغاء بواسطة منشئ القفل، ورد المبلغ عند انتهاء الصلاحية. وتحدد إعدادات العميل الشبكة، ويحدد `fee_payment` من يدفع الرسوم.
 
 ```python
 client.open_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<source-account-id>",
     private_key_hex="<source-private-key-hex>",
     escrow_id="merchant-lock-001",
@@ -340,68 +413,105 @@ client.open_asset_lock_and_wait(
     destination="<destination-account-id>",
     amount="2500",
     release_authority="<trusted-release-account-id>",
-    expires_at_ms=1_704_000_000_000,
+    expires_at_ms=1_893_456_000_000,
+    fee_payment=fee_payment,
 )
 
 client.drawdown_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<trusted-release-account-id>",
     private_key_hex="<trusted-release-private-key-hex>",
     escrow_id="merchant-lock-001",
     amount="1000",
+    expected_remaining_amount="2500",
+    fee_payment=fee_payment,
 )
 
 client.expire_asset_lock_and_wait(
-    chain_id="dev-chain",
     authority="<any-account-id>",
     private_key_hex="<any-private-key-hex>",
     escrow_id="merchant-lock-001",
+    fee_payment=fee_payment,
 )
 ```
 
-بالنسبة للقفل ذو الطرفين، احذف `release_authority`؛ يمكن للحساب المستلم بعد ذلك تقديم `drawdown_asset_lock`.
+لقفل بين طرفين، احذف `release_authority`؛ فيستطيع حساب الوجهة عندئذٍ إرسال `drawdown_asset_lock`. وإذا حذفت `expected_remaining_amount` في عملية سحب، يقرأ العميل السجل أولًا ويستخدم قيمته الحالية. أما `cancel_asset_lock_and_wait` فتتطلب هذا الوسيط دائمًا.
 
-### JavaScript و TypeScript Kotodama {#javascript-and-typescript-kotodama}
+للضمان المشروط، استخدم `open_conditional_escrow_and_wait` و`attest_escrow_condition_and_wait` و`expire_conditional_escrow_and_wait`. وابنِ الشروط باستخدام `OracleCondition` و`DeadlineCondition` من `iroha_python.settlement`.
 
-لا يكشف JavaScript SDK حاليًا عن منشئي معاملات الضمان الأصليين المباشرة. بالنسبة لتطبيقات JavaScript أو TypeScript التي تقوم بنشر عقود Kotodama، قم بترجمة استدعاءات وظائف الاستضافة للضمان باستخدام مترجم Kotodama.
+### Kotodama من JavaScript وTypeScript {#javascript-and-typescript-kotodama}
 
-تتطلب استدعاءات دالة الاستضافة الأصلية للضمانات وصولاً صريحًا للإيحاءات لأن المترجم لا يمكنه اشتقاق مجموعات وصول أضيق للضمانات غير الشفافة ISIs. استخدم إيحاءات البدل على نقاط الدخول المصدرة التي قام الاستدعاء الفني `escrow_*` ببنائها.
+تبني حزمة SDK الخاصة بـ JavaScript تعليمات الضمان المشروط مباشرةً:
+
+```js
+import {
+  buildAttestEscrowConditionInstruction,
+  buildOpenConditionalEscrowInstruction,
+  newEscrowId,
+} from "@iroha/iroha-js";
+
+const escrowId = newEscrowId("order-778");
+
+const open = buildOpenConditionalEscrowInstruction({
+  escrowId,
+  assetDefinitionId: "<asset-definition-base58>",
+  beneficiary: "<supplier-account-id>",
+  amount: "500",
+  conditions: [
+    { id: "delivered", attestor: "<warehouse-account-id>", equals: true },
+  ],
+  expiresAtMs: 1_893_456_000_000,
+});
+
+const attest = buildAttestEscrowConditionInstruction({
+  escrowId,
+  conditionId: "delivered",
+  value: true,
+});
+```
+
+تبني `buildExpireConditionalEscrowInstruction` عملية رد المبلغ بعد الموعد النهائي، وتلغي `buildCancelAssetLockInstruction` قفل أصل عامًا.
+
+لضمان الأسواق، صرِّف عقد Kotodama يستدعي `ledger::escrow`:
 
 ```js
 import { compileKotodamaProgram } from "@iroha/iroha-js/kotodama-compiler";
 
 const source = `
 seiyaku MarketplaceEscrow {
-  meta { abi_version: 1; }
+  permission Admin;
 
-  #[access(read="*", write="*")]
-  kotoage fn run() permission(Admin) {
-    let asset = asset_definition("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
-    let offer = name("aitai_offer");
-    let evidence = norito_bytes("00");
+  kotoage fn open_offer(
+    Name offer,
+    AssetDefinitionId asset_definition,
+    quantity amount,
+  ) authorize(Admin) {
+    ledger::escrow::open_offer(
+      offer: offer,
+      asset_definition: asset_definition,
+      amount: amount,
+    );
+  }
 
-    call escrow_open_offer(offer, asset, 10, evidence);
-    call escrow_accept(offer);
-    call escrow_mark_payment_sent(offer);
-    call escrow_release(offer);
+  kotoage fn release(Name offer) authorize(Admin) {
+    ledger::escrow::release(offer: offer);
   }
 }
 `;
 
-const compiled = compileKotodamaProgram(source, {
+const result = await compileKotodamaProgram(source, {
   sourceName: "escrow.ko",
 });
 
-if (compiled.diagnostics.length > 0) {
-  throw new Error(compiled.diagnostics.map((item) => item.message).join("\n"));
+if (!result.ok) {
+  throw new Error(result.diagnostics.map((item) => item.message).join("\n"));
 }
 ```
 
-للنزاعات، استخدم `escrow_open_dispute(offer, evidence)` و `escrow_resolve_dispute(offer, buyer_amount, seller_amount, evidence)`. تقبل استدعاءات وظيفة المضيف الأمانة المجهولة هوية بيانات حمولة الطلب Norito، على سبيل المثال `anonymous_escrow_open_offer(request)`.
+الدوال الأخرى هي `ledger::escrow::accept` و`mark_payment_sent` و`cancel` و`open_dispute` و`resolve_dispute`. ويغطي [نموذج الضمان المدمج](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko) دورة حياة السوق بأكملها.
 
-### Kotlin و JVM {#kotlin-and-jvm}
+### Kotlin وJVM {#kotlin-and-jvm}
 
-نماذج Kotlin/JVM SDK تدعم الضمان الأصلي كنماذج تعليمات مخصصة. كل نموذج يتحقق من الحقول المطلوبة ويعرض خريطة الحجج القياسية للبروتوكول الوحيدة التي يستخدمها منشئ المعاملات.
+تمثّل حزمة SDK الخاصة بـ Kotlin/JVM الضمان المدمج على شكل قوالب تعليمات مخصصة. ويتحقق كل قالب من الحقول المطلوبة ويوفّر خريطة الوسائط المعيارية التي تستخدمها أداة بناء المعاملات.
 
 ```kotlin
 import org.hyperledger.iroha.sdk.core.model.escrow.NativeEscrowPermissions
@@ -411,79 +521,84 @@ import org.hyperledger.iroha.sdk.core.model.instructions.OpenAssetEscrowInstruct
 import org.hyperledger.iroha.sdk.core.model.instructions.ReleaseAssetEscrowInstruction
 import org.hyperledger.iroha.sdk.core.model.instructions.ResolveEscrowDisputeInstruction
 
+val escrowId = "<escrow-id>"
+
 val open = OpenAssetEscrowInstruction(
-    escrowId = "escrow-hash",
-    assetDefinition = "xor#wonderland",
+    escrowId = escrowId,
+    assetDefinition = "<asset-definition-base58>",
     amount = "42.5",
-    evidenceHashes = listOf("invoice-hash"),
+    evidenceHashes = listOf("<invoice-hash>"),
 )
-val accept = AcceptAssetEscrowInstruction("escrow-hash")
-val paid = MarkEscrowPaymentSentInstruction("escrow-hash")
-val release = ReleaseAssetEscrowInstruction("escrow-hash")
+val accept = AcceptAssetEscrowInstruction(escrowId)
+val paid = MarkEscrowPaymentSentInstruction(escrowId)
+val release = ReleaseAssetEscrowInstruction(escrowId)
 val resolve = ResolveEscrowDisputeInstruction(
-    escrowId = "escrow-hash",
+    escrowId = escrowId,
     buyerAmount = "30",
     sellerAmount = "12.5",
-    evidenceHashes = listOf("judgement-hash"),
+    evidenceHashes = listOf("<judgement-hash>"),
 )
 
 println(open.arguments)
 println(NativeEscrowPermissions.CAN_RESOLVE_ESCROW_DISPUTE)
 ```
 
-القوالب المجهولة متاحة كـ `OpenAnonymousAssetEscrowInstruction`، `AcceptAnonymousAssetEscrowInstruction`، `MarkAnonymousEscrowPaymentSentInstruction`، `ReleaseAnonymousAssetEscrowInstruction`، `CancelAnonymousAssetEscrowInstruction`، `OpenAnonymousEscrowDisputeInstruction`، و`ResolveAnonymousEscrowDisputeInstruction`. يمكن لعملاء جافا الذين يطلبون Android استخدام البناة المطابقين `NativeEscrowInstructions.*` من القطعة Android.
+يمكن لمستدعي Java على Android استخدام دوال البناء المقابلة `NativeEscrowInstructions.*` من حزمة Android.
 
-### Swift ونظام iOS {#swift-and-ios}
+### Swift وiOS {#swift-and-ios}
 
-يقوم Swift SDK بإنشاء تعليمات الضمان كحمولات Norito JSON. استخدم `NativeEscrowInstructionBuilders` مباشرة، أو استدعِ مساعد `IrohaSDK.build*Escrow*` المكافئ عندما يكون تطبيقك يمتلك بالفعل نسخة من `IrohaSDK`.
+تبني حزمة SDK الخاصة بـ Swift تعليمات الضمان على شكل حمولات Norito JSON. استخدم `NativeEscrowInstructionBuilders` مباشرةً، أو استدعِ الدالة المساعدة المكافئة `IrohaSDK.build*Escrow*` عندما يكون لدى تطبيقك بالفعل مثيل من `IrohaSDK`.
 
 ```swift
 import IrohaSwift
 
+let escrowId = "<escrow-id>"
+
 let open = try NativeEscrowInstructionBuilders.openAssetEscrow(
-    escrowId: "escrow-hash",
-    assetDefinition: "xor#wonderland",
+    escrowId: escrowId,
+    assetDefinition: "<asset-definition-base58>",
     amount: "42.5",
-    evidenceHashes: ["invoice-hash"]
+    evidenceHashes: ["<invoice-hash>"]
 )
 let accept = try NativeEscrowInstructionBuilders.acceptAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let paid = try NativeEscrowInstructionBuilders.markEscrowPaymentSent(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let release = try NativeEscrowInstructionBuilders.releaseAssetEscrow(
-    escrowId: "escrow-hash"
+    escrowId: escrowId
 )
 let resolve = try NativeEscrowInstructionBuilders.resolveEscrowDispute(
-    escrowId: "escrow-hash",
+    escrowId: escrowId,
     buyerAmount: "30",
     sellerAmount: "12.5",
-    evidenceHashes: ["judgement-hash"]
+    evidenceHashes: ["<judgement-hash>"]
 )
 ```
 
-البناؤون المجهولون Swift يأخذون قوائم الملغيات، ويخرجون قوائم قيم الالتزام التشفيري، وقاموس الإثبات، وقيم `rootHint` الاختيارية. رمز إذن محكم النزاع متاح كـ `NativeEscrowPermissions.canResolveEscrowDispute`.
+تلغي `NativeEscrowInstructionBuilders.cancelAssetLock` قفل أصل عامًا. ورمز إذن حل النزاعات متاح بالاسم `NativeEscrowPermissions.canResolveEscrowDispute`.
 
-## الاستفسارات والأحداث {#queries-and-events}
+## الاستعلامات والأحداث {#queries-and-events}
 
-استخدم استفسارات الضمان لصفحات الحالة، ووظائف التسوية، وأدوات الدعم:
+استخدم استعلامات الضمان لصفحات الحالة ومهام المطابقة وأدوات الدعم:
 
-|استعلام|الغرض|
-| --- | --- |
-| `FindAssetEscrowById` |اقرأ ضمان شفاف واحد أو قفل بواسطة `EscrowId`.|
-| `FindAssetEscrows` |قائمة بسجلات الضمان الشفافة والمقفلة.|
-| `FindAssetEscrowsBySeller` |قائمة السجلات المفتوحة بواسطة بائع أو فتَّاح الأقفال.|
-| `FindAssetEscrowsByBuyer` |قائمة الاحتجازات في السوق التي يقبلها المشتري أو الأقفال التي تستهدف وجهة معينة.|
-| `FindAssetEscrowsByStatus` |عرض السجلات حسب `AssetEscrowStatus`.|
-| `FindAnonymousAssetEscrowById` |اقرأ ضامنًا مجهول الهوية بواسطة `EscrowId`.|
-| `FindAnonymousAssetEscrows*` |قائمة الضمانات المجهولة حسب جميع السجلات، البائع، المشتري، أو الحالة.|
+| الاستعلام | الغرض | من يستطيع تنفيذه |
+| --- | --- | --- |
+| `FindAssetEscrowById` | قراءة ضمان أو قفل واحد بواسطة `EscrowId`. | حامل `CanReadAllLedgerData` |
+| `FindAssetEscrows` | سرد سجلات الضمان والأقفال. | حامل `CanReadAllLedgerData` |
+| `FindAssetEscrowsByStatus` | سرد السجلات حسب `AssetEscrowStatus`. | حامل `CanReadAllLedgerData` |
+| `FindAssetEscrowsBySeller` | سرد السجلات التي فتحها بائع أو الحساب الذي أنشأ قفلًا. | ذلك البائع |
+| `FindAssetEscrowsByBuyer` | سرد ضمانات الأسواق التي قبلها مشترٍ، أو الأقفال والضمانات المشروطة التي تدفع إلى وجهة. | ذلك المشتري |
+| `FindAssetEscrowsByAssetDefinitionV1` | سرد كل ضمان يحتفظ بأصل من تعريف واحد. | مالك تعريف الأصل |
 
-`EscrowEventFilter` يمكنه الاشتراك في الحراسة الأصلية الشفافة وأحداث القفل حسب معرف الحراسة، البائع، المشتري، الحالة، وقناع مجموعة الأحداث. تشمل عائلة الأحداث `Opened`، `Accepted`، `PaymentSent`، `Released`، `Cancelled`، `Expired`، `Disputed`، و `Resolved`. يتم فحص سجلات الضمان المجهولة من خلال استفسارات الضمان المجهولة.
+قبل أول استعلام `FindAssetEscrowsByAssetDefinitionV1`، يرسل المالك `InitializeAssetEscrowReadScopeV1` مرة واحدة لتعريف الأصل ذلك.
+
+يستطيع `EscrowEventFilter` الاشتراك في أحداث الضمان والأقفال حسب معرّف الضمان والبائع والمشتري والحالة وقناع مجموعة الأحداث. وتشمل عائلة الأحداث: `Opened`، `Accepted`، `PaymentSent`، `Released`، `Cancelled`، `Expired`، `Disputed`، `Attested`، `Resolved`. ويُصدر السحب من القفل الحدث `Released`.
 
 ## ملاحظات تشغيلية {#operational-notes}
 
-- قم بتخزين الفواتير الكبيرة، وسجلات الدردشة، والأحكام، أو حزم التدقيق خارج سجل الضمان وأرفق تجزئاتها التشفيرية كدليل.
-- استخدم اشتقاق `EscrowId` المستقر في التطبيقات بحيث لا يمكن لإعادة المحاولة إنشاء حسابات ضمان مكررة لنفس العرض.
-- امنح `CanResolveEscrowDispute` فقط للحسابات أو الأدوار التي تدير عملية النزاع.
-- عامل التحقق من المدفوعات خارج السلسلة كسياسة تطبيق. تسجل Iroha الانتقالات المتعلقة بالاحتجاز ودورة الحياة؛ فهي لا تتحقق من العملات الورقية أو قنوات الدفع الخارجية بنفسها.
+- خزّن الفواتير الكبيرة أو سجلات المحادثات أو الأحكام أو حزم المراجعة خارج سجل الضمان، وأرفق قيم تجزئتها بوصفها أدلة.
+- استخدم في التطبيقات اشتقاقًا ثابتًا لقيمة `EscrowId` كي لا تنشئ إعادة المحاولة ضمانات مكررة للعرض نفسه.
+- لا تمنح `CanResolveEscrowDispute` إلا للحسابات أو الأدوار التي تدير عملية النزاعات.
+- تعامل مع التحقق من الدفع خارج السلسلة على أنه من سياسة التطبيق. يسجّل Iroha الحفظ الأمين وانتقالات دورة الحياة، ولا يتحقق بنفسه من شبكات الدفع بالعملات الورقية أو شبكات الدفع الخارجية.

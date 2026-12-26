@@ -1,258 +1,327 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: dec12127fec60301b8845e9e4e8ae2bf4d12d9c3a093244d121d8658f42777d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Kaigi JavaScript Tətbiqində yerləşdirin {#embed-kaigi-in-a-javascript-app}
+# Tətbiqə Kaigi zənglərinin əlavə edilməsi {#add-kaigi-calls-to-an-application}
 
-Kaigi Iroha üzərində bir iclasın həyat dövrünü qeyd edir, eyni zamanda brauzer WebRTC üzərindən audio və video göndərir. Blokçeyn dəftəri zəngi, iştirakçı siyahısındakı dəyişiklikləri, şifrələnmiş siqnalizasiya metadata-sını və yekun vəziyyəti saxlayır; bu, media ötürücüsü deyil.
+Kaigi zəngi Iroha-da qeydə alır: onu kimin təşkil etdiyini, zəngdə kimlərin olduğunu, xidmətin nə qədər çəkdiyini və nə vaxt bitdiyini. Ondan görüşə kimin qoşula biləcəyini idarə etmək, üzvlüyü sübut etmək və istifadə haqqında hesabat vermək üçün istifadə edin. Reyestr heç vaxt audio və ya video daşımır.
 
-Bu dərs hazırkı [Iroha JavaScript demosunu](https://github.com/soramitsu/iroha-demo-javascript) izləyir. Demo ilk buraxılış üçün bir tətbiq profilini həyata keçirir:
+Zəngin iki məxfilik rejimindən biri olur. `Transparent` zəngdə hər əməliyyat üçün imza kifayətdir. `ZkRosterV1` rejimi zəngin həyat dövrünün hər əməliyyatı və hər istifadə qeydi üçün həm də sübut tələb edir. Pulqabının imzası tranzaksiyanı autentifikasiya edir, sübut isə imzalayanın məhz bu üzvə və bu zəngə aid gizli dəyəri bildiyini göstərir.
 
-- bir ev sahibi və bir qonaq
-- `transparent` Kaigi məxfilik rejimi
-- `authenticated` otaq siyasəti
-- `RevealAfterJoin` şəbəkə həmkarı şəxsiyyət davranışı
-- zəng metadatasında şifrələnmiş təklif və yekunlaşdırılmış əməliyyat metadatasında şifrələnmiş cavab
+Tranzaksiyaları imzalayanlar, iştirakçıların ilkin hesabları, üzv siyahısının kommitmentləri, əməliyyatların vaxtı, müddət və hesablanmış gas reyestrdə görünən qalır. Bu sübutlar tranzaksiyanın göndərilməsini anonim etmir, üzvlüyü və ya hesablanmış məbləğləri gizlətmir və müəyyən audio və ya video axınının baş verdiyini təsdiq etmir.
 
-Kaigi protokolu həmçinin `zk-roster-v1` təyin edir, lakin mövcud demo həmin sübut axını yaratmır və ya təqdim etmir. Əgər körpünüz mövcud sübut müqaviləsini tam həyata keçirmirsə, şəxsi rejim nəzarətini təqdim etməyin.
+## Zəng necə işləyir {#how-a-call-works}
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+<FlowScene name="kaigiCall">
 
-Sizə lazım olacaq:
+1. Təşkilatçı reyestrdə zəngi yaradır.
+2. Təşkilatçı iştirakçını dəvət edir.
+3. İştirakçı qoşulur.
+4. Təşkilatçı zəngin nə qədər davam etdiyini bildirir.
+5. İştirakçı ayrılır.
+6. Təşkilatçı zəngi bitirir.
 
-- Node.js 20 və ya daha yeni və Rust alət dəsti
-- bir Kaigi-göstərici Torii API son nöqtə
-- ayrı maliyyələşdirilmiş ev sahibi və qonaq hesabları
-- hər bir hesabın imza açarı imtiyazlı cüzdanda və ya tətbiq körpüsündə
-- hər iki brauzer kontekstində kamera və mikrofon icazəsi
+</FlowScene>
 
-Demo `file:../iroha/javascript/iroha_js` qardaş asılılıq vasitəsilə `@iroha/iroha-js` istifadə edir. Demo quraşdırmadan əvvəl Iroha mənbə yoxlamasından SDK-ü qurun:
+| Addım | Kim imzalayır | Təlimat | Nəticə |
+| --- | --- | --- | --- |
+| Yaratmaq | Təşkilatçı | `CreateKaigi` | Zəng ən çoxu 24 saat mövcud olur |
+| Dəvət etmək | Təşkilatçı | İştirakçının adını göstərən `JoinKaigi` | Bir dəfə qoşulmaq icazəsi |
+| Qoşulmaq | İştirakçı | `JoinKaigi` | İştirakçı üzv olur |
+| İstifadəni bildirmək | Təşkilatçı | `RecordKaigiUsage` | Müddət və gas ümumi cəmlərə əlavə olunur |
+| Ayrılmaq | İştirakçı | `LeaveKaigi` | İştirakçı daha üzv deyil |
+| Çıxarmaq | Təşkilatçı | İştirakçının adını göstərən `LeaveKaigi` | Üzv və ya dəvət silinir |
+| Bitirmək | Təşkilatçı | `EndKaigi` | Zəng bağlanır |
 
-```bash
-mkdir iroha-wallet-workspace
-cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
-git clone https://github.com/soramitsu/iroha-demo-javascript.git
+Standart olan `Authenticated` otağı üçün dəvət lazımdır. `Public` otağına hər kəs qoşula bilər, çıxarılmış hesab isə təşkilatçı onu dəvət edənə qədər qadağada qalır. 24 saatdan sonra istənilən qeydiyyatlı hesab zəngi bitirə bilər.
 
-cd iroha/javascript/iroha_js
-npm install
-npm run build:native
-npm run build:dist
+Təşkilatçı zəngin domeninin sahibi olmalı və ya həmin domen üçün `CanModifyDomainMetadata` icazəsinə malik olmalıdır.
 
-cd ../../../iroha-demo-javascript
-npm install
-npm run dev
-```
+## CLI ilə məxfi zəngin sınanması {#try-a-private-call-with-the-cli}
 
-Təmiz SDK paket tələb olunan Cargo iş sahəsini içermir `npm run build:native`, ona görə onu yenidən inşa et Iroha mənbə kodunun işlək nüsxəsi sonra SDK dəyişikliklər. Sənədləşdirilmiş SDK mənbə bərkidilib [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
-
-## API son nöqtəni yoxlayın {#check-the-endpoint}
-
-İctimai Taira test şəbəkəsi üçün əvvəlcə Torii əlçatarlığını yoxlayın:
+Yaradılmış [lokal şəbəkədə](/az/guide/tutorials/index.md#prepare-a-local-network) məxfi zənglər əlavə quraşdırma olmadan işləyir və onun müştəri hesabı `universal.universal` domenində zəng təşkil edə bilər. Əvvəlcə iştirakçının müştəri konfiqurasiyasını yaradın və ona bir qədər XOR göndərin. Məxfi addım sıfır bilik sübutu daşıyır və lokal şəbəkədə təxminən 20 XOR tutur, ona görə də bir zəng üçün 100 XOR kifayətdir:
 
 ```bash
-TAIRA=https://taira.sora.org
-curl -fsS "$TAIRA/health"
-curl -fsS "$TAIRA/openapi.json" >/dev/null
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./participants --names participant
+
+account_of() {
+  iroha tools address convert --network-prefix 753 \
+    "$(awk -F'"' '/^public_key/ {print $2}' "$1")"
+}
+HOST_ACCOUNT="$(account_of ./localnet/client.toml)"
+PARTICIPANT_ACCOUNT="$(account_of ./participants/participant.toml)"
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$HOST_ACCOUNT" --to "$PARTICIPANT_ACCOUNT" --quantity 100
 ```
 
-Bu sorğular yalnız onu sübut edir ki, Torii və onun reklam olunan API sənədi əlçatandır. Onlar müəyyən bir Kaigi çağırışının mövcud olduğunu və ya cüzdanınızın əməliyyatlar təqdim edə biləcəyini sübut etmir.
+Təşkilatçı zəngi yaradır və iştirakçını dəvət edir:
 
-İmzalanmamış `curl` sorğularla `/v1/kaigi/relays`, `/v1/kaigi/relays/{relay_id}` və ya `/v1/kaigi/relays/health`-ni yoxlamayın. Bu üç marşrut icazə verilmiş operator imzası tələb edir. Röle hadisə axını bir protokol-standartı dəqiq-şəbəkə hesab imzası tələb edir.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi create --domain universal.universal --call-name standup \
+  --host "$HOST_ACCOUNT" --privacy-mode zk-roster-v1 --secret-file host.secret
 
-Demo versiyada, Parametrləri açın, Torii URL daxil edin və API son nöqtə kəşfiyyatının UUID zəncirini, dəqiq `NetworkId` və şəbəkə prefiksini yükləməsinə icazə verin. Yazma körpüsü seçilmiş API son nöqtəsinə bütün üç dəyəri bağlamalıdır; heç vaxt zəncirdən UUID və ya prefiksdən `NetworkId` yaratmayın.
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi invite --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT"
+```
 
-## Marşrut və Avtorizasiya Modeli {#route-and-authentication-model}
+İştirakçı öz müştəri konfiqurasiyası və gizli dəyər faylı ilə qoşulur və ayrılır:
 
-Kaigi yazıları ödənişi hesablanmış və imzalanmış adi əməliyyatların daxilindəki təlimatlardır. Onları `POST /v1/pipeline/transactions` vasitəsilə təqdim edin və yekunlaşmış blok sübutunu gözləyin.
+```bash
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi join --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --host "$HOST_ACCOUNT" \
+  --secret-file me.secret
 
-Tətbiqin oxumaları bunlardır:
+iroha --config ./participants/participant.toml --fee-payer authority \
+  app kaigi leave --domain universal.universal --call-name standup \
+  --participant "$PARTICIPANT_ACCOUNT" --secret-file me.secret
+```
 
-|Marşrut|Təsdiqləmə|
-| ----------------------------------- | --------------------------------------- |
-| `/v1/kaigi/calls/{call_id}`         |ictimai|
-| `/v1/kaigi/calls/{call_id}/signals` |tək protokol-standart dəqiq-şəbəkə hesab sorğusu|
-| `/v1/kaigi/calls/{call_id}/events` |tək protokol-standart dəqiq-şəbəkə hesab sorğusu|
+Təşkilatçı istifadəni bildirir və zəngi bitirir. Bildirilən vaxt zəngin faktiki müddətindən uzun ola bilməz:
 
-JavaScript SDK bunları `getKaigiCall` və `listKaigiCallSignals` kimi göstərir. Siqnal siyahısı dəqiq kursor səhifələməsindən istifadə edir. Qaytarılmış kursoru dəyişmədən yenidən istifadə edin; onu ofsetlə və ya yalnız zaman damğası ilə davam etmə ilə əvəz etməyin.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi record-usage --domain universal.universal --call-name standup \
+  --duration-ms 60000 --secret-file host.secret
 
-## Rendererin Xaricində İmzalamağa Davam Edin {#keep-signing-outside-the-renderer}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app kaigi end --domain universal.universal --call-name standup \
+  --secret-file host.secret
+```
 
-İnteqrasiyanı üç sərhədə bölün:
+CLI gizli dəyər faylını ilk istifadədə yaradır. Onu saxlayın: zəngdən ayrılmaq və ya onu bitirmək üçün eyni gizli dəyər lazımdır. `app kaigi show` zəngi, `app kaigi standing` isə öz üzvlüyünüzü göstərir.
 
-|Hüdud|Məsuliyyət|
-| ----------------- | -------------------------------------------------------------------- |
-|Renderləyici|görüş forması, dəvət linki, media nəzarətləri, WebRTC təkliflər və cavablar|
-|Üstünlük verilmiş körpü|açar girişi, ödəniş qiyməti təxmini, təlimat qurmaq, imzalamaq, yekun gözləmələr|
-| Torii             |zəng qeydi, yekunlaşdırılmış siqnal oxumaları, əməliyyat təqdimatı|
+Iroha repozitoriyasındakı `scripts/kaigi_demo.sh` müvəqqəti şəbəkədə tam məxfi zəngi icra edir.
 
-Renderer-ə yönəlmiş körpü API son nöqtə şəxsiyyətini açıq şəkildə qəbul etməli və şəxsi açar materialını sərhəddin arxasında saxlamalıdır. Mövcud demo səthi bu sadələşdirilmiş müqaviləyə bərabərdir:
+## İnteqrasiyanın hazırlanması {#prepare-the-integration}
+
+Bu səhifənin qalan hissəsi JavaScript SDK-sından istifadə edir. Python, Swift, Kotlin, Java, C# və Rust eyni sübut və təlimat funksiyalarına malikdir. Rust-da `iroha::kaigi` modulundan başlayın. Digərlərində `KaigiPrivateCallsV1`, `KaigiBlindingV1` və `KaigiSessionCallsV1` ilə başlayın.
+
+Qovşaqla eyni mənbə reviziyasından olan JavaScript SDK-sından və nativ əlavədən istifadə edin. Əvvəlcə [paketi](/az/guide/tutorials/javascript.md) nativ əlavəsi ilə birlikdə yığın.
+
+`buildKaigiAuthorizationProofV1` və `buildKaigiUsageProofV1` nativ Node bağlamasını tələb edir. Brauzer kodu sübutun yaradılmasına və imzalamaya cavabdeh olan etibarlı lokal tətbiq komponentini çağırmalıdır. Brauzer giriş nöqtəsi bu sübutları yaratmır.
+
+Məxfi zəngləri qəbul edən şəbəkənin iki yoxlama açarı var: biri həyat dövrü əməliyyatları, digəri isə istifadə üçündür. Zəncirdəki `zk_validity_policy_v1` parametri onları `proofs.kaigi_authorization_vk` və `proofs.kaigi_usage_vk` sahələrində göstərir. Hər iki açarı genezis blokunda quraşdırın. Onlar qovşaq konfiqurasiyası deyil.
+
+## Zəngin mötəbər vəziyyətinin oxunması {#read-the-authoritative-context}
+
+Sübut yalnız zəngin dəqiq həmin vəziyyəti üçün etibarlıdır. Sübutu yaratmazdan dərhal əvvəl bu vəziyyəti Torii-dən oxuyun:
 
 ```ts
-type ConnectionIdentity = {
-  toriiUrl: string
-  chainId: string
-  networkId: string
-  networkPrefix: number
-}
+const standing = await torii.getKaigiCallParticipation(callId);
+```
 
-type KaigiSignalKeyPair = {
-  publicKeyBase64Url: string
-  privateKeyBase64Url: string
-}
+`callId` dəyəri `<domain>:<call-name>` mətn formasındadır, məsələn, `universal.universal:standup`. Sorğu imzalanır və cavab yalnız onu imzalayan hesabı əhatə edir. Metod naməlum zəng üçün `null` qaytarır.
 
-type KaigiMeeting = {
-  callId: string
-  meetingCode: string
-  hostAccountId?: string
-  hostKaigiPublicKeyBase64Url: string
-  scheduledStartMs: number
-  expiresAtMs: number
-  createdAtMs: number
-  live: boolean
-  ended: boolean
-  privacyMode: 'transparent'
-  peerIdentityReveal: 'RevealAfterJoin'
-  offerDescription: { type: 'offer'; sdp: string }
-}
+| Sahə | Nə üçündür |
+| --- | --- |
+| `admission_granted` | Zəngin bu hesaba qoşulmağa icazə verib-vermədiyi |
+| `original_account_id` | Sübutun `subjectId` dəyəri |
+| `sequence` | Sübutun `participationSequence` dəyəri |
+| `active_commitment_hex` | Ayrılmaq və ya bitirmək üçün lazım olan, saxlanılmış kommitmentiniz |
+| `roster_root_hex` | Təşkilatçının bitirmə və istifadə sübutlarının `preRosterRoot` dəyəri |
 
-type KaigiSignalPage = {
-  items: Array<{
-    entrypointHash: string
-    callId: string
-    participantId: string
-    participantName: string
-    createdAtMs: number
-    answerDescription: { type: 'answer'; sdp: string }
-  }>
-  nextCursor?: string
-}
+`host_account_id` yalnız təşkilatçı və üzvlər üçün mövcuddur. İlk dəfə qoşulan şəxs təşkilatçının hesab ID-sini dəvətdən götürür.
 
-type KaigiBridge = {
-  generateKaigiSignalKeyPair(): KaigiSignalKeyPair
+Hər əməliyyat vəziyyətin fərqli hissəsini bağlayır:
 
-  createKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      title?: string
-      scheduledStartMs: number
-      meetingCode: string
-      inviteSecretBase64Url: string
-      hostDisplayName: string
-      hostParticipantId: string
-      hostKaigiPublicKeyBase64Url: string
-      offerDescription: { type: 'offer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+| Əməliyyat | Bağlanan vəziyyət | Sübut nə vaxt köhnəlir |
+| --- | --- | --- |
+| `hostCreate` | Sıfır ardıcıllıq nömrəsi və üzv siyahısının boş kökü `KAIGI_EMPTY_ROSTER_ROOT_HEX_V1` | Adı başqa zəng tutur |
+| `join` | İştirakçının ardıcıllıq nömrəsi, saxlanılmış kommitment olmadan | Öz üzvlük vəziyyətiniz dəyişir |
+| `leave` | İştirakçının ardıcıllıq nömrəsi və saxlanılmış kommitmenti | Öz üzvlük vəziyyətiniz dəyişir |
+| `hostEnd` | Sıfır ardıcıllıq nömrəsi, təşkilatçının saxlanılmış kommitmenti və üzv siyahısının kökü | Üzv siyahısının kökü dəyişir |
 
-  getKaigiCall(input: {
-    toriiUrl: string
-    callId: string
-    inviteSecretBase64Url: string
-  }): Promise<KaigiMeeting>
+İştirakçının başlanğıc ardıcıllıq nömrəsi birdir. Ayrılmaq həmin nömrəni sərf edir, yenidən qoşulmaq isə növbəti nömrədən istifadə edir. Hesabın açarının dəyişdirilməsi ilkin subyekti və ardıcıllıq nömrəsini saxlayır. Aktiv varis hesab tranzaksiyanı imzalayır və özünün ilk hesab ID-sini `originalAccountId` kimi ötürür.
 
-  joinKaigiMeeting(
-    input: ConnectionIdentity & {
-      participantAccountId: string
-      callId: string
-      inviteSecretBase64Url: string
-      participantId: string
-      participantName: string
-      answerDescription: { type: 'answer'; sdp: string }
-    },
-  ): Promise<{ hash: string }>
+## Qoşulma sübutunun yaradılması və əlavə edilməsi {#generate-and-attach-a-join-proof}
 
-  pollKaigiMeetingSignals(input: {
-    toriiUrl: string
-    networkId: string
-    networkPrefix: number
-    accountId: string
-    callId: string
-    hostKaigiKeys: KaigiSignalKeyPair
-    limit?: number
-    cursor?: string
-  }): Promise<KaigiSignalPage>
+Aşağıdakı funksiya qoşulma təlimatını qurur. Pulqabı səviyyəsi tranzaksiyanı komissiya ödənişi ilə birlikdə imzalayır, göndərir və yekunluğu gözləyir.
 
-  endKaigiMeeting(
-    input: ConnectionIdentity & {
-      hostAccountId: string
-      callId: string
-      endedAtMs?: number
-    },
-  ): Promise<{ hash: string }>
+```ts
+import {
+  buildJoinKaigiInstruction,
+  buildKaigiAuthorizationProofV1,
+  type NetworkId,
+  type ToriiClient,
+} from "@iroha/iroha-js";
+
+export async function prepareJoin(
+  torii: ToriiClient,
+  networkId: NetworkId,
+  call: { domainId: string; callName: string },
+  hostId: string,
+  participant: string,
+  blinding: Uint8Array,
+) {
+  const standing = await torii.getKaigiCallParticipation(
+    `${call.domainId}:${call.callName}`,
+  );
+  if (!standing?.admission_granted || standing.sequence === undefined) {
+    throw new Error("This account may not join the call.");
+  }
+
+  const artifacts = buildKaigiAuthorizationProofV1({
+    networkId,
+    callId: call,
+    hostId,
+    subjectId: standing.original_account_id,
+    participationSequence: BigInt(standing.sequence),
+    action: "join",
+    blinding: Uint8Array.from(blinding),
+  });
+
+  return buildJoinKaigiInstruction({
+    callId: call,
+    participant,
+    commitment: { commitment: artifacts.commitment },
+    nullifier: { digest: artifacts.nullifier },
+    rosterRoot: artifacts.preRosterRoot,
+    proof: artifacts.proof,
+  });
 }
 ```
 
-Həqiqi demo nəticəsi yekunlaşdırılmış blok sübutunu və hesablanmış hər hansı ödənişi də ehtiva edir. Yalnız əməliyyat heşini uğur hesab etməyin.
+`blinding` üzvün gizli dəyəridir. Onu `generateKaigiBlindingV1()` yaradır. Dəyəri pulqabının qorunan yaddaşında saxlayın, çünki zəngdən ayrılmaq üçün eyni gizli dəyər lazımdır. Sübut funksiyası aldığı massivi təmizləyir, ona görə də nümunə onun surətini ötürür.
 
-## Dəvət Müqaviləsi {#invite-contract}
+Qaytarılan kommitment, nullifikator və avtorizasiya kanonik Pasta skalyarlarının baytlarıdır. Kommitment örtüklərində yalnız `commitment`, nullifikator örtüklərində isə yalnız `digest` olur. JSON hər skalyarı dəqiq 32 baytlıq massiv kimi göstərir. Bütün bitləri saxlayın və kanonik olmayan dəyərləri rədd edin. Skalyar çıxışları reyestrin `Hash` tipi vasitəsilə çevirməyin, ixtiyari baytları sonlu meydanın modulu üzrə qalığa gətirməyin və bu örtüklərə kimlik işarələri əlavə etməyin.
 
-Dəqiq `domain.dataspace:meeting` formasında bir zəng identifikatorundan istifadə edin. Demo `kaigi.universal` altında zənglər yaradır və 32 çılpaq olmayan base64url xarakterləri kimi kodlanmış 24 baytlıq kriptoqrafik olaraq təsadüfi dəvət gizliliyindən istifadə edir.
+## Həyat dövrünün tamamlanması {#complete-the-lifecycle}
 
-Tək bir protokol-standart dəvət tam olaraq bir `call` və bir `secret` parametrini ehtiva edir:
+Məxfi `CreateKaigi`, `JoinKaigi`, `LeaveKaigi` və `EndKaigi` təlimatlarının hər biri tam dördlük tələb edir: kommitment, nullifikator, üzv siyahısının kökü və sübut. `buildKaigiAuthorizationProofV1` funksiyasında uyğun əməliyyatdan istifadə edin və qaytarılan artefaktları müvafiq təlimat qurucusuna əlavə edin:
 
-```text
-iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
+- Yaratma `privacyMode: { mode: "ZkRosterV1" }` dəyərindən istifadə edir.
+- Ayrılma üçün `active_commitment_hex` dəyərinin baytları olan `activeCommitment` də lazımdır.
+- Təşkilatçının zəngi bitirməsi üçün təşkilatçının `active_commitment_hex` dəyərinin baytları olan `hostCommitment` və `preRosterRoot` da lazımdır. Bitirmə təlimatını sübutu olmadan imzalamaq kifayət etmir.
+
+Təşkilatçının etdiyi dəvət və çıxarma sübut daşımır.
+
+Siz sübutu yaratdıqdan sonra zəng dəyişibsə, şəbəkə tranzaksiyanı rədd edir və yenə də komissiyasını tutur. `kaigiStaleStateV1(error)` təşkilatçının köhnəlmiş sübutu üçün dəyər qaytarır: konteksti yenidən oxuyun və yeni sübut yaradın. Göndərmənin nəticəsi qeyri-müəyyəndirsə, başqa əməliyyatın lazım olub-olmadığına qərar verməzdən əvvəl ilkin tranzaksiyanın yekunluğunu və onun yaratdığı vəziyyəti öyrənin.
+
+`torii.streamKaigiCallEvents(callId)` metodu `roster_updated`, `ended`, `relay_manifest_updated` və `usage_updated` hadisələrini bildirir. Zəngin sizdəki görünüşünü yeniləmək üçün ondan istifadə edin.
+
+## Təşkilatçı açılışı ilə istifadənin qeydə alınması {#record-usage-with-the-host-opening}
+
+Məxfi istifadə qeydi istifadə sxemindən alınan ayrıca sübut tələb edir. O, təşkilatçının eyni saxlanılmış kommitmentinin açılışını şəbəkəyə, zəngə, ilkin təşkilatçıya, cari kökə, reyestrin idarə etdiyi seqment indeksinə, müsbət müddətə, hesablanmış gas miqdarına və istifadə kommitmentinə bağlayır. Təşkilatçının saxlanılmış kommitmentini və növbəti seqment indeksini autentifikasiya olunmuş vəziyyətdən oxuyun. Açıq müddət və gas haqqı üçün dəqiq `bigint` dəyərlərindən istifadə edin:
+
+```ts
+import {
+  buildKaigiUsageProofV1,
+  buildRecordKaigiUsageInstruction,
+  type KaigiUsageProofOptionsV1,
+} from "@iroha/iroha-js";
+
+export function prepareUsage(context: KaigiUsageProofOptionsV1) {
+  const artifacts = buildKaigiUsageProofV1(context);
+
+  return buildRecordKaigiUsageInstruction({
+    callId: context.callId,
+    durationMs: context.durationMs,
+    billedGas: context.billedGas,
+    usageCommitment: artifacts.usageCommitment,
+    proof: artifacts.proof,
+  });
+}
 ```
 
-Tətbiq daxilindəki ehtiyat variant eyni dəqiq sorğudur `#/kaigi`-də. Dublikat, naməlum, boş, doldurulmuş və ya tək protokol-standart olmayan parametrləri rədd edin. Demo görüşün sona çatma müddətini `scheduledStartMs`-dən 24 saat sonra təyin edir.
+Təşkilatçı ilkin qorunan açılışı `context.blinding` vasitəsilə ötürür; funksiya hər çağırışda həmin dəyişdirilə bilən massivi istifadə edib təmizləyir. Nativ generator `context.hostCommitment` dəyərinə uyğun olmayan açılışı rədd edir və tam sübutu qaytarmazdan əvvəl yoxlayır. Təşkilatçının aktiv imzalama kimliyi və eyni açıq göstəricilərlə göndərin. Cari kökün, seqmentin, yoxlayıcı siyasətinin və hesablama qaydalarının qeydə icazə verib-vermədiyini reyestrin qəbul mərhələsi müəyyən edir.
 
-Dəvət sirri ev sahibinin təklif metadatasını deşifrə edir. Bu, daşınan bir sirrdir: onu qeydə almayın, analitikada istifadə etməyin və ya blokçeyn jurnal metadatasında saxlamayın. Ev sahibinin ayrı X25519 açar cütü qonağın cavab siqnallarını deşifrə edir və yalnız ev sahibi sessiyasında yerli qalmalıdır.
+Bildirilən istifadə təşkilatçının statistikasıdır. O, heç bir vəsaiti hərəkət etdirmir.
 
-## Görüşün Həyat Sikli {#meeting-lifecycle}
+## Tipləşdirilmiş zənglər: media açarları və ödəniş {#typed-calls-media-keys-and-payment}
 
-### Ev sahibi {#host}
+Şəbəkə `iroha.kaigi.sessions.v1` əlavəsini idarəetmə qərarı ilə qəbul edə bilər. O, standart olaraq aktiv deyil. Əlavə qəbul edildikdən sonra yaradılan zənglər tipləşdirilmiş zənglərdir. Tipləşdirilmiş zəng üçün `getKaigiCall` metodu `instance_hex` dəyərini qaytarır. Tipləşdirilmiş zəng bunları əlavə edir:
 
-1. Seçilmiş pul kisəsi şəxsiyyətinin API son nöqtəsinin zəncirinə UUID, dəqiq `NetworkId` və prefiksinə uyğun olduğunu təsdiqləyin.
-2. Yerel medianı açın və bir `RTCPeerConnection` yaradın.
-3. SDP təklifi yaradın və ICE yığımının bitməsini gözləyin.
-4. Dəvətnamə gizliliyini və host Kaigi siqnal açar cütlüyünü yarat.
-5. Təklifinizi dəvət sirri ilə şifrələyin.
-6. Ödəniş qiymət təxminini əldə edin və şəffaf, təsdiqlənmiş rejimdə `CreateKaigi` olan bir əməliyyatı imzalayın.
-7. Dəvəti canlı göstərmədən əvvəl yekunlaşdırılmış blok sübutunu gözləyin.
+| Xüsusiyyət | Nə edir |
+| --- | --- |
+| Media açarı | Hər üzv şifrələnmiş media üçün ayrıca açarın heşini qeydiyyatdan keçirir |
+| Tarif | Təşkilatçı dəqiqə üçün bir qiymət təyin edir və bu qiymət dəyişə bilməz |
+| Depozit | Üzv əvvəlcədən ödəyir; bu, onun itirə biləcəyi ən böyük məbləğdir |
+| Vauçer | Üzv neçə millisaniyəlik xidmət aldığını imzalayır |
+| Tələb | Təşkilatçıya təsdiqlənən vaxt üçün, ən çoxu zəngdə keçirilən vaxt qədər ödənilir |
+| Geri qaytarma | Depozitin qalığı üzvə qayıdır |
+| Silinmə | Bağlanmış zəng yeddi gün oxuna bilir, sonra onu hər kəs silə bilər |
 
-Host sessiyasını açıq saxlayın. Signal marşrutunu host hesabının tək protokol-standart sorğu imzası ilə sorğu edin, ilk keçərli cavabı host signal açarı ilə deşifrə edin və onu `setRemoteDescription` ilə tətbiq edin. Daha çox səhifə mövcud olduqda `nextCursor`-i dəqiq olaraq irəli aparın.
+Üzv depoziti məhz Torii-nin bildirdiyi tarif və nüsxə ilə açır, sonra onun üçün vauçerlər imzalayır:
 
-### Qonaq {#guest}
+```js
+const call = await torii.getKaigiCall(callId);
+const tariff = {
+  asset: call.tariff.asset,
+  pricePerMinute: call.tariff.price_per_minute,
+  claimWindowMs: call.tariff.claim_window_ms,
+};
+const instance = kaigiCallInstanceV1(call);
+const voucherKey = generateKaigiVoucherKeyV1();
 
-1. Dəqiq dəvəti bölüşdürün və yoxlayın.
-2. İctimai zəng qeydlərini əldə edin və onun təklifini dəvət gizli açarı ilə deşifr edin.
-3. Bitmiş, vaxtı keçmiş, canlı olmayan və ya şəffaf olmayan görüşü rədd et.
-4. Yerel medianı açın, təklifi tətbiq edin, bir SDP cavab yaradın və ICE toplamanı tamamlayın.
-5. Cavabı hostun Kaigi açıq açarı ilə şifrələ.
-6. Haqq qiymət təxminini əldə edin və `JoinKaigi` ilə birlikdə tək protokol-standart cavab metadatasını ehtiva edən əməliyyatı imzalayın.
-7. Qonağı qoşulmuş kimi göstərmədən əvvəl yekun blok sübutunu gözləyin.
+const deposit = buildFundKaigiUsageInstruction({
+  callId: { domainId, callName },
+  instance,
+  tariff,
+  voucherPublicKey: kaigiVoucherPublicKeyV1(voucherKey),
+  amount: "12.5",
+});
+// Submit the deposit and wait until it is Applied.
 
-### Son {#end}
-
-Yalnız host `EndKaigi`-i təqdim edə bilər. Şəbəkə şəbəkə həmkarı bağlantısını və media izləmələrini bağlayın, imzalanmış təlimatı təqdim edin və yekunlaşmanı gözləyin. Şəffaf iştirakçı `LeaveKaigi`-dən istifadə edə bilər; bir `zk-roster-v1` ayrılma ilkin buraxılış protokolunda off-chain olur və yerli təlimat məxfilik-tərk artefaktlarını rədd edir.
-
-## Əl ilə WebRTC Ehtiyat {#manual-webrtc-fallback}
-
-Demo yerli inkişaf üçün İrəliləmiş siqnal yolu saxlayır. Bu, hosta və qonağa avtomatik olaraq blokçeyn jurnal siqnalı mövcud olmadıqda xam WebRTC təklif və cavab paketlərini kopyalamağa imkan verir.
-
-Bunu fərqli bir rejim kimi qəbul edin. Bu, Kaigi qeydini yaratmır, qoşulmur və ya bitirmir, əməliyyatın yekunluğunu təmin etmir və blok zənciri axını ilə eyni kimi təqdim edilməməlidir.
-
-## İnteqrasiyanı sınayın {#test-the-integration}
-
-Cari diqqət mərkəzində olan demo test paketlərini işlədin:
-
-```bash
-npm test -- \
-  tests/kaigiView.spec.ts \
-  tests/kaigi.spec.ts \
-  tests/kaigiCrypto.spec.ts \
-  tests/kaigiInvite.spec.ts \
-  tests/kaigiStore.spec.ts
-
-npm run verify
+const paying = await torii.getKaigiCallParticipation(callId);
+const voucher = signKaigiUsageVoucherV1(
+  {
+    networkId,
+    instance,
+    payerId: paying.original_account_id,
+    serial: BigInt(paying.deposit.serial),
+    cumulativeMs,
+  },
+  voucherKey,
+);
 ```
 
-Testlər mövcud şəffaf profili, ciddi dəvət təhlilini, şifrlənmiş siqnallaşmanı, yerli sessiyanın davamlılığını və əl ilə ehtiyat keçidi əhatə edir. Həqiqi media sınağı üçün yenə də maliyyələşdirilmiş iki pulqabı və iki pəncərə və ya cihaz lazımdır; imitasiya edilmiş WebRTC və renderer testləri kamera, mikrofon, NAT keçidi, kanonik sorğu autentifikasiyası və ya canlı əməliyyatın yekunlaşmasını sübut etmir.
+Depoziti göndərməzdən əvvəl tarifi istifadəçiyə göstərin. Təşkilatçı qiymət təyin edənə qədər `call.tariff` mövcud olmur. `cumulativeMs` depozitdən sonrakı ümumi xidmət vaxtıdır, ona görə də hər yeni vauçer əvvəlkini əvəz edir. Vauçeri təşkilatçıya göndərin; təşkilatçı onu `buildClaimKaigiUsageInstruction` ilə təqdim edir.
 
-Tam API son nöqtə matrisini və CLI həyat dövrünü görmək üçün [Torii API uç nöqtələr: Kaigi sessiyalar](/az/reference/torii-endpoints.md#kaigi-sessions)-ə baxın.
+## Audio və videonun ötürülməsi {#carry-audio-and-video}
+
+Audio və video kodekini tətbiqiniz təmin edir. Şifrələnmiş media bağlantısı isə SDK-dan asılıdır:
+
+- Rust SDK-sında bu bağlantı var. `iroha::kaigi::live::KaigiLive` tipləşdirilmiş zəngin üzvlərini izləyir, açarları yaradıb əvəz edir və hər kadrı şifrələyir. `kaigi-soranet` xüsusiyyəti ilə media SoraNet retranslyatorundan keçərək `iroha_kaigi_route` crate-indəki mərkəzi qovşağa çatır. Mərkəzi qovşaqda heç vaxt media açarı olmur.
+- Digər SDK bu bağlantını təmin etmir. Onlar reyestr təlimatlarını və sübutları yaradır, media və siqnal bağlantısını isə tətbiqiniz təmin edir.
+
+Açar mübadiləsi X25519 alqoritmindən istifadə edir və bu alqoritm gələcəkdəki kvant kompüterindən qorumur.
+
+Retranslyator reyestri (`RegisterKaigiRelay`, `SetKaigiRelayManifest` və `ReportKaigiRelayHealth`) retranslyator operatorlarını və üçdən səkkizə qədər retranslyatordan ibarət marşrutları qeydə alır. SDK medianı belə marşrutla göndərmir.
+
+## Məhdudiyyətlər və yerləşdirmə üçün yararlılıq {#limits-and-deployment-qualification}
+
+Tipləşdirilmiş zəng əlavəsi olmayan şəbəkədəki zəngin bu məhdudiyyətləri var:
+
+| Resurs | Maksimum |
+| --- | --- |
+| Eyni vaxtda iştirakçılar | `4096` |
+| Saxlanılan məxfi subyektlər | `4096` |
+| Əməliyyat nullifikatorları | `8194` |
+| İstifadə kommitmentləri | `4096` |
+| Kodlaşdırılmış qeyd | `1 MiB` |
+| Mövcudluq müddəti | 24 saat |
+
+Kodlaşdırılmış qeyd konfiqurasiyadakı metaməlumat limitinə də sığmalıdır. Qəbul mərhələsi hər aktiv üzvün ayrılması və təşkilatçının zəngi bitirməsi üçün yer və nullifikatorlar rezerv edir. Daha çox əməliyyata yer açmaq üçün saxlanılan tarixçə silinmir. Belə zəngin adından bir daha heç vaxt istifadə etmək olmaz.
+
+Tipləşdirilmiş zəng də eyni vaxtda 4,096 üzvə icazə verir və ən çoxu 24 saat davam edir. O, nullifikatorlar siyahısı aparmır və 65,536-ya qədər üzvlük yazısı saxlayır.
+
+Hər sübut sxemində dəqiq bir açıq giriş sütunu var:
+
+| Sübut sxemi | Məlumat sxemi | Domen ölçüsü | Sətirlər |
+| --- | --- | --- | --- |
+| `pipa-r/pasta/kaigi-authorization-v1` | `kaigi-authorization-v1` | `k = 12` | `25` |
+| `pipa-r/pasta/kaigi-usage-v1` | `kaigi-usage-v1` | `k = 12` | `21` |
+
+Qovşaqlar hər açıq sətri mötəbər kontekstlə müqayisə edir və idarəetmə ilə təsdiqlənən yoxlayıcı siyasətini tətbiq edir.
+
+Məxfi Kaigi zənglərinin real istismar üçün yararlılığı təsdiqlənməyib. Sübutlar hələ müstəqil kriptoqrafik auditdən keçməli, tam həyat dövrü isə dörd validatorla aparılan yerləşdirmədə sınaqdan keçirilməlidir.

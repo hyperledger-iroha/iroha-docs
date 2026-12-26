@@ -1,46 +1,109 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# SDK Сургалтууд {#sdk-tutorials}
+# SDK хичээлүүд {#sdk-tutorials}
 
-Эдгээр хуудас нь үндсэн ажлын талбараас илгээгдсэн Iroha 3 клиентийн нэвтрэх цэгүүдийг, үүнд нэг протоколын стандарт багцын нэрс, суулгах замууд, ба хамгийн бага эхлэх цэгүүдийг хураангуйлан үзүүлнэ.
+Эдгээр хуудас Iroha 3-ын үндсэн нэгдсэн төсөлд (workspace) багтсан клиентийн эхлэх цэгүүдийг багцын каноник нэр, суулгах зам, хамгийн энгийн эхлэлийн жишээний хамт товч танилцуулна.
 
-## Зөвлөсөн захиалга {#recommended-order}
+## Зөвлөмж болгох дараалал {#recommended-order}
 
-1. [Суурилуулна уу Iroha 3](/mn/get-started/install-iroha.md)
-2. [Эхлүүлэх Iroha 3](/mn/get-started/launch-iroha.md)
-3. Нэг SDK сонгоно уу:
+1. [Iroha 3 суулгах](/mn/get-started/install-iroha.md)
+2. [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md)
+3. SDK сонгоно уу:
    - [Rust](/mn/guide/tutorials/rust.md)
    - [Python](/mn/guide/tutorials/python.md)
    - [JavaScript / TypeScript](/mn/guide/tutorials/javascript.md)
-   - [Kotlin, Android, ба Java](/mn/guide/tutorials/kotlin-java.md)
+   - [Kotlin, Android ба Java](/mn/guide/tutorials/kotlin-java.md)
    - [Swift ба iOS](/mn/guide/tutorials/swift.md)
-4. Бүтэн клиент програмын лавлах хүсвэл [туршилтын аппликейшнүүд](/mn/guide/tutorials/sample-apps.md)-ыг нягтална уу.
-5. Өөрийн апп-д түрийвчээр баталгаажсан аудио/видео уулзалтуудыг нэмэхийг хүсвэл [Оруулах Kaigi](/mn/guide/tutorials/kaigi.md)-г ашиглаарай.
-6. Давтан ашиглах боломжтой Kotodama эх сурвалжын сангуудыг дотоод бүртгэлд тодорхойлогдсон хамааралттайгаар ашиглах хэрэгтэй бол [Musubi багц](/mn/guide/tutorials/musubi.md) хэрэглэх.
+   - [C# ба .NET](/mn/guide/tutorials/csharp.md)
+4. Бүрэн клиент аппликейшний лавлагаа хэрэгтэй бол [жишээ аппликейшнүүд](/mn/guide/tutorials/sample-apps.md)-ийг үзнэ үү.
+5. Нотолгоотой холбосон хурлын амьдралын мөчлөгийн үйлдлийг бүртгэлийн баталгаажсан төлөвтэй нэгтгэхдээ [Kaigi-ийн эрх олголт](/mn/guide/tutorials/kaigi.md)-ыг ашиглана уу.
+6. Гинжин дэх багцын бүртгэлээс бэхэлсэн хамааралтай, дахин ашиглах Kotodama эх кодын сан хэрэгтэй бол [Musubi багцууд](/mn/guide/tutorials/musubi.md)-ыг ашиглана уу.
 
-## Дээжүүд {#samples}
+## SDK сонгох {#choose-an-sdk}
 
-Дээд түвшний ажлын талбар нь JavaScript жор болон Swift/iOS жишээ төслүүдийг агуулсан. Android-ийн хувьд Kotlin SDK модулиуд болон тэдгээрийн туршилтаас эхэл.
+SDK бүрийг холбогдох зангилаатайгаа ижил эх кодын хувилбараас бүтээнэ үү.
+
+| SDK | Багц | Шаардлага | Гарын үсгийн түлхүүрийн алгоритм |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | `iroha` билдэд идэвхжүүлсэн бүх алгоритм |
+| Python | `iroha-python` | Python 3.10 ба түүнээс хойш | Урьдчилан тооцоолсон гүйлгээнд Ed25519; бусад алгоритм криптограф туслах функцээр |
+| JavaScript | `@iroha/iroha-js` | Node.js 24, ESM | Анхдагчаар ML-DSA-65; Ed25519 болон бусад |
+| Kotlin ба Java | `core-jvm`, `client-android` | Java 8 API түвшин эсвэл Android API 24 | ML-DSA-65, Ed25519 болон бусад |
+| Swift | `IrohaSwift` | iOS 15 эсвэл macOS 12, Swift tools 5.9 | Анхдагчаар ML-DSA-65; Ed25519 болон бусад |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | Зөвхөн Ed25519 |
+
+Rust крейтээс бусад SDK бүр данс, кодчилол, гарын үсгийн ажлынхаа зарим эсвэл бүх хэсэгт Iroha-ийн эх кодоос бүтээсэн нэйтив сан ашигладаг. Хуудас бүр юунд хэрэгтэйг жагсаасан.
+
+## Нийтлэг жишээ {#the-shared-example}
+
+SDK-ийн хуудас бүр ижил жижиг программыг ашигладаг:
+
+1. Torii-ийн нэг төгсгөлийн цэгт холбогдоно.
+2. Зангилааны статус болон дансны үлдэгдлийг уншина.
+3. Хөрөнгийн нэг нэгжийг шилжүүлнэ.
+4. Гүйлгээ `Applied` болтол хүлээнэ.
+5. Гүйлгээний үйл явдлуудыг ажиглана.
+
+Гүйлгээ аль сүлжээнд зориулагдсанаа заадаг тул клиентэд төгсгөлийн цэгээс гадна гурван утга хэрэгтэй: сүлжээний ID, хувийн түлхүүр, тэр түлхүүрийн удирддаг данс. Сүлжээний ID нь сүлжээний генезис блокийн хэш юм. Энэ нь клиентийн тохиргоон дахь `chain` UUID биш.
+
+### Дотоод сүлжээ бэлтгэх {#prepare-a-local-network}
+
+[Дотоод сүлжээ үүсгэж эхлүүлээд](/mn/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network), хүлээн авагчийн түлхүүр үүсгэж, жишээнүүдийн унших утгуудыг экспортолно уу. Үүсгэсэн клиент Ed25519 түлхүүр болон санхүүжүүлсэн XOR үлдэгдэлтэй:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+`802620` нь тохиргоон дахь Ed25519 хувийн түлхүүрийг, `ed0120` нь Ed25519 нийтийн түлхүүрийг тэмдэглэнэ. Угтвар бүрийн дараах арван зургаатын 64 орон нь SDK-ийн хүлээн авдаг түүхий түлхүүр юм. Хөрөнгө нь XOR бөгөөд энэ сүлжээнд сүлжээний хураамжийг мөн түүгээр төлдөг. Дансны анхдагч бодлогын үед шилжүүлэг хүлээн авагчийн дансыг үүсгэнэ.
+
+::: warning
+Орчны хувьсагчид зөвхөн түр зуурын түлхүүр ашиглана уу. Бодит ашиглалтын аппликейшн түлхүүрээ түлхүүрийн сан эсвэл нууц утгын менежерээс ачаалдаг.
+:::
+
+### “Дууссан” гэдэг нь юу гэсэн үг вэ {#what-done-means}
+
+Хүлээн авсан HTTP хүсэлт нь дууссан гүйлгээ биш. Зангилааны глобал төлөв гүйлгээг блок дотор `Applied` гэж харуулсны дараа л бүх SDK амжилтыг мэдээлнэ. `Rejected` ба `Expired` нь эцсийн бүтэлгүйтэл юм.
+
+Илгээсний дараа холболт тасарвал үр дүн тодорхойгүй. Гүйлгээний хэшийг хадгалж, статусыг нь асууна уу. Хоёр дахь гүйлгээ бүтээж бүү илгээ: хоёулаа хэрэгжиж болзошгүй.
+
+## Жишээнүүд {#samples}
+
+Эх нэгдсэн төсөлд (workspace) JavaScript жорууд, Swift/iOS ба Android жишээ төслүүд, C# консолын жишээнүүд бий.
 
 - [Жишээ аппликейшнүүдийн тойм](/mn/guide/tutorials/sample-apps.md)
-- [Эмбед Kaigi-ийг JavaScript апп-д оруулах](/mn/guide/tutorials/kaigi.md)
+- [JavaScript аппликейшн дахь Kaigi-ийн эрх олголт](/mn/guide/tutorials/kaigi.md)
 
-## Үнэнийн эх сурвалж {#source-of-truth}
+## Албан ёсны эх сурвалж {#source-of-truth}
 
-Энд байгаа бүх SDK хуудас нь одоогийн дээд түвшний ажлын орчноос гаралтай:
+Эндхийн SDK-ийн бүх хуудас одоогийн эх нэгдсэн төслөөс гаралтай:
 
 - `crates/iroha`
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (Kotlin-р Android гадаргуугийн Java толь)
+- `java/iroha_android` (юуны өмнө Kotlin-д зориулсан Android интерфейсийн Java хувилбар)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
-Та эргэлзэж байвал тэндхүү директоруудын README болон пакетны метадатаг илүүд үзээрэй; тэд таны бүтээж буй эх эх хувилбарыг тайлбарладаг.
+Эргэлзвэл тэдгээр хавтас дахь README болон багцын метадатаг илүүд үзнэ үү; тэдгээр нь таны бүтээж буй эх кодын хувилбарыг тайлбарладаг.

@@ -1,26 +1,32 @@
 ---
 translation_locale: kk
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Ақауларды жою {#troubleshooting}
 
-Бұл бөлім Iroha-пен жұмыс істегенде мәселелер туындаса көмектесу үшін арналған. Егер бірдеңе дұрыс болмай қалса, алдымен [түймелерді тексеріңіз](#check-the-keys) жасаңыз. Егер бұл көмектеспесе, әр кезеңге арналған ақаулықтарды жою нұсқауларын тексеріңіз:
+Бұл бөлім Iroha жүйесімен жұмыс кезінде мәселе туындағанда көмектесуге арналған. Бірдеңе дұрыс болмаса, алдымен [кілттерді тексеріңіз](#check-the-keys). Ол көмектеспесе, әр кезеңге арналған ақауларды жою нұсқауларын қараңыз:
 
-- [Орнату мәселелері](./installation-issues.md)
-- [Конфигурация мәселелері](./configuration-issues.md)
-- [Орнату мәселелері](./deployment-issues.md)
-- [Интеграция мәселелері](./integration-issues.md)
+- [Орнату ақаулары](./installation-issues.md)
+- [Конфигурация ақаулары](./configuration-issues.md)
+- [Орналастыру мәселелері](./deployment-issues.md)
+- [Интеграция ақаулары](./integration-issues.md)
 
-Егер сіз кездесіп отырған мәселе мұнда сипатталмаған болса, бізбен [Телеграм](https://t.me/hyperledgeriroha) арқылы байланысыңыз.
+Кездескен мәселе мұнда сипатталмаған болса, бізге [Telegram](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
 
-## Пернелерді тексеріңіз {#check-the-keys}
+## Кілттерді тексеру {#check-the-keys}
 
-Көп мәселелер сәйкес келмейтін кілттердің нәтижесінде туады. Сондықтан біз осы ережені орындауды ұсынамыз: Егер бірдеңе дұрыс болмаса, алдымен кілттерді тексеріңіз.
+Мәселелердің көбі сәйкес келмейтін кілттерден туындайды. Сондықтан мына ережені ұстануды ұсынамыз: **Бірдеңе дұрыс болмаса, алдымен кілттерді тексеріңіз**.
 
-Міне, қысқаша түсініктеме: Желі серіктестерінің кілттері сәйкес келмегенде пайда болатын қате хабарламаларды ажырату мүмкін емес. сенімді желідегі әріптестер массивіндегі кілттерді сәйкестендірмеу керек, себебі бұл желі әріптестерінің ашық кілтін ашады. Сондықтан, егер сізде Helm диаграммалары немесе орта айнымалылар арқылы анықталған кілттері бар Kubernetes орналастырулары болса, конфигурацияланғанын салыстырыңыз [`public_key`](/kk/reference/peer-config/params.md#param-public-key), [`private_key`](/kk/reference/peer-config/params.md#param-private-key), және [`trusted_peers`](/kk/reference/peer-config/params.md#param-trusted-peers) жоғары деңгейдегі ақауларды зерттеу алдында мәндерді.
+Қысқаша түсіндірме: түйін кілттері сенімді түйіндер массивіндегі кілттерге сәйкес келмегенде шығатын қате хабарларын ажырату мүмкін емес, себебі бұл түйіндердің ашық кілтін жария етер еді. Жоғары деңгейдегі ақауларды зерттемес бұрын, әр түйінде мына мәндерді салыстырыңыз:
 
-Егер күмәндансаңыз, [жаңа кілт жұбын жасау](/kk/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/kk/reference/peer-config/params.md#param-public-key) және түйіннің `secrets/validator.key` файлындағы кілт
+- [`trusted_peers`](/kk/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/kk/reference/peer-config/params.md#param-trusted-peers-pop), онда әр валидатордың кілтке иелік дәлелдемесі болуы тиіс
+
+`iroha3d --config <file> --check-config` пәрмені `public_key` мәніне сәйкес келмейтін жеке кілт туралы хабарлайды.
+
+Күмәніңіз болса, [кілттердің жаңа жұбын жасаңыз](/kk/guide/security/generating-cryptographic-keys.md).

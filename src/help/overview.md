@@ -21,12 +21,16 @@ first**.
 
 Here's a quick explanation: It is not possible to differentiate the error
 messages that arise when peers' keys do not match the keys in the array of
-trusted peers because it would expose the peers' public key. As such, if you
-have Helm charts or Kubernetes deployments with keys defined via environment
-variables, compare the configured
-[`public_key`](/reference/peer-config/params.md#param-public-key),
-[`private_key`](/reference/peer-config/params.md#param-private-key), and
-[`trusted_peers`](/reference/peer-config/params.md#param-trusted-peers)
-values before investigating higher-level failures.
+trusted peers because it would expose the peers' public key. Before you
+investigate higher-level failures, compare these values on every peer:
+
+- [`public_key`](/reference/peer-config/params.md#param-public-key) and the key in
+  the node's `secrets/validator.key`
+- [`trusted_peers`](/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/reference/peer-config/params.md#param-trusted-peers-pop),
+  which must contain a proof of possession for every validator
+
+`iroha3d --config <file> --check-config` reports a private key that does not match
+`public_key`.
 
 If in doubt, [generate a new pair of keys](/guide/security/generating-cryptographic-keys.md).

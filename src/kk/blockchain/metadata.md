@@ -1,33 +1,33 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 9a257b40ec61c39183709a700f935ddd828c0fde2b375e97b126e78686058500
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Метадеректер {#metadata}
 
-Метадеректер – блокчейн тізбелік объектілеріне тіркелген тексерілген кілт-мағына картасы. Кілттер – `Name` мәндер, ал мәндер – JSON (`Json`) жүктемелер.
+Метадеректер — тізілім нысандарына бекітілген, тексерілетін «кілт — мән» картасы. Кілттер — `Name` мәндері, ал мәндер — JSON (`Json`) мазмұндары.
 
-Келесі объектілер метадеректерді тасымалдауы мүмкін:
+Мына нысандардың метадеректері болуы мүмкін:
 
 - домендер
-- есептер
-- активтер
-- активтер анықтамалары
-- NFTs
-- RWAs
-- қоздырғыштар
+- аккаунттар
+- актив баланстары
+- актив анықтамалары
+- NFT
+- RWA
+- триггерлер
 - транзакциялар
 
-Блокчейн регистрінің күйінде болу керек шағын сипаттамалық немесе индекстік өрістер үшін метадеректерді пайдаланыңыз. Үлкен жүктемелер WSV сыртында сақталуы керек және криптографиялық хеш мәні, URI немесе SoraFS жолы арқылы көрсетілуі тиіс.
+Метадеректерді тізілім күйінде болуы керек шағын сипаттамалық немесе индекстеу өрістері үшін пайдаланыңыз. Үлкен мазмұнды WSV құрылымынан тыс сақтап, оған дайджест, URI немесе SoraFS жолы арқылы сілтеме жасау керек.
 
-Метадеректерді, активтерді, NFTs, RWAs немесе офф-чейн сақтау орнын таңдауға арналған нұсқаулар үшін [Метадеректер және блокчейн тіркелімін сақтау таңдау](/kk/guide/configure/metadata-and-store-assets.md) қараңыз.
+Метадеректерді, активтерді, NFT, RWA немесе блокчейннен тыс сақтауды таңдау бойынша нұсқауларды [Метадеректер және тізілімде сақтау нұсқалары](/kk/guide/configure/metadata-and-store-assets.md) бетінен қараңыз.
 
-## Осы жұмыс ағынын Taira бойынша іске қосыңыз {#try-it-on-taira}
+## Taira желісінде сынап көру {#try-it-on-taira}
 
-Метадеректер әдеттегі ресурс оқу арқылы көрінеді. Бұл команда қазіргі уақытта метадеректері бар Taira активтер анықтамаларын көрсетеді:
+Метадеректер ресурстарды кәдімгі оқу арқылы көрінеді. Бұл пәрмен қазір метадеректері бар Taira актив анықтамаларының тізімін шығарады:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -36,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-Домендер мен есептік жазбалар үшін сол үлгіні пайдаланыңыз:
+Дәл осы үлгіні домендер мен аккаунттар үшін пайдаланыңыз:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -46,20 +46,42 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Бос нәтижені заңды нәтиже ретінде қарастырыңыз. Бұл Taira объектілерінің ағымдағы бетінде метадеректер жоқ екенін білдіреді, API ұшар нүктесінің сәтсіз болғанын емес.
+Бос нәтижені жарамды нәтиже деп есептеңіз. Ол соңғы нүктенің істен шыққанын емес, Taira нысандарының ағымдағы бетінде метадеректер жоқ екенін білдіреді.
 
-## Мета деректерді жаңарту {#updating-metadata}
+## Метадеректерді жаңарту {#updating-metadata}
 
-Метадеректер Iroha нұсқаулық операциялары арқылы өзгереді:
+Метадеректер Iroha арнайы нұсқаулары арқылы өзгертіледі:
 
-- [`SetKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) кілтті қояды немесе ауыстырады
-- [`RemoveKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) перненi алып тастайды
+- [`SetKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) кілтті енгізеді немесе алмастырады
+- [`RemoveKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) кілтті алып тастайды
 
-Транзакцияны жіберетін авторизациялау бастығы активті бағдарламалық қамтамасыз ету орындалу ортасын тексеруші талап ететін рұқсаты болуы керек. Әдепкі рұқсат беті үшін қараңыз [Рұқсат белгішелері](/kk/reference/permissions.md).
+Екеуі де домендерге, аккаунттарға, актив анықтамаларына, NFT, RWA және триггерлерге қолданылады. Актив балансының өз жұбы бар: `SetAssetKeyValue` және `RemoveAssetKeyValue`. Транзакция метадеректері қол қойылған транзакцияның бөлігі болғандықтан, оларды кейін өзгертуге болмайды.
+
+Әдепкі бойынша транзакцияда метадеректер мәндері 8 деңгейге дейін кірістірілуі мүмкін. Шектеуді тізбектегі `max_metadata_depth` параметрі белгілейді. Аккаунттың кейбір кілттері тізілімнің өзіне резервтелген, мысалы, актив аударымдарын бақылау параметрлерін сақтайтын кілт; оларға жазу әрекеті қабылданбайды.
+
+Транзакция жіберетін уәкілетті аккаунтта орындау ортасының белсенді тексерушісі талап ететін рұқсат болуы тиіс. Әдепкі рұқсаттар жиынын [Рұқсат токендері](/kk/reference/permissions.md) бетінен қараңыз.
+
+## CLI үшін JSON кірісі {#json-input-for-the-cli}
+
+`meta set` мәнді стандартты кірістен оқиды және оны тек канондық JSON түрінде қабылдайды:
+
+- нысан кілттері әліпби ретімен орналасады
+- бөліктердің арасында бос орын немесе жол үзілімі болмайды
+- мәннен кейін жол үзілімі болмайды
+
+Әйтпесе пәрмен `Json payload is valid but not in canonical lexical form` хабарымен тоқтайды. `echo` орнына `printf` пайдаланыңыз, себебі `echo` жол үзілімін қосады. `jq -cSj .` бар JSON файлдарының көпшілігін түрлендіреді:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+Бұл ереже рұқсаттың `payload` өрісіне де қолданылады. Оны қоршап тұрған JSON ішінде бос орындар мен жол үзілімдері болуы мүмкін.
 
 ## Оқиғалар {#events}
 
-Метадеректер өзгергенде деректер оқиғалары туындайды. Жалпы оқиға жүктемесі `MetadataChanged<Id>` болып табылады:
+Метадеректер өзгергенде деректер оқиғалары шығарылады. Жалпы оқиға мазмұны — `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -74,17 +96,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Интеграцияға маңызды болатын объектінің түрі немесе объектінің идентификаторы үшін тек метадеректер оқиғаларына жазылу үшін [деректер оқиғасы сүзгілері](/kk/blockchain/filters.md#data-event-filters) пайдаланыңыз.
+Кілт қосылғанда немесе алмастырылғанда `MetadataInserted`, ал өшірілгенде `MetadataRemoved` оқиғасы шығады.
+
+Интеграцияңызға маңызды нысан түрінің немесе нысан ID-інің метадерек оқиғаларына ғана жазылу үшін [деректер оқиғаларының сүзгілерін](/kk/blockchain/filters.md#data-event-filters) пайдаланыңыз.
 
 ## Сұраулар {#queries}
 
-Метадеректер сұралған объектінің бөлігі ретінде қайтарылады. Мысалы, пайдаланыңыз [`FindAccountById`](/kk/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/kk/reference/queries.md#domains-and-peers), немесе [`FindAssetDefinitionById`](/kk/reference/queries.md#assets-nfts-and-rwas). Пайдалану [`FindNfts`](/kk/reference/queries.md#assets-nfts-and-rwas) немесе [`FindNftsByAccountId`](/kk/reference/queries.md#assets-nfts-and-rwas) үшін NFTs, және [`FindRwas`](/kk/reference/queries.md#assets-nfts-and-rwas) үшін RWA көп. Содан кейін объектінің метадеректер өрісін оқыңыз. NFT сұрау жауаптары көрсетеді NFT `content` жазбаның метадеректері ретінде карта.
+Метадеректер сұралған нысанның бөлігі ретінде қайтарылады. Мысалы, [`FindAccountById`](/kk/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/kk/reference/queries.md#domains-and-peers) немесе [`FindAssetDefinitionById`](/kk/reference/queries.md#assets-nfts-and-rwas) пайдаланыңыз. NFT үшін [`FindNfts`](/kk/reference/queries.md#assets-nfts-and-rwas) немесе [`FindNftsByAccountId`](/kk/reference/queries.md#assets-nfts-and-rwas), ал RWA лоттары үшін [`FindRwas`](/kk/reference/queries.md#assets-nfts-and-rwas) пайдаланыңыз. Содан кейін нысанның метадерек өрісін оқыңыз. NFT сұрауларының жауаптары NFT `content` картасын жазба метадеректері ретінде көрсетеді.
 
-Метадеректер кілттері блокчейн тізілім күйінің бөлігі болып табылады, сондықтан оларды тұрақты ұстаңыз және JSON мәні сол нұсқаны айқын түрде жеткізе алатын кезде қосымшалық нұсқа өзгерістерін кілт атына енгізуден аулақ болыңыз.
+Метадерек кілттері тізілім күйінің бөлігі болып табылады, сондықтан оларды тұрақты ұстаңыз; JSON мәні нұсқаны айқын көрсете алатын болса, қолданбаға тән нұсқа өзгерістерін кілт атауына жазбаңыз.

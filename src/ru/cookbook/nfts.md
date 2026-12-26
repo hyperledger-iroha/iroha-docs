@@ -1,69 +1,72 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
 ## Результат {#outcome}
 
-Проверьте состояние Taira NFT, затем зарегистрируйте, обновите, передайте и выполните запрос уникального NFT в сгенерированной локальной сети. Рабочий процесс использует полностью квалифицированный `name$domain.dataspace` NFT идентификатор и канонические I105 идентификаторы владельцев.
+Просмотрите состояние NFT в Taira, затем зарегистрируйте, обновите, передайте и запросите уникальный NFT в сгенерированной локальной сети. В примере используются полный ID NFT вида `name$domain.dataspace` и канонические ID владельцев в формате I105.
 
 ## Предварительные требования {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 или более поздняя версия, и текущий `iroha` CLI.
-- Доступ только для чтения Taira.
-- Для записи используется сгенерированная локальная сеть из [Запуск Iroha](/ru/get-started/launch-iroha.md), с `./localnet/client.toml` и Torii на `http://127.0.0.1:8080`.
+- `curl`, `jq` и текущие бинарные файлы `iroha`, `kagami` и `musubi`.
+- Доступ к Taira только для чтения.
+- Для операций записи — сгенерированная локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) с файлом `./localnet/client.toml` и Torii по адресу `http://127.0.0.1:8080`.
 
 ## Шаги {#steps}
 
-### 1. Проверьте публичную коллекцию Taira {#_1-inspect-the-public-taira-collection}
+### 1. Изучите публичную коллекцию Taira {#_1-inspect-the-public-taira-collection}
 
-Пустая страница — это успешное чтение: это означает, что на запрашиваемой странице нет видимых NFTs.
+Пустая страница — это успешное чтение: на запрошенной странице просто нет видимых NFT.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs — это уникальные записи, а не числовые балансы. У них есть идентификатор, один владелец и компактная карта метаданных `content`.
+NFT — это уникальные записи, а не числовые балансы. У них есть ID, один владелец и компактный словарь значений JSON. Коллекция называет этот словарь `metadata`, а запись NFT и `iroha` CLI — `content`.
 
-### 2. Подготовьте локальные идентификаторы владельцев {#_2-prepare-local-owner-ids}
+### 2. Подготовьте локальные ID владельцев {#_2-prepare-local-owner-ids}
 
-Пример записи использует зарегистрированный домен `wonderland.universal`. Выведите настроенный полномочный субъект без раскрытия его приватного ключа, затем выберите другой зарегистрированный аккаунт в качестве пункта назначения для передачи.
+Каждый NFT относится к домену, и регистрировать в нём NFT может владелец домена. Получите домен для аккаунта локального клиента:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-Разделитель `$` принадлежит текстовой форме NFT. Сохраняйте полный домен `wonderland.universal` и суффикс пространства данных.
+Выведите ID аккаунта клиента, не раскрывая его закрытый ключ, затем создайте второй аккаунт, который получит NFT:
+
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
+
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+Если вы уже выполняли другой рецепт в этой сети, пропустите команды `musubi`, `kagami` и `account register` и только задайте переменные.
+
+Разделитель `$` входит в текстовую форму NFT. Сохраняйте полный суффикс домена и пространства данных `docs.universal`.
 
 ### 3. Зарегистрируйте NFT с начальным содержимым {#_3-register-the-nft-with-initial-content}
 
-Файл CLI считывает начальный объект JSON из стандартного ввода. Текущий полномочный субъект становится владельцем.
+CLI читает начальный объект JSON из стандартного ввода. Владельцем становится текущий полномочный аккаунт.
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. Обновите карту содержания {#_4-update-the-content-map}
+### 4. Обновите содержимое по ключам {#_4-update-the-content-map}
 
-Значения метаданных — JSON. Установка ключа вставляет или заменяет эту одну запись; она не заменяет всю запись NFT.
+Значения метаданных имеют формат JSON. Установка ключа добавляет или заменяет только эту запись; она не заменяет всю запись NFT.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. Передать право собственности {#_5-transfer-ownership}
+### 5. Передайте владение {#_5-transfer-ownership}
 
-Укажите оба канонических идентификатора учетной записи I105. Псевдоним должен быть разрешен, прежде чем он будет использоваться как `--from` или `--to`.
+Укажите оба канонических ID аккаунтов I105. Псевдоним нужно разрешить, прежде чем использовать его в `--from` или `--to`.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -102,70 +105,74 @@ iroha --config "$LOCAL_CONFIG" \
 
 ::: warning Граница разрешений
 
-На Taira для каждой записи также нужны `--metadata ./taira.tx-metadata.json` и явно указанный плательщик комиссии. Регистрацию, передачу, удаление и обновление метаданных проверяет активная среда выполнения (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` и `CanModifyNftMetadata` в стандартном наборе разрешений). Используйте домен, назначенный вашему приложению, либо выполняйте это руководство только в localnet.
+Те же команды работают в Taira с `taira.client.toml` и доменом, который арендует там ваш аккаунт. Аккаунту, который не владеет доменом или NFT, нужно точное разрешение: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` или `CanModifyNftMetadata`.
 
 :::
 
-Для рабочих процессов, принадлежащих контракту, Kotodama предоставляет типизированные вызовы хост-функций NFT. Ниже приведен точный артефакт теста жизненного цикла, скомпилированный и выполненный с помощью закрепленного теста документации IVM:
+### 6. Используйте NFT в контракте {#_6-use-nfts-in-a-contract}
+
+Для процессов, которыми управляет контракт, Kotodama предоставляет типизированные вызовы хоста для NFT. Этот пример регистрирует NFT, передаёт его, обновляет его содержимое и удаляет его:
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-Два фиксированных значения I105 являются артефактами тестирования на стороне сервера; тестовый исполнитель регистрирует назначение до выполнения. Они не являются `CURRENT_OWNER` и `NEW_OWNER` из пошагового руководства CLI. Для контракта приложения предоставьте его актуальные канонические аккаунты, затем скомпилируйте, протестируйте, задеплойте и вызовите его через [Умные контракты](./smart-contracts.md). Не отправляйте непроверенный байт-код в Taira, и помните, что выполнение контракта все равно проходит проверку авторизации программного времени выполнения.
+Два постоянных ID аккаунтов — это тестовые значения, а не `CURRENT_OWNER` и `NEW_OWNER` из примера для CLI. В контракте приложения принимайте аккаунты как аргументы, затем скомпилируйте, протестируйте, разверните и вызовите контракт, следуя разделу [Смарт-контракты](./smart-contracts.md). Контракт действует от имени собственного аккаунта в реестре, поэтому этому аккаунту нужны права на домен и на NFT.
 
-## Проверить {#verify}
+## Проверка {#verify}
 
-Прочитайте NFT напрямую и убедитесь, что его владелец изменился, а содержимое осталось прикрепленным:
+Прочитайте NFT напрямую и убедитесь, что его владелец изменился, а содержимое осталось при нём:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-Если CLI оборачивает запись в контейнер данных для вывода, проверьте JSON один раз и примените утверждение к содержащемуся объекту NFT. Авторитетными инвариантами являются `id`, `owned_by` и `content`.
+Чтобы найти все NFT, которыми владеет аккаунт, отфильтруйте коллекцию:
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## Устранение неполадок {#troubleshooting}
 
-- `name$domain` может по умолчанию использовать универсальное пространство данных в некоторых парсерах, но идентификаторы рецептов и приложений должны использовать явную форму `name$domain.dataspace`.
-- Повторная регистрация того же ID NFT отклоняется. Используйте новую локальную сеть или выберите стабильный новый ID для отдельной записи.
-- Входные метаданные должны быть допустимыми JSON на стандартном вводе. Строка оболочки без кавычек JSON не является значением метаданных.
-- Перевод, подписанный счетом, отличным от текущего владельца, требует точного разрешения; изменение `--from` не изменяет криптографического подписанта.
-- После передачи исходному клиенту может быть запрещено изменять или отменять регистрацию NFT. Используйте криптографическую подпись нового владельца или уполномоченного контролера.
-- Taira может возвращать пустую коллекцию NFT. Не рассматривайте `items: []` как доказательство того, что инструкции NFT недоступны.
+- Всегда записывайте ID NFT в полной форме `name$domain.dataspace`. В командной оболочке заключайте его в одинарные кавычки, чтобы `$` не раскрывался.
+- Повторная регистрация того же ID NFT отклоняется. Используйте новую локальную сеть или выберите постоянный новый ID для отдельной записи.
+- На стандартный ввод нужно подавать метаданные в правильном формате JSON. Строка оболочки без кавычек JSON не является значением метаданных.
+- Для передачи, подписанной не текущим владельцем, а другим аккаунтом, нужно точное разрешение; изменение `--from` не меняет подписанта.
+- После передачи исходный клиент может лишиться права изменять NFT или отменять его регистрацию. Используйте подписанта нового владельца или авторизованный контролирующий аккаунт.
+- Taira может вернуть пустую коллекцию NFT. Не считайте `items: []` доказательством того, что инструкции NFT недоступны.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [NFT интеграционные тесты на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT тесты технического вызова хоста на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Точный артефакт теста жизненного цикла Kotodama NFT на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/ru/blockchain/nfts.md)
+- [Интеграционные тесты NFT на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [Тесты вызовов хоста Kotodama для NFT на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Точные тестовые данные жизненного цикла NFT для Kotodama на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/ru/blockchain/nfts.md)
 - [Метаданные](/ru/blockchain/metadata.md)
 - [Инструкции](/ru/blockchain/instructions.md)
 - [Токены разрешений](/ru/reference/permissions.md)

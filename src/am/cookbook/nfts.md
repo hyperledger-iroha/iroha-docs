@@ -1,69 +1,72 @@
 ---
 translation_locale: am
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
 ## ውጤት {#outcome}
 
-Taira NFT ሁኔታን ይፈትሹ፣ ከዚያ በመነጨ የአካባቢ አውታረ መረብ ላይ ልዩ NFT ይመዝገቡ፣ ያዘምኑ፣ ያስተላልፉ እና ይጠይቁ። የስራ ሂደቱ ሙሉ ብቃት ያለው `name$domain.dataspace` NFT መታወቂያ እና ነጠላ ፕሮቶኮል-ደረጃ I105 የባለቤት መታወቂያዎችን ይጠቀማል።
+በTaira ላይ ያለውን የNFT ሁኔታ ይመርምሩ። ከዚያ በፈጠሩት የአካባቢ አውታረ መረብ ላይ ልዩ NFT ይመዝግቡ፣ ያዘምኑ፣ ያስተላልፉና በንባብ ጥያቄ ያግኙት። ሂደቱ ሙሉ ስያሜውን በ`name$domain.dataspace` ቅርጽ የያዘ የNFT ID እና የባለቤቶቹን መደበኛ የI105 ID ይጠቀማል።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ፣ እና የአሁኑ `iroha` CLI።
-- ተነባቢ ብቻ Taira መዳረሻ።
-- ለመጻፍ፣ ከ[አስጀምር Iroha](/am/get-started/launch-iroha.md)፣ `./localnet/client.toml` እና Torii በ`http://127.0.0.1:8080` ላይ የመነጨ የአካባቢ አውታረ መረብ።
+- `curl`፣ `jq` እና የአሁኑ ስሪት የ`iroha`፣ `kagami` እና `musubi` ሁለትዮሽ ፋይሎች።
+- ለንባብ ብቻ የሚያገለግል የTaira መዳረሻ።
+- ለመጻፍ፣ በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) መሠረት የተፈጠረ፣ `./localnet/client.toml` ያለውና Torii በ`http://127.0.0.1:8080` የሚሠራበት የአካባቢ አውታረ መረብ።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. የህዝብን Taira ስብስብ ይፈትሹ {#_1-inspect-the-public-taira-collection}
+### 1. ይፋዊውን የTaira ስብስብ ይመርምሩ {#_1-inspect-the-public-taira-collection}
 
-ባዶ ገጽ የተሳካ ንባብ ነው በተጠየቀው ገጽ ላይ ምንም የሚታይ NFTs የለም ማለት ነው።
+ባዶ ገጽ ከተመለሰ የንባብ ክዋኔው ተሳክቷል። በጠየቁት ገጽ ላይ ለእርስዎ የሚታዩ NFT የሉም ማለት ነው።
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs ልዩ መዝገቦች እንጂ የቁጥር ቀሪ ሒሳቦች አይደሉም።. መታወቂያ፣ ነጠላ ባለቤት እና የታመቀ `content` ሜታዳታ ካርታ አላቸው።
+NFT እያንዳንዳቸው የራሳቸው ልዩ ማንነት ያላቸው የመዝገብ ግቤቶች እንጂ በቁጥር የሚገለጹ ቀሪ ሒሳቦች አይደሉም። እያንዳንዳቸው ID፣ አንድ ባለቤትና ቁልፎችን ከJSON እሴቶች ጋር የሚያዛምድ አነስተኛ ስብስብ አላቸው። በግቤቶቹ ስብስብ ውስጥ ይህ ዝምድና `metadata` ይባላል። የNFT ግቤቱና `iroha` CLI ደግሞ `content` ይሉታል።
 
-### 2. የአካባቢ ባለቤት መታወቂያዎችን ያዘጋጁ {#_2-prepare-local-owner-ids}
+### 2. በአካባቢዎ የባለቤቶችን ID ያዘጋጁ {#_2-prepare-local-owner-ids}
 
-የመፃፍ ምሳሌ ተመዝግቦ የገባውን `wonderland.universal` ጎራ ይጠቀማል። የግል ቁልፉን ሳያጋልጡ የተዋቀረውን የፈቃድ ባለቤት ያውጡ፣ ከዚያ ሌላ የተመዘገበ መለያ እንደ ማስተላለፊያ መድረሻ ይምረጡ።
+NFT የአንድ ጎራ አካል ነው። የጎራው ባለቤት በውስጡ NFT መመዝገብ ይችላል። ለአካባቢው ደንበኛ መለያ ጎራ ያግኙ፦
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-የ `$` መለያያ የ NFT ጽሑፍ ቅርጽ አካል ነው። ሙሉውን `wonderland.universal` የጎራ እና የመረጃ ቦታ ቅጥያ ይጠብቁ።
+የደንበኛውን የግል ቁልፍ ሳይገልጡ የመለያውን ID ያመንጩ፣ ከዚያም NFTን የሚቀበል ሁለተኛ መለያ ይፍጠሩ፦
 
-### 3. NFT በመጀመሪያው ይዘት ያስመዝግቡ {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI የመጀመሪያውን JSON ነገር ከመደበኛ ግቤት ያነባል። የአሁኑ የፍቃድ ዋና ባለቤት ይሆናል።
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+በዚህ መረብ ላይ ሌላ የኮድ ምሳሌ አስኪደው ከሆነ የ`musubi`፣ `kagami` እና `account register` ትእዛዞችን ይዝለሉና የተለዋዋጮቹን እሴቶች ብቻ ይወስኑ።
+
+የ`$` መለያያ የNFT የጽሑፍ ቅርጽ አካል ነው። ጎራውንና የውሂብ ቦታውን የሚያካትተውን `docs.universal` የኋላ ቅጥያ ሙሉ በሙሉ ያቆዩ።
+
+### 3. NFT ከመነሻ ይዘቱ ጋር ይመዝግቡ {#_3-register-the-nft-with-initial-content}
+
+CLI የመጀመሪያውን የJSON ኦብጀክት ከመደበኛው ግቤት ያነባል። በአሁኑ ጊዜ ኃላፊነት ያለበት መለያ ባለቤት ይሆናል።
 
 ```bash
 printf '%s\n' \
@@ -75,10 +78,10 @@ printf '%s\n' \
 
 ### 4. የይዘት ካርታውን ያዘምኑ {#_4-update-the-content-map}
 
-የሜታዳታ እሴቶች JSON ናቸው። ቁልፍ ማቀናበር ያንን አንድ ግቤት ያስገባል ወይም ይተካዋል; ሙሉውን NFT መዝገብ አይተካም።
+የሜታዳታ እሴቶች በJSON ቅርጽ ይቀመጣሉ። ለቁልፍ እሴት ሲሰጡ የሚጨመረው ወይም የሚተካው ያ አንድ ግቤት ብቻ ነው። ሙሉው የNFT መዝገብ አይተካም።
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -89,7 +92,7 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
 
 ### 5. ባለቤትነትን ያስተላልፉ {#_5-transfer-ownership}
 
-ሁለቱንም ነጠላ ፕሮቶኮል-መደበኛ I105 መለያ መታወቂያዎችን ያቅርቡ። ተለዋጭ ስም እንደ `--from` ወይም `--to` ከመጠቀሙ በፊት መፈታት አለበት።
+ሁለቱንም መደበኛ የI105 መለያ ID ያቅርቡ። ተለዋጭ ስምን ለ`--from` ወይም ለ`--to` ከመጠቀምዎ በፊት የሚወክለውን መለያ ማግኘት አለብዎት።
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,72 +103,76 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning የፍቃድ ወሰን
+::: warning የፈቃድ ወሰን
 
-በ Taira ላይ፣ እያንዳንዱ የመጻፍ ክዋኔ `--metadata ./taira.tx-metadata.json` እና ግልጽ ክፍያ ከፋይ ያስፈልገዋል። ምዝገባ፣ ማስተላለፍ፣ ማስወገድ እና ሜታዳታ ዝመናዎች በነቃ የሶፍትዌር አፈፃፀም የተረጋገጡ ናቸው አካባቢ (`CanRegisterNft`፣ `CanTransferNft`፣ `CanUnregisterNft` እና `CanModifyNftMetadata` በነባሪው የፍቃድ ወለል ላይ)። ለመተግበሪያዎ የተመደበውን ጎራ ይጠቀሙ ወይም ይህን የእግር ጉዞ በlocalnet ላይ ያቆዩት።
+ተመሳሳይ ትእዛዞች በTaira ላይ በ`taira.client.toml` እና መለያዎ እዚያው በኪራይ በያዘው ጎራ ይሠራሉ። የጎራው ወይም የNFT ባለቤት ላልሆነ መለያ ለክዋኔው የተወሰነው ፈቃድ ያስፈልገዋል። ይኸውም `CanRegisterNft`፣ `CanTransferNft`፣ `CanUnregisterNft` ወይም `CanModifyNftMetadata` ነው።
 
 :::
 
-በኮንትራት ባለቤትነት ለተያዙ የስራ ፍሰቶች፣ Kotodama የተተየቡ NFT የአስተናጋጅ ተግባር ጥሪዎችን ያጋልጣል። የሚከተለው በተሰካው IVM የሰነድ ሙከራ የተጠናቀረ እና የተተገበረው ትክክለኛው የህይወት ኡደት የሙከራ አብነት ነው።
+### 6. በውል ውስጥ NFT ይጠቀሙ {#_6-use-nfts-in-a-contract}
+
+ውሉ ራሱ ለሚያስተዳድራቸው የሥራ ሂደቶች Kotodama የውሂብ ዓይነታቸው የተወሰነላቸውን የNFT አስተናጋጅ ጥሪዎች ያቀርባል። ይህ ምሳሌ NFT ይመዘግባል፣ ያስተላልፋል፣ ይዘቱን ያዘምናል፣ ከዚያም ያስወግደዋል፦
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-ሁለቱ ቋሚ I105 እሴቶች የላይኛው ተፋሰስ የሙከራ አብነቶች ናቸው; የሙከራ ሯጩ ከመፈጸሙ በፊት መድረሻውን ይመዘግባል. እነሱ `CURRENT_OWNER` እና `NEW_OWNER` ከ CLI የእግር ጉዞ አይደሉም። ለመተግበሪያ ውል ትክክለኛውን ነጠላ ፕሮቶኮል-መደበኛ መለያዎችን ያቅርቡ፣ ከዚያ ያጠናቅሩ፣ ይፈትሹ፣ ያሰማሩ እና በ[ብልጥ ኮንትራቶች](./smart-contracts.md) በኩል ይጥራሉ። ያልተገመገመ ባይት ኮድ ለ Taira አያስገቡ፣ እና የኮንትራት አፈፃፀም አሁንም የሶፍትዌር ማስፈጸሚያ አካባቢ ፍቃድ እንደሚያልፍ ያስታውሱ።
+ሁለቱ ቋሚ የመለያ ID የሙከራ እሴቶች ናቸው። በCLI መመሪያው የተጠቀሱት `CURRENT_OWNER` እና `NEW_OWNER` አይደሉም። ለመተግበሪያ ውል መለያዎቹን እንደ ግቤት ይቀበሉ። ከዚያ [ስማርት ውሎች](./smart-contracts.md) ላይ የተገለጸውን ተከትለው ውሉን በኮምፓይለር ያዘጋጁ፣ ይሞክሩ፣ ያሰማሩና ይጥሩት። ውሉ በራሱ የመዝገብ መለያ ስለሚሠራ መለያው በጎራውና በNFT ላይ ሥልጣን ያስፈልገዋል።
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-NFT ን በቀጥታ ያንብቡ እና ይዘቱ ተያይዞ እያለ ባለቤቱ እንደተለወጠ ያረጋግጡ -
+NFT-ን በቀጥታ ያንብቡና ባለቤቱ መቀየሩንና ይዘቱ እንደተያያዘበት መቆየቱን ያረጋግጡ፦
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-CLI መዝገቡን በውጤት ውሂብ መያዣ ውስጥ ካጠቀለለ፣ JSON ን አንድ ጊዜ ይፈትሹ እና ማረጋገጫውን በያዘው NFT ነገር ላይ ይተግብሩ። ስልጣን ያላቸው የማይለዋወጡ `id`፣ `owned_by` እና `content` ናቸው።
+አንድ መለያ ባለቤት የሆነባቸውን NFT በሙሉ ለማግኘት ስብስቡን ያጣሩ፦
 
-## መላ ፍለጋ {#troubleshooting}
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
-- `name$domain` በአንዳንድ ተንታኞች ውስጥ ወደ ሁለንተናዊ የውሂብ ቦታ ነባሪ ሊሆን ይችላል፣ ነገር ግን የተግባር መመሪያ ስብስብ እና የመተግበሪያ መታወቂያዎች ግልጽ የሆነውን `name$domain.dataspace` ቅጽ መጠቀም አለባቸው።.
-- ተመሳሳይ NFT መታወቂያ ተደጋጋሚ ምዝገባ ውድቅ ተደርጓል። አዲስ localnet ይጠቀሙ ወይም ለተለየ መዝገብ የተረጋጋ አዲስ መታወቂያ ይምረጡ።
-- ሜታዳታ ግቤት በመደበኛ ግቤት ላይ የሚሰራ መሆን አለበት JSON JSON መጥቀስ የሌለበት የሼል ሕብረቁምፊ የሜታዳታ እሴት አይደለም።.
-- ከአሁኑ ባለቤት በሌላ መለያ የተፈረመ ዝውውር ግልጽ ፈቃድ ያስፈልገዋል; `--from`ን መቀየር ምስጠራ ፈራሚውን አይለውጠውም።
-- ከተላለፈ በኋላ፣ ዋናው ደንበኛ NFT እንዲቀይር ወይም እንዲመዘገብ ላይፈቀድለት ይችላል። የአዲሱን ባለቤት ምስጠራ ፈራሚ ወይም የተፈቀደለት ተቆጣጣሪ ይጠቀሙ።
-- Taira ባዶ NFT ስብስብ መመለስ ይችላል። `items: []` NFT መመሪያዎች አለመገኙን እንደ ማረጋገጫ አይያዙ።
+## ችግሮችን መፍታት {#troubleshooting}
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+- የNFT ID ሁልጊዜ በሙሉ `name$domain.dataspace` ቅርጽ ይጻፉ። በሼል ውስጥ `$` በተለዋዋጭ እሴት እንዳይተካ በነጠላ ጥቅሶች ያጥሩት።
+- ተመሳሳዩን የNFT ID እንደገና ለመመዝገብ የሚቀርብ ጥያቄ ውድቅ ይደረጋል። አዲስ የአካባቢ አውታረ መረብ ይጠቀሙ ወይም ለተለየ መዝገብ አዲስ ቋሚ ID ይምረጡ።
+- ሜታዳታው በመደበኛ ግቤት በትክክለኛ የJSON ቅርጽ መቅረብ አለበት። በJSON የጥቅስ ምልክቶች ያልተከበበ የሼል ሕብረቁምፊ የሜታዳታ እሴት አይደለም።
+- የንብረት ዝውውሩን የሚፈርመው ከአሁኑ ባለቤት ሌላ መለያ ከሆነ ለዝውውሩ የተወሰነው ፈቃድ ያስፈልገዋል። `--from` መቀየር ፈራሚውን አይቀይርም።
+- ከዝውውሩ በኋላ የቀድሞው ደንበኛ NFT-ን የመቀየር ወይም ምዝገባውን የመሰረዝ ፈቃድ ላይኖረው ይችላል። የአዲሱን ባለቤት ፈራሚ ወይም ፈቃድ ያለውን ተቆጣጣሪ ይጠቀሙ።
+- Taira ባዶ የNFT ስብስብ ሊመልስ ይችላል። `items: []` መመለሱን የNFT ትእዛዞች እንደማይገኙ የሚያሳይ ማስረጃ አድርገው አይውሰዱ።
 
-- [NFT በተሰካው የምንጭ-ኮድ ክለሳ ላይ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT በተሰካው የምንጭ-ኮድ ክለሳ ላይ የአስተናጋጅ-ቴክኒካዊ ጥሪ ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [ትክክለኛው Kotodama NFT የህይወት ዑደት የሙከራ አብነት በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/am/blockchain/nfts.md)
-- [ሜዳዳታ](/am/blockchain/metadata.md)
-- [መመሪያዎች](/am/blockchain/instructions.md)
-- [የፍቃድ ምልክቶች](/am/reference/permissions.md)
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
+
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የNFT የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የKotodama NFT የአስተናጋጅ ጥሪ ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የKotodama NFT የሕይወት ዑደት ትክክለኛ የሙከራ ውሂብ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/am/blockchain/nfts.md)
+- [ሜታዳታ](/am/blockchain/metadata.md)
+- [ትእዛዞች](/am/blockchain/instructions.md)
+- [የፈቃድ ቶከኖች](/am/reference/permissions.md)

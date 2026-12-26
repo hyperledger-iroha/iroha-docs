@@ -1,70 +1,70 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Объект Iroha NFT является уникальным распределённым реестровым объектом блокчейна с одним владельцем. Используйте NFTs, когда записи требуется собственная идентификация, метаданные, события жизненного цикла и семантика передачи прав собственности, но ей не нужен числовой баланс.
+NFT в Iroha — это уникальный объект реестра с одним владельцем. Используйте NFT, когда записи нужны собственная идентичность, метаданные, события жизненного цикла и передача владения, но не нужен числовой баланс.
 
-В отличие от числового [актив](/ru/blockchain/assets.md), NFT не имеет точности, политики выпуска активов или количеств по каждому аккаунту. NFT существует как один зарегистрированный объект, и владение отслеживается непосредственно на этом объекте.
+В отличие от числового [актива](/ru/blockchain/assets.md), у NFT нет точности, возможности выпуска и количеств на аккаунтах. NFT существует как один зарегистрированный объект, и владение учитывается прямо в этом объекте.
 
 ## Структура {#structure}
 
 Зарегистрированный `Nft` содержит:
 
-- `id`: an `NftId`
+- `id`: идентификатор `NftId`
 - `content`: метаданные, которые описывают NFT
 - `owned_by`: аккаунт, которому принадлежит NFT
 
-Поле `content` является картой `Metadata`. Делайте его компактным: храните там описательные поля, стабильные ссылки, криптографические хэши, URIs или SoraFS пути. Храните большие документы, медиа или часто изменяющееся состояние приложения вне цепочки и сохраняйте только проверяемую ссылку на NFT.
+Поле `content` — это словарь `Metadata`. Пусть он будет компактным: храните в нём описательные поля, постоянные ссылки, хеши, URI или пути SoraFS. Большие документы, медиафайлы и часто меняющееся состояние приложения храните вне реестра, а в NFT оставляйте только проверяемую ссылку.
 
-## Запустите этот рабочий процесс на Taira {#try-it-on-taira}
+## Попробуйте в Taira {#try-it-on-taira}
 
-Проверьте, есть ли в публичной Taira тестовой сети текущие записи NFT:
+Проверьте, есть ли сейчас записи NFT в публичной тестовой сети Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-Проверьте актуальный документ OpenAPI на предмет маршрутов NFT, открытых узлом:
+Найдите в действующем документе OpenAPI маршруты NFT, которые предоставляет узел:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-Пустой массив `items` является допустимым ответом в публичной тестовой сети. Это означает, что на текущей странице нет NFTs, а не то, что инструкции NFT недоступны.
+Пустой массив `items` — допустимый ответ в публичной тестовой сети. Он означает, что на текущей странице нет NFT, а не то, что инструкции NFT недоступны.
 
 ## NFT Идентификаторы {#nft-ids}
 
-`NftId` использует эту форму текста:
+Текстовая форма `NftId`:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-Например, `badge$docs.universal` идентифицирует `badge` NFT в домене `docs.universal`. Если пространство данных опущено, текущий парсер использует пространство данных `universal`, поэтому `badge$docs` разрешается как `badge$docs.universal`.
+Например, `badge$docs.universal` обозначает NFT `badge` в домене `docs.universal`. Если пространство данных не указано, парсер использует пространство данных `universal`, поэтому `badge$docs` разрешается в `badge$docs.universal`.
 
-Используйте стабильные имена для идентификаторов NFT. Идентификатор является идентичностью объекта, используемой инструкциями, запросами, разрешениями, фильтрами событий и ссылками на приложения.
+Используйте для ID NFT постоянные имена. ID — это идентичность объекта, которую используют инструкции, запросы, разрешения, фильтры событий и ссылки в приложениях.
 
 ## Жизненный цикл {#lifecycle}
 
-NFT операции жизненного цикла используют Iroha операции инструкции:
+Для операций жизненного цикла NFT используются специальные инструкции Iroha:
 
-- [`Register`](/ru/blockchain/instructions.md#un-register) создаёт NFT с инициалами `content`.
+- [`Register`](/ru/blockchain/instructions.md#un-register) создаёт NFT с начальным содержимым `content`. Владельцем становится подписывающий аккаунт.
 - [`Unregister`](/ru/blockchain/instructions.md#un-register) удаляет NFT.
-- [`Transfer`](/ru/blockchain/instructions.md#transfer) изменения `owned_by`.
-- [`SetKeyValue` и `RemoveKeyValue`](/ru/blockchain/instructions.md#setkeyvalue-removekeyvalue) обновить NFT метаданные.
+- [`Transfer`](/ru/blockchain/instructions.md#transfer) изменяет `owned_by`.
+- [`SetKeyValue` и `RemoveKeyValue`](/ru/blockchain/instructions.md#setkeyvalue-removekeyvalue) обновляют метаданные NFT.
 
-## Попробуйте это локально {#try-it-locally}
+## Попробуйте локально {#try-it-locally}
 
-Эти примеры предполагают, что вы запустили локальную сеть и у вас есть сгенерированная конфигурация клиента от [CLI руководство](/ru/get-started/operate-iroha-via-cli.md):
+В этих примерах предполагается, что вы запустили локальную сеть и у вас есть сгенерированная конфигурация клиента из [руководства по CLI](/ru/get-started/operate-iroha-via-cli.md). В командах, которые отправляют транзакцию, плательщик комиссии указан с помощью `--fee-payer authority`:
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,91 +72,97 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Сгенерированная локальная сеть уже настраивает `wonderland.universal` и его аренду SNS. Чтобы использовать другой домен, сначала создайте его с помощью декларативного рабочего процесса `app alias setup plan` и `app alias setup apply`, описанного в [Домены](/ru/blockchain/domains.md#registration).
+В сгенерированной локальной сети уже настроены `wonderland.universal` и его аренда SNS. Чтобы использовать другой домен, сначала создайте его декларативно с помощью команд `app alias setup plan` и `app alias setup apply`, как описано в разделе [Домены](/ru/blockchain/domains.md#registration).
 
-Зарегистрируйте NFT. Регистрация считывает исходное содержимое JSON из стандартного ввода:
+Зарегистрируйте NFT. При регистрации начальное содержимое JSON читается из стандартного ввода:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-Осмотрите NFT напрямую, а затем перечислите все NFTs с полными записями:
+Просмотрите сам NFT, а затем выведите список всех NFT:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
 Добавьте ключ метаданных и снова прочитайте NFT:
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Удалите ключ метаданных:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-По желанию передайте NFT. Используйте `ledger nft get`, чтобы узнать текущего владельца из `owned_by`, и используйте `ledger account list all`, чтобы найти идентификатор целевого аккаунта.
+При желании передайте NFT. Узнайте текущего владельца из поля `owned_by` с помощью `ledger nft get`, а ID аккаунта получателя найдите с помощью `account list`.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-Удалите пример NFT после пошагового руководства. Если вы его перенесли, либо перенесите обратно, либо отправьте команду отмены регистрации с конфигурацией учетной записи текущего владельца.
+Закончив работу с примером, удалите созданный в нём NFT. Владелец домена этого NFT может удалить его даже после передачи другому аккаунту:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
 ## Запросы и события {#queries-and-events}
 
-Использовать [`FindNfts`](/ru/reference/queries.md#assets-nfts-and-rwas) перечислить NFTs и [`FindNftsByAccountId`](/ru/reference/queries.md#assets-nfts-and-rwas) перечислить NFTs принадлежащий аккаунту.
+Используйте [`FindNfts`](/ru/reference/queries.md#assets-nfts-and-rwas), чтобы получить список NFT, [`FindNftById`](/ru/reference/queries.md#assets-nfts-and-rwas), чтобы прочитать один из них, и [`FindNftsByAccountId`](/ru/reference/queries.md#assets-nfts-and-rwas), чтобы получить список NFT, принадлежащих аккаунту.
 
-NFT регистрация, удаление, передача и обновления метаданных генерируют NFT события данных. Используйте фильтр событий данных `Nft` при подписке на изменения распределенного блокчейн-реестра или при создании триггеров, которые реагируют на события жизненного цикла NFT.
+Регистрация, удаление, передача и обновление метаданных NFT создают события данных NFT. Используйте фильтр событий данных `Nft`, когда подписываетесь на изменения реестра или создаёте триггеры, которые реагируют на события жизненного цикла NFT.
 
 ## Разрешения {#permissions}
 
-Поверхность разрешений по умолчанию включает токены, специфичные для NFT:
+Владелец домена управляет находящимися в нём NFT. Владелец NFT может передать его, но не может без токена изменить его содержимое или удалить его:
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| Действие | Кто может выполнить по умолчанию | Токен для другого аккаунта |
+| --- | --- | --- |
+| Зарегистрировать NFT | Владелец домена | `CanRegisterNft` |
+| Отменить регистрацию NFT | Владелец домена | `CanUnregisterNft` |
+| Передать NFT | Владелец NFT или владелец домена | `CanTransferNft` |
+| Изменить содержимое NFT | Владелец домена | `CanModifyNftMetadata` |
 
-Проверки разрешений выполняются активным проверяющим программного обеспечения во время выполнения, поэтому сеть может настраивать авторизацию, обновляя исполнитель. См. [Токены разрешений](/ru/reference/permissions.md) для текущего списка токенов по умолчанию.
+Соблюдение этих правил обеспечивает [исполнитель](/ru/blockchain/permissions.md#runtime-validators) сети, поэтому сеть может настроить авторизацию, обновив его. Список токенов по умолчанию см. в разделе [Токены разрешений](/ru/reference/permissions.md).
 
-## Выбор NFTs {#choosing-nfts}
+## Продажа NFT {#selling-nfts}
 
-Используйте NFT для записей, где важны уникальность и принадлежность:
+Простая передача не взимает плату. В модели данных есть и продажа по фиксированной цене: продавец предлагает NFT по определённой цене, а покупатель платит и получает его за один шаг. Исполнитель по умолчанию отклоняет эти инструкции. См. [Предложения NFT](/ru/blockchain/financial-instruments.md#nft-offers).
 
-- сертификаты, значки, лицензии и аттестации
+## Когда выбирать NFT {#choosing-nfts}
+
+Используйте NFT для записей, в которых важны уникальность и владение:
+
+- сертификаты, знаки отличия, лицензии и подтверждения
 - записи о членстве или доступе
-- записи приложений, привязанных к идентичности или принадлежащих учетной записи
-- ссылки на внецепочечные медиа, документы или технические манифесты
+- записи приложения, привязанные к идентичности или принадлежащие аккаунту
+- ссылки на медиафайлы, документы или манифесты вне реестра
 
-Используйте числовой актив для взаимозаменяемых балансов, а используйте простой [метаданные](/ru/blockchain/metadata.md), когда данные являются лишь компактным атрибутом существующего объекта реестра распределенной блокчейн-сети.
+Для взаимозаменяемых балансов используйте числовой актив, а если данные — это лишь компактный атрибут существующего объекта реестра, используйте обычные [метаданные](/ru/blockchain/metadata.md).
 
 См. также:
 

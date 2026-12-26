@@ -1,168 +1,208 @@
 ---
 translation_locale: he
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# רישומים של מצב ספר החשבונות {#query-ledger-state}
+# תשאול מצב ספר החשבונות {#query-ledger-state}
 
 ## התוצאה {#outcome}
 
-קראו משאבי JSON של Taira והפיקו מהם את השדות הדרושים, ולאחר מכן השתמשו בשאילתות Iroha בעלות טיפוס עם מסננים, עימוד לוגי, מיון, גדלי אחזור והמשך באמצעות סמן הנע קדימה בלבד. כמו כן, אל תסתמכו על projection של selector לפני שהשרת תומך בהערכת ה־tuple המועבר ב־`--select`.
+קראו דומיינים, חשבונות, נכסים, NFT ועסקאות עם מסננים, מיון, בחירת שדות ועימוד. תשתמשו באותה שפת שאילתות דרך HTTP, ב-CLI וב-Rust, ותקראו רשומות בודדות בשאילתה חתומה.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, והזרם `iroha` CLI.
-- גישה בקריאה בלבד Taira.
-- עבור דוגמאות של שאילתת טפסת חתומה, קונפיגציה לקלינט עבור Taira או רשת מקומית שנוצרה.
-- לדוגמה Rust, פרויקט מחובר לאותו תיקון מקור Iroha כמו רשת המטרה.
+- `curl`, `jq`, Node.js 24 וה-CLI הנוכחי `iroha`.
+- גישה לקריאה בלבד ל-Taira.
+- לדוגמאות של ה-CLI ושל Rust, תצורת לקוח ל-Taira או ל[רשת מקומית](/he/get-started/launch-iroha.md) שנוצרה בכלי.
+- לדוגמה ב-Rust, פרויקט שמקובע לאותה גרסת קוד של Iroha כמו רשת היעד.
 
-## צעדים {#steps}
+## שלבים {#steps}
 
-### דף דרך מקור ציבורי Taira {#_1-page-through-a-public-taira-resource}
+### 1. מעבר בין עמודים של משאב ציבורי ב-Taira {#_1-page-through-a-public-taira-resource}
 
-נתיבי משאבים שימושיים ללוחות מחוונים ולבדיקות smoke. בקשו JSON, הגבילו כל דף, ולאחר אימות התגובה הפיקו רק את השדות שהיישום צריך.
+כל אוסף מקבל את אותן בקרות:
+
+| בקרה | דוגמה | משמעות |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | השורות שיש להשאיר, בכתיבה כמו פסוקית `WHERE` של SQL |
+| `sort` | `-quantity,id` | מפתחות מיון; `-` פירושו סדר יורד |
+| `select` | `id,name` | השדות שיש להחזיר |
+| `limit` | `50` | מספר השורות בעמוד; ברירת המחדל היא 100, וצמתים מתירים עד 500 כברירת מחדל |
+| `cursor` | ה-`next_cursor` הקודם | המשך אחרי עמוד |
+| `include_total` | `true` | החזרה גם של המספר המדויק של השורות התואמות |
+
+עמוד מכיל `items` ו-`next_cursor`. קראו עמודים עד ש-`next_cursor` הוא `null`. עמוד יכול להיות קצר, ואפילו ריק, ועדיין לכלול סמן.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-זה... HTTP שימוש על פני השטח `limit` ו `offset`. לטיפול בהעלמה או הגבול `total` כרגיל כאשר הנתיב משתמש במצב ספור זול יותר.
+ספירה כוללת מחייבת סריקה מלאה, ולכן בקשו אותה רק כשאתם מציגים אותה.
 
-### 2. לנתח ולצבת בקשה מדבקת CLI {#_2-filter-and-batch-a-typed-cli-query}
-
-ה CLI מסדרת בקשה חוזרת טפסת ומעקבת לקורסורים של המשך הסרבר פנימית. כאן התוצאה ההגיונית מוגבלת לשורה אחת, בעוד `--fetch-size 1` שולחת את המפלגה המקסימלית שנלקחה בכל נסיעה הלוואה וחזרה.
+מסננים ארוכים מתאימים יותר לגוף של `POST`. בקשת `POST` יכולה גם לקבץ שורות ולחשב סכומים לכל קבוצה. הדוגמה הזאת סופרת את הדומיינים של כל בעלים:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-הסינון מתבצע לפני העימוד. השתמשו ב-predicates בעלי טיפוסים הייחודיים לשאילתה; לא ניתן להשתמש מחדש בבטחה ב-predicate של חשבון או נכס עבור domain.
+### 2. סינון ועבודה באצוות עם ה-CLI {#_2-filter-and-batch-with-the-cli}
 
-### 3. לסדר לפי מפתח מטא נתונים יציבים {#_3-sort-by-a-stable-metadata-key}
-
-סורטינג שאילתת טופס הוא לקסיקוגרפי על מפתח מטא נתונים אחד. פריטים ללא המפתח הזה עוקבים אחר הסדר מוגדר של זמן ההפעלה, אז השתמשו במפתח מלא באופן עקבי בכל הקולקציה.
+פקודות ה-`list` של ה-CLI מקבלות את אותן בקרות כאפשרויות:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-ה-CLI הכלול במאגר מנתח את ה-JSON של `--select` ומעביר את tuple ה-selector, אך ה-DSL הקל הנוכחי לשאילתות אינו מעריך את ה-selector בשרת. אל תבנו סביבו עדיין חוזה projection. השתמשו ב-projection בעל טיפוסים של SDK רק לאחר שה-runtime היעד תומך בו, או בצעו projection בצד הלקוח על התוצאה המאומתת באמצעות `jq` או JavaScript, כפי שמוצג לעיל.
+מסננים תומכים ב-`=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` ו-`is null`, בשילוב עם `and`, `or` ו-`not`. מחרוזות נכתבות במירכאות כפולות.
 
-### 4. תנו למשתתף Rust לעקוב אחרי מסמנים לא ברורים {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` עוקב אחרי כל סמן. עם `-o jsonl` הוא מדפיס שורה אחת לכל רשומה ככל שהעמודים מגיעים:
 
-`Pagination` מגביל את קבוצת התוצאות ההגיוניות. `FetchSize` שולח כל חבץ של שרת. המשתקף הובא שולח בקשות המשך בצורה גלויה באמצעות הקורסר שנוצר על ידי השליח.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. סינון לפי מטא-נתונים ובחירת שדות {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` פונה לרשומת מטא-נתונים אחת. סננו לפיה, מיינו לפיה או החזירו אותה. מפתח שאינו מזהה פשוט, הקיפו בגרשיים הפוכים:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. עימוד מ-Rust {#_4-page-from-rust}
+
+לקוח Rust בונה את אותה שאילתה מחלקים עם טיפוסים. `list_page` קוראת עמוד אחד, ו-`list` מחזירה איטרטור שמביא עמודים נוספים כשהוא זקוק להם:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` קשור ל-authority, מקומי לתהליך ומתקדם קדימה בלבד. לעולם אל תנתחו אותו, תיצרו אותו באופן מלאכותי, תשתפו אותו בין authorities או תשמרו אותו כ-resume token נייד בין מופעי Torii. אם תוקפו פג, הפעילו מחדש את השאילתה המקורית עם checkpoint מכוון ברמת היישום.
+### 5. קריאת רשומה אחת בשאילתה חתומה {#_5-read-one-record-with-a-signed-query}
 
-## לאמת {#verify}
+פקודות כגון `account get` ו-`ledger asset get` שולחות שאילתה חתומה לרשומה אחת. `ledger query stdin` שולחת כל שאילתה נתמכת כ-JSON, למשל את פרמטרי הרשת:
 
-הגדרת הדומיין המדויקת צריכה להחזיר רק `wonderland.universal`. בדוק את התוצאה במקום לספור מוצא מצליח CLI לבד:
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+החתימה מאפשרת לרשת להחזיר נתונים שרק החשבון שלכם רשאי לקרוא. [חומר העזר לשאילתות](/he/reference/queries.md) מפרט את סוגי השאילתות.
+
+## אימות {#verify}
+
+המסנן המדויק של הדומיין צריך להחזיר רק את `universal.universal`. אמתו את התוצאה, ואל תסתפקו ביציאה מוצלחת של ה-CLI:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-עבור שאילתות יישום בעלות עמודים, גם לבדוק כי IDs לא חוזרים על פני עמודים, הגבול הגיוני המבוקש אף פעם אינו מוגבל, והניסיון מחדש לאחר קורסר שעלה תקופה מתחיל מחדש מנקודת בדיקת מסומנת.
+בשאילתות יישום עם עימוד, בדקו גם שמזהים אינם חוזרים בין עמודים ושהקוד שלכם נעצר כש-`next_cursor` הוא `null`.
 
 ## פתרון בעיות {#troubleshooting}
 
-- חיפוש ייחודי לא מקבל מסנן, סורט, פגינציה או קבלת פרמטרים חוזרים. השתמש בקשירת רשימת המתאימה כאשר חוקים אלה נדרשים .
-- `fetch_size` הוא רמז של כיסוי שאינו אפס, לא הגבול הכולל לתוצאה. ההגדרה המקובלת הנוכחית היא `100`, והזמן הפועל מכחיש ערכים מעל מקסימום שלה.
-- cursor לא מוכר, שפג תוקפו או ששייך לגורם אחר אינו ניתן לשימוש חוזר במכוון. הפעילו מחדש את השאילתה; אל תנסו לתקן את הערך האטום.
-- מסדרת מטא-נתונים אינה מסדרת שדה כללית. אם בכל פריט לא יש את המפתח הנבחר, תעדו את סדר המפתח החסר או בחרו אסטרטגיה אחרת.
-- ה- CLI חותך ומעביר `--select`, אך המשרת הנוכחי אינו מעריך את תוספת הסלקטור הקלה. ליישם תחזית בצד הלקוח אלא אם כן תמיכה בסלקטור בצד המשרת היא מאובטחת עבור זמן ההפעלה המוצץ.
-- בקשות רחבות ללא גבולות מגבירות את עבודת הצמתים, זיכרון הלקוח, ואת הסיכון לחיים של הקורסר.
-- הפרמטרים של משאבי JSON הציבוריים והפרמטרים החתומים של שאילתות מטיפוס מוגדר קשורים זה לזה, אך אינם פורמטי סריאליזציה הניתנים להחלפה. העדיפו את SDK או CLI עבור מעטפות של שאילתות מטיפוס מוגדר.
+- `400 invalid_query` מפרטת את שמות הפרמטרים המותרים. כל בקרה יכולה להופיע פעם אחת בלבד.
+- `400 invalid_filter` נותנת את העמודה של שגיאת התחביר, או את שם השדה הקרוב ביותר כששדה אינו מוכר. ב-shell, הקיפו את כל המסנן בגרשיים בודדים.
+- `400 invalid_cursor` פירושה שהמסנן, המיון או הנתיב השתנו בין עמודים. התחילו שוב מן העמוד הראשון. `limit` ו-`select` רשאים להשתנות.
+- `signed_query_shape_not_admitted` פירושה ששאילתה חתומה ביקשה רשימה. השתמשו במקום זאת בפקודה של אוסף. שאילתות חתומות מקבלות סוגים של רשומה יחידה וכמה רשימות מלאות של מזהים.
+- `query_scan_limit_exceeded` פירושה שהשאילתה קוראת יותר מדי שורות. הוסיפו מסנן `id` או הסירו את `include_total`.
+- צומת ציבורי מחזיר רק נתונים ציבוריים לבקשה לא חתומה. שורה חסרה יכולה לנבוע מכלל נראות, ולא מאובייקט שאינו קיים.
 
-## מקור ומסמכים קשורים {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של עמודי דף תומכים בקורסר ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [ההתנהגות של בונה בקשת ובוחן ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [פרמטרים של בקשה ומודל קורסר ב-Pinned commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [המפרט של שאילתות אוסף בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [ה-JSON של שאילתות חתומות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [דוגמת Rust לשאילתת אוסף בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [שאילתות](/he/blockchain/queries.md)
-- [רשיון השאילתות](/he/reference/queries.md)
-- [JavaScript ו TypeScript ](/he/guide/tutorials/javascript.md)
+- [חומר עזר לשאילתות](/he/reference/queries.md)
+- [JavaScript ו-TypeScript](/he/guide/tutorials/javascript.md)

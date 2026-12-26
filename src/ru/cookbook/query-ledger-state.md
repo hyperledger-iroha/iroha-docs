@@ -1,168 +1,208 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Запрос состояния распределенного реестра блокчейна {#query-ledger-state}
+# Запрос состояния реестра {#query-ledger-state}
 
 ## Результат {#outcome}
 
-Чтение и проекция ресурсов Taira JSON, затем использование типизированных запросов Iroha с фильтрами, логической пагинацией, сортировкой, размерами выборки и продолжением с курсором только вперед. Вы также будете избегать зависимости от проекции селектора до того, как сервер оценит переданную кортеж `--select`.
+Читайте домены, аккаунты, активы, NFT и транзакции с фильтрами, сортировкой, выбором полей и постраничной выдачей. Вы примените один и тот же язык запросов через HTTP, в CLI и на Rust, а отдельные записи прочитаете подписанным запросом.
 
 ## Предварительные требования {#prerequisites}
 
 - `curl`, `jq`, Node.js 24 и текущий `iroha` CLI.
-- Доступ только для чтения Taira.
-- Для примеров подписанных типизированных запросов, конфигурация клиента для Taira или сгенерированной локальной сети.
-- Для примера Rust, проект закреплён за той же исходной ревизией Iroha, что и целевая сеть.
+- Доступ к Taira только для чтения.
+- Для примеров CLI и Rust — конфигурация клиента для Taira или сгенерированной [локальной сети](/ru/get-started/launch-iroha.md).
+- Для примера на Rust — проект, закреплённый на той же ревизии исходного кода Iroha, что и целевая сеть.
 
 ## Шаги {#steps}
 
-### 1. Просмотрите публичный Taira ресурс {#_1-page-through-a-public-taira-resource}
+### 1. Постранично прочитайте публичный ресурс Taira {#_1-page-through-a-public-taira-resource}
 
-Маршруты ресурсов полезны для панелей управления и первичных проверок. Запрашивайте JSON, привязывая на каждой странице, и выводите только те поля, которые нужны приложению после проверки ответа.
+Все коллекции принимают одинаковые параметры:
+
+| Параметр | Пример | Значение |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | какие строки оставить; записывается как предложение SQL `WHERE` |
+| `sort` | `-quantity,id` | ключи сортировки; `-` означает порядок по убыванию |
+| `select` | `id,name` | какие поля вернуть |
+| `limit` | `50` | строк на странице; по умолчанию 100, а узлы по умолчанию допускают до 500 |
+| `cursor` | предыдущий `next_cursor` | продолжить после страницы |
+| `include_total` | `true` | вернуть также точное число подходящих строк |
+
+Страница содержит `items` и `next_cursor`. Читайте страницы, пока `next_cursor` не станет равен `null`. Страница может быть неполной или даже пустой и всё равно иметь курсор.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Эта поверхность HTTP использует `limit` и `offset`. Рассматривайте пропущенный или ограниченный `total` как нормальный, когда маршрут использует более дешевый режим подсчета.
+Для подсчёта общего числа нужен полный просмотр, поэтому запрашивайте его, только если показываете его пользователю.
 
-### 2. Отфильтровать и объединить в партии типизированный запрос CLI {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI сериализует типизированный итерируемый запрос и внутри использует курсоры продолжения на сервере. Здесь логический результат ограничен одной строкой, в то время как `--fetch-size 1` контролирует максимальный объем пакета, получаемого за один обход.
+Длинные фильтры удобнее передавать в теле `POST`. `POST` также может группировать строки и вычислять итоги по группам. Этот запрос подсчитывает домены каждого владельца:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Фильтрация происходит до разбиения на страницы. Используйте предикаты с типами, специфичными для запроса; предикат для аккаунта или актива нельзя безопасно использовать повторно для домена.
+### 2. Фильтруйте и получайте данные пакетами через CLI {#_2-filter-and-batch-with-the-cli}
 
-### 3. Сортировать по стабильному ключу метаданных {#_3-sort-by-a-stable-metadata-key}
-
-Сортировка по введённому запросу выполняется лексикографически по одному ключу метаданных. Элементы без этого ключа следуют порядку, определённому средой выполнения программного обеспечения, поэтому используйте ключ, который заполнен последовательно во всей коллекции.
+CLI-команды `list` принимают те же параметры в виде опций:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-Зарегистрированный CLI анализирует `--select` JSON и переправляет кортеж селектора, но текущий облегчённый запрос DSL не выполняет оценку этого селектора на сервере. Пока не создавайте вокруг него контракт проекции. Используйте типизированную проекцию SDK только после того, как среда выполнения целевого программного обеспечения её поддерживает, или создавайте проверенный результат на стороне клиента с помощью `jq` или JavaScript, как указано выше.
+Фильтры поддерживают `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` и `is null` в сочетании с `and`, `or` и `not`. Строки заключаются в двойные кавычки.
 
-### 4. Позвольте итератору Rust следовать за непрозрачными курсорами {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` проходит по всем курсорам. С `-o jsonl` команда выводит по одной записи на строку по мере поступления страниц:
 
-`Pagination` ограничивает логический результат. `FetchSize` управляет каждой серверной партией. Возвращаемый итератор прозрачно отправляет запросы на продолжение, используя курсор, сгенерированный сервером.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. Фильтруйте по метаданным и выбирайте поля {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` обозначает одну запись метаданных. По ней можно фильтровать и сортировать, её можно вернуть. Ключ, который не является простым идентификатором, заключайте в обратные кавычки:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Читайте страницы из Rust {#_4-page-from-rust}
+
+Клиент Rust строит тот же запрос из типизированных частей. `list_page` читает одну страницу, а `list` возвращает итератор, который загружает следующие страницы по мере надобности:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-А `ForwardCursor` привязан к авторизации, локален для процесса и только для пересылки. Никогда не анализируйте его, не синтезируйте, не делитесь им между субъектами авторизации и не сохраняйте его в качестве переносимого токена резюме между экземплярами Torii. Если он истекает, перезапустите исходный запрос с осознанной контрольной точкой на уровне приложения.
+### 5. Прочитайте одну запись подписанным запросом {#_5-read-one-record-with-a-signed-query}
 
-## Проверить {#verify}
+Такие команды, как `account get` и `ledger asset get`, отправляют подписанный запрос одной записи. `ledger query stdin` отправляет в формате JSON любой поддерживаемый запрос, например запрос параметров сети:
 
-Точный фильтр домена должен возвращать только `wonderland.universal`. Проверьте результат, а не только успешный выход CLI:
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+Подпись позволяет сети вернуть данные, которые может читать только ваш аккаунт. Типы запросов перечислены в [справочнике по запросам](/ru/reference/queries.md).
+
+## Проверка {#verify}
+
+Точный фильтр по домену должен вернуть только `universal.universal`. Проверяйте сам результат, а не только успешное завершение CLI:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Для запросов к приложениям с пагинацией также проверьте, что идентификаторы не повторяются на разных страницах, запрошенный логический лимит никогда не превышается, а повторная попытка после истечения срока действия курсора начинается с задокументированной контрольной точки.
+Для запросов приложения с постраничной выдачей проверьте также, что ID не повторяются на разных страницах и что ваш код останавливается, когда `next_cursor` равен `null`.
 
 ## Устранение неполадок {#troubleshooting}
 
-- Одиночный запрос не принимает итерируемые параметры фильтра, сортировки, постраничного отображения или выборки. Используйте соответствующий список запросов, когда необходимы эти элементы управления.
-- `fetch_size` является подсказкой для ненулевой партии, а не пределом общего результата. Текущее значение по умолчанию — `100`, и время выполнения программного обеспечения отклоняет значения выше его максимума.
-- Неизвестный, истёкший или внешний курсор специально не предназначен для повторного использования. Перезапустите запрос; не пытайтесь исправить непрозрачное значение.
-- Сортировка метаданных не является общей сортировкой по полям. Если каждый элемент не содержит выбранный ключ, зафиксируйте порядок отсутствующих ключей или выберите другую стратегию.
-- CLI анализирует и пересылает `--select`, но текущий сервер не оценивает легковесный кортеж селектора. Применяйте проекцию на стороне клиента, если поддержка селектора на стороне сервера не подтверждена для развернутого программного окружения.
-- Широкие неограниченные запросы увеличивают нагрузку на сетевых участников, используют больше памяти клиента и повышают риск длительного существования курсора. Установите логическое ограничение и размер выборки, соответствующий потребителю.
-- Публичные параметры ресурса JSON и подписанные параметры типизированного запроса связаны, но не являются взаимозаменяемыми форматами сериализации. Предпочитайте SDK или CLI для контейнеров данных типизированного запроса.
+- `400 invalid_query` перечисляет допустимые имена параметров. Каждый параметр может встречаться только один раз.
+- `400 invalid_filter` указывает столбец синтаксической ошибки или, если поле неизвестно, наиболее близкое имя поля. В командной оболочке заключайте весь фильтр в одинарные кавычки.
+- `400 invalid_cursor` означает, что между страницами изменились фильтр, сортировка или путь. Начните снова с первой страницы. `limit` и `select` менять можно.
+- `signed_query_shape_not_admitted` означает, что подписанный запрос потребовал список. Используйте вместо него команду коллекции. Подписанные запросы принимают типы, возвращающие одну запись, и несколько полных списков ID.
+- `query_scan_limit_exceeded` означает, что запрос читает слишком много строк. Добавьте фильтр по `id` или уберите `include_total`.
+- На неподписанный запрос публичный узел возвращает только публичные данные. Отсутствующая строка может объясняться правилом видимости, а не отсутствием объекта.
 
-## Исходные и сопутствующие документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Интеграционные тесты постраничной навигации с использованием курсора на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Поведение конструктора запросов и селектора при закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Параметры запроса и модель курсора на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [Спецификация запросов к коллекциям на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [JSON подписанного запроса на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [Пример запроса к коллекции на Rust на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
 - [Запросы](/ru/blockchain/queries.md)
-- [Справка по запросу](/ru/reference/queries.md)
+- [Справочник по запросам](/ru/reference/queries.md)
 - [JavaScript и TypeScript](/ru/guide/tutorials/javascript.md)

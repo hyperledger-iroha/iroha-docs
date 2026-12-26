@@ -1,20 +1,22 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a218239d9f4e14a513b895267b9b20b21a5fba021b0b97c013dab7e5be50a97f
+translation_source_hash: ab16c8ebd27bff47a18a8930aa238de5e65362026d32472b11e2a07e4c610e15
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Swift နှင့် iOS {#swift-and-ios}
 
-နိုင်ငံတကာ Swift SDK Upstream အလုပ်ခွင်က ပို့ပေးတာက `IrohaSwift` Swift အောက်ပါ package ကို `IrohaSwift/`. ၎င်းရဲ့ Package Technical Manifesto မှာ စာကြည့်တိုက်ထုတ်ကုန် သုံးခုကို သတ်မှတ်ထားပါတယ်။`IrohaSwift`, `IrohaSwiftMobileTransports`, နှင့် `IrohaSwiftTransferUI`နှင့် iOS 15+ နှင့် macOS 12+ ကို ရည်မှန်းထားသည် Swift ကိရိယာများ 5.9.
+မူလအလုပ်နေရာမှ ဖြန့်ချိသည့် Swift SDK သည် `IrohaSwift/` အောက်ရှိ `IrohaSwift` Swift ပက်ကေ့ချ် ဖြစ်သည်။ ၎င်း၏ ပက်ကေ့ချ် အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် `IrohaSwift`၊ `IrohaSwiftMobileTransports` နှင့် `IrohaSwiftTransferUI` ဟူသည့် လိုက်ဘရီသုံးခုကို သတ်မှတ်ထားပြီး Swift ကိရိယာများ ဗားရှင်း 5.9 ဖြင့် iOS 15+ နှင့် macOS 12+ အတွက် ရည်ရွယ်တည်ဆောက်ထားသည်။
 
-ပဲခူးက ဒေသခံကို မူတည်တယ်။ `NoritoBridge` ဘိုင်နရီ ရည်မှန်းချက်။ ပါကတ်အဖြေကို validates `../dist/NoritoBridge.xcframework` မတည်ဆောက်ခင်၊ ငွေချေးမှု (သို့) Connect crypto paths တွေက ဒေသခံ သင်္ကေတတွေ မတင်တဲ့အခါ တံတားမရနိုင်တဲ့အမှားတွေကို ပစ်လွှတ်တယ်။
+iPhone၊ iPad သို့မဟုတ် Mac အက်ပ်မှ လယ်ဂျာအခြေအနေကို ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်၊ ဖြစ်ရပ်များ ဆက်တိုက်ရယူရန်နှင့် ဝေါလက်တစ်ခုသို့ ချိတ်ဆက်ရန် ၎င်းကို သုံးပါ။
 
-## Swift Package Manager ကို {#swift-package-manager}
+ပက်ကေ့ချ်သည် စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် `NoritoBridge` ဘိုင်နရီပေါ်တွင် မှီခိုသည်။ မှီခိုသည့် ပက်ကေ့ချ်များကို ရွေးချယ်သတ်မှတ်ရာတွင် မတည်ဆောက်မီ `NoritoBridge.xcframework` ဖိုင်ကို စစ်ဆေးသည်။ မူရင်းသင်္ကေတများကို ခေါ်တင်မထားလျှင် ထရန်ဇက်ရှင် သို့မဟုတ် Connect အတွက် လျှို့ဝှက်ကုဒ်ဆိုင်ရာ လုပ်ဆောင်ချက်များက ချိတ်ဆက်ပေးသည့် မော်ဂျူးကို သုံးမရကြောင်း အမှားပြသည်။
 
-စစ်ဆေးထားတဲ့ အလုပ်ခွင်တစ်ခုနဲ့ ဆောက်လုပ်တဲ့အခါ ဒေသတွင်း `IrohaSwift/` package directory မှာ SwiftPM ကို ညွှန်ပြပါ။ `Package.swift` ကသုံးတဲ့ package ID ဟာ `IrohaSwift` ပါ။
+## Swift Package Manager အသုံးပြုခြင်း {#swift-package-manager}
+
+ရယူထားသော အလုပ်နေရာမိတ္တူကို အခြေခံ၍ ရေးသားရာတွင် SwiftPM ကို စက်တွင်းရှိ `IrohaSwift/` ပက်ကေ့ချ်ဖိုင်တွဲသို့ ညွှန်ပေးပါ။ `Package.swift` က သုံးသည့် ပက်ကေ့ချ်အမှတ်အသားမှာ `IrohaSwift` ဖြစ်သည်။
 
 ```swift
 dependencies: [
@@ -30,42 +32,75 @@ targets: [
 ]
 ```
 
-သင့် app အတွက် လမ်းကြောင်းကို ပြင်ပါ။ လက်ရှိ `examples/ios/ConnectMinimalApp` လမ်းကြောင်းကို ဖြစ်နေပုံအတိုင်း မကူးယူပါနဲ့။ အဲဒီနည်းပညာထုတ်ပြန်ချက်မှာ `../../IrohaSwift` ကို `examples/IrohaSwift` သို့ ဖြေရှင်းပေးပါတယ်။
+သင့်အက်ပ်နှင့် ကိုက်ညီအောင် ဖိုင်လမ်းကြောင်းကို ပြင်ပါ။ `vendor/nearby` နှင့် `vendor/boringssl-swiftpm` ရှိ မူရင်းကုဒ်ပက်ကေ့ချ်များကို သုံးသဖြင့် ပက်ကေ့ချ်ကို ရယူထားသော မူရင်းကုဒ်မိတ္တူအတွင်း ထားပါ။
 
-Package ကို ဖြေရှင်းမပေးခင် တံတားဟာ workspace root မှာရှိတာကို သေချာအောင်လုပ်ပါ။
+### စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ချိတ်ဆက်မော်ဂျူး တည်ဆောက်ခြင်း {#build-the-native-bridge}
+
+Xcode အပြည့်အစုံ၊ Python 3.12 နှင့် Apple စနစ်များအတွက် တည်ဆောက်နိုင်သော Rust 1.99.1 လိုအပ်သည်။ အော့ဖ်လိုင်းဖြင့် တည်ဆောက်သဖြင့် Rust က မှီခိုသည့် ပက်ကေ့ချ်များကို ဦးစွာ ရယူပါ။
 
 ```bash
 cd /path/to/iroha
-make bridge-xcframework
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-`dist/NoritoBridge.xcframework` ကိုထုတ်ပေးပြီး `IrohaSwift/Package.swift` ကတော့ `../dist/NoritoBridge.xcframework` လို့ခေါ်ပါတယ်။
+`MOBILE_SDK_WALLET_RUNTIME` တန်ဖိုးနှစ်ခုက အက်ပ်က လက်ခံမည့် Kagemusha ဝေါလက်ဖိုင်များကို မည်သူလက်မှတ်ထိုးရမည်ကို သတ်မှတ်သည်။ ယင်းတို့မှာ လက်မှတ်ထိုးခွင့်ရှိသူ၏ အမည်နှင့် စာလုံးအသေးသုံး ဆယ့်ခြောက်လီစနစ် ဂဏန်း 64 လုံးဖြင့် ဖော်ပြထားသော ၎င်း၏ Ed25519 အများသုံးကီး ဖြစ်သည်။
 
-## CocoaPods {#cocoapods}
+စခရစ်က macOS၊ iOS စက်များနှင့် iOS ပုံတူစမ်းသပ်စနစ်အတွက် `NoritoBridge.xcframework` ကို တည်ဆောက်သည်။ ရလဒ်ကို မိမိစက်တွင် အက်ပ်ရေးသားရန် သုံးနိုင်သည်။ မသုံးမီ [ရယူထားသော မူရင်းကုဒ်မိတ္တူအတွင်း Swift ပေါင်းစပ်အသုံးပြုခြင်း](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/docs/norito_bridge_release.md#checkout-local-swift-integration) ပါ စစ်ဆေးအတည်ပြုသည့် အဆင့်များကို အပြီးလုပ်ဆောင်ပါ။ ထိုစာတမ်းတွင် ဖြန့်ချိမည့် အက်ပ်အတွက် တည်ဆောက်နည်းကိုလည်း ဖော်ပြထားသည်။
 
-ဒီကုဒ်ဘေ့စ်မှာလည်း ပါဝင်ပါတယ်။ `IrohaSwift/IrohaSwift.podspec`. ၎င်းက ကြေညာသည် `IrohaSwift` အိတ်၊ Swift 5.9 နဲ့ iOS 15 တို့ပါ။ podspec က ဆွဲပေးတယ်။ Swift အဓိက သိုလှောင်ရုံမှ ရင်းမြစ်များ; မူလတံတားက ရှိနေဆဲပါ။ Transaction encoding, non-Ed25519 လက်မှတ်ထိုးခြင်းနဲ့ Connect crypto အတွက် ချိတ်ဆက်ထားတယ်။
+Xcode သို့မဟုတ် `swift build` ကို စတင်သည့် ပတ်ဝန်းကျင်တွင် `MOBILE_SDK_APPLE_ARTIFACT_DIR` ကို သတ်မှတ်ပါ။ မသတ်မှတ်ထားလျှင် ပက်ကေ့ချ်က ကုဒ်သိုလှောင်ရာအတွင်း `dist/NoritoBridge.xcframework` ကို ရှာသည်။
 
 ## အမြန်စတင်ခြင်း {#quickstart}
+
+Swift SDK က လက်မှတ်ထိုးထားသည့် တောင်းဆိုချက်များကို HTTPS ဖြင့်သာ ပို့သည်။ `http://127.0.0.1` အပါအဝင် `http://` လိပ်စာသို့ အကောင့်အထောက်အထားများ ပူးတွဲပေးပို့ရန် ငြင်းပယ်သည်။ ထို့ကြောင့် နမူနာများတွင် အများသုံး Taira စမ်းသပ်ကွန်ရက်ကို သုံးထားပြီး ထိုကွန်ရက်တွင် [ငွေဖြည့်ထားသည့် အကောင့်](/my/cookbook/connect-to-taira.md) လိုအပ်သည်။ စက်တွင်းကွန်ရက်ကို သုံးရန် ၎င်း၏ Torii ပေါက်ရှေ့တွင် TLS ပရောက်စီတစ်ခု ထားပါ။
+
+### ချိတ်ဆက်ခြင်း {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
+
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
+
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
 let sdk = IrohaSDK(toriiClient: torii)
+```
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+`networkIdLiteral` သည် ကွန်ရက်၏ မူလဘလောက်ဟက်ရှ် ဖြစ်သည်။ `hash:` ဖြင့် စသည်။ `networkPrefix` သည် လိပ်စာရှေ့ဆက်ဖြစ်ပြီး Taira တွင် 369၊ မူလသတ်မှတ်ချက်အရ 753 ဖြစ်သည်။ `Keypair.generate()` က Ed25519 ကီးအသစ်တစ်ခုကို ဖန်တီးသည်။
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.getAssets(accountId: accountId)
-    print("balances:", balances)
+### ဖတ်ရှုခြင်း {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## Taira ကို စမ်းကြည့်ပါ။ ဖတ်ရုံပဲ {#try-taira-read-only}
+လုပ်ငန်းပတ်လမ်းက နောက်စာမျက်နှာသို့ ရောက်သည့်အခါ `items` က ထိုစာမျက်နှာကို တောင်းသည်။ `page` က စာမျက်နှာတစ်ခုကို ဖတ်ပြီး `items`၊ `nextCursor` နှင့် `total` ကို ပြန်ပေးသည်။ `domains`၊ `accounts`၊ `assetDefinitions`၊ `nfts`၊ `rwas`၊ `transactions`၊ `accountTransactions(of:)` နှင့် `assetHolders(of:)` တို့လည်း ထိုနည်းအတိုင်း အလုပ်လုပ်သည်။
 
-ဒီကိရိယာ (သို့) simulator က အများပြည်သူ Taira API အဆုံးသတ်မှတ်တိုင်ကို ရောက်ရှိနိုင်တာကို အတည်ပြုဖို့ ရိုးရှင်းတဲ့ HTTP ဆန်ဒီနဲ့စပါ။
+## Taira ကို ဖတ်ရန်သီးသန့် စမ်းကြည့်ခြင်း {#try-taira-read-only}
+
+စက် သို့မဟုတ် ပုံတူစမ်းသပ်စနစ်မှ အများသုံး Taira ဆက်သွယ်ရာလိပ်စာသို့ ချိတ်ဆက်နိုင်ကြောင်း အတည်ပြုရန် ရိုးရိုး HTTP တောင်းဆိုချက်ဖြင့် ဦးစွာ စမ်းသပ်ပါ။
 
 ```swift
 import Foundation
@@ -83,95 +118,181 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-အလားတူပဲ သုံးပါ။ `URLSession` စစ်ဆေးပါ `https://taira.sora.org/v1/assets/definitions?limit=5` သင်ဟာ တည်ဆောက်နေတုန်းမှာ UI အပြုအမူကို ထပ်ပြီး စမ်းကြည့်ပါ။ `IrohaSDK` အကူအညီပေးသူတွေကို လုံခြုံတဲ့ သိုလှောင်မှုကနေ ပရိုဂရမ်က cryptographic signer material ကို ထည့်သွင်းပြီးနောက်မှပဲ ငွေကြေးထောက်ပံ့မှုကို ပေးပို့ပါ။ Taira.
+UI နှင့် ထပ်မံကြိုးစားသည့် လုပ်ဆောင်ပုံကို ရေးသားနေစဉ် `https://taira.sora.org/v1/assets/definitions?limit=5` ကိုလည်း အလားတူ `URLSession` ဖြင့် စစ်ဆေးပါ။ အက်ပ်က လက်မှတ်ထိုးသူ၏ အချက်အလက်များကို လုံခြုံသည့် သိုလှောင်မှုမှ ခေါ်တင်ပြီး Taira ရှိ အကောင့်တွင် ငွေဖြည့်ပြီးမှသာ `IrohaSDK` ၏ တင်သွင်းရေး အကူလုပ်ဆောင်ချက်များသို့ ပြောင်းသုံးပါ။
 
-`IrohaSDK` အကူအညီများကို အသုံးပြု၍ ငွေပေးချေမှုတစ်ခု တည်ဆောက်ပြီး တင်သွင်းပါ။ ၎င်းတို့သည် မူလ bridge-backed transaction encoder ကိုခေါ်ယူသည်။
+## တင်သွင်းခြင်းနှင့် အတည်ပြုခြင်း {#submit-and-confirm}
+
+ထရန်ဇက်ရှင် တည်ဆောက်တင်သွင်းရန် `IrohaSDK` အကူဖန်ရှင်များကို သုံးပါ။ ဤဖန်ရှင်များက စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ချိတ်ဆက်မော်ဂျူးကို အခြေခံသော ထရန်ဇက်ရှင် ကုဒ်သွင်းစနစ်ကို ခေါ်သုံးသည်:
 
 ```swift
-let transfer = TransferRequest(
-    chainId: "00000000-0000-0000-0000-000000000000",
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.content.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+မူကြမ်းရှိ ဝန်ဆောင်ခသတ်မှတ်ချက်အရ လက်မှတ်ထိုးသည့် အကောင့်က ဝန်ဆောင်ခပေးရသည်။ `quotedPayload` က ထရန်ဇက်ရှင်ကို တည်ဆောက်ကာ Torii ထံမှ ဝန်ဆောင်ခအတိအကျကို တောင်းပြီး ပြန်ရလာသော ကန့်သတ်ချက်များဖြင့် ပြန်လည်တည်ဆောက်သည်။ ထို့နောက် ပေးပို့သည့်ဒေတာကို လက်မှတ်ထိုး၍ ပို့ပါ။ ကွန်ရက်က လက်မှတ်ထိုးထားသည့် ကန့်သတ်ပမာဏထက် မည်သည့်အခါမျှ ပိုမကောက်ပါ။ ဤအကူလုပ်ဆောင်ချက်အတွက် Ed25519 ကီး လိုအပ်သည်။
+
+ထရန်ဇက်ရှင်အခြေအနေ `Applied` ဖြစ်လာသည့်အခါ `submitAndWait` က ရလဒ်ပြန်ပေးသည်။
+
+စိတ်ချရသည့် အများဆုံးဝန်ဆောင်ခကို သိထားပြီးလျှင် ထိုပမာဏကို တောင်းဆိုချက်တွင် ကောက်ခံနိုင်သည့် ကန့်သတ်ပမာဏအဖြစ် ထည့်ကာ ပိုတိုသည့် ပုံစံကို သုံးပါ။ လက်မှတ်ထိုးထားသည့် တောင်းဆိုချက် မလိုပါ။
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`၊ `MintRequest` နှင့် `BurnRequest` တို့က လက်မှတ်မထိုးမီ စံအဖြစ် သတ်မှတ်ထားသော အကောင့် ID များနှင့် ရှေ့ဆက်မပါသည့် စံ Base58 ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် ID များကို စစ်ဆေးသည်။
+
+## ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest` နှင့် `UnshieldRequest` တို့သည် လက်မှတ်ရေးထိုးခြင်းမတိုင်မီ Single Protocol Standard Account ID များနှင့် Single Protocol Standard Unprefixed Base58 Asset Definition ID များကို အတည်ပြုရမည်။
+`streamEvents(filter:)` က `ToriiEventFields` ရှိ အကွက်များအတွက် စစ်ထုတ်ကိန်းကို လက်ခံသည်။ ဒေတာစီးကြောင်းများက လက်ရှိဖြစ်ရပ်များကိုသာ ပို့ပြီး ယခင်ဖြစ်ရပ်များကို ပြန်မပို့ပါ။ မတင်သွင်းမီ ဒေတာစီးကြောင်းတစ်ခု ဖွင့်ထားပါ။ ပြန်ချိတ်ဆက်ပြီးလျှင် ထရန်ဇက်ရှင်အခြေအနေကို ဖတ်ပါ။
 
-## Native Escrow {#native-escrow}
+## အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
 
-Swift သည် `NativeEscrowInstructionBuilders` သို့မဟုတ် ညီမျှသော `IrohaSDK.build*Escrow*` အကူအညီများမှတစ်ဆင့် Norito JSON အသုံးဝင်ဝန်ဆောင်မှုအဖြစ် စျေးကွက်နှင့် အမည်မသိ အာမခံ ညွှန်ကြားချက်များကို တည်ဆောက်သည်။ နမူနာများအတွက် [Native Asset Escrow](/my/blockchain/escrow.md#swift-and-ios) ကိုကြည့်ပါ၊ အမည်မဲ့ သက်သေခံ ကွင်းများနှင့် ပဋိပက္ခဖြေရှင်းခွင့်လက်မှတ်ကို ကြည့်ပါ။
+| အမှား | အဓိပ္ပာယ် |
+| --- | --- |
+| `ToriiClientError.api` | Torii က တောင်းဆိုချက်ကို ငြင်းပယ်လိုက်သည်။ ၎င်း၏တန်ဖိုးတွင် `code`၊ `message` နှင့် `details` ပါသည်။ |
+| `ToriiClientError.invalidQuery` | ဒေတာဖတ်ရန် တောင်းဆိုချက် မမှန်ကန်ပါ။ SDK က မပို့ခဲ့ပါ။ |
+| `ToriiClientError.dataModelMismatch`၊ `.transactionSchemaMismatch` | SDK နှင့် နုဒ်တို့၏ မူရင်းကုဒ်ဗားရှင်း မတူပါ။ |
+| `PipelineStatusError.failure` | ထရန်ဇက်ရှင်သည် `Rejected` သို့မဟုတ် `Expired` အခြေအနေဖြင့် အဆုံးသတ်သွားသည်။ |
+| `PipelineStatusError.timeout` | ရလဒ်ကို မသိရသေးပါ။ ဟက်ရှ်ကို စစ်ဆေးပါ။ ထရန်ဇက်ရှင်အသစ် မပို့ပါနှင့်။ |
 
-## လက်မှတ်ရေးထိုးခြင်း {#signing}
+## စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု {#native-escrow}
 
-`Keypair` သည် Ed25519 convenience API ဖြစ်သည်။ အခြားအယ်လ်ဂိုရစ်သမ်များအတွက် `IrohaSDK` ကို `defaultSigningAlgorithm` ဖြင့်တည်ဆောက်ပြီး `generateSigningKey()` သို့မဟုတ် `signingKey(fromSeed:)` ကိုအသုံးပြုပါ။
+Swift တွင် `NativeEscrowInstructionBuilders` သို့မဟုတ် အလားတူ `IrohaSDK.build*Escrow*` အကူလုပ်ဆောင်ချက်များဖြင့် ဈေးကွက်တွင်း ကြားခံအပ်နှံမှုနှင့် ပိုင်ဆိုင်မှု သော့ခတ်ခြင်းကို ပယ်ဖျက်ရန် ညွှန်ကြားချက်များကို Norito JSON ပုံစံဖြင့် ပေးပို့သည့်ဒေတာအဖြစ် တည်ဆောက်သည်။ အမည်မဖော်သော သို့မဟုတ် စည်းကမ်းချက်ပါ ကြားခံအပ်နှံမှုအတွက် တည်ဆောက်ရေးလုပ်ဆောင်ချက် မရှိပါ။ နမူနာများနှင့် အငြင်းပွားမှုဖြေရှင်းသူ၏ ခွင့်ပြုချက်တိုကင်အတွက် [ပိုင်ဆိုင်မှုများအတွက် စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု](/my/blockchain/escrow.md#swift-and-ios) ကို ကြည့်ပါ။
+
+## လက်မှတ်ထိုးခြင်း {#signing}
+
+`Keypair` သည် Ed25519 ကို အလွယ်တကူသုံးနိုင်စေသည့် API ဖြစ်သည်။ အခြားအယ်လ်ဂိုရစ်သမ်များအတွက် `IrohaSDK` ရှိ `generateSigningKey()` သို့မဟုတ် `signingKey(fromSeed:)` ကို သုံးပါ။ `IrohaSDK` တည်ဆောက်စဉ် `defaultSigningAlgorithm` အတွက် အခြားတန်ဖိုး မထည့်လျှင် ၎င်းတို့က ML-DSA-65 ကီးကို ဖန်တီးသည်။
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-`SigningAlgorithm` enum တွင် လက်ရှိတွင် Ed25519, secp256k1, BLS ပုံမှန်နှင့် အသေးစားဗားရှင်းများ၊ ML-DSA, GOST R 34.10-2012 ပမာဏစုများနှင့် SM2 ပါဝင်သည်။ ဒေသတွင်းတံတားထောက်ပံ့မှုသည် Ed25519 သက်တောင့်သက်သာလမ်းကြောင်းအပြင်လိုအပ်သည်။
+ကီးကို `sdk.buildSignedTransfer(transfer:signingKey:)` သို့ ထည့်ပေးပြီး ပြန်ရလာသော လက်မှတ်ပါ ဒေတာအလွှာကို တင်သွင်းပါ။
 
-## ချိတ်ဆက်ခြင်း {#connect}
+`SigningAlgorithm` စာရင်းတွင် Ed25519၊ secp256k1၊ BLS ပုံမှန်နှင့် အရွယ်ငယ်မျိုးကွဲများ၊ ML-DSA-65၊ ML-DSA-87၊ GOST R 34.10-2012 ပါရာမီတာအစုများ၊ SM2 နှင့် SM3 သုံး Aigis-sig2 တို့ ပါဝင်သည်။ Ed25519 အတွက် အလွယ်သုံးနည်းလမ်းမှလွဲ၍ ကျန်နည်းလမ်းများတွင် စက်၌ တိုက်ရိုက်အလုပ်လုပ်သည့် ချိတ်ဆက်မော်ဂျူး၏ ပံ့ပိုးမှု လိုအပ်သည်။
 
-Connect client ကို Swift အရင်းအမြစ်မှာ အကောင်အထည်ဖော်ထားပြီး `NoritoBridge` ကထောက်ပံ့တဲ့ crypto နဲ့ frame codecs တွေနဲ့ပါ ၀ င်ပါတယ်။
+## Connect {#connect-1}
+
+Connect ကလိုင်းယင့်ကို Swift မူရင်းကုဒ်ဖြင့် ရေးသားထားပြီး ကုဒ်ဝှက်စနစ်နှင့် ဒေတာဘောင် ကုဒ်သွင်းကုဒ်ဖြည်စနစ်များအတွက် `NoritoBridge` ကို သုံးထားသည်:
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
+let connect = ConnectClient(request: request)
+let session = try ConnectSession(
+    networkID: networkId,
+    appKeyPair: appKeys,
+    nonce: nonce,
+    relayToken: created.tokenRelay,
+    client: connect
+)
+await connect.start()
 
-let session = ConnectSession(sessionID: sessionID, client: client)
-let keyPair = try ConnectCrypto.generateKeyPair()
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` ဟာ ဖွင့်ပြီး ပိတ်တဲ့ ထိန်းချုပ်မှုတွေ၊ ကုဒ်သွင်းထားတဲ့ ဒေတာ ကွန်တိန်နာဖတ်တာ၊ လမ်းညွှန်ချက် ခလုတ်တွေ၊ စီးဆင်းမှု ထိန်းချုပ်မှု၊ ဖြစ်ရပ်စီးကြောင်းတွေ၊ ဟန်ချက်ညီမှုစီးကြောင်းတွေနဲ့ ရောဂါရှာဖွေရေး ဂျာနယ်တွေကို ကိုင်တွယ်ပါတယ်။
+အက်ပ်ကီးများသည် ယခုချိတ်ဆက်မှုအတွက် အသစ်ဖန်တီးထားသော ML-KEM-768 ကီးများဖြစ်ပြီး အကောင့်ကီးများ မဟုတ်ပါ။
 
-## လက်ရှိအကာအကွယ် {#current-coverage}
+`ConnectSession` က ချိတ်ဆက်မှု အဖွင့်အပိတ် ထိန်းချုပ်ချက်များ၊ ကုဒ်ဝှက်ထားသည့် လက်မှတ်ပါ ဒေတာအလွှာ ဖတ်ရှုမှု၊ အသွားအပြန်အလိုက် ကီးများ၊ ဒေတာစီးဆင်းမှု ထိန်းချုပ်ခြင်း၊ ဖြစ်ရပ်ဒေတာစီးကြောင်းများ၊ လက်ကျန်ဒေတာစီးကြောင်းများနှင့် ပြဿနာရှာဖွေရေး အစဉ်လိုက်မှတ်တမ်းများကို ကိုင်တွယ်သည်။
 
-Swift အရင်းအမြစ်မှာ လက်ရှိတွင်:
+## လက်ရှိ ပံ့ပိုးထားသည့် လုပ်ဆောင်ချက်များ {#current-coverage}
 
-- `ToriiClient` HTTP အကူအညီများ စာရင်းများ၊ အရင်းအမြစ်များ၊ အမည်မဖော်လိုသူများ၊ စူးစမ်းရှာဖွေရေးစာမျက်နှာများ၊ RWA၊ စာချုပ်များ၊ multisig များ၊ အုပ်ချုပ်မှု၊ လက်မှတ်ထိုးခြင်းများ၊ ဒေတာရရှိနိုင်မှု၊ လျှို့ဝှက်အရင်းအမြစ်၊ node/runtime အခြေအနေ၊ ကျန်းမာရေး၊ တိုင်းထွာချက်များနှင့် SSE စီးကြောင်းများအတွက်
-- `IrohaSDK` ငွေပေးချေမှု တည်ဆောက်သူများနှင့် လွှဲပြောင်းခြင်း၊ ထုတ်လွှင့်ခြင်း၊ ဖျက်ဆီးခြင်း၊ ပိုင်းခြားခြင်း၊ ပိုင်းခြားမထားခြင်း၊ ZK လွှဲပြောင်းမှု၊ ZK အရင်းအမြစ် မှတ်ပုံတင်ခြင်း၊ မီတာဒေတာများ၊ အမည်သတ်မှတ်ချက် တောင်းဆိုမှုများ၊ multisig မှတ်ပုံတင်ခြင်း နှင့် အုပ်ချုပ်ရေး ညွှန်ကြားချက်များအတွက် တင်ပြ/ရွေးချယ်သူများ။
-- `PendingTransactionQueue` နှင့် `FilePendingTransactionQueue` မှတစ်ဆင့် ငွေပေးချေမှုလိုင်းထောက်ပံ့မှုကို စောင့်ဆိုင်းနေသည်
-- `AccountAddress` နှင့် `AccountId` မှတစ်ဆင့် အကူအညီပေးသူများအတွက် ငွေစာရင်းလိပ်စာနှင့် I105
-- Ed25519, secp256k1, ML-DSA, BLS, GOST နှင့် SM2 လက်မှတ်ထိုးတဲ့ မျက်နှာပြင်များ၊ လိုအပ်ပါက ပင်ကိုယ်တံတားအထောက်အပံ့ဖြင့်
-- စျေးကွက်အတွက် native escrow instruction payload builders နှင့် အမည်မသိ escrow များ
-- WebSocket ကို ချိတ်ဆက်ပါ Frame, Crypto, Session, queue, replay နှင့် diagnostics အကူများ
-- Kagemusha အသင့်ရှိမှု၊ ထိပ်သွင်းပြီး ပြန်လည်ဖြည့်ဆည်းခြင်း၊ လုပ်ဆောင်မှုအခြေအနေ၊ မှတ်ချက်၊ ကွန်ရက် peer bundle, protocol ရလဒ်မှတ်တမ်းနှင့် QR stream ပုံစံများ။
-- SoraFS, ဒေတာရရှိမှုနှင့် သက်သေခံချိတ်ဆက်ခြင်း အကူအညီများ
+လက်ရှိ Swift မူရင်းကုဒ်တွင် အောက်ပါတို့ ပါဝင်သည်:
 
-## API ဥပမာများ {#api-examples}
+- အကောင့်များ၊ ပိုင်ဆိုင်မှုများ၊ အမည်ပွားများ၊ ရှာဖွေကြည့်ရှုရာ စာမျက်နှာများ၊ RWA၊ စာချုပ်များ၊ လက်မှတ်များစွာသုံးစနစ်၊ အုပ်ချုပ်မှု၊ စာရင်းသွင်းမှုများ၊ ဒေတာရရှိနိုင်မှု၊ လျှို့ဝှက်ထားသော ပိုင်ဆိုင်မှုများ၊ နုဒ်/ရန်းတိုင်မ် အခြေအနေ၊ စနစ်ကြံ့ခိုင်မှု၊ တိုင်းတာချက်များနှင့် SSE ဒေတာစီးကြောင်းများအတွက် `ToriiClient` ၏ HTTP အကူလုပ်ဆောင်ချက်များ
+- လွှဲပြောင်းခြင်း၊ အသစ်ထုတ်ဝေခြင်း၊ ဖျက်သိမ်းခြင်း၊ ZK ပိုင်ဆိုင်မှု မှတ်ပုံတင်ခြင်း၊ မက်တာဒေတာ၊ အမှတ်အသား ပိုင်ဆိုင်ခွင့်တောင်းခြင်း၊ လက်မှတ်များစွာသုံး အကောင့်မှတ်ပုံတင်ခြင်း၊ စာချုပ်တပ်ဆင်လည်ပတ်ခြင်းနှင့် အုပ်ချုပ်မှုဆိုင်ရာ မဲလက်မှတ်များအတွက် `IrohaSDK` ၏ ထရန်ဇက်ရှင်တည်ဆောက်ခြင်း၊ တင်သွင်းခြင်းနှင့် အခြေအနေကို အခါအားလျော်စွာ စစ်ဆေးခြင်းဆိုင်ရာ အကူလုပ်ဆောင်ချက်များ
+- `PendingTransactionQueue` နှင့် `FilePendingTransactionQueue` မှတစ်ဆင့် ဆိုင်းငံ့ထားသည့် ထရန်ဇက်ရှင် တန်းစီစာရင်းကို ပံ့ပိုးခြင်း
+- `AccountAddress` နှင့် `AccountId` မှတစ်ဆင့် အကောင့်လိပ်စာနှင့် I105 အတွက် အကူဖန်ရှင်များ
+- Ed25519၊ secp256k1၊ ML-DSA၊ BLS၊ GOST နှင့် SM2 ဖြင့် လက်မှတ်ထိုးနိုင်သည့် လုပ်ဆောင်ချက်များ။ လိုအပ်လျှင် စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ချိတ်ဆက်မော်ဂျူးက ပံ့ပိုးပေးသည်။
+- ဈေးကွက်တွင်း ကြားခံအပ်နှံမှုနှင့် ပိုင်ဆိုင်မှု သော့ခတ်ခြင်းကို ပယ်ဖျက်မှုအတွက် လယ်ဂျာ၏ ကြားခံအပ်နှံမှု ညွှန်ကြားချက်အဖြစ် ပေးပို့သည့်ဒေတာကို တည်ဆောက်ပေးသည့် လုပ်ဆောင်ချက်များ
+- Connect အတွက် WebSocket၊ ဒေတာဘောင်၊ ကုဒ်ဝှက်စနစ်၊ ချိတ်ဆက်မှု၊ တန်းစီစာရင်း၊ ပြန်လည်ပေးပို့မှုနှင့် ပြဿနာရှာဖွေရေး အကူဖန်ရှင်များ
+- Kagemusha ဝေါလက် V1 မက်ဆေ့ချ်များ၊ အဖွဲ့ဝင်အဖြစ် မှတ်ပုံတင်ခြင်းနှင့် iPhone ကီးသိုလှောင်မှုအပြင် ယင်းတို့ကို သယ်ပို့သည့် QR၊ Nearby နှင့် NFC ဆက်သွယ်ရေးနည်းလမ်းများ
+- Kaigi ခေါ်ဆိုမှု ညွှန်ကြားချက်များနှင့် သီးသန့်ခေါ်ဆိုမှု သက်သေများ။ [Kaigi အသုံးပြုခွင့် စစ်ဆေးခြင်း](/my/guide/tutorials/kaigi.md) ကို ကြည့်ပါ။
+- SoraFS၊ ဒေတာရရှိနိုင်မှုနှင့် သက်သေတွဲထည့်ခြင်းဆိုင်ရာ အကူဖန်ရှင်များ
 
-အများပြည်သူ အကောင်အထည်ဖော်ဖို့ `IrohaSwift/Sources/IrohaSwift` ကိုသုံးပြီး တူညီတဲ့ အရင်းအမြစ် ပြင်ဆင်မှုကနေ စမ်းသပ်ထားတဲ့ အသုံးပြုမှု နမူနာတွေအတွက်လည်း `IrohaSwift/Tests/IrohaSwiftTests` ကို သုံးပါ။
+## API နမူနာများ {#api-examples}
 
-## အရင်းအမြစ် ကိုးကားချက်များ {#source-references}
+အများသုံး အကောင်အထည်ဖော်ကုဒ်အတွက် `IrohaSwift/Sources/IrohaSwift` ကို သုံးပြီး တူညီသည့် မူရင်းကုဒ်ဗားရှင်းမှ စမ်းသပ်ထားသည့် အသုံးပြုပုံနမူနာများအတွက် `IrohaSwift/Tests/IrohaSwiftTests` ကို သုံးပါ။
+
+## မူရင်းကုဒ် ကိုးကားချက်များ {#source-references}
 
 - `IrohaSwift/Package.swift`
-- `IrohaSwift/IrohaSwift.podspec`
 - `IrohaSwift/Sources/IrohaSwift/ToriiClient.swift`
 - `IrohaSwift/Sources/IrohaSwift/TxBuilder.swift`
 - `IrohaSwift/Sources/IrohaSwift/TransactionEncoder.swift`

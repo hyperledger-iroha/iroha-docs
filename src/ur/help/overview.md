@@ -1,26 +1,32 @@
 ---
 translation_locale: ur
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# خرابی کا سراغ لگانا {#troubleshooting}
+# مسائل کا حل {#troubleshooting}
 
-اس سیکشن کا مقصد مدد کرنا ہے اگر آپ کے ساتھ کام کرتے وقت مسائل کا سامنا کرنا پڑتا ہے Iroha. اگر کچھ غلط ہو جاتا ہے، براہ مہربانی [چابیاں چیک کریں](#check-the-keys) سب سے پہلے. اگر یہ مدد نہیں کرتا تو، ہر مرحلے کے لئے خرابی حل ہدایات چیک کریں:
+یہ سیکشن اس صورت میں مدد کے لیے ہے جب Iroha کے ساتھ کام کرتے ہوئے آپ کو مسائل پیش آئیں۔ اگر کچھ غلط ہو جائے تو براہِ کرم پہلے [کلیدیں جانچیں](#check-the-keys)۔ اگر اس سے مدد نہ ملے تو ہر مرحلے کے لیے مسائل حل کرنے کی ہدایات دیکھیں:
 
-- [تنصیب کے مسائل](./installation-issues.md)
-- [ترتیب کے مسائل](./configuration-issues.md)
-- [تعیناتی کے مسائل](./deployment-issues.md)
-- [انضمام کے مسائل](./integration-issues.md)
+- [انسٹالیشن کے مسائل](./installation-issues.md)
+- [کنفیگریشن کے مسائل](./configuration-issues.md)
+- [ڈیپلائمنٹ کے مسائل](./deployment-issues.md)
+- [انٹیگریشن کے مسائل](./integration-issues.md)
 
-اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا ہے، تو [ٹیلیگرام ](https://t.me/hyperledgeriroha) کے ذریعے ہم سے رابطہ کریں۔
+اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا تو [Telegram](https://t.me/hyperledgeriroha) پر ہم سے رابطہ کریں۔
 
-## چابیاں چیک کریں {#check-the-keys}
+## کلیدیں جانچیں {#check-the-keys}
 
-زیادہ تر مسائل بے مثال چابیاں کے نتیجے میں پیدا ہوتے ہیں۔ یہی وجہ ہے کہ ہم تجویز کرتے ہیں کہ آپ اس اصول پر عمل کریں: اگر کچھ غلط ہو جائے تو پہلے چابیاں چیک کریں۔
+زیادہ تر مسائل ایسی کلیدوں کی وجہ سے پیدا ہوتے ہیں جو آپس میں میل نہیں کھاتیں۔ اسی لیے ہم اس اصول پر عمل کرنے کا مشورہ دیتے ہیں: **اگر کچھ غلط ہو جائے تو سب سے پہلے کلیدیں جانچیں**۔
 
-یہاں ایک فوری وضاحت ہے: جب نیٹ ورک نوڈ کی چابیاں قابل اعتماد نیٹ ورک نوڈ کے صف میں موجود چابیاں سے مطابقت نہیں رکھتی ہیں تو پیدا ہونے والے غلطی کے پیغامات کو فرق کرنا ممکن نہیں ہے کیونکہ اس سے نیٹ ورک نوڈ کی عوامی چابی سامنے آجائے گی۔ اس طرح ، اگر آپ کے پاس ہیلم چارٹس یا کوبرنیٹس تعینات ہیں جو ماحول کے متغیرات کے ذریعہ بیان کردہ چابیاں ہیں تو ، اعلی سطح کی ناکامیوں کی تحقیقات سے پہلے ترتیب شدہ [`public_key`](/ur/reference/peer-config/params.md#param-public-key)، [`private_key`](/ur/reference/peer-config/params.md#param-private-key) ، اور [`trusted_peers`](/ur/reference/peer-config/params.md#param-trusted-peers) اقدار کا موازنہ کریں۔
+مختصر وضاحت یہ ہے: جب پیئرز کی کلیدیں قابلِ اعتماد پیئرز کی ارے میں موجود کلیدوں سے میل نہ کھائیں تو پیدا ہونے والے خرابی کے پیغامات میں فرق کرنا ممکن نہیں، کیونکہ اس سے پیئرز کی عوامی کلید ظاہر ہو جاتی۔ اعلیٰ سطح کی ناکامیوں کی چھان بین سے پہلے ہر پیئر پر ان قدروں کا موازنہ کریں:
 
-اگر شک ہو تو، [ایک نئی جوڑی کی چابیاں پیدا کریں ](/ur/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/ur/reference/peer-config/params.md#param-public-key) اور نوڈ کی `secrets/validator.key` میں موجود کلید
+- [`trusted_peers`](/ur/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/ur/reference/peer-config/params.md#param-trusted-peers-pop)، جس میں ہر ویلیڈیٹر کے لیے کلید کی ملکیت کا ثبوت ہونا لازمی ہے
+
+`iroha3d --config <file> --check-config` ایسی نجی کلید کی اطلاع دیتا ہے جو `public_key` سے مطابقت نہ رکھتی ہو۔
+
+شک ہو تو [کلیدوں کا نیا جوڑا بنائیں](/ur/guide/security/generating-cryptographic-keys.md)۔

@@ -41,139 +41,38 @@ Python: XKCD has a famous example of what that might look like:
 
 ### Check Rust version
 
-In the interest of preserving both your and our sanity, make sure that you
-have the right version of `cargo` paired with the right version of `rustc`.
-The current upstream workspace declares `rust-version = "1.92"` and pins the
-toolchain channel in `rust-toolchain.toml`. To show the versions, do
+The workspace pins Rust 1.99.1 in `rust-toolchain.toml`. Run these commands
+from the Iroha checkout to install and verify that version.
 
 ```bash
-$ cargo -V
-$ cargo 1.93.1 (...)
+rustup toolchain install 1.99.1
+rustup show active-toolchain
+cargo +1.99.1 --version
+rustc +1.99.1 --version
 ```
 
-and then
-
-```bash
-$ rustc --version
-$ rustc 1.93.1 (...)
-```
-
-If you have higher versions, you're fine. If you have lower versions, you
-can run the following command to update it:
-
-```bash
-$ rustup toolchain update stable
-```
-
-### Check installation location
-
-If you get lower version numbers **and** you updated the toolchain and it
-didn’t work… let’s just say it’s a common problem, but it doesn’t have a
-common solution.
-
-Firstly, you should establish where the version that you want to use is
-installed:
-
-```bash
-$ rustup which rustc
-$ rustup which cargo
-```
-
-User installations of the toolchains are _usually_ in
-`~/.rustup/toolchains/stable-*/bin/`. If that is the case, you should be
-able to run
-
-```bash
-$ rustup toolchain update stable
-```
-
-and that should fix your problems.
-
-### Check the default Rust version
-
-Another option is that you have the up-to-date `stable` toolchain, but it
-is not set as the default. Run:
-
-```bash
-$ rustup default stable
-```
-
-Installing a `nightly` version or setting a specific Rust version without
-later unsetting it can cause this problem.
-
-### Check if there are other Rust versions
-
-Continuing down the troubleshooting rabbit-hole, we could have shell
-aliases:
-
-```bash
-$ type rustc
-$ type cargo
-```
-
-If these point to locations other than the one you saw when running
-`rustup which *`, then you have a problem. Note that adding aliases like these
-is not enough:
-
-```bash
-$ alias rustc "~/.rustup/toolchains/stable-*/bin/rustc"
-$ alias cargo "~/.rustup/toolchains/stable-*/bin/cargo"
-```
-
-Internal logic can still break regardless of how you arrange your shell
-aliases.
-
-The simplest solution would be to remove the versions that you don’t use.
-
-It’s easier _said_ than _done_, however, since it entails tracking all the
-versions of rustup installed and available to you. Usually, there are only
-two: the system package manager version and the one that got installed into
-the standard location in your home folder when you ran the command in the
-beginning of this tutorial. For the former, consult your (Linux)
-distribution’s manual, (`apt remove rust`). For the latter, run:
-
-```bash
-$ rustup toolchain list
-```
-
-And then, for every `<toolchain>` (without the angle brackets of course):
-
-```bash
-$ rustup remove <toolchain>
-```
-
-After removing the toolchains, this command should report a command-not-found
-error:
-
-```bash
-$ cargo --help
-```
-
-That error confirms that no active Rust toolchain remains installed. Then run:
-
-```bash
-$ rustup toolchain install stable
-```
+If a different version is active, check `RUSTUP_TOOLCHAIN` and the output of
+`rustup override list`.
 
 ## Troubleshooting Python toolchain
 
 When you install the Python Wheel package using pip during [Python client setup](/guide/tutorials/python.md), you may encounter an error like:
-"iroha_python-*.whl is not a supported wheel on this platform".
+`iroha_python-*.whl is not a supported wheel on this platform`.
 
-This error means that pip is outdated, so you need to update it.
-First of all, it is recommended to check your OS for updates and perform a system upgrade.
+This error means that the wheel does not fit your system, or that pip is too old to
+recognize it. Check that you have Python 3.10 or later, and that the wheel was built
+for your operating system and CPU type. If you copied the wheel from another machine,
+build it again on this one.
 
-If this doesn't work, you can try updating `pip` for your user directory.
+If both match, update `pip` in the active virtual environment.
 
-`python -m pip install --upgrade pip`
-
-Make sure that `pip` that is installed in your home directory. To do this, run `whereis pip` and check if `/home/username/.local/bin/pip` is among the paths. If not, update your shell's `PATH` variable.
+```bash
+python -m pip install --upgrade pip
+```
 
 If the issue persists, please [contact us](/help/) and report the outputs.
 
-```
+```bash
 python --version
-python3 --version
-pip --version
-pip3 --version
+python -m pip --version
 ```

@@ -6,9 +6,10 @@ hosts.
 
 ## Observability
 
-- Enable telemetry profiles intentionally. Use `extended` when `/metrics`
-  is needed and `full` during test runs that need detailed Sumeragi
-  operator routes.
+- Choose the telemetry profile intentionally. The default, `operator`, serves
+  `/status`, and the Sumeragi status routes for requests that an operator key has
+  signed. Use `extended` when `/metrics` is
+  needed, and `full` during test runs that also need the developer routes.
 - Dashboard accepted throughput, rejected throughput, commit latency, queue
   depth, queue saturation, view changes, dropped consensus messages, and
   storage pressure.
@@ -35,11 +36,20 @@ See [Operational Security](/guide/security/operational-security.md).
 ## Backups and Recovery
 
 - Back up peer storage according to the recovery point required by the
-  deployment. Validate restores on non-production hosts.
+  deployment. Stop the node first, so that the copy is consistent.
+- Exclude `<data_dir>/state/kura-sumeragi-records` from every backup and disk image.
+  These are the validator's signing safety records, and an old copy cannot protect
+  it from voting twice.
+- Validate restores on non-production hosts. With the node stopped, run
+  `iroha3d --config <file> --check-storage` to confirm that the blocks are readable,
+  and `--check-replay` to execute them again and compare the results with the
+  certified ones.
+- After you restore or clone a validator's data, start it once with
+  `--sumeragi-storage-restored`. Restore at most `f` validators at a time.
 - Keep signed genesis, release metadata, peer config, and key custody
   records recoverable even if a validator host is unavailable.
-- Document whether a recovery procedure rebuilds from genesis, restores
-  from a snapshot, or replaces a failed peer with a new identity.
+- Document whether a recovery procedure synchronizes from other peers, restores
+  from a backup, or replaces a failed peer with a new identity.
 - Never test restore procedures for the first time during a production
   incident.
 
@@ -47,9 +57,14 @@ See [Operational Security](/guide/security/operational-security.md).
 
 - Treat on-chain configuration changes as transactions that require review,
   preflight reads, authorization, and post-change verification.
+- Change node settings by editing the node's file, checking it with
+  `--check-config`, and restarting the node. There is no remote interface that
+  changes them.
+- Restart one validator at a time, and wait until it has caught up before you
+  restart the next one.
 - Roll out peer binary upgrades with a compatibility plan and a rollback
   decision point.
-- Avoid changing peer topology, consensus timing, and application workload
+- Avoid changing peer topology, consensus settings, and application workload
   in the same maintenance window unless the migration plan requires it.
 - Record the transaction hashes and block heights for operational changes.
 

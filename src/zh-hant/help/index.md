@@ -3,13 +3,13 @@ translation_locale: zh-hant
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 獲得支援 {#receive-support}
+# 取得支援 {#receive-support}
 
-有時,你可能會有關於 Iroha 你想和其他人詳細討論這些問題.快速與我們的社群聯絡的方法:電訊,Discord, GitHub.
+您有時可能會有關於 Iroha 的問題，並想與其他人詳細討論。有三種方式可以快速聯絡我們的社群：Telegram、Discord 與 GitHub。
 
-社群使用 [電報](https://t.me/hyperledgeriroha) 和 [LF Decentralized Trust Discord](https://discord.gg/hyperledger) 對於通訊. `iroha` 專案問題道.
+社群使用 [Telegram](https://t.me/hyperledgeriroha) 與 [LF Decentralized Trust Discord](https://discord.gg/hyperledger) 進行交流。專案相關問題請使用 `iroha` 頻道。
 
-最後,您可以 [建立一個 GitHub 問題](https://github.com/hyperledger-iroha/iroha/issues/new/choose),要求更新檔案,對核心團隊的建議或您發現的錯誤.
+最後，無論是要求更新文件、向核心團隊提出建議，還是回報您發現的錯誤，都可以[建立 GitHub 議題](https://github.com/hyperledger-iroha/iroha/issues/new/choose)。

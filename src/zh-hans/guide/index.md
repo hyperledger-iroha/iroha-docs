@@ -3,27 +3,27 @@ translation_locale: zh-hans
 translation_source: /guide/index.md
 translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # 指南 {#guide}
 
-在构建,运营或与 Iroha 集成时使用此节目.开始为第一个客户端使用 SDK 教程,然后在与共享网络部署之前转向最佳实践和操作员参考.
+在构建、运维或集成 Iroha 时使用本部分。首先通过 SDK 教程创建第一个客户端，然后在针对共享网络进行部署之前，阅读最佳实践和运维参考。
 
-## 部分 {#sections}
+## 章节 {#sections}
 
-|部分|用它来|
+| 部分 | 用途 |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| [SDK 教程](/zh-hans/guide/tutorials/) |语言特定的客户端设置和应用程序样本|
-| [最好的实践](/zh-hans/guide/best-practices/) |开发,部署,运营,安全和发布的生产指南|
-| [配置和管理](/zh-hans/guide/configure/overview.md) |当地对等节点配置,创世,客户端配置,键和对等节点管理 |
-| [安全性](/zh-hans/guide/security/) |关键处理,运营安全, VPNs,欺诈监控和许可卫生 |
-| [高级运营](/zh-hans/guide/advanced/metrics.md) |测量表,性能检查,混沌测试,热充电和裸金属操作|
+| [SDK 教程](/zh-hans/guide/tutorials/) | 特定于语言的客户端设置和示例应用程序 |
+| [最佳实践](/zh-hans/guide/best-practices/) | 面向生产环境的开发、部署、运维、安全和发布指南 |
+| [配置与管理](/zh-hans/guide/configure/overview.md) | 本地对等节点配置、创世区块、客户端配置、密钥和对等节点管理 |
+| [安全](/zh-hans/guide/security/) | 密钥处理、运维安全、VPN、欺诈监控和良好的权限管理习惯 |
+| [高级运维](/zh-hans/guide/advanced/metrics.md) | 指标、性能检查、混沌测试、热重载和裸机运行 |
 
-## 建议的路径 {#recommended-path}
+## 建议路径 {#recommended-path}
 
-1. [安装 Iroha 3](/zh-hans/get-started/install-iroha.md)和 [启动本地网络](/zh-hans/get-started/launch-iroha.md).
-2. 选择一个 [SDK 教程](/zh-hans/guide/tutorials/),并提交一个小交易.
-3. 审查 [应用开发](/zh-hans/guide/best-practices/application-development.md) 和 [数据建模](/zh-hans/guide/best-practices/data-modeling.md) 在制定申请之前 API.
-4. 在运行共享或生产网络之前,使用 [网络部署](/zh-hans/guide/best-practices/network-deployment.md), [操作](/zh-hans/guide/best-practices/operations.md)和 [安全与访问](/zh-hans/guide/best-practices/security-and-access.md).
-5. 在从本地开发推广到 Taira, Minamoto 或其他现场部署时,遵循 [发布就绪](/zh-hans/guide/best-practices/release-readiness.md).
+1. [安装 Iroha 3](/zh-hans/get-started/install-iroha.md) 并[启动本地网络](/zh-hans/get-started/launch-iroha.md)。
+2. 选择一篇 [SDK 教程](/zh-hans/guide/tutorials/)，并提交一笔小额交易。
+3. 在设计应用程序 API 之前，阅读[应用程序开发](/zh-hans/guide/best-practices/application-development.md)和[数据建模](/zh-hans/guide/best-practices/data-modeling.md)。
+4. 在运行共享网络或生产网络之前，参照[网络部署](/zh-hans/guide/best-practices/network-deployment.md)、[运维](/zh-hans/guide/best-practices/operations.md)和[安全与访问](/zh-hans/guide/best-practices/security-and-access.md)。
+5. 从本地开发推进到 Taira、Minamoto 或其他在线部署时，遵循[发布准备](/zh-hans/guide/best-practices/release-readiness.md)。

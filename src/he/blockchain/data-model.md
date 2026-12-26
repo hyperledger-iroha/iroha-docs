@@ -1,21 +1,21 @@
 ---
 translation_locale: he
 translation_source: /blockchain/data-model.md
-translation_source_hash: 147562d2286bf11e60a941969e6d52bffc1534c3cfc04d440e0bcf78598a1ca7
+translation_source_hash: be003770b5613f83003fafc6e31fa3bb9c33538c1e01cca72c228aa49404ea48
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # מודל נתונים {#data-model}
 
-Iroha מאחסן את מצב ספר החשבונות ב- `World`. מודל הנתונים הראשון שלה משתמש באותיות ונושאים קנוניים הבאים:
+Iroha שומרת את מצב ספר החשבונות ב-`World`. בדף הזה תראו אילו אובייקטים ספר החשבונות מכיל, איך הם מפנים זה לזה ואיך כינויים קריאים קשורים למזהים המדויקים. מודל הנתונים של הגרסה הראשונה משתמש בזהויות ובישויות הקנוניות האלה:
 
-- דומנים מוכשרים למרחב נתונים, למשל `payments.universal`
-- חשבונות הם קאנוניקים וחסר דומנים; החשבון ID נגזר מהמונהל החשבון.
-- הגדרות נכסים יכולות לשמור על תחזית דומיין/שם, אבל כתובת הטקסט הקנוניקה שלהם היא מזהה Base58 לא ברורה.
-- נכסים הם סולאנים שנחזיקו בחשבונות להגדרה מסוימת של נכסים
-- NFTs הם רשומות בבעלות יחידה עם תוכן מטא-נתונים IDs בעלת רשימת תחום.
-- RWAs יוצרים- ID גורמים המייצגים נכסים מחוץ למשרשרת עם הבעלים הנוכחיים, כמותם, מקורם, מטא נתונים, אחזקות, קפואות ופיקוח על מחזור החיים.
+- דומיינים מציינים את מרחב הנתונים שלהם, למשל `payments.universal`
+- חשבונות הם קנוניים וללא דומיין; מזהה החשבון נגזר מבקר החשבון
+- להגדרות נכסים יש שם, וייתכן שיש להן דומיין בעלים, אבל הכתובת הטקסטואלית הקנונית שלהן היא מזהה Base58 אטום
+- נכסים הם יתרות שחשבונות מחזיקים עבור הגדרת נכס מסוימת, לכל ספר החשבונות או בנפרד לכל מרחב נתונים
+- NFT הם רשומות בבעלות ייחודית, עם מזהים שמציינים דומיין ותוכן של מטא-נתונים
+- RWA הם מנות עם מזהה שנוצר אוטומטית, שמייצגות נכסים מחוץ לשרשרת, עם בעלים נוכחי, כמות, מקור, מטא-נתונים, עיכובים, הקפאות ובקרות על מחזור החיים
 
 ```mermaid
 classDiagram
@@ -40,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -75,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -85,7 +91,7 @@ Rwa --> Account : owned_by
 
 ## דוגמה {#example}
 
-ברשת Iroha 3, `wonderland.universal` הוא תחום בתוך חלל הנתונים `universal`. החשבונות הקנוניים בדוגמה זו נשלטים על ידי המפתחות או המדיניות שלהם ונקודדים כחשבון ללא תחום I105 IDs. תוויות קריאות כגון `alice@wonderland.universal` הם שם פרטיים מחוברים לאלה IDs. הגדרה מתוכננת של נכס עדיין ניתן לבנות מתוך תחום ושם כגון `rose` ב `wonderland.universal`, בעוד כתובת הגדרת נכס קנונית המשמשת על הקשר היא כתובת Base58 המוצרת.
+ברשת Iroha 3, `wonderland.universal` הוא דומיין בתוך מרחב הנתונים `universal`. החשבונות הקנוניים בדוגמה הזאת נשלטים בידי המפתחות או המדיניות שלהם, ומקודדים כמזהי חשבון I105 ללא דומיין. תוויות קריאות כגון `alice@wonderland.universal` הן כינויים נפרדים הקשורים למזהים האלה. הגדרת הנכס בשם `rose` שייכת ל-`wonderland.universal`. המזהה הקנוני שלה הוא כתובת Base58, והכתובת הזאת היא מה שהעסקאות נושאות.
 
 ```mermaid
 classDiagram
@@ -102,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
-## פרופילים {#aliases}
+## כינויים {#aliases}
 
-Aliases הם שמות קריאים לאדם שמונחים מעל מזהים קנוניים של ספר החשבונות. הם שימושיים בגבולות API, CLI, wallet ו־explorer, אך IDs קנוניים נשארים המזהים היציבים שנשמרים בשדות המחמירים של ספר החשבונות.
+כינויים הם שמות לשימוש של בני אדם, שמונחים מעל המזהים הקנוניים של ספר החשבונות. הם שימושיים בגבולות של ה-API, ה-CLI, הארנק והסייר, אבל המזהים הקנוניים נשארים המזהים היציבים שנשמרים בשדות קפדניים של ספר החשבונות.
 
-|מטרה.|מטרה קאנוניקה |פרופיל מילולי |מודל תמיכה |
+| יעד | היעד הקנוני | ליטרל הכינוי | המודל שמאחוריו |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|חשבון משתמש |ללא תחום `AccountId` מקודד כתובת I105 |`name@domain.dataspace` או `name@dataspace` |`AccountAlias`; כינוי ראשוני הוא `Account.label`, כינויים נוספים הם חיבורים |
-|הגדרה של נכסים |כתובת קנוניקה `AssetDefinitionId` Base58 |`name#domain.dataspace` או `name#dataspace` |`AssetDefinitionAlias` מחויבת להגדרה של נכס |
-|חוזה|קאנוניקה Bech32m `ContractAddress` |`name::domain.dataspace` או `name::dataspace` |`ContractAlias` מחויבת כתובת חוזה משמשת |
-|שם דומיין |`DomainId` בצורה `domain.dataspace` |`domain.dataspace` |SNS `domain` רישום מקום שמות |
-|שם חלקי נתונים |מספר `DataSpaceId` מהקטלוג פעיל Nexus |שם כינוי למרחב נתונים כגון `universal`, `paynet`, או `zk` |SNS `dataspace` רישום חלל שמות ועוד קטלוג החלל נתונים הפעיל |
+| חשבון משתמש | `AccountId` ללא דומיין, מקודד ככתובת I105 | `name@domain.dataspace` או `name@dataspace` | `AccountAlias`; הכינוי הראשי הוא `Account.label`, וכינויים נוספים הם קישורים |
+| הגדרת נכס | כתובת Base58 קנונית מסוג `AssetDefinitionId` | `name#domain.dataspace` או `name#dataspace` | `AssetDefinitionAlias` שמקושר להגדרת נכס |
+| חוזה | `ContractAddress` קנונית ב-Bech32m | `name::domain.dataspace` או `name::dataspace` | `ContractAlias` שמקושר לכתובת של חוזה פרוס |
+| שם דומיין | `DomainId` בצורה `domain.dataspace` | `domain.dataspace` | רשומה במרחב השמות `domain` של SNS |
+| שם מרחב נתונים | `DataSpaceId` מספרי מקטלוג Nexus הפעיל | כינוי של מרחב נתונים, כגון `universal`, `paynet` או `zk` | רשומה במרחב השמות `dataspace` של SNS, וכן קטלוג מרחבי הנתונים הפעיל |
 
-הכינויים של חשבונות הם שמות החשבונות המופנים בפני המשתמש. הם שרדים את ריקיוי החשבון כי הכינוי מצביע על החשבון הפעיל ID באמצעות אינדיקסים של מצבי העולם ורישומים של רקיוי חשבון. השתמש `SetPrimaryAccountAlias` עבור התווית העיקרית של החשבון, `SetAccountAliasBinding` עבור כינויים נוספים שאינם ראשוניים, ו `FindAccountByAlias` או `FindAliasesByAccountId` עבור קריאה. כינוי החשבון דורש בדרך כלל רכישה פעילה של כינוי חשבון SNS שנרכשת עם `AcquireAccountAliasLease` ונחדשת עם `RenewAccountAliasLease`.
+כינויי חשבון הם שמות החשבון שהמשתמשים רואים. הם שורדים החלפת מפתחות של החשבון, מפני שהכינוי מצביע על מזהה החשבון הפעיל דרך אינדקסים של מצב העולם ורשומות של החלפת מפתחות. כינוי חשבון נחכר מ-SNS, שירות השמות של SORA, לזמן מוגבל. ההוראות האלה מנהלות אותו:
 
-כינויים של נכסים הם הגדרות של נכסים, לא סולדות חשבונות בודדים. הכינוי של נכסים והכינוי של חוזים הם חיבורים ישירים מהשם קריא למטרה קנוניקה קיימת. הכינוי של נכסים נקבע עם `SetAssetDefinitionAlias`; שקטת שם כינוי חייב להיות תואם לכינוי הגילוי של ההגדרה של נכס או השם של ההגדרת המתוכננת. הכינוי של החוזה נקבוע עם `SetContractAlias`; חלל הנתונים של הכינוי חייב להתאמה עם החלל הנתוני המוצפן בכתובת החוזה. שני הקשרים יכולים לשאת `lease_expiry_ms`; לאחר סיום תקופה הם מפסיקים לפתור כאשר חלון החסד עובר ומוחקים מפריטים של מצב העולם .
+| הוראה | למה היא משמשת |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | לחכור כינוי ולקשור אותו לחשבון בשלב אחד, במחיר שהסכמתם לו |
+| `RenewAliasLease` | להאריך את החכירה לפני שהיא מסתיימת |
+| `ConfigureAliasAutoRenew` | לתת לספר החשבונות לחדש את החכירה אוטומטית |
+| `RebindAccountAlias` | להפנות לחשבון אחר כינוי שאתם מחזיקים |
+| `CompareAndSetPrimaryAccountAlias` | לבחור את הכינוי הראשי של החשבון, אם הערך הנוכחי הוא עדיין מה שאתם מצפים לו |
 
-לדומיינים אין אובייקט נפרד `DomainAlias`. מזהד דומיין הוא כבר שם מיומן למרחב נתונים כגון `payments.universal`. SNS מעקב על רכישת השכרה עבור שמות דומנים במרחב שמות `domain` ולתכונות כינויים של מרחב נתונים במרחב המודעים `dataspace`. שמה של חלל הנתונים `universal` צריך להישאר מוגדר.
+קראו כינויים באמצעות `FindAccountByAlias` או `FindAliasesByAccountId`.
+
+כינויי נכסים נותנים שם להגדרות נכסים, לא ליתרות של חשבונות מסוימים. כינויי נכסים וכינויי חוזים הם קישורים ישירים משם קריא ליעד קנוני קיים. כינויי נכסים נקבעים באמצעות `SetAssetDefinitionAlias`; מקטע השם של הכינוי חייב להתאים ל-`name` של הגדרת הנכס. כינויי חוזים נקבעים באמצעות `SetContractAlias`; מרחב הנתונים של הכינוי חייב להתאים למרחב הנתונים המקודד בכתובת החוזה. שני סוגי הקישורים יכולים לשאת `lease_expiry_ms`; אחרי התפוגה הם מפסיקים להיפתר כשחולף חלון החסד של 369 שעות, ונמחקים מהאינדקסים של מצב העולם.
+
+לדומיינים אין אובייקט `DomainAlias` נפרד. מזהה דומיין הוא כבר שם שמציין את מרחב הנתונים, כגון `payments.universal`. SNS עוקב אחרי הבעלות על החכירות של שמות דומיינים במרחב השמות `domain` ושל כינויי מרחבי נתונים במרחב השמות `dataspace`. הכינוי השמור `universal` של מרחב הנתונים חייב להישאר מוגדר.
 
 ## מסמכים קשורים {#related-docs}
 
-|נושא |לאן ללכת?|
+| נושא | לאן לפנות |
 | -------------------------------------- | ------------------------------------------- |
-|תחומים | [תחומים](/he/blockchain/domains.md) |
-|חשבונות | [חשבונות](/he/blockchain/accounts.md) |
-|נכסים | [נכסים ](/he/blockchain/assets.md) |
-|NFTs | [NFTs](/he/blockchain/nfts.md) |
-|נכסים בעולם האמיתי | [נכסים בעולם האמיתי](/he/blockchain/rwas.md) |
-|מטא-נתונים| [מטא-נתונים](/he/blockchain/metadata.md) |
-|הוראות רישום והעברות | [הוראות](/he/blockchain/instructions.md) |
-|הרשאות סביבת הריצה | [הרשאות](/he/blockchain/permissions.md) |
-|כללי הכינוי | [כללי הכינוי ](/he/reference/naming.md) |
+| דומיינים | [דומיינים](/he/blockchain/domains.md) |
+| חשבונות | [חשבונות](/he/blockchain/accounts.md) |
+| נכסים | [נכסים](/he/blockchain/assets.md) |
+|NFT | [NFT](/he/blockchain/nfts.md) |
+| נכסים מהעולם האמיתי | [נכסים מהעולם האמיתי](/he/blockchain/rwas.md) |
+| מטא-נתונים | [מטא-נתונים](/he/blockchain/metadata.md) |
+| הוראות רישום והעברה | [הוראות](/he/blockchain/instructions.md) |
+| הרשאות בסביבת הריצה | [הרשאות](/he/blockchain/permissions.md) |
+| מוסכמות למתן שמות | [מוסכמות למתן שמות](/he/reference/naming.md) |

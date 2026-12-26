@@ -1,106 +1,76 @@
 ---
 translation_locale: az
 translation_source: /cookbook/multisig.md
-translation_source_hash: e1b57e1c4310dd0db8be8d9f5a15e1d4f693abb90b634772857eb4b1e86e4baf
+translation_source_hash: 88e1f06fa87829f4625a7b783f0300aafe42b918f007436d027faa6a884ba96a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Çəkili Çoxsaylı İmza {#weighted-multisig}
+# Çəkili çoximzalı hesab {#weighted-multisig}
 
 ## Nəticə {#outcome}
 
-Taira üzərində üç üzvü olan ağırlıqlı çox imzalı hesab yaradın, bir metadata təlimatı təklif edin, kvorum tələbinə çatmaq üçün kifayət qədər çəki ilə təsdiqləyin və icranın çox imzalı hesabın vəziyyətindən yoxlandığını təsdiqləyin.
+Bir neçə şəxsin birlikdə idarə etdiyi hesab yaradın. Siz lokal şəbəkədə üç üzvlü çəkili çoximzalı hesabı qeydiyyatdan keçirəcək, metaməlumat dəyişikliyi təklif edəcək, kvoruma çatmaq üçün kifayət qədər çəki ilə ona razılıq verəcək və nəticəni çoximzalı hesabın vəziyyətində yoxlayacaqsınız.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `SIGNER_A`, `SIGNER_B` və `SIGNER_C` ünvanında üç tək protokol-standart I105 imzaçı ID-si.
-- Kriptoqrafik imzalayıcılar A və C üçün Taira konfiqurasiyaları maliyyələşdirildi. Təklifçi və hər bir təsdiqləyici öz əməliyyatlarını ödəyir.
-- `taira.tx-metadata.json` cari testnet maliyyələşdirmə xidməti cavabından yaradılıb, heç vaxt kopyalanmış ödəniş aktiv ID-dən yaradılmayıb.
-- Rust müştəri layihəsi qeydiyyat mərhələsi üçün Taira ilə eyni Iroha mənbə revizyonuna bağlanıb. Sonrakı təklif və təsdiq mərhələləri CLI-dən istifadə edir.
-- Cari icraçının multisig xüsusiyyəti aktivdir. Qeydiyyat, standart Iroha 3 proqram icra mühitində adi hesablar üçün mümkündür, baxmayaraq ki, Taira siyasəti və ödəniş qəbul olunması hələ də tətbiq olunur; ictimai yerləşdirmə bunu rədd edirsə, localnet-dən istifadə edin.
+- [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə və onun `./localnet/client.toml` faylı, həmçinin `iroha` və `kagami` icra faylları.
+- `jq` və `openssl`.
+
+Hər üzv üçün bir müştəri yaradın. Təklif verən və ya razılıq verən hər üzv öz tranzaksiyasının haqqını ödəyir, ona görə də A və C üzvlərini maliyyələşdirin. Köçürmə hər hesabı həm də qeydiyyatdan keçirir:
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-FEE_METADATA=./taira.tx-metadata.json
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## Addımlar {#steps}
 
 ### 1. Çəkili siyasəti qeydiyyatdan keçirin {#_1-register-a-weighted-policy}
 
-kriptoloji imzalayan C-in çəkisi 2-dir; A və B-nin hər birinin çəkisi 1-dir. Beləliklə, 3-lük kvorum C ilə birlikdə ya A, ya da B tələb edir. Qeydiyyatdan əvvəl həmin dəqiq siyasətdən tək protokol-standart hesabı çıxarın, sonra eyni dəyəri `MultisigRegister::with_account`-a ötürün:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit_blocking::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-CLI addımlar üçün çap edilmiş dəyəri yadda saxlayın:
+Siyasət üzvlərin açıq açarlarını, hər biri üçün çəkini və kvorumu sadalayır. C imzalayanının çəkisi 2, A və B imzalayanlarının hər birinin çəkisi 1-dir. Buna görə 3 kvorumu üçün C ilə yanaşı A və ya B lazımdır.
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-Quraşdırılmış mənbə kodu versiyasında, CLI qeydiyyat əmri proqramın icra mühitində onu yenidən açmadan əvvəl müvəqqəti toxumunu çap edir. Həmin toxumu kontroller kimi təkrar istifadə etməyin. Kontroller üçün xüsusi açar yoxdur: multisig səlahiyyət əsasən yalnız təsdiqlənmiş təkliflərdən gəlir.
+Hesab ID-si siyasətdən törədilir, ona görə də eyni açarlar, çəkilər və kvorum həmişə eyni hesabı verir. Kontrollerin şəxsi açarı yoxdur: çoximzalı səlahiyyət yalnız razılıq verilmiş təkliflərdən gəlir. Hesabı olmayan üzvlər üçün hesab yaradılır. `--transaction-ttl` təklifin nə qədər müddət razılıq toplaya biləcəyini məhdudlaşdırır; standart dəyər bir saatdır.
 
-### 2. Təsdiqləmədən bir təlimat hazırlayın {#_2-build-one-instruction-without-submitting-it}
+### 2. Bir təlimatı göndərmədən qurun {#_2-build-one-instruction-without-submitting-it}
 
-Qlobal `-o` keçid təlimat massivini standart çıxışa seriallaşdırır. Bu, əməliyyat təqdim etmir və buna görə də heç bir rüsum xərcləmir.
+Qlobal `--emit-instructions` seçimi təlimatlar massivini standart çıxışa yazır. O, tranzaksiya göndərmir və buna görə komissiya xərcləmir. Dəyər [kanonik JSON](/az/blockchain/metadata.md#json-input-for-the-cli) olmalıdır, ona görə də əmr ondan sonra sətir keçidi göndərmir.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" -o \
-    ledger account meta set \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
+    account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
   > multisig-instructions.json
@@ -108,102 +78,146 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. Kriptoqrafik imzalayan kimi A təklif edin {#_3-propose-as-signer-a}
+### 3. İmzalayan A kimi təklif verin {#_3-propose-as-signer-a}
 
-Təklifçi avtomatik olaraq öz ağırlığını əlavə edir. CLI tərəfindən çap olunan dəqiq təlimat kriptoqrafik xəşini tutun; təsdiqlər həmin kriptoqrafik xəşinə bağlanır.
+Təklifi verən avtomatik olaraq öz çəkisini əlavə edir. Nonce dəyəri bu təklifi müəyyən edir: onu saxlayın və yenidən cəhd etməli olsanız, eyni dəyərdən istifadə edin.
 
 ```bash
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger multisig propose \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-Hələ gözləmədə olan təklifi açıq sonlu seçici ilə siyahıya alın:
+Razılıq hər iki dəyəri göstərir: `proposal_id` təklifi seçir, `instructions_hash` isə onun dəqiq məzmununu bağlayır. Burada mətn çıxışı lazımdır, çünki JSON qəbzində bu dəyərlər yoxdur.
+
+Gözləyən təklifi siyahıda tapın və ona razılıq verməzdən əvvəl məzmununu yoxlayın:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. Kriptoqrafik imzalayan C kimi təsdiqləyin {#_4-approve-as-signer-c}
+### 4. İmzalayan C kimi razılıq verin {#_4-approve-as-signer-c}
 
-A-nın çəkisi 1 ilə C-nin çəkisi 2 çoğunluğu 3-ə çatır və təklif olunan əmri multisig hesabı kimi icra edir.
+A-nın 1 çəkisi və C-nin 2 çəkisi birlikdə 3 kvorumuna çatır və təklif edilmiş təlimatı çoximzalı hesab kimi icra edir.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
+  --proposal-id "$PROPOSAL_ID" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust müştəri eyni siyasətdən yaranan hesab və yuxarıda istifadə olunan iki həyat dövrü təlimatı ilə davam edə bilər:
+### 5. Eyni işi Rust ilə görün {#_5-do-the-same-from-rust}
+
+Burada `registrar`, `signer_a_client` və `signer_c_client` dəyişənləri `iroha::blocking::Client` dəyərləri, `key_a`, `key_b` və `key_c` isə üzvlərin `PublicKey` dəyərləridir:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-signer_a_client.submit_blocking::<InstructionBox>(
-    MultisigPropose::new(multisig_account.clone(), instructions, None).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
+let proposal_id = MultisigProposalId::derive(
+    signer_a_client.client().network_id(),
+    &multisig_account,
+    &nonce,
+);
+signer_a_client.submit::<InstructionBox>(
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
-signer_c_client.submit_blocking::<InstructionBox>(
-    MultisigApprove::new(multisig_account, instructions_hash).into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+signer_c_client.submit::<InstructionBox>(
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
 
-## Yoxla {#verify}
+`nonce_bytes` sıfırdan fərqli təsadüfi `[u8; 32]` massividir. Qeydiyyat siyasətə uyğun gəlməyən hesab ID-sini rədd edir.
 
-Post-dövləti oxuyun və təklifin artıq gözləmədə olmadığını təsdiqləyin:
+## Yoxlama {#verify}
+
+Yaranan vəziyyəti oxuyun və təklifin gözləmədə olmadığını təsdiqləyin:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-Metadatanın dəyəri `"approved"` olmalıdır, tutulan təlimatın kriptoqrafik xəşi artıq gözləmədə görünməməlidir və yoxlanılmış kontroller çəkiləri `1, 1, 2` və kvorumu `3` göstərməlidir.
+Metaməlumat dəyəri `"approved"` olmalı, təklif siyahıda olmamalı, yoxlanan siyasət isə `3` həddini və `4` ümumi çəkisini göstərməlidir.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- `signatory is not part of multisig` təklif edən və ya təsdiq edən müştərinin siyasətdə qeydiyyatdan keçmiş I105 identifikatorlarından biri ilə uyğun gəlmədiyini bildirir.
-- Təklif olunan təlimatları icra etmək üçün çox imzalı hesab icazəyə malik olmadıqda son təsdiq rədd edilə bilər. Avtorizasiya əsasını yalnız onun fərdi kriptoqrafik imzalayanlarına deyil, çox imzalı hesaba verin, sonra isə qalan kriptoqrafik imzalayanın yenidən cəhd etməsinə icazə verin.
-- İtkin gözləyən təklif, kvorumun artıq çatdığı, TTL müddətinin bitdiyi və ya səhv təlimat hash/hesab seçicisinin istifadə edildiyi mənasını verə bilər. Yenidən təklif verməzdən əvvəl son vəziyyəti sorğulayın.
-- Təkrarlanan təsdiqlər çəkini artırmır. Hər qeydiyyatdan keçmiş imzaçi ən çox bir dəfə öz konfiqurasiya olunmuş çəkisini əlavə edir.
-- Kontroller olaraq bir normal əməliyyatı birbaşa imzalamaq qadağandır. Həmişə `MultisigPropose` və `MultisigApprove`-dən istifadə edin.
-- Əgər sonrakı əmrlər CLI qeydiyyatı zamanı çap olunan hesabı tapa bilməzsə, siz müvəqqəti toxumu tutmusunuz. Sifariş edilmiş siyasətdən tək protokol-standart hesabı çıxarın və yuxarıda göstərildiyi kimi həmin dəyər ilə qeydiyyatdan keçin.
+- `not qualified to propose multisig` və ya `not qualified to approve multisig` müştərinin açarının siyasətin üzvü olmadığını bildirir.
+- `multisig occurrence already reserved` bu nonce dəyəri ilə təklifin reyestrə çatdığını bildirir. Yeni nonce dəyəri ilə başqasını yaratmazdan əvvəl onu axtarın.
+- Çoximzalı hesabın təklif edilmiş təlimatları icra etməyə icazəsi olmadıqda son razılıq rədd edilə bilər. Səlahiyyəti yalnız ayrı-ayrı imzalayanlara deyil, çoximzalı hesaba verin, sonra qalan imzalayanlardan biri yenidən cəhd etsin.
+- Gözləyən təklifin olmaması kvoruma artıq çatıldığını, TTL müddətinin bitdiyini və ya yanlış hesabın seçildiyini bildirə bilər. Yenidən təklif verməzdən əvvəl yaranan vəziyyəti sorğulayın.
+- Təkrar razılıqlar çəki əlavə etmir. Qeydiyyatdan keçmiş hər imzalayan tərəf təyin edilmiş çəkisini ən çoxu bir dəfə verir.
+- Təklifi geri götürmək üçün onun ID-si, heşi və yeni nonce dəyəri ilə `ledger multisig cancel` əmrini icra edin. Ləğvin özü də təklifdir və eyni kvorum tələb edir.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabitlənmiş mənbə kodu versiyasında multi-iktidar inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/multisig.rs)
-- [Sabitlənmiş mənbə kodu versiyasında multisig məlumat modeli](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI pinlənmiş mənbə kodu reviziyasında multisig tətbiqi](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Əməliyyatlar](/az/blockchain/transactions.md)
+- [Bərkidilmiş kommitdə çoximzalı hesabların inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/multisig.rs)
+- [Bərkidilmiş kommitdə çoximzalı hesabların məlumat modeli](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_executor_data_model/src/isi.rs)
+- [Bərkidilmiş kommitdə çoximzalı hesabların CLI reallaşdırması](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Tranzaksiyalar](/az/blockchain/transactions.md)
 - [İcazələr və rollar](./permissions-and-roles.md)

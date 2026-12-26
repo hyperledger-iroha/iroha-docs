@@ -1,26 +1,32 @@
 ---
 translation_locale: my
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+# ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-ဤအပိုင်းသည် Iroha နှင့် အလုပ်လုပ်နေစဉ်တွင်ပြဿနာများရှိပါက ကူညီရန် ရည်ရွယ်ထားသည်။ တစ်ခုခု မှားယွင်းသွားပါက ကျေးဇူးပြု၍ [သော့တွေကို စစ်ကြည့်ပါ။](#check-the-keys) ကိုပထမဦးဆုံးကူညီပါ။ အကယ်၍မကူညီပါက အဆင့်တစ်ခုစီအတွက်ပြဿနာဖြေရှင်းခြင်း ညွှန်ကြားချက်များကိုစစ်ဆေးပါ။
+Iroha ကို အသုံးပြုစဉ် ပြဿနာများ ကြုံရလျှင် အထောက်အကူဖြစ်စေရန် ဤအပိုင်းကို ရေးထားသည်။ တစ်စုံတစ်ရာ အဆင်မပြေလျှင် ဦးစွာ [ကီးများကို စစ်ဆေးပါ](#check-the-keys)။ ပြဿနာ မပြေလည်သေးလျှင် အဆင့်တစ်ခုစီအတွက် ပြဿနာဖြေရှင်းနည်း ညွှန်ကြားချက်များကို ကြည့်ပါ:
 
-- [တပ်ဆင်မှု ပြဿနာများ](./installation-issues.md)
-- [ဖွဲ့စည်းမှု ပြဿနာများ](./configuration-issues.md)
-- [နေရာချထားမှု ပြဿနာများ](./deployment-issues.md)
-- [ပေါင်းစပ်ရေး ကိစ္စရပ်များ](./integration-issues.md)
+- [ထည့်သွင်းခြင်းဆိုင်ရာ ပြဿနာများ](./installation-issues.md)
+- [ပြင်ဆင်သတ်မှတ်ချက်ဆိုင်ရာ ပြဿနာများ](./configuration-issues.md)
+- [တပ်ဆင်လည်ပတ်ခြင်းဆိုင်ရာ ပြဿနာများ](./deployment-issues.md)
+- [ထည့်သွင်းချိတ်ဆက်မှုဆိုင်ရာ ပြဿနာများ](./integration-issues.md)
 
-သင်တွေ့နေရတဲ့ ပြဿနာကို ဒီမှာ ဖော်ပြမထားဘူးဆိုရင် [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှ ဆက်သွယ်ပါ။
+သင်ကြုံတွေ့နေသည့် ပြဿနာကို ဤနေရာတွင် ဖော်ပြမထားလျှင် [Telegram](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။
 
-## သော့တွေကို စစ်ကြည့်ပါ။ {#check-the-keys}
+## ကီးများ စစ်ဆေးခြင်း {#check-the-keys}
 
-အဓိကအချက်အလက်များ မညီမျှခြင်းကြောင့် ပြဿနာအများစု ပေါ်လာတတ်သည်။ ဒါကြောင့် ကျွန်ုပ်တို့က ဤစည်းမျဉ်းကို လိုက်နာရန် အကြံပြုကြသည်- တစ်ခုခု မှားယွင်းသွားပါက၊ ပထမဦးဆုံး အချက်အလက်များကို စစ်ဆေးပါ။
+ပြဿနာအများစုသည် ကီးများ မကိုက်ညီခြင်းကြောင့် ဖြစ်သည်။ ထို့ကြောင့် အောက်ပါစည်းမျဉ်းကို လိုက်နာရန် အကြံပြုသည်။ **တစ်စုံတစ်ရာ အဆင်မပြေလျှင် ကီးများကို ဦးစွာ စစ်ဆေးပါ**။
 
-Network peers' keys မပါတဲ့အခါ ပေါ်လာတဲ့ error message တွေကို ခွဲခြားဖို့မဖြစ်နိုင်ပါဘူး။ ယုံကြည်စိတ်ချရတဲ့ ကွန်ရက် အဖော်တွေရဲ့ array ထဲက key တွေကို match လုပ်လိုက်ပါ၊ အကြောင်းက ဒါက network peers ရဲ့ public key ကို ပွင့်လင်းမြင်သာစေမှာမို့ပါ။ ဒီလိုနဲ့ Helm chart တွေ (သို့) Kubernetes deployments တွေရှိရင် ပတ်ဝန်းကျင် ကိန်းရှင်တွေကနေ အဓိပ္ပါယ်ဖွင့်ထားတဲ့ keys တွေရှိတယ်ဆိုရင် configured ကို နှိုင်းယှဉ်ကြည့်ပါ။ [`public_key`](/my/reference/peer-config/params.md#param-public-key), [`private_key`](/my/reference/peer-config/params.md#param-private-key), နှင့် [`trusted_peers`](/my/reference/peer-config/params.md#param-trusted-peers) အဆင့်မြင့် ကျရှုံးမှုများကို စုံစမ်းမစခင် တန်ဖိုးများ။
+အကြောင်းရင်းကို အတိုချုပ် ရှင်းပြပါမည်။ peer များ၏ ကီးများနှင့် ယုံကြည်ရသော peer စာရင်းထဲရှိ ကီးများ မကိုက်ညီသည့်အခါ ထွက်ပေါ်လာသည့် အမှားစာများကို ခွဲခြားဖော်ပြ၍မရပါ။ ထိုသို့ဖော်ပြလျှင် peer များ၏ အများသုံးကီးကို ထုတ်ဖော်ရာရောက်မည် ဖြစ်သည်။ အထက်အဆင့်ရှိ ချို့ယွင်းမှုများကို မစုံစမ်းမီ peer တိုင်းတွင် အောက်ပါတန်ဖိုးများကို နှိုင်းယှဉ်ပါ။
 
-သံသယရှိရင် [သော့စုံသစ်ကို ဖန်တီးပါ။](/my/guide/security/generating-cryptographic-keys.md)
+- [`public_key`](/my/reference/peer-config/params.md#param-public-key) နှင့် နုဒ်၏ `secrets/validator.key` ထဲရှိ ကီး
+- [`trusted_peers`](/my/reference/peer-config/params.md#param-trusted-peers)
+- အတည်ပြုသူတိုင်းအတွက် ကီးလက်ဝယ်ရှိကြောင်း သက်သေ ပါဝင်ရမည့် [`trusted_peers_pop`](/my/reference/peer-config/params.md#param-trusted-peers-pop)
+
+`iroha3d --config <file> --check-config` သည် လျှို့ဝှက်ကီးနှင့် `public_key` မကိုက်ညီလျှင် ထိုပြဿနာကို ဖော်ပြသည်။
+
+မသေချာလျှင် [ကီးအတွဲအသစ်တစ်ခု ထုတ်ပါ](/my/guide/security/generating-cryptographic-keys.md)။

@@ -1,26 +1,32 @@
 ---
 translation_locale: am
 translation_source: /help/overview.md
-translation_source_hash: d0e20c3784c9456f74a68821530920043b0ed5d65890e97d488be304c1249f3b
+translation_source_hash: ae0ec4308116a93e3f13c938b7313ca468a84969d4c3aba1ae7076682cdd71a9
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# መላ ፍለጋ {#troubleshooting}
+# ችግሮችን መፍታት {#troubleshooting}
 
-ይህ ክፍል ከ Iroha ጋር በሚሰሩበት ጊዜ ችግሮች ካጋጠሙዎት ለመርዳት የታሰበ ነው። የሆነ ችግር ከተፈጠረ፣ እባክዎን መጀመሪያ [ቁልፎቹን ያረጋግጡ](#check-the-keys)። ያ ካልረዳ፣ ለእያንዳንዱ የመላ መፈለጊያ መመሪያዎችን ያረጋግጡ -
+ይህ ክፍል ከIroha ጋር ሲሠሩ ችግር ቢያጋጥምዎት እንዲረዳዎት ተዘጋጅቷል። ችግር ካጋጠመዎት በመጀመሪያ [ቁልፎቹን ይፈትሹ](#check-the-keys)። ይህ ካልረዳዎት ለእያንዳንዱ ደረጃ የተሰጡትን ችግር መፍቻ መመሪያዎች ይመልከቱ፦
 
 - [የመጫን ችግሮች](./installation-issues.md)
-- [የማዋቀር ጉዳዮች](./configuration-issues.md)
-- [የማሰማራት ጉዳዮች](./deployment-issues.md)
-- [የውህደት ጉዳዮች](./integration-issues.md)
+- [የውቅር ችግሮች](./configuration-issues.md)
+- [የማሰማራት ችግሮች](./deployment-issues.md)
+- [የውህደት ችግሮች](./integration-issues.md)
 
-እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+ያጋጠመዎት ችግር እዚህ ካልተገለጸ በ[Telegram](https://t.me/hyperledgeriroha) ያግኙን።
 
-## ቁልፎቹን ይፈትሹ {#check-the-keys}
+## ቁልፎቹን መፈተሽ {#check-the-keys}
 
-አብዛኛዎቹ ጉዳዮች የሚነሱት በማይመሳሰሉ ቁልፎች ምክንያት ነው። ይህንን ህግ እንዲከተሉ የምንመክረው ለዚህ ነው የሆነ ችግር ከተፈጠረ መጀመሪያ ቁልፎቹን ያረጋግጡ።
+ለአብዛኞቹ ችግሮች መንስኤው የቁልፎች አለመዛመድ ነው። ይህን ደንብ እንዲከተሉ የምንመክረውም ለዚህ ነው፦ **ችግር ካጋጠመዎት በመጀመሪያ ቁልፎቹን ይፈትሹ**።
 
-ፈጣን ማብራሪያ ይኸውና የአውታረ መረብ እኩዮች ቁልፎች በማይሆኑበት ጊዜ የሚነሱትን የስህተት መልዕክቶች መለየት አይቻልም የአውታረ መረብ እኩዮችን የህዝብ ቁልፍ ስለሚያጋልጥ በታመኑ የአውታረ መረብ እኩዮች ድርድር ውስጥ ያሉትን ቁልፎች ያዛምዱ። እንደዚያው፣ በአካባቢ ተለዋዋጮች ከተገለጹ ቁልፎች ጋር የሄልም ገበታዎች ወይም የኩበርኔትስ ማሰማራት ካሉዎት፣ የተዋቀሩትን ያወዳድሩ [`public_key`](/am/reference/peer-config/params.md#param-public-key), [`private_key`](/am/reference/peer-config/params.md#param-private-key), እና [`trusted_peers`](/am/reference/peer-config/params.md#param-trusted-peers) የከፍተኛ ደረጃ ውድቀቶችን ከመመርመርዎ በፊት እሴቶች።
+በአጭሩ፣ የአቻዎቹ ቁልፎች በታመኑ አቻዎች ድርድር ውስጥ ካሉት ቁልፎች ጋር ሳይዛመዱ ሲቀሩ የሚከሰቱትን ስህተቶች በተለያዩ መልእክቶች ማመልከት አይቻልም። ምክንያቱም ይህ የአቻዎቹን ይፋዊ ቁልፍ ያጋልጣል። በስርዓቱ የላይኛው ክፍል የሚከሰቱ ችግሮችን ከመመርመርዎ በፊት በእያንዳንዱ አቻ ላይ የሚከተሉትን እሴቶች ያነጻጽሩ፦
 
-ጥርጣሬ ካለ [አዲስ ጥንድ ቁልፎችን ይፍጠሩ](/am/guide/security/generating-cryptographic-keys.md).
+- [`public_key`](/am/reference/peer-config/params.md#param-public-key) እና በኖዱ `secrets/validator.key` ውስጥ ያለው ቁልፍ
+- [`trusted_peers`](/am/reference/peer-config/params.md#param-trusted-peers)
+- [`trusted_peers_pop`](/am/reference/peer-config/params.md#param-trusted-peers-pop)፣ ለእያንዳንዱ አረጋጋጭ ቁልፉን መያዙን የሚያሳይ ማስረጃ መያዝ አለበት
+
+`iroha3d --config <file> --check-config` ከ`public_key` ጋር የማይዛመድ የግል ቁልፍ ካለ ያሳውቃል።
+
+ጥርጣሬ ካለዎት [አዲስ የቁልፍ ጥንድ ያመንጩ](/am/guide/security/generating-cryptographic-keys.md)።

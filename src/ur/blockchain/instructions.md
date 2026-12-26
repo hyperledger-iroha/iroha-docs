@@ -1,75 +1,77 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+claude-opus-5-6
 ---
 
-# Iroha خصوصی ہدایات {#iroha-special-instructions}
+# Iroha کی خصوصی انسٹرکشنز {#iroha-special-instructions}
 
-جب ہم نے [کے بارے میں بات کی کہ Iroha کیسے کام کرتا ہے ](/ur/blockchain/iroha-explained)، ہم نے کہا کہ Iroha خصوصی ہدایات دنیا کی حالت کو تبدیل کرنے کا واحد طریقہ ہیں. تو، ہمارے پاس کس قسم کی خصوصی ہدایات ہیں؟ اگر آپ نے اس ٹیوٹوریل میں زبان کے مخصوص رہنماؤں کو پڑھا ہے، تو آپ نے پہلے ہی کچھ ہدایات دیکھی ہیں: `Register<Account>` اور `Mint<Numeric>`.
+[Iroha کیسے کام کرتا ہے](/ur/blockchain/iroha-explained) میں ہم نے بتایا تھا کہ Iroha کی خصوصی انسٹرکشنز (ISI) ورلڈ اسٹیٹ کو بدلتی ہیں۔ اسمارٹ کنٹریکٹس بھی اسے انہی انسٹرکشنز کے ذریعے بدلتے ہیں۔ اگر آپ نے اس ٹیوٹوریل میں مخصوص زبانوں کے رہنما پڑھے ہیں تو آپ چند انسٹرکشنز پہلے ہی دیکھ چکے ہیں: `Register<Account>` اور `Mint<Quantity, Asset>`۔
 
-یہاں Iroha خصوصی ہدایات کی مکمل فہرست ہے:
+یہ صفحہ ان انسٹرکشنز کی وضاحت کرتا ہے جو زیادہ تر ایپلیکیشنز استعمال کرتی ہیں۔ [انسٹرکشنز کا حوالہ](/ur/reference/instructions.md) ہر انسٹرکشن درج کرتا ہے اور بتاتا ہے کہ نیٹ ورک ڈیفالٹ کے طور پر کون سی انسٹرکشنز قبول کرتا ہے۔
 
-|تعلیم |تفصیلات |
+| انسٹرکشن | وضاحت |
 | --------------------------------------------------------- | ------------------------------------------------ |
-| [رجسٹریشن/غیر رجسٹریشن](#un-register) |بلاکچین پر ایک نئی ادارے کو ID دیں. |
-| [مائنٹ/برن](#mint-burn) |مائنٹ / برن عددی اثاثے یا ٹرگر تکرار۔ |
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |بلاکچین اعتراض میٹا ڈیٹا کو اپ ڈیٹ کریں. |
-| [SetParameter](#setparameter) |ایک سلسلہ وسیع پیرامیٹر مقرر کریں. |
-| [Grant/Revoke](#grant-revoke) |اجازت اور کردار دیں یا ہٹا دیں۔ |
-| [منتقلی](#transfer) |ملکیت یا اثاثہ کی قیمت منتقل کرنا۔ |
-| [مقامی گرو اور اثاثوں کے تالے](#native-escrow-and-asset-locks) |پروٹوکول کی دیکھ بھال میں عددی اثاثوں کو بند کریں. |
-| [ایٹمی نجی تصفیہ](#atomic-private-settlement) | خفیہ پولز اور ایٹمی بنڈلز کو منظم کرتا ہے۔ |
-| [ExecuteTrigger](#executetrigger) |ٹرگرز کو انجام دیں۔ |
-| [لاگ / کسٹم / اپ گریڈ](#other-instructions) |رجسٹر، توسیع، یا رن ٹائم رویے کو اپ گریڈ. |
+| [رجسٹر کرنا اور رجسٹریشن ختم کرنا](#un-register) | بلاک چین پر کسی نئی انٹیٹی کو آئی ڈی دیں۔ |
+| [Mint/Burn](#mint-burn) | عددی اثاثے یا ٹرگر کی تکراریں جاری یا تلف کریں۔ |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | بلاک چین آبجیکٹ کا میٹا ڈیٹا اپ ڈیٹ کریں۔ |
+| [SetParameter](#setparameter) | پوری چین کا کوئی پیرامیٹر مقرر کریں۔ |
+| [Grant/Revoke](#grant-revoke) | اجازتیں اور کردار دیں یا واپس لیں۔ |
+| [Transfer](#transfer) | ملکیت یا اثاثے کی مالیت منتقل کریں۔ |
+| [بلٹ اِن ایسکرو اور اثاثوں کے لاکس](#native-escrow-and-asset-locks) | عددی اثاثے پروٹوکول کی تحویل میں لاک کریں۔ |
+| [مالیاتی انسٹرکشنز](#financial-instructions) | تجارتی سودوں کا تصفیہ کریں، بانڈز اور ریپو چلائیں، حدود مقرر کریں۔ |
+| [اٹامک نجی تصفیہ](#atomic-private-settlement) | رازدارانہ پولز اور اٹامک بنڈلز کو گورننس کے تحت چلائیں۔ |
+| [ExecuteTrigger](#executetrigger) | ٹرگرز چلائیں۔ |
+| [Log/Custom/Upgrade](#other-instructions) | لاگ لکھیں، رن ٹائم کے رویے میں توسیع کریں یا اسے اپ گریڈ کریں۔ |
 
-آئیے Iroha خصوصی ہدایات کا خلاصہ کرتے ہیں۔ ہر ہدایات کے لئے کون سے اشیاء طلب کی جاسکتی ہیں اور ہر اعتراض کے لئے کون سی ہدایات دستیاب ہیں۔
+آئیے Iroha کی خصوصی انسٹرکشنز کے خلاصے سے آغاز کرتے ہیں: ہر انسٹرکشن کن آبجیکٹس کے لیے کال کی جا سکتی ہے، اور ہر آبجیکٹ کے لیے کون سی انسٹرکشنز دستیاب ہیں۔
 
 ## خلاصہ {#summary}
 
-ہر ہدایت کے لئے ، ان اشیاء کی ایک فہرست موجود ہے جن پر یہ ہدایات چلائی جاسکتی ہیں۔ مثال کے طور پر ، ٹرانسفر ویرینٹس ملکیت والے لیجر آبجیکٹ اور عددی اثاثوں کو ڈھکتے ہیں ، جبکہ مائنٹنگ عددی اثاوں کو ڈھکتا ہے اور تکرار کا سبب بنتا ہے۔
+ہر انسٹرکشن کے ساتھ ان آبجیکٹس کی فہرست ہے جن پر اسے چلایا جا سکتا ہے۔ مثال کے طور پر، منتقلی کی مختلف اقسام لیجر کے ان آبجیکٹس کا احاطہ کرتی ہیں جن کی ملکیت ہو سکتی ہے اور عددی اثاثوں کا بھی، جبکہ اجرا عددی اثاثوں اور ٹرگر کی تکراروں کا احاطہ کرتا ہے۔
 
-کچھ ہدایات میں منزل کی وضاحت کرنے کی ضرورت ہوتی ہے۔ مثال کے طور پر ، اگر آپ اثاثے منتقل کرتے ہیں تو ، آپ کو ہمیشہ یہ بتانا ہوگا کہ آپ انہیں کس اکاؤنٹ پر منتقل کررہے ہیں۔ دوسری طرف ، جب آپ کسی چیز کو رجسٹر کر رہے ہیں تو ، صرف اس چیز کی ضرورت ہے جسے آپ رجسٹر کرنا چاہتے ہیں۔
+بعض انسٹرکشنز میں منزل بتانا ضروری ہوتا ہے۔ مثال کے طور پر، اگر آپ اثاثے منتقل کریں تو ہمیشہ بتانا ہوگا کہ وہ کس اکاؤنٹ کو منتقل ہو رہے ہیں۔ دوسری طرف، جب آپ کوئی چیز رجسٹر کریں تو صرف وہی آبجیکٹ درکار ہوتا ہے جسے آپ رجسٹر کرنا چاہتے ہیں۔
 
-|تعلیم |اشیاء |منزل |
+| انسٹرکشن | آبجیکٹس | منزل |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias) |عام ڈومین، ڈیٹا اسپیس کے نام اور اکاؤنٹ کے نام کی ترتیب |                      |
-| [رجسٹریشن/غیر رجسٹریشن](#un-register) |اکاؤنٹس، اثاثوں کی تعریفیں، NFTs، کردار، ٹرگرز، نیٹ ورک نوڈ؛ ڈومین ہٹانا |                      |
-| [مائنٹ/برن](#mint-burn) |عددی اثاثے، ٹرگر تکرار |اکاؤنٹس یا ٹرگر |
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |[میٹا ڈیٹا](./metadata.md) رکھنے والے اشیاء: ڈومینز، اکاؤنٹس، اثاثوں کی تعریفیں، NFTs ، RWAs، ٹرگر |                      |
-| [SetParameter](#setparameter) |سلسلہ پیرامیٹرز |                      |
-| [Grant/Revoke](#grant-revoke) | [کردار، اجازت کے ٹوکن](/ur/blockchain/permissions.md) |اکاؤنٹس یا کردار |
-| [منتقلی](#transfer) |ڈومینز، اثاثوں کی تعریفیں، عددی اثاثے، NFTs |اکاؤنٹس |
-| [مقامی گرو اور اثاثوں کے تالے](#native-escrow-and-asset-locks) |اعداد و شمار کے اثاثوں کی ضمانتیں ، اثاثوں کو بند کرنا ، گمنام اثاثہ جات کی ذمہ داریاں |خریدار، منزل یا تنازعہ تقسیم |
-| [ایٹمی نجی تصفیہ](#atomic-private-settlement) | مخصوص روٹ کے خفیہ پولز، پالیسی کی گردشیں، حتمی بنڈلز اور منسوخی کے نشانات | |
-| [ExecuteTrigger](#executetrigger) |ٹرگرز |                      |
-| [لاگ / کسٹم / اپ گریڈ](#other-instructions) |نوشتہ جات، عملدرآمد کے لئے مخصوص پے لوڈ ، عملدرآمد کو اپ گریڈ کرنا |                      |
+| [EnsureAlias](#ensurealias) | عام ڈومین، ڈیٹا اسپیس کے عرفی نام، اور اکاؤنٹ کے عرفی نام کا سیٹ اپ | |
+| [رجسٹر کرنا اور رجسٹریشن ختم کرنا](#un-register) | اکاؤنٹس، اثاثوں کی تعریفیں، NFT، کردار، ٹرگرز، پیئرز؛ ڈومین ہٹانا | |
+| [Mint/Burn](#mint-burn) | عددی اثاثے، ٹرگر کی تکراریں | اکاؤنٹس یا ٹرگرز |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | وہ آبجیکٹس جن میں [میٹا ڈیٹا](./metadata.md) ہوتا ہے: ڈومینز، اکاؤنٹس، اثاثوں کی تعریفیں، NFT، RWA، ٹرگرز | |
+| [SetParameter](#setparameter) | چین کے پیرامیٹرز | |
+| [Grant/Revoke](#grant-revoke) | [کردار، اجازت کے ٹوکن](/ur/blockchain/permissions.md) | اکاؤنٹس یا کردار |
+| [Transfer](#transfer) | ڈومینز، اثاثوں کی تعریفیں، عددی اثاثے، NFT | اکاؤنٹس |
+| [بلٹ اِن ایسکرو اور اثاثوں کے لاکس](#native-escrow-and-asset-locks) | عددی اثاثوں کے ایسکرو، اثاثوں کے لاک، مشروط ایسکرو | خریدار، وصول کنندہ اکاؤنٹس، یا تنازعے میں تقسیم |
+| [مالیاتی انسٹرکشنز](#financial-instructions) | تصفیے کے حصے، بانڈز، ریپو معاہدے، اثاثوں کی منتقلی کے کنٹرولز | اکاؤنٹس |
+| [اٹامک نجی تصفیہ](#atomic-private-settlement) | روٹ تک محدود رازدارانہ پولز، پالیسی کی تبدیلیاں، حتمی بنڈلز، اور منسوخی کے نشانات | |
+| [ExecuteTrigger](#executetrigger) | ٹرگرز | |
+| [Log/Custom/Upgrade](#other-instructions) | لاگز، ایگزیکیوٹر کے مخصوص پے لوڈ، ایگزیکیوٹر اپ گریڈز | |
 
-ISI کو دیکھنے کا ایک اور طریقہ بھی ہے، جس میں وہ لیجر آبجیکٹ چھوتے ہیں:
+ISI کو دیکھنے کا ایک اور طریقہ بھی ہے، یعنی لیجر کے اس آبجیکٹ کے لحاظ سے جس پر وہ اثر ڈالتی ہیں:
 
-|ہدف |ہدایات |
+| ہدف | انسٹرکشنز |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|اکاؤنٹ |رجسٹر / غیر رجسٹر اکاؤنٹس ، وصولی کے اثاثے ، اکاؤنٹ میٹا ڈیٹا کو اپ ڈیٹ کرنا ، اجازت دینے یا منسوخ کرنے کی اجازت اور کردار |
-|ڈومین |ڈومین سیٹ اپ کو یقینی بنائیں، ڈومینز کو رجسٹر نہ کریں، ڈومینی مالکان کی منتقلی کریں، ڈیمین میٹا ڈیٹا کو اپ ڈیٹ کریں |
-|اثاثہ جات کی تعریف |رجسٹر/غیر رجسٹر کی تعریفیں، منتقلی کا حق ملکیت، میٹا ڈیٹا اپ ڈیٹ |
-|اثاثہ |مائنٹ / برن عددی مقدار، منتقلی عددی مقدار |
-|کریڈٹ |کھولیں، قبول کریں، بھیجنے والے ادائیگی کو نشان زد کریں، جاری کریں، منسوخ کریں، تنازعہ کریں، حل کریں، نکالیں، یا مقامی حراست کے ریکارڈ ختم کریں۔|
-|NFT |رجسٹر/غیر رجسٹر NFTs، منتقلی کی ملکیت، تازہ ترین میٹا ڈیٹا |
-|RWA |کھیپوں کی رجسٹریشن، منتقلی کی مقدار، برقرار رکھنے/فریجنگ، منجمد/غیر منجمد، واپسی، ضم، میٹا ڈیٹا کو اپ ڈیٹ اور کنٹرولز |
-|ٹرگر |رجسٹر/ڈیرجسٹریشن، مینٹ/برن ٹرگر تکرار، ایگزیکٹ ٹرگر، تازہ کاری ٹرگر میٹا ڈیٹا |
-|دنیا |پیئرز اور کرداروں کا اندراج کریں یا منسوخ کریں، پیرامیٹرز مقرر کریں، عامل کو اپ گریڈ کریں |
+| اکاؤنٹ | اکاؤنٹس رجسٹر کرنا یا ان کی رجسٹریشن ختم کرنا، اثاثے وصول کرنا، اکاؤنٹ کا میٹا ڈیٹا اپ ڈیٹ کرنا، اجازتیں اور کردار دینا یا واپس لینا |
+| ڈومین | ڈومین کا سیٹ اپ یقینی بنانا، ڈومینز کی رجسٹریشن ختم کرنا، ڈومین کی ملکیت منتقل کرنا، ڈومین کا میٹا ڈیٹا اپ ڈیٹ کرنا |
+| اثاثے کی تعریف | تعریفیں رجسٹر کرنا یا ان کی رجسٹریشن ختم کرنا، ملکیت منتقل کرنا، میٹا ڈیٹا اپ ڈیٹ کرنا |
+| اثاثہ | عددی مقدار جاری یا تلف کرنا، عددی مقدار منتقل کرنا |
+| ایسکرو | تحویل کے بلٹ اِن ریکارڈز بنانا، قبول کرنا، ادائیگی بھیجے جانے کا نشان لگانا، جاری کرنا، منسوخ کرنا، تنازعہ اٹھانا، حل کرنا، شرط کی تصدیق کرنا، جزوی رقم نکالنا یا میعاد ختم کرنا |
+| NFT | NFT رجسٹر کرنا یا ان کی رجسٹریشن ختم کرنا، ملکیت منتقل کرنا، میٹا ڈیٹا اپ ڈیٹ کرنا |
+| RWA | لاٹس رجسٹر کرنا، مقدار منتقل کرنا، مقدار روکنا یا جاری کرنا، منجمد کرنا یا انجماد ختم کرنا، ریڈیم کرنا، ضم کرنا، میٹا ڈیٹا اور کنٹرولز اپ ڈیٹ کرنا |
+| ٹرگر | رجسٹر کرنا یا رجسٹریشن ختم کرنا، ٹرگر کی تکراریں جاری یا تلف کرنا، ٹرگر چلانا، ٹرگر کا میٹا ڈیٹا اپ ڈیٹ کرنا |
+| ورلڈ | پیئرز اور کردار رجسٹر کرنا یا ان کی رجسٹریشن ختم کرنا، پیرامیٹرز مقرر کرنا، ایگزیکیوٹر اپ گریڈ کرنا |
 
-## CLI مثالیں {#cli-examples}
+## CLI کی مثالیں {#cli-examples}
 
-اس صفحے میں مثالیں فرض کرتے ہیں کہ آپ مقامی کلائنٹ کی ڈیفالٹ ترتیب کے خلاف اپ اسٹریم Iroha ورک اسپیس سے کمانڈ چل رہے ہیں:
+اس صفحے کی مثالیں `iroha` بائنری اور [مقامی نیٹ ورک](/ur/get-started/launch-iroha.md) کی کلائنٹ کنفیگریشن استعمال کرتی ہیں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-اگر آپ نے `iroha` بائنری انسٹال کی ہے تو ، اس کے بجائے `iroha --config ./defaults/client.toml` کا استعمال کریں۔ اپنے نیٹ ورک سے اقدار کے ساتھ نیچے دیئے گئے پلیس ہولڈرز کو تبدیل کریں:
+ٹرانزیکشن جمع کرانے والی ہر کمانڈ کے لیے `--fee-payer` ضروری ہے۔ قدر `authority` کا مطلب ہے کہ فیس دستخط کرنے والا اکاؤنٹ ادا کرتا ہے۔ نیچے دیے گئے پلیس ہولڈرز کی جگہ اپنے نیٹ ورک کی قدریں لکھیں:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-جب عوام کو نشانہ بنایا جائے Taira ٹیسٹ نیٹ، استعمال کریں ایک Taira کلائنٹ کی ترتیب. فیس ادا کرنے والے مثالوں کو چلانے سے پہلے ، فوسیٹ کے مددگار کو [ٹیسٹ نیٹ حاصل کریں XOR پر Taira](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) کے طور `taira_faucet_claim.py`, پھر دعویٰ ٹیسٹ نیٹ XOR فوسیٹ سے:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-فوسیٹ سے فنڈ شدہ اثاثہ نظر آنے کے بعد ، لین دین کو لکھنے کے لئے ضروری گیس اثاثے میٹا ڈیٹا منسلک کریں:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+مثالیں عوامی Taira ٹیسٹ نیٹ پر چلانے کے لیے Taira کی کلائنٹ کنفیگریشن استعمال کریں اور پہلے ٹیسٹ نیٹ XOR حاصل کریں۔ [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) دیکھیں۔
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` ڈومینز اور ان کے SNS لیزنگ کی تخلیق کے لئے عام پہلی ریلیز کا راستہ ہے۔ یہ اعلاناتی طور پر عین مطابق ڈیٹا اسپیس ، مالک ، لیزنگ ٹرم ، اور کوٹ گارڈ کو پابند کرتا ہے ، پھر تمام مطلوبہ ریاست کو ایٹمی طور پر تشکیل دیتا ہے یا مرمت کرتا ہے۔ تصدیق شدہ `POST /v1/aliases/setup/plan` اختتامی نقطہ یا مماثل CLI ورک فلو کا استعمال کریں:
+`EnsureAlias` ڈومینز اور ان کی Sora Name Service (SNS) لیزیں بناتی ہے۔ یہ ڈیکلریٹو انداز میں عین ڈیٹا اسپیس، مالک، لیز کی مدت اور تخمینے کی حفاظتی حد کو باندھتی ہے، پھر تمام درکار حالت کو اٹامک طور پر بناتی یا درست کرتی ہے۔ تصدیق شدہ `POST /v1/aliases/setup/plan` اینڈ پوائنٹ یا اس کے مماثل CLI ورک فلو استعمال کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-ارادے اور منصوبہ راز سے پاک ہیں ، لیکن قدم کے نشانات لاگو کریں اور ترتیب شدہ اکاؤنٹ کے ساتھ ایک عام لین دین جمع کروائیں۔ ایک منصوبہ اس کے سلسلہ ، اتھارٹی ، زندہ ریاست لنگر ، اور آخری تاریخ پر پابند ہے۔ کسی دوسرے نیٹ ورک پر دوبارہ استعمال نہ کریں۔
+ارادے اور منصوبے میں کوئی خفیہ معلومات نہیں ہوتیں، لیکن لاگو کرنے کا مرحلہ کنفیگر کیے گئے اکاؤنٹ سے ایک عام ٹرانزیکشن پر دستخط کر کے اسے جمع کراتا ہے۔ منصوبہ اپنے نیٹ ورک، مجاز اکاؤنٹ، لائیو حالت کے اینکر اور آخری میعاد سے بندھا ہوتا ہے؛ اسے کبھی کسی دوسرے نیٹ ورک پر دوبارہ استعمال نہ کریں۔
 
-## (Un) رجسٹریشن {#un-register}
+## رجسٹر کرنا اور رجسٹریشن ختم کرنا {#un-register}
 
-رجسٹریشن اور غیر رجسٹریشن ان ہدایات ہیں جو بلاکچین پر ایک نئی ادارے کو ID دینے کے لئے استعمال کی جاتی ہیں۔
+رجسٹر کرنے اور رجسٹریشن ختم کرنے کی انسٹرکشنز بلاک چین پر کسی نئی انٹیٹی کو آئی ڈی دینے کے لیے استعمال ہوتی ہیں۔
 
-سب کچھ جو رجسٹرڈ کیا جا سکتا ہے وہ `Registrable` اور `Identifiable` دونوں ہیں، لیکن ہر چیز جو `Identifiable` ہے وہ `Registrable` نہیں ہے۔ زیادہ تر چیزوں کو براہ راست رجسٹر کیا جاتا ہے، لیکن بعض معاملات میں بلاکچین میں نمائندگی کافی زیادہ ڈیٹا رکھتا ہے. سیکیورٹی اور کارکردگی کی وجوہات کی بناء پر ، ہم اس طرح کے ڈیٹا ڈھانچے (مثال کے طور پر `NewAccount`) کے لئے بلڈرز کا استعمال کرتے ہیں ، اور نیٹ ورک نوڈ رجسٹریشن میں ملکیت کا ثبوت دینے کے لئے ایک مخصوص ہدایات موجود ہیں۔ عام طور پر ، جو بھی رجسٹر کیا جاسکتا ہے وہ غیر رجسٹرڈ بھی ہوسکتا ہے ، لیکن یہ کوئی سخت اور تیز قاعدہ نہیں ہے۔
+جو کچھ رجسٹر ہو سکتا ہے وہ `Registrable` بھی ہے اور `Identifiable` بھی، لیکن ہر `Identifiable` چیز `Registrable` نہیں ہوتی۔ زیادہ تر چیزیں براہِ راست رجسٹر ہوتی ہیں، لیکن بعض صورتوں میں بلاک چین پر موجود شکل میں کہیں زیادہ ڈیٹا ہوتا ہے۔ سیکیورٹی اور کارکردگی کی خاطر ہم ایسے ڈیٹا اسٹرکچرز کے لیے بلڈرز استعمال کرتے ہیں (مثلاً `NewAccount`)، اور پیئر کی رجسٹریشن کے لیے کلید کی ملکیت کے ثبوت والی ایک مخصوص انسٹرکشن ہے۔ عام اصول یہ ہے کہ جو چیز رجسٹر ہو سکتی ہے اس کی رجسٹریشن ختم بھی کی جا سکتی ہے، لیکن یہ کوئی اٹل قاعدہ نہیں۔
 
-آپ اکاؤنٹس ، اثاثوں کی تعریفیں ، NFTs ، نیٹ ورک نوڈ ، کردار اور ٹرگرز کو رجسٹر کرسکتے ہیں۔ ڈومین سیٹ اپ `EnsureAlias` کا استعمال کرتا ہے۔ خام `Register::Domain` پے لوڈ جینس / بوٹ اسٹریپ کے لئے محفوظ ہے۔ نیٹ ورک نوڈ رجسٹریشن `RegisterPeerWithPop` کا استعمال کرتی ہے ، جس میں نیٹ ورک نوڈ کلید کے مالک ہونے کا ثبوت ہوتا ہے۔ اداروں کے ناموں پر عائد پابندیوں کے بارے میں جاننے کے لئے ہمارے [ نامی کنونشنز](/ur/reference/naming.md) چیک کریں.
+آپ اکاؤنٹس، اثاثوں کی تعریفیں، NFT، پیئرز، کردار اور ٹرگرز رجسٹر کر سکتے ہیں۔ ڈومین کا سیٹ اپ `EnsureAlias` استعمال کرتا ہے؛ براہِ راست `Register::Domain` پے لوڈ جینیسس/ابتدائی سیٹ اپ کے لیے مخصوص ہے۔ پیئر کی رجسٹریشن `RegisterPeerWithPop` استعمال کرتی ہے، جس میں پیئر کی کلید کی ملکیت کا ثبوت ہوتا ہے۔ انٹیٹیز کے ناموں پر عائد پابندیاں جاننے کے لیے ہمارے [نام رکھنے کے اصول](/ur/reference/naming.md) دیکھیں۔
 
-RWA کے ٹکڑے مخصوص `RegisterRwa` ہدایات کے ذریعے بنائے جاتے ہیں۔ موجودہ کوڈ میں ایک `UnregisterRwa` ہدایات کی نشاندہی نہیں کی جاتی ہے۔ نمائندگی شدہ مقدار کو ریٹائر کرنے کے لئے `RedeemRwa` کا استعمال کریں۔
+RWA لاٹس مخصوص انسٹرکشن `RegisterRwa` سے بنائی جاتی ہیں۔ `UnregisterRwa` نام کی کوئی انسٹرکشن نہیں؛ جس مقدار کی نمائندگی ہو رہی ہے اسے ختم کرنے کے لیے `RedeemRwa` استعمال کریں۔ ڈیفالٹ ایگزیکیوٹر RWA انسٹرکشنز رد کرتا ہے، اس لیے نیٹ ورک کو ایسا ایگزیکیوٹر انسٹال کرنا ہوگا جو انہیں قبول کرے۔ [حقیقی دنیا کے اثاثے](/ur/blockchain/rwas.md) دیکھیں۔
 
 ::: info
 
-نوٹ کریں کہ آپ [جینیس بلاک](/ur/guide/configure/genesis.md) کو `genesis.json` میں کیسے ترتیب دینے کا فیصلہ کرتے ہیں اس پر منحصر ہے (خاص طور پر ، چاہے آپ اجازت ٹوکن کی رجسٹریشن شامل کریں یا نہیں) ، اکاؤنٹ کی رجسٹری کے لئے عمل بہت مختلف ہوسکتا ہے۔ عام طور پر ، ہم اسے اس طرح خلاصہ کرسکتے ہیں:
-
-- عوامی بلاکچین میں، کسی کو بھی ایک اکاؤنٹ رجسٹر کرنے کے قابل ہونا چاہئے.
-- ایک نجی بلاکچین میں، اکاؤنٹس کو رجسٹر کرنے کے لئے ایک منفرد عمل ہوسکتا ہے. عام نجی بلاک چین میں، یعنی اکاؤنٹس کی رجسٹریشن کے لئے کسی بھی منفرد عمل کے بغیر، آپ کو ایک اکاؤنٹ کی ضرورت ہوتی ہے تاکہ دوسرا اکاؤنٹ درج کیا جاسکے.
-
-ہم ان اختلافات پر بہت تفصیل سے تبادلہ خیال کرتے ہیں جب ہم [ نجی اور عوامی بلاکچینوں کا موازنہ کرتے ہیں ](/ur/guide/configure/modes.md).
+کوئی بھی رجسٹرڈ اکاؤنٹ دوسرا اکاؤنٹ رجسٹر کر سکتا ہے۔ Iroha کسی اکاؤنٹ کو اس وقت بھی بنا سکتا ہے جب اسے پہلی بار کوئی اثاثہ ملے۔ نیٹ ورک کی اکاؤنٹ قبول کرنے کی پالیسی طے کرتی ہے کہ ایسا ہوگا یا نہیں، ایک ٹرانزیکشن کتنے اکاؤنٹس بنا سکتی ہے، اور کون سی فیس لاگو ہوگی۔ [اکاؤنٹس](/ur/blockchain/accounts.md) دیکھیں۔
 
 :::
 
 ::: info
 
-ایک نیٹ ورک نوڈ کو رجسٹر کرنا فی الحال نیٹ ورک میں نیٹ ورک نوڈ شامل کرنے کا واحد طریقہ ہے جو اصل قابل اعتماد نیٹ ورک نوڈ کے حصے کا حصہ نہیں تھا۔
+ایسا پیئر شامل کرنے کے لیے جو قابلِ اعتماد پیئرز کے اصل مجموعے میں نہیں تھا، اسے رجسٹر کریں۔
 
 :::
 
-بلاکچین اشیاء کو رجسٹر کرنے کے لئے زبان کی مخصوص ہدایت نامہ استعمال کریں:
+بلاک چین آبجیکٹس رجسٹر کرنے کے لیے اپنی زبان کا مخصوص رہنما استعمال کریں:
 
-|زبان |گائیڈ|
+| زبان | رہنما |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-|CLI |[Iroha CLI](/ur/get-started/operate-iroha-via-cli.md) ڈومینز قائم کرنے اور اکاؤنٹس اور اثاثوں کو رجسٹر کرنے کے لئے استعمال کریں۔ |
-|Rust |[Rust ٹیوٹوریل استعمال کریں ](/ur/guide/tutorials/rust.md). |
-|Kotlin/جاوا |[Kotlin / جاوا ٹیوٹوریل](/ur/guide/tutorials/kotlin-java.md) کا استعمال کریں۔ |
-|Python |[Python ٹیوٹوریل استعمال کریں ](/ur/guide/tutorials/python.md). |
-|JavaScript/TypeScript |[JavaScript/TypeScript ٹیوٹوریل کا استعمال کریں ](/ur/guide/tutorials/javascript.md). |
+| CLI | ڈومینز سیٹ اپ کرنے اور اکاؤنٹس اور اثاثے رجسٹر کرنے کے لیے [Iroha CLI](/ur/get-started/operate-iroha-via-cli.md) استعمال کریں۔ |
+| Rust | [Rust ٹیوٹوریل](/ur/guide/tutorials/rust.md) استعمال کریں۔ |
+| Kotlin/Java | [Kotlin/Java ٹیوٹوریل](/ur/guide/tutorials/kotlin-java.md) استعمال کریں۔ |
+| Python | [Python ٹیوٹوریل](/ur/guide/tutorials/python.md) استعمال کریں۔ |
+| JavaScript/TypeScript | [JavaScript/TypeScript ٹیوٹوریل](/ur/guide/tutorials/javascript.md) استعمال کریں۔ |
 
-عام ڈومین سیٹ اپ کی منصوبہ بندی اور اطلاق کریں، پھر جب اس کی ضرورت نہ ہو تو ڈومین کو رجسٹر نہ کریں:
+ڈومین کے عام سیٹ اپ کا منصوبہ بنائیں اور اسے لاگو کریں، پھر جب ڈومین کی ضرورت نہ رہے تو اس کی رجسٹریشن ختم کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-رجسٹرڈ اور غیر رجسٹر شدہ اکاؤنٹس:
+اکاؤنٹس رجسٹر کریں اور ان کی رجسٹریشن ختم کریں۔ `BOB` کی رجسٹریشن ختم کرنے کے لیے دستخط کنندہ کے پاس اس اکاؤنٹ کی `CanUnregisterAccount` اجازت ہونی چاہیے، جو `BOB` دے سکتا ہے؛ [رجسٹریشن اور اجازتیں](/ur/blockchain/accounts.md#registration-and-permissions) دیکھیں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-رجسٹر اور غیر رجسٹرڈ اثاثہ کی تعریفیں:
+اثاثوں کی تعریفیں رجسٹر کریں اور ان کی رجسٹریشن ختم کریں۔ ڈومین میں تعریف صرف اس ڈومین کا مالک رجسٹر کر سکتا ہے:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-رجسٹر اور غیر رجسٹر NFTs۔ NFT رجسٹریشن اس کا مواد JSON معیاری ان پٹ سے پڑھتا ہے:
+NFT رجسٹر کریں اور ان کی رجسٹریشن ختم کریں۔ NFT کی رجسٹریشن اپنا مواد معیاری ان پٹ سے JSON کی صورت میں پڑھتی ہے:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-رجسٹرڈ اور غیر رجسٹر شدہ کردار:
+کردار رجسٹر کریں اور ان کی رجسٹریشن ختم کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-ٹرگرز کو register اور unregister کریں۔ Trigger registration کے لیے یا تو compiled IVM bytecode یا serialized instruction list درکار ہے۔ یہ مثال CLI سے ایک `Log` instruction بناتی ہے اور اسے trigger registration میں pipe کرتی ہے:
+ٹرگرز رجسٹر کریں اور ان کی رجسٹریشن ختم کریں۔ ٹرگر کی رجسٹریشن کے لیے یا تو کمپائل شدہ IVM بائٹ کوڈ درکار ہے یا انسٹرکشنز کی سیریلائز شدہ فہرست۔ یہ مثال CLI سے ایک `Log` انسٹرکشن بناتی ہے اور اسے پائپ کے ذریعے ٹرگر کی رجسٹریشن تک پہنچاتی ہے۔ ٹرگر ہر گھنٹے چلتا ہے، کل 24 بار:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-رجسٹر اور غیر رجسٹر نیٹ ورک نوڈ. اگر آپ کے پاس پہلے سے ہی نہیں ہیں تو BLS کلید اور PoP کے ساتھ `kagami` پیدا کریں:
+پیئرز رجسٹر کریں اور ان کی رجسٹریشن ختم کریں۔ دستخط کنندہ کے پاس `CanManagePeers` اجازت ہونی چاہیے، جو صرف جینیسس دے سکتا ہے؛ تیار کردہ مقامی نیٹ ورک میں یہ شامل نہیں ہوتی۔ اگر BLS کلید اور PoP آپ کے پاس پہلے سے نہیں ہیں تو انہیں `kagami` سے بنائیں:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## مائنٹ/برن {#mint-burn}
+## اجرا/تلفی {#mint-burn}
 
-مائننگ اور جلانے سے عددی اثاثوں کا حوالہ دیا جاسکتا ہے اور محدود تعداد میں تکرار کے ساتھ ٹرگرز۔ کچھ اثاثے غیر منقولہ قرار دے سکتے ہیں ، جس کا مطلب یہ ہے کہ وہ رجسٹریشن کے بعد صرف ایک بار مائنڈ ہوسکتے ہیں۔
+جاری اور تلف کرنے کی انسٹرکشنز عددی اثاثوں پر اور ان ٹرگرز پر کام کر سکتی ہیں جن کی تکراروں کی تعداد محدود ہو۔ اثاثے کی تعریف طے کرتی ہے کہ اس کا اثاثہ کتنی بار جاری ہو سکتا ہے: بغیر کسی حد کے، ایک بار، مقررہ تعداد میں، یا بالکل نہیں۔
 
-اثاثوں کو ایک مخصوص اکاؤنٹ پر منٹایا جاتا ہے ، عام طور پر وہ جو پہلے ہی اثاثہ رجسٹر کرتا ہے۔ اثاثے کی مقدار منفی نہیں ہوتی ہے ، لہذا آپ کبھی بھی `$-1.0` اثاثہ نہیں لے سکتے ہیں یا منفی رقم جلا سکتے ہیں اور منٹ حاصل کرسکتے ہیں۔
+اثاثے کی تعریف کا مالک کسی بھی اکاؤنٹ کے لیے اثاثہ جاری کر سکتا ہے، اور ایسا اکاؤنٹ بھی جس کے پاس [جاری کرنے کی اجازت](/ur/reference/permissions.md) ہو۔ بیلنس رکھنے والا اکاؤنٹ، تعریف کا مالک، یا تلف کرنے کی اجازت رکھنے والا اکاؤنٹ اسے تلف کر سکتا ہے۔ اثاثوں کی مقداریں منفی نہیں ہو سکتیں، اس لیے آپ کے پاس کسی اثاثے کی `$-1.0` مقدار کبھی نہیں ہو سکتی، اور نہ آپ منفی مقدار تلف کر کے نیا اجرا حاصل کر سکتے ہیں۔
 
-منٹ بلاکچین اثاثوں کے لئے زبان کی مخصوص رہنمائی کا استعمال کریں:
+بلاک چین اثاثے جاری کرنے کے لیے اپنی زبان کا مخصوص رہنما استعمال کریں:
 
 - [CLI](/ur/get-started/operate-iroha-via-cli.md)
 - [Rust](/ur/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 - [Python](/ur/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/ur/guide/tutorials/javascript.md)
 
-جلانے والے اثاثوں کی مثالیں یہ ہیں:
+اثاثے تلف کرنے کی مثالیں یہ ہیں:
 
 - [CLI](/ur/get-started/operate-iroha-via-cli.md)
 - [Rust](/ur/guide/tutorials/rust.md)
 
-مائنٹ اور برن عددی اثاثے:
+عددی اثاثے جاری اور تلف کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-مینٹ اور جلنے کے ٹرگر کی تکرار:
+ٹرگر کی تکراریں جاری اور تلف کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## منتقلی {#transfer}
 
-ٹرانسفر اکاؤنٹس کے مابین ملکیت یا قدر کو منتقل کرتے ہیں۔ عام منتقلی کی مختلف حالتوں میں ڈومینز ، اثاثوں کی تعریفیں ، عددی اثاثے اور NFTs شامل ہوتے ہیں۔ RWA مقدار کی نقل و حرکت `TransferRwa` اور `ForceTransferRwa` میں بیان کردہ مخصوص ہدایات کا استعمال کرتی ہے۔ [ ریئل ورلڈ اثاثہ ](/ur/blockchain/rwas.md).
+منتقلیاں ملکیت یا مالیت کو ایک اکاؤنٹ سے دوسرے میں لے جاتی ہیں۔ منتقلی کی عام اقسام ڈومینز، اثاثوں کی تعریفوں، عددی اثاثوں اور NFT کا احاطہ کرتی ہیں۔ RWA کی مقدار منتقل کرنے کے لیے مخصوص انسٹرکشنز `TransferRwa` اور `ForceTransferRwa` استعمال ہوتی ہیں، جن کی وضاحت [حقیقی دنیا کے اثاثے](/ur/blockchain/rwas.md) میں ہے۔
 
-ایسا کرنے کے لئے، ایک اکاؤنٹ کو اثاثوں کی منتقلی کے لئے [ اجازت دینا ضروری ہے ](/ur/reference/permissions.md). [CLI](/ur/get-started/operate-iroha-via-cli.md) یا [Rust](/ur/guide/tutorials/rust.md) کے ساتھ اثاثے منتقل کرنے کا طریقہ پر ایک مثال دیکھئے.
+اکاؤنٹ اپنے بیلنس خود منتقل کر سکتا ہے۔ کسی دوسرے اکاؤنٹ کا بیلنس منتقل کرنے کے لیے اسے [منتقلی کی اجازت](/ur/reference/permissions.md) درکار ہے۔ اثاثے منتقل کرنے کی مثال [CLI](/ur/get-started/operate-iroha-via-cli.md) یا [Rust](/ur/guide/tutorials/rust.md) میں دیکھیں۔
 
-عددی اثاثوں کی منتقلی:
+عددی اثاثے منتقل کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-منتقلی کا ڈومین، اثاثہ کی تعریف اور NFT ملکیت:
+ڈومین، اثاثے کی تعریف اور NFT کی ملکیت منتقل کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
-## مقامی کریڈٹ اور اثاثوں کے تالے {#native-escrow-and-asset-locks}
+## بلٹ اِن ایسکرو اور اثاثوں کے لاکس {#native-escrow-and-asset-locks}
 
-مقامی ایایسکرو ہدایات لیجر کے زیر انتظام پروٹوکول کی دیکھ بھال میں عددی اثاثوں کو مقفل کرتی ہیں۔ وہ مارکیٹ اسٹائل تصفیہ ، عام اثاثوں کے مقفل اور گمنام شیلڈڈ ایایسکرو بہاؤ کے لئے استعمال ہوتے ہیں۔
+بلٹ اِن ایسکرو کی انسٹرکشنز عددی اثاثوں کو پروٹوکول کی اس تحویل میں لاک کرتی ہیں جس کا انتظام لیجر کرتا ہے۔ یہ مارکیٹ پلیس طرز کے تصفیے، عمومی اثاثہ لاک اور مشروط ادائیگیوں کے لیے استعمال ہوتی ہیں۔
 
-مارکیٹ پلیس ایسرو کا استعمال `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute`, اور `ResolveEscrowDispute`. عام اثاثہ بندش کا استعمال `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock`, اور `ExpireAssetLock`. Anonymous escrow مارکیٹ لائف سائیکل کی عکاسی کرتا ہے `OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`, `MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`, `CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute`, اور `ResolveAnonymousEscrowDispute`.
+مارکیٹ پلیس ایسکرو `OpenAssetEscrow`، `AcceptAssetEscrow`، `MarkEscrowPaymentSent`، `ReleaseAssetEscrow`، `CancelAssetEscrow`، `OpenEscrowDispute` اور `ResolveEscrowDispute` استعمال کرتا ہے۔ عمومی اثاثہ لاک `OpenAssetLock`، `DrawdownAssetLock`، `CancelAssetLock` اور `ExpireAssetLock` استعمال کرتے ہیں۔ مشروط ایسکرو `OpenConditionalEscrow`، `AttestEscrowCondition` اور `ExpireConditionalEscrow` استعمال کرتا ہے۔
 
-ان ISIs میں فی الحال فرسٹ کلاس CLI کمانڈز نہیں ہیں۔ ٹائپ شدہ SDK بلڈرز یا سیریل انسٹرکشن پے لوڈز کا استعمال کریں ، اور زندگی کے سائیکل کی تفصیلات ، اجازتیں ، استفسارات ، واقعات ، اور Rust مثالوں کے لئے [مقامی اثاثہ ایایسکرو](/ur/blockchain/escrow.md) کو دیکھیں.
+CLI میں ان ISI کے لیے ٹائپ شدہ کمانڈز نہیں ہیں۔ SDK کے ٹائپ شدہ بلڈرز یا سیریلائز شدہ انسٹرکشن پے لوڈ استعمال کریں، اور لائف سائیکل کی تفصیلات، اجازتوں، کوئریز، ایونٹس اور Rust کی مثالوں کے لیے [اثاثوں کا بلٹ اِن ایسکرو](/ur/blockchain/escrow.md) دیکھیں۔
 
-## ایٹمی نجی تصفیہ {#atomic-private-settlement}
+## مالیاتی انسٹرکشنز {#financial-instructions}
 
-گورننس کے تحت ایٹمی نجی تصفیے کی ہدایات شفاف Native AMX سے الگ ہیں۔ `ActivatePrivateSettlementPoolV1` ترمیم شدہ گورننس پروجیکشن اور کینونیکل ماخذ کمٹمنٹس سے ایک عین روٹ کے لیے ایک خفیہ `pool` بناتا ہے۔ `FinalizeAtomicPrivateSettlementV1` تمام شریک کمیٹیوں سے تصدیق شدہ مکمل بنڈل کو ایٹمی طور پر لاگو کرتا ہے۔ `AbortAtomicPrivateSettlementV1` صرف اسپانسر سے مجاز عوامی اختتامی نشان شائع کرتا ہے۔
+Iroha میں عام مالیاتی ورک فلوز کے لیے بلٹ اِن انسٹرکشنز ہیں:
 
-صرف پرائیویسی گورننس `RotatePrivateSettlementPoolPolicyV1` چلا سکتی ہے۔ ہدایت عین موجودہ گورننس ڈائجسٹ مانگتی ہے؛ روٹ، `pool`، اثاثہ بائنڈنگ کمٹمنٹ، اسٹیٹ فرنٹیئر، ری پلے سیٹس اور حتمی رسیدیں برقرار رکھتی ہے، عوامی ریویژن میں ایک کا اضافہ کرتی ہے اور آڈیٹر کلید کا نیا دور استعمال کرتی ہے۔ گردش شمولیت کی اونچائی پر فعال ہوتی ہے، اور اسی روٹ اور `pool` کی رسید اس اونچائی پر حتمی نہیں ہو سکتی۔ عوامی ریویژن سلسلہ گردش سے پہلے کی حتمی رسیدوں کو دوبارہ آغاز کے بعد بھی درست اور ان کے عین ری پلے کو idempotent رکھتا ہے۔ پرانی پالیسی کے زیر عمل بنڈلز اسٹیٹ بدلنے سے پہلے بند انداز میں ناکام ہوتے ہیں۔ آپریٹرز پرانی ڈکرپشن کلیدیں محفوظ رکھیں، یا انہیں تلف کرنے سے پہلے کیپسولز کی گورننس کے تحت دوبارہ ریپنگ اور اس کی جانچ کریں۔
+- `DvpIsi`، `PvpIsi` اور `SettleAtomic` ایک ہی قدم میں کئی بیلنسز کا تبادلہ کرتی ہیں: یا تو ہر حصہ منتقل ہوتا ہے یا کوئی بھی نہیں۔
+- `RepoIsi` اور اس کی ساتھی انسٹرکشنز ری پرچیز معاہدے (ریپو) کھولتی، جانچتی اور بند کرتی ہیں۔
+- `RegisterBond` اور اس کی ساتھی انسٹرکشنز بانڈ جاری کرتی ہیں اور اس کے کوپن اور اصل رقم کی واپسی ادا کرتی ہیں۔
+- `SetAssetTransferAvailability`، `SetAssetTransferControl` اور `SetAssetHoldingLimit` اثاثے کے جاری کنندہ کو یہ اختیار دیتی ہیں کہ وہ کسی اکاؤنٹ کی منتقلیاں روک دے، فی دن، ہفتہ یا مہینہ باہر جانے والی رقم کی حد مقرر کرے، یا اس کے بیلنس کی حد مقرر کرے۔
 
-یہ راستہ بطور ڈیفالٹ غیر فعال ہے اور پروڈکشن کے لیے اہل قرار نہیں دیا گیا۔ کنفیگریشن، اختیار، آڈٹ، بازیابی اور ریلیز کے تقاضوں کے لیے [ڈیٹا اسپیسز کے درمیان ایٹمی نجی تصفیہ چلائیں](/get-started/atomic-private-settlement) دیکھیں۔
+ہر ایک کے لائف سائیکل اور اجازت کے قواعد کے لیے [مالیاتی انسٹرومنٹس](/ur/blockchain/financial-instruments.md) دیکھیں۔
 
-## تفویض / منسوخی {#grant-revoke}
+## اٹامک نجی تصفیہ {#atomic-private-settlement}
 
-اکاؤنٹ [ اجازت نامے اور کردار کے لئے تفویض اور منسوخی کی ہدایات استعمال کی جاتی ہیں ](permissions.md).
+گورننس کے تحت اٹامک نجی تصفیے کی انسٹرکشنز شفاف Native AMX سے الگ ہیں۔ `ActivatePrivateSettlementPoolV1` گورننس کے پوشیدہ تفصیلات والے خلاصے اور کینونیکل ابتدائی کمٹمنٹس سے ایک روٹ تک محدود ایک رازدارانہ پول قائم کرتی ہے۔ `RegisterAtomicPrivateSettlementPrepareV1` اس حالت کو لاک کرتی ہے جسے تیار شدہ بنڈل استعمال کرتا ہے، اور یہ کمیٹیوں کے اسے کمٹ کرنے کا ووٹ دینے سے پہلے ہوتا ہے۔ `FinalizeAtomicPrivateSettlementV1` کمیٹیوں کے سرٹیفکیٹ والا ایک مکمل بنڈل اٹامک طور پر لاگو کرتی ہے، جبکہ `AbortAtomicPrivateSettlementV1` صرف وہ عوامی اختتامی نشان شائع کرتی ہے جس کی اجازت اسپانسر نے دی ہو۔
 
-`Grant` کا استعمال کسی صارف کو مستقل طور پر یا تو ایک واحد اجازت دینے کے لئے کیا جاتا ہے ، یا اجازتوں کا ایک گروپ (ایک "رول")۔ دیئے گئے کردار اور اجازتیں صرف `Revoke` ہدایات کے ذریعہ ہٹائی جاسکتی ہیں۔ اس طرح ، ان ہدایات کو احتیاط سے استعمال کرنا چاہئے۔
+`RotatePrivateSettlementPoolPolicyV1` صرف رازداری کی گورننس کے لیے مخصوص ہے۔ اسے گورننس کا عین موجودہ ڈائجسٹ درکار ہے۔ یہ روٹ، پول، اثاثے سے ربط کی کمٹمنٹ، حالت کا فرنٹیئر، ری پلے کے مجموعے اور حتمی رسیدیں برقرار رکھتی ہے، عوامی ریویژن کا نمبر ایک بڑھاتی ہے، اور آڈیٹر کی کلید کا نیا تر ایپوک استعمال کرتی ہے۔ تبدیلی اسی اونچائی پر فعال ہوتی ہے جس پر یہ بلاک میں شامل ہو، اور اس اونچائی پر اسی روٹ/پول کی کوئی رسید نہیں ہو سکتی۔ عوامی ریویژنز کا سلسلہ یقینی بناتا ہے کہ تبدیلی سے پہلے حتمی ہونے والی رسیدیں ری اسٹارٹ کے بعد بھی درست رہیں اور ان کا عین ری پلے آئیڈیمپوٹنٹ ہو۔ جب تک پول پر کوئی تیار شدہ بنڈل رجسٹرڈ ہو، تبدیلی رد کر دی جاتی ہے۔ آپریٹرز کو محفوظ شدہ کیپسولز کے لیے ڈکرپشن کی پرانی کلیدیں محفوظ رکھنی ہوں گی، یا انہیں ضائع کرنے سے پہلے کیپسولز کی کلیدیں دوبارہ ریپ کرنے کا عمل گورننس کے تحت لانا اور آزمانا ہوگا۔
 
-ایک اکاؤنٹ پر کردار دینے اور واپس لینے:
+جب تک گورننس ہر ڈیٹا اسپیس میں ایک تصفیہ پول فعال نہ کرے، یہ راستہ کچھ نہیں کرتا، اور یہ پروڈکشن کے لیے منظور شدہ نہیں۔ کنفیگریشن، اختیار، آڈٹ، بحالی اور ریلیز کے تقاضوں کے لیے [ڈیٹا اسپیسز کے درمیان اٹامک نجی تصفیہ چلائیں](/ur/get-started/atomic-private-settlement) دیکھیں۔
+
+## اجازت دینا/واپس لینا {#grant-revoke}
+
+اجازت دینے اور واپس لینے کی انسٹرکشنز اکاؤنٹ کی [اجازتوں اور کرداروں](permissions.md) کے لیے استعمال ہوتی ہیں۔
+
+`Grant` کسی اکاؤنٹ کو ایک اجازت یا اجازتوں کا ایک گروپ (یعنی “کردار”) دیتی ہے۔ دی گئی اجازت اس وقت تک نافذ رہتی ہے جب تک `Revoke` انسٹرکشن اسے ختم نہ کرے، یا جب تک اس آبجیکٹ کی رجسٹریشن ختم نہ ہو جس کا نام اجازت میں ہے۔ اجازتیں احتیاط سے دیں۔
+
+اکاؤنٹ کو کردار دیں اور اس سے واپس لیں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-اجازت دینے اور منسوخ کرنے کے ٹوکن. اجازت کمانڈ معیاری ان پٹ سے ایک اجازت آبجیکٹ پڑھتے ہیں:
+اجازت کے ٹوکن دیں اور واپس لیں۔ اجازت کی کمانڈز اجازت کا آبجیکٹ معیاری ان پٹ سے پڑھتی ہیں:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-کسی کردار کی اجازت دیں اور منسوخ کریں:
+کردار کو اجازتیں دیں اور اس سے واپس لیں:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-یہ ہدایات آبجیکٹ [میٹا ڈیٹا](/ur/blockchain/metadata.md) کو اپ ڈیٹ کرتی ہیں۔ ایک میٹا ڈیٹا اندراج داخل کرنے یا تبدیل کرنے کے لئے `SetKeyValue` کا استعمال کریں اور ایک حذف کرنے کے لیے `RemoveKeyValue`۔
+یہ انسٹرکشنز آبجیکٹ کا [میٹا ڈیٹا](/ur/blockchain/metadata.md) اپ ڈیٹ کرتی ہیں۔ میٹا ڈیٹا کا اندراج شامل کرنے یا بدلنے کے لیے `SetKeyValue` استعمال کریں، اور حذف کرنے کے لیے `RemoveKeyValue`۔
 
-میٹا ڈیٹا `set` کمانڈ معیاری ان پٹ سے JSON قدر پڑھتے ہیں:
+میٹا ڈیٹا کی `set` کمانڈز JSON قدر معیاری ان پٹ سے پڑھتی ہیں:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-اکاؤنٹس، اثاثوں کی تعریفیں، NFTs، RWAs کے لئے ایک ہی پیٹرن دستیاب ہے، اور ٹرگرز:
+یہی طریقہ اکاؤنٹس، اثاثوں کی تعریفوں، NFT، RWA اور ٹرگرز کے لیے بھی دستیاب ہے:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` فعال ڈیٹا ماڈل اور عملدرآمد کنندہ کی طرف سے سامنے آنے والے پورے سلسلے کے پیرامیٹرز کو تبدیل کرتا ہے.
+`SetParameter` پوری چین کے وہ پیرامیٹرز بدلتی ہے جو فعال ڈیٹا ماڈل اور ایگزیکیوٹر فراہم کرتے ہیں۔
 
-معیاری ان پٹ پر ایک واحد پیرامیٹر JSON آبجیکٹ کو منتقل کرکے ایک پیرامیٹر مقرر کریں:
+پیرامیٹر مقرر کرنے کے لیے اسٹینڈرڈ ان پٹ پر ایک پیرامیٹر کا JSON آبجیکٹ دیں۔ آبجیکٹ میں پیرامیٹرز کے گروپ اور اس کے اندر ایک پیرامیٹر کا نام ہوتا ہے۔ یہ مثال ایک بلاک کو 512 ٹرانزیکشنز تک محدود کرتی ہے:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-یہ ہدایات [ ٹرگرز](./triggers.md) کو انجام دینے کے لئے استعمال کی جاتی ہیں۔
+یہ انسٹرکشن [ٹرگرز](./triggers.md) چلانے کے لیے استعمال ہوتی ہے۔
 
-CLI ٹرگرز کو رجسٹر کر سکتا ہے اور براہ راست ٹرگر عملدرآمد کے واقعات پر سبسکرائب کرسکتا ہے۔ اس میں ٹائپ کردہ `execute trigger` کمانڈ فراہم نہیں کیا جاتا ہے ، لہذا ایک دستی `ExecuteTrigger` ہدایات پیش کرنے کے لئے ، ایک SDK یا ایک ایگزیکٹر ٹول کے ساتھ ایک serialized `InstructionBox` پیدا کریں اور `ledger transaction stdin` کی طرف سے نتیجہ خیز JSON صف منتقل:
-
-```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
-
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
-```
-
-## دیگر ہدایات {#other-instructions}
-
-Iroha رن ٹائم اور ایگزیکٹر انٹیگریشن کے لئے بھی نچلے سطح کی ہدایات کو ظاہر کرتا ہے:
-
-- `Log`: عملدرآمد کے دوران ایک نوشتہ درج کریں
-- `CustomInstruction`: کارروائی کرنے والے کے لئے مخصوص JSON پے لوڈ لے جانا
-- `Upgrade`: ایک ایگزیکٹر اپ گریڈ کو چالو کریں
-
-پنگ ہیلپر کے ساتھ ایک `Log` ہدایات جمع کروائیں:
+اس طرح صرف وہ ٹرگر چلایا جا سکتا ہے جو کال پر چلتا ہو، یعنی جس میں `ExecuteTrigger` فلٹر ہو۔ آپ آرگیومنٹس کے طور پر ایک JSON آبجیکٹ دے سکتے ہیں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
+
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
-ایک کسٹم ایگزیکٹر ہدایات کو سیریل `InstructionBox` کے طور پر جمع کروائیں۔ پے لوڈ کی شکل ایگزیکیٹر مخصوص ہے ، لہذا مشابہت والے SDK یا ایگزیکٹر ٹولنگ کے ساتھ ہدایت پیدا کریں:
+## دیگر انسٹرکشنز {#other-instructions}
+
+Iroha رن ٹائم اور ایگزیکیوٹر کے ساتھ انٹیگریشن کے لیے نچلی سطح کی انسٹرکشنز بھی فراہم کرتا ہے:
+
+- `Log`: عمل درآمد کے دوران لاگ کا اندراج جاری کرتی ہے
+- `CustomInstruction`: ایگزیکیوٹر کے مخصوص JSON پے لوڈ لے جاتی ہے۔ ڈیفالٹ ایگزیکیوٹر صرف اپنے ملٹی سگ پے لوڈ قبول کرتا ہے۔
+- `Upgrade`: IVM بائٹ کوڈ میں کمپائل شدہ [ایگزیکیوٹر](/ur/blockchain/permissions.md#runtime-validators) انسٹال کرتی ہے۔ اکاؤنٹ کے پاس `CanUpgradeExecutor` اجازت ہونی چاہیے۔
+
+ping کے معاون ٹول سے `Log` انسٹرکشن جمع کرائیں:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
+```
+
+اپنے انسٹال کردہ ایگزیکیوٹر کے لیے کسٹم انسٹرکشن کو سیریلائز شدہ `InstructionBox` کی صورت میں جمع کرائیں۔ پے لوڈ کی ساخت ایگزیکیوٹر پر منحصر ہے، اس لیے انسٹرکشن مماثل SDK یا ایگزیکیوٹر ٹولنگ سے بنائیں:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-ایک مرتب شدہ IVM بائٹ کوڈ فائل سے عملدرآمد کنندہ کو اپ گریڈ:
+کمپائل شدہ IVM بائٹ کوڈ فائل سے ایگزیکیوٹر اپ گریڈ کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

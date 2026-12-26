@@ -1,16 +1,16 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 144763ff97240c1bc2260f88ff16b81b4bac62755058e7afc21beb231159a14b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# მომხმარებლის კონფიგურაცია {#client-configuration}
+# კლიენტის კონფიგურაცია {#client-configuration}
 
-Iroha CLI და SDK კლიენტები იყენებენ TOML კონფიგურაციას. სათავსო გადმოსცემს მიმდინარე დეფოლტს `defaults/client.toml`; წარმოქმნილი ადგილობრივი ქსელები ასევე წერენ შეესაბამებელს `client.toml` თავიანთ გამოსასვლელ დირექტორში.
+Iroha CLI და SDK კლიენტები TOML კონფიგურაციას იყენებს. რეპოზიტორიაში მიმდინარე ნაგულისხმევი ფაილია `defaults/client.toml`; გენერირებული ლოკალური ქსელები თავის გამოსავალ დირექტორიაში შესაბამის `client.toml`-საც წერს.
 
-::: details მომხმარებლის კონფიგურაციის შაბლონი
+::: details კლიენტის კონფიგურაციის შაბლონი
 
 <<< @/snippets/client.template.toml
 
@@ -18,34 +18,38 @@ Iroha CLI და SDK კლიენტები იყენებენ TOML �
 
 ## ძირითადი ველები {#core-fields}
 
-მინიმუმ, კლიენტის კონფიგურაციაში იდენტიფიცირებულია ჯაჭვი, Torii API საბოლოო წერტილი და ხელმოწერის ანგარიში:
+კლიენტის კონფიგურაცია სულ მცირე ჯაჭვს, ქსელს, Torii ენდპოინტსა და ხელმომწერ ანგარიშს განსაზღვრავს:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
+network_id_file = "genesis.expected_hash"
 torii_url = "http://127.0.0.1:8080"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` ირჩევს ჯაჭვს, რომელშიც შედის წარმოდგენილი ოპერაციები.
-- `torii_url` პუნქტები ქსელის კვანძზე Torii HTTP API.
-- `[account].domain` გამოიყენება CLI მოკლე გზებითა და მისამართის სელექტორის კოდირებით; კანონიკური `AccountId` თავად არის დომენის გარეშე.
-- `[account].public_key` და `[account].private_key` ხელმოწერითი ოპერაციები.
+- `chain` ირჩევს ჯაჭვს, რომელსაც გაგზავნილი ტრანზაქციები ეკუთვნის.
+- `network_id_file` ასახელებს `genesis.expected_hash` ფაილს, რომელსაც Kagami ხელმოწერილი გენეზისის გვერდით წერს. მნიშვნელობის თავად ფაილში ჩასაწერად გამოიყენეთ `network_id = "hash:..."`. მიუთითეთ ამ ორიდან ზუსტად ერთი. ქსელის ID გენეზისის ბლოკიდან მოდის, ამიტომ ერთი და იმავე ჯაჭვის ID-ის მქონე ორ ქსელს ერთმანეთისგან განასხვავებს.
+- `torii_url` კვანძის Torii HTTP API-ზე მიუთითებს.
+- `[account].chain_discriminant` ირჩევს [I105 ანგარიშის მისამართების](/ka/reference/i105.md) ქსელის პრეფიქსს. SORA-ს საჯარო ქსელისთვის ამის ნაცვლად შეგიძლიათ დაწეროთ `profile = "taira"` ან `profile = "minamoto"`.
+- `[account].public_key` და მისი პირადი გასაღები ტრანზაქციებს აწერს ხელს. მიუთითეთ `private_key_file`-სა და `private_key`-ს შორის ზუსტად ერთი. გასაღების ფაილი ჩვეულებრივი ფაილი უნდა იყოს, რომლის წაკითხვაც მხოლოდ მის მფლობელს შეუძლია.
 
-ანგარიში უკვე უნდა არსებობდეს ჯაჭვზე. დეფოლტური ადგილობრივი ქსელისათვის ეს ხორციელდება ბუნდლირებული ბლოკჩეინის გენეზისის ტექნიკური მანიფესტით.
+უცნობი გასაღებები უარიყოფა. ანგარიშის ID-ს დომენი არ აქვს, ამიტომ `[account]`-ს ველი `domain` არ აქვს.
 
-::: info საქმის მგრძნობელობა
+ანგარიში ჯაჭვზე უკვე უნდა არსებობდეს. ნაგულისხმევ ლოკალურ ქსელში ამას თანდართული გენეზისის მანიფესტი უზრუნველყოფს.
 
-Iroha სახელები არის შემთხვევისადმი მგრძნობიარე კანონიკური პარსირების შემდეგ. მაგალითად, `wonderland.universal`, `Wonderland.universal` და `looking_glass.universal` არიან განსხვავებული დომენის ლიტერალები.
+::: info ასოების რეგისტრი
+
+კანონიკური გარჩევის შემდეგ Iroha-ს სახელები ასოების რეგისტრს განასხვავებს. მაგალითად, `wonderland.universal`, `Wonderland.universal` და `looking_glass.universal` დომენის სხვადასხვა ლიტერალებია.
 
 :::
 
-## ძირითადი ავთენტიფიკაცია {#basic-authentication}
+## საბაზისო ავთენტიფიკაცია {#basic-authentication}
 
-ვარიანტული `[basic_auth]` განყოფილება ემატება HTTP `Authorization` სათაურს კლიენტის მოთხოვნებს. Iroha ქსელის კვანძეები არ ინტერპრეტებენ ამ სანებართვო პირობებს პირდაპირ; გამოიყენეთ ისინი მაშინ, როდესაც Torii დგას უკანა მხრიდან რევერს პროქსის, როგორიცაა Nginx .
+არასავალდებულო `[basic_auth]` სექცია კლიენტის მოთხოვნებს HTTP სათაურს `Authorization` უმატებს. Iroha-ს კვანძები ამ რწმუნებათა მონაცემებს პირდაპირ არ ამუშავებს; გამოიყენეთ ისინი, როცა Torii შებრუნებული პროქსის უკან არის, მაგალითად Nginx-ის.
 
 ```toml
 [basic_auth]
@@ -53,9 +57,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## ოპერაციების პარამეტრები {#transaction-settings}
+## ტრანზაქციის პარამეტრები {#transaction-settings}
 
-ტრანზაქციის ქცევა კონფიგურირებულია `[transaction]` განყოფილებით:
+ტრანზაქციის ქცევა `[transaction]` სექციით კონფიგურირდება:
 
 ```toml
 [transaction]
@@ -64,31 +68,51 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` არის ტრანზაქციის ხანგრძლივობა მილიწამებში.
-- `status_timeout_ms` აკონტროლებს, თუ რამდენი ხანია კლიენტი ელოდება ოპერაციის სტატუსს.
-- `nonce = true` კლიენტს nonce-ის დამატებას სთხოვს, რათა განმეორებითმა ტრანზაქციებმა განსხვავებული ჰეშები წარმოქმნას.
+- `time_to_live_ms` ტრანზაქციის მოქმედების ხანგრძლივობაა მილიწამებში.
+- `status_timeout_ms` განსაზღვრავს, რამდენ ხანს ელოდება კლიენტი ტრანზაქციის სტატუსს.
+- `nonce = true` კლიენტს სთხოვს, ერთჯერადი რიცხვი დაურთოს, რომ განმეორებულ ტრანზაქციებს სხვადასხვა ჰეში ჰქონდეს.
 
-## შეაერთეთ რიგის პარამეტრები {#connect-queue-settings}
+ნაჩვენები მნიშვნელობები ნაგულისხმევია. `time_to_live_ms` სულ მცირე 1000 უნდა იყოს, `status_timeout_ms` კი `time_to_live_ms`-ზე გრძელი ვერ იქნება.
 
-მიმდინარე Iroha კლიენტებს ასევე შეუძლიათ გამოიყენონ ადგილობრივი რიგის მდგომარეობისთვის ვარიანტიანი `[connect]` განყოფილება:
+კონფიგურაცია არ განსაზღვრავს, ვინ იხდის ტრანზაქციის საკომისიოს. CLI-ში გადამხდელი ტრანზაქციის გამგზავნ ყოველ ბრძანებაში აირჩიეთ, მაგალითად, `--fee-payer authority`.
+
+## პარამეტრების შეცვლა გარემოს ცვლადებით {#environment-overrides}
+
+SDK და CLI ამ ცვლადებს კითხულობს. დაყენებულ ცვლადს ფაილთან შედარებით უპირატესობა აქვს:
+
+| ცვლადი | ველი |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect-ის რიგის პარამეტრები {#connect-queue-settings}
+
+`iroha` CLI ლოკალური რიგის მდგომარეობისთვის არასავალდებულო `[connect]` სექციასაც კითხულობს:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-გამოიყენეთ ეს, როდესაც სამუშაო პროცესს სჭირდება მდგრადი კლიენტის მხრიდან რიგის შენახვა.
+CLI ამ დირექტორიას [Iroha Connect](/ka/cookbook/wallet-connect.md)-ის რიგის დიაგნოსტიკის დასათვალიერებლად და ექსპორტისთვის იყენებს. ნაგულისხმევია `~/.iroha/connect`. სექცია CLI-ს ეკუთვნის: პროგრამამ, რომელიც იმავე ფაილს Rust SDK-ით ტვირთავს, ის ჯერ უნდა წაშალოს.
 
-## კონფიგურაციების შექმნა {#generating-configurations}
+## კონფიგურაციების გენერირება {#generating-configurations}
 
-ერთჯერადი ადგილობრივი ქსელებისთვის, უპირატესობა აქვს Kagami, რადგან იგი წერს შედარებულ Iroha 3 კონფიგურაციას, ბლოკჩეინის გენეზისისს, სკრიპტებს და README:
-
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-```
-
-გამოიყენეთ წარმოქმნილი `./localnet/client.toml` და CLI:
+დროებითი ლოკალური ქსელებისთვის უმჯობესია Kagami, რადგან ის ერთმანეთის შესაბამის Iroha 3 კონფიგურაციებს, გენეზისს, სკრიპტებსა და README-ს წერს:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 ```
+
+კვანძები გაუშვით ბრძანებით `bash ./localnet/start.sh`, შემდეგ კი CLI-სთან გენერირებული `./localnet/client.toml` გამოიყენეთ:
+
+```bash
+cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list
+```
+
+ცალკეული მანქანებისგან შემდგარი ქსელისთვის `kagami network create` ოპერატორის ანგარიშისთვის `client.toml`-ს წერს. იხილეთ [გასაღებები ქსელის განთავსებისთვის](/ka/guide/configure/keys-for-network-deployment.md).

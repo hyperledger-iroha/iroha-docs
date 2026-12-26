@@ -1,46 +1,109 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: 7b03f761853e79b8608351173ca23e03e0ed18b7e0cba1fe38f951c711c9a341
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# SDK سبق {#sdk-tutorials}
+# SDK ٹیوٹوریلز {#sdk-tutorials}
 
-ان صفحات میں مرکزی کام کی جگہ سے بھیجے گئے Iroha 3 کلائنٹ داخلہ پوائنٹس کا خلاصہ کیا گیا ہے، بشمول کینیکل پیکجوں کے نام، تنصیب کے راستے، اور کم از کم شروعاتی مقامات شامل ہیں.
+یہ صفحات Iroha 3 کے ان کلائنٹ انٹری پوائنٹس کا خلاصہ دیتے ہیں جو مرکزی ورک اسپیس سے فراہم ہوتے ہیں، جن میں پیکجز کے کینونیکل نام، انسٹالیشن کے راستے اور آغاز کی مختصر ترین مثالیں شامل ہیں۔
 
-## سفارش کردہ حکم {#recommended-order}
+## تجویز کردہ ترتیب {#recommended-order}
 
-1. [Iroha 3](/ur/get-started/install-iroha.md) انسٹال کریں
-2. [لانچنگ Iroha 3](/ur/get-started/launch-iroha.md)
-3. SDK کا انتخاب کریں:
+1. [Iroha 3 انسٹال کریں](/ur/get-started/install-iroha.md)
+2. [Iroha 3 شروع کریں](/ur/get-started/launch-iroha.md)
+3. ایک SDK منتخب کریں:
    - [Rust](/ur/guide/tutorials/rust.md)
    - [Python](/ur/guide/tutorials/python.md)
    - [JavaScript / TypeScript](/ur/guide/tutorials/javascript.md)
-   - [Kotlin،Android، اور جاوا ](/ur/guide/tutorials/kotlin-java.md)
+   - [Kotlin، Android اور Java](/ur/guide/tutorials/kotlin-java.md)
    - [Swift اور iOS](/ur/guide/tutorials/swift.md)
-4. مکمل کلائنٹ ایپلی کیشن ریفرنس چاہتے ہیں تو [ نمونہ ایپس](/ur/guide/tutorials/sample-apps.md) کا جائزہ لیں.
-5. [Kaigi کو ضم کریں](/ur/guide/tutorials/kaigi.md) کا استعمال کریں جب آپ اپنے ایپ میں بٹوے کے ساتھ آڈیو / ویڈیو میٹنگز شامل کرنا چاہتے ہیں۔
-6. [Musubi پیکجوں](/ur/guide/tutorials/musubi.md) کا استعمال کریں جب آپ کو دوبارہ قابل استعمال Kotodama سورس لائبریریوں کی ضرورت ہو جس میں منسلک آن چین رجسٹری انحصار ہوتا ہے۔
+   - [C# اور .NET](/ur/guide/tutorials/csharp.md)
+4. جب آپ کو مکمل کلائنٹ ایپلیکیشن کا حوالہ درکار ہو تو [نمونہ ایپلیکیشنز](/ur/guide/tutorials/sample-apps.md) دیکھیں۔
+5. ثبوت سے منسلک میٹنگ کی کارروائیوں کو لیجر کی تصدیق شدہ حالت کے ساتھ مربوط کرنے کے لیے [Kaigi کی توثیقِ اختیار](/ur/guide/tutorials/kaigi.md) استعمال کریں۔
+6. جب آپ کو Kotodama کی قابلِ استعمالِ مکرر سورس لائبریریاں درکار ہوں جن کی آن چین رجسٹری کی ڈیپنڈنسیز پن شدہ ہوں تو [Musubi پیکجز](/ur/guide/tutorials/musubi.md) استعمال کریں۔
+
+## SDK منتخب کریں {#choose-an-sdk}
+
+ہر SDK کو اسی سورس ریویژن سے بلڈ کریں جو اس نوڈ کا ہے جس سے آپ جڑتے ہیں۔
+
+| SDK | پیکج | درکار چیزیں | دستخط کے لیے کلیدی الگورتھمز |
+| --- | --- | --- | --- |
+| Rust | `iroha` | Rust 1.99.1 | وہ سب جو `iroha` بلڈ فعال کرتا ہے |
+| Python | `iroha-python` | Python 3.10 یا بعد کا ورژن | تخمینہ شدہ فیس والی ٹرانزیکشنز کے لیے Ed25519؛ دوسرے الگورتھم کرپٹو کے معاون فنکشنز کے ذریعے |
+| JavaScript | `@iroha/iroha-js` | Node.js 24، ESM | ڈیفالٹ طور پر ML-DSA-65، اور Ed25519 اور دیگر |
+| Kotlin اور Java | `core-jvm`, `client-android` | Java 8 API لیول، یا Android API 24 | ML-DSA-65، Ed25519 اور دیگر |
+| Swift | `IrohaSwift` | iOS 15 یا macOS 12، Swift ٹولز 5.9 | ڈیفالٹ طور پر ML-DSA-65، اور Ed25519 اور دیگر |
+| C# | `Hyperledger.Iroha.Sdk` | .NET 10 | صرف Ed25519 |
+
+Rust کریٹ کے سوا ہر SDK اکاؤنٹ، انکوڈنگ اور دستخط کے کچھ یا تمام کاموں کے لیے Iroha سورس سے بلڈ کی گئی نیٹو لائبریری استعمال کرتا ہے۔ ہر صفحے پر درج ہے کہ کن کاموں کو اس کی ضرورت ہے۔
+
+## مشترکہ مثال {#the-shared-example}
+
+SDK کا ہر صفحہ ایک ہی چھوٹا پروگرام استعمال کرتا ہے:
+
+1. ایک Torii اینڈ پوائنٹ سے جڑیں۔
+2. نوڈ کا اسٹیٹس اور ایک اکاؤنٹ کے بیلنس پڑھیں۔
+3. کسی اثاثے کی ایک اکائی منتقل کریں۔
+4. ٹرانزیکشن کے `Applied` ہونے کا انتظار کریں۔
+5. ٹرانزیکشن کے ایونٹس دیکھیں۔
+
+ٹرانزیکشن میں اس نیٹ ورک کی نشاندہی ہوتی ہے جس کے لیے وہ بنی ہے، اس لیے کلائنٹ کو اینڈ پوائنٹ کے علاوہ تین قدریں درکار ہیں: نیٹ ورک آئی ڈی، ایک نجی کلید، اور وہ اکاؤنٹ جسے یہ کلید کنٹرول کرتی ہے۔ نیٹ ورک آئی ڈی نیٹ ورک کے جینیسس بلاک کا ہیش ہے۔ یہ کلائنٹ کنفیگریشن کا `chain` UUID نہیں ہے۔
+
+### مقامی نیٹ ورک تیار کریں {#prepare-a-local-network}
+
+[مقامی نیٹ ورک بنائیں اور شروع کریں](/ur/get-started/launch-iroha.md#_1-generate-a-local-multi-peer-network)، پھر وصول کنندہ کی کلید بنائیں اور وہ قدریں ایکسپورٹ کریں جو مثالیں پڑھتی ہیں۔ تیار کردہ کلائنٹ کے پاس ایک Ed25519 کلید اور رقم والا XOR بیلنس ہوتا ہے:
+
+```bash
+kagami keys --out-dir ./recipient
+
+export IROHA_TORII_URL=http://127.0.0.1:8080
+export IROHA_NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+export IROHA_PRIVATE_KEY_HEX="$(
+  sed -n 's/^private_key = "802620\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_PUBLIC_KEY_HEX="$(
+  sed -n 's/^public_key = "ed0120\(.*\)"$/\1/p' ./localnet/client.toml
+)"
+export IROHA_ASSET_DEFINITION=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+export IROHA_RECIPIENT="$(
+  iroha --config ./localnet/client.toml \
+    tools address convert "$(cat ./recipient/public.key)" --format i105
+)"
+```
+
+کنفیگریشن میں `802620` Ed25519 نجی کلید کی نشانی ہے، اور `ed0120` Ed25519 عوامی کلید کی۔ ہر پریفکس کے بعد کے 64 ہیکسا ڈیسیمل ہندسے وہ خام کلید ہیں جسے SDK قبول کرتے ہیں۔ اثاثہ XOR ہے، جس سے اس نیٹ ورک پر نیٹ ورک فیس بھی ادا ہوتی ہے۔ اکاؤنٹ کی ڈیفالٹ پالیسی کے ساتھ یہ منتقلی وصول کنندہ کا اکاؤنٹ بنا دیتی ہے۔
+
+::: warning
+ماحولیاتی متغیرات میں صرف عارضی کلیدیں استعمال کریں۔ پروڈکشن ایپلیکیشن اپنی کلید کسی کلیدی اسٹور یا سیکریٹ مینیجر سے لوڈ کرتی ہے۔
+:::
+
+### “مکمل” کا مطلب {#what-done-means}
+
+قبول شدہ HTTP درخواست مکمل ٹرانزیکشن نہیں ہوتی۔ تمام SDK کامیابی صرف اس وقت بتاتے ہیں جب نوڈ کی گلوبل حالت ٹرانزیکشن کو کسی بلاک میں `Applied` دکھائے۔ `Rejected` اور `Expired` حتمی ناکامیاں ہیں۔
+
+اگر جمع کرانے کے بعد کنکشن ٹوٹ جائے تو نتیجہ معلوم نہیں ہوتا۔ ٹرانزیکشن کا ہیش محفوظ رکھیں اور اس کا اسٹیٹس پوچھیں۔ دوسری ٹرانزیکشن بنا کر نہ بھیجیں: دونوں لاگو ہو سکتی ہیں۔
 
 ## نمونے {#samples}
 
-اپ اسٹریم ورک اسپیس میں JavaScript ترکیبیں اور Swift/iOS نمونہ منصوبے شامل ہیں۔ Android کے لئے ، Kotlin SDK ماڈیولز اور ان کے ٹیسٹ سے شروع کریں۔
+اپ اسٹریم ورک اسپیس میں JavaScript کی عملی مثالیں، Swift/iOS اور Android کے نمونہ پروجیکٹس، اور C# کے کنسول نمونے شامل ہیں۔
 
-- [نمونہ ایپلی کیشنز کا جائزہ](/ur/guide/tutorials/sample-apps.md)
-- [ایک JavaScript ایپ میں Kaigi ایمبیڈ کریں ](/ur/guide/tutorials/kaigi.md)
+- [نمونہ ایپلیکیشنز کا جائزہ](/ur/guide/tutorials/sample-apps.md)
+- [JavaScript ایپ میں Kaigi کی توثیقِ اختیار](/ur/guide/tutorials/kaigi.md)
 
-## سچائی کا منبع {#source-of-truth}
+## مستند ماخذ {#source-of-truth}
 
-یہاں کے تمام SDK صفحات موجودہ اپ اسٹریم ورک اسپیس سے اخذ کیے گئے ہیں۔
+یہاں SDK کے تمام صفحات موجودہ اپ اسٹریم ورک اسپیس سے اخذ کیے گئے ہیں:
 
 - `crates/iroha`
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (جاوا آئینہ Kotlin-پہلی Android سطح کا)
+- `java/iroha_android` (Kotlin کو ترجیح دینے والے Android انٹرفیس کا Java مماثل)
 - `IrohaSwift`
+- `csharp`
 - `crates/musubi`
 
-جب شک ہو تو، ان ڈائرکٹریوں میں README اور پیکج میٹا ڈیٹا کو ترجیح دیں؛ وہ آپ کی تعمیر کے ذریعہ نظر ثانی کی وضاحت کرتے ہیں.
+شک کی صورت میں ان ڈائریکٹریوں کے README اور پیکج کے میٹا ڈیٹا کو ترجیح دیں؛ وہ اسی سورس ریویژن کو بیان کرتے ہیں جسے آپ بلڈ کر رہے ہیں۔

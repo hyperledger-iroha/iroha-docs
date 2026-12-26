@@ -1,168 +1,208 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
-# საკვანძო-ბლოკჩეინის რეესტრი სახელმწიფო {#query-ledger-state}
+# რეესტრის მდგომარეობის მოთხოვნა {#query-ledger-state}
 
-## შედეგები {#outcome}
+## შედეგი {#outcome}
 
-წაკითხვა და პროექტირება Taira JSON რესურსები, შემდეგ გამოიყენეთ ტიპირებული Iroha მოთხოვნები ფილტრებით, ლოგიკური გვერდების განლაგებით, სორტირებით, მოძიების ზომებით და მხოლოდ წინასწარი კურსორის გაგრძელებით. თქვენ ასევე თავიდან აიცილებთ შერჩევითი პროექციის გამოყენებას, სანამ სერვერი შეაფასებს გადაგზავნილ `--select` tuple- ს.
+წაიკითხეთ დომენები, ანგარიშები, აქტივები, NFT და ტრანზაქციები ფილტრებით, დალაგებით, ველების შერჩევითა და გვერდებად დაყოფით. მოთხოვნების ერთსა და იმავე ენას გამოიყენებთ HTTP-ით, CLI-ში და Rust-ში, ცალკეულ ჩანაწერებს კი ხელმოწერილი მოთხოვნით წაიკითხავთ.
 
 ## წინაპირობები {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, და მიმდინარე `iroha` CLI.
-- მხოლოდ წაკითხვის საშუალებით Taira.
-- ხელმოწერილი ტიპირებული მოთხოვნის მაგალითებისათვის, კლიენტის კონფიგურაცია Taira ან გენერირებული ლოკალური ქსელი.
-- Rust მაგალითისთვის, პროექტი მიზნული ქსელის მსგავსად იგივე Iroha წყარო რევიზიონზეა ჩართული.
+- `curl`, `jq`, Node.js 24 და `iroha` CLI-ს მიმდინარე ვერსია.
+- Taira-ზე მხოლოდ წაკითხვის წვდომა.
+- CLI და Rust მაგალითებისთვის: კლიენტის კონფიგურაცია Taira-სთვის ან გენერირებული [ლოკალური ქსელისთვის](/ka/get-started/launch-iroha.md).
+- Rust-ის მაგალითისთვის — პროექტი, რომელიც Iroha-ს საწყისი კოდის იმავე რევიზიაზეა დაფიქსირებული, რომელსაც სამიზნე ქსელი იყენებს.
 
 ## ნაბიჯები {#steps}
 
-### 1. გვერდი საჯარო რესურსში Taira {#_1-page-through-a-public-taira-resource}
+### 1. Taira-ს საჯარო რესურსის გვერდებად წაკითხვა {#_1-page-through-a-public-taira-resource}
 
-რესურსების მარშრუტები სასარგებლოა დაშბორდებისა და სიგარეტის შემოწმებისთვის. ითხოვეთ JSON, შეაერთეთ თითოეული გვერდი და გამოაქვეყნეთ მხოლოდ ის ველები, რომლებიც საჭიროა აპლიკაციის მიერ პასუხის შემოწმების შემდეგ.
+ყველა კოლექცია ერთსა და იმავე პარამეტრებს იღებს:
+
+| პარამეტრი | მაგალითი | მნიშვნელობა |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | დასატოვებელი ჩანაწერები, დაწერილი SQL `WHERE` პირობის მსგავსად |
+| `sort` | `-quantity,id` | დალაგების გასაღებები; `-` კლებადობას ნიშნავს |
+| `select` | `id,name` | დასაბრუნებელი ველები |
+| `limit` | `50` | ჩანაწერები ერთ გვერდზე; ნაგულისხმევია 100, კვანძები კი ნაგულისხმევად 500-მდე უშვებს |
+| `cursor` | წინა `next_cursor` | გვერდის შემდეგ გაგრძელება |
+| `include_total` | `true` | შესაბამისი ჩანაწერების ზუსტი რაოდენობის დაბრუნებაც |
+
+გვერდი შეიცავს ველებს `items` და `next_cursor`. კითხულობდით გვერდებს, სანამ `next_cursor` `null` არ გახდება. გვერდი შეიძლება არასრული ან სულაც ცარიელი იყოს და კურსორი მაინც ჰქონდეს.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-აღნიშნული HTTP ზედაპირი იყენებს `limit` და `offset`. ჩვეულებრივად მოექცევით გამორიცხულ ან შეზღუდულ `total` რეჟიმს, როდესაც მარშრუტი უფრო იაფად ითვლის რეჟიმზე.
+ჯამური რაოდენობა სრულ სკანირებას მოითხოვს, ამიტომ მხოლოდ მაშინ ითხოვეთ, როცა მას აჩვენებთ.
 
-### 2. ფილტრება და პარტიის CLI ტიპირებული შეკითხვა {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI სერიალიზებს ტიპირებულ გამუდმებელს მოთხოვნას და მოყვება სერვერის გაგრძელების კურსორებს შინაგანად. აქ ლოგიკური შედეგი შეზღუდულია ერთი რიგით, ხოლო `--fetch-size 1` აკონტროლებს მაქსიმალურ პარტასს, რომელიც მიიღება თითოეულ ბრუნვითი მოგზაურობით.
+გრძელი ფილტრები უმჯობესია `POST`-ის ტანში მოათავსოთ. `POST`-ს ჩანაწერების დაჯგუფება და თითოეული ჯგუფის ჯამების გამოთვლაც შეუძლია. ეს მაგალითი თითოეული მფლობელის დომენებს ითვლის:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-ფილტრირება ხდება გვერდების განთავსებამდე. გამოიყენეთ შეკითხვის სპეციფიკური ტიპირებული პრედიკატები; ანგარიშის ან აქტივის პრედიკატი არ შეიძლება უსაფრთხოდ გამოყენებულ იქნას დომენისთვის.
+### 2. ფილტრაცია და პაკეტური წაკითხვა CLI-ით {#_2-filter-and-batch-with-the-cli}
 
-### 3. დალაგება სტაბილური მეტამონაცემების გასაღების მიხედვით {#_3-sort-by-a-stable-metadata-key}
-
-ტიპირებული მოთხოვნის სორტირება არის ლექსიკოგრაფიული ერთ მეტამონაცემთა გასაღებაზე. ამ გასაღების გარეშე ელემენტები მიჰყვებიან შესრულების გარემოს განსაზღვრულ რიგგარეშს, ამიტომ გამოიყენეთ საკვანძო, რომელიც მუდმივად დასახლებულია კოლექციაზე.
+CLI-ს `list` ბრძანებები იმავე მართვის საშუალებებს ბრძანების სტრიქონის პარამეტრების სახით იღებს:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-ჩანახული CLI პარსირებს `--select` JSON და გადაგზავნის სელექტორის ტუპლს, მაგრამ მიმდინარე მსუბუქი მოთხოვნა DSL არ აფასებს ამ სელექტორს სერვერზე. ჯერჯერობით არ შეიქმნას პროექტირების კონტრაქტი მის გარშემო . გამოიყენეთ SDK ტიპირებული პროექცია მხოლოდ მას შემდეგ, რაც მიზნობრივი შესრულების გარემო მხარს უჭერს მას ან პროექტირეთ დამტკიცებული შედეგის კლიენტის მხარეს `jq` ან JavaScript ზემოთ აღნიშნულით.
+ფილტრებს აქვს ოპერატორები `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` და `is null`, რომლებიც `and`, `or` და `not`-ით ერთიანდება. სტრიქონული მნიშვნელობები ორმაგ ბრჭყალებში იწერება.
 
-### 4. მოდით Rust იტერატორს გაუმჭვირვალე კურსორების დაცვა. {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` ყველა კურსორს მიჰყვება. `-o jsonl`-ით ის გვერდების მოსვლისთანავე თითო ხაზზე თითო ჩანაწერს ბეჭდავს:
 
-`Pagination` ზღუდავს ლოგიკურ შედეგს. `FetchSize` აკონტროლებს თითოეული სერვერის პარტიას. დაბრუნებული იტერატორი გამჭვირვალედ აგზავნის გაგრძელების მოთხოვნებს სერვერის მიერ შექმნილი კურსორის გამოყენებით.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. მეტამონაცემებით ფილტრაცია და ველების შერჩევა {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` მეტამონაცემების ერთ ჩანაწერს მიმართავს. მისით შეგიძლიათ გაფილტვრა, დალაგება ან მისი დაბრუნება. თუ გასაღები უბრალო იდენტიფიკატორი არ არის, შებრუნებულ ბრჭყალებში (backtick) ჩასვით:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. გვერდების წაკითხვა Rust-ით {#_4-page-from-rust}
+
+Rust კლიენტი იმავე მოთხოვნას ტიპიზებული ნაწილებისგან აგებს. `list_page` ერთ გვერდს კითხულობს, `list` კი აბრუნებს იტერატორს, რომელსაც შემდეგი გვერდები საჭიროებისამებრ მოაქვს:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` არის ავტორიტეტის დაკავებული, პროცესის ადგილობრივი და მხოლოდ წინასწარი. არასოდეს გააანალიზოთ იგი, სინთეზირეთ იგი, გაუზიარეთ იგი ავტორიზაციის პრინციპებს შორის ან შეინარჩუნეთ ის როგორც პორტატული რეზიუმე ტოკი Torii შემთხვევებში. თუ ის ამოიწურა, განახორციელეთ ორიგინალური მოთხოვნა განზრახ აპლიკაციების დონეზე კონტროლის წერტილით.
+### 5. ერთი ჩანაწერის წაკითხვა ხელმოწერილი მოთხოვნით {#_5-read-one-record-with-a-signed-query}
+
+ისეთი ბრძანებები, როგორიცაა `account get` და `ledger asset get`, ერთ ჩანაწერზე ხელმოწერილ მოთხოვნას აგზავნის. `ledger query stdin` ნებისმიერ მხარდაჭერილ მოთხოვნას JSON-ის სახით აგზავნის, მაგალითად ქსელის პარამეტრებისას:
+
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+ხელმოწერა ქსელს საშუალებას აძლევს დააბრუნოს მონაცემები, რომელთა წაკითხვაც მხოლოდ თქვენს ანგარიშს შეუძლია. მოთხოვნების ტიპები ჩამოთვლილია გვერდზე [მოთხოვნების ცნობარი](/ka/reference/queries.md).
 
 ## შემოწმება {#verify}
 
-ზუსტი დომენის ფილტრი უნდა დაბრუნდეს მხოლოდ `wonderland.universal`. შეამოწმეთ შედეგი, ნაცვლად იმისა, რომ დათვალოთ წარმატებული CLI გასვლა მარტო:
+დომენის ზუსტმა ფილტრმა მხოლოდ `universal.universal` უნდა დააბრუნოს. შეამოწმეთ თავად შედეგი და ნუ დასჯერდებით CLI-ს წარმატებით დასრულებას:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-გვერდითი აპლიკაციების მოთხოვნისთვის, ასევე შეამოწმეთ, რომ ID-ები არ განმეორდება გვერდებზე, სთხოვილი ლოგიკური ლიმიტი არასდროს გადაჭარბდება და ვადაგასული კურსერის შემდეგ ხელახლა იწყება დოკუმენტური გამშვები პუნქტისგან.
+აპლიკაციის გვერდებად დაყოფილ მოთხოვნებში ისიც შეამოწმეთ, რომ ID-ები გვერდებს შორის არ მეორდება და თქვენი კოდი ჩერდება, როცა `next_cursor` არის `null`.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- ცალკეული მოთხოვნა არ იღებს განმეორებადი ფილტრების, დალაგების, გვერდების ან ჩამოტვირთვის პარამეტრებს. გამოიყენეთ შესაბამისი სიის მოთხოვნა, როდესაც ეს კონტროლები საჭიროა.
-- `fetch_size` არის არა ნულოვანი პარტიის მინიშნება, და არა საერთო შედეგის ლიმიტი. მიმდინარე გაურკვეველია `100` და შესრულების გარემო უარყოფს მნიშვნელობებს მის მაქსიმუმზე მაღლა.
-- უცნობი, ამოწურული ან უცხო კურსერი განზრახ არ შეიძლება განმეორებით გამოყენებულ იქნას. განაახლეთ მოთხოვნა; ნუ ცდილობთ გაუმჭვირვალე მნიშვნელობის გამოსწორებას.
-- მეტამონაცემების დალაგება არ არის ზოგადი ველის დახარისხება. თუ თითოეული ნივთი არ შეიცავს შერჩეული გასაღები, დოკუმენტაცია დაკარგული გასაღები რიგით ან აირჩიეთ სხვა სტრატეგია.
-- CLI პარსირებს და გადმოსცემს `--select`, მაგრამ მიმდინარე სერვერი არ აფასებს მსუბუქი სელექტორის ტუპლს. გამოიყენეთ კლიენტის მხრიდან პროექცია, თუ სერვერის მხრიდან სელექტორის მხარდაჭერა არ არის შემოწმებული განთავსებული შესრულების გარემოსთვის.
-- ფართო შეუზღუდავი მოთხოვნები ზრდის ქსელის კვანძების მუშაობას, კლიენტის მეხსიერებას და კურსერის სიცოცხლის რისკს. დაადგინეთ ლოგიკური ლიმიტი და მოძიების ზომა შესაბამისი მომხმარებლისთვის .
-- საჯარო JSON რესურსის პარამეტრები და ხელმოწერილი ტიპირებული მოთხოვნის პარამეტრები არის დაკავშირებული, მაგრამ არა ცვალებად სერიალიზაციის ფორმატებს. უპირატესობა აქვს SDK ან CLI ტიპირებულ მოთხოვნის მონაცემთა კონტეინერებისთვის .
+- `400 invalid_query` მისაღები პარამეტრების სახელებს ჩამოთვლის. თითოეული პარამეტრი მხოლოდ ერთხელ შეიძლება იყოს მითითებული.
+- `400 invalid_filter` უთითებს სინტაქსური შეცდომის პოზიციას ან, თუ ველი უცნობია, მასთან ყველაზე ახლოს მყოფ ველის სახელს. გარსში (shell) მთელი ფილტრი ერთმაგ ბრჭყალებში ჩასვით.
+- `400 invalid_cursor` ნიშნავს, რომ გვერდებს შორის ფილტრი, დალაგება ან მისამართის გზა შეიცვალა. თავიდან, პირველი გვერდიდან დაიწყეთ. `limit` და `select` შეიძლება შეიცვალოს.
+- `signed_query_shape_not_admitted` ნიშნავს, რომ ხელმოწერილმა მოთხოვნამ სია მოითხოვა. ამის ნაცვლად კოლექციის ბრძანება გამოიყენეთ. ხელმოწერილი მოთხოვნები იღებს ერთი ჩანაწერის ტიპებსა და ID-ების რამდენიმე სრულ სიას.
+- `query_scan_limit_exceeded` ნიშნავს, რომ მოთხოვნა ზედმეტად ბევრ ჩანაწერს კითხულობს. დაამატეთ ფილტრი `id`-ზე ან მოაცილეთ `include_total`.
+- საჯარო კვანძი ხელმოუწერელ მოთხოვნაზე მხოლოდ საჯარო მონაცემებს აბრუნებს. თუ ჩანაწერი არ ჩანს, მიზეზი შეიძლება ხილვადობის წესი იყოს და არა ობიექტის არარსებობა.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [კურსორზე დაფუძნებული გვერდებად დაყოფის ინტეგრაციის ტესტები დამაგრებულ საწყისი კოდის რევიზიაში](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [შეკითხვის შემქმნელის ქცევა და სელექტორი დამაგრებული წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [მოთხოვნის პარამეტრები და კურსერის მოდელი ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
-- [კითხვები](/ka/blockchain/queries.md)
-- [შეკითხვის რეფერენცია](/ka/reference/queries.md)
+- [კოლექციების მოთხოვნის სპეციფიკაცია დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [ხელმოწერილი მოთხოვნის JSON დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [კოლექციების მოთხოვნის Rust მაგალითი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
+- [მოთხოვნები](/ka/blockchain/queries.md)
+- [მოთხოვნების ცნობარი](/ka/reference/queries.md)
 - [JavaScript და TypeScript](/ka/guide/tutorials/javascript.md)

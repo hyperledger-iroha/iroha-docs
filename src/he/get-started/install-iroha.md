@@ -1,39 +1,51 @@
 ---
 translation_locale: he
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 68ac4b20f6422b0ba86ceb26f3277e0641640c6414c5e0ef4b9ec5713e41a0d1
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# להתקין Iroha 3 {#install-iroha-3}
+# התקנת Iroha 3 {#install-iroha-3}
 
-דף זה מכסה את זרימת העבודה הנוכחית להתקנה של שרשרת הכלים Iroha 3 והשניות המשתמשות במרחב עבודה `hyperledger-iroha/iroha` מקדימה.
+בדף הזה מתואר תהליך ההתקנה הנוכחי של ערכת הכלים והקבצים הבינאריים של Iroha 3 מתוך ה-workspace של מאגר המקור `hyperledger-iroha/iroha`.
 
-## 1. תנאים מוקדמים {#_1-prerequisites}
+## 1. דרישות מוקדמות {#_1-prerequisites}
 
-תקין את זה קודם:
+התקינו קודם את אלה:
 
-- [rustup](https://www.rust-lang.org/tools/install), כך שרשרת הכלים `rust-toolchain.toml` המחוברת (`1.93.1`) מותקנת באופן אוטומטי
+- [rustup](https://www.rust-lang.org/tools/install), כדי שערכת הכלים המקובעת ב-`rust-toolchain.toml` (`1.99.1`) תותקן אוטומטית
 - `git`
-- באופן אופציונלי, Docker ו Docker Compose עבור ההתחלה המהירה המקומית של מספר צמתים
+- אופציונלי: Docker עם Compose v2 ב-Linux, לרשת המקומית בקונטיינרים
+- אופציונלי: Python 3.11 ומעלה ו-[ripgrep](https://github.com/BurntSushi/ripgrep), לבדיקות של תורמי קוד
 
-## 2. מקלון את החלל העבודה {#_2-clone-the-workspace}
+הריצו `make doctor` בעותק קוד המקור כדי לקבל רשימה של כל מה שחסר, עם הפקודה שמתקינה אותו.
+
+## 2. שכפול ה-workspace {#_2-clone-the-workspace}
 
 ```bash
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
-## 3. לבנות את מרחב העבודה {#_3-build-the-workspace}
+## 3. בניית ה-workspace {#_3-build-the-workspace}
 
-לבנות הכל:
+בנו יחד את הדמון, את לקוח שורת הפקודה ואת כלי הרשת, ואז הוסיפו אותם ל-`PATH`:
 
 ```bash
-cargo build --workspace
+cargo build -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
 ```
 
-עבור מבנה קטן יותר ממוקד על המפעיל, תרכיב רק את השולשאות העיקריות:
+`kagami` מפעיל ובודק את `iroha3d` שנמצא לידו, ולכן בנו את שניהם מאותו עותק של קוד המקור.
+
+לעבודה עם חבילות חוזים, בנו גם את כלי Kotodama:
+
+```bash
+cargo build -p musubi -p kotodama_toolchain
+```
+
+לקבצים בינאריים ממוטבים, הוסיפו `--release` והשתמשו ב-`target/release` במקום:
 
 ```bash
 cargo build --release \
@@ -42,29 +54,36 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-השניים המוצאים נכתבים ל- `target/debug/` או `target/release/`.
+הקבצים הבינאריים שנוצרים נכתבים אל `target/debug/` או אל `target/release/`.
 
-## 4. לבדוק את הכלים המקימים {#_4-verify-the-installed-tools}
+`cargo build --workspace` מהדר כל crate ונמשך כ-20 דקות. הוא דרוש רק כשעובדים על Iroha עצמה.
+
+## 4. בדיקת הכלים המותקנים {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-ארבעת השניים שתשתמשו בהם בדרך כלל הם:
+אלה הקבצים הבינאריים שתשתמשו בהם בדרך כלל:
 
-- `iroha3d` עבור דיימון סטנדרטי צומת
-- `iroha3d_taira` למוצא ההסכם הקנוני Taira
-- `iroha` עבור גישה ל- CLI ל- Torii ולנקודות הסיום של המפעיל
-- `kagami` עבור מפתחות, פרופיל גנזיס ופרופילים של רשת מקומית.
+| קובץ בינארי | למה הוא משמש |
+| --- | --- |
+| `iroha3d` | הפעלת עמית |
+| `iroha3d_taira` | הפעלת מאמת של Taira עם פריסת הרשת הקבועה שלה |
+| `iroha` | קריאת ספר החשבונות, שליחת עסקאות ותשאול נקודות קצה למפעילים |
+| `kagami` | הפעלת רשתות מקומיות, פריסת חוזים ויצירת מפתחות ובלוק בראשית |
+| `musubi` | בנייה, בדיקה, פריסה וקריאה של חבילות חוזים ב-Kotodama |
+| `koto` | בדיקה, הידור, הרצת בדיקות ועיצוב של קובצי מקור עצמאיים ב-Kotodama |
 
-## 5. רשת מקומית אופציונלית ודרך Docker {#_5-optional-localnet-and-docker-path}
+## 5. אופציונלי: רשת מקומית ו-Docker {#_5-optional-localnet-and-docker-path}
 
-זרימת ה-localnet הנוכחית בתמיכה במקור נוצרת על ידי Kagami. היא כותבת קונפיג'ים של צמתים, ארטיפקטים של גנזיס, קונפיגור לקלינט, תסריטים של עוזר, וקובץ Compose אופציונלי שמתאים לקוד המוצא:
+Kagami יוצר רשתות מקומיות שמתאימות לקוד שבעותק המקור:
 
-- `kagami localnet` עבור כתבי צומתי מקומיים native
-- `kagami docker` עבור Docker Compose שנוצר מפריט רשת מקומית.
+- `kagami localnet up` מפעיל ומנהל עבורכם רשת של ארבעה מאמתים
+- `kagami localnet generate` כותב לתיקייה שתבחרו את קובצי התצורה של העמיתים, את בלוק הבראשית החתום, את תצורת הלקוח ואת סקריפטי ההפעלה והעצירה
+- `kagami docker` כותב קובץ Docker Compose עבור תיקייה שנוצרה
 
-המשך עם [שיגור Iroha 3](/he/get-started/launch-iroha.md).
+המשיכו אל [הפעלת Iroha 3](/he/get-started/launch-iroha.md).

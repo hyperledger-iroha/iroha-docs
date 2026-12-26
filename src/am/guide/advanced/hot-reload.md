@@ -1,45 +1,52 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: gpt-6.3-astra
 ---
 
-# ትኩስ ዳግም ጫን Iroha በ Docker መያዣ ውስጥ {#hot-reload-iroha-in-a-docker-container}
+# Iroha በDocker ኮንቴይነር ውስጥ ሳያቋርጡ ማዘመን {#hot-reload-iroha-in-a-docker-container}
 
-ለአካባቢያዊ ማረም ብቻ ትኩስ ዳግም መጫን ይጠቀሙ። ለመደበኛ የአካባቢ ልማት ምስሉን እንደገና መገንባት ወይም የተፈጠረውን Docker Compose ቁልል ከአዲስ Kagami ጥቅል እንደገና ማስጀመርን ይመርጣሉ።
+ሳያቋርጡ ማዘመንን በአካባቢዎ ስህተት ለመፈለግ ብቻ ይጠቀሙ። ለመደበኛ የአካባቢ ልማት የኮንቴይነሩን ምስል መልሶ መገንባት ወይም ከአዲስ የKagami ጥቅል የተፈጠረውን የDocker Compose አገልግሎቶች ስብስብ እንደገና ማስጀመር ይመረጣል።
 
-## የአውታረ መረብ አቻውን ይተኩ ሁለትዮሽ {#replace-the-peer-binary}
+## የአቻውን ሁለትዮሽ ፋይል መተካት {#replace-the-peer-binary}
 
-ከላይኛው የስራ ቦታ ከሊኑክስ ጋር ተኳሃኝ የሆነ ዴሞን ሁለትዮሽ ይገንቡ -
+ከዋናው የኮድ ማከማቻ የLinux የጀርባ ፕሮግራም ሁለትዮሽ ፋይል ይገንቡ። የግንባታው ዒላማ ከምስሉ የCPU ዓይነትና የC ላይብረሪ ጋር መዛመድ አለበት። ለምሳሌ፦
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-ወደ ሩጫ የአውታረ መረብ አቻ ኮንቴይነር ይቅዱት እና ከዚያ ያንን መያዣ እንደገና ያስጀምሩት -
+በሥራ ላይ ወዳለ የአቻ ኮንቴይነር ይቅዱት፣ ከዚያም ያንኑ ኮንቴይነር እንደገና ያስጀምሩ፦
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-የመያዣውን ስም ለማረጋገጥ `docker ps` ይጠቀሙ። በተፈጠረው ቁልል ውስጥ የአውታረ መረብ አቻ ኮንቴይነሮች በ `./docker-compose.yml` ይገለፃሉ።
+ሁሉም አቻዎች ተመሳሳይ የIroha ክለሳ ማስኬድ አለባቸው። ፕሮቶኮላቸው ወይም የአፈጻጸም ፖሊሲያቸው የሚለያይ አቻዎች እርስ በርሳቸው አይገናኙም።
 
-## ሊጣል በሚችል አውታረ መረብ ውስጥ የብሎክቼይን ጀነሲስን እንደገና ይፈጽሙ {#recommit-genesis-in-a-disposable-network}
+የኮንቴይነሩን ስም በ`docker ps` ያረጋግጡ። በተፈጠረው ስብስብ ውስጥ የአቻ ኮንቴይነሮችን የሚገልጸው `./docker-compose.yml` ነው።
 
-የአውታረ መረብ አቻ የብሎክቼይን ጀነሲስን የሚያጠናቅቀው ማከማቻው ባዶ ሲሆን ብቻ ነው። ሊጣል ለሚችል Docker አውታረ መረብ፣ ቁልሉን ያቁሙ፣ የተፈጠረውን ሁኔታ ያስወግዱ፣ የተፈረመውን የብሎክቼይን ጀነሲስ ቅርቅብ እንደገና ያድሱ ወይም ይተኩ እና እንደገና ይጀምሩ -
+## በጊዜያዊ አውታረ መረብ ውስጥ የጀነሲስ ብሎክን እንደገና ማጽደቅ {#recommit-genesis-in-a-disposable-network}
+
+አቻ የጀነሲስ ብሎክን የሚያጸድቀው ማከማቻው ባዶ ሲሆን ብቻ ነው። ከሙከራ በኋላ ለሚወገድ የDocker አውታረ መረብ የአገልግሎቶቹን ስብስብ ያቁሙ፣ የቀድሞውን ጥቅል ከነሁኔታ ውሂቡ ይሰርዙ፣ አዲስ ጥቅል ይፍጠሩና እንደገና ያስነሱ፦
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-ግዛቱ ተጠብቆ መቆየት ያለበት አውታረ መረብ ላይ የብሎክቼይን ጀነሲስን አይተኩ።
+ይህ የቀድሞውን አውታረ መረብ መዝገብ ይሰርዛል። እንደሚታየው የCompose ፋይልን ከጥቅሉ ማውጫ ውጭ ያስቀምጡ። `kagami docker` የሚደግፈው የBLS-normal አረጋጋጮችን ብቻ ነው። ይህም የ`localnet generate` ነባሪ ምርጫ ነው።
 
-## ብጁ ውቅረትን ተጠቀም {#use-custom-configuration}
+ሁኔታው ተጠብቆ መቆየት ባለበት አውታረ መረብ ላይ የጀነሲስ ብሎኩን አይተኩ።
 
-የአሁኑ የአውታረ መረብ አቻ ውቅር TOML ነው። የመነጨውን `config.toml`፣ `genesis.signed.nrt` እና ተዛማጅ ቁልፍ ፋይሎችን በ በሚጠበቀው የእቃ መያዣ ዱካዎች ውስጥ ይጫኑ ወይም ይቅዱ ምስል፣ ከዚያ የአውታረ መረብ አቻውን እንደገና ያስጀምሩ። የተፈጠሩትን ፋይሎች አንድ ላይ ያስቀምጡ; ከተለያዩ Kagami ሩጫዎች ፋይሎችን መቀላቀል ተከታታይ ወይም የጋራ መግባባት ውድቀቶችን ሊያስከትል ይችላል።
+## ብጁ ውቅር መጠቀም {#use-custom-configuration}
+
+የአቻ ውቅር በTOML ይጻፋል። የተፈጠረው ጥቅል ከ`peer0.toml` እስከ `peer3.toml` ለእያንዳንዱ አቻ አንድ ፋይል ይይዛል። የCompose ፋይል እያንዳንዱን ፋይል ከነሃሹ በውስጡ ያካትታል፣ የአቻውን ቁልፎችና የሁኔታ ውሂብ ከ`./localnet/nodes/` ያገናኛል።
+
+ቅንብር ለመቀየር በ`./localnet` ውስጥ የአቻውን ፋይል ያስተካክሉ፣ `kagami docker` ከ`--force` ጋር እንደገና ያስኪዱና የአገልግሎቶቹን ስብስብ ዳግም ያስነሱ። በኮንቴይነር ውስጥ ያለውን ቅጂ አያስተካክሉ። የተፈጠሩትን ፋይሎች በአንድ ላይ ያስቀምጡ። ኖድ ከተፈረመው የጀነሲስ ብሎኩ ጋር የማይዛመድ ውቅር አይቀበልም።

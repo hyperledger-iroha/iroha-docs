@@ -1,56 +1,59 @@
 ---
 translation_locale: he
 translation_source: /get-started/index.md
-translation_source_hash: 0c452291828ed262a2e9094c30def83e07f0b7b70060d47bbd0d32160559ac40
+translation_source_hash: ecd2c920fc86b094aada37104d6355d7a8fd948267539e756d3621f69054a508
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 הוא פלטפורמה של שחרור ראשון Hyperledger Iroha. היא תומכת ברשתות מאוחזות עצמית ומודל ההפעלה של מרחבי נתונים SORA Nexus מתוך בסיס קוד דeterministic אחד.
+Iroha 3 היא פלטפורמת בלוקצ'יין לרישום חשבונות ונכסים, להעברתם לפי הרשאות מפורשות ולהרצת חוזים חכמים. אותה תוכנה מפעילה רשת שאתם מארחים בעצמכם ואת SORA Nexus, רשת המחולקת למרחבי נתונים.
 
-ברמה גבוהה, Iroha 3 משלב:
+במבט כללי, Iroha 3 משלבת:
 
-- ביצוע וריכוז דטרמיניסטי
-- מכונת וירטואלית Iroha (IVM) עבור חוזים חכמים ניידים.
-- Norito כפורמט הסריאליזציה הקנוני
-- Torii עבור הלקוח, המפעיל והמשתמשים באפליקציות APIs
-- Sumeragi הסכמה עם זמינות נתונים מחוייבות ותקשורת אמינה
-- חשבונות קנוניים ללא דומיין עם כינויים שניתן לקרוא בנאדם מחוברים בנפרד.
+- הרצה ואחסון דטרמיניסטיים
+- את Iroha Virtual Machine (IVM) לחוזים חכמים ניידים
+- את Norito כפורמט התעבורה הקנוני
+- את Torii עבור API ללקוחות, למפעילים וליישומים
+- Sumeragi, פרוטוקול הקונצנזוס העמיד בפני תקלות ביזנטיות שמביא בלוקים לסופיות
+- חשבונות קנוניים ללא דומיין, עם כינויים קריאים שמקושרים אליהם בנפרד
 
 ## התחלה מהירה {#quickstart}
 
-אם אתה מתחיל מהתחלה, עקוב אחר הדפים האלה בסדר:
+אם אתם מתחילים מאפס, עברו על הדפים האלה לפי הסדר:
 
-1. [להתקין Iroha 3](/he/get-started/install-iroha.md)
-2. [שיגור Iroha 3](/he/get-started/launch-iroha.md)
-3. [פעל Iroha 3 באמצעות CLI ](/he/get-started/operate-iroha-via-cli.md)
-4. [קישור לתחומי נתונים SORA Nexus ](/he/get-started/sora-nexus-dataspaces.md)
-5. [תשלומי חלקי נתונים פרטיים ](/he/get-started/private-dataspace-fee-sponsor.md)
+1. [התקנת Iroha 3](/he/get-started/install-iroha.md)
+2. [הפעלת Iroha 3](/he/get-started/launch-iroha.md)
+3. [תפעול Iroha 3 באמצעות ה-CLI](/he/get-started/operate-iroha-via-cli.md)
+4. [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md)
+5. [מימון עמלות למרחב נתונים פרטי](/he/get-started/private-dataspace-fee-sponsor.md)
 
-## SDKs {#sdks}
+אחר כך השתמשו ב[ספר המתכונים](/he/cookbook/) למתכונים קצרים שאפשר לאמת: נכסים, NFT, הרשאות, טריגרים, חתימות מרובות, חוזים וארנקים.
 
-נקודות הכניסה הנוכחי SDK המסומנות באתר זה הן:
+## SDK {#sdks}
+
+אלה דפי הפתיחה העדכניים ל-SDK שמתועדים באתר הזה:
 
 - [Rust](/he/guide/tutorials/rust.md)
 - [Python](/he/guide/tutorials/python.md)
 - [JavaScript / TypeScript ](/he/guide/tutorials/javascript.md)
-- [Kotlin, Android, ו- Java](/he/guide/tutorials/kotlin-java.md)
+- [Kotlin, Android ו-Java](/he/guide/tutorials/kotlin-java.md)
 - [Swift ו-iOS](/he/guide/tutorials/swift.md)
+- [C# ו-.NET](/he/guide/tutorials/csharp.md)
 
-## רשימות המפעילים {#operator-references}
+## חומרי עזר למפעילים {#operator-references}
 
-הדפים שתשתמשו בהם לעתים קרובות ביותר בעת הפעלה של רשת הם:
+אלה הדפים שתשתמשו בהם בתדירות הגבוהה ביותר בזמן הפעלת רשת:
 
-- [עבודה עם Iroha בינרים](/he/reference/binaries.md)
-- [דף בראשית](/he/reference/genesis.md)
-- [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
-- [קישור לתחומי נתונים SORA Nexus ](/he/get-started/sora-nexus-dataspaces.md)
-- [תשלומי חלקי נתונים פרטיים ](/he/get-started/private-dataspace-fee-sponsor.md)
-- [מתריסת תואמות ](/he/reference/compatibility-matrix.md)
+- [עבודה עם הקבצים הבינאריים של Iroha](/he/reference/binaries.md)
+- [חומר עזר על בלוק הבראשית](/he/reference/genesis.md)
+- [נקודות הקצה של Torii](/he/reference/torii-endpoints.md)
+- [התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md)
+- [מימון עמלות למרחב נתונים פרטי](/he/get-started/private-dataspace-fee-sponsor.md)
+- [מטריצת התאימות](/he/reference/compatibility-matrix.md)
 
-## למד עוד {#learn-more}
+## מידע נוסף {#learn-more}
 
-- [מאגר המקור Iroha](https://github.com/hyperledger-iroha/iroha)
-- [מאגר מקורות המסמכים ](https://github.com/hyperledger-iroha/iroha-docs)
+- [מאגר קוד המקור של Iroha](https://github.com/hyperledger-iroha/iroha)
+- [מאגר המקור של התיעוד](https://github.com/hyperledger-iroha/iroha-docs)

@@ -1,53 +1,53 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/metadata-and-store-assets.md
-translation_source_hash: b538b2cad11d4fd3b2b7d201a20882389049d3e4453f11baa6f854861bda6b51
+translation_source_hash: 444ea6dbe14a1169815a19ec28b1dcb3888e9561718e348b5e46077ac2e56174
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 超级数据和账本存储选择 {#metadata-and-ledger-storage-choices}
+# 元数据与账本存储方案选择 {#metadata-and-ledger-storage-choices}
 
-Iroha 3 数据模型对于任意的关键值数据没有单独的 `Store`资产类型. 使用以下存储选项:
+Iroha 3 数据模型没有用于任意键值数据的单独 `Store` 资产类型。使用以下存储方案。
 
-## 超级数据 {#metadata}
+## 元数据 {#metadata}
 
-对于属于 ledger 对象的小型 JSON 字段，请使用 [metadata](/zh-hans/blockchain/metadata.md)：
+对于属于某个账本对象的小型 JSON 字段，使用[元数据](/zh-hans/blockchain/metadata.md)：
 
 - 显示名称和标签
-- 集成 IDs
-- 小政策旗
-- URIs,CIDs 或 SoraFS 指向更大的有效载荷的路径
+- 集成 ID
+- 小型策略标志
+- 指向较大载荷的哈希值、URI、CID 或 SoraFS 路径
 
-传输数据是世界状态的一部分,并与拥有它的对象一起返回.保持密钥稳定,值紧,权限明确.不要直接在传输数据中存储大型文件,日志或高档次应用状态.
+元数据是世界状态的一部分，并与拥有它的对象一起返回。保持键稳定、值紧凑、权限明确。不要将大型文档、日志或频繁变化的应用状态直接存储在元数据中。
 
-## 数字资产和 NFTs {#numeric-assets-and-nfts}
+## 数值资产与 NFT {#numeric-assets-and-nfts}
 
-使用 [资产](/zh-hans/blockchain/assets.md)和 [NFTs](/zh-hans/blockchain/nfts.md)当状态具有价值时:
+当状态承载价值时，使用[资产](/zh-hans/blockchain/assets.md)和 [NFT](/zh-hans/blockchain/nfts.md)：
 
-- 函数式余额的数字资产
-- NFTs 对于独有的记录
-- [RWAs](/zh-hans/blockchain/rwas.md)和其他特定域的对象,当活跃数据模型暴露它们
+- 对于同质化余额，使用数值资产
+- 对于具有唯一所有者的记录，使用 NFT
+- [RWA](/zh-hans/blockchain/rwas.md) 和其他特定领域的对象（如果活动数据模型公开了它们）
 
-资产和 NFTs 有自己的 IDs,生命周期事件,转让行为和许可证检查.当所有权,稀缺或转移历史问题时,它们比元数据更好.
+资产和 NFT 有自己的 ID、生命周期事件、转移行为和权限检查。当所有权、稀缺性或转移历史很重要时，它们比元数据更合适。
 
-## 链外数据 {#off-chain-data}
+## 链下数据 {#off-chain-data}
 
-对于大型或可变的有效载荷,使用链外存储.仅在链上存储稳定的参考,例如:
+对于大型载荷或可变载荷，使用链下存储。只在链上存储稳定的引用，例如：
 
-- 一个内容哈希
+- 内容哈希值
 - 一 URI
-- 一条 SoraFS 路径或清单参考
-- 通过申请证明所使用的紧密承诺
+- SoraFS 路径或清单引用
+- 应用证明所使用的紧凑承诺
 
-这使得 WSV 保持小,同时还允许应用程序验证连锁外的有效载荷是否符合连锁上参考.
+这样既能保持世界状态视图（WSV）较小，又能让应用程序验证链下载荷与链上引用是否匹配。
 
-## 选择一个地点 {#choosing-a-location}
+## 选择存储位置 {#choosing-a-location}
 
-使用这个基本规则:
+使用以下经验法则：
 
-- 如果它是一个大型物体的紧属性,请使用元数据.
-- 如果它具有价值或可转移,则将其模型为资产, NFT,或特定域的对象.
-- 如果它是大型的,高率的或私有应用程序,则将其存储在 WSV 外,并在链上放一个可验证的参考.
+- 如果它是账本对象的紧凑属性，使用元数据。
+- 如果它承载价值或可以转移，将其建模为资产、NFT 或特定领域的对象。
+- 如果它体积庞大、频繁变化或仅供应用私有使用，将其存储在 WSV 之外，并在链上放置可验证的引用。
 
-对于转型数据权限,请参见 [权限令牌](/zh-hans/reference/permissions.md).
+元数据权限参见[权限令牌](/zh-hans/reference/permissions.md)。

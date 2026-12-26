@@ -1,14 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: 6b8b0a14462a55363db2caefd19a1adef0db426c250f1356b164bf59ee287536
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# 過濾器 {#filters}
+# 篩選條件 {#filters}
 
-過濾器可縮小事件串流和觸發條件的範圍。目前的頂層事件過濾器是 `EventFilterBox`，可比對下列事件系列：
+篩選器會縮小事件串流與觸發條件的範圍。訂閱者使用篩選器，只接收所需的事件。觸發器則使用篩選器說明由什麼啟動。頂層的事件篩選器是 `EventFilterBox`，可以比對下列事件系列：
 
 - `Pipeline`
 - `Data`
@@ -16,66 +16,96 @@ translation_engine: nllb-200-ct2
 - `ExecuteTrigger`
 - `TriggerCompleted`
 
-使用與工作流程相匹配的最窄的過濾器. `DataEventFilter::Any`等寬過濾器對於診斷有用,但它們使每個事件都支付了觸發或訂閱者匹配的成本.
+使用符合工作流程需求的最窄篩選條件。`DataEventFilter::Any` 之類的廣泛篩選器適合用於診斷，但會讓每個事件都付出觸發器或訂閱者比對的成本。
 
-## 資料事件過濾器 {#data-event-filters}
+## 資料事件篩選器 {#data-event-filters}
 
-`DataEventFilter`與帳本資料事件相匹配.其當前的變體包括:
+`DataEventFilter` 會比對帳本資料事件。它有下列變體：
 
-|變數|事件家族|
+| 變體 | 事件系列 |
 | --- | --- |
-|`Any`|任何資料事件|
-|`Peer`|對等節點生命週期事件|
-|`Domain`|域的生命週期和後設資料事件|
-|`Account`|帳戶生命週期,後設資料,號和身份事件|
-|`Asset`|資產餘額和後設資料事件 |
-|`AssetDefinition`|資產定義生命週期,政策和後設資料事件|
-|`Nft`|NFT 生命週期和後設資料事件 |
-|`Rwa`|現實世界資產生命週期事件|
-|`Trigger`|觸發生命週期和後設資料事件|
-|`Role`|角色生命週期事件|
-|`Configuration`|鏈上配置事件|
-|`Executor`|執行階段執行器事件|
-|`Proof`|證明驗證生命週期事件|
-|`Confidential`|機密資產事件|
-|`VerifyingKey`|驗證金鑰登記事件|
-|`RuntimeUpgrade`|執行階段升級事件|
-|`Soradns`|解決目錄管理事件|
-|`Sorafs`|SoraFS 門戶合規事件|
-|`SpaceDirectory`|空間目錄表現生命週期事件|
-|`Escrow`|透明的本地資產託管生命週期事件 |
-|`Offline`|線下結算活動|
-|`Oracle`|Oracle的源事件|
-|`Social`|病毒激勵活動|
-|`Bridge`|橋樑活動|
-|`Governance`|管理功能啟用時的治理事件 |
+| `Any` | 任何資料事件 |
+| `Peer` | 對等節點生命週期事件 |
+| `Domain` | 網域生命週期與中繼資料事件 |
+| `Account` | 帳戶生命週期、中繼資料、別名與身分事件 |
+| `Asset` | 資產餘額與中繼資料事件 |
+| `AssetDefinition` | 資產定義的生命週期、政策與中繼資料事件 |
+| `Nft` | NFT 生命週期與中繼資料事件 |
+| `Rwa` | 現實世界資產生命週期事件 |
+| `Trigger` | 觸發器生命週期與中繼資料事件 |
+| `Role` | 角色生命週期事件 |
+| `Configuration` | 鏈上設定事件 |
+| `Executor` | 執行階段執行器事件 |
+| `Proof` | 證明驗證的生命週期事件 |
+| `VerifyingKey` | 驗證金鑰登錄庫事件 |
+| `RuntimeUpgrade` | 執行階段升級事件 |
+| `Soradns` | 解析器目錄治理事件 |
+| `Sorafs` | SoraFS 閘道合規事件 |
+| `Musubi` | 合約套件登錄庫事件 |
+| `SpaceDirectory` | 空間目錄資訊清單生命週期事件 |
+| `Escrow` | 透明的原生資產託管生命週期事件 |
+| `Oracle` | 預言機資料饋送事件 |
+| `Social` | 病毒式推廣獎勵事件 |
+| `Bridge` | 跨鏈橋事件 |
+| `Governance` | 治理事件 |
+| `GameSession` | 遊戲工作階段事件，適用於單一或所有工作階段 |
+| `Sccp` | 跨鏈訊息事件 |
+| `KagemushaLoadCommitted` | 已提交的離線現金儲值，適用於單一或所有收據 |
+| `Bond` | 債券生命週期事件，適用於單一或所有債券 |
 
-大多數具體篩選器還允許可選的 ID 匹配器和事件設定面具.例如,資產過濾器可以匹配一個資產或一類資產事件,而觸發器過濾器則可以匹配觸發器 ID 和觸發事件集.
+智慧合約生命週期事件沒有專屬的篩選器。只有 `Any` 會比對到它們。
 
-## 管道過濾器 {#pipeline-filters}
+大多數具體的篩選器還允許使用選用的 ID 比對器與事件集遮罩。例如，資產篩選器可以比對單一資產或某一類資產事件，而觸發器篩選器可以比對觸發器 ID 與觸發器事件集。
 
-管道過濾器與區塊,交易,合併和見證事件等處理事件相匹配.使用它們用於運營訂閱,區塊處理儀錶板以及反應於管道狀態而不是帳本資料物件的觸發器.
+此篩選器會比對將某一資產存入某一帳戶的每筆付款：
 
-## 觸發器過濾器 {#trigger-filters}
+```rust
+let payments = DataEventFilter::Asset(
+    AssetEventFilter::new()
+        .for_asset_definition(asset_definition_id)
+        .for_transfer_destination_account(account_id)
+        .for_events(AssetEventSet::Transferred),
+);
+```
 
-觸發器儲存其狀態為 `EventFilterBox`.觸發器操作還儲存:
+## 管線篩選器 {#pipeline-filters}
 
-- 一個可執行的
-- 一項重複政策
-- 一個授權主體帳戶
-- 可選的時間觸發器重試政策
-- 超級資料
+管線篩選器會比對處理事件：交易、區塊與見證事件。可用於維運訂閱、區塊處理儀表板，以及對管線狀態（而非帳本資料物件）做出反應的觸發器。
 
-發動機必須具備可執行器所需的許可權. 優先考慮專用技術帳戶,而不是長期發動機.
+| 篩選器 | 選用條件 |
+| ------------- | ------------------------------------------------------ |
+| `Transaction` | 雜湊、區塊高度、通道 ID、資料空間 ID 與狀態 |
+| `Block` | 高度與狀態 |
+| `Witness` | 區塊雜湊、高度與視圖 |
 
-## 查詢過濾器 {#query-filters}
+此篩選器會追蹤單筆交易：
 
-查詢過濾器與事件過濾器分開.可迭代查詢可以提供述詞和選擇器支援.使用來自 SDK 的查詢特定型別的過濾器,以便過濾器輸入匹配查詢輸出型別.
+```rust
+let filter = TransactionEventFilter::default().for_hash(transaction_hash);
+```
 
-此外,請參見:
+## 觸發器篩選器 {#trigger-filters}
+
+觸發器將其條件儲存為 `EventFilterBox`。觸發器動作還會儲存：
+
+- 可執行內容
+- 重複政策
+- 授權主體帳戶
+- 選用的時間觸發器重試政策
+- 中繼資料
+
+每個驗證節點都必須看到相同的觸發條件，因此觸發器只能使用在每個對等節點上都相同的事件。觸發器中的管線篩選器必須選擇交易狀態 `Approved` 或 `Rejected`，或區塊狀態 `Approved`。觸發器不能使用 `TriggerCompleted` 篩選器。訂閱則沒有這些限制。
+
+觸發器的授權主體必須具有可執行內容所需的權限。對於長期存在的觸發器，建議使用專用的技術帳戶。
+
+## 查詢篩選條件 {#query-filters}
+
+查詢篩選條件與事件篩選器是分開的。可迭代查詢可以提供述詞與選取器支援。請使用 SDK 中專屬於該查詢的具型別篩選器，讓篩選器輸入與查詢輸出型別相符。
+
+另請參閱：
 
 - [事件](/zh-hant/blockchain/events.md)
-- [產業資產保證](/zh-hant/blockchain/escrow.md#queries-and-events)
+- [原生資產託管](/zh-hant/blockchain/escrow.md#queries-and-events)
 - [觸發器](/zh-hant/blockchain/triggers.md)
 - [查詢](/zh-hant/blockchain/queries.md)
 - [查詢參考](/zh-hant/reference/queries.md)

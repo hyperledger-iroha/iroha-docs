@@ -1,27 +1,27 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/trigger-examples.md
-translation_source_hash: d40a0298466fdcbd30a9fdff979887b033e069646fcf3e437527d4d4ec2d0684
+translation_source_hash: 6f9f1486ea263d24b9f8a6e8b7cc60ac4cc2809de153aa1f6cc6e9dd7d33cc71
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Exemple de déclencheur d'événement {#event-trigger-example}
+# Exemple de déclencheur d’événement {#event-trigger-example}
 
-Cet exemple utilise des identifiants de compte sans domaine canoniques et des définitions d'actifs projetées dans le modèle de données Iroha 3.
+Cet exemple planifie pas à pas un déclencheur de données. Un déclencheur de données exécute une action lorsqu’un objet du registre change. Les ID de compte de l’exemple ne contiennent pas de domaine.
 
-Supposons qu'un réseau ait :
+Supposons qu’un réseau contienne :
 
-- un compte canonique contrôlé par la clé de Alice
+- un compte canonique contrôlé par la clé d’Alice
 - un compte canonique contrôlé par la clé de Mad Hatter
-- une définition d'actif projetée comme `tea` sous `wonderland.universal`
+- une définition d’actif projetée sous le nom `tea` dans `wonderland.universal`
 - un solde de cet actif détenu par chaque compte
 
-L'objectif est d'enregistrer un déclencheur qui observe le solde de thé de Alice et soumet un transfert depuis le compte Mad Hatter lorsque l'événement de données correspondant est émis.
+L’objectif est d’enregistrer un déclencheur qui observe le solde de thé d’Alice et transfère du thé depuis le compte de Mad Hatter lorsque l’événement de données correspondant est émis.
 
 ## 1. Préparer les comptes et les actifs {#_1-prepare-accounts-and-assets}
 
-Enregistrez d'abord les comptes participants et la définition de l'actif. Dans le Iroha actuel, les identifiants de compte proviennent des contrôleurs de compte, tandis que les domaines projetés utilisent le formulaire `domain.dataspace` :
+Enregistrez d’abord les comptes participants et la définition d’actif. Un ID de compte provient du contrôleur du compte, par exemple de sa clé. Les domaines utilisent la forme `domain.dataspace` :
 
 ```text
 domain: wonderland.universal
@@ -29,31 +29,38 @@ asset definition projection: tea in wonderland.universal
 holder accounts: AccountId(controller=alice_key), AccountId(controller=mad_hatter_key)
 ```
 
-La définition de l'actif a toujours une adresse opaque canonique. Stockez ou interrogez cette adresse après l'enregistrement et utilisez-la dans l'action de déclenchement.
+La définition d’actif a tout de même une adresse opaque canonique. Stockez cette adresse ou interrogez-la après l’enregistrement, et utilisez-la dans l’action du déclencheur.
 
-## 2. Choisissez le principal d'autorisation du déclencheur {#_2-choose-the-trigger-authority}
+## 2. Choisir l’autorité du déclencheur {#_2-choose-the-trigger-authority}
 
-Attribuez le compte technique du déclencheur à un compte dédié lorsque cela est possible. Un compte dédié permet de clarifier les autorisations nécessaires pour l'exécution du déclencheur et évite de l'associer à la clé de signature personnelle d'un opérateur.
+L’autorité du déclencheur est le compte au nom duquel le déclencheur s’exécute. Pour un déclencheur de données, l’autorité détermine aussi ce que le déclencheur peut observer. Elle doit posséder l’objet exact que le filtre désigne.
 
-Le compte technique doit déjà exister et doit avoir l'autorisation de soumettre les instructions dans le programme déclencheur exécutable.
+Pour observer le solde de thé d’Alice, l’autorité peut être :
 
-## 3. Définir l'exécutable {#_3-define-the-executable}
+- le compte d’Alice, car il détient le solde
+- le compte propriétaire de la définition `tea`
 
-L’exécutable est la séquence d’instructions que le déclencheur soumet lorsque le filtre d’événement correspond. Pour cet exemple, il contient un transfert :
+Aucun autre compte, par exemple un compte technique dédié, ne peut observer ce solde. L’exception est une autorité à laquelle le Parlement a accordé `CanRegisterGlobalDataTrigger`. Voir [Portée des déclencheurs de données](/fr/blockchain/triggers.md#data-trigger-scope-and-capacity).
+
+Cet exemple utilise le propriétaire de la définition `tea`. Ce compte ne détient pas le thé de Mad Hatter ; il a donc besoin d’une permission pour le transférer. Mad Hatter accorde à l’autorité `CanTransferAsset` pour ce solde exact.
+
+## 3. Définir l’exécutable {#_3-define-the-executable}
+
+L’exécutable est la suite d’instructions que le déclencheur soumet lorsque le filtre d’événements correspond. Dans cet exemple, il contient un seul transfert :
 
 ```text
 Transfer(
   source = AssetId(tea_definition, mad_hatter_account),
-  value = Numeric(1),
-  destination = AssetId(tea_definition, alice_account)
+  value = Quantity(1),
+  destination = alice_account
 )
 ```
 
-Utilisez les constructeurs typés actuels de SDK pour la charge utile finale de la transaction. Évitez de coder en dur de anciens identifiants textuels dans le code du déclencheur ; analysez ou interrogez les identifiants canoniques avant de construire l'exécutable.
+Utilisez les constructeurs typés du SDK pour la charge utile finale de la transaction. Analysez ou interrogez les ID canoniques avant de construire l’exécutable.
 
-## 4. Définir le filtre d'événement {#_4-define-the-event-filter}
+## 4. Définir le filtre d’événements {#_4-define-the-event-filter}
 
-Utilisez un filtre data-event qui limite les événements à l'objet qui vous intéresse :
+Utilisez un filtre d’événements de données qui restreint les événements à l’objet qui vous intéresse :
 
 ```text
 EventFilterBox::Data(
@@ -62,28 +69,30 @@ EventFilterBox::Data(
 )
 ```
 
-Gardez les filtres aussi spécifiques que possible. Un filtre `AcceptAll` est utile pour le débogage, mais il fait que chaque événement correspondant paie le coût de l’évaluation du déclencheur.
+Ne faites correspondre que l’événement dont vous avez besoin, par exemple l’ajout ou le retrait d’actifs. Ce transfert modifie lui-même le solde d’Alice. Si le filtre correspond aussi à cette modification, le déclencheur s’exécute encore et encore jusqu’à atteindre la limite de profondeur, et toute la transaction échoue. Ici, ne faites correspondre que les retraits d’actifs, afin que le transfert qui ajoute du thé ne corresponde pas.
+
+Un filtre qui correspond à tous les événements de données exige `CanRegisterGlobalDataTrigger`.
 
 ## 5. Enregistrer le déclencheur {#_5-register-the-trigger}
 
 Enregistrez le déclencheur avec :
 
-- une écurie `TriggerId`
-- la séquence d'instructions exécutable
+- un `TriggerId` stable
+- la suite d’instructions exécutable
 - `Repeats::Indefinitely` ou `Repeats::Exactly(n)`
-- le compte technique
-- le filtre d'événement
-- métadonnées optionnelles
+- l’autorité du déclencheur
+- le filtre d’événements
+- des métadonnées facultatives
 
-L'enregistrement d'un déclencheur est en soi une transaction normale, donc le compte enregistrant doit avoir l'autorisation d'enregistrer des déclencheurs. Le compte technique a besoin des autorisations requises par le programme exécutable du déclencheur.
+L’enregistrement du déclencheur est lui-même une transaction normale. L’autorité du déclencheur peut la signer. Un autre compte doit détenir `CanRegisterTrigger` pour cette autorité.
 
-## Ordre d'exécution {#execution-order}
+## Ordre d’exécution {#execution-order}
 
-Quand un bloc s'exécute :
+Un déclencheur de données s’exécute à l’intérieur de la transaction qui a provoqué l’événement :
 
-1. Les instructions de transaction normales s'exécutent en premier.
-2. Les événements de données produits par ces instructions sont collectés.
-3. Les déclencheurs dont les filtres correspondent à ces événements sont programmés.
-4. Les effets produits par les déclencheurs sont gérés dans le pipeline de traitement de l'exécution des blocs sans permettre une exécution récursive illimitée des déclencheurs.
+1. Les instructions de la transaction s’exécutent et émettent des événements de données.
+2. Chaque événement est comparé aux déclencheurs de données enregistrés.
+3. Un déclencheur correspondant s’exécute immédiatement. Ses instructions peuvent émettre d’autres événements, qui peuvent activer d’autres déclencheurs. Par défaut, cette chaîne peut avoir une profondeur de trois déclencheurs.
+4. La transaction et tous les déclencheurs réussissent ou échouent ensemble. Si Mad Hatter n’a plus de thé, le déclencheur échoue, et la transaction qui a modifié le solde d’Alice échoue aussi.
 
-Si un déclencheur utilise `Repeats::Exactly(n)`, enregistrez un nouveau déclencheur lorsque le nombre est épuisé et que le même comportement est de nouveau nécessaire.
+Si un déclencheur utilise `Repeats::Exactly(n)`, Iroha le supprime après la dernière exécution. Émettez d’autres répétitions avant cela, ou enregistrez de nouveau le déclencheur.

@@ -1,168 +1,208 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: 68ef931f3d37b9bd40fcf61c9a77313539ca0bd648405834d161a018debb491a
+translation_source_hash: 6a424d90a7ddd293a3f1d82e9533217cd1cf58f687f104501a97c180915ac89a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Һорау Леджер торошо {#query-ledger-state}
+# Реестр торошон уҡыу {#query-ledger-state}
 
 ## Һөҙөмтә {#outcome}
 
-Taira JSON ресурстарын уҡығыҙ һәм проектлағыҙ, һуңынан фильтрҙар, логик биттәрҙе бүлеү, сортировкалау, алып барыу үлсәмдәре һәм алға ғына курсор дауам итеү менән типләнгән Iroha һорауҙарын ҡулланығыҙ. Шулай уҡ сервер ебәрелгән `--select` туплеһын баһалағанға тиклем һайлаусы проекцияһына таянмаҫһығыҙ.
+Фильтрлау, сортлау, ҡырҙарҙы һайлау һәм биттәргә бүлеү мөмкинлектәрен ҡулланып, домендарҙы, аккаунттарҙы, активтарҙы, NFT һәм транзакцияларҙы уҡығыҙ. Һеҙ HTTP аша, CLI-ҙа һәм Rust телендә бер үк уҡыу һорауҙары телен ҡулланырһығыҙ һәм ҡул ҡуйылған уҡыу һорауы менән айырым яҙмаларҙы уҡырһығыҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, һәм хәҙерге `iroha` CLI.
-- Taira уҡырға ғына инеү мөмкинлеге.
-- Ҡул ҡуйылған типланған һорау миҫалдары өсөн Taira йәки локаль селтәр өсөн клиент конфигурацияһы.
-- Rust миҫалында, проект маҡсатлы селтәр менән бер үк Iroha сығанаҡ ревизияһына ҡуйылған.
+- `curl`, `jq`, Node.js 24 һәм `iroha` CLI-ының ағымдағы версияһы.
+- Taira-ла уҡыу хоҡуғы ғына.
+- CLI һәм Rust миҫалдары өсөн Taira йәки үҙегеҙ булдырған [локаль селтәр](/ba/get-started/launch-iroha.md) менән эшләүгә көйләнгән клиент конфигурацияһы.
+- Rust миҫалы өсөн — маҡсатлы селтәрҙә ҡулланылған Iroha сығанаҡ коды редакцияһына беркетелгән проект.
 
 ## Аҙымдар {#steps}
 
-### 1. Taira асыҡ ресурсы аша битегеҙ. {#_1-page-through-a-public-taira-resource}
+### 1. Taira-лағы асыҡ ресурсты битләп уҡыу {#_1-page-through-a-public-taira-resource}
 
-Ресурс юлдары приборҙар һәм тәмәке тикшереү өсөн файҙалы. JSON һорағыҙ, һәр битте бәйләгеҙ һәм яуапты тикшергәндән һуң ҡушымтаға кәрәк булған майҙансыҡтарҙы ғына проекциялағыҙ.
+Бөтә коллекциялар ҙа бер үк идара итеү параметрҙарын ҡабул итә:
+
+| Параметр | Миҫал | Мәғәнәһе |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | һөҙөмтәлә ҡаласаҡ юлдарҙы һайлау шарты, SQL телендәге `WHERE` кеүек яҙыла |
+| `sort` | `-quantity,id` | сортлау асҡыстары, `-` кәмеү тәртибен аңлата |
+| `select` | `id,name` | ҡайтарыласаҡ ҡырҙар |
+| `limit` | `50` | биттәге юлдар һаны. Айырым күрһәтелмәһә, бер биттә 100 юл, төйөндәр ғәҙәттә 500 юлға тиклем рөхсәт итә |
+| `cursor` | алдағы биттән `next_cursor` | алдағы биттән һуң дауам итеү |
+| `include_total` | `true` | шартҡа тап килгән юлдарҙың теүәл һанын да ҡайтарыу |
+
+Биттә `items` һәм `next_cursor` бар. `next_cursor` ҡиммәте `null` булғансы биттәрҙе уҡығыҙ. Бит тулы булмаһа йәки хатта буш булһа ла, унда курсор булыуы мөмкин.
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
-  --data-urlencode 'sort=id:asc' \
+  --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
-  --data-urlencode 'offset=0' \
-  --data-urlencode 'count_mode=exact' \
-  | jq '{total, ids: [.items[].id]}'
+  --data-urlencode 'include_total=true' \
+  | jq '{total, next_cursor, ids: [.items[].id]}'
 ```
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const limit = 5
-const seen = new Set()
 
-for (let offset = 0; ; offset += limit) {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id:asc',
-    limit: String(limit),
-    offset: String(offset),
-    count_mode: 'exact',
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  if (page.items.length < limit || seen.size >= page.total) break
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
 }
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Был HTTP өҫкө йөҙөндә `limit` һәм `offset` ҡулланыла. Маршрут арзаныраҡ иҫәпләү режимын ҡулланғанда ғәҙәттәгесә ситләштерелгән йәки сикләнгән `total` менән мөғәмәлә итегеҙ.
+Дөйөм һанды иҫәпләү өсөн бөтә яҙмаларҙы ҡарап сығырға кәрәк, шуға күрә уны күрһәтәсәк булһағыҙ ғына һорағыҙ.
 
-### 2. CLI тип яҙылған һорауҙы фильтрлау һәм партиялаштырыу. {#_2-filter-and-batch-a-typed-cli-query}
-
-CLI типографик ҡабатлана торған һорауҙы сериаллаштыра һәм сервер дауам итеү курсорҙарын эске яҡтан күҙәтә. Бында логик һөҙөмтә бер рәт менән сикләнә, ә `--fetch-size 1` бер тапҡыр ҡайтыу буйынса алынған максималь партияны контролдә тота.
+Оҙон фильтрҙарҙы `POST` һорауының төп өлөшөндә биреү уңайлыраҡ. `POST` шулай уҡ юлдарҙы төркөмләргә һәм һәр төркөм өсөн йомғаҡлау ҡиммәттәрен иҫәпләргә мөмкинлек бирә. Был миҫалда һәр хужаның домендары һаны иҫәпләнә:
 
 ```bash
-DOMAIN_PREDICATE='{"equals":[{"field":"id","value":"wonderland.universal"}]}'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 \
-  --offset 0 \
-  --fetch-size 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Filtering pagination-дан алда башҡарыла. Query-ға махсус typed predicates ҡулланығыҙ; account йәки asset өсөн predicate-ты domain өсөн хәүефһеҙ рәүештә ҡабат ҡулланып булмай.
+### 2. CLI аша фильтрлау һәм пакетлап эшкәртеү {#_2-filter-and-batch-with-the-cli}
 
-### 3. Тотороҡло метамәғлүмәттәр асҡысы буйынса тәртипкә килтереү. {#_3-sort-by-a-stable-metadata-key}
-
-Типланған һорауҙар сортылау бер метамәғлүмәт клавишаһы өҫтөндә лексикографик. Был клавишаһыҙ элементтар үтәү ваҡытының билдәләнгән тәртибен тота, шуға күрә тупланма буйлап эҙмә-эҙлекле тултырылған клавишаны ҡулланығыҙ.
+CLI-ҙың `list` командалары шул уҡ идара итеү параметрҙарын команда параметрҙары итеп ҡабул итә:
 
 ```bash
 iroha --config ./localnet/client.toml \
-  --machine \
-  ledger account list all \
-  --verbose \
-  --sort-by-metadata-key key \
-  --order asc \
-  --limit 10 \
-  --offset 0 \
-  --fetch-size 2 \
-  | jq '[.[] | {id, metadata}]'
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
-Тикшерелгән CLI `--select` JSON параметрҙы анализлай һәм һайлап алыу туплын кире ебәрә, әммә ағымдағы еңел һорау DSL серверҙа был һайлаусыны баһаламай. Уның тирәләй проекция контракты төҙөмә әле. SDK тип яҙылған проекцияны тик маҡсатлы ваҡыт уны хуплағандан һуң ғына ҡулланығыҙ йәки юғарыла күрһәтелгәнсә, `jq` йәки JavaScript менән раҫланған һөҙөмтә клиенты яғында проекция итегеҙ.
+Фильтрҙарҙа `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, `exists(...)` һәм `is null` аңлатмаларын `and`, `or` һәм `not` ярҙамында берләштерергә мөмкин. Текст юлдары ике ҡатлы тырнаҡтар эсенә алына.
 
-### 4. Rust итераторға үтә күренмәле курсорҙарҙы үтәргә рөхсәт итегеҙ. {#_4-let-the-rust-iterator-follow-opaque-cursors}
+`--all` һәр курсор буйынса артабан күсә. `-o jsonl` менән ул биттәр килгән һайын һәр яҙманы айырым юлға сығара:
 
-`Pagination` логик һөҙөмтәләр йыйылмаһын сикләй. `FetchSize` һәр сервер партияларын контролдә тота. кире ҡайтарылған итератор сервер тыуҙырған курсорҙы ҡулланып үтә күренмәле рәүештә дауам итеү үтенестәрен ебәрә.
+```bash
+iroha --config ./localnet/client.toml -o jsonl account list --all
+```
+
+### 3. Метамәғлүмәттәр буйынса фильтрлау һәм ҡырҙарҙы һайлау {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` метамәғлүмәттәрҙең бер яҙмаһын күрһәтә. Уның буйынса фильтрлағыҙ, сортлағыҙ йәки уны һөҙөмтәлә ҡайтарығыҙ. Асҡыс ябай идентификатор булмаһа, уны кире апострофтар эсенә алығыҙ:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
+
+### 4. Rust телендә битләп уҡыу {#_4-page-from-rust}
+
+Rust клиенты шул уҡ уҡыу һорауын типтары билдәләнгән өлөштәрҙән төҙөй. `list_page` бер битте уҡый, ә `list` кәрәк булған һайын киләһе биттәрҙе алған итератор ҡайтара:
 
 ```rust
-use std::num::NonZeroU64;
-
-use iroha::data_model::{
-    prelude::FindAssetsDefinitions,
-    query::{
-        builder::QueryBuilderExt as _,
-        parameters::{FetchSize, Pagination},
-    },
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
 };
 
-let definitions = client
-    .query(FindAssetsDefinitions::new())
-    .with_pagination(Pagination::new(NonZeroU64::new(25), 0))
-    .with_fetch_size(FetchSize::new(NonZeroU64::new(5)))
-    .execute_all()?;
+let client = Client::new(config)?;
 
-for definition in definitions {
-    println!("{} {}", definition.id(), definition.name());
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`ForwardCursor` - вәкәләтле иҫәп менән бәйләнгән, процестарҙа урындағы һәм бары тик алдау өсөн генә. Уны бер ҡасан да анализламағыҙ, синтезлағыҙ, вәкәләтле иҫәптәр араһында бүлегеҙ йәки уны Torii осраҡтарында портатив резюме токены булараҡ һаҡлағыҙ. Әгәр ул тамамланһа, төп һорауҙы маҡсатлы ҡулланыу кимәлендәге контроль пункты менән ҡайтанан башларға кәрәк.
+### 5. Ҡул ҡуйылған уҡыу һорауы менән бер яҙманы уҡыу {#_5-read-one-record-with-a-signed-query}
+
+`account get` һәм `ledger asset get` кеүек командалар бер яҙма өсөн ҡул ҡуйылған уҡыу һорауын ебәрә. `ledger query stdin` теләһә ниндәй хупланған уҡыу һорауын, мәҫәлән, селтәр параметрҙарын алыу һорауын, JSON форматында ебәрә:
+
+```bash
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
+```
+
+Ҡултамға селтәргә һеҙҙең аккаунт ҡына уҡырға хоҡуҡлы мәғлүмәттәрҙе ҡайтарырға мөмкинлек бирә. Уҡыу һорауҙарының төрҙәре [уҡыу һорауҙары буйынса белешмәлә](/ba/reference/queries.md) килтерелгән.
 
 ## Тикшереү {#verify}
 
-Тоғро домен фильтры бары тик `wonderland.universal` кире ҡайтарырға тейеш. Һөҙөмтәне тикшерегеҙ, ә уңышҡа ирешкән CLI сығыуын ғына иҫәпләмәгеҙ:
+Домендың теүәл атамаһы буйынса фильтр `universal.universal` ҡиммәтен генә ҡайтарырға тейеш. CLI эшенең уңышлы тамамланыуы менән генә сикләнмәйенсә, һөҙөмтәне тикшерегеҙ:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list filter "$DOMAIN_PREDICATE" \
-  --limit 1 --offset 0 --fetch-size 1 \
-  | jq -e 'length == 1 and .[0] == "wonderland.universal"'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Страницалы ҡушымта һорауҙары өсөн, шулай уҡ тикшерегеҙ, IDs биттәре аша ҡабатланмай, һоралған логик сик бер ҡасан да үтәлмәй һәм документлаштырылған контролдә тотоу пунктынан курсорҙың ваҡыты бөткәндән һуң яңынан эшләй башлаясаҡ.
+Ҡушымтаның һөҙөмтәләрҙе биттәргә бүлгән уҡыу һорауҙары өсөн шулай уҡ төрлө биттәрҙә ID ҡабатланмауын һәм `next_cursor` ҡиммәте `null` булғас, кодығыҙҙың туҡтауын һынағыҙ.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Берҙән-бер һорау ҡабатлана торған фильтр, сортлау, биттәрҙе бүлеү йәки алыу параметрҙарын ҡабул итмәй. Был контроллерҙар кәрәк булғанда тейешле исемлек һорауынан файҙаланығыҙ.
-- `fetch_size` - дөйөм һөҙөмтә сиге түгел, ә нуль булмаған партия күрһәткесе. Хәҙерге ҡалыплы билдәһе `100`, һәм йүгереү ваҡыты уның максимумынан юғары булған ҡиммәттәрҙе кире ҡаға.
-- Билдәһеҙ, иҫкергән йәки сит ил курсоры үҙ белдеге менән ҡабаттан ҡулланылмай. Һорауҙы яңынан башларға; үтә күренмәле баһаны ремонтларға тырышмағыҙ.
-- Метамәғлүмәттәрҙе сортлау дөйөм майҙансыҡтарҙы сортлау түгел. Әгәр һәр пунктта һайланған асҡыс булмаһа, юғалған асҡыс тәртибен документлаштырығыҙ йәки икенсе стратегияны һайлағыҙ.
-- CLI `--select` анализлай һәм күсерә, әммә ағымдағы сервер еңел һайлаусы туплын баһаламай. Сервер яғы селектор ярҙамы ҡулланылған эшләү ваҡыты өсөн раҫланмаһа, клиент яғында проекция ҡулланырға.
-- Киң сикһеҙ һорауҙар пирҙары эше, клиент хәтерен һәм курсор ғүмере хәүефен арттыра. Кулланыусыға яраҡлы логик сикләү һәм сумма күләме билдәләгеҙ.
-- Йәмәғәт JSON ресурс параметрҙары һәм ҡул ҡуйылған типланған һорау параметрҙары бәйле, әммә бер-береһен алмаштыра алған сериализация форматтары түгел. Типланған һорау конверттары өсөн SDK йәки CLI ҡулланығыҙ.
+- `400 invalid_query` ҡабул ителгән параметрҙарҙың исемлеген күрһәтә. Һәр идара итеү параметрын бер тапҡыр ғына күрһәтергә мөмкин.
+- `400 invalid_filter` синтаксис хатаһы булған бағананы йәки ҡыр билдәһеҙ булһа, исеме буйынса иң яҡын ҡырҙы күрһәтә. Команда интерпретаторында фильтрҙы тулыһынса бер ҡатлы тырнаҡтар эсенә алығыҙ.
+- `400 invalid_cursor` биттән биткә күскәндә фильтр, сортлау тәртибе йәки юл үҙгәргәнен аңлата. Тәүге биттән яңынан башлағыҙ. `limit` һәм `select` ҡиммәттәрен үҙгәртергә мөмкин.
+- `signed_query_shape_not_admitted` ҡул ҡуйылған уҡыу һорауында исемлек һоралғанын аңлата. Уның урынына коллекция командаһын ҡулланығыҙ. Ҡул ҡуйылған уҡыу һорауҙары бер яҙмаға ҡағылышлы төрҙәрҙе һәм бер нисә тулы ID исемлеген ҡабул итә.
+- `query_scan_limit_exceeded` уҡыу һорауының артыҡ күп юл уҡыуын аңлата. `id` фильтрын өҫтәгеҙ йәки `include_total` параметрын алып ташлағыҙ.
+- Асыҡ төйөн ҡул ҡуйылмаған һорауға асыҡ мәғлүмәттәрҙе генә ҡайтара. Юлдың күренмәүенә объекттың булмауы түгел, ә мәғлүмәттәрҙе күрһәтеү ҡағиҙәһе сәбәпсе булыуы мөмкин.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Ҡуйылған commit-та курсорға нигеҙләнгән pagination интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
-- [Һорау төҙөүсе һәм һайлап алыусының ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs) тәртибе
-- [Һорауҙар параметрҙары һәм курсор моделе ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs).
-- [Һорауҙар](/ba/blockchain/queries.md)
-- [Һорау буйынса һылтанма](/ba/reference/queries.md)
+- [Беркетелгән коммиттағы коллекцияны уҡыу һорауҙары спецификацияһы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/torii/collection_queries.md)
+- [Беркетелгән коммитта ҡул ҡуйылған уҡыу һорауының JSON форматы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/query_json.md)
+- [Беркетелгән коммитта Rust телендә коллекцияны уҡыу һорауы миҫалы](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
+- [Уҡыу һорауҙары](/ba/blockchain/queries.md)
+- [Уҡыу һорауҙары буйынса белешмә](/ba/reference/queries.md)
 - [JavaScript һәм TypeScript](/ba/guide/tutorials/javascript.md)

@@ -1,45 +1,53 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: 658f73c100463b814ee44c2bd3a5713c8cde60e73fa92e4efc7437df93fbc45d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ativos do Mundo Real {#real-world-assets}
+# Ativos do mundo real {#real-world-assets}
 
-Ativos do mundo real (RWAs) modelam ativos off-chain cuja propriedade ou controle é rastreado on-chain. Em Iroha, um RWA é um lote registrado em um livro-razão blockchain com um identificador gerado, uma conta de proprietário, uma quantidade, metadados de negócios, proveniência e controles de ciclo de vida opcionais.
+Os ativos do mundo real (RWAs) modelam ativos fora da cadeia cuja propriedade ou cujo controle é acompanhado na cadeia. No Iroha, um RWA é um lote registrado no livro-razão com um identificador gerado, uma conta proprietária, uma quantidade, metadados de negócio, proveniência e controles opcionais do ciclo de vida.
 
-RWAs são diferentes dos saldos de ativos numéricos:
+::: warning
+
+O executor padrão rejeita todas as instruções de RWA, inclusive no bloco gênesis. Em uma rede que o usa, você pode ler dados de RWA, mas as consultas não retornam nada, porque ninguém pode registrar um lote. Para usar RWAs, uma rede deve instalar um [executor](/pt/blockchain/permissions.md#runtime-validators) que admita `RwaInstructionBox`. O restante desta página descreve o que as instruções fazem em uma rede desse tipo.
+
+:::
+
+Para representar um ativo fora da cadeia em uma rede com o executor padrão, use um [ativo numérico](/pt/blockchain/assets.md) para uma quantidade divisível, um [NFT](/pt/blockchain/nfts.md) para um item único ou um [título de dívida](/pt/blockchain/financial-instruments.md#bonds) para dívida.
+
+Os RWAs são diferentes dos saldos de ativos numéricos:
 
 - um ativo numérico é um saldo fungível mantido por uma conta
-- um NFT é um registro único na blockchain com um proprietário
-- um RWA é um lote que pode carregar metadados de negócios, quantidade, retenções, congelamentos, estado de resgate, proveniência e política do controlador
+- um NFT é um registro único na cadeia com um só proprietário
+- um RWA é um lote que pode conter metadados de negócio, quantidade, retenções, congelamentos, estado de resgate, proveniência e política de controladores
 
-Use RWAs quando o livro-razão da blockchain precisar representar um lote específico fora da cadeia em vez de apenas um saldo fungível.
+Use RWAs quando o livro-razão precisar representar um lote específico fora da cadeia em vez de apenas um saldo fungível.
 
-## RWA Lote {#rwa-lot}
+## Lote de RWA {#rwa-lot}
 
-Um lote RWA contém:
+Um lote de RWA contém:
 
-- `id`: o identificador canônico gerado RWA, exibido como `<hash>$<domain>`
-- `owned_by`: a conta que atualmente possui o lote
-- `quantity`: a quantidade pendente representada pelo lote
-- `spec`: especificação de quantidade, como escala decimal
-- `primary_reference`: o principal registro de resultado do protocolo off-chain, certificado, fatura ou referência de registro
-- `status`: texto opcional sobre o status do negócio
-- `metadata`: campos compactos JSON usados para contexto de negócios e indexação
-- `parents`: lotes de origem usados para derivar este lote
-- `controls`: contas de controlador, funções de controlador e operações de controlador habilitadas
-- `is_frozen` e `held_quantity`: estado do ciclo de vida imposto pelo tempo de execução do software
+- `id`: o identificador de RWA canônico gerado, exibido como `<hash>$<domain>`
+- `owned_by`: a conta que é a proprietária atual do lote
+- `quantity`: a quantidade em circulação representada pelo lote
+- `spec`: a especificação da quantidade, como a escala decimal
+- `primary_reference`: a principal referência fora da cadeia: recibo, certificado, fatura ou registro
+- `status`: um texto opcional de status de negócio
+- `metadata`: campos JSON compactos usados para contexto de negócio e indexação
+- `parents`: os lotes de origem usados para derivar este lote
+- `controls`: contas controladoras, papéis controladores e operações de controlador habilitadas
+- `is_frozen` e `held_quantity`: o estado do ciclo de vida imposto pelo ambiente de execução
 
-Mantenha a carga útil na cadeia compacta. Armazene grandes documentos jurídicos, relatórios de inspeção e pacotes de auditoria fora do WSV, depois coloque um valor de resumo criptográfico, URI, caminho SoraFS ou referência de manifesto técnico nos metadados RWA.
+Mantenha compacta a carga útil na cadeia. Armazene documentos jurídicos grandes, relatórios de inspeção e pacotes de auditoria fora da WSV e depois coloque um digest, um URI, um caminho do SoraFS ou uma referência de manifesto nos metadados do RWA.
 
 ## Identificadores {#identifiers}
 
-`RegisterRwa` não aceita um `id` escolhido pelo chamador, e não aceita um campo `owner`. O principal de autorização de transação se torna a conta `owned_by` inicial, e o tempo de execução do software gera o `RwaId` no domínio de destino.
+`RegisterRwa` não aceita um `id` escolhido pelo chamador nem um campo `owner`. A autoridade da transação se torna a conta `owned_by` inicial, e o ambiente de execução gera o `RwaId` no domínio de destino.
 
-A forma textual de um ID RWA é:
+A forma textual de um ID de RWA é:
 
 ```text
 <generated-hash>$<domain>
@@ -51,39 +59,41 @@ Por exemplo:
 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$commodities.universal
 ```
 
-As aplicações devem armazenar seu identificador de negócio em `primary_reference` ou `metadata`, e então descobrir o `RwaId` gerado a partir de `RwaEvent::Created`, `FindRwas`, `/v1/rwas`, ou da rota do explorador definida após a confirmação da transação.
+As aplicações devem armazenar seu identificador de negócio em `primary_reference` ou `metadata` e depois descobrir o `RwaId` gerado a partir de `RwaEvent::Created`, `FindRwas`, `/v1/rwas` ou do conjunto de rotas do explorador, após a confirmação da transação.
 
 ## Ciclo de vida {#lifecycle}
 
-Fluxos de trabalho comuns RWA incluem:
+Os fluxos de trabalho comuns de RWA incluem:
 
-|Operação|Comportamento implementado|
+| Operação | Comportamento |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `RegisterRwa`                              |Criar um lote de ID gerado em um domínio; o principal de autorização de transação se torna `owned_by`.|
-| `TransferRwa`                              |Mover a quantidade para outra conta. Uma transferência completa pode alterar `owned_by`. Uma transferência parcial cria um lote filho separado com um ID gerado.|
-| `HoldRwa`                                  |Reservar quantidade. Requer um controlador configurado e `hold_enabled`.|
-| `ReleaseRwa`                               |Remover quantidade retida. Requer um controlador configurado e `hold_enabled`.|
-| `FreezeRwa`                                |Bloquear operações normais do proprietário. Requer um controlador configurado e `freeze_enabled`.|
-| `UnfreezeRwa`                              |Reativar operações normais do proprietário. Requer um controlador configurado e `freeze_enabled`.|
-| `RedeemRwa`                                |Subtrair permanentemente a quantidade de circulação. O proprietário ou um controlador pode enviá-la quando `redeem_enabled` for verdadeiro.|
-| `MergeRwas`                                |Combine quantidades de lotes principais com o mesmo domínio e especificação em um lote filho gerado.|
-| `ForceTransferRwa`                         |Mover quantidade através de um fluxo de controlador. Requer um controlador configurado e `force_transfer_enabled`.|
-| `SetRwaControls`                           |Substitua a política de controle de lote. Requer o proprietário ou um controlador.|
-| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` |Atualizar metadados do lote. Requer o proprietário ou um controlador; lotes congelados exigem um controlador.|
+| `RegisterRwa` | Cria em um domínio um lote com ID gerado; a autoridade da transação se torna `owned_by`. |
+| `TransferRwa` | Move uma quantidade para outra conta. Uma transferência total pode alterar `owned_by`. Uma transferência parcial cria um lote derivado separado com um ID gerado. |
+| `HoldRwa` | Reserva uma quantidade. Exige um controlador configurado e `hold_enabled`. |
+| `ReleaseRwa` | Remove a retenção de uma quantidade. Exige um controlador configurado e `hold_enabled`. |
+| `FreezeRwa` | Bloqueia as operações comuns do proprietário. Exige um controlador configurado e `freeze_enabled`. |
+| `UnfreezeRwa` | Reabilita as operações comuns do proprietário. Exige um controlador configurado e `freeze_enabled`. |
+| `RedeemRwa` | Subtrai permanentemente uma quantidade da circulação. O proprietário ou um controlador pode enviá-la quando `redeem_enabled` é verdadeiro. |
+| `MergeRwas` | Combina quantidades de lotes de origem com o mesmo domínio e a mesma especificação em um lote derivado gerado. O lote derivado não tem controles. |
+| `ForceTransferRwa` | Move uma quantidade por um fluxo de controlador. Exige um controlador configurado e `force_transfer_enabled`. |
+| `SetRwaControls` | Substitui a política de controle do lote. Exige o proprietário ou um controlador. |
+| `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Atualiza os metadados do lote. Exige o proprietário ou um controlador; lotes congelados exigem um controlador. |
 
-Não há instrução `UnregisterRwa` no código atual. descomissionar um lote off-chain com `RedeemRwa` quando a quantidade representada for entregue, consumida, liquidada ou de outra forma removida de circulação.
+A quantidade retida não pode ser transferida, mesclada, resgatada nem transferida à força. Enquanto um lote está congelado, somente um controlador pode transferi-lo, mesclá-lo ou resgatá-lo.
 
-## Metadados e Controles {#metadata-and-controls}
+Não existe uma instrução `UnregisterRwa`. Desative um lote fora da cadeia com `RedeemRwa` quando a quantidade representada for entregue, consumida, liquidada ou retirada de circulação de outra forma.
 
-Use metadados para fatos compactos que ajudam os aplicativos a identificar e verificar o lote:
+## Metadados e controles {#metadata-and-controls}
 
-- classe de ativo, emissor, custodiante ou referência de registro
-- armazém, cofre, ISIN, fatura ou identificadores de certificado
-- hashes criptográficos de conteúdo para atestados e documentos legais
-- SoraFS caminhos ou referências de manifesto técnico para pacotes de evidências maiores
-- maturidade, jurisdição ou etiquetas de conformidade usadas por serviços fora da cadeia
+Use metadados para fatos compactos que ajudem as aplicações a identificar e verificar o lote:
 
-O `RwaControlPolicy` implementado possui estes campos:
+- classe do ativo, emissor, custodiante ou referência de registro
+- identificadores de armazém, cofre, ISIN, fatura ou certificado
+- hashes de conteúdo de atestações e documentos jurídicos
+- caminhos do SoraFS ou referências de manifesto para pacotes de evidências maiores
+- marcações de vencimento, jurisdição ou conformidade usadas por serviços fora da cadeia
+
+`RwaControlPolicy` tem estes campos:
 
 ```json
 {
@@ -96,45 +106,67 @@ O `RwaControlPolicy` implementado possui estes campos:
 }
 ```
 
-Contas e funções do controlador podem realizar apenas as operações habilitadas pelas flags booleanas correspondentes. O payload de controle atual contém identidades de controladores e flags de operação. Listas de permissão de transferência e regras aninhadas `transfers` estão fora deste payload.
+As contas e os papéis controladores só podem executar as operações habilitadas pelos sinalizadores booleanos correspondentes. A política não tem uma lista de transferências permitidas.
 
-## Consultas, Eventos e APIs {#queries-events-and-apis}
+## Consultas, eventos e APIs {#queries-events-and-apis}
 
-Usar [`FindRwas`](/pt/reference/queries.md#assets-nfts-and-rwas) listar registrado RWA muitos. Aplicativos que precisam de atualizações em tempo real podem se inscrever em [`Rwa` eventos de dados](/pt/blockchain/filters.md#data-event-filters) para criado, proprietário-alterado, dividido, mesclado, resgatado, congelado, descongelado, eventos de mantido, liberado, transferido por força, controle alterado e metadados.
+Use [`FindRwas`](/pt/reference/queries.md#assets-nfts-and-rwas) para listar os lotes de RWA registrados. As aplicações que precisam de atualizações em tempo real podem se inscrever nos [eventos de dados `Rwa`](/pt/blockchain/filters.md#data-event-filters) de criação, mudança de proprietário, divisão, mesclagem, resgate, congelamento, descongelamento, retenção, liberação, transferência forçada, mudança de controles e metadados.
 
-Torii expõe rotas do estado da cadeia, tais como `/v1/rwas` e `/v1/rwas/query`, mais explorar rotas como `/v1/explorer/rwas` e `/v1/explorer/rwas/{rwa_id}` quando essa família de rotas estiver habilitada. Os clientes gerados devem preferir a versão ao vivo [`/openapi.json`](/pt/reference/torii-endpoints.md#common-endpoints) documento para o formato exato de resposta exposto por um nó.
+O Torii expõe rotas do estado da cadeia, como `/v1/rwas` e `/v1/rwas/query`, além de rotas do explorador, como `/v1/explorer/rwas` e `/v1/explorer/rwas/{rwa_id}`, quando essa família de rotas está habilitada. Os clientes gerados devem preferir o documento ativo [`/openapi.json`](/pt/reference/torii-endpoints.md#common-endpoints) para obter o formato exato das respostas expostas por um nó.
 
-### Experimente em Taira {#try-it-on-taira}
+### Experimentar na Taira {#try-it-on-taira}
 
-Verifique se o público Taira atualmente possui lotes registrados RWA:
+Verifique se a Taira pública tem lotes de RWA registrados no momento:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
-Liste as rotas RWA expostas pelo documento Taira OpenAPI ao vivo:
+Liste as rotas de RWA expostas pelo documento OpenAPI ativo da Taira:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-A saída vazia `items` é esperada quando nenhum lote público foi registrado ainda. Registro, transferência, retenção, congelamento e resgate são transações assinadas.
+Uma saída com `items` vazio é esperada quando a rede não tem lotes. Registro, transferência, retenção, congelamento e resgate são transações assinadas.
 
-## Experimente {#try-it}
+## Experimentar {#try-it}
 
-Os exemplos abaixo usam as superfícies Python SDK de [Configuração Compartilhada](/pt/guide/tutorials/python.md#shared-setup). Substitua os IDs de conta, chaves privadas e IDs de lote gerados por valores da sua própria rede antes de enviar uma transação.
+Os exemplos abaixo usam os componentes do SDK para Python de [Configuração compartilhada](/pt/guide/tutorials/python.md#shared-setup). Substitua os IDs de conta, as chaves privadas e os IDs de lote gerados por valores da sua própria rede antes de enviar uma transação. Os exemplos que alteram o livro-razão só funcionam em uma rede cujo executor admita instruções de RWA.
 
-### Descubra as Rotas RWA API {#discover-rwa-api-routes}
+Eles compartilham duas funções auxiliares. `NETWORK_ID` e `CHAIN_DISCRIMINANT` identificam a sua rede, e `authority_fee_payment` faz com que a conta que assina pague a taxa:
 
-Este exemplo somente leitura pergunta a um nó Torii em execução quais rotas RWA voltadas para o aplicativo estão habilitadas:
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
+
+### Descobrir as rotas da API de RWA {#discover-rwa-api-routes}
+
+Este exemplo somente leitura pergunta a um nó do Torii em execução quais rotas de RWA voltadas a aplicações estão habilitadas:
 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -144,22 +176,14 @@ for path in rwa_paths:
     print(path)
 ```
 
-Se a lista estiver vazia, o nó ainda pode suportar instruções e consultas RWA através de outros Torii APIs, mas não está expondo a família de rotas opcional JSON.
+Se a lista estiver vazia, o nó ainda pode aceitar instruções e consultas de RWA por outras APIs do Torii, mas não está expondo a família opcional de rotas JSON.
 
-### Registrar um registro de resultado de protocolo de armazém {#register-a-warehouse-receipt}
+### Registrar um recibo de depósito em armazém {#register-a-warehouse-receipt}
 
-Use um rascunho quando uma ação comercial deve se tornar uma transação assinada. O número do registro do resultado do protocolo comercial vai em `primary_reference`; o ID do livro razão do blockchain é gerado após a confirmação da transação.
+Use um rascunho quando uma ação de negócio deve se tornar uma única transação assinada. O número do recibo comercial vai em `primary_reference`; o ID do livro-razão é gerado após a confirmação da transação.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    chain_id=CHAIN_ID,
-    authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -185,31 +209,30 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Após a transação ser confirmada, liste os IDs gerados RWA. As rotas do estado da cadeia expõem os IDs canônicos; use eventos ou rotas de detalhes do explorador quando precisar corresponder um ID de volta para `primary_reference` ou metadados:
+Depois que a transação for confirmada, liste os lotes que pertencem à conta para encontrar o ID do RWA gerado:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Nós com suporte ao Explorer também podem retornar projeções mais ricas:
+Os nós que habilitam as rotas do explorador também podem retornar a referência comercial:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
-### Transferência com Retenção Temporária {#transfer-with-a-temporary-hold}
+### Transferir com uma retenção temporária {#transfer-with-a-temporary-hold}
 
-Use o ID gerado RWA retornado pela cadeia. Este exemplo assume que `alice` é o proprietário e também está configurado como um controlador com `hold_enabled`.
+Use o ID de RWA gerado que a cadeia retornou. Este exemplo pressupõe que `alice` é a proprietária e também está configurada como controladora com `hold_enabled`.
 
 ```python
 warehouse_lot_id = (
@@ -217,37 +240,29 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Envie `ReleaseRwa` após o processo off-chain ser bem-sucedido:
+Envie `ReleaseRwa` depois que o processo fora da cadeia for bem-sucedido:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Adicionar Controles e Metadados de Auditoria {#add-controls-and-audit-metadata}
+### Adicionar controles e metadados de auditoria {#add-controls-and-audit-metadata}
 
-Controles e metadados são separados. Use controles para a política do controlador e metadados para fatos que aplicativos ou auditores precisam exibir:
+Os controles e os metadados são separados. Use controles para a política de controladores e metadados para os fatos que as aplicações ou os auditores precisam exibir:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -267,32 +282,26 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Resgatar ou desativar Quantidade {#redeem-or-retire-quantity}
+### Resgatar ou desativar uma quantidade {#redeem-or-retire-quantity}
 
-Envie `RedeemRwa` após o ativo off-chain representado ser entregue, consumido, descomissionado ou removido de circulação. Isso subtrai permanentemente a quantidade enviada do lote. O lote deve ter `redeem_enabled`. O signatário criptográfico deve ser o proprietário ou um controlador.
+Envie `RedeemRwa` depois que o ativo fora da cadeia representado for entregue, consumido, desativado ou retirado de circulação de outra forma. Isso subtrai permanentemente do lote a quantidade enviada. O lote deve ter `redeem_enabled`. O signatário deve ser o proprietário ou um controlador.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Congelar Durante Revisão de Conformidade {#freeze-during-compliance-review}
+### Congelar durante uma análise de conformidade {#freeze-during-compliance-review}
 
-Envie `FreezeRwa` quando uma revisão off-chain deve bloquear operações normais do proprietário. O signatário criptográfico deve ser um controlador. O lote deve ter `freeze_enabled`.
+Envie `FreezeRwa` quando uma análise fora da cadeia precisar bloquear as operações comuns do proprietário. O signatário deve ser um controlador. O lote deve ter `freeze_enabled`.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -304,16 +313,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Envie `UnfreezeRwa` após a aprovação da revisão:
+Envie `UnfreezeRwa` depois que a análise for aprovada:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -321,18 +327,15 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Fatura a Receber {#invoice-receivable}
+### Fatura a receber {#invoice-receivable}
 
-Represente uma fatura como um lote RWA armazenando o número da fatura em `primary_reference` e os metadados. Após o registro, use o ID gerado para transferência e resgate.
+Represente uma fatura como um lote de RWA armazenando o número da fatura em `primary_reference` e nos metadados. Após o registro, use o ID gerado para a transferência e o resgate.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -359,11 +362,10 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Quando o recebível for financiado ou pago, use o ID do lote de fatura gerado:
+Quando o recebível for financiado ou pago, use o ID gerado do lote da fatura:
 
 ```python
 invoice_lot_id = (
@@ -371,30 +373,24 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Resgatar o valor representado após a liquidação fora da cadeia:
+Resgate o valor representado após a liquidação fora da cadeia:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
 ### Cancelamento de créditos de carbono {#carbon-credit-retirement}
 
-Envie `RedeemRwa` para remover créditos de carbono reivindicados da circulação. Armazene o certificado fora da cadeia ou a prova de registro nos metadados:
+Envie `RedeemRwa` para retirar de circulação os créditos de carbono reivindicados. Armazene nos metadados o certificado fora da cadeia ou a prova do registro:
 
 ```python
 carbon_lot_id = (
@@ -402,9 +398,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -412,13 +406,12 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-### Mesclar Dois Lotes {#merge-two-lots}
+### Mesclar dois lotes {#merge-two-lots}
 
-Combine lotes quando duas posições off-chain são consolidadas. Os pais devem estar no mesmo domínio e usar a mesma especificação de quantidade. O tempo de execução do software gera o ID do lote filho.
+Mescle lotes quando duas posições fora da cadeia forem consolidadas. Os lotes de origem devem estar no mesmo domínio e usar a mesma especificação de quantidade. O ambiente de execução gera o ID do lote derivado.
 
 ```python
 warehouse_lot_id_2 = (
@@ -426,9 +419,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -446,16 +437,15 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-Para o exemplo completo de transação Python, veja [Ativos do Mundo Real](/pt/guide/tutorials/python.md#real-world-assets).
+Para ver o exemplo completo de transação em Python, consulte [Ativos do mundo real](/pt/guide/tutorials/python.md#real-world-assets).
 
-## Documentos Relacionados {#related-docs}
+## Documentação relacionada {#related-docs}
 
 - [Ativos](/pt/blockchain/assets.md)
 - [Metadados](/pt/blockchain/metadata.md)
-- [Iroha Operações de instrução](/pt/blockchain/instructions.md)
+- [Instruções Especiais do Iroha](/pt/blockchain/instructions.md)
 - [Consultas](/pt/reference/queries.md#assets-nfts-and-rwas)
-- [Torii API pontos de extremidade](/pt/reference/torii-endpoints.md#app-and-sora-route-families)
+- [Endpoints do Torii](/pt/reference/torii-endpoints.md#app-and-sora-route-families)

@@ -1,249 +1,105 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/anonymous-transactions.md
-translation_source_hash: c5f10d1395e0b7704d29f4a535dd317b2cabe9c838208f76b7b776dd029089c0
+translation_source_hash: 2039ee0429d6b59537fc90b4208ad9ff9bf9a813d9fffc2a409466adced8b455
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Transações Anônimas {#anonymous-transactions}
+# Transações anônimas {#anonymous-transactions}
 
-Transações anônimas em Iroha são construídas a partir de operações de ativos confidenciais. Em vez de registrar transferências públicas de conta para conta com valores públicos, uma carteira move o valor para um livro-razão blockchain protegido e, em seguida, gasta notas opacas com provas de conhecimento zero.
+O Iroha pode manter detalhes de pagamentos fora do livro-razão público com pools privados. Um pool guarda notas criptografadas em vez de saldos de contas, e cada transferência traz uma prova de conhecimento zero de que as entradas e saídas das notas ocultas se equilibram. Use esta página para ver quais pools existem, o que cada um oculta e o que permanece público.
 
-O livro razão público da blockchain ainda registra que uma operação confidencial ocorreu. Ele registra compromissos, anuladores, hashes criptográficos de prova e eventos, mas não registra o proprietário da nota, o destinatário ou o valor para movimentações de protegido para protegido. O contêiner de dados de transação normal ainda pode revelar a conta que está submetendo, então "anônimo" aqui significa movimento de ativos anônimo, não anonimato automático em nível de rede ou de conta.
+::: warning Não qualificado para produção
+Um pool só existe em uma rede depois que a governança dela o cria. Os protocolos abaixo estão implementados no nó, mas a disponibilidade em um build não é uma auditoria de segurança nem uma declaração de que uma implantação está pronta. Não os use para valores reais com base nisso.
+:::
 
-## Blocos de Construção {#building-blocks}
+## Pools privados {#private-pools}
 
-|Conceito|representação de livro-razão em blockchain|
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-|Nota protegida|Um registro de carteira privada contendo um ativo, valor, dados do proprietário e aleatoriedade.|
-|Compromisso|Um valor público de 32 bytes que se compromete com uma nota sem revelar seus campos.|
-|Anulador|Um valor público de 32 bytes derivado quando uma nota é gasta. Iroha rejeita nullifiers repetidos para prevenir gasto duplo.|
-|Raiz de Merkle|Uma raiz recente da árvore de compromisso do ativo. Provas a utilizam para mostrar que notas gastas existem.|
-|Anexo de prova|Um `ProofAttachment` contendo bytes de prova mais uma referência à chave de verificação ou chave de verificação inline.|
-|Evento confidencial|Um evento de registro em blockchain como `ConfidentialEvent::Shielded`, `Transferred` ou `Unshielded`.|
+Uma carteira prova uma transferência localmente e a envia com `SubmitPrivacyProofV1`. O nó escolhe o verificador compilado para o protocolo indicado, aplica os limites que a governança tiver confirmado, verifica a prova e então atualiza o pool: registra os anuladores das notas gastas e acrescenta os compromissos das novas notas. Um anulador é uma marca de uso único que impede que uma nota seja gasta duas vezes, sem mostrar qual nota era.
 
-As instruções principais são:
+| Identificador do protocolo | Como o valor entra e sai | Projetado para ocultar |
+| ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
+| `orchard-halo2-actions-v1` | Depósito e saque públicos por meio da reserva do pool | Valor, remetente e destinatário dentro do pool |
+| `iroha-ivm-private-note-stark-v1` | Depósito e saque públicos por meio da reserva do pool | Valor, remetente e destinatário dentro do pool |
+| `monero-fcmp-plus-plus-v1` | Não entra nem sai. A governança define as notas na criação | Remetente |
+| `pq-masp-stark-v1` | Não entra nem sai. A governança define as notas na criação | Valor, remetente e destinatário |
+| `anonymous-pgc-k-out-of-n-v1` | Não entra nem sai. A governança define contas criptografadas na criação | Remetente e destinatário dentro de um conjunto de contas publicado |
 
-- `RegisterZkAsset`: registra um ativo como capaz de ZK e vincula as chaves de verificação de transferência, proteção e desproteção.
-- `Shield`: debita um saldo público e adiciona um compromisso de nota protegido.
-- `ZkTransfer`: gasta notas protegidas em novos compromissos de notas protegidas.
-- `Unshield`: gasta notas protegidas e credita um saldo de conta pública.
-- `ScheduleConfidentialPolicyTransition` e `CancelConfidentialPolicyTransition`: alterar a política confidencial de um ativo por meio da governança.
+`ironwood-halo2-actions-v1` é mais um pool do tipo Orchard. Ele usa sua própria instrução, `SubmitPrivacyIronwoodProofV1`, e fica inativo até que uma atualização governada do ambiente de execução, com suporte de todos os validadores, o ative.
 
-Uma definição de ativo também carrega um [`AssetConfidentialPolicy`](/pt/reference/data-model-schema.md). O modo de política controla quais fluxos são válidos:
+Um pool com reserva movimenta valor de três maneiras:
 
-|Modo|Significado|
-| ----------------- | ---------------------------------------------------------------- |
-| `TransparentOnly` |Apenas saldos e transferências públicas normais são aceitos.|
-| `Convertible`     |Os usuários podem transferir valores entre saldos públicos e notas protegidas.|
-| `ShieldedOnly`    |A emissão e a transferência de ativos devem permanecer no registro blockchain protegido.|
+1. **Depósito**: a conta que envia a transação paga à reserva uma quantia de um ativo normal e recebe notas privadas. O valor é público.
+2. **Transferência privada**: notas são gastas e criadas dentro do pool. Nenhum valor é publicado.
+3. **Saque**: notas são gastas e a reserva paga a conta que envia a transação. O valor é público.
 
-## Como Usá-los {#how-to-use-them}
+A reserva começa vazia, portanto um pool nunca pode pagar mais do que foi depositado.
 
-1. Habilite suporte confidencial nos nós validadores. Os validadores devem concordar com o backend do verificador, chaves de verificação ativas, IDs dos parâmetros Poseidon/Pedersen e versão das regras confidenciais. Os nós rejeitam pares de rede ou blocos com resumos criptográficos de recursos confidenciais divergentes.
-2. Publique ou registre as chaves de verificação e conjuntos de parâmetros usados pelos circuitos. Carteiras e operadores devem se referir às chaves por `VerifyingKeyId`, por exemplo `halo2/ipa:vk_transfer`.
-3. Registre o ativo como capaz de ZK com `RegisterZkAsset`, ou realize uma transição de política de `TransparentOnly` para `Convertible` ou `ShieldedOnly`.
-4. Proteja os fundos públicos com `Shield`. A carteira cria um compromisso de nota e um payload criptografado para o destinatário antes de enviar a transação.
-5. Transfira privadamente com `ZkTransfer`. A carteira cria uma prova de que possui as notas de entrada, de que os valores de entrada e saída estão equilibrados e de que cada nota gasta está ancorada em uma árvore de compromissos recente.
-6. Desproteja apenas quando a política do ativo permitir. `Unshield` revela o valor público e a conta do destinatário, gasta o anulador da nota privada e pode criar saídas de troco privadas.
-7. Auditoria lendo eventos confidenciais, registros de provas, status do anulador e registros de custódia anônima por meio de consultas digitadas e endpoints Torii API.
+Criar um pool exige a permissão `CanEnactGovernance`. As instruções são `BootstrapPrivacyOrchardPoolV1`, `BootstrapPrivacyIronwoodPoolV1`, `BootstrapPrivacyPgcAccountsV1` e, para os outros três protocolos, `BootstrapPrivacyProofManagedPoolV1`.
 
-## CLI Exemplos {#cli-examples}
+`SubmitPrivacyProofV1` também transporta provas que não alteram nenhum saldo: provas de intervalo, compromissos polinomiais e apresentações de credenciais anônimas.
 
-Os comandos ZK CLI destinam-se a fluxos de operador e testes. Carteiras de produção devem gerar compromissos, cargas criptografadas e provas com uma biblioteca de carteira/provedor antes de enviar as instruções resultantes.
+### O que permanece público {#what-stays-public}
 
-Registrar um ativo capaz de hybrid ZK:
+Estes fatos ficam no livro-razão para toda transação de pool privado:
+
+- a conta que assina e envia a transação e a taxa de rede dela
+- o protocolo, o pool e a definição de ativo
+- o horário da transação e a raiz do pool em relação à qual ela foi provada
+- o número de entradas e saídas e, quando o protocolo os usa, os anuladores, os compromissos das novas notas e as notas criptografadas
+- o valor e a direção de um depósito ou saque e o saldo da reserva
+
+Alguns protocolos publicam mais:
+
+- Os pools de notas privadas, FCMP++ e PQ-MASP publicam uma chave de destinatário com cada nota criptografada. Um destinatário que reutiliza uma chave vincula esses pagamentos entre si.
+- PQ-MASP publica um digest da chave de autorização. Reutilizar essa chave vincula entre si os gastos feitos com ela.
+- PGC publica o conjunto completo de contas candidatas e o número de destinatários. O remetente e os destinatários ficam ocultos apenas entre essas contas.
+
+Todos os que podem ler o livro-razão veem esses fatos, inclusive validadores e auditores. Enviar várias transações a partir de uma mesma conta as vincula entre si, e o mesmo acontece com valores de depósito e saque coincidentes. Os protocolos não ocultam o tráfego de rede: um nó que aceita uma requisição ainda pode observar de onde ela veio.
+
+### Verificar o que um nó oferece {#check-what-a-node-supports}
+
+`GET /v1/privacy/capabilities` retorna os protocolos exatos do build em execução e marca cada um como disponível ou indisponível, com um motivo. A requisição deve ser assinada por uma conta. `Available` descreve o verificador compilado. Isso não mostra que um pool existe nem que o protocolo foi auditado.
+
+Métodos do SDK:
+
+| SDK | Método |
+| ---------- | ----------------------------------------- |
+| Rust | `get_privacy_capabilities` |
+| Python | `ToriiClient.privacy_capabilities_v1` |
+| JavaScript | `getPrivacyExact12CapabilityManifestV1` |
+| Swift | `getPrivacyExact12CapabilityManifestV1` |
+| Kotlin | `HttpClientTransport.getPrivacyCapabilities` |
+
+Para a liquidação privada entre espaços de dados, consulte [liquidação privada atômica](/pt/get-started/atomic-private-settlement).
+
+## Provas da carteira {#wallet-proofs}
+
+Os SDKs também contêm um provador local separado para notas confidenciais. O modelo de dados não tem instruções `Shield`, `ZkTransfer` nem `Unshield`, portanto essas provas não autorizam mudanças no livro-razão. As definições de ativos podem conter um modo de política confidencial (`TransparentOnly`, `Convertible` ou `ShieldedOnly`), mas nenhuma instrução cria ou gasta notas nesse modo.
+
+Crie `iroha_core_zk::confidential::ConfidentialProver` com um `NetworkId` tipado, um `AssetDefinitionId` e uma chave de gasto `Zeroizing<[u8; 32]>` própria. Mova uma ou duas aberturas de notas reais para `prove_transfer` ou `prove_unshield`.
+
+Use `ConfidentialTree::Paths` com uma raiz autenticada e exatamente um caminho de pertencimento por entrada real. Não é necessária nenhuma nota fictícia nem nenhum caminho fictício. As direções do caminho devem corresponder ao índice da folha de entrada.
+
+Em `prove_unshield`, `None` seleciona o resgate total; `Some(change)` fornece o restante privado exato. O provador seleciona os circuitos e as chaves canônicos e verifica a prova localmente. A chave de gasto e as aberturas próprias são apagadas quando o objeto é descartado. Trate as falhas por meio de `ConfidentialProverError`.
+
+Para JavaScript, consulte o [exemplo de carteira do SDK](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/javascript/iroha_js/README.md#native-privacy-bridge), que usa `ConfidentialProver`, `proveTransfer()` e `proveRedemption()` para criar provas locais.
+
+Para Python, consulte o [exemplo de carteira](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/examples/confidential_redemption.py): `ConfidentialProver` oferece `prove_transfer` e `prove_unshield` para provas locais sem enviar uma transação.
+
+Salve com segurança a abertura do troco privado antes de gerar a prova. Depois de autenticar o novo índice de folha dela, reconstrua a abertura salva e use um destes utilitários: `ConfidentialUnshieldOutputV3::into_input` (Rust), `ConfidentialChange.to_input` (Python), `ConfidentialChange.asInput` (Swift), `ConfidentialChangeNote.toInput` (Kotlin), `ConfidentialChangeNote.ToInput` ([C#](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/csharp/README.md#local-confidential-wallet-proofs)), `confidentialChangeToInput` (JavaScript). Eles usam o diversificador padrão da carteira, que pode ser diferente do diversificador da entrada consumida.
+
+## Exemplo local {#local-example}
+
+Execute o exemplo a partir do repositório da implementação. Ele usa a aleatoriedade do sistema operacional e cria uma prova local sem enviar uma transação:
 
 ```bash
-iroha app zk register-asset \
-  --asset <asset-definition-id> \
-  --allow-shield true \
-  --allow-unshield true \
-  --vk-transfer halo2/ipa:vk_transfer \
-  --vk-unshield halo2/ipa:vk_unshield \
-  --vk-shield halo2/ipa:vk_shield
+cargo run -p iroha_core_zk --example confidential_redemption
 ```
 
-Construa um contêiner de dados de payload criptografado versionado para a nota protegida:
+## Limites de privacidade {#privacy-limits}
 
-```bash
-iroha app zk envelope \
-  --ephemeral-pubkey 0101010101010101010101010101010101010101010101010101010101010101 \
-  --nonce-hex 020202020202020202020202020202020202020202020202 \
-  --ciphertext-b64 AQIDBA== \
-  --print-json \
-  --output note-envelope.bin
-```
+Esta seção se aplica às provas locais da carteira. Os compromissos de entrada são públicos e vinculam um gasto às notas consumidas por ele. As provas ocultam valores de notas, nonces, chaves de gasto e caminhos de Merkle; os valores públicos de resgate continuam visíveis. Elas não oferecem desvinculação entre transações, anonimato de conta nem anonimato de rede.
 
-O CLI prepara a política de ativos, verificando referências-chave e o contêiner de dados de notas criptografadas. Ele não expõe os subcomandos de transação `shield` ou `unshield`. Construa essas instruções com um SDK e envie-as como uma transação comum com tarifa cotada e assinada.
-
-Um anexo de prova sem proteção tem esta forma:
-
-```bash
-cat > unshield-proof.json <<'JSON'
-{
-  "backend": "halo2/ipa",
-  "proof_b64": "BASE64_PROOF_BYTES",
-  "vk_ref": {
-    "backend": "halo2/ipa",
-    "name": "vk_unshield"
-  }
-}
-JSON
-```
-
-## SDK Exemplo {#sdk-example}
-
-Os bytes exatos da prova vêm do backend de prova configurado. A carga útil da transação precisa apenas das entradas públicas e do anexo da prova:
-
-```rust
-use iroha_data_model::{
-    isi::zk::{Unshield, ZkTransfer},
-    prelude::{AccountId, AssetDefinitionId, InstructionBox},
-    proof::{ProofAttachment, ProofBox, VerifyingKeyId},
-};
-
-fn transfer_instruction(
-    asset: AssetDefinitionId,
-    input_nullifier: [u8; 32],
-    output_commitment: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_transfer");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    ZkTransfer::new(
-        asset,
-        vec![input_nullifier],
-        vec![output_commitment],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-
-fn unshield_instruction(
-    asset: AssetDefinitionId,
-    recipient: AccountId,
-    amount: u128,
-    input_nullifier: [u8; 32],
-    anchor_root: [u8; 32],
-    proof_bytes: Vec<u8>,
-) -> InstructionBox {
-    let backend = "halo2/ipa".into();
-    let proof = ProofBox::new(backend, proof_bytes);
-    let vk = VerifyingKeyId::new("halo2/ipa", "vk_unshield");
-    let attachment = ProofAttachment::new_ref("halo2/ipa".into(), proof, vk);
-
-    Unshield::new(
-        asset,
-        recipient,
-        amount,
-        vec![input_nullifier],
-        attachment,
-        Some(anchor_root),
-    )
-    .into()
-}
-```
-
-## Escrow de Ativos Anônimo {#anonymous-asset-escrow}
-
-O escrow de ativos anônimo usa o mesmo mecanismo de transferência protegido para valor em escrow. As partes e o estado do escrow ainda são registrados no registro do escrow, mas os estágios de financiamento, liberação, cancelamento e resolução usam anuladores e compromissos de saída protegidos.
-
-Para detalhes sobre o comportamento e exemplos de escrow ISI, consulte [Escrow de Ativo Nativo](/pt/blockchain/escrow.md#anonymous-escrow).
-
-O ciclo de vida é:
-
-1. `OpenAnonymousAssetEscrow` gasta notas de financiamento protegidas e cria um compromisso de custódia.
-2. `AcceptAnonymousAssetEscrow` registra o comprador.
-3. `MarkAnonymousEscrowPaymentSent` registra que o comprador enviou o pagamento fora da cadeia.
-4. `ReleaseAnonymousAssetEscrow` gasta o compromisso de depósito em garantia nos compromissos de saída do comprador.
-5. `CancelAnonymousAssetEscrow` devolve o compromisso de caução para os compromissos de saída do vendedor quando o pagamento não foi marcado.
-6. `OpenAnonymousEscrowDispute` e `ResolveAnonymousEscrowDispute` lidam com depósitos em disputa com provas de hashes criptográficos e uma divisão controlada por um resolvedor.
-
-Use as consultas de custódia anônimas listadas em [Consultas](/pt/reference/queries.md#escrow-and-proof-records) para inspecionar registros e status de custódia.
-
-## Matemática {#math}
-
-A notação abaixo descreve o fluxo de ativos confidenciais. As implementações usam o circuito ativo e os IDs de parâmetros da política de ativos e do registro de verificadores, portanto os clientes devem tratar compromissos, aniquiladores e bytes de prova como saídas opacas da carteira/provedor.
-
-Uma nota protegida pode ser descrita como:
-
-$$
-n = (\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-onde `owner` é derivado do material de visualização ou gasto do destinatário e `rho` é aleatoriedade de notas.
-
-O compromisso da nota é um compromisso de ocultação:
-
-$$
-C = \mathsf{Commit}(\mathsf{asset}, \mathsf{amount}, \mathsf{owner}, \rho)
-$$
-
-Para os atuais circuitos de transferência confidenciais, as entradas públicas incluem compromissos de nota, anuladores, uma raiz de Merkle, uma etiqueta de ativo e uma etiqueta de cadeia. O circuito impõe uma relação de compromisso desta forma:
-
-$$
-C = H_c(\mathsf{amount}, \rho, \mathsf{owner\_tag}, \mathsf{asset\_tag})
-$$
-
-Quando uma nota é gasta, a carteira deriva um anulador:
-
-$$
-N = H_n(\mathsf{spend\_key}, \rho, \mathsf{asset\_tag}, \mathsf{chain\_tag})
-$$
-
-`N` é público. Ele não revela a nota, mas é estável para essa nota e cadeia, então Iroha pode rejeitar um segundo gasto com o mesmo nulificador.
-
-A árvore de compromisso prova a existência da nota. Se uma carteira gasta o compromisso `C_i`, a prova inclui um caminho Merkle privado de `C_i` até uma raiz pública recente:
-
-$$
-\mathsf{MerkleRoot}(C_i, \mathsf{path}) = R
-$$
-
-Para uma transferência de protegido para protegido, a prova também garante a conservação do valor:
-
-$$
-\sum \mathsf{inputs} = \sum \mathsf{outputs}
-$$
-
-Para um não protegido, o valor público está incluído:
-
-$$
-\sum \mathsf{inputs} = \mathsf{public\_amount} + \sum \mathsf{private\_change}
-$$
-
-A prova submetida pode ser resumida da seguinte forma:
-
-$$
-\mathsf{Verify}(\mathsf{vk}, \mathsf{public\_inputs}, \pi) = \mathsf{true}
-$$
-
-onde `public_inputs` estão os compromissos, anuladores, raiz, etiqueta de ativo, etiqueta de cadeia e qualquer valor público não protegido. A testemunha contém os valores das notas, aleatoriedade, gastar material e caminhos de Merkle. Os validadores verificam a prova e então alteram o estado do registro do blockchain adicionando compromissos de saída e marcando os anuladores de entrada como gastos.
-
-## O Que É Público {#what-is-public}
-
-Transações anônimas não tornam todos os fatos observáveis privados. Os seguintes dados ainda podem ser públicos:
-
-- o hash criptográfico da transação, altura do bloco e ordenação
-- o principal de autorização de envio de transação, a menos que a aplicação utilize um ponto de entrada privado ou padrão de retransmissor
-- a definição de ativo que está sendo usada
-- anuladores e compromissos de saída
-- provas de hashes criptográficos, referências de chaves de verificação e hashes criptográficos de contêineres de dados opcionais
-- valor público e conta do destinatário para `Unshield`
-- vendedor de escrow anônimo, comprador, status, carimbos de data e hora e hashes criptográficos de evidência
-
-Projete aplicativos de forma que esses metadados públicos não revelem o relacionamento comercial que você está tentando proteger.
-
-## Referência Relacionada {#related-reference}
-
-- [`AssetConfidentialPolicy`](/pt/reference/data-model-schema.md)
-- [`ConfidentialEvent`](/pt/reference/data-model-schema.md)
-- [`ProofAttachment`](/pt/reference/data-model-schema.md)
-- [`SignedTransaction.attachments`](/pt/reference/data-model-schema.md)
-- [Consultas de caução e prova](/pt/reference/queries.md#escrow-and-proof-records)
+Uma aplicação deve usar uma operação do livro-razão implementada e pertencente ao protocolo, com autorização e verificações de estado próprias. Uma prova verificada localmente não aprova, por si só, um gasto nem cria um registro no livro-razão.

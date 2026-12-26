@@ -1,70 +1,70 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 33d116a70ad1471d2d8813c8117e28bd0b657fe065ff71f698709f02844a5556
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-Iroha NFT — бұл бір иесі бар ерекше блокчейн тіркелім объектісі. Жазба өз идентификаторы, метадеректері, өмірлік цикл оқиғалары және меншік құқығын беру семантикасына ие болуы керек, бірақ сандық баланс қажет болмаған кезде NFTs пайдаланыңыз.
+Iroha NFT — бір иесі бар бірегей тізілім нысаны. Жазбаға өз сәйкестігі, метадеректері, өмірлік цикл оқиғалары және иелік құқығын аудару мүмкіндігі қажет болып, сандық баланс қажет болмаса, NFT пайдаланыңыз.
 
-Сандық [актив](/kk/blockchain/assets.md) сияқты емес, NFT дәлдікке, активтерді шығару саясатына немесе әр есепшотқа арналған мөлшерге ие емес. NFT бір тіркелген объект ретінде бар, және меншік тікелей сол объектіде бақыланады.
+Сандық [активтен](/kk/blockchain/assets.md) айырмашылығы — NFT токенінде дәлдік, эмиссиялану мүмкіндігі немесе аккаунт бойынша мөлшер болмайды. NFT тіркелген бір нысан ретінде болады, ал иелік құқығы тікелей сол нысанда қадағаланады.
 
 ## Құрылым {#structure}
 
 Тіркелген `Nft` мыналарды қамтиды:
 
-- `id`: бір `NftId`
-- `content`: NFT сипаттайтын метадеректер
-- `owned_by`: NFT-ді иеленетін есептік жазба
+- `id`: `NftId` мәні
+- `content`: NFT токенін сипаттайтын метадеректер
+- `owned_by`: NFT иесі болып табылатын аккаунт
 
-`content` алаңы – бұл `Metadata` картасы. Оны ықшам ұстаңыз: сипаттамалық алаңдарды, тұрақты сілтемелерді, криптографиялық хэштерді, URIs немесе SoraFS жолдарын осында сақтаңыз. Үлкен құжаттарды, медиа файлдарды немесе жиі өзгеретін қолданба күйін чейннен тыс сақтап, тек тексерілетін сілтемені ғана NFT-те сақтаңыз.
+`content` өрісі — `Metadata` картасы. Оны ықшам ұстаңыз: онда сипаттамалық өрістерді, тұрақты сілтемелерді, хэштерді, URI немесе SoraFS жолдарын сақтаңыз. Үлкен құжаттарды, медианы немесе жиі өзгеретін қолданба күйін блокчейннен тыс сақтап, NFT ішінде тек тексеруге болатын сілтемені қалдырыңыз.
 
-## Осы жұмыс ағынын Taira бойынша іске қосыңыз {#try-it-on-taira}
+## Taira желісінде сынап көру {#try-it-on-taira}
 
-Қоғамдық Taira тест желісінде қазіргі уақытта NFT жазбалар бар-жоғын тексеріңіз:
+Жалпыға ашық Taira сынақ желісінде қазір NFT жазбалары бар-жоғын тексеріңіз:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-Тірі OpenAPI құжатын түйін арқылы көрсетілген NFT маршруттар үшін тексеріңіз:
+Түйін ұсынатын NFT маршруттарын жұмыс істеп тұрған OpenAPI құжатынан тексеріңіз:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-Бос `items` массиві қоғамдық тест желісінде жарамды жауап болып табылады. Бұл ағымдағы бетте NFTs жоқ екенін білдіреді, NFT нұсқаулардың қол жетімсіз екенін емес.
+Жалпыға ашық сынақ желісінде бос `items` массиві — дұрыс жауап. Ол NFT нұсқауларының қолжетімсіз екенін емес, ағымдағы бетте NFT жоқ екенін білдіреді.
 
 ## NFT ЖСН {#nft-ids}
 
-`NftId` осы мәтін формасын қолданады:
+`NftId` мынадай мәтін түрін пайдаланады:
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-Мысалы, `badge$docs.universal` `docs.universal` доменіндегі `badge` NFT-ды анықтайды. Егер деректер кеңістігі көрсетілмесе, ағымдағы талдағыш `universal` деректер кеңістігін қолданады, сондықтан `badge$docs` `badge$docs.universal`-ға шешіледі.
+Мысалы, `badge$docs.universal` `docs.universal` доменіндегі `badge` NFT токенін анықтайды. Деректер кеңістігі көрсетілмесе, талдағыш `universal` деректер кеңістігін пайдаланады, сондықтан `badge$docs` мәні `badge$docs.universal` болып анықталады.
 
-NFT идентификаторлары үшін тұрақты атауларды пайдаланыңыз. Бұл идентификатор нұсқауларда, сұраныстарда, рұқсаттарда, оқиға сүзгілерінде және қолданба сілтемелерінде пайдаланылатын объектінің жеке идентификаторы болып табылады.
+NFT ID үшін тұрақты атауларды пайдаланыңыз. ID — нұсқаулар, сұраулар, рұқсаттар, оқиға сүзгілері және қолданба сілтемелері пайдаланатын нысан сәйкестігі.
 
 ## Өмірлік цикл {#lifecycle}
 
-NFT өмірлік цикл операциялары Iroha нұсқаулық операцияларын пайдаланады:
+NFT өмірлік циклінің операциялары Iroha арнайы нұсқауларын пайдаланады:
 
-- [`Register`](/kk/blockchain/instructions.md#un-register) жасайды NFT бастапқысымен `content`.
-- [`Unregister`](/kk/blockchain/instructions.md#un-register) алып тастайды NFT.
-- [`Transfer`](/kk/blockchain/instructions.md#transfer) өзгерістер `owned_by`.
-- [`SetKeyValue` және `RemoveKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) жаңарту NFT метадеректер.
+- [`Register`](/kk/blockchain/instructions.md#un-register) бастапқы `content` мәні бар NFT жасайды. Қол қоятын аккаунт оның иесі болады.
+- [`Unregister`](/kk/blockchain/instructions.md#un-register) NFT токенін алып тастайды.
+- [`Transfer`](/kk/blockchain/instructions.md#transfer) `owned_by` мәнін өзгертеді.
+- [`SetKeyValue` және `RemoveKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) NFT метадеректерін жаңартады.
 
-## Оны жергілікті түрде көріп көріңіз {#try-it-locally}
+## Жергілікті желіде сынап көру {#try-it-locally}
 
-Бұл мысалдар сіз жергілікті желіні іске қосып, [CLI нұсқаулық](/kk/get-started/operate-iroha-via-cli.md) арқылы алынған клиент конфигурациясына ие екеніңізді болжайды:
+Бұл мысалдар сіз жергілікті желіні іске қостыңыз және сізде [CLI нұсқаулығы](/kk/get-started/operate-iroha-via-cli.md) бойынша жасалған клиент конфигурациясы бар деп есептейді. Транзакция жіберетін пәрмендер комиссия төлеушіні `--fee-payer authority` арқылы көрсетеді:
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -72,91 +72,97 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Жасалған localnet уже `wonderland.universal` және оның SNS жалдауын орнатады. Басқа доменді пайдалану үшін оны алдымен [Домендер](/kk/blockchain/domains.md#registration)-де сипатталған декларативті `app alias setup plan` және `app alias setup apply` жұмыс ағынымен жасаңыз.
+Жасалған жергілікті желіде `wonderland.universal` домені мен оның SNS жалдауы бұрыннан бапталған. Басқа доменді пайдалану үшін алдымен оны [Домендер](/kk/blockchain/domains.md#registration) бетінде сипатталған декларативті `app alias setup plan` және `app alias setup apply` процесі арқылы жасаңыз.
 
-NFT тіркеліңіз. Тіркеу стандартты кірістен бастапқы мазмұнды JSON оқиды:
+NFT тіркеңіз. Тіркеу бастапқы мазмұн JSON дерегін стандартты кірістен оқиды:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
-NFT-ны тікелей тексеріп, содан кейін барлық NFTs-ді толық жазбаларымен қатар тізімде:
+NFT нысанын тікелей қарап шығып, содан кейін барлық NFT тізімін шығарыңыз:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+iroha --config "$IROHA_CONFIG" \
+  ledger nft list
 ```
 
-Метадеректер кілтін қосып, NFT-ны қайтадан оқыңыз:
+Метадерек кілтін қосып, NFT токенін қайта оқыңыз:
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+printf '{"color":"blue","rarity":"tutorial"}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-Мета деректер кілтін жойыңыз:
+Метадерек кілтін алып тастаңыз:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-Міндеттелмей, NFT-ті ауыстырыңыз. Ағымдағы иесін `owned_by`-ден оқу үшін `ledger nft get`-ды қолданыңыз, және мақсатты есептік жазба идентификаторын табу үшін `ledger account list all`-ны қолданыңыз.
+Қаласаңыз, NFT нысанын аударыңыз. Ағымдағы иені `owned_by` өрісінен оқу үшін `ledger nft get`, ал тағайындалған аккаунт ID-ін табу үшін `account list` пайдаланыңыз.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
-  ledger account list all
+iroha --config "$IROHA_CONFIG" \
+  account list
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-Өтінімдік нұсқауынан кейін NFT мысалын алып тастаңыз. Егер оны аударсаңыз, оны қайта аударыңыз немесе ағымдағы иесінің есептік жазба конфигурациясымен тіркеуден шығару командаларын жіберіңіз.
+Мысалды аяқтаған соң үлгі NFT нысанын алып тастаңыз. Оны NFT доменінің иесі, тіпті ол басқа аккаунтқа аударылғаннан кейін де алып тастай алады:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
-## Сұраулар мен оқиғалар {#queries-and-events}
+## Сұраулар және оқиғалар {#queries-and-events}
 
-Пайдалану [`FindNfts`](/kk/reference/queries.md#assets-nfts-and-rwas) тізімге енгізу NFTs және [`FindNftsByAccountId`](/kk/reference/queries.md#assets-nfts-and-rwas) тізімге енгізу NFTs есептік жазбаға тиесілі.
+NFT тізімін шығару үшін [`FindNfts`](/kk/reference/queries.md#assets-nfts-and-rwas), біреуін оқу үшін [`FindNftById`](/kk/reference/queries.md#assets-nfts-and-rwas), ал аккаунтқа тиесілі NFT тізімін шығару үшін [`FindNftsByAccountId`](/kk/reference/queries.md#assets-nfts-and-rwas) пайдаланыңыз.
 
-NFT тіркеу, жою, аудару және метадеректерді жаңарту NFT деректер оқиғаларын шығарады. Блокчейн тізілімі өзгерістеріне жазылғанда немесе NFT өмірлік цикл оқиғаларына әрекет ететін триггерлерді жасағанда `Nft` деректер оқиғасы сүзгісін қолданыңыз.
+NFT тіркеу, алып тастау, аудару және метадеректерін жаңарту NFT деректер оқиғаларын шығарады. Тізілім өзгерістеріне жазылғанда немесе NFT өмірлік цикл оқиғаларына әрекет ететін триггерлер құрастырғанда `Nft` деректер оқиғасының сүзгісін пайдаланыңыз.
 
 ## Рұқсаттар {#permissions}
 
-Әдепкі рұқсат беті NFT-ге тән токендерді қамтиды:
+Домен иесі ондағы NFT нысандарын басқарады. NFT иесі оны аудара алады, бірақ токенсіз оның мазмұнын өзгерте немесе оны алып тастай алмайды:
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| Әрекет | Әдепкі бойынша кім орындай алады | Басқа аккаунтқа арналған токен |
+| --- | --- | --- |
+| NFT тіркеу | Домен иесі | `CanRegisterNft` |
+| NFT тіркеуден шығару | Домен иесі | `CanUnregisterNft` |
+| NFT аудару | NFT иесі немесе домен иесі | `CanTransferNft` |
+| NFT мазмұнын өзгерту | Домен иесі | `CanModifyNftMetadata` |
 
-Рұқсаттарды тексеру белсенді бағдарламалық қамтамасыз ету орындалу ортасын тексерушімен enforced (орындалады), сондықтан желі орындаушыны жаңарту арқылы рұқсат беруді теңшей алады. Ағымдағы әдепкі токендер тізімі үшін [Рұқсат белгішелері](/kk/reference/permissions.md) қараңыз.
+Бұл ережелердің орындалуын желінің [орындаушы модулі](/kk/blockchain/permissions.md#runtime-validators) қамтамасыз етеді, сондықтан желі оны жаңарту арқылы авторизацияны бейімдей алады. Әдепкі токендер тізімін [Рұқсат токендері](/kk/reference/permissions.md) бетінен қараңыз.
 
-## NFTs таңдау {#choosing-nfts}
+## NFT сату {#selling-nfts}
 
-Өзектілік пен меншік маңызды болатын жазбалар үшін NFT қолданыңыз:
+Кәдімгі аударым төлем алмайды. Деректер моделінде бағасы белгіленген сату да бар: сатушы NFT нысанын белгілі бір бағамен ұсынады, ал сатып алушы бір қадамда төлеп, оны алады. Әдепкі орындаушы модуль бұл нұсқауларды қабылдамайды. [NFT ұсыныстары](/kk/blockchain/financial-instruments.md#nft-offers) бетін қараңыз.
 
-- куәліктер, белгішелер, лицензиялар және куәландырулар
-- жазылым немесе кіру жазбалары
-- тәндікке байланған немесе есептік жазбаға тіркелген қолданба жазбалары
-- чейннен тыс медиа, құжаттар немесе техникалық манифестерге сілтемелер
+## NFT таңдау {#choosing-nfts}
 
-Фунгибельді баланстар үшін сандық активті пайдаланыңыз, ал деректер тек бар блокчейн тізілім объектісінің қысқаша қасиеті болса, қарапайым [метадеректер](/kk/blockchain/metadata.md) пайдаланыңыз.
+NFT токенін бірегейлік пен иелік құқығы маңызды жазбалар үшін пайдаланыңыз:
+
+- сертификаттар, белгілер, лицензиялар және аттестациялар
+- мүшелік немесе қол жеткізу жазбалары
+- сәйкестікке байланған немесе аккаунтқа тиесілі қолданба жазбалары
+- блокчейннен тыс медиаға, құжаттарға немесе манифестерге сілтемелер
+
+Өзара алмастырылатын баланстар үшін сандық активті, ал дерек бар тізілім нысанының ықшам атрибуты ғана болса, кәдімгі [метадеректерді](/kk/blockchain/metadata.md) пайдаланыңыз.
 
 Сондай-ақ қараңыз:
 

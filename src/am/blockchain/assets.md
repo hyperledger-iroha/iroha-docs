@@ -1,68 +1,69 @@
 ---
 translation_locale: am
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 2ed64cf36a3d8b4ba0fbe7523de6954ab76aac2f30f2632842430af44583defe
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
 
 # ንብረቶች {#assets}
 
-Iroha ንብረት በመለያ የተያዘ የቁጥር ቀሪ ሂሳብ ነው። እያንዳንዱ ተጨባጭ ቀሪ ሒሳብ ወደ `AssetDefinition` ይጠቁማል፣ እና ትርጉሙ ንብረቱ እንዴት መሰየም፣ መስጠት፣ ማሳየት እና መከፋፈል እንደሚቻል ይገልጻል።
+በIroha ውስጥ ንብረት ማለት በመለያ የተያዘ በቁጥር የሚገለጽ ቀሪ ሒሳብ ነው። እያንዳንዱ ቀሪ ሒሳብ ወደ አንድ `AssetDefinition` ይጠቁማል። መግለጫው ንብረቱ እንዴት እንደሚሰየም፣ አዲስ ዩኒቶች እንዴት እንደሚፈጠሩለት፣ እንዴት እንደሚታይና እንደሚከፋፈል ይገልጻል።
 
-## የንብረት ፍቺ {#asset-definition}
+## የንብረት ዓይነት መግለጫ {#asset-definition}
 
-አንድ `AssetDefinition` የሚከተሉትን ያጠቃልላል
+`AssetDefinition` የሚከተሉትን ይይዛል፦
 
-- `id` ነጠላ ፕሮቶኮል-መደበኛ የንብረት ፍቺ አድራሻ
-- `name` ሰው ሊነበብ የሚችል የማሳያ ስም
-- `description` አማራጭ ሰው ሊነበብ የሚችል መግለጫ
-- `alias` አማራጭ ተለዋጭ ስም በ `<name>#<domain>.<dataspace>` ወይንም `<name>#<dataspace>` ፎርም
-- `spec` የቁጥር ትክክለኛነት እና ገደቦች ለቀሪ ሒሳብ
-- `mintable` የንብረት አሰጣጥ ፖሊሲ
-- `logo` አማራጭ `SoraFS` URI
-- `metadata` የዘፈቀደ ቁልፍ-እሴት ሜታዳታ
-- `balance_scope_policy` ቀሪ ሒሳቦች ዓለም አቀፋዊ ወይም በዳታ ቦታ የተገደቡ እንደሆኑ
-- `owned_by` የተመዘገበው ወይም የተመዘገበው መለያ
-- `total_quantity` ጠቅላላ የተሰጠ ብዛት
-- `confidential_policy` የተከለሉ ንብረት ስራዎች ፖሊሲ
+- `id`፦ የንብረት ዓይነት መግለጫው መደበኛ አድራሻ
+- `name`፦ ሰው በቀላሉ ሊያነበው የሚችል የማሳያ ስም
+- `description`፦ ሰው በቀላሉ ሊያነበው የሚችል አማራጭ መግለጫ
+- `alias`፦ በ`<name>#<domain>.<dataspace>` ወይም በ`<name>#<dataspace>` ቅርጽ የሚሰጥ አማራጭ ተለዋጭ ስም
+- `spec`፦ ለቀሪ ሒሳቦች የተወሰኑ የቁጥር ትክክለኛነት ደረጃና ገደቦች
+- `mintable`፦ አዲስ ዩኒቶችን የመፍጠር ፖሊሲ
+- `logo`፦ አማራጭ የ`SoraFS` URI
+- `metadata`፦ ማንኛውም የቁልፍና የእሴት ጥንዶችን የያዘ ሜታዳታ
+- `balance_scope_policy`፦ ቀሪ ሒሳቦች በመላው አውታረ መረብ የሚያገለግሉ ወይም በውሂብ ቦታ የተገደቡ መሆናቸውን ይወስናል
+- `owning_domain`፣ መግለጫው የሚገኝበት ጎራ ካለ ያንን ያመለክታል
+- `owned_by`፦ መግለጫውን የመዘገበው ወይም ባለቤት የሆነው መለያ
+- `total_quantity`፦ ጠቅላላ የወጣው መጠን
+- `confidential_policy`፦ ዝርዝራቸው ለተሰወረ የንብረት ክዋኔዎች የሚሠራ ፖሊሲ
 
-የንብረት ፍቺ መታወቂያዎች ነጠላ ፕሮቶኮል-መደበኛ ግልጽ ያልሆኑ አድራሻዎች ናቸው። ፍቺ ከጎራ እና ከስም ሲገነባ፣ Iroha ያንን ጎራ/ስም ትንበያ ለ UX እና መጠይቆች ማቆየት ይችላል፣ ነገር ግን ነጠላ ፕሮቶኮል-መደበኛ የጽሑፍ ቅጽ የመነጨ አድራሻ ነው።
+የንብረት ዓይነት መግለጫ ID ዝርዝራቸው የማይታይ መደበኛ አድራሻዎች ናቸው። መግለጫው ከጎራና ከስም ሲገነባ Iroha ለUX እና ለንባብ ጥያቄዎች ያንን የጎራና የስም ውህድ ሊያቆይ ይችላል። መደበኛው የጽሑፍ ቅርጽ ግን የመነጨው አድራሻ ነው።
 
 ## የንብረት ቀሪ ሒሳብ {#asset-balance}
 
-አንድ `Asset` የሚከተሉትን ያጠቃልላል
+`Asset` የሚከተሉትን ይይዛል፦
 
 - `id`፦ የንብረት ፍቺውን፣ የያዡን መለያ እና አማራጭ የቀሪ ሒሳብ ወሰን የሚያጣምር `AssetId`
-- `value` ሀ `Numeric` ቀሪ ሒሳብ
+- `value`፣ አሉታዊ ሊሆን የማይችል የ`Quantity` ቀሪ ሒሳብ
 
-የያዢው መለያ ነጠላ ፕሮቶኮል-መደበኛ እና ጎራ የሌለው ነው። የንብረት ፍቺው በዳታ ቦታ ብቁ በሆነ ጎራ ስር ሊተነበይ ይችላል፣ ለምሳሌ `payments.universal`።
+ንብረቱን የያዘው መለያ መደበኛና ጎራ የሌለው ነው። የንብረት ዓይነት መግለጫው የውሂብ ቦታውን ስም ባካተተ ጎራ ሥር፣ ለምሳሌ በ`payments.universal` ሥር፣ ሊታይ ይችላል።
 
-## የንብረት አሰጣጥ ፖሊሲ {#mintability}
+## አዲስ ዩኒቶችን የመፍጠር ችሎታ {#mintability}
 
-የንብረት ፍቺዎች እነዚህን የንብረት አሰጣጥ ፖሊሲ ሁነታዎች ይደግፋሉ -
+የንብረት ዓይነት መግለጫዎች አዲስ ዩኒቶችን ለመፍጠር የሚከተሉትን አማራጮች ይደግፋሉ፦
 
-|ሞድ|ትርጉም|
+| አማራጭ | ትርጉም |
 | ------------ | ----------------------------------------------------------------- |
-|`Infinitely`|የላስቲክ አቅርቦት. ንብረቱ በተደጋጋሚ ሊሰጥ እና ሊጠፋ ይችላል.|
-|`Once`|ቋሚ አቅርቦት ቶከን. አንድ ጊዜ ሊወጣ እና ከዚያም ሊጠፋ ይችላል.|
-|`Not`|ሊጠፋ የሚችል ነገር ግን እንደገና የማይሰጥ ቋሚ አቅርቦት ቶከን።|
-|`Limited(n)`|ፖሊሲው አዲስ የንብረት ክፍሎች በተወሰኑ ተጨማሪ ስራዎች እንዲወጡ ያስችላቸዋል።|
+| `Infinitely` | በስርጭት ላይ ያለው መጠን ተለዋዋጭ ነው። አዲስ የንብረት ዩኒቶችን መፍጠርና ዩኒቶችን ከስርጭት ማስወጣት በተደጋጋሚ ይቻላል። |
+| `Once` | የአቅርቦቱ መጠን ቋሚ የሆነ ቶከን ነው። አዲስ ዩኒቶችን አንድ ጊዜ ብቻ መፍጠርና ከዚያ በኋላ ዩኒቶችን ከስርጭት ማስወጣት ይቻላል። |
+| `Not` | የአቅርቦቱ መጠን ቋሚ የሆነ ቶከን ነው። ዩኒቶችን ከስርጭት ማስወጣት ይቻላል፣ እንደገና አዲስ ዩኒቶችን መፍጠር ግን አይቻልም። |
+| `Limited(n)` | ፖሊሲው አዲስ የንብረት ዩኒቶችን ለመፍጠር የሚፈቅደው በተወሰነ ቁጥር ተጨማሪ ክዋኔዎች ብቻ ነው። |
 
-ለመደበኛ የላስቲክ ንብረቶች `Infinitely` እና `Once` ወይም `Limited(n)` ለቋሚ አቅርቦት ወይም የታሰረ አቅርቦት ንብረቶች ይጠቀሙ። የንብረት አቅርቦቱ አስቀድሞ ካልተቋቋመ በስተቀር `Not`ን እንደ የመጀመሪያ ፖሊሲ አይጠቀሙ።
+በስርጭት ላይ ያለው መጠናቸው ለሚለዋወጥ መደበኛ ንብረቶች `Infinitely`፣ መጠናቸው ቋሚ ወይም የተገደበ ለሆነ ንብረቶች ደግሞ `Once` ወይም `Limited(n)` ይጠቀሙ። የንብረቱ አቅርቦት አስቀድሞ ካልተመሠረተ በስተቀር `Not`ን እንደ መነሻ ፖሊሲ አይጠቀሙ።
 
-## የንብረት ቀሪ ሂሳብ ወሰን {#balance-scope}
+## የቀሪ ሒሳብ ወሰን {#balance-scope}
 
-`balance_scope_policy` ቀሪ ሒሳቦች እንዴት እንደሚከፋፈሉ ይቆጣጠራል -
+`balance_scope_policy` ቀሪ ሒሳቦች እንዴት እንደሚመደቡ ይወስናል፦
 
-- `Global` በአንድ መለያ እና በንብረት ፍቺ አንድ ቀሪ ሂሳብ ክፍልፍል
-- `DataspaceRestricted` ቀሪ ሒሳቦች በዳታ ቦታ አውድ የተከፋፈሉ ናቸው
+- `Global`፦ ለእያንዳንዱ የመለያና የንብረት ዓይነት መግለጫ ጥንድ አንድ የቀሪ ሒሳብ ምድብ
+- `DataspaceRestricted`፦ ቀሪ ሒሳቦች እንደየውሂብ ቦታቸው ይከፋፈላሉ
 
-በዳታ ስፔስ የተገደቡ ቀሪ ሒሳቦች ተመሳሳይ የንብረት ፍቺ በበርካታ Nexus የውሂብ ቦታዎች ላይ ጥቅም ላይ ሲውል ጠቃሚ ናቸው ነገር ግን ቀሪ ሒሳቦች ተለይተው መቆየት አለባቸው።
+አንድ የንብረት ዓይነት መግለጫ በበርካታ የNexus የውሂብ ቦታዎች ውስጥ ሲያገለግልና ቀሪ ሒሳቦቹ ግን ተለያይተው መቆየት ሲኖርባቸው ቀሪ ሒሳቦችን በውሂብ ቦታ መገደብ ይጠቅማል።
 
-## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
+## በTaira ላይ ይሞክሩት {#try-it-on-taira}
 
-እነዚህ ተነባቢ-ብቻ API ጥያቄዎች በሕዝብ Taira የሙከራ መረብ ላይ እውነተኛ የንብረት ፍቺዎችን ያሳያሉ -
+እነዚህ ለንባብ ብቻ የሚያገለግሉ ጥሪዎች በይፋዊው የTaira የሙከራ መረብ ላይ በእርግጥ የሚገኙ የንብረት ዓይነት መግለጫዎችን ያሳያሉ፦
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +72,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-የአሁኑን Taira XOR የክፍያ ንብረት ፍቺ ያግኙ -
+በአሁኑ ጊዜ በTaira ላይ ለአገልግሎት ክፍያ የሚያገለግለውን የXOR የንብረት ዓይነት መግለጫ ይፈልጉ፦
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -80,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-ሜታዳታ የሚይዙ ትርጓሜዎችን ይፈልጉ -
+ሜታዳታ የያዙ መግለጫዎችን ይፈልጉ፦
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -89,34 +90,37 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-ሦስቱም ምሳሌዎች ይነበባሉ። በ Taira ላይ ንብረቶችን ለማውጣት፣ ለማጥፋት ወይም ለማስተላለፍ፣ በቴስትኔት የተደገፈ አካውንት እና በ[ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md) ውስጥ ያለውን የተጠበቀ ፍሰት ይጠቀሙ።
+ሦስቱም ምሳሌዎች የንባብ ክዋኔዎች ናቸው። በTaira ላይ አዲስ የንብረት ዩኒቶችን ለመፍጠር፣ ዩኒቶችን ከስርጭት ለማስወጣት ወይም ንብረት ለማስተላለፍ ከሙከራ ቶከን ማከፋፈያው ገንዘብ የገባለት መለያና በ[ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md) ውስጥ የተገለጸውን የጥንቃቄ እርምጃዎች ያካተተ ሂደት ይጠቀሙ።
 
-ክፍያ ለሚጠይቅ የ Taira ንብረት ምሳሌ፣ የገንዘብ ድጋፍ አጋዡን ከ [በ Taira የሙከራ መረብ XOR ያግኙ](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ወስደው `taira_faucet_claim.py` በሚል ስም ያስቀምጡ፤ ከዚያ በመጀመሪያ የገንዘብ ድጋፍ ንብረቱን ይጠይቁ እና ለግብይቱ የ gas ንብረት ይጠቀሙበት፦
+እያንዳንዱ የ`ledger asset mint`፣ የ`burn` እና የ`transfer` ትእዛዝ የአገልግሎት ክፍያ ከፋይ ይፈልጋል። ከፈራሚው መለያ ለመክፈል `--fee-payer authority` ይጠቀሙ።
 
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
+## ትእዛዞች {#instructions}
 
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-```
-
-ከዚያም `ledger asset mint`፣ `ledger asset burn` እና `ledger asset transfer` ትዕዛዞችን `--metadata ./taira.tx-metadata.json` ያካትቱ።
-
-## መመሪያዎች {#instructions}
-
-ንብረቶች ሊመዘገቡ፣ ሊሰጡ፣ ሊጠፉ እና ሊተላለፉ ይችላሉ Iroha የማስተማሪያ ስራዎች -
+የIroha ልዩ ትእዛዞችን በመጠቀም ንብረቶችን መመዝገብ፣ አዲስ ዩኒቶችን መፍጠር፣ ዩኒቶችን ከስርጭት ማስወጣትና ንብረቶችን ማስተላለፍ ይቻላል፦
 
 - [`Register` እና `Unregister`](/am/blockchain/instructions.md#un-register)
 - [`Mint` እና `Burn`](/am/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/am/blockchain/instructions.md#transfer)
 - [`SetKeyValue` እና `RemoveKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
-በተጨማሪ አንብበው
+በነባሪነት የሚከተሉት ደንቦች ይሠራሉ፦
 
-- [CLI መመሪያ](/am/get-started/operate-iroha-via-cli.md)
-- [Rust አጋዥ ስልጠና](/am/guide/tutorials/rust.md)
-- [Python አጋዥ ስልጠና](/am/guide/tutorials/python.md)
-- [JavaScript/TypeScript አጋዥ ስልጠና](/am/guide/tutorials/javascript.md)
+| ድርጊት | ማን ሊፈጽመው ይችላል? | ለሌሎች መለያዎች የሚያስፈልጉ የፈቃድ ቶከኖች |
+| --- | --- | --- |
+| በጎራ ውስጥ መግለጫ መመዝገብ | የጎራው ባለቤት | የለም |
+| አዲስ ዩኒቶችን መፍጠር | የመግለጫው ባለቤት | `CanMintAssetWithDefinition`፣ `CanMintAssetToAccount` |
+| ዩኒቶችን ከስርጭት ማስወጣት | የቀሪ ሒሳቡ ወይም የመግለጫው ባለቤት | `CanBurnAsset`፣ `CanBurnAssetWithDefinition` |
+| ቀሪ ሒሳብ ማስተላለፍ | የቀሪ ሒሳቡ ባለቤት | `CanTransferAsset`፣ `CanTransferAssetWithDefinition` |
+
+የመግለጫው ባለቤት በመለያዎች ላይ ገደብ ሊጥልም ይችላል። ዝውውሮችን ሊከለክል፣ በተወሰነ ጊዜ ውስጥ ሊወጣ የሚችለውን መጠን ወይም የቀሪ ሒሳቡን መጠን ሊገድብ ይችላል። [የንብረት ዝውውር መቆጣጠሪያዎች](/am/blockchain/financial-instruments.md#asset-transfer-controls) የሚለውን ይመልከቱ።
+
+እነዚህንም ይመልከቱ፦
+
+- [የCLI መመሪያ](/am/get-started/operate-iroha-via-cli.md)
+- [ደረጃ በደረጃ የሚሰጥ የRust ትምህርት](/am/guide/tutorials/rust.md)
+- [ደረጃ በደረጃ የሚሰጥ የPython ትምህርት](/am/guide/tutorials/python.md)
+- [ደረጃ በደረጃ የሚሰጥ የJavaScript/TypeScript ትምህርት](/am/guide/tutorials/javascript.md)
 - [የውሂብ ሞዴል](/am/blockchain/data-model.md)
-- [NFTs](/am/blockchain/nfts.md)
+- [NFT](/am/blockchain/nfts.md)
+- [አብሮገነብ የንብረት ኤስክሮ](/am/blockchain/escrow.md)
+- [የፋይናንስ መሣሪያዎች](/am/blockchain/financial-instruments.md)

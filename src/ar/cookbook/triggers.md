@@ -1,124 +1,141 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/triggers.md
-translation_source_hash: 5267fb9bb232d52d9df4bedee414d745ccc30dd52cbc30993df3c5b975a0bc38
+translation_source_hash: c368fb0f72a5232da9073a69e3e1214ec4f02cfe20e88cff7854a9cfc2324195
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # المحفزات {#triggers}
 
-## نتيجة {#outcome}
+## النتيجة {#outcome}
 
-سجّل محفّز استدعاء تقني محدود على Taira، نفّذه مرة واحدة، انتظر حتى يتم الإنجاز النهائي، وتأكد من إتمامه بنجاح من سجل الكتل النهائي.
+خزّن برنامجًا صغيرًا في دفتر الأستاذ وشغّله لاحقًا. ستسجّل محفزًا يجوز أن يعمل ثلاث مرات، وتنفّذه مرة واحدة، وتنتظر نهائية Applied، وتتأكد من اكتماله بنجاح من سجل الكتل المعتمدة.
 
-## المتطلبات الأساسية {#prerequisites}
+## المتطلبات المسبقة {#prerequisites}
 
-- موقّع تشفير ممول، `taira.client.toml`، `taira.tx-metadata.json`، و`TAIRA_ACCOUNT_ID` من [الاتصال بـ Taira](./connect-to-taira.md).
-- Taira الإذن بتسجيل مشغل لـ `TAIRA_ACCOUNT_ID` وتنفيذ المشغل الناتج. الرموز ذات الصلة هي `CanRegisterTrigger` ضمن نطاق `authority` و `CanExecuteTrigger` ضمن نطاق `trigger`.
-- إذا لم تكن تلك المنح متاحة، استخدم شبكة محلية منشأة وعميل المشرف الخاص بها. كما يحتاج المبدأ المخول للتشغيل إلى كل الإذنات المطلوبة من قبل التعليمات التي سينفذها المحفز.
+- شبكة محلية مولّدة من [تشغيل Iroha](/ar/get-started/launch-iroha.md)، مع `./localnet/client.toml` والإصدار الحالي من `iroha` CLI.
+- مفتاح مشغّل الشبكة، لقراءة سجل الاكتمال. وتخزّنه الشبكة المولّدة في `./localnet/runtime/operator-signer.key`.
+
+يجوز للحساب تسجيل محفزاته وتشغيلها وإزالتها من دون إذن خاص. ولتشغيل الوصفة على Taira، استخدم `taira.client.toml` واقرأ الاكتمال كما هو موضّح في الخطوة 3.
 
 ```bash
-CONFIG=./taira.client.toml
-FEE_METADATA=./taira.tx-metadata.json
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## خطوات {#steps}
+## الخطوات {#steps}
 
-### 1. تسجيل مشغل مدعوم بالتعليمات {#_1-register-an-instruction-backed-trigger}
+### 1. تسجيل محفز ينفّذ تعليمات {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` يقبل مصفوفة JSON من التعليمات. تعليمات `Log` تحافظ على تركيز هذا المثال على تفويض المشغّل بدلاً من أذونات كائن دفتر الأستاذ الثاني في البلوكشين.
+للمحفز إجراء، وعامل تصفية يحدد متى يعمل، وعدد مرات تكرار، وحساب تفويض. ويطبع `--emit-instructions` تعليمات الأمر بدلًا من إرسالها، لذا يمكنك استخدام أي عملية كتابة في CLI إجراءً للمحفز. وتُبقي رسالة السجل هذا المثال صغيرًا:
 
 ```bash
-printf '%s\n' \
-  '[{"Log":{"level":"INFO","message":"cookbook trigger executed"}}]' |
+iroha --config "$CONFIG" --emit-instructions \
+  tx ping --log-level INFO --msg 'cookbook trigger executed' |
   iroha --config "$CONFIG" \
     --fee-payer authority \
-    --metadata "$FEE_METADATA" \
-    ledger trigger register \
+    trigger register \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-يمكن للمُحفِّز أن يعمل ثلاث مرات على الأكثر. الشخص المخوَّل المعلن عن طريقه، وليس العميل الذي يطلب تنفيذها، هو من يُفوِّض التعليمات داخل الإجراء.
+ينشئ `--filter execute` محفزًا لا يعمل إلا عندما يستدعيه أحد. وعاملا التصفية الآخران هما `time`، لوقت بدء وفترة تكرار اختيارية، و`data`، لأحداث دفتر الأستاذ مثل تغيّر حساب أو أصل.
 
-### 2. افحص الإعلان قبل التنفيذ {#_2-inspect-the-declaration-before-execution}
+يفوّض حساب تفويض المحفز التعليمات الموجودة داخل الإجراء. وهو الموقّع ما لم تمرّر `--authority`.
+
+### 2. فحص التعريف قبل التنفيذ {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" ledger trigger get --id "$TRIGGER_ID"
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-تأكد من صلاحية التفويض I105، وفلتر التنفيذ، والتكرارات المتبقية، والتعليمات الفردية `Log` قبل دفع أي رسوم أخرى.
+تأكد من حساب التفويض، وعامل تصفية التنفيذ، وعدد مرات التكرار المتبقية، والتعليمة الوحيدة التي تكتب في سجل التشغيل قبل إنفاق رسوم أخرى.
 
-### 3. نفّذ وانتظر كلا الطبقتين {#_3-execute-and-wait-for-both-layers}
+### 3. التنفيذ وانتظار الطبقتين {#_3-execute-and-wait-for-both-layers}
 
-معاملة التنفيذ وإجراء الزناد لهما أدلة مميزة. `--wait` ينتظر حتمية المعاملة المطبقة؛ `--trace` يبلغ أيضًا عن تشخيصات اكتمال بيئة تنفيذ البرنامج.
+للمعاملة ولإجراء المحفز نتيجتان منفصلتان. ينتظر `--wait` إلى أن تصبح المعاملة Applied. ويقرأ `--trace` أيضًا اكتمال المحفز من سجل الكتل، وهو ما يحتاج إلى مفتاح المشغّل:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  --metadata "$FEE_METADATA" \
-  ledger trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust يقوم العملاء ببناء نفس التعليمات المكتوبة مرتين. هنا `authority` هو `AccountId` و `client` يوقع باسم ذلك الحساب:
+على شبكة لست مشغّلًا فيها، لا تضع المفتاح ولا `--trace`. وابدأ هذا الأمر في طرفية ثانية قبل تنفيذ المحفز:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+يبني عملاء Rust التعليمتين نفسيهما محددتي النوع. وهنا `client` كائن `iroha::blocking::Client` يوقّع بصفة `AccountId` الموجود في `authority`:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 
 let trigger_id: TriggerId = "cookbook_by_call_log".parse()?;
 let action = Action::new(
-    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned()).into()],
+    vec![Log::new(Level::INFO, "cookbook trigger executed".to_owned())],
     Repeats::Exactly(3),
     authority.clone(),
     ExecuteTriggerEventFilter::new()
         .for_trigger(trigger_id.clone())
         .under_authority(authority),
-);
+)?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit_blocking(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
-client.submit_blocking(ExecuteTrigger::new(trigger_id), fee)?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
+client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## تحقق {#verify}
+## التحقق {#verify}
 
-افحص تاريخ الكتل النهائية للتحقق من الاكتمال وتفقد عدد التكرارات المُنخفض:
+اقرأ الاكتمال من سجل الكتل المعتمدة وافحص عدد مرات التكرار بعد إنقاصه:
 
 ```bash
-iroha --config "$CONFIG" ledger trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
 
-iroha --config "$CONFIG" ledger trigger inspect "$TRIGGER_ID"
+iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-يجب أن يبلغ إنهاء واحد على الأقل عن النجاح. يجب أن تظل الزناد نشطًا مع بقاء تنفيذين. لا تكفي عملية تقديم ناجحة بدون إتمام ناجح للزناد كتحقق.
+يجب أن يبلّغ حدث اكتمال واحد على الأقل عن النجاح. ويجب أن يبقى المحفز نشطًا مع عمليتي تنفيذ متبقيتين. ولا يكفي للتحقق إرسال ناجح من دون اكتمال ناجح للمحفز.
+
+أزل المحفز عند الانتهاء:
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- تم رفض التسجيل لعدم الإذن يعني أن الموقّع التشفيري يفتقر إلى `CanRegisterTrigger` للجهة المخولة المعلنة. يتطلب التنفيذ وجود رمز `CanExecuteTrigger` المحدد بشكل منفصل.
-- يمكن أن تصل المعاملة إلى حالة 'تم التطبيق' بينما يُبلغ إجراء الزناد عن فشل. اقرأ نتيجة الإكمال والخطأ؛ ثم تحقق من أذونات صاحب تفويض الزناد لكل تعليمات مضمنة.
-- `trigger not found` يمكن أن يعني أن عملية التسجيل قد تم رفضها أو تم استخدام Torii/تكوين سلسلة مختلف للتنفيذ.
-- عندما تصل التكرارات إلى الصفر، فإن إصدار المزيد من التكرارات هو كتابة مميزة أخرى. لا تغير هذه الوصفة بصمت إلى مشغل غير محدد.
-- للتنظيف، يتطلب `ledger trigger unregister --id "$TRIGGER_ID"` `CanUnregisterTrigger` لذلك الزناد بالإضافة إلى اختيار الرسوم الصريح.
+- يعني `Can't register trigger owned by another account` أن `--authority` يسمّي حسابًا غير حساب الموقّع. ويتطلب ذلك `CanRegisterTrigger` للحساب المسمّى. ويحتاج حساب آخر إلى `CanExecuteTrigger` لتشغيل محفزك وإلى `CanUnregisterTrigger` لإزالته.
+- قد تصل المعاملة إلى Applied بينما يبلّغ إجراء المحفز عن إخفاق. اقرأ نتيجة الاكتمال والخطأ؛ ثم تحقق من أذونات حساب تفويض المحفز لكل تعليمة مضمّنة.
+- يعني تعذّر العثور على محفز أن التسجيل رُفض أو أنك تستخدم شبكة مختلفة.
+- يعني خطأ بشأن صلاحية المشغّل أن ملف المفتاح مفقود، أو أن مساره ليس مطلقًا، أو أن العقدة لا تقبل المفتاح.
+- عندما يصل عدد مرات التكرار إلى الصفر، تزيل الشبكة المحفز. أضف مزيدًا منها قبل ذلك باستخدام `trigger mint --id "$TRIGGER_ID" --repetitions 3`، أو سجّل المحفز من جديد.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [اختبارات التكامل التي يتم تشغيلها عبر الاستدعاء الفني عند النسخة المثبتة من كود المصدر](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/triggers/by_call_trigger.rs)
-- [اختبارات تكامل الأحداث والمحركات عند مراجعة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/events_and_triggers.rs)
-- [تشغيل تنفيذ التعليمات عند إصدار الشفرة المصدرية المثبت](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [اختبارات تكامل المحفز الذي يعمل بالاستدعاء عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/triggers/by_call_trigger.rs)
+- [اختبارات تكامل الأحداث والمحفزات عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/events_and_triggers.rs)
+- [تنفيذ تعليمات المحفزات عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [المحفزات](/ar/blockchain/triggers.md)
-- [أمثلة على المشغلات](/ar/blockchain/trigger-examples.md)
+- [أمثلة المحفزات](/ar/blockchain/trigger-examples.md)
 - [الأحداث](./stream-events.md)

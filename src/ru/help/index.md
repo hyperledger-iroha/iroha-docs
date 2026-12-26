@@ -3,13 +3,13 @@ translation_locale: ru
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Получить поддержку {#receive-support}
+# Получение поддержки {#receive-support}
 
-Время от времени у вас могут возникать вопросы о Iroha, которые вы хотели бы обсудить подробно с другими. Существует три способа быстро связаться с нашим сообществом: Telegram, Discord и GitHub.
+Иногда у вас могут возникать вопросы об Iroha, которые хочется подробно обсудить с другими. Быстро связаться с нашим сообществом можно тремя способами: через Telegram, Discord и GitHub.
 
-Сообщество использует [Телеграм](https://t.me/hyperledgeriroha) и [LF Decentralized Trust Discord](https://discord.gg/hyperledger) для общения. Используйте канал `iroha` для вопросов по проекту.
+Сообщество общается в [Telegram](https://t.me/hyperledgeriroha) и [LF Decentralized Trust Discord](https://discord.gg/hyperledger). Вопросы о проекте задавайте в канале `iroha`.
 
-Наконец, вы можете [создать проблему GitHub](https://github.com/hyperledger-iroha/iroha/issues/new/choose), будь то запрос на обновление документации, предложение для основной команды или найденная вами ошибка.
+Наконец, вы можете [создать задачу на GitHub](https://github.com/hyperledger-iroha/iroha/issues/new/choose): попросить обновить документацию, предложить что-то основной команде или сообщить о найденной ошибке.

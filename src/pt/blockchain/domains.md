@@ -1,64 +1,64 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 0ebd1040ca40b2613236ce7796b09f40b905d7d752f571c16afbf879b526e76f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Domínios {#domains}
 
-Domínios são namespaces nomeados registrados no `World`. No modelo de dados atual do Iroha 3, um domínio é qualificado pelo seu dataspace pai, então o identificador canônico é:
+Os domínios são namespaces registrados no `World`. Um domínio é qualificado pelo espaço de dados ao qual pertence, portanto o identificador canônico é:
 
 ```text
 domain.dataspace
 ```
 
-Por exemplo, `payments.universal` nomeia o domínio `payments` dentro do espaço de dados `universal`.
+Por exemplo, `payments.universal` indica o domínio `payments` dentro do espaço de dados `universal`.
 
 ## Estrutura {#structure}
 
 Um `Domain` registrado contém:
 
 - `id`: o `DomainId` qualificado pelo espaço de dados
-- `logo`: um `SoraFS` URI opcional para um logotipo de domínio
-- `metadata`: metadados de chave-valor arbitrários
-- `owned_by`: a conta que possui o domínio, normalmente a conta que o registrou
+- `logo`: um URI opcional do `SoraFS` para o logotipo do domínio
+- `metadata`: metadados arbitrários de chave e valor
+- `owned_by`: a conta proprietária do domínio, normalmente a conta que o registrou
 
-O payload de inicialização usado para materializar um domínio é `NewDomain`. Ele carrega o `id`, o `logo` opcional e o `metadata` inicial. O tempo de execução do software preenche `owned_by` a partir do principal de autorização. Clientes comuns não enviam este payload diretamente.
+A carga útil de inicialização usada para materializar um domínio é `NewDomain`. Ela contém o `id`, o `logo` opcional e os `metadata` iniciais. O ambiente de execução preenche `owned_by` a partir da autoridade. Os clientes comuns não enviam essa carga útil diretamente.
 
 ## Registro {#registration}
 
-A criação de domínio comum utiliza o fluxo declarativo de configuração de alias. Isso mantém o arrendamento SNS, as capacidades do proprietário, o proteção da cotação e a linha do domínio em uma única transação atômica `EnsureAlias`. `Register::Domain` permanece uma superfície de gênese/bootstrap, e o comando `ledger domain` não possui subcomando `register`.
+A criação comum de domínios usa o fluxo declarativo de configuração de aliases. Isso mantém o arrendamento SNS, as capacidades do proprietário, a proteção da cotação e a linha do domínio em uma única transação `EnsureAlias` atômica. `Register::Domain` funciona somente no bloco gênesis, e o comando `ledger domain` não tem um subcomando `register`.
 
-Crie uma intenção `AliasSetupPlanRequestV1` sem segredo com um serviço SDK ou de integração, depois faça com que o CLI a planeje contra o estado ativo e envie exatamente esse plano:
+Crie uma intenção `AliasSetupPlanRequestV1` sem segredos com um SDK ou um serviço de cadastro e depois faça com que a CLI a planeje em relação ao estado atual e envie exatamente esse plano:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-A intenção identifica `payments.universal`, seu espaço de dados numérico, canônico I105 proprietário, prazo de aquisição do contrato de arrendamento e cota de pagamento/política atual de proteção. O planejador API endpoint é `POST /v1/aliases/setup/plan`; Seu plano retornado está vinculado à cadeia, à autoridade, ao Estado e ao prazo. A remoção de domínio ainda usa [`Unregister`](/pt/blockchain/instructions.md#un-register).
+A intenção identifica `payments.universal`, seu espaço de dados numérico, o proprietário I105 canônico, o prazo de aquisição do arrendamento e a proteção atual da cotação de política/pagamento. O endpoint do planejador é `POST /v1/aliases/setup/plan`; o plano que ele retorna fica vinculado à rede, à autoridade, ao estado e ao prazo. A remoção de domínios continua usando [`Unregister`](/pt/blockchain/instructions.md#un-register).
 
-Criar ou remover um domínio requer a gestão de domínio apropriada permissão sob o validador de tempo de execução de software ativo. Os metadados do domínio podem ser atualizados com [`SetKeyValue` e `RemoveKeyValue`](/pt/blockchain/instructions.md#setkeyvalue-removekeyvalue) quando o titular da autorização tem permissão para modificar esse domínio.
+O proprietário do domínio pode remover o domínio, transferi-lo para outra conta e registrar nele definições de ativos e NFTs. Outras contas precisam de um [token de permissão](/pt/reference/permissions.md), como `CanUnregisterDomain`. Os metadados do domínio podem ser atualizados com [`SetKeyValue` e `RemoveKeyValue`](/pt/blockchain/instructions.md#setkeyvalue-removekeyvalue) pelo proprietário ou por uma conta que tenha `CanModifyDomainMetadata`.
 
-## Experimente em Taira {#try-it-on-taira}
+## Experimentar na Taira {#try-it-on-taira}
 
-Liste os domínios atualmente visíveis na testnet pública Taira:
+Liste os domínios visíveis no momento na rede de testes pública Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-Mapeie o catálogo de pista de execução pública de volta para os aliases do espaço de dados:
+Relacione o catálogo público de pistas com os aliases dos espaços de dados:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -67,34 +67,27 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-Use o primeiro comando quando um aplicativo precisar verificar se um domínio existe. Use o catálogo da linha de execução quando precisar confirmar se um espaço de dados é público, restrito ou está atrasado em relação à linha de execução principal.
+Use o primeiro comando quando uma aplicação precisar verificar se um domínio existe. Use o catálogo de pistas quando precisar confirmar se um espaço de dados é público, restrito ou está atrasado em relação à pista principal.
 
-Configurar um domínio é uma gravação sujeita a taxa. Antes de testá-la na Taira, salve o auxiliar de [Obter XOR de teste na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py`, financie o signatário pelo dispensador público e anexe os metadados da taxa:
+A configuração de um domínio é uma escrita que paga taxa. Antes de experimentá-la na Taira, adicione fundos ao signatário por meio do faucet, conforme descrito em [Obter XOR da rede de testes na Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira):
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-Construa a intenção para um nome de domínio único em execuções repetidas na testnet, e use a política atual e o protetor de cotação do ativo de taxa de Taira. Não reutilize um plano produzido para a localnet ou Minamoto.
+Em execuções repetidas na rede de testes, monte a intenção para um nome de domínio único e use a política atual da Taira e a proteção da cotação do ativo de taxa. Não reutilize um plano produzido para a rede local ou para a Minamoto.
 
 ## Relação com outras entidades {#relationship-to-other-entities}
 
-Os domínios agrupam objetos do livro-razão da blockchain e fornecem um namespace para dados com escopo de domínio. As definições de ativos usam identificadores qualificados por domínio, e consultas podem listar domínios ou encontrar objetos com escopo em um domínio. As contas em si não têm domínio no modelo de dados atual, mas as contas podem possuir domínios e manter ativos cujas definições estão sob domínios.
+Os domínios agrupam objetos do livro-razão e fornecem um namespace para dados com escopo de domínio. Uma definição de ativo pode pertencer a um domínio, os identificadores de NFT e de RWA contêm um domínio, e as consultas podem listar domínios ou encontrar objetos no escopo de um domínio. Os identificadores de conta não contêm um domínio, mas as contas podem ser proprietárias de domínios e possuir ativos cujas definições ficam em domínios.
 
-Veja também:
+Consulte também:
 
 - [Mundo](/pt/blockchain/world.md)
 - [Ativos](/pt/blockchain/assets.md)

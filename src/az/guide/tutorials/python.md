@@ -1,39 +1,45 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Python {#python}
 
-Yuxarı axın iş sahəsindəki Python SDK `iroha-python` səviyyəsindədir. İlk Iroha 3 buraxılışı cari Torii və Norito səthlərini hədəfləyir. Paket versiyasını və ya inteqrasiyanız tərəfindən istifadə olunan mənbə tənzimləməsini sabitləyin ki, SDK və node eyni seriyalaşdırma formatının versiyasında qalsın.
+`iroha-python` Python SDK-sıdır. Ondan reyestrin vəziyyətini oxumaq, tranzaksiyaları qurmaq və imzalamaq, yekunluğu gözləmək və hadisələri axınla oxumaq üçün istifadə edin. Bunun üçün Python 3.10 və ya daha yeni versiya lazımdır. Hər ikisinin eyni ötürmə formatından istifadə etməsi üçün onu qovşaqla eyni mənbə reviziyasından yığın.
 
-Aşağıdakı anonim oxu nümunələri `https://taira.sora.org` ünvanındakı ictimai Taira-nı hədəfləyir. Marşrut yalnız oxumaq üçün olsa belə kanonik hesab imzası və ya məhz həmin şəbəkənin operator imzası tələb edə bilər; belə nümunələr ayrıca işarələnib. Vəziyyəti dəyişən nümunələr əməliyyat şablonlarıdır və göndərilməzdən əvvəl həqiqi Taira səlahiyyət sahibi, şəxsi açar, tipli ödəniş niyyəti, kifayət qədər testnet XOR və hədəf marşrutun tələb etdiyi autentifikasiya lazımdır.
+[Sürətli başlanğıc](#quickstart) lokal şəbəkədə işləyir. Sonrakı nümunələr `https://taira.sora.org` ünvanındakı ictimai Taira şəbəkəsinə yönəlib. Marşrut yalnız oxumaq üçün ola və yenə də kanonik hesab imzası və ya məhz həmin şəbəkənin operator imzasını tələb edə bilər; belə nümunələr ayrıca qeyd olunub. Vəziyyəti dəyişən nümunələr tranzaksiya şablonlarıdır: onları göndərmək üçün Taira şəbəkəsində real səlahiyyətli hesab, şəxsi açar, tipləşdirilmiş komissiya ödənişi niyyəti, kifayət qədər test XOR və hədəf marşrutun tələb etdiyi autentifikasiya lazımdır.
 
-Nümunələri bu ardıcıllıqla istifadə edin:
+Nümunələrdən bu ardıcıllıqla istifadə edin:
 
-|Səhnə|İctimayətə qarşı qaçın Taira?|Sizə lazım olan|
+| Mərhələ | İctimai Taira-da icra edilirmi? | Nə lazımdır |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|Anonim oxunmuş zənglər| Bəli |Python paket və şəbəkə girişi|
-|Hesab və ya operator tərəfindən təsdiqlənmiş oxumalar|Yalnız özünüzün etiraf etdiyi kimliklə|Dəqiq Taira `NetworkId` və müvafiq hesab və ya operator açarı|
-|Yerli imzalama və təlimat qurucuları| `submit()`-ə qədər şəbəkə zəngi yoxdur|Yerlik uzantı və açar materialınız|
-|Dəyişən əməliyyatlar və xidmət çağırışları|Yalnız öz maliyyələşdirilmiş hesabınızla|səlahiyyət verən əsas hesab, şəxsi açar, dəqiq Taira `NetworkId`, yazılı ödəniş niyyəti, ödəniş aktivinin balansı və marşrut tokenləri|
-|Çərçivə kodeklərini, kripto və GPU köməkçilərini qoşun|Yalnız yerli|Yerli uzantı; GPU köməkçilərin də CUDA-bacarıqlı bir backend-ə ehtiyacı var|
+| Anonim oxuma çağırışları | Bəli | Quraşdırılmış SDK wheel paketləri və şəbəkəyə giriş |
+| Hesab və ya operator autentifikasiyası olan oxumalar | Yalnız öz qəbul edilmiş kimliyinizlə | Taira-nın dəqiq `NetworkId` dəyəri və uyğun hesab və ya operator açarı |
+| Lokal imzalama və təlimat qurucuları | `submit()` çağırılana qədər şəbəkə çağırışı yoxdur | Nativ genişləndirmə və açar materialınız |
+| Vəziyyəti dəyişən tranzaksiyalar və xidmət çağırışları | Yalnız balansı doldurulmuş öz hesabınızla | Səlahiyyətli hesab, şəxsi açar, Taira-nın dəqiq `NetworkId` dəyəri, tipləşdirilmiş komissiya niyyəti, komissiya aktivinin balansı və marşrut tokenləri |
+| Connect kadr kodekləri, kriptoqrafiya və GPU köməkçiləri | Yalnız lokal | Nativ genişləndirmə; GPU köməkçiləri üçün CUDA dəstəkləyən hesablama modulu da lazımdır |
 
-## Quraşdır {#install}
+## Quraşdırma {#install}
 
-Paket metadatasının adı `iroha-python`-dir. Qeyri-sabit PyPI quraşdırmanın canlı Taira şəbəkəsi ilə uyğun olduğunu fərz etməyin. İntegration hədəflədiyiniz eyni yuxarı axın versiyasından qurulmuş wheel və ya mənbə kodu işləyən nüsxəsini quraşdırın:
+Hər iki wheel paketini Iroha repozitoriyasının kök qovluğundan, qovşağınızın işlətdiyi reviziyada yığın. Nativ wheel üçün bərkidilmiş Rust alətlər dəsti lazımdır:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-Əgər layihəniz yuxarıdakı iş sahəsini birbaşa istifadə edirsə, nümunələri işə salmazdan əvvəl Python asılılıqlarını quraşdırın və yerli genişləndirməni yaradın, hansı ki `Instruction`, `TransactionDraft` istifadə edir. imzalama, kripto, SoraFS yerli köməkçilər, GPU köməkçilər və ya Connect frame kodekləri. Upstream `python/iroha_python/README.md` tərəfindən qurma əmrdən istifadə edin, sonra yerli ixracların yükləndiyini yoxlayın:
+WebSockets ilə axın yayımı üçün `ws` əlavə dəsti ilə quraşdırılan `websocket-client` paketi də lazımdır. Nativ ixracların yükləndiyini yoxlayın:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -42,35 +48,131 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-Əgər `create_torii_client` idxal edilirsə, lakin `Instruction` və ya `generate_ed25519_keypair` uğursuz olursa, təmiz Python paketi mövcuddur, lakin yerli genişləndirilmə yoxdur.
+Hesab konstruktorları, dəqiq I105 analizatorları, təlimat qurucuları, imzalama, kriptoqrafiya, nativ SoraFS köməkçiləri, GPU köməkçiləri və Connect kadr kodekləri nativ wheel paketini tələb edir. Hesabın yoxlanması bu buraxılışın bütün açar alqoritmlərini və tam çəkili çoximzalı siyasətləri qəbul edir; kənarlardakı boşluqları və düzgün qurulmamış açarları rədd edir. Nativ yoxlama yoxdursa, əməliyyat açıq xəta ilə dayanır. Ayrıca `iroha-torii-client` paketi nativ wheel paketi olmadan anonim HTTP sorğuları göndərə bilər, lakin onun hesab əməliyyatları üçün həmin paket yenə də lazımdır.
 
-## Tez Başlanğıc {#quickstart}
+## Sürətli başlanğıc {#quickstart}
 
-İctimai, yalnız oxumaq üçün Taira API son nöqtələrlə başlayın:
+Bu proqram [Lokal şəbəkənin hazırlanması](/az/guide/tutorials/index.md#prepare-a-local-network) bölməsindəki dəyişənlərdən istifadə edir.
+
+### Qoşulma {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## Paylaşılan Quraşdırma {#shared-setup}
+`chain_discriminant` hesab ID-lərinin ünvan prefiksi kimi daşıdığı ədəddir. O, yaradılmış lokal şəbəkədə 753, Taira şəbəkəsində isə 369-dur.
 
-Bu quruluşu dəyişən şablonlar üçün istifadə edin. Tətbiq etməzdən əvvəl hər bir yer tutucunu Taira səlahiyyət prinsipi, şəxsi açar, token və aktiv/hesab ID-ləri ilə əvəz edin.
+### Oxuma {#read}
 
-`authority` əməliyyatı imzalayan hesablardır və `private_key` onunla uyğun olmalıdır. Əməliyyatlar Taira-ün dəqiq genetik mənşəli `NetworkId`-inə bağlanır; zəncir UUID tətbiq etiketidir, əməliyyat şəxsiyyəti deyil. Ödənişlər tətbiq metadatasından asılı olmayaraq yazılı ödəniş niyyəti və dəqiq canlı təklifdən istifadə edir. Aşağıdakı hesab və açar yerləri qəsdən etibarsızdır ki, təsadüfən göndərilməsin.
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-Aşağıdakı literalla mövcud sabitlənmiş Taira blokçeyn başlanğıc şəxsiyyətidir. Testnet sıfırlaması bunu dəyişə bilər, buna görə onu imzalanmış yerləşdirmə profilindən yeniləyin və onu UUID zəncirindən heç vaxt çıxarmayın.
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### Göndərmə və nəticənin yoxlanması {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+Boş `charge_limits` qaralamadır. `quote_and_sign` Torii-dən bu məzmun üçün dəqiq komissiyanı soruşur, qaytarılan limitləri məzmuna yazır və imzalayır. O, yalnız Ed25519 şəxsi açarını qəbul edir.
+
+`submit_transaction_envelope_and_wait` tranzaksiya `Applied` olanda nəticə qaytarır. Göndərməzdən əvvəl heşi yadda saxlayın. Bağlantı kəsilərsə və ya gözləmə vaxtı aşılarsa, yeni tranzaksiya göndərmək əvəzinə statusu yenidən oxuyun:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### Hadisələrin axınla oxunması {#stream-events}
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+Axın yalnız canlıdır. O, açılmazdan əvvəl baş vermiş hadisələri göndərmir, ona görə də tranzaksiyanı göndərməzdən əvvəl onu başqa icra axınında açın.
+
+### Xətaların emalı {#handle-errors}
+
+| İstisna | Mənası |
+| --- | --- |
+| `ToriiError` | Torii sorğunu rədd edib. `status`, `code`, `message` və `reject_code` dəyərlərini oxuyun. |
+| `ToriiQueryError`, `ListQueryError` | Kolleksiya sorğusu yanlışdır. |
+| `TransactionStatusError` | Tranzaksiya rədd edilib və ya vaxtı bitib. `hash_hex` və `status` dəyərlərini oxuyun. |
+| `SseStreamError` | Hadisə axını xəta ilə bitib. `code` və `dropped_messages` dəyərlərini oxuyun. |
+
+İmzalanmış tranzaksiya göndərildikdən sonra yaranan xətanın `signed_transaction_hash_hex` atributu olur. Nəticəni tapmaq üçün ondan istifadə edin.
+
+## Ümumi hazırlıq {#shared-setup}
+
+Vəziyyəti dəyişən şablonlar üçün bu hazırlıqdan istifadə edin. Göndərməzdən əvvəl hər şərti dəyəri yerləşdirmənizə aid Taira səlahiyyətli hesabı, şəxsi açar, token və aktiv/hesab ID-ləri ilə əvəz edin.
+
+`authority` tranzaksiyanı imzalayan hesabdır və `private_key` ona uyğun olmalıdır. Nümunələr hesab ID-sini açardan törədir. Tranzaksiyalar Taira şəbəkəsinin genezisindən törədilmiş dəqiq `NetworkId` dəyərinə bağlanır; zəncirin UUID dəyəri tranzaksiyanın kimliyi deyil, yerləşdirmənin etiketidir. Komissiyalar tətbiqin metaməlumatından asılı olmayaraq tipləşdirilmiş ödəniş niyyətindən və dəqiq cari komissiya təxminindən istifadə edir. Aşağıdakı şərti dəyərlər təsadüfən göndərilməsin deyə qəsdən etibarsız yazılıb.
+
+Aşağıdakı sabit dəyər ictimai Taira son nöqtəsinin təqdim etdiyi genezis kimliyidir. Test şəbəkəsinin sıfırlanması onu dəyişir. Onu qovşağın bildirdiyi dəyərlə və operatorun elanı ilə müqayisə edin. Heç vaxt onu zəncirin UUID dəyərindən çıxarmayın:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -87,8 +189,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -96,18 +199,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -119,6 +225,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -128,6 +235,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -139,13 +247,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` yalnız konstruksiya təlimatı yüklərini çağırır. `submit()` isə SDK-ün canlı ödəniş qiymət təxminini götürdüyü, dəqiq təklif edilmiş yükləni imzaladığı, onu Torii-yə göndərdiyi və vəziyyəti gözlədiyi nöqtədir.
+`Instruction.*` çağırışları yalnız təlimat məzmunlarını qurur. SDK məhz `submit()` çağırışında cari komissiya təxminini alır, komissiyası təxmin edilmiş dəqiq məzmunu imzalayır, onu Torii-yə göndərir və statusu gözləyir.
 
-## Ödənişlər və əməliyyatın həyata keçirilmə xərcləri {#fees-and-gas}
+## Komissiyalar və gas {#fees-and-gas}
 
-Yazma əməliyyatları üçün yazılmış `FeePaymentIntent` və maliyyələşdirilmiş ödəniş aktiv balansı tələb olunur. Taira üzərində, ictimai testnet maliyyələşdirmə xidməti testnet XOR-ü maliyyələşdirir. Python SDK sabit imzasız göndərir dəqiq ödəniş qiymət təxminatı üçün Torii ünvanına verilən yükləmə, təklifin ödəyəni və ya yükləməni əvəz etmədiyini təsdiqləyir və təklif olunan niyyəti imzalayır. Ödəniş seçimini əməliyyat metadatasına daxil etməyin.
+Yazma tranzaksiyaları üçün tipləşdirilmiş `FeePaymentIntent` və komissiya aktivində kifayət qədər balans lazımdır. Taira-da ictimai faucet xidməti test XOR-u verir. Python SDK-sı dəqiq komissiya təxmini üçün sabit imzalanmamış məzmunu Torii-yə göndərir, təxminin ödəyəni və ya məzmunu əvəz etmədiyini yoxlayır və təxmin edilmiş niyyəti imzalayır. Komissiya seçimini tranzaksiya metaməlumatına yazmayın.
 
-Yuxarıdakı `submit()` köməkçisi, ödəniş limitləri qəsdən boş olan əməliyyat imzalama hesabı niyyəti ilə başlayır. `quote_and_sign()` imzalamadan əvvəl onları canlı təklifdən doldurur:
+Yuxarıdakı `submit()` köməkçisi komissiyanı səlahiyyətli hesabın ödədiyi və xərc limitləri qəsdən boş qoyulmuş niyyətlə başlayır. `quote_and_sign()` imzalamadan əvvəl onları cari komissiya təxminindən doldurur:
 
 ```python
 draft = TransactionDraft(
@@ -153,6 +261,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -170,26 +279,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-Yazıları göndərmədən əvvəl səlahiyyətli əsas hesabın kifayət qədər ödəniş aktivinə sahib olduğundan əmin olun. Dəqiq testnet maliyyələşdirmə xidməti və aktiv identifikatoru şəbəkəyə xasdır; bu, Taira formasındadır:
+Yazma əməliyyatları göndərməzdən əvvəl səlahiyyətli hesabda komissiya aktivinin kifayət qədər olduğuna əmin olun. Aktiv ID-si şəbəkəyə görə fərqlənir; Taira şəbəkəsindəki XOR budur:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-Testnet maliyyələşdirmə xidməti balansın yoxlanması üçün istifadə olunan konkret `asset_id` qaytarır. Canlı təklifin `FEE_ASSET_DEFINITION` ödəniş etdiyini təsdiqləyin; əməliyyat metadatalar vasitəsilə həmin aktiv seçilmir.
+Cari komissiya təxmininin `FEE_ASSET_DEFINITION` aktivi ilə hesablandığını yoxlayın; tranzaksiya həmin aktivi metaməlumat vasitəsilə seçmir.
 
-Proqram tətbiqi metadata-i ixtiyari xarakter daşıyır və heç bir ödəniş semantikasına malik deyil:
+Tətbiq metaməlumatı istəyə bağlıdır və komissiya baxımından heç bir mənası yoxdur:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -199,114 +301,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-Əgər siz ödəniş niyyətini buraxsanız, gözlənilməz aktiv üçün təklif qəbul etsəniz, təklif verdikdən sonra yükü dəyişdirsəniz və ya maliyyələşdirilməmiş hesabla imzalasanız, əməliyyat göndərilməməlidir.
+Komissiya niyyətini göstərməsəniz, gözlənilməz aktiv üçün komissiya təxminini qəbul etsəniz, təxmindən sonra məzmunu dəyişsəniz və ya vəsaiti olmayan hesabla imzalasanız, tranzaksiya göndərilməməlidir.
 
-## Anonim Taira Oxuyur {#anonymous-taira-reads}
+## Taira-dan anonim oxuma {#anonymous-taira-reads}
 
-Bu çağırışlar, kataloq sərhədi anonim oxumağa icazə verdiyi Taira marşrutlarından istifadə edir:
+Bu çağırışlar kataloq sərhədi anonim oxumalara icazə verən Taira marşrutlarından istifadə edir:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` və hər bir `/v1/sumeragi/*` operator nöqtə-vaxt məlumat görünüşü, vəziyyəti dəyişdirməsələr belə, dəqiq şəbəkə operatoru imzası tələb edir. Anonim düyün üçün `request_json("GET", "/status")`-dən istifadə edin status yükü və operator parametrləri aşağıdakı kimi konsensus və ya node-lokal saat diaqnostikası üçün. Sessiya statusuna qoşulma ayrı bir protokol yolu olub, həmin sessiyanın idarəetmə tokenini tələb edir.
+Səhifədə `total` yalnız sorğu `include_total=True` təyin etdikdə olur.
 
-## Təlimat Qurucuları {#instruction-builders}
+`/v1/time/status` və bütün `/v1/sumeragi/*` operator anlıq görüntüləri vəziyyəti dəyişməsə də, məhz həmin şəbəkə üçün operator imzası tələb edir. Qovşağın anonim status məzmunu üçün `request_json("GET", "/status")`, konsensus və ya qovşağın lokal saatının diaqnostikası üçün isə aşağıdakı operator hazırlığından istifadə edin. Connect sessiyasının statusu ayrıca protokol marşrutudur və həmin sessiyanın idarəetmə tokenini tələb edir.
 
-SDK ən ümumi təlimat ailələri üçün tipli qurucuları və hələ birinci dərəcəli Python metodlar olmayan variantlar üçün JSON qaçış qapısını təqdim edir. Aşağıdakı parçalar dəyişən əməliyyat şablonlarıdır və ictimai Taira-ə imza hesabı olmadan təqdim edilməyib.
+## Təlimat qurucuları {#instruction-builders}
 
-Mövcud olduqda yazılı köməkçiləri üstün tutun: onlar Python dəyərlərini normallaşdırır və düzgün olmayan şəkillərdə erkən uğursuz olurlar. Yalnız hələ Python köməkçisi olmayan təlimat variantına ehtiyacınız olduqda `Instruction.from_json`-dən istifadə edin.
+SDK ən çox işlədilən təlimat ailələri üçün tipləşdirilmiş qurucular təqdim edir. Digər təlimatları CLI-dən və ya başqa SDK-dan [idxal etmək](#json-escape-hatch) olar. Aşağıdakı kod parçaları reyestri dəyişən tranzaksiya şablonlarıdır. Onlar ictimai Taira test şəbəkəsinə göndərilməyib, çünki bunun üçün imzalayan hesab lazımdır.
 
-|Təlimat ailəsi|Python səth|
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|Qeydiyyatdan keçmək| `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` genesis/bootstrap alətləri üçün nəzərdə tutulub|
-|Qeydiyyatdan çıxmaq| `unregister_trigger`; digər variantlar üçün `Instruction.from_json`-dən istifadə edin|
-|Çıxar/Əlavə et| `mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`, `burn_trigger_repetitions`|
-|Köçürmə| `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
-|Metaməlumat və nəzarətlər| `set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value`                                                                        |
-|RWA həyat dövrü| `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
-| ExecuteTrigger                                                                                 | `execute_trigger`|
-|Repo/hesablaşma uzantıları|`repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp`|
-| Yerli aktiv kilidləri| `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, əlavə olaraq müştəri `*_and_wait` köməkçiləri|
-|Təqdim et/Geri al, SetParameter, Qeyd, Xüsusi, Yeniləmə və daha az yayılmış qeydiyyat/qeydiyyatdan çıxarma variantları|`Instruction.from_json` və ya `TransactionBuilder.add_instruction_json` tək protokol-standart `InstructionBox` JSON ilə|
+Mövcud olduqda tipləşdirilmiş köməkçilərə üstünlük verin: onlar Python dəyərlərini normallaşdırır və yanlış strukturlarda erkən xəta verir. `Instruction.from_json` metodundan yalnız Python köməkçisi olmayan təlimat variantı lazım olduqda istifadə edin.
 
-Escrow tipli şərti ödənişlər üçün baxın [Yerli Aktiv Depoziti](/az/blockchain/escrow.md#python-asset-locks). Python hazırda ümumi aktiv kilidləri üçün birinci dərəcəli köməkçiləri təqdim edir; bazar və anonim escrow köməkçiləri hələ birinci dərəcəli Python metodlar deyildir.
+| Təlimat ailəsi | Python interfeysi |
+| --- | --- |
+| Qeydiyyat | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`; `register_domain` genezis/ilkin qurma alətləri üçün ayrılıb |
+| Qeydiyyatın ləğvi | `unregister_trigger` |
+| Emissiya/məhvetmə | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| Köçürmə | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| Metaməlumat və nəzarət vasitələri | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| İcazələr | `grant_account_permission`, `revoke_account_permission` |
+| RWA həyat dövrü | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| Repo/hesablaşma əlavələri | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| Daxili aktiv kilidləri | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, həmçinin müştərinin `*_and_wait` köməkçiləri |
+| Şərti eskrou | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow`, həmçinin müştərinin `*_and_wait` köməkçiləri |
+| Müqavilə çağırışları | `TransactionDraft.add_contract_call` |
+| Rollar, NFT qeydiyyatı, parametrlər və digər variantlar | Kodlaşdırılmış təlimatla `Instruction.from_json` |
 
-### Domenləri qurun, sonra hesabları və aktivləri qeydiyyatdan keçirin {#set-up-domains-then-register-accounts-and-assets}
+Eskrou tipli şərti ödənişlər üçün [Daxili aktiv eskrousu](/az/blockchain/escrow.md#python-asset-locks) səhifəsinə baxın. Python-da ümumi aktiv kilidləri və şərti eskrou üçün köməkçilər var. Orada ticarət meydançası və ya anonim eskrou üçün köməkçi yoxdur.
 
-Adi domen yaradılması deklarativ təxəllüs planlayıcısından keçir, beləliklə SNS icarə, sahiblik imkanları, ödəniş-qiymət doğrulama qoruyucusu və domen vəziyyəti birlikdə yoxlanılır. SDK və ya onboarding xidmətiniz ilə gizli-sız `AliasSetupPlanRequestV1` niyyət yaradın, sonra `iroha app alias setup plan` və `iroha app alias setup apply` istifadə edin. Tətbiq əməliyyatından `Instruction.register_domain` təqdim etməyin; o qurucu genesis/bootstrap alətləri üçün qalır.
+### Əvvəlcə domenlərin qurulması, sonra hesabların və aktivlərin qeydiyyatı {#set-up-domains-then-register-accounts-and-assets}
 
-Domen quruluşu planı yekunlaşdıqdan sonra, domenə aid obyektləri qeydiyyatdan keçirin. Taira kimi paylaşılan şəbəkədə, sizə təyin edilmiş domen və hesab adları məkanından istifadə edin.
+SNS icarəsi, sahibin imkanları, qiymət qoruması və domenin vəziyyəti birlikdə yoxlansın deyə domenlər adətən deklarativ ləqəb planlaşdırıcısı vasitəsilə yaradılır. SDK və ya ilkin qoşulma xidmətinizlə gizli dəyərləri olmayan `AliasSetupPlanRequestV1` niyyətini yaradın, sonra `iroha app alias setup plan` və `iroha app alias setup apply` əmrlərindən istifadə edin. Standart icraçı genezisdən sonra `Instruction.register_domain` təlimatını rədd edir.
+
+Domen hazırlığı planı təsdiqləndikdən sonra domenə məxsus obyektləri qeydiyyatdan keçirin. Taira kimi ortaq şəbəkədə sizə ayrılmış domendən və hesab ad məkanından istifadə edin.
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` verilənlər modeli tərəfindən qəbul edilən `Infinitely`, `Once`, `Not` və ya `Limited(n)` dəyərləri qəbul edir. Məhdudiyyətsiz rəqəmsal aktiv üçün `scale`-i buraxın.
+Yeni tərifin sahibi tranzaksiyanın səlahiyyətli hesabıdır. `balance_scope_policy` dəyəri `Global` və ya `DataspaceRestricted` olur. `mintable` məlumat modelinin qəbul etdiyi `Infinitely`, `Once`, `Not` və ya `Limited(n)` dəyərlərini qəbul edir. Məhdudiyyətsiz ədədi aktiv üçün `scale` sahəsini yazmayın.
 
-### məsələ, məhv etmək və Aktivləri Köçürmək {#mint-burn-and-transfer-assets}
+### Aktivlərin emissiyası, məhv edilməsi və köçürülməsi {#mint-burn-and-transfer-assets}
 
-Bu çağırışlar mövcud aktiv ID-dən istifadə edir. Əvvəlcə aktiv tərifini qeydiyyatdan keçirin, sonra aktivin sahibi olan hesab üçün konkret aktiv ID-ni yaradın.
+Bu çağırışlar mövcud aktiv ID-sindən istifadə edir. Əvvəlcə aktiv tərifini qeydiyyatdan keçirin, sonra aktivin sahibi olan hesab üçün konkret aktiv ID-sini qurun: `<definition-id>#<account-id>`; bir məlumat məkanı ilə məhdudlaşdırılmış balans üçün onun ardınca `#dataspace:<id>` yazılır.
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### Mülkiyyətin Köçürülməsi {#transfer-ownership}
+### Sahibliyin köçürülməsi {#transfer-ownership}
 
-Mülkiyyətin ötürülməsi domenin, aktivin təyinatını və ya NFT-ı kim idarə etdiyini dəyişdirir. Əməliyyatın icazə verən əsas şəxsi kimi hazırkı sahibini istifadə edin.
+Sahibliyin köçürülməsi domenə, aktiv tərifinə və ya NFT-yə kimin nəzarət etdiyini dəyişir. Tranzaksiyanın səlahiyyətli hesabı kimi cari sahibdən istifadə edin.
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### Metadataları təyin et və sil {#set-and-remove-metadata}
+### Metaməlumatın təyin edilməsi və silinməsi {#set-and-remove-metadata}
 
-Metaməlumat dəyərləri JSON-serializə edilə bilməlidir. Siz `TransactionDraft`-dan istifadə etdikdə, `TransactionConfig`-dəki səlahiyyətləndirmə prinsipi standart hədəf hesabı olur.
+Metaməlumat dəyərləri JSON formatında seriallaşdırıla bilməlidir. `TransactionDraft` istifadə etdikdə `TransactionConfig` daxilindəki səlahiyyətli hesab standart hədəf hesab olur.
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -322,7 +430,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-Yüksək səviyyəli layihə köməkçisi standart olaraq əməliyyat səlahiyyət verən əsasını hədəfləyir:
+Yüksək səviyyəli qaralama köməkçisi standart olaraq tranzaksiyanın səlahiyyətli hesabını hədəf götürür:
 
 ```python
 draft = TransactionDraft(
@@ -330,6 +438,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -338,9 +447,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### Real Dünya Aktivləri {#real-world-assets}
+### Real dünya aktivləri {#real-world-assets}
 
-RWA köməkçilər aktiv-özəl metadata, mənşə və nəzarətçi siyasəti üçün JSON-serializable yükdən istifadə edir. `register_rwa` `id` və ya `owner` qəbul etmir: proqram təminatının icra mühiti `RwaId` yaradır və əməliyyatın təsdiq prinsipi ilkin sahibi olur.
+Standart icraçı RWA təlimatlarını rədd edir, ona görə də bu nümunələr üçün icraçısı onları qəbul edən şəbəkə lazımdır. [Real dünya aktivləri](/az/blockchain/rwas.md) səhifəsinə baxın.
+
+RWA köməkçiləri aktivə xas metaməlumat, mənşə və kontroller siyasəti üçün JSON formatında seriallaşdırıla bilən məzmunlardan istifadə edir. `register_rwa` nə `id`, nə də `owner` qəbul edir: `RwaId` dəyərini icra mühiti yaradır, tranzaksiyanın səlahiyyətli hesabı isə ilkin sahib olur.
 
 ```python
 draft = TransactionDraft(
@@ -348,6 +459,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -378,16 +490,14 @@ draft.register_rwa(
 )
 ```
 
-Qeydiyyat əməliyyatı tamamlandıqdan sonra yaradılmış ID-ni tapmaq üçün `FindRwas`, `/v1/rwas`, bir RWA hadisəsi və ya tədqiqat marşrutu istifadə edin:
+Qeydiyyat tranzaksiyası təsdiqləndikdən sonra yaradılmış ID-ni tapmaq üçün `FindRwas`, `/v1/rwas`, RWA hadisəsi və ya eksplorer marşrutları dəstindən istifadə edin:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-Sonrakı əməliyyatlar yaradılmış `hash$domain` ID-dən istifadə edir:
+Sonrakı əməliyyatlar yaradılmış `hash$domain` ID-sindən istifadə edir:
 
 ```python
 registered_rwa_id = (
@@ -400,6 +510,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -457,15 +568,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-Tam transferlər mövcud lotda `owned_by`-ı dəyişə bilər. Qismən transferlər və birləşmələr yaradılmış uşaq lotları yaradır.
+Tam köçürmələr mövcud lotda `owned_by` dəyərini dəyişə bilər. Qismən köçürmələr və birləşdirmələr yaradılan törəmə lotlar əmələ gətirir.
 
-### Səbəblər {#triggers}
+### Triggerlər {#triggers}
 
-İcra edilən fayl başqa bir təlimat ardıcıllığı olduqda trigger qeydiyyatı köməkçilərindən istifadə edin:
+İcra olunan məzmun başqa təlimatlar ardıcıllığıdırsa, triggerlərin qeydiyyatı köməkçilərindən istifadə edin:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -489,29 +600,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii həmçinin trigger inventarizasiyası üçün REST köməkçilərini təqdim edir:
+`Instruction.execute_trigger(trigger_id, args=...)` yalnız çağırışla işləyən triggeri icra edir. Reyestr onu vaxt triggerləri və hər blokda işləyən triggerlər üçün rədd edir. Python-da çağırışla işləyən triggeri qeydiyyatdan keçirən köməkçi yoxdur, ona görə də onu [trigger nümunəsində](/az/cookbook/triggers.md) göstərildiyi kimi CLI ilə qeydiyyatdan keçirin.
+
+Torii-də qeydiyyatdan keçmiş triggerləri sadalayan marşrut yoxdur. Qovşaq operatoru tamamlanmış icraların tarixçəsini [operator müştərisi](#governance-runtime-and-admin-surfaces) ilə oxuya bilər:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-Trigger inventar çağırışları yalnız trigger qeydlərini oxuyur və ya yoxlayır. Qeydiyyat, icra, təkrar dəyişiklikləri və qeydiyyatdan silmək dəyişən əməliyyatlardır.
+`outcome` dəyəri `Success` və ya `Failure` olur. Qeydiyyatdan keçmiş triggerləri sorğulamaq üçün CLI və ya Rust SDK-dan istifadə edin.
 
-### Repo və maliyyə əməliyyatlarının həyata keçirilməsi təlimatları {#repo-and-settlement-instructions}
+### Repo və hesablaşma təlimatları {#repo-and-settlement-instructions}
 
-Repo və ikitərəfli-hesabat köməkçiləri sahəyə xas təlimat variantlarını əl ilə hazırlanmış Norito yükləri olmadan əlavə edirlər:
+Repo və ikitərəfli hesablaşma köməkçiləri Norito məzmunlarını əl ilə qurmadan sahəyə xas təlimat variantlarını əlavə edir:
 
 ```python
 from iroha_python import (
@@ -528,20 +640,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -551,23 +671,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -578,14 +700,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -594,46 +716,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Təcavüz Çıxışı {#json-escape-hatch}
+Hesablaşma ID-si `<reference>$<account>` formasındadır; burada hesab hesablaşmanın vəsait silindiyi hesablardan biridir. Göndərməzdən əvvəl vəsait silinən digər hesabların hər biri məhz həmin şərtlər üçün səlahiyyətli hesaba `CanExecuteSettlement` icazəsi verməlidir.
 
-Bir Python köməkçi mövcud olmadıqda, tək protokol-standart məlumat modeli `InstructionBox` JSON daxil edin `Instruction.from_json`. Bu tövsiyə olunan yoldur `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, şəbəkə həmkarı/rol/NFT qeydiyyatı və köməkçilər yazılana qədər tetikleyici olmayan qeydiyyatdan çıxma variantları.
+### JSON ilə ehtiyat yol {#json-escape-hatch}
+
+Python köməkçisi olmadıqda təlimatı başqa alətlə qurun və idxal edin. `Instruction.from_json` CLI-nin `--emit-instructions` ilə göstərdiyi kodlaşdırılmış formanı qəbul edir: kodlaşdırılmış təlimatın Base64 mətnini saxlayan JSON sətri. O, `Grant`, `Register` və ya `SetParameter` üçün əl ilə yazılmış JSON obyektini qəbul etmir.
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-Nüsxələnmiş layihə yolunu əməliyyat sərhədində saxlayın: bu, dəqiq `NetworkId`, ödəniş niyyəti və imzadan əvvəlki qiymət dəyişməzliyini qoruyur. Birbaşa `TransactionBuilder` istifadəsi eyni dəyərləri və əlavə olaraq canlı qiymətin açıq təsdiqini tələb edir, buna görə də bu, tətbiq kodu üçün qısa yol deyil.
+`Instruction.from_norito_bytes` eyni kodlaşdırılmış təlimatı bayt şəklində qəbul edir. Təlimatları yalnız etibar etdiyiniz alətdən idxal edin: kodlaşdırılmış forma onun nə etdiyini göstərmir.
 
-Yaradılmış və ya qeyri-müəyyən təlimatlar üçün, test nümunələrini saxlamağa başlamazdan əvvəl JSON vasitəsilə gediş-gəliş edin:
+Tranzaksiya sərhədində tipləşdirilmiş qaralama yolunu saxlayın: o, dəqiq `NetworkId` dəyərini, komissiya ödənişi niyyətini və “imzadan əvvəl komissiya təxmini” invariantını qoruyur. `TransactionBuilder` sinfindən birbaşa istifadə eyni dəyərləri, üstəlik cari komissiya təxmininin açıq yoxlanmasını tələb edir, ona görə də bu, tətbiq kodu üçün qısa yol deyil.
+
+Yaradılmış və ya qeyri-şəffaf təlimatları sınaq verilənləri kimi saxlamazdan əvvəl JSON-a çevirin və geri oxuyun:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## Əməliyyat İş Axınları {#transaction-workflows}
+## Tranzaksiya iş axınları {#transaction-workflows}
 
-`TransactionDraft` -u birdən çox təlimat hazırlayan tətbiqlərdə istifadə edin. Sənəd layihəsi sizə `ttl_ms`, `nonce` və metadat kimi əməliyyat səviyyəsindəki parametrləri bir yerdə saxlamağa və sonra bir dəfə imzalamağa imkan verir:
+İmzalamadan əvvəl bir neçə təlimat quran tətbiqlər üçün `TransactionDraft` istifadə edin. Qaralama `ttl_ms`, `nonce` və metaməlumat kimi tranzaksiya səviyyəli ayarları bir yerdə saxlamağa, sonra bir dəfə imzalamağa imkan verir:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -646,7 +774,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -662,7 +790,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-Baxış, audit və ya cüzdanın təhvil verilməsi üçün deterministik texniki manifest ixrac edin:
+Nəzərdən keçirmə, audit və ya pulqabına ötürmə üçün deterministik manifest ixrac edin:
 
 ```python
 import json
@@ -678,7 +806,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-Hədəf icra zolağı tələb etdikdə imzalamadan əvvəl icra zolağı məxfilik sübutunu əlavə edin:
+Hədəf zolaq tələb edirsə, imzalamadan əvvəl zolağın məxfilik sübutunu əlavə edin:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -696,25 +824,36 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 
 ## Sorğular {#queries}
 
-Yazılmış sorğu köməkçiləri xam JSON lüğətlər əvəzinə dataklasslar qaytarır. Onlar başlamaq üçün ən asan yoldur, çünki SDK sizin üçün səhifələməni və ümumi qeyd sahələrini ayırır:
+Kolleksiyalar xam JSON lüğətləri əvəzinə dataclass obyektləri qaytarır. Onların hər birində eyni metodlar var:
+
+| Metod | Nəticə |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | `items` və `next_cursor` olan bir səhifə |
+| `iter(...)` | uyğun gələn bütün sətirlər, səhifə-səhifə |
+| `rows(select=, aggregate=, ...)` | seçilmiş və ya aqreqasiya edilmiş sahələri olan JSON obyektlərinin bir səhifəsi |
+| `count(filter)` | uyğun gələn sətirlərin sayı |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii API son nöqtəsi hələ tipli proqram təminatı adapterinə malik olmadıqda ümumi sorğu köməkçilərindən istifadə edin:
+Müştərinin kolleksiyaları bunlardır: `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity` və `contract_events`. `transactions` kimi tarixçə kolleksiyalarının ən yenidən ən köhnəyə doğru sabit sırası var və onlar `sort` və `include_total` arqumentlərini rədd edir.
+
+Torii son nöqtəsinin tipləşdirilmiş örtük funksiyası olmadıqda ümumi sorğu köməkçilərindən istifadə edin:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -724,49 +863,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Hesab inventar köməkçiləri SDK tərəfindən qəbul edilən hesab identifikatorunu tələb edir. Tək protokol-standartlı I105 hesab ID-lərindən və ya zəncirdəki təxəllüslərdən istifadə edin; Əgər bir blok vasitəçisi və ya xam API son nöqtəsi SDK tərəfindən rədd edilən bir ID qaytarırsa, bu köməkçiləri çağırmadan əvvəl onu tək bir protokol-standart hesab ID-sinə həll edin:
+Bir hesabın öz kolleksiyaları var. Kanonik I105 hesab ID-sini ötürün:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
+
+`client.asset_definitions.holders(definition_id)` aktivə malik olan hesabları sadalayır.
 
 ## Hadisələr {#events}
 
-Axın köməkçiləri standart olaraq JSON məlumatlarını deşifrə edir. `with_metadata=True`-ı ötürün, əgər sizə SSE hadisə adı, identifikatoru, təkrar cəhd göstəricisi və xam məlumat lazım olsa. Yalnız bir protokol-standart `/v1/events/sse` feed canlıdır: o, heç bir təkrar oynatma ID-si göndərmir və heç bir təkrar oynatma jurnalı saxlamır, buna görə bu köməkçilər heç bir kursor və ya davam arqumenti təqdim etmir. Yenidən qoşulma yeni abunəliyi başlayır və boşluq ola bilər; Tam blok zənciri dəftər tarixçəsi tələb olunduqda məlum bir hündürlükdən `/v1/blocks/stream` istifadə edin. Bu nümunələr canlı hadisələri gözləyir, buna görə onları axın aktiv və aktiv olan bir node-a qarşı işlədin.
+`stream_events` hər hadisə üçün `TransactionEvent`, `BlockEvent` və ya `ProofVerifiedEvent` kimi tipləşdirilmiş qeyd qaytarır. Digər növlər `GenericEvent` kimi gəlir. SSE hadisəsinin adı, id dəyəri, təkrar cəhd göstərişi və xam məzmunu lazım olduqda `with_metadata=True` ötürün. Kanonik `/v1/events/sse` axını yalnız canlıdır: o, təkrar oxumaq üçün ID-lər göndərmir və təkrar oxunan jurnal saxlamır, ona görə də bu köməkçilərdə kursor və ya davam etdirmə arqumenti yoxdur. Yenidən qoşulma yeni abunə başladır və arada boşluq qala bilər; reyestrin tam tarixçəsi lazım olduqda `/v1/blocks/stream` axınını məlum hündürlükdən oxuyun.
+
+Filtr `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` və `proof_envelope_hash` sahələrindən istifadə edə bilər. Trigger hadisələri üçün filtr yoxdur. Bu nümunələr canlı hadisələri gözləyir, ona görə də onları axını aktiv olan və hadisə göndərən qovşaqda işə salın.
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## Açarlar və Ünvanlar {#keys-and-addresses}
+## Açarlar və ünvanlar {#keys-and-addresses}
 
-SDK yerli imzalama köməkçilərini yerli uzantıya yığılmış hər imza alqoritmi üçün təqdim edir. Bu köməkçilər Taira çağırmır, lakin onlar yerli uzantıya ehtiyac duyurlar:
+SDK nativ genişləndirməyə kompilyasiya edilmiş hər imza alqoritmi üçün lokal imzalama köməkçiləri təqdim edir. Bu köməkçilər Taira-ya müraciət etmir, lakin nativ genişləndirməni tələb edir:
 
 ```python
 from iroha_python import (
@@ -783,10 +922,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -796,7 +936,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-`supported_crypto_algorithms()`-dan istifadə edərək təkərinizin nələri dəstəklədiyini görün. Ümumi köməkçilər tək protokol-standart alqoritm etiketlərindən istifadə edir və Ed25519, secp256k1, ML-DSA, GOST, BLS və SM2 üçün işləyir, bu alqoritmlər tərtib edildikdə:
+Başqa alqoritm göstərməsəniz, `generate_keypair()`, `derive_keypair_from_seed()` və `AccountAddress.from_account()` ML-DSA-65 (`ml-dsa`) alqoritmindən istifadə edir. `draft.quote_and_sign()` və `draft.sign()` yalnız Ed25519 açarlarını qəbul edir.
+
+Wheel paketinizin nəyi dəstəklədiyini görmək üçün `supported_crypto_algorithms()` istifadə edin. Ümumi köməkçilər kanonik alqoritm adlarından istifadə edir və Ed25519, secp256k1, ML-DSA, GOST, BLS və SM2 alqoritmləri kompilyasiyaya daxil edildikdə onlarla işləyir:
 
 ```python
 from iroha_python import (
@@ -852,9 +994,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### Çin SM Kriptoqrafiya {#chinese-sm-cryptography}
+### Çin SM kriptoqrafiyası {#chinese-sm-cryptography}
 
-Python SDK həm ümumi SM2 köməkçilərini, həm də SM2-xüsusi rahatlıq köməkçilərini ortaya qoyur. Hədəf şəbəkə tərəfindən gözlənilən SM2 fərqləndirici identifikatoru seçmək üçün node imkan reklamından istifadə edin:
+Python SDK-sı həm ümumi SM2 köməkçilərini, həm də SM2 üçün xüsusi rahat köməkçiləri təqdim edir. Hədəf şəbəkənin gözlədiyi SM2 fərqləndirici identifikatorunu seçmək üçün qovşağın imkan elanından istifadə edin:
 
 ```python
 from iroha_python import (
@@ -891,7 +1033,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` sizə nodun cari siyasətində SM-ailə alqoritmlərini qəbul edib-etmədiyini bildirir. Eyni elan SM kriptoqrafik xəş siyasəti və sürətləndirmə vəziyyətini də əhatə edir ki, bu da SM2-xüsusi axınları aktivləşdirib-aktivləşdirməməyi qərarlaşdırarkən faydalıdır:
+`crypto.sm.enabled` qovşağın cari siyasətində SM ailəsinin alqoritmlərini qəbul edib-etmədiyini bildirir. Eyni elanda SM heş siyasəti və sürətləndirmə statusu da var; bu, SM2-yə xas axınları aktivləşdirib-aktivləşdirməməyə qərar verəndə faydalıdır:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -906,11 +1048,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-Təsdiqlənmiş imkan yükünü yerləşdirilmiş node üçün səlahiyyətli kimi qəbul edin. `crypto.sm.enabled` doğru olmadıqca və elan edilmiş imzalama siyasəti buna icazə vermədikcə SM2-imzalı əməliyyatı təqdim etməyin.
+Autentifikasiya olunmuş imkan məzmununu yerləşdirilmiş qovşaq üçün mötəbər mənbə sayın. `crypto.sm.enabled` dəyəri true deyilsə və ya elan edilmiş imzalama siyasəti buna icazə vermirsə, SM2 ilə imzalanmış tranzaksiyanı göndərməyin.
 
-### GOST və Post-Kvant Açarları {#gost-and-post-quantum-keys}
+### GOST və postkvant açarları {#gost-and-post-quantum-keys}
 
-Ümumi kripto API-dən GOST R 34.10-2012 parametr dəstləri və ML-DSA (`ml-dsa`) kvantdan sonrakı imzalar üçün istifadə edin. Eyni açar-cüt obyekt imzalama, yoxlama və çoxhash ixracını idarə edir:
+GOST R 34.10-2012 parametr dəstləri və ML-DSA (`ml-dsa`) postkvant imzaları üçün ümumi kriptoqrafiya API-sindən istifadə edin. Eyni açar cütü obyekti imzalamanı, yoxlamanı və multihash ixracını yerinə yetirir:
 
 ```python
 from iroha_python import (
@@ -928,19 +1070,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -950,10 +1089,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -965,16 +1102,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Qapı GOST və düyünün autentifikasiya edilmiş, tipli qabiliyyət elanında kvant sonrası axınlar:
+GOST və postkvant axınlarını qovşağın autentifikasiya olunmuş, tipləşdirilmiş imkan elanına əsasən aktivləşdirin:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -984,27 +1120,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-Əgər bir node sizə lazım olan alqoritmi elan etmirsə, açarı yalnız lokal və ya oflayn iş axınları üçün istifadə edin. O alqoritmlə imzalanmış əməliyyatları həmin node-a göndərməyin. Ümumi Taira yoxlaması zamanı, GOST və ML-DSA yuxarı axın Python kitabxanasında SDK kripto köməkçiləri kimi mövcud idilər, lakin nod tərəfindən əməliyyat imzalama üçün elan edilmədilər.
+Qovşaq sizə lazım olan alqoritmi elan etmirsə, açardan yalnız lokal və ya oflayn iş axınları üçün istifadə edin. Həmin alqoritmlə imzalanmış tranzaksiyaları bu qovşağa göndərməyin.
 
-## Konfiqurasiyanı nəzərə alan müştəri yaradılması {#config-aware-client-creation}
+## Konfiqurasiya əsasında müştərinin yaradılması {#config-aware-client-creation}
 
-Tətbiqiniz fayldan node parametrlərini oxuyarkən, lakin hələ də mühitə və ya testə xas dəyişikliklərə ehtiyacı olduqda `resolve_torii_client_config` istifadə edin:
+Tətbiqiniz qovşaq ayarlarını fayldan oxuyur, lakin mühitə və ya testə xas əvəzləmələrə hələ də ehtiyac duyursa, `resolve_torii_client_config` istifadə edin:
 
 ```python
 import json
@@ -1026,31 +1154,15 @@ client = create_torii_client(
 )
 ```
 
-## Kagemusha Hazırlığı {#kagemusha-readiness}
+## Abunələr {#subscriptions}
 
-Python SDK cari JSON hazırlıq marşrutunu onun ümumi Torii sorğu yardımçısı vasitəsilə sorğu edə bilər:
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python tipli Kagemusha balans artırma və ya geri alma arxiv generatorlarını açmır. Tək protokol-standart V4 arxivləri yaratmaq üçün tipli Swift və ya JVM pulqabısından istifadə edin, sonra onları dəstəklənən Kagemusha Torii klienti vasitəsilə göndərin və sorğu edin.
-
-## Abunəliklər {#subscriptions}
-
-Abunə oxumaları və layihə qurucuları `iroha_python.ToriiClient` tərəfindən istifadə olunan paylaşılmış Torii müştəridən miras alınır. Hər mutasiya bədənə bağlı tək bir şeylə qəbul edilir protokol-standart hesab imzası və imzasız əməliyyat layihəsini qaytarır. Torii heç vaxt şəxsi açarı qəbul etmir və layihəni sizin üçün təqdim etmir.
+Abunə oxunuşları və qaralama qurucuları `iroha_python.ToriiClient` sinfinin istifadə etdiyi ortaq Torii müştərisindən miras alınır. Vəziyyəti dəyişən hər sorğu gövdəyə bağlanmış kanonik hesab imzası ilə qəbul edilir və imzalanmamış qaralama qaytarır. Torii heç vaxt şəxsi açar qəbul etmir və qaralamanı sizin yerinizə göndərmir.
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1069,7 +1181,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1077,7 +1189,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1086,40 +1198,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-Hər dəqiq yükü və imzalama mesajını müvafiq hesabın lokal cüzdanına verin, orada tələb olunan əməliyyatı təsdiqləyin, imzalanmış əməliyyatı yığın və onu normal əməliyyat proqram təminatı işləmə iş axını vasitəsilə təqdim edin. Python SDK imzalama mesajının qaytarılan yüklənmiş məlumatın vahid protokol-standart kriptoqrafik hash olduğunu təsdiqləyir, lakin cüzdan imzalamadan əvvəl əməliyyatı deşifrə etmək və təsdiqləmək üçün məsuliyyətlidir.
+Plan və ya istifadə qaralaması üçün dəqiq məzmunu və imzalanacaq mesajı müvafiq hesabın lokal pulqabısına verin, tələb olunan əməliyyatı orada yoxlayın, imzalanmış tranzaksiyanı yığın və adi tranzaksiya konveyeri ilə göndərin. Python SDK-sı imzalanacaq mesajın qaytarılan məzmunun kanonik heşi olduğunu yoxlayır, lakin imzalamazdan əvvəl tranzaksiyanı dekodlaşdırmaq və ona razılıq vermək yenə pulqabının məsuliyyətidir. Python SDK-sında digər qaralamaların `tx_instructions` dəyərini tranzaksiyaya əlavə edən köməkçi yoxdur.
 
-## Qoşul {#connect}
+## Connect {#connect-1}
 
-Connect URIs-i yerli olaraq qurun və təhlil edin. Bir Connect identifikatoru SID-ni dəqiq `NetworkId`, tətbiq açıq açarı və kriptoqrafik nonce dəyəri ilə bağlayır:
+Connect URI ünvanlarını lokal olaraq qurun və təhlil edin. Connect kimliyi SID-ni dəqiq `NetworkId` dəyərinə, tətbiqin açıq açarına və nonce dəyərinə bağlayır:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1136,7 +1254,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-Hədəf düyün Connect-i təqdim etdikdə yalnız həmin dəqiq önizləməni qeyd edin. Sessiyanın yaradılması rol-specific olan dörd daşıyıcı tokeni qaytarır. Hər-sessiya vəziyyəti marşrutu idarəetmə tokenini tələb edir; ümumi vəziyyət operator marşrutudur.
+Məhz həmin sessiya önbaxışını yalnız hədəf qovşaq Connect təqdim etdikdə qeydiyyatdan keçirin. Sessiyanın yaradılması rollara xas dörd bearer tokeni qaytarır. Hər sessiyanın status marşrutu idarəetmə tokenini tələb edir; ümumi status isə operator marşrutudur.
 
 ```python
 from iroha_python import (
@@ -1194,37 +1312,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-Təsdiq sonrası mesajları vəziyyətli sessiya ilə şifrələ:
+Pulqabı ML-KEM-768 şifrəli mətnini daşıyan `ConnectControlApprove` kadrı ilə cavab verir. Əvvəlcə pulqabının imzasını yoxlayın. Sonra ilkin baxışın şəxsi açarı ilə sessiya açarlarını bərpa edin və mesajları vəziyyət saxlayan sessiya ilə şifrələyin:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## İdarəetmə, proqram təminatı icra mühiti və İdarəçi Səthləri {#governance-runtime-and-admin-surfaces}
+## İdarəetmə, icra mühiti və inzibatçı interfeysləri {#governance-runtime-and-admin-surfaces}
 
-İdarəetmə oxunuşları hesabla təsdiqlənir. [Paylaşılan Quraşdırma](#shared-setup)-dən olan səlahiyyət prinsipi və açar cütündən istifadə edərək hər bir köməkçi çağırışı Taira-nin dəqiq başlanğıc-əsaslı `NetworkId` ilə bağlayın:
+İdarəetmə məlumatlarının oxunması hesabla autentifikasiya olunur. [Ümumi hazırlıq](#shared-setup) bölməsindəki səlahiyyətli hesab və açar cütü ilə hər köməkçi çağırışını Taira-nın genezisdən törədilmiş dəqiq `NetworkId` dəyərinə bağlayın:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1252,7 +1388,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-Operator oxumaları üçün ayrıca bir müştəri yaradın. İcazə verilmiş operator açarını proqram icra mühitində yükləyin və onu Taira-nin dəqiq `NetworkId`-ına bağlayın; daşıyıcı tokenlər və `x-api-token` bu imzanı əvəz etmir:
+Operator oxumaları üçün ayrıca müştəri yaradın. İcazə siyahısındakı operator açarını icra zamanı yükləyin və onu Taira-nın dəqiq `NetworkId` dəyərinə bağlayın; bearer tokenləri və `x-api-token` bu imzanı əvəz etmir:
 
 ```python
 import os
@@ -1271,9 +1407,19 @@ operator_client = create_torii_client(
 )
 ```
 
-İcra-vaxtı yeniləmə marşrutları operator tərəfindən təsdiqlənmiş təlimat qurucularıdır. Uğurlu təklif, aktivləşdirmə və ya ləğv cavabı `tx_instructions` qaytarır; bu, yeniləməni həyata keçirmir. O paketi normal imzalanmış əməliyyat və idarəetmə yolu ilə təqdim edin. Sabitlənmiş Python üsullar `propose_runtime_upgrade`, `activate_runtime_upgrade` və `cancel_runtime_upgrade` hazırda müştərinin `OperatorSigningContext` tətbiq edilmək əvəzinə sadə sorğular göndərir, buna görə bu təlim onları işlək operator axını kimi təqdim etmir.
+İcra mühiti yeniləməsinin marşrutları operator müştərisindən istifadə edir. Onlar dəyişikliklər dəstini planlaşdıran və ya ləğv edən idarəetmə təklifinin qaralamasını hazırlayır və zəncirdə heç nəyi dəyişmir:
 
-## Status, Konsensus və Şəbəkə Telemetriyası {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` və `cancel_runtime_upgrade_typed(change_set_id)` təklif təlimatını `tx_instructions` sahəsində qaytarır. Onu adi imzalanmış tranzaksiya və idarəetmə yolu ilə göndərin. Validatorun operatoru `attest_runtime_upgrade_typed(change_set_id)` çağıraraq qovşağın öz buraxılışının dəyişikliyi dəstəklədiyini bildirən imzalı bəyanatını ala bilər.
+
+## Status, konsensus və şəbəkə telemetriyası {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1282,8 +1428,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1298,33 +1443,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID və Kaigi Köməkçilər {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS, UAID və Kaigi köməkçiləri {#sorafs-uaid-and-kaigi-helpers}
 
-Bu köməkçilər hədəf düyün müvafiq Nexus/SORA API son nöqtələrini təqdim etdikdə mövcuddur. Boş siyahıları etibarlı cavab kimi qəbul edin: ictimai Taira nümunə texniki manifest və ya UAID üçün məlumat olmadan marşrutun aktiv ola bilər.
+Bu köməkçilər hədəf qovşaq müvafiq Nexus/SORA son nöqtələrini təqdim etdikdə əlçatandır. Boş siyahıları düzgün cavab hesab edin: ictimai Taira şəbəkəsində marşrut aktiv ola, lakin nümunədəki manifest və ya UAID üçün məlumat olmaya bilər.
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC və GPU Köməkçilər {#norito-rpc-and-gpu-helpers}
+## Norito RPC və GPU köməkçiləri {#norito-rpc-and-gpu-helpers}
 
-`NoritoRpcClient`-dan istifadə edin, əgər sizdə artıq Norito bayt varsa və Torii API ikili son nöqtəsini çağırmaq lazımdır. Nümunə əvvəlki əməliyyat şablonundan imzalanmış məlumat konteyneri tələb edir:
+Əlinizdə artıq Norito baytları varsa və ikili Torii son nöqtəsini çağırmaq lazımdırsa, `NoritoRpcClient` sinfindən istifadə edin. Nümunə üçün əvvəlki tranzaksiya şablonundan alınmış imzalı zərf lazımdır:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1338,7 +1482,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA köməkçilər backend mövcud olmadıqda `None` qaytarırlar, beləliklə tətbiqlər skalar implementasiyalara keçə bilər:
+Hesablama modulu mövcud olmadıqda CUDA köməkçiləri `None` qaytarır, ona görə də tətbiqlər ehtiyat variant kimi skalyar reallaşdırmalara keçə bilər:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1349,23 +1493,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## Cari Əhatə {#current-coverage}
+## Cari imkanlar {#current-coverage}
 
-Python SDK artıq aşağıdakılar üçün köməkçiləri ehtiva edir:
+Python SDK-sında bunlar üçün köməkçilər var:
 
-- Torii təqdimat, vəziyyət, sorğu və inzibati axınlar
-- ümumi ISI və sahəyə xas genişlənmələr üçün yazılmış təlimat yaradıcıları
-- əməliyyat layihələri, texniki manifestlər, imzalama və imzalanmış əməliyyat məlumat konteyneri iş axınları
-- canlı tədbir yayım və yazılmış filtrlər; yekun blok axınları tam tarixçəni təmin edir
-- genel Kagemusha hazırlıq girişi və Torii abunə köməkçiləri; tiplənmiş balans doldurma və geri alım yaradıcıları açıq deyildir
-- hesab ünvanı, bütün-alqoritm imzalama köməkçiləri, çoxhash dövrü səyahətlər, SM2, GOST, ML-DSA, BLS, və məxfi açar idarəsi
-- URIs-ə, sessiyalara, ramklara, şifrələmə köməkçilərinə və qeyd dəftərinin admininə qoşul
-- idarəetmə, proqram təminatının icra mühiti yeniləməsi, Sumeragi, node-admin, SoraFS, UAID və Kaigi API son nöqtə proqram təminatı adapterləri, burada node bu xüsusiyyətləri göstərir
+- Torii-yə göndərmə, status, sorğu və inzibati axınlar
+- ümumi ISI və sahəyə xas əlavələr üçün tipləşdirilmiş təlimat qurucuları
+- tranzaksiya qaralamaları, manifestlər, imzalama və imzalanmış tranzaksiya zərfləri ilə iş axınları
+- canlı hadisə axınları və tipləşdirilmiş filtrlər; tam tarixçəni təsdiqlənmiş blokların axınları verir
+- abunə oxunuşları və imzalanmamış abunə qaralamaları
+- məxfi və tipləşdirilmiş Kaigi zənglərinin qurucuları; [Kaigi](/az/guide/tutorials/kaigi.md) səhifəsinə baxın
+- hesab ünvanları, bütün alqoritmlər üzrə imzalama köməkçiləri, multihash çevrilmələri (hər iki istiqamətdə), SM2, GOST, ML-DSA, BLS və konfidensial açarlarla iş
+- Connect URI, sessiyalar, kadrlar, şifrələmə köməkçiləri və reyestrin inzibatçılığı
+- qovşaq bu imkanları təqdim etdikdə idarəetmə, icra mühiti yeniləməsi, Sumeragi, qovşağın inzibati idarəsi, SoraFS, UAID və Kaigi son nöqtələri üçün örtük funksiyaları
 
-## Yuxarı Axın İstinadları {#upstream-references}
+Orada Kagemusha oflayn nağd vəsait pulqabısı, ticarət meydançası və ya anonim eskrou qurucuları, həmçinin Ed25519-dan başqa açarla komissiyanı təxmin edib imzalayan köməkçi yoxdur.
+
+## Əsas repozitoriyaya istinadlar {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-O fayllar, bərkidilmiş iş sahəsi redaksiyasında Python səthi üçün həqiqət mənbəyidir.
+Bərkidilmiş iş sahəsi reviziyasında Python interfeysi üçün əsas mənbə həmin fayllardır.

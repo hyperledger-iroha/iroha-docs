@@ -1,18 +1,18 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 867de98a8e0800fb842d83cf8a16180060de0b1f44b2b7ccfb6d1096dd2f523c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Bare Metal-də Iroha işlətmək {#running-iroha-on-bare-metal}
+# Iroha-nın birbaşa serverdə işə salınması {#running-iroha-on-bare-metal}
 
-Bu iş axınından istifadə edin, əgər şəbəkə yoldaşlarını Docker Compose vasitəsilə deyil, birbaşa hostlarda işlətmək istəyirsinizsə. Mövcud mənbə ağacı Kagami generatorları təqdim edir ki, bunlar uyğun blockchain genesis, şəbəkə yoldaşı konfiqurasiyaları, müştəri konfiqurasiyası və başlatmaq/dayandırmaq skriptlərini yaradır.
+Qovşaqları Docker Compose vasitəsilə deyil, birbaşa serverlərdə işlətmək istədikdə bu iş axınından istifadə edin. Kagami bir-birinə uyğun genezisi, qovşaq konfiqurasiyalarını, müştəri konfiqurasiyasını, işə salma və dayandırma skriptlərini yazır.
 
-## 1. İkilik faylları qurun {#_1-build-the-binaries}
+## 1. İcra fayllarının yığılması {#_1-build-the-binaries}
 
-Yuxarı axın Iroha iş sahəsindən:
+Iroha mənbə kodunun iş sahəsindən:
 
 ```bash
 cargo build --release \
@@ -21,53 +21,84 @@ cargo build --release \
   -p iroha_kagami --bin kagami
 ```
 
-Bu nəticə verir:
+Nəticədə bunlar yaranır:
 
-- `target/release/iroha3d` şəbəkə həmkarı daemon üçün
-- `target/release/iroha` üçün CLI
-- `target/release/kagami` açar, blokçeyn başlanğıcı və localnet yaradılması üçün
+- `target/release/iroha3d`: qovşaq proqramı
+- `target/release/iroha`: CLI
+- açarların, genezisin, lokal şəbəkənin və şəbəkənin yaradılması üçün `target/release/kagami`
 
-## 2. Lokal Şəbəkə Yarat {#_2-generate-a-local-network}
+## 2. Lokal şəbəkənin yaradılması {#_2-generate-a-local-network}
 
-Dörd iştirakçıdan ibarət Iroha 3 yerli şəbəkəsi yaradın:
-
-```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
-```
-
-Çıxış qovluğu yaradılmış `genesis.json`, `genesis.signed.nrt`, şəbəkə həmrəyliyi `config.toml` fayllarını, `client.toml`, köməkçi skriptləri və həmin paket üçün dəqiq əmrləri olan yaradılmış `README.md` ehtiva edir.
-
-## 3. Şəbəkə tərəfdaşlarını başlat {#_3-start-peers}
-
-Yaradılmış birdəfəlik yerli şəbəkə üçün, yaradılmış skriptdən istifadə edin:
+Dörd qovşaqlı lokal Iroha 3 şəbəkəsi yaradın:
 
 ```bash
-./localnet/start.sh
+target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Əgər hər bir şəbəkə yoldaşını systemd kimi bir proses menecerinə qoşmaq lazımdırsa, hər bir şəbəkə yoldaşı üçün `./localnet/README.md` da qeyd edilmiş işə salma əmrindən istifadə edin. Hər bir şəbəkə yoldaşının `config.toml` sini, şəxsi açarını, yaddaş qovluğunu və portlarını ayrı saxlayın.
+Çıxış qovluğu yeni və ya boş olmalıdır. Sonra orada yaradılmış `genesis.json` və `genesis.signed.nrt`, hər qovşaq üçün bir `peerN.toml` faylı, `client.toml`, köməkçi skriptlər və məhz həmin dəst üçün dəqiq əmrləri olan yaradılmış `README.md` yerləşir. Hər qovşağın açarları və vəziyyəti `nodes/peerN/` qovluğundadır.
 
-## 4. Şəbəkəni İşlədin {#_4-operate-the-network}
+`0` nömrəli qovşaq Torii üçün 8080, P2P üçün 1337 portundan istifadə edir. Hər növbəti qovşaq növbəti portu götürür. Onları dəyişmək üçün `--base-api-port` və `--base-p2p-port` seçimlərindən istifadə edin.
+
+::: tip
+
+`kagami localnet up` dörd validatorlu şəbəkə yaradır və işə salır, onu sizin üçün Kagami idarə edir. İşə salmalar arasında reyestr saxlanılır. Şəbəkəni idarə etmək üçün `kagami localnet status`, `logs` və `down`, onu istifadədən çıxarmaq üçün isə `kagami localnet reset <NAME>` əmrindən istifadə edin.
+
+:::
+
+## 3. Qovşaqların işə salınması {#_3-start-peers}
+
+Yaradılmış birdəfəlik lokal şəbəkə üçün yaradılmış skriptdən istifadə edin:
+
+```bash
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
+```
+
+Skriptin işə saldığı `iroha3d` icra faylını seçmək üçün `IROHAD_BIN` dəyişənini təyin edin. Hər qovşaq loqunu `peerN.log` faylına yazır.
+
+Hər qovşağı systemd kimi proses menecerinə bağlamaq lazımdırsa, onların hər birini `iroha3d --config <file>` ilə işə salın. Hər qovşağın konfiqurasiya faylını, şəxsi açarlarını, yaddaş qovluğunu və portlarını ayrı saxlayın.
+
+## 4. Şəbəkənin istismarı {#_4-operate-the-network}
 
 Yaradılmış müştəri konfiqurasiyasından istifadə edin:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+target/release/iroha --config ./localnet/client.toml ledger domain list
+target/release/iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-Yerinə yetirilmiş localnet-i dayandırmaq üçün:
+Yaradılmış lokal şəbəkəni bununla dayandırın:
 
 ```bash
-./localnet/stop.sh
+bash ./localnet/stop.sh
 ```
 
-## 5. İstehsal Qeydləri {#_5-production-notes}
+## 5. Qovşaqların ayrı serverlərdə işə salınması {#_5-run-peers-on-separate-hosts}
 
-- İstehsalat üçün yeni şəxsi açarlar yaradın və onları deposun xaricində saxlayın.
-- Hər bir şəbəkə iştirakıçısını eyni imzalanmış blokçeyn başlanğıc əməliyyatı, topologiya, etibarlı şəbəkə iştirakçıları və təsdiqləyici PoPs üzərində razılaşdırmaq.
-- Dinləyici ünvanları yalnız şəbəkə yoldaşı digər maşınlardan əlçatmaz olmalıdırsa, host-lokal interfeyslərə bağlayın.
-- Torii açıqlanması, əsas autentifikasiya, TLS və sürət məhdudiyyəti üçün tərs proxy və ya firewall istifadə edin.
-- Blokçeyn başlanğıcını və ya konsensus topologiyasını dəyişiklikləri tək-şəbəkə həmkarı fayl redaktələri deyil, koordinasiyalı miqrasiyalar kimi qəbul edin.
+Lokal şəbəkə bütün açarları bir maşında saxlayır, ona görə də ondan yalnız inkişaf üçün istifadə edin. Ayrı serverlər üçün hər birində `kagami node init`, bir dəfə isə `kagami network create` əmrini icra edin. Heç bir şəxsi açar öz serverini tərk etmir. [İlk validatorların yaradılması](/az/guide/configure/peer-management.md#create-the-first-validators) bölməsinə əməl edin.
 
-Qablaşdırılmış yerli inkişaf üçün [Başlat Iroha 3](../../get-started/launch-iroha.md) Docker Compose iş axınından istifadə edin.
+Yeni şəbəkənin ilk işə salınması əlavə bir seçim tələb edir:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+Bu seçimi systemd vahidinə yazmayın. Sonrakı hər işə salınmada yalnız bundan istifadə olunur:
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. Real istismar üçün qeydlər {#_6-production-notes}
+
+- Real istismar üçün yeni şəxsi açarlar yaradın və onları repozitoriyadan kənarda saxlayın.
+- Qovşaqların validatorlar və onların sahiblik sübutları barədə eyni məlumata malik olması üçün hər qovşağa eyni `network.toml` faylını və imzalanmış genezis faylını verin.
+- Fayl dəyişdikdə hər işə salmadan əvvəl `iroha3d --config <file> --check-config` əmrini icra edin.
+- Konsensusun təhlükəsizlik qeydlərini (vəziyyət qovluğundakı `kura-sumeragi-records`) ehtiyat nüsxələrə daxil etməyin. Bərpa edilmiş köhnə qeyd validatorun iki dəfə səs verməsinə yol aça bilər.
+- Dinləyici ünvanlarını yalnız qovşağa digər maşınlardan çıxış olmamalı olduqda serverin lokal interfeyslərinə bağlayın.
+- Torii-nin kənara açılması, əsas autentifikasiya, TLS və sorğu tezliyinin məhdudlaşdırılması üçün əks proksidən və ya şəbəkə ekranından istifadə edin.
+- Genezisi və ya validatorların siyahısını tək bir qovşaqda redaktə etməyin. Şəbəkə mövcud olduğu müddətdə onlar dəyişmir.
+
+Konteynerdə lokal inkişaf üçün [Iroha 3-ün işə salınması](../../get-started/launch-iroha.md) səhifəsindəki Docker Compose iş axınından istifadə edin.

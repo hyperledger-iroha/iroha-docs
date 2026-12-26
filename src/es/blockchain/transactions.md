@@ -1,47 +1,111 @@
 ---
 translation_locale: es
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: 7381d8d8b210157ea5e9e4689570f44a5a83682dfd5f7768fe8c8a632ba559e4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Transacciones {#transactions}
 
-Una transacción es una solicitud firmada para ejecutar trabajo en la blockchain. La carga ejecutable puede ser una secuencia ordenada de [instrucciones](./instructions.md), una llamada a contrato, IVM bytecode, o una ejecución IVM comprobada. Véase [Contratos Inteligentes](./smart-contracts.md) para el modelo actual de ejecución de contratos.
+Una **transacción** es una solicitud firmada para ejecutar trabajo en la blockchain. La carga útil ejecutable adopta una de estas formas:
 
-Las transacciones realizan trabajos ejecutables o que cambian el estado. La inspección de solo lectura utiliza consultas firmadas o puntos finales públicos de lectura API y no crea una transacción.
+| Variante de `Executable` | Contenido |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Instructions` | Una secuencia ordenada de [instrucciones](./instructions.md) |
+| `ContractCall` | Una llamada a un punto de entrada de un contrato desplegado |
+| `Batch` | Una combinación ordenada de instrucciones y llamadas a contratos |
+| `Ivm` | Bytecode de IVM que se ejecuta una vez y no se despliega |
+| `IvmProved` | Bytecode de IVM con una prueba de su ejecución. La red no lo acepta: la cola rechaza todas las transacciones de este tipo |
 
-Una transacción admitida en un bloque comprometido se almacena con su resultado de ejecución, incluida una rechazo de ejecución. Las solicitudes rechazadas antes de la admisión en el bloque, como un contenedor de datos inválido o una transacción rechazada por la cola, no se almacenan en un bloque.
+Consulta [Contratos inteligentes](./smart-contracts.md) para conocer el modelo actual de ejecución de contratos.
 
-Para el movimiento de activos que preserva la privacidad, vea [Transacciones anónimas](./anonymous-transactions.md). Las transacciones anónimas utilizan notas de activos protegidas, compromisos, anuladores y pruebas de conocimiento cero en lugar de cambios públicos de saldo de cuenta a cuenta.
+Una transacción es atómica. Todas sus instrucciones y llamadas a contratos surten efecto juntas, en orden, o no lo hace ninguna.
 
-Para pruebas de evidencia sobre efectos de ejecución transparentes seleccionados, consulte [FastPQ](./fastpq.md). FastPQ consume testigos de ejecución después de la ejecución normal de la transacción y construye lotes de prueba deterministas para transiciones de estado compatibles.
+Las transacciones realizan trabajo ejecutable o que cambia el estado. La inspección de solo lectura usa consultas firmadas o endpoints públicos de lectura y no crea una transacción.
+
+Una transacción admitida en un bloque confirmado se almacena con el resultado de su ejecución, incluido un rechazo durante la ejecución. Las solicitudes rechazadas antes de la admisión en un bloque, como un sobre no válido o una transacción que la cola rechaza, no se almacenan en ningún bloque.
+
+## Qué contiene una transacción {#what-a-transaction-contains}
+
+El remitente firma todos estos campos, así que nadie puede cambiarlos por el camino:
+
+| Campo | Significado |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain` | El `NetworkId`, derivado del bloque génesis. Una transacción firmada para una red no es válida en ninguna otra, aunque ambas usen el mismo ID de cadena |
+| `authority` | La cuenta que envía la transacción y cuyos permisos se aplican |
+| `creation_time_ms` | Cuándo creó el cliente la transacción |
+| `time_to_live_ms` | Cuánto tiempo puede esperar la transacción. Después vence. Obligatorio, y de un día como máximo de forma predeterminada |
+| `nonce` | Un número opcional que diferencia dos transacciones que, sin él, serían iguales |
+| `instructions` | La carga útil ejecutable |
+| `fee_payment` | Quién paga las comisiones y el máximo que acepta pagar |
+| `metadata` | [Metadatos](./metadata.md) opcionales |
+| `attachments` | Pruebas opcionales que usan las instrucciones |
+
+`fee_payment` indica la autoridad o un programa de patrocinio del libro mayor. Puede fijar un cobro máximo para cada tipo de comisión y contiene el límite de gas, que es obligatorio cuando la transacción ejecuta un contrato o bytecode de IVM. La firma cubre este límite, así que una transacción nunca puede costar más de lo que aceptó su remitente. Las claves de metadatos `fee_sponsor`, `gas_limit` y `gas_asset_id` se rechazan.
+
+Una cuenta controlada por una sola clave firma una vez. Una cuenta con una política multifirma lleva las firmas de suficientes miembros para cumplir la política.
+
+La red limita el tamaño de cada transacción. Los valores predeterminados son parámetros en la cadena que la gobernanza puede cambiar:
+
+| Parámetro | Valor predeterminado |
+| --------------------- | ------- |
+| `max_signatures` | 16 |
+| `max_instructions` | 100,000 |
+| `ivm_bytecode_size` | 4 MiB |
+| `max_tx_bytes` | 10 MiB |
+| `max_metadata_depth` | 8 |
+| `max_time_to_live_ms` | 1 día |
+
+## Qué le ocurre a una transacción {#what-happens-to-a-transaction}
+
+<FlowScene name="transactionStatus">
+
+1. Un nodo acepta la transacción y la pone en cola.
+2. Un validador la toma de la cola y la incluye en un bloque.
+3. Si se completan todas las instrucciones, la transacción se aprueba.
+4. Si falla una instrucción, la transacción se rechaza y no cambia nada, salvo por la comisión que corresponda.
+5. Si espera más que su tiempo de vida, vence y nunca se ejecuta.
+
+</FlowScene>
+
+| Estado | Significado |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `Queued` | Un nodo aceptó la transacción, que espera un bloque |
+| `Expired` | Esperó más que su tiempo de vida y no se ejecutará |
+| `Approved` | Se ejecutó correctamente en un bloque |
+| `Rejected` | Se ejecutó en un bloque y falló. No cambió nada, salvo por la comisión que corresponda, y el motivo queda almacenado |
+
+Una transacción es definitiva cuando se confirma su bloque, y las consultas ven sus efectos cuando el bloque se aplica. Tanto `submit_transaction_and_wait` del cliente de Rust como `iroha tx status --wait` esperan a ese momento. Una solicitud HTTP aceptada solo significa que un nodo puso la transacción en cola.
+
+Para mover activos preservando la privacidad, consulta [Transacciones anónimas](./anonymous-transactions.md). Las transacciones anónimas usan notas de activos blindados, compromisos criptográficos, anuladores y pruebas de conocimiento cero en lugar de cambios públicos de saldo entre cuentas.
+
+Para obtener evidencia de prueba sobre determinados efectos de ejecución transparentes, consulta [FastPQ](./fastpq.md). FastPQ consume los testigos de ejecución después de la ejecución normal de las transacciones y construye lotes de pruebas deterministas para las transiciones de estado admitidas.
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Usa las rutas del explorador para inspeccionar los bloques públicos recientes Taira y los estados de las transacciones sin una cuenta de firma:
+Usa las rutas del explorador para inspeccionar bloques y estados de transacciones recientes de la red pública Taira sin una cuenta firmante:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/explorer/blocks?page=1&per_page=3' \
+curl -fsS 'https://taira.sora.org/v1/explorer/blocks?limit=3' \
   | jq '{pagination, blocks: [.items[] | {height, hash, transactions_total, transactions_rejected}]}'
 
-curl -fsS 'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=5' \
+curl -fsS 'https://taira.sora.org/v1/explorer/transactions?limit=5' \
   | jq '{pagination, txs: [.items[] | {hash, block, status, executable}]}'
 ```
 
-Para seguir una transacción que su aplicación envió anteriormente, copie el `hash` de la lista e inspeccione la ruta de detalle del explorador:
+El explorador escribe un hash como `hash:<HEX>#<CHECKSUM>`. La ruta de detalle acepta solo la parte hexadecimal, que también es lo que muestran la CLI y los SDK:
 
 ```bash
-TX_HASH='<transaction-hash>'
+TX_HASH='<HEX>'
 
 curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Esto todavía es de solo lectura. Enviar una transacción requiere un contenedor de datos Norito firmado, un ID de cadena correcto, metadatos de tarifas y una cuenta Taira financiada en testnet.
+Esto sigue siendo de solo lectura. Para enviar una transacción se necesita un sobre Norito firmado para la red Taira, el pago de una comisión y una cuenta de Taira con fondos del faucet.
 
-Para los ejemplos con tarifa en Taira, guarde el auxiliar de [Obtener XOR de prueba en Taira](/es/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py` y financie primero al firmante mediante el dispensador público:
+Para los ejemplos en Taira que pagan comisiones, guarda la utilidad del faucet de [Obtener XOR de la red de pruebas en Taira](/es/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) como `taira_faucet_claim.py` y proporciona primero fondos al firmante mediante el faucet público:
 
 ```bash
 export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
@@ -55,59 +119,36 @@ iroha --config ./taira.client.toml ledger asset get \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Si el enigma del servicio de financiamiento de la red de prueba o la ruta de reclamación devuelve `502`, espere y vuelva a intentarlo antes de depurar la transacción en sí.
+Si la ruta del problema de prueba de trabajo o la de reclamación del faucet devuelve `502`, espera y vuelve a intentarlo antes de depurar la propia transacción.
 
-Luego adjunte los metadatos del activo de tarifa Taira al enviar la transacción:
+Después, envía una transacción pequeña. `--fee-payer authority` indica que la cuenta firmante paga la comisión. La CLI pide una cotización al nodo, firma la transacción y espera hasta que se aplica:
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "faucet-funded taira transaction"
+  --fee-payer authority \
+  tx ping --msg "faucet-funded taira transaction"
 ```
+
+Consulta [Enviar y verificar transacciones](/es/cookbook/submit-and-verify-transactions.md) para ver la receta completa.
 
 ## Transacciones sin conexión {#offline-transactions}
 
-Iroha tiene dos flujos de trabajo de transacciones fuera de línea:
+Iroha tiene dos flujos de trabajo para transacciones sin conexión:
 
-- La firma fuera de línea crea una transacción firmada normal mientras el dispositivo de firma está desconectado. La transacción no se procesa hasta que un cliente en línea envía el contenedor de datos firmado a Torii, por lo que todavía necesita el ID de cadena correcto, el principal de autorización, los permisos y las tarifas, y la duración de la transacción.
-- El efectivo sin conexión de Kagemusha recarga una cartera mientras está en línea, admite transferencias de cartera a cartera iniciadas por el receptor mientras ambas carteras están sin conexión, y canjea el estado resultante de la nota cuando el destinatario vuelve a estar en línea.
+- La **firma sin conexión** crea una transacción firmada normal mientras el dispositivo que firma está desconectado. La transacción no se procesa hasta que un cliente en línea envía el sobre firmado a Torii, así que sigue necesitando el ID de red, la autoridad, los permisos, las comisiones y la duración de la transacción correctos.
+- El **efectivo sin conexión de Kagemusha** carga dinero en una billetera mientras está en línea, permite que dos billeteras se paguen entre sí mientras ambas están desconectadas y devuelve más tarde el dinero al libro mayor. El libro mayor no puede ver un pago sin conexión hasta que una billetera vuelve a conectarse. Este flujo de trabajo está implementado, pero todavía no está cualificado para dinero real. Consulta [Pagar sin conexión](/es/blockchain/payments.md#pay-offline).
 
-Torii expone el ciclo de vida completo de Kagemusha bajo `/v1/offline/*`:
+## Crear una transacción {#create-a-transaction}
 
-|Método y endpoint API|Propósito|
-| --- | --- |
-| `GET /v1/offline/readiness` |Evaluar la preparación de Kagemusha para uno `asset_definition_id`|
-| `POST /v1/offline/receiver-lineage` |Resolver la línea de registro activa con prueba vinculante para una solicitud de receptor firmada|
-| `POST /v1/offline/top-up` |Enviar una operación de recarga en línea a fuera de línea firmada|
-| `POST /v1/offline/redeem` |Enviar una operación de canje fuera de línea firmada|
-| `GET /v1/offline/operations/{operation_id}` |Lea el estado canónico de una recarga o redención|
-
-Verifique la preparación del activo antes de construir una operación sin conexión:
-
-```bash
-curl -fsS --get https://taira.sora.org/v1/offline/readiness \
-  --data-urlencode 'asset_definition_id=<canonical_asset_definition_id>' \
-  | jq '{ready, blockers, artifact_set}'
-```
-
-La preparación vincula la billetera al puente activo ABI 21 y al conjunto de artefactos autenticados V4. Las solicitudes de linaje, recarga y redención utilizan archivos tipados `application/x-norito`. Devolución de recarga y redención `202 Accepted` con un encabezado `Location` que apunta al recurso de operación; el ID de operación no nulo incrustado proporciona la clave de idempotencia.
-
-El flujo típico es:
-
-1. Consulta la preparación y detente si `ready` es falso o si se aplica algún bloqueador.
-2. Utilice una billetera tipeada Swift o JVM para construir el archivo de recarga canónico, envíelo y conserve tanto el estado de la nota de entrada como el ID de la operación hasta que la operación alcance un estado final en la cadena.
-3. Resuelva la línea de registro del receptor cuando sea necesario, construya y verifique cada transferencia entre pares de la red localmente, y persista el estado de la nota cifrada antes de reconocer la transferencia.
-4. Cuando el destinatario esté en línea, construya el archivo de redención canónico, envíelo y consulte su recurso de operación hasta completarlo.
-
-El libro mayor de la blockchain no puede observar una transferencia fuera de línea conflictiva hasta que el estado de la nota regrese a través del ciclo de vida en línea. Por lo tanto, la política de billetera y operadora debe hacer cumplir límites de valor, vencimiento, emisores aceptados, almacenamiento local duradero y ventanas de reconciliación.
-
-Aquí hay un ejemplo de cómo crear una nueva transacción con la instrucción `Grant`. En esta transacción, Mouse está otorgando a Alice el rol especificado (`role_id`). Consulte [el ejemplo completo](./permissions.md#register-a-new-role).
+Este es un ejemplo de creación de una transacción nueva con la instrucción `Grant`. En esta transacción, Mouse concede a Alice el rol indicado (`role_id`). Consulta [el ejemplo completo](./permissions.md#register-a-new-role).
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
+// Mouse pays the fee. Get charge limits from a fee quote on a fee-paying network.
+let fee_payment = FeePaymentIntent::authority(Vec::new(), None);
+let grant_role_tx = TransactionBuilder::new(network_id, mouse_id, fee_payment)
     .with_instructions([grant_role])
-    .sign(mouse_private_key);
+    .sign(&mouse_private_key);
 ```
+
+`network_id` procede de la configuración del cliente. En una aplicación, usa el cliente del [tutorial de Rust](/es/guide/tutorials/rust.md), que también cotiza la comisión y envía la transacción.

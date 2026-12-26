@@ -48,4 +48,8 @@ describe('search index rendering', () => {
     const rendered = renderSearchHeadings('# Hidden', { frontmatter: { search: false } }, markdownWithAnchors())
     expect(splitSearchHeadings('hidden.md', rendered)).toEqual([])
   })
+
+  test('treats a page that disappeared during indexing as having no sections', () => {
+    expect(splitSearchHeadings('deleted.md', '')).toEqual([])
+  })
 })

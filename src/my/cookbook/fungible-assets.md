@@ -1,36 +1,36 @@
 ---
 translation_locale: my
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: 29f2bdb390fc93b97f8ed9108634f70e21ba747c8606fb84093d37e9586516c1
+translation_source_hash: d881427c381f087e11c71aa4b28a30b9c7c3671903b5e7edacf4ade308d17f60
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# ငွေကြေးအထောက်အပံ့များ {#fungible-assets}
+# အချင်းချင်း အစားထိုးလဲလှယ်နိုင်သော ပိုင်ဆိုင်မှုများ {#fungible-assets}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-Taira အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်များကို တိုက်ရိုက်စစ်ဆေးပြီး ထုတ်လုပ်သော ဒေသတွင်းကွန်ရက်တစ်ခုတွင် မှတ်ပုံတင်၊ ထုတ်လွှင့်ခြင်း၊ လွှဲပြောင်းခြင်း၊ ဖျက်ဆီးခြင်းနှင့် ငွေကြေးပမာဏ စစ်ဆေးမှု စီးဆင်းမှုကို ပြီးစီးစေရန်။ အဆိုပါချက်ပြနည်းမှာ Single Protocol-Standard unprefixed Base58 Asset Definition IDs များ၊ Domain-qualified aliases များ၊ domainless I105 Account ID များနှင့် explicit fee payment များကို အသုံးပြုသည်။
+ကိုယ်ပိုင်တိုကင်တစ်ခု ဖန်တီးပါ။ Taira ပေါ်ရှိ လက်ရှိပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များကို စစ်ဆေးပါ။ ထို့နောက် ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်တွင် ပိုင်ဆိုင်မှုတစ်မျိုးကို မှတ်ပုံတင်၊ အသစ်ထုတ်ဝေ၊ လွှဲပြောင်း၊ ဖျက်သိမ်းပြီး လက်ကျန်များကို စစ်ဆေးပါ။ ဤလက်တွေ့နမူနာတွင် ရှေ့ဆက်မပါသော စံ Base58 ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် ID များ၊ ဒိုမိန်းပါသော အမည်ပွားများ၊ ဒိုမိန်းမပါသော I105 အကောင့် ID များနှင့် ဝန်ဆောင်ခပေးချေမှုကို အတိအလင်း သတ်မှတ်သည့်နည်းကို သုံးသည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`, `jq`, Python ၃.၁၁ သို့မဟုတ် နောက်ပိုင်း၊ Node.js (၂၄) ၊ current `iroha` CLI.
-- ဖတ်လို့သာရတဲ့ Taira ဝင်ခွင့်။
-- write walkthrough အတွက် ဒေသတွင်းကွန်ရက်တစ်ခုမှ ဖန်တီးထားသော [လွှတ်တင်ခြင်း Iroha](/my/get-started/launch-iroha.md), နှင့်အတူ `./localnet/client.toml` နှင့် Torii အပေါ် `http://127.0.0.1:8080`.
+- `curl`၊ `jq`၊ Node.js 24 နှင့် လက်ရှိ `iroha`၊ `kagami`၊ `musubi` ဘိုင်နရီများ။
+- Taira သို့ ဖတ်ရန်သက်သက် ဝင်ရောက်ခွင့်။
+- အဆင့်ဆင့် ရေးသွင်းသည့် နမူနာအတွက် [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်ထားသည့် စက်တွင်းကွန်ရက်။ ၎င်းတွင် `./localnet/client.toml` ရှိပြီး Torii ကို `http://127.0.0.1:8080` တွင် လည်ပတ်ထားရမည်။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### 1. Taira အဓိပ္ပါယ်ဖွင့်ဆိုချက်များကို cryptographic signer မပါဘဲ စစ်ဆေးပါ။ {#_1-inspect-taira-definitions-without-a-signer}
+### 1. လက်မှတ်ထိုးသူမလိုဘဲ Taira ရှိ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များကို ကြည့်ခြင်း {#_1-inspect-taira-definitions-without-a-signer}
 
-အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်များတွင် ပွင့်လင်းမြင်သာမှုမရှိသော Base58 ID၊ ပြသနာအမည်၊ အရင်းအမြတ်ထုတ်လွှင့်ခြင်း မူဝါဒမူဝါဒ၊ ကိန်းဂဏန်းကျယ်ပြန့်မှု၊ ရွေးချယ်စရာ alias များ၊ ပိုင်ရှင်များနှင့် စုစုပေါင်းအရေအတွက်တို့ ပါဝင်သည်။ တိကျသည့်စာရင်းတွင် ၎င်း၏ပိုင်ရှင်စာရင်းနှင့် ရွေးချယ်စရာ ဒေတာနေရာကဏ္ဍကဏ္ဍလည်းပါဝင်သည်။
+ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များတွင် အတွင်းအချက်အလက်ကို ဖတ်၍မရသည့် Base58 ID၊ ပြသမည့်အမည်၊ အသစ်ထုတ်ဝေနိုင်မှု မူဝါဒ၊ ဂဏန်း၏ ဒဿမနေရာ အရေအတွက်၊ လိုလျှင် ထည့်နိုင်သည့် အမည်ပွား၊ ပိုင်ရှင်နှင့် စုစုပေါင်းပမာဏတို့ ပါသည်။ လက်ကျန်တစ်ခုချင်းစီတွင် ၎င်းကို ကိုင်ဆောင်သည့် အကောင့်နှင့် လိုလျှင် သတ်မှတ်နိုင်သည့် ဒေတာနေရာ အကျုံးဝင်နယ်ပယ်လည်း ပါသည်။
 
 ::: code-group
 
 ```bash [curl]
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/assets/definitions?limit=10' \
-  | jq -r '.items[] \
-    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity] \
+  | jq -r '.items[]
+    | [.id, .name, .mintable, (.spec.scale // "unconstrained"), .total_quantity]
     | @tsv'
 ```
 
@@ -54,58 +54,75 @@ for (const definition of items) {
 
 :::
 
-JavaScript ပုံစံကို `node taira-assets.mjs` ဖြင့် run လုပ်ပါ။ အများပြည်သူအရင်းအမြစ် ID များသည် Base58 တန်ဖိုးများသာရှိပြီး `cookbook_credit#wonderland.universal` ကဲ့သို့သော ဖတ်ရှုနိုင်သည့်တန်ဖိုးတစ်ခုသည် ထို ID တစ်ခုအတွက်အမည်မဖော်လိုပါ ။
+JavaScript ပုံစံကို `node taira-assets.mjs` ဖြင့် လုပ်ဆောင်ပါ။ အများမြင်နိုင်သည့် ပိုင်ဆိုင်မှု ID များသည် Base58 တန်ဖိုးသက်သက် ဖြစ်သည်။ `cookbook_credit#docs.universal` ကဲ့သို့ လူဖတ်လွယ်သည့် တန်ဖိုးမှာ ထို ID များထဲမှ တစ်ခုကို ညွှန်းသည့် အမည်ပွားဖြစ်သည်။
 
-### (၂) ဒေသဆိုင်ရာ ခွင့်ပြုချက် အရေအတွက်နှင့် ရည်ရွယ်ချက် ပြင်ဆင်ပါ။ {#_2-prepare-the-local-authority-and-destination}
+### 2. စက်တွင်းကွန်ရက်ရှိ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်နှင့် လက်ခံမည့်အကောင့်ကို ပြင်ဆင်ခြင်း {#_2-prepare-the-local-authority-and-destination}
 
-Generated Config ထဲက Public Key ကနေ Local Authorization Principle ကို ထုတ်ယူပြီး လက်ခံရရှိသူအဖြစ် အခြားမှတ်ပုံတင်ထားတဲ့ အကောင့်တစ်ခုကို ရွေးပါ။ ပုဂ္ဂလိက သော့ကို ပုံနှိပ်ခြင်းမရှိပါ။
+ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်တိုင်းသည် ဖန်တီးသူပိုင် ဒိုမိန်းတစ်ခုအောက်တွင် ရှိသည်။ စက်တွင်းကလိုင်းယင့်အကောင့်အတွက် ဒိုမိန်းတစ်ခု ရယူပါ။
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-DESTINATION_ACCOUNT="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg source "$SOURCE_ACCOUNT" \
-      '[.items[].id | select(. != $source)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-### (၃) ကိန်းဂဏန်းဆိုင်ရာ အဓိပ္ပါယ်ဖွင့်ဆိုချက်ကို မှတ်ပုံတင်ပါ။ {#_3-register-a-numeric-definition}
+ကလိုင်းယင့်၏ အများသုံးကီးမှ ၎င်း၏ အကောင့် ID ကို တွက်ထုတ်ပြီး ပိုင်ဆိုင်မှုလက်ခံမည့် ဒုတိယအကောင့်ကို ဖန်တီးပါ။ လျှို့ဝှက်ကီးကို ရေးထုတ်မပြပါ။
 
-ဤဒေသတွင်းသာ ID သည်အတည်ပြုသည့် Base58 အရင်းအမြစ်အဓိပ္ပာယ်ဖွင့်ဆိုချက်လိပ်စာတစ်ခုဖြစ်သည်။ အမည်မဖော်လိုသူသည်လူဖတ်နိုင်သော `domain.dataspace` ခန့်မှန်းချက်ကိုပေးသည်။ Scale `2` ကဖွဲကိန်းနှစ်ခုကိုခွင့်ပြုသည်။ `--mint-once` ကိုပယ်ဖျက်ခြင်းအားဖြင့် default `Infinitely` မူဝါဒကိုထိန်းသိမ်းထားပါသည်။
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$DESTINATION_ACCOUNT"
+```
+
+ဤကွန်ရက်တွင် အခြားလက်တွေ့နမူနာကို လုပ်ဆောင်ပြီးသားဆိုလျှင် `musubi`၊ `kagami` နှင့် `account register` ကွန်မန်းများကို ကျော်ပြီး ကိန်းရှင်များကိုသာ သတ်မှတ်ပါ။
+
+### 3. ကိန်းဂဏန်းဖြင့် ဖော်ပြသည့် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် မှတ်ပုံတင်ခြင်း {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` ကဲ့သို့ အမည်ပွားများကြောင့် Base58 ID အစား လူဖတ်လွယ်သည့် အမည်ကို သုံးနိုင်သည်။ ဒိုမိန်းပိုင်ရှင်က ထိုဒိုမိန်းရှိ ပိုင်ဆိုင်မှုအမည်ပွားများကို စီမံရန် ခွင့်ပြုချက်ကို မိမိကိုယ်တိုင် ပေးအပ်နိုင်သည်။
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI က `payload` ကို နေရာလွတ်မပါသည့် [စံအဖြစ် သတ်မှတ်ထားသော JSON](/my/blockchain/metadata.md#json-input-for-the-cli) ပုံစံဖြင့်သာ လက်ခံသည်။
+
+ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်ကို မှတ်ပုံတင်ပါ။ ဒဿမနေရာကို `2` ဟု သတ်မှတ်လျှင် ဒဿမနောက်တွင် ဂဏန်းနှစ်လုံး ထည့်နိုင်သည်။ `--mint-once` ကို ချန်ထားလျှင် မူလသတ်မှတ်ချက်ဖြစ်သည့် `Infinitely` မူဝါဒအတိုင်း ရှိနေမည်။
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
-ASSET_ALIAS='cookbook_credit#wonderland.universal'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
 iroha --config "$LOCAL_CONFIG" \
   --machine \
   --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
   --name cookbook_credit \
   --description 'Local cookbook credit' \
   --alias "$ASSET_ALIAS" \
   --scale 2
 ```
 
-Taira မှာ ဒီ ID ကို ပြန်မသုံးပါနဲ့။ အများပြည်သူ blockchain ကွန်ရက် မှတ်ပုံတင်က ပရိုတိုကော စံတစ်ခုတည်းသော ID အသစ်တစ်ခု၊ သင့်အက်ပလီကေးရှင်းအတွက် သတ်မှတ်ထားတဲ့ Domain / alias တစ်ခု၊ အခွန်ထောက်ပံ့မှု၊ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်ရဲ့ အရင်းအမြစ် မှတ်ပုံတင် ခွင့်ပြုချက် လိုအပ်တယ်။
+ဤ ID သည် သီးသန့်ကွန်ရက်အတွက် နမူနာဖြစ်သည်။ Taira ရှိ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်အတွက် ကိုယ်ပိုင် ID နှင့် ထိုကွန်ရက်တွင် သင့်အကောင့်က ငှားရမ်းထားသည့် ဒိုမိန်း လိုအပ်သည်။ Rust တွင် `AssetDefinitionId::derive_from_components(domain, name)` က သင့်ဒိုမိန်းနှင့် ပိုင်ဆိုင်မှုအမည်မှ မှန်ကန်သော ID ကို တွက်ထုတ်ပေးသည်။
 
-### (၄) ထုတ်ပေးခြင်း၊ လွှဲပြောင်းခြင်းနှင့် ဖျက်ဆီးခြင်း {#_4-mint-transfer-and-burn}
+### 4. အသစ်ထုတ်ဝေခြင်း၊ လွှဲပြောင်းခြင်းနှင့် ဖျက်သိမ်းခြင်း {#_4-mint-transfer-and-burn}
 
-All write commands select the authorization principal as fee payer explicitly. CLI သည် လက်မှတ်ထိုးရန်မတိုင်မီတိကျသော ငွေပေးချေမှုကို ကိုးကားပြီး အလိုအလျောက် စောင့်ဆိုင်းသည်။
+ဒေတာရေးသွင်းသည့် ကွန်မန်းအားလုံးက လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်ကို ဝန်ဆောင်ခပေးသူအဖြစ် အတိအလင်း ရွေးထားသည်။ CLI က လက်မှတ်မထိုးမီ ထိုထရန်ဇက်ရှင်အတိအကျအတွက် ဝန်ဆောင်ခ ခန့်မှန်းချက်ကို ရယူပြီး မူလသတ်မှတ်ချက်အရ ရလဒ်ကို စောင့်သည်။
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -131,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-ဖျက်ဆီးပြီးနောက် source balance `64.50` ၊ destination balance `25.50` နဲ့ total quantity `90.00` ကိုမျှော်လင့်ပါ။
+ဖျက်သိမ်းပြီးနောက် မူလအကောင့်လက်ကျန် `64.50`၊ လက်ခံအကောင့်လက်ကျန် `25.50` နှင့် စုစုပေါင်းပမာဏ `90.00` ဖြစ်သင့်သည်။
 
-::: warning ခွင့်ပြုချက် ကန့်သတ်ချက်
+::: warning ခွင့်ပြုချက် အကျုံးဝင်သည့် နယ်ပယ်
 
-Taira တွင် faucet-derived `taira.tx-metadata.json` ကိုထည့်ပြီး စာရေးတိုင်းအတွက် `--fee-payer authority` ကိုအသုံးပြုပါ။ မှတ်ပုံတင်ခြင်းနှင့်ထုတ်ပေးခြင်းသည် တက်ကြွသော validator ၏ ခွင့်ပြုချက်များကိုလိုအပ်သည်။ လွှဲပြောင်းခြင်းနှင့်ဖျက်သိမ်းခြင်းသည် အရင်းအမြစ်လက်ကျန်ထက်က ခွင့်ပြုမှုဦးရေကိုလိုအပ်သည်။ testnet မှထောက်ပံ့ထားသောစာရင်းသည် အလိုအလျောက် ထုတ်ပေးသူမဟုတ်ပါ။
+ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်ကို မှတ်ပုံတင်ရန် ၎င်း၏ဒိုမိန်းကို ပိုင်ဆိုင်ရမည်။ သတ်မှတ်ချက်ပိုင်ရှင်က ထိုပိုင်ဆိုင်မှုကို အသစ်ထုတ်ဝေနိုင်ပြီး `CanMintAssetWithDefinition` ဖြင့် အခြားအကောင့်ကိုလည်း အသစ်ထုတ်ဝေခွင့် ပေးနိုင်သည်။ လွှဲပြောင်းရန်နှင့် ဖျက်သိမ်းရန် မူလလက်ကျန်ကို စီမံခွင့်ရှိရမည်။
 
 :::
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-ဒီ post-state မေးမြန်းချက်တွေဟာ အောင်မြင်မှု သတ်မှတ်ချက်ပါ၊ တင်ပြရေး ပရိုတိုကောရဲ့ ရလဒ် မှတ်တမ်းတစ်ခုတည်းက မဟုတ်ဘူး။
+သက်ဆိုင်ရာ လက်ကျန်နှစ်ခုစလုံးကို ဖတ်ပြီးနောက် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်ကို ဖတ်ပါ။ လုပ်ဆောင်ပြီးနောက် အခြေအနေကို သိရန် ပို့သည့် ဤဒေတာဖတ်ရန် တောင်းဆိုချက်များ၏ ရလဒ်ဖြင့် အောင်မြင်မှုကို ဆုံးဖြတ်သည်။ တင်သွင်းမှု အတည်ပြုမှတ်တမ်းတစ်ခုတည်းဖြင့် မလုံလောက်ပါ။ နောက်ဆုံးကွန်မန်းက ကိုင်ဆောင်သူအားလုံးကို စာရင်းပြသည်။
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -154,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-အဆိုပြုချက်များတွင် ကိန်းဂဏန်းတန်ဖိုးများကို fixed-point decimals များအဖြစ် နှိုင်းယှဉ်သင့်ပြီး binary floating-point values များမဟုတ်ဘဲ definition ID နှင့် account ကို စစ်ဆေးသင့်ပါသည်။
+အက်ပ်တွင် မှန်မမှန် စစ်ဆေးရာ၌ ဂဏန်းတန်ဖိုးများကို နှစ်အခြေခံ ဒဿမအမှတ်ရွေ့ကိန်းများအဖြစ် မနှိုင်းယှဉ်ဘဲ ဒဿမနေရာ ပုံသေထားသည့် ဆယ်အခြေခံကိန်းများအဖြစ် နှိုင်းယှဉ်သင့်သည်။ အကောင့်အပြင် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်၏ ID ကိုလည်း စစ်ဆေးအတည်ပြုသင့်သည်။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- `#` ကိုပါဝင်သော ID သည် ပရိုတိုကုတ်စံညွှန်းအရ အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုမှု ID တစ်ခုမဟုတ်ဘဲ အမည်မဖော်လိုသူ (သို့) ဘိလပ်မြေညီမျှခြင်း စာလုံးတစ်လုံးဖြစ်သည်။ Base58 တန်ဖိုးကို `--definition` ဖြင့်သုံးပြီး (သို့) ချိတ်ဆက်ထားသည့် alias ကို `--definition-alias` ဖြင့် ဖြတ်သန်းပါ။
-- `Scale` အမှားတွေက အဓိပ္ပါယ်ဖွင့်ဆိုချက်က ခွင့်ပြုတာထက် အရေအတွက်တစ်ခုမှာ နံပါတ်ပိုင်းအရေအတွက် ပိုများတယ်လို့ ဆိုလိုတာပါ။
-- `Mintability` ပယ်ချခြင်းဆိုသည်မှာ `Once`၊ `Not` သို့မဟုတ် `Limited(n)` မူဝါဒများ ထုတ်လွှင့်မှု ကုန်ဆုံးသွားပြီ (သို့မဟုတ်) ခွင့်ပြုထားခြင်းမရှိပါ။ သမိုင်းကို ပြန်မရေးပါနဲ့။ အဓိပ္ပါယ်သတ်မှတ်ချက် မေးမြန်းချက်ဖြင့်ပြန်ပို့သော မူဝါဒကိုအသုံးပြုပါ။
-- အဆင့် (၂) မှာ မှတ်ပုံတင်မှတ်တိုင်စာရင်းကို ကြံစည်ရွေးချယ်ခြင်း။ အရင်းအမြစ်ဝင်ငွေက `ExplicitOnly` ဆိုပါက၊ ခွင့်ပြုထားသော စာရင်းမှတစ်ဆင့် ရည်မှန်းချက်လက်ကျန်ကို စီမံခန့်ခွဲပါ။ CLI အမည်တူစောင့်သည် အကောင့် သို့မဟုတ် ငွေစာရင်းကို မှတ်ပုံတင်ခြင်းမရှိဘဲ အခြားညွှန်ကြားချက်တစ်ခု ထပ်ဖြည့်ခြင်းအစား abort လုပ်သည်။
-- ပုံမှန် သင်ကြားမှု အောင်မြင်မှု မတိုင်မီမှာ အခွန်ကို ငြင်းပယ်ခံရမှာပါ။ ငွေပေးချေသူကို ရွေးချယ်ပါ၊ ကွန်ရက်ရဲ့ အခွန်အရင်းအမြစ် metadata ကိုသုံးပြီး ၎င်းရဲ့စာရင်းကို စစ်ဆေးပါ။
-- Fixed local definition ကို အရင် run တစ်ခုကတည်းက ရှိပြီးသားဆိုရင်, အသစ်ဖန်တီးထားတဲ့ localnet ကိုစတင်လိုက်ပါ (သို့) တည်ဆဲအခြေအနေကို ဆက်လုပ်ပါ။ Base58 ID အတွက် မှားယွင်းတဲ့ ကျပန်း string ကို ဘယ်တော့မှ အစားထိုးမထားပါနဲ့.
+- `#` ပါသော ID သည် အမည်ပွား သို့မဟုတ် လက်ကျန်တစ်ခုကို တိုက်ရိုက်ညွှန်းသည့် တန်ဖိုးဖြစ်ပြီး စံပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် ID မဟုတ်ပါ။ `--definition` တွင် Base58 တန်ဖိုးသက်သက်ကို သုံးပါ သို့မဟုတ် `--definition-alias` တွင် ချိတ်ထားသည့် အမည်ပွားကို ထည့်ပါ။
+- `Scale` အမှားသည် ပမာဏတစ်ခုတွင် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်က ခွင့်ပြုသည်ထက် ဒဿမနောက်ရှိ ဂဏန်းအရေအတွက် ပိုများနေကြောင်း ဖော်ပြသည်။
+- `Mintability` ကြောင့် ငြင်းပယ်ခံရလျှင် `Once`၊ `Not` သို့မဟုတ် `Limited(n)` မူဝါဒအရ အသစ်ထုတ်ဝေခွင့် ကုန်သွားခြင်း သို့မဟုတ် အသစ်ထုတ်ဝေခွင့် မရှိခြင်း ဖြစ်သည်။ ယခင်မှတ်တမ်းများကို ပြန်မရေးပါနှင့်။ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်ကို ဖတ်ရန် တောင်းဆိုရာမှ ပြန်ရသည့် မူဝါဒကို သုံးပါ။
+- မူလသတ်မှတ်ချက်အရ မှတ်ပုံမတင်ထားသည့် အကောင့် ID သို့ လွှဲပြောင်းလျှင် ထိုအကောင့်ကို ဖန်တီးပေးသည်။ ကွန်ရက်က ဤလုပ်ဆောင်ချက်ကို ပိတ်ထားနိုင်သဖြင့် အဆင့် 2 တွင် လက်ခံမည့်အကောင့်ကို အရင်မှတ်ပုံတင်သည်။
+- `Can't register asset definition` ဆိုလျှင် လက်မှတ်ထိုးသူက `--domain` ပါ ဒိုမိန်းကို မပိုင်ပါ။ `CanManageAssetDefinitionAlias` ဆိုင်ရာ အမှားပြလျှင် အမည်ပွားအတွက် ခွင့်ပြုချက် ပေးအပ်မထားပါ။
+- ဝန်ဆောင်ခကြောင့် ငြင်းပယ်ခြင်းသည် ညွှန်ကြားချက် မလုပ်ဆောင်မီ ဖြစ်ပေါ်သည်။ ဝန်ဆောင်ခပေးသူကို ရွေးပြီး ၎င်း၏ XOR လက်ကျန်ကို စစ်ဆေးပါ။
+- ယခင်က လုပ်ဆောင်ခဲ့သဖြင့် စက်တွင်း၌ အသေသတ်မှတ်ထားသည့် ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် ရှိပြီးသားဆိုလျှင် စက်တွင်းကွန်ရက်အသစ် ထုတ်လုပ်၍ စတင်ပါ သို့မဟုတ် ရှိပြီးသားအခြေအနေမှ ဆက်လုပ်ပါ။ Base58 ID နေရာတွင် ပုံစံမမှန်သည့် ကျပန်းစာသားတွဲကို မည်သည့်အခါမျှ အစားမထိုးပါနှင့်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [Asset lifecycle integration tests at the pinned source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs)
-- [Rust ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ်ကို ပြန်လည်သုံးသပ်မှုမှာ ရင်းနှီးမြှုပ်နှံမှု တည်ဆောက်ပုံဥပမာများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
-- [ပိုက်ဆံများ](/my/blockchain/assets.md)
-- [ညွှန်ကြားချက်](/my/blockchain/instructions.md)
-- [ခွင့်ပြုချက် လက်မှတ်များ](/my/reference/permissions.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ပိုင်ဆိုင်မှုသက်တမ်းတစ်လျှောက် ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/asset.rs)
+- [ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Rust ဖြင့် ပိုင်ဆိုင်မှု တည်ဆောက်သည့် နမူနာများ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/examples/tutorial.rs)
+- [ပိုင်ဆိုင်မှုများ](/my/blockchain/assets.md)
+- [ညွှန်ကြားချက်များ](/my/blockchain/instructions.md)
+- [ခွင့်ပြုချက်တိုကင်များ](/my/reference/permissions.md)
 - [JavaScript နှင့် TypeScript](/my/guide/tutorials/javascript.md)

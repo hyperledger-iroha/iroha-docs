@@ -1,69 +1,72 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
 ## Һөҙөмтә {#outcome}
 
-Taira NFT дәүләтен тикшерегеҙ, һуңынан генерируйылған локаль селтәрҙә уникаль NFT исемлеген теркәгеҙ, яңыртығыҙ, күсерегеҙ һәм һорағыҙ. Эш ағымы тулыһынса квалификациялы `name$domain.dataspace` NFT ID һәм каноник I105 хужаһын ҡуллана IDs.
+Taira-ла NFT торошон ҡарап сығығыҙ, шунан үҙегеҙ булдырған локаль селтәрҙә уникаль NFT теркәгеҙ, уны яңыртығыҙ, күсерегеҙ һәм уҡыу һорауын ебәрегеҙ. Был ғәмәлдәрҙә NFT өсөн тулы `name$domain.dataspace` рәүешендәге ID һәм хужаларҙың каноник I105 ID ҡиммәттәре ҡулланыла.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 йәки унан һуңғы, һәм ток `iroha` CLI.
-- Taira уҡырға ғына инеү мөмкинлеге.
-- Яҙыу өсөн, локаль селтәр булдырылған [Ҡулланыу Iroha](/ba/get-started/launch-iroha.md), менән `./localnet/client.toml` һәм Torii тураһында `http://127.0.0.1:8080`.
+- `curl`, `jq` һәм `iroha`, `kagami`, `musubi` башҡарылма файлдарының ағымдағы версиялары.
+- Taira-ла уҡыу хоҡуғы ғына.
+- Яҙыу өсөн — [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр, уның `./localnet/client.toml` файлы һәм `http://127.0.0.1:8080` адресында эшләгән Torii.
 
 ## Аҙымдар {#steps}
 
-### 1. Taira йәмәғәт йыйылмаһын тикшерегеҙ {#_1-inspect-the-public-taira-collection}
+### 1. Taira-лағы асыҡ коллекцияны ҡарау {#_1-inspect-the-public-taira-collection}
 
-Буш бит уңышлы уҡыла: был һоралған биттең күренеп торған NFTs юҡ тигәнде аңлата.
+Буш бит — уҡыуҙың уңышлы һөҙөмтәһе. Ул һоралған биттә һеҙгә күренгән NFT булмауын аңлата.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs - һанлы баланстар түгел, ә уникаль яҙмалар. Уларҙа ID, бер хужа һәм компакт `content` метамәғлүмәт картаһы бар.
+NFT — уникаль яҙмалар, улар һан менән күрһәтелгән баланс түгел. Һәр яҙманың ID-һы, бер хужаһы һәм JSON ҡиммәттәренән торған бәләкәй һүҙлеге бар. Коллекцияла был һүҙлек `metadata` тип, ә NFT яҙмаһында һәм `iroha` CLI интерфейсында `content` тип атала.
 
-### 2. урындағы хужаны әҙерләгеҙ IDs {#_2-prepare-local-owner-ids}
+### 2. Хужаларҙың локаль ID ҡиммәттәрен әҙерләү {#_2-prepare-local-owner-ids}
 
-Яҙыу миҫалында теркәлгән `wonderland.universal` домен ҡулланыла. Конфигурацияланған хакимиәтте уның шәхси асҡысын асып тормайынса сығарығыҙ, һуңынан күсереү тәғәйенләнеше булараҡ башҡа теркәлгән иҫәпте һайлағыҙ.
+NFT доменға ҡарай, һәм домен хужаһы унда NFT теркәй ала. Локаль клиент аккаунты өсөн домен алығыҙ:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` сепараторы NFT текст формаһына ҡарай. тулы `wonderland.universal` домен һәм мәғлүмәт киңлеге суффиксын һаҡлағыҙ.
+Клиенттың йәшерен асҡысын күрһәтмәйенсә, аккаунт ID-һын иҫәпләп сығарығыҙ, шунан NFT ҡабул итәсәк икенсе аккаунт булдырығыҙ:
 
-### 3. NFT исемлеген тәүге йөкмәткеһе менән теркәгеҙ. {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI башланғыс JSON объектты стандарт кертеүҙән уҡый. Хәҙерге вәкәләтле иҫәп хужаһына әйләнә.
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+Был селтәрҙә башҡа практик миҫалды үтәгән булһағыҙ, `musubi`, `kagami` һәм `account register` командаларын төшөрөп ҡалдырығыҙ, үҙгәреүселәргә генә ҡиммәт бирегеҙ.
+
+`$` айырғысы NFT-ның текст рәүешендәге яҙмаһына инә. Домен менән мәғлүмәт киңлеген күрһәткән `docs.universal` ялғауын тулыһынса һаҡлағыҙ.
+
+### 3. NFT-ны башланғыс эстәлеге менән теркәү {#_3-register-the-nft-with-initial-content}
+
+CLI башланғыс JSON объектын стандарт инеү ағымынан уҡый. Ағымдағы вәкәләтле аккаунт хужа булып китә.
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. Мәҡәләләр картаһын яңыртыу {#_4-update-the-content-map}
+### 4. Эстәлек һүҙлеген яңыртыу {#_4-update-the-content-map}
 
-Метамәғлүмәт ҡиммәттәрен JSON. Ключты индереү йәки был бер яҙманы алмаштырыу; ул бөтә NFT яҙмаһын алмаштыра алмай.
+Метамәғлүмәттәрҙең ҡиммәттәре JSON форматында бирелә. Асҡысҡа ҡиммәт биргәндә ошо бер яҙма ғына өҫтәлә йәки алмаштырыла, NFT яҙмаһы тотош алмаштырылмай.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. Милек хоҡуғын күсереү {#_5-transfer-ownership}
+### 5. Хужалыҡ хоҡуғын тапшырыу {#_5-transfer-ownership}
 
-Ҡанунлы ике тәьмин итеү I105 иҫәбенә IDs. Алма-аяһы ҡулланыр алдынан хәл ителергә тейеш. `--from` йәки `--to`.
+Ике аккаунттың да каноник I105 ID ҡиммәттәрен күрһәтегеҙ. Псевдонимды `--from` йәки `--to` ҡиммәте итеп ҡулланыр алдынан уға ярашлы адресты табырға кәрәк.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -102,70 +105,74 @@ iroha --config "$LOCAL_CONFIG" \
 
 ::: warning Рөхсәт сиктәре
 
-Taira, һәр яҙыу шулай уҡ кәрәк `--metadata ./taira.tx-metadata.json` һәм асыҡтан-асыҡ түләү түләүсе. теркәү, күсереү, алып ташлау һәм метамәғлүмәт яңыртыуҙар тикшерелә актив эшләү ваҡыты (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` һәм `CanModifyNftMetadata` дифолт рөхсәт өҫкө йөҙөндә). Үҙ ҡушымтаһына тәғәйенләнгән доменды ҡулланығыҙ йәки был локаль селтәрҙә үтә.
+Шул уҡ командалар Taira-ла `taira.client.toml` файлы һәм аккаунтығыҙ унда ҡуртымға алған домен менән дә эшләй. Доменға йәки NFT-ға эйә булмаған аккаунтҡа тейешле ғәмәл өсөн аныҡ рөхсәт кәрәк. Ул — `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` йәки `CanModifyNftMetadata`.
 
 :::
 
-Контрактҡа ҡараған эш ағымдары өсөн Kotodama NFT тип яҙылған хост саҡырыуҙарын асыҡлай. түбәндәгеләр - фиксированная тормош циклының һынау мәғлүмәттәре һәм үтәлгән фиктив IVM документация һынауы:
+### 6. Контрактта NFT ҡулланыу {#_6-use-nfts-in-a-contract}
+
+Контракт үҙе идара иткән процестар өсөн Kotodama NFT менән эшләүсе, типтары билдәләнгән хост функцияларын саҡырыу мөмкинлеген бирә. Был миҫалда NFT теркәлә, күсерелә, эстәлеге яңыртыла һәм үҙе юйыла:
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-Ике нығытылған I105 ҡиммәте — төп проекттың һынау мәғлүмәттәре; һынау мөхите башҡарыу алдынан тәғәйенләнеш иҫәбен теркәй. Улар CLI ҡулланмаһындағы `CURRENT_OWNER` һәм `NEW_OWNER` түгел. Ҡушымта килешеүе өсөн уның ысын каноник иҫәптәрен күрһәтегеҙ, һуңынан [Аҡыллы килешеүҙәр](./smart-contracts.md) аша уны компиляциялағыҙ, һынағыҙ, урынлаштырығыҙ һәм саҡырығыҙ. Тикшерелмәгән байт-кодты Taira-ға ебәрмәгеҙ; килешеүҙең үтәлеше һаман да башҡарыу мөхите авторизацияһын үтеүен иҫтә тотоғоҙ.
+Алдан бирелгән ике аккаунттың ID ҡиммәттәре һынау өсөн тәғәйенләнгән. Улар CLI буйынса аҙымлап бирелгән миҫалдағы `CURRENT_OWNER` һәм `NEW_OWNER` түгел. Ҡушымта контрактында аккаунттарҙы аргумент итеп алығыҙ, шунан [Смарт-контракттар](./smart-contracts.md) бүлеге буйынса уны компиляциялағыҙ, һынағыҙ, йәйелдерегеҙ һәм саҡырығыҙ. Контракт реестрҙа үҙ аккаунты исеменән эш итә, шуға күрә был аккаунтҡа домен һәм NFT менән идара итеү вәкәләте кәрәк.
 
 ## Тикшереү {#verify}
 
-NFT туранан-тура уҡығыҙ һәм уның хужаһы үҙгәргәнен раҫлағыҙ, шул уҡ ваҡытта уның йөкмәткеһе ҡушылып ҡала:
+NFT-ны туранан-тура уҡығыҙ һәм хужаһының үҙгәреүен, ә эстәлегенең уға беркетелгән килеш ҡалыуын тикшерегеҙ:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-Әгәр ҙә CLI документтарҙы сығанаҡ конвертына төрөп, JSON бер тапҡыр һәм йөкмәткеле раҫлау NFT объекты. авторитетлы инварианттар: `id`, `owned_by`, һәм `content`.
+Аккаунтҡа ҡараған бөтә NFT яҙмаларын табыу өсөн коллекцияны фильтрлағыҙ:
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- `name$domain` универсаль мәғлүмәт киңлегенә ҡайһы бер parsers default була ала, әммә Cookbook һәм ҡушымтаһы IDs асыҡтан-асыҡ `name$domain.dataspace` формаһын ҡулланырға тейеш.
-- Бер үк NFT ID ҡабатланған теркәлеү кире ҡағыла. Айырым яҙма өсөн яңы локаль селтәрҙе ҡулланығыҙ йәки тотороҡло яңыһын һайлағыҙ ID.
-- Метамәғлүмәт индереү стандарт инеү ваҡытында JSON булып торорға тейеш. JSON цитатаһы булмаған ҡаплама штрих метамәғлүмәттәр ҡиммәте түгел.
-- Хәҙерге хужанан башҡа иҫәпкә ҡул ҡуйылған күсереүгә теүәл рөхсәт кәрәк; `--from` үҙгәреүе имзалаусыны үҙгәртмәй.
-- Трансферҙан һуң, төп клиентҡа NFT -ны үҙгәртергә йәки теркәүҙән баш тартырға рөхсәт ителмәйәсәк. Яңы хужаның ҡултамғасы йә рәсми контроллер ҡулланырға мөмкин.
-- Taira буш ҡайтарырға мөмкин NFT йыйып алыу. `items: []` дәлил булараҡ, NFT күрһәтмәләре юҡ.
+- NFT ID-һын һәр ваҡыт тулы `name$domain.dataspace` рәүешендә яҙығыҙ. Команда интерпретаторы `$` билдәһен үҙгәреүсенең ҡиммәтенә алмаштырмаһын өсөн яҙманы бер ҡатлы тырнаҡтар эсенә алығыҙ.
+- Бер үк NFT ID-һын ҡабаттан теркәү кире ҡағыла. Яңы локаль селтәр ҡулланығыҙ йәки айырым яҙма өсөн үҙгәрмәйәсәк яңы ID һайлағыҙ.
+- Метамәғлүмәттәр стандарт инеү ағымына дөрөҫ JSON форматында бирелергә тейеш. Команда интерпретаторында JSON ҡағиҙәләре буйынса тырнаҡ эсенә алынмаған символдар теҙмәһе метамәғлүмәт ҡиммәте булып иҫәпләнмәй.
+- Күсереүгә ағымдағы хужанан башҡа аккаунт ҡул ҡуйһа, тап ошо ғәмәлгә рөхсәт кәрәк. `--from` ҡиммәтен үҙгәртеү ҡул ҡуйыусыны үҙгәртмәй.
+- Күсергәндән һуң элекке клиенттың NFT-ны үҙгәртеү йәки теркәүҙән төшөрөү хоҡуғы ҡалмауы мөмкин. Яңы хужаның ҡул ҡуйыусыһын йәки тейешле вәкәләт бирелгән идара итеүсене ҡулланығыҙ.
+- Taira буш NFT коллекцияһын ҡайтара ала. `items: []` яуабын NFT инструкцияларын ҡулланып булмауына иҫбатлау тип ҡабул итмәгеҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [NFT интеграция һынауҙары ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT Ҡунаҡсы саҡырыу һынауҙар ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Дөрөҫ Kotodama NFT тормош циклының һынау мәғлүмәттәре ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/ba/blockchain/nfts.md)
-- [Метамәғлүмәттәре](/ba/blockchain/metadata.md)
+- [Беркетелгән коммитта NFT өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [Беркетелгән коммитта Kotodama аша NFT өсөн хост функцияларын саҡырыу һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Беркетелгән коммитта Kotodama телендә NFT йәшәү циклын теүәл ҡабатлау өсөн һынау мәғлүмәттәре](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/ba/blockchain/nfts.md)
+- [Метамәғлүмәттәр](/ba/blockchain/metadata.md)
 - [Инструкциялар](/ba/blockchain/instructions.md)
-- [Разрешение токендары](/ba/reference/permissions.md)
+- [Рөхсәт токендары](/ba/reference/permissions.md)

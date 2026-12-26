@@ -1,53 +1,54 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/security-and-access.md
-translation_source_hash: f0163734d618d91337b437da703743014d01c57c4cb603fbc2e66316f3654779
+translation_source_hash: ee909402374fdbf7b9b23667693ed8074299f54a05445581c176013070868613
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Xavfsizlik va kirish {#security-and-access}
+# Xavfsizlik va kirish huquqi {#security-and-access}
 
-Iroha dagi xavfsizlik amaliyoti tor vakolat prinsipi, nazorat qilinadigan kalit saqlash, ochiq tarmoq taʼsirini va audit qilinadigan o‘zgarishlarga asoslangan bo‘lishi kerak.
+Iroha-da xavfsizlik amaliyoti tor vakolatlar, kalitlarni nazorat ostida saqlash, tarmoq ochiqligini aniq belgilash va audit qilsa bo‘ladigan o‘zgarishlarga asoslanishi kerak.
 
-## Kalitni saqlash {#key-custody}
+## Kalitlarni saqlash {#key-custody}
 
-- Ishlab chiqarish kalitlarini ishlab chiqarish darajasidagi entropiya bilan yarating va shaxsiy kalitlarni repozitoriyalar, muammo kuzatuvchi tizimlar, so'rovlar, chat yozuvlari va CI chiqishidan tashqarida saqlang.
-- Mijozlar, tarmoq tengdoshlar, blokcheyn asosiy imzo, validatorlar, to‘lov homiylari va texnik hisoblar uchun alohida kalit materialidan foydalaning.
-- Kalitlarni yozma jarayon bo‘yicha aylantiring va jonli hodisadan oldin tiklashni mashq qiling.
-- Joylashtirish xavfi buni talab qilganda, yuqori qiymatga ega imzolash kalitlari uchun apparat yoki operatsion tizim tomonidan qo‘llab-quvvatlanadigan saqlashdan foydalaning.
+- Ishlab chiqarish kalitlarini ishlab chiqarish darajasidagi entropiya bilan yarating va maxfiy kalitlarni repozitoriylar, vazifalarni kuzatish tizimlari, promptlar, chat jurnallari va CI chiqishidan tashqarida saqlang.
+- Mijozlar, tugunlar, genezisni imzolash, validatorlar, komissiya homiylari va texnik hisoblar uchun alohida kalitlardan foydalaning.
+- Kalitlarni yozma tartib bo‘yicha almashtiring va tiklashni haqiqiy hodisadan oldin mashq qiling.
+- Joylashtirish xavfi buni oqlasa, yuqori qiymatli imzolash kalitlari uchun apparat yoki operatsion tizim himoyasidagi ombordan foydalaning.
 
 [Kriptografik kalitlarni yaratish](/uz/guide/security/generating-cryptographic-keys.md) va [Kriptografik kalitlarni saqlash](/uz/guide/security/storing-cryptographic-keys.md) bo‘limlariga qarang.
 
 ## Ruxsatlar {#permissions}
 
-- Ish oqimini qo‘llab-quvvatlaydigan eng kichik ruxsat tokeni yoki rolni bering.
-- Xizmatlar, triggerlar, agentlar va avtomatlashtirish uchun bag‘ishlangan texnik hisoblarni afzal ko‘ring. Shaxsiy operator hisobingiz orqali uzoq muddat ishlaydigan avtomatlashtirishni bajarishdan saqlaning.
-- Ishlab chiqarishga ishga tushirishdan oldin tarmoq tengdoshini boshqarish, metama'lumotlarni o'zgartirish, chiqarish, yo'q qilish, trigger ro'yxatdan o'tkazish, bajaruvchi o'zgarishlari va SORA/Nexus boshqaruv huquqlarini ko'rib chiqing.
-- Ularni talab qilgan texnik xizmat oynasi yoki ko‘chirishdan so‘ng vaqtinchalik ruxsatlarni bekor qiling.
+- Ish jarayoniga yetadigan eng kichik ruxsat tokeni yoki rolni bering.
+- Xizmatlar, triggerlar, agentlar va avtomatlashtirish uchun alohida texnik hisoblarni afzal ko‘ring. Uzoq vaqt ishlaydigan avtomatlashtirishni operatorning shaxsiy hisobi orqali yuritmang.
+- `CanManagePeers`, `CanManageRoles` va `CanUpgradeExecutor` ruxsatlari kimda bo‘lishini genezisda hal qiling. Standart ijrochi ularni keyinroq berishga hech kimga yo‘l qo‘ymaydi.
+- Ishlab chiqarish muhitida ishga tushirishdan oldin tugunlarni boshqarish, metama’lumotlarni o‘zgartirish, zarb qilish, yo‘q qilish, triggerlarni ro‘yxatdan o‘tkazish, ijrochini o‘zgartirish va SORA/Nexus boshqaruvi ruxsatlarini ko‘rib chiqing.
+- Vaqtinchalik ruxsatlarni ular kerak bo‘lgan texnik xizmat oynasi yoki migratsiya tugagandan keyin bekor qiling.
 
-Buni [Ruxsatlar](/uz/blockchain/permissions.md) va [Ruxsat tokenlari](/uz/reference/permissions.md) ko‘ring.
+[Ruxsatlar](/uz/blockchain/permissions.md) va [Ruxsat tokenlari](/uz/reference/permissions.md) sahifalariga qarang.
 
-## Tarmoqni namoyon qilish {#network-exposure}
+## Tarmoqdagi ochiqlik {#network-exposure}
 
-- Atrof-muhitga muvofiq peer-to-peer, Torii, telemetriya va operator yo‘llarini cheklang. Jamoat o‘qish huquqi jamoat yozish yoki operator huquqini anglatmaydi.
-- VPNs, firewall-lar, teskari proksi-lar, TLS yakunlanishi va tezlik cheklovlarini joylashtirish uchun mos bo'lgan joylarda ishlating.
-- Oddiy autentifikatsiya ma’lumotlari, proksi tokenlari va uzatilgan sarlavhalarni repozitoriydagi konfiguratsiyaga kiritmang.
-- Ruxsatsiz mijozlar cheklangan yo'nalishlarga kira olmasligini sinash.
+- Tugunlararo, Torii, telemetriya va operator marshrutlarini muhitga qarab cheklang. O‘qish ommaga ochiq bo‘lishi yozish yoki operator marshrutlariga kirish ham ochiq ekanini anglatmaydi.
+- Joylashtirishga mos joylarda VPN, xavfsizlik devorlari, teskari proksilar, TLS ulanishini tashqi chegarada yakunlash va so‘rovlar tezligi cheklovlaridan foydalaning.
+- Oddiy autentifikatsiya ma’lumotlari, proksi tokenlari va uzatilgan sarlavhalarni repozitoriyga kiritiladigan konfiguratsiyaga qo‘shmang.
+- Ruxsatsiz mijozlar cheklangan marshrutlarga yetib bora olmasligini sinab ko‘ring.
 
-Buni [Virtual Shaxsiy Tarmoqlar](/uz/guide/security/vpn.md) va [Torii API oxir nuqtalar](/uz/reference/torii-endpoints.md) ko‘ring.
+[Virtual xususiy tarmoqlar](/uz/guide/security/vpn.md) va [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md) sahifalariga qarang.
 
-## Firibgarlik va suiiste’molni nazorat qilish {#fraud-and-abuse-monitoring}
+## Firibgarlik va suiiste’mol monitoringi {#fraud-and-abuse-monitoring}
 
-- Kutilmagan aktiv harakatlari, ruxsat berishlar, trigger o'zgarishlari, tarmoq hamkorlari o'zgarishlari va takroriy rad etilgan tranzaksiyalar uchun blockchain jurnal hodisalarini va operatsion signallarni kuzatib boring.
-- Dalillarni tranzaksiya kriptografik xeshlarida, blok balandliklarida, voqea yozuvlarida, jurnallarda va holat snapshotslarida saqlang.
-- Yo'nalish ogohlantirishlarini ta'sirlangan aktivlar yoki ish jarayonlari uchun javobgar bo'lgan xavfsizlik, operatsiyalar va biznes egalarga yuboradi.
+- Aktivlarning kutilmagan ko‘chishi, ruxsat berilishi, triggerlar va tugunlardagi o‘zgarishlar hamda takroran rad etilgan tranzaksiyalarni aniqlash uchun reyestr hodisalari va operatsion ko‘rsatkichlarni monitoring qiling.
+- Dalillarni tranzaksiya xeshlari, blok balandliklari, hodisa yozuvlari, jurnallar va holat nusxalari bilan birga saqlang.
+- Ogohlantirishlarni ta’sirlangan aktivlar yoki ish jarayonlari uchun javobgar bo‘lgan xavfsizlik, ekspluatatsiya va biznes mas’ullariga yo‘naltiring.
 
-Buni [Firibgarlikni kuzatish](/uz/guide/security/fraud-monitoring.md) ko‘ring.
+[Firibgarlik monitoringi](/uz/guide/security/fraud-monitoring.md) sahifasiga qarang.
 
-## Agent va Avtomatlashtirish Qo'llanmalari {#agent-and-automation-guardrails}
+## Agentlar va avtomatlashtirish uchun himoya qoidalari {#agent-and-automation-guardrails}
 
-- Avtomatlashtirishni faqat o‘qish huquqi bilan boshlang va yozish ruxsati prinsipi faqat ish jarayoni ko‘rib chiqilgandan keyin qo‘shilsin.
-- Jonli tarmoq o'zgarishlari uchun aniq inson tasdig'ini talab qiling, agar avtomatlashtirish mo'ljallangan ishlab chiqarish xizmati sifatida joylashtirilmagan bo'lsa.
-- Shaxsiy kalitlarni agent soʻrovlariga oshkor qilmang. Sirlarni muhit oʻzgaruvchilaridan, kalit jadvallari, apparat kriptografik imzo qurilmalari yoki e'tiborsiz konfiguratsiya fayllaridan yuklaydigan lokal koddan foydalaning.
-- Maxfiy materialni oshkor qilmasdan auditlarni qo‘llab-quvvatlaydigan tarzda avtomatlashtirilgan qarorlarni qayd eting.
+- Avtomatlashtirishni faqat o‘qish ruxsatlari bilan boshlang va yozish vakolatini faqat ish jarayoni ko‘rib chiqilgandan keyin qo‘shing.
+- Avtomatlashtirish ishlab chiqarish muhitiga ataylab joylashtirilgan xizmat bo‘lmasa, jonli tarmoqdagi o‘zgarishlar uchun insonning aniq tasdig‘ini talab qiling.
+- Maxfiy kalitlarni agent promptlarida oshkor qilmang. Sirlarni muhit o‘zgaruvchilari, tizim kalitlar ombori, apparat imzolovchilari yoki Git e’tiborsiz qoldiradigan konfiguratsiya fayllaridan yuklaydigan mahalliy koddan foydalaning.
+- Avtomatlashtirish qarorlarini auditga yordam beradigan, lekin sirlarni oshkor qilmaydigan tarzda jurnalga yozing.

@@ -1,37 +1,38 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 576e03924f19b63681cdfafa641b996672e35a992478fc9eaf5b83f0e7baa6da
+translation_source_hash: b59a731e83b8ed158bd5c4dcae1473e92368b9cb363b7a9e239254843c654117
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Escrow de Ativo Nativo {#native-asset-escrow}
+# Escrow nativo de ativos {#native-asset-escrow}
 
 ## Resultado {#outcome}
 
-Escolha entre um escrow de mercado e um bloqueio de ativo destinado, execute o ciclo de vida digitado atual com Rust ou Python, vincule cada nova tentativa de bloqueio ao valor restante que você realmente observou e compile a superfície de escrow nativa Kotodama a partir de JavaScript.
+Escolha entre um escrow de mercado e um bloqueio de ativo vinculado a um destino, execute o ciclo de vida tipado atual com Rust ou Python, vincule cada nova tentativa de um bloqueio ao valor restante que você realmente observou e compile a interface de escrow nativo da Kotodama a partir de JavaScript.
 
 ## Pré-requisitos {#prerequisites}
 
-- Uma definição de ativo numérico e um abridor/vendedor que possui quantidade suficiente.
-- Clientes financiados de chave única I105 para cada parte que envia um passo. Use uma intenção `fee_payment` paga por autoridade ao vivo cujo ativo de taxa corresponda à resposta atual do serviço de financiamento do testnet Taira; não insira um ID de ativo da documentação.
-- O SDK Rust ou Python atual do Iroha no commit `0010c5a70039eac101a4846499ba9ceaf43eb65c`.
-- Para o exemplo do compilador JavaScript, Node.js 24, um pacote `@iroha/iroha-js` compilado localmente e seu `iroha_js_host` nativo; siga a [configuração da compilação do SDK JavaScript a partir do código-fonte](/pt/guide/tutorials/javascript.md#build-from-source). Compilações para navegador devem fornecer `compilerUrl` em vez de carregar o host nativo.
-- Taira deve admitir a transferência de ativos e as instruções de custódia. Os proprietários de ativos podem usar o ciclo de vida normal quando sua política de ativos permitir; resolver uma disputa requer a permissão global `CanResolveEscrowDispute`. Use uma rede local gerada quando o principal de autorização da rede pública necessária estiver ausente.
+- Uma definição de ativo numérico e uma conta que abra o bloqueio ou venda e que possua uma quantidade suficiente.
+- Uma conta I105 de chave única e com fundos para cada participante que envia uma etapa. Cada participante paga a taxa de rede das próprias transações.
+- O SDK atual para Rust ou Python do commit `a75648058b70af6a961af0570ed8142520aeca8b` do Iroha.
+- Para o exemplo do compilador JavaScript, Node.js 24 e um pacote `@iroha/iroha-js` compilado localmente com seu `iroha_js_host` nativo; siga a [configuração de compilação do SDK para JavaScript a partir do código-fonte](/pt/guide/tutorials/javascript.md#build-from-source). Os builds para navegador devem fornecer `compilerUrl` em vez de carregar o host nativo.
+- Uma rede local gerada em [Iniciar o Iroha](/pt/get-started/launch-iroha.md) ou outra rede na qual os participantes possuam o ativo. Os proprietários de ativos podem usar o ciclo de vida comum quando a política do ativo permitir. Resolver uma disputa exige a permissão global `CanResolveEscrowDispute`.
 
-Modelos de custódia de marketplace: vendedor, comprador, pagamento off-chain e liberação. Trancas genéricas nomeiam um destino e, opcionalmente, um principal de autorização de liberação distinto; elas suportam saque parcial, cancelamento e expiração.
+O escrow de mercado modela o vendedor, o comprador, o pagamento fora da cadeia e a liberação. Os bloqueios genéricos indicam um destino e, opcionalmente, uma autoridade de liberação distinta; eles aceitam saque parcial, cancelamento e expiração.
 
 ## Passos {#steps}
 
-### 1. Complete um depósito em garantia de marketplace com Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Concluir um escrow de mercado com Rust {#_1-complete-a-marketplace-escrow-with-rust}
 
-Esta função recebe IDs reais digitados e clientes. Ela abre 40 unidades, permite que o comprador aceite e marque o pagamento fora da cadeia, e então permite que o vendedor libere a custódia. Cada envio nomeia o pagador da taxa principal de autorização através de `FeePaymentIntent`.
+Esta função recebe IDs tipados e clientes reais. Ela abre um escrow de 40 unidades, permite que o comprador aceite e marque o pagamento fora da cadeia e, em seguida, permite que o vendedor libere a custódia. Cada envio indica a autoridade como pagadora da taxa por meio de `FeePaymentIntent`, e `submit` retorna depois que a transação está Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
-    client::Client,
+    blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -41,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -51,7 +51,7 @@ fn complete_marketplace_escrow(
 ) -> Result<AssetEscrowRecord> {
     let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-    seller.submit_blocking(
+    seller.submit(
         OpenAssetEscrow::with_evidence_hashes(
             escrow_id,
             asset_definition,
@@ -60,21 +60,40 @@ fn complete_marketplace_escrow(
         ),
         fee.clone(),
     )?;
-    buyer.submit_blocking(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
-    buyer.submit_blocking(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
-    seller.submit_blocking(ReleaseAssetEscrow::new(escrow_id), fee)?;
+    buyer.submit(AcceptAssetEscrow::new(escrow_id), fee.clone())?;
+    buyer.submit(MarkEscrowPaymentSent::new(escrow_id), fee.clone())?;
+    seller.submit(ReleaseAssetEscrow::new(escrow_id), fee)?;
 
-    let record = seller.query_single(FindAssetEscrowById::new(escrow_id))?;
+    let record = seller
+        .client()
+        .query_single(FindAssetEscrowById::new(escrow_id))?;
     ensure!(record.status == AssetEscrowStatus::Released);
     Ok(record)
 }
 ```
 
-A conta de custódia é gerida pelo livro contábil. Conceder um token de transferência de ativo normal não torna a custódia ativa passível de saque fora do ciclo de vida do depósito em garantia.
+`EscrowId::new(Hash::new("your-offer-name"))` deriva um ID de escrow a partir de um nome. A conta de custódia é gerenciada pelo livro-razão. Conceder um token comum de transferência de ativo não permite esvaziar uma custódia ativa fora do ciclo de vida do escrow.
 
-### 2. Abra e desenhe parcialmente um cadeado genérico com Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Criar um bloqueio genérico e fazer um saque parcial com Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-O principal de autorização de liberação consulta o registro nativo assinado antes de efetuar o saque. Passar exatamente esse `remaining_amount` fornece concorrência otimista: uma solicitação paralela desatualizada é rejeitada em vez de debitar a custódia duas vezes.
+A autoridade de liberação consulta o registro nativo com uma consulta assinada antes de sacar. Passar esse `remaining_amount` exato fornece concorrência otimista: uma solicitação paralela desatualizada é rejeitada em vez de debitar a custódia duas vezes.
+
+Crie o cliente para uma rede exata, como no [tutorial de Python](/pt/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+A função recebe esse cliente, os IDs de conta dos participantes e os bytes brutos das chaves privadas deles. O SDK deriva o ID do escrow no livro-razão calculando o hash do texto de `escrow_id`.
 
 ```python
 import secrets
@@ -92,22 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
-    chain_id,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
 
     client.open_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
-        chain_id=chain_id,
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,6 +149,7 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
+        network_id=network_id,
         authority=release_authority,
         private_key=release_private_key,
     )
@@ -145,13 +161,17 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-O Python SDK pode consultar automaticamente quando `expected_remaining_amount` é omitido, mas passar o valor observado torna a pré-condição econômica assinada visível no código da aplicação.
+A conta que assina paga a taxa, a menos que você passe um `fee_payment`.
 
-Para os fluxos de bloqueio Rust, os construtores atuais também exigem a quantidade observada:
+O SDK para Python pode fazer a consulta automaticamente quando `expected_remaining_amount` é omitido, mas passar o valor observado torna visível, no código da aplicação, a precondição econômica assinada.
+
+Para fluxos de bloqueio em Rust, os construtores atuais também exigem o valor observado:
 
 ```rust
-let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-release_authority.submit_blocking(
+let before = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+release_authority.submit(
     DrawdownAssetLock::new(
         lock_id,
         Quantity::from(4_u64),
@@ -160,23 +180,26 @@ release_authority.submit_blocking(
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 
-let current = opener.query_single(FindAssetEscrowById::new(lock_id))?;
-opener.submit_blocking(
+let current = opener
+    .client()
+    .query_single(FindAssetEscrowById::new(lock_id))?;
+opener.submit(
     CancelAssetLock::new(lock_id, current.remaining_amount),
     FeePaymentIntent::authority(Vec::new(), None),
 )?;
 ```
 
-`DrawdownAssetLock::new` aceita três valores; `CancelAssetLock::new` aceita dois. Omitir a quantidade restante esperada descreve uma forma de chamada antiga e insegura.
+`DrawdownAssetLock::new` recebe três valores; `CancelAssetLock::new` recebe dois. Ambos rejeitam a solicitação quando o bloqueio contém um valor diferente.
 
-### 3. Compile a superfície de custódia Kotodama a partir de JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Compilar a interface de escrow em Kotodama a partir do JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
-JavaScript não precisa inventar instruções nativas não tipadas. O compilador atual expõe os componentes integrados de escrows do livro-razão da blockchain para Kotodama; a implantação e as chamadas então seguem [Construir e implantar um contrato inteligente](./smart-contracts.md).
+JavaScript não precisa inventar instruções nativas não tipadas. O compilador atual expõe à Kotodama as funções incorporadas de escrow do livro-razão; a implantação e as chamadas seguem então [Compilar e implantar um contrato inteligente](./smart-contracts.md).
 
-Salve isto como `native_escrow.ko`:
+Salve este código como `native_escrow.ko`:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
+    permission Admin;
     error enum EscrowError {
         NonPositiveAmount = 1,
     }
@@ -185,7 +208,7 @@ seiyaku NativeEscrowAitai {
         Name offer,
         AssetDefinitionId asset_definition,
         quantity amount
-    ) authorize("Admin") {
+    ) authorize(Admin) {
         require(amount > 0, EscrowError::NonPositiveAmount);
         ledger::escrow::open_offer(
             offer: offer,
@@ -196,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Salve o seguinte como `compile-native-escrow.mjs` e use-o para compilar exatamente essa fonte de Node.js:
+Salve o código a seguir como `compile-native-escrow.mjs` e use-o para compilar esse código-fonte exato no Node.js:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -216,7 +239,7 @@ console.log({
 })
 ```
 
-Execute-o a partir do ambiente de pacote construído a partir da fonte descrito nas pré-requisitos:
+Execute-o no ambiente do pacote compilado a partir do código-fonte, descrito nos pré-requisitos:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -224,11 +247,12 @@ node ./compile-native-escrow.mjs
 
 ## Verificar {#verify}
 
-Para custódia de mercado, consulte `FindAssetEscrowById` e os ativos detidos por ambas as partes após a liberação. O registro deve ser `Released`, nomeie o comprador que aceitou e não mostre custódia restante. Para o bloqueio Python acima, mantenha o ID retornado e repita a consulta assinada:
+Para o escrow de mercado, consulte `FindAssetEscrowById` e os ativos mantidos pelos dois participantes após a liberação. O registro deve estar `Released`, indicar o comprador que aceitou e não mostrar custódia restante. Para o bloqueio em Python acima, guarde o ID retornado e repita a consulta assinada:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
     private_key=release_private_key,
 )
@@ -236,23 +260,23 @@ assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Também consulte a posse de ativos do destino e confirme que ela aumentou em quatro unidades. Um registro de resultado de protocolo de transação sem o registro de garantia e o estado posterior do destino é uma verificação incompleta.
+Consulte também o saldo do ativo no destino e confirme que ele aumentou em quatro unidades. Um recibo de transação sem o registro do escrow e sem o estado posterior do destino é uma verificação incompleta.
 
 ## Solução de problemas {#troubleshooting}
 
-- `Not permitted` ao abrir geralmente significa que o titular da autorização não pode transferir o ativo selecionado para custódia. A resolução de disputas possui o portão global separado `CanResolveEscrowDispute`.
-- `expected remaining amount` a rejeição é um conflito de concorrência otimista. Reconsulte o registro, decida se a outra retirada/cancelamento foi intencional e assine uma nova instrução apenas se o novo estado for aceitável.
-- Apenas o principal autorizado para liberação configurado pode realizar um bloqueio confiável. O destino não pode liberá-lo apenas porque receberá os fundos.
-- O lançamento no marketplace é válido apenas após a aceitação e o estado de pagamento enviado; o cancelamento é limitado aos estados do ciclo de vida anteriores.
-- O vencimento utiliza o tempo do registro de blockchain autoritário. Não trate um tempo limite do relógio local como prova de que `ExpireAssetLock` irá expirar.
-- Uma falha de taxa pertence à parte que envia essa etapa do ciclo de vida. Comprador de fundo, vendedor/abertura e principal de autorização de liberação de forma independente em Taira.
+- `Not permitted` durante a abertura geralmente significa que a autoridade não pode transferir o ativo selecionado para a custódia. A resolução de disputas tem um controle global separado, `CanResolveEscrowDispute`.
+- A rejeição `expected remaining amount` é um conflito de concorrência otimista. Consulte novamente o registro, decida se o outro saque ou cancelamento era intencional e assine uma nova instrução somente se o novo estado for aceitável.
+- Somente a autoridade de liberação configurada pode sacar de um bloqueio com autoridade de confiança. O destino não pode liberá-lo apenas porque receberá os fundos.
+- A liberação de um escrow de mercado só é válida após a aceitação e o estado de pagamento enviado; o cancelamento é limitado aos estados anteriores do ciclo de vida.
+- A expiração usa a hora autoritativa do livro-razão. Não trate um timeout local pela hora do sistema como prova de que `ExpireAssetLock` será aceito.
+- Uma falha de taxa diz respeito ao participante que envia essa etapa do ciclo de vida. Adicione fundos separadamente ao comprador, ao vendedor ou a quem abre o escrow e à autoridade de liberação.
 
-## Fonte e documentos relacionados {#source-and-related-docs}
+## Código-fonte e documentação relacionada {#source-and-related-docs}
 
-- [Modelo de instrução de escrow nativo no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/isi/escrow.rs)
-- [Testes de integração nativa de escrow no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/native_escrow.rs)
-- [Python métodos do cliente de escrow no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama amostra de escrow nativa no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Depósito em garantia de ativo nativo](/pt/blockchain/escrow.md)
+- [Modelo de instruções de escrow nativo no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/isi/escrow.rs)
+- [Testes de integração de escrow nativo no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/native_escrow.rs)
+- [Métodos de escrow do cliente Python no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/python/iroha_python/src/iroha_python/client.py)
+- [Exemplo de escrow nativo em Kotodama no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Escrow nativo de ativos](/pt/blockchain/escrow.md)
 - [Ativos fungíveis](./fungible-assets.md)
-- [Permissões e funções](./permissions-and-roles.md)
+- [Permissões e papéis](./permissions-and-roles.md)

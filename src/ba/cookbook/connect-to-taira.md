@@ -1,63 +1,55 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: e14be7d9314f26f40f6aa30678fddcfcfea39eda9b98016f1b2f84838203c548
+translation_source_hash: 5615c864a05768d34696d1d699896615a328fa958a5b9660a5d63eb5fb736e5a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Taira-ға тоташыу {#connect-to-taira}
 
 ## Һөҙөмтә {#outcome}
 
-Taira-ның асыҡ булыуын раҫлағыҙ, урындағы client configuration-дан canonical I105 account ID-ны сығарығыҙ, signer-ҙы testnet XOR менән финансланығыҙ һәм fee-quoted canary transaction-ды тапшырығыҙ. Был recipe Minamoto-ға бер ҡасан да write ебәрмәй.
+Taira-ға тоташып булғанын тикшерегеҙ, клиенттың локаль конфигурацияһынан аккаунттың каноник I105 ID-һын иҫәпләп сығарығыҙ, ҡул ҡуйыусының балансын һынау селтәрендәге XOR менән тулыландырығыҙ һәм комиссияһы алдан иҫәпләнгән бер һынау транзакцияһын ебәрегеҙ. Был практик миҫалда Minamoto-ға бер ҡасан да яҙыу һорауы ебәрелмәй.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 йәки унан һуңғы, һәм хәҙерге `iroha` һәм `kagami` бинарҙар.
-- А `taira.client.toml` барлыҡҡа килтерелгән Taira сылбыр, һуңғы нөктә, иҫәб профиле һәм махсус тест селтәре асҡысы. [Төҙөү Taira Клиент конфигурацияһы](/ba/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) һәм файлды сығанаҡ контроленән ситтә ҡалдырығыҙ.
-- [Get Testnet XOR на Taira](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira), клиент конфигурацияһы эргәһендә һаҡланған эшләй торған `taira_faucet_claim.py`
+- `curl`, `jq`, Python 3.11 йәки яңыраҡ версияһы, шулай уҡ [Iroha 3-тө урынлаштырыу](/ba/get-started/install-iroha.md) бүлегендәге `iroha` һәм `kagami` башҡарылма файлдары.
+- Taira блоктар сылбырын, селтәр ID-һын, мөрәжәғәт нөктәһен, аккаунт профилен һәм һынау селтәре өсөн айырым асҡысты күрһәтеп төҙөлгән `taira.client.toml` файлы. [Taira өсөн клиент конфигурацияһын булдырыу](/ba/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) бүлегендәге күрһәтмәләрҙе үтәгеҙ. Файлды һәм уның асҡысын версиялар менән идара итеү системаһына индермәгеҙ.
 
 ## Аҙымдар {#steps}
 
-### 1. Яҡшылыҡ менән әҙерлек араһындағы айырма {#_1-separate-liveness-from-readiness}
+### 1. Эшләп тороуҙы әҙерлектән айырыу {#_1-separate-liveness-from-readiness}
 
-`/livez` - ябай текстлы процесс йәшәүсәнлеге сондаһы. `/status`, `/health` һәм `/readyz` кире ҡайтарыу JSON. Эшләүсе узел кәрәкле подсистема блокировкаланған ваҡытта әҙерлек сондаларынан законлы рәүештә `503` кире ҡайтара ала.
+`/livez` һәм `/readyz` тикшереүҙәренә яуап ябай текст рәүешендә килә, ә `/status` JSON ҡайтара. Эшләп торған төйөн әлегә консенсуста ҡатнаша алмаһа, `/readyz` өсөн `503` ҡайтарыуы ғәҙәти хәл.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
-curl -sS -H 'Accept: application/json' \
-  -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
+curl -sS -w '\nHTTP %{http_code}\n' https://taira.sora.org/readyz
 ```
 
-`/livez` процестың яуап бирәме-юҡмы икәнен хәл итеү өсөн генә ҡулланығыҙ. `/readyz`-ны трафикҡа инеү өсөн файҙаланығыҙ һәм JSON блокаторының деталдәрен тикшерегеҙ, ә `503`-ны өҙөклөктө тип иҫәпләмәйенсә.
+`/livez` ярҙамында процестың яуап биреү-бирмәүен генә тикшерегеҙ. Трафикты төйөнгә йүнәлтергәме икәнен билдәләү өсөн `/readyz` ҡулланығыҙ. Ул `Ready` йәки сәбәбен бер һөйләм менән аңлатып, `503` яуабын ҡайтара.
 
-### 2. Халыҡ-ара диагностикаларҙы үткәреү {#_2-run-the-public-diagnostics}
+### 2. Асыҡ диагностиканы үткәреү {#_2-run-the-public-diagnostics}
 
-Был тикшереү уҡырға ғына һәм ҡултамғалаусының конфигурацияһын йөкләмәмәй:
+Был тикшереү мәғлүмәттәрҙе генә уҡый, ҡул ҡуйыусының конфигурацияһын тейәмәй:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Табип ауыр DNS, TLS, сылбыр йәки йомғаҡлау пункты боҙолғанын хәбәр итһә, яҙыуҙы дауам итмәгеҙ. Халыҡтың тығыҙ сиратта тороуы - ваҡытлыса; көтөп, сикләнгән сәйәсәт менән тағы ла һынап ҡара.
+Диагностика ҡоралы DNS, TLS, блоктар сылбыры йәки мөрәжәғәт нөктәһе менән бәйле етди хата тураһында хәбәр итһә, яҙыуға күсмәгеҙ. Асыҡ сираттың тулыуы — ваҡытлыса күренеш. Бер аҙ көтөгөҙ ҙә сәйәсәттә билдәләнгән сиктәрҙә ҡабатлап ҡарағыҙ.
 
-### 3. сығарыу Taira иҫәбенә ID йәшерен нәмәне баҫмайынса {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Серҙе күрһәтмәйенсә Taira аккаунты ID-һын сығарыу {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Конфигурациянан асыҡ асҡысты ғына уҡығыҙ, һуңынан уны Taira I105 профиле менән кодлағыҙ. `[account].domain` ҡиммәте маршрутлау контексын бирә; ул ID иҫәбенең бер өлөшө түгел.
+Конфигурациянан асыҡ асҡысты ғына уҡығыҙ, шунан уны Taira-ның I105 профиле буйынса кодлағыҙ. Аккаунттың ID-һына домен инмәй.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -65,49 +57,49 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-Сығарылыш доменһыҙ каноник I105 адресы булып тора. `wallet@payments.universal` кеүек исемдәр - ҡушаматтар һәм уларҙы ҡаты иҫәп-хисап өлкәләрендә ҡулланыр алдынан хәл итергә кәрәк.
+Һөҙөмтәлә доменһыҙ каноник I105 адресы сығарыла. `wallet@payments.universal` кеүек исемдәр — псевдонимдар. Уларҙы аккаунт форматына ҡәтғи талаптар ҡуйылған ҡырҙарҙа ҡулланыр алдынан уларға ярашлы адрестарҙы табырға кәрәк.
 
-### 4. ғәмәлдәге Taira түләү активын талап итеү {#_4-claim-the-current-taira-fee-asset}
+### 4. Һынау селтәрендә XOR алыу {#_4-claim-testnet-xor}
 
-faucet яуабы — fee asset билдәләмәһе өсөн дөрөҫлөктөң сығанағы. Башҡа селтәрҙән йәки иҫке эшләтеп ебәреүҙән ID күсермәгеҙ; яуапта ҡайтарылған Base58 ID-ны һаҡлағыҙ.
-
-```bash
-python3 ./taira_faucet_claim.py "$TAIRA_ACCOUNT_ID" \
-  | tee taira-faucet.json
-
-export TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet.json)"
-jq -n --arg gas_asset_id "$TAIRA_FEE_ASSET" \
-  '{gas_asset_id: $gas_asset_id}' > taira.tx-metadata.json
-```
-
-Балансты иң күбе бер минут дауамында тикшерегеҙ. Faucet финанслау транзакцияһы күренгәнсе үк `202 Accepted` ҡайтара ала.
+Taira-ла комиссия XOR (`xor#universal`) менән түләнә. Токендар таратыу хеҙмәтенең ҡағиҙәләрен уҡығыҙ, ҡултамғалы ғариза әҙерләгеҙ һәм уны ебәрегеҙ. Аккаунтығыҙ булмаһа, хеҙмәт уны булдыра һәм һәр осраҡта ла ғариза өсөн комиссияларҙы түләй.
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+curl -fsS -H 'Accept: application/json' \
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
+
+iroha --config ./taira.client.toml --fee-payer authority \
+  taira account faucet prepare \
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
+
+iroha --config ./taira.client.toml \
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`gas_asset_id` - транзакция метамәғлүмәттәре. асыҡтан-асыҡ `--fee-payer authority` һайлап алыу ҡултамға менән бәйләнгән, һәм CLI ҡултамғаһын яҙғансы туранан-тура түләү комиссия иҫәбе ала.
+`prepare` таратыу хеҙмәтенең эш башҡарылыуын иҫбатлау мәсьәләһен сисә һәм ҡул ҡуйылған ғаризаны яңы каталогта һаҡлай. `submit` уны ебәрә һәм һөҙөмтәне көтә. Шунан балансты уҡығыҙ:
+
+```bash
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
+```
+
+`musubi wallet create` һәм уның артынан `musubi wallet fund` командаларын үтәһәгеҙ, шул уҡ эш ике команда менән башҡарыла. Был осраҡта асҡыс менән Musubi идара итә.
 
 ## Тикшереү {#verify}
 
-JSON квитанцияһын һаҡлап ҡалыу һәм ҡулланылған тамамланыуын көтөп тороу. `--no-wait` тапшырыу шулай уҡ тәүге тапшырыуҙы раҫлауын көткәнгә килтерә; асыҡтан-асыҡ статус уҡыу һуңғы үткәргестең хәлен иҫбатлай.
+Журналға яҙыу инструкцияһын ебәрегеҙ, JSON квитанцияһын һаҡлағыҙ һәм транзакцияның Applied статусында тулыһынса раҫланыуын көтөгөҙ. Һеҙ ҡул ҡуйған мәғлүмәттәргә түләүсене `--fee-payer authority` аша асыҡтан-асыҡ һайлауығыҙ ҙа инә. CLI ҡул ҡуйыр алдынан комиссияның алдан иҫәпләнгән теүәл күләмен ала. `--no-wait` параметрын төшөрөп ҡалдырһағыҙ, ебәреү командаһы раҫлауҙы көтә. Статусты айырым уҡыу эшкәртеү конвейерының һуңғы торошон раҫлай.
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-connect' \
+  tx ping --msg 'cookbook-connect' \
   > taira-connect-submission.json
 
 jq '{hash, fee_quote}' taira-connect-submission.json
@@ -115,27 +107,27 @@ TAIRA_TX_HASH="$(jq -er '.hash' taira-connect-submission.json)"
 
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000
 ```
 
-Һуңғы бойороҡ транзакция default `Applied` терминал дәүләткә еткәндән һуң ғына уңышлы була. Һынау иҫбатлауҙа хешты һаҡлағыҙ; бер ҡасан да шәхси асҡысты йәки уның менән тулы клиент конфигурацияһын һаҡлау.
+Һуңғы команда транзакция `Applied` тигән аҙаҡҡы торошҡа еткәс кенә уңышлы үтәлә. Хешты һынау һөҙөмтәләрен раҫлаусы материалдарҙа һаҡлағыҙ. Уның менән бергә бер ҡасан да йәшерен асҡысты йәки клиенттың тулы конфигурацияһын һаҡламағыҙ.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- `/livez` кире ҡайтарыу `406` һорағанда JSON сөнки был ахыр сиктә `text/plain`. Ебәрегеҙ `Accept: text/plain` юғарыла күрһәтелгәнсә.
-- `/health` йәки `/readyz` `503` машина уҡый торған блокер менән кире ҡайтарырға мөмкин, хатта `/livez` һәм `/status` эшләгәндә лә. Был блокерҙы төҙөп ҡуйығыҙ йәки көтөгөҙ; регенерациялау клавишалары узел әҙерлеген үҙгәртмәйәсәк.
-- faucet-тан килгән `502`, көтөү ваҡыты үтеүе йәки иҫкергән proof-of-work якоры — асыҡ хеҙмәттең ваҡытлыса өҙөклөгө. Яңы мәсьәлә алығыҙ һәм бер аҙҙан ҡабатлап ҡарағыҙ.
-- I105 префиксы хатаһы асыҡ асҡыс дөрөҫ булмаған профил менән кодланған тигәнде аңлата. `iroha tools address convert --profile taira` ҡабаттан эшләгеҙ.
-- Түләү квотаһын кире ҡағыу, ғәҙәттә, вәкәләтле иҫәптең финансланмауын, түләү активтарының метамәғлүмәттәре иҫкергән булыуын йәки асыҡтан-асыҡ түләүсе һайланмағанын аңлата.
-- Был canary уңышҡа өлгәшкәндән һуң теркәлеү, минтлау йәки исемдәр арауығын идара итеү кире ҡағылырға мөмкин. Был операциялар өсөн айырым осош ваҡыты рөхсәттәре кәрәк . Уларҙы Taira инеү мөмкинлеге бирелмәгән осраҡта барлыҡҡа килгән локаль селтәр.
+- `/livez` һәм `/status` эшләп торғанда ла `/readyz` яуабы `503` булыуы мөмкин. Төйөндөң әҙер булыуын көтөгөҙ. Асҡыстарҙы яңынан булдырыу уның әҙерлегенә йоғонто яһамай.
+- Таратыу хеҙмәтенә мөрәжәғәт иткәндә `404` яуабы килһә, был мөхиттә хеҙмәт йәйелдерелмәгән. `502` яуабы йәки тайм-аут дөйөм ҡулланыштағы хеҙмәттең эшендә өҙөклөк булыуын аңлата. Аҙағыраҡ ҡабатлап ҡарағыҙ. `submit` эше өҙөлһә, башҡа ғариза әҙерләр алдынан `taira account faucet resume --journal ./taira-faucet-journal` командаһын үтәгеҙ.
+- Селтәр ID-һындағы хата Taira-ның башланғыс торошона ҡайтарылыуын йәки конфигурацияның башҡа селтәргә тәғәйенләнеүен аңлата. `network_id` ҡиммәтен оператор баҫтырып сығарған ҡиммәт менән сағыштырығыҙ.
+- I105 префиксы хатаһы асыҡ асҡыстың дөрөҫ булмаған профиль буйынса кодланғанын аңлата. `iroha tools address convert --profile taira` командаһын ҡабат үтәгеҙ.
+- Комиссияны алдан иҫәпләү һорауы кире ҡағылһа, ғәҙәттә, вәкәләтле аккаунтта XOR юҡ йәки комиссияны кем түләйәсәге аныҡ күрһәтелмәгән.
+- Был һынау уңышлы үткәс тә, теркәү, актив берәмектәрен сығарыу йәки исемдәр киңлеге менән идара итеү ғәмәлдәре кире ҡағылыуы мөмкин. Улар өсөн башҡарыу мөхитендә айырым рөхсәттәр кәрәк. Taira-ла эшләү хоҡуғы бирелмәгән булһа, был ғәмәлдәрҙе үҙегеҙ булдырған локаль селтәрҙә һынағыҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Taira CLI диагностика һәм ҡанатлы сығанаҡ ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/taira.rs)
-- [Билдәле commit буйынса асыҡтан-асыҡ түләү һайлап алыу һәм тапшырыу сығанағы CLI](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [Taira иҫәбенә һәм faucet күрһәтмәһе](/ba/get-started/sora-nexus-dataspaces.md)
+- [Беркетелгән коммиттағы Taira CLI диагностикаһы һәм токендар таратыу хеҙмәтенең сығанаҡ коды](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/taira.rs)
+- [Беркетелгән коммитта комиссияны түләү ысулын аныҡ һайлау һәм CLI аша ебәреү өсөн сығанаҡ код](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [Taira аккаунты һәм токендар таратыу хеҙмәте буйынса ҡулланма](/ba/get-started/sora-nexus-dataspaces.md)
 - [Клиент конфигурацияһы](/ba/guide/configure/client-configuration.md)
 - [Транзакциялар](/ba/blockchain/transactions.md)

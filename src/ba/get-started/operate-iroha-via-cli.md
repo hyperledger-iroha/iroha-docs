@@ -1,52 +1,66 @@
 ---
 translation_locale: ba
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: ebe1f2b122c40c86ac6049eb3ba71492e9495c1690fac6c86352bd3e575b08c4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
-# Iroha 3 аша хәрәкәт итеү CLI {#operate-iroha-3-via-cli}
 
-`iroha` бинар - Iroha 3 өсөн команда һыҙығы клиенты. Уны иҫәп-хисап ҡаҙнаһының торошон һорарға, транзакциялар тапшырырға һәм операторҙың һуңғы нөктәләрен тикшереүгә ҡулланығыҙ.
+# Iroha 3 менән CLI аша эшләү {#operate-iroha-3-via-cli}
 
-## 1. Кәрәкле шарттар {#_1-prerequisites}
+`iroha` башҡарылма файлы — Iroha 3 өсөн команда юлы клиенты. Уның ярҙамында реестр торошон уҡыу һорауҙарын һәм транзакцияларҙы ебәрегеҙ, операторҙар өсөн мөрәжәғәт нөктәләрен тикшерегеҙ.
 
-Иң тәүҙә урындағы селтәрҙе ҡуҙғатыу:
+## 1. Алдан үтәлергә тейешле шарттар {#_1-prerequisites}
 
-- [Пуск Iroha 3](./launch-iroha.md)
+Тәүҙә локаль селтәрҙе эшләтеп ебәрегеҙ:
 
-[Iroha 3-те эшләтеп ебәреү](./launch-iroha.md) локаль селтәрҙән барлыҡҡа килгән клиент конфигурацияһын түбәндәге миҫалдар ҡабул итә:
+- [Iroha 3-тө эшләтеп ебәреү](./launch-iroha.md)
+
+Түбәндәге миҫалдарҙа `iroha` программаһы `PATH` аша табыла тип иҫәпләнә һәм [Iroha 3-тө эшләтеп ебәреү](./launch-iroha.md) бүлегендә булдырылған локаль селтәр өсөн генерацияланған клиент конфигурацияһы ҡулланыла:
 
 ```bash
 ./localnet/client.toml
 ```
 
-## 2. Башлыса CLI ҡоролмаһы {#_2-basic-cli-setup}
+## 2. CLI-ҙы башланғыс көйләү {#_2-basic-cli-setup}
 
-Иң юғары кимәлдәге ярҙам күрһәтегеҙ:
+Иң юғары кимәлдәге белешмәне экранға сығарығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI түбәндәге юғары кимәлдәге команда төркөмдәренә бүленгән:
+Һәр төркөмдөң һәм команданың үҙ белешмәһе бар, мәҫәлән, `iroha ledger asset --help`. CLI командалары юғары кимәлдә түбәндәге төркөмдәргә бүленә:
 
-- `account` иҫәпкә йүнәлтелгән ҡыҫҡа юлдар өсөн
-- `tx` транзакция кимәлендәге ярҙамсылар өсөн
-- `ledger` иҫәп-хисап өсөн уҡый һәм яҙа
-- `ops` оператор диагностикаһы өсөн
-- `app` ҡушымта ярҙамсылары өсөн API
-- `contract` контрактты файҙаланыу һәм саҡырыуҙар өсөн
-- `tools` диагностика һәм үҫеш өсөн коммуналь хеҙмәттәр өсөн
-- `taira` өсөн Taira һәм Nexus- йүнәлешле эш ағымдары
+| Төркөм | Тәғәйенләнеше |
+| --- | --- |
+| `account` | аккаунттар, уларҙың метамәғлүмәттәре, ролдәре, рөхсәттәре һәм тарихы |
+| `ledger` | домендар, активтар, NFT, ролдәр, параметрҙар, күп ҡултамғалы аккаунттар, блоктар һәм ваҡиғалар |
+| `tx` | транзакция статусы, пакеттар һәм транзакциялар менән эшләү өсөн ярҙамсы ҡоралдар |
+| `explorer` | фильтрҙар һәм биттәргә бүлеү мөмкинлеге булған күҙәткес ағымдары |
+| `trigger` | триггерҙарҙы теркәү, тикшереү һәм эшләтеп ебәреү |
+| `contract` | контракт коды, псевдонимдар, саҡырыуҙар, ҡарау функциялары һәм локаль рәүештә хаталарҙы эҙләү |
+| `app` | ҡушымтаның API-һы өсөн ярҙамсы ҡоралдар, шул иҫәптән псевдонимды көйләү һәм идара итеү саралары |
+| `dataspace` | мәғлүмәт киңлеге билдәләмәһен планлаштырыу, ҡулланыу һәм тикшереү |
+| `ops` | оператор өсөн диагностика |
+| `taira` | Taira һынау селтәрендә диагностика, һынау токендарын таратыу хеҙмәте һәм эш башлау |
+| `tools` | адрестарҙы үҙгәртеү, асҡыстар менән эшләү өсөн ярҙамсы ҡоралдар һәм программистар өсөн башҡа утилиталар |
+| `offline`, `soracloud`, `sccp` | офлайн кодлағыстар һәм отчеттар, SoraCloud ҡушымта хеҙмәттәре, SORA сылбырҙары араһында күсереүҙәр һәм иҫбатлауҙар |
 
-`ledger` төркөмөндә шулай уҡ `ledger transaction` кеүек доменға ҡағылышлы операцияларҙа ярҙамсылары бар.
+Глобаль параметрҙарҙы төркөм исеме алдынан күрһәтегеҙ:
 
-Кеше уҡый торған оператор сығыуы өсөн `--output-format text` һәм ҡәтғи автоматлаштырыу режимы өсөн `--machine` ҡулланыу.
+| Параметр | Ғәмәл |
+| --- | --- |
+| `--config <PATH>` | клиент конфигурацияһын һайлай |
+| `--fee-payer authority` | транзакция комиссияһын ҡул ҡуйыусы аккаунт түләй. Ебәрелгән һәр транзакция өсөн комиссия түләүсене аныҡ күрһәтергә кәрәк |
+| `--output-format text` йәки `json` | сығарыу форматын һайлай. Айырым күрһәтелмәһә, терминалда текст, ә канал аша тапшырғанда JSON ҡулланыла |
+| `--machine` | ҡәтғи автоматлаштырыу режимы. Һөҙөмтә JSON форматында сығарыла, запас конфигурацияға күсеү ҡаралмаған |
 
-## 3. асыҡтан-асыҡ Taira тест селтәрен һынағыҙ {#_3-try-the-public-taira-testnet}
+Комиссияны спонсор түләһен өсөн `--fee-payer sponsor` менән бергә спонсорҙың `--fee-program` һәм `--fee-program-revision` параметрҙарын ҡулланығыҙ.
 
-Һеҙ уҡырға ғына тырыша ала Taira локаль пирҙы эшләткәнгә йәки ҡултамға яһағанға тиклем тикшерә. Был командалар асыҡ ҡулланыла Torii JSON маршруттар һәм ҡулланыу testnet түгел XOR.
+## 3. Taira асыҡ һынау селтәрен һынап ҡарау {#_3-try-the-public-taira-testnet}
+
+Локаль төйөндө эшләтеп ебәргәнсе йәки ҡул ҡуйыусыны булдырғансы уҡ Taira селтәрендә уҡыу менән генә сикләнгән тикшереүҙәрҙе һынап ҡарай алаһығыҙ. Был командалар асыҡ Torii JSON маршруттарын ҡуллана һәм һынау селтәренең XOR токендарын тотонмай.
 
 Taira статусын тикшерегеҙ:
 
@@ -55,138 +69,163 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 ```
 
-`universal` мәғлүмәт киңлегендә асыҡ домендар исемлеген яҙығыҙ:
+`universal` мәғлүмәт киңлегендәге асыҡ домендар исемлеген сығарығыҙ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-Бер нисә актив билдәләмәһен һәм уларҙың хәҙерге ҡиммәтлеген әйтеп бирегеҙ:
+Бер нисә актив билдәләмәһен һәм һәр активтың әйләнештәге берәмектәре һанын сығарығыҙ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Әгәр һеҙҙә хәҙерге `iroha` бинарлы булһа, Taira диагностика ярҙамсыһын эшләтегеҙ:
+Ҡулығыҙҙа `iroha` башҡарылма файлының ағымдағы версияһы булһа, Taira диагностикаһы өсөн ярҙамсы программаны эшләтеп ебәрегеҙ:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml`-ды signed commands һынарға әҙер булғанда ғына булдырығыҙ. Config, faucet һәм canary flow өсөн [SORA Nexus Dataspaces-ҡа тоташыу](/ba/get-started/sora-nexus-dataspaces.md) бүлеген ҡарағыҙ. Account faucet fee asset менән fund ителмәйенсә Taira-ға write commands ебәрмәгеҙ.
+Ҡул ҡуйылған командаларҙы һынарға әҙер булғас ҡына `taira.client.toml` файлын булдырығыҙ. Конфигурация өсөн [SORA Nexus мәғлүмәт киңлектәренә тоташыу](/ba/get-started/sora-nexus-dataspaces.md), ә токен таратыу хеҙмәте өсөн [Taira селтәрендә һынау өсөн XOR алыу](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бүлеген ҡарағыҙ. Хеҙмәт аккаунтҡа аҡса күсергәнсе Taira селтәрендә яҙыу командаларын башҡармағыҙ.
 
-Һәр түләүле Taira CLI миҫал өсөн, faucet ярҙамсыһын һаҡлағыҙ [Testnet XOR алыу Taira](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) буйынса `taira_faucet_claim.py`, һуңынан тәүҙә testnet XOR талап итегеҙ:
+Баланс күренгәс, бәләкәй генә транзакция ебәрегеҙ:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-Әгәр faucet табышы йәки талап маршруты `502` кире ҡайтарһа, көт һәм тағы ла тырышығыҙ. Был асыҡ тест селтәрҙәре менән тәьмин итеү мәсьәләһе, иҫәбенә асҡыстарҙы тергеҙеү өсөн сигнал түгел.
+## 4. Реестрҙың төп командалары {#_4-basic-ledger-commands}
 
-Баланс күренеп бөткәндән һуң, түләү активтары метамәғлүмәтенә ҡушымта яҙыу:
+Бөтә домендар исемлеген сығарығыҙ:
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## 4. Башланғыс иҫәп яҙма командалары {#_4-basic-ledger-commands}
-
-Бөтә домендар исемлеге:
+Исемлек сығарыу командаларының параметрҙары бер үк: `--filter`, `--sort`, `--select`, `--limit` һәм `--cursor`. Мәҫәлән, актив билдәләмәләренең ике генә ҡырын күрһәтегеҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-ғәҙәти домен булдырыу декларатив псевдоним планер ҡуллана; `ledger domain` командование юҡ `register` Подкомандующий, йәшеренһеҙ әҙерләнегеҙ. `AliasSetupPlanRequestV1` маҡсаты өсөн `docs.universal` һеҙҙең менән SDK йәки инеү сервисы, һуңынан уны планлаштырып һәм ҡулланыу:
+Клиент аккаунтының XOR балансын уҡығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+Ябай пинг-транзакция ебәрегеҙ:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Транзакция ебәреү командаһы комиссия күләмен алдан иҫәпләй, транзакцияға ҡул ҡуя, уны ебәрә һәм ғәмәлгә ашырылғанын көтә. Квитанцияла транзакцияның `hash` ҡыры бар. Транзакцияны ҡабат табыу өсөн уны ҡулланығыҙ:
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+Һуңғы блоктарҙың береһен уҡығыҙ йәки блок ваҡиғаларына яҙылығыҙ:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` һәр ваҡиғаны Base64 менән кодланған Norito форматында сығара. Ваҡиғаларҙы JSON форматында уҡыу өсөн [ваҡиғалар ағымы маршрутын](/ba/cookbook/stream-events.md) ҡулланығыҙ.
+
+### Домен булдырыу {#create-a-domain}
+
+Домен — ҡуртымға алынған исем, шуға күрә `ledger domain` төркөмөндә `register` командаһы юҡ. Musubi янсығы бер йылға ҡуртым хаҡын алдан иҫәпләй, уны түләй һәм доменды һеҙҙең аккаунтҡа теркәй:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` ҡул ҡуйыусыны `local` исеме менән Musubi янсығының ябыҡ һаҡлағысына күсереп яҙа. `--wallet` күрһәтелмәһә, ике команда ла `default` исемле янсыҡты ҡуллана.
+
+`iroha` клиенты ла һеҙ алдан ҡарап сыҡҡан JSON форматындағы ниәт тасуирламаһы буйынса ошо уҡ эште башҡара ала. Ниәттең нисек яҙылыуы [SNS теркәүсеһенең API белешмәһендә](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/specs/sns/registrar_api.md) аңлатылған. Планды бер минут эсендә ғәмәлгә ашырығыҙ йәки яңынан төҙөгөҙ:
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-Маҡсат пинг мәғлүмәт киңлеге ID, каноник хужаһы иҫәбенә, ҡуртым срогы һәм ағымдағы комиссия иҫәбе һаҡлау. планер тере торошон раҫлай һәм тапшырыу өсөн теүәл атом `EnsureAlias` планын ҡайтара. башҡа селтәрҙән һаҡланыу ҡиммәттәрен ҡулдан күсермәгеҙ.
+Ниәт тасуирламаһында мәғлүмәт киңлегенең ID-һы, эйәһенең каноник аккаунты, ҡуртым мөҙҙәте һәм ағымдағы хаҡ иҫәбен һаҡлаусы шарт беркетелә. Был шарттың ҡиммәттәрен башҡа селтәрҙән ҡулдан күсереп яҙмағыҙ.
 
-Ябай Пинг транзакцияһын ебәр:
+## 5. Оператор командалары {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
-```
-
-Һуңғы блокты уҡығыҙ йәки блок ваҡиғаларына яҙылығыҙ:
+Консенсус операторы командалары өсөн валидаторҙар ҡабул иткән асҡыс кәрәк. Уны `client.toml` файлына индермәгеҙ, эйәһе генә уҡый алған файлды айырым күрһәтегеҙ. Файл юлы абсолют булырға тейеш. Генерацияланған локаль селтәрҙә бындай асҡыс бар:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## 5. Операторҙар командаһы {#_5-operator-commands}
-
-Консенсус операторы бойороҡтары рөхсәт ителгән ваҡытта эшләү асҡысын талап итә. уны `client.toml` араһынан һаҡлап ҡалығыҙ һәм хужаға ғына бирелгән файлды асыҡтан-асыҡ тапшырығыҙ:
-
-```bash
-: "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-Авторитетлы булмаған сират, үткәргес линияһы, һайлауҙар һәм юл диагностикаһы:
+Сират, эшкәртеү конвейеры, һайлау һәм һыҙаттар буйынса белешмә өсөн генә тәғәйенләнгән диагностика:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-Иң юғары һәм бикле кворум сертификаттары:
+Консенсус һыҙаттары һәм уларҙың һәр береһендә ошо төйөндөң торошо:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi qc
+  --output-format text ops sumeragi lanes
 ```
 
-Сылбырҙағы консенсус параметрҙары:
+Валидаторҙың ҡағиҙә боҙоуын раҫлаған теркәлгән дәлилдәр:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. Артабан ҡайҙа барырға? {#_6-where-to-go-next}
-
-- [SDK дәреслектәр](/ba/guide/tutorials/)
-- [Torii сикләү пункттары](/ba/reference/torii-endpoints.md)
-- [Iroha бинарҙар](/ba/reference/binaries.md) менән эшләү
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
-
-Барлыҡ Markeddown ярҙам снапшоттарын ҡайтарыу өсөн сығанаҡ иҫәбенә инеү, эшләй:
+Операторҙың ҡайһы бер командалары, мәҫәлән, `ops sumeragi params` өсөн `developer` йәки `full` [телеметрия профиле](/ba/reference/torii-endpoints.md#telemetry-profiles) булған төйөн дә кәрәк. Генерацияланған локаль селтәрҙә `extended` ҡулланыла. Блокчейнда һаҡланған параметрҙарҙы оператор асҡысын ҡулланмайынса уҡыу өсөн түбәндәге команданы башҡарығыҙ:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. Артабан ҡайҙа күсергә {#_6-where-to-go-next}
+
+- [Практик миҫалдар йыйынтығы](/ba/cookbook/)
+- [SDK буйынса аҙымлап өйрәнеү ҡулланмалары](/ba/guide/tutorials/)
+- [Torii мөрәжәғәт нөктәләре](/ba/reference/torii-endpoints.md)
+- [Iroha башҡарылма файлдары менән эшләү](/ba/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/README.md)
+
+Командалар буйынса тулы белешмәне Markdown файлына яҙыу өсөн түбәндәге команданы башҡарығыҙ:
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

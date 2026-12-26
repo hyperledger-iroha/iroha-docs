@@ -1,45 +1,52 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 5fc2eacb2a5e357149282c74e041563625536421227185dd4668476ce3431ed5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# İsti Yükləmə Iroha bir Docker Konteynerdə {#hot-reload-iroha-in-a-docker-container}
+# Docker konteynerində Iroha-nın operativ yenilənməsi {#hot-reload-iroha-in-a-docker-container}
 
-Yalnız yerli ayırdetmədə isti yükləmədən istifadə edin. Normal yerli inkişaf üçün şəkli yenidən qurmağı və ya yaradılmış Docker Compose yığını yeni Kagami paketindən yenidən başladmağı üstün tutun.
+Operativ yenilənmədən yalnız lokal sazlama üçün istifadə edin. Adi lokal inkişaf üçün imici yenidən yığmağa və ya yaradılmış Docker Compose konteynerlərini yeni Kagami dəsti ilə yenidən işə salmağa üstünlük verin.
 
-## Şəbəkə həmkarı Binary-i əvəz edin {#replace-the-peer-binary}
+## Qovşağın icra faylının əvəz edilməsi {#replace-the-peer-binary}
 
-Yuxarı axın iş sahəsindən Linux-uyğun daemon binar faylı yaradın:
+Mənbə kodunun iş sahəsindən Linux üçün qovşaq proqramının icra faylını yığın. Hədəf platforma konteyner imicinin CPU növünə və C kitabxanasına uyğun olmalıdır, məsələn:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Bunu işləyən şəbəkə həmkarı konteynerinə kopyalayın, sonra həmin konteyneri yenidən başladın:
+Onu işləyən qovşaq konteynerinə kopyalayın, sonra həmin konteyneri yenidən işə salın:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-`docker ps` konteyner adını təsdiqləmək üçün istifadə edin. Yaradılmış stekdə şəbəkə yoldaşı konteynerləri `./docker-compose.yml` ilə müəyyən edilir.
+Bütün qovşaqlar eyni Iroha reviziyasını işlətməlidir. Protokolu və ya icra siyasəti fərqli olan qovşaqlar bir-birinə qoşulmaqdan imtina edir.
 
-## Təklif olunmayan Şəbəkədə blok zənciri başlanğıcını yenidən öhdəsinə götürmək {#recommit-genesis-in-a-disposable-network}
+Konteynerin adını dəqiqləşdirmək üçün `docker ps` istifadə edin. Yaradılmış dəstdə qovşaq konteynerləri `./docker-compose.yml` faylında müəyyən edilir.
 
-Şəbəkə həmkarı blokçeyn başlanğıcını yalnız yaddaşı boş olduqda yekunlaşdırır. İstifadə edilə bilən Docker şəbəkəsi üçün, yığını dayandırın, yaradılmış vəziyyəti silin, imzalanmış blokçeyn başlanğıc paketini yenidən yaradın və ya əvəz edin və yenidən başlayın:
+## Müvəqqəti şəbəkədə genezisin yenidən təsdiqlənməsi {#recommit-genesis-in-a-disposable-network}
+
+Qovşaq genezisi yalnız yaddaşı boş olduqda təsdiqləyir. Birdəfəlik Docker şəbəkəsi üçün konteynerləri dayandırın, köhnə dəsti vəziyyəti ilə birlikdə silin, yeni dəst yaradın və yenidən işə salın:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
-Vəziyyəti qorunmalı olan şəbəkədə blockchain başlanğıcını əvəz etməyin.
+Bu, köhnə şəbəkənin reyestrini silir. Göstərildiyi kimi, Compose faylını dəstin qovluğundan kənarda saxlayın. `kagami docker` yalnız BLS-normal validatorlarını dəstəkləyir; `localnet generate` standart olaraq məhz bu növü yaradır.
 
-## Fərdi Konfiqurasiyadan İstifadə Et {#use-custom-configuration}
+Vəziyyəti saxlanılmalı olan şəbəkədə genezisi əvəz etməyin.
 
-Cari şəbəkə həmkarı konfiqurasiyası TOML dir. Yaradılmış `config.toml`, `genesis.signed.nrt` və əlaqəli açar faylları konteynerdə gözlənilən yollarına bind mount edin və ya kopyalayın. şəkil, sonra isə şəbəkə həmkarını yenidən başladın. Yaradılmış faylları birlikdə saxlayın; müxtəlif Kagami işlərindən olan faylların qarışdırılması deserializasiya və ya konsensus uğursuzluqlarına səbəb ola bilər.
+## Xüsusi konfiqurasiyadan istifadə {#use-custom-configuration}
+
+Qovşaq konfiqurasiyası TOML formatındadır. Yaradılmış dəstdə hər qovşaq üçün bir fayl var: `peer0.toml` faylından `peer3.toml` faylına qədər. Compose faylı onların hər birini heşi ilə birlikdə öz içinə daxil edir, qovşağın açarlarını və vəziyyətini isə `./localnet/nodes/` qovluğundan qoşur.
+
+Ayarı dəyişmək üçün `./localnet` qovluğundakı qovşaq faylını redaktə edin, `kagami docker` əmrini `--force` ilə yenidən icra edin və konteynerləri yenidən işə salın. Konteynerin içindəki nüsxəni redaktə etməyin. Yaradılmış faylları bir yerdə saxlayın: qovşaq öz imzalanmış genezisinə uyğun gəlməyən konfiqurasiyanı rədd edir.

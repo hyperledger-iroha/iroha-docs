@@ -1,67 +1,75 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: cb154dd5cee18394a0f19bd611cce65f460366bcc8b0f92c46e1dfa3ea9267c0
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Konfiqurasiya Problemlərinin Həlli {#troubleshooting-configuration-issues}
+# Konfiqurasiya problemlərinin həlli {#troubleshooting-configuration-issues}
 
-Bu bölmə Iroha 3 konfiqurasiyası üçün problemlərin həlli tövsiyələrini təqdim edir. Əvvəlcə [açarları yoxladı](./overview.md#check-the-keys) olduğunuzdan əmin olun, çünki bu, Iroha dakı problemlərin ən yayılmış mənbəyidir.
+Bu bölmə Iroha 3 konfiqurasiyasındakı problemlərin həlli üzrə məsləhətlər verir. Əvvəlcə [açarları yoxladığınıza](./overview.md#check-the-keys) əmin olun, çünki Iroha-da problemlərin ən çox rast gəlinən mənbəyi budur.
 
-Əgər qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
+Qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
 
-## Köhnəlmiş blockchain genesis Docker Compose qurğusunda {#outdated-genesis-on-a-docker-compose-setup}
+## Docker Compose quraşdırmasında köhnəlmiş genezis {#outdated-genesis-on-a-docker-compose-setup}
 
-Iroha proqramının Docker Compose versiyasından istifadə edərkən, şəbəkə həmkarı konteynerlərindən birinin `Failed to deserialize raw genesis block` xətası ilə uğursuz olma problemi ilə qarşılaşa bilərsiniz. Bu adətən şəbəkə tərəfdaşı, imzalanmış blokçeyn başlanğıc əməliyyatı və yaradılmış konfiqurasiyanın fərqli Iroha versiyaları və ya profilləri tərəfindən istehsal edildiyi deməkdir.
+Iroha-nın Docker Compose versiyasından istifadə edərkən qovşaq konteynerlərindən birinin `Error occurred while reading genesis block` və ya `Signed genesis policy mismatch` xətası ilə dayanması problemi ilə qarşılaşa bilərsiniz. Bu, adətən qovşağın, imzalanmış genezis faylının və yaradılmış konfiqurasiyanın fərqli Iroha reviziyalarından və ya fərqli Kagami icralarından alındığını bildirir.
 
-Uğursuzluğu bu addımlarla yoxlayın:
+Xətanı bu addımlarla yoxlayın:
 
-1. `docker ps` istifadə edərək mövcud konteynerləri yoxlayın. Yaradılmış profilə görə adətən `hyperledger/iroha:dev` konteynerləri görəcəksiniz. Standart Docker Compose profili dörd şəbəkə həmkarı konteynerini ehtiva edir, baxmayaraq ki, sizin yaradılmış `docker-compose.yml` fərqli ola bilər.
+1. Cari konteynerləri yoxlamaq üçün `docker ps` istifadə edin. Yaradılmış profildən asılı olaraq adətən `hyperledger/iroha:dev` konteynerlərini görəcəksiniz. Standart Docker Compose profilində dörd qovşaq konteyneri var, lakin sizin yaradılmış `docker-compose.yml` faylınız fərqli ola bilər.
 
-2. Jurnalları yoxlayın və `Failed to deserialize raw genesis block` xətasını axtarın. Əgər `docker compose up -d` ilə Iroha-inizi daemon rejimində başladırsınızsa, `docker compose logs` əmrdən istifadə edin.
+2. Loqları yoxlayın və bu xətalardan birini axtarın. Iroha-nı `docker compose up -d` ilə arxa fonda işə salmısınızsa, `docker compose logs` əmrindən istifadə edin.
 
-Belə bir problemi aradan qaldırmağın yolu Iroha istifadəsindən asılıdır. Əgər bu sadə bir demo-dursa və şəbəkə həmkarı məlumatlarını saxlamağa ehtiyacınız yoxdursa, uyğun bir localnet və ya Docker Compose paketini Kagami ilə yenidən yaradın:
+Belə problemin həlli Iroha-dan necə istifadə etdiyinizdən asılıdır. Bu, sadə nümayişdirsə və qovşaq verilənlərini saxlamaq lazım deyilsə, konteynerləri dayandırın, köhnə dəsti vəziyyəti ilə birlikdə silin və Kagami ilə uyğun dəst yaradın. İmici və Kagami-ni eyni Iroha reviziyasından yığın:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 ```
 
-Sonra köhnə konteyner vəziyyətini silin və yenidən yaradılmış `genesis.signed.nrt`, şəbəkə həmkarı `config.toml` faylları və `client.toml`-dən yenidən başlayın.
+Sonra yenidən işə salın və yeni yaradılmış `./localnet/client.toml` faylından istifadə edin.
 
-Əgər sizə Iroha nümunə məlumatlarını bərpa etmək lazım olsa, aşağıdakıları edin:
-
-1. Birinci (işləməyən) şəbəkə həmkarından məlumatı kopyalayacaq ikinci Iroha şəbəkə həmkarını qoşun.
-2. Yeni şəbəkə iştirakçısının məlumatları ilk şəbəkə iştirakçısı ilə sinxronlaşdırmasını gözləyin.
-3. Yeni şəbəkə həmkarını aktiv saxlayın.
-4. Koordinasiyalı miqrasiya çərçivəsində yalnız birinci şəbəkə həmkarının blokçeyn başlanğıc və konfiqurasiya fayllarını yeniləyin.
+Reyestri saxlamaq lazımdırsa, genezis fayllarına toxunmayın. Şəbəkənin yaradıldığı eyni `genesis.signed.nrt`, `genesis.expected_hash` fayllarını və qovşaq konfiqurasiyasını geri qoyun və qovşağı yenidən işə salın. Onun `state` qovluğunu silməyin.
 
 ::: info
 
-Canlı şəbəkədə blokçeyn genesis-ini əvəz etmək üçün ümumi avtomatik yenidən yazma yolu yoxdur. Bunu koordinasiyalı bir miqrasiya kimi qəbul edin: köhnə vəziyyəti qoruyun, uyğun şəbəkə iştirakçılarını işə salın və yalnız operatorlar miqrasiya planı ilə razılaşdıqdan sonra doğrulayıcıları yeni konfiqurasiyaya köçürün.
+İşləyən şəbəkədə genezisi əvəz etmək olmaz. Fərqli imzalanmış genezis fərqli şəbəkə yaradır.
 
 :::
 
-## Şəxsi və İctimai Açarların Multihash Formatı {#multihash-format-of-private-and-public-keys}
+## İmzalanmış genezis siyasətinin uyğunsuzluğu {#signed-genesis-policy-mismatch}
 
-Əgər siz [müştəri konfiqurasiyası](/az/guide/configure/client-configuration.md)-a baxsanız, oradakı düymələrin [çoxlu-həş formatı](https://github.com/multiformats/multihash) şəklində verildiyini görəcəksiniz.
+Bu xəta qovşaq faylındakı konsensus ayarının imzalanmış genezisdəki dəyərdən fərqləndiyini bildirir. Hansının fərqləndiyini qovşaqdan öyrənin:
 
-Əgər əvvəllər çoxlu hash ilə işləməyibsinizsə, sağ tərəfin açar baytlarının onaltılıq təmsili olmadığı qənaətinə gəlmək təbii olar (hər biri iki simvol) bayt), lakin ASCII (və ya UTF-8) kimi kodlanmış baytlardır və həm `public_key`, həm də `private_key` instansiyalaşdırmasında string literal üzərində `from_hex`-ı çağırın.
+```bash
+iroha3d --config node/config.toml --check-config
+```
 
-Eyni zamanda, sətir ədədində `PrivateKey::try_from_str` çağırmağın yalnız düzgün açarı verəcəyini fərz etmək təbii olar. Beləliklə, əgər açarın bit sayını yanlış təyin etsəniz, məsələn, 32 bayt əvəzinə 64, bu, səhv mesajı verər.
+`nexus-amx-context.v1.bin` imzalanmış genezis faylının yanındadırsa, hesabatda fərqlənən hər `nexus` sahəsi göstərilir. Şəbəkə ilə birlikdə gələn ortaq `network.toml` faylını bərpa edin. Hesabatda heç bir `nexus` sahəsi göstərilmirsə, `chain`, `gov` və `oracle` dəyərlərini yoxlayın.
 
-Hər iki bu fərziyyə yanlışdır. Təəssüf ki, səhv mesajları bu xüsusi növ uğursuzluğu düzəltməkdə kömək etmir.
+## Naməlum parametrlər {#unknown-parameters}
 
-Düzəltmək üçün: `hex_literal` istifadə edin. Bu həm də çirkin simvollar ardıcıllığını aydın şəkildə onaltılıq rəqəmlərdən ibarət kiçik bir cədvələ çevirəcək.
+`iroha3d` tanımadığı açarları rədd edir. Yazılışı düzəldin və ya açarı silin. Hər dəyərin hansı fayldan gəldiyini görmək üçün `--trace-config` əlavə edin.
 
-::: warning
+## Şəxsi və açıq açarların multihash formatı {#multihash-format-of-private-and-public-keys}
 
-Hətta `try_from_str` tətbiqi də verilmiş stringin etibarlı `PrivateKey` olub olmadığını yoxlaya bilməz və əgər yoxdursa, sizi xəbərdar edə bilməz.
+[Müştəri konfiqurasiyasına](/az/guide/configure/client-configuration.md) baxsanız, oradakı açarların [multihash formatında](https://github.com/multiformats/multihash) verildiyini görəcəksiniz.
 
-O, bəzi açıq səhvləri aşkar edəcək, məsələn, əgər sətir etibarsız simvol ehtiva edirsə. Lakin, çoxlu açar formatlarını dəstəkləməyi nəzərdə tutduğumuz üçün, o, başqa çox bir şey edə bilmir. O, həmçinin açarın verilmiş hesab üçün düzgün şəxsi açar olub-olmadığını deyə bilməz, əgər siz göstəriş göndərməsəniz.
+Açarı Kagami-nin və ya CLI-nin çap etdiyi kimi, dəqiq kopyalayın. İlk simvollar açarın alqoritmini və uzunluğunu göstərir, ona görə onları silməyin:
 
-:::
+| Prefiks | Açıq açar alqoritmi |
+| -------- | -------------------- |
+| `ed0120` | Ed25519 |
+| `ea0130` | BLS-normal |
 
-Belə incə səhvlər, məsələn, birbaşa sətir literallarından deserializasiya etməklə və ya məntiqli olduğu yerlərdə yeni açar cütü yaratmaqla qarşısı alına bilər.
+Ən çox bu səhvlərə yol verilir:
+
+- **Sətri özünüz dekodlaşdırırsınız.** Mətni SDK-nın açar analizatoruna verin. Prefiksdən sonrakı onaltılıq rəqəmlər xam açardır, lakin analizatora prefiks lazımdır.
+- **İki açarı qarışdırırsınız.** Şəxsi açarın prefiksi eyni alqoritmin açıq açarının prefiksindən fərqlidir.
+- **Bir-birinə aid olmayan açarlardan istifadə edirsiniz.** Müştərilər və qovşaqlar konfiqurasiyanı yükləyərkən iki açarı müqayisə edir və uyğun gəlmədikdə işə düşmür.
+
+Analizator düzgün qurulmuş istənilən açarı qəbul edir. O, açarın başqa hesaba aid olduğunu bildirə bilməz. Açarlar yüklənirsə, lakin tranzaksiyalar rədd edilirsə, hesabın bu şəbəkədə qeydiyyatdan keçdiyini yoxlayın.

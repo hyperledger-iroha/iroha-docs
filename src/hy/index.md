@@ -1,70 +1,185 @@
 ---
 translation_locale: hy
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
-  text: "Տեղեկատվություն"
-  tagline: "SORA Nexus, SDKs եւ օպերատորների աշխատանքային հոսքերի համար դետերմինիստական բլոկչեյն պլատֆորմ"
+  text: "Փաստաթղթեր"
+  tagline: "Իմացեք, թե ինչպես է աշխատում մատյանը, գործարկեք ձեր սեփական ցանցը և ստեղծեք հավելվածներ SORA Nexus-ի վրա"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 լոգոն"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "Hyperledger Iroha 3-ի տարբերանշանը"
+  actions:
+    - theme: brand
+      text: "Սկսել"
+      link: /hy/get-started/
+    - theme: alt
+      text: "Տեսնել, թե ինչպես է այն աշխատում"
+      link: /hy/blockchain/iroha-explained
+
+journey:
+  title: "Ստորագրությունից մինչև վերջնական վիճակ"
+  details: "Մատյանի յուրաքանչյուր փոփոխություն անցնում է նույն ճանապարհով։ Հետևեք մեկ գործարքի ընթացքին ցանցում կամ ընտրեք որևէ քայլ՝ այն ավելի մոտիկից դիտարկելու համար։"
+  steps:
+    - title: "Կլիենտը ստորագրում է գործարքը և ուղարկում այն Torii-ին՝ հանգույցի ցանցային դարպասին։"
+    - title: "Torii-ն ստուգում է ստորագրությունը, ցանցը և սահմանաչափերը, ապա գործարքը դնում հերթի մեջ։"
+    - title: "Sumeragi-ի առաջնորդը վերցնում է հերթում սպասող գործարքները և վալիդատորների կոմիտեին առաջարկում հաջորդ բլոկը։"
+    - title: "Վալիդատորները կատարում են բլոկը, քվեարկում և ամրագրում այն։ Գլոբալ վիճակը փոխվում է, և Kura-ն պահպանում է բլոկը։"
+    - title: "Իրադարձությունները հաղորդում են ամրագրված արդյունքը, և կլիենտն իմանում է, որ իր գործարքը վերջնական է։"
+
+capabilities:
+  title: "Iroha-ի հնարավորությունները"
+  details: "Հարթակի բոլոր ոլորտները՝ դրանք բացատրող էջերով։"
+  groups:
+    - crest: sumeragi
+      title: "Կոնսենսուս և մասշտաբավորում"
+      items:
+        - title: "Sumeragi կոնսենսուս"
+          link: /hy/blockchain/consensus
+        - title: "Գոտիներ և տվյալների տարածքներ"
+          link: /hy/blockchain/lanes-and-dataspaces
+        - title: "Վալիդատորներ և սթեյքինգ"
+          link: /hy/blockchain/staking
+        - title: "Գլոբալ վիճակ և բլոկների պահպանում"
+          link: /hy/blockchain/world
+    - crest: asset
+      title: "Ակտիվներ և գրառումներ"
+      items:
+        - title: "Ակտիվներ"
+          link: /hy/blockchain/assets
+        - title: "NFT-ներ"
+          link: /hy/blockchain/nfts
+        - title: "Իրական աշխարհի ակտիվներ"
+          link: /hy/blockchain/rwas
+        - title: "Ֆինանսական գործիքներ"
+          link: /hy/blockchain/financial-instruments
+    - crest: account
+      title: "Հաշիվներ և հասանելիություն"
+      items:
+        - title: "Հաշիվներ և այլանուններ"
+          link: /hy/blockchain/accounts
+        - title: "Դոմեններ"
+          link: /hy/blockchain/domains
+        - title: "Թույլտվություններ և դերեր"
+          link: /hy/blockchain/permissions
+        - title: "Բազմաստորագրային հաշիվներ"
+          link: /hy/cookbook/multisig
+    - crest: ivm
+      title: "Պայմանագրեր և ավտոմատացում"
+      items:
+        - title: "Խելացի պայմանագրեր"
+          link: /hy/blockchain/smart-contracts
+        - title: "Տրիգերներ"
+          link: /hy/blockchain/triggers
+        - title: "Իրադարձություններ"
+          link: /hy/blockchain/events
+        - title: "Musubi փաթեթներ"
+          link: /hy/guide/tutorials/musubi
+    - crest: bank
+      title: "Վճարումներ և վերջնահաշվարկ"
+      items:
+        - title: "Վճարումներ"
+          link: /hy/blockchain/payments
+        - title: "Ներկառուցված էսքրոու"
+          link: /hy/blockchain/escrow
+        - title: "Վերջնահաշվարկ տվյալների տարածքների միջև"
+          link: /hy/get-started/atomic-private-settlement
+        - title: "Հովանավորվող միջնորդավճարներ"
+          link: /hy/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "Գաղտնիություն և ապացույցներ"
+      items:
+        - title: "Անանուն գործարքներ"
+          link: /hy/blockchain/anonymous-transactions
+        - title: "Գաղտնի նույնացուցիչներ"
+          link: /hy/blockchain/ram-lfe
+        - title: "FastPQ կատարման ապացույցներ"
+          link: /hy/blockchain/fastpq
+    - crest: parliament
+      title: "Կառավարում և շահագործում"
+      items:
+        - title: "Խորհրդարան և թարմացումներ առանց կանգառի"
+          link: /hy/blockchain/governance
+        - title: "Ցանցի ստեղծում և գործարկում"
+          link: /hy/guide/configure/peer-management
+        - title: "Կազմաձևում"
+          link: /hy/guide/configure/overview
+        - title: "Մետրիկաներ"
+          link: /hy/guide/advanced/metrics
+    - crest: bridge
+      title: "Nexus ծառայություններ"
+      items:
+        - title: "Ամպ, պահոց և հոսքային հեռարձակում"
+          link: /hy/blockchain/sora-nexus-services
+        - title: "Կամուրջներ դեպի այլ բլոկչեյններ"
+          link: /hy/blockchain/interoperability
+        - title: "Kaigi զանգեր"
+          link: /hy/guide/tutorials/kaigi
+        - title: "Դրամապանակների միացում"
+          link: /hy/cookbook/wallet-connect
+    - crest: norito
+      title: "Մշակողի գործիքներ"
+      items:
+        - title: "SDK-ներ վեց հարթակի համար"
+          link: /hy/guide/tutorials/
+        - title: "Torii API"
+          link: /hy/reference/torii-endpoints
+        - title: "Norito տվյալների ձևաչափ"
+          link: /hy/reference/norito
+        - title: "Հրամանի տողի կլիենտ"
+          link: /hy/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "Կառուցեք Iroha 3 / SORA Nexus"
-  details: "Սկսեք Taira փորձարկման ցանցից, սովորեք ընթացիկ գործարքների հոսքը եւ օգտագործեք կենտրոնացված բաղադրատոմսեր արտադրության պատրաստի ծրագրերի ստեղծման համար:"
+  title: "Ստեղծեք հավելվածներ Iroha 3 / SORA Nexus-ի վրա"
+  details: "Սկսեք Taira փորձարկման ցանցից, ծանոթացեք գործարքների մշակման ներկայիս ընթացքին և օգտագործեք նպատակային օրինակներ՝ հավելվածներ ստեղծելու համար։"
   primaryAction:
-    text: "Սկսեք Taira"
+    text: "Սկսել Taira-ից"
     link: /hy/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "Գնահատեք խոհանոցային գիրքը"
+    text: "Դիտել օրինակները"
     link: /hy/cookbook/
   recipes:
-    title: "Հանրահայտ բաղադրատոմսեր"
+    title: "Հանրաճանաչ օրինակներ"
     items:
-      - title: "Գործարքի ներկայացում եւ ստուգում"
+      - title: "Գործարքի ուղարկում և ստուգում"
         link: /hy/cookbook/submit-and-verify-transactions
-      - title: "Գործունական ակտիվներ տեղափոխել"
+      - title: "Փոխարինելի ակտիվների փոխանցում"
         link: /hy/cookbook/fungible-assets
-      - title: "Հարցազրույցի գլխավոր գրքի վիճակը"
+      - title: "Մատյանի վիճակի հարցում"
         link: /hy/cookbook/query-ledger-state
-      - title: "Ծրագրային իրադարձություններ"
+      - title: "Իրադարձությունների հոսքի ստացում"
         link: /hy/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "Սկսեք"
-    details: "Ստեղծեք ներկա աշխատանքային տարածքը, գործարկեք տեղական ցանց եւ սկսեք օգտագործել Iroha 3 CLI"
+    title: "Սկիզբ"
+    details: "Կառուցեք ընթացիկ աշխատանքային տարածքը, գործարկեք տեղային ցանց և սկսեք օգտագործել Iroha 3 CLI-ն"
     link: /hy/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
-    title: "Գլխավոր էջ"
-    details: "Գտեք SDKs, լավագույն փորձերը, կազմաձեւումը, անվտանգությունը եւ օպերատորի աշխատանքային հոսքերը"
+    title: "Ուղեցույց"
+    details: "Գտեք SDK-ներ, լավագույն գործելակերպեր, ինչպես նաև նյութեր կազմաձևման, անվտանգության և օպերատորների աշխատանքի մասին"
     link: /hy/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
-    title: "ճարտարապետություն"
-    details: "Հասկանալ Torii, Sumeragi, Norito, IVM եւ տվյալների տարածքի մոդելը Nexus"
+    title: "Ճարտարապետություն"
+    details: "Ծանոթացեք Torii-ին, Sumeragi-ին, Norito-ին, IVM-ին և Nexus-ի տվյալների տարածքների մոդելին"
     link: /hy/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
-    title: "Հաղորդում"
-    details: "Դիտեք ներկայիս բինարային, գենեզի, Torii, եւ համատեղելիության հղման էջերը"
+    title: "Տեղեկատու"
+    details: "Դիտեք ընթացիկ տեղեկատու էջերը երկուական ֆայլերի, գենեզիսի, Torii-ի և համատեղելիության մասին"
     link: /hy/reference/
 footer: true
 ---

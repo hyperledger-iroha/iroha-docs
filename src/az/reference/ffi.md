@@ -1,92 +1,128 @@
 ---
 translation_locale: az
 translation_source: /reference/ffi.md
-translation_source_hash: 2df23722cea2f918874f0109b31b24bb3d8dbd7f95c00d1d6d1568c5f81f68bc
+translation_source_hash: e30aa0c58c9a349d78a28cd1e4bfc5a73f98953be13501e497a81903bf64ece1
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Xarici Funksiya İnterfeysləri (FFI) {#foreign-function-interfaces-ffi}
+# Xarici funksiya interfeysləri (FFI) {#foreign-function-interfaces-ffi}
 
-`iroha_ffi` proqram paketində Rust APIs-dən C ABI bağlamalarını yaratmaq üçün makrolar və xüsusiyyətlər təqdim olunur. Bu, Iroha tiplərinin FFI sərhədini keçməsi lazım olduqda istifadə olunur, məsələn, SDK bağlamalar və ya host inteqrasiyaları ilə.
+Swift, Kotlin, Java və .NET SDK Iroha-nın Rust kodunu bir nativ kitabxana, `connect_norito_bridge` vasitəsilə çağırır. Bu səhifə kitabxananın nə etdiyini, hər SDK-nın onu necə yüklədiyini və onu öz C ilə uyğun kodunuzdan necə çağıracağınızı izah edir.
 
-## Niyə FFI {#why-ffi}
+Tətbiqlərin çoxu kitabxananı heç vaxt birbaşa çağırmır. Dilinizin [SDK-sı](/az/guide/tutorials/index.md) varsa, ondan istifadə edin.
 
-Funksiya kifayət qədər abstrakt bir varlıqdır və əksər dillər funksiyanın nə etməli olduğunu razılaşsalar da, funksiyaların necə təmsil olunması çox fərqlidir. Üstəlik, bəzi dillərdə, məsələn Rust, bir funksiyanı çağırmağın nəticələri və onun etməyə icazə verildiyi şeylər də fərqlidir. Rust zaman APIs başqa bir dildən və ya fərqli bir host mühitindən çağırılmalıdır, Iroha isə oyun sahəsini bərabərləşdirmək üçün xarici funksiyalar interfeysindən (FFI) istifadə edir.
+## FFI nə üçün lazımdır {#why-ffi}
 
-Bu gün istifadə olunan əsas standart C tətbiq binar interfeysidir. O, sadədir, geniş mövcuddur və sabitdir. Prinsipcə, hər şeyi əl ilə edə bilərsiniz, amma Iroha mövcud Rust API əsasından FFI-uyğun funksiyalar yaratmaq üçün `iroha_ffi` proqram paketini təqdim edir.
+Xarici funksiya interfeysi (FFI) bir dildəki koda başqa dildəki kodu çağırmağa imkan verir. Iroha ondan istifadə edir ki, kiçik fərqin təhlükəsizlik probleminə çevriləcəyi əməliyyatlarda hər SDK eyni Rust reallaşdırmasını işlətsin:
 
-Əlbəttə, bunu öz üsulunuzla edə bilərsiniz. `iroha_ffi` proqram paketi sadəcə olaraq, sizə hər halda yaratmalı olacağınız kodu yaradır. Lazımi təkrar şablon kodunu yazmaq kifayət qədər diqqət və intizam tələb edir. Hər bir funksiyanın texniki çağırışı FFI səddindən kənara çıxmaq potensialı ilə `unsafe` olur və bu, təyin olunmamış davranışa səbəb ola bilər. Bizim bunu həll etmə üsulumuz, möhkəm `repr(C)` növlərindən istifadə etməyi əhatə edir.
+- hesab ünvanlarının, domen adlarının və digər adların yoxlanması
+- təlimatların kodlaşdırılması və tranzaksiyaların imzalanması
+- məxfi köçürmələr və məxfi Kaigi zəngləri üçün sıfır bilik sübutlarının yaradılması və yoxlanması
+- Kagemusha oflayn pulqabısının işlədilməsi
 
-::: info
+Kitabxananı yükləyə bilməyən SDK bu əməliyyatlar üçün xəta bildirir. O, ehtiyat variant kimi başqa reallaşdırmaya keçmir.
 
-Yeganə istisna göstəricilərdir. Boşluq yoxlaması və etibarlılıq qlobal olaraq tətbiq oluna bilməz, buna görə də xam göstəricilər (həmişə olduğu kimi) yalnız istisna hallarda istifadə olunur. Məlumdur ki, biz Iroha məlumat modeli daxilində obyektin demək olar ki, hər bir nümunəsi üçün proqram təminatı adapterləri təmin edirik, ona görə də sizə xam göstəricilərdən istifadə etmək ümumiyyətlə lazım olmamalıdır.
+## Hər SDK nativ kodu necə yükləyir {#how-each-sdk-loads-native-code}
+
+| SDK | Nativ kitabxana | Necə yüklənir |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Swift | `connect_norito_bridge` | Swift Package Manager ilə əlaqələndirilən statik `NoritoBridge.xcframework` |
+| Kotlin və Java | `connect_norito_bridge` | JNI. Android paketlərinin tərkibindədir; lokal maşındakı JVM testləri `IROHA_NATIVE_LIBRARY_PATH` dəyişənindəki qovluğu oxuyur |
+| C# / .NET | `connect_norito_bridge` | P/Invoke. NuGet paketində `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` və `win-x64` yığmaları var |
+| JavaScript / TypeScript | `iroha_js_host` | `npm run build:native` ilə yığılan Node.js əlavəsi; brauzer giriş nöqtələri ondan istifadə etmir |
+| Python | `iroha_native._crypto` | Ayrıca `iroha-native` wheel paketindəki Python genişləndirmə modulu |
+| Rust | Yoxdur | Tətbiqlər Rust crate-lərindən birbaşa istifadə edir |
+
+JavaScript və Python kitabxanaları ayrıca Rust crate-ləridir. Bu səhifənin qalan hissəsi `connect_norito_bridge` haqqındadır.
+
+## Körpünün yığılması {#build-the-bridge}
+
+Onu SDK və qovşaqla eyni mənbə reviziyasından yığın:
+
+```bash
+cargo build --locked --release -p connect_norito_bridge --lib
+```
+
+Yığma dinamik kitabxana, statik kitabxana və Rust kitabxanası yaradır. C elanları [`connect_norito_bridge.h`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/include/connect_norito_bridge.h) faylındadır. Apple platformaları üçün kitabxananı Swift Package Manager üçün paketləyən [`scripts/build_norito_xcframework.sh`](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/scripts/build_norito_xcframework.sh) skriptindən istifadə edin.
+
+## Əvvəlcə versiyanı yoxlayın {#check-the-version-first}
+
+Kitabxana və onun başlıq faylı eyni ABI (tətbiqin ikili interfeysi) versiyasını paylaşır. Hər hansı başqa çağırışdan əvvəl onları müqayisə edin və fərqlənirlərsə, dayanın:
+
+```c
+#include <stdio.h>
+#include "connect_norito_bridge.h"
+
+int main(void) {
+    if (connect_norito_bridge_abi_version() != CONNECT_NORITO_BRIDGE_ABI_VERSION) {
+        fprintf(stderr, "bridge and header do not match\n");
+        return 1;
+    }
+    return 0;
+}
+```
+
+Bu reviziyadakı versiya `34`-dür. Bu ədəd təkbaşına funksiyanın mövcud olduğunu sübut etmir, ona görə də kitabxananı icra zamanı yükləyən proqram ehtiyac duyduğu hər funksiyanı da axtarmalıdır.
+
+## Çağırış qaydaları {#calling-rules}
+
+C funksiyaları eyni qaydaya əməl edir:
+
+- **Qaytarılan dəyər.** `0` uğur deməkdir. Mənfi ədəd xəta kodudur. Başlıq faylı kodların adlarını göstərir və fərqli işləyən funksiyaları təsvir edir.
+- **Giriş.** Göstərici və uzunluq ötürün. Sətirlər UTF-8 formatındadır və sonda sıfır baytı tələb etmir.
+- **Çıxış.** Göstəricinin ünvanını və uzunluğun ünvanını ötürün. Uğurlu olduqda kitabxana bufer ayırır və hər ikisini doldurur.
+- **Sahiblik.** Qaytarılan buferin sahibi sizsiniz və onu `connect_norito_free` ilə azad etməlisiniz. C dilinin `free` funksiyasından istifadə etməyin.
+- **Məxfi məlumat.** `iroha_privacy_*` funksiyalarının qaytardığı buferləri yaddaşı da təmizləyən `iroha_privacy_free_buffer` ilə azad edin.
+
+::: warning
+
+Kitabxana göstəricinin etibarlı olduğunu yoxlaya bilmir. Yanlış uzunluq, azad edildikdən sonra istifadə olunan bufer və ya girişlə üst-üstə düşən çıxış müəyyən edilməmiş davranışa səbəb olur.
 
 :::
 
 ## Nümunə {#example}
 
-Budur bir bağlılıq yaratma nümunəsi:
+Bu funksiya bir şəbəkə üçün hesab ünvanını yoxlayır və onun 50 baytlıq hesab ID-sini oxuyur:
 
-```rust
-#[derive(FfiType)]
-struct DaysSinceEquinox(u32);
+```c
+#include <stdint.h>
+#include <string.h>
+#include "connect_norito_bridge.h"
 
-#[ffi_export]
-impl DaysSinceEquinox {
-    pub fn update_value(&mut self, a: &u8) {
-        self.0 = *a as u32;
+int read_account_id(const char *address, uint16_t network, uint8_t account_id[50]) {
+    uint8_t *canonical = NULL, *error = NULL;
+    unsigned long canonical_len = 0, error_len = 0;
+    uint16_t prefix = 0;
+
+    int32_t status = connect_norito_account_address_parse(
+        address, strlen(address), network, 1,
+        &canonical, &canonical_len, &prefix, &error, &error_len);
+
+    int ok = status == 0 && canonical_len == 50;
+    if (ok) {
+        memcpy(account_id, canonical, 50);
     }
+    connect_norito_free(canonical);
+    connect_norito_free(error);
+    return ok ? 0 : -1;
 }
 ```
 
-Yuxarıdakı nümunə `DaysSinceEquinox` şəffaf olmayan göstərici kimi təmsil olunmuş aşağıdakı bağlamanı yaradacaq:
+Dördüncü arqument `network` dəyərinin gözlənilən zəncir diskriminantı olduğunu bildirir. Ünvan yanlışdırsa, funksiya `-200` qaytarır və `error` JSON təsvirini saxlayır. Format üçün [I105 hesab ünvanları](./i105.md) səhifəsinə baxın.
 
-```rust
-pub extern fn DaysSinceEquinox__update_value(handle: *mut DaysSinceEquinox, a: *const u8) -> FfiReturn {
-    // function implementation
-}
-```
+## Ümumi funksiyalar {#common-functions}
 
-## FFI Bağlama Yaradılması {#ffi-binding-generation}
+| Tapşırıq | Funksiya |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Hesab ünvanını oxumaq və ya yazmaq | `connect_norito_account_address_parse`, `connect_norito_account_address_render` |
+| Açıq açardan hesab törətməzdən əvvəl onu yoxlamaq | `connect_norito_account_public_key_admit_v1` |
+| `domain.dataspace` adını yoxlamaq | `connect_norito_domain_id_validate_v1` |
+| Adı yoxlamaq | `connect_norito_name_validate_v1` |
+| Kodlaşdırılmış tranzaksiya məzmununu imzalamaq | `connect_norito_sign_transaction_payload_v1` |
+| İmzalanmış tranzaksiyanı JSON kimi göstərmək | `connect_norito_decode_signed_transaction_json_v1` |
+| Bir təlimatı iki Norito quruluşu arasında çevirmək | `connect_norito_transcode_instruction_v1` |
 
-`iroha_ffi` proqram paketi FFI vasitəsilə çağırıla bilən funksiyaları yaratmaq üçün istifadə olunur. Verilmiş `Rust` strukturlar və metodlar, keçid sərhədini keçmək üçün ehtiyac duyduğunuz `unsafe` kodunu yaradır.
+[Norito quruluşundan](./norito.md) asılı olan funksiyalar onu arqument kimi qəbul edir: `CONNECT_NORITO_LAYOUT_CURRENT` (`0`) və ya `CONNECT_NORITO_LAYOUT_DENSE` (`1`). Kitabxana quruluşu heç vaxt baytlara əsasən təxmin etmir.
 
-Rust tipi, `FfiType::into_ffi` ilə FFI sərhədini keçə bilən möhkəm `repr(C)` tipinə çevrilir. Bu əksinə də doğrudur: FFI `ReprC` tipi, `FfiType::try_from_ffi` vasitəsilə `Rust` tipinə çevrilir.
-
-::: warning
-
-Qeyd edin ki, əks çevirmə səhvlidir və müəyyən olunmamış davranışa səbəb ola bilər. Ən açıq səhvlərdən qaçmaq üçün əlimizdən gələni etsək də, proqramın düzgünlüyünü öz tərəfinizdə təmin etməlisiniz.
-
-:::
-
-Bağlama yaradılmasını mümkün edən əsas xüsusiyyətlər `ReprC`, `FfiType` və `FfiConvert`-dir.
-
-|Xüsusiyyət|Təsvir|
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ReprC`      |Bu xüsusiyyət, C ABI-a uyğun möhkəm bir tipi təmsil edir. Bu tip FFI sərhədləri boyunca təhlükəsiz şəkildə paylaşa bilər.|
-| `FfiType`    |Bu xüsusiyyət verilmiş `Rust` tipi üçün uyğun `ReprC` tipini müəyyən edir. Müəyyən edilmiş `ReprC` tipi yaradılmış FFI funksiyasının API hissəsində `Rust` tipinin yerinə istifadə olunur.|
-| `FfiConvert` |Bu xüsusiyyət `Rust` tipini `ReprC` tipinə çevirmək və ya əksinə çevirmək üçün istifadə olunan iki metod `into_ffi` və `try_from_ffi` təyin edir.|
-
-Qeyd edin ki, FFI üzərində mülkiyyət köçürülməsi şəffaf olmayan göstərici tiplərindən başqa yoxdur. Mülkiyyət daşıyan digər bütün tiplər, məsələn `Vec<T>`, surətlənir.
-
-### Adın qarışdırılması {#name-mangling}
-
-Yaradılmış FFI obyektlərinin adlarında ikiqat alt xətlərin istifadəsinə diqqət yetirin:
-
-- `StructName` strukturu üzərində təyin edilmiş `inherent_fn` metodu üçün, FFI adı `StructName__inherent_fn` olardı.
-- `StructName` strukturunda `TraitName` traitindən olan `MethodName` metodu üçün FFI adı `StructName__TraitName__MethodName` olardı.
-- `StructName` struktunda `field_name` sahəsini təyin etmək üçün FFI funksiyasının adı `StructName__set_field_name` olardı.
-- `StructName` struktunda `field_name` sahəsini əldə etmək üçün FFI funksiyasının adı `StructName__field_name` olardı.
-- `StructName` strukturunda dəyişdirilə bilən `field_name` sahəsini əldə etmək üçün FFI funksiyasının adı `StrucuName__field_name_mut` olardı.
-- Müstəqil `module_name::fn_name` üçün, FFI adı `module_name::__fn_name` olardı.
-- Ümumi olmayan və onların implementasiyasının FFI daxilində paylaşılmasına imkan verən xüsusiyyətlər üçün (aşağıda bax `Clone`), FFI adı `module_name::__clone` olardı.
-
-  ```rust
-  impl Clone for Type1 {
-      fn clone(&self) -> Self;
-  }
-  impl Clone for Type2 {
-      fn clone(&self) -> Self;
-  }
-  ```
+Başlıq faylı pərakəndə komissiyalar, təsdiqlənmiş tranzaksiyaların yoxlanması, məxfi hesablaşmalar, Kaigi, Parlament səs bülletenləri, SoraFS və Kagemusha pulqabısı üçün funksiyaları da elan edir. Onların təhlükəsizlik qaydaları [körpünün README faylında](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/connect_norito_bridge/README.md) təsvir olunur.

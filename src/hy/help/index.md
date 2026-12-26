@@ -3,13 +3,13 @@ translation_locale: hy
 translation_source: /help/index.md
 translation_source_hash: 2a9211efa691d8be17d1cdd99082d11c62389da846fb29ee2d2acb8dc7b7c81a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
 
-# Ստացեք աջակցություն {#receive-support}
+# Աջակցության ստացում {#receive-support}
 
-Ժամանակ առ ժամանակ կարող եք ունենալ Iroha-ի վերաբերյալ հարցեր, որոնք կցանկանաք մանրամասն քննարկել ուրիշների հետ։ Մեր համայնքի հետ արագ կապվելու երեք եղանակ կա՝ Telegram, Discord և GitHub։
+Ժամանակ առ ժամանակ Iroha-ի վերաբերյալ կարող են առաջանալ հարցեր, որոնք կցանկանաք մանրամասն քննարկել ուրիշների հետ։ Մեր համայնքի հետ արագ կապվելու երեք եղանակ կա՝ Telegram, Discord և GitHub։
 
-Համայնքը հաղորդակցման համար օգտագործում է [Telegram](https://t.me/hyperledgeriroha) եւ [LF Decentralized Trust Discord](https://discord.gg/hyperledger): Օգտագործեք նախագծի հարցերի համար `iroha` ալիքը:
+Համայնքի հաղորդակցման հարթակներն են [Telegram](https://t.me/hyperledgeriroha)-ը և [LF Decentralized Trust Discord](https://discord.gg/hyperledger)-ը։ Նախագծին վերաբերող հարցերի համար օգտագործեք `iroha` ալիքը։
 
-Ի վերջո, դուք կարող եք [ ստեղծել GitHub խնդիր](https://github.com/hyperledger-iroha/iroha/issues/new/choose), թե արդյոք դա փաստաթղթերի թարմացման խնդրանք է, հիմնական թիմի առաջարկություն կամ գտած սխալ:
+Վերջապես, կարող եք [GitHub-ում խնդիր գրանցել](https://github.com/hyperledger-iroha/iroha/issues/new/choose)՝ լինի դա փաստաթղթերը թարմացնելու խնդրանք, առաջարկ հիմնական թիմին, թե ձեր գտած սխալ։

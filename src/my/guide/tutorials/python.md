@@ -1,39 +1,45 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/python.md
-translation_source_hash: d0ecbade221ceba455730e80c6e12db930c65a4cbcf9e643c1c2d4cba47b0940
+translation_source_hash: eb5c35855139b283e33c4c89d7aefb02728d97ee1fd40ffc0f9c12073e936830
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
 # Python {#python}
 
-Python SDK ကို Upstream Workspace တွင် `iroha-python` ဖြစ်ပါသည်။ ပထမဦးဆုံး Iroha 3 ထုတ်ပြန်ချက်သည် လက်ရှိ Torii နှင့် Norito မျက်နှာပြင်များကို ရည်မှန်းထားသည်။ သင့်ပေါင်းစပ်မှုတွင်အသုံးပြုသော package version သို့မဟုတ် source revision ကို pin လုပ်ပါက SDK နှင့် node တို့သည် seriallization format revision တစ်ခုတည်းတွင်နေထိုင်စေရန်။
+`iroha-python` သည် Python SDK ဖြစ်သည်။ လယ်ဂျာအခြေအနေကို ဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တည်ဆောက်၍ လက်မှတ်ထိုးရန်၊ အပြီးသတ်အတည်ပြုမှုကို စောင့်ရန်နှင့် ဖြစ်ရပ်များကို ဆက်တိုက်ရယူရန် သုံးပါ။ Python 3.10 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း လိုအပ်သည်။ ကွန်ရက်ပေါ်တွင် ဒေတာပို့သည့်ပုံစံ တူညီစေရန် နုဒ်ကို တည်ဆောက်ခဲ့သည့် မူရင်းကုဒ်ဗားရှင်းနှင့် တူသောဗားရှင်းမှ တည်ဆောက်ပါ။
 
-ရည်မှန်းချက် အများပြည်သူ အောက်က အမည်မသိ ဖတ်ပြမှု နမူနာများ Taira at ကို `https://taira.sora.org`. လမ်းကြောင်းတစ်ခုဟာ ဖတ်လို့သာ ရနိုင်ပြီး တစ်မူထူးတဲ့ ပရိုတိုကုတ်စံညွှန်းစာရင်း လက်မှတ် (သို့) အတိအကျကွန်ရက်စီမံခန့်ခွဲသူလက်မှတ်ကို လိုအပ်နေဆဲပါ။ အပြောင်းအလဲဥပမာများသည် ငွေကြေးပရိုဂရမ်ပုံစံများဖြစ်ပြီး အစစ် Taira ခွင့်ပြုချက် အရင်းအမြစ်၊ ပုဂ္ဂလိက သော့၊ ငွေပေးချေမှု ရည်ရွယ်ချက်ကို ရိုက်ထည့်ထားတယ်၊ လုံလောက်တဲ့ စမ်းသပ်ရေး ကွန်ရက် XOR, ခရီးသွားလမ်းကြောင်းအတွက် လိုအပ်တဲ့ အတည်ပြုချက်တွေကို တင်ပြနိုင်ဖို့ပါ။
+[အမြန်စတင်ခြင်း](#quickstart) တွင် စက်တွင်းကွန်ရက်နှင့် ချိတ်ဆက်လုပ်ဆောင်သည်။ နောက်ပိုင်းနမူနာများတွင် `https://taira.sora.org` ရှိ အများသုံး Taira ကို သုံးသည်။ ဖတ်ရန်သီးသန့် လမ်းကြောင်းဖြစ်သော်လည်း စံအဖြစ် သတ်မှတ်ထားသော အကောင့်လက်မှတ် သို့မဟုတ် ကွန်ရက်အတိအကျနှင့် ကိုက်ညီသည့် အော်ပရေတာလက်မှတ် လိုအပ်နိုင်သည်။ ထိုနမူနာများကို သီးခြားမှတ်သားထားသည်။ ဒေတာပြောင်းလဲသည့် နမူနာများမှာ ထရန်ဇက်ရှင်ပုံစံလွှာများ ဖြစ်သည်။ မတင်သွင်းမီ Taira တွင် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်အစစ်၊ လျှို့ဝှက်ကီး၊ ဒေတာအမျိုးအစား သတ်မှတ်ထားသော ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်၊ လုံလောက်သော စမ်းသပ်ကွန်ရက်သုံး XOR နှင့် သက်ဆိုင်ရာလမ်းကြောင်းက တောင်းဆိုသည့် အထောက်အထားစစ်ဆေးမှုတို့ လိုအပ်သည်။
 
-ဥပမာတွေကို ဒီအစီအစဉ်မှာ သုံးပါ-
+နမူနာများကို အောက်ပါအစဉ်အတိုင်း သုံးပါ:
 
-|အဆင့် |Taira လူထုကို ဆန့်ကျင်ဖို့ ပြိုင်လား။ |သင်လိုအပ်တာတွေကို|
+| အဆင့် | အများသုံး Taira တွင် လုပ်ဆောင်မည်လား | လိုအပ်သည့်အရာ |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|အမည်မဲ့ စာဖတ်ဖုန်းတွေကို ဖတ်ပါ။|ဟုတ်ပါတယ်|Python Package plus network access ကို|
-|အကောင့် (သို့) လုပ်ငန်းရှင်က စစ်ဆေးတဲ့ စာဖတ်ခြင်း |သင့်ကိုယ်ပိုင် အသိအမှတ်ပြုထားတဲ့ ကိုယ်ပိုင်လက္ခဏာနဲ့သာ|အတိအကျ Taira `NetworkId` နှင့် သက်ဆိုင်သောစာရင်း (သို့) operator key ကို |
-|ဒေသတွင်း လက်မှတ်ရေးထိုးခြင်းနှင့် ညွှန်ကြားမှု တည်ဆောက်သူများ |`submit()` အထိကွန်ရက်ခေါ်ဆိုမှုမရှိဘူး။|Native extension နဲ့ သင့်ရဲ့ အဓိက ပစ္စည်းပါ။|
-|ငွေလဲလှယ်မှုနှင့် ဝန်ဆောင်မှုခေါ်ဆိုချက်များ |သင့်ကိုယ်ပိုင် ငွေကြေးထောက်ပံ့တဲ့ အကောင့်နဲ့သာပါ။|ခွင့်ပြုချက် အရင်းအမြစ်စာရင်း၊ ပုဂ္ဂလိက သော့၊ တိကျသော Taira `NetworkId`, ရိုက်နှိပ်ထားသည့် အခွန် ရည်ရွယ်ချက်၊ အခွန်လက်ဝယ်စုဆောင်းမှုနှင့် လမ်းညွှန်လက္ခဏာများ |
-|Frame codec တွေ၊ crypto နဲ့ GPU အကူတွေကို ချိတ်ဆက်ပါ။ |ဒေသတွင်းပဲ|GPU အကူအညီပေးသူများအတွက်လည်း CUDA- အရည်အသွေးရှိတဲ့ backend လိုပါတယ်။ |
+| အမည်မဖော်ဘဲ ဖတ်ရန် ခေါ်သုံးမှုများ | လုပ်ဆောင်မည် | ထည့်သွင်းထားသည့် SDK wheel ပက်ကေ့ချ်များနှင့် ကွန်ရက်ဝင်ရောက်ခွင့် |
+| အကောင့် သို့မဟုတ် အော်ပရေတာ၏ အထောက်အထားကို စစ်ဆေးပြီးမှ ဖတ်ခြင်း | ခွင့်ပြုထားသည့် ကိုယ်ပိုင်အထောက်အထားဖြင့်သာ | Taira ၏ `NetworkId` အတိအကျနှင့် သက်ဆိုင်ရာ အကောင့်ကီး သို့မဟုတ် အော်ပရေတာကီး |
+| စက်တွင်း လက်မှတ်ထိုးခြင်းနှင့် ညွှန်ကြားချက် တည်ဆောက်ပေးသည့် ကိရိယာများ | `submit()` မခေါ်မချင်း ကွန်ရက်သို့ မဆက်သွယ်ပါ | စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ထပ်ဆောင်းမော်ဂျူးနှင့် သင့်ကီးဒေတာ |
+| အခြေအနေပြောင်းလဲသည့် ထရန်ဇက်ရှင်များနှင့် ဝန်ဆောင်မှု ခေါ်သုံးမှုများ | ငွေဖြည့်ထားသည့် မိမိကိုယ်ပိုင်အကောင့်ဖြင့်သာ | လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်၊ လျှို့ဝှက်ကီး၊ Taira ၏ `NetworkId` အတိအကျ၊ ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်၊ ဝန်ဆောင်ခပေးမည့် ပိုင်ဆိုင်မှုလက်ကျန်နှင့် လမ်းကြောင်းတိုကင်များ |
+| Connect ဒေတာဘောင် ကုဒ်သွင်းကုဒ်ဖြည်စနစ်များ၊ ကုဒ်ဝှက်စနစ်နှင့် GPU အကူဖန်ရှင်များ | စက်တွင်း၌သာ | စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ထပ်ဆောင်းမော်ဂျူး။ GPU အကူဖန်ရှင်များအတွက် CUDA သုံးနိုင်သည့် နောက်ခံစနစ်လည်း လိုသည် |
 
-## တပ်ဆင်ခြင်း {#install}
+## ထည့်သွင်းခြင်း {#install}
 
-Package metadata နာမည်က `iroha-python` ပါ။ မတည်ငြိမ်ဘူးလို့ မယူဆပါနဲ့။ PyPI Install ကို Live နဲ့ လိုက်ဖက်ပါတယ်။ Taira ကွန်ရက်။ ဘီး (သို့) အရင်းအမြစ်ကုဒ်အလုပ်လုပ်မှုမူကွဲကိုသင်၏ပေါင်းစပ်ရေးရည်မှန်းချက်များကို Upstream revision တစ်ခုတည်းမှတည်ဆောက်ထားသည်:
+သင့်နုဒ် အသုံးပြုနေသည့် ကုဒ်ဗားရှင်းကို ယူပြီး Iroha ကုဒ်သိုလှောင်ရာ၏ အပေါ်ဆုံးဖိုင်တွဲမှ wheel ပက်ကေ့ချ်နှစ်ခုလုံးကို တည်ဆောက်ပါ။ စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် wheel အတွက် ဗားရှင်းအတိအကျ သတ်မှတ်ထားသော Rust ကိရိယာအစုံ လိုအပ်သည်။
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-သင့်စီမံကိန်းက Upstream အလုပ်ခွင်ကို တိုက်ရိုက်သုံးစွဲတယ်ဆိုရင် Python dependencies တွေကို run မလုပ်ခင်မှာ native extension ကို build လုပ်ပေးပါ။ `Instruction`, `TransactionDraft`, လက်မှတ်ထိုးခြင်း၊ crypto, SoraFS ဒေသခံ အကူအညီပေးသူတွေ၊ GPU build command ကို Upstream ကေနသံုးပါ။ `python/iroha_python/README.md`, အဲဒီနောက်မှာ ဒေသတွင်းတင်ပို့မှုအတွက် ဝန်ဆောင်မှုရှိတာကို စစ်ဆေးပါ။
+WebSockets မှတစ်ဆင့် ဒေတာဆက်တိုက်ရယူရန် `ws` အပိုရွေးချယ်မှုဖြင့် ထည့်သွင်းပေးသည့် `websocket-client` ပက်ကေ့ချ်လည်း လိုအပ်သည်။ စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် မော်ဂျူးက ထုတ်ပေးသော လုပ်ဆောင်ချက်များကို ခေါ်တင်နိုင်ကြောင်း စစ်ဆေးပါ။
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -42,35 +48,131 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-အကယ်၍ `create_torii_client` တင်သွင်းမှု `Instruction` ဒါမှမဟုတ် `generate_ed25519_keypair` ရှုံးနိမ့်သွားတယ်၊ သန့်ရှင်းတဲ့ Python Package ကတော့ ရနိုင်ပေမဲ့ native extension ကတော့ မရဘူး။
+အကောင့်ဖန်တီးရန်၊ I105 ကို သတ်မှတ်ပုံစံအတိုင်း အတိအကျ ဖတ်ခွဲရန်နှင့် ညွှန်ကြားချက်များ တည်ဆောက်ရန် သုံးသည့် လုပ်ဆောင်ချက်များအတွက် စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် wheel ပက်ကေ့ချ် လိုအပ်သည်။ လက်မှတ်ထိုးခြင်း၊ လျှို့ဝှက်ကုဒ်စနစ်ဆိုင်ရာ လုပ်ဆောင်ချက်များ၊ စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် SoraFS အကူလုပ်ဆောင်ချက်များ၊ GPU အကူလုပ်ဆောင်ချက်များနှင့် Connect ဖရိမ်များကို ကုဒ်သွင်း၊ ကုဒ်ဖြည်ပေးသည့် မော်ဂျူးများအတွက်လည်း ယင်းပက်ကေ့ချ် လိုအပ်သည်။ အကောင့်ကို စစ်ဆေးရာတွင် ယခုထုတ်ဝေသည့်ဗားရှင်းက ပံ့ပိုးသော ကီးအယ်လ်ဂိုရစ်သမ်အားလုံးကို လက်ခံသည်။ အလေးချိန်များ သတ်မှတ်ထားသည့် လက်မှတ်များစွာသုံး မူဝါဒများကိုလည်း အချက်အလက်ပြည့်စုံလျှင် လက်ခံသည်။ အစ သို့မဟုတ် အဆုံးတွင် နေရာလွတ်ပါလျှင်ဖြစ်စေ၊ ကီးပုံစံမှားနေလျှင်ဖြစ်စေ ငြင်းပယ်သည်။ စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် စစ်ဆေးရေးလုပ်ဆောင်ချက် မရှိလျှင် အမှားကို အတိအလင်း ဖော်ပြပြီး လုပ်ဆောင်မှု မအောင်မြင်ပါ။ သီးခြား `iroha-torii-client` ပက်ကေ့ချ်ဖြင့် အမည်မဖော်သော HTTP တောင်းဆိုချက်များ ပို့ရန် အဆိုပါ wheel မလိုအပ်သော်လည်း အကောင့်ဆိုင်ရာ လုပ်ဆောင်ချက်များအတွက်မူ လိုအပ်ဆဲဖြစ်သည်။
 
 ## အမြန်စတင်ခြင်း {#quickstart}
 
-အများပြည်သူ ဖတ်နိုင်သော Taira API အကန့်အသတ်မှတ်ချက်များဖြင့် စတင်ပါ။
+ဤပရိုဂရမ်တွင် [စက်တွင်းကွန်ရက် ပြင်ဆင်ခြင်း](/my/guide/tutorials/index.md#prepare-a-local-network) မှ ကိန်းရှင်များကို သုံးထားသည်။
+
+### ချိတ်ဆက်ခြင်း {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.list_accounts_typed(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## မျှဝေထားသော Setup {#shared-setup}
+`chain_discriminant` သည် အကောင့် ID များ၏ လိပ်စာရှေ့တွင် ထည့်သည့် ဂဏန်းဖြစ်သည်။ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်တွင် 753 ဖြစ်ပြီး Taira တွင် 369 ဖြစ်သည်။
 
-အသွင်ပြောင်းတဲ့ Template တွေအတွက် ဒီ Setup ကိုသုံးပါ။ တင်မပေးခင် နေရာထိန်းထားသူတိုင်းကို Taira ခွင့်ပြုချက် အရင်းအမြစ်၊ ပုဂ္ဂလိက သော့၊ Token နဲ့ ပိုင်ဆိုင်မှု/စာရင်း ID များနဲ့ အစားထိုးလိုက်ပါ။
+### ဖတ်ရှုခြင်း {#read}
 
-`authority` သည် ငွေပေးချေမှုကို လက်မှတ်ရေးထိုးသည့်စာရင်းဖြစ်ပြီး `private_key` သည် ၎င်းနှင့် ကိုက်ညီရမည်ဖြစ်သည်။ ငွေကြေးမှုသည် Taira ၏ တိကျသော ဇစ်မြစ်မှ ရယူထားသော `NetworkId` သို့ ချိတ်ဆက်ခြင်းရှိသည်။ လိုင်း UUID သည် ငွေကြေးဆောင်ရွက်မှု တံဆိပ်တစ်ခုဖြစ်သည်၊ ငွေကြေးပူးပေါင်းဆောင်ရွက်မှု အမည်မဟုတ်ပါ။ အခွန်များတွင် လျှောက်ထားမှု metadata နှင့်အဆက်အသွယ်မရှိဘဲ ရိုက်နှိပ်ထားသော ငွေပေးချေမှုရည်ရွယ်ချက်နှင့် တိကျသော တိုက်ရိုက် quote ကိုအသုံးပြုသည်။ အောက်ပါစာရင်းနှင့် အဓိကနေရာပိုင်ရှင်များသည် ရည်ရွယ်ချက်အရ မတည်ငြိမ်ဖြစ်သည်၊ ထို့ကြောင့် ကျပန်းတင်သွင်းခြင်းမဟုတ်ပါ။
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-စာလုံးသားအောက်မှာက လက်ရှိ pinned Taira blockchain genesis identity ပါ။ testnet reset တစ်ခုက ဒါကိုပြောင်းလဲနိုင်တယ်။ ဒီတော့ လက်မှတ်ထိုးထားတဲ့ deployment profile ကနေ update လုပ်ပြီး UUID ချိတ်ဆက်မှုကနေ ဘယ်တော့မှ မဆုံးဖြတ်ပါ။
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### တင်သွင်းခြင်းနှင့် အတည်ပြုခြင်း {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope, fee_quote = draft.quote_and_sign(client, pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+အလွတ်ထားသော `charge_limits` မှာ မူကြမ်းသာ ဖြစ်သည်။ `quote_and_sign` သည် ဤပေးပို့သည့်ဒေတာအတွက် ဝန်ဆောင်ခအတိအကျကို Torii ထံ တောင်းပြီး ပြန်ရလာသည့် ကန့်သတ်ချက်များကို ဒေတာထဲထည့်ကာ လက်မှတ်ထိုးသည်။ Ed25519 လျှို့ဝှက်ကီးကိုသာ လက်ခံသည်။
+
+ထရန်ဇက်ရှင်၏ အခြေအနေ `Applied` ဖြစ်လာသောအခါ `submit_transaction_envelope_and_wait` က ရလဒ်ပြန်ပေးသည်။ မတင်သွင်းမီ ဟက်ရှ်ကို သိမ်းထားပါ။ ချိတ်ဆက်မှု ပြတ်သွားလျှင် သို့မဟုတ် စောင့်ဆိုင်းချိန် ကျော်လွန်လျှင် ထရန်ဇက်ရှင်အသစ် မပို့ဘဲ အခြေအနေကို ပြန်ဖတ်ပါ။
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### ဖြစ်ရပ်များ ဆက်တိုက်ရယူခြင်း {#stream-events}
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရယူနိုင်သည်။ မဖွင့်မီက ဖြစ်ပွားခဲ့သည့် ဖြစ်ရပ်များကို မပို့ပေးသဖြင့် မတင်သွင်းမီ အခြားသရက်ဒ်တစ်ခုတွင် ဖွင့်ထားပါ။
+
+### အမှားများ ကိုင်တွယ်ခြင်း {#handle-errors}
+
+| ခြွင်းချက် | အဓိပ္ပာယ် |
+| --- | --- |
+| `ToriiError` | Torii က တောင်းဆိုချက်ကို ငြင်းပယ်လိုက်သည်။ `status`၊ `code`၊ `message` နှင့် `reject_code` ကို ဖတ်ပါ။ |
+| `ToriiQueryError`၊ `ListQueryError` | ဒေတာအစုအတွက် ဒေတာဖတ်ရန် တောင်းဆိုချက် မမှန်ကန်ပါ။ |
+| `TransactionStatusError` | ထရန်ဇက်ရှင်ကို ငြင်းပယ်လိုက်သည် သို့မဟုတ် သက်တမ်းကုန်သွားသည်။ `hash_hex` နှင့် `status` ကို ဖတ်ပါ။ |
+| `SseStreamError` | ဖြစ်ရပ်ဒေတာစီးကြောင်းသည် အမှားတစ်ခုကြောင့် ရပ်သွားသည်။ `code` နှင့် `dropped_messages` ကို ဖတ်ပါ။ |
+
+လက်မှတ်ထိုးထားသော ထရန်ဇက်ရှင်ကို ပို့ပြီးနောက် ပေါ်လာသည့် အမှားတွင် `signed_transaction_hash_hex` အမည်ရှိ အချက်အလက်ကွက် ပါရှိသည်။ ရလဒ်ကို ရှာဖွေရန် ၎င်းကို သုံးပါ။
+
+## ဘုံပြင်ဆင်သတ်မှတ်နည်း {#shared-setup}
+
+အခြေအနေ ပြောင်းလဲသည့် ပုံစံလွှာများအတွက် ဤပြင်ဆင်ပုံကို သုံးပါ။ မတင်သွင်းမီ ယာယီဖြည့်ထားသမျှကို သင်တပ်ဆင်လည်ပတ်ထားသည့် စနစ်မှ Taira တွင် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်၊ လျှို့ဝှက်ကီး၊ တိုကင်၊ ပိုင်ဆိုင်မှုနှင့် အကောင့်တို့၏ ID ဖြင့် အစားထိုးပါ။
+
+`authority` သည် ထရန်ဇက်ရှင်ကို လက်မှတ်ထိုးသည့် အကောင့်ဖြစ်ပြီး `private_key` သည် ထိုအကောင့်နှင့် ကိုက်ညီရမည်။ နမူနာများတွင် ကီးမှ အကောင့် ID ကို တွက်ထုတ်သည်။ ထရန်ဇက်ရှင်များကို Taira ၏ မူလဘလောက်မှ တွက်ထုတ်ထားသော `NetworkId` အတိအကျနှင့် ချည်နှောင်ထားသည်။ ချိန်း၏ UUID သည် တပ်ဆင်လည်ပတ်ခြင်းအတွက် အညွှန်းသာဖြစ်ပြီး ထရန်ဇက်ရှင်ကို ခွဲခြားသည့် အမှတ်အသား မဟုတ်ပါ။ ဝန်ဆောင်ခအတွက် အက်ပ်မက်တာဒေတာနှင့် သီးခြားစီဖြစ်သော ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် ငွေပေးချေမည့် ရည်ရွယ်ချက်နှင့် လက်ရှိ ဝန်ဆောင်ခ ခန့်မှန်းချက်အတိအကျကို သုံးသည်။ မတော်တဆ တင်သွင်းမိခြင်း မရှိစေရန် အောက်ပါ ယာယီတန်ဖိုးများကို တမင်တကာ မှားထားသည်။
+
+အောက်တွင် တိုက်ရိုက်ရေးထားသော တန်ဖိုးမှာ အများသုံး Taira ဆက်သွယ်ရာလိပ်စာမှ ရရှိသည့် မူလဘလောက်၏ အမှတ်အသားဖြစ်သည်။ စမ်းသပ်ကွန်ရက်ကို အစမှ ပြန်စလျှင် ယင်းတန်ဖိုး ပြောင်းသွားသည်။ နုဒ်က ဖော်ပြသည့်တန်ဖိုး၊ အော်ပရေတာ၏ ကြေညာချက်တို့နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။ ယင်းတန်ဖိုးကို ချိန်း၏ UUID မှ မည်သည့်အခါမျှ မခန့်မှန်းပါနှင့်။
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -87,8 +189,9 @@ from iroha_python import (
 
 TORII_URL = "https://taira.sora.org"
 TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:82531CE8EAE8BFF6BEECA4698BFD13A3BC8BEC5F0EE0D23D428C97FC17AB0F3B#3E94"
+    "hash:2536F59628AD89451C8B54A43AD37D59C7A002381D38041A682624624FFAEE5B#21F5"
 )
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -96,18 +199,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "rose#wonderland"
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -119,6 +225,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -128,6 +235,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -139,13 +247,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` သည် တည်ဆောက်မှု ညွှန်ကြားချက် အသုံးဝင်ဝန်ဆောင်မှုများကိုသာ ခေါ်ဆိုသည်။ `submit()` သည် SDK သည်လက်ရှိစရိတ်ဈေးနှုန်းခန့်မှန်းချက်ကိုရယူခြင်း၊ စာရင်းသွင်းထားသော အတိအကျအသုံးဝင်ဝန်ဆောင်မှုကို လက်မှတ်ထိုးခြင်း၊ Torii သို့ပို့ပေးခြင်းနှင့် အခြေအနေကို စောင့်မျှော်ခြင်းဖြစ်သည်။
+`Instruction.*` ခေါ်သုံးမှုများက ညွှန်ကြားချက် ပေးပို့ဒေတာကိုသာ တည်ဆောက်သည်။ `submit()` ကို ခေါ်သည့်အခါမှ SDK က လက်ရှိ ဝန်ဆောင်ခ ခန့်မှန်းချက်ကို ရယူပြီး ထိုခန့်မှန်းချက်နှင့် သက်ဆိုင်သည့် ပေးပို့ဒေတာ အတိအကျကို လက်မှတ်ထိုးကာ Torii သို့ ပို့ပြီး အခြေအနေကို စောင့်သည်။
 
-## အခွန်များနှင့် ငွေပေးချေမှု အကုန်အကျများ {#fees-and-gas}
+## ဝန်ဆောင်ခများနှင့် ဂက်စ် {#fees-and-gas}
 
-စာရေးခြင်းလုပ်ငန်းများအတွက် `FeePaymentIntent` နှင့် ငွေကြေးထောက်ပံ့မှု အခွန်လက်ကျန်လိုအပ်သည်။ Taira တွင် အများပြည်သူ testnet ထောက်ပံ့မှုဝန်ဆောင်မှုငွေကြေး testnet XOR ကိုပို့ပေးသည်။ Python SDK သည် လက်မှတ်မထိုးထားသော တည်ငြိမ်စာရင်းကို ပို့ပေးသည် Torii သို့ အသုံးဝင် ကုန်ကျစရိတ်ကို တိကျတဲ့ စျေးနှုန်းခန့်မှန်းချက်တစ်ခုအတွက် တင်သွင်းပေးခြင်းသည် ပေးသူ သို့မဟုတ် အသုံးဝင်ကုန်ကျစရိတ်အား အစားထိုးမှုမရှိကြောင်း အတည်ပြုပြီး အဆိုပါ ရည်ရွယ်ချက်ကို လက်မှတ်ထိုးသည်။ ငွေကြေးရွေးချယ်မှုကို ငွေလဲလှယ်မှု မီတာဒေတာထဲ မထည့်ပါ။
+ရေးသွင်းသည့် ထရန်ဇက်ရှင်များတွင် ဒေတာအမျိုးအစား သတ်မှတ်ထားသော `FeePaymentIntent` ပါရမည်။ ဝန်ဆောင်ခပေးမည့် ပိုင်ဆိုင်မှုအတွက်လည်း လက်ကျန်ရှိအောင် ငွေဖြည့်ထားရမည်။ Taira တွင် အများသုံး စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်က စမ်းသပ်ကွန်ရက်သုံး XOR ကို ဖြည့်ပေးသည်။ Python SDK က ပုံသေသတ်မှတ်ထားပြီး လက်မှတ်မထိုးရသေးသည့် ပေးပို့ဒေတာကို Torii သို့ ပို့၍ ဝန်ဆောင်ခ ခန့်မှန်းချက် အတိအကျကို တောင်းသည်။ ခန့်မှန်းချက်တွင် ပေးချေသူ သို့မဟုတ် ပေးပို့ဒေတာကို အစားမထိုးထားကြောင်း စစ်ဆေးအတည်ပြုပြီး ခန့်မှန်းချက်ပါ ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်ကို လက်မှတ်ထိုးသည်။ ဝန်ဆောင်ခ ရွေးချယ်မှုကို ထရန်ဇက်ရှင် မက်တာဒေတာတွင် မထည့်ပါနှင့်။
 
-အထက်ပါ `submit()` အကူသည် ငွေပေးချေမှု လက်မှတ်ရေးထိုးသူက ပေးဆပ်ထားသော အကောင့်ရည်ရွယ်ချက်နှင့်စတင်ပြီး လစာသတ်မှတ်ချက်တွေဟာ ရည်ရွယ်ချက်အရအလွတ်ရှိသည်။ `quote_and_sign()` ကလက်မှတ်မထိုးခင် တိုက်ရိုက် quote မှဖြည့်သည်:
+အထက်ပါ `submit()` အကူဖန်ရှင်သည် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်ဖြင့် စတင်ပြီး ကောက်ခံနိုင်သည့် ပမာဏကန့်သတ်ချက်များကို တမင် အလွတ်ထားသည်။ လက်မှတ်မထိုးမီ `quote_and_sign()` က လက်ရှိခန့်မှန်းချက်မှ ထိုကန့်သတ်ချက်များကို ဖြည့်ပေးသည်:
 
 ```python
 draft = TransactionDraft(
@@ -153,6 +261,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -170,26 +279,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-စာသားပို့မပေးခင် ခွင့်ပြုချက်အဓိကစာရင်းမှာ အခွန်အရင်းအမြစ် လုံလောက်စွာရှိကြောင်း သေချာစေပါ။ တိကျတဲ့ testnet ဘဏ္ဍာရေး ၀ န်ဆောင်မှုနှင့် အရင်းအမြစ် ID သည်ကွန်ရက်အတွက် သီးသန့်ဖြစ်သည်၊ ဒါက Taira ပုံစံပါ။
+ဒေတာရေးသွင်းရန် တောင်းဆိုချက်များ မပို့မီ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်တွင် ဝန်ဆောင်ခပေးရန် သုံးမည့် ပိုင်ဆိုင်မှု လုံလောက်ကြောင်း သေချာစစ်ဆေးပါ။ ပိုင်ဆိုင်မှု ID သည် ကွန်ရက်အလိုက် ကွဲပြားသည်။ အောက်ပါတန်ဖိုးမှာ Taira ရှိ XOR အတွက် ဖြစ်သည်။
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# The faucet returns the concrete account asset ID to check here.
-FEE_ASSET_ID = "<fee-asset-id-from-faucet-response>"
 
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.list_account_assets_typed(
-    alice,
-    limit=10,
-    asset_id=FEE_ASSET_ID,
-)
-if not fee_assets.items:
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှုသည် ဘိလပ်မြေ `asset_id` ကို balance check အတွက်အသုံးပြုရန်ပြန်ပေးသည်။ တိုက်ရိုက် quote ကစရိတ်များ `FEE_ASSET_DEFINITION` ရှိသည်ကိုစစ်ဆေးပါ; ငွေလွှဲပြောင်းမှုတွင် metadata မှတစ်ဆင့် အရင်းအမြစ်ကိုရွေးချယ်ခြင်းမရှိ။
+လက်ရှိ ဝန်ဆောင်ခ ခန့်မှန်းချက်တွင် `FEE_ASSET_DEFINITION` ဖြင့် ကောက်ခံကြောင်း စစ်ဆေးပါ။ ထရန်ဇက်ရှင်က ထိုပိုင်ဆိုင်မှုကို မက်တာဒေတာမှတစ်ဆင့် ရွေးချယ်ခြင်း မရှိပါ။
 
-Application metadata ကတော့ ရွေးချယ်စရာဖြစ်ပြီး အခွန်မရှိတဲ့ semantics ကိုပါ သုံးပါတယ်။
+အက်ပ်မက်တာဒေတာကို ထည့်လိုလျှင် ထည့်နိုင်ပြီး ဝန်ဆောင်ခ သတ်မှတ်ရာတွင် သက်ရောက်မှု မရှိပါ:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -199,114 +301,120 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-ငွေကြေးကောက်ခံမှု ရည်ရွယ်ချက်ကို လျစ်လျူရှုပါက၊ မမျှော်လင့်တဲ့ အရင်းအမြစ်အတွက် အဆိုပြုချက်ကို လက်ခံပါက၊ အဆိုပြုပြီးနောက် အသုံးဝင်ဝန်ဆောင်မှုကို ပြောင်းလဲပါက (သို့) ဘဏ္ဍာငွေမရှိသော အကောင့်ဖြင့် လက်မှတ်ရေးထိုးပါက ငွေပေးချေမှုကို တင်ပြခြင်း မရှိရပါ။
+ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်ကို ချန်ထားလျှင်၊ မမျှော်လင့်ထားသည့် ပိုင်ဆိုင်မှုအတွက် ခန့်မှန်းချက်ကို လက်ခံလျှင်၊ ခန့်မှန်းချက်ရပြီးမှ ပေးပို့ဒေတာ ပြောင်းလျှင် သို့မဟုတ် ငွေမဖြည့်ထားသည့် အကောင့်ဖြင့် လက်မှတ်ထိုးလျှင် ထရန်ဇက်ရှင်ကို မတင်သွင်းရပါ။
 
-## အမည်မသိ Taira ဖတ်နေသည် {#anonymous-taira-reads}
+## Taira မှ အမည်မဖော်ဘဲ ဒေတာဖတ်ခြင်း {#anonymous-taira-reads}
 
-ဒီဖုန်းခေါ်ဆိုမှုတွေမှာ Taira လမ်းကြောင်းတွေသုံးပြီး ကက်သလစ်နယ်နိမိတ်မှာ အမည်မသိ စာဖတ်ခွင့်ပြုပါတယ်။
+ဤခေါ်သုံးမှုများက လမ်းကြောင်းစာရင်းပါ ခွင့်ပြုချက်နယ်ပယ်အရ အမည်မဖော်ဘဲ ဖတ်ခွင့်ရှိသော Taira လမ်းကြောင်းများကို သုံးသည်:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Typed helpers parse pagination and records into dataclasses.
-accounts = client.list_accounts_typed(limit=1)
-domains = client.list_domains_typed(limit=1)
-definitions = client.list_asset_definitions_typed(limit=1)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` နှင့် `/v1/sumeragi/*` operator point-in-time data view တစ်ခုချင်းစီသည် အသေးစိတ်ကွန်ရက် operator လက်မှတ်ကိုလိုအပ်သော်လည်း ၎င်းတို့အနေအထားမပြောင်းလဲပါ။ အမည်မသိ node အတွက် `request_json("GET", "/status")` ကိုအသုံးပြုပါ။ Connect session status သည် သီးခြားပရိုတိုကောလမ်းကြောင်းတစ်ခုဖြစ်ပြီး ထိုအစည်းအဝေး၏ စီမံခန့်ခွဲမှုလက်မှတ်ကိုလိုအပ်သည်။
+တောင်းဆိုချက်တွင် `include_total=True` သတ်မှတ်ထားမှသာ စာမျက်နှာ၌ `total` ပါရှိသည်။
 
-## သင်ကြားချက် ဆောက်လုပ်သူများ {#instruction-builders}
+`/v1/time/status` နှင့် `/v1/sumeragi/*` ရှိ အော်ပရေတာအတွက် အချိန်တစ်ခုရှိ အခြေအနေမိတ္တူတိုင်းသည် အခြေအနေကို မပြောင်းလဲသော်လည်း ကွန်ရက်အတိအကျနှင့် ကိုက်ညီသည့် အော်ပရေတာလက်မှတ် လိုသည်။ အမည်မဖော်ဘဲ နုဒ်အခြေအနေ ပေးပို့ဒေတာကို ရယူရန် `request_json("GET", "/status")` ကို သုံးပါ။ အများသဘောတူညီမှု သို့မဟုတ် နုဒ်၏ စက်တွင်းနာရီဆိုင်ရာ ပြဿနာများ ရှာဖွေရန် အောက်ပါ အော်ပရေတာ ပြင်ဆင်ပုံကို သုံးပါ။ Connect ချိတ်ဆက်မှုအခြေအနေအတွက် သီးခြားပရိုတိုကော လမ်းကြောင်းရှိပြီး ထိုချိတ်ဆက်မှု၏ စီမံခန့်ခွဲရေးတိုကင် လိုသည်။
 
-နိုင်ငံတကာ SDK အများဆုံးညွှန်ကြားမှုမိသားစုများအတွက် typed ဆောက်လုပ်သူများကိုဖေါ်ထုတ်ပေးပြီး JSON ပထမတန်းအစားမဟုတ်တဲ့ ဗားရှင်းတွေအတွက် ထွက်ပြေးပေါက် Python အောက်ပါ snippets များသည် mutating transaction templates များဖြစ်ပြီး အများပြည်သူအား တင်ပြခြင်း မရှိသေးပါ။ Taira လက်မှတ်ရေးထိုးတဲ့ အကောင့်မရှိဘူး။
+## ညွှန်ကြားချက် တည်ဆောက်ရေး လုပ်ဆောင်ချက်များ {#instruction-builders}
 
-Python တန်ဖိုးများကို ပုံမှန်ပြုပြင်ပြီး မတည်ငြိမ်သောပုံစံများတွင် အစောပိုင်းတွင် ကျရှုံးစေသည်။ `Instruction.from_json` ကိုသင်သည် Python အကူမပါသေးသည့် ညွှန်ကြားချက်ကွဲပြားမှုတစ်ခုလိုအပ်သောအခါသာအသုံးပြုပါ။
+SDK တွင် အသုံးအများဆုံး ညွှန်ကြားချက်အုပ်စုများအတွက် ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် တည်ဆောက်ရေးလုပ်ဆောင်ချက်များကို ခေါ်သုံးနိုင်သည်။ အခြားညွှန်ကြားချက်များကို CLI မှဖြစ်စေ၊ အခြား SDK တစ်ခုမှဖြစ်စေ [တင်သွင်းယူနိုင်သည်](#json-escape-hatch)။ အောက်ပါကုဒ်အပိုင်းများသည် လယ်ဂျာရှိ ဒေတာကို ပြောင်းလဲစေသည့် ထရန်ဇက်ရှင်ပုံစံလွှာများဖြစ်သည်။ ယင်းတို့ကို အများသုံး Taira စမ်းသပ်ကွန်ရက်သို့ တင်သွင်းရန် လက်မှတ်ထိုးမည့် အကောင့်တစ်ခု လိုအပ်သဖြင့် တင်သွင်းထားခြင်း မရှိပါ။
 
-|သင်ကြားမှု မိသားစု |Python မျက်နှာပြင်|
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|မှတ်ပုံတင် | `register_account`, `register_asset_definition_numeric`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` genesis/bootstrap tooling အတွက်သာ သတ်မှတ်ထားပါသည်။ |
-|မှတ်ပုံတင်ခြင်း မပြုလုပ်ပါ။|`unregister_trigger`; အခြားဗားရှင်းများအတွက် `Instruction.from_json` ကို အသုံးပြုပါ။ |
-|Mint/Burn |`mint_asset_numeric`, `burn_asset_numeric`, `mint_trigger_repetitions`၊ `burn_trigger_repetitions` |
-|လွှဲပြောင်းခြင်း| `transfer_asset_numeric`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa`                                                              |
-|မီတာဒေတာများနှင့် ထိန်းချုပ်မှုများ |`set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
-|RWA သက်တမ်း စက်ဝန်း| `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`                                                                                                         |
-|ExecuteTrigger |`execute_trigger` |
-|ပြန်လည်ထူထောင်ရေး/နေထိုင်မှုတိုးချဲ့ခြင်း |`repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
-|Native asset lock တွေ| `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, နောက်ပြီး ဖောက်သည် `*_and_wait` အကူအညီပေးသူများ                                                                        |
-|Grant/Revocate, SetParameter, Log, Custom, Upgrade နဲ့ ပုံမှန်မဟုတ်တဲ့ Register/Unregister ဗားရှင်းတွေ | `Instruction.from_json` ဒါမှမဟုတ် `TransactionBuilder.add_instruction_json` တစ်ခုတည်းသော ပရိုတိုကောလံနဲ့ `InstructionBox` JSON                                                                                   |
+ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် အကူလုပ်ဆောင်ချက်များ ရှိလျှင် ဦးစားပေးသုံးပါ။ ၎င်းတို့က Python တန်ဖိုးများကို စံပုံစံသို့ ပြောင်းပေးပြီး ဖွဲ့စည်းပုံ မှားနေလျှင် အစောပိုင်းမှာပင် အမှားပြသည်။ Python အကူလုပ်ဆောင်ချက် မရှိသည့် ညွှန်ကြားချက်တစ်မျိုးကို လိုအပ်မှသာ `Instruction.from_json` ကို သုံးပါ။
 
-အာမခံပုံစံအခြေခံငွေပေးချေမှုအတွက် ကြည့်ပါ။ [Native Asset Escrow](/my/blockchain/escrow.md#python-asset-locks). Python လက်ရှိတွင် ပထမတန်းစား အကူအညီပေးသူများကို ယေဘုယျအရင်းအမြစ်ပိတ်ခြင်းများအတွက် ဖွင့်လှစ်ထားသည်; စျေးကွက်နှင့် အမည်မသိ escrow အကူအညီ ပေးသူများသည် ပထမတန်းစားမဟုတ်ပါ။ Python နည်းစနစ်တွေ ရှိသေးတယ်
+| ညွှန်ကြားချက်အုပ်စု | Python တွင် သုံးနိုင်သည့် လုပ်ဆောင်ချက်များ |
+| --- | --- |
+| မှတ်ပုံတင်ခြင်း | `register_account`၊ `register_asset_definition`၊ `register_dataspace_asset_definition`၊ `register_rwa`၊ `register_time_trigger`၊ `register_precommit_trigger`၊ `register_scheduled_contract_call`။ `register_domain` ကို မူလဘလောက်ဖန်တီးရန်နှင့် စနစ်စတင်ရန် ကိရိယာများအတွက်သာ သီးသန့်ထားသည် |
+| မှတ်ပုံတင်စာရင်းမှ ပယ်ဖျက်ခြင်း | `unregister_trigger` |
+| အသစ်ထုတ်ဝေခြင်း/ဖျက်သိမ်းခြင်း | `mint_asset_quantity`၊ `burn_asset_quantity`၊ `mint_trigger_repetitions`၊ `burn_trigger_repetitions` |
+| လွှဲပြောင်းခြင်း | `transfer_asset_quantity`၊ `transfer_asset_batch`၊ `transfer_domain`၊ `transfer_asset_definition`၊ `transfer_nft`၊ `transfer_rwa`၊ `force_transfer_rwa` |
+| မက်တာဒေတာနှင့် ထိန်းချုပ်မှုများ | `set_account_key_value`၊ `remove_account_key_value`၊ `set_asset_transfer_availability`၊ `set_rwa_controls`၊ `set_rwa_key_value`၊ `remove_rwa_key_value` |
+| ခွင့်ပြုချက်များ | `grant_account_permission`၊ `revoke_account_permission` |
+| RWA သက်တမ်းတစ်လျှောက် လုပ်ဆောင်ချက်များ | `merge_rwas`၊ `redeem_rwa`၊ `freeze_rwa`၊ `unfreeze_rwa`၊ `hold_rwa`၊ `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| ပြန်ဝယ်ရန် သဘောတူညီမှု/စာရင်းရှင်းလင်းမှုဆိုင်ရာ ထပ်ဆောင်းလုပ်ဆောင်ချက်များ | `repo_initiate`၊ `repo_unwind`၊ `repo_margin_call`၊ `settlement_dvp`၊ `settlement_pvp` |
+| စနစ်တွင် အသင့်ပါသော ပိုင်ဆိုင်မှု သော့ခတ်ခြင်း | `open_asset_lock`၊ `drawdown_asset_lock`၊ `cancel_asset_lock`၊ `expire_asset_lock` နှင့် ကလိုင်းယင့်၏ `*_and_wait` အကူလုပ်ဆောင်ချက်များ |
+| စည်းကမ်းချက်ပါ ကြားခံအပ်နှံမှု | `open_conditional_escrow`၊ `attest_escrow_condition`၊ `expire_conditional_escrow` နှင့် ကလိုင်းယင့်၏ `*_and_wait` အကူလုပ်ဆောင်ချက်များ |
+| စာချုပ်ကို ခေါ်သုံးခြင်း | `TransactionDraft.add_contract_call` |
+| အခန်းကဏ္ဍများ၊ NFT မှတ်ပုံတင်ခြင်း၊ ပါရာမီတာများနှင့် အခြားအမျိုးအစားများ | ကုဒ်သွင်းထားသည့် ညွှန်ကြားချက်နှင့်အတူ `Instruction.from_json` ကို သုံးခြင်း |
 
-### ဒိုမီနန်းတွေ ဖန်တီးပြီး အကောင့်တွေနဲ့ အရင်းအမြစ်တွေကို မှတ်ပုံတင်ပါ။ {#set-up-domains-then-register-accounts-and-assets}
+ကြားခံအပ်နှံမှုနည်းဖြင့် စည်းကမ်းချက်ပြည့်မီမှ ငွေပေးချေခြင်းအတွက် [ပိုင်ဆိုင်မှုများအတွက် စနစ်တွင် အသင့်ပါသော ကြားခံအပ်နှံမှု](/my/blockchain/escrow.md#python-asset-locks) ကို ကြည့်ပါ။ Python တွင် ယေဘုယျသုံး ပိုင်ဆိုင်မှု သော့ခတ်ခြင်းနှင့် စည်းကမ်းချက်ပါ ကြားခံအပ်နှံမှုအတွက် အကူလုပ်ဆောင်ချက်များ ရှိသည်။ ဈေးကွက်တွင်း သို့မဟုတ် အမည်မဖော်သော ကြားခံအပ်နှံမှုအတွက် အကူလုပ်ဆောင်ချက် မရှိပါ။
 
-သာမန်ဒိုမင်ဖန်တီးမှုသည် ကြေညာချက် alias စီမံကိန်းမှတစ်ဆင့်သွားသည် SNS ငှားရမ်းစာချုပ်၊ ပိုင်ရှင်စွမ်းဆောင်ရည်များ၊ အခွန်-စျေးအတည်ပြုစောင့်ရှောက်ရေးနှင့်ဒိုမိုင်းအခြေအနေကို အတူတကွစစ်ဆေးခြင်း။ SDK သို့မဟုတ် Onboarding ဝန်ဆောင်မှုဖြင့် လျှို့ဝှက်ချက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်ကိုဖန်တီးပြီးနောက် `iroha app alias setup plan` နှင့် `iroha app alias setup apply` ကိုအသုံးပြုပါ။ လျှောက်လွှာလုပ်ငန်းစဉ်တစ်ခုမှ `Instruction.register_domain` ကိုမတင်ပါနဲ့။ ဒီတည်ဆောက်သူသည် genesis / bootstrap tooling အတွက်ကျန်ရစ်သည်။
+### ဒိုမိန်းများ ပြင်ဆင်ပြီးနောက် အကောင့်များနှင့် ပိုင်ဆိုင်မှုများ မှတ်ပုံတင်ခြင်း {#set-up-domains-then-register-accounts-and-assets}
 
-Domain setup plan ပြီးဆုံးပြီးနောက် domain ပိုင်ဆိုင်တဲ့ အရာဝတ္ထုတွေကို မှတ်ပုံတင်ပါ။ Taira လို မျှဝေထားတဲ့ ကွန်ယက်မှာ သင့်အတွက် သတ်မှတ်ထားတဲ့ ဒိုမင်နဲ့ အကောင့် နာမည်နေရာကို သုံးပါ။
+ပုံမှန်ဒိုမိန်းဖန်တီးရာတွင် လိုချင်သည့်အခြေအနေကို ဖော်ပြ၍ အမည်ပွားအတွက် အစီအစဉ်ရေးဆွဲပေးသည့် စနစ်ကို သုံးသည်။ ထို့ကြောင့် SNS ငှားရမ်းခွင့်၊ ပိုင်ရှင်၏ လုပ်ပိုင်ခွင့်များ၊ ဝန်ဆောင်ခ ခန့်မှန်းချက်ဆိုင်ရာ ကာကွယ်စစ်ဆေးမှုနှင့် ဒိုမိန်းအခြေအနေတို့ကို တစ်ပြိုင်နက် စစ်ဆေးသည်။ သင့် SDK သို့မဟုတ် အသုံးပြုသူသစ် လက်ခံသည့်ဝန်ဆောင်မှုဖြင့် လျှို့ဝှက်အချက်အလက်မပါသော `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်ကို ဖန်တီးပြီး `iroha app alias setup plan` နှင့် `iroha app alias setup apply` ကို သုံးပါ။ မူလဘလောက်ပြီးနောက် မူလသတ်မှတ်ချက်အရ သုံးသည့် ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က `Instruction.register_domain` ကို ငြင်းပယ်သည်။
+
+ဒိုမိန်းပြင်ဆင်မှု အစီအစဉ်ကို အပြီးသတ်အတည်ပြုပြီးနောက် ဒိုမိန်းပိုင် အော့ဘ်ဂျက်များကို မှတ်ပုံတင်ပါ။ Taira ကဲ့သို့ မျှဝေသုံးသည့် ကွန်ရက်တွင် သင့်အတွက် ခွဲဝေထားသည့် ဒိုမိန်းနှင့် အကောင့်အမည်နယ်ပယ်ကို သုံးပါ။
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
-    Instruction.register_asset_definition_numeric(
+    Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owner=alice,
+        owning_domain=WONDERLAND,
+        balance_scope_policy="Global",
+        name="Rose",
         scale=2,
         mintable="Infinitely",
-        confidential_policy="TransparentOnly",
         metadata={"symbol": "ROS"},
     ),
 )
 ```
 
-`mintable` လက်ခံသည် `Infinitely`, `Once`, `Not`, ဒါမှမဟုတ် `Limited(n)` ဒေတာမော်ဒယ်က လက်ခံတဲ့ တန်ဖိုးများ `scale` ကန့်သတ်ချက်မရှိတဲ့ ကိန်းဂဏန်းအရင်းအမြစ်အတွက်ပါ။
+ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်အသစ်ကို ပိုင်ဆိုင်သည်။ `balance_scope_policy` သည် `Global` သို့မဟုတ် `DataspaceRestricted` ဖြစ်သည်။ `mintable` သည် ဒေတာမော်ဒယ်က လက်ခံသည့် `Infinitely`၊ `Once`၊ `Not` သို့မဟုတ် `Limited(n)` တန်ဖိုးများကို လက်ခံသည်။ ကန့်သတ်ချက်မရှိသော ကိန်းဂဏန်းအခြေပြု ပိုင်ဆိုင်မှုအတွက် `scale` ကို ချန်ထားပါ။
 
-### အရင်းအမြစ်များကို ထုတ်ပေးခြင်း၊ ဖျက်ဆီးခြင်းနှင့် လွှဲပြောင်းခြင်း {#mint-burn-and-transfer-assets}
+### ပိုင်ဆိုင်မှုများ အသစ်ထုတ်ဝေခြင်း၊ ဖျက်သိမ်းခြင်းနှင့် လွှဲပြောင်းခြင်း {#mint-burn-and-transfer-assets}
 
-ဒီဖုန်းခေါ်ဆိုမှုတွေမှာ လက်ရှိလက်ဝယ် ID ကိုသုံးပါတယ်။ အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်ကို ပထမဆုံး မှတ်ပုံတင်ပြီး အဲဒီနောက်မှာ လက်ဝယ်ပိုင်ဆိုင်တဲ့ အကောင့်အတွက် တိကျတဲ့ လက်ဝယ် ID တည်ဆောက်ပါ။
+ဤလုပ်ဆောင်ချက်များကို ခေါ်သုံးရာတွင် ရှိပြီးသား ပိုင်ဆိုင်မှု ID ကို သုံးသည်။ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်ကို ဦးစွာ မှတ်ပုံတင်ပါ။ ထို့နောက် ပိုင်ရှင်အကောင့်အတွက် ပိုင်ဆိုင်မှု ID အတိအကျကို `<definition-id>#<account-id>` ပုံစံဖြင့် တည်ဆောက်ပါ။ လက်ကျန်ကို ဒေတာနေရာတစ်ခုတည်းတွင်သာ သုံးခွင့်ပြုထားလျှင် နောက်တွင် `#dataspace:<id>` ထည့်ပါ။
 
 ```python
 # Increase the account's asset balance.
-submit(Instruction.mint_asset_numeric(ROSE_ASSET, "100.00"))
+submit(Instruction.mint_asset_quantity(ROSE_ASSET, "100.00"))
 
 # Move part of the balance to another account.
-submit(Instruction.transfer_asset_numeric(ROSE_ASSET, "25.50", bob))
+submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 
 # Decrease the remaining balance.
-submit(Instruction.burn_asset_numeric(ROSE_ASSET, "10.00"))
+submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### လွှဲပြောင်းပိုင်ဆိုင်မှု {#transfer-ownership}
+### ပိုင်ဆိုင်ခွင့် လွှဲပြောင်းခြင်း {#transfer-ownership}
 
-ပိုင်ဆိုင်မှုလွှဲပြောင်းခြင်းသည် ဒိုမင်ကိုထိန်းချုပ်သူ၊ အရင်းအမြစ်သတ်မှတ်ချက် (သို့မဟုတ်) NFT ကိုပြောင်းလဲစေသည်။ လက်ရှိပိုင်ရှင်ကို ငွေပေးချေခွင့်လိုင်စင်အဖြစ် အသုံးပြုပါ။
+ပိုင်ဆိုင်ခွင့်လွှဲပြောင်းမှုကြောင့် ဒိုမိန်း၊ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက် သို့မဟုတ် NFT ကို ထိန်းချုပ်သူ ပြောင်းသွားသည်။ လက်ရှိပိုင်ရှင်ကို ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်အဖြစ် သုံးပါ။
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### Metadata ကို Set နှင့် Remove လုပ်ပါ {#set-and-remove-metadata}
+### မက်တာဒေတာ သတ်မှတ်ခြင်းနှင့် ဖယ်ရှားခြင်း {#set-and-remove-metadata}
 
-metadata values တွေဟာ JSON- serializable ဖြစ်ဖို့လိုပါတယ်။ `TransactionDraft` ကိုသုံးတဲ့အခါမှာ `TransactionConfig` ထဲက authorization principal က default target account ဖြစ်လာတယ်။
+မက်တာဒေတာတန်ဖိုးများကို JSON ပုံစံသို့ ပြောင်းရေးနိုင်ရမည်။ `TransactionDraft` ကို သုံးလျှင် `TransactionConfig` ရှိ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်သည် မူလသတ်မှတ်ချက်အရ ဦးတည်အကောင့် ဖြစ်လာသည်။
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -322,7 +430,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-အဆင့်မြင့် အကူအညီပေးရေး မူကြမ်းက ငွေလဲလှယ်ခွင့်ပြုမှု အရေအတွက်ကို အလိုအလျောက် ပစ်မှတ်ထားတယ်။
+အဆင့်မြင့် မူကြမ်းအကူဖန်ရှင်သည် မူလသတ်မှတ်ချက်အရ ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်ကို ပစ်မှတ်ထားသည်:
 
 ```python
 draft = TransactionDraft(
@@ -330,6 +438,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -338,9 +447,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### လက်တွေ့ကမ္ဘာဆိုင်ရာ အရင်းအမြစ်များ {#real-world-assets}
+### လက်တွေ့ကမ္ဘာရှိ ပိုင်ဆိုင်မှုများ {#real-world-assets}
 
-RWA အကူအညီပေးသူများသည် asset-specific metadata၊ provenance နှင့် controller policy များအတွက် JSON - serializable payloads ကိုအသုံးပြုသည်။ `register_rwa` သည် `id` သို့မဟုတ် `owner` ကိုလက်မခံပါ။ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်က `RwaId` ကို ဖန်တီးပြီး ငွေပေးချေခွင့်ပြုချက် အရင်းအမြစ်ဟာ မူလပိုင်ရှင် ဖြစ်လာတယ်။
+မူလသတ်မှတ်ချက်အရ သုံးသည့် ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က RWA ညွှန်ကြားချက်များကို ငြင်းပယ်သည်။ ထို့ကြောင့် ဤနမူနာများအတွက် ထိုညွှန်ကြားချက်များကို လက်ခံသည့် ပရိုဂရမ်သုံးထားသော ကွန်ရက် လိုအပ်သည်။ [လက်တွေ့ကမ္ဘာရှိ ပိုင်ဆိုင်မှုများ](/my/blockchain/rwas.md) ကို ကြည့်ပါ။
+
+RWA အကူဖန်ရှင်များသည် ပိုင်ဆိုင်မှုအလိုက် သီးသန့်မက်တာဒေတာ၊ မူလရင်းမြစ်မှတ်တမ်းနှင့် ထိန်းချုပ်သူဆိုင်ရာ မူဝါဒအတွက် JSON ပုံစံဖြင့် ရေးထုတ်နိုင်သည့် ပေးပို့ဒေတာကို သုံးသည်။ `register_rwa` က `id` သို့မဟုတ် `owner` ကို လက်မခံပါ။ ရန်းတိုင်မ်က `RwaId` ကို ထုတ်ပေးပြီး ထရန်ဇက်ရှင်အတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က ကနဦးပိုင်ရှင် ဖြစ်လာသည်။
 
 ```python
 draft = TransactionDraft(
@@ -348,6 +459,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -378,16 +490,14 @@ draft.register_rwa(
 )
 ```
 
-`FindRwas`, `/v1/rwas`, RWA အဖြစ်အပျက် (သို့) ဖန်တီးထားတဲ့ ID ကိုရှာဖွေဖို့ သတ်မှတ်ထားသော Explorer လမ်းကြောင်းကို အသုံးပြုပါ။
+မှတ်ပုံတင်သည့် ထရန်ဇက်ရှင်ကို အပြီးသတ်အတည်ပြုပြီးနောက် ထုတ်ပေးထားသည့် ID ကို ရှာရန် `FindRwas`၊ `/v1/rwas`၊ RWA ဖြစ်ရပ်တစ်ခု သို့မဟုတ် ချိန်းကြည့်ကိရိယာ၏ လမ်းကြောင်းအစုကို သုံးပါ:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-နောက်ဆက်တွဲလုပ်ငန်းများတွင် `hash$domain` ID ကို အသုံးပြုပါ-
+နောက်ပိုင်း လုပ်ဆောင်ချက်များတွင် ထုတ်ပေးထားသည့် `hash$domain` ID ကို သုံးသည်:
 
 ```python
 registered_rwa_id = (
@@ -400,6 +510,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -457,15 +568,15 @@ draft.force_transfer_rwa(
 )
 ```
 
-အပြည့်အဝ လွှဲပြောင်းခြင်းသည် တည်ရှိသည့် ပွဲစဉ်တွင် `owned_by` ကို ပြောင်းလဲနိုင်သည်။ တစ်စိတ်တစ်ပိုင်းလွှဲပြောင်းခြင်းနှင့် ပေါင်းစပ်မှုများသည် ကလေးပွဲများကို ဖန်တီးနိုင်သည်။
+အပြည့်အဝ လွှဲပြောင်းရာတွင် မူလအစု၏ `owned_by` ကို ပြောင်းနိုင်သည်။ တစ်စိတ်တစ်ပိုင်း လွှဲပြောင်းခြင်းနှင့် ပေါင်းစည်းခြင်းတို့တွင် မူလအစုများမှ ဆင်းသက်သည့် အစုအသစ်များကို ဖန်တီးပေးသည်။
 
-### နှိုးစက်များ {#triggers}
+### ထရစ်ဂါများ {#triggers}
 
-အကောင်အထည်ဖော်နိုင်သည်မှာ အခြားညွှန်ကြားချက် အစဉ်တစ်ခုဖြစ်ပါက trigger မှတ်ပုံတင်ကူညီသူများကို အသုံးပြုပါ။
+လုပ်ဆောင်ရမည့် ကုဒ်သည် အခြားညွှန်ကြားချက်အစဉ်တစ်ခု ဖြစ်လျှင် ထရစ်ဂါ မှတ်ပုံတင်ရန် အကူဖန်ရှင်များကို သုံးပါ:
 
 ```python
 # The trigger executable is just another instruction payload.
-reward = Instruction.mint_asset_numeric(ROSE_ASSET, "1")
+reward = Instruction.mint_asset_quantity(ROSE_ASSET, "1")
 
 # Time triggers run on a schedule once registered.
 register_hourly = Instruction.register_time_trigger(
@@ -489,29 +600,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii သည် trigger inventory အတွက် REST အကူအညီများကိုလည်း ဖေါ်ထုတ်ပေးသည်။
+`Instruction.execute_trigger(trigger_id, args=...)` သည် ခေါ်သုံးမှ အလုပ်လုပ်သည့် ထရစ်ဂါကိုသာ လုပ်ဆောင်ပေးသည်။ အချိန်အလိုက် သို့မဟုတ် အပြီးသတ်အတည်မပြုမီ အလုပ်လုပ်သည့် ထရစ်ဂါများအတွက် သုံးလျှင် လယ်ဂျာက ငြင်းပယ်သည်။ Python တွင် ခေါ်သုံးမှ အလုပ်လုပ်သည့် ထရစ်ဂါကို မှတ်ပုံတင်ပေးသည့် အကူလုပ်ဆောင်ချက် မရှိသဖြင့် [ထရစ်ဂါ လက်တွေ့နမူနာ](/my/cookbook/triggers.md) တွင် ပြထားသည့်အတိုင်း CLI ဖြင့် မှတ်ပုံတင်ပါ။
+
+Torii တွင် မှတ်ပုံတင်ထားသည့် ထရစ်ဂါများကို စာရင်းပြသည့် လမ်းကြောင်း မရှိပါ။ နုဒ်အော်ပရေတာသည် [အော်ပရေတာ ကလိုင်းယင့်](#governance-runtime-and-admin-surfaces) ဖြင့် ပြီးစီးခဲ့သည့် လုပ်ဆောင်မှုမှတ်တမ်းကို ဖတ်နိုင်သည်။
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-Trigger inventory calls တွေက trigger record တွေကို ဖတ်ဖို့ (သို့) စစ်ဆေးဖို့ပဲဖြစ်ပါတယ်။ မှတ်ပုံတင်ခြင်း၊ လုပ်ဆောင်ခြင်း၊ ထပ်မံပြောင်းလဲခြင်းနဲ့ မမှတ်ပုံတင်ခြင်းတို့ဟာ အပြောင်းအလဲဖြစ်နေတဲ့ လုပ်ငန်းတွေပါ။
+`outcome` သည် `Success` သို့မဟုတ် `Failure` ဖြစ်သည်။ မှတ်ပုံတင်ထားသည့် ထရစ်ဂါများ၏ ဒေတာကို ဖတ်ရန် CLI သို့မဟုတ် Rust SDK ကို သုံးပါ။
 
-### Repo နှင့် ငွေရေးကြေးဖလှယ်မှု ဖြေရှင်းနည်းညွှန်ကြားချက်များ {#repo-and-settlement-instructions}
+### ပြန်လည်ဝယ်ယူရန် သဘောတူစာချုပ်နှင့် စာရင်းရှင်းလင်းမှု ညွှန်ကြားချက်များ {#repo-and-settlement-instructions}
 
-Repo နှင့် နှစ်ဖက်ဖြေရှင်းရေး အကူအညီပေးသူများသည် လက်လုပ်လုပ် Norito အသုံးဝင်ဝန်ဆောင်မှုများမပါဘဲ ဒေသအလိုက် သီးခြားညွှန်ကြားချက် ဗားယန်းများကိုထည့်သွင်းခြင်း:
+ပြန်လည်ဝယ်ယူရန် သဘောတူစာချုပ်နှင့် နှစ်ဖက် စာရင်းရှင်းလင်းမှုအတွက် အကူဖန်ရှင်များက Norito ပေးပို့ဒေတာကို ကိုယ်တိုင်ဖွဲ့စည်းစရာမလိုဘဲ သက်ဆိုင်ရာနယ်ပယ်အလိုက် ညွှန်ကြားချက်ပုံစံကွဲများကို နောက်မှ ထပ်ဖြည့်ပေးသည်:
 
 ```python
 from iroha_python import (
@@ -528,20 +640,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -551,23 +671,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -578,14 +700,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -594,46 +716,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Escape Hatch {#json-escape-hatch}
+စာရင်းရှင်းလင်းမှု ID သည် `<reference>$<account>` ဖြစ်ပြီး အကောင့်မှာ စာရင်းရှင်းလင်းရာ၌ ငွေနုတ်ယူမည့် အကောင့်တစ်ခု ဖြစ်သည်။ မတင်သွင်းမီ ငွေနုတ်ယူမည့် အခြားအကောင့်တိုင်းက လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်ကို သတ်မှတ်ထားသည့် စည်းကမ်းချက်များအတိုင်း အတိအကျ လုပ်ဆောင်နိုင်ရန် `CanExecuteSettlement` ခွင့်ပြုချက် ပေးအပ်ရမည်။
 
-(က) Python အကူအညီမရဘူးဆိုပါတော့ Single Protocol Standard Data Model ကို feed လုပ်ပေးပါ။ `InstructionBox` JSON သို့ `Instruction.from_json`. ဒါက အကြံပြုတဲ့ လမ်းကြောင်းပါ။ `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, peer/role/NFT မှတ်ပုံတင်ခြင်းနှင့် non-trigger unregister variant တွေကို ဒီအကူအညီတွေကို ရိုက်မသွင်းခင်အထိ။
+### JSON ကို တိုက်ရိုက်သုံးသည့် အစားထိုးနည်းလမ်း {#json-escape-hatch}
+
+Python အကူလုပ်ဆောင်ချက် မရှိလျှင် အခြားကိရိယာဖြင့် ညွှန်ကြားချက်ကို တည်ဆောက်ပြီး တင်သွင်းယူပါ။ `Instruction.from_json` သည် CLI တွင် `--emit-instructions` ဖြင့် ရေးထုတ်သည့် ကုဒ်သွင်းပြီးသားပုံစံကို လက်ခံသည်။ ယင်းမှာ ကုဒ်သွင်းထားသည့် ညွှန်ကြားချက်၏ Base64 တန်ဖိုး ပါဝင်သော JSON စာသားတွဲဖြစ်သည်။ `Grant`၊ `Register` သို့မဟုတ် `SetParameter` အတွက် ကိုယ်တိုင်ရေးထားသော JSON အော့ဘ်ဂျက်ကို လက်မခံပါ။
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-လက်မှတ်ထိုးခြင်းမတိုင်မီ စာရင်းပေးသွင်းမှု မပြောင်းလဲနိုင်သည့် တိကျသော `NetworkId`၊ အခွန်ပေးချေမှုရည်ရွယ်ချက်နှင့်စာရင်းကို ထိန်းသိမ်းထားသည်။ တိုက်ရိုက် `TransactionBuilder` အသုံးပြုရန်အတွက် တူညီသောတန်ဖိုးများအပြင် တိုက်ရိုက်စာရင်းပေးသွင်းမှုကို ရှင်းလင်းစွာလက်ခံရန် လိုအပ်သည်၊ ထို့ကြောင့် လျှောက်လွှာကုဒ်အတွက် ဖြတ်လမ်းမဟုတ်ပါ။
+`Instruction.from_norito_bytes` သည် အလားတူ ကုဒ်သွင်းထားသော ညွှန်ကြားချက်ကို ဘိုက်များအဖြစ် လက်ခံသည်။ ကုဒ်သွင်းထားသည့်ပုံစံကို ကြည့်ရုံဖြင့် မည်သည့်အလုပ် လုပ်သည်ကို မသိနိုင်သဖြင့် ယုံကြည်ရသည့် ကိရိယာမှသာ ညွှန်ကြားချက်များ တင်သွင်းယူပါ။
 
-စမ်းသပ်မှုလက်ရာများကို သိုလှောင်ရန်မတိုင်မီ JSON မှတစ်ဆင့် ပြန်လည်သွားလာခြင်း သို့မဟုတ် မထင်ရှားသော ညွှန်ကြားချက်များအတွက်:
+ထရန်ဇက်ရှင်ကို တည်ဆောက်တင်သွင်းရာတွင် ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် မူကြမ်းနည်းလမ်းကို ဆက်သုံးပါ။ ၎င်းက `NetworkId` အတိအကျ၊ ဝန်ဆောင်ခပေးချေမည့် ရည်ရွယ်ချက်နှင့် လက်မှတ်မထိုးမီ ခန့်မှန်းချက်ကို အမြဲရယူရမည့် စည်းမျဉ်းတို့ကို ထိန်းထားပေးသည်။ `TransactionBuilder` ကို တိုက်ရိုက်သုံးလျှင်လည်း ထိုတန်ဖိုးများ လိုအပ်သည့်အပြင် လက်ရှိခန့်မှန်းချက်ကို ကိုယ်တိုင် စစ်ဆေးအတည်ပြုရသဖြင့် အက်ပ်ကုဒ်အတွက် ပိုလွယ်သည့်နည်း မဟုတ်ပါ။
+
+အလိုအလျောက် ထုတ်ပေးထားသည့် သို့မဟုတ် အတွင်းဖွဲ့စည်းပုံကို မမြင်ရသည့် ညွှန်ကြားချက်များအတွက် စမ်းသပ်ဒေတာ မသိမ်းမီ JSON သို့ ပြောင်းပြီး မူလပုံစံသို့ ပြန်ပြောင်းပါ:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
-payload = Instruction.mint_asset_numeric(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## ငွေပေးချေမှု လုပ်ငန်းခွင်များ {#transaction-workflows}
+## ထရန်ဇက်ရှင် လုပ်ငန်းစဉ်များ {#transaction-workflows}
 
-`TransactionDraft` ကို လက်မှတ်မထိုးခင် ညွှန်ကြားချက်များစွာကို တည်ဆောက်တဲ့ အက်ပ်များအတွက် အသုံးပြုပါ။ မူကြမ်းတစ်ခုမှာ `ttl_ms`၊ `nonce` နှင့် metadata တို့လို ငွေပေးချေမှုအဆင့် သတ်မှတ်ချက်များကို တစ်နေရာတည်းတွင် ထားရှိနိုင်ပြီး နောက်တစ်ကြိမ် လက်မှတ်ထိုးပါ:
+လက်မှတ်မထိုးမီ ညွှန်ကြားချက်များစွာ တည်ဆောက်သည့် အက်ပ်များအတွက် `TransactionDraft` ကို သုံးပါ။ မူကြမ်းဖြင့် `ttl_ms`၊ `nonce` နှင့် မက်တာဒေတာကဲ့သို့ ထရန်ဇက်ရှင်အဆင့် သတ်မှတ်ချက်များကို တစ်နေရာတည်းတွင် ထားပြီး တစ်ကြိမ်တည်း လက်မှတ်ထိုးနိုင်သည်:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -646,7 +774,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -662,7 +790,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-စစ်ဆေးခြင်း၊ စာရင်းစစ်ဆေးခြင်း သို့မဟုတ် ငွေကြေးဝယ်လွှာပေးပို့မှုအတွက် သတ်မှတ်ချက်ဆိုင်ရာ နည်းပညာထုတ်ပြန်ချက်ကို တင်ပို့ပါ
+ပြန်လည်သုံးသပ်ရန်၊ စာရင်းစစ်ဆေးရန် သို့မဟုတ် ဝေါလက်သို့ လွှဲပေးရန် အဝင်တူလျှင် ရလဒ်အမြဲတူသော အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို ထုတ်ယူပါ:
 
 ```python
 import json
@@ -678,7 +806,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-အကောင်အထည်ဖော်ရေးလမ်းကြောင်းက တောင်းဆိုတဲ့အခါ လက်မှတ်ထိုးမတိုင်ခင် အကောင်အ ထည်ဖော်ရေး လမ်းကြောင်းရဲ့ ပိုင်ဆိုင်မှု သက်သေခံကို ချိတ်ဆက်ပါ။
+ပစ်မှတ်လုပ်ဆောင်မှုလမ်းကြောင်းက တောင်းဆိုလျှင် လက်မှတ်မထိုးမီ ထိုလုပ်ဆောင်မှုလမ်းကြောင်း၏ ကိုယ်ရေးလုံခြုံမှုဆိုင်ရာ သက်သေကို တွဲထည့်ပါ:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -694,27 +822,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## မေးခွန်းများ {#queries}
+## ဒေတာဖတ်ရန် တောင်းဆိုချက်များ {#queries}
 
-Typed query helpers သည် raw JSON အဘိဓာန်အစား dataclasses ကိုပြန်လည်ပို့ပေးသည်။ ၎င်းတို့သည်စတင်ရန်အလွယ်ဆုံးနည်းဖြစ်သည်။ အကြောင်းက SDK သည်သင်အတွက် pagination နှင့် common record field များကိုစစ်ဆေးလို့ပါ။
+ဒေတာအစုများက JSON ဒေတာအကြမ်းပါ ကီးနှင့်တန်ဖိုးအတွဲများအစား ဒေတာကလတ်စ်များကို ပြန်ပေးသည်။ အစုတိုင်းတွင် အောက်ပါမက်သဒ်များ တူညီစွာ ပါရှိသည်။
+
+| မက်သဒ် | ရလဒ် |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | `items` နှင့် `next_cursor` ပါသော စာမျက်နှာတစ်ခု |
+| `iter(...)` | ကိုက်ညီသမျှ အတန်းအားလုံးကို တစ်မျက်နှာစီ |
+| `rows(select=, aggregate=, ...)` | ရွေးချယ်ထားသည့် သို့မဟုတ် စုပေါင်းတွက်ချက်ထားသည့် အကွက်များပါသော JSON အော့ဘ်ဂျက် တစ်မျက်နှာစာ |
+| `count(filter)` | ကိုက်ညီသည့် အတန်းအရေအတွက် |
 
 ```python
-# Typed pages expose `.items` plus pagination metadata such as `.total`.
-accounts = client.list_accounts_typed(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.list_domains_typed(limit=10)
-definitions = client.list_asset_definitions_typed(limit=10)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii API အပြီးသတ်မှတ်ချက်မှာ software adapter ကို ရိုက်နှိပ်မထားသေးတဲ့အခါ generic request helpers ကိုသုံးပါ။
+ကလိုင်းယင့်တွင် `accounts`၊ `domains`၊ `asset_definitions`၊ `nfts`၊ `rwas`၊ `transactions`၊ `repo_agreements`၊ `subscription_plans`၊ `subscriptions`၊ `contract_activity` နှင့် `contract_events` ဒေတာအစုများ ပါရှိသည်။ `transactions` ကဲ့သို့သော မှတ်တမ်းအစုများကို အသစ်ဆုံးမှ အဟောင်းဆုံးသို့ အစဉ်အတိုင်း အသေသတ်မှတ်ထားပြီး `sort` နှင့် `include_total` ကို လက်မခံပါ။
+
+Torii ဆက်သွယ်ရာလိပ်စာတစ်ခုအတွက် ဒေတာအမျိုးအစား သတ်မှတ်ထားသော အပြင်လွှာ မရှိလျှင် ယေဘုယျသုံး တောင်းဆိုချက် အကူလုပ်ဆောင်ချက်များကို သုံးပါ။
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -724,49 +863,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Account inventory assistants များအတွက် SDK ၏ normalizer ကလက်ခံထားသော account ID ကိုလိုအပ်သည်။ Single protocol-standard I105 account ID များ သို့မဟုတ် on-chain alias များကိုအသုံးပြုပါ။ Block explorer (သို့) raw API endpoint တစ်ခုက SDK က ပယ်ချလိုက်တဲ့ ID ကိုပြန်ပို့ရင် ဒီကူညီသူတွေကို ဖုန်းမခေါ်ခင်မှာ single protocol-standard account ID အဖြစ်ဖြေရှင်းပါ။
+အကောင့်တစ်ခုစီတွင် ကိုယ်ပိုင်ဒေတာအစုများ ရှိသည်။ စံအဖြစ် သတ်မှတ်ထားသော I105 အကောင့် ID ကို ထည့်ပေးပါ။
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.list_account_assets_typed(alice, limit=10)
-transactions = client.query_account_transactions_typed(alice, limit=5)
-permissions = client.list_account_permissions_typed(alice, limit=20)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
+transactions = client.accounts.transactions(alice).list(limit=5)
+permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
+
+`client.asset_definitions.holders(definition_id)` က ပိုင်ဆိုင်မှုတစ်မျိုးကို ကိုင်ဆောင်ထားသည့် အကောင့်များကို စာရင်းပြသည်။
 
 ## ဖြစ်ရပ်များ {#events}
 
-Streaming helpers က JSON payload တွေကို အလိုအလျောက် decode လုပ်ပေးပါတယ်။ SSE event name, id, retry hint နဲ့ raw payload လိုတဲ့အခါ pass `with_metadata=True` ကို Pass လုပ်ပါ။ Single protocol-standard `/v1/events/sse` feed ဟာ live only ပါ။ ပြန်လည်ဖြန့်ဝေခြင်း ID ကိုမထုတ်ပေးဘဲ ပြန်လည်ဖြန့်ဝေခြင်း မှတ်တမ်းကို မသိမ်းဆည်းတော့တာမို့လို့ ဒီကူညီသူတွေဟာ ညွှန်ပြချက် (သို့) ငြင်းခုံမှုကို ပြန်လည်စတင်ခြင်းမရှိပါဘူး။ ပြန်လည်ဆက်သွယ်မှုတစ်ခုက ၀ ယ်ယူစာရင်းအသစ်တစ်ခုကို စတင်ပြီး ကွာဟချက်ရှိနိုင်သည်။ `/v1/blocks/stream` ကိုအသိအမှတ်ပြုထားတဲ့ အမြင့်ကနေ blockchain ledger သမိုင်းတစ်ခုလုံးကိုလိုအပ်တဲ့အခါ အသုံးပြုပါ။ ဒီဥပမာတွေဟာ တိုက်ရိုက်ဖြစ်ရပ်တွေ စောင့်နေတော့ စီးကြောင်းဖွင့်ပြီး တက်ကြွတဲ့ node တစ်ခုနဲ့ ပြသပါ။
+`stream_events` က ဖြစ်ရပ်တစ်ခုစီအတွက် `TransactionEvent`၊ `BlockEvent` သို့မဟုတ် `ProofVerifiedEvent` ကဲ့သို့ ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် မှတ်တမ်းကို ပြန်ပေးသည်။ အခြားအမျိုးအစားများကို `GenericEvent` အဖြစ် ရရှိသည်။ SSE ဖြစ်ရပ်အမည်၊ အမှတ်အသား၊ ထပ်မံကြိုးစားရန် အကြံပြုချက်နှင့် ပေးပို့သည့်ဒေတာအကြမ်းကို လိုအပ်လျှင် `with_metadata=True` ကို ထည့်ပေးပါ။ စံအဖြစ် သတ်မှတ်ထားသော `/v1/events/sse` ဒေတာစီးကြောင်းမှ လက်ရှိဖြစ်ရပ်များကိုသာ ရသည်။ ယခင်ဖြစ်ရပ်များကို ပြန်ရယူရန် ID များကို ထုတ်မပေးသလို ပြန်ပို့ရန် မှတ်တမ်းကိုလည်း သိမ်းမထားသဖြင့် ဤအကူလုပ်ဆောင်ချက်များတွင် လက်ရှိနေရာညွှန်ရန် သို့မဟုတ် ရပ်ထားရာမှ ဆက်ရန် အာဂျူမန့် မပါပါ။ ပြန်ချိတ်ဆက်လျှင် လက်ခံရယူရန် အသစ်ပြန်လည်စာရင်းသွင်းရပြီး ကြားတွင် ဖြစ်ရပ်အချို့ လွတ်သွားနိုင်သည်။ လယ်ဂျာမှတ်တမ်း အပြည့်အစုံ လိုအပ်လျှင် သိထားသည့် ဘလောက်အမြင့်မှစ၍ `/v1/blocks/stream` ကို သုံးပါ။
+
+စစ်ထုတ်ကိန်းတွင် `tx_status`၊ `tx_hash`၊ `tx_block_height`၊ `tx_lane_id`၊ `tx_dataspace_id`၊ `block_status`၊ `block_height`၊ `proof_backend`၊ `proof_call_hash` နှင့် `proof_envelope_hash` အကွက်များကို သုံးနိုင်သည်။ ထရစ်ဂါဖြစ်ရပ်များအတွက် စစ်ထုတ်ကိန်း မရှိပါ။ ဤနမူနာများက လက်ရှိဖြစ်ရပ်များကို စောင့်ဆိုင်းသဖြင့် ဒေတာစီးကြောင်းကို ဖွင့်ထားပြီး အလုပ်လုပ်နေသည့် နုဒ်နှင့် ချိတ်ဆက်လုပ်ဆောင်ပါ။
 
 ```python
-from iroha_python import DataEventFilter, SseStreamError
+from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and proof hash.
-proof_filter = DataEventFilter.proof(
-    backend="halo2/ipa",
-    proof_hash_hex="deadbeef" * 8,
-)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for event in client.stream_trigger_events(trigger_id="hourly_reward"):
-    print(event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
     break
 
-for tx_event in client.stream_pipeline_transactions(status="Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## သော့များနှင့်လိပ်စာများ {#keys-and-addresses}
+## ကီးများနှင့် လိပ်စာများ {#keys-and-addresses}
 
-SDK သည် native extension တွင်စုစည်းထားသော လက်မှတ်အယ်လ်ဂိုရီသမ်တစ်ခုစီအတွက် ဒေသတွင်းလက်မှတ်ထိုးကူညီသူများကိုဖေါ်ပြသည်။ ဤကူညီသူများသည် Taira ကိုခေါ်ဆိုခြင်းမရှိသော်လည်း native extension ကိုလိုအပ်သည်။
+SDK က စက်တွင် တိုက်ရိုက်အလုပ်လုပ်သည့် ထပ်ဆောင်းမော်ဂျူးထဲသို့ ကွန်ပိုင်လုပ်ထည့်ထားသော လက်မှတ်ထိုး အယ်လ်ဂိုရစ်သမ်တိုင်းအတွက် စက်တွင်း လက်မှတ်ထိုးရန် အကူဖန်ရှင်များ ပေးထားသည်။ ဤအကူဖန်ရှင်များက Taira ကို မခေါ်သုံးသော်လည်း ထိုထပ်ဆောင်းမော်ဂျူး မဖြစ်မနေ လိုသည်:
 
 ```python
 from iroha_python import (
@@ -783,10 +922,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -796,7 +936,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-`supported_crypto_algorithms()` ကိုသုံးပြီး သင့်ဘီးကဘာကိုထောက်ပံ့တယ်ဆိုတာကြည့်ပါ။ အထွေထွေကူညီသူတွေဟာ Single Protocol Standard Algorithm labels တွေကိုသုံးပြီး Ed25519, secp256k1, ML-DSA, GOST, BLS နဲ့ SM2 တို့အတွက်အလုပ်လုပ်တယ်။
+အခြားအယ်လ်ဂိုရစ်သမ်တစ်ခုကို အမည်တပ် မသတ်မှတ်လျှင် `generate_keypair()`၊ `derive_keypair_from_seed()` နှင့် `AccountAddress.from_account()` တို့က ML-DSA-65 (`ml-dsa`) ကို သုံးသည်။ `draft.quote_and_sign()` နှင့် `draft.sign()` တို့က Ed25519 ကီးများကိုသာ လက်ခံသည်။
+
+သင့် wheel ပက်ကေ့ချ်က မည်သည့်အရာများကို ပံ့ပိုးကြောင်း ကြည့်ရန် `supported_crypto_algorithms()` ကို သုံးပါ။ ယေဘုယျသုံး အကူဖန်ရှင်များက စံအဖြစ် သတ်မှတ်ထားသော အယ်လ်ဂိုရစ်သမ်အမည်များကို သုံးသည်။ Ed25519၊ secp256k1၊ ML-DSA၊ GOST၊ BLS နှင့် SM2 အယ်လ်ဂိုရစ်သမ်များကို ကွန်ပိုင်လုပ်ထည့်ထားလျှင် ၎င်းတို့နှင့် အလုပ်လုပ်သည်:
 
 ```python
 from iroha_python import (
@@ -852,9 +994,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### တရုတ် SM လျှို့ဝှက်ချက် {#chinese-sm-cryptography}
+### တရုတ် SM ကုဒ်ဝှက်စနစ် {#chinese-sm-cryptography}
 
-နိုင်ငံတကာ Python SDK အထွေထွေဆေး နှစ်ခုစလုံးကို ဖော်ပြပေးတယ်။ SM2 အကူအညီပေးသူများနှင့် SM2- သီးသန့် သက်တောင့်သက်သာ အကူအညီများ။ node အရည်အချင်း ကြော်ငြာကိုသုံးပြီး SM2 ရည်မှန်းချက်ကွန်ရက်မှ မျှော်လင့်ထားသော ခွဲခြားသတ်မှတ်ချက်:
+Python SDK တွင် SM2 အတွက် ယေဘုယျသုံး အကူဖန်ရှင်များနှင့် SM2 ကို လွယ်ကူစွာသုံးနိုင်ရန် သီးသန့်အကူဖန်ရှင်များ နှစ်မျိုးလုံး ပါသည်။ ပစ်မှတ်ကွန်ရက်က မျှော်မှန်းထားသည့် SM2 ခွဲခြားအမှတ်အသားကို ရွေးရန် နုဒ်၏ လုပ်ဆောင်နိုင်စွမ်း ကြေညာချက်ကို သုံးပါ:
 
 ```python
 from iroha_python import (
@@ -891,7 +1033,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` သည် node သည် SM-မိသားစုအယ်လ်ဂိုရစ်သမ်များကို လက်ရှိမူဝါဒတွင်လက်ခံသည်ဆိုသည်ကိုပြောပြသည်။ အလားတူကြော်ငြာတွင် SM cryptographic hash မူဝါဒနှင့် အရှိန်မြှင့်တင်မှုအခြေအနေပါ ၀ င်ပြီး SM2- သီးခြားစီးဆင်းမှုကိုဖွင့်ရန် ဆုံးဖြတ်ရာတွင် အသုံးဝင်သည်:
+`crypto.sm.enabled` က နုဒ်၏ လက်ရှိမူဝါဒအရ SM အုပ်စုဝင် အယ်လ်ဂိုရစ်သမ်များကို လက်ခံမခံ ဖော်ပြသည်။ ထိုကြေညာချက်တွင် SM ဟက်ရှ်မူဝါဒနှင့် အရှိန်မြှင့်မှု အခြေအနေလည်း ပါသဖြင့် SM2 အတွက် သီးသန့်လုပ်ငန်းစဉ်များကို ဖွင့်မဖွင့် ဆုံးဖြတ်ရာတွင် အသုံးဝင်သည်:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -908,9 +1050,9 @@ else:
 
 အသုံးချထားသော နိုဒ်အတွက် အထောက်အထားဖြင့် အတည်ပြုထားသည့် စွမ်းဆောင်ရည်ပေးလွှာကို အတည်ပြုရမည့် အခြေခံအချက်အလက်အဖြစ် မှတ်ယူပါ။ `crypto.sm.enabled` သည် true ဖြစ်ပြီး ကြေညာထားသော လက်မှတ်ရေးထိုးမူဝါဒက ခွင့်ပြုမှသာ SM2 ဖြင့် လက်မှတ်ရေးထိုးထားသော ငွေလွှဲမှုကို တင်သွင်းပါ။
 
-### GOST နှင့် Post-Quantum Key များ {#gost-and-post-quantum-keys}
+### GOST နှင့် ကွမ်တမ်ခေတ်လွန် ကီးများ {#gost-and-post-quantum-keys}
 
-ယေဘုယျ crypto ကိုသုံးပါ။ API အတွက် GOST R 34.10-2012 ပါရီမီတာ အစုများနှင့် ML-DSA (`ml-dsa`) post-quantum လက်မှတ်။ တူညီသော key-pair object ကလက်မှတ်ရေးထိုးခြင်း၊ စစ်ဆေးခြင်းနှင့် multi-hash တင်ပို့မှုကိုကိုင်တွယ်သည်။
+GOST R 34.10-2012 ပါရာမီတာအစုများနှင့် ကွမ်တမ်ခေတ်လွန် ML-DSA (`ml-dsa`) လက်မှတ်များအတွက် ယေဘုယျသုံး ကုဒ်ဝှက်စနစ် API ကို သုံးပါ။ ကီးအတွဲ အော့ဘ်ဂျက်တစ်ခုတည်းက လက်မှတ်ထိုးခြင်း၊ စစ်ဆေးအတည်ပြုခြင်းနှင့် မာလ်တီဟက်ရှ်ပုံစံဖြင့် ထုတ်ယူခြင်းတို့ကို ကိုင်တွယ်သည်:
 
 ```python
 from iroha_python import (
@@ -928,19 +1070,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -950,10 +1089,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -965,16 +1102,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Gate GOST နှင့် node ၏ authenticated, typed capability ကြော်ငြာတွင် post-quantum flows များကို:
+နုဒ်က ပံ့ပိုးနိုင်စွမ်းများကို ဒေတာအမျိုးအစား သတ်မှတ်၍ အထောက်အထားနှင့်တကွ ကြေညာထားသည်ကို စစ်ဆေးပြီးမှ GOST နှင့် ကွမ်တမ်ခေတ်လွန် လုပ်ငန်းစဉ်များကို ခွင့်ပြုပါ။
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -984,27 +1120,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-node တစ်ခုက သင့်လိုအပ်တဲ့ algorithm ကို ကြော်ငြာမပေးဘူးဆိုရင် key ကို ဒေသတွင်း (သို့) offline workflows အတွက်သာ အသုံးပြုပါ။ အဲဒီ algorithm နဲ့ လက်မှတ်ထိုးထားတဲ့ transaction တွေကို node ထဲမှာ မပို့ပါနဲ့။ အများပြည်သူ Taira စစ်ဆေးမှုအတွင်း GOST နှင့် ML-DSA တို့သည် SDK အထက်စီးကြောင်း Python စာကြည့်တိုက်တွင် crypto helpers အဖြစ်ရရှိနိုင်သော်လည်း ငွေပေးချေမှု လက်မှတ်ရေးထိုးရန် node က ကြော်ငြာခြင်းမရှိခဲ့ပါ။
+လိုအပ်သော အယ်လ်ဂိုရစ်သမ်ကို ပံ့ပိုးကြောင်း နုဒ်က မကြေညာထားလျှင် ကီးကို စက်တွင်း သို့မဟုတ် အော့ဖ်လိုင်း လုပ်ငန်းစဉ်များအတွက်သာ သုံးပါ။ ထိုအယ်လ်ဂိုရစ်သမ်ဖြင့် လက်မှတ်ထိုးထားသော ထရန်ဇက်ရှင်များကို ထိုနုဒ်သို့ မတင်သွင်းပါနှင့်။
 
-## Config-Aware Client ကိုဖန်တီးခြင်း {#config-aware-client-creation}
+## ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်ကို သုံး၍ ကလိုင်းယင့် ဖန်တီးခြင်း {#config-aware-client-creation}
 
-`resolve_torii_client_config` ကို အသုံးပြုပါ အကယ်၍ သင့်အက်ပလီကေးရှင်းသည် file တစ်ခုမှ node setting များကို ဖတ်နေသော်လည်း ပတ်ဝန်းကျင် (သို့) စမ်းသပ်မှုဆိုင်ရာ overrides လိုအပ်နေပါက၊
+အက်ပ်က နုဒ်သတ်မှတ်ချက်များကို ဖိုင်တစ်ခုမှ ဖတ်သော်လည်း လုပ်ငန်းပတ်ဝန်းကျင် သို့မဟုတ် စမ်းသပ်မှုအလိုက် သီးသန့်တန်ဖိုးများဖြင့် အစားထိုးသတ်မှတ်ရန် လိုနေသေးလျှင် `resolve_torii_client_config` ကို သုံးပါ:
 
 ```python
 import json
@@ -1026,31 +1154,15 @@ client = create_torii_client(
 )
 ```
 
-## Kagemusha ပြင်ဆင်မှု {#kagemusha-readiness}
+## စာရင်းသွင်းမှုများ {#subscriptions}
 
-နိုင်ငံတကာ Python SDK current ကို query လုပ်နိုင်ပါတယ် JSON အသင့်ရှိမှု လမ်းကြောင်းကို ၎င်းရဲ့ ယေဘုယျ Torii အကူအညီတောင်းခံသူ
-
-```python
-ASSET_DEFINITION_ID = "<canonical_asset_definition_id>"
-
-readiness = client.request_json(
-    "GET",
-    "/v1/offline/readiness",
-    params={"asset_definition_id": ASSET_DEFINITION_ID},
-    headers={"Accept": "application/json"},
-    expected_status=(200,),
-)
-print(readiness["ready"])
-print(readiness["blockers"])
-```
-
-Python သည် Kagemusha ထပ်မံဖြည့်စွက်ခြင်း (သို့) ပြန်လည်သိမ်းဆည်းမှုအခမ်းအနား တည်ဆောက်သူများကို မဖော်ထုတ်ပါ။ Single Protocol-Standard V4 အာကာသများတည်ဆောက်ရန် JVM သို့မဟုတ် Swift ကိုရိုက်ကူးထားသော ငွေကြေးအိတ်ကိုအသုံးပြုပြီးနောက်ထောက်ပံ့သည့် Kagemusha Torii ဝယ်သူမှတစ်ဆင့်တင်ပို့၍ စစ်တမ်းကောက်ယူပါ။
-
-## စာရင်းသွင်းခြင်း {#subscriptions}
-
-`iroha_python.ToriiClient` ကသုံးတဲ့ မျှဝေထားတဲ့ Torii ဖောက်သည်ကနေ စာရင်းစာဖတ်ခြင်းနဲ့ မူကြမ်းဆောက်လုပ်သူတွေကို အမွေခံရတယ်။ အပြောင်းအလဲတိုင်းကို ခန္ဓာကိုယ်က ချည်နှောင်ထားတဲ့ တစ်ခုတည်းနဲ့ လက်ခံပါတယ်။ Torii ဟာ ပုဂ္ဂလိက သော့ကို ဘယ်တော့မှ လက်မခံဘူး၊ ခင်ဗျားအတွက် မူကြမ်း မတင်ဘူး။
+စာရင်းသွင်းမှုဒေတာ ဖတ်ခြင်းနှင့် မူကြမ်းတည်ဆောက်ခြင်း လုပ်ဆောင်ချက်များကို `iroha_python.ToriiClient` သုံးသည့် ဘုံ Torii ကလိုင်းယင့်ထံမှ ဆက်ခံရရှိသည်။ ဒေတာပြောင်းလဲမှုတိုင်းကို တောင်းဆိုချက်ကိုယ်ထည်နှင့် ချည်နှောင်ထားသော စံအဖြစ် သတ်မှတ်ထားသည့် အကောင့်လက်မှတ်ဖြင့် လက်ခံပြီး လက်မှတ်မထိုးရသေးသည့် မူကြမ်းကို ပြန်ပေးသည်။ Torii သည် လျှို့ဝှက်ကီးကို မည်သည့်အခါမျှ လက်မခံသလို သင့်အစား မူကြမ်းကိုလည်း တင်သွင်းမပေးပါ။
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1069,7 +1181,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1077,7 +1189,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1086,40 +1198,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-မှန်ကန်တဲ့ အသုံးဝင် ဝန်ဆောင်မှုတစ်ခုစီနဲ့ လက်မှတ်ထိုးခြင်း သတင်းစကားတွေကို သက်ဆိုင်ရာ အကောင့်ရဲ့ ဒေသတွင်း ငွေကြေးအိတ်ကို ပေးပါ၊ အဲဒီမှာ တောင်းဆိုထားတဲ့ လုပ်ဆောင်ချက်ကို စစ်ဆေး၊ လက်မှတ်ထိုးထားတဲ့ ငွေပေးချေမှုကို စုစည်းပြီး ပုံမှန် ငွေလဲလှယ်ရေး ဆော့ဖ်ဝဲ စီမံခန့်ခွဲမှု အလုပ်ဖြစ်စဉ်ကနေ ပို့ပါ။ Python SDK သည် လက်မှတ်ရေးထိုးခြင်း သတင်းစကားသည် ပြန်လည်ပို့သော အသုံးဝင်ဝန်ဆောင်မှု၏ တစ်ခုတည်းသော ပရိုတိုကောလံစံညွှန်း cryptographic hash ဖြစ်သည်ကို အတည်ပြုသော်လည်း လက်မှတ်ရေးမတင်မီ ငွေကြေးအိတ်သည် ငွေပေးချေမှုကို ဖြေဆိုရန်နှင့် ခွင့်ပြုရန် တာဝန်ရှိဆဲဖြစ်သည်။
+အစီအစဉ် သို့မဟုတ် သုံးစွဲမှုမူကြမ်းအတွက် ပေးပို့သည့်ဒေတာနှင့် လက်မှတ်ထိုးရမည့် မက်ဆေ့ချ်ကို သက်ဆိုင်ရာအကောင့်၏ စက်တွင်းဝေါလက်သို့ အတိအကျ ပေးပါ။ ထိုဝေါလက်တွင် တောင်းဆိုထားသည့် လုပ်ဆောင်ချက်ကို စစ်ဆေးပြီး လက်မှတ်ထိုးထားသော ထရန်ဇက်ရှင်ကို စုစည်းတည်ဆောက်ကာ ပုံမှန် ထရန်ဇက်ရှင် အဆင့်ဆင့် လုပ်ဆောင်သည့် လုပ်ငန်းစဉ်မှတစ်ဆင့် တင်သွင်းပါ။ Python SDK က လက်မှတ်ထိုးရမည့် မက်ဆေ့ချ်သည် ပြန်ရလာသော ပေးပို့သည့်ဒေတာ၏ စံအဖြစ် သတ်မှတ်ထားသည့် ဟက်ရှ်ဖြစ်ကြောင်း စစ်ဆေးသည်။ သို့သော် လက်မှတ်မထိုးမီ ထရန်ဇက်ရှင်ကို ကုဒ်ဖြည်၍ အတည်ပြုရန် ဝေါလက်တွင် တာဝန်ရှိဆဲ ဖြစ်သည်။ Python SDK တွင် အခြားမူကြမ်းများ၏ `tx_instructions` ကို ထရန်ဇက်ရှင်တစ်ခုသို့ ထည့်ပေးသည့် အကူလုပ်ဆောင်ချက် မရှိပါ။
 
-## ချိတ်ဆက်ခြင်း {#connect}
+## Connect {#connect-1}
 
-ဒေသတွင်းတွင် Connect URIs ကိုတည်ဆောက်ပြီးစစ်ဆေးပါ။ Connect လက္ခဏာတစ်ခုသည် SID ကိုတိကျသော `NetworkId`, app အများသုံးသော့နှင့် cryptographic nonce တန်ဖိုးသို့ ချည်နှောင်သည်။
+Connect URI ကို စက်တွင်း၌ တည်ဆောက်ပြီး ဖတ်ခွဲပါ။ Connect အထောက်အထားတစ်ခုက SID ကို `NetworkId` အတိအကျ၊ အက်ပ်၏ အများသုံးကီးနှင့် တစ်ကြိမ်သုံးတန်ဖိုးတို့နှင့် ချည်နှောင်သည်:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1136,7 +1254,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-အဆိုပါတိကျသော ကြိုတင်ကြည့်ရှုမှုကို ရည်မှန်းချက် node က Connect ကိုဖေါ်ပြသောအခါသာ မှတ်ပုံတင်ပါ။ Session creation သည် role-specific bearer tokens လေးခုကိုပြန်လည်ပို့ပေးသည်။ session တစ်ခုစီအခြေအနေလမ်းကြောင်းသည် စီမံခန့်ခွဲမှု token ကိုလိုအပ်သည်။ aggregate status သည် operator လမ်းကြောင်းတစ်ခုဖြစ်သည်။
+ပစ်မှတ်နုဒ်က Connect ကို ဖွင့်ပေးထားမှသာ ထိုအကြိုပုံစံ အတိအကျကို မှတ်ပုံတင်ပါ။ ချိတ်ဆက်မှုတစ်ခု ဖန်တီးလျှင် အခန်းကဏ္ဍအလိုက် ကိုင်ဆောင်သူ သုံးနိုင်သည့် တိုကင်လေးခု ပြန်ပေးသည်။ ချိတ်ဆက်မှုတစ်ခုချင်း၏ အခြေအနေပြ လမ်းကြောင်းအတွက် စီမံခန့်ခွဲရေးတိုကင် လိုသည်။ စုစုပေါင်းအခြေအနေပြ လမ်းကြောင်းမှာ အော်ပရေတာသုံး လမ်းကြောင်းဖြစ်သည်။
 
 ```python
 from iroha_python import (
@@ -1194,37 +1312,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-အတည်ပြုပြီးနောက် စာတိုများကို stateful session ဖြင့် encrypt လုပ်ပါ။
+ဝေါလက်က ML-KEM-768 ဖြင့် ကုဒ်ဝှက်ထားသော စာသားပါသည့် `ConnectControlApprove` ဖရိမ်ဖြင့် ပြန်ဖြေသည်။ ဦးစွာ ဝေါလက်၏ လက်မှတ်ကို စစ်ဆေးပါ။ ထို့နောက် အကြိုမြင်ကွင်း၏ လျှို့ဝှက်ကီးဖြင့် ဆက်သွယ်မှုကီးများကို ပြန်လည်ရယူပြီး အခြေအနေကို မှတ်ထားသည့် ဆက်သွယ်မှုအပိုင်းအခြားအတွင်း မက်ဆေ့ချ်များကို ကုဒ်ဝှက်ပါ။
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## အုပ်ချုပ်ရေး၊ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်နှင့် Admin Surfaces {#governance-runtime-and-admin-surfaces}
+## အုပ်ချုပ်မှု၊ ရန်းတိုင်မ်နှင့် စီမံခန့်ခွဲရေး လုပ်ဆောင်ချက်များ {#governance-runtime-and-admin-surfaces}
 
-[မျှဝေထားသော Setup](#shared-setup) မှ ခွင့်ပြုချက် မူရင်းနှင့် သော့စုံကို အသုံးပြု၍ အကူအညီခေါ်ဆိုမှုတစ်ခုစီကို Taira ၏ တိကျသော ပင်မဗီဇမှ ရယူထားသော `NetworkId` သို့ ချိတ်ဆက်ပါ။
+အုပ်ချုပ်မှုဆိုင်ရာ ဒေတာဖတ်ရာတွင် အကောင့်အထောက်အထားကို စစ်ဆေးအတည်ပြုသည်။ [မျှဝေသုံးသည့် ပြင်ဆင်သတ်မှတ်ချက်](#shared-setup) မှ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်နှင့် ကီးအတွဲကို သုံး၍ အကူဖန်ရှင် ခေါ်သုံးမှုတစ်ခုစီကို Taira ၏ မူလဘလောက်မှ တွက်ထုတ်ထားသည့် `NetworkId` အတိအကျနှင့် ချည်နှောင်ပါ:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1252,7 +1388,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-operator read များအတွက် သီးခြား client ကိုဖန်တီးပါ။ allow-listed operator key ကို software execution environment မှာ load လုပ်ပြီး Taira ရဲ့ exact `NetworkId` နဲ့ ချိတ်ဆက်လိုက်ပါ။ bearer tokens တွေနဲ့ `x-api-token` တို့က ဒီလက်မှတ်ကို အစားထိုးမပေးပါနဲ့။
+အော်ပရေတာအဖြစ် ဒေတာဖတ်ရန် သီးခြားကလိုင်းယင့်တစ်ခု ဖန်တီးပါ။ ရန်းတိုင်မ်တွင် ခွင့်ပြုစာရင်းပါ အော်ပရေတာကီးကို ခေါ်တင်ပြီး Taira ၏ `NetworkId` အတိအကျနှင့် ချည်နှောင်ပါ။ ကိုင်ဆောင်သူကို အသုံးပြုခွင့်ပေးသည့် တိုကင်များနှင့် `x-api-token` တို့ဖြင့် ဤလက်မှတ်ကို အစားထိုး၍ မရပါ။
 
 ```python
 import os
@@ -1271,9 +1407,19 @@ operator_client = create_torii_client(
 )
 ```
 
-Runtime upgrade လမ်းကြောင်းတွေဟာ operator authenticated instruction building တွေပါ။ အောင်မြင်စွာ အဆိုပြုခြင်း၊ တက်ကြွခြင်း သို့မဟုတ် ဖျက်သိမ်းခြင်း တုံ့ပြန်မှုပြန်ကြားချက် `tx_instructions`; ဒါက upgrade ကို မတည်ထောင်ဘူး။ ပုံမှန် လက်မှတ်ထိုးထားတဲ့ ငွေချေးမှုနဲ့ အုပ်ချုပ်ရေးလမ်းကြောင်းကနေ ဒီပုံးကို တင်ပါ။ Python နည်းစနစ်များ `propose_runtime_upgrade`, `activate_runtime_upgrade`, နှင့် `cancel_runtime_upgrade` လက်ရှိတွင် ဖောက်သည်၏ တောင်းဆိုချက်များကို အသုံးချခြင်းအစား ရှင်းလင်းသော တောင်းဆိုချက်များ ထုတ်ပေးရန် `OperatorSigningContext`, ဒီတော့ ဒီသင်ခန်းစာက သူတို့ကို အလုပ်လုပ်သူ စီးဆင်းမှုအဖြစ် မတင်ပြဘူး။
+ရန်းတိုင်မ်အဆင့်မြှင့်သည့် လမ်းကြောင်းများက အော်ပရေတာ ကလိုင်းယင့်ကို သုံးသည်။ ပြောင်းလဲချက်တစ်စုကို လုပ်ဆောင်မည့်အချိန် သတ်မှတ်ရန် သို့မဟုတ် ပယ်ဖျက်ရန် အုပ်ချုပ်မှု အဆိုပြုချက်မူကြမ်း ရေးဆွဲပေးပြီး ချိန်းပေါ်တွင် မည်သည့်အရာကိုမျှ မပြောင်းလဲပါ။
 
-## အခြေအနေ၊ သဘောတူညီချက်နှင့် ကွန်ရက် တယ်လီမီထရီ {#status-consensus-and-network-telemetry}
+```python
+snapshot = operator_client.list_runtime_upgrades_typed()
+print(snapshot.selection_id_hex, len(snapshot.committee))
+
+for item in snapshot.items:
+    print(item.id_hex, item.effective_height, item.status.kind)
+```
+
+`propose_runtime_upgrade_typed(change_set, endorsements)` နှင့် `cancel_runtime_upgrade_typed(change_set_id)` တို့က အဆိုပြုချက်အတွက် ညွှန်ကြားချက်ကို `tx_instructions` ထဲတွင် ပြန်ပေးသည်။ လက်မှတ်ထိုးထားသော ထရန်ဇက်ရှင်နှင့် အုပ်ချုပ်မှုအတွက် ပုံမှန်လုပ်ငန်းစဉ်အတိုင်း တင်သွင်းပါ။ အတည်ပြုသူနုဒ်၏ အော်ပရေတာက `attest_runtime_upgrade_typed(change_set_id)` ကို ခေါ်သုံးနိုင်သည်။ ထိုအခါ လက်ရှိအသုံးပြုနေသော ဗားရှင်းက ထိုပြောင်းလဲမှုကို ပံ့ပိုးကြောင်း နုဒ်၏ လက်မှတ်ပါ ထုတ်ပြန်ချက်ကို ရရှိသည်။
+
+## အခြေအနေ၊ အများသဘောတူညီမှုနှင့် ကွန်ရက် လည်ပတ်မှုဒေတာ {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1282,8 +1428,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-diagnostics = operator_client.get_sumeragi_diagnostics_typed()
-print(sumeragi.last_committed_height, diagnostics.tx_queue_saturated)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1298,33 +1443,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS၊ UAID နှင့် Kaigi အကူအညီပေးသူများ {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS၊ UAID နှင့် Kaigi အကူလုပ်ဆောင်ချက်များ {#sorafs-uaid-and-kaigi-helpers}
 
-Nexus/SORA API အဆုံးသတ်မှတ်ချက်တွေကို ရည်မှန်းထားတဲ့ node က ဖော်ပြတဲ့အခါ ဒီကူညီသူတွေဟာ ရနိုင်တာပါ။ ပစ်လွတ်စာရင်းတွေကို သက်ဝင်တဲ့ တုံ့ပြန်မှုတစ်ခုအဖြစ် ဆက်ဆံပါ။ အများပြည်သူ Taira မှာ နမူနာနည်းပညာထုတ်ပြန်ချက် (သို့) UAID အတွက် ဒေတာမရှိဘဲ လမ်းကြောင်းဖွင့်ထားနိုင်ပါတယ်။
+ဦးတည်နုဒ်က သက်ဆိုင်ရာ Nexus/SORA ဆက်သွယ်ရာလိပ်စာများကို ဖွင့်ပေးထားလျှင် ဤအကူလုပ်ဆောင်ချက်များကို သုံးနိုင်သည်။ စာရင်းအလွတ်များကိုလည်း မှန်ကန်သော တုံ့ပြန်ချက်အဖြစ် ယူဆပါ။ အများသုံး Taira တွင် လမ်းကြောင်းကို ဖွင့်ထားသော်လည်း နမူနာ အကြောင်းအရာဖော်ပြချက်ဖိုင် သို့မဟုတ် UAID အတွက် ဒေတာ မရှိနိုင်ပါ။
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet/data-space bindings for one identifier.
-uaid = "aabb" * 16
+uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.list_space_directory_manifests_typed(
-    uaid,
-    dataspace=11,
-    status="active",
-)
-print(len(bindings.dataspaces), len(manifests.manifests))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC နှင့် GPU အကူအညီပေးသူများ {#norito-rpc-and-gpu-helpers}
+## Norito RPC နှင့် GPU အကူလုပ်ဆောင်ချက်များ {#norito-rpc-and-gpu-helpers}
 
-Norito bytes ရှိပြီးသားမှာ `NoritoRpcClient` ကိုအသုံးပြုပြီး ဘိုင်နရီ Torii API အဆုံးမှတ်ကိုခေါ်ရန်လိုအပ်ပါက အသုံးပြုပါ။ ဥပမာတွင် ယခင် ငွေပေးချေမှုပုံစံမှ လက်မှတ်ထိုးထားသော ဒေတာအိုးတစ်ခု လိုအပ်သည်။
+Norito ဘိုက်များ ရှိပြီးသားဖြစ်၍ ဘိုင်နရီဒေတာသုံး Torii ဆက်သွယ်ရာလိပ်စာကို ခေါ်သုံးရန် လိုအပ်လျှင် `NoritoRpcClient` ကို သုံးပါ။ ဤနမူနာအတွက် ယခင်ထရန်ဇက်ရှင်ပုံစံလွှာတစ်ခုမှ လက်မှတ်ပါ ဒေတာအလွှာ လိုအပ်သည်။
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1338,7 +1482,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA အကူတွေက backend မရှိတဲ့အခါ `None` ကိုပြန်ပို့တော့ applications တွေက scalar implementations တွေကို ပြန်ရောက်လာနိုင်ပါတယ်
+နောက်ခံစနစ်ကို မရနိုင်လျှင် CUDA အကူဖန်ရှင်များက `None` ပြန်ပေးသဖြင့် အက်ပ်များက စကေလာတွက်ချက်နည်းများကို အစားထိုးသုံးနိုင်သည်:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1349,23 +1493,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## လက်ရှိအကာအကွယ် {#current-coverage}
+## လက်ရှိ ပံ့ပိုးထားသည့် လုပ်ဆောင်ချက်များ {#current-coverage}
 
-Python SDK တွင် အောက်ပါအတွက် အကူအညီများ ပါဝင်ပြီးသား:
+Python SDK တွင် အောက်ပါတို့အတွက် အကူလုပ်ဆောင်ချက်များ ပါရှိသည်။
 
-- Torii တင်ပြမှု၊ အခြေအနေ၊ မေးမြန်းမှုနှင့် စီမံခန့်ခွဲရေး စီးဆင်းမှုများ
-- Common ISI နှင့် domain-specific extension များအတွက် typed instruction constructors များ
-- Transaction drafts, technical manifests, signing and signed transaction data container workflows များ၊ လက်မှတ်ရေးထိုးခြင်းနှင့် လက်မှတ်ရေးဆွဲထားသော ငွေပေးချေမှု အချက်အလက်များ
-- တိုက်ရိုက်ဖြစ်ရပ်စီးကြောင်းများနှင့် ရိုက်နှိပ်သော filter များ; နောက်ဆုံးသတ်မှတ်ထားသော block စီးကြောင်းများသည်အပြည့်အဝသမိုင်းကိုပေးသည်။
-- အထွေထွေ Kagemusha အသင့်ရှိမှု access နှင့် Torii subscription assistants များ၊ ထိပ်သွင်းထားတဲ့ top-up နှင့် redeem build တွေကို မဖွင့်လှစ်ပါ။
-- အကောင့်လိပ်စာ၊ အယ်လ်ဂိုရစ်သမ်အားလုံးရဲ့ လက်မှတ်ရေးထိုးမှု အကူအညီများ၊ SM2, GOST, ML-DSA, BLS နှင့် လျှို့ဝှက်သော့ကိုင်တွယ်ခြင်းအတွက် multi-hash round trip များ
-- URIs ကို ချိတ်ဆက်ခြင်း၊ အစည်းအဝေးများ၊ ဖေ့ခ်များ၊ ကုဒ်ရေးခြင်း အကူအညီများနှင့် မှတ်ပုံတင် အုပ်ချုပ်သူ
-- စီမံခန့်ခွဲမှု, ဆော့ဝဲ အကောင်အထည်ဖော်ရေး ပတ်ဝန်းကျင် အဆင့်မြှင့်တင်ခြင်း, Sumeragi, node-admin, SoraFS, UAID နှင့် Kaigi API အဆုံးသတ်မှတ်ချက် ဆော့ဝယ်အက်ဒါပတာများတွင် node သည်ဤလက္ခဏာများကိုဖေါ်ပြသည်။
+- Torii သို့ တင်သွင်းခြင်း၊ အခြေအနေကြည့်ခြင်း၊ ဒေတာဖတ်ရန် တောင်းဆိုခြင်းနှင့် စီမံခန့်ခွဲခြင်း လုပ်ငန်းစဉ်များ
+- အသုံးများသည့် ISI နှင့် နယ်ပယ်အလိုက် ထပ်ဆောင်းလုပ်ဆောင်ချက်များအတွက် ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် ညွှန်ကြားချက် တည်ဆောက်ပေးသော ကိရိယာများ
+- ထရန်ဇက်ရှင် မူကြမ်းများ၊ အကြောင်းအရာဖော်ပြချက်ဖိုင်များ၊ လက်မှတ်ထိုးခြင်းနှင့် ထရန်ဇက်ရှင်၏ လက်မှတ်ပါ ဒေတာအလွှာဆိုင်ရာ လုပ်ငန်းစဉ်များ
+- လက်ရှိဖြစ်ရပ် ဒေတာစီးကြောင်းများနှင့် ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် စစ်ထုတ်ကိန်းများ။ အပြီးသတ်အတည်ပြုပြီးသည့် ဘလောက်ဒေတာစီးကြောင်းများမှ မှတ်တမ်းအပြည့်အစုံ ရယူနိုင်သည်။
+- စာရင်းသွင်းမှုဒေတာ ဖတ်ခြင်းနှင့် လက်မှတ်မထိုးရသေးသည့် စာရင်းသွင်းမှုမူကြမ်းများ
+- သီးသန့်ခေါ်ဆိုမှုနှင့် ဒေတာအမျိုးအစား သတ်မှတ်ထားသော ခေါ်ဆိုမှုများအတွက် Kaigi တည်ဆောက်ရေးလုပ်ဆောင်ချက်များ။ [Kaigi](/my/guide/tutorials/kaigi.md) ကို ကြည့်ပါ။
+- အကောင့်လိပ်စာ၊ အယ်လ်ဂိုရစ်သမ်အားလုံးအတွက် လက်မှတ်ထိုးရန် အကူဖန်ရှင်များ၊ မာလ်တီဟက်ရှ်ပုံစံသို့ ပြောင်းပြီး မူလပုံစံသို့ ပြန်ပြောင်းခြင်း၊ SM2၊ GOST၊ ML-DSA၊ BLS နှင့် လျှို့ဝှက်ထားသော ကီးများကို ကိုင်တွယ်ခြင်း
+- Connect URI၊ ချိတ်ဆက်မှုများ၊ ဒေတာဘောင်များ၊ ကုဒ်ဝှက်ရန် အကူဖန်ရှင်များနှင့် မှတ်ပုံတင်စာရင်း စီမံခန့်ခွဲမှု
+- နုဒ်က သက်ဆိုင်ရာလုပ်ဆောင်ချက်များကို ဖွင့်ပေးထားလျှင် အုပ်ချုပ်မှု၊ ရန်းတိုင်မ်အဆင့်မြှင့်ခြင်း၊ Sumeragi၊ နုဒ်စီမံခန့်ခွဲခြင်း၊ SoraFS၊ UAID နှင့် Kaigi ဆက်သွယ်ရာလိပ်စာများအတွက် အပြင်လွှာများ
 
-## အထက်ပိုင်းဆိုင်ရာ ရည်ညွှန်းချက်များ {#upstream-references}
+Kagemusha အော့ဖ်လိုင်းငွေသား ဝေါလက်၊ ဈေးကွက်တွင်း သို့မဟုတ် အမည်မဖော်သော ကြားခံအပ်နှံမှု တည်ဆောက်ရေးလုပ်ဆောင်ချက်များနှင့် Ed25519 မှလွဲ၍ အခြားကီးဖြင့် ဝန်ဆောင်ခ ခန့်မှန်းချက်ရယူကာ လက်မှတ်ထိုးပေးသည့် အကူလုပ်ဆောင်ချက်တို့ မပါရှိပါ။
+
+## ပင်မပရောဂျက် ကိုးကားချက်များ {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-အဲဒီဖိုင်တွေဟာ ပိတ်ထားတဲ့ အလုပ်ခွင် ပြင်ဆင်မှုမှာရှိတဲ့ Python မျက်နှာပြင်အတွက် အမှန်တရားရဲ့ အရင်းအမြစ်ပါ။
+အလုပ်နေရာအတွက် ပုံသေသတ်မှတ်ထားသည့် ကုဒ်ဗားရှင်းတွင် Python မှ သုံးနိုင်သည့် လုပ်ဆောင်ချက်များအတွက် ထိုဖိုင်များကို အတည်ယူရသည်။

@@ -1,49 +1,44 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: 6d36784afef0ef10113cabc995ddfb45fd8d382d7c32c553d77cf03ba5c1f65f
+translation_source_hash: cd5d2b67f465976d13ca9b3dcfb6202ffefd0be9bebbdb6a762f0418bdba71fa
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# الحسابات والاسميات المستعارة {#accounts-and-aliases}
+# الحسابات والأسماء المستعارة {#accounts-and-aliases}
 
-## نتيجة {#outcome}
+## النتيجة {#outcome}
 
-اعمل بأمان مع معرفات الحسابات ذات البروتوكول الواحد بدون نطاق I105 والمرادفات القابلة للقراءة من قبل الإنسان المرتبطة بشكل منفصل مثل `treasury@payments.universal`. ستقوم بفحص حسابات Taira، واستخراج معرفك المعياري للبروتوكول الواحد الخاص بك، وحل المرادفات دون الخلط بين سياق التوجيه والهوية.
+تعامل بأمان مع معرّفات الحسابات المعيارية بصيغة I105 التي لا تحتوي على نطاق، ومع الأسماء المستعارة المقروءة المرتبطة بها على حدة مثل `treasury@payments.universal`. ستفحص حسابات Taira، وتشتق معرّفك المعياري، وتستعلم عن الأسماء المستعارة. وعلى شبكة محلية ستسجّل أيضًا حسابًا ثانيًا وتعطي حسابك اسمًا مستعارًا.
 
-## المتطلبات الأساسية {#prerequisites}
+## المتطلبات المسبقة {#prerequisites}
 
-- `curl`، `jq`، Python 3.11 أو أحدث، و`iroha` الحالي CLI.
-- حدث `taira.client.toml` من [الاتصال بـ Taira](./connect-to-taira.md) عند تفقد حسابك الخاص.
-- يتم تزويد الحساب من خلال خدمة تمويل شبكة الاختبار Taira أو مسار الانضمام المُدار للشبكة قبل توقع نجاح القراءة الخاصة بالحساب.
+- `curl` و`jq` وPython 3.11 أو أحدث، والإصدار الحالي من CLI `iroha`.
+- ملف `taira.client.toml` من [الاتصال بشبكة Taira](./connect-to-taira.md) عند فحص حسابك أنت.
+- حساب جُهّز عبر صنبور Taira أو عبر مسار إدراج الحسابات الخاضع للحوكمة في الشبكة، قبل أن تتوقع نجاح قراءة خاصة بحساب.
+- لخطوات الكتابة، الشبكة المحلية من [تشغيل Iroha](/ar/get-started/launch-iroha.md) والملفان التنفيذيان `kagami` و`musubi`.
 
-## خطوات {#steps}
+## الخطوات {#steps}
 
-### 1. فحص حسابات البروتوكول الموحدة على Taira {#_1-inspect-canonical-accounts-on-taira}
+### 1. فحص الحسابات المعيارية على Taira {#_1-inspect-canonical-accounts-on-taira}
 
-قائمة الحسابات العامة تعيد دائمًا معرفات I105 وفقًا للمعيار البروتوكولي الفردي. الاسم المستعار الأساسي اختياري ويتم الإبلاغ عنه بشكل منفصل.
+تعيد قائمة الحسابات العامة دائمًا معرّفات I105 معيارية. والأسماء المستعارة اختيارية. اطلبها باستخدام `select`:
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
+  | jq -r '.items[] | [.id, (.aliases[0].alias // "-")] | @tsv'
 ```
 
-معرّف من `.id` صالح لحقول الحساب الصارمة. لا تقم بإضافة نطاق إليه. الاسم المستعار من `.primary_alias` هو مفتاح بحث موجه للمستخدم، وليس هوية أخرى موحدة وفق المعيار البروتوكولي.
+المعرّف المأخوذ من `.id` صالح لحقول الحساب الصارمة. لا تلحق به نطاقًا. والاسم المستعار مفتاح بحث يراه المستخدم، وليس هوية معيارية أخرى.
 
-### 2. استخرج وقم بتطبيع معرف Taira I105 الخاص بك {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. اشتقاق معرّف Taira I105 الخاص بك وتوحيد صيغته {#_2-derive-and-normalize-your-taira-i105-id}
 
-اقرأ مفتاح الإجراء العام فقط من التكوين المحلي. يتم ترميز نفس مفتاح الإجراء العام بشكل مختلف لملفات تعريف شبكات البلوك تشين العامة المختلفة، لذا حدد `taira` صراحة.
+اقرأ المفتاح العام فقط من الإعدادات المحلية. ويختلف ترميز المفتاح العام نفسه باختلاف ملفات تعريف الشبكات العامة، لذا اختر `taira` صراحةً.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -53,14 +48,14 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-يجب أن تكون القيمة الموحدة مطابقة لـ `TAIRA_ACCOUNT_ID`. يمكن أن يكون إعداد `[account].domain` في ملف TOML `wonderland.universal`، لكن تلك القيمة تؤثر فقط على التوجيه وسياق الاسم المستعار.
+ينبغي أن تطابق القيمة الموحّدة `TAIRA_ACCOUNT_ID` تمامًا. والمعرّف التزام تشفيري بالمفتاح العام: فهو يحدد الحساب لكنه لا يكشف المفتاح.
 
-### 3. اقرأ الحساب وأصوله {#_3-read-the-account-and-its-assets}
+### 3. قراءة الحساب وأصوله {#_3-read-the-account-and-its-assets}
 
-بعد تجهيز الحساب، استعلم عنه مباشرة وقم بعرض صفحة الأصول المحدودة. URL-ترميز I105 القيمة قبل استخدامها في مسار.
+بعد تجهيز الحساب، استعلم عنه مباشرةً واسرد صفحة محدودة من الأصول. رمّز قيمة I105 بترميز URL قبل استخدامها في مسار.
 
 ```bash
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 ENCODED_ACCOUNT_ID="$(
@@ -70,12 +65,14 @@ ENCODED_ACCOUNT_ID="$(
 
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
-  | jq '{total, items}'
+  | jq '{items, next_cursor}'
 ```
 
-### ٤. ابحث عن الأسماء المستعارة المرتبطة بالحساب {#_4-look-up-aliases-bound-to-the-account}
+قيمة `next_cursor` هي `null` في الصفحة الأخيرة. وإلا فمرّرها مرة أخرى بوصفها `cursor`.
 
-يقوم محلل العكس بقبول معرف حساب واحد دقيق وفقًا لمعيار البروتوكول. يمكن قراءة صفوف مساحة البيانات العامة دون رؤوس توقيع الطلب؛ تتطلب مساحات البيانات المقيدة طلبًا موقعًا ومصرحًا به.
+### 4. البحث عن الأسماء المستعارة المرتبطة بالحساب {#_4-look-up-aliases-bound-to-the-account}
+
+يقبل البحث العكسي معرّف حساب معياريًا واحدًا محددًا بالضبط. ويمكن قراءة صفوف مساحات البيانات العامة من دون ترويسات توقيع الطلب؛ أما مساحات البيانات المقيّدة فتتطلب طلبًا موقّعًا مصرّحًا به.
 
 ```bash
 jq -nc --arg account_id "$TAIRA_ACCOUNT_ID" \
@@ -89,7 +86,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` صالح: الحساب لا يحتاج إلى اسم مستعار. عندما يكون هناك ارتباط موجود، قم بحل الاسم المستعار المؤهل بالكامل بدقة وقارن معرف الحساب المسترجع:
+`total: 0` قيمة صالحة: فالحساب لا يحتاج إلى اسم مستعار. وعندما يوجد ربط، ابحث عن الحساب باسمه المستعار الكامل المحدد بالضبط، وقارن معرّف الحساب المُعاد:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -109,29 +106,97 @@ else
 fi
 ```
 
-::: warning حدود الإذن
+### 5. تسجيل حساب على شبكة محلية {#_5-register-an-account-on-a-local-network}
 
-يمكن لخدمة تمويل شبكة الاختبار Taira تجهيز حساب المطالب الخاص بها، لكن ذلك لا يمنح صلاحية عامة لتسجيل الحساب أو إدارة الألقاب. يتطلب تسجيل حساب آخر `CanRegisterAccount` تحت المدقق النشط. عادةً ما تتطلب الأسماء المستعارة للحساب أيضًا عقد إيجار SNS نشط والأذونات المناسبة للاسم المستعار. استخدم مخطط الإعداد/الأسماء المستعارة المحكوم، أو تدرب على التسجيل مقابل الشبكة المحلية المولدة.
-
-:::
-
-على شبكة محلية، بمجرد أن يقوم خطوة توفير مفتاح التوقيع التشفيري الآمن بتصدير `NEW_ACCOUNT_ID` معيار بروتوكول جديد، فإن سطح التسجيل هو:
+يستطيع Kagami إنشاء إعدادات عملاء بمفاتيح جديدة. وينشئ هذا الأمر إعدادات للعميل `alice` في `./localnet/clients/alice.toml`. ويجب أن يكون مجلد الإخراج جديدًا أو فارغًا، لذا استخدم قيمة أخرى لـ `--out-dir` عندما تنشئ مزيدًا من الإعدادات لاحقًا:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  ledger account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml ledger account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-قم بإنشاء وتخزين مفتاح خاص مطابق خارج المستندات أو مستودع التطبيق. تسجيل هوية تم التخلص من مفتاح التحكم الخاص بها ينشئ حسابًا غير قابل للاستخدام.
+`753` هو بادئة العنوان لشبكة محلية مولّدة. ويؤدي تسجيل معرّف تخلّصت من مفتاحه الخاص إلى إنشاء حساب غير قابل للاستخدام، لذا احتفظ بـ `alice.toml` مع مفاتيحك المحلية الأخرى.
 
-## تحقق {#verify}
+### 6. ربط اسم مستعار على شبكة محلية {#_6-bind-an-alias-on-a-local-network}
 
-أثبت أن مفتاح التكوين العام، وترميز I105، وربط الاسم المستعار كلها تتقارب لتشكل معرف حساب واحد وفق معيار البروتوكول:
+الاسم المستعار اسم مستأجر، مثل النطاق. احصل أولًا على نطاق يحتويه:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+ثم صف الاسم المستعار `treasury@docs.universal` لحساب العميل. ويضع قيد التقدير حدًا أقصى لرسوم الإيجار ويسمّي سياسة الأسعار التي تقبلها:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` هو معرّف سياسة أسعار الأسماء المستعارة للحسابات. ضع خطة التغيير، وراجع رسوم الإيجار المقدّرة، وطبّق الخطة خلال دقيقة:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+قيمة `account_id` الناتجة هي قيمة `OWNER`.
+
+::: warning حدود الأذونات
+
+يستطيع صنبور Taira تجهيز حساب صاحب المطالبة، لكن ذلك لا يمنح صلاحية عامة لتسجيل الحسابات أو إدارة الأسماء المستعارة. وقد يتطلب تسجيل حساب آخر الإذن `CanRegisterAccount`. ويحتاج الاسم المستعار أيضًا إلى إيجار سارٍ وصلاحية على نطاقه أو مساحة بياناته.
+
+:::
+
+## التحقق {#verify}
+
+أثبت أن المفتاح العام في الإعدادات وترميز I105 وربط الاسم المستعار تؤدي كلها إلى معرّف حساب معياري واحد:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -145,22 +210,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-قم بتخزين معرفات الحساب الموحدة بالبروتوكول الفردي. استخدم معرفات البروتوكول الفردية للتوقيعات والصلاحيات وتعليمات المعاملات. قم بحل الاسم المستعار عند حدود التطبيق. احتفظ بمعرف الحساب الموحد بالبروتوكول المستخدم للعملية.
+خزّن معرّفات الحسابات المعيارية. واستخدم المعرّفات المعيارية للتوقيعات والأذونات وتعليمات المعاملات. وحوّل الاسم المستعار إلى حسابه عند حدود التطبيق. واحتفظ بمعرّف الحساب المعياري المستخدم في العملية.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- عادةً ما يعني خطأ التحليل أو الخطأ في البادئة أن العنوان تم ترميزه لملف تعريف شبكة مختلف. قم بالتطبيع باستخدام `--profile taira` ورفض الحالات غير المطابقة.
-- يمكن أن يتعرض الحساب `404` بعد خدمة تمويل شبكة الاختبار `202` لتأخير في الانتشار. تحقق من الحساب أو الأصل الممول قبل إرسال عملية كتابة.
-- `total: 0` من محلل العكس يعني أنه لا يوجد اسم مستعار مرئي مرتبط؛ إنه ليس فشلًا في البحث عن الحساب.
-- `401` أو `403` من مسار مستعار يشير إلى مساحة بيانات مقيدة أو إذن حل دقيق غير كافٍ. لا تستخدم البحث بالبادئة الواسعة كخطة بديلة.
-- قيمة `name@domain.dataspace` القابلة للقراءة غير مقبولة في كل مكان يتطلب فيه معرف I105 القياسي للبروتوكول الفردي. قم بحلها أولاً.
-- إذا نجح تسجيل الحساب المحلي ولكن Taira رفضه، فإن الاختلاف هو التفويض. احصل على `CanRegisterAccount`؛ لا تغير معرف الحساب لتجاوز التحقق.
+- يعني خطأ التحليل أو البادئة عادةً أن العنوان رُمّز لملف تعريف شبكة آخر. وحّد الصيغة باستخدام `--profile taira`، وارفض القيم غير المتطابقة.
+- تعني الاستجابة `404` لحساب أن الحساب غير موجود بعد. أكمل مطالبة الصنبور قبل إرسال عملية كتابة.
+- تعني القيمة `total: 0` من البحث العكسي أنه لا يوجد اسم مستعار ظاهر مرتبط؛ ولا تعني فشل البحث عن الحساب.
+- يدل `401` أو `403` من مسار أسماء مستعارة على مساحة بيانات مقيّدة أو على عدم كفاية إذن تحليل الاسم المستعار المحدد بالضبط. ولا تستخدم البحث الواسع بالبادئة بديلًا احتياطيًا.
+- لا تُقبل القيمة المقروءة `name@domain.dataspace` في كل موضع يتطلب معرّف I105 معياريًا. حوّلها إلى حسابها أولًا.
+- إذا نجح تسجيل حساب محليًا لكن Taira رفضته، فالفرق في التصريح. احصل على `CanRegisterAccount`؛ ولا تغيّر معرّف الحساب لتجاوز التحقق.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [تنفيذ عنوان حساب قياسي لبروتوكول واحد عند مراجعة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/account/address.rs)
-- [اختبارات الحساب والاسم المستعار Torii عند نسخة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_torii/tests/accounts_endpoints.rs)
+- [تنفيذ العناوين المعيارية للحسابات عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_data_model/src/account/address.rs)
+- [اختبارات Torii للحسابات والأسماء المستعارة عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_torii/tests/accounts_endpoints.rs)
 - [الحسابات](/ar/blockchain/accounts.md)
-- [أسماء مستعارة لنموذج البيانات](/ar/blockchain/data-model.md#aliases)
-- [قواعد التسمية](/ar/reference/naming.md)
-- [رموز الإذن](/ar/reference/permissions.md)
+- [الأسماء المستعارة في نموذج البيانات](/ar/blockchain/data-model.md#aliases)
+- [اصطلاحات التسمية](/ar/reference/naming.md)
+- [رموز الأذونات](/ar/reference/permissions.md)

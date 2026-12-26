@@ -3,27 +3,27 @@ translation_locale: fr
 translation_source: /guide/index.md
 translation_source_hash: 5ea24369e85692bd9069e446d1e50612efade2d83e4ddf73a4980582a2064a0e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
 # Guide {#guide}
 
-Utilisez cette section lorsque vous construisez, exploitez ou intégrez avec Iroha. Commencez par les tutoriels SDK pour un premier client, puis passez aux meilleures pratiques et aux références de l'opérateur avant de déployer sur un réseau partagé.
+Utilisez cette section lorsque vous développez avec Iroha, l’exploitez ou l’intégrez. Commencez par les tutoriels des SDK pour créer un premier client, puis passez aux bonnes pratiques et aux références pour opérateurs avant tout déploiement sur un réseau partagé.
 
 ## Sections {#sections}
 
-|Section|Utilisez-le pour|
+| Section | À utiliser pour |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| [SDK Tutoriels](/fr/guide/tutorials/)                           |Configuration client spécifique à la langue et applications d'exemple|
-| [Meilleures pratiques](/fr/guide/best-practices/)                     |Directives de production pour le développement, le déploiement, les opérations, la sécurité et les versions|
-| [Configuration et gestion](/fr/guide/configure/overview.md) |Configuration des pairs du réseau local, genèse de la blockchain, configuration du client, clés et gestion des pairs du réseau|
-| [Sécurité](/fr/guide/security/)                                 |Gestion des clés, sécurité opérationnelle, VPNs, surveillance de la fraude et hygiène des permissions|
-| [Opérations avancées](/fr/guide/advanced/metrics.md)            |Métriques, vérifications de performance, tests de chaos, rechargement à chaud et fonctionnement sur matériel nu|
+| [Tutoriels des SDK](/fr/guide/tutorials/) | La préparation du client propre à chaque langage et les applications d’exemple |
+| [Bonnes pratiques](/fr/guide/best-practices/) | Les recommandations de production pour le développement, le déploiement, l’exploitation, la sécurité et les versions |
+| [Configuration et gestion](/fr/guide/configure/overview.md) | La configuration locale des pairs, la genèse, la configuration du client, les clés et la gestion des pairs |
+| [Sécurité](/fr/guide/security/) | La gestion des clés, la sécurité opérationnelle, les VPN, la surveillance de la fraude et la bonne tenue des permissions |
+| [Exploitation avancée](/fr/guide/advanced/metrics.md) | Les métriques, les contrôles de performance, les tests de chaos, le rechargement à chaud et l’exécution directe sur la machine hôte |
 
-## Chemin recommandé {#recommended-path}
+## Parcours recommandé {#recommended-path}
 
-1. [Installer Iroha 3](/fr/get-started/install-iroha.md) et [lancer un réseau local](/fr/get-started/launch-iroha.md).
-2. Choisissez un [SDK tutoriel](/fr/guide/tutorials/) et soumettez une petite transaction.
-3. Examinez [Développement d'applications](/fr/guide/best-practices/application-development.md) et [Modélisation des données](/fr/guide/best-practices/data-modeling.md) avant de façonner une application API.
-4. Utilisez [Déploiement du réseau](/fr/guide/best-practices/network-deployment.md), [Opérations](/fr/guide/best-practices/operations.md) et [Sécurité et accès](/fr/guide/best-practices/security-and-access.md) avant de lancer un réseau partagé ou de production.
-5. Suivez [Préparation à la sortie](/fr/guide/best-practices/release-readiness.md) lors de la promotion depuis le développement local vers Taira, Minamoto, ou un autre déploiement en production.
+1. [Installez Iroha 3](/fr/get-started/install-iroha.md) et [lancez un réseau local](/fr/get-started/launch-iroha.md).
+2. Choisissez un [tutoriel de SDK](/fr/guide/tutorials/) et soumettez une petite transaction.
+3. Consultez [Développement d’applications](/fr/guide/best-practices/application-development.md) et [Modélisation des données](/fr/guide/best-practices/data-modeling.md) avant de concevoir l’API d’une application.
+4. Utilisez [Déploiement du réseau](/fr/guide/best-practices/network-deployment.md), [Exploitation](/fr/guide/best-practices/operations.md) et [Sécurité et accès](/fr/guide/best-practices/security-and-access.md) avant d’exploiter un réseau partagé ou de production.
+5. Suivez [Préparation à la mise en production](/fr/guide/best-practices/release-readiness.md) lorsque vous passez du développement local à Taira, à Minamoto ou à un autre déploiement réel.

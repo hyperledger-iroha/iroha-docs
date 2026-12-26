@@ -1,59 +1,96 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 6f023150bc7e1b726eb3ce865e3216600bd70e9521060ec1762cf656c9548a55
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Şəbəkə Yerləşdirilməsi üçün Açarlar {#keys-for-network-deployment}
+# Şəbəkənin yerləşdirilməsi üçün açarlar {#keys-for-network-deployment}
 
-Hər bir şəbəkə müştərilər, şəbəkə həmkarları, blokçeyn başlanğıc imzası və NPoS və ya Nexus profilləri üçün BLS təsdiqləyici kimlikləri üçün ayrı açar materialına ehtiyac duyur.
+Hər şəbəkəyə müştərilər, validatorlar, qovşaq bağlantıları və genezisin imzalanması üçün ayrı-ayrı açar materialı lazımdır. Bu səhifə açarları, onların hər birinin harada saxlandığını və necə yaradıldığını göstərir.
 
-## Açarların istifadə olunduğu yerlər {#where-keys-are-used}
+## Açarlar harada istifadə olunur {#where-keys-are-used}
 
-- Müştəri imza açarları `[account]` altında `client.toml` yerləşdirilir.
-- şəbəkə həmrəylik kimlik açarları hər bir şəbəkə həmrəyində `config.toml` olaraq `public_key` və `private_key` şəklində saxlanılır.
-- şəbəkə həmkarının aşkarlanması hər bir şəbəkə həmkarının açıq açarından `trusted_peers` istifadə edir.
-- BLS təsdiqedici Mülkiyyətin Sübutları NPoS profilləri üçün `trusted_peers_pop` daxilində saxlanılır.
-- Blockchain başlanğıc imzalama texniki manifest imzalanarkən şəbəkə həmkarı konfiqurasiyasında `[genesis].public_key` və uyğun şəxsi açardan istifadə edir.
+| Açar | Alqoritm | Şəxsi açarın yeri | Açıq açarın yeri |
+| --------------------- | --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Validatorun kimliyi | BLS-normal və ya ML-DSA-65 | `<data_dir>/secrets/validator.key` | Qovşaq faylındakı `public_key` və `network.toml` faylındakı `trusted_peers` |
+| Nəqliyyat kimliyi | Ed25519 | `<data_dir>/secrets/transport.key` | Şəxsi açardan törədilir |
+| Axın yayımı kimliyi | Ed25519 | `<data_dir>/secrets/streaming.key` | Şəxsi açardan törədilir |
+| Genezisin imza açarı | ML-DSA-65 və ya Ed25519 | Yaradılmış şəbəkənin `secrets/genesis.private_key` faylı | `network.toml` faylındakı `[genesis].public_key` |
+| Müştəri hesabının açarı | Şəbəkənin icazə verdiyi istənilən alqoritm | `client.toml` faylındakı `private_key_file` və ya `private_key` | `[account].public_key` və zəncirdə qeydiyyatdan keçmiş hesab |
 
-Yerli və ya test yerləşdirmələri üçün, bütün bu faylları birlikdə yaratmaq üçün Kagami-ə icazə verin:
+Qovşaq faylında şəxsi açarlar olmur. `iroha3d` açar faylını yalnız o, tək sərt keçidi olan və ancaq sahibinin oxuya bildiyi adi fayl olduqda qəbul edir. O, çatışmayan nəqliyyat və ya axın yayımı açarını ilk işə düşmədə yaradır. `validator.key` faylını isə heç vaxt yaratmır və əvəz etmir.
 
-```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+Validatorların hər birinin `trusted_peers_pop` siyahısında sahiblik sübutu da var. O, operatorda validatorun şəxsi açarının olduğunu sübut edir. Hər iki konsensus rejimində belə sübut validatorların hər biri üçün lazımdır:
+
+```toml
+trusted_peers = ["ea0130...@203.0.113.7:1337"]
+trusted_peers_pop = [
+  { public_key = "ea0130...", pop_hex = "..." },
+]
 ```
 
-Mövcud şəbəkə və ya profil üçün istiqamətləndirilmiş prosesi istifadə edin:
+Sübutu olmayan etibarlı qovşaq müşahidəçidir. Siyahı boşdursa, validatorlar yoxdur.
+
+## Lokal şəbəkələr {#local-networks}
+
+Lokal və ya test yerləşdirmələri üçün bütün bu faylları Kagami-yə birlikdə yaratdırın:
+
+```bash
+cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+```
+
+## Ayrı-ayrı maşınlardakı şəbəkələr {#networks-on-separate-machines}
+
+Validatorların hər birinin açarlarını onları istifadə edəcək maşında yaradın. Hər serverdə:
+
+```bash
+kagami node init --dir ./node --public-address 203.0.113.7:1337
+```
+
+Bu, üç qovşaq açarını `./node/secrets/` qovluğuna yazır və başlanğıc `./node/config.toml` faylını yaradır. Əmr mövcud açarları əvəz etməkdən imtina edir. Çıxışın son sətirləri arasında yalnız açıq dəyərləri olan `validator:` sətri var. Həmin sətri şəbəkəni yaradan şəxsə göndərin; o, sonra bunu işə salır:
+
+```bash
+kagami network create --out-dir ./network \
+  --validator "$VALIDATOR_A" --validator "$VALIDATOR_B" \
+  --validator "$VALIDATOR_C" --validator "$VALIDATOR_D"
+```
+
+Bu əmr `./network/secrets/` qovluğunda genezisin imza açarını və operator hesabının açarını yaradır. Həmin qovluğu heç vaxt paylaşmayın. Hər qovşağa lazım olan fayllarda şəxsi açarlar yoxdur. İlk işə salma da daxil olmaqla tam prosedur üçün [Qovşaqların idarə edilməsi](/az/guide/configure/peer-management.md#create-the-first-validators) səhifəsinə baxın.
+
+Mövcud Sora Nexus şəbəkəsi üçün müşahidəçi hazırlamaq məqsədilə addım-addım axından istifadə edin:
 
 ```bash
 cargo run --bin kagami -- wizard
 ```
 
-## Fərdi Açar Cütlüklər Yarat {#generate-individual-key-pairs}
+## Ayrı-ayrı açar cütlərinin yaradılması {#generate-individual-key-pairs}
 
-Müstəqil açar materialı üçün `kagami keys`-dən istifadə edin:
+Ayrıca açar materialı üçün `kagami keys` istifadə edin:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-BLS yoxlayıcı materialı üçün Sahiblik Sübutunu daxil edin:
+`--algorithm` olmadıqda əmr ML-DSA-65 açarı yaradır.
+
+Validatorların açar materialına sahiblik sübutunu da daxil edin. `--pop` `bls_normal` və `ml-dsa` ilə işləyir:
 
 ```bash
 cargo run --bin kagami -- keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--seed-hex`-dən yalnız təkrarlana bilən inkişaf fişlərini təmin etmək üçün dəqiq 32-baytlıq onaltılıq gizli açarla istifadə edin. İstehsal yerləşdirilməsi üçün onu çıxarın ki, Kagami əməliyyat sistemi təsadüfiliyini istifadə etsin, sonra şifrəsiz özəl açarın ixracını təsdiqlənmiş saxlanma həddinə köçürün. Əmr heç vaxt şəxsi açarları çap etmir.
+`--seed-hex` seçimini yalnız təkrar yaradıla bilən inkişaf sınaq verilənləri üçün dəqiq 32 baytlıq onaltılıq məxfi dəyərlə istifadə edin. Real istismar yerləşdirməsində onu yazmayın ki, Kagami əməliyyat sisteminin təsadüfi ədədlərindən istifadə etsin, sonra şifrələnməmiş şəxsi açar ixracını təsdiqlənmiş kastodi sərhədinə keçirin. Əmr heç vaxt şəxsi açarları çap etmir.
 
-## şəbəkə həmkar Uyğunluğu {#peer-consistency}
+## Qovşaqların uyğunluğu {#peer-consistency}
 
-Bütün təsdiqçilər eyni blokçeyn başlanğıc əməliyyatı, topologiya, etibarlı şəbəkə qonşu açarları və təsdiqçi PoPs üzrə razılaşmalıdırlar. Tək bir itkin və ya uyğun olmayan şəbəkə qonşu açarı şəbəkənin başlamasına və ya konsensusa çatmasına mane ola bilər.
+Bütün validatorlarda eyni imzalanmış genezis, etibarlı qovşaqların açıq açarları və validatorların sahiblik sübutları olmalıdır. Hər qovşağa eyni `network.toml` faylını vermək bunu təmin edir. Bir qovşaq açarının çatışmaması və ya uyğunsuzluğu şəbəkənin işə düşməsinə və ya konsensusa çatmasına mane ola bilər.
 
-Minimum Bizans-yanlışlıq-davamlı yerləşdirmə üçün ən azı dörd şəbəkə yoldaşından istifadə edin. Hər bir şəbəkə yoldaşının öz xüsusi açarı olmalıdır, lakin hər bir şəbəkə yoldaşı konfiqurasiyası eyni etibarlı şəbəkə yoldaşları dəstinə ehtiyac duyur.
+Şəbəkəyə ən azı dörd validatorun iştirakı lazımdır və bu say `3f + 1` olmalıdır: 4, 7, 10 və bu qayda ilə 31-ə qədər. Hər qovşağın öz şəxsi açarı olmalıdır, lakin bütün qovşaq konfiqurasiyalarına eyni etibarlı qovşaqlar dəsti lazımdır.
 
-## Müştəri Hesabları {#client-accounts}
+## Müştəri hesabları {#client-accounts}
 
-`client.toml` müştəri hesabı artıq zəncirdə mövcud olmalıdır. O, blokçeyn başlanğıc texniki manifesti ilə və ya daha sonra edilən bir əməliyyatla qeydiyyata alınabilir. Blockchain genesis imza şəxsiyyətindən uzunmüddətli tətbiq hesabı kimi istifadə etməkdən çəkinin; blockchain genesis imtiyazları yalnız blockchain genesis raundu zamanı tətbiq olunur və istehsal müştəriləri öz hesablarından və rollarından istifadə etməlidir.
+`client.toml` faylındakı müştəri hesabı zəncirdə artıq mövcud olmalıdır. Onu genezis manifesti və ya sonrakı tranzaksiya qeydiyyatdan keçirə bilər. Genezisi imzalayan kimlikdən uzunmüddətli tətbiq hesabı kimi istifadə etməyin; genezis imtiyazları yalnız genezis dövrəsində qüvvədədir və real istismar müştəriləri öz hesablarından və rollarından istifadə etməlidir.

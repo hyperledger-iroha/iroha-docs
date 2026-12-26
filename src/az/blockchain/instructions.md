@@ -1,75 +1,77 @@
 ---
 translation_locale: az
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 1a7d2ba50e09ca45696af27d5e569ea78510a467b4d7a86e3cef67a8f922e5f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Iroha Təlimat əməliyyatları {#iroha-special-instructions}
+# Iroha xüsusi təlimatları {#iroha-special-instructions}
 
-Biz [Iroha necə işləyir](/az/blockchain/iroha-explained) haqqında danışanda, Iroha Təlimat əməliyyatlarının dünya vəziyyətini dəyişdirməyin yeganə yolu olduğunu dedik. Beləliklə, hansı növ təlimat Bizdə hansı əməliyyatlar var? Əgər siz bu dərslikdə dilə xas bələdçiləri oxumusunuzsa, artıq bir neçə təlimatı görmüsünüz: `Register<Account>` və `Mint<Numeric>`.
+[Iroha-nın necə işlədiyini](/az/blockchain/iroha-explained) izah edərkən demişdik ki, Iroha xüsusi təlimatları (ISI) qlobal vəziyyəti dəyişir. Smart müqavilələr onu eyni təlimatlar vasitəsilə dəyişir. Bu dərslikdə ayrı-ayrı dillər üzrə bələdçiləri oxumusunuzsa, artıq bir neçə təlimatla tanışsınız: `Register<Account>` və `Mint<Quantity, Asset>`.
 
-Budur Iroha Təlim əməliyyatlarının tam siyahısı:
+Bu səhifədə əksər tətbiqlərin istifadə etdiyi təlimatlar izah olunur. [Təlimatlar üzrə istinad səhifəsi](/az/reference/instructions.md) bütün təlimatları sadalayır və şəbəkənin standart olaraq hansılarını qəbul etdiyini göstərir.
 
-|Təlimat|Təsvirlər|
+| Təlimat | Təsvir |
 | --------------------------------------------------------- | ------------------------------------------------ |
-| [Qeydiyyatdan keç/Qeydiyyatdan çıx](#un-register)                       |Blokçeyn üzərində yeni bir varlığa ID verin.|
-| [Mint/Burn](#mint-burn) |Rəqəmsal aktivləri çap et/yan və ya təkrarlanmanı işə sal.|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |Blokçeyn obyektinin metadatasını yeniləyin.|
-| [SetParameter](#setparameter)                             |Zəncir üzrə ümumi parametr təyin edin.|
-| [Grant/Revoke](#grant-revoke)                             |İcazələri və rolları verin və ya silin.|
-| [Köçürmə](#transfer)                                     |Mülkiyyətin və ya aktivin dəyərinin köçürülməsi.|
-| [Yerli etibar və aktiv kilidləri](#native-escrow-and-asset-locks) |Rəqəmsal aktivləri protokol mühafizəsində kilidləyin.|
-| [Atomik şəxsi maliyyə əməliyyatının həlli](#atomic-private-settlement)   |Gizli protokol məlumat qruplarını və atom paketlərini idarə edin.|
-| [ExecuteTrigger](#executetrigger)                         |Tətikləyiciləri işə sal.|
-| [Log/Custom/Upgrade](#other-instructions)                 |Proqramın icra mühitinin davranışını qeydə alın, genişləndirin və ya təkmilləşdirin.|
+| [Qeydiyyat və qeydiyyatın ləğvi](#un-register) | Blokçeyndəki yeni obyektə ID verir. |
+| [Mint/Burn](#mint-burn) | Ədədi aktivləri emissiya və ya məhv edir, yaxud triggerin təkrar sayını artırır və ya azaldır. |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | Blokçeyn obyektinin metaməlumatını yeniləyir. |
+| [SetParameter](#setparameter) | Bütün zəncirə aid parametri təyin edir. |
+| [Grant/Revoke](#grant-revoke) | İcazə və rolları verir və ya geri alır. |
+| [Transfer](#transfer) | Sahibliyi və ya aktivin dəyərini köçürür. |
+| [Daxili eskrou və aktiv kilidləri](#native-escrow-and-asset-locks) | Ədədi aktivləri protokol kastodisində kilidləyir. |
+| [Maliyyə təlimatları](#financial-instructions) | Əqdlər üzrə hesablaşmaq, istiqraz və repo əməliyyatları aparmaq, limitlər təyin etmək. |
+| [Atomik məxfi hesablaşma](#atomic-private-settlement) | Konfidensial fondları və atomik dəstləri idarə edir. |
+| [ExecuteTrigger](#executetrigger) | Triggerləri icra edir. |
+| [Log/Custom/Upgrade](#other-instructions) | Loqa yazır, icra mühitinin davranışını genişləndirir və ya yeniləyir. |
 
-Gəlin Iroha Təlimat əməliyyatlarının xülasəsi ilə başlayaq; hər bir təlimatın hansı obyektlər üçün çağırıla biləcəyini və hər bir obyekt üçün hansı təlimatların mövcud olduğunu.
+Iroha xüsusi təlimatlarının xülasəsindən başlayaq: hər təlimat hansı obyektlər üçün çağırıla bilər və hər obyekt üçün hansı təlimatlar mövcuddur.
 
 ## Xülasə {#summary}
 
-Hər təlimat üçün bu təlimatın tətbiq oluna biləcəyi obyektlərin siyahısı var. Məsələn, köçürmə variantları mülkiyyətli blokçeyn dəftər obyektlərini və rəqəmsal aktivləri əhatə edir, çıxarma isə rəqəmsal aktivləri və təkrarlanan tetiklemeleri əhatə edir.
+Hər təlimat üçün onun tətbiq oluna biləcəyi obyektlərin siyahısı verilir. Məsələn, köçürmə variantları sahibi ola bilən reyestr obyektlərini və ədədi aktivləri, emissiya isə ədədi aktivləri və trigger təkrarlarını əhatə edir.
 
-Bəzi təlimatlar bir təyinatın göstərilməsini tələb edir. Məsələn, əgər aktivləri transfer edirsinizsə, onları hansı hesaba köçürdüyünüzü həmişə göstərməlisiniz. Digər tərəfdən, bir şeyi qeydiyyata alanda, sadəcə qeydiyyatdan keçirmək istədiyiniz obyekt kifayətdir.
+Bəzi təlimatlar üçün təyinat göstərilməlidir. Məsələn, aktivləri köçürürsünüzsə, onları hansı hesaba köçürdüyünüzü həmişə göstərməlisiniz. Nəyisə qeydiyyatdan keçirdikdə isə sizə yalnız qeydiyyatdan keçirmək istədiyiniz obyekt lazımdır.
 
-|Təlimat|Obyektlər|Təyinat|
+| Təlimat | Obyektlər | Təyinat |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias)                               |adi domen, məlumatlar məkanı-təxəllüs və hesab-təxəllüs qurulması|                      |
-| [Qeydiyyatdan keç/Qeydiyyatı ləğv et](#un-register)                       |hesablar, aktiv təsvirləri, NFTs, rollar, tetikleyicilər, şəbəkə həmkarları; domenin silinməsi|                      |
-| [Mint/Burn](#mint-burn) |rəqəmsal aktivlər, təkrarları tetiklə|hesablar və ya tetikleyicilər|
-| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |obyektlər ki, [metaməlumat](./metadata.md): domenlər, hesablar, aktiv tərifləri, NFTs, RWAs, tetikleyiciləri var|                      |
-| [SetParameter](#setparameter)                             |zəncir parametrləri|                      |
-| [Grant/Revoke](#grant-revoke)                             | [rollar, icazə tokenləri](/az/blockchain/permissions.md)                                                  |hesablar və ya rollar|
-| [Köçürmə](#transfer)                                     |domenlər, aktiv tərifləri, rəqəmsal aktivlər, NFTs|hesablar|
-| [Yerli etibar və aktiv kilidləri](#native-escrow-and-asset-locks) |rəqəmsal aktiv depozitləri, aktiv kilidləri, anonim depozit kriptoqrafik öhdəlik dəyərləri|alıcılar, təyinatlar və ya mübahisə bölgüləri|
-| [Atomik şəxsi maliyyə əməliyyatının həlli](#atomic-private-settlement)   |marşrut üzrə məhdudlaşdırılmış gizli protokol məlumat qrupları, siyasət rotasiyaları, yekunlaşdırılmış paketlər və ləğv işarələri|                      |
-| [ExecuteTrigger](#executetrigger)                         |tetikləyir|                      |
-| [Log/Custom/Upgrade](#other-instructions)                 |jurnallar, icraçıya xüsusi fayllar, icraçı yeniləmələri|                      |
+| [EnsureAlias](#ensurealias) | adi domenin, məlumat məkanı ləqəbinin və hesab ləqəbinin qurulması | |
+| [Qeydiyyat və qeydiyyatın ləğvi](#un-register) | hesablar, aktiv tərifləri, NFT, rollar, triggerlər, qovşaqlar; domenin silinməsi | |
+| [Mint/Burn](#mint-burn) | ədədi aktivlər, trigger təkrarları | hesablar və ya triggerlər |
+| [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) | [metaməlumatı](./metadata.md) olan obyektlər: domenlər, hesablar, aktiv tərifləri, NFT, RWA, triggerlər | |
+| [SetParameter](#setparameter) | zəncir parametrləri | |
+| [Grant/Revoke](#grant-revoke) | [rollar, icazə tokenləri](/az/blockchain/permissions.md) | hesablar və ya rollar |
+| [Transfer](#transfer) | domenlər, aktiv tərifləri, ədədi aktivlər, NFT | hesablar |
+| [Daxili eskrou və aktiv kilidləri](#native-escrow-and-asset-locks) | ədədi aktiv eskrouları, aktiv kilidləri, şərti eskroular | alıcılar, təyinat hesabları və ya mübahisə üzrə bölgülər |
+| [Maliyyə təlimatları](#financial-instructions) | hesablaşmanın hissələri, istiqrazlar, repo razılaşmaları, aktiv köçürmələrinə nəzarət | hesablar |
+| [Atomik məxfi hesablaşma](#atomic-private-settlement) | marşrutla məhdudlaşan konfidensial fondlar, siyasət rotasiyaları, yekunlaşmış dəstlər və ləğv işarələri | |
+| [ExecuteTrigger](#executetrigger) | triggerlər | |
+| [Log/Custom/Upgrade](#other-instructions) | loqlar, icraçıya xas məzmunlar, icraçı yeniləmələri | |
 
-ISI-a baxmağın başqa bir yolu da var, onlarla əlaqəli blokçeyn qeyd dəftəri obyekti baxımından:
+ISI-yə başqa cür, yəni təsir etdikləri reyestr obyekti baxımından da yanaşmaq olar:
 
-|Hədəf|Təlimatlar|
+| Hədəf | Təlimatlar |
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
-|Hesab|hesabları qeydiyyatdan keçirmək/ləğv etmək, aktivləri qəbul etmək, hesab metadata-sını yeniləmək, icazə və rolları vermək/ləğv etmək|
-|Domen|domen qurulmasını təmin edin, domenləri qeydiyyatdan çıxarın, domen sahibliyini köçürün, domen metadatasını yeniləyin|
-|Əmlakın tərifi|tərifləri qeydiyyatdan keçirmək/ləğv etmək, mülkiyyəti ötürmək, metadatanı yeniləmək|
-|Aktiv|rəqəmsal miqdarı çıxarmaq/yandırmaq, rəqəmsal miqdarı köçürmək|
-|Əmanət|açmaq, qəbul etmək, ödəmə göndərildiyini işarələmək, buraxmaq, ləğv etmək, mübahisə etmək, həll etmək, çəkmək və ya yerli saxlama qeydlərinin müddətini başa vurmaq|
-| NFT              | qeydiyyatdan keçirmək/qeydiyyatdan silmək NFTs, mülkiyyəti köçürmək, metadatanı yeniləmək|
-| RWA              |çoxluqları qeydiyyatdan keçirmək, miqdarı köçürmək, saxlamaq/buraxmaq, dondurmaq/dondurmanı açmaq, geri ödəmək, birləşdirmək, metadatanı və nəzarətləri yeniləmək|
-|Tətik| qeydiyyatdan keçmək/qatılmamaq, pul vurmaq/yandırmaq tetik təkrarları, tetiki icra etmək, tetik metadatasını yeniləmək|
-|Dünya|şəbəkə iştirakçılarını və rollarını qeydiyyatdan keçirmək/ləğv etmək, parametrləri təyin etmək, icraçını yeniləmək|
+| Hesab | hesabı qeydiyyatdan keçirmək/çıxarmaq, aktiv almaq, hesabın metaməlumatını yeniləmək, icazə və rolları vermək/geri almaq |
+| Domen | domenin qurulmasını təmin etmək, domeni qeydiyyatdan çıxarmaq, domen sahibliyini köçürmək, domenin metaməlumatını yeniləmək |
+| Aktiv tərifi | tərifi qeydiyyatdan keçirmək/çıxarmaq, sahibliyi köçürmək, metaməlumatı yeniləmək |
+| Aktiv | ədədi miqdarı emissiya/məhv etmək, ədədi miqdarı köçürmək |
+| Eskrou | daxili kastodi qeydlərini yaratmaq, qəbul etmək, ödənişin göndərildiyini qeyd etmək, vəsaiti buraxmaq, ləğv etmək, mübahisə açmaq, mübahisəni həll etmək, attestasiya vermək, kiliddən çıxarış etmək və ya vaxtı bitmiş kimi bağlamaq |
+| NFT | NFT qeydiyyatdan keçirmək/çıxarmaq, sahibliyi köçürmək, metaməlumatı yeniləmək |
+| RWA | lotları qeydiyyatdan keçirmək, miqdarı köçürmək, bloklamaq/blokdan çıxarmaq, dondurmaq/dondurmanı ləğv etmək, geri ödəmək, birləşdirmək, metaməlumatı və nəzarət ayarlarını yeniləmək |
+| Trigger | qeydiyyatdan keçirmək/çıxarmaq, trigger təkrarlarının sayını artırmaq/azaltmaq, triggeri icra etmək, triggerin metaməlumatını yeniləmək |
+| Qlobal vəziyyət | qovşaqları və rolları qeydiyyatdan keçirmək/çıxarmaq, parametrləri təyin etmək, icraçını yeniləmək |
 
-## CLI Nümunələr {#cli-examples}
+## CLI nümunələri {#cli-examples}
 
-Bu səhifədəki nümunələr, upstream Iroha iş sahəsindən komandaları defolt yerli müştəri konfiqurasiyasına qarşı işlətdiyinizi nəzərdə tutur:
+Bu səhifədəki nümunələr `iroha` icra faylından və [lokal şəbəkənin](/az/get-started/launch-iroha.md) müştəri konfiqurasiyasından istifadə edir:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-Əgər siz `iroha` ikili faylını quraşdırmısınızsa, onun əvəzinə `iroha --config ./defaults/client.toml`-dən istifadə edin. Aşağıdakı yer tutucuları şəbəkənizdən olan dəyərlərlə əvəz edin:
+Tranzaksiya göndərən hər əmr üçün `--fee-payer` lazımdır. `authority` dəyəri komissiyanı imzalayan hesabın ödədiyini bildirir. Aşağıdakı şərti dəyərləri şəbəkənizin dəyərləri ilə əvəz edin:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -79,182 +81,156 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-İctimai Taira testnet-i hədəfləyərkən, Taira müştəri konfiqurasiyasından istifadə edin. Ödəniş tələb edən nümunələri işlətmədən əvvəl, testnet maliyyələşdirmə xidməti köməkçisini [Taira üzərində Testnet XOR əldə edin](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)-dən `taira_faucet_claim.py` olaraq yadda saxlayın, sonra testnet maliyyələşdirmə xidmətindən testnet XOR-ü tələb edin:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Testnet tərəfindən maliyyələşdirilən aktiv göründükdən sonra, yazı əməliyyatlarına lazım olan əməliyyat icra xərci aktiv metadatasını əlavə edin:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+Nümunələri ictimai Taira test şəbəkəsində icra etmək üçün Taira müştəri konfiqurasiyasından istifadə edin və əvvəlcə test XOR-u alın. Bax: [Taira-da test XOR-unun alınması](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` domenlər yaratmaq və onların SNS icarələrini təyin etmək üçün adi ilk-çıxış yoludur. Bu, dəqiq məlumat sahəsini, sahibi, icarə müddətini deklarativ şəkildə bağlayır, və ödəniş-qiymət yoxlama qoruyucusu, sonra bütün tələb olunan vəziyyəti atomik şəkildə yaradır və ya təmir edir. Doğrulanmış `POST /v1/aliases/setup/plan` API son nöqtəsindən və ya uyğun CLI iş axınından istifadə edin:
+`EnsureAlias` domenləri və onların Sora Name Service (SNS) icarələrini yaradır. O, dəqiq məlumat məkanını, sahibi, icarə müddətini və qiymət qorumasını deklarativ şəkildə bağlayır, sonra tələb olunan bütün vəziyyəti atomik olaraq yaradır və ya düzəldir. Autentifikasiya olunmuş `POST /v1/aliases/setup/plan` son nöqtəsindən və ya ona uyğun CLI iş axınından istifadə edin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-Niyyət və plan gizli-sizdir, lakin tətbiq addımı tənzimlənmiş hesabla adi əməliyyatı imzalayır və təqdim edir. Plan öz zənciri, icazə prinsipi, canlı vəziyyət lövhəsi və son tarixlə bağlıdır; heç vaxt birini başqa şəbəkədə təkrar istifadə etməyin.
+Niyyətdə və planda məxfi məlumat yoxdur, lakin tətbiq addımı konfiqurasiyadakı hesabla adi tranzaksiyanı imzalayıb göndərir. Plan öz şəbəkəsinə, səlahiyyətli hesabına, cari vəziyyətin istinad nöqtəsinə və son icra vaxtına bağlıdır; onu heç vaxt başqa şəbəkədə təkrar istifadə etməyin.
 
-## (Qeydiyyatdan keçmək/Qeydiyyatdan çıxmaq) {#un-register}
+## Qeydiyyat və qeydiyyatın ləğvi {#un-register}
 
-Qeydiyyatdan keçmək və qeydiyyatı silmək blokçeyndə yeni varlığa ID vermək üçün istifadə olunan təlimatlardır.
+Qeydiyyatdan keçirmə və qeydiyyatdan çıxarma blokçeyndəki yeni obyektə ID vermək üçün istifadə olunan təlimatlardır.
 
-Qeydiyyatdan keçirilə bilən hər şey həm `Registrable`, həm də `Identifiable`dir, amma hər şey `Identifiable` olan `Registrable` olmur. Əksər şeylər birbaşa qeydiyyata alınır, lakin bəzi hallarda blokçeyndəki nümayəndəlik xeyli daha çox məlumat ehtiva edir. Təhlükəsizlik və performans səbəblərinə görə, biz belə məlumat strukturları üçün quruculardan istifadə edirik (məsələn, `NewAccount`), və şəbəkə həmkarı qeydiyyatı üçün xüsusi bir sahiblik sübutu təlimatı mövcuddur. Qayda olaraq, qeydiyyatdan keçə bilən hər şey həm də qeydə alınmadan çıxarıla bilər, amma bu sərt və qəti bir qayda deyil.
+Qeydiyyatdan keçirilə bilən hər şey həm `Registrable`, həm də `Identifiable` olur, lakin `Identifiable` olan hər şey `Registrable` deyil. Obyektlərin çoxu birbaşa qeydiyyatdan keçirilir, amma bəzi hallarda blokçeyndəki təmsildə xeyli çox məlumat olur. Təhlükəsizlik və məhsuldarlıq səbəbindən belə məlumat strukturları üçün quruculardan (məsələn, `NewAccount`) istifadə edirik, qovşağın qeydiyyatı üçün isə sahiblik sübutu tələb edən ayrıca təlimat var. Bir qayda olaraq, qeydiyyatdan keçirilə bilən hər şeyi qeydiyyatdan çıxarmaq da olar, lakin bu, istisnasız qayda deyil.
 
-Siz hesabları, aktivlərin təyinatlarını, NFTs, şəbəkə iştirakçılarını, rolları və tetikleyiciləri qeydiyyatdan keçirə bilərsiniz. Domen qurulumu `EnsureAlias` istifadə edir; xam `Register::Domain` yükləməsi üçün ayrılmışdır genesis/bootstrap. şəbəkə həmkarı qeydiyyatı üçün `RegisterPeerWithPop` istifadə olunur, bu isə şəbəkə həmkarı açarı üçün mülkiyyət sübutunu daşıyır. Subyekt adlarına qoyulan məhdudiyyətləri öyrənmək üçün bizim [adlandırma qaydaları](/az/reference/naming.md)-ə baxın.
+Hesabları, aktiv təriflərini, NFT, qovşaqları, rolları və triggerləri qeydiyyatdan keçirə bilərsiniz. Domenin qurulması `EnsureAlias` istifadə edir; xam `Register::Domain` məzmunu yalnız genezis və ilkin yükləmə üçün ayrılıb. Qovşağın qeydiyyatı qovşaq açarı üçün sahiblik sübutunu daşıyan `RegisterPeerWithPop` təlimatından istifadə edir. Obyekt adlarına qoyulan məhdudiyyətləri öyrənmək üçün [adlandırma qaydalarına](/az/reference/naming.md) baxın.
 
-RWA lotlar xüsusi `RegisterRwa` təlimatı vasitəsilə yaradılır. Mövcud kod `UnregisterRwa` təlimatını açıq göstərmir; göstərilən miqdarı ləğv etmək üçün `RedeemRwa`-dən istifadə edin.
+RWA lotları bunun üçün ayrılmış `RegisterRwa` təlimatı ilə yaradılır. `UnregisterRwa` təlimatı yoxdur; təmsil olunan miqdarı dövriyyədən çıxarmaq üçün `RedeemRwa` istifadə edin. Standart icraçı RWA təlimatlarını rədd edir, ona görə də şəbəkə onları qəbul edən icraçı quraşdırmalıdır. Bax: [Real dünya aktivləri](/az/blockchain/rwas.md).
 
 ::: info
 
-Qeyd edin ki, `genesis.json`-da [blokçeyn başlanğıc bloku](/az/guide/configure/genesis.md)-inizi necə qurmağa qərar verdiyinizdən asılı olaraq (xüsusən də icazə tokenlərinin qeydiyyatını daxil edib-etməməyinizdən), hesabın qeydiyyatı prosesi çox fərqli ola bilər. Ümumiyyətlə, bunu belə ümumiləşdirə bilərik:
-
-- İctimai blokçeyndə hər kəs hesab qeydiyyatdan keçirə bilməlidir.
-- Şəxsi blokçeyndə hesabların qeydiyyatı üçün unikal bir proses ola bilər. Tipik şəxsi blokçeyndə, yəni hesabların qeydiyyatı üçün heç bir unikal prosesi olmayan bir blokçeyndə, başqa bir hesabı qeydiyyatdan keçirmək üçün hesab lazımdır.
-
-Biz bu fərqləri böyük təfərrüatla müzakirə edirik, biz [şəxsi və ictimai blokçeynleri müqayisə edin](/az/guide/configure/modes.md) zaman.
+Qeydiyyatdan keçmiş istənilən hesab başqa hesabı qeydiyyatdan keçirə bilər. Iroha hesabı ilk dəfə aktiv alanda da yarada bilər. Bunun baş verib-verməyəcəyini, bir tranzaksiyanın neçə hesab yarada biləcəyini və hansı komissiyanın tətbiq olunduğunu şəbəkənin hesab qəbulu siyasəti müəyyən edir. Bax: [Hesablar](/az/blockchain/accounts.md).
 
 :::
 
 ::: info
 
-Şəbəkə yoldaşını qeydiyyatdan keçirmək, hazırda orijinal etibarlı şəbəkə yoldaşları dəstinin bir hissəsi olmayan şəbəkə yoldaşlarını şəbəkəyə əlavə etməyin yeganə yoludur.
+Etibarlı qovşaqların ilkin dəstinə daxil olmayan qovşağı əlavə etmək üçün onu qeydiyyatdan keçirin.
 
 :::
 
-Blockchain obyektlərini qeydiyyatdan keçirmək üçün dilə xas təlimatdan istifadə edin:
+Blokçeyn obyektlərini qeydiyyatdan keçirmək üçün dilinizə uyğun bələdçidən istifadə edin:
 
-|Dil|Bələdçi|
+| Dil | Bələdçi |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| CLI                   |Domainləri qurmaq və hesablar və aktivləri qeydiyyatdan keçirmək üçün [Iroha CLI](/az/get-started/operate-iroha-via-cli.md)-dən istifadə edin.|
-| Rust                  | [Rust dərsliyi](/az/guide/tutorials/rust.md)-dən istifadə edin.|
-| Kotlin/Java           | [Kotlin/Java](/az/guide/tutorials/kotlin-java.md)-dən istifadə edin.|
-| Python                | [Python dərsliyi](/az/guide/tutorials/python.md)-dən istifadə edin.|
-| JavaScript/TypeScript | [JavaScript/TypeScript](/az/guide/tutorials/javascript.md)-dən istifadə edin.|
+| CLI | Domenləri qurmaq, hesabları və aktivləri qeydiyyatdan keçirmək üçün [Iroha CLI](/az/get-started/operate-iroha-via-cli.md) istifadə edin. |
+| Rust | [Rust dərsliyindən](/az/guide/tutorials/rust.md) istifadə edin. |
+| Kotlin/Java | [Kotlin/Java dərsliyindən](/az/guide/tutorials/kotlin-java.md) istifadə edin. |
+| Python | [Python dərsliyindən](/az/guide/tutorials/python.md) istifadə edin. |
+| JavaScript/TypeScript | [JavaScript/TypeScript dərsliyindən](/az/guide/tutorials/javascript.md) istifadə edin. |
 
-Adi domen quruluşunu planlaşdırın və tətbiq edin, sonra domen artıq lazım olmadıqda qeydiyyatdan çıxarın:
+Adi domenin qurulmasını planlaşdırın və tətbiq edin, sonra domen lazım olmadıqda onu qeydiyyatdan çıxarın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-Hesabları qeydiyyatdan keçirin və qeydiyyatdan çıxarın:
+Hesabları qeydiyyatdan keçirin və qeydiyyatdan çıxarın. `BOB` hesabını qeydiyyatdan çıxarmaq üçün imzalayana həmin hesab üzrə `CanUnregisterAccount` icazəsi lazımdır; onu `BOB` verə bilər. Bax: [Qeydiyyat və icazələr](/az/blockchain/accounts.md#registration-and-permissions):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-Aktiv təyinatlarını qeydiyyatdan keçirin və qeydiyyatdan silin:
+Aktiv təriflərini qeydiyyatdan keçirin və qeydiyyatdan çıxarın. Domendə tərifi yalnız həmin domenin sahibi qeydiyyatdan keçirə bilər:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
-NFTs-i qeydiyyatdan keçirin və qeydiyyatdan silin. NFT qeydiyyatı onun məzmununu JSON standart girişdən oxuyur:
+NFT qeydiyyatdan keçirin və çıxarın. NFT qeydiyyatı məzmun JSON-unu standart girişdən oxuyur:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
-Rolları qeydiyyatdan keçirin və qeydiyyatını ləğv edin:
+Rolları qeydiyyatdan keçirin və çıxarın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
-Tətikçiləri qeydiyyatdan keçirmək və qeydiyyatdan çıxarmaq. Tətikçi qeydiyyatı ya tərcümə olunmuş IVM bayt koduna, ya da seriyalaşdırılmış təlimatlar siyahısına ehtiyac duyur. Bu nümunə CLI ilə bir `Log` təlimatı yaradır və onu tətikçi qeydiyyatına yönləndirir:
+Triggerləri qeydiyyatdan keçirin və qeydiyyatdan çıxarın. Triggerin qeydiyyatı üçün ya kompilyasiya edilmiş IVM baytkodu, ya da seriallaşdırılmış təlimat siyahısı lazımdır. Bu nümunə CLI ilə `Log` təlimatını qurur və onu triggerin qeydiyyatına ötürür. Trigger saatda bir dəfə, cəmi 24 dəfə işə düşür:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-Şəbəkə iştirakçılarını qeydiyyatdan keçirin və qeydiyyatını ləğv edin. Əgər artıq onlara malik deyilsinizsə, BLS açarını və PoP-i `kagami` ilə yaradın:
+Qovşaqları qeydiyyatdan keçirin və qeydiyyatdan çıxarın. İmzalayana `CanManagePeers` icazəsi lazımdır; onu yalnız genezis verə bilər və yaradılmış lokal şəbəkədə bu icazə yoxdur. BLS açarınız və PoP dəyəriniz hələ yoxdursa, onları `kagami` ilə yaradın:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
-## Yaratmaq/Yandırmaq {#mint-burn}
+## Emissiya və məhvetmə {#mint-burn}
 
-verilməsi və məhv edilməsi məhdud sayda təkrarlarla rəqəmsal aktivlərə və tetikleyicilərə aid ola bilər. Bəzi aktivlər qeydə alındıqdan sonra yalnız bir dəfə verilməsi mümkün olan qeyri-mintable kimi elan edilə bilər.
+Emissiya və məhvetmə ədədi aktivlərə və təkrar sayı məhdud olan triggerlərə aid ola bilər. Aktiv tərifi aktivin neçə dəfə emissiya edilə biləcəyini müəyyən edir: məhdudiyyətsiz, bir dəfə, müəyyən sayda və ya heç vaxt.
 
-Aktivlər müəyyən bir hesaba verilir, adətən aktivin ilk dəfə qeydiyyata alındığı hesaba. Aktivlərin miqdarı mənfi deyil, buna görə də bir aktivdən `$-1.0` ola bilməz və ya mənfi miqdarı məhv edib bir veriliş əldə edə bilməzsiniz.
+Aktiv tərifinin sahibi və [emissiya icazəsi](/az/reference/permissions.md) olan hesab istənilən hesaba emissiya edə bilər. Balansı onun sahibi olan hesab, tərifin sahibi və ya məhvetmə icazəsi olan hesab məhv edə bilər. Aktiv miqdarları mənfi olmur, ona görə də heç vaxt `$-1.0` aktiviniz ola bilməz və ya mənfi məbləği məhv edib emissiya əldə edə bilməzsiniz.
 
-Blockchain aktivlərini çıxarmaq üçün dilə spesifik təlimatdan istifadə edin:
+Blokçeyn aktivlərini emissiya etmək üçün dilinizə uyğun bələdçidən istifadə edin:
 
 - [CLI](/az/get-started/operate-iroha-via-cli.md)
 - [Rust](/az/guide/tutorials/rust.md)
@@ -262,47 +238,47 @@ Blockchain aktivlərini çıxarmaq üçün dilə spesifik təlimatdan istifadə 
 - [Python](/az/guide/tutorials/python.md)
 - [JavaScript/TypeScript](/az/guide/tutorials/javascript.md)
 
-Əmlakları məhv etməyin nümunələri:
+Aktivlərin məhv edilməsinə dair nümunələr:
 
 - [CLI](/az/get-started/operate-iroha-via-cli.md)
 - [Rust](/az/guide/tutorials/rust.md)
 
-rəqəmsal aktivləri buraxmaq və məhv etmək:
+Ədədi aktivləri emissiya və məhv edin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 10
 ```
 
-təhvil verin və təkrarları məhv edin:
+Trigger təkrarlarının sayını artırın və azaldın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## Köçürmə {#transfer}
 
-Transferlər mülkiyyətin və ya dəyərin hesablar arasında hərəkətini təmin edir. Ümumi transfer variantları domenləri, aktiv təriflərini, ədədi aktivləri və NFTs-ü əhatə edir. RWA miqdarın hərəkəti, [Həqiqi Dünyada Aktivlər](/az/blockchain/rwas.md)-də təsvir olunan xüsusi `TransferRwa` və `ForceTransferRwa` təlimatlarından istifadə edir.
+Köçürmələr sahibliyi və ya dəyəri hesablar arasında hərəkət etdirir. Ümumi köçürmə variantları domenləri, aktiv təriflərini, ədədi aktivləri və NFT əhatə edir. RWA miqdarının köçürülməsi [Real dünya aktivləri](/az/blockchain/rwas.md) səhifəsində təsvir edilən ayrıca `TransferRwa` və `ForceTransferRwa` təlimatlarından istifadə edir.
 
-Bunu etmək üçün bir hesaba [aktivlərin köçürülməsi icazəsi](/az/reference/permissions.md) verilməlidir. Aktivləri [CLI](/az/get-started/operate-iroha-via-cli.md) və ya [Rust](/az/guide/tutorials/rust.md) ilə necə köçürmək nümunəsinə baxın.
+Hesab öz balanslarını köçürə bilər. Başqa hesabın saxladığı balansı köçürmək üçün ona [köçürmə icazəsi](/az/reference/permissions.md) lazımdır. Aktivlərin [CLI](/az/get-started/operate-iroha-via-cli.md) və ya [Rust](/az/guide/tutorials/rust.md) ilə köçürülməsi nümunələrinə baxın.
 
-Rəqəmsal aktivləri köçürmək:
+Ədədi aktivləri köçürün:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -310,163 +286,173 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
   --quantity 25
 ```
 
-Domeni, aktiv-tərifini və NFT mülkiyyətini köçürmək:
+Domenin, aktiv tərifinin və NFT-nin sahibliyini köçürün:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
-## Yerli Depozit və Aktiv Bloklamaları {#native-escrow-and-asset-locks}
+## Daxili eskrou və aktiv kilidləri {#native-escrow-and-asset-locks}
 
-Yerleşik etibarnamə təlimatları rəqəmsal aktivləri blokçeyn dəftər protokolu tərəfindən idarə olunan mühafizədə kilidləyir. Onlar bazar tərzi maliyyə əməliyyatlarının həlli, ümumi aktiv kilidləri və anonim qorunan etibarnamə axınları üçün istifadə olunur.
+Daxili eskrou təlimatları ədədi aktivləri reyestrin idarə etdiyi protokol kastodisində kilidləyir. Onlardan ticarət meydançası tipli hesablaşma, ümumi aktiv kilidləri və şərti ödənişlər üçün istifadə olunur.
 
-Marketplace depoziti `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` və `ResolveEscrowDispute`-dən istifadə edir. Ümumi aktiv kilidləri `OpenAssetLock`, `DrawdownAssetLock`-dən istifadə edir, `CancelAssetLock` və `ExpireAssetLock`. Anonim depozit `OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`, `MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`, `CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute` və `ResolveAnonymousEscrowDispute` ilə bazar dövrünü əks etdirir.
+Ticarət meydançası eskrousu `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` və `ResolveEscrowDispute` təlimatlarından istifadə edir. Ümumi aktiv kilidləri `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock` və `ExpireAssetLock` təlimatlarından istifadə edir. Şərti eskrou `OpenConditionalEscrow`, `AttestEscrowCondition` və `ExpireConditionalEscrow` təlimatlarından istifadə edir.
 
-Bu ISIs hazırda birinci dərəcəli CLI əmrlərə malik deyil. Tipli SDK quruculardan və ya sıralanmış təlimat paketlərindən istifadə edin və həyat dövrü detalları, icazələr, sorğular, hadisələr və Rust nümunələri üçün [Yerli Aktiv Əmanət](/az/blockchain/escrow.md)-a baxın.
+CLI-də bu ISI üçün tipləşdirilmiş əmrlər yoxdur. Tipləşdirilmiş SDK qurucularından və ya seriallaşdırılmış təlimat məzmunundan istifadə edin; həyat dövrünün təfərrüatları, icazələr, sorğular, hadisələr və Rust nümunələri üçün [Daxili aktiv eskrousu](/az/blockchain/escrow.md) səhifəsinə baxın.
 
-## Atomik Şəxsi maliyyə əməliyyatı hesablaşması {#atomic-private-settlement}
+## Maliyyə təlimatları {#financial-instructions}
 
-Tənzimlənən atom-xüsusi-hesablama təlimatı ailəsi şəffaf Yerli AMX-dən ayrıdir. `ActivatePrivateSettlementPoolV1` qırmızı gözdən keçirilmiş idarəetmə proyeksiyasından və tək protokol-standart mənşəli kriptoqrafik öhdəlik dəyərlərindən bir marşrut-dəməli məxfi protokol məlumat qrupu müəyyən edir. `FinalizeAtomicPrivateSettlementV1` tam komitə tərəfindən təsdiqlənmiş paketi atomik şəkildə tətbiq edir, `AbortAtomicPrivateSettlementV1` isə yalnız sponsor tərəfindən təsdiqlənmiş ictimai terminal markerini yayımlayır.
+Iroha-da geniş yayılmış maliyyə iş axınları üçün daxili təlimatlar var:
 
-`RotatePrivateSettlementPoolPolicyV1` məxfilik idarəçiliyi ilə məhdudlaşdırılıb. Bu, dəqiq cari idarəetmə kriptoqrafik xülasə dəyərini tələb edir, marşrutu, protokol məlumat qrupunu, aktiv-bağlama kriptoqrafik öhdəlik dəyərini, vəziyyət sərhədini, təkrar dəstlərini və yekunlaşdırılmış protokol nəticə qeydlərini qoruyur, ictimai təftişi bir addım irəlilədərək, daha yeni auditçi açarı epoxundan istifadə edir. Dövriyyə daxilolma hündürlüyündə aktivləşir və eyni marşrut/baxa üçün protokol nəticəsi qeydi ilə həmin hündürlüyü paylaşa bilməz. İctimai baxış soyadı protokol nəticəsi qeydlərini dövriyyə yenidən başlatmadan əvvəl sonlandırılmış, doğru və dəqiq təkrar icra olunabilən saxlayır; hərəkətdə olan köhnə siyasət paketləri bağlı şəkildə uğursuz olur. Operatorlar saxlanılmış kapsullar üçün köhnə deşifrə açarlarını qorumalı və ya onları məhv etməzdən əvvəl kapsulu yenidən bükməyi idarə etməli və yoxlamalıdırlar.
+- `DvpIsi`, `PvpIsi` və `SettleAtomic` bir neçə balansı bir addımda mübadilə edir: ya bütün hissələr köçürülür, ya da heç biri.
+- `RepoIsi` və onunla əlaqəli təlimatlar repo razılaşmalarını açır, yoxlayır və bağlayır.
+- `RegisterBond` və onunla əlaqəli təlimatlar istiqraz buraxır, onun kuponlarını və geri ödənişini həyata keçirir.
+- `SetAssetTransferAvailability`, `SetAssetTransferControl` və `SetAssetHoldingLimit` aktivin emitentinə hesabın köçürmələrini dayandırmağa, gündəlik, həftəlik və ya aylıq çıxan məbləğini məhdudlaşdırmağa və ya balansına yuxarı hədd qoymağa imkan verir.
 
-Yol varsayılan olaraq deaktivdir və istehsal üçün uyğun deyil. Konfiqurasiya, səlahiyyət prinsipi, audit, bərpa və buraxılış tələbləri üçün [Atomik Şəxsi Çarpaz Məlumatlar Məkanında maliyyə əməliyyatı hesablaşmasını icra et](/az/get-started/atomic-private-settlement)-a baxın.
+Onların hər birinin həyat dövrü və avtorizasiyası üçün [Maliyyə alətləri](/az/blockchain/financial-instruments.md) səhifəsinə baxın.
 
-## Təyin et/Ləğv et {#grant-revoke}
+## Atomik məxfi hesablaşma {#atomic-private-settlement}
 
-Hesab [icazələr və rollar](permissions.md) üçün icazə vermək və ləğv etmək göstərişləri istifadə olunur.
+İdarəetmə ilə təsdiqlənən atomik məxfi hesablaşma təlimatları ailəsi şəffaf Native AMX-dən ayrıdır. `ActivatePrivateSettlementPoolV1` idarəetmə məlumatının məxfi hissələri çıxarılmış proyeksiyası və kanonik başlanğıc kommitmentləri əsasında bir marşruta aid konfidensial fond yaradır. `RegisterAtomicPrivateSettlementPrepareV1` hazırlanmış dəstin istifadə etdiyi vəziyyəti komitələr onu təsdiqləmək üçün səs verməzdən əvvəl kilidləyir. `FinalizeAtomicPrivateSettlementV1` komitələrin sertifikatlaşdırdığı bir tam dəsti atomik şəkildə tətbiq edir, `AbortAtomicPrivateSettlementV1` isə yalnız sponsorun icazə verdiyi açıq son qeydi dərc edir.
 
-`Grant` istifadəçiyə ya tək bir icazə, ya da bir icazələr qrupunu ("rol") daimi olaraq vermək üçün istifadə olunur. Verilən rollar və icazələr yalnız `Revoke` təlimatı vasitəsilə silinə bilər. Beləliklə, bu təlimatlar diqqətlə istifadə edilməlidir.
+`RotatePrivateSettlementPoolPolicyV1` yalnız məxfilik idarəetməsinə açıqdır. O, cari idarəetmə daycestini dəqiq tələb edir, marşrutu, fondu, aktiv bağlama kommitmentini, vəziyyətin ön sərhədini, təkrar göndərmədən qorunma dəstlərini və yekunlaşmış qəbzləri saxlayır, açıq redaksiyanı bir vahid artırır və daha yeni auditor açarı epoxasından istifadə edir. Rotasiya daxil edildiyi blokun hündürlüyündə aktivləşir və eyni marşrut/fond üçün qəbzlə eyni hündürlükdə ola bilməz. Açıq redaksiyaların ardıcıllığı sayəsində rotasiyadan əvvəl yekunlaşmış qəbzlər yenidən işə düşdükdən sonra da etibarlı, eynilə təkrar göndərildikdə isə idempotent qalır. Fondda hazırlanmış dəst qeydiyyatda olduğu müddətdə rotasiya rədd edilir. Operatorlar saxlanılan kapsullar üçün köhnə deşifrə açarlarını saxlamalı və ya onları məhv etməzdən əvvəl kapsulların yenidən bükülməsini idarəetmə ilə təsdiqləyib sınaqdan keçirməlidir.
 
-Hesabda rolu vermək və ya ləğv etmək:
+İdarəetmə hər məlumat məkanında hesablaşma fondunu aktivləşdirənə qədər bu yol heç nə etmir və onun real istismar üçün yararlılığı təsdiqlənməyib. Konfiqurasiya, səlahiyyət, audit, bərpa və buraxılış tələbləri üçün [Məlumat məkanları arasında atomik məxfi hesablaşmanın icrası](/az/get-started/atomic-private-settlement) səhifəsinə baxın.
+
+## İcazə və rolların verilməsi və geri alınması {#grant-revoke}
+
+İcazə vermə və geri alma təlimatları hesabın [icazələri və rolları](permissions.md) üçün istifadə olunur.
+
+`Grant` hesaba ya tək icazə, ya da icazələr qrupu (“rol”) verir. Verilən icazə `Revoke` təlimatı onu geri alana və ya icazədə adı çəkilən obyekt qeydiyyatdan çıxarılana qədər qüvvədə qalır. İcazələri ehtiyatla verin.
+
+Hesaba rol verin və geri alın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
-İcazə tokenlərini vermək və geri almaq. İcazə əmrləri icazə obyektini standart girişdən oxuyur:
+İcazə tokenlərini verin və geri alın. İcazə əmrləri icazə obyektini standart girişdən oxuyur:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
-Bir rolda icazələri verin və ləğv edin:
+Rola icazələr verin və geri alın:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
 ## `SetKeyValue`/`RemoveKeyValue` {#setkeyvalue-removekeyvalue}
 
-Bu təlimatlar [metaməlumat](/az/blockchain/metadata.md) obyektini yeniləyir. Metaməlumat girişini əlavə etmək və ya əvəz etmək üçün `SetKeyValue`-dən və birini silmək üçün `RemoveKeyValue`-dən istifadə edin.
+Bu təlimatlar obyektin [metaməlumatını](/az/blockchain/metadata.md) yeniləyir. Metaməlumat yazısını əlavə etmək və ya əvəz etmək üçün `SetKeyValue`, silmək üçün isə `RemoveKeyValue` istifadə edin.
 
-Metadata `set` əmrləri standart girişdən JSON dəyərini oxuyur:
+Metaməlumatın `set` əmrləri JSON dəyərini standart girişdən oxuyur:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
-Eyni nümunə hesablar, aktiv tərifləri, NFTs, RWAs və tetikleyicilər üçün də mövcuddur:
+Eyni üsul hesablar, aktiv tərifləri, NFT, RWA və triggerlər üçün də işləyir:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
 
-`SetParameter` aktiv məlumat modeli və icraçı tərəfindən göstərilən zəncir üzrə parametrləri dəyişdirir.
+`SetParameter` aktiv məlumat modelinin və icraçının təqdim etdiyi, bütün zəncirə aid parametrləri dəyişir.
 
-Standart girişdə tək parametr JSON obyekti ötürərək parametri təyin edin:
+Parametri təyin etmək üçün standart girişə bir parametrdən ibarət JSON obyekti ötürün. Obyekt parametrlər qrupunu və onun bir parametrini göstərir. Bu nümunə bloku 512 tranzaksiya ilə məhdudlaşdırır:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
 ## `ExecuteTrigger` {#executetrigger}
 
-Bu təlimat [tetikleyicilər](./triggers.md)-i icra etmək üçün istifadə olunur.
+Bu təlimat [triggerləri](./triggers.md) icra etmək üçün istifadə olunur.
 
-CLI tetikleyiciləri qeydiyyatdan keçirə və tetikleyici icra hadisələrinə birbaşa abunə ola bilər. O, tiplənmiş `execute trigger` əmri təmin etmir, buna görə təqdim etmək üçün əl kitabçası `ExecuteTrigger` təlimat, sıra şəklində `InstructionBox` yaradın SDK və ya icraçı alət ilə və yaranan JSON massivini `ledger transaction stdin` vasitəsilə keçirin:
+Yalnız çağırışla işləyən, yəni `ExecuteTrigger` filtri olan trigger bu üsulla icra edilə bilər. Arqument kimi JSON obyekti ötürə bilərsiniz:
 
 ```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
 ## Digər təlimatlar {#other-instructions}
 
-Iroha həmçinin proqram icra mühiti və icraçı inteqrasiyası üçün aşağı səviyyəli təlimatları da aşkar edir:
+Iroha icra mühiti və icraçı ilə inteqrasiya üçün daha aşağı səviyyəli təlimatlar da təqdim edir:
 
-- `Log`: icra zamanı bir qeyd qeydi göndərin
-- `CustomInstruction`: icraçıya xas JSON yükləri daşımaq
-- `Upgrade`: icraçı təkmilləşdirməsini aktivləşdir
+- `Log`: icra zamanı loq yazısı yaradır
+- `CustomInstruction`: icraçıya aid JSON məzmununu daşıyır. Standart icraçı yalnız öz çoximzalı məzmununu qəbul edir.
+- `Upgrade`: IVM baytkoduna kompilyasiya edilmiş [icraçını](/az/blockchain/permissions.md#runtime-validators) quraşdırır. Hesaba `CanUpgradeExecutor` icazəsi lazımdır.
 
-Ping yardımçısı ilə `Log` təlimatını təqdim edin:
+Ping köməkçisi ilə `Log` təlimatını göndərin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
 ```
 
-Xüsusi icraçı təlimatını serializə edilmiş `InstructionBox` kimi təqdim edin. Yükləmə forması icraçıya xasdır, buna görə təlimatı uyğun SDK və ya icraçı alətləri ilə yaradın:
+Quraşdırdığınız icraçı üçün fərdi təlimatı seriallaşdırılmış `InstructionBox` kimi göndərin. Məzmunun forması icraçıdan asılıdır, ona görə də təlimatı uyğun SDK və ya icraçı alətləri ilə yaradın:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
-İcraçını tərtib edilmiş IVM baytkod faylından yeniləyin:
+İcraçını kompilyasiya edilmiş IVM baytkod faylından yeniləyin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

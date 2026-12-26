@@ -3,40 +3,40 @@ translation_locale: az
 translation_source: /guide/best-practices/index.md
 translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Ən Yaxşı Təcrübələr {#best-practices}
+# Ən yaxşı təcrübələr {#best-practices}
 
-Bu bölmə Iroha tətbiqləri və şəbəkələri üçün istehsal yönümlü təlimatları toplayır. O, funksiyanı tətbiq edən xüsusiyyətə görə deyil, verməli olduğunuz qərara görə təşkil olunub.
+Bu bölmə Iroha tətbiqləri və şəbəkələri üçün real istismara yönəlmiş tövsiyələri toplayır. O, bir qərarı reallaşdıran funksiyaya görə deyil, verməli olduğunuz qərara görə qurulub.
 
-Paylaşılan testnet təlimindən, istehsal buraxılışından və ya böyük müştəri buraxılışından əvvəl onu yoxlama siyahısı kimi istifadə edin.
+Ondan ortaq test şəbəkəsindəki sınaqdan, real istismara başlamazdan və ya müştərinin böyük buraxılışından əvvəl yoxlama siyahısı kimi istifadə edin.
 
 ## Kateqoriyalar {#categories}
 
-|Kateqoriya|Diqqət|
+| Kateqoriya | Diqqət mərkəzi |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [Tətbiq İnkişafı](./application-development.md) |Müştəri konfiqurasiyası, əməliyyat təqdimatı, təkrar cəhdlər, hadisələr, sorğular və agent dəstəyi ilə inkişaf|
-| [Məlumatların Modellaşdırılması](./data-modeling.md)                     |Domenlər, hesablar, aktivlər, NFTs, metadatalar, zəncirdən kənar məlumatlar və adlandırma qaydaları|
-| [Şəbəkə İstismarı](./network-deployment.md)           |blokçeyn əsası, topologiya, şəbəkə həmkarı açarları, Torii açıqlama, konsensus parametrləri və mühitin ayrılması|
-| [Əməliyyatlar](./operations.md)                           |Müşahidəetmə, iş kitabları, ehtiyat nüsxələr, dəyişiklik idarəetməsi, tutum yoxlamaları və hadisələrin idarə olunması|
-| [Təhlükəsizlik və Giriş](./security-and-access.md)         |Gizli idarəetmə, icazələr, texniki hesablar, şəbəkə girişi və audit izləri|
-| [Buraxılış Hazırlığı](./release-readiness.md)             |Localnet, Taira, Minamoto, uyğunluq yoxlamaları, canlı şəbəkə qoruyucuları və geri dönmə planlaması|
+| [Tətbiqlərin hazırlanması](./application-development.md) | Müştəri konfiqurasiyası, tranzaksiyaların göndərilməsi, təkrar cəhdlər, hadisələr, sorğular və agentlərin köməyi ilə inkişaf |
+| [Məlumatların modelləşdirilməsi](./data-modeling.md) | Domenlər, hesablar, aktivlər, NFT, metaməlumat, zəncirdənkənar məlumatlar və adlandırma qaydaları |
+| [Şəbəkənin yerləşdirilməsi](./network-deployment.md) | Genezis, topologiya, qovşaq açarları, Torii-nin açıqlığı, konsensus ayarları və mühitlərin ayrılması |
+| [İstismar](./operations.md) | Müşahidə imkanı, istismar reqlamentləri, ehtiyat nüsxələr, dəyişikliklərin idarə edilməsi, tutum yoxlamaları və insidentlərin emalı |
+| [Təhlükəsizlik və giriş](./security-and-access.md) | Məxfi dəyərlərlə iş, icazələr, texniki hesablar, şəbəkə girişi və audit izləri |
+| [Buraxılışa hazırlıq](./release-readiness.md) | Lokal şəbəkə, Taira, Minamoto, uyğunluq yoxlamaları, canlı şəbəkə üçün qoruyucu tədbirlər və əvvəlki versiyaya qayıdışın planlaşdırılması |
 
-## Kəsişən Qaydalar {#cross-cutting-rules}
+## Ümumi qaydalar {#cross-cutting-rules}
 
-- Yerli inkişaf, paylaşılan testnet və istehsal konfiqurasiyasını ayrı saxlayın.
-- Blockchain başlanğıcını, şəbəkə həmkarı topologiyasını, icraçı siyasətini və açar materialını idarə olunan yerləşdirmə artefaktları kimi qəbul edin.
-- Modeli davamlı blockchain dəftər vəziyyətini qəsdən yaradın. Böyük, şəxsi və ya yüksək dəyişkən məlumatlar üçün metadata-dan tullantı yeri kimi istifadə etməyin.
-- Qəbul etmə, müddətinin bitməsi, təkrar cəhdlər və gecikmiş vəziyyəti idarə edə bilən idempotent iş axınları vasitəsilə əməliyyatları göndərin.
-- Geniş administrator girişinə üstünlük vermək əvəzinə, dar icazələri, xüsusi texniki hesabları və açıq əməliyyat təlimatlarını üstün tutun.
-- Davranışı əvvəlcə birdəfəlik yerli şəbəkədə sübut edin, sonra hər hansı bir mainnet əməliyyatından əvvəl Taira və ya başqa bir paylaşılan testnetdə məşq edin.
+- Lokal inkişaf, ortaq test şəbəkəsi və real istismar konfiqurasiyasını ayrı saxlayın.
+- Genezisə, qovşaq topologiyasına, icraçı siyasətinə və açar materialına nəzarət olunan yerləşdirmə artefaktları kimi yanaşın.
+- Uzunömürlü reyestr vəziyyətini düşünülmüş şəkildə modelləşdirin. Metaməlumatdan böyük, məxfi və ya tez-tez dəyişən məlumatların yığıldığı yer kimi istifadə etməyin.
+- Tranzaksiyaları rəddi, vaxtın bitməsini, təkrar cəhdləri və gecikən statusu emal edə bilən idempotent iş axınları ilə göndərin.
+- Geniş inzibatçı girişi əvəzinə dar icazələrə, ayrıca texniki hesablara və aydın istismar reqlamentlərinə üstünlük verin.
+- Davranışı əvvəlcə müvəqqəti lokal şəbəkədə təsdiqləyin, sonra əsas şəbəkədəki hər hansı əməliyyatdan əvvəl Taira-da və ya başqa ortaq test şəbəkəsində sınaqdan keçirin.
 
-## Əlaqəli İstinadlar {#related-references}
+## Əlaqəli istinadlar {#related-references}
 
-- [Konfiqurasiya və İdarəetmə](/az/guide/configure/overview.md)
+- [Konfiqurasiya və idarəetmə](/az/guide/configure/overview.md)
 - [Təhlükəsizlik](/az/guide/security/)
-- [Performans və Ölçülər](/az/guide/advanced/metrics.md)
-- [Uyğunluq Matrisi](/az/reference/compatibility-matrix.md)
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
-- [İcazə Jetonları](/az/reference/permissions.md)
+- [Məhsuldarlıq və metrikalar](/az/guide/advanced/metrics.md)
+- [Uyğunluq matrisi](/az/reference/compatibility-matrix.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)
+- [İcazə tokenləri](/az/reference/permissions.md)

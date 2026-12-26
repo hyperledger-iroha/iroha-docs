@@ -4,6 +4,15 @@ Triggers bind an event filter to an executable action. When an event matches
 the trigger's filter, Iroha evaluates the trigger action as part of block
 execution.
 
+<FlowScene name="trigger">
+
+1. A transaction changes the ledger, and the change produces an event.
+2. Iroha compares the event with the filter of each trigger.
+3. The matching trigger starts its action under its own authority.
+4. The action changes the world state as part of the same block.
+
+</FlowScene>
+
 ## Structure
 
 A registered `Trigger` contains:
@@ -14,53 +23,128 @@ A registered `Trigger` contains:
 
 The action contains:
 
-- `executable`: `Instructions`, `ContractCall`, `Ivm`, or `IvmProved`
+- `executable`: `Instructions`, `ContractCall`, `Ivm`, or `Batch`
 - `repeats`: `Indefinitely` or `Exactly(n)`
 - `authority`: the account that invokes the executable
 - `filter`: an `EventFilterBox`
 - `retry_policy`: optional retry behavior for scheduled time triggers
 - `metadata`: arbitrary trigger metadata
 
+`Batch` is an ordered list of instructions and contract calls that succeed or fail
+together. A `ContractCall` cannot carry fixed arguments: the called entrypoint
+takes them from the event that fired the trigger. The data model also defines
+`IvmProved`, but trigger registration rejects it.
+
 ## Event Filters
 
 Trigger conditions use the same event-filter model as subscriptions. The
-top-level event filter can match:
+event filter sets the kind of trigger:
 
-- pipeline events
-- data events
-- time events
-- trigger execution events
-- trigger completion events
+| Trigger kind | Filter | When it runs |
+| --- | --- | --- |
+| Data | `Data` | Inside the transaction that changes a matching ledger object. |
+| By call | `ExecuteTrigger` | Inside the transaction that submits an [`ExecuteTrigger`](/blockchain/instructions.md#executetrigger) instruction. |
+| Time | `Time` | Once in each block (`PreCommit`), or on a schedule. |
+| Pipeline | `Pipeline` | When a transaction is approved or rejected, or a block is approved. |
+
+You can subscribe to trigger completion events, but a trigger cannot use them as
+its filter. Time and pipeline triggers do not react to the block that registers
+them.
 
 Prefer the narrowest filter that matches the workflow. Broad filters are useful
 for diagnostics, but they increase work during block execution.
 
-See [Filters](/blockchain/filters.md) for the current filter families.
+See [Filters](/blockchain/filters.md) for the filter families.
 
 ## Time Triggers
 
 Time triggers use a time event filter. When the world state view reaches a
 matching time condition, Iroha executes the trigger action under the trigger
-authority. Time triggers are the trigger kind that can use the retry policy
-described below.
+authority. A schedule has a start time and an optional period. Without a period,
+the trigger runs once. Scheduled time triggers can use the retry policy described
+below.
+
+### Schedules on an idle network
+
+Iroha does not produce blocks when there is no work. By default, a scheduled
+trigger therefore runs in the first block after its due time, and an idle network
+can delay it.
+
+To have validators produce a block for a due schedule, set the metadata key
+`native_progress_attempts` when you register the trigger. Its value is an integer
+from 1 to 1,024:
+
+- Each run uses one attempt, whether the action succeeds or fails.
+- At zero, the trigger stays registered but again waits for other work.
+- You cannot change or refill the value later. Register the trigger again to get
+  more attempts.
+- A trigger's own action cannot register a trigger with this key.
+
+A network keeps at most 4,096 time triggers.
 
 ## Repetition
 
 `Repeats::Indefinitely` keeps a trigger active until it is unregistered.
 
-`Repeats::Exactly(n)` allows the trigger to fire a fixed number of times. When
-the count is exhausted, register a new trigger if the same behavior is needed
-again.
+`Repeats::Exactly(n)` allows the trigger to fire a fixed number of times. Iroha
+removes the trigger after the last run. Until then, the trigger authority, or an
+account with `CanModifyTrigger`, can add or remove repetitions with
+[`Mint` and `Burn`](/blockchain/instructions.md#mint-burn). Afterwards, register
+the trigger again if you still need it.
+
+## Pausing a Trigger
+
+Set the metadata key `__enabled` to `false` to stop a trigger without removing it.
+Set it to `true`, or remove it, to resume. The CLI has a command for each:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger disable my_trigger
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger enable my_trigger
+```
 
 ## Authority and Permissions
 
 The trigger authority is the account used to invoke the executable. Use a
-dedicated technical account for long-lived triggers so the required permissions
-are explicit and isolated from an operator's personal account.
+dedicated technical account for long-lived time, pipeline, and by-call triggers so
+the required permissions are explicit and isolated from an operator's personal
+account. A data trigger's authority must own the object that the trigger watches.
 
 The authority needs the permissions required by the executable instructions or
-contract call. The account registering the trigger also needs permission to
-register triggers under the active runtime validator.
+contract call. An account can register triggers for its own authority. To register
+one for another authority, it needs `CanRegisterTrigger`. Only the trigger
+authority, or an account with `CanExecuteTrigger`, can execute a by-call trigger.
+
+### Data-trigger scope and capacity
+
+An ordinary data trigger must bind its filter to one exact subject owned by its
+trigger authority. Account filters must name that exact account. Asset definition,
+domain, NFT, RWA, and trigger filters must likewise name an exact entity owned by
+the authority. A bond filter needs the owner of the bond's asset definition. An
+asset filter needs the account that holds the balance or the owner of its asset
+definition. `Any`, an unbound matcher, a foreign subject, and
+system or governance event families are not ordinary account-scoped triggers.
+
+Only Parliament can grant `CanRegisterGlobalDataTrigger`. The grant is stored
+directly on one exact account, names that same exact trigger authority, and can
+be revoked through the same Parliament lifecycle. It is not inherited through
+a role and does not waive `CanRegisterTrigger` when one account registers a
+trigger for another authority.
+
+Consensus admits at most 64 data triggers for one authority and 4,096 data
+triggers globally. Exact subject and event-family indexes select candidates in
+canonical identifier order. One originating transaction can cause at most 256
+data-trigger firings, including cascades. A chain of triggers can be as deep as
+the `smart_contract.execution_depth` parameter, which is 3 by default. Every
+indexed filter check, firing, native instruction, and VM instruction consumes
+the same block gas budget.
+
+Trigger execution is atomic with the transaction that emitted the matching
+event. If an authorized trigger fails, exceeds its firing or execution-depth
+bound, or exhausts gas, Iroha rolls back both the trigger effects and the
+originating transaction.
 
 ## Retry Policy
 
@@ -70,11 +154,12 @@ Time triggers can opt into a retry policy. A retry policy sets:
   firing
 - `retry_after_ms`: how long Iroha waits before a retry becomes eligible
 
-When the retry budget is exhausted, the trigger is unregistered.
+Only scheduled time triggers accept a retry policy. When the retry budget is
+exhausted, the trigger is unregistered.
 
 ## Queries
 
-Use the current trigger queries to inspect trigger state:
+Use the trigger queries to inspect trigger state:
 
 - [`FindTriggers`](/reference/queries.md#triggers-contracts-transactions-and-blocks)
 - [`FindActiveTriggerIds`](/reference/queries.md#triggers-contracts-transactions-and-blocks)

@@ -1,70 +1,185 @@
 ---
 translation_locale: ur
 translation_source: /index.md
-translation_source_hash: 3b2ad4ee285a821b56c9cf6fd3f4a8431f1cfa478e88082b45788765d68ed833
+translation_source_hash: 6a5b07c50215c8e472dbef448e7c2f647f0e98622e01c2ecdcf137146a06bb26
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 
 layout: home
 
 hero:
   name: Hyperledger Iroha 3
   text: "دستاویزات"
-  tagline: "SORA Nexus ، SDKs، اور آپریٹر ورک فلوز کے لئے فیصلہ کن بلاکچین پلیٹ فارم۔"
+  tagline: "جانیں کہ لیجر کیسے کام کرتا ہے، اپنا نیٹ ورک چلائیں، اور SORA Nexus پر ایپلی کیشنز بنائیں"
   image:
     src: /icon.svg
-    alt: "Hyperledger Iroha 3 لوگو"
-  #actions:
-  #- theme: alt
-  #  text: View on GitHub
-  #  link: https://github.com/hyperledger-iroha/iroha
+    alt: "Hyperledger Iroha 3 کا لوگو"
+  actions:
+    - theme: brand
+      text: "آغاز کریں"
+      link: /ur/get-started/
+    - theme: alt
+      text: "دیکھیں یہ کیسے کام کرتا ہے"
+      link: /ur/blockchain/iroha-explained
+
+journey:
+  title: "دستخط سے حتمی حالت تک"
+  details: "لیجر میں ہر تبدیلی ایک ہی راستے سے گزرتی ہے۔ نیٹ ورک میں ایک ٹرانزیکشن کا سفر دیکھیں، یا کسی مرحلے کو قریب سے دیکھنے کے لیے اسے منتخب کریں۔"
+  steps:
+    - title: "کلائنٹ ٹرانزیکشن پر دستخط کرتا ہے اور اسے Torii کو بھیجتا ہے، جو پیئر کا نیٹ ورک گیٹ وے ہے۔"
+    - title: "Torii دستخط، نیٹ ورک اور حدود کی جانچ کرتا ہے، پھر ٹرانزیکشن کو قطار میں ڈال دیتا ہے۔"
+    - title: "Sumeragi کا لیڈر قطار سے ٹرانزیکشنز لیتا ہے اور ویلیڈیٹر کمیٹی کے سامنے اگلا بلاک تجویز کرتا ہے۔"
+    - title: "ویلیڈیٹرز بلاک پر عمل درآمد کرتے ہیں، ووٹ دیتے ہیں اور اسے کمٹ کرتے ہیں۔ ورلڈ اسٹیٹ بدل جاتی ہے اور Kura بلاک کو محفوظ کر لیتا ہے۔"
+    - title: "ایونٹس کمٹ شدہ نتیجے کی اطلاع دیتے ہیں، اور کلائنٹ کو معلوم ہو جاتا ہے کہ اس کی ٹرانزیکشن حتمی ہو چکی ہے۔"
+
+capabilities:
+  title: "Iroha کیا کر سکتا ہے"
+  details: "پلیٹ فارم کا ہر شعبہ، اور اس کی وضاحت کرنے والا صفحہ۔"
+  groups:
+    - crest: sumeragi
+      title: "اتفاقِ رائے اور اسکیلنگ"
+      items:
+        - title: "Sumeragi اتفاقِ رائے"
+          link: /ur/blockchain/consensus
+        - title: "لینز اور ڈیٹا اسپیسز"
+          link: /ur/blockchain/lanes-and-dataspaces
+        - title: "ویلیڈیٹرز اور اسٹیکنگ"
+          link: /ur/blockchain/staking
+        - title: "ورلڈ اسٹیٹ اور بلاک اسٹوریج"
+          link: /ur/blockchain/world
+    - crest: asset
+      title: "اثاثے اور ریکارڈز"
+      items:
+        - title: "اثاثے"
+          link: /ur/blockchain/assets
+        - title: "NFTs"
+          link: /ur/blockchain/nfts
+        - title: "حقیقی دنیا کے اثاثے"
+          link: /ur/blockchain/rwas
+        - title: "مالیاتی انسٹرومنٹس"
+          link: /ur/blockchain/financial-instruments
+    - crest: account
+      title: "اکاؤنٹس اور رسائی"
+      items:
+        - title: "اکاؤنٹس اور عرفی نام"
+          link: /ur/blockchain/accounts
+        - title: "ڈومینز"
+          link: /ur/blockchain/domains
+        - title: "اجازتیں اور کردار"
+          link: /ur/blockchain/permissions
+        - title: "ملٹی سگ اکاؤنٹس"
+          link: /ur/cookbook/multisig
+    - crest: ivm
+      title: "کنٹریکٹس اور خودکاری"
+      items:
+        - title: "اسمارٹ کنٹریکٹس"
+          link: /ur/blockchain/smart-contracts
+        - title: "ٹرگرز"
+          link: /ur/blockchain/triggers
+        - title: "ایونٹس"
+          link: /ur/blockchain/events
+        - title: "Musubi پیکجز"
+          link: /ur/guide/tutorials/musubi
+    - crest: bank
+      title: "ادائیگیاں اور تصفیہ"
+      items:
+        - title: "ادائیگیاں"
+          link: /ur/blockchain/payments
+        - title: "بلٹ اِن ایسکرو"
+          link: /ur/blockchain/escrow
+        - title: "ڈیٹا اسپیسز کے درمیان تصفیہ"
+          link: /ur/get-started/atomic-private-settlement
+        - title: "اسپانسر شدہ فیس"
+          link: /ur/get-started/private-dataspace-fee-sponsor
+    - crest: shield
+      title: "رازداری اور ثبوت"
+      items:
+        - title: "گمنام ٹرانزیکشنز"
+          link: /ur/blockchain/anonymous-transactions
+        - title: "نجی آئیڈینٹیفائرز"
+          link: /ur/blockchain/ram-lfe
+        - title: "عمل درآمد کے FastPQ ثبوت"
+          link: /ur/blockchain/fastpq
+    - crest: parliament
+      title: "گورننس اور آپریشن"
+      items:
+        - title: "پارلیمنٹ اور لائیو اپ گریڈز"
+          link: /ur/blockchain/governance
+        - title: "نیٹ ورک بنائیں اور چلائیں"
+          link: /ur/guide/configure/peer-management
+        - title: "کنفیگریشن"
+          link: /ur/guide/configure/overview
+        - title: "میٹرکس"
+          link: /ur/guide/advanced/metrics
+    - crest: bridge
+      title: "Nexus سروسز"
+      items:
+        - title: "کلاؤڈ، اسٹوریج اور اسٹریمنگ"
+          link: /ur/blockchain/sora-nexus-services
+        - title: "دیگر چینز کے لیے برجز"
+          link: /ur/blockchain/interoperability
+        - title: "Kaigi کالز"
+          link: /ur/guide/tutorials/kaigi
+        - title: "والیٹ کنکشنز"
+          link: /ur/cookbook/wallet-connect
+    - crest: norito
+      title: "ڈیولپر ٹولز"
+      items:
+        - title: "چھ پلیٹ فارمز کے لیے SDKs"
+          link: /ur/guide/tutorials/
+        - title: "Torii API"
+          link: /ur/reference/torii-endpoints
+        - title: "Norito ڈیٹا فارمیٹ"
+          link: /ur/reference/norito
+        - title: "کمانڈ لائن کلائنٹ"
+          link: /ur/get-started/operate-iroha-via-cli
 
 nexusPortal:
   eyebrow: SORA Nexus
-  title: "Iroha 3 / SORA Nexus پر تعمیر کریں"
-  details: "Taira ٹیسٹ نیٹ پر شروع کریں، موجودہ لین دین کے بہاؤ کو سیکھیں، اور پیداوار کے لئے تیار ایپلی کیشنز بنانے کے لئے مرکوز ترکیبیں استعمال کریں۔"
+  title: "Iroha 3 / SORA Nexus پر ایپلی کیشنز بنائیں"
+  details: "Taira ٹیسٹ نیٹ سے آغاز کریں، ٹرانزیکشن کا موجودہ طریقۂ کار سیکھیں، اور ایپلی کیشنز بنانے کے لیے مختصر عملی مثالیں استعمال کریں۔"
   primaryAction:
-    text: "Taira پر شروع کریں"
+    text: "Taira پر آغاز کریں"
     link: /ur/get-started/sora-nexus-dataspaces
   secondaryAction:
-    text: "کھانا پکانے کا کتابچہ براؤز کریں"
+    text: "عملی مثالیں دیکھیں"
     link: /ur/cookbook/
   recipes:
-    title: "مقبول ترکیبیں"
+    title: "مقبول عملی مثالیں"
     items:
-      - title: "ٹرانزیکشن پیش کرنا اور اس کی تصدیق کرنا"
+      - title: "ٹرانزیکشن جمع کرائیں اور اس کی تصدیق کریں"
         link: /ur/cookbook/submit-and-verify-transactions
-      - title: "فنگبل اثاثوں کو منتقل کرنا"
+      - title: "فنجیبل اثاثے منتقل کریں"
         link: /ur/cookbook/fungible-assets
-      - title: "استفسار لیجر کی حالت"
+      - title: "لیجر کی حالت کوئری کریں"
         link: /ur/cookbook/query-ledger-state
-      - title: "سلسلہ وار واقعات"
+      - title: "ایونٹس اسٹریم کریں"
         link: /ur/cookbook/stream-events
 
 features:
   - icon:
       dark: /start.svg
       light: /start-light.svg
-    title: "شروع کریں"
-    details: "موجودہ کام کی جگہ بنائیں، ایک مقامی نیٹ ورک شروع کریں، اور Iroha 3 CLI کا استعمال شروع کریں۔"
+    title: "آغاز کریں"
+    details: "موجودہ ورک اسپیس بلڈ کریں، مقامی نیٹ ورک شروع کریں، اور Iroha 3 CLI کا استعمال شروع کریں"
     link: /ur/get-started/
   - icon:
       dark: /build.svg
       light: /build-light.svg
-    title: "گائیڈ"
-    details: "SDKs تلاش کریں، بہترین طریق کار، ترتیب، سیکیورٹی اور آپریٹر ورک فلوز"
+    title: "رہنما"
+    details: "SDKs، بہترین طریقے، کنفیگریشن، سیکیورٹی اور آپریٹر ورک فلوز تلاش کریں"
     link: /ur/guide/
   - icon:
       dark: /explained.svg
       light: /explained-light.svg
-    title: "فن تعمیر"
-    details: "Torii ، Sumeragi، Norito، IVM، اور Nexus ڈیٹا اسپیس ماڈل کو سمجھیں"
+    title: "آرکیٹیکچر"
+    details: "Torii، Sumeragi، Norito، IVM اور Nexus کے ڈیٹا اسپیس ماڈل کو سمجھیں"
     link: /ur/blockchain/iroha-explained
   - icon:
       dark: /reference.svg
       light: /reference-light.svg
-    title: "حوالہ جات"
-    details: "موجودہ بائنری، ابتداء، Torii اور مطابقت کے حوالہ صفحات سے رجوع کریں"
+    title: "حوالہ"
+    details: "بائنری، جینیسس، Torii اور مطابقت کے موجودہ حوالہ جاتی صفحات دیکھیں"
     link: /ur/reference/
 footer: true
 ---

@@ -1,37 +1,44 @@
 ---
 translation_locale: az
 translation_source: /guide/security/vpn.md
-translation_source_hash: 020591f0d7c5560dfb2e9f3f4537f429cbeba864c3eb022856d42addcf32e225
+translation_source_hash: 10d5236f3c1b252f5b90347791580363e4fae1e5d306fc2aacdfffdf8cf94e9e
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# Virtual Özəl Şəbəkələr {#virtual-private-networks}
+# Virtual özəl şəbəkələr {#virtual-private-networks}
 
-Bir <abbr title="Virtual Private Network">VPN</abbr> şəbəkə nəzarətidir ki, kimlərin Iroha xidmətlərinə çata biləcəyini məhdudlaşdırır. Bu, əsasən özəl və konsorsium yerləşdirmələrində faydalıdır, burada doğrulayıcılar, tətbiq arxa planları və operatorlar açıq internet marşrutları əvəzinə özəl ünvanlar üzərindən əlaqə qurmalıdırlar.
+<abbr title="Virtual Private Network">VPN</abbr> Iroha xidmətlərinə kimin çata biləcəyini məhdudlaşdıran şəbəkə nəzarəti vasitəsidir. O, validatorların, tətbiq serverlərinin və operatorların açıq internet marşrutları əvəzinə özəl ünvanlar üzərindən əlaqə saxlamalı olduğu özəl və konsorsium yerləşdirmələrində ən faydalıdır.
 
-A VPN Iroha şəbəkə bərabər açarlarını, hesab açarlarını, icazələri, firewall qaydalarını, monitorinqi və ya təhlükəsiz açar saxlamağı əvəz etmir. Bunu bir qat kimi qiymətləndirin idaəetmə sərhədi: VPN şəbəkə mövcudluğunu daraldır, Iroha konfiqurasiyası və idarəçiliyi isə hansı şəbəkə tərəfdaşlarının və hesabların etibarlı olduğunu müəyyən edir.
+VPN Iroha qovşaq açarlarını, hesab açarlarını, icazələri, şəbəkə ekranı qaydalarını, monitorinqi və ya açarların təhlükəsiz saxlanmasını əvəz etmir. Ona yerləşdirmə sərhədinin bir qatı kimi yanaşın: VPN şəbəkənin əlçatanlığını daraldır, Iroha konfiqurasiyası və idarəetmə isə hansı qovşaqların və hesabların etibarlı olduğunu müəyyən edir.
 
-## VPN-dən Nə Zaman İstifadə Etməli {#when-to-use-a-vpn}
+## VPN-dən nə vaxt istifadə etməli {#when-to-use-a-vpn}
 
-İstifadə edin VPN aşağıdakı hallarda:
+VPN-dən bu hallarda istifadə edin:
 
-- təsdiqləyicilər müxtəlif təşkilatlar tərəfindən və ya müxtəlif hosting mühitlərində işlədilir
-- Torii yalnız tətbiq arxa ucları, operatorlar və ya etibarlı müştərilər vasitəsilə əlçatan olmalıdır
-- metriklər, qeydiyyatlar, SSH və ya digər idarəetmə API son nöqtələri özəl operator şəbəkəsində qalmalıdır
-- sınaq və ya hazırlıq şəbəkəsi istehsal giriş nəzarətlərinə bənzəməlidir, lakin ictimai API son nöqtələrini açmamalıdır
+- validatorları fərqli təşkilatlar idarə edir və ya onlar fərqli hostinq mühitlərində işləyir
+- Torii yalnız tətbiq serverləri, operatorlar və ya etibarlı müştərilər üçün əlçatan olmalıdır
+- metrikalar, loqlar, SSH və ya digər inzibati son nöqtələr operatorun özəl şəbəkəsində qalmalıdır
+- test və ya hazırlıq şəbəkəsi açıq son nöqtələri ifşa etmədən real istismardakı giriş nəzarətinə bənzəməlidir
 
-Hər yerləşdirmə üçün VPN tələb olunmur. İctimai şəbəkələr Torii-ni ictimai şlüz, yük balanslaşdırıcısı və ya tərs proksi vasitəsilə qəsdən açıq edə bilər. Hətta bu halda da təsdiqləyicilərarası trafiki və idarəetmə API son nöqtələrini mümkün olduqda məhdud şəbəkədə saxlayın.
+VPN hər yerləşdirmə üçün mütləq deyil. İctimai şəbəkələr Torii-ni qəsdən açıq şlüz, yük balanslaşdırıcısı və ya əks proksi vasitəsilə təqdim edə bilər. Hətta bu halda da validatorların qovşaqlararası trafikini və inzibati son nöqtələri mümkün olduqda məhdudlaşdırılmış şəbəkədə saxlayın.
 
 ::: tip
 
-Bir brauzer VPN yalnız həmin brauzerdən gələn trafiki qoruyur. O, `iroha3d`, CLI, SDK, SSH, metrikləri və ya ehtiyat nüsxə trafiki qorumur, əgər həmin proseslər eyni xüsusi şəbəkədən yönləndirilməyibsə.
+Brauzer VPN-i yalnız həmin brauzerin trafikini qoruyur. `iroha3d`, CLI, SDK, SSH, metrika və ya ehtiyat nüsxə trafiki eyni özəl şəbəkə üzərindən yönləndirilmirsə, o, bu trafiki qorumur.
 
 :::
 
-## Yerləşdirmə Naxışı {#deployment-pattern}
+## Yerləşdirmə modeli {#deployment-pattern}
 
-Şəxsi valyidator şəbəkəsi üçün hər bir valyidatora sabit VPN ünvanı və ya şəxsi DNS adı verin. Şəbəkə tərəfdaşlarını elə qurun ki, onların reklam olunan bərabərhüquqlu şəbəkə ünvanları həmin şəbəkədən digər valyidatorlar tərəfindən əldə edilə bilsin:
+Validatorların özəl qarşılıqlı şəbəkəsi üçün hər validatora sabit VPN ünvanı və ya özəl DNS adı verin. Hər qovşağı yaradanda VPN ünvanını ötürün:
+
+```bash
+kagami node init --dir ./node \
+  --public-address 10.20.0.11:1337 --api-address 10.20.0.11:8080
+```
+
+Sonra `kagami network create` bütün VPN ünvanlarını ortaq `network.toml` faylına yazır:
 
 ```toml
 trusted_peers = [
@@ -40,7 +47,11 @@ trusted_peers = [
   "PUBLIC_KEY_3@10.20.0.13:1337",
   "PUBLIC_KEY_4@10.20.0.14:1337",
 ]
+```
 
+Hər qovşağın öz `config.toml` faylında qovşaqlararası bağlantıları dinləyən ünvanı da VPN ünvanına bağlayın. `kagami node init` onu bütün interfeyslərə, yəni `0.0.0.0` ünvanına bağlayır:
+
+```toml
 [network]
 address = "10.20.0.11:1337"
 public_address = "10.20.0.11:1337"
@@ -49,46 +60,46 @@ public_address = "10.20.0.11:1337"
 address = "10.20.0.11:8080"
 ```
 
-Hazırkı şəbəkə dostuna `network.address` və `network.public_address` daxil edilmiş ünvanı istifadə edin. Hər bir şəbəkə dostu eyni etibarlı şəbəkə dostu şəxsiyyətlərini siyahıda göstərməlidir, lakin ünvanlar öz VPN marşrut cədvəlindən çatılabilir olmalıdır.
+`network.address` və `network.public_address` sahələrində cari qovşağa təyin edilmiş ünvandan istifadə edin. `trusted_peers` siyahısındakı ünvanlar hər qovşağın VPN marşrut cədvəlindən əlçatan olmalıdır.
 
-Müştəri və CLI konfiqurasiyaları VPN vasitəsilə və ya nəzarətli daxili şlüz vasitəsilə əldə edilə bilən Torii API son nöqtəsinə işarə etməlidir:
+Müştəri və CLI konfiqurasiyaları VPN vasitəsilə və ya nəzarət olunan daxili şlüz vasitəsilə əlçatan olan Torii son nöqtəsini göstərməlidir:
 
 ```toml
 torii_url = "http://10.20.0.11:8080"
 ```
 
-Əgər Torii VPN-in xaricində mövcud olmalıdırsa, onu TLS, autentifikasiya, limit tətbiqi və qeydiyyat təmin edən bir tərs proxy və ya yük balanslayıcı arxasında yerləşdirin. Xam bərabərhüquqlu şəbəkə portlarını və ya inzibati API uç nöqtələrini birbaşa ictimai İnternetə açmaqdan çəkinin.
+Torii VPN-dən kənarda da əlçatan olmalıdırsa, onu TLS, autentifikasiya, sorğu tezliyinin məhdudlaşdırılması və loqlama təmin edən əks proksi və ya yük balanslaşdırıcısının arxasında yerləşdirin. Qovşaqlararası portları və ya inzibati son nöqtələri birbaşa internetə açmayın.
 
-## Firewall Qaydaları {#firewall-rules}
+## Şəbəkə ekranı qaydaları {#firewall-rules}
 
-Bir VPN mövcud olduqda belə host və bulud firewall qaydalarından istifadə edin:
+VPN olduqda belə, server və bulud şəbəkə ekranı qaydalarından istifadə edin:
 
-|Xidmət|Tövsiyə olunan giriş|
+| Xidmət | Tövsiyə olunan giriş |
 | --- | --- |
-|Şəbəkə üzvləri arasında port|Digər doğrulayıcı VPN yalnız ünvanlar|
-| Torii |Tətbiq arxa hissələri, operatorlar və ya etibarlı müştəri VPN diapazonları|
-|Metriklər və sağlamlıq yoxlamaları|Operator şəbəkəsində monitorinq sistemləri|
-|SSH və inzibati işlər|Bastion host, imtiyazlı operator VPN diapazonu və ya təcili giriş prosesi|
-|Ehtiyat nüsxələr və saxlama təkrarlanması|Şəxsi şəbəkədə ehtiyat nüsxə sistemləri|
+| Qovşaqlararası port | Yalnız digər validatorların VPN ünvanları |
+| Torii | Tətbiq serverləri, operatorlar və ya etibarlı müştərilərin VPN aralıqları |
+| Metrikalar və sağlamlıq yoxlamaları | Operator şəbəkəsindəki monitorinq sistemləri |
+| SSH və inzibatçılıq | Bastion serveri, imtiyazlı operatorların VPN aralığı və ya fövqəladə giriş proseduru |
+| Ehtiyat nüsxələr və yaddaşın replikasiyası | Özəl şəbəkədəki ehtiyat nüsxə sistemləri |
 
-Default-deny qaydaları geniş allow qaydalarından daha asan yoxlanılır. Yeni bir şəbəkə tərəfdaşı şəbəkəyə qoşulduqda, VPN üzvlük, firewall icazə siyahısı və Iroha etibarlı şəbəkə tərəfdaşı konfiqurasiyasını birgə koordinasiya olunmuş dəyişiklik olaraq yeniləyin.
+Standart olaraq qadağan edən qaydaları yoxlamaq geniş icazə qaydalarını yoxlamaqdan asandır. Şəbəkəyə yeni qovşaq qoşulanda əvvəlcə VPN üzvlüyünü və şəbəkə ekranının icazə siyahısını yeniləyin, sonra qovşağı işə salın.
 
-## Əməliyyat Yoxlama Siyahısı {#operational-checklist}
+## İstismar yoxlama siyahısı {#operational-checklist}
 
-- Auditorlardan keçmiş və aktiv şəkildə saxlanılan VPN implementasiyasını seçin, məsələn, WireGuard, IPsec və ya təşkilat tərəfindən təsdiqlənmiş idarə olunan özəl şəbəkə.
-- Hər bir host və operator üçün unikal VPN giriş məlumatlarından istifadə edin. Təsdiqləyicilər arasında VPN açarlarını paylaşmayın.
-- VPN etimadnamələrini Iroha şəxsi açarları və blokçeyn yaradılma imzalama materialından ayrı saxlayın.
-- Latensiyanı, paket itkisini, yenidən qoşulmaları və marşrut dəyişikliklərini izləyin VPN. Konsensus davamlı şəbəkə qeyri-sabitliyinə həssasdır.
-- Effektiv MTU-i sınaqdan keçirin. Paket parçalanması ara-sıra şəbəkə həmkarı və ya Torii çatışmazlıqları kimi görünə bilər.
-- Sənəd hansı VPN diapazonlarının bərabərhüquqlu şəbəkə, Torii, metriklər, SSH və ehtiyat nüsxə API son nöqtələrinə çatmasına icazə verildiyini göstərir.
-- Bir host, operator hesabı və ya təşkilat şəbəkədən çıxdıqda VPN şəhadətnamələrini dəyişdirin.
-- Tək VPN qapısını doğrulayıcılar arasında yeganə yol kimi istifadə etməkdən çəkinin. İstehsal şəbəkələri üçün ehtiyatlı qapılar və ya saytlararası yollar planlaşdırın.
-- Operatorların bir şəbəkə bölünməsini Iroha prosesin uğursuzluğundan ayırd etməyi bilməsi üçün insident cavab məşqlərinə VPN uğursuzluqları daxil edin.
+- WireGuard, IPsec və ya təşkilatın təsdiqlədiyi idarə olunan özəl şəbəkə kimi auditdən keçmiş və fəal dəstəklənən VPN həllini seçin.
+- Hər server və operator üçün unikal VPN giriş məlumatlarından istifadə edin. VPN açarlarını validatorlar arasında paylaşmayın.
+- VPN giriş məlumatlarını Iroha şəxsi açarlarından və genezisin imzalama materialından ayrı saxlayın.
+- VPN gecikməsini, paket itkisini, yenidən qoşulmaları və marşrut dəyişikliklərini izləyin. Konsensus uzunmüddətli şəbəkə qeyri-sabitliyinə həssasdır.
+- Faktiki MTU dəyərini sınaqdan keçirin. Paketlərin fraqmentləşməsi arabir baş verən qovşaq və ya Torii nasazlığı kimi görünə bilər.
+- Hansı VPN aralıqlarının qovşaqlararası, Torii, metrika, SSH və ehtiyat nüsxə son nöqtələrinə çata biləcəyini sənədləşdirin.
+- Server, operator hesabı və ya təşkilat şəbəkədən çıxdıqda VPN giriş məlumatlarını rotasiya edin.
+- Tək bir VPN şlüzünü validatorlar arasında yeganə marşrut etməyin. Real istismar şəbəkələri üçün ehtiyat şlüzlər və ya sahələrarası marşrutlar planlaşdırın.
+- VPN nasazlıqlarını insidentlərə cavab təlimlərinə daxil edin ki, operatorlar şəbəkənin parçalanmasını Iroha prosesinin nasazlığından nə vaxt ayırmalı olduqlarını bilsinlər.
 
-## Əlaqəli Səhifələr {#related-pages}
+## Əlaqəli səhifələr {#related-pages}
 
-- [Təhlükəsizlik Prinsipləri](/az/guide/security/security-principles.md)
-- [Əməliyyat Təhlükəsizliyi](/az/guide/security/operational-security.md)
-- [Şəbəkə Yerləşdirilməsi üçün Açarlar](/az/guide/configure/keys-for-network-deployment.md)
-- [şəbəkə tərəfdaşının idarə edilməsi](/az/guide/configure/peer-management.md)
-- [şəbəkə həmkarı Konfiqurasiya Referansı](/az/reference/peer-config/index.md)
+- [Təhlükəsizlik prinsipləri](/az/guide/security/security-principles.md)
+- [İstismar təhlükəsizliyi](/az/guide/security/operational-security.md)
+- [Şəbəkənin yerləşdirilməsi üçün açarlar](/az/guide/configure/keys-for-network-deployment.md)
+- [Qovşaqların idarə edilməsi](/az/guide/configure/peer-management.md)
+- [Qovşaq konfiqurasiyası üzrə istinad](/az/reference/peer-config/index.md)

@@ -1,15 +1,47 @@
 ---
 translation_locale: az
 translation_source: /blockchain/expressions.md
-translation_source_hash: 8ad29a13df0efcc68b21323a48cfbcd71ab25b97c063709c827b08422cd9aad0
+translation_source_hash: 4d8b08b24d706210d724dfdf68b033f0cf1943a749eb7e1d8c760b7503c6a442
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
 
-# İfadələr, Şərtlər, Məntiq {#expressions-conditionals-logic}
+# İfadələr, şərtlər, məntiq {#expressions-conditionals-logic}
 
-Bütün [Iroha Təlimat əməliyyatları](./instructions.md) ifadələr üzərində işləyir. Hər ifadənin icra təlimatında istifadə olunan bir `EvaluatesTo` var. Hesab adını müəyyən edə bilsən də birbaşa, həmçinin hesab ID-sini bəzi riyazi və ya mətn əməliyyatı ilə göstərə bilərsiniz. Həmçinin bir hesabın blokçeyndə qeydiyyatdan keçib-keçmədiyini yoxlaya bilərsiniz.
+[Iroha xüsusi təlimatlarında](./instructions.md) ifadələr deyil, dəqiq dəyərlər olur. `Transfer` bir mənbəni, bir təyinatı və bir məbləği göstərir və ya uğurla başa çatır, ya da uğursuz olur. Hesablama, şərt və ya reyestrin vəziyyətindən asılı qərar lazım olduqda bu səhifədəki alətlərdən birini seçin.
 
-`EvaluatesTo<bool>` ifadələrindən istifadə edərək, şəbəkə üzərində şərti məntiq qura bilərsiniz və daha mürəkkəb əməliyyatlar apara bilərsiniz. Məsələn, yalnız müəyyən bir hesab qeydiyyatdan keçibsə, `Mint` əmri təqdim edə bilərsiniz.
+| Nə etmək istəyirsiniz | Nədən istifadə etməli |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Bir neçə addımı elə icra etmək ki, ya hamısı tətbiq edilsin, ya da heç biri | Bir neçə təlimatlı bir tranzaksiya və ya `Batch` |
+| Zəncirdə dəyər hesablamaq və ya budaqlanma seçmək | Kotodama dilində yazılmış [smart müqavilə](./smart-contracts.md) |
+| Nəsə baş verdikdə reaksiya vermək | [Hadisə filtri](./filters.md) olan [trigger](./triggers.md) |
+| Şərt yerinə yetirilənə qədər aktivi saxlamaq | [Daxili aktiv eskrousu](./escrow.md) |
+| Əməliyyata yalnız müəyyən hesablar üçün icazə vermək | [İcazələr və rollar](./permissions.md) |
+| Reyestrdən kənar məlumatla qərar vermək | Tətbiqinizdə hesablayın, sonra dəqiq dəyərlərlə təlimatları göndərin |
 
-Yadda saxlayın ki, bunu sorğularla birləşdirə bilərsiniz və beləliklə blokçeynə möhtəşəm işlər görmək üçün proqram qura bilərsiniz. Biz bunu ağıllı müqavilələr adlandırırıq, bu da blokçeyn texnologiyasının inkişaf etmiş istifadəsinin müəyyənedici xüsusiyyətidir.
+## Müqaviləsiz şərtlər {#conditions-without-a-contract}
+
+Təlimat öz ilkin şərtlərini yoxlayır. Mövcud olmayan aktiv tərifi üçün `Mint` uğursuz olur, balansdan çox məbləğ üçün `Transfer` də eyni nəticəni verir. Uğursuz təlimat bütün tranzaksiyanın rədd edilməsinə səbəb olur, ona görə də bir-birindən asılı təlimatları eyni tranzaksiyaya yerləşdirin.
+
+Vəziyyəti [sorğu](./queries.md) ilə oxuyub onun dəyişməz qalacağını güman etməyin. Sizin tranzaksiyanız icra edilməzdən əvvəl başqa tranzaksiya onu dəyişə bilər. Şərti icra zamanı təlimatın və ya müqavilənin yoxlamasına imkan verin.
+
+## Müqavilədə şərtlər {#conditions-in-a-contract}
+
+Kotodama-da hesab, müqayisə və məntiq operatorları, `if` və dövrlər var. Bu müqavilə hər qəhvə üçün 10 xal qaytarır və mənfi ədədi saymaqdan imtina edir:
+
+```kotodama
+seiyaku CoffeeClub {
+    fn points(int coffees) -> int {
+        if coffees < 0 {
+            return 0;
+        }
+        return coffees * 10;
+    }
+
+    view fn quote(int coffees) authorize(anyone) -> int {
+        return points(coffees: coffees);
+    }
+}
+```
+
+`quote` yalnız oxunan giriş nöqtəsidir: onu hər kəs çağıra bilər və o, heç nəyi dəyişmir. Bütün validatorlar eyni baytkodu eyni girişlərlə icra edir, ona görə də hamısı eyni nəticəni alır. Müqavilənin kompilyasiyası, yerləşdirilməsi və çağırılması üçün [Smart müqavilələr](./smart-contracts.md) səhifəsinə baxın.

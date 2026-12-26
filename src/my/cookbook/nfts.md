@@ -1,69 +1,72 @@
 ---
 translation_locale: my
 translation_source: /cookbook/nfts.md
-translation_source_hash: db99dab483d4e2fb3fd84be84f6e4ef9f8373f0c16eb2f34952f1232c4587561
+translation_source_hash: a182a3797a6f65ec418ce89aec4e854685150513ab12847f5a524bf24b7ced93
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: gpt-6.3-astra
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
-## ရလဒ် {#outcome}
+## ရရှိမည့်ရလဒ် {#outcome}
 
-စစ်ဆေးခြင်း Taira NFT မှတ်ပုံတင်၊ မွမ်းမံ၊ လွှဲပြောင်းပြီး ထူးခြားတဲ့ ကိရိယာကို မေးမြန်းပါ။ NFT အလုပ်ဖြစ်စဉ်မှာ အရည်အသွေးပြည့်စုံတဲ့ `name$domain.dataspace` NFT ID နှင့် Single Protocol စံနှုန်း I105 ပိုင်ရှင် ID တွေ။
+Taira ရှိ NFT အခြေအနေကို စစ်ဆေးပါ။ ထို့နောက် ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်တွင် တစ်မူထူးခြားသည့် NFT တစ်ခုကို မှတ်ပုံတင်၊ မွမ်းမံ၊ လွှဲပြောင်းပြီး ၎င်း၏ဒေတာကို ဖတ်ရန် တောင်းဆိုပါ။ ဤလုပ်ငန်းစဉ်တွင် `name$domain.dataspace` ပုံစံအပြည့်အစုံဖြင့် ရေးထားသော NFT ID နှင့် ပိုင်ရှင်များအတွက် စံအဖြစ် သတ်မှတ်ထားသော I105 ID များကို သုံးသည်။
 
-## လိုအပ်ချက်များ {#prerequisites}
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 သို့မဟုတ်နောက်ဆုံး၊ current `iroha` CLI။
-- ဖတ်လို့သာရတဲ့ Taira ဝင်ခွင့်။
-- [လွှတ်တင်ခြင်း Iroha](/my/get-started/launch-iroha.md) မှ `./localnet/client.toml` နှင့် Torii တို့ဖြင့် ဖန်တီးထားသော ဒေသတွင်းကွန်ရက်များအတွက် `http://127.0.0.1:8080` တွင် စာရေးသားခြင်း။
+- `curl`၊ `jq` နှင့် လက်ရှိ `iroha`၊ `kagami`၊ `musubi` ဘိုင်နရီများ။
+- Taira သို့ ဖတ်ရန်သက်သက် ဝင်ရောက်ခွင့်။
+- ရေးသွင်းရန်အတွက် [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) အတိုင်း ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်။ `./localnet/client.toml` ပါရှိပြီး Torii သည် `http://127.0.0.1:8080` တွင် လည်ပတ်နေသည်။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) အများပြည်သူ Taira စုဆောင်းမှုကို စစ်ဆေးပါ။ {#_1-inspect-the-public-taira-collection}
+### 1. Taira ရှိ အများသုံးစုစည်းမှုကို ကြည့်ခြင်း {#_1-inspect-the-public-taira-collection}
 
-ပလပ်နေတဲ့ စာမျက်နှာဟာ အောင်မြင်တဲ့ ဖတ်ရှုမှုပါ၊ ဆိုလိုတာက requested page မှာ မြင်နိုင်တဲ့ NFTs တွေမရှိပါဘူး။
+စာမျက်နှာအလွတ် ပြန်ရလျှင် ဒေတာဖတ်ခြင်း အောင်မြင်သည်။ တောင်းဆိုထားသော စာမျက်နှာတွင် မြင်နိုင်သည့် NFT များ မရှိဟု ဆိုလိုသည်။
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
   'https://taira.sora.org/v1/nfts?limit=5' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, content}]}'
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs ဟာ ကိန်းဂဏန်းစာရင်းတွေ မဟုတ်ဘဲ ထူးခြားတဲ့ မှတ်တမ်းတွေပါ။ ၎င်းတို့မှာ ID တစ်ခု၊ ပိုင်ရှင်တစ်ဦးနဲ့ အသေးစား `content` metadata မြေပုံရှိတယ်။
+NFT များသည် တစ်ခုနှင့်တစ်ခု မတူညီသော မှတ်တမ်းများဖြစ်ပြီး ကိန်းဂဏန်းဖြင့် ပြသည့် လက်ကျန်များ မဟုတ်ပါ။ တစ်ခုစီတွင် ID တစ်ခု၊ ပိုင်ရှင်တစ်ဦးနှင့် ကီးအလိုက် စုထားသော JSON တန်ဖိုးအစုငယ်တစ်ခု ရှိသည်။ ထိုတန်ဖိုးအစုကို ဒေတာအစုတွင် `metadata` ဟု ခေါ်ပြီး NFT မှတ်တမ်းနှင့် `iroha` CLI တွင် `content` ဟု ခေါ်သည်။
 
-### (၂) ဒေသခံပိုင်ရှင်များ၏ မှတ်ပုံတင်မှတ်တမ်းများကို ပြင်ဆင်ပါ။ {#_2-prepare-local-owner-ids}
+### 2. စက်တွင်းကွန်ရက်ရှိ ပိုင်ရှင် ID များ ပြင်ဆင်ခြင်း {#_2-prepare-local-owner-ids}
 
-`wonderland.universal` နယ်ပယ်ကို အသုံးပြုပြီး စာရေးခြင်းဥပမာတွင် ရေးသားထားပါသည်။ ၎င်း၏ ပုဂ္ဂလိက သော့ချက်များကို မဖော်ထုတ်ဘဲ ဖွဲ့စည်းထားသော ခွင့်ပြုချက် အရင်းအမြစ်ကို ထုတ်ယူ၍ လွှဲပြောင်းရန် ရည်ရွယ်ချက်အဖြစ် အခြားမှတ်ပုံတင်စာရင်းတစ်ခုကို ရွေးချယ်ပါ။
+NFT တစ်ခုသည် ဒိုမိန်းတစ်ခုအောက်တွင် ရှိပြီး ဒိုမိန်းပိုင်ရှင်က ထိုဒိုမိန်းတွင် NFT များကို မှတ်ပုံတင်နိုင်သည်။ စက်တွင်းကလိုင်းယင့်အကောင့်အတွက် ဒိုမိန်းတစ်ခု ရယူပါ။
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-NFT_ID='cookbook_badge$wonderland.universal'
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` ကွာခြားချက်သည် NFT စာသားပုံစံတွင် ပါဝင်သည်။ ပြည့်စုံသော `wonderland.universal` နယ်ပယ်နှင့် ဒေတာနေရာနောက်ဆက်တွဲကို ထိန်းသိမ်းပါ။
+ကလိုင်းယင့်၏ လျှို့ဝှက်ကီးကို မဖော်ပြဘဲ အကောင့် ID ကို တွက်ထုတ်ပြီး NFT လက်ခံမည့် ဒုတိယအကောင့်ကို ဖန်တီးပါ။
 
-### (၃) NFT ကို အစောပိုင်းပါဝင်မှုနှင့်အတူ မှတ်ပုံတင်ပါ။ {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI သည် စံဝင်သော input မှပထမဦးဆုံး JSON အရာဝတ္ထုကိုဖတ်သည်။ လက်ရှိ Authorization Principal သည်ပိုင်ရှင်ဖြစ်လာသည်။
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+ဤကွန်ရက်တွင် အခြားလက်တွေ့နမူနာကို လုပ်ဆောင်ပြီးသားဆိုလျှင် `musubi`၊ `kagami` နှင့် `account register` ကွန်မန်းများကို ကျော်ပြီး ကိန်းရှင်များကိုသာ သတ်မှတ်ပါ။
+
+`$` ခြားနားသင်္ကေတသည် NFT စာသားပုံစံ၏ အစိတ်အပိုင်းဖြစ်သည်။ ဒိုမိန်းနှင့် ဒေတာနေရာပါသည့် `docs.universal` နောက်ဆက်ကို အပြည့်အစုံ ထားပါ။
+
+### 3. ကနဦးအကြောင်းအရာဖြင့် NFT ကို မှတ်ပုံတင်ခြင်း {#_3-register-the-nft-with-initial-content}
+
+CLI က ကနဦး JSON အော့ဘ်ဂျက်ကို စံအဝင်မှ ဖတ်သည်။ လက်ရှိ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က ပိုင်ရှင်ဖြစ်လာသည်။
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### ၄. အကြောင်းအရာ မြေပုံကို Update လုပ်ပါ။ {#_4-update-the-content-map}
+### 4. အကြောင်းအရာ ကီးနှင့်တန်ဖိုးအတွဲများကို ပြင်ဆင်ခြင်း {#_4-update-the-content-map}
 
-metadata values are JSON key inserts or replaces that single entry; it does not replace the entire NFT record. key insert or replace that one entry. key is inserted or replaced by a key.
+မက်တာဒေတာတန်ဖိုးများသည် JSON ဖြစ်သည်။ ကီးတစ်ခု သတ်မှတ်လျှင် ထိုကီးနှင့်သက်ဆိုင်သည့် အချက်အလက်တစ်ခုတည်းကို ထည့်သွင်းသည် သို့မဟုတ် အစားထိုးသည်။ NFT မှတ်တမ်းတစ်ခုလုံးကို အစားမထိုးပါ။
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### (၅) လွှဲပြောင်းပိုင်ဆိုင်မှု {#_5-transfer-ownership}
+### 5. ပိုင်ဆိုင်ခွင့် လွှဲပြောင်းခြင်း {#_5-transfer-ownership}
 
-Single protocol-standard I105 account ID နှစ်ခုစလုံးပေးပါ။ အမည်မဖော်လိုခင်မှာ `--from` သို့မဟုတ် `--to` အဖြစ်သုံးဖို့ ဖြေရှင်းဖို့လိုပါတယ်။
+စံအဖြစ် သတ်မှတ်ထားသော I105 အကောင့် ID နှစ်ခုလုံးကို ထည့်ပေးပါ။ အမည်ပွားကို `--from` သို့မဟုတ် `--to` အဖြစ် မသုံးမီ ၎င်းက ညွှန်းသည့် အကောင့်ကို ရှာဖွေရမည်။
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,72 +103,76 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning ခွင့်ပြုချက် ကန့်သတ်ချက်
+::: warning ခွင့်ပြုချက် အကျုံးဝင်သည့် နယ်ပယ်
 
-အပေါ် Taira, စာရေးသူတိုင်းလည်း လိုအပ်ပါတယ်။ `--metadata ./taira.tx-metadata.json` မှတ်ပုံတင်ခြင်း၊ လွှဲပြောင်းခြင်း၊ ဖယ်ရှားခြင်းနှင့် metadata update များကို တက်ကြွသော software အကောင်အထည်ဖော်မှုဖြင့် စစ်ဆေးသည်။ ပတ်ဝန်းကျင် (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft`, နှင့် `CanModifyNftMetadata` သင့်အက်ပလီကေးရှင်းကို သတ်မှတ်ထားတဲ့ ဒိုမင်တစ်ခုသုံးပါ (သို့) localnet မှာ ဒီလမ်းကြောင်းဖြတ်သန်းမှုကို ထိန်းပါ။
+ထိုကွန်မန်းများကိုပင် Taira တွင် `taira.client.toml` နှင့် ထိုကွန်ရက်၌ သင့်အကောင့်က ငှားရမ်းထားသော ဒိုမိန်းဖြင့် သုံးနိုင်သည်။ ဒိုမိန်း သို့မဟုတ် NFT ကို မပိုင်သည့် အကောင့်သည် သက်ဆိုင်ရာခွင့်ပြုချက် အတိအကျဖြစ်သော `CanRegisterNft`၊ `CanTransferNft`၊ `CanUnregisterNft` သို့မဟုတ် `CanModifyNftMetadata` ကို ရထားရမည်။
 
 :::
 
-စာချုပ်ပိုင် အလုပ်ဖြစ်စဉ်များအတွက် Kotodama သည် NFT ကိုရိုက်ကူးထားသော host function invocations များကို ဖော်ပြသည်။ အောက်ပါအချက်များသည် ပိတ်ထားတဲ့ IVM မှတ်တမ်းတင်မှု စမ်းသပ်ချက်ဖြင့် စုစည်းပြီး အကောင်အထည်ဖော်ထားသည့် တိကျတဲ့ ဘဝပတ်ဝန်းကျင်စမ်းသပ်မှုလက်ရာဖြစ်သည်။
+### 6. စာချုပ်တစ်ခုတွင် NFT သုံးခြင်း {#_6-use-nfts-in-a-contract}
+
+စာချုပ်က ပိုင်ဆိုင်စီမံသည့် လုပ်ငန်းစဉ်များအတွက် Kotodama တွင် ဒေတာအမျိုးအစား သတ်မှတ်ထားသည့် NFT ဆိုင်ရာ ရန်းတိုင်မ်လုပ်ဆောင်ချက်များကို ခေါ်သုံးနိုင်သည်။ ဤနမူနာတွင် NFT တစ်ခုကို မှတ်ပုံတင်၊ လွှဲပြောင်း၊ အကြောင်းအရာပြင်ဆင်ပြီး ဖယ်ရှားသည်။
 
 ```kotodama
 seiyaku NftFlow {
-    kotoage fn nft_issue_and_transfer() authorize("NftAuthority") {
+    permission NftAuthority;
+    kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
         let owner = AccountId::parse(
-            "sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV",
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
         );
         let nft = NftId::parse("n0$wonderland.universal");
-        ledger::nft::mint(nft, owner);
+        ledger::nft::mint(nft: nft, owner: owner);
         let to = AccountId::parse(
-            "sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76",
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
         );
-        ledger::nft::transfer(
-            source: owner,
-            nft: nft,
-            destination: to,
-        );
+        ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
             key: Name::parse("issued"),
             value: Json::parse("{\"issued\":\"demo\"}"),
         );
-        ledger::nft::burn(nft);
+        ledger::nft::burn(nft: nft);
     }
 }
 ```
 
-တည်ငြိမ်သော I105 တန်ဖိုးနှစ်ခုသည် စစ်ဆေးမှုအတုများဖြစ်ပြီး စစ်ဆေးသူက အကောင်အထည်ဖော်ခြင်းမတိုင်မီ ရည်မှန်းချက်မှတ်တမ်းတင်သည်။ ၎င်းတို့သည် `CURRENT_OWNER` နှင့် `NEW_OWNER` မှမဟုတ်ဘဲ CLI လမ်းလျှောက်ခြင်းမှပါ။ လျှောက်လွှာစာချုပ်တစ်ခုအတွက်၊ ၎င်း၏အမှန်တကယ် တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်းစာရင်းများကို ပေးသွင်းပြီး [စမတ်စာချုပ်များ](./smart-contracts.md) မှတစ်ဆင့် စုစည်းခြင်း၊ စမ်းသပ်ခြင်း၊ ဖြန့်ချိခြင်းနှင့် တောင်းဆိုခြင်း။ မစစ်ဆေးသေးတဲ့ ဘိုက်တာကုဒ်ကို Taira သို့မတင်ပါနဲ့၊ စာချုပ် အကောင်အထည်ဖော်မှုသည် ဆော့ဝဲ အကောင်အ ထည်ဖော်မှု ပတ်ဝန်းကျင် ခွင့်ပြုချက်များကို ကျော်ဖြတ်နေဆဲဖြစ်ကြောင်း မှတ်မိပါ။
+အသေသတ်မှတ်ထားသည့် အကောင့် ID နှစ်ခုမှာ စမ်းသပ်တန်ဖိုးများ ဖြစ်သည်။ CLI အဆင့်ဆင့်ရှင်းလင်းချက်ပါ `CURRENT_OWNER` နှင့် `NEW_OWNER` တို့ မဟုတ်ပါ။ အက်ပ်သုံးစာချုပ်တွင် အကောင့်များကို အာဂျူမန့်အဖြစ် လက်ခံပြီး [စမတ်စာချုပ်များ](./smart-contracts.md) တွင် ပြထားသည့်အတိုင်း ကွန်ပိုင်လုပ်၊ စမ်းသပ်၊ တပ်ဆင်လည်ပတ်ကာ ခေါ်သုံးပါ။ စာချုပ်သည် ကိုယ်ပိုင်လယ်ဂျာအကောင့်အဖြစ် လုပ်ဆောင်သဖြင့် ထိုအကောင့်တွင် ဒိုမိန်းနှင့် NFT ကို စီမံခွင့်ရှိရမည်။
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-NFT ကို တိုက်ရိုက်ဖတ်ပြီး ၎င်းရဲ့ အကြောင်းအရာကို ချိတ်ဆက်ထားတဲ့အချိန်မှာ ပိုင်ရှင် ပြောင်းလဲသွားပြီလို့ ဆိုပါစို့။
+NFT ကို တိုက်ရိုက်ဖတ်ပြီး ပိုင်ရှင်ပြောင်းသွားသော်လည်း အကြောင်းအရာသည် မူလအတိုင်း တွဲပါနေဆဲဖြစ်ကြောင်း စစ်ဆေးအတည်ပြုပါ:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-(သို့) CLI output data container ထဲက record ကို wrapped လုပ်ပြီး JSON တစ်ကြိမ်ပြီး အဆိုပြုချက်ကို ပါဝင်တဲ့ NFT အရာဝတ္ထု။ ခိုင်မာတဲ့ invariants တွေက `id`, `owned_by`, နှင့် `content`.
+အကောင့်တစ်ခု ပိုင်ဆိုင်သည့် NFT အားလုံးကို ရှာရန် ဒေတာအစုကို စစ်ထုတ်ပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
-- `name$domain` သည် တစ်ချို့ parsers များတွင် အထွေထွေဒေတာနေရာသို့ အလိုအလျောက်အသုံးပြုနိုင်သော်လည်း Cookbook နှင့် Application ID များမှာ ရှင်းလင်းသော `name$domain.dataspace` ပုံစံကို အသုံးပြုသင့်သည်။
-- NFT ID တစ်ခုတည်းကို ထပ်ခါထပ်ခါ မှတ်ပုံတင်ခြင်းသည် ငြင်းပယ်ခံရသည်။ သီးခြားမှတ်တမ်းတစ်ခုအတွက် အသစ်အဆန်း localnet ကိုအသုံးပြုပါ (သို့) တည်ငြိမ်သော ID အသစ်တစ်ခုကိုရွေးချယ်ပါ။
-- metadata input ကို Standard input မှာ valid JSON ဖြစ်ရပါမယ်။ JSON ကို quote မလုပ်တဲ့ shell string ဟာ metadata value မဟုတ်ဘူး။
-- လက်ရှိပိုင်ရှင်မဟုတ်တဲ့ အကောင့်တစ်ခုက လက်မှတ်ထိုးထားတဲ့ ငွေလွှဲပြောင်းမှုအတွက် တိကျတဲ့ ခွင့်ပြုချက်လိုအပ်ပြီး `--from` ကိုပြောင်းလဲခြင်းသည် cryptographic signer ကိုမပြောင်းလဲပါ။
-- ငွေလွှဲပြောင်းပြီးနောက် မူလဖောက်သည် NFT ကိုပြောင်းလဲခြင်း (သို့) မှတ်ပုံတင်မဖျက်သိမ်းနိုင်တော့ပါ။ ပိုင်ရှင်သစ်၏ cryptographic signer သို့မဟုတ် ခွင့်ပြုထားတဲ့ controller ကို အသုံးပြုပါ။
-- Taira အလွတ်ကို ပြန်ပေးလို့ရတယ် NFT ကောက်ယူမှု မပြုလုပ်ပါနဲ့ `items: []` အထောက်အထားအဖြစ် NFT ညွှန်ကြားချက်တွေ မရဘူး။
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+- NFT ID ကို `name$domain.dataspace` ပုံစံအပြည့်အစုံဖြင့် အမြဲရေးပါ။ ရှဲလ်တွင် `$` ကို ကိန်းရှင်တန်ဖိုးဖြင့် အစားမထိုးစေရန် မျက်တောင်တစ်ထပ်အတွင်း ထည့်ရေးပါ။
+- မှတ်ပုံတင်ပြီးသား NFT ID ကို ထပ်မံမှတ်ပုံတင်လျှင် ငြင်းပယ်သည်။ စက်တွင်းကွန်ရက်အသစ်ကို သုံးပါ သို့မဟုတ် သီးခြားမှတ်တမ်းအတွက် အမြဲတမ်းသုံးမည့် ID အသစ်ကို ရွေးပါ။
+- မက်တာဒေတာအဝင်သည် စံအဝင်မှ ပေးပို့သည့် မှန်ကန်သော JSON ဖြစ်ရမည်။ JSON မျက်တောင်အဖွင့်အပိတ် မပါသည့် ရှဲလ်စာသားတွဲသည် မက်တာဒေတာတန်ဖိုး မဟုတ်ပါ။
+- လက်ရှိပိုင်ရှင်မှလွဲ၍ အခြားအကောင့်က လက်မှတ်ထိုးသည့် လွှဲပြောင်းမှုအတွက် သက်ဆိုင်ရာခွင့်ပြုချက် အတိအကျ လိုအပ်သည်။ `--from` ကို ပြောင်းလည်း လက်မှတ်ထိုးသူ မပြောင်းပါ။
+- လွှဲပြောင်းပြီးနောက် မူလကလိုင်းယင့်သည် NFT ကို ပြင်ဆင်ခွင့် သို့မဟုတ် မှတ်ပုံတင်ထားမှု ပယ်ဖျက်ခွင့် မရှိတော့နိုင်ပါ။ ပိုင်ရှင်အသစ်၏ လက်မှတ်ထိုးသူ သို့မဟုတ် လုပ်ပိုင်ခွင့်ရ ထိန်းချုပ်သူကို သုံးပါ။
+- Taira က NFT အစုအလွတ်ကို ပြန်ပေးနိုင်သည်။ `items: []` ကို NFT ညွှန်ကြားချက်များ အသုံးမပြုနိုင်ကြောင်း သက်သေအဖြစ် မယူဆပါနှင့်။
 
-- [NFT ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုတွင် ပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT host-technical invocation tests at the pinned source code revision](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [တိကျသော Kotodama NFT သက်တမ်းပတ်ဝန်းကျင် စမ်းသပ်မှု လက်ရာများ ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်ချက်တွင်](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
-- [NFTs](/my/blockchain/nfts.md)
-- [မီတာဒေတာ](/my/blockchain/metadata.md)
-- [ညွှန်ကြားချက်](/my/blockchain/instructions.md)
-- [ခွင့်ပြုချက် လက်မှတ်များ](/my/reference/permissions.md)
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
+
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ NFT ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/integration_tests/tests/nft.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Kotodama ၏ NFT ဆိုင်ရာ ရန်းတိုင်မ်လုပ်ဆောင်ချက် ခေါ်သုံးမှု စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Kotodama ဖြင့် NFT သက်တမ်းတစ်လျှောက် စမ်းသပ်ရာတွင် သုံးသည့် စမ်းသပ်ဒေတာအတိအကျ](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/ivm/docs/examples/12_nft_flow.ko)
+- [NFT](/my/blockchain/nfts.md)
+- [မက်တာဒေတာ](/my/blockchain/metadata.md)
+- [ညွှန်ကြားချက်များ](/my/blockchain/instructions.md)
+- [ခွင့်ပြုချက်တိုကင်များ](/my/reference/permissions.md)

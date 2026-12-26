@@ -1,71 +1,79 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: 98e5c7e9db1ba8468cfd5409409b0e8d02251311dc85492f7b71675e983dc4fd
+translation_source_hash: 7ee9f4ca3641323302fe3ba14cee800f8ebb9c2b22a81f10a0cfdd4b11daf206
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# 取引を提出して確認する {#submit-and-verify-transactions}
+# トランザクションを送信して検証する {#submit-and-verify-transactions}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-プリフライト a Taira 取引、正確な手数料見積もりを受け入れ、署名して提出する、 適用の最終性を待ち、暗号ハッシュによって最終化されたトランザクションを検証します。
+Taira のトランザクションを事前に検査し、正確な手数料の見積もりを受け入れ、署名して送信し、Applied で確定するまで待ってから、コミット済みのトランザクションをハッシュで検証します。
+
+<FlowScene name="feeQuote">
+
+1. クライアントは、未署名のトランザクションを Torii に送信し、手数料の見積もりを要求します。
+2. Torii は正確な手数料を返します。
+3. クライアントは、見積もりをトランザクションに追加して署名します。
+4. クライアントは、署名済みトランザクションを 1 回だけ送信します。
+5. バリデーターが、そのトランザクションをブロックにコミットします。
+6. クライアントは、`Applied` を読み取るまでステータスを問い合わせます。
+
+</FlowScene>
 
 ## 前提条件 {#prerequisites}
 
-- [Taira に接続する](./connect-to-taira.md)によって制作された、資金提供された`taira.client.toml`、`taira.tx-metadata.json`、および`TAIRA_ACCOUNT_ID`。
-- 現在の`iroha`CLI と`jq`です。
-- 使い捨ての Taira 暗号署名者。Minamoto でそのキーやこれらの書き込みコマンドを再使用しないでください。
+- [Taira に接続する](./connect-to-taira.md)で作成した、資金のある `taira.client.toml` と `TAIRA_ACCOUNT_ID`。
+- 現在の `iroha` CLI と `jq`。
+- 使い捨ての Taira の署名者。その鍵や、ここで使う書き込みコマンドを、Minamoto で再利用しないでください。
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. API エンドポイント、認証プリンシパル、および手数料残高をプレフライトする {#_1-preflight-the-endpoint-authority-and-fee-balance}
+### 1. エンドポイント、認可主体、手数料残高を事前に確認する {#_1-preflight-the-endpoint-authority-and-fee-balance}
 
-まずキューのデータスナップショットを読み取り、その後、認証プリンシパルの手数料残高が表示されていることを確認します。接続レシピによって生成されたメタデータから、Base58の資産定義IDを読み取ります。
+まずキューのスナップショットを読み取り、次に、認可主体の手数料用残高が確認できることを確かめます。
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.gas_asset_id' taira.tx-metadata.json)"
-
-iroha --config ./taira.client.toml ledger account get \
+iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-口座または手数料の残高がない場合は停止してください。有効な指示は、認可の元本が支払いできない場合、手数料の承認を通過できません。
+アカウントまたは手数料残高がない場合は、ここで中止してください。認可主体が支払えない場合、有効な命令であっても手数料の受け入れ検査を通過できません。
 
-### 2. 見積もりを出し、署名して、一度提出する {#_2-quote-sign-and-submit-once}
+### 2. 見積もりと署名を行い、一度だけ送信する {#_2-quote-sign-and-submit-once}
 
-CLI は、手数料の見積もりのために正確な署名されていないペイロードを送信し、承認された支払い意図をトランザクションにバインドして、署名し、送信します。JSON モードは、トランザクションの暗号ハッシュ、署名済みトランザクション、承認された見積もりを一緒に返します。
+CLI は、手数料の見積もりのために正確な未署名のペイロードを送信し、受け入れた支払いインテントをトランザクションに結び付け、署名して送信します。JSON モードでは、トランザクションハッシュ、署名済みトランザクション、受け入れた見積もりがまとめて返されます。
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
   --fee-payer authority \
-  --metadata ./taira.tx-metadata.json \
-  ledger transaction ping --msg 'cookbook-submit-verify' \
+  tx ping --msg 'cookbook-submit-verify' \
   > taira-submission.json
 
 jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-このレシピでは`--no-wait`を使用しないでください。コマンドは、成功したプロトコル結果の記録を書き込む前に確認を待ちます。
+このレシピでは `--no-wait` を使用しないでください。コマンドは、確認が取れるまで待ってから、成功のレシートを書き出します。
 
-### 3. ターミナルソフトウェアの処理ワークフロー状態を待つ {#_3-wait-for-terminal-pipeline-state}
+### 3. パイプラインの終了状態を待つ {#_3-wait-for-terminal-pipeline-state}
 
-成功を HTTP の受理やキューへの受け入れから推測するのではなく、入力されたステータスヘルパーを使用してください。`--wait`では、安全なルーティング範囲が自動的に選択され、デフォルトのターゲットは適用された確定性です。
+HTTP での受け付けやキューへの受け入れから成功を推測せず、型付きのステータスヘルパーを使用してください。`--wait` を付けると、コマンドはネットワーク全体に問い合わせ、トランザクションが Applied になった場合にのみ成功します。
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction status \
+  tx status \
   --hash "$TAIRA_TX_HASH" \
   --wait \
   --timeout-ms 60000 \
@@ -74,22 +82,22 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` と `Expired` は再試行可能な成功状態ではなく、末端での失敗です。トランザクションを変更または再構築する前に、その理由を記録してください。
+`Rejected` と `Expired` は最終的な失敗であり、再試行できる成功状態ではありません。トランザクションを変更または再構築する前に、その理由を記録してください。
 
-### 4. 保存された取引を読む {#_4-read-the-stored-transaction}
+### 4. 保存されたトランザクションを読み取る {#_4-read-the-stored-transaction}
 
-ソフトウェア処理ワークフローのステータスは、処理が完了したかどうかを示します。トランザクエリは、承認されたトランザクションが同じ暗号ハッシュの下に保存されていることを確認します。
+パイプラインステータスからは、処理が終了したかどうかがわかります。トランザクションのクエリでは、受け入れられたトランザクションが同じハッシュで保存されていることを検証します。
 
 ```bash
 iroha --config ./taira.client.toml \
   --machine \
-  ledger transaction get --hash "$TAIRA_TX_HASH" \
+  tx get --hash "$TAIRA_TX_HASH" \
   > taira-transaction.json
 
 jq . taira-transaction.json
 ```
 
-エクスプローラーは、第二の読み取り専用の観察面です。ソフトウェア処理のワークフロー完了に対して一時的に遅れることがあります。
+エクスプローラーは、同じトランザクションを確認するもう 1 つの読み取り専用の手段です。ハッシュは、チェックサムを付けた大文字の `hash:<HEX>#<CHECKSUM>` という形式で表示されます。
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -97,11 +105,21 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-状態を変更する命令の場合、変更されたオブジェクトのクエリで終了してください。[メタデータ](./metadata.md)、[代替可能な資産](./fungible-assets.md)、および [NFTs](./nfts.md) のレシピには、それらの状態後の読み取りが含まれています。
+独自の命令を送信するには、命令の JSON 配列を `tx stdin` にパイプで渡します。CLI のどの書き込みコマンドも、`--emit-instructions` を付けると、命令を送信せずに出力します。`--stdin-instructions` は、パイプで渡された命令を、コマンド自体の命令の前に置きます。次の例は、2 つの命令を 1 つのアトミックなトランザクションで送信します：
+
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+状態を変更する命令では、最後に、変更されたオブジェクトを照会してください。[メタデータ](./metadata.md)、[代替可能資産](./fungible-assets.md)、[NFT](./nfts.md) のレシピには、このような事後の状態の読み取りが含まれています。
 
 ## 確認する {#verify}
 
-3つのレコードがすべて同じ暗号ハッシュで一致していること、およびエクスプローラーが保留状態を報告していないことを確認してください:
+3 つのレコードすべてでハッシュが一致し、エクスプローラーが保留中の状態を報告しなくなったことを確認します：
 
 ```bash
 test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
@@ -109,24 +127,25 @@ test "$(jq -r '.hash' taira-submission.json)" = "$TAIRA_TX_HASH"
 curl -fsS -H 'Accept: application/json' \
   "https://taira.sora.org/v1/explorer/transactions/$TAIRA_TX_HASH" \
   | jq -e --arg hash "$TAIRA_TX_HASH" \
-    '.hash == $hash and .status == "Committed"'
+    '(.hash | ascii_downcase | contains($hash)) and .status == "Committed"'
 ```
 
-提出プロトコルの結果の記録と最終ステータスをテスト証拠として保持してください。それらには公開取引資料が含まれており、署名キーは含まれていません。
+送信のレシートと最終ステータスを、テストの証拠として保管してください。これらに含まれるのは公開されるトランザクションの情報であり、署名鍵は含まれません。
 
 ## トラブルシューティング {#troubleshooting}
 
-- HTTP `202` またはキュー状態は入場のみを証明します。指定された状態が Applied、Rejected、Expired になるか、または制限時間に達するまで、状態のポーリングを続けてください。
+- HTTP の `202` またはキュー待ちのステータスが証明するのは、受け入れられたことだけです。Applied、Rejected、Expired のいずれかになるか、上限として定めたタイムアウトに達するまで、型付きのステータスをポーリングし続けてください。
 - 送信処理がハッシュを返した後にタイムアウトした場合は、別のトランザクションを作成する前にそのハッシュを照会してください。確認せずに再送信すると、手数料見積もり済みで署名済みの新しいペイロードが作成されます。
-- 料金見積もりは署名前に拒否することができます。`--fee-payer authority`、`gas_asset_id`、承認者の残高、ネットワークチェーンIDを確認してください。
-- `Rejected` は通常、命令の検証、権限、手数料、または古い状態を示します。これは失敗した実行の確定的な証拠であり、通信の再試行として再分類されるべきではありません。
-- 探索者 `404` は Applied の直後にインデックス遅延が発生する可能性があります。読み取りを再試行してください。トランザクションを再送信しないでください。
-- 特権命令が生成されたローカルネットで動作する場合でも、Taira がこれを拒否する場合は、正確な Taira 権限または管理対象のネームスペースの割り当てを取得してください。ローカルの結果は、パブリックブロックチェーンネットワークの認可プリンシパルを付与するものではありません。
+- 二重に送信してはならない支払いの場合は、`tx prepare --journal <DIR> < instructions.json` で署名してから、`tx submit --journal <DIR>` で送信してください。中断した後は、`tx resume` が同じ署名済みトランザクションの追跡を続けます。新しいトランザクションを送信することはありません。
+- 手数料の見積もりは、署名の前に拒否されることがあります。`--fee-payer authority`、認可主体の XOR 残高、ネットワーク ID を確認してください。
+- `Rejected` は、通常、命令の検証、権限、手数料、または古い状態に問題があることを示します。これは実行が失敗したことを示すコミット済みの証拠であり、トランスポート層の再試行対象として分類し直さないでください。
+- Applied の直後にエクスプローラーが `404` を返す場合、接続先のノードが 1 ブロック遅れている可能性があります。読み取りを再試行してください。トランザクションを再送信しないでください。
+- 特権的な命令が、生成したローカルネットワークでは動作するのに Taira では拒否される場合は、Taira の正確な権限、またはガバナンス管理下の名前空間の割り当てを取得してください。ローカルでの結果によって、公開ネットワークでの権限が与えられることはありません。
 
 ## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [固定されたソースコードのリビジョンでのトランザクション送信および手数料見積もりの実装](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/main_shared.rs)
-- [ピン留めされたソースコードのリビジョンでの取引確認の実装とテスト](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/src/client.rs)
-- [取引](/ja/blockchain/transactions.md)
+- [固定されたコミットにおけるトランザクションの送信と手数料の見積もりの実装](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha_cli/src/main_shared.rs)
+- [固定されたコミットにおけるトランザクションの確認の実装とテスト](https://github.com/hyperledger-iroha/iroha/blob/a75648058b70af6a961af0570ed8142520aeca8b/crates/iroha/src/client.rs)
+- [トランザクション](/ja/blockchain/transactions.md)
 - [CLI ガイド](/ja/get-started/operate-iroha-via-cli.md)
-- [Torii API エンドポイント](/ja/reference/torii-endpoints.md)
+- [Torii エンドポイント](/ja/reference/torii-endpoints.md)

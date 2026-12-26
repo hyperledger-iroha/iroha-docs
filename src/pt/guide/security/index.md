@@ -1,47 +1,47 @@
 ---
 translation_locale: pt
 translation_source: /guide/security/index.md
-translation_source_hash: ec7fc2f950b007f52d837473ad7021565923e537df1d18b86055fb483cda375c
+translation_source_hash: d9790d9ca7ea3e55f26c523da8e16d05977fe5effd9496d3368788f498d42fd4
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # Segurança {#security}
 
-Assegure uma implantação Iroha como faria com qualquer sistema que manipula dados e valores sensíveis. Proteja as chaves de assinatura, o acesso à rede, as operações de nó, o monitoramento e a resposta a incidentes. Um livro-razão blockchain não elimina a necessidade desses controles.
+Proteja uma implantação do Iroha como você protegeria qualquer sistema que lida com dados sensíveis e valores. Proteja as chaves de assinatura, o acesso à rede, as operações dos nós, o monitoramento e a resposta a incidentes. Um livro-razão não elimina a necessidade desses controles.
 
-### Navegação {#navigation}
+## Navegação {#navigation}
 
-Nesta seção, você pode aprender sobre vários aspectos de como proteger sua rede Iroha. Para saber mais, escolha um dos seguintes tópicos:
+Nesta seção, você pode aprender sobre vários aspectos da proteção da sua rede Iroha. Para saber mais, escolha um dos seguintes tópicos:
 
-- [Princípios de Segurança](./security-principles):
+- [Princípios de segurança](./security-principles.md):
 
-Princípios fundamentais para proteger dados e reduzir o risco de violação.
+  Princípios fundamentais para proteger dados e reduzir o risco de violações.
 
-- [Redes Privadas Virtuais](./vpn.md):
+- [Redes privadas virtuais](./vpn.md):
 
-Como usar um VPN para restringir o acesso peer-to-peer, Torii e do operador em implantações privadas ou de consórcio.
+  Como usar uma VPN para restringir o acesso peer-to-peer, ao Torii e de operadores em implantações privadas ou de consórcio.
 
-- [Segurança Operacional](./operational-security.md):
+- [Segurança operacional](./operational-security.md):
 
-Controles diários para acesso, monitoramento, resposta a incidentes e estações de trabalho dos operadores.
+  Controles do dia a dia para acesso, monitoramento, resposta a incidentes e estações de trabalho de operadores.
 
-- [Monitoramento de Fraudes](./fraud-monitoring.md):
+- [Monitoramento de fraudes](./fraud-monitoring.md):
 
-Como usar eventos, consultas, permissões e sinais operacionais do livro-razão blockchain para detectar atividades suspeitas e preservar evidências de resposta.
+  Como usar eventos do livro-razão, consultas, permissões e sinais operacionais para detectar atividade suspeita e preservar evidências da resposta.
 
-- [Segurança de Senha](./password-security.md):
+- [Segurança de senhas](./password-security.md):
 
-Entropia de senha, construção de senhas fortes e modos comuns de falha.
+  Entropia das senhas, criação de senhas fortes e modos de falha comuns.
 
-- [Criptografia de Chave Pública](./public-key-cryptography.md):
+- [Criptografia de chave pública](./public-key-cryptography.md):
 
-Criptografia de chave pública, assinaturas e comunicação autenticada.
+  Criptografia de chave pública, assinaturas e comunicação autenticada.
 
-  - [Gerando Chaves Criptográficas](./generating-cryptographic-keys.md):
+  - [Gerar chaves criptográficas](./generating-cryptographic-keys.md):
 
-    Gere chaves criptográficas suportadas com `kagami`.
+    Gere com o `kagami` chaves criptográficas de tipos aceitos.
 
-  - [Armazenando Chaves Criptográficas](./storing-cryptographic-keys.md):
+  - [Armazenar chaves criptográficas](./storing-cryptographic-keys.md):
 
-Armazene chaves criptográficas usando controles em camadas apropriados à implantação.
+    Armazene chaves criptográficas com controles em camadas adequados à implantação.

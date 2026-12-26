@@ -1,12 +1,14 @@
 # Iroha Special Instructions
 
 When we spoke about [how Iroha operates](/blockchain/iroha-explained), we
-said that Iroha Special Instructions are the only way to modify the world
-state. So, what kind of special instructions do we have? If you've read the
+said that Iroha Special Instructions (ISIs) change the world state. Smart
+contracts change it through the same instructions. If you've read the
 language-specific guides in this tutorial, you've already seen a couple of
-instructions: `Register<Account>` and `Mint<Numeric>`.
+instructions: `Register<Account>` and `Mint<Quantity, Asset>`.
 
-Here is the full list of Iroha Special Instructions:
+This page explains the instructions that most applications use. The
+[instruction reference](/reference/instructions.md) lists every instruction and
+says which ones a network accepts by default.
 
 | Instruction                                               | Descriptions                                     |
 | --------------------------------------------------------- | ------------------------------------------------ |
@@ -17,6 +19,7 @@ Here is the full list of Iroha Special Instructions:
 | [Grant/Revoke](#grant-revoke)                             | Give or remove permissions and roles.            |
 | [Transfer](#transfer)                                     | Transfer ownership or asset value.               |
 | [Native escrow and asset locks](#native-escrow-and-asset-locks) | Lock numeric assets in protocol custody.     |
+| [Financial instructions](#financial-instructions)         | Settle trades, run bonds and repos, set limits.  |
 | [Atomic private settlement](#atomic-private-settlement)   | Govern confidential pools and atomic bundles.    |
 | [ExecuteTrigger](#executetrigger)                         | Execute triggers.                                |
 | [Log/Custom/Upgrade](#other-instructions)                 | Log, extend, or upgrade runtime behavior.        |
@@ -46,7 +49,8 @@ all you need is the object that you want to register.
 | [SetParameter](#setparameter)                             | chain parameters                                                                                        |                      |
 | [Grant/Revoke](#grant-revoke)                             | [roles, permission tokens](/blockchain/permissions.md)                                                  | accounts or roles    |
 | [Transfer](#transfer)                                     | domains, asset definitions, numeric assets, NFTs                                                        | accounts             |
-| [Native escrow and asset locks](#native-escrow-and-asset-locks) | numeric asset escrows, asset locks, anonymous escrow commitments                                    | buyers, destinations, or dispute splits |
+| [Native escrow and asset locks](#native-escrow-and-asset-locks) | numeric asset escrows, asset locks, conditional escrows                                             | buyers, destinations, or dispute splits |
+| [Financial instructions](#financial-instructions)         | settlement legs, bonds, repo agreements, asset transfer controls                                        | accounts             |
 | [Atomic private settlement](#atomic-private-settlement)   | route-scoped confidential pools, policy rotations, finalized bundles, and abort markers                 |                      |
 | [ExecuteTrigger](#executetrigger)                         | triggers                                                                                                |                      |
 | [Log/Custom/Upgrade](#other-instructions)                 | logs, executor-specific payloads, executor upgrades                                                     |                      |
@@ -60,7 +64,7 @@ they touch:
 | Domain           | ensure domain setup, unregister domains, transfer domain ownership, update domain metadata                    |
 | Asset definition | register/unregister definitions, transfer ownership, update metadata                                         |
 | Asset            | mint/burn numeric quantity, transfer numeric quantity                                                        |
-| Escrow           | open, accept, mark payment sent, release, cancel, dispute, resolve, draw down, or expire native custody records |
+| Escrow           | open, accept, mark payment sent, release, cancel, dispute, resolve, attest, draw down, or expire native custody records |
 | NFT              | register/unregister NFTs, transfer ownership, update metadata                                                |
 | RWA              | register lots, transfer quantity, hold/release, freeze/unfreeze, redeem, merge, update metadata and controls |
 | Trigger          | register/unregister, mint/burn trigger repetitions, execute trigger, update trigger metadata                 |
@@ -68,15 +72,15 @@ they touch:
 
 ## CLI Examples
 
-The examples in this page assume you are running commands from the upstream
-Iroha workspace against the default local client configuration:
+The examples on this page use the `iroha` binary and the client configuration of
+a [local network](/get-started/launch-iroha.md):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./localnet/client.toml --fee-payer authority <command>
 ```
 
-If you installed the `iroha` binary, use
-`iroha --config ./defaults/client.toml` instead. Replace the placeholders
+Every command that submits a transaction needs `--fee-payer`. The value
+`authority` means that the signing account pays the fee. Replace the placeholders
 below with values from your network:
 
 ```bash
@@ -87,56 +91,30 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-When targeting the public Taira testnet, use a Taira client configuration.
-Before running fee-paying examples, save the faucet helper from
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)
-as `taira_faucet_claim.py`, then claim testnet XOR from the faucet:
-
-```bash
-export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-After the faucet-funded asset is visible, attach the required gas asset
-metadata to write transactions:
-
-```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
-cargo run --bin iroha -- \
-  --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
-  <command>
-```
+To run the examples on the public Taira testnet, use a Taira client configuration
+and claim testnet XOR first. See
+[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
 
 ## EnsureAlias
 
-`EnsureAlias` is the ordinary first-release path for creating domains and
-their SNS leases. It declaratively binds the exact dataspace, owner, lease
-term, and quote guard, then creates or repairs all required state atomically.
-Use the authenticated `POST /v1/aliases/setup/plan` endpoint or the matching
-CLI workflow:
+`EnsureAlias` creates domains and their Sora Name Service (SNS) leases. It
+declaratively binds the exact dataspace, owner, lease term, and quote guard,
+then creates or repairs all required state atomically. Use the authenticated
+`POST /v1/aliases/setup/plan` endpoint or the matching CLI workflow:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
 The intent and plan are secret-free, but the apply step signs and submits an
 ordinary transaction with the configured account. A plan is bound to its
-chain, authority, live-state anchor, and deadline; never reuse one on another
+network, authority, live-state anchor, and deadline; never reuse one on another
 network.
 
 ## (Un)Register
@@ -153,40 +131,30 @@ registration has a dedicated proof-of-possession instruction. As a rule,
 everything that can be registered can also be unregistered, but that is not
 a hard and fast rule.
 
-You can register accounts, asset definitions, NFTs, peers, roles, and
-triggers. Domain setup uses `EnsureAlias`; the raw `Register::Domain` payload
-is reserved for genesis/bootstrap. Peer registration uses
-`RegisterPeerWithPop`, which carries a proof of possession for the peer key. Check our
-[naming conventions](/reference/naming.md) to learn about the restrictions
-put on entity names.
+You can register accounts, asset definitions, NFTs, peers, roles, and triggers.
+Domain setup uses `EnsureAlias`; the raw `Register::Domain` payload is reserved
+for genesis/bootstrap. Peer registration uses `RegisterPeerWithPop`, which
+carries a proof of possession for the peer key. Check our
+[naming conventions](/reference/naming.md) to learn about the restrictions put
+on entity names.
 
-RWA lots are created through the dedicated `RegisterRwa` instruction. The
-current code does not expose an `UnregisterRwa` instruction; use
-`RedeemRwa` to retire represented quantity.
+RWA lots are created through the dedicated `RegisterRwa` instruction. There is no
+`UnregisterRwa` instruction; use `RedeemRwa` to retire represented quantity. The
+default executor rejects RWA instructions, so a network must install an executor
+that admits them. See [Real-World Assets](/blockchain/rwas.md).
 
 ::: info
 
-Note that depending on how you decide to set up your
-[genesis block](/guide/configure/genesis.md) in `genesis.json`
-(specifically, whether or not you include registration of permission
-tokens), the process for registering an account can be very different. In
-general, we can summarise it like this:
-
-- In a _public_ blockchain, anyone should be able to register an account.
-- In a _private_ blockchain, there can be a unique process for registering
-  accounts. In a _typical_ private blockchain, i.e. a blockchain without
-  any unique processes for registering accounts, you need an account to
-  register another account.
-
-We discuss these differences in great detail when we
-[compare private and public blockchains](/guide/configure/modes.md).
+Any registered account can register another account. Iroha can also create an
+account when it first receives an asset. The network's account admission policy
+decides whether it does, how many accounts one transaction can create, and what
+fee applies. See [Accounts](/blockchain/accounts.md).
 
 :::
 
 ::: info
 
-Registering a peer is currently the only way of adding peers that were not
-part of the original trusted peer set to the network.
+To add a peer that was not part of the original trusted peer set, register it.
 
 :::
 
@@ -204,39 +172,43 @@ Plan and apply ordinary domain setup, then unregister the domain when it is no
 longer needed:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
-Register and unregister accounts:
+Register and unregister accounts. To unregister `BOB`, the signer needs
+`CanUnregisterAccount` for that account, which `BOB` can grant; see
+[Registration and permissions](/blockchain/accounts.md#registration-and-permissions):
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
-Register and unregister asset definitions:
+Register and unregister asset definitions. Only the owner of the domain can
+register a definition in it:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition register \
   --id "$ASSET_DEF" \
+  --domain docs.universal \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -245,65 +217,70 @@ standard input:
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 Register and unregister roles:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
 Register and unregister triggers. Trigger registration needs either
 compiled IVM bytecode or a serialized instruction list. This example builds
-a `Log` instruction with the CLI and pipes it into trigger registration:
+a `Log` instruction with the CLI and pipes it into trigger registration. The
+trigger fires every hour, 24 times:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./localnet/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
+  --repeats 24 \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
-Register and unregister peers. Generate the BLS key and PoP with `kagami`
-if you do not already have them:
+Register and unregister peers. The signer needs `CanManagePeers`, which only
+genesis can grant; a generated local network does not include it. Generate the BLS
+key and PoP with `kagami` if you do not already have them:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
 ## Mint/Burn
 
 Minting and burning can refer to numeric assets and triggers with a limited
-number of repetitions. Some assets can be declared as non-mintable, meaning
-that they can be minted only once after registration.
+number of repetitions. The asset definition sets how often its asset can be
+minted: without a limit, once, a fixed number of times, or not at all.
 
-Assets are minted to a specific account, usually the one that registered
-the asset in the first place. Asset quantities are non-negative, so you can
+The owner of the asset definition can mint to any account, and so can an account
+that holds a [mint permission](/reference/permissions.md). The account that holds
+the balance, the definition owner, or an account with a burn permission can burn
+it. Asset quantities are non-negative, so you can
 never have `$-1.0` of an asset or burn a negative amount and get a mint.
 
 Use a language-specific guide to mint blockchain assets:
@@ -322,13 +299,13 @@ Here are examples of burning assets:
 Mint and burn numeric assets:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -338,11 +315,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Mint and burn trigger repetitions:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## Transfer
@@ -352,8 +329,8 @@ variants cover domains, asset definitions, numeric assets, and NFTs. RWA
 quantity movement uses the dedicated `TransferRwa` and `ForceTransferRwa`
 instructions described in [Real-World Assets](/blockchain/rwas.md).
 
-To do this, an account have to be granted the
-[permission to transfer assets](/reference/permissions.md). Refer to an
+An account can transfer its own balances. To move a balance that another account
+holds, it needs a [transfer permission](/reference/permissions.md). Refer to an
 example on how to transfer assets with
 [CLI](/get-started/operate-iroha-via-cli.md) or
 [Rust](/guide/tutorials/rust.md).
@@ -361,7 +338,7 @@ example on how to transfer assets with
 Transfer numeric assets:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -372,13 +349,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Transfer domain, asset-definition, and NFT ownership:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -386,29 +363,44 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 Native escrow instructions lock numeric assets in ledger-managed protocol
 custody. They are used for marketplace-style settlement, generic asset
-locks, and anonymous shielded escrow flows.
+locks, and conditional payments.
 
 Marketplace escrow uses `OpenAssetEscrow`, `AcceptAssetEscrow`,
 `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`,
 `OpenEscrowDispute`, and `ResolveEscrowDispute`. Generic asset locks use
 `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock`, and
-`ExpireAssetLock`. Anonymous escrow mirrors the marketplace lifecycle with
-`OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`,
-`MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`,
-`CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute`, and
-`ResolveAnonymousEscrowDispute`.
+`ExpireAssetLock`. Conditional escrow uses `OpenConditionalEscrow`,
+`AttestEscrowCondition`, and `ExpireConditionalEscrow`.
 
-These ISIs do not currently have first-class CLI commands. Use typed SDK
-builders or serialized instruction payloads, and see
+The CLI has no typed commands for these ISIs. Use typed SDK builders or
+serialized instruction payloads, and see
 [Native Asset Escrow](/blockchain/escrow.md) for lifecycle details,
 permissions, queries, events, and Rust examples.
+
+## Financial Instructions
+
+Iroha has native instructions for common financial workflows:
+
+- `DvpIsi`, `PvpIsi`, and `SettleAtomic` exchange several balances in one step:
+  either every leg moves or none does.
+- `RepoIsi` and its companions open, check, and close repurchase agreements.
+- `RegisterBond` and its companions issue a bond and pay its coupons and
+  redemption.
+- `SetAssetTransferAvailability`, `SetAssetTransferControl`, and
+  `SetAssetHoldingLimit` let an asset issuer pause an account's transfers, cap its
+  outgoing amount per day, week, or month, or cap its balance.
+
+See [Financial Instruments](/blockchain/financial-instruments.md) for the
+lifecycle and authorization of each one.
 
 ## Atomic Private Settlement
 
 The governed atomic-private-settlement instruction family is separate from
 transparent Native AMX. `ActivatePrivateSettlementPoolV1` establishes one
 route-scoped confidential pool from a redacted governance projection and
-canonical origin commitments. `FinalizeAtomicPrivateSettlementV1` applies one
+canonical origin commitments. `RegisterAtomicPrivateSettlementPrepareV1` locks
+the state that a prepared bundle uses, before the committees vote to commit it.
+`FinalizeAtomicPrivateSettlementV1` applies one
 complete committee-certified bundle atomically, while
 `AbortAtomicPrivateSettlementV1` publishes only the sponsor-authorized public
 terminal marker.
@@ -419,32 +411,34 @@ asset-binding commitment, state frontier, replay sets, and finalized receipts,
 advances the public revision by one, and uses a newer auditor key epoch. The
 rotation activates at its inclusion height and cannot share that height with a
 receipt for the same route/pool. Public revision lineage keeps receipts
-finalized before rotation restart-valid and exact-replay idempotent; in-flight
-old-policy bundles fail closed. Operators must retain old decryption keys for
-stored capsules or govern and test capsule rewrapping before destroying them.
+finalized before rotation restart-valid and exact-replay idempotent. A rotation
+is refused while a prepared bundle is registered on the pool. Operators must
+retain old decryption keys for stored capsules or govern and test capsule
+rewrapping before destroying them.
 
-The path remains disabled by default and is not production-qualified. See
-[Run Atomic Private Cross-Dataspace Settlement](/get-started/atomic-private-settlement)
-for configuration, authority, audit, recovery, and release requirements.
+The path does nothing until governance activates a settlement pool in each
+dataspace, and it is not qualified for production. See [Run Atomic Private
+Cross-Dataspace Settlement](/get-started/atomic-private-settlement) for
+configuration, authority, audit, recovery, and release requirements.
 
 ## Grant/Revoke
 
 Grant and revoke instructions are used for account
 [permissions and roles](permissions.md).
 
-`Grant` is used to permanently grant a user either a single permission, or
-a group of permissions (a "role"). Granted roles and permissions can only
-be removed via the `Revoke` instruction. As such, these instructions should
-be used carefully.
+`Grant` gives an account either a single permission, or a group of permissions
+(a "role"). The grant stays in force until a `Revoke` instruction removes it, or
+until the object that the permission names is unregistered. Grant permissions
+carefully.
 
 Grant and revoke a role on an account:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./localnet/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
 Grant and revoke permission tokens. Permission commands read a permission
@@ -452,23 +446,23 @@ object from standard input:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
 Grant and revoke permissions on a role:
 
 ```bash
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
-printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"name":"CanSetParameters","payload":null}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
@@ -481,11 +475,11 @@ delete one.
 Metadata `set` commands read the JSON value from standard input:
 
 ```bash
-printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '"production"' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -493,21 +487,21 @@ The same pattern is available for accounts, asset definitions, NFTs, RWAs,
 and triggers:
 
 ```bash
-printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+printf '{"display_name":"Alice"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
-printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"issuer":"docs"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
-printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"color":"blue"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
-printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+printf '{"owner":"ops"}' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter`
@@ -515,12 +509,13 @@ printf '{"owner":"ops"}\n' |
 `SetParameter` changes chain-wide parameters exposed by the active data
 model and executor.
 
-Set a parameter by passing a single parameter JSON object on standard
-input:
+Set a parameter by passing a single parameter JSON object on standard input. The
+object names the parameter group and one parameter in it. This example limits a
+block to 512 transactions:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+printf '{"Block":{"MaxTransactions":512}}\n' |
+  iroha --config ./localnet/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -528,19 +523,15 @@ printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
 
 This instruction is used to execute [triggers](./triggers.md).
 
-The CLI can register triggers and subscribe to trigger execution events
-directly. It does not provide a typed `execute trigger` command, so to
-submit a manual `ExecuteTrigger` instruction, generate a serialized
-`InstructionBox` with an SDK or executor tool and pass the resulting JSON
-array through `ledger transaction stdin`:
+Only a by-call trigger, which has an `ExecuteTrigger` filter, can be executed this
+way. You can pass a JSON object as arguments:
 
 ```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger execute my_trigger --args-json '{"amount":5}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
+iroha --config ./localnet/client.toml \
+  ledger events --timeout 30s trigger-execute
 ```
 
 ## Other instructions
@@ -549,29 +540,31 @@ Iroha also exposes lower-level instructions for runtime and executor
 integration:
 
 - `Log`: emit a log entry during execution
-- `CustomInstruction`: carry executor-specific JSON payloads
-- `Upgrade`: activate an executor upgrade
+- `CustomInstruction`: carry executor-specific JSON payloads. The default executor
+  accepts only its own multisig payloads.
+- `Upgrade`: install an [executor](/blockchain/permissions.md#runtime-validators)
+  compiled to IVM bytecode. The account needs `CanUpgradeExecutor`.
 
 Submit a `Log` instruction with the ping helper:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
 ```
 
-Submit a custom executor instruction as a serialized `InstructionBox`. The
-payload shape is executor-specific, so generate the instruction with the
-matching SDK or executor tooling:
+Submit a custom instruction for an executor that you installed as a serialized
+`InstructionBox`. The payload shape is executor-specific, so generate the
+instruction with the matching SDK or executor tooling:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  tx stdin
 ```
 
 Upgrade the executor from a compiled IVM bytecode file:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```
