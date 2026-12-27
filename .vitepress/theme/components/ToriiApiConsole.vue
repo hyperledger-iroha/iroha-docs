@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
 import type { ThemeLabels } from '../../../etc/locales'
 import { copyCode } from '../copy-code'
+import { buildGeneratorCommand } from '../generator-command'
 import { RequestFailure, requestError } from '../request-error'
 
 type CheckState = 'idle' | 'checking' | 'ok' | 'error'
@@ -85,26 +86,7 @@ const selectedTarget = computed(() => {
   return generatorTargets.find((target) => target.id === selectedGenerator.value) ?? generatorTargets[0]
 })
 
-const generatorCommand = computed(() => {
-  const target = selectedTarget.value
-
-  return [
-    `export TORII_URL=${pendingBaseUrl.value}`,
-    "node --input-type=module <<'EOF' > iroha-torii.openapi.json",
-    'const toriiUrl = process.env.TORII_URL',
-    'const response = await fetch(`${toriiUrl}/openapi.json`)',
-    'if (!response.ok) throw new Error(`HTTP ${response.status}`)',
-    'const spec = await response.json()',
-    "spec.servers = [{ url: toriiUrl, description: 'Selected Torii endpoint' }]",
-    'console.log(JSON.stringify(spec, null, 2))',
-    'EOF',
-    '',
-    'pnpm dlx @openapitools/openapi-generator-cli generate',
-    '  -i iroha-torii.openapi.json \\',
-    `  -g ${target.id} \\`,
-    `  -o ${target.output}`,
-  ].join('\n')
-})
+const generatorCommand = computed(() => buildGeneratorCommand(pendingBaseUrl.value, selectedTarget.value))
 
 const rapidocTheme = computed(() => (isDark.value ? 'dark' : 'light'))
 const rapidocBgColor = computed(() => (isDark.value ? '#161618' : '#ffffff'))
