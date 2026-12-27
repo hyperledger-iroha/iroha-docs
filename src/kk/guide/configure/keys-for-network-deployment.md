@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Желіні енгізу кілттері {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Әрбір желіде клиенттер, желі әріптестері, блокчейннің бастау жазбасын қол қою және NPoS немесе Nexus профильдері үшін BLS валидатор сәйкестендірулері сияқты әртүрлі кілт материалдары қажет.
 
@@ -21,13 +23,13 @@ translation_engine: bing-translator-llm
 Жергілікті немесе тестілік орналастырулар үшін Kagami барлық осы файлдарды бірге жасауы керек:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Бар желі немесе профиль үшін нұсқаулық ағынын пайдаланыңыз:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Жеке кілт жұптарын жасау {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 Тәуелсіз кілт материалы үшін `kagami keys` пайдаланыңыз:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS валидатор материалы үшін, Меншіктеу дәлелін қосыңыз:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

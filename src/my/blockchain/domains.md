@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ဒိုမင်များ {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Domain တွေကို `World` မှာ မှတ်ပုံတင်ထားတဲ့ Name Spaces လို့ခေါ်ပါတယ်။ လက်ရှိ Iroha 3 ဒေတာမော်ဒယ်မှာ domain တစ်ခုဟာ ၎င်းရဲ့ မူလ data space ကနေ သတ်မှတ်ထားတာပါ။ ဒီတော့ Single Protocol Standard Identifier ကတော့:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 ဥပမာ `payments.universal` သည် `payments` ဒေတာနေရာအတွင်းရှိ `universal` နယ်ပယ်ကို အမည်ပေးသည်။
+
+ဒေတာနယ်ပယ်တစ်ခုအတွင်း ဘဏ်နှစ်ခုက သီးခြားဒိုမိန်းတစ်ခုစီ ပိုင်ဆိုင်နိုင်သည်။ ဘဏ်ခွဲများလည်း အလားတူ ပိုင်ဆိုင်နိုင်သည်။ ပူးတွဲဆုပေးအစီအစဉ်၏ ဒိုမိန်းကို အကောင့်တစ်ခုတည်းအား စီမံခန့်ခွဲစေနိုင်သည်။ အမည်ခွဲတစ်ခုစီက ညွှန်းသော အကောင့်ကို သီးခြားစီ ရှာဖွေပါ။ ဒေသတွင်း အမည်များ တူညီရုံဖြင့် အကောင့်တစ်ခုတည်းဖြစ်ကြောင်း သက်သေမပြနိုင်ပါ။
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## ဖွဲ့စည်းပုံ {#structure}
 
@@ -34,15 +49,15 @@ Domain တစ်ခုကို ရုပ်လုံးဖေါ်ဖို့
 SDK (သို့) Onboarding ဝန်ဆောင်မှုတစ်ခုနဲ့ လျှို့ဝှက်ချက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်ကို ဖန်တီးပြီး CLI အစီအစဉ်ကို live state နဲ့ ဆန့်ကျင်ပြီး တိကျတဲ့ အစီအစဉ်ကို တင်ပြပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ရည်ရွယ်ချက်ကို ဖော်ထုတ် `payments.universal`, ၎င်းရဲ့ ကိန်းဂဏန်း ဒေတာနေရာ၊ Single Protocol Standard I105 ပိုင်ရှင်၊ ငှားရမ်းဝယ်ယူမှု သက်တမ်းနှင့် လက်ရှိ မူဝါဒ/ပေးချေမှုခများ-စျေးနှုန်း အတည်ပြုစောင့်ရှောက်သူ။ စီမံကိန်းဆွဲသူ API အဆုံးသတ်မှတ်ချက်က `POST /v1/aliases/setup/plan`; ပြန်ပို့တဲ့ အစီအစဉ်က ချုပ်ဆက်၊ ငွေပေးချေမှု ခွင့်ပြုချက်နဲ့ ချည်နှောင်နေတာပါ။ အမည်၊ blockchain ledger အခြေအနေနဲ့ နောက်ဆုံးရက်။ Domain ကိုဖယ်ရှားခြင်းသည် [`Unregister`](/my/blockchain/instructions.md#un-register).

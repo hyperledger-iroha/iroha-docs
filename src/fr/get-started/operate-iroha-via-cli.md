@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -27,7 +27,7 @@ Les exemples ci-dessous supposent la configuration client générée à partir d
 Afficher l'aide de niveau supérieur :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 Le CLI est organisé en ces groupes de commandement de premier niveau :
@@ -109,18 +109,18 @@ iroha --config ./taira.client.toml \
 Listez tous les domaines :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 La création de domaine ordinaire utilise le planificateur d'alias déclaratif ; la commande `ledger domain` n'a pas de sous-commande `register`. Préparez une intention `AliasSetupPlanRequestV1` sans secret pour `docs.universal` avec votre SDK ou service d'intégration, puis planifiez-la et appliquez-la :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -129,14 +129,14 @@ L'intention fixe l'ID de l'espace de données, le compte propriétaire canonique
 Envoyez une simple transaction ping :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Lisez un bloc récent ou abonnez-vous aux événements de bloc :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Commandes de l'opérateur {#_5-operator-commands}
@@ -146,7 +146,7 @@ Les commandes de l'opérateur de consensus nécessitent une clé d'exécution lo
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -155,7 +155,7 @@ cargo run --bin iroha -- \
 File d'attente non autoritaire, pipeline de traitement, élection et diagnostics de voie d'exécution :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -164,7 +164,7 @@ cargo run --bin iroha -- \
 Certificats de quorum de consensus les plus élevés et verrouillés :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -173,7 +173,7 @@ cargo run --bin iroha -- \
 Paramètres de consensus sur la chaîne :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -189,5 +189,5 @@ cargo run --bin iroha -- \
 Pour régénérer un instantané complet de l’aide en Markdown depuis la copie de travail du code source, exécutez :
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

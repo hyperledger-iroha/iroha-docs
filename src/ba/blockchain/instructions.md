@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 4298629ae4dec6d4c87480cdd2c7e5d9820fd3d9d6ecffaa1579cb28be43ae8c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # Iroha Махсус күрһәтмәләр {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Беҙ [Iroha нисек эшләй](/ba/blockchain/iroha-explained) тип һөйләшкәндә, Iroha махсус күрһәтмәләре донъя торошон үҙгәртеүҙең берҙән-бер юлы тинек. Ниндәй махсус күрһәтмәләр бар? Был ҡулланманың телгә ҡағылышлы өлөштәрен уҡыһағыҙ, бер нисә күрһәтмәне күрҙегеҙ инде: `Register<Account>` һәм `Mint<Numeric>`.
 
@@ -23,7 +25,7 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 | [Һаҡлыҡ менән тәьмин итеү һәм активтарҙы һаҡлау](#native-escrow-and-asset-locks) |Протокол һаҡ аҫтында һанлы активтарҙы бикләгеҙ. |
 | [Атом шәхси иҫәпләшеүе](#atomic-private-settlement) | Йәшерен пулдарҙы һәм атом пакеттарын идара итә. |
 | [ExecuteTrigger](#executetrigger) |Тэггерҙарҙы үтәгеҙ. |
-| [Журнал/Ҡалыптар/Үҙгәртеү](#other-instructions) |Эш ваҡыты тәртибен теркәү, киңәйтеү йәки яңыртыу. |
+| [Log/Custom/Upgrade](#other-instructions) |Эш ваҡыты тәртибен теркәү, киңәйтеү йәки яңыртыу. |
 
 Әйҙәгеҙ, Iroha Махсус күрһәтмәләрҙе йомғаҡлау менән башлайыҡ; ниндәй объекттар өсөн һәр инструкция саҡырыла ала һәм ниндәй күрһәтмәләр һәр объектҡа бирелә.
 
@@ -45,7 +47,7 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 | [Һаҡлыҡ менән тәьмин итеү һәм активтарҙы һаҡлау](#native-escrow-and-asset-locks) |һанлы активтар депозиты, активтарҙы ябыу, аноним конфиденциаль бурыстар |һатып алыусылар, йүнәлештәр йәки бәхәстәр бүленә |
 | [Атом шәхси иҫәпләшеүе](#atomic-private-settlement) | аныҡ маршрутҡа бәйләнгән йәшерен пулдар, сәйәсәт ротациялары, тамамланған пакеттар һәм туҡтатыу билдәләре | |
 | [ExecuteTrigger](#executetrigger) |триггерҙар |                      |
-| [Журнал/Ҡалыптар/Үҙгәртеү](#other-instructions) |журналдар, башҡарыусыға ҡағылышлы файҙалы йөкләмәләр, башҡарыусыларҙы яңыртыу |                      |
+| [Log/Custom/Upgrade](#other-instructions) |журналдар, башҡарыусыға ҡағылышлы файҙалы йөкләмәләр, башҡарыусыларҙы яңыртыу |                      |
 
 Шулай уҡ ISI ҡарауҙың башҡа ысулы ла бар, улар ҡағылған иҫәп-хисап объекты күҙлегенән:
 
@@ -66,7 +68,7 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 Был биттәге миҫалдар һеҙ өҫкө ағымында Iroha эш урынынан ҡушҡан командаларҙы урындағы клиенттың ҡалыплы конфигурацияһына ҡаршы эшләйһегеҙ тип фаразлай:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 Әгәр һеҙ `iroha` бинар ҡуйылған булһа, уның урынына `iroha --config ./defaults/client.toml` ҡулланығыҙ. Түбәндәге урындарҙы үҙ селтәрендәге ҡиммәттәр менән алмаштырығыҙ:
@@ -98,7 +100,7 @@ faucet финанслаған актив күренгәндән һуң, тран
 ```bash
 printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
 
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --metadata ./taira.tx-metadata.json \
   <command>
@@ -106,19 +108,19 @@ cargo run --bin iroha -- \
 
 ## EnsureAlias {#ensurealias}
 
-`EnsureAlias` - домендар һәм уларҙың SNS лизингтарын булдырыу өсөн ғәҙәти беренсе сығарыу юлы. Ул аныҡ мәғлүмәттәр киңлеген, хужаны, лизинг ваҡытын һәм комиссия иҫәбе һаҡлауҙы декларатив рәүештә бәйләй, һуңынан бөтә кәрәкле дәүләтте атомлаштыра йәки ремонтлай. `POST /v1/aliases/setup/plan` һуңғы нөктәһен йәки CLI эш аҙымын ҡулланыу:
+`EnsureAlias` - домендар һәм уларҙың SNS лизингтарын булдырыу өсөн ғәҙәти беренсе сығарыу юлы. Ул аныҡ мәғлүмәттәр киңлеген, хужаны, лизинг ваҡытын һәм комиссия иҫәбе һаҡлауҙы декларатив рәүештә бәйләй, һуңынан бөтә кәрәкле хәлде атомлаштыра йәки ремонтлай. `POST /v1/aliases/setup/plan` һуңғы нөктәһен йәки CLI эш аҙымын ҡулланыу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
-Ниәт һәм план йәшерен түгел, әммә этап билдәләрен ҡуллана һәм конфигурацияланған иҫәб менән ябай транзакция тапшыра. План үҙенең селтәренә, авторитетына, йәшәү дәүләте якоряһына һәм ваҡытына бәйле; бер ҡасан да уны икенсе селтәрҙә ҡабаттан ҡулланырға ярамай.
+Ниәт һәм план йәшерен түгел, әммә этап билдәләрен ҡуллана һәм конфигурацияланған иҫәб менән ябай транзакция тапшыра. План үҙенең селтәренә, авторитетына, йәшәү хәле якоряһына һәм ваҡытына бәйле; бер ҡасан да уны икенсе селтәрҙә ҡабаттан ҡулланырға ярамай.
 
 ## (Беҙҙең) Теркәлгән {#un-register}
 
@@ -160,39 +162,39 @@ RWA партиялары махсус `RegisterRwa` инструкцияһы я�
 Ғәҙәти домен булдырыуҙы планлаштырығыҙ һәм ҡулланығыҙ, һуңынан уны инде кәрәкмәгәндә теркәүҙе бөтөрөгөҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain unregister --id docs.universal
 ```
 
 Теркәлгән һәм теркәлмәгән иҫәптәр:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account unregister --id "$BOB"
 ```
 
 Теркәлгән һәм теркәлмәгән активтарҙың билдәләмәләре:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition register \
   --id "$ASSET_DEF" \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -200,51 +202,51 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 Теркәлгән һәм теркәлмәгән вазифалар:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role unregister --id operators
 ```
 
 Теркәлгән һәм теркәлмәгән ҡуҙғатҡыстар. Трижерҙы теркәү өсөн йә IVM байт-коды йәки сериялы инструкция исемлеге кәрәк. Был миҫал `Log` инструкцияһын CLI менән төҙөй һәм уны ҡуҙғатыусыны теркәүгә үткәрә.
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
+iroha --config ./defaults/client.toml -o \
   ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger unregister --id hourly_cleanup
 ```
 
 Peers-ты register һәм unregister итегеҙ. BLS key һәм PoP һеҙҙә булмаһа, уларҙы `kagami` менән булдырығыҙ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -270,13 +272,13 @@ Assets билдәле account-ҡа mint ителә, ғәҙәттә asset-ты т
 Минтлау һәм яндырыу һанлы активтар:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -286,10 +288,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Минтлау һәм яндырыу trigger ҡабатлауҙары:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -302,7 +304,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Санлы активтарҙы күсереү:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -313,13 +315,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Трансфер домены, активтар билдәләмәһе һәм NFT хужалыҡ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -348,10 +350,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Иҫәпкә роль биреү һәм уны кире алыу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role revoke --id "$BOB" --role operators
 ```
 
@@ -359,11 +361,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission revoke --id "$BOB"
 ```
 
@@ -371,11 +373,11 @@ printf '{"name":"CanSetParameters","payload":null}\n' |
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission revoke --id operators
 ```
 
@@ -387,10 +389,10 @@ Metadata `set` командаһы стандарт инеүҙән JSON ҡимм�
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -398,19 +400,19 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -422,7 +424,7 @@ printf '{"owner":"ops"}\n' |
 
 ```bash
 printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger parameter set
 ```
 
@@ -434,10 +436,10 @@ CLI триггерҙарҙы теркәй ала һәм туранан-тура 
 
 ```bash
 printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events trigger-execute --timeout 30s
 ```
 
@@ -452,7 +454,7 @@ Iroha шулай уҡ түбәнге кимәлдәге инструкцияла
 `Log` инструкцияһын пинг ярҙамсыһы менән тапшырыу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger transaction ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -460,13 +462,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 ```
 
 IVM байткод файлынан башҡарғанды яңыртыу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

@@ -1,16 +1,26 @@
 ---
 translation_locale: ba
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Конфигурация мәсьәләләрен хәл итеү {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
+
 Был бүлектә Iroha 3 конфигурацияһы өсөн проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Тәүҙә [ төймәләрен](./overview.md#check-the-keys) тикшерегеҙ, сөнки был Iroha-та иң йыш килеп сыҡҡан мәсьәләләр сығанағы.
 
 Әгәр һеҙ кисергән проблема бында һүрәтләнмәгән икән, [Telegram](https://t.me/hyperledgeriroha) аша беҙҙең менән бәйләнешкә инегеҙ.
+
+Эш булмағанда сылбыр буш блоктар булдырмай. Сиратта транзакциялар булһа, валидаторҙарҙың йөкләнешен, сәғәттәрҙең бер үк ваҡытты күрһәтеүен һәм селтәр бәйләнешен тикшерегеҙ. Ҡул ҡуйылған транзакцияның ғәмәлдә булыу ваҡыты менән сиратта көтөү ваҡытының ҡыҫҡарағы ҡулланыла. Клиенттың көтөү ваҡыты иртәрәк бөтөүе мөмкин. Ҡабат ебәрер алдынан тәүге транзакцияның хешы буйынса уның торошон тикшерегеҙ.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose ҡоролмаһы буйынса иҫкергән генез {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 Бындай проблеманы хәл итеү ысулы Iroha ҡулланыуға бәйле. Әгәр был төп демо булһа һәм һеҙгә пир мәғлүмәттәрен һаҡларға кәрәкмәй икән, Kagami менән тура килгән локаль селтәрҙе йәки Docker Compose пакетын регенерациялағыҙ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Һуңынан иҫке контейнер торошон алып ташларға һәм регенерацияланған `genesis.signed.nrt`, peer `config.toml` һәм `client.toml` файлдарҙан ҡабаттан башларға.
@@ -40,7 +50,7 @@ cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyper
 
 ::: info
 
-Тере селтәрҙә генезисты алмаштырыу өсөн дөйөм автоматик ҡабат яҙыу юлы юҡ. Уны координацияланған миграция тип ҡарағыҙ: иҫке дәүләтте һаҡлап ҡалыу, яраҡлаштырылған пирҙары килтереү һәм операторҙар миграция планына килештән һуң ғына раҫлаусыларҙы яңы конфигурацияға күсереү.
+Тере селтәрҙә генезисты алмаштырыу өсөн дөйөм автоматик ҡабат яҙыу юлы юҡ. Уны координацияланған миграция тип ҡарағыҙ: иҫке хәлде һаҡлап ҡалыу, яраҡлаштырылған пирҙары килтереү һәм операторҙар миграция планына килештән һуң ғына раҫлаусыларҙы яңы конфигурацияға күсереү.
 
 :::
 

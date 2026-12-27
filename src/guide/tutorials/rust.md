@@ -1,5 +1,7 @@
 # Rust
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 The Rust implementation lives in the main workspace and remains the most direct
 way to work with the Iroha 3 codebase.
 
@@ -25,7 +27,7 @@ cargo build --workspace
 Run the reference client with the checked-in default client config:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Try Taira Read-Only
@@ -33,7 +35,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 From the same workspace checkout, try the public Taira diagnostics helper:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ asset locks, anonymous escrow, queries, and events.
 You can regenerate a local CLI help snapshot with:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Notes

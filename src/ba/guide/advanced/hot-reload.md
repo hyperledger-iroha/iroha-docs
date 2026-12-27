@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 67590ddeafba2c8b3442b801b9f01a1621f957933ab4607c7c340a1f0fc905e1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Эҫе йөкләнеү Iroha а Docker Контейнер {#hot-reload-iroha-in-a-docker-container}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Урындағы дебгаж өсөн генә ҡайнар ҡабаттан тултырыу ҡулланығыҙ. Нормаль урындағы үҫеш өсөн, һүрәтте яңынан төҙөүҙе йәки яңы Kagami пакетынан барлыҡҡа килгән Docker Compose басканы яңынан башлауҙы өҫтөнлөк итегеҙ.
 
@@ -29,12 +31,12 @@ docker restart <container>
 
 ## "Башланмыш"ты бер тапҡыр ҡулланыу мөмкин булған селтәрҙә кире ҡайтарығыҙ {#recommit-genesis-in-a-disposable-network}
 
-Пир генезисты тик уның һаҡлағысы буш булғанда ғына башҡара. Docker бер тапҡыр ҡулланыу өсөн селтәр өсөн, стекты туҡтатайыҡ, барлыҡҡа килгән дәүләтте алып ташлайбыҙ, ҡул ҡуйылған генезистарҙы регенерациялайбыҙ йәки алмаштырабыҙ һәм яңынан башлайбыҙ:
+Пир генезисты тик уның һаҡлағысы буш булғанда ғына башҡара. Docker бер тапҡыр ҡулланыу өсөн селтәр өсөн, стекты туҡтатайыҡ, барлыҡҡа килгән хәлде алып ташлайбыҙ, ҡул ҡуйылған генезистарҙы регенерациялайбыҙ йәки алмаштырабыҙ һәм яңынан башлайбыҙ:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

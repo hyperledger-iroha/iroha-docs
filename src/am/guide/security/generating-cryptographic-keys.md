@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ምስጠራ ቁልፎችን በማመንጨት ላይ {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ለ`kagami keys` ደንበኛ፣ የአውታረ መረብ አቻ እና አረጋጋጭ ቁልፍ ቁሳቁስ ለማመንጨት Iroha 3 ይጠቀሙ።
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 ከ Iroha ምንጭ-ኮድ የስራ ቅጂ -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 የወላጅ ማውጫው አስቀድሞ መኖር አለበት። ዒላማው አዲስ ወይም ቀድሞውኑ አሁን ባለው ተጠቃሚ ባለቤትነት የተያዘ፣ ሁነታ `0700`፣ ከምሳሌያዊ ማገናኛዎች የጸዳ እና ባዶ መሆን አለበት። `kagami` `public.key` እና `private.key` በሞድ `0600` ይጽፋል እና ቁልፍ ቁሳቁሶችን አያትምም። በ`--pop`፣ እንዲሁም `pop.hex` ይጽፋል።
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 በግንባታዎ የሚደገፉትን ትክክለኛ ስልተ ቀመሮች ያረጋግጡ -
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## ዲተርሚኒስቲክ የእድገት ቁልፎች {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 ሊባዙ ለሚችሉ የሙከራ አብነቶች፣ ባለ 32-ባይት ዘር እንደ 64 ሄክሳዴሲማል ቁምፊዎች ይለፉ። አማራጭ `0x` ቅድመ ቅጥያ ተቀባይነት አለው -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 ኖድ እና የአውታረ መረብ አቻ ስምምነት ማንነቶች BLS-መደበኛ ቁልፎችን ይጠቀማሉ። BLS-መደበኛ ቁልፍ እና የይዞታ ማረጋገጫ (PoP) በ
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ለሙሉ የመነጨ Kagami እርዳታ -
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

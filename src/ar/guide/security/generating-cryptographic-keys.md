@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # توليد المفاتيح التشفيرية {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 استخدم `kagami keys` لإنشاء مواد مفاتيح العميل، ونظير الشبكة، والمحقق لـ Iroha 3.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 من نسخة العمل للكود المصدري Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 يجب أن يكون الدليل الرئيسي موجودًا بالفعل. يجب أن يكون الهدف جديدًا أو مملوكًا بالفعل للمستخدم الحالي، بالوضع `0700`، خاليًا من الروابط الرمزية، وفارغًا. `kagami` يكتب `public.key` و`private.key` بالوضع `0600` ولا يطبع المواد الرئيسية. مع `--pop`، يكتب أيضًا `pop.hex`.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 تحقق من الخوارزميات الدقيقة المدعومة من بناء نظامك باستخدام:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## مفاتيح التطوير الحتمية {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 للحصول على نتائج اختبار قابلة للإعادة، قم بتمرير قيمة أولية بطول 32 بايت مشفرة كـ 64 حرفًا سداسي عشريًا. يتم قبول بادئة اختيارية `0x`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 تستخدم هويات الإجماع للأقران على العقد والشبكة مفاتيح عادية من نوع BLS. قم بإنشاء مفتاح عادي من نوع BLS ودليل الملكية (PoP) باستخدام:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 للحصول على المساعدة الكاملة للـ Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

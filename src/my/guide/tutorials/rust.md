@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Rust အကောင်အထည်ဖော်မှုက အဓိက အလုပ်ခွင်မှာ တည်ရှိပြီး Iroha 3 ကုဒ်ဘေ့စ်နဲ့ အလုပ်လုပ်ဖို့ တိုက်ရိုက်ဆုံးနည်းလမ်းဖြစ်နေဆဲပါ။
 
@@ -31,7 +33,7 @@ cargo build --workspace
 Reference client ကို check-in လုပ်ထားတဲ့ default client configuration နဲ့ run လုပ်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Taira ကို စမ်းကြည့်ပါ။ ဖတ်ရုံပဲ {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 အလားတူ အလုပ်ခွင် စစ်ဆေးမှုကနေ အများပြည်သူ Taira ရောဂါရှာဖွေရေး အကူအညီကို စမ်းကြည့်ပါ။
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -71,12 +73,12 @@ Rust မျက်နှာပြင်တွေကို လက်တွေ့�
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-blockchain ledger မှစီမံခန့်ခွဲသော escrow အလုပ်ဖြစ်စဉ်များအတွက် [Native Asset Escrow](/my/blockchain/escrow.md#rust-sdk) ကိုကြည့်ပါ။ Rust ဒေတာမော်ဒယ်သည် လက်ရှိတွင်စျေးကွက် escrow၊ ယေဘုယျအရင်းအမြစ် lock များ, အမည်မသိ escrow, မေးမြန်းချက်များနှင့်ဖြစ်ရပ်များအတွက်အပြည့်အဝရိုက်ကူးထားသည့်ကာကွယ်မှုတစ်ခုဖြစ်သည်။
+blockchain ledger မှစီမံခန့်ခွဲသော escrow အလုပ်ဖြစ်စဉ်များအတွက် [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#rust-sdk) ကိုကြည့်ပါ။ Rust ဒေတာမော်ဒယ်သည် လက်ရှိတွင်စျေးကွက် escrow၊ ယေဘုယျအရင်းအမြစ် lock များ, အမည်မသိ escrow, မေးမြန်းချက်များနှင့်ဖြစ်ရပ်များအတွက်အပြည့်အဝရိုက်ကူးထားသည့်ကာကွယ်မှုတစ်ခုဖြစ်သည်။
 
 ဒေသခံ CLI အကူအညီ point-in-time data view ကို ပြန်လည်ဖန်တီးနိုင်သည်:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## မှတ်ချက်များ {#notes}

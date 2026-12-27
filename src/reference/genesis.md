@@ -1,5 +1,7 @@
 # Genesis Reference
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 In the current Iroha 3 workflow, a `genesis.json` manifest describes the first
 transactions and parameters that will be applied when the network starts.
 
@@ -31,7 +33,7 @@ Within `transactions`, topology entries pair peer ids and PoPs together:
 Use Kagami to generate a template:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --consensus-mode npos \
   --ivm-dir defaults \
   --genesis-public-key <PUBLIC_KEY> > genesis.json
@@ -46,7 +48,7 @@ profile.
 After editing and validating the JSON, sign it into a deployable `.nrt` block:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt
 ```

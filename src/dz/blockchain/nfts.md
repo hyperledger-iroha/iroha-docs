@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 Iroha NFT འདི་ བདག་འཛིན་པ་གཅིག་ཡོད་མི་ ཁྱད་དུ་འཕགས་པའི་རྩིས་དེབ་ཀྱི་དངོས་པོ་ཨིན། ཡིག་ཆ་ཅིག་གིས་ རང་སོའི་ངོ་རྟགས་, ཟུར་གནས་གནད་སྡུད, ཚེ་འཁོར་གྱི་བྱུང་རྐྱེན་ཚུ་དང་བདག་དབང་སྤེལ་བའི་བརྡ་དོན་ཚུ་ དགོས་མཁོ་ཡོད་རུང་ གྱངས་ཁ་མཐུན་མེད་པ་ཅིན་ NFTs ལག་ལེན་འཐབ་ཨིན།
 
@@ -77,17 +79,17 @@ export NFT_ID='badge_intro$wonderland.universal'
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft register --id "$NFT_ID"
 ```
 
 ཁྱོད་ཀྱིས་ NFT འདི་ཐད་ཀར་དུ་བརྟག་ཞིབ་འབད་ཞིནམ་ལས་ NFTs ཚུ་ཆ་མཉམ་ནང་བཀོད་ཡོད་པའི་ཐོ་ཡིག་ཅིག་བཟོ་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
@@ -95,37 +97,37 @@ NFT ལུ་ ཟུར་གནས་གནད་སྡུད ལྡེ་མ�
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 མེ་ཊ་ཌེ་ཊ་ལྡེ་མིག་འདི་བཏོན་གཏང་།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 གདམ་ཁ་རྐྱབས་སྦེ་ NFT སྤོ་བཤུད་འབད། ད་ལྟོའི་ཇོ་བདག་དེ་ `owned_by` ལས་ལྷག་སྟེ་བལྟ་ནིའི་དོན་ལུ་ `ledger nft get` ལག་ལེན་འཐབ་དང་ འགྲོ་འགྲུལ་འབད་སའི་རྩིས་ཐོ་ ID འཚོལ་ནིའི་དོན་ལུ་ `ledger account list all` ལག་ལེན་འཐབ་།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger account list all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 དཔེ་འདི་ NFT བཏུབ་ཚར་བའི་ཤུལ་ལས་བཏོན་གཏང་། ཁྱོད་ཀྱིས་དེ་བསྐྱར་སྦེ་སྤོ་བཤུད་འབད་བ་ཅིན་ ཡང་ན་ ད་ལྟོའི་ཇོ་བདག་གི་རྩིས་ཐོ་བཟོ་ཐངས་དང་གཅིག་ཁར་ ཐོ་བཀོད་མ་རྐྱབས་པའི་བཀའ་ཡིག་འདི་བཙུགས་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft unregister --id "$NFT_ID"
 ```
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: google-translate
 ---
 
 # 創世紀 {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 Genesis 定義了初始鏈狀態。可編輯來源是 JSON 顯現， 和一個 Iroha 3 節點消耗一個簽名的 Norito 交易檔案。
 
@@ -21,7 +23,7 @@ Genesis 定義了初始鏈狀態。可編輯來源是 JSON 顯現， 和一個 I
 上游儲存庫在以下位置提供了預設清單 `defaults/genesis.json`. Kagami-產生的網路將自己的清單和簽署的交易寫入 輸出目錄：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 產生的 `README.md` 在該目錄中記錄確切的檔案並啟動 所選設定檔的命令。
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 如果您手動編輯清單，請在啟動對等點之前驗證並對其進行簽名：
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

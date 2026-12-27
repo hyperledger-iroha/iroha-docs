@@ -1,5 +1,7 @@
 # Generating Cryptographic Keys
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Use `kagami keys` to generate client, peer, and validator key material for
 Iroha 3.
 
@@ -8,7 +10,7 @@ Iroha 3.
 From the Iroha source checkout:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 The parent directory must already exist. The target must be new or already
@@ -33,7 +35,7 @@ Common algorithms are:
 Check the exact algorithms supported by your build with:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Deterministic Development Keys
@@ -42,7 +44,7 @@ For reproducible fixtures, pass a 32-byte seed encoded as 64 hexadecimal
 characters. An optional `0x` prefix is accepted:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -57,7 +59,7 @@ Iroha 3 node and peer consensus identities use BLS-normal keys. Generate a
 BLS-normal key and proof-of-possession (PoP) with:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -83,5 +85,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 For full generated Kagami help:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

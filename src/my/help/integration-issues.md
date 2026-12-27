@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ပေါင်းစပ်မှု ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ဤအခန်းတွင် Iroha 3 ပေါင်းစပ်မှုအတွက် ပြဿနာဖြေရှင်းရေး အကြံပေးချက်များကို ဖော်ပြထားပါသည်။ သင်တွေ့နေသည့်ပြဿနာကို ဒီမှာဖော်ပြခြင်းမရှိပါက [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ဆက်သွယ်ပါ။
 
@@ -21,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI စစ်ဆေးမှုအတွက် ထပ်တူသော ဖိုင်ကို ရှင်းလင်းစွာ ပေးပို့ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ကွန်ရက် peer ကို Docker သို့မဟုတ် Kubernetes တွင် run လုပ်ပါက client process မှရောက်ရှိနိုင်သော host (သို့) service address ကိုအသုံးပြုပါ။ container တစ်ခုအတွင်းတွင် `127.0.0.1` သည် host machine မဟုတ်ပါ။
@@ -40,7 +42,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 ## ငွေပေးချေမှုများကို ပယ်ချခြင်း {#transactions-are-rejected}
 
-ငွေချေးမှု ကျရှုံးမှု အများစုဟာ ကိုယ်ပိုင်လက္ခဏာ (သို့) ခွင့်ပြုချက် မညီမျှခြင်းကြောင့် ဖြစ်ပေါ်တာပါ။
+ငွေလွှဲမှု မအောင်မြင်ရခြင်း အများစုသည် အထောက်အထား သို့မဟုတ် ခွင့်ပြုချက် မကိုက်ညီခြင်းကြောင့် ဖြစ်သည်။
 
 - Client Configuration ထဲက Account Public Key က Signage အတွက် အသုံးပြုတဲ့ Private Key နဲ့ မညီပါဘူး။
 - အကောင့်ကို blockchain genesis မှာ မှတ်ပုံတင်ထားတာမဟုတ်ဘူး၊ အရင်က ငွေပေးချေမှုတစ်ခုမှာလည်း မှတ်ပုံတင်ထားတာမဟုတ်ဘူး။
@@ -50,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 `--output-format text` ကို အသုံးပြုပြီး CLI command များကို Debug လုပ်နေစဉ် အမှားများကို ဖတ်ရန် ပိုလွယ်ကူစေရန်:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## မေးမြန်းချက်များတွင် ပလပ်သော ရလဒ်များ ပြန်လာသည် {#queries-return-empty-results}
@@ -65,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 ဒိုမင် စစ်ဆေးမှုအတွက် အကြီးမားဆုံး မေးမြန်းချက်နဲ့စပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## Event (သို့) Block stream တွေကို အစောပိုင်းမှာ ရပ်တန့်ပေးတယ်။ {#event-or-block-streams-stop-early}
@@ -73,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Block နှင့် Event Stream နမူနာများမှာ Torii streaming API အဆုံးသတ်မှတ်ချက်များကို အားကိုးသည်။ ကွန်ရက် peer ကိုအလုပ်လုပ်နေဆဲကိုစစ်ဆေးပြီးနောက် timeout ဖြင့်စမ်းသပ်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP ပေါင်းစပ်မှုအတွက် သင့်ရဲ့ API အဆုံးသတ်မှတ်တိုင်လမ်းကြောင်းတွေကို current [Torii API အဆုံးသတ်မှတ်ချက် မှတ်တမ်း](/my/reference/torii-endpoints.md) နဲ့ နှိုင်းယှဉ်ပါ။

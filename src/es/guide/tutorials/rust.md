@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 La implementación de Rust se encuentra en el espacio de trabajo principal y sigue siendo la forma más directa de trabajar con la base de código de Iroha 3.
 
@@ -31,7 +33,7 @@ cargo build --workspace
 Ejecute el cliente de referencia con la configuración de cliente predeterminada registrada:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Probar Taira Solo lectura {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 Desde la misma verificación de espacio de trabajo, prueba el asistente de diagnósticos público Taira:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ Para los flujos de trabajo de depósito en garantía gestionados por libro mayor
 Puede regenerar una captura local de la ayuda de la CLI con:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Notas {#notes}

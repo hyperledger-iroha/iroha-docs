@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha Яланғас металл менән эшләй {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был эш ағымды хосттар аша түгел , ә туранан-тура пирҙары менән идара итергә теләһәгеҙ ҡулланығыҙ Docker Compose. Хәҙерге сығанаҡ ағасы бирә Kagami генераторҙар тап килә торған генезистарҙы, пир конфигурацияларын, клиент конфигурацияһын һәм старт/стоп сценарийҙарын яҙа.
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Был түбәндәгеләрҙе килтерә:
@@ -32,7 +35,7 @@ cargo build --release \
 Дүрт парлы Iroha 3 локаль селтәр булдырыу:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Сығарылыш каталогында `genesis.json`, `genesis.signed.nrt`, peer `config.toml` файлдары, `client.toml`, ярҙамсы скрипттар һәм был пакет өсөн теүәл командалар менән генерированный `README.md` тупланған.
@@ -52,8 +55,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 Булдырылған клиент конфигурацияһын ҡулланығыҙ:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Булдырылған локаль селтәрҙе туҡтатайыҡ:

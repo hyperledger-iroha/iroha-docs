@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -17,6 +17,19 @@ translation_engine: bing-translator-llm
 プライバシー保護された資産移動については、[匿名取引](./anonymous-transactions.md) を参照してください。匿名取引では、公開されるアカウント間の残高変更の代わりに、シールド資産ノート、暗号的コミットメント値、ヌリファイア、およびゼロ知識証明が使用されます。
 
 選択された透明な実行効果に関する証拠については、[FastPQ](./fastpq.md) を参照してください。FastPQ は通常のトランザクション実行後に実行証人を消費し、サポートされる状態遷移のための決定論的な証明バッチを構築します。
+
+葉が3つの場合、最後の葉のハッシュはそのまま上の階層に引き継がれます。検証には兄弟ノードのハッシュが1つ必要です。ルートと葉の数の両方が正しいことも認証済みの情報に基づいて確かめます。中間ハッシュをキャッシュしておくと、以後の証明に必要な計算量を減らせます。実行結果は別途確認してください。
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Taira でこのワークフローを実行してください {#try-it-on-taira}
 

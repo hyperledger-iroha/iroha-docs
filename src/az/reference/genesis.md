@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /reference/genesis.md
-translation_source_hash: ac6bad693ed382dede0818132b8649fe14726283508da897a32eea417e5bbb28
+translation_source_hash: 487e4a71f1000483fef1419470a6b6b417a195db8b78866cbc8d3409309e5068
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # blokçeyn başlanğıc istinadı {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Mövcud Iroha 3 iş axınında, `genesis.json` texniki manifesto şəbəkə başladıqda tətbiq olunacaq ilk əməliyyatları və parametrləri təsvir edir.
 
@@ -37,7 +39,7 @@ Bir blokçeyn genesis texniki manifesti aşağıdakıları təyin edə bilər:
 Şablon yaratmaq üçün Kagami-dən istifadə edin:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --consensus-mode npos \
   --ivm-dir defaults \
   --genesis-public-key <PUBLIC_KEY> > genesis.json
@@ -50,7 +52,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON redaktə edib təsdiqlədikdən sonra, onu yerləşdirilə bilən `.nrt` blokuna daxil edin:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt
 ```

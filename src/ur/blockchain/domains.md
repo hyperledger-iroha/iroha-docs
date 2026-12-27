@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ڈومینز {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 ڈومینز کو `World` میں رجسٹرڈ ناموں کی جگہ کا نام دیا جاتا ہے۔ موجودہ Iroha 3 ڈیٹا ماڈل میں ایک ڈومین کو اس کے والدین ڈیٹا اسپیس کے ذریعہ اہل بنایا گیا ہے ، لہذا کینونیکل شناخت کنندہ یہ ہے:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 مثال کے طور پر، `payments.universal` `universal` ڈیٹا اسپیس کے اندر `payments` ڈومین کا نام دیتا ہے۔
+
+ایک ہی ڈیٹا اسپیس میں دو بینک اپنے اپنے ڈومین کے مالک ہو سکتے ہیں۔ اسی طرح ہر شاخ کا اپنا ڈومین بھی ہو سکتا ہے۔ مشترکہ انعامی پروگرام اپنے ڈومین کی ذمہ داری ایک ہی اکاؤنٹ کو دے سکتا ہے۔ ہر عرفی نام کے لیے الگ سے معلوم کریں کہ وہ کس اکاؤنٹ کی طرف اشارہ کرتا ہے۔ صرف مقامی نام یکساں ہونے سے یہ ثابت نہیں ہوتا کہ اکاؤنٹ بھی ایک ہی ہے۔
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## ڈھانچہ {#structure}
 
@@ -34,18 +49,18 @@ domain.dataspace
 SDK یا آن بورڈنگ سروس کے ساتھ ایک خفیہ مفت `AliasSetupPlanRequestV1` نیت بنائیں، پھر CLI کو زندہ حالت کے مقابلے میں اس کی منصوبہ بندی کرنے دیں اور یہ عین مطابق منصوبہ پیش کریں:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
-ارادے `payments.universal` کی نشاندہی کرتا ہے، اس کے عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی / ادائیگی کوٹ گارڈ. منصوبہ ساز کے اختتامی نقطہ `POST /v1/aliases/setup/plan` ہے۔ اس کا واپس آنے والا منصوبہ سلسلہ ، اتھارٹی ، ریاست اور آخری تاریخ پر پابند ہے۔ ڈومین ہٹانا اب بھی استعمال کرتا ہے [`Unregister`](/ur/blockchain/instructions.md#un-register).
+ارادے `payments.universal` کی نشاندہی کرتا ہے، اس کے عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی / ادائیگی کوٹ گارڈ. منصوبہ ساز کے اختتامی نقطہ `POST /v1/aliases/setup/plan` ہے۔ اس کا واپس آنے والا منصوبہ سلسلہ ، اتھارٹی ، حالت اور آخری تاریخ پر پابند ہے۔ ڈومین ہٹانا اب بھی استعمال کرتا ہے [`Unregister`](/ur/blockchain/instructions.md#un-register).
 
 ڈومین بنانے یا ہٹانے کے لئے فعال رن ٹائم ویلیڈیٹر کے تحت مناسب ڈومین مینجمنٹ اجازت کی ضرورت ہوتی ہے۔ ڈومین میٹا ڈیٹا کو [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کے ساتھ اپ ڈیٹ کیا جاسکتا ہے جب اتھارٹی کو اس ڈومین میں ترمیم کرنے کا اختیار حاصل ہو۔
 

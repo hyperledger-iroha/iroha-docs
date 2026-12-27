@@ -1,17 +1,19 @@
 ---
 translation_locale: ka
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
+
 `iroha3d` არის Iroha 3-ის ქსელის კვანძის სტანდარტული დემონი. Cargo პაკეტს `irohad` ეწოდება, ამიტომ წყაროს კოდის სამუშაო ასლიდან ბინარული ფაილი ასე გაუშვით:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 საჯარო Taira სატესტო ქსელისთვის გამოშვების გამოსახულება იყენებს `iroha3d_taira`-ს. ის იმავე CLI-ს იღებს, მაგრამ დამატებით კანონიკურ Taira ჯაჭვს, ვალიდატორის, საცავისა და შესრულების გარემოს ხელმომწერის პროფილს აღასრულებს. Taira-ს კონფიგურაცია შესრულების გარემოს ავტორიზაციის მონაცემების გახსნის გარეშე ასე შეამოწმეთ:
@@ -108,5 +110,5 @@ iroha3d --fastpq-execution-mode gpu \
 ზემოთ მოცემული ვარიანტის შეჯამება შემოწმებულია მიმდინარე `iroha3d` არგუმენტის განსაზღვრების მიხედვით. ჩართული დახმარების გენერირებული მონაცემთა პუნქტის დროში ნახვა მიზანმიმართულად არ არის წარმოდგენილი, სანამ მისი წარმოშობის სტატუსი მოქმედებს. თქვენი გადახდისთვის ზუსტი დახმარების შესამოწმებლად გაუშვით:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

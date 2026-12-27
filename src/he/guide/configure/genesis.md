@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: google-translate
 ---
 
 # רֵאשִׁית {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 בראשית מגדיר את מצב השרשרת הראשוני.המקור הניתן לעריכה הוא א JSON לְהַפְגִין, ו- Iroha 3 צומת צורך סימן Norito קובץ עסקה.
 
@@ -21,7 +23,7 @@ translation_engine: google-translate
 המאגר במעלה הזרם שולח מניפסט ברירת מחדל ב `defaults/genesis.json`. Kagami רשתות שנוצרו כותבות את המניפסט שלהן ועסקאות חתומות אליהן ספריית הפלט:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 הנוצר `README.md` בספרייה זו מתעד את הקבצים המדויקים והשקה פקודות עבור הפרופיל שנבחר.
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 אם אתה עורך מניפסט באופן ידני, אמת וחתום אותו לפני שמתחילים צמתים:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

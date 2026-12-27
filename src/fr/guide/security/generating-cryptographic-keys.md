@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Génération de clés cryptographiques {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Utilisez `kagami keys` pour générer le matériel de clé client, pair réseau et validateur pour Iroha 3.
 
@@ -15,7 +17,7 @@ Utilisez `kagami keys` pour générer le matériel de clé client, pair réseau 
 À partir de la copie de travail du code source Iroha :
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Le répertoire parent doit déjà exister. La cible doit être nouvelle ou déjà possédée par l'utilisateur actuel, en mode `0700`, sans liens symboliques et vide. `kagami` écrit `public.key` et `private.key` en mode `0600` et n'affiche pas le matériel de clé. Avec `--pop`, il écrit également `pop.hex`.
@@ -33,7 +35,7 @@ Les algorithmes courants sont :
 Vérifiez les algorithmes exacts pris en charge par votre version avec :
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Clés de développement déterministes {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Pour des artefacts de test reproductibles, fournissez une graine de 32 octets codée en 64 caractères hexadécimaux. Un préfixe optionnel `0x` est accepté :
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ La graine est un matériel de clé privée. Utilisez des graines déterministes 
 Iroha 3 les identités de consensus des nœuds et des pairs du réseau utilisent des clés BLS-normales. Générez une clé BLS-normale et une preuve de possession (PoP) avec :
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Pour obtenir une aide complète générée Kagami :
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

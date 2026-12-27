@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Rust իրականացումը գործում է հիմնական աշխատանքային տարածքում եւ շարունակում է մնալ Iroha 3 կոդային բազայի հետ աշխատելու ամենաուղղակի միջոցը:
 
@@ -31,7 +33,7 @@ cargo build --workspace
 Գործարկեք հղումային հաճախորդը ստուգված կանխարգելված հաճախորդի կոնֆիգերի միջոցով.
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Փորձեք Taira Միայն կարդալ {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 Նույն աշխատատեղի ստուգման վայրից փորձեք հանրային Taira ախտորոշման օգնականը.
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 Դուք կարող եք վերականգնել տեղական CLI օգնության snapshot հետ:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Նշումներ {#notes}

@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Chaves para Implantação de Rede {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 Toda rede precisa de material chave distinto para clientes, pares de rede, assinatura do gênesis da blockchain e, para NPoS ou perfis Nexus, identidades de validadores BLS.
 
@@ -21,13 +23,13 @@ Toda rede precisa de material chave distinto para clientes, pares de rede, assin
 Para implantações locais ou de teste, deixe Kagami gerar todos esses arquivos juntos:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Para uma rede ou perfil existente, use o fluxo guiado:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Gerar pares de chaves individuais {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 Use `kagami keys` para material de chave independente:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 Para o material de validador BLS, inclua uma Prova de Posse:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

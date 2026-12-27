@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Kryptografik Kalitlarni Saqlash {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Shaxsiy kalit uning avtorizatsiya qiluvchisi uchun ruxsat berilgan har bir amalni bajarishga vakolat berishi mumkin. Hech qachon shaxsiy kalitni ulashmang. Urug‘lik materiallari, tiklash sirlarini, egasi tokenlarini va eksport qilingan kalit fayllarini bir xil ehtiyotkorlik bilan himoya qiling.
 
@@ -25,7 +27,7 @@ Ishlab chiqarishni boshlashdan oldin saqlash dizaynini tanlang. Dizayn xavf osti
 Mahalliy rivojlanish, nazorat qilinadigan testlar yoki xavfsiz saqlash topshirig‘i uchun kalit ruxsatlari cheklangan faylga eksport qilinishi mumkin. Qo‘llab-quvvatlanadigan Unix platformasida yangi kalit katalogini `kagami` bilan yarating:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ota papka mavjud bo‘lishi kerak. Maqsad yangi bo‘lishi yoki hozirgi foydalanuvchi tomonidan allaqachon egalik qilinishi kerak, rejim `0700`, simvolik havolalardan xoli va bo‘sh bo‘lishi kerak. Kagami yozadi `public.key` va `private.key` bilan `0600` rejimida; `--pop` shuningdek `pop.hex` yozadi. Bu buyruq Kagami egalik qiluvchi fayl tizimi qoidalarini majburlay olmaydigan platformalarda bajarilmaydi.

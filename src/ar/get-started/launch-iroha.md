@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # إطلاق Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 تستعرض هذه الصفحة تدفق الشبكة المحلية الحالي لـ Iroha 3 باستخدام أصول مساحة العمل الافتراضية من المستودع العلوي.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 إنشاء شبكة محلية من أربعة أقران من الشيفرة الحالية Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 يحتوي دليل الإخراج على تكوينات أقران الشبكة المطابقة، `genesis.json`، `genesis.signed.nrt`، `client.toml`، وسيناريوهات مساعدة.
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 لتشغيل مع الحاويات، قم بإنشاء ملف Compose من نفس دليل localnet:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 يمكنك توجيه CLI فورًا نحو تكوين العميل المرفق:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus الملف الشخصي {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 لتشغيل نظير شبكة محلي باستخدام ملف التعريف Nexus:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 استخدم `defaults/nexus/client.toml` للوصول إلى ذلك الملف الشخصي CLI.

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # 儲存密碼金鑰 {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 私鑰可以授權其授權主體所允許的每項操作。切勿分享私鑰；種子材料、復原秘密、Bearer 權杖及匯出的金鑰檔案，都必須以同等謹慎的方式保護。
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 在本機開發、受控測試或安全的保管交付中，可將金鑰匯出至許可權受限的檔案。在支援的 Unix 平臺，請使用 `kagami` 產生新的金鑰目錄：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 父目錄必須存在。目標目錄必須是新目錄，或已由目前使用者擁有、模式為 `0700`、不含符號連結且內容為空。Kagami 會以模式 `0600` 寫入 `public.key` 與 `private.key`；`--pop` 也會寫入 `pop.hex`。若 Kagami 無法強制執行僅限擁有者的檔案系統規則，此命令會失敗。

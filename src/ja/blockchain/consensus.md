@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Sumeragi はブロックチェーン台帳を一度に1ブロックずつ進め�
 最初にリリースされたプロトコルでは、正確な `3f + 1` 投票委員会のみが認められ、検証者は4人から31人までです。したがって、有効なサイズは4、7、10など、31までです。`n = 3f + 1`の場合、ビザンチンフェイルト予算は`f`であり、プロトコルの最終化定足数は`2f + 1`です。ブロックチェーンのジェネシス生成と起動時の検証では、他の委員会構成はすべて拒否されます。
 
 オブザーバーネットワークのピアは確定済みブロックを同期できますが、提案、投票、またはコンセンサス確定定足数へのカウントは行いません。ローカルでのクエリ能力、インデックス作成、監視が必要なデプロイメントではオブザーバーを使用してください。または、投票権を持つバリデーターの数を増やすことなく、地域ブロックの複製。
+
+オブザーバー専用の鍵とストレージを用意し、元の署名済みジェネシスと信頼できるネットワークピアを設定してオブザーバーを追加します。起動方法は1つだけ選んでください。バリデータが4台なら、引き続き3票が必要です。読み取りリクエストを受け付ける前に、適用済みのブロック高とブロックハッシュをバリデータの値と照合してください。
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+登録には権限が必要です。登録だけでは投票権は得られません。オブザーバーを削除する前に、新規の読み取りを止めて処理中のリクエストが完了するのを待ち、現在の委員会と移行予定の委員会の両方の構成を確認してから、オブザーバーを停止します。復旧に備えてストレージは保持してください。稼働中のバリデータを削除する場合は、先に承認済みの委員会移行を実施する必要があります。
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### 変更と復元の表示 {#view-changes-and-recovery}
 

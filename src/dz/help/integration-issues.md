@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # མཐུན་རྐྱེན་གྱི་དཀའ་ངལ་སེལ་འཐུ་འབད་ {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 འ་ནི་ཐིག་ཁྲམ་འདི་ནང་ལུ་ Iroha 3 འབྲེལ་གཏོགས་འབད་ནི་ལུ་ དཀའ་ངལ་སེལ་ཐབས་ཀྱི་བསླབ་བྱ་ཚུ་ གྲོས་འདེབས་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་མྱོང་དོ་ཡོད་པའི་དཀའ་ངལ་འདི་འདི་འདི་ནང་ལུ་ གསལ་བཀོད་མེནམ་ཨིན་པ་ཅིན་ ང་བཅས་དང་གཅིག་ཁར་ [Telegram](https://t.me/hyperledgeriroha) གི་ཐོག་ལས་འབྲེལ་བ་འཐབ་གནང་།
 
@@ -20,7 +22,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI བརྟག་དཔྱད་ཚུ་གི་དོན་ལུ་ ཌའི་ལོག་གི་ཡིག་སྣོད་དེ་ གསལ་ཏོག་ཏོ་སྦེ་གཏང་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ཡོངས་འབྲེལ་ཆ་རོགས་འདི་ Docker ཡང་ན་ Kubernetes ནང་ལུ་གཡོག་བཀོལ་བ་ཅིན་ མཁོ་སྤྲོད་འབད་མི་བྱ་རིམ་ལས་ ལྷོད་ཚུགས་པའི་ ཧོསིཊི་ཡང་ན་ ཞབས་ཏོག་ཁ་བྱང་འདི་ལག་ལེན་འཐབ། `127.0.0.1` ནང་ཁུལ་གྱི་དོས་ཁང་འདི་གཙོ་བོ་འཕྲུལ་ཆས་མིན།
@@ -49,7 +51,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 ཁྱོད་ཀྱིས་ `--output-format text` ལག་ལེན་འཐབ་སྟེ་ CLI བཀའ་རྒྱ་ཚུ་ཉམས་བཅོས་འབད་བའི་སྐབས་ལུ་ འཛོལ་བ་ཚུ་ལྷག་ནི་ལུ་འཇམ་ཏོང་ཏོ་ཨིན།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## ཞིབ་འཚོལ་འདི་གིས་ གྲུབ་འབྲས་སྟོང་པ་ཅིག་ བཏང་ཨིན། {#queries-return-empty-results}
@@ -64,7 +66,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 མངའ་ཁོངས་ཞིབ་དཔྱད་ཚུ་གི་དོན་ལུ་ འདྲི་དཔྱད་རྒྱ་ཆེ་ཤོས་ལས་འགོ་བཙུགས།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## འབྱུང་རྐྱེན་དང་མ་མཐུན་པའི་རྒྱུན་ཚུ་ དུས་ཡུན་རིངམོ་སྦེ་མཚམས་འཇོག་འབདཝ་ཨིན། {#event-or-block-streams-stop-early}
@@ -72,8 +74,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 བཀྲམ་སྤེལ་དང་ འབྱུང་རྐྱེན་འབྱུང་རིམ་གྱི་དཔེ་སྟོན་ཚུ་ Torii རྒྱུན་འགྲུལ་མཇུག་གི་ཐོ་བཀོད་ལུ་བརྟེན་ཨིན། མཐུད་མཚམས་དེ་ ད་ལྟོའི་བར་ན་ཡང་ལག་ལེན་འཐབ་སྟེ་ཡོདཔ་ཨིན་ན་བརྟག་དཔྱད་འབད་ཞིནམ་ལས་ དུས་ཡུན་འགོར་ཐོག་ལས་ བརྟག་དཔྱད་འབད་:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP འབྲེལ་མཐུད་ཚུ་གི་དོན་ལུ་ ཁྱོད་ཀྱི་མཐའ་མཇུག་གི་ཐིག་ལམ་འདི་ ད་ལྟོའི་ [Torii མཐའ་མཇུག་གི་ཐོ་བཀོད་དང་བསྡུར་འབད་](/dz/reference/torii-endpoints.md).

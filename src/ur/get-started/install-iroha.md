@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha 3 انسٹال کریں {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 اس صفحے میں Iroha 3 ٹول چین اور بائنری کے لئے موجودہ تنصیب ورک فلو کا احاطہ کیا گیا ہے جو `hyperledger-iroha/iroha` اپ اسٹریم ورک اسپیس کا استعمال کرتے ہوئے ہے۔
 
@@ -31,6 +33,7 @@ cd iroha
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 ایک چھوٹے سے آپریٹر پر توجہ مرکوز بلڈ کے لئے، صرف اہم بائنری مرتب کریں:
@@ -40,6 +43,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 نتیجے میں بائنریوں کو `target/debug/` یا `target/release/` پر لکھا جاتا ہے.
@@ -47,10 +51,10 @@ cargo build --release \
 ## تنصیب شدہ ٹولز کی تصدیق کریں {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 چار بائنری آپ عام طور پر استعمال کریں گے ہیں:

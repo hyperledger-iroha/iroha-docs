@@ -1,17 +1,19 @@
 ---
 translation_locale: my
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
+
 `iroha3d` သည် Iroha 3 network peer daemon ဖြစ်သည်။ Cargo package ကို `irohad` ဟုအမည်ပေးထားသည်၊ ထို့ကြောင့် ဘိုင်နရီကို အောက်ပါအတိုင်း source code အလုပ် copy မှခေါ်ယူပါ-
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 အများပြည်သူအတွက် Taira testnet အတွက် release image က `iroha3d_taira` ကို အသုံးပြုပါတယ်။ ၎င်းက တူညီတဲ့ CLI ကို လက်ခံပေမဲ့ ထပ်မံ single protocol-standard ကို ထိုးဖောက်ပေးတယ်။ Taira ကွင်းဆက်၊ validator, storage နှင့် runtime-signer profile ကိုဖွင့်ရန်။ ဤကဲ့သို့သော software execution environment credentials များကိုမဖွင့်ဘဲ Taira configuration ကိုစစ်ဆေးပါ။
@@ -108,5 +110,5 @@ iroha3d --fastpq-execution-mode gpu \
 အထက်ပါ option summary ကို လက်ရှိ `iroha3d` argument definition တွေနဲ့ စစ်ဆေးပါတယ်။ check-in လုပ်ထားတဲ့ help point-in-time data view ကို ၎င်းရဲ့ provenance status ကို စောင့်ဆိုင်းနေတုန်းမှာ ရည်ရွယ်ချက်အရ render မလုပ်ပါဘူး။ checkout အတွက် တိကျတဲ့ အကူအညီကို စစ်ဆေးဖို့ run:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

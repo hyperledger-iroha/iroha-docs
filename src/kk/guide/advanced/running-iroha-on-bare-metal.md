@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Таза темірде Iroha іске қосу {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл жұмыс үрдісін сіз желілік түйіндерді Docker Compose арқылы емес, тікелей хосттарда іске қосқыңыз келгенде пайдаланыңыз. Ағымдағы қайнар код ағашы сәйкес блокчейн бастамасын, желілік түйін конфигурацияларын, клиент конфигурациясын және бастау/тоқтату скрипттерін жазатын Kagami генераторларын қамтамасыз етеді.
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Бұл қамтамасыз етеді:
@@ -32,7 +35,7 @@ cargo build --release \
 Төрт түйінді Iroha 3 localnet жасаңыз:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Шығыс каталогында жасалған `genesis.json`, `genesis.signed.nrt`, желілік әріптес `config.toml` файлдары, `client.toml`, көмекші скрипттер және сол топтамаға арналған нақты командалары бар жасалған `README.md` бар.
@@ -52,8 +55,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 Жасалған клиент конфигурациясын пайдаланыңыз:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Жергілікті желіні тоқтату үшін:

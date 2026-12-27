@@ -21,7 +21,7 @@ created in [Launch Iroha 3](./launch-iroha.md):
 Show the top-level help:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 The CLI is organized into these top-level command groups:
@@ -113,7 +113,7 @@ iroha --config ./taira.client.toml \
 List all domains:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Ordinary domain creation uses the declarative alias planner; the `ledger
@@ -122,12 +122,12 @@ domain` command has no `register` subcommand. Prepare a secret-free
 onboarding service, then plan and apply it:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -139,14 +139,14 @@ network.
 Send a simple ping transaction:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Read a recent block or subscribe to block events:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Operator Commands
@@ -157,7 +157,7 @@ of `client.toml` and pass the owner-only file explicitly:
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -166,7 +166,7 @@ cargo run --bin iroha -- \
 Non-authoritative queue, pipeline, election, and lane diagnostics:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -175,7 +175,7 @@ cargo run --bin iroha -- \
 Highest and locked quorum certificates:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -184,7 +184,7 @@ cargo run --bin iroha -- \
 On-chain consensus parameters:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -200,5 +200,5 @@ cargo run --bin iroha -- \
 To regenerate a full Markdown help snapshot from the source checkout, run:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

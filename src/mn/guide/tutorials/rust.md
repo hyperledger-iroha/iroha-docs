@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Rust хэрэгжилт гол ажлын орчинд байрладаг бөгөөд Iroha 3 кодын сан дээр ажиллах хамгийн шууд арга хэвээр байна.
 
@@ -31,7 +33,7 @@ cargo build --workspace
 Багцалсан анхны тохиргоотой лавлах үйлчлүүлэгчийг ажиллуулна уу:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Оролдоно уу Taira Зөвхөн унших {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 Ижил ажлын орон зайнаас шалгаж, олон нийтийн Taira оношлогооны туслах программыг туршиж үзнэ үү:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 Та орон нутгийн CLI тусламжийн цаг үеийн өгөгдлийн харагдацыг дараах байдлаар дахин үүсгэж болно:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Тэмдэглэл {#notes}

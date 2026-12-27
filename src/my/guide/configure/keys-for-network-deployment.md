@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ကွန်ရက် ဖြန့်ချိခြင်းအတွက် သော့ချက်များ {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ကွန်ရက်တိုင်းမှာ ဖောက်သည်များ၊ ကွန်ယက်တူညီသူများအတွက် သီးခြားသော အဓိကပစ္စည်းတွေ လိုအပ်တယ်၊ blockchain genesis လက်မှတ်ထိုးခြင်း၊ NPoS သို့မဟုတ် Nexus ပရိုဖိုင်တွေအတွက်တော့ BLS အတည်ပြုသူ လက္ခဏာတွေပါ။
 
@@ -21,13 +23,13 @@ translation_engine: nllb-200-ct2
 ဒေသတွင်း (သို့) စမ်းသပ်မှု ဖြန့်ချိချက်များအတွက် Kagami သည် ဤဖိုင်အားလုံးကို စုပေါင်းထုတ်လုပ်ပါ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ရှိနေတဲ့ ကွန်ရက် (သို့) ပရိုဖိုင်အတွက် guide flow ကိုသုံးပါ။
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## ပုဂ္ဂိုလ်ရေး သော့စုံများ ဖန်တီးခြင်း {#generate-individual-key-pairs}
@@ -35,18 +37,18 @@ cargo run --bin kagami -- wizard
 `kagami keys` ကို standalone key material အတွက် အသုံးပြုပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS အတည်ပြုပစ္စည်းအတွက် ပိုင်ဆိုင်မှု သက်သေခံစာကို ထည့်သွင်းပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--seed-hex` ကို ပြန်လည်ဖန်တီးနိုင်သော ဖွံ့ဖြိုးတိုးတက်ရေးကိရိယာများအတွက် တိကျတဲ့ 32-byte hexadecimal လျှို့ဝှက်ချက်နှင့်သာအသုံးပြုပါ။ ထုတ်လုပ်မှု ဖြန့်ချိရန်အတွက် Kagami သည် operating-system randomness ကိုသုံး၍ ခွင့်ပြုထားသည့် ထိန်းသိမ်းမှု နယ်နိမိတ်သို့ မကုဒ်သွင်းသေးသော private key တင်ပို့မှုကို ရွှေ့ပါ။ အမိန့်က ပုဂ္ဂလိက သော့တွေကို ဘယ်တော့မှ ပုံနှိပ်မပေးဘူး။
+ဖွံ့ဖြိုးရေးအတွက် တူညီစွာ ပြန်လည်ဖန်တီးနိုင်သော စမ်းသပ်ဒေတာ လိုအပ်သည့်အခါတွင်သာ `--seed-hex` နှင့်အတူ ဆယ့်ခြောက်အခြေပြုကိန်းဖြင့် ဖော်ပြထားသော ၃၂ ဘိုက်တိတိရှိ လျှို့ဝှက်တန်ဖိုးကို သုံးပါ။ လက်တွေ့အသုံးပြုရာတွင် Kagami က စက်လည်ပတ်စနစ်၏ ကျပန်းတန်ဖိုးများကို သုံးနိုင်ရန် ယင်းရွေးချယ်မှုကို ချန်ထားပါ။ ထို့နောက် စာဝှက်မထားသော ကိုယ်ပိုင်သော့ဖိုင်ကို အတည်ပြုထားသော ထိန်းသိမ်းရာနေရာသို့ ရွှေ့ပါ။ ဤအမိန့်သည် ကိုယ်ပိုင်သော့များကို လုံးဝမဖော်ပြပါ။
 
 ## Network peer ကိုညီညွတ်မှု {#peer-consistency}
 

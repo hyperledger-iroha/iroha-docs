@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -37,6 +37,15 @@ Iroha აქტივი არის ციფრული ბალანს�
 - `value`: ბალანსი `Numeric`
 
 ანგარიშის მფლობელი არის კანონიკური და დომენების გარეშე. აქტივების განსაზღვრა შეიძლება იყოს პროექტირებული მონაცემთა სივრცე-კვალიფიციური დომენის ქვეშ, მაგალითად `payments.universal`.
+
+თავდაპირველად აქტივის განსაზღვრება ეკუთვნის იმ ანგარიშს, რომელმაც ის დაარეგისტრირა. საწყის ბლოკში ეს განსაზღვრება ხაზინას მიაკუთვნეთ, დომენი კი მეურვეს. საწყისი ბლოკის შემდეგ გამოშვების უფლებას ხაზინა ინარჩუნებს. დომენის გადაცემით მიმღები ვერ იძენს აქტივის გამოშვების უფლებას და კლიენტების ნაშთებიც ადგილზე რჩება.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## აქტივების ემისიის პოლიტიკა {#mintability}
 

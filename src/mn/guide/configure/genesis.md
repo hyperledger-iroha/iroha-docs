@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # блокчэйн уг эх {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 блокчэйн эхлэл анхны гинжийн төлвийг тодорхойлно. Засварлах боломжтой эх сурвалж нь JSON техникийн тунхаглал бөгөөд Iroha 3 зангилаа гарын үсэг зурсан Norito гүйлгээний файлыг хэрэглэдэг.
 
@@ -21,7 +23,7 @@ translation_engine: bing-translator-llm
 Эх репозитор нь `defaults/genesis.json` дээр анхны техникийн мэдүүлгийг ачиж өгдөг. Kagami-ээр үүсгэсэн сүлжээ өөрийн техникийн мэдүүлэг болон гарын үсэгтэй гүйлгээг гаралтын хавтсанд бичнэ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Тухайн хавтас дахь үүсгэсэн `README.md` нь сонгосон профайлд зориулсан яг ямар файлууд болон эхлүүлэх командуудыг бүртгэдэг.
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Манифестыг гараар зассан бол зангилаануудыг эхлүүлэхээс өмнө шалгаж, гарын үсэг зурна:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

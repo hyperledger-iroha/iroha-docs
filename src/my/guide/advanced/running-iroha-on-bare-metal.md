@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha Bare Metal ပေါ်တွင် ပြေးဆွဲနေသည် {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Docker Compose မှတစ်ဆင့်အစား host များတွင် network peers ကို တိုက်ရိုက် run လုပ်ချင်ပါက ဤ workflow ကိုအသုံးပြုပါ။ လက်ရှိ source tree သည် Kagami generator များကိုပေးသည်၊ ၎င်းတို့သည် blockchain genesis, network peer config, client config နှင့် start/stop scripts တို့ကိုရေးသားသည်။
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 ဒါကတော့:
@@ -32,7 +35,7 @@ cargo build --release \
 ၄- peer Iroha 3 localnet ကိုဖန်တီးပါ။
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Output directory မှာ generated `genesis.json`, `genesis.signed.nrt`, network peer `config.toml` files, `client.toml`, helper scripts နဲ့ အဲဒီ bundle အတွက် တိကျတဲ့ command တွေပါတဲ့ generated `README.md` ကို ထည့်ထားပါတယ်။
@@ -52,8 +55,8 @@ Network peer တစ်ခုစီကို systemd ကဲ့သို့သေ�
 Generated client configuration ကို အသုံးပြုပါ
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Generated localnet ကို:

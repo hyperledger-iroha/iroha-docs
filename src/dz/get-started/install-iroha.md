@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # གཞི་བཙུགས་འབད་ Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཤོག་ལེབ་འདི་གིས་ ཡར་འཕར་ `hyperledger-iroha/iroha` ལཱ་གི་ས་སྒོ་ལག་ལེན་འཐབ་སྟེ་ Iroha 3 ལག་ཆས་རིམ་སྒྲིག་དང་གཉིས་ལྡན་ཚུ་གི་དོན་ལུ་ ད་ལྟོའི་གཞི་བཙུགས་ལཱ་གི་རྒྱུན་རིམ་འདི་ཁྱབ་ཚུགསཔ་ཨིན།
 
@@ -30,6 +32,7 @@ cd iroha
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 བཀོལ་སྤྱོད་པ་ལུ་དམིགས་གཏད་བསྐྱེད་མི་བཟོ་བསྐྲུན་ཆུང་བ་ཅིག་གི་དོན་ལུ་ གཉིས་ལྡན་ངོ་མ་ཚུ་རྐྱངམ་ཅིག་བསྡུ་སྒྲིག་འབད།
@@ -39,6 +42,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 གྲུབ་འབྲས་གཉིས་ལྡན་ཚུ་ `target/debug/` ཡང་ན་ `target/release/` ལུ་བྲིས་ཡོདཔ་ཨིན།
@@ -46,10 +50,10 @@ cargo build --release \
 ## 4. གཞི་བཙུགས་འབད་མི་ ལག་ཆས་ཚུ་ བརྟག་ཞིབ་འབད་ {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ཁྱོད་ཀྱིས་སྤྱིར་བཏང་ལག་ལེན་འཐབ་ནི་ཨིན་པའི་གཉིས་ལྡན་བཞི་ནི།

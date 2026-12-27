@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 59f1d5f28f9b1aa95f19589b7707f47541de5db7b3b2982eed47757b69e1b643
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -56,6 +56,91 @@ Metaməlumat Iroha Təlimat əməliyyatları ilə dəyişdirilir:
 - [`RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) açarı çıxarır
 
 Əməliyyatı təqdim edən səlahiyyət prinsipi aktiv proqram icra mühitinin yoxlayıcısı tərəfindən tələb olunan icazəyə malik olmalıdır. Defolt icazə səthinə baxmaq üçün [İcazə Jetonları](/az/reference/permissions.md) səhifəsinə baxın.
+
+Kifayət qədər vəsaiti olan sınaq hesabından və yeni metaməlumat açarından istifadə edin. Yazma əməliyyatı əvvəlki dəyəri əvəz edir. Oxuma hüququnu metaməlumatı dəyişmək icazəsindən ayrıca yoxlayın. Hər bir nümunəni müstəqil işə salın və imzalama açarlarını yalnız icra zamanı ötürün.
+
+```bash
+printf '%s\n' '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+Rust dilindəki bu nümunə iki sahəni bir əməliyyatda bir hesabdan digərinə köçürür. Əvvəlki oxuma əməliyyatı ayrıca aparılır və təyinat hesabındakı dəyərlərin üzərinə yazıla bilər. Eyni vaxtda başqa yazma əməliyyatları mümkündürsə, icra zamanı dəyərləri gözlənilən dəyərlərlə tutuşdurun.
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+let fee = || FeePaymentIntent::authority(Vec::new(), None);
+let label: Name = "demoLabel".parse()?;
+let active: Name = "demoActive".parse()?;
+client.submit_all([
+    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+], fee())?;
+
+let account = client.client().query_single(FindAccountById::new(source.clone()))?;
+let mut changes = Vec::<InstructionBox>::new();
+for key in [label, active] {
+    let value = account.metadata().get(&key).cloned()
+        .ok_or_else(|| eyre::eyre!("missing source key"))?;
+    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+}
+client.submit_all(changes, fee())?;
+```
 
 ## Tədbirlər {#events}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # პრობლემების გადაჭრა განთავსების საკითხებში {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 ამ განყოფილებაში მოცემულია პრობლემების მოგვარების რჩევები Iroha 3 დანერგვისთვის. თუ პრობლემა არ არის აღწერილი აქ, დაგვიკავშირდით ტელეფონით [ტელეგრამი](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 ადგილობრივი და სატესტო დანერგვისთვის, სასურველია Kagami-ის მიერ შექმნილი არტეფაქტები ხელით დაწერილი ქსელური თანასწორი ფაილების ნაცვლად:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 გენერირებული დირექტორია შეიცავს ქსელის კვანძების კონფიგურაციას, ბლოკჩეინის წარმოქმნის მასალას, საწყისი სცენარებს და README Iroha 3 მშენებლობის ხაზისთვის.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 გამოიყენეთ კონფიგურაციის თვალსაზრისი, როდესაც დეიმონი კითხულობს ერთზე მეტ TOML ფენას:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker და კომპოზიტი {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 გენერირება შეადგინეთ მიმდინარე Kagami ადგილობრივი ქსელის გამოშვებიდან, ასე რომ ბრძანების ხაზის არგუმენტები და კონფიგურაციის ფაილები შეესაბამებიან ამოღებულ კოდს:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ Kubernetes- ისთვის, თითოეული ვალიდატ�
 კერძო ან ადგილობრივი Iroha 3 განთავსებისათვის, რომლებიც იყენებენ Nexus, SoraFS ან მრავალგზის ნაკადებს, უნდა დაიწყოს სტანდარტული დეიმონი Sora-ის პროფილის ჩართულობით:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 გამოიყენეთ იგივე პროფილი მუდმივად ერთი და იმავე ქსელში არსებული ვალიდატორების შორის.

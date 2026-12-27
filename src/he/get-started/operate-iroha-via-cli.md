@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,7 +26,7 @@ translation_engine: nllb-200-ct2
 הראו את העזרה הגבוהה ביותר:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI מאורגן לקבוצות הפיקוד הבאות:
@@ -108,18 +108,18 @@ iroha --config ./taira.client.toml \
 רשום את כל הדומנים:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 יצירת דומיין רגילה משתמשת בתכנן התכוונית הצהרת; לפקודה `ledger domain` אין פקודה תת `register`. להכין כוונה ללא סוד `AliasSetupPlanRequestV1` עבור `docs.universal` עם שירות SDK או חיבור, ולאחר מכן לתכנן וליישום אותה:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -128,14 +128,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 שלח עסקאות פינג פשוטות:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 קרא בלוק אחרון או לחתום על אירועים בלוק:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. פיקוד המפעיל {#_5-operator-commands}
@@ -145,7 +145,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -154,7 +154,7 @@ cargo run --bin iroha -- \
 אבחון לא־סמכותי של התור, שרשרת עיבוד העיבוד, הבחירות וה־lane:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -163,7 +163,7 @@ cargo run --bin iroha -- \
 תעודות קוורום גבוהים ביותר:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -172,7 +172,7 @@ cargo run --bin iroha -- \
 פרמטרים של הסכמה על שרשרת:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -183,10 +183,10 @@ cargo run --bin iroha -- \
 - [SDK לימודי הדרכה](/he/guide/tutorials/)
 - [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
 - [עבודה עם Iroha בינרים](/he/reference/binaries.md)
-- [קובץ README של ה־CLI](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/README.md)
 
 כדי לשחזר תמונת מצב מלאה של סיוע מרקדון מהמחאה המקורית, תפעול:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

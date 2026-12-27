@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 Rust დანერგვა ცხოვრობს ძირითად სამუშაო სივრცეში და რჩება ყველაზე პირდაპირი გზა Iroha 3 კოდის ბაზასთან მუშაობისთვის.
 
@@ -31,7 +33,7 @@ cargo build --workspace
 განახორციელეთ რეფერენციური კლიენტი ჩანთებული შეტყობინებით კლიენტის კონფიგურაციით:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## შეეცადეთ Taira მხოლოდ წაკითხვა {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 ამავე სამუშაო სივრცედან, სცადეთ საჯარო დიაგნოსტიკის დამხმარე Taira:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 თქვენ შეგიძლიათ რეგენერაცია ადგილობრივი CLI დახმარება წერტილის დროში მონაცემების ნახვა ერთად:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## შენიშვნები {#notes}

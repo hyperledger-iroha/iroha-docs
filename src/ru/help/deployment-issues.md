@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Устранение неполадок развертывания {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Этот раздел предлагает советы по устранению неполадок для развертываний Iroha 3. Если описанная проблема не соответствует вашей, свяжитесь с нами через [Телеграм](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Для локальных и тестовых развертываний предпочтительно использовать артефакты, сгенерированные Kagami, вместо вручную написанных файлов узлов сети:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Созданный каталог содержит конфигурации сетевых узлов, материалы генезиса блокчейна, стартовые скрипты и README для сборочной линии Iroha 3.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Используйте трассировку конфигурации, когда демон читает более одного слоя TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker и Compose {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Сгенерируйте Compose из текущего вывода локальной сети Kagami, чтобы аргументы командной строки и файлы конфигурации соответствовали выкачанному коду:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ docker compose -f ./docker-compose.yml up
 Частные или локальные развертывания Iroha 3, которые используют Nexus, SoraFS или многополосные потоки, должны запускать стандартный демон с включенным профилем Sora:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Используйте один и тот же профиль последовательно на всех валидаторах в одной сети.

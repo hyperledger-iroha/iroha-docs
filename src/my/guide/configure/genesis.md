@@ -1,14 +1,16 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # blockchain ပေါ်ထွန်းမှု {#genesis}
 
-blockchain genesis ကစတင်ကွင်းအခြေအနေကိုသတ်မှတ်သည်။ ပြင်ဆင်နိုင်သောအရင်းအမြစ်သည် JSON နည်းပညာထုတ်ပြန်ချက်ဖြစ်ပြီး Iroha 3 node သည် လက်မှတ်ထိုးထားသော Norito ငွေချေးမှု ဖိုင်ကိုသုံးစွဲသည်။
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
+
+ကနဦးဘလောက်သည် ကွင်းဆက်၏ အစအခြေအနေကို သတ်မှတ်သည်။ ပြင်ဆင်နိုင်သော မူရင်းဖိုင်မှာ JSON သတ်မှတ်ချက်ဖိုင် ဖြစ်ပြီး Iroha 3 စက်က လက်မှတ်ထိုးထားသော Norito ငွေလွှဲမှုဖိုင်ကို ဖတ်သုံးသည်။
 
 ::: details Default blockchain genesis နည်းပညာထုတ်ပြန်ချက်
 
@@ -18,10 +20,10 @@ blockchain genesis ကစတင်ကွင်းအခြေအနေကို�
 
 ## ဖိုင်များ {#files}
 
-`defaults/genesis.json` သို့ အလိုအလျောက် နည်းပညာထုတ်လွှင့်စာအုပ်ကို ပို့ပေးသည်။ Kagami မှ ထုတ်လုပ်သော ကွန်ရက်များသည် ၎င်းတို့၏ ကိုယ်ပိုင် နည်းပညာထုတ်လွှင့်စာအုပ်နှင့် လက်မှတ်ရေးထိုးထားသည့် ငွေချေးမှုများကို ထုတ်ကုန်ထုတ်လွှင့် စာရင်းထဲတွင် ရေးသားကြပါသည်။
+မူရင်းကုဒ်သိုလှောင်ရာတွင် ပုံသေသတ်မှတ်ချက်ဖိုင်ကို `defaults/genesis.json` ၌ ထည့်ပေးထားသည်။ Kagami ဖြင့် ဖန်တီးသော ကွန်ရက်များက မိမိတို့၏ သတ်မှတ်ချက်ဖိုင်နှင့် လက်မှတ်ထိုးထားသော ငွေလွှဲမှုကို ရလဒ်ဖိုင်တွဲတွင် သိမ်းသည်။
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ဒီစာရင်းထဲမှာ ဖန်တီးထားတဲ့ `README.md` ဟာ ရွေးချယ်ထားတဲ့ profile အတွက် တိကျတဲ့ file တွေနဲ့ launch command တွေကို မှတ်တမ်းတင်ပါတယ်။
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Technical Manifesto ကို လက်နဲ့ တည်းဖြတ်ရင် Network Peers တွေကို မစတင်ခင် validate နဲ့ sign လုပ်ပါ။
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

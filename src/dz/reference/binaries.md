@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: 226ec83d442a1423b8abffca0b99145965b1dcb181947a5571a46fe8f3dcf3f6
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -23,6 +23,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 དེ་ལས་ བཏོན་གཏང་གཉིས་ལྡན་ཚུ་ `target/release/` ནང་ལུ་འཐོབ་ཚུགས།
@@ -30,10 +31,10 @@ cargo build --release \
 བརྡ་བཀོད་ཁ་ཐོག་བརྟག་དཔྱད་འབད་ནི་ལུ་:
 
 ```bash
-./target/release/iroha3d --help
-./target/release/iroha3d_taira --help
-./target/release/iroha --help
-./target/release/kagami --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ## ཟུར་བཞག་ཁང་ནང་ལས་ ཐད་ཀར་དུ་འཐུ་འབད། {#run-directly-from-the-repository}
@@ -66,8 +67,8 @@ docker run -t hyperledger/iroha:dev kagami --help
 མཉམ་རོགས་འགོ་བཙུགས་ནིའི་དོན་ལུ་ ལོ་ཀཱལ་ནེཊི་ཅིག་བཟོ་བཏོན་འབད་ཞིནམ་ལས་ དང་པ་རང་ ཡིག་སྣོད་བརྩམས།
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

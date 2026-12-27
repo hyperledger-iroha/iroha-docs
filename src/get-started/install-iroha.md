@@ -1,5 +1,7 @@
 # Install Iroha 3
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 This page covers the current installation workflow for the Iroha 3 toolchain
 and binaries using the upstream `hyperledger-iroha/iroha` workspace.
 
@@ -25,6 +27,7 @@ Build everything:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 For a smaller operator-focused build, compile just the main binaries:
@@ -34,6 +37,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 The resulting binaries are written to `target/debug/` or `target/release/`.
@@ -41,10 +45,10 @@ The resulting binaries are written to `target/debug/` or `target/release/`.
 ## 4. Verify the Installed Tools
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 The four binaries you will usually use are:

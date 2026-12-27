@@ -24,6 +24,19 @@ For proof evidence over selected transparent execution effects, see
 transaction execution and builds deterministic proof batches for supported
 state transitions.
 
+With three leaves, the last hash moves up unchanged. The verifier needs one sibling hash and must authenticate both the root and the leaf count. Caching intermediate hashes saves work on later proofs. Check the execution result separately.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
+
 ## Try It on Taira
 
 Use the explorer routes to inspect recent public Taira blocks and transaction

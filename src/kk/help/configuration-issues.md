@@ -1,16 +1,26 @@
 ---
 translation_locale: kk
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Конфигурация мәселелерін түзету {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
+
 Бұл бөлімде Iroha 3 конфигурациясы үшін ақауды түзету бойынша кеңестер ұсынылған. Алдымен [пернелерді тексерді](./overview.md#check-the-keys) орындағаныңызға көз жеткізіңіз, өйткені бұл Iroha-тегі мәселелердің ең жиі кездесетін себебі болып табылады.
 
 Егер сіз кездесіп отырған мәселе мұнда сипатталмаған болса, бізбен [Телеграм](https://t.me/hyperledgeriroha) арқылы байланысыңыз.
+
+Өңдейтін жұмыс болмаса, тізбек бос блоктар жасамайды. Кезекте транзакциялар болса, валидаторлардың жүктемесін, сағаттардың синхрондалуын және желі байланысын тексеріңіз. Қол қойылған транзакцияның жарамдылық мерзімі мен кезектегі уақыт шегінің қысқасы қолданылады. Клиенттің күту уақыты одан ерте бітуі мүмкін. Қайта жібермес бұрын бастапқы транзакцияның хеші бойынша күйін тексеріңіз.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose орнатуда ескірген блокчейн негізі {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ Iroha бағдарламасының Docker Compose нұсқасын пайда�
 Мұндай мәселені шешу тәсілі Iroha пайдалануына байланысты. Егер бұл негізгі демонстрация болса және сізге желілік әріптес деректерін сақтау қажет болмаса, сәйкес localnet немесе Docker Compose пакетін Kagami арқылы қайта жасау керек:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Содан кейін ескі контейнер күйін жойып, қайта жасалған `genesis.signed.nrt`, желідегі серіктес `config.toml` файлдарынан және `client.toml` бастап қайта іске қосыңыз.

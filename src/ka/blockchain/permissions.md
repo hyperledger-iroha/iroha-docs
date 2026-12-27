@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 ნებართვის შემოწმებას ახორციელებს აქტიური აღმასრულებელი. დეფოლტურად აღმასრულებელმა უზრუნველყოფს ჩაშენებული ნებართვების ვალიდატორები და ტოქნის განსაზღვრები, ხოლო ქსელს შეუძლია შეცვალოს პოლიტიკა გამოყენებული აღმასრულებლის გაუმჯობესებით.
 
 ვალიდატორები უბრუნებენ დამტკიცების განაჩენს. ვალიდატორი შეიძლება დაუშვას ოპერაცია, უარყოს მას მიზეზით ან გადაიტოვოს ის, თუ ოპერაცია ამ ვალიდატორის მოქმედების ფარგლებს გარეთაა. შერჩეული მოსამართლე ამ განაჩენებს აერთიანებს იმის დასადგენად, შეიძლება თუ არა ინსტრუქციას, კითხვას ან გამოხატვას განაგრძო.
+
+აქტივის განსაზღვრების მფლობელს შეუძლია სახელფასო სამსახურს აქტივის გამოშვების უფლება მხოლოდ ერთი მიმღებისთვის მისცეს. შეამოწმეთ, რომ მეორე მიმღებისთვის ოპერაცია უარყოფილია და გაარკვიეთ, როლებით უფრო ფართო უფლებები ხომ არ გაიცა. თუ წესით თვით მფლობელსაც სჭირდება თანხმობა, შემსრულებლის პოლიტიკა აქტივის გამოშვების ყველა გზას უნდა მოიცავდეს.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## მხარდაჭერილი კითხვები {#supported-queries}
 

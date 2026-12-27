@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 を起動 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 このページでは、上流リポジトリのデフォルトワークスペース資産を使用して、Iroha 3 の現在のローカルネットワークフローについて説明します。
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 現在の Kagami コードから、4ピアのローカルネットを生成する:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 出力ディレクトリには、対応するネットワークピアの設定ファイル `genesis.json`、`genesis.signed.nrt`、`client.toml` およびヘルパースクリプトが含まれています。
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 コンテナ化された実行の場合、同じ localnet ディレクトリから Compose を生成します:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 バンドルされたクライアント設定にすぐに CLI を指すことができます：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus プロフィール {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Nexus プロファイルでネイティブネットワークピアを実行するには:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 そのプロフィールへの CLI アクセスには`defaults/nexus/client.toml`を使用してください。

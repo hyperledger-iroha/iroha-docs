@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Cryptographic Key များကို ထုတ်လုပ်ခြင်း {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 `kagami keys` ကိုသုံးပြီး Iroha 3 အတွက် client, network peer နှင့် validator key material များကို ဖန်တီးပါ။
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 Iroha အရင်းအမြစ်ကုဒ်အတွက် အလုပ်လက်မှတ်:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 မူရင်း directory ရှိပြီးသား ဖြစ်ရပါမယ်။ ရည်မှန်းချက်ဟာ အသစ် (သို့) လက်ရှိအသုံးပြုသူပိုင်ဆိုင်နေပြီဖြစ်ရပါမယ်။ `0700`, သင်္ကေတဆိုင်ရာ သံယောဇဉ်တွေ ကင်းလွတ်ပြီး အလွတ်ပါ။ `kagami` စာရေးသည် `public.key` နှင့် `private.key` mode နဲ့ `0600` key material တွေကို မနှိပ်ဘူး။ `--pop`, ဒါကလည်း ရေးထားတယ်။ `pop.hex`.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 သင့်ရဲ့ build က ထောက်ပံ့တဲ့ အယ်လ်ဂိုရစ်သမ်တွေကို တိကျစွာ စစ်ဆေးပါ
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## ဆုံးဖြတ်ချက်ချမှု ဖွံ့ဖြိုးတိုးတက်ရေး သော့ချက်များ {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 ပြန်လည်ဖန်တီးနိုင်သော စမ်းသပ်မှုလက်ရာများအတွက် ၆၄ hexadecimal စာလုံးအဖြစ် ကုဒ်သွင်းထားသော 32-byte မျိုးစေ့ကို ဖြတ်သန်းပါ။ ရွေးချယ်စရာ `0x` ကြိုတင်ကိန်းကို လက်ခံသည်:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 node နှင့် network peer consensus identity များကို အသုံးပြုခြင်း BLS- ပုံမှန် ခလုတ်များ။ BLS- ပုံမှန် သော့နဲ့ ပိုင်ဆိုင်မှု အထောက်အထား (PoP) နှင့်:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Full generated Kagami အကူအညီအတွက်-
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

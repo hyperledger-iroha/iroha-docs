@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 quraşdır {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu səhifə yuxarı axın `hyperledger-iroha/iroha` iş sahəsini istifadə edərək Iroha 3 alət dəsti və ikili faylların cari quraşdırma iş axışını əhatə edir.
 
@@ -31,6 +33,7 @@ Hər şeyi qurun:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Daha kiçik operator yönümlü bir quruluş üçün yalnız əsas ikilikləri tərtib edin:
@@ -40,6 +43,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Alınan ikili fayllar `target/debug/` və ya `target/release/` ünvanına yazılır.
@@ -47,10 +51,10 @@ Alınan ikili fayllar `target/debug/` və ya `target/release/` ünvanına yazıl
 ## 4. Quraşdırılmış Alətləri Yoxlayın {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Siz adətən istifadə edəcəyiniz dörd ikilik bunlardır:

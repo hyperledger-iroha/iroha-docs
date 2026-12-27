@@ -60,6 +60,91 @@ The authority submitting the transaction must have the permission required
 by the active runtime validator. For the default permission surface, see
 [Permission Tokens](/reference/permissions.md).
 
+Use a funded test account and a fresh key. A write overwrites the old value. Check read rights separately from permission to modify metadata. Run each example independently and pass signing keys only at runtime.
+
+```bash
+printf '%s\n' '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+This Rust example moves two fields between distinct accounts in one transaction. The earlier read is separate and the destination values can be overwritten. Check the expected values during execution if concurrent writes are possible.
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+let fee = || FeePaymentIntent::authority(Vec::new(), None);
+let label: Name = "demoLabel".parse()?;
+let active: Name = "demoActive".parse()?;
+client.submit_all([
+    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+], fee())?;
+
+let account = client.client().query_single(FindAccountById::new(source.clone()))?;
+let mut changes = Vec::<InstructionBox>::new();
+for key in [label, active] {
+    let value = account.metadata().get(&key).cloned()
+        .ok_or_else(|| eyre::eyre!("missing source key"))?;
+    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+}
+client.submit_all(changes, fee())?;
+```
+
 ## Events
 
 Data events are emitted when metadata changes. The generic event payload is

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -17,6 +17,19 @@ translation_engine: nllb-200-ct2
 关于保护隐私的资产流动,请参见 [匿名交易](./anonymous-transactions.md).匿名交易使用屏蔽的资产票据,承诺,取消符号和零知识证明,而不是公开账户到账户余额变化.
 
 对于选择透明执行效果的证据,请参见 [FastPQ](./fastpq.md). FastPQ 在正常交易执行后消耗了执行见证人,并为支持状态过渡构建了确定性证明批量.
+
+有三个叶节点时，最后一个哈希值原样上移。验证者只需要一个兄弟节点的哈希值，但必须同时验证根哈希和叶节点数量的真实性。缓存中间哈希值可以减少后续生成证明的计算量。请单独检查交易的执行结果。
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## 在 Taira 试看. {#try-it-on-taira}
 

@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # གློག་ཤུགས་གཏང་ཐབས། Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཤོག་ལེབ་འདི་གིས་ ཡར་འཕེལ་གྱི་མཛོད་ཁང་ལས་ སྔོན་སྒྲིག་ལཱ་གི་ས་སྒོ་རྒྱུ་དངོས་ཚུ་ལག་ལེན་འཐབ་སྟེ་ Iroha 3 གི་དོན་ལུ་ ད་ལྟོའི་ཉེ་གནས་ཡོངས་འབྲེལ་རྒྱུན་རིམ་བརྒྱུད་དེ་འགྱོཝ་ཨིན།
 
@@ -14,7 +16,7 @@ translation_engine: human-reviewed
 ད་ལྟོའི་ Kagami ཀོ་ཌ་ལས་ མཉམ་རོགས་བཞི་ལྡན་གྱི་ས་གནས་དྲ་རྒྱ་བཟོ།
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ཐོན་འབྲས་སྣོད་ཐོ་ནང་ མཐུན་སྒྲིག་འབད་མི་ མཉམ་རོགས་རིམ་སྒྲིག་ `genesis.json` `genesis.signed.nrt` `client.toml` དང་ གྲོགས་རམ་ཡིག་ཚུགས་ཚུ་ཡོདཔ་ཨིན།
@@ -28,7 +30,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 ཀོན་ཊེ་ནར་འབད་ཡོད་པའི་གཡོག་བཀོལ་ནིའི་དོན་ལུ་ ལོ་ཀཱལ་ནེཊི་སྣོད་ཐོ་གཅིག་ལས་ ཀམ་པོསི་འདི་ བཟོ་བཏོན་འབད།
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -61,7 +63,7 @@ curl http://127.0.0.1:8080/status/blocks
 ཁྱོད་ཀྱིས་དེ་འཕྲོ་ལས་ CLI བསྡུ་སྒྲིག་འབད་ཡོད་པའི་ ཞབས་ཏོག་ལེན་མི རིམ་སྒྲིག ལུ་བཏོན་ཚུགས།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus དཔྱད་ཡིག་ {#_3-nexus-profile}
@@ -71,7 +73,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Nexus གི་ཡིག་གཟུགས་དང་གཅིག་ཁར་ རང་ལུགས་ཀྱི་ འདྲ་མཉམ་ཅིག་ལག་ལེན་འཐབ་ནིའི་དོན་ལུ་:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 `defaults/nexus/client.toml` ལག་ལེན་འཐབ་ནི་དེ་ CLI ཌའི་ལོག་གི་ཁ་བྱང་ཨིན།

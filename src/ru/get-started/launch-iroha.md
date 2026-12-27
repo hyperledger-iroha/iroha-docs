@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Запуск Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 На этой странице описан текущий поток локальной сети для Iroha 3 с использованием стандартных ресурсов рабочей области из репозитория вверх по потоку.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Создайте локальную сеть из четырёх узлов на основе текущего кода Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Выходной каталог содержит соответствующие конфигурации сетевых пиров, `genesis.json`, `genesis.signed.nrt`, `client.toml`, и вспомогательные скрипты.
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Для запуска в контейнере сгенерируйте Compose из того же каталога localnet:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Вы можете сразу направить CLI на комплектную конфигурацию клиента:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Профиль {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Чтобы запустить локального сетевого узла с профилем Nexus:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Используйте `defaults/nexus/client.toml` для CLI доступа к этому профилю.

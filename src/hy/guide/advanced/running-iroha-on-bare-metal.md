@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha-ի գործարկում ֆիզիկական սերվերի վրա {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Օգտագործեք այս աշխատանքային հոսքը, երբ ցանկանում եք գործարկել հանգույցները ուղղակիորեն հյուրերի վրա, այլ ոչ թե Docker Compose միջոցով: Ներկայիս աղբյուրի ծառը տրամադրում է Kagami գեներատորներ, որոնք գրում են համընկնում genesis, peer config, client config եւ start / stop սցենարները:
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Սա բերում է հետեւյալը.
@@ -32,7 +35,7 @@ cargo build --release \
 Ստեղծեք չորս հանգույցային Iroha 3 տեղական ցանց.
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Արտադրանքի ցուցակը պարունակում է առաջադրված `genesis.json`, `genesis.signed.nrt`, հանգույցային `config.toml` ֆայլեր, `client.toml`, օգնական սցենարներ եւ առաջադրվող `README.md` ՝ այդ փաթեթի համար ճշգրիտ հրամաններով:
@@ -52,8 +55,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 Օգտագործեք ստեղծված հաճախորդի կարգավորումը.
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Սեղմեք ստեղծված տեղական ցանցը հետեւյալով.

@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 işə salın {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu səhifə yuxarı axın deposundan standart iş sahəsi aktivlərindən istifadə edərək Iroha 3 üçün mövcud lokal şəbəkə axını üzrə keçid edir.
 
@@ -15,7 +17,7 @@ Bu səhifə yuxarı axın deposundan standart iş sahəsi aktivlərindən istifa
 Cari Kagami kodundan dörd qonşulu yerli şəbəkə yaradın:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Çıxış qovluğu uyğun şəbəkə həmkar konfiqurasiyalarını, `genesis.json`, `genesis.signed.nrt`, `client.toml` və köməkçi skriptləri ehtiva edir.
@@ -29,7 +31,7 @@ Yerli test üçün yaranmış şəbəkə tərəfdaşlarını birbaşa işə sal�
 Konteynerləşdirilmiş iş üçün, eyni localnet qovluğundan Compose yaradın:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Siz dərhal CLI-i paketlənmiş müştəri konfiqurasiyasına yönəldə bilərsiniz:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Profil {#_3-nexus-profile}
@@ -72,7 +74,7 @@ Depo həmçinin `defaults/nexus/` altında SORA Nexus-yönümlü konfiqurasiya p
 Yerel şəbəkə iştirakçısını Nexus profili ilə işə salmaq üçün:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 O profilə CLI giriş üçün `defaults/nexus/client.toml` istifadə edin.

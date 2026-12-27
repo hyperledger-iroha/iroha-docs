@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Installer Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Cette page couvre le flux d'installation actuel pour la chaîne d'outils et les binaires Iroha 3 en utilisant l'espace de travail en amont `hyperledger-iroha/iroha`.
 
@@ -31,6 +33,7 @@ Construis tout :
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Pour une version plus petite axée sur l'opérateur, compilez uniquement les principaux binaires :
@@ -40,6 +43,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Les binaires résultants sont écrits dans `target/debug/` ou `target/release/`.
@@ -47,10 +51,10 @@ Les binaires résultants sont écrits dans `target/debug/` ou `target/release/`.
 ## 4. Vérifier les outils installés {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Les quatre fichiers binaires que vous utiliserez habituellement sont :

@@ -1,16 +1,26 @@
 ---
 translation_locale: ka
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # პრობლემების აღმოფხვრა კონფიგურაციის საკითხებში {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
+
 აღნიშნული განყოფილება გთავაზობთ Iroha 3 კონფიგურაციის პრობლემების მოგვარების რჩევებს. დარწმუნდით, რომ თქვენ [შეამოწმე გასაღები.](./overview.md#check-the-keys) პირველ რიგში, რადგან ეს არის ყველაზე გავრცელებული პრობლემების წყარო Iroha.
 
 თუ თქვენთან არსებული პრობლემა აქ არ არის აღწერილი, დაგვიკავშირდით [ტელეგრამი](https://t.me/hyperledgeriroha).
+
+უმოქმედო ჯაჭვი ცარიელ ბლოკებს არ ქმნის. თუ რიგში სამუშაოა, შეამოწმეთ ვალიდატორების დატვირთვა, საათების სიზუსტე და ქსელთან კავშირი. მოქმედების ვადას განსაზღვრავს ხელმოწერით დამოწმებულ ვადასა და რიგის დროით შეზღუდვას შორის უმოკლესი. კლიენტის ლოდინის დრო შეიძლება უფრო ადრე ამოიწუროს. ხელახლა ცდამდე თავდაპირველი ჰეშით შეამოწმეთ ტრანზაქცია.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## მოძველებული ბლოკჩეინის გენეზისი Docker Compose დანერგვაზე {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 ასეთი პრობლემის აღმოფხვრის გზა დამოკიდებულია Iroha გამოყენებაზე. თუ ეს არის ძირითადი დემო და თქვენ არ გჭირდებათ ქსელის კვანძების მონაცემების შენახვა, რეგენერირეთ შესაბამისი ლოკალურ ქსელზე ან Docker Compose ბუნდლი Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 შემდეგ ამოიღეთ ძველი კონტეინერის მდგომარეობა და განახორციელეთ რეგენერირებული `genesis.signed.nrt`, ქსელის კვანძი `config.toml` ფაილებისა და `client.toml` ფაილებიდან.

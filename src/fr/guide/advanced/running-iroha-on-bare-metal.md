@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Exécution de Iroha sur du matériel nu {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Utilisez ce flux de travail lorsque vous souhaitez exécuter des pairs réseau directement sur les hôtes plutôt que via Docker Compose. L'arborescence source actuelle fournit des générateurs Kagami qui écrivent la genèse de blockchain correspondante, les configurations des pairs réseau, la configuration du client et les scripts de démarrage/arrêt.
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Ceci produit :
@@ -32,7 +35,7 @@ Ceci produit :
 Générez un localnet à quatre pairs Iroha 3 :
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Le répertoire de sortie contient les fichiers générés `genesis.json`, `genesis.signed.nrt`, réseau pair `config.toml`, `client.toml`, les scripts d'aide, et un `README.md` généré avec les commandes exactes pour ce lot.
@@ -52,8 +55,8 @@ Si vous devez connecter chaque pair réseau à un gestionnaire de processus tel 
 Utilisez la configuration client générée :
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Arrêtez le réseau local généré avec :

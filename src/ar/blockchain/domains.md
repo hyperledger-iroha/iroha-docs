@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # النطاقات {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 النطاقات هي مساحات أسماء مسماة مسجلة في `World`. في نموذج البيانات الحالي Iroha 3 يتم تأهيل النطاق بواسطة مساحة البيانات الأصلية له، لذا فإن معرف البروتوكول القياسي الوحيد هو:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 على سبيل المثال، `payments.universal` يسمي المجال `payments` داخل مساحة البيانات `universal`.
+
+يمكن لكل من مصرفين أن يمتلك نطاقًا مستقلًا في مساحة بيانات واحدة، وينطبق الأمر نفسه على الفروع. ويمكن لبرنامج مكافآت مشترك أن يعهد بإدارة نطاقه إلى حساب واحد. حدّد الحساب المرتبط بكل اسم مستعار على حدة. فتطابق الأسماء المحلية وحده لا يثبت أنها تشير إلى الحساب نفسه.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## هيكل {#structure}
 
@@ -34,15 +49,15 @@ domain.dataspace
 أنشئ نية `AliasSetupPlanRequestV1` خالية من الأسرار مع SDK أو خدمة الإعداد، ثم اجعل CLI يخطط لها مقابل الحالة الحية ويقدّم هذا الخطة بالضبط:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 النوايا تحدد `payments.universal`, مساحتها الرقمية، بروتوكول واحد-القياسي I105 المالك، مدة استحواذ الإيجار، وصاحب السياسة الحالية/حارس التحقق من سعر الرسوم-الدفع. المخطط API نقطة النهاية هي `POST /v1/aliases/setup/plan`; الخطة المرجعة مرتبطة بالسلسلة، تفويض المعاملة الهوية، حالة دفتر سلسلة الكتل، والموعد النهائي. لا يزال استخدام إزالة النطاق [`Unregister`](/ar/blockchain/instructions.md#un-register).

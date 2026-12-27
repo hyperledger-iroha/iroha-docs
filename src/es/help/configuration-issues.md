@@ -1,16 +1,26 @@
 ---
 translation_locale: es
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Solución de problemas de configuración {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
+
 Esta sección ofrece consejos para resolver problemas de configuración de Iroha 3. Asegúrese de [revisar primero las claves](./overview.md#check-the-keys), pues son la causa más habitual de problemas en Iroha.
 
 Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
+
+Una cadena inactiva no produce bloques vacíos. Si hay trabajo en cola, compruebe la carga, los relojes y la conectividad de los validadores. Se aplica el plazo más corto entre la vigencia firmada y el límite de la cola. La espera del cliente puede terminar antes. Consulte el hash original antes de volver a intentarlo.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Génesis desactualizado en una configuración de Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ Verifique el fallo con estos pasos:
 La forma de solucionar un problema de este tipo depende del uso de Iroha. Si se trata de una demostración básica y no necesita conservar los datos de los pares de la red, regenere una red local coincidente o un paquete Docker Compose con Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Luego, elimine el estado del contenedor antiguo y reinicie a partir de los archivos regenerados `genesis.signed.nrt`, `config.toml` de pares de red y `client.toml`.

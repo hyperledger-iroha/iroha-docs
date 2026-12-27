@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # تخزين المفاتيح التشفيرية {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يمكن للمفتاح الخاص تفويض كل إجراء مسموح به لصاحبه المصرح. لا تشارك المفتاح الخاص أبدًا. احمِ مواد البذرة، وأسرار الاسترداد، والرموز الحاملة، وملفات المفاتيح المصدرة بنفس القدر من الحرص.
 
@@ -25,7 +27,7 @@ translation_engine: bing-translator-llm
 للتطوير المحلي، أو الاختبارات المُتحكم بها، أو تسليم الأمان الآمن، يمكن تصدير مفتاح إلى ملف محدود الأذونات. على نظام يونيكس المدعوم، قم بإنشاء دليل مفتاح جديد باستخدام `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 يجب أن يكون الدليل الأب موجودًا. يجب أن يكون الهدف جديدًا أو مملوكًا بالفعل للمستخدم الحالي، الوضع `0700`، خاليًا من الروابط الرمزية وفارغًا. Kagami يكتب `public.key` و`private.key` بوضع `0600`؛ `--pop` أيضًا يكتب `pop.hex`. يفشل الأمر على المنصات التي لا يمكن فيها لـ Kagami فرض قواعد نظام الملفات الخاصة بالمالك فقط.

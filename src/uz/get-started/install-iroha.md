@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 ni o'rnatish {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Ushbu sahifa Iroha 3 asboblar toʻplami va baytlar fayllarini yuqori darajadagi `hyperledger-iroha/iroha` ish maydoni orqali hozirgi oʻrnatish ish jarayonini qamrab oladi.
 
@@ -31,6 +33,7 @@ Hammamizni qur:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Kichikroq operatorga yo'naltirilgan qurilish uchun, faqat asosiy binar fayllarni kompilyatsiya qiling:
@@ -40,6 +43,7 @@ cargo build --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Hosil bo'lgan ikkilik fayllar `target/debug/` yoki `target/release/` ga yoziladi.
@@ -47,10 +51,10 @@ Hosil bo'lgan ikkilik fayllar `target/debug/` yoki `target/release/` ga yoziladi
 ## 4. O‘rnatilgan Asboblarni Tekshiring {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Siz odatda ishlatasiz to'rtta ikkilik fayllar quyidagilar:

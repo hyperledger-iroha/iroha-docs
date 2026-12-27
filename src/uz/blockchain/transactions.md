@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -17,6 +17,19 @@ Yakunlangan blokka qabul qilingan tranzaksiya bajarish natijasi, jumladan bajari
 Maxfiylikni saqlab turadigan aktivlar harakatlari uchun [Anonim tranzaksiyalar](./anonymous-transactions.md)-ni ko'ring. Anonim tranzaksiyalarda ommaviy hisobvaraqdan hisobvaraqqa balans o'zgarishlari o'rniga himoya qilingan aktiv notlari, majburiyatlar, bekor qilish belgilari va nol bilimli dalillar ishlatiladi.
 
 Tanlangan oshkora bajarish ta’sirlari ustidagi isbot dalillari uchun [FastPQ](./fastpq.md) bo‘limiga qarang. FastPQ odatiy tranzaksiya bajarilishidan keyin bajarish guvohlarini qabul qilib, qo‘llab-quvvatlanadigan holat o‘tishlari uchun deterministik isbot to‘plamlarini tuzadi.
+
+Daraxtda uchta barg bo‘lsa, oxirgi xesh yuqori bosqichga o‘zgarishsiz o‘tadi. Tekshiruvchiga bir ota tugunga mansub qo‘shni tugunning xeshi kerak. U daraxt ildizining ham, barglar sonining ham haqiqiyligini tasdiqlashi lozim. Oraliq xeshlarni keshda saqlash keyingi isbotlar uchun zarur hisoblashlarni kamaytiradi. Bajarilish natijasini alohida tekshiring.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Taira da sinab ko‘rish {#try-it-on-taira}
 

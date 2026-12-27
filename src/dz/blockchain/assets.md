@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -36,6 +36,15 @@ Iroha རྒྱུ་དངོས་འདི་རྩིས་ཐོ་གི�
 - `value`: a `Numeric` ལྷག་ལུས་
 
 རྩིས་ཐོ་བདག་འཛིན་དེ་ ཀན་ནོ་སི་དང་ ཌོ་མེནམེད་ཡོདཔ་ཨིན། རྒྱུ་དངོས་གི་འགྲེལ་བཤད་འདི་ ཌེ་ཊའི་ས་ཁོངས་ནང་ ཁྱད་ཚད་ཅན་གྱི་ ཌོ་མེན་ནང་ལུ་ བརྟག་དཔྱད་འབད་བཏུབ། དཔེ་འབད་བ་ཅིན་ `payments.universal`.
+
+འགོ་དང་པ་རྒྱུ་དངོས་ཀྱི་ངེས་ཚིག་འདི་ཐོ་བཀོད་འབད་མི་རྩིས་ཁྲ་གི་བདག་དབང་ཨིན། འགོ་ཐོག་གི་བཀག་ཚན་ནང་ངེས་ཚིག་འདི་བང་མཛོད་ལུ་དང་ ཌོ་མེན་འདི་བདག་འཛིན་པ་ལུ་སྤྲོད། འགོ་ཐོག་གི་བཀག་ཚན་གྱི་ཤུལ་ལས་ཡང་བང་མཛོད་ལུ་འགྲེམ་སྤེལ་གྱི་དབང་ཚད་ཡོད། ཌོ་མེན་སྤོ་སྟེ་རྒྱུ་དངོས་གསརཔ་བཟོ་ནིའི་ཐོབ་དབང་མི་འཐོབ་ལ་ ཚོང་མགྲོན་པའི་དངུལ་ལྷག་ཡང་མི་སྤོ།
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## བཟོ་སྐྲུན་འབད་ཚུགསཔ་ {#mintability}
 

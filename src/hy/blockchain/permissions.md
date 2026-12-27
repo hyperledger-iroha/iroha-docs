@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 Թույլտվությունների ստուգումները իրականացվում են ակտիվ կատարողի կողմից: Նախնական կատարողը տրամադրում է ներկառուցված թույլտվության հավաստագրիչները եւ տոկենների սահմանումները, եւ ցանցը կարող է քաղաքականությունը փոխել այն գործադրողին թարմացնելով, որը օգտագործում է.
 
 Վավերացողները վերադարձնում են վավերացման դատավճիռ: Վավերացողը կարող է թույլ տալ գործողություն, մերժել այն պատճառներով կամ բաց թողնել այն, եթե գործողությունը գտնվում է վավերացողի շրջանակից դուրս: Ընտրված դատավորը միավորում է այդ դատավճռները ՝ որոշելու համար, թե արդյոք հրահանգը, հարցումը կամ արտահայտումը կարող են շարունակվել:
+
+Սահմանման սեփականատերը կարող է աշխատավարձի հաշվարկման բաժնին թույլ տալ ակտիվ թողարկել միայն մեկ ստացողի համար։ Փորձարկեք, որ երկրորդ ստացողի համար թողարկումը մերժվի, և ստուգեք՝ արդյոք դերերի միջոցով ավելի լայն իրավունքներ են տրվել։ Եթե կանոնը նույնիսկ սեփականատիրոջից է պահանջում հաստատում ստանալ, կատարողի քաղաքականությունը պետք է ընդգրկի թողարկման բոլոր ուղիները։
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Աջակցված հարցումներ {#supported-queries}
 

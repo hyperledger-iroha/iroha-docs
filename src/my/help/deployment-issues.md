@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ဖြန့်ချိမှု ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha 3 deployments များအတွက်ပြဿနာဖြေရှင်းရေး အကြံပေးချက်များကို ဤအခန်းတွင်ဖော်ပြထားပါသည်။ သင်တွေ့နေရတဲ့ ပြဿနာကို ဒီမှာ ဖော်ပြခြင်းမရှိပါက [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့နှင့် ဆက်သွယ်ပါ။
 
@@ -15,7 +17,7 @@ Iroha 3 deployments များအတွက်ပြဿနာဖြေရှင
 ဒေသတွင်း (သို့) စမ်းသပ်မှု အကောင်အထည်ဖော်မှုအတွက် Kagami မှထုတ်လုပ်ထားသော လက်ကိုင်ရေးသားထားတဲ့ ကွန်ရက် peer ဖိုင်တွေအစား ရှေးဟောင်းပစ္စည်းတွေကို ဦးစားပေးပါ။
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Generated directory တွင် network peer config များ၊ blockchain genesis ပစ္စည်းများ၊ start script များနှင့် README အတွက် Iroha 3 build line များပါဝင်သည်။
@@ -27,14 +29,14 @@ Generated directory တွင် network peer config များ၊ blockchain 
 - `iroha3d --config <path>` အချက်အလက်များကို ကွန်ရက် peer's own TOML ဖိုင်တွင် ထည့်သွင်းထားပါသည်။
 - `public_key` နဲ့ `private_key` တို့ဟာ Network Peer Config ထဲမှာ တူညီတဲ့ Key Pair တစ်ခုတည်းပါ။
 - `genesis.public_key` ကတော့ blockchain Genesis Transaction ကို လက်မှတ်ရေးထိုးဖို့ အသုံးပြုခဲ့တဲ့ သော့နဲ့ တူပါတယ်။
-- validator network peer identities use BLS-Normal keys, and `trusted_peers_pop` contains proof of possession entries for the local key and trusted network peers.
+- အတည်ပြုစက်များ၏ ကွန်ရက်အထောက်အထားအတွက် BLS-Normal သော့များကို သုံးသည်။ `trusted_peers_pop` တွင် မိမိစက်နှင့် ယုံကြည်ရသော အဖော်စက်များ၏ သော့ပိုင်ဆိုင်မှု သက်သေများ ပါဝင်သည်။
 - Torii နှင့် P2P အတွက်ဆိပ်ကမ်းများကို အခြားလုပ်ငန်းစဉ်တစ်ခုဖြင့် ချည်နှောင်ထားခြင်း မရှိပါ။
 - Kura store directory ဟာ တူညီတဲ့ ကွင်းဆက်ထဲ ပါဝင်ပြီး အခြားကွန်ရက် ပရိုဖိုင်တစ်ခုကနေ ကူးယူထားတာ မဟုတ်ဘူး။
 
 Daemon က TOML အလွှာတစ်ခုထက်ပိုပြီးဖတ်တဲ့အခါ config tracing ကိုသုံးပါ။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker နှင့် Composite {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Generate Current Kagami localnet output မှပေါင်းစပ်ပါ command line arguments နှင့် config files များသည် check-out code ကိုက်ညီစေရန်:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ Capsule တစ်ခုကို ထပ်ခါထပ်ခါ restart လု�
 Nexus၊ SoraFS သို့မဟုတ် multi-lane စီးဆင်းမှုများကို အသုံးပြုသော ပုဂ္ဂလိက (သို့) ဒေသတွင်း Iroha 3 ဖြန့်ချိမှုများတွင် Sora profile ကို ဖွင့်ထားသည့် ပုံမှန် daemon ကို စတင်သင့်ပါသည်။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 ကွန်ရက်တစ်ခုတည်းရှိ validator များအကြားမှာ တူညီသော profile ကို တစ်ချိန်လုံးအသုံးပြုပါ။

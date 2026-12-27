@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ドメイン {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 ドメインは、`World` に登録された名前空間です。現在の Iroha 3 データモデルでは、ドメインはその親データスペースによって識別されるため、標準的な識別子は次の通りです:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 例えば、`payments.universal` は `universal` データスペース内の `payments` ドメインの名前を付けます。
+
+同じデータスペース内で、2つの銀行がそれぞれ別のドメインを所有できます。支店ごとにドメインを持つこともできます。共同のポイントプログラムでは、1つのアカウントにドメインの管理を任せられます。エイリアスは個別に解決してください。ローカル名が一致するだけでは、同じアカウントを指すとは限りません。
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## 構造 {#structure}
 
@@ -34,15 +49,15 @@ domain.dataspace
 シークレットなしの `AliasSetupPlanRequestV1` インテントを SDK またはオンボーディングサービスで作成し、その後 CLI に実際の状態に対してそれを計画させ、正確な計画を提出させます:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 インテントは識別します `payments.universal`, それの数値データ空間、標準 I105 所有者、賃貸取得期間、そして現在のポリシー／支払い料金の価格確認ガード。プランナー API エンドポイントは `POST /v1/aliases/setup/plan`; 返されたプランはチェーンにバインドされ、トランザクションの承認が行われます アイデンティティ、ブロックチェーン台帳の状態、および期限。ドメインの削除は引き続き使用されます [`Unregister`](/ja/blockchain/instructions.md#un-register).

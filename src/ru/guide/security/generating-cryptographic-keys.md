@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Генерация криптографических ключей {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Используйте `kagami keys` для генерации ключевого материала клиента, сетевого узла и валидатора для Iroha 3.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Из рабочей копии исходного кода Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Родительский каталог должен уже существовать. Цель должна быть новой или уже принадлежать текущему пользователю, иметь режим `0700`, не содержать символических ссылок и быть пустой. `kagami` записывает `public.key` и `private.key` с режимом `0600` и не выводит ключевой материал. С `--pop` он также записывает `pop.hex`.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Проверьте точные алгоритмы, поддерживаемые вашей сборкой, с помощью:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Детерминированные ключи разработки {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Для воспроизводимых артефактов теста передайте 32-байтовый сид, закодированный в виде 64 шестнадцатеричных символов. Допускается необязательный префикс `0x`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 идентификаторы согласия узлов и сетевых участников используют BLS-нормальные ключи. Сгенерируйте BLS-нормальный ключ и доказательство владения (PoP) с помощью:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Для полной сгенерированной помощи Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # Կրիպտոգրաֆիկ բանալիները պահելը {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Անձնական բանալին կարող է հաստատել իր լիազորությանը թույլատրված ցանկացած գործողություն։ Երբեք մի կիսվեք անձնական բանալիով։ Seed նյութը, վերականգնման գաղտնիքները, bearer token-ները և արտահանված բանալու ֆայլերը պաշտպանեք նույն խնամքով։
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 Տեղային մշակման, վերահսկվող թեստերի կամ անվտանգ պահառության փոխանցման համար բանալին կարելի է արտահանել սահմանափակ թույլտվություններով ֆայլ։ Աջակցվող Unix հարթակում `kagami`-ով ստեղծեք բանալիների նոր գրացուցակ․
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ծնող գրացուցակը պետք է գոյություն ունենա։ Նպատակային գրացուցակը պետք է լինի նոր կամ պատկանի ընթացիկ օգտատիրոջը, ունենա `0700` ռեժիմ, չպարունակի խորհրդանշական հղումներ և լինի դատարկ։ Kagami-ն `public.key` և `private.key` ֆայլերը գրում է `0600` ռեժիմով, իսկ `--pop`-ը նաև գրում է `pop.hex`։ Այն հարթակներում, որտեղ Kagami-ն չի կարող պարտադրել միայն սեփականատիրոջ համար նախատեսված ֆայլային համակարգի կանոնները, հրամանն ավարտվում է սխալով։

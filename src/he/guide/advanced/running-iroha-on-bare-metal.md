@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # פועלים Iroha על מתכת עירומה {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 השתמש בזרם העבודה הזה כאשר אתה רוצה להפעיל צמתים ישירות במארחים במקום דרך Docker Compose. עץ המקור הנוכחי מספק Kagami גנרטורים שכתבים תואמת בראשית, קונפיגיות צמתים, הקונפיגית לקלינט, ו- start/stop סקרפטים.
 
@@ -19,6 +21,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 זה מייצר:
@@ -32,7 +35,7 @@ cargo build --release \
 ליצור רשת מקומית של ארבעה צמתים Iroha 3:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 קובץ ההוצא מכיל את הקבצים המופעלים `genesis.json`, `genesis.signed.nrt`, קבצים צמתים `config.toml`, `client.toml`, תסריטים עוזרים, ו- `README.md` עם פקודות מדויקות עבור חבורת זו.
@@ -52,8 +55,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 השתמשו בהגדרת הלקוח המוצא:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 עצור את הרשת המקומית המיוצרת עם:

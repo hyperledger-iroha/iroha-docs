@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # استكشاف مشكلات النشر وإصلاحها {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يقدم هذا القسم نصائح لحل المشكلات المتعلقة بنشر Iroha 3. إذا لم يتم وصف المشكلة التي تواجهها هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 للنشر المحلي والاختباري، يُفضل استخدام القطع البرمجية المولَّدة بواسطة Kagami بدلاً من ملفات نظراء الشبكة المكتوبة يدويًا:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 يحتوي الدليل المُنشأ على تكوينات الأقران الشبكيين ومواد التأسيس للبلوكتشين وبرامج البدء و README لخط البناء Iroha 3.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 استخدم تتبع الإعدادات عندما يقرأ الشيطان أكثر من طبقة TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker وتأليف {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 قم بإنشاء Compose من ناتج localnet الحالي Kagami بحيث تتطابق وسائط سطر الأوامر وملفات التكوين مع الكود الذي تم التحقق منه:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ docker compose -f ./docker-compose.yml up
 ينبغي لعمليات النشر الخاصة أو المحلية Iroha 3 التي تستخدم Nexus، SoraFS، أو التدفقات متعددة المسارات أن تبدأ الخادم القياسي مع تمكين ملف تعريف Sora:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 استخدم نفس الملف الشخصي بشكل متسق عبر المصادقين في نفس الشبكة.

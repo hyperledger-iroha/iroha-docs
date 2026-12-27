@@ -1,11 +1,13 @@
 ---
 translation_locale: hy
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 # Տեղադրման խնդիրների լուծումը {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս բաժինը առաջարկում է խնդիրների լուծման խորհուրդներ Iroha 3 տեղակայումների համար: Եթե խնդիրը չի նկարագրվել այստեղ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha).
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2
 Տեղական եւ փորձարկման տեղակայման համար նախընտրեք Kagami կողմից ստեղծված արվեստի գործիքներ ձեռքով գրված զուգահեռ ֆայլերի փոխարեն.
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Ստեղծված ցուցակը պարունակում է հանգույցների կոնֆիգներ, գենեզի նյութեր, սկիզբային գրառումներ եւ README ՝ Iroha 3 կառուցման գծի համար:
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Օգտագործեք config tracing, երբ daemon- ը կարդում է ավելի քան մեկ TOML շերտ.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker եւ Համադրում {#docker-and-compose}
@@ -41,8 +43,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Compose-ը ստեղծեք Kagami-ի ընթացիկ localnet ելքից, որպեսզի հրամանի տողի փաստարկներն ու կոնֆիգուրացիայի ֆայլերը համապատասխանեն ստուգված կոդին․
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -71,7 +73,7 @@ Kubernetes-ի դեպքում յուրաքանչյուր վավերացնող դ�
 Հատուկ կամ տեղական Iroha 3 տեղակայումները, որոնք օգտագործում են Nexus, SoraFS կամ բազմակողմանի հոսքերը, պետք է սկսեն ստանդարտ դեյմոնը՝ Սորա պրոֆիլը հնարավորություն տալով.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Օգտագործեք նույն պրոֆիլը միեւնույն ցանցի վավերացողների միջեւ:

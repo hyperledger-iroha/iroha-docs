@@ -1,5 +1,7 @@
 # Hot Reload Iroha in a Docker Container
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Use hot reload only for local debugging. For normal local development, prefer
 rebuilding the image or restarting the generated Docker Compose stack from a
 fresh Kagami bundle.
@@ -30,8 +32,8 @@ signed genesis bundle, and start again:
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

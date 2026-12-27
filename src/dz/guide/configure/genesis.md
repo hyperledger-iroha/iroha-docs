@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # འགོ་ཐོག ༡. {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 འགོ་ཐོག གིས་ འགོ་ཐོག་རིམ་སྒྲིག་གནས་སྟངས་འདི་ ངེས་ཚིག་བརྗོད་དོ་ཡོདཔ་ཨིན།ཞུན་དག་འབད་བཏུབ་པའི་འབྱུང་ཁུངས་འདི་ ༡ ཨིན། JSON གསལ༌སྟོན༌འབད༌ནི, དང་ གཅིག། Iroha 3 མཐུད་མཚམས གིས་མིང་རྟགས་བཀོད་ཡོད་པའི་ཅིག་ཟ་སྤྱོད་འབདཝ་ཨིན། Norito ཚོང་འབྲེལ་ཡིག་སྣོད།
 
@@ -20,7 +22,7 @@ translation_engine: human-reviewed
 ཡར་འཕེལ་གྱི་མཛོད་ཁང་གིས་ སྔོན་སྒྲིག་གསལ་སྟོན་ཅིག་ ༡ ལུ་གཏངམ་ཨིན། `defaults/genesis.json`. Kagami-བཟོ་བཏོན་འབད་ཡོད་པའི་ཡོངས་འབྲེལ་ཚུ་གིས་ ཁོང་རའི་གསལ་སྟོན་དང་མིང་རྟགས་བཀོད་ཡོད་པའི་ཚོང་འབྲེལ་འདི་ ནང་ལུ་བྲིས། ཐོན་འབྲས་སྣོད་ཐོ་འདི་:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 སྣོད་ཐོ་དེ་ནང་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `README.md` གིས་ སེལ་འཐུ་འབད་ཡོད་པའི་གསལ་སྡུད་ཀྱི་དོན་ལུ་ ཡིག་སྣོད་གཏན་གཏན་ཚུ་ཐོ་བཀོད་འབདཝ་ཨིནམ་དང་ བརྡ་བཀོད་ཚུ་འགོ་བཙུགསཔ་ཨིན།
@@ -42,8 +44,8 @@ public_key = "ed0120..."
 ཁྱོད་ཀྱིས་ལག་ཐོག་ལས་ གསལ་བསྒྲགས་ཅིག་ཞུན་དག་འབད་བ་ཅིན་ མཉམ་རོགས་འགོ་མ་བཙུགས་པའི་ཧེ་མ་ བདེན་དཔྱད་འབད་དེ་ མིང་རྟགས་བཀོད་དགོ།
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

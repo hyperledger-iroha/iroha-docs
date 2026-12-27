@@ -1,16 +1,26 @@
 ---
 translation_locale: he
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # פתרון בעיות בהסדרות {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
+
 חלק זה מציע עצות פתרון בעיות עבור הגדרת Iroha 3. ודא שאתה [ בדק את המפתחות](./overview.md#check-the-keys) קודם כל, כי זה מקור הבעיה הנפוץ ביותר ב Iroha.
 
 אם הבעיה שאתם חווים אינה מתוארת כאן, התקשרו אלינו באמצעות [טלגרם ](https://t.me/hyperledgeriroha).
+
+כאשר אין עבודה, השרשרת אינה מייצרת בלוקים ריקים. אם יש פעולות בתור, בדקו את העומס על המאמתים, את השעונים שלהם ואת החיבור שלהם לרשת. משך התוקף הוא הקצר מבין משך התוקף החתום ומגבלת הזמן בתור. זמן ההמתנה של הלקוח עשוי להסתיים לפני פקיעת התוקף. לפני ניסיון חוזר בדקו את מצב העסקה באמצעות ערך הגיבוב המקורי שלה.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## הגנזה העתיקה על מערך Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 הדרך לפתור בעיה כזו תלויה בשימוש Iroha. אם זהו דמו בסיסי ואינך צריך לשמור נתוני צמתים, לשחזר רשת מקומית מתאימה או חבילה של Docker Compose עם Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 לאחר מכן להסיר את מצב המכולה הישנה ולהתחיל מחדש מהמסמכים `genesis.signed.nrt`, peer `config.toml`, ו `client.toml` המתחדשים.

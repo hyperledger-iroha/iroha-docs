@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 権限チェックはアクティブな実行者によって施行されます。デフォルトの実行者は組み込みの権限バリデータとトークン定義を提供し、ネットワークは使用する実行者をアップグレードすることでポリシーを変更できます。
 
 検証者は検証の判定を返します。検証者は操作を許可することも、理由を付けて拒否することも、操作がその検証者の範囲外の場合はスキップすることもできます。選ばれた審査者はそれらの判定を組み合わせて、指示、クエリ、または式が進行できるかどうかを決定します。
+
+資産定義の所有者は、給与担当者に特定の受取人1人に限ってミントを許可できます。別の受取人へのミントが拒否されることをテストし、ロールを通じてより広い権限が付与されていないか確認してください。所有者自身にも承認を義務付けるには、すべてのミント経路に適用されるエグゼキュータのポリシーが必要です。
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## サポートされているクエリ {#supported-queries}
 

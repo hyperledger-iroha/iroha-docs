@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -99,7 +99,22 @@ Default validator မျက်နှာပြင်ကို blockchain ledger �
 
 Validators သည် validation verdict ကိုပြန်လည်ထုတ်ပြန်သည်။ validator သည်အစီအစဉ်တစ်ခုကိုခွင့်ပြုနိုင်သည်၊ အကြောင်းပြချက်တစ်ခုနှင့်ငြင်းပယ်နိုင်သည် သို့မဟုတ် validator ၏နယ်ပယ်မှထွက်ပါက ကျော်လွန်နိုင်သည်။ ရွေးချယ်သော တရားသူကြီးသည်ညွှန်ကြားချက်၊ မေးမြန်းမှု (သို့) ထုတ်ဖော်ပြောဆိုမှုကို ဆက်လက်လုပ်ဆောင်နိုင်မလား ဆုံးဖြတ်ရန် ထိုဆုံးဖြတ်ချက်များကို ပေါင်းစပ်ပေးသည်။
 
-## အထောက်အပံ့ပြုသော မေးခွန်းများ {#supported-queries}
+သတ်မှတ်ချက်ပိုင်ရှင်က လစာဌာနအား လက်ခံသူတစ်ဦးအတွက်သာ အသစ်ဖန်တီးထုတ်ဝေခွင့် ပေးနိုင်သည်။ ဒုတိယလက်ခံသူအတွက် တောင်းဆိုမှုကို ပယ်ချကြောင်း စမ်းသပ်ပြီး အခန်းကဏ္ဍများမှတစ်ဆင့် ပိုကျယ်ပြန့်သော ခွင့်ပြုချက်များ ရထားခြင်း ရှိမရှိ စစ်ဆေးပါ။ ပိုင်ရှင်ကိုယ်တိုင်ပင် ခွင့်ပြုချက်ယူရန် သတ်မှတ်ထားလျှင် အကောင်အထည်ဖော်စနစ်၏ မူဝါဒသည် ထုတ်ဝေနိုင်သည့် နည်းလမ်းအားလုံးကို အကျုံးဝင်ရမည်။
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
+
+## အထောက်အပံ့ပြုသော စာရင်းဒေတာ တောင်းဆိုချက်များ {#supported-queries}
 
 ခွင့်ပြုချက် လက်မှတ်များနှင့် အခန်းကဏ္ဍများကို မေးမြန်းနိုင်ပါသည်။
 

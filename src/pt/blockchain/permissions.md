@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ A lista exata de tokens é suportada pela fonte no [Referência de Tokens de Per
 As verificações de permissão são impostas pelo executor ativo. O executor padrão fornece os validadores de permissão integrados e definições de token, e uma rede pode mudar a política atualizando o executor que utiliza.
 
 Os validadores retornam um veredicto de validação. Um validador pode permitir uma operação, negá-la com um motivo ou pulá-la se a operação estiver fora do escopo desse validador. O juiz selecionado combina esses veredictos para decidir se a instrução, consulta ou expressão pode prosseguir.
+
+O proprietário da definição pode autorizar o setor de folha de pagamento a emitir para um único destinatário. Teste a rejeição de um segundo destinatário e confira se há permissões mais amplas concedidas por funções. Se até o proprietário precisar de aprovação, a política do executor deve cobrir todos os caminhos de emissão.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Consultas Suportadas {#supported-queries}
 

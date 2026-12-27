@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Tarmoqni joylashtirish uchun kalitlar {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Har bir tarmoqda mijozlar, tugunlar va boshlang‘ich holatni imzolash uchun, NPoS yoki Nexus profillarida esa BLS tasdiqlovchi identifikatorlari uchun alohida kalit materiali kerak.
 
@@ -21,13 +23,13 @@ Har bir tarmoqda mijozlar, tugunlar va boshlang‘ich holatni imzolash uchun, NP
 Mahalliy yoki sinov joylashtirishlar uchun, Kagami ushbu fayllarning barchasini birga yaratishga ruxsat bering:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Mavjud tarmoq yoki profil uchun, yo‘riqnoma bo‘yicha oqimdan foydalaning:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Shaxsiy Kalit Juftliklarini Yaratish {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 Mustaqil kalit materiali uchun `kagami keys` dan foydalaning:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS tasdiqlovchi materiali uchun egalik isbotini ham kiriting:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

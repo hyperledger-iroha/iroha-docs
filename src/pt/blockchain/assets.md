@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -37,6 +37,15 @@ Um `Asset` contém:
 - `value`: um saldo `Numeric`
 
 A conta do titular é canônica e sem domínio. A definição do ativo pode ser projetada sob um domínio qualificado por espaço de dados, por exemplo `payments.universal`.
+
+A conta que registra a definição do ativo é sua primeira proprietária. No bloco gênese, atribua a definição à tesouraria e o domínio a um custodiante. Após a gênese, a tesouraria mantém a autoridade de emissão. Transferir o domínio não concede direitos de emissão nem movimenta os saldos dos clientes.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Política de emissão de ativos {#mintability}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Тархалтын асуудлыг шийдвэрлэх {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Энэ хэсэг нь Iroha 3 шийдлүүдийг суурилуулах үед гарч болох асуудлыг шийдэх зөвлөмжийг санал болгодог. Хэрэв таны тулгарч буй асуудал энд дурдсанаас өөр бол, [Телеграм](https://t.me/hyperledgeriroha)-ээр бидэнтэй холбоо барина уу.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Орон нутгийн болон туршилтын байршуулалтын хувьд гараар бичсэн сүлжээний хөрш файлуудын оронд Kagami-аас үүсгэсэн бүтээлүүдийг ашиглахыг илүүд үзнэ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Үүсгэсэн директор нь сүлжээний хөршийн тохиргоо, блокчэйн үүсэх материал, эхлүүлэх скриптүүд, мөн Iroha 3 барилгын шугамын README-ийг агуулна.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Даемон нэгээс олон TOML давхаргыг уншиж байгаа үед тохиргооны мөрдлөгийг ашиглана уу:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker ба Бүрдүүлэх {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Одоогийн Kagami localnet гаралтаас Compose үүсгээрэй, ингэснээр командын мөрийн аргументууд ба тохиргооны файлууд шалгагдсан кодтой таарч байна:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ Kubernetes-ийн хувьд, бүх нэгж баталгаажуулагчий
 Хувийн эсвэл орон нутгийн Iroha 3 суурилуулалтууд нь Nexus, SoraFS эсвэл олон урсгалтай урсгалуудыг ашигладаг тохиолдолд стандарт демоныг Sora профайл идэвхтэйгээр эхлүүлэх ёстой:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Нэг сүлжээнд байгаа баталгаажуулагчдаар ижил профайлыг тогтмол ашиглаарай.

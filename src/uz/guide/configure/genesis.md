@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # blokcheyn janesis {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 blockchain genesis boshlang'ich zanjir holatini belgilaydi. Tahrir qilinadigan manba JSON manifest bo'lib, va Iroha 3 tugun imzolangan Norito tranzaksiya faylini ishlatadi.
 
@@ -21,7 +23,7 @@ blockchain genesis boshlang'ich zanjir holatini belgilaydi. Tahrir qilinadigan m
 Uptream repository `defaults/genesis.json` da standart manifest yuboradi. Kagami tomonidan yaratilgan tarmoqlar o'z manifesti va imzolangan tranzaksiyasini chiqish katalogiga yozadi:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Ushbu katalogda yaratilgan `README.md` tanlangan profil uchun aniq fayllar va ishga tushirish buyruqlarini yozadi.
@@ -43,8 +45,8 @@ Tarmoqdagi barcha tarmoq tengdoshlar imzolangan blokcheyn asosiy tranzaksiyasi v
 Manifestni qo‘lda tahrirlasangiz, tugunlarni ishga tushirishdan oldin uni tekshiring va imzolang:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

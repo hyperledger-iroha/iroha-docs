@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Lanzar Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta página explica el flujo actual de la red local para Iroha 3 utilizando los recursos del espacio de trabajo predeterminados del repositorio ascendente.
 
@@ -15,7 +17,7 @@ Esta página explica el flujo actual de la red local para Iroha 3 utilizando los
 Genera una red local de cuatro pares a partir del código actual Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 El directorio de salida contiene configuraciones de pares de red coincidentes, `genesis.json`, `genesis.signed.nrt`, `client.toml`, y scripts de ayuda.
@@ -29,7 +31,7 @@ Para una prueba rápida local nativa, inicie directamente los pares de red gener
 Para una ejecución en contenedores, genere Compose desde el mismo directorio localnet:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Puedes apuntar inmediatamente el CLI a la configuración del cliente incluida:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Perfil {#_3-nexus-profile}
@@ -72,7 +74,7 @@ El repositorio también incluye un perfil de configuración orientado a SORA Nex
 Para ejecutar un par de red nativo con el perfil Nexus:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Use `defaults/nexus/client.toml` para acceder a ese perfil mediante la CLI.

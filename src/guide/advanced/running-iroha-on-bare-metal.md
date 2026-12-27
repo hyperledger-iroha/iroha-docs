@@ -1,5 +1,7 @@
 # Running Iroha on Bare Metal
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Use this workflow when you want to run peers directly on hosts instead of
 through Docker Compose. The current source tree provides Kagami generators that
 write matching genesis, peer configs, client config, and start/stop scripts.
@@ -13,6 +15,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 This produces:
@@ -26,7 +29,7 @@ This produces:
 Generate a four-peer Iroha 3 localnet:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 The output directory contains the generated `genesis.json`,
@@ -50,8 +53,8 @@ peer's `config.toml`, private key, storage directory, and ports separate.
 Use the generated client config:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Stop the generated localnet with:

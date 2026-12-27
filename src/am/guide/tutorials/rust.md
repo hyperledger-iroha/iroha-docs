@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 የ Rust አተገባበር በዋናው የስራ ቦታ ላይ ይኖራል እና ከ Iroha 3 ኮድ ቤዝ ጋር ለመስራት በጣም ቀጥተኛ መንገድ ሆኖ ይቆያል።
 
@@ -31,7 +33,7 @@ cargo build --workspace
 የማጣቀሻ ደንበኛውን በተመዘገበው ነባሪ የደንበኛ ውቅር ያሂዱ -
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## ይሞክሩ Taira ተነባቢ-ብቻ {#try-taira-read-only}
@@ -39,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 ከተመሳሳዩ የስራ ቦታ ቼክ መውጣት፣ ይፋዊ Taira የምርመራ አጋዥን ይሞክሩ -
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +78,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 የአካባቢያዊ CLI የእገዛ ነጥብ-በጊዜ ውሂብ እይታን በሚከተሉት መልኩ ማደስ ይችላሉ -
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## ማስታወሻዎች {#notes}

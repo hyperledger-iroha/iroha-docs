@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 Рұқсаттарды тексеру белсенді орындаушы арқылы жүзеге асырылады. Әдепкі орындаушы кіріктірілген рұқсат тексерушілерін және токен анықтамаларын ұсынады, ал желі пайдаланатын орындаушысын жаңарту арқылы саясатты өзгерте алады.
 
 Тексерушілер тексеру шешімін қайтарады. Тексеруші операцияны рұқсат ете алады, себебін көрсетіп бас тарта алады немесе операция тексерушінің ауқымынан тыс болса, оны өткізіп жібере алады. Таңдалған сот шешімдерді біріктіріп, нұсқаулықтың, сұраудың немесе өрнектің орындала ала ма, жоқ па, соны шешеді.
+
+Актив анықтамасының иесі жалақы есептеу бөліміне бір ғана алушы үшін актив шығаруға рұқсат бере алады. Басқа алушы үшін актив шығару сұрауының қабылданбайтынын тексеріңіз. Рөлдер арқылы кеңірек құқықтар берілмегеніне көз жеткізіңіз. Тіпті иесінің өзі де мақұлдау алуға тиіс болса, орындаушының саясаты актив шығарудың барлық тәсілін қамтуы керек.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Қолданылатын сұраулар {#supported-queries}
 

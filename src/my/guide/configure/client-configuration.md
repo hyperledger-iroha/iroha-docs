@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Client Configuration ကို အသုံးပြုရန် {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha CLI နှင့် SDK ဖောက်သည်များ အသုံးပြု TOML Configuration: repository က လက်ရှိ default ကို `defaults/client.toml`; ဒေသတွင်းကွန်ရက်များလည်းထုတ်လုပ်ထားသည် ကိုက်ညီသောရေးသား `client.toml` ၎င်းတို့ရဲ့ output directory ထဲကို ထည့်ပေးပါ။
 
@@ -66,7 +68,7 @@ nonce = false
 
 - `time_to_live_ms` သည် ငွေပေးချေမှုသက်တမ်းကို မီလီစက္ကန့်များတွင် သတ်မှတ်သည်။
 - `status_timeout_ms` ကောက်သည်က ငွေပေးချေမှုအခြေအနေကို ဘယ်လောက်ကြာ စောင့်နေတယ်ဆိုတာကို ထိန်းချုပ်တယ်။
-- `nonce = true` က client ကို cryptographic nonce value ထည့်သွင်းဖို့တောင်းဆိုသည်မှာ အကြိမ်ကြိမ်ပြုလုပ်တဲ့ ငွေချေးမှုတွေက မတူညီတဲ့ cryptographic hash တွေကို ဖြစ်ပေါ်စေဖို့ပါ။
+- `nonce = true` သည် ထပ်ခါတလဲလဲ ပြုလုပ်သော ငွေလွှဲမှုများအတွက် မတူညီသော ဟက်ရှ်တန်ဖိုးများ ရရှိစေရန် သုံးစွဲသူပရိုဂရမ်အား တစ်ကြိမ်သုံးတန်ဖိုး ထည့်ခိုင်းသည်။
 
 ## Queue Settings ကို ချိတ်ဆက်ပါ {#connect-queue-settings}
 
@@ -84,11 +86,11 @@ Workflow တစ်ခုအတွက် ရေရှည်တည်တံ့တ�
 တစ်ခါသုံး ဒေသတွင်းကွန်ရက်များအတွက် Kagami ကိုရွေးချယ်ပါ၊ အကြောင်းက Iroha 3 ဖွဲ့စည်းပုံ၊ blockchain မျိုးဆက်၊ စာသားများနှင့် README ကို လိုက်ဖက်စွာရေးသားလို့ပါ။
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ထုတ်လုပ်ထားသော `./localnet/client.toml` ကို CLI နှင့်အတူ အသုံးပြုပါ-
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```

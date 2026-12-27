@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # སྒྲིག་ཆས་རྐྱང་པ་གུ་ Iroha ལག་ལེན་འཐབ་ནི་ {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཁྱོད་ཀྱིས་ Docker Compose བརྒྱུད་དེ་མེན་པར་ ཧོསིཊི་ཚུ་གུ་ཐད་ཀར་དུ་ ཡོངས་འབྲེལ་གྱི་ཆ་རོགས་ཚུ་གཡོག་བཀོལ་དགོ་པའི་སྐབས་ ལཱ་གི་རྒྱུན་རིམ་འདི་ལག་ལེན་འཐབ། ད་ལྟོའི་འབྱུང་ཁུངས་ཤིང་གིས་ Kagami མཐུན་སྒྲིག་ཅན་གྱི་བཀག་ཆ་རིགས་མཚན་དང་ ཡོངས་འབྲེལ་མཉམ་རོགས་རིམ་སྒྲིག་ མཁོ་སྤྲོད་རིམ་སྒྲིག་ དེ་ལས་ འགོ་བཙུགས་/བཀག་ཆ་ཡིག་གཟུགས་ཚུ་བྲིས་མི་ བཟོ་བསྐྲུན་པ་ཚུ་བྱིནམ་ཨིན།
 
@@ -18,6 +20,7 @@ cargo build --release \
   -p irohad --bin iroha3d \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 འདིས་ཐོན་སྐྱེད་བྱེད།
@@ -31,7 +34,7 @@ cargo build --release \
 ཌའི་ལོག་གི་ས་སྒོ་ནང་ Iroha 3 བཞི་ལྡེ་མིག་ཅིག་བཟོ་ནི།
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ཐོན་འབྲས་སྣོད་ཐོ་ནང་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `genesis.json`, `genesis.signed.nrt`, མཉམ་རོགས་ `config.toml` ཡིག་སྣོད་ `client.toml`, གྲོགས་རམ་ཡིག་ཆ་ཚུ་ དེ་ལས་ བཱན་ཌལ་བརྡ་བཀོད་དེ་གི་དོན་ལུ་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `README.md` ཚུ་ཡོདཔ་ཨིན།
@@ -51,8 +54,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 བཟོ་བཏོན་འབད་ཡོད་པའི་ མཁོ་སྤྲོད་རིམ་སྒྲིག་ལག་ལེན་འཐབ།
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 བཟོ་བཏོན་འབད་ཡོད་པའི་ལོ་ཀཱལ་ནེཊི་འདི་ འདི་དང་གཅིག་ཁར་བཀག་བཞག:

@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 67590ddeafba2c8b3442b801b9f01a1621f957933ab4607c7c340a1f0fc905e1
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # Docker ཆ་ཚན་ནང་ལུ་དྲོད་འབར་གྱི་བསྐྱར་བཅོས་འབད་ Iroha {#hot-reload-iroha-in-a-docker-container}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ས་གནས་ཀྱི་དཀའ་ངལ་སེལ་ནིའི་དོན་ལུ་རྐྱངམ་ཅིག་ ཧོཊ་ཨར་ལེཌ ལག་ལེན་འཐབ་ཨིན། རང་བཞིན་གྱི་ ས་གནས་གོང་འཕེལ་གྱི་དོན་ལུ་ པར་འདི་བསྐྱར་བཟོ་ནི་དང་ ཡང་ན་ གསར་འགྱུར་གྱི་ Kagami ཆ་ཚན་ནང་ལས་ ཐོན་སྐྱེད་འབད་མི་ Docker Compose ལྕགས་ཟམ་དེ་ ལོག་འགོ་བཙུགས་ནི་འདི་ གདམ་ཁ་རྐྱབ་ཨིན།
 
@@ -32,8 +34,8 @@ docker restart <container>
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -37,6 +37,15 @@ Un `Asset` contient :
 - `value` : un solde `Numeric`
 
 Le compte détenteur est canonique et sans domaine. La définition de l'actif peut être projetée sous un domaine qualifié par espace de données, par exemple `payments.universal`.
+
+Le compte qui enregistre la définition de l’actif en est le premier propriétaire. Dans le bloc de genèse, attribuez cette définition à la trésorerie et le domaine à un dépositaire. Après la genèse, la trésorerie garde le droit d’émettre. Transférer le domaine ne confère aucun droit d’émission et ne déplace pas les soldes des clients.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Politique d'émission d'actifs {#mintability}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -17,7 +17,7 @@ Iroha အရင်းအမြစ်သည် အကောင့်တစ်ခ�
 - `id`: Single Protocol Standard အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်လိပ်စာ
 - `name`: လူဖတ်လို့ရတဲ့ မျက်နှာပြင်အမည်
 - `description`: လူဖတ်လို့ရတဲ့ ရွေးချယ်စရာ သရုပ်ဖော်ချက်
-- `alias`: `<name>#<domain>.<dataspace>` သို့မဟုတ် `<name>#<dataspace>` ပုံစံများတွင် ရွေးချယ်စရာ အမည်မဖော်လိုပါ။
+- `alias` သည် `<name>#<domain>.<dataspace>` သို့မဟုတ် `<name>#<dataspace>` ပုံစံဖြင့် ရွေးချယ်သတ်မှတ်နိုင်သော အမည်ခွဲဖြစ်သည်။
 - `spec`: ငွေကြေးပမာဏအတွက် ကိန်းဂဏန်း တိကျမှုနှင့် ကန့်သတ်ချက်များ
 - `mintable`: အရင်းအမြစ်ထုတ်လွှင့်ရေးမူဝါဒ
 - `logo`: ရွေးချယ်စရာရှိသည် `SoraFS` URI
@@ -37,6 +37,15 @@ Asset Definition IDs သည် single protocol-standard ပွင့်လင်
 - `value`: `Numeric` ငွေကြေးပမာဏ
 
 ရင်းနှီးမြှုပ်နှံသူစာရင်းသည် Single Protocol Standard နှင့် Domainless ဖြစ်သည်။ အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်ကို ဒေတာနေရာအရ ကျွမ်းကျင်သော domain တစ်ခုအောက်တွင် စီမံခန့်ခွဲနိုင်သည်၊ ဥပမာ `payments.universal`။
+
+ပိုင်ဆိုင်မှု အဓိပ္ပာယ်သတ်မှတ်ချက်ကို မှတ်ပုံတင်သည့် အကောင့်က အစဦးတွင် ပိုင်ဆိုင်သည်။ ကနဦးဘလောက်တွင် ထိုသတ်မှတ်ချက်ကို ဘဏ္ဍာတိုက်သို့ ပေးအပ်ပြီး ဒိုမိန်းကို ထိန်းသိမ်းစောင့်ရှောက်သူထံ ပေးအပ်ပါ။ ကနဦးဘလောက်အပြီးတွင်လည်း ဘဏ္ဍာတိုက်က ထုတ်ဝေခွင့်ကို ဆက်လက်ပိုင်ဆိုင်သည်။ ဒိုမိန်းလွှဲပြောင်းခြင်းကြောင့် ပိုင်ဆိုင်မှုအသစ် ဖန်တီးထုတ်ဝေခွင့် မရရှိသလို ဖောက်သည်တို့၏ လက်ကျန်ငွေများလည်း ရွှေ့ပြောင်းမသွားပါ။
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## အရင်းအမြစ် ထုတ်လွှင့်မှု မူဝါဒ {#mintability}
 
@@ -91,7 +100,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
 
 Taira တွင် အရင်းအမြစ်များကို ထုတ်လွှင့်ရန်၊ ဖျက်ဆီးရန် သို့မဟုတ် လွှဲပြောင်းရန် testnet မှ ရံပုံငွေပေးချေသည့်စာရင်းနှင့် [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) တွင် ထိန်းသိမ်းထားသော စီးဆင်းမှုကို အသုံးပြုပါ။
 
-Taira အခွန်ပေးသော အရင်းအမြစ်ဥပမာအတွက် testnet ငွေကြေးထောက်ပံ့ရေး ဝန်ဆောင်မှု အကူအညီကို [Testnet XOR ကို Taira သို့ခေါ်ယူပါ။](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ `taira_faucet_claim.py` အဖြစ် သိမ်းဆည်းပြီး testnet ငွေချေးရေးဝန်ဆောင်မှုအရင်းအမြစ်ကို ပထမဦးဆုံး တောင်းဆိုကာ ငွေချေးမှု စီမံခန့်ခွဲမှု ကုန်ကျစရိတ်အရင်းအမြစ်ကို အသုံးပြုပါ။
+Taira တွင် အခကြေးငွေပေးရသည့် ပိုင်ဆိုင်မှု ဥပမာအတွက် [Taira တွင် စမ်းသပ်ကွန်ရက်သုံး XOR ရယူရန်](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ ကူညီရေးပရိုဂရမ်ကို `taira_faucet_claim.py` အဖြစ် သိမ်းပါ။ စမ်းသပ်ကွန်ရက်သုံး ပိုင်ဆိုင်မှုကို ဦးစွာ တောင်းယူပြီး ငွေလွှဲခပေးရန် အသုံးပြုပါ။
 
 ```bash
 export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
