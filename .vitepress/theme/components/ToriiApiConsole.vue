@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import { RequestFailure, requestError } from '../request-error'
 
 type CheckState = 'idle' | 'checking' | 'ok' | 'error'
 
@@ -59,7 +60,7 @@ const generatorTargets: GeneratorTarget[] = [
   },
 ]
 
-const { isDark } = useData()
+const { isDark, localeIndex } = useData()
 
 const rapidocLoaded = ref(false)
 const viewerSpecUrl = ref('')
@@ -130,9 +131,7 @@ function normalizeToriiBaseUrl(value: string): string {
   const trimmed = value.trim() || DEFAULT_TORII_URL
   const normalized = trimmed.replace(/\/+$/u, '')
   const openApiSuffix = '/openapi.json'
-  const withoutOpenApi = normalized.endsWith(openApiSuffix)
-    ? normalized.slice(0, -openApiSuffix.length)
-    : normalized
+  const withoutOpenApi = normalized.endsWith(openApiSuffix) ? normalized.slice(0, -openApiSuffix.length) : normalized
   const hasProtocol = /^[a-z][a-z0-9+.-]*:\/\//iu.test(withoutOpenApi)
 
   return (hasProtocol ? withoutOpenApi : `http://${withoutOpenApi}`).replace(/\/+$/u, '')
@@ -163,8 +162,7 @@ async function loadSpec(): Promise<void> {
     persistBaseUrl(baseUrl)
   } catch (error) {
     checkState.value = 'error'
-    statusMessage.value =
-      error instanceof Error ? error.message : 'Unable to load the OpenAPI document from this Torii endpoint.'
+    statusMessage.value = requestError(localeIndex.value, 'openapi.json', error)
   }
 }
 
@@ -180,7 +178,7 @@ async function fetchOpenApiDocument(baseUrl: string): Promise<OpenApiDocument> {
   })
 
   if (!response.ok) {
-    throw new Error(`OpenAPI request failed with HTTP ${response.status}`)
+    throw new RequestFailure({ status: response.status })
   }
 
   return (await response.json()) as OpenApiDocument
