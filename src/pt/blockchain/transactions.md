@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -19,6 +19,8 @@ Para movimentação de ativos preservando a privacidade, veja [Transações Anô
 Para evidências de prova sobre os efeitos de execução transparente selecionados, veja [FastPQ](./fastpq.md). FastPQ consome testemunhas de execução após a execução normal da transação e constrói lotes de prova determinísticos para transições de estado suportadas.
 
 Com três folhas, o último hash sobe sem alterações. O verificador só precisa de um hash irmão e deve autenticar a raiz e o número de folhas. Armazenar os hashes intermediários em cache poupa trabalho nas provas seguintes. Confira o resultado da execução separadamente.
+
+Na memória, `MerkleTree` marca os nós ausentes com `None`. Mesmo uma posição vazia ocupa memória. A árvore nunca substitui um nó ausente por um hash composto de zeros. Se ambos os filhos estiverem ausentes, o hash do nó pai não é calculado.
 
 ```text
        H(AB, C)

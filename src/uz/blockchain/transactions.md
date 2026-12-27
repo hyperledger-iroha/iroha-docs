@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -19,6 +19,8 @@ Maxfiylikni saqlab turadigan aktivlar harakatlari uchun [Anonim tranzaksiyalar](
 Tanlangan oshkora bajarish ta’sirlari ustidagi isbot dalillari uchun [FastPQ](./fastpq.md) bo‘limiga qarang. FastPQ odatiy tranzaksiya bajarilishidan keyin bajarish guvohlarini qabul qilib, qo‘llab-quvvatlanadigan holat o‘tishlari uchun deterministik isbot to‘plamlarini tuzadi.
 
 Daraxtda uchta barg bo‘lsa, oxirgi xesh yuqori bosqichga o‘zgarishsiz o‘tadi. Tekshiruvchiga bir ota tugunga mansub qo‘shni tugunning xeshi kerak. U daraxt ildizining ham, barglar sonining ham haqiqiyligini tasdiqlashi lozim. Oraliq xeshlarni keshda saqlash keyingi isbotlar uchun zarur hisoblashlarni kamaytiradi. Bajarilish natijasini alohida tekshiring.
+
+Xotirada `MerkleTree` mavjud bo‘lmagan tugunlarni `None` bilan belgilaydi. Hatto bo‘sh katak ham xotirada joy egallaydi. Daraxt mavjud bo‘lmagan tugun o‘rniga hech qachon faqat nollardan iborat xeshni ishlatmaydi. Ikkala farzand tugun ham yo‘q bo‘lsa, ota tugunning xeshi hisoblanmaydi.
 
 ```text
        H(AB, C)

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -19,6 +19,8 @@ translation_engine: bing-translator-llm
 選択された透明な実行効果に関する証拠については、[FastPQ](./fastpq.md) を参照してください。FastPQ は通常のトランザクション実行後に実行証人を消費し、サポートされる状態遷移のための決定論的な証明バッチを構築します。
 
 葉が3つの場合、最後の葉のハッシュはそのまま上の階層に引き継がれます。検証には兄弟ノードのハッシュが1つ必要です。ルートと葉の数の両方が正しいことも認証済みの情報に基づいて確かめます。中間ハッシュをキャッシュしておくと、以後の証明に必要な計算量を減らせます。実行結果は別途確認してください。
+
+メモリ上では、`MerkleTree` は存在しないノードを `None` で表します。空のスロットもメモリを消費します。存在しないノードの代わりに、すべてのビットがゼロのハッシュを使うことはありません。子ノードが両方とも存在しない場合、親ノードのハッシュ計算を省略します。
 
 ```text
        H(AB, C)

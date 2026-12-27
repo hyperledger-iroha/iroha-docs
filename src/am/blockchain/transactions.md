@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -19,6 +19,8 @@ translation_engine: bing-translator-llm
 በተመረጡ ግልጽ የማስፈጸሚያ ውጤቶች ላይ ማረጋገጫ ለማግኘት [FastPQ](./fastpq.md) ይመልከቱ። FastPQ ከመደበኛ የግብይት አፈፃፀም በኋላ የማስፈጸሚያ ምስክሮችን ይጠቀማል እና ለሚደገፉ የስቴት ሽግግሮች ዲተርሚኒስቲክ የማረጋገጫ ስብስቦችን ይገነባል።
 
 ዛፉ ሦስት ቅጠሎች ሲኖሩት የመጨረሻው ሃሽ ሳይቀየር ወደ ላይኛው ደረጃ ያልፋል። አረጋጋጩ የአንድ ወንድም አንጓ ሃሽ ያስፈልገዋል። የሥሩንም ሆነ የቅጠሎቹን ብዛት ትክክለኛነት ማረጋገጥ አለበት። መካከለኛ ሃሾችን በጊዜያዊ ማኅደር ማስቀመጥ ለቀጣይ ማስረጃዎች የሚያስፈልገውን ስሌት ይቀንሳል። የአፈጻጸሙን ውጤት ለብቻው ያረጋግጡ።
+
+በማህደረ ትውስታ ውስጥ `MerkleTree` የሌሉትን አንጓዎች በ`None` ይወክላል። ባዶ ቦታም ቢሆን የማህደረ ትውስታ ቦታ ይይዛል። ዛፉ በሌለ አንጓ ፈንታ ዜሮዎችን ብቻ የያዘ ሃሽ ፈጽሞ አይጠቀምም። ሁለቱም ልጅ አንጓዎች ከሌሉ የወላጅ አንጓው ሃሽ አይሰላም።
 
 ```text
        H(AB, C)

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -19,6 +19,8 @@ translation_engine: nllb-200-ct2
 對於選擇透明執行效果的證據,請參見 [FastPQ](./fastpq.md). FastPQ 在正常交易執行後消耗了執行見證人,併為支援狀態過渡構建了確定性證明批次.
 
 若有三個葉節點，最後一個雜湊值會原樣上移。驗證者只需要一個兄弟節點的雜湊值，但必須同時確認根雜湊和葉節點數量的真實性。快取中間雜湊值可減少後續產生證明時的運算量。請另外檢查交易的執行結果。
+
+在記憶體中，`MerkleTree` 以 `None` 表示缺少的節點。空槽也會佔用記憶體。樹不會以全為零的雜湊值代替缺少的節點。若兩個子節點都不存在，就會略過父節點的雜湊值計算。
 
 ```text
        H(AB, C)

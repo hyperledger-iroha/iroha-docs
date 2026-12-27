@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/transactions.md
-translation_source_hash: c589a004bd47e842b714e8730fb0e8ab40256318e4cc270f0afc808bde429594
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -19,6 +19,8 @@ Məxfilik qoruyucu aktiv köçürmələri üçün baxın [Anonim Əməliyyatlar]
 Seçilmiş şəffaf icra təsirləri üzərində sübut üçün baxın [FastPQ](./fastpq.md). FastPQ normal əməliyyat icrasından sonra icra şahidlərini istifadə edir və dəstəklənən vəziyyət keçidləri üçün deterministik sübut paketləri yaradır.
 
 Ağacın üç yarpağı varsa, sonuncu heş dəyişmədən yuxarı səviyyəyə keçir. Yoxlayıcıya eyni valideyn düyünü paylaşan qonşu düyünün heşi lazımdır. O, həm kökün, həm də yarpaqların sayının həqiqiliyini təsdiqləməlidir. Aralıq heşləri keşdə saxlamaq sonrakı sübutlar üçün tələb olunan hesablamaları azaldır. İcra nəticəsini ayrıca yoxlayın.
+
+Yaddaşda `MerkleTree` mövcud olmayan düyünləri `None` ilə işarələyir. Hətta boş xana da yaddaşda yer tutur. Ağac mövcud olmayan düyünün yerinə heç vaxt sıfırlardan ibarət heş qoymur. Hər iki alt düyün yoxdursa, valideyn düyünün heşi hesablanmır.
 
 ```text
        H(AB, C)

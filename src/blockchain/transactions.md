@@ -26,6 +26,8 @@ state transitions.
 
 With three leaves, the last hash moves up unchanged. The verifier needs one sibling hash and must authenticate both the root and the leaf count. Caching intermediate hashes saves work on later proofs. Check the execution result separately.
 
+In memory, `MerkleTree` marks missing nodes with `None`. Even an empty slot takes up memory. The tree never substitutes a zero hash for a missing node. If both children are absent, it skips the parent hash calculation.
+
 ```text
        H(AB, C)
         /    \
