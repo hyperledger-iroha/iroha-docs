@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ iroha --config ./localnet/client.toml \
 |Түсіп кеткен хабарламалар| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Жүктеме кезінде тұйықталу көбінесе кешігу шарықтауын түсіндіреді|
 |Жүк және DA қалпына келтіру| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Ұзаққа созылған сұраулар, жасы ұлғайған немесе қайталанатын DA қақпалар дене немесе бөлік алуда қиындықтарды білдіреді|
 |келісе шешім қабылдаудың соңғы кворумы| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Саны есептелген қолтаңбалар қажет кворумға тез жетуі керек|
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) нұсқасынан құрастырылған түйіндерде `torii_websocket_connections_active` көрсеткіші протокол сәтті ауысқан сәттен бастап байланыс үзілгенге дейін WebSocket қосылымдарын санайды. `/v1/blocks/stream` үшін `stream="blocks"`, ал `/v1/events/ws` үшін `stream="events"` таңдаңыз. Осы нұсқаулыққа негіз болған `0010c5a700` нұсқасында бұл көрсеткіш қолжетімді емес.
 
 Метрика тек `/v1/sumeragi/status` жерде болғанда, Prometheus жинауымен бірдей орында алынған артефактілерде JSON уақыт нүктесінің деректер көрінісін тіркеңіз.
 

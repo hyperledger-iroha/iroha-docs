@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ Eng keng tarqalgan signalar quyidagilarni o'z ichiga oladi:
 |Tushirilgan xabarlar| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Yuk yuklash paytida tushishlar odatda kechikish cho'qqilarini tushuntiradi|
 |Yuk va DA tiklash| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Doimiy talablar, yoshning oshishi yoki takroriy DA eshiklar tanani yoki bo'lakni olish bilan bog'liq muammolarni ko'rsatadi|
 |konsensus yakunlanishi kvorumi| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Sanalgan imzolar kerakli kvorumga tezda yetishi kerak|
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) versiyasidan yigʻilgan tugunlarda `torii_websocket_connections_active` koʻrsatkichi protokol muvaffaqiyatli almashtirilgan paytdan ulanish uzilguncha WebSocket ulanishlarini hisoblaydi. `/v1/blocks/stream` uchun `stream="blocks"` ni, `/v1/events/ws` uchun esa `stream="events"` ni tanlang. Ushbu qoʻllanmaga asos boʻlgan `0010c5a700` versiyasida bu koʻrsatkich mavjud emas.
 
 Agar metrik faqat `/v1/sumeragi/status` da mavjud bo'lsa, JSON vaqt nuqtasi ma'lumotlar ko'rinishini Prometheus skrepi bilan bir xil ishlash artefaktlarida saqlang.
 

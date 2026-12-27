@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -415,7 +415,7 @@ Accept: application/json
 
 ## རྒྱང་འཇལ་གྱི་གསལ་སྡུད་ཚུ་ {#telemetry-profiles}
 
-མཐའ་མཚམས་མཐོང་སྣང་འདི་ མཐུད་མཚམས་ཀྱི་ `telemetry.profile` སྒྲིག་སྟངས་ལུ་རག་ལསཔ་ཨིན། ད་ལྟོའི་རིམ་སྒྲིག་འདི་གིས་ གསལ་སྡུད་གནས་རིམ་ལྔ་གསལ་སྟོན་འབདཝ་ཨིན།
+མཐའ་མཚམས་མཐོང་སྣང་འདི་ མཐུད་མཚམས་ཀྱི་ `telemetry_profile` སྒྲིག་སྟངས་ལུ་རག་ལསཔ་ཨིན། ད་ལྟོའི་རིམ་སྒྲིག་འདི་གིས་ གསལ་སྡུད་གནས་རིམ་ལྔ་གསལ་སྟོན་འབདཝ་ཨིན།
 
 | གསལ་སྡུད། | `/status` | `/metrics` | གོང་འཕེལ་གཏང་མིའི་ལམ་ཚུ། |
 | ----------- | --------- | ---------- | ---------------- |

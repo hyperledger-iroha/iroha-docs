@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ iroha --config ./localnet/client.toml \
 |Алдагдсан мессежүүд| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Ачааллын үед бууралт нь ихэвчлэн хойшиллын огцом өсөлтийг тайлбардаг|
 |Тээвэрлэлт ба DA сэргээх| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Тууштай хүсэл, нас нэмэгдэх эсвэл давтагдсан DA хаалтууд нь бие махбодь эсвэл хэсэг авахад асуудал байгааг илэрхийлнэ|
 |нэгдсэн шийдвэрийн эцсийн процессын оролцогчдын тоо| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Тоологдсон гарын үсэг шаардлагатай кворумд хурдан хүрэх ёстой|
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) хувилбараас бүтээсэн зангилаан дээр `torii_websocket_connections_active` хэмжүүр нь протокол амжилттай солигдсон мөчөөс эхлэн холболт тасрах хүртэл WebSocket холболтуудыг тоолно. `/v1/blocks/stream` замд `stream="blocks"`, `/v1/events/ws` замд `stream="events"` сонгоно уу. Энэ гарын авлагын үндэс болсон `0010c5a700` хувилбарт уг хэмжүүр байхгүй.
 
 Хэрэв метрк зөвхөн `/v1/sumeragi/status`-д байдаг бол, Прометеусын скраптай ижил ажиллах урсгалын артефактуудад JSON цэг-цагийн өгөгдлийн үзэлтийг барина.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -202,6 +202,8 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 |ပိတ်ထားသော စာတိုများ |`dropped_messages`, `sumeragi_consensus_message_handling_total` |ဝန်ဆောင်မှုအတွင်း ကျဆင်းမှုဟာ မကြာခဏဆိုသလို နှောင့်နှေးမှု မြင့်တက်မှုကို ရှင်းပြပါတယ်။|
 |အသုံးဝင် ဝန်ဆောင်မှုနှင့် DA ပြန်လည်ထူထောင်ခြင်း |`sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |အမြဲတမ်းတောင်းဆိုချက်တွေ၊ အသက်ကြီးလာတာ၊ (သို့) ထပ်ခါထပ်ခါ DA ဂိတ်တွေက ခန္ဓာကိုယ် (သို့) အစိတ်အပိုင်းဝယ်ယူမှု ပြဿနာကို ညွှန်ပြတယ်။|
 |သဘောတူညီချက် အပြီးသတ်ရေး ကော်မတီ |`sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |လက်မှတ်တွေ ရေတွက်ခံရရင် လိုအပ်တဲ့ ကွမ်အိုရမ်ကို အမြန်ဆုံး ရောက်ရှိသင့်ပါတယ်။|
+
+မူကွဲ [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) မှ တည်ဆောက်ထားသော နုဒ်များတွင် `torii_websocket_connections_active` သည် ပရိုတိုကော ပြောင်းလဲမှု အောင်မြင်ချိန်မှ ချိတ်ဆက်မှု ပြတ်တောက်ချိန်အထိ WebSocket ချိတ်ဆက်မှုများကို ရေတွက်သည်။ `/v1/blocks/stream` အတွက် `stream="blocks"` နှင့် `/v1/events/ws` အတွက် `stream="events"` ကို ရွေးပါ။ ဤလမ်းညွှန်တွင် အခြေခံထားသော မူကွဲ `0010c5a700` တွင် ဤတိုင်းတာချက်ကို မရရှိနိုင်ပါ။
 
 `/v1/sumeragi/status` တွင်သာ မက်ထရစ်တစ်ခုရှိပါက Prometheus scrape နှင့်အတူတူ လုပ်ဆောင်မှုရလဒ်ဖိုင်များ များတွင် JSON point-in-time data view ကိုရိုက်ယူပါ။
 

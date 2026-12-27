@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -415,7 +415,7 @@ Accept: application/json
 
 ## 远程测量个人资料 {#telemetry-profiles}
 
-端点可见性取决于节点的 `telemetry.profile`设置.当前配置显示了五个个人资料级别:
+端点可见性取决于节点的 `telemetry_profile`设置.当前配置显示了五个个人资料级别:
 
 |个人资料|`/status`|`/metrics`|开发人员的路线|
 | ----------- | --------- | ---------- | ---------------- |
