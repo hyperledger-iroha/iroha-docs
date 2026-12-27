@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/metadata.md
-translation_source_hash: 59f1d5f28f9b1aa95f19589b7707f47541de5db7b3b2982eed47757b69e1b643
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -117,29 +117,47 @@ def demo_metadata(client, config, private_key):
     submit(TransactionDraft(config).remove_account_key_value(key))
 ```
 
-這個 Rust 範例透過一筆交易在兩個不同帳戶之間移動兩個欄位。先前的讀取是獨立操作，目的地欄位的值可能遭覆寫。若可能同時寫入，請在執行交易時檢查實際值是否符合預期。
+已註冊的簽署者可透過 `FindAccountById` 讀取自己的後設資料。`CanReadAccountData` 允許讀取特定帳戶後設資料的所有鍵和值。`CanReadAllLedgerData` 涵蓋所有帳戶。自訂執行器可進一步限制讀取權限。使用預設執行器將欄位從自己的帳戶移至另一個帳戶時，須具備目的帳戶的 `CanModifyAccountMetadata` 權限。
+
+這個 Rust 範例透過一筆交易在兩個不同帳戶之間移動兩個欄位。先前的讀取是獨立操作，目的地欄位的值可能遭覆寫。若可能同時寫入，請在執行交易時檢查實際值是否符合預期。此範例使用 [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453)。
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 use iroha_model_base::name::Name;
 
-let fee = || FeePaymentIntent::authority(Vec::new(), None);
-let label: Name = "demoLabel".parse()?;
-let active: Name = "demoActive".parse()?;
-client.submit_all([
-    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
-    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
-], fee())?;
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
 
-let account = client.client().query_single(FindAccountById::new(source.clone()))?;
-let mut changes = Vec::<InstructionBox>::new();
-for key in [label, active] {
-    let value = account.metadata().get(&key).cloned()
-        .ok_or_else(|| eyre::eyre!("missing source key"))?;
-    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
-    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
 }
-client.submit_all(changes, fee())?;
 ```
 
 ## 事件 {#events}

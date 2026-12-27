@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/metadata.md
-translation_source_hash: 59f1d5f28f9b1aa95f19589b7707f47541de5db7b3b2982eed47757b69e1b643
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -117,29 +117,47 @@ def demo_metadata(client, config, private_key):
     submit(TransactionDraft(config).remove_account_key_value(key))
 ```
 
-ဤ Rust ဥပမာတွင် ငွေလွှဲမှုတစ်ခုတည်းဖြင့် မတူညီသော အကောင့်နှစ်ခုအကြား ဒေတာအကွက်နှစ်ခုကို ရွှေ့သည်။ အစောပိုင်းဖတ်ရှုမှုမှာ သီးခြားဖြစ်ပြီး ဦးတည်ရာရှိ တန်ဖိုးများကို အစားထိုးမိနိုင်သည်။ တစ်ချိန်တည်းတွင် ရေးသွင်းမှုများ ရှိနိုင်လျှင် လုပ်ဆောင်နေစဉ် တန်ဖိုးများက မျှော်မှန်းထားသည့်အတိုင်း ရှိမရှိ စစ်ဆေးပါ။
+မှတ်ပုံတင်ထားသော လက်မှတ်ရေးထိုးသူများသည် `FindAccountById` ဖြင့် မိမိတို့၏ မက်တာဒေတာကို ဖတ်နိုင်သည်။ `CanReadAccountData` သည် သတ်မှတ်ထားသော အကောင့်တစ်ခု၏ မက်တာဒေတာ ကီးများနှင့် တန်ဖိုးအားလုံးကို ဖတ်ခွင့်ပြုသည်။ `CanReadAllLedgerData` သည် အကောင့်အားလုံးအတွက် အကျုံးဝင်သည်။ စိတ်ကြိုက်ပြင်ဆင်ထားသော လုပ်ဆောင်ချက်စနစ်က ဖတ်ခွင့်ကို ထပ်မံကန့်သတ်နိုင်သည်။ မူလစနစ်ဖြင့် မိမိအကောင့်မှ အခြားအကောင့်သို့ အကွက်များရွှေ့ရန် လက်ခံမည့်အကောင့်အတွက် `CanModifyAccountMetadata` ခွင့်ပြုချက် လိုအပ်သည်။
+
+ဤ Rust ဥပမာတွင် ငွေလွှဲမှုတစ်ခုတည်းဖြင့် မတူညီသော အကောင့်နှစ်ခုအကြား ဒေတာအကွက်နှစ်ခုကို ရွှေ့သည်။ အစောပိုင်းဖတ်ရှုမှုမှာ သီးခြားဖြစ်ပြီး ဦးတည်ရာရှိ တန်ဖိုးများကို အစားထိုးမိနိုင်သည်။ တစ်ချိန်တည်းတွင် ရေးသွင်းမှုများ ရှိနိုင်လျှင် လုပ်ဆောင်နေစဉ် တန်ဖိုးများက မျှော်မှန်းထားသည့်အတိုင်း ရှိမရှိ စစ်ဆေးပါ။ ဤဥပမာတွင် [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) ကို အသုံးပြုသည်။
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 use iroha_model_base::name::Name;
 
-let fee = || FeePaymentIntent::authority(Vec::new(), None);
-let label: Name = "demoLabel".parse()?;
-let active: Name = "demoActive".parse()?;
-client.submit_all([
-    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
-    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
-], fee())?;
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
 
-let account = client.client().query_single(FindAccountById::new(source.clone()))?;
-let mut changes = Vec::<InstructionBox>::new();
-for key in [label, active] {
-    let value = account.metadata().get(&key).cloned()
-        .ok_or_else(|| eyre::eyre!("missing source key"))?;
-    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
-    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
 }
-client.submit_all(changes, fee())?;
 ```
 
 ## ဖြစ်ရပ်များ {#events}

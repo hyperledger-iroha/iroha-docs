@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/metadata.md
-translation_source_hash: 59f1d5f28f9b1aa95f19589b7707f47541de5db7b3b2982eed47757b69e1b643
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -117,29 +117,47 @@ def demo_metadata(client, config, private_key):
     submit(TransactionDraft(config).remove_account_key_value(key))
 ```
 
-ይህ የRust ምሳሌ ሁለት መስኮችን በአንድ ግብይት ከአንድ መለያ ወደ ሌላ ያስተላልፋል። ቀደም ብሎ የሚደረገው ንባብ የተለየ ተግባር ነው። በመድረሻው ላይ ያሉ እሴቶች ሊተኩ ይችላሉ። ብዙ ተግባራት ውሂቡን በአንድ ጊዜ ሊቀይሩ ከቻሉ ግብይቱ ሲፈጸም እሴቶቹ ከሚጠበቀው ጋር መዛመዳቸውን ያረጋግጡ።
+የተመዘገቡ ፈራሚዎች በ`FindAccountById` የራሳቸውን ሜታዳታ ማንበብ ይችላሉ። `CanReadAccountData` የአንድ የተወሰነ መለያ ሜታዳታ ቁልፎችንና እሴቶችን በሙሉ ለማንበብ ይፈቅዳል። `CanReadAllLedgerData` ሁሉንም መለያዎች ይሸፍናል። ብጁ አስፈጻሚ የማንበብ ፈቃዱን የበለጠ ሊገድብ ይችላል። ነባሪውን አስፈጻሚ ሲጠቀሙ መስኮችን ከራስዎ መለያ ወደ ሌላ ለማዛወር ለተቀባዩ መለያ `CanModifyAccountMetadata` ፈቃድ ያስፈልጋል።
+
+ይህ የRust ምሳሌ ሁለት መስኮችን በአንድ ግብይት ከአንድ መለያ ወደ ሌላ ያስተላልፋል። ቀደም ብሎ የሚደረገው ንባብ የተለየ ተግባር ነው። በመድረሻው ላይ ያሉ እሴቶች ሊተኩ ይችላሉ። ብዙ ተግባራት ውሂቡን በአንድ ጊዜ ሊቀይሩ ከቻሉ ግብይቱ ሲፈጸም እሴቶቹ ከሚጠበቀው ጋር መዛመዳቸውን ያረጋግጡ። ይህ ምሳሌ [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) ይጠቀማል።
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 use iroha_model_base::name::Name;
 
-let fee = || FeePaymentIntent::authority(Vec::new(), None);
-let label: Name = "demoLabel".parse()?;
-let active: Name = "demoActive".parse()?;
-client.submit_all([
-    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
-    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
-], fee())?;
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
 
-let account = client.client().query_single(FindAccountById::new(source.clone()))?;
-let mut changes = Vec::<InstructionBox>::new();
-for key in [label, active] {
-    let value = account.metadata().get(&key).cloned()
-        .ok_or_else(|| eyre::eyre!("missing source key"))?;
-    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
-    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
 }
-client.submit_all(changes, fee())?;
 ```
 
 ## ክስተቶች {#events}

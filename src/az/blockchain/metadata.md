@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/metadata.md
-translation_source_hash: 59f1d5f28f9b1aa95f19589b7707f47541de5db7b3b2982eed47757b69e1b643
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -117,29 +117,47 @@ def demo_metadata(client, config, private_key):
     submit(TransactionDraft(config).remove_account_key_value(key))
 ```
 
-Rust dilindəki bu nümunə iki sahəni bir əməliyyatda bir hesabdan digərinə köçürür. Əvvəlki oxuma əməliyyatı ayrıca aparılır və təyinat hesabındakı dəyərlərin üzərinə yazıla bilər. Eyni vaxtda başqa yazma əməliyyatları mümkündürsə, icra zamanı dəyərləri gözlənilən dəyərlərlə tutuşdurun.
+Qeydiyyatdan keçmiş imzaçılar `FindAccountById` ilə öz metadatalarını oxuya bilərlər. `CanReadAccountData` konkret bir hesabın metadatalarındakı bütün açarları və dəyərləri oxumağa icazə verir. `CanReadAllLedgerData` bütün hesabları əhatə edir. Xüsusi icraçı oxuma hüququnu daha da məhdudlaşdıra bilər. Standart icraçı ilə sahələri öz hesabınızdan digər hesaba köçürmək üçün təyinat hesabı üzrə `CanModifyAccountMetadata` icazəsi lazımdır.
+
+Rust dilindəki bu nümunə iki sahəni bir əməliyyatda bir hesabdan digərinə köçürür. Əvvəlki oxuma əməliyyatı ayrıca aparılır və təyinat hesabındakı dəyərlərin üzərinə yazıla bilər. Eyni vaxtda başqa yazma əməliyyatları mümkündürsə, icra zamanı dəyərləri gözlənilən dəyərlərlə tutuşdurun. Bu nümunədə [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) istifadə olunur.
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
 use iroha_model_base::name::Name;
 
-let fee = || FeePaymentIntent::authority(Vec::new(), None);
-let label: Name = "demoLabel".parse()?;
-let active: Name = "demoActive".parse()?;
-client.submit_all([
-    SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
-    SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
-], fee())?;
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
 
-let account = client.client().query_single(FindAccountById::new(source.clone()))?;
-let mut changes = Vec::<InstructionBox>::new();
-for key in [label, active] {
-    let value = account.metadata().get(&key).cloned()
-        .ok_or_else(|| eyre::eyre!("missing source key"))?;
-    changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
-    changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
 }
-client.submit_all(changes, fee())?;
 ```
 
 ## Tədbirlər {#events}
